@@ -10,10 +10,10 @@
 'use strict';
 const msg = window.S88L10n.t;
 
-root.S88App.reference.open = () => root.S88Surface.page.enter('room:reference');
-root.S88App.openModel = () => root.S88Surface.page.enter('room:model');
+root.S88App.reference.open = () => root.S88Rooms.enter?.('room:reference');
+root.S88App.openModel = () => root.S88Rooms.enter?.('room:model');
 const LIST = {
-  sampler: { name: 'Sampler', files: ['room-sampler.js'] },
+  sampler: { get name() { return msg('sampler-title'); }, files: ['room-sampler.js'] },
   reference: {
     get name() { return msg('ref-title'); },
     files: ['room-reference.css', 'room-reference-audio.js', 'room-reference.js']
@@ -46,12 +46,11 @@ const need = (...files) => files.reduce((p, f) => p.then(() => load(f)), Promise
 /** the room an address means, or null */
 const of = id => { const m = /^room:(\w+)/.exec(id || ''), key = m ? m[1] : Object.keys(LIST).find(k => (LIST[k].for || []).some(p => String(id).startsWith(p))); return key && LIST[key] ? { key, ...LIST[key] } : null; };
 async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need(...r.files); if (!el.isConnected) return {}; /* (closed while its files came: it is not made, and takes nothing) */ if (!made[r.key]) throw new Error(msg('rooms-is-not-here-yet', { name: r.name })); return (await made[r.key](el, g, id)) || {}; }
-// the ways in from the drawer: a button in the tab a room belongs to
+// the ways in from the drawer: a button in the tab a room belongs to (plugged by ui/surface.js)
 const doors = {
-  sound: [['sampler', () => 'Sampler'], ['model', () => msg('mfr-title')]],
+  sound: [['sampler', () => msg('sampler-title')], ['model', () => msg('mfr-title')]],
   ...(root.S88.hosting ? { mix: [['io', () => msg('rooms-io')]] } : {})
 };
-for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.enter ? [{ id: 'doors', name: msg('rooms-closer'), sections: [{ fits: true, body: () => root.S88Plain.h('div', { class: 'doors' }, l.map(([key, words]) => root.S88Plain.h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-' + key, onclick: () => g.enter('room:' + key) }, words()))) }] }] : []));
 // ---- where one is in a room, for its address. A room that has places of its own stands up and says so, once it is there. This
 // is the one way for all of them: those drawn in the page, and the studios, labs and racks, whose frame has this same object.
 //   S88Rooms.stand({ view(), go(view), shows() })
@@ -78,5 +77,5 @@ const pairs = (/** @type {HTMLElement} */ bar) => {
   for (const e of halves) e.classList.remove('whole', 'odd');
   if (halves.length % 2) halves[halves.length - 1].classList.add('whole', 'odd');
 };
-root.S88Rooms = { title, pairs, under: (/** @type {string} */ words) => { heading = words; }, LIST, made, of, need, mount, ...at };
+root.S88Rooms = { title, pairs, under: (/** @type {string} */ words) => { heading = words; }, LIST, doors, made, of, need, mount, ...at };
 })(window);

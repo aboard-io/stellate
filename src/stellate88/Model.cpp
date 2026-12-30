@@ -304,26 +304,41 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     if (is.type == INS_USER && ins["tabletop"].isString()) is.tabletop = tabletop::read(ins["tabletop"].str());
     if (is.type == INS_USER && ins["fourth"].isString()) is.fourth = fourth::read(ins["fourth"].str());
     if (is.type == INS_VERBLAB) is.ir = ins["ir"].str("").substr(0, 64);
-    const auto& ext=ins["ext"];
-    if (is.type==INS_EXT_HW && ext.isObject()) {
-        is.ext=std::make_shared<PluginSlotSpec>();
-        auto& p=*is.ext;
-        p.pluginId=ext["pluginId"].str();
-        p.name=ext["name"].str();
-        p.vendor=ext["vendor"].str();
-        p.bundlePath=ext["bundlePath"].str();
-        p.format=pluginFormatFrom(ext["format"].str());
-        p.bypass=!is.on;
-        p.reportedLatencySamples=inum(ext,"latencySamples",0);
-        p.frozenMediaId=inum(ext,"frozenMediaId",0);
-        p.frozenName=ext["frozenName"].str();
-        p.preferFreeze=inum(ext,"preferFreeze",0)!=0;
-        for (int i=0;i<kMaxPluginMacros;++i) {
-            p.macros[i]=float(ext["macros"][i].num(.5));
-            p.macroNames[i]=ext["macroNames"][i].str();
+    const auto parsePluginSpec = [](const Json& ext, bool defaultBypass) -> std::shared_ptr<PluginSlotSpec> {
+        auto spec = std::make_shared<PluginSlotSpec>();
+        auto& p = *spec;
+        p.pluginId = ext["pluginId"].str();
+        p.name = ext["name"].str();
+        p.vendor = ext["vendor"].str();
+        p.bundlePath = ext["bundlePath"].str();
+        p.format = pluginFormatFrom(ext["format"].str());
+        p.isInstrument = inum(ext, "isInstrument", 0) != 0;
+        p.bypass = defaultBypass || inum(ext, "bypass", 0) != 0;
+        p.reportedLatencySamples = std::clamp(inum(ext, "latencySamples", 0), 0, PDC_CAP - 1);
+        p.stateRef = ext["stateRef"].str();
+        p.frozenMediaId = inum(ext, "frozenMediaId", 0);
+        p.frozenName = ext["frozenName"].str();
+        p.frozenHash = ext["frozenHash"].str();
+        p.preferFreeze = inum(ext, "preferFreeze", 0) != 0;
+        for (int i = 0; i < kMaxPluginMacros; ++i) {
+            p.macros[i] = clampf(float(ext["macros"][i].num(.5)), 0.f, 1.f);
+            p.macroNames[i] = ext["macroNames"][i].str();
+            const auto& mm = ext["macroMap"][i];
+            if (mm.isObject()) {
+                p.macroMap[i].paramId = uint32_t(std::max(0.0, mm["paramId"].num(0.0)));
+                p.macroMap[i].name = mm["name"].str();
+                p.macroMap[i].lo = clampf(float(mm["lo"].num(0.0)), 0.f, 1.f);
+                p.macroMap[i].hi = clampf(float(mm["hi"].num(1.0)), 0.f, 1.f);
+                p.macroMap[i].bound = true;
+            }
         }
-        for (int i=0;i<=int(PluginState::Missing);++i)
-            if (ext["state"].str()==pluginStateName(PluginState(i))) p.state=PluginState(i);
+        for (int i = 0; i <= int(PluginState::Missing); ++i)
+            if (ext["state"].str() == pluginStateName(PluginState(i))) p.state = PluginState(i);
+        return spec;
+    };
+    const auto& ext = ins["ext"];
+    if (is.type == INS_EXT_HW && ext.isObject()) {
+        is.ext = parsePluginSpec(ext, !is.on);
     }
     is.extHwSend = inum(ins, "extHwSend", -1);
     is.extHwRet = inum(ins, "extHwRet", -1);
@@ -770,7 +785,7 @@ NoteEv noteFrom(const Json& j) {
     n.v = std::clamp(n.v, 1, 127);
     n.r = std::clamp(n.r, 1, 16);
     if (n.l <= 0) n.l = 1;
-    n.o = clampf(n.o, -50, 50);
+    n.o = clampf(n.o, -100, 100);
     return n;
 }
 
@@ -2401,6 +2416,84 @@ static void readTrack(Song& s, const Json& j, int t, const Json& edits = {}) {
     if (tj["monitor"].isString()) tr.monitor = int(monitorModeFrom(tj["monitor"].str("AUTO")));
     else tr.monitor = std::clamp(inum(tj, "monitor", 1), 0, 2);
     for (int c = 0; c < kMaxCueBuses; ++c) tr.cueSend[c] = clampf(float(tj["cueSend"][size_t(c)].num(0)), 0.f, 1.f);
+    // Hosted external instrument plugins (track.extPlugins[0..3])
+    tr.extInst.reset();
+    if (tj["extPlugins"].isArray()) {
+        const Json* chosen = nullptr;
+        for (const Json& ep : tj["extPlugins"].items()) {
+            if (!ep.isObject()) continue;
+            if (inum(ep, "isInstrument", 0) != 0 || inum(ep, "slot", -1) == 0) { chosen = &ep; break; }
+            if (!chosen) chosen = &ep;
+        }
+        if (chosen) {
+            auto spec = std::make_shared<PluginSlotSpec>();
+            auto& p = *spec;
+            p.pluginId = (*chosen)["pluginId"].str();
+            p.name = (*chosen)["name"].str();
+            p.vendor = (*chosen)["vendor"].str();
+            p.bundlePath = (*chosen)["bundlePath"].str();
+            p.format = pluginFormatFrom((*chosen)["format"].str());
+            p.isInstrument = true;
+            p.bypass = inum(*chosen, "bypass", 0) != 0;
+            p.reportedLatencySamples = std::clamp(inum(*chosen, "latencySamples", 0), 0, PDC_CAP - 1);
+            p.stateRef = (*chosen)["stateRef"].str();
+            p.frozenMediaId = inum(*chosen, "frozenMediaId", 0);
+            p.frozenName = (*chosen)["frozenName"].str();
+            p.frozenHash = (*chosen)["frozenHash"].str();
+            p.preferFreeze = inum(*chosen, "preferFreeze", 0) != 0;
+            for (int i = 0; i < kMaxPluginMacros; ++i) {
+                p.macros[i] = clampf(float((*chosen)["macros"][i].num(.5)), 0.f, 1.f);
+                p.macroNames[i] = (*chosen)["macroNames"][i].str();
+                const auto& mm = (*chosen)["macroMap"][i];
+                if (mm.isObject()) {
+                    p.macroMap[i].paramId = uint32_t(std::max(0.0, mm["paramId"].num(0.0)));
+                    p.macroMap[i].name = mm["name"].str();
+                    p.macroMap[i].lo = clampf(float(mm["lo"].num(0.0)), 0.f, 1.f);
+                    p.macroMap[i].hi = clampf(float(mm["hi"].num(1.0)), 0.f, 1.f);
+                    p.macroMap[i].bound = true;
+                }
+            }
+            for (int i = 0; i <= int(PluginState::Missing); ++i)
+                if ((*chosen)["state"].str() == pluginStateName(PluginState(i))) p.state = PluginState(i);
+            tr.extInst = std::move(spec);
+        }
+    }
+    // Parse song.automation lanes targeting plugin:<slot>:<paramId> or plugin:<slot>:macro:<0..7> for track t.
+    tr.extAutos.clear();
+    if (j["automation"].isArray()) {
+        for (const Json& l : j["automation"].items()) {
+            if (!l.isObject() || inum(l, "on", 1) == 0) continue;
+            const Json& tgt = l["target"];
+            if (!tgt.isObject() || inum(tgt, "track", -1) != t) continue;
+            const std::string param = tgt["param"].str("");
+            if (param.rfind("plugin:", 0) != 0) continue;
+            const size_t s1 = 7;
+            const size_t s2 = param.find(':', s1);
+            if (s2 == std::string::npos) continue;
+            const int slot = std::atoi(param.substr(s1, s2 - s1).c_str());
+            const std::string rest = param.substr(s2 + 1);
+            Track::ExtAutoLane lane;
+            lane.slot = slot;
+            if (rest.rfind("macro:", 0) == 0) {
+                lane.isMacro = true;
+                lane.paramId = uint32_t(std::clamp(std::atoi(rest.c_str() + 6), 0, kMaxPluginMacros - 1));
+            } else {
+                lane.paramId = uint32_t(std::strtoul(rest.c_str(), nullptr, 10));
+            }
+            lane.lo = float(tgt["lo"].num(0.0));
+            lane.hi = float(tgt["hi"].num(1.0));
+            if (l["points"].isArray()) {
+                for (const Json& pt : l["points"].items()) {
+                    if (!pt.isObject()) continue;
+                    const std::string cs = pt["curve"].str("linear");
+                    const uint8_t curve = cs == "exp" ? 1 : cs == "log" ? 2 : cs == "smooth" ? 3 : cs == "step" ? 4 : 0;
+                    lane.points.push_back({ pt["bar"].num(0.0), clampf(float(pt["val"].num(0.0)), 0.f, 1.f), curve });
+                }
+                std::sort(lane.points.begin(), lane.points.end(), [](const auto& a, const auto& b) { return a.bar < b.bar; });
+            }
+            if (!lane.points.empty()) tr.extAutos.push_back(std::move(lane));
+        }
+    }
     {
         const Json& f = tj["follow"];
         tr.follow = FOLLOW_DEGREE;

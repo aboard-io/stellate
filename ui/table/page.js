@@ -363,7 +363,7 @@ function mount(el, host) {
     items.push({ x: 0, label: msg('room-scribble-master'), aria: msg('room-scribble-master'),
       master:true, select:()=>{ A.U.mix.sel={g:-1}; A.U.mix.slot=0; } });
     if (wing) {
-      items.push({x:wing.field,label:'Patch',aria:'Patch field',master:false});
+      items.push({x:wing.field,label:msg('hud-patch'),aria:msg('hud-patch-field'),master:false});
       for (const q of wing.labs) {
         const label = (q.slot+1)+' '+q.type.replace(/LAB$/,'');
         items.push({x:wing.module,label,aria:label,master:false,slot:q.slot});
@@ -829,7 +829,7 @@ function mount(el, host) {
   const tapeSection=(label,...items)=>h('section',{},h('h3',{},label),...items.filter(Boolean));
   const sheet=h('div',{class:'rh-tape-panel pl',hidden:true});
   const tapeToggle=h('button',{type:'button',class:'rh-tape-open',hidden:true,
-    onclick:()=>{sheet.hidden=!sheet.hidden;tapeView();}},'Tape');
+    onclick:()=>{sheet.hidden=!sheet.hidden;tapeView();}},msg('room-kind-tape'));
   box.append(tapeToggle,sheet);
   /** @type {{media:number, job:ReturnType<typeof root.S88WaveView.overview>} | undefined} */
   let overview;
@@ -846,14 +846,14 @@ function mount(el, host) {
     seenTape=key;
     const buttons=h('div',{class:'rh-tape-actions'},
       tapeButton('Loop',null,()=>choose('g'+on.slot),{k:'loop'}),
-      tapeButton('Add','plus',el=>P.menu(el,parts.shelf(),{label:'Add to tape'}),{k:'add'}));
+      tapeButton('Add','plus',el=>P.menu(el,parts.shelf(),{label:msg('hud-add-to-tape')}),{k:'add'}));
     const at=sheet.scrollTop;
     sheet.replaceChildren(buttons,...parts.sets(id));
     sheet.scrollTop=at;
     const media=M.song.tapeTable?.tape?.media, info=M.takes?.find(t=>t.id===media);
     if(!media || !info?.frames || !root.S88WaveView) return;
     const wave=document.createElement('canvas');
-    wave.width=700; wave.height=128; wave.setAttribute('aria-label','Stereo tape'); wave.setAttribute('role','img');
+    wave.width=700; wave.height=128; wave.setAttribute('aria-label',msg('hud-stereo-tape')); wave.setAttribute('role','img');
     buttons.after(wave);
     if(overview?.media!==media) overview={media,job:root.S88WaveView.overview(info.frames,
       (a,b)=>M.call('audioPcm',media,a,b),()=>live&&M.song.tapeTable?.tape?.media===media)};

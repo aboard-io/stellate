@@ -57,6 +57,14 @@ function pad(o) {
 }
 // ---- the wave cube, solid: the waves of its set stand where they are in it, the sheet is where it reads, and the point is dragged
 // across the sheet (X and Y) and past its edges, or by the rail, up and down (Z). kit/cube.js has the geometry and the hand
+/** @type {Record<string, string>} */
+const WAVE_FAMILIES = {
+  analog: 'wave-family-analog', organ: 'wave-family-organ', piano: 'wave-family-piano', vowels: 'wave-family-vowels',
+  digital: 'wave-family-digital', fm: 'wave-family-fm', harmonics: 'wave-family-harmonics', noise: 'wave-family-noise',
+  guitar: 'wave-family-guitar', bass: 'wave-family-bass', winds: 'wave-family-winds', brass: 'wave-family-brass',
+  strings: 'wave-family-strings', bells: 'wave-family-bells', recordings: 'wave-family-recordings', lfo: 'wave-family-lfo',
+  song: 'wave-family-song',
+};
 const cubes = new Set(), CB = () => root.S88Cube, lit = new Map();
 // Use the bank index for op.table, the name for the row copied into the song.
 function cubeChoices(k, name, nice, act, change = true) {
@@ -77,7 +85,7 @@ function cubeChoices(k, name, nice, act, change = true) {
         e.target.selectedIndex = 0;
         act('cube.addRow', { k, axis, row: all[value].name });
       } }, axis && h('option', { selected: true, disabled: true }, msg('wave-free')),
-      [...groups].map(([g, options]) => h('optgroup', { label: msg('wave-family-' + g.toLowerCase()) }, options))),
+      [...groups].map(([g, options]) => { const fk = WAVE_FAMILIES[g.toLowerCase()]; return h('optgroup', { label: fk ? msg(fk) : g }, options); })),
     h('b', null, label));
   };
   const out = change ? [choices(msg('lfo-shape-cube'))] : [];

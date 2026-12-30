@@ -4,7 +4,10 @@
 'use strict';
 const msg = root.S88L10n.t;
 const PRESETS = ['best', 'toner', 'drum', 'hurry', 'jam', 'perfect'];
-const presetName = k => msg('copier-' + (k === 'jam' ? 'jammed' : k));
+/** @type {Record<string, string>} */
+const PRESET_KEY = { best: 'copier-best', toner: 'copier-toner', drum: 'copier-drum', hurry: 'copier-hurry', jam: 'copier-jammed', perfect: 'copier-perfect' };
+const GEN_KEY = ['copier-says-0', 'copier-says-1', 'copier-says-2', 'copier-says-3', 'copier-says-4', 'copier-says-5'];
+const presetName = k => msg((Object.hasOwn(PRESET_KEY, k) && PRESET_KEY[k]) || 'copier-best');
 const SIZES = [71, 100, 141];
 
 /** what the machine says of a sheet */
@@ -19,7 +22,7 @@ function says(q, list, how) {
   if (how?.jam) return msg('copier-says-jam');
   if (q.sheet.lines?.length && !from?.sheet.lines?.length) return msg('copier-says-line');
   if (how?.crooked >= 3) return msg('copier-says-crooked');
-  return msg(q.gen > 5 ? 'copier-says-many' : 'copier-says-' + q.gen);
+  return msg(q.gen > 5 ? 'copier-says-many' : GEN_KEY[q.gen] || 'copier-says-many');
 }
 
 let page;

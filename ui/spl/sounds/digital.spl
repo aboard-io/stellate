@@ -11,5 +11,21 @@ let section = {
       draw: [["square", "x", "y"], ["wave", "x"]],
       riff: "C3+G3+E4= A2+E3+C4=",
     },
+    "wave-cube": {
+      title: "Wave cube", sound: "racks:wave-cube", of: ["rack:wavecube"], riff: "C3+G3+E4= F3+C4+A4=",
+      say: "Eight waves placed at the corners of a cube. Move X, Y and Z to wander through hollow, glassy and woody tones without stepping.",
+      dials: {x: "Left and right", y: "Front and back", z: "Up and down", wander: "Wander", round: "Smooth"},
+    },
+    "stellate-85": {
+      title: "Stellate 85", sound: "op:FM4.CLEAN", of: ["rack:eightyfive"], riff: "C4 E4 G4 C5 G4 E4 C4-",
+      say: "An 8-bit studio combining a chip voice, four-operator FM, speech and drums in one box. Step through Voice for classic chip and FM timbres, lift Bright for sharper harmonics, and shorten Decay for crisp arcade hits.",
+      dials: {voice: "Voice", bright: "Bright", time: "Decay"},
+      draw: [["wave", "bright"], ["curve", "time"]],
+    },
+    sextant: {
+      title: "Sextant", sound: "racks:sextant", of: ["rack:sextant"], riff: "C3 G3 D4 E4- C4 G3-",
+      say: "A plucked physical waveguide guided by brightness, feedback and a metal body. Lift Metal to hear the string turn toward a bell, or turn Wheel to shift where it rings.",
+      dials: {bright: "Bright", feedback: "Feedback", metal: "Metal", time: "Time", wheel: "Wheel"},
+    },
   },
 }

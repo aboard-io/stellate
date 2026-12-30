@@ -4,10 +4,11 @@
 // Defines S88SynthbookLeaf: { show(box, host), told(what), stop(), picture(page, w, h) }
 (function (root) {
 'use strict';
-const msg = (key, args) => root.S88L10n.t(key, args), Desk = () => root.S88SynthbookDesk, Play = () => root.S88SynthbookPlay, Scene = () => root.S88SketchScene;
+const msg = root.S88L10n.t, Desk = () => root.S88SynthbookDesk, Play = () => root.S88SynthbookPlay, Scene = () => root.S88SketchScene;
 const run = (id, args = {}) => root.S88C.exec('synthbook.' + id, args), h = (...a) => root.S88Plain.h(...a);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const FEEDS = ['voice', 'drums', 'chord', 'noise', 'track'], BANDS = 96, SLOTS = 160;
+const FEED_KEY = { voice: 'synthbook-feed-voice', drums: 'synthbook-feed-drums', chord: 'synthbook-feed-chord', noise: 'synthbook-feed-noise', track: 'synthbook-feed-track' };
 let leaf = null, dry = null;
 
 // ------------------------------------------------------------------------------------------------- the drawing
@@ -22,7 +23,7 @@ async function drawer(page, turned = {}, share = () => null) {
     return { sheet: true, svg: () => root.S88Sheet.svg(drawn, root.S88Sheet.stateOf(drawn, sheet)) };
   }
   if (page.sound.startsWith('thing:')) { const it = JSON.parse(await root.S88L.fetchText('synthbook/shapes/' + page.sound.slice(6) + '.json')); return { svg: (w, high) => { const wide = Math.min(w, 760); return S.svg(S.fit(it, wide, high || Math.round(Math.min(380, wide * 0.9))), { label }); } }; }
-  const face = page.sound.startsWith('racks:') && (root.S88Classics?.defs || {})[page.sound.slice(6).replace(/-/g, '')];
+  const face = page.sound.startsWith('racks:') && (root.S88Wholes?.classicDefs || {})[page.sound.slice(6).replace(/-/g, '')];
   if (face?.controls?.length) return { svg: w => S.svg(S.panel(face, Math.min(w, face.w), share), { label }) };
   if (drawn || page.sound.startsWith('racks:') || /^kits:/.test(page.sound)) return { moves: true, svg: (w, _h, now, small) => S.svg(S.blocks(small ? [['wave', 0.7]] : [['wave', 0.7], ['filter', 0.6, 0.3], ['curve', 0.1, 0.5]], w, share, now), { label }) };
   const patch = (await Play().song(page, { set: turned, notes: [] })).tracks[0].patch, op = shaped(patch);
@@ -67,7 +68,7 @@ function plot(seen) {
   g.lineWidth = 1; g.strokeStyle = 'rgba(34,30,25,.22)'; const mid = l.see === 'wave' ? high / 2 : high - 18; g.beginPath(); g.moveTo(0, mid); g.lineTo(w, mid); g.stroke();
   if (l.see === 'spectrum') {
     const y = v => mid - Math.max(0, v) * (mid - 8), now = l.wet;
-    g.fillStyle = 'rgba(102,93,81,.9)'; g.font = '11px system-ui, sans-serif'; g.textAlign = 'center'; for (const hz of [100, 1000, 10000]) { const x = Math.log(hz / 40) / Math.log(400) * w; g.fillText(hz < 1000 ? hz + ' Hz' : hz / 1000 + ' kHz', x, high - 4); g.fillRect(x, mid, 1, 4); }
+    g.fillStyle = 'rgba(102,93,81,.9)'; g.font = '11px system-ui, sans-serif'; g.textAlign = 'center'; for (const hz of [100, 1000, 10000]) { const x = Math.log(hz / 40) / Math.log(400) * w; g.fillText(hz < 1000 ? msg('unit-hz', { value: root.S88Units.number(hz) }) : msg('unit-khz', { value: root.S88Units.number(hz / 1000) }), x, high - 4); g.fillRect(x, mid, 1, 4); }
     if (now.n) { line(BANDS, i => y(now.spec[i])); g.lineTo(w, mid); g.lineTo(0, mid); g.closePath(); g.fillStyle = 'rgba(179,52,26,.16)'; g.fill(); line(BANDS, i => y(now.spec[i])); g.strokeStyle = RED; g.lineWidth = 2.2; g.stroke(); }
     if (ghost?.spec) { line(BANDS, i => y(ghost.spec[i])); g.setLineDash([4, 4]); g.strokeStyle = INK; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]); }
   } else if (fx) {
@@ -134,15 +135,15 @@ async function show(box, host) {
   const sketch = h('div', { class: 'lf-sketch' }), canvas = h('canvas', { class: 'lf-out', role: 'img', 'aria-label': msg('synthbook-out') }), say = h('p', { class: 'lf-say', 'aria-live': 'polite' });
   const see = page.effect && !/^(echo|rooms|dynamics)$/.test(page.section) || !page.effect && /^(voices|grains)$/.test(page.section) ? 'spectrum' : 'wave';
   const looks = v => () => { leaf.see = v; marks(); plot(D.sees()); };
-  const part = (name, ...kids) => h('section', { class: 'lf-part is-' + name, 'aria-label': msg('synthbook-' + name) }, h('h2', null, msg('synthbook-' + name)), kids);
+  const part = (name, title, ...kids) => h('section', { class: 'lf-part is-' + name, 'aria-label': title }, h('h2', null, title), kids);
   const el = h('article', { class: 'lf' },
     h('nav', { class: 'bk-top' }, button('', msg('synthbook-how'), () => { host.moved(); host.contents(''); }), button('lf-sec', sec.name, () => { host.moved(); host.contents(sec.id); }), h('span', { class: 'lf-gap' }),
       button('lf-look', msg('synthbook-by-hand'), () => run('sketch'), { 'data-lf-look': true })),
     h('h1', { tabindex: '-1' }, page.title), sketch,
     h('div', { class: 'lf-row' },
-      part('in', play, page.effect ? seg(msg('synthbook-in'), FEEDS.map(f => [f, msg('synthbook-feed-' + f), () => run('feed', { value: f })])) : keysOf(page)),
-      part('dials', h('div', { class: 'lf-dials' }, D.dials.map(sliderOf))),
-      part('out', canvas, h('div', { class: 'lf-ways' }, page.effect && seg(msg('synthbook-out'), [['dry', msg('synthbook-dry'), () => run('past', { value: true })], ['wet', msg('synthbook-wet'), () => run('past', { value: false })]]),
+      part('in', msg('synthbook-in'), play, page.effect ? seg(msg('synthbook-in'), FEEDS.map(f => [f, msg(FEED_KEY[f] || 'synthbook-feed-voice'), () => run('feed', { value: f })])) : keysOf(page)),
+      part('dials', msg('synthbook-dials'), h('div', { class: 'lf-dials' }, D.dials.map(sliderOf))),
+      part('out', msg('synthbook-out'), canvas, h('div', { class: 'lf-ways' }, page.effect && seg(msg('synthbook-out'), [['dry', msg('synthbook-dry'), () => run('past', { value: true })], ['wet', msg('synthbook-wet'), () => run('past', { value: false })]]),
         seg(msg('synthbook-out'), [['wave', msg('synthbook-see-wave'), looks('wave')], ['spectrum', msg('synthbook-see-spectrum'), looks('spectrum')]])))),
     say, h('p', { class: 'lf-words' }, page.say),
     h('div', { class: 'lf-acts' }, button('lf-use', msg('synthbook-use'), () => run('use')), page.record && button('lf-link', msg('synthbook-more'), () => { host.moved(); run('record', { value: page.record, stay: true }); }), drawing && button('lf-link', msg('synthbook-to-drawing'), () => host.drawing(drawing.id))),

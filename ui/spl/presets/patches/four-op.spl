@@ -1,20 +1,22 @@
-# PATCHES: FOUR-OP, across the families: an FM4 operator alone, in the words of ui/spl/libraries/fm.spl: an operator's envelope
-# (ar, d1r, d2r 0..31, d1l and rr 0..15), level, ratio, wave 1..8
-# Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
-# docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
+# PATCHES: four-operator FM4 authoring is retired (SDK piece 10).
+# "Digital bass, 4-op" is migrated to "Digital bass, 6-op" on six-operator FM6 (matching ui/spl/instruments/families/fm.spl):
+# FM6 alg 1 puts the four-operator serial stack on operators 6(fb) -> 5 -> 4 -> 3 -> out, with operators 1-2 silenced.
+# Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
 use "fm"
 let presets = []
 
-def four(name, place, v)
-  return fm_patch(fill({name: name}, place), "FM4", fm4(fill({name: name}, v)))
+def six(name, place, v)
+  return fm_patch(fill({name: name}, place), "FM6", fm6(fill({name: name}, v)))
 end
 
-push(presets, four("Digital bass, 4-op", {
+push(presets, six("Digital bass, 6-op", {
   cat: "Bass", group: "Synth bass", tags: ["held"],
-  about: "Four operators: a hard digital bass.",
+  about: "A hard digital bass on six-operator FM.",
 }, {alg: 1, fb: 5, ops: [
-    {d1r: 10, d1l: 10, d2r: 4, rr: 9, level: 99, ratio: 0.5, vel: 2},
-    {d1r: 14, d1l: 6, d2r: 6, rr: 9, level: 75, ratio: 0.5, wave: 5, vel: 5},
-    {d1r: 12, d1l: 8, d2r: 5, rr: 9, level: 60},
-    {d1r: 12, d1l: 8, d2r: 5, rr: 9, level: 55, wave: 3}]}))
+    {level: 0},
+    {level: 0},
+    {r: [99, 32, 13, 59], l: [99, 66, 40, 0], level: 99, ratio: 0.5, vel: 2},
+    {r: [99, 45, 19, 59], l: [99, 40, 20, 0], level: 75, ratio: 0.5, vel: 5},
+    {r: [99, 38, 16, 59], l: [99, 53, 30, 0], level: 60},
+    {r: [99, 38, 16, 59], l: [99, 53, 30, 0], level: 55}]}))

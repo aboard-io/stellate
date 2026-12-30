@@ -252,7 +252,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Choosing a tool](../spl-tools.md#choosing-a-tool), Tools
 - [Choosing a tuning](../tunings.md#choosing-a-tuning), Tunings and scales
 - [Choosing a type](../filters.md#choosing-a-type), Filters
-- [Choosing an algorithm and operators](../sound.md#choosing-an-algorithm-and-operators), The sound of a track
 - [Choosing an effect](../effects-rack.md#choosing-an-effect), The effects rack
 - [Choosing how many notes sound at once](../memory.md#choosing-how-many-notes-sound-at-once), Memory and the budget
 - [Choosing what goes in](../delaylab.md#choosing-what-goes-in), Delaylab
@@ -980,6 +979,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Reading a rhythm](../theory.md#reading-a-rhythm), Music of the world
 - [Reading an entry](../commands.md#reading-an-entry), Commands and the console
 - [Reading an example](../theory.md#reading-an-example), Music of the world
+- [Reading an older sound](../sound.md#reading-an-older-sound), The sound of a track
 - [Reading and changing a script](../library.md#reading-and-changing-a-script), The Library
 - [Reading the answers](../feedback.md#reading-the-answers), Commenting on the page
 - [Reading the grid](../transforms.md#reading-the-grid), Transformation toolkit

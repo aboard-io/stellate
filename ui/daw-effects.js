@@ -300,8 +300,21 @@ const make = (type, choice) => {
 const M=W.S88, Face=W.S88FxFace;
 const modes=['none','all','lows','highs','loud','quiet','removed','listens'];
 const signs=['○','→','◣','◥','▰','▱','⊖','◉'];
+/** @type {Record<string, string>} */
+const LABGRID = {
+  name: 'labgrid-name', place: 'labgrid-place', join: 'labgrid-join', none: 'labgrid-none', all: 'labgrid-all',
+  lows: 'labgrid-lows', highs: 'labgrid-highs', loud: 'labgrid-loud', quiet: 'labgrid-quiet', removed: 'labgrid-removed',
+  listens: 'labgrid-listens', released: 'labgrid-released', move: 'labgrid-move', keys: 'labgrid-keys',
+  steps: 'labgrid-steps', lfo: 'labgrid-lfo', motion: 'labgrid-motion', hz: 'labgrid-hz', threshold: 'labgrid-threshold',
+  design: 'labgrid-design', hardware: 'labgrid-hardware', plugin: 'labgrid-plugin', outside: 'labgrid-outside',
+  presets: 'labgrid-presets', save: 'labgrid-save', read: 'labgrid-read', share: 'labgrid-share', invalid: 'labgrid-invalid',
+  shared: 'labgrid-shared', difference: 'labgrid-difference', crush: 'labgrid-crush', wide: 'labgrid-wide', hall: 'labgrid-hall',
+  send: 'labgrid-send', always: 'labgrid-always', notes: 'labgrid-notes', trigger: 'labgrid-trigger', hold: 'labgrid-hold',
+  input: 'labgrid-input', hears: 'labgrid-hears', pattern: 'labgrid-pattern', length: 'labgrid-length',
+  nothing: 'labgrid-nothing', dry: 'labgrid-dry', split: 'labgrid-split', in: 'labgrid-in', out: 'labgrid-out',
+};
 /** @param {string} k */
-const title=k=>msg('labgrid-'+k);
+const title=k=>msg(LABGRID[k] || 'labgrid-name');
 /** @param {string} name @param {number} [size] */
 const pic=(name,size=20)=>h('i',{'aria-hidden':'true',html:W.S88Icons.svg(W.S88Icons.effect(name).icon,size)});
 /** @param {string} label @param {(e: MouseEvent) => void} go @param {...unknown} kids */
@@ -414,7 +427,7 @@ function card(g,at,label) {
     h('i',{'aria-hidden':'true'},'▦'),title('presets'));
   const dry=joins.find(j=>j.to===-1);
   const straight=button(title('dry'),e=>seam(asEl(e.currentTarget)?e.currentTarget:null,[[-1,-1]]),h('i',{'aria-hidden':'true'},'⟶'),
-    title('dry')+(dry?' '+dry.level+'%':''));
+    title('dry')+(dry?' '+W.S88Units.percent(dry.level):''));
   straight.setAttribute('aria-pressed',String(!!dry));
   if (asBtn(straight)) straight.disabled=!inserts.some(x=>x.type!=='OFF');
   const boardId=[at.t,at.pad,at.g].join('.');
@@ -586,7 +599,7 @@ function card(g,at,label) {
             drawSteps();
           },done:g.paint});
         const rate=P.range({id:id+'.rate',label:msg('lfo-rate'),color,
-          min:0,max:20,step:.01,def:1,value:j.rate??1,format:(/** @type {number} */ v)=>v.toFixed(2)+' Hz',
+          min:0,max:20,step:.01,def:1,value:j.rate??1,format:(/** @type {number} */ v)=>msg('unit-hz',{value:W.S88Units.number(v,{places:2})}),
           set:(/** @type {number} */ rate,/** @type {string} */ m)=>{update({rate},m);plot.redraw();},done:g.paint});
         const amount=P.range({id:id+'.depth',label:msg('labs-depth'),color,
           min:-100,max:100,step:1,mid:true,value:j[depth]??0,def:0,
@@ -630,8 +643,8 @@ function card(g,at,label) {
           return pair;
         })),
         h('div',{class:'lg-choices'},choices),way,
-        (j || input&&!direct) && slider('level',msg('daw-level'),v=>Math.round(v)+'%'),
-        split && slider('split',title(band?'hz':'threshold'),v=>band?Math.round(20*1000**(v/100))+' Hz':(v*.6-60).toFixed(1)+' dB'),
+        (j || input&&!direct) && slider('level',msg('daw-level'),v=>W.S88Units.percent(Math.round(v))),
+        split && slider('split',title(band?'hz':'threshold'),v=>band?msg('unit-hz',{value:W.S88Units.number(Math.round(20*1000**(v/100)))}):W.S88Units.db(Number((v*.6-60).toFixed(1)),{places:1})),
         j && h('div',{class:'lg-motion'},motionButton('level'),split && motionButton('split'))
       ];
       box.replaceChildren(...rows.filter(/** @param {Node | false | null | undefined} x @returns {x is Node} */ x=>!!x));
@@ -753,10 +766,10 @@ function card(g,at,label) {
           .filter(([,dx,dy])=>x+dx>=0 && x+dx<width && y+dy>=0 && y+dy<height)
           .map(([arrow,dx,dy])=>{
             const to=down?(x+dx)*5+y+dy:(y+dy)*5+x+dx;
-            return {label:title('move')+'   Alt + '+arrow,
+            return {label:msg('fxface-move-key',{label:title('move'),arrow}),
               go:()=>move(to)};
           }),
-        {label:msg('fxface-remove',{name:name(cell)})+'   Delete',go:()=>run('insert.remove',{slot:k})}
+        {label:msg('fxface-remove-key',{label:msg('fxface-remove',{name:name(cell)})}),go:()=>run('insert.remove',{slot:k})}
       ],{label:name(cell)});
     });
     /** @param {number} to */

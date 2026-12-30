@@ -6,19 +6,21 @@ const W = window, msg = W.S88L10n.t, M = W.S88, { h } = W.S88Plain, S = () => M.
 const secondsOfBar = () => Math.max(0.05, W.S88FreeForm?.beatsToSeconds(4, S()) ?? 2);
 
 W.S88DawMarks = g => {
-  /** the clips of a track: { i, name, from, to } in bars, and draw(canvas, w, h) */
+  /** the clips of a track: { i, name, from, to } in bars, and draw(canvas, w, h)
+   * @param {number} t */
   function clipsOf(t) {
     const tr = S().tracks[t], white = 'rgba(255,255,255,.92)';
+    if (!tr) return [];
     if (!tr.free) {
-      return g.clipSpans(t).map((q, i) => ({ i, name: q.name, from: q.from, to: q.to,
-        draw: (c, w, high) => W.S88DawClips.draw(c.getContext('2d'), t, i, w, high, white) }));
+      return g.clipSpans(t).map((/** @type {{ name: string; from: number; to: number }} */ q, /** @type {number} */ i) => ({ i, name: q.name, from: q.from, to: q.to, comp: tr.clips?.[i]?.comp || null,
+        draw: (/** @type {HTMLCanvasElement} */ c, /** @type {number} */ w, /** @type {number} */ high) => W.S88DawClips.draw(c.getContext('2d'), t, i, w, high, white) }));
     }
     const FF = W.S88FreeForm, one = secondsOfBar();
     return (tr.freeClips || []).map((c, i) => {
       const { startSec, durSec } = FF.clipSongRange(c, tr.timeBase || 'SECONDS', S());
       const kind = tr.mode === 4 || tr.freeKind === 'AUDIO' ? msg('map-audio') : 'MIDI';
-      return { i, name: c.name || kind, from: startSec / one, to: (startSec + durSec) / one,
-        draw: (e, w, high) => W.S88DawFreeForm?.clipPicture(e, c, tr, w, high, white) };
+      return { i, name: c.name || kind, from: startSec / one, to: (startSec + durSec) / one, comp: null,
+        draw: (/** @type {HTMLCanvasElement} */ e, /** @type {number} */ w, /** @type {number} */ high) => W.S88DawFreeForm?.clipPicture(e, c, tr, w, high, white) };
     });
   }
   /** one click chooses a recording, and two open it. A free track's clips are opened by one */
@@ -29,18 +31,37 @@ W.S88DawMarks = g => {
   const free = t => { const { U } = g; return S().tracks[t].free && U.t === t && !U.shut && U.tab === 'sound' ? W.S88App.U.audio?.clip || 0 : null; };
   /** those of a row of the song, a bar `wide` px and the row `high` */
   function clips(t, wide, high) {
-    const { U } = g, tr = S().tracks[t], bars = g.bars(), open = free(t);
-    return clipsOf(t).filter(q => q.from < bars).map(q => {
+    const { U } = g, tr = S().tracks[t], bars = g.bars(), open = free(t), seenComps = new Set(), out = [];
+    for (const q of clipsOf(t).filter(x => x.from < bars)) {
       const w = Math.max(6, (Math.min(bars, q.to) - q.from) * wide - 2), c = h('canvas');
       const on = tr.free ? open === q.i : !U.bus && U.mark?.t === t && U.mark.i === q.i;
       const from = Math.floor(q.from) + 1;
+      const compObj = q.comp ? (tr.comps || []).find(x => x.id === q.comp) : null;
       c.width = Math.min(2048, Math.ceil(w * 2));
       c.height = Math.ceil((high - 10) * 2);
       q.draw(c, c.width, c.height);
-      return h('button', { type: 'button', class: 'clip4' + (tr.mute ? ' off' : ''), 'data-k': `cl${t}.${q.i}`,
+      out.push(h('button', { type: 'button', class: 'clip4' + (q.comp ? ' comp-clip' : '') + (tr.mute ? ' off' : ''), 'data-k': `cl${t}.${q.i}`,
+        'data-comp': q.comp || null,
         'aria-pressed': String(on || !tr.free && !!g.TR?.hand.among({ t, i: q.i })), 'data-main': on ? '' : null, 'aria-label': msg('daw-clip-said', { name: q.name, track: g.nice(tr.name), bar: from }), title: q.name,
-        style: { left: q.from * wide + 1 + 'px', width: w + 'px', '--c': g.color(t) }, ...hears(t, q) }, c);
-    });
+        style: { left: q.from * wide + 1 + 'px', width: w + 'px', '--c': g.color(t) }, ...hears(t, q) }, c));
+      if (compObj && !seenComps.has(compObj.id)) {
+        seenComps.add(compObj.id);
+        const expanded = !!g.TR?.openComps?.has(t);
+        const toggle = e => {
+          e.preventDefault();
+          e.stopPropagation();
+          g.TR?.toggleComps?.(t);
+        };
+        out.push(h('button', { type: 'button', class: 'comp-toggle', 'data-k': `clcomp.${t}.${compObj.id}`, 'data-comp': compObj.id,
+          'aria-expanded': String(expanded),
+          'aria-label': `${compObj.name || msg('recording-takes')} (${compObj.lanes.length})`,
+          title: compObj.name || msg('recording-takes'),
+          style: { left: q.from * wide + 3 + 'px', maxWidth: Math.max(44, w - 6) + 'px' },
+          onclick: toggle },
+        `${expanded ? '▾' : '▸'} ${compObj.name || msg('recording-takes')} · ${compObj.lanes.length}`));
+      }
+    }
+    return out;
   }
   /** a clip that is pressed is the one in hand, and its cards come */
   function press(t, i) {

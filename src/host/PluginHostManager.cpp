@@ -1,6 +1,7 @@
 #include "PluginHostManager.h"
 #include "ClapHost.h"
 #include <algorithm>
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -47,6 +48,15 @@ bool writeFile(const std::string& path, const std::string& content) {
     }
 }
 
+int64_t bundleMtime(const std::string& path) {
+    std::error_code ec;
+    const auto ft = fs::last_write_time(path, ec);
+    if (ec) return 0;
+    const auto sctp = std::chrono::time_point_cast<std::chrono::seconds>(
+        ft - fs::file_time_type::clock::now() + std::chrono::system_clock::now());
+    return int64_t(sctp.time_since_epoch().count());
+}
+
 Json specToJson(const PluginSlotSpec& s) {
     Json o = Json::object();
     o.set("pluginId", s.pluginId);
@@ -57,8 +67,10 @@ Json specToJson(const PluginSlotSpec& s) {
     o.set("isInstrument", s.isInstrument);
     o.set("bypass", s.bypass);
     o.set("latencySamples", s.reportedLatencySamples);
+    if (!s.stateRef.empty()) o.set("stateRef", s.stateRef);
     o.set("frozenMediaId", s.frozenMediaId);
     o.set("frozenName", s.frozenName);
+    if (!s.frozenHash.empty()) o.set("frozenHash", s.frozenHash);
     o.set("preferFreeze", s.preferFreeze);
     o.set("state", std::string(pluginStateName(s.state)));
     if (!s.lastError.empty()) o.set("lastError", s.lastError);
@@ -76,16 +88,124 @@ PluginSlotSpec specFromJson(const Json& j) {
     s.isInstrument = j["isInstrument"].num(0) != 0;
     s.bypass = j["bypass"].num(0) != 0;
     s.reportedLatencySamples = j["latencySamples"].integer(0);
+    s.stateRef = j["stateRef"].str("");
     s.frozenMediaId = j["frozenMediaId"].integer(0);
     s.frozenName = j["frozenName"].str("");
+    s.frozenHash = j["frozenHash"].str("");
     s.preferFreeze = j["preferFreeze"].num(0) != 0;
     return s;
 }
 
+Json paramsToJson(const std::vector<PluginParamDesc>& list) {
+    Json arr = Json::array();
+    for (const auto& p : list) {
+        Json o = Json::object();
+        o.set("id", double(p.id));
+        o.set("name", p.name);
+        o.set("min", p.minVal);
+        o.set("max", p.maxVal);
+        o.set("default", p.defVal);
+        o.set("value", p.value);
+        o.set("unit", p.unit);
+        o.set("steps", p.steps);
+        o.set("automatable", p.automatable);
+        o.set("displayText", p.displayText);
+        arr.push(o);
+    }
+    return arr;
+}
+
+#if S88_HAS_POSIX_IPC
+// Runs `<workerExe> --scan <bundlePath>` in a short-lived child with a 15 s timeout.
+bool runOutOfProcessScan(const std::string& workerExe, const std::string& bundlePath,
+                         std::vector<PluginRegistryEntry>& out, bool& crashed, std::string& reason) {
+    crashed = false;
+    int pfd[2] = { -1, -1 };
+    if (::pipe(pfd) != 0) {
+        reason = "pipe() failed";
+        return false;
+    }
+    const pid_t child = ::fork();
+    if (child < 0) {
+        ::close(pfd[0]);
+        ::close(pfd[1]);
+        reason = "fork() failed";
+        return false;
+    }
+    if (child == 0) {
+        ::close(pfd[0]);
+        ::dup2(pfd[1], STDOUT_FILENO);
+        ::close(pfd[1]);
+        const char* argv[] = { workerExe.c_str(), "--scan", bundlePath.c_str(), nullptr };
+        ::execv(workerExe.c_str(), const_cast<char* const*>(argv));
+        ::_exit(127);
+    }
+    ::close(pfd[1]);
+    setNonBlocking(pfd[0]);
+
+    std::string stdoutBuf;
+    const int64_t deadlineNs = monotonicNowNs() + 15000000000LL;
+    bool timedOut = false;
+    for (;;) {
+        char chunk[4096];
+        const ssize_t r = ::read(pfd[0], chunk, sizeof(chunk));
+        if (r > 0) { stdoutBuf.append(chunk, size_t(r)); continue; }
+        int st = 0;
+        const pid_t w = ::waitpid(child, &st, WNOHANG);
+        if (w == child) {
+            while (true) {
+                const ssize_t tail = ::read(pfd[0], chunk, sizeof(chunk));
+                if (tail > 0) stdoutBuf.append(chunk, size_t(tail));
+                else break;
+            }
+            ::close(pfd[0]);
+            if (WIFSIGNALED(st) || (WIFEXITED(st) && WEXITSTATUS(st) != 0)) {
+                crashed = true;
+                reason = WIFSIGNALED(st) ? ("Scanner crashed (signal " + std::to_string(WTERMSIG(st)) + ")")
+                                         : ("Scanner exited " + std::to_string(WEXITSTATUS(st)));
+                return false;
+            }
+            break;
+        }
+        if (monotonicNowNs() >= deadlineNs) {
+            timedOut = true;
+            ::kill(child, SIGKILL);
+            ::waitpid(child, &st, 0);
+            ::close(pfd[0]);
+            break;
+        }
+        struct pollfd pf {};
+        pf.fd = pfd[0];
+        pf.events = POLLIN;
+        ::poll(&pf, 1, 20);
+    }
+    if (timedOut) {
+        crashed = true;
+        reason = "Scanner timed out (15s)";
+        return false;
+    }
+    bool ok = false;
+    const Json arr = Json::parse(stdoutBuf, &ok);
+    if (!ok || !arr.isArray()) {
+        reason = "Malformed scanner output";
+        return false;
+    }
+    const int64_t mt = bundleMtime(bundlePath);
+    for (const auto& ej : arr.items()) {
+        if (!ej.isObject()) continue;
+        PluginRegistryEntry re;
+        re.spec = specFromJson(ej);
+        re.mtime = ej["mtime"].isNumber() ? int64_t(ej["mtime"].num(double(mt))) : mt;
+        out.push_back(std::move(re));
+    }
+    return true;
+}
+#endif
+
 } // namespace
 
 // =============================================================================
-// SandboxClientInstance (POSIX out-of-process worker)
+// SandboxClientInstance (POSIX out-of-process worker with lock-free RT doorbell)
 // =============================================================================
 #if S88_HAS_POSIX_IPC
 
@@ -98,8 +218,33 @@ SandboxClientInstance::~SandboxClientInstance() {
     teardown();
 }
 
+void SandboxClientInstance::killHungWorker() {
+    std::lock_guard<std::mutex> lock(ipcMu);
+    if (pid > 0) {
+        ::kill(pid, SIGKILL);
+        int st = 0;
+        ::waitpid(pid, &st, 0);
+        pid = -1;
+    }
+    if (clientFd >= 0) { ::close(clientFd); clientFd = -1; }
+    if (reqWriteFd >= 0) { ::close(reqWriteFd); reqWriteFd = -1; }
+    if (doneReadFd >= 0) { ::close(doneReadFd); doneReadFd = -1; }
+    killRequested.store(false, std::memory_order_release);
+    state.store(PluginState::Crashed, std::memory_order_release);
+    latency.store(0, std::memory_order_release);
+    info.state = PluginState::Crashed;
+    if (info.lastError.empty()) info.lastError = "Worker hung and was terminated";
+}
+
 void SandboxClientInstance::teardown() {
     std::lock_guard<std::mutex> lock(ipcMu);
+    if (shm) {
+        shm->cmd = 3u;
+        if (reqWriteFd >= 0) doorbellSignal(reqWriteFd);
+#if !defined(__APPLE__)
+        if (shm->usePosixSem) ::sem_post(&shm->reqSem);
+#endif
+    }
     if (clientFd >= 0) {
         sendMsg(clientFd, SandboxMsgType::Shutdown, seqCounter.fetch_add(1));
         ::close(clientFd);
@@ -109,6 +254,8 @@ void SandboxClientInstance::teardown() {
         ::close(listenFd);
         listenFd = -1;
     }
+    if (reqWriteFd >= 0) { ::close(reqWriteFd); reqWriteFd = -1; }
+    if (doneReadFd >= 0) { ::close(doneReadFd); doneReadFd = -1; }
     if (pid > 0) {
         int status = 0;
         for (int tries = 0; tries < 20; ++tries) {
@@ -130,6 +277,9 @@ void SandboxClientInstance::teardown() {
     shm = nullptr;
     shmFd = -1;
     shmName.clear();
+    lastSentJob.store(0, std::memory_order_release);
+    missCount.store(0, std::memory_order_release);
+    killRequested.store(false, std::memory_order_release);
 }
 
 void SandboxClientInstance::markCrashed(const std::string& reason) {
@@ -138,6 +288,8 @@ void SandboxClientInstance::markCrashed(const std::string& reason) {
     info.state = PluginState::Crashed;
     info.lastError = reason;
     if (clientFd >= 0) { ::close(clientFd); clientFd = -1; }
+    if (reqWriteFd >= 0) { ::close(reqWriteFd); reqWriteFd = -1; }
+    if (doneReadFd >= 0) { ::close(doneReadFd); doneReadFd = -1; }
     if (pid > 0) {
         int st = 0;
         const pid_t r = ::waitpid(pid, &st, WNOHANG);
@@ -197,8 +349,26 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
         return false;
     }
 
+    int reqPipe[2] = { -1, -1 };
+    int donePipe[2] = { -1, -1 };
+    if (::socketpair(AF_UNIX, SOCK_STREAM, 0, reqPipe) != 0 || ::socketpair(AF_UNIX, SOCK_STREAM, 0, donePipe) != 0) {
+        if (reqPipe[0] >= 0) { ::close(reqPipe[0]); ::close(reqPipe[1]); }
+        if (donePipe[0] >= 0) { ::close(donePipe[0]); ::close(donePipe[1]); }
+        info.lastError = "Failed to create RT doorbell sockets";
+        state.store(PluginState::Crashed, std::memory_order_release);
+        if (errorOut) *errorOut = info.lastError;
+        return false;
+    }
+    disableSigPipe(reqPipe[0]); disableSigPipe(reqPipe[1]);
+    disableSigPipe(donePipe[0]); disableSigPipe(donePipe[1]);
+
+    const std::string reqArg = std::to_string(reqPipe[0]);
+    const std::string doneArg = std::to_string(donePipe[1]);
+
     const pid_t child = ::fork();
     if (child < 0) {
+        ::close(reqPipe[0]); ::close(reqPipe[1]);
+        ::close(donePipe[0]); ::close(donePipe[1]);
         info.lastError = "fork() failed for plugin worker";
         state.store(PluginState::Crashed, std::memory_order_release);
         if (errorOut) *errorOut = info.lastError;
@@ -206,11 +376,25 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
     }
     if (child == 0) {
         ::close(listenFd);
-        const char* argv[] = { workerPath.c_str(), "--socket", sockPath.c_str(), nullptr };
+        ::close(reqPipe[1]);
+        ::close(donePipe[0]);
+        const char* argv[] = {
+            workerPath.c_str(),
+            "--socket", sockPath.c_str(),
+            "--req-fd", reqArg.c_str(),
+            "--done-fd", doneArg.c_str(),
+            nullptr
+        };
         ::execv(workerPath.c_str(), const_cast<char* const*>(argv));
         ::_exit(127);
     }
     pid = int(child);
+    ::close(reqPipe[0]);
+    ::close(donePipe[1]);
+    reqWriteFd = reqPipe[1];
+    doneReadFd = donePipe[0];
+    setNonBlocking(reqWriteFd);
+    setNonBlocking(doneReadFd);
 
     // Wait up to 3 seconds for worker to connect.
     fd_set rfds;
@@ -246,7 +430,11 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
 
     Json loadReq = Json::object();
     loadReq.set("pluginId", info.pluginId);
+    loadReq.set("name", info.name);
+    loadReq.set("vendor", info.vendor);
     loadReq.set("bundlePath", info.bundlePath);
+    loadReq.set("format", std::string(pluginFormatName(info.format)));
+    loadReq.set("isInstrument", info.isInstrument);
     if (!sendAndWait(SandboxMsgType::Load, loadReq.dump(), ack, resp) || ack.type != uint32_t(SandboxMsgType::LoadAck)) {
         markCrashed("Load IPC failed");
         if (errorOut) *errorOut = info.lastError;
@@ -254,7 +442,7 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
     }
     bool ok = false;
     const Json loadAck = Json::parse(std::string(resp.begin(), resp.end()), &ok);
-    if (!ok || !loadAck["ok"].num(0)) {
+    if (!ok || loadAck["ok"].num(0) == 0) {
         info.lastError = ok ? loadAck["error"].str("Plugin load refused") : "Bad LoadAck";
         state.store(PluginState::Missing, std::memory_order_release);
         if (errorOut) *errorOut = info.lastError;
@@ -262,21 +450,26 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
     }
     if (loadAck["name"].isString()) info.name = loadAck["name"].str(info.name);
     if (loadAck["vendor"].isString()) info.vendor = loadAck["vendor"].str(info.vendor);
+    if (loadAck["isInstrument"].isNumber()) info.isInstrument = loadAck["isInstrument"].num(0) != 0;
+    editorAvailable.store(loadAck["hasEditor"].num(0) != 0, std::memory_order_release);
     latency.store(std::max(0, loadAck["latency"].integer(0)), std::memory_order_release);
     info.reportedLatencySamples = latency.load(std::memory_order_relaxed);
     info.state = PluginState::Live;
     info.lastError.clear();
+    lastSentJob.store(0, std::memory_order_release);
+    missCount.store(0, std::memory_order_release);
+    killRequested.store(false, std::memory_order_release);
     state.store(PluginState::Live, std::memory_order_release);
     return true;
 }
 
 void SandboxClientInstance::prepare(double sampleRate, int maxBlock) {
-    preparedSr = sampleRate;
+    preparedSr.store(sampleRate, std::memory_order_release);
     preparedBlock = std::clamp(maxBlock, 16, int(kShmMaxFrames));
     std::lock_guard<std::mutex> lock(ipcMu);
     if (state.load(std::memory_order_acquire) != PluginState::Live) return;
     Json req = Json::object();
-    req.set("sampleRate", preparedSr);
+    req.set("sampleRate", sampleRate);
     req.set("maxBlock", preparedBlock);
     SandboxHeader ack {};
     std::vector<uint8_t> resp;
@@ -303,10 +496,33 @@ void SandboxClientInstance::reset() {
     }
 }
 
+void SandboxClientInstance::setNonRealtime(bool offline) {
+    nonRealtime.store(offline, std::memory_order_release);
+    std::lock_guard<std::mutex> lock(ipcMu);
+    if (state.load(std::memory_order_acquire) != PluginState::Live) return;
+    const uint8_t flag = offline ? 1u : 0u;
+    SandboxHeader ack {};
+    std::vector<uint8_t> resp;
+    if (!sendAndWait(SandboxMsgType::SetNonRealtime, &flag, 1, ack, resp)) {
+        markCrashed("Worker died during setNonRealtime");
+    }
+}
+
 void SandboxClientInstance::process(float* const* inCh, int numIn,
                                     float* const* outCh, int numOut,
                                     int numSamples,
                                     const ExternalMidiMsg* midi, int numMidi) {
+    ExternalProcessContext ctx {};
+    ctx.midi = midi;
+    ctx.numMidi = numMidi;
+    processWithContext(inCh, numIn, outCh, numOut, numSamples, ctx);
+}
+
+// Lock-free, allocation-free audio-thread processing over ShmAudioBlock + RT doorbell.
+void SandboxClientInstance::processWithContext(float* const* inCh, int numIn,
+                                               float* const* outCh, int numOut,
+                                               int numSamples,
+                                               const ExternalProcessContext& ctx) {
     auto silence = [&]() {
         for (int c = 0; c < numOut; ++c) if (outCh && outCh[c]) std::fill_n(outCh[c], numSamples, 0.f);
     };
@@ -315,41 +531,134 @@ void SandboxClientInstance::process(float* const* inCh, int numIn,
         silence();
         return;
     }
-    std::lock_guard<std::mutex> lock(ipcMu);
-    if (!shm || clientFd < 0 || state.load(std::memory_order_acquire) != PluginState::Live) {
+    ShmAudioBlock* blk = shm;
+    const int wFd = reqWriteFd;
+    const int rFd = doneReadFd;
+    if (!blk || wFd < 0 || rFd < 0) {
         silence();
         return;
     }
+
+    const bool offline = nonRealtime.load(std::memory_order_acquire);
+    const double sr = preparedSr.load(std::memory_order_acquire);
+    const double deadlineMs = rtDeadlineMs(numSamples, sr, offline);
+
+    // If a previous job is still running (hung/slow worker), do not overwrite ShmAudioBlock.
+    const uint64_t prevJob = lastSentJob.load(std::memory_order_acquire);
+    if (blk->doneSeq.load(std::memory_order_acquire) < prevJob) {
+        const int waitRes = doorbellWait(rFd, deadlineMs);
+        if (waitRes < 0) {
+            state.store(PluginState::Crashed, std::memory_order_release);
+            latency.store(0, std::memory_order_release);
+            killRequested.store(true, std::memory_order_release);
+            silence();
+            return;
+        }
+        if (blk->doneSeq.load(std::memory_order_acquire) < prevJob) {
+            const uint32_t misses = missCount.fetch_add(1, std::memory_order_acq_rel) + 1;
+            if (misses >= kMaxConsecutiveMisses) {
+                state.store(PluginState::Crashed, std::memory_order_release);
+                latency.store(0, std::memory_order_release);
+                killRequested.store(true, std::memory_order_release);
+            }
+            silence();
+            return;
+        }
+        missCount.store(0, std::memory_order_release);
+    }
+
+    doorbellDrain(rFd);
+
     const int n = std::min(numSamples, int(kShmMaxFrames));
-    const int nIn = std::clamp(numIn, 0, int(kShmMaxChannels));
+    const int nIn = std::clamp(numIn, 0, 2);
     const int nOut = std::clamp(numOut, 0, int(kShmMaxChannels));
-    shm->numIn = uint32_t(nIn);
-    shm->numOut = uint32_t(nOut);
-    shm->numFrames = uint32_t(n);
-    shm->setSampleRate(preparedSr);
-    const int mc = std::clamp(numMidi, 0, int(kShmMaxMidi));
-    shm->midiCount = uint32_t(mc);
-    if (mc > 0 && midi) std::memcpy(shm->midi, midi, size_t(mc) * sizeof(ExternalMidiMsg));
+    const bool hasSide = (ctx.sideL != nullptr);
+    blk->numIn = uint32_t(hasSide ? 4 : nIn);
+    blk->numOut = uint32_t(nOut);
+    blk->numFrames = uint32_t(n);
+    blk->setSampleRate(sr);
+    blk->hasSidechain = hasSide ? 1u : 0u;
+    blk->nonRealtime = offline ? 1u : 0u;
+    blk->transport = ctx.transport;
+    blk->cmd = 1u;
+
+    const int mc = std::clamp(ctx.numMidi, 0, int(kShmMaxMidi));
+    blk->midiCount = uint32_t(mc);
+    if (mc > 0 && ctx.midi) std::memcpy(blk->midi, ctx.midi, size_t(mc) * sizeof(ExternalMidiMsg));
+
+    const int pc = std::clamp(ctx.numParams, 0, int(kShmMaxParams));
+    blk->paramCount = uint32_t(pc);
+    if (pc > 0 && ctx.params) std::memcpy(blk->params, ctx.params, size_t(pc) * sizeof(ExternalParamChange));
+
     for (int c = 0; c < nIn; ++c) {
-        if (inCh && inCh[c]) std::memcpy(shm->in[c], inCh[c], size_t(n) * sizeof(float));
-        else std::fill_n(shm->in[c], n, 0.f);
+        if (inCh && inCh[c]) std::memcpy(blk->in[c], inCh[c], size_t(n) * sizeof(float));
+        else std::fill_n(blk->in[c], n, 0.f);
     }
-    shm->state.store(1, std::memory_order_release);
-    SandboxHeader ack {};
-    std::vector<uint8_t> resp;
-    if (!sendAndWait(SandboxMsgType::Process, "", ack, resp) || ack.type != uint32_t(SandboxMsgType::ProcessAck)) {
-        markCrashed("Worker crashed during process");
+    if (hasSide) {
+        std::memcpy(blk->in[2], ctx.sideL, size_t(n) * sizeof(float));
+        std::memcpy(blk->in[3], ctx.sideR ? ctx.sideR : ctx.sideL, size_t(n) * sizeof(float));
+    }
+
+    const uint64_t nextJob = prevJob + 1;
+    lastSentJob.store(nextJob, std::memory_order_release);
+    blk->state.store(1u, std::memory_order_release);
+    blk->jobSeq.store(nextJob, std::memory_order_release);
+
+    bool signaled = false;
+#if !defined(__APPLE__)
+    if (blk->usePosixSem) signaled = (::sem_post(&blk->reqSem) == 0);
+    else
+#endif
+    signaled = doorbellSignal(wFd);
+    if (!signaled) {
+        state.store(PluginState::Crashed, std::memory_order_release);
+        latency.store(0, std::memory_order_release);
+        killRequested.store(true, std::memory_order_release);
         silence();
         return;
     }
-    if (resp.size() >= 4) {
-        uint32_t lat = 0;
-        std::memcpy(&lat, resp.data(), 4);
-        latency.store(int(lat), std::memory_order_release);
-        info.reportedLatencySamples = int(lat);
+
+    int waitRes = 0;
+#if !defined(__APPLE__)
+    if (blk->usePosixSem) {
+        struct timespec ts {};
+        ::clock_gettime(CLOCK_REALTIME, &ts);
+        const int64_t ns = int64_t(deadlineMs * 1e6);
+        ts.tv_sec += ns / 1000000000LL;
+        ts.tv_nsec += ns % 1000000000LL;
+        if (ts.tv_nsec >= 1000000000L) { ts.tv_sec += 1; ts.tv_nsec -= 1000000000L; }
+        waitRes = (::sem_timedwait(&blk->doneSem, &ts) == 0) ? 1 : (errno == ETIMEDOUT ? 0 : -1);
+    } else
+#endif
+    waitRes = doorbellWait(rFd, deadlineMs);
+
+    if (waitRes < 0) {
+        state.store(PluginState::Crashed, std::memory_order_release);
+        latency.store(0, std::memory_order_release);
+        killRequested.store(true, std::memory_order_release);
+        silence();
+        return;
     }
+    if (waitRes == 0 || blk->doneSeq.load(std::memory_order_acquire) < nextJob) {
+        bool died = false;
+        if (pid > 0) {
+            int wst = 0;
+            if (::waitpid(pid, &wst, WNOHANG) == pid) died = true;
+        }
+        const uint32_t misses = missCount.fetch_add(1, std::memory_order_acq_rel) + 1;
+        if (died || misses >= kMaxConsecutiveMisses) {
+            state.store(PluginState::Crashed, std::memory_order_release);
+            latency.store(0, std::memory_order_release);
+            killRequested.store(!died, std::memory_order_release);
+        }
+        silence();
+        return;
+    }
+
+    missCount.store(0, std::memory_order_release);
+    latency.store(int(blk->latencySamples.load(std::memory_order_acquire)), std::memory_order_release);
     for (int c = 0; c < nOut; ++c) {
-        if (outCh && outCh[c]) std::memcpy(outCh[c], shm->out[c], size_t(n) * sizeof(float));
+        if (outCh && outCh[c]) std::memcpy(outCh[c], blk->out[c], size_t(n) * sizeof(float));
     }
     for (int c = nOut; c < numOut; ++c) {
         if (outCh && outCh[c]) std::fill_n(outCh[c], numSamples, 0.f);
@@ -385,6 +694,43 @@ float SandboxClientInstance::getParam(uint32_t id) const {
     return v;
 }
 
+std::vector<PluginParamDesc> SandboxClientInstance::parameters() const {
+    std::vector<PluginParamDesc> out;
+    std::lock_guard<std::mutex> lock(ipcMu);
+    if (state.load(std::memory_order_acquire) != PluginState::Live) return out;
+    SandboxHeader ack {};
+    std::vector<uint8_t> resp;
+    if (!const_cast<SandboxClientInstance*>(this)->sendAndWait(SandboxMsgType::GetParams, "", ack, resp)) return out;
+    bool ok = false;
+    const Json arr = Json::parse(std::string(resp.begin(), resp.end()), &ok);
+    if (!ok || !arr.isArray()) return out;
+    for (const auto& j : arr.items()) {
+        if (!j.isObject()) continue;
+        PluginParamDesc p;
+        p.id = uint32_t(std::max(0.0, j["id"].num(0.0)));
+        p.name = j["name"].str("");
+        p.minVal = float(j["min"].num(0.0));
+        p.maxVal = float(j["max"].num(1.0));
+        p.defVal = float(j["default"].num(0.0));
+        p.value = float(j["value"].num(0.0));
+        p.unit = j["unit"].str("");
+        p.steps = j["steps"].integer(0);
+        p.automatable = j["automatable"].num(1) != 0;
+        p.displayText = j["displayText"].str("");
+        out.push_back(std::move(p));
+    }
+    return out;
+}
+
+std::string SandboxClientInstance::paramDisplayText(uint32_t id) const {
+    std::lock_guard<std::mutex> lock(ipcMu);
+    if (state.load(std::memory_order_acquire) != PluginState::Live) return {};
+    SandboxHeader ack {};
+    std::vector<uint8_t> resp;
+    if (!const_cast<SandboxClientInstance*>(this)->sendAndWait(SandboxMsgType::GetParamText, &id, 4, ack, resp)) return {};
+    return std::string(resp.begin(), resp.end());
+}
+
 bool SandboxClientInstance::getState(std::vector<uint8_t>& out) const {
     std::lock_guard<std::mutex> lock(ipcMu);
     if (state.load(std::memory_order_acquire) != PluginState::Live) {
@@ -413,10 +759,29 @@ bool SandboxClientInstance::setState(const std::vector<uint8_t>& data) {
     return !resp.empty() && resp[0] != 0;
 }
 
+bool SandboxClientInstance::openEditor() {
+    std::lock_guard<std::mutex> lock(ipcMu);
+    if (state.load(std::memory_order_acquire) != PluginState::Live) return false;
+    SandboxHeader ack {};
+    std::vector<uint8_t> resp;
+    if (!sendAndWait(SandboxMsgType::OpenEditor, "", ack, resp)) return false;
+    bool ok = false;
+    const Json j = Json::parse(std::string(resp.begin(), resp.end()), &ok);
+    return ok && j["ok"].num(0) != 0;
+}
+
+void SandboxClientInstance::closeEditor() {
+    std::lock_guard<std::mutex> lock(ipcMu);
+    if (state.load(std::memory_order_acquire) != PluginState::Live) return;
+    SandboxHeader ack {};
+    std::vector<uint8_t> resp;
+    sendAndWait(SandboxMsgType::CloseEditor, "", ack, resp);
+}
+
 bool SandboxClientInstance::reload() {
     std::string err;
     if (!startAndLoad(&err)) return false;
-    prepare(preparedSr, preparedBlock);
+    prepare(preparedSr.load(std::memory_order_acquire), preparedBlock);
     if (!cachedState.empty()) setState(cachedState);
     return state.load(std::memory_order_acquire) == PluginState::Live;
 }
@@ -424,78 +789,11 @@ bool SandboxClientInstance::reload() {
 #endif // S88_HAS_POSIX_IPC
 
 // =============================================================================
-// JUCE AU / VST3 / Device Manager integration (enabled when S88_HAS_JUCE=1)
+// JUCE Device Manager helper (VST3/AU plugins execute out-of-process via worker!)
 // =============================================================================
 struct PluginHostManager::JuceHostImpl {
 #if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-    juce::AudioPluginFormatManager formatManager;
     juce::AudioDeviceManager deviceManager;
-    std::map<std::string, std::unique_ptr<juce::DocumentWindow>> editors;
-
-    JuceHostImpl() {
-        juce::addDefaultFormatsToManager(formatManager);
-    }
-
-    struct JucePluginWrapper final : public ExternalPluginInstance {
-        std::unique_ptr<juce::AudioPluginInstance> inst;
-        PluginSlotSpec info;
-        juce::AudioBuffer<float> buf;
-        juce::MidiBuffer midiBuf;
-
-        JucePluginWrapper(std::unique_ptr<juce::AudioPluginInstance> p, PluginSlotSpec s)
-            : inst(std::move(p)), info(std::move(s)) {
-            info.state = PluginState::Live;
-        }
-        const PluginSlotSpec& spec() const override { return info; }
-        void prepare(double sr, int maxBlock) override {
-            if (!inst) return;
-            inst->prepareToPlay(sr, maxBlock);
-            buf.setSize(std::max(2, inst->getTotalNumOutputChannels()), maxBlock);
-            info.reportedLatencySamples = inst->getLatencySamples();
-        }
-        void reset() override { if (inst) inst->reset(); }
-        void process(float* const* inCh, int numIn, float* const* outCh, int numOut,
-                     int n, const ExternalMidiMsg* midi, int numMidi) override {
-            if (!inst || n <= 0) return;
-            buf.setSize(std::max(2, std::max(numIn, numOut)), n, false, false, true);
-            buf.clear();
-            for (int c = 0; c < numIn; ++c) if (inCh && inCh[c]) buf.copyFrom(c, 0, inCh[c], n);
-            midiBuf.clear();
-            for (int i = 0; i < numMidi; ++i) {
-                const uint8_t d[3] = { midi[i].status, midi[i].d1, midi[i].d2 };
-                midiBuf.addEvent(d, 3, std::max(0, midi[i].offset));
-            }
-            inst->processBlock(buf, midiBuf);
-            for (int c = 0; c < numOut; ++c) if (outCh && outCh[c]) std::memcpy(outCh[c], buf.getReadPointer(c), size_t(n) * sizeof(float));
-        }
-        int latencySamples() const override { return inst ? inst->getLatencySamples() : 0; }
-        bool setParam(uint32_t id, float v) override {
-            if (!inst) return false;
-            auto& ps = inst->getParameters();
-            if (int(id) < 0 || int(id) >= ps.size()) return false;
-            ps[int(id)]->setValueNotifyingHost(std::clamp(v, 0.f, 1.f));
-            return true;
-        }
-        float getParam(uint32_t id) const override {
-            if (!inst) return 0.f;
-            auto& ps = inst->getParameters();
-            if (int(id) < 0 || int(id) >= ps.size()) return 0.f;
-            return ps[int(id)]->getValue();
-        }
-        bool getState(std::vector<uint8_t>& out) const override {
-            if (!inst) return false;
-            juce::MemoryBlock mb;
-            inst->getStateInformation(mb);
-            out.assign(static_cast<const uint8_t*>(mb.getData()), static_cast<const uint8_t*>(mb.getData()) + mb.getSize());
-            return true;
-        }
-        bool setState(const std::vector<uint8_t>& data) override {
-            if (!inst || data.empty()) return false;
-            inst->setStateInformation(data.data(), int(data.size()));
-            return true;
-        }
-        bool hasEditor() const override { return inst && inst->hasEditor(); }
-    };
 #endif
 };
 
@@ -544,6 +842,19 @@ std::vector<std::string> PluginHostManager::defaultClapDirectories() {
     return dirs;
 }
 
+std::vector<std::string> PluginHostManager::defaultPluginDirectories() {
+    std::vector<std::string> dirs = defaultClapDirectories();
+#if defined(__APPLE__)
+    dirs.push_back("/Library/Audio/Plug-Ins/VST3");
+    dirs.push_back("/Library/Audio/Plug-Ins/Components");
+    if (const char* home = std::getenv("HOME"); home && home[0]) {
+        dirs.push_back(std::string(home) + "/Library/Audio/Plug-Ins/VST3");
+        dirs.push_back(std::string(home) + "/Library/Audio/Plug-Ins/Components");
+    }
+#endif
+    return dirs;
+}
+
 bool PluginHostManager::loadRegistry() {
     std::lock_guard<std::mutex> lock(mu);
     if (regPath.empty()) return false;
@@ -559,6 +870,7 @@ bool PluginHostManager::loadRegistry() {
         e.spec = specFromJson(ej);
         e.blacklisted = ej["blacklisted"].num(0) != 0;
         e.reason = ej["reason"].str("");
+        e.mtime = int64_t(ej["mtime"].num(0.0));
         registry.push_back(std::move(e));
     }
     return true;
@@ -572,6 +884,7 @@ bool PluginHostManager::saveRegistry() const {
     for (const auto& e : registry) {
         Json o = specToJson(e.spec);
         o.set("blacklisted", e.blacklisted);
+        o.set("mtime", double(e.mtime));
         if (!e.reason.empty()) o.set("reason", e.reason);
         arr.push(o);
     }
@@ -614,45 +927,74 @@ bool PluginHostManager::isBlacklisted(const std::string& pluginId) const {
 
 std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::vector<std::string>& dirs) {
     std::vector<PluginRegistryEntry> found;
-    auto scanList = dirs.empty() ? defaultClapDirectories() : dirs;
+    auto scanList = dirs.empty() ? defaultPluginDirectories() : dirs;
+    std::string wpath;
+    std::vector<PluginRegistryEntry> cached;
+    {
+        std::lock_guard<std::mutex> lock(mu);
+        wpath = workerExe;
+        cached = registry;
+    }
+    auto findCached = [&](const std::string& bundlePath, int64_t mt, bool& hitBlacklisted) -> std::vector<PluginRegistryEntry> {
+        std::vector<PluginRegistryEntry> res;
+        hitBlacklisted = false;
+        for (const auto& e : cached) {
+            if (e.spec.bundlePath == bundlePath && e.mtime == mt) {
+                if (e.blacklisted) hitBlacklisted = true;
+                res.push_back(e);
+            }
+        }
+        return res;
+    };
+
     for (const auto& dir : scanList) {
         std::error_code ec;
         if (!fs::exists(dir, ec) || !fs::is_directory(dir, ec)) continue;
         for (const auto& entry : fs::directory_iterator(dir, ec)) {
+            const std::string ext = entry.path().extension().string();
+            if (ext != ".clap" && ext != ".vst3" && ext != ".component") continue;
             const std::string p = entry.path().string();
-            if (entry.path().extension() == ".clap") {
+            const int64_t mt = bundleMtime(p);
+            bool hitBl = false;
+            auto prev = findCached(p, mt, hitBl);
+            if (!prev.empty()) {
+                for (auto& e : prev) found.push_back(std::move(e));
+                continue;
+            }
+#if S88_HAS_POSIX_IPC
+            if (!wpath.empty() && fs::exists(wpath, ec)) {
+                std::vector<PluginRegistryEntry> scanned;
+                bool crashed = false;
+                std::string reason;
+                if (runOutOfProcessScan(wpath, p, scanned, crashed, reason)) {
+                    for (auto& e : scanned) found.push_back(std::move(e));
+                } else if (crashed) {
+                    PluginRegistryEntry bl;
+                    bl.spec.pluginId = p;
+                    bl.spec.name = entry.path().stem().string();
+                    bl.spec.bundlePath = p;
+                    bl.spec.format = ext == ".component" ? PluginFormat::AU : (ext == ".vst3" ? PluginFormat::VST3 : PluginFormat::CLAP);
+                    bl.spec.state = PluginState::Crashed;
+                    bl.blacklisted = true;
+                    bl.reason = reason;
+                    bl.mtime = mt;
+                    found.push_back(std::move(bl));
+                }
+                continue;
+            }
+#endif
+            if (ext == ".clap") {
                 std::string err;
                 const auto descs = clap::scanClapBundle(p, &err);
                 for (const auto& d : descs) {
                     PluginRegistryEntry re;
                     re.spec = d;
+                    re.mtime = mt;
                     found.push_back(std::move(re));
                 }
             }
         }
     }
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-    if (juceImpl) {
-        for (int i = 0; i < juceImpl->formatManager.getNumFormats(); ++i) {
-            auto* fmt = juceImpl->formatManager.getFormat(i);
-            const auto paths = fmt->getDefaultLocationsToSearch();
-            for (const auto& file : fmt->searchPathsForPlugins(paths, true, false)) {
-                juce::OwnedArray<juce::PluginDescription> descs;
-                fmt->findAllTypesForFile(descs, file);
-                for (auto* d : descs) {
-                    PluginRegistryEntry re;
-                    re.spec.pluginId = d->createIdentifierString().toStdString();
-                    re.spec.name = d->name.toStdString();
-                    re.spec.vendor = d->manufacturerName.toStdString();
-                    re.spec.bundlePath = d->fileOrIdentifier.toStdString();
-                    re.spec.isInstrument = d->isInstrument;
-                    re.spec.format = d->pluginFormatName == "AudioUnit" ? PluginFormat::AU : PluginFormat::VST3;
-                    found.push_back(std::move(re));
-                }
-            }
-        }
-    }
-#endif
     {
         std::lock_guard<std::mutex> lock(mu);
         for (auto& nf : found) {
@@ -660,6 +1002,8 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
             for (auto& existing : registry) {
                 if (existing.spec.pluginId == nf.spec.pluginId && existing.spec.format == nf.spec.format) {
                     existing.spec = nf.spec;
+                    existing.mtime = nf.mtime;
+                    if (nf.blacklisted) { existing.blacklisted = true; existing.reason = nf.reason; }
                     merged = true;
                     break;
                 }
@@ -691,12 +1035,12 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
     }
 
 #if S88_HAS_POSIX_IPC
-    if (spec.format == PluginFormat::CLAP || spec.pluginId.rfind("builtin://", 0) == 0) {
-        std::string wpath;
-        {
-            std::lock_guard<std::mutex> lock(mu);
-            wpath = workerExe;
-        }
+    std::string wpath;
+    {
+        std::lock_guard<std::mutex> lock(mu);
+        wpath = workerExe;
+    }
+    if (!wpath.empty()) {
         auto client = std::make_shared<SandboxClientInstance>(wpath, spec);
         if (!client->startAndLoad(errorOut)) {
             s->spec.state = client->health();
@@ -706,35 +1050,28 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
             client->prepare(sampleRate, maxBlock);
             if (!spec.stateBlob.empty()) client->setState(spec.stateBlob);
             s->spec = client->spec();
+            s->spec.stateRef = spec.stateRef;
+            s->spec.frozenMediaId = spec.frozenMediaId;
+            s->spec.frozenName = spec.frozenName;
+            s->spec.frozenHash = spec.frozenHash;
+            s->spec.preferFreeze = spec.preferFreeze;
+            s->spec.macros = spec.macros;
+            s->spec.macroNames = spec.macroNames;
+            s->spec.macroMap = spec.macroMap;
             s->spec.state = PluginState::Live;
             s->reportedLatency.store(client->latencySamples(), std::memory_order_release);
             s->live = client;
         }
+    } else {
+        s->spec.state = PluginState::Missing;
+        s->spec.lastError = "Worker executable path not configured";
+        if (errorOut) *errorOut = s->spec.lastError;
     }
-#endif
-
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-    if (!s->live && juceImpl && (spec.format == PluginFormat::AU || spec.format == PluginFormat::VST3)) {
-        juce::PluginDescription pd;
-        pd.pluginFormatName = spec.format == PluginFormat::AU ? "AudioUnit" : "VST3";
-        pd.fileOrIdentifier = spec.bundlePath;
-        pd.name = spec.name;
-        pd.manufacturerName = spec.vendor;
-        pd.isInstrument = spec.isInstrument;
-        juce::String err;
-        auto inst = juceImpl->formatManager.createPluginInstance(pd, sampleRate, maxBlock, err);
-        if (inst) {
-            auto wrap = std::make_shared<JuceHostImpl::JucePluginWrapper>(std::move(inst), spec);
-            wrap->prepare(sampleRate, maxBlock);
-            s->live = wrap;
-            s->spec.state = PluginState::Live;
-            s->reportedLatency.store(wrap->latencySamples(), std::memory_order_release);
-        } else {
-            s->spec.state = PluginState::Missing;
-            s->spec.lastError = err.toStdString();
-            if (errorOut) *errorOut = s->spec.lastError;
-        }
-    }
+#else
+    (void)sampleRate; (void)maxBlock;
+    s->spec.state = PluginState::Missing;
+    s->spec.lastError = "Out-of-process hosting unavailable on this platform";
+    if (errorOut) *errorOut = s->spec.lastError;
 #endif
 
     {
@@ -744,10 +1081,37 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
     return s;
 }
 
+void PluginHostManager::removeSlot(const std::string& slotId) {
+    std::lock_guard<std::mutex> lock(mu);
+    slots.erase(slotId);
+}
+
 std::shared_ptr<ExternalHostSlot> PluginHostManager::slot(const std::string& slotId) const {
     std::lock_guard<std::mutex> lock(mu);
     const auto it = slots.find(slotId);
     return it == slots.end() ? nullptr : it->second;
+}
+
+std::vector<std::pair<std::string, std::shared_ptr<ExternalHostSlot>>> PluginHostManager::allSlots() const {
+    std::lock_guard<std::mutex> lock(mu);
+    return { slots.begin(), slots.end() };
+}
+
+void PluginHostManager::reapHungWorkers() {
+#if S88_HAS_POSIX_IPC
+    for (auto& kv : allSlots()) {
+        auto& s = kv.second;
+        if (!s || !s->live) continue;
+        if (s->needsKill.exchange(false, std::memory_order_acq_rel) || s->live->needsWorkerKill()) {
+            if (auto* sc = dynamic_cast<SandboxClientInstance*>(s->live.get())) {
+                sc->killHungWorker();
+            }
+            s->crashed.store(true, std::memory_order_release);
+            s->reportedLatency.store(0, std::memory_order_release);
+            s->spec.state = PluginState::Crashed;
+        }
+    }
+#endif
 }
 
 bool PluginHostManager::reloadSlot(const std::string& slotId, std::string* errorOut) {
@@ -762,39 +1126,18 @@ bool PluginHostManager::reloadSlot(const std::string& slotId, std::string* error
 }
 
 bool PluginHostManager::openEditor(const std::string& slotId, std::string* errorOut) {
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
     auto s = slot(slotId);
     if (!s || !s->live) {
         if (errorOut) *errorOut = "Slot has no live plugin";
         return false;
     }
-    auto* wrap = dynamic_cast<JuceHostImpl::JucePluginWrapper*>(s->live.get());
-    if (!wrap || !wrap->inst || !wrap->inst->hasEditor()) {
-        if (errorOut) *errorOut = "Plugin has no native editor";
-        return false;
-    }
-    if (auto* ed = wrap->inst->createEditorIfNeeded()) {
-        auto win = std::make_unique<juce::DocumentWindow>(
-            s->spec.name, juce::Colours::lightgrey, juce::DocumentWindow::closeButton);
-        win->setUsingNativeTitleBar(true);
-        win->setContentOwned(ed, true);
-        win->centreWithSize(ed->getWidth(), ed->getHeight());
-        win->setVisible(true);
-        juceImpl->editors[slotId] = std::move(win);
-        return true;
-    }
-#endif
-    (void)slotId;
+    if (s->live->openEditor()) return true;
     if (errorOut) *errorOut = "Native plugin editor unavailable in this build";
     return false;
 }
 
 void PluginHostManager::closeEditor(const std::string& slotId) {
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-    if (juceImpl) juceImpl->editors.erase(slotId);
-#else
-    (void)slotId;
-#endif
+    if (auto s = slot(slotId); s && s->live) s->live->closeEditor();
 }
 
 Json PluginHostManager::callBridge(const std::string& cmd, const Json& args, bool& handled) {
@@ -835,7 +1178,15 @@ Json PluginHostManager::callBridge(const std::string& cmd, const Json& args, boo
         Json out = specToJson(s->spec);
         out.set("ok", s->live != nullptr && s->currentState() == PluginState::Live);
         out.set("slotId", slotId);
+        if (s->live) out.set("params", paramsToJson(s->live->parameters()));
         if (!err.empty()) out.set("error", err);
+        return out;
+    }
+    if (cmd == "host.getParams") {
+        const std::string slotId = args[0].isObject() ? args[0]["slotId"].str("") : args[0].str("");
+        auto s = slot(slotId);
+        Json out = Json::array();
+        if (s && s->live) out = paramsToJson(s->live->parameters());
         return out;
     }
     if (cmd == "host.openEditor") {
@@ -845,6 +1196,13 @@ Json PluginHostManager::callBridge(const std::string& cmd, const Json& args, boo
         Json out = Json::object();
         out.set("ok", ok);
         if (!err.empty()) out.set("error", err);
+        return out;
+    }
+    if (cmd == "host.closeEditor") {
+        const std::string slotId = args[0].isObject() ? args[0]["slotId"].str("") : args[0].str("");
+        closeEditor(slotId);
+        Json out = Json::object();
+        out.set("ok", true);
         return out;
     }
     if (cmd == "host.reloadPlugin") {
@@ -859,9 +1217,9 @@ Json PluginHostManager::callBridge(const std::string& cmd, const Json& args, boo
     if (cmd == "host.freezeTrack") {
         const int track = args[0].isObject() ? args[0]["track"].integer(0) : args[0].integer(0);
         Json out = Json::object();
-        out.set("ok", false); // (nothing renders the stem yet)
+        out.set("ok", false);
         out.set("track", track);
-        out.set("error", "Freezing a plug-in is not built yet");
+        out.set("error", "Use host.freezeSlot in standalone app");
         return out;
     }
     if (cmd == "io.devices") {
@@ -910,7 +1268,6 @@ Json PluginHostManager::callBridge(const std::string& cmd, const Json& args, boo
         const Json& req = args[0];
         const int sendBus = req.isObject() ? req["sendBus"].integer(0) : 0;
         const int returnBus = req.isObject() ? req["returnBus"].integer(0) : 0;
-        // Native loopback ping uses actual audio device when running; offline fallback reports round-trip buffer latency.
         const int estSamples = std::max(0, req.isObject() && req["measuredSamples"].isNumber()
             ? req["measuredSamples"].integer(io.bufferSize * 2)
             : io.bufferSize * 2);
@@ -919,7 +1276,7 @@ Json PluginHostManager::callBridge(const std::string& cmd, const Json& args, boo
         out.set("sendBus", sendBus);
         out.set("returnBus", returnBus);
         out.set("latencySamples", estSamples);
-        out.set("simulated", !(req.isObject() && req["measuredSamples"].isNumber())); // (two buffers, not a measurement)
+        out.set("simulated", !(req.isObject() && req["measuredSamples"].isNumber()));
         out.set("latencyMs", io.sampleRate > 0 ? (double(estSamples) * 1000.0 / io.sampleRate) : 0.0);
         return out;
     }

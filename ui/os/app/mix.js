@@ -135,15 +135,15 @@ function remapRefs(s, t, map) {
   tr.patterns.forEach((/** @type {any} */ pat, /** @type {number} */ pi) => [...E.musics(pat), ...Object.keys(pat.units || {}).map(id => ({ at: /** @type {Path} */ (['units', id]), q: pat.units[id] }))].forEach(({ at, q: p }) => { let ch = false;
     /** @type {Lane[]} */
     const l2 = [];
-    (p.lanes || []).forEach((/** @type {Lane} */ l) => { const m = INS_RE.exec(l.dst || ''); if (!m) { l2.push(l); return; } const nn = map(+m[1]); if (!nn) { ch = true; if (!at.length) gone.lanes.push({ pattern: pi, part: m[2], lane: l }); return; } if (nn !== +m[1]) { ch = true; l2.push(Object.assign({}, l, { dst: 'INSERT ' + nn + ' ' + m[2] })); } else l2.push(l); });
+    (p.lanes || []).forEach((/** @type {Lane} */ l) => { const m = INS_RE.exec(l.dst || ''); if (!m || !m[1] || !m[2]) { l2.push(l); return; } const nn = map(+m[1]); if (!nn) { ch = true; if (!at.length) gone.lanes.push({ pattern: pi, part: m[2], lane: l }); return; } if (nn !== +m[1]) { ch = true; l2.push(Object.assign({}, l, { dst: 'INSERT ' + nn + ' ' + m[2] })); } else l2.push(l); });
     if (ch) ops.push(O.set(['tracks', t, 'patterns', pi, ...at, 'lanes'], l2)); }));
   for (const path of soundsOf(tr)) { const P = O.get(tr, path); if (!P || !Array.isArray(P.mod)) continue; let ch = false;
     // (the sound in front has its routes counted and carried; the same of a sound that is not are only taken out)
     const front = path[0] === (tr.mode === 3 ? 'kit' : 'patch');
-    const mod2 = P.mod.map((/** @type {Route} */ r) => { const m = INS_RE.exec(typeof r?.dst === 'string' ? r.dst : ''); if (!m) return r; const nn = map(+m[1]); if (nn === +m[1]) return r; ch = true; if (!nn) { if (front) gone.routes.push(Object.assign({}, r, { part: m[2], pad: tr.mode === 3 ? +path[1] : -1 })); return { src: 0, dst: 'OFF', amt: 0, via: 0 }; } return Object.assign({}, r, { dst: 'INSERT ' + nn + ' ' + m[2] }); });
+    const mod2 = P.mod.map((/** @type {Route} */ r) => { const m = INS_RE.exec(typeof r?.dst === 'string' ? r.dst : ''); if (!m || !m[1] || !m[2]) return r; const nn = map(+m[1]); if (nn === +m[1]) return r; ch = true; if (!nn) { if (front) gone.routes.push(Object.assign({}, r, { part: m[2], pad: tr.mode === 3 ? +path[1] : -1 })); return { src: 0, dst: 'OFF', amt: 0, via: 0 }; } return Object.assign({}, r, { dst: 'INSERT ' + nn + ' ' + m[2] }); });
     if (ch) ops.push(O.set(['tracks', t].concat(path, 'mod'), mod2)); }
   // (a controller's own list counts from 0; one on a slot that is gone goes as well)
-  for (const [cc, at] of Object.entries(tr.midiKnobs || {})) { const m = /^inserts\.(\d+)\.(.+)$/.exec(String(at)); if (m && !map(+m[1] + 1)) gone.knobs.push({ cc, part: m[2] }); }
+  for (const [cc, at] of Object.entries(tr.midiKnobs || {})) { const m = /^inserts\.(\d+)\.(.+)$/.exec(String(at)); if (m && m[1] && m[2] && !map(+m[1] + 1)) gone.knobs.push({ cc, part: m[2] }); }
   ops.push(...E.followKnobs(['tracks', t, 'midiKnobs'], tr.midiKnobs, 'inserts', n => map(n + 1) - 1));
   return { ops, gone };
 }
@@ -165,9 +165,10 @@ function carryRefs(s, from, t, n, gone) {
   /** @type {Map<number, Lane[]>} */
   const byPattern = new Map();
   for (const { pattern, part, lane } of gone.lanes) {
-    const there = new Set(s.scenes.filter(sc => sc.pats[from] === pattern).map(sc => sc.pats[t]).filter(p => p >= 0 && tr.patterns[p])); let put = false;
+    const there = new Set(s.scenes.filter(sc => sc.pats[from] === pattern).map(sc => sc.pats[t]).filter((p) => p != null && p >= 0 && !!tr.patterns[p])); let put = false;
     if (!there.size && tr.patterns[pattern]) there.add(pattern); // (it plays nowhere yet: the pattern of the same place)
     there.forEach(p => {
+      if (p == null) return;
       const list = byPattern.get(p) || (tr.patterns[p].lanes || []).slice(), dst = 'INSERT ' + n + ' ' + part;
       if (list.length >= 32 || list.some((/** @type {Lane} */ l) => l.dst === dst)) return;
       list.push(Object.assign({}, O.clone(lane), { dst })); byPattern.set(p, list); put = true;
@@ -257,7 +258,7 @@ A.leadVoice = s => {
     const o = M.layers(t.patch).find((/** @type {any} */ q) => q && q.type === 'VOICE' && !((q.choir | 0) > 1) && q.level !== 0);
     if (!o || !notes.length || t.mute || t.mode === 3 || t.mode === 4 || t.role === 'BASS' || t.role === 'DRUMS') return 0;
     if (!t.lyric && !notes.some(n => n.w)) return 0;
-    const middle = notes.map(n => n.n).sort((a, b) => a - b)[notes.length >> 1];
+    const middle = notes.map(n => n.n).sort((a, b) => a - b)[notes.length >> 1] ?? 0;
     return (/** @type {any} */ (o).engine | 0) >= 5 ? 2 : middle >= 48 ? 1 : 0;
   });
   return all.includes(2) ? all.indexOf(2) : all.indexOf(1);

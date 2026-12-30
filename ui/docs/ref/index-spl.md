@@ -2000,8 +2000,6 @@ This index lists every function, library function, command and block word of SPL
 - [neural9_instrument](lib-universal-gm.md#neural9-instrument), The universal-gm library
 - [neural9_recipes](lib-universal-gm.md#neural9-recipes), The universal-gm library
 - [neural9_sound_presets](lib-universal-gm.md#neural9-sound-presets), The universal-gm library
-- [neuron.clear](cmd-additional.md#neuron-clear), More SPL commands
-- [neuron.route](cmd-additional.md#neuron-route), More SPL commands
 - [newnote](lib-panels.md#newnote), The panels library
 - [newSchool.move](cmd-labs.md#newschool-move), Lab commands
 - [newSchool.plug](cmd-labs.md#newschool-plug), Lab commands
@@ -2169,7 +2167,6 @@ This index lists every function, library function, command and block word of SPL
 - [op.keep](cmd-op.md#op-keep), Operator commands
 - [op.kind](cmd-op.md#op-kind), Operator commands
 - [op.live](cmd-op.md#op-live), Operator commands
-- [op.model](cmd-op.md#op-model), Operator commands
 - [op.modular](cmd-op.md#op-modular), Operator commands
 - [op.morph](cmd-op.md#op-morph), Operator commands
 - [op.partial](cmd-op.md#op-partial), Operator commands
@@ -2478,8 +2475,13 @@ This index lists every function, library function, command and block word of SPL
 - [plugin.freeze](cmd-track.md#plugin-freeze), Track, bus and zone commands
 - [plugin.load](cmd-track.md#plugin-load), Track, bus and zone commands
 - [plugin.macro](cmd-track.md#plugin-macro), Track, bus and zone commands
+- [plugin.macroMap](cmd-track.md#plugin-macromap), Track, bus and zone commands
+- [plugin.param](cmd-track.md#plugin-param), Track, bus and zone commands
+- [plugin.reload](cmd-track.md#plugin-reload), Track, bus and zone commands
 - [plugin.remove](cmd-track.md#plugin-remove), Track, bus and zone commands
+- [plugin.scan](cmd-track.md#plugin-scan), Track, bus and zone commands
 - [plugin.state](cmd-track.md#plugin-state), Track, bus and zone commands
+- [plugin.window](cmd-track.md#plugin-window), Track, bus and zone commands
 - [plusbeats](lib-music.md#plusbeats), The music library
 - [pocket_play](lib-sdk.md#pocket-play), The sdk library
 - [point](lib-cube.md#point), The cube library
@@ -3208,17 +3210,14 @@ This index lists every function, library function, command and block word of SPL
 - [sound](lib-matrix.md#sound), The matrix library
 - [sound_stage](lib-sdk.md#sound-stage), The sdk library
 - [sound.add](cmd-sound.md#sound-add), Sound commands
-- [sound.algo](cmd-sound.md#sound-algo), Sound commands
 - [sound.audition](cmd-sound.md#sound-audition), Sound commands
 - [sound.blend](cmd-sound.md#sound-blend), Sound commands
 - [sound.blended](cmd-sound.md#sound-blended), Sound commands
 - [sound.builtGm](cmd-sound.md#sound-builtgm), Sound commands
 - [sound.builtHybrid](cmd-sound.md#sound-builthybrid), Sound commands
 - [sound.edit](cmd-sound.md#sound-edit), Sound commands
-- [sound.feed](cmd-sound.md#sound-feed), Sound commands
 - [sound.gm](cmd-sound.md#sound-gm), Sound commands
 - [sound.init](cmd-sound.md#sound-init), Sound commands
-- [sound.join](cmd-sound.md#sound-join), Sound commands
 - [sound.keep](cmd-sound.md#sound-keep), Sound commands
 - [sound.name](cmd-sound.md#sound-name), Sound commands
 - [sound.pad](cmd-sound.md#sound-pad), Sound commands

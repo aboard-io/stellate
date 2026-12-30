@@ -1217,6 +1217,27 @@ private:
     struct RetiredSlot { uint64_t epoch; std::shared_ptr<ExternalHostSlot> slot; };
     std::vector<RetiredSlot> retiredSlots;
     int64_t extPlayFrame = 0;
+    static constexpr int kMaxExtMidi = 256;
+    static constexpr int kMaxExtParams = 64;
+    struct ExtParamEvent {
+        int32_t offset = 0;
+        int32_t slot = 0;
+        uint32_t paramId = 0;
+        float value = 0.f;
+        uint8_t isInst = 0;
+    };
+    struct ExtBlockQueue {
+        ExternalMidiMsg midi[kMaxExtMidi] {};
+        int nMidi = 0;
+        ExtParamEvent params[kMaxExtParams] {};
+        int nParams = 0;
+    };
+    std::array<ExtBlockQueue, numTracks> extEv {};
+    void extPushMidi(int t, int offset, uint8_t status, uint8_t d1, uint8_t d2);
+    void extPushParam(int t, int slot, bool isInst, int offset, uint32_t paramId, float value);
+    void extCollectAutomation(const Song& S, int n, double p0, double p1);
+    ExternalTransport extTransport(int64_t samplePos, int n) const;
+    void extRunInstruments(int n);
     void workerBlocks();
     bool monitorMono = false;
     float* stemBuf = nullptr; // (STEMS: the caller's)

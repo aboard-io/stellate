@@ -298,9 +298,11 @@ int main() {
             crashSlot->live->setParam(0, 1.0f);
             std::vector<float> bL(64, 0.7f), bR(64, -0.7f);
             const bool ran = crashSlot->processBlock(bL.data(), bR.data(), 64, 0);
-            const bool silent = *std::max_element(bL.begin(), bL.end(), [](float a, float b) { return std::fabs(a) < std::fabs(b); }) == 0.f;
+            const float peakCrash = std::fabs(*std::max_element(bL.begin(), bL.end(), [](float a, float b) { return std::fabs(a) < std::fabs(b); }));
+            const bool silent = peakCrash == 0.f;
             check(!ran && crashSlot->currentState() == PluginState::Crashed && silent,
-                  "Worker SIGABRT is isolated: host survives, slot marked Crashed, silent fail-safe output");
+                  "Worker SIGABRT is isolated: host survives, slot marked Crashed, silent fail-safe output (ran=" +
+                  std::to_string(ran) + " st=" + pluginStateName(crashSlot->currentState()) + " pk=" + std::to_string(peakCrash) + ")");
 
             // Disarm crash state in spec blob? Reload spawns fresh worker with default trigger=0!
             crashSlot->spec.stateBlob.clear();
@@ -327,6 +329,147 @@ int main() {
         mgr.blacklistPlugin("builtin://crash", "crash test");
         check(mgr.isBlacklisted("builtin://crash") && std::filesystem::exists(regFile),
               "Registry persists crash blacklist to plugins.json");
+
+        // 5e. builtin://synth MIDI probe (sample-accurate offset, params, pitch bend, state recall)
+        PluginSlotSpec synthSpec;
+        synthSpec.pluginId = "builtin://synth";
+        synthSpec.name = "Sandbox Synth";
+        synthSpec.format = PluginFormat::CLAP;
+        synthSpec.isInstrument = true;
+        auto synthSlot = mgr.loadSlot("t2.p0", synthSpec, SR, BLOCK, &err);
+        check(synthSlot && synthSlot->live && synthSlot->currentState() == PluginState::Live,
+              "Out-of-process worker loads builtin://synth (" + err + ")");
+        if (synthSlot && synthSlot->live) {
+            const auto params = synthSlot->live->parameters();
+            check(params.size() == 4 && params[0].name == "Gain" && !params[0].unit.empty(),
+                  "builtin://synth exposes rich parameter metadata");
+            std::vector<float> sL(256, 0.f), sR(256, 0.f);
+            ExternalMidiMsg evs[2] = {
+                { 32, 0x90, 69, 100, 0 },
+                { 0, 0xE0, 0, 64, 0 },
+            };
+            ExternalProcessContext ctx {};
+            ctx.midi = evs;
+            ctx.numMidi = 1;
+            ctx.transport.playing = 1;
+            ctx.transport.bpm = 128.0;
+            const bool ran = synthSlot->processBlock(sL.data(), sR.data(), 256, 0, ctx);
+            float prePeak = 0.f, postPeak = 0.f;
+            for (int i = 0; i < 32; ++i) prePeak = std::max(prePeak, std::fabs(sL[size_t(i)]));
+            for (int i = 32; i < 256; ++i) postPeak = std::max(postPeak, std::fabs(sL[size_t(i)]));
+            check(ran && prePeak < 1e-6f && postPeak > 0.02f,
+                  "builtin://synth renders sample-accurate MIDI note starting at offset 32");
+            synthSlot->live->setParam(0, 0.25f);
+            std::vector<uint8_t> st;
+            check(synthSlot->live->getState(st) && st.size() == 16,
+                  "builtin://synth serializes state blob");
+            synthSlot->live->setParam(0, 0.9f);
+            check(synthSlot->live->setState(st) && std::fabs(synthSlot->live->getParam(0) - 0.25f) < 1e-4f,
+                  "builtin://synth restores state blob");
+        }
+
+        // 5f. 3-miss hang timeout + 64-sample fade + reapHungWorkers + reload recovery
+        PluginSlotSpec hangSpec;
+        hangSpec.pluginId = "builtin://hang";
+        hangSpec.format = PluginFormat::CLAP;
+        auto hangSlot = mgr.loadSlot("t3.p0", hangSpec, SR, BLOCK, &err);
+        check(hangSlot && hangSlot->live && hangSlot->currentState() == PluginState::Live,
+              "Hang probe worker starts live");
+        if (hangSlot && hangSlot->live) {
+            std::vector<float> hL(256, 0.5f), hR(256, -0.5f);
+            hangSlot->processBlock(hL.data(), hR.data(), 256, 0); // prime lastOutL/R
+            hangSlot->live->setParam(0, 1.0f); // arm 2s sleep hang
+            bool missed3 = false;
+            std::vector<float> fL(256, 0.5f), fR(256, -0.5f);
+            for (int k = 0; k < 4; ++k) {
+                std::fill(fL.begin(), fL.end(), 0.5f);
+                std::fill(fR.begin(), fR.end(), -0.5f);
+                hangSlot->processBlock(fL.data(), fR.data(), 256, k * 256);
+                if (hangSlot->currentState() == PluginState::Crashed) {
+                    missed3 = true;
+                    break;
+                }
+            }
+            const bool faded = std::fabs(fL[0]) > 0.01f && std::fabs(fL[100]) < 1e-6f;
+            check(missed3 && hangSlot->effectiveLatencySamples() == 0 && faded,
+                  "Hung worker trips 3-miss deadline, fades over 64 samples to silence, zeroes latency, marks Crashed (m3=" +
+                  std::to_string(missed3) + " f0=" + std::to_string(fL[0]) + " f100=" + std::to_string(fL[100]) + ")");
+            mgr.reapHungWorkers();
+            hangSlot->spec.stateBlob.clear();
+            static_cast<SandboxClientInstance*>(hangSlot->live.get())->setState({});
+            const bool rec = mgr.reloadSlot("t3.p0", &err);
+            std::vector<float> rL(64, 0.4f), rR(64, -0.4f);
+            const bool ranRec = hangSlot->processBlock(rL.data(), rR.data(), 64, 0);
+            check(rec && ranRec && hangSlot->currentState() == PluginState::Live && std::fabs(rL[0] - 0.4f) < 1e-5f,
+                  "Hung worker killed cleanly and recovers via reloadSlot");
+        }
+
+        // 5g. Model.cpp timing offset [-100, 100] (docs/ISSUES.md fix) + extPlugins parse + engine MIDI/PDC/sidechain
+        {
+            const std::string songJs =
+                "{\"v\":5,\"name\":\"EXTTEST\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
+                "\"tracks\":[{\"name\":\"EXT\",\"mode\":0,\"level\":80,\"pan\":0,"
+                "\"extPlugins\":[{\"slot\":0,\"isInstrument\":1,\"format\":\"VST3\",\"pluginId\":\"com.test.ext\","
+                "\"name\":\"ExtSynth\",\"latencySamples\":320,\"stateRef\":\"sha256:" + std::string(64, 'a') + "\"}],"
+                "\"patch\":{\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,"
+                "\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":0}}]},"
+                "\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":60,\"l\":4,\"v\":100,\"o\":-90},"
+                "{\"s\":4,\"n\":64,\"l\":4,\"v\":100,\"o\":95}]}]}],"
+                "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],"
+                "\"sections\":[{\"scene\":\"s1\",\"bars\":2}],"
+                "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+            bool ok = false;
+            const Song parsed = songFromJson(Json::parse(songJs, &ok));
+            check(ok && parsed.tracks[0].patterns[0].notes[0].o == -90.f && parsed.tracks[0].patterns[0].notes[1].o == 95.f,
+                  "Model.cpp preserves note timing offset across full [-100, 100] range");
+            check(parsed.tracks[0].extInst != nullptr && parsed.tracks[0].extInst->isInstrument &&
+                  parsed.tracks[0].extInst->reportedLatencySamples == 320 &&
+                  parsed.tracks[0].extInst->stateRef == ("sha256:" + std::string(64, 'a')),
+                  "Model.cpp parses track.extPlugins into Track::extInst with stateRef and latency");
+
+            // Probe instance verifying MIDI delivery, transport, and instrument PDC in Engine
+            struct ProbeInst final : public ExternalPluginInstance {
+                PluginSlotSpec s;
+                int lat = 0;
+                int midiSeen = 0;
+                int playingSeen = 0;
+                double bpmSeen = 0.0;
+                explicit ProbeInst(int l) : lat(l) { s.pluginId = "probe://midi"; s.isInstrument = true; s.state = PluginState::Live; }
+                const PluginSlotSpec& spec() const override { return s; }
+                void prepare(double, int) override {}
+                void reset() override {}
+                void process(float* const*, int, float* const* outCh, int numOut, int n, const ExternalMidiMsg*, int nm) override {
+                    midiSeen += nm;
+                    for (int c = 0; c < numOut; ++c) if (outCh[c]) std::fill_n(outCh[c], n, nm > 0 ? 0.25f : 0.f);
+                }
+                void processWithContext(float* const*, int, float* const* outCh, int numOut, int n, const ExternalProcessContext& ctx) override {
+                    midiSeen += ctx.numMidi;
+                    if (ctx.transport.playing) playingSeen = 1;
+                    bpmSeen = ctx.transport.bpm;
+                    for (int c = 0; c < numOut; ++c) if (outCh[c]) std::fill_n(outCh[c], n, ctx.numMidi > 0 ? 0.25f : 0.1f);
+                }
+                int latencySamples() const override { return lat; }
+                bool setParam(uint32_t, float) override { return true; }
+                float getParam(uint32_t) const override { return 0.f; }
+                bool getState(std::vector<uint8_t>&) const override { return true; }
+                bool setState(const std::vector<uint8_t>&) override { return true; }
+            };
+            Studio extStudio;
+            extStudio.prepare(SR, BLOCK);
+            extStudio.setSong(songJs);
+            auto probe = std::make_shared<ProbeInst>(320);
+            auto pSlot = std::make_shared<ExternalHostSlot>();
+            pSlot->spec = probe->s;
+            pSlot->live = probe;
+            extStudio.engine().setExternalInstrumentSlot(0, pSlot);
+            std::vector<float> eL(BLOCK), eR(BLOCK);
+            extStudio.engine().command({ Command::Play });
+            for (int b = 0; b < 4; ++b) extStudio.engine().process(eL.data(), eR.data(), nullptr, BLOCK);
+            check(probe->midiSeen > 0 && probe->playingSeen == 1 && std::fabs(probe->bpmSeen - 120.0) < 0.01 &&
+                  extStudio.engine().status().pdcTrack[0] == 320,
+                  "Engine passes MIDI + transport to extInst and counts instrument latency in pdcPlan");
+        }
+
         std::filesystem::remove(regFile);
     }
 

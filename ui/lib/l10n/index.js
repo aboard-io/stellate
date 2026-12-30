@@ -258,6 +258,9 @@ function setLang(code, save = true) {
 
 const api = {
   t, el, table,
+  /** Look up a Fluent id supplied by another file's data or generated catalog (e.g. ui/os/, instrument-specs.js).
+   * @param {string} id @param {Args} [args] */
+  fromKey: (id, args) => format(id, args),
   /** Text supplied by a file, with an optional translation in the active language.
    * @param {string} id @param {string} text */
   fromSource(id, text) {

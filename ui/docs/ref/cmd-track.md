@@ -49,8 +49,13 @@ Table: Commands on this page
 | [`plugin.freeze`](#plugin-freeze) | Marks a plug-in to play from a frozen recording. |
 | [`plugin.load`](#plugin-load) | Places a hosted effect in the grid. |
 | [`plugin.macro`](#plugin-macro) | Sets one of the eight macro knobs of a plug-in. |
+| [`plugin.macroMap`](#plugin-macromap) | Binds one of the eight macro knobs to a stable hosted plug-in parameter id. |
+| [`plugin.param`](#plugin-param) | Sets a hosted plug-in parameter by its stable parameter id, from 0 to 1. |
+| [`plugin.reload`](#plugin-reload) | Restarts a crashed plug-in worker process and restores its saved state. |
 | [`plugin.remove`](#plugin-remove) | Takes a plug-in off a track. |
+| [`plugin.scan`](#plugin-scan) | Scans for VST3, AU, and CLAP plug-ins out of process and refreshes the plug-in list. |
 | [`plugin.state`](#plugin-state) | Notes how a plug-in is, such as live, missing or crashed. |
+| [`plugin.window`](#plugin-window) | Opens, focuses, or closes the floating native editor window of a hosted plug-in. |
 | [`track.add`](#track-add) | Adds a track at the end of the song and selects it. |
 | [`track.addFree`](#track-addfree) | Adds a free track. |
 | [`track.addPreset`](#track-addpreset) | Adds a track that plays a sound or a drum kit from the library. |
@@ -884,7 +889,7 @@ See also: [`midi.port`](cmd-track.md#midi-port), [`track.midiCh`](cmd-track.md#t
 ## plugin.bypass
 
 ```text
-plugin.bypass track=WHOLE slot=WHOLE
+plugin.bypass track=WHOLE slot=WHOLE [value=TRUE|WHOLE]
 ```
 
 Turns a plug-in off, or on again. The song keeps this. It does not change the sound yet.
@@ -895,6 +900,7 @@ Table: Arguments of plugin.bypass
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+| `value` | true or false or whole number | No |  |  | True to bypass, or false to turn it back on. |
 
 Needs: a plug-in, from `plugin.load`.
 
@@ -912,7 +918,7 @@ See also: [`plugin.remove`](cmd-track.md#plugin-remove).
 ## plugin.freeze
 
 ```text
-plugin.freeze track=WHOLE slot=WHOLE frozen=TRUE|WHOLE [frozenMediaId=WHOLE]
+plugin.freeze track=WHOLE slot=WHOLE frozen=TRUE|WHOLE [frozenMediaId=WHOLE] [frozenHash=TEXT]
 ```
 
 Marks a plug-in to play from a frozen recording. Nothing makes the recording yet.
@@ -925,6 +931,7 @@ Table: Arguments of plugin.freeze
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
 | `frozen` | true or false or whole number | Yes |  |  | `true` for the recording, `false` for the plug-in. |
 | `frozenMediaId` | whole number | No |  |  | The recording, by its number. |
+| `frozenHash` | string | No |  |  | Hash of the inputs used for the frozen take. |
 
 Needs: a plug-in, from `plugin.load`.
 
@@ -943,7 +950,7 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 ## plugin.load
 
 ```text
-plugin.load track=WHOLE [slot=WHOLE] [cell=WHOLE] plugin=MAP
+plugin.load track=WHOLE [slot=WHOLE] [cell=WHOLE] [role=TEXT] plugin=MAP
 ```
 
 Places a hosted effect in the grid. Live sound needs a connected host.
@@ -955,6 +962,7 @@ Table: Arguments of plugin.load
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | No |  |  | The insert slot. Leave it out for the next free place. |
 | `cell` | whole number | No |  |  | An empty place in the grid, from 0 to 14. |
+| `role` | string | No |  |  | Either "instrument" or "effect". |
 | `plugin` | map | Yes |  |  | The plug-in: its `pluginId`, `name`, `vendor`, `format` and `bundlePath`. |
 
 ```spl alone
@@ -998,6 +1006,91 @@ song.tracks[1].inserts[0].ext.macros[0]: was 0.5, now 0.8
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
 
+## plugin.macroMap
+
+```text
+plugin.macroMap track=WHOLE slot=WHOLE index=WHOLE paramId=WHOLE [name=TEXT] [low=NUMBER] [high=NUMBER]
+```
+
+Binds one of the eight macro knobs to a stable hosted plug-in parameter id.
+
+Table: Arguments of plugin.macroMap
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The track, from 0. |
+| `slot` | whole number | Yes |  |  | The place of the plug-in on the track, from 0. |
+| `index` | whole number | Yes |  |  | The macro knob, from 0 to 7. |
+| `paramId` | whole number | Yes |  |  | The stable parameter id to control. |
+| `name` | string | No |  |  | Optional display name for the macro binding. |
+| `low` | number | No |  |  | Optional lower end of the mapped range. |
+| `high` | number | No |  |  | Optional upper end of the mapped range. |
+
+```spl alone
+plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.macroMap track=1 slot=0 index=0 paramId=42
+```
+
+```result
+song.tracks[1].inserts[0].ext.macroNames[0]: was "Macro 1", now "Param 42"
+song.tracks[1].inserts[0].ext.macroMap: added a list of 8
+```
+
+See also: [`plugin.macro`](cmd-track.md#plugin-macro), [`plugin.param`](cmd-track.md#plugin-param).
+
+## plugin.param
+
+```text
+plugin.param track=WHOLE slot=WHOLE paramId=WHOLE value=NUMBER [name=TEXT]
+```
+
+Sets a hosted plug-in parameter by its stable parameter id, from 0 to 1.
+
+Table: Arguments of plugin.param
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The track, from 0. |
+| `slot` | whole number | Yes |  |  | The place of the plug-in on the track, from 0. |
+| `paramId` | whole number | Yes |  |  | The stable parameter id reported by the plug-in. |
+| `value` | number | Yes |  |  | The normalized value, from 0 to 1. |
+| `name` | string | No |  |  | Optional display name for the parameter. |
+
+```spl alone
+plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.param track=1 slot=0 paramId=42 value=0.6
+```
+
+```result
+song.tracks[1].inserts[0].ext.params: added {"42":0.6}
+```
+
+See also: [`plugin.macro`](cmd-track.md#plugin-macro), [`plugin.macroMap`](cmd-track.md#plugin-macromap).
+
+## plugin.reload
+
+```text
+plugin.reload track=WHOLE slot=WHOLE
+```
+
+Restarts a crashed plug-in worker process and restores its saved state.
+
+Table: Arguments of plugin.reload
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The track, from 0. |
+| `slot` | whole number | Yes |  |  | The place of the plug-in on the track, from 0. |
+
+```spl alone
+plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.reload track=1 slot=0
+```
+
+The song does not change.
+
+See also: [`plugin.state`](cmd-track.md#plugin-state), [`plugin.window`](cmd-track.md#plugin-window).
+
 ## plugin.remove
 
 ```text
@@ -1026,10 +1119,32 @@ song.tracks[1].inserts length: was 1, now 0
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
 
+## plugin.scan
+
+```text
+plugin.scan [dirs=LIST]
+```
+
+Scans for VST3, AU, and CLAP plug-ins out of process and refreshes the plug-in list.
+
+Table: Arguments of plugin.scan
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `dirs` | list | No |  |  | Optional list of folders to scan. |
+
+```spl alone
+plugin.scan
+```
+
+The song does not change.
+
+See also: [`plugin.load`](cmd-track.md#plugin-load).
+
 ## plugin.state
 
 ```text
-plugin.state track=WHOLE slot=WHOLE state=TEXT
+plugin.state track=WHOLE slot=WHOLE [state=TEXT] [stateRef=TEXT] [latencySamples=WHOLE] [frozenHash=TEXT]
 ```
 
 Notes how a plug-in is, such as live, missing or crashed.
@@ -1040,7 +1155,10 @@ Table: Arguments of plugin.state
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
-| `state` | string | Yes |  |  | `"Empty"`, `"Live"`, `"Frozen"`, `"Crashed"`, `"Loading"` or `"Missing"`. |
+| `state` | string | No |  |  | `"Empty"`, `"Live"`, `"Frozen"`, `"Crashed"`, `"Loading"` or `"Missing"`. |
+| `stateRef` | string | No |  |  | Out-of-line saved state hash. |
+| `latencySamples` | whole number | No |  |  | Reported plug-in latency in samples. |
+| `frozenHash` | string | No |  |  | Hash of the inputs used for the frozen take. |
 
 Needs: a plug-in, from `plugin.load`.
 
@@ -1054,6 +1172,31 @@ song.tracks[1].inserts[0].ext.state: was "Live", now "Missing"
 ```
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
+
+## plugin.window
+
+```text
+plugin.window track=WHOLE slot=WHOLE [open=TRUE|WHOLE]
+```
+
+Opens, focuses, or closes the floating native editor window of a hosted plug-in.
+
+Table: Arguments of plugin.window
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The track, from 0. |
+| `slot` | whole number | Yes |  |  | The place of the plug-in on the track, from 0. |
+| `open` | true or false or whole number | No |  |  | True to open or focus the window, or false to close it. |
+
+```spl alone
+plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.window track=1 slot=0 open=true
+```
+
+The song does not change.
+
+See also: [`plugin.load`](cmd-track.md#plugin-load), [`plugin.reload`](cmd-track.md#plugin-reload).
 
 ## track.add
 

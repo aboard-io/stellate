@@ -45,9 +45,11 @@ const ctx = {
   URLSearchParams,
   performance: { now: () => Date.now() },
 };
-ctx.window = ctx;
-ctx.globalThis = ctx;
-ctx.self = ctx;
+/** @type {object} */
+const ctxObj = ctx;
+Reflect.set(ctxObj, 'window', ctx);
+Reflect.set(ctxObj, 'globalThis', ctx);
+Reflect.set(ctxObj, 'self', ctx);
 vm.createContext(ctx);
 
 /** @param {string} full */
@@ -64,15 +66,17 @@ for (const p of pkg.packages) {
   }
 }
 
-const M = ctx.S88;
-const C = ctx.S88C;
-const Doc = ctx.S88Doc;
-const Schema = ctx.S88Schema;
+/** @type {S88Model} */ const M = Object(Reflect.get(ctxObj, 'S88'));
+/** @type {S88CApi} */ const C = Object(Reflect.get(ctxObj, 'S88C'));
+/** @type {S88DocApi} */ const Doc = Object(Reflect.get(ctxObj, 'S88Doc'));
+/** @type {S88SchemaApi} */ const Schema = Object(Reflect.get(ctxObj, 'S88Schema'));
+/** @type {S88AutomationApi} */ const Auto = Object(Reflect.get(ctxObj, 'S88Automation'));
+/** @type {{ NATIVES: [string, number][] }} */ const Micro = Object(Reflect.get(ctxObj, 'S88Micro'));
 
 // 1. EXT HW insert registered consistently in model.js & micro.js
 assert.ok(M.INSERT_TYPES.some(t => t.name === 'EXT HW'), 'model.js defines EXT HW insert type');
 assert.equal(M.INS_COST['EXT HW'], 0, 'EXT HW insert cost is 0');
-assert.ok(ctx.S88Micro.NATIVES.some(([nm, cost]) => nm === 'EXT HW' && cost === 0), 'micro.js NATIVES includes EXT HW');
+assert.ok(Micro.NATIVES.some(([nm, cost]) => nm === 'EXT HW' && cost === 0), 'micro.js NATIVES includes EXT HW');
 
 // 2. Load a blank song into Doc and exercise every I/O & Plugin command (with undo/redo)
 const song = Schema.migrate(M.initSong(4));
@@ -133,32 +137,63 @@ assert.equal(M.song.io.midiPorts.length, 1);
 assert.equal(M.song.io.midiPorts[0].mpe, 1);
 assert.equal(M.song.io.midiPorts[0].offsetMs, -3);
 
-// Hosted plugin lifecycle: load -> macro -> crash -> reload -> freeze for Web -> bypass -> remove
+// Hosted plugin lifecycle: scan -> load -> param -> macro -> macroMap -> stateRef -> crash -> reload -> window -> freeze for Web -> bypass -> remove
+exec('plugin.scan', { dirs: [] });
 exec('plugin.load', {
   t: 0,
   slot: 0,
+  role: 'effect',
   plugin: {
     pluginId: 'com.example.tape',
     name: 'Studio Tape',
     vendor: 'Example Audio',
-    format: 'CLAP',
+    format: 'VST3',
     latencySamples: 128,
+    stateRef: 'sha256:' + 'a'.repeat(64),
     state: 'Live',
   },
 });
-assert.equal(M.song.tracks[0].inserts[0].ext.pluginId, "com.example.tape");
+assert.equal(M.song.tracks[0].inserts[0].ext.pluginId, 'com.example.tape');
+assert.equal(M.song.tracks[0].inserts[0].ext.stateRef, 'sha256:' + 'a'.repeat(64));
+exec('plugin.param', { t: 0, slot: 0, paramId: 42, value: 0.37, name: 'Cutoff' });
+assert.equal(M.song.tracks[0].inserts[0].ext.params['42'], 0.37);
+C.exec('edit.undo');
+assert.equal(M.song.tracks[0].inserts[0].ext.params, undefined);
+C.exec('edit.redo');
+assert.equal(M.song.tracks[0].inserts[0].ext.params['42'], 0.37);
 exec('plugin.macro', { t: 0, slot: 0, index: 3, value: 0.84 });
 assert.equal(M.song.tracks[0].inserts[0].ext.macros[3], 0.84);
+exec('plugin.macroMap', { t: 0, slot: 0, index: 3, paramId: 42, name: 'Cutoff', lo: 0.1, hi: 0.9 });
+assert.equal(M.song.tracks[0].inserts[0].ext.macroMap[3].paramId, 42);
+assert.equal(M.song.tracks[0].inserts[0].ext.macroMap[3].name, 'Cutoff');
+exec('plugin.state', { t: 0, slot: 0, stateRef: 'sha256:' + 'b'.repeat(64), latencySamples: 256 });
+assert.equal(M.song.tracks[0].inserts[0].ext.stateRef, 'sha256:' + 'b'.repeat(64));
+assert.equal(M.song.tracks[0].inserts[0].ext.latencySamples, 256);
+C.exec('edit.undo');
+assert.equal(M.song.tracks[0].inserts[0].ext.stateRef, 'sha256:' + 'a'.repeat(64));
 exec('plugin.state', { t: 0, slot: 0, state: 'Crashed' });
 assert.equal(M.song.tracks[0].inserts[0].ext.state, 'Crashed');
+exec('plugin.reload', { t: 0, slot: 0 });
 exec('plugin.state', { t: 0, slot: 0, state: 'Live' });
 assert.equal(M.song.tracks[0].inserts[0].ext.state, 'Live');
-exec('plugin.freeze', { t: 0, slot: 0, frozen: 1, frozenMediaId: 99 });
+exec('plugin.window', { t: 0, slot: 0, open: 1 });
+exec('plugin.freeze', { t: 0, slot: 0, frozen: 1, frozenMediaId: 99, frozenHash: 'sha256:' + 'c'.repeat(64) });
 assert.equal(M.song.tracks[0].inserts[0].ext.preferFreeze, 1);
 assert.equal(M.song.tracks[0].inserts[0].ext.frozenMediaId, 99);
+assert.equal(M.song.tracks[0].inserts[0].ext.frozenHash, 'sha256:' + 'c'.repeat(64));
 assert.equal(M.song.tracks[0].inserts[0].ext.state, 'Frozen');
+exec('plugin.bypass', { t: 0, slot: 0, value: 1 });
+assert.equal(M.song.tracks[0].inserts[0].on, 0);
+exec('plugin.bypass', { t: 0, slot: 0, value: 0 });
+assert.equal(M.song.tracks[0].inserts[0].on, 1);
 exec('plugin.bypass', { t: 0, slot: 0 });
 assert.equal(M.song.tracks[0].inserts[0].on, 0);
+
+// Automation target resolution for plugin:<slot>:<paramId> and plugin:<slot>:macro:<0..7>
+const autoParam = Auto.goes(M.song, { target: { track: 0, param: 'plugin:0:42' } });
+assert.ok(autoParam && autoParam.pluginTarget.paramId === 42 && !autoParam.pluginTarget.isMacro, 'plugin:<slot>:<paramId> automation target resolves');
+const autoMacro = Auto.goes(M.song, { target: { track: 0, param: 'plugin:0:macro:3' } });
+assert.ok(autoMacro && autoMacro.pluginTarget.isMacro && autoMacro.pluginTarget.macroIndex === 3, 'plugin:<slot>:macro:<0..7> automation target resolves');
 
 // Schema validates full song with zero errors
 const issues = Schema.validate(M.song);

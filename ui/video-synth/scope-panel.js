@@ -170,4 +170,6 @@ dialog.bench88{background:linear-gradient(135deg,#efeadd,#bbbdb6);color:#213435;
 @media(max-width:820px){.bench88 section{display:block}.bench88 main{position:static;margin-bottom:12px}.bench88 canvas{width:min(100%,48vh);margin:auto}.bench88 fieldset{grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}dialog.bench88{padding:8px}}
 `;
 root.S88BenchPanel={open,close,shown:()=>!!current?.open};
+root.S88Bench.openPanel = open;
+root.S88Bench.closePanel = close;
 })(window);

@@ -18,7 +18,6 @@ end
 # a track whose sound is one operator: LAYER, the other three silent, the first set from an OPERATOR SOUND
 def one(t, mode, name, base, opsound, level, sends)
   voice(t, mode, name, base, level, sends)
-  sound.algo value=11
   for k in [1, 2, 3]
     op.kind operator=k type="OFF"
   end

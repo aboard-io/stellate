@@ -193,3 +193,30 @@ for(const [type,patch] of Object.entries(loaded)) {
   assert.ok(tested);
   console.log(type,tested,'drags, largest axis error',maxError.toFixed(3),'px');
 }
+
+for(const type of Object.keys(loaded)) {
+  const x=M.insert({type}),sheet=F.sheetOf(x,M.song);
+  const full=B.shape({sheet,p:()=>x.p,place:{t:0,slot:0},selected:()=>0,mix:()=>x.mix??100});
+  const thumb=B.shape({sheet,p:()=>x.p,small:true,selected:()=>0,mix:()=>x.mix??100});
+  const size=type==='LOOPLAB'?[470,272]:[366,224];
+  const d=full.look(...size,'');
+  const s=thumb.look(128,48,'');
+  assert.match(d.html,/lab-frame/,type+' missing lab-frame');
+  if(type==='LOOPLAB') {
+    assert.equal((d.html.match(/class="fs-floor lab-frame"/g)||[]).length,4,'LOOPLAB needs 4 deck frames');
+    assert.equal(Object.keys(d.at).length,4,'LOOPLAB needs 4 level handles');
+    assert.doesNotMatch(s.html,/<text\b/,'LOOPLAB small thumbnail must omit text');
+  } else {
+    assert.match(d.html,/lab-hdr/,type+' missing lab-hdr');
+    assert.match(d.html,/lab-read/,type+' missing lab-read');
+    assert.match(d.html,/lab-meter-bg/,type+' missing lab-meter-bg');
+    assert.doesNotMatch(s.html,/lab-hdr|lab-read/,type+' small thumbnail must omit header/readout');
+  }
+  // ui/room/machine.js only skips <rect> elements with opacity < 0.35 or class /fs-(grid|floor|note)/.
+  const desk=full.look(460,230,'').html;
+  for(const [,attrs] of desk.matchAll(/<rect\b([^>]*)>/g)) {
+    const q=Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(m=>m.slice(1)));
+    assert.ok(/fs-(grid|floor|note)/.test(q.class||'') || Number(q.opacity)<.35,type+' unsafe rect for 3D desk: '+attrs);
+  }
+}
+console.log('ok   scientific framing, small thumbnails, and 3D desk rect safety for all 10 Labs');

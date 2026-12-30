@@ -148,6 +148,120 @@ ExternalHostSlot* Engine::instrumentOf(int t) const {
     return extAny.load(std::memory_order_acquire) ? extInstSlots[size_t(t)].published.load() : nullptr;
 }
 
+void Engine::extPushMidi(int t, int offset, uint8_t status, uint8_t d1, uint8_t d2) {
+    if (t < 0 || t >= numTracks || !extAny.load(std::memory_order_acquire) || !instrumentOf(t)) return;
+    ExtBlockQueue& q = extEv[size_t(t)];
+    if (q.nMidi >= kMaxExtMidi) return;
+    q.midi[q.nMidi++] = { std::max(0, offset), status, d1, d2, 0 };
+}
+
+void Engine::extPushParam(int t, int slot, bool isInst, int offset, uint32_t paramId, float value) {
+    if (t < 0 || t >= numTracks || !extAny.load(std::memory_order_acquire)) return;
+    ExtBlockQueue& q = extEv[size_t(t)];
+    if (q.nParams >= kMaxExtParams) return;
+    q.params[q.nParams++] = { std::max(0, offset), slot, paramId, clampf(value, 0.f, 1.f), uint8_t(isInst ? 1 : 0) };
+}
+
+ExternalTransport Engine::extTransport(int64_t samplePos, int n) const {
+    ExternalTransport tr {};
+    tr.playing = playing ? 1u : 0u;
+    tr.bpm = bpm;
+    tr.samplePos = samplePos;
+    const double p0 = playing ? pos16 : free16;
+    tr.ppqPosition = p0 / 4.0;
+    const double bar16 = (cur != nullptr && cur->song.bar > 0) ? cur->song.bar : 16.0;
+    const double barPpq = bar16 / 4.0;
+    tr.barStartPpq = std::floor(tr.ppqPosition / barPpq) * barPpq;
+    tr.timeSigNum = std::max(1, int(std::lround(barPpq)));
+    tr.timeSigDen = 4;
+    if (cur != nullptr && mode == 1 && cur->song.loop[1] > cur->song.loop[0]) {
+        tr.looping = 1u;
+        tr.loopStartPpq = double(cur->song.loop[0]) * barPpq;
+        tr.loopEndPpq = double(cur->song.loop[1]) * barPpq;
+    }
+    (void)n;
+    return tr;
+}
+
+void Engine::extCollectAutomation(const Song& S, int n, double p0, double p1) {
+    if (!playing || n <= 0 || !extAny.load(std::memory_order_acquire)) return;
+    const double bar16 = S.bar > 0 ? S.bar : 16.0;
+    const double bar0 = p0 / bar16;
+    const double bar1 = p1 / bar16;
+    for (int t = 0; t < S.nTracks; ++t) {
+        const Track& tr = S.tracks[size_t(t)];
+        if (tr.extAutos.empty()) continue;
+        ExternalHostSlot* instSlot = instrumentOf(t);
+        for (const auto& lane : tr.extAutos) {
+            ExternalHostSlot* target = nullptr;
+            bool isInst = false;
+            if (instSlot && lane.slot == 0) {
+                target = instSlot;
+                isInst = true;
+            } else if (tr.inserts.has(lane.slot)) {
+                target = outsideOf(tr.inserts[size_t(lane.slot)]);
+            }
+            if (!target) continue;
+            uint32_t paramId = lane.paramId;
+            float lo = lane.lo, hi = lane.hi;
+            if (lane.isMacro) {
+                if (lane.paramId >= kMaxPluginMacros) continue;
+                const auto& bind = target->spec.macroMap[lane.paramId];
+                if (!bind.bound) continue;
+                paramId = bind.paramId;
+                lo = bind.lo;
+                hi = bind.hi;
+            }
+            const auto evalAt = [&](double b) {
+                const float norm = (lane.hi - lane.lo) != 0.f ? (lane.eval(b) - lane.lo) / (lane.hi - lane.lo) : 0.f;
+                return clampf(lo + (hi - lo) * norm, 0.f, 1.f);
+            };
+            const float v0 = evalAt(bar0);
+            const float v1 = evalAt(bar1);
+            extPushParam(t, lane.slot, isInst, 0, paramId, v0);
+            if (std::fabs(v1 - v0) > 1e-4f && n > 32) {
+                const int steps = std::min(8, n / 32);
+                for (int s = 1; s < steps; ++s) {
+                    const int off = (s * n) / steps;
+                    const double b = bar0 + (bar1 - bar0) * (double(off) / double(n));
+                    extPushParam(t, lane.slot, isInst, off, paramId, evalAt(b));
+                }
+            }
+        }
+    }
+}
+
+void Engine::extRunInstruments(int n) {
+    if (!extAny.load(std::memory_order_acquire) || n <= 0) return;
+    const ExternalTransport tr = extTransport(extPlayFrame, n);
+    for (int t = 0; t < cur->song.nTracks; ++t) {
+        ExternalHostSlot* extInst = instrumentOf(t);
+        if (!extInst) continue;
+        for (int i = 0; i < 2 * numVoices; ++i) {
+            Voice& v = voiceAt(t, i);
+            if (v.on) v.stop();
+        }
+        for (int g = 0; g < numGhosts; ++g) ghosts[size_t(t * numGhosts + g)].stop();
+        float* tL = &trackBuf[size_t(t * 2 * maxBlock)];
+        float* tR = tL + maxBlock;
+        std::fill_n(tL, n, 0.f);
+        std::fill_n(tR, n, 0.f);
+        const ExtBlockQueue& q = extEv[size_t(t)];
+        ExternalParamChange instParams[kMaxExtParams] {};
+        int np = 0;
+        for (int i = 0; i < q.nParams && np < kMaxExtParams; ++i) {
+            if (q.params[i].isInst) instParams[np++] = { q.params[i].offset, q.params[i].paramId, q.params[i].value };
+        }
+        ExternalProcessContext ctx {};
+        ctx.midi = q.midi;
+        ctx.numMidi = q.nMidi;
+        ctx.params = instParams;
+        ctx.numParams = np;
+        ctx.transport = tr;
+        extInst->processBlock(tL, tR, n, extPlayFrame, ctx);
+    }
+}
+
 void Engine::resetLoops() {
     looper.reset();
     loopSel = loopCcVal = 0;
@@ -324,8 +438,11 @@ bool Engine::pdcSong(const Song& S) const {
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         const Track& tr = S.tracks[size_t(t)];
         if (tr.netLate > 0 || tr.printDelay > 0) return true; // (a rack whose effects are late)
+        if (tr.extInst && !tr.extInst->bypass && tr.extInst->reportedLatencySamples > 0) return true;
+        if (auto es = instrumentOf(t); es && es->effectiveLatencySamples() > 0) return true;
         for (const InsertSlot& s : tr.inserts) {
             if (insertCanLate(s, S, sr)) return true;
+            if (s.ext && !s.ext->bypass && s.ext->reportedLatencySamples > 0) return true;
             if (auto es = outsideOf(s); es && es->effectiveLatencySamples() > 0) return true;
         }
         auto kitLate = [&](const std::vector<Patch>& kit) { for (const Patch& p : kit) for (const InsertSlot& s : p.strip.inserts) if (insertCanLate(s, S, sr)) return true; return false; };

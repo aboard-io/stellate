@@ -45,6 +45,8 @@ The host lists each product with its own name, ID, editor and presets. `plugins/
 | Modular | West Distributor, Drone Lab | Their own engines, and their own pages |
 | [Effects](LAB-PLUGINS.md) | Fuzz, Filter, Limit, Freq, Delay, Verb, Mod, Pitch, Beat and Loop Lab | One engine insert and the app's Lab board |
 
+Four of the racks are the classics in [CLASSICS.md](CLASSICS.md) under the names we give them. No plug-in is named after another maker's.
+
 **How one is made.** The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use the MIT licence. AudioUnitSDK uses Apache-2.0. The native bundles have no JUCE dependency. See
 [the native plan](JUCE-FREE.md). `plugins/Core.h` owns the song,
 `Clap.cpp` handles the host and `Page.h` and `Mac.mm` connect the page.

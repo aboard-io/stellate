@@ -93,7 +93,7 @@ function classic(p, face, put, knob, id) {
   if (s.programs) {
     // As ui/kit/classic-panel.js places them: a bank's keys, then its programs.
     const q = s.programs, n = q.per || 8, row = !q.first, y = row ? q.y + q.h / 2 : q.y, r = row ? 16 : 10;
-    put('switch', q.x + (row ? 99 : 72), y, r, 'program.bank', { cap: q.cap, text: 'BANK' });
+    put('switch', q.x + (row ? 99 : 72), y, r, 'program.bank', { cap: q.cap, text: root.S88L10n.t('hud-bank') });
     for (let i = 0; i < n; ++i) put('switch', row ? q.x + 164 + i * 40 : q.first + i * q.by, y, r, 'program.' + i,
       { cap: q.cap, text: String(i + 1), active: q.list?.indexOf(id) % n === i });
   }

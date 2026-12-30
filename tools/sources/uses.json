@@ -6809,30 +6809,6 @@
    "instrument": "ui/spl/instruments/hybrids/bowed-fm-bell.spl"
   },
   {
-   "id": "spl-glass-choir-pluck",
-   "group": "SPL",
-   "name": "glass-choir-pluck",
-   "learned": "Uses the Neural 9 morph card (ddsp part) trained on FluidR3 GM and VocalSet AA/UW spectra.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/neural9-morph.bin"
-   ],
-   "sources": [
-    "fluid",
-    "vocal"
-   ],
-   "evidence": [
-    "ui/spl/instruments/hybrids/glass-choir-pluck.spl:1",
-    "src/stellate88/Pieces.h:50",
-    "tools/playernet_train/train_cards.mjs:405",
-    "tools/playernet_train/rom_extractor.mjs:257",
-    "tools/playernet_train/records/neural9-morph.card.json:1"
-   ],
-   "verdict": "clean",
-   "via": "neural9-morph",
-   "instrument": "ui/spl/instruments/hybrids/glass-choir-pluck.spl"
-  },
-  {
    "id": "spl-magnetic-rain-plate",
    "group": "SPL",
    "name": "magnetic-rain-plate",
@@ -6847,53 +6823,6 @@
    ],
    "verdict": "clean",
    "instrument": "ui/spl/instruments/hybrids/magnetic-rain-plate.spl"
-  },
-  {
-   "id": "spl-neural-reed-synth",
-   "group": "SPL",
-   "name": "neural-reed-synth",
-   "learned": "Uses the Neural 9 morph card (ddsp part) trained on FluidR3 GM and VocalSet AA/UW spectra.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/neural9-morph.bin"
-   ],
-   "sources": [
-    "fluid",
-    "vocal"
-   ],
-   "evidence": [
-    "ui/spl/instruments/hybrids/neural-reed-synth.spl:1",
-    "src/stellate88/Pieces.h:50",
-    "tools/playernet_train/train_cards.mjs:405",
-    "tools/playernet_train/rom_extractor.mjs:257",
-    "tools/playernet_train/records/neural9-morph.card.json:1"
-   ],
-   "verdict": "clean",
-   "via": "neural9-morph",
-   "instrument": "ui/spl/instruments/hybrids/neural-reed-synth.spl"
-  },
-  {
-   "id": "spl-neural-morph",
-   "group": "SPL",
-   "name": "neural-morph",
-   "learned": "Blends two Neural 9 core-0 learned tones (programs 89 and 14) from the Neural 9 morph card.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/neural9-morph.bin"
-   ],
-   "sources": [
-    "fluid",
-    "vocal"
-   ],
-   "evidence": [
-    "ui/spl/instruments/neural-morph.spl:1",
-    "ui/spl/libraries/universal-gm.spl:413",
-    "tools/playernet_train/train_cards.mjs:405",
-    "tools/playernet_train/records/neural9-morph.card.json:1"
-   ],
-   "verdict": "clean",
-   "via": "neural9-morph",
-   "instrument": "ui/spl/instruments/neural-morph.spl"
   },
   {
    "id": "spl-sub-organ-brass",
@@ -13105,6 +13034,78 @@
     "tools/model_lab/wind_constants.csv:1"
    ],
    "verdict": "own terms"
+  },
+  {
+   "id": "spl-family-analog",
+   "group": "SPL",
+   "name": "Analog family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/analog.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/analog.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/analog.spl"
+  },
+  {
+   "id": "spl-family-cubic",
+   "group": "SPL",
+   "name": "Cubic family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/cubic.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/cubic.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/cubic.spl"
+  },
+  {
+   "id": "spl-family-drums",
+   "group": "SPL",
+   "name": "Drums family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/drums.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/drums.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/drums.spl"
+  },
+  {
+   "id": "spl-family-fm",
+   "group": "SPL",
+   "name": "FM family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/fm.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/fm.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/fm.spl"
+  },
+  {
+   "id": "spl-family-rack",
+   "group": "SPL",
+   "name": "Rack family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/rack.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/rack.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/rack.spl"
+  },
+  {
+   "id": "spl-family-sampler",
+   "group": "SPL",
+   "name": "Sampler family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/sampler.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/sampler.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/sampler.spl"
   }
  ]
 }

@@ -102,6 +102,7 @@ function syncTapPoll() {
 }
 
 const toBase64 = (/** @type {ArrayBufferView} */ buf) => { const u = new Uint8Array(/** @type {ArrayBufferLike} */ (buf.buffer || buf), buf.byteOffset || 0, buf.byteLength); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, /** @type {number[]} */ (/** @type {unknown} */ (u.subarray(i, i + 0x8000)))); return btoa(s); }; // (apply reads the bytes as a list)
+/** @returns {Uint8Array<ArrayBuffer>} */
 const fromBase64 = (/** @type {string} */ b64) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; ++i) u[i] = s.charCodeAt(i); return u; };
 
 // What the engine was told that a new one must be told again, and when it was last told anything (ui/sound-carry.js)
@@ -148,13 +149,18 @@ const MEMORY = phone ? 128 : 256; // (MB, the most an engine may take for a larg
 const playing = () => !!(M.status && M.status.transport && M.status.transport.playing);
 /** @type {any} */
 let rehearsal = null, soon = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined), plays = 0;
-/** an engine of its own on an offline context @param {{ seconds: number, ms: number, strikes: [number, number][] }} o */
-async function stage({ seconds, ms, strikes }) {
+/** an engine of its own on an offline context @param {{ seconds: number, ms: number, strikes: [number, number][], memory?: number }} o */
+async function stage({ seconds, ms, strikes, memory }) {
   const rate = /** @type {AudioContext} */ (ctx).sampleRate, ac = new OfflineAudioContext(2, rate * seconds, rate);
   await programs(ac);
-  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { program, memory: MEMORY, rehearsal: { ms, strikes } } });
+  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { program, memory: memory ?? MEMORY, rehearsal: { ms, strikes } } });
   n.connect(ac.destination);
-  return { node: n, render: () => ac.startRendering() };
+  return {
+    node: n,
+    context: ac,
+    close: () => { try { n.disconnect(); } catch { /* ignore */ } try { if (ac.state !== 'closed' && 'close' in ac && typeof ac.close === 'function') void ac.close(); } catch { /* ignore */ } },
+    render: () => ac.startRendering(),
+  };
 }
 const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehearsal.fresh(M.song).length) void rehearsal.want(M.songForEngine()); };
 
@@ -1016,31 +1022,106 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
         return post({ type: 'card', name: nm, json, bytes: blob.size });
       } catch (e) { log.warn('the card ' + nm, e); return { error: String(e && /** @type {any} */ (e).message || e) }; }
     },
-    // the AUDIO track (section 44): a file the engine does not read itself (WAV and AIFF it does) decoded here, as the
-    // plugin decodes it with JUCE's readers; then the engine's resampler, stereo
+    // the AUDIO track (section 44): long files and non-WAV imports stream through chunked S88Takes.put (no 600 s cap, no monolithic PCM base64)
     async audioImport(/** @type {string} */ b64, /** @type {string | undefined} */ name) {
-      const id = await post({ type: 'call', cmd: 'audioImport', args: [b64, name || 'TAKE'] });
-      if (id !== -1) return id;
-      const buf = await /** @type {AudioContext} */ (ctx).decodeAudioData(fromBase64(b64).buffer).catch(() => null);
+      const takes = window.S88Takes;
+      const title = String(name || 'TAKE').slice(0, 40);
+      /** @type {Uint8Array<ArrayBuffer> | null} */
+      let raw = fromBase64(b64);
+      const wav = window.S88Clips?.wavSource?.(raw.buffer, raw.byteLength);
+      if (takes?.put && wav && wav.frames > 4 * 65536) {
+        const { rate, frames, start, align, decode } = wav;
+        const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+        try {
+          const got = await takes.put(0, { name: title, rate }, frames, (/** @type {number} */ k) => {
+            const count = Math.min(65536, frames - k * 65536);
+            return decode(view, start + k * 65536 * align, count);
+          });
+          return got > 0 ? got : -1;
+        } finally {
+          raw = null;
+        }
+      }
+      const id = await post({ type: 'call', cmd: 'audioImport', args: [b64, title] });
+      if (id !== -1) { raw = null; return id; }
+      /** @type {AudioBuffer | null} */
+      let buf = await /** @type {AudioContext} */ (ctx).decodeAudioData(raw.buffer).catch(() => null);
+      raw = null;
       if (!buf) return -1;
-      const ch = Math.min(2, buf.numberOfChannels), n = Math.min(buf.length, Math.floor(buf.sampleRate * 600)), x = new Float32Array(n * ch);
-      for (let c = 0; c < ch; ++c) { const d = buf.getChannelData(c); for (let i = 0; i < n; ++i) x[i * ch + c] = d[i]; }
-      return post({ type: 'call', cmd: 'audioImportPcm', args: [toBase64(x), buf.sampleRate, ch, name || 'TAKE'] });
+      if (takes && 'putDecoded' in takes && typeof takes.putDecoded === 'function') {
+        try {
+          const got = await takes.putDecoded({ name: title, rate: buf.sampleRate }, buf);
+          return typeof got === 'number' && got > 0 ? got : -1;
+        } finally {
+          buf = null;
+        }
+      }
+      const PART = 65536, frames = buf.length, rate = buf.sampleRate;
+      /** @type {Float32Array | null} */
+      let l = buf.getChannelData(0);
+      /** @type {Float32Array | null} */
+      let r = buf.numberOfChannels > 1 ? buf.getChannelData(1) : l;
+      if (takes?.put) {
+        try {
+          const got = await takes.put(0, { name: title, rate }, frames, (/** @type {number} */ k) => {
+            const from = k * PART, count = Math.max(0, Math.min(PART, frames - from)), out = new Float32Array(count * 2);
+            if (l && r) for (let i = 0; i < count; ++i) { out[i * 2] = l[from + i] ?? 0; out[i * 2 + 1] = r[from + i] ?? 0; }
+            if (from + count >= frames) { l = r = null; buf = null; }
+            return out;
+          });
+          return got > 0 ? got : -1;
+        } finally {
+          l = r = null; buf = null;
+        }
+      }
+      let takeId = 0;
+      for (let from = 0; from < frames; from += PART) {
+        const count = Math.min(PART, frames - from), out = new Float32Array(count * 2);
+        for (let i = 0; i < count; ++i) { out[i * 2] = l[from + i] ?? 0; out[i * 2 + 1] = r[from + i] ?? 0; }
+        const meta = { name: title, rate, ...(from ? { more: 1 } : {}), ...(from + count < frames ? { open: 1 } : {}) };
+        takeId = await post({ type: 'takePut', take: takeId, meta, data: out }, [out.buffer]);
+        if (!(takeId > 0)) break;
+      }
+      l = r = null; buf = null;
+      return takeId > 0 ? takeId : -1;
     },
     // the microphone into the worklet's input (the recorder's), asked for the first time it is wanted; off: let go
     async audioInput(/** @type {boolean} */ on, /** @type {string} */ device) { // (device: the input's own name for itself, or the browser's choice)
-      if (!on) { if (mic) { mic.src.disconnect(); mic.stream.getTracks().forEach(t => t.stop()); mic = null; } return false; }
+      const setSession = (/** @type {'playback' | 'play-and-record'} */ type) => {
+        try { if ('audioSession' in navigator && navigator.audioSession && typeof navigator.audioSession === 'object') Object.assign(navigator.audioSession, { type }); } catch (e) { /* older Safari */ }
+      };
+      const errName = (/** @type {unknown} */ err) => (err instanceof Error ? err.name : (err && typeof err === 'object' && 'name' in err ? String(err.name) : ''));
+      if (!on) {
+        if (mic) { mic.src.disconnect(); mic.stream.getTracks().forEach(t => t.stop()); mic = null; }
+        setSession('playback');
+        return false;
+      }
       if (mic) return true;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+      setSession('play-and-record');
       let stream;
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, ...(device ? { deviceId: { exact: device } } : {}) } });
+        const base = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, ...(device ? { deviceId: { exact: device } } : {}) };
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: { ...base, channelCount: 2 } });
+        } catch (err) {
+          const code = errName(err);
+          if (code === 'OverconstrainedError' || code === 'ConstraintNotSatisfiedError') {
+            try { stream = await navigator.mediaDevices.getUserMedia({ audio: base }); }
+            catch (err2) {
+              const code2 = errName(err2);
+              if (device && (code2 === 'OverconstrainedError' || code2 === 'ConstraintNotSatisfiedError')) stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              else throw err2;
+            }
+          } else throw err;
+        }
         const src = /** @type {AudioContext} */ (ctx).createMediaStreamSource(stream); src.connect(/** @type {AudioWorkletNode} */ (node)); mic = { stream, src };
         keepReady(); roundTrip();
         return true; // (after boot)
-      } catch {
+      } catch (e) {
         stream?.getTracks().forEach(t => t.stop());
         mic = null;
+        setSession('playback');
         return false;
       }
     },

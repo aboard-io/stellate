@@ -2608,7 +2608,7 @@
   "part": "modeler",
   "group": "Modeler",
   "number": "3.2",
-  "cells": 13,
+  "cells": 9,
   "heads": [
    {
     "id": "purpose",
@@ -2627,8 +2627,8 @@
     "text": "Shaping a note with an envelope"
    },
    {
-    "id": "choosing-an-algorithm-and-operators",
-    "text": "Choosing an algorithm and operators"
+    "id": "reading-an-older-sound",
+    "text": "Reading an older sound"
    },
    {
     "id": "one-wave",
@@ -3029,7 +3029,7 @@
  {
   "name": "synth-book",
   "title": "Synth Book",
-  "about": "The Synth Book has a page for each instrument it knows: struck, plucked, bowed and blown ones, voices, and 22 synthesizers. Each page names the three things that make the instrument sound like itself. You can hold any of them away while a tune plays, and hear what they do.",
+  "about": "The Synth Book has a page for each instrument it knows: struck, plucked, bowed and blown ones, voices, and 37 synthesizers. Each page names the three things that make the instrument sound like itself. You can hold any of them away while a tune plays, and hear what they do.",
   "part": "modeler",
   "group": "Modeler",
   "number": "3.8",
@@ -14249,14 +14249,6 @@
     "text": "model.use"
    },
    {
-    "id": "neuron-clear",
-    "text": "neuron.clear"
-   },
-   {
-    "id": "neuron-route",
-    "text": "neuron.route"
-   },
-   {
     "id": "optics-aim",
     "text": "optics.aim"
    },
@@ -19570,7 +19562,7 @@
   "group": "Commands",
   "number": "7.150",
   "path": "ref/cmd-op",
-  "cells": 32,
+  "cells": 31,
   "heads": [
    {
     "id": "fm-banksave",
@@ -19647,10 +19639,6 @@
    {
     "id": "op-live",
     "text": "op.live"
-   },
-   {
-    "id": "op-model",
-    "text": "op.model"
    },
    {
     "id": "op-modular",
@@ -21522,7 +21510,7 @@
   "group": "Commands",
   "number": "7.159",
   "path": "ref/cmd-sound",
-  "cells": 43,
+  "cells": 40,
   "heads": [
    {
     "id": "morph-aimpoint",
@@ -21633,10 +21621,6 @@
     "text": "sound.add"
    },
    {
-    "id": "sound-algo",
-    "text": "sound.algo"
-   },
-   {
     "id": "sound-audition",
     "text": "sound.audition"
    },
@@ -21661,20 +21645,12 @@
     "text": "sound.edit"
    },
    {
-    "id": "sound-feed",
-    "text": "sound.feed"
-   },
-   {
     "id": "sound-gm",
     "text": "sound.gm"
    },
    {
     "id": "sound-init",
     "text": "sound.init"
-   },
-   {
-    "id": "sound-join",
-    "text": "sound.join"
    },
    {
     "id": "sound-keep",
@@ -22054,7 +22030,7 @@
   "group": "Commands",
   "number": "7.164",
   "path": "ref/cmd-track",
-  "cells": 100,
+  "cells": 105,
   "heads": [
    {
     "id": "bus-add",
@@ -22193,12 +22169,32 @@
     "text": "plugin.macro"
    },
    {
+    "id": "plugin-macromap",
+    "text": "plugin.macroMap"
+   },
+   {
+    "id": "plugin-param",
+    "text": "plugin.param"
+   },
+   {
+    "id": "plugin-reload",
+    "text": "plugin.reload"
+   },
+   {
     "id": "plugin-remove",
     "text": "plugin.remove"
    },
    {
+    "id": "plugin-scan",
+    "text": "plugin.scan"
+   },
+   {
     "id": "plugin-state",
     "text": "plugin.state"
+   },
+   {
+    "id": "plugin-window",
+    "text": "plugin.window"
    },
    {
     "id": "track-add",
@@ -25448,12 +25444,12 @@
  {
   "name": "ref-algorithms",
   "title": "Operator algorithms",
-  "about": "Lists the ways to connect the four operators of a sound: which ones are heard and which ones change another.",
+  "about": "Lists the connections in saved four-operator sounds: which ones are heard and which ones change another.",
   "part": "shared",
   "group": "Reference Tables",
   "number": "9.7",
   "path": "ref/ref-algorithms",
-  "cells": 1,
+  "cells": 0,
   "heads": [
    {
     "id": "related-topics",

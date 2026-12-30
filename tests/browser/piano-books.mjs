@@ -2,16 +2,20 @@ import assert from 'node:assert/strict';
 import {chromium,site} from './site.mjs';
 const browser=await chromium.launch();
 try {
-  const p=await browser.newPage(),errors=[];
+  const p=await browser.newPage();
+  /** @type {string[]} */
+  const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(30000);
-  for(const [route,count] of [['hanon',40],['notebook',49]]){
+  for(const [route,count] of [['hanon',60],['notebook',49]]){
     await p.goto(site+'#learn:'+route+'/in');
     const field=k=>p.locator('.sight [data-k='+k+']');
     await p.waitForFunction(n=>document.querySelectorAll('.sight [data-k=piece] option').length===n,count);
     await field('hands').selectOption('2');
     await p.locator('.sr-bar svg').first().waitFor();
     if(route==='hanon'){
+      await field('piece').selectOption('20');
+      await p.waitForFunction(()=>!document.querySelector('.sight .soft').textContent.includes('Opening'));
       const offsets=await p.evaluate(()=>{
         const gate=document.querySelector('.sr-gate').getBoundingClientRect().left;
         return [...document.querySelectorAll('.sr-row:first-child .sr-bar')].map(bar=>{
@@ -28,15 +32,15 @@ try {
       await p.waitForFunction(()=>!document.querySelector('.sight .soft').textContent.includes('Opening'));
       assert.ok(await field('play').isEnabled(),route+' '+i+' '+await p.locator('.sight .soft').first().textContent());
       const pieces=await field('passage').locator('option').count();
-      if(route==='hanon'&&i===18)assert.equal(pieces,12);
-      if(route==='hanon'&&i===30)assert.equal(pieces,2);
+      if(route==='hanon'&&i===38)assert.equal(pieces,12);
+      if(route==='hanon'&&i===50)assert.equal(pieces,2);
       for(let j=0;j<pieces;j++){
         if(j)await field('passage').selectOption(String(j));
         await field('all').click();
         const context=route+' '+(i+1)+' passage '+(j+1);
         assert.equal(await p.locator('.sr-bar svg').count(),2*Number(await field('to').inputValue()),context);
         assert.equal(await p.locator('.sr-bar .score-note[data-keys=""]').count(),0,context);
-        if(route==='hanon'&&i===23){
+        if(route==='hanon'&&i===43){
           assert.equal(await p.locator('.score-note').count(),890);
           await field('from').fill('3');
           await field('from').blur();

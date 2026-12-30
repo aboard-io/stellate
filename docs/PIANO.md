@@ -1990,7 +1990,7 @@ ring. The shipped tables are the merge's with SPEED_PP and LOUD_TOP above.
 - The profiles share the reference grand's polarisations, dampers and pedal. A profile's beat and release are the
   reference grand's.
 
-**LISTEN FOR** (in /private/tmp/claude-501/s/661371705600/scratchpad/piano-pass3/, outside the repository):
+**LISTEN FOR** (in piano-pass3/, outside the repository):
 `ref-grand.wav`, `second-grand.wav` and `third-grand.wav` play the same material (`tools/piano_play.mjs`, notes,
 passage, staccato, repeat, `--model 0, 2, 3`). `una-corda-up-then-down.wav` plays four bars soft twice, the soft
 pedal up then down. `sostenuto.wav` holds A1 and A2 by the sostenuto under staccato chords, then lifts it.
@@ -2181,7 +2181,7 @@ the old engine and 113, 137 and 168 with the new (bound 160).
 6. GRAND 2 and GRAND 3 play C4 about 6 dB louder than GRAND at the same velocity (the review's RMS). Their GAIN is
    their takes'; the presets are levelled as GRAND.
 
-**LISTEN FOR** (`/private/tmp/claude-501/s/661371705600/scratchpad/piano-pass4/`, outside the repository):
+**LISTEN FOR** (`piano-pass4/`, outside the repository):
 `ref-grand.wav`, `second-grand.wav`, `third-grand.wav` (piano_play's notes, passage, staccato and repeat, `--model 0, 2, 3`),
 `beats.wav` (C2, C3, G3, C4, E4, G4, C5, G5 and C6 at velocity 80, each held 12 s, GRAND) and `beats-before.wav` (the
 same from 17ad91a7).
@@ -2371,7 +2371,7 @@ listed at its head.
 5. The span at 69 and 87, the rise at mf from 60 to 84, and the knock reading at 105 and 108.
 6. REF's mistuning rests on six readings. Most keys fit Weinreich's model poorly (misfit 9 to 15).
 
-**LISTEN FOR** (`/private/tmp/claude-501/s/661371705600/scratchpad/piano-pass5/`, outside the repository):
+**LISTEN FOR** (`piano-pass5/`, outside the repository):
 `ref-grand.wav`, `second-grand.wav` and `third-grand.wav` (notes, passage, staccato, repeat), and `beats.wav`.
 `middle.wav` plays keys 48, 52, 55, 60, 64 and 67 at mf, then C3-E3-G3-C4 and C4-E4-G4, on GRAND; `middle-before.wav`
 is the same from df2d7798.

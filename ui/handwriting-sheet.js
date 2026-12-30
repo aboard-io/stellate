@@ -290,9 +290,9 @@ function mount(el, host) {
     const t=T(), tr=track(), c=ink(), b=K.board(song(),t), active=c.active||0;
     const layer=b.layers[active]||{}, mono=!!A.chalk.mono(song(),t,active);
     const [va,vb]=viewRange(), list=papers();
-    const barField=(id,value)=>h('input',{type:'number',inputmode:'numeric',min:1,max:measures(),value,
-      'data-k':id,'aria-label':msg('sheet-'+id),oninput:checkRange});
-    const from=barField('first-bar',Math.min(measures(),va/measure()+1)), to=barField('last-bar',Math.ceil(vb/measure()));
+    const barField=(id,labelId,value)=>h('input',{type:'number',inputmode:'numeric',min:1,max:measures(),value,
+      'data-k':id,'aria-label':msg(labelId),oninput:checkRange});
+    const from=barField('first-bar','sheet-first-bar',Math.min(measures(),(va||0)/measure()+1)), to=barField('last-bar','sheet-last-bar',Math.ceil((vb||0)/measure()));
     const clear=action('clear-bars',msg('sheet-clear-bars'),()=>{
       sel=[];
       run('chalk.remove',{from:(Number(from.value)-1)*measure(),to:Number(to.value)*measure()});
@@ -304,6 +304,10 @@ function mount(el, host) {
     }
     checkRange();
     const setLayer=args=>{ sel=[]; run('chalk.layer',args); };
+    /** @type {[string, string][]} */
+    const howOpts=[['slide','sheet-slide'],['keys','sheet-keys']];
+    /** @type {Array<['mute' | 'solo', string]>} */
+    const flagOpts=[['mute','sheet-mute'],['solo','sheet-solo']];
     const group=kids=>h('div',{class:'hs-picks'},kids);
     pop(at,nameOf(t),[
       group(allSongTracks().filter(i=>!list.includes(i)).map(i=>action('chalk'+i,[swatch(i),nameOf(i)],()=>take({t:i}),{'aria-pressed':String(t===i)}))),
@@ -316,13 +320,13 @@ function mount(el, host) {
       {label:msg('sheet-clear-all'),bad:true,off:!C.can('chalk.remove',{all:true}),go:()=>C.exec('chalk.remove',{all:true})},
       !hand.fresh && {label:msg('sheet-sound')+' · '+(drums()?nameOf(t):tr.patch?.name||tr.name),go:()=>changeSound(at,t)},
       !drums() && h('div',{class:'hs-options'},scale,pull),
-      !drums() && group(['slide','keys'].map(how=>action('how-'+how,msg('sheet-'+how),()=>run('chalk.set',{how}),{'aria-pressed':String(c.how===how)}))),
+      !drums() && group(howOpts.map(([how,labelId])=>action('how-'+how,msg(labelId),()=>run('chalk.set',{how}),{'aria-pressed':String(c.how===how)}))),
       {head:msg('sheet-new')},
       group([...A.chalk.BOX.map(kind=>action('new-'+kind,A.chalk.name(kind),()=>take({fresh:kind}),{disabled:!C.can('chalk.new',{kind})})),
         action('new-paper',msg('chalk-box-paper'),()=>openPaper({fresh:true}))]),
       group(list.map(i=>action('paper'+i,nameOf(i),()=>openPaper({track:i})))),
       !hand.fresh && {label:msg('sheet-dup-chalk'),go:()=>duplicateChalk(t)},
-      ...['mute','solo'].map(k=>!hand.fresh && {label:msg('sheet-'+k),check:true,on:!!tr[k],go:()=>C.exec('track.'+k,{t})}),
+      ...flagOpts.map(([k,labelId])=>!hand.fresh && {label:msg(labelId),check:true,on:!!tr[k],go:()=>C.exec('track.'+k,{t})}),
       {label:msg('sheet-hide'),check:true,on:!!c.hide,go:()=>run('chalk.set',{hide:!c.hide})},
     ]);
   }
@@ -516,10 +520,14 @@ function mount(el, host) {
     changed();
     return true;
   }
+  /** @type {Record<string, string>} */
+  const TOOL_LABEL = { line: 'sheet-line', dots: 'sheet-dots', shade: 'sheet-shade', scribble: 'sheet-scribble', slice: 'sheet-slice', rubber: 'sheet-rubber', select: 'sheet-select', straight: 'sheet-straight' };
+  /** @type {Record<string, string>} */
+  const TOOL_TIP = { line: 'sheet-line-tip', dots: 'sheet-dots-tip', shade: 'sheet-shade-tip', scribble: 'sheet-scribble-tip', slice: 'sheet-slice-tip', rubber: 'sheet-rubber-tip', select: 'sheet-select-tip', straight: 'sheet-straight-tip' };
   const toolButtons = TOOLS.map((i, index) => {
     const id=TOOL_IDS[i];
-    return h('button', { type: 'button', 'data-k': 'tool-' + id, 'aria-pressed': 'false', title: msg('sheet-' + id + '-tip')+' ('+(index+1)+')', 'aria-keyshortcuts':String(index+1), onclick() { if (tool===i) toolOptions(this); else chooseTool(i); } },
-      h('span', { html: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SIGNS[id]}</svg>` }), msg('sheet-' + id));
+    return h('button', { type: 'button', 'data-k': 'tool-' + id, 'aria-pressed': 'false', title: msg(TOOL_TIP[id] || 'sheet-line-tip')+' ('+(index+1)+')', 'aria-keyshortcuts':String(index+1), onclick() { if (tool===i) toolOptions(this); else chooseTool(i); } },
+      h('span', { html: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SIGNS[id]}</svg>` }), msg(TOOL_LABEL[id] || 'sheet-line'));
   });
   const moreTools = button('tools',[P.icon('more',20),msg('notes-tools')],()=>toolOptions(moreTools),{'aria-haspopup':'menu'});
   const tools = h('div', { class: 'hs-tools', role: 'group', 'aria-label': msg('sheet-tools') },
@@ -640,7 +648,7 @@ function mount(el, host) {
     show(); stale=true;
   }
   function toolOptions(at) {
-    const choices=TOOLS.map(i=>action('choose-'+TOOL_IDS[i],msg('sheet-'+TOOL_IDS[i]),()=>chooseTool(i),{'aria-pressed':String(tool===i)}));
+    const choices=TOOLS.map(i=>action('choose-'+TOOL_IDS[i],msg(TOOL_LABEL[TOOL_IDS[i]] || 'sheet-line'),()=>chooseTool(i),{'aria-pressed':String(tool===i)}));
     const acts=tool===T_RUB?rubActs:tool===T_SEL?selectActs:tool===T_SLICE?sliceActs:null;
     pop(at,msg('sheet-options'),[acts,h('div',{class:'hs-picks'},choices)]);
   }
@@ -695,9 +703,13 @@ function mount(el, host) {
   const Yd = v => height - lane(v) / 100 * view.dh + view.dy, Y = v => (drums() ? Yd(v) : Yp(v));
   const atX = px => view.x + (px - LEFT()) / view.px, atY = py => (drums() ? lane(clamp((height + view.dy - py) / view.dh * 100,0,rows()*100-1)) : view.mid + (TOP() + paperHigh() / 2 - py) / view.py);
   const rows = () => Math.min(M.padsOf(track()), 16);
+  const PAD_NAMES = [
+    'rh-pad-0', 'rh-pad-1', 'rh-pad-2', 'rh-pad-3', 'rh-pad-4', 'rh-pad-5', 'rh-pad-6', 'rh-pad-7',
+    'rh-pad-8', 'rh-pad-9', 'rh-pad-10', 'rh-pad-11', 'rh-pad-12', 'rh-pad-13', 'rh-pad-14', 'rh-pad-15',
+  ];
   const padName = i => {
     const p = (track().kit || [])[i];
-    return p?.name && p.name !== 'INIT' ? p.name.charAt(0) + p.name.slice(1).toLowerCase() : msg('rh-pad-'+i);
+    return p?.name && p.name !== 'INIT' ? p.name.charAt(0) + p.name.slice(1).toLowerCase() : msg(PAD_NAMES[i] || 'rh-pad-0');
   };
 
   function keepIn() {
@@ -1831,7 +1843,23 @@ function mount(el, host) {
   const empty = [];
   const notes = () => track()?.stickies || empty;
   const selectedNote = () => notes().includes(notePick) ? notePick : null;
-  const noteName = n => n && typeof n.id === 'string' && n.id.startsWith('tx:') ? (n.program?.name || msg('tx-sticky-title')) : msg('sticky-' + n.id);
+  /** @type {Record<string, string>} */
+  const STICKY_NAME = {
+    'filter-sweep': 'sticky-filter-sweep', 'delay-throw': 'sticky-delay-throw', 'reverb-bloom': 'sticky-reverb-bloom',
+    'warm-drive': 'sticky-warm-drive', 'tape-crunch': 'sticky-tape-crunch', 'chorus-wash': 'sticky-chorus-wash',
+    swell: 'sticky-swell', pump: 'sticky-pump', wobble: 'sticky-wobble', 'pan-drift': 'sticky-pan-drift',
+    riser: 'sticky-riser', tremolo: 'sticky-tremolo',
+  };
+  /** @type {Record<string, string>} */
+  const STICKY_TIP = {
+    amount: 'sticky-amount-tip', cut: 'sticky-cut-tip', copy: 'sticky-copy-tip', duplicate: 'sticky-duplicate-tip',
+    remove: 'sticky-remove-tip', size: 'sticky-size-tip', put: 'sticky-put-tip', paste: 'sticky-paste-tip',
+    'filter-sweep': 'sticky-filter-sweep-tip', 'delay-throw': 'sticky-delay-throw-tip', 'reverb-bloom': 'sticky-reverb-bloom-tip',
+    'warm-drive': 'sticky-warm-drive-tip', 'tape-crunch': 'sticky-tape-crunch-tip', 'chorus-wash': 'sticky-chorus-wash-tip',
+    swell: 'sticky-swell-tip', pump: 'sticky-pump-tip', wobble: 'sticky-wobble-tip', 'pan-drift': 'sticky-pan-drift-tip',
+    riser: 'sticky-riser-tip', tremolo: 'sticky-tremolo-tip',
+  };
+  const noteName = n => n && typeof n.id === 'string' && n.id.startsWith('tx:') ? (n.program?.name || msg('tx-sticky-title')) : (STICKY_NAME[n?.id] ? msg(STICKY_NAME[n.id]) : String(n?.id || ''));
   const noteAt = x => clamp(Math.floor(atX(x) / 16), 0, bars() - 1);
   function noteAction(action, args) {
     if (hand.fresh) {
@@ -1916,7 +1944,7 @@ function mount(el, host) {
     notePick = n || null; sel = [];
     const rect = anchor.getBoundingClientRect(), pinned = { getBoundingClientRect: () => rect };
     const action = (key, text, tip, go) => button('sticky-' + key, text, () => { P.closeMenu(); go(); }, { title: tip });
-    const tip = k => msg('sticky-' + k + '-tip');
+    const tip = k => STICKY_TIP[k] ? msg(STICKY_TIP[k]) : '';
     const other = notes().flatMap((q, j) => j !== i && (n ? Math.abs(X(q.bar * 16) - X(bar * 16)) < 44 ||
       q.bar < A.sticky.end(n) && bar < A.sticky.end(q) : q.bar <= bar && bar < A.sticky.end(q))
       ? [action('open-' + j, noteName(q), msg('sticky-help'), () => noteMenu(pinned, q.bar, j))] : []);
@@ -1992,7 +2020,7 @@ function mount(el, host) {
         b.classList.add('mood');
         b.setAttribute('aria-pressed', String(n?.id === id));
         b.style.setProperty('--m-bg', r.bg); b.style.setProperty('--m-ink', r.ink); b.style.setProperty('--m-edge', r.edge);
-        if (r.shape) b.prepend(root.S88Moving.tile(A.sticky.wave(r)));
+        if (r.shape) b.prepend(root.S88LfoShape.tile(A.sticky.wave(r)));
         choices.append(b);
       }
       if (choices.childElementCount) pop.append(h('div', { class: 'hs-sticky-sec' }, h('h5', null, title), choices));
@@ -2079,7 +2107,7 @@ function mount(el, host) {
       const info = Sticky.classify(ch, list, s, i, true);
       const name = root.S88ChordWhy?.name ? root.S88ChordWhy.name(ch, s) : (ch.root || ch.deg || '');
       let whyText = '';
-      try { if (info.why?.says) { const t = msg(info.why.says, info.why.a || {}); if (t !== info.why.says) whyText = t; } } catch { /* ignore */ }
+      try { if (info.why?.says) { const t = root.S88L10n.fromKey(info.why.says, info.why.a || {}); if (t !== info.why.says) whyText = t; } } catch { /* ignore */ }
       const roleTag = info.label.toLowerCase() === info.role.toLowerCase() ? info.label : info.label + ' · ' + info.role;
       const head = h('div', { class: 'hs-sticky-head', style: { '--sticky-bg': info.bg, '--sticky-edge': info.edge, '--sticky-ink': info.ink } },
         h('div', null, h('b', null, name + '  '), h('small', null, info.roman)),

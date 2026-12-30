@@ -8,6 +8,7 @@
 
 const MIN_TARGET = 44;
 const HEAD_SIZE = 54;
+const msg = root.S88L10n?.t || ((/** @type {string} */ id) => id);
 /** @type {HudColor} */
 const BRASS_RIM = [0.80, 0.62, 0.30];
 /** @type {HudColor} */
@@ -45,31 +46,31 @@ function actionsFor(thing, T, C, A, stand) {
 
   if ((k.dials.length || k.id==='glitch') && can('room.adjust', { slot: thing.slot })) {
     out.push({
-      id: 'adjust', label: 'Adjust', icon: 'wrench', accent: 'blue',
+      id: 'adjust', label: msg('hud-adjust'), icon: 'wrench', accent: 'blue',
       command: 'room.adjust', args: { slot: thing.slot, open: true },
     });
   }
 
   const isKeys = Boolean(k.lays && !k.takes) || k.id === 'piano' || k.id === 'clavinet';
   const cabinet = k.id === 'desk';
-  if (thing.seq) out.push({id:'patch',label:root.S88L10n.t('seq-plug'),icon:'hand',
+  if (thing.seq) out.push({id:'patch',label:msg('seq-plug'),icon:'hand',
     accent:'blue',command:'seq.plug',args:{from:thing.slot}});
   if ((isKeys || k.near || cabinet || thing.seq || k.id === 'screen' || k.dials?.length > 0 || stand?.canLock?.(thing.slot)) && can('room.lock', { slot: thing.slot, on: true })) {
     out.push({
-      id: 'lock', label: root.S88L10n ? root.S88L10n.t('room-lock') : 'Lock in', icon: 'lock', accent: 'orange',
+      id: 'lock', label: msg('room-lock'), icon: 'lock', accent: 'orange',
       command: 'room.lock', args: { slot: thing.slot, on: true },
     });
   }
   if ((isKeys || k.near || cabinet || thing.seq || stand?.hasNear?.(thing.slot)) && !out.some(a => a.id === 'lock') && can('room.look', { slot: thing.slot, at: isKeys ? 'keys' : 'near' })) {
     out.push({
-      id: 'play', label: isKeys ? 'Play' : 'Near', icon: 'hand', accent: 'orange',
+      id: 'play', label: msg(isKeys ? 'app-play' : 'hud-near'), icon: 'hand', accent: 'orange',
       command: 'room.look', args: { slot: thing.slot, at: isKeys ? 'keys' : 'near' },
     });
   }
 
   if (thing.kind !== 'tape' && can('room.turn', { slot: thing.slot, value: (thing.turn + 45) % 360 })) {
     out.push({
-      id: 'turn', label: 'Turn', icon: 'turn', accent: 'brass',
+      id: 'turn', label: msg('hud-turn'), icon: 'turn', accent: 'brass',
       command: 'room.turn', args: { slot: thing.slot, value: (thing.turn + 45) % 360 },
     });
   }
@@ -77,46 +78,46 @@ function actionsFor(thing, T, C, A, stand) {
   const standing = A?.standBy ? A.standBy(thing.slot) : [];
   if (standing.length && can('track.solo', { t: standing[0] })) {
     out.push({
-      id: 'solo', label: 'Hear alone', icon: 'fork', accent: 'orange',
+      id: 'solo', label: msg('hud-hear-alone'), icon: 'fork', accent: 'orange',
       command: 'track.solo', args: { t: standing[0] },
     });
   } else if (T.playable?.(thing.kind) && can('room.choose', { slot: thing.slot })) {
     out.push({
-      id: 'solo', label: 'Hear', icon: 'fork', accent: 'orange',
+      id: 'solo', label: msg('hud-hear'), icon: 'fork', accent: 'orange',
       command: 'room.choose', args: { slot: thing.slot },
     });
   }
 
   if (!cabinet && (k.wears || k.breaks) && can('room.mend', { slot: thing.slot })) {
     out.push({
-      id: 'mend', label: 'Mend', icon: 'mend', accent: 'brass',
+      id: 'mend', label: msg('hud-mend'), icon: 'mend', accent: 'brass',
       command: 'room.mend', args: { slot: thing.slot },
     });
   }
 
   if ((thing.seq || k.gear || T.playable?.(thing.kind)) && can('room.transform', { slot: thing.slot })) {
     out.push({
-      id: 'transform', label: root.S88L10n ? root.S88L10n.t('tx-title') : 'Transform', icon: 'wrench', accent: 'blue',
+      id: 'transform', label: msg('tx-title'), icon: 'wrench', accent: 'blue',
       command: 'room.transform', args: { slot: thing.slot },
     });
   }
 
   if (!T.plain?.(thing.kind) && can('room.take', { slot: thing.slot })) {
     out.push({
-      id: 'take', label: 'Take away', icon: 'scissors', accent: 'red',
+      id: 'take', label: msg('hud-take-away'), icon: 'scissors', accent: 'red',
       command: 'room.take', args: { slot: thing.slot },
     });
   }
 
   if (out.length < 3 && !out.some(a => a.id === 'play') && can('room.look', { slot: thing.slot, at: 'near' })) {
     out.push({
-      id: 'look', label: 'Look', icon: 'hand', accent: 'blue',
+      id: 'look', label: msg('hud-look'), icon: 'hand', accent: 'blue',
       command: 'room.look', args: { slot: thing.slot, at: 'near' },
     });
   }
   if (out.length < 3 && can('room.look', { at: 'all' })) {
     out.push({
-      id: 'whole', label: 'Whole', icon: 'turn', accent: 'brass',
+      id: 'whole', label: msg('hud-whole'), icon: 'turn', accent: 'brass',
       command: 'room.look', args: { at: 'all' },
     });
   }

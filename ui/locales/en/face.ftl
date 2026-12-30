@@ -132,29 +132,11 @@ fxface-make-room-tip = This sound dips when another one hits
 fxface-print-first = Other tracks use this trigger. Print them before removing it?
 fxface-make-room-none = There is no other sound in this song yet.
 
-surgical-about = Shape eight bands on the whole track, the middle, the sides or either speaker.
-surgical-bypassed = Bypassed
-surgical-band = Band { $n }
-surgical-dynamics = When it moves
-surgical-overlap = Show overlap
-surgical-none = No other track
-surgical-clear = Clear peaks
-surgical-frozen = Frozen spectrum
-surgical-peak = Line shows output peaks
-surgical-hold = Hold to hear one band. Tap twice to flatten.
-surgical-spectrum = Gray in · Blue out · dBFS
-surgical-range = Band { $n } { $arrow } { $db } dB
-surgical-threshold = Band { $n } · Threshold { $db } dBFS · Range { $range } dB
-surgical-no-meter = Band level unavailable
-surgical-movement = Hearing { $level } dBFS · Change { $db } dB
-surgical-key = Choose a kick under Hears.
-surgical-wait = Waiting for the other track
-surgical-keys = Arrows adjust. Hold Space to hear this band. Delete flattens it.
-
 beatlab-title = Beatlab
 
 fuzzlab-about = Mix bends and grit across the bands of a sound.
 filterlab-about = Sweep two filters together or split a sound between them.
+# Processing stages/parts inside an effects lab.
 labs-parts = Parts
 labs-via = Via
 labs-remove = Remove
@@ -211,6 +193,7 @@ labs-cut-label = Split
 labs-balance-label = Balance
 labs-mid-label = Middle
 labs-top-label = Top
+# One drive/distortion processing stage inside FuzzLab.
 labs-drive-kind-label = Part { $n }
 labs-drive-kind-0 = Off
 labs-drive-kind-4 = Soft
@@ -387,11 +370,13 @@ labs-sound-soft-hands = Soft hands
 labs-sound-talking-bass = Talking bass
 labs-sound-two-hands = Two hands
 labs-sound-pedal-down = Pedal down
+# Effect preset name for a plucked keyboard sound.
 labs-sound-plucked-keys = Plucked keys
 labs-sound-low-growl = Low growl
 labs-sound-sweep-the-hats = Sweep the hats
 labs-sound-thin-radio = Thin radio
 labs-sound-nasal-lead = Nasal lead
+# Effect preset name for a hollow keyboard sound.
 labs-sound-hollow-keys = Hollow keys
 labs-sound-slow-rise = Slow rise
 labs-sound-single-filter = Single filter
@@ -421,6 +406,7 @@ labs-dynamics-join-label = Path
 labs-dynamics-join-0 = Series
 labs-dynamics-join-50 = Parallel
 labs-dynamics-join-100 = 3 bands
+# One dynamics processing stage inside LimitLab.
 labs-dynamics-kind-label = Part { $n }
 labs-dynamics-kind-0 = Off
 labs-dynamics-kind-14 = Gate
@@ -558,6 +544,7 @@ labs-repeat-80 = M
 labs-repeat-87 = N
 labs-repeat-93 = O
 labs-repeat-100 = P
+# Tape delay playback/record head.
 labs-head-label = Head
 labs-head-0 = Taps
 labs-head-13 = Echo
@@ -593,6 +580,7 @@ labs-sound-shuffle-left = Shuffle left
 labs-sound-twin-strokes = Twin strokes
 labs-sound-open-fifth = Open fifth
 labs-sound-distant-roll = Distant roll
+# Effect preset name timed to the end of a musical measure (bar).
 labs-sound-bar-end = Bar end
 labs-sound-three-corners = Three corners
 labs-mirror = Mirror
@@ -635,6 +623,7 @@ labs-space-wait-67 = 1/16
 labs-space-wait-83 = 1/8
 labs-space-wait-100 = 1/4
 labs-space-tail-label = Tail
+# One spatial/reverb processing stage inside VerbLab.
 labs-space-kind-label = Part { $n }
 labs-space-kind-0 = Off
 labs-space-kind-11 = Early
@@ -683,6 +672,7 @@ labs-modulation-reach-label = Depth
 labs-modulation-spread-label = Width
 labs-modulation-offset-label = Phase
 labs-modulation-old-label = Setting 1
+# One modulation processing stage inside ModLab.
 labs-modulation-kind-label = Part { $n }
 labs-modulation-kind-0 = Off
 labs-modulation-kind-8 = Chorus
@@ -704,6 +694,7 @@ labs-modulation-band-100 = Below
 labs-modulation-waitms-label = Delay
 labs-modulation-travel-label = Travel
 labs-modulation-returnpc-label = Feedback
+# Number of parallel chorus/unison effect voices.
 labs-modulation-copies-label = Voices
 labs-modulation-copies-0 = 1
 labs-modulation-copies-33 = 2
@@ -731,6 +722,7 @@ labs-modulation-lockstep-100 = 1/32
 labs-sound-side-chorus = Side chorus
 labs-sound-high-sides = High sides
 labs-sound-slow-rotor = Slow rotor
+# Effect preset name mimicking vocal/instrument double-tracking.
 labs-sound-double-track = Double track
 labs-sound-opposite-pulses = Opposite pulses
 labs-sound-rising-notches = Rising notches
@@ -776,6 +768,7 @@ labs-pitch-pitch-label = Pitch
 labs-pitch-strength-label = Strength
 labs-pitch-speed-label = Speed
 labs-pitch-formant-label = Formant
+# Musical notes allowed by the pitch corrector.
 labs-pitch-notes-label = Notes
 labs-pitch-notes-0 = Song
 labs-pitch-notes-33 = Chord
@@ -785,6 +778,7 @@ labs-pitch-ease-label = Keep slides
 labs-pitch-loose-label = Timing
 labs-pitch-spread-label = Spread
 labs-pitch-breath-label = Breath
+# One pitch processing stage inside PitchLab.
 labs-pitch-kind-label = Part { $n }
 labs-pitch-kind-0 = Off
 labs-pitch-kind-11 = Tune
@@ -800,36 +794,46 @@ labs-pitch-interval-label = Interval { $n }
 labs-pitch-voice-label = Throat { $n }
 labs-pitch-fine-label = Fine { $n }
 labs-pitch-style-label = Source { $n }
+# Pitch correction preset tuned for a singing voice.
 labs-pitch-style-0 = Voice
 labs-pitch-style-25 = Return
 labs-pitch-style-75 = Choir
+# Musical scale mode for pitch correction.
 labs-pitch-diatonic = Scale
 labs-pitch-detune = Detune
 labs-sound-giant = Giant
+# Pitch correction preset tuned for keyboard instruments.
 labs-pitch-style-50 = Keys
 labs-pitch-style-100 = Pair
 labs-pitch-ringtime-label = Release { $n }
 labs-pitch-air-label = Air { $n }
 labs-pitch-position-label = Pan { $n }
 labs-pitch-blendpc-label = Blend { $n }
+# Toggle allowing one musical pitch class (note) in the scale.
 labs-pitch-allow-label = Note { $n }
 labs-pitch-allow-0 = Off
 labs-pitch-allow-100 = On
 labs-pitch-latency = 55 ms delay
+# Musical notes belonging to the active scale.
 labs-pitch-scale = Notes
 labs-pitch-carrier = Carrier
 labs-pitch-chord = Own chord
+# Musical key/pitch guide taken from another track in the song.
 labs-pitch-key = Other track
+# Musical key/pitch guide taken from this track.
 labs-pitch-pair = This track
 labs-pitch-target = Tune this note
 labs-pitch-restore = Restore this note
+# Currently selected musical note in the pitch editor.
 labs-pitch-selected = Selected note
+# Label for the currently selected musical note.
 labs-pitch-selected-label = Selected note
 labs-pitch-exception-label = Tune this note
 labs-pitch-exception-0 = Off
 labs-pitch-exception-100 = On
 labs-pitch-cents-label = Correction
 labs-pitch-amount-label = Strength
+# Tonic/root musical note of the key.
 labs-pitch-key-note = Note
 labs-pitch-strings = Strings
 labs-pitch-chords = Chord
@@ -847,6 +851,7 @@ labs-beat-slices-label = Slices
 labs-beat-now-label = Repeat now
 labs-beat-seed-label = Seed
 labs-beat-freeze-label = Freeze
+# One rhythmic processing stage inside BeatLab.
 labs-beat-kind-label = Part
 labs-beat-amount-label = Amount
 labs-beat-size-label = Size
@@ -869,6 +874,7 @@ labs-beat-kind-75 = Level
 labs-beat-kind-83 = Pan
 labs-beat-kind-92 = Echo throw
 labs-beat-kind-100 = Room throw
+# Interval of two musical measures (bars).
 labs-beat-when-0 = Two bars
 labs-beat-when-25 = Each step
 labs-beat-when-50 = Last beat
@@ -1334,6 +1340,7 @@ labgrid-wide = Wide echo above the bass
 labgrid-hall = Loud notes in the hall
 labgrid-send = Send
 labgrid-always = Always
+# Routing split condition triggered by loud musical notes.
 labgrid-notes = Loud notes
 labgrid-trigger = On a trigger
 labgrid-hold = Hold
@@ -1357,3 +1364,31 @@ labgrid-dry = Direct
 labgrid-split = Split
 labgrid-in = Input
 labgrid-out = Output
+
+## Lab display labels
+
+labs-disp-decay = DECAY · RT60
+labs-disp-impulse = IMPULSE · L/R
+labs-disp-spectrum = SPECTRUM · EQ
+labs-disp-bode = BODE · FILTER
+labs-disp-transfer = TRANSFER
+labs-disp-waveform = WAVEFORM
+labs-disp-envelope = ENVELOPE · GR
+labs-disp-phase = PHASE · LFO
+labs-disp-delay-sweep = DELAY · SWEEP
+labs-disp-pitch = PITCH · ROLL
+labs-disp-slices = SLICES · STEPS
+labs-disp-retune = RETUNE
+labs-disp-chance = CHANCE
+labs-disp-thr = THR
+labs-disp-ceil = CEIL
+labs-disp-duck = DUCK
+labs-disp-safe = SAFE
+labs-disp-hq = 2×
+labs-disp-freeze = HOLD
+labs-disp-mix = MIX
+labs-disp-fb = FB
+labs-disp-ser = SER
+labs-disp-par = PAR
+labs-disp-split = SPLIT
+labs-disp-steps-short = ST

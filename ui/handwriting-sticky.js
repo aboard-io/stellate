@@ -11,6 +11,7 @@ const mod = (n, m = 12) => ((n % m) + m) % m;
 const D = root.S88StickyData || { kinds: [], moods: [], qualGroups: [], progressions: [], txGroups: [], fxStickies: [], modStickies: [] };
 
 // Literal message lookup tables for l10n static checks
+/** @type {Record<string, () => string>} */
 const MOOD_LABEL = {
   happy:   () => msg('sticky-mood-happy'),
   sad:     () => msg('sticky-mood-sad'),
@@ -21,6 +22,7 @@ const MOOD_LABEL = {
   twist:   () => msg('sticky-mood-twist'),
   dark:    () => msg('sticky-mood-dark'),
 };
+/** @type {Record<string, () => string>} */
 const TX_LABEL = {
   'sticky-tx-rise':  () => msg('sticky-tx-rise'),
   'sticky-tx-cut':   () => msg('sticky-tx-cut'),
@@ -31,12 +33,39 @@ const TX_LABEL = {
 const KINDS = D.kinds;
 const MOODS = Object.fromEntries(D.moods.map(m => [m.key, m]));
 const MOOD_LIST = D.moods.map(m => m.key);
+/** @type {Record<string, string>} */
 const quality = { Triads: 'sticky-triads', '7ths': 'sticky-sevenths', Complex: 'sticky-mood-complex' };
-const QUAL_GROUPS = D.qualGroups.map(g => [msg(quality[g.name]), g.list]);
+const QUAL_GROUPS = D.qualGroups.map(g => [msg(quality[g.name] || 'sticky-triads'), g.list]);
+/** @type {Record<string, string>} */
+const MODE_KEY = {
+  dropify: 'sticky-mode-dropify', build: 'sticky-mode-build', 'speed-up': 'sticky-mode-speed-up', takeoff: 'sticky-mode-takeoff',
+  ratchet: 'sticky-mode-ratchet', pickup: 'sticky-mode-pickup', stutter: 'sticky-mode-stutter', chopper: 'sticky-mode-chopper',
+  gate: 'sticky-mode-gate', shuffle: 'sticky-mode-shuffle', splicer: 'sticky-mode-splicer', tripwire: 'sticky-mode-tripwire',
+  'filter-drop': 'sticky-mode-filter-drop', 'echo-out': 'sticky-mode-echo-out', vapour: 'sticky-mode-vapour',
+  slowdown: 'sticky-mode-slowdown', brake: 'sticky-mode-brake', breath: 'sticky-mode-breath', reverse: 'sticky-mode-reverse',
+  backspin: 'sticky-mode-backspin', scratch: 'sticky-mode-scratch', 'half-time': 'sticky-mode-half-time',
+  'double-time': 'sticky-mode-double-time', bounce: 'sticky-mode-bounce', auto: 'sticky-mode-auto',
+};
+/** @type {Record<string, string>} */
+const PROG_KEY = {
+  cadence: 'sticky-prog-cadence', lament: 'sticky-prog-lament', deceptive: 'sticky-prog-deceptive', romantic: 'sticky-prog-romantic',
+  canon: 'sticky-prog-canon', 'house-vamp': 'sticky-prog-house-vamp', euphoric: 'sticky-prog-euphoric', 'deep-minor': 'sticky-prog-deep-minor',
+  'techno-tension': 'sticky-prog-techno-tension', 'uk-garage-lift': 'sticky-prog-uk-garage-lift', 'ii-v-i': 'sticky-prog-ii-v-i',
+  backdoor: 'sticky-prog-backdoor', 'minor-noir': 'sticky-prog-minor-noir', 'tritone-sub': 'sticky-prog-tritone-sub',
+  'neo-soul': 'sticky-prog-neo-soul',
+};
+/** @type {Record<string, string>} */
+const TAG_KEY = { rise: 'sticky-tag-rise', cut: 'sticky-tag-cut', space: 'sticky-tag-space', warp: 'sticky-tag-warp' };
+/** @type {Record<string, string>} */
+const ROLE_KEY = {
+  away: 'sticky-role-away', color: 'sticky-role-color', edge: 'sticky-role-edge', home: 'sticky-role-home',
+  minor: 'sticky-role-minor', pull: 'sticky-role-pull', rich: 'sticky-role-rich', shimmer: 'sticky-role-shimmer',
+  surprise: 'sticky-role-surprise', tension: 'sticky-role-tension', twist: 'sticky-role-twist',
+};
 const labelKey = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-const modeName = mode => msg('sticky-mode-' + labelKey(mode));
-const PROGRESSIONS = D.progressions.map(p => ({ ...p, name: msg('sticky-prog-' + labelKey(p.name)) }));
-const TX_GROUPS = D.txGroups.map(g => ({ ...g, tag: msg('sticky-tag-' + g.id), label: TX_LABEL[g.labelKey] || (() => g.tag) }));
+const modeName = mode => { const k = MODE_KEY[labelKey(mode)]; return k ? msg(k) : mode; };
+const PROGRESSIONS = D.progressions.map(p => { const k = PROG_KEY[labelKey(p.name)]; return { ...p, name: k ? msg(k) : p.name }; });
+const TX_GROUPS = D.txGroups.map(g => { const k = TAG_KEY[g.id]; return { ...g, tag: k ? msg(k) : g.tag, label: TX_LABEL[g.labelKey] || (() => g.tag) }; });
 const FX_STICKIES = D.fxStickies;
 const MOD_STICKIES = D.modStickies;
 
@@ -125,10 +154,12 @@ function classify(ch, list, s, i = 0, turns = true) {
   else if (fam === 'major') key = 'happy';
 
   const m = MOODS[key] || D.moods[0];
+  /** @type {Record<string, string>} */
   const roleMap = { home: 'Home', away: 'Away', tension: 'Pull', colour: 'Color', surprise: 'Twist' };
   const role = why?.kind ? (roleMap[why.kind] || m.role) : m.role;
   const moodLabel = MOOD_LABEL[key]?.() || m.label;
-  return { ...m, label: moodLabel, role: msg('sticky-role-' + labelKey(role)), roman, why, inKey, rel, q, fam };
+  const rk = ROLE_KEY[labelKey(role)];
+  return { ...m, label: moodLabel, role: rk ? msg(rk) : role, roman, why, inKey, rel, q, fam };
 }
 
 /** Transform a chord using the declarative rule from sticky.spl chord_moods(). */
@@ -206,7 +237,7 @@ function txSpans(s) {
 function trace(note) {
   const S = root.S88App.sticky, r = S.recipe(note.id);
   const values = S.picture(note).map(y => .5 + (y - .5) * .88 * note.amount / 100);
-  return root.S88Moving.tile(S.wave(r), values);
+  return root.S88LfoShape.tile(S.wave(r), values);
 }
 
 root.S88HandSticky = { trace, modeName,

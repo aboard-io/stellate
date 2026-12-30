@@ -6950,13 +6950,6 @@
       "value"
     ],
     "motion.wait": [],
-    "neuron.clear": [],
-    "neuron.route": [
-      "source",
-      "target",
-      "mode",
-      "amount"
-    ],
     "newSchool.move": [
       "slot",
       "id",
@@ -7231,11 +7224,6 @@
     ],
     "op.live": [
       "operator"
-    ],
-    "op.model": [
-      "operator",
-      "set",
-      "model"
     ],
     "op.modular": [
       "operator",
@@ -7861,18 +7849,21 @@
     ],
     "plugin.bypass": [
       "track",
-      "slot"
+      "slot",
+      "value"
     ],
     "plugin.freeze": [
       "track",
       "slot",
       "frozen",
-      "frozenMediaId"
+      "frozenMediaId",
+      "frozenHash"
     ],
     "plugin.load": [
       "track",
       "slot",
       "cell",
+      "role",
       "plugin"
     ],
     "plugin.macro": [
@@ -7881,14 +7872,45 @@
       "index",
       "value"
     ],
+    "plugin.macroMap": [
+      "track",
+      "slot",
+      "index",
+      "paramId",
+      "name",
+      "low",
+      "high"
+    ],
+    "plugin.param": [
+      "track",
+      "slot",
+      "paramId",
+      "value",
+      "name"
+    ],
+    "plugin.reload": [
+      "track",
+      "slot"
+    ],
     "plugin.remove": [
       "track",
       "slot"
     ],
+    "plugin.scan": [
+      "dirs"
+    ],
     "plugin.state": [
       "track",
       "slot",
-      "state"
+      "state",
+      "stateRef",
+      "latencySamples",
+      "frozenHash"
+    ],
+    "plugin.window": [
+      "track",
+      "slot",
+      "open"
     ],
     "pointer.drag": [
       "on",
@@ -9716,9 +9738,6 @@
       "by"
     ],
     "sound.add": [],
-    "sound.algo": [
-      "value"
-    ],
     "sound.audition": [
       "on",
       "tap"
@@ -9737,22 +9756,10 @@
     "sound.edit": [
       "sound"
     ],
-    "sound.feed": [
-      "from",
-      "to",
-      "mode",
-      "amount"
-    ],
     "sound.gm": [
       "value"
     ],
     "sound.init": [],
-    "sound.join": [
-      "from",
-      "to",
-      "mode",
-      "amount"
-    ],
     "sound.keep": [
       "value"
     ],

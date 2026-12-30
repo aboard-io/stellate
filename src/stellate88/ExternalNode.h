@@ -65,6 +65,10 @@ struct PluginParamDesc {
     float maxVal = 1.f;
     float defVal = 0.f;
     float value = 0.f;
+    std::string unit;
+    int steps = 0;
+    bool automatable = true;
+    std::string displayText;
 };
 
 struct ExternalMidiMsg {
@@ -73,6 +77,43 @@ struct ExternalMidiMsg {
     uint8_t d1 = 0;
     uint8_t d2 = 0;
     uint8_t pad = 0;
+};
+
+struct ExternalParamChange {
+    int32_t offset = 0;
+    uint32_t paramId = 0;
+    float value = 0.f;
+};
+
+struct ExternalTransport {
+    uint32_t playing = 0;
+    uint32_t looping = 0;
+    double bpm = 120.0;
+    double ppqPosition = 0.0;
+    double barStartPpq = 0.0;
+    int32_t timeSigNum = 4;
+    int32_t timeSigDen = 4;
+    int64_t samplePos = 0;
+    double loopStartPpq = 0.0;
+    double loopEndPpq = 0.0;
+};
+
+struct ExternalProcessContext {
+    const ExternalMidiMsg* midi = nullptr;
+    int numMidi = 0;
+    const ExternalParamChange* params = nullptr;
+    int numParams = 0;
+    const float* sideL = nullptr;
+    const float* sideR = nullptr;
+    ExternalTransport transport {};
+};
+
+struct PluginMacroBinding {
+    uint32_t paramId = 0;
+    std::string name;
+    float lo = 0.f;
+    float hi = 1.f;
+    bool bound = false;
 };
 
 struct PluginSlotSpec {
@@ -86,10 +127,13 @@ struct PluginSlotSpec {
     int reportedLatencySamples = 0;
     std::array<float, kMaxPluginMacros> macros { 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f };
     std::array<std::string, kMaxPluginMacros> macroNames;
+    std::array<PluginMacroBinding, kMaxPluginMacros> macroMap {};
     std::vector<uint8_t> stateBlob;
+    std::string stateRef;
     // Auto-Freeze fallback: media ID of the pre-rendered stem for Web/WASM or missing-plugin playback.
     int frozenMediaId = 0;
     std::string frozenName;
+    std::string frozenHash;
     bool preferFreeze = false;
     PluginState state = PluginState::Empty;
     std::string lastError;
@@ -117,6 +161,13 @@ public:
                          float* const* outCh, int numOut,
                          int numSamples,
                          const ExternalMidiMsg* midi, int numMidi) = 0;
+    virtual void processWithContext(float* const* inCh, int numIn,
+                                    float* const* outCh, int numOut,
+                                    int numSamples,
+                                    const ExternalProcessContext& ctx) {
+        process(inCh, numIn, outCh, numOut, numSamples, ctx.midi, ctx.numMidi);
+    }
+    virtual void setNonRealtime(bool) {}
     virtual int latencySamples() const = 0;
     virtual bool setParam(uint32_t id, float normalized01) = 0;
     virtual float getParam(uint32_t id) const = 0;
@@ -126,8 +177,11 @@ public:
     virtual bool openEditor() { return false; }
     virtual void closeEditor() {}
     virtual PluginState health() const { return PluginState::Live; }
+    virtual bool needsWorkerKill() const { return false; }
+    virtual bool lastBlockMissed() const { return false; }
     virtual bool reload() { return false; }
     virtual std::vector<PluginParamDesc> parameters() const { return {}; }
+    virtual std::string paramDisplayText(uint32_t) const { return {}; }
 };
 
 // Read-only view of a frozen stem buffer owned outside the audio thread.
@@ -165,11 +219,18 @@ inline void renderFrozenFallback(const FrozenStemBuffer& stem,
 
 // Combined runtime slot managing live execution, crash isolation, and Auto-Freeze fallback.
 struct ExternalHostSlot {
+    static constexpr int kCrashFadeSamples = 64;
+
     std::shared_ptr<ExternalPluginInstance> live;
     PluginSlotSpec spec;
     FrozenStemBuffer frozen;
     std::atomic<bool> crashed { false };
+    std::atomic<bool> needsKill { false };
     std::atomic<int> reportedLatency { 0 };
+    // Audio-thread-only state for click-free 64-sample crash/hang fade.
+    int fadeRemaining = 0;
+    float lastOutL = 0.f;
+    float lastOutR = 0.f;
 
     bool usingFreeze() const {
         if (spec.preferFreeze && frozen.valid()) return true;
@@ -199,38 +260,67 @@ struct ExternalHostSlot {
         return spec.empty() ? PluginState::Empty : PluginState::Missing;
     }
 
-    // Processes one block in-place for inserts (or generating into L/R for instruments).
-    // Returns true if the live plugin executed, false if bypassed/frozen/fail-safe silence.
-    bool processBlock(float* L, float* R, int n, int64_t playFrame,
-                      const ExternalMidiMsg* midi = nullptr, int numMidi = 0) {
-        if (spec.bypass) return false;
-        if (spec.preferFreeze && frozen.valid()) {
-            renderFrozenFallback(frozen, playFrame, L, R, n, false);
-            return false;
-        }
-        const bool isLive = live && !crashed.load(std::memory_order_acquire) && live->health() == PluginState::Live;
-        if (isLive) {
-            float* io[2] = { L, R };
-            live->process(io, 2, io, 2, n, midi, numMidi);
-            if (live->health() == PluginState::Crashed) {
-                crashed.store(true, std::memory_order_release);
-                reportedLatency.store(0, std::memory_order_release);
-                spec.state = PluginState::Crashed;
-                if (frozen.valid()) renderFrozenFallback(frozen, playFrame, L, R, n, false);
-                else { std::fill_n(L, n, 0.f); std::fill_n(R, n, 0.f); }
-                return false;
-            }
-            reportedLatency.store(std::max(0, live->latencySamples()), std::memory_order_release);
-            return true;
-        }
-        // Fail-safe fallback when crashed or unavailable (e.g. Web/WASM).
+    void renderFailSafe(float* L, float* R, int n, int64_t playFrame, bool forceSilence) {
         if (frozen.valid()) {
             renderFrozenFallback(frozen, playFrame, L, R, n, false);
-        } else if (crashed.load(std::memory_order_acquire) || spec.isInstrument) {
+        } else if (forceSilence) {
             std::fill_n(L, n, 0.f);
             std::fill_n(R, n, 0.f);
         }
+        if (fadeRemaining > 0) {
+            const int take = std::min(n, fadeRemaining);
+            for (int i = 0; i < take; ++i) {
+                const float w = float(fadeRemaining) / float(kCrashFadeSamples);
+                L[i] = lastOutL * w + L[i] * (1.f - w);
+                R[i] = lastOutR * w + R[i] * (1.f - w);
+                --fadeRemaining;
+            }
+        }
+    }
+
+    // Processes one block in-place for inserts (or generating into L/R for instruments).
+    // Returns true if the live plugin executed, false if bypassed/frozen/fail-safe silence.
+    // Audio-thread safe: zero heap allocations, zero locks.
+    bool processBlock(float* L, float* R, int n, int64_t playFrame,
+                      const ExternalProcessContext& ctx) {
+        if (spec.bypass) return false;
+        if (spec.preferFreeze && frozen.valid()) {
+            fadeRemaining = 0;
+            renderFrozenFallback(frozen, playFrame, L, R, n, false);
+            return false;
+        }
+        ExternalPluginInstance* inst = live.get();
+        const bool isLive = inst && !crashed.load(std::memory_order_acquire) && inst->health() == PluginState::Live;
+        if (isLive) {
+            float* io[2] = { L, R };
+            inst->processWithContext(io, 2, io, 2, n, ctx);
+            if (inst->health() == PluginState::Crashed) {
+                crashed.store(true, std::memory_order_release);
+                reportedLatency.store(0, std::memory_order_release);
+                needsKill.store(true, std::memory_order_release);
+                fadeRemaining = kCrashFadeSamples;
+                renderFailSafe(L, R, n, playFrame, true);
+                return false;
+            }
+            if (n > 0 && !inst->lastBlockMissed()) {
+                lastOutL = L[n - 1];
+                lastOutR = R[n - 1];
+            }
+            fadeRemaining = 0;
+            reportedLatency.store(std::max(0, inst->latencySamples()), std::memory_order_release);
+            return true;
+        }
+        // Fail-safe fallback when crashed or unavailable (e.g. Web/WASM).
+        renderFailSafe(L, R, n, playFrame, crashed.load(std::memory_order_acquire) || spec.isInstrument);
         return false;
+    }
+
+    bool processBlock(float* L, float* R, int n, int64_t playFrame,
+                      const ExternalMidiMsg* midi = nullptr, int numMidi = 0) {
+        ExternalProcessContext ctx {};
+        ctx.midi = midi;
+        ctx.numMidi = numMidi;
+        return processBlock(L, R, n, playFrame, ctx);
     }
 
     // Recovers a crashed slot by reloading its live instance and restoring state.
@@ -240,6 +330,9 @@ struct ExternalHostSlot {
         if (ok && live->health() == PluginState::Live) {
             if (!spec.stateBlob.empty()) live->setState(spec.stateBlob);
             crashed.store(false, std::memory_order_release);
+            needsKill.store(false, std::memory_order_release);
+            fadeRemaining = 0;
+            lastOutL = lastOutR = 0.f;
             spec.state = PluginState::Live;
             spec.lastError.clear();
             reportedLatency.store(std::max(0, live->latencySamples()), std::memory_order_release);

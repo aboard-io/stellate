@@ -8,13 +8,14 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const musicLabels = window.S88MusicLabels;
-const M = window.S88, A = window.S88App, P = window.S88Plain, L = window.S88Limits, { h, icon } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
-const noteText = n => musicLabels ? musicLabels.noteName(n) : M.noteName(n);
-/** @param {Node} b @param {string} label */
-const fld = (b, label) => h('div', { class: 'fld' }, b, label && h('b', null, label));
+const M = window.S88, A = window.S88App, P = window.S88Plain, L = window.S88Limits, { h, icon } = P, clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
+const noteText = (/** @type {number} */ n) => musicLabels ? musicLabels.noteName(n) : M.noteName(n);
+const fld = (/** @type {Node} */ b, /** @type {string | null | undefined} */ label) => h('div', { class: 'fld' }, b, label && h('b', null, label));
 /** what can be done with an instrument, as the items of its menu: its page, its face, its preset and its tuning */
 const items = (g, t, el) => {
-  const tr = S().tracks[t], host = window.S88Hosts?.at(S(), t), isStand = host?.id === 'stand', rack = host && host.kind !== 'drums' && !isStand, pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit[g.U.pad];
+  const tr = S().tracks[t];
+  if (!tr) return [];
+  const host = window.S88Hosts?.at(S(), t), isStand = host?.id === 'stand', rack = host && host.kind !== 'drums' && !isStand, pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit?.[g.U.pad];
   const name = pad ? g.padsOf(tr)[g.U.pad] : g.nice(tr.patch && tr.patch.name && tr.patch.name !== 'INIT' ? tr.patch.name : tr.name), act = (id, args) => { A.U.track = t; if (tr.mode === 3) A.U.pad = g.U.pad; return g.act(id, args || {}); };
   if (singing(t)) return [
     { label: msg('dev-replace-instrument') + '…', go: () => g.U.toSounds(t) },
@@ -30,9 +31,11 @@ const items = (g, t, el) => {
     tr.mode !== 3 && { label: msg('voice-tuning') + '…', go: () => g.enter('room:tuning') }].filter(Boolean);
 };
 /** a track whose sound sings: its panel is ui/daw-singer.js, which loads when one is looked at */
-const singing = (t) => S().tracks[t]?.mode < 3 && A.W.sings(S().tracks[t]) && !window.S88Hosts?.at(S(), t);
+const singing = (t) => { const tr = S().tracks[t]; return !!tr && tr.mode < 3 && A.W.sings(tr) && !window.S88Hosts?.at(S(), t); };
 const MONITORS = ['OFF', 'AUTO', 'IN'];
-/** @typedef {{ TR: { hand: { clips(t: number): object[] }, openClip(c: object): void }, say(s: string): void, U: { t: number, tuneClip?: number, tab: string, shut: boolean, docked?: boolean, bus?: string | null, toSounds?: (t: number) => void }, G?: { pick?: (label: string, choices: string[], value: number, on: (v: number) => void) => HTMLElement }, nice: (s: string) => string, color: (t: number) => string, act: (id: string, args: object, merge?: string) => unknown, paint: () => void, enter?: (where: string) => void }} RecGlue */
+/** @typedef {{ id?: string, lane?: number, k?: number, t?: number, value?: string | number | boolean, set?: { gain?: number, pitch?: number } }} RecArgs */
+/** @typedef {{ class?: string, title?: string }} BtnAttrs */
+/** @typedef {{ TR: { hand: { clips(t: number): object[] }, openClip(c: object): void }, say(s: string): void, U: { t: number, tuneClip?: number, tab: string, shut: boolean, docked?: boolean, bus?: string | null, toSounds?: (t: number) => void }, G?: { pick?: (label: string, choices: string[], value: number, on: (v: number) => void) => HTMLElement }, nice: (s: string) => string, color: (t: number) => string, act: (id: string, args: RecArgs, merge?: string) => unknown, paint: () => void, enter?: (where: string) => void }} RecGlue */
 /** the Devices / Voice cards of a track that holds only recordings (mode === 4)
  * @param {RecGlue} g
  * @param {number} t */
@@ -43,9 +46,9 @@ function recordings(g, t) {
   const sel = clamp(A.U.audio?.clip ?? 0, 0, Math.max(0, clips.length - 1));
   const cur = clips[sel] || null;
   const name = g.nice(tr.name);
-  /** @param {string} id @param {object} [args] @param {string} [merge] */
+  /** @param {string} id @param {RecArgs} [args] @param {string} [merge] */
   const act = (id, args, merge) => { A.U.track = t; return g.act(id, args || {}, merge); };
-  /** @param {string} words @param {string} k @param {() => void} go @param {object} [o] */
+  /** @param {string} words @param {string} k @param {() => void} go @param {BtnAttrs} [o] */
   const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words);
   /** @param {number} i */
   const openClip = i => {
@@ -70,13 +73,37 @@ function recordings(g, t) {
       return h('li', { class: i === sel ? 'on' : '' },
         h('button', { type: 'button', class: 'rec-row', 'data-k': 'rec.clip.' + i, 'aria-current': i === sel ? 'true' : null, onclick: () => openClip(i) },
           h('span', { class: 'ly-name' }, h('b', null, clipName(cl, i)), h('small', null, msg('voice-bar', { bar }))),
+          !!cl.comp && h('span', { class: 'ly-vtag' }, msg('recording-takes')),
           !!cl.rev && h('span', { class: 'ly-vtag' }, msg('clips-backwards')),
           !!cl.mute && h('span', { class: 'ly-vtag' }, msg('clips-silent')),
           icon('fwd', 12)));
     }));
+    const comp = cur?.comp ? (tr.comps || []).find(x => x.id === cur.comp) : null;
+    const compBox = comp && h('div', { class: 'rec-comp', 'data-comp': comp.id },
+      h('p', { class: 'ly-say' }, `${comp.name || msg('recording-takes')} · ${comp.lanes.length}`),
+      h('p', { class: 'ly-say' }, msg('sung-of-a-comp')),
+      h('div', { class: 'rec-comp-lanes' }, comp.lanes.map((lane, i) => h('button', {
+        type: 'button',
+        class: 'pl-b pl-q',
+        'data-k': `rec.comp.lane.${i}`,
+        'aria-pressed': String((comp.parts || []).some(p => p.lane === i)),
+        onclick: () => { act('comp.choose', { id: comp.id, lane: i }); g.paint(); },
+      }, lane.name))),
+      h('div', { class: 'rec-acts' },
+        btn(msg('recording-make-one-clip'), 'rec.comp.flatten', async () => {
+          A.U.track = t;
+          await window.S88C.exec('comp.flatten', { id: comp.id }, { at: { track: t } });
+          g.paint();
+        }),
+        btn(msg('recording-delete-the-takes'), 'rec.comp.remove', () => {
+          A.U.track = t;
+          window.S88C.exec('comp.remove', { id: comp.id }, { at: { track: t } });
+          g.paint();
+        }, { class: 'pl-b pl-q' })));
     return h('div', { class: 'ly' },
       h('p', { class: 'ly-say' }, msg('track-clips-of', { name }) + ' · ' + Units.number(clips.length)),
       list,
+      compBox,
       h('div', { class: 'rec-acts' },
         btn(msg('track-open-clip'), 'rec.open', () => openClip(sel))));
   };
@@ -107,6 +134,7 @@ function recordings(g, t) {
     const visible = () => g.U.t === t && !g.U.shut && !g.U.bus && g.U.tab === 'sound' && g.U.docked !== false;
     const monitor = async (/** @type {number} */ v) => {
       const value = MONITORS[v];
+      if (!value) return;
       const set = () => { if (v !== mon) act('io.track.monitor', { t, value }); };
       if (value === 'IN') {
         M.start();
@@ -148,7 +176,7 @@ window.S88Daw.plug('sound', g => {
   const t = g.U.t, tr = S().tracks[t]; if (!tr || singing(t)) return []; const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words), act = (id, args, merge) => { A.U.track = t; if (tr.mode === 3) A.U.pad = g.U.pad; return g.act(id, args || {}, merge); }, host = window.S88Hosts && window.S88Hosts.at(S(), t), isStand = host?.id === 'stand', rack = host && host.kind !== 'drums' && !isStand;
   // The device strip skips this card. Build its tuning picker only when the grid draws it.
   const whole = () => {
-    const pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit[g.U.pad];
+    const pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit?.[g.U.pad];
     const name = pad ? g.padsOf(tr)[g.U.pad]
       : g.nice(tr.patch && tr.patch.name && tr.patch.name !== 'INIT' ? tr.patch.name : tr.name);
     const open = () => {

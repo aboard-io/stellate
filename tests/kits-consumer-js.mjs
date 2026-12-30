@@ -65,6 +65,8 @@ const inst = InstrumentKit.createInstrument({
   controls: [{ key: 'tone', min: 0, max: 100, def: 40 }],
 }, { tone: 70 });
 if (inst.controls['tone'] !== 70) throw new Error('Expected tone 70');
+if (InstrumentKit.SIX_INSTRUMENT_FAMILIES.length !== 6) throw new Error('Expected 6 standardized families');
+if (InstrumentKit.MAIN_CONTROL_SLOTS.length !== 8) throw new Error('Expected 8 main control slots');
 
 const rt60 = RoomKit.estimateRt60({ width: 8, depth: 6, height: 3, material: 'WOOD' });
 if (!(rt60 > 0)) throw new Error('Expected positive RT60');

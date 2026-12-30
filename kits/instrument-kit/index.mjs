@@ -3,6 +3,16 @@
 
 /**
  * @typedef {import('./index.d.ts').InstrumentFamily} InstrumentFamily
+ * @typedef {import('./index.d.ts').SixInstrumentFamily} SixInstrumentFamily
+ * @typedef {import('./index.d.ts').MainControlRole} MainControlRole
+ * @typedef {import('./index.d.ts').MainControlUnit} MainControlUnit
+ * @typedef {import('./index.d.ts').MainControlBinding} MainControlBinding
+ * @typedef {import('./index.d.ts').MainControlLayoutIssue} MainControlLayoutIssue
+ * @typedef {import('./index.d.ts').MainControlLayoutReport} MainControlLayoutReport
+ * @typedef {import('./index.d.ts').PatchEnvValues} PatchEnvValues
+ * @typedef {import('./index.d.ts').PatchOpValues} PatchOpValues
+ * @typedef {import('./index.d.ts').PatchLfoValues} PatchLfoValues
+ * @typedef {import('./index.d.ts').PatchControlValues} PatchControlValues
  * @typedef {import('./index.d.ts').InstrumentControl} InstrumentControl
  * @typedef {import('./index.d.ts').InstrumentSpec} InstrumentSpec
  * @typedef {import('./index.d.ts').InstrumentInterpreter} InstrumentInterpreter
@@ -33,9 +43,59 @@ const badSyntax = (code, path, msg) => tagError(new SyntaxError(msg), code, path
 /** The instrument family selects the renderer. A saved setting keeps its family and instrument ID (frozen). */
 export const INSTRUMENT_FAMILIES = Object.freeze(/** @type {const} */ (['model', 'rack', 'analog', 'cubic', 'fm', 'sampler', 'voice', 'drums']));
 
+/** The six synthesizer, modular, sampler and drum families declared with eight standardized main controls (frozen). */
+export const SIX_INSTRUMENT_FAMILIES = Object.freeze(/** @type {const} */ (['rack', 'analog', 'cubic', 'fm', 'sampler', 'drums']));
+
+/** Standardized positions for the eight main controls shared across the six instrument families (frozen). */
+export const MAIN_CONTROL_SLOTS = Object.freeze(/** @type {const} */ ([
+  Object.freeze(/** @type {const} */ ({ index: 0, group: 0, role: 'tone', name: 'Tone' })),
+  Object.freeze(/** @type {const} */ ({ index: 1, group: 0, role: 'edge', name: 'Edge' })),
+  Object.freeze(/** @type {const} */ ({ index: 2, group: 1, role: 'voice_a', name: 'Source A' })),
+  Object.freeze(/** @type {const} */ ({ index: 3, group: 1, role: 'voice_b', name: 'Source B' })),
+  Object.freeze(/** @type {const} */ ({ index: 4, group: 2, role: 'attack', name: 'Front' })),
+  Object.freeze(/** @type {const} */ ({ index: 5, group: 2, role: 'decay', name: 'Tail' })),
+  Object.freeze(/** @type {const} */ ({ index: 6, group: 3, role: 'level', name: 'Level' })),
+  Object.freeze(/** @type {const} */ ({ index: 7, group: 3, role: 'tune', name: 'Tune' })),
+]));
+
 const stateFields = ['family', 'id', 'controls'];
 const specFields = [...stateFields, 'title', 'groups', 'preview', 'source'];
 const controlFields = ['key', 'min', 'max', 'def', 'icon', 'hue', 'label', 'low', 'high'];
+const bindingFields = ['index', 'role', 'key', 'target', 'unit', 'min', 'max', 'def'];
+const VALID_UNITS = new Set(['Hz', '%', 'ms', 'dB', 'cents']);
+const VALID_TARGETS = new Set([
+  'rack.0', 'rack.1', 'rack.2', 'rack.3', 'rack.4', 'rack.5', 'rack.6', 'rack.7',
+  'patch.cut', 'patch.res', 'patch.drive', 'patch.accent', 'patch.age', 'patch.level',
+  'patch.lfo.0.depth',
+  'op.pos', 'op.posY', 'op.posZ', 'op.fb', 'op.sub', 'op.detune', 'op.start', 'op.snap', 'op.fine',
+  'op.env.a', 'op.env.d', 'op.env.r',
+]);
+
+/**
+ * @param {unknown} value
+ * @returns {value is SixInstrumentFamily}
+ */
+function isSixInstrumentFamily(value) {
+  return value === 'rack' || value === 'analog' || value === 'cubic'
+    || value === 'fm' || value === 'sampler' || value === 'drums';
+}
+
+/**
+ * @param {unknown} value
+ * @returns {value is MainControlUnit}
+ */
+function isMainControlUnit(value) {
+  return typeof value === 'string' && VALID_UNITS.has(value);
+}
+
+/**
+ * @param {unknown} value
+ * @returns {value is MainControlRole}
+ */
+function isMainControlRole(value) {
+  return value === 'tone' || value === 'edge' || value === 'voice_a' || value === 'voice_b'
+    || value === 'attack' || value === 'decay' || value === 'level' || value === 'tune';
+}
 
 /**
  * @param {unknown} value
@@ -424,4 +484,481 @@ export function instrumentToSpl(state, spec) {
     '  family: "' + family + '", id: "' + id + '",',
     '  controls: {', rows.join(',\n'), '  }', '}', '',
   ].join('\n');
+}
+
+/**
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isValidMessageId(value) {
+  return typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]*$/.test(value);
+}
+
+/**
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isValidControlKey(value) {
+  return typeof value === 'string' && /^[a-z][a-z0-9_]*$/.test(value) && value !== 'constructor';
+}
+
+/**
+ * @param {number} value
+ * @param {string} target
+ * @returns {number}
+ */
+function envControlToMs(value, target) {
+  const floor = target === 'op.env.d' || target === 'op.env.r' ? 1 : 0;
+  return floor + Math.round(0.5 * value * value);
+}
+
+/**
+ * @param {number} ms
+ * @param {string} target
+ * @returns {number}
+ */
+function msToEnvControl(ms, target) {
+  const floor = target === 'op.env.d' || target === 'op.env.r' ? 1 : 0;
+  return Math.round(Math.sqrt(Math.max(0, ms - floor) * 2));
+}
+
+/**
+ * @param {unknown} raw
+ * @param {string} path
+ * @returns {MainControlBinding}
+ */
+function parseBinding(raw, path) {
+  const rec = readMap(raw, 'Binding', path, bindingFields);
+  const index = checkValue({ key: 'index', min: 0, max: 7 }, rec.get('index'), `${path}.index`);
+  const role = rec.get('role');
+  if (!isMainControlRole(role)) {
+    throw badType('UNKNOWN_VALUE', `${path}.role`, 'Expected a canonical main control role.');
+  }
+  const key = checkKey(rec.get('key'), `${path}.key`);
+  const target = rec.get('target');
+  if (typeof target !== 'string' || !VALID_TARGETS.has(target)) {
+    throw badType('UNKNOWN_VALUE', `${path}.target`, 'Expected a supported song patch or rack target.');
+  }
+  const unit = rec.get('unit');
+  if (!isMainControlUnit(unit)) {
+    throw badType('UNKNOWN_VALUE', `${path}.unit`, 'Expected a valid control unit (Hz, %, ms, dB, or cents).');
+  }
+  const min = rec.get('min');
+  const max = rec.get('max');
+  if (typeof min !== 'number' || typeof max !== 'number' || !Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min > max) {
+    throw badRange('OUT_OF_RANGE', path, key + ' binding needs ordered integer limits.');
+  }
+  const def = checkValue({ key, min, max }, rec.get('def'), `${path}.def`);
+  return { index, role, key, target, unit, min, max, def };
+}
+
+/**
+ * Validate an ordered eight-slot binding list for projection and extraction.
+ * @param {unknown} bindings
+ * @returns {MainControlBinding[]}
+ */
+function parseBindings(bindings) {
+  if (!Array.isArray(bindings)) {
+    throw badType('INVALID_TYPE', 'bindings', 'Bindings must be a list of eight control bindings.');
+  }
+  if (bindings.length !== MAIN_CONTROL_SLOTS.length) {
+    throw badRange('OUT_OF_RANGE', 'bindings', 'Expected exactly eight main control bindings.');
+  }
+  /** @type {MainControlBinding[]} */
+  const parsed = [];
+  const seenKeys = new Set();
+  const seenTargets = new Set();
+  for (let i = 0; i < MAIN_CONTROL_SLOTS.length; i++) {
+    const slot = MAIN_CONTROL_SLOTS[i];
+    if (!slot) continue;
+    const bPath = `bindings[${i}]`;
+    if (!Object.hasOwn(bindings, i)) {
+      throw badType('INVALID_TYPE', bPath, 'Bindings list must not be sparse.');
+    }
+    const binding = parseBinding(bindings[i], bPath);
+    if (binding.index !== slot.index) {
+      throw badRange('OUT_OF_RANGE', `${bPath}.index`, `Expected slot index ${slot.index}.`);
+    }
+    if (binding.role !== slot.role) {
+      throw badType('UNKNOWN_VALUE', `${bPath}.role`, `Expected slot role ${slot.role}.`);
+    }
+    if (seenKeys.has(binding.key)) {
+      throw badType('DUPLICATE_VALUE', `${bPath}.key`, 'Duplicate binding key: ' + binding.key + '.');
+    }
+    if (seenTargets.has(binding.target)) {
+      throw badType('DUPLICATE_VALUE', `${bPath}.target`, 'Duplicate binding target: ' + binding.target + '.');
+    }
+    seenKeys.add(binding.key);
+    seenTargets.add(binding.target);
+    parsed.push(binding);
+  }
+  return parsed;
+}
+
+/**
+ * Check that a spec declares four pairs of controls (eight main controls) with valid presentation fields and optional slot bindings.
+ * @param {InstrumentSpec} spec
+ * @param {readonly MainControlBinding[]} [bindings]
+ * @returns {MainControlLayoutReport}
+ */
+export function validateMainControlLayout(spec, bindings) {
+  if (!spec || typeof spec !== 'object' || Array.isArray(spec)) {
+    throw badType('INVALID_TYPE', 'spec', 'Specification must be a map.');
+  }
+  if (bindings !== undefined && !Array.isArray(bindings)) {
+    throw badType('INVALID_TYPE', 'bindings', 'Bindings must be a list.');
+  }
+  /** @type {MainControlLayoutIssue[]} */
+  const issues = [];
+  const rec = new Map(Object.entries(spec));
+  const family = rec.get('family');
+  const id = rec.get('id');
+  if (!isInstrumentFamily(family)) {
+    issues.push({ path: 'spec.family', code: 'UNKNOWN_VALUE', message: 'Expected a known instrument family.' });
+  }
+  if (typeof id !== 'string' || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id)) {
+    issues.push({ path: 'spec.id', code: 'INVALID_FORMAT', message: 'Use a lowercase instrument ID.' });
+  }
+  const title = rec.get('title');
+  if (!isValidMessageId(title)) {
+    issues.push({ path: 'spec.title', code: title === undefined ? 'MISSING_FIELD' : 'INVALID_FORMAT', message: 'Title must be a Fluent message ID.' });
+  }
+  const preview = rec.get('preview');
+  if (typeof preview !== 'number' || !Number.isSafeInteger(preview) || preview < 0 || preview > 127) {
+    issues.push({ path: 'spec.preview', code: preview === undefined ? 'MISSING_FIELD' : 'OUT_OF_RANGE', message: 'Preview MIDI note must be an integer from 0 to 127.' });
+  }
+
+  const groups = rec.get('groups');
+  if (!Array.isArray(groups) || groups.length !== 4) {
+    issues.push({ path: 'spec.groups', code: 'OUT_OF_RANGE', message: 'Declare exactly four control groups.' });
+  } else {
+    for (let i = 0; i < 4; i++) {
+      const gPath = `spec.groups[${i}]`;
+      if (!Object.hasOwn(groups, i) || !groups[i] || typeof groups[i] !== 'object' || Array.isArray(groups[i])) {
+        issues.push({ path: gPath, code: 'INVALID_TYPE', message: 'Group must be a map with label and about message IDs.' });
+        continue;
+      }
+      const gRec = new Map(Object.entries(groups[i]));
+      if (!isValidMessageId(gRec.get('label'))) {
+        issues.push({ path: `${gPath}.label`, code: 'INVALID_FORMAT', message: 'Group label must be a Fluent message ID.' });
+      }
+      if (!isValidMessageId(gRec.get('about'))) {
+        issues.push({ path: `${gPath}.about`, code: 'INVALID_FORMAT', message: 'Group description must be a Fluent message ID.' });
+      }
+    }
+  }
+
+  const rawControls = rec.get('controls');
+  /** @type {(ReadonlyMap<string, unknown> | null)[]} */
+  const controlMaps = [];
+  if (!Array.isArray(rawControls) || rawControls.length !== MAIN_CONTROL_SLOTS.length) {
+    issues.push({ path: 'spec.controls', code: 'OUT_OF_RANGE', message: 'Declare exactly eight main controls.' });
+  } else {
+    const seenKeys = new Set();
+    for (let i = 0; i < MAIN_CONTROL_SLOTS.length; i++) {
+      const cPath = `spec.controls[${i}]`;
+      if (!Object.hasOwn(rawControls, i) || !rawControls[i] || typeof rawControls[i] !== 'object' || Array.isArray(rawControls[i])) {
+        issues.push({ path: cPath, code: 'INVALID_TYPE', message: 'Control must be a map.' });
+        controlMaps.push(null);
+        continue;
+      }
+      const cRec = new Map(Object.entries(rawControls[i]));
+      controlMaps.push(cRec);
+      const key = cRec.get('key');
+      if (!isValidControlKey(key)) {
+        issues.push({ path: `${cPath}.key`, code: 'INVALID_FORMAT', message: 'Control key must be lowercase ASCII.' });
+      } else if (seenKeys.has(key)) {
+        issues.push({ path: `${cPath}.key`, code: 'DUPLICATE_VALUE', message: 'Duplicate control key: ' + String(key) + '.' });
+      } else {
+        seenKeys.add(key);
+      }
+      const min = cRec.get('min');
+      const max = cRec.get('max');
+      const def = cRec.get('def');
+      if (typeof min !== 'number' || typeof max !== 'number' || !Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min > max) {
+        issues.push({ path: cPath, code: 'OUT_OF_RANGE', message: 'Control needs ordered integer limits.' });
+      } else if (typeof def !== 'number' || !Number.isSafeInteger(def) || def < min || def > max) {
+        issues.push({ path: `${cPath}.def`, code: 'OUT_OF_RANGE', message: 'Default must be an integer within [min, max].' });
+      }
+      for (const field of ['icon', 'hue', 'label', 'low', 'high']) {
+        const val = cRec.get(field);
+        if (!isValidMessageId(val)) {
+          issues.push({
+            path: `${cPath}.${field}`,
+            code: val === undefined ? 'MISSING_FIELD' : 'INVALID_FORMAT',
+            message: `${field} must be a non-empty message ID.`,
+          });
+        }
+      }
+    }
+
+    if (isSixInstrumentFamily(family) && id === family) {
+      const levelCtrl = controlMaps[6];
+      if (!levelCtrl || levelCtrl.get('key') !== 'level' || typeof levelCtrl.get('min') !== 'number' || Number(levelCtrl.get('min')) < 0) {
+        issues.push({ path: 'spec.controls[6]', code: 'INVALID_SLOT', message: 'Slot 6 of a standardized family must be level (min >= 0).' });
+      }
+      const tuneCtrl = controlMaps[7];
+      if (!tuneCtrl || tuneCtrl.get('key') !== 'tune' || tuneCtrl.get('min') !== -50 || tuneCtrl.get('max') !== 50 || tuneCtrl.get('def') !== 0) {
+        issues.push({ path: 'spec.controls[7]', code: 'INVALID_SLOT', message: 'Slot 7 of a standardized family must be tune (-50..50, default 0).' });
+      }
+    }
+  }
+
+  if (bindings !== undefined) {
+    if (bindings.length !== MAIN_CONTROL_SLOTS.length) {
+      issues.push({ path: 'bindings', code: 'OUT_OF_RANGE', message: 'Provide exactly eight slot bindings.' });
+    } else {
+      const seenTargets = new Set();
+      for (let i = 0; i < MAIN_CONTROL_SLOTS.length; i++) {
+        const slot = MAIN_CONTROL_SLOTS[i];
+        if (!slot) continue;
+        const bPath = `bindings[${i}]`;
+        if (!Object.hasOwn(bindings, i) || !bindings[i] || typeof bindings[i] !== 'object' || Array.isArray(bindings[i])) {
+          issues.push({ path: bPath, code: 'INVALID_TYPE', message: 'Binding must be a map.' });
+          continue;
+        }
+        const bRec = new Map(Object.entries(bindings[i]));
+        if (bRec.get('index') !== slot.index) {
+          issues.push({ path: `${bPath}.index`, code: 'INVALID_SLOT', message: `Expected slot index ${slot.index}.` });
+        }
+        if (bRec.get('role') !== slot.role) {
+          issues.push({ path: `${bPath}.role`, code: 'INVALID_SLOT', message: `Expected slot role ${slot.role}.` });
+        }
+        if (!isMainControlUnit(bRec.get('unit'))) {
+          issues.push({ path: `${bPath}.unit`, code: 'UNKNOWN_VALUE', message: 'Expected unit Hz, %, ms, dB, or cents.' });
+        }
+        const target = bRec.get('target');
+        if (typeof target !== 'string' || !VALID_TARGETS.has(target)) {
+          issues.push({ path: `${bPath}.target`, code: 'UNKNOWN_VALUE', message: 'Expected a supported song patch or rack target.' });
+        } else if (seenTargets.has(target)) {
+          issues.push({ path: `${bPath}.target`, code: 'DUPLICATE_VALUE', message: 'Duplicate binding target: ' + target + '.' });
+        } else {
+          seenTargets.add(target);
+        }
+        const cRec = controlMaps[i];
+        if (cRec) {
+          for (const field of ['key', 'min', 'max', 'def']) {
+            if (bRec.get(field) !== cRec.get(field)) {
+              issues.push({ path: `${bPath}.${field}`, code: 'MISMATCH', message: `Binding ${field} disagrees with spec.controls[${i}].${field}.` });
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return { ok: issues.length === 0, issues };
+}
+
+/**
+ * Format one integer control value using its declared musical unit (`Hz`, `%`, `ms`, `dB`, or `cents`).
+ * @param {MainControlBinding} binding
+ * @param {number} value
+ * @returns {string}
+ */
+export function formatControlValue(binding, value) {
+  const clean = parseBinding(binding, 'binding');
+  const v = checkValue({ key: clean.key, min: clean.min, max: clean.max }, value, 'value');
+  if (clean.unit === 'Hz') {
+    const span = Math.max(1, clean.max - clean.min);
+    const hz = 20 * (2 ** ((9.8 * (v - clean.min)) / span));
+    return hz >= 1000 ? (hz / 1000).toFixed(hz >= 10000 ? 1 : 2) + ' kHz' : Math.round(hz) + ' Hz';
+  }
+  if (clean.unit === 'ms') {
+    const ms = envControlToMs(v, clean.target);
+    return ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : Math.round(ms) + ' ms';
+  }
+  if (clean.unit === 'dB') {
+    return v <= 0 ? '-inf dB' : (20 * Math.log10(v / 100)).toFixed(1) + ' dB';
+  }
+  if (clean.unit === 'cents') {
+    return (v > 0 ? '+' : '') + v + ' cents';
+  }
+  const span = Math.max(1, clean.max - clean.min);
+  return Math.round(((v - clean.min) * 100) / span) + '%';
+}
+
+/**
+ * Project a validated family instrument state onto a fresh Stellate 88 patch/rack control map without mutating caller inputs.
+ * @param {import('./index.d.ts').InstrumentState} state
+ * @param {readonly MainControlBinding[]} bindings
+ * @returns {PatchControlValues}
+ */
+export function projectFamilyControls(state, bindings) {
+  const stRec = readMap(state, 'State', 'state', stateFields);
+  identity(state, 'state');
+  const controlsMap = readMap(stRec.get('controls'), 'Controls', 'state.controls');
+  const parsed = parseBindings(bindings);
+  const expectedKeys = new Set(parsed.map(b => b.key));
+  for (const key of controlsMap.keys()) {
+    if (!expectedKeys.has(key)) {
+      throw badType('UNKNOWN_FIELD', `state.controls.${key}`, 'Unknown control: ' + key + '.');
+    }
+  }
+  /** @type {PatchControlValues} */
+  const out = {};
+  /** @type {number[] | null} */
+  let rack = null;
+  /** @type {PatchOpValues | null} */
+  let op0 = null;
+  /** @type {PatchEnvValues | null} */
+  let env0 = null;
+  /** @type {PatchLfoValues | null} */
+  let lfo0 = null;
+
+  for (const b of parsed) {
+    if (!controlsMap.has(b.key)) {
+      throw badType('MISSING_FIELD', `state.controls.${b.key}`, 'Missing control: ' + b.key + '.');
+    }
+    const v = checkValue({ key: b.key, min: b.min, max: b.max }, controlsMap.get(b.key), `state.controls.${b.key}`);
+    if (b.target.startsWith('rack.')) {
+      const idx = Number(b.target.slice(5));
+      if (!rack) rack = [50, 50, 50, 50, 50, 50, 50, 50];
+      const span = Math.max(1, b.max - b.min);
+      rack[idx] = b.min === 0 && b.max === 100 ? v : Math.round(((v - b.min) * 100) / span);
+    } else if (b.target === 'patch.cut') {
+      out.cut = v;
+    } else if (b.target === 'patch.res') {
+      out.res = v;
+    } else if (b.target === 'patch.drive') {
+      out.drive = v;
+    } else if (b.target === 'patch.accent') {
+      out.accent = v;
+    } else if (b.target === 'patch.age') {
+      out.age = v;
+    } else if (b.target === 'patch.level') {
+      out.level = v;
+    } else if (b.target === 'patch.lfo.0.depth') {
+      if (!lfo0) lfo0 = {};
+      lfo0.depth = v;
+    } else if (b.target.startsWith('op.env.')) {
+      if (!op0) op0 = {};
+      if (!env0) env0 = {};
+      const ms = envControlToMs(v, b.target);
+      if (b.target === 'op.env.a') env0.a = ms;
+      else if (b.target === 'op.env.d') env0.d = ms;
+      else if (b.target === 'op.env.r') env0.r = ms;
+    } else if (b.target.startsWith('op.')) {
+      if (!op0) op0 = {};
+      if (b.target === 'op.pos') op0.pos = v;
+      else if (b.target === 'op.posY') op0.posY = v;
+      else if (b.target === 'op.posZ') op0.posZ = v;
+      else if (b.target === 'op.fb') op0.fb = v;
+      else if (b.target === 'op.sub') op0.sub = v;
+      else if (b.target === 'op.detune') op0.detune = v;
+      else if (b.target === 'op.start') op0.start = v;
+      else if (b.target === 'op.snap') op0.snap = v;
+      else if (b.target === 'op.fine') op0.fine = v;
+    }
+  }
+
+  if (rack) out.rack = rack;
+  if (op0) {
+    if (env0) op0.env = env0;
+    out.ops = [op0];
+  }
+  if (lfo0) out.lfo = [lfo0];
+  return out;
+}
+
+/**
+ * Read a finite numeric target field from a patch map or return undefined when omitted.
+ * @param {unknown} raw
+ * @param {string} path
+ * @returns {number | undefined}
+ */
+function readOptionalFinite(raw, path) {
+  if (raw === undefined) return undefined;
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    throw badType('INVALID_TYPE', path, path + ' must be a finite number.');
+  }
+  return raw;
+}
+
+/**
+ * Read a Stellate 88 patch/rack object back into a fresh, validated instrument state using the family's eight control bindings.
+ * @template {InstrumentSpec} Spec
+ * @param {Spec} spec
+ * @param {readonly MainControlBinding[]} bindings
+ * @param {PatchControlValues} patch
+ * @returns {import('./index.d.ts').InstrumentState<Spec>}
+ */
+export function extractFamilyControls(spec, bindings, patch) {
+  const { spec: validatedSpec } = validateSpecAndBuild(spec, undefined);
+  const parsed = parseBindings(bindings);
+  if (validatedSpec.controls.length !== parsed.length) {
+    throw badRange('OUT_OF_RANGE', 'spec.controls', 'Expected eight main controls matching the eight slot bindings.');
+  }
+  for (let i = 0; i < parsed.length; i++) {
+    const b = parsed[i];
+    const c = validatedSpec.controls[i];
+    if (!b || !c || b.key !== c.key || b.min !== c.min || b.max !== c.max || b.def !== c.def) {
+      throw badType('INVALID_TYPE', `bindings[${i}]`, `Binding at slot ${i} does not match spec.controls[${i}].`);
+    }
+  }
+  const patchRec = readMap(patch, 'Patch', 'patch');
+  const rawRack = patchRec.get('rack');
+  if (rawRack !== undefined && !Array.isArray(rawRack)) {
+    throw badType('INVALID_TYPE', 'patch.rack', 'patch.rack must be an array.');
+  }
+  const rawOps = patchRec.get('ops');
+  if (rawOps !== undefined && !Array.isArray(rawOps)) {
+    throw badType('INVALID_TYPE', 'patch.ops', 'patch.ops must be an array.');
+  }
+  const rawOp0 = Array.isArray(rawOps) && rawOps.length > 0 ? rawOps[0] : undefined;
+  const op0Rec = rawOp0 === undefined ? null : readMap(rawOp0, 'Operator', 'patch.ops[0]');
+  const rawEnv0 = op0Rec ? op0Rec.get('env') : undefined;
+  const env0Rec = rawEnv0 === undefined ? null : readMap(rawEnv0, 'Envelope', 'patch.ops[0].env');
+  const rawLfo = patchRec.get('lfo');
+  if (rawLfo !== undefined && !Array.isArray(rawLfo)) {
+    throw badType('INVALID_TYPE', 'patch.lfo', 'patch.lfo must be an array.');
+  }
+  const rawLfo0 = Array.isArray(rawLfo) && rawLfo.length > 0 ? rawLfo[0] : undefined;
+  const lfo0Rec = rawLfo0 === undefined ? null : readMap(rawLfo0, 'LFO', 'patch.lfo[0]');
+
+  /** @type {Record<string, number>} */
+  const extracted = {};
+  for (const b of parsed) {
+    /** @type {number | undefined} */
+    let raw;
+    if (b.target.startsWith('rack.')) {
+      const idx = Number(b.target.slice(5));
+      raw = Array.isArray(rawRack) ? readOptionalFinite(rawRack[idx], `patch.rack[${idx}]`) : undefined;
+      if (raw !== undefined) {
+        const span = Math.max(1, b.max - b.min);
+        raw = b.min === 0 && b.max === 100 ? Math.round(raw) : Math.round(b.min + (raw * span) / 100);
+      }
+    } else if (b.target === 'patch.cut') {
+      raw = readOptionalFinite(patchRec.get('cut'), 'patch.cut');
+    } else if (b.target === 'patch.res') {
+      raw = readOptionalFinite(patchRec.get('res'), 'patch.res');
+    } else if (b.target === 'patch.drive') {
+      raw = readOptionalFinite(patchRec.get('drive'), 'patch.drive');
+    } else if (b.target === 'patch.accent') {
+      raw = readOptionalFinite(patchRec.get('accent'), 'patch.accent');
+    } else if (b.target === 'patch.age') {
+      raw = readOptionalFinite(patchRec.get('age'), 'patch.age');
+    } else if (b.target === 'patch.level') {
+      raw = readOptionalFinite(patchRec.get('level'), 'patch.level');
+    } else if (b.target === 'patch.lfo.0.depth') {
+      raw = lfo0Rec ? readOptionalFinite(lfo0Rec.get('depth'), 'patch.lfo[0].depth') : undefined;
+    } else if (b.target.startsWith('op.env.')) {
+      const field = b.target.slice(7);
+      const ms = env0Rec ? readOptionalFinite(env0Rec.get(field), `patch.ops[0].env.${field}`) : undefined;
+      raw = ms === undefined ? undefined : msToEnvControl(ms, b.target);
+    } else if (b.target.startsWith('op.')) {
+      const field = b.target.slice(3);
+      raw = op0Rec ? readOptionalFinite(op0Rec.get(field), `patch.ops[0].${field}`) : undefined;
+    }
+    const clamped = raw === undefined
+      ? b.def
+      : Math.min(b.max, Math.max(b.min, Math.round(raw)));
+    extracted[b.key] = Object.is(clamped, -0) ? 0 : clamped;
+  }
+
+  const { state } = validateSpecAndBuild(spec, extracted);
+  if (!isStateForSpec(spec, state)) {
+    throw badType('INVALID_TYPE', 'spec', 'Extracted instrument state did not match specification.');
+  }
+  return state;
 }

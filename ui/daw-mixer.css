@@ -215,3 +215,31 @@
 .mx-grid > i { background:#d7dfe3 }
 .mxone .mx-grid { pointer-events:none }
 .pl .mx-grid > button.off { color:#334956; background:#dee4ea }
+
+/* Inline comp lanes in Arrange (ui/daw-tracks.js, ui/daw-marks.js) and comp inspector (ui/daw-clips.js, ui/daw-voice.js) */
+.comp-toggle { position: absolute; top: 2px; z-index: 2; max-width: calc(100% - 6px); height: 18px; padding: 0 6px; border: 0; border-radius: 4px; background: rgba(25, 41, 54, .82); color: #fff; font: 600 11px/18px "Avenir Next", Avenir, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer }
+.comp-toggle:hover, .comp-toggle[aria-expanded=true] { background: #192936 }
+.clip4.comp-clip { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .65) }
+.comphead { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-inline: 24px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line, #d5dada); font-size: 12px }
+.comphead .comp-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+.comphead .comp-actions { display: flex; align-items: center; gap: 4px; flex: none }
+.pl .comphead .pl-b { min-height: 24px; padding: 0 6px !important; font-size: 11px }
+.lane .compbar { position: relative; background: rgba(28, 30, 33, .03); border-bottom: 1px solid var(--line, #d5dada) }
+.comp-span { position: absolute; inset-block: 4px; display: flex; align-items: center; padding-inline: 6px; border-radius: 4px; background: color-mix(in srgb, var(--c) 18%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); font: 600 11px/1 "Avenir Next", Avenir, system-ui, sans-serif; color: var(--pl-ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.comp-lane-head { display: flex; align-items: center; padding-inline: 24px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line, #d5dada) }
+.pl .comp-lane-head .comp-audition { width: 100%; min-height: 28px; justify-content: flex-start; padding-inline: 8px; font-size: 12px }
+.lane .comprow { position: relative; border-bottom: 1px solid var(--line, #d5dada) }
+.comp-seg { position: absolute; inset-block: 3px; border-radius: 4px; overflow: hidden; cursor: crosshair; touch-action: pan-y; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 50%, transparent) }
+.comp-seg canvas { display: block; width: 100%; height: 100%; pointer-events: none }
+.comp-swipe { position: absolute; inset-block: 0; background: color-mix(in srgb, var(--lc) 34%, transparent); border-inline: 2px solid var(--lc); pointer-events: none }
+.arr.small .pl .comphead .pl-b, .arr.small .pl .comp-lane-head .comp-audition { min-height: var(--tap, 44px) }
+.comp-editor { display: flex; flex-direction: column; gap: 8px; padding: 10px }
+.comp-editor .comp-meta { color: var(--pl-soft); font-size: 13px }
+.comp-editor .comp-note { margin: 0; color: var(--pl-soft); font-size: 13px }
+.comp-lanes-summary { display: flex; flex-direction: column; gap: 4px }
+.comp-summary-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; background: #f2f5f8 }
+.comp-summary-row.on { background: color-mix(in srgb, var(--lc) 14%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 40%, transparent) }
+.comp-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lc) }
+.comp-lane-label { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rec-comp { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 6px; background: #f2f5f8 }
+.rec-comp-lanes { display: flex; flex-wrap: wrap; gap: 4px }

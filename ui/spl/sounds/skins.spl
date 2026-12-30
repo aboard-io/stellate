@@ -10,5 +10,16 @@ let section = {
       dials: {UP: "Held up", DEGREE: "Note", OCTAVE: "Octave", PLACE: "Struck at", HARD: "Beater", RING: "How long it rings"},
       riff: "C3= C3=",
     },
+    boom: {
+      title: "Boom machine", sound: "page:tr808", of: ["rack:boom"],
+      say: "Sixteen analog drum voices triggered on a row of sixteen steps. Pull Kick decay down for a tight dry thump or push it up until the bass hums under the beat. Raise Snare snap and Open hat decay to hear the noise circuits open.",
+      dials: {bdLvl: "Kick level", bdDec: "Kick decay", sdSnap: "Snare snap", cpLvl: "Clap level", ohDec: "Open hat decay"},
+    },
+    club: {
+      title: "Club machine", sound: "page:cascade",
+      of: ["rack:club", "drum:CLUB KICK", "drum:CLUB SNARE", "drum:CLUB TOM", "drum:CLUB RIM", "drum:CLUB CLAP", "drum:CLUB CLOSED", "drum:CLUB OPEN", "drum:CRASH", "drum:RIDE"],
+      say: "Eleven punchy electronic drum voices built to push through a loud floor. Its kick hits harder with a crisp click, while bright ride and crash cymbals carry the top of the groove. Turn Bend and Decay to hear the punch tighten or open.",
+      dials: {bdLvl: "Kick level", bdBend: "Kick bend", bdDecay: "Kick decay", sdSnap: "Snare snap", chDecay: "Hat decay"},
+    },
   },
 }

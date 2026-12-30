@@ -21,6 +21,7 @@
 
 using namespace s88;
 using namespace s88::singer;
+namespace s88 { namespace singer { int evictUnusedCards(uint32_t inUseMask, int keepUnused); } }
 
 namespace {
 using singer::Studio; // (the engine has a Studio and a Clock too)
@@ -686,6 +687,61 @@ void goes() {
     played([](s88::Studio& st) { st.setSong(songOf(0)); st.setSong(songOf(2)); }, kept);
     check(kept == 22, "goes: gone and back before it was heard");
 }
+void eviction() {
+    // Verify LRU / unused-card eviction from Shelf::kept without pinning all 6 cards permanently.
+    // Open cards (keep local refs alive so we can inspect Shelf::card() lookups directly).
+    const auto readBytes = [](Who who) {
+        const std::string name = std::string("ui/") + ranges[who].file;
+        std::ifstream f(name, std::ios::binary);
+        std::stringstream s;
+        s << f.rdbuf();
+        return s.str();
+    };
+    std::shared_ptr<const Card> refs[SINGERS];
+    for (int i = 0; i < SINGERS; ++i) {
+        const std::string b = readBytes(Who(i));
+        refs[i] = loadCard(reinterpret_cast<const uint8_t*>(b.data()), b.size(), i);
+        check(bool(refs[i]) && card(Who(i)) != nullptr, "eviction: loads card " + std::to_string(i));
+    }
+    // Touch in known LRU order: 0 (oldest unused), 1, 2, 3, 4 (newest unused); 5 is marked in-use.
+    for (int i = 0; i < SINGERS; ++i) check(card(Who(i)) != nullptr, "eviction: touch card " + std::to_string(i));
+    const uint32_t inUse = 1u << uint32_t(SINGERS - 1);
+    const int dropped = evictUnusedCards(inUse, 2);
+    check(dropped == SINGERS - 3, "eviction: drops oldest unused cards down to keepUnused=2");
+    check(card(Who(0)) == nullptr && card(Who(1)) == nullptr && card(Who(2)) == nullptr, "eviction: LRU unused cards evicted");
+    check(card(Who(3)) != nullptr && card(Who(4)) != nullptr, "eviction: most-recent unused cards kept");
+    check(card(Who(5)) != nullptr, "eviction: in-use card kept");
+    // Engine::collectGarbage() (called by Studio::idle()) evicts unused cards from Shelf::kept.
+    const int allDropped = evictUnusedCards(0, 0);
+    check(allDropped == 3 && card(Who(5)) == nullptr, "eviction: evictUnusedCards(0, 0) clears remaining cards");
+    // Prepare a silent song first (prepareSingers probes card 0 and setSong calls collectGarbage),
+    // then load all 6 cards in strict order 0..5 and verify Studio::idle() -> Engine::collectGarbage()
+    // evicts the oldest 4 unused cards from Shelf::kept, keeping only 4 and 5.
+    {
+        auto st = std::make_unique<s88::Studio>();
+        st->prepare(48000, 256);
+        st->setSong(songOf(0));
+        std::shared_ptr<const Card> refs2[SINGERS];
+        for (int i = 0; i < SINGERS; ++i) {
+            const std::string b = readBytes(Who(i));
+            refs2[i] = loadCard(reinterpret_cast<const uint8_t*>(b.data()), b.size(), i);
+            check(bool(refs2[i]) && card(Who(i)) != nullptr, "eviction: reload " + std::to_string(i));
+        }
+        float l[256], r[256];
+        st->engine().process(l, r, nullptr, 256, nullptr, 0);
+        st->idle();
+        int alive = 0;
+        for (int i = 0; i < SINGERS; ++i) alive += card(Who(i)) != nullptr;
+        check(alive == 2, "eviction: collectGarbage trims Shelf::kept to 2 LRU unused cards");
+        check(card(Who(0)) == nullptr && card(Who(1)) == nullptr && card(Who(2)) == nullptr && card(Who(3)) == nullptr, "eviction: oldest 4 unused cards evicted by collectGarbage");
+        check(card(Who(4)) != nullptr && card(Who(5)) != nullptr, "eviction: newest 2 unused cards kept by collectGarbage");
+    }
+    // Restore SOPRANO and BASS for bend() if run standalone.
+    for (Who w : { SOPRANO, BASS }) {
+        const std::string b = readBytes(w);
+        loadCard(reinterpret_cast<const uint8_t*>(b.data()), b.size(), w);
+    }
+}
 // Estimate fundamental frequency via normalized autocorrelation in [280 Hz, 780 Hz] (G4..D5 soprano range)
 double estimateF0(const std::vector<float>& x, size_t i0, size_t i1, double sr = 48000.0) {
     const int lagMin = int(sr / 780.0), lagMax = int(sr / 280.0);
@@ -816,7 +872,7 @@ int main(int argc, char** argv) {
         }
         if (what.empty() || what == "frames") under();
         if (what.empty() || what == "line") { lines(); glides(); groups(); }
-        if (what.empty() || what == "goes") goes();
+        if (what.empty() || what == "goes") { goes(); eviction(); }
         if (what.empty() || what == "goes" || what == "bend") bend();
         if (what == "cost") cost();
         if (what == "wav" && argc > 3) wav(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : 48000);

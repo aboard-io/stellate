@@ -181,6 +181,10 @@ interface S88BenchApi {
   settings(thing: VideoThing): VideoParamMap;
   kind(): S88BenchKind;
   current(): VideoThing | null;
+  preview?: S88BeamApi['preview'];
+  openPanel?: (scope?: number | null) => void;
+  closePanel?: () => void;
+  releaseVideo?: () => void;
 }
 
 interface S88TabletopApi {

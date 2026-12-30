@@ -1,3 +1,4 @@
 {
+"pitchlab": {"title":"Pitchlab","sound":"effect:PITCHLAB","input":"voice","say":"Steers a voice toward chosen notes and adds harmonies shifted in pitch and throat size. Raise Strength to hold notes tighter and move Formant to change the singer's build.","dials":{"pitch":"Pitch","strength":"Strength","speed":"Speed","formant":"Formant","spread":"Spread"},"draw":[["peaks","formant","pitch"],["sway","speed","strength"]]},
 "ring-modulator": {"title":"Ring modulator","sound":"effect:MODLAB","input":"voice","set":{"kind1":67,"plane1":0,"mix":30},"say":"Multiply the voice by a wave. Each partial splits into two, one above and one below.","dials":{"waitms1":"Frequency","travel1":"Drift","mix":"Mix"},"draw":[["ring","waitms1","travel1"]]}
 }

@@ -82,3 +82,5 @@ All grid actions are also commands in the graph (`transform.make`, `transform.op
 
 - [Notation](score.md)
 - [Editing notes](notes.md)
+- [Counterpoint](counterpoint.md) explains voice leading and fugue rules.
+- [Mangles](mangles.md) changes notes as a pattern plays.

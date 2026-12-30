@@ -178,7 +178,7 @@ const saveAs = (g, el) => g.ask(el, msg('files-song-name'), g.nice(M.song.name),
   return keepIt(g, true);
 }, 20);
 const copyText = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
-const share = async g => { await need('n9-pack.js'); try { const r = await window.S88N9Pack.encodeSongUrl(L.linkSong(window.S88Doc.own())); if (r.url.length > 60000) return g.say(L.hasMappedSamples(M.song)?'This link cannot hold the sampler recordings. Save a disk PNG or SFZ zip.':msg('files-this-song-is-too-long-for')); g.say(await copyText(r.url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied')); } catch (e) { g.say(msg('files-this-song-won-t-go-in', { error: e.message })); } };
+const share = async g => { await need('n9-pack.js'); try { const r = await window.S88N9Pack.encodeSongUrl(L.linkSong(window.S88Doc.own())); if (r.url.length > 60000) return g.say(L.hasMappedSamples(M.song)?msg('files-link-no-sampler'):msg('files-this-song-is-too-long-for')); g.say(await copyText(r.url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied')); } catch (e) { g.say(msg('files-this-song-won-t-go-in', { error: e.message })); } };
 async function link(g, hash) {
   if (!/^#[sp]=/.test(hash || '')) return false; await need('n9-pack.js'); const N = window.S88N9Pack;
   try {
@@ -247,8 +247,8 @@ const items = (g, el) => {
     { label: msg('song-menu-rename'), go: () => g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG'), 20) },
     { label: msg('song-menu-earlier'), go: versions },
     '-',
-    { label: 'Bounce song', go: () => window.S88Performance.quick(g,g.U.t,'song') },
-    { label: 'Bounce options…', go: () => window.S88Performance.bounce(g,g.U.t,'song') },
+    { label: msg('bounce-song-run'), go: () => window.S88Performance.quick(g,g.U.t,'song') },
+    { label: msg('bounce-options'), go: () => window.S88Performance.bounce(g,g.U.t,'song') },
     { label: msg('song-menu-export'), go: () => g.enter('room:export') },
     { label: msg('song-menu-copy-link'), go: () => share(g) },
     '-',

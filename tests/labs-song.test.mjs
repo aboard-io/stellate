@@ -59,6 +59,7 @@ class Node {
   replaceWith(n){this.parentElement?.insertBefore(n,this);this.remove();}
   get firstChild(){return this.children[0];}
   get lastChild(){return this.children.at(-1);}
+  /** @returns {string} */
   get textContent(){return this.children.map(e=>e instanceof Node?e.textContent:e).join('');}
   set textContent(v){this.children=[String(v)];}
   /** @param {string} k @param {string | number} v */
@@ -134,7 +135,7 @@ for (const type of Object.keys(M.LABS)) {
   assert.equal(sheet.presets.length,M.LABS[type].presets.length);
   assert.equal(M.INS_COST[type],M.labCost(type,x.p));
   assert.equal(M.dspLoad({mix:{inserts:[x]}}).load,M.INS_COST[type]);
-  const test=sheet.params.map((q,k)=>sheet.presets[2].values[k] ?? x.p[k]);
+  const test=sheet.params.map((/** @type {unknown} */ _q,/** @type {number} */ k)=>sheet.presets[2].values[k] ?? x.p[k]);
   const mix=sheet.presets[2].mix;
   assert.equal(mix,{FUZZLAB:75,FILTERLAB:59,LIMITLAB:81,FREQLAB:100,DELAYLAB:16,VERBLAB:24,MODLAB:80,PITCHLAB:100,BEATLAB:70}[type]);
   assert.notEqual(C.exec('insert.lab',{...at,type,p:test,mix}),false);

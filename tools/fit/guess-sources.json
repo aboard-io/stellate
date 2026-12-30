@@ -12,19 +12,25 @@
       "id": "salamander",
       "credit": "Salamander Grand Piano V3, Alexander Holm",
       "url": "https://github.com/sfzinstruments/SalamanderGrandPiano",
-      "license": "CC BY 3.0"
+      "license": "CC BY 3.0",
+      "verdict": "open",
+      "open": true
     },
     {
       "id": "gregsullivan",
       "credit": "Greg Sullivan, CP80, Wurlitzer EP200 and Pianet T, converted by kinwie",
       "url": "https://github.com/sfzinstruments/GregSullivan.E-Pianos",
-      "license": "CC BY 3.0"
+      "license": "CC BY 3.0",
+      "verdict": "open",
+      "open": true
     },
     {
       "id": "jrhodes3d",
       "credit": "jRhodes3d, Jeffrey Learman",
       "url": "https://github.com/sfzinstruments/jlearman.jRhodes3d",
       "license": "CC BY 4.0",
+      "verdict": "open",
+      "open": true,
       "file": "epianos/rhodes-jrhodes3d/LICENSE",
       "sha256": "1e17d56c235f74a26f62cbde4383b4d6fecc25dd6e7e52fc890b940482298517"
     },
@@ -32,19 +38,25 @@
       "id": "tinysol",
       "credit": "TinySOL, Ircam",
       "url": "https://zenodo.org/records/3685367",
-      "license": "CC BY 4.0"
+      "license": "CC BY 4.0",
+      "verdict": "open",
+      "open": true
     },
     {
       "id": "egfxset",
       "credit": "EGFxSet, Hegel Pedroza, Gerardo Meza and Iran R. Roman",
       "url": "https://zenodo.org/records/7044411",
-      "license": "CC BY 4.0"
+      "license": "CC BY 4.0",
+      "verdict": "open",
+      "open": true
     },
     {
       "id": "saxes-mtg",
       "credit": "MTG Solo Saxophones, Music Technology Group, converted by kinwie",
       "url": "https://github.com/sfzinstruments/MTG.SoloSax",
       "license": "CC BY 4.0",
+      "verdict": "open",
+      "open": true,
       "file": "flutes-reeds/saxes-mtg/LICENSE",
       "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
     },
@@ -53,6 +65,8 @@
       "credit": "D. Smolken, Double Bass",
       "url": "https://github.com/sfzinstruments/dsmolken.double-bass",
       "license": "CC0 1.0",
+      "verdict": "open",
+      "open": true,
       "file": "guitars/upright-dsmolken/LICENSE",
       "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
     },
@@ -60,61 +74,82 @@
       "id": "steelpan",
       "credit": "Jeffrey Learman, Steel Drum",
       "url": "https://github.com/sfzinstruments/jlearman.SteelDrum",
-      "license": "Unlicense"
+      "license": "Unlicense",
+      "verdict": "unknown",
+      "open": false,
+      "note": "Unlicense file refers to software; audio-specific grant unconfirmed in tools/sources/sources.json (source id 'pan'). Excluded under --open-only."
     },
     {
       "id": "iowa",
       "credit": "University of Iowa Electronic Music Studios",
       "url": "https://theremin.music.uiowa.edu/MIS.html",
-      "license": "Iowa MIS, unrestricted use"
+      "license": "Iowa MIS, unrestricted use",
+      "verdict": "open",
+      "open": true
     },
     {
       "id": "vcsl",
       "credit": "Versilian Community Sample Library",
       "url": "https://github.com/sgossner/VCSL",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "verdict": "open",
+      "open": true
     },
     {
       "id": "vsco2",
       "credit": "Versilian Studios Chamber Orchestra CE",
       "url": "https://github.com/sgossner/VSCO-2-CE",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "verdict": "open",
+      "open": true
     },
     {
       "id": "freepats",
       "credit": "FreePats",
       "url": "https://freepats.zenvoid.org/",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "verdict": "open",
+      "open": true
     },
     {
       "id": "karoryfer",
       "credit": "Karoryfer Samples",
       "url": "https://github.com/sfzinstruments",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "verdict": "open",
+      "open": true
     },
     {
       "id": "discordgm",
       "credit": "Discord SFZ GM Bank",
       "url": "https://github.com/sfzinstruments/Discord-SFZ-GM-Bank",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "verdict": "open",
+      "open": true
     },
     {
       "id": "ganjo",
       "credit": "Ganjo",
       "url": "https://github.com/sfzinstruments/ganjo",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "verdict": "open",
+      "open": true
     },
     {
       "id": "euterpea",
       "credit": "Euterpea Studio, Harmonium",
       "url": "https://github.com/evanyerburgh/euterpea-harmonium",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "verdict": "open",
+      "open": true
     },
     {
       "id": "bickford",
       "credit": "A Sampled Celesta",
       "url": "https://gitlab.com/echoparallax/a-sampled-celesta",
-      "license": "CC0 1.0"
+      "license": "CC0 1.0",
+      "verdict": "open",
+      "open": true
     }
   ],
   "profiles": [

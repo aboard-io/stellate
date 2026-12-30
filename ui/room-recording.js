@@ -6,13 +6,26 @@ const msg = window.S88L10n.t;
 const { h, icon } = window.S88Plain, Plain = window.S88Plain, Rooms = window.S88Rooms;
 const M = window.S88, C = window.S88C, A = window.S88App, Doc = window.S88Doc, K = window.S88Clips;
 
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), song = () => M.song;
+/** @param {number} v @param {number} lo @param {number} hi */
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const song = () => M.song;
 const LANES = ['#3566bf', '#27855a', '#b8740a', '#b83e80', '#7350bd', '#1b7d90', '#a93a38', '#555a60']; // (a take's colour, so its part can be found in the row above)
+/** @type {S88TakesApi | null} */
 let TK = null;
 const P={t:-1,cur:0,comp:'',lane:-1,solo:-1,input:'off',round:0,count:1};
-const T = { rate: id => { const t = TK.info(id); return t ? t.rate : 48000; }, len: id => { const t = TK.info(id); return t ? t.frames : 0; } };
-let clockOf = null, clockNow = null; const clock = () => { if (clockOf !== song()) { clockOf = song(); clockNow = K.clock(clockOf, M.tempoMap ? M.tempoMap(clockOf) : null); } return clockNow; };
-const here = c => !!TK.info(c.media), geo = c => (here(c) ? K.geo(c, T, clock()) : null);
+const T = {
+  rate: (/** @type {number} */ id) => { const t = TK?.info(id); return t ? t.rate : 48000; },
+  len: (/** @type {number} */ id) => { const t = TK?.info(id); return t ? t.frames : 0; },
+};
+/** @type {Song | null} */
+let clockOf = null;
+/** @type {ClipClock | null} */
+let clockNow = null;
+const clock = () => { if (clockOf !== song() || !clockNow) { clockOf = song(); clockNow = K.clock(clockOf, M.tempoMap ? M.tempoMap(clockOf) : null); } return clockNow; };
+/** @param {AudioClip} c */
+const here = c => !!TK?.info(c.media);
+/** @param {AudioClip} c */
+const geo = c => (here(c) ? K.geo(c, T, clock()) : null);
 
 const Pic = window.S88DawClips.picture, wave = (...a) => Pic.wave(...a); // (the picture of a sound: ui/daw-clips.js)
 async function room(el, g) {
@@ -110,9 +123,9 @@ async function room(el, g) {
   const lamp = (label, on, press, l = '#ffd023', about) => h('button', { type: 'button', class: 'lamp', 'data-k': 'rec.' + label, 'aria-pressed': String(!!on), style: { '--l': l }, title: about, onclick: press }, label), big = (label, press, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'rec.' + label, title: o.about, disabled: o.off, onclick: press }, o.icon && icon(o.icon, 16), label);
   const level = h('i'), meter = h('div', { class: 'rec-meter', role: 'meter', 'aria-label': msg('recording-how-loud-the-input-is'), 'aria-valuemin': -60, 'aria-valuemax': 0 }, level), time = h('b');
   const hear = () => {
-    const choices = [['OFF',msg('parts-off')],['AUTO',msg('parts-auto')],['IN',msg('recording-input')]];
+    const choices = [['OFF',msg('recording-monitor-off')],['AUTO',msg('recording-monitor-auto')],['IN',msg('recording-monitor-in')]];
     const mode = track()?.monitor || 'AUTO', closed = mode === 'IN' && !M.mic.listening(P.t);
-    if (closed) choices.push([null, msg('recording-input') + ' · ' + msg('parts-off')]);
+    if (closed) choices.push([null, msg('recording-monitor-in') + ' · ' + msg('recording-monitor-off')]);
     return list(msg('recording-hear-yourself'),choices,closed ? null : mode,monitor,warning);
   };
   const recorder = () => { const bar1 = Math.floor(P.cur / 16) + 1; time.textContent = rec ? msg('recording-stop') : msg('recording-record-at-bar', { bar: bar1 }); return h('div', { class: 'rec-go' }, h('button', { type: 'button', class: 'rec-b', 'data-k': 'rec.go', 'aria-pressed': String(!!rec), 'aria-label': rec ? msg('recording-stop-recording') : msg('recording-record-from-bar', { value: bar1 }), onclick: record }, h('span')), h('div', null, time, meter, hear())); };
@@ -121,22 +134,28 @@ async function room(el, g) {
   const bar=h('div',{class:'rbar'}), status=h('span',{class:'rec-say',role:'status'});
   const detail=h('div',{class:'rec-editor'}), controls=h('div',{class:'rec-io'});
   const lanes=h('div',{class:'rec-lanes'}), none=h('div',{class:'rec-none'});
+  let laneView={start:0,span:1};
   function draw() {
     const group=comp();
     if(!group || !lanes.isConnected || group.lanes.length!==lanes.querySelectorAll('canvas').length) return;
+    const q0=laneView.start*group.len, qSpan=laneView.span*group.len, q1=q0+qSpan;
     lanes.querySelectorAll('canvas').forEach((canvas,i)=>{
       const lane=group.lanes[i], w=canvas.width=canvas.clientWidth, h=canvas.height=52;
       const c={media:lane.media,at:group.at,from:lane.from,lock:group.lock,bpm:group.bpm};
       const G=geo(c);
       if(!G || !w) return;
       const ink=canvas.getContext('2d'), color=LANES[lane.col||0];
-      const x=q=>q*w/group.len;
+      const x=q=>(q-q0)*w/qSpan;
       ink.fillStyle=color;ink.globalAlpha=.22;
       group.parts.forEach((part,j)=>{
-        if(part.lane===i) ink.fillRect(x(part.q),0,x((group.parts[j+1]?.q??group.len)-part.q),h);
+        const p0=part.q, p1=group.parts[j+1]?.q??group.len;
+        if(part.lane===i && p1>q0 && p0<q1) {
+          const lo=Math.max(p0,q0), hi=Math.min(p1,q1);
+          ink.fillRect(x(lo),0,x(hi)-x(lo),h);
+        }
       });
       ink.globalAlpha=1;
-      wave(ink,c,G,0,w,0,h,v=>group.at+v*group.len/w,w,color);
+      wave(ink,c,G,0,w,0,h,v=>group.at+q0+v*qSpan/w,w,color);
     });
   }
   const rowsByLane=[];
@@ -147,6 +166,7 @@ async function room(el, g) {
     if(swipe) {draw();return;}
     if(groupId!==k?.id) {
       groupId=k?.id;
+      laneView={start:0,span:1};
       lanes.replaceChildren();
       rowsByLane.length=0;
       if(k) lanes.append(big(msg('recording-make-one-clip'),takes.one),
@@ -159,9 +179,9 @@ async function room(el, g) {
       if(!rowsByLane[i]) {
         const cv=h('canvas',{tabindex:0}), button=lamp(lane.name,false,()=>takes.solo(i),color);
         const row=h('div',{},button,cv);
-        const q=e=>clamp((e.clientX-cv.getBoundingClientRect().left)/cv.clientWidth,0,1);
+        const q=e=>clamp(laneView.start+clamp((e.clientX-cv.getBoundingClientRect().left)/cv.clientWidth,0,1)*laneView.span,0,1);
         cv.onpointerdown=e=>{
-          if(swipe||!e.isPrimary) return;
+          if(swipe||!e.isPrimary||window.S88Hold?.several) return;
           cv.setPointerCapture(e.pointerId);
           swipe={id:e.pointerId,start:q(e),len:comp().len,group:groupId,media:comp().lanes[i].media};
         };
@@ -199,12 +219,12 @@ async function room(el, g) {
     if(state!==ioState) {
       ioState=state;
       const place=h('input',{class:'pl-in',type:'number',min:1,max:g.bars(),value:1+Math.floor(P.cur/16),
-        'aria-label':'Record at bar',onchange:e=>{P.cur=16*(clamp(Math.round(+e.target.value),1,g.bars())-1);panel();}});
-      controls.replaceChildren(recorder(),h('label',{},'Bar',place),
+        'aria-label':msg('recording-at-bar'),onchange:e=>{P.cur=16*(clamp(Math.round(+e.target.value),1,g.bars())-1);panel();}});
+      controls.replaceChildren(recorder(),h('label',{},msg('hud-bar'),place),
         list(msg('recording-input'), ways(), P.input, input, msg('recording-input-what-is-recorded-a-microphone-or-what-is-plugged-i')), list(msg('recording-takes'), [[0, msg('recording-one')], [1, msg('recording-round-1-bar')], [2, msg('recording-round-2-bars')], [4, msg('recording-round-4-bars')], [8, msg('recording-round-8-bars')]], P.round, v => { P.round = v; draw(); }, msg('recording-input-go-round-some-bars-a-new-take-each-time')), list(msg('recording-count-in'), [[0, msg('recording-none')], [1, msg('recording-1-bar')], [2, msg('recording-2-bars')], [4, msg('recording-4-bars')]], P.count, v => { P.count = v; }));
     }
     choices(k);
-    detail.hidden=!clip||!!clip.comp;
+    detail.hidden=!clip;
     if(detail.hidden) detail.replaceChildren();
     else window.S88DawClips.editor(detail,g,P.t,true);
   }
@@ -230,6 +250,20 @@ async function room(el, g) {
   P.cur=0;
   const size=new ResizeObserver(draw),unwatch=Pic.watch(draw);
   size.observe(lanes);
+  const cancelSwipeOnPinch=e=>{if(e.touches?.length>=2) swipe=null;};
+  lanes.addEventListener('touchstart',cancelSwipeOnPinch,{passive:true});
+  const stopPinch=window.S88Pinch?.on?.(lanes,{
+    can:times=>!!comp() && (times>1?laneView.span>1/64+1e-6:laneView.span<1-1e-6),
+    by:(times,x,_y,x0)=>{
+      const cv=lanes.querySelector('canvas')||lanes, r=cv.getBoundingClientRect(), w=r.width||1;
+      const p=clamp((x-r.left)/w,0,1), p0=clamp((x0-r.left)/w,0,1);
+      const anchor=laneView.start+p0*laneView.span;
+      const span=clamp(times!==1?laneView.span/times:laneView.span,1/64,1);
+      laneView.span=span;
+      laneView.start=clamp(anchor-p*span,0,1-span);
+      draw();
+    }
+  });
   const takesWere=M.onTakes;
   const onTakes=M.onTakes=()=>{takesWere?.();if(!gone) panel();};
   const paint = () => { if (g.U.t !== P.t && song().tracks[g.U.t]) { if (song().tracks[g.U.t].mode === 4) go(g.U.t); else { takes.quiet(); P.t = g.U.t; P.comp = ''; } } if (P.t >= song().tracks.length) P.t = song().tracks.length - 1; if (sel() >= clips().length || (sel()<0 && !comps().length)) pickClip(clips().length - 1); if (P.comp && !comp()) P.comp = ''; if (!P.comp && comps().length) P.comp = comps()[0].id; if (P.lane >= 0 && !comp()) P.lane = -1; top(); empty(); panel(); draw(); };
@@ -240,7 +274,7 @@ async function room(el, g) {
     else { const t = msg('recording-record-at-bar', { bar: Math.floor(P.cur / 16) + 1 }); if (time.textContent !== t) time.textContent = t; }
   };
   paint(); requestAnimationFrame(tick); const lost = TK.lost(song()); if (lost.length) say(msg('recording-restoring', { count: lost.length })); TK.sync(); look().then(() => { if (!gone) panel(); });
-  return { paint, keys:()=>false, close: () => { if (rec) stop(); takes.quiet(); gone = true; M.mic.check(); P.input = 'off'; Plain.dragging = false; size.disconnect(); unwatch(); if (M.onTakes === onTakes) M.onTakes = takesWere; } };
+  return { paint, keys:()=>false, close: () => { if (rec) stop(); takes.quiet(); gone = true; M.mic.check(); P.input = 'off'; Plain.dragging = false; stopPinch?.(); lanes.removeEventListener('touchstart',cancelSwipeOnPinch); size.disconnect(); unwatch(); if (M.onTakes === onTakes) M.onTakes = takesWere; } };
 }
 Rooms.made.recording = room;
 })();

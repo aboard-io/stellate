@@ -999,12 +999,13 @@ function face(options) {
     const show = bar.sees;
     if (rack) bar.recenter = () => {
       const band = bar.querySelector('.mv-far');
-      const moved = band && root.S88ModLive.moved(song);
+      const live = root.S88Frames?.modLive;
+      const moved = band && live?.moved(song);
       if (!moved) return;
       const [lo, hi] = moved.far().map(bar.shareOf);
       band.style.setProperty('--a', lo);
       band.style.setProperty('--b', hi);
-      const now = root.S88ModLive.still && bar.querySelector('.mv-now');
+      const now = live?.still && bar.querySelector('.mv-now');
       if (now) now.style.transform = 'translateX(' + (hi * 100).toFixed(1) + '%)';
     };
     bar.sees = v => {
@@ -1207,7 +1208,9 @@ function face(options) {
           h('span', { class: 'ff-back', 'aria-hidden': 'true' })),
         h('div', { class: 'ml-identity' }, h('span', { class: 'ff-icon', 'aria-hidden': 'true' }, icon(grand ? 'keys' : 'audio', 23)),
           h('h2', null, text('title')), h('span', { class: 'ml-name' }, name)),
-        button('pl-b pl-q ml-reset', reset, icon('undo', 18), text('reset')), modes),
+        button('pl-b pl-q ml-reset', reset, icon('undo', 18), text('reset')),
+        h('a', { class: 'pl-b pl-q ml-sources', href: '#docs:sources/' + spec.id, title: t('synthbook-sources') }, t('synthbook-sources')),
+        modes),
       h('footer', { class: 'ml-listen' }, h('span', null, text('touch')), touch,
         button('lab-btn ml-hear', hear, icon('play', 18), hearLabel)),
       body, message));

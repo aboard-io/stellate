@@ -137,7 +137,7 @@ const WINDOWS = ['room', 'studio', 'chapter', 'shelf', 'video'].map(kind => ({ k
 const TO_SIDE = { kind: 'library', to: 'side' }, TO_SONG = { id: 'song', to: 'main' };
 const classic = {
   name: 'classic',
-  about: 'The browser at the left, the song as tracks, and under it the dock: a clip, the devices of a track, or the mixer.',
+  about: msg('surface-shell-classic'),
   area: ['bar bar', 'side main', 'side dock', 'side work'], columns: [252, '*'], rows: [HIGH, '*', TABS, 372],
   regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false }, dock: DOCK, work: { opened: true, drag: true, head: false } },
   layers: { room: { over: ['main', 'dock', 'work'], size: 'all' } },
@@ -146,7 +146,7 @@ const classic = {
 };
 /** the dock in all of the window: the mixer, most of the time */
 const tall = {
-  ...classic, name: 'tall', about: 'The dock in the whole window.',
+  ...classic, name: 'tall', about: msg('surface-shell-tall'),
   area: ['bar bar', 'side dock', 'side work'], rows: [HIGH, TABS, '*'],
   regions: { bar: BAR, side: SIDE, dock: DOCK, work: { shows: 'mix', head: false } },
   layers: { room: { over: ['dock', 'work'], size: 'all' } },
@@ -154,7 +154,7 @@ const tall = {
 };
 const phone = {
   name: 'phone',
-  about: 'One place at a time, by the tabs under the bar.',
+  about: msg('surface-shell-phone'),
   area: ['bar', 'dock', 'main'], columns: ['*'], rows: [HIGH, TABS + 6, '*'],
   regions: { bar: BAR, dock: DOCK, main: { shows: 'song', head: false } },
   layers: { room: { over: ['dock', 'main'], size: 'all', from: 'end' } },
@@ -169,7 +169,7 @@ const PANELS = { trans: [920, 232], tempo: [920, 232], feel: [920, 232],
   lines: [940, 408], chords: [900, 460], effects: [950, 446], sound: [960, 488] };
 const map = {
   name: 'map',
-  about: 'Everything on one map to zoom. What is opened grows from where it is.',
+  about: msg('surface-shell-map'),
   area: ['bar', 'main'], columns: ['*'], rows: [HIGH, '*'],
   regions: { bar: BAR, main: { shows: 'all', view: 'map' } },
   layers: { panel: { over: 'main', size: 'body', from: 'place', shade: true, outside: 'close', tabs: 'siblings' },

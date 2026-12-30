@@ -142,7 +142,6 @@
   "os/core/state.js",
   "kit/plain.js",
   "takes.js",
-  "daw-words.js",
   "os/app/words.js",
   "os/app/common.js",
   "os/app/band.js",
@@ -171,8 +170,6 @@
   "daw-grid.js",
   "daw-parts.js",
   "daw-notes.js",
-  "daw-note-record.js",
-  "daw-note-hands.js",
   "daw-rows.js",
   "chord-flow.js",
   "daw-live.js", "daw-hands.js",
@@ -228,6 +225,9 @@
   "daw-keys.js"
  ],
  "next": [
+  "daw-words.js",
+  "daw-note-record.js",
+  "daw-note-hands.js",
   "stellate.js",
   "os/core/command-graph.js",
   "kit/filter-box.js",

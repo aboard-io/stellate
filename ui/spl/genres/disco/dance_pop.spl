@@ -25,7 +25,7 @@ let genre = {
     kit: "Electronic kit, sampled", dark: 1, reverb: 20,
   },
   beat: {style: "machine"},
-  bass: {sound: "Digital bass, 4-op", player: "SYNTH BASS", effect: none},
+  bass: {sound: "Digital bass, 6-op", player: "SYNTH BASS", effect: none},
   chords: {
     sound: {"Poly synth": 3, "Bell piano, FM": 2}, player: "SYNTH", level: 2, pan: -12,
     chorus: 30, reverb: 22,

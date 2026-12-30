@@ -141,7 +141,13 @@
   .pl .ff :is(.pl-b, .ff-on, .ff-name, .pl-pick), .pl .ff .ff-seg button, .pl .fst :is(.pl-b, .ff-lamp, .fst-name) { min-height: var(--tap); min-width: var(--tap) }
 
 }
-@media (prefers-contrast: more) { .fs .fs-grid { stroke: #8c9395 } .ff-name > span:last-child { color: var(--pl-ink) } }
+@media (prefers-contrast: more) {
+  .fs .fs-grid { stroke: #8c9395 }
+  .ff-name > span:last-child { color: var(--pl-ink) }
+  :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-frame { stroke: #5c6b75 }
+  :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-grid { stroke: #adb7be }
+  :is(.ff-lab .ff-pic, .lab-pick-art) .fs text.lab-hdr { fill: #111 }
+}
 .ff-say { flex-wrap: wrap; gap: 6px 12px }
 .rg-way .ff-position { top: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; box-shadow: 0 0 0 1px #fff; background: var(--pl-ink); pointer-events: none }
 .ff-side, .ff-info { font-size: 14px; font-weight: 600; color: var(--pl-ink) }
@@ -187,7 +193,7 @@
 .ff-lab :is(.ff-info,.ff-warn)::before { content:"⚠"; font-size:18px }
 .ff-lab .lab { display:grid; min-width:0; grid-template-columns:31% minmax(0,1fr); flex:1; gap:12px; min-height:228px; grid-template-rows:minmax(0,1fr) }
 .ff-lab:not(.inside) .lab { flex:none; height:clamp(300px,48vh,558px) }
-.lab-view { position:relative; min-width:0; background:white; border-radius:6px; box-shadow:inset 0 0 0 1px var(--pl-line) }
+.lab-view { position:relative; min-width:0; background:#f7f9fa; border-radius:6px; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px #ccd5da }
 .ff-lab .lab-view > *, .ff-lab .ff-pic > .fs { position:absolute; inset:0; min-width:0; height:auto }
 .ff-lab .ff-pic:has(.lab-cue) { container:lab-picture / size }
 .ff-lab .lab-cue { display:none }
@@ -430,13 +436,41 @@
 .ff-lab .ff-pic .fs-grip[data-axis=y] { cursor:ns-resize }
 .ff-lab .ff-pic .fs-grip[data-axis=xy] { cursor:move }
 .ff-lab .fs-grip[hidden] { display:none }
-.ff-lab .ff-pic .fs text { font-size:12px; stroke-width:3px }
-.fs .lab-grip { fill:white; stroke:var(--f); stroke-width:3; stroke-linejoin:round }
-.fs .lab-live { stroke:var(--move); stroke-width:1.4 }
-.fs .lab-wall { stroke:#a26c00; stroke-width:2.5 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-field { fill:#ffffff; stroke:none }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-pane { fill:#f2f5f7; stroke:none }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-frame { fill:none; stroke:#b5c1c9; stroke-width:1; shape-rendering:crispEdges }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-grid { stroke:#e2e8ec; stroke-width:1; stroke-dasharray:none }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-minor { stroke:#eef2f5; stroke-width:1; stroke-dasharray:none }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-zero { stroke:#9aa8b2; stroke-width:1; stroke-dasharray:none }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-tick { stroke:#8f9ea8; stroke-width:1 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-meter-bg { fill:#e3e8ec; stroke:none }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-gr { stroke:#c94a1c; stroke-width:1.25 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-ceil { stroke:#c94a1c; stroke-width:1.2; stroke-dasharray:3 2.5 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-in { stroke:#8c98a1; stroke-width:1.15 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-out { stroke-width:1.85 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-out.thin { stroke-width:1.15 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-out.fat { stroke-width:3.2 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-rule { stroke-width:1.05; stroke-opacity:.48 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-limit { stroke:#34434e; stroke-width:1.15; stroke-dasharray:4 3 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-note { stroke:#cfd8de; stroke-width:1 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-input-note { stroke:#64727c; stroke-width:1.15; stroke-dasharray:3 3 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-wall { stroke:#b56c08; stroke-width:1.8 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-live { stroke:var(--move); stroke-width:1.35 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs-small .fs-out { stroke-width:1.8 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs-small .fs-out.thin { stroke-width:1.1 }
+.ff-lab .ff-pic .fs text { font:500 10px ui-monospace,"SF Mono",Menlo,Consolas,monospace; fill:#55646f; letter-spacing:.01em; paint-order:stroke; stroke:#f7f9fa; stroke-width:2.5px; stroke-linejoin:round }
+.ff-lab .ff-pic .fs text.lab-hdr { font-size:9.5px; font-weight:700; letter-spacing:.08em; fill:#374650 }
+.ff-lab .ff-pic .fs text.lab-read { font-size:9.5px; font-weight:600; fill:var(--f) }
+.ff-lab .ff-pic .fs text.lab-tag { font-size:8.5px; font-weight:600; letter-spacing:.05em; fill:#697883 }
+.ff-lab .ff-pic .fs text.lab-tag-hot { font-size:8.5px; font-weight:700; letter-spacing:.05em; fill:#b84218 }
+.ff-lab .ff-pic .fs text.lab-micro { font-size:8px; font-weight:600; letter-spacing:.04em; fill:#75848f }
+.fs .lab-grip { fill:#ffffff; stroke:var(--f); stroke-width:1.85; stroke-linejoin:miter; filter:drop-shadow(0 1px 2px rgba(20,32,40,.22)) }
+.fs .lab-live { stroke:var(--move); stroke-width:1.35 }
+.fs .lab-wall { stroke:#b56c08; stroke-width:1.8 }
 .ff-lab .ff-pic .lab-piece { pointer-events:visiblePainted; cursor:pointer }
 .ff-lab .ff-pic .lab-piece.chosen { filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--f) 25%,transparent)) }
 .ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) { --f:#d04d0c; filter:drop-shadow(0 0 2px #e49c53) }
+.ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) .lab-grip { fill:#fff7f2 }
 .ff-lab .ff-pic .lab-lit .lab-wall { stroke:#d04d0c }
 .ff-lab .lab-bank:has(.lab-tabs [aria-pressed=true],.lab-taps [aria-current=true]) [data-lab-setting].lab-chosen {
   outline:1.5px solid var(--f); outline-offset:-1.5px; border-radius:6px

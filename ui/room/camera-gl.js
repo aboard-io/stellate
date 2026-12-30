@@ -23,6 +23,9 @@ root.S88RoomCamera.gl = gl => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.colour, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, where, gl.TEXTURE_2D, t.depth, 0); kept.set(key, t); return t;
   };
   const drop = t => { gl.deleteTexture(t.colour); gl.deleteTexture(t.depth); gl.deleteFramebuffer(t.fb); };
+  const release = () => { for (const t of kept.values()) drop(t); kept.clear(); };
+  const onVisibility = () => { if (typeof document !== 'undefined' && document.hidden) release(); };
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', onVisibility);
   return {
     /** a camera's picture, w by h at the foot of the canvas. eye: one of snapshot.cameras. Drawn half as fine again, for its edges; a monitor's own small ones as they are */
     take(room, snapshot, eye, w, h, fine = 1.5) {
@@ -31,7 +34,11 @@ root.S88RoomCamera.gl = gl => {
       gl.uniform4f(u.lens, seen.near, seen.end, seen.far * eye.focus, eye.open * 1.3); gl.uniform2f(u.px, h / w, 1); gl.uniform1f(u.light, eye.light); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
       for (const i of [1, 0]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); } gl.enable(gl.DEPTH_TEST);
     },
-    end() { for (const t of kept.values()) drop(t); kept.clear(); gl.deleteProgram(p); gl.deleteVertexArray(empty); },
+    release,
+    end() {
+      if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') document.removeEventListener('visibilitychange', onVisibility);
+      release(); gl.deleteProgram(p); gl.deleteVertexArray(empty);
+    },
   };
 };
 })(window);

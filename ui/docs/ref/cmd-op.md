@@ -5,7 +5,7 @@
 
 A sound has four operators, A to D. Each one is a source: a wave, a recording, a voice, a modeled instrument, or a whole FM voice. These commands choose what an operator is and set its values.
 
-The commands act on the selected sound: the sound of the selected track, or the selected pad when the track is in DRUMS. Use `track.select` first. The algorithm, which `sound.algo` sets, decides which operators are heard and which ones bend another.
+The commands act on the selected sound: the sound of the selected track, or the selected pad when the track is in DRUMS. Use `track.select` first. The algorithm saved with a patch, described in [Operator algorithms](ref-algorithms.md), decides which operators are heard and which ones bend another.
 
 The commands that start with `fm` work on an operator that holds a complete FM voice of six operators (`"FM6"`) or four (`"FM4"`). They also keep a bank of 32 voices beside the song. The commands that start with `cube` work on an operator that reads a cube of waves.
 
@@ -32,7 +32,6 @@ Table: Commands on this page
 | [`op.keep`](#op-keep) | Saves an operator in the library as an operator sound of your own. |
 | [`op.kind`](#op-kind) | Chooses what an operator is. |
 | [`op.live`](#op-live) | Switches an operator between its voice design and the waves printed from it. |
-| [`op.model`](#op-model) | Sets what a modeled operator plays: the cores it is made of, its program and its recording. |
 | [`op.modular`](#op-modular) | Turns an operator into a modular synth: it builds one of the ready racks, prints its waves and plays the rack itself on each note. |
 | [`op.morph`](#op-morph) | Turns the AUTOMORPH of a TABLE operator on or off. |
 | [`op.partial`](#op-partial) | Sets how loud one partial of a drawn additive sound is. |
@@ -515,7 +514,7 @@ op.kind operator=1 type="PLUCK"
 song.tracks[2].patch.ops[1].type: was "OFF", now "PLUCK"
 ```
 
-See also: [`op.value`](cmd-op.md#op-value), [`sound.algo`](cmd-sound.md#sound-algo), [`op.init`](cmd-op.md#op-init), [`op.shape`](cmd-op.md#op-shape).
+See also: [`op.value`](cmd-op.md#op-value), [`op.init`](cmd-op.md#op-init), [`op.shape`](cmd-op.md#op-shape).
 
 ## op.live
 
@@ -546,40 +545,6 @@ song.tracks[2].patch.ops[0].live: was 1, now 0
 ```
 
 See also: [`op.modular`](cmd-op.md#op-modular).
-
-## op.model
-
-```text
-op.model operator=WHOLE [set=MAP] [model=MAP]
-```
-
-Sets what a modeled operator plays: the cores it is made of, its program and its recording.
-
-Table: Arguments of op.model
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `set` | map | No |  |  | The settings of its model to change, by name, such as `program`. The others stay. |
-| `model` | map | No |  |  | The whole model, as the patch holds it. It is used in place of the one there is. |
-
-Needs: an operator of the kind BUILT with a model, or a whole model given in `inst`. Changes: the model of the operator.
-
-Errors: `op.model REFUSED` when the operator has no model and `inst` is not given.
-
-```spl alone
-track.select track=2
-op.put operator=0 settings={type: "BUILT", level: 90}
-op.model operator=0 model={parts: [{id: "dd", kind: "ddsp", set: {program: 132, morphTarget: 132}}]}
-op.model operator=0 set={program: 133}
-say song.tracks[2].patch.ops[0].inst.parts[0].set
-```
-
-```result
-{program: 133, morphTarget: 132}
-```
-
-See also: [`op.put`](cmd-op.md#op-put), [`op.point`](cmd-op.md#op-point).
 
 ## op.modular
 
@@ -737,7 +702,7 @@ say song.tracks[2].patch.ops[1].level
 80
 ```
 
-See also: [`op.model`](cmd-op.md#op-model), [`sound.put`](cmd-sound.md#sound-put).
+See also: [`sound.put`](cmd-sound.md#sound-put).
 
 ## op.rackKnob
 
@@ -976,7 +941,7 @@ op.trick operator=1 key="sync" value=1
 song.tracks[2].patch.ops[1].sync: added 1
 ```
 
-See also: [`drv.row.flag`](cmd-chip.md#drv-row-flag), [`sound.algo`](cmd-sound.md#sound-algo).
+See also: [`drv.row.flag`](cmd-chip.md#drv-row-flag).
 
 ## op.value
 

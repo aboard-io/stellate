@@ -18,6 +18,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const UI = path.join(ROOT, 'ui');
 
 // Helper: build a valid binary tap packet matching TapBank::packOne layout (24-byte aligned header)
+/** @param {Array<{ id: number, kind: number, bands?: number, fresh?: boolean, hasKey?: boolean, count: number, at?: number, values: number[], hits?: Array<{ at: number, level: number }> }>} records */
 function buildPacket(records) {
   let total = 0;
   for (const r of records) {
@@ -68,26 +69,26 @@ function makeMockWasm() {
   let lastTapPtr = 0;
   let stepAt = 0;
 
-  const writeStr = (s, at = 0) => { // (a status has one place, so that however many there are they do not fill the memory)
+  const writeStr = (/** @type {string} */ s, at = 0) => { // (a status has one place, so that however many there are they do not fill the memory)
     const b = Buffer.from(s + '\0', 'utf8');
     const p = at || heapPtr; if (!at) heapPtr = (heapPtr + b.length + 7) & ~7;
     HEAPU8.set(b, p);
     return p;
   };
-  const readStr = p => {
+  const readStr = (/** @type {number} */ p) => {
     let e = p; while (HEAPU8[e] !== 0) ++e;
     return Buffer.from(HEAPU8.subarray(p, e)).toString('utf8');
   };
 
   return {
     HEAPU8, HEAP32, HEAPF32,
-    lengthBytesUTF8: s => Buffer.byteLength(s, 'utf8'),
-    stringToUTF8: (s, p, max) => { const b = Buffer.from(s, 'utf8'); const n = Math.min(b.length, max - 1); HEAPU8.set(b.subarray(0, n), p); HEAPU8[p + n] = 0; },
+    lengthBytesUTF8: (/** @type {string} */ s) => Buffer.byteLength(s, 'utf8'),
+    stringToUTF8: (/** @type {string} */ s, /** @type {number} */ p, /** @type {number} */ max) => { const b = Buffer.from(s, 'utf8'); const n = Math.min(b.length, max - 1); HEAPU8.set(b.subarray(0, n), p); HEAPU8[p + n] = 0; },
     UTF8ToString: readStr,
-    _malloc: n => { const p = heapPtr; heapPtr = (heapPtr + n + 7) & ~7; return p; },
+    _malloc: (/** @type {number} */ n) => { const p = heapPtr; heapPtr = (heapPtr + n + 7) & ~7; return p; },
     _free: () => {},
     _s88_init: () => {},
-    _s88_call: (a, b) => {
+    _s88_call: (/** @type {number} */ a, /** @type {number} */ _b) => {
       const cmd = readStr(a);
       if (cmd === 'settings') return writeStr(JSON.stringify({ mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000, songVersion: 5, pdc: true }));
       if (cmd === 'getSong') return writeStr(JSON.stringify({ version: 4, bpm: 120, nTracks: 4, tracks: Array.from({ length: 4 }, (_, i) => ({ id: i, name: 'T' + i, cur: 0, patterns: [{}], inserts: [] })), fx: [] }));
@@ -98,13 +99,13 @@ function makeMockWasm() {
     _s88_out_left: () => 512,
     _s88_out_right: () => 1024,
     _s88_status: () => writeStr(JSON.stringify({ meters: [0, 0, 0, 0, 0], activity: [[0], [0], [0], [0]], pool: [0, 0, 0, 0], transport: { playing: true, posSteps: stepAt, bar: 0, bpm: 120 }, speechNow: { f1: 500, f2: 1500, k: '', word: '', t: -1 }, playStep: [0, 0, 0, 0], cur: [0, 0, 0, 0], queued: [-1, -1, -1, -1], songVersion: 1, samplesVersion: 1 }), (1 << 20) - 4096),
-    _s88_tap_watch: (pk, idx, slot, kd) => {
+    _s88_tap_watch: (/** @type {number} */ pk, /** @type {number} */ idx, /** @type {number} */ slot, /** @type {number} */ kd) => {
       if (slots.size >= 8) { lastErr = 'At most eight taps can be watched at once.'; return -1; }
       let id = 0; while (slots.has(id)) ++id;
       slots.set(id, { id, pk, idx, slot, kd });
       return id;
     },
-    _s88_tap_stop: id => (slots.delete(id) ? 1 : 0),
+    _s88_tap_stop: (/** @type {number} */ id) => (slots.delete(id) ? 1 : 0),
     _s88_tap_stop_all: () => { slots.clear(); },
     _s88_tap_active: () => slots.size,
     _s88_tap_error: () => writeStr(lastErr),

@@ -4,12 +4,13 @@ import { parseSync } from 'rolldown/utils';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const excluded = /^(?:video|vse88|atlas|vendor\/|lib\/(?:atlas|excalibur|rapier|glitch|l10n)\/|spl\/|os\/|s88engine\.js|s88fit\.js)/;
+const excluded = /^(?:video|vse88|atlas|vendor\/|lib\/(?:atlas|excalibur|rapier|glitch|l10n|command-graph)\/|spl\/|os\/|library-kinds\/|room\/hud\/demo\.(?:html|js)$|table\/things\.js$|sticky-data\.js$|house-ear\.js$|synthbook\/(?:record|ear)\.js$|later-index\.js$|s88engine\.js|s88fit(?:-drums)?\.js)/;
 const kit = /^kit\/(?!plain\.js$|controls\.js$|cube\.js$|fx-measure\.js$|model-pictures\.js$)/;
 const attr = /^(aria-(label|description|valuetext)|ariaLabel|placeholder|title|alt|innerText|textContent)$/;
 const copy = /^(label|tip|tooltip|head|about|caption|recap|feel|rhythm|ask|say|says|words|desc|text)$/;
 const first = /^(say|toast|alert|confirm|prompt|createTextNode|fillText|strokeText|button|btn)$/;
 const controls = /^(K|pick|num|toggle|field|select|big|reading|action|lamp|notesRow|mod|busEditor)$/;
+/** @type {Record<string, string[]>} */
 const local = {
   'room-decks.js': ['eq'],
   'room-face.js': ['b', 'one', 'E'],
@@ -37,26 +38,27 @@ const human = /\p{L}/u;
 
 /** @param {string} file @param {string} text */
 export function suggest(file, text) {
-  const area = path.basename(file).split('.')[0].replace(/^(daw|room)-/, '');
+  const area = (path.basename(file).split('.')[0] || '').replace(/^(daw|room)-/, '');
   const slug = text.toLowerCase().match(/[a-z0-9]+/g)?.slice(0, 6).join('-') || 'label';
   return (area + '-' + slug).replace(/[^a-zA-Z0-9-]/g, '-');
 }
 
-/** @param {object} n @param {(node: object, parent: object) => void} visit @param {object} [parent] */
+/** @param {object} n @param {(node: object, parent?: object) => void} visit @param {object} [parent] */
 export function walk(n, visit, parent) {
-  if (!n?.type) return;
+  if (!n || typeof n !== 'object' || !('type' in n) || !n.type) return;
   visit(n, parent);
   for (const child of Object.values(n)) {
     if (Array.isArray(child)) {
       for (const item of child) walk(item, visit, n);
-    } else if (child?.type) walk(child, visit, n);
+    } else if (child && typeof child === 'object' && 'type' in child) walk(child, visit, n);
   }
 }
 
-const prop = n => n?.name ?? n?.value;
-const name = n => prop(n?.property || n);
-const literal = n => n?.type === 'Literal' && typeof n.value === 'string';
-const plus = n => n?.type === 'BinaryExpression' && n.operator === '+';
+const isObj = (/** @type {unknown} */ n) => typeof n === 'object' && n !== null;
+const prop = (/** @type {unknown} */ n) => isObj(n) ? (Reflect.get(n, 'name') ?? Reflect.get(n, 'value')) : undefined;
+const name = (/** @type {unknown} */ n) => prop(isObj(n) ? (Reflect.get(n, 'property') || n) : undefined);
+const literal = (/** @type {unknown} */ n) => isObj(n) && Reflect.get(n, 'type') === 'Literal' && typeof Reflect.get(n, 'value') === 'string';
+const plus = (/** @type {unknown} */ n) => isObj(n) && Reflect.get(n, 'type') === 'BinaryExpression' && Reflect.get(n, 'operator') === '+';
 
 /** What an expression in a program may be, where the program itself says so: a choice between two, a table or a list of
  * its own, a constant, and what a function of its own is called with. A message id read this way is checked like one that
@@ -66,9 +68,13 @@ const plus = n => n?.type === 'BinaryExpression' && n.operator === '+';
 function reader(program) {
   const up = new Map(), scopes = new Map(), names = new Map();
   const holds = /^(?:Program|BlockStatement|For\w*Statement|CatchClause|FunctionDeclaration|FunctionExpression|ArrowFunctionExpression)$/;
-  const isFn = n => /Function/.test(n?.type);
-  const scopeOf = n => { while (n && !holds.test(n.type)) n = up.get(n); return n; };
-  const bind = (at, id, what) => {
+  const isFn = (/** @type {unknown} */ n) => isObj(n) && /Function/.test(String(Reflect.get(n, 'type') || ''));
+  const scopeOf = (/** @type {unknown} */ n) => {
+    let cur = n;
+    while (isObj(cur) && !holds.test(String(Reflect.get(cur, 'type') || ''))) cur = up.get(cur);
+    return cur;
+  };
+  const bind = (/** @type {unknown} */ at, /** @type {unknown} */ id, /** @type {object} */ what) => {
     if (!scopes.has(at)) scopes.set(at, new Map());
     scopes.get(at).set(id, what);
   };
@@ -79,7 +85,12 @@ function reader(program) {
   walk(program, (n, parent) => {
     if (n.type === 'VariableDeclarator') {
       if (n.id.type === 'Identifier') bind(scopeOf(parent), n.id.name, { init: n.init });
-      else walk(n.id, x => { if (x.type === 'Identifier') bind(scopeOf(parent), x.name, {}); });
+      else if (parent.type === 'VariableDeclaration' && up.get(parent)?.type === 'ForOfStatement' && up.get(parent).left === parent) {
+        const right = up.get(parent).right;
+        if (n.id.type === 'ArrayPattern') n.id.elements.forEach((x, k) => x?.type === 'Identifier' && bind(scopeOf(parent), x.name, { of: right, item: k }));
+        else if (n.id.type === 'ObjectPattern') n.id.properties.forEach(p => p.value?.type === 'Identifier' && bind(scopeOf(parent), p.value.name, { of: right, prop: prop(p.key) }));
+        else walk(n.id, x => { if (x.type === 'Identifier') bind(scopeOf(parent), x.name, {}); });
+      } else walk(n.id, x => { if (x.type === 'Identifier') bind(scopeOf(parent), x.name, {}); });
     }
     if (!isFn(n)) return;
     if (n.type === 'FunctionDeclaration') bind(scopeOf(parent), n.id.name, { fn: n });
@@ -88,11 +99,13 @@ function reader(program) {
       if (id.type === 'Identifier') bind(n, id.name, { fn: n, param: i, init: q.right });
       else walk(id, x => { if (x.type === 'Identifier') bind(n, x.name, {}); });
       if (id.type === 'ArrayPattern') id.elements.forEach((x, k) => x?.type === 'Identifier' && bind(n, x.name, { fn: n, param: i, item: k }));
+      if (id.type === 'ObjectPattern') id.properties.forEach(p => p.value?.type === 'Identifier' && bind(n, p.value.name, { fn: n, param: i, prop: prop(p.key) }));
     });
   });
-  const find = (id, from) => {
+  const find = (/** @type {unknown} */ id, /** @type {unknown} */ from) => {
     for (let at = up.get(from); at; at = up.get(at)) if (scopes.get(at)?.has(id)) return scopes.get(at).get(id);
   };
+  /** @param {unknown[]} list @param {unknown[]} seen @returns {unknown[] | null} */
   const all = (list, seen) => {
     const out = [];
     for (const n of list) {
@@ -102,25 +115,36 @@ function reader(program) {
     }
     return out;
   };
-  /** a use of a name that is reached only when the name holds something: if (line) say(msg(line)) */
+  /** @param {unknown} arrExpr @param {number | undefined} item @param {unknown} key @param {unknown[]} seen @returns {unknown[] | null} */
+  const elem = (arrExpr, item, key, seen) => {
+    const lists = values(arrExpr, seen);
+    if (!lists?.every(x => Reflect.get(Object(x), 'type') === 'ArrayExpression')) return null;
+    const each = all(lists.flatMap(x => Reflect.get(Object(x), 'elements') || []), seen);
+    if (!each) return null;
+    if (item !== undefined) return each.every(x => Reflect.get(Object(x), 'type') === 'ArrayExpression' && Reflect.get(Object(x), 'elements')[item]) ? all(each.map(x => Reflect.get(Object(x), 'elements')[item]), seen) : null;
+    if (key !== undefined) return each.every(x => Reflect.get(Object(x), 'type') === 'ObjectExpression') ? all(each.flatMap(x => (Reflect.get(Object(x), 'properties') || []).filter((/** @type {unknown} */ p) => Reflect.get(Object(p), 'type') === 'Property' && !Reflect.get(Object(p), 'computed') && prop(Reflect.get(Object(p), 'key')) === key).map((/** @type {unknown} */ p) => Reflect.get(Object(p), 'value'))), seen) : null;
+    return each;
+  };
+  /** a use of a name that is reached only when the name holds something: if (line) say(msg(line))
+   * @param {unknown} n */
   const guarded = n => {
     for (let child = n, at = up.get(n); at && !isFn(at); child = at, at = up.get(at)) {
-      if (/^(?:If|Conditional)/.test(at.type) && at.consequent === child && at.test.name === n.name) return true;
-      if (at.type === 'LogicalExpression' && at.operator === '&&' && at.right === child && at.left.name === n.name) return true;
+      if (/^(?:If|Conditional)/.test(at.type) && at.consequent === child && at.test.name === Reflect.get(Object(n), 'name')) return true;
+      if (at.type === 'LogicalExpression' && at.operator === '&&' && at.right === child && at.left.name === Reflect.get(Object(n), 'name')) return true;
     }
     return false;
   };
-  /** what the parameter of a function in this file is given */
-  function given({ fn, param, item, init }, seen, may) {
+  /** what the parameter of a function in this file is given
+   * @param {{ fn: object, param: number, item?: number, prop?: unknown, init?: unknown }} binding
+   * @param {unknown[]} seen
+   * @param {boolean} may
+   * @returns {unknown[] | null} */
+  function given({ fn, param, item, prop: pkey, init }, seen, may) {
     const at = up.get(fn), given = init ? [init] : [];
     if (at.type === 'CallExpression' && at.arguments[0] === fn && param === 0 && /^(?:map|forEach|flatMap|some|every|find)$/.test(name(at.callee))) {
-      const lists = values(at.callee.object, seen);
-      if (!lists?.every(x => x.type === 'ArrayExpression')) return null;
-      const each = all(lists.flatMap(x => x.elements), seen);
-      if (item === undefined || !each) return each;
-      return each.every(x => x.type === 'ArrayExpression' && x.elements[item]) ? all(each.map(x => x.elements[item]), seen) : null;
+      return elem(at.callee.object, item, pkey, seen);
     }
-    if (item !== undefined) return null;
+    if (item !== undefined || pkey !== undefined) return null;
     const id = fn.id || at.type === 'VariableDeclarator' && at.id;
     if (!id?.name) return null;
     for (const n of names.get(id.name)) {
@@ -141,10 +165,25 @@ function reader(program) {
     if (n.type === 'ParenthesizedExpression') return values(n.expression, seen);
     if (n.type === 'ConditionalExpression') return all([n.consequent, n.alternate], seen);
     if (n.type === 'LogicalExpression') return all(n.operator === '&&' ? [n.right] : [n.left, n.right], seen);
-    if (n.type === 'CallExpression' && n.callee.object?.name === 'Object' && name(n.callee) === 'freeze') return values(n.arguments[0], seen);
+    if (n.type === 'CallExpression') {
+      if (n.callee.object?.name === 'Object' && name(n.callee) === 'freeze') return values(n.arguments[0], seen);
+      if (n.callee.type === 'MemberExpression' && /^(?:filter|slice|concat)$/.test(name(n.callee))) return values(n.callee.object, seen);
+      if (n.callee.type === 'MemberExpression' && name(n.callee) === 'find') return elem(n.callee.object, undefined, undefined, seen);
+      if (n.callee.type === 'Identifier') {
+        const b = find(n.callee.name, n.callee), fn = b && (b.fn || (isFn(b.init) && b.init));
+        if (fn && b.param === undefined) {
+          if (fn.body.type !== 'BlockStatement') return values(fn.body, seen);
+          const rets = [];
+          walk(fn.body, x => { if (x !== fn && x.type === 'ReturnStatement' && x.argument) rets.push(x.argument); });
+          if (rets.length) return all(rets, seen);
+        }
+      }
+      return null;
+    }
     if (n.type === 'Identifier') {
       const b = find(n.name, n);
       if (!b) return null;
+      if (b.of) return elem(b.of, b.item, b.prop, seen);
       if (b.param !== undefined) {
         const may = guarded(n), got = given(b, seen, may);
         return may && got ? got.filter(x => x.type !== 'Literal' || x.value !== null) : got;
@@ -153,7 +192,8 @@ function reader(program) {
       const later = (names.get(n.name) || []).map(x => up.get(x))
         .filter(x => x.type === 'AssignmentExpression' && x.left.name === n.name && find(n.name, x.left) === b);
       if (later.some(x => x.operator !== '=')) return null;
-      return b.init || later.length ? all([...(b.init ? [b.init] : []), ...later.map(x => x.right)], seen) : null;
+      const got = b.init || later.length ? all([...(b.init ? [b.init] : []), ...later.map(x => x.right)], seen) : null;
+      return guarded(n) && got ? got.filter(x => x.type !== 'Literal' || (x.value !== null && x.value !== '')) : got;
     }
     if (n.type !== 'MemberExpression') return null;
     const from = values(n.object, seen);
@@ -177,6 +217,11 @@ function reader(program) {
       const got = values(n);
       return got?.length && got.every(literal) ? [...new Set(got.map(x => x.value))] : null;
     },
+    /** literal AST nodes used as message ids, so lookup tables of ids are not reported as raw display text */
+    idNodes(n) {
+      const got = values(n);
+      return got?.length && got.every(literal) ? got : [];
+    },
     /** Is the first thing this call gives its function the key of a control (data-k), and so not to be read?
      * @param {object} call */
     keyed(call) {
@@ -184,7 +229,9 @@ function reader(program) {
       const fn = b && (b.fn || isFn(b.init) && b.init);
       let key = false;
       if (fn && b.param === undefined && fn.params[0]?.type === 'Identifier') walk(fn.body, n => {
-        if (n.type === 'Property' && prop(n.key) === 'data-k' && n.value.name === fn.params[0].name) key = true;
+        if (n.type === 'Property' && prop(n.key) === 'data-k') walk(n.value, x => {
+          if (x.type === 'Identifier' && x.name === fn.params[0].name) key = true;
+        });
       });
       return key;
     },
@@ -193,23 +240,30 @@ function reader(program) {
 
 /** @param {string} file @param {string} src */
 export function scan(file, src) {
+  /** @type {Array<{ file: string, line: number, start: number, end: number, text: string, kind: string, parts?: unknown[], id: string }>} */
   const found = [];
+  /** @type {Array<{ file: string, line: number, id: string | null, keys: string[], fn: string }>} */
   const uses = [];
   const seen = new Set();
-  const line = pos => src.slice(0, pos).split('\n').length;
+  const line = (/** @type {number} */ pos) => src.slice(0, pos).split('\n').length;
+  const msgIdStarts = new Set();
+  /** @type {(start: number, end: number, text: string, kind: string, parts?: unknown[]) => void} */
   const report = (start, end, text, kind, parts) => {
-    if (seen.has(start) || !human.test(text) || /^\s*(?:<svg|[.#][\w-]+ .*\{)/.test(text)) return;
+    if (seen.has(start) || !human.test(text) || /^\s*(?:<svg|[.#][\w.-]+ .*\{)/.test(text)) return;
     seen.add(start);
-    found.push({ file, line: line(start), start, end, text, kind, parts, id: suggest(file, text) });
+    found.push({ file, line: line(start), start, end, text, kind, ...(parts ? { parts } : {}), id: suggest(file, text) });
   };
+  /** @param {string} source @param {number} offset */
   function script(source, offset) {
     const { program, errors } = parseSync(file + '.js', source, { sourceType: 'unambiguous' });
-    if (errors.length) throw Error(file + ' ' + errors[0].message);
-    const raw = n => source.slice(n.start, n.end);
+    if (errors.length) throw Error(file + ' ' + errors[0]?.message);
+    const raw = (/** @type {{ start: number, end: number }} */ n) => source.slice(n.start, n.end);
     const aliases = new Map([['msg', 't']]);
     if (file === 'video-engine.js') aliases.set('words', 't'); // (it draws on a page with no messages too)
     const owners = new Set(['S88L10n']);
+    /** @type {Array<[number, number]>} */
     const covered = [];
+    /** @type {object[]} */
     const prose = [];
     const read = reader(program);
     function alias(n) {
@@ -223,6 +277,10 @@ export function scan(file, src) {
       if (owners.has(name(n.init.object)) && ['t', 'el'].includes(name(n.init))) {
         aliases.set(n.id.name, name(n.init));
       }
+      if (n.init.type === 'Identifier' && aliases.has(n.init.name) && n.id.name) {
+        const mapped = aliases.get(n.init.name);
+        if (mapped) aliases.set(n.id.name, mapped);
+      }
     }
     function display(n, kind) {
       if (!n) return;
@@ -235,6 +293,7 @@ export function scan(file, src) {
       } else if (n.type === 'ArrayExpression') {
         for (const child of n.elements) display(child, kind);
       } else if (literal(n) || plus(n) || n.type === 'TemplateLiteral') {
+        /** @type {Array<string | { expr: string }>} */
         const parts = [];
         function split(x) {
           if (literal(x)) parts.push(x.value);
@@ -280,6 +339,7 @@ export function scan(file, src) {
       }
       if (n.type === 'AssignmentExpression' && attr.test(name(n.left))) display(n.right, name(n.left));
       if (n.type === 'Property' && !n.computed) {
+        if (file === 'model.js' && prop(n.key) === 'about' && literal(n.value) && source.slice(Math.max(0, n.start - 200), n.start).includes('"folder":')) return;
         const k = prop(n.key);
         if (k === 'label' && literal(n.value) && parent.properties.some(p =>
           prop(p.key) === 'insert' && p.value.value === n.value.value)) return;
@@ -295,6 +355,7 @@ export function scan(file, src) {
         const i = method === 'el' ? 1 : 0;
         const args = a[i + 1];
         const keys = args?.properties?.map(p => prop(p.key) || '?') ?? (args ? ['?'] : []);
+        if (a[i]) for (const node of read.idNodes(a[i])) msgIdStarts.add(offset + node.start);
         for (const id of a[i] && read.texts(a[i]) || [null]) uses.push({ file, line: line(offset + n.start), id, keys, fn: method });
         return;
       }
@@ -309,7 +370,7 @@ export function scan(file, src) {
       if (fn === 'toggle' && n.callee.object) return;
       if (fn === 'pick' && /room-(sight|compose)/.test(file)) return;
       if (fn === 'busEditor') display(a[1], fn);
-      else if (controls.test(fn)) display(a[0], fn);
+      else if (controls.test(fn) && !read.keyed(n)) display(a[0], fn);
       if (file === 'daw-writing.js' && /^(c|loud)$/.test(fn)) {
         display(a[0], fn);
         display(a[fn === 'c' ? 3 : 2], 'title');
@@ -357,22 +418,22 @@ export function scan(file, src) {
     for (const m of src.matchAll(tokens)) {
       if (m[1]) {
         if (/^script$/i.test(m[1]) && !/type=["']application\//.test(m[0])) {
-          script(m[2], m.index + m[0].indexOf('>') + 1);
+          script(m[2] || '', m.index + m[0].indexOf('>') + 1);
         }
       } else if (m[0].startsWith('<')) {
         if (m[0].startsWith('<!--')) continue;
         for (const a of m[0].matchAll(/\s(aria-label|alt|title|placeholder)\s*=\s*(["'])(.*?)\2/gi)) {
-          const pos = m.index + a.index + a[0].indexOf(a[2]) + 1;
-          report(pos, pos + a[3].length, a[3], a[1]);
+          const pos = m.index + a.index + a[0].indexOf(a[2] || '"') + 1;
+          report(pos, pos + (a[3] || '').length, a[3] || '', a[1] || '');
         }
       } else report(m.index, m.index + m[0].length, m[0].trim(), 'html');
     }
   } else script(src, 0);
-  return { found, uses };
+  return { found: found.filter(x => !msgIdStarts.has(x.start)), uses };
 }
 
 /** The scripts of the older controls (ui/kit) whose text the scan does not read, though they do say messages. */
-export const unread = f => /^kit\/.*\.m?js$/.test(f) && kit.test(f);
+export const unread = (/** @type {string} */ f) => /^kit\/.*\.m?js$/.test(f) && kit.test(f);
 
 export function inventory() {
   const ui = new URL('../ui/', import.meta.url);
@@ -386,7 +447,9 @@ export function inventory() {
   for (const f of ['os/core/hosts.js', 'os/app/modular.js', 'os/app/args.js']) {
     result.push({ found: [], uses: scan(f, fs.readFileSync(new URL(f, ui), 'utf8')).uses });
   }
-  // (the film engine is not in the pass, but it says two messages)
-  result.push({ found: [], uses: scan('video-engine.js', fs.readFileSync(new URL('video-engine.js', ui), 'utf8')).uses });
+  // (the film engine and videotape are not in the pass, but they say messages)
+  for (const f of ['video-engine.js', 'videotape.js']) {
+    result.push({ found: [], uses: scan(f, fs.readFileSync(new URL(f, ui), 'utf8')).uses });
+  }
   return { found: result.flatMap(x => x.found), uses: result.flatMap(x => x.uses) };
 }

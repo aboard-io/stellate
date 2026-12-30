@@ -118,4 +118,5 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 Recordings, sample banks, voice data, classical scores, photos, and archive film clips carry their own notices.
 
 - [Sound, score, and picture credits](../CREDITS.txt): sources and terms for samples, voices, scores, photos, and film clips.
+- [Score credits](../../docs/SCORE-CREDITS.md): editions, transcribers, sources, and terms for each score.
 - [Full license texts](../licenses.txt): verbatim license text for every open source component shipped in the page.

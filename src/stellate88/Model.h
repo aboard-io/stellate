@@ -1128,6 +1128,39 @@ struct Track {
     float cueSend[kMaxCueBuses] = { 0.f, 0.f };
     // Optional hosted external instrument descriptor (CLAP/AU/VST3 + Auto-Freeze fallback)
     std::shared_ptr<PluginSlotSpec> extInst;
+    // Sample-accurate automation lanes targeting plugin:<slot>:<paramId> or plugin:<slot>:macro:<0..7>.
+    struct ExtAutoPoint { double bar = 0.0; float val = 0.f; uint8_t curve = 0; };
+    struct ExtAutoLane {
+        int slot = 0;
+        bool isMacro = false;
+        uint32_t paramId = 0; // or macro index 0..7 when isMacro is true
+        float lo = 0.f, hi = 1.f;
+        std::vector<ExtAutoPoint> points;
+        float eval(double bar) const {
+            if (points.empty()) return lo;
+            if (bar <= points.front().bar) return lo + (hi - lo) * points.front().val;
+            for (size_t i = 1; i < points.size(); ++i) {
+                if (bar <= points[i].bar) {
+                    const auto& a = points[i - 1];
+                    const auto& b = points[i];
+                    const double span = std::max(1e-6, b.bar - a.bar);
+                    const float t = float(std::clamp((bar - a.bar) / span, 0.0, 1.0));
+                    float k = t;
+                    switch (a.curve) {
+                    case 1: k = t * t * t; break;
+                    case 2: { const float u = 1.f - t; k = 1.f - u * u * u; break; }
+                    case 3: k = t * t * (3.f - 2.f * t); break;
+                    case 4: k = 0.f; break;
+                    default: break;
+                    }
+                    const float h = std::clamp(a.val + (b.val - a.val) * k, 0.f, 1.f);
+                    return lo + (hi - lo) * h;
+                }
+            }
+            return lo + (hi - lo) * points.back().val;
+        }
+    };
+    std::vector<ExtAutoLane> extAutos;
 };
 // a POLY track played PARAPHONIC (section 65): its keys through one filter, one amp envelope, one VCA
 inline bool paraOn(const Track& tr) { return tr.mode == MODE_POLY && tr.para != PARA_OFF; }

@@ -10,8 +10,8 @@ import { build, resources } from './l10n-build.mjs';
 const baseline = new URL('l10n-known.txt', import.meta.url);
 // text that looks like words and is not to be translated: names, marks kept in a song, keys
 const data = new URL('l10n-data.txt', import.meta.url);
-const lines = text => text.split('\n').filter(Boolean);
-const problem = reason => {
+const lines = (/** @type {string} */ text) => text.split('\n').filter(Boolean);
+const problem = (/** @type {unknown} */ reason) => {
   console.error(reason);
   process.exitCode = 1;
 };
@@ -61,7 +61,7 @@ export function translation(code, en, entries) {
   const errors = [];
   // (those that whole numbers under 200 ask for: French has one more, for millions)
   const rules = new Intl.PluralRules(code), needed = [...new Set(Array.from({ length: 200 }, (_, n) => rules.select(n)))];
-  const same = (a, b) => [...a].sort().join() === [...b].sort().join();
+  const same = (/** @type {Iterable<string>} */ a, /** @type {Iterable<string>} */ b) => [...a].sort().join() === [...b].sort().join();
   for (const [id, entry] of entries) {
     const src = en.get(id);
     if (!src || !same(src.keys, entry.keys)) errors.push(code + ' unknown id or wrong arguments for ' + id);
@@ -160,8 +160,20 @@ function elsewhere(entries) {
   const ui = new URL('../ui/', import.meta.url);
   const files = fs.readdirSync(ui, { recursive: true }).map(String).filter(f => /^os\/.*\.js$/.test(f) || unread(f));
   const text = files.map(f => fs.readFileSync(new URL(f, ui), 'utf8')).join('\n');
-  const said = new Set(Array.from(text.matchAll(/'([a-z][a-z0-9]*(?:-[a-z0-9]+)+)'/g), m => m[1]));
-  return new Set([...entries.keys()].filter(id => said.has(id) || id.startsWith('tree-')));
+  const said = new Set(Array.from(text.matchAll(/['"]([a-z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)+)['"]/g), m => m[1]));
+  // Generated M.LABS catalog keys in ui/model.js ("key":"fuzzlab-about", ...).
+  const model = fs.readFileSync(new URL('model.js', ui), 'utf8');
+  for (const m of model.matchAll(/"key":"([a-z][a-z0-9-]+-about)"/g)) said.add(m[1]);
+  // Generated FTL catalogs (tree_words.mjs, table-things.mjs, spl_catalog.mjs, spl_labs.mjs) and dynamic lookups inside ui/os & unread ui/kit.
+  const prefixes = new Set(['tree-', 'tablething-', 'labs-']);
+  for (const m of text.matchAll(/(?:\b(?:msg|t|fromSource|el|of|chosen)\s*\([^()]*?)['"]([a-z][a-z0-9]*(?:-[a-z0-9]+)*-)['"]\s*\+/g)) prefixes.add(m[1]);
+  for (const m of text.matchAll(/(?:\b(?:msg|t|fromSource|el|of|chosen)\s*\([^()]*?)`([a-z][a-z0-9]*(?:-[a-z0-9]+)*-)\$\{/g)) prefixes.add(m[1]);
+  for (const p of ['chord-why-', 'chord-turn-', 'chord-help-']) if (text.includes("'" + p + "'") || text.includes('"' + p + '"')) prefixes.add(p);
+  return new Set([...entries.keys()].filter(id =>
+    said.has(id)
+    || (id.endsWith('-about') && said.has(id.slice(0, -6)))
+    || [...prefixes].some(p => id.startsWith(p))
+  ));
 }
 
 /** @param {string} command */

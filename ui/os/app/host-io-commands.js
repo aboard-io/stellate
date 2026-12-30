@@ -100,7 +100,7 @@ C.defs('global', [
     on: (c, a) => !!c.s.tracks[a.t]?.arm,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }),
     run: (c, a) => {
-      const next = a.value == null ? (c.s.tracks[a.t].arm ? 0 : 1) : (a.value ? 1 : 0);
+      const next = a.value == null ? (c.s.tracks[a.t]?.arm ? 0 : 1) : (a.value ? 1 : 0);
       return [O.set(['tracks', a.t, 'arm'], next)];
     },
   },
@@ -114,7 +114,7 @@ C.defs('global', [
     when: (c, a) => trackOk(c.s, a.t) && MONITORS.includes(String(a.value || '').toUpperCase()),
     get: (c, a) => c.s.tracks[a.t]?.monitor || 'AUTO',
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: MONITORS[rnd(r, 3)] }),
-    run: (c, a) => [O.set(['tracks', a.t, 'monitor'], String(a.value).toUpperCase())],
+    run: (_c, a) => [O.set(['tracks', a.t, 'monitor'], String(a.value).toUpperCase())],
   },
   {
     id: 'io.track.inputBus',
@@ -125,7 +125,7 @@ C.defs('global', [
     tip: 'Route a physical input bus to this track (-1 none)',
     when: (c, a) => trackOk(c.s, a.t) && a.value >= -1 && a.value < MAX_BUSES,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, ioOf(c.s).inputBuses.length + 1) - 1 }),
-    run: (c, a) => [O.set(['tracks', a.t, 'inputBus'], a.value)],
+    run: (_c, a) => [O.set(['tracks', a.t, 'inputBus'], a.value)],
   },
   {
     id: 'io.track.outputBus',
@@ -136,7 +136,7 @@ C.defs('global', [
     tip: 'Route this track to Main or an external output bus',
     when: (c, a) => trackOk(c.s, a.t) && a.value >= 0 && a.value < MAX_BUSES,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, ioOf(c.s).outputBuses.length) }),
-    run: (c, a) => [O.set(['tracks', a.t, 'outputBus'], a.value)],
+    run: (_c, a) => [O.set(['tracks', a.t, 'outputBus'], a.value)],
   },
   {
     id: 'io.track.cueSend',
@@ -148,7 +148,8 @@ C.defs('global', [
     when: (c, a) => trackOk(c.s, a.t) && (a.cue === 0 || a.cue === 1) && Number.isFinite(a.value),
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), cue: rnd(r, 2), value: rnd(r, 11) / 10 }),
     run: (c, a) => {
-      const cur = Array.isArray(c.s.tracks[a.t].cueSend) ? c.s.tracks[a.t].cueSend.slice(0, 2) : [0, 0];
+      const prev = c.s.tracks[a.t]?.cueSend;
+      const cur = Array.isArray(prev) ? prev.slice(0, 2) : [0, 0];
       while (cur.length < 2) cur.push(0);
       cur[a.cue] = clamp(Number(a.value), 0, 1);
       return [O.set(['tracks', a.t, 'cueSend'], cur)];
@@ -161,14 +162,14 @@ C.defs('global', [
     short: 'ADD BUS',
     noIcon: 'a button',
     tip: 'Create a named mono or stereo physical input or output bus',
-    when: (c, a) => (a.dir === 'in' || a.dir === 'out') && !!String(a.name || '').trim(),
+    when: (_c, a) => (a.dir === 'in' || a.dir === 'out') && !!String(a.name || '').trim(),
     gen: (c, r) => { const d = pickDir(c, r); return d.list.length < MAX_BUSES ? { dir: d.dir, name: 'Bus ' + (d.list.length + 1), width: 1 + rnd(r, 2) } : null; },
     run: (c, a) => {
       const io = ioOf(c.s), key = a.dir === 'in' ? 'inputBuses' : 'outputBuses';
       const list = io[key];
       if (list.length >= MAX_BUSES) return [];
       const w = a.width === 1 ? 1 : 2;
-      const usedMax = list.reduce((m, b) => Math.max(m, (b.firstCh | 0) + ((b.width | 0) || 2)), 0);
+      const usedMax = list.reduce((/** @type {number} */ m, /** @type {{ firstCh?: number; width?: number }} */ b) => Math.max(m, (b.firstCh | 0) + ((b.width | 0) || 2)), 0);
       const firstCh = clamp(a.firstCh != null ? (a.firstCh | 0) : usedMax, 0, MAX_CH - w);
       const id = (a.dir === 'in' ? 'in-' : 'out-') + (list.length + 1) + '-' + firstCh;
       list.push({ id, name: String(a.name).trim().slice(0, 32), firstCh, width: w, enabled: 1 });
@@ -184,7 +185,7 @@ C.defs('global', [
     short: 'RENAME BUS',
     noIcon: 'a field',
     tip: 'Rename a physical input or output bus',
-    when: (c, a) => (a.dir === 'in' || a.dir === 'out') && Number.isInteger(a.index) && !!String(a.name || '').trim(),
+    when: (_c, a) => (a.dir === 'in' || a.dir === 'out') && Number.isInteger(a.index) && !!String(a.name || '').trim(),
     gen: (c, r) => { const d = pickDir(c, r); return { dir: d.dir, index: rnd(r, d.list.length), name: 'Bus ' + rnd(r, 9) }; },
     run: (c, a) => {
       const io = ioOf(c.s), key = a.dir === 'in' ? 'inputBuses' : 'outputBuses';
@@ -200,7 +201,7 @@ C.defs('global', [
     short: 'REMOVE BUS',
     noIcon: 'a button',
     tip: 'Remove a physical input or output bus (keeps the primary bus)',
-    when: (c, a) => (a.dir === 'in' || a.dir === 'out') && Number.isInteger(a.index) && a.index > 0,
+    when: (_c, a) => (a.dir === 'in' || a.dir === 'out') && Number.isInteger(a.index) && a.index > 0,
     gen: (c, r) => { const d = pickDir(c, r); return d.list.length > 1 ? { dir: d.dir, index: 1 + rnd(r, d.list.length - 1) } : null; },
     run: (c, a) => {
       const io = ioOf(c.s), key = a.dir === 'in' ? 'inputBuses' : 'outputBuses';
@@ -222,8 +223,8 @@ C.defs('global', [
     short: 'LOW LAT',
     noIcon: 'a toggle',
     tip: 'Bypass high-latency inserts/plugins on armed tracks during live tracking',
-    when: (c, a) => Number.isFinite(a.limitMs) && a.limitMs >= 0 && a.limitMs <= 500,
-    gen: (c, r) => ({ limitMs: rnd(r, 21) }),
+    when: (_c, a) => Number.isFinite(a.limitMs) && a.limitMs >= 0 && a.limitMs <= 500,
+    gen: (_c, r) => ({ limitMs: rnd(r, 21) }),
     run: (c, a) => {
       const io = ioOf(c.s);
       io.lowLatencyLimitMs = Math.round(Number(a.limitMs) * 10) / 10;
@@ -238,8 +239,8 @@ C.defs('global', [
     short: 'HW PING',
     noIcon: 'a button',
     tip: 'Store external hardware insert send/return buses and ping-calibrated PDC latency',
-    when: (c, a) => Number.isInteger(a.sendBus) && Number.isInteger(a.returnBus),
-    gen: (c, r) => ({ sendBus: rnd(r, 4) - 1, returnBus: rnd(r, 4) - 1, latencySamples: rnd(r, 4096), calibrated: rnd(r, 2) }),
+    when: (_c, a) => Number.isInteger(a.sendBus) && Number.isInteger(a.returnBus),
+    gen: (_c, r) => ({ sendBus: rnd(r, 4) - 1, returnBus: rnd(r, 4) - 1, latencySamples: rnd(r, 4096), calibrated: rnd(r, 2) }),
     run: (c, a) => {
       const io = ioOf(c.s);
       io.hwInsert = {
@@ -268,12 +269,12 @@ C.defs('global', [
     short: 'MIDI',
     noIcon: 'a toggle',
     tip: 'Configure MIDI port enable, Clock, Sync, MPE, channel, and timing offset',
-    when: (c, a) => !!String(a.portId || '').trim(),
-    gen: (c, r) => ({ portId: 'port-' + rnd(r, 3), clock: rnd(r, 2), mpe: rnd(r, 2), channel: rnd(r, 17) }),
+    when: (_c, a) => !!String(a.portId || '').trim(),
+    gen: (_c, r) => ({ portId: 'port-' + rnd(r, 3), clock: rnd(r, 2), mpe: rnd(r, 2), channel: rnd(r, 17) }),
     run: (c, a) => {
       const io = ioOf(c.s);
       const id = String(a.portId);
-      let entry = io.midiPorts.find(p => p.portId === id);
+      let entry = io.midiPorts.find((/** @type {{ portId: string }} */ p) => p.portId === id);
       if (!entry) {
         entry = { portId: id, name: String(a.name || id).slice(0, 64), isInput: a.isInput === 0 || a.isInput === false ? 0 : 1, enabled: 1, clock: 0, sync: 0, mpe: 0, channel: 0, offsetMs: 0 };
         io.midiPorts.push(entry);
@@ -289,30 +290,49 @@ C.defs('global', [
     },
   },
   {
+    id: 'plugin.scan',
+    args: { dirs: 'list?' },
+    label: 'SCAN PLUGINS',
+    short: 'SCAN',
+    noIcon: 'a button',
+    tip: 'Trigger out-of-process VST3/AU/CLAP scan and refresh registry cache',
+    when: () => true,
+    gen: () => null,
+    run: (_c, a) => {
+      const M = window.S88;
+      if (M && M.host && typeof M.host.scanPlugins === 'function') {
+        void M.host.scanPlugins(Array.isArray(a.dirs) ? a.dirs : []);
+      }
+      return [];
+    },
+  },
+  {
     id: 'plugin.load',
-    args: { t: 'int', slot: 'int?', cell:'int?', plugin: 'obj' },
+    args: { t: 'int', slot: 'int?', cell: 'int?', role: 'str?', plugin: 'obj' },
     label: 'LOAD PLUGIN',
     short: 'PLUGIN',
     noIcon: 'a button',
     tip: 'Mount a CLAP, AU, or VST3 plugin descriptor on a track slot',
-    when: (c,a) => {
-      const tr=c.s.tracks[a.t];
-      if (!tr || !a.plugin || typeof a.plugin!=='object') return false;
-      const slot=pluginSlot(tr,a);
-      const x=tr.inserts?.[slot];
-      if (a.plugin.isInstrument)
-        return a.cell==null && slot>=0 && slot<4 && (!x || x.type==='OFF');
-      if (tr.extPlugins?.some((/** @type {ExtPlugin} */ p)=>p.slot===slot)) return false;
-      return slot>=0 && slot<15 && (!x || x.type==='OFF' || !!x.ext) &&
-        (a.cell==null || a.cell>=0 && a.cell<15 && !tr.inserts?.some((/** @type {Insert} */ y)=>y.cell===a.cell));
+    when: (c, a) => {
+      const tr = c.s.tracks[a.t];
+      if (!tr || !a.plugin || typeof a.plugin !== 'object') return false;
+      const isInst = a.role ? String(a.role).toLowerCase() === 'instrument' : !!a.plugin.isInstrument;
+      const slot = pluginSlot(tr, { ...a, plugin: { ...a.plugin, isInstrument: isInst } });
+      const x = tr.inserts?.[slot];
+      if (isInst)
+        return a.cell == null && slot >= 0 && slot < 4 && (!x || x.type === 'OFF');
+      if (tr.extPlugins?.some((/** @type {ExtPlugin} */ p) => p.slot === slot)) return false;
+      return slot >= 0 && slot < 15 && (!x || x.type === 'OFF' || !!x.ext) &&
+        (a.cell == null || a.cell >= 0 && a.cell < 15 && !tr.inserts?.some((/** @type {Insert} */ y) => y.cell === a.cell));
     },
-    whyNot: ()=>'Choose an empty place for the hosted effect.',
+    whyNot: () => 'Choose an empty place for the hosted effect.',
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), slot: rnd(r, 4), plugin: { id: 'walk.' + rnd(r, 9), name: 'WALK' } }),
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const slot=pluginSlot(tr,a);
       const p = a.plugin;
+      const isInst = a.role ? String(a.role).toLowerCase() === 'instrument' : !!p.isInstrument;
+      const slot = pluginSlot(tr, { ...a, plugin: { ...p, isInstrument: isInst } });
       const entry = {
         slot,
         pluginId: String(p.pluginId || p.id || '').slice(0, 128),
@@ -320,17 +340,42 @@ C.defs('global', [
         vendor: String(p.vendor || '').slice(0, 64),
         bundlePath: String(p.bundlePath || '').slice(0, 256),
         format: ['CLAP', 'AU', 'VST3', 'NONE'].includes(String(p.format || 'CLAP').toUpperCase()) ? String(p.format || 'CLAP').toUpperCase() : 'CLAP',
-        isInstrument: p.isInstrument ? 1 : 0,
+        isInstrument: isInst ? 1 : 0,
         bypass: 0,
         latencySamples: clamp(Math.round(p.latencySamples || 0), 0, 65535),
-        macros: Array.isArray(p.macros) && p.macros.length ? p.macros.slice(0, 8).map(v => clamp(Number(v) || 0, 0, 1)) : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+        macros: Array.isArray(p.macros) && p.macros.length ? p.macros.slice(0, 8).map((/** @type {unknown} */ v) => clamp(Number(v) || 0, 0, 1)) : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
         macroNames: Array.isArray(p.macroNames) ? p.macroNames.slice(0, 8).map(String) : ['Macro 1', 'Macro 2', 'Macro 3', 'Macro 4', 'Macro 5', 'Macro 6', 'Macro 7', 'Macro 8'],
+        ...(Array.isArray(p.macroMap) ? { macroMap: clone(p.macroMap.slice(0, 8)) } : {}),
+        ...(typeof p.stateRef === 'string' && p.stateRef ? { stateRef: p.stateRef.slice(0, 96) } : {}),
         frozenMediaId: clamp(Math.round(p.frozenMediaId || 0), 0, 0x7FFFFFFF),
         frozenName: String(p.frozenName || '').slice(0, 64),
+        ...(typeof p.frozenHash === 'string' && p.frozenHash ? { frozenHash: p.frozenHash.slice(0, 96) } : {}),
         preferFreeze: p.preferFreeze ? 1 : 0,
         state: ['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'].includes(p.state) ? p.state : 'Live',
       };
-      return savePlugin(tr,a.t,entry,a.cell);
+      return savePlugin(tr, a.t, entry, a.cell);
+    },
+  },
+  {
+    id: 'plugin.param',
+    args: { t: 'int', slot: 'int', paramId: 'int', value: 'num', name: 'str?' },
+    label: 'PLUGIN PARAM',
+    short: 'PARAM',
+    noIcon: 'a knob',
+    tip: 'Set a hosted plugin parameter (0..1) keyed by stable ParamID, coalesced per gesture',
+    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot) && Number.isInteger(a.paramId) && a.paramId >= 0 && Number.isFinite(a.value),
+    gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, paramId: rnd(r, 4), value: rnd(r, 11) / 10 }; },
+    run: (c, a) => {
+      const tr = c.s.tracks[a.t];
+      if (!tr) return [];
+      const list = plugins(tr);
+      const item = list.find(x => x.slot === a.slot);
+      if (!item) return [];
+      /** @type {Record<string, number>} */
+      const params = item.params && typeof item.params === 'object' ? { ...item.params } : {};
+      params[String(a.paramId)] = clamp(Number(a.value), 0, 1);
+      item.params = params;
+      return savePlugin(tr, a.t, item);
     },
   },
   {
@@ -345,7 +390,7 @@ C.defs('global', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list=plugins(tr);
+      const list = plugins(tr);
       const idx = list.findIndex(x => x.slot === a.slot);
       const item = idx >= 0 ? list[idx] : undefined;
       if (!item) return [];
@@ -353,12 +398,44 @@ C.defs('global', [
       while (macros.length < 8) macros.push(0.5);
       macros[a.index] = clamp(Number(a.value), 0, 1);
       item.macros = macros;
-      return savePlugin(tr,a.t,item);
+      return savePlugin(tr, a.t, item);
+    },
+  },
+  {
+    id: 'plugin.macroMap',
+    args: { t: 'int', slot: 'int', index: 'int', paramId: 'int', name: 'str?', lo: 'num?', hi: 'num?' },
+    label: 'MAP PLUGIN MACRO',
+    short: 'MAP',
+    noIcon: 'a knob',
+    tip: 'Bind macro 0..7 to a stable plugin ParamID',
+    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot) && a.index >= 0 && a.index < 8 && Number.isInteger(a.paramId) && a.paramId >= 0,
+    gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, index: rnd(r, 8), paramId: rnd(r, 4), name: 'Cutoff' }; },
+    run: (c, a) => {
+      const tr = c.s.tracks[a.t];
+      if (!tr) return [];
+      const list = plugins(tr);
+      const item = list.find(x => x.slot === a.slot);
+      if (!item) return [];
+      const map = Array.isArray(item.macroMap) ? item.macroMap.slice(0, 8) : Array(8).fill(null);
+      while (map.length < 8) map.push(null);
+      const names = Array.isArray(item.macroNames) ? item.macroNames.slice(0, 8) : Array.from({ length: 8 }, (_, i) => 'Macro ' + (i + 1));
+      while (names.length < 8) names.push('Macro ' + (names.length + 1));
+      const label = String(a.name || ('Param ' + a.paramId)).slice(0, 48);
+      map[a.index] = {
+        paramId: a.paramId,
+        name: label,
+        lo: a.lo == null ? 0 : clamp(Number(a.lo), 0, 1),
+        hi: a.hi == null ? 1 : clamp(Number(a.hi), 0, 1),
+      };
+      names[a.index] = label.slice(0, 32);
+      item.macroMap = map;
+      item.macroNames = names;
+      return savePlugin(tr, a.t, item);
     },
   },
   {
     id: 'plugin.freeze',
-    args: { t: 'int', slot: 'int', frozen: 'bool|int', frozenMediaId: 'int?' },
+    args: { t: 'int', slot: 'int', frozen: 'bool|int', frozenMediaId: 'int?', frozenHash: 'str?' },
     label: 'FREEZE PLUGIN FOR WEB',
     short: 'FREEZE',
     noIcon: 'a toggle',
@@ -368,20 +445,21 @@ C.defs('global', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list=plugins(tr);
+      const list = plugins(tr);
       const idx = list.findIndex(x => x.slot === a.slot);
       const item = idx >= 0 ? list[idx] : undefined;
       if (!item) return [];
       const on = !!a.frozen;
       item.preferFreeze = on ? 1 : 0;
       if (a.frozenMediaId != null) item.frozenMediaId = clamp(Math.round(a.frozenMediaId), 0, 0x7FFFFFFF);
+      if (typeof a.frozenHash === 'string') item.frozenHash = a.frozenHash.slice(0, 96);
       item.state = on ? 'Frozen' : 'Live';
-      return savePlugin(tr,a.t,item);
+      return savePlugin(tr, a.t, item);
     },
   },
   {
     id: 'plugin.bypass',
-    args: { t: 'int', slot: 'int' },
+    args: { t: 'int', slot: 'int', value: 'bool|int?' },
     label: 'BYPASS PLUGIN',
     short: 'BYPASS',
     noIcon: 'a toggle',
@@ -391,32 +469,72 @@ C.defs('global', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list=plugins(tr);
+      const list = plugins(tr);
       const idx = list.findIndex(x => x.slot === a.slot);
       const item = idx >= 0 ? list[idx] : undefined;
       if (!item) return [];
-      item.bypass = item.bypass ? 0 : 1;
-      return savePlugin(tr,a.t,item);
+      item.bypass = a.value == null ? (item.bypass ? 0 : 1) : (a.value ? 1 : 0);
+      return savePlugin(tr, a.t, item);
     },
   },
   {
     id: 'plugin.state',
-    args: { t: 'int', slot: 'int', state: 'str' },
+    args: { t: 'int', slot: 'int', state: 'str?', stateRef: 'str?', latencySamples: 'int?', frozenHash: 'str?' },
     label: 'PLUGIN STATUS',
     short: 'STATE',
     noIcon: 'status',
-    tip: 'Update hosted plugin health state (Live, Frozen, Crashed, Missing)',
-    when: (c, a) => trackOk(c.s, a.t) && ['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'].includes(String(a.state)),
+    tip: 'Update hosted plugin stateRef (undoable), latency, or runtime health (Live, Frozen, Crashed, Missing)',
+    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot) && (a.state == null || ['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'].includes(String(a.state))),
     gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, state: ['Live', 'Frozen', 'Missing'][rnd(r, 3)] ?? 'Live' }; },
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list=plugins(tr);
+      const list = plugins(tr);
       const idx = list.findIndex(x => x.slot === a.slot);
       const item = idx >= 0 ? list[idx] : undefined;
       if (!item) return [];
-      item.state = String(a.state);
-      return savePlugin(tr,a.t,item);
+      if (a.state != null) item.state = String(a.state);
+      if (typeof a.stateRef === 'string') item.stateRef = a.stateRef.slice(0, 96);
+      if (typeof a.frozenHash === 'string') item.frozenHash = a.frozenHash.slice(0, 96);
+      if (a.latencySamples != null) item.latencySamples = clamp(Math.round(a.latencySamples), 0, 65535);
+      return savePlugin(tr, a.t, item);
+    },
+  },
+  {
+    id: 'plugin.window',
+    args: { t: 'int', slot: 'int', open: 'bool|int?' },
+    label: 'PLUGIN WINDOW',
+    short: 'WINDOW',
+    noIcon: 'a button',
+    tip: 'Open, focus, or close the floating native plugin editor window',
+    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
+    gen: () => null,
+    run: (_c, a) => {
+      const M = window.S88;
+      const slotId = 't' + a.t + '.p' + a.slot;
+      if (M && M.host) {
+        if (a.open === false || a.open === 0) void M.host.closeEditor?.(slotId);
+        else void M.host.openEditor?.(slotId);
+      }
+      return [];
+    },
+  },
+  {
+    id: 'plugin.reload',
+    args: { t: 'int', slot: 'int' },
+    label: 'RELOAD PLUGIN',
+    short: 'RELOAD',
+    noIcon: 'a button',
+    tip: 'Respawn a crashed plugin worker and restore its saved stateRef',
+    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
+    gen: () => null,
+    run: (_c, a) => {
+      const M = window.S88;
+      const slotId = 't' + a.t + '.p' + a.slot;
+      if (M && M.host && typeof M.host.reloadPlugin === 'function') {
+        void M.host.reloadPlugin(slotId);
+      }
+      return [];
     },
   },
   {
@@ -429,12 +547,12 @@ C.defs('global', [
     when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
     gen: (c, r) => pickPlugin(c, r),
     run: (c, a) => {
-      const tr=c.s.tracks[a.t];
+      const tr = c.s.tracks[a.t];
       if (tr?.inserts?.[a.slot]?.ext) {
         const rm = C.get('insert.remove');
         return rm?.run ? rm.run(c, a) : [];
       }
-      const list=tr?.extPlugins||[];
+      const list = tr?.extPlugins || [];
       const next = list.filter((/** @type {ExtPlugin} */ x) => x.slot !== a.slot);
       return next.length === list.length ? [] : [O.set(['tracks', a.t, 'extPlugins'], next)];
     },

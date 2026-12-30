@@ -47,7 +47,7 @@ add(33,'BWV-516','Warum betrübst du dich','516');
 add(34,'Bach-82-2','Ich habe genug · voice and bass','82/2');
 add(34,'Bach-82-3','Schlummert ein · voice and bass','82/3');
 add(36,'Anh-132','Minuet in D minor','Anh. 132');
-for(let i=21;i<=60;i++)hanon.push(['Hanon-'+String(i).padStart(2,'0'),'Exercise '+i,'C. L. Hanon · The Virtuoso Pianist · Part '+(i<=43?'II':'III')]);
+for(let i=1;i<=60;i++)hanon.push(['Hanon-'+String(i).padStart(2,'0'),'Exercise '+i,'C. L. Hanon · The Virtuoso Pianist · Part '+(i<=20?'I':i<=43?'II':'III')]);
 
 const path=file=>'notebook/midi/'+file+'.mid';
 async function load(file){

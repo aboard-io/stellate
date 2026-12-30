@@ -138,7 +138,7 @@ const purl = {
 // ================================================================ proof: lines on a green tube. The line that sounds is bright, the next is seen coming, and light runs down to each from the one it follows from
 const WHY = { axiom: 'proof-axiom', corollary: 'proof-corollary', shown: 'proof-shown' }, GREEN = '#a6ffbf', SOFT = '#5fc47e';
 const proof = {
-  why: id => { const r = root.S88LabStore.get('proof').RULES.find(q => q[0] === id); return r ? msg(r[1]) : msg(WHY[id]); }, tip: id => { const r = root.S88LabStore.get('proof').RULES.find(q => q[0] === id); return r ? msg(r[2]) : ''; },
+  why: id => { const r = root.S88LabStore.get('proof').RULES.find(q => q[0] === id); return r ? root.S88L10n.fromKey(r[1]) : msg(WHY[id]); }, tip: id => { const r = root.S88LabStore.get('proof').RULES.find(q => q[0] === id); return r ? root.S88L10n.fromKey(r[2]) : ''; },
   /** how high a line is; the one that is chosen opens, large enough for a finger, with room for what can be said of it (ui/unruly.js puts it there) */
   row: (w, x) => (w < 600 ? 58 : Math.max(44, 470 / x.r.film.lines.length)), ROOM: 58,
   open: (k, w, x) => (k === 0 ? 232 : 104 + (k < x.r.film.lines.length - 1 ? proof.ROOM : 0)), top: (k, w, x) => 6 + k * proof.row(w, x) + (x.chosen != null && x.chosen < k ? proof.open(x.chosen, w, x) - proof.row(w, x) : 0), tall: (k, w, x) => (k === x.chosen ? proof.open(k, w, x) : proof.row(w, x)),

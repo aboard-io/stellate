@@ -31,7 +31,7 @@ const kit = () => Object.assign({}, root.S88LabKit, { button: plainButton });
 /** attach a normal S88Plain slider/fader using the spec shape the lesson views already build */
 function plainSlider(host, spec, handlers = {}) {
   const P = root.S88Plain, vertical = !!(spec.opts && spec.opts.vertical);
-  const label = (spec.opts && spec.opts.name) || spec.lbl || 'Value';
+  const label = (spec.opts && spec.opts.name) || spec.lbl || msg('lesson-room-value');
   const fmt = handlers.format || (v => String(Math.round(v)));
   const out = h('output.lr-sl-val', null, spec.txt || '');
   const head = spec.lbl ? h('div.lr-sl-head', null, h('span', null, spec.lbl), out) : (spec.txt ? h('div.lr-sl-head', null, out) : null);

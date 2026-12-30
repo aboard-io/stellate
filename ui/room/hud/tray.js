@@ -22,44 +22,47 @@
  */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const MIN_TARGET = 44;
+const msg = root.S88L10n?.t || ((/** @type {string} */ id) => id);
+/** @template {object} T @param {() => T} make @returns {T} */
+const tbl = make => root.S88L10n?.table ? root.S88L10n.table(make) : make();
 
 /** @type {readonly HudTraySection[]} */
-const SECTIONS = [
-  { id: 'add', label: 'Add', command: 'room.menu', args: { open: true, section: 'add' }, ready: true },
-  { id: 'rooms', label: 'Rooms', command: 'room.menu', args: { open: true, section: 'rooms' }, ready: true },
-  { id: 'room', label: 'Walls & air', command: 'room.menu', args: { open: true, section: 'room' }, ready: true },
-  { id: 'mix', label: 'Mix', command: 'room.menu', args: { open: true, section: 'mix' }, ready: true },
-  { id: 'film', label: 'Film', command: 'room.menu', args: { open: true, section: 'film' }, ready: true },
-  { id: 'songs', label: 'Songs', command: 'room.menu', args: { open: true, section: 'songs' }, ready: true },
-];
+const SECTIONS = tbl(() => [
+  { id: 'add', label: msg('hud-add'), command: 'room.menu', args: { open: true, section: 'add' }, ready: true },
+  { id: 'rooms', label: msg('room-kind-rooms'), command: 'room.menu', args: { open: true, section: 'rooms' }, ready: true },
+  { id: 'room', label: msg('hud-walls-air'), command: 'room.menu', args: { open: true, section: 'room' }, ready: true },
+  { id: 'mix', label: msg('desk-mix'), command: 'room.menu', args: { open: true, section: 'mix' }, ready: true },
+  { id: 'film', label: msg('hud-film'), command: 'room.menu', args: { open: true, section: 'film' }, ready: true },
+  { id: 'songs', label: msg('hud-songs'), command: 'room.menu', args: { open: true, section: 'songs' }, ready: true },
+]);
 
 /** @type {readonly HudTrayShelfDef[]} */
-const SHELVES = [
-  { id: 'pianos', label: 'Pianos' },
-  { id: 'strings', label: 'Strings' },
-  { id: 'winds', label: 'Winds' },
-  { id: 'drums', label: 'Drums' },
-  { id: 'machines', label: 'Machines' },
-  { id:'sequencers', label:root.S88L10n?.t('seq-shelf') || '' },
-  { id: 'robots', label: 'Robots' },
-  { id: 'singers', label: 'Singers' },
-  { id: 'tape', label: 'Tape' },
-  { id: 'glass', label: 'Glass' },
-  { id: 'synths', label: 'Synths' },
-];
+const SHELVES = tbl(() => [
+  { id: 'pianos', label: msg('hud-pianos') },
+  { id: 'strings', label: msg('hud-strings') },
+  { id: 'winds', label: msg('hud-winds') },
+  { id: 'drums', label: msg('hud-drums') },
+  { id: 'machines', label: msg('room-kind-machines') },
+  { id:'sequencers', label:msg('seq-shelf') },
+  { id: 'robots', label: msg('hud-robots') },
+  { id: 'singers', label: msg('room-kind-singers') },
+  { id: 'tape', label: msg('room-kind-tape') },
+  { id: 'glass', label: msg('hud-glass') },
+  { id: 'synths', label: msg('room-kind-synths') },
+]);
 
 /** @type {readonly HudTrayShelfDef[]} */
-const ROOM_FOLDERS = [
-  { id: 'first', label: 'Start' },
-  { id: 'quiet', label: 'Quiet' },
-  { id: 'bands', label: 'Bands' },
-  { id: 'clockwork', label: 'Clockwork' },
-  { id: 'tape', label: 'Tape' },
-  { id: 'film', label: 'Film' },
-  { id: 'disasters', label: 'Chaos' },
-  { id: 'how', label: 'Studies' },
-  { id: 'pieces', label: 'Songs' },
-];
+const ROOM_FOLDERS = tbl(() => [
+  { id: 'first', label: msg('hud-start') },
+  { id: 'quiet', label: msg('hud-quiet') },
+  { id: 'bands', label: msg('hud-bands') },
+  { id: 'clockwork', label: msg('hud-clockwork') },
+  { id: 'tape', label: msg('room-kind-tape') },
+  { id: 'film', label: msg('hud-film') },
+  { id: 'disasters', label: msg('hud-chaos') },
+  { id: 'how', label: msg('hud-studies') },
+  { id: 'pieces', label: msg('hud-songs') },
+]);
 
 /** @type {Record<string, string>} */
 const KIND_SHELF = {
@@ -84,23 +87,36 @@ const WALL_MARKS = [
 ];
 /** @type {readonly string[]} */
 const STYLE_IDS = root.S88Tabletop?.STYLES || ['PHOTO'];
+/** @type {Record<string, string>} */
+const STYLE_KEY = {
+  photo: 'room-style-photo', model: 'room-style-model', cartoon: 'room-style-cartoon',
+  print: 'room-style-print', pen: 'room-style-pen', litho: 'room-style-litho',
+};
+/** @type {Record<string, string>} */
+const SINGER_KEY = {
+  soprano: 'vocal-soprano', 'mezzo-soprano': 'vocal-mezzo-soprano', contralto: 'vocal-contralto',
+  tenor: 'vocal-tenor', baritone: 'vocal-baritone', bass: 'vocal-bass',
+};
 /** @returns {HudMark[]} */
-const styleMarks = () => STYLE_IDS.map((s, i) => [
-  Math.round(i / Math.max(1, STYLE_IDS.length - 1) * 100),
-  root.S88L10n ? root.S88L10n.t('room-style-' + s.toLowerCase()) : s,
-]);
+const styleMarks = () => STYLE_IDS.map((s, i) => {
+  const sk = STYLE_KEY[s.toLowerCase()];
+  return [
+    Math.round(i / Math.max(1, STYLE_IDS.length - 1) * 100),
+    root.S88L10n && sk ? root.S88L10n.t(sk) : s,
+  ];
+});
 const WALL_IDS = ['WOOD', 'PLASTER', 'STONE', 'FELT', 'CURTAIN', 'GLASS'];
 
 /** @type {ReadonlyArray<{ id: string; label: string; args: { w?: number; d?: number; h?: number; walls?: string; off?: boolean } }>} */
-const ROOM_PRESETS = [
-  { id: 'booth', label: 'Booth', args: { w: 300, d: 300, h: 240, walls: 'FELT' } },
-  { id: 'studio', label: 'Studio', args: { w: 800, d: 600, h: 300, walls: 'WOOD' } },
-  { id: 'hall', label: 'Hall', args: { w: 1800, d: 1400, h: 650, walls: 'PLASTER' } },
-  { id: 'church', label: 'Church', args: { w: 2400, d: 3000, h: 1200, walls: 'STONE' } },
-  { id: 'none', label: 'None', args: { off: true } },
-];
+const ROOM_PRESETS = tbl(() => [
+  { id: 'booth', label: msg('hud-booth'), args: { w: 300, d: 300, h: 240, walls: 'FELT' } },
+  { id: 'studio', label: msg('room-size-studio'), args: { w: 800, d: 600, h: 300, walls: 'WOOD' } },
+  { id: 'hall', label: msg('room-size-hall'), args: { w: 1800, d: 1400, h: 650, walls: 'PLASTER' } },
+  { id: 'church', label: msg('room-size-church'), args: { w: 2400, d: 3000, h: 1200, walls: 'STONE' } },
+  { id: 'none', label: msg('hud-none'), args: { off: true } },
+]);
 /** @type {readonly HudMark[]} */
-const ROOM_PRESET_MARKS = ROOM_PRESETS.map((p, i) => [i * 25, p.label]);
+const ROOM_PRESET_MARKS = tbl(() => ROOM_PRESETS.map((p, i) => [i * 25, p.label]));
 const BARS_VALUES = [1, 2, 4, 8, 16, 32, 64];
 /** @type {readonly HudMark[]} */
 const BARS_MARKS = BARS_VALUES.map((n, i) => [Math.round((i / (BARS_VALUES.length - 1)) * 100), String(n)]);
@@ -108,10 +124,10 @@ const BARS_MARKS = BARS_VALUES.map((n, i) => [Math.round((i / (BARS_VALUES.lengt
 const FROM_MARKS = [[0, 'Track'], [100, 'Keys']];
 
 /** @type {ReadonlyArray<{ id: string; label: string; items: readonly unknown[] }>} */
-const MIX_TABS = [
-  { id: 'levels', label: 'Levels', items: [] },
-  { id: 'list', label: 'In room', items: [] },
-];
+const MIX_TABS = tbl(() => [
+  { id: 'levels', label: msg('hud-levels'), items: [] },
+  { id: 'list', label: msg('hud-in-room'), items: [] },
+]);
 
 /** @type {Record<string, HudColor>} */
 const WALL_COL = {
@@ -421,7 +437,7 @@ function addShelves(T) {
         if ((singer < 3) !== (k.id === 'singer')) return;
         by.get('singers')?.push({
           id:'singer:' + singer, repKind:k.id,
-          title:root.S88L10n.t(singer === 2 ? 'vocal-character-2' : 'vocal-' + name.toLowerCase()),
+          title:root.S88L10n.t(singer === 2 ? 'vocal-character-2' : (SINGER_KEY[name.toLowerCase()] || 'vocal-soprano')),
           about:k.about || '', size:k.size, faces:k.faces, playable:true,
           command:'room.add', args:{kind:k.id,singer}
         });
@@ -530,7 +546,7 @@ function roomFolders(T, starts) {
 function roomControls(tableState, extras = {}) {
   const r = tableState?.room;
   /** @type {[HudMark, HudMark]} */
-  const listen = [[0, root.S88L10n?.t('room-direct') || 'Direct'], [100, root.S88L10n?.t('room-microphones') || 'Microphones']];
+  const listen = [[0, msg('room-direct')], [100, msg('room-microphones')]];
   const w = r?.w ?? 800, d = r?.d ?? 600, mix = r?.mix ?? 50;
   const wallIdx = Math.max(0, WALL_IDS.indexOf(String(r?.walls || 'WOOD').toUpperCase()));
   const presetIdx = !r
@@ -555,98 +571,98 @@ function roomControls(tableState, extras = {}) {
   /** @type {HudTrayControl[]} */
   const out = [
     {
-      id: 'listen', name: root.S88L10n?.t('tabletop-listen') || 'Listen', type: 'choice', marks: listen,
+      id: 'listen', name: msg('tabletop-listen'), type: 'choice', marks: listen,
       value: tableState?.direct ? 0 : 100, def: 100, min: 0, max: 100,
       shown: listen[tableState?.direct ? 0 : 1]?.[1] ?? '', command: 'room.listen',
     },
     {
-      id: 'style', name: root.S88L10n?.t('tabletop-style') || 'Look', type: 'choice', marks: STYLE_MARKS,
+      id: 'style', name: msg('tabletop-style'), type: 'choice', marks: STYLE_MARKS,
       value: STYLE_MARKS[styleIdx]?.[0] ?? 0, def: 0, min: 0, max: 100,
       shown: STYLE_MARKS[styleIdx]?.[1] ?? '', command: 'room.style',
     },
     {
-      id: 'walls', name: 'Walls', type: 'choice', marks: WALL_MARKS,
+      id: 'walls', name: msg('room-walls'), type: 'choice', marks: WALL_MARKS,
       value: WALL_MARKS[wallIdx]?.[0] ?? 0, def: 0, min: 0, max: 100,
       shown: WALL_MARKS[wallIdx]?.[1] ?? '', command: 'room.size',
     },
     {
-      id: 'width', name: 'Room width', type: 'slide',
+      id: 'width', name: msg('hud-room-width'), type: 'slide',
       value: toPct(w, 300, 2400), def: 24, min: 0, max: 100,
       shown: Math.round(w / 10) / 10 + ' m', command: 'room.size',
     },
     {
-      id: 'depth', name: 'Room depth', type: 'slide',
+      id: 'depth', name: msg('hud-room-depth'), type: 'slide',
       value: toPct(d, 300, 2400), def: 14, min: 0, max: 100,
       shown: Math.round(d / 10) / 10 + ' m', command: 'room.size',
     },
     {
-      id: 'mix', name: 'Room air', type: 'slide',
+      id: 'mix', name: msg('hud-room-air'), type: 'slide',
       value: clamp(mix, 0, 100), def: 50, min: 0, max: 100,
       shown: Math.round(mix) + '%', command: 'room.size',
     },
     {
-      id: 'light', name: 'Lamp light', type: 'slide',
+      id: 'light', name: msg('hud-lamp-light'), type: 'slide',
       value: clamp(light, 0, 100), def: 80, min: 0, max: 100,
       shown: Math.round(light) + '%', command: 'room.light',
     },
     {
-      id: 'mic0', name: 'Mic 1 height', type: 'slide',
+      id: 'mic0', name: msg('hud-mic-1-height'), type: 'slide',
       value: toPct(mic0Z, 20, 220), def: 65, min: 0, max: 100,
       shown: Math.round(mic0Z) + ' cm', command: 'room.mic',
     },
     {
-      id: 'mic1', name: 'Mic 2 height', type: 'slide',
+      id: 'mic1', name: msg('hud-mic-2-height'), type: 'slide',
       value: toPct(mic1Z, 20, 220), def: 65, min: 0, max: 100,
       shown: Math.round(mic1Z) + ' cm', command: 'room.mic',
     },
     {
-      id: 'sizePreset', name: 'Room size', type: 'choice', marks: ROOM_PRESET_MARKS,
+      id: 'sizePreset', name: msg('hud-room-size'), type: 'choice', marks: ROOM_PRESET_MARKS,
       value: ROOM_PRESET_MARKS[Math.max(0, presetIdx)]?.[0] ?? 0, def: 25, min: 0, max: 100,
       shown: ROOM_PRESETS[Math.max(0, presetIdx)]?.label ?? '', command: 'room.size',
     },
     {
-      id: 'from', name: 'Plays from', type: 'choice', marks: FROM_MARKS,
+      id: 'from', name: msg('hud-plays-from'), type: 'choice', marks: FROM_MARKS,
       value: fromKeys ? 100 : 0, def: 0, min: 0, max: 100,
       shown: fromKeys ? 'Keys' : 'Track', command: 'room.from',
     },
     {
-      id: 'bars', name: 'Loop bars', type: 'choice', marks: BARS_MARKS,
+      id: 'bars', name: msg('hud-loop-bars'), type: 'choice', marks: BARS_MARKS,
       value: BARS_MARKS[barsIdx]?.[0] ?? 0, def: BARS_MARKS[2]?.[0] ?? 33, min: 0, max: 100,
       shown: String(BARS_VALUES[barsIdx] ?? 4), command: 'room.bars',
     },
     {
-      id: 'cloth', name: 'Table cloth', type: 'switch',
+      id: 'cloth', name: msg('hud-table-cloth'), type: 'switch',
       value: clothOn ? 100 : 0, def: 0, min: 0, max: 100,
-      shown: clothOn ? 'ON' : 'OFF', command: 'room.cloth',
+      shown: msg(clothOn ? 'hud-switch-on' : 'hud-switch-off'), command: 'room.cloth',
     },
     {
-      id: 'keeps', name: 'Keep moves', type: 'switch',
+      id: 'keeps', name: msg('hud-keep-moves'), type: 'switch',
       value: keepsOn ? 100 : 0, def: 0, min: 0, max: 100,
-      shown: keepsOn ? 'ON' : 'OFF', command: 'room.gesture',
+      shown: msg(keepsOn ? 'hud-switch-on' : 'hud-switch-off'), command: 'room.gesture',
     },
     {
-      id: 'hudSound', name: 'Interface sounds', type: 'switch',
+      id: 'hudSound', name: msg('hud-interface-sounds'), type: 'switch',
       value: soundOn ? 100 : 0, def: 100, min: 0, max: 100,
-      shown: soundOn ? 'ON' : 'OFF', command: 'room.menu',
+      shown: msg(soundOn ? 'hud-switch-on' : 'hud-switch-off'), command: 'room.menu',
     },
   ];
   const Ccmd = extras.C || root.S88C;
   if (tableState && tableState.frailty != null) {
     const fv = clamp(Number(tableState.frailty), 0, 100);
     out.push({
-      id: 'frailty', name: 'Frailty', type: 'slide',
+      id: 'frailty', name: msg('hud-frailty'), type: 'slide',
       value: fv, def: 50, min: 0, max: 100,
       shown: Math.round(fv) + '%', command: Ccmd?.get?.('room.frailty') ? 'room.frailty' : 'room.size',
     });
   }
   if (tableState?.gestures?.length) {
-    out.push({ id: 'forget', name: 'Forget moves', type: 'action', shown: '', command: 'room.forget' });
+    out.push({ id: 'forget', name: msg('hud-forget-moves'), type: 'action', shown: '', command: 'room.forget' });
   }
   if (extras.A?.tabletopAstray?.()?.length) {
-    out.push({ id: 'inTime', name: 'In time', type: 'action', shown: '', command: 'room.inTime' });
+    out.push({ id: 'inTime', name: msg('hud-in-time'), type: 'action', shown: '', command: 'room.inTime' });
   }
   if (tableState?.pour) {
-    out.push({ id: 'dry', name: 'Dry room', type: 'action', shown: '', command: 'room.pour' });
+    out.push({ id: 'dry', name: msg('hud-dry-room'), type: 'action', shown: '', command: 'room.pour' });
   }
   return out;
 }
@@ -683,7 +699,7 @@ function mixStrips(tableState, song, A) {
   const strips = [];
   const roomLevel = tableState?.level ?? 100;
   strips.push({
-    id: 'master', label: 'Room', track: -1,
+    id: 'master', label: msg('hud-room'), track: -1,
     level: clamp(roomLevel, 0, 200), mute: false, solo: false,
     shown: Math.round(roomLevel) + '%', command: 'room.level',
   });
@@ -709,7 +725,7 @@ function mixStrips(tableState, song, A) {
   if (hostTrack >= 0 && hostTr && !seen.has(hostTrack)) {
     const lv = clamp(hostTr.level ?? 80, 0, 100);
     strips.push({
-      id: 'tr:' + hostTrack, label: hostTr.name || 'Room track', track: hostTrack,
+      id: 'tr:' + hostTrack, label: hostTr.name || msg('hud-room-track'), track: hostTrack,
       level: lv, mute: Boolean(hostTr.mute), solo: Boolean(hostTr.solo),
       shown: Math.round(lv) + '%', command: 'track.level',
     });
@@ -737,10 +753,10 @@ function filmData(tableState, T) {
   const screen = things.find(t => t.kind === 'screen');
   /** @type {HudTrayFilmActionBase[]} */
   const actions = [
-    { id: 'add-camera', label: 'Add camera', command: 'room.add', args: { kind: 'camera' } },
-    { id: 'whole-room', label: 'Whole room', command: 'room.look', args: { at: 'all' } },
+    { id: 'add-camera', label: msg('hud-add-camera'), command: 'room.add', args: { kind: 'camera' } },
+    { id: 'whole-room', label: msg('hud-whole-room'), command: 'room.look', args: { at: 'all' } },
   ];
-  if (screen) actions.push({ id: 'clip-tv', label: 'Clip TV', command: 'room.clip', args: { slot: screen.slot } });
+  if (screen) actions.push({ id: 'clip-tv', label: msg('hud-clip-tv'), command: 'room.clip', args: { slot: screen.slot } });
   return { actions, cameras };
 }
 
@@ -752,7 +768,7 @@ function filmData(tableState, T) {
  */
 function songsData(song, extras = {}) {
   /** @type {ReadonlyArray<{ name?: string; scene?: string; bars?: number; repeat?: number }>} */
-  const rawSections = song?.sections?.length ? song.sections : [{ name: song?.name || 'Part 1', bars: 4 }];
+  const rawSections = song?.sections?.length ? song.sections : [{ name: song?.name || msg('hud-part-1'), bars: 4 }];
   const scenes = song?.scenes || [];
   const playingNow = Boolean(extras.playing ?? root.S88?.status?.playing);
   const curSection = (playingNow && typeof root.S88?.status?.section === 'number')
@@ -860,9 +876,9 @@ function layout(state, viewport, T, C, starts, extras = {}) {
 
   const headH = 44;
   const backBtn = isObject
-    ? { id: 'back', label: 'Case', x: pad, y: 0, w: 72, h: headH }
+    ? { id: 'back', label: msg('hud-case'), x: pad, y: 0, w: 72, h: headH }
     : null;
-  const closeBtn = { id: 'close', label: 'Put away', x: w - pad - 44, y: 0, w: 44, h: headH };
+  const closeBtn = { id: 'close', label: msg('hud-put-away'), x: w - pad - 44, y: 0, w: 44, h: headH };
 
   /**
    * @param {string} kind
@@ -1074,9 +1090,9 @@ function layout(state, viewport, T, C, starts, extras = {}) {
       const slice = allThings.slice(page * perPage, (page + 1) * perPage);
       const roomThings = slice.map((th, i) => {
         const y = bodyTop + i * (rowH + gap);
-        const takeBtn = th.canTake ? { id: 'rtake:' + th.slot, label: 'Take', slot: th.slot, x: pad + innerW - btnW, y: y + 3, w: btnW, h: MIN_TARGET } : null;
+        const takeBtn = th.canTake ? { id: 'rtake:' + th.slot, label: msg('hud-take'), slot: th.slot, x: pad + innerW - btnW, y: y + 3, w: btnW, h: MIN_TARGET } : null;
         const adjX = takeBtn ? takeBtn.x - gap - btnW : pad + innerW - btnW;
-        const adjustBtn = th.canAdjust ? { id: 'radj:' + th.slot, label: 'Adjust', slot: th.slot, x: adjX, y: y + 3, w: btnW, h: MIN_TARGET } : null;
+        const adjustBtn = th.canAdjust ? { id: 'radj:' + th.slot, label: msg('hud-adjust'), slot: th.slot, x: adjX, y: y + 3, w: btnW, h: MIN_TARGET } : null;
         return { ...th, x: pad, y, w: innerW, h: rowH, adjustBtn, takeBtn };
       });
       const usedH = Math.max(rowH, roomThings.length * rowH + Math.max(0, roomThings.length - 1) * gap);
@@ -1101,8 +1117,8 @@ function layout(state, viewport, T, C, starts, extras = {}) {
       return {
         ...st, x: pad, y, w: innerW, h: rowH,
         slide: { id: st.id, name: st.label, shown: st.shown, value: st.level, min: 0, max: st.track < 0 ? 200 : 100, def: st.track < 0 ? 100 : 80, x: pad, y, w: slideW, h: rowH },
-        muteBtn: hasTrackBtns ? { id: 'mute:' + st.track, label: 'Mute', on: st.mute, x: pad + slideW + gap, y: y + 5, w: btnW, h: MIN_TARGET } : null,
-        soloBtn: hasTrackBtns ? { id: 'solo:' + st.track, label: 'Solo', on: st.solo, x: pad + slideW + gap * 2 + btnW, y: y + 5, w: btnW, h: MIN_TARGET } : null,
+        muteBtn: hasTrackBtns ? { id: 'mute:' + st.track, label: msg('daw-mute'), on: st.mute, x: pad + slideW + gap, y: y + 5, w: btnW, h: MIN_TARGET } : null,
+        soloBtn: hasTrackBtns ? { id: 'solo:' + st.track, label: msg('sheet-solo'), on: st.solo, x: pad + slideW + gap * 2 + btnW, y: y + 5, w: btnW, h: MIN_TARGET } : null,
       };
     });
     const usedH = strips.length * rowH + Math.max(0, strips.length - 1) * gap;
@@ -1139,8 +1155,8 @@ function layout(state, viewport, T, C, starts, extras = {}) {
       const y = listTop + i * (rowH + gap);
       return {
         ...c, x: pad, y, w: innerW, h: rowH,
-        lookBtn: { id: 'cam-look:' + c.slot, label: 'Look', slot: c.slot, x: pad + innerW - btnW * 2 - gap, y: y + 3, w: btnW, h: MIN_TARGET },
-        adjustBtn: { id: 'cam-adj:' + c.slot, label: 'Adjust', slot: c.slot, x: pad + innerW - btnW, y: y + 3, w: btnW, h: MIN_TARGET },
+        lookBtn: { id: 'cam-look:' + c.slot, label: msg('hud-look'), slot: c.slot, x: pad + innerW - btnW * 2 - gap, y: y + 3, w: btnW, h: MIN_TARGET },
+        adjustBtn: { id: 'cam-adj:' + c.slot, label: msg('hud-adjust'), slot: c.slot, x: pad + innerW - btnW, y: y + 3, w: btnW, h: MIN_TARGET },
       };
     });
     const camH = cams.length * rowH + Math.max(0, cams.length - 1) * gap;
@@ -1205,8 +1221,8 @@ function pagerRects(w, h, pad, page, pageCount) {
   const py = h - pad - MIN_TARGET;
   return {
     page, pageCount,
-    prev: { id: 'prev', label: '‹ Prev', x: pad, y: py, w: 86, h: MIN_TARGET, disabled: page <= 0 },
-    next: { id: 'next', label: 'Next ›', x: w - pad - 86, y: py, w: 86, h: MIN_TARGET, disabled: page >= pageCount - 1 },
+    prev: { id: 'prev', label: msg('hud-prev'), x: pad, y: py, w: 86, h: MIN_TARGET, disabled: page <= 0 },
+    next: { id: 'next', label: msg('hud-next'), x: w - pad - 86, y: py, w: 86, h: MIN_TARGET, disabled: page >= pageCount - 1 },
   };
 }
 
@@ -1400,7 +1416,7 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
   // ---- Header (NO title on front-door case)
   if (lay.kind !== 'lid') {
     /** @type {Record<string, string>} */
-    const titles = { add: 'Sample drawer', rooms: 'Proof book', room: 'Walls & air', mix: 'Mixing desk', film: 'Editing table', songs: 'Score' };
+    const titles = { add: msg('hud-sample-drawer'), rooms: msg('hud-proof-book'), room: msg('hud-walls-air'), mix: msg('hud-mixing-desk'), film: msg('hud-editing-table'), songs: 'Score' };
     ctx.fillStyle = isBook ? pal.plateInk : pal.ink;
     ctx.font = `700 14px ${L.FONT_FAMILY}`;
     ctx.textAlign = 'center';

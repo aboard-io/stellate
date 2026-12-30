@@ -564,7 +564,12 @@ void Engine::pdcPlan(const Song& S) {
                 if (((padSplit[t] >> p) & 1) && pdcPad[t][p].get() != nullptr) pdc.padLat[t] = std::max(pdc.padLat[t], padLate(t, kit[size_t(p)].strip.inserts));
             }
         }
-        int L = pdc.padLat[t] + tr.netLate;
+        int instLat = 0;
+        if (auto es = instrumentOf(t); es && !es->spec.bypass) {
+            instLat = es->effectiveLatencySamples();
+            if (shouldBypassForLowLatency(armed, st.lowLatencyOn, instLat, llLimit)) instLat = 0;
+        }
+        int L = pdc.padLat[t] + tr.netLate + instLat;
         L+=tr.inserts.latency([&](const InsertSlot& is) {
             int insLat = (trackInsertRuns(is) && is.fits && !(insHush[t] && is.type == INS_USER)) ? insertLatency(is, S, sr) : 0;
             if (auto es = outsideOf(is); es && is.on) insLat += es->effectiveLatencySamples();
@@ -839,17 +844,9 @@ void Engine::renderSpan(int i0, int i1) {
         // All synth voices share the allocator. Even an unheard note must
         // run its envelope and release its slots at the original sample.
         if (stemBuf && tr.skipStem && tr.mode == MODE_AUDIO) return;
-        const int nSpan = i1 - i0;
-        if (auto extInst = instrumentOf(t)) {
-            // A host slot may arrive independently of a song edit.
-            for (int i = 0; i < 2 * numVoices; ++i) {
-                Voice& v = voiceAt(t, i);
-                if (v.on) v.stop();
-            }
-            for (int g = 0; g < numGhosts; ++g) ghosts[size_t(t * numGhosts + g)].stop();
-            float* tL = &trackBuf[size_t(t * 2 * maxBlock)] + i0;
-            float* tR = tL + maxBlock;
-            extInst->processBlock(tL, tR, nSpan, extPlayFrame + i0);
+        if (instrumentOf(t)) {
+            // Executed once per host block in extRunInstruments() with accumulated MIDI/automation/transport.
+            return;
         } else if (tr.free && tr.freeKind == FREE_AUDIO) {
             if (playing) {
                 float* L = &trackBuf[size_t(t * 2 * maxBlock)];
@@ -937,7 +934,6 @@ void Engine::renderSpan(int i0, int i1) {
         if (anyLent) for (int t = 0; t < cur->song.nTracks; ++t) if (cur->song.tracks[size_t(t)].lent) runOneTrack(t, true);
         for (int t = 0; t < cur->song.nTracks; ++t) if (!cur->song.tracks[size_t(t)].lent) runOneTrack(t, !bus || lends(t));
     }
-    extPlayFrame += (i1 - i0);
     if (!bus) return;
     consoleBus(i0, i1);
     for (int t = 0; t < cur->song.nTracks; ++t) {
@@ -1730,9 +1726,25 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 clk.grid.late = late;
                 late += insertLatency(own, S, sr);
                 if (auto es = outsideOf(own)) {
+                    const bool hostKey = inputKey && !t && !k && isLab(own.type);
+                    const float* keyPtr = routing.key ? routing.key : hostKey ? inputKey + outBase
+                        : keyOf(own, aL[t], aR[t], kl, kd);
+                    ExternalParamChange slotParams[kMaxExtParams] {};
+                    int np = 0;
+                    const ExtBlockQueue& q = extEv[size_t(t)];
+                    for (int i = 0; i < q.nParams && np < kMaxExtParams; ++i) {
+                        if (!q.params[i].isInst && q.params[i].slot == k)
+                            slotParams[np++] = { q.params[i].offset, q.params[i].paramId, q.params[i].value };
+                    }
+                    ExternalProcessContext ctx {};
+                    ctx.params = slotParams;
+                    ctx.numParams = np;
+                    ctx.sideL = keyPtr;
+                    ctx.sideR = keyPtr;
+                    ctx.transport = extTransport(extPlayFrame, n);
                     if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
-                    es->processBlock(aL[t], aR[t], n, extPlayFrame - n);
-                    if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
+                    es->processBlock(aL[t], aR[t], n, extPlayFrame, ctx);
+                    if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, keyPtr, nullptr);
                     late += es->effectiveLatencySamples();
                     continue;
                 }
@@ -2796,6 +2808,10 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         inOrder(due, nd);
     }
     fourthAhead(due, nd, nFf, p0, n);
+    if (extAny.load(std::memory_order_acquire)) {
+        for (int t = 0; t < numTracks; ++t) { extEv[size_t(t)].nMidi = 0; extEv[size_t(t)].nParams = 0; }
+        extCollectAutomation(S, n, p0, p1);
+    }
 
     int pos = 0, di = 0, mj = 0, fi = 0;
     const uint64_t end = sampleClock + uint64_t(n);
@@ -2828,12 +2844,22 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
                 switch (fe.kind) {
                 case FreeMidiEvent::NoteOn: // (a clip's note is written, and has a place and a length as a pattern's has)
                     striking.own = fe.own; frt.nextPos = std::max(0., fe.at); frt.nextLen = -fe.len;
+                    extPushMidi(fe.track, pos, 0x90, uint8_t(fe.note & 127), uint8_t(std::clamp(fe.value, 1, 127)));
                     noteOn(fe.track, fe.note, fe.value, 0, -1, -2, -1, -1);
                     striking = {}; frt.nextPos = -1; frt.nextLen = 0;
                     break;
-                case FreeMidiEvent::NoteOff: noteOff(fe.track, fe.note, fe.value, fe.own); break;
-                case FreeMidiEvent::Bend: frt.bend = fe.bend; break;
+                case FreeMidiEvent::NoteOff:
+                    extPushMidi(fe.track, pos, 0x80, uint8_t(fe.note & 127), uint8_t(std::clamp(fe.value, 0, 127)));
+                    noteOff(fe.track, fe.note, fe.value, fe.own);
+                    break;
+                case FreeMidiEvent::Bend: {
+                    frt.bend = fe.bend;
+                    const int bend14 = std::clamp(int(std::lround(fe.bend * 8192.0)) + 8192, 0, 16383);
+                    extPushMidi(fe.track, pos, 0xE0, uint8_t(bend14 & 127), uint8_t((bend14 >> 7) & 127));
+                    break;
+                }
                 case FreeMidiEvent::Cc:
+                    extPushMidi(fe.track, pos, 0xB0, uint8_t(fe.note & 127), uint8_t(std::clamp(fe.value, 0, 127)));
                     if (fe.note == 1) frt.modWheel = float(fe.value) / 127.0f;
                     else if (fe.note == 64) { frt.sustain = fe.value >= 64; frt.pedal = float(fe.value) / 127.0f; }
                     else if (fe.note == 7) frt.lane[LD_LEVEL] = float(fe.value);
@@ -2848,14 +2874,31 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             liveQ[li] = liveQ[--numLive];
             if (e.flags & NOTE_POSTED) { if (e.type == ev::ON) postOn(e.t, e.note, e.vel); else postOff(e.t, e.note); }
             else if (e.type == ev::ON) {
+                extPushMidi(e.t, pos, 0x90, uint8_t(e.note & 127), uint8_t(std::clamp(int(e.vel), 1, 127)));
                 striking = { .own = e.own, .src = e.src };
                 if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags); else noteOn(e.t, e.note, e.vel, e.flags);
                 striking = {};
-            } else if (e.layer >= 0) noteOffLayer(e.t, e.layer, e.note, e.vel, e.own);
-            else noteOff(e.t, e.note, e.vel, e.own);
+            } else {
+                extPushMidi(e.t, pos, 0x80, uint8_t(e.note & 127), uint8_t(std::clamp(int(e.vel), 0, 127)));
+                if (e.layer >= 0) noteOffLayer(e.t, e.layer, e.note, e.vel, e.own);
+                else noteOff(e.t, e.note, e.vel, e.own);
+            }
             continue;
         }
-        if (nextMidi <= nextDue) { handleMidi(midi[mj++]); continue; }
+        if (nextMidi <= nextDue) {
+            const MidiEvent& me = midi[mj++];
+            if (extAny.load(std::memory_order_acquire)) {
+                const uint8_t mtype = me.status & 0xF0;
+                if (mtype == 0x90 || mtype == 0x80 || mtype == 0xB0 || mtype == 0xE0) {
+                    const int ch = (me.status & 15) + 1;
+                    int targets[numTracks];
+                    const int nt = channelTracks(ch, targets);
+                    for (int k = 0; k < nt; ++k) extPushMidi(targets[k], pos, me.status, me.d1, me.d2);
+                }
+            }
+            handleMidi(me);
+            continue;
+        }
         const Due& e = due[di++];
         const int type = e.type & 7;
         TrackRt& rt = trk[size_t(std::clamp(int(e.t), 0, numTracks - 1))];
@@ -2867,6 +2910,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
                 const int sound = target == e.t ? e.pat - 1 : -1;
                 switch (type) {
                 case ev::ON:
+                    extPushMidi(target, pos, 0x90, uint8_t(e.note & 127), uint8_t(std::clamp(int(e.vel), 1, 127)));
                     striking = { e.own, e.from, e.upVel, true, 0, e.hers };
                     dest.nextX = e.x;
                     if (e.layer >= 0) noteOnLayer(target, e.layer, e.note, e.vel, e.flags, sound, e.u, e.ut, e.lead);
@@ -2879,6 +2923,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
                     striking = {};
                     break;
                 case ev::OFF: // (vel: its release velocity)
+                    extPushMidi(target, pos, 0x80, uint8_t(e.note & 127), uint8_t(std::clamp(int(e.vel), 0, 127)));
                     if (e.layer >= 0) { noteOffLayer(target, e.layer, e.note, e.vel, e.own); break; }
                     dest.nextPos = std::max(0., e.pos + double(e.len)); // (where its end is written. A finger lifted off a written note is a gesture too: back to the note under it)
                     noteOff(target, e.note, e.vel, e.own);
@@ -2921,6 +2966,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     }
     renderSpan(pos, n);
     blockPos = n;
+    if (extAny.load(std::memory_order_acquire) && !notesOnly) extRunInstruments(n);
     lossStart = p0;
     lossSps = sps;
     if (playing) {
@@ -2938,6 +2984,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         std::fill_n(mainR, n, 0.f);
         if (trackOuts != nullptr) for (int ch = 0; ch < 2 * numTracks; ++ch) if (trackOuts[ch] != nullptr) std::fill_n(trackOuts[ch], n, 0.f);
     }
+    if (extAny.load(std::memory_order_acquire)) extPlayFrame += n;
 
     // capture: the tape, and a resample of the master or one track
     if (!tape.empty()) {

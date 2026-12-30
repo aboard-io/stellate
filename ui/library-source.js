@@ -123,8 +123,18 @@ function sounds(groups, options, msg) {
       const p = patchOf(e), op = (root.S88?.layers?.(p) || p?.ops || []).find(o => ['TABLE', 'VECTOR'].includes(o.type));
       return families.get(op?.table) || 'Digital';
     });
-    const children = Array.from(waves, ([key, items]) =>
-      family(base, 'wave-cubes/' + key, msg('wave-family-' + key.toLowerCase()), items.sort(byName)));
+    /** @type {Record<string, string>} */
+    const WAVE_FAMILY = {
+      analog: 'wave-family-analog', organ: 'wave-family-organ', piano: 'wave-family-piano', vowels: 'wave-family-vowels',
+      digital: 'wave-family-digital', fm: 'wave-family-fm', harmonics: 'wave-family-harmonics', noise: 'wave-family-noise',
+      guitar: 'wave-family-guitar', bass: 'wave-family-bass', winds: 'wave-family-winds', brass: 'wave-family-brass',
+      strings: 'wave-family-strings', bells: 'wave-family-bells', recordings: 'wave-family-recordings', lfo: 'wave-family-lfo',
+      song: 'wave-family-song',
+    };
+    const children = Array.from(waves, ([key, items]) => {
+      const fk = WAVE_FAMILY[key.toLowerCase()];
+      return family(base, 'wave-cubes/' + key, fk ? msg(fk) : key, items.sort(byName));
+    });
     return [within(base + '/@wave-cubes', names[i], children.sort(byName))];
   });
   const model = add(instruments, models, [

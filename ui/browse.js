@@ -13,8 +13,9 @@
 // An entry can be heard, used or opened when it says so: hear, use and open are true or false.
 (function (root) {
 'use strict';
+/** @param {string} f */
 const getJson = f => window.S88L ? window.S88L.fetchJSON(f) : fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null); // (read once for the whole page)
-/** files needed by some entries only, loaded when one is first used */
+/** files needed by some entries only, loaded when one is first used @param {string[]} files */
 const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => root.S88Later?.waits(f) || got.has(f) ? null : root.S88Later?.sure()).then(() => root.S88Later?.waits(f) ? root.S88Later.need(f) : got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
 
 const SHELVES = [
@@ -38,9 +39,12 @@ const commandText = {
 root.S88Browse = g => {
 const M = root.S88, L = root.S88L, C = root.S88C, A = root.S88App, O = root.S88Ops, Lib = root.S88Library, SK = root.S88SoundKinds, Au = root.S88Audition;
 // the drawing of a family of sounds, where a sound has none of its own (ui/kit/synth-icons.js)
-const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'Voice recipes': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' },
-  FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'BEATLAB', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
-const drawn = (i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
+/** @type {Record<string, string>} */
+const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'Voice recipes': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' };
+/** @type {Record<string, string>} */
+const FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'BEATLAB', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
+/** @param {number} _i @param {string} fam */
+const drawn = (_i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
 /** your own, kept in this browser: sounds, kits and songs, first in their shelves */
 async function mine(add) {
   const own = async k => { await L.refreshUser(k).catch(() => {}); return (L.user[k] || []).map(u => { try { return { ...(typeof u.json === 'string' ? JSON.parse(u.json) : u.json), name: u.name }; } catch (e) { return null; } }).filter(Boolean); };
@@ -109,7 +113,7 @@ const chainSends = (s, t, c, fx) => {
   const Q = root.S88SendsToBuses, own = Q.toBuses({ fxOrder: c.fxOrder, tracks: [{ sends: c.sends.slice() }], fx: c.fx.map((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? { ret: 70, ...f, feed: (c.feeds || [])[k] || 0 } : { type: 'OFF' }; }) });
   const list = s.buses || [], n = own.buses.length, at = list.length, all = at + n;
   if (n !== c.fx.filter(Boolean).length) throw new Error(msg('browse-did-not-load', { name: c.name }));
-  if (all > M.MAX_BUSES) throw new Error('A song has ' + M.MAX_BUSES + ' buses at most');
+  if (all > M.MAX_BUSES) throw new Error(msg('browse-max-buses', { count: M.MAX_BUSES }));
   if (!n) return [];
   c.fx.filter(Boolean).forEach((name, k) => { own.buses[k].name = name.slice(0, 24); });
   const later = l => (l || []).length ? Array(at).fill(0).concat(l) : [];
@@ -211,6 +215,8 @@ async function songOf(e) {
   await need('kernel.js', 'song-runner.js');
   const r = await root.S88Songs.run(await (await fetch(e.src.path)).text());
   if (!r.ok) throw new Error(r.error);
+  const credit = e.src?.kind === 'repertoire' && root.S88Scores?.creditForBuiltIn?.(e.src.raw);
+  if (credit && r.song && !r.song.note) r.song.note = credit;
   return r;
 }
 /** the ops that put an effect, or what changes the notes, on the sound and the part of a song of one track, or null: it is not one */
@@ -345,7 +351,7 @@ async function putOn(e, t, at) {
       const r = genre
         ? { song: await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) }
         : await songOf(e);
-      const name = genre ? g.nice(e.src.raw.name).slice(0, 24) : piece ? msg('tablething-start-' + e.table) : r.song.name;
+      const name = genre ? g.nice(e.src.raw.name).slice(0, 24) : piece ? root.S88L10n.fromKey('tablething-start-' + e.table) : r.song.name;
       if (piece && step !== root.S88Doc.history.at(-1)) return false;
       const open = s => g.openSong(s, name, e.kept?.entry);
       if (r.media?.length) {
@@ -354,6 +360,12 @@ async function putOn(e, t, at) {
       if (piece) { e.opened = M.song.id; g.enter(e.id); }
       g.say(msg(genre ? 'browse-new-song-is-open' : 'files-is-open-undo-brings-the-last',
         { name: e.name }));
+      return true;
+    }
+    if (e.plugin) {
+      const role = e.plugin.isInstrument ? 'instrument' : 'effect';
+      if (C.exec('plugin.load', { t, role, plugin: e.plugin }) === false) return false;
+      g.say(msg('browse-is-on', { name: e.name, track: g.nice(tr.name) }));
       return true;
     }
     if (e.shelf === 'commands') return carryOut(e.src, t, e.told);
@@ -378,9 +390,9 @@ async function putOn(e, t, at) {
       const ops = groove ? groove.ops : (await partOps(t, i, p))(M.song);
       if (!current() || !g.edit(ops, 'USE ' + e.name.toUpperCase())) return false;
       const on = (groove ? groove.on : [t]).map(n => g.nice(M.song.tracks[n].name));
-      const names = { name: e.name, track: new Intl.ListFormat(root.S88L10n.lang()).format(on) };
-      g.say(inPart ? msg('browse-is-on-in-part', { ...names, part: g.secName(g.U.k) })
-        : msg('browse-is-on', names));
+      const track = new Intl.ListFormat(root.S88L10n.lang()).format(on);
+      g.say(inPart ? msg('browse-is-on-in-part', { name: e.name, track, part: g.secName(g.U.k) })
+        : msg('browse-is-on', { name: e.name, track }));
       if (!g.playing()) g.hearSoon(t);
       return true;
     }
@@ -425,6 +437,25 @@ async function make() {
   for (const k of ['studios', 'racks', 'pictures']) idx[k] = idx[k].map(x => ({ ...x, ...(scripts[k] || []).find(y => y.id === x.id) }));
   const add = (shelf, family, o) => { const e = { hear: false, use: false, open: false, about: '', says: '', ...o, shelf, family }; if (/^aging:/.test(e.id)) e.hear = e.use = true; if (!ids.has(e.id)) { ids.set(e.id, e); all.push(e); } return e; };
   await mine(add);
+  if (M.hosting && M.host && typeof M.host.listPlugins === 'function') {
+    const listed = await M.host.listPlugins().catch(() => []);
+    for (const p of Array.isArray(listed) ? listed : []) {
+      if (!p || p.blacklisted) continue;
+      const shelf = p.isInstrument ? 'sounds' : 'effects';
+      const id = 'plugin:' + (p.format || 'CLAP') + ':' + (p.pluginId || p.name);
+      add(shelf, msg('folder-plug-ins'), {
+        id,
+        name: p.name || p.pluginId || 'Plugin',
+        says: [p.vendor, p.format].filter(Boolean).join(' · '),
+        about: [p.vendor, p.format, p.isInstrument ? msg('browse-instrument') : msg('rows-effect')].filter(Boolean).join(' '),
+        icon: p.isInstrument ? 'synth:RACK' : 'fx:EXT HW',
+        plugin: p,
+        hear: false,
+        use: true,
+        verb: msg('browse-use'),
+      });
+    }
+  }
   for (const lab of Sh.effectLabs(scripts)) {
     const name = Sh.nice(lab.name), id = 'inserts:' + lab.id;
     const item = { id, kind: 'inserts', lab: lab.makes, name, phrase: 'chord', home: 60 };
@@ -448,7 +479,7 @@ async function make() {
   for (const it of inOrder) { const at = Sh.place(it), top = at.node.split('.')[0], shelf = SHELVES.find(s => s[0] === top) ? top : { rack: 'racks', picture: 'pictures', lab: 'studios', studio: 'studios' }[it.kind] || ''; if (!shelf || it.kind === 'doc' || Sh.twin(it.uid)) continue;
     const r = it.kind === 'rack' && (it.kit ? Lib.get('kits:' + it.kit) : racks.get(it.id)), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), ...(it.kind === 'repertoire' ? { set: at.set, no: it.raw.no || 0, plays: Sh.plays(it) } : null), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
   // (a whole room to begin with. The page has its name in the person's language, and its address is room/ID)
-  for (const e of all) if (e.src?.kind === 'room') Object.assign(e, { table: e.src.id, name: (e.src.path ? '♪ ' : '') + msg((/^(first|air)$/.test(e.src.id) ? 'tabletop-start-' : 'tablething-start-') + e.src.id), hear: false, open: true });
+  for (const e of all) if (e.src?.kind === 'room') Object.assign(e, { table: e.src.id, name: (e.src.path ? '♪ ' : '') + (e.src.id === 'first' ? msg('tabletop-start-first') : e.src.id === 'air' ? msg('tabletop-start-air') : root.S88L10n.fromKey('tablething-start-' + e.src.id)), hear: false, open: true });
   for (const i of worn) if (ids.has('aging:' + i.ref)) ids.set(i.id, ids.get('aging:' + i.ref));
   // (the machine's own effects, by name: known without running the file that has them)
   const later = root.S88Later, factory = name => later && !later.ran('os/core/micro-ported.js') ? later.knows('programs', name) : !!root.S88Micro.OWN?.[name];

@@ -37,9 +37,8 @@
    "about": "Plays A, B, C and D side by side with no modulation, as four layers."
   }
  },
- "about": "Lists the ways to connect the four operators of a sound: which ones are heard and which ones change another.",
+ "about": "Lists the connections in saved four-operator sounds: which ones are heard and which ones change another.",
  "intro": "A sound has four operators, A, B, C and D. An operator that feeds another one is a *modulator*: it is not heard but changes the tone of the one it feeds. An operator that is heard is a *carrier*. In the descriptions, A into B means that A changes B.",
- "example": "sound.algo value=2",
  "guide": [
   "sound",
   "models"

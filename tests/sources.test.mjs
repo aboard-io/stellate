@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { document, ledger, scan, validate } from '../tools/sources/check.mjs';
+import { checkPages, instrumentIds } from '../tools/sources/pages.mjs';
 
 const data = ledger();
 assert.deepEqual(validate(data), []);
@@ -54,3 +55,15 @@ for (const id of ['gestures', 'wind-player']) {
   assert.equal(row.verdict, 'own terms');
   assert.ok(row.sources.includes('phil'));
 }
+
+// Per-instrument source pages cover every modeled instrument in kits/instrument-kit/instruments.json.
+const ids = instrumentIds();
+assert.equal(ids.length, 77);
+assert.deepEqual(checkPages(data, ids), []);
+/** @type {{ sources: { id: string; open?: boolean; verdict?: string }[] }} */
+const guessSources = JSON.parse(readFileSync(new URL('../tools/fit/guess-sources.json', import.meta.url), 'utf8'));
+const panGuess = guessSources.sources.find(s => s.id === 'steelpan');
+assert.ok(panGuess);
+assert.equal(panGuess.open, false);
+assert.equal(panGuess.verdict, 'unknown');
+assert.ok(guessSources.sources.filter(s => s.id !== 'steelpan').every(s => s.open === true && s.verdict === 'open'));

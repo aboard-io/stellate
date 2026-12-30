@@ -169,6 +169,35 @@ function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
     return i>=0 && (field==='level' || field==='split')
       ? {lo:0,hi:100,half:1,path:[...home,'joins',i,field]} : null;
   }
+  // External hosted plug-in lanes: plugin:<slot>:<paramId> or plugin:<slot>:macro:<0..7>.
+  if (pid.startsWith('plugin:')) {
+    if (!tr) return null;
+    const parts = pid.split(':');
+    const slot = Number(parts[1]);
+    if (!Number.isInteger(slot) || slot < 0 || slot > 14) return null;
+    const instIdx = Array.isArray(tr.extPlugins) ? tr.extPlugins.findIndex((/** @type {{ slot?: number } | null | undefined} */ p) => p && p.slot === slot) : -1;
+    const isInst = instIdx >= 0;
+    const hasIns = !!(tr.inserts && tr.inserts[slot] && tr.inserts[slot].ext);
+    if (!isInst && !hasIns) return null;
+    if (parts[2] === 'macro') {
+      const mIdx = Number(parts[3]);
+      if (!Number.isInteger(mIdx) || mIdx < 0 || mIdx > 7) return null;
+      const base = isInst ? ['tracks', t, 'extPlugins', instIdx] : ['tracks', t, 'inserts', slot, 'ext'];
+      return {
+        lo: g.lo ?? 0, hi: g.hi ?? 1, half: 1,
+        path: [...base, 'macros', mIdx],
+        pluginTarget: { track: t, slot, isMacro: true, macroIndex: mIdx, paramId: mIdx },
+      };
+    }
+    const paramId = Number(parts[2]);
+    if (!Number.isInteger(paramId) || paramId < 0 || paramId > 0xFFFFFFFF) return null;
+    const base = isInst ? ['tracks', t, 'extPlugins', instIdx] : ['tracks', t, 'inserts', slot, 'ext'];
+    return {
+      lo: g.lo ?? 0, hi: g.hi ?? 1, half: 1,
+      path: [...base, 'params', String(paramId)],
+      pluginTarget: { track: t, slot, isMacro: false, paramId },
+    };
+  }
   if (!mod && WHOLE[pid]) { const [path, lo, hi] = WHOLE[pid]; return { ...out, lo: g.lo ?? lo, hi: g.hi ?? hi, path }; }
   if (mod === 'master') return { ...out, path: pid === 'master' ? ['master'] : pid.startsWith('stage_') ? ['stage', pid.slice(6)] : ['mix', pid] };
   const to = /^(?:bus_)?send([A-P])$/.exec(pid), send = to ? to[1].charCodeAt(0) - 65 : -1;

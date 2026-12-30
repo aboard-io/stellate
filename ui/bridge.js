@@ -475,8 +475,10 @@ const isMixPath = (/** @type {(string | number)[]} */ path) => {
  * @param {any} x @param {(string | number)[]} path @param {any} value @param {number} [i] @returns {any} */
 const placed = (x, path, value, i = 0) => {
   if (i === path.length) return value;
+  const k = path[i];
+  if (k === undefined) return x;
   const to = Array.isArray(x) ? x.slice() : { ...x };
-  to[path[i]] = placed(to[path[i]], path, value, i + 1);
+  to[k] = placed(to[k], path, value, i + 1);
   return to;
 };
 /** what the engine plays now, written in the song: by the document, where there is one @param {{ path: (string | number)[], value?: any }[]} ops */
@@ -513,7 +515,7 @@ const patchEdits = (a, b, curs) => {
     if (path.length === 4 && path[0] === 'tracks' && path[2] === 'patterns' && x && y) { if (!alike(x, y)) out.push([path.slice(), y]); return out.length <= 64; }
     // a track's pattern now (cur) as the screen copied it from the engine: the engine has it already (a whole song
     // sent back for it was 9 ms on the audio thread, on every page change while playing)
-    if (path.length === 3 && path[0] === 'tracks' && path[2] === 'cur' && M.status && Array.isArray(M.status.cur) && M.status.cur[+path[1]] === y) { curs?.push([path.slice(), x]); return true; }
+    if (path.length === 3 && path[0] === 'tracks' && path[2] === 'cur' && M.status && Array.isArray(M.status.cur) && M.status.cur[Number(path[1])] === y) { curs?.push([path.slice(), x]); return true; }
     const tx = typeof x, ty = typeof y;
     if (x === null || y === null || tx !== 'object' || ty !== 'object') {
       if (tx === 'number' && ty === 'number' || tx === 'string' && ty === 'string' || tx === 'boolean' && ty === 'boolean') {
@@ -915,7 +917,7 @@ M.heardSteps = () => { const p = T.posSteps || 0, l = M.lateSteps(); return l > 
 
 // where a host parameter lives in the song, as a path (a drum track's patch-level ones are its patch's, as paramSet has it)
 /** @type {(s: Song, i: number) => (string | number)[]} */
-const paramPath = (s, i) => { const q = M.PARAMS[i]; return (q.track != null ? ['tracks', q.track] : []).concat(q.at); };
+const paramPath = (_s, i) => { const q = M.PARAMS[i]; return q ? (q.track != null ? ['tracks', q.track] : []).concat(q.at) : []; };
 M._globalLfoGuardUntil = M._globalLfoGuardUntil || new Map();
 /** @param {number[] | undefined} p */
 function applyParams(p) { // host automation and perform ramps: ops for the screen's kernel (no undo step), or in place
@@ -926,10 +928,11 @@ function applyParams(p) { // host automation and perform ramps: ops for the scre
   const ops = [];
   for (let i = 0; i < p.length && i < M.NUM_PARAMS; ++i) {
     const q = M.PARAMS[i];
+    if (!q) continue;
     if (q.track != null && !s.tracks[q.track]) continue;
-    if (q.track != null && (s.tracks[q.track].host || { id: 'rack' }).id !== 'rack') continue; // (a studio's parts: their levels are worked out from the track's, never the other way)
+    if (q.track != null && (s.tracks[q.track]?.host || { id: 'rack' }).id !== 'rack') continue; // (a studio's parts: their levels are worked out from the track's, never the other way)
     // A print has neutral patch and EQ values. Never write them back over the source.
-    if (q.track != null && s.tracks[q.track].freeze &&
+    if (q.track != null && s.tracks[q.track]?.freeze &&
         !['level','pan','sends'].includes(String(q.at[0]))) continue;
     if (M.paramGet(s, i) === p[i]) continue;
     const path = paramPath(s, i);
@@ -942,7 +945,7 @@ function applyParams(p) { // host automation and perform ramps: ops for the scre
       }
     }
     let o = /** @type {any} */ (s), ok = true;
-    for (let k = 0; k < path.length - 1; ++k) { o = o == null ? null : o[path[k]]; if (o == null || typeof o !== 'object') { ok = false; break; } }
+    for (let k = 0; k < path.length - 1; ++k) { const seg = path[k]; if (seg === undefined) { ok = false; break; } o = o == null ? null : o[seg]; if (o == null || typeof o !== 'object') { ok = false; break; } }
     if (ok) ops.push({ op: 'set', path, value: p[i] });
   }
   if (!ops.length) return;
@@ -976,8 +979,8 @@ function onStatus(raw, again = false) {
   M.status = st;
   const n = st.tracks || 8;
   M.meters.fill(0);
-  for (let t = 0; t < n; ++t) M.meters[t] = st.meters[t];
-  M.meters[MAXT] = M.masterMeter = st.meters[n];
+  for (let t = 0; t < n; ++t) M.meters[t] = st.meters[t] ?? 0;
+  M.meters[MAXT] = M.masterMeter = st.meters[n] ?? 0;
   M.mts = st.mts || '';
   M.vidMod = Array.isArray(st.vidMod) ? st.vidMod : null; // (VIDEO's destinations: what the routes move on the picture, the channels' offsets)
   M.masterLR[0] = st.masterLR ? st.masterLR[0] : M.masterMeter; M.masterLR[1] = st.masterLR ? st.masterLR[1] : M.masterMeter;
@@ -989,7 +992,8 @@ function onStatus(raw, again = false) {
   st.pool.forEach((v, t) => { M.pool[t] = v; });
   Object.assign(T, st.transport);
   for (const k in asked) {
-    if (performance.now() < asked[k].until) T[k] = asked[k].v;
+    const a = asked[k];
+    if (a && performance.now() < a.until) T[k] = a.v;
     else delete asked[k];
   }
   if (!T.playing) releaseModels();
@@ -1005,7 +1009,7 @@ function onStatus(raw, again = false) {
   Object.assign(M.speechNow, st.speechNow);
   M.singer = Math.max(0, Math.min(1, (st.speechNow.f1 - 250) / 500)) * 2 - 1;
   // where each track's pattern is (not the song's: M.playSteps), and the pattern the engine plays (the song's, as an op)
-  for (let t = 0; t < MAXT; ++t) M.playSteps[t] = t < n && st.playStep[t] >= 0 ? st.playStep[t] : -1;
+  for (let t = 0; t < MAXT; ++t) { const ps = st.playStep[t]; M.playSteps[t] = t < n && ps !== undefined && ps >= 0 ? ps : -1; }
   // The audition can override the current pattern even on a real track.
   const fresh = statusOf()?.fresh() ?? true;
   if (M.song && fresh && !privatePlayback()) {
@@ -1016,23 +1020,24 @@ function onStatus(raw, again = false) {
     const now = performance.now(); let waits = false;
     M.song.tracks.forEach((tr, t) => {
       if (tr.freeze || t >= n) return;
+      const curT = st.cur[t];
       const c = chosen[t] || (chosen[t] = { cur: tr.cur, until: 0 });
       if (c.cur !== tr.cur) { c.cur = tr.cur; c.until = now + CHOICE; }
-      if (st.cur[t] === tr.cur) { c.until = 0; return; }
+      if (curT === tr.cur) { c.until = 0; return; }
       if (now < c.until) { waits = true; return; }
-      if (tr.patterns[st.cur[t]]) { c.cur = st.cur[t]; c.until = 0; ops.push({ op: 'set', path: ['tracks', t, 'cur'], value: st.cur[t] }); }
+      if (curT !== undefined && tr.patterns[curT]) { c.cur = curT; c.until = 0; ops.push({ op: 'set', path: ['tracks', t, 'cur'], value: curT }); }
     });
     if (waits) lookAgain(120);
     if (ops.length) write(ops);
   }
-  st.queued.forEach((q, t) => { M.trackState[t].queued = q; });
-  for (let t = 0; t < MAXT; ++t) M.trackState[t].pass = st.playPass && t < n ? st.playPass[t] || 0 : 0, M.trackState[t].before = st.playBefore && t < n ? st.playBefore[t] || 0 : 0; // (the pass a SUB counts: section 19)
-  for (let t = 0; t < MAXT; ++t) M.tablePos[t] = st.tablePos && t < n ? st.tablePos[t] : null;
-  for (let t = 0; t < MAXT; ++t) M.cubePos[t] = st.cubePos && t < n ? st.cubePos[t] : null;
-  for (let t = 0; t < MAXT; ++t) M.pathPos[t] = st.pathPos && t < n ? st.pathPos[t] : null;
-  for (let t = 0; t < MAXT; ++t) M.lfoPos[t] = st.lfoPos && t < n ? st.lfoPos[t] : null;
-  for (let t = 0; t < MAXT; ++t) M.filtPos[t] = st.filtPos && t < n ? st.filtPos[t] : null;
-  for (let t = 0; t < MAXT; ++t) M.eqNow[t] = st.eq && t < n ? st.eq[t] : null;
+  st.queued.forEach((q, t) => { const ts = M.trackState[t]; if (ts) ts.queued = q; });
+  for (let t = 0; t < MAXT; ++t) { const ts = M.trackState[t]; if (ts) { ts.pass = st.playPass && t < n ? st.playPass[t] || 0 : 0; ts.before = st.playBefore && t < n ? st.playBefore[t] || 0 : 0; } } // (the pass a SUB counts: section 19)
+  for (let t = 0; t < MAXT; ++t) M.tablePos[t] = st.tablePos && t < n ? st.tablePos[t] ?? null : null;
+  for (let t = 0; t < MAXT; ++t) M.cubePos[t] = st.cubePos && t < n ? st.cubePos[t] ?? null : null;
+  for (let t = 0; t < MAXT; ++t) M.pathPos[t] = st.pathPos && t < n ? st.pathPos[t] ?? null : null;
+  for (let t = 0; t < MAXT; ++t) M.lfoPos[t] = st.lfoPos && t < n ? st.lfoPos[t] ?? null : null;
+  for (let t = 0; t < MAXT; ++t) M.filtPos[t] = st.filtPos && t < n ? st.filtPos[t] ?? null : null;
+  for (let t = 0; t < MAXT; ++t) M.eqNow[t] = st.eq && t < n ? st.eq[t] ?? null : null;
   for (let t = 0; t < MAXT; ++t) M.playPos[t] = st.playPos && t < n ? st.playPos[t] : null;
   for (let t = 0; t < MAXT; ++t) M.drvRow[t] = st.drvRow && t < n ? st.drvRow[t] : null;
   for (let t = 0; t < MAXT; ++t) M.chipTick[t] = st.chipTick && t < n ? st.chipTick[t] : null;
@@ -1595,14 +1600,34 @@ const safeHostCall = async (/** @type {string} */ cmd, /** @type {any} */ arg, /
   try { const r = await call(cmd, arg); return r == null ? fallback : r; }
   catch (e) { return fallback; }
 };
-M.hosting = false; // (a loaded plug-in is not joined to the engine yet, nor are the buses, cues and hardware inserts of the patchbay: until they are, the page has no way in to them)
+/** @typedef {{ type?: string; slotId?: string; paramId?: number; name?: string; value?: number; state?: string }} PluginHostEvent */
+/** @typedef {{ format?: string; path?: string; sampleRate?: number; bitDepth?: number; startBar?: number; endBar?: number; track?: number; normalize?: boolean; lufs?: number; stems?: boolean }} HostExportAudioOpts */
+/** @type {Set<(ev: PluginHostEvent) => void>} */
+const pluginListeners = new Set();
+if (juce) {
+  juce.addEventListener('s88plugin', (/** @type {string | PluginHostEvent | null | undefined} */ raw) => {
+    /** @type {PluginHostEvent | null} */
+    let ev = null;
+    if (typeof raw === 'string') { try { ev = JSON.parse(raw); } catch { return; } }
+    else if (raw && typeof raw === 'object') ev = raw;
+    if (!ev) return;
+    for (const fn of pluginListeners) { try { fn(ev); } catch (e) { log.error('s88plugin listener', e); } }
+  });
+}
+M.hosting = false; // driven by native host capability flag in settings (Mac standalone enables hosting)
 M.host = {
+  canExportAudio: false,
+  onEvent: (/** @type {(ev: PluginHostEvent) => void} */ fn) => { pluginListeners.add(fn); return () => pluginListeners.delete(fn); },
   scanPlugins: (/** @type {string[]} */ dirs = []) => safeHostCall('host.scanPlugins', { dirs }, []),
   listPlugins: () => safeHostCall('host.listPlugins', null, []),
   loadPlugin: (/** @type {any} */ spec) => safeHostCall('host.loadPlugin', spec, { ok: false, state: spec && spec.frozenMediaId ? 'Frozen' : 'Missing', error: 'Native plugin host unavailable in browser' }),
+  getParams: (/** @type {string} */ slotId) => safeHostCall('host.getParams', { slotId }, []),
   openEditor: (/** @type {string} */ slotId) => safeHostCall('host.openEditor', { slotId }, { ok: false, error: 'Native editor unavailable in browser' }),
+  closeEditor: (/** @type {string} */ slotId) => safeHostCall('host.closeEditor', { slotId }, { ok: true }),
   reloadPlugin: (/** @type {string} */ slotId) => safeHostCall('host.reloadPlugin', { slotId }, { ok: false, error: 'Native worker unavailable in browser' }),
+  freezeSlot: (/** @type {number} */ track, /** @type {number} */ slot) => safeHostCall('host.freezeSlot', { track, slot }, { ok: false, track, slot, error: 'Freezing a plug-in is not built yet' }),
   freezeTrack: (/** @type {number} */ track) => safeHostCall('host.freezeTrack', { track }, { ok: false, track, error: 'Freezing a plug-in is not built yet' }),
+  exportAudio: (/** @type {HostExportAudioOpts | undefined} */ opts) => safeHostCall('host.exportAudio', opts || {}, { ok: false, error: 'Native offline export unavailable in browser' }),
 };
 M.io = {
   devices: () => safeHostCall('io.devices', null, { inputs: [], outputs: [], sampleRates: [44100, 48000, 96000], bufferSizes: [64, 128, 256, 512, 1024], config: null }),
@@ -1941,6 +1966,8 @@ M.ready = (async () => {
     T.mode = settings.mode; T.rec = settings.rec; T.metro = settings.metro; T.quant = settings.quant;
     if (settings.sampleRate) rate = settings.sampleRate;
     M.pluginSettings = settings;
+    M.hosting = !!settings.hosting;
+    M.host.canExportAudio = !!settings.exportAudio;
     pdcOn = settings.pdc !== false;
     try { if (!juce && typeof localStorage !== 'undefined' && localStorage.getItem(PDC_KEY) === '0') M.pdc = false; } catch (e) { /* on, as ever */ }
     if ((settings.songVersion | 0) < 5) B.fail('song', 'the engine reads songs of version ' + (settings.songVersion | 0) + ', the screen writes version 5', 'update the plugin');
