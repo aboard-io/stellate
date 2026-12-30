@@ -12,7 +12,11 @@ const PPQ = 480;
 const STEP = PPQ / 4; // 120 ticks = 1 sixteenth note
 const FINAL_LEN = PPQ * 2; // 960 ticks = 1 full bar of 2/4 (matches Hanon-21 final note)
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
-const diatonic = deg => 48 + Math.floor(deg / 7) * 12 + SCALE[((deg % 7) + 7) % 7];
+/** @param {number} deg @returns {number} */
+const diatonic = deg => 48 + Math.floor(deg / 7) * 12 + (SCALE[((deg % 7) + 7) % 7] ?? 0);
+
+/** @typedef {{ n: number; top: number; asc: number[]; desc: number[] }} HanonExercise */
+/** @type {HanonExercise[]} */
 
 // Canonical Part I (2/4, C major, 8 sixteenth notes per bar).
 // asc: diatonic offsets added to bar index k = 0..13 (14 ascending bars from C3/C2)
@@ -40,18 +44,25 @@ const EXERCISES = [
   { n: 20, top: 21, asc: [2, 4, 7, 9, 8, 7, 6, 5], desc: [0, -2, -5, -7, -6, -5, -4, -3] },
 ];
 
+/** @param {number} v @returns {number[]} */
 const vlq = v => {
   const bytes = [v & 0x7f];
   let n = v >> 7;
   while (n > 0) { bytes.unshift((n & 0x7f) | 0x80); n >>= 7; }
   return bytes;
 };
+/** @param {number} type @param {number[]} data @returns {number[]} */
 const meta = (type, data) => [0, 0xff, type, ...vlq(data.length), ...data];
+/** @param {string} s @returns {number[]} */
 const ascii = s => [...Buffer.from(s, 'ascii')];
+/** @param {number} v @returns {number[]} */
 const u16 = v => [(v >> 8) & 0xff, v & 0xff];
+/** @param {number} v @returns {number[]} */
 const u32 = v => [(v >>> 24) & 0xff, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff];
+/** @param {string} id @param {number[]} body @returns {Buffer} */
 const chunk = (id, body) => Buffer.from([...ascii(id), ...u32(body.length), ...body]);
 
+/** @param {string} name @param {number} channel @param {number[]} pitches @returns {Buffer} */
 function handTrack(name, channel, pitches) {
   const bytes = [...meta(0x03, ascii(name))];
   pitches.forEach((pitch, i) => {
@@ -63,6 +74,7 @@ function handTrack(name, channel, pitches) {
   return chunk('MTrk', bytes);
 }
 
+/** @param {HanonExercise} ex @returns {{ bytes: Buffer; rh: number[]; lh: number[] }} */
 export function buildExercise(ex) {
   const rh = [];
   for (let k = 0; k < 14; k++) for (const off of ex.asc) rh.push(diatonic(k + off));

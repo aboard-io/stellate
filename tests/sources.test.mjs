@@ -60,6 +60,7 @@ for (const id of ['gestures', 'wind-player']) {
 const ids = instrumentIds();
 assert.equal(ids.length, 77);
 assert.deepEqual(checkPages(data, ids), []);
+/** @type {{ sources: { id: string; open?: boolean; verdict?: string }[] }} */
 const guessSources = JSON.parse(readFileSync(new URL('../tools/fit/guess-sources.json', import.meta.url), 'utf8'));
 const panGuess = guessSources.sources.find(s => s.id === 'steelpan');
 assert.ok(panGuess);

@@ -6,18 +6,26 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
+/** @param {string} p */
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
+/** @typedef {(ev: { type: string }) => void} EventFn */
 function makeEventTarget() {
+  /** @type {Map<string, Set<EventFn>>} */
   const listeners = new Map();
   return {
     hidden: false,
+    /** @param {string} type @param {EventFn} fn */
     addEventListener(type, fn) {
-      if (!listeners.has(type)) listeners.set(type, new Set());
-      listeners.get(type).add(fn);
+      let set = listeners.get(type);
+      if (!set) { set = new Set(); listeners.set(type, set); }
+      set.add(fn);
     },
+    /** @param {string} type @param {EventFn} fn */
     removeEventListener(type, fn) { listeners.get(type)?.delete(fn); },
+    /** @param {string} type */
     dispatch(type) { for (const fn of [...(listeners.get(type) || [])]) fn({ type }); },
+    /** @param {string} type */
     count(type) { return listeners.get(type)?.size || 0; },
   };
 }
@@ -25,6 +33,7 @@ function makeEventTarget() {
 function makeFakeGl() {
   let seq = 1;
   const deleted = { textures: 0, framebuffers: 0, programs: 0, vaos: 0 };
+  /** @type {{ textures: number; framebuffers: number; texSizes: [number, number][] }} */
   const created = { textures: 0, framebuffers: 0, texSizes: [] };
   const gl = {
     VERTEX_SHADER: 1, FRAGMENT_SHADER: 2, COMPILE_STATUS: 3, TEXTURE_2D: 4,
@@ -53,6 +62,7 @@ function makeFakeGl() {
     createTexture: () => { created.textures++; return { id: seq++ }; },
     deleteTexture: () => { deleted.textures++; },
     bindTexture() {}, activeTexture() {}, pixelStorei() {}, generateMipmap() {},
+    /** @param {number} _t @param {number} _l @param {number} _i @param {number} w @param {number} h */
     texImage2D(_t, _l, _i, w, h) { created.texSizes.push([w, h]); },
     texSubImage2D() {}, texStorage2D() {}, texParameteri() {},
     createFramebuffer: () => { created.framebuffers++; return { id: seq++ }; },
@@ -81,6 +91,7 @@ function loadTapeRoom({ coarse = false, deviceMemory = 8 } = {}) {
     document: doc,
     navigator: { deviceMemory },
     devicePixelRatio: 3,
+    /** @param {string} q */
     matchMedia: q => ({ matches: coarse && /pointer:\s*coarse/.test(q) }),
     performance: { now: () => 0 },
     S88TapePath: { wraps: () => false, hangs: () => false, LOGS: [] },
@@ -91,15 +102,17 @@ function loadTapeRoom({ coarse = false, deviceMemory = 8 } = {}) {
     },
     S88TapeBatch: {
       VERT: '', count() {},
-      make: () => ({ mesh: m => ({ ...m, drop() {} }), set() {}, each() {}, end() {} }),
+      make: () => ({ mesh: (/** @type {object} */ m) => ({ ...m, drop() {} }), set() {}, each() {}, end() {} }),
     },
     S88TapeMaterials: { MOVED: '', SEEN: '', MADE: '', FIRST: 20, NUMBER: { skin: 20, enamel: 21, rubber: 22, cord: 23 }, KIND: { skin: 1 }, CLEAR: [], picture: () => ({ take() {}, bind() {} }) },
     S88TapeHeads: { shapes: () => ({}), shine: () => null, solids: () => [] },
-    S88RoomOptics: { release() {}, depthOf: g => [g.DEPTH_COMPONENT24, g.DEPTH_COMPONENT, g.UNSIGNED_INT, g.DEPTH_ATTACHMENT] },
+    S88RoomOptics: { release() {}, depthOf: (/** @type {ReturnType<typeof makeFakeGl>} */ g) => [g.DEPTH_COMPONENT24, g.DEPTH_COMPONENT, g.UNSIGNED_INT, g.DEPTH_ATTACHMENT] },
   });
   ctx.window = ctx;
   vm.runInContext(read('ui/tape-room.js'), ctx, { filename: 'ui/tape-room.js' });
-  return { api: ctx.S88TapeRoom, canvas, gl, doc };
+  /** @type {{ isPhone(): boolean; make(canvas: object): { dprCap: number; shadowSize: number; end(): void }; cutawaySolids(solids: unknown[], win: object, target: number): [object, null, number, number[], number, null, { kind: string; one: number; id: number }][] }} */
+  const api = Object(Reflect.get(ctx, 'S88TapeRoom'));
+  return { api, canvas, gl, doc };
 }
 
 test('tape-room caps DPR to 2 and shadow map FBO to 1024 on phone/coarse pointer', () => {
@@ -132,35 +145,45 @@ test('tape-room cutaway filter selects only the active piano/works object', () =
   ];
   const byTarget = api.cutawaySolids(solids, { rect: [0, 0, 100, 100] }, 2);
   assert.equal(byTarget.length, 1);
-  assert.equal(byTarget[0][6].one, 2);
-  assert.equal(byTarget[0][6].kind, 'piano');
+  assert.equal(byTarget[0]?.[6].one, 2);
+  assert.equal(byTarget[0]?.[6].kind, 'piano');
 
   const byWindowSlot = api.cutawaySolids(solids, { rect: [0, 0, 100, 100], slot: 0 }, 2);
   assert.equal(byWindowSlot.length, 1);
-  assert.equal(byWindowSlot[0][6].one, 0);
-  assert.equal(byWindowSlot[0][6].kind, 'piano');
+  assert.equal(byWindowSlot[0]?.[6].one, 0);
+  assert.equal(byWindowSlot[0]?.[6].kind, 'piano');
 });
 
 test('piano look and piano-hand cull off-screen keys with a 2-key margin on narrow viewports', () => {
+  /** @typedef {{ LOW: number; KEYS: number; keyAt(k: number): number; setVisibleKeys?: unknown; body(P: object, t: object, o: object): void; draw(P: object, t: object): void }} PianoLookSpec */
+  /** @type {PianoLookSpec | null} */
   let pianoLook = null;
+  const getLook = () => {
+    if (!pianoLook) throw new Error('pianoLook not registered');
+    return pianoLook;
+  };
   const ctx = vm.createContext({
     console, Math, Map, Set, Object, Array, Number, String,
+    /** @param {string} _name @param {PianoLookSpec} spec */
     S88TableLook: (_name, spec) => { pianoLook = spec; },
-    S88TablePlayMap: { spot: (_spec, _what, k) => [0, 74, pianoLook.keyAt(k)], touch: () => null },
+    S88TablePlayMap: { spot: (/** @type {object} */ _spec, /** @type {string} */ _what, /** @type {number} */ k) => [0, 74, getLook().keyAt(k)], touch: () => null },
     S88PianoLife: {
+      /** @param {PianoLookSpec} _look @param {object} P @param {object} t */
       stand: (_look, P, t) => _look.body(P, t, { key: () => ({ off: false, hammer: true, damper: true, gone: 0, went: 0, bare: 0 }), rest() {} }),
       marks() {},
     },
     S88Tabletop: {
+      /** @param {{ things?: { slot: number }[] } | null | undefined} s @param {number} slot */
       at: (s, slot) => s?.things?.find(x => x.slot === slot) || null,
       kind: () => ({ lays: ['bolt'], dials: [{ id: 'LID', name: 'Lid' }] }),
       value: () => 66.7,
+      /** @param {number} v @param {number} lo @param {number} hi */
       clamp: (v, lo, hi) => Math.max(lo, Math.min(hi, v)),
     },
-    S88: { noteName: n => 'N' + n },
+    S88: { noteName: (/** @type {number} */ n) => 'N' + n },
     S88C: { when: () => false, exec() {} },
     S88Plain: {},
-    S88L10n: { t: k => k },
+    S88L10n: { t: (/** @type {string} */ k) => k },
     S88PianoRoll: { make: () => ({ begin() {}, move() {}, end() {}, free() {}, sets: () => [] }) },
     setTimeout, clearTimeout,
     performance: { now: () => 0 },
@@ -168,25 +191,34 @@ test('piano look and piano-hand cull off-screen keys with a 2-key margin on narr
   ctx.window = ctx;
   vm.runInContext(read('ui/table/things/piano/look.js'), ctx, { filename: 'ui/table/things/piano/look.js' });
   vm.runInContext(read('ui/table/piano-hand.js'), ctx, { filename: 'ui/table/piano-hand.js' });
-  assert(pianoLook && typeof pianoLook.setVisibleKeys === 'function');
+  const look = getLook();
+  assert(typeof look.setVisibleKeys === 'function');
 
   // Verify piano-hand.follow() computes [minK - 2, maxK + 2] for keys visible inside a 390px phone viewport.
+  /** @type {unknown[]} */
   const winCalls = [];
+  /** @type {unknown[]} */
   const targetCalls = [];
   const stand = {
-    look: () => pianoLook,
+    look: () => look,
+    /** @param {number} _slot @param {number[]} pt */
     spot: (_slot, pt) => pt,
     works: () => false,
   };
   const room = {
     state: { w: 390, h: 844, locked: false },
     // Place key 60 at x=195 px, scaled at 20 px/cm so ~11 keys fit inside [-40, 430].
-    at: pt => [195 + (pt[2] - pianoLook.keyAt(60)) * 20, 500, 1],
+    /** @param {number[]} pt */
+    at: pt => [195 + ((pt[2] ?? 0) - look.keyAt(60)) * 20, 500, 1],
+    /** @param {unknown} q */
     window: q => winCalls.push(q),
+    /** @param {unknown} s */
     windowTarget: s => targetCalls.push(s),
     held() {},
   };
-  const hand = ctx.S88TablePiano.make({
+  /** @type {{ make(opts: object): { follow(): void; off(): void } }} */
+  const tablePiano = Object(Reflect.get(ctx, 'S88TablePiano'));
+  const hand = tablePiano.make({
     run() {}, says() {}, hush() {}, stand, room,
     table: () => ({ chosen: 0, things: [{ slot: 0, kind: 'piano', lies: [], set: { LID: 66.7 } }] }),
     choose() {}, press() {}, paint() {}, kept() {},
@@ -194,19 +226,24 @@ test('piano look and piano-hand cull off-screen keys with a 2-key margin on narr
 
   // Measure which keys/hammers/dampers pianoLook submits after follow().
   const renderSubmitted = () => {
+    /** @type {(number | undefined)[]} */
     const keys = [];
+    /** @type {(number | undefined)[]} */
     const hammers = [];
+    /** @type {(number | undefined)[]} */
     const dampers = [];
     const P = {
+      /** @param {string} name @param {unknown} _m @param {unknown} _c @param {{ z?: number; x?: number; size?: number[] } | undefined} o */
       part(name, _m, _c, o) {
         if (name === 'black' || /^w(\d+|Low|Top)$/.test(name)) keys.push(o?.z);
         if (name === 'head') hammers.push(o?.x);
         if (name === 'damper') dampers.push(o?.size?.[0]);
       },
+      /** @param {unknown} _o @param {() => void} fn */
       in(_o, fn) { fn(); },
       cut() {},
     };
-    pianoLook.draw(P, {
+    look.draw(P, {
       slot: 0, px: 10, dt: 0.016, keep: {}, lies: [], told: [], more: () => 0,
       made: () => 'hammerFelt', at: () => 66.7, eye: [-150, 100, 0],
       detached: () => 0,
@@ -222,11 +259,11 @@ test('piano look and piano-hand cull off-screen keys with a 2-key margin on narr
   hand.follow();
   const culled = renderSubmitted();
   let minVis = Infinity, maxVis = -Infinity;
-  for (let n = pianoLook.LOW; n < pianoLook.LOW + pianoLook.KEYS; ++n) {
-    const x = room.at([0, 74, pianoLook.keyAt(n)])[0];
+  for (let n = look.LOW; n < look.LOW + look.KEYS; ++n) {
+    const x = room.at([0, 74, look.keyAt(n)])[0] ?? NaN;
     if (x >= -40 && x <= 430) { minVis = Math.min(minVis, n); maxVis = Math.max(maxVis, n); }
   }
-  const wantCount = Math.min(pianoLook.LOW + pianoLook.KEYS - 1, maxVis + 2) - Math.max(pianoLook.LOW, minVis - 2) + 1;
+  const wantCount = Math.min(look.LOW + look.KEYS - 1, maxVis + 2) - Math.max(look.LOW, minVis - 2) + 1;
   assert(wantCount < 40 && wantCount > 10, `sanity check expected count ${wantCount}`);
   assert.equal(culled.keys.length, wantCount, `expected ${wantCount} culled keys, got ${culled.keys.length}`);
   assert.equal(culled.hammers.length, wantCount);
@@ -243,19 +280,23 @@ test('piano look and piano-hand cull off-screen keys with a 2-key margin on narr
 
 test('hud label cache trims idle TTL to 90 frames on phones (vs 360 on desktop) and clears on hidden', () => {
   const doc = makeEventTarget();
+  /** @param {boolean} coarse */
   const makeCtx = coarse => {
     const c = vm.createContext({
       console, Math, Map, Set, Object, Array, Number, String,
       document: Object.assign(doc, {
-        createElement: () => ({ width: 0, height: 0, getContext: () => ({ setTransform() {}, clearRect() {}, fillRect() {}, fillText() {}, measureText: s => ({ width: s.length * 6 }) }) }),
+        createElement: () => ({ width: 0, height: 0, getContext: () => ({ setTransform() {}, clearRect() {}, fillRect() {}, fillText() {}, measureText: (/** @type {string} */ s) => ({ width: s.length * 6 }) }) }),
       }),
       navigator: { deviceMemory: coarse ? 2 : 8 },
+      /** @param {string} q */
       matchMedia: q => ({ matches: coarse && /pointer:\s*coarse/.test(q) }),
       devicePixelRatio: 2,
     });
     c.window = c;
     vm.runInContext(read('ui/room/hud/label.js'), c, { filename: 'ui/room/hud/label.js' });
-    return c.S88HudLabel;
+    /** @type {{ cache(room: object): { ttl: number; badge(k: string, t: string, s: string, w: number, h: number): void; size(): number; sweep(): void; end(): void } }} */
+    const lbl = Object(Reflect.get(c, 'S88HudLabel'));
+    return lbl;
   };
   let drops = 0;
   const room = { picture: () => ({ tex: {}, again() {}, drop() { drops++; } }) };
@@ -293,16 +334,20 @@ test('rehearsal caps phone WASM heap to 64 MB and closes idle context after inac
   });
   ctx.window = ctx;
   vm.runInContext(read('ui/rehearsal.js'), ctx, { filename: 'ui/rehearsal.js' });
-  const R = ctx.S88Rehearsal;
+  /** @type {{ PHONE_MEMORY_MB: number; create(opts: object): { want(song: string): Promise<void>; hasIdleContext: boolean; dispose(): void } }} */
+  const R = Object(Reflect.get(ctx, 'S88Rehearsal'));
   assert.equal(R.PHONE_MEMORY_MB, 64);
 
+  /** @type {{ memory?: number }[]} */
   const stageArgs = [];
   let ctxClosed = 0;
   let stageClosed = 0;
   const fakeAc = { state: 'running', close() { this.state = 'closed'; ctxClosed++; } };
   const makeNode = () => {
     const port = {
+      /** @type {((ev: { data: object }) => void) | null} */
       onmessage: null,
+      /** @param {{ type: string; id?: number }} d */
       postMessage(d) {
         if (d.type === 'call') setTimeout(() => port.onmessage?.({ data: { type: 'result', id: d.id, json: 'true' } }), 0);
         if (d.type === 'dispose') {}
@@ -317,6 +362,7 @@ test('rehearsal caps phone WASM heap to 64 MB and closes idle context after inac
   const reh = R.create({
     small: true,
     idleMs: 25,
+    /** @param {{ memory?: number }} opts */
     async stage(opts) {
       stageArgs.push(opts);
       const node = makeNode();
@@ -336,7 +382,7 @@ test('rehearsal caps phone WASM heap to 64 MB and closes idle context after inac
   });
   await reh.want(song);
   assert.equal(stageArgs.length, 1);
-  assert.equal(stageArgs[0].memory, 64, 'phone rehearsal passes 64 MB memory cap');
+  assert.equal(stageArgs[0]?.memory, 64, 'phone rehearsal passes 64 MB memory cap');
   assert.equal(reh.hasIdleContext, true);
   await new Promise(ok => setTimeout(ok, 60));
   assert.equal(reh.hasIdleContext, false, 'idle context released after inactivity');
@@ -353,11 +399,13 @@ test('camera-gl and tape-room release transient FBOs and shadow textures on hidd
     console, Math, Map, Object, Error,
     document: camDoc,
     S88RoomCamera: {},
-    S88RoomOptics: { depthOf: g => [g.DEPTH_COMPONENT24, g.DEPTH_COMPONENT, g.UNSIGNED_INT, g.DEPTH_ATTACHMENT] },
+    S88RoomOptics: { depthOf: (/** @type {ReturnType<typeof makeFakeGl>} */ g) => [g.DEPTH_COMPONENT24, g.DEPTH_COMPONENT, g.UNSIGNED_INT, g.DEPTH_ATTACHMENT] },
   });
   camCtx.window = camCtx;
   vm.runInContext(read('ui/room/camera-gl.js'), camCtx, { filename: 'ui/room/camera-gl.js' });
-  const cam = camCtx.S88RoomCamera.gl(camGl);
+  /** @type {{ gl(g: ReturnType<typeof makeFakeGl>): { take(room: object, x: object, opts: object, w: number, h: number, n: number): void; end(): void } }} */
+  const roomCam = Object(Reflect.get(camCtx, 'S88RoomCamera'));
+  const cam = roomCam.gl(camGl);
   const fakeRoom = { render: () => ({ near: 1, end: 1000, far: 100 }) };
   cam.take(fakeRoom, {}, { focus: 1, open: 0, light: 1 }, 64, 64, 1);
   assert.equal(camGl._created.framebuffers, 1);

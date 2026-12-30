@@ -30,15 +30,20 @@ function boot(opts = {}) {
   // same way however loaded the machine is (they fired by wall-clock time and the walk's path, and its coverage of
   // table.page and table.addFrame, moved from run to run). The harness's own guards keep the real ones.
   const realSetTimeout = global.setTimeout, realClearTimeout = global.clearTimeout;
-  let timers = [], timerId = 1;
-  global.setTimeout = (f, ms, ...a) => { const id = timerId++; timers.push({ id, at: now + Math.max(0, +ms || 0), f, a }); return id; };
+  /** @type {{ id: number; at: number; f: unknown; a: unknown[] }[]} */
+  let timers = [];
+  let timerId = 1;
+  global.setTimeout = (f, ms, ...a) => { const id = timerId++; timers.push({ id, at: now + Math.max(0, +(ms ?? 0) || 0), f, a }); return id; };
   global.clearTimeout = id => { if (typeof id === 'number') timers = timers.filter(t => t.id !== id); else realClearTimeout(id); };
   const runTimers = () => {
     for (let guard = 0; guard < 10000; ++guard) {
-      let t = null; for (const x of timers) if (x.at <= now && (!t || x.at < t.at || (x.at === t.at && x.id < t.id))) t = x;
+      /** @type {{ id: number; at: number; f: unknown; a: unknown[] } | null} */
+      let t = null;
+      for (const x of timers) if (x.at <= now && (!t || x.at < t.at || (x.at === t.at && x.id < t.id))) t = x;
       if (!t) return;
-      timers = timers.filter(x => x !== t);
-      if (typeof t.f === 'function') try { t.f(...t.a); } catch (e) { errors.push('TIMER ' + (e && e.stack || e)); }
+      const cur = t;
+      timers = timers.filter(x => x !== cur);
+      if (typeof cur.f === 'function') try { cur.f(...cur.a); } catch (e) { errors.push('TIMER ' + (e instanceof Error && e.stack || String(e))); }
     }
   };
   // ---------------------------------------------------------------- the fake plugin

@@ -20,20 +20,24 @@ const openOnly = args.includes('--open-only');
 const cleanArgs = args.filter(a => a !== '--open-only');
 const update = cleanArgs[0] === '--factory-only';
 const selected = new Set(cleanArgs.slice(1));
-const openSourceIds = new Set(manifest.sources.filter(s => s.open === true || s.verdict === 'open').map(s => s.id));
+/** @type {readonly { id: string; file?: string; sha256?: string; open?: boolean; verdict?: string; url?: string }[]} */
+const manifestSources = manifest.sources;
+const openSourceIds = new Set(manifestSources.filter(s => s.open === true || s.verdict === 'open').map(s => s.id));
 // Cross-check against the canonical source ledger when --open-only is requested.
 if (openOnly) {
+  /** @type {{ page?: string; verdict?: string }[]} */
   const ledgerSources = JSON.parse(readFileSync(new URL('../sources/sources.json', import.meta.url), 'utf8'));
-  for (const s of manifest.sources) {
+  for (const s of manifestSources) {
     const match = ledgerSources.find(l => l.page === s.url);
     if (match && match.verdict !== 'open') openSourceIds.delete(s.id);
   }
 }
 if (update) {
-  if (!selected.size || [...selected].some(name => !manifest.performanceProfiles.includes(name) && !catalog.some(m => m.name === name)))
+  if (!selected.size || [...selected].some(name => !manifest.performanceProfiles.includes(name) && !catalog.some((/** @type {{ name: string }} */ m) => m.name === name)))
     throw Error('Supply one or more catalog names after --factory-only');
 } else verifyStudy();
 const worker = port();
+/** @param {{ name: string; op: object; patch: object }} model */
 async function factory(model, performance = false) {
   const [lo, hi] = S88ModelShapes.of(model.op)?.k || [33, 88];
   const keys = Array.from({ length: 12 }, (_, i) => Math.round(lo + i * (hi - lo) / 11));

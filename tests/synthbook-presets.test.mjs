@@ -6,25 +6,47 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const root = new URL('../', import.meta.url);
+/** @param {string} f */
 const readText = f => fs.readFileSync(new URL(f, root), 'utf8');
 
-const H = createRequire(import.meta.url)('./headless.js').boot();
+/** @typedef {{ id: string; rackPath: string; kit?: boolean }} SynthbookPage */
+/** @typedef {{ id: string; name?: string }} RackPresetEntry */
+/** @typedef {{ id: string; cabinet?: string; title?: string; about?: string; design?: string }} RackManifestEntry */
+/** @typedef {{ PAGES: SynthbookPage[] }} SynthbookPagesApi */
+/** @typedef {{ ready(): Promise<void>; keyOf(id: string): string; list(key: string): RackPresetEntry[] }} RackPresetsApi */
+/** @typedef {{ run(src: string, opts: { lib: (name: string) => Promise<string | null> }): Promise<{ ok: boolean; built: unknown[]; error?: string }> }} RacksApi */
+/** @typedef {{ ready: Promise<void> }} HeadlessHandle */
+
+/** @type {HeadlessHandle} */
+const H = Object(createRequire(import.meta.url)('./headless.js')).boot();
 await H.ready;
-const { S88SynthbookPages, S88RackPresets, S88Racks } = globalThis.window;
+
+/** @param {string} key @returns {unknown} */
+const winGet = key => Reflect.get(globalThis.window, key);
 
 // Load UI-only synthbook scripts if headless didn't load them.
-if (!S88SynthbookPages) {
+if (!winGet('S88SynthbookPages')) {
   const req = createRequire(import.meta.url);
   for (const f of ['ui/synthbook-monos.js', 'ui/synthbook-drums.js', 'ui/synthbook-pages.js']) req('../' + f);
 }
-const Pages = globalThis.window.S88SynthbookPages.PAGES;
+/** @type {SynthbookPagesApi} */
+const S88SynthbookPages = Object(winGet('S88SynthbookPages'));
+/** @type {RackPresetsApi} */
+const S88RackPresets = Object(winGet('S88RackPresets'));
+/** @type {RacksApi} */
+const S88Racks = Object(winGet('S88Racks'));
+
+const Pages = S88SynthbookPages.PAGES;
 assert.equal(Pages.length, 37, `expected 37 drawn synths, got ${Pages.length}`);
 
 // Ensure S88RackPresets has read ui/spl/racks.json and kits.
 await S88RackPresets.ready();
-const racksJson = JSON.parse(readText('ui/spl/racks.json')).racks;
+/** @type {{ racks: RackManifestEntry[] }} */
+const racksManifest = JSON.parse(readText('ui/spl/racks.json'));
+const racksJson = racksManifest.racks;
 
 // Map each drawn synth page to its S88RackPresets `of` key.
+/** @param {SynthbookPage} p */
 const ofKey = p => {
   if (p.kit) return p.id === 'tr808' ? 'boom' : p.id;
   const rid = p.rackPath.replace(/^spl\/racks\//, '').replace(/\.spl$/, '');
@@ -47,6 +69,7 @@ const EXPANDED = [
   'west-distributor', 'sb-vcs3', 'model-d', 'sb-ensemble', 'sb-juno60',
   'sb-ppg', 'sb-dx7', 'sb-cz101', 'sb-vector', 'sb-additive', 'sb-mellotron', 'sb-sampler',
 ];
+/** @param {string} name */
 const lib = async name => {
   for (const dir of ['ui/spl/libraries/', 'ui/spl/libraries/modular/']) {
     const u = new URL(dir + name + '.spl', root);

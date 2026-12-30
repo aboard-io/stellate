@@ -5,9 +5,8 @@
 // model it is on, and is priced in the chip's budget.
 'use strict';
 module.exports = (H, assert) => {
-  const { M, K, V, U } = H, C = window.S88C, D = window.S88D;
+  const { M, V, U } = H;
   const T = {};
-  const trackOfMode = mode => M.song.tracks.findIndex(t => (t.mode === 2 ? 1 : t.mode) === mode);
 
   T['kinds: the band prices a patch as the screen and the engine do, a kind\'s unison and CHORUS included (57.6)'] = () => {
     const B = window.S88.band;

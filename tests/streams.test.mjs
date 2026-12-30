@@ -9,10 +9,18 @@ const S88Engine = createRequire(import.meta.url)('../ui/s88engine.js'), wasmBina
 const RATE = 48000, PART = 65536, SECS = 60, LATE = 12; // (LATE: blocks before the page answers, 32 ms)
 const take = new Float32Array(SECS * RATE * 2); let r = 7;
 for (let i = 0; i < take.length; ++i) { r = Math.imul(r, 1664525) + 1013904223 | 0; take[i] = 0.3 * Math.sin((i >> 1) * (0.02 + (i & 1) * 0.013)) + r / 2 ** 35; }
+/** @param {Float32Array | Int16Array} x @param {number} k */
 const part = (x, k) => x.slice(k * PART * 2, (k + 1) * PART * 2);
 
+/** @param {Record<number, Float32Array | Int16Array>} media */
 async function engine(media) {
-  const m = await S88Engine({ wasmBinary, print() {}, printErr() {} }), P = S88Engine.pieces(m), due = []; m._s88_init(RATE, 128); let clock = 0, sent = 0, late = LATE;
+  /** @type {{ (opts: { wasmBinary: Buffer; print(): void; printErr(): void }): Promise<object>; pieces(m: object): { need(): [number, string, number, number][]; put(id: number, b: Uint8Array | undefined): void; done(): void; lacked(): boolean } }} */
+  const S88EngineTyped = Object(S88Engine);
+  const m = Object(await S88EngineTyped({ wasmBinary, print() {}, printErr() {} }));
+  const P = S88EngineTyped.pieces(m);
+  /** @type {[number, [number, string, number, number]][]} */
+  const due = [];
+  m._s88_init(RATE, 128); let clock = 0, sent = 0, late = LATE;
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   const put = (id, meta, x) => { const p = m._malloc(Math.max(4, x.length * 4)), j = str(JSON.stringify(meta)); m.HEAPF32.set(x, p >> 2); const got = m._s88_take_put(id, j, p, x.length >> 1); m._free(p); m._free(j); return got; };
   const ask = () => { for (const w of P.need()) due.push([clock + late, w]); };

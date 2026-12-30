@@ -4,50 +4,62 @@ import { engine, song, table, H, M, T, start, change, rms, db, same, SR, peak, n
 import { landing, volley, crash, centre } from './fall-scenes.mjs';
 import { display, drawn } from './drawn.mjs';
 
+/** @typedef {{ call(cmd: string, ...args: unknown[]): number[]; status(): { tabletop: { bodies: number[][]; damage: unknown[]; things: number[][] } }; render(secs: number): void }} FallEngine */
 const options = { bpm: 60, bars: 32 };
+/** @param {FallEngine} e @param {number} slot @param {string} what */
 function wear(e, slot, what) {
   const w = e.call('tabletopWorn', 0, 0, slot);
-  return w.filter((x, i) => i % 3 === 2 && T.WORN[w[i - 2]] === what);
+  return w.filter((_x, i) => i % 3 === 2 && Reflect.get(Object(T), 'WORN')[w[i - 2] ?? 0] === what);
 }
+/** @param {FallEngine} e */
 const state = e => e.status().tabletop;
 
 // Keep only the scars. Replaying the throws would hide a failed restoration.
+/** @param {{ things: { kind: string }[]; flings?: unknown[] }} s @param {FallEngine} e @param {number[]} slots */
 async function reopen(s, e, slots) {
-  let saved = T.state({ ...s, flings: [] });
+  /** @type {{ WORN: string[]; state(x: object): object; shards(x: unknown): unknown; more(t: object, slot: number): number[]; acts: { scars(saved: object, o: object): object } }} */
+  const TT = Object(T);
+  let saved = TT.state({ ...s, flings: [] });
   for (const slot of slots) {
-    const raw = e.call('tabletopWorn', 0, 0, slot), list = [];
-    for (let i = 0; i < raw.length; i += 3) list.push([T.WORN[raw[i]], raw[i + 1], raw[i + 2]]);
-    saved = T.acts.scars(saved, { slot, list, broken: T.shards(e.call('tabletopBroken', 0, 0, slot)) });
+    const raw = e.call('tabletopWorn', 0, 0, slot);
+    /** @type {[string | undefined, number | undefined, number | undefined][]} */
+    const list = [];
+    for (let i = 0; i < raw.length; i += 3) list.push([TT.WORN[raw[i] ?? 0], raw[i + 1], raw[i + 2]]);
+    saved = TT.acts.scars(saved, { slot, list, broken: TT.shards(e.call('tabletopBroken', 0, 0, slot)) });
   }
-  const again = await start(T.state(JSON.parse(JSON.stringify(saved))), { playing: false });
+  const again = await start(TT.state(JSON.parse(JSON.stringify(saved))), { playing: false });
   again.render(.2);
   const t = state(again);
   for (const slot of slots) {
-    const frame = q => q.bodies.find(b => b[1] === slot && b[2] <= -2);
+    /** @param {{ bodies: number[][] }} q */
+    const frame = q => q.bodies.find(b => b[1] === slot && (b[2] ?? 0) <= -2);
     const before = frame(state(e)), after = frame(t);
     assert.equal(after?.[2], before?.[2]);
-    if (before) for (let i = 3; i < 10; i++)
-      assert(Math.abs(before[i] - after[i]) < (i < 6 ? .1 : .001), [before, after].join(' / '));
-    if (s.things[slot].kind === 'piano') {
+    if (before && after) for (let i = 3; i < 10; i++)
+      assert(Math.abs((before[i] ?? 0) - (after[i] ?? 0)) < (i < 6 ? .1 : .001), [before, after].join(' / '));
+    if (s.things[slot]?.kind === 'piano') {
       // At rest the frame energy measures its mass at this height.
-      if (before) assert(Math.abs(after[14] - before[14]) < 2, [after[14], before[14]].join(' / '));
+      if (before && after) assert(Math.abs((after[14] ?? 0) - (before[14] ?? 0)) < 2, [after[14], before[14]].join(' / '));
       assert.deepEqual(t.damage[slot], state(e).damage[slot]);
-      const shapes = q => q.bodies.filter(b => b[1] === slot && b[2] >= 0)
+      /** @param {{ bodies: number[][] }} q */
+      const shapes = q => q.bodies.filter(b => b[1] === slot && (b[2] ?? 0) >= 0)
         .map(b => [b[2], b[14]]).sort();
       assert.deepEqual(shapes(t), shapes(state(e)));
-      assert.equal(t.things[slot][15], state(e).things[slot][15]);
-      assert.equal(T.more(t, slot)[573], T.more(state(e), slot)[573]);
+      assert.equal(t.things[slot]?.[15], state(e).things[slot]?.[15]);
+      assert.equal(TT.more(t, slot)[573], TT.more(state(e), slot)[573]);
     }
   }
   return t;
 }
 
 test('the rack gives up its bars and resonators and the loose wood comes to rest', async () => {
-  const s = T.state({ ...crash('marimba'), bars: 16 }), e = await start(s, { bars: 16 });
+  /** @type {{ state(x: object): { things: { kind: string }[] }; acts: { mend(s: object, o: object): unknown }; WORN: string[] }} */
+  const TT = Object(T);
+  const s = TT.state({ ...crash('marimba'), bars: 16 }), e = await start(s, { bars: 16 });
   const impact = e.render(3);
   for (const block of [1, 7, 16]) same(impact, (await start(s, { block, bars: 16 })).render(3));
   assert(db(rms(impact)) > -40 && peak(impact) < 2 && click(impact) < 0.2, 'marimba impact');
-  const pieces = () => state(e).bodies.filter(b => b[1] === 1 && b[2] >= 0 && b[14] > 0);
+  const pieces = () => state(e).bodies.filter(b => b[1] === 1 && (b[2] ?? 0) >= 0 && (b[14] ?? 0) > 0);
   const before = pieces();
   assert.equal(before.length, 37 + 37);
   for (const b of before) {
@@ -55,8 +67,8 @@ test('the rack gives up its bars and resonators and the loose wood comes to rest
     assert(p[2] > 0 && p.every(Number.isFinite));
   }
   const draw = display();
-  assert(draw(s, state(e)).every(([, matrix]) => matrix.every(Number.isFinite)));
-  const rolling = before.filter(b => b[2] >= 2 && Math.hypot(...b.slice(10, 12)) > 10);
+  assert(draw(s, state(e)).every((/** @type {[unknown, number[]]} */ [, matrix]) => matrix.every(Number.isFinite)));
+  const rolling = before.filter(b => (b[2] ?? 0) >= 2 && Math.hypot(...b.slice(10, 12)) > 10);
   assert(rolling.length > 2, 'individual pipes still rolling at three seconds');
   e.render(1);
   assert.notDeepEqual(pieces(), before);
@@ -69,12 +81,12 @@ test('the rack gives up its bars and resonators and the loose wood comes to rest
   e.render(1);
   assert.deepEqual(pieces(), rest);
   const opened = await reopen(s, e, [1]);
-  assert.deepEqual(opened.things[1].slice(12, 15), [37, 1, 1]);
-  assert.equal(opened.bodies.filter(b => b[1] === 1 && b[2] >= 0).length, rest.length);
-  change(e, T.acts.mend(s, {}));
+  assert.deepEqual(opened.things[1]?.slice(12, 15), [37, 1, 1]);
+  assert.equal(opened.bodies.filter(b => b[1] === 1 && (b[2] ?? 0) >= 0).length, rest.length);
+  change(e, TT.acts.mend(s, {}));
   e.render(.03);
   assert.equal(pieces().length, 0);
-  assert.deepEqual(state(e).things[1].slice(12, 15), [0, 0, 0]);
+  assert.deepEqual(state(e).things[1]?.slice(12, 15), [0, 0, 0]);
 });
 
 test('the two grands break open and the undamped wires die away through the long bass decay', async () => {

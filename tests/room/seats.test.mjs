@@ -80,12 +80,14 @@ test('seat: the first cabinet leaves the instrument alone and leaves its inserts
   assert.equal(m.table().things.length,1);
 });
 
-const patches = JSON.parse(fs.readFileSync('ui/presets/patches.json'));
+const patches = JSON.parse(fs.readFileSync('ui/presets/patches.json', 'utf8'));
+/** @param {number} prog */
 const gmPatch = prog => m.w.S88GmTable.patch(prog, { patches });
+/** @param {Patch} patch */
 const seat = patch => T.stands.seats({ ...M.song, tracks:[M.newTrack(0, { mode:1, patch })] })[0].kind;
 
 test('seat: GM keeps the six original players and the other new matches', () => {
-  const { things } = JSON.parse(fs.readFileSync('ui/table/gm-room.json'));
+  const { things } = JSON.parse(fs.readFileSync('ui/table/gm-room.json', 'utf8'));
   const song = JSON.parse(m.blank);
   for (const [prog,kind] of [
     [42,'cello'], [57,'trombone'], [65,'saxophone'], [71,'clarinet'], [12,'marimba'], [40,'violin'],

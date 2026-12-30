@@ -135,9 +135,9 @@ const host = {
     get tools() {
       return Object.fromEntries(A.STUDIOS.flatMap(c=>c.tools.map(f=>[f.name,{knobs:f.knobs,defaults:f.defaults,controls:A.studioControlsOf(f)}])));
     },
-    get comp() { return /** @type {any} */ (C.front()).comp || ''; },
+    get comp() { return C.front().comp || ''; },
     get clip() {
-      const f = /** @type {any} */ (C.front());
+      const f = C.front();
       return U.page !== 'vid' && M.song.tracks[f.track]?.mode === 4 && f.clip != null ? f.clip : A.vid.clipValues(M.song);
     },
     section: U.arrange.at | 0, track: U.track, pattern: A.patternIndex(U.track), pad: U.pad | 0, page: U.page, op: U.op }; },

@@ -104,19 +104,33 @@ interface LossRoute {
   medium?:number; stock?:number; playback?:number; speed?:number; bias?:number; wear?:number; drive?:number;
   hiss?:number; wow?:number; flutter?:number; dropout?:number; seed?:number;
   copy?:number; listen?:number; hz?:number; bits?:number; linear?:number; on?:number; monitor?:number; solo?:number; bypass?:number; grid?:number; length?:number; inputSteps?:number; inserts?: any[] }
+interface ExtPluginMacroMapEntry {
+  paramId: number;
+  name: string;
+  lo: number;
+  hi: number;
+}
 interface ExtPlugin {
   slot: number;
   id?: string;
+  pluginId?: string;
   name?: string;
   format?: string;
   vendor?: string;
+  bundlePath?: string;
   isInstrument?: number | boolean;
   bypass?: number;
+  latencySamples?: number;
+  params?: Record<string, number>;
   macros?: number[];
   macroNames?: string[];
+  macroMap?: (ExtPluginMacroMapEntry | null)[];
   stateB64?: string;
+  stateRef?: string;
   preferFreeze?: number;
   frozenMediaId?: number;
+  frozenName?: string;
+  frozenHash?: string;
   state?: string;
 }
 interface Track {
