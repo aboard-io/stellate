@@ -1789,7 +1789,7 @@ void Engine::trackTail(int t, int i0, int i1, bool any) {
             for (int c=0;c<2;++c) {
                 auto& x=player.residual[c];
                 trackBuf[size_t((t*2+c)*maxBlock+i)]+=x;
-                x-=x/player.remaining;
+                x-=x/float(player.remaining);
             }
     }
     for (int c = 0; c < 2; ++c) { // (cutShort)

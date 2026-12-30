@@ -72,11 +72,11 @@ public:
                 Seat& a = seat[s.slot];
                 a.strip = &s;
                 a.cabinet = voiced[k];
-                const Put& p = w.put[s.slot];
+                const Put& instrument = w.put[s.slot];
                 if (!a.ready) {
-                    a.speaker = p.sized || !std::strcmp(p.kind->id, "speaker");
-                    for (int d = 0; d < p.kind->many; ++d) {
-                        const Dial& dial = p.kind->dials[d];
+                    a.speaker = instrument.sized || !std::strcmp(instrument.kind->id, "speaker");
+                    for (int d = 0; d < instrument.kind->many; ++d) {
+                        const Dial& dial = instrument.kind->dials[d];
                         if (!std::strcmp(dial.id,"LOUD") || !std::strcmp(dial.id,"LEVEL")) {
                             a.dial = d;
                             a.unity = meant(dial, 50);
@@ -184,7 +184,7 @@ public:
         Seat& a = seat[i];
         if (!a.strip) return;
         const Stand& s = *a.strip;
-        if (a.releasing && !a.blend && w.thing[i]->quiet()) a.releasing = false;
+        if (a.releasing && a.blend == 0 && w.thing[i]->quiet()) a.releasing = false;
         const float trim = a.dial < 0 ? 1 : w.dial(a.dial) / a.unity;
         // Song strips keep their stereo image even at full room. Allow
         // headroom for the diffuse return without fading out the player.
@@ -214,8 +214,8 @@ public:
             air += std::clamp(target - air, -.001f, .001f);
             const float close = 1 + air * (a.close - 1);
             const float dry = a.trim * (1 - a.blend);
-            const float gain = (a.model || a.releasing) ? a.match*a.blend : 1;
-            float left = dry*l + gain*bodyL, right = dry*r + gain*bodyR;
+            const float bodyGain = (a.model || a.releasing) ? a.match*a.blend : 1;
+            float left = dry*l + bodyGain*bodyL, right = dry*r + bodyGain*bodyR;
             if (a.cabinet) {
                 // The cabinet already contains the patch. Keep the speaker's
                 // close preamp, or put the stereo sides back around a singer.

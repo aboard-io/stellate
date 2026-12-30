@@ -702,7 +702,7 @@ public:
                 const bool part = tension > .62f && World::some(pin+3) < .32f*tension;
                 const int slip = std::min(900+int(key.cents[j]),int(41+175*World::some(pin+7)));
                 const float work = .001f*b.flex*held.newtons*tension +
-                    held.joules*tension*tension*(part ? 1 : 1-s88m::exp2(-slip/300.f));
+                    held.joules*tension*tension*(part ? 1 : 1-s88m::exp2(float(-slip)/300.f));
                 if (part) wear.snap(i,j,World::some(pin+11),pin,w.silent ? nullptr : &s);
                 else key.cents[j] -= int16_t(slip);
                 const bool action = wear.takes(i,Wear::KEY);
@@ -710,8 +710,8 @@ public:
                 if (w.silent) continue;
                 const float recoil = std::sqrt(work);
                 const auto& line = PIANO_SCALE[i];
-                const Vec at = w.carriedPoint({line.x0,line.y0,88});
-                w.tear(at,1.22f*recoil,action);
+                const Vec pinPoint = w.carriedPoint({line.x0,line.y0,88});
+                w.tear(pinPoint,1.22f*recoil,action);
                 s.ruin.worn(s,LOW+i,wear.told(i));
                 s.ruin.burst(s,1.35f*recoil,pin,true,std::max(0,i-6),std::min(KEYS,i+7),recoil);
                 blow.panel(154*recoil,pin);
@@ -727,7 +727,7 @@ public:
         namespace F = forms::piano;
         auto& wear = b.life.wear;
         auto& e = *w.bodies;
-        bool loaded = false;
+        bool underLoad = false;
         for (int k = 0; k < 11; ++k) {
             float& crack = b.block[k];
             if (crack < 0) continue;
@@ -744,7 +744,7 @@ public:
                 }
             }
             if (!(pull > 0)) { crack = -1; continue; }
-            loaded = true;
+            underLoad = true;
             const float section = World::some(seed+17);
             const float strength = 1.4f + 14.f*section;
             const float stress = .54f*b.flex + .72f*pull/free;
@@ -755,9 +755,9 @@ public:
             // pull. One motion tick may cross several ridges.
             constexpr int ridges = 48;
             if (!w.silent) for (int tooth = int(before*ridges);
-                tooth < ridges && tooth <= crack*ridges; ++tooth) {
+                tooth < ridges && float(tooth) <= crack*ridges; ++tooth) {
                 const uint32_t edge = seed + uint32_t(tooth)*2659u;
-                const float limit = (tooth + World::some(edge))/ridges;
+                const float limit = (float(tooth) + World::some(edge))/ridges;
                 if (before >= limit || limit > crack) continue;
                 const float work = .002f*pull*b.flex/ridges;
                 const float bite = World::some(edge+1);
@@ -789,7 +789,7 @@ public:
                     } else {
                         const int slip = std::min(key.cents[j]+900, int(95+610*World::some(pin)));
                         key.cents[j] -= int16_t(slip);
-                        joules += energy*(1-s88m::exp2(-slip/300.f));
+                        joules += energy*(1-s88m::exp2(float(-slip)/300.f));
                     }
                 }
                 if (!w.silent) s.ruin.worn(s,LOW+i,wear.told(i));
@@ -802,20 +802,20 @@ public:
             }
             const Pose pose = e.stood(w,w.self);
             const auto& line = PIANO_SCALE[lip];
-            const Vec at = point(pose,{line.x0,line.y0,88});
+            const Vec breakPoint = point(pose,{line.x0,line.y0,88});
             // A surviving joint takes the sideways pull of the web.
             const int leg = PianoLife::leg({line.x0,line.y0,0});
             const int form = leg >= 0 && e.bearing(w.self,F::LEG0+leg) > 0 ?
                 F::LEG0+leg : F::RIM;
             if (!e.off(w.self,form))
-                e.cracks(w,w.self,form,at,along(pose.turn,{1,0,0}),
+                e.cracks(w,w.self,form,breakPoint,along(pose.turn,{1,0,0}),
                     pull*400,.004f,joules*1e7f,PianoLife::often(w),true);
             if (w.silent) continue;
-            w.creak(at,.93f*recoil);
-            w.fracture(at,.91f*recoil,{64,32,0},true);
+            w.creak(breakPoint,.93f*recoil);
+            w.fracture(breakPoint,.91f*recoil,{64,32,0},true);
             casting(true);
             for (int i = 0; i < IRON; ++i)
-                iX[i] += recoil*(World::some(seed+i)-.5f)/(1+.45f*i);
+                iX[i] += recoil*(World::some(seed+i)-.5f)/(1+.45f*float(i));
             rings = int(5*rate);
             blow.panel(195*recoil,seed);
             blow.wood(45*recoil,.28f,0,seed,1,true);
@@ -825,7 +825,7 @@ public:
                 std::max(0,first-9),std::min(KEYS,first+17),recoil);
             transmit(w,pose,.36f*recoil,seed);
         }
-        if (!loaded) b.flex = 0;
+        if (!underLoad) b.flex = 0;
     }
     // The common rim transmits a fraction of the recoil into the
     // other bridge. The contact area shrinks with the overlap.
@@ -935,12 +935,12 @@ public:
                 const Pose lidPose = lies(w,b.lean);
                 const Vec normal = along(lidPose.turn,{0,0,1});
                 for (int i = 0; i < lidForm.holds; ++i) {
-                    const Vec at = lidForm.hold[i].at;
+                    const Vec hinge = lidForm.hold[i].at;
                     const float limit = .48f + .49f*World::some(b.grain+uint32_t(i)*17u);
                     if (before >= limit || b.shear < limit) continue;
                     const float push = load*total*400;
-                    e.cracks(w,b.lid,point(lidPose,at),normal,push,.004f,push*28,PianoLife::often(w));
-                    if (b.leaf >= 0) e.cracks(w,b.leaf,point(lidPose,{-88,78+at.x,1}),normal,push*.6f,.004f,push*15,PianoLife::often(w));
+                    e.cracks(w,b.lid,point(lidPose,hinge),normal,push,.004f,push*28,PianoLife::often(w));
+                    if (b.leaf >= 0) e.cracks(w,b.leaf,point(lidPose,{-88,78+hinge.x,1}),normal,push*.6f,.004f,push*15,PianoLife::often(w));
                 }
             }
             if (b.shear < 1) return;
@@ -1004,7 +1004,7 @@ public:
         const Vec local = along(inverse(pose.turn), q.at - pose.at);
         if (!(wear > 0)) return;
         const float strength = wear;
-        const auto loaded = [&](int n) {
+        const auto legLoaded = [&](int n) {
             const auto& leg = PianoLife::FEET[n];
             // The fixed stand is released just before fails(), before
             // the solver has had its first step on the freed feet.
@@ -1021,7 +1021,7 @@ public:
                 const auto& leg = PianoLife::FEET[n];
                 // When a support is already missing, the same moment
                 // levers the remaining mounting plates off the rail.
-                if (loaded(n) && (wear >= 1 || b.life.wear.legs()))
+                if (legLoaded(n) && (wear >= 1 || b.life.wear.legs()))
                     e.cracks(w,w.self,F::LEG0+n,point(pose,{leg[0],leg[1],6}),along(pose.turn,{1,0,0}),q.pushes()*.15f,.008f,j*1e6f,wear,true);
                 const float distance = std::hypot(local.x - leg[0], local.y - leg[1]);
                 const float strain = j / (j + 400 + distance * 65);
@@ -1037,7 +1037,7 @@ public:
         }
         float far;
         const int i = PianoLife::nearest(b.life, local, far);
-        if (level == BROKEN && i >= 0 && loaded(i) && !b.life.wear.legs()) {
+        if (level == BROKEN && i >= 0 && legLoaded(i) && !b.life.wear.legs()) {
             const auto& leg = PianoLife::FEET[i];
             e.cracks(w,w.self,F::LEG0+i,point(pose,{leg[0],leg[1],6}),along(pose.turn,{1,0,0}),q.pushes()*.22f,.008f,j*2.5e6f,strength);
         }

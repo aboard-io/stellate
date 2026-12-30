@@ -27,7 +27,7 @@ template <int STRINGS, int PARTS = 12> struct Strung {
         if (pad[s] == loss) return;
         const float scale = float(s88m::exp(-loss/sr));
         for (int k = s*PARTS; k < (s+1)*PARTS; ++k) {
-            if (!pad[s]) { freeR[k] = cr[k]; freeI[k] = ci[k]; }
+            if (pad[s] == 0) { freeR[k] = cr[k]; freeI[k] = ci[k]; }
             cr[k] = freeR[k]*scale;
             ci[k] = freeI[k]*scale;
         }

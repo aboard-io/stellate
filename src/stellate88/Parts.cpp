@@ -338,7 +338,7 @@ void Engine::leaveOut(Song& S) {
     auto prepare=[&](Row& row,InsertRow& r) {
         if (!r.parallel()) return;
         GridMemory::Plan plan(r,[&](const InsertSlot& s) {
-            if (auto host=outsideOf(s)) return host->effectiveLatencySamples();
+            if (auto external=outsideOf(s)) return external->effectiveLatencySamples();
             if (s.type==INS_USER && !s.net && s.prog>=0) return insertMostLate(s,S,sr);
             return insertLatency(s,S,sr);
         });

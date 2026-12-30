@@ -267,7 +267,7 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is = InsertSlot {};
     is.cell = inum(ins,"cell",-1);
     auto& send=is.send;
-    send.mode=std::clamp(inum(ins,"send",0),0,3);
+    send.mode=float(std::clamp(inum(ins,"send",0),0,3));
     send.threshold=clampf(num(ins,"threshold",-24),-60,0);
     send.hears=inum(ins,"hears",0)!=0;
     send.length=std::clamp(inum(ins,"length",16),1,16);

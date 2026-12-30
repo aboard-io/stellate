@@ -51,7 +51,7 @@ struct Player {
     bool down[128] {};
     void reset();
     void event(const Map&, Key&, uint64_t owner, int action, double held);
-    float render(const Map&, const Bank&, uint64_t owner, double sr, float bend, float* l, float* r,
+    float render(const Map&, const Bank&, uint64_t owner, double sr, float pitchBend, float* l, float* r,
                  int n, float fade, float fadeStep, bool& sounding, float* last);
 };
 }

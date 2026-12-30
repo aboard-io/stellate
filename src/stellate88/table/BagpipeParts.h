@@ -5,7 +5,7 @@
 namespace s88::parts {
 struct BagpipePartsLayer0 {
     static constexpr int type = OP_WIND, model = 16;
-    static constexpr float level = 0.74;
+    static constexpr float level = float(0.74);
     static constexpr int multiple = 3;
     static constexpr double cents = 0;
     struct Voice { int note; double ratio, x, y, z, damp, snap, cons, breath, body; };
@@ -26,7 +26,7 @@ struct BagpipePartsLayer0 {
 namespace s88::parts {
 struct BagpipePartsLayer1 {
     static constexpr int type = OP_WIND, model = 18;
-    static constexpr float level = 0.6;
+    static constexpr float level = float(0.6);
     static constexpr int multiple = 3;
     static constexpr double cents = 0;
     struct Voice { int note; double ratio, x, y, z, damp, snap, cons, breath, body; };

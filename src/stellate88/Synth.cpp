@@ -981,7 +981,7 @@ float Engine::renderVoice(Voice& v, int i0, int i1) {
         const float peak = rt.sampler.render(*map, cur->bank, v.age, sr, rt.sampler.bend, l, l + maxBlock,
             i1 - i0, v.fade, v.fadeStep, sounding, v.last);
         v.heard = peak;
-        v.fade -= v.fadeStep * (i1 - i0);
+        v.fade -= v.fadeStep * float(i1 - i0);
         if (v.fade <= 0 || (!v.held && !sounding)) v.stop();
         return peak;
     }
