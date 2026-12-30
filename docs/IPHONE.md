@@ -1,12 +1,12 @@
 # Stellate 88 on a phone
 
-On an iPhone or iPad you can use it as a web page kept on the home screen, or build it as an app with Xcode. The app also gives audio hosts an instrument to play. For a first loop, open [Acid](https://3.stellate.app/?studio=acid) in Safari.
+On an iPhone or iPad you can use it as a web page kept on the home screen, or build it as an app with Xcode. The app also gives audio hosts an instrument to play. For a first loop, open [Acid](https://stellate.app/daw/?studio=acid) in Safari.
 
 ## 1. The home-screen way (a web app)
 
 ### Put it on the phone
 
-1. Open [Stellate](https://3.stellate.app/) in Safari. Hold the phone upright.
+1. Open [Stellate](https://stellate.app/daw/) in Safari. Hold the phone upright.
 2. Choose **Share**, **Add to Home Screen**, then tap **Add**.
 3. Open the new icon. Let the first download finish before you go offline.
 
@@ -14,10 +14,10 @@ The icon opens the Studio. On an Android phone, open the address in Chrome and c
 
 | Address | For |
 | --- | --- |
-| [/](https://3.stellate.app/) | The whole song, as on a computer, on a narrow screen |
-| [?studio=acid](https://3.stellate.app/?studio=acid) | Two bass machines and drums, a step at a time |
-| [?studio=pulse](https://3.stellate.app/?studio=pulse) | Drums alone |
-| [?studio=loss](https://3.stellate.app/?studio=loss) | Recording loops and wearing them out |
+| [/](https://stellate.app/daw/) | The whole song, as on a computer, on a narrow screen |
+| [?studio=acid](https://stellate.app/daw/?studio=acid) | Two bass machines and drums, a step at a time |
+| [?studio=pulse](https://stellate.app/daw/?studio=pulse) | Drums alone |
+| [?studio=loss](https://stellate.app/daw/?studio=loss) | Recording loops and wearing them out |
 
 The three studios are also in the Library, under **Studios**. They are the same page on a phone and on a computer.
 
@@ -80,7 +80,7 @@ The recordings are kept on this phone. **Keep as my song** brings the song and i
 
 Opened online, the app fetches a new version by itself. When it says **Update ready**, reload the page. Your song and your drafts are kept.
 
-If you see an old screen with **Bass / Drums / Song**, open [this address](https://3.stellate.app/acid.html) while online. Do not clear the site's data: it holds your songs.
+An icon you added from 3.stellate.app opens a page that shows you the way here. Songs saved there stay in that browser. Do not clear that site's data.
 
 ### Good to know
 

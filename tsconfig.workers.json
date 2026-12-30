@@ -20,6 +20,7 @@
   "include": [
     "ui/sw.js",
     "site/retire.js",
+    "ops/exe/moved/sw.js",
     "ui/*-worker.js",
     "ui/lib/glitch/worker.js"
   ]

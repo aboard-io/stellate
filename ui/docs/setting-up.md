@@ -12,7 +12,7 @@ Table: Requirements
 | --- | --- |
 | Browser | A recent Chrome, Edge, Safari or Firefox. The sound engine needs WebAssembly and audio worklets, which older browsers do not have. |
 | Computer | A Mac, a Windows or Linux computer, a tablet or a phone. A song with many tracks and effects needs a faster processor. |
-| Address | [https://3.stellate.app/](https://3.stellate.app/), or a copy that runs on your own computer at `localhost`. |
+| Address | [https://stellate.app/daw/](https://stellate.app/daw/), or a copy that runs on your own computer at `localhost`. |
 | Sound | Speakers or headphones. |
 | Pointer | A mouse, a trackpad or a finger. |
 | Network | Needed the first time. After that, STELLATE can work [with no network](#using-stellate-with-no-network). |
@@ -23,7 +23,7 @@ You do not need an account. Nothing has to be installed before you start.
 
 To open STELLATE for the first time:
 
-1. Open [3.stellate.app](https://3.stellate.app/) in the browser.
+1. Open [stellate.app/daw](https://stellate.app/daw/) in the browser.
    Choose **Learn** for step-by-step lessons or **Compose** to start from an idea, a genre or an empty song.
 2. To hear the finished example River, choose **Open a default song**.
 3. Click **Play** in the bar at the top.
@@ -87,7 +87,7 @@ An installed copy has an icon and a window of its own, with no address bar. It i
 
 To install it in Chrome or Edge on a computer:
 
-1. Open [3.stellate.app](https://3.stellate.app/).
+1. Open [stellate.app/daw](https://stellate.app/daw/).
 2. Open the menu of the browser.
 3. Choose the command that installs the page as an app.
    The browser asks you to confirm.
@@ -96,7 +96,7 @@ To install it in Chrome or Edge on a computer:
 
 To install it in Safari on a Mac:
 
-1. Open [3.stellate.app](https://3.stellate.app/).
+1. Open [stellate.app/daw](https://stellate.app/daw/).
 2. Open the File menu of Safari.
 3. Choose the command "Add to Dock".
    Safari asks for a name.
