@@ -5,7 +5,10 @@ import {engine,SR} from '../../tests/fourth-kit.mjs';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {execFileSync,spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
-const groups=process.argv.slice(2);
+const install=process.argv.includes('--install');
+const groups=process.argv.slice(2).filter(g=>g!=='--install');
+const library='ui/songs/tunings';
+if(install)mkdirSync(library,{recursive:true});
 const W=globalThis.S88World;
 const H=headless.boot();
 await H.ready;
@@ -14,7 +17,7 @@ async function act(id,args={}){
   assert(res.ok,id+' '+res.why);
 }
 mkdirSync('build/world',{recursive:true});
-for(const group of groups.length?groups:['west','india','bronze','east','africa']){
+for(const group of groups.length?groups:['rai','west','india','bronze','east','africa','more']){
   const {default:studies}=await import('./world/'+group+'.mjs');
   for(const study of studies){
     const {id,title,tonic,bpm,bars,parts}=study;
@@ -26,8 +29,8 @@ for(const group of groups.length?groups:['west','india','bronze','east','africa'
     const len=bars*16;
     await act('song.init');
     const old=H.M.song.tracks.length;
-    for(const [as] of parts)
-      await act('track.addPreset',{name:as+', model',kind:as.endsWith('kit')?'kit':'patch',as});
+    for(const [as,,,,preset] of parts)
+      await act('track.addPreset',{name:preset??as+', model',kind:as.endsWith('kit')?'kit':'patch',as});
     for(let j=0;j<old;j++)await act('track.remove',{t:0});
     await act('bus.add',{name:'Hall',type:'VERBLAB'});
     const song=structuredClone(H.M.song);
@@ -41,7 +44,8 @@ for(const group of groups.length?groups:['west','india','bronze','east','africa'
     function put(i,at,n,l,v){
       const s=Math.round(at),o=Math.round(100*(at-s));
       assert(at>=0&&at<len&&n>=0&&n<128&&v>0&&v<=127&&l>0,id+' '+[i,at,n,l,v]);
-      song.tracks[i].patterns[0].notes.push({s,n,l:Math.min(len-Math.max(s,at),l),v:Math.round(v),p:100,c:0,r:1,o,g:0,a:0});
+      const voice=parts[i][4]?.endsWith(', sung')?{w:'ah',ph:'AA'}:{};
+      song.tracks[i].patterns[0].notes.push({...voice,s,n,l:Math.min(len-Math.max(s,at),l),v:Math.round(v),p:100,c:0,r:1,o,g:0,a:0});
     }
     study.write({
       note(i,at,d,l,v){assert(Number.isInteger(d));put(i,at,tonic+W.degree(scale,d+1),l,v)},
@@ -51,26 +55,30 @@ for(const group of groups.length?groups:['west','india','bronze','east','africa'
       assert(t.patterns[0].notes.length,t.name);
       t.patterns[0].notes.sort((a,b)=>a.s-b.s||a.o-b.o);
     }
-    // Each editable Stellate pattern holds at most 256 steps.
-    if(len>256){
-      song.sections=[];song.scenes=[];
-      for(let start=0,k=0;start<len;start+=256,k++){
-        const size=Math.min(256,len-start),scene='part'+k;
-        song.scenes.push({id:scene,name:source.name.slice(0,24),pats:parts.map(()=>k)});
-        song.sections.push({scene,bars:size/16});
-      }
-      for(const t of song.tracks){
+    // The transport counts in 16-step units. Keep each pattern
+    // within the editor's 256-step limit and preserve musical sections.
+    const form=study.form??Array.from({length:Math.ceil(bars/16)},(_,k)=>
+      [k?'Part '+(k+1):source.name.slice(0,24),Math.min(16,bars-k*16)]);
+    let offset=0;
+    song.sections=[];song.scenes=[];
+    const patterns=parts.map(()=>[]);
+    for(const [k,[name,count]] of form.entries()){
+      const scene='part'+k,size=count*16;
+      song.scenes.push({id:scene,name,pats:parts.map(()=>k)});
+      song.sections.push({scene,bars:count});
+      song.tracks.forEach((t,i)=>{
         const p=t.patterns[0];
-        t.patterns=song.sections.map(({bars},k)=>{
-          const offset=k*256;
-          const notes=p.notes.filter(n=>n.s>=offset&&n.s<offset+256).map(n=>({...n,s:n.s-offset}));
-          return {...p,name:'Part '+(k+1),len:bars*16,notes};
-        });
-      }
+        const notes=p.notes.filter(n=>n.s>=offset&&n.s<offset+size).map(n=>({...n,s:n.s-offset}));
+        patterns[i].push({...p,name,len:size,notes});
+      });
+      offset+=size;
     }
+    assert.equal(offset,len);
+    song.tracks.forEach((t,i)=>{t.patterns=patterns[i]});
     assert.deepEqual(window.S88Schema.validate(song),[]);
     const file='build/world/'+id;
     writeFileSync(file+'.json',JSON.stringify(song));
+    if(install)writeFileSync(library+'/'+id+'.json',JSON.stringify(song)+'\n');
     const e=await engine(song);
     e.call('transport',{mode:'SONG'});e.call('play');
     const duration=len*15/bpm;

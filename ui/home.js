@@ -212,6 +212,7 @@ function show() {
         ]),
         group(msg('start-compose'),msg('start-open-a-song'),'songs',[
           ['room:compose','keys','#649fdc',msg('start-compose-in', { count }),msg('start-compose-in-about')],
+          ['room:compose?world=1','orbit','#d4c4f6',msg('compose-world'),msg('start-world-about')],
           ['room:compose?idea=1','bars','#a7dcca',msg('start-compose-idea-1'),msg('start-compose-idea-1-about')],
           ['room:compose?genre=MINUET','orbit','#ffcf62',msg('start-compose-genre-minuet'),msg('start-compose-genre-minuet-about')],
           ['room:compose?genre=HOUSE','drum','#f4b6b0',msg('start-compose-genre-house'),msg('start-compose-genre-house-about')],

@@ -30,7 +30,7 @@ const iran={
 };
 const turkey={
   id:'turkey',title:'Ferry to Kadikoy',scale:'turkey/ussak',tonic:57,bpm:119,bars:18,
-  meter:'turkey/aksak',parts:[['Saz',69,-14],['Kaval',66,13],['Oud',63,-6],['World kit',66,6]],
+  form:[['Departure',9],['Arrival',9]],meter:'turkey/aksak',parts:[['Saz',69,-14],['Kaval',66,13],['Oud',63,-6],['World kit',66,6]],
   write({note,drum}){
     const calls=[[3,2,3,4,3,2,1,0],[0,1,2,3,4,3,2,1],[3,4,5,6,5,4,3,2],[1,2,1,0,-1,1,0,0]];
     for(let b=0;b<16;b++){
