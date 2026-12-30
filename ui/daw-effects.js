@@ -242,12 +242,14 @@ async function heardOn(g, at, name, kind) {
     x = W.S88App.userInsert(s, s.micro.length - 1);
   }
   if (at.bus !== undefined) {
-    const k = s.buses.push(M.newBus(s.buses.length, { inserts: [{ ...x, mix: 100 }] })) - 1;
+    const k = s.buses.push(M.newBus(s.buses.length, M.gridOf(null, [{ ...x, mix: 100 }]))) - 1;
     one.sends = s.buses.map((_, j) => (j === k ? 80 : one.sends?.[j] || 0));
-  } else if (at.pad != null && one.kit?.[at.pad]) one.kit[at.pad].strip = { ...one.kit[at.pad].strip, inserts: [...one.kit[at.pad].strip?.inserts || [], x] };
-  else {
+  } else if (at.pad != null && one.kit?.[at.pad]) {
+    const st = one.kit[at.pad].strip || M.PAD_STRIP_DEFAULTS();
+    one.kit[at.pad].strip = { ...st, ...M.gridOf(st, [...(st.inserts || []), x]) };
+  } else {
     const into = at.g === -1 ? (s.mix ||= {}) : at.g != null && bar != null ? s.buses[at.g] : one, has = (into.inserts || []).filter(q => q && q.type !== 'OFF');
-    into.inserts = [...has, x];
+    Object.assign(into, M.gridOf(into, [...has, x]));
   }
   return done(s);
 }

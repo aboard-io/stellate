@@ -502,7 +502,12 @@ const mountOps = (song, t, x, o = {}) => {
   if (says != null ? tr.mode !== says : tr.mode !== 0 && tr.mode !== 1 && tr.mode !== 2) ops.push(O.set(['tracks', t, 'mode'], says || 0));
   // (the springs and the repeats a cabinet brings; the track's own other effects stay after them)
   const kept = (tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !(old && (q.type === 'SPRING' || q.type === 'BBD'))), list = x.inserts.map(type => M().insert({ type })).concat(kept);
-  if (JSON.stringify(list) !== JSON.stringify(tr.inserts || [])) ops.push(O.set(['tracks', t, 'inserts'], list));
+  if (JSON.stringify(list) !== JSON.stringify(tr.inserts || [])) {
+    if (list.length <= 15) {
+      const grid = M().gridOf(tr, list);
+      ops.push(O.set(['tracks', t, 'inserts'], grid.inserts), O.set(['tracks', t, 'joins'], grid.joins));
+    } else ops.push(O.set(['tracks', t, 'inserts'], list));
+  }
   // (one with no springs and no repeats of its own stands in a little of the song's room)
   if (!list.length && !W().list(x.graph).some((/** @type {any} */ q) => q.node.fx) && (tr.sends || []).every((/** @type {number} */ v) => !v) && (song.buses || []).length) ops.push(O.set(['tracks', t, 'sends', Math.max(0, window.S88App.busHolding(song, 'space'))], ROOM));
   if (o.notes && tr.patterns && tr.patterns[0]) ops.push(O.set(['tracks', t, 'patterns', 0, 'len'], x.len), O.set(['tracks', t, 'patterns', 0, 'notes'], clone(x.notes)));

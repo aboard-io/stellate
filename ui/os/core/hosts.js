@@ -58,8 +58,12 @@ const soundOps = (song, t, w) => {
   const tr = song.tracks[t], ops = /** @type {any[]} */ ([]), set = (/** @type {string} */ k, /** @type {any} */ v) => { if (!same(tr[k], v)) ops.push(O().set(['tracks', t, k], v)); };
   if (w.built) { const put = R().mountOps(song, t, w.built, { notes: !!w.notes }); return put.length ? soundOps(song, t, {}).filter(o => !put.some((/** @type {any} */ p) => same(p.path, o.path))).concat(put) : []; }
   const on = at(song, t), was = tr.inserts || [];
-  if (!w.rack && (w.patch || w.kit || w.clips) && on && on.kind === 'rack' && was.some(brought)) set('inserts', was.filter((/** @type {any} */ q) => !brought(q)));
-  if (w.brought) set('inserts', w.brought.concat(was.filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !brought(q))));
+  const setGrid = (/** @type {Insert[]} */ next) => {
+    if (next.length <= 15) { const grid = M().gridOf(tr, next); set('inserts', grid.inserts); set('joins', grid.joins); }
+    else set('inserts', next);
+  };
+  if (!w.rack && (w.patch || w.kit || w.clips) && on && on.kind === 'rack' && was.some(brought)) setGrid(was.filter((/** @type {any} */ q) => !brought(q)));
+  if (w.brought) setGrid(w.brought.concat(was.filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !brought(q))));
   if (w.clips) { set('mode', 4); set('clips', w.clips); if (w.comps && w.comps.length) set('comps', w.comps); return ops; }
   if ((tr.clips || []).length) set('clips', []); if ((tr.comps || []).length) set('comps', []);
   if (w.kit) { set('mode', 3); set('kit', w.kit.map((/** @type {any} */ p) => M().patch(clone(p)))); if (tr.host) set('host', null); return ops; }
@@ -670,6 +674,8 @@ const dataOf = (song, t) => { // (PLAYS: how its keys are played, for a rack tha
       inserts: (tr.inserts || []).filter((/** @type {any} */ x) =>
         x && x.type !== 'OFF' && x.type !== 'USER'),
       level: tr.patch.level, gain: tr.patch.gain };
+    // USER effects stay in the song. Keep the routing between the cells that travel with the script.
+    if (tr.joins && data.inserts.length) Object.assign(data, { joins: M().gridOf(tr, data.inserts).joins });
     if (PLAYS.some(k => tr.patch[k])) {
       data.plays = Object.fromEntries(PLAYS.map(k => [k, tr.patch[k] || 0]));
       data.plays.mode = tr.mode === 1 ? 1 : 0;
@@ -803,7 +809,14 @@ const presetOps = (song, t, d) => {
     if (had >= 0) ops.splice(had, 1);
     if (song.tracks[t].mode !== m) ops.push(O().set(['tracks', t, 'mode'], m));
   }
-  if (d.inserts && d.inserts.length) ops.push(O().set(['tracks', t, 'inserts'], clone(d.inserts)));
+  if (d.inserts && d.inserts.length) {
+    const next = clone(d.inserts);
+    if (next.length <= 15) {
+      const grid = d.joins ? { inserts: next, joins: clone(d.joins) } : M().gridOf(song.tracks[t], next);
+      ops.push(O().set(['tracks', t, 'inserts'], grid.inserts), O().set(['tracks', t, 'joins'], grid.joins));
+    }
+    else ops.push(O().set(['tracks', t, 'inserts'], next));
+  }
   return { ops };
 };
 

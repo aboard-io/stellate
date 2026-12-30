@@ -96,13 +96,21 @@ let chains = null; const chainOf = async i => Lib.named(chains || (chains = awai
 const circuit = async i => { const m = await getJson('micro/' + i.ref + '.json'); if (!m) throw new Error(msg('browse-did-not-load', { name: i.name })); return m; };
 const lively = l => (l || []).filter(x => x && x.type !== 'OFF');
 /** the ops that put effects at the end of a sound's own */
-const adds = (s, t, l) => { const have = lively(s.tracks[t].inserts); return [O.set(['tracks', t, 'inserts'], have.concat(l))]; };
+const adds = (s, t, l) => {
+  const have = lively(s.tracks[t].inserts), next = have.concat(l);
+  if (next.length > 15) return [O.set(['tracks', t, 'inserts'], next)];
+  const grid = M.gridOf(s.tracks[t], next);
+  return [O.set(['tracks', t, 'inserts'], grid.inserts), O.set(['tracks', t, 'joins'], grid.joins)];
+};
 /** the ops that put a built circuit M at the end of sound T, set to P */
 const circuitOps = (m, t, p) => s => { const mc = (s.micro || []).slice(); let n = mc.findIndex(x => x && x.name === m.name && x.spl === m.spl); if (n < 0) { if (mc.length >= 64) throw new Error(msg('browse-song-is-full-of-effects', { most: 64 })); n = mc.push(m) - 1; } return [O.set(['micro'], mc), ...adds(s, t, [M.insert({ type: 'USER', prog: n, p: (p && p.length === (m.knobs || []).length ? p : m.defaults || [50, 50, 50, 50]).slice(0, 16) })])]; };
 /** the ops that put a chain's shared effects on buses of the song, and what sound T sends to them */
 const chainSends = (s, t, c, fx) => {
   const Q = root.S88SendsToBuses, own = Q.toBuses({ fxOrder: c.fxOrder, tracks: [{ sends: c.sends.slice() }], fx: c.fx.map((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? { ret: 70, ...f, feed: (c.feeds || [])[k] || 0 } : { type: 'OFF' }; }) });
-  const list = s.buses || [], n = own.buses.length, at = list.length, all = at + n; if (!n || all > M.MAX_BUSES) return [];
+  const list = s.buses || [], n = own.buses.length, at = list.length, all = at + n;
+  if (n !== c.fx.filter(Boolean).length) throw new Error(msg('browse-did-not-load', { name: c.name }));
+  if (all > M.MAX_BUSES) throw new Error('A song has ' + M.MAX_BUSES + ' buses at most');
+  if (!n) return [];
   c.fx.filter(Boolean).forEach((name, k) => { own.buses[k].name = name.slice(0, 24); });
   const later = l => (l || []).length ? Array(at).fill(0).concat(l) : [];
   return [O.set(['buses'], list.concat(own.buses.map(b => ({ ...b, sends: later(b.sends), sendPre: later(b.sendPre) })))),
@@ -140,7 +148,9 @@ async function partOps(t, i, p, whole) {
   if (i.kind === 'effects') return circuitOps(await circuit(i), t);
   if (i.kind === 'wear') { const c = A.AGING.find(x => x.id === i.ref); if (!c) throw new Error(msg('browse-is-not-here', { name: i.name })); return s => adds(s, t, c.units.map(u => M.insert({ ...u, on: 1 }))); }
   if (i.kind === 'chains') { const c = await chainOf(i), ins = await presets('inserts'), fx = await presets('fx'), sound = c.sound && Lib.items().find(x => x.name === (c.sound.patch || c.sound.kit) && x.kind === (c.sound.kit ? 'kits' : 'patches')), put = whole && sound ? await SK.itemOps(t, sound) : () => [];
-    return s => put(s).concat(O.set(['tracks', t, 'inserts'], c.inserts.map(n => Lib.named(ins, n)).filter(Boolean).map(x => M.insert(x.insert))), O.set(['tracks', t, 'width'], c.width ?? 100), ...chainSends(s, t, c, fx)); }
+    const list = c.inserts.map(n => Lib.named(ins, n)?.insert);
+    if (list.some(x => !x?.type)) throw new Error(msg('browse-did-not-load', { name: c.name }));
+    return s => { const grid = M.gridOf(null, list.map(x => M.insert(x))); return put(s).concat(O.set(['tracks', t, 'inserts'], grid.inserts), O.set(['tracks', t, 'joins'], grid.joins), O.set(['tracks', t, 'width'], c.width ?? 100), ...chainSends(s, t, c, fx)); }; }
   if (i.kind === 'mangles') { const x = Lib.named(await presets('mangles'), i.name); return () => [O.set(['tracks', t, 'patterns', p, 'mangles'], O.clone(x.mangles || []))]; }
   if (i.kind === 'ops') { const x = Lib.named(await presets('ops'), i.name); return s => { const tr = s.tracks[t]; if (tr.mode === 3 || tr.mode === 4) throw new Error(msg('browse-not-the-drums')); const k = whole ? 0 : Math.max(0, SK.mainOp(tr.patch)); return whole ? [O.set(['tracks', t, 'patch'], M.patch({ name: i.name.slice(0, 24), algo: 11, ops: [O.clone(x.op)] }))] : [O.set(['tracks', t, 'patch', 'ops', k], M.op(O.clone(x.op)))]; }; }
   if (i.kind === 'recipes') { await need('spl-bridge.js'); await root.S88SplBridge.ensureReady(); const x = root.S88SplBridge.meta.n9Recipes.find(q => q.name === i.ref); if (!x) throw new Error(msg('browse-is-not-here', { name: i.name })); const op = await recipeOp(x); return s => { if (s.tracks[t].mode === 3 || s.tracks[t].mode === 4) throw new Error(msg('browse-not-the-drums')); return [O.set(['tracks', t, 'patch'], M.patch({ name: i.name.slice(0, 24), algo: 11, cut: 127, ops: [op] }))]; }; }
@@ -389,17 +399,17 @@ async function putOn(e, t, at) {
     if (i.kind === 'inserts') {
       const q = await insertOf(i);
       if (!current()) return false;
-      const inserts = lively(M.song.tracks[t].inserts);
-      g.edit([O.set(['tracks', t, 'inserts'], inserts.concat(M.insert(q)))],
-        'ADD ' + e.name.toUpperCase());
+      if (!q?.type || q.type === 'OFF') throw new Error(msg('browse-did-not-load', { name: e.name }));
+      if (!g.edit(adds(M.song, t, [M.insert(q)]), 'ADD ' + e.name.toUpperCase())) return false;
       g.say(msg('browse-is-on', { name: e.name, track: g.nice(tr.name) }));
       return true;
     }
     if (i.kind === 'fx') {
       const f = (Lib.named(await presets('fx'), i.name) || {}).fx;
       if (!current()) return false;
+      if (!f?.type || f.type === 'OFF') throw new Error(msg('browse-did-not-load', { name: e.name }));
       const ops = A.sentTo(M.song, t, { preset: { ret: 60, ...f } }, 40);
-      g.edit(ops, 'ADD ' + e.name.toUpperCase());
+      if (!g.edit(ops, 'ADD ' + e.name.toUpperCase())) return false;
       g.say(msg('browse-is-sent-to', { track: g.nice(tr.name), effect: e.name }));
       return true;
     }
