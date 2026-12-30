@@ -26,9 +26,39 @@ The [Concert grand source](../../ui/spl/instruments/concert-grand.spl) declares 
 
 Use `instrumentToSpl(piano, spec)` to share a full declaration with the edited defaults. To save just the setting, omit the second argument. Both forms produce runnable SPL. Only run trusted scripts. Loading a setting starts a fresh session without song commands.
 
+## Six instrument families
+
+The six synthesis, modular, sampler and drum families — `rack`, `analog`, `cubic`, `fm`, `sampler` and `drums` — are declared in SPL under `ui/spl/instruments/families/` and bound in [families.json](families.json). Every family places eight main controls in the same four pairs (`MAIN_CONTROL_SLOTS`): Tone & Edge (`0–1`), Source A & Source B (`2–3`), Front & Tail (`4–5`), and Level & Tune (`6–7`).
+
+```js
+import { readFile } from 'node:fs/promises';
+import { language } from './tools/spl_tests.mjs';
+import {
+  createInstrument,
+  extractFamilyControls,
+  formatControlValue,
+  projectFamilyControls,
+  readInstrumentSpec,
+  validateMainControlLayout,
+} from './kits/instrument-kit/index.mjs';
+
+const { S88Spl } = language();
+const manifest = JSON.parse(await readFile('kits/instrument-kit/families.json', 'utf8'));
+const analog = manifest['analog'];
+const source = await readFile(analog.path, 'utf8');
+const spec = await readInstrumentSpec(source, S88Spl);
+const layout = validateMainControlLayout(spec, analog.bindings);
+if (!layout.ok) throw new Error(layout.issues.map(i => i.message).join('; '));
+
+const state = createInstrument(spec, { cutoff: 92, tune: -8 });
+const patch = projectFamilyControls(state, analog.bindings);
+const restored = extractFamilyControls(spec, analog.bindings, patch);
+console.log(formatControlValue(analog.bindings[0], restored.controls['cutoff'] ?? 0));
+```
+
 ## Connect the workstation
 
-Load `ui/kit/instrument-specs.js` to get `window.S88InstrumentKit` and `window.S88InstrumentSpecs['concert-grand']`. The generated specification includes the original source and the translation IDs for each control. Pass `window.S88Spl` when reading edited SPL.
+Load `ui/kit/instrument-specs.js` to get `window.S88InstrumentKit`, `window.S88InstrumentSpecs['concert-grand']` and `window.S88InstrumentFamilies['analog']`. The generated specification includes the original source and the translation IDs for each control. Pass `window.S88Spl` when reading edited SPL.
 
 InstrumentKit prepares control data. The host renders the instrument and routes its output. Apply a [DSP-88 effect](../../docs/machine/microcode.md) on the output track to process the sound. Use [ModelKit](../model-kit/SKILL.md) to design a physical model from parts.
 

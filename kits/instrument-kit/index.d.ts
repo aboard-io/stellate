@@ -1,8 +1,107 @@
 /** Family IDs in SDK display order (frozen). A family identifies the renderer for the entire instrument. */
 export declare const INSTRUMENT_FAMILIES: readonly ['model', 'rack', 'analog', 'cubic', 'fm', 'sampler', 'voice', 'drums'];
 
+/** The six synthesizer, modular, sampler and drum families declared with eight standardized main controls (frozen). */
+export declare const SIX_INSTRUMENT_FAMILIES: readonly ['rack', 'analog', 'cubic', 'fm', 'sampler', 'drums'];
+
 /** The family ID stored in an SPL declaration and every setting saved from it. Pair it with the instrument ID when loading a sound. */
 export type InstrumentFamily = (typeof INSTRUMENT_FAMILIES)[number];
+
+/** One of the six standardized family IDs declared under `ui/spl/instruments/families/`. */
+export type SixInstrumentFamily = (typeof SIX_INSTRUMENT_FAMILIES)[number];
+
+/** Standardized positions for the eight main controls shared across the six instrument families (frozen). */
+export declare const MAIN_CONTROL_SLOTS: readonly [
+  { readonly index: 0; readonly group: 0; readonly role: 'tone'; readonly name: 'Tone' },
+  { readonly index: 1; readonly group: 0; readonly role: 'edge'; readonly name: 'Edge' },
+  { readonly index: 2; readonly group: 1; readonly role: 'voice_a'; readonly name: 'Source A' },
+  { readonly index: 3; readonly group: 1; readonly role: 'voice_b'; readonly name: 'Source B' },
+  { readonly index: 4; readonly group: 2; readonly role: 'attack'; readonly name: 'Front' },
+  { readonly index: 5; readonly group: 2; readonly role: 'decay'; readonly name: 'Tail' },
+  { readonly index: 6; readonly group: 3; readonly role: 'level'; readonly name: 'Level' },
+  { readonly index: 7; readonly group: 3; readonly role: 'tune'; readonly name: 'Tune' },
+];
+
+/** Canonical slot role at one of the eight standardized control places. */
+export type MainControlRole = (typeof MAIN_CONTROL_SLOTS)[number]['role'];
+
+/** Display unit for a standardized main control. */
+export type MainControlUnit = 'Hz' | '%' | 'ms' | 'dB' | 'cents';
+
+/** Binding connecting one of the eight standardized main controls to a song patch or rack target. */
+export interface MainControlBinding {
+  readonly index: number;
+  readonly role: MainControlRole;
+  readonly key: string;
+  readonly target: string;
+  readonly unit: MainControlUnit;
+  readonly min: number;
+  readonly max: number;
+  readonly def: number;
+}
+
+/** Compiled family declaration bundled for offline browser and workstation hosts. */
+export interface FamilyInstrumentEntry {
+  readonly family: SixInstrumentFamily;
+  readonly id: SixInstrumentFamily;
+  readonly path: string;
+  readonly preview: number;
+  readonly spec: InstrumentSpec & { readonly source: string };
+  readonly bindings: readonly MainControlBinding[];
+}
+
+/** One validation issue reported by `validateMainControlLayout`. */
+export interface MainControlLayoutIssue {
+  readonly path: string;
+  readonly code: string;
+  readonly message: string;
+}
+
+/** Result of validating an instrument specification against the eight-main-control layout. */
+export interface MainControlLayoutReport {
+  readonly ok: boolean;
+  readonly issues: readonly MainControlLayoutIssue[];
+}
+
+/** Envelope times (ms) and sustain (%) on a Stellate 88 operator. */
+export interface PatchEnvValues {
+  a?: number;
+  d?: number;
+  s?: number;
+  r?: number;
+}
+
+/** Operator fields addressed by the six standardized instrument families. */
+export interface PatchOpValues {
+  pos?: number;
+  posY?: number;
+  posZ?: number;
+  fb?: number;
+  sub?: number;
+  detune?: number;
+  start?: number;
+  snap?: number;
+  fine?: number;
+  env?: PatchEnvValues;
+}
+
+/** LFO depth field addressed by standardized family controls. */
+export interface PatchLfoValues {
+  depth?: number;
+}
+
+/** Song patch or rack fields projected to and extracted from a six-family instrument state. */
+export interface PatchControlValues {
+  cut?: number;
+  res?: number;
+  drive?: number;
+  accent?: number;
+  age?: number;
+  level?: number;
+  rack?: number[];
+  ops?: PatchOpValues[];
+  lfo?: PatchLfoValues[];
+}
 
 /** Inclusive integer bounds in instrument units. Label and endpoint strings are translation IDs. */
 export interface InstrumentControl {
@@ -79,3 +178,28 @@ export declare function instrumentToSpl<const Spec extends InstrumentSpec>(
   state: InstrumentState<Spec>,
   spec?: Spec
 ): string;
+
+/** Check that a spec declares four pairs of controls (eight main controls) with valid presentation fields and optional slot bindings. */
+export declare function validateMainControlLayout(
+  spec: InstrumentSpec,
+  bindings?: readonly MainControlBinding[]
+): MainControlLayoutReport;
+
+/** Format one integer control value using its declared musical unit (`Hz`, `%`, `ms`, `dB`, or `cents`). */
+export declare function formatControlValue(
+  binding: MainControlBinding,
+  value: number
+): string;
+
+/** Project a validated family instrument state onto a fresh Stellate 88 patch/rack control map without mutating caller inputs. */
+export declare function projectFamilyControls(
+  state: InstrumentState,
+  bindings: readonly MainControlBinding[]
+): PatchControlValues;
+
+/** Read a Stellate 88 patch/rack object back into a fresh, validated instrument state using the family's eight control bindings. */
+export declare function extractFamilyControls<const Spec extends InstrumentSpec>(
+  spec: Spec,
+  bindings: readonly MainControlBinding[],
+  patch: PatchControlValues
+): InstrumentState<Spec>;

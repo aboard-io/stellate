@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10640,
+ "count": 10709,
  "strings": [
   {
    "id": "001698d357",
@@ -660,6 +660,13 @@
    ]
   },
   {
+   "id": "0225eb5d64",
+   "text": "family-lab-pair-drums-tone",
+   "at": [
+    "instruments/drums:10 map:label"
+   ]
+  },
+  {
    "id": "022c4b2502",
    "text": "Women and men sing like this without being told to. It counts as one tune.",
    "at": [
@@ -1256,6 +1263,14 @@
     "row[0].word",
     "p.word"
    ]
+  },
+  {
+   "id": "045933bf73",
+   "text": "Sampler",
+   "at": [
+    "instruments/sampler:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "04656cea1d",
@@ -2730,6 +2745,13 @@
    "text": "Recorded birdsong; the key sets its speed.",
    "at": [
     "presets/texture:294 map:about"
+   ]
+  },
+  {
+   "id": "098d7c8505",
+   "text": "family-lab-pair-cubic-depth-about",
+   "at": [
+    "instruments/cubic:12 map:about"
    ]
   },
   {
@@ -5061,6 +5083,14 @@
    ]
   },
   {
+   "id": "10aefe86e1",
+   "text": "Six-operator FM",
+   "at": [
+    "instruments/fm:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "10b26b96b1",
    "text": "Complex",
    "at": [
@@ -5727,6 +5757,13 @@
    ]
   },
   {
+   "id": "13163fbd3e",
+   "text": "family-lab-name-rack",
+   "at": [
+    "instruments/rack:7 map:title"
+   ]
+  },
+  {
    "id": "13182524ac",
    "text": "fitted-lab-pair-panel-whistle-about",
    "at": [
@@ -5830,6 +5867,13 @@
    "text": "Hear the cycle",
    "at": [
     "panels/drift:22 button(label)"
+   ]
+  },
+  {
+   "id": "136b368054",
+   "text": "family-lab-pair-cubic-depth",
+   "at": [
+    "instruments/cubic:12 map:label"
    ]
   },
   {
@@ -7026,6 +7070,13 @@
    ]
   },
   {
+   "id": "17acac9ad3",
+   "text": "family-lab-name-fm",
+   "at": [
+    "instruments/fm:7 map:title"
+   ]
+  },
+  {
    "id": "17c6674461",
    "text": "Decrescendo",
    "at": [
@@ -7412,6 +7463,14 @@
     "theory/well-tuned-piano:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "1923b3b25e",
+   "text": "family-lab-motion",
+   "at": [
+    "instruments/fm:26 map:label",
+    "instruments/rack:26 map:label"
+   ]
   },
   {
    "id": "192b6d2e7f",
@@ -7933,6 +7992,13 @@
     "theory/isorhythm:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "1ab3df0f1f",
+   "text": "family-lab-pair-fm-tone-about",
+   "at": [
+    "instruments/fm:10 map:about"
+   ]
   },
   {
    "id": "1ab65965d8",
@@ -8488,6 +8554,13 @@
    "text": "Cm Bb Eb Ab Eb C A Bb7 Fm E Fm Abmaj7 G7",
    "at": [
     "scores/beethoven-op18-4-minuet:24 map:text"
+   ]
+  },
+  {
+   "id": "1caf16a35f",
+   "text": "family-lab-pair-fm-time",
+   "at": [
+    "instruments/fm:12 map:label"
    ]
   },
   {
@@ -13011,6 +13084,13 @@
    ]
   },
   {
+   "id": "2abdc2cbaf",
+   "text": "family-lab-pair-drums-punch",
+   "at": [
+    "instruments/drums:11 map:label"
+   ]
+  },
+  {
    "id": "2abe273318",
    "text": "Click pads and steps to build your core groove. Sections will automatically strip it back, half-time it, or add fills.",
    "at": [
@@ -13116,6 +13196,14 @@
    "at": [
     "libraries/transform-lanes:85 map:title"
    ]
+  },
+  {
+   "id": "2af3558db0",
+   "text": "Modular rack",
+   "at": [
+    "instruments/rack:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2af748772b",
@@ -13828,6 +13916,13 @@
    "text": "HOUSE",
    "at": [
     "presets/mangles:68 map:text"
+   ]
+  },
+  {
+   "id": "2d4e465294",
+   "text": "family-lab-release",
+   "at": [
+    "instruments/sampler:32 map:label"
    ]
   },
   {
@@ -15111,6 +15206,14 @@
    ]
   },
   {
+   "id": "3094ef2473",
+   "text": "Analog synth",
+   "at": [
+    "instruments/analog:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "309881b732",
    "text": "Hear the clarinet climb",
    "at": [
@@ -15608,6 +15711,14 @@
    "text": "Sonata form: two themes in two keys, a stormy middle, and both themes in one key.",
    "at": [
     "theory/sonata:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "325ba3284a",
+   "text": "Open the filter cutoff while holding a chord, then blend in the sub-oscillator and detune spread.",
+   "at": [
+    "instruments/analog:2 @about"
    ],
    "max": 180
   },
@@ -16962,6 +17073,13 @@
    ]
   },
   {
+   "id": "36a9e06d57",
+   "text": "family-lab-pair-fm-time-about",
+   "at": [
+    "instruments/fm:12 map:about"
+   ]
+  },
+  {
    "id": "36ad0c8c0e",
    "text": "Build it yourself",
    "at": [
@@ -17503,6 +17621,16 @@
    "text": "EURO NEST",
    "at": [
     "libraries/euro-units:172 @module"
+   ]
+  },
+  {
+   "id": "3862dca61c",
+   "text": "family-lab-pair-tone-about",
+   "at": [
+    "instruments/analog:10 map:about",
+    "instruments/cubic:10 map:about",
+    "instruments/rack:10 map:about",
+    "instruments/sampler:10 map:about"
    ]
   },
   {
@@ -18944,6 +19072,13 @@
    ]
   },
   {
+   "id": "3c07b8d4f3",
+   "text": "family-lab-sub",
+   "at": [
+    "instruments/analog:24 map:label"
+   ]
+  },
+  {
    "id": "3c07c8113c",
    "text": "Harden the tangent strike. Soften the rubber tip and compare the attack.",
    "at": [
@@ -20294,6 +20429,13 @@
    "max": 40
   },
   {
+   "id": "40f7c3f3bb",
+   "text": "family-lab-pair-rack-voice-about",
+   "at": [
+    "instruments/rack:11 map:about"
+   ]
+  },
+  {
    "id": "40f7e8b9c5",
    "text": "Seven equal",
    "at": [
@@ -21425,6 +21567,13 @@
    ]
   },
   {
+   "id": "44811b73e2",
+   "text": "family-lab-pair-analog-voice",
+   "at": [
+    "instruments/analog:11 map:label"
+   ]
+  },
+  {
    "id": "4485dcb950",
    "text": "Seven hits over twelve pulses, the most widespread bell line of West and Central Africa.",
    "at": [
@@ -22153,6 +22302,13 @@
    "text": "Plucked waveguide dissolving into shimmer grains.",
    "at": [
     "presets/recipes:173 map:about"
+   ]
+  },
+  {
+   "id": "46b03992a0",
+   "text": "family-lab-pair-sampler-envelope-about",
+   "at": [
+    "instruments/sampler:12 map:about"
    ]
   },
   {
@@ -23596,6 +23752,17 @@
    "text": "The modeled alto saxophone.",
    "at": [
     "presets/kinds:335 map:about"
+   ]
+  },
+  {
+   "id": "4befd3420a",
+   "text": "family-lab-attack",
+   "at": [
+    "instruments/analog:30 map:label",
+    "instruments/drums:30 map:label",
+    "instruments/fm:30 map:label",
+    "instruments/rack:30 map:label",
+    "instruments/sampler:30 map:label"
    ]
   },
   {
@@ -26434,6 +26601,18 @@
    ]
   },
   {
+   "id": "54b39071aa",
+   "text": "family-lab-level",
+   "at": [
+    "instruments/analog:36 map:label",
+    "instruments/cubic:36 map:label",
+    "instruments/drums:36 map:label",
+    "instruments/fm:36 map:label",
+    "instruments/rack:36 map:label",
+    "instruments/sampler:36 map:label"
+   ]
+  },
+  {
    "id": "54c45c033f",
    "text": "Blocks",
    "at": [
@@ -26446,6 +26625,13 @@
    "text": "TRANSPOSE (octaves); PRESSURE is how hard the key was struck, held while it is down; PULSE fires as it is touched,",
    "at": [
     "libraries/west200:244 @module about"
+   ]
+  },
+  {
+   "id": "54d8ebc230",
+   "text": "family-lab-drive",
+   "at": [
+    "instruments/drums:24 map:label"
    ]
   },
   {
@@ -26489,6 +26675,13 @@
    "text": "A formant wave cube that turns very slowly.",
    "at": [
     "presets/texture:168 map:about"
+   ]
+  },
+  {
+   "id": "550a4a0f81",
+   "text": "family-lab-name-cubic",
+   "at": [
+    "instruments/cubic:7 map:title"
    ]
   },
   {
@@ -27144,6 +27337,15 @@
    ]
   },
   {
+   "id": "5726e260ed",
+   "text": "family-lab-pair-envelope",
+   "at": [
+    "instruments/analog:12 map:label",
+    "instruments/drums:12 map:label",
+    "instruments/rack:12 map:label"
+   ]
+  },
+  {
    "id": "5728512e25",
    "text": "Open filter cutoff past 70% on the XY Pad",
    "at": [
@@ -27374,6 +27576,13 @@
    "text": "A modeled cello, bowed.",
    "at": [
     "presets/programs:159 map:about"
+   ]
+  },
+  {
+   "id": "58089d6c77",
+   "text": "family-lab-detune",
+   "at": [
+    "instruments/analog:26 map:label"
    ]
   },
   {
@@ -30095,6 +30304,13 @@
    ]
   },
   {
+   "id": "607232442a",
+   "text": "family-lab-pair-cubic-plane-about",
+   "at": [
+    "instruments/cubic:11 map:about"
+   ]
+  },
+  {
    "id": "6072adde6d",
    "text": "Major or minor",
    "at": [
@@ -32492,6 +32708,13 @@
    "max": 180
   },
   {
+   "id": "6760de8804",
+   "text": "family-lab-cube-z",
+   "at": [
+    "instruments/cubic:30 map:label"
+   ]
+  },
+  {
    "id": "6761aa5d5b",
    "text": "Hear all three directions or isolate one pair of surfaces",
    "at": [
@@ -34741,6 +34964,23 @@
    "max": 180
   },
   {
+   "id": "6ed8acd313",
+   "text": "family-lab-resonance",
+   "at": [
+    "instruments/analog:20 map:label",
+    "instruments/cubic:20 map:label",
+    "instruments/rack:20 map:label",
+    "instruments/sampler:20 map:label"
+   ]
+  },
+  {
+   "id": "6edc986676",
+   "text": "family-lab-pair-drums-punch-about",
+   "at": [
+    "instruments/drums:11 map:about"
+   ]
+  },
+  {
    "id": "6ee37ca88f",
    "text": "Write a melody that makes the string sing on just one beat.",
    "at": [
@@ -35702,6 +35942,20 @@
    ]
   },
   {
+   "id": "719bb7a692",
+   "text": "family-lab-pair-sampler-envelope",
+   "at": [
+    "instruments/sampler:12 map:label"
+   ]
+  },
+  {
+   "id": "71a6a1e384",
+   "text": "family-lab-name-analog",
+   "at": [
+    "instruments/analog:7 map:title"
+   ]
+  },
+  {
    "id": "71a6b8852b",
    "text": "Many songs have only verses, and tell a long story to one tune. The refrain is one habit among others.",
    "at": [
@@ -36102,6 +36356,13 @@
    "text": "Five steps, the third one long.",
    "at": [
     "studios/rhythm-aksak:15 changing(recap)"
+   ]
+  },
+  {
+   "id": "730e5f70b9",
+   "text": "family-lab-start",
+   "at": [
+    "instruments/sampler:24 map:label"
    ]
   },
   {
@@ -36705,6 +36966,16 @@
    "text": "In between",
    "at": [
     "studios/voices-kotekan:19 singing(goal)"
+   ]
+  },
+  {
+   "id": "753021ccdb",
+   "text": "family-lab-cutoff",
+   "at": [
+    "instruments/analog:18 map:label",
+    "instruments/cubic:18 map:label",
+    "instruments/rack:18 map:label",
+    "instruments/sampler:18 map:label"
    ]
   },
   {
@@ -37332,6 +37603,13 @@
    "max": 180
   },
   {
+   "id": "772b672560",
+   "text": "family-lab-pair-fm-voice",
+   "at": [
+    "instruments/fm:11 map:label"
+   ]
+  },
+  {
    "id": "7732634add",
    "text": "Struck bright, and falling to a hum.",
    "at": [
@@ -37906,6 +38184,13 @@
    "max": 40
   },
   {
+   "id": "7903093899",
+   "text": "family-lab-pair-drums-tone-about",
+   "at": [
+    "instruments/drums:10 map:about"
+   ]
+  },
+  {
    "id": "790bff099f",
    "text": "{where}: a frame is 256 numbers, not {len(v)}",
    "at": [
@@ -38364,6 +38649,13 @@
    "max": 40
   },
   {
+   "id": "7aa963d496",
+   "text": "family-lab-name-drums",
+   "at": [
+    "instruments/drums:7 map:title"
+   ]
+  },
+  {
    "id": "7aaec55a90",
    "text": "Here is a rhythm of four notes. Give it the tune.",
    "at": [
@@ -38610,6 +38902,13 @@
    "text": "Listen for the teslim, the tune that comes back four times, and for how each player gets to the same notes by another road",
    "at": [
     "genres/ottoman:5 map:about"
+   ]
+  },
+  {
+   "id": "7b98d172b2",
+   "text": "family-lab-feedback",
+   "at": [
+    "instruments/fm:20 map:label"
    ]
   },
   {
@@ -39190,6 +39489,13 @@
    "text": "fitted-lab-pair-panel-bottle-about",
    "at": [
     "instruments/blown-bottle:11 map:about"
+   ]
+  },
+  {
+   "id": "7d622f66d0",
+   "text": "family-lab-cube-y",
+   "at": [
+    "instruments/cubic:26 map:label"
    ]
   },
   {
@@ -40328,6 +40634,13 @@
    "text": "Start on C",
    "at": [
     "studios/acid-line:44 step(goal)"
+   ]
+  },
+  {
+   "id": "812212308f",
+   "text": "family-lab-pair-fm-tone",
+   "at": [
+    "instruments/fm:10 map:label"
    ]
   },
   {
@@ -42868,6 +43181,14 @@
    ]
   },
   {
+   "id": "89f0ac5058",
+   "text": "Raise brightness and feedback for metallic overtones, then stretch the operator envelopes with time.",
+   "at": [
+    "instruments/fm:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "89f78ee63e",
    "text": "A barrel drum, a bent stick and a cane.",
    "at": [
@@ -45306,6 +45627,13 @@
     "studios/prod-dynamics:16 pr_ab(goal)",
     "studios/prod-eq:17 pr_ab(goal)",
     "studios/prod-master:16 pr_ab(goal)"
+   ]
+  },
+  {
+   "id": "917aab4d76",
+   "text": "family-lab-bright",
+   "at": [
+    "instruments/fm:18 map:label"
    ]
   },
   {
@@ -48560,10 +48888,24 @@
    ]
   },
   {
+   "id": "9b036e2be3",
+   "text": "family-lab-pair-fm-voice-about",
+   "at": [
+    "instruments/fm:11 map:about"
+   ]
+  },
+  {
    "id": "9b09e1ed98",
    "text": "Raise Bus glue to between 18 and 42%. When a drum hits, everything else dips slightly with it.",
    "at": [
     "studios/prod-master:13 pr_set(ask)"
+   ]
+  },
+  {
+   "id": "9b15765a3a",
+   "text": "family-lab-time",
+   "at": [
+    "instruments/fm:32 map:label"
    ]
   },
   {
@@ -49700,6 +50042,13 @@
    "max": 40
   },
   {
+   "id": "9f25427ba1",
+   "text": "family-lab-name-sampler",
+   "at": [
+    "instruments/sampler:7 map:title"
+   ]
+  },
+  {
    "id": "9f2e588473",
    "text": "The fixed filter of the smaller cabinets: eight bands, a low pass at 250 Hz, six band passes half an octave apart,",
    "at": [
@@ -49749,6 +50098,7 @@
    "id": "9f5251e865",
    "text": "Wave cube",
    "at": [
+    "instruments/cubic:1 @title",
     "libraries/step-compose:435 map:label",
     "racks/wave-cube:4 @title"
    ],
@@ -50941,6 +51291,14 @@
    "at": [
     "scores/what-child-is-this:14 map:text"
    ]
+  },
+  {
+   "id": "a32bf17861",
+   "text": "Trim the start into the recording, dial in converter wear, and shape the filter and release tail.",
+   "at": [
+    "instruments/sampler:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a3375f9971",
@@ -52389,6 +52747,16 @@
    "text": "A pause leaves space for another part. Listen for what fills it when the players come back.",
    "at": [
     "libraries/genre-ears:71 step(recap)"
+   ]
+  },
+  {
+   "id": "a784b1fa31",
+   "text": "family-lab-pair-tone",
+   "at": [
+    "instruments/analog:10 map:label",
+    "instruments/cubic:10 map:label",
+    "instruments/rack:10 map:label",
+    "instruments/sampler:10 map:label"
    ]
   },
   {
@@ -54235,6 +54603,16 @@
    ]
   },
   {
+   "id": "adb53ac99a",
+   "text": "family-lab-decay",
+   "at": [
+    "instruments/analog:32 map:label",
+    "instruments/cubic:32 map:label",
+    "instruments/drums:32 map:label",
+    "instruments/rack:32 map:label"
+   ]
+  },
+  {
    "id": "adbb07833a",
    "text": "Bass 2",
    "at": [
@@ -55461,6 +55839,13 @@
    "text": "Hammer/Pick/Breath, PWM, FM alg, PD curve, grain size, vowel, fold",
    "at": [
     "libraries/universal-gm:523 control(tip)"
+   ]
+  },
+  {
+   "id": "b1bafc4cbf",
+   "text": "family-lab-shape",
+   "at": [
+    "instruments/rack:24 map:label"
    ]
   },
   {
@@ -57019,6 +57404,13 @@
    ]
   },
   {
+   "id": "b713a406c3",
+   "text": "family-lab-age",
+   "at": [
+    "instruments/sampler:26 map:label"
+   ]
+  },
+  {
    "id": "b71498e901",
    "text": "mallet",
    "at": [
@@ -58375,6 +58767,14 @@
    ]
   },
   {
+   "id": "bb76e714d8",
+   "text": "Move across X, Y and Z through the wave cube while shaping the filter and decay.",
+   "at": [
+    "instruments/cubic:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bb7c64cb9e",
    "text": "Finger bass",
    "at": [
@@ -59263,6 +59663,14 @@
    "at": [
     "libraries/transform-lanes:73 map:title"
    ]
+  },
+  {
+   "id": "be189f8683",
+   "text": "Drum machine",
+   "at": [
+    "instruments/drums:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "be2933d911",
@@ -60580,6 +60988,18 @@
    ]
   },
   {
+   "id": "c28c463240",
+   "text": "family-lab-tune",
+   "at": [
+    "instruments/analog:38 map:label",
+    "instruments/cubic:38 map:label",
+    "instruments/drums:38 map:label",
+    "instruments/fm:38 map:label",
+    "instruments/rack:38 map:label",
+    "instruments/sampler:38 map:label"
+   ]
+  },
+  {
    "id": "c2908d5fee",
    "text": "Play four chord tones per bar. Begin on the root and include the third.",
    "at": [
@@ -60844,6 +61264,13 @@
     "len(song.micro[-1].graph.nodes)",
     "song.micro[-1].cost",
     "song.tracks[1].name"
+   ]
+  },
+  {
+   "id": "c34ef8c517",
+   "text": "family-lab-metal",
+   "at": [
+    "instruments/fm:24 map:label"
    ]
   },
   {
@@ -61711,6 +62138,13 @@
     "theory/shepard-scale:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c6145119d2",
+   "text": "family-lab-cube-x",
+   "at": [
+    "instruments/cubic:24 map:label"
+   ]
   },
   {
    "id": "c618bfbc3c",
@@ -63863,6 +64297,14 @@
    ]
   },
   {
+   "id": "ccb4000df1",
+   "text": "Sweep cutoff and resonance first, then shape the modular voice and its envelope across the eight main controls.",
+   "at": [
+    "instruments/rack:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ccb9809b07",
    "text": "A quick cut swaps one drum pattern for the other in an instant. Take eight beats to let the listener pick up B’s rhythm while A is still audible. Aim for the middle of the fader as the second bar starts.",
    "at": [
@@ -64592,6 +65034,18 @@
    ]
   },
   {
+   "id": "cf1a5cbbc2",
+   "text": "family-lab-pair-output",
+   "at": [
+    "instruments/analog:13 map:label",
+    "instruments/cubic:13 map:label",
+    "instruments/drums:13 map:label",
+    "instruments/fm:13 map:label",
+    "instruments/rack:13 map:label",
+    "instruments/sampler:13 map:label"
+   ]
+  },
+  {
    "id": "cf1b431694",
    "text": "touched. PRESSURE is how high on it the finger lies, and moves as the finger slides; PULSE is a short one as it is touched,",
    "at": [
@@ -65251,6 +65705,14 @@
    "at": [
     "tutorials/acid:88 map:why"
    ]
+  },
+  {
+   "id": "d1075221ac",
+   "text": "Balance tone and snap on the drum voice, add drive and accent, then tighten the decay.",
+   "at": [
+    "instruments/drums:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d10bfe8b22",
@@ -65994,6 +66456,13 @@
    ],
    "vars": [
     "ch"
+   ]
+  },
+  {
+   "id": "d3b4232f53",
+   "text": "family-lab-tone",
+   "at": [
+    "instruments/drums:18 map:label"
    ]
   },
   {
@@ -67755,6 +68224,13 @@
    ]
   },
   {
+   "id": "d9616b67af",
+   "text": "family-lab-pair-sampler-voice",
+   "at": [
+    "instruments/sampler:11 map:label"
+   ]
+  },
+  {
    "id": "d963b0a840",
    "text": "However you get there, listen for the one note that moves least.",
    "at": [
@@ -67928,6 +68404,13 @@
     "instruments/drawbar-organ:14 map:label",
     "instruments/percussion-organ:14 map:label",
     "instruments/rock-organ:14 map:label"
+   ]
+  },
+  {
+   "id": "da09826499",
+   "text": "family-lab-pair-analog-voice-about",
+   "at": [
+    "instruments/analog:11 map:about"
    ]
   },
   {
@@ -70188,6 +70671,13 @@
    ]
   },
   {
+   "id": "e157be4e21",
+   "text": "family-lab-accent",
+   "at": [
+    "instruments/drums:26 map:label"
+   ]
+  },
+  {
    "id": "e15ffdc09e",
    "text": "fitted-lab-pair-touch-tuning-about",
    "at": [
@@ -70298,6 +70788,13 @@
    "text": "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Room kit, model. Press it to put it on Drums.",
    "at": [
     "tutorials/rock:21 map:ask"
+   ]
+  },
+  {
+   "id": "e19b7985b6",
+   "text": "family-lab-pair-rack-voice",
+   "at": [
+    "instruments/rack:11 map:label"
    ]
   },
   {
@@ -71547,6 +72044,13 @@
    ]
   },
   {
+   "id": "e5c67fe3e5",
+   "text": "family-lab-pair-sampler-voice-about",
+   "at": [
+    "instruments/sampler:11 map:about"
+   ]
+  },
+  {
    "id": "e5c8bb6e22",
    "text": "A break kit, a sub, a reese of two detuned saws and a stab, at 172.",
    "at": [
@@ -72562,6 +73066,18 @@
    "text": "Numbers on strings",
    "at": [
     "studios/writing-fingers:12 tapped(goal)"
+   ]
+  },
+  {
+   "id": "e8791756fd",
+   "text": "family-lab-pair-output-about",
+   "at": [
+    "instruments/analog:13 map:about",
+    "instruments/cubic:13 map:about",
+    "instruments/drums:13 map:about",
+    "instruments/fm:13 map:about",
+    "instruments/rack:13 map:about",
+    "instruments/sampler:13 map:about"
    ]
   },
   {
@@ -76228,6 +76744,13 @@
    ]
   },
   {
+   "id": "f37540bd6d",
+   "text": "family-lab-pair-cubic-plane",
+   "at": [
+    "instruments/cubic:11 map:label"
+   ]
+  },
+  {
    "id": "f37a66fc5c",
    "text": "1 is do, 2 is re, 3 is mi. This is jianpu, and most people in China who read music read this. The tune is Mo li hua, Jasmine flower.",
    "at": [
@@ -76635,6 +77158,13 @@
     "studios/words-stress:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f4fb287d19",
+   "text": "family-lab-snap",
+   "at": [
+    "instruments/drums:20 map:label"
+   ]
   },
   {
    "id": "f4fe544a9a",
@@ -77996,6 +78526,15 @@
    "text": "The envelope controls how the filter opens and closes during a note. At this tempo a step lasts about an eighth of a second. A short decay lets you hear a new bright attack on the next step.",
    "at": [
     "studios/acid-line:67 because(why)"
+   ]
+  },
+  {
+   "id": "f98d2a189a",
+   "text": "family-lab-pair-envelope-about",
+   "at": [
+    "instruments/analog:12 map:about",
+    "instruments/drums:12 map:about",
+    "instruments/rack:12 map:about"
    ]
   },
   {

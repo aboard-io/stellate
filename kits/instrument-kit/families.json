@@ -1,0 +1,98 @@
+{
+  "rack": {
+    "family": "rack",
+    "id": "rack",
+    "path": "ui/spl/instruments/families/rack.spl",
+    "preview": 60,
+    "bindings": [
+      { "index": 0, "role": "tone",    "key": "cutoff",    "target": "rack.0", "unit": "%",     "min": 0,   "max": 100, "def": 72 },
+      { "index": 1, "role": "edge",    "key": "resonance", "target": "rack.1", "unit": "%",     "min": 0,   "max": 100, "def": 24 },
+      { "index": 2, "role": "voice_a", "key": "shape",     "target": "rack.2", "unit": "%",     "min": 0,   "max": 100, "def": 50 },
+      { "index": 3, "role": "voice_b", "key": "motion",    "target": "rack.3", "unit": "%",     "min": 0,   "max": 100, "def": 30 },
+      { "index": 4, "role": "attack",  "key": "attack",    "target": "rack.4", "unit": "%",     "min": 0,   "max": 100, "def": 10 },
+      { "index": 5, "role": "decay",   "key": "decay",     "target": "rack.5", "unit": "%",     "min": 0,   "max": 100, "def": 45 },
+      { "index": 6, "role": "level",   "key": "level",     "target": "rack.6", "unit": "dB",    "min": 0,   "max": 100, "def": 80 },
+      { "index": 7, "role": "tune",    "key": "tune",      "target": "rack.7", "unit": "cents", "min": -50, "max": 50,  "def": 0 }
+    ]
+  },
+  "analog": {
+    "family": "analog",
+    "id": "analog",
+    "path": "ui/spl/instruments/families/analog.spl",
+    "preview": 60,
+    "bindings": [
+      { "index": 0, "role": "tone",    "key": "cutoff",    "target": "patch.cut",   "unit": "Hz",    "min": 0,   "max": 127, "def": 78 },
+      { "index": 1, "role": "edge",    "key": "resonance", "target": "patch.res",   "unit": "%",     "min": 0,   "max": 127, "def": 24 },
+      { "index": 2, "role": "voice_a", "key": "sub",       "target": "op.sub",      "unit": "%",     "min": 0,   "max": 100, "def": 30 },
+      { "index": 3, "role": "voice_b", "key": "detune",    "target": "op.detune",   "unit": "%",     "min": 0,   "max": 100, "def": 16 },
+      { "index": 4, "role": "attack",  "key": "attack",    "target": "op.env.a",    "unit": "ms",    "min": 0,   "max": 100, "def": 8 },
+      { "index": 5, "role": "decay",   "key": "decay",     "target": "op.env.d",    "unit": "ms",    "min": 0,   "max": 100, "def": 48 },
+      { "index": 6, "role": "level",   "key": "level",     "target": "patch.level", "unit": "dB",    "min": 0,   "max": 100, "def": 90 },
+      { "index": 7, "role": "tune",    "key": "tune",      "target": "op.fine",     "unit": "cents", "min": -50, "max": 50,  "def": 0 }
+    ]
+  },
+  "cubic": {
+    "family": "cubic",
+    "id": "cubic",
+    "path": "ui/spl/instruments/families/cubic.spl",
+    "preview": 60,
+    "bindings": [
+      { "index": 0, "role": "tone",    "key": "cutoff",    "target": "patch.cut",   "unit": "Hz",    "min": 0,   "max": 127, "def": 96 },
+      { "index": 1, "role": "edge",    "key": "resonance", "target": "patch.res",   "unit": "%",     "min": 0,   "max": 127, "def": 16 },
+      { "index": 2, "role": "voice_a", "key": "x",         "target": "op.pos",      "unit": "%",     "min": 0,   "max": 127, "def": 64 },
+      { "index": 3, "role": "voice_b", "key": "y",         "target": "op.posY",     "unit": "%",     "min": 0,   "max": 127, "def": 64 },
+      { "index": 4, "role": "attack",  "key": "z",         "target": "op.posZ",     "unit": "%",     "min": 0,   "max": 127, "def": 64 },
+      { "index": 5, "role": "decay",   "key": "decay",     "target": "op.env.d",    "unit": "ms",    "min": 0,   "max": 100, "def": 52 },
+      { "index": 6, "role": "level",   "key": "level",     "target": "patch.level", "unit": "dB",    "min": 0,   "max": 100, "def": 90 },
+      { "index": 7, "role": "tune",    "key": "tune",      "target": "op.fine",     "unit": "cents", "min": -50, "max": 50,  "def": 0 }
+    ]
+  },
+  "fm": {
+    "family": "fm",
+    "id": "fm",
+    "path": "ui/spl/instruments/families/fm.spl",
+    "preview": 60,
+    "bindings": [
+      { "index": 0, "role": "tone",    "key": "bright",    "target": "op.pos",            "unit": "%",     "min": 0,   "max": 127, "def": 64 },
+      { "index": 1, "role": "edge",    "key": "feedback",  "target": "op.fb",             "unit": "%",     "min": 0,   "max": 100, "def": 30 },
+      { "index": 2, "role": "voice_a", "key": "metal",     "target": "op.detune",         "unit": "%",     "min": 0,   "max": 100, "def": 24 },
+      { "index": 3, "role": "voice_b", "key": "motion",    "target": "patch.lfo.0.depth", "unit": "%",     "min": 0,   "max": 100, "def": 20 },
+      { "index": 4, "role": "attack",  "key": "attack",    "target": "op.env.a",          "unit": "ms",    "min": 0,   "max": 100, "def": 8 },
+      { "index": 5, "role": "decay",   "key": "time",      "target": "op.posY",           "unit": "%",     "min": 0,   "max": 127, "def": 64 },
+      { "index": 6, "role": "level",   "key": "level",     "target": "patch.level",       "unit": "dB",    "min": 0,   "max": 100, "def": 90 },
+      { "index": 7, "role": "tune",    "key": "tune",      "target": "op.fine",           "unit": "cents", "min": -50, "max": 50,  "def": 0 }
+    ]
+  },
+  "sampler": {
+    "family": "sampler",
+    "id": "sampler",
+    "path": "ui/spl/instruments/families/sampler.spl",
+    "preview": 60,
+    "bindings": [
+      { "index": 0, "role": "tone",    "key": "cutoff",    "target": "patch.cut",   "unit": "Hz",    "min": 0,   "max": 127, "def": 110 },
+      { "index": 1, "role": "edge",    "key": "resonance", "target": "patch.res",   "unit": "%",     "min": 0,   "max": 127, "def": 10 },
+      { "index": 2, "role": "voice_a", "key": "start",     "target": "op.start",    "unit": "%",     "min": 0,   "max": 100, "def": 0 },
+      { "index": 3, "role": "voice_b", "key": "age",       "target": "patch.age",   "unit": "%",     "min": 0,   "max": 127, "def": 0 },
+      { "index": 4, "role": "attack",  "key": "attack",    "target": "op.env.a",    "unit": "ms",    "min": 0,   "max": 100, "def": 4 },
+      { "index": 5, "role": "decay",   "key": "release",   "target": "op.env.r",    "unit": "ms",    "min": 0,   "max": 100, "def": 38 },
+      { "index": 6, "role": "level",   "key": "level",     "target": "patch.level", "unit": "dB",    "min": 0,   "max": 100, "def": 90 },
+      { "index": 7, "role": "tune",    "key": "tune",      "target": "op.fine",     "unit": "cents", "min": -50, "max": 50,  "def": 0 }
+    ]
+  },
+  "drums": {
+    "family": "drums",
+    "id": "drums",
+    "path": "ui/spl/instruments/families/drums.spl",
+    "preview": 36,
+    "bindings": [
+      { "index": 0, "role": "tone",    "key": "tone",      "target": "op.pos",       "unit": "%",     "min": 0,   "max": 127, "def": 64 },
+      { "index": 1, "role": "edge",    "key": "snap",      "target": "op.snap",      "unit": "%",     "min": 0,   "max": 100, "def": 50 },
+      { "index": 2, "role": "voice_a", "key": "drive",     "target": "patch.drive",  "unit": "%",     "min": 0,   "max": 127, "def": 12 },
+      { "index": 3, "role": "voice_b", "key": "accent",    "target": "patch.accent", "unit": "%",     "min": 0,   "max": 100, "def": 50 },
+      { "index": 4, "role": "attack",  "key": "attack",    "target": "op.env.a",     "unit": "ms",    "min": 0,   "max": 100, "def": 0 },
+      { "index": 5, "role": "decay",   "key": "decay",     "target": "op.env.d",     "unit": "ms",    "min": 0,   "max": 100, "def": 42 },
+      { "index": 6, "role": "level",   "key": "level",     "target": "patch.level",  "unit": "dB",    "min": 0,   "max": 100, "def": 90 },
+      { "index": 7, "role": "tune",    "key": "tune",      "target": "op.fine",      "unit": "cents", "min": -50, "max": 50,  "def": 0 }
+    ]
+  }
+}
