@@ -20,13 +20,13 @@ let instrument_spec = {
      label: "family-lab-feedback", low: "family-lab-feedback-low", high: "family-lab-feedback-high"},
 
     # Operators
-    {key: "metal", min: 0, max: 100, def: 24, icon: "apart", hue: "pitch",
+    {key: "metal", min: 0, max: 99, def: 24, icon: "apart", hue: "pitch",
      label: "family-lab-metal", low: "family-lab-metal-low", high: "family-lab-metal-high"},
-    {key: "motion", min: 0, max: 100, def: 20, icon: "wave", hue: "move",
+    {key: "motion", min: 0, max: 99, def: 20, icon: "wave", hue: "move",
      label: "family-lab-motion", low: "family-lab-motion-low", high: "family-lab-motion-high"},
 
     # Time
-    {key: "attack", min: 0, max: 100, def: 8, icon: "attack", hue: "time",
+    {key: "attack", min: 0, max: 99, def: 8, icon: "attack", hue: "time",
      label: "family-lab-attack", low: "family-lab-attack-low", high: "family-lab-attack-high"},
     {key: "time", min: 0, max: 127, def: 64, icon: "clock", hue: "time",
      label: "family-lab-time", low: "family-lab-time-low", high: "family-lab-time-high"},

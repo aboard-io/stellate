@@ -1224,6 +1224,26 @@ A.splRun = async src => {
   try {
     const session={vars:new Map(),defs:Object.create(null),loaded:new Set(),rng:88};
     r = await P.run(src,target,session);
+    // Instrument declarations are pure data in the SDK. Here they install one native sound.
+    const instrument = session.vars.get('instrument_state');
+    if (r.ok && instrument) {
+      const kit = window.S88InstrumentKit, entry = kit.instrumentRegistry[instrument.id];
+      const encoded = session.vars.get('instrument_native');
+      const restore = () => {
+        if (!entry || typeof encoded !== 'string') throw Error('Unknown native instrument');
+        const native = JSON.parse(encoded);
+        if (!native) throw Error('Missing native instrument');
+        const {graph,...patch} = kit.projectFamilyControls({...instrument,native},entry.bindings);
+        if (patch.kit) return {kit:patch.kit};
+        if (entry.family !== 'rack') return {patch,mode:0};
+        if (!graph) throw Error('Missing rack graph');
+        return {patch,rack:{op:0,name:patch.name,graph}};
+      };
+      try {
+        const sound = session.vars.has('instrument_native') ? restore() : {patch:{instrument}};
+        if (!target.exec('sound.put',{sound})) r = {...r,ok:false,error:'Instrument refused'};
+      } catch (error) { r = {...r,ok:false,error:String(error)}; }
+    }
     // A genre's script leaves a genre: open it on GENRE DESIGN.
     const kind=session.vars.get('genre');
     if (r.ok && kind && typeof kind==='object') { const why=A.designGenreMap(kind); if (why) r={...r,ok:false,error:why}; }

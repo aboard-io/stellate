@@ -6,14 +6,8 @@ import { runInNewContext } from 'node:vm';
 import { FluentBundle, FluentResource } from '@fluent/bundle';
 import ts from 'typescript-api';
 import {
-  SIX_INSTRUMENT_FAMILIES,
-  createInstrument,
-  extractFamilyControls,
-  instrumentToSpl,
-  projectFamilyControls,
-  readInstrumentSpec,
-  readInstrumentState,
-  validateMainControlLayout,
+  SIX_INSTRUMENT_FAMILIES, MAIN_CONTROL_SLOTS,
+  createInstrument, instrumentToSpl, readInstrumentSpec, readInstrumentState,
 } from '../kits/instrument-kit/index.mjs';
 import { language } from './spl_tests.mjs';
 import { modelVoices } from './model-zones.mjs';
@@ -31,8 +25,9 @@ if (!Array.isArray(ids) || ids.length === 0 || new Set(ids).size !== ids.length)
 // Only approved models reach the workstation. Match the actual sound bindings
 // in order so a display pair cannot quietly switch to another parameter.
 const voices = await modelVoices();
-assert.deepEqual(ids.toSorted(), Object.keys(voices).sort(), 'Instrument allowlist and model voices disagree');
+assert.deepEqual([...ids].sort(), Object.keys(voices).sort(), 'Instrument allowlist and model voices disagree');
 
+/** @param {string} id @param {import('../kits/instrument-kit/index.js').InstrumentSpec} spec */
 function checkBindings(id, spec) {
   const voice = voices[id];
   assert.equal(spec.id, id, id + ': wrong instrument ID');
@@ -50,6 +45,7 @@ const context = { S88Plain: {} };
 runInNewContext(read('ui/kit/controls.js'), context, { filename: 'ui/kit/controls.js' });
 const { ICONS, HUES } = context.S88Controls;
 const { S88Spl } = language();
+/** @type {Record<string,import('../kits/instrument-kit/index.js').InstrumentSpec>} */
 const specs = {};
 for (const id of ids) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id)) throw new Error('Invalid instrument ID: ' + id);
@@ -57,47 +53,48 @@ for (const id of ids) {
   const spec = await readInstrumentSpec(source, S88Spl);
   checkBindings(id, spec);
   for (const control of spec.controls) {
-    if (!Object.hasOwn(ICONS, control.icon)) throw new Error(id + ' uses an unknown icon: ' + control.icon);
-    if (!Object.hasOwn(HUES, control.hue)) throw new Error(id + ' uses an unknown hue: ' + control.hue);
+    if (!Object.hasOwn(ICONS, control.icon ?? '')) throw new Error(id + ' uses an unknown icon: ' + control.icon);
+    if (!Object.hasOwn(HUES, control.hue ?? '')) throw new Error(id + ' uses an unknown hue: ' + control.hue);
     for (const field of ['label', 'low', 'high']) {
-      if (typeof control[field] !== 'string' || !control[field]) throw new Error(id + '.' + control.key + ' needs ' + field);
+      if (!Reflect.get(control,field)) throw new Error(id + '.' + control.key + ' needs ' + field);
     }
   }
   specs[id] = spec;
 }
 
-// Validate and bundle the six standardized instrument families (Rack, Analog, Cubic, FM, Sampler, Drums).
-const familyManifest = JSON.parse(read('kits/instrument-kit/families.json'));
-assert.deepEqual(
-  Object.keys(familyManifest),
-  [...SIX_INSTRUMENT_FAMILIES],
-  'kits/instrument-kit/families.json must list the six standardized families in canonical order',
-);
+// The SPL is the sole source of ranges, default values and labels.
+// Destinations are in display order, including the actual Silverfish slots.
+const outputs = ['patch.level', 'op.fine'];
+const filter = ['patch.cut', 'patch.res'];
+const envelope = ['op.env.a', 'op.env.d'];
+/** @type {Record<string,string[]>} */
+const targets = {
+  rack: ['rack.0','rack.1','rack.6','rack.7','rack.2','rack.3','rack.10','op.fine'],
+  analog: [...filter,'op.sub','op.detune',...envelope,...outputs],
+  cubic: [...filter,'op.pos','op.posY',...envelope,...outputs],
+  fm: ['op.pos','op.fb','op.fm.103','op.fm.139','op.fm.105','op.posY',...outputs],
+  sampler: [...filter,'op.start','patch.age','op.env.a','op.env.r',...outputs],
+  drums: ['op.pos','patch.cut','patch.drive','patch.age','op.snap','op.env.d',...outputs],
+  voice: [...filter,'patch.drive','patch.age',...envelope,'patch.level','op.singFine'],
+};
+/** @type {Record<string,{family:string;id:string;preview:number|undefined;path:string;bindings:unknown[];built?:unknown}>} */
+const familyManifest = {};
 const familyBundle = new FluentBundle('en');
 assert.deepEqual(
   familyBundle.addResource(new FluentResource(read('ui/locales/en/family-lab.ftl'))),
   [],
   'ui/locales/en/family-lab.ftl must parse cleanly',
 );
-/** @type {Record<string, import('../kits/instrument-kit/index.d.ts').FamilyInstrumentEntry>} */
-const families = {};
-for (const familyId of SIX_INSTRUMENT_FAMILIES) {
-  const entry = familyManifest[familyId];
-  assert.equal(entry.family, familyId, familyId + ': wrong manifest family');
-  assert.equal(entry.id, familyId, familyId + ': wrong manifest id');
-  assert.equal(entry.path, 'ui/spl/instruments/families/' + familyId + '.spl', familyId + ': unexpected SPL path');
-  const source = read(entry.path);
+for (const familyId of [...SIX_INSTRUMENT_FAMILIES,'voice']) {
+  const file = 'ui/spl/instruments/families/' + familyId + '.spl';
+  const source = read(file);
   const spec = await readInstrumentSpec(source, S88Spl);
-  assert.equal(spec.family, familyId, familyId + ': SPL family mismatch');
-  assert.equal(spec.id, familyId, familyId + ': SPL id mismatch');
-  assert.equal(spec.preview, entry.preview, familyId + ': preview key mismatch');
-  const report = validateMainControlLayout(spec, entry.bindings);
-  if (!report.ok) {
-    throw new Error(familyId + ': invalid main control layout: ' + report.issues.map(i => `${i.path}: ${i.message}`).join('; '));
-  }
+  assert.equal(spec.family, familyId);
+  assert.equal(spec.id, familyId);
+  specs[familyId] = spec;
   for (const control of spec.controls) {
-    if (!control.icon || !Object.hasOwn(ICONS, control.icon)) throw new Error(familyId + ' uses an unknown icon: ' + String(control.icon));
-    if (!control.hue || !Object.hasOwn(HUES, control.hue)) throw new Error(familyId + ' uses an unknown hue: ' + String(control.hue));
+    if (!control.icon || !Object.hasOwn(ICONS, control.icon ?? '')) throw new Error(familyId + ' uses an unknown icon: ' + String(control.icon));
+    if (!control.hue || !Object.hasOwn(HUES, control.hue ?? '')) throw new Error(familyId + ' uses an unknown hue: ' + String(control.hue));
   }
   if (!spec.title || !spec.groups) throw new Error(familyId + ': missing title or groups');
   /** @type {string[]} */
@@ -113,17 +110,72 @@ for (const familyId of SIX_INSTRUMENT_FAMILIES) {
   assert.deepEqual(await readInstrumentState(source, spec, S88Spl), defaults, familyId + ': SPL initial state mismatch');
   const roundTripSpl = instrumentToSpl(defaults, spec);
   assert.deepEqual(await readInstrumentState(roundTripSpl, spec, S88Spl), defaults, familyId + ': SPL round-trip mismatch');
-  const projected = projectFamilyControls(defaults, entry.bindings);
-  assert.deepEqual(extractFamilyControls(spec, entry.bindings, projected), defaults, familyId + ': binding projection round-trip mismatch');
-  families[familyId] = {
-    family: familyId,
-    id: familyId,
-    path: entry.path,
-    preview: entry.preview,
-    spec,
-    bindings: entry.bindings,
-  };
+  const bindings = spec.controls.map(({key,min,max,def},index) => {
+    const target = targets[familyId]?.[index];
+    assert.ok(target && MAIN_CONTROL_SLOTS[index]);
+    const unit = index === 6 ? 'dB' : index === 7 ? 'cents' :
+      target.startsWith('op.env.') ? 'ms' : target === 'patch.cut' ? 'Hz' : '%';
+    return { index, role: MAIN_CONTROL_SLOTS[index].role, key, target, unit, min, max, def };
+  });
+  familyManifest[familyId] = { family:familyId, id:familyId, path:file, preview:spec.preview, bindings };
 }
+
+// Select the physical controls by name. Leave the entire fitted model in the deep editor.
+/** @type {Record<string,string[]>} */
+const main = {};
+for (const id of ids) {
+  const keys = Object.keys(voices[id].bindings);
+  const used = new Set(['level','tune','tuning']);
+  const take = (/** @type {string} */ choices) => {
+    const key = choices.split(' ').find(k => keys.includes(k) && !used.has(k));
+    if (key) used.add(key);
+    return key;
+  };
+  const front = take('attack tongue knock click chiff strike fret touch valve handslevel');
+  const tail = take('decay damping ring roll palm flutter scanner shake handspitch');
+  const rest = keys.filter(k => !used.has(k));
+  const six = [rest.shift(),rest.shift(),rest.shift(),rest.shift(),front || rest.shift(),tail || rest.shift()];
+  assert.ok(six.every(Boolean),id);
+  main[id] = six.concat('level',keys.includes('tuning') ? 'tuning' : 'tune').map(k =>
+    k && keys.includes(k) ? 'model.' + k : k === 'level' ? 'patch.level' : 'patch.tuningCents');
+}
+const patches = JSON.parse(read('ui/presets/patches.json'));
+const fm = patches.find((/** @type {{name:string}} */ p) => p.name === 'FM piano, 6-op').patch.ops[0].fm;
+const seeds = {
+  rack: {type:"TABLE",live:1,table:"SILVERFISH"},
+  analog: {type:'OSC',wave:2,unison:2},
+  cubic: {type:'TABLE',table:'ANALOG CUBE',posZ:64},
+  sampler: {type:'SAMPLE',sample:'GRAND PIANO'},
+  voice: {type:'VOICE',engine:5,voiceType:1,style:1},
+  fm: {type:'FM6',fm},
+  drums: {type:'DRUM',wave:0,keytrack:0},
+};
+// Compile the approved graph with the same rack compiler the workstation uses.
+const { boot } = await import('../tests/headless.js');
+const host = boot();
+await host.ready;
+const rack = await Reflect.get(window,"S88Racks").run(read('ui/spl/racks/silverfish.spl'), {
+  lib: (/** @type {string} */ name) => {
+    try { return read('ui/spl/libraries/modular/'+name+'.spl'); }
+    catch { return read('ui/spl/libraries/'+name+'.spl'); }
+  }
+});
+assert.ok(rack.ok,rack.error);
+const {entry,op,patch,inserts,mode,name} = rack.built[0];
+assert.deepEqual(entry.graph.moves.map((/** @type {{node:string}} */ m) => m.node.split('_').pop()).slice(0,11),
+  ['cutoff','resonance','env','decay','accent','tune','wave','drive','wild','sweep','volume']);
+assert.ok(familyManifest.rack);
+familyManifest.rack.built = {entry,op,patch,inserts,mode,name};
+const compiled = {specs,main,seeds,families:familyManifest};
+const annotation = "/** @type {import('./spec.d.ts').InstrumentDeclarations} */";
+const data = 'const declarations = ' + JSON.stringify(compiled,null,2) + ';';
+/** @param {string} file @param {string} text */
+function emit(file, text) {
+  if (process.argv.includes('--check')) assert.ok(read(file) === text, file + ' is stale');
+  else writeFileSync(path(file), text);
+}
+emit('kits/instrument-kit/registry.mjs', '// Generated by tools/instrument-lab.mjs from SPL.\n' + annotation + '\nexport ' + data + '\n');
+emit('kits/instrument-kit/families.json', JSON.stringify(Object.fromEntries(SIX_INSTRUMENT_FAMILIES.map(id=>[id,(( {built,...meta} )=>meta)(familyManifest[id] ?? {built:null})])),null,2)+'\n');
 
 const sdk = ts.transpileModule(read('kits/instrument-kit/spec.mjs'), {
   compilerOptions: {
@@ -132,22 +184,17 @@ const sdk = ts.transpileModule(read('kits/instrument-kit/spec.mjs'), {
   },
 }).outputText
   .replace(/import\(['"]\.\/index\.d\.ts['"]\)/g, "import('../../kits/instrument-kit/index.js')")
-  .replace(/^export /gm, '');
+  .replace(/^import .*$/gm, '').replace(/^export /gm, '');
 const code = [
   '// Generated by node tools/instrument-lab.mjs. Edit the SPL declaration or InstrumentKit.',
   'window.S88InstrumentKit = (function () {',
   "'use strict';",
-  sdk.trimEnd(),
-  'return { INSTRUMENT_FAMILIES, SIX_INSTRUMENT_FAMILIES, MAIN_CONTROL_SLOTS, createInstrument, readInstrumentSpec, readInstrumentState, instrumentToSpl, validateMainControlLayout, formatControlValue, projectFamilyControls, extractFamilyControls };',
+  annotation.replace('./spec.d.ts','../../kits/instrument-kit/spec.js'), data, sdk.trimEnd(),
+  'return { projectNativeSound, instrumentPanel, soundIssue, instrumentRegistry, instrumentId, controlEdit, INSTRUMENT_FAMILIES, SIX_INSTRUMENT_FAMILIES, MAIN_CONTROL_SLOTS, createInstrument, readInstrumentSpec, readInstrumentState, instrumentToSpl, validateMainControlLayout, formatControlValue, projectFamilyControls, extractFamilyControls };',
   '})();',
   'window.S88DrumZones = ' + JSON.stringify(voices['gm-kit'].voice.inst.zones.map(
     ({ lo, inst, rackPair }) => [lo, inst.instrument, rackPair]), null, 2) + ';',
-  'window.S88InstrumentSpecs = ' + JSON.stringify(specs, null, 2) + ';',
-  'window.S88InstrumentFamilies = ' + JSON.stringify(families, null, 2) + ';', '',
+  'window.S88InstrumentSpecs = Object.fromEntries(Object.values(window.S88InstrumentKit.instrumentRegistry).filter(e => !e.seed).map(e => [e.spec.id,e.spec]));',
+  'window.S88InstrumentFamilies = Object.fromEntries(window.S88InstrumentKit.SIX_INSTRUMENT_FAMILIES.map(id => [id,window.S88InstrumentKit.instrumentRegistry[id]]));', '',
 ].join('\n');
-
-if (process.argv.includes('--check')) {
-  if (read(output) !== code) throw new Error(output + ' is stale. Run node tools/instrument-lab.mjs');
-} else {
-  writeFileSync(path(output), code);
-}
+emit(output, code);

@@ -403,12 +403,15 @@ static bool admittedRow(const Json& row) {
     for(const auto& slot:row.items()) if(!admittedLab(slot)) return false;
     return true;
 }
+bool admittedInstrument(const Json& patch); // Model.cpp, beside the voice catalogue
 static bool admittedDocument(const Json& doc) {
     if(!admittedRow(doc["mix"]["inserts"])) return false;
     for(auto name:{"tracks","buses","loss"}) for(const auto& tr:doc[name].items()) {
         if(!admittedRow(tr["inserts"])) return false;
         auto kit=[](const Json& sound) {
-            for(const auto& pad:sound["kit"].items()) if(!admittedRow(pad["strip"]["inserts"])) return false;
+            if (!admittedInstrument(sound["patch"])) return false;
+            for (const auto& pad:sound["kit"].items())
+                if (!admittedInstrument(pad) || !admittedRow(pad["strip"]["inserts"])) return false;
             return true;
         };
         if(!kit(tr)) return false;

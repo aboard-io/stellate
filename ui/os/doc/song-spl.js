@@ -89,7 +89,10 @@ const morePatch = p => {
   const ops = get(src, 'ops'), lfo = get(src, 'lfo'), mod = get(src, 'mod');
   const rest = Object.fromEntries(Object.entries(src).filter(([k]) => k !== 'ops' && k !== 'lfo' && k !== 'mod'));
   const out = more(patchBase(), rest);
-  if (out.instrument) Reflect.deleteProperty(out, 'algo');
+  if (out.instrument) {
+    if (ops !== undefined || 'algo' in src) throw Error('An instrument cannot also have an operator graph');
+    Reflect.deleteProperty(out, 'algo');
+  }
   else out.ops = moreList(ops, opBase, 4);
   out.lfo = moreList(lfo, lfoBase, 4); out.mod = moreList(mod, routeBase, 6);
   return out;

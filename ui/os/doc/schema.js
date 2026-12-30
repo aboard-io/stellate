@@ -818,6 +818,8 @@ function build(M) {
     let room = false;
     for (const tr of tracks) {
       if (!isObj(tr)) continue;
+      const error = root.window?.S88InstrumentKit?.soundIssue?.(tr);
+      if (error) return error;
       if (Reflect.get(tr, 'mode') === 2) return 'Track mode 2 (legacy LEGATO from format version 1) is no longer supported';
       const host = Reflect.get(tr, 'host');
       if (!isObj(host)) continue;
@@ -999,25 +1001,24 @@ function build(M) {
     }
     return cur;
   };
-  /** @param {unknown} next @param {unknown} prev @returns {boolean} */
-  const addsN9Mat = (next, prev) => {
-    if (!Array.isArray(next) || !next.length) return false;
-    if (!Array.isArray(prev) || !prev.length) return true;
-    const kept = new Set(prev.map(row => JSON.stringify(row)));
-    return next.some(row => !kept.has(JSON.stringify(row)));
-  };
-  /** @param {unknown} next @param {unknown} prev @returns {boolean} */
-  const addsFm4Op = (next, prev) => isObj(next) && Reflect.get(next, 'type') === 'FM4' && (!isObj(prev) || Reflect.get(prev, 'type') !== 'FM4');
-  /** @param {unknown} next @param {unknown} prev @returns {boolean} */
-  const addsFm4In = (next, prev) => {
-    if (addsFm4Op(next, prev)) return true;
-    if (isObj(next)) {
-      const nextOps = Reflect.get(next, 'ops');
-      const prevOps = isObj(prev) ? Reflect.get(prev, 'ops') : undefined;
-      if (Array.isArray(nextOps) && nextOps.some((o, i) => addsFm4Op(o, Array.isArray(prevOps) ? prevOps[i] : undefined))) return true;
+  // Import and undo restore whole documents. Edits, including preset and list
+  // replacements, may retain or remove a legacy voice but cannot author one.
+  /** @param {unknown} next @param {unknown} prev @param {SongData} doc @returns {boolean} */
+  function retired(next, prev, doc) {
+    if (next === prev || !next || typeof next !== 'object') return false;
+    if (Array.isArray(next)) return next.some((x,i) => retired(x,Array.isArray(prev) ? prev[i] : undefined,doc));
+    // Allow copying an existing voice to a pad, including its original routing.
+    const algo = Reflect.get(next,'algo');
+    if (algo != null && algo !== 11 && algo !== getAt(prev,['algo']) &&
+        !doc.tracks.some(t => t.patch?.algo === algo && root.S88Ops.equal(t.patch?.ops,Reflect.get(next,'ops')))) return true;
+    if (Reflect.get(next,'type') === 'FM4') return JSON.stringify(next) !== JSON.stringify(prev);
+    for (const key of ['n9Mat','n9Input','material','materialCorners','materialMix','materialOrigin','materialMode']) {
+      const v = Reflect.get(next,key);
+      if (v == null || (Array.isArray(v) && !v.length) || (key === 'materialMode' && !v)) continue;
+      if (JSON.stringify(v) !== JSON.stringify(getAt(prev,[key]))) return true;
     }
-    return Array.isArray(next) && next.some((item, i) => addsFm4In(item, Array.isArray(prev) ? prev[i] : undefined));
-  };
+    return ['patch','kit','ops','sounds','layers'].some(key => retired(Reflect.get(next,key),getAt(prev,[key]),doc));
+  }
   S.checkOp = (doc, op) => {
     /** @type {string[]} */
     const errs = [];
@@ -1025,19 +1026,26 @@ function build(M) {
     const n = S.at(op.path);
     if (!n) return [op.path.join('.') + ': no such place in a song'];
     const last = op.path[op.path.length - 1];
-    const prev = getAt(doc, op.path);
+    if (op.path[0] === 'tracks') {
+      const at = op.path.findIndex(k => k === 'patch' || k === 'kit');
+      const base = at < 0 ? op.path : op.path.slice(0,at+1);
+      const prev = getAt(doc,base);
+      if (at >= 0 || ['tracks','sounds','layers'].includes(String(last)) || op.path.length === 2 || op.path.at(-2) === 'sounds') {
+        try {
+          const next = getAt(root.S88Ops.apply(doc,op),base);
+          if (retired(next,prev,doc)) errs.push(op.path.join('.') + ': Neural and four-operator authoring is retired');
+          if (at >= 0 && op.path.length > base.length && last === 'type' && op.path.includes('ops') &&
+              op.op === 'set' && op.value !== getAt(doc,op.path) && getAt(doc,op.path) !== 'OFF')
+            errs.push('Replace the sound to change instrument family');
+        } catch (error) { errs.push(String(error)); }
+      }
+    }
     if (op.op === 'set') {
       if (op.value === undefined) { const parent = S.at(op.path.slice(0, -1)); if (parent && parent.t === 'obj' && parent.req && parent.req.includes(String(last))) errs.push(op.path.join('.') + ': required'); }
       else S.check(n, op.value, op.path, errs);
-      // SDK piece 10: keep legacy playback validation intact, but block new n9Mat / FM4 authoring.
-      if (last === 'n9Mat' && addsN9Mat(op.value, prev)) errs.push(op.path.join('.') + ': Neural 9 matrix authoring (n9Mat) is retired');
-      if (last === 'type' && op.path[op.path.length - 3] === 'ops' && op.value === 'FM4' && prev !== 'FM4') errs.push(op.path.join('.') + ': Four-operator FM4 authoring is retired; use FM6');
-      if ((last === 'ops' || op.path[op.path.length - 2] === 'ops' || last === 'patch' || last === 'kit' || op.path[op.path.length - 2] === 'kit') && addsFm4In(op.value, prev)) errs.push(op.path.join('.') + ': Four-operator FM4 authoring is retired; use FM6');
     } else if (op.op === 'splice') {
       if (n.t !== 'arr') return [op.path.join('.') + ': not a list'];
       (op.items || []).forEach((x, i) => S.check(n.item, x, op.path.concat(op.at + i), errs));
-      if (last === 'n9Mat' && (op.items || []).length > 0) errs.push(op.path.join('.') + ': Neural 9 matrix authoring (n9Mat) is retired');
-      if ((last === 'ops' || last === 'kit') && (op.items || []).some(x => addsFm4In(x, undefined))) errs.push(op.path.join('.') + ': Four-operator FM4 authoring is retired; use FM6');
     } else if (op.op === 'move') { if (n.t !== 'arr') return [op.path.join('.') + ': not a list']; }
     else errs.push('unknown op ' + String(Reflect.get(op, 'op')));
     return errs;
@@ -1600,7 +1608,15 @@ function build(M) {
       if (wires?.length === 1 && w0 && w0[0] === panel.slot && w0[4] === 'note' && w0[2] === tracks[t]?.stands && panel.seq)
         panel.seq.follow = true;
     }
-    return fill(s);
+    let song = fill(s);
+    for (const [t,tr] of tracks.entries()) {
+      const inst = tr.patch?.instrument;
+      if (!inst || !root.window?.S88InstrumentKit?.instrumentRegistry[inst.id]?.seed) continue;
+      const ops = M.hosts?.soundOps(song,t,{patch:{instrument:inst}});
+      if (!ops?.length) throw Error('Cannot mount '+inst.id);
+      song = root.S88Ops.applyAll(song,ops);
+    }
+    return song;
   };
   S.fillInPlace = s => fill(s);
   // a v3 song as the version 2 engine reads it (until the engine reads v3): the sections laid out as clips, the

@@ -10,7 +10,7 @@ export type InstrumentFamily = (typeof INSTRUMENT_FAMILIES)[number];
 /** One of the six standardized family IDs declared under `ui/spl/instruments/families/`. */
 export type SixInstrumentFamily = (typeof SIX_INSTRUMENT_FAMILIES)[number];
 
-/** Standardized positions for the eight main controls shared across the six instrument families (frozen). */
+/** Standardized positions for the eight main controls shared across the eight instrument families (frozen). */
 export declare const MAIN_CONTROL_SLOTS: readonly [
   { readonly index: 0; readonly group: 0; readonly role: 'tone'; readonly name: 'Tone' },
   { readonly index: 1; readonly group: 0; readonly role: 'edge'; readonly name: 'Edge' },
@@ -71,8 +71,20 @@ export interface PatchEnvValues {
   r?: number;
 }
 
-/** Operator fields addressed by the six standardized instrument families. */
+/** Operator fields addressed by the standardized instrument families. */
 export interface PatchOpValues {
+  type?: string;
+  table?: string;
+  wave?: number;
+  live?: number;
+  fm?: number[];
+  sample?: string | number;
+  unison?: number;
+  engine?: number;
+  keytrack?: number;
+  voiceType?: number;
+  style?: number;
+  singFine?: number;
   pos?: number;
   posY?: number;
   posZ?: number;
@@ -90,8 +102,15 @@ export interface PatchLfoValues {
   depth?: number;
 }
 
-/** Song patch or rack fields projected to and extracted from a six-family instrument state. */
+/** Song patch or rack fields projected to and extracted from an instrument state. */
 export interface PatchControlValues {
+  name?: string;
+  instrument?: {family:string; id:string; controls:Record<string,number>};
+  tuningCents?: number;
+  filter?: number;
+  kit?: PatchControlValues[];
+  graph?: unknown;
+  sampler?: unknown;
   cut?: number;
   res?: number;
   drive?: number;
@@ -135,6 +154,8 @@ export interface InstrumentSpec {
 export interface InstrumentState<Spec extends InstrumentSpec = InstrumentSpec> {
   readonly family: Spec['family'];
   readonly id: Spec['id'];
+  /** Exact native snapshot for a view extracted from a song. Save the projected patch with the song. */
+  native?: PatchControlValues;
   controls: Record<Spec['controls'][number]['key'], number>;
 }
 
@@ -203,3 +224,43 @@ export declare function extractFamilyControls<const Spec extends InstrumentSpec>
   bindings: readonly MainControlBinding[],
   patch: PatchControlValues
 ): InstrumentState<Spec>;
+
+/** A main panel and the original SPL declaration for its deep editor. */
+export interface InstrumentEntry {
+  readonly spec: InstrumentSpec & {readonly source:string};
+  readonly panel: InstrumentSpec;
+  readonly bindings: readonly MainControlBinding[];
+  readonly seed?: PatchOpValues;
+  readonly built?: {
+    entry:{
+      mc:number; name:string; knobs:string[]; tool:string; cost:number; lines:unknown[]; init:unknown[];
+      code:unknown[]; defaults:number[]; wave:unknown; juice:number; gain:number;
+      graph:{moves:{node:string;param:string;slot:number;lo:number;hi:number;curve:number}[];
+        knobs:string[]; defaults:number[]; nodes:unknown[]; wires:unknown[]; instrument:unknown; juice:number};
+    };
+    op:unknown; patch:unknown; inserts:string[]; mode:number; name:string;
+  };
+  readonly path: string;
+  readonly preview: number;
+  readonly family: InstrumentFamily;
+  readonly id: string;
+}
+/** Approved instruments by ID. Each entry owns the only accepted binding order. */
+export declare const instrumentRegistry: Readonly<Record<string, InstrumentEntry>>;
+/** Identify a native model, operator or live rack. Returns null for an unsupported voice. */
+export declare function instrumentId(patch: PatchControlValues): string | null;
+/** Return the native path and value for a single integer dial movement. */
+export declare function controlEdit(binding: MainControlBinding, value: number): {path:(number|string)[]; value:number};
+/** First invalid named setting in an incoming track, or the empty string. */
+export declare function soundIssue(track:unknown):string;
+/** Eight main dials with native paths and integer display values, or no dials for an unsupported sound. */
+export declare function instrumentPanel(patch:PatchControlValues): {binding:MainControlBinding;label:string;path:(string|number)[];value:number}[];
+/** Internal input compiled from the approved SPL declarations. */
+export interface InstrumentDeclarations {
+  specs:Record<string,InstrumentEntry['spec']>;
+  main:Record<string,string[]>;
+  seeds:Record<string,PatchOpValues>;
+  families:Record<string,Omit<InstrumentEntry,'spec'|'panel'>>;
+}
+/** Pass a native sound through its main panel. Legacy sounds with no panel are copied read-only. */
+export declare function projectNativeSound(sound:PatchControlValues,edits?:Readonly<Record<string,number>>):PatchControlValues;

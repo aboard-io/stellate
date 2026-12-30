@@ -9,7 +9,7 @@ let instrument_spec = {
   groups: [
     {label: "family-lab-pair-tone", about: "family-lab-pair-tone-about"},
     {label: "family-lab-pair-cubic-plane", about: "family-lab-pair-cubic-plane-about"},
-    {label: "family-lab-pair-cubic-depth", about: "family-lab-pair-cubic-depth-about"},
+    {label: "family-lab-pair-envelope", about: "family-lab-pair-envelope-about"},
     {label: "family-lab-pair-output", about: "family-lab-pair-output-about"}
   ],
   controls: [
@@ -25,9 +25,9 @@ let instrument_spec = {
     {key: "y", min: 0, max: 127, def: 64, icon: "y", hue: "move",
      label: "family-lab-cube-y", low: "family-lab-cube-y-low", high: "family-lab-cube-y-high"},
 
-    # Depth and decay
-    {key: "z", min: 0, max: 127, def: 64, icon: "z", hue: "move",
-     label: "family-lab-cube-z", low: "family-lab-cube-z-low", high: "family-lab-cube-z-high"},
+    # Attack and decay
+    {key: "attack", min: 0, max: 100, def: 8, icon: "attack", hue: "time",
+     label: "family-lab-attack", low: "family-lab-attack-low", high: "family-lab-attack-high"},
     {key: "decay", min: 0, max: 100, def: 52, icon: "decay", hue: "time",
      label: "family-lab-decay", low: "family-lab-decay-low", high: "family-lab-decay-high"},
 

@@ -99,32 +99,10 @@ const toneVal: number = instState.controls.tone;
 const families = InstrumentKit.INSTRUMENT_FAMILIES;
 const sixFamilies = SIX_INSTRUMENT_FAMILIES;
 const slot0Role: 'tone' = MAIN_CONTROL_SLOTS[0].role;
-const sampleBindings: readonly MainControlBinding[] = [
-  { index: 0, role: 'tone', key: 'cutoff', target: 'patch.cut', unit: 'Hz', min: 0, max: 127, def: 78 },
-  { index: 1, role: 'edge', key: 'resonance', target: 'patch.res', unit: '%', min: 0, max: 127, def: 24 },
-  { index: 2, role: 'voice_a', key: 'sub', target: 'op.sub', unit: '%', min: 0, max: 100, def: 30 },
-  { index: 3, role: 'voice_b', key: 'detune', target: 'op.detune', unit: '%', min: 0, max: 100, def: 16 },
-  { index: 4, role: 'attack', key: 'attack', target: 'op.env.a', unit: 'ms', min: 0, max: 100, def: 8 },
-  { index: 5, role: 'decay', key: 'decay', target: 'op.env.d', unit: 'ms', min: 0, max: 100, def: 48 },
-  { index: 6, role: 'level', key: 'level', target: 'patch.level', unit: 'dB', min: 0, max: 100, def: 90 },
-  { index: 7, role: 'tune', key: 'tune', target: 'op.fine', unit: 'cents', min: -50, max: 50, def: 0 },
-];
-const analogSpec = {
-  family: 'analog',
-  id: 'analog',
-  title: 'fam-analog-title',
-  preview: 60,
-  groups: [
-    { label: 'fam-g0', about: 'fam-a0' },
-    { label: 'fam-g1', about: 'fam-a1' },
-    { label: 'fam-g2', about: 'fam-a2' },
-    { label: 'fam-g3', about: 'fam-a3' },
-  ],
-  controls: sampleBindings.map(b => ({
-    key: b.key, min: b.min, max: b.max, def: b.def,
-    icon: 'filter', hue: 'tone', label: 'fam-lbl', low: 'fam-lo', high: 'fam-hi',
-  })),
-} as const;
+const analogEntry = InstrumentKit.instrumentRegistry['analog'];
+if (!analogEntry) throw Error('Missing Analog');
+const sampleBindings: readonly MainControlBinding[] = analogEntry.bindings;
+const analogSpec = analogEntry.spec;
 const layoutReport = validateMainControlLayout(analogSpec, sampleBindings);
 const [firstBinding] = sampleBindings;
 const formattedHz: string = firstBinding ? formatControlValue(firstBinding, 78) : '';

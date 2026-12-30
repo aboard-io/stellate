@@ -6623,7 +6623,7 @@
    "id": "drums",
    "name": "DRUM MACHINE",
    "path": "spl/instruments/families/drums.spl",
-   "about": "Balance tone and snap on the drum voice, add drive and accent, then tighten the decay.",
+   "about": "Balance tone and snap on the drum voice, add drive and converter wear, then tighten the decay.",
    "folder": "families"
   },
   {
@@ -6645,6 +6645,13 @@
    "name": "SAMPLER",
    "path": "spl/instruments/families/sampler.spl",
    "about": "Trim the start into the recording, dial in converter wear, and shape the filter and release tail.",
+   "folder": "families"
+  },
+  {
+   "id": "voice",
+   "name": "VOICE",
+   "path": "spl/instruments/families/voice.spl",
+   "about": "Shape a sung vowel with filtering, drive and converter wear.",
    "folder": "families"
   },
   {

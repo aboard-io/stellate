@@ -86,7 +86,7 @@ SK.connect({ needs: readyFor, act: () => {}, part: () => {}, say: g.say, changed
   program: item => root.S88SplBridge.programPatch(root.S88SplBridge.meta.n9SoundPresets.find(p => p.name === item.name), null) });
 
 // ---- the ways a kind is used. For: what the button says. hear: a song to play. use: true when it went on
-const SOUND = new Set(['patches', 'kits', 'programs', 'gm', 'drones', 'waves', 'recordings', 'racks']);
+const SOUND = new Set(['instruments', 'patches', 'kits', 'programs', 'gm', 'drones', 'waves', 'recordings', 'racks']);
 const presets = async kind => { await L.presetsReady(kind); return L.loadPresets(kind) || []; };
 /** an effect as an insert of a sound */
 const insertOf = async i => {
@@ -199,6 +199,7 @@ async function heardAs(e) {
   const i = itemOf(e); if (e.kept) return e.kept.song ? e.kept.song() : Au.sample(e.kept.ops, e.kept.kit ? null : { notes: [[0, 60, 7, 100], [8, 64, 7, 100], [16, 67, 14, 100]] }, { drums: !!e.kept.kit }); if (i && PARTS[i.kind]) return partHeard(i);
   if (e.shelf === 'songs') return (await songOf(e)).song; if (e.shelf === 'genres') return A.bandMake(e.src.raw.name, 1);
   if (i.kind === 'recordings') return Au.sample(() => [O.set(['tracks', 0, 'patch'], M.patch({ name: 'RECORDING', algo: 11, cut: 127, ops: [M.op({ type: 'SAMPLE', sample: i.ref, env: { a: 2, d: 3000, s: 100, r: 250 } })] }))], { notes: [[0, 60, 30, 110]] });
+  if (i.kind === 'instruments') return Au.sample(await SK.itemOps(0,i),{notes:[[0,i.home,12,100]]},{drums:i.family === 'drums'});
   if (SOUND.has(i.kind)) { await readyFor(i); return Au.sample(await SK.itemOps(0, i), Lib.phrase(i) || { notes: [[0, 60, 12, 100]] }, { drums: i.kind === 'kits' }); }
   if (i.lab === 'PITCHLAB') return Au.sung(M.insert({ type: i.lab }));
   const drums = Lib.phrase(i) && Lib.phrase(i).drums, base = Lib.get(drums ? 'kits:boom-kit' : 'patches:poly-synth'), put = await SK.itemOps(0, base);
@@ -400,7 +401,7 @@ async function putOn(e, t, at) {
       await readyFor(i);
       const track = M.song.tracks[t];
       if (!current() || !track) return false;
-      const kit = i.kind === 'kits';
+      const kit = i.kind === 'kits' || (i.kind === 'instruments' && i.family === 'drums');
       if (kit !== (track.mode === 3))
         throw new Error(msg(kit ? 'browse-a-kit-goes-on-the-drums' : 'browse-not-the-drums'));
       const was = g.nice(track.name);
@@ -469,6 +470,9 @@ async function make() {
   // (an aging machine is on the shelf of effects, as aging:ID. The sounds' library has it again, by a name that is still answered to)
   const worn = [];
   // (an instrument and the General MIDI program that plays it have one name: the program says its number, so that they can be told apart)
+  for (const item of SK.starters()) add('sounds', 'Instruments', {
+    id:item.id, name:item.name, item, icon:'pSound', hear:true, use:true, verb:msg('browse-use')
+  });
   const plain = new Set(Lib.items().filter(i => i.kind === 'patches').map(i => i.name));
   const called = i => i.kind === 'gm' && plain.has(i.name) ? i.name + ', GM ' + i.ref : i.name;
   for (const i of Lib.items()) { if (i.kind === 'wear') { worn.push(i); continue; } if (i.kind === 'racks') { racks.set(i.ref, i); continue; } if (/:(off|init)$/.test(i.id)) continue; const fam = i.kind === 'kits' ? 'Drum kits' : i.family, sound = SOUND.has(i.kind), fx = i.kind === 'inserts' || i.kind === 'fx';

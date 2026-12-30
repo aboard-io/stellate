@@ -56,6 +56,31 @@ const brought = (/** @type {any} */ q) => !!q && q.rack === 1;
  * the song has no room for it @param {any} song @param {number} t @param {any} w @returns {any[]} */
 const soundOps = (song, t, w) => {
   const tr = song.tracks[t], ops = /** @type {any[]} */ ([]), set = (/** @type {string} */ k, /** @type {any} */ v) => { if (!same(tr[k], v)) ops.push(O().set(['tracks', t, k], v)); };
+  const setting = w.patch?.instrument;
+  if (setting) {
+    const K = window.S88InstrumentKit, entry = K.instrumentRegistry[setting.id];
+    if (!entry || entry.family !== setting.family || 'ops' in w.patch || 'algo' in w.patch) return [];
+    if (entry.seed) {
+      const native = K.projectFamilyControls(setting,entry.bindings);
+      if (entry.built) {
+        const mounted = soundOps(song,t,{built:{...entry.built,graph:entry.built.entry.graph}});
+        const patch = mounted.find(o => o.path[0] === 'tracks' && o.path[2] === 'patch')?.value;
+        if (!patch) return [];
+        for (const binding of entry.bindings) {
+          const {path,value} = K.controlEdit(binding,setting.controls[binding.key]);
+          const key = path.pop();
+          if (key !== undefined) O().get(patch,path)[key] = value;
+        }
+        return mounted;
+      }
+      if (entry.family === 'drums') {
+        const kit = Array.from({length:8}, (_,i) => ({...native, note:36+i, name:'DRUM '+(i+1),
+          ops:[{...native.ops?.[0],wave:i}]}));
+        return soundOps(song,t,{kit}).concat(O().set(['tracks',t,'patch'],null));
+      }
+      return soundOps(song,t,{patch:native});
+    }
+  }
   if (w.built) { const put = R().mountOps(song, t, w.built, { notes: !!w.notes }); return put.length ? soundOps(song, t, {}).filter(o => !put.some((/** @type {any} */ p) => same(p.path, o.path))).concat(put) : []; }
   const on = at(song, t), was = tr.inserts || [];
   const setGrid = (/** @type {Insert[]} */ next) => {

@@ -16,7 +16,6 @@ import { loadList, packages } from './os_files.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI = path.join(ROOT, 'ui'), OS = path.join(UI, 'os');
 const ENV = new Set([
-  'S88InstrumentSpecs', // ui/page.json loads kit/instrument-specs.js for optional model labels in mod and midi-knobs.
   'S88Movers', 'S88TableStand', 'S88Blitter', 'S88L10n', 'S88Trouble', 'S88Engine', 'S88Probe', 'S88Takes', 'S88SheetsWork',
   'S88SynthbookEar', 'S88SoundKinds', 'S88Audition', 'S88Surface', 'S88Faults', 'S88Glitches', 'S88Files', 'S88Later', 'S88Loading', 'S88Encoder', 'S88BenchPanel', 'S88VideoPlay', 'S88RoomFilm', 'S88DawBlank']); // (what is said of a fault, and the page's files, in every page and not in node; ui/script.html, the tests; the Synth Book's page and what it listens with; the page's own takes and tests/headless.js's sums, asked for only where they are; the oscilloscope's face and the pictures it draws, only where there is a page)
 const pkgs = packages, byName = new Map(pkgs.map(p => [p.name, p]));

@@ -16,8 +16,9 @@ import {
   readInstrumentState,
   validateMainControlLayout,
 } from '../kits/instrument-kit/index.mjs';
+import { glass } from './gestures/glass.mjs';
 import { language } from '../tools/spl_tests.mjs';
-import { C, Doc, M, O, init } from './hosts-kit.mjs';
+import { A, C, Doc, M, O, init, engine, Hosts } from './hosts-kit.mjs';
 import patchesBank from '../ui/presets/patches.json' with { type: 'json' };
 
 /**
@@ -245,7 +246,8 @@ test('projectFamilyControls and extractFamilyControls round-trip cleanly across 
   for (let cents = -50; cents <= 50; cents++) {
     const state = createInstrument(rack.spec, { tune: cents });
     const projected = projectFamilyControls(state, rack.bindings);
-    assert.equal(projected.rack?.[7], cents + 50);
+    assert.equal(projected.ops?.[0]?.fine, cents);
+    assert.equal(projected.rack?.[7],state.controls.drive,'Drive must stay put');
     const extracted = extractFamilyControls(rack.spec, rack.bindings, projected);
     assert.equal(extracted.controls['tune'], cents, `rack tune ${cents} failed bijection`);
   }
@@ -294,100 +296,217 @@ test('layout validation and control helpers reject malformed inputs with typed e
   assert.ok(badReport.issues.some(i => i.path === 'bindings[6].key' && i.code === 'MISMATCH'));
 });
 
-test('all six families apply cleanly onto live Stellate 88 song tracks via the command graph and pass schema validation', async () => {
-  await init(6);
+const registry = InstrumentKit.instrumentRegistry;
+const starters = Object.values(registry).filter(e => e.seed || e.id === 'concert-grand');
 
-  /** @type {ReadonlyArray<{ family: SixInstrumentFamily; track: number; mode: number; opType: string; edits: Record<string, number> }>} */
-  const familySetup = [
-    { family: 'rack', track: 0, mode: 0, opType: 'OSC', edits: { cutoff: 84, resonance: 35, shape: 62, motion: 44, attack: 14, decay: 58, level: 88, tune: -12 } },
-    { family: 'analog', track: 1, mode: 0, opType: 'OSC', edits: { cutoff: 95, resonance: 42, sub: 55, detune: 28, attack: 12, decay: 64, level: 85, tune: 7 } },
-    { family: 'cubic', track: 2, mode: 0, opType: 'TABLE', edits: { cutoff: 108, resonance: 22, x: 92, y: 31, z: 110, decay: 70, level: 92, tune: -5 } },
-    { family: 'fm', track: 3, mode: 0, opType: 'FM6', edits: { bright: 88, feedback: 46, metal: 38, motion: 34, attack: 16, time: 77, level: 84, tune: 15 } },
-    { family: 'sampler', track: 4, mode: 0, opType: 'SAMPLE', edits: { cutoff: 114, resonance: 18, start: 25, age: 30, attack: 10, release: 54, level: 94, tune: -18 } },
-    { family: 'drums', track: 5, mode: 3, opType: 'DRUM', edits: { tone: 82, snap: 72, drive: 48, accent: 66, attack: 4, decay: 36, level: 96, tune: 20 } },
-  ];
-
-  /**
-   * Merge projected six-family values onto a fresh copy of a Stellate 88 patch.
-   * @param {PatchControlValues} patch
-   * @param {PatchControlValues} projected
-   * @returns {PatchControlValues}
-   */
-  const applyProjected = (patch, projected) => {
-    const next = structuredClone(patch);
-    if (projected.cut !== undefined) next.cut = projected.cut;
-    if (projected.res !== undefined) next.res = projected.res;
-    if (projected.drive !== undefined) next.drive = projected.drive;
-    if (projected.accent !== undefined) next.accent = projected.accent;
-    if (projected.age !== undefined) next.age = projected.age;
-    if (projected.level !== undefined) next.level = projected.level;
-    if (projected.rack) next.rack = projected.rack.slice();
-    const srcOp = projected.ops?.[0];
-    if (srcOp) {
-      if (!Array.isArray(next.ops) || !next.ops[0]) next.ops = [M.op()];
-      const dstOp = next.ops[0];
-      if (dstOp) {
-        if (srcOp.pos !== undefined) dstOp.pos = srcOp.pos;
-        if (srcOp.posY !== undefined) dstOp.posY = srcOp.posY;
-        if (srcOp.posZ !== undefined) dstOp.posZ = srcOp.posZ;
-        if (srcOp.fb !== undefined) dstOp.fb = srcOp.fb;
-        if (srcOp.sub !== undefined) dstOp.sub = srcOp.sub;
-        if (srcOp.detune !== undefined) dstOp.detune = srcOp.detune;
-        if (srcOp.start !== undefined) dstOp.start = srcOp.start;
-        if (srcOp.snap !== undefined) dstOp.snap = srcOp.snap;
-        if (srcOp.fine !== undefined) dstOp.fine = srcOp.fine;
-        if (srcOp.env) {
-          dstOp.env = { ...(dstOp.env || { a: 2, d: 400, s: 80, r: 300 }), ...srcOp.env };
-        }
-      }
-    }
-    const srcLfo = projected.lfo?.[0];
-    if (srcLfo) {
-      if (!Array.isArray(next.lfo) || !next.lfo[0]) next.lfo = [M.lfo()];
-      const dstLfo = next.lfo[0];
-      if (dstLfo) next.lfo[0] = { ...dstLfo, ...srcLfo };
-    }
-    return next;
-  };
-
-  const beforeTrack5Mode = M.song.tracks[5].mode;
-  for (const row of familySetup) {
-    const { spec, bindings } = bundledFamilies[row.family];
-    const state = createInstrument(spec, row.edits);
-    const spl = instrumentToSpl(state, spec);
-    const reloaded = await readInstrumentState(spl, spec, S88Spl);
-    const projected = projectFamilyControls(reloaded, bindings);
-
-    if (row.mode === 3) {
-      const drumTrack = M.newTrack(row.track, { name: 'DRUMS', mode: 3 });
-      const kit = drumTrack.kit ? drumTrack.kit.slice() : [M.patch({ ops: [M.op({ type: 'DRUM' })] })];
-      kit[0] = applyProjected(kit[0], projected);
-      Doc.dispatch([
-        O.set(['tracks', row.track, 'mode'], 3),
-        O.set(['tracks', row.track, 'kit'], kit),
-      ], { label: `FAMILY ${row.family.toUpperCase()}` });
-      const livePad = M.song.tracks[row.track].kit[0];
-      assert.deepEqual(extractFamilyControls(spec, bindings, livePad), state, 'drums live pad readback');
-    } else {
-      const basePatch = M.patch();
-      basePatch.ops[0].type = row.opType;
-      const updated = applyProjected(basePatch, projected);
-      Doc.dispatch([
-        O.set(['tracks', row.track, 'mode'], 0),
-        O.set(['tracks', row.track, 'patch'], updated),
-      ], { label: `FAMILY ${row.family.toUpperCase()}` });
-      const livePatch = M.song.tracks[row.track].patch;
-      assert.deepEqual(extractFamilyControls(spec, bindings, livePatch), state, `${row.family} live patch readback`);
+test('every registered panel binds the actual eight destinations and refuses relabelling', () => {
+  assert.equal(Object.keys(registry).length,84);
+  assert.deepEqual(new Set(starters.map(e => e.family)),new Set(InstrumentKit.INSTRUMENT_FAMILIES));
+  for (const entry of Object.values(registry)) {
+    const {panel,bindings} = entry;
+    assert.ok(validateMainControlLayout(panel,bindings).ok,entry.id);
+    assert.equal(bindings[6]?.key,'level');
+    assert.match(bindings[7]?.key ?? '',/^tun(e|ing)$/);
+    const wrong = bindings.map((b,i) => ({...b,target:bindings[7-i]?.target ?? ''}));
+    assert.equal(validateMainControlLayout(panel,wrong).ok,false);
+    const state = createInstrument(panel);
+    assert.throws(()=>projectFamilyControls(state,wrong));
+    const patch = projectFamilyControls(state,bindings);
+    assert.deepEqual(extractFamilyControls(panel,bindings,patch).controls,state.controls);
+    for (const other of starters) {
+      if (entry.id === other.id) continue;
+      assert.throws(()=>extractFamilyControls(other.panel,other.bindings,patch));
+      assert.throws(()=>projectFamilyControls({...state,id:other.id,family:other.family},bindings));
     }
   }
+});
 
-  const errors = schema.validate(M.song);
-  assert.deepEqual(errors, [], 'projected six-family song must pass S88Schema.validate');
+/** @param {number} note */
+async function hear(note) {
+  const e = await engine(Hosts.expand(M.song));
+  e.call('noteOn',0,note,100);
+  const a = e.stereo(.5);
+  e.call('noteOff',0,note,64);
+  const b = e.stereo(.2);
+  return Float32Array.from([...a.l,...a.r,...b.l,...b.r]);
+}
 
-  assert.equal(C.exec('edit.undo'), true);
-  assert.equal(M.song.tracks[5].mode, beforeTrack5Mode);
-  assert.equal(C.exec('edit.redo'), true);
-  assert.equal(M.song.tracks[5].mode, 3);
+function device() {
+  const {win,root} = glass(['ui/kit/plain.js','ui/sound-kinds.js','ui/daw-devices.js'], {
+    innerWidth:1360, S88:M, S88App:A, S88Ops:O, S88Hosts:Hosts, S88InstrumentKit:InstrumentKit,
+    S88DawTracks:{}, S88DawMixing:()=>({}), S88L10n:{t:String,fromKey:String}
+  });
+  const h = Reflect.get(win,'S88Plain').h;
+  /** @type {{set:(v:number,drag:string)=>void,value:number}[]} */
+  const knobs = [];
+  const dock = Reflect.get(win,'S88DawDevices')({
+    U:{t:0,pad:0,open:new Set()}, TR:{midiInto:()=>-1}, nice:String, color:String, tint:String,
+    edit:A.editBy,
+    /** @param {string} _label @param {unknown[]} _path @param {typeof knobs[number]} options */
+    K(_label,_path,options) { knobs.push(options); return h('div'); },
+    D:{
+      /** @param {HTMLElement} body @param {object[]} cards */
+      lay(body,cards) { cards.forEach(()=>body.append(h('div'))); }
+    }
+  });
+  return {picker:Reflect.get(win,'S88SoundKinds'),draw() {
+    knobs.length = 0;
+    dock.draw(root);
+    assert.equal(knobs.length,8);
+    return knobs;
+  }};
+}
+
+test('picker previews mount the same native devices as the declarations',async () => {
+  const {picker,draw} = device();
+  const items = picker.starters();
+  assert.equal(items.length,8);
+  for (const item of items) {
+    await init(1);
+    const put = await picker.itemOps(0,item);
+    assert.ok(Doc.dispatch(put(M.song),{label:item.ref}));
+    const tr = M.song.tracks[0], patch = tr.mode === 3 ? tr.kit[0] : tr.patch;
+    assert.equal(InstrumentKit.instrumentId(patch),item.ref);
+    assert.deepEqual(draw().map(k=>k.value),InstrumentKit.instrumentPanel(patch).map(c=>c.value));
+  }
+});
+
+test('SPL, named sound, load, native controls, undo, redo and reopening sound the same in WASM',async () => {
+  const dock = device();
+  for (const entry of starters) {
+    const {id,spec,bindings,preview,panel} = entry;
+    await init(1);
+    const before = JSON.stringify(M.song);
+    const run = await A.splRun(spec.source);
+    assert.ok(run.ok,id+' '+run.error);
+    assert.notEqual(JSON.stringify(M.song),before,id);
+    const after = JSON.stringify(M.song);
+    assert.equal(C.exec('edit.undo'),true);
+    assert.deepEqual(M.song,JSON.parse(before),id+' undo');
+    assert.equal(C.exec('edit.redo'),true);
+    assert.deepEqual(M.song,JSON.parse(after),id+' redo');
+    assert.deepEqual(schema.validate(M.song),[],id);
+    const baseline = await hear(preview);
+    assert.ok(baseline.every(Number.isFinite) && baseline.some(x=>Math.abs(x)>.001),id+' is silent');
+    assert.ok(Doc.load(JSON.parse(after)));
+    assert.deepEqual(await hear(preview),baseline,id+' reopened');
+    const path = id === 'drums' ? ['tracks',0,'kit',0] : ['tracks',0,'patch'];
+    const live = () => O.get(M.song,path);
+    assert.equal(InstrumentKit.instrumentId(live()),id);
+    const state = extractFamilyControls(panel,bindings,live());
+    assert.deepEqual(projectFamilyControls(state,bindings),live(),id);
+    const dials = InstrumentKit.instrumentPanel(live());
+    assert.equal(dials.length,8);
+    for (const {binding} of dials) {
+      /** @param {number} value */
+      const render = async value => {
+        const change = InstrumentKit.controlEdit(binding,value);
+        const prior = JSON.stringify(M.song);
+        const dial = dock.draw()[binding.index];
+        assert.ok(dial);
+        dial.set(value,id+'.'+binding.key);
+        assert.deepEqual(M.song,O.apply(JSON.parse(prior),O.set(path.concat(change.path),change.value)),id+'.'+binding.key);
+        assert.equal(extractFamilyControls(panel,bindings,live()).controls[binding.key],value);
+        const audio = await hear(preview);
+        assert.ok(audio.every(Number.isFinite));
+        Doc.undo();
+        assert.deepEqual(M.song,JSON.parse(prior));
+        return audio;
+      };
+      const min = await render(binding.min), max = await render(binding.max);
+      assert.ok(min.some((x,i)=>Math.abs(x-Number(max[i]))>.001),id+'.'+binding.key);
+    }
+    assert.ok(Doc.load(JSON.parse(before)));
+    assert.ok(await C.exec('instrument.load',{id,t:0}),id);
+    assert.deepEqual(await hear(preview),baseline,id+' load');
+    assert.ok(Doc.load(JSON.parse(before)));
+    const instrument = createInstrument(spec);
+    assert.ok(C.exec('sound.put',{sound:{patch:{instrument}}}),id);
+    assert.deepEqual(await hear(preview),baseline,id+' put');
+    const raw = JSON.parse(before);
+    raw.tracks[0].mode = 0;
+    raw.tracks[0].patch = {instrument};
+    assert.ok(Doc.load(raw),id+' named open');
+    assert.equal(InstrumentKit.instrumentId(live()),id);
+    assert.deepEqual(schema.validate(M.song),[],id);
+  }
+});
+
+test('a native view keeps exact times, sample and grain state and changes only one field', async () => {
+  for (const name of ['Fat saw bass','Grain piano','Grain choir','Bell dust','FM piano, 6-op','Grand piano, sampled']) {
+    const original = M.patch(patchesBank.find(x=>x.name===name)?.patch);
+    const id = InstrumentKit.instrumentId(original);
+    const entry = id && registry[id];
+    assert.ok(entry);
+    const view = extractFamilyControls(entry.panel,entry.bindings,original);
+    assert.equal(JSON.stringify(projectFamilyControls(view,entry.bindings)),JSON.stringify(original));
+    for (const declaration of [undefined,entry.panel]) {
+      const source = instrumentToSpl(view,declaration);
+      /** @type {import('../kits/instrument-kit/index.d.ts').InstrumentState} */
+      const saved = await readInstrumentState(source,entry.panel,S88Spl);
+      assert.equal(JSON.stringify(projectFamilyControls(saved,entry.bindings)),JSON.stringify(original),name);
+      if (name === 'Fat saw bass') {
+        await init(1);
+        const run = await A.splRun(source);
+        assert.ok(run.ok,run.error);
+        assert.deepEqual(M.song.tracks[0].patch,original);
+      }
+    }
+    view.controls.level = 37;
+    assert.deepEqual(projectFamilyControls(view,entry.bindings),{...original,level:37});
+  }
+});
+
+test('native SPL snapshots keep the complete drum kit and rack graph and reject retagging',async () => {
+  for (const id of ['drums','rack']) {
+    await init(1);
+    assert.ok(await C.exec('instrument.load',{id}));
+    const entry = registry[id], tr = M.song.tracks[0];
+    assert.ok(entry);
+    const native = id === 'drums' ? {kit:tr.kit} :
+      {...tr.patch,graph:M.song.micro[Hosts.at(M.song,0).design].graph};
+    const view = extractFamilyControls(entry.panel,entry.bindings,native);
+    const source = instrumentToSpl(view);
+    const saved = await readInstrumentState(source,entry.panel,S88Spl);
+    assert.equal(JSON.stringify(projectFamilyControls(saved,entry.bindings)),JSON.stringify(native));
+    const original = JSON.stringify(M.song);
+    const bad = source.replace('let instrument_native = ', 'let instrument_native = "null" # ');
+    assert.equal((await A.splRun(bad)).ok,false);
+    assert.equal(JSON.stringify(M.song),original);
+    assert.throws(()=>instrumentToSpl({...view,id:'voice',family:'voice'}));
+  }
+});
+
+test('invalid open, in-place retagging and nested legacy edits are refused without losing the song',async () => {
+  await init(1);
+  assert.ok(await C.exec('instrument.load',{id:'analog'}));
+  const before = JSON.stringify(M.song), n = Doc.history.length;
+  for (const id of ['missing','analog','concert-grand']) {
+    const raw = JSON.parse(before);
+    raw.tracks[0].patch = {instrument:{id,family:'voice',controls:{}}};
+    assert.equal(Doc.load(raw),false);
+    assert.equal(C.exec('sound.put',{sound:{patch:raw.tracks[0].patch}}),false);
+  }
+  assert.equal(C.when('op.kind',{k:0,type:'SAMPLE'}),false);
+  assert.equal(C.when('op.shape',{k:0,table:'ANALOG CUBE'}),false);
+  assert.equal(C.when('op.put',{k:0,op:{type:'TABLE',table:'ANALOG CUBE'}}),false);
+  assert.equal(C.exec('sound.put',{sound:{patch:{...M.song.tracks[0].patch,algo:3}}}),false);
+  assert.equal(C.exec('preset.load',{for:'patch',name:'Touch matrix'}),false);
+  assert.equal(C.exec('sound.put',{sound:{patch:{...M.song.tracks[0].patch,n9Mat:[[0,1,1,50]]}}}),false);
+  assert.equal(JSON.stringify(M.song),before);
+  assert.equal(Doc.history.length,n);
+  const old = JSON.parse(before);
+  old.tracks[0].patch = M.patch({ops:[M.op({type:'FM4'})],n9Mat:[[0,1,1,50]]});
+  assert.ok(Doc.load(old));
+  const saved = JSON.stringify(M.song), audio = await hear(60);
+  assert.ok(audio.some(x=>Math.abs(x)>.001));
+  assert.equal(C.when('fm.value',{k:0,i:0,value:2}),false);
+  for (const path of [['ops',0,'fm',0],['n9Mat',0,3],['algo']])
+    assert.equal(Doc.dispatch([O.set(['tracks',0,'patch',...path],2)],{label:'retired'}),false);
+  assert.ok(await C.exec('instrument.load',{id:'analog'}));
+  Doc.undo();
+  assert.deepEqual(M.song,JSON.parse(saved));
+  assert.deepEqual(await hear(60),audio);
 });
 
 test('existing Model Lab instruments, Granular, and five modeled instruments remain intact while Neural 9 and four-op FM authoring are retired', () => {
@@ -444,4 +563,46 @@ test('existing Model Lab instruments, Granular, and five modeled instruments rem
   const migratedBass = patchesBank.find(p => p.name === 'Digital bass, 6-op');
   assert.ok(migratedBass, 'migrated Digital bass, 6-op preset must exist');
   assert.equal(migratedBass.patch.ops?.[0]?.type, 'FM6');
+});
+
+test('refusing an unresolved engine name leaves the last sound playable', async () => {
+  await init(1);
+  assert.ok(await C.exec('instrument.load',{id:'analog'}));
+  const e = await engine(M.song);
+  for (const id of ['unknown','analog','concert-grand']) {
+    const bad = JSON.parse(JSON.stringify(M.song));
+    bad.tracks[0].patch = {instrument:{family:'analog',id,controls:{}}};
+    assert.equal(e.call('setSong',JSON.stringify(bad)),false,id);
+  }
+  e.call('noteOn',0,60,100);
+  assert.ok(e.play(.2).some((/** @type {number} */ v)=>Math.abs(v)>.001));
+});
+
+test('six edited settings coexist and each replacement undoes the entire change',async () => {
+  await init(6);
+  for (const [t,id] of SIX_INSTRUMENT_FAMILIES.entries()) {
+    const {spec,bindings} = bundledFamilies[id];
+    const controls = Object.fromEntries(bindings.map(b=>[b.key,Math.trunc((b.min+b.max)/2)+1]));
+    const edited = createInstrument(spec,controls);
+    const instrument = await readInstrumentState(instrumentToSpl(edited,spec),spec,S88Spl);
+    const before = JSON.stringify(M.song);
+    assert.ok(C.exec('sound.put',{sound:{patch:{instrument}}},{at:{track:t}}));
+    const after = JSON.stringify(M.song);
+    const tr = M.song.tracks[t], patch = id==='drums' ? tr.kit[0] : tr.patch;
+    assert.deepEqual(extractFamilyControls(spec,bindings,patch).controls,edited.controls,id);
+    if (id==='rack') {
+      assert.ok(Hosts.at(M.song,t));
+      assert.equal(patch.rack.length,12);
+      const saved = {...patch,rack:patch.rack.slice(),graph:M.song.micro[Hosts.at(M.song,t).design].graph};
+      saved.rack[0] = 43.581;
+      const result = InstrumentKit.projectNativeSound(saved,{tune:17});
+      assert.deepEqual(result,{...saved,ops:[{...saved.ops[0],fine:17},...saved.ops.slice(1)]});
+    }
+    assert.equal(C.exec('edit.undo'),true);
+    assert.deepEqual(M.song,JSON.parse(before));
+    assert.equal(C.exec('edit.redo'),true);
+    assert.deepEqual(M.song,JSON.parse(after));
+  }
+  assert.deepEqual(schema.validate(M.song),[]);
+  assert.equal(M.song.tracks[5].mode,3);
 });
