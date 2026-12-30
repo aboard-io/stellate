@@ -5,7 +5,7 @@ static int touches(const std::string &id) {
     if(product.bank.empty() || product.labels.size()!=product.bank.size()) return 1;
     // Each position has its own clock. Free-running oscillators would
     // drift between measurements made consecutively on the same clock.
-    std::array<std::unique_ptr<Core>,36> hosts;
+    std::array<std::unique_ptr<Core>,37> hosts;
     for(auto &host:hosts) {
         host=std::make_unique<Core>(product);
         host->prepareToPlay(44100,512);
@@ -71,21 +71,38 @@ static int touches(const std::string &id) {
                 if(count<2 || count>32 || nudge) return 1;
                 ++selectors;
             }
+            const auto tiny=play(k,1e-6f);
             auto prev=play(k,0);
+            const double first=distance(tiny,prev);
+            double span=0;
+            const auto zero=prev;
             double travel=0,step=0;
             int at=0;
             for(int n=1;n<=32;++n) {
                 auto next=play(k,float(n)/32);
                 const double delta=distance(next,prev);
+                span=std::max(span,distance(next,zero));
                 if(selector) {
                     auto choice=[count](int j){ return size_t(std::lround(j*(count-1)/32.)); };
                     if(choice(n)==choice(n-1) && delta) return 1;
+                    if(product.presets[i]=="Wave cube steps" && choice(n)!=choice(n-1) && !delta) {
+                        std::cerr<<"Silent cube step "<<k<<" "<<choice(n)<<"\n";
+                        return 1;
+                    }
                     if(hosts[index-1]->params[k]->getText(float(n)/32,0)!=stops->second[choice(n)]) return 1;
                 } else if(delta>step) { step=delta; at=n; }
                 travel+=delta;
                 prev=next;
             }
             const double scale=std::max(.000316,travel);
+            // Summed sweep travel can hide a switch at zero. Compare the
+            // very first movement with the largest excursion from zero.
+            const auto &name=product.labels[i][k];
+            if ((name=="Feedback" || name=="Converter wear") &&
+                !(first<=.002*std::max(.000316,span))) {
+                ++errors;
+                std::cerr<<id<<" "<<i<<" "<<name<<" first "<<first<<" span "<<span<<"\n";
+            }
             maxNudge=std::max(maxNudge,nudge/scale);
             maxStep=std::max(maxStep,step/scale);
             if(std::memcmp(rest.data(),base.data(),sizeof(Audio)) || residual || !std::isfinite(travel+nudge) || nudge>.05*scale || step>.20*scale) {

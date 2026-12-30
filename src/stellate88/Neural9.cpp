@@ -495,8 +495,17 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
             R = oR;
         }
         if (bits > 0) {
-            if (blk.law) { L = compand(L, bits); R = compand(R, bits); } // COMPAND: mu-law words, expanded
-            else { L = std::round(L * bits) / bits; R = std::round(R * bits) / bits; }
+            auto convert = [&](float x, float steps) {
+                return blk.law ? compand(x, steps) : std::round(x * steps) / steps;
+            };
+            auto worn = [&](float x) {
+                const float y = convert(x, bits);
+                if (blk.wearMix == 1) return y;
+                const float dry = blk.cleanBits ? convert(x, blk.cleanBits) : x;
+                return dry + blk.wearMix * (y - dry);
+            };
+            L = worn(L);
+            R = worn(R);
         }
         // a voice in the middle (left = right, so far this note) runs the crush, drive and filter once;
         // the first sample that differs hands the left channel's state to the right

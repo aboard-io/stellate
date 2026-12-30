@@ -4,6 +4,7 @@
 // threads edit a Studio. Render consumes the engine's published snapshots.
 #include <functional>
 #include <utility>
+#include <unordered_map>
 #include <cstdio>
 #include <cctype>
 #include <chrono>
@@ -689,14 +690,28 @@ class Core {
         s.set("id", is.id);
         s.set("program", program.load());
         s.set("preset", is.presets[program.load()]);
-        s.set("song", lab ? lab->saved(params) : west ? west->stateJson() : editedSong());
+        // Some controls act relative to the loaded patch (notably a
+        // bypassed filter). Keep that reference and the order of edits
+        // to overlapping main and deep destinations.
+        s.set("song", lab ? lab->saved(params) : west ? west->stateJson() : studio->song().dump());
         s.set("doc", doc);
         s.set("map", mapped);
         s.set("hold", holding.load());
         s.set("width", width);
         s.set("bypass", bypass.load());
         for (size_t k = 0; k < params.size(); ++k)
-            s.set("@" + is.knobs[k].id, double(params[k]->get()));
+            s.members().emplace_back("@"+is.knobs[k].id,double(params[k]->get()));
+        if (studio) {
+            std::vector<Change> list;
+            changesSince(loadedAt.load(),list);
+            auto order=Json::array();
+            for (auto change:list) {
+                const auto &id=is.knobs[change.index].id;
+                order.push(id);
+                s.set("@"+id,double(change.value));
+            }
+            s.set("edits",std::move(order));
+        }
         return s.dump();
     }
     bool restore(std::string_view bytes) {
@@ -714,7 +729,8 @@ class Core {
             bypass = s["bypass"].integer() != 0;
             loadedAt = ++clock; // (a preset asked for before this is not to come after it)
             const std::string song = s["song"].str();
-            const Json now = west ? Json() : filled(parsed);
+            const bool replay=studio && s["edits"].isArray();
+            const Json now = west ? Json() : replay ? parsed : filled(parsed);
             learn(map);
             if (west) {
                 west->loadStateJson(s88::WestDistributor().stateJson(), false);
@@ -723,12 +739,15 @@ class Core {
             else
                 openTrack(now); // (what it does not say is as in a new one)
             doc = s["doc"].str();
+            // Index once. A Grid state has 765 distinct addresses.
+            std::unordered_map<std::string_view,double> values;
+            for (const auto &[key,value]:s.members())
+                if (key.starts_with("@")) values.emplace(std::string_view(key).substr(1),value.num());
             Reader read{now, {}};
             for (size_t k = 0; k < params.size();
                  ++k) { // (one that a state does not have yet stands where the song has it)
-                const std::string id("@" + is.knobs[k].id);
-                if (s.has(id)) {
-                    own(k, float(std::clamp(s[id].num(), 0., 1.)));
+                if (auto it=values.find(is.knobs[k].id); it!=values.end()) {
+                    own(k, float(std::clamp(it->second, 0., 1.)));
                     if (west)
                         done[k] = -1;
                     else
@@ -741,6 +760,16 @@ class Core {
                 }
             }
 
+            // (no more edits than knobs were ever saved)
+            if (replay && s["edits"].size() <= is.knobs.size()) {
+                for (const auto &id:s["edits"].items()) {
+                    auto it=std::find_if(is.knobs.begin(),is.knobs.end(),
+                        [&](const Knob &q){return q.id==id.str();});
+                    if (it==is.knobs.end()) continue;
+                    auto *param=params[it-is.knobs.begin()];
+                    param->setValue(param->get());
+                }
+            }
             if (lab) lab->publish(params);
             auto it = std::find(is.presets.begin(), is.presets.end(), s["preset"].str());
             int named = it == is.presets.end() ? -1 : int(it - is.presets.begin());
@@ -988,10 +1017,10 @@ class Core {
             if (!std::isfinite(v))
                 return;
             const float x=std::clamp(v,0.f,1.f);
-            value=x;
             proc.said[k].to=x;
+            // (told first: a save that reads the new value also reads that it was moved)
             proc.moved[k].point.store({++proc.clock,x});
-
+            value=x;
         }
         const Knob &is() const { return proc.lab?proc.lab->display(k):proc.is.knobs[k]; }
         /** a small display asks for a short name */
@@ -1271,6 +1300,7 @@ class Core {
                     put(song,m.path,tree.dump());
                 } else {
                     auto value=q.value(m,change.value,song);
+                    if (m.path[5].str()=="fm") value=Json(fmByte(float(value.num())));
                     if (m.path[3].str()=="instrument") value=Json(std::round(value.num()));
                     put(song,m.path,value);
                 }

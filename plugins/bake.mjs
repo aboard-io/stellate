@@ -4,6 +4,7 @@
 //                                          OUT/ID/bank.txt (one preset a line: {song, doc?, p: [where each parameter stands, 0..1]})
 //                                          OUT/ID/settings.txt (every setting it has, and what each parameter covers: the test's)
 // A parameter: { id, since (plugins/param-ids.json), name, short, group, unit, min, max, curve, names?, sets }: plugins/ui/moves.js says what each is.
+import {cabinet as bindCabinet} from './cabinet.mjs';
 import {response} from './response.mjs';
 import {mainControls,family,destinations,specialize} from './families.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
@@ -96,9 +97,11 @@ const KINDS = {
   async track(e) {
     const params=mainControls();
     const deep=M.TRACK_PARAMS.filter(p=>p.at[0]==='patch'||p.id==='decay');
-    for (const {id,name,min,max,at,def} of deep)
-      params.push({key:id,name:'Track '+nice(name),group:'Track',min,max,
+    for (const {id,name,min,max,at,def} of deep) {
+      const label=id==='env'?'filter envelope':id==='age'?'converter wear':name.toLowerCase();
+      params.push({key:id,name:'Track '+label,group:'Track',min,max,
         sets:[{path:['tracks',0,...at],t:[min,max],or:def}]});
+    }
     if(e.id==='drums') {
       params.push({key:'accent',name:'Kit accent',group:'Kit',min:0,max:100,unit:'%',
         sets:Array.from({length:16},(_,i)=>({path:['tracks',0,'kit',i,'accent'],t:[0,100]}))});
@@ -109,10 +112,14 @@ const KINDS = {
           unit:key==='fine'?'cents':key==='decay'?'ms':'%',sets:[{path:['tracks',0,'kit',pad,...field],t:[min,max]}]});
       }
     }
-    if (e.id==='model')
-      for (const key of [...new Set(Object.values(M.INSTRUMENTS).flatMap(x=>Object.keys(x.limits || {})))].sort())
-        params.push({key:'model:'+key,name:'Model '+key,group:'Model',min:0,max:100,unit:'%',
+    if (e.id==='model') {
+      const keys=Object.values(M.INSTRUMENTS).flatMap(x=>Object.keys(x.limits || {}));
+      for (const key of [...new Set(keys)].sort()) {
+        const label=key.replace(/^perc$/,'percussion').replace(/(level|pitch)$/,' $1').trim();
+        params.push({key:'model:'+key,name:'Model '+label,group:'Model',min:0,max:100,unit:'%',
           sets:[{path:['tracks',0,'patch','instrument','controls',key],t:[0,100]}]});
+      }
+    }
     /** @type {{name:string,song:BakeSong,doc?:object,map:PlugMapping}[]} */
     const songs=[];
     const groups=[], labels=[], refs=[];
@@ -134,12 +141,28 @@ const KINDS = {
       for(const [i,label] of row.entries()) row[i]=labelsEn.get(label)||label;
       specialize(e.id,tr,map,row,M,rack,ref);
       response(e.id,ref,tr,map,row);
+      for(const [i,label] of row.entries()) row[i]=label
+        .replace(/^Perc$/,'Percussion').replace(/^Vib\b/,'Vibrato')
+        .replace(/^Res\b/,'Resonance').replace(/\bpos\b/,'position')
+        .replace(/^Mod ratio$/,'Modulation ratio').replace(/ mod\b/,' modulation')
+        .replace(/^Resonance Modulation depth$/,'Resonance modulation')
+        .replace(/^Rhythm of$/,'Rhythm steps').replace(/^Rhythm turn$/,'Rhythm rotation')
+        .replace(/^OSC ([ac])/,(_,letter)=>'Oscillator '+letter.toUpperCase())
+        .replace(/^OSC /,'Oscillator ').replace(/^VCO /,'Oscillator ')
+        .replace(/^VCA /,'Volume ').replace(/^VCF /,'Filter ')
+        .replace(/^DCO /,'Digital oscillator ').replace(/^DCW /,'Wave shaping ')
+        .replace(/ Envelope\b/,' envelope').replace(/^Track Level$/,'Track level')
+        .replace(/^HP /,'High-pass ').replace(/^LP /,'Low-pass ')
+        .replace(/^A(\d)$/,'Step $1 pitch').replace(/^B(\d)$/,'Step $1 timbre')
+        .replace(/^Dial 1 far out$/,'Rotation width').replace(/^Dial 1 turning$/,'Rotation depth')
+        .replace(/^Dial 1 a$/,'Front left').replace(/^Dial 1 b$/,'Front right')
+        .replace(/^Dial 1 c$/,'Rear right').replace(/^Dial 1 d$/,'Rear left');
       if(e.id==='rack') for(const [i,label] of row.entries()) row[i]=label
         .replace(/^921b /,'').replace(/^Wave buffer s/,'Sine ').replace(/^Wave buffer c/,'Cosine ')
-        .replace(/^F Modulation (\d+) depth$/,'Pitch mod $1').replace(/^Res Modulation depth$/,'Resonance mod')
+        .replace(/^F Modulation (\d+) depth$/,'Pitch modulation $1')
         .replace(/^Freq\b/,'Frequency').replace(/^Gen ([ab])$/,(_,k)=>'Oscillator '+k.toUpperCase())
         .replace(/^Of$/,'Steps').replace(/^T2$/,'Decay time').replace(/^L(\d)$/,'Stage $1 level')
-        .replace(/^Envelope dec$/,'Envelope decay').replace(/^Op(\d)/,'Op $1')
+        .replace(/^Envelope dec$/,'Envelope decay').replace(/^Op(\d)/,'Operator $1')
         .replace(/^(Fold|Level|Voice|Decay|Root|Mix)(\d)$/, '$1 $2');
       if (inst) for (const [key,t] of Object.entries(M.INSTRUMENTS[inst.id]?.limits || {})) {
         const path=['tracks',0,'patch','instrument','controls',key];
@@ -172,6 +195,7 @@ const KINDS = {
         // Large cabinets list the modules in physical order. Start with
         // the controls actually patched into this particular voice.
         const keys=panels[id];
+        const original=keys?V.played(HS,O,doc):null;
         const candidates=keys?keys.map(key=>{
           const p=controls.find(c=>c.key===key);
           if(!p || p.slot>=0 || Reflect.get(p,'why')) throw Error(id+' '+key);
@@ -189,6 +213,10 @@ const KINDS = {
         const knobs=HS.panelParams(doc,0).sort((a,b)=>a.slot-b.slot)
           .map(p=>({...p,label:NAMES[p.label] || p.label}));
         const song=V.played(HS,O,doc);
+        if(original) {
+          bindCabinet(original,song,candidates.map((p,slot)=>({...p,slot})));
+          Reflect.set(doc.tracks[0].patch,'rack',Reflect.get(song.tracks[0].patch,'rack'));
+        }
         const patch=doc.tracks[0].patch;
         const panel=destinations(patch,false);
         if(!Object.keys(panel.map).length) {

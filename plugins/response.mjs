@@ -38,10 +38,19 @@ export function response(family,ref,track,map,labels) {
     }
     if(family==='voice' && field==='vowel' && Reflect.get(op,'engine')===6)
       steps(['Ee','Eh','Original','Aw','Oo'],[-64,-32,0,32,64]);
-    if(ref==='racks:wave-cube-steps' && i<3)
-      steps(['1','2','3','4'],[0,100/3,50,100]);
+    if(ref==='racks:wave-cube-steps' && i<3) {
+      // Wander starts X at zero, Y and Z almost half a cube up.
+      // A center setting already reaches the last wave on those axes.
+      if(i===0) steps(['1','2','3','4'],[0,100/3,50,100]);
+      else steps(['2','3','4'],[0,20,50]);
+    }
     if(family==='model') {
-      if(label==='Mute' || label==='Bell mute') steps(['Open','Straight','Cup','Harmon','Plunger'],[0,25,50,75,92]);
+      // The first low tabla stroke reaches the rim near 42. Leave
+      // the last quarter for strokes that use the rest of the range.
+      if(ref==='patches:tabla-model' && field==='posY')
+        move.t=[0,6,12,18,24,31,40,54,64];
+      if(label==='Mute' || label==='Bell mute')
+        steps(['Open','Straight','Cup','Wah','Plunger'],[0,25,50,75,92]);
       if(label==='Pickup pair' || label==='Pickups') steps(['Under','Over','Both','Opposed'],[0,25,50,75]);
       if(label==='Score') steps(['Own part','Section'],[0,100]);
       if(label==='Players') {
@@ -87,5 +96,22 @@ export function response(family,ref,track,map,labels) {
         mode==='top'?1-(1-x)**2:(33**x-1)/32;
       return a+(b-a)*y;
     });
+  }
+
+  // Keep intervals between layers and FM ratios intact, including on
+  // patches where the panel starts on a later operator.
+  const patch=track.mode===3?track.kit?.[0]:track.patch;
+  const tune=map['main.tune'], first=tune?.[0];
+  if(patch && tune && first && first.path.at(-1)==='fine') {
+    const primary=Number(first.path.at(-2));
+    const source=patch.ops[primary];
+    if(!source || source.type==='OFF') throw Error(ref+' missing tuning source');
+    const cents=Number(Reflect.get(source,'fine')??0);
+    for(const [i,layer] of patch.ops.entries()) {
+      if(i===primary || layer.type==='OFF') continue;
+      const delta=Number(Reflect.get(layer,'fine')??0)-cents;
+      const path=[...first.path.slice(0,-2),i,'fine'];
+      tune.push({path,t:first.t.map(v=>v+delta),or:0});
+    }
   }
 }

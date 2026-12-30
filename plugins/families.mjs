@@ -84,7 +84,9 @@ export function specialize(family,track,map,labels,engine,rack,ref) {
     for(const [field,label,,mask] of engine.KINDS[op.type]?.fields||[]) {
       if(mask && !(Math.floor(mask/2**op.wave)%2)) continue;
       if(!['pos','posY','posZ','damp','snap','detune','cons','breath','dens','sub','vel','pw'].includes(field) || seen.has(field)) continue;
-      knob(at++,title(label),field,field.startsWith('pos')?127:100);
+      let top=field.startsWith('pos')?127:100;
+      if(op.type==='PHYS' && op.wave>=35 && op.wave<=38 && field==='detune') top=48;
+      knob(at++,title(label),field,top);
       seen.add(field);
       if(at===6) break;
     }
@@ -190,7 +192,21 @@ export function specialize(family,track,map,labels,engine,rack,ref) {
         .replace('Unwell','Drift').replace(/^T1$/,'Attack').replace(/^T3$/,'Release')
         .replace(/^E sus$/,'Sustain').replace(/^(Regen|Res)$/,'Resonance')
         .replace(/^Attack 1$/,voice?'Attack':'Attack 1')+(voice?' '+voice[1]:'');
-      const label=used.has(name)?name+' '+(p.slot+1):name;
+      const osc=/^(?:921b)?osc(\d+)\.(range|freq|fine|tune|w)\./.exec(p.key);
+      let label=name;
+      if(osc) {
+        const field=osc[2]==='w'?'width':osc[2]==='freq'?'frequency':osc[2]==='fine'?'fine tune':osc[2];
+        label='Oscillator '+osc[1]+' '+field;
+      }
+      if(p.key==='903anoise.white.amt') label='White noise';
+      if(p.key==='1016noise.bw.amt') label='Noise tone';
+      if(p.key==='902vca.out.amt') label='Output level';
+      if(p.key==='960sequencer2.rate.hz') label='Sequencer 2 rate';
+      if(p.key.startsWith('spreadbeats.')) label='Rhythm '+name.toLowerCase();
+      if(p.key.startsWith('spreadbeats2.')) label='Second rhythm '+name.toLowerCase();
+      if(p.key.startsWith('handdown.')) label='Echo '+name.toLowerCase();
+      if(p.key.startsWith('bloom.')) label='Second '+name.toLowerCase();
+      if(used.has(label)) throw Error(ref+' duplicate '+label+' '+p.key);
       if(track.inserts[0]?.type==='USER' && Reflect.get(track.inserts[0],'net') && op.type!=='NET') {
         const role=MAIN_CONTROL_SLOTS[taken.size]?.role;
         labels[taken.size]=label;
@@ -232,7 +248,10 @@ export function specialize(family,track,map,labels,engine,rack,ref) {
         case 4: eq(i,'Treble','high'); break;
         case 5: set(i,'Drive',['drive'],[0,127]); break;
         case 6: set(i,'Output level',['level'],[0,100]); break;
-        case 7: pan(i); break;
+        case 7:
+          if(ref==='racks:orrery-fireflies' || ref==='racks:quintet-sleet') presence(i);
+          else pan(i);
+          break;
       }
     }
   }
