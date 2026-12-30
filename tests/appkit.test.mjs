@@ -46,7 +46,10 @@ test('Composition and notation preserve rests, pitch and timing', () => {
     [60, 64, 65, 69],
   );
   const page = NotationKit.scorePage(piece);
-  assert.match(page.svg, /<svg/);
+  assert.match(page.svg, /class="score-line"/);
+  assert.match(page.svg, /-gClef/);
+  assert.match(page.svg, /-noteheadBlack/);
+  assert.throws(() => NotationKit.scorePage(piece, { font: 'missing' }), { code: 'UNKNOWN_VALUE' });
   assert.deepEqual(
     NotationKit.activeNotes(piece, 4).map((x) => x.n),
     [64],
@@ -142,4 +145,17 @@ test('AppKit keeps each continuous InfoSlider gesture in a single undo step', ()
 
 test('AppKit can be imported without a DOM and reports a browser-only shell', async () => {
   await assert.rejects(AppKit.mountShell(null, {}), { code: 'UNSUPPORTED_ENV' });
+});
+
+test('NotationKit uses distinct Score room outlines and keeps lyrics', async () => {
+  const glyphs = new Set();
+  for (const { id } of NotationKit.scoreFonts) {
+    await NotationKit.prepareScoreFont(id);
+    const { svg } = NotationKit.scorePage({ steps: 16, notes: [{ n: 64, s: 0, l: 4, w: 'Hello' }] }, { font: id });
+    assert.match(svg, /Hello/);
+    glyphs.add(svg.match(/id="[^"]+-gClef" d="([^"]+)"/)?.[1]);
+  }
+  assert.ok(!glyphs.has(undefined));
+  assert.equal(glyphs.size, 5);
+  await assert.rejects(NotationKit.prepareScoreFont('missing'), { code: 'UNKNOWN_VALUE' });
 });

@@ -29,6 +29,8 @@ export function build({ root, out }) {
     for (const file of fs.readdirSync(path.join(root, 'apps'), { recursive: true, encoding: 'utf8' })) {
       if (/\.(css|html|mjs|json)$/.test(file)) copy(path.join('apps', file));
     }
+    for (const pack of fs.readdirSync(path.join(root, 'ui/fonts/smufl')))
+      copy(path.join('ui/fonts/smufl', pack));
     for (const file of [
       'kits/app-kit/shell.css',
       'ui/lib/plain/theme.css',

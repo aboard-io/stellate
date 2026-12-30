@@ -2,7 +2,7 @@ import { t } from '../kits/locale-kit/index.mjs';
 import { createApp, mountShell } from '../kits/app-kit/index.mjs';
 import { listenMidi } from '../kits/performance-kit/index.mjs';
 import { midi, studioLink } from '../kits/publish-kit/index.mjs';
-import { scorePage } from '../kits/notation-kit/index.mjs';
+import { scorePage, prepareScoreFont, scoreFonts } from '../kits/notation-kit/index.mjs';
 import { audioSession } from './audio.mjs';
 import { display } from './display.mjs';
 
@@ -280,23 +280,66 @@ async function mount() {
     draw(s, project);
     if ($('#sheet').open) score();
   }
+  const preference = 's88.score.font';
+  let font = 'bravura',
+    request = 0;
+  const fontButton = action('Bravura', { id: 'score-font', 'aria-haspopup': 'menu' });
+  $('#score').before(fontButton);
+  async function chooseFont(id, save) {
+    const ticket = ++request;
+    try {
+      await prepareScoreFont(id);
+    } catch {
+      if (ticket !== request) return;
+      status('Score font unavailable. Using Bravura.');
+      id = 'bravura';
+      save = false;
+    }
+    if (ticket !== request) return;
+    font = id;
+    fontButton.replaceChildren(scoreFonts.find((f) => f.id === font).name, shell.plain.icon('down', 14));
+    if (save)
+      try {
+        localStorage.setItem(preference, id);
+      } catch {}
+    if ($('#sheet').open) score();
+  }
+  fontButton.onclick = () =>
+    shell.plain.menu(
+      fontButton,
+      scoreFonts.map((f) => ({ label: f.name, on: font === f.id, go: () => chooseFont(f.id, true) })),
+      { label: t('score-font') },
+    );
+  let width = 0;
+  const resize = new ResizeObserver(() => {
+    if ($('#sheet').open && width !== $('#score').clientWidth) score();
+  });
+  resize.observe($('#score'));
+  session.onClose(() => resize.disconnect());
   function score() {
     const target = $('#score');
+    width = target.clientWidth;
+    target.dataset.font = font;
     target.replaceChildren();
     for (const t of project.tracks) {
       const p = t.patterns[0],
-        section = { steps: p.len, notes: p.notes.map(({ n, s, l }) => ({ n, s, l })) };
+        section = { steps: p.len, notes: p.notes };
       const name = document.createElement('b');
       name.textContent = t.name;
       target.append(name);
       target.insertAdjacentHTML(
         'beforeend',
-        scorePage(section, { bpm: project.bpm, width: Math.max(300, target.clientWidth) }).svg,
+        scorePage(section, { bpm: project.bpm, font, width: Math.max(120, width) }).svg,
       );
     }
   }
   $('#sheet').ontoggle = () => {
-    if ($('#sheet').open) score();
+    if (!$('#sheet').open) return;
+    let saved;
+    try {
+      saved = localStorage.getItem(preference);
+    } catch {}
+    chooseFont(saved || font, false);
   };
   async function strike(n, velocity = 100) {
     if (n < 36 || n > 96) return;

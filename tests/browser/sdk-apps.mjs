@@ -37,7 +37,14 @@ try {
     }
     await p.click('#play');
     await p.click('#sheet summary');
-    await p.locator('#score svg').first().waitFor();
+    await p.locator('#score svg.score-line use').first().waitFor({ state: 'attached' });
+    if (link.includes('instrument-factory')) {
+      for (const name of ['Leipzig', 'Leland', 'Sebastian', 'Petaluma']) {
+        await p.click('#score-font');
+        await p.getByRole('menuitemradio', { name, exact: true }).click();
+        await p.waitForSelector('#score[data-font=' + name.toLowerCase() + '] .score-line');
+      }
+    } else await p.locator('#score[data-font=petaluma] .score-line').first().waitFor();
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), link);
     const [download] = await Promise.all([p.waitForEvent('download'), p.click('#wav')]);
     const bytes = await readFile(await download.path());
