@@ -1,0 +1,13 @@
+pair	point	goal	trial Player	before	after
+hand-drums-stroke	0–40 ms dB	1.9006631	48	1.944665	1.900977
+clarinet-held	colour dB	7.8091716	75	5.377316	7.029287
+bassoon-held	colour dB	3.0326502	100	0.737244	0.836425
+trumpet-tremble	brightness dB 18–40 Hz	0.0369297	25	0.143904	0.078432
+trombone-tremble	brightness dB 8–18 Hz	0.053097	25	0.236574	0.059885
+trumpet-repeat	brightness dB	1.1207611	25	2.073798	1.022387
+french-horn-phrase	brightness dB	2.8247493	100	0.426462	1.185958
+french-horn-phrase	pitch cents	10.8614989	100	5.667995	4.546855
+trombone-phrase	brightness dB	3.0672104	100	0.950302	1.975997
+trombone-phrase	pitch cents	14.0059382	100	2.946007	5.571199
+clarinet-repeat	brightness dB	2.1762662	40	3.293049	2.216291
+saxophone-repeat	brightness dB	1.0774726	40	1.437919	1.061857

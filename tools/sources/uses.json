@@ -33,9 +33,12 @@
     "iowa",
     "tiny",
     "vcsl",
-    "vsco"
+    "vsco",
+    "bricks",
+    "world",
+    "growlybass"
    ],
-   "needed": "Resolve the separate steel pan source or remeasure that spread. Philharmonia measurements are authorized. For wind cross-checks collect independent repeated strokes, long holds and slurred phrases."
+   "needed": "Obtain steel pan repeats with an audio grant, marked guitar dynamics and additional independent players, tongued repeats, holds and bowed slurs. Review the outside proposals blind. The open ranges describe takes and retain the original provenance."
   },
   {
    "id": "Spoken rules",
@@ -1083,14 +1086,17 @@
    "id": "gestures",
    "group": "Shared",
    "name": "Gesture onsets",
-   "learned": "Soft and firm profiles, eight points through 350 ms for violin, viola, cello, double bass, sax, oboe, horn, flute, clarinet and guitar. 2,399 training notes and 610 validation notes. The 16 guitar values use 27 soft and 29 firm training notes, with seven and eight held out. Eight double-reed points through 65 ms have zero depth at runtime. TinySOL supplies a median comparison only.",
-   "tool": "tools/model_lab/fit_gestures.py",
+   "learned": "Soft and firm profiles, eight points through 350 ms for violin, viola, cello, double bass, sax, oboe, horn, flute, clarinet and guitar. 2,399 training notes and 610 validation notes. The 16 guitar values use 27 soft and 29 firm training notes, with seven and eight held out. Eight double-reed points through 65 ms have zero depth at runtime. First chosen from Philharmonia recordings. Open takes now support 123 points within their middle 90%. The 21 outside medians are proposals only. No comparable labelled guitar repeats. All ordinates unchanged.",
+   "tool": "tools/model_lab/fit_gestures.py, tools/listen/open/measure.py and report.py (cross-check)",
    "output": [
     "src/stellate88/GestureFit.h",
     "src/stellate88/Performer.h"
    ],
    "sources": [
-    "phil"
+    "phil",
+    "iowa",
+    "tiny",
+    "vsco"
    ],
    "evidence": [
     "src/stellate88/GestureFit.h:1",
@@ -1098,16 +1104,24 @@
     "docs/PLAYER.md:149",
     "6e1fc5b62",
     "tools/model_lab/wind_onsets.py:1",
-    "src/stellate88/KindVoice.cpp:390"
+    "src/stellate88/KindVoice.cpp:390",
+    "tools/listen/open/README.md:1",
+    "tools/listen/open/comparison.tsv:1",
+    "tools/listen/open/sessions.tsv:1",
+    "tools/listen/open/inputs.tsv:1",
+    "tools/listen/open/proposals.tsv:1"
    ],
-   "verdict": "own terms"
+   "verdict": "own terms",
+   "direct": [
+    "phil"
+   ]
   },
   {
    "id": "touch",
    "group": "Shared",
    "name": "Player variation",
-   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately.",
-   "tool": "tools/listen/spread.py, hand transfer",
+   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately. Open repeats, phrases and holds now support 80 of the 110 published PLAYER.md results within their middle 90%. Twelve fall outside and 18 lack comparable repeats. They cannot identify the hand settings. Outside targets are listening proposals only. No eligible steel pan or labelled bowed slurs. All settings unchanged.",
+   "tool": "tools/listen/spread.py, hand transfer, tools/listen/open/measure.py and report.py (cross-check)",
    "output": [
     "src/stellate88/Touch.h",
     "src/stellate88/KindVoice.cpp",
@@ -1126,7 +1140,10 @@
     "upright",
     "vcsl",
     "vsco",
-    "iowa"
+    "iowa",
+    "bricks",
+    "world",
+    "growlybass"
    ],
    "evidence": [
     "docs/PLAYER.md:57",
@@ -1139,7 +1156,14 @@
     "2fed74e39",
     "tools/listen/spread.py:222",
     "tools/listen/spread.py:237",
-    "tools/listen/spread.py:290"
+    "tools/listen/spread.py:290",
+    "tools/listen/open/README.md:1",
+    "tools/listen/open/comparison.tsv:1",
+    "tools/listen/open/sessions.tsv:1",
+    "tools/listen/open/inputs.tsv:1",
+    "tools/listen/open/proposals.tsv:1",
+    "tools/listen/open/ways.tsv:1",
+    "tools/listen/open/auditions.tsv:1"
    ],
    "verdict": "must be redone",
    "redo": [
@@ -1150,6 +1174,17 @@
     "tiny",
     "vcsl",
     "vsco"
+   ],
+   "direct": [
+    "emily",
+    "pan",
+    "phil",
+    "shiny",
+    "tiny",
+    "upright",
+    "vcsl",
+    "vsco",
+    "iowa"
    ]
   },
   {

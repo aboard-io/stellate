@@ -1,0 +1,509 @@
+family	measure	point	session	n	median	p05	p95
+accordion	held	level dB	tiny	619	1.1305699	0.3499348	3.1763608
+accordion	held	colour dB	tiny	619	1.0481492	0.2388418	4.4623232
+bassoon	held	level dB	tiny	10	1.1150583	0.2595069	3.9249014
+bassoon	held	colour dB	tiny	10	2.6262014	0.5923795	7.6538489
+bassoon	held	level dB	vsco	10	1.9751704	0.934526	4.2236485
+bassoon	held	colour dB	vsco	10	3.3451745	1.0490644	10.1877942
+cello	bow	45 ms deficit dB	iowa	222	14.6879429	2.7757377	31.458684
+cello	bow	60 ms deficit dB	iowa	222	11.7443281	2.597138	27.358637
+cello	bow	100 ms deficit dB	iowa	222	8.310323	1.5048082	22.1148669
+cello	bow	160 ms deficit dB	iowa	222	6.2209562	0.9566594	20.4581762
+cello	bow	45 ms deficit dB	tiny	222	7.4680533	2.4752142	15.2376519
+cello	bow	60 ms deficit dB	tiny	222	6.3571747	1.6289065	13.4179908
+cello	bow	100 ms deficit dB	tiny	222	4.2364659	1.0166296	10.3332517
+cello	bow	160 ms deficit dB	tiny	222	2.8504459	0.6779953	6.691165
+cello	firm	0 ms	iowa	144	0.1717792	0.0781034	0.3766143
+cello	firm	15 ms	iowa	144	0.1905821	0.053806	0.6052894
+cello	firm	35 ms	iowa	144	0.2730849	0.0375781	0.719229
+cello	firm	65 ms	iowa	144	0.3640291	0.0965176	0.8199141
+cello	firm	110 ms	iowa	144	0.4982478	0.1688594	0.8691714
+cello	firm	170 ms	iowa	144	0.5782342	0.2257537	0.8783489
+cello	firm	250 ms	iowa	144	0.7010312	0.414775	0.8901159
+cello	firm	350 ms	iowa	144	0.8229563	0.4579979	0.9637033
+cello	firm	0 ms	tiny	137	0.240938	0.135014	0.4698562
+cello	firm	15 ms	tiny	137	0.3753829	0.1801482	0.5960878
+cello	firm	35 ms	tiny	137	0.469818	0.2433911	0.7449411
+cello	firm	65 ms	tiny	137	0.5867559	0.3237852	0.8463601
+cello	firm	110 ms	tiny	137	0.6979093	0.4341614	0.9284835
+cello	firm	170 ms	tiny	137	0.7333071	0.5089026	0.9124827
+cello	firm	250 ms	tiny	137	0.7542397	0.5490505	0.9331696
+cello	firm	350 ms	tiny	137	0.8388476	0.5897853	0.9665677
+cello	partials	H1–3 dB	iowa	197	2.925129	1.2395385	6.1846509
+cello	partials	H4–7 dB	iowa	197	5.0253441	2.0362527	11.2708128
+cello	partials	H8–12 dB	iowa	197	6.381751	3.114726	12.4507506
+cello	partials	H1–3 dB	tiny	216	4.624637	2.6601412	7.5607534
+cello	partials	H4–7 dB	tiny	216	5.5871112	3.4377195	10.0695578
+cello	partials	H8–12 dB	tiny	216	7.713492	4.2546024	13.5806865
+cello	soft	0 ms	iowa	78	0.1535061	0.0734257	0.4102421
+cello	soft	15 ms	iowa	78	0.1546794	0.0306082	0.4582968
+cello	soft	35 ms	iowa	78	0.1529362	0.0503443	0.4865069
+cello	soft	65 ms	iowa	78	0.2126554	0.0511386	0.5026621
+cello	soft	110 ms	iowa	78	0.2732848	0.0700883	0.771922
+cello	soft	170 ms	iowa	78	0.3886329	0.1040208	0.8003042
+cello	soft	250 ms	iowa	78	0.4868609	0.2089748	0.8135198
+cello	soft	350 ms	iowa	78	0.5814108	0.23911	0.8833796
+cello	soft	0 ms	tiny	85	0.1657541	0.0969872	0.2869264
+cello	soft	15 ms	tiny	85	0.2272092	0.1113748	0.4512453
+cello	soft	35 ms	tiny	85	0.3070917	0.1561182	0.6184741
+cello	soft	65 ms	tiny	85	0.4477957	0.1917302	0.7728104
+cello	soft	110 ms	tiny	85	0.5660908	0.3275511	0.8929926
+cello	soft	170 ms	tiny	85	0.6742506	0.4248487	0.9070498
+cello	soft	250 ms	tiny	85	0.7627852	0.5336459	0.9168115
+cello	soft	350 ms	tiny	85	0.8949409	0.6663198	0.9601443
+clarinet	firm	0 ms	tiny	4	0.3123342	0.2395434	0.4135473
+clarinet	firm	15 ms	tiny	4	0.5928646	0.3709058	0.629566
+clarinet	firm	35 ms	tiny	4	0.6294142	0.4268869	0.9238121
+clarinet	firm	65 ms	tiny	4	0.6506771	0.4546016	0.9023429
+clarinet	firm	110 ms	tiny	4	0.6953414	0.5297673	0.8978238
+clarinet	firm	170 ms	tiny	4	0.7021228	0.6277225	0.8720079
+clarinet	firm	250 ms	tiny	4	0.7549703	0.5545306	0.8725191
+clarinet	firm	350 ms	tiny	4	0.9546223	0.9437341	0.9678026
+clarinet	firm	0 ms	vsco	4	0.1870288	0.1164355	0.3901333
+clarinet	firm	15 ms	vsco	4	0.4674151	0.2400088	0.7496647
+clarinet	firm	35 ms	vsco	4	0.7835957	0.5472058	0.9255803
+clarinet	firm	65 ms	vsco	4	0.8885219	0.8238064	0.9615366
+clarinet	firm	110 ms	vsco	4	0.8417302	0.7873081	0.8828122
+clarinet	firm	170 ms	vsco	4	0.787706	0.6983329	0.9538945
+clarinet	firm	250 ms	vsco	4	0.7846246	0.6667837	0.9620224
+clarinet	firm	350 ms	vsco	4	0.8251735	0.5792359	0.9680699
+clarinet	held	level dB	tiny	10	3.9169811	1.8549523	7.3521265
+clarinet	held	colour dB	tiny	10	7.8091716	4.6205454	17.9057811
+clarinet	held	level dB	vsco	10	2.6273239	1.7794092	6.8955664
+clarinet	held	colour dB	vsco	10	9.8198682	2.5682032	15.7093558
+clarinet	phrase	brightness dB	bricks-5	16	5.0730177	3.7218149	10.8440593
+clarinet	phrase	pitch cents	bricks-5	16	6.8938347	5.3168393	8.4505765
+clarinet	repeat	brightness dB	bricks-5	3	2.1762662	1.8346738	4.0855046
+clarinet	repeat	pitch cents	bricks-5	3	2.8670869	1.7642339	4.7806158
+clarinet	soft	0 ms	tiny	6	0.1075643	0.104157	0.1119319
+clarinet	soft	15 ms	tiny	6	0.1504768	0.1368515	0.1898611
+clarinet	soft	35 ms	tiny	6	0.2271292	0.1932279	0.4062546
+clarinet	soft	65 ms	tiny	6	0.400522	0.3014474	0.8315821
+clarinet	soft	110 ms	tiny	6	0.7463192	0.5270865	0.9341246
+clarinet	soft	170 ms	tiny	6	0.8759982	0.7766671	0.9335611
+clarinet	soft	250 ms	tiny	6	0.9034864	0.7397285	0.9846226
+clarinet	soft	350 ms	tiny	6	0.9376512	0.7548155	0.9864026
+clarinet	soft	0 ms	vsco	6	0.1112616	0.0940806	0.2237196
+clarinet	soft	15 ms	vsco	6	0.1729544	0.126595	0.5372651
+clarinet	soft	35 ms	vsco	6	0.3008985	0.1878734	0.7148009
+clarinet	soft	65 ms	vsco	6	0.5517443	0.3963529	0.8150399
+clarinet	soft	110 ms	vsco	6	0.8452708	0.7538058	0.8801953
+clarinet	soft	170 ms	vsco	6	0.9149783	0.75177	0.9898079
+clarinet	soft	250 ms	vsco	6	0.8882801	0.6690436	0.986784
+clarinet	soft	350 ms	vsco	6	0.9168246	0.7894456	0.9696152
+double bass	bow	45 ms deficit dB	iowa	159	11.8900044	4.3147906	21.7480966
+double bass	bow	60 ms deficit dB	iowa	159	8.9169169	2.9988751	19.1879212
+double bass	bow	100 ms deficit dB	iowa	159	6.0348127	1.823306	13.6775251
+double bass	bow	160 ms deficit dB	iowa	159	4.3309256	1.4052943	11.2916426
+double bass	bow	45 ms deficit dB	tiny	195	5.732105	1.5469106	13.6943233
+double bass	bow	60 ms deficit dB	tiny	195	4.9054633	1.4057704	11.8716922
+double bass	bow	100 ms deficit dB	tiny	195	2.8110184	0.4998113	9.0122958
+double bass	bow	160 ms deficit dB	tiny	195	2.9716496	0.6040789	6.8119084
+double bass	firm	0 ms	iowa	124	0.1920087	0.1070803	0.4253195
+double bass	firm	15 ms	iowa	124	0.2349894	0.1099687	0.5281466
+double bass	firm	35 ms	iowa	124	0.3317349	0.1628027	0.6061232
+double bass	firm	65 ms	iowa	124	0.448435	0.2565989	0.7726452
+double bass	firm	110 ms	iowa	124	0.5507771	0.304526	0.7523678
+double bass	firm	170 ms	iowa	124	0.6777061	0.4424884	0.893695
+double bass	firm	250 ms	iowa	124	0.7617696	0.5071311	0.9406146
+double bass	firm	350 ms	iowa	124	0.8453648	0.5456765	0.9392985
+double bass	firm	0 ms	tiny	125	0.3614896	0.1793507	0.6820543
+double bass	firm	15 ms	tiny	125	0.4553339	0.2146447	0.7179521
+double bass	firm	35 ms	tiny	125	0.6008851	0.3076895	0.7960511
+double bass	firm	65 ms	tiny	125	0.7184268	0.4066493	0.8828202
+double bass	firm	110 ms	tiny	125	0.7496382	0.5116938	0.9260466
+double bass	firm	170 ms	tiny	125	0.6965565	0.4587604	0.8778748
+double bass	firm	250 ms	tiny	125	0.6633095	0.442724	0.907279
+double bass	firm	350 ms	tiny	125	0.6831574	0.4167082	0.91704
+double bass	soft	0 ms	iowa	33	0.1524124	0.0940939	0.4034253
+double bass	soft	15 ms	iowa	33	0.1566042	0.0874906	0.3873137
+double bass	soft	35 ms	iowa	33	0.1790124	0.0739834	0.4016112
+double bass	soft	65 ms	iowa	33	0.2110766	0.071041	0.498645
+double bass	soft	110 ms	iowa	33	0.3548782	0.1102094	0.5519141
+double bass	soft	170 ms	iowa	33	0.4745734	0.1661678	0.6954923
+double bass	soft	250 ms	iowa	33	0.636722	0.3088427	0.7917613
+double bass	soft	350 ms	iowa	33	0.795151	0.4591045	0.9653062
+double bass	soft	0 ms	tiny	70	0.2104453	0.099202	0.5438739
+double bass	soft	15 ms	tiny	70	0.2618987	0.1460197	0.4725399
+double bass	soft	35 ms	tiny	70	0.3756938	0.1846984	0.6526476
+double bass	soft	65 ms	tiny	70	0.4479542	0.2603187	0.823994
+double bass	soft	110 ms	tiny	70	0.596286	0.3195419	0.8336836
+double bass	soft	170 ms	tiny	70	0.7135527	0.4837554	0.8736423
+double bass	soft	250 ms	tiny	70	0.7368731	0.5210537	0.892993
+double bass	soft	350 ms	tiny	70	0.848974	0.5822117	0.966237
+finger bass	stroke	level dB	growlybass	336	0.8237494	0.0935902	2.6992695
+finger bass	stroke	0–40 ms dB	growlybass	336	2.2720613	1.0778884	5.9177522
+finger bass	stroke	40–300 ms dB	growlybass	336	2.6383979	1.0066648	7.3336638
+flute	firm	0 ms	tiny	4	0.1429356	0.1090041	0.2610132
+flute	firm	15 ms	tiny	4	0.3150242	0.1663811	0.4685025
+flute	firm	35 ms	tiny	4	0.5094317	0.2871275	0.7188892
+flute	firm	65 ms	tiny	4	0.6843692	0.5716771	0.8990718
+flute	firm	110 ms	tiny	4	0.9191584	0.8484822	0.9588361
+flute	firm	170 ms	tiny	4	0.8968599	0.8656852	0.9236112
+flute	firm	250 ms	tiny	4	0.8437164	0.7963089	0.936773
+flute	firm	350 ms	tiny	4	0.830014	0.7579375	0.9109399
+flute	firm	0 ms	vsco	4	0.1314334	0.1098956	0.1691583
+flute	firm	15 ms	vsco	4	0.2671343	0.1171735	0.3709058
+flute	firm	35 ms	vsco	4	0.4813338	0.1148721	0.7086838
+flute	firm	65 ms	vsco	4	0.6892266	0.1715393	0.8973188
+flute	firm	110 ms	vsco	4	0.8184462	0.2312563	0.962874
+flute	firm	170 ms	vsco	4	0.7830147	0.3572371	0.8872615
+flute	firm	250 ms	vsco	4	0.8275612	0.6328266	0.944894
+flute	firm	350 ms	vsco	4	0.9190611	0.8967802	0.9236622
+flute	held	level dB	tiny	12	2.34038	0.5273016	6.5948644
+flute	held	colour dB	tiny	12	4.8722096	1.5427172	14.3163746
+flute	held	level dB	vsco	12	2.1058049	1.191313	7.6590621
+flute	held	colour dB	vsco	12	7.5092689	2.3376527	12.809429
+flute	phrase	brightness dB	bricks-7	8	5.0975527	3.9013641	7.5008891
+flute	phrase	pitch cents	bricks-7	8	6.0417342	4.8900463	8.2906457
+flute	soft	0 ms	tiny	8	0.1396106	0.1084791	0.1761665
+flute	soft	15 ms	tiny	8	0.2431667	0.1189902	0.4446079
+flute	soft	35 ms	tiny	8	0.5540471	0.1607319	0.8043833
+flute	soft	65 ms	tiny	8	0.88279	0.2212746	0.9723512
+flute	soft	110 ms	tiny	8	0.775315	0.3509263	0.9390995
+flute	soft	170 ms	tiny	8	0.8487295	0.4197477	0.9071284
+flute	soft	250 ms	tiny	8	0.8481136	0.7875725	0.9644303
+flute	soft	350 ms	tiny	8	0.7763873	0.5200771	0.9310231
+flute	soft	0 ms	vsco	8	0.148215	0.1171235	0.2237728
+flute	soft	15 ms	vsco	8	0.2824326	0.1554627	0.5289483
+flute	soft	35 ms	vsco	8	0.5468004	0.2066536	0.7841734
+flute	soft	65 ms	vsco	8	0.7323019	0.3083091	0.9367358
+flute	soft	110 ms	vsco	8	0.8639974	0.4429555	0.9656539
+flute	soft	170 ms	vsco	8	0.9088753	0.7362036	0.9830376
+flute	soft	250 ms	vsco	8	0.9113045	0.7685415	0.9651795
+flute	soft	350 ms	vsco	8	0.9026523	0.7901387	0.9503848
+french horn	firm	0 ms	iowa	69	0.2491027	0.0797586	0.5991867
+french horn	firm	15 ms	iowa	69	0.4469172	0.1146239	0.8819456
+french horn	firm	35 ms	iowa	69	0.5651046	0.179032	0.8957478
+french horn	firm	65 ms	iowa	69	0.6710624	0.2343659	0.9534434
+french horn	firm	110 ms	iowa	69	0.7762909	0.2106638	0.9631719
+french horn	firm	170 ms	iowa	69	0.8009766	0.2734126	0.9555173
+french horn	firm	250 ms	iowa	69	0.8353335	0.2865113	0.9558242
+french horn	firm	350 ms	iowa	69	0.8372187	0.3585119	0.973842
+french horn	firm	0 ms	tiny	67	0.2502685	0.065799	0.392231
+french horn	firm	15 ms	tiny	67	0.4046276	0.0490945	0.6665549
+french horn	firm	35 ms	tiny	67	0.5506242	0.0832942	0.8501839
+french horn	firm	65 ms	tiny	67	0.6581418	0.1326134	0.8858607
+french horn	firm	110 ms	tiny	67	0.713577	0.2182336	0.9040008
+french horn	firm	170 ms	tiny	67	0.7463853	0.2770489	0.9150292
+french horn	firm	250 ms	tiny	67	0.8470006	0.3237975	0.9401269
+french horn	firm	350 ms	tiny	67	0.897343	0.4172341	0.9843435
+french horn	firm	0 ms	vsco	5	0.1756942	0.1438573	0.246569
+french horn	firm	15 ms	vsco	5	0.351642	0.2876836	0.4476765
+french horn	firm	35 ms	vsco	5	0.4211525	0.3465324	0.5320169
+french horn	firm	65 ms	vsco	5	0.5337864	0.410233	0.6206396
+french horn	firm	110 ms	vsco	5	0.5906069	0.4280633	0.6516457
+french horn	firm	170 ms	vsco	5	0.6337401	0.4779153	0.8598934
+french horn	firm	250 ms	vsco	5	0.8529402	0.7193795	0.9537499
+french horn	firm	350 ms	vsco	5	0.8044347	0.5144565	0.8969433
+french horn	held	level dB	iowa	50	1.5007319	0.4704744	2.805866
+french horn	held	colour dB	iowa	50	1.1834133	0.3024635	3.7292784
+french horn	held	level dB	tiny	51	1.4053044	0.5992257	3.9072101
+french horn	held	colour dB	tiny	51	2.1148405	0.8399813	7.9490285
+french horn	held	level dB	vsco	8	2.9426923	1.7176863	7.3919011
+french horn	held	colour dB	vsco	8	3.9985132	2.4824593	6.9008247
+french horn	phrase	brightness dB	bricks-11	10	2.7013385	2.0993611	5.4796099
+french horn	phrase	pitch cents	bricks-11	10	10.7854031	5.9047654	12.8956044
+french horn	phrase	brightness dB	bricks-9	1	4.1952408	4.1952408	4.1952408
+french horn	phrase	pitch cents	bricks-9	1	14.4601542	14.4601542	14.4601542
+french horn	repeat	brightness dB	bricks-11	1	0.4970162	0.4970162	0.4970162
+french horn	repeat	pitch cents	bricks-11	1	14.2684184	14.2684184	14.2684184
+french horn	soft	0 ms	iowa	15	0.4823306	0.2131402	0.615806
+french horn	soft	15 ms	iowa	15	0.7814464	0.5488305	0.9080069
+french horn	soft	35 ms	iowa	15	0.7905884	0.6481831	0.9526899
+french horn	soft	65 ms	iowa	15	0.8535554	0.7224042	0.9662734
+french horn	soft	110 ms	iowa	15	0.8852042	0.8223848	0.9271739
+french horn	soft	170 ms	iowa	15	0.8867301	0.7154104	0.9735466
+french horn	soft	250 ms	iowa	15	0.8821773	0.7700793	0.9597375
+french horn	soft	350 ms	iowa	15	0.8879643	0.6415238	0.9780724
+french horn	soft	0 ms	tiny	17	0.3682274	0.0886006	0.5445741
+french horn	soft	15 ms	tiny	17	0.7109917	0.1398403	0.8329756
+french horn	soft	35 ms	tiny	17	0.8212433	0.2635658	0.893808
+french horn	soft	65 ms	tiny	17	0.7745102	0.4357234	0.8740894
+french horn	soft	110 ms	tiny	17	0.8118051	0.6790857	0.9022002
+french horn	soft	170 ms	tiny	17	0.8320886	0.7266466	0.970657
+french horn	soft	250 ms	tiny	17	0.8811251	0.7416713	0.9726073
+french horn	soft	350 ms	tiny	17	0.9064158	0.7515376	0.9768265
+french horn	soft	0 ms	vsco	4	0.1842425	0.1770069	0.216155
+french horn	soft	15 ms	vsco	4	0.3634596	0.2690401	0.4024897
+french horn	soft	35 ms	vsco	4	0.7049933	0.4766599	0.7837293
+french horn	soft	65 ms	vsco	4	0.7946078	0.6724412	0.8569469
+french horn	soft	110 ms	vsco	4	0.8618762	0.5660432	0.9579188
+french horn	soft	170 ms	vsco	4	0.7257831	0.4394922	0.7610114
+french horn	soft	250 ms	vsco	4	0.7302523	0.2729734	0.8926361
+french horn	soft	350 ms	vsco	4	0.7275986	0.2876088	0.9479378
+french horn	tremble	brightness dB 0.7–3 Hz	iowa	72	0.1386138	0.06789	0.5019031
+french horn	tremble	brightness dB 3–8 Hz	iowa	72	0.1216613	0.0410671	0.6224247
+french horn	tremble	brightness dB 8–18 Hz	iowa	72	0.0750142	0.035209	0.289527
+french horn	tremble	brightness dB 18–40 Hz	iowa	72	0.0481658	0.0230463	0.1501738
+french horn	tremble	pitch cents 0.7–3 Hz	iowa	72	1.4436329	0.5979761	3.4235704
+french horn	tremble	pitch cents 3–8 Hz	iowa	72	1.2525671	0.582407	4.3156843
+french horn	tremble	pitch cents 8–18 Hz	iowa	72	0.9378728	0.559453	2.9348108
+french horn	tremble	pitch cents 18–40 Hz	iowa	72	0.586189	0.3621623	1.1323083
+french horn	tremble	brightness dB 0.7–3 Hz	tiny	72	0.4654984	0.1173667	1.7059819
+french horn	tremble	brightness dB 3–8 Hz	tiny	72	0.2071024	0.0603108	0.8415148
+french horn	tremble	brightness dB 8–18 Hz	tiny	72	0.1957049	0.0743001	0.7058765
+french horn	tremble	brightness dB 18–40 Hz	tiny	72	0.0776945	0.0295247	0.2708457
+french horn	tremble	pitch cents 0.7–3 Hz	tiny	72	1.7314984	0.7729861	3.0835828
+french horn	tremble	pitch cents 3–8 Hz	tiny	72	1.0947801	0.6139906	2.0096071
+french horn	tremble	pitch cents 8–18 Hz	tiny	72	1.1291902	0.5135634	2.2877792
+french horn	tremble	pitch cents 18–40 Hz	tiny	72	0.5167577	0.2369657	1.3836563
+french horn	tremble	brightness dB 0.7–3 Hz	vsco	7	0.8022908	0.3871872	1.5747796
+french horn	tremble	brightness dB 3–8 Hz	vsco	7	0.4833624	0.1386876	0.9683673
+french horn	tremble	brightness dB 8–18 Hz	vsco	7	0.2307363	0.1164283	1.0317057
+french horn	tremble	brightness dB 18–40 Hz	vsco	7	0.0836979	0.0410266	0.5033784
+french horn	tremble	pitch cents 0.7–3 Hz	vsco	7	1.5373366	0.5611981	5.9867078
+french horn	tremble	pitch cents 3–8 Hz	vsco	7	0.7102782	0.4508796	2.7163392
+french horn	tremble	pitch cents 8–18 Hz	vsco	7	0.3284367	0.2548826	1.1155157
+french horn	tremble	pitch cents 18–40 Hz	vsco	7	0.2159852	0.1814764	0.3396701
+hand drums	stroke	level dB	world	11	1.5794594	0.2702793	2.7436222
+hand drums	stroke	0–40 ms dB	world	11	1.9006631	1.2492406	2.4952316
+hand drums	stroke	40–300 ms dB	world	11	2.6051378	2.1962728	5.3205052
+oboe	firm	0 ms	tiny	4	0.413552	0.3179778	0.4767199
+oboe	firm	15 ms	tiny	4	0.7393146	0.6968596	0.7925517
+oboe	firm	35 ms	tiny	4	0.8631731	0.7663973	0.8696332
+oboe	firm	65 ms	tiny	4	0.8644414	0.7634008	0.8878999
+oboe	firm	110 ms	tiny	4	0.8076338	0.7558404	0.9202702
+oboe	firm	170 ms	tiny	4	0.905139	0.6582804	0.9573464
+oboe	firm	250 ms	tiny	4	0.9241049	0.913199	0.9493484
+oboe	firm	350 ms	tiny	4	0.876562	0.8127163	0.966181
+oboe	firm	0 ms	vsco	4	0.1382553	0.111346	0.1803219
+oboe	firm	15 ms	vsco	4	0.3076483	0.2447483	0.3520224
+oboe	firm	35 ms	vsco	4	0.5800807	0.5378531	0.6300181
+oboe	firm	65 ms	vsco	4	0.7225548	0.6608361	0.7776345
+oboe	firm	110 ms	vsco	4	0.7476537	0.7204634	0.8927906
+oboe	firm	170 ms	vsco	4	0.8586875	0.7787563	0.9712747
+oboe	firm	250 ms	vsco	4	0.9126763	0.6070241	0.9557004
+oboe	firm	350 ms	vsco	4	0.9263229	0.8917814	0.9799044
+oboe	held	level dB	tiny	9	2.1414611	0.7799618	4.2544717
+oboe	held	colour dB	tiny	9	4.8135165	1.1214718	12.3408943
+oboe	held	level dB	vsco	9	3.1860003	1.5697344	3.6050392
+oboe	held	colour dB	vsco	9	5.0133788	1.967443	13.4536357
+oboe	phrase	brightness dB	bricks-8	8	4.612366	2.7465236	6.2813252
+oboe	phrase	pitch cents	bricks-8	8	4.4463769	3.6821439	4.952986
+oboe	soft	0 ms	tiny	5	0.1647122	0.1023323	0.2004951
+oboe	soft	15 ms	tiny	5	0.4315984	0.1838098	0.5264228
+oboe	soft	35 ms	tiny	5	0.82623	0.3564384	0.9015744
+oboe	soft	65 ms	tiny	5	0.8940786	0.5963482	0.9661474
+oboe	soft	110 ms	tiny	5	0.9302048	0.7396076	0.9474348
+oboe	soft	170 ms	tiny	5	0.8479656	0.7859387	0.9506814
+oboe	soft	250 ms	tiny	5	0.8478998	0.8126671	0.9081539
+oboe	soft	350 ms	tiny	5	0.8815386	0.7696516	0.9238626
+oboe	soft	0 ms	vsco	5	0.1388839	0.0863959	0.208549
+oboe	soft	15 ms	vsco	5	0.1938624	0.1504853	0.264973
+oboe	soft	35 ms	vsco	5	0.3991186	0.2004405	0.6114513
+oboe	soft	65 ms	vsco	5	0.7729286	0.4445914	0.8139493
+oboe	soft	110 ms	vsco	5	0.8585212	0.7572278	0.9075072
+oboe	soft	170 ms	vsco	5	0.8402873	0.6618574	0.9036175
+oboe	soft	250 ms	vsco	5	0.7604113	0.7319861	0.9028306
+oboe	soft	350 ms	vsco	5	0.7563494	0.5723803	0.9296252
+plucked upright	stroke	level dB	vsco	20	2.2085342	0.591915	4.6647455
+plucked upright	stroke	0–40 ms dB	vsco	20	2.2918101	0.9503153	5.1231386
+plucked upright	stroke	40–300 ms dB	vsco	20	2.9451985	1.045481	5.5684949
+saxophone	firm	0 ms	iowa	128	0.223505	0.0994714	0.4472474
+saxophone	firm	15 ms	iowa	128	0.5639525	0.1498783	0.8418416
+saxophone	firm	35 ms	iowa	128	0.8211105	0.2879106	0.9628203
+saxophone	firm	65 ms	iowa	128	0.8842212	0.5999172	0.9755191
+saxophone	firm	110 ms	iowa	128	0.8984991	0.7450637	0.9761664
+saxophone	firm	170 ms	iowa	128	0.8836891	0.751851	0.9614983
+saxophone	firm	250 ms	iowa	128	0.881089	0.7394641	0.966709
+saxophone	firm	350 ms	iowa	128	0.890431	0.7337411	0.9886256
+saxophone	firm	0 ms	tiny	63	0.2073585	0.1138378	0.4662323
+saxophone	firm	15 ms	tiny	63	0.4796585	0.1693373	0.8308934
+saxophone	firm	35 ms	tiny	63	0.6963296	0.2706777	0.8857656
+saxophone	firm	65 ms	tiny	63	0.7655572	0.4628137	0.9280874
+saxophone	firm	110 ms	tiny	63	0.8133825	0.6369343	0.9581672
+saxophone	firm	170 ms	tiny	63	0.8810375	0.7554037	0.9716244
+saxophone	firm	250 ms	tiny	63	0.9163028	0.793087	0.974995
+saxophone	firm	350 ms	tiny	63	0.932948	0.830356	0.9867278
+saxophone	held	level dB	iowa	146	2.9120194	1.5399788	5.7444219
+saxophone	held	colour dB	iowa	146	4.374535	1.4935874	13.6794983
+saxophone	held	level dB	tiny	93	1.2179065	0.4494556	6.9737425
+saxophone	held	colour dB	tiny	93	2.4159339	0.6110495	17.1172807
+saxophone	phrase	brightness dB	bricks-10	14	5.4947007	2.9916234	11.4265624
+saxophone	phrase	pitch cents	bricks-10	14	5.9387977	4.1765761	7.7547356
+saxophone	phrase	brightness dB	bricks-4	2	2.6912015	2.2617551	3.1206478
+saxophone	phrase	pitch cents	bricks-4	2	7.3670957	6.3295365	8.404655
+saxophone	repeat	brightness dB	bricks-10	1	2.2756453	2.2756453	2.2756453
+saxophone	repeat	pitch cents	bricks-10	1	3.99282	3.99282	3.99282
+saxophone	repeat	brightness dB	bricks-4	2	1.0159564	0.9605918	1.071321
+saxophone	repeat	pitch cents	bricks-4	2	4.1640763	4.1436897	4.184463
+saxophone	soft	0 ms	iowa	55	0.1085492	0.0751273	0.2070921
+saxophone	soft	15 ms	iowa	55	0.1395465	0.065209	0.2340208
+saxophone	soft	35 ms	iowa	55	0.1923069	0.0618085	0.4836706
+saxophone	soft	65 ms	iowa	55	0.3295493	0.0904539	0.8591452
+saxophone	soft	110 ms	iowa	55	0.582007	0.1011563	0.9594772
+saxophone	soft	170 ms	iowa	55	0.8103942	0.1473323	0.9707437
+saxophone	soft	250 ms	iowa	55	0.8393876	0.4031053	0.9822488
+saxophone	soft	350 ms	iowa	55	0.8615427	0.5047333	0.9660466
+saxophone	soft	0 ms	tiny	31	0.1280507	0.1024908	0.2713406
+saxophone	soft	15 ms	tiny	31	0.1635394	0.1258629	0.3138167
+saxophone	soft	35 ms	tiny	31	0.2189155	0.1685192	0.3661362
+saxophone	soft	65 ms	tiny	31	0.3211426	0.2170456	0.476135
+saxophone	soft	110 ms	tiny	31	0.4393628	0.2758946	0.7463787
+saxophone	soft	170 ms	tiny	31	0.6440278	0.3818089	0.9123448
+saxophone	soft	250 ms	tiny	31	0.8005737	0.5869907	0.9675039
+saxophone	soft	350 ms	tiny	31	0.9569077	0.9115206	0.9905178
+trombone	held	level dB	iowa	8	3.5327018	2.3057214	4.3158012
+trombone	held	colour dB	iowa	8	4.0341448	2.9562727	6.9248626
+trombone	held	level dB	tiny	8	1.3184342	0.474932	1.8527264
+trombone	held	colour dB	tiny	8	1.9313801	0.9897221	2.8379967
+trombone	phrase	brightness dB	bricks-3	7	3.0672104	2.7834293	3.9635126
+trombone	phrase	pitch cents	bricks-3	7	14.0059382	10.9040713	18.9288675
+trombone	tremble	brightness dB 0.7–3 Hz	iowa	58	0.1292629	0.063457	0.38574
+trombone	tremble	brightness dB 3–8 Hz	iowa	58	0.0818554	0.0361973	0.2695236
+trombone	tremble	brightness dB 8–18 Hz	iowa	58	0.0633833	0.0268373	0.1557123
+trombone	tremble	brightness dB 18–40 Hz	iowa	58	0.0424514	0.0199074	0.0833078
+trombone	tremble	pitch cents 0.7–3 Hz	iowa	58	1.0774748	0.4138426	2.1857792
+trombone	tremble	pitch cents 3–8 Hz	iowa	58	0.6859579	0.367522	1.3836833
+trombone	tremble	pitch cents 8–18 Hz	iowa	58	0.5001252	0.2965635	0.8911458
+trombone	tremble	pitch cents 18–40 Hz	iowa	58	0.4405182	0.1789883	1.1362221
+trombone	tremble	brightness dB 0.7–3 Hz	tiny	58	0.2086679	0.0504814	0.7370683
+trombone	tremble	brightness dB 3–8 Hz	tiny	58	0.0779455	0.0256027	0.2552536
+trombone	tremble	brightness dB 8–18 Hz	tiny	58	0.0408341	0.0224859	0.1572795
+trombone	tremble	brightness dB 18–40 Hz	tiny	58	0.0363094	0.0152986	0.117101
+trombone	tremble	pitch cents 0.7–3 Hz	tiny	58	1.0159505	0.3573913	2.2646056
+trombone	tremble	pitch cents 3–8 Hz	tiny	58	0.4353012	0.1891745	0.7534215
+trombone	tremble	pitch cents 8–18 Hz	tiny	58	0.2675256	0.1395587	0.6895916
+trombone	tremble	pitch cents 18–40 Hz	tiny	58	0.262856	0.1282281	0.6513108
+trumpet	held	level dB	iowa	210	1.607486	0.664255	4.8090518
+trumpet	held	colour dB	iowa	210	2.0131573	0.4603606	12.9426992
+trumpet	held	level dB	tiny	53	1.8044461	0.7653212	4.2809215
+trumpet	held	colour dB	tiny	53	3.5612395	0.9100609	10.3864115
+trumpet	phrase	brightness dB	bricks-1	16	3.4580931	2.0579923	5.4020966
+trumpet	phrase	pitch cents	bricks-1	16	6.8310824	5.6814828	10.0148848
+trumpet	repeat	brightness dB	bricks-1	3	1.1207611	0.9001411	1.3019736
+trumpet	repeat	pitch cents	bricks-1	3	2.6752396	2.0407546	9.6351409
+trumpet	tremble	brightness dB 0.7–3 Hz	iowa	210	0.1722409	0.0533288	0.6112503
+trumpet	tremble	brightness dB 3–8 Hz	iowa	210	0.1672202	0.0290409	0.7049861
+trumpet	tremble	brightness dB 8–18 Hz	iowa	210	0.0813467	0.0254654	0.2433674
+trumpet	tremble	brightness dB 18–40 Hz	iowa	210	0.0338481	0.0177508	0.0759596
+trumpet	tremble	pitch cents 0.7–3 Hz	iowa	210	1.3068562	0.4627397	3.247149
+trumpet	tremble	pitch cents 3–8 Hz	iowa	210	1.8742462	0.3632877	5.3213102
+trumpet	tremble	pitch cents 8–18 Hz	iowa	210	0.6304671	0.2795836	1.285527
+trumpet	tremble	pitch cents 18–40 Hz	iowa	210	0.2685754	0.1380773	0.5374791
+trumpet	tremble	brightness dB 0.7–3 Hz	tiny	52	0.3432516	0.1176982	1.0277952
+trumpet	tremble	brightness dB 3–8 Hz	tiny	52	0.1530106	0.0558582	0.4071622
+trumpet	tremble	brightness dB 8–18 Hz	tiny	52	0.1054735	0.0453338	0.2334845
+trumpet	tremble	brightness dB 18–40 Hz	tiny	52	0.0534501	0.0262505	0.14898
+trumpet	tremble	pitch cents 0.7–3 Hz	tiny	52	1.5450738	0.5317848	3.4332556
+trumpet	tremble	pitch cents 3–8 Hz	tiny	52	0.6868473	0.2758686	1.615156
+trumpet	tremble	pitch cents 8–18 Hz	tiny	52	0.4916281	0.2025813	0.9589972
+trumpet	tremble	pitch cents 18–40 Hz	tiny	52	0.239335	0.1309694	0.5362732
+tuba	held	level dB	tiny	2	1.5950507	1.58397	1.6061313
+tuba	held	colour dB	tiny	2	3.2623783	2.0516042	4.4731524
+tuba	held	level dB	vsco	2	4.4829985	3.3150102	5.6509869
+tuba	held	colour dB	vsco	2	14.5776609	13.7362325	15.4190892
+tuba	phrase	brightness dB	bricks-3	8	2.6180085	2.3080918	2.938984
+tuba	phrase	pitch cents	bricks-3	8	21.9833601	15.2753242	26.3844152
+tuba	tremble	brightness dB 0.7–3 Hz	iowa	2	0.2566745	0.2036449	0.3097042
+tuba	tremble	brightness dB 3–8 Hz	iowa	2	0.3249951	0.3185077	0.3314824
+tuba	tremble	brightness dB 8–18 Hz	iowa	2	0.0939285	0.0856439	0.1022131
+tuba	tremble	brightness dB 18–40 Hz	iowa	2	0.0693406	0.0374332	0.1012481
+tuba	tremble	pitch cents 0.7–3 Hz	iowa	2	1.2879071	1.2144212	1.3613931
+tuba	tremble	pitch cents 3–8 Hz	iowa	2	0.5817613	0.4682952	0.6952274
+tuba	tremble	pitch cents 8–18 Hz	iowa	2	0.3368354	0.30173	0.3719409
+tuba	tremble	pitch cents 18–40 Hz	iowa	2	0.510558	0.5018492	0.5192667
+tuba	tremble	brightness dB 0.7–3 Hz	tiny	5	0.6841645	0.4952009	0.8183163
+tuba	tremble	brightness dB 3–8 Hz	tiny	5	0.2611245	0.0423364	0.9989771
+tuba	tremble	brightness dB 8–18 Hz	tiny	5	0.263789	0.0914119	0.9739775
+tuba	tremble	brightness dB 18–40 Hz	tiny	5	0.1494386	0.0577755	0.213657
+tuba	tremble	pitch cents 0.7–3 Hz	tiny	5	1.2989062	0.737471	1.7602927
+tuba	tremble	pitch cents 3–8 Hz	tiny	5	0.6294672	0.2062517	2.6568941
+tuba	tremble	pitch cents 8–18 Hz	tiny	5	1.6887178	0.3623726	3.6125252
+tuba	tremble	pitch cents 18–40 Hz	tiny	5	0.7571837	0.613833	1.3463921
+tuba	tremble	brightness dB 0.7–3 Hz	vsco	3	2.3073377	0.6790462	2.4242346
+tuba	tremble	brightness dB 3–8 Hz	vsco	3	0.7171094	0.6291498	1.3518254
+tuba	tremble	brightness dB 8–18 Hz	vsco	3	0.8928961	0.3473407	1.1351144
+tuba	tremble	brightness dB 18–40 Hz	vsco	3	0.8400568	0.5781799	1.0356711
+tuba	tremble	pitch cents 0.7–3 Hz	vsco	3	1.138568	0.6113101	1.7882521
+tuba	tremble	pitch cents 3–8 Hz	vsco	3	2.0443086	0.8444696	2.8530212
+tuba	tremble	pitch cents 8–18 Hz	vsco	3	3.2683691	1.284864	4.321772
+tuba	tremble	pitch cents 18–40 Hz	vsco	3	3.8917319	2.8940914	7.0421759
+upright piano	stroke	level dB	vsco	37	0.4609784	0.0760828	2.0003708
+upright piano	stroke	0–40 ms dB	vsco	37	2.9364984	1.1362094	8.7204541
+upright piano	stroke	40–300 ms dB	vsco	37	3.1203201	0.8109066	7.0298781
+viola	bow	45 ms deficit dB	iowa	3	12.4370625	10.64864	24.1048438
+viola	bow	60 ms deficit dB	iowa	3	13.6658998	10.1446934	16.1087377
+viola	bow	100 ms deficit dB	iowa	3	3.7101593	2.2071241	8.5883048
+viola	bow	160 ms deficit dB	iowa	3	2.5206793	0.51726	20.1824951
+viola	bow	45 ms deficit dB	tiny	163	8.8867106	3.8145805	20.7765462
+viola	bow	60 ms deficit dB	tiny	163	7.5715636	2.3240523	19.4732674
+viola	bow	100 ms deficit dB	tiny	163	5.4338368	1.4553954	15.6798359
+viola	bow	160 ms deficit dB	tiny	163	4.1605433	1.5300772	12.9276768
+viola	firm	0 ms	tiny	104	0.1963844	0.1180154	0.3467423
+viola	firm	15 ms	tiny	104	0.3137656	0.1482125	0.524506
+viola	firm	35 ms	tiny	104	0.4271065	0.1942112	0.6775666
+viola	firm	65 ms	tiny	104	0.5394768	0.3035951	0.8440693
+viola	firm	110 ms	tiny	104	0.5960964	0.4349054	0.7984309
+viola	firm	170 ms	tiny	104	0.6752273	0.511725	0.8241406
+viola	firm	250 ms	tiny	104	0.837829	0.5387965	0.9714523
+viola	firm	350 ms	tiny	104	0.9193642	0.7306431	0.9705091
+viola	partials	H1–3 dB	iowa	2	5.8909993	5.8770189	5.9049797
+viola	partials	H4–7 dB	iowa	2	5.8294337	5.410676	6.2481915
+viola	partials	H8–12 dB	iowa	2	6.5693754	4.7496448	8.3891059
+viola	partials	H1–3 dB	tiny	163	4.3204936	2.6394604	7.1213264
+viola	partials	H4–7 dB	tiny	163	6.0232699	3.3600934	11.1696839
+viola	partials	H8–12 dB	tiny	163	9.2324016	5.0438245	14.2590345
+viola	soft	0 ms	iowa	3	0.2589218	0.154625	0.4580006
+viola	soft	15 ms	iowa	3	0.3321524	0.1670595	0.4226576
+viola	soft	35 ms	iowa	3	0.2711247	0.1275453	0.2852998
+viola	soft	65 ms	iowa	3	0.297644	0.1663518	0.3381624
+viola	soft	110 ms	iowa	3	0.8494323	0.1765972	0.937369
+viola	soft	170 ms	iowa	3	0.2002286	0.1920755	0.7588678
+viola	soft	250 ms	iowa	3	0.1780384	0.1652404	0.2832832
+viola	soft	350 ms	iowa	3	0.2448415	0.2368013	0.2780652
+viola	soft	0 ms	tiny	59	0.1435921	0.1015706	0.2402458
+viola	soft	15 ms	tiny	59	0.1803687	0.0956815	0.3659048
+viola	soft	35 ms	tiny	59	0.254836	0.1063026	0.5783554
+viola	soft	65 ms	tiny	59	0.3058741	0.1110352	0.7326104
+viola	soft	110 ms	tiny	59	0.3991997	0.1502268	0.7203364
+viola	soft	170 ms	tiny	59	0.5562715	0.2632691	0.8349573
+viola	soft	250 ms	tiny	59	0.7728388	0.4111382	0.9205417
+viola	soft	350 ms	tiny	59	0.9287435	0.8031322	0.9780078
+violin	bow	45 ms deficit dB	iowa	176	7.7877507	1.6504044	22.608883
+violin	bow	60 ms deficit dB	iowa	176	6.9990798	1.3045565	20.2702344
+violin	bow	100 ms deficit dB	iowa	176	5.2814817	0.9060379	16.3881973
+violin	bow	160 ms deficit dB	iowa	176	3.8427572	0.4512896	13.5151161
+violin	bow	45 ms deficit dB	tiny	209	10.0635999	3.0666171	18.2917834
+violin	bow	60 ms deficit dB	tiny	209	8.504383	2.4514998	16.2414126
+violin	bow	100 ms deficit dB	tiny	209	5.7271584	1.8834018	12.2109196
+violin	bow	160 ms deficit dB	tiny	209	4.072342	1.0776084	8.2966289
+violin	firm	0 ms	iowa	101	0.2575018	0.1079693	0.5220918
+violin	firm	15 ms	iowa	101	0.3784532	0.1308756	0.6823936
+violin	firm	35 ms	iowa	101	0.4373718	0.160931	0.7923484
+violin	firm	65 ms	iowa	101	0.5390301	0.1950027	0.871947
+violin	firm	110 ms	iowa	101	0.6222688	0.3703193	0.9181598
+violin	firm	170 ms	iowa	101	0.7089734	0.4069894	0.9248773
+violin	firm	250 ms	iowa	101	0.7261172	0.4759292	0.9194419
+violin	firm	350 ms	iowa	101	0.8610625	0.4306999	0.968692
+violin	firm	0 ms	tiny	127	0.1964159	0.1305578	0.3823658
+violin	firm	15 ms	tiny	127	0.291114	0.162453	0.5520442
+violin	firm	35 ms	tiny	127	0.3828139	0.2082921	0.7293399
+violin	firm	65 ms	tiny	127	0.4846862	0.2581196	0.8068535
+violin	firm	110 ms	tiny	127	0.594676	0.3703142	0.8808458
+violin	firm	170 ms	tiny	127	0.6470839	0.4925388	0.8879512
+violin	firm	250 ms	tiny	127	0.7967594	0.6165946	0.9507781
+violin	firm	350 ms	tiny	127	0.943381	0.7607577	0.9887979
+violin	partials	H1–3 dB	iowa	92	4.6742451	1.6986927	11.5505785
+violin	partials	H4–7 dB	iowa	92	7.4348529	2.6829877	20.6829352
+violin	partials	H8–12 dB	iowa	92	10.5821153	3.7083522	21.8071985
+violin	partials	H1–3 dB	tiny	197	5.212597	2.8766178	8.2235388
+violin	partials	H4–7 dB	tiny	197	7.1720577	4.0901363	14.205838
+violin	partials	H8–12 dB	tiny	197	10.234637	5.2834356	16.1217973
+violin	soft	0 ms	iowa	74	0.2575007	0.0980012	0.5673376
+violin	soft	15 ms	iowa	74	0.3257817	0.0894666	0.788855
+violin	soft	35 ms	iowa	74	0.3865678	0.1283496	0.8404146
+violin	soft	65 ms	iowa	74	0.382608	0.1487165	0.9263554
+violin	soft	110 ms	iowa	74	0.4650461	0.1646862	0.8434323
+violin	soft	170 ms	iowa	74	0.5155637	0.1497338	0.8620515
+violin	soft	250 ms	iowa	74	0.5802765	0.2276342	0.910937
+violin	soft	350 ms	iowa	74	0.56136	0.1683241	0.9363228
+violin	soft	0 ms	tiny	82	0.1536203	0.1037062	0.2887721
+violin	soft	15 ms	tiny	82	0.2092295	0.0948286	0.3764192
+violin	soft	35 ms	tiny	82	0.2780007	0.1282133	0.4785865
+violin	soft	65 ms	tiny	82	0.3610616	0.1400613	0.6008962
+violin	soft	110 ms	tiny	82	0.4847402	0.2238393	0.7710997
+violin	soft	170 ms	tiny	82	0.6263798	0.3640827	0.8036633
+violin	soft	250 ms	tiny	82	0.7464959	0.4996488	0.9208245
+violin	soft	350 ms	tiny	82	0.899643	0.6543822	0.9730203
