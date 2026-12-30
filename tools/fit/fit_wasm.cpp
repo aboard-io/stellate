@@ -46,6 +46,7 @@ int s88fit_recording(int note, const float* x, int n) {
     if (note < 0 || size_t(note) >= job.notes.size()) return 0;
     Note& nt = job.notes[size_t(note)];
     nt.ref = features(x, size_t(n), job.sr, nt.f0, scratch, false, true, job.drum);
+    if (job.w.count("phase")) attackSpectrum(x, size_t(n), job.sr, scratch, nt.onset);
     return nt.ref.ok ? 1 : 0;
 }
 const char* s88fit_features(int note) { text = featJson(job.notes[size_t(note)].ref); return text.c_str(); }

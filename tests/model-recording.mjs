@@ -134,12 +134,15 @@ export function measureBands(x, key, drum = false, sr = J.RATE) {
   return { band, cents: 1200 * Math.log2((bestK + off) * sr / pn / f0nom) };
 }
 /** @param {number[]} a @param {number[]} b */
-export function maxBandDiff(a, b) {
+export function maxBandDiff(a, b, recovery = true) {
+  const floorA = Math.max(...a) - 45, floorB = Math.max(...b) - 45;
   let maxDb = 0, band = -1;
   for (const [i, left] of a.entries()) {
     const right = b[i];
     if (right === undefined) throw Error('Missing comparison band');
-    if (Math.max(left, right) <= -60) continue;
+    // A missing or extra audible band still counts. Keep the stricter
+    // absolute floor for implementation parity (docs/FIT.md).
+    if (recovery ? left < floorA && right < floorB : Math.max(left, right) <= -60) continue;
     const d = Math.abs(left - right);
     if (d > maxDb) { maxDb = d; band = i; }
   }

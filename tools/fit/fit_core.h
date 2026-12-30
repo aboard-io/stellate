@@ -67,6 +67,7 @@ struct Note {
     std::map<std::string, double> mask;
     std::map<std::string, GVal> gesture;
     Feat ref;
+    std::vector<double> onset;
     // precomputed per-note weights (reused across candidates)
     double wH = 0, wT = 0, wA = 0, wN = 0, wB = 0, wL = 0, wD = 0;
     bool isFit = true, isHeld = false, isMust = false;
@@ -129,6 +130,7 @@ struct Scratch {
 };
 
 // ---- in-memory audio, job JSON, features, renderer, objective ----------------------------------------------------
+void attackSpectrum(const float* x, size_t len, double sr, Scratch& sc, std::vector<double>& out);
 Audio decodeAudio(const uint8_t* bytes, size_t len);
 std::vector<uint8_t> encodeWav(const std::vector<float>& x, double sr);
 bool parseJobJson(const std::string& jsonText, Job& out, std::string* err = nullptr);
@@ -176,6 +178,10 @@ struct CmaSession {
     // active-note masks: fullFitMask skips held notes; cheapMask skips held + already-good notes
     std::vector<uint8_t> fullFitMask, cheapMask;
     int gensSinceRefresh = 0;
+    // Last pass over whole dial steps for phase-sensitive reed attacks.
+    std::vector<double> polishCentre;
+    int polishIndex = 0;
+    bool polishing() const;
     // pending generation samples
     std::vector<std::vector<double>> X, Z;
     std::vector<Vals> V;

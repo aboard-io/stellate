@@ -91,7 +91,7 @@ const ENTRIES = [
   {"prog":75,"name":"Pan Flute","label":"Pan flute","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Pan pipes, model","sound":"Pan pipes, model","light":"Pan pipes, model","trim":0.2,"tweak":{"velLvl":15},"reason":"Held-out fit score of 15.1. One voice uses 0.75% CPU.","needsHearing":false,"refit":false,"modelPreset":"Pan pipes, model"},
   {"prog":76,"name":"Blown Bottle","label":"Blown bottle","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Blown bottle, model","sound":"Blown bottle, model","light":"Blown bottle, model","trim":16,"tweak":{"velLvl":-45},"reason":"Jet-driven bottle cavity with tuning measured across MIDI 38–76.","needsHearing":true,"hearingKind":"model","refit":false,"modelPreset":"Blown bottle, model"},
   {"prog":77,"name":"Shakuhachi","label":"Shakuhachi","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Shakuhachi, model","sound":"Shakuhachi, model","light":"Shakuhachi, model","trim":14.6,"tweak":{"velLvl":-45},"reason":"Held-out fit score of 8.5. One voice uses 0.64% CPU.","needsHearing":false,"refit":false,"modelPreset":"Shakuhachi, model"},
-  {"prog":78,"name":"Whistle","label":"Whistle","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Whistle, model","sound":"Whistle, model","light":"Whistle, model","trim":6.8,"tweak":{"velLvl":15},"reason":"Lip jet and oral cavity with tuning measured across MIDI 67–105.","needsHearing":false,"refit":false,"modelPreset":"Whistle, model"},
+  {"prog":78,"name":"Whistle","label":"Whistle","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Whistle, model","sound":"Whistle, model","light":"Whistle, model","trim":5.6,"tweak":{"velLvl":-15},"reason":"Lip jet and oral cavity with tuning measured across MIDI 67–105.","needsHearing":false,"refit":false,"modelPreset":"Whistle, model"},
   {"prog":79,"name":"Ocarina","label":"Ocarina","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Ocarina, model","sound":"Ocarina, model","light":"Ocarina, model","trim":2.8,"reason":"Held-out fit score of 32. One voice uses 0.61% CPU.","needsHearing":false,"refit":false,"modelPreset":"Ocarina, model"},
   {"prog":80,"name":"Lead 1 (square)","label":"Square lead","family":"Synth Lead","cat":"Synth","group":"Lead","source":"synth","preset":"GM square lead","sound":"GM square lead","light":"GM square lead","trim":-8,"reason":"Factory synth patch.","needsHearing":true,"hearingKind":"synth","refit":false},
   {"prog":81,"name":"Lead 2 (sawtooth)","label":"Saw lead","family":"Synth Lead","cat":"Synth","group":"Lead","source":"synth","preset":"GM saw lead","sound":"GM saw lead","light":"GM saw lead","trim":-3.1,"reason":"Factory synth patch.","needsHearing":true,"hearingKind":"synth","refit":false},
@@ -173,7 +173,7 @@ function ensureModWheel(p) {
   mods.push({ src: 7, dst: slot === 0 ? "LFO 1 AMOUNT" : "LFO 2 AMOUNT", amt: 100 });
 }
 
-const X = /** @type {any} */ ({
+const X = {
   FAMILIES,
   entries: ENTRIES,
   DRUMS,
@@ -223,7 +223,10 @@ const X = /** @type {any} */ ({
         }
         if (tw?.velLvl) {
           out.mod = Array.isArray(out.mod) ? out.mod : [];
-          out.mod.push({ src: 5, dst: "LEVEL", amt: clamp(tw.velLvl, -100, 100) });
+          // The GM velocity trim replaces the shelf trim, just as gain does.
+          const level = out.mod.find((/** @type {{src:number, dst:string, via?:number}} */ m) => m?.src === 5 && m.dst === "LEVEL" && !m.via);
+          if (level) level.amt = clamp(tw.velLvl, -100, 100);
+          else out.mod.push({ src: 5, dst: "LEVEL", amt: clamp(tw.velLvl, -100, 100) });
         }
         ensureModWheel(out);
         return M && M.patch ? M.patch(out) : out;
@@ -239,7 +242,7 @@ const X = /** @type {any} */ ({
     if (o0.type === "SAMPLE" && typeof o0.sample === "string") {
       if (o0.sample === "GM DRUMS") return 128;
       const m = /^GM (\d{3}) /.exec(o0.sample);
-      if (m) return +m[1] - 1;
+      if (m) return Number(m[1]) - 1;
     }
     const nm = String(patch.name || "").trim().toLowerCase();
     if (!nm) return -1;
@@ -252,7 +255,7 @@ const X = /** @type {any} */ ({
     }
     return -1;
   },
-});
+};
 
 root.S88GmTable = X;
 if (typeof module !== "undefined" && module.exports) module.exports = X;

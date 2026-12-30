@@ -94,7 +94,7 @@ void loadRefs(Job& j) {
         for (size_t i; (i = next++) < j.notes.size();) {
             Note& n = j.notes[i];
             if (n.file.empty()) continue;
-            const std::string cp = j.cache.empty() ? "" : cacheName(j.cache, n.file, n.a, n.b, j.sr, n.f0, j.drum);
+            const std::string cp = j.cache.empty() || j.w.count("phase") ? "" : cacheName(j.cache, n.file, n.a, n.b, j.sr, n.f0, j.drum);
             if (!cp.empty() && loadFeat(cp, n.ref)) continue;
             Audio A;
             {
@@ -108,6 +108,7 @@ void loadRefs(Job& j) {
             const size_t b = std::min(A.x.size(), size_t(n.b * A.sr));
             const size_t lo = std::min(a, b);
             n.ref = features(A.x.data() + lo, b - lo, A.sr, n.f0, sc, false, true, j.drum);
+            if (j.w.count("phase")) attackSpectrum(A.x.data() + lo, b - lo, A.sr, sc, n.onset);
             if (!cp.empty() && n.ref.ok) saveFeat(cp, n.ref);
         }
     };

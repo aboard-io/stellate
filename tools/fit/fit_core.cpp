@@ -849,8 +849,8 @@ void renderOp(const Job& j, const Note& n, const ParamList& P, Scratch& sc, std:
         }
 #endif
     }
-    // Match Engine's track 5 Hz DC blocker (Engine.cpp) and master 120 Hz mono-bass allpass (Master.cpp) on drums.
-    if (j.drum) {
+    // Match Engine's track 5 Hz DC blocker (Engine.cpp) and master 120 Hz mono-bass allpass (Master.cpp) for drums and phase-sensitive attacks.
+    if (j.drum || j.w.count("phase")) {
         const float R = 1.f - float(2.0 * PI * 5.0 / sr);
         float dx1 = 0, dy1 = 0;
         const double w0 = 2.0 * PI * 120.0 / sr, al = s88m::sin(w0) / (2.0 * 0.70710678), a0 = 1.0 + al;
@@ -1062,6 +1062,51 @@ void finish(const Job& j, Score& S, const std::vector<uint8_t>* mask) {
     S.held = wh > 0 ? sh / wh : 0;
 }
 
+// Align the attacks by cross-correlation. The first few cycles carry
+// information about the tongue and the opening that steady bands lose.
+constexpr double attackSeconds = .11, alignSeconds = .02;
+void attackSpectrum(const float* x, size_t len, double sr, Scratch& sc, std::vector<double>& out) {
+    const int N = pow2((attackSeconds + 2 * alignSeconds) * sr);
+    out.assign(size_t(N), 0.);
+    double sum = 0;
+    for (int i = 0; i < int(attackSeconds * sr) && size_t(i) < len; ++i) {
+        const double v = x[i];
+        out[size_t(i)] = v;
+        sum += v * v;
+    }
+    rfft_forward(getPlan(sc, N, sr).rfft, out.data(), 1 / std::sqrt(sum + 1e-30));
+}
+
+static double phaseError(const Note& n, double sr, Scratch& sc) {
+    const auto& r = n.onset;
+    auto& m = sc.fftBuf;
+    const size_t N = r.size();
+    const int span = int(attackSeconds * sr), margin = int(alignSeconds * sr);
+    m.assign(N, 0.);
+    std::copy_n(sc.audio.begin(), std::min(sc.audio.size(), size_t(span + margin)), m.begin());
+    rfft_forward(getPlan(sc, int(N), sr).rfft, m.data(), 1.);
+    m[0] *= r[0];
+    for (size_t i = 1; i + 1 < N; i += 2) {
+        const double a = m[i], b = m[i + 1];
+        m[i] = a * r[i] + b * r[i + 1];
+        m[i + 1] = b * r[i] - a * r[i + 1];
+    }
+    m.back() *= r.back();
+    rfft_backward(getPlan(sc, int(N), sr).rfft, m.data(), 1. / N);
+    const auto power = [&](int i) {
+        const double x = size_t(i) < sc.audio.size() ? sc.audio[size_t(i)] : 0.;
+        return x * x;
+    };
+    double energy = 0, peak = 0;
+    for (int i = 0; i < span - margin; ++i) energy += power(i);
+    for (int d = -margin; d <= margin; ++d) {
+        const double corr = m[d < 0 ? N + d : size_t(d)];
+        peak = std::max(peak, corr / std::sqrt(std::max(0., energy) + 1e-30));
+        energy += power(d + span) - power(d);
+    }
+    return .12 * s88m::log(1. + 100. * std::max(0., 1. - peak * peak));
+}
+
 Parts evalNote(const Job& j, const Vals& v, size_t noteIdx, Scratch& sc, bool cheap, Feat* outFeat) {
     const Note& n = j.notes[noteIdx];
     paramsFor(j, v, noteIdx, sc.params);
@@ -1074,7 +1119,14 @@ Parts evalNote(const Job& j, const Vals& v, size_t noteIdx, Scratch& sc, bool ch
     const bool wantEarly = n.wT > 0 && std::isnan(n.must);
     Feat F = features(sc.audio.data(), sc.audio.size(), j.sr, n.f0, sc, cheap, wantEarly, j.drum);
     if (outFeat) *outFeat = F;
-    return scoreNote(j, n, F, cheap);
+    Parts p = scoreNote(j, n, F, cheap);
+    if (p.ok && !n.onset.empty()) {
+        const double loss = j.w.at("phase") * phaseError(n, j.sr, sc);
+        p.total += loss;
+        // Keep the attack contribution in the browser’s held-out distance too.
+        if (n.wT > 0) p.T += loss / n.wT;
+    }
+    return p;
 }
 
 Score scoreOne(const Job& j, const Vals& v, Scratch& sc, const std::vector<uint8_t>* mask, bool cheap) {
@@ -1153,6 +1205,8 @@ void CmaSession::refreshMasks(const Score& fullRef) {
 
 void CmaSession::init(const Job& j, const Score& s0) {
     job = &j;
+    polishCentre.clear();
+    polishIndex = 0;
     n = int(j.dims.size());
     x0.resize(size_t(n));
     start.resize(size_t(n));
@@ -1196,6 +1250,10 @@ void CmaSession::startRun(const std::vector<double>& m, double sig, int lam, int
     ++runs;
 }
 
+bool CmaSession::polishing() const {
+    return job->w.count("phase") && job->type == OP_WIND && job->maxEvals >= 1000 && evals >= .75 * job->maxEvals;
+}
+
 const std::vector<Vals>& CmaSession::askCheap() {
     X.assign(size_t(lambda), std::vector<double>(size_t(n), 0.0));
     Z.assign(size_t(lambda), std::vector<double>(size_t(n), 0.0));
@@ -1206,6 +1264,45 @@ const std::vector<Vals>& CmaSession::askCheap() {
         for (int i = 0; i < n; ++i)
             for (int q = 0; q < n; ++q) y[size_t(i)] += B[size_t(i * n + q)] * D[size_t(q)] * z[size_t(q)];
         for (int i = 0; i < n; ++i) X[size_t(k)][size_t(i)] = mean[size_t(i)] + sigma * y[size_t(i)];
+        // Use the end of a phase-sensitive fit to check nearby panel settings.
+        // The same continuous control changes can land on either side of a
+        // register break, so try the dial steps around the best as a group.
+        if (polishing() && polishIndex < 61 * 7) {
+            // Pressure and tongue are strongly coupled. Recheck them together
+            // with the throat closed and a flat microphone response.
+            if (polishCentre.empty()) polishCentre = best;
+            const int row = polishIndex / 7;
+            const int pressure = row % 2 ? (row + 1) / 2 : -row / 2;
+            const int tongue = polishIndex % 7 - 3;
+            ++polishIndex;
+            for (size_t i = 0; i < y.size(); ++i) {
+                const Dim& d = job->dims[i];
+                double v = toPhys(d, polishCentre[i]);
+                if (d.param == "op.pos") v += pressure;
+                if (d.param == "op.cons") v += .2 * pressure + tongue;
+                if (d.param == "op.posZ") v = 0;
+                if (d.param.compare(0, 5, "tone.") == 0) v = 64;
+                X[size_t(k)][i] = toUnit(d, std::round(v));
+            }
+        } else if (polishing()) {
+            for (size_t i = 0; i < y.size(); ++i) {
+                const Dim& d = job->dims[i];
+                const double centre = toPhys(d, best[i]);
+                double step = z[i] * (k % 2 ? .4 : 1.);
+                if (d.param == "op.pos") step *= 3.;
+                if (d.param == "op.posZ") step *= 12.;
+                if (d.param == "tone.tilt") step *= 4.;
+                X[size_t(k)][i] = toUnit(d, std::round(centre + step));
+            }
+        } else if (job->w.count("phase") && k % 3 == 0) {
+            for (size_t i = 0; i < y.size(); ++i) {
+                const Dim& d = job->dims[i];
+                if (d.param.compare(0, 3, "op.") != 0) continue;
+                double& x = X[size_t(k)][i];
+                x = toUnit(d, std::round(toPhys(d, x)));
+                y[i] = (x - mean[i]) / sigma;
+            }
+        }
         Z[size_t(k)] = std::move(y);
         V.push_back(decode(X[size_t(k)]));
     }
@@ -1263,6 +1360,10 @@ void CmaSession::tellFull(const std::vector<int>& indices, const std::vector<Sco
         refreshMasks(bestScore);
         gensSinceRefresh = 0;
     }
+    if (polishing()) {
+        finished = evals >= job->maxEvals;
+        return;
+    }
     std::vector<std::pair<double, int>> f(static_cast<size_t>(lambda));
     for (int k = 0; k < lambda; ++k) f[size_t(k)] = { cheapCosts[size_t(k)], k };
     std::sort(f.begin(), f.end());
@@ -1310,7 +1411,7 @@ void CmaSession::tellFull(const std::vector<int>& indices, const std::vector<Sco
     eigen(n, A, B, w);
     for (int i = 0; i < n; ++i) D[size_t(i)] = std::sqrt(w[size_t(i)]);
 
-    const int patience = job->fast ? 10 : 25;
+    const int patience = job->fast && !job->w.count("phase") ? 10 : 25;
     const double spread = f[size_t(std::max(0, mu - 1))].first - f[0].first;
     const bool converged = sigma < 1e-3 * sigmaInit || since >= patience || (gen >= 8 && spread < 1e-3) || gen >= maxGens;
     if (job->maxEvals > 0 && evals >= job->maxEvals) { finished = true; return; }

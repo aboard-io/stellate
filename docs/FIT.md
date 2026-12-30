@@ -504,6 +504,22 @@ scored and never searched on, and the point of the search where they were neares
 notes it hears. The library's own setting is judged as a candidate on those held-out notes (or the fitted notes
 when fewer than three are usable) and wins if the search does not beat it, so the result is never worse than what one began with.
 
+**Wind and brass fits.** Several lip or reed settings can agree on the steady sound of three notes and
+diverge in another register. For Cornett and Shehnai the fitter compares the first 110 ms by normalized
+cross-correlation, allowing 20 ms of timing error either way. For these two voices and Whistle the tilt
+and peak gains can move while their frequencies and width stay fixed. On these three instruments, when
+the recorded levels span less than 10 dB the fitter assumes an even velocity of 96 across registers.
+For Shehnai it also checks whole pressure and tongue steps together in the final quarter of a full search.
+Blown bottle starts with air. The search uses its early harmonics, but the browser leaves them out of the
+displayed distance and held-out comparison so one noisy onset cannot decide the fit.
+
+**Recovery on unseen notes.** Compare the energy in each of 24 third-octave bands as a fraction of that note's total.
+Leave out a band when it is more than 45 dB below the loudest band in both renders, using each render's own peak.
+Exactly 45 dB down still counts. A partial audible in only one render still counts too. This is a practical audibility
+cutoff. In a quiet band, tiny changes in breath noise or spectral leakage can produce a large dB difference against
+the measurement floor. The limits are 1.5 dB in every retained band and 5 cents in pitch. Player and fitter parity
+is a separate check with its original −60 dB activity threshold and 0.5 dB limit.
+
 **How it does.** A guitar with four settings changed, five notes: 5.3 dB from the library's guitar on the note held back, 0.8
 after. On recordings (`../stellate-ref`), five notes each, one held back, beginning from the right instrument (measured before
 the held-out guard kept the library's setting when the search could not beat it):

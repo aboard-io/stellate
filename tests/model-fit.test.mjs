@@ -214,6 +214,16 @@ ok('the search finds a known guitar again, guards held-out notes, and stops when
 
   // Verify non-drum jobs never load s88fit-drums.wasm, and Melodic tom loads it on demand.
   const cor = named('Cornett');
+  const bright = await synth(cor, [60, 64, 67, 72], { pos: 105, posY: 69, posZ: 18, damp: 46, cons: 62, env: { a: 28 } });
+  const guesses = await gp.ask('guess', { samples: bright, rate: R, notes: N.find(bright, R).filter(n => !n.why), names });
+  const choices = J.choices(guesses, catalog);
+  assert.deepEqual(choices.slice(0, 2).map(q => q.model.name).sort(), ['Cornett', 'Trumpet']);
+  assert.ok(choices[0].p < J.SURE, 'ask which brass instrument instead of starting a fit');
+
+  // Exactly 45 dB down counts, on either side, even when the peaks differ.
+  assert.equal(maxBandDiff([-3, -49], [-5, -65]).maxDb, 2);
+  assert.equal(maxBandDiff([-3, -48], [-5, -65]).maxDb, 17);
+  assert.equal(maxBandDiff([-5, -65], [-3, -48]).maxDb, 17);
   await gp.ask('open', { job: J.job(cor, [{ key: 64, level: -10, start: 0, end: 1.1 }], []), recordings: [new Float32Array(R)] });
   assert.equal(drumLoads, 0, 'non-drum job must not load s88fit-drums.wasm');
   let mainLoads = 0;
@@ -250,7 +260,7 @@ ok('the search finds a known guitar again, guards held-out notes, and stops when
       const pVals = Float64Array.from(pJob.dims, d => d.param === 'tone.tilt' ? 76 : d.param === 'tone.peak' ? 53 : d.x0);
       await gp.ask('open', { job: pJob, recordings: [new Float32Array(R)] });
       const yFitP = (await gp.ask('hear', { values: pVals, note: 0 })).audio;
-      const par = maxBandDiff(measureBands(yEngP, k, drum).band, measureBands(yFitP, k, drum).band);
+      const par = maxBandDiff(measureBands(yEngP, k, drum).band, measureBands(yFitP, k, drum).band, false);
       assert.ok(par.maxDb <= 0.5, `${name} k=${k} parity ${par.maxDb.toFixed(3)} dB (b${par.band}) > 0.5 dB`);
 
       const yTruth = await renderEngineNote(truthPatch, k, { vel: 96, dur, tail: 0.32 });
