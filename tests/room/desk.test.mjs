@@ -315,8 +315,19 @@ test('Wing keeps all main, part, motion and preset controls on the same knobs',(
       }
       wing.controls.find(q=>q.label==='Page').perform();
       assert.equal(wing.page,(i+1)%wing.pages.length);
-      if (i===main.pages.length-1)
-        assert.equal(wing.controls.filter(q=>q.command==='insert.lab').length,4);
+      if (i===main.pages.length-1) {
+        const seen=new Set();
+        for (let b=0;b<wing.presetBanks;b++) {
+          const pw=desk.panel(dense,0,i,b).wing;
+          for (const q of pw.controls) assert(q.hit.every(v=>v>=2.6));
+          for (const q of pw.controls.filter(q=>q.command==='insert.lab')) seen.add(q.label);
+        }
+        assert.equal(seen.size,Math.min(100,def.presets.length),type+' presets across console banks');
+        if (wing.presetBanks>1) {
+          wing.controls.find(q=>q.label==='Next presets').perform();
+          assert.equal(wing.presetPage,1);
+        }
+      }
     }
     for (let k=0;k<9+def.count*def.stride;k++) assert(found.has(k),type+' '+k);
     for (let i=0;i<12;i++) assert(found.has(def.sources+i));

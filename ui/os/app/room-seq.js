@@ -421,6 +421,22 @@ A.figureCycles = function* (sq,left,right) {
   }
 };
 
+/** An unedited auto-seated panel mirrors its own track verbatim; omit it from Arrange/Canvas figure overlays.
+ * @param {Song} s
+ * @param {TableState} q
+ * @param {TableThing} o */
+function followsOwn(s, q, o) {
+  const seq = /** @type {{ follow?: boolean, track?: number, dir?: number, start?: number, end?: number } | undefined} */ (o.seq);
+  const t = seq?.track;
+  if (!seq?.follow || t == null || t < 0 || o.transform || !matches(s, o, t)) return false;
+  const tr = s.tracks[t];
+  if (!tr) return false;
+  const ck = clock(s, q, o);
+  return outputsOf(s, q, o.slot) === (1 << t) && !seq.dir && !seq.start && seq.end === 256 &&
+    !ck.stop && !ck.swing && ck.period === M._internal.DIV_STEPS[tr.div ?? 1] &&
+    !leads(q).some((/** @type {readonly unknown[]} */ c) => c[4] !== 'note' && (c[0] === o.slot || c[2] === o.slot));
+}
+
 /** all Room sequencers, clockwork machines, tape loops, piano rolls, and Machine Builder tracks in SONG */
 function project(song) {
   if (!song || !Array.isArray(song.tracks)) return [];
@@ -441,6 +457,7 @@ function project(song) {
       const isRoll = k.roll && !!o.roll;
       const isBall = o.kind === 'ball';
       if (!isSeq && !isClock && !isTape && !isRoll && !isBall && !actuator) continue;
+      if (isSeq && followsOwn(song, q, o)) continue;
       const { cycleSteps, hits, sections, once } = isSeq ? score(song,q,o) : hitsOfThing(song,o,k);
       const boundTrack = isSeq ? (o.seq?.track ?? -1) : (owners.get(o.slot) ?? -1);
       const isPin = PIN_WHEELS.has(o.kind);

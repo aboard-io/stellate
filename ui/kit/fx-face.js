@@ -43,11 +43,11 @@ function sheetOf(x, s) {
     const lab = M().LABS?.[x.type];
     if (lab) {
       const presets=own.presets.map((p,i)=>{
-        const meta=lab.presets[i];
+        const meta=lab.presets[i] || { name: p.name, folder: 'basics', about: '' };
         const slug=p.name.toLowerCase().replaceAll(' ','-');
         const key='labs-'+x.type.toLowerCase()+'-'+slug;
         const title=meta.folder==='basics'?'labs-sound-'+slug:key;
-        return {...p,...meta,mix:lab.mixes[i],
+        return {...p,...meta,mix:lab.mixes[i] ?? lab.mix,
           name:root.S88L10n?.has(title)?msg(title):meta.name,
           about:root.S88L10n?.has(key+'-about')?msg(key+'-about'):meta.about};
       });

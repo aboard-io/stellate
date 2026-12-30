@@ -35,8 +35,8 @@ const legends = {
 /** @param {string} label */
 const short = label => legends[label] || label.replace(/^Interval \d+$/,'Interval').slice(0,9);
 /** @param {string} name */
-const recallName = name => name.length<=12 ? name :
-  name.replace(/ the | a | for /g,' ').replace(/^(.{1,12}) .{1,}$/,'$1').slice(0,12);
+const recallName = name => name.length<=10 ? name :
+  name.replace(/ the | a | for /g,' ').replace(/^(.{1,10}) .{1,}$/,'$1').slice(0,10);
 /** @param {PointerEvent} e @param {(PlainMenuItem & {labIcon?:string,glyph?:string})[]} items */
 const menu = (e,items) => {
   const anchor = W.document.createElement('span');
@@ -44,10 +44,11 @@ const menu = (e,items) => {
     new DOMRect(e?.clientX ?? W.innerWidth/2,e?.clientY ?? W.innerHeight/2,1,1);
   const box = W.S88Plain.menu(anchor,items);
   if (!box) return;
+  const actionItems = items.filter(it => it && typeof it === 'object' && !it.head);
   const buttons = box.querySelectorAll('button');
   buttons.forEach((b,i) => {
     b.style.minHeight='44px';
-    const item = items[i];
+    const item = actionItems[i];
     if (item?.labIcon && W.S88Icons) {
       const ico = W.document.createElement('span');
       ico.className = 'wing-ico';
@@ -230,16 +231,49 @@ function moduleFace(p,w,s,action) {
     p.knob(cx,z,1.93,cap,label,'insert.param',{...args,k},values[k],f.def,
       {legend:short(label),span:9.1,format:v=>value(k,v),step:.0001});
   }
-  if (!page.n) sheet.presets.slice(0,4).forEach((preset,i)=>{
-    const recall={...args,type,p:sheet.params.map(q=>preset.values[q.k]??q.def),
+  if (!page.n) {
+    const allPresets = sheet.presets.slice(0,100);
+    const per = 6, banks = Math.max(1,Math.ceil(allPresets.length/per));
+    const curBank = ((p.presetPage || 0)%banks+banks)%banks;
+    w.presetPage = curBank;
+    w.presetBanks = banks;
+    if (banks>1) w.pageName = 'Presets '+(curBank+1)+'/'+banks;
+    const recallOf = preset => ({...args,type,p:sheet.params.map(q=>preset.values[q.k]??q.def),
       mix:preset.mix,labClock:preset.labClock||[0,0,0,0],
-      ...(kind==='beat' && {rows:preset.rows||[]})};
-    const read=()=>fx.mix===recall.mix && recall.p.every((v,k)=>v===fx.p[k]) &&
+      ...(kind==='beat' && {rows:preset.rows||[]})});
+    const isCurrent = recall => fx.mix===recall.mix && recall.p.every((v,k)=>v===fx.p[k]) &&
       recall.labClock.every((v,k)=>v===(fx.labClock?.[k]||0)) &&
       (!recall.rows || M.rowsOf(fx).every((v,k)=>v===(recall.rows[k]||'')));
-    p.button(x+(i%2?7:-7),-11.5+(i>>1)*10,2,cap,preset.name,'insert.lab',recall,read(),
-      {span:13,legend:recallName(preset.name),read,action:true});
-  });
+    allPresets.slice(curBank*per,(curBank+1)*per).forEach((preset,i)=>{
+      const recall = recallOf(preset);
+      const read = () => isCurrent(recall);
+      p.button(x+10*(i%3-1),-13.6+7.3*(i/3|0),1.72,cap,preset.name,'insert.lab',recall,read(),
+        {span:9.1,legend:recallName(preset.name),read,action:true});
+    });
+    if (banks>1) {
+      action(x-10,1.0,'Prev presets',()=>{w.presetPage=(curBank+banks-1)%banks;w.dirty=true;},
+        {key:'presets.prev',legend:'Prev',span:9.1});
+      action(x+10,1.0,'Next presets',()=>{w.presetPage=(curBank+1)%banks;w.dirty=true;},
+        {key:'presets.next',legend:'Next',span:9.1});
+    }
+    if (allPresets.length) {
+      action(x,1.0,'All presets',(run,_id,e)=>{
+        const list = [];
+        let lastFolder = '';
+        for (const preset of allPresets) {
+          const folder = preset.folder || '';
+          if (folder && folder!==lastFolder) {
+            lastFolder = folder;
+            const folderKey = 'labs-folder-'+folder;
+            list.push({head:W.S88L10n?.has?.(folderKey) ? W.S88L10n.t(folderKey) : folder});
+          }
+          const recall = recallOf(preset);
+          list.push({label:preset.name,on:isCurrent(recall),go:()=>run('insert.lab',recall)});
+        }
+        menu(e,list);
+      },{key:'presets.all',legend:banks>1 ? (curBank+1)+'/'+banks : 'Presets',span:9.1});
+    }
+  }
   p.button(x-10,8.5,1.7,cap,'On','insert.bypass',args,fx.on!==0,{icon:'power',bare:true});
   const power=p.controls.at(-1);
   p.knob(x,8.5,1.93,cap,'Mix','insert.mix',args,fx.mix,mix,{unit:'%',step:1,span:7});
