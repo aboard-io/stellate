@@ -11,7 +11,7 @@ const bytes = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i
 let first = Promise.resolve(); // this visit's own ids are given out from here on: nothing new is made before it
 const info = id => (M.takes || []).find(t => t.id === id);
 
-/** a take's frames, a part at a time: fn(Float32Array interleaved stereo, first frame) */
+/** a take's frames, a part at a time: fn(Float32Array interleaved stereo, first frame) @param {number} id @param {(x: Float32Array, at: number) => void | Promise<void>} fn */
 async function read(id, fn) {
   let t = info(id); if (!t) { await first; await sync(); t = info(id); }
   if (!t) throw new Error('This recording is not here.');
@@ -34,7 +34,7 @@ async function whole(id) { let t = info(id); if (!t) { await first; await sync()
 // ---- what a take says of itself, its attacks and its tempo: found incrementally in parts for long takes, or by worker for short takes
 const listened = new Map();
 const HOP = 128, MAX_HEARD_SECS = 1200, MAX_TEMPO_SECS = 60;
-/** incremental chunked peak/onset/tempo scan: reads one 65,536-frame part at a time into a reusable buffer (never a monolithic Float32Array) */
+/** incremental chunked peak/onset/tempo scan: reads one 65,536-frame part at a time into a reusable buffer (never a monolithic Float32Array) @param {number} id @param {{ rate: number, frames: number }} t @param {number} [sensitivity] */
 async function scanChunked(id, t, sensitivity = 50) {
   const rate = t.rate, nMax = Math.min(t.frames, rate * MAX_HEARD_SECS), nHops = Math.floor(nMax / HOP);
   if (nHops < 1) return { hits: [], tempo: null };
@@ -46,8 +46,9 @@ async function scanChunked(id, t, sensitivity = 50) {
   let tail = new Float32Array(HOP * 5); // previous samples for attack-start refinement across part boundaries
   const hopAt = new Int32Array(nHops); // best sample offset within each hop window
   const hopQuiet = new Float32Array(nHops), hopLoud = new Float32Array(nHops);
-  let a = 0, a2 = 0, b = 0, peak = 1e-9, hop = 0, samplePos = 0, rem = 0, curLo = 0, curMi = 0, curHi = 0;
+  let a = 0, a2 = 0, b = 0, peak = 1e-9, hop = 0, rem = 0, curLo = 0, curMi = 0, curHi = 0;
   let blockIdx = 0;
+  /** @param {number} endLocal @param {Float32Array} buf @param {number} bufBase */
   const pushHop = (endLocal, buf, bufBase) => {
     const pos = hop % rLen;
     ring0[pos] = curLo; ring1[pos] = curMi; ring2[pos] = curHi;
@@ -56,16 +57,17 @@ async function scanChunked(id, t, sensitivity = 50) {
     let sum = 0;
     const rings = [ring0, ring1, ring2], curs = [curLo, curMi, curHi];
     for (let k = 0; k < 3; ++k) {
+      const ring = rings[k], cur = curs[k] ?? 0;
       let was = 0;
-      for (let j = 1; j <= back && j <= hop; ++j) was = Math.max(was, rings[k][(hop - j + rLen) % rLen]);
-      sum += Math.max(0, Math.log10((curs[k] + floor) / (was + floor)));
-      if (!k) low[hop] = Math.sqrt(Math.max(0, curs[k] - was));
+      if (ring) for (let j = 1; j <= back && j <= hop; ++j) was = Math.max(was, ring[(hop - j + rLen) % rLen] ?? 0);
+      sum += Math.max(0, Math.log10((cur + floor) / (was + floor)));
+      if (!k) low[hop] = Math.sqrt(Math.max(0, cur - was));
     }
     all[hop] = sum;
     // Record sample-accurate attack start inside this hop using only the reusable chunk + 5-hop tail.
     const hEnd = endLocal, hStart = hEnd - HOP;
     let quiet = 0, loud = 0;
-    const sampleAt = idx => idx >= 0 ? buf[idx] : tail[tail.length + idx] ?? 0;
+    const sampleAt = (/** @type {number} */ idx) => (idx >= 0 ? buf[idx] : tail[tail.length + idx]) ?? 0;
     for (let i = hStart - HOP * 2; i < hStart; ++i) quiet = Math.max(quiet, Math.abs(sampleAt(i)));
     for (let i = hStart; i < hEnd; ++i) loud = Math.max(loud, Math.abs(sampleAt(i)));
     let at = hStart;
@@ -81,11 +83,12 @@ async function scanChunked(id, t, sensitivity = 50) {
     const frames = Math.min(d.length >> 1, nMax - at);
     if (frames <= 0) return;
     for (let i = 0; i < frames; ++i) {
-      const m = (d[i * 2] + d[i * 2 + 1]) / 2;
-      scratch[i] = Math.abs(m) > 5e-8 ? m : d[i * 2];
+      const l0 = d[i * 2] ?? 0, r0 = d[i * 2 + 1] ?? 0;
+      const m = (l0 + r0) / 2;
+      scratch[i] = Math.abs(m) > 5e-8 ? m : l0;
     }
     for (let i = 0; i < frames && hop < nHops; ++i) {
-      const v = scratch[i];
+      const v = scratch[i] ?? 0;
       a += kLow * (v - a); a2 += kLow * (a - a2); b += kMid * (v - b);
       const mid = b - a2, hi = v - b;
       curLo += a2 * a2; curMi += mid * mid; curHi += hi * hi;
@@ -94,7 +97,6 @@ async function scanChunked(id, t, sensitivity = 50) {
         rem = 0;
         pushHop(i + 1, scratch, at);
       }
-      ++samplePos;
     }
     // Keep the last 5 hops for the next chunk boundary.
     const keep = Math.min(tail.length, frames);
@@ -105,36 +107,41 @@ async function scanChunked(id, t, sensitivity = 50) {
   tail = new Float32Array(0);
   const w = Math.round(0.03 * rate / HOP), wide = Math.round(0.25 * rate / HOP);
   const prefix = new Float64Array(nHops + 1);
-  for (let h = 0; h < nHops; ++h) prefix[h + 1] = prefix[h] + all[h];
-  const scale = 2 ** ((50 - sensitivity) / 25), hits = [];
+  for (let h = 0; h < nHops; ++h) prefix[h + 1] = (prefix[h] ?? 0) + (all[h] ?? 0);
+  const scale = 2 ** ((50 - sensitivity) / 25);
+  /** @type {number[]} */
+  const hits = [];
   for (let h = 0; h < nHops; ++h) {
-    const lo = Math.max(0, h - wide), hi = Math.min(nHops, h + wide), mean = (prefix[hi] - prefix[lo]) / (hi - lo);
-    if (all[h] < 0.35 * scale || all[h] < mean * 2.5 * Math.sqrt(scale)) continue;
+    const ah = all[h] ?? 0;
+    const lo = Math.max(0, h - wide), hi = Math.min(nHops, h + wide), mean = ((prefix[hi] ?? 0) - (prefix[lo] ?? 0)) / (hi - lo);
+    if (ah < 0.35 * scale || ah < mean * 2.5 * Math.sqrt(scale)) continue;
     let top = true;
-    for (let j = Math.max(0, h - w); j <= Math.min(nHops - 1, h + w) && top; ++j)
-      if (all[j] > all[h] || (all[j] === all[h] && j < h)) top = false;
-    if (!top || !(hopLoud[h] > hopQuiet[h])) continue;
-    const hitAt = hopAt[h];
-    if (!hits.length || hitAt - hits[hits.length - 1] > 0.03 * rate) hits.push(hitAt);
+    for (let j = Math.max(0, h - w); j <= Math.min(nHops - 1, h + w) && top; ++j) {
+      const aj = all[j] ?? 0;
+      if (aj > ah || (aj === ah && j < h)) top = false;
+    }
+    if (!top || !((hopLoud[h] ?? 0) > (hopQuiet[h] ?? 0))) continue;
+    const hitAt = hopAt[h] ?? 0;
+    if (!hits.length || hitAt - (hits[hits.length - 1] ?? 0) > 0.03 * rate) hits.push(hitAt);
   }
   const tn = Math.min(nHops, Math.floor(MAX_TEMPO_SECS * rate / HOP)), hz = rate / HOP;
   let tempo = null;
   if (tn >= hz * 1.5 && hits.length >= 4) {
-    let meanAll = 0; for (let h = 0; h < tn; ++h) meanAll += all[h]; meanAll /= tn;
+    let meanAll = 0; for (let h = 0; h < tn; ++h) meanAll += all[h] ?? 0; meanAll /= tn;
     const s = new Float32Array(tn);
     for (let h = 0; h < tn; ++h) {
-      const v = Math.max(0, all[h] - meanAll);
-      if (v > 0) for (let j = -4; j <= 4; ++j) if (h + j >= 0 && h + j < tn) s[h + j] = Math.max(s[h + j], v * (1 - Math.abs(j) / 5));
+      const v = Math.max(0, (all[h] ?? 0) - meanAll);
+      if (v > 0) for (let j = -4; j <= 4; ++j) if (h + j >= 0 && h + j < tn) s[h + j] = Math.max(s[h + j] ?? 0, v * (1 - Math.abs(j) / 5));
     }
-    const ac = lag => { const l0 = Math.floor(lag), f = lag - l0; let acc = 0; for (let h = 0; h + l0 + 1 < tn; ++h) acc += s[h] * (s[h + l0] * (1 - f) + s[h + l0 + 1] * f); return acc / (tn - l0); };
+    const ac = (/** @type {number} */ lag) => { const l0 = Math.floor(lag), f = lag - l0; let acc = 0; for (let h = 0; h + l0 + 1 < tn; ++h) acc += (s[h] ?? 0) * ((s[h + l0] ?? 0) * (1 - f) + (s[h + l0 + 1] ?? 0) * f); return acc / (tn - l0); };
     const zero = ac(0) || 1;
-    const like = bpm0 => { const lag = 60 / bpm0 * hz; let v = 0, k = 0; for (const m of [1, 2, 4]) if (lag * m < tn * 0.6) { v += ac(lag * m); ++k; } return k ? v / k * Math.exp(-0.5 * (Math.log2(bpm0 / 118) / 0.7) ** 2) : 0; };
+    const like = (/** @type {number} */ bpm0) => { const lag = 60 / bpm0 * hz; let v = 0, k = 0; for (const m of [1, 2, 4]) if (lag * m < tn * 0.6) { v += ac(lag * m); ++k; } return k ? v / k * Math.exp(-0.5 * (Math.log2(bpm0 / 118) / 0.7) ** 2) : 0; };
     let first = 0, bpm = 120, sumLike = 0, count = 0;
     for (let bpm0 = 70; bpm0 < 180; bpm0 *= 1.004) { const v = like(bpm0); sumLike += v; ++count; if (v > first) { first = v; bpm = bpm0; } }
     const tempoLen = tn * HOP, tHits = hits.filter(q => q < tempoLen);
-    const settle = bpm0 => {
+    const settle = (/** @type {number} */ bpm0) => {
       let per = 60 / bpm0 * rate, off = 0, top = -1;
-      for (let o = 0; o < per; o += HOP) { let v = 0; for (let pos = o; pos < tempoLen; pos += per) v += s[Math.min(tn - 1, Math.round(pos / HOP))]; if (v > top) { top = v; off = o; } }
+      for (let o = 0; o < per; o += HOP) { let v = 0; for (let pos = o; pos < tempoLen; pos += per) v += s[Math.min(tn - 1, Math.round(pos / HOP))] ?? 0; if (v > top) { top = v; off = o; } }
       for (const tight of [0.18, 0.1, 0.05]) {
         let k0 = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
         for (const hit of tHits) { const k = Math.round((hit - off) / per * 2) / 2, d = hit - off - k * per; if (Math.abs(d) > per * tight) continue; ++k0; sx += k; sy += hit; sxx += k * k; sxy += k * hit; }
@@ -150,8 +157,8 @@ async function scanChunked(id, t, sensitivity = 50) {
       let { per, off } = pick;
       off = ((off % per) + per) % per; if (off > per - 0.02 * rate) off -= per;
       const bar = [0, 0, 0, 0]; let k = 0;
-      for (let pos = off; pos < tempoLen; pos += per, ++k) { const c = Math.round(pos / HOP); let v = 0; for (let j = -3; j <= 5; ++j) if (c + j >= 0 && c + j < tn) v = Math.max(v, low[c + j]); bar[k % 4] += v; }
-      let d = 0; for (let j = 1; j < 4; ++j) if (bar[j] > bar[d] * 1.05) d = j;
+      for (let pos = off; pos < tempoLen; pos += per, ++k) { const c = Math.round(pos / HOP); let v = 0; for (let j = -3; j <= 5; ++j) if (c + j >= 0 && c + j < tn) v = Math.max(v, low[c + j] ?? 0); const bi = k % 4; bar[bi] = (bar[bi] ?? 0) + v; }
+      let d = 0; for (let j = 1; j < 4; ++j) if ((bar[j] ?? 0) > (bar[d] ?? 0) * 1.05) d = j;
       tempo = { bpm: 60 * rate / per, beat: Math.max(0, Math.round(off)), down: Math.max(0, Math.round(off + d * per)), sure: Math.max(0, Math.min(1, (pick.on - 0.4) / 0.6)) * Math.min(1, first / zero * 3 + first / (sumLike / count) / 6) };
     }
   }
@@ -250,31 +257,38 @@ const away = async r => web() && r.frames > LONG ? await web().takePut(r.id, { n
 /** a part of a kept take as it is stored: Float32Array, or Int16Array for one in 16 bits */
 const stored = (id, k) => tx('readonly', (_, p) => p.get([id, k]));
 const shipped = id => root.S88Recordings && root.S88Recordings.of(id);
-/** any sound file's bytes as the browser decodes them, or null. part(k): a part of it, interleaved in stereo, made when it is asked for and released on the last part */
+/** any sound file's bytes as the browser decodes them, or null. part(k): a part of it, interleaved in stereo, made when it is asked for and released on the last part @param {ArrayBuffer} buf @param {number} rate @returns {Promise<{ rate: number, frames: number, mono: boolean, release: () => void, part: (k: number) => Float32Array } | null>} */
 async function decoded(buf, rate) {
+  /** @type {AudioBuffer | null} */
   let a = await new OfflineAudioContext(2, 1, rate).decodeAudioData(buf).catch(() => null); if (!a) return null;
-  let l = a.getChannelData(0), r = a.numberOfChannels > 1 ? a.getChannelData(1) : l;
+  /** @type {Float32Array | null} */
+  let l = a.getChannelData(0);
+  /** @type {Float32Array | null} */
+  let r = a.numberOfChannels > 1 ? a.getChannelData(1) : l;
   // A decoder may duplicate a single channel. Keep any real stereo difference.
-  const frames = a.length, sampleRate = a.sampleRate, mono = l === r || l.every((v, i) => v === r[i]);
+  const frames = a.length, sampleRate = a.sampleRate, mono = l === r || l.every((v, i) => v === r?.[i]);
   const release = () => { l = r = null; a = null; };
   return { rate: sampleRate, frames, mono, release, part(k) {
     const from = k * PART, n = Math.max(0, Math.min(PART, frames - from)), x = new Float32Array(n * 2);
-    if (l && r) for (let i = 0; i < n; ++i) { x[i * 2] = l[from + i]; x[i * 2 + 1] = r[from + i]; }
+    if (l && r) for (let i = 0; i < n; ++i) { x[i * 2] = l[from + i] ?? 0; x[i * 2 + 1] = r[from + i] ?? 0; }
     if (from + n >= frames) release();
     return x;
   } };
 }
-/** stream-chunk a decoded AudioBuffer directly into 65,536-frame parts and release channel references immediately */
+/** stream-chunk a decoded AudioBuffer directly into 65,536-frame parts and release channel references immediately @param {{ name?: string, rate?: number, bpm?: number, pack?: number, mono?: number }} meta @param {AudioBuffer | null} audioBuf */
 async function putDecoded(meta, audioBuf) {
   await first;
   if (!audioBuf || !audioBuf.length) return -1;
   const frames = audioBuf.length, rate = audioBuf.sampleRate;
-  let l = audioBuf.getChannelData(0), r = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : l;
+  /** @type {Float32Array | null} */
+  let l = audioBuf.getChannelData(0);
+  /** @type {Float32Array | null} */
+  let r = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : l;
   const release = () => { l = r = null; audioBuf = null; };
   try {
-    return await put(0, { ...meta, rate }, frames, k => {
+    return await put(0, { ...meta, rate }, frames, (/** @type {number} */ k) => {
       const from = k * PART, n = Math.max(0, Math.min(PART, frames - from)), x = new Float32Array(n * 2);
-      if (l && r) for (let i = 0; i < n; ++i) { x[i * 2] = l[from + i]; x[i * 2 + 1] = r[from + i]; }
+      if (l && r) for (let i = 0; i < n; ++i) { x[i * 2] = l[from + i] ?? 0; x[i * 2 + 1] = r[from + i] ?? 0; }
       if (from + n >= frames) release();
       return x;
     });
@@ -394,7 +408,8 @@ async function fromFile(f) {
     }
   }
   const buf = await f.arrayBuffer();
-  const w = root.S88Clips.readWav(buf); /** @type {{ rate: number, frames: number, part: (k: number) => Float32Array } | null} */
+  const w = root.S88Clips.readWav(buf);
+  /** @type {{ rate: number, frames: number, part: (k: number) => Float32Array, release?: () => void } | null} */
   let s = w && { rate: w.rate, frames: w.data.length / 2, part: k => w.data.slice(k * PART * 2, (k + 1) * PART * 2) };
   if (!s) {
     s = await decoded(buf, M.sampleRate ? M.sampleRate() : 48000);

@@ -17,7 +17,7 @@
 // ids: 'h0'..'h3' the heads, 't0'.. what stands there, any other a guest's. Defines window.S88TapeRoom.
 (function (root) {
 'use strict';
-const Path = root.S88TapePath, TAU = Math.PI * 2, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), mix = (a, b, t) => a + (b - a) * t;
+const Path = root.S88TapePath, TAU = Math.PI * 2, clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), mix = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ t) => a + (b - a) * t;
 const NO_FEET = { floor: [], near: [] };
 const LOW = 2.6, TALL = 5.4; // the tape's lower edge over the table, and how tall it is drawn
 const MOVES = { WEIGHT: 1, MARBLE: 1, CAM: 1, HAMMER: 1, ARM: 1, ROLLER: 1, PINCH: 1, HONEY: 1, STONE: 1 };
@@ -25,17 +25,30 @@ const BALLS = [[0.10, 0.34, 0.85], [0.85, 0.14, 0.08], [0.9, 0.55, 0.06], [0.08,
 const LIGHTS = { PLAY: [1, 0.66, 0.28], RECORD: [1, 0.16, 0.1], ERASE: [0.55, 0.8, 1], LOSS: [0.72, 0.42, 1], OFF: [0.3, 0.3, 0.3] };
 
 // ---------------------------------------------------------------- a little matrix
-const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; ++c) for (let r = 0; r < 4; ++r) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+/** @param {ArrayLike<number>} a @param {ArrayLike<number>} b */
+const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; ++c) for (let r = 0; r < 4; ++r) o[c * 4 + r] = (a[r] ?? 0) * (b[c * 4] ?? 0) + (a[4 + r] ?? 0) * (b[c * 4 + 1] ?? 0) + (a[8 + r] ?? 0) * (b[c * 4 + 2] ?? 0) + (a[12 + r] ?? 0) * (b[c * 4 + 3] ?? 0); return o; };
+/** @param {readonly number[]} a @param {readonly number[]} b */
+const sub = (a, b) => [(a[0] ?? 0) - (b[0] ?? 0), (a[1] ?? 0) - (b[1] ?? 0), (a[2] ?? 0) - (b[2] ?? 0)];
+/** @param {readonly number[]} a @param {readonly number[]} b */
+const cross = (a, b) => [(a[1] ?? 0) * (b[2] ?? 0) - (a[2] ?? 0) * (b[1] ?? 0), (a[2] ?? 0) * (b[0] ?? 0) - (a[0] ?? 0) * (b[2] ?? 0), (a[0] ?? 0) * (b[1] ?? 0) - (a[1] ?? 0) * (b[0] ?? 0)];
+/** @param {readonly number[]} a */
+const unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
+/** @param {readonly number[]} a @param {readonly number[]} b */
+const dot = (a, b) => (a[0] ?? 0) * (b[0] ?? 0) + (a[1] ?? 0) * (b[1] ?? 0) + (a[2] ?? 0) * (b[2] ?? 0);
+/** @param {number} fov @param {number} asp @param {number} n @param {number} f */
 const persp = (fov, asp, n, f) => { const k = 1 / Math.tan(fov / 2), o = new Float32Array(16); o[0] = k / asp; o[5] = k; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; };
+/** @param {number} s @param {number} n @param {number} f */
 const ortho = (s, n, f) => { const o = new Float32Array(16); o[0] = o[5] = 1 / s; o[10] = -2 / (f - n); o[14] = -(f + n) / (f - n); o[15] = 1; return o; };
-const lookAt = (e, t, up) => { const z = unit(sub(e, t)), x = unit(cross(up, z)), y = cross(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]); };
-/** put at x, y, z, turned about the upright by a, tipped by b (about the way it faces), each side by sx, sy, sz */
+/** @param {readonly number[]} e @param {readonly number[]} t @param {readonly number[]} up */
+const lookAt = (e, t, up) => { const z = unit(sub(e, t)), x = unit(cross(up, z)), y = cross(z, x); return new Float32Array([x[0] ?? 0, y[0] ?? 0, z[0] ?? 0, 0, x[1] ?? 0, y[1] ?? 0, z[1] ?? 0, 0, x[2] ?? 0, y[2] ?? 0, z[2] ?? 0, 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]); };
+/** put at x, y, z, turned about the upright by a, tipped by b (about the way it faces), each side by sx, sy, sz @param {number} x @param {number} y @param {number} z */
 const place = (x, y, z, a = 0, sx = 1, sy = 1, sz = 1) => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c * sx, 0, s * sx, 0, 0, sy, 0, 0, -s * sz, 0, c * sz, 0, x, y, z, 1]); };
 
 // ---------------------------------------------------------------- shapes: position, normal, uv
+/** @returns {{ v: number[], i: number[] }} */
 const shape = () => ({ v: [], i: [] });
-const push = (m, p, n, u = 0, w = 0) => { m.v.push(p[0], p[1], p[2], n[0], n[1], n[2], u, w); return m.v.length / 8 - 1; };
+/** @param {{ v: number[], i: number[] }} m @param {readonly number[]} p @param {readonly number[]} n */
+const push = (m, p, n, u = 0, w = 0) => { m.v.push(p[0] ?? 0, p[1] ?? 0, p[2] ?? 0, n[0] ?? 0, n[1] ?? 0, n[2] ?? 0, u, w); return m.v.length / 8 - 1; };
 /** a turned thing: rings of [radius, height], its corners kept sharp */
 function lathe(rings, seg = 48) {
   const m = shape();
@@ -62,8 +75,12 @@ function tube(pts, r, seg = 18) {
   for (const [k, s] of [[0, -1], [n - 1, 1]]) { const t = unit(sub(pts[Math.min(n - 1, k + 1)], pts[Math.max(0, k - 1)])).map(v => v * s), c = push(m, pts[k], t, k ? 1 : 0, 0), at = m.v.length / 8; for (let i = 0; i <= seg; ++i) { const o = (k * (seg + 1) + i) * 8; push(m, m.v.slice(o, o + 3), t, k ? 1 : 0, 0); } for (let i = 0; i < seg; ++i) m.i.push(c, at + i, at + i + 1); }
   return m;
 }
-const fract = x => x - Math.floor(x), hash = (x, y) => fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
-const noise = (x, y, wrap) => { const X = Math.floor(x), Y = Math.floor(y), f = x - X, g = y - Y, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (i, j) => hash(wrap ? ((i % wrap) + wrap) % wrap : i, j); return mix(mix(h(X, Y), h(X + 1, Y), u), mix(h(X, Y + 1), h(X + 1, Y + 1), u), v); };
+/** @param {number} x */
+const fract = x => x - Math.floor(x);
+/** @param {number} x @param {number} y */
+const hash = (x, y) => fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
+/** @param {number} x @param {number} y @param {number} [wrap] */
+const noise = (x, y, wrap) => { const X = Math.floor(x), Y = Math.floor(y), f = x - X, g = y - Y, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (/** @type {number} */ i, /** @type {number} */ j) => hash(wrap ? ((i % wrap) + wrap) % wrap : i, j); return mix(mix(h(X, Y), h(X + 1, Y), u), mix(h(X, Y + 1), h(X + 1, Y + 1), u), v); };
 // the faces of what is no tree: its height at an angle (0..1) and a height, from what the engine knows of it (h)
 const MADE = {
   SANDPAPER: (a, b, h) => h * 0.5 + 0.5 * hash(Math.floor(a * 512), Math.floor(b * 10)), STONE: (a, b, h) => h * 2 + 0.3 * noise(a * 7, b * 0.5, 7) + 0.12 * noise(a * 40, b * 3, 40), GLASS: () => 0.5, FELT: (a, b, h) => h * 0.5 + 0.6 * noise(a * 170, b * 9, 170),
@@ -275,21 +292,34 @@ const isPhone = () => {
   try {
     if (typeof root.matchMedia === 'function' && root.matchMedia('(pointer: coarse)').matches) return true;
   } catch { /* ignore */ }
-  const dm = root.navigator && /** @type {any} */ (root.navigator).deviceMemory;
+  const nav = root.navigator;
+  const dm = nav && 'deviceMemory' in nav ? nav.deviceMemory : undefined;
   return typeof dm === 'number' && dm < 4;
 };
+/** @param {boolean} phone */
 const dprCapFor = phone => (phone ? 2 : 3);
+/** @param {boolean} phone */
 const shadowSizeFor = phone => (phone ? 1024 : 2048);
+/** @param {readonly RoomDrawRow[] | null | undefined} list @param {{ slot?: number | null } | null | undefined} q @param {number | null} [targetSlot] */
 function cutawaySolids(list, q, targetSlot = null) {
   if (!q || !list?.length) return [];
   const slot = q.slot ?? targetSlot;
+  /** @param {RoomDrawRow} row */
+  const metaOf = row => {
+    const v = row[6];
+    if (!v || typeof v !== 'object') return null;
+    return {
+      one: 'one' in v && typeof v.one === 'number' ? v.one : undefined,
+      kind: 'kind' in v && typeof v.kind === 'string' ? v.kind : undefined,
+    };
+  };
   if (slot != null && slot >= 0) {
-    const exact = list.filter(row => row[6]?.one === slot && row[6]?.kind === 'piano');
+    const exact = list.filter(row => { const m = metaOf(row); return m?.one === slot && m?.kind === 'piano'; });
     if (exact.length) return exact;
-    const bySlot = list.filter(row => row[6]?.one === slot && row[6]?.kind !== 'room-player');
+    const bySlot = list.filter(row => { const m = metaOf(row); return m?.one === slot && m?.kind !== 'room-player'; });
     if (bySlot.length) return bySlot;
   }
-  const pianos = list.filter(row => row[6]?.kind === 'piano');
+  const pianos = list.filter(row => metaOf(row)?.kind === 'piano');
   if (pianos.length) return pianos;
   return list;
 }
@@ -301,13 +331,17 @@ function make(canvas) {
   Batch.count(gl); let batch, hudBatch, cutawayBatch = null; const mesh = m => batch.mesh(m);
   const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, HEAD + s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.linkProgram(p); const at = {}; return { p, u: n => (n in at ? at[n] : (at[n] = gl.getUniformLocation(p, n))) }; };
   const phone = isPhone(), SIZE = shadowSizeFor(phone), DPR_CAP = dprCapFor(phone);
-  let P, meshes, headMeshes, tapeVao, tapeBuf, tapeN = 0, lineVao, lineBuf, lineN = 0, mapTex, closeTex, shadeTex = null, shadeFb = null, spotVao, spotBuf, none, spotMade = 0, seen, footVao, footBuf, dimVao;
+  /** @type {WebGLTexture | null} */
+  let shadeTex = null;
+  /** @type {WebGLFramebuffer | null} */
+  let shadeFb = null;
+  let P, meshes, headMeshes, tapeVao, tapeBuf, tapeN = 0, lineVao, lineBuf, lineN = 0, mapTex, closeTex, spotVao, spotBuf, none, spotMade = 0, seen, footVao, footBuf, dimVao;
   const drawn = m => { const vao = gl.createVertexArray(), b = gl.createBuffer(), e = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, o); });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: m.i.length, drop() { gl.deleteVertexArray(vao); gl.deleteBuffer(b); gl.deleteBuffer(e); } }; };
   const texture = (w, h, fmt, type, inner, data, wrap, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   const BINS = 1024, whole = new Uint8Array(BINS * 8);
-  /** @type {TapeRoomInternalState & { focusId: string, focusSel: string, locked: boolean, fades: Map<string, { who: number, alpha: number }>, hideList: Float32Array, hideN: number }} */
-  const S = { focusId: '', focusSel: '', locked: false, fades: new Map(), hideList: new Float32Array(16), hideN: 0, table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50, hidden: new Set() };
+  /** @type {TapeRoomInternalState & { focusId: string, focusSel: string, locked: boolean, windowTarget: number | null, fades: Map<string, { who: number, alpha: number }>, hideList: Float32Array, hideN: number }} */
+  const S = { focusId: '', focusSel: '', locked: false, windowTarget: null, fades: new Map(), hideList: new Float32Array(16), hideN: 0, table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50, hidden: new Set() };
   const barks = {}, logs = new Map(), pictures = new Set();
   /** a canvas as a picture that lies on a solid thing (material PRINT, solids[5]): { tex (null when the room was made anew: ask again), again(canvas), drop() } */
   const picture = c => {
@@ -1295,8 +1329,8 @@ function make(canvas) {
       const { from, dir } = sight(x, y, g), far = Math.max(LEAST / 2, dot(q, f.dir) * g.d / v.d), eye = p.map((a, i) => a - dir[i] * far); look({ ...g, x: eye[0] - from[0], h: eye[1] - from[1], y: eye[2] - from[2] }, true);
     },
     /** a second look, or null: { rect: [left, top, wide, high] px of the canvas, at: [x, y, how high], yaw, pitch, wide: cm across, slot? } */
-    window: q => { S.window = q; if (!q) dropCutaway(); },
-    windowTarget: slot => { S.windowTarget = slot != null && slot >= 0 ? slot : null; },
+    window: (/** @type {{ rect: [number, number, number, number], at: TableVec3, yaw: number, pitch: number, wide: number, slot?: number } | null} */ q) => { S.window = q; if (!q) dropCutaway(); },
+    windowTarget: (/** @type {number | null | undefined} */ slot) => { S.windowTarget = slot != null && slot >= 0 ? slot : null; },
     shadowSize: SIZE,
     dprCap: DPR_CAP,
     releaseTransient: dropTransient,
