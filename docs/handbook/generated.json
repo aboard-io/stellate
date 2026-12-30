@@ -19,6 +19,9 @@
       "docs/INSTRUMENT-COVERAGE.md",
       "docs/SCORE-CREDITS.md"
     ],
+    "tools/sound-sources.mjs": [
+      "docs/SOUND-SOURCES.md"
+    ],
     "tools/manual/format.mjs": [
       "ui/docs/song-format.md"
     ],
