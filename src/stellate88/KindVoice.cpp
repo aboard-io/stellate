@@ -576,6 +576,15 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
         perform(c,o,rt.performer,hasBellows(o)&&patchOf(v).player>0&&v.gesture.slot>=0?windOf(v.t,now):Chest{},v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
     }
+    // Only the direct kettle-drum preset, never the standalone KETTLE operator.
+    // Vary a new blow, not a bend or a slur that retunes the same head.
+    // Velocity and strike radius are judgments (docs/STRUCK.md).
+    if (o.type == OP_BUILT && o.wave == 9 && patchOf(v).source == PatchVoice::Source::Direct) {
+        touch::Dice hand(c.who);
+        const float range = float(std::min(1., 220 / c.hz));
+        c.vel = kind::clip(c.vel + .08f * range * hand.bi(), 0, 1);
+        c.posY = kind::clip(c.posY + .012f * range * hand.throw_(), 0, 1);
+    }
     spread(c, o, unisonOf(o), 0);
     if (o.type == OP_HAND) c.laid = drumsOf(v, int(&s - v.ops), now);
     if (v.layer < 0 && !c.drum && c.track >= 0) { c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops]; c.hand->taken = false; }

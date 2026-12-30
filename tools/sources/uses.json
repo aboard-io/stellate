@@ -6965,22 +6965,22 @@
    "id": "spl-kettle-drum",
    "group": "SPL",
    "name": "kettle-drum",
-   "learned": "Stroke modes, damping and noise. ",
-   "tool": "tools/pluck/drumfit.py, table.py",
+   "learned": "BUILT kettle with mallet and membrane. Velocity and strike position vary by judgment. The head rings freely after key-up.",
+   "tool": "SPL, KindVoice.cpp",
    "output": [
-    "tools/pluck/fitted/timpani.json",
-    "src/stellate88/StruckTables.h"
+    "ui/spl/instruments/kettle.json",
+    "src/stellate88/BuiltLib.h"
    ],
-   "sources": [
-    "vcsl"
-   ],
+   "sources": [],
    "evidence": [
     "ui/spl/instruments/kettle-drum.spl:1",
-    "tools/pluck/fitted/timpani.json:1",
-    "tools/pluck/skins.py:39"
+    "src/stellate88/ModelVoices.inc:729",
+    "ui/spl/instruments/kettle.spl:6",
+    "src/stellate88/PortNet.h:610",
+    "src/stellate88/KindVoice.cpp:579"
    ],
    "verdict": "clean",
-   "via": "skin-timpani",
+   "via": "spl-kettle",
    "instrument": "ui/spl/instruments/kettle-drum.spl"
   },
   {
@@ -11073,22 +11073,22 @@
    "id": "gm-47",
    "group": "General MIDI",
    "name": "47 Timpani",
-   "learned": "Stroke modes, damping and noise. ",
-   "tool": "tools/pluck/drumfit.py, table.py",
+   "learned": "BUILT kettle with mallet and membrane. Velocity and strike position vary by judgment. The head rings freely after key-up.",
+   "tool": "SPL, KindVoice.cpp",
    "output": [
-    "tools/pluck/fitted/timpani.json",
-    "src/stellate88/StruckTables.h"
+    "ui/spl/instruments/kettle.json",
+    "src/stellate88/BuiltLib.h"
    ],
-   "sources": [
-    "vcsl"
-   ],
+   "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:63",
-    "tools/pluck/fitted/timpani.json:1",
-    "tools/pluck/skins.py:39"
+    "src/stellate88/ModelVoices.inc:729",
+    "ui/spl/instruments/kettle.spl:6",
+    "src/stellate88/PortNet.h:610",
+    "src/stellate88/KindVoice.cpp:579"
    ],
    "verdict": "clean",
-   "via": "skin-timpani",
+   "via": "spl-kettle",
    "preset": "Kettle drum, built"
   },
   {
