@@ -24,3 +24,7 @@ Use `host.check` before enabling a control and `host.whyNot` for a readable expl
 Use `compileSplStudioToAtlas` for a declarative layout. It returns a shell, plugin and tree for [AtlasKit](../atlas-kit/SKILL.md).
 
 In Node, call `await verifySplFile(path)` to run the [SPL verifier](../../tools/spl_verify.mjs). Read `ok`, `diagnostics` and `compile` before using the result. Missing files reject the promise.
+
+## Visual App Builder
+
+Use the App Builder helpers (`loadSdkPalette`, `APP_TEMPLATES`, `blueprintToSpl`, `parseSplApp`, `validateBlueprint`, `blueprintToAppBundle`, and `buildLlmPrompt`) to turn declarative `use "app"` SPL programs into visual forms, standalone AppKit bundles, and LLM co-creation briefs across all 25 Stellate SDK kits.

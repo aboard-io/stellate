@@ -1,0 +1,28 @@
+use "app"
+
+test "app_def builds a declarative app tree"
+  let meta = app_meta("mini-factory", "Mini Factory", "Blend two instruments.", "instrument", "#ff633c", ["app-kit", "instrument-kit", "spl-kit"])
+  let v1 = factory_voice("lead", "Lead Blend", "Grand piano, model", "Bowed glass, sampled", 40, "Bell")
+  let v2 = model_voice("wood", "Wood Bar", "mallet", "bar", "air", 50, 62)
+  let v3 = rack_voice("mod", "Modular", ["VCO", "SVF", "VCA"], ["VCO>SVF", "SVF>VCA"])
+  let fx = [fx_lab("space", "VERBLAB", 35, {decay: 60})]
+  let body = col([
+    card("Sound", row([view_factory("Factory", "lead"), view_lab("Reverb", "VERBLAB")])),
+    ui_slider("blend", "Blend", 0, 100, 1, 40),
+    ui_button("Play", act_play(112))
+  ])
+  let app = app_def(meta, {blend: 40, bpm: 112}, [v1, v2, v3], fx, body, [on_beat(1, act_note("lead", 60, 96))], [])
+  expect app has {kind: "app"}
+  expect app.meta has {id: "mini-factory", title: "Mini Factory"}
+  expect len(app.voices) is 3
+  expect app.fx[0] has {kind: "lab", lab: "VERBLAB"}
+end
+
+test "sdk views and actions return structured specs"
+  expect view_score("Score", "treble", 4) is {kind: "view_score", title: "Score", clef: "treble", bars: 4}
+  expect view_physics("Stage", "drop") is {kind: "view_physics", title: "Stage", scene: "drop"}
+  expect act_export("wav") is {do: "export", format: "wav"}
+  expect on_impact("ball", act_note("wood", 64, 100)) has {on: "impact", source: "ball"}
+  expect tabs_view([tab_item("Main", ui_text("Ready"))]) has {kind: "tabs"}
+  expect grid_view(2, [ui_toggle("mute", "Mute", false)]) has {kind: "grid", cols: 2}
+end

@@ -1,0 +1,22 @@
+{
+  "id": "app-builder",
+  "title": "SPL App Builder",
+  "about": "Build Stellate apps visually with drag and drop over all 25 SDK kits, Instrument Factory, Effect Labs, and SPL.",
+  "entry": "./main.mjs",
+  "shell": "instrument",
+  "color": "#2a7fff",
+  "kits": [
+    "app-kit",
+    "spl-kit",
+    "control-kit",
+    "instrument-kit",
+    "model-kit",
+    "effect-kit",
+    "notation-kit",
+    "physics-kit",
+    "composition-kit",
+    "analysis-kit",
+    "sampling-kit",
+    "publish-kit"
+  ]
+}

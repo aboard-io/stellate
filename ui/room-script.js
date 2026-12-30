@@ -171,7 +171,26 @@ root.S88Rooms.made.script = async (el, g, id) => {
   await root.S88Rooms.need(CSS, 'spl-bridge.js', 'spl-next.js', 'wb-ide.js', 'repl-line.js', 'repl-engine.js', 'kernel.js', 'song-runner.js', 'doc-cells.js'); await root.S88SplBridge.ensureReady().catch(() => {});
   const player = root.S88Audition.player(), mine = /^spl:mine\//.test(id) ? id.slice(9) : null, e = g.browse.get(id), path = e && e.src && e.src.path; let name = mine || (e ? e.name : msg('script-new-script')), first = mine ? own.get(mine) || EMPTY : EMPTY, busy = '', hearing = false, last = null, made = null, values = {}, result = null, timer = 0, gone = false;
   if (path) { const r = await fetch(path); if (!r.ok) throw new Error(msg('script-its-file-is-not-here')); first = (await r.text()).replace(/\r/g, ''); }
-  const draft = read(DRAFT)[id], bar = h('div', { class: 'rbar pairs' }), side = h('div', { class: 'beside', 'data-scroll': 'side' }), con = consoleBox(g); let keepIt = 0;
+  const draft = read(DRAFT)[id], bar = h('div', { class: 'rbar pairs' }), side = h('div', { class: 'beside', 'data-scroll': 'side' }), con = consoleBox(g);
+  const desk = document.createElement('div');
+  desk.className = 'fill desk';
+  const abHost = document.createElement('div');
+  abHost.className = 'fill ab-host';
+  abHost.hidden = true;
+  /** @type {(key: string, vars?: Readonly<Record<string, string | number | boolean>>) => string} */
+  const abMsg = (k, v) => {
+    const fn = window.S88L10n?.t;
+    return typeof fn === 'function' ? String(Reflect.apply(fn, window.S88L10n, [k, v])) : k;
+  };
+  /** @type {import('./types/spl-builder.js').S88SplBuilderInstance | null} */
+  let abInst = null;
+  let keepIt = 0, abMode = /^spl:apps\//.test(id), abLoading = false;
+  if (/^spl:apps\//.test(id) && !path) {
+    const tplId = id.slice(9);
+    const mod = await import('../kits/spl-kit/builder.mjs').catch(() => null);
+    const tpl = mod && mod.APP_TEMPLATES.find(x => x.id === tplId);
+    if (tpl) { name = tpl.name; first = mod.blueprintToSpl(tpl.blueprint); }
+  }
   const ed = editor({ src: draft ?? first, run: () => run(), changed(src) {
     clearTimeout(keepIt);
     keepIt = setTimeout(save, 400);
@@ -180,6 +199,56 @@ root.S88Rooms.made.script = async (el, g, id) => {
     if (result && !hearing) { result = null; last = null; draw(); }
     else if (mine || tested() !== !!bar.querySelector('[data-k=script-test]')) draw();
   } });
+  const isAppSrc = () => /^\s*use\s+"app"/m.test(ed.value) || /^spl:apps\//.test(id);
+  async function ensureBuilder() {
+    if (abInst || abLoading || gone) return;
+    const rooms = root.S88Rooms;
+    if (!rooms) return;
+    abLoading = true;
+    /** @param {string} method @param {...unknown} params */
+    const callG = (method, ...params) => {
+      if (typeof g !== 'object' || g === null) return undefined;
+      const fn = Reflect.get(g, method);
+      return typeof fn === 'function' ? Reflect.apply(fn, g, params) : undefined;
+    };
+    try {
+      await rooms.need('kit/spl-builder.css', 'kit/spl-builder.js');
+      const splKit = await import('../kits/spl-kit/builder.mjs');
+      const palette = await splKit.loadSdkPalette();
+      if (gone || !root.S88SplBuilder) return;
+      abInst = root.S88SplBuilder.mount(abHost, {
+        splKit,
+        palette,
+        ...(isAppSrc() ? { initialSpl: ed.value } : {}),
+        t: abMsg,
+        onSplChange(spl) { if (ed.value !== spl) { ed.set(spl); save(); } },
+        onPlay() { if (!callG('playing')) callG('play'); },
+        onStop() { if (callG('playing')) callG('play'); },
+        onPlayNote(_vid, midi, vel) {
+          const u = typeof g === 'object' && g !== null ? Reflect.get(g, 'U') : null;
+          const track = typeof u === 'object' && u !== null ? Number(Reflect.get(u, 't') ?? 0) : 0;
+          callG('heard', track, midi, vel, 320);
+        },
+      });
+    } catch (err) {
+      callG('say', String(err instanceof Error ? err.message : err));
+      abMode = false;
+    } finally {
+      abLoading = false;
+      draw();
+    }
+  }
+  /** @param {boolean} on */
+  async function setBuilderMode(on) {
+    abMode = Boolean(on);
+    desk.hidden = abMode;
+    abHost.hidden = !abMode;
+    if (abMode) {
+      if (!abInst) await ensureBuilder();
+      else if (isAppSrc()) abInst.setSpl(ed.value);
+    }
+    draw();
+  }
   const panels = () => (P().parse(ed.value).uses || []).includes('panels');
   if (mine) made = A.macroQuestions(ed.value);
   const save = () => { clearTimeout(keepIt); const d = read(DRAFT); if (ed.value === first) delete d[id]; else d[id] = ed.value; write(DRAFT, d); };
@@ -280,11 +349,18 @@ root.S88Rooms.made.script = async (el, g, id) => {
     mine && { label: msg('script-throw-it-away'), bad: true, go: () => {
       if (!C.exec('macro.remove', { name: mine })) return;
       first = ed.value; g.say(msg('script-is-thrown-away', { mine })); g.leave(); } }], { label: msg('script-scripts') });
-  function draw() { if (gone) return; const S = M.song; bar.replaceChildren(...[h('h2', null, name), h('label', { class: 'on' }, h('span', null, msg('script-on')), h('select', { class: 'pl-pick', 'data-k': 'script-on', 'aria-label': msg('script-the-sound-it-works-on'), onchange: x => { g.U.t = +x.target.value; A.U.track = g.U.t; con.where(); g.paint(); } }, S.tracks.map((t, i) => h('option', { value: i, selected: i === g.U.t }, g.nice(t.name || msg('script-sound-number', { index: i + 1 })))))), h('span', { class: 'sp' }),
+  function draw() { if (gone) return; const S = M.song; bar.replaceChildren(...[h('h2', null, name), h('label', { class: 'on' }, h('span', null, msg('script-on')), h('select', { class: 'pl-pick', 'data-k': 'script-on', 'aria-label': msg('script-the-sound-it-works-on'), onchange: x => { g.U.t = +x.target.value; A.U.track = g.U.t; con.where(); g.paint(); } }, S.tracks.map((t, i) => h('option', { value: i, selected: i === g.U.t }, g.nice(t.name || msg('script-sound-number', { index: i + 1 })))))),
+    h('div', { class: 'pl-seg', role: 'group', 'aria-label': abMsg('spl-builder-title') },
+      h('button', { type: 'button', 'data-k': 'script-mode-code', 'aria-pressed': String(!abMode), onclick: () => setBuilderMode(false) }, abMsg('spl-builder-mode-code-tab')),
+      h('button', { type: 'button', 'data-k': 'script-mode-builder', 'aria-pressed': String(abMode), onclick: () => setBuilderMode(true) }, abMsg('spl-builder-mode-builder-tab'))),
+    h('span', { class: 'sp' }),
     h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-hear', 'aria-pressed': String(hearing), disabled: busy === 'run' || panels() || null, title: msg('script-on-a-copy-the-song-is'), onclick: listen }, busy === 'hear' && !hearing ? msg('script-wait') : hearing ? msg('script-stop') : msg('script-listen')), h('button', { type: 'button', class: 'pl-b go', 'data-k': 'script-run', disabled: busy === 'run' || null, onclick: () => run() }, busy === 'run' ? msg('script-running') : panels() ? msg('script-show-it') : msg('script-run-on-the-song')), tested() ? h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-test', disabled: !!busy || null, title: msg('script-test-help'), onclick: test }, busy === 'test' ? msg('script-testing') : msg('script-test')) : null, h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-keep', onclick: x => saveAs(x.currentTarget) }, msg('script-keep-as-yours')), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'script-more', 'aria-haspopup': 'menu', onclick: x => more(x.currentTarget) }, msg('app-more'))].filter(Boolean)); window.S88Rooms.pairs(bar);
     side.replaceChildren(...[about(), study && h('section',{class:'rcard'},h('h3',null,msg('script-listening-exercise')),h('p',null,study[0]),
       h('a',{href:resource[study[1]],target:'_blank',rel:'noopener noreferrer'},msg('script-explore-the-idea'))), panels() ? panelCard() : made && made.length ? h('section', { class: 'rcard' }, h('h3', null, msg('script-its-controls')), made.map(c => control(c, turn)), !last && !hearing ? h('p', { class: 'soft' }, msg('script-run-it-or-listen-and-move')) : null) : null, resultCard()].filter(Boolean)); el.classList.toggle('quiet', !side.children.length); }
-  el.append(bar, h('div', { class: 'fill desk' }, h('section', { class: 'rcard sheet', 'aria-label': msg('script-the-script') }, ed.el, ed.says), side, con.el)); draw();
-  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { save(); ed.close(); gone = true; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
+  desk.append(h('section', { class: 'rcard sheet', 'aria-label': msg('script-the-script') }, ed.el, ed.says), side, con.el);
+  desk.hidden = abMode; abHost.hidden = !abMode;
+  el.append(bar, desk, abHost); draw();
+  if (abMode) ensureBuilder();
+  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { save(); ed.close(); abInst?.dispose(); gone = true; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if (!abMode && (ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
 };
 })(window);

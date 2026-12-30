@@ -149,3 +149,5 @@ export declare function loadSplSpec(): Promise<SplSpecCatalog | null>;
 
 /** Node only. Resolve paths from the caller's working directory. Inspect ok for compiler failures. */
 export declare function verifySplFile(filePath: string, opts?: { readonly audition?: string }): Promise<SplVerifyResult>;
+
+export * from './builder.js';

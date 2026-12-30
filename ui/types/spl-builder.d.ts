@@ -1,0 +1,62 @@
+import type { Json } from '../../kits/command-kit/index.js';
+import type {
+  AppBlueprint,
+  AppBundle,
+  BuildLlmPromptOptions,
+  ParsedSplApp,
+  ParseSplAppOptions,
+  SdkPalette,
+  BlueprintValidation,
+} from '../../kits/spl-kit/builder.js';
+
+export interface S88SplBuilderKitApi {
+  readonly normalizeBlueprint: (raw: AppBlueprint | Readonly<Record<string, Json>>) => AppBlueprint;
+  readonly validateBlueprint: (blueprint: AppBlueprint) => BlueprintValidation;
+  readonly blueprintToSpl: (blueprint: AppBlueprint) => string;
+  readonly parseSplApp: (source: string, opts?: ParseSplAppOptions) => ParsedSplApp;
+  readonly blueprintToAppBundle: (blueprint: AppBlueprint) => AppBundle;
+  readonly buildLlmPrompt: (blueprint: AppBlueprint, palette: SdkPalette, opts?: BuildLlmPromptOptions) => string;
+}
+
+export interface S88SplBuilderWorkshopApi {
+  readonly families?: Readonly<Record<string, readonly string[]>>;
+}
+
+export interface S88SplBuilderOptions {
+  readonly splKit: S88SplBuilderKitApi;
+  readonly palette?: SdkPalette;
+  readonly initialBlueprint?: AppBlueprint;
+  readonly initialSpl?: string;
+  readonly workshop?: S88SplBuilderWorkshopApi | null;
+  readonly t?: (key: string, vars?: Readonly<Record<string, string | number | boolean>>) => string;
+  readonly onSplChange?: (spl: string, bp: AppBlueprint) => void;
+  readonly onPlay?: (bp: AppBlueprint, state: Readonly<Record<string, Json>>) => void;
+  readonly onStop?: () => void;
+  readonly onPlayNote?: (
+    voiceId: string,
+    midi: number,
+    vel: number,
+    bp: AppBlueprint,
+    state: Readonly<Record<string, Json>>
+  ) => void;
+  readonly onExport?: (kind: string, bundle: AppBundle) => void;
+}
+
+export interface S88SplBuilderInstance {
+  readonly getBlueprint: () => AppBlueprint;
+  readonly getSpl: () => string;
+  readonly setSpl: (source: string) => boolean;
+  readonly setBlueprint: (nextBp: AppBlueprint) => void;
+  readonly setMode: (nextMode: 'design' | 'split' | 'code' | 'run') => void;
+  readonly dispose: () => void;
+}
+
+declare global {
+  interface Window {
+    S88SplBuilder?: {
+      mount(container: HTMLElement, options: S88SplBuilderOptions): S88SplBuilderInstance;
+    };
+  }
+}
+
+export {};
