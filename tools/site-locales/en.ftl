@@ -1,6 +1,6 @@
 site-open-patch = Open { $name }
 site-rack-alt = { $name } rack panel
-site-shot-alt = { $name } in Stellate 88
+site-shot-alt = { $name } in Stellate
 site-expand = Expand all
 site-collapse = Collapse all
 site-featured = Show featured racks
@@ -19,9 +19,3 @@ site-sounds = { $count ->
     [one] One sound
    *[other] { $count } sounds
     }
-site-play = Play
-site-replay = Replay
-site-pause = Pause
-site-play-tour = Play instrument tour
-site-replay-tour = Replay instrument tour
-site-pause-tour = Pause instrument tour

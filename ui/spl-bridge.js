@@ -311,7 +311,7 @@ function formatLaneScript({ trackName, sceneName, numBars, key, scaleName, isDru
   const lockedJson = JSON.stringify(state.locked || []);
   const opsJson = JSON.stringify(state.ops || []);
   return [
-    '# Stellate 88 SPL — Transform Automation Lanes',
+    '# Stellate SPL — Transform Automation Lanes',
     '# Track: ' + trackName + '  |  Scene: ' + sceneName + ' (' + numBars + ' bars)',
     'use "transform-lanes"',
     '',

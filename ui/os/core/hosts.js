@@ -694,7 +694,7 @@ const script = (/** @type {any} */ data) => {
     data.graph = { instrument, moves, ...patch };
   }
   for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
-  return '# ' + data.name + ', an instrument for a track of STELLATE 88: run it with a track shown, or open it from the sound picker\nlet instrument = ' + root.S88SongSpl.value(data, 17) + '\n';
+  return '# ' + data.name + ', an instrument for a track of STELLATE: run it with a track shown, or open it from the sound picker\nlet instrument = ' + root.S88SongSpl.value(data, 17) + '\n';
 };
 /** a preset's script, read: { data } or { error } @param {string} src */
 const read = async src => {

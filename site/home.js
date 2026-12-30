@@ -58,12 +58,6 @@ function jump(seconds) {
 for (const chapter of cues.querySelectorAll('button')) {
   chapter.onclick = () => jump(chapter.dataset.time);
 }
-const program = cues.querySelector('select');
-program.onchange = () => {
-  if (program.value) jump(program.value);
-  program.value = '';
-};
-
 const rackList = document.querySelector('#rack-list');
 const rackSearch = document.querySelector('.rack-tools input');
 const rackCount = document.querySelector('.rack-tools output');

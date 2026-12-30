@@ -43,9 +43,7 @@ const siteReady = S88L10n.ready().then(() => {
   words('.poster strong','movie');
   words('.poster .eyebrow','movie-duration');
   words('[data-time]',el=>'chapter-'+slug(el.dataset.time));
-  words('.cues label','gm');
-  for (const opt of all('option[data-copy]')) opt.title=S88L10n.fromSource(opt.dataset.copy,opt.title);
-  words('.cues option[value=""]','gm-select');
+  words('.shortcuts a',el=>'shortcut-'+el.dataset.kind);
   words('#film summary','film-notes');
   words('#film details p:nth-of-type(1)','movie-story');
   words('#film details p:nth-of-type(2)','production');

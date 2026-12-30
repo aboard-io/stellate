@@ -151,8 +151,8 @@ function toXml(song, opts = {}) {
   const metadataXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <MetaData>
   <Title>${xmlEsc(title)}</Title>
-  <Application>STELLATE 88</Application>
-  <Comment>Exported from STELLATE 88</Comment>
+  <Application>STELLATE</Application>
+  <Comment>Exported from STELLATE</Comment>
 </MetaData>
 `;
 
@@ -329,7 +329,7 @@ function toXml(song, opts = {}) {
 
   const projectXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Project version="1.0">
-  <Application name="STELLATE 88" version="1.0" />
+  <Application name="STELLATE" version="1.0" />
   <Transport>
     <Tempo id="${id('tp_')}" unit="bpm" value="${r4(bpm)}" min="${slowest}" max="${fastest}" />
     <TimeSignature id="${id('ts_')}" numerator="${num}" denominator="${den}" />

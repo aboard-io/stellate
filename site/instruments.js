@@ -1,4 +1,4 @@
-// An orthographic camera on the Room's own 128 GM program slots.
+// An orthographic camera on the Room's own instruments.
 siteReady.then(async () => {
   const stage = document.querySelector('.machine');
   const canvas = stage.querySelector('canvas');
@@ -62,83 +62,78 @@ siteReady.then(async () => {
   // Assign the four surrounding keyboards first, then fill outward in staggered rows.
   const slots = [[0,0],[-.75,.65],[.75,.65],[-.75,-.65],[.75,-.65]];
   const rest = [];
-  for (let row=-4; row<=4; row++) for (let col=-7; col<=7; col++) {
-    const x = col + Math.abs(row%2)*.5;
-    if (x>7 || (Math.abs(row)===1 && Math.abs(x)<1) || (!row && !col)) continue;
-    rest.push([x, row*.86]);
+  for (let row=-2; row<=2; row++) for (let col=-3; col<=3; col++) {
+    if (!row && !col || Math.abs(row)===1 && Math.abs(col)===1) continue;
+    rest.push([col,row*.89]);
   }
-  rest.sort(([x,y],[u,v]) => Math.hypot(x,y*1.55)-Math.hypot(u,v*1.55));
-  slots.push(...rest.slice(0,123));
-  const order = [0,1,2,4,6];
-  for (let k=0; k<128; k++) if (!order.includes(k)) order.push(k);
-  const stops = [1,5,16,48,128];
-  const widths = stops.map(n => n===1 ? 1.2 : Math.min(...slots.slice(0,n).map(([x,y]) =>
-    Math.min(.99/(Math.abs(x)+.445), .64/(Math.abs(y)+.445)))));
-  const steps = [...stage.querySelectorAll('[data-step]')];
-  const toggle = stage.querySelector('.motion');
+  rest.sort(([x,y],[u,v]) => Math.hypot(x,y*1.45)-Math.hypot(u,v*1.45));
+  slots.push(...rest);
+  const racks = stage.querySelector('.rack-tour');
+  const cases = rackGroups.map(([,entries])=>entries[0]).filter(row=>row[3]);
+  const featured = ['eurorack','hundred','orrery','west-suitcase','boom','matrix-cabinet','drone-lab'];
+  cases.sort(([a],[b])=>(featured.indexOf(a)+1||100)-(featured.indexOf(b)+1||100));
+  const tiles = Array.from({length:25},(_,i)=>[i%5-2, Math.floor(i/5)-2])
+    .sort(([x,y],[u,v])=>Math.hypot(x,y)-Math.hypot(u,v))
+    .map(([x,y],i)=>{
+      const img = new Image(480,300);
+      img.alt='';
+      img.decoding='async';
+      img.src='media/racks/'+cases[i][0]+'.webp';
+      racks.append(img);
+      return {img,x,y};
+    });
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = reduced.matches, visible = false, time = 0, last = 0, request = 0;
-  let current = -1;
+  let visible = false, time = 0, last = 0, request = 0;
+  function ease(x) {const t=Math.min(1,Math.max(0,x));return t*t*(3-2*t)}
   function draw() {
-    const width = Math.round(canvas.clientWidth*Math.min(devicePixelRatio,2));
-    const height = Math.round(canvas.clientHeight*Math.min(devicePixelRatio,2));
-    if (!width || !height) return;
-    if (width!==canvas.width || height!==canvas.height) {
-      canvas.width=width; canvas.height=height;
-      gl.viewport(0,0,width,height);
+    const t=time%26;
+    const rackMix=ease((t-12)/1.1)*(1-ease((t-24.7)/1.3));
+    canvas.style.opacity=1-rackMix;
+    racks.style.opacity=rackMix;
+    if(rackMix>0) {
+      const zoom=ease((t-14.5)/7);
+      const size=.83*Math.pow(.217,zoom);
+      tiles.forEach(({img,x,y},i)=>{
+        const scale=i===0?1:ease((zoom-.71*Math.sqrt(i/24))/.27);
+        img.style.width=(size*100)+'%';
+        img.style.transform='translate(-50%,-50%) translate('+x*109+'%,'+y*109+'%) scale('+scale+') rotateY('+15*Math.sin(t*.98+i)+'deg)';
+      });
+    }
+    if(rackMix===1) return;
+    // Supersample even at 1x. Retain hardware multisampling and bound the buffer on Retina.
+    const density=Math.min(3,Math.max(2,devicePixelRatio*1.5),2304/canvas.clientWidth);
+    const width=Math.round(canvas.clientWidth*density), height=Math.round(canvas.clientHeight*density);
+    if(!width||!height)return;
+    if(canvas.width!==width||canvas.height!==height){
+      canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);
     }
     gl.uniform1f(aspect,width/height);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    const step = Math.min(4,Math.floor(time/4));
-    const next = Math.min(4,step+1);
-    const t = Math.max(0,(time%4-2.25)/1.75);
-    const ease = t*t*(3-2*t);
-    const scale = widths[step]*(widths[next]/widths[step])**ease;
-    const count = stops[step] + (stops[next]-stops[step])*Math.min(1,ease/.72);
-    if (current!==step) {
-      current=step;
-      steps.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===step)));
-    }
-    for(let i=0;i<Math.ceil(count);i++){
+    const tick=t>24?t-26:t;
+    const first=ease((tick-1.7)/2.5),spread=ease((tick-4.6)/6.6);
+    const scale=1.2*Math.pow(.47,first)*Math.pow(.49,spread);
+    roomModels.offsets.forEach(([start,end],i)=>{
       const [x,y]=slots[i];
-      const [start,end,coarse]=roomModels.offsets[roomModels.index[order[i]]];
-      const far = scale<.31;
-      const fraction = i<stops[step]?1:Math.min(1,(ease-(i-stops[step])/(stops[next]-stops[step])*.72)/.28);
-      const radius = i===0 ? .48+.05*Math.max(0,(scale-.58)/.62) : .445;
-      gl.uniform4f(pose,x*scale,y*scale,scale*radius*fraction,.46+time*.55+i*.82);
-      gl.drawArrays(gl.TRIANGLES,far?coarse:start,far?end-coarse:coarse-start);
-    }
+      const amount=i===0?1:i<5?first:ease((spread-.69*(i-5)/30)/.31);
+      if(!amount)return;
+      const radius = i===0 ? .53-.09*first : .435;
+      gl.uniform4f(pose,x*scale,y*scale,scale*radius*amount,.46+tick*.54+i*.82);
+      gl.drawArrays(gl.TRIANGLES,start,end-start);
+    });
   }
   function frame(now) {
     request=0;
-    if (paused || !visible || document.hidden) return;
+    if (!visible || document.hidden || reduced.matches) return;
     if (last && now-last<32) return schedule();
     if (last) time+=Math.min(.1,(now-last)/1000);
-    last=now;
-    draw();
-    if (time>=21) { paused=true; controls(); }
-    else schedule();
+    last=now;draw();schedule();
   }
-  function schedule() { if (!request) request=requestAnimationFrame(frame); }
-  function controls() {
-    last=0;
-    const action = paused ? (time>=21?'site-replay':'site-play') : 'site-pause';
-    toggle.textContent=siteText(action);
-    toggle.setAttribute('aria-label',siteText(action+'-tour'));
-    if (!paused && visible) schedule();
-  }
-  toggle.onclick=()=>{
-    if (time>=21) time=0;
-    paused=!paused; controls(); draw();
-  };
-  steps.forEach((button,i)=>button.onclick=()=>{
-    time=i*4;
-    if (!paused && reduced.matches) paused=true;
-    controls(); draw();
-  });
+  function schedule(){if(!request)request=requestAnimationFrame(frame)}
+  function resume(){last=0;if(reduced.matches){time=0;draw()}else if(visible)schedule()}
+  reduced.addEventListener('change',resume);
   new ResizeObserver(draw).observe(canvas);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;controls()}).observe(canvas);
-  document.addEventListener('visibilitychange',controls);
-  canvas.addEventListener('webglcontextlost',()=>{paused=true;stage.classList.remove('ready')});
-  controls(); draw(); stage.classList.add('ready');
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume()}).observe(canvas);
+  document.addEventListener('visibilitychange',resume);
+  canvas.addEventListener('webglcontextlost',()=>{visible=false;stage.classList.remove('ready')});
+  draw();stage.classList.add('ready');
 }).catch(error=>console.warn('Using the piano still',error));

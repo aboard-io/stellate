@@ -23,7 +23,7 @@ function bextChunk(meta, rate, bits, isFloat) {
   const pad2 = (/** @type {number} */ n) => String(n).padStart(2, '0');
   const dateStr = typeof m.originationDate === 'string' ? m.originationDate.slice(0, 10) : `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
   const timeStr = typeof m.originationTime === 'string' ? m.originationTime.slice(0, 8) : `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
-  const hist = String(m.codingHistory || `A=PCM,F=${rate},W=${bits},M=stereo,T=STELLATE 88${isFloat ? ' IEEE float' : ''}\r\n`);
+  const hist = String(m.codingHistory || `A=PCM,F=${rate},W=${bits},M=stereo,T=STELLATE${isFloat ? ' IEEE float' : ''}\r\n`);
   const histBytes = text(hist.endsWith('\r\n') ? hist : hist + '\r\n');
   const payloadLen = 602 + histBytes.length;
   const paddedLen = payloadLen + (payloadLen & 1);
@@ -32,7 +32,7 @@ function bextChunk(meta, rate, bits, isFloat) {
   writeAscii(0, 'bext', 4);
   v.setUint32(4, payloadLen, true);
   writeAscii(8, m.description || '', 256);
-  writeAscii(8 + 256, m.originator || 'STELLATE 88', 32);
+  writeAscii(8 + 256, m.originator || 'STELLATE', 32);
   writeAscii(8 + 288, m.originatorRef || `S88-${dateStr.replace(/-/g, '')}-${rate}`, 32);
   writeAscii(8 + 320, dateStr, 10);
   writeAscii(8 + 330, timeStr, 8);
@@ -363,7 +363,7 @@ async function render(eng, job, io = {}) {
   };
   const throughMaster = !!(job.stems && job.stemsThroughMaster);
   const lay = job.stems && !throughMaster ? eng.openStems() : null, dither = job.dither !== false, w = new Map(), evs = /** @type {{t:number, frame:number, b:number[]}[]} */ ([]);
-  const bextFor = (/** @type {string} */ desc) => job.bext ? { ...(typeof job.bext === 'object' ? job.bext : {}), description: desc, originator: 'STELLATE 88' } : null;
+  const bextFor = (/** @type {string} */ desc) => job.bext ? { ...(typeof job.bext === 'object' ? job.bext : {}), description: desc, originator: 'STELLATE' } : null;
   const st = eng.status().mix || {}, late = st.latency || 0, pdc = (st.pdc && st.pdc.total) || 0;
   if (single != null && pdc) job.printDelay = st.pdc.tracks?.[single] || 0; // (how late the engine's output is: taken off, so bar 1 is at 0)
   const mixW = job.mix !== false ? new Writer(name + '.wav', rate, job.wrap ? '32f' : job.format, dither, 1, bextFor(name)) : null;

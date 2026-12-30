@@ -8,14 +8,14 @@ From a checkout with dependencies installed, run the following. The browser chec
 
 ```sh
 node tools/build.mjs website --check
-python3 -m http.server 8099 --bind 127.0.0.1 --directory dist/website
+node_modules/.bin/vite preview dist --outDir website --host 127.0.0.1 --port 8110
 ```
 
-Open [the homepage](http://127.0.0.1:8099/) and [the studio](http://127.0.0.1:8099/daw/). The test opens every directory, filters the results, follows an instrument into the studio, compares its tooltip, reloads the app offline and checks that the homepage has no studio worker. The website build fails on stale directory or language assets. Opening `site/index.html` from disk previews the design and points to the production studio.
+Open [the homepage](http://127.0.0.1:8110/) and [the studio](http://127.0.0.1:8110/daw/). The test opens every directory, filters the results, follows an instrument into the studio, compares its tooltip, reloads the app offline and checks that the homepage has no studio worker. The website build fails on stale directory or language assets. Use the combined preview for the shared Plain stylesheet and video chapter seeking. The media host must support HTTP byte ranges.
 
 ## Editing the content
 
-- Edit the homepage in `site/index.html`. The Find section and GM option descriptions are generated. Change the page definitions, featured apps, synthesis examples, source links and category choices in `tools/site-find.mjs`. Regenerate the nine HTML files with `node tools/site-find.mjs`.
+- Edit the homepage in `site/index.html`. The Find section and the fixed directory shortcuts are generated from the same page list. Change the page definitions, featured apps, synthesis examples, source links and category choices in `tools/site-find.mjs`. Regenerate the nine HTML files with `node tools/site-find.mjs`.
 - Write a short English description in `ui/locales/en/library-cards.ftl` for each new item. The stable ID is the library address prefixed by `catalog-card-` with punctuation normalized to hyphens. For example, `rack:orrery` uses `catalog-card-rack-orrery`. Use a sound, musical use or distinctive control. Verify voice counts and circuit claims against the model. Personal items keep their own descriptions.
 - After copy edits run `node tools/l10n-build.mjs`, `node tools/site-racks.mjs` and `node tools/site-find.mjs`. Commit the source and generated outputs together. For a new release, build from that commit so the file inventory records its revision.
 - Keep the film and its credits together. Replace the Mac, iOS and VST3 availability labels only when release URLs exist.
@@ -40,17 +40,13 @@ Publish the contents of `dist/website/` to a new versioned directory. Keep `dist
 
 ## Media
 
-The homepage uses WebGL 2 to rotate the Room instruments. Its 128 General MIDI programs share 80 models according to `ui/table/gm-room.json`. Run `node tools/site-instruments.mjs` after changing models, materials or that mapping. Commit the regenerated `site/models.js`, which contains two mesh resolutions and works from a local file. The transparent `site/media/piano.webp` is the first frame captured from the canvas at double resolution for browsers without WebGL 2 or gzip decompression. Reduced motion starts paused. The ten gallery images are app captures. The film, *Mozart meets the machines*, runs 2 minutes 37 seconds at 1280 × 720, 25 fps with stereo AAC audio. It loads on demand. Titles, the instrument strip and the singer’s lyrics are part of the film.
+The hero loops from the concert grand to a selection of distinct Room instruments and then the rack gallery. Regenerate the geometry with `node tools/site-instruments.mjs` and commit `site/models.js` when the instruments change. The animation reuses the rack directory previews and stops for reduced motion. The rainbow badge in `site/mark.svg` uses the eight bars of the original [app icon](../tools/icons/app.mjs).
 
-The melody comes from the [included public-domain Mozart score](../ui/spl/scores/mozart-alla-turca.spl) at 126 BPM. Each of Stellate’s 128 GM card programs takes the right hand for two beats. The left hand stays on piano. The GM card uses FluidR3 by Frank Wen. The Mutopia score credit is under the player.
-
-The Filter Lab and Delay Lab passages use the live output captured during the on-screen adjustments. The first drop introduces an original vocal break. The soprano was rendered by Stellate’s Singer, and the illustrated singer’s mouth follows that recording. The beat, bass, builds, final mix and animation were produced separately for the film. The other studios show separate projects over the soundtrack.
+The film opens the [included Mozart score](../ui/spl/scores/mozart-alla-turca.spl) in Stellate. The first eight bars are piano. After that the arrangement changes every four bars. It includes two modular renders, the tune drawn in Handwriting, the singing voices, four bars of silence and the music box. The final collision uses two copies of the Room piano in Blender.
 
 ## Keeping the player in sync
 
-The chapter buttons and instrument selector in [index.html](../site/index.html) seek in seconds. Update them and the poster duration if the film changes. The number beside each GM name is the program number, while the counter at the right shows how many programs have played.
-
-For this cut the melody starts at 1.72 seconds. Each successive sound advances 17 places through the 128-program bank, wrapping around. The two eight-bar breaks come after sounds 32 and 48. Program entrance times are rounded to the nearest video frame.
+The chapter buttons in [index.html](../site/index.html) seek in seconds. The 82-second cut starts the music at 2.52 seconds. Four bars at 126 BPM in 2/4 take 480/126 seconds. Update the cue times, duration, credits and cover together if the edit changes.
 
 ## Rack directory
 

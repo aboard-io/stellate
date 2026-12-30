@@ -83,7 +83,7 @@ const muxParts = o => {
   const v = o.video, a = o.audio || null, isWebm = webm(v, a);
   const head = el(ID.EBML, [el([0x42, 0x86], uint(1)), el([0x42, 0xF7], uint(1)), el([0x42, 0xF2], uint(4)), el([0x42, 0xF3], uint(8)),
     el([0x42, 0x82], str(isWebm ? 'webm' : 'matroska')), el([0x42, 0x87], uint(4)), el([0x42, 0x85], uint(2))]);
-  const info = el(ID.Info, [el([0x2A, 0xD7, 0xB1], uint(1000000)), el([0x44, 0x89], f64(Math.max(0, +o.ms || 0))), el([0x4D, 0x80], str(o.app || 'STELLATE 88')), el([0x57, 0x41], str(o.app || 'STELLATE 88'))]);
+  const info = el(ID.Info, [el([0x2A, 0xD7, 0xB1], uint(1000000)), el([0x44, 0x89], f64(Math.max(0, +o.ms || 0))), el([0x4D, 0x80], str(o.app || 'STELLATE')), el([0x57, 0x41], str(o.app || 'STELLATE'))]);
   const entry = [el([0xAE], [el([0xD7], uint(1)), el([0x73, 0xC5], uint(1)), el([0x83], uint(1)), el([0x9C], uint(0)), el([0x86], str(v.codec)),
     ...(v.priv && v.priv.length ? [el([0x63, 0xA2], v.priv)] : []), ...(v.fps ? [el([0x23, 0xE3, 0x83], uint(Math.round(1e9 / v.fps)))] : []),
     el([0xE0], [el([0xB0], uint(v.w)), el([0xBA], uint(v.h))])])];

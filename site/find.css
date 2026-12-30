@@ -4,7 +4,7 @@
 .lead p { font-size:clamp(17px,1.45vw,21px); line-height:1.45; max-width:48ch; color:#484740 }
 .lead p a { text-decoration:underline }
 .lead .eyebrow,.filters button { color:#ae3214 }
-.filters:not([hidden]) { position:sticky; top:0; background:var(--paper); padding:14px 0; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto; gap:18px; align-items:center; border-block:1px solid var(--rule) }
+.filters:not([hidden]) { position:sticky; top:var(--mast); background:var(--paper); padding:14px 0; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto; gap:18px; align-items:center; border-block:1px solid var(--rule) }
 .filters input,.filters select { font:inherit; color:inherit; background:white; min-width:0; width:100%; border:1px solid #aba99f; padding:12px; border-radius:7px }
 .filters output,.filters button { font-size:15px }
 .filters button { min-height:40px; font-weight:600 }

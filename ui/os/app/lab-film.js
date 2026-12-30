@@ -12,5 +12,5 @@ const edit = (/** @type {number} */ i, /** @type {(scene: any) => void} */ fn) =
 const add = (/** @type {number} */ i, /** @type {any} */ thing) => edit(i, n => { const taken = new Set(n.objects.map((/** @type {any} */ o) => o.id)); let id = thing.id, k = 1; while (!id || taken.has(id)) id = 'o' + k++; n.objects.push({ ...copy(thing), id }); });
 /** the change scene i comes in with, some of it set */
 const change = (/** @type {number} */ i, /** @type {any} */ set) => (F.linked(song()) ? [...(song().film ? [] : [O.set(['film'], { linked: true })]), O.set(['sections', i, 'entrance'], { ...shot(i).trans, ...set })] : edit(i, n => { n.trans = { ...n.trans, ...set }; }));
-A.labFilm = { count, shot, edit, add, change, writes: ['film', 'sections.*.picture', 'sections.*.entrance'], SCENE: 'The film has no such scene', SCREEN: 'The pictures are made on a screen: open STELLATE 88 in a browser' };
+A.labFilm = { count, shot, edit, add, change, writes: ['film', 'sections.*.picture', 'sections.*.entrance'], SCENE: 'The film has no such scene', SCREEN: 'The pictures are made on a screen: open Stellate in a browser' };
 })();

@@ -12,6 +12,18 @@ try {
   await page.goto(origin);
   const pages = await page.locator('#find a').evaluateAll(links=>links.map(a=>a.href));
   assert.equal(pages.length,9);
+  assert.match(await page.locator('h1').innerText(), /Play a\s+round\./);
+  assert.deepEqual(await page.locator('.shortcuts .pl-b').evaluateAll(as=>as.map(a=>a.href).sort()),[...pages].sort());
+  await page.evaluate(()=>window.scrollTo({top:600,behavior:'instant'}));
+  assert.equal((await page.locator('.mast').boundingBox()).y,0);
+  const cues = await page.locator('.chapters button').evaluateAll(bs=>bs.map(b=>Number(b.dataset.time)));
+  assert.equal(cues[0],0);
+  assert(cues.length>1 && cues.slice(1).every((time,i)=>time>cues[i]));
+  if (await page.locator('video').evaluate(v=>v.canPlayType('video/mp4; codecs="avc1.640028"'))) {
+    await page.locator('video').evaluate(v=>{v.preload='metadata';v.load();});
+    await page.waitForFunction(()=>document.querySelector('video').duration>0);
+    assert(cues.at(-1)<await page.locator('video').evaluate(v=>v.duration));
+  }
   const racks = await page.locator('#rack-list a').evaluateAll(links=>links.map(a=>a.href));
   assert(racks.length && racks.every(h=>h.startsWith(locationOf('rack:'))));
   function locationOf(id) {return origin+'daw/#'+id;}
@@ -19,6 +31,7 @@ try {
   assert(example.length>10);
   for (const url of pages) {
     await page.goto(url);
+    assert.equal(await page.locator('.shortcuts a[aria-current=page]').evaluate(a=>a.href),url);
     assert(await page.locator('.result').evaluateAll((rows,base)=>rows.length>0 && rows.every(row=>
       row.querySelector('p')?.textContent.trim() && (row.href.startsWith(base+'daw/#') || row.href.startsWith('https://github.com/aboard-io/stellate'))),origin),url);
     await page.locator('input').fill('zzzzzzzz');

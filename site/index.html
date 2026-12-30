@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Compose, record and mix in Stellate 88. Play modeled instruments, build musical machines in 3D, and turn your music into video in the browser.">
-<title>Stellate 88 — A music studio in your browser</title>
+<meta name="description" content="Compose, record and mix in Stellate. Play modeled instruments, build musical machines in 3D, and turn your music into video in the browser.">
+<title>Stellate — A music studio in your browser</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="home.css">
 <script defer src="lang/fluent.js"></script>
@@ -17,233 +17,70 @@
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol><symbol id="play" viewBox="0 0 24 24"><path d="M5 3v18l16-9Z" fill="currentColor"/></symbol></svg>
-<header id="top" class="wrap">
-<a class="brand" href="#top"><img src="mark.svg" width="35" height="35" alt="">Stellate 88</a>
+<div id="top"></div>
+<div class="mast pl">
+<header class="wrap">
+<a class="brand" href="#top"><img src="mark.svg" width="35" height="35" alt="">Stellate</a>
 <button hidden class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20" stroke="currentColor" stroke-width="2"/></svg></button>
 <nav id="links" aria-label="Main"><a href="#film">Film</a><a href="#tour">Studio tour</a><a href="#features">Features</a><a href="#find">Find</a><a href="#racks">Racks</a><a href="#downloads">Downloads</a></nav>
-<a class="button small" href="daw/">Open web app <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+<a class="button small pl-b pl-primary" href="daw/">Open web app <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 </header>
+<!-- shortcuts:start --><div class="shortcuts wrap" role="group" aria-label="Find"><a class="pl-b" data-kind="effect" href="find-effect.html" title="Find an effect"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4"/></svg>Effects</a><a class="pl-b" data-kind="beat" href="find-beat.html" title="Find a beat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9c0-2.500 4-4 9-4s9 1.500 9 4-4 4-9 4-9-1.500-9-4zM3 9v7c0 2.500 4 4 9 4s9-1.500 9-4V9"/></svg>Beats</a><a class="pl-b" data-kind="synthesis" href="find-synthesis.html" title="Find a synthesis method"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17c5 0 5-10 10-10s4 6 8 6"/></svg>Synthesis</a><a class="pl-b" data-kind="voice" href="find-voice.html" title="Find a voice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 7 0v-5A3.500 3.500 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voices</a><a class="pl-b" data-kind="instrument" href="find-instrument.html" title="Find an instrument"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM9 19v-7M15 19v-7"/></svg>Instruments</a><a class="pl-b" data-kind="composition" href="find-composition.html" title="Find a composition tool"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></svg>Composition</a><a class="pl-b" data-kind="genre" href="find-genre.html" title="Find a genre"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg>Genres</a><a class="pl-b" data-kind="app" href="find-app.html" title="Find an app"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Apps</a><a class="pl-b" data-kind="source" href="find-source.html" title="Find the source code"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 14a4.500 4.500 0 0 0 6.500.300l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.200 1.200M14 10a4.500 4.500 0 0 0-6.500-.300l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.200-1.200"/></svg>Source</a></div><!-- shortcuts:end -->
+</div>
 <main>
 <section class="hero wrap">
 <div class="intro">
 <div class="eyebrow"><span class="signal"></span> Browser music studio</div>
-<h1>Play with<br>sound<span>.</span></h1>
-<p>Stellate 88 is a studio for writing songs, building instruments and making music videos. It runs right in your browser.</p>
-<div class="actions"><a class="button hot" href="daw/">Open web app <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-<a class="button outline" href="#film" data-watch><svg aria-hidden="true"><use href="#play"/></svg>Watch the film</a></div>
+<h1>Play a <br>round<span>.</span></h1>
+<p>Your studio for composing songs, learning music, and just in general messing around. Totally free and open-source.</p>
+<div class="actions pl"><a class="button hot pl-b pl-primary" href="daw/">Open web app <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+<a class="button outline pl-b" href="#film" data-watch><svg aria-hidden="true"><use href="#play"/></svg>Watch the film</a></div>
 </div>
 <div class="machine">
 <div class="turntable">
 <img src="media/piano.webp" alt="Stellate’s concert grand piano" width="1200" height="800">
-<canvas aria-label="Rotating Room instruments, from one concert grand to all 128 General MIDI programs" role="img"></canvas>
-</div>
-<div class="stages" role="group" aria-label="Number of instruments in view">
-<button class="motion" aria-label="Pause or play the instrument tour">Pause</button>
-<button data-step>1</button><button data-step>5</button><button data-step>16</button><button data-step>48</button><button data-step>128</button>
+<canvas aria-label="Stellate instruments and racks" role="img"></canvas>
+<div class="rack-tour" aria-hidden="true"></div>
 </div>
 </div>
 </section>
-<section class="wrap" id="film" aria-label="Stellate 88 film">
+<section class="wrap" id="film" aria-label="Stellate film">
 <div class="screen">
-<video playsinline preload="none" controls poster="media/cover.webp" aria-label="A tour of Stellate 88 set to Mozart’s Rondo alla turca" src="media/stellate.mp4"></video>
-<button class="poster" hidden aria-label="Play the Stellate 88 film"><span class="eyebrow">Stellate 88 &nbsp; / &nbsp; In motion &nbsp; / &nbsp; 2:37</span><strong>Mozart meets<br>the machines<span>.</span></strong><span class="circle"><svg aria-hidden="true"><use href="#play"/></svg></span></button>
+<video playsinline preload="none" controls poster="media/cover.webp" aria-label="A tour of Stellate set to Mozart’s Rondo alla turca" src="media/stellate.mp4"></video>
+<button class="poster" hidden aria-label="Play the Stellate film"><span class="eyebrow">Stellate &nbsp; / &nbsp; In motion &nbsp; / &nbsp; 1:22</span><strong>Introducing<br>Stellate<span>.</span></strong><span class="circle"><svg aria-hidden="true"><use href="#play"/></svg></span></button>
 </div>
 <div class="cues" hidden>
-<div class="chapters" role="group" aria-label="Film chapters">
-<button data-time="0">Start</button>
-<button data-time="16.96">Genres</button>
-<button data-time="24.56">Lessons</button>
-<button data-time="32.2">Filter</button>
-<button data-time="39.84">Delay</button>
-<button data-time="47.44">Build</button>
-<button data-time="60.7">Drop + singer</button>
-<button data-time="77.92">The Room</button>
-<button data-time="108.4">Stoats</button>
-<button data-time="112.2">Drone Lab</button>
+<div class="chapters pl" role="group" aria-label="Film chapters">
+<button class="pl-b" data-time="0">Piano</button>
+<button class="pl-b" data-time="10.14">Jazz trio</button>
+<button class="pl-b" data-time="17.76">Drum & bass</button>
+<button class="pl-b" data-time="29.19">Modular</button>
+<button class="pl-b" data-time="36.81">Handwriting</button>
+<button class="pl-b" data-time="44.42">A cappella</button>
+<button class="pl-b" data-time="52.04">Drones</button>
+<button class="pl-b" data-time="59.66">Music box</button>
+<button class="pl-b" data-time="71.09">Finale</button>
 </div>
-<label>Hear a GM sound
-<select aria-label="Jump to a General MIDI sound in the film">
-<option value="">Choose from 128 sounds</option>
-<optgroup label="Piano">
-  <option value="1.72" data-copy="catalog-card-gm-acoustic-grand" title="Felt hammers, a clear attack and a long concert grand shimmer.">001 · Acoustic Grand Piano</option>
-  <option value="139.80" data-copy="catalog-card-gm-bright-grand" title="A bright piano with enough bite to cut through a full band.">002 · Bright Acoustic Piano</option>
-  <option value="125.52" data-copy="catalog-card-gm-electric-grand" title="Hammered strings with the wiry edge of electric pickups.">003 · Electric Grand Piano</option>
-  <option value="111.24" data-copy="catalog-card-gm-honky-tonk" title="Detuned piano strings give every chord a saloon wobble.">004 · Honky-Tonk Piano</option>
-  <option value="96.96" data-copy="catalog-card-gm-electric-piano-1" title="Warm electric keys that bark when you dig in.">005 · Electric Piano 1</option>
-  <option value="82.68" data-copy="catalog-card-gm-electric-piano-2" title="Glassy electric keys with a chime above each chord.">006 · Electric Piano 2</option>
-  <option value="53.16" data-copy="catalog-card-gm-harpsichord" title="Plucked keys with a crisp attack and a quick fade.">007 · Harpsichord</option>
-  <option value="23.64" data-copy="catalog-card-gm-clav" title="Dry, springy keyboard snaps for tight funk rhythms.">008 · Clavi</option>
-</optgroup>
-<optgroup label="Chromatic Percussion">
-  <option value="9.32" data-copy="catalog-card-gm-celesta" title="A tiny piano striking metal plates with a soft bell tone.">009 · Celesta</option>
-  <option value="147.44" data-copy="catalog-card-gm-glockenspiel" title="Bright metal bars that sparkle above an orchestra.">010 · Glockenspiel</option>
-  <option value="133.16" data-copy="catalog-card-gm-music-box" title="Little steel teeth plucked one by one.">011 · Music Box</option>
-  <option value="118.88" data-copy="catalog-card-gm-vibraphone" title="Ringing metal bars with a gently wavering tail.">012 · Vibraphone</option>
-  <option value="104.56" data-copy="catalog-card-gm-marimba" title="Warm wooden bars with a hollow, rounded knock.">013 · Marimba</option>
-  <option value="90.28" data-copy="catalog-card-gm-xylophone" title="Hard wooden bars with a bright, short clack.">014 · Xylophone</option>
-  <option value="60.76" data-copy="catalog-card-gm-tubular-bells" title="Deep bronze chimes that ring over a whole phrase.">015 · Tubular Bells</option>
-  <option value="31.24" data-copy="catalog-card-gm-dulcimer" title="A shimmering spray of hammered strings.">016 · Dulcimer</option>
-</optgroup>
-<optgroup label="Organ">
-  <option value="16.96" data-copy="catalog-card-gm-drawbar-organ" title="A full drawbar tone with a low, steady growl.">017 · Drawbar Organ</option>
-  <option value="2.68" data-copy="catalog-card-gm-percussive-organ" title="An organ with a bright knock at the start of each note.">018 · Percussive Organ</option>
-  <option value="140.76" data-copy="catalog-card-gm-rock-organ" title="A gritty organ built for sustained rock chords.">019 · Rock Organ</option>
-  <option value="126.48" data-copy="catalog-card-gm-church-organ" title="Pipe ranks that fill out a chord from the bottom up.">020 · Church Organ</option>
-  <option value="112.20" data-copy="catalog-card-gm-reed-organ" title="A soft, reedy keyboard with a little air in the tone.">021 · Reed Organ</option>
-  <option value="97.92" data-copy="catalog-card-gm-accordion" title="Bellows and paired reeds with a gentle beating shimmer.">022 · Accordion</option>
-  <option value="83.64" data-copy="catalog-card-gm-harmonica" title="A pocketful of breathy reeds for blues leads.">023 · Harmonica</option>
-  <option value="54.12" data-copy="catalog-card-gm-tango-accordion" title="A sharp, nasal squeeze-box voice for tango accents.">024 · Tango Accordion</option>
-</optgroup>
-<optgroup label="Guitar">
-  <option value="24.56" data-copy="catalog-card-gm-nylon-guitar" title="Soft nylon strings with a warm, rounded pluck.">025 · Acoustic Guitar (Nylon)</option>
-  <option value="10.28" data-copy="catalog-card-gm-steel-guitar" title="Steel strings with a bright pick and a ringing tail.">026 · Acoustic Guitar (Steel)</option>
-  <option value="148.40" data-copy="catalog-card-gm-jazz-guitar" title="A mellow hollow-body sound for close jazz chords.">027 · Electric Guitar (Jazz)</option>
-  <option value="134.12" data-copy="catalog-card-gm-clean-guitar" title="A clear electric twang with space between the notes.">028 · Electric Guitar (Clean)</option>
-  <option value="119.80" data-copy="catalog-card-gm-muted-guitar" title="Palm-damped strings for short, percussive chops.">029 · Electric Guitar (Muted)</option>
-  <option value="105.52" data-copy="catalog-card-gm-overdriven-guitar" title="A crunchy electric guitar with a singing edge.">030 · Overdriven Guitar</option>
-  <option value="91.24" data-copy="catalog-card-gm-distortion-guitar" title="Heavy, buzzing sustain for power chords and leads.">031 · Distortion Guitar</option>
-  <option value="61.72" data-copy="catalog-card-gm-guitar-harmonics" title="Bell-like overtones floating above the guitar strings.">032 · Guitar Harmonics</option>
-</optgroup>
-<optgroup label="Bass">
-  <option value="47.44" data-copy="catalog-card-gm-acoustic-bass" title="A woody upright pluck with a deep, short thump.">033 · Acoustic Bass</option>
-  <option value="17.92" data-copy="catalog-card-gm-finger-bass" title="Rounded fingerstyle bass with a soft attack.">034 · Electric Bass (Finger)</option>
-  <option value="3.64" data-copy="catalog-card-gm-picked-bass" title="A hard pick gives this bass a bright front edge.">035 · Electric Bass (Pick)</option>
-  <option value="141.72" data-copy="catalog-card-gm-fretless-bass" title="A smooth, singing bass with a nasal bloom.">036 · Fretless Bass</option>
-  <option value="127.44" data-copy="catalog-card-gm-slap-bass-1" title="A thumb strike with a sharp snap over the low end.">037 · Slap Bass 1</option>
-  <option value="113.16" data-copy="catalog-card-gm-slap-bass-2" title="A brighter slapped bass with a wiry pop.">038 · Slap Bass 2</option>
-  <option value="98.88" data-copy="catalog-card-gm-synth-bass-1" title="A firm electronic low end with a tight attack.">039 · Synth Bass 1</option>
-  <option value="84.56" data-copy="catalog-card-gm-synth-bass-2" title="A thick, buzzy synth bass for moving lines.">040 · Synth Bass 2</option>
-</optgroup>
-<optgroup label="Strings">
-  <option value="55.04" data-copy="catalog-card-gm-violin" title="A high solo bow with a bright singing tone.">041 · Violin</option>
-  <option value="25.52" data-copy="catalog-card-gm-viola" title="Dark middle strings with a grainy bow stroke.">042 · Viola</option>
-  <option value="11.24" data-copy="catalog-card-gm-cello" title="A warm lower bow that sings in the tenor range.">043 · Cello</option>
-  <option value="149.32" data-copy="catalog-card-gm-contrabass" title="Deep bowed strings with a weighty grain.">044 · Contrabass</option>
-  <option value="135.04" data-copy="catalog-card-gm-tremolo-strings" title="Rapid bow strokes for a nervous orchestral shimmer.">045 · Tremolo Strings</option>
-  <option value="120.76" data-copy="catalog-card-gm-pizzicato-strings" title="Short plucked strings with a springy bounce.">046 · Pizzicato Strings</option>
-  <option value="106.48" data-copy="catalog-card-gm-orchestral-harp" title="A cascade of plucked strings with long, overlapping tails.">047 · Orchestral Harp</option>
-  <option value="92.20" data-copy="catalog-card-gm-timpani" title="Pitched kettledrums with a low rolling boom.">048 · Timpani</option>
-</optgroup>
-<optgroup label="Ensemble">
-  <option value="77.92" data-copy="catalog-card-gm-string-ensemble-1" title="A full string section with a clear bow attack.">049 · String Ensemble 1</option>
-  <option value="48.40" data-copy="catalog-card-gm-string-ensemble-2" title="Slow string swells for long chord changes.">050 · String Ensemble 2</option>
-  <option value="18.88" data-copy="catalog-card-gm-synth-strings-1" title="A bright electronic string section with a broad shimmer.">051 · Synth Strings 1</option>
-  <option value="4.56" data-copy="catalog-card-gm-synth-strings-2" title="A softer wash of synthetic strings for sustained harmony.">052 · Synth Strings 2</option>
-  <option value="142.68" data-copy="catalog-card-gm-choir-aahs" title="Open-vowel voices with a bright choral ring.">053 · Choir Aahs</option>
-  <option value="128.40" data-copy="catalog-card-gm-voice-oohs" title="A rounded choir tone that sits behind a solo line.">054 · Voice Oohs</option>
-  <option value="114.12" data-copy="catalog-card-gm-synth-choir" title="An electronic choir with a smooth, glassy vowel.">055 · Synth Voice</option>
-  <option value="99.80" data-copy="catalog-card-gm-orchestra-hit" title="A whole orchestra landing on one sharp accent.">056 · Orchestra Hit</option>
-</optgroup>
-<optgroup label="Brass">
-  <option value="85.52" data-copy="catalog-card-gm-trumpet" title="A bright brass lead with a clean, projecting attack.">057 · Trumpet</option>
-  <option value="56.00" data-copy="catalog-card-gm-trombone" title="A broad brass slide tone with a brassy growl.">058 · Trombone</option>
-  <option value="26.48" data-copy="catalog-card-gm-tuba" title="Big low brass with a rounded puff at the start.">059 · Tuba</option>
-  <option value="12.20" data-copy="catalog-card-gm-muted-trumpet" title="A narrow, buzzy trumpet tone for pointed accents.">060 · Muted Trumpet</option>
-  <option value="150.28" data-copy="catalog-card-gm-french-horn" title="Mellow brass that opens into a rich, broad call.">061 · French Horn</option>
-  <option value="136.00" data-copy="catalog-card-gm-brass-section" title="Several horns hitting together for punchy stabs.">062 · Brass Section</option>
-  <option value="121.72" data-copy="catalog-card-gm-synth-brass-1" title="A sharp electronic horn section with a quick attack.">063 · Synth Brass 1</option>
-  <option value="107.44" data-copy="catalog-card-gm-synth-brass-2" title="A rounder synthetic brass swell for broad chords.">064 · Synth Brass 2</option>
-</optgroup>
-<optgroup label="Reed">
-  <option value="93.16" data-copy="catalog-card-gm-soprano-sax" title="A high single reed with a bright, focused edge.">065 · Soprano Sax</option>
-  <option value="78.88" data-copy="catalog-card-gm-alto-sax" title="A singing middle sax voice with a little grit.">066 · Alto Sax</option>
-  <option value="49.32" data-copy="catalog-card-gm-tenor-sax" title="A husky reed with a warm lower register.">067 · Tenor Sax</option>
-  <option value="19.80" data-copy="catalog-card-gm-baritone-sax" title="A low sax bark that doubles a bass line.">068 · Baritone Sax</option>
-  <option value="5.52" data-copy="catalog-card-gm-oboe" title="A penetrating double reed with a thin, bright cry.">069 · Oboe</option>
-  <option value="143.64" data-copy="catalog-card-gm-english-horn" title="A darker double reed with a wistful, rounded tone.">070 · English Horn</option>
-  <option value="129.32" data-copy="catalog-card-gm-bassoon" title="A woody bass reed with a dry, comic bounce.">071 · Bassoon</option>
-  <option value="115.04" data-copy="catalog-card-gm-clarinet" title="A hollow low reed that turns clear and bright up high.">072 · Clarinet</option>
-</optgroup>
-<optgroup label="Pipe">
-  <option value="100.76" data-copy="catalog-card-gm-piccolo" title="A tiny high flute that cuts through a full ensemble.">073 · Piccolo</option>
-  <option value="86.48" data-copy="catalog-card-gm-flute" title="A clear, airy tone with a soft breath at the edge.">074 · Flute</option>
-  <option value="56.96" data-copy="catalog-card-gm-recorder" title="A plain, sweet pipe with a distinct tongue attack.">075 · Recorder</option>
-  <option value="27.44" data-copy="catalog-card-gm-pan-flute" title="A row of breathy pipes with a hollow whistle.">076 · Pan Flute</option>
-  <option value="13.16" data-copy="catalog-card-gm-blown-bottle" title="Air across a bottle neck makes a low hollow hoot.">077 · Blown Bottle</option>
-  <option value="151.24" data-copy="catalog-card-gm-shakuhachi" title="A bamboo flute with a rough rush of breath.">078 · Shakuhachi</option>
-  <option value="136.96" data-copy="catalog-card-gm-whistle" title="A narrow, high whistle for a simple tune.">079 · Whistle</option>
-  <option value="122.68" data-copy="catalog-card-gm-ocarina" title="A round vessel flute with a soft, pure tone.">080 · Ocarina</option>
-</optgroup>
-<optgroup label="Synth Lead">
-  <option value="108.40" data-copy="catalog-card-gm-square-lead" title="A hollow square wave for a clear chip-style melody.">081 · Lead 1 (Square)</option>
-  <option value="94.12" data-copy="catalog-card-gm-saw-lead" title="A bright sawtooth packed with buzzing harmonics.">082 · Lead 2 (Sawtooth)</option>
-  <option value="79.80" data-copy="catalog-card-gm-calliope-lead" title="A fairground pipe lead with a high, reedy whistle.">083 · Lead 3 (Calliope)</option>
-  <option value="50.28" data-copy="catalog-card-gm-chiff-lead" title="A breathy burst gives each synth note a crisp edge.">084 · Lead 4 (Chiff)</option>
-  <option value="20.76" data-copy="catalog-card-gm-charang-lead" title="A metallic, guitar-like lead with a sharp twang.">085 · Lead 5 (Charang)</option>
-  <option value="6.48" data-copy="catalog-card-gm-voice-lead" title="A singing synth line with a vowel-shaped tone.">086 · Lead 6 (Voice)</option>
-  <option value="144.56" data-copy="catalog-card-gm-fifths-lead" title="Parallel fifths give one key a wide, open sound.">087 · Lead 7 (Fifths)</option>
-  <option value="130.28" data-copy="catalog-card-gm-bass-and-lead" title="A bright lead doubled by a heavy low voice.">088 · Lead 8 (Bass + Lead)</option>
-</optgroup>
-<optgroup label="Synth Pad">
-  <option value="116.00" data-copy="catalog-card-gm-new-age-pad" title="A soft bell attack melting into a glassy pad.">089 · Pad 1 (New Age)</option>
-  <option value="101.72" data-copy="catalog-card-gm-warm-pad" title="A mellow bed of slowly swelling harmonics.">090 · Pad 2 (Warm)</option>
-  <option value="87.44" data-copy="catalog-card-gm-poly-pad" title="A broad polyphonic synth for sustained chords.">091 · Pad 3 (Polysynth)</option>
-  <option value="57.92" data-copy="catalog-card-gm-choir-pad" title="A soft bank of electronic voices behind the melody.">092 · Pad 4 (Choir)</option>
-  <option value="28.40" data-copy="catalog-card-gm-bowed-pad" title="A slow, grainy pad with the motion of a bow.">093 · Pad 5 (Bowed)</option>
-  <option value="14.12" data-copy="catalog-card-gm-metallic-pad" title="A resonant pad with a cool, ringing edge.">094 · Pad 6 (Metallic)</option>
-  <option value="152.20" data-copy="catalog-card-gm-halo-pad" title="A high shimmer suspended above a soft chord.">095 · Pad 7 (Halo)</option>
-  <option value="137.92" data-copy="catalog-card-gm-sweep-pad" title="A moving filter opens a path through a sustained tone.">096 · Pad 8 (Sweep)</option>
-</optgroup>
-<optgroup label="Synth Effects">
-  <option value="123.64" data-copy="catalog-card-gm-rain" title="Scattered bright droplets over a soft electronic wash.">097 · FX 1 (Rain)</option>
-  <option value="109.32" data-copy="catalog-card-gm-soundtrack" title="A spacious, slowly unfolding cinematic texture.">098 · FX 2 (Soundtrack)</option>
-  <option value="95.04" data-copy="catalog-card-gm-crystal" title="A clear digital chime with a long sparkling tail.">099 · FX 3 (Crystal)</option>
-  <option value="80.76" data-copy="catalog-card-gm-atmosphere" title="Airy layers that hang behind a melody.">100 · FX 4 (Atmosphere)</option>
-  <option value="51.24" data-copy="catalog-card-gm-brightness" title="A brilliant high edge over a smooth sustained tone.">101 · FX 5 (Brightness)</option>
-  <option value="21.72" data-copy="catalog-card-gm-goblins" title="An eerie shifting sound for a little unease.">102 · FX 6 (Goblins)</option>
-  <option value="7.44" data-copy="catalog-card-gm-echoes" title="Repeated tones that fall away into the distance.">103 · FX 7 (Echoes)</option>
-  <option value="145.52" data-copy="catalog-card-gm-sci-fi" title="A sliding electronic effect with a space-age shimmer.">104 · FX 8 (Sci-Fi)</option>
-</optgroup>
-<optgroup label="Ethnic">
-  <option value="131.24" data-copy="catalog-card-gm-sitar" title="A buzzing pluck surrounded by ringing sympathetic strings.">105 · Sitar</option>
-  <option value="116.96" data-copy="catalog-card-gm-banjo" title="Bright picked strings over a taut drum head.">106 · Banjo</option>
-  <option value="102.68" data-copy="catalog-card-gm-shamisen" title="A dry, cutting pluck with a percussive snap.">107 · Shamisen</option>
-  <option value="88.40" data-copy="catalog-card-gm-koto" title="A long zither string with a bright, bending ring.">108 · Koto</option>
-  <option value="58.88" data-copy="catalog-card-gm-kalimba" title="Small metal tongues with a warm, hollow ping.">109 · Kalimba</option>
-  <option value="29.32" data-copy="catalog-card-gm-bagpipe" title="A strong nasal reed over the sound of a drone.">110 · Bag Pipe</option>
-  <option value="15.04" data-copy="catalog-card-gm-fiddle" title="A lively folk bow with a scratch at the edge.">111 · Fiddle</option>
-  <option value="153.16" data-copy="catalog-card-gm-shehnai" title="A piercing double reed with a rich, winding tone.">112 · Shanai</option>
-</optgroup>
-<optgroup label="Percussive">
-  <option value="138.88" data-copy="catalog-card-gm-tinkle-bell" title="Tiny high bells with a quick silver shimmer.">113 · Tinkle Bell</option>
-  <option value="124.56" data-copy="catalog-card-gm-agogo" title="Paired metal bells for interlocking accents.">114 · Agogo</option>
-  <option value="110.28" data-copy="catalog-card-gm-steel-drums" title="A rounded steel pan strike with a bright tuned ring.">115 · Steel Drums</option>
-  <option value="96.00" data-copy="catalog-card-gm-woodblock" title="A short, hollow wooden knock.">116 · Woodblock</option>
-  <option value="81.72" data-copy="catalog-card-gm-taiko-drum" title="A large drum with a deep, resonant impact.">117 · Taiko Drum</option>
-  <option value="52.20" data-copy="catalog-card-gm-melodic-tom" title="A pitched tom for rolls that follow a melody.">118 · Melodic Tom</option>
-  <option value="22.68" data-copy="catalog-card-gm-synth-drum" title="An electronic drum hit with a falling pitch.">119 · Synth Drum</option>
-  <option value="8.40" data-copy="catalog-card-gm-reverse-cymbal" title="A cymbal swell that rushes into the next beat.">120 · Reverse Cymbal</option>
-</optgroup>
-<optgroup label="Sound Effects">
-  <option value="146.48" data-copy="catalog-card-gm-guitar-fret-noise" title="The scrape of fingers sliding across wound strings.">121 · Guitar Fret Noise</option>
-  <option value="132.20" data-copy="catalog-card-gm-breath-noise" title="A quick intake of air between phrases.">122 · Breath Noise</option>
-  <option value="117.92" data-copy="catalog-card-gm-seashore" title="Waves breaking and drawing back in a wash of noise.">123 · Seashore</option>
-  <option value="103.64" data-copy="catalog-card-gm-bird-tweet" title="A high, darting chirp for a little outdoor detail.">124 · Bird Tweet</option>
-  <option value="89.32" data-copy="catalog-card-gm-telephone-ring" title="A pulsing old telephone bell.">125 · Telephone Ring</option>
-  <option value="59.80" data-copy="catalog-card-gm-helicopter" title="A low, repeating rotor chop.">126 · Helicopter</option>
-  <option value="30.28" data-copy="catalog-card-gm-applause" title="A crowd of overlapping handclaps.">127 · Applause</option>
-  <option value="16.00" data-copy="catalog-card-gm-gunshot" title="One sharp crack with a short tail.">128 · Gunshot</option>
-</optgroup>
-</select></label>
 </div>
-<details><summary>About the film and soundtrack</summary><p>Mozart’s Rondo alla turca runs through all 128 General MIDI programs. Watch the sound strip at the bottom of the film. Each square lights up as a new program takes the melody. Choose a sound above to jump to its entrance.</p>
-<p>Listen for the cutoff sweep in Filter Lab and the echoes in Delay Lab, recorded live with the controls. The snare roll leads into an original vocal break sung by Stellate’s soprano. The illustrated singer moves to the recorded voice. The beat, bass and animation were made for the film.</p>
-<p>Music from the public-domain <a href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108">Mutopia score</a>, encoded by Rune Zedeler and Chris Sawer. Instrument and vocal renders by Stellate 88. GM samples from FluidR3 by Frank Wen.</p></details>
+<details><summary>About the film and soundtrack</summary>
+<p>Eight bars of Mozart’s Rondo alla turca on a concert grand. Then the arrangement changes every four bars, from a jazz trio to a drum and bass drop, patch cables, singing voices and a wind-up music box.</p>
+<p>Recorded inside Stellate, with a new tune drawn in Handwriting. The finale brings two of the Room’s concert grands together.</p>
+<p>Music from the public-domain <a href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108">Mutopia score</a>, encoded by Rune Zedeler and Chris Sawer.</p></details>
 </section>
 <section class="wrap section" id="tour">
 <div class="eyebrow">Studio tour</div><h2>Inside Stellate<span>.</span></h2>
 <div class="gallery">
-<div class="picker">
-<button data-shot="arrange" aria-pressed="true">Arrange<span>Record a take, move clips and mix tracks while the song plays.</span></button>
-<button data-shot="genres" aria-pressed="false">Genres<span>Pick from 540 genres. Move the slider to hear two styles meet.</span></button>
-<button data-shot="drop" aria-pressed="false">Tutorials<span>Build a club track step by step, from the first kick to the drop.</span></button>
-<button data-shot="score" aria-pressed="false">Notation<span>Follow both hands through a score. Edit the notes on the staff.</span></button>
-<button data-shot="room" aria-pressed="false">The Room<span>Put instruments in a 3D space. Move the microphone and hear the room change.</span></button>
-<button data-shot="model" aria-pressed="false">Model Lab<span>Adjust the hammer on a tine piano and listen to the attack change.</span></button>
-<button data-shot="effects" aria-pressed="false">Effects<span>Set the space between echoes and feed them back into Delay Lab.</span></button>
-<button data-shot="vox" aria-pressed="false">Singer<span>Put words on notes and choose a singing voice for the part.</span></button>
-<button data-shot="drone" aria-pressed="false">Drone Lab<span>Turn clockwork wheels to shape a sound that keeps evolving.</span></button>
-<button data-shot="stoats" aria-pressed="false">Stoats<span>Learn rhythm by guiding a band of stoats through a drum pattern.</span></button>
+<div class="picker pl">
+<button class="pl-b" data-shot="arrange" aria-pressed="true">Arrange<span>Record a take, move clips and mix tracks while the song plays.</span></button>
+<button class="pl-b" data-shot="genres" aria-pressed="false">Genres<span>Pick from 540 genres. Move the slider to hear two styles meet.</span></button>
+<button class="pl-b" data-shot="drop" aria-pressed="false">Tutorials<span>Build a club track step by step, from the first kick to the drop.</span></button>
+<button class="pl-b" data-shot="score" aria-pressed="false">Notation<span>Follow both hands through a score. Edit the notes on the staff.</span></button>
+<button class="pl-b" data-shot="room" aria-pressed="false">The Room<span>Put instruments in a 3D space. Move the microphone and hear the room change.</span></button>
+<button class="pl-b" data-shot="model" aria-pressed="false">Model Lab<span>Adjust the hammer on a tine piano and listen to the attack change.</span></button>
+<button class="pl-b" data-shot="effects" aria-pressed="false">Effects<span>Set the space between echoes and feed them back into Delay Lab.</span></button>
+<button class="pl-b" data-shot="vox" aria-pressed="false">Singer<span>Put words on notes and choose a singing voice for the part.</span></button>
+<button class="pl-b" data-shot="drone" aria-pressed="false">Drone Lab<span>Turn clockwork wheels to shape a sound that keeps evolving.</span></button>
+<button class="pl-b" data-shot="stoats" aria-pressed="false">Stoats<span>Learn rhythm by guiding a band of stoats through a drum pattern.</span></button>
 </div>
 <button class="shot" aria-label="Enlarge screenshot"><img loading="lazy" src="media/arrange.webp" alt="Stellate arranger and mixer" width="1280" height="720"><span aria-hidden="true">+</span></button>
 </div>
@@ -276,16 +113,16 @@
 <section class="wrap section" id="racks">
 <div class="eyebrow">Rack library</div>
 <h2>Find a rack<span>.</span></h2>
-<div class="rack-tools">
+<div class="rack-tools pl">
 <input type="search" aria-label="Search racks and patches" placeholder="Search by rack, patch or sound" aria-controls="rack-list">
 <output aria-live="polite"></output>
-<button type="button" aria-controls="rack-list">Expand all</button>
+<button class="pl-b" type="button" aria-controls="rack-list">Expand all</button>
 </div>
 <div id="rack-list"></div>
 <button type="button" class="button outline more-racks" aria-controls="rack-list"></button>
 <p class="rack-note">Choose a patch to open it in the web app. <a href="daw/#lab:handwriting/in">Draw a melody in Handwriting ↗</a></p>
 </section>
-<section class="wrap section" id="downloads"><div class="eyebrow">Downloads</div><h2>Get Stellate 88<span>.</span></h2>
+<section class="wrap section" id="downloads"><div class="eyebrow">Downloads</div><h2>Get Stellate<span>.</span></h2>
 <!-- Replace the three availability labels with release links when published. -->
 <div class="platforms">
 <a href="daw/">Web app <small>Open in browser <svg aria-hidden="true"><use href="#arrow"/></svg></small></a>
@@ -295,7 +132,7 @@
 </div>
 </section>
 </main>
-<footer class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="28" height="28" alt="">Stellate 88</a><a href="#top">Back to top ↑</a></footer>
+<footer class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="28" height="28" alt="">Stellate</a><a href="#top">Back to top ↑</a></footer>
 <script defer src="models.js"></script>
 <script defer src="instruments.js"></script>
 </body></html>

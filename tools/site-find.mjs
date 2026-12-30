@@ -1,3 +1,4 @@
+import '../ui/kit/plain.js';
 import { cardCopy, cardKey } from './site-copy.mjs';
 // Static directories for the public site. Keep the app's library IDs intact.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -72,7 +73,7 @@ const allGenres = genres.map(g=>{
   return card(g.folder.replaceAll('-',' '),g.name,[g.bpm+' BPM',g.tradition,g.place,g.year].filter(Boolean).join(' · '),'genre:'+id,'',[g.family,...g.who,g.voice].join(' '));
 });
 const sources = [
-  ['Project','Stellate 88','Browse the public repository, including its README and build instructions.',''],
+  ['Project','Stellate','Browse the public repository, including its README and build instructions.',''],
   ['Project','License','Read the MIT license for Stellate.','blob/next/LICENSE'],
   ['Project','Architecture','Follow the connections between the interface and the engine.','blob/next/docs/ARCHITECTURE.md'],
   ['Code','Audio engine','Explore the native source.','tree/next/src'],
@@ -110,11 +111,13 @@ function grid(name) {
 }
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const directory = pages.map(([key,title],i)=>`<a href="find-${key}.html"><small>0${i+1}</small>Find ${title}</a>`).join('\n');
-const gm = new Map(items.filter(i=>i.kind==='gm').map(i=>[i.ref,i.id]));
-const home = read('site/index.html').replace(/<option value="([.0-9]+)"[^>]*>([0-9]{3}) ·/g,(_,time,n)=>{
-  const id = gm.get(Number(n));
-  return '<option value="'+time+'" data-copy="'+cardKey(id)+'" title="'+esc(cardCopy(id))+'">'+n+' ·';
-});
+const labels = ['Effects','Beats','Synthesis','Voices','Instruments','Composition','Genres','Apps','Source'];
+const symbols = ['mixer','drum','curve','voice','keys','rows','audio','whole','link'];
+const shortcuts = current => '<div class="shortcuts wrap" role="group" aria-label="Find">'+pages.map(([key,title],i)=>{
+  const icon = Reflect.get(globalThis,'S88Plain').ICONS[symbols[i]];
+  return `<a class="pl-b" data-kind="${key}" href="find-${key}.html" title="Find ${title}"${key===current?' aria-current="page"':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg>${labels[i]}</a>`;
+}).join('')+'</div>';
+const home=read('site/index.html').replace(/<!-- shortcuts:start -->[\s\S]*?<!-- shortcuts:end -->/,'<!-- shortcuts:start -->'+shortcuts('')+'<!-- shortcuts:end -->');
 if (!home.includes('<!-- find:start -->')) throw Error('Missing homepage directory');
 emit('index.html',home.replace(/<!-- find:start -->[\s\S]*?<!-- find:end -->/,`<!-- find:start -->
 <section class="wrap section" id="find"><div class="eyebrow">Explore Stellate</div>
@@ -137,7 +140,7 @@ for (const [key,title,hero,description,rows] of pages) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${heading} — Stellate 88</title>
+<title>${heading} — Stellate</title>
 <meta name="description" content="${esc(description)}">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="home.css">
@@ -150,10 +153,13 @@ for (const [key,title,hero,description,rows] of pages) {
 <script defer src="find.js"></script>
 </head>
 <body data-page="${key}">
-<header class="wrap" id="top">
-<a class="brand" href="index.html"><img src="mark.svg" width="35" height="35" alt="">Stellate 88</a>
-<a class="button small" href="daw/">Open web app <span aria-hidden="true">↗</span></a>
+<div id="top"></div>
+<div class="mast pl"><header class="wrap">
+<a class="brand" href="index.html"><img src="mark.svg" width="35" height="35" alt="">Stellate</a>
+<a class="button small pl-b pl-primary" href="daw/">Open web app <span aria-hidden="true">↗</span></a>
 </header>
+${shortcuts(key)}
+</div>
 <main class="wrap">
 <section class="lead">
 <div><a class="eyebrow" href="index.html#find">← Explore Stellate</a>
@@ -161,17 +167,17 @@ for (const [key,title,hero,description,rows] of pages) {
 <p>${description}${key==='app'?' <a href="index.html#downloads">View downloads →</a>':''}</p></div>
 <img src="media/${hero}.webp" alt="">
 </section>
-<div class="filters" hidden>
+<div class="filters pl" hidden>
 <input type="search" placeholder="Search by name or keyword" aria-label="Search results">
 <select aria-label="Category"><option value="">All categories</option>${groups.map(g=>'<option>'+esc(g)+'</option>').join('')}</select>
-<output aria-live="polite"></output><button type="button">Reset</button>
+<output aria-live="polite"></output><button class="pl-b" type="button">Reset</button>
 </div>
 <div class="results">
 ${results.join('\n')}
 </div>
 <section class="section"><h2>Keep exploring<span>.</span></h2><div class="directory">${directory.replace('href="find-'+key+'.html"','aria-current="page" href="#top"')}</div></section>
 </main>
-<footer class="wrap"><a href="index.html">← Stellate 88</a><a href="#top">Back to top ↑</a></footer>
+<footer class="wrap"><a href="index.html">← Stellate</a><a href="#top">Back to top ↑</a></footer>
 </body></html>
 `);
   console.log(key,rows.length);
