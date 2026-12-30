@@ -17,6 +17,7 @@ const TSC_BIN = path.join(ROOT, 'node_modules/.bin/tsc');
 const WORKER_FILES = new Set([
   'ui/sw.js',
   'site/retire.js',
+  'ops/exe/moved/sw.js',
   'ui/alike-worker.js',
   'ui/doc-search-worker.js',
   'ui/export-worker.js',

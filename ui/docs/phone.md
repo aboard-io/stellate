@@ -77,7 +77,7 @@ An installed copy has an icon, uses the whole screen, and can work with no netwo
 
 To install it on an iPhone or an iPad:
 
-1. Open [3.stellate.app](https://3.stellate.app/) in Safari.
+1. Open [stellate.app/daw](https://stellate.app/daw/) in Safari.
 2. Tap the Share button.
 3. In Safari, choose “Add to Home Screen”.
 4. Tap the button that adds the icon.
@@ -87,7 +87,7 @@ To install it on an iPhone or an iPad:
 
 To install it on an Android phone:
 
-1. Open [3.stellate.app](https://3.stellate.app/) in Chrome.
+1. Open [stellate.app/daw](https://stellate.app/daw/) in Chrome.
 2. Open the menu of Chrome.
 3. Choose the command that installs the app.
    The icon appears on the Home Screen.

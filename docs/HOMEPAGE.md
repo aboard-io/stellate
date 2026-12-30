@@ -13,7 +13,7 @@ node_modules/.bin/vite preview dist --outDir website --host 127.0.0.1 --port 811
 
 Open [the homepage](http://127.0.0.1:8110/) and [the studio](http://127.0.0.1:8110/daw/). The test opens every directory, filters the results, follows an instrument into the studio, compares its tooltip, reloads the app offline and checks that the homepage has no studio worker. The website build fails on stale directory or language assets. Use the combined preview for the shared Plain stylesheet and video chapter seeking. The media host must support HTTP byte ranges.
 
-For a phone preview on the same Wi-Fi, bind the preview to the Mac’s Wi-Fi address and open that address on the phone. The marketing pages, sound clips, film and SDK gallery run locally. The DAW needs a secure context for AudioWorklet. Links from private, plain-HTTP previews open the hosted studio at `https://3.stellate.app/`. That studio can be an earlier release and uses its own storage. Test changes to the bundled DAW on localhost or serve the preview with trusted HTTPS.
+For a phone preview on the same Wi-Fi, bind the preview to the Mac’s Wi-Fi address and open that address on the phone. The marketing pages, sound clips, film and SDK gallery run locally. The DAW needs a secure context for AudioWorklet. Links from private, plain-HTTP previews open the hosted studio at `https://stellate.app/daw/`. That studio can be an earlier release and uses its own storage. Test changes to the bundled DAW on localhost or serve the preview with trusted HTTPS.
 
 ## Editing the content
 
@@ -38,7 +38,7 @@ The site is published with `tools/deploy/deploy-site.sh`. [The runbook](../ops/e
 - Build from a commit. The script writes a new directory and switches to it in one step.
 - `/daw` goes to `/daw/`, and a missing file is a 404. HTML, scripts and workers are checked with the server each time.
 - Links to a place and a year open the music box at `/musicbox/`. `site/retire.js` replaces its old worker and removes itself.
-- `3.stellate.app` stays available and keeps its own songs. Save a song to a file there and open it here to move it.
+- `3.stellate.app` is retired. It sends people here, and shows anyone with songs saved there how to bring them along.
 
 ## SPL and SDK
 

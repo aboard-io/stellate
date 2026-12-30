@@ -11,4 +11,6 @@ What was here before is on the same origin, so songs and settings kept in a brow
 `/musicbox/`, the star map at `/old/`. Links to a place and a year (`/?at=…`, `/#at=…`) go to the music box. Both run
 without a worker. `/sw.js` is `site/retire.js`, which replaces the music box's old worker and removes itself.
 
-3.stellate.app stays, with its own storage. Songs kept there are moved by saving them to a file and opening it here.
+3.stellate.app was retired on 30 December 2026. Its front page (`moved/`, served from `/srv/releases/moved`) sends people to
+the studio here. A browser with songs saved there is shown them at `3.stellate.app/mine`, the last studio that stood there:
+save a song to a file and open it here. Keep `/srv/releases/3` for that. Publish with `deploy-site.sh` alone.
