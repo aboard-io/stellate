@@ -1349,7 +1349,7 @@ const WAVE_GROUP_WORDS = {
 /** Fold accents, lowercase, and collapse punctuation into single ASCII spaces.
  * @param {string} s */
 function norm(s) {
-  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
 /** Split normalized text into unique non-empty tokens.
@@ -1663,7 +1663,7 @@ function buildBase(lib, racksDoc, sampleList) {
   const things = Array.isArray(root.S88TableThings) ? root.S88TableThings : [];
   for (const th of things) {
     if (!th || !th.id) continue;
-    const playable = ROOM_EXTRA_PLAYED.has(th.id) || th.shelf === 'instruments' || th.shelf === 'singers' || !!th.keys;
+    const playable = ROOM_EXTRA_PLAYED.has(th.id) || th.shelf === 'singers' || !!th.keys;
     if (!playable) continue;
     const gm0 = Array.isArray(th.gm) && typeof th.gm[0] === 'number' ? GM_TARGETS[th.gm[0]] : undefined;
     const targetId = ROOM_TARGET[th.id] || gm0 || 'singing-pipes';

@@ -1939,14 +1939,14 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
         }
         if (!res.vis.ok) {
           failedRooms.push({ room: start.id, vp: label, kind: face || kind, encl: tab.room && [tab.room.w, tab.room.d] });
-          // Only a 274 cm grand piano on a 390 px phone inside a compact walled room (<= 640 cm) may touch the safe margin
-          assert(label === 'phone' && kind === 'piano' && tab.room && Math.max(tab.room.w, tab.room.d) <= 640,
-            `unexpected placement failure: ${start.id} ${label} ${face || kind}`);
         }
       }
     }
   }
   assert.equal(checkedSpots, T.START.length * 6, 'must test every shipped room at desk & phone x 3 kinds');
+
+  assert.equal(checkedSpots, 570);
+  assert.deepEqual(failedRooms, [], 'all 570 placements must fit');
 
   // (a2) Round 12 #5 direct proof: a thin piano leg in front of the middle of a synth case is NOT "open"!
   {
@@ -2087,7 +2087,7 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   assert.equal(hud.ringSlot(), -1, 'the first press on far strings must play, not open the options');
   const closeD = (roomObj.state.goal || roomObj.state.view).d;
   assert(closeD < farD * 0.65, `the first press on far strings must bring them close (d=${closeD.toFixed(1)} vs far=${farD.toFixed(1)})`);
-  console.log(`Round 12 sweep: ${checkedSpots - failedRooms.length}/${checkedSpots} passed (172/172 synth+horn, ${flippedHornCount} flipped-horn, ${failedRooms.length} compact-walled phone grand failures: ${failedRooms.map(f => f.room).join(', ') || 'none'})`);
+  console.log(`Round 12 sweep: ${checkedSpots - failedRooms.length}/${checkedSpots} passed (${T.START.length * 2} synth+horn, ${flippedHornCount} flipped-horn)`);
 }
 
 {

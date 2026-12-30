@@ -887,6 +887,18 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
               if (vis.ok && vis.shortSide >= minPx) {
                 return { x: cx, y: cy, turn: tn, horn: null, view: vTry, vis };
               }
+              // After the dolly reaches a wall, widen the lens just enough to
+              // fit the projected corners. Recheck occlusion and touch size.
+              if (vh > vw && !vis.inSafe && vis.box && vis.openFrac >= 0.70 && !vis.midBlocked) {
+                const b = vis.box, x = vw / 2, y = vh / 2;
+                const lens = 1.01 * Math.max((x - b.minX) / (x - safe.left), (b.maxX - x) / (safe.right - x),
+                  (y - b.minY) / (y - safe.top), (b.maxY - y) / (safe.bottom - y));
+                if (lens > 1 && lens <= 4.2 && vis.shortSide >= minPx * lens) {
+                  const view = { ...vTry, lens };
+                  const framed = spotVisibility(cx, cy, box, room, flatsList, vp, view, true, tn, null);
+                  if (framed.ok) return { x: cx, y: cy, turn: tn, horn: null, view, vis: framed };
+                }
+              }
               considerFallback(cx, cy, tn, null, vTry, vis);
             }
           }

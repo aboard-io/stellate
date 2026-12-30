@@ -340,6 +340,12 @@ interface TableWornInfo {
 }
 
 interface TableStandsApi {
+  read(song: Song): TableState | null;
+  stood(state: TableState | null, kind: string, at: object): { why: string } | { next: TableState; slot: number };
+  stands(slot: number, name: string): NonNullable<Track['host']>;
+  kept(song: Song, next: TableState): Op[];
+  sing(song: Song, body: TableThing): Op[];
+  connect(song: Song, t: number): Op[];
   figure(slot: number): number | undefined;
   chorus(slot: number): number[];
   PLAYED: readonly string[];
@@ -398,6 +404,7 @@ interface S88TabletopApi {
   BREAKS: readonly string[];
   SINGER_BREAKS: readonly string[];
   START: TableStartPreset[];
+  acts: { add(state: TableState, args: {kind:string}, loop: TableSolidSpec[]): TableState | string };
   stands: TableStandsApi;
   clamp(v: number, lo: number, hi: number): number;
   at(s: TableState | null | undefined, slot: number): TableThing | undefined;

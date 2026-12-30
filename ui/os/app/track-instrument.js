@@ -188,18 +188,7 @@ function followKnobs(preview, t, old, ops) {
 function releaseRack(song, preview, t, ops) {
   const old = window.S88Racks.rackAt(song, t);
   if (!old || preview.micro?.[old.design] !== song.micro?.[old.design]) return;
-  const table = preview.tables?.[old.table];
-  if (!table || preview.tables?.some((x, i) => i !== old.table && x.design === old.design)) return;
-  // Include saved sounds, layers, pad strips, effects and LFOs as well as the main patch.
-  const name = table.name;
-  /** @param {unknown} obj @returns {boolean} */
-  function uses(obj) {
-    if (!obj || typeof obj !== 'object') return false;
-    if ('table' in obj && obj.table === name) return true;
-    if ('type' in obj && obj.type === 'USER' && 'prog' in obj && obj.prog === old.design) return true;
-    return Object.values(obj).some(uses);
-  }
-  if (!uses(preview.tracks) && !uses(preview.buses) && !uses(preview.mix)) ops.push(...A.removeDesignOps(preview, old.design), O.remove(['tables'], old.table));
+  if (!window.S88Racks.referenced(preview, old)) ops.push(...A.removeDesignOps(preview, old.design), O.remove(['tables'], old.table));
 }
 
 /** Decode a UserPreset's payload safely.
@@ -212,6 +201,62 @@ function parseUserPreset(u) {
     } catch { return null; }
   }
   return u.json && typeof u.json === 'object' ? Object.assign({}, u.json) : null;
+}
+
+// Song studios normally start empty until their page opens. A picker load
+// must also work for audition and scripts, without opening a second editor.
+/** @param {string} id */
+async function studioSong(id) {
+  const L = window.S88L;
+  await Promise.all([L.presetsReady('kits'), L.presetsReady('patches')]);
+  const src = await L.fetchText('spl/studios/' + id + '.spl');
+  if (!src) return null;
+  const loop = id === 'acid' || id === 'pulse', breaks = id === 'drum-and-bass';
+  const spec = loop ? await A.readStudio(src) : null;
+  const parts = spec && Array.isArray(spec.parts) ? spec.parts : [];
+  const start = spec && Array.isArray(spec.start) ? spec.start : [];
+  const s = M.initSong(loop ? parts.length : 2);
+  const kit = L.presetNamed('kits', String(spec?.kit || 'Room kit, sampled'))?.kit;
+  /** @param {number} t @param {string} name @param {number} mode @param {Note[]} notes */
+  function part(t, name, mode, notes) {
+    const tr = s.tracks[t], p = tr?.patterns[0];
+    if (!tr || !p) return;
+    tr.mode = mode;
+    tr.name = name;
+    if (mode === 3 && kit) tr.kit = kit.map(pad => M.patch(O.clone(pad)));
+    else tr.patch = M.patch(O.clone(L.presetNamed('patches',name)?.patch || {}));
+    p.notes = notes;
+  }
+  if (spec) {
+    // Same startpart notes and accents as loop-studio.js.
+    for (const {track:t,label} of parts) {
+      const first = start.find(x => x.track === t);
+      const notes = first?.notes || [];
+      part(t, String(t ? spec.voice : spec.kit), t ? 1 : 3,
+        notes.map((/** @type {[number,number,string?]} */ [s,n,how]) =>
+          M.note({s,n,a:Number(how === 'accent'),g:Number(how === 'slide')})));
+      if (s.tracks[t]) s.tracks[t].name = label;
+    }
+  } else if (breaks && kit) {
+    const room = await A.readRoom(src);
+    part(0,'Break',3,room.slices.map((/** @type {{at:number,sounds:[string,number][]}} */ hit) =>
+      M.note({s:hit.at,n:kit.findIndex(p => p?.ops?.[0]?.sample === hit.sounds[0]?.[0]),l:1,v:110})));
+    part(1,'Reese bass',1,[M.note({s:0,n:29,l:8})]);
+  } else if (id === 'dub-cartridge') {
+    // The cartridge's first chord pad, synth settings and tape throw.
+    part(1,'Supersaw',0,[48,55,60,63].map(n => M.note({s:0,n,l:2,v:102})));
+    const tr = s.tracks[1];
+    if (tr?.patch) {
+      Object.assign(tr.patch,{cut:56,res:71,drive:43});
+      const echo = M.insert({type:'TAPE',mix:58});
+      echo.p.splice(0,4,62,54,46,50);
+      Object.assign(tr,M.gridOf(tr,[echo]));
+    }
+  } else if (id === 'synth-drop-lab') {
+    part(0,'Riser',0,[M.note({s:0,n:60,l:8})]);
+    part(1,'Reese bass',1,[M.note({s:8,n:36,l:8})]);
+  } else return null;
+  return s;
 }
 
 /** Build the op list that puts a catalog sound (`sound.for`) onto track `t`.
@@ -317,28 +362,45 @@ async function buildOps(song, t, sound) {
   } else if (kind === 'studio') {
     const def = H.get(body);
     if (!def) return null;
+    const inside = await studioSong(body);
+    if (!inside) return null;
     ops = H.soundOps(song, t, {
-      host: { id: body, v: def.v || 1, name: sound.name.slice(0, 24), notes: def.notes || 'OWN', state: O.clone(def.fresh()) },
+      host: { id: body, v: def.v || 1, name: sound.name.slice(0, 24), notes: def.notes || 'OWN', state: { ...def.fresh(), song:inside } },
     });
   } else if (kind === 'room') {
-    const things = Array.isArray(window.S88TableThings) ? window.S88TableThings : [];
-    const th = things.find(x => x && x.id === body);
-    /** @type {Patch | GmPatchShape | null} */
-    let pa = null;
-    const cleanTitle = sound.name.replace(/ \(Room\)$/, '');
-    if (th && Array.isArray(th.gm) && typeof th.gm[0] === 'number') {
-      await window.S88L.presetsReady('patches');
-      pa = window.S88GmTable.patch(th.gm[0], { patches: window.S88L.loadPresets('patches') || [], name: cleanTitle });
-    } else if (th && typeof th.sounds === 'string' && th.sounds.includes(':')) {
-      const parts = th.sounds.split(':');
-      const opType = parts[0] || 'OSC';
-      const waveNum = Number(parts[1]) | 0;
-      pa = plainPatch(cleanTitle, { type: opType, wave: waveNum, level: 100 });
+    // Use the same placement, microphone and KEYS setup as stand.add.
+    // The existing track supplies the part, including the singer's words.
+    const T = window.S88Tabletop, seats = T.stands;
+    let here = seats.read(song);
+    let placed;
+    if (body === 'robot') {
+      // The robot has hammers but no strings. Let room.add position it
+      // at the grand's keyboard, supplying a grand when necessary.
+      if (!here?.things.some(x => x.kind === 'piano')) {
+        const grand = seats.stood(here,'piano',{});
+        if ('why' in grand) return null;
+        here = grand.next;
+      }
+      const next = T.acts.add(here,{kind:body},T.loop(song));
+      if (typeof next === 'string') return null;
+      placed = {next,slot:next.chosen};
+    } else placed = seats.stood(here, body, {});
+    if ('why' in placed) return null;
+    const { next, slot } = placed, player = T.at(next, slot);
+    if (!player) return null;
+    ops = seats.kept(song, next);
+    if (T.kind(body).shelf === 'singers') {
+      // Ask Room for its cast voice without copying its demonstration notes.
+      const scratch = M.initSong(1);
+      const patch = O.applyAll(scratch, seats.sing(scratch, player)).tracks.at(-1)?.patch;
+      if (!patch) return null;
+      ops.push(...H.soundOps(song, t, { patch, mode:1 }), O.set(['tracks',t,'stands'],slot));
     } else {
-      pa = plainPatch(cleanTitle, { type: 'OSC', wave: 0, level: 100, env: { a: 5, d: 600, s: 70, r: 300 } });
+      const host = seats.stands(slot, T.called(next,player));
+      ops.push(...H.soundOps(song,t,{ host, mode:0 }));
+      if (tr.stands != null) ops.push(O.set(['tracks',t,'stands'],-1));
     }
-    if (!pa) return null;
-    ops = H.soundOps(song, t, { patch: pa });
+    ops.push(...seats.connect(O.applyAll(song,ops),t));
   } else if (kind === 'mine') {
     const sub = body.indexOf(':');
     const mineKind = sub >= 0 ? body.slice(0, sub) : '';
@@ -394,7 +456,7 @@ async function buildOps(song, t, sound) {
   if (mounted.mode === 3 || mounted.host && mounted.host.id !== 'rack') {
     ops.push(O.replaceSound(['tracks', t, 'patch'], M.patch({})));
   }
-  if (tr.stands != null) ops.push(O.set(['tracks', t, 'stands'], -1));
+  if (kind !== 'room' && tr.stands != null) ops.push(O.set(['tracks', t, 'stands'], -1));
 
   // Track names belong to the musician. Remember the exact variant separately,
   // including kits whose pads do not carry the kit name.
@@ -442,7 +504,8 @@ function whyNot(c, a) {
     return msg('cmd-track-instrument-why-no-track');
   }
   const tr = c.s.tracks[t];
-  if (tr.mode === 4 && (tr.clips?.length || tr.comps?.length)) return msg('cmd-track-instrument-clips');
+  if (tr.clips?.length || tr.comps?.length || tr.bounce?.media || tr.freeze?.media ||
+      ('takes' in tr && Array.isArray(tr.takes) && tr.takes.length)) return msg('cmd-track-instrument-clips');
   if (!a || typeof a.id !== 'string' || !a.id) return msg('cmd-track-instrument-why-no-id');
   if (a.sound != null) {
     const idx = Number(a.sound);
@@ -459,10 +522,17 @@ function whyNot(c, a) {
     }
   }
   const sound = entry.sounds[a.sound != null ? (Number(a.sound) | 0) : 0];
+  if (tr.host?.id === 'tabletop') return msg('stand-why-room');
+  if (sound?.for.startsWith('room:')) {
+    const T = window.S88Tabletop, here = T.stands.read(c.s);
+    if (!here && c.s.tracks.length >= A.maxTracks()) return msg('tabletop-why-tracks');
+    const needed = sound.for === 'room:robot' && !here?.things.some(x => x.kind === 'piano') ? 2 : 1;
+    if (here && here.things.length + needed > T.MOST) return window.S88L10n.t('tabletop-why-full',{most:T.MOST});
+  }
   if (sound && (sound.for.startsWith('racks:') || sound.for === 'family:rack')) {
-    const on = H.at(c.s, t);
+    const old = window.S88Racks.rackAt(c.s, t);
     const micro = Array.isArray(c.s.micro) ? c.s.micro : [];
-    if ((!on || on.kind !== 'rack') && micro.length >= 64) {
+    if ((micro.length >= 64 || (c.s.tables?.length || 0) >= 64) && (!old || window.S88Racks.referenced(c.s, old, t))) {
       return msg('cmd-track-instrument-why-designs-full');
     }
   }
@@ -473,7 +543,7 @@ C.defs('sound', [
   {
     id: 'track.instrument',
     args: { t: 'int', id: 'str', sound: 'int?' },
-    writes: ['tracks', 'micro', 'tables', 'automation', 'buses', 'mix', 'video'],
+    writes: ['tracks', 'scenes', 'micro', 'tables', 'automation', 'buses', 'mix', 'video'],
     label: () => msg('cmd-track-instrument-label'),
     short: () => msg('cmd-track-instrument-short'),
     noIcon: 'picker',
@@ -508,8 +578,12 @@ C.defs('sound', [
         Host.say(msg('cmd-track-instrument-why-bad-sound'));
         return false;
       }
+      const reason = whyNot(c,a);
+      if (reason) { Host.say(reason); return false; }
       const current = cat.of(tr);
-      if (current?.entry.id === entry.id && current.sound === sIdx) return [];
+      if (current?.entry.id === entry.id && current.sound === sIdx &&
+          (!sound.for.startsWith('room:') || window.S88Tabletop.at(window.S88Tabletop.stands.read(c.s),
+            window.S88Tabletop.stands.slotAt(c.s,t))?.kind === sound.for.slice(5))) return [];
       const ops = await buildOps(c.s, t, sound);
       if (!ops || !ops.length) {
         Host.say(msg('cmd-track-instrument-why-failed'));

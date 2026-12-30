@@ -96,8 +96,14 @@ const soundOps = (song, t, w) => {
   };
   if (w.brought?.length) setGrid(R().rackInserts(tr, w.brought));
   else if ((w.patch || w.kit || w.clips) && on?.kind === 'rack' && was.some(brought)) setGrid(was.filter((/** @type {Insert} */ q) => !brought(q)));
+  // A library recording may append to existing takes, never overwrite them.
+  if (w.clips && (tr.clips?.some((/** @type {unknown} */ x, /** @type {number} */ i) => !same(x,w.clips[i])) ||
+      w.comps?.length && tr.comps?.some((/** @type {unknown} */ x, /** @type {number} */ i) => !same(x,w.comps[i])))) {
+    if (song === M().song) root.S88Host.say(msg('cmd-track-instrument-clips'));
+    return [];
+  }
   if (w.clips) { set('mode', 4); set('clips', w.clips); if (w.comps && w.comps.length) set('comps', w.comps); return ops; }
-  if ((tr.clips || []).length) set('clips', []); if ((tr.comps || []).length) set('comps', []);
+  // Audio belongs to the track across mode changes. Loading a voice leaves it intact.
   if (w.kit) { set('mode', 3); set('kit', w.kit.map((/** @type {any} */ p) => M().patch(clone(p)))); if (tr.host) set('host', null); return ops; }
   let patch = w.patch && M().patch(clone(w.patch)); // (whole, as a song read from a file has it)
   if (w.rack && patch) {
