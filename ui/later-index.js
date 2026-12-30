@@ -638,7 +638,7 @@ files: [
 {"file":"room/camera.js","lines":96,"hash":"1gwlpqyi9e4","names":{"S88RoomCamera":"o"}},
 {"file":"room/camera-film.js","lines":113,"hash":"14jxovxwe24","names":{"S88RoomFilm":"o","S88Footage.cameraFilm":"f"}},
 {"file":"scale-pick.js","lines":46,"hash":"jctkprbg2s","names":{"S88ScalePick":"o"}},
-{"file":"daw-words.js","lines":215,"hash":"1knqlocy403","names":{"S88App.W.editing":"f","S88DawWords":"f"}},
+{"file":"daw-words.js","lines":215,"hash":"1870z59py5q","names":{"S88DawWords":"f"}},
 {"file":"tuning-ui.js","lines":72,"hash":"11rkt9g5t0","names":{"S88TuningUi":"o"}},
 {"file":"lock-pick.js","lines":256,"hash":"18nvb910ioc","names":{"S88NoteLock":"f","S88LockPick":"o"}},
 {"file":"daw-note-space.js","lines":86,"hash":"iptt4w8qer","names":{"S88DawNoteSpace":"f"}},

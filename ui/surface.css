@@ -83,7 +83,15 @@ body.notation-inside #daw .za-f[data-place="room:score"] > .za-h { display: none
 body.notation-inside #daw .za-f[data-place="room:score"] > .za-in {
   position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important
 }
-body.notation-inside .pl-pop { z-index: 100 }
+/* the library, asked for in one of these three: at the left, over the view */
+body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[data-place=library] {
+  display: block !important; position: fixed !important; inset: var(--room-top, 0px) auto 0 0 !important; transform: none !important;
+  width: min(300px, 100vw) !important; height: auto !important; z-index: 70 !important; background: var(--pl-face) !important;
+  box-shadow: 0 0 30px rgba(24, 30, 34, .45) !important
+}
+body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[data-place=library] > .za-in {
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important
+}
 .pl .bar.mid .pl-seg button { padding: 0 6px }
 .pc-mod { background: #f0f2f2; border-radius: 12px; padding: 12px 12px 12px; flex: 1 1 auto; max-width: 100% } .pc-mod h4 { margin: 0 6px 6px; font-size: 14px; font-weight: 700; color: var(--pl-soft) } .pc-mod .kn { justify-content: space-evenly }
 .note { margin: 6px 12px; color: var(--pl-soft); display: flex; gap: 6px } .fld { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 96px; max-width: 168px; min-height: 72px; font-size: 14px } .fld b { font-weight: 600 } .fld .pl-pick { max-width: 162px } .fld .pl-in { width: 150px }

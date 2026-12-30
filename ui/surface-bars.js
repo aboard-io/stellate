@@ -5,6 +5,7 @@
 'use strict';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const MOST = 12, STEP = 1.6;
+const GLIDE = 180; // ms that a step by a button or a key takes, as on the Map
 
 /** @param {any} g the page's helpers */
 function make(g) {
@@ -31,6 +32,26 @@ function make(g) {
     U.from = clamp(bar - (x - head) / g.barWide(q.box), 0, last(q.box));
     show();
   }
+  /** A step that nobody's fingers make glides there. Another step meanwhile goes on from where this one was going. */
+  /** @type {{ to: number, frame: number } | null} */
+  let gliding = null;
+  const still = () => { if (gliding) cancelAnimationFrame(gliding.frame); gliding = null; };
+  /** @param {{ box: HTMLElement }} q @param {number} k @param {number} x */
+  function glide(q, k, x) {
+    const to = clamp(k, whole(q.box), MOST), from = U.zoom, head = g.headWide(q.box);
+    still();
+    if (root.matchMedia?.('(prefers-reduced-motion: reduce)').matches || Math.abs(to / from - 1) < 0.001) return about(q, to, x);
+    const bar = U.from + (x - head) / g.barWide(q.box), began = performance.now(), mine = gliding = { to, frame: 0 };
+    const step = (/** @type {number} */ now) => {
+      if (gliding !== mine || !q.box.isConnected) return;
+      const done = clamp((now - began) / GLIDE, 0, 1), eased = 1 - (1 - done) ** 3;
+      U.zoom = done < 1 ? from * (to / from) ** eased : to;
+      U.from = clamp(bar - (x - head) / g.barWide(q.box), 0, last(q.box));
+      if (done < 1) mine.frame = requestAnimationFrame(step); else gliding = null;
+      draw();
+    };
+    mine.frame = requestAnimationFrame(step);
+  }
   /** what a hand does over Q: { box, view, draw, down }. down: moved up and down by so many px */
   function show(q) {
     shown.add(q);
@@ -40,6 +61,7 @@ function make(g) {
         // (no further than all of the song: then the same gesture leaves for the map)
         can: times => !!q.view() && (times > 1 ? U.zoom < MOST : U.zoom > whole(q.box) + 1e-6),
         by(times, x, y, x0, y0) {
+          still();
           if (times !== 1 || x !== x0) about(q, U.zoom * times, inside(q.box, x), inside(q.box, x0), soon);
           if (y !== y0) q.down?.((y0 - y) * (q.box.clientWidth / q.box.getBoundingClientRect().width || 1));
         },
@@ -57,13 +79,13 @@ function make(g) {
     zoom(by) {
       const q = [...shown].find(x => x.box.clientWidth);
       if (!q) return false;
-      if (!by) { U.zoom = whole(q.box); U.from = 0; draw(); return true; }
       const head = g.headWide(q.box);
-      about(q, U.zoom * by, head + (q.box.clientWidth - head) / 2);
+      if (!by) glide(q, whole(q.box), head);
+      else glide(q, (gliding?.to ?? U.zoom) * by, head + (q.box.clientWidth - head) / 2);
       return true;
     },
     /** the bar at the left is another, moved by hand in Q */
-    moved(q, from) { U.from = from; draw(q); },
+    moved(/** @type {object | null} */ q, /** @type {number} */ from) { if (gliding) return; U.from = from; draw(q); },
   };
 }
 root.S88SurfaceBars = { make };

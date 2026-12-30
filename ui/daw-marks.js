@@ -78,12 +78,13 @@ W.S88DawMarks = g => {
   }
 
   /** the marks of the song, and where the metre leans, on the ruler */
-  function ruler(el, wide) {
+  /** @param {HTMLElement} el @param {(bars: number, px?: number) => string} inBars */
+  function ruler(el, inBars) {
     const s = S(), labels = W.S88MusicLabels, one = secondsOfBar(), metre = labels?.meterInfo?.(s.meter, 16);
     if (metre && !metre.unmetered && metre.groups?.length) {
       for (let bar = 0; bar < g.bars(); ++bar) {
         for (const a of metre.accents) {
-          el.append(h('i', { class: 'accent ' + a.kind, 'aria-hidden': 'true', style: { left: (bar + a.step / 16) * wide + 'px' } }));
+          el.append(h('i', { class: 'accent ' + a.kind, 'aria-hidden': 'true', style: { left: inBars(bar + a.step / 16) } }));
         }
       }
     }
@@ -92,7 +93,7 @@ W.S88DawMarks = g => {
     }
     for (const m of s.markers || []) {
       const at = W.S88FreeForm ? W.S88FreeForm.markerToSeconds(m, s) : m.at || 0;
-      el.append(h('button', { type: 'button', class: 'rmk', style: { left: at / one * wide + 'px' },
+      el.append(h('button', { type: 'button', class: 'rmk', style: { left: inBars(at / one) },
         title: msg('surface-marker-in', { name: m.name || msg('surface-marker'), base: m.timeBase || 'BEATS' }),
         onclick: ev => W.S88DawFreeForm?.markerMenu(ev.currentTarget, at, g.paint) }, m.name || msg('surface-marker-mark')));
     }
