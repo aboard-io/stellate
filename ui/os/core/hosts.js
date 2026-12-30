@@ -540,7 +540,7 @@ const asNets = (/** @type {any} */ song) => { if (!song || !N() || !Array.isArra
 const asRacks = (/** @type {any} */ got, /** @type {any} */ song) => {
   rods = turning(song); if (!got || !got.tracks || asNets(song) === song) return got;
   const back = (/** @type {any} */ p, /** @type {any} */ was) => { const played = was && netsOf(song, was, song.tracks.some((/** @type {any} */ q) => q && q.patch === was && tailOf(song, q).length > 0)); return !p || !p.ops || played === was ? p : { ...p, ...(played.n9Input !== was.n9Input ? { n9Input: was.n9Input } : {}), ops: p.ops.map((/** @type {any} */ op, /** @type {number} */ k) => (op && op.type === 'NET' && was.ops[k] && played.ops[k] !== was.ops[k] ? was.ops[k] : op)) }; };
-  const dry = (/** @type {any} */ x) => (x && Array.isArray(x.inserts) ? { ...x, inserts: over(x.inserts, q => { if (!q || !('net' in q)) return q; const { net, ...rest } = q; void net; return rest; }) } : x);
+  const dry = (/** @type {any} */ x) => (x && Array.isArray(x.inserts) ? { ...x, inserts: over(x.inserts, q => { if (!q || !('net' in q) || !rackIn(song, q)) return q; const { net, ...rest } = q; void net; return rest; }) } : x);
   return { ...got, ...(got.micro ? { micro: song.micro } : {}), tracks: got.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => { const x = dry(sounds(tr, back, song.tracks[t])); return tailOf(song, song.tracks[t]).length ? { ...x, inserts: song.tracks[t].inserts || [] } : x; }), ...(got.groups ? { groups: got.groups.map(dry) } : {}) };
 };
 /** @param {any} song @returns {any} what the engine plays: the same object when it can play the song as it is */
@@ -694,7 +694,7 @@ const script = (/** @type {any} */ data) => {
     data.graph = { instrument, moves, ...patch };
   }
   for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
-  return '# ' + data.name + ', an instrument for a track of STELLATE 88: run it with a track shown, or open it from the sound picker\nlet instrument = ' + root.S88SongSpl.value(data, 17) + '\n';
+  return '# ' + data.name + ', an instrument for a track of STELLATE: run it with a track shown, or open it from the sound picker\nlet instrument = ' + root.S88SongSpl.value(data, 17) + '\n';
 };
 /** a preset's script, read: { data } or { error } @param {string} src */
 const read = async src => {

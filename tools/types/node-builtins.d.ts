@@ -21,6 +21,7 @@ declare namespace NodeJS {
     on(event: 'error', listener: (err: Error) => void): this;
   }
   interface Process {
+    readonly pid: number;
     readonly argv: string[];
     readonly execPath: string;
     readonly env: Record<string, string | undefined>;
@@ -250,7 +251,7 @@ declare module 'node:child_process' {
 declare module 'node:zlib' {
   export function deflateRawSync(buf: Uint8Array | string): Buffer;
   export function inflateRawSync(buf: Uint8Array): Buffer;
-  export function gzipSync(buf: Uint8Array | string): Buffer;
+  export function gzipSync(buf: Uint8Array | string, options?: {level?:number}): Buffer;
   export function gunzipSync(buf: Uint8Array): Buffer;
   export function deflateSync(buf: Uint8Array | string, options?: {level:number}): Buffer;
   export function inflateSync(buf: Uint8Array): Buffer;

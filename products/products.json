@@ -150,14 +150,14 @@
    "name": "SDK Kits",
    "does": "Layered 16-Kit zero-build ESM SDK and Studio Templates",
    "uses": ["song", "engine", "presets", "design", "spl", "commands"],
-   "files": ["kits/**", "library/**", "docs/KITS.md", "docs/handbook/**", "tools/handbook/**", "tools/kits.mjs", "tests/instrument-kit.test.mjs", "tests/kits*.test.mjs", "tests/handbook*.test.mjs", "tests/handbook/**", "tests/kits-consumer.mts", "tsconfig.kits.json"]
+   "files": ["apps/contracts.d.ts", "kits/**", "library/**", "docs/KITS.md", "docs/handbook/**", "tools/handbook/**", "tools/kits.mjs", "tests/instrument-kit.test.mjs", "tests/kits*.test.mjs", "tests/handbook*.test.mjs", "tests/handbook/**", "tests/kits-consumer.mts", "tsconfig.kits.json"]
   },
   "repo": {
    "kind": "shared",
    "name": "The repository",
    "does": "Building, checking and publishing",
    "uses": [],
-   "files": ["llms.txt", "tests/together/**", "tools/blender/**", "products/**", ".github/**", ".editorconfig", ".gitignore", "*.md", "LICENSE", "*.json", "*.mjs", "docs/*", "ops/**", "tools/products.mjs", "tools/test.mjs", "tools/names.mjs", "tools/check.sh", "tools/cache*", "tools/grid*", "tools/code_quality_check.mjs", "tools/build.mjs", "tools/out-folder.mjs", "tools/targets/**", "targets/**", "tools/deploy/**", "tools/tsc*", "tools/types-ledger.json", "tests/spec-sections*", "tests/app-pages.test.mjs"]
+   "files": ["site/lang.d.ts", "tools/types/web.d.ts", "tools/types/site-template.d.ts", "llms.txt", "tests/together/**", "tools/blender/**", "products/**", ".github/**", ".editorconfig", ".gitignore", "*.md", "LICENSE", "*.json", "*.mjs", "docs/*", "ops/**", "tools/products.mjs", "tools/test.mjs", "tools/names.mjs", "tools/check.sh", "tools/cache*", "tools/grid*", "tools/code_quality_check.mjs", "tools/build.mjs", "tools/out-folder.mjs", "tools/targets/**", "targets/**", "tools/deploy/**", "tools/tsc*", "tools/types-ledger.json", "tests/spec-sections*", "tests/app-pages.test.mjs"]
   }
  }
 }
