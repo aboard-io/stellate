@@ -213,7 +213,8 @@ function modelLab(box) {
       M.flush?.();
       return g.heard(t, pitch, velocity, 1400);
     },
-    close: () => { if (entry) { U.wide=false; paint(); } else U.toSounds(t); },
+    replace: () => U.toSounds(t),
+    close: entry && (() => { U.wide=false; paint(); }),
     source: values => W.S88InstrumentKit.instrumentToSpl({ ...instrument, controls: values }, spec)
   });
   view.labKey = key;

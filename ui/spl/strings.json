@@ -36765,13 +36765,6 @@
    ]
   },
   {
-   "id": "731a37a577",
-   "text": "Press Show me for Bass in the middle part. Press Make unique (on a phone it is in the menu of the length). Press the bass note, then Remove.",
-   "at": [
-    "tutorials/drop:51 map:ask"
-   ]
-  },
-  {
    "id": "7328c63814",
    "text": "Borrowed the other way: a major chord to end a minor piece. European church music did it long ago, and the name for it is a Picardy third.",
    "at": [
@@ -49937,6 +49930,13 @@
    "text": "Room left at the top keeps loud moments clean. When every fader is high, the limiter at the end has to squash the whole mix.",
    "at": [
     "studios/prod-gain:12 pr_set(recap)"
+   ]
+  },
+  {
+   "id": "9d1b1ed165",
+   "text": "Press Show me for Bass in the middle part. Press Make unique (on a phone it is in the menu of the length). Select the bass note. Press Backspace on a keyboard or tap Remove on a touch screen.",
+   "at": [
+    "tutorials/drop:51 map:ask"
    ]
   },
   {

@@ -620,7 +620,7 @@ files: [
 {"file":"export-page.js","lines":563,"hash":"2733mf9alaq","names":{"S88App.listenTake":"f","S88App.printTake":"f","S88App.measureMix":"f","S88.smartListen":"f","S88App.exporter":"o","S88ExportPage":"o"}},
 {"file":"genre-qualities.js","lines":509,"hash":"1lzqm1p3sbm","names":{"S88GenreQual":"o"}},
 {"file":"kit/model-shapes.js","lines":369,"hash":"7jlwenbv36","names":{"S88ModelShapes":"o"}},
-{"file":"kit/model-lab.js","lines":1256,"hash":"1lmoef460xo","names":{"S88ModelLab":"o"}},
+{"file":"kit/model-lab.js","lines":1257,"hash":"1ilajfqm904","names":{"S88ModelLab":"o"}},
 {"file":"kit/model-pictures.js","lines":406,"hash":"28mtxykf3hs","names":{"S88ModelPictures":"o"}},
 {"file":"video-steps.js","lines":128,"hash":"cv67bt8n7i","names":{"S88VideoSteps":"o"}},
 {"file":"scope-engine.js","lines":980,"hash":"2988divn06y","names":{"S88Scope":"o"}},
