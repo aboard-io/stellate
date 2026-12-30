@@ -410,15 +410,30 @@ M.operatorFamily = op => {
 let starters;
 // Check incoming settings before defaults and clamping can hide bad values.
 // The declarations, display text and SPL reader can wait for the editor.
-/** @param {unknown} value @returns {value is { v?: unknown; tracks?: unknown; labs?: unknown; patterns?: unknown; notes?: unknown; subs?: unknown; vars?: unknown; mode?: unknown; host?: unknown; id?: unknown; state?: unknown; things?: unknown; patch?: unknown; ops?: unknown; type?: unknown; wave?: unknown; fmWave?: unknown; fmDb?: unknown }} */
+/** @param {unknown} value @returns {value is { v?: unknown; tracks?: unknown; labs?: unknown; patterns?: unknown; notes?: unknown; subs?: unknown; vars?: unknown; mode?: unknown; host?: unknown; id?: unknown; state?: unknown; things?: unknown; patch?: unknown; ops?: unknown; type?: unknown; wave?: unknown; fmWave?: unknown; fmDb?: unknown; units?: unknown; inserts?: unknown; p?: unknown; mix?: unknown; buses?: unknown; loss?: unknown; sample?: unknown }} */
 const isObj = value => !!value && typeof value === 'object' && !Array.isArray(value);
 M.pluginAddress = (t,p) => 't'+t+(p.isInstrument?'.inst':'.p'+p.slot);
+// Price the final settings, including depth routing, just as Studio does.
+/** @param {unknown} strip */
+function labIssue(strip) {
+  if (!isObj(strip) || !Array.isArray(strip.inserts)) return '';
+  for (const slot of strip.inserts) {
+    if (!isObj(slot) || typeof slot.type !== 'string' || !Object.hasOwn(M.LABS,slot.type)) continue;
+    const p = slot.p;
+    if (p !== undefined && (!Array.isArray(p) || p.some(v => !Number.isFinite(v) || v < 0 || v > 100)))
+      return 'Expected Lab settings from 0 to 100';
+    if (M.labCost(slot.type,p) > 1536) return 'Lab routing cycle or cost above 1536';
+  }
+  return '';
+}
 M.soundIssue = track => {
   /** @param {unknown} patch @param {boolean} top */
   function check(patch,top) {
     if (!isObj(patch)) return '';
     if (Array.isArray(patch.ops)) for (const op of patch.ops) if (isObj(op)) {
       if (op.type==='OSC' && M.retiredWave(op.wave)) return 'OSC wave '+op.wave+' is no longer supported';
+      if (typeof op.sample==='number' && op.sample!==-1 && !M.samples[op.sample])
+        return 'Missing sample '+op.sample;
       const w=op.fmWave;
       if ('fmWave' in op && (!Array.isArray(w) || w.length!==6 || !Array.from(w).every(n=>Number.isInteger(n)&&n>=0&&n<=8)))
         return 'Expected six FM waves from 0 to 8';
@@ -444,12 +459,16 @@ M.soundIssue = track => {
   /** @param {unknown} sound @param {boolean} top @returns {string} */
   function inspect(sound,top) {
     if (!isObj(sound)) return '';
-    const issue=check(sound.patch,top);
+    const issue=check(sound.patch,top) || labIssue(sound);
     if (issue) return issue;
+    if (isObj(sound.units)) for (const unit of Object.values(sound.units)) {
+      const why=inspect(unit,true);
+      if (why) return why;
+    }
     for (const key of ['kit','sounds','layers']) {
       const list=Reflect.get(sound,key);
       if (Array.isArray(list)) for (const item of list) {
-        const why=key==='kit'?check(item,false):inspect(item,false);
+        const why=key==='kit'?check(item,false) || labIssue(item?.strip):inspect(item,false);
         if (why) return why;
       }
     }
@@ -747,21 +766,21 @@ M.dspText = d => d.cap >= M.BUDGET.effects ? d.load + ' CYC' : Math.round(d.load
 // Match lab::cost. Modulation cannot change the choice of parts.
 M.pitchDelay = p => {
   for(let k=9;k<81;k+=9) {
-    const id=Math.round((p?.[k]??(k===9?11:0))*.09);
-    if(id===4 || (id>=1 && id<=3 && (p?.[k+4]??0)<(id===2?37.5:12.5))) return 55;
+    const id=Math.round(Math.fround(p?.[k]??(k===9?11:0))*.09);
+    if(id===4 || (id>=1 && id<=3 && Math.fround(p?.[k+4]??0)<(id===2?37.5:12.5))) return 55;
   }
   return 0;
 };
 M.labCost = (type, p) => {
   const { matrix, sources, fields } = M.LABS[type], filter = M.LABS[type].kind === 'filter', dynamics = M.LABS[type].kind === 'dynamics';
-  const at = (/** @type {number} */ k) => p?.[k] ?? fields[k][2];
+  const at = (/** @type {number} */ k) => Math.fround(p?.[k] ?? fields[k][2]);
   const eq=type==='FREQLAB', delay=type==='DELAYLAB';
   if(p && p.some((/** @type {number} */ v)=>!Number.isFinite(v))) return Infinity;
   // A depth may feed another depth. Walk each chain before admitting a wire.
   for (let row=0;row<32;row++) {
     let seen=0;
     for(let i=row;i>=0 && i<32;) {
-      const k=matrix+3*i, code=Math.round(at(k));
+      const k=matrix+3*i, code=Math.trunc(Math.fround(at(k)+.5));
       if(!(code%8) || code>=64) break;
       if(seen & (1<<i)) return Infinity;
       seen|=1<<i;
@@ -800,7 +819,7 @@ M.labCost = (type, p) => {
       for(let i=9;i<sources;i+=9) {
         const id=Math.round(at(i)*.09);
         total+=M.LABS.PITCHLAB.geometry.parts[id];
-        if(id===3 && Math.round(at(i)*.04)===3) total+=240;
+        if(id===3 && Math.round(at(i+4)*.04)===3) total+=240;
       }
     }
     if(motion) {
@@ -2283,6 +2302,12 @@ M.songInputError = s => {
   if (tracks.length > maxT) return 'The song holds ' + maxT + ' tracks at most';
   const labs = s.labs;
   if (isObj(labs) && 'fourth' in labs) return 'Unknown instrument host fourth';
+  const master = labIssue(s.mix);
+  if (master) return master;
+  for (const strip of [...list(s.buses), ...list(s.loss)]) {
+    const issue = M.soundIssue(strip);
+    if (issue) return issue;
+  }
   let room = false;
   for (const tr of tracks) {
     if (!isObj(tr)) return 'Each track must be an object';

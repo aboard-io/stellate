@@ -4,7 +4,7 @@
 // copy's sw.js: every file in the tree, and a hash of all their bytes, so each deployment that changes anything is a
 // new version the phones fetch whole. ui/ itself is not touched (its sw.js is the 'dev' one, network first).
 import { builderFiles, builderAsset } from './builder.mjs';
-import { engineFiles } from './engine-files.mjs';
+import { engineFiles, pageOnly } from './engine-files.mjs';
 import { banks } from './banks.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -83,18 +83,18 @@ function write({ root: ROOT, out: OUT, was, target }) {
     for (const file of [...release.callers,...release.files]) {
       if (file.endsWith('.js') && file !== 's88engine.js') generated.set(file,release.link(read(file)));
     }
+    // Save the worker copy and finish the page copy before Later hashes it.
+    for (const file of release.files) {
+      const pinned = release.name(file);
+      generated.set(pinned,read(file));
+      if (release.pageScripts.includes(file)) {
+        generated.set(file,pageOnly(read(file)));
+        files.push(pinned);
+      } else files[files.indexOf(file)] = pinned;
+    }
   }
-  for (const [name, data] of bundle({ files: [...files], read, core: ['model.js', 'midi-io.js', 'sound-buffer.js', 'sound-ahead.js', 'status.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js', 'bridge.js', ...loadList], maps: !inApp })) { generated.set(name, data); if (!files.includes(name)) files.push(name); }
 
-  if (release) for (const file of release.files) {
-    const pinned = release.name(file);
-    generated.set(pinned,read(file));
-    if (release.pageScripts.includes(file)) {
-      // Keep their ordinary page URLs unavailable to old workers.
-      generated.set(file,Buffer.concat([Buffer.from("if (typeof document === 'undefined') throw Error('Reload Studio');\n"),read(file)]));
-      files.push(pinned);
-    } else files[files.indexOf(file)] = pinned;
-  }
+  for (const [name, data] of bundle({ files: [...files], read, core: ['model.js', 'midi-io.js', 'sound-buffer.js', 'sound-ahead.js', 'status.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js', 'bridge.js', ...loadList], maps: !inApp })) { generated.set(name, data); if (!files.includes(name)) files.push(name); }
 
   const hash = crypto.createHash('sha256');
   // (a page of the last release that is open now asks for its own packs by their names: they stay until the next)

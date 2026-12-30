@@ -272,29 +272,34 @@ L.songWithMedia = async json => {
 // Map references are local bank indices. A link must bring the referenced
 // recordings, just like a disk, or decline before putting it on the clipboard.
 // A Jam edit may carry just a patch, a layer, or the inserted tracks.
-/** @param {unknown} part @returns {number[]} */
-function mappedUsers(part) {
+// With a previous song, report only changed references. A knob beside
+// a local recording is shareable even when the recording itself is not.
+/** @param {unknown} part @param {unknown} [previous] @returns {number[]} */
+function mappedUsers(part,previous) {
   /** @type {Set<number>} */
-  const ids=new Set();
-  /** @param {unknown} x */
-  function visit(x) {
-    if (!x || typeof x!=='object') return;
-    if (Array.isArray(x)) { x.forEach(visit); return; }
-    if ('sampler' in x && x.sampler && typeof x.sampler === 'object' && 'regions' in x.sampler && Array.isArray(x.sampler.regions)) {
-      for (const row of x.sampler.regions) {
-        if (!row || typeof row !== 'object') continue;
-        for (const i of [row.sample, row.right])
-          if (typeof i === 'number' && i>=0 && (!M.samples[i] || M.samples[i].user)) ids.add(i);
-      }
-    }
-    for (const key of /** @type {const} */ (['tracks','sounds','patch','kit','layers'])) {
-      if (key in x) visit(Reflect.get(x, key));
-    }
+  const ids=new Set(), O=window.S88Ops;
+  /** @param {unknown} i */
+  function add(i) {
+    if (typeof i === 'number' && i>=0 && (!M.samples[i] || M.samples[i].user)) ids.add(i);
   }
-  visit(part);
+  /** @param {unknown} x @param {unknown} old */
+  function visit(x,old) {
+    if (!x || x===old || typeof x!=='object') return;
+    if (Array.isArray(x)) { x.forEach((item,i)=>visit(item,O.get(old,[i]))); return; }
+    if ('sampler' in x && !O.equal(x.sampler,O.get(old,['sampler']))) {
+      const rows=O.get(x,['sampler','regions']);
+      if (Array.isArray(rows)) for (const row of rows) { add(row?.sample); add(row?.right); }
+    }
+    if ('sample' in x && x.sample!==O.get(old,['sample'])) add(x.sample);
+    if ('units' in x && x.units && typeof x.units==='object')
+      for (const [id,unit] of Object.entries(x.units)) visit(unit,O.get(old,['units',id]));
+    for (const key of ['tracks','sounds','patch','kit','layers','ops'])
+      if (key in x) visit(Reflect.get(x,key),O.get(old,[key]));
+  }
+  visit(part,previous);
   return [...ids];
 }
-L.hasMappedSamples = part => mappedUsers(part).length>0;
+L.hasMappedSamples = (part,previous) => mappedUsers(part,previous).length>0;
 L.linkSong = song => {
   let bytes=0;
   const recordings=mappedUsers(song).map(index=>{

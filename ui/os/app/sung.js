@@ -49,7 +49,7 @@ const WHY = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
   return N.notes(x).length ? 'Choose some notes first' : 'Find the notes in this recording first';
 };
 
-/** the clip with these notes, as one change @param {CommandCtx} c @param {CommandArgs} a @param {any[]} list @returns {Op[]} */
+/** the clip with these notes, as one change @param {CommandCtx} c @param {CommandArgs} a @param {readonly SungNote[]} list @returns {Op[]} */
 const keep = (c, a, list) => {
   const x = clipOf(c, a), n = N.put(x, list);
   return O.equal(x.sung, n.sung) ? [] : [O.set(['tracks', tOf(c, a), 'clips', kOf(c, a), 'sung'], n.sung)];

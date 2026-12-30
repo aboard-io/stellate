@@ -353,7 +353,7 @@ end
 design.use
 ```
 
-Open [Modlab](#spl:effects/modlab/in) and choose **Tremolo** or **Pan** for Part 1.
+Open [Modlab](#spl:effects/modlab/in). Its first part can be a tremolo or an auto-pan.
 
 ## Levels
 

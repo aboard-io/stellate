@@ -6,6 +6,9 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
 
 ## What is here
 
+- `jam-wire.js` shares `S88JamWire` with the relay. Messages are limited to 1 MiB of UTF-8 JSON and 1,024 ops.
+  Edits and Sync use increasing positive sequence numbers per peer session.
+
 - `video-synth.js` registers the `videosynth.*` commands.
   `S88VideoPatch` reads the patch on a Table thing and checks connections.
 - `picture-bus.js` defines `S88PictureBus` and the `optics.*` commands for display cables and the video insert.

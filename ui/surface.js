@@ -454,6 +454,7 @@ function roomBody(box, thing) {
   mine.box = h('section', { class: 'room', 'aria-label': thing.name }, el);
   box.append(mine.box);
   document.body.classList.add('roomed');
+  document.body.classList.remove('library-over');
   if (id === 'room') document.body.classList.add('room-inside');
   if (id === 'lab:handwriting') document.body.classList.add('canvas-inside');
   if (id === 'room:score') document.body.classList.add('notation-inside');
@@ -481,6 +482,7 @@ function roomBody(box, thing) {
       mine.left = g.U.t;
       if (room === mine) { room = null; W.S88Rooms.opened(''); }
       if (extra?.id === id) extra = null;
+      document.body.classList.remove('library-over');
       document.body.classList.toggle('roomed', !!room);
       document.body.classList.toggle('room-inside', room?.id === 'room');
       document.body.classList.toggle('canvas-inside', room?.id === 'lab:handwriting');
@@ -708,13 +710,20 @@ const KEPT = 's88_song_view', MANY = 1200;
 let keptView = {};
 try { keptView = JSON.parse(localStorage.getItem(KEPT)) || {}; } catch { /* (none kept) */ }
 const keepView = o => { Object.assign(keptView, o); try { localStorage.setItem(KEPT, JSON.stringify(keptView)); } catch { /* (not kept) */ } };
-const sideOpen = () => !!finder && !finder.shut && (mapped() || small() || !!$('#daw [data-in=side]:not(.rest)'));
+/** the Room, Canvas and Notation fill the window: there the browser lies over the view, once it is asked for */
+const fills = () => ['room', 'canvas', 'notation'].includes(viewNow());
+const sideOpen = () => !!finder && !finder.shut && (fills() ? document.body.classList.contains('library-over') : mapped() || small() || !!$('#daw [data-in=side]:not(.rest)'));
+const browse = (/** @type {boolean} */ on) => on ? finder.open(null) : finder.close();
 function sideTurn(on) {
   if (sideOpen() === on) return;
+  if (fills()) {
+    browse(on);
+    return bar();
+  }
   if (!small()) keepView({ side: on });
-  if (!on) return finder.close();
+  if (!on) return browse(false);
   const over = small() ? '' : windowed();
-  if (finder.shut) finder.open(null); else app.run('place.open', { id: 'library' });
+  if (finder.shut) browse(true); else app.run('place.open', { id: 'library' });
   if (over) app.run('place.open', { id: over });
 }
 /** the window that lies over the song: a room, a studio, or Video. What is put beside it gives the front back, so that

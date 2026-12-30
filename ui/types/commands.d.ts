@@ -334,3 +334,14 @@ interface S88AppApi {
   padShort(tr: Track | null | undefined, k: number): string;
 }
 declare var S88App: S88AppApi;
+
+interface JamSequence { session:number; seq:number }
+interface JamMessage {
+  t:string; from:string; room?:string; name?:string; color?:Colour; track?:number;
+  session?:number; seq?:number; ops?:Op[]; song?:Song;
+  n?:number; v?:number; on?:boolean; playing?:boolean;
+}
+declare var S88JamWire: {
+  bytes:number; ops:number;
+  admit(msg:JamMessage,seen:Map<string,JamSequence>):boolean;
+};

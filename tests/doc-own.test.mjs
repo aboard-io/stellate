@@ -43,7 +43,7 @@ const juce = {
 };
 /** a page on it, which begins with SONG if the plug-in has none @param {any} [song] */
 async function page(song) {
-  const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, performance, TextEncoder, TextDecoder, atob, btoa,
+  const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, structuredClone, performance, TextEncoder, TextDecoder, atob, btoa,
     fetch: async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => '' }), __JUCE__: { backend: juce } };
   ctx.window = ctx.globalThis = ctx;
   vm.createContext(ctx);

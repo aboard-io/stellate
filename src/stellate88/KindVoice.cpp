@@ -311,7 +311,11 @@ static void drawBow(kind::Ctl& c, const Gesture& g, const Op& o, float time) {
     c.air *= 1 + k * speed;
     // The bow lands already in motion. A change on the string has
     // its own deceleration in the contact solver.
-    if (g.join == JOIN_LIFTED) c.bowMotion *= 1 + .4f * k * (1 - u);
+    if (g.join == JOIN_LIFTED) {
+        // Allow the bow to turn between strokes before giving the bounce its full speed.
+        const float landing = g.previous < 0 ? 1.f : 1 - attack;
+        c.bowMotion *= 1 + .4f * k * (1 - u) * landing;
+    }
     c.posY = kind::clip(c.posY + k * (.028f * habit + .024f * phrase + .035f * along), 0, 1);
     const float weight = .07f * habit - .09f * along + .06f * phrase;
     c.grip = 1 + k * (weight + bite * .42f * attack + .16f * spring * arc);

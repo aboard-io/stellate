@@ -45,6 +45,6 @@ patch(env.out, vca.cv)
 patch(vca.out, r.out)
 design.whole id="chorus6" fx=["MODLAB"]
 play(r, 3000)
-patch.value key="gain" value=-0.50
+patch.value key="gain" value=3.00
 pattern.length value=32
 note.add notes=[[0, "C4", 2, 98], [4, "E4", 2, 98], [8, "G4", 2, 98], [12, "B4", 2, 98], [16, "A4", 2, 98], [20, "G4", 2, 98], [24, "E4", 2, 98], [28, "D4", 2, 98]]

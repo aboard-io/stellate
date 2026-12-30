@@ -9,9 +9,9 @@ const M = window.S88, A = window.S88App, P = window.S88Plain, { h, icon } = P, W
 let session = null, sessions = 0;
 /** the line of the pattern in front; and the note that typing starts on when that line has been made */
 let front = null, wanted = -1;
-W.editing = () => !!session;
-
 window.S88DawWords = g => {
+// (said here and not as the file runs: a name that a file puts on the app as it runs has the file loaded when the app is made)
+W.editing = () => !!session;
 W.startEdit = i => {
   if (front?.el.isConnected) return front.type(i);
   wanted = i; g.U.tab = 'notes'; g.U.shut = false; g.paint();

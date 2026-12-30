@@ -743,7 +743,8 @@ function open(id, q, track = null) {
   swapTrack = track;
   const was = shut;
   shut = false;
-  document.body.classList.add('finding');
+  // (asked for in a view that fills the window, it lies over that view: ui/surface.css)
+  document.body.classList.add('finding', 'library-over');
   if (q != null || id != null) field.value = words = q || '';
   more = '';
   if (id != null) {
@@ -776,7 +777,7 @@ function close() {
   pointAt(null);
   g.found = null;
   B.end();
-  document.body.classList.remove('finding');
+  document.body.classList.remove('finding', 'library-over');
   page.dirty();
   page.room();
   if (el.contains(document.activeElement)) document.activeElement.blur();

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
 import { readFileSync } from 'node:fs';
-import { M, Doc, Hosts } from './hosts-kit.mjs';
+import { M, Doc, Hosts, O } from './hosts-kit.mjs';
 import { engine } from './table/harness.mjs';
 
 const bare = { window:{}, structuredClone };
@@ -63,6 +63,22 @@ for (const {id} of Hosts.defs()) row(id,{host:room},[...tr,'host','id'],id,true)
 row('one_room',{},['tracks',1,'host'],room,true);
 row('two_rooms',{host:room},['tracks',1,'host'],room);
 
+const labStart=rows.length;
+const cycle = [...Array(60).fill(0),1,65,0,1,64,0];
+const heavy = Array(37).fill(100);
+const rack = (/** @type {number[]} */ p) => [{type:'FUZZLAB',p}];
+row('Lab cycle',{},[...tr,'inserts'],rack(cycle));
+row('Lab cost',{},[...tr,'inserts'],rack(heavy));
+const pitch=Array(81).fill(0);
+for(let i=9;i<54;i+=9) { pitch[i]=33; pitch[i+4]=75; }
+row('Pitch source cost',{},[...tr,'inserts'],[{type:'PITCHLAB',p:pitch}]);
+row('Lab float cycle',{},[...tr,'inserts'],rack([...Array(60).fill(0),1,64.0000001]));
+row('Lab master',{},['mix','inserts'],rack(cycle));
+row('Lab pad',{},[...tr,'kit'],[{strip:{inserts:rack(heavy)}}]);
+row('Lab corrected batch',{inserts:rack(Array(66).fill(0))},[...tr,'inserts',0,'p',63],0,true,
+  [[[...tr,'inserts',0,'p',60],1],[[...tr,'inserts',0,'p',61],65],
+   [[...tr,'inserts',0,'p',64],64],[[...tr,'inserts',0,'p',63],1]]);
+
 const native = process.argv[2];
 const replies = native ? execFileSync(native,['--admission'],{input:rows.map(r=>JSON.stringify(r)).join('\n'),encoding:'utf8'}).trim().split('\n') : [];
 if (native) assert.equal(replies.length,rows.length);
@@ -78,6 +94,10 @@ for (const [i,{name,ok,base,song,edits}] of rows.entries()) {
   for (const undoable of [false,true]) {
     assert.equal(Doc.load(base),true,name);
     result[undoable?'Open':'load']=Doc.load(text,{undoable});
+  }
+  if (i>=labStart) {
+    assert.equal(Doc.load(base),true,name);
+    result.Jam=Doc.receive(edits.map(([path,value])=>O.set(path,value)),name);
   }
   for (const cmd of ['setSong','replaceSong','ownSong','pageSong','editSong','setValues']) {
     assert.equal(e.call('setSong',base,1),true,name);
@@ -97,3 +117,17 @@ for (const [i,{name,ok,base,song,edits}] of rows.entries()) {
 }
 assert.deepEqual(failures,[]);
 console.log(rows.length+' admission rows agree on web, WASM'+(native?' and native Studio':''));
+
+// The page resolves rack units and sample indices before Studio plays
+// them. Check the same boundary before either Open or a peer batch.
+for(const op of [{type:'OSC',wave:8},{type:'SAMPLE',sample:99999}]) {
+  const base=M.initSong(2), units={keys:{patch:{ops:[op]}}};
+  const change=O.set(['tracks',1,'units'],units), song=O.apply(base,change);
+  assert.ok(standalone.songInputError(song));
+  assert.ok(M.songInputError(song));
+  assert.ok(Doc.load(base));
+  const before=M.song;
+  assert.equal(Doc.load(song),false);
+  assert.equal(Doc.receive([change],'Jam unit'),false);
+  assert.equal(M.song===before,true);
+}
