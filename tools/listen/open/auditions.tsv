@@ -1,0 +1,10 @@
+pair	preset	phrase	seed	velocity	before LUFS	after LUFS
+saxophone	Alto sax, model	1	1	38	-25.82	-25.81
+saxophone	Alto sax, model	2	1	109	-14.75	-14.75
+saxophone	Alto sax, model	3	1	70	-18.67	-18.66
+clarinet	Reed pipe, built	1	1	38	-18.21	-18.21
+clarinet	Reed pipe, built	2	1	109	-17.63	-17.63
+clarinet	Reed pipe, built	3	1	70	-17.82	-17.82
+french-horn	French horn, model	1	1	34	-18.05	-17.99
+french-horn	French horn, model	2	1	40	-17.08	-17.04
+french-horn	French horn, model	3	1	37	-18.21	-18.17
