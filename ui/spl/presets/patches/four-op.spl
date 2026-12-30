@@ -1,6 +1,5 @@
-# PATCHES: four-operator FM4 authoring is retired (SDK piece 10).
-# "Digital bass, 4-op" is migrated to "Digital bass, 6-op" on six-operator FM6 (matching ui/spl/instruments/families/fm.spl):
-# FM6 alg 1 puts the four-operator serial stack on operators 6(fb) -> 5 -> 4 -> 3 -> out, with operators 1-2 silenced.
+# Digital bass from df124f310^, on FM6 algorithm 1. The serial stack is 6 (feedback) -> 5 -> 4 -> 3.
+# Two-decay dB envelope. R1..3 use 31 steps, R4 and L2 use 15, scaled to 99 here.
 # Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
 use "fm"
@@ -13,10 +12,10 @@ end
 push(presets, six("Digital bass, 6-op", {
   cat: "Bass", group: "Synth bass", tags: ["held"],
   about: "A hard digital bass on six-operator FM.",
-}, {alg: 1, fb: 5, ops: [
-    {level: 0},
-    {level: 0},
-    {r: [99, 32, 13, 59], l: [99, 66, 40, 0], level: 99, ratio: 0.5, vel: 2},
-    {r: [99, 45, 19, 59], l: [99, 40, 20, 0], level: 75, ratio: 0.5, vel: 5},
-    {r: [99, 38, 16, 59], l: [99, 53, 30, 0], level: 60},
-    {r: [99, 38, 16, 59], l: [99, 53, 30, 0], level: 55}]}))
+}, {alg: 1, fb: 5, db: 1, ops: [
+    {level: 0, l: [0, 0, 0, 0]},
+    {level: 0, l: [0, 0, 0, 0]},
+    {r: [99, 32, 13, 59], l: [99, 66, 0, 0], level: 99, ratio: 0.5, vel: 2},
+    {r: [99, 45, 19, 59], l: [99, 40, 0, 0], level: 75, ratio: 0.5, wave: 5, vel: 5},
+    {r: [99, 38, 16, 59], l: [99, 53, 0, 0], level: 60},
+    {r: [99, 38, 16, 59], l: [99, 53, 0, 0], level: 55, wave: 3}]}))

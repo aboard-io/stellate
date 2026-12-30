@@ -695,6 +695,11 @@ Op opFrom(const Json& j, const std::string& patchName = {}) {
         const uint8_t* mx = o.type == OP_FM6 ? fmv::MAX6 : fmv::MAX4;
         for (size_t i = 0; i < size_t(o.fmLen) && i < j["fm"].size(); ++i) o.fm[i] = uint8_t(std::clamp(int(j["fm"][i].num(0)), 0, int(mx[i])));
     }
+    if (o.type == OP_FM6) {
+        o.fmDb = inum(j, "fmDb", 0) != 0;
+        if (j["fmWave"].isArray())
+            for (size_t i = 0; i < o.fmWave.size(); ++i) o.fmWave[i] = uint8_t(std::clamp(j["fmWave"][i].num(0), 0.0, 8.0));
+    }
     if (o.type == OP_BUILT && j["inst"].isObject()) o.inst = builtDescription(j["inst"]); // (BUILT: the user's own instrument, carried in the song)
     if (o.type == OP_NET && j["net"].isObject()) o.net = std::make_shared<const std::string>(j["net"].dump());
     else if (o.type == OP_NET && !j["net"].str("").empty()) o.net = std::make_shared<const std::string>(j["net"].str("")); // (NET: its patch or its cube)

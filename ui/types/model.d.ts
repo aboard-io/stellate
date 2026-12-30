@@ -34,6 +34,8 @@ interface Operator {
   rs?: Resynth | null;
   /** FM6 and FM4 (spec 70): the voice as its single-voice file's numbers */
   fm?: number[];
+  fmWave?: number[];
+  fmDb?: number;
   /** the operator's own way out: 0 with its track, n bus n */
   out?: number;
   [k: string]: any;

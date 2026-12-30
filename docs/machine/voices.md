@@ -559,10 +559,22 @@ Each is a whole FM synthesiser voice in one operator.
 
 | Kind | Operators | Algorithms | Slots |
 |---|---|---|---|
-| FM6 | Six sines | 32 | 4 |
+| FM6 | Six, with nine waves | 32 | 4 |
 | FM4 | Four, with eight waves | 8 | 3 |
 
 The models are CLEAN and VINTAGE. The voice is a list of numbers, `op.fm`, in the order of the original single-voice files: 155 for FM6, 116 for FM4. Missing numbers take the plain voice's.
+
+FM6 defaults to six sines. The sound panel offers a wave for each operator. In SPL, set `wave` in each of the six `fm6` operator maps. The song stores `op.fmWave` in operator order 1 to 6, counting waves from zero. For a sine sample *s*, the signed square is *s* × |*s*|.
+
+| SPL wave | Song | Shape |
+|---|---|---|
+| 1, 2 | 0, 1 | Sine, signed square |
+| 3, 4 | 2, 3 | Positive half sine, positive half squared |
+| 5, 6 | 4, 5 | Double speed for half a cycle then silence, sine or signed square |
+| 7, 8 | 6, 7 | Same gate and speed, absolute sine or squared sine |
+| 9 | 8 | Absolute sine over the whole cycle |
+
+FM6 normally uses four levels. The optional two-decay setting (`db: 1` on the SPL voice, `op.fmDb` in the song) uses linear velocity attenuation and a 0.75 dB level step. R1 attacks to full level, R2 falls to L2, R3 keeps falling (zero holds), and R4 releases to silence. L1, L3 and L4 are fixed in this mode. The 0–99 controls round to 0–31 for R1–R3 and 0–15 for R4 and L2. Each pair of rate scaling values shares one step. The song and local slots keep both extensions. A hardware SysEx file carries only the original numbers and loads with sine waves and four levels.
 
 The voice has its own envelopes and velocity response, so the operator's ENV and VEL do nothing. BRIGHT and TIME (64 is as written) change the modulation and the envelopes' speed, and can be modulated. All the notes of a track's operator share one LFO.
 

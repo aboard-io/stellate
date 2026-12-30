@@ -80,6 +80,7 @@ function build(M) {
     drive: int(0, 4, 0), rule: int(0, 1, 0), wrapX: bit(0), wrapY: bit(0), wrapZ: bit(0), originX: num(-127, 127, 0), originY: num(-127, 127, 0), originZ: num(-127, 127, 0),
     // FM6 and FM4 (section 70): the voice as its single-voice file's numbers (ui/os/core/fm.js)
     fm: arr(int(0, 127, 0), 0, 160),
+    fmWave: arr(int(0, 8, 0), 6, 6), fmDb: bit(), // FM6 only, outside the SysEx voice
     // SAMPLE (section 31): COARSE semitones; ROOT the key it plays at its own pitch (-1 the sample's own); a chop it carries (frames; slice -2: BY KEY)
     coarse: int(-48, 48, 0), root: int(-1, 127, -1), slices: nul(arr(int(0, 1e8, 0), 0, 33)),
     // the vintage sample path (section 62): INTERP 0 NONE, 1 LINEAR, 2 CUBIC (missing), 3 GAUSS, 4 SINC; CODEC 0 NONE, 1 BLOCK 4,

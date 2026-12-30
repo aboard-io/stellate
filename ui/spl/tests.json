@@ -75,7 +75,8 @@
   "an operator at a ratio, at half, or at a pitch of its own",
   "four operators, their ratios from the table",
   "an FM patch is the voice in operator A, alone, with the filter open",
-  "a four-operator voice: its operators in the chip's order, then the voice, then the extras"
+  "a four-operator voice: its operators in the chip's order, then the voice, then the extras",
+  "FM6 song waves keep operator order and the dump stays 155 bytes"
  ],
  "libraries/games.test": [
   "a game block gives Stoats a level of your own"
