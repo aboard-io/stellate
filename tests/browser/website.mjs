@@ -25,12 +25,16 @@ try {
   /** @param {number} bar */
   // Match each marker to the first rendered frame of the measure in the 2/4 cut.
   const seconds = bar => Math.round(bar * 120 / 126 * 50) / 50;
-  assert.deepEqual(cues,[0,8,12,24,28,40,44,52,56,64,68,76,82.5].map(seconds));
+  assert.deepEqual(cues,[0,8,12,28,32,44,52,60,68,76,80,92,106.5].map(seconds));
+  const song = await page.locator('#film a[download]').evaluate(async a => (await fetch(a instanceof HTMLAnchorElement ? a.href : '')).json());
+  assert.equal(song.tracks.length,32);
+  assert.equal(song.sections.reduce((/** @type {number} */ n, /** @type {{bars:number}} */ s)=>n+s.bars*2,0),112);
+  assert.equal(song.bpm,126);
+  assert(song.tracks.some((/** @type {{inserts?:{type:string,on:number}[]}} */ t)=>t.inserts?.some(f=>f.type==='LOOPLAB' && f.on)));
   if (await page.locator('video').evaluate(v=>v instanceof HTMLVideoElement && v.canPlayType('video/mp4; codecs="avc1.640028"'))) {
     await page.locator('video').evaluate(v=>{if (!(v instanceof HTMLVideoElement)) throw Error('Missing video');v.preload='metadata';v.load();});
     await page.waitForFunction(()=>(document.querySelector('video')?.duration ?? 0)>0);
-    assert((cues.at(-1) ?? NaN)<await page.locator('video').evaluate(v=>v instanceof HTMLVideoElement ? v.duration : NaN));
-    assert(Math.abs(await page.locator('video').evaluate(v=>v instanceof HTMLVideoElement ? v.duration : NaN)-seconds(88)) < .04);
+    assert(Math.abs(await page.locator('video').evaluate(v=>v instanceof HTMLVideoElement ? v.duration : NaN)-seconds(112)) < .04);
   }
   const sounds = page.locator('[data-audio]');
   assert.equal(await sounds.count(),4);
@@ -47,7 +51,7 @@ try {
   await page.locator('.try').click();
   assert(await page.locator('video').evaluate(v=>v instanceof HTMLVideoElement && v.paused));
   await page.setViewportSize({width:375,height:720});
-  await page.locator('.chapter-select select').selectOption(String(seconds(24)));
+  await page.locator('.chapter-select select').selectOption(String(seconds(28)));
   await page.locator('.try[href*="#tut:drop"]').waitFor();
   await page.locator('video').evaluate(v=>{ if (!(v instanceof HTMLVideoElement)) throw Error("Missing film"); v.pause(); });
   await page.locator('.find-toggle').click();
