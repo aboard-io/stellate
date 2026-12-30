@@ -321,7 +321,7 @@ export function lookSource(id, spec) {
     spec.frame(n, 1).flatMap((v, i) => v ? [i, +v.toFixed(5)] : []));
   // Emit optional drawing code only for fits using those features.
   const timed = spec.type === 'WILD';
-  const features = { carved: draw.some(q => q.outline), timed, standard: !timed, spiral: draw.some(q => q.spiral != null) };
+  const features = { brass: spec.family === 'brass', carved: draw.some(q => q.outline), timed, standard: !timed, spiral: draw.some(q => q.spiral != null) };
   return read('parts/look.js').replace('INSTRUMENT', id)
     .replace(/^\/\/ @if (\w+)\n([\s\S]*?)^\/\/ @end\n/gm, (_, key, body) => features[key] ? body : '')
     .replace('/* carved surface */', () => carved.toString())

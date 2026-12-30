@@ -22,10 +22,11 @@ const msg = (/** @type {string} */ id, /** @type {any} */ a = {}) => (root.S88L1
 const why = (/** @type {string} */ id) => msg('tabletop-why-' + id, { most: MOST });
 
 // ======================================================================= the kinds of thing there are
-/** @type {any[]} */ const THINGS = (root.S88TableThings || [])
+const catalogue = () => (root.S88TableThings || [])
   .filter((/** @type {{id:string}} */ k) => k.id !== 'machine');
+const THINGS = root.S88L10n?.table ? root.S88L10n.table(catalogue) : catalogue();
 /** @param {string} id */
-const kind = id => THINGS.find(t => t.id === id) || null;
+const kind = id => THINGS.find((/** @type {{id:string}} */ t) => t.id === id) || null;
 /** @param {any} k @param {string} id */
 const dial = (k, id) => k?.dials.find((/** @type {any} */ d) => d.id === id) || null;
 /** what 0..100 on a dial means, in its own unit; the engine's own rule is in src/stellate88/table/Thing.h @param {any} d @param {number} at */

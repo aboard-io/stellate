@@ -9,7 +9,14 @@ const file = name => {
 };
 export function banks(m, S88Engine, names = ['samples', 'tables']) {
   const has = n => names.includes(n), of = (n, ext) => ({ json: file(DIR(n) + n + '.json').toString('utf8'), buf: file(DIR(n) + n + ext) }), P = S88Engine.pieces(m);
-  const read = P.open({ lib: has('samples') && of('samples', '.wav'), tables: has('tables') && of('tables', '.wav'), cards: has('gm') ? [{ name: 'GM', ...of('gm', '.bin') }] : [] });
+  const opened = P.open({ lib: has('samples') && of('samples', '.wav'), tables: has('tables') && of('tables', '.wav'), cards: has('gm') ? [{ name: 'GM', ...of('gm', '.bin') }] : [] });
+  // The ES-module worklet has no CommonJS file reader. Supply requested neural cards as the page does.
+  /** @param {string} name @param {number} at @param {number} n */
+  const read = (name, at, n) => {
+    const bytes = opened(name, at, n);
+    if (bytes || !/^cards\/singer-[a-z-]+\.bin$/.test(name)) return bytes;
+    return file(name).subarray(at, n ? at + n : undefined);
+  };
   const { _s88_call: call, _s88_status: status } = m;
   m._s88_call = (cmd, args) => P.run(read, () => call(cmd, args));
   m._s88_status = tape => { const r = status(tape); P.feed(read); return r; }; // (a program change by MIDI)

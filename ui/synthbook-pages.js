@@ -439,10 +439,15 @@ const PAGES = [
     subtitle: 'rock-solid DCO, sub-osc, HPF, 4-pole VCF & Chorus I / II',
     rackPath: 'spl/racks/sb-juno60.spl', accent: '#1d6bff',
     get about() { return msg('synthbook-juno60-about'); },
-    riff: [[41, 57, 60, 64, 67], [43, 59, 62, 65, 69], [40, 55, 59, 62, 67], [45, 57, 60, 64, 67]], beat: 8, bpm: 108, fx: ['MODLAB'], fixed: { 'fx0/p17': 100, 'patch/gain': -1.3, 'fx0/mix': 50, 'fx0/p0': 50, 'fx0/p1': 60, 'fx0/p2': 50, 'fx0/p3': 0 },
+    riff: [[41, 57, 60, 64, 67], [43, 59, 62, 65, 69], [40, 55, 59, 62, 67], [45, 57, 60, 64, 67]], beat: 8, bpm: 108, fx: ['MODLAB'],
+    // One bucket line per side, 3.46 ms at rest. Opposite clocks widen a centred DCO.
+    fixed: { 'patch/gain': -1.3, 'fx0/mix': 70, 'fx0/p1': 60, 'fx0/p2': 100, 'fx0/p3': 50, 'fx0/p11': 6.93, 'fx0/p14': 0, 'fx0/p16': 100, 'fx0/p17': 100 },
     wire: { lfoRate: 'lfo.rate/hz 0.1 20 log', pwm: 'pwm.g/amt 0 0.46', saw: 'mix.g1/amt 0 0.9', sub: 'mix.g3/amt 0 0.9', noise: 'mix.g4/amt 0 0.7 sq', hpf: 'hpf.hp/hz 10 1000 log', cutoff: 'vcf.cut/b 0.5 70 log', res: 'vcf.ladder/res 0 1.02', envAmt: 'vcf.a1/b 0 60 sq', atk: 'env.a/v 1 3000 log', dec: 'env.d/v 10 6000 log', sus: 'env.s/v 0 1', rel: 'env.r/v 10 6000 log' },
     // the two chorus buttons: neither, I (slow), II (faster), or both, which is a third setting of the same chip
-    more: v => ({ 'fx0/on': v.chI || v.chII ? 1 : 0, 'fx0/p14': v.chI && v.chII ? 100 : v.chII ? 67 : 33 }),
+    more: (/** @type {{ chI: number, chII: number }} */ v) => {
+      const both = v.chI && v.chII, hz = both ? 8 : v.chII ? .83 : .5;
+      return { 'fx0/on': v.chI || v.chII ? 1 : 0, 'fx0/p0': 100 * Math.log(hz / .02) / Math.log(1000), 'fx0/p12': both ? 3 : v.chII ? 36 : 24 };
+    },
     spec: {
       seed: 304, badge: 'CH. III · DCO + CHORUS',
       stains: [{ kind: 'tape', x: 1004, y: 92, w: 58, h: 18, angle: 30 }],

@@ -53,12 +53,15 @@ Engine::Engine() : lent(std::make_unique<Lenders>()), ghosts(size_t(numTracks * 
     (void)scaleSteps("MAJOR");
 }
 
-// A track's tables, 70 kB: where each destination is, and its bowed bodies. With one thread, for the tracks a song has
+// Destinations, bowed bodies and sampler storage. With one thread, for the tracks a song has.
 void Engine::tablesFor(int tracks) {
     for (int t = 0; t < numTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
         if (t >= tracks) { rt.glane = {}; rt.tx = {}; rt.txM = {}; rt.txN = {}; rt.wood = {}; continue; }
         if (!rt.glane.empty()) continue;
+        // Keep these stable for held keys and sampler heads through a song change.
+        if (!rt.outs) rt.outs = std::make_unique<LiveRt::Notes[]>(128);
+        rt.sampler.prepare();
         rt.wood.resize(size_t(numOps));
         for (auto& b : rt.wood) { b.rest(); b.model = -1; }
         rt.glane.assign(dests().size(), -1.f);
