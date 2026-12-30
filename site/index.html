@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compose, record and mix in Stellate 88. Play modeled instruments, build musical machines in 3D, and turn your music into video in the browser.">
+<title>Stellate 88 — A music studio in your browser</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="home.css">
+<script src="home.js" defer></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol><symbol id="play" viewBox="0 0 24 24"><path d="M5 3v18l16-9Z" fill="currentColor"/></symbol></svg>
+<header id="top" class="wrap">
+<a class="brand" href="#top"><img src="mark.svg" width="35" height="35" alt="">Stellate 88</a>
+<button hidden class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20" stroke="currentColor" stroke-width="2"/></svg></button>
+<nav id="links" aria-label="Main"><a href="#film">Film</a><a href="#tour">Studio tour</a><a href="#features">Features</a><a href="#downloads">Downloads</a></nav>
+<a class="button small" href="https://3.stellate.app/">Open web app <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</header>
+<main>
+<section class="hero wrap">
+<div class="intro">
+<div class="eyebrow"><span class="signal"></span> Browser music studio</div>
+<h1>Play with<br>sound<span>.</span></h1>
+<p>Stellate 88 is a studio for writing songs, building instruments and making music videos. It runs right in your browser.</p>
+<div class="actions"><a class="button hot" href="https://3.stellate.app/">Open web app <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+<a class="button outline" href="#film" data-watch><svg aria-hidden="true"><use href="#play"/></svg>Watch the film</a></div>
+</div>
+<div class="machine"><img fetchpriority="high" alt="An illustrated Stellate 88 synthesizer with patch cables, sequencer pads and a waveform display" width="1600" height="1180" src="media/stellate.webp"></div>
+</section>
+<section class="wrap" id="film" aria-label="Stellate 88 film">
+<div class="screen">
+<video playsinline preload="none" controls poster="media/cover.webp" aria-label="A tour of Stellate 88 set to Mozart’s Rondo alla turca" src="media/stellate.mp4"></video>
+<button class="poster" hidden aria-label="Play the Stellate 88 film"><span class="eyebrow">Stellate 88 &nbsp; / &nbsp; In motion &nbsp; / &nbsp; 0:53</span><strong>Mozart meets<br>the machines<span>.</span></strong><span class="circle"><svg aria-hidden="true"><use href="#play"/></svg></span></button>
+</div>
+<details><summary>About the film and soundtrack</summary><p>We opened Mozart’s <i>Rondo alla turca</i> in Stellate, followed both hands in notation and changed the sound from piano to modeled tines, FM bells and harpsichord. Listen for the delayed notes. The film cuts to separate projects in the Room, Drone Lab, Stellate 85 and Stoats while Mozart plays on.</p><p>Music from the public-domain <a href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108">Mutopia score</a>, encoded by Rune Zedeler and Chris Sawer. Audio rendered in Stellate 88.</p></details>
+</section>
+<section class="wrap section" id="tour">
+<div class="eyebrow">Studio tour</div><h2>Inside Stellate<span>.</span></h2>
+<div class="gallery">
+<div class="picker">
+<button data-shot="arrange" aria-pressed="true">Arrange<span>Record a take, move clips and mix tracks while the song plays.</span></button>
+<button data-shot="score" aria-pressed="false">Notation<span>Follow both hands through a score. Edit the notes on the staff.</span></button>
+<button data-shot="room" aria-pressed="false">The Room<span>Put instruments in a 3D space. Move the microphone and hear the room change.</span></button>
+<button data-shot="model" aria-pressed="false">Model Lab<span>Adjust the hammer on a tine piano and listen to the attack change.</span></button>
+<button data-shot="effects" aria-pressed="false">Effects<span>Set the space between echoes and feed them back into Delay Lab.</span></button>
+<button data-shot="drone" aria-pressed="false">Drone Lab<span>Turn clockwork wheels to shape a sound that keeps evolving.</span></button>
+<button data-shot="stoats" aria-pressed="false">Stoats<span>Learn rhythm by guiding a band of stoats through a drum pattern.</span></button>
+</div>
+<button class="shot" aria-label="Enlarge screenshot"><img loading="lazy" src="media/arrange.webp" alt="Stellate arranger and mixer" width="1280" height="720"><span aria-hidden="true">+</span></button>
+</div>
+<dialog aria-label="Full screenshot"><form method="dialog"><button aria-label="Close screenshot">×</button></form><img alt=""></dialog>
+</section>
+<section class="wrap section" id="features">
+<div class="eyebrow">Features</div><h2>From one note to a whole show<span>.</span></h2>
+<ul class="features">
+<li><h3>Write a song</h3>Start with a blank track or explore hundreds of genres. Build patterns, add chords and arrange sections.</li>
+<li><h3>Design a sound</h3>Patch a modular rack, shape an oscillator or change how a modeled string responds to a bow.</li>
+<li><h3>Build a machine</h3>Let a turning gear drive a drumstick. Roll marbles into instruments and turn collisions into rhythms.</li>
+<li><h3>Record and mix</h3>Bring in audio and MIDI. Automate effects, balance buses and export a stereo mix or separate stems.</li>
+<li><h3>Make a video</h3>Trigger video feeds with notes, layer images in Film Lab and glitch from one clip to the next.</li>
+<li><h3>Learn by playing</h3>Try a composition lesson or connect a MIDI keyboard and practice reading a score at your own tempo.</li>
+</ul>
+</section>
+<section class="wrap section" id="downloads"><div class="eyebrow">Downloads</div><h2>Get Stellate 88<span>.</span></h2>
+<!-- Replace the three availability labels with release links when published. -->
+<div class="platforms">
+<a href="https://3.stellate.app/">Web app <small>Open in browser <svg aria-hidden="true"><use href="#arrow"/></svg></small></a>
+<div>VST3 installer<small>Not yet available</small></div>
+<div>Mac app<small>Not yet available</small></div>
+<div>iOS app<small>Not yet available</small></div>
+</div>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="28" height="28" alt="">Stellate 88</a><a href="#top">Back to top ↑</a></footer>
+</body></html>

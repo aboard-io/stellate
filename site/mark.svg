@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 48 48" fill="none" stroke="#f54a20" stroke-width="4.6">
+  <path id="s" d="M0-24V24M-24 0H24"/>
+  <use href="#s" transform="rotate(30)"/><use href="#s" transform="rotate(60)"/>
+</svg>
