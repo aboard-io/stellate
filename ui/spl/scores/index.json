@@ -1,7 +1,7 @@
 [
  {
   "id": "arbeau-belle-qui",
-  "title": "Pavane: Beauty Who Holds My Life (Pavane: Belle qui tiens ma vie)",
+  "title": "Pavane: Beauty Who Holds My Life (Belle qui tiens ma vie)",
   "composer": "Thoinot Arbeau",
   "year": "1589",
   "family": "RENAISSANCE DANCE",
@@ -86,7 +86,7 @@
  },
  {
   "id": "praetorius-es-ist-ein-ros",
-  "title": "Lo, How a Rose E’er Blooming (Es ist ein Ros entsprungen)",
+  "title": "Lo, How a Rose E'er Blooming (Es ist ein Ros entsprungen)",
   "composer": "Michael Praetorius",
   "year": "1609",
   "family": "HYMN",
@@ -404,7 +404,7 @@
  },
  {
   "id": "bach-kommst-du",
-  "title": "Are You Coming Down from Heaven, Jesus? (Kommst du nun, Jesu, vom Himmel herunter, BWV 650)",
+  "title": "Are You Coming Down from Heaven, Jesus? (Kommst du nun, Jesu, vom Himmel herunter), BWV 650",
   "composer": "Johann Sebastian Bach",
   "year": "1748",
   "family": "ORGAN",
@@ -3099,7 +3099,7 @@
  },
  {
   "id": "japan-fuku-ju-so",
-  "title": "Pheasant’s Eye (Fuku Ju So)",
+  "title": "Pheasant's Eye (Fuku Ju So)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -3173,7 +3173,7 @@
  },
  {
   "id": "des-kindleins-wiegenlied",
-  "title": "The Child’s Lullaby (Des Kindleins Wiegenlied)",
+  "title": "The Child's Lullaby (Des Kindleins Wiegenlied)",
   "composer": "Traditional",
   "year": "1697",
   "family": "SONG",
@@ -3209,7 +3209,7 @@
  },
  {
   "id": "stille-nacht-first",
-  "title": "Silent Night, first version (Stille Nacht)",
+  "title": "Silent Night (Stille Nacht), first version",
   "composer": "Franz Xaver Gruber",
   "year": "1816",
   "family": "SONG",
@@ -3263,7 +3263,7 @@
  },
  {
   "id": "wiegenlied-der-hirten",
-  "title": "The Shepherds’ Lullaby (Wiegenlied der Hirten)",
+  "title": "The Shepherds' Lullaby (Wiegenlied der Hirten)",
   "composer": "Traditional",
   "year": "1842",
   "family": "SONG",

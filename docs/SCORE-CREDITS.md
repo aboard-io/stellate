@@ -8,12 +8,12 @@ Search for a title or composer to find the source of a score. Each link opens th
 
 | Score | Composer | Credit or edition |
 |---|---|---|
-| [Pavane: Beauty Who Holds My Life (Pavane: Belle qui tiens ma vie)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1) | Thoinot Arbeau | Peter Chubb |
+| [Pavane: Beauty Who Holds My Life (Belle qui tiens ma vie)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1) | Thoinot Arbeau | Peter Chubb |
 | [The Cricket (El grillo)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=339) | Josquin des Prez | Peter Chubb |
 | [The Song of the Birds (Le chant des oyseaux)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=796) | Clément Janequin | Till Rettig |
 | [If ye love me](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=412) | Thomas Tallis | Stan Sanderson |
 | [The Silver Swan](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=302) | Orlando Gibbons | Peter Chubb |
-| [Lo, How a Rose E’er Blooming (Es ist ein Ros entsprungen)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1175) | Michael Praetorius | Thomas Scharkowski |
+| [Lo, How a Rose E'er Blooming (Es ist ein Ros entsprungen)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1175) | Michael Praetorius | Thomas Scharkowski |
 | [Come again, sweet love](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1691) | John Dowland | Peter Chubb |
 | [Pavan 2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=24) | Luis Milán | Jeff Covey |
 | [Greensleeves](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=109) | Traditional | Aaron Fontaine |
@@ -31,7 +31,7 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Bourree in E minor, BWV 996](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1743) | Johann Sebastian Bach | Rudy Matela |
 | [Prelude in D minor, BWV 999](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=60) | Johann Sebastian Bach | Jakob Bagterp |
 | [Toccata and Fugue in D minor, BWV 565](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780) | Johann Sebastian Bach | Anonymous |
-| [Are You Coming Down from Heaven, Jesus? (Kommst du nun, Jesu, vom Himmel herunter, BWV 650)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=726) | Johann Sebastian Bach | Urs Metzger |
+| [Are You Coming Down from Heaven, Jesus? (Kommst du nun, Jesu, vom Himmel herunter), BWV 650](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=726) | Johann Sebastian Bach | Urs Metzger |
 | [O Sacred Head, Now Wounded (O Haupt voll Blut und Wunden), from the St Matthew Passion](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=107) | Johann Sebastian Bach | dwb. Tenor and bass sing the vowel “ah”. |
 | [The Art of Fugue: Contrapunctus I](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=693) | Johann Sebastian Bach | Pierre-Luc Gauthier |
 | [Sonata in A major, K. 331: Rondo alla turca](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108) | Wolfgang Amadeus Mozart | Rune Zedeler and Chris Sawer |
@@ -115,10 +115,10 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [The Battle at Sea (Oki no Taisen)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1981) | Traditional | patrick stanistreet |
 | [The Palace Garden (Gosho no Oniwa)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1982) | Traditional | patrick stanistreet |
 | [Purple (Murasaki)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1983) | Traditional | patrick stanistreet |
-| [Pheasant’s Eye (Fuku Ju So)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1987) | Traditional | patrick stanistreet |
+| [Pheasant's Eye (Fuku Ju So)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1987) | Traditional | patrick stanistreet |
 | [Song of the Floating World (Ukiyo Bushi)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1988) | Traditional | patrick stanistreet |
 | [O Come, All Ye Faithful (Adeste Fideles)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=367) | John Francis Wade | Matt Corks |
-| [Silent Night, first version (Stille Nacht)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=81) | Franz Xaver Gruber | Peter Chubb |
+| [Silent Night (Stille Nacht), first version](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=81) | Franz Xaver Gruber | Peter Chubb |
 | [What Child Is This](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1247) | Traditional | Steve Dunlop |
 | [Exercise 1 in C major, Op. 821](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2060) | Carl Czerny | Manuel Castejon Limas |
 | [Exercise 2 in C major, Op. 821](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2061) | Carl Czerny | Manuel Castejon Limas |
@@ -397,9 +397,9 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Wild Rose (Heidenroslein)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=731) | Heinrich Werner | Klaus Rettinghaus |
 | [Far Away (In der Ferne)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=732) | Friedrich Silcher | Klaus Rettinghaus |
 | [Unfaithfulness (Untreue)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=622) | Friedrich Silcher | Klaus Rettinghaus |
-| [The Child’s Lullaby (Des Kindleins Wiegenlied)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1710) | Traditional | Klaus Rettinghaus |
+| [The Child's Lullaby (Des Kindleins Wiegenlied)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1710) | Traditional | Klaus Rettinghaus |
 | [From Heaven Above to Earth I Come (Vom Himmel hoch, da komm ich her)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=630) | Martin Luther | Klaus Rettinghaus |
-| [The Shepherds’ Lullaby (Wiegenlied der Hirten)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=632) | Traditional | Klaus Rettinghaus |
+| [The Shepherds' Lullaby (Wiegenlied der Hirten)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=632) | Traditional | Klaus Rettinghaus |
 
 ## CC BY-SA 2.5 (Mutopia Project)
 

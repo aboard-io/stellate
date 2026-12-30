@@ -894,13 +894,13 @@ The editions that ask for a credit:
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/yankee-doodle-beginner.musicxml
 - Deck the Halls (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/deck-the-halls-whole.musicxml
-- The Child’s Lullaby (Des Kindleins Wiegenlied) (Traditional). Klaus Rettinghaus, Mutopia-2014/03/23-1710. CC BY 4.0 (Mutopia Project).
+- The Child's Lullaby (Des Kindleins Wiegenlied) (Traditional). Klaus Rettinghaus, Mutopia-2014/03/23-1710. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1710
 - Jingle Bells (James Lord Pierpont). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/jingle-bells.musicxml
 - From Heaven Above to Earth I Come (Vom Himmel hoch, da komm ich her) (Martin Luther). Klaus Rettinghaus, Mutopia-2014/03/21-630. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=630
-- The Shepherds’ Lullaby (Wiegenlied der Hirten) (Traditional). Klaus Rettinghaus, Mutopia-2014/03/21-632. CC BY 4.0 (Mutopia Project).
+- The Shepherds' Lullaby (Wiegenlied der Hirten) (Traditional). Klaus Rettinghaus, Mutopia-2014/03/21-632. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=632
 - Ode to Joy, easy (Ludwig van Beethoven). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/ode-to-joy-theme.musicxml
