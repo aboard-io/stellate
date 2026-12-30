@@ -40,7 +40,8 @@ X.strikes = s => s.tracks.flatMap((/** @type {any} */ t, /** @type {number} */ k
   return [...keys].slice(0, kit ? 16 : 1).map(n => [k, n]);
 });
 
-/** @typedef {{node: any, render: () => Promise<any>, context?: any, ctx?: any, ac?: any, close?: () => void | Promise<void>}} Stage an offline context's engine (ui/web-backend.js) */
+/** @typedef {{state?: string, close?: () => void | Promise<void>}} StageCtx */
+/** @typedef {{node: any, render: () => Promise<any>, context?: StageCtx, ctx?: StageCtx, ac?: StageCtx, close?: () => void | Promise<void>}} Stage an offline context's engine (ui/web-backend.js) */
 /** @param {{stage: (o: {seconds: number, ms: number, strikes: [number, number][], memory?: number}) => Promise<Stage>, small?: boolean, memory?: number, idleMs?: number, may?: () => boolean,
  *  told?: (x: {ms: number, heard: number}) => void}} o */
 X.create = o => {
@@ -48,7 +49,7 @@ X.create = o => {
   const idleMs = o.idleMs ?? (o.small ? X.PHONE_IDLE_CLOSE_MS : X.IDLE_CLOSE_MS);
   let running = false, next = '', struck = Promise.resolve();
   /** @type {Stage | null} */ let idleStage = null;
-  /** @type {any} */ let idleCtx = null;
+  /** @type {StageCtx | null} */ let idleCtx = null;
   /** @type {ReturnType<typeof setTimeout> | undefined} */ let idleTimer;
   const closeIdle = () => {
     clearTimeout(idleTimer); idleTimer = undefined;
@@ -71,16 +72,18 @@ X.create = o => {
   async function run(text, s, all) {
     clearTimeout(idleTimer); idleTimer = undefined;
     const { tracks, fx } = X.soundsOf(s), strikes = X.strikes(s), want = new Set(strikes.map((/** @type {number[]} */ x) => x[0]));
-    const from = Date.now(), waits = new Map(); let id = 0, heard = /** @type {number[]} */ ([]), over = () => {}, node = /** @type {any} */ (null), stage = /** @type {Stage | null} */ (null);
+    const from = Date.now(), waits = new Map(); let id = 0, heard = /** @type {number[]} */ ([]), over = () => {}, node = /** @type {any} */ (null);
     /** @type {ReturnType<typeof setTimeout> | undefined} */ let timer;
+    /** @type {Promise<never>} */
     const failed = new Promise((_, no) => { over = () => no(new Error('The rehearsal was stopped')); timer = setTimeout(over, size.ms + SLACK); });
     failed.catch(() => {});
-    const by = (/** @type {Promise<any>} */ p) => Promise.race([p, failed]);
+    /** @template T @param {Promise<T>} p @returns {Promise<T>} */
+    const by = p => Promise.race([p, failed]);
     try {
       const memory = o.small ? X.PHONE_MEMORY_MB : o.memory;
       const making = o.stage({ ...size, strikes, ...(memory != null ? { memory } : {}) });
       making.then(x => { if (node === undefined) { drop(x.node); try { x.close?.(); } catch {} try { const c = x.context || x.ctx || x.ac; if (c && c.state !== 'closed') void c.close?.(); } catch {} } }, () => {}); // (made after it was given up)
-      stage = await by(making); node = stage.node;
+      const stage = await by(making); node = stage.node;
       idleStage = stage;
       idleCtx = stage.context || stage.ctx || stage.ac || node?.context || null;
       let ready = () => {}; const begun = new Promise(ok => { ready = () => ok(null); });

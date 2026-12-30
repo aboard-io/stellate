@@ -51,6 +51,7 @@ const available = () => has === true;
 /** it was asked, and it has none (until it is asked, nobody knows) */
 const missing = () => has === false;
 
+/** @type {Record<string, string>} */
 const CC_URLS = {
   'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/',
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
@@ -195,7 +196,7 @@ C.defs('files', [
       if (title) song.name = title.slice(0, 24);
       // (the notes tell a minor key that the signature alone cannot)
       const key = /^(\d{1,2}) (major|minor)$/.exec(r.headers.get('x-stellate-score-key') || '');
-      if (key) { song.key = Number(key[1]); song.scale = key[2]?.toUpperCase(); }
+      if (key && key[2]) { song.key = Number(key[1]); song.scale = key[2].toUpperCase(); }
       const bad = Schema.validate(song);
       if (bad.length) throw new Error(bad[0]);
       if (!A.setSong(song, null, { label: msg('scores-open-label'), quiet: true })) throw new Error(A.songNo);

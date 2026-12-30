@@ -9,6 +9,10 @@ const msg = window.S88L10n.t;
 const M = window.S88, P = window.S88Plain, { h, menu } = P;
 const S = () => M.song;
 const paramCache = new Map();
+/** @typedef {{ id: number; name?: string; unit?: string; value?: number; displayText?: string }} PluginParam */
+/** @typedef {{ slot: number; pluginId?: string; name?: string; vendor?: string; format?: string; state?: string; preferFreeze?: boolean | number; bypass?: boolean | number; macros?: number[]; macroNames?: string[]; params?: Record<string, number> }} HostedPlugin */
+/** @typedef {{ U: { t: number }; act: (id: string, args?: object, merge?: string) => void; say: (text: string) => void; enter?: (where: string) => void }} PluginG */
+/** @type {{ t: number; slot: number; index: number } | null} */
 let learning = null; // { t, slot, index }
 
 document.head.append(h('style', null, `
@@ -44,19 +48,20 @@ document.head.append(h('style', null, `
 `));
 
 if (M.host && typeof M.host.onEvent === 'function') {
-  M.host.onEvent(ev => {
+  M.host.onEvent((/** @type {{ type?: string; slotId?: string; paramId?: number; name?: string } | null | undefined} */ ev) => {
     if (!ev) return;
     if (learning && ev.type === 'paramTouched' && ev.slotId === ('t' + learning.t + '.p' + learning.slot)) {
       const target = learning;
       learning = null;
       window.S88C?.exec('plugin.macroMap', {
         t: target.t, slot: target.slot, index: target.index,
-        paramId: ev.paramId | 0, name: ev.name || msg('plugins-param-n', { id: ev.paramId }),
+        paramId: (ev.paramId ?? 0) | 0, name: ev.name || msg('plugins-param-n', { id: ev.paramId ?? 0 }),
       });
     }
   });
 }
 
+/** @param {HostedPlugin} p */
 const statusText = p => {
   if (p.state === 'Crashed') return msg('plugins-state-crashed');
   if (p.preferFreeze || p.state === 'Frozen') return msg('plugins-state-frozen');
@@ -64,20 +69,22 @@ const statusText = p => {
   return !p.state || p.state === 'Missing' ? msg('plugins-state-missing') : p.state;
 };
 
+/** @param {PluginG} g @param {number} t @param {HostedPlugin} p @param {Element} box @param {string} filterText */
 const renderParamList = (g, t, p, box, filterText) => {
   const { act, say } = g;
   const slotId = 't' + t + '.p' + p.slot;
+  /** @type {PluginParam[]} */
   const list = paramCache.get(slotId) || [];
   const q = String(filterText || '').trim().toLowerCase();
   const shown = q ? list.filter(x => String(x.name || '').toLowerCase().includes(q) || String(x.unit || '').toLowerCase().includes(q)) : list;
   const rows = shown.map(pr => {
-    const val = (p.params && p.params[String(pr.id)] != null) ? p.params[String(pr.id)] : (pr.value ?? 0);
+    const val = (p.params && p.params[String(pr.id)] != null) ? (p.params[String(pr.id)] ?? 0) : (pr.value ?? 0);
     return h('div', { class: 'hp-prow', 'data-param-id': String(pr.id) },
       h('span', null, pr.name || msg('plugins-param-n', { id: pr.id })),
       h('input', {
         type: 'range', min: 0, max: 100, step: 1, value: Math.round(val * 100),
         'aria-label': pr.name || msg('plugins-param-n', { id: pr.id }),
-        oninput: e => act('plugin.param', { t, slot: p.slot, paramId: pr.id | 0, value: (+e.target.value) / 100, name: pr.name }, 'pparam:' + slotId + ':' + pr.id),
+        oninput: (/** @type {Event} */ e) => { const v = e.target instanceof HTMLInputElement ? +e.target.value : 0; act('plugin.param', { t, slot: p.slot, paramId: pr.id | 0, value: v / 100, name: pr.name }, 'pparam:' + slotId + ':' + pr.id); },
       }),
       h('span', { class: 'hp-pval' }, pr.displayText || (pr.unit ? Math.round(val * 100) + ' ' + pr.unit : msg('plugins-percent', { value: Math.round(val * 100) }))),
       h('button', {
@@ -93,15 +100,16 @@ const renderParamList = (g, t, p, box, filterText) => {
       }, msg('plugins-automate')),
       h('button', {
         type: 'button', class: 'hp-learn',
-        onclick: e => menu(e.currentTarget, Array.from({ length: 8 }, (_, idx) => ({
+        onclick: (/** @type {Event} */ e) => { if (e.currentTarget instanceof HTMLElement) menu(e.currentTarget, Array.from({ length: 8 }, (_, idx) => ({
           label: msg('plugins-macro', { index: idx + 1 }),
           go: () => act('plugin.macroMap', { t, slot: p.slot, index: idx, paramId: pr.id | 0, name: pr.name || msg('plugins-param-n', { id: pr.id }) }),
-        })), { label: msg('plugins-map-to-macro') }),
+        })), { label: msg('plugins-map-to-macro') }); },
       }, msg('plugins-map')));
   });
   box.replaceChildren(...(rows.length ? rows : [h('p', { class: 'hp-empty' }, list.length ? msg('plugins-no-matching-parameters') : msg('plugins-no-parameters-reported'))]));
 };
 
+/** @param {PluginG} g @param {number} t @param {HostedPlugin} p */
 const renderCard = (g, t, p) => {
   const { act, say } = g;
   const slotId = 't' + t + '.p' + p.slot;
@@ -112,7 +120,7 @@ const renderCard = (g, t, p) => {
   const rowsBox = h('div', { class: 'hp-list' });
   const search = h('input', {
     type: 'search', class: 'hp-search', placeholder: msg('plugins-search-parameters'),
-    oninput: e => renderParamList(g, t, p, rowsBox, e.target.value),
+    oninput: (/** @type {Event} */ e) => renderParamList(g, t, p, rowsBox, e.target instanceof HTMLInputElement ? e.target.value : ''),
   });
   paramsPanel.append(search, rowsBox);
 
@@ -133,10 +141,10 @@ const renderCard = (g, t, p) => {
               type: 'button',
               class: 'hp-learn' + (isLearning ? ' on' : ''),
               'aria-pressed': String(isLearning),
-              onclick: e => {
+              onclick: (/** @type {Event} */ e) => {
                 e.preventDefault();
                 learning = isLearning ? null : { t, slot: p.slot, index: i };
-                e.currentTarget.classList.toggle('on', !isLearning);
+                if (e.currentTarget instanceof Element) e.currentTarget.classList.toggle('on', !isLearning);
                 if (!isLearning) say(msg('plugins-touch-to-map', { index: i + 1 }));
               },
             }, msg('plugins-learn')),
@@ -148,7 +156,7 @@ const renderCard = (g, t, p) => {
             step: 1,
             value: Math.round(val * 100),
             'aria-label': msg('plugins-macro-of', { plugin: p.name || msg('plugins-plugin'), macro: names[i] || msg('plugins-macro', { index: i + 1 }) }),
-            oninput: e => act('plugin.macro', { t, slot: p.slot, index: i, value: (+e.target.value) / 100 }, 'pmac' + slotId + i),
+            oninput: (/** @type {Event} */ e) => { const v = e.target instanceof HTMLInputElement ? +e.target.value : 0; act('plugin.macro', { t, slot: p.slot, index: i, value: v / 100 }, 'pmac' + slotId + i); },
           }));
       })),
     h('div', { class: 'hp-actions' },
@@ -158,7 +166,7 @@ const renderCard = (g, t, p) => {
             class: 'pl-b hp-reload',
             'data-k': 'hp-reload-' + p.slot,
             onclick: async () => {
-              const r = M.host ? await M.host.reloadPlugin(slotId) : { ok: true };
+              const r = M.host?.reloadPlugin ? await M.host.reloadPlugin(slotId) : { ok: true };
               act('plugin.state', { t, slot: p.slot, state: r && r.ok !== false ? 'Live' : 'Crashed' });
               say(r && r.ok !== false ? msg('plugins-plugin-reloaded') : (r && r.error) || msg('plugins-reload-failed'));
             },
@@ -169,7 +177,7 @@ const renderCard = (g, t, p) => {
         class: 'pl-b',
         'data-k': 'hp-open-' + p.slot,
         onclick: async () => {
-          const r = M.host ? await M.host.openEditor(slotId) : { ok: false };
+          const r = M.host?.openEditor ? await M.host.openEditor(slotId) : { ok: false };
           if (!r || !r.ok) say((r && r.error) || msg('plugins-floating-plugin-windows-run-in-the'));
         },
       }, msg('plugins-open-window')),
@@ -182,7 +190,7 @@ const renderCard = (g, t, p) => {
           if (!paramsPanel.hidden && M.host && typeof M.host.getParams === 'function') {
             const list = await M.host.getParams(slotId);
             if (Array.isArray(list)) paramCache.set(slotId, list);
-            renderParamList(g, t, p, rowsBox, search.value);
+            renderParamList(g, t, p, rowsBox, search instanceof HTMLInputElement ? search.value : '');
           }
         },
       }, msg('plugins-all-parameters')),
@@ -194,7 +202,7 @@ const renderCard = (g, t, p) => {
           const next = !p.preferFreeze;
           let frozenMediaId, frozenHash;
           if (next) {
-            const r = M.host.freezeSlot ? await M.host.freezeSlot(t, p.slot) : await M.host.freezeTrack(t);
+            const r = M.host?.freezeSlot ? await M.host.freezeSlot(t, p.slot) : await M.host?.freezeTrack?.(t);
             if (!r || !r.ok) return say((r && r.error) || msg('plugins-it-could-not-be-frozen'));
             frozenMediaId = r.frozenMediaId;
             frozenHash = r.frozenHash;
@@ -215,7 +223,7 @@ const renderCard = (g, t, p) => {
  * @param {number} [cell]
  */
 const openPicker = async (el, g, t, cell) => {
-  const listed = M.host ? await M.host.listPlugins() : [];
+  const listed = M.host?.listPlugins ? await M.host.listPlugins() : [];
   const items = Array.isArray(listed) && listed.length
     ? listed.filter(x => !x.blacklisted && !x.isInstrument).map(x => ({
         label: x.name + ' (' + (x.format || 'CLAP') + ')',
@@ -223,12 +231,13 @@ const openPicker = async (el, g, t, cell) => {
       }))
     : [
         { head: M.plugin ? msg('plugins-no-scanned-plugins-yet') : msg('plugins-web-mode-plugins-play-frozen-stems') },
-        ...(M.plugin ? [{ label: msg('plugins-scan-clap-au-vst3-folders'), go: async () => { await M.host.scanPlugins(); g.say(msg('plugins-plugin-scan-complete')); } }] : []),
+        ...(M.plugin ? [{ label: msg('plugins-scan-clap-au-vst3-folders'), go: async () => { await M.host?.scanPlugins?.(); g.say(msg('plugins-plugin-scan-complete')); } }] : []),
         { label: msg('plugins-add-frozen-placeholder-clap'), go: () => g.act('plugin.load', { t, ...(cell != null && { cell }), plugin: { pluginId: 'placeholder://clap', name: msg('plugins-external-clap'), vendor: 'Host', format: 'CLAP', state: 'Frozen', preferFreeze: 1 } }) },
       ];
   menu(el, items, { label: msg('plugins-add-hosted-plugin') });
 };
 
+/** @param {PluginG} g */
 const buildModule = g => {
   const t = g.U.t | 0;
   const tr = (S().tracks || [])[t];
@@ -243,8 +252,8 @@ const buildModule = g => {
       body: () => h('div', { class: 'hp-list' },
         plugins.length ? plugins.map(p => renderCard(g, t, p)) : h('p', { class: 'hp-empty' }, msg('plugins-host-native-clap-au-or-vst3')),
         h('div', { class: 'hp-actions' },
-          h('button', { type: 'button', class: 'pl-b', 'data-k': 'hp-add', onclick: e => openPicker(e.currentTarget, g, t) }, msg('plugins-add-plugin')),
-          g.enter ? h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => g.enter('room:io') }, msg('plugins-i-o-patchbay')) : null)),
+          h('button', { type: 'button', class: 'pl-b', 'data-k': 'hp-add', onclick: (/** @type {Event} */ e) => openPicker(e.currentTarget instanceof Element ? e.currentTarget : null, g, t) }, msg('plugins-add-plugin')),
+          g.enter ? h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => g.enter?.('room:io') }, msg('plugins-i-o-patchbay')) : null)),
     }],
   }];
 };

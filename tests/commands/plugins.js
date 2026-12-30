@@ -1,7 +1,18 @@
 'use strict';
 // Hosted VST3/AU/CLAP plug-ins command tests (runs with deterministic mock host.* in tests/headless.js, zero native plug-ins required).
+/** @param {{ frames(n: number): void }} H @param {typeof import('node:assert/strict')} assert */
 module.exports = (H, assert) => {
-  const { S88: M, S88C: C, S88Doc: doc, S88Schema: Schema, S88SongSpl: SPL, S88Automation: Auto } = window;
+  /** @param {string} k */
+  const win = k => Reflect.get(globalThis.window, k);
+  /** @typedef {{ pluginId?: string; isInstrument?: number; stateRef?: string; params?: Record<string, number>; macroMap?: ({ paramId: number } | null)[]; macros?: number[]; bypass?: number; preferFreeze?: number; frozenMediaId?: number; frozenHash?: string; state?: string }} PluginItem */
+  /** @typedef {{ extPlugins: PluginItem[]; inserts: { ext: { pluginId?: string; format?: string } }[] }} PluginTrack */
+  /** @typedef {{ name: string; tracks: PluginTrack[] }} PluginSong */
+  /** @type {{ song: PluginSong; hosting: boolean; initSong(n: number): PluginSong; host: { listPlugins(): Promise<{ pluginId?: string }[]>; freezeSlot(t: number, s: number): Promise<{ ok?: boolean; frozenMediaId?: number; frozenHash?: string }> } }} */ const M = Object(win('S88'));
+  /** @type {{ exec(id: string, args: object, opts?: object): unknown }} */ const C = Object(win('S88C'));
+  /** @type {{ load(s: PluginSong): void; history: unknown[]; undo(): void; redo(): void }} */ const doc = Object(win('S88Doc'));
+  /** @type {{ migrate(s: PluginSong): PluginSong; validate(s: PluginSong): unknown[] }} */ const Schema = Object(win('S88Schema'));
+  /** @type {{ write(s: PluginSong): string }} */ const SPL = Object(win('S88SongSpl'));
+  /** @type {{ goes(s: PluginSong, lane: object): object | null }} */ const Auto = Object(win('S88Automation'));
   const loadBlank = () => {
     const s = Schema.migrate(M.initSong(4));
     s.name = 'PLUGIN TEST';
@@ -24,7 +35,7 @@ module.exports = (H, assert) => {
           latencySamples: 64, stateRef: 'sha256:' + '1'.repeat(64),
         },
       }), false);
-      const inst = () => M.song.tracks[0].extPlugins[0];
+      const inst = () => { const x = M.song.tracks[0]?.extPlugins[0]; assert.ok(x); return x; };
       assert.equal(inst().pluginId, 'mock://synth');
       assert.equal(inst().isInstrument, 1);
       assert.equal(inst().stateRef, 'sha256:' + '1'.repeat(64));
@@ -37,7 +48,7 @@ module.exports = (H, assert) => {
           latencySamples: 128, stateRef: 'sha256:' + '2'.repeat(64),
         },
       }), false);
-      const fx = () => M.song.tracks[1].inserts[0];
+      const fx = () => { const x = M.song.tracks[1]?.inserts[0]; assert.ok(x); return x; };
       assert.equal(fx().ext.pluginId, 'mock://effect');
       assert.equal(fx().ext.format, 'AU');
 
@@ -46,17 +57,17 @@ module.exports = (H, assert) => {
       C.exec('plugin.param', { t: 0, slot: 0, paramId: 101, value: 0.25, name: 'Cutoff' }, { merge: 'pparam:t0.p0:101' });
       C.exec('plugin.param', { t: 0, slot: 0, paramId: 101, value: 0.72, name: 'Cutoff' }, { merge: 'pparam:t0.p0:101' });
       assert.equal(doc.history.length, h0 + 1, 'consecutive gesture edits coalesce to one undo step');
-      assert.equal(inst().params['101'], 0.72);
+      assert.equal(inst().params?.['101'], 0.72);
       doc.undo();
       assert.equal(inst().params, undefined);
       doc.redo();
-      assert.equal(inst().params['101'], 0.72);
+      assert.equal(inst().params?.['101'], 0.72);
 
       // Macro & macroMap
       assert.notEqual(C.exec('plugin.macroMap', { t: 0, slot: 0, index: 2, paramId: 101, name: 'Cutoff', lo: 0.1, hi: 0.9 }), false);
       assert.notEqual(C.exec('plugin.macro', { t: 0, slot: 0, index: 2, value: 0.65 }), false);
-      assert.equal(inst().macroMap[2].paramId, 101);
-      assert.equal(inst().macros[2], 0.65);
+      assert.equal(inst().macroMap?.[2]?.paramId, 101);
+      assert.equal(inst().macros?.[2], 0.65);
 
       // Bypass explicit value & toggle
       assert.notEqual(C.exec('plugin.bypass', { t: 0, slot: 0, value: 1 }), false);
@@ -72,7 +83,7 @@ module.exports = (H, assert) => {
 
       // Freeze slot + frozenHash
       const fr = await M.host.freezeSlot(0, 0);
-      assert.ok(fr && fr.ok && fr.frozenMediaId > 0 && fr.frozenHash.startsWith('sha256:'));
+      assert.ok(fr && fr.ok && (fr.frozenMediaId ?? 0) > 0 && !!fr.frozenHash?.startsWith('sha256:'));
       assert.notEqual(C.exec('plugin.freeze', { t: 0, slot: 0, frozen: 1, frozenMediaId: fr.frozenMediaId, frozenHash: fr.frozenHash }), false);
       assert.equal(inst().preferFreeze, 1);
       assert.equal(inst().frozenMediaId, fr.frozenMediaId);
@@ -122,16 +133,19 @@ module.exports = (H, assert) => {
         plugin: { pluginId: 'mock://synth', name: 'Mock Synth', format: 'VST3' },
       }), false);
       const pTarget = Auto.goes(M.song, { target: { track: 0, param: 'plugin:0:101', lo: 0, hi: 1 } });
-      assert.ok(pTarget && pTarget.pluginTarget && pTarget.pluginTarget.paramId === 101 && !pTarget.pluginTarget.isMacro);
+      const pInfo = pTarget && typeof pTarget === 'object' ? Reflect.get(pTarget, 'pluginTarget') : null;
+      assert.ok(pInfo && pInfo.paramId === 101 && !pInfo.isMacro);
       const mTarget = Auto.goes(M.song, { target: { track: 0, param: 'plugin:0:macro:3', lo: 0, hi: 1 } });
-      assert.ok(mTarget && mTarget.pluginTarget && mTarget.pluginTarget.macroIndex === 3 && mTarget.pluginTarget.isMacro);
+      const mInfo = mTarget && typeof mTarget === 'object' ? Reflect.get(mTarget, 'pluginTarget') : null;
+      assert.ok(mInfo && mInfo.macroIndex === 3 && mInfo.isMacro);
       assert.equal(Auto.goes(M.song, { target: { track: 0, param: 'plugin:0:macro:9' } }), null);
       assert.equal(Auto.goes(M.song, { target: { track: 3, param: 'plugin:0:101' } }), null);
     },
 
     'plugin: PLUGIN sound kind gated on M.hosting and preserves extPlugins in kindWas': () => {
       loadBlank();
-      const SK2 = window.S88SoundKinds || require('../../ui/sound-kinds.js');
+      /** @type {{ allKinds(): { id: string }[]; kindOf(s: PluginSong, t: number): string; had(s: PluginSong, t: number): { extPlugins?: unknown[] } }} */
+      const SK2 = Object(win('S88SoundKinds') || require('../../ui/sound-kinds.js'));
       const wasHosting = M.hosting;
       try {
         M.hosting = false;

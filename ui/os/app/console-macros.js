@@ -9,7 +9,7 @@ const session = new Set();
 const steps = /** @type {MacroStep[]} */ ([]);
 const undone = new WeakSet();
 let name = '', running = false, overflow = false, expanding = false;
-/** @typedef {Required<FrontPlace> & { id: number; clip?: number; comp?: string }} Start */
+/** @typedef {FrontState & { id: number }} Start */
 /** @type {Start | undefined} */
 let start;
 /** @type {(() => void) | undefined} */
@@ -57,7 +57,7 @@ function record(q) {
           const setter = C.settersOf(op.path, op.value).find(([sid]) => sid !== 'song.edit' && !skip.test(sid) && !C.get(sid)?.goes && !C.get(sid)?.confirm);
           if (setter) {
             const [sid, sargs, sfront] = setter;
-            record({ ...q, command: sid, args: sargs, front: /** @type {any} */ ({ ...front, ...sfront }), step: q.step });
+            record({ ...q, command: sid, args: sargs, front: { ...front, ...sfront }, step: q.step });
             continue;
           }
         }
@@ -114,7 +114,7 @@ function record(q) {
   if (control && !legacy && (!control.choices || typeof args[control.name] === 'boolean' || typeof args[control.name] === 'number' || typeof args[control.name] === 'string')) {
     const tr = M.song.tracks[front.track], d = C.describe(id, args);
     label = typeof spec.short === 'function' ? d.short || d.label : d.label;
-    if (id === 'patch.value') label = window.S88Settings.patchLabel(args.key,
+    if (id === 'patch.value' && tr) label = window.S88Settings.patchLabel(args.key,
       tr.mode === 3 ? tr.kit?.[front.pad] : tr.patch);
     if (id.startsWith('insert.')) {
       const x = A.insList(M.song, args)[args.slot];
@@ -151,23 +151,44 @@ function compact() {
 A.macroQuestions = src => {
   const script = P.parse(src);
   if (!script.ok || !script.uses?.includes('controls')) return [];
-  const out = /** @type {any[]} */ ([]);
-  const lit = (/** @type {any} */ x) => x?.k === 'neg' && x.a?.k === 'lit' ? -x.a.v : x?.k === 'lit' ? x.v : undefined;
+  /** @type {MacroQuestion[]} */
+  const out = [];
+  /** @param {unknown} x @returns {string | number | boolean | undefined} */
+  const lit = x => {
+    if (!x || typeof x !== 'object') return undefined;
+    const k = Reflect.get(x, 'k');
+    if (k === 'neg') {
+      const a = Reflect.get(x, 'a');
+      if (a && typeof a === 'object' && Reflect.get(a, 'k') === 'lit') {
+        const v = Reflect.get(a, 'v');
+        return typeof v === 'number' ? -v : undefined;
+      }
+      return undefined;
+    }
+    if (k === 'lit') {
+      const v = Reflect.get(x, 'v');
+      return typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' ? v : undefined;
+    }
+    return undefined;
+  };
   for (const line of script.prog || []) {
     if (line.k !== 'let' || !line.e || line.e.k !== 'call') continue;
     const fn = line.e.f, args = line.e.args || [];
     if (fn === 'slider') {
       const [key, label, low, high, value] = args.map(lit);
-      if (typeof key === 'string' && typeof label === 'string' && [low, high, value].every(Number.isFinite))
+      if (typeof key === 'string' && typeof label === 'string' && typeof low === 'number' && typeof high === 'number' && typeof value === 'number' && Number.isFinite(low) && Number.isFinite(high) && Number.isFinite(value))
         out.push({ kind: 'slider', key, label, low, high, value });
     } else if (fn === 'choice') {
       const key = lit(args[0]), label = lit(args[1]), optNode = args[2], value = lit(args[3]);
-      const options = optNode?.k === 'list' ? (optNode.items || []).map(lit).filter((/** @type {any} */ v) => v !== undefined) : null;
-      if (typeof key === 'string' && typeof label === 'string' && options?.length && Number.isFinite(value))
+      /** @type {(string | number | boolean)[] | null} */
+      const options = optNode && typeof optNode === 'object' && Reflect.get(optNode, 'k') === 'list' && Array.isArray(Reflect.get(optNode, 'items'))
+        ? Reflect.get(optNode, 'items').map(lit).filter((/** @type {string | number | boolean | undefined} */ v) => v !== undefined)
+        : null;
+      if (typeof key === 'string' && typeof label === 'string' && options?.length && typeof value === 'number' && Number.isFinite(value))
         out.push({ kind: 'choice', key, label, options, low: 0, high: options.length - 1, value });
     } else if (fn === 'toggle') {
       const key = lit(args[0]), label = lit(args[1]), value = lit(args[2]);
-      if (typeof key === 'string' && typeof label === 'string' && (typeof value === 'boolean' || Number.isFinite(value)))
+      if (typeof key === 'string' && typeof label === 'string' && (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value))))
         out.push({ kind: 'toggle', key, label, value: Boolean(value) });
     }
   }
@@ -197,8 +218,12 @@ function questions(edits) {
       lines.push('let ' + key + ' = choice(' + [key, label, ['Off', 'On'], v ? 1 : 0].map(x => JSON.stringify(x)).join(', ') + ')');
       answers.set(s, '(' + key + '.value == 1)');
     } else if (c.choices?.length) {
-      const opts = c.choices.map((/** @type {any} */ o) => String(typeof o === 'object' ? (o.label ?? o.name ?? o.value) : o));
-      const vals = c.choices.map((/** @type {any} */ o) => typeof o === 'object' && 'value' in o ? o.value : o);
+      /** @param {unknown} o */
+      const labelOfChoice = o => String(o && typeof o === 'object' ? (Reflect.get(o, 'label') ?? Reflect.get(o, 'name') ?? Reflect.get(o, 'value')) : o);
+      /** @param {unknown} o */
+      const valOfChoice = o => (o && typeof o === 'object' && 'value' in o ? Reflect.get(o, 'value') : o);
+      const opts = c.choices.map(labelOfChoice);
+      const vals = c.choices.map(valOfChoice);
       let idx = typeof v === 'string' ? opts.findIndex(o => o.toLowerCase() === v.toLowerCase()) : vals.indexOf(v);
       if (idx < 0 && typeof v === 'number' && v >= 0 && v < opts.length) idx = Math.round(v);
       if (idx < 0) continue;
@@ -369,10 +394,12 @@ C.defs('global', [
   { id: 'macro.start', label: msg('macro-start'), tip: msg('macro-start-tip'),
     icon: 'rec', args: { name: 'str?' }, gen: () => null,
     when: () => !start && !running, whyNot: () => msg(running ? 'macro-running' : 'macro-busy'),
-    run(c, a) {
+    run(_c, a) {
       D.seal();
       const front = C.front();
-      start = { ...front, id: D.whos()[front.track].id };
+      const who = D.whos()[front.track];
+      if (!who) return false;
+      start = { ...front, id: who.id };
       name = a.name || '';
       D.listeners.push(history);
       off = C.heard(record, true);

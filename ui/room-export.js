@@ -9,19 +9,26 @@ const msg = window.S88L10n.t;
 const Units = window.S88Units;
 
 const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P, KEEP = 's88.export.v1';
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), wait = ms => new Promise(ok => setTimeout(ok, ms)), BYTES = { 16: 2, 24: 3, '32f': 4 };
-const time = s => window.S88ExportPage.length(s), big = Units.bytes;
+/** @param {number} v @param {number} lo @param {number} hi */
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/** @param {number} ms */
+const wait = ms => new Promise(ok => setTimeout(ok, ms));
+/** @type {Record<string, number>} */
+const BYTES = { 16: 2, 24: 3, '32f': 4 };
+/** @param {number} s */
+const time = s => window.S88ExportPage.length(s);
+const big = Units.bytes;
 const PIC = { mix: '<path d="M4 30H12L17 12L25 48L33 6L41 52L48 20L53 36L58 30H68" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', stems: ['#b8740a', '#27855a', '#3566bf'].map((c, i) => `<path d="M6 ${12 + i * 18}H14L19 ${5 + i * 18}L26 ${19 + i * 18}L33 ${7 + i * 18}L39 ${17 + i * 18}L44 ${12 + i * 18}H66" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>`).join(''),
   midi: '<path d="M6 48H22M22 34H36M36 20H48M48 34H66M36 48H52" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>', video: '<rect x="6" y="8" width="60" height="42" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M29 19L47 29L29 39Z" fill="currentColor"/>',
   als: '<path d="M10 10V48M22 10V48M34 10V48M46 14H64M46 26H64M46 38H64M46 48H64" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>',
   dawproject: '<rect x="8" y="10" width="56" height="38" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M18 22H42M18 30H54M18 38H34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
   move: '<rect x="10" y="12" width="52" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="3.5" fill="currentColor"/><circle cx="36" cy="24" r="3.5" fill="currentColor"/><circle cx="48" cy="24" r="3.5" fill="currentColor"/><circle cx="24" cy="35" r="3.5" fill="currentColor"/><circle cx="36" cy="35" r="3.5" fill="currentColor"/><circle cx="48" cy="35" r="3.5" fill="currentColor"/>' };
-/** how loud each of 24 bands is, a third of an octave each from 50 Hz up: 0 to 255, for the things that draw the sound */
-function bands(x) { const n = Math.min(1024, x.length), out = new Uint8Array(24); for (let b = 0; b < 24; b++) { const w = 2 * Math.PI * 50 * Math.pow(2, b / 3) / 48000, c = 2 * Math.cos(w); let p = 0, q = 0; for (let i = 0; i < n; i++) { const v = x[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)) + c * p - q; q = p; p = v; } const m = Math.sqrt(Math.max(0, p * p + q * q - c * p * q)) * 4 / n; out[b] = clamp(255 * (1 + Math.log10(Math.max(m, 1e-4)) / 3), 0, 255); } return out; }
+/** how loud each of 24 bands is, a third of an octave each from 50 Hz up: 0 to 255, for the things that draw the sound @param {ArrayLike<number>} x */
+function bands(x) { const n = Math.min(1024, x.length), out = new Uint8Array(24); for (let b = 0; b < 24; b++) { const w = 2 * Math.PI * 50 * Math.pow(2, b / 3) / 48000, c = 2 * Math.cos(w); let p = 0, q = 0; for (let i = 0; i < n; i++) { const v = (x[i] ?? 0) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)) + c * p - q; q = p; p = v; } const m = Math.sqrt(Math.max(0, p * p + q * q - c * p * q)) * 4 / n; out[b] = clamp(255 * (1 + Math.log10(Math.max(m, 1e-4)) / 3), 0, 255); } return out; }
 let job = null; // (what is being made: kept past the room, so leaving it does not lose a long one)
 
-window.S88Rooms.made.export = async (el, g) => {
-  await window.S88Rooms.need('room-export.css'); const X = window.S88ExportPage, web = !!(window.S88Web && window.S88Web.exportRoms), nativeAudio = !!(M.host && M.host.canExportAudio), canAudio = web || nativeAudio, S = () => M.song;
+if (window.S88Rooms) window.S88Rooms.made.export = async (el, g) => {
+  await window.S88Rooms?.need('room-export.css'); const X = window.S88ExportPage, web = !!(window.S88Web && window.S88Web.exportRoms), nativeAudio = !!(M.host && M.host.canExportAudio), canAudio = web || nativeAudio, S = () => M.song;
 
   let kept = {}; try { kept = JSON.parse(localStorage.getItem(KEEP) || '{}') || {}; } catch (e) { /* (none) */ }
   const o = { mix: true, stems: false, stemsThroughMaster: false, bext: false, midi: '', as: 'midi', split: false, video: false, videoFormat: 'auto', als: false, dawproject: false, move: false, format: '24', rate: 48000, tail: 10, ...kept, from: 1, to: g.bars() }; if (!canAudio) Object.assign(o, { mix: false, stems: false, midi: 'written' }); if (!web) o.video = false;

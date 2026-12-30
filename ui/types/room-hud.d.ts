@@ -244,8 +244,10 @@ interface HudLabelCache {
   roomThumb(id: string, onLoad?: () => void): HudPicture | null;
   sweep(): void;
   clear(): void;
+  end(): void;
   drop(key: string): void;
   size(): number;
+  readonly ttl?: number;
 }
 
 interface S88HudLabelApi {
@@ -262,7 +264,8 @@ interface S88HudLabelApi {
   litColourOf(linearRgb: HudColor | readonly number[], matKind?: string, env?: HudLightEnv): string;
   sentenceCase(text: string): string;
   palette(highContrast?: boolean): HudPalette;
-  cache(room: TapeRoomInstance | null | undefined): HudLabelCache;
+  isPhone(): boolean;
+  cache(room: TapeRoomInstance | null | undefined, opts?: { phone?: boolean; ttl?: number }): HudLabelCache;
   fitText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number): void;
   cropBoundsFromRgba(data: Uint8ClampedArray | null | undefined, w: number, h: number): HudRect;
   fitRectToAspect(rect: HudRect, targetAspect: number): HudRect;

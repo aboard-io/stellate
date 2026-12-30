@@ -175,7 +175,7 @@ function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
     const parts = pid.split(':');
     const slot = Number(parts[1]);
     if (!Number.isInteger(slot) || slot < 0 || slot > 14) return null;
-    const instIdx = Array.isArray(tr.extPlugins) ? tr.extPlugins.findIndex((/** @type {any} */ p) => p && p.slot === slot) : -1;
+    const instIdx = Array.isArray(tr.extPlugins) ? tr.extPlugins.findIndex((/** @type {{ slot?: number } | null | undefined} */ p) => p && p.slot === slot) : -1;
     const isInst = instIdx >= 0;
     const hasIns = !!(tr.inserts && tr.inserts[slot] && tr.inserts[slot].ext);
     if (!isInst && !hasIns) return null;

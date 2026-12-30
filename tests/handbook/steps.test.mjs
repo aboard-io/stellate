@@ -5,14 +5,18 @@ import MarkdownIt from 'markdown-it';
 import { labels, screenLabels } from '../../tools/manual/labels.mjs';
 
 const root = new URL('../../ui/', import.meta.url);
+/** @param {string} path */
 const read = path => readFileSync(new URL(path, root), 'utf8');
 const md = new MarkdownIt().enable('table');
 
 // Italic choices in steps are names, never arbitrary quoted source text.
+/** @type {Set<string>} */
 const examples = new Set();
+/** @param {unknown} value */
 function collect(value) {
   if (!value || typeof value !== 'object') return;
-  if (typeof value.name === 'string') examples.add(value.name.toLowerCase());
+  const name = Reflect.get(value, 'name');
+  if (typeof name === 'string') examples.add(name.toLowerCase());
   Object.values(value).forEach(collect);
 }
 for (const file of ['library-index.json', 'presets/library.json', 'spl/theory/index.json']) collect(JSON.parse(read(file)));
@@ -22,7 +26,7 @@ for (const [file, pattern] of [
   ['daw-blank.js', /name: '([^']+)'/g], ['os/doc/limits.js', /name: '([^']+)'/g],
   ['os/app/film-make.js', /name: '([^']+)'/g], ['drone-kinds.js', /name: '([^']+)'/g],
   ['os/music/transforms.js', /name: '([^']+)'/g],
-]) for (const [,name] of read(file).matchAll(pattern)) examples.add(name.toLowerCase());
+]) for (const [,name] of read(file).matchAll(pattern)) if (name) examples.add(name.toLowerCase());
 
 // Some panels store their English labels in the instrument or the drawing.
 const panels = {

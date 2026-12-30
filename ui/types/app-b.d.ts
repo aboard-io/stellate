@@ -108,15 +108,7 @@ interface S88AppApi {
   clearOfWords(s: Song, k: number, mode: string, length: string): { mode: string; length: string } | null; // (arrange.js: a transition that cuts no sung word)
   hasVoiceRoom(song: SongData, key: number): boolean; // (mix.js: whether something makes room for the voice on track `key`)
   /** the server's score library, if served (os/app/scores.js) */
-  scores: {
-    available(): boolean;
-    missing(): boolean;
-    check(): Promise<boolean>;
-    /** everything on a shelf, asked for once and kept */
-    shelf(name: string): Promise<ScorePiece[]>;
-    summary(): ScoreSummary | null;
-    reset(): void;
-  };
+  scores: S88ScoresApi;
   /** a song saved since the disk box last asked */
   filesDirty: boolean; // (files.js)
   filesParts: FilesParts; // (files.js)
@@ -841,29 +833,48 @@ interface Window {
     onChange?: () => void;
   };
 }
+interface S88ScoreCreditInput {
+  title?: string;
+  composer?: string;
+  credit?: string;
+  edition?: string;
+  source?: string;
+  licence?: string;
+  licenceUrl?: string;
+  note?: string;
+}
+interface S88ScoresApi {
+  available(): boolean;
+  missing(): boolean;
+  check(): Promise<boolean>;
+  /** everything on a shelf, asked for once and kept */
+  shelf(name: string): Promise<ScorePiece[]>;
+  creditForBuiltIn(entry: S88ScoreCreditInput | null | undefined): string;
+  summary(): ScoreSummary | null;
+  reset(): void;
+}
+interface Window {
+  S88Scores?: S88ScoresApi;
+}
 interface MacroStep {
   tracks: CommandTrack[];
-  added?: number;
-  after?: number[];
-  label?: string;
+  added?: number | undefined;
+  after?: number[] | undefined;
+  label?: string | undefined;
   id: string;
   args: CommandArgs;
-  front: Required<FrontPlace>;
-  op?: Op;
-  at?: number;
+  front: FrontState;
+  op?: Op | undefined;
+  at?: number | undefined;
   types: CommandArg[];
-  control?: CommandArg;
-  target?: string;
+  control?: CommandArg | undefined;
+  target?: string | undefined;
   count: number;
 }
-interface MacroQuestion {
-  kind: 'slider';
-  key: string;
-  label: string;
-  value: number;
-  low: number;
-  high: number;
-}
+type MacroQuestion =
+  | { kind: 'slider'; key: string; label: string; value: number; low: number; high: number }
+  | { kind: 'choice'; key: string; label: string; options: (string | number | boolean)[]; low: number; high: number; value: number }
+  | { kind: 'toggle'; key: string; label: string; value: boolean };
 interface S88AppApi {
   macroQuestions(src: string): MacroQuestion[];
 }

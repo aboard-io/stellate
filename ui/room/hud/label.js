@@ -308,8 +308,8 @@ function isPhone() {
   try {
     if (typeof root.matchMedia === 'function' && root.matchMedia('(pointer: coarse)').matches) return true;
   } catch { /* ignore */ }
-  const dm = root.navigator && /** @type {any} */ (root.navigator).deviceMemory;
-  return typeof dm === 'number' && dm < 4;
+  const nav = root.navigator;
+  return Boolean(nav && 'deviceMemory' in nav && typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4);
 }
 
 /**

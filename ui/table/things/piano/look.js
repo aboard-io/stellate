@@ -244,7 +244,8 @@ S88TableLook('piano', {
     const foot = [0, 1, 2].map(i => ease('foot' + i, t.more(KEYS + 12 + i) / 255, 24)), over_ = foot[0] * 0.28; // (the soft pedal moves keys and hammers to the right)
     const ACTION = KEYS + 26 + 2 * KEYS; // (PreparedPiano.h: how far down each key is, and how high its damper stands)
     const cover = t.made('HAMMERS');
-    const vis = t.visibleKeys || visibleKeys.get(t.slot);
+    const rawVis = ('visibleKeys' in t && t.visibleKeys) || ('slot' in t && typeof t.slot === 'number' ? visibleKeys.get(t.slot) : null);
+    const vis = Array.isArray(rawVis) && typeof rawVis[0] === 'number' && typeof rawVis[1] === 'number' ? rawVis : null;
     const iLo = vis ? clamp(Math.floor(vis[0]) - LOW, 0, KEYS - 1) : 0;
     const iHi = vis ? clamp(Math.ceil(vis[1]) - LOW, 0, KEYS - 1) : KEYS - 1;
     for (let i = iLo; i <= iHi; ++i) {

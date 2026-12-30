@@ -11,6 +11,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 
 // 1. Verify Bessel zeros and center-vs-rim coupling mathematically.
+/** @param {number} m @param {number} x @returns {number} */
 function besselJ(m, x) {
   const n = 96;
   let s = 0;
@@ -21,6 +22,7 @@ function besselJ(m, x) {
   }
   return s / n;
 }
+/** @param {number} m @param {number} k @returns {number} */
 function besselZero(m, k) {
   let x = m === 0 ? 0.5 : m;
   let prev = besselJ(m, x);
@@ -71,19 +73,24 @@ assert.ok(struckTables.includes('{ "TIMPANI", // 20: 5 strokes fitted, 1 held ou
 
 // 3. Render Neural9 Brush Snare (prog 163 / physId 35) through WASM engine and verify finite output.
 const engineDir = resolve(process.env.S88_ENGINE_DIR || join(ROOT, 'ui'));
-const S88Engine = require(join(engineDir, 's88engine.js'));
+/** @typedef {{ _s88_init(sr: number, blk: number): void; _malloc(n: number): number; _free(p: number): void; _s88_call(a: number, b: number): number; _s88_midi(ch: number, st: number, d1: number, d2: number): void; _s88_process(blk: number): void; _s88_out_left(): number; lengthBytesUTF8(s: string): number; stringToUTF8(s: string, p: number, n: number): void; UTF8ToString(p: number): string; HEAPF32: Float32Array }} WasmMod */
+/** @type {(opts: { wasmBinary: Buffer; print(): void; printErr(): void }) => Promise<WasmMod>} */
+const S88Engine = Object(require(join(engineDir, 's88engine.js')));
 const wasmBinary = readFileSync(join(engineDir, 's88engine.wasm'));
 const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
 const SR = 48000, BLK = 128;
 m._s88_init(SR, BLK);
 banks(m, S88Engine);
+/** @param {string} s */
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
+/** @param {string} cmd @param {...unknown} args */
 const call = (cmd, ...args) => {
   const a = str(cmd), b = str(JSON.stringify(args));
   const r = m.UTF8ToString(m._s88_call(a, b));
   m._free(a); m._free(b);
   return JSON.parse(r);
 };
+/** @param {number} strikeP1 @param {number} snareP2 */
 function renderBrush(strikeP1, snareP2) {
   const inst = {
     instrument: 'Brush Snare Bessel Test',
@@ -112,9 +119,10 @@ function renderBrush(strikeP1, snareP2) {
   }
   let sq = 0, zc = 0;
   for (let i = 0; i < N; i++) {
-    assert.ok(Number.isFinite(out[i]), 'non-finite sample');
-    sq += out[i] * out[i];
-    if (i > 0 && (out[i - 1] <= 0) !== (out[i] <= 0)) zc++;
+    const s = out[i] ?? NaN;
+    assert.ok(Number.isFinite(s), 'non-finite sample');
+    sq += s * s;
+    if (i > 0 && ((out[i - 1] ?? 0) <= 0) !== (s <= 0)) zc++;
   }
   return { rms: Math.sqrt(sq / N), zcRate: zc / N };
 }

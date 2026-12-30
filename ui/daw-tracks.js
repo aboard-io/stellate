@@ -5,35 +5,45 @@
 'use strict';
 const W = window, msg = W.S88L10n.t, M = W.S88, K = W.S88Cells, A = W.S88App, O = W.S88Ops, E = W.S88Edits, C = W.S88C, P = W.S88Plain, Units = W.S88Units, SI = W.S88SynthIcons;
 const { h, icon, slider, menu } = P;
-const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const S = () => M.song;
+/** @param {number} v @param {number} lo @param {number} hi */
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // ======================================================================= how loud a fader is, and what it says
 /** a fader goes finely near the top and quickly at the bottom, as one of a desk does. up: 0 to 100, level: as the song keeps it */
 const LAW = 2.2;
-const toLevel = up => Math.round(100 * (up / 100) ** LAW * 100) / 100, toUp = level => 100 * (clamp(level, 0, 100) / 100) ** (1 / LAW);
-/** is it a loudness, whose fader goes by toUp? A drum's in its kit is one too */
+/** @param {number} up */
+const toLevel = up => Math.round(100 * (up / 100) ** LAW * 100) / 100;
+/** @param {number} level */
+const toUp = level => 100 * (clamp(level, 0, 100) / 100) ** (1 / LAW);
+/** is it a loudness, whose fader goes by toUp? A drum's in its kit is one too @param {string} at */
 const isLevel = at => /^((tracks|buses)\.\d+(\.kit\.\d+\.strip)?\.level|master)$/.test(at);
+/** @param {number} level */
 const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { places: 1 }).replace('-', '−') : msg('track-silent');
-/** what a meter shows of a peak, 0 to 1 */
+/** what a meter shows of a peak, 0 to 1 @param {number} v */
 const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
 
 /** how wide the heads are, how high the ruler is, and the room after the last bar */
 const MORE = 24, SMALL = 640, HEAD = { big: 300, small: 138 }, RULER = { big: 66, small: 90 }, AFTER = 54;
-const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big, rulerHigh = box => box.clientWidth < SMALL ? RULER.small : RULER.big;
+/** @param {Element} box */
+const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big;
+/** @param {Element} box */
+const rulerHigh = box => box.clientWidth < SMALL ? RULER.small : RULER.big;
 /** the master has no colour of its own */
 const INK = '#555a60';
 
+/** @param {string} at */
 function peak(at) {
   if (at === 'master') return M.masterMeter || 0;
   if (at === 'left' || at === 'right') return M.masterLR?.[at === 'left' ? 0 : 1] || 0;
-  if (at.startsWith('pad')) { const [t, pad] = at.slice(3).split('.'); return M.status?.pads?.[t]?.[pad] || 0; }
-  return (at.startsWith('bus') ? M.status?.mix?.buses?.[at.slice(3)]?.peak : M.meters[at]) || 0;
+  if (at.startsWith('pad')) { const [t, pad] = at.slice(3).split('.'); return M.status?.mix?.pads?.[Number(t)]?.[Number(pad)] || 0; }
+  return (at.startsWith('bus') ? M.status?.mix?.buses?.[Number(at.slice(3))]?.peak : M.meters[Number(at)]) || 0;
 }
 
-/** what can be recorded on: the notes that are played, or a microphone */
+/** what can be recorded on: the notes that are played, or a microphone @param {Track} tr */
 const records = tr => !tr.free && !tr.freeze;
-/** one track is recorded on at a time */
-function arm(t, on = !S().tracks[t].arm, run = C.exec) {
+/** one track is recorded on at a time @param {number} t @param {boolean} [on] @param {(id: string, args: { t: number; value: boolean }, o?: { merge?: string }) => unknown} [run] */
+function arm(t, on = !S().tracks[t]?.arm, run = C.exec) {
   const one = { merge:'arm+'+performance.now() };
   S().tracks.forEach((tr, i) => { if (!!tr.arm !== (i === t && on)) run('io.track.arm', { t: i, value: i === t && on }, one); });
 }
@@ -75,8 +85,9 @@ function toggleLoop() { if (loop.on) C.exec('transport.loopOff'); else C.exec('t
 /** a small button of a head: M, S, a dot for recording, or a sign. on: whether it is lit, null when it does not light */
 const key = (cls, k, inside, label, on, go, more) => h('button', { type: 'button', class: 'hb ' + cls, 'data-k': k, 'aria-label': label, title: label,
   'aria-pressed': on == null ? null : String(!!on), onclick: go, ...more }, inside);
-/** left, right or the middle. It goes out from its middle, so it is not taken for the volume */
+/** left, right or the middle. It goes out from its middle, so it is not taken for the volume @param {number} v */
 const short = v => { const n = Math.round(v); return !n ? msg('mixer-centre') : msg(n < 0 ? 'mixer-left' : 'mixer-right', { value: Math.abs(n) }); };
+/** @param {string} id @param {string} name @param {(string | number)[]} path @param {number} value */
 function place(id, name, path, value) {
   const e = slider({ id, song: path.join('.'), label: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, mid: true, value: value || 0, color: INK, about: msg('track-pan'),
     format: g.panText, short, set: g.set(path, 'PAN'), done: paint });
@@ -84,11 +95,13 @@ function place(id, name, path, value) {
   e.title = msg('track-pan');
   return e;
 }
+/** @param {string} id @param {string} name @param {(string | number)[]} path @param {number | undefined} value @param {string} c @param {number} [def] */
 const volume = (id, name, path, value, c, def = 80) => slider({ id, song: path.join('.'), label: msg('track-volume-of', { name }), max: 100, def: toUp(def), value: toUp(value ?? def), color: c, about: msg('track-volume'),
-  step: 0.1, format: up => dbText(toLevel(up)), set: (up, drag) => g.set(path, 'VOLUME')(toLevel(up), drag), done: paint });
+  step: 0.1, format: (/** @type {number} */ up) => dbText(toLevel(up)), set: (/** @type {number} */ up, /** @type {string | undefined} */ drag) => g.set(path, 'VOLUME')(toLevel(up), drag), done: paint });
+/** @param {string} at */
 const meter = at => h('i', { class: 'lvl', 'data-m': at, 'aria-hidden': 'true' });
 // ---- a track of notes only, which plays another track's instrument: that track has the sound, its effects, its level and its pan
-/** the track whose instrument track t plays, -1 when it has one of its own */
+/** the track whose instrument track t plays, -1 when it has one of its own @param {number} t */
 const midiInto = t => E.playsInto(S(), t);
 /** where its notes go: an instrument of its own, or the one of another track */
 function midiMenu(el, t) {
@@ -138,17 +151,23 @@ const shown = U.lanes ||= new Set();
 const kits = U.kits ||= new Set(), everyDrum = U.everyDrum ||= new Set(), openComps = U.comps ||= new Set();
 const compSolo = new Map();
 const COMP_COLORS = ['#3566bf', '#27855a', '#b8740a', '#b83e80', '#7350bd', '#1b7d90', '#a93a38', '#555a60'];
-/** (a track that plays another's drums has none of its own to show) */
+/** (a track that plays another's drums has none of its own to show) @param {number} t */
 const isKit = t => S().tracks[t]?.mode === 3 && midiInto(t) < 0;
+/** @param {number} t */
 const hasComps = t => { const tr = S().tracks[t]; return tr?.mode === 4 && (tr.comps || []).length > 0; };
+/** @param {number} t */
 const toggleComps = t => { if (openComps.has(t)) openComps.delete(t); else openComps.add(t); paint(); };
+/** @param {number} t @param {string} name */
 const compKey = (t, name) => key('kit comps-toggle', `tr${t}.comps`, icon(openComps.has(t) ? 'down' : 'fwd', 16), `${msg('recording-takes')} · ${name}`, openComps.has(t), () => toggleComps(t), { 'aria-expanded': String(openComps.has(t)) });
-/** the drums of a kit that the song plays, or that were mixed or are moved by a line, and with every, all that it has */
+/** the drums of a kit that the song plays, or that were mixed or are moved by a line, and with every, all that it has @param {number} t @param {boolean} [every] */
 function drumsOf(t, every = everyDrum.has(t)) {
-  const tr = S().tracks[t], n = tr.kit.length, played = new Set(tr.patterns.flatMap(p => p.notes.map(q => ((q.n % n) + n) % n)));
-  const all = tr.kit.map((_, k) => k), used = all.filter(k => played.has(k) || g.X.own(t, k).length || !M.padStripPass(tr.kit[k].strip) || A.padBit(tr, 'padMute', k) || A.padBit(tr, 'padSolo', k));
+  const tr = S().tracks[t];
+  if (!tr) return [];
+  const n = tr.kit.length, played = new Set(tr.patterns.flatMap(p => p.notes.map(q => ((q.n % n) + n) % n)));
+  const all = tr.kit.map((_, k) => k), used = all.filter(k => played.has(k) || g.X.own(t, k).length || !M.padStripPass(tr.kit[k]?.strip) || A.padBit(tr, 'padMute', k) || A.padBit(tr, 'padSolo', k));
   return every || !used.length ? all : used;
 }
+/** @param {number} t */
 const openKit = t => C.exec('track.drums', { t });
 /** the kits that are open here and in the mixer, for the command that opens one (ui/os/app/shell.js) */
 A.kitsSeen = {
@@ -199,9 +218,13 @@ function lanesFoot(t, small, pad = -1) {
 
 // ======================================================================= the drums of a kit
 const DRUM = { big: 42, small: 48 };
+/** @param {number} t @param {number} pad @param {string} cmd @param {string} cls @param {string} words @param {string} said @param {boolean} on */
 const padKey = (t, pad, cmd, cls, words, said, on) => key(cls, `tr${t}.${pad}.${cmd}`, words, said, on, () => act('pad.' + cmd, { t, pad }));
-const padMute = (t, pad, name) => padKey(t, pad, 'mute', 'm', msg('daw-mute-short'), msg('daw-mute-button', { name }), A.padBit(S().tracks[t], 'padMute', pad));
-const padSolo = (t, pad, name) => padKey(t, pad, 'solo', 's', msg('daw-solo-short'), msg('daw-solo-button', { name }), A.padBit(S().tracks[t], 'padSolo', pad));
+/** @param {number} t @param {number} pad @param {string} name */
+const padMute = (t, pad, name) => { const tr = S().tracks[t]; return padKey(t, pad, 'mute', 'm', msg('daw-mute-short'), msg('daw-mute-button', { name }), tr ? A.padBit(tr, 'padMute', pad) : false); };
+/** @param {number} t @param {number} pad @param {string} name */
+const padSolo = (t, pad, name) => { const tr = S().tracks[t]; return padKey(t, pad, 'solo', 's', msg('daw-solo-short'), msg('daw-solo-button', { name }), tr ? A.padBit(tr, 'padSolo', pad) : false); };
+/** @param {number} t @param {number} pad */
 const chooseDrum = (t, pad) => { U.pad = pad; g.heard(t, pad, 110); choose(t); };
 /** the place in the song where a drum's level is, and what puts it there: the drum gets its strip with its first change */
 const padLevel = (t, pad) => ({ path: ['tracks', t, 'kit', pad, 'strip', 'level'], value: A.padStrip(S().tracks[t], pad).level, def: 100,

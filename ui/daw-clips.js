@@ -3,7 +3,9 @@
 //   draw(ctx, t, i, w, h, ink)   clip I of row T, over a picture W wide
 (function () {
 'use strict';
-const { h } = window.S88Plain, M = window.S88, C = window.S88C, K = window.S88Clips, TK = window.S88Takes, PEAK = TK.PEAK, msg = window.S88L10n.t, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const { h } = window.S88Plain, M = window.S88, C = window.S88C, K = window.S88Clips, TK = window.S88Takes, PEAK = TK.PEAK, msg = window.S88L10n.t;
+/** @param {number} v @param {number} lo @param {number} hi */
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const U = {
   db: (/** @type {number} */ v) => window.S88Units ? window.S88Units.db(v) : msg('unit-db', { value: v }),
   st: (/** @type {number} */ v) => window.S88Units ? window.S88Units.semitones(v) : msg('unit-semitones', { value: v }),
@@ -12,29 +14,38 @@ const U = {
   pct: (/** @type {number} */ v) => window.S88Units ? window.S88Units.percent(v) : (window.S88L10n.percent ? window.S88L10n.percent(v) : String(v)),
   num: (/** @type {number} */ v) => window.S88Units ? window.S88Units.number(v) : (window.S88L10n.number ? window.S88L10n.number(v) : String(v)),
 };
-const T = { rate: id => (TK.info(id) || {}).rate || 48000, len: id => (TK.info(id) || {}).frames || 0 };
+const T = { rate: (/** @type {number} */ id) => (TK.info(id) || {}).rate || 48000, len: (/** @type {number} */ id) => (TK.info(id) || {}).frames || 0 };
 // ======================================================================= the picture of a sound: loudest and quietest of every 64 frames
 // (all that comes in one frame is drawn together, for it is the whole song that is drawn again)
-const pics = new Map(); const watching = new Set(); let due = 0;
+/** @type {Map<number, { data: Float32Array | null }>} */
+const pics = new Map();
+/** @type {Set<() => void>} */
+const watching = new Set();
+let due = 0;
 const drawn = () => { due ||= requestAnimationFrame(() => { due = 0; ++picture.come; for (const f of watching) f(); }); };
+/** @param {number} id */
 function peaks(id) {
   const p = pics.get(id); if (p) return p.data;
   const t = TK.info(id); if (!t) return null;
   const made = TK.picture(id); if (made && made.length === Math.ceil(t.frames / PEAK) * 2) { pics.set(id, { data: made }); return made; }
-  const e = { data: null }, d = new Float32Array(Math.ceil(t.frames / PEAK) * 2); pics.set(id, e);
+  /** @type {{ data: Float32Array | null }} */
+  const e = { data: null };
+  const d = new Float32Array(Math.ceil(t.frames / PEAK) * 2); pics.set(id, e);
   TK.read(id, (x, at) => { TK.outlined(x, at, d); return new Promise(ok => setTimeout(ok, 0)); }) // (a part at a time: the music goes on)
     .then(() => { e.data = d; drawn(); }, () => { pics.delete(id); });
   return null;
 }
-/** a clip's sound between two pixels, as loud as it is heard: its level and its fades are in the picture. step(x): the song there */
+/** a clip's sound between two pixels, as loud as it is heard: its level and its fades are in the picture. step(x): the song there
+ * @param {CanvasRenderingContext2D} g @param {AudioClip} c @param {ClipGeo} G @param {number} x0 @param {number} x1
+ * @param {number} y @param {number} ht @param {(x: number) => number} step @param {number} W @param {string} ink */
 function wave(g, c, G, x0, x1, y, ht, step, W, ink) {
   const d = peaks(c.media), mid = y + ht / 2, amp = ht / 2 * Math.pow(10, (c.gain || 0) / 20), a = Math.max(Math.floor(x0), 0), b = Math.min(Math.ceil(x1), W); g.fillStyle = ink;
   if (!d) { g.fillRect(a, mid, Math.max(0, b - a), 1); return; }
-  const frame = v => { const p = clamp(Math.floor(v / G.len + 1e-9), 0, G.loops - 1), u = clamp(v - p * G.len, 0, G.len); return c.rev ? G.from + G.len - u : G.from + u; };
+  const frame = (/** @type {number} */ v) => { const p = clamp(Math.floor(v / G.len + 1e-9), 0, G.loops - 1), u = clamp(v - p * G.len, 0, G.len); return c.rev ? G.from + G.len - u : G.from + u; };
   const fi = c.fadeIn || 0, fo = c.fadeOut || 0, all = G.len * G.loops; let v0 = G.at(step(a)), f0 = frame(v0);
   for (let x = a; x < b; ++x) {
     const v1 = G.at(step(x + 1)), f1 = frame(v1); let p = Math.floor(Math.min(f0, f1) / PEAK), q = Math.ceil(Math.max(f0, f1) / PEAK), lo = 0, hi = 0; if (q <= p || q - p > all / PEAK / 2) q = p + 1; // (where a loop begins again, not the whole sound at once)
-    for (let i = Math.max(0, p), by = Math.max(1, Math.floor((q - p) / 64)); i < q && i * 2 < d.length; i += by) { if (d[i * 2] < lo) lo = d[i * 2]; if (d[i * 2 + 1] > hi) hi = d[i * 2 + 1]; }
+    for (let i = Math.max(0, p), by = Math.max(1, Math.floor((q - p) / 64)); i < q && i * 2 < d.length; i += by) { const loV = d[i * 2] ?? 0, hiV = d[i * 2 + 1] ?? 0; if (loV < lo) lo = loV; if (hiV > hi) hi = hiV; }
     const e = (fi && v0 < fi ? clamp(v0 / fi, 0, 1) : 1) * (fo && all - v0 < fo ? clamp((all - v0) / fo, 0, 1) : 1) * amp, up = clamp(hi * e, 0, ht / 2 - 2), dn = clamp(-lo * e, 0, ht / 2 - 2);
     g.fillRect(x, mid - up, 1, Math.max(1, up + dn)); v0 = v1; f0 = f1;
   }
@@ -42,19 +53,22 @@ function wave(g, c, G, x0, x1, y, ht, step, W, ink) {
 /** a recording has come: what waits for it is drawn. The list is read again more often than another is in it */
 let had = '';
 M.onTakesDrawn = () => { const now = M.takes.map(t => t.id + ':' + t.frames).join(); if (now === had) return; had = now; drawn(); };
-const picture = { come: 0, wave, state: c => (picture.ready(c) ? 2 : TK.info(c.media) ? 1 : 0), ready: c => !!peaks(c.media), watch: f => { watching.add(f); return () => watching.delete(f); } };
+const picture = { come: 0, wave, state: (/** @type {AudioClip} */ c) => (picture.ready(c) ? 2 : TK.info(c.media) ? 1 : 0), ready: (/** @type {AudioClip} */ c) => !!peaks(c.media), watch: (/** @type {() => void} */ f) => { watching.add(f); return () => watching.delete(f); } };
+/** @param {CanvasRenderingContext2D | null} g @param {number} t @param {number} i @param {number} w @param {number} ht @param {string} ink */
 function draw(g, t, i, w, ht, ink) {
+  if (!g) return false;
   const c = ((M.song.tracks[t] || {}).clips || [])[i]; if (!c || !TK.info(c.media)) return false;
-  const G = K.geo(c, T, K.clock(M.song, M.tempoMap(M.song))); wave(g, c, G, 0, w, 0, ht, x => c.at + (G.end - c.at) * x / w, w, ink); return picture.ready(c);
+  const at = c.at ?? 0;
+  const G = K.geo(c, T, K.clock(M.song, M.tempoMap(M.song))); wave(g, c, G, 0, w, 0, ht, (/** @type {number} */ x) => at + (G.end - at) * x / w, w, ink); return picture.ready(c);
 }
 /** The edge under the hand, in bars. A take can run out, and a loop can only grow by whole passes.
- * Keep the clock for the drag and use the same frame limits as clip.trim. */
+ * Keep the clock for the drag and use the same frame limits as clip.trim. @param {AudioClip} c */
 function trimPreview(c) {
   if (!TK.info(c.media)) return null;
   const clock = K.clock(M.song, M.tempoMap(M.song));
-  return (end, from, to) => {
+  return (/** @type {'from' | 'to'} */ end, /** @type {number} */ from, /** @type {number} */ to) => {
     const q = end === 'from' ? K.trimStart(c, from * 16, T, clock) : K.trimEnd(c, to * 16, T, clock);
-    return [q.at / 16, K.geo(q, T, clock).end / 16];
+    return [(q.at ?? 0) / 16, K.geo(q, T, clock).end / 16];
   };
 }
 // The view is shared by the Clip drawer and Recording. Frames on screen run
@@ -100,7 +114,8 @@ async function playSlice(c,G,a,b) {
   voice.start();
 }
 const COMP_LANES = ['#3566bf', '#27855a', '#b8740a', '#b83e80', '#7350bd', '#1b7d90', '#a93a38', '#555a60'];
-/** inline summary/controls for a comp clip so inspecting or flattening works without leaving the clip drawer */
+/** inline summary/controls for a comp clip so inspecting or flattening works without leaving the clip drawer
+ * @param {HTMLElement} body @param {DawClipsG} g @param {number} t @param {string} compId */
 function compPanel(body, g, t, compId) {
   const tr = M.song.tracks[t], comp = (tr?.comps || []).find(x => x.id === compId);
   if (!comp) return false;
@@ -121,13 +136,13 @@ function compPanel(body, g, t, compId) {
     h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `comp.${comp.id}.remove`, onclick: remove }, msg('recording-delete-the-takes')));
   const note = h('p', { class: 'comp-note' }, msg('sung-of-a-comp'));
   const list = h('div', { class: 'comp-lanes-summary' }, comp.lanes.map((lane, i) => {
-    const col = COMP_LANES[(lane.col || 0) % COMP_LANES.length];
+    const col = COMP_LANES[(lane.col || 0) % COMP_LANES.length] || COMP_LANES[0] || '#555a60';
     const active = (comp.parts || []).some(p => p.lane === i);
     return h('div', { class: 'comp-summary-row' + (active ? ' on' : ''), style: { '--lc': col } },
       h('span', { class: 'comp-dot', 'aria-hidden': 'true' }),
       h('span', { class: 'comp-lane-label' }, lane.name),
       h('button', { type: 'button', class: 'lamp comp-audition', 'data-k': `comp.${comp.id}.audition.${i}`, style: { '--l': col },
-        onclick: () => { C.exec('comp.audition', { id: comp.id, lane: i }, { at: { track: t }, history: false }); g.say(msg('recording-plays-alone', { name: lane.name })); } }, lane.name),
+        onclick: () => { C.exec('comp.audition', { id: comp.id, lane: i }, { at: { track: t }, history: false }); g.say(msg('recording-plays-alone', { name: lane.name || '' })); } }, lane.name),
       h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `comp.${comp.id}.choose.${i}`, 'aria-pressed': String(active),
         onclick: () => { C.exec('comp.choose', { id: comp.id, lane: i }, { at: { track: t } }); g.paint(); } }, msg('recording-takes')));
   }));

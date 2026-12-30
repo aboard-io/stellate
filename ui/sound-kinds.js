@@ -21,6 +21,7 @@ const KINDS = [
 const PLUGIN_KIND = { id: 'PLUGIN', icon: 'T_RACK', get tip() { return msg('plugins-host-native-clap-au-or-vst3'); }, first: '' };
 const IDS = KINDS.map(k => k.id);
 const allKinds = () => (root.S88?.hosting ? [...KINDS, PLUGIN_KIND] : KINDS);
+/** @param {string} id */
 const get = id => (id === 'PLUGIN' && root.S88?.hosting ? PLUGIN_KIND : KINDS.find(k => k.id === id) || null);
 
 // ======================================================================= THE RULE
@@ -37,7 +38,7 @@ const kindOfKit = kit => ((kit || []).filter(p => kindOfPatch(p) === 'SAMPLE').l
 /** a track's kind. A clip track is AUDIO, a hosted instrument track (when hosting is enabled) is PLUGIN, and one that plays a rack or a studio is STUDIO, before its patch is looked at */
 const kindOf = (song, t) => {
   const tr = song && song.tracks && song.tracks[t]; if (!tr) return 'MODEL';
-  if (root.S88?.hosting && Array.isArray(tr.extPlugins) && tr.extPlugins.some(p => p && p.isInstrument)) return 'PLUGIN';
+  if (root.S88?.hosting && Array.isArray(tr.extPlugins) && tr.extPlugins.some((/** @type {{ isInstrument?: boolean } | null | undefined} */ p) => p && p.isInstrument)) return 'PLUGIN';
   if (tr.mode === 4) return 'AUDIO'; if (tr.mode === 3) return kindOfKit(tr.kit);
   return root.S88Hosts && root.S88Hosts.at(song, t) ? 'STUDIO' : kindOfPatch(tr.patch);
 };
@@ -68,7 +69,9 @@ const clone = x => JSON.parse(JSON.stringify(x));
 const isDrums = tr => !!tr && (tr.mode === 3 || (tr.mode === 4 && Object.values(tr.kindWas || {}).some(k => k && k.mode === 3)));
 /** what track T plays now, to be put back */
 const had = (s, t) => {
-  const tr = s.tracks[t], out = { mode: tr.mode };
+  const tr = s.tracks[t];
+  /** @type {{ mode: number, extPlugins?: unknown, patch?: unknown, host?: unknown, vec?: unknown[], rack?: { op: number, name: string, about: string, graph: unknown }, brought?: unknown[] }} */
+  const out = { mode: tr.mode };
   if (Array.isArray(tr.extPlugins) && tr.extPlugins.length) out.extPlugins = clone(tr.extPlugins);
   if (tr.mode === 4) return { ...out, clips: tr.clips || [], comps: tr.comps || [] }; if (tr.mode === 3) return { ...out, kit: tr.kit, name: tr.name };
   out.patch = tr.patch; if (tr.host) out.host = tr.host; if (tr.vecOn) out.vec = [tr.vecOn, tr.vecX, tr.vecY, tr.vecOrbit];

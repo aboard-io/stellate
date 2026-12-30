@@ -102,6 +102,7 @@ function syncTapPoll() {
 }
 
 const toBase64 = (/** @type {ArrayBufferView} */ buf) => { const u = new Uint8Array(/** @type {ArrayBufferLike} */ (buf.buffer || buf), buf.byteOffset || 0, buf.byteLength); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, /** @type {number[]} */ (/** @type {unknown} */ (u.subarray(i, i + 0x8000)))); return btoa(s); }; // (apply reads the bytes as a list)
+/** @returns {Uint8Array<ArrayBuffer>} */
 const fromBase64 = (/** @type {string} */ b64) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; ++i) u[i] = s.charCodeAt(i); return u; };
 
 // What the engine was told that a new one must be told again, and when it was last told anything (ui/sound-carry.js)
@@ -157,7 +158,7 @@ async function stage({ seconds, ms, strikes, memory }) {
   return {
     node: n,
     context: ac,
-    close: () => { try { n.disconnect(); } catch { /* ignore */ } try { if (/** @type {any} */ (ac).state !== 'closed') void /** @type {any} */ (ac).close?.(); } catch { /* ignore */ } },
+    close: () => { try { n.disconnect(); } catch { /* ignore */ } try { if (ac.state !== 'closed' && 'close' in ac && typeof ac.close === 'function') void ac.close(); } catch { /* ignore */ } },
     render: () => ac.startRendering(),
   };
 }
@@ -1023,11 +1024,11 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
     },
     // the AUDIO track (section 44): long files and non-WAV imports stream through chunked S88Takes.put (no 600 s cap, no monolithic PCM base64)
     async audioImport(/** @type {string} */ b64, /** @type {string | undefined} */ name) {
-      const takes = /** @type {any} */ (window).S88Takes;
+      const takes = window.S88Takes;
       const title = String(name || 'TAKE').slice(0, 40);
-      /** @type {Uint8Array | null} */
+      /** @type {Uint8Array<ArrayBuffer> | null} */
       let raw = fromBase64(b64);
-      const wav = /** @type {any} */ (window).S88Clips?.wavSource?.(raw.buffer, raw.byteLength);
+      const wav = window.S88Clips?.wavSource?.(raw.buffer, raw.byteLength);
       if (takes?.put && wav && wav.frames > 4 * 65536) {
         const { rate, frames, start, align, decode } = wav;
         const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
@@ -1044,13 +1045,13 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       const id = await post({ type: 'call', cmd: 'audioImport', args: [b64, title] });
       if (id !== -1) { raw = null; return id; }
       /** @type {AudioBuffer | null} */
-      let buf = await /** @type {AudioContext} */ (ctx).decodeAudioData(/** @type {ArrayBuffer} */ (raw.buffer)).catch(() => null);
+      let buf = await /** @type {AudioContext} */ (ctx).decodeAudioData(raw.buffer).catch(() => null);
       raw = null;
       if (!buf) return -1;
-      if (takes?.putDecoded) {
+      if (takes && 'putDecoded' in takes && typeof takes.putDecoded === 'function') {
         try {
           const got = await takes.putDecoded({ name: title, rate: buf.sampleRate }, buf);
-          return got > 0 ? got : -1;
+          return typeof got === 'number' && got > 0 ? got : -1;
         } finally {
           buf = null;
         }
@@ -1087,8 +1088,9 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
     // the microphone into the worklet's input (the recorder's), asked for the first time it is wanted; off: let go
     async audioInput(/** @type {boolean} */ on, /** @type {string} */ device) { // (device: the input's own name for itself, or the browser's choice)
       const setSession = (/** @type {'playback' | 'play-and-record'} */ type) => {
-        try { const nav = /** @type {Navigator & { audioSession?: { type: string } }} */ (navigator); if (nav.audioSession) nav.audioSession.type = type; } catch (e) { /* older Safari */ }
+        try { if ('audioSession' in navigator && navigator.audioSession && typeof navigator.audioSession === 'object') Object.assign(navigator.audioSession, { type }); } catch (e) { /* older Safari */ }
       };
+      const errName = (/** @type {unknown} */ err) => (err instanceof Error ? err.name : (err && typeof err === 'object' && 'name' in err ? String(err.name) : ''));
       if (!on) {
         if (mic) { mic.src.disconnect(); mic.stream.getTracks().forEach(t => t.stop()); mic = null; }
         setSession('playback');
@@ -1104,11 +1106,11 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
         try {
           stream = await navigator.mediaDevices.getUserMedia({ audio: { ...base, channelCount: 2 } });
         } catch (err) {
-          const code = err && typeof err === 'object' ? /** @type {any} */ (err).name : '';
+          const code = errName(err);
           if (code === 'OverconstrainedError' || code === 'ConstraintNotSatisfiedError') {
             try { stream = await navigator.mediaDevices.getUserMedia({ audio: base }); }
             catch (err2) {
-              const code2 = err2 && typeof err2 === 'object' ? /** @type {any} */ (err2).name : '';
+              const code2 = errName(err2);
               if (device && (code2 === 'OverconstrainedError' || code2 === 'ConstraintNotSatisfiedError')) stream = await navigator.mediaDevices.getUserMedia({ audio: true });
               else throw err2;
             }

@@ -6,34 +6,47 @@
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const C8 = () => root.S88RackCube, M = () => root.S88, O = () => root.S88Ops;
-const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), clone = x => JSON.parse(JSON.stringify(x));
+/** @param {unknown} s */
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** @param {number} v @param {number} lo @param {number} hi */
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/** @template T @param {T} x @returns {T} */
+const clone = x => JSON.parse(JSON.stringify(x));
 const S = { corner: 0, raf: 0 }; let P = null;
 const AX = ['pos', 'posY', 'posZ'], W = 280, H = 226, KEEP = 6; // (KEEP: the phase a slot sends in at 100, which SLOTS takes back out)
-const PATHS = [['Round', [0, 1, 3, 2]], ['Every corner', [0, 1, 3, 2, 6, 7, 5, 4]], ['Across', [0, 7]], ['Up and over', [0, 4, 7, 3]]], STEPS = [[3, '4 beats'], [4, '2 beats'], [5, '1 beat'], [6, '1/2 beat'], [7, '1/4 beat']];
+/** @type {[string, number[]][]} */
+const PATHS = [['Round', [0, 1, 3, 2]], ['Every corner', [0, 1, 3, 2, 6, 7, 5, 4]], ['Across', [0, 7]], ['Up and over', [0, 4, 7, 3]]];
+/** @type {[number, string][]} */
+const STEPS = [[3, '4 beats'], [4, '2 beats'], [5, '1 beat'], [6, '1/2 beat'], [7, '1/4 beat']];
 const MODES = ['Off', 'Phase', 'Ring', 'Subtract', 'Excite', 'Fold', 'Follow'], WAVES = [[0, 'Sine'], [1, 'Triangle'], [2, 'Saw'], [3, 'Pulse'], [6, 'Noise']], LETTER = 'ABCD';
-/** where (x, y, z), 0 to 1, is drawn */
+/** where (x, y, z), 0 to 1, is drawn @param {number} x @param {number} y @param {number} z @returns {[number, number]} */
 const spot = (x, y, z) => [26 + x * 160 + z * 68, 200 - y * 126 - z * 48];
+/** @param {number[]} p */
+const spotOf = p => spot(p[0] ?? 0, p[1] ?? 0, p[2] ?? 0);
 const patchNow = () => { const now = P.rackNow(); return { now, t: P.state.track, k: now.at.op, patch: P.song().tracks[P.state.track].patch }; };
+/** @param {string} id @param {Record<string, string | number | boolean | number[] | (string | number)[][] | object | undefined>} args @param {string} label @param {string} [merge] */
 const run = (id, args, label, merge) => root.S88C.exec(id, args, { at: { track: P.state.track }, label, merge });
-/** places of the sound the rack is in, each [path, value] */
+/** places of the sound the rack is in, each [path, value] @param {string} label @param {...[string | string[], unknown]} fields */
 const write = (label, ...fields) => run('patch.set', { fields }, label);
+/** @param {string | number} v @param {string} name @param {boolean} [on] */
 const option = (v, name, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(name)}</option>`;
 /** a setting, 0 to 100: data-cu-KEY="I" says which, to HANDS below */
 const slide = (label, key, i, v, more) => root.S88HwControls.settingHtml({ label, value: v, unit: '%', attrs: { ['data-cu-' + key]: i }, ...more });
+/** @param {string} label @param {string} key @param {string} options */
 const choose = (label, key, options) => `<label><b>${esc(label)}</b><select class="pl-pick" data-cu-${key}>${options}</select></label>`;
-/** settings and choices, as lines of the grid (docs/GRID.md, "In a room") */
+/** settings and choices, as lines of the grid (docs/GRID.md, "In a room") @param {...string} rows */
 const lines = (...rows) => `<div class="pl"><div class="rg-lines fill">${rows.join('')}</div></div>`;
 
 const pathOf = (patch, op) => (op.drive > 0 && (patch.paths || [])[op.drive - 1]) || null;
 const pathName = path => { if (!path) return ''; const key = q => q.map(p => [p.x, p.y, p.z].join()).join(), i = PATHS.findIndex(([, l]) => key(l.map(k => { const a = C8().at(k); return { x: a[0], y: a[1], z: a[2] }; })) === key(path.places)); return i < 0 ? 'own' : String(i); };
 function cubeHtml(now) {
   const g = now.whole; if (!g.cube) return '<div class="cu-none"><button type="button" data-cu-act="make">Make a cube</button><p>Eight patches of this rack, one on each corner. Knobs and cords are mixed by where the point stands between them.</p></div>';
-  const { patch, k } = patchNow(), op = patch.ops[k], at = AX.map(a => (op[a] || 0) / 127), path = pathOf(patch, op), name = pathName(path), d = C8().differs(g), line = (a, b) => { const p = spot(...C8().at(a).map(q => q / 127)), q = spot(...C8().at(b).map(x => x / 127)); return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; };
-  const edges = [[0, 1], [0, 2], [1, 3], [2, 3], [4, 5], [4, 6], [5, 7], [6, 7], [0, 4], [1, 5], [2, 6], [3, 7]].map(([a, b]) => line(a, b)).join(''), foot = spot(at[0], 0, at[2]), dot = spot(...at);
+  const { patch, k } = patchNow(), op = patch.ops[k], at = AX.map(a => (op[a] || 0) / 127), path = pathOf(patch, op), name = pathName(path), d = C8().differs(g), line = (/** @type {number} */ a, /** @type {number} */ b) => { const p = spotOf(C8().at(a).map(q => q / 127)), q = spotOf(C8().at(b).map(x => x / 127)); return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; };
+  const edges = [[0, 1], [0, 2], [1, 3], [2, 3], [4, 5], [4, 6], [5, 7], [6, 7], [0, 4], [1, 5], [2, 6], [3, 7]].map(([a, b]) => line(a ?? 0, b ?? 0)).join(''), foot = spot(at[0] ?? 0, 0, at[2] ?? 0), dot = spotOf(at);
   return `<div class="cu-pad" style="width:${W}px;height:${H}px"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${edges}<line class="cu-drop" x1="${foot[0]}" y1="${foot[1]}" x2="${dot[0]}" y2="${dot[1]}"/><circle class="cu-live" r="7" cx="-20" cy="-20"/></svg>
-    ${Array.from({ length: 8 }, (_, i) => { const p = spot(...C8().at(i).map(q => q / 127)); return `<button type="button" class="cu-corner" data-cu-corner="${i}" aria-pressed="${S.corner === i}" aria-label="Corner ${i + 1}" style="left:${p[0]}px;top:${p[1]}px">${i + 1}</button>`; }).join('')}
+    ${Array.from({ length: 8 }, (_, i) => { const p = spotOf(C8().at(i).map(q => q / 127)); return `<button type="button" class="cu-corner" data-cu-corner="${i}" aria-pressed="${S.corner === i}" aria-label="Corner ${i + 1}" style="left:${p[0]}px;top:${p[1]}px">${i + 1}</button>`; }).join('')}
     <span class="cu-dot" data-cu-dot style="left:${dot[0]}px;top:${dot[1]}px"></span></div>
-    ${lines(...(path ? [] : ['X', 'Y', 'Z'].map((a, i) => slide(a, 'axis', i, Math.round(at[i] * 100)))),
+    ${lines(...(path ? [] : ['X', 'Y', 'Z'].map((a, i) => slide(a, 'axis', i, Math.round((at[i] ?? 0) * 100)))),
     choose('Path', 'path', option('', 'None', !path) + PATHS.map(([n], i) => option(i, n, name === String(i))).join('') + (name === 'own' ? option('own', 'Its own', true) : '')),
     path ? choose('Each corner', 'step', STEPS.map(([v, n]) => option(v, n, (path.places[1] || {}).sync === v)).join('')) : '')}
     <h3>Corner ${S.corner + 1}</h3><p>The panels show this corner. A knob or a cord changed there is changed at this corner only. ${d.knobs} knob${d.knobs === 1 ? '' : 's'} and ${d.cords} cord${d.cords === 1 ? '' : 's'} differ now.</p>
@@ -122,8 +135,8 @@ function bind(el, page) {
 }
 /** the point where it is now, without drawing the page again */
 function show() {
-  const el = P.state.el, dot = el && el.querySelector('.cu-dot'); if (!dot) return; const { patch, k } = patchNow(), at = AX.map(a => (patch.ops[k][a] || 0) / 127), p = spot(...at), f = spot(at[0], 0, at[2]), l = el.querySelector('.cu-drop'); dot.style.left = p[0] + 'px'; dot.style.top = p[1] + 'px';
-  for (const [a, v] of [['x1', f[0]], ['y1', f[1]], ['x2', p[0]], ['y2', p[1]]]) l.setAttribute(a, v); el.querySelectorAll('[data-cu-axis]').forEach(i => i.sees(Math.round(at[i.dataset.cuAxis] * 100)));
+  const el = P.state.el, dot = el && el.querySelector('.cu-dot'); if (!dot) return; const { patch, k } = patchNow(), at = AX.map(a => (patch.ops[k][a] || 0) / 127), p = spotOf(at), f = spot(at[0] ?? 0, 0, at[2] ?? 0), l = el.querySelector('.cu-drop'); dot.style.left = p[0] + 'px'; dot.style.top = p[1] + 'px';
+  for (const [a, v] of /** @type {const} */ ([['x1', f[0]], ['y1', f[1]], ['x2', p[0]], ['y2', p[1]]])) l.setAttribute(a, String(v)); el.querySelectorAll('[data-cu-axis]').forEach(i => i.sees(Math.round((at[Number(i.dataset.cuAxis)] ?? 0) * 100)));
 }
 /** the ring where the newest voice reads it: what a path, a lane or an LFO makes of the point */
 function drawn() {

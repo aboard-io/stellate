@@ -1,19 +1,30 @@
 // node tests/macros.test.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const H = createRequire(import.meta.url)('./headless.js').boot();
+/** @type {{ ready: Promise<void> }} */
+const H = Object(createRequire(import.meta.url)('./headless.js')).boot();
 await H.ready;
-const { S88C: C, S88App: A, S88Doc: D, S88: M, S88Spl: P, S88Scripts: shelf } = window;
+/** @param {string} k */
+const winGet = k => Reflect.get(globalThis.window, k);
+/** @type {S88CApi} */ const C = winGet('S88C');
+/** @type {S88AppApi} */ const A = winGet('S88App');
+/** @type {S88DocApi} */ const D = winGet('S88Doc');
+/** @type {S88Model} */ const M = winGet('S88');
+/** @type {S88SplApi} */ const P = winGet('S88Spl');
+/** @type {Window['S88Scripts']} */ const shelf = winGet('S88Scripts');
 const song = () => JSON.stringify(M.song);
+/** @param {string} id @param {CommandArgs} [args] @param {ExecOpts} [opts] */
 const press = (id, args = {}, opts) => {
   const result = C.exec(id, args, opts);
   assert.notEqual(result, false, id + ' ' + C.whyNot(id, args));
   return result;
 };
+/** @param {number} mode */
 function add(mode) {
   press('track.add', { mode });
   return M.song.tracks.length - 1;
 }
+/** @param {string} name */
 function stop(name) {
   const src = press('macro.stop', { name });
   assert.equal(shelf.get(name), src);

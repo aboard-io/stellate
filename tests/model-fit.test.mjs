@@ -23,7 +23,8 @@ const ok = (/** @type {string} */ words) => console.log('ok ' + words);
 // it knows how to synthesize. The picker uses this same catalogue.
 {
   const voices = JSON.parse(readFileSync(new URL('../tools/model-lab-voices.json', import.meta.url), 'utf8'));
-  const family = JSON.parse(readFileSync(ui + 'presets/patches.json','utf8')).filter(p => p.patch.instrument);
+/** @type {{ patch: { instrument: { id: string; controls: Record<string, number> }; ops: { type: string; wave: number }[]; filter?: unknown }; name: string }[]} */
+  const family = JSON.parse(readFileSync(ui + 'presets/patches.json','utf8')).filter((/** @type {{ patch: { instrument?: unknown } }} */ p) => p.patch.instrument);
   assert.deepEqual(family.map(p => p.patch.instrument.id).sort(), Object.keys(voices).sort());
   const unsupported = [];
   for (const {name, patch} of family) {

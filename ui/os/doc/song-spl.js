@@ -99,7 +99,6 @@ const PLUGIN_DEFAULT_MACROS = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
 /** concise SPL representation of a hosted plugin descriptor: keeps stateRef/macroMap/frozenHash, drops inline binary/base64 state blobs @param {unknown} p @returns {object} */
 const slimPlugin = p => {
   if (!isObj(p)) return {};
-  /** @type {Record<string, unknown>} */
   const out = {};
   for (const k of Object.keys(p)) {
     if (k === 'stateBlob' || k === 'stateData') continue;
@@ -112,7 +111,7 @@ const slimPlugin = p => {
     if (k === 'preferFreeze' && v === 0) continue;
     if (k === 'latencySamples' && v === 0) continue;
     if (k === 'bypass' && v === 0) continue;
-    out[k] = v;
+    set(out, k, v);
   }
   return out;
 };

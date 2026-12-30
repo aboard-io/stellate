@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import {chromium,site} from './site.mjs';
 const browser=await chromium.launch();
 try {
-  const p=await browser.newPage(),errors=[];
+  const p=await browser.newPage();
+  /** @type {string[]} */
+  const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(30000);
   for(const [route,count] of [['hanon',60],['notebook',49]]){

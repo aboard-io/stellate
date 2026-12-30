@@ -6,19 +6,21 @@ const W = window, msg = W.S88L10n.t, M = W.S88, { h } = W.S88Plain, S = () => M.
 const secondsOfBar = () => Math.max(0.05, W.S88FreeForm?.beatsToSeconds(4, S()) ?? 2);
 
 W.S88DawMarks = g => {
-  /** the clips of a track: { i, name, from, to } in bars, and draw(canvas, w, h) */
+  /** the clips of a track: { i, name, from, to } in bars, and draw(canvas, w, h)
+   * @param {number} t */
   function clipsOf(t) {
     const tr = S().tracks[t], white = 'rgba(255,255,255,.92)';
+    if (!tr) return [];
     if (!tr.free) {
-      return g.clipSpans(t).map((q, i) => ({ i, name: q.name, from: q.from, to: q.to, comp: tr.clips?.[i]?.comp || null,
-        draw: (c, w, high) => W.S88DawClips.draw(c.getContext('2d'), t, i, w, high, white) }));
+      return g.clipSpans(t).map((/** @type {{ name: string; from: number; to: number }} */ q, /** @type {number} */ i) => ({ i, name: q.name, from: q.from, to: q.to, comp: tr.clips?.[i]?.comp || null,
+        draw: (/** @type {HTMLCanvasElement} */ c, /** @type {number} */ w, /** @type {number} */ high) => W.S88DawClips.draw(c.getContext('2d'), t, i, w, high, white) }));
     }
     const FF = W.S88FreeForm, one = secondsOfBar();
     return (tr.freeClips || []).map((c, i) => {
       const { startSec, durSec } = FF.clipSongRange(c, tr.timeBase || 'SECONDS', S());
       const kind = tr.mode === 4 || tr.freeKind === 'AUDIO' ? msg('map-audio') : 'MIDI';
-      return { i, name: c.name || kind, from: startSec / one, to: (startSec + durSec) / one,
-        draw: (e, w, high) => W.S88DawFreeForm?.clipPicture(e, c, tr, w, high, white) };
+      return { i, name: c.name || kind, from: startSec / one, to: (startSec + durSec) / one, comp: null,
+        draw: (/** @type {HTMLCanvasElement} */ e, /** @type {number} */ w, /** @type {number} */ high) => W.S88DawFreeForm?.clipPicture(e, c, tr, w, high, white) };
     });
   }
   /** one click chooses a recording, and two open it. A free track's clips are opened by one */

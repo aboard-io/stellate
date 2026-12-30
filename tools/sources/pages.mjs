@@ -21,11 +21,45 @@ function titleOf(id) {
   return id.split('-').map(w => (w === 'gm' ? 'GM' : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
 }
 
-/** @returns {{ sources: any[], uses: any[], redo: any[] }} */
+/**
+ * @typedef {{
+ *   id: string;
+ *   title: string;
+ *   page?: string;
+ *   doi?: string;
+ *   maker?: string;
+ *   license?: string;
+ *   verdict?: string;
+ *   note?: string;
+ * }} SourceEntry
+ * @typedef {{
+ *   id: string;
+ *   instrument?: string;
+ *   via?: string;
+ *   verdict?: string;
+ *   learned?: string;
+ *   tool?: string;
+ *   sources?: string[];
+ *   direct?: string[];
+ *   redo?: string[];
+ *   output?: string[];
+ *   evidence?: string[];
+ * }} SourceUse
+ * @typedef {{
+ *   id: string;
+ *   needed?: string;
+ *   replacements?: string[];
+ * }} SourceRedo
+ * @typedef {{ sources: SourceEntry[]; uses: SourceUse[]; redo: SourceRedo[] }} SourceLedger
+ */
+
+/** @returns {SourceLedger} */
 export function loadLedger() {
+  const usesData = JSON.parse(read('tools/sources/uses.json'));
   return {
     sources: JSON.parse(read('tools/sources/sources.json')),
-    ...JSON.parse(read('tools/sources/uses.json')),
+    uses: usesData.uses,
+    redo: usesData.redo,
   };
 }
 
@@ -35,17 +69,19 @@ export function instrumentIds() {
 }
 
 /**
- * @param {any} use
- * @param {Map<string, any>} usesById
- * @returns {any[]}
+ * @param {SourceUse} use
+ * @param {Map<string, SourceUse>} usesById
+ * @returns {SourceUse[]}
  */
 function viaChain(use, usesById) {
+  /** @type {SourceUse[]} */
   const out = [];
   const seen = new Set([use.id]);
   let cur = use.via;
   while (cur && !seen.has(cur) && usesById.has(cur)) {
     seen.add(cur);
     const next = usesById.get(cur);
+    if (!next) break;
     out.push(next);
     cur = next.via;
   }
@@ -54,10 +90,10 @@ function viaChain(use, usesById) {
 
 /**
  * @param {string} id
- * @param {{ sources: any[], uses: any[], redo: any[] }} data
- * @param {Map<string, any>} srcById
- * @param {Map<string, any>} usesById
- * @param {Map<string, any>} redoById
+ * @param {SourceLedger} data
+ * @param {Map<string, SourceEntry>} srcById
+ * @param {Map<string, SourceUse>} usesById
+ * @param {Map<string, SourceRedo>} redoById
  * @returns {string}
  */
 function renderInstrumentPage(id, data, srcById, usesById, redoById) {
@@ -79,7 +115,7 @@ function renderInstrumentPage(id, data, srcById, usesById, redoById) {
     ...(use.direct || []),
     ...chain.flatMap(u => [...(u.sources || []), ...(u.direct || [])]),
   ])];
-  const srcRows = sourceIds.map(sid => srcById.get(sid)).filter(Boolean);
+  const srcRows = sourceIds.map(sid => srcById.get(sid)).filter(/** @returns {s is SourceEntry} */ s => !!s);
 
   lines.push(
     `- **Verdict:** \`${use.verdict}\``,
@@ -96,7 +132,7 @@ function renderInstrumentPage(id, data, srcById, usesById, redoById) {
   } else {
     lines.push('| ID | Source | Maker | License | Verdict | Notes |', '| --- | --- | --- | --- | --- | --- |');
     for (const s of srcRows) {
-      const ref = link(s.title, s.page) + (s.doi && s.doi !== 'unknown' ? ` (DOI: \`${esc(s.doi)}\`)` : '');
+      const ref = link(s.title, s.page || '') + (s.doi && s.doi !== 'unknown' ? ` (DOI: \`${esc(s.doi)}\`)` : '');
       lines.push(`| \`${s.id}\` | ${ref} | ${esc(s.maker)} | ${esc(s.license)} | \`${esc(s.verdict)}\` | ${esc(s.note)} |`);
     }
     lines.push('');
@@ -109,7 +145,7 @@ function renderInstrumentPage(id, data, srcById, usesById, redoById) {
       if (r) {
         const repl = (r.replacements || []).map((/** @type {string} */ sid) => {
           const s = srcById.get(sid);
-          return s ? `${link(sid, s.page)} (${esc(s.license)})` : sid;
+          return s ? `${link(sid, s.page || '')} (${esc(s.license)})` : sid;
         }).join(', ');
         lines.push(`- **${esc(rid)}:** ${esc(r.needed)}${repl ? ` Open replacements: ${repl}.` : ''}`);
       } else {
@@ -135,7 +171,7 @@ function renderInstrumentPage(id, data, srcById, usesById, redoById) {
 }
 
 /**
- * @param {{ sources: any[], uses: any[], redo: any[] }} [data]
+ * @param {SourceLedger} [data]
  * @param {string[]} [ids]
  * @returns {Map<string, string>} map of relative filename under ui/docs/sources/ -> Markdown content
  */
@@ -188,7 +224,7 @@ export function generatePages(data = loadLedger(), ids = instrumentIds()) {
 }
 
 /**
- * @param {{ sources: any[], uses: any[], redo: any[] }} [data]
+ * @param {SourceLedger} [data]
  * @param {string[]} [ids]
  * @returns {string[]}
  */
@@ -212,7 +248,7 @@ export function checkPages(data = loadLedger(), ids = instrumentIds()) {
 }
 
 /**
- * @param {{ sources: any[], uses: any[], redo: any[] }} [data]
+ * @param {SourceLedger} [data]
  * @param {string[]} [ids]
  */
 export function writePages(data = loadLedger(), ids = instrumentIds()) {

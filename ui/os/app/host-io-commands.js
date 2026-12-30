@@ -100,7 +100,7 @@ C.defs('global', [
     on: (c, a) => !!c.s.tracks[a.t]?.arm,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }),
     run: (c, a) => {
-      const next = a.value == null ? (c.s.tracks[a.t].arm ? 0 : 1) : (a.value ? 1 : 0);
+      const next = a.value == null ? (c.s.tracks[a.t]?.arm ? 0 : 1) : (a.value ? 1 : 0);
       return [O.set(['tracks', a.t, 'arm'], next)];
     },
   },
@@ -114,7 +114,7 @@ C.defs('global', [
     when: (c, a) => trackOk(c.s, a.t) && MONITORS.includes(String(a.value || '').toUpperCase()),
     get: (c, a) => c.s.tracks[a.t]?.monitor || 'AUTO',
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: MONITORS[rnd(r, 3)] }),
-    run: (c, a) => [O.set(['tracks', a.t, 'monitor'], String(a.value).toUpperCase())],
+    run: (_c, a) => [O.set(['tracks', a.t, 'monitor'], String(a.value).toUpperCase())],
   },
   {
     id: 'io.track.inputBus',
@@ -125,7 +125,7 @@ C.defs('global', [
     tip: 'Route a physical input bus to this track (-1 none)',
     when: (c, a) => trackOk(c.s, a.t) && a.value >= -1 && a.value < MAX_BUSES,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, ioOf(c.s).inputBuses.length + 1) - 1 }),
-    run: (c, a) => [O.set(['tracks', a.t, 'inputBus'], a.value)],
+    run: (_c, a) => [O.set(['tracks', a.t, 'inputBus'], a.value)],
   },
   {
     id: 'io.track.outputBus',
@@ -136,7 +136,7 @@ C.defs('global', [
     tip: 'Route this track to Main or an external output bus',
     when: (c, a) => trackOk(c.s, a.t) && a.value >= 0 && a.value < MAX_BUSES,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, ioOf(c.s).outputBuses.length) }),
-    run: (c, a) => [O.set(['tracks', a.t, 'outputBus'], a.value)],
+    run: (_c, a) => [O.set(['tracks', a.t, 'outputBus'], a.value)],
   },
   {
     id: 'io.track.cueSend',
@@ -148,7 +148,8 @@ C.defs('global', [
     when: (c, a) => trackOk(c.s, a.t) && (a.cue === 0 || a.cue === 1) && Number.isFinite(a.value),
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), cue: rnd(r, 2), value: rnd(r, 11) / 10 }),
     run: (c, a) => {
-      const cur = Array.isArray(c.s.tracks[a.t].cueSend) ? c.s.tracks[a.t].cueSend.slice(0, 2) : [0, 0];
+      const prev = c.s.tracks[a.t]?.cueSend;
+      const cur = Array.isArray(prev) ? prev.slice(0, 2) : [0, 0];
       while (cur.length < 2) cur.push(0);
       cur[a.cue] = clamp(Number(a.value), 0, 1);
       return [O.set(['tracks', a.t, 'cueSend'], cur)];
@@ -161,14 +162,14 @@ C.defs('global', [
     short: 'ADD BUS',
     noIcon: 'a button',
     tip: 'Create a named mono or stereo physical input or output bus',
-    when: (c, a) => (a.dir === 'in' || a.dir === 'out') && !!String(a.name || '').trim(),
+    when: (_c, a) => (a.dir === 'in' || a.dir === 'out') && !!String(a.name || '').trim(),
     gen: (c, r) => { const d = pickDir(c, r); return d.list.length < MAX_BUSES ? { dir: d.dir, name: 'Bus ' + (d.list.length + 1), width: 1 + rnd(r, 2) } : null; },
     run: (c, a) => {
       const io = ioOf(c.s), key = a.dir === 'in' ? 'inputBuses' : 'outputBuses';
       const list = io[key];
       if (list.length >= MAX_BUSES) return [];
       const w = a.width === 1 ? 1 : 2;
-      const usedMax = list.reduce((m, b) => Math.max(m, (b.firstCh | 0) + ((b.width | 0) || 2)), 0);
+      const usedMax = list.reduce((/** @type {number} */ m, /** @type {{ firstCh?: number; width?: number }} */ b) => Math.max(m, (b.firstCh | 0) + ((b.width | 0) || 2)), 0);
       const firstCh = clamp(a.firstCh != null ? (a.firstCh | 0) : usedMax, 0, MAX_CH - w);
       const id = (a.dir === 'in' ? 'in-' : 'out-') + (list.length + 1) + '-' + firstCh;
       list.push({ id, name: String(a.name).trim().slice(0, 32), firstCh, width: w, enabled: 1 });
@@ -184,7 +185,7 @@ C.defs('global', [
     short: 'RENAME BUS',
     noIcon: 'a field',
     tip: 'Rename a physical input or output bus',
-    when: (c, a) => (a.dir === 'in' || a.dir === 'out') && Number.isInteger(a.index) && !!String(a.name || '').trim(),
+    when: (_c, a) => (a.dir === 'in' || a.dir === 'out') && Number.isInteger(a.index) && !!String(a.name || '').trim(),
     gen: (c, r) => { const d = pickDir(c, r); return { dir: d.dir, index: rnd(r, d.list.length), name: 'Bus ' + rnd(r, 9) }; },
     run: (c, a) => {
       const io = ioOf(c.s), key = a.dir === 'in' ? 'inputBuses' : 'outputBuses';
@@ -200,7 +201,7 @@ C.defs('global', [
     short: 'REMOVE BUS',
     noIcon: 'a button',
     tip: 'Remove a physical input or output bus (keeps the primary bus)',
-    when: (c, a) => (a.dir === 'in' || a.dir === 'out') && Number.isInteger(a.index) && a.index > 0,
+    when: (_c, a) => (a.dir === 'in' || a.dir === 'out') && Number.isInteger(a.index) && a.index > 0,
     gen: (c, r) => { const d = pickDir(c, r); return d.list.length > 1 ? { dir: d.dir, index: 1 + rnd(r, d.list.length - 1) } : null; },
     run: (c, a) => {
       const io = ioOf(c.s), key = a.dir === 'in' ? 'inputBuses' : 'outputBuses';
@@ -222,8 +223,8 @@ C.defs('global', [
     short: 'LOW LAT',
     noIcon: 'a toggle',
     tip: 'Bypass high-latency inserts/plugins on armed tracks during live tracking',
-    when: (c, a) => Number.isFinite(a.limitMs) && a.limitMs >= 0 && a.limitMs <= 500,
-    gen: (c, r) => ({ limitMs: rnd(r, 21) }),
+    when: (_c, a) => Number.isFinite(a.limitMs) && a.limitMs >= 0 && a.limitMs <= 500,
+    gen: (_c, r) => ({ limitMs: rnd(r, 21) }),
     run: (c, a) => {
       const io = ioOf(c.s);
       io.lowLatencyLimitMs = Math.round(Number(a.limitMs) * 10) / 10;
@@ -238,8 +239,8 @@ C.defs('global', [
     short: 'HW PING',
     noIcon: 'a button',
     tip: 'Store external hardware insert send/return buses and ping-calibrated PDC latency',
-    when: (c, a) => Number.isInteger(a.sendBus) && Number.isInteger(a.returnBus),
-    gen: (c, r) => ({ sendBus: rnd(r, 4) - 1, returnBus: rnd(r, 4) - 1, latencySamples: rnd(r, 4096), calibrated: rnd(r, 2) }),
+    when: (_c, a) => Number.isInteger(a.sendBus) && Number.isInteger(a.returnBus),
+    gen: (_c, r) => ({ sendBus: rnd(r, 4) - 1, returnBus: rnd(r, 4) - 1, latencySamples: rnd(r, 4096), calibrated: rnd(r, 2) }),
     run: (c, a) => {
       const io = ioOf(c.s);
       io.hwInsert = {
@@ -268,12 +269,12 @@ C.defs('global', [
     short: 'MIDI',
     noIcon: 'a toggle',
     tip: 'Configure MIDI port enable, Clock, Sync, MPE, channel, and timing offset',
-    when: (c, a) => !!String(a.portId || '').trim(),
-    gen: (c, r) => ({ portId: 'port-' + rnd(r, 3), clock: rnd(r, 2), mpe: rnd(r, 2), channel: rnd(r, 17) }),
+    when: (_c, a) => !!String(a.portId || '').trim(),
+    gen: (_c, r) => ({ portId: 'port-' + rnd(r, 3), clock: rnd(r, 2), mpe: rnd(r, 2), channel: rnd(r, 17) }),
     run: (c, a) => {
       const io = ioOf(c.s);
       const id = String(a.portId);
-      let entry = io.midiPorts.find(p => p.portId === id);
+      let entry = io.midiPorts.find((/** @type {{ portId: string }} */ p) => p.portId === id);
       if (!entry) {
         entry = { portId: id, name: String(a.name || id).slice(0, 64), isInput: a.isInput === 0 || a.isInput === false ? 0 : 1, enabled: 1, clock: 0, sync: 0, mpe: 0, channel: 0, offsetMs: 0 };
         io.midiPorts.push(entry);
@@ -342,7 +343,7 @@ C.defs('global', [
         isInstrument: isInst ? 1 : 0,
         bypass: 0,
         latencySamples: clamp(Math.round(p.latencySamples || 0), 0, 65535),
-        macros: Array.isArray(p.macros) && p.macros.length ? p.macros.slice(0, 8).map(v => clamp(Number(v) || 0, 0, 1)) : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+        macros: Array.isArray(p.macros) && p.macros.length ? p.macros.slice(0, 8).map((/** @type {unknown} */ v) => clamp(Number(v) || 0, 0, 1)) : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
         macroNames: Array.isArray(p.macroNames) ? p.macroNames.slice(0, 8).map(String) : ['Macro 1', 'Macro 2', 'Macro 3', 'Macro 4', 'Macro 5', 'Macro 6', 'Macro 7', 'Macro 8'],
         ...(Array.isArray(p.macroMap) ? { macroMap: clone(p.macroMap.slice(0, 8)) } : {}),
         ...(typeof p.stateRef === 'string' && p.stateRef ? { stateRef: p.stateRef.slice(0, 96) } : {}),
@@ -370,6 +371,7 @@ C.defs('global', [
       const list = plugins(tr);
       const item = list.find(x => x.slot === a.slot);
       if (!item) return [];
+      /** @type {Record<string, number>} */
       const params = item.params && typeof item.params === 'object' ? { ...item.params } : {};
       params[String(a.paramId)] = clamp(Number(a.value), 0, 1);
       item.params = params;

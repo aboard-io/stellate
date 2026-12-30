@@ -192,6 +192,41 @@ interface BootLog {
 interface TempoMap { secs: number; at(step: number): number; step(secs: number): number; bpm(step: number): number }
 
 /** ui/model.js: window.S88 */
+interface S88PluginHostEvent {
+  type?: string;
+  slotId?: string;
+  paramId?: number;
+  name?: string;
+}
+interface S88PluginDescriptor extends ExtPlugin {
+  blacklisted?: boolean;
+}
+interface S88PluginHostResult {
+  ok?: boolean;
+  error?: string;
+  state?: string;
+  track?: number;
+  slot?: number;
+  name?: string;
+  files?: string[];
+  frames?: number;
+  frozenMediaId?: number;
+  frozenHash?: string;
+}
+interface S88PluginHostApi {
+  canExportAudio: boolean;
+  onEvent(fn: (ev: S88PluginHostEvent) => void): () => boolean;
+  scanPlugins(dirs?: string[]): Promise<unknown>;
+  listPlugins(): Promise<S88PluginDescriptor[]>;
+  loadPlugin(spec: unknown): Promise<S88PluginHostResult>;
+  getParams(slotId: string): Promise<unknown[]>;
+  openEditor(slotId: string): Promise<S88PluginHostResult>;
+  closeEditor(slotId: string): Promise<S88PluginHostResult>;
+  reloadPlugin(slotId: string): Promise<S88PluginHostResult>;
+  freezeSlot(track: number, slot: number): Promise<S88PluginHostResult>;
+  freezeTrack(track: number): Promise<S88PluginHostResult>;
+  exportAudio(opts?: unknown): Promise<S88PluginHostResult>;
+}
 interface S88Model {
   /** the cast, which the page reads before its composer (ui/stellate.js) is used */
   castRead?: any;
@@ -230,7 +265,7 @@ interface S88Model {
   lfoDivOfSync(sync: number): number;
   FILTERS: string[]; VOWELS: string[]; VOWEL_NAMES: string[]; VOWEL_PH: Record<string, string>; VOWEL_TEXT: Record<string, string>;
   vowelNorm(v: unknown): string | null; vowelAt(song: Song | SongData | RawSong | null | undefined, t: number, k?: number): string; vowelNotes(notes: Note[], vowel: string): Note[]; vowelPlayed(song: Song, checkOnly?: boolean): Song;
-  TMODES: string[]; hosting: boolean; host: Record<string, (...a: any[]) => Promise<any>>; io: Record<string, (...a: any[]) => Promise<any>>; MAX_TRACKS: number; LEGACY_TRACKS: number; MAX_BUSES: number; FREE_KINDS: string[]; FREE_TIME_BASES: string[]; AUTO_MODES: string[]; FADE_CURVES: string[]; SMPTE_RATES: number[];
+  TMODES: string[]; hosting: boolean; host: S88PluginHostApi; io: Record<string, (...a: any[]) => Promise<any>>; MAX_TRACKS: number; LEGACY_TRACKS: number; MAX_BUSES: number; FREE_KINDS: string[]; FREE_TIME_BASES: string[]; AUTO_MODES: string[]; FADE_CURVES: string[]; SMPTE_RATES: number[];
   /** the filter library (section 50): [name, group, slots, shape label, tip] for each type */
   FILTER_LIB: [string, string, number, string, string][];
 
