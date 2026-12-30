@@ -275,26 +275,23 @@ function pane(box, name) {
 }
 function song(region) {
   const box = pane(region, ''), surface = () => box.querySelector('.surface');
-  let left = -1; // where a drawing has just put it: the scroll that tells of it is no hand's
+  let seen = 0; // where it was last: a drawing's own scroll, and one up or down, are no move of the bars
   const draw = () => {
-    // (narrower bars alone may move it, before it is put anywhere)
-    const was = surface()?.scrollLeft;
     g.U.from = Math.min(g.U.from, bars.last(box));
     P.fill(box, g.arrange(box));
     surface().scrollLeft = g.U.from * g.barWide(box);
-    if (surface()?.scrollLeft !== was) left = surface()?.scrollLeft ?? -1;
+    seen = surface()?.scrollLeft ?? 0;
     g.holdName(surface(), true);
     wholeRows(surface());
     chosenInView(surface());
   };
   const mine = { box, draw, view: () => box.querySelector('.arr'), down: y => { surface().scrollTop += y; } }, stop = bars.show(mine);
   box.addEventListener('scroll', e => {
-    if (e.target !== surface()) return;
+    if (e.target !== surface() || Math.abs(e.target.scrollLeft - seen) < 1) return;
+    seen = e.target.scrollLeft;
     // (what the browser rounds, or cuts off at the end, is not a move)
     const wide = g.barWide(box), from = e.target.scrollLeft / wide;
-    const drawn = Math.abs(from * wide - left) < 1;
-    left = -1;
-    if (Math.abs(from - g.U.from) * wide > 1 && !drawn) bars.moved(mine, from);
+    if (Math.abs(from - g.U.from) * wide > 1) bars.moved(mine, from);
   }, true);
   return body(box, draw, { id: 'song', view: Where.song(g, box, draw), atEdge: edgeOf(box), close: stop });
 }

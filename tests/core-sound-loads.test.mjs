@@ -407,3 +407,37 @@ test('jam: drums without a patch do not become a track without a sound',async()=
   A.jam.receive({from:'drums',t:'ops',seq:2,ops:[O.set(['tracks',n,'mode'],0)]});
   assert.equal(M.song===before,true);
 });
+
+test('jam: a step put aside keeps only what was there before it',async()=>{
+  await init(3);
+  assert(Doc.dispatch([O.set(['tracks',0,'pan'],10)]));
+  assert(Doc.dispatch([O.set(['tracks',1,'pan'],20)]));
+  A.jam.receive({from:'later',t:'ops',seq:1,ops:[O.set(['tracks',1,'pan'],30)]});
+  assert.equal(Doc.undo(),null);
+  // what no undo step remembers does not start the question again
+  assert(Doc.dispatch([O.set(['tracks',2,'pan'],5)],{history:false}));
+  assert(Doc.undo());
+  assert.equal(M.song.tracks[0].pan,0);
+  assert(Doc.dispatch([O.set(['micro'],[{name:'MINE'}])]),Doc.errors.at(-1));
+  assert(Doc.undo());
+  assert.equal(M.song.micro?.length||0,0);
+  assert(Doc.redo());
+  assert.equal(M.song.micro?.length,1);
+});
+test('jam: the only step, refused twice, is still there',async()=>{
+  await init(3);
+  assert(Doc.dispatch([O.set(['tracks',1,'pan'],20)]));
+  A.jam.receive({from:'only',t:'ops',seq:1,ops:[O.set(['tracks',1,'pan'],30)]});
+  assert.equal(Doc.undo(),null);
+  assert.equal(Doc.undo(),null);
+  assert.equal(Doc.history.length,1);
+});
+test('the modules of a rack can be changed without a sound of their own',async()=>{
+  await init(3);
+  const song=O.clone(M.song), check=(id)=>{
+    song.tracks[1].units={[id]:{mode:0,shuffle:0}};
+    return S.checkOp(song,O.set(['tracks',1,'units',id,'shuffle'],12));
+  };
+  assert.deepEqual([...check('rack')],[]);
+  assert.notEqual(check('n1').length,0);
+});
