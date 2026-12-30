@@ -318,7 +318,7 @@ public:
             const auto& v = voices[(next + std::size(voices) - 1) % std::size(voices)];
             const double target = held && left(0) > 0 ? 1 : 0;
             r.speed += (target-r.speed) * std::min(1., w.dt * 6.);
-            if (!target && r.speed < .001) r.speed = 0;
+            if (target == 0 && r.speed < .001) r.speed = 0;
             if (r.speed > 0) {
                 r.arm += w.dt * r.speed * (.05 + .13 * v.c.posZ);
                 r.rotor += w.dt * r.speed * std::clamp(double(v.c.hz), 8., 6000.) / 48.;

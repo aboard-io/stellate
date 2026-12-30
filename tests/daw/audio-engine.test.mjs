@@ -26,10 +26,9 @@ describe('Layer 4: Musical, Command-Graph & Audio Engine Gate', () => {
   it('meets genre model evaluation quality floor', () => {
     const out = runNode('tools/genre_model_eval.mjs');
     expect(out.length).toBeGreaterThan(0);
-    const scoreMatch = out.match(/(\d+(?:\.\d+)?)\s*\/\s*100/);
-    if (scoreMatch) {
-      expect(Number(scoreMatch[1]), 'genre score floor').toBeGreaterThanOrEqual(85);
-    }
+    const scoreMatch = out.match(/^Overall: (\d+(?:\.\d+)?)\s*\/\s*100/m);
+    expect(scoreMatch, 'overall genre score').not.toBeNull();
+    expect(Number(scoreMatch?.[1]), 'genre score floor').toBeGreaterThanOrEqual(85);
   });
 
   it('passes multi-workflow 24-song composition suite', () => {

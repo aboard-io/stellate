@@ -217,7 +217,7 @@ public:
     void detached(int, uint32_t, float impulse) override {
         const float energy = impulse/(impulse+2);
         shell.hit(.55f*energy,.43f,.7f,0,++turned);
-        if (b.torn && energy > .1f) {
+        if (b.torn != 0 && energy > .1f) {
             for (Due& d : due) if (d.at < 0) {
                 d = {0,.56f,.18f,.84f,.5f*energy,turned};
                 break;

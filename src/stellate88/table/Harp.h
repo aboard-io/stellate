@@ -62,8 +62,8 @@ public:
         reset();
     }
     int finger = -1;
-    void hand(World&, Touch what, int, float at, float how) override {
-        if (what == FINGER) finger = how > 0 ? std::clamp(int(at*strung()),0,strung()-1) : -1;
+    void hand(World&, Touch what, int, float position, float how) override {
+        if (what == FINGER) finger = how > 0 ? std::clamp(int(position*float(strung())),0,strung()-1) : -1;
     }
     void reset() override {
         finger = -1;
@@ -237,7 +237,7 @@ private:
         for (int i = 0; i < MOST; ++i) {
             Response& a = answer[i];
             if (!(w.now & 15) && a.x*a.x+a.y*a.y > 1e-12 && w.thrown() && i < strung()) {
-                const float x = 11*((float(i)+.5f)/strung()-.5f);
+                const float x = 11*((float(i)+.5f)/float(strung())-.5f);
                 if (finger == i || padded(w,{x,0,OVER},{.85f,LONG*.5f,1})) {
                     const double pad = s88m::exp(-16*w.dt*(finger == i ? 90 : 14));
                     a.x *= pad; a.y *= pad;

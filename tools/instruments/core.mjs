@@ -129,7 +129,7 @@ export function fittedHeader(name, { type, model, tables, voices }, ops, hard = 
     ...(type === 'WILD' ? ['    static constexpr double sub = ' + (first.sub ?? 0) + ';'] : []),
     ...(extra.hook >= 0 ? ['    static constexpr int hookDial = ' + extra.hook + ';'] : []),
     ...(extra.turn >= 0 ? ['    static constexpr int turnDial = ' + extra.turn + ';'] : []),
-    ...(layer ? ['    static constexpr float level = ' + (layer.level/100) + ';',
+    ...(layer ? ['    static constexpr float level = float(' + (layer.level/100) + ');',
       '    static constexpr int multiple = ' + layer.ratio + ';',
       '    static constexpr double cents = ' + layer.fine + ';'] : []),
     ...(type === 'NET' ? ['    static constexpr const char* net = ' +

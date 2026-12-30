@@ -34,8 +34,8 @@ struct Source {
         if (cuts.empty()) return;
         const double f = base + dir * v;
         auto it = std::lower_bound(cuts.begin(), cuts.end(), f);
-        double d = it == cuts.end() ? ramp : *it - f;
-        if (it != cuts.begin()) d = std::min(d, f - it[-1]);
+        double d = it == cuts.end() ? ramp : double(*it) - f;
+        if (it != cuts.begin()) d = std::min(d, f - double(it[-1]));
         if (d < ramp) {
             const double x = d / ramp;
             const float gain = float(x * x * (3 - 2 * x));
@@ -239,7 +239,7 @@ void resolveWarp(Clip& c) {
             last = f;
         }
         if (w->rev) std::reverse(attacks.begin(), attacks.end());
-        for (long f : attacks) hit(w->rev ? from + len - f : f - from);
+        for (long f : attacks) hit(w->rev ? from + len - double(f) : double(f) - from);
     }
     if (w->rev) for (size_t k = w->hits.size(); k-- > 0;) hit(from + len - w->hits[k]);
     else for (double h : w->hits) hit(h - from);
@@ -294,11 +294,11 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
         return std::fabs(l) > 1.1f * std::fabs(a - l) + 1e-6f ||
                std::fabs(r) > 1.1f * std::fabs(b - r) + 1e-6f;
     };
-    const bool cutStart = (w.rev ? c.from + v1 < src.n : c.from > 0);
-    const bool head = !FI && cutStart
+    const bool cutStart = (w.rev ? double(c.from) + v1 < double(src.n) : c.from > 0);
+    const bool head = FI == 0 && cutStart
                       && qa < ramp * dq && exposed(0, 1);
-    const bool cutEnd = c.loops > 1 || (w.rev ? c.from > 0 : c.from + v1 < src.n);
-    const bool tail = !FO && cutEnd && qAll - Q(n) < ramp * dq && exposed(v1 - 1, v1 - 2);
+    const bool cutEnd = c.loops > 1 || (w.rev ? c.from > 0 : double(c.from) + v1 < double(src.n));
+    const bool tail = FO == 0 && cutEnd && qAll - Q(n) < ramp * dq && exposed(v1 - 1, v1 - 2);
     const double seam = std::min(.5 * q1 / dq, w.seam ? w.seam / native : ramp);
     const bool join = c.loops > 1 && (w.seam || exposed(0, 1) || exposed(v1 - 1, v1 - 2));
     auto smooth = [](double x) { x = std::clamp(x, 0., 1.); return float(x * x * (3 - 2 * x)); };
@@ -429,7 +429,7 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
                 const double pos = k < 0 ? x * step : v + (x - (k + 1) * H) * step;
                 const double f = src.base + src.dir * pos;
                 src.read(pos, bank, a, b);
-                const float edge = smooth(std::min(f, src.n - 1 - f) / (96 * step));
+                const float edge = smooth(std::min(f, double(src.n - 1) - f) / (96 * step));
                 if (k >= 0 || f > 96 * step) { a *= edge; b *= edge; }
                 l += e * a; r += e * b;
             }
@@ -596,7 +596,7 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
                 const int o = (N - b) & (N - 1);
                 const double p = ar[b]*ar[b]+ai[b]*ai[b]+ar[o]*ar[o]+ai[o]*ai[o];
                 bi[b] = float(std::sqrt(p));
-                mass += bi[b]; moment += b * bi[b]; power += p;
+                mass += bi[b]; moment += float(b) * bi[b]; power += p;
             }
             const double center = std::clamp(moment / (mass + 1e-20) / w.envelope, 1., double(half));
             for (int b = 0; b <= half; ++b) {

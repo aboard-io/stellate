@@ -600,9 +600,9 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
                 // through priming, then overlap the first valid samples.
                 if(labArrival) {
                     float u=1-float(labArrival--)/PDC_FADE;
-                    float g=u*u*(3-2*u);
-                    left=xl[j]+g*(left-xl[j]);
-                    right=xr[j]+g*(right-xr[j]);
+                    float fadeIn=u*u*(3-2*u);
+                    left=xl[j]+fadeIn*(left-xl[j]);
+                    right=xr[j]+fadeIn*(right-xr[j]);
                 }
                 xl[j]=left; xr[j]=right;
                 continue;

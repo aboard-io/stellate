@@ -5,7 +5,7 @@
 namespace s88::parts {
 struct TwelveStringPartsLayer0 {
     static constexpr int type = OP_GUITAR, model = 1;
-    static constexpr float level = 1;
+    static constexpr float level = float(1);
     static constexpr int multiple = 3;
     static constexpr double cents = 0;
     struct Voice { int note; double ratio, x, y, z, damp, snap, cons, breath, body; };
@@ -30,7 +30,7 @@ struct TwelveStringPartsLayer0 {
 namespace s88::parts {
 struct TwelveStringPartsLayer1 {
     static constexpr int type = OP_GUITAR, model = 1;
-    static constexpr float level = 0.55;
+    static constexpr float level = float(0.55);
     static constexpr int multiple = 5;
     static constexpr double cents = 4;
     struct Voice { int note; double ratio, x, y, z, damp, snap, cons, breath, body; };

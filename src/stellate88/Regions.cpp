@@ -61,7 +61,7 @@ struct Fade {
     int a,b,c,d;
     bool linear;
     float get(int x) const {
-        const float f = (b<=a?1:unit((float(x)-a)/(float(b)-a))) * (d<=c?1:unit((float(d)-x)/(float(d)-c)));
+        const float f = (b<=a?1:unit((float(x)-float(a))/(float(b)-float(a)))) * (d<=c?1:unit((float(d)-float(x))/(float(d)-float(c))));
         return linear ? f : std::sqrt(f);
     }
 };
@@ -231,8 +231,8 @@ Values settings(const Player& p,const Map& m,const Region& r,float vel,int key,f
     for (int i=Amp;i<Lfo;++i) a[i]+=vel*r.velocity[i];
     for (auto& mod:r.routes) {
         int v=control(p,m,mod.cc);
-        float x=mod.cc==131?vel:mod.cc==133?key/127.f:mod.cc==135?random:mod.cc==136?2*random-1:
-            mod.cc>=150?m.initial[mod.cc]:v/127.f;
+        float x=mod.cc==131?vel:mod.cc==133?float(key)/127.f:mod.cc==135?random:mod.cc==136?2*random-1:
+            mod.cc>=150?m.initial[mod.cc]:float(v)/127.f;
         v=int(unit(x)*127+.5f);
         if (mod.curve>=0 && mod.curve<128 && m.curves[mod.curve]) x=(*m.curves[mod.curve])[v];
         else if (mod.curve==1) x=2*x-1;
@@ -440,7 +440,7 @@ void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held
                 int x=control(*this,m,g.cc);
                 if (x<g.lo || x>g.hi) gain=0;
             }
-            if (!gain) continue;
+            if (gain==0) continue;
             if (r.length>1) {
                 auto& turn=turns[index];
                 const int position=turn+1;
@@ -449,7 +449,7 @@ void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held
             } else if (r.position!=1) continue;
             if (k.random<r.randomLo || k.random>=r.randomHi) continue;
         }
-        const float v=vel/127.f, response=r.response?(*r.response)[vel]:v*v;
+        const float v=float(vel)/127.f, response=r.response?(*r.response)[vel]:v*v;
         auto a=settings(*this,m,r,v,key,k.random);
         const float weight=unit(std::fabs(a[VelTrack])*.01f);
         gain*=1-weight+weight*(a[VelTrack]<0?1-response:response);
@@ -543,7 +543,7 @@ float readAt(FrameRef data, double pos, int stop, int loop, bool wrapped, int cr
             if (i>=stop) i=loop+(i-stop)%(stop-loop);
             if (wrapped && i<loop) i=stop-1;
             if (cross && i>=stop-cross) {
-                const float x=float(stop-i)/cross;
+                const float x=float(stop-i)/float(cross);
                 return data[i]*x + data[loop+i-stop]*(1-x);
             }
         }
@@ -580,7 +580,7 @@ float wave(float t,int shape,float random) {
     return s88m::sin(6.2831853f*x);
 }
 }
-float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,float bend,float* l,float* right,
+float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,float pitchBend,float* l,float* right,
                      int n,float fade,float fadeStep,bool& sounding,float* output) {
     output[0]=output[1]=0;
     float peak=0;
@@ -596,7 +596,7 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
         const auto& other = r.right < 0 && a.right ? a.right : b.data;
         const int end=std::min({int(a.length()),int(b.length()),std::min(100000000,r.end)+1});
         const int stop=std::min(end,std::min(100000000,r.stop)+1);
-        const int blend=std::min(r.start,int(r.crossfade*a.rate));
+        const int blend=std::min(r.start,int(r.crossfade*float(a.rate)));
         // On release, fade the periodic signal back into the unwrapped recording.
         if (h.exitBlend && h.lift>=0 && h.exitAt<0) h.exitAt=h.pos;
         bool loop=r.trigger!=1 && r.trigger!=2 && stop>=2 && r.start<=stop-2 &&
@@ -605,13 +605,13 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
         const auto v=settings(*this,m,r,h.velocity,h.key,h.random);
         float amp=.3f*h.level*v[Gain]*.01f;
         for (auto& g:r.gates) amp*=Fade{g.inLo,g.inHi,g.outLo,g.outHi,r.linearCC}.get(control(*this,m,g.cc));
-        const float tuning=(h.key-r.root)*r.track+v[Tune]+std::fabs(bend)*(bend<0?r.bendDown:r.bendUp);
-        const double step=ratio(tuning)*a.rate/sr;
+        const float tuning=float(h.key-r.root)*r.track+v[Tune]+std::fabs(pitchBend)*(pitchBend<0?r.bendDown:r.bendUp);
+        const double step=ratio(tuning)*float(a.rate)/sr;
         const float baseGain=amp*db(v[Volume]);
         h.strength=std::fabs(baseGain)/.3f;
         const auto balance=panGains(v[Pan]);
         Band bands[3];
-        for (int i=0;i<3;++i) if (v[Eq+3*i+2]) bands[i]=Band(&v[Eq+3*i],r.eqType[i],float(sr));
+        for (int i=0;i<3;++i) if (v[Eq+3*i+2]!=0) bands[i]=Band(&v[Eq+3*i],r.eqType[i],float(sr));
         for (int j=0;j<n;++j,h.time+=1/sr) {
             if (h.lift>=0 && h.time-h.lift>=h.tail) { h.owner=0; break; }
             if (h.time<0) continue;
@@ -620,20 +620,20 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
                 h.pos=r.start+std::fmod(h.pos-last,last-r.start);
                 h.wrapped=true;
             }
-            float pan=v[Pan], volume=v[Volume], pitch=tuning, cut=(h.key-r.keyCenter)*r.keyTrack+h.velocity*r.velCut;
-            if (v[Pitch+7]) pitch+=v[Pitch+7]*envelope(&v[Pitch],h,r,1);
-            if (v[Filter+7]) cut+=v[Filter+7]*envelope(&v[Filter],h,r,2);
+            float pan=v[Pan], volume=v[Volume], pitch=tuning, cut=(float(h.key)-r.keyCenter)*r.keyTrack+h.velocity*r.velCut;
+            if (v[Pitch+7]!=0) pitch+=v[Pitch+7]*envelope(&v[Pitch],h,r,1);
+            if (v[Filter+7]!=0) cut+=v[Filter+7]*envelope(&v[Filter],h,r,2);
             for (int k=0;k<r.lfos;++k) {
                 const auto* f=&v[Lfo+9*k];
                 const float t=float(h.time)-f[1];
-                if (t<0 || !f[0]) continue;
+                if (t<0 || f[0]==0) continue;
                 float y=wave(t*f[0]+f[3],int(std::clamp(f[4],0.f,100.f)),h.random)*(f[2]>0?unit(t/f[2]):1);
                 pitch+=y*f[5]; volume+=y*f[6]; cut+=y*f[7]; pan+=y*f[8];
             }
             auto get=[&](FrameRef frames){
                 float out=readAt(frames,h.pos,last,loop?r.start:-1,h.wrapped,cross);
                 if (h.exitAt>=0 && stop>=2 && r.start<=stop-2 && h.pos<h.exitAt+blend) {
-                    const float mix=1-unit(float(h.pos-h.exitAt)/blend);
+                    const float mix=1-unit(float(h.pos-h.exitAt)/float(blend));
                     const double periodic=h.pos<stop?h.pos:r.start+std::fmod(h.pos-stop,stop-r.start);
                     out+=mix*(readAt(frames,periodic,stop,r.start,h.wrapped || h.pos>=stop,std::min(blend,stop-r.start))-out);
                 }
@@ -641,20 +641,20 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
             };
             float x=get(a.data->data()),y=other==a.data?x:get(other->data());
             h.exitBlend=loop && r.mode==3 && cross>0 && h.pos>=stop-cross;
-            h.pos+=pitch==tuning?step:ratio(pitch)*a.rate/sr;
+            h.pos+=pitch==tuning?step:ratio(pitch)*float(a.rate)/sr;
             for (int f=0;f<2;++f) if (v[Cut+2*f]>0) {
-                const float hz=v[Cut+2*f]*ratio(f?(h.key-r.keyCenter)*r.keyTrack2:cut);
+                const float hz=v[Cut+2*f]*ratio(f?(float(h.key)-r.keyCenter)*r.keyTrack2:cut);
                 const float g=s88m::tan(3.14159265f*std::clamp(hz/float(sr),.0001f,.47f));
                 const float q=std::clamp(1.4142f/db(v[Res+2*f]),.05f,2.f);
                 x=filter(x,h.filter[f][0],g,q,r.type[f],r.poles[f]);
                 y=filter(y,h.filter[f][1],g,q,r.type[f],r.poles[f]);
             }
-            for (int i=0;i<3;++i) if (v[Eq+3*i+2]) {
+            for (int i=0;i<3;++i) if (v[Eq+3*i+2]!=0) {
                 x=bands[i].apply(x,h.eq[i][0]); y=bands[i].apply(y,h.eq[i][1]);
             }
             h.amp=envelope(&v[Amp],h,r,0);
             const float mid=.5f*(x+y),side=.005f*(x-y)*v[Width];
-            const float gain=(volume==v[Volume]?baseGain:amp*db(volume))*h.amp*std::max(0.f,fade-(j+1)*fadeStep);
+            const float gain=(volume==v[Volume]?baseGain:amp*db(volume))*h.amp*std::max(0.f,fade-float(j+1)*fadeStep);
             const float pos=v[Position]*.01f;
             const auto gains=pan==v[Pan]?balance:panGains(pan);
             x=(mid*(1-pos)+side)*gain*gains.first;
