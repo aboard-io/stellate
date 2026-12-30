@@ -1,4 +1,5 @@
 interface PickerPage {
+  pickerSong: { ops: Pick<S88OpsApi, 'clone' | 'equal'>; doc: Pick<S88DocApi, 'load'> };
   U: { t: number };
   pickerBase?(): string;
   playing(): boolean;

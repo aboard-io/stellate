@@ -447,8 +447,8 @@ E.editSound = (s, t, p) => {
 E.removeSound = (s, t, p) => {
   const tr = s.tracks[t], snds = (tr && tr.sounds) || [];
   if (!snds[p - 1]) return [];
-  const next = snds.slice(); next.splice(p - 1, 1);
-  return [O.replaceSound(T(t, 'sounds'), next.length ? next : undefined)].concat(pcOps(s, t, now => now === p ? -1 : now > p ? now - 1 : now));
+  const path = T(t, 'sounds');
+  return [snds.length === 1 ? O.set(path, undefined) : O.remove(path, p - 1)].concat(pcOps(s, t, now => now === p ? -1 : now > p ? now - 1 : now));
 };
 
 // ======================================================================= patterns

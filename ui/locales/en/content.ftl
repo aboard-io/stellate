@@ -1,7 +1,7 @@
 ### What is written in SPL: made by tools/content.mjs. Change the words in the scripts under ui/spl.
 
-# What a way to play the bass is: 808.
-bass-style-808 = The kick drum as a bass, long and tuned
+# What a way to play the bass is: subkick.
+bass-style-subkick = The kick drum as a bass, long and tuned
 # What a way to play the bass is: song.
 bass-style-song = Root and fifth in an easy rhythm
 # What a way to play the bass is: rock eighths.
@@ -990,27 +990,27 @@ visual-look-lamp = Lava lamp
 visual-look-flower = Night flower
 # A look of the Visual Lab.
 visual-look-phosphor = Phosphor tunnel
-# A patch of the MODEL D room.
-model-d-patch-lucky = Lucky lead
-# What a patch of the MODEL D room is: Lucky lead.
-model-d-about-lucky = Thick detuned 3-osc saw/square glide lead with warm ladder filter bite.
-# A patch of the MODEL D room.
-model-d-patch-funk = Funk bass
-# What a patch of the MODEL D room is: Funk bass.
-model-d-about-funk = Snappy resonant mono bass driven into the phones->ext-in overload loop.
-# A patch of the MODEL D room.
-model-d-patch-brass = Warm brass
-# What a patch of the MODEL D room is: Warm brass.
-model-d-about-brass = Slow-blooming 3-sawtooth brass swell with gentle fifths & long decay.
-# A patch of the MODEL D room.
-model-d-patch-sub = Tube sub
-# What a patch of the MODEL D room is: Tube sub.
-model-d-about-sub = Deep triangle & narrow pulse sub pushed hard through the red feedback wire.
-# A patch of the MODEL D room.
-model-d-patch-space = Space LFO
-# What a patch of the MODEL D room is: Space LFO.
-model-d-about-space = Osc 3 unhooked from keyboard in LO mode sweeping both pitch & ladder cutoff.
-# A patch of the MODEL D room.
-model-d-patch-zap = Acid zap
-# What a patch of the MODEL D room is: Acid zap.
-model-d-about-zap = High-emphasis squelchy ladder contour with overloaded sharktooth edge.
+# A patch of the three-oscillator mono room.
+mono3-patch-lucky = Lucky lead
+# What a patch of the three-oscillator mono room is: Lucky lead.
+mono3-about-lucky = Thick detuned 3-osc saw/square glide lead with warm ladder filter bite.
+# A patch of the three-oscillator mono room.
+mono3-patch-funk = Funk bass
+# What a patch of the three-oscillator mono room is: Funk bass.
+mono3-about-funk = Snappy resonant mono bass driven into the phones->ext-in overload loop.
+# A patch of the three-oscillator mono room.
+mono3-patch-brass = Warm brass
+# What a patch of the three-oscillator mono room is: Warm brass.
+mono3-about-brass = Slow-blooming 3-sawtooth brass swell with gentle fifths & long decay.
+# A patch of the three-oscillator mono room.
+mono3-patch-sub = Tube sub
+# What a patch of the three-oscillator mono room is: Tube sub.
+mono3-about-sub = Deep triangle & narrow pulse sub pushed hard through the red feedback wire.
+# A patch of the three-oscillator mono room.
+mono3-patch-space = Space LFO
+# What a patch of the three-oscillator mono room is: Space LFO.
+mono3-about-space = Osc 3 unhooked from keyboard in LO mode sweeping both pitch & ladder cutoff.
+# A patch of the three-oscillator mono room.
+mono3-patch-zap = Acid zap
+# What a patch of the three-oscillator mono room is: Acid zap.
+mono3-about-zap = High-emphasis squelchy ladder contour with overloaded sharktooth edge.

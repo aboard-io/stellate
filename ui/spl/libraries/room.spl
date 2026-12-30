@@ -506,7 +506,7 @@ end
 # `drums`: the kit's pads the surface shows, a row each. `root`: the line's home note. `keys`: the pitches offered
 # under the steps, in semitones from the root.
 
-# one of the room's parts: voicepart(0, "808") the drum machine, voicepart(1, "303 A") a voice with its own rack
+# one of the room's parts: voicepart(0, "BOOM") the drum machine, voicepart(1, "ACID A") a voice with its own rack
 def voicepart(track, label)
   return {track: track, label: label}
 end

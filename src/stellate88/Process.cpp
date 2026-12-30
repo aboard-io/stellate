@@ -215,7 +215,7 @@ void installAudioBridges() {
         if (!cb.sample) { cb.sample = cubeBridgeSample; cb.count = cubeBridgeCount; }
     });
 }
-#ifdef S88_MOVE_SILVERFISH
+#ifdef S88_PORTABLE_SILVERFISH
 void s88SetBlockSampleIdx(int) {}
 #else
 void s88SetBlockSampleIdx(int idx) { g_blockSample = idx; }
@@ -826,7 +826,7 @@ void Engine::turnKnobs() {
 void Engine::renderSpan(int i0, int i1) {
     if (i0 == 0) turnKnobs();
     if (i1 <= i0 || notesOnly) return;
-#ifndef S88_MOVE_SILVERFISH
+#ifndef S88_PORTABLE_SILVERFISH
     g_pcmBank = cur ? &cur->bank : nullptr;
     g_subTap = subTapBuf.empty() ? nullptr : subTapBuf.data();
     g_subTapStride = maxBlock;

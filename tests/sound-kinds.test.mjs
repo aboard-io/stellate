@@ -2,7 +2,7 @@
 // kind to kind and back with its notes, one undo step a time.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { M, Doc, C, Hosts, clone } from './hosts-kit.mjs';
+import { M, Doc, C, Hosts, O, clone } from './hosts-kit.mjs';
 const read = f => JSON.parse(readFileSync(new URL('../ui/' + f, import.meta.url), 'utf8'));
 await import('../ui/sound-kinds.js');
 const K = window.S88SoundKinds, lib = read('presets/library.json'), patches = read('presets/patches.json'), kits = read('presets/kits.json'), samples = read('samples.json');
@@ -50,4 +50,27 @@ for (const k of ['CUBE', 'STUDIO', 'VOICE']) assert(!K.can(M.song.tracks[dr], k)
 // what the engine gives back has no word of the other kinds: the song keeps them
 const back = clone(M.song); back.tracks.forEach(t => delete t.kindWas); assert.deepEqual(Hosts.strip(back, M.song).tracks[mel].kindWas, M.song.tracks[mel].kindWas);
 console.log('sound kinds: ' + sounds + ' sounds, each of one kind: ' + K.IDS.map(k => k + ' ' + count[k]).join(', '));
+
+
+{ // A track can still own recordings when the player changed its mode.
+  const was = Reflect.get(window,'S88Takes'), data = M.sampleData;
+  try {
+    Reflect.set(window,'S88Takes',{info:()=>({rate:48000,frames:48000}),add:async()=>9});
+    Reflect.set(M,'sampleData',async()=>new Float32Array(48000));
+    const item=lib.items.find((/** @type {{kind:string}} */ i)=>i.kind==='recordings' && K.kindOfItem(i,look)==='AUDIO');
+    const put=await K.itemOps(mel,item);
+    for (const mode of [0,1,2,3,4]) {
+      const s=clone(M.song), clips=[{media:1,at:0}];
+      Object.assign(s.tracks[mel],{mode,clips});
+      const next=O.applyAll(s,put(s)).tracks[mel];
+      assert.equal(next.clips.length,2,'append in mode '+mode);
+      assert.deepEqual(next.clips[0],clips[0]);
+      assert.equal(next.clips[1].media,9);
+      assert.equal(next.clips[1].at,16);
+    }
+  } finally {
+    Reflect.set(window,'S88Takes',was);
+    Reflect.set(M,'sampleData',data);
+  }
+}
 process.exit(0);

@@ -1471,6 +1471,7 @@ async function start() {
   bars = W.S88SurfaceBars.make(g);
   await W.S88Icons.ready();
   B = g.browse = W.S88Browse(g);
+  g.pickerSong = { ops: W.S88Ops, doc: Doc };
   g.pickerBase = () => '#' + Where.join(here());
   W.S88InstrumentName?.connect(g);
   const openSong = g.openSong;

@@ -35,7 +35,13 @@ const setOf = (key, song, t, now) => {
   const voice = leaf ? root.S88ClassicDrums.stateOf({ track: t, unit }).voice : undefined;
   const shape = leaf ? key + ' ' + voice : key;
   let q = sets.get(shape); if (q) { q.used = now; return q.look ? q : null; } if (!there) { Panel().ready().then(() => { there = true; wake(); }).catch(e => root.console.error('synth', e)); return null; }
-  sets.set(shape, q = { key, look: null, used: now }); const r = root.S88Tabletop.stands.rackAt(song, t), id = r.machine ? r.machine.id : key;
+  const r = root.S88Tabletop.stands.rackAt(song, t), id = r.machine ? r.machine.id : key;
+  const pending = !r.machine && root.S88RoomParts?.rackFaces?.(root.S88Wholes.list(r.graph));
+  sets.set(shape, q = { key, look: null, used: now });
+  if (pending) {
+    pending.then(() => { sets.delete(shape); wake(); }, (/** @type {unknown} */ e) => root.console.error('synth', e));
+    return null;
+  }
   try { q.look = root.S88SynthLook.make(id, { graph: r.machine ? root.S88RackTracks.bare(r.machine.id) : r.graph, notes: notesOf(song, t), voice, track: song.tracks[t] }); } catch (e) { root.console.error('synth', key, e); }
   for (const [k, o] of sets) if (o !== q && now - o.used > 60) sets.delete(k); return q.look ? q : null;
 };

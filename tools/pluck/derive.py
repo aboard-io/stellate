@@ -81,7 +81,7 @@ I = dict(
     cello=dict(model=31, frm='upright', of=[0, 1, 2, 3], size=1.7, open=[36, 43, 50, 57], L=.69, frets=28, T=[132, 132, 138, 160], core=[.60e-3, .50e-3, .45e-3, .42e-3], E=STEEL * .5,
                pluck=.17, fc=1.5, lossUp=1., fretLoss=[2.6, 1.6], lean=0.8),
     # open G, a steel bar for a fret, finger picks; an aluminium cone under the bridge in place of a top
-    dobro=dict(model=32, frm='banjo', body='cone', of=None, strings='steel', stringsOf=[0, 1, 2, 3, 4, 5], size=.72, open=[43, 47, 50, 55, 59, 62], L=.635, frets=26, T=[110, 110, 110, 105, 80, 80], core=[.50e-3, .45e-3, .40e-3, .36e-3, .41e-3, .36e-3], E=STEEL,
+    resonator=dict(model=32, frm='banjo', body='cone', of=None, strings='steel', stringsOf=[0, 1, 2, 3, 4, 5], size=.72, open=[43, 47, 50, 55, 59, 62], L=.635, frets=26, T=[110, 110, 110, 105, 80, 80], core=[.50e-3, .45e-3, .40e-3, .36e-3, .41e-3, .36e-3], E=STEEL,
                pluck=.075, fc=1.3, lossUp=.7, holds=.27, fretLoss=[.12, .06]),
     # E9's strings, a bar and a pickup, no box to speak of
     pedalsteel=dict(model=33, frm='electric', of=[1, 2, 3, 4, 5, 5], size=1., open=[47, 52, 56, 59, 64, 68], L=.61, frets=30, T=[125, 125, 125, 130, 130, 125], core=[.50e-3, .46e-3, .44e-3, .43e-3, .35e-3, .28e-3], E=STEEL,

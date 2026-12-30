@@ -5,8 +5,8 @@ import numpy as np
 import model
 from instruments import RELEASE, LETGO, INSTRUMENTS
 HERE = os.path.dirname(os.path.abspath(__file__))
-ORDER = ['tine', 'reed', 'pianet', 'clav', 'harpsi', 'egrand', 'marimba', 'vibes', 'xylo', 'glock', 'celesta', 'crotale', 'chimes', 'musicbox', 'kalimba', 'pan', 'upright', 'grand']
-STANDIN = dict(reed='tine', pianet='reed', clav='harpsi', egrand='upright', xylo='marimba', glock='vibes', celesta='vibes', crotale='glock', chimes='glock', musicbox='celesta', kalimba='marimba', pan='marimba', upright='harpsi', grand='upright', tine='vibes', harpsi='marimba')
+ORDER = ['tine', 'reed', 'pluckreed', 'clav', 'harpsi', 'egrand', 'marimba', 'vibes', 'xylo', 'glock', 'celesta', 'crotale', 'chimes', 'musicbox', 'kalimba', 'pan', 'upright', 'grand']
+STANDIN = dict(reed='tine', pluckreed='reed', clav='harpsi', egrand='upright', xylo='marimba', glock='vibes', celesta='vibes', crotale='glock', chimes='glock', musicbox='celesta', kalimba='marimba', pan='marimba', upright='harpsi', grand='upright', tine='vibes', harpsi='marimba')
 
 
 def loudness(S, key, vel=.79):

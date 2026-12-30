@@ -368,7 +368,7 @@ export async function composeAllSongs(env = createCompositionEnv()) {
   // ========================================================================
   const REPL_SONGS = [
     {
-      title: 'REPL Acid 303',
+      title: 'REPL Acid bass',
       cmds: [
         'bpm 128', 'key A MINOR', 'swing 52', 'master 84',
         'chord Am F G Em',

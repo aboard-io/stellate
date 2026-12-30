@@ -111,8 +111,9 @@ export async function live() {
     return node;
   }
   let playing = false, plays = 0, stops = 0, ends = 0;
+  let replacement = -1;
   const page = {
-    U: { t: 0, k: 0, pad: 0 }, TR: { midiInto: () => -1 }, nice: String, color: String, tint: String,
+    U: { t: 0, k: 0, pad: 0, wide: false, toSounds(/** @type {number} */ t) { replacement = t; } }, TR: { midiInto: () => -1 }, nice: String, color: String, tint: String,
     K: () => el('div'), soundCards: () => [{ id: 'base', sections: [{ list: [] }] }], Z: { instrument: () => [] },
     D: { lay(/** @type {HTMLElement} */ body, /** @type {{title?:HTMLElement}[]} */ cards) {
       for (const card of cards) body.append(card.title || el('div'));
@@ -127,7 +128,7 @@ export async function live() {
     plays++;
     return true;
   }, stop() { stops++; }, end() { ends++; } } };
-  win.S88InstrumentName.connect({ ...page, browse: { get on() { return ear.on; },
+  win.S88InstrumentName.connect({ ...page, pickerSong: { ops: O, doc: Doc }, browse: { get on() { return ear.on; },
     stop: ear.stop, end: ear.end, audition: ear.hear, watchHearing: ear.watch } });
   page.paint();
   const name = get('.instrument-name');
@@ -242,6 +243,17 @@ export async function live() {
   assert.deepEqual(selected.sort(), ['family:analog','family:cubic','family:drums','family:fm','family:rack','family:sampler','family:voice']);
   assert.equal(plays, 3);
   await C.exec('track.instrument',{t:0,id:'cello'});
+  // The lesson points at Replace. Keep the instrument picker and compact view reachable too.
+  page.U.wide = true;
+  page.paint();
+  get('.model-lab [data-k="sound"]').click();
+  assert.equal(replacement, 0);
+  assert.ok(page.U.wide);
+  get('.model-lab .instrument-name').click(); await settle();
+  get('.ip-top button').click();
+  get('.model-lab .ml-back').click();
+  assert.equal(page.U.wide, false);
+  assert.equal(kept(), before);
   const opening = O.clone(M.song);
   opening.tracks[0].patch.instrument.controls.pressure=41;
   opening.tracks[0].midiKnobs={1:'patch.instrument.controls.pressure'};

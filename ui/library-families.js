@@ -214,7 +214,7 @@ function rackGroups(list) {
     if (f.name === 'Whole instruments' || f.name === 'Experimental') {
       for (const e of f.items) {
         const id = e.src?.id || '';
-        const n = /^(sb-|model-d$|stellate-85$)/.test(id) ? 0 : /^(field-case|west-distributor)$/.test(id) ? 1 : 2;
+        const n = /^(sb-|mono3$|stellate-85$)/.test(id) ? 0 : /^(field-case|west-distributor)$/.test(id) ? 1 : 2;
         groups[n].items.push(e);
       }
     } else {

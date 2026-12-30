@@ -137,10 +137,10 @@ try {
       await p.evaluate(id => S88Synthbook.goTo(id), id);
       await p.waitForTimeout(150);
     };
-    await go('system55');
+    await go('modular3');
     const ptr = '[data-sb-ptr=cutoff]', from = await p.getAttribute(ptr, 'x2');
     await pull(cut, 25, -12, async () => assert.notEqual(await p.getAttribute(ptr, 'x2'), from));
-    await go('model-d');
+    await go('mono3');
     const attack = await value('[data-knob=fAtk]');
     await pull('[data-grip=fAtk]', 18, 0, async () => {
       assert.notEqual(await value('[data-knob=fAtk]'), attack);
@@ -149,12 +149,12 @@ try {
     assert.notEqual(await value('[data-grip=fAtk]'), attack);
     await undo();
     assert.equal(await value('[data-grip=fAtk]'), attack);
-    await go('ppg');
+    await go('wavetable');
     const index = '[data-sb-ptr=index]', old = await p.getAttribute(index, 'y2');
     await pull('[data-grip=index]', 0, -30, async () => {
       assert.notEqual(await p.getAttribute(index, 'y2'), old);
     });
-    await go('cz101');
+    await go('phase');
     const stage = '[data-grip=st0]', caps = '.sb-slider-cap';
     const heights = () => p.locator(caps).evaluateAll(els => els.slice(0, 2).map(e => e.getAttribute('y')));
     const before = await heights();
@@ -163,13 +163,13 @@ try {
       assert.equal(after.length, 2);
       assert(after.every((v, i) => v !== before[i]));
     });
-    await go('k5');
+    await go('additive');
     assert.equal(await p.locator('.hw-grip').count(), 16);
     const partial = '[data-grip="harm.4"]';
     await slider(partial);
     await p.press(partial, 'End');
-    assert.equal(await p.evaluate(() => S88LabStore.state('synthbook').sheets.k5['harm.4']), 1);
-    await go('mellotron');
+    assert.equal(await p.evaluate(() => S88LabStore.state('synthbook').sheets.additive['harm.4']), 1);
+    await go('tapekeys');
     assert.equal(await p.locator('.hw-grip').count(), 0);
     assert.deepEqual(errors, []);
     await context.close();

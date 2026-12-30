@@ -2,7 +2,7 @@
   "id": "synth/analog/three-oscillator-mono",
   "title": "Three oscillator mono",
   "sentence": "Three oscillators, one filter and a keyboard, screwed together so that nobody needs a cable.",
-  "sound": "page:model-d",
+  "sound": "page:mono3",
   "chain": {
     "makes": "Three oscillators, the third an octave down.",
     "shapes": "A ladder filter with an envelope. The output goes back into the mixer and pushes it.",

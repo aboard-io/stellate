@@ -55,16 +55,21 @@ function appFiles(root) {
   return seen;
 }
 
+/** @param {string} root @param {string} stage */
+export function copyApps(root, stage) {
+  fs.mkdirSync(stage, { recursive: true });
+  for (const [file, source] of appFiles(root)) {
+    const dest = path.join(stage, file);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(source, dest);
+  }
+}
+
 /** @param {{root:string,out:string}} at */
 export function build({ root, out }) {
   const stage = out + '.new-' + process.pid;
   try {
-    fs.mkdirSync(stage, { recursive: true });
-    for (const [file, source] of appFiles(root)) {
-      const dest = path.join(stage, file);
-      fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.copyFileSync(source, dest);
-    }
+    copyApps(root, stage);
     fs.writeFileSync(path.join(stage, 'index.html'), '<meta http-equiv="refresh" content="0; url=apps/">');
     const built = web({ root, out: path.join(stage, 'daw') });
     fs.rmSync(out, { recursive: true, force: true });

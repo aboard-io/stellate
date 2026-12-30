@@ -33,7 +33,7 @@ BROKEN releases the main joints. CRUSHED also removes the supports. The Room rep
 
 | | The blow itself | Something leans on it | Hurt | Broken |
 | --- | --- | --- | --- | --- |
-| **Strings** (piano, cello, guitar, harp, clavinet) | A crash over all it touches, short under dampers | Buzz, wrong pitch, mute | Out of tune, a rattling board | A string whips and cracks, the frame shifts the others |
+| **Strings** (piano, cello, guitar, harp, clavkeys) | A crash over all it touches, short under dampers | Buzz, wrong pitch, mute | Out of tune, a rattling board | A string whips and cracks, the frame shifts the others |
 | **Brass tubes** (trombone) | The bell clangs | The bell is stopped: muffled, sharp or flat | A dent bends some notes more than others and stiffens the slide | A joint lets go: a short, wild, bell-less horn, or a mouthpiece alone |
 | **Keyed winds** (saxophone, clarinet) | A clank, pads slap, the reed squeaks | A tone hole covered or held open | A pad leaks: low notes fail first and jump up | A joint opens: the pipe ends there |
 | **Skins** (snare, kick) | A hit, louder at the middle | Dead, higher | Slack on one side, wires hang loose | The head splits: a slap and the shell |

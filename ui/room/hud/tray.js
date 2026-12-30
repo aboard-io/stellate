@@ -75,7 +75,7 @@ const ROOM_FOLDERS = tbl(() => [
 
 /** @type {Record<string, string>} */
 const KIND_SHELF = {
-  piano: 'pianos', clavinet: 'pianos',
+  piano: 'pianos', clavkeys: 'pianos',
   cello: 'strings', guitar: 'strings', harp: 'strings',
   flugelhorn: 'winds', tuba: 'winds', horn: 'winds', cornett: 'winds',
   trumpet: 'winds', 'bagpipe-trumpet': 'winds',
@@ -217,7 +217,7 @@ const MINI_FOCUS = {
 /**
  * Best three-quarter presentation angle (radians) for a kind in the Sample drawer.
  * - Piano: keys (-x) angled front-left toward viewer, grand curve back-right (never end-on).
- * - Clavinet / Robot / faces=270: front/keys toward viewer in 3/4 view.
+ * - Clavkeys / Robot / faces=270: front/keys toward viewer in 3/4 view.
  * - Singers (faces=90): face toward viewer in 3/4 view.
  * - Broad-in-Z kinds: angled so broad side spans cleanly across recess width.
  * @param {{ id?: string; repKind?: string; faces?: number | undefined; size?: readonly [number, number, number] } | null | undefined} kindDef
@@ -228,7 +228,7 @@ function bestTurn(kindDef) {
   const focus = MINI_FOCUS[id];
   if (focus) return focus.yaw;
   if (id === 'piano') return -0.68;
-  if (id === 'clavinet' || id === 'robot' || kindDef.faces === 270) return -1.22;
+  if (id === 'clavkeys' || id === 'robot' || kindDef.faces === 270) return -1.22;
   if (kindDef.faces === 90) return 1.15;
   const sx = kindDef.size?.[0] || 24;
   const sy = kindDef.size?.[1] || 24;

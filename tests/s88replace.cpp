@@ -38,7 +38,7 @@ std::string pad(const char* name, int model) {
     return std::string("{\"name\":\"") + name + "\",\"algo\":11,\"filter\":0,\"level\":90,\"note\":60,\"choke\":0,\"ops\":[{\"type\":\"DRUM\",\"wave\":" +
            std::to_string(model) + ",\"level\":100,\"env\":{\"a\":0,\"d\":200,\"s\":0,\"r\":200}}]}";
 }
-const std::string kit = "[" + pad("KICK", DR_KICK909) + "," + pad("SNARE", DR_SNARE909) + "," + pad("CLAP", DR_CLAP) + "," + pad("CLOSED", DR_CLOSEDHAT) + "," +
+const std::string kit = "[" + pad("KICK", DR_CLUB_KICK) + "," + pad("SNARE", DR_CLUB_SNARE) + "," + pad("CLAP", DR_CLAP) + "," + pad("CLOSED", DR_CLOSEDHAT) + "," +
                         pad("OPEN", DR_OPENHAT) + "," + pad("TOM", DR_TOM) + "," + pad("RIM", DR_RIM) + "," + pad("RIDE", DR_CYMBAL) + "]";
 // a song of one DRUMS track: `bars` bars in two sections, each section's pattern a pad on the quarters (the first
 // section padA, the second padB), so a note says which song and which section played it

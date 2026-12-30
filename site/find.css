@@ -7,7 +7,7 @@
 .filters:not([hidden]) { position:sticky; top:var(--mast); background:var(--paper); padding:14px 0; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto; gap:18px; align-items:center; border-block:1px solid var(--rule) }
 .filters input,.filters select { font:inherit; color:inherit; background:white; min-width:0; width:100%; border:1px solid #aba99f; padding:12px; border-radius:7px }
 .filters output,.filters button { font-size:15px }
-.filters button { min-height:40px; font-weight:600 }
+.filters button { min-height:44px; font-weight:600 }
 .results { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 32px }
 .result { padding:26px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere }
 .result small { display:block; color:#a42f12; margin-bottom:10px }
@@ -32,3 +32,15 @@
  .result { padding:18px 0 }
 }
 .facts { margin-top:10px; color:#615f55; font-size:14px }
+.filters {z-index:2}
+.result {scroll-margin-top:92px}
+@media(max-width:680px) {
+ .lead img {display:none}
+ .lead {padding:24px 0}
+ .lead h1 {font-size:clamp(30px,8.3vw,46px);margin:14px 0;line-height:1.05}
+ .lead p {font-size:16px}
+ .filters:not([hidden]) {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:4px 8px}
+ .filters input,.filters select {grid-column:auto;padding:10px 8px;font-size:16px;min-height:44px;margin:0}
+ .filters button {justify-self:end}
+ .result {scroll-margin-top:110px}
+}

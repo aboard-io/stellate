@@ -122,7 +122,7 @@ function setup(innerWidth, loaded = true) {
   const api = win.S88InstrumentName, doc = win.document;
   const page = { pickerBase: () => '#room/in@cello', U: { t: 0, k: 0 }, patAt: () => 0, playing: () => playing, paint() {}, heardNow() {}, say: assert.fail };
   const ear = win.S88BrowseHear(page, {});
-  api.connect({ ...page, browse: { get on() { return ear.on; }, stop: ear.stop, end: ear.end, audition: ear.hear, watchHearing: ear.watch } });
+  api.connect({ ...page, pickerSong: { ops: Reflect.get(win,'S88Ops'), doc: Reflect.get(win,'S88Doc') }, browse: { get on() { return ear.on; }, stop: ear.stop, end: ear.end, audition: ear.hear, watchHearing: ear.watch } });
   const button = api.button(0, 'Cello');
   if (button) doc.body.append(button);
   /** @param {string} selector */
@@ -378,8 +378,10 @@ test('sequencer cards never steal the name and drum machines get exactly one', (
 });
 
 test('hosted instrument names open the picker, insert effects remain labels', () => {
-  const {win} = glass(['ui/model.js','ui/kit/plain.js','ui/instrument-name.js','ui/daw-plugins.js'], {
-    S88: { song:{tracks:[{mode:0}]} }, S88Instruments:catalog(), S88L10n: {t:String},
+  const {win} = glass(['ui/kit/plain.js','ui/instrument-name.js','ui/daw-plugins.js'], {
+    S88: { song:{tracks:[{mode:0}]},
+      pluginAddress: (/** @type {number} */ t, /** @type {{isInstrument:boolean,slot:number}} */ p) =>
+        't'+t+(p.isInstrument ? '.inst' : '.p'+p.slot) }, S88Instruments:catalog(), S88L10n: {t:String},
   });
   assert.ok('S88Plugins' in win);
   const plugins = win.S88Plugins;

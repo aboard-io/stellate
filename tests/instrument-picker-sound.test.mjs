@@ -175,3 +175,104 @@ test('render every catalog entry with a clean engine and compare stereo samples'
     assert.ok(peak(e.play(.4))>0,s.for);
   }
 });
+
+test('legacy tracks move, survive removals and duplicate without authoring retired settings', async () => {
+  for (const fields of [{ops:[M.op({type:'FM4'})]}, {n9Mat:[[0,1,1,50]]}]) {
+    await init(3);
+    const song=O.clone(M.song);
+    song.tracks[1].patch=M.patch(fields);
+    assert.ok(Doc.load(song));
+    const before=O.clone(M.song), old=before.tracks[1];
+    for (const [id,args,at] of /** @type {const} */ ([
+      ['track.move',{from:1,to:0},0], ['track.remove',{t:0},0],
+      ['track.duplicate',{t:1},2], ['track.duplicate',{t:0},2]
+    ])) {
+      assert.notEqual(await C.exec(id,args),false);
+      assert.deepEqual(M.song.tracks[at].patch,old.patch,id);
+      assert.ok(Doc.undo());
+      assert.deepEqual(M.song,before);
+    }
+    const changed=O.clone(old);
+    if (fields.ops) changed.patch.ops[0].fm[0]=11;
+    else changed.patch.n9Mat[0][3]=11;
+    assert.equal(Doc.dispatch([O.insert(['tracks'],1,changed)]),false);
+    assert.equal(Doc.dispatch([O.set(['tracks',1],changed)]),false);
+  }
+});
+
+test('sound.edit exchanges families and section programs in a single step, including an old voice', async () => {
+  for (const type of ['TABLE','FM4']) {
+    await init(1);
+    const song=O.clone(M.song), tr=song.tracks[0];
+    tr.mode=0;
+    tr.patch=M.patch({name:'Front',ops:[M.op({type:'OSC'})]});
+    tr.sounds=[{name:'Other',patch:M.patch({name:'Other',ops:[M.op({type})]})}];
+    song.sections=[0,1].map((p,i)=>({...song.sections[0],id:'s'+i,pc:[p]}));
+    assert.ok(Doc.load(song));
+    const before=O.clone(M.song);
+    assert.notEqual(await C.exec('sound.edit',{p:1},{at:{track:0}}),false,type);
+    assert.equal(M.song.tracks[0].patch.ops[0].type,type);
+    assert.equal(M.song.tracks[0].sounds[0].patch.name,'Front');
+    assert.deepEqual(M.song.sections.map((/** @type {{pc:number[]}} */ s)=>s.pc),[[1],[0]]);
+    assert.equal(Doc.history.length,1);
+    assert.ok(Doc.undo());
+    assert.deepEqual(M.song,before);
+    assert.ok(Doc.redo());
+    assert.notEqual(await C.exec('sound.edit',{p:1},{at:{track:0}}),false);
+    assert.deepEqual(M.song,before);
+    const swap=Reflect.get(window,'S88Edits').editSound(M.song,0,1);
+    assert.equal(Doc.dispatch([...swap,O.set(['sections',0,'pc',0],-99)]),false);
+    assert.deepEqual(M.song,before);
+  }
+});
+
+test('refusing a recording refuses all sound.put metadata, even outside Audio', async () => {
+  await init(1);
+  const s=O.clone(M.song);
+  Object.assign(s.tracks[0],{mode:0,clips:[{media:1,at:0}],takes:[{media:1}],comps:[{id:'a',lanes:[]}]});
+  assert.ok(Doc.load(s));
+  const before=O.clone(M.song);
+  for (const sound of [{clips:[{media:2,at:0}]},{clips:s.tracks[0].clips,comps:[{id:'b',lanes:[]}]}]) {
+    assert.equal(await C.exec('sound.put',{sound,name:'Other',kept:{},lyric:'Other',card:true},{at:{track:0}}),false);
+    assert.deepEqual(M.song,before);
+    assert.equal(Doc.history.length,0);
+  }
+  const replacement=M.newTrack(0,{});
+  assert.equal(Doc.dispatch([O.replaceSound(['tracks',0],replacement)]),false);
+  assert.deepEqual(M.song,before);
+});
+
+test('a stale copy of a sound cannot take a newer recording away', async () => {
+  await init(1);
+  const base=O.clone(M.song), take={media:1,at:0,frames:48000};
+  for (const recording of [{clips:[take]}, {comps:[{id:'comp',lanes:[take]}]}, {takes:[take]}]) {
+    const song=O.clone(base);
+    Object.assign(song.tracks[0],recording);
+    assert.ok(Doc.load(song));
+    const before=O.clone(M.song);
+    for (const op of [O.replaceSound(['tracks',0],base.tracks[0]), O.replaceSound(['tracks'],base.tracks)]) {
+      assert.equal(Doc.dispatch([op]),false);
+      assert.equal(Doc.dispatch([O.clone(op)],{source:'remote',history:false}),false);
+      assert.deepEqual(M.song,before);
+    }
+  }
+});
+
+test('load authority is confined to a local whole sound, never an edit or a remote replay', async () => {
+  await init(1);
+  const path=['tracks',0,'patch'], patch=M.patch({ops:[M.op({type:'SAMPLE',sample:0})]});
+  assert.ok(Doc.dispatch([O.replaceSound(path,M.patch({ops:[M.op({type:'OSC'})]}))]));
+  const load=O.replaceSound(path,patch);
+  assert.equal(O.isSoundLoad(O.replaceSound([...path,'ops',0],patch.ops[0])),false);
+  assert.equal(O.isSoundLoad({...load}),false);
+  assert.equal(O.isSoundLoad(O.clone(load)),false);
+  assert.equal(Doc.dispatch([load],{source:'remote',history:false}),false);
+  assert.equal(Doc.dispatch([{...O.clone(load),isSoundLoad:true}]),false);
+  assert.ok(Doc.dispatch([load],{merge:'a'}));
+  assert.ok(Doc.dispatch([O.set(path,{...patch,cut:47})],{merge:'a'}));
+  assert.equal(Doc.dispatch([O.set(path,M.patch({ops:[M.op({type:'OSC'})]}))],{merge:'a'}),false);
+  assert.ok(Doc.undo());
+  assert.ok(Doc.redo());
+  assert.equal(M.song.tracks[0].patch.cut,47);
+  assert.equal(Doc.history.at(-1).ops.some(O.isSoundLoad),false);
+});

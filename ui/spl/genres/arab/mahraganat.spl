@@ -40,7 +40,7 @@ let genre = {
     effect: {type: "hard", amount: 45, mix: 55},
   },
   bassline: {
-    style: "808",
+    style: "subkick",
     kick: 95,
   },
   comping: {style: "arab strings"},

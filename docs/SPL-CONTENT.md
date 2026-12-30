@@ -39,7 +39,7 @@ To add a kind, add an entry to `KINDS` in `tools/content.mjs`.
 | `ui/os/core/lab-sextant.js` | The Sextant's sounds | 32 | Moved: `sextant.spl` | Sounds. The levels that a tool measures for them stay beside it |
 | `ui/os/core/lab-sextant.js` | How it makes a new sound of a family | 8 | Stays | Functions with chance in them |
 | `ui/drone-kinds.js`, `ui/drone-tunings.js` | Drones, and tunings with chords to begin from | 41, 23 | Moved: `drones.spl`, `tunings.spl` | Sounds, scales and what is said of them |
-| `ui/west-distributor-dsp.js`, `ui/model-d-dsp.js` | Presets, and riffs to try them with | 5, 6 and 6 | Moved: `west.spl`, `model-d.spl` | Sounds and notes |
+| `ui/west-distributor-dsp.js`, `ui/mono3-dsp.js` | Presets, and riffs to try them with | 5, 6 and 6 | Moved: `west.spl`, `mono3.spl` | Sounds and notes |
 | `ui/stoats/*.json` | STOATS' patterns, by family | 278 in 24 | Moved: [ui/spl/stoats](../ui/spl/stoats) | Rhythms, and what to listen for |
 | `ui/synthbook/pages/*.json` | The Synth Book's pages | 17 sections | Written here: [ui/spl/sounds](../ui/spl/sounds) | What to listen for in each thing that sounds |
 | `ui/transitions/*.json` | Transitions | 25 | Moved: [ui/spl/film](../ui/spl/film) | Steps in words |

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { T, table, start, rms, db } from './harness.mjs';
 
 const KINDS = ['cello', 'guitar', 'clarinet', 'saxophone', 'trombone', 'trumpet', 'tuba', 'bagpipe-trumpet',
-  'marimba', 'vibraphone', 'snare', 'clavinet', 'piano', 'gong', 'chimes', 'automaton', 'airbed', 'pipes'];
+  'marimba', 'vibraphone', 'snare', 'clavkeys', 'piano', 'gong', 'chimes', 'automaton', 'airbed', 'pipes'];
 const NOTES = Array.from({ length: 64 }, (_, i) => [i * 2, i % 2 ? 50 : 53, 1.6]);
 
 /** the level from 6 to 8 seconds, long after the fall at 0.8 */

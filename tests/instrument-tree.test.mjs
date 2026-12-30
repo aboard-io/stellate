@@ -114,7 +114,67 @@ for (const e of allEntries) {
   }
 }
 
-const BRAND_RE = /\b(rhodes|wurlitzer|clavinet|hammond|leslie|farfisa|mellotron|chamberlin|moog|minimoog|buchla|serge|ems|vcs3|roland|juno|jupiter|tb-?303|tr-?808|tr-?909|808|909|303|linndrum|oberheim|prophet|sequential|yamaha|dx7|cs-?80|casio|cz-?101|korg|ppg|fairlight|synclavier|kawai|fender|gibson|stratocaster|telecaster|rickenbacker|dobro|steinway|bosendorfer|zildjian|sabian|ludwig|nintendo|gameboy|commodore|atari|sega|solina|eminent)\b/i;
+// Match the compact forms used in paths and patch addresses as well as panel lettering.
+// Underscores separate words in engine constants and kit IDs.
+const BRAND_RE = /(?<![a-z0-9])(rhodes|wurli(?:tzer)?|wurly|clavinet|pianet|hohner|hammond|leslie|farfisa|mellotron|chamberlin|moog|minimoog|memorymoog|buchla|serge|ems|vcs[- _]?3|roland|juno(?:[- _]?(?:6|60|106))?|jupiter(?:[- _]?8)?|tb[- _]?303|tr[- _]?(?:606|707|727|808|909)|808|909|303|linn(?:drum)?|oberheim|prophet(?:[- _]?(?:5|10|vs))?|sequential|yamaha|dx[- _]?7|cs[- _]?80|casio|cz[- _]?101|korg|ppg|fairlight|synclavier|kawai|fender|gibson|stratocaster|telecaster|rickenbacker|dobro|steinway|b[oö]sendorfer|zildjian|sabian|ludwig|nintendo|gameboy|commodore|atari|sega|solina|eminent|arp[- _]?2600|(?:s88)?model[- _]?d(?:dsp)?|system[- _]?55|matrix[- _]?12|k[-_]?5|akai|mpc(?:60|2000)?|simmons|sds-v|cr-?78|sh-?101|ms-?20|behringer|arturia|novation|waldorf|elektron|ensoniq|kurzweil|octatrack|ableton(?:2)?|garageband|bitwig|cubase|reaper|logic pro|pro tools|fl studio|studio one|audacity|reason studios|kontakt|serum|native instruments|izotope|fabfilter|omnisphere|sylenth1|melodyne|auto[- _]?tune|daleks?|doctor who|tardis|star wars|star trek|r2-?d2|darth(?: vader)?|droid|futurama|mtv|s88livedevices|s88move(?:donor)?|export-(?:live|move)-about|synthi|s950|sp-?1200|emulator ii|polysix|subharmonicon|jp-?8000|vp-?330|cakewalk|bandlab|steinberg|dexed|massive x|big muff|cry baby|mu-tron|dectalk|galactus|lightsaber|protools|pro[- ]?one|sdd-?320|tx81z|lexicon 224|rmx16|cp-?70|ym(?:2151|2414|2612|3812)|dx-?(?:5|9|11|21|27|100)|tx-?(?:7|802|816)|opz|fm8|halion|traktor|maschine|volca|jx-?8p|minilogue|minibrute|microbrute|brownface|aum)(?![a-z0-9])/i;
+
+// Source IDs, book titles, authors and licenses must match the originals. These files
+// credit recordings and score editions, or reproduce original license text.
+const credits = new Set([
+  'ui/CREDITS.txt', 'ui/licenses.txt', 'ui/docs/credits.md', 'ui/notebook/SOURCES.md',
+  'ui/docs/sources/index.md', 'ui/docs/sources/concert-grand.md', 'ui/docs/sources/dulcimer.md',
+  'ui/docs/sources/electric-grand.md', 'ui/docs/sources/fretless-bass.md', 'ui/docs/sources/guitar-harmonics.md',
+  'ui/docs/sources/harmonica.md', 'ui/docs/sources/koto.md', 'ui/docs/sources/muted-guitar.md',
+  'ui/docs/sources/popped-bass.md', 'ui/docs/sources/sitar.md', 'ui/docs/sources/slap-bass.md',
+  'ui/docs/sources/tine-piano.md',
+  'ui/os/export/README.md', // inventory of the original donor files
+]);
+/** @param {string} file @param {string} text */
+function branding(file, text) {
+  // Names in citations, a Jamaican studio, players and tunes. In the export
+  // code only the actual MIME type and the original donor paths are reserved.
+  if (file === 'tests/als-export.test.mjs') text = text.replace('<Ableton ', ''); // literal XML root
+  if (file.startsWith('plugins/')) text = text.replace(/\bSteinberg(?=::|;)/g, ''); // VST SDK namespace
+  if (file === 'tests/spl.test.mjs') text = text.replace(/\bK5\b/g, ''); // knob in a 16-knob effect
+  if (file === 'tests/scores-sets.test.mjs') text = text.replace('Beethoven, Ludwig van', '');
+  if (file === 'tests/scores-clean.test.mjs') text = text.replace('Chorale from Jupiter', '');
+  if (file === 'tests/alike.test.mjs') text = text.replace('Native instruments own their decay', '');
+  if (file.startsWith('tools/als/')) text = text.replace(/\.\.\/ableton\/donor/g, '');
+  const cleaned = (file === 'ui/spl/next.json' ? text.replace(/"(?:303|808|909)(?="| ,)/g, '') : text)
+    .replace(/\b(?:Steinberg Media Technologies GmbH|Floyd and Steinberg|the cakewalk|Ludwig van Beethoven|Roland Goretzki|Roland Hayes|Serge Gainsbourg|Leslie Cheung|Lou Rhodes|808 State|The Reaper's Song|Star Wars \(Main Title\), John Williams|Treasure Isle and Studio One|Simmons SDS-V|L\. Gibson)\b/gi, '')
+    .replace(/application\/vnd\.bitwig\.dawproject|tools\/ableton\/donor\/(?:Generic\.als|Ableton2\.als|Answers2?\.als|README\.md)|Ableton2\.als/g, '')
+    // Sequential describes order here. K5 is also knob five and the BPM register.
+    .replace(/\bsequential(?= —| (?:voltage|controller|switch|recording|play|bundled|order|consistency|reads)|\n# switch|[.,;]| [=?]|\))/gi, '')
+    .replace(/P_K5|K4 SR, K5 BPM|"K5","K6"|k4, k5, k6|(['"])K4\1,?\s*\1K5\1|let k5 = (?:choice|xypad)\(\\?"k5\\?"|k5\.(?:x|y|value)\b/g, '')
+    .replace(/_Ludwig_van\/|A studio One of the small instruments|piece-info\.cgi\?id=909|Mutopia-2017\/11\/06-909|"303": "257-rolling-wave"/g, '')
+    .replace(/\bsegA\b|\bems\[|\bgibson(?=":)/g, '')
+    // Tape seeds, drawing coordinates, numeric parameters and embedded audio.
+    .replace(/"101",\s*"303",\s*"808",\s*"1234"/g, '')
+    .replace(/(?<![a-z0-9_'"`\s-])-?(?:303|808|909)(?=[.,;\])}\s]|$)/gi, '')
+    .replace(/(?<=[,([{:=.\d]\s{1,12})-?(?:303|808|909)(?=[.,;\])}\s]|$)/g, '')
+    .replace(/C 808 160,| 303 91\)|\.seed: was 1, now 303/g, '')
+    .replace(/[a-z0-9+/=]{90,}/gi, ' ');
+  const m = BRAND_RE.exec(cleaned);
+  if (m) assert.fail(file + ': ' + cleaned.slice(Math.max(0, m.index - 35), m.index + 45));
+}
+for (const root of ['ui', 'apps', 'kits', 'site', 'src/stellate88', 'src/vse88', 'tools', 'tests', 'plugins', 'targets', 'cmake']) {
+  for (const name of fs.readdirSync(path.join(ROOT, root), { recursive: true })) {
+    const file = root + '/' + name;
+    // Preserve the original project donors and their source paths.
+    if (/^tools\/ableton(?:\/donor(?:\/(?:Generic\.als|Ableton2\.als|Answers2?\.als|README\.md))?)?$/.test(file)) continue;
+    assert.ok(!BRAND_RE.test(file) && !/^ui\/os\/export\/(?:live-devices|move(?:-donor)?)\.js$/.test(file), file);
+    // Development-only sources include recording paths, fitting notes and input catalogs.
+    // Read the shipping controller and export tools as well as the UI.
+    if (root === 'tools' && !/^tools\/(?:portable|als)\//.test(file)) continue;
+    // These three tests themselves contain the forbidden-name patterns.
+    if (['tests/instrument-tree.test.mjs', 'tests/room/hud.test.mjs', 'tests/stoats-book.test.mjs'].includes(file)) continue;
+    // Bundled third-party libraries are distributed with their original notices.
+    if (credits.has(file) || /^(?:ui\/(?:vendor|lib\/(?:excalibur|rapier))\/)/.test(file)) continue;
+    if (!/\.(?:[cm]?js|ts|css|html|md|txt|json|spl|ftl|cpp|h|inc|svg|cmake|swift|mm|hpp|cc|c|sh)$/.test(file)) continue;
+    branding(file, fs.readFileSync(path.join(ROOT, file), 'utf8'));
+  }
+}
+
 const ftlText = fs.readFileSync(path.join(UI, 'locales/en/instrument-tree.ftl'), 'utf8');
 assert.ok(!BRAND_RE.test(ftlText), `brand name found in instrument-tree.ftl: ${ftlText.match(BRAND_RE)?.[0]}`);
 for (const e of allEntries) {

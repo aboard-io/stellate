@@ -1,3 +1,4 @@
+import {ids} from '../../apps/gallery.mjs';
 // Run against the assembled target, with the audio device disabled by site.mjs.
 import { chromium, serve, root } from './site.mjs';
 import assert from 'node:assert/strict';
@@ -17,8 +18,13 @@ try {
   await p.goto(url + 'apps/');
   await p.locator('.listing').first().waitFor();
   const links = await p.locator('.listing').evaluateAll((rows) => rows.map((a) => a instanceof HTMLAnchorElement ? a.href : ''));
-  assert.equal(links.length, 5);
-  for (const link of links) {
+  assert.deepEqual(links, ids.map(id => url + 'apps/' + id + '/'));
+  assert.equal(links[0], url + 'apps/app-builder/');
+  await p.goto(url + 'apps/app-builder/');
+  await p.locator('#app .s88-ab').waitFor();
+  const examples = links.slice(1);
+  assert.equal(examples.length, 5);
+  for (const link of examples) {
     await p.goto(link);
     await p.locator('.ak-shell #play.pl-b svg').first().waitFor();
     await p.press('#tempo', 'ArrowRight');

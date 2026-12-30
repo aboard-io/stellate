@@ -280,7 +280,7 @@ C.defs('modular', [
       if (alone) for (const k of ['gain', 'glide', 'glideMode', 'voices', 'keep', 'priority', 'again']) { const v = b.patch[k] ?? first[k]; if (v == null) delete patch[k]; else patch[k] = v; } else asTrack(a.name, b, tr);
       if (alone && b.op) Object.assign(patch.ops[now.at.op].env, { a: b.op.a, d: b.op.d, s: b.op.s, r: b.op.r });
       const mode = !alone || tr.mode > 1 ? tr.mode : b.mode === 1 ? 1 : mono || b.patch.voices ? 0 : tr.mode;
-      return e.ops.concat([O.replaceSound(['tracks', t, 'patch'], patch)], mode === tr.mode ? [] : [O.set(['tracks', t, 'mode'], mode)]); } },
+      return e.ops.concat([O.set(['tracks', t, 'patch'], patch)], mode === tr.mode ? [] : [O.set(['tracks', t, 'mode'], mode)]); } },
   // X: a place in a case, in HP
   { id: 'rack.move', ...RACK, args: { name: 'str', row: 'int', before: 'str?', x: 'int?', ...CORNER }, label: (c, a) => 'MOVE ' + (a.name || 'A MODULE'), noIcon: 'drawn', tip: 'Move a module along its row, or to another', when: (c, a) => named(c, a.name), whyNot: c => rackHere(c) ? 'The rack has no such module' : 'The track plays no rack',
     gen: (c, r) => { const h = rackHere(c), m = pick(r, mods(c).filter(x => x.face)); return m && h && !h.g.case ? { name: m.name, row: Math.floor(r() * 3) } : null; }, run: (c, a) => rackEdit(c, a, g => g.case && a.x != null ? KS().move(g, a.name, a.row, a.x) : RK().moveModule(g, a.name, a.row, a.before)) },

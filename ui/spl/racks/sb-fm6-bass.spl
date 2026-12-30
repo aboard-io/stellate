@@ -1,0 +1,89 @@
+# SYNTHBOOK IV.17 — 6 OPERATOR FM (1983)
+# Six operators, all sines, as algorithm 5 has them: three pairs, the even one pushing the phase of the odd one. RATIO tunes
+# operator 2, INDEX is how far all three push, FEEDBACK is operator 6 pushing itself, and every envelope is scaled by
+# DECAY. No filter anywhere.
+# @icon studioEast
+# @title 6 Operator FM Bass
+# @about Punchy low fundamental with snappy feedback bite.
+use "east"
+
+track.select track=1
+let r = rack("6 OPERATOR FM BASS")
+style(r, "east")
+let c = module(r, "PANEL")
+let push_all = node(c, "index", "NUMBER", {}, {}, {v: "FM INDEX"})
+let decay = node(c, "decay", "NUMBER", {}, {}, {v: "ENV DEC"})
+set(push_all, "v", 0.5)
+set(decay, "v", 0.55)
+def contour(m, decay, times)
+  let g = node(m, "gate", "GATE", {}, {}, {})
+  let t = node(m, "time", "Cx", {}, {}, {})
+  let e = node(m, "env", "FUNC", {}, {}, {})
+  set(t, "b", times)
+  set(e, "rise", 0.0015)
+  set(e, "shape", -0.6)
+  wire(decay, t, 0)
+  wire(g, e, 0)
+  wire(t, e, 2)
+  return e
+end
+# operator EVEN at RATIO pushing operator ODD; DEEP its push at full index, FAST and LONG their decays, FB its own feedback
+def pair(r, even, odd, ratio, tune, deep, fast, long, fb, push_all, decay)
+  let m = module(r, f"OP {even}")
+  let ph = node(m, "ph", "RAMP", {}, {}, {hz: "RATIO"})
+  set(ph, "hz", ratio)
+  let e = contour(m, decay, fast)
+  let s = node(m, "sin", "SINE", {}, {}, {})
+  if fb
+    let back = node(m, "fb", "GAIN", {}, {}, {amt: "FEEDBACK"})
+    let a = node(m, "in", "ADD", {}, {}, {})
+    set(back, "amt", 0.1)
+    wire(s, back, 0)
+    wire(ph, a, 0)
+    wire(back, a, 1)
+    wire(a, s, 0)
+  else
+    wire(ph, s, 0)
+  end
+  let shaped = node(m, "shaped", "MULT", {}, {}, {})
+  let depth = node(m, "deep", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
+  let by = node(m, "by", "MULT", {}, {}, {})
+  set(depth, "amt", deep)
+  wire(s, shaped, 0)
+  wire(e, shaped, 1)
+  wire(shaped, by, 0)
+  wire(push_all, by, 1)
+  wire(by, depth, 0)
+  let n = module(r, f"OP {odd}")
+  let cp = node(n, "ph", "RAMP", {}, {}, {hz: "RATIO"})
+  set(cp, "hz", tune)
+  let sum = node(n, "in", "ADD", {b: "PHASE"}, {}, {})
+  let cs = node(n, "sin", "SINE", {}, {}, {})
+  let ce = contour(n, decay, long)
+  let out = node(n, "out", "MULT", {}, {out: "OUT"}, {})
+  wire(cp, sum, 0)
+  patch(jack(depth, 0), jack(sum, 1))
+  wire(sum, cs, 0)
+  wire(cs, out, 0)
+  wire(ce, out, 1)
+  return jack(out, 0)
+end
+let one = pair(r, 2, 1, 1, 1, 0.44, 0.14, 0.8, 0, push_all, decay)
+let two = pair(r, 4, 3, 2, 1.0015, 0.36, 0.2, 0.9, 0, push_all, decay)
+row(r)
+let three = pair(r, 6, 5, 1, 0.9985, 0.34, 0.8, 1.8, 1, push_all, decay)
+let mix = mixer4(r, "OUTPUT MIX")
+let env = adsr(r, "KEY", 2, 400, 1)
+let vca = amp(r, "VCA")
+set("key.r", "v", 90)
+patch(one, mix.in1)
+patch(two, mix.in2)
+patch(three, mix.in3)
+patch(mix.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+design.whole id="fm6"
+play(r, 2000)
+patch.value key="gain" value=-1.00
+pattern.length value=16
+note.add notes=[[0, "C2", 2], [3, "C2", 2], [6, "D#2", 2], [8, "F2", 2], [12, "G2", 2], [14, "A#1", 2]]

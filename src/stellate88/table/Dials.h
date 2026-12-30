@@ -326,7 +326,7 @@ struct clav {
         { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
-struct clavinet {
+struct clavkeys {
     enum { SOFT, MEDIUM, TREBLE, BRILLIANT, BOTH, OTHER, MUTE, TIP, YARN, HEARS, KNOCK, LOUD };
     static constexpr Dial LIST[] = {
         { "SOFT", CHOICE, 0.f, 1.f, 100.f },

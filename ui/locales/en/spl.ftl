@@ -50,8 +50,8 @@ learn-a-suspended-fourth = A suspended fourth
 learn-a-to-c-is-a-minor = A to C is a minor third. The name counts letters including both ends.
 learn-a-triad-stacks-a-third-and = A triad stacks a third and another third. Select the major third and
     perfect fifth above the root. They are four and seven half steps away.
-learn-ableton-explore = Ableton · Explore { $name }
-learn-ableton-explore-chords = Ableton · Explore chords
+learn-manual-explore = Explore { $name }
+learn-manual-explore-chords = Explore chords
 learn-accent = Accent
 learn-accent-mark = > Accent
 learn-add-a-major-third-a-perfect = Add a major third, a perfect fifth and the note one half step below

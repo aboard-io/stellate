@@ -1,0 +1,38 @@
+{
+  "id": "table/clavkeys",
+  "shelf": "instruments",
+  "sentence": "An electric clavichord with its lid off: sixty keys, sixty strings, two pickups and a lot of yarn.",
+  "near": { "at": [-12, 73, 4], "wide": 46, "high": 32, "from": -90, "down": 52, "phone": { "wide": 26 } },
+  "chain": {
+    "makes": "A rubber tip under each key, which pins its string to an anvil",
+    "shapes": "The place of the pickup that hears it, four tone switches that add up, and a mute",
+    "stands": "On a harp of iron, with yarn at one end of the strings to stop them"
+  },
+  "play": {
+    "how": "Hold a key and press the pickup switches in turn. Then play short notes, and let go of each before the next.",
+    "range": [36, 72],
+    "riff": [[0, 39, 2], [3, 39, 1], [4, 54, 1], [6, 56, 1], [7, 58, 2], [11, 49, 1], [12, 51, 1], [14, 46, 1]]
+  },
+  "question": "When a key comes up, what do you hear: the string stopping, or another note?",
+  "defines": [
+    { "what": "Two pickups hear one string in two places", "listen": "Turned against each other, what both hear is gone. A thin and hollow rest is left.",
+      "remove": { "set": "BOTH", "to": 0 }, "then": "One of them hears all of it again.",
+      "measure": { "of": "loudness under 300 Hz", "goes": "up" } },
+    { "what": "A mute leans on the strings", "listen": "Further in, every note is shorter, and at last it is only a thud with its note in it.",
+      "remove": { "set": "MUTE", "to": 0 }, "then": "The strings ring as long as the keys are down.",
+      "measure": { "of": "loudness half a second after a key goes down", "goes": "up" } },
+    { "what": "Rubber gets old", "listen": "An old tip is dull when it lands, and holds on when the key has gone up.",
+      "remove": { "set": "TIP", "to": 0 }, "then": "It is hard again, and lets go at once.",
+      "measure": { "of": "loudness above 1000 Hz", "goes": "up" } }
+  ],
+  "strange": [
+    { "name": "Against each other", "why": "The least of the sound, and the part that is heard through a whole band." },
+    { "name": "Fifty years in an attic", "why": "The rubber has gone soft. It is what most of them sound like when they are found." }
+  ],
+  "relatives": [
+    { "id": "table/piano", "why": "Also open to the hand. There a hammer leaves the string. Here the tip stays on it." },
+    { "id": "table/ball", "why": "Drop one on the keys." }
+  ],
+  "history": "It was made in the 1960s for playing old music at home, on the idea of the clavichord. Funk bands found another use for it.",
+  "care": "Change the tips before you change the strings."
+}

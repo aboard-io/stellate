@@ -4,10 +4,10 @@
 //   a model    the engine plays it whole (the walnut, the field case): MODEL { unit: "walnut" }
 //   a track    a drum machine: its kit, its beat and its strips (rack-tracks.js). MODEL { unit: "track", whole: "boom" }. A jack that
 //              strikes each of its drums, and one that gives it, stand in for PITCH and GATE
-//   a patch    it is built of the rack's own parts: MODEL { unit: "rack", whole: "dx7", inner: { nodes, wires }, gain }. Its patch
+//   a patch    it is built of the rack's own parts: MODEL { unit: "rack", whole: "fm6", inner: { nodes, wires }, gain }. Its patch
 //              runs as a program of its own in a slot of its own, so what else is in the rack takes none of its room
 // Every one of them has PITCH (1 is an octave) and GATE, which the engine gives any unit (Graph.cpp, plays). A node of a patch
-// inside is named through its instrument: "dx7>op2.ph" is op2.ph of the module whose nodes start "dx7.". Knobs, lanes, controllers
+// inside is named through its instrument: "fm6>op2.ph" is op2.ph of the module whose nodes start "fm6.". Knobs, lanes, controllers
 // and undo know it by that name. A jack of a patch is a MODEL IN with INTO, the place inside that it moves; it is wired inside only
 // while a cord is in it (jacks, below, which rack-passes.js calls), so an empty jack costs nothing and changes nothing.
 (function () {
@@ -34,7 +34,7 @@ const ALL = [
   machine('boom', 'Boom Machine', 'Boom machine kit', 1200, 748), machine('club', 'Club Machine', 'Club machine kit', 1200, 768),
   machine('mayfly', 'Mayfly', 'Mayfly machine kit', 1200, 868), machine('sideboard', 'Sideboard', 'Sideboard machine kit', 1200, 862), machine('jacquard', 'Jacquard', 'Jacquard machine kit', 1200, 724), machine('glass', 'Looking Glass', 'Glass machine kit', 1200, 862), machine('cascade', 'Cascade', 'Cascade machine kit', 1200, 862),
   { id: 'fieldcase', title: 'Field Case', rack: 'field-case', unit: 'fieldcase', w: 1262, h: 716, rows: 2, own: true, jacks: [], outs: [] },
-  { id: 'walnut', title: 'Walnut', rack: 'model-d', unit: 'walnut', w: 1290, h: 832, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('EMPHASIS', 'emphasis'), port('LEVEL', 'volume'), port('EXT IN', 'in')], outs: [['out', 'OUT'], ['osc3', 'OSC 3']] },
+  { id: 'walnut', title: 'Walnut', rack: 'mono3', unit: 'walnut', w: 1290, h: 832, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('EMPHASIS', 'emphasis'), port('LEVEL', 'volume'), port('EXT IN', 'in')], outs: [['out', 'OUT'], ['osc3', 'OSC 3']] },
   { id: 'quintet', title: 'Quintet', rack: 'quintet', unit: 'quintet', w: 1290, h: 634, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: [...STEREO, ['osc_b', 'OSC B']] },
   { id: 'orrery', title: 'Orrery', rack: 'orrery', unit: 'orrery', w: 1290, h: 886, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('FM', 'fm'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: STEREO },
   { id: 'chandelier', title: 'Chandelier', rack: 'chandelier', unit: 'chandelier', w: 1180, h: 724, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('EMPHASIS', 'emphasis'), port('WHEEL', 'wheel'), port('LEVEL', 'level')], outs: [...STEREO, ['osc3', 'OSC 3']] },
@@ -58,17 +58,17 @@ const ALL = [
   { id: 'machinebuilder', title: 'Machine Builder', rack: 'machine-builder', unit: 'fourthhand', lab: 'builder', alone: 1, w: 1180, h: 772, rows: 2, jacks: [port('CRANK', 'crank'), port('WOOD', 'wood'), port('LEVEL', 'level')], outs: [['pitch', 'TONGUE'], ['gate', 'PLUCK'], ['drum', 'BLOW'], ...STEREO] },
   { id: 'eightyfive', title: 'STELLATE 85', rack: 'stellate-85', unit: 'eightyfive', lab: 's85', alone: 1, w: 1000, h: 880, rows: 2, jacks: [port('LEVEL', 'level')], outs: [['chip', 'CHIP'], ['fm', 'FM'], ['speech', 'SPEECH'], ['drums', 'DRUMS'], ...STEREO] },
   { id: 'sextant', title: 'Sextant', rack: 'sextant', unit: 'sextant', lab: 'sextant', w: 1180, h: 636, rows: 2, jacks: [port('PHASE', 'phase'), port('BRIGHT', 'bright'), port('FEEDBACK', 'feedback'), port('METAL', 'metal'), port('TIME', 'time'), port('WHEEL', 'wheel'), port('LEVEL', 'level')], outs: [['sound', 'OUT'], ...[1, 2, 3, 4, 5, 6].map(k => /** @type {[string, string]} */ (['op' + k, 'OP ' + k]))] },
-  drawn('dx7', '6 Operator FM', 'sb-dx7', [add('BRIGHT', 'panel.index/v', 1.6), add('FEEDBACK', 'op6.fb/amt', .5)]),
-  drawn('cz101', 'Phase Distortion', 'sb-cz101', [add('BRIGHT', 'dcw.amt/amt', 1.1), add('RING', 'ring.mix/x')]),
-  drawn('ppg', 'Wavetable + Filter', 'sb-ppg', [add('WAVE', 'waveposition.at/v', 5), cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),
-  drawn('prophetvs', '4 Corner Vector', 'sb-vector', [cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),
-  drawn('k5', '16 Harmonic Additive', 'sb-additive', []),
-  drawn('juno60', '6 Voice + Chorus', 'sb-juno60', [add('PWM', 'pwm.g/amt', .46), cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),
-  drawn('solina', 'String Ensemble', 'sb-ensemble', []),
-  drawn('system55', '3 Oscillator Modular', 'sb-system55', [cut('904alowpass.cut/b'), add('REGEN', '904alowpass.ladder/res')]),
-  drawn('vcs3', 'Pin Matrix Synth', 'sb-vcs3', [cut('filter.cut/b'), add('RESO', 'filter.ladder/res'), add('ACROSS', 'joystick.x/v'), add('UP', 'joystick.y/v')]),
+  drawn('fm6', '6 Operator FM', 'sb-fm6', [add('BRIGHT', 'panel.index/v', 1.6), add('FEEDBACK', 'op6.fb/amt', .5)]),
+  drawn('phase', 'Phase Distortion', 'sb-phase', [add('BRIGHT', 'dcw.amt/amt', 1.1), add('RING', 'ring.mix/x')]),
+  drawn('wavetable', 'Wavetable + Filter', 'sb-wavetable', [add('WAVE', 'waveposition.at/v', 5), cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),
+  drawn('vector', '4 Corner Vector', 'sb-vector', [cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),
+  drawn('additive', '16 Harmonic Additive', 'sb-additive', []),
+  drawn('chorus6', '6 Voice + Chorus', 'sb-chorus6', [add('PWM', 'pwm.g/amt', .46), cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),
+  drawn('ensemble', 'String Ensemble', 'sb-ensemble', []),
+  drawn('modular3', '3 Oscillator Modular', 'sb-modular3', [cut('904alowpass.cut/b'), add('REGEN', '904alowpass.ladder/res')]),
+  drawn('pinmatrix', 'Pin Matrix Synth', 'sb-pinmatrix', [cut('filter.cut/b'), add('RESO', 'filter.ladder/res'), add('ACROSS', 'joystick.x/v'), add('UP', 'joystick.y/v')]),
   drawn('tonewheel', 'Tonewheel', 'sb-tonewheel', [add('CLICK', 'keyclick.level/amt', 2)]),
-  drawn('mellotron', 'Tape Keyboard', 'sb-mellotron', [cut('head.hz/hz', 'TONE')]),
+  drawn('tapekeys', 'Tape Keyboard', 'sb-tapekeys', [cut('head.hz/hz', 'TONE')]),
   drawn('radiophonic', 'Radiophonic Bench', 'sb-radiophonic', [add('RING', 'ringmodulator.depth/x'), add('SHIFT', 'shifter.by/v', 400)]),
   drawn('ondes', 'Ring and Ribbon', 'sb-ondes', [add('TOUCH', 'touche.press/v'), cut('timbre.cut/b')]),
   drawn('theremin', 'Theremin', 'sb-theremin', [add('VIBRATO', 'vibrato.depth/amt', .12), add('TONE', 'valve.warm/x')]),

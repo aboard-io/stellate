@@ -141,7 +141,7 @@ async function rackOf(i) {
 async function itemPut(t, i) {
   const { add, card: gm, ...w } = i.kind === 'racks' ? await rackOf(i) : await make[i.kind](i);
   return s => {
-    const tr = s.tracks[t], sound = w.host ? { patch: tr.patch, host: w.host } : add && tr.mode === 4 && (tr.clips || []).length ? { clips: tr.clips.concat([{ ...w.clips[0], at: endOf(s, tr.clips) }]) } : w;
+    const tr = s.tracks[t], sound = w.host ? { patch: tr.patch, host: w.host } : add && (tr.clips || []).length ? { clips: tr.clips.concat([{ ...w.clips[0], at: endOf(s, tr.clips) }]) } : w;
     if (!sound.patch) delete sound.patch;
     return { sound, ...(gm ? { card: true } : {}) };
   };

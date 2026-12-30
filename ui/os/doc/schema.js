@@ -541,7 +541,7 @@ function build(M) {
       copier: obj({ size: num(25, 400, 100), contrast: num(0, 100, 30), crooked: num(0, 12, 0.2), wear: num(0, 100, 25), dirt: num(0, 100, 0),
         line: num(400, 9000, 2349), jam: num(0, 100, 0), jamAt: num(0, 100, 50), seed: num(0, 65535, 7) }),
       notice: obj({ early: num(1 / 16, 4, 0.5), damage: num(0, 100, 55), water: num(0, 100, 35), tone: num(0, 100, 50), soft: num(0, 100, 40), level: num(0, 100, 50) }),
-      modelD: any(null), drone: any(null), builder: any(null), west: any(null), visualLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null), yard: any(null) }),
+      mono3: any(null), drone: any(null), builder: any(null), west: any(null), visualLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null), yard: any(null) }),
     midiKnobs: obj({}, { open: true }), // the song's settings that are no track's and follow a MIDI controller, as a track's midiKnobs
     s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)
     fold: nul(any(null)), // what the fold-down did to a song of more tracks than there are (section 22; ui/os/doc/fold.js)
@@ -1014,7 +1014,36 @@ function build(M) {
     }
     return ['tracks','patch','kit','ops','sounds','layers'].some(key => retired(Reflect.get(next,key),getAt(prev,[key])));
   }
-  S.checkOp = (doc, op) => {
+  // A move retains the track objects. A duplicate has a new name and MIDI
+  // channel, but must carry the same instruments, including every alternate.
+  /** @param {unknown} next @param {unknown} prev */
+  function retiredTracks(next,prev) {
+    if (!Array.isArray(next) || !Array.isArray(prev)) return retired(next,prev);
+    return next.some(track => !prev.includes(track) && retired(track,undefined) &&
+      !prev.some(old => ['patch','kit','sounds','layers'].every(k =>
+        root.S88Ops.equal(getAt(track,[k]),getAt(old,[k])))));
+  }
+  /** A sound exchange can only bring back settings already on this track
+   * before the first write of this step. @param {Track} tr @param {Path} path @param {unknown} next */
+  function savedSound(tr,path,next) {
+    if (path.length !== 3) return false;
+    const bank = tr.sounds || [], equal = root.S88Ops.equal;
+    if (path[2] === 'sounds' && Array.isArray(next)) return next.every(sound =>
+      bank.some(s => equal(s,sound)) ||
+      equal(sound,{name:sound.name, patch:tr.patch, kit:tr.mode === 3 ? tr.kit : undefined}));
+    if (path[2] === 'patch') return bank.some(s => s.patch && equal(next,M.patch(root.S88Ops.clone(s.patch))));
+    return path[2] === 'kit' && bank.some(s => s.kit && equal(next,s.kit.map(p => M.patch(root.S88Ops.clone(p)))));
+  }
+  /** @param {unknown} next @param {unknown} prev @returns {boolean} */
+  function losesAudio(next,prev) {
+    if (Array.isArray(prev)) return prev.some((tr,i) => losesAudio(getAt(next,[i]),tr));
+    return ['clips','comps','takes','freeze','bounce'].some(k => {
+      const value = getAt(prev,[k]);
+      return (Array.isArray(value) ? value.length : getAt(value,['media'])) &&
+        !root.S88Ops.equal(value,getAt(next,[k]));
+    });
+  }
+  S.checkOp = (doc, op, start = doc) => {
     /** @type {string[]} */
     const errs = [];
     if (!op || !Array.isArray(op.path)) return ['not an op'];
@@ -1027,8 +1056,21 @@ function build(M) {
       if (at >= 0 || op.path.length<=2 || ['sounds','layers'].includes(String(last)) || ['sounds','layers'].includes(String(op.path.at(-2)))) {
         try {
           const prev=getAt(doc,base), next=getAt(root.S88Ops.apply(doc,op),base);
-          if ((op.path.length || !root.S88Ops.isSoundLoad(op)) && retired(next,prev)) errs.push('Neural and four-operator FM settings are read-only.');
-          if (!root.S88Ops.isSoundLoad(op) && !(at<0 && (op.op==='move' || op.op==='splice' && (!op.n || !op.items?.length))) && swapped(next,prev))
+          const load = root.S88Ops.isSoundLoad(op), track = start.tracks?.[Number(op.path[1])];
+          // A stale track replacement can arrive from a peer without a load
+          // marker. Removing a track or editing clips directly is separate.
+          if (op.op === 'set' && op.path.length && op.path.length <= 2 && losesAudio(next,prev))
+            errs.push(root.S88L10n.t('cmd-track-instrument-clips'));
+          const structural = op.op === 'move' || op.op === 'splice';
+          if (!load || op.path.length) {
+            const changed = structural && op.path.length === 1 ? retiredTracks(next,prev)
+              : structural && last === 'sounds' && Array.isArray(next) && Array.isArray(prev)
+                ? next.some(s => !prev.includes(s) && retired(s,undefined))
+                : retired(next,prev);
+            if (changed && !((load || last === 'sounds') && track && savedSound(track,op.path,next)))
+              errs.push('Neural and four-operator FM settings are read-only.');
+          }
+          if (!load && !(at<0 && (op.op==='move' || op.op==='splice' && (!op.n || !op.items?.length))) && swapped(next,prev))
             errs.push('Replace the sound to change instrument family.');
         } catch { errs.push('Choose a sound on this track first.'); }
       }

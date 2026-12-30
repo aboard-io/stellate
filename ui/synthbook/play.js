@@ -299,8 +299,8 @@ async function opsOf(record, set, song, t) {
   else first = await root.S88SoundKinds.itemOps(t, root.S88Library.get(name));
   if (typeof first === 'function') first = first(song);
   const there = O().applyAll(song, first), done = machine(name) ? turn(there, all, t) : put(there, all, t);
-  // (a dial is a value inside what was just put there: only the track is written once more)
-  return done === there ? first : [...first, O().replaceSound(['tracks', t], done.tracks[t])];
+  // Dials edit only their own settings on the newly loaded track.
+  return first.concat(O().diff(there.tracks[t], done.tracks[t], ['tracks', t]));
 }
 /** the settings a source declares */
 async function settings(name, set = {}) {

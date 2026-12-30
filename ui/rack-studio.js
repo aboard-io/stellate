@@ -556,6 +556,13 @@ function redraw(el) {
   const now = rackNow();
   if (state.data && state.tab === 'eurorack' && !state.only && !(now && now.graph.case)) { state.seen = now && now.entry; const c = cabinetsOf().find(x => x.id === 'eurorack'); el.innerHTML = `<div class="rk-page">${tabsHtml()}${state.status ? `<div class="rk-note" role="status"><span class="${state.bad ? 'is-bad' : ''}">${esc(state.status)}</span></div>` : ''}${CP().start(c ? c.patches : [])}</div>`; bindPage(el); tall(); return; } // (nothing is put in the song until one is chosen)
   if (!now || !state.data) { el.innerHTML = `<div class="rk-page">${tabsHtml()}<div class="rk-empty">${esc(state.status || 'Loading')}</div></div>`; bindPage(el); tall(); return; }
+  const pending = root.S88RoomParts?.rackFaces?.(WH().list(now.graph));
+  if (pending) {
+    state.seen = now.entry;
+    pending.then(() => { if (state.el === el && state.seen === now.entry) draw(); },
+      error => { if (state.el === el) el.textContent = String(error); });
+    return;
+  }
   if (making && (making.track !== state.track || making.design !== now.at?.design)) {
     making = null;
   }

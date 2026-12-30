@@ -667,3 +667,18 @@ test('Theory, Stoats, Room tabletop/stand, Colour/Sound rooms cross-family + 1 U
     }
   }
 });
+
+test('an operator selection cannot discard another family or change a secondary layer', () => {
+  H.reset();
+  seedTrack(1,'analog');
+  const group=D.sampleGroups()[0]?.group;
+  assert.ok(group);
+  const before=JSON.stringify(M.song);
+  for (const op of [0,1]) assert.equal(C.exec('sample.use',{group,op,t:1}),false);
+  assert.equal(JSON.stringify(M.song),before);
+  const mixed=M.patch({ops:[M.op({type:'SAMPLE',sample:0}),M.op({type:'OSC'})]});
+  assert.ok(Doc.dispatch([O.replaceSound(['tracks',1,'patch'],mixed)]));
+  const layered=JSON.stringify(M.song);
+  assert.equal(C.exec('sample.use',{group,op:1,t:1}),false);
+  assert.equal(JSON.stringify(M.song),layered);
+});

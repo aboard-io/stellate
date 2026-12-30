@@ -706,7 +706,7 @@ async function act(x) {
   if (x.do === 'another' && M.song.band?.study) { if (U.room.phase === 'show') U.room.said = 'The same score with a different touch. Listen.'; U.band.seed = U.band.seed % 9999 + 1; await bandSong('ANOTHER'); return; }
   if (x.do === 'example') { // (the band's own song, every part, for MS; then put back by whoever called)
     if (U.room.phase === 'show') U.room.said = 'The band\'s own ' + U.room.genre + ' song. Listen.';
-    A.roomDispatch([window.S88Ops.replaceSound([], withExamples())], { history: false });
+    A.roomDispatch([window.S88Ops.set([], withExamples())], { history: false });
     A.roomExec('section.launch', { k: 0 });
     await wait(Math.max(500, Math.min(12000, +(x.ms || 8000))));
     return;
@@ -715,7 +715,7 @@ async function act(x) {
     const k = String(x.section || ''), part = x.part | 0, m = mineOf(k, part);
     if (U.room.phase === 'show') U.room.said = 'The band\'s ' + (A.band.ROLES[part] || '').toLowerCase() + ' for the ' + k + '. Listen.';
     if (m.ex && m.p >= 0) {
-      A.roomDispatch([window.S88Ops.replaceSound([], withExamples(k, part))], { history: false });
+      A.roomDispatch([window.S88Ops.set([], withExamples(k, part))], { history: false });
     }
     focusPart(k, part); A.roomExec('section.launch', { k: Math.max(0, m.f ? m.f.k : 0) }); return;
   }
@@ -1086,7 +1086,7 @@ async function goStep(k) {
   }
   save();
 }
-/** the room's part shown and played on its surface: a track of spec.parts, the 808 or a voice with its own rack @param {number} t */
+/** the room's part shown and played on its surface: a track of spec.parts, the drum machine or a voice with its own rack @param {number} t */
 function setPart(t) {
   if (!spec || !M.song.tracks[t]) return;
   if (U.room.track !== t) U.room.sel = -1;

@@ -1557,13 +1557,13 @@
    "verdict": "unknown"
   },
   {
-   "id": "key-pianet",
+   "id": "key-pluckreed",
    "group": "Keys and bars",
-   "name": "pianet",
+   "name": "Plucked reed piano",
    "learned": "Mode ratios, losses and excitation. ",
    "tool": "tools/fit/struck/fit.py and tables.py",
    "output": [
-    "tools/fit/struck/fitted/pianet.json",
+    "tools/fit/struck/fitted/pluckreed.json",
     "src/stellate88/StruckKeysTables.inc"
    ],
    "sources": [
@@ -2105,13 +2105,13 @@
    "verdict": "clean"
   },
   {
-   "id": "pluck-dobro",
+   "id": "pluck-resonator",
    "group": "Plucked strings",
-   "name": "Plucked dobro",
+   "name": "Resonator guitar",
    "learned": "Calculated string stiffness, a designed cone and steel guitar losses with other parameters from banjo.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
-    "tools/pluck/fitted/dobro.json",
+    "tools/pluck/fitted/resonator.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
@@ -2119,7 +2119,7 @@
     "martin"
    ],
    "evidence": [
-    "tools/pluck/fitted/dobro.json:1",
+    "tools/pluck/fitted/resonator.json:1",
     "tools/pluck/derive.py:84"
    ],
    "verdict": "clean"

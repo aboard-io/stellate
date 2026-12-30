@@ -2,7 +2,7 @@
   "id": "synth/modular/pin-matrix",
   "title": "Pin matrix synth",
   "sentence": "Three oscillators in an L of wood, and a board of pins in place of cables.",
-  "sound": "page:vcs3",
+  "sound": "page:pinmatrix",
   "chain": {
     "makes": "Three oscillators, the third far from the other two.",
     "shapes": "A ring modulator, and a filter that is not quite steady. Pins say what goes where.",

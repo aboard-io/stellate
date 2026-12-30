@@ -1,5 +1,5 @@
 // THE CONTROLS PANEL (docs/CONTROLS.md): a control surface in the browser, to try the menu tree without a device. It stands
-// where an Ableton Move or a box of knobs would: it draws a view (ui/os/core/control-surface.js), and each touch, turn, press
+// where a portable controller or a box of knobs would: it draws a view (ui/os/core/control-surface.js), and each touch, turn, press
 // and page is an intent, which is a command. It knows nothing of the song. The small screen's dots are ui/controls-screen.js.
 //
 // For eyes that see little, or not at all: each knob is a slider that says its place, name and value; the steps and pads are

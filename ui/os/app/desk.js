@@ -372,7 +372,7 @@ C.defs('mix', [
     when: c => buses(c.s).length + 3 <= M.MAX_BUSES, whyNot: () => 'A song has ' + M.MAX_BUSES + ' buses at most',
     run: c => { const n = buses(c.s).length;
       return [O.set(['buses'], buses(c.s).concat([busOf('Drums', 85, 'LIMITLAB', 38), busOf('Bass', 85, 'FUZZLAB', 22), busOf('Music', 85, 'MODLAB', 18)]))]
-        .concat(c.s.tracks.map((tr, t) => O.set(['tracks', t, 'out'], n + (tr.mode === 3 ? 1 : t === 1 && /BASS|SUB|UPRIGHT|303|ACID/i.test(tr.name || '') ? 2 : 3)))); } },
+        .concat(c.s.tracks.map((tr, t) => O.set(['tracks', t, 'out'], n + (tr.mode === 3 ? 1 : t === 1 && /BASS|SUB|UPRIGHT|ACID/i.test(tr.name || '') ? 2 : 3)))); } },
   { id: 'bus.drums', args: { t: 'int?' }, writes: ['buses', 'tracks.*.out'], label: 'A BUS FOR THE DRUMS', short: 'DRUM BUS', icon: 'mixRoute',
     when: (c, a) => (a.t == null ? looseDrums(c.s).length > 0 : looseDrums(c.s).includes(a.t)) && (drumBus(c.s) >= 0 || buses(c.s).length < M.MAX_BUSES), whyNot: (c, a) => looseDrums(c.s).length && drumBus(c.s) < 0 ? M.MAX_BUSES + ' buses at most' : a.t != null && isDrum(c.s.tracks[a.t]) ? 'These drums have a bus' : 'No drums without a bus',
     tip: 'Send the drums that have no bus to one of their own, with a compressor on it', gen: () => ({}), needs: c => looseDrums(c.s).length || c.s.tracks.some(tr => tr.mode === 3) ? null : ['track.add', { mode: 3 }],

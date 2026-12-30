@@ -13,7 +13,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium, root, serve } from '../tests/browser/site.mjs';
 
-const INSTRUMENTS = ['piano', 'trombone', 'clarinet', 'cello', 'guitar', 'snare', 'marimba', 'clavinet'];
+const INSTRUMENTS = ['piano', 'trombone', 'clarinet', 'cello', 'guitar', 'snare', 'marimba', 'clavkeys'];
 const args = process.argv.slice(2), cost = args.includes('--cost'), json = k => (process.env[k] ? JSON.parse(process.env[k]) : null);
 const kinds = args.filter(a => a[0] !== '-'), list = kinds.length ? kinds : args.includes('--all') || cost ? INSTRUMENTS : [], ui = resolve(process.env.UI || join(root, 'ui')), out = resolve(process.env.OUT || join(root, 'build/look'));
 const SIZES = [['desk', 1440, 900, 1], ['phone', 390, 844, 2]].filter(q => !process.env.SIZE || process.env.SIZE === q[0]), WHERE = (process.env.WHERE || 'near,all').split(',');

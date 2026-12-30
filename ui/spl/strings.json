@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10791,
+ "count": 10794,
  "strings": [
   {
    "id": "001698d357",
@@ -803,7 +803,7 @@
    "id": "02a9c09b91",
    "text": "Noise and pulse pinned into a snapping trapezoid hit.",
    "at": [
-    "racks/sb-vcs3-perc:8 @about"
+    "racks/sb-pinmatrix-perc:8 @about"
    ],
    "max": 180
   },
@@ -1113,7 +1113,7 @@
    "id": "03cced3641",
    "text": "3 Oscillator Modular Lead",
    "at": [
-    "racks/sb-system55-lead:5 @title"
+    "racks/sb-modular3-lead:5 @title"
    ],
    "max": 40
   },
@@ -1273,7 +1273,7 @@
    "id": "044e709e22",
    "text": "3 Oscillator Modular Bass",
    "at": [
-    "racks/sb-system55-bass:5 @title"
+    "racks/sb-modular3-bass:5 @title"
    ],
    "max": 40
   },
@@ -2554,7 +2554,7 @@
    "id": "08d1513146",
    "text": "Phase Distortion Organ",
    "at": [
-    "racks/sb-cz101-organ:6 @title"
+    "racks/sb-phase-organ:6 @title"
    ],
    "max": 40
   },
@@ -2683,7 +2683,7 @@
    "id": "09496ceaba",
    "text": "3 Oscillator Mono Flute",
    "at": [
-    "racks/model-d-hollow-flute:5 @title"
+    "racks/mono3-hollow-flute:5 @title"
    ],
    "max": 40
   },
@@ -2994,7 +2994,7 @@
    "id": "0a3c0daa1e",
    "text": "Crisp woody table slice suited to rhythmic chords.",
    "at": [
-    "racks/sb-ppg-reed-keys:6 @about"
+    "racks/sb-wavetable-reed-keys:6 @about"
    ],
    "max": 180
   },
@@ -3838,7 +3838,7 @@
    "id": "0cf83978a9",
    "text": "Woody fourth-harmonic ping with very short operator decay.",
    "at": [
-    "racks/sb-dx7-marimba:7 @about"
+    "racks/sb-fm6-marimba:7 @about"
    ],
    "max": 180
   },
@@ -4021,7 +4021,7 @@
    "id": "0d8ee7e2b6",
    "text": "Three detuned saws with feedback overload and smooth glide.",
    "at": [
-    "racks/model-d-screaming-lead:6 @about"
+    "racks/mono3-screaming-lead:6 @about"
    ],
    "max": 180
   },
@@ -4392,7 +4392,7 @@
    "id": "0e948d432b",
    "text": "3 Oscillator Modular Brass",
    "at": [
-    "racks/sb-system55-brass:5 @title"
+    "racks/sb-modular3-brass:5 @title"
    ],
    "max": 40
   },
@@ -5310,7 +5310,7 @@
    "id": "1137ad7372",
    "text": "6 Operator FM Tine Keys",
    "at": [
-    "racks/sb-dx7-ep:6 @title"
+    "racks/sb-fm6-ep:6 @title"
    ],
    "max": 40
   },
@@ -5370,7 +5370,7 @@
    "id": "117ac9a4a7",
    "text": "Tape Keyboard Strings",
    "at": [
-    "racks/sb-mellotron-strings:6 @title"
+    "racks/sb-tapekeys-strings:6 @title"
    ],
    "max": 40
   },
@@ -6092,7 +6092,7 @@
    "id": "14096f7645",
    "text": "Phase Distortion Glass",
    "at": [
-    "racks/sb-cz101-glass:6 @title"
+    "racks/sb-phase-glass:6 @title"
    ],
    "max": 40
   },
@@ -6121,7 +6121,7 @@
    "id": "14235db8e9",
    "text": "Deep pulse width shimmer with a slow enveloping chorus.",
    "at": [
-    "racks/sb-juno60-pad:7 @about"
+    "racks/sb-chorus6-pad:7 @about"
    ],
    "max": 180
   },
@@ -6216,7 +6216,7 @@
    "id": "147d619220",
    "text": "Eight seconds of tape a key: flute, strings and choir.",
    "at": [
-    "racks/sb-mellotron:7 @about"
+    "racks/sb-tapekeys:7 @about"
    ],
    "max": 180
   },
@@ -6608,7 +6608,7 @@
    "id": "15ca863dcd",
    "text": "One oscillator that never drifts, through a four-pole filter and a stereo chorus.",
    "at": [
-    "racks/sb-juno60:7 @about"
+    "racks/sb-chorus6:7 @about"
    ],
    "max": 180
   },
@@ -6859,7 +6859,7 @@
    "id": "16b5ae08d9",
    "text": "6 Voice + Chorus Brass",
    "at": [
-    "racks/sb-juno60-brass:6 @title"
+    "racks/sb-chorus6-brass:6 @title"
    ],
    "max": 40
   },
@@ -7571,7 +7571,7 @@
    "id": "192dd5e0e6",
    "text": "Tape Keyboard Slow Ghost",
    "at": [
-    "racks/sb-mellotron-slow-ghost:6 @title"
+    "racks/sb-tapekeys-slow-ghost:6 @title"
    ],
    "max": 40
   },
@@ -8284,7 +8284,7 @@
    "id": "1b8dfe7d36",
    "text": "Worn capstan running slow under a dark muffled tape head.",
    "at": [
-    "racks/sb-mellotron-slow-ghost:7 @about"
+    "racks/sb-tapekeys-slow-ghost:7 @about"
    ],
    "max": 180
   },
@@ -9155,7 +9155,7 @@
    "id": "1e0fab8334",
    "text": "3 Oscillator Mono",
    "at": [
-    "racks/model-d:5 @title"
+    "racks/mono3:5 @title"
    ],
    "max": 40
   },
@@ -9226,7 +9226,7 @@
    "id": "1e3386d96e",
    "text": "6 Operator FM",
    "at": [
-    "racks/sb-dx7:6 @title"
+    "racks/sb-fm6:6 @title"
    ],
    "max": 40
   },
@@ -9284,6 +9284,14 @@
    "max": 180
   },
   {
+   "id": "1e562db550",
+   "text": "Field Case Robot",
+   "at": [
+    "racks/field-case-robot:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1e5b45918b",
    "text": "E E7 Am E C E7 Am E",
    "at": [
@@ -9315,7 +9323,7 @@
    "id": "1e68f832b0",
    "text": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop.",
    "at": [
-    "racks/model-d:6 @about"
+    "racks/mono3:6 @about"
    ],
    "max": 180
   },
@@ -10473,7 +10481,7 @@
    "id": "220a2b0c30",
    "text": "Radiophonic Bench Ring Voice",
    "at": [
-    "racks/sb-radiophonic-dalek:6 @title"
+    "racks/sb-radiophonic-ring-voice:6 @title"
    ],
    "max": 40
   },
@@ -10842,7 +10850,7 @@
    "id": "236da5683c",
    "text": "6 Operator FM Bell",
    "at": [
-    "racks/sb-dx7-bell:6 @title"
+    "racks/sb-fm6-bell:6 @title"
    ],
    "max": 40
   },
@@ -11210,7 +11218,7 @@
    "id": "2486adf5ee",
    "text": "Wavetable + Filter Sweep Bass",
    "at": [
-    "racks/sb-ppg-sweep-bass:5 @title"
+    "racks/sb-wavetable-sweep-bass:5 @title"
    ],
    "max": 40
   },
@@ -13053,7 +13061,7 @@
    "id": "2a2b2e0ad6",
    "text": "Fifth-tuned twin saws biting open through a bright contour.",
    "at": [
-    "racks/model-d-brass-stab:6 @about"
+    "racks/mono3-brass-stab:6 @about"
    ],
    "max": 180
   },
@@ -14080,7 +14088,7 @@
    "id": "2d5d9a5666",
    "text": "Sub-octave square driving a short tight analog pluck.",
    "at": [
-    "racks/sb-juno60-sub-bass:7 @about"
+    "racks/sb-chorus6-sub-bass:7 @about"
    ],
    "max": 180
   },
@@ -14252,6 +14260,13 @@
    "text": "Where the rack stands in its cube, as three voltages, 0 to 1. The point is moved on the Cube page, by a path, a lane or an",
    "at": [
     "libraries/euro-cube:6 @module about"
+   ]
+  },
+  {
+   "id": "2deb1bb434",
+   "text": "BOOM",
+   "at": [
+    "studios/acid:13 part(label)"
    ]
   },
   {
@@ -15394,7 +15409,7 @@
    "id": "30ac4a5631",
    "text": "Saw-forward brass swell riding a fast filter contour.",
    "at": [
-    "racks/sb-juno60-brass:7 @about"
+    "racks/sb-chorus6-brass:7 @about"
    ],
    "max": 180
   },
@@ -16037,7 +16052,7 @@
    "id": "3308f448f4",
    "text": "High modulator ratio for bright glassy electric piano tines.",
    "at": [
-    "racks/sb-dx7-ep:7 @about"
+    "racks/sb-fm6-ep:7 @about"
    ],
    "max": 180
   },
@@ -16182,7 +16197,7 @@
    "id": "33543d0769",
    "text": "Phase Distortion",
    "at": [
-    "racks/sb-cz101:6 @title"
+    "racks/sb-phase:6 @title"
    ],
    "max": 40
   },
@@ -16268,7 +16283,7 @@
    "id": "33a53b6a67",
    "text": "Six sines in three pairs, one of each pair bending the other.",
    "at": [
-    "racks/sb-dx7:7 @about"
+    "racks/sb-fm6:7 @about"
    ],
    "max": 180
   },
@@ -16964,7 +16979,7 @@
    "id": "35bf2af744",
    "text": "Pin Matrix Synth Perc",
    "at": [
-    "racks/sb-vcs3-perc:7 @title"
+    "racks/sb-pinmatrix-perc:7 @title"
    ],
    "max": 40
   },
@@ -17581,7 +17596,7 @@
    "id": "37dc1a6dd9",
    "text": "Tape Keyboard Full Tape",
    "at": [
-    "racks/sb-mellotron-full-tape:6 @title"
+    "racks/sb-tapekeys-full-tape:6 @title"
    ],
    "max": 40
   },
@@ -17845,7 +17860,7 @@
    "id": "38870034ee",
    "text": "Tight detuned saws driving a punchy low ladder filter.",
    "at": [
-    "racks/sb-system55-bass:6 @about"
+    "racks/sb-modular3-bass:6 @about"
    ],
    "max": 180
   },
@@ -17900,7 +17915,7 @@
    "id": "389bb1fee4",
    "text": "Wavetable + Filter",
    "at": [
-    "racks/sb-ppg:5 @title"
+    "racks/sb-wavetable:5 @title"
    ],
    "max": 40
   },
@@ -19617,7 +19632,7 @@
    "id": "3d2f720196",
    "text": "Single pure triangle with soft pink breath noise.",
    "at": [
-    "racks/model-d-hollow-flute:6 @about"
+    "racks/mono3-hollow-flute:6 @about"
    ],
    "max": 180
   },
@@ -20021,7 +20036,7 @@
    "id": "3ec1758a2e",
    "text": "Tape Keyboard Flute Strings",
    "at": [
-    "racks/sb-mellotron-flute-strings:6 @title"
+    "racks/sb-tapekeys-flute-strings:6 @title"
    ],
    "max": 40
   },
@@ -21268,7 +21283,7 @@
    "id": "42c74f8725",
    "text": "Pin Matrix Synth Sci-Fi",
    "at": [
-    "racks/sb-vcs3-sci-fi:7 @title"
+    "racks/sb-pinmatrix-sci-fi:7 @title"
    ],
    "max": 40
   },
@@ -27111,7 +27126,7 @@
    "id": "5580e6645f",
    "text": "Fast snapping contour over a tight resonant low-pass.",
    "at": [
-    "racks/sb-system55-pluck:6 @about"
+    "racks/sb-modular3-pluck:6 @about"
    ],
    "max": 180
   },
@@ -27223,7 +27238,7 @@
    "id": "55d912aaf5",
    "text": "3 Oscillator Mono Brass Stab",
    "at": [
-    "racks/model-d-brass-stab:5 @title"
+    "racks/mono3-brass-stab:5 @title"
    ],
    "max": 40
   },
@@ -27290,7 +27305,7 @@
    "id": "5620c2a141",
    "text": "Low oscillator pinned into both audio pitches for sweeping alarms.",
    "at": [
-    "racks/sb-vcs3-siren:8 @about"
+    "racks/sb-pinmatrix-siren:8 @about"
    ],
    "max": 180
   },
@@ -27731,7 +27746,7 @@
    "id": "5796b36d11",
    "text": "Airy slow chorus swell opening across wide fifths.",
    "at": [
-    "racks/sb-juno60-strings:7 @about"
+    "racks/sb-chorus6-strings:7 @about"
    ],
    "max": 180
   },
@@ -28884,7 +28899,7 @@
    "id": "5b55b9701f",
    "text": "Three oscillators, the ladder filter and a contour, stepped by the 960.",
    "at": [
-    "racks/sb-system55:6 @about"
+    "racks/sb-modular3:6 @about"
    ],
    "max": 180
   },
@@ -29050,7 +29065,7 @@
    "id": "5bab90c44a",
    "text": "Three oscillators stacked through a slow heavy trapezoid bed.",
    "at": [
-    "racks/sb-vcs3-drone:8 @about"
+    "racks/sb-pinmatrix-drone:8 @about"
    ],
    "max": 180
   },
@@ -30664,7 +30679,7 @@
    "id": "609c539ddf",
    "text": "Envelope throwing the table sharply across a tight bass pluck.",
    "at": [
-    "racks/sb-ppg-sweep-bass:6 @about"
+    "racks/sb-wavetable-sweep-bass:6 @about"
    ],
    "max": 180
   },
@@ -32095,7 +32110,7 @@
    "id": "64b29cd7f2",
    "text": "3 Oscillator Modular",
    "at": [
-    "racks/sb-system55:5 @title"
+    "racks/sb-modular3:5 @title"
    ],
    "max": 40
   },
@@ -32403,7 +32418,7 @@
    "id": "657be09f92",
    "text": "Phase Distortion Bell",
    "at": [
-    "racks/sb-cz101-bell:6 @title"
+    "racks/sb-phase-bell:6 @title"
    ],
    "max": 40
   },
@@ -33522,7 +33537,7 @@
    "id": "692ff553ef",
    "text": "Steady bent sawtooth wave held flat from attack to release.",
    "at": [
-    "racks/sb-cz101-organ:7 @about"
+    "racks/sb-phase-organ:7 @about"
    ],
    "max": 180
   },
@@ -33619,7 +33634,7 @@
    "id": "695fa6c5f1",
    "text": "Deep 16-foot triangles and square through a tight ladder.",
    "at": [
-    "racks/model-d-sub-bass:6 @about"
+    "racks/mono3-sub-bass:6 @about"
    ],
    "max": 180
   },
@@ -33974,7 +33989,7 @@
    "id": "6a7c751168",
    "text": "Pin Matrix Synth Siren",
    "at": [
-    "racks/sb-vcs3-siren:7 @title"
+    "racks/sb-pinmatrix-siren:7 @title"
    ],
    "max": 40
   },
@@ -34020,7 +34035,7 @@
    "id": "6aa342307e",
    "text": "Full phase bend opening with a smooth horn-like attack.",
    "at": [
-    "racks/sb-cz101-brass:7 @about"
+    "racks/sb-phase-brass:7 @about"
    ],
    "max": 180
   },
@@ -34662,7 +34677,7 @@
    "id": "6cc8d76946",
    "text": "3 Oscillator Modular Pluck",
    "at": [
-    "racks/sb-system55-pluck:5 @title"
+    "racks/sb-modular3-pluck:5 @title"
    ],
    "max": 40
   },
@@ -35901,7 +35916,7 @@
    "id": "7084445750",
    "text": "Pin Matrix Synth",
    "at": [
-    "racks/sb-vcs3:7 @title"
+    "racks/sb-pinmatrix:7 @title"
    ],
    "max": 40
   },
@@ -36306,7 +36321,7 @@
    "id": "71a4444121",
    "text": "Warm middle wavetable with slow LFO breath sweep.",
    "at": [
-    "racks/sb-ppg-choir:6 @about"
+    "racks/sb-wavetable-choir:6 @about"
    ],
    "max": 180
   },
@@ -36762,13 +36777,6 @@
    "text": "PERFORMANCE & CHIP",
    "at": [
     "studios/synth-drop-lab:23 panel_col(title)"
-   ]
-  },
-  {
-   "id": "731a37a577",
-   "text": "Press Show me for Bass in the middle part. Press Make unique (on a phone it is in the menu of the length). Press the bass note, then Remove.",
-   "at": [
-    "tutorials/drop:51 map:ask"
    ]
   },
   {
@@ -38165,7 +38173,7 @@
    "id": "779615d013",
    "text": "3 Oscillator Modular Drone",
    "at": [
-    "racks/sb-system55-drone:5 @title"
+    "racks/sb-modular3-drone:5 @title"
    ],
    "max": 40
   },
@@ -38827,7 +38835,7 @@
    "id": "79c7d5b6dc",
    "text": "Tape Keyboard",
    "at": [
-    "racks/sb-mellotron:6 @title"
+    "racks/sb-tapekeys:6 @title"
    ],
    "max": 40
   },
@@ -39236,7 +39244,7 @@
    "id": "7b5da3b205",
    "text": "All three tape tracks stacked with extra capstan flutter.",
    "at": [
-    "racks/sb-mellotron-full-tape:7 @about"
+    "racks/sb-tapekeys-full-tape:7 @about"
    ],
    "max": 180
   },
@@ -39666,7 +39674,7 @@
    "id": "7cce58a5fe",
    "text": "6 Voice + Chorus",
    "at": [
-    "racks/sb-juno60:6 @title"
+    "racks/sb-chorus6:6 @title"
    ],
    "max": 40
   },
@@ -39844,7 +39852,7 @@
    "id": "7d43f421c2",
    "text": "6 Voice + Chorus Strings",
    "at": [
-    "racks/sb-juno60-strings:6 @title"
+    "racks/sb-chorus6-strings:6 @title"
    ],
    "max": 40
   },
@@ -39983,7 +39991,7 @@
    "id": "7d968dad81",
    "text": "Track C choir tape solo through a softened tape head.",
    "at": [
-    "racks/sb-mellotron-choir:7 @about"
+    "racks/sb-tapekeys-choir:7 @about"
    ],
    "max": 180
   },
@@ -40488,7 +40496,7 @@
    "id": "7f1e0374da",
    "text": "3 Oscillator Mono Funk Bass",
    "at": [
-    "racks/model-d-funk-bass:5 @title"
+    "racks/mono3-funk-bass:5 @title"
    ],
    "max": 40
   },
@@ -41104,7 +41112,7 @@
    "id": "8167418100",
    "text": "6 Operator FM Marimba",
    "at": [
-    "racks/sb-dx7-marimba:6 @title"
+    "racks/sb-fm6-marimba:6 @title"
    ],
    "max": 40
   },
@@ -42866,7 +42874,7 @@
    "id": "87865fe77e",
    "text": "A digital wavetable scanned by an LFO and an envelope, into an analog filter.",
    "at": [
-    "racks/sb-ppg:6 @about"
+    "racks/sb-wavetable:6 @about"
    ],
    "max": 180
   },
@@ -44344,7 +44352,7 @@
    "id": "8c1ec79f3a",
    "text": "Ring modulation routed straight out beside a dark filtered voice.",
    "at": [
-    "racks/sb-vcs3-bells:8 @about"
+    "racks/sb-pinmatrix-bells:8 @about"
    ],
    "max": 180
   },
@@ -44813,7 +44821,7 @@
    "id": "8d753d888e",
    "text": "Punchy resonant saw line with a crisp noise transient.",
    "at": [
-    "racks/model-d-funk-bass:6 @about"
+    "racks/mono3-funk-bass:6 @about"
    ],
    "max": 180
   },
@@ -45233,7 +45241,7 @@
    "id": "8ec8f210ca",
    "text": "6 Operator FM Bass",
    "at": [
-    "racks/sb-dx7-bass:6 @title"
+    "racks/sb-fm6-bass:6 @title"
    ],
    "max": 40
   },
@@ -46271,6 +46279,13 @@
    "max": 14
   },
   {
+   "id": "9214d6c71c",
+   "text": "ACID B",
+   "at": [
+    "studios/acid:13 part(label)"
+   ]
+  },
+  {
    "id": "92164af430",
    "text": "fitted-lab-pair-panel-voicing",
    "at": [
@@ -46704,7 +46719,7 @@
    "id": "935e53ec74",
    "text": "Wavetable + Filter Glass Bell",
    "at": [
-    "racks/sb-ppg-glass-bell:5 @title"
+    "racks/sb-wavetable-glass-bell:5 @title"
    ],
    "max": 40
   },
@@ -49084,7 +49099,7 @@
    "id": "9a6ea94cbd",
    "text": "Three-oscillator bloom swelling open through the ladder.",
    "at": [
-    "racks/sb-system55-brass:6 @about"
+    "racks/sb-modular3-brass:6 @about"
    ],
    "max": 180
   },
@@ -49250,7 +49265,7 @@
    "id": "9ad175b785",
    "text": "Rich feedback-heavy index driving bright brassy chords.",
    "at": [
-    "racks/sb-dx7-brass:7 @about"
+    "racks/sb-fm6-brass:7 @about"
    ],
    "max": 180
   },
@@ -49345,7 +49360,7 @@
    "id": "9b0203980b",
    "text": "3 Oscillator Mono Sub Bass",
    "at": [
-    "racks/model-d-sub-bass:5 @title"
+    "racks/mono3-sub-bass:5 @title"
    ],
    "max": 40
   },
@@ -49940,6 +49955,13 @@
    ]
   },
   {
+   "id": "9d1b1ed165",
+   "text": "Press Show me for Bass in the middle part. Press Make unique (on a phone it is in the menu of the length). Select the bass note. Press Backspace on a keyboard or tap Remove on a touch screen.",
+   "at": [
+    "tutorials/drop:51 map:ask"
+   ]
+  },
+  {
    "id": "9d2ba4a62f",
    "text": "One rule for the hand and one for the ear: move one place, repeat nothing.",
    "at": [
@@ -50096,7 +50118,7 @@
    "id": "9d86290c28",
    "text": "Tape Keyboard Choir",
    "at": [
-    "racks/sb-mellotron-choir:6 @title"
+    "racks/sb-tapekeys-choir:6 @title"
    ],
    "max": 40
   },
@@ -50828,7 +50850,7 @@
    "id": "a01a442010",
    "text": "Gentle phase bend with ring shimmer and a slow release.",
    "at": [
-    "racks/sb-cz101-glass:7 @about"
+    "racks/sb-phase-glass:7 @about"
    ],
    "max": 180
   },
@@ -52905,7 +52927,7 @@
    "id": "a6907b2631",
    "text": "Resonant three-oscillator stack tuned wide for bold lines.",
    "at": [
-    "racks/sb-system55-lead:6 @about"
+    "racks/sb-modular3-lead:6 @about"
    ],
    "max": 180
   },
@@ -53117,7 +53139,7 @@
    "id": "a738c635d6",
    "text": "6 Voice + Chorus Sub Bass",
    "at": [
-    "racks/sb-juno60-sub-bass:6 @title"
+    "racks/sb-chorus6-sub-bass:6 @title"
    ],
    "max": 40
   },
@@ -54221,7 +54243,7 @@
    "id": "aa8afdf920",
    "text": "3 Oscillator Mono Lead",
    "at": [
-    "racks/model-d-screaming-lead:5 @title"
+    "racks/mono3-screaming-lead:5 @title"
    ],
    "max": 40
   },
@@ -54838,7 +54860,7 @@
    "id": "accd90576a",
    "text": "Inharmonic ratios ringing hard and long with crisp FM sparkle.",
    "at": [
-    "racks/sb-dx7-bell:7 @about"
+    "racks/sb-fm6-bell:7 @about"
    ],
    "max": 180
   },
@@ -55418,7 +55440,7 @@
    "id": "aea08399fc",
    "text": "Track B string tape solo with gentle capstan wander.",
    "at": [
-    "racks/sb-mellotron-strings:7 @about"
+    "racks/sb-tapekeys-strings:7 @about"
    ],
    "max": 180
   },
@@ -57453,7 +57475,7 @@
    "id": "b5716ff1b8",
    "text": "Ring modulator pinned straight to the filter while osc 3 bends pitch.",
    "at": [
-    "racks/sb-vcs3-sci-fi:8 @about"
+    "racks/sb-pinmatrix-sci-fi:8 @about"
    ],
    "max": 180
   },
@@ -58915,7 +58937,7 @@
    "id": "b9f7801b59",
    "text": "Pin Matrix Synth Bells",
    "at": [
-    "racks/sb-vcs3-bells:7 @title"
+    "racks/sb-pinmatrix-bells:7 @title"
    ],
    "max": 40
   },
@@ -59491,7 +59513,7 @@
    "id": "bb8d55722b",
    "text": "6 Voice + Chorus Pad",
    "at": [
-    "racks/sb-juno60-pad:6 @title"
+    "racks/sb-chorus6-pad:6 @title"
    ],
    "max": 40
   },
@@ -59714,14 +59736,6 @@
    "at": [
     "studios/voices-georgia:16 writing(recap)"
    ]
-  },
-  {
-   "id": "bc2d71878e",
-   "text": "Field Case Droid",
-   "at": [
-    "racks/field-case-droid:4 @title"
-   ],
-   "max": 40
   },
   {
    "id": "bc2db06f6f",
@@ -60010,7 +60024,7 @@
    "id": "bcfe69a0fb",
    "text": "Phase Distortion Brass",
    "at": [
-    "racks/sb-cz101-brass:6 @title"
+    "racks/sb-phase-brass:6 @title"
    ],
    "max": 40
   },
@@ -66324,7 +66338,7 @@
    "id": "d0af83a532",
    "text": "A cosine read by a bent clock, two lines of it.",
    "at": [
-    "racks/sb-cz101:7 @about"
+    "racks/sb-phase:7 @about"
    ],
    "max": 180
   },
@@ -66412,7 +66426,7 @@
    "id": "d10607280c",
    "text": "Slow heavy sub cluster rolling through a dark ladder.",
    "at": [
-    "racks/sb-system55-drone:6 @about"
+    "racks/sb-modular3-drone:6 @about"
    ],
    "max": 180
   },
@@ -66606,6 +66620,13 @@
    "text": "Dm A Dm Gm A F A7 Bb Gm A Dm A Dm Gm A F A7 Bb E A Dm",
    "at": [
     "scores/schumann-op68-09:15 map:text"
+   ]
+  },
+  {
+   "id": "d1cf4b184e",
+   "text": "ACID A",
+   "at": [
+    "studios/acid:13 part(label)"
    ]
   },
   {
@@ -67736,7 +67757,7 @@
    "id": "d574aeabfa",
    "text": "Full ring multiplication with low modulator and bright frequency shift.",
    "at": [
-    "racks/sb-radiophonic-dalek:7 @about"
+    "racks/sb-radiophonic-ring-voice:7 @about"
    ],
    "max": 180
   },
@@ -68649,7 +68670,7 @@
    "id": "d87bbdc015",
    "text": "6 Operator FM Brass",
    "at": [
-    "racks/sb-dx7-brass:6 @title"
+    "racks/sb-fm6-brass:6 @title"
    ],
    "max": 40
   },
@@ -70256,7 +70277,7 @@
    "id": "dd74d111a8",
    "text": "Bright icy top wave drifting slowly with a long release.",
    "at": [
-    "racks/sb-ppg-metal-pad:6 @about"
+    "racks/sb-wavetable-metal-pad:6 @about"
    ],
    "max": 180
   },
@@ -70300,7 +70321,7 @@
    "id": "dda88efd5b",
    "text": "Crisp short chorus arpeggio with zero sustain.",
    "at": [
-    "racks/sb-juno60-pluck:7 @about"
+    "racks/sb-chorus6-pluck:7 @about"
    ],
    "max": 180
   },
@@ -70423,7 +70444,7 @@
    "id": "de3a4d3184",
    "text": "Two lines tuned a fifth apart and ring-multiplied together.",
    "at": [
-    "racks/sb-cz101-bell:7 @about"
+    "racks/sb-phase-bell:7 @about"
    ],
    "max": 180
   },
@@ -71586,7 +71607,7 @@
    "id": "e1c5a43046",
    "text": "Punchy low fundamental with snappy feedback bite.",
    "at": [
-    "racks/sb-dx7-bass:7 @about"
+    "racks/sb-fm6-bass:7 @about"
    ],
    "max": 180
   },
@@ -71932,7 +71953,7 @@
    "id": "e2ffe067eb",
    "text": "Upper harmonic slice chiming through an open analog filter.",
    "at": [
-    "racks/sb-ppg-glass-bell:6 @about"
+    "racks/sb-wavetable-glass-bell:6 @about"
    ],
    "max": 180
   },
@@ -72023,7 +72044,7 @@
    "id": "e34488f97f",
    "text": "Wavetable + Filter Reed Keys",
    "at": [
-    "racks/sb-ppg-reed-keys:5 @title"
+    "racks/sb-wavetable-reed-keys:5 @title"
    ],
    "max": 40
   },
@@ -72559,7 +72580,7 @@
    "id": "e4f5c19a98",
    "text": "Phase Distortion Bass",
    "at": [
-    "racks/sb-cz101-bass:6 @title"
+    "racks/sb-phase-bass:6 @title"
    ],
    "max": 40
   },
@@ -73171,7 +73192,7 @@
    "id": "e6c4314d06",
    "text": "Snappy phase-bent pluck collapsing fast to a warm sine.",
    "at": [
-    "racks/sb-cz101-bass:7 @about"
+    "racks/sb-phase-bass:7 @about"
    ],
    "max": 180
   },
@@ -74792,7 +74813,7 @@
    "id": "eadcf5d425",
    "text": "Pin Matrix Synth Drone",
    "at": [
-    "racks/sb-vcs3-drone:7 @title"
+    "racks/sb-pinmatrix-drone:7 @title"
    ],
    "max": 40
   },
@@ -75879,7 +75900,7 @@
    "id": "ee18d6caeb",
    "text": "It has something to say: chirps slid from one to the next, with a whistle over them.",
    "at": [
-    "racks/field-case-droid:5 @about"
+    "racks/field-case-robot:5 @about"
    ],
    "max": 180
   },
@@ -76648,7 +76669,7 @@
    "id": "f0f06e78d8",
    "text": "Wavetable + Filter Choir",
    "at": [
-    "racks/sb-ppg-choir:5 @title"
+    "racks/sb-wavetable-choir:5 @title"
    ],
    "max": 40
   },
@@ -77354,7 +77375,7 @@
    "id": "f3131d2a52",
    "text": "Wavetable + Filter Metal Pad",
    "at": [
-    "racks/sb-ppg-metal-pad:5 @title"
+    "racks/sb-wavetable-metal-pad:5 @title"
    ],
    "max": 40
   },
@@ -78365,7 +78386,7 @@
    "id": "f62a2ba710",
    "text": "6 Voice + Chorus Pluck",
    "at": [
-    "racks/sb-juno60-pluck:6 @title"
+    "racks/sb-chorus6-pluck:6 @title"
    ],
    "max": 40
   },
@@ -79134,7 +79155,7 @@
    "id": "f90cdff550",
    "text": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
    "at": [
-    "racks/sb-vcs3:8 @about"
+    "racks/sb-pinmatrix:8 @about"
    ],
    "max": 180
   },
@@ -79527,7 +79548,7 @@
    "id": "fa16e89d32",
    "text": "Flute and string tracks running together across the head.",
    "at": [
-    "racks/sb-mellotron-flute-strings:7 @about"
+    "racks/sb-tapekeys-flute-strings:7 @about"
    ],
    "max": 180
   },

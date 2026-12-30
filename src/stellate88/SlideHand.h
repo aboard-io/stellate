@@ -1,4 +1,4 @@
-// THE HAND THAT SLIDES (docs/MORE-INSTRUMENTS.md). A bar on a dobro, a thumb on a guqin, a finger on an erhu: a glide that
+// THE HAND THAT SLIDES (docs/MORE-INSTRUMENTS.md). A bar on a resonator, a thumb on a guqin, a finger on an erhu: a glide that
 // is the same curve every time is heard as a machine, so each move here is drawn afresh. When it sets off, how long it takes,
 // where on the way it is quickest, whether it goes a little past the note or stops a little short before it settles, and
 // how the hand rocks once it is there. A plucked note may also be come up to from under.
@@ -33,13 +33,13 @@ struct Manner {
 inline const Manner* mannerOf(const Patch& P, int note, bool& open) {
     static constexpr Manner BAR { 24, .30f, 16, 5.2f, .25f }, STEEL { 20, .22f, 18, 4.6f, .2f, 1, true };
     static constexpr Manner THUMB { 24, .22f, 15, 3.6f, .35f, 1.7f }, FINGER { 18, 0, 0, 5, 1 };
-    enum { GUQIN = 22, DOBRO = 32, PEDAL_STEEL = 33 }; // (GUITAR's models)
+    enum { GUQIN = 22, RESONATOR = 32, PEDAL_STEEL = 33 }; // (GUITAR's models)
     open = false;
     if (const int k = soloPlucked(P); k >= 0) {
         const Op& o = P.ops[size_t(k)];
         if (o.wave == PEDAL_STEEL) return &STEEL; // (the bar is always down)
         open = guitar::placeOf(guitar::profOf(o.wave), note, double(o.posZ) / 127).fret <= 0;
-        return o.wave == DOBRO ? &BAR : o.wave == GUQIN ? &THUMB : &FINGER;
+        return o.wave == RESONATOR ? &BAR : o.wave == GUQIN ? &THUMB : &FINGER;
     }
     // (the sarangi, the jinghu and the erhu rock their fingers already: BowPlayer.h. The rest of the bowed family stays as it is)
     enum { SARANGI = 5, ERHU = 7 };

@@ -2,7 +2,7 @@
   "id": "synth/analog/six-voice-chorus",
   "title": "Six voice + chorus",
   "sentence": "One steady oscillator, one filter, and a chorus that everyone leaves on.",
-  "sound": "page:juno60",
+  "sound": "page:chorus6",
   "chain": {
     "makes": "One oscillator, timed by a digital clock so that it never drifts. It gives a saw, a pulse and an octave below.",
     "shapes": "A filter with an envelope.",

@@ -2,34 +2,34 @@
 // Defines S88Als.
 (function (root) {
 "use strict";
-// nukernel/export/als.js — a nukernel score becomes an Ableton Live set, by
+// nukernel/export/als.js — a nukernel score becomes an ALS set, by
 // SPLICING A DONOR the target application itself wrote. Pure functions over
 // strings: no I/O, no gzip, no zip, no node builtins, so the P4 browser button
 // imports this exact file and only swaps zlib for CompressionStream.
 //
-// WHY A DONOR AND NOT A SPECIFICATION. `main:docs/ABLETON-EXPORT.md` settled
+// WHY A DONOR AND NOT A SPECIFICATION. `main:docs/ALS-EXPORT.md` settled
 // this a week before the donor arrived: "An .als is gzipped XML, version-
 // stamped, undocumented but stable. We do NOT write it from a spec; we splice
-// a DONOR set saved from Paul's own Live 12 … which converts 'reverse engineer
-// Ableton' into 'string-surgery on a file Ableton itself wrote.'" Every element
-// this file emits therefore has to exist in the donor already, and als-gate.js
+// a DONOR set saved from Paul's own DAW version 12 … which converts 'reverse engineer
+// the DAW' into 'string-surgery on a file the DAW itself wrote.'" Every element
+// this file emits therefore has to exist in the donor already, and als-gate.mjs
 // Gate 2 is what enforces that — see the `<Locator>` paragraph there.
 //
 // THE ONE THING P0 RESTS ON THAT THE DONOR DID NOT GIVE US A TRACK-LEVEL
 // EXAMPLE OF. `grep MidiClip` over the donor finds exactly ONE clip and it is
 // not on a track: it is the GroovePool's groove template, "Swing 16ths 66"
 // (Generic.xml:22544-22675). It is nonetheless a complete, ordinary MidiClip
-// written by Live 12.4.3 — CurrentStart/CurrentEnd, Loop, Name, TimeSignature,
+// written by DAW version 12.4.3 — CurrentStart/CurrentEnd, Loop, Name, TimeSignature,
 // Envelopes, GrooveSettings, FollowAction, Grid, ScaleInformation, and a full
 // KeyTracks/MidiNoteEvent block with 16 events on MidiKey 36. So the NOTE
 // GRAMMAR is ground truth (pitch on the KeyTrack, time and velocity on the
-// event) and it is reused verbatim; what is NOT ground truth is that Live
+// event) and it is reused verbatim; what is NOT ground truth is that the DAW
 // accepts a groove-pool clip as a Session or Arrangement clip. That single
 // unknown is what Ask #1 closes, and it is why P0 ships one clip and not fifty.
 //
 // 2026-08-28 — THAT UNKNOWN IS CLOSED, AND THE PARAGRAPH ABOVE IS KEPT AS THE
 // HISTORY OF IT. A second donor arrived (`tools/ableton/donor/Ableton2.als`,
-// Live 12.4.5, same MinorVersion/SchemaChangeCount stamp as 12.4.3) and it has
+// DAW version 12.4.5, same MinorVersion/SchemaChangeCount stamp as 12.4.3) and it has
 // six Session clips ON TRACKS as well as the same GroovePool clip. Diffed
 // inside that one file, a Session ClipSlot MidiClip and the GroovePool MidiClip
 // are the SAME SHAPE: both open `<MidiClip Id="0" Time="0">`, both have exactly
@@ -37,10 +37,10 @@
 // one and not the other in either direction — all seven clips in the file agree.
 // A groove-pool clip IS an ordinary Session clip in this schema, so copying one
 // onto a track is not a guess any more. Read out of the file, not remembered:
-// tools/ableton/donor/README.md carries the 42-tag list and the method. Live
+// tools/ableton/donor/README.md carries the 42-tag list and the method. The DAW
 // still has to open the whole set (Gate 4); this particular fear is retired.
 //
-// STILL OPEN, and narrower than it was: an ARRANGEMENT clip. Ableton2 has 16
+// STILL OPEN, and narrower than it was: an ARRANGEMENT clip. the drum donor has 16
 // `<ArrangerAutomation>` and every one is `<Events />`, so `CurrentStart` for a
 // clip in the arrangement (below, `arrangement ? time : 0`) is still inferred.
 // That plus `<Locator>` — zero in both donors — is the whole remaining ask.
@@ -56,23 +56,23 @@
 // BARS[n]`). Written here because a comment in the gate would be read too late.
 
 // 2026-09-03 — P3 LANDED AND THE PARAGRAPH ABOVE IS ITS OWN ANSWER. Paul:
-// "the midi shifts aren't showing up in ableton, like the envelope settings
+// "the midi shifts aren't showing up in the DAW, like the envelope settings
 // that would tweak the sound and filters and so forth … it makes the mix so
 // unexpressive." The migration this file has warned about since P0 turns out
 // to need NO migration: the velocities here are still plan.timeline()'s
 // written 0..9 and always were, so the volume envelope nukernel/export/
-// live-devices.js now writes is the FIRST desk gain in the file and is not a
+// als-devices.js now writes is the FIRST desk gain in the file and is not a
 // double count. The instrument parameters, the automation envelopes and the
 // effect devices all live in that file; this one calls it. The warning above
 // is kept because it is what made the check cheap.
 
-// P3's own half is nukernel/export/live-devices.js, imported here and nowhere
+// P3's own half is nukernel/export/als-devices.js, imported here and nowhere
 // else. The two modules import each other — this one for the balanced-tag
 // scanner below, that one for the parameter grammar — which is legal and safe
 // in ES modules because every binding either side uses is a HOISTED function
 // declaration or is read at call time, never during evaluation. Said out loud
 // because a cycle that is fine is still a cycle somebody will worry about.
-const _ld = () => root.S88LiveDevices || (typeof require === "function" ? require("./live-devices.js") : null);
+const _ld = () => root.S88AlsDevices || (typeof require === "function" ? require("./als-devices.js") : null);
 const deviceLibrary = (...a) => _ld()["deviceLibrary"](...a);
 const deviceOf = (...a) => _ld()["deviceOf"](...a);
 const instrumentTagOf = (...a) => _ld()["instrumentTagOf"](...a);
@@ -96,7 +96,7 @@ const delaySixteenthsAt = (...a) => _ld()["delaySixteenthsAt"](...a);
 // written by one program with one formatter, and the two things we must not do
 // are assume literal whitespace and assume attribute order. Every anchor below
 // is attribute-anchored with `\s*` between tags. (The prototype matched literal
-// tab runs and worked — and was one Live re-save from breaking.)
+// tab runs and worked — and was one DAW re-save from breaking.)
 const TOKEN = /<(\/?)([A-Za-z0-9._]+)((?:"[^"]*"|[^>"])*?)(\/?)>/g;
 
 /** The [start,end) of the balanced element whose open tag begins at `from`. */
@@ -127,7 +127,7 @@ function elementAfter(/** @type {string} */ xml, /** @type {string} */ tag, from
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
   .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-// Live's own number spelling: JS default float printing, which is what wrote
+// the DAW's own number spelling: JS default float printing, which is what wrote
 // `0.333333333333333315` into the donor. NO ROUNDING — the groove micro-timing
 // IS the music, and a 3-decimal round would quantise the swing out of it.
 const num = (x) => String(x);
@@ -150,7 +150,7 @@ function parseDonor(xml) {
   const scenes = elementAfter(xml, "Scenes");
   const nScenes = scenes ? (scenes.text.match(/<Scene Id="\d+"/g) || []).length : 0;
   const drift = tracks.find((t) => t.name === "2-Drift");
-  // how many returns a track's sends have to land on — the number Live counts
+  // how many returns a track's sends have to land on — the number the DAW counts
   // when it says "more send knobs than set has return tracks"
   const nReturns = tracks.filter((t) => t.tag === "ReturnTrack").length;
   /* nSlots COUNTED BOTH LISTS AND SAID 16 (corrected 2026-08-31). A MidiTrack
@@ -196,7 +196,7 @@ function clipTemplate(donor) {
 // device Id, MidiTrack Id, AutomationLane 0). The POINTEE space — the five tag
 // families below — is globally unique, 2,646 ids reaching 24,321 under a
 // NextPointeeId of 24,322, and it is the only space a clone may not duplicate.
-// Get this wrong and Live still opens the set: it just points an automation
+// Get this wrong and the DAW still opens the set: it just points an automation
 // lane at somebody else's knob, which is the worst kind of bug because it is
 // silent. Gate 0 is the whole defence.
 const POINTEE_TAGS = /<(AutomationTarget|Pointee|[A-Za-z]*ModulationTarget|ControllerTargets\.\d+)(\s[^>]*?)Id="(\d+)"/g;
@@ -280,10 +280,10 @@ function midiClip(tpl, { name, beats, time = 0, notes, id = 0, arrangement = fal
      template, whose `<Color Value="7" />` travelled with it into all thirty-odd
      clips of a set whose tracks were coloured 20, 7, 18 and 24.
 
-     READ OUT OF THE DONORS, NOT DECIDED HERE. Live's own rule is visible in
-     every file Paul saved: in Ableton2, Answers and Answers2 each of the seven
+     READ OUT OF THE DONORS, NOT DECIDED HERE. The DAW's own rule is visible in
+     every file Paul saved: in the drum donor, Answers and Answers2 each of the seven
      clips carries EXACTLY the Color of the track it sits on (24/24, 16/16,
-     12/12, 2/2, 1/1) — a clip inherits its track's colour at the moment Live
+     12/12, 2/2, 1/1) — a clip inherits its track's colour at the moment the DAW
      makes it. So this is not a new convention, it is the donor's, and the only
      thing the exporter was doing wrong was carrying the template's. `color`
      absent leaves the clip exactly as it was, which is what a caller with no
@@ -291,7 +291,7 @@ function midiClip(tpl, { name, beats, time = 0, notes, id = 0, arrangement = fal
      template is the note block plus scalars and holds no device. */
   if (color != null) x = x.replace(/<Color Value="[^"]*" \/>/, '<Color Value="' + (color | 0) + '" />');
   // The template is the GROOVE pool's clip and it names its own groove
-  // (GrooveId 4). A copy of it on a track would inherit Live's swing on top of
+  // (GrooveId 4). A copy of it on a track would inherit the DAW's swing on top of
   // the swing nukernel has already baked into the note offsets — the same
   // groove counted twice. -1 is "no groove", which is what every ordinary clip
   // in a fresh set carries.
@@ -309,7 +309,7 @@ function midiClip(tpl, { name, beats, time = 0, notes, id = 0, arrangement = fal
   // THE CLIP SAYS ITS OWN SIGNATURE (2026-08-30, the five-walls follow-up).
   // The donor clip carries `<RemoteableTimeSignature><Numerator Value="4"/>
   // <Denominator Value="4"/>` (Generic.xml:22565-22567) — explicit numbers,
-  // Live's own element, no enum to infer — so a metered record's 3/4 or 6/8
+  // the DAW's own element, no enum to infer — so a metered record's 3/4 or 6/8
   // goes in as those two values and nothing else changes. Absent = untouched,
   // byte for byte, which is every 4/4 record. (The MainTrack-level
   // `<TimeSignature><Manual Value="201"/>` is NOT written: 201 is an ENUM and
@@ -317,15 +317,15 @@ function midiClip(tpl, { name, beats, time = 0, notes, id = 0, arrangement = fal
   // set-wide signature stays the donor's until a metered donor lands; the ask
   // is in tools/ableton/donor/README.md. The clips and their loop lengths
   // carry the bar truth regardless.)
-  /* A DENOMINATOR LIVE CANNOT DRAW (2026-09-05, the any-meter round; the
-     rounding corrected the same day). Live's signature denominator is a power
+  /* A DENOMINATOR DAW CANNOT DRAW (2026-09-05, the any-meter round; the
+     rounding corrected the same day). The DAW's signature denominator is a power
      of two, the same constraint the .mid's 0x58 has, so 21/17 goes in as
      21/16 — the NEAREST power of two, `pow2Near`, one owner for both
      exporters: 13/12 drawn as 13/8 is half again too long a bar where 13/16
      is a sixth too short, and "nearest" is the smaller lie in every case. The
      CLIP's own loop length still carries the bar truth (it is `beatsPerBar`
      quarters, computed off the TRUE signature below and not off this), so
-     where the two numbers decide only where Live draws its bar lines, the
+     where the two numbers decide only where the DAW draws its bar lines, the
      clip length decides where the music actually is — and the clip's NAME
      says the signature outright wherever these two numbers cannot (the same
      honesty the .mid's text meta carries). Every representable signature is
@@ -345,7 +345,7 @@ function midiClip(tpl, { name, beats, time = 0, notes, id = 0, arrangement = fal
 
 // WHICH DONOR TRACK A CHAIR CLONES.
 //
-// `main:docs/ABLETON-EXPORT.md` says "Simpler wins over cleverness". On THIS
+// `main:docs/ALS-EXPORT.md` says "Simpler wins over cleverness". On THIS
 // donor that rule is silence: the MultiSampler on `3-Sampler` has zero zones
 // (0 MultiSamplePart, 0 SampleRef, 0 UserSample in the whole file), so a chair
 // sent there makes no sound at all — the worst possible outcome, because the
@@ -378,7 +378,7 @@ const DONOR_TRACK = {
                  plucked. Everything with a string in it goes here, which is
                  the biggest family we have (guitars, the bowed strings, harp,
                  sitar, koto, and the two plucked keyboards, harpsichord and
-                 clavinet, which are strings a key plucks).
+                 clavkeys, which are strings a key plucks).
      4-Operator  FM. Struck and blown: pianos, electric pianos, organs, tuned
                  percussion, brass and reeds. FM is what an electric piano and
                  a bell ARE, so this is the least arbitrary edge here.
@@ -392,7 +392,7 @@ const DONOR_TRACK = {
    ORDER MATTERS AND IS TESTED: "steel_string_guitar" must meet the string row
    before the "steel_drums" word in the FM row, so strings are asked first. */
 const DONOR_BY_INSTR = [
-  [/guitar|banjo|mandolin|sitar|koto|shamisen|oud|dulcimer|harp|violin|viola|cello|contrabass|fiddle|erhu|strings|harpsichord|clavinet/, "6-Tension"],
+  [/guitar|banjo|mandolin|sitar|koto|shamisen|oud|dulcimer|harp|violin|viola|cello|contrabass|fiddle|erhu|strings|harpsichord|clav/, "6-Tension"],
   [/piano|grand|_ep|organ|vibraphone|marimba|glockenspiel|kalimba|music_box|tubular|steel_drums|timpani|trumpet|trombone|tuba|horn|brass|sax|clarinet|oboe|flute|recorder|whistle|shenai|harmonica|accordion|bandoneon/, "4-Operator"],
   [/vox|voice|choir|pad|atmosphere|fantasia|glass|sea_shore|space/, "5-Meld"],
 ];
@@ -418,10 +418,10 @@ function donorFor(chair, instr) {
    table of instrument regexes to drift out of step with the first — the same
    move `columnNames` makes for names and gate M makes for the mix tables.
 
-   EVERY INDEX IS ONE LIVE ITSELF WROTE, and each is taken from the donor track
-   for that family's machine, so the mapping means "the colour Live gives this
+   EVERY INDEX IS ONE THE DAW ITSELF WROTE, and each is taken from the donor track
+   for that family's machine, so the mapping means "the colour the DAW gives this
    kind of instrument" rather than a taste:
-     drums  24  the "1-DS Drum Rack" track in Ableton2 / Answers / Answers2
+     drums  24  the "1-DS Drum Rack" track in the drum donor / Answers / Answers2
      bass   16  the Drift track in the same three (Generic's Drift is 7)
      keys   12  the Operator track in the same three (Generic's is 18)
      string 20  Generic's "6-Tension"
@@ -445,23 +445,23 @@ const colorOfLane = (boxes, laneName) => {
 };
 
 /* THE SECOND DONOR'S ONE TRACK, MADE FIT FOR THE FIRST DONOR'S SET.
-   The drum rack comes out of Ableton2 (export/drumrack.js) and everything else
+   The drum rack comes out of the drum donor (export/drumrack.js) and everything else
    in the file comes out of Generic, so the rack arrives with two things that
    belong to the set it was saved in, and both are silent failures rather than
    loud ones — which is the only reason they are worth this much comment.
 
-   ONE: ITS SLOTS ARE NOT EMPTY. Ableton2's probe clip sits in slot 0 of every
+   ONE: ITS SLOTS ARE NOT EMPTY. the drum donor's probe clip sits in slot 0 of every
    track. putSessionClip writes by REPLACING the empty inner
    `<ClipSlot><Value /></ClipSlot>`, so against a filled slot it matches
    nothing, changes nothing, throws nothing — box 1's drums would simply be
    missing, and the set would open looking fine. The slots are emptied first.
 
-   TWO: IT HAS ONE SEND AND THIS SET HAS TWO RETURNS. Ableton2 has a single
+   TWO: IT HAS ONE SEND AND THIS SET HAS TWO RETURNS. the drum donor has a single
    return track, so its tracks carry a single TrackSendHolder; Generic has
-   A-Reverb and B-Delay. That is the same class of mismatch Live complained
+   A-Reverb and B-Delay. That is the same class of mismatch the DAW complained
    about out loud this morning ("more send knobs than set has return tracks"),
    pointing the other way, and the fix is the same shape as growSlots: clone the
-   holder Live wrote and renumber it. */
+   holder the DAW wrote and renumber it. */
 function emptySlots(track) {
   const re = /<ClipSlot Id="(\d+)">/g;
   let m, out = "", cursor = 0;
@@ -490,13 +490,13 @@ function fitSends(track, want) {
   const last = balancedAt(track, holders[holders.length - 1].index)[1];
   return track.slice(0, last) + add + track.slice(last);
 }
-/** The Ableton2 drum-rack track, made ready to be a track in THIS set. */
+/** The the drum donor drum-rack track, made ready to be a track in THIS set. */
 function rackTemplate(rackXml, returns) {
   return fitSends(emptySlots(rackXml), returns);
 }
 
 /* THE NAMES, IN ONE PLACE, BECAUSE TWO PLACES IS HOW THEY DRIFT.
-   als-gate.js gate 1 rebuilds every clip name to look it up in the file, and
+   als-gate.mjs gate 1 rebuilds every clip name to look it up in the file, and
    when the naming changed here the gate reported "clip ... appears 0 times" —
    not a defect in the export, a second implementation of the same rule going
    stale. So the rule is exported and the gate asks for it.
@@ -509,7 +509,7 @@ function rackTemplate(rackXml, returns) {
    number, so the name stays unique either way — which is what gate 1 counts
    by, and why the number was there in the first place. */
 function columnNames(boxes, laneNames) {
-  const used = {}, out = {};
+  const used = {}, /** @type {Record<string,string>} */ out = {};
   for (const n of laneNames) {
     const c = laneInfoOf(boxes, n).chair || (n === "drums" ? "drums" : "voice");
     const k = used[c] = (used[c] || 0) + 1;
@@ -519,7 +519,7 @@ function columnNames(boxes, laneNames) {
 }
 /* ...AND THE HAND'S NAME FOR THE SECTION WINS OVER ITS TYPE (WAVE C,
    2026-09-06). REDESIGN-SCOPE item 8: a section may be CALLED something now,
-   and a clip dragged out of Live still has to say where it came from — so the
+   and a clip dragged out of the DAW still has to say where it came from — so the
    first word is what the composer calls that section, and the type is the
    fallback it always was. The count stays the ROLE's (`box.nth`), so two
    chairs of one role are still told apart by the number this line has always
@@ -531,17 +531,17 @@ const clipNameOf = (box, col) =>
   (box.secname ? box.secname + " " + col + " " + (box.nth || 1)
    : box.role ? box.role + " " + col + " " + (box.nth || 1)
    : box.name + " " + col);
-/** the nearest power of two — what Live's (and 0x58's) denominator may be.
+/** the nearest power of two — what the DAW's (and 0x58's) denominator may be.
  *  ONE owner for both exporters; export/smf.js makes the same choice. */
 const pow2Near = (d) => Math.pow(2, Math.max(0, Math.round(Math.log2(Math.max(1, +d || 1)))));
 
-/* THE STRIP THE DESK GAVE THIS CHANNEL, WRITTEN ONTO LIVE'S OWN MIXER.
+/* THE STRIP THE DESK GAVE THIS CHANNEL, WRITTEN ONTO THE DAW'S OWN MIXER.
    Paul: "Could you sculpt the sound more to be appropriate and then use the
    sends?" Every track shipped at unity with both sends at -inf, and the
    numbers to do better were already computed and already heard: audio/desk.js
    deskUnits sums `fader`, `rev`, `del` and `pan` per unit, and plan.js now
    hands them out per seat (stripOf). This writes those four onto the four
-   controls Live has for them, so the exported mixer is a QUOTE of the desk
+   controls the DAW has for them, so the exported mixer is a QUOTE of the desk
    rather than a second opinion about it.
 
    IT IS NOT A DOUBLE COUNT, and score-node.mjs's header is why: the velocities
@@ -550,21 +550,21 @@ const pow2Near = (d) => Math.pow(2, Math.max(0, Math.round(Math.log2(Math.max(1,
    The two halves finally meet.
 
    TWO HONEST LOSSES, said out loud rather than smoothed:
-     · A SEND IS 0..1 IN LIVE and the engine's bus gain is not bounded — a
+     · A SEND IS 0..1 IN THE DAW and the engine's bus gain is not bounded — a
        drowned chair measures 2.26. It is clamped, so the wettest chairs arrive
-       at Live's maximum rather than at their own number.
+       at the DAW's maximum rather than at their own number.
      · THE RIDE IS DROPPED. These are per-bar in the engine and one value on a
-       Live track; box 0 is the answer (plan.js stripOf says why). Automation
+       the DAW track; box 0 is the answer (plan.js stripOf says why). Automation
        envelopes are P3.
    ABSENT IS UNITY: deskUnits omits a key it did not move, so a missing
    `fader` writes 1 and a missing `pan` writes 0 — the donor's own values. */
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-const SEND_FLOOR = 0.0003162277571;      // Live's -inf, the donor's own spelling
-/* LIVE'S FADER CEILING, AND IT IS THE DONOR'S OWN NUMBER (named 2026-09-05).
+const SEND_FLOOR = 0.0003162277571;      // the DAW's -inf, the donor's own spelling
+/* DAW'S FADER CEILING, AND IT IS THE DONOR'S OWN NUMBER (named 2026-09-05).
    The mixer prints its range in the file —
      <Volume><MidiControllerRange><Min 0.0003162277571/><Max 1.99526238/>
    — which is +6.00 dB over unity, exactly as the fader draws it. It stood as
-   a literal in three places and als-gate.js gate X did not know about it at
+   a literal in three places and als-gate.mjs gate X did not know about it at
    all: the gate asserted that a cell's +6 dB offset multiplies the row's own
    gain, which is true until the row is already loud (`lvl: fwd` is x1.35, so
    1.35 x 1.995 = 2.694 and the file has to stop at 1.995). The waltz's box 1
@@ -605,7 +605,7 @@ function setStrip(track, strip, vol) {
 }
 
 /* THE MIX IS MUDDY AND THE PADS ARE LOUD, AND BOTH ARE ONE OMISSION.
-   Paul: "Pads are always too loud in Ableton" and "Always add basic EQ
+   Paul: "Pads are always too loud in the DAW" and "Always add basic EQ
    filtering on drums, bass, etc -- the mix is very muddy."
 
    WHY EVERY TRACK CAME OUT AT UNITY. I wrote the mixer from `strip.fader`
@@ -619,7 +619,7 @@ function setStrip(track, strip, vol) {
    NOTHING ELSE — nothing modelled reads lvl". So the engine's per-renderer
    gain is not one number, and worse, what differentiates the voices audibly is
    `dry`/`pageTrim` — a trim that compensates for OUR modules being quiet
-   (voice_lead 4.11, voice_choir 7.52). Live's Meld is not our vocal model, so
+   (voice_lead 4.11, voice_choir 7.52). The DAW's Meld is not our vocal model, so
    carrying that trim across would make the exported voices ~12 dB too loud.
    It is the wrong quantity by construction.
 
@@ -628,7 +628,7 @@ function setStrip(track, strip, vol) {
    what the word is worth. Two independent routes agree on the pad: the table
    says `back` (0.7, -3.1 dB), and the engine's own balance with the module
    trim divided back out measures lead 0.273 against pad 0.193 — also -3 dB.
-   A duplicated table is a drift risk, so gate M in als-gate.js reads the real
+   A duplicated table is a drift risk, so gate M in als-gate.mjs reads the real
    precompose and fields tables and FAILS if these two disagree with them.
    (A row's own `mix[part].lvl` is NOT read here, and the REASON WAS WRONG.
    This said the word "does not reach the engine either — measured,
@@ -649,14 +649,14 @@ const chairGain = (chair, nth) =>
              : (CHAIR_LEVEL[chair] || "norm")];
 
 /* THE EQ, OUT OF THE DONOR'S OWN Eq8, AND NOT ONE FILTER TYPE IS GUESSED.
-   The donor's Eq8 ships Live's default eight-band layout, measured:
+   The donor's Eq8 ships the DAW's default eight-band layout, measured:
        band 0  Mode 2 (low shelf)  30 Hz     band 4..7  off
        band 1  Mode 3 (bell)      200 Hz
        band 2  Mode 3 (bell)        1 kHz
        band 3  Mode 5 (high shelf)  5 kHz
    So this sets FREQ AND GAIN ONLY and never writes `Mode`. That matters: the
    Mode enum's meaning is not printed anywhere in the file, and a wrong guess
-   would turn a shelf into a notch silently. Working inside the modes Live
+   would turn a shelf into a notch silently. Working inside the modes the DAW
    itself left there costs nothing and cannot be wrong.
 
    THE CURVES ARE THE ORDINARY ONES, which is what "basic EQ filtering" asks
@@ -737,13 +737,13 @@ function listIds(text) {
 }
 
 /**
- * THE ID ON A DEVICE IS THE KEY IN ITS CHAIN'S LIST, and Live refuses a set
+ * THE ID ON A DEVICE IS THE KEY IN ITS CHAIN'S LIST, and the DAW refuses a set
  * whose list has two of the same one: "Non-unique list ids." (Paul, 2026-09-03,
  * on a v261 export.) Every device in this file is a PHOTOGRAPH of a device that
  * sat at some position in some donor's chain, and it arrives carrying THAT
  * chain's key — Generic's Eq8 is `Id="3"`, Answers' Limiter is `Id="3"`,
  * Answers2's PhaserNew is `Id="3"` — so as soon as two of them land in one
- * chain the file is a Live error and not a set. `renumber` never touched this:
+ * chain the file is a DAW error and not a set. `renumber` never touched this:
  * it rewrites POINTEE_TAGS (AutomationTarget / Pointee / *ModulationTarget),
  * which is the automation key space, a different one.
  *
@@ -752,7 +752,7 @@ function listIds(text) {
  * lowpass template), `<PhaserNew Id="3">` beside `<Eq8 Id="3">` on a chip
  * track, and `<Eq8 Id="3">` beside `<Limiter Id="3">` on every master.
  *
- * The rule is UNIQUE, not sequential — Live's own files prove it: Answers'
+ * The rule is UNIQUE, not sequential — the DAW's own files prove it: Answers'
  * MainTrack reads Saturator#4, GlueCompressor#0, Limiter#3 and Generic's return
  * B holds a lone Delay#7. So this takes the next id above the chain's highest
  * and leaves every device already in the list alone.
@@ -771,7 +771,7 @@ function addDevice(track, device) {
      because it was measured before it was written: every MIDI track in the
      donor holds `<Devices>…</Devices>` with an instrument in it, but the
      MainTrack — where the master chain goes — holds `<Devices />`,
-     self-closing, because Live wrote no devices on it. Inserting before
+     self-closing, because the DAW wrote no devices on it. Inserting before
      "</Devices>" in an eleven-character element would splice the device into
      the middle of the open tag and produce XML that is not well-formed. */
   if (/\/>$/.test(d.text))
@@ -786,7 +786,7 @@ function addDevice(track, device) {
  * ABSENT IS THE DONOR'S MAIN TRACK, UNTOUCHED — which for both older donors
  * means an empty `<Devices />`, and that is exactly what an unmastered record
  * should open as. Only words that ask for something build something
- * (live-devices.js masterDevices says which), so this returns the xml
+ * (als-devices.js masterDevices says which), so this returns the xml
  * unchanged for every Score folded before today.
  */
 function spliceMaster(xml, devices) {
@@ -802,7 +802,7 @@ function spliceMaster(xml, devices) {
    instruments you don't actually use." The donor's six MIDI tracks are the
    TEMPLATES — every exported track is a clone of one of them — and once the
    clones exist the originals are six empty columns in the way, one of which
-   (1-MIDI) also carries the Max for Live device whose absolute macOS path gate
+   (1-MIDI) also carries the extension device whose absolute macOS path gate
    3 has warned about on every single run. Deleting them retires that warning
    as a side effect, which is the good kind of side effect: the hazard leaves
    because the thing carrying it was not being used.
@@ -869,7 +869,7 @@ const GM_DRUM = {
  * scene i renamed to the box's label.
  */
 /* ---------- the paced view of a Score (2026-08-30, the five-walls follow-up) —
-   ONE ARITHMETIC, TWO READERS (this file and als-gate.js gate 1, which must
+   ONE ARITHMETIC, TWO READERS (this file and als-gate.mjs gate 1, which must
    expect exactly what the splice writes). export/score.js scoreOf hands each
    box its measured stretch `k` (barSteps/steps — audio/plan.js paceTL's own
    footprint on the timeline). A record with any k ≠ 1 has a TEMPO MAP, and
@@ -916,7 +916,7 @@ function alsFromScore(donorXml, score, opts = {}) {
      donor track has 8 clip slots. Refusing: fabricating slot rows is a
      guess, and a wrong guess here opens as a broken set."
      What made it a guess was fabricating; nothing fabricates now. growScenes
-     and growSlots CLONE elements Live itself wrote — a Scene and a ClipSlot
+     and growSlots CLONE elements the DAW itself wrote — a Scene and a ClipSlot
      are both self-contained (measured: nothing in either indexes a track or
      names a clip; the only per-instance field is an id), lifted with
      `balancedAt` so a nested empty slot cannot truncate the copy, renumbered
@@ -924,8 +924,8 @@ function alsFromScore(donorXml, score, opts = {}) {
      gate 0's duplicate probe covers them like every other spliced element.
      WHAT REMAINS A REAL REFUSAL is a donor with nothing to clone FROM, which
      is the honest floor and is checked below. And the note that outlived the
-     fence: a longer song is more scenes, and Live's session view is happy
-     with them — but this is still a shape only Live can confirm, so the
+     fence: a longer song is more scenes, and the DAW's session view is happy
+     with them — but this is still a shape only the DAW can confirm, so the
      twelve-scene set is the one to open for gate 4. */
   if (!donor.nSlots || !donor.nScenes)
     throw new Error("the donor has " + donor.nScenes + " scenes and " +
@@ -969,9 +969,9 @@ function alsFromScore(donorXml, score, opts = {}) {
      Everything from here to `putEnvelopes` below is 2026-09-03's answer to
      "it makes the mix so unexpressive": the chair's tone onto the donor
      instrument, the section's composed ride as real automation envelopes, and
-     the box's `fx` chips as Live devices out of the donors' own chains. The
+     the box's `fx` chips as the DAW devices out of the donors' own chains. The
      translation tables and the parameter grammar are
-     nukernel/export/live-devices.js — this is the wiring.
+     nukernel/export/als-devices.js — this is the wiring.
 
      ABSENT IS TODAY, AND IT IS THE DEFAULT ON EVERY CLAUSE. A Score with no
      `tone` (an unwarmed `--no-engine` run), no `auto` and no `fx` — which is
@@ -985,9 +985,9 @@ function alsFromScore(donorXml, score, opts = {}) {
   const fxCtx = { bpm: Math.max(1, +score.bpm || 120), beatsPerBar };
   const laneFor = (box, param) => ((box.auto || []).find((a) => a.param === param) || null);
   /* THE CHIPS ARE THE UNION OVER THE SONG, IN FIRST-SEEN ORDER, and the wet
-     knob rides an envelope. nukernel's chips are per SECTION and Live's
+     knob rides an envelope. nukernel's chips are per SECTION and the DAW's
      devices are per TRACK — the same shape mismatch plan.js stripOf describes
-     for the fader ("these are per-bar in the engine and one value on a Live
+     for the fader ("these are per-bar in the engine and one value on a DAW
      track") — but where the strip had to pick box 0 and drop the ride, this
      does not have to: the device is spliced once and its DryWet is automated
      to 0 through every box that did not ask for it. So a record whose last
@@ -1016,7 +1016,7 @@ function alsFromScore(donorXml, score, opts = {}) {
      'should we decode that enum?' from a judgement call into a trigger." The
      trigger fired: donor/README.md asked, Paul saved `Answers.als` with one
      AutoFilter2 switched to highpass, and that device reads `Filter_Type` 1
-     where every untouched one in every donor reads 0 (live-devices.js
+     where every untouched one in every donor reads 0 (als-devices.js
      _ld().AF_HIGHPASS carries the line numbers). So the sweep is WRITTEN now, and
      this is the one place the exported file says more than the engine does —
      audio/desk.js renders `rise` to nothing, because "the parent's master
@@ -1028,7 +1028,7 @@ function alsFromScore(donorXml, score, opts = {}) {
       " (HIGHPASS, decoded from donor/Answers.als)");
   /* ...AND THE ONE CELL LANE THAT STAYS HOME, said in the same place and for
      the same reason (TABLE.md wave 3). A cell's `darker`/`brighter` is a
-     per-voice HIGH SHELF on the engine's own board EQ; a Live track's EQ here
+     per-voice HIGH SHELF on the engine's own board EQ; a DAW track's EQ here
      is the STATIC strip and the donor carries no per-band automation target,
      so there is nothing to ride and nothing honest to fake. This is the
      paragraph above's law pointed the other way: the sweep got written the day
@@ -1085,7 +1085,7 @@ function alsFromScore(donorXml, score, opts = {}) {
       const box = v.box;
       const lane = box.lanes.find((l) => l.name === laneName);
       if (!lane || !lane.notes.length) return;
-      /* ...AND THE TRUE SIGNATURE RIDES THE NAME where Live's two numbers
+      /* ...AND THE TRUE SIGNATURE RIDES THE NAME where the DAW's two numbers
          cannot hold it (2026-09-05): a 21/17 clip is drawn on a 21/16 grid
          and is named "verse tune 1 21/17", so the one place a reader looks
          first says what the bar really is. Nothing is appended where the
@@ -1127,8 +1127,8 @@ function alsFromScore(donorXml, score, opts = {}) {
           sound.notes.push(colName[laneName] + ": " + r.set + " " + tag + " params");
         }
         // ...and what this chair's PORTAMENTO did and did not reach. The .mid
-        // carries all of it; live-devices.js portamentoNote says which half a
-        // Live device can hold and names the refusal where it cannot.
+        // carries all of it; als-devices.js portamentoNote says which half a
+        // the DAW device can hold and names the refusal where it cannot.
         const pn = portamentoNote(tag, info.tone, info.syn);
         if (pn) sound.notes.push(colName[laneName] + ": " + pn);
       }
@@ -1167,7 +1167,7 @@ function alsFromScore(donorXml, score, opts = {}) {
       /* ...AND THE STAGES THAT CARRY NO KNOB. `crunch` is an Amp AND the
          speaker behind it: engine/faust/dsp/insert_higain.dsp's step 4 is a
          FIXED 4x12 cab with nothing the chip can say to it, so the Cabinet is
-         spliced at the patch Live saved and nothing is written into it. It
+         spliced at the patch the DAW saved and nothing is written into it. It
          rides no wet envelope of its own — the Amp's DryWet is the chip's mix,
          and a cabinet behind a bypassed amp is a bypassed cabinet. */
       for (const ex of built.extra || []) {
@@ -1188,14 +1188,14 @@ function alsFromScore(donorXml, score, opts = {}) {
         sound.notes.push(chip + " -> " + built.device + " SYNCED (DelayLine_Sync on, " +
           "SyncedSixteenth " + built.synced + " = the button \"" +
           delaySixteenthsAt(built.synced) + "\" = " + delaySixteenthsAt(built.synced) +
-          "/16 of the bar) — it follows Live's tempo");
+          "/16 of the bar) — it follows the DAW's tempo");
       }
     }
 
     /* ---- P3b's carrier: ONE AutoFilter2 FOR THE COMPOSED FILTER MOTION --
        A `mot: open` / `mot: close` box and any hand-drawn `cutoff` lane is a
        lowpass walking across the section — in the engine it is the MASTER
-       sweep (audio/desk.js deskSweeps), and per track the honest Live home is
+       sweep (audio/desk.js deskSweeps), and per track the corresponding destination is
        an AutoFilter of its own. It is deliberately NOT the instrument's own
        filter: that one is carrying the chair's tone.cut, and an envelope on a
        parameter overrides its manual value rather than multiplying it, so the
@@ -1255,7 +1255,7 @@ function alsFromScore(donorXml, score, opts = {}) {
        EXISTS IN THIS TRACK AS IT WILL SHIP. The ids inside a device were
        rewritten by `renumber` on the way in, so the id read off the renumbered
        device string above IS the final one; the mixer's own ids were rewritten
-       when the track was cloned. als-gate.js gate P proves the whole class:
+       when the track was cloned. als-gate.mjs gate P proves the whole class:
        every PointeeId in the finished document resolves, and a probe that
        breaks one is caught.
 
@@ -1320,7 +1320,7 @@ function alsFromScore(donorXml, score, opts = {}) {
         lane: laneFor(v.box, param) || drawnBase(v.box, v.beats),
         hold: hold(v.box), map: map(v.box, v.beats) })));
       /* A FLAT ENVELOPE IS NOT AN ENVELOPE — it is the Manual value with extra
-         steps, and it is worse than nothing: Live shows the lane as automated,
+         steps, and it is worse than nothing: the DAW shows the lane as automated,
          greys the knob, and a person who moves the fader finds it snapping
          back. So an envelope whose every event carries the same number is not
          written at all, which is also what keeps a record that draws no lanes
@@ -1385,7 +1385,7 @@ function alsFromScore(donorXml, score, opts = {}) {
         const co = cellOf(box);
         const row = vol * (LEVEL_GAIN[box.lvl] == null ? 1 : LEVEL_GAIN[box.lvl]);
         const g = row * (co && co.fader ? Math.pow(10, co.fader / 20) : 1);
-        /* ...AND WHERE LIVE'S FADER RUNS OUT, THE RUN SAYS SO (2026-09-05).
+        /* ...AND WHERE THE DAW'S FADER RUNS OUT, THE RUN SAYS SO (2026-09-05).
            `VOL_MAX` is +6.00 dB and it is the donor's own printed ceiling, so
            a `fwd` section (x1.35, +2.61 dB) has 3.39 dB of headroom and a cell
            that asks for +6 gets 3.39. That is not a bug to fix — there is no
@@ -1394,18 +1394,18 @@ function alsFromScore(donorXml, score, opts = {}) {
            so it is printed rather than swallowed. */
         if (co && co.fader > 0 && g > VOL_MAX && row > 0)
           sound.notes.push(colName[laneName] + ": the cell asks +" + co.fader.toFixed(2) +
-            " dB in box " + (box.si + 1) + " and Live's fader stops at +6.00 dB over " +
+            " dB in box " + (box.si + 1) + " and the DAW's fader stops at +6.00 dB over " +
             "unity, so the file carries +" + (20 * Math.log10(VOL_MAX / row)).toFixed(2) + " dB");
         const dr = drawnOf(box, "fader", beats);
         if (dr) return (x, t) => clamp(g * Math.pow(10, dr(t) / 20) * x,
                                        SEND_FLOOR, VOL_MAX);
         return (x) => clamp(g * x, SEND_FLOOR, VOL_MAX);
       });
-    /* THE OTHER THREE LANES A BOX CAN DRAW, and they land on Live's own mixer
+    /* THE OTHER THREE LANES A BOX CAN DRAW, and they land on the DAW's own mixer
        because that is where they land in the engine too: audio/desk.js routes
        `pan` / `send.rev` / `send.echo` to "per-BAR values on the unit". Every
        range lines up without a conversion — fields.js AUTOPARAMS says pan is
-       ±0.8 against Live's ±1, and both sends are 0.001..0.7 against Live's
+       ±0.8 against the DAW's ±1, and both sends are 0.001..0.7 against the DAW's
        0..1 — so these are the most exact three translations in the whole
        round. A box that draws none holds the static strip value the desk just
        wrote, which is what "absent is unity" means one layer up. */
@@ -1425,7 +1425,7 @@ function alsFromScore(donorXml, score, opts = {}) {
          the law down. The volume ride above has always passed `() => 1` as its
          hold and multiplied in the map for the same reason.)
 
-         PAN AND THE SENDS ARE ADDITIVE, in Live's own units, because they are
+         PAN AND THE SENDS ARE ADDITIVE, in the DAW's own units, because they are
          additive at the desk — audio/desk.js sums cell + row + seat on one
          line — which is what makes these the most exact translations in the
          round. */
@@ -1472,9 +1472,9 @@ function alsFromScore(donorXml, score, opts = {}) {
      the shape, measured rather than remembered: the MainTrack carries
      `<AutomationEnvelope><EnvelopeTarget><PointeeId Value="8"/>` — the Tempo
      element's own AutomationTarget — with a `<FloatEvent Id Time Value/>`
-     inside (Generic.xml:21613-21626, Ableton2.xml:91210-91223, both written
-     by Live itself; Ableton2 also shows a THREE-event FloatEvent list at real
-     times, Ableton2.xml:82095-82097). So a paced record writes its map as
+     inside (Generic.xml:21613-21626, the drum donor XML:91210-91223, both written
+     by the DAW itself; the drum donor also shows a THREE-event FloatEvent list at real
+     times, the drum donor XML:82095-82097). So a paced record writes its map as
      more FloatEvents in that envelope — same tag, same attribute set, Gate 2
      green by construction — and the scenes say it too: every donor scene
      already carries `<Tempo Value/><IsTempoEnabled Value/>`, so scene i of a
@@ -1498,16 +1498,16 @@ function alsFromScore(donorXml, score, opts = {}) {
     out = setSceneTempos(out, views.map((v) =>
       (v.k !== 1 ? Math.max(1, +score.bpm || 120) / v.k : null)));
   /* THE CLONES GO IN BEFORE THE FIRST RETURN, NOT AT THE END OF THE LIST.
-     Live, opening a file whose tracks sat after the returns: "Track has more
+     the DAW, opening a file whose tracks sat after the returns: "Track has more
      send knobs than set has return tracks" (2026-08-31, Paul's first report
-     from inside Live itself). The counts were never wrong — two sends per
+     from inside the DAW itself). The counts were never wrong — two sends per
      track, two returns, in the export exactly as in the donor. The ORDER was:
-     every .als Live writes puts ReturnTracks last in <Tracks>, and a track
+     every .als the DAW writes puts ReturnTracks last in <Tracks>, and a track
      after them is read with the return list already closed, so its two send
      knobs point at nothing. Shape gates cannot see this — every element here
-     was written by Live — which is why gate 2 passed a file Live refused.
+     was written by the DAW — which is why gate 2 passed a file the DAW refused.
      Donor tracks keep their places; ours land after the last of them and
-     before A-Reverb, where a track Live added itself would go. */
+     before A-Reverb, where a track the DAW added itself would go. */
   const tracksEl = elementAfter(out, "Tracks");
   if (set) {
     const template=elementAfter(donorXml,'ReturnTrack')?.text;
@@ -1543,9 +1543,9 @@ function alsFromScore(donorXml, score, opts = {}) {
      everything the clones took and `NextPointeeId` below still covers them.
      Three of the devices come out of the THIRD donor (masterrack.js, Paul's
      Answers.als) because neither of the first two had a single device on its
-     MainTrack — which is why `main:docs/ABLETON-EXPORT.md`'s master row has
+     MainTrack — which is why `main:docs/ALS-EXPORT.md`'s master row has
      shipped as nothing since the spec was written. The other two are out of
-     GENERIC and always were: `width` on Live's Utility (the `<StereoGain>` tag,
+     GENERIC and always were: `width` on the DAW's Utility (the `<StereoGain>` tag,
      0..4 side gain) and `tilt` on an Eq8 shelf pair, both reported homeless for
      a fortnight on a claim that turned out to be a search for the wrong word.
      Renumbered like every other spliced device, for gate 0's reason. */
@@ -1561,7 +1561,7 @@ function alsFromScore(donorXml, score, opts = {}) {
   // automation envelopes were written and how many devices were spliced, plus
   // every chip that had no honest device to land on. A run that reports zeroes
   // is telling you the record composed no automation, which is different from
-  // a run that reports nothing at all — and it is what als-gate.js gate E
+  // a run that reports nothing at all — and it is what als-gate.mjs gate E
   // checks its own counts against.
   return { xml: out, tracks: trackXml.length, clips: clipId - 1, notes, sound };
 }
@@ -1590,7 +1590,7 @@ function setTempo(xml, bpm) {
  * `<AutomationTarget Id="8">`, and the MainTrack's `<AutomationEnvelopes>`
  * holds an `<AutomationEnvelope>` whose `<EnvelopeTarget><PointeeId Value="8"/>`
  * points back at it, with one `<FloatEvent Id="0" Time="-63072000"
- * Value="120"/>` inside — Live's own initial event, its sentinel Time meaning
+ * Value="120"/>` inside — the DAW's own initial event, its sentinel Time meaning
  * "before the beginning". Both donors carry it; the id is READ, not assumed.
  *
  * THE STEP ENCODING IS THE ONE INFERRED THING HERE, and it is flagged the way
@@ -1599,7 +1599,7 @@ function setTempo(xml, bpm) {
  * not a lean — audio/plan.js) is written as TWO events on the boundary tick,
  * the old value then the new, which is the double-point spelling step
  * automation is known to take in this schema. No donor holds a multi-point
- * TEMPO lane yet (Ableton2's three-event FloatEvent list is a device lane);
+ * TEMPO lane yet (the drum donor's three-event FloatEvent list is a device lane);
  * the 30-second ask in donor/README.md turns this from inference to ground
  * truth the day it lands.
  *
@@ -1642,7 +1642,7 @@ function spliceTempoMap(xml, segs) {
  * flips the enable, so launching a paced box's scene in Session view runs at
  * the box's own clock.
  */
-/* GROW THE SCENE LIST BY CLONING ONE OF LIVE'S OWN (2026-08-31).
+/* GROW THE SCENE LIST BY CLONING ONE OF THE DAW'S OWN (2026-08-31).
    Paul, on a twelve-box song: "the splice failed... can't you splice".
    He is right and the refusal was over-cautious. It read "cloning a scene is
    a guess", and the donors say otherwise on both halves:
@@ -1653,9 +1653,9 @@ function spliceTempoMap(xml, segs) {
        clip, or points anywhere. The only thing that distinguishes one from
        the next is its `Id`.
      · THE SLOTS ARE ALREADY THERE. Every MidiTrack in both donors carries
-       SIXTEEN ClipSlots against EIGHT Scenes — Live wrote the rows to hold
+       SIXTEEN ClipSlots against EIGHT Scenes — the DAW wrote the rows to hold
        twice what the scene list declares. Cloning up to that count is not
-       inventing a shape; it is filling a table Live already sized.
+       inventing a shape; it is filling a table the DAW already sized.
    So the fence moves from 8 to nSlots and stays a real fence: past the slot
    count a clone WOULD be a guess, because the slot rows do not exist and
    fabricating those means writing ClipSlot elements per track in an order
@@ -1672,7 +1672,7 @@ function spliceTempoMap(xml, segs) {
    scene-indexed, so both grow: the MainSequencer's grid is where a clip
    lands, and the FreezeSequencer's mirror must stay the same length or the
    two disagree about how many rows the track has. Ids continue the list's own
-   sequence (0..7 -> 0..11), which is what Live's own numbering does — unlike
+   sequence (0..7 -> 0..11), which is what the DAW's own numbering does — unlike
    Scenes, these ids are POSITIONAL and start from zero in each list. */
 function growSlots(xml, want) {
   let out = "", cursor = 0;

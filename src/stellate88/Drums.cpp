@@ -33,12 +33,12 @@ void look(DrumState& s, const DrumParams& p, bool first) {
     const double hit = 1 + 2.5 * p.accent; // (the trigger: 4 volts, or up to 14)
     auto env = [&](int i, double tau, double top = 1) { s.m[i] = fall(tau, sr); if (first) s.e[i] = float(top); };
     switch (p.model) {
-    case DR_KICK808:
+    case DR_BOOM_KICK:
         env(0, .0011, hit); env(1, .30 / T20 * D); env(2, .004, hit);
         s.g[0] = float(qOf(.30 * D, 50 * T)); // (its Q)
         pole(s, 2, 305 * s88m::pow(7200. / 305, tone), sr);
         break;
-    case DR_SNARE808: {
+    case DR_BOOM_SNARE: {
         const double f1 = 176 * T, f2 = 336 * T, q1 = 14.4 * D, q2 = 11 * D;
         env(0, .0008, hit); env(1, .026 * D, hit); env(2, .0014, hit);
         tuneTo(s, 0, f1, q1, sr); tuneTo(s, 1, f2, q2, sr); tuneTo(s, 2, 2750 * T, .73, sr);
@@ -67,8 +67,8 @@ void look(DrumState& s, const DrumParams& p, bool first) {
     case DR_MARACAS:
         env(0, .032 / T20 * D, hit); tuneTo(s, 0, 10600 * T * (.6 + .8 * tone), 2.3, sr); s.g[0] = float(.0015 + .007 * (1 - snap));
         break;
-    case DR_CLAP: case DR_CLAP909: {
-        const bool club = p.model == DR_CLAP909;
+    case DR_CLAP: case DR_CLUB_CLAP: {
+        const bool club = p.model == DR_CLUB_CLAP;
         s.g[0] = club ? .009f : .012f; s.g[1] = float(.6 + .8 * snap);
         env(0, club ? .0032 : .0040, hit); env(1, (club ? .030 : .045) * D, hit * .42);
         tuneTo(s, 0, (club ? 960 : 1100) * T * s88m::pow(2., tone - .5), club ? 2.1 : 1.9, sr); tuneTo(s, 1, 480, .7, sr);
@@ -92,31 +92,31 @@ void look(DrumState& s, const DrumParams& p, bool first) {
         s.inc[0] = 800 * T / sr; s.inc[1] = 540 * T / sr;
         env(0, .010, hit * .84); env(1, .070 * D, hit * .16); tuneTo(s, 0, 860 * T * s88m::pow(2., (tone - .5) * 2), 3., sr); s.g[0] = float(.4 + 1.2 * snap);
         break;
-    case DR_KICK909:
+    case DR_CLUB_KICK:
         env(0, .006 + .012 * tone * tone * 4 * .5 + .003, 3.0 + .5 * p.accent); // (TUNE on the machine is how long the pitch falls)
         env(1, .105 * D); env(2, .0045, hit); env(3, .0007, hit);
         pole(s, 0, 3200, sr); s.g[0] = float(snap); s.g[1] = float(.045 + .015 * D); s.g[2] = float(hit);
         break;
-    case DR_SNARE909:
+    case DR_CLUB_SNARE:
         env(0, .0075, .46); env(1, .040 * D, hit); env(2, .028 * D, hit); env(3, .030 + .060 * tone * 2 * D, hit); env(4, .009, 1);
         tuneTo(s, 0, 7200, .7, sr); tuneTo(s, 1, 480, .7, sr); tuneTo(s, 2, 4200, .8, sr); s.g[0] = float(snap);
         break;
-    case DR_TOM909: {
+    case DR_CLUB_TOM: {
         const double f = 120 * T; env(0, .022, .42 + .4 * tone); env(1, .22, .10); env(2, .085 * D * std::sqrt(120 / f), hit); env(3, .034, hit); env(4, .010, hit);
         s.g[0] = float(f); s.g[1] = float(snap); tuneTo(s, 0, 3400, .7, sr);
         break;
     }
-    case DR_RIM909: {
+    case DR_CLUB_RIM: {
         const double f[3] = { 219 * T, 495 * T, 1053 * T }, q[3] = { 6.1, 7.3, 7.3 }, a[3] = { .7, 1., .9 };
         env(0, .00025, hit); env(1, .0065 * D * (.6 + .8 * tone));
         for (int i = 0; i < 3; ++i) { tuneTo(s, i, f[i], q[i], sr); s.g[i] = strike(f[i], q[i], .00025) * float(a[i]); }
         s.g[3] = float(1 + 3 * snap); tuneTo(s, 3, 190, .8, sr);
         break;
     }
-    case DR_HAT909: case DR_OPEN909: case DR_CRASH: case DR_RIDE: {
-        const bool hat = p.model == DR_HAT909 || p.model == DR_OPEN909, ride = p.model == DR_RIDE;
+    case DR_CLUB_HAT: case DR_CLUB_OPEN: case DR_CRASH: case DR_RIDE: {
+        const bool hat = p.model == DR_CLUB_HAT || p.model == DR_CLUB_OPEN, ride = p.model == DR_RIDE;
         const int n = 20; const double lo = hat ? 2350 : ride ? 420 : 560, hi = hat ? 14200 : 13500, b = .75 + .5 * tone;
-        const double body = p.model == DR_HAT909 ? .024 : p.model == DR_OPEN909 ? .175 : ride ? .30 : .27;
+        const double body = p.model == DR_CLUB_HAT ? .024 : p.model == DR_CLUB_OPEN ? .175 : ride ? .30 : .27;
         env(0, body * D, hit); env(1, .0022, hit); env(2, (hat ? .012 : .16) , hit); env(3, body * D * .55, hit);
         if (first || s.g[7] != p.tune) for (int i = 0; i < n; ++i) { const double f = modeHz(i, n, lo, hi) * T, q = std::min(600., PI * f * (hat ? .05 : ride ? .30 : .10) * s88m::pow(2500 / std::max(f, 300.), .5)); tuneTo(s, i, f, q, sr); }
         tuneTo(s, 20, (hat ? 6200 : ride ? 3600 : 3000) * b, .8, sr); tuneTo(s, 21, (hat ? 9800 : 8200) * b, .9, sr); pole(s, 22, 12500, sr); tuneTo(s, 23, hat ? 2200 : 330, .7, sr);
@@ -137,7 +137,7 @@ float drumSample(DrumState& s, const DrumParams& p, float pm) {
     const float bend = 1 + std::clamp(pm, -.9f, 8.f);
     float y = 0, amp = 0;
     switch (p.model) {
-    case DR_KICK808: {
+    case DR_BOOM_KICK: {
         // 5 ms at 130 Hz: less than a cycle, so it is heard as weight. Then the pitch leans on how wide it still swings
         const double f = (t < .005 ? 130 : 49.5 + 7 * std::min(1.f, s.g[1])) * p.tune * bend;
         if (s.tick % 4 == 1) tuneTo(s, 0, f, s.g[0] * f / (50 * p.tune), sr);
@@ -148,7 +148,7 @@ float drumSample(DrumState& s, const DrumParams& p, float pm) {
         amp = s.e[1];
         break;
     }
-    case DR_SNARE808: {
+    case DR_BOOM_SNARE: {
         const float tr = s.e[0] * bend, drum = pass(s, 0, tr * s.g[0], BAND) + pass(s, 1, tr * s.g[1], BAND);
         const float n = pass(s, 2, noise(s.rng) * s.e[1], HIGH) * s.g[2];
         y = drum * .62f + n * .5f;
@@ -175,7 +175,7 @@ float drumSample(DrumState& s, const DrumParams& p, float pm) {
         y = pass(s, 0, noise(s.rng), HIGH) * s.e[0] * up * up * .62f; amp = s.e[0];
         break;
     }
-    case DR_CLAP: case DR_CLAP909: {
+    case DR_CLAP: case DR_CLUB_CLAP: {
         // three bursts cut off by the next, a fourth left to fall; under them the room, let in by the last
         const int k = int(t / s.g[0]); const int last = 3; if (k <= last && k != int(s.g[2])) { s.g[2] = float(k); s.e[0] = 1 + 2.5f * p.accent; }
         const float n = pass(s, 1, pass(s, 0, noise(s.rng), BAND), HIGH), room = s.e[1] * std::min(1.f, float(t / .004));
@@ -202,31 +202,31 @@ float drumSample(DrumState& s, const DrumParams& p, float pm) {
         y = pass(s, 0, swing((pulse(s.ph[4], s.inc[0]) + pulse(s.ph[5], s.inc[1])) * .6f) * e, BAND) * 1.45f; amp = std::max(s.e[0], s.e[1]);
         break;
     }
-    case DR_KICK909: {
+    case DR_CLUB_KICK: {
         turn(s.ph[0], 0); s.ph[1] += 52 * p.tune * bend * (1 + s.e[0]) * dt; if (s.ph[1] >= 1) s.ph[1] -= std::floor(s.ph[1]);
         const bool on = t < s.g[1]; if (on) s.e[1] = 1; // (held, then let fall)
         const float click = low1(s, 0, noise(s.rng)) * s.e[2] * .55f + s.e[3] * .5f;
         y = rounded(s.ph[1]) * s.e[1] * std::min(1.f, float(t / .0005)) * std::min(1.45f, .5f + .32f * s.g[2]) * .92f + click * s.g[0]; amp = s.e[1];
         break;
     }
-    case DR_SNARE909: {
+    case DR_CLUB_SNARE: {
         const double f = 212 * p.tune * bend * (1 + s.e[0]) * dt; s.ph[1] = frac(s.ph[1] + f); s.ph[2] = frac(s.ph[2] + f * 1.47);
         if (t < .024) s.e[3] = 1 + 2.5f * p.accent;
         const float n = noise(s.rng), a = pass(s, 1, pass(s, 0, n, LOW), HIGH) * s.e[3], b = pass(s, 2, n, HIGH) * s.e[4];
         y = rounded(s.ph[1]) * s.e[1] * .48f + rounded(s.ph[2]) * s.e[2] * .34f + (a * .95f + b * .5f) * s.g[0]; amp = std::max(s.e[1], s.e[3]);
         break;
     }
-    case DR_TOM909: {
+    case DR_CLUB_TOM: {
         const double f = s.g[0] * bend * (1 + s.e[0] + s.e[1]) * dt; s.ph[1] = frac(s.ph[1] + f); s.ph[2] = frac(s.ph[2] + f * 1.49); s.ph[3] = frac(s.ph[3] + f * 2.71);
         y = rounded(s.ph[1]) * s.e[2] * .58f + rounded(s.ph[2]) * s.e[2] * .28f + rounded(s.ph[3]) * s.e[3] * .20f + pass(s, 0, noise(s.rng), LOW) * s.e[4] * s.g[1] * .7f; amp = s.e[2];
         break;
     }
-    case DR_RIM909: {
+    case DR_CLUB_RIM: {
         float x = 0; for (int i = 0; i < 3; ++i) x += pass(s, i, s.e[0] * s.g[i] * bend, BAND);
         x = float(s88m::tanh(x * s.g[3])); y = pass(s, 3, x * s.e[1], HIGH) * .8f; amp = s.e[1];
         break;
     }
-    case DR_HAT909: case DR_OPEN909: case DR_CRASH: case DR_RIDE: {
+    case DR_CLUB_HAT: case DR_CLUB_OPEN: case DR_CRASH: case DR_RIDE: {
         const float n = noise(s.rng), push = n * (s.e[1] * 16.f + s.e[2] * .5f);
         float modes = 0; for (int i = 0; i < 20; ++i) modes += pass(s, i, push + n * .25f * s.e[3], BAND) * ((i & 1) ? -1.f : 1.f);
         const float wash = pass(s, 20, n, BAND) * .8f + pass(s, 21, n, HIGH) * .45f;

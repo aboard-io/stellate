@@ -17,7 +17,7 @@ using Sound = std::vector<float>;
 
 namespace {
 constexpr double SR = 48000, TAU = 6.283185307179586;
-enum { SMOOTH_GUQIN = 22, DOBRO = 32, PEDAL_STEEL = 33, STEEL = 1 };
+enum { SMOOTH_GUQIN = 22, RESONATOR = 32, PEDAL_STEEL = 33, STEEL = 1 };
 int failures = 0;
 void check(bool ok, const char* what, double got) {
     std::printf("%s %s (%.4g)\n", ok ? "ok  " : "FAIL", what, got);
@@ -229,7 +229,7 @@ int main() {
         check(off < .02, "and the two strings of it are on their way side by side, semitones apart", off);
     }
     { // 6. a slide cut short by another string's: that one starts from where the hand had got to
-        Rig s({ "GUITAR", DOBRO, 400, 200, 0 }); s.on(50); s.run(.3); s.on(62, 90, true); s.run(.06);
+        Rig s({ "GUITAR", RESONATOR, 400, 200, 0 }); s.on(50); s.run(.3); s.on(62, 90, true); s.run(.06);
         const double got = s.e().pitchNow(0, 62); s.off(50); s.on(57, 90, true); s.run(64 / SR);
         check(got < 60 && std::fabs(s.e().pitchNow(0, 57) - got) < .8, "a slide cut short goes on from where it was, semitones off", s.e().pitchNow(0, 57) - got);
     }
@@ -237,7 +237,7 @@ int main() {
         const hand::Manner bar { 24, .3f, 16, 5.2f, .25f }; double late = 0;
         for (uint32_t i = 1; i <= 200; ++i) { const auto m = hand::slide(bar, { 55, 60, .2f, .01f, 0, false, false }, i * 2654435761u); late = std::max(late, double(m.wait + m.run)); }
         check(late <= .01, "a note of 10 ms is reached before it ends, seconds", late);
-        Rig s({ "GUITAR", DOBRO, 0 }); s.on(55); s.run(.2); s.on(62); s.run(.2); s.off(62); s.run(64 / SR);
+        Rig s({ "GUITAR", RESONATOR, 0 }); s.on(55); s.run(.2); s.on(62); s.run(.2); s.off(62); s.run(64 / SR);
         check(std::fabs(s.e().pitchNow(0, 55) - 55) < .3, "with GLIDE at nothing the key under a lifted one is simply there, semitones off", s.e().pitchNow(0, 55) - 55);
     }
     { // 8. GLIDE turned while the hand is on its way; and a live note, whose length nobody knows, takes the time GLIDE says
@@ -250,7 +250,7 @@ int main() {
         double way[2];
         for (int i = 0; i < 2; ++i) {
             const std::string v = i ? "120" : "0"; Studio t; t.prepare(SR, 64);
-            (void)t.setSong(song({ "GUITAR", DOBRO, 2000 }, note(0, 50, 8.4) + "," + note(8, 62, 8), 1, "{\"dst\":\"GLIDE\",\"vals\":[120,120,120,120,120,120,120,120,120," + v + "," + v + "," + v + "," + v + ",120,120,120],\"play\":\"LOOP\",\"on\":1}"));
+            (void)t.setSong(song({ "GUITAR", RESONATOR, 2000 }, note(0, 50, 8.4) + "," + note(8, 62, 8), 1, "{\"dst\":\"GLIDE\",\"vals\":[120,120,120,120,120,120,120,120,120," + v + "," + v + "," + v + "," + v + ",120,120,120],\"play\":\"LOOP\",\"on\":1}"));
             t.command({ Command::Play }); float l[64], r[64];
             for (int b = 0; b < int(1.17 * SR / 64); ++b) t.engine().process(l, r, nullptr, 64);
             way[i] = 62 - t.engine().pitchNow(0, 62);
@@ -275,7 +275,7 @@ int main() {
     }
     { // 11. a bar is played alike from wherever the song is started, by whomever, and however long the machine has been on
         std::string notes; for (int b = 0; b < 3; ++b) for (int i = 0; i < 4; ++i) notes += (b || i ? "," : "") + note(b * 16 + i * 4, i % 2 ? 57 : 55, 4.4);
-        const Player p { "GUITAR", DOBRO, 90 };
+        const Player p { "GUITAR", RESONATOR, 90 };
         const auto way = [&](Rig& s, int blocks, bool host, double from) { // the hand's place, block by block
             std::vector<double> w; float l[64], r[64];
             for (int i = 0; i < blocks; ++i) {
@@ -363,14 +363,14 @@ int main() {
         };
         const double cu = twice({ "HAND", kind::HAND_CUICA, 0, 200, 1 }, note(0, 60, 3) + "," + note(4, 88, 11), .2, 1.2);
         check(cu < -40, "a cuica's first call does not come from the last take's last, dB apart", cu);
-        const double gu = twice({ "GUITAR", DOBRO, 90, 200, 1, 60 }, note(0, 55, 4.4) + "," + note(4, 57, 4.4) + "," + note(8, 55, 6), .2, 1.2);
-        check(gu < -40, "a dobro stopped and played again before it has rung out plays the same, dB apart", gu);
+        const double gu = twice({ "GUITAR", RESONATOR, 90, 200, 1, 60 }, note(0, 55, 4.4) + "," + note(4, 57, 4.4) + "," + note(8, 55, 6), .2, 1.2);
+        check(gu < -40, "a resonator stopped and played again before it has rung out plays the same, dB apart", gu);
         const double br = twice({ "BRASS", 5, 0, 200, 1, 60 }, note(0, 69, 4) + "," + note(4, 72, 4) + "," + note(8, 71, 6), .1, 1.2);
         check(br < -40, "and so does a cornett, dB apart", br);
         // a host's loop, and a jump: the first note is not slid to, nor blown, out of what was playing
         const std::string far_ = note(0, 60, 15.9, 30) + "," + note(16, 84, 16, 120);
         for (int mode : { 0, 1 }) {
-            Rig d({ "GUITAR", DOBRO, 200, 200, mode, 0, 0, 0, 0 }, far_, 2); d.host(4, 0, 32); d.host(.01, 0, 32);
+            Rig d({ "GUITAR", RESONATOR, 200, 200, mode, 0, 0, 0, 0 }, far_, 2); d.host(4, 0, 32); d.host(.01, 0, 32);
             check(std::fabs(d.e().pitchNow(0, 60) - 60) < .5, "a host's loop goes round and the first note is there, semitones off", d.e().pitchNow(0, 60) - 60);
         }
         // (each time round has its own dice, as our own loop has; so against the same time round after a last note as quiet as the first)
@@ -382,7 +382,7 @@ int main() {
         // another song put in while nothing plays: the hand is not where the last one left it. (The same song, edited: it is)
         double from[3];
         for (int i = 0; i < 3; ++i) {
-            const Player p { "GUITAR", DOBRO, 400, 2000, 1, 0, 0, 0, 0 }; Rig s(p); s.on(50); s.run(.3); s.off(50); s.run(.05);
+            const Player p { "GUITAR", RESONATOR, 400, 2000, 1, 0, 0, 0, 0 }; Rig s(p); s.on(50); s.run(.3); s.off(50); s.run(.05);
             // Use the same edit/open flag as Commands.cpp. Opening even the
             // identical document explicitly starts a new performance.
             const auto text = song(p, "", 1, "", i == 1 ? "K" : "H");
@@ -393,7 +393,7 @@ int main() {
         check(from[2] < .01, "reopening the same song clears the hand, semitones off", from[2]);
         check(from[0] > 5, "but a song edited while it is played is the same hand's, semitones off", from[0]);
         // (nor by a string let go by STOP, slid along by a live hand; nor by a bow)
-        for (const Player& p : { Player { "GUITAR", DOBRO, 400, 2000, 0 }, Player { "PHYS", 9, 400, 2000, 0, 60 } }) {
+        for (const Player& p : { Player { "GUITAR", RESONATOR, 400, 2000, 0 }, Player { "PHYS", 9, 400, 2000, 0, 60 } }) {
             Rig g(p, note(0, 62, 8)); g.play(); g.run(.4); g.stop(); g.run(.05); g.on(64, 90, true); g.run(64 / SR);
             check(std::fabs(g.e().pitchNow(0, 64) - 64) < .01, "nor is a string that STOP let go slid along by the next hand, semitones off", g.e().pitchNow(0, 64) - 64);
         }
@@ -439,7 +439,7 @@ int main() {
         std::string notes; for (int i = 0; i < 4; ++i) notes += note(i * 4, i % 2 ? 57 : 55, 4.4) + ",";
         notes += note(16, 55, 12) + "," + note(18, 58, 2);
         for (int into : { -1, 0 }) {
-            Player p { "GUITAR", DOBRO, 90 }; p.into = into; // (played on its own track, and from another)
+            Player p { "GUITAR", RESONATOR, 90 }; p.into = into; // (played on its own track, and from another)
             Rig a(p, notes, 2), b(p, notes, 2); std::vector<double> w[2];
             a.host(2); for (int i = 0; i < 1000; ++i) { a.host(64 / SR, 16 + i * 64 / SR * 8); w[0].push_back(a.e().pitchNow(0, 55)); }
             for (int i = 0; i < 1000; ++i) { b.host(64 / SR, 16 + i * 64 / SR * 8); w[1].push_back(b.e().pitchNow(0, 55)); }

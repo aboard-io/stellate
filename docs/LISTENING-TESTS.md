@@ -231,7 +231,7 @@ harmonics for held notes, bands over time for the rest, so the two kinds don't c
 | French horn | 1.8 | 1.0 | 0.8 | 3.5 | tone 2.9 (0.6), noise 1.5 (0.3) |
 | Vibraphone | 1.3 | 0.6* | 0.7 | 4.8 | tone 2.6 (0.9), noise 2.1 (0.5) |
 | Harp | 1.9 | 1.1* | 0.7 | 5.6 | modulation 3.3 (0.9), tone 3.1 (1.7) |
-| Pianet | 1.3 | 0.6* | 0.7 | 5.6 | tone 2.6 (1.0), level 2.6 (0.4) |
+| Pluckreed | 1.3 | 0.6* | 0.7 | 5.6 | tone 2.6 (1.0), level 2.6 (0.4) |
 | English horn | 1.6 | 0.9 | 0.7 | 9.6 | tone 4.2 (2.1), joins 1.8 (0.6) |
 | Tenor saxophone | 1.8 | 1.1* | 0.7 | 7.8 | tone 4.2 (2.0), modulation 2.0 (0.8) |
 | Darbuka | 1.4 | 0.8 | 0.7 | 5.4 | tone 2.8 (1.8), course 1.7 (0.8) |
@@ -272,7 +272,7 @@ Differences of a few tenths in *over* mean nothing. Three warnings. The accordio
 of reeds, as recorded. Drums are held to the drum that was recorded, which may be tuned otherwise. And a recording's room counts as part
 of it wherever it is louder than the hiss.
 
-Not in the table, having no recording of their own: Djembe (its fit borrowed a small darbuka), Flugelhorn, Tonewheel organ, Clavinet, Brush snare, Church bell, Singing voices.
+Not in the table, having no recording of their own: Djembe (its fit borrowed a small darbuka), Flugelhorn, Tonewheel organ, Clavkeys, Brush snare, Church bell, Singing voices.
 
 ### Sources
 

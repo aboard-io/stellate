@@ -1,5 +1,5 @@
 {
-"mark": "9d05f3f1cfa9",
+"mark": "ecd5ae03d26d",
 "faults": [],
 "three": [{"was":-71.48,"is":-83.78,"least":6.9,"far":7.4,"over":2},{"was":-71.48,"is":-78.23,"least":5.66,"far":3.8,"over":2},{"was":-16.89,"is":-28.67,"least":6.56,"far":7.5,"over":2}],
 "sweep": [{"name":"detune","to":1,"by":8.8},{"name":"ring","to":1,"by":8.3},{"name":"dcw","to":1,"by":7.9},{"name":"st5","to":1,"by":7.7},{"name":"st0","to":1,"by":7.5},{"name":"st1","to":0,"by":6.3},{"name":"st2","to":1,"by":4},{"name":"st4","to":0,"by":3.8},{"name":"st3","to":1,"by":3.2}],

@@ -38,14 +38,14 @@ test('S88Sketch exports drawing primitives and renders thick scribbly vector pat
   assert.equal(svg.includes('<text'), false);
   assert.ok(svg.includes('Q '), 'should emit curved quadratic Bezier strokes');
 
-  const host = sk.createSplHost({ rackPath: 'spl/racks/model-d.spl', track: 1, title: '3 OSCILLATOR MONO' });
+  const host = sk.createSplHost({ rackPath: 'spl/racks/mono3.spl', track: 1, title: '3 OSCILLATOR MONO' });
   assert.equal(host.available(), false, 'no S88 runtime inside plain Node VM');
-  assert.equal(host.rackPath, 'spl/racks/model-d.spl');
+  assert.equal(host.rackPath, 'spl/racks/mono3.spl');
 });
 
-test('model-d.spl and west-distributor.spl exist and execute cleanly via tools/spl.js', () => {
+test('mono3.spl and west-distributor.spl exist and execute cleanly via tools/spl.js', () => {
   const splTool = path.join(ROOT, 'tools', 'spl.js');
-  for (const rel of ['ui/spl/racks/model-d.spl', 'ui/spl/racks/west-distributor.spl']) {
+  for (const rel of ['ui/spl/racks/mono3.spl', 'ui/spl/racks/west-distributor.spl']) {
     const abs = path.join(ROOT, rel);
     assert.ok(fs.existsSync(abs), `missing ${rel}`);
     const res = spawnSync(process.execPath, [splTool, abs], { encoding: 'utf8' });

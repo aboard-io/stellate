@@ -326,9 +326,9 @@ root.S88Rooms.made.script = async (el, g, id) => {
     voices: [msg('script-follow-the-low-voice-on-one'), 'voice']
   };
   const study = labs[id.replace("spl:lessons/",'')];
-  const resource = {synth:'https://learningsynths.ableton.com/',voice:'https://openmusictheory.github.io/speciesIntro.html',
-    beat:'https://learningmusic.ableton.com/make-beats/make-beats.html',bass:'https://learningmusic.ableton.com/make-basslines/make-basslines.html',
-    chord:'https://learningmusic.ableton.com/advanced-topics/diatonic-triads.html',tune:'https://learningmusic.ableton.com/make-melodies/make-melodies.html'};
+  const resource = {synth:'index.html#manual.synth-book',voice:'https://openmusictheory.github.io/speciesIntro.html',
+    beat:'index.html#manual.beatlab',bass:'index.html#manual.rhythm',
+    chord:'index.html#manual.chords',tune:'index.html#manual.notes'};
   const about = () => (result || (made && made.length) || !e ? null : h('section', { class: 'rcard' }, h('h3', null, name), h('p', null, e.about || msg('script-a-script-of-the-library-s'))));
   const start = text => { if (abMode) setBuilderMode(false); ed.set(text); save(); values = {}; made = null; result = null; draw(); };
   const file = () => { const i = h('input', { type: 'file', accept: '.spl,.txt,text/plain', onchange: async () => { const f = i.files[0]; if (f) { start(await f.text()); name = f.name.replace(/\.\w+$/, ''); draw(); } } }); i.click(); };

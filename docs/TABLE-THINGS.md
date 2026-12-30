@@ -332,7 +332,7 @@ first touch on one brings them closer under that finger until they are apart. Th
 `wires(t)`, beside `grips`, lists the strings that a finger may pluck: `{ key, name, a: [x, y, z], b: [x, y, z] }`. A tap plucks the nearest. A finger that is
 drawn across them plucks each as it passes it, as hard as it is quick. The engine gets `hand(w, PLUCK, key, along, how)`, `along` from a to b, 0 to 1. `thing.spl` says `strings LOWEST HIGHEST`.
 
-A grip with `edge: true` is one that is worked while the other hand plays (the clavinet's mute). When the picture is so near that it is outside
+A grip with `edge: true` is one that is worked while the other hand plays (the mute on the electric clavichord). When the picture is so near that it is outside
 it, it stands at the left edge as a slider, for a second finger. For a thing with keys, what `touch` says of a key may have `vel` (how hard, 1 to 127) and `deep` (cm inside
 its edge: a finger that slides changes keys only when it is well onto the next).
 

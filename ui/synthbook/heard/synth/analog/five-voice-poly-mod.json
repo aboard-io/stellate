@@ -1,5 +1,5 @@
 {
-"mark": "55022b44007b",
+"mark": "e7bd8acc2d64",
 "faults": [],
 "three": [{"was":-18.3,"is":-86.79,"least":66.24,"far":27.8,"over":0},{"was":-18.78,"is":-36.7,"least":11.01,"far":11.6,"over":2},{"was":9.82,"is":8.47,"least":1.17,"far":20,"over":0}],
 "sweep": [{"name":"cutoff","to":0,"by":26.9},{"name":"res","to":1,"by":15.6},{"name":"freqA","to":0,"by":14.5},{"name":"freqB","to":0,"by":12.3},{"name":"fEnv","to":0,"by":11.9},{"name":"pmFlt","to":0,"by":11.8},{"name":"oscB","to":1,"by":9.5}],

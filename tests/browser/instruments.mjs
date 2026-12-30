@@ -9,7 +9,7 @@ import { held, whole } from './room.mjs';
 const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 'room';
 // each: its table; its kind; what is drawn; a choice; where it is hit (or null); something done to it
 const ALL = [['trombone-water', 'trombone', 'SLIDE', 'MUTE', true, ['marble', 12, 50]],
-  ['clavinet-funk', 'clavinet', 'MUTE', 'OTHER', true, null],
+  ['clavkeys-funk', 'clavkeys', 'MUTE', 'OTHER', true, null],
   ['clarinet-water', 'clarinet', 'WATER', 'PARTS', true, ['marble', 8, 50, 25]],
   ['saxophone-snare', 'saxophone', 'WATER', 'PARTS', true, ['hole', 8, 30]],
   ['cello-saw', 'cello', 'PLACE', 'BOW', true, ['pencil', 10, 40]],

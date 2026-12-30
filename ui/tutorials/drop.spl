@@ -3,7 +3,7 @@
 let tutorial = {
   title: "A big drop",
   order: 15,
-  start: {bpm: 126, key: "A", scale: "MINOR", chords: [["i", "MIN", 4]], sounds: [[1, "Club kit"], [2, "GM synth bass 1", 56]]},
+  start: {len: 32, bpm: 126, key: "A", scale: "MINOR", chords: [["i", "MIN", 4]], sounds: [[1, "Club kit"], [2, "GM synth bass 1", 56]]},
   about: "Start with a kick on every beat. Take the low sounds out of the middle section, then bring them back together for the drop.",
   finish: "Save a disk to keep this version. Continue with part 2 on the same song to work on the contrast at the drop.",
   steps: [
@@ -48,7 +48,7 @@ let tutorial = {
     {
       goal: "Take out the bass",
       why: "Listen for what gives beat 1 its weight. Take away the sustained A1 but keep the kick for now, so you can hear how much low sound comes from the drum alone.",
-      ask: "Press Show me for Bass in the middle part. Press Make unique (on a phone it is in the menu of the length). Press the bass note, then Remove.",
+      ask: "Press Show me for Bass in the middle part. Press Make unique (on a phone it is in the menu of the length). Select the bass note. Press Backspace on a keyboard or tap Remove on a touch screen.",
       at: "notes 2 2", focus: ["tab:clip", "notes", "only"],
       check: [{part: 1, track: 2, silent: false}, {part: 2, track: 2, silent: true}, {part: 3, track: 2, silent: false}],
       do: {say: "Do it for me", own: true, notes: []},

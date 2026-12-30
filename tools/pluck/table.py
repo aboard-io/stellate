@@ -5,7 +5,7 @@ import json, os, re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 GUITARS = ['nylon', 'steel', 'electric', 'bass', 'picked', 'upright', 'harp', 'ukulele', 'banjo', 'sitar', 'mandolin', 'oud', 'koto', 'dulcimer',
            'muted', 'harmonics', 'fretless', 'slap', 'pop', 'shamisen',
-           'pipa', 'biwa', 'guqin', 'guzheng', 'qanun', 'bouzouki', 'tres', 'cavaquinho', 'charango', 'saz', 'theorbo', 'cello', 'dobro', 'pedalsteel', 'tumbi']
+           'pipa', 'biwa', 'guqin', 'guzheng', 'qanun', 'bouzouki', 'tres', 'cavaquinho', 'charango', 'saz', 'theorbo', 'cello', 'resonator', 'pedalsteel', 'tumbi']
 NAMES = dict(picked='PICKED', pedalsteel='PEDAL STEEL')
 LEN = dict(gainUp=6, octave=6, buzz=6, open=6, B0=6, la=6, lb=6, lc=6, w=6, gain=6, G=49, H=217, R=49, fc=3, lev=3, bHz=6, bQ=6, bDb=6, fretLoss=2, feed=5, burstDb=7, burstDyn=3, mHz=96, mLoss=96, mG=96, len=6)
 ORDER = ['strings', 'open', 'scale', 'frets', 'B0', 'la', 'lb', 'lc', 'w', 'gain', 'G', 'hG', 'H', 'R', 'polCents', 'pluckM', 'fc', 'lev', 'nBody', 'bHz', 'bQ', 'bDb', 'pickupM', 'pickHz', 'pickQ',

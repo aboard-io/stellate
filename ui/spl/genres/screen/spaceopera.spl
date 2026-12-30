@@ -81,7 +81,7 @@ let reading = {
   from: ["film scores of the 1930s and 1940s", "Gustav Holst", "Richard Wagner"],
   led_to: ["orchestral scores for fantasy and adventure films", "orchestral game music"],
   hear: ["Star Wars (Main Title), John Williams, 1977", "Superman, John Williams, 1978"],
-  articles: ["Music of Star Wars", "Star Wars (Main Title)", "John Williams"],
+  articles: ["Film score", "Leitmotif", "John Williams"],
   sure: "well",
   own: ["Superman, the shape of the tunes and the tempo"],
   cannot: ["One trumpet and one horn section stand for eleven brass players"],

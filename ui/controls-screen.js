@@ -1,4 +1,4 @@
-// THE SMALL SCREEN of a control surface: 128 by 64 dots, each on or off, as an Ableton Move has it (docs/CONTROLS.md, section
+// THE SMALL SCREEN of a control surface: 128 by 64 dots, each on or off, as a portable controller has it (docs/CONTROLS.md, section
 // 4). It takes a view (ui/os/core/control-surface.js) and gives the dots. No page, no canvas: the panel paints them
 // (ui/controls-panel.js) and a device could send them. From the top: where you are, light on dark turned round; the knobs,
 // the one touched alone and twice as high, or three rows of the menu; and what was said last, or the tempo.

@@ -123,7 +123,7 @@ function mount(el, host) {
   };
   const here = () => (track() < 0 ? host?.selectedTrack?.() ?? C.ctx().t : track());
 
-  // Off-screen edge grip slider (e.g. clavinet mute when zoomed into keys)
+  // Off-screen edge grip slider (e.g. clavkeys mute when zoomed into keys)
   /** @type {{ slot: number, dial: string } | null} */
   let pinned = null;
   /** @type {{ by: number, id: string } | null} */
