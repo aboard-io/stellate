@@ -3,7 +3,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const H = require('../../tests/headless.js').boot();
+
 const notes = [], steps = seconds => Math.round(seconds * 128 / 30 * 100) / 100;
 const D=62, E=64, F=65, G=67, A=69, Bb=70, C=72, highD=74;
 // E is already half-flat in the song. Small deviations are in cents from
@@ -42,6 +42,7 @@ bow(24.09,24.62,60,69,0,0,.23,0,.33,200);
 bow(24.63,25.89,F,84,0,-38,.09,0,.47,0,.57,200,.71,200,.8,0);
 bow(25.9,29.48,E,76,0,5,.36,4,.44,150,.54,150,.63,1,1.15,-4,1.29,-18,1.38,-89,1.45,-150);
 async function compose() {
+  const H=require('../../tests/headless.js').boot();
   await H.ready;
   const s=()=>H.M.song;
   async function act(id,args={}) {
@@ -68,4 +69,5 @@ async function compose() {
     fs.writeFileSync('build/layali/Bayati-Solo.json',JSON.stringify(s()));
   }
 }
-compose().catch(e=>{console.error(e,H.errors.slice(-1));process.exitCode=1});
+module.exports = {notes,steps};
+if(require.main===module) compose().catch(e=>{console.error(e);process.exitCode=1});
