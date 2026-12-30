@@ -159,8 +159,8 @@ function quantise(list, idx, line, amount, all, least = 1) {
 /** a note cut in two at a frame of the take
  * @param {readonly SungNote[]} list @param {number} i @param {number} at @param {((a: number, b: number) => number | null) | null | undefined} [middleFn] @param {number} [least] */
 function split(list, i, at, middleFn, least = 1) {
-  const n = list[i]; if (!n) return list.slice();
-  const f = Math.round(at); if (f - n.a < least || n.b - f < least) return list.slice();
+  const n = list[i]; if (!n) return list;
+  const f = Math.round(at); if (f - n.a < least || n.b - f < least) return list;
   const cut = Math.round(start(n) + (end(n) - start(n)) * (f - n.a) / (n.b - n.a)), by = pitch(n) - n.was;
   /** @param {number} a @param {number} b @param {number} s @param {number} e */
   const part = (a, b, s, e) => { const was = (middleFn && middleFn(a, b)) ?? n.was; return tidy({ ...n, a, b, was, to: n.to == null ? null : was + by, start: s, end: e }); };

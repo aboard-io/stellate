@@ -7,8 +7,8 @@ const read = file => readFileSync(new URL('../ui/' + file, import.meta.url), 'ut
 const models = bank.map(x => x.patch).filter(p => p.instrument);
 await init();
 function use(patch) {
-  Doc.dispatch([window.S88Ops.set(['tracks', 0, 'mode'], 0),
-    window.S88Ops.set(['tracks', 0, 'patch'], M.patch(patch))], { label: 'TEST' });
+  assert.ok(Doc.dispatch([window.S88Ops.set(['tracks', 0, 'mode'], 0),
+    window.S88Ops.replaceSound(['tracks', 0, 'patch'], M.patch(patch))], { label: 'TEST' }));
   return M.song.tracks[0];
 }
 test('Mods and Map can ask for the envelope of each fitted sound', () => {
@@ -59,11 +59,21 @@ test('Acoustics writes a public guitar control', async () => {
   assert.equal(patch.instrument.controls.pluck, 12);
   assert.equal(patch.ops, undefined);
 });
-test('song migration repairs retired and out of range knobs',()=>{
+test('open refuses malformed controls until the patch is normalized',()=>{
   const s = structuredClone(M.song);
   s.tracks[0].patch = M.patch(models[0]);
-  const q=s.tracks[0].patch.instrument;
-  q.controls={hardness:302.5,retired:-10};
+  const q = s.tracks[0].patch.instrument, controls = q.controls;
+  q.controls = { ...controls, retired: -10 };
+  const before = M.song, steps = Doc.history.length;
+  assert.equal(Doc.load(s,{undoable:true}), false);
+  assert.match(Doc.errors.at(-1) ?? '', /Unknown control retired/);
+  q.controls = { ...controls, hardness: 302.5 };
+  assert.equal(Doc.load(s,{undoable:true}), false);
+  assert.match(Doc.errors.at(-1) ?? '', /hardness/);
+  assert.equal(M.song, before);
+  assert.equal(Doc.history.length, steps);
+  q.controls = { hardness: 302.5, retired: -10 };
+  s.tracks[0].patch = M.patch(s.tracks[0].patch);
   assert.ok(Doc.load(s,{undoable:true}));
   assert.equal(M.song.tracks[0].patch.instrument.controls.hardness,127);
   assert.deepEqual(window.S88Schema.validate(M.song),[]);
