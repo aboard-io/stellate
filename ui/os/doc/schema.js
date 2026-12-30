@@ -150,7 +150,7 @@ function build(M) {
       frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), preferFreeze: bit(0),
       state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
     }, { open: true });
-  const insert = obj({ ext:plugin, cell: int(0, 14, 0),
+  const insert = obj({ ext:plugin, cell: int(0, 14, 0), rack: bit(0), // (rack: it came with the track's rack, and goes with it)
     send: int(0, 3, 0), threshold: num(-60, 0, -24), hears: bit(),
     pattern: int(0, 65535, 4369), length: int(1, 16, 16), sendSteps: arr(int(0,3,0),0,16),
     type: oneOf(M.INSERT_TYPES.map((/** @type {any} */ t) => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, M.INSERT_CAPACITY), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),

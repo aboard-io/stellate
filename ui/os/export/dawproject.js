@@ -385,7 +385,13 @@ function restoreGrids(song,grids) {
     const track=t != null ? song.tracks?.[t] : undefined;
     const strip=g===-1 ? (song.mix ||= {}) : g!=null ? song.buses?.[g] :
       pad==null ? track : track?.kit?.[pad] && (track.kit[pad].strip ||= {});
-    if (strip) Object.assign(strip,{inserts:inserts.map((/** @type {Insert} */ x)=>M.insert(x)),joins});
+    // The project carries the grid without its rack instrument. Restored
+    // effects belong to the strip and must survive its next instrument.
+    if (strip) Object.assign(strip,{inserts:inserts.map((/** @type {Insert} */ x)=>{
+      const effect=M.insert(x);
+      delete effect.rack;
+      return effect;
+    }),joins});
   }
 }
 

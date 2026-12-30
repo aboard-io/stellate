@@ -89,9 +89,9 @@ const ENTRIES = [
   {"prog":73,"name":"Flute","label":"Flute","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Flute, model","sound":"Flute, model","light":"Flute, model","trim":8.8,"tweak":{"velLvl":-45},"reason":"Held-out fit score of 12.5. One voice uses 0.74% CPU.","needsHearing":false,"refit":false,"modelPreset":"Flute, model"},
   {"prog":74,"name":"Recorder","label":"Recorder","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Recorder, model","sound":"Recorder, model","light":"Recorder, model","trim":0.5,"tweak":{"velLvl":15},"reason":"Held-out fit score of 22. One voice uses 0.61% CPU.","needsHearing":false,"refit":false,"modelPreset":"Recorder, model"},
   {"prog":75,"name":"Pan Flute","label":"Pan flute","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Pan pipes, model","sound":"Pan pipes, model","light":"Pan pipes, model","trim":0.2,"tweak":{"velLvl":15},"reason":"Held-out fit score of 15.1. One voice uses 0.75% CPU.","needsHearing":false,"refit":false,"modelPreset":"Pan pipes, model"},
-  {"prog":76,"name":"Blown Bottle","label":"Blown bottle","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Blown bottle, model","sound":"Blown bottle, model","light":"Blown bottle, model","trim":16,"tweak":{"velLvl":-45},"reason":"Fit score of 14.5 on the one available training note.","needsHearing":true,"hearingKind":"model","refit":false,"modelPreset":"Blown bottle, model"},
+  {"prog":76,"name":"Blown Bottle","label":"Blown bottle","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Blown bottle, model","sound":"Blown bottle, model","light":"Blown bottle, model","trim":16,"tweak":{"velLvl":-45},"reason":"Jet-driven bottle cavity with tuning measured across MIDI 38–76.","needsHearing":true,"hearingKind":"model","refit":false,"modelPreset":"Blown bottle, model"},
   {"prog":77,"name":"Shakuhachi","label":"Shakuhachi","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Shakuhachi, model","sound":"Shakuhachi, model","light":"Shakuhachi, model","trim":14.6,"tweak":{"velLvl":-45},"reason":"Held-out fit score of 8.5. One voice uses 0.64% CPU.","needsHearing":false,"refit":false,"modelPreset":"Shakuhachi, model"},
-  {"prog":78,"name":"Whistle","label":"Whistle","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Whistle, model","sound":"Whistle, model","light":"Whistle, model","trim":6.8,"tweak":{"velLvl":15},"reason":"Held-out fit score of 13. One voice uses 0.60% CPU.","needsHearing":false,"refit":false,"modelPreset":"Whistle, model"},
+  {"prog":78,"name":"Whistle","label":"Whistle","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Whistle, model","sound":"Whistle, model","light":"Whistle, model","trim":5.6,"tweak":{"velLvl":-15},"reason":"Lip jet and oral cavity with tuning measured across MIDI 67–105.","needsHearing":false,"refit":false,"modelPreset":"Whistle, model"},
   {"prog":79,"name":"Ocarina","label":"Ocarina","family":"Pipe","cat":"Woodwind","group":"Flute","source":"model","preset":"Ocarina, model","sound":"Ocarina, model","light":"Ocarina, model","trim":2.8,"reason":"Held-out fit score of 32. One voice uses 0.61% CPU.","needsHearing":false,"refit":false,"modelPreset":"Ocarina, model"},
   {"prog":80,"name":"Lead 1 (square)","label":"Square lead","family":"Synth Lead","cat":"Synth","group":"Lead","source":"synth","preset":"GM square lead","sound":"GM square lead","light":"GM square lead","trim":-8,"reason":"Factory synth patch.","needsHearing":true,"hearingKind":"synth","refit":false},
   {"prog":81,"name":"Lead 2 (sawtooth)","label":"Saw lead","family":"Synth Lead","cat":"Synth","group":"Lead","source":"synth","preset":"GM saw lead","sound":"GM saw lead","light":"GM saw lead","trim":-3.1,"reason":"Factory synth patch.","needsHearing":true,"hearingKind":"synth","refit":false},
@@ -124,13 +124,13 @@ const ENTRIES = [
   {"prog":108,"name":"Kalimba","label":"Kalimba","family":"Ethnic","cat":"Mallets","group":"Music box","source":"model","preset":"Kalimba, model","sound":"Kalimba, model","light":"Kalimba, model","trim":3.2,"tweak":{"velLvl":-18},"reason":"Held-out fit score of 18.3. One voice uses 0.16% CPU.","needsHearing":false,"refit":false,"modelPreset":"Kalimba, model"},
   {"prog":109,"name":"Bagpipe","label":"Bagpipe","family":"Ethnic","cat":"Woodwind","group":"Oboe and bassoon","source":"model","preset":"Bagpipe, model","sound":"Bagpipe, model","light":"Bagpipe, model","trim":-4.7,"tweak":{"velLvl":15},"reason":"Chanter fit score of 12.7 on held-out notes. The drones sound separately.","needsHearing":true,"hearingKind":"model","refit":false,"modelPreset":"Bagpipe, model"},
   {"prog":110,"name":"Fiddle","label":"Fiddle","family":"Ethnic","cat":"Strings","group":"Fiddles","source":"model","preset":"Fiddle, model","sound":"Fiddle, model","light":"Fiddle, sampled","lightTrim":-2,"trim":-11,"reason":"Uses the fiddle model.","needsHearing":true,"refit":false,"modelPreset":"Fiddle, model"},
-  {"prog":111,"name":"Shanai","label":"Shehnai","family":"Ethnic","cat":"Woodwind","group":"Oboe and bassoon","source":"model","preset":"Shehnai, model","sound":"Shehnai, model","light":"Shehnai, model","trim":4.7,"tweak":{"velLvl":-15},"reason":"Held-out fit score of 11. One voice uses 0.63% CPU.","needsHearing":false,"refit":false,"modelPreset":"Shehnai, model"},
+  {"prog":111,"name":"Shanai","label":"Shehnai","family":"Ethnic","cat":"Woodwind","group":"Oboe and bassoon","source":"model","preset":"Shehnai, model","sound":"Shehnai, model","light":"Shehnai, model","trim":4.7,"tweak":{"velLvl":-15},"reason":"Double reed fitted to twelve Discord Shanai notes with five held back.","needsHearing":false,"refit":false,"modelPreset":"Shehnai, model"},
   {"prog":112,"name":"Tinkle Bell","label":"Tinkle bell","family":"Percussive","cat":"Mallets","group":"Bells","source":"model","preset":"Crotales, model","sound":"Crotales, model","light":"Crotales, model","trim":11.5,"tweak":{"velLvl":-44},"reason":"Held-out fit score of 36.7. One voice uses 0.12% CPU.","needsHearing":false,"refit":false,"modelPreset":"Crotales, model"},
   {"prog":113,"name":"Agogo","label":"Agogo","family":"Percussive","cat":"Mallets","group":"Bells","source":"model","preset":"Agogo, model","sound":"Agogo, model","light":"Agogo, model","trim":8.5,"tweak":{"velLvl":-15},"reason":"Fit score of 37.5 on held-out bells.","needsHearing":true,"refit":false,"modelPreset":"Agogo, model"},
   {"prog":114,"name":"Steel Drums","label":"Steel drums","family":"Percussive","cat":"Mallets","group":"Mallets","source":"model","preset":"Steel pan, model","sound":"Steel pan, model","light":"Steel pan, model","trim":6.8,"tweak":{"velLvl":-45},"reason":"Fit scores of 22.4, 29.0 and 56.6 from hard to soft strikes.","needsHearing":true,"refit":false,"modelPreset":"Steel pan, model"},
   {"prog":115,"name":"Woodblock","label":"Woodblock","family":"Percussive","cat":"Mallets","group":"Mallets","source":"model","preset":"Woodblock, model","sound":"Woodblock, model","light":"Woodblock, model","trim":20,"tweak":{"velLvl":-66},"reason":"Fit score of 45.5 across fitted and held-out strokes.","needsHearing":true,"refit":false,"modelPreset":"Woodblock, model","hearingKind":"unmeasured-model"},
   {"prog":116,"name":"Taiko Drum","label":"Taiko drum","family":"Percussive","cat":"Drums","group":"Tuned drum","source":"model","preset":"Taiko, model","sound":"Taiko, model","light":"Taiko, model","trim":8.3,"reason":"model worked out from published physics, no recording to judge by (0.7% CPU)","needsHearing":true,"refit":false,"modelPreset":"Taiko, model"},
-  {"prog":117,"name":"Melodic Tom","label":"Melodic tom","family":"Percussive","cat":"Drums","group":"Tuned drum","source":"model","preset":"Melodic tom, model","sound":"Melodic tom, model","light":"Melodic tom, model","trim":3.6,"tweak":{"velLvl":-15},"reason":"Fit score of 24.7 on held-out drums.","needsHearing":true,"refit":false,"modelPreset":"Melodic tom, model"},
+  {"prog":117,"name":"Melodic Tom","label":"Melodic tom","family":"Percussive","cat":"Drums","group":"Tuned drum","source":"model","preset":"Melodic tom, model","sound":"Melodic tom, model","light":"Melodic tom, model","trim":3.6,"tweak":{"velLvl":-15},"reason":"VCSL tom modes with the fundamental consolidated at 110 Hz.","needsHearing":true,"refit":false,"modelPreset":"Melodic tom, model"},
   {"prog":118,"name":"Synth Drum","label":"Synth drum","family":"Percussive","cat":"Drums","group":"Tuned drum","source":"synth","preset":"GM synth drum","sound":"GM synth drum","light":"GM synth drum","trim":-1,"reason":"Factory synth patch.","needsHearing":true,"hearingKind":"synth","refit":false,"modelPreset":"Init kit (tom)"},
   {"prog":119,"name":"Reverse Cymbal","label":"Reverse cymbal","family":"Percussive","cat":"Texture","group":"Hits and sweeps","source":"model","preset":"Reverse cymbal, model","sound":"Reverse cymbal, model","light":"Reverse cymbal, model","trim":10.2,"reason":"model: our crash cymbal run backwards to land on the beat (1.3% CPU); no recording to judge by","needsHearing":true,"refit":false,"modelPreset":"Reverse cymbal, model"},
   {"prog":120,"name":"Guitar Fret Noise","label":"Guitar fret noise","family":"Sound FX","cat":"Texture","group":"Hits and sweeps","source":"model","preset":"Fret noise, model","sound":"Fret noise, model","light":"Fret noise, model","trim":3.4,"reason":"model: a finger crossing the windings of a string (0.8% CPU); no recording to judge by","needsHearing":true,"refit":false,"modelPreset":"Fret noise, model"},
@@ -173,7 +173,7 @@ function ensureModWheel(p) {
   mods.push({ src: 7, dst: slot === 0 ? "LFO 1 AMOUNT" : "LFO 2 AMOUNT", amt: 100 });
 }
 
-const X = /** @type {any} */ ({
+const X = {
   FAMILIES,
   entries: ENTRIES,
   DRUMS,
@@ -223,7 +223,10 @@ const X = /** @type {any} */ ({
         }
         if (tw?.velLvl) {
           out.mod = Array.isArray(out.mod) ? out.mod : [];
-          out.mod.push({ src: 5, dst: "LEVEL", amt: clamp(tw.velLvl, -100, 100) });
+          // The GM velocity trim replaces the shelf trim, just as gain does.
+          const level = out.mod.find((/** @type {{src:number, dst:string, via?:number}} */ m) => m?.src === 5 && m.dst === "LEVEL" && !m.via);
+          if (level) level.amt = clamp(tw.velLvl, -100, 100);
+          else out.mod.push({ src: 5, dst: "LEVEL", amt: clamp(tw.velLvl, -100, 100) });
         }
         ensureModWheel(out);
         return M && M.patch ? M.patch(out) : out;
@@ -239,7 +242,7 @@ const X = /** @type {any} */ ({
     if (o0.type === "SAMPLE" && typeof o0.sample === "string") {
       if (o0.sample === "GM DRUMS") return 128;
       const m = /^GM (\d{3}) /.exec(o0.sample);
-      if (m) return +m[1] - 1;
+      if (m) return Number(m[1]) - 1;
     }
     const nm = String(patch.name || "").trim().toLowerCase();
     if (!nm) return -1;
@@ -252,7 +255,7 @@ const X = /** @type {any} */ ({
     }
     return -1;
   },
-});
+};
 
 root.S88GmTable = X;
 if (typeof module !== "undefined" && module.exports) module.exports = X;

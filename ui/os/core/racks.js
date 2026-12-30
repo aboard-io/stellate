@@ -365,7 +365,7 @@ const run = async (src, o) => {
   const compiled = (/** @type {Built} */ x) => x.entry || (x.entry = entry(x.graph, x.name, x.about));
   // the song the script reads back
   const song = () => ({ micro: built.map(compiled), bpm: 120, tracks: Array.from({ length: 16 }, (_, i) => { const n = track(i);
-    return { name: n.name, mode: n.mode, inserts: n.inserts.map((/** @type {string} */ type) => ({ type })), patch: n.patch, patterns: [{ len: n.len, notes: n.notes }] }; }) });
+    return { name: n.name, mode: n.mode, inserts: n.inserts.map((/** @type {string} */ type) => ({ type, rack: 1 })), patch: n.patch, patterns: [{ len: n.len, notes: n.notes }] }; }) });
   /** @type {Record<string, (a: any) => unknown>} */
   const on = {
     'track.select': a => { t = a.t | 0; track(t); },
@@ -475,8 +475,23 @@ function install(song, entry, ops, old) {
   ops.push(put('micro', i, entry), put('tables', k, table));
   return name;
 }
+// Cells belong to the destination strip. Reuse the rack's places on a
+// reload so its existing joins survive. A preset cannot claim another
+// effect's cell (or its routing) by bringing a cell from the source track.
+/** @param {{ inserts?: Insert[] }} tr @param {Insert[]} own */
+const rackInserts = (tr, own) => {
+  const active = (tr.inserts || []).filter(q => q && q.type !== 'OFF');
+  const old = active.filter(q => q.rack === 1);
+  const reload = old.length === own.length && old.every((q, i) => q.type === own[i]?.type);
+  return own.map((q, i) => {
+    const x = { ...q };
+    delete x.cell;
+    if (reload && old[i]?.cell != null) x.cell = old[i]?.cell;
+    return x;
+  }).concat(active.filter(q => q.rack !== 1));
+};
 /** what puts a built rack on track T of SONG: its design, its set, operator A playing it LIVE, its inserts, and its
- * notes when KEEP is off. One undo step's ops @param {Song} song @param {number} t @param {Built} x @param {{ notes?: boolean }} [o] @returns {Op[]} */
+ * notes when KEEP is off. One undo step's ops @param {Song} song @param {number} t @param {Built} x @param {{ notes?: boolean, effects?: Insert[] }} [o] @returns {Op[]} */
 const mountOps = (song, t, x, o = {}) => {
   const O = window.S88Ops, S = /** @type {any} */ (song), tr = S.tracks[t];
   const tables = S.tables || [], ops = /** @type {Op[]} */ ([]);
@@ -500,8 +515,8 @@ const mountOps = (song, t, x, o = {}) => {
   // (a script that says MONO makes the track so; one with circuits of its own to keep says which, and a POLY one makes it that)
   const says = x.mode === 1 ? 1 : x.patch && x.patch.voices ? 0 : null;
   if (says != null ? tr.mode !== says : tr.mode !== 0 && tr.mode !== 1 && tr.mode !== 2) ops.push(O.set(['tracks', t, 'mode'], says || 0));
-  // (the springs and the repeats a cabinet brings; the track's own other effects stay after them)
-  const kept = (tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !(old && (q.type === 'SPRING' || q.type === 'BBD'))), list = x.inserts.map(type => M().insert({ type })).concat(kept);
+  // (the room and the repeats a cabinet brings, marked as its own; the track's other effects stay after them)
+  const list = rackInserts(tr, o.effects ?? x.inserts.map(type => M().insert({ type, rack: 1 })));
   if (JSON.stringify(list) !== JSON.stringify(tr.inserts || [])) {
     if (list.length <= 15) {
       const grid = M().gridOf(tr, list);
@@ -570,6 +585,6 @@ const editOps = (song, at, g, o = {}) => {
 window.S88Racks = { install, retire, follow, auxOps, JUICE, juiceOf, rackOf, dial,
   lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param,
   wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule,
-  mountOps, useOps, rackAt, editOps,
+  mountOps, rackInserts, useOps, rackAt, editOps,
   named, moduleIn, wayOf, setIn, along, hear, why, cordOf, sameJack, clash, cablesAt, takes, grab, plug };
 })();

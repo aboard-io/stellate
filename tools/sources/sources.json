@@ -314,6 +314,24 @@
     "files": 45
   },
   {
+    "id": "discord-shanai",
+    "title": "Discord GM 112 Shanai",
+    "maker": "Dr. Narayan Bhagawan Raikar",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/Discord-SFZ-GM-Bank",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "open-more/discord-shanai/files/Discord GM/Melodic/112-Shanai/readme.md",
+    "verdict": "open",
+    "folders": [
+      "open-more/discord-shanai"
+    ],
+    "note": "Contributed by Dr. Narayan Bhagawan Raikar under CC0 license (commit 7a9c478fe331f94f246d33332f0adedb25bbbe27). 17 notes A3–C6 (Shn06..Shn22.flac) refitted for shehnai.",
+    "bytes": 9046837,
+    "files": 24,
+    "terms_read": true
+  },
+  {
     "id": "martin",
     "title": "Discord GM Martin HD-28",
     "maker": "Jeff Learman",

@@ -58863,13 +58863,6 @@
    ]
   },
   {
-   "id": "bcafb5a273",
-   "text": "A clean guitar through a two-stage fuzz and a doubler, an echo feeding a long shimmer.",
-   "at": [
-    "presets/chains:11 map:about"
-   ]
-  },
-  {
    "id": "bcb428d540",
    "text": "Yodel",
    "at": [
@@ -62430,13 +62423,6 @@
    ]
   },
   {
-   "id": "c84fe8b1ac",
-   "text": "An analog cube five voices wide, a deep ensemble into a long shimmer.",
-   "at": [
-    "presets/chains:106 map:about"
-   ]
-  },
-  {
    "id": "c86189a097",
    "text": "Answer the snare",
    "at": [
@@ -65885,6 +65871,13 @@
    ]
   },
   {
+   "id": "d356d08f1c",
+   "text": "An analog cube five voices wide, a deep ensemble into a long hall.",
+   "at": [
+    "presets/chains:106 map:about"
+   ]
+  },
+  {
    "id": "d35b775b20",
    "text": "The organ holds F. Which bass note makes that F feel most at rest?",
    "at": [
@@ -67974,6 +67967,13 @@
     "sounds/plucked:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "da2e470621",
+   "text": "A clean guitar through a two-stage fuzz and a doubler, an echo feeding a long hall.",
+   "at": [
+    "presets/chains:11 map:about"
+   ]
   },
   {
    "id": "da344147ad",

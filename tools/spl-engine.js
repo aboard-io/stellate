@@ -22,14 +22,13 @@ module.exports = async function offline(rate, {program, banks=true}={}) {
   m._s88_init(rate, 128);
   // (the banks' lists, and then what a song reads of them, as in a browser: src/stellate88/Pieces.h)
   const P = globalThis.S88Engine.pieces(m);
-  /** @type {Record<string, Buffer>} */ const files = {};
-  if (banks) for (const [kind, name] of [['library', 'samples'], ['tables', 'tables']]) {
-    const wav = fs.readFileSync(path.join(UI, name + '.wav')),
-      { at, bytes } = globalThis.S88Engine.wavData(wav);
-    files[name] = wav.subarray(at, at + bytes);
-    P.list(kind, fs.readFileSync(path.join(UI, name + '.json'), 'utf8'), bytes);
-  }
-  const read = (/** @type {string} */ file, /** @type {number} */ at, /** @type {number} */ n) => (files[file] ? files[file].subarray(at, at + n) : null); // (no nets that sing: her part is SUNG's here)
+  const bank = (/** @type {string} */ name) => ({
+    json: fs.readFileSync(path.join(UI, name + '.json'), 'utf8'),
+    buf: fs.readFileSync(path.join(UI, name + '.wav')),
+  });
+  // Use the engine's reader so a voice can request its card as well as
+  // the samples and tables. Pure synth probes still skip the banks.
+  const read = banks ? P.open({ lib: bank('samples'), tables: bank('tables') }) : () => null;
   const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3, pitch: 4 };
   /** @type {Map<number, any>} */
   const tapWatchers = new Map();

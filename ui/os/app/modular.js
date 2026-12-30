@@ -231,7 +231,7 @@ C.defs('modular', [
       if (whole) { const why = WT().full(O.applyAll(M.song, e.ops)); if (why) return refuse(why); }
       const has = WT().holder(O.applyAll(M.song, e.ops), t); if (has) Host.say(msg('rack-tracks-keys', { name: has.mod }));
       // (springs or repeats the module brings: the machine's insert on the track, when it has none)
-      const list = (M.song.tracks[t].inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF'), more = r.inserts.filter((/** @type {string} */ x) => !list.some((/** @type {any} */ q) => q.type === x)).map((/** @type {string} */ type) => M.insert({ type }));
+      const list = (M.song.tracks[t].inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF'), more = r.inserts.filter((/** @type {string} */ x) => !list.some((/** @type {any} */ q) => q.type === x)).map((/** @type {string} */ type) => M.insert({ type, rack: 1 }));
       if (whole) { // (its knobs stand where they stood; how the track takes its keys is the track's, for all that is on it)
         const tr = O.applyAll(M.song, e.ops).tracks[t], had = new Set((h.g.moves || []).map((/** @type {any} */ m) => m.slot)), stood = window.S88RackPasses.stand(r.graph, tr.patch.rack, m => !had.has(m.slot));
         if (r.graph.moves && JSON.stringify(stood) !== JSON.stringify(tr.patch.rack || [])) e.ops.push(O.set(['tracks', t, 'patch', 'rack'], stood));
@@ -383,6 +383,15 @@ C.hints('modular', c => {
 (/** @type {any} */ was, /** @type {any} */ song) => {
   if (was && was.tracks === song.tracks && was.micro === song.micro || !song.tracks || !RK()) return null;
   const stale = song.tracks.flatMap((tr, t) => { if (!(/** @type {any} */ (tr)).units || was && was.tracks[t] === tr && was.micro === song.micro) return []; const k = WT().kept(song, t); return WT().prune(song, t, k ? k.g : { nodes: [] }, !k); });
+  // Initialising the patch or changing its last rack operator can take
+  // the instrument off without going through sound.put.
+  if (was) song.tracks.forEach((/** @type {Track} */ tr, /** @type {number} */ t) => {
+    const before = was.tracks[t];
+    if (!before || before.patch === tr.patch || before.inserts !== tr.inserts ||
+        !tr.inserts?.some(HS().brought) || !RK().rackAt(was, t) || RK().rackAt(song, t)) return;
+    const grid = M.gridOf(tr, tr.inserts.filter(x => !HS().brought(x)));
+    stale.push(O.set(['tracks', t, 'inserts'], grid.inserts), O.set(['tracks', t, 'joins'], grid.joins));
+  });
   if (stale.length) return stale; const why = was ? WT().full(song) : ''; return why && !WT().full(was) ? { no: why } : null;
 },
 // Whole graph edits and song imports also pass through the same face checks.

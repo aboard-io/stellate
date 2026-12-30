@@ -9,7 +9,7 @@
   },
   "fit-notes.js": {
     "tag": "3",
-    "hash": "12747c5ad63e5a1a"
+    "hash": "6b1812e5c1f1fb29"
   },
   "fit-recorder.js": {
     "tag": "2",
@@ -21,16 +21,16 @@
   },
   "fit-worker.js": {
     "tag": "9",
-    "hash": "c75e37a85606f1af",
-    "references": "9f031626eb97504e"
+    "hash": "5759433430116922",
+    "references": "05f643a992c52a76"
   },
   "s88fit.js": {
-    "tag": "5",
-    "hash": "c1379482e3046e58"
+    "tag": "6",
+    "hash": "644f6ddbe33becee"
   },
   "s88fit.wasm": {
-    "tag": "6",
-    "hash": "148ecc44199a567b"
+    "tag": "7",
+    "hash": "2807d74f30d3acbd"
   },
   "sound-ahead.js": {
     "tag": "5",

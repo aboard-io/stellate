@@ -1350,6 +1350,7 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | --- | --- | --- | --- |
 | `ext` | object, open | none | Hosted effect, its controls and its recorded substitute, if any |
 | `cell` | whole number, 0 to 14 | 0 | A place in the grid, counted across from the upper left, starting at zero |
+| `rack` | 0 or 1 | 0 | This effect came with the track's rack. It goes when the rack does |
 | `send` | whole number, 0 to 3 | 0 | What enters Delay or Verb. 0 always, 1 loud notes, 2 on a trigger, 3 hold |
 | `threshold` | number, -60 to 0 | -24 | How loud a note must be to enter, in dB |
 | `hears` | 0 or 1 | 0 | Use the key input for loud notes or triggers |

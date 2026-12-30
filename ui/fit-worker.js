@@ -14,17 +14,15 @@ const guess = ({ samples, rate, notes, names }) => {
   return G.guess(notes.map(n => G.hear(samples, rate, n)), names);
 };
 /** what the module answers, as one function of a message. fit: the module, ready */
-function answers(fit) {
+function single(fit) {
   const P = fit._s88fit_parts();
   let notes = 0, dims = 0, had = 0, held = 0;
   // one block of memory, grown as needed, for whatever goes in or out
-  const room = bytes => { if (bytes > held) { fit._free(had); had = fit._malloc(bytes); held = bytes; } return had; };
-  const text = p => JSON.parse(fit.UTF8ToString(p));
+  const room = (/** @type {number} */ bytes) => { if (bytes > held) { fit._free(had); had = fit._malloc(bytes); held = bytes; } return had; };
+  const text = (/** @type {number} */ p) => JSON.parse(fit.UTF8ToString(p));
   const put = (values, at = room(values.length * 8)) => { fit.HEAPF64.set(values, at >> 3); return at; };
   return {
-    /** the notes of a whole recording (ui/fit-notes.js) */
-    find: ({ samples, rate }) => globalThis.S88FitNotes.find(samples, rate),
-    guess,
+    /** @param {{job: {dims: unknown[]}, recordings: Float32Array[]}} msg */
     open({ job, recordings }) {
       const json = JSON.stringify(job), n = fit.lengthBytesUTF8(json) + 1, at = fit._malloc(n);
       fit.stringToUTF8(json, at, n);
@@ -65,7 +63,7 @@ function answers(fit) {
       if (fit._s88fit_done()) return null;
       const n = fit._s88fit_ask(), values = new Float64Array(n * dims);
       for (let k = 0; k < n; ++k) { const p = fit._s88fit_candidate(k) >> 3; values.set(fit.HEAPF64.subarray(p, p + dims), k * dims); }
-      const want = cheap => Array.from({ length: notes }, (_, i) => i).filter(i => fit._s88fit_wanted(i, cheap));
+      const want = (/** @type {number} */ cheap) => Array.from({ length: notes }, (_, i) => i).filter(i => fit._s88fit_wanted(i, cheap));
       return { n, values, cheap: want(1), full: want(0) };
     },
     tellCheap({ parts }) {
@@ -83,15 +81,49 @@ function answers(fit) {
     }
   };
 }
+/** A drum-only search needs no main module. Only the worker that guesses needs the profiles. */
+/** @typedef {ReturnType<typeof single>} ModuleApi
+ * @typedef {() => Promise<Parameters<typeof single>[0]>} LoadFit
+ * @param {LoadFit} getFit @param {LoadFit} getDrums */
+function answers(getFit, getDrums) {
+  /** @type {Promise<ModuleApi> | undefined} */
+  let base, drums;
+  /** @type {ModuleApi | undefined} */
+  let active;
+  function current() {
+    if (!active) throw Error('Open a fit before scoring notes.');
+    return active;
+  }
+  return {
+    find: ({ samples, rate }) => globalThis.S88FitNotes.find(samples, rate),
+    guess,
+    /** @param {{job: {drum?: number, dims: unknown[]}, recordings: Float32Array[]}} msg */
+    async open(msg) {
+      const ready = msg.job.drum ? (drums ||= getDrums().then(single)) : (base ||= getFit().then(single));
+      active = await ready;
+      return active.open(msg);
+    },
+    features: () => current().features(),
+    score: (/** @type {Parameters<ModuleApi["score"]>[0]} */ msg) => current().score(msg),
+    hear: (/** @type {Parameters<ModuleApi["hear"]>[0]} */ msg) => current().hear(msg),
+    begin: (/** @type {Parameters<ModuleApi["begin"]>[0]} */ msg) => current().begin(msg),
+    ask: () => current().ask(),
+    tellCheap: (/** @type {Parameters<ModuleApi["tellCheap"]>[0]} */ msg) => current().tellCheap(msg),
+    tellFull: (/** @type {Parameters<ModuleApi["tellFull"]>[0]} */ msg) => current().tellFull(msg)
+  };
+}
 if (typeof module !== 'undefined') { require('./fit-notes.js'); require('./fit-guess.js'); module.exports = answers; return; }
 const w = /** @type {any} */ (self);
 try { w.importScripts('faults.js'); } catch { /* it works without it */ }
-w.importScripts('s88fit.js?5', 'fit-notes.js?3', 'fit-guess.js?4');
-let ready = null;
-const init = () => (ready ||= w.S88Fit({ locateFile: () => 's88fit.wasm?6' }).then(answers));
+w.importScripts('fit-notes.js?3');
+const worker = answers(
+  () => { w.importScripts('s88fit.js?6'); return w.S88Fit({ locateFile: () => 's88fit.wasm?7' }); },
+  () => { w.importScripts('s88fit-drums.js'); return w.S88FitDrums({ locateFile: () => 's88fit-drums.wasm' }); }
+);
 w.onmessage = async ({ data: { id, ask, ...rest } }) => {
   try {
-    const value = ask === 'find' ? globalThis.S88FitNotes.find(rest.samples, rest.rate) : ask === 'guess' ? guess(rest) : (await init())[ask](rest);
+    if (ask === 'guess' && !w.S88FitGuess) w.importScripts('fit-guess.js?4');
+    const value = await worker[ask](rest);
     const xfer = [];
     if (value?.audio) xfer.push(value.audio.buffer);
     if (value?.parts) xfer.push(value.parts.buffer);

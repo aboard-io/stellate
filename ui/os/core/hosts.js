@@ -49,8 +49,8 @@ const takeOffOps = (/** @type {any} */ song, /** @type {number} */ t) => (song.t
 const stateOps = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ state) => [O().set(['tracks', t, 'host', 'state'], clone(state))];
 
 // ======================================================================= a whole sound on a track
-// (the springs and the repeats a cabinet brings: they go with it, as in os/core/racks.js mountOps)
-const brought = (/** @type {any} */ q) => !!q && (q.type === 'SPRING' || q.type === 'BBD');
+// (the room and the repeats a cabinet brings: they go with it, as in os/core/racks.js mountOps)
+const brought = (/** @type {any} */ q) => !!q && q.rack === 1;
 /** the ops that give track T a sound W: { mode?, patch | kit | clips | host | built (a rack from S88Racks.run), comps?, host?, rack? (a
  * rack's design, for a patch whose own has gone from the song), vec? [on, x, y, orbit], brought? }. What it had of the others goes. None when
  * the song has no room for it @param {any} song @param {number} t @param {any} w @returns {any[]} */
@@ -62,8 +62,8 @@ const soundOps = (song, t, w) => {
     if (next.length <= 15) { const grid = M().gridOf(tr, next); set('inserts', grid.inserts); set('joins', grid.joins); }
     else set('inserts', next);
   };
-  if (!w.rack && (w.patch || w.kit || w.clips) && on && on.kind === 'rack' && was.some(brought)) setGrid(was.filter((/** @type {any} */ q) => !brought(q)));
-  if (w.brought) setGrid(w.brought.concat(was.filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !brought(q))));
+  if (w.brought?.length) setGrid(R().rackInserts(tr, w.brought));
+  else if ((w.patch || w.kit || w.clips) && on?.kind === 'rack' && was.some(brought)) setGrid(was.filter((/** @type {Insert} */ q) => !brought(q)));
   if (w.clips) { set('mode', 4); set('clips', w.clips); if (w.comps && w.comps.length) set('comps', w.comps); return ops; }
   if ((tr.clips || []).length) set('clips', []); if ((tr.comps || []).length) set('comps', []);
   if (w.kit) { set('mode', 3); set('kit', w.kit.map((/** @type {any} */ p) => M().patch(clone(p)))); if (tr.host) set('host', null); return ops; }
@@ -763,7 +763,18 @@ const presetOps = (song, t, d) => {
   }
   const e = R().entry(d.graph, d.name, d.about);
   if (e.error || !e.wave) return { error: e.error || 'It does not compile', ops: [] };
-  const x = { t, graph: d.graph, name: e.name, entry: e, op: { live: 1, ...d.env }, patch: {}, inserts: [], len: 16, notes: [] }, ops = R().mountOps(song, t, x, {});
+  // A saved rack preset carries only its own effects. A whole instrument
+  // script can also specify a grid, including the wiring between its cells.
+  const tr = song.tracks[t];
+  // A script may describe a different track's whole strip. If applying
+  // that strip would replace personal effects, take just the rack as
+  // instrument.load does. A script of this same strip keeps its joins.
+  const personal = (/** @type {Insert} */ q) => q && q.type !== 'OFF' && !brought(q);
+  const kept = (tr.inserts || []).filter(personal);
+  const effects = Array.isArray(d.inserts) && d.inserts.length &&
+    (kept.length && !O().equal(kept, d.inserts.filter(personal)) || !d.joins && d.inserts.every(brought))
+    ? clone(d.inserts.filter(brought)) : undefined;
+  const x = { t, graph: d.graph, name: e.name, entry: e, op: { live: 1, ...d.env }, patch: {}, inserts: [], len: 16, notes: [] }, ops = R().mountOps(song, t, x, { effects });
   if (!ops.length) return { error: 'The song holds 64 designs, and has them all', ops };
   const patch = ops.find((/** @type {any} */ o) => o.path[2] === 'patch');
   const p = patch.value;
@@ -809,7 +820,7 @@ const presetOps = (song, t, d) => {
     if (had >= 0) ops.splice(had, 1);
     if (song.tracks[t].mode !== m) ops.push(O().set(['tracks', t, 'mode'], m));
   }
-  if (d.inserts && d.inserts.length) {
+  if (!effects && d.inserts && d.inserts.length) {
     const next = clone(d.inserts);
     if (next.length <= 15) {
       const grid = d.joins ? { inserts: next, joins: clone(d.joins) } : M().gridOf(song.tracks[t], next);

@@ -49,7 +49,9 @@ interface DeskSong {
 interface DeskSession {
   H: HeadlessHarness;
   C: { hand: DeskHand; exec(id: string, args?: object, options?: object): unknown;
-    get(id:string):unknown; can(id:string, args?:object):boolean; whyNot(id:string, args?:object):string;
+    get(id:string):unknown; can(id:string, args?:object):boolean; when?(id:string, args?:object):boolean;
+    whyNot(id:string, args?:object):string;
+    help?: { next(o?: { most?: number }): { command: string }[] };
     run(id: string, args?: object): Promise<{ok: boolean; why?: string; gave?: object}> };
   M: {song: DeskSong; initSong(n: number): DeskSong; patch(data: object): DeskPatch; newId(): string;
     tempoMap(s:DeskSong):object; tempoAt(s:DeskSong, step:number):number;
@@ -60,7 +62,7 @@ interface DeskSession {
   log: {id: string; wrote: boolean}[];
   run(id: string, args?: object): Promise<{ok: boolean; why?: string}>;
 }
-type DeskThing = { kind: string; slot: number; x: number; y: number };
+type DeskThing = { kind: string; slot: number; x: number; y: number; pins?: unknown[]; turn?: number };
 type DeskTable = { things: DeskThing[]; strings: [number, number, number, number, number, number][] };
 type DeskPreset = { id: string; name?: string; title?: string };
 type DeskAction = { command: string; word: string; args: DeskArgs };
@@ -84,7 +86,8 @@ interface DeskHost {
   };
   S88Tabletop: { START: DeskPreset[]; THINGS: DeskPreset[]; called(t:DeskTable, x:DeskThing): string;
     trains(t:DeskTable): Record<number,{root:number}>; at(t:DeskTable, slot:number): DeskThing;
-    rim(x:DeskThing): number; value(x:DeskThing, key:string): number };
+    rim(x:DeskThing): number; value(x:DeskThing, key:string): number;
+    kind?(id: string): { id: string; pins?: boolean; outs?: string[]; ins?: string[]; dials?: unknown[] } };
   S88L10n: {t(id: string): string};
   S88Host: {say(...args:unknown[]): void};
   S88Phrase: {name(n:number): string};
@@ -100,4 +103,53 @@ interface DeskHost {
   };
   S88DawNoteSpace: { (o:object): DrumSpace; rowsOf(o:object): {rows:number[]} };
   S88DawNoteHands(o:object): (options:object) => {down(e: DeskPointer & {touch:boolean},q:object,hit:unknown,phone:boolean):void};
+}
+type DeskRoomPoint = [number, number];
+type DeskRoomPosition = [number, number, number];
+interface DeskRoomRect { x: number; y: number; w: number; h: number }
+interface DeskRoomCell extends DeskRoomRect { id: string; command?: string; presetId?: string }
+interface DeskRoomTab extends DeskRoomRect { id: string; index?: number }
+interface DeskRoomPager { page?: number; pageCount?: number; next?: DeskRoomRect; prev?: DeskRoomRect }
+interface DeskRoomTrayLayout {
+  x: number; y: number; w: number; h: number;
+  cells: DeskRoomCell[]; tabs: DeskRoomTab[]; controls: DeskRoomCell[];
+  pager?: DeskRoomPager; closeBtn?: DeskRoomRect; pageCount?: number;
+}
+interface DeskRoomPanelLayout {
+  w: number; h: number; pageCount: number;
+  items: (DeskRoomRect & { id: string; name?: string; command?: string })[];
+  tabs: (DeskRoomRect & { index: number; title?: string })[];
+  headButtons: (DeskRoomRect & { id: string })[];
+}
+interface DeskRoomToken { id: string; cx: number; cy: number }
+interface DeskRoomPlateRect extends DeskRoomRect { slot: number }
+interface DeskRoomPlacing { x: number; y: number; buttons: (DeskRoomRect & { id: string })[] }
+interface DeskRoomHud {
+  ringSlot(): number;
+  closeRing(): void;
+  plateRects(): DeskRoomPlateRect[];
+  placing(): DeskRoomPlacing | null;
+  isModal(): boolean;
+}
+interface DeskRoom3D {
+  all(fast?: boolean): void;
+  middle(id: string): [number, number, number, number] | null;
+  at(p: DeskRoomPosition): DeskRoomPosition;
+  floor(x: number, y: number): DeskRoomPoint | null;
+  pick(x: number, y: number, r?: number): { id: string } | null;
+  state: { goal?: object | null; view: { x: number; y: number; d: number; yaw: number; pitch: number } };
+}
+interface DeskRoomPage { room: DeskRoom3D; hud: DeskRoomHud }
+interface DeskRoomRuntime extends DeskHost {
+  S88Table: { mount(el: object, host: object): void; stop(): void; readonly page: DeskRoomPage | null };
+  S88TapeRoom: { feed: () => { now(): object; map(): void; barks(): void; end(): void } };
+  S88HudTray: { layout(ui: object, vp: { w: number; h: number }, T: object, C: object, starts?: object | null, extras?: object): DeskRoomTrayLayout };
+  S88HudPanel: {
+    specFor(kind: object, thing: object, T: object, ctx: object): object;
+    layout(spec: object, vp: { w: number; h: number }, page: number): DeskRoomPanelLayout;
+  };
+  S88HudRing: {
+    actionsFor(thing: DeskThing, T: object, C: object, A: object): object[];
+    layout(actions: object[], cx: number, cy: number, vp: { w: number; h: number }, open?: number): DeskRoomToken[];
+  };
 }

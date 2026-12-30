@@ -21,7 +21,8 @@ constexpr int NEH = 12;
 constexpr int NATT = 63;
 constexpr int NBAND = 24;
 constexpr int NLONG = 60; // points of the whole note's loudness, 50 ms apart
-constexpr int FEAT_VERSION = 4;
+// Version 6 stops a sustained note's fall before its release (features in fit_core.cpp).
+constexpr int FEAT_VERSION = 6;
 extern const double EARLY_T[NEARLY];
 
 struct Audio {
@@ -32,7 +33,7 @@ struct Audio {
 struct Feat {
     double wideCents = 0; // wide-range pitch error (cents off f0nom) for retune slot-jump detection
     bool ok = false;
-    double f0 = 0, cents = 0, level = -200, nhr = 0, centroid = 0;
+    double f0 = 0, cents = 0, level = -200, nhr = 0, centroid = 0, glide = 0;
     std::vector<double> harm;         // steady harmonics, dB against steady harmonics' power (floor -60)
     double early[NEARLY][NEH] = {};   // early frames' harmonics, dB against steady power (floor -60)
     double att[NATT] = {};            // attack envelope, dB against steady level (floor -40)
@@ -66,6 +67,7 @@ struct Note {
     std::map<std::string, double> mask;
     std::map<std::string, GVal> gesture;
     Feat ref;
+    std::vector<double> onset;
     // precomputed per-note weights (reused across candidates)
     double wH = 0, wT = 0, wA = 0, wN = 0, wB = 0, wL = 0, wD = 0;
     bool isFit = true, isHeld = false, isMust = false;
@@ -82,6 +84,7 @@ struct Job {
     double pull = 0;  // what a dimension's distance from its start costs (0: nothing)
     int stale = 1;    // restarts that find nothing before the search gives up
     bool fast = true; // cheap-first + skip-good + early-stop during CMA-ES search
+    bool drum = false; // struck drums: early attack bands, peak-referenced envelope, absolute pitch & pitch fall
     std::string cache;
     std::map<std::string, double> w { { "H", 1 }, { "T", 0.3 }, { "A", 0.3 }, { "N", 0.3 }, { "B", 0.5 }, { "C", 1 }, { "L", 0.2 } };
     std::vector<Dim> dims;
@@ -127,11 +130,12 @@ struct Scratch {
 };
 
 // ---- in-memory audio, job JSON, features, renderer, objective ----------------------------------------------------
+void attackSpectrum(const float* x, size_t len, double sr, Scratch& sc, std::vector<double>& out);
 Audio decodeAudio(const uint8_t* bytes, size_t len);
 std::vector<uint8_t> encodeWav(const std::vector<float>& x, double sr);
 bool parseJobJson(const std::string& jsonText, Job& out, std::string* err = nullptr);
 
-Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, bool cheap = false, bool wantEarly = true);
+Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, bool cheap = false, bool wantEarly = true, bool drum = false);
 void paramsFor(const Job& j, const Vals& v, size_t noteIdx, ParamList& out);
 void renderModel(const Job& j, size_t noteIdx, const ParamList& P, Scratch& sc, std::vector<float>& out, double maxDur = 0);
 
@@ -174,6 +178,10 @@ struct CmaSession {
     // active-note masks: fullFitMask skips held notes; cheapMask skips held + already-good notes
     std::vector<uint8_t> fullFitMask, cheapMask;
     int gensSinceRefresh = 0;
+    // Last pass over whole dial steps for phase-sensitive reed attacks.
+    std::vector<double> polishCentre;
+    int polishIndex = 0;
+    bool polishing() const;
     // pending generation samples
     std::vector<std::vector<double>> X, Z;
     std::vector<Vals> V;

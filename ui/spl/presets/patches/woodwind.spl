@@ -191,7 +191,7 @@ push(presets, entry({
   tags: ["breath"],
   about: "Breath across the neck of a bottle: a hollow note and the air around it.",
   flat: {"env":"the model shapes its own tone as it is blown"},
-  patch: model_voice("blown-bottle"),
+  patch: fill(model_voice("blown-bottle"), {mod: [{src: 5, dst: "LEVEL", amt: -31}]}),
 }))
 
 # A person whistling: the mouth is the bottle, the lips its neck, and the tongue tunes it.

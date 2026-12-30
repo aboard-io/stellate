@@ -418,8 +418,11 @@ function mount(el, host) {
   };
   /** @param {number} dxCm @param {number} dyCm */
   const panLockedBy = (dxCm, dyCm) => {
-    if (!locked) return;
-    panLockedTo(locked.panX + dxCm, locked.panY + dyCm);
+    if (!locked || (locked.maxPanX <= 0.5 && locked.maxPanY <= 0.5)) return;
+    const nx = clamp(locked.panX + dxCm, -locked.maxPanX, locked.maxPanX);
+    const ny = clamp(locked.panY + dyCm, -locked.maxPanY, locked.maxPanY);
+    if (Math.abs(nx - locked.panX) < 1e-4 && Math.abs(ny - locked.panY) < 1e-4) return;
+    panLockedTo(nx, ny);
   };
   const syncLockUi = () => {
     const s = table();
@@ -524,6 +527,7 @@ function mount(el, host) {
   };
   const unlockNow = (restoreView = true) => {
     if (!locked) return;
+    cancelNavigation();
     const prev = locked.savedView;
     locked = null;
     clearTimeout(lingers); long.hidden = true;
@@ -560,6 +564,7 @@ function mount(el, host) {
     }
     const res = stand.lockFrame(t.slot, initPan, 0, false);
     if (!res) return;
+    cancelNavigation();
     locked = { ...res, savedView };
     nearTo = t.slot; inner = [null]; nearAt = sized();
     nearD = room.state.goal?.d || room.state.view.d;
@@ -570,7 +575,7 @@ function mount(el, host) {
 
   const whole = () => { if (locked) unlockNow(false); desk?.focus.clear(); kept(); leaveClose(); room?.overview(); soon(); };
   const zoom = (/** @type {number} */ by) => {
-    if (!room) return;
+    if (!room || locked) return;
     opens = false;
     room.zoom(room.state.w / 2, room.state.h / 2, by);
     canvas.focus({ preventScroll: true });
@@ -584,6 +589,7 @@ function mount(el, host) {
     room.go(t && id === 'g' + t.slot ? [id, ...t.tape.things.map((_, i) => 't' + i), ...t.tape.heads.map((_, i) => 'h' + i)] : [id]);
   };
   const back = () => {
+    if (locked) return;
     if (nearTo >= 0) { outer(); return; }
     const v = trail.pop();
     if (v && room) { room.state.follow = false; room.state.quick = false; room.state.goal = v; }
@@ -736,6 +742,18 @@ function mount(el, host) {
   let tapped = 0, tappedPick = '';
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let lingers;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let holdAdd;
+  const clearHoldAdd = () => { clearTimeout(holdAdd); holdAdd = undefined; };
+  // A camera drag belongs to the view in which it began. A lost capture
+  // need not send a pointerup here, so discard its fingers as well.
+  const cancelNavigation = () => {
+    clearHoldAdd();
+    if (hand && !['pan', 'view', 'pinch', 'lock-pan', 'lock-scribble', 'lock-hold'].includes(hand.what)) return;
+    fingers.clear();
+    hand = null;
+    canvas.style.cursor = '';
+  };
   const says = (/** @type {TableVec2} */ xy, /** @type {string} */ text) => {
     long.hidden = false;
     if (long.textContent !== text) { long.textContent = text; hud?.announce(text); }
@@ -772,18 +790,20 @@ function mount(el, host) {
     return { d: n0[0], hand: { what: 'peg', pick, slot: x.slot, step: j, q, id, from: xy, along: [(t[0] - lj[0]) / w, (t[1] - lj[1]) / w], a: f ? Math.atan2(f[1] - o.y, f[0] - o.x) : 0 } };
   };
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
-  /** @type {(TableHandsContext & { quietClose?: () => void }) | null} */
+  /** @type {TableGripController | null} */
+  let grips = null;
+  /** @type {(TableHandsContext & { quietClose?: () => void; hasGrip?: (xy: TableVec2) => boolean }) | null} */
   const hands_ = room && stand ? {
     run, say, keep: () => {}, worn, says, stand, room, table, choose: id => choose(id, true), press,
-    takes: sl => take(sl), quietClose: () => hud?.closeRing?.(), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
+    takes: sl => take(sl), quietClose: () => hud?.closeRing?.(), hasGrip: (/** @type {TableVec2} */ xy) => Boolean(grips?.over(xy)), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
     chosen: sl => { choose('g' + sl); hud?.openRing(sl); }, twice: sl => { if (nearTo !== sl && stand.hasNear(sl)) goTo('g' + sl); },
     // A monitoring or selection button can change a lamp without editing the song.
     paint: () => { last = ''; soon(); }, hush: () => { long.hidden = true; },
     linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); },
   } : null;
   const piano = hands_ ? root.S88TablePiano.make(hands_) : null;
-  const grips = hands_ ? root.S88TableGrip.make(hands_) : null;
-  const cables = hands_ && root.S88RoomCables ? root.S88RoomCables.make({ ...hands_, reveal: () => { if (nearTo < 0) return false; outer(); return true; } }) : null;
+  grips = hands_ ? root.S88TableGrip.make(hands_) : null;
+  const cables = hands_ && root.S88RoomCables ? root.S88RoomCables.make({ ...hands_, reveal: () => { if (nearTo < 0 || locked) return false; outer(); return true; } }) : null;
   const panels = hands_ ? root.S88RoomHand.make({ ...hands_,
     approach(/** @type {number} */ sl, /** @type {unknown} */ module) {
       hud?.closeRing();
@@ -851,6 +871,7 @@ function mount(el, host) {
   /** @param {PointerEvent} ev */
   const begin = ev => {
     if (!room || !stand) return;
+    clearHoldAdd();
     const xy = at(ev);
     const wasRingSlot = hud?.ringSlot?.() ?? -1;
     // (a right click never presses what is in an open ring: it asks again, at its own place)
@@ -874,11 +895,12 @@ function mount(el, host) {
         ev.preventDefault();
         return;
       }
+      if (fingers.size > 2) return;
       const onDevice = stand.sees(locked.slot, ...xy) || Boolean(panels?.hitAt?.(xy, touch)?.t?.slot === locked.slot);
       // Allow dragging horizontally directly on the 3D console's scribble strip area to move across strips
       const hitDesk = table() && T.at(table(), locked.slot);
       let onScribble = false;
-      if (hitDesk?.kind === 'desk' && locked.maxPanX > 0.5) {
+      if (ev.button === 0 && hitDesk?.kind === 'desk' && locked.maxPanX > 0.5) {
         const line = stand.line(locked.slot, ...xy);
         const u = desk?.under?.(hitDesk, line, touch, room.state.unit, true, room);
         if (u && u.z > 27) onScribble = true;
@@ -944,7 +966,18 @@ function mount(el, host) {
     }
     const i = stand.near(xy[0], xy[1], touch ? 22 : 12);
     const str = i >= 0 ? s.strings[i] : undefined;
-    if (i >= 0 && str) hand = { what: 'level', pick: 's' + i, i, id, from: xy, value: str[4] };
+    if (i >= 0 && str) { hand = { what: 'level', pick: 's' + i, i, id, from: xy, value: str[4] }; return; }
+    // A long hold on empty floor brings up Add at that spot (touch equivalent of right-click).
+    if (touch && ev.isPrimary !== false && fingers.size === 1 && room.floor(...xy)) {
+      const holdId = ev.pointerId;
+      holdAdd = setTimeout(() => {
+        holdAdd = undefined;
+        if (!live || locked || hand?.id !== id || hand.what !== 'pan' || hand.moved || fingers.size !== 1 || !fingers.has(holdId)) return;
+        hand = null;
+        tapped = 0; tappedPick = '';
+        hud?.addAt(xy);
+      }, 700);
+    }
   };
 
   /** @param {PointerEvent} ev */
@@ -964,6 +997,7 @@ function mount(el, host) {
     fingers.set(ev.pointerId, xy);
     if (!hand) return;
     const far = hand.from ? Math.hypot(xy[0] - hand.from[0], xy[1] - hand.from[1]) : 9;
+    if (far >= 4) clearHoldAdd();
     if (hand.what === 'lock-pan') {
       if (fingers.size < 2 || !hand.was) return;
       const vals = [...fingers.values()], a = vals[0], b = vals[1], [c, d] = hand.was;
@@ -1055,6 +1089,8 @@ function mount(el, host) {
     if (!room) return;
     const got = room.pick(xy[0], xy[1], 6), tapeSlot = got && parts.mine(got.id) ? taped()?.slot : null;
     const sl = tapeSlot ?? (got?.id[0] === 'g' ? +got.id.slice(1) : -1);
+    const part = piano?.over(xy), panel = panels?.hitAt?.(xy)?.q;
+    if (part === 'key' || part === 'string' || part === 'pedal' || grips?.over(xy, 'play') || (panel && 'key' in panel && panel.key)) return;
     if (panels?.over(xy, 'looper')) return;
     if (got?.id[0] === 'm') { listen(); return; }
     if (sl < 0) { hud?.addAt(xy); return; }
@@ -1063,19 +1099,20 @@ function mount(el, host) {
   };
   /** @param {PointerEvent} ev */
   const end = ev => {
+    clearHoldAdd();
     if (hud?.onPointerUp(ev)) return;
     if (tray && tray.end(ev)) return;
     if (room && held_.some(q => q === cables ? cables.end(ev, at(ev)) : q.end(ev))) {
       if (fingers.delete(ev.pointerId)) hand = null;
       return;
     }
-    fingers.delete(ev.pointerId);
+    if (!fingers.delete(ev.pointerId)) return;
     const g = hand; if (g && (g.what === 'pinch' || g.what === 'lock-pan') && fingers.size) return;
     hand = null; canvas.style.cursor = '';
     if (!g) return;
     if (g.what === 'lock-pan' || g.what === 'lock-scribble') return;
     if (g.what === 'lock-hold') {
-      if (ev.type === 'pointerup' && !g.moved && !g.onDevice && locked) {
+      if (ev.type === 'pointerup' && ev.button === 0 && !g.moved && !g.onDevice && locked) {
         run('room.lock', { on: false });
       }
       return;
@@ -1123,6 +1160,12 @@ function mount(el, host) {
   };
 
   canvas.feedbackAt = (x, y) => { const got = room && table() ? room.pick(x, y, 10) : null; return got ? called(parts.named(got.id)) : ''; };
+  // A second finger may land outside the canvas, for example on the tray.
+  root.addEventListener?.('pointerdown', clearHoldAdd, true);
+  root.addEventListener?.('blur', cancelNavigation);
+  canvas.addEventListener('lostpointercapture', ev => {
+    if (fingers.has(ev.pointerId)) cancelNavigation();
+  });
   canvas.addEventListener('pointerdown', begin);
   canvas.addEventListener('pointermove', move);
   for (const n of /** @type {const} */ (['pointerup', 'pointercancel'])) canvas.addEventListener(n, end);
@@ -1130,6 +1173,7 @@ function mount(el, host) {
   canvas.addEventListener('contextmenu', ev => ev.preventDefault());
   canvas.addEventListener('wheel', ev => {
     if (!room || !table()) return;
+    clearHoldAdd();
     ev.preventDefault();
     opens = false;
     const xy = at(ev);
@@ -1200,7 +1244,6 @@ function mount(el, host) {
         note = notes.reduce((a, b) => (Math.abs(b - note) < Math.abs(a - note) ? b : a), firstNote);
       }
       take(pt.t.slot);
-      if (s.chosen !== pt.t.slot) run('room.choose', { slot: pt.t.slot });
       stand?.userTouch?.(pt.t.slot, true);
       press(note, true, pt.t.slot, 96);
       keyDown.set(kLow, { note, slot: pt.t.slot });
@@ -1225,6 +1268,7 @@ function mount(el, host) {
       else run('room.lock', { slot: t && stand?.canLock(t.slot) ? t.slot : undefined, on: true });
     }
     else if (locked && d) { panLockedBy(d[0] * (ev.shiftKey ? 14 : 6), -d[1] * (ev.shiftKey ? 10 : 4)); }
+    else if (locked && (ev.key === '0' || ev.key === 'Home' || ev.key === 'b' || ev.key === '+' || ev.key === '=' || ev.key === '-')) { /* locked view stays put */ }
     else if (ev.key === '0' || ev.key === 'Home') whole();
     else if (ev.key === 's' && !ev.ctrlKey && !ev.metaKey) session?.toggle();
     else if (ev.key === 'b') back();
@@ -1402,6 +1446,8 @@ function mount(el, host) {
   page = {
     box, room, stand, hud, choose, get sel() { return sel; }, get grip() { return grip; }, get locked() { return locked; },
     off() {
+      root.removeEventListener?.('pointerdown', clearHoldAdd, true);
+      root.removeEventListener?.('blur', cancelNavigation);
       root.removeEventListener?.('keydown', onWindowKey);
       root.removeEventListener?.('keyup', onKeyUp);
       root.removeEventListener?.('blur', releaseKeys);
@@ -1411,7 +1457,7 @@ function mount(el, host) {
       desk?.listen?.();
       desk?.laid.clear(); desk?.focus.clear();
       live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked);
-      clearTimeout(said); clearTimeout(lingers);
+      clearTimeout(said); clearTimeout(lingers); clearHoldAdd();
       hud?.off(); tray?.off(); session?.off();
       if (room) held_.forEach(q => q.off());
       releaseKeys();

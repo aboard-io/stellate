@@ -34,9 +34,9 @@ void writeWavFile(const std::string& path, const std::vector<float>& x, double s
     f.write(reinterpret_cast<const char*>(b.data()), std::streamsize(b.size()));
 }
 
-std::string cacheName(const std::string& cacheDir, const std::string& file, double a, double b, double sr, double f0) {
+std::string cacheName(const std::string& cacheDir, const std::string& file, double a, double b, double sr, double f0, bool drum) {
     char buf[512];
-    std::snprintf(buf, sizeof buf, "%s|%.4f|%.4f|%.0f|%.3f|v%d", file.c_str(), a, b, sr, f0, FEAT_VERSION);
+    std::snprintf(buf, sizeof buf, "%s|%.4f|%.4f|%.0f|%.3f|d%d|v%d", file.c_str(), a, b, sr, f0, drum ? 1 : 0, FEAT_VERSION);
     uint64_t h = 1469598103934665603ull;
     for (const char* p = buf; *p; ++p) { h ^= uint64_t(uint8_t(*p)); h *= 1099511628211ull; }
     char out[64];
@@ -49,7 +49,8 @@ bool loadFeat(const std::string& path, Feat& F) {
     int v = 0; size_t H = 0;
     f.read(reinterpret_cast<char*>(&v), sizeof v);
     if (v != FEAT_VERSION) return false;
-    f.read(reinterpret_cast<char*>(&F.f0), sizeof(double) * 5);
+    f.read(reinterpret_cast<char*>(&F.wideCents), sizeof(double));
+    f.read(reinterpret_cast<char*>(&F.f0), sizeof(double) * 6);
     f.read(reinterpret_cast<char*>(&H), sizeof H);
     if (H > 64) return false;
     F.harm.resize(H);
@@ -69,7 +70,8 @@ void saveFeat(const std::string& path, const Feat& F) {
     std::ofstream f(path + ".tmp", std::ios::binary);
     const size_t H = F.harm.size();
     f.write(reinterpret_cast<const char*>(&FEAT_VERSION), sizeof FEAT_VERSION);
-    f.write(reinterpret_cast<const char*>(&F.f0), sizeof(double) * 5);
+    f.write(reinterpret_cast<const char*>(&F.wideCents), sizeof(double));
+    f.write(reinterpret_cast<const char*>(&F.f0), sizeof(double) * 6);
     f.write(reinterpret_cast<const char*>(&H), sizeof H);
     f.write(reinterpret_cast<const char*>(F.harm.data()), std::streamsize(sizeof(double) * H));
     f.write(reinterpret_cast<const char*>(F.early), sizeof F.early);
@@ -92,7 +94,7 @@ void loadRefs(Job& j) {
         for (size_t i; (i = next++) < j.notes.size();) {
             Note& n = j.notes[i];
             if (n.file.empty()) continue;
-            const std::string cp = j.cache.empty() ? "" : cacheName(j.cache, n.file, n.a, n.b, j.sr, n.f0);
+            const std::string cp = j.cache.empty() || j.w.count("phase") ? "" : cacheName(j.cache, n.file, n.a, n.b, j.sr, n.f0, j.drum);
             if (!cp.empty() && loadFeat(cp, n.ref)) continue;
             Audio A;
             {
@@ -105,7 +107,8 @@ void loadRefs(Job& j) {
             const size_t a = size_t(std::max(0.0, n.a * A.sr));
             const size_t b = std::min(A.x.size(), size_t(n.b * A.sr));
             const size_t lo = std::min(a, b);
-            n.ref = features(A.x.data() + lo, b - lo, A.sr, n.f0, sc, false, true);
+            n.ref = features(A.x.data() + lo, b - lo, A.sr, n.f0, sc, false, true, j.drum);
+            if (j.w.count("phase")) attackSpectrum(A.x.data() + lo, b - lo, A.sr, sc, n.onset);
             if (!cp.empty() && n.ref.ok) saveFeat(cp, n.ref);
         }
     };
@@ -265,7 +268,7 @@ int main(int argc, char** argv) {
             for (size_t i; (i = next++) < j.notes.size();) {
                 const Note& n = j.notes[i];
                 const Audio A = readAudioFile(n.modelFile);
-                const Feat m = A.x.empty() ? Feat {} : features(A.x.data(), A.x.size(), A.sr, n.f0, sc, false, true);
+                const Feat m = A.x.empty() ? Feat {} : features(A.x.data(), A.x.size(), A.sr, n.f0, sc, false, true, j.drum);
                 S.parts[i] = scoreNote(j, n, m, false);
             }
         };

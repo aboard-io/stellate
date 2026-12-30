@@ -460,7 +460,13 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const double target = map ? hz / map->length : hz;
     if (first || slur || fOpen != S.fOpen) {
         int n, v;
-        finger(H, S.keyHz, fOpen, n, v);
+        if (model == CORNETT) {
+            // A wooden cornett has finger holes, not three valves: keep one continuous conical
+            // register rather than jumping from slot 2 (open) to slot 3 (6 valves) at B3 (MIDI 59).
+            n = 2; v = 0;
+        } else {
+            finger(H, S.keyHz, fOpen, n, v);
+        }
         S.slot = n; S.vSemis = v; S.fOpen = fOpen;
         S.note = c.note;
     }
@@ -514,7 +520,10 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // (read at the key, not at the pitch it is bent to: the slot stays the key's)
     const double dKey = 12 * s88m::log2(S.keyHz / (440 * s88m::pow(2.0, (H.lo - 69) / 12.0)));
     // (and the cents THE FIT measured each key off after it moved the model: FitTables.h BRASS_TUNE, docs/FIT.md)
-    double tCents = tabAt(TUNE, like(S.model), dKey) + (S.model == CORNETT ? fitted::keyAt(CORNETT_TUNE, 0, dKey) : FITP("tune", fitted::keyAt(fitted::BRASS_TUNE, S.model, dKey)));
+    // Cornett carries its own full tuning table (CornettTune.h) rather than inheriting Flugelhorn's shifted TUNE[1].
+    double tCents = S.model == CORNETT
+        ? fitted::keyAt(CORNETT_TUNE, 0, dKey)
+        : tabAt(TUNE, like(S.model), dKey) + FITP("tune", fitted::keyAt(fitted::BRASS_TUNE, S.model, dKey));
     bool lipped = false;
     const bool lips = c.touch > 0 && S.model != CORNETT; // (a player's lips go with his breath through the note, not only as it starts, or every swell is sharp)
     if (first || slur || lips) {
@@ -592,7 +601,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const double nl = S.slot + double(sOff) * (S.slot < 2 ? 0.5 : 1);
     const double fSlot = S.slot >= 1 ? boreHz / S.slot : boreHz;
     const double fRef = fp * 4; // (the fourth slot of the open horn: the lips' constants are set there and scaled)
-    double lr0 = tabAt(LIPR, like(S.model), dKey);
+    // Cornett design choice: a smooth lip ratio from .90 to .98 across the register.
+    double lr0 = S.model == CORNETT ? 0.90 + 0.08 * clip(float(fx), 0, 1) : tabAt(LIPR, like(S.model), dKey);
 #ifdef BRASS_FIT
     if (brassFitLipr > 0) lr0 = brassFitLipr;
 #endif
@@ -764,7 +774,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     static constexpr double BODY_DB[6] = { 2.8,    3.2,   3.4,   3.5,   3.2,   4.0   };
     pk(S.bodyPk, BODY_HZ[model], BODY_Q[model], BODY_DB[model]);
     S.dynNl = float(1.0 + 0.26 * double(vel));
-    if (first) S.hall = float(FITP("hall", 1));
+    // Leave the wooden cornett dry to keep the bell response clear.
+    if (first) S.hall = float(FITP("hall", model == CORNETT ? 0 : 1));
     S.radS = float(fRadS);
     S.rA = float(s88m::exp(-2 * PI * H.fBell * fHp / fs)); // (the one-poles at the bell's corner)
     // the level: the model's own falls 6 to 10 dB an octave down the range (the low slots take less of the breath); a

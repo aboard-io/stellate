@@ -30,14 +30,10 @@ const made = async id => {
 };
 /** one of your own, read: DATA of ITEM */
 const of = (/** @type {any} */ item, /** @type {any} */ data) => ({ name: item.name, of: item.of || '', machine: data.id === 'drums', ops: (/** @type {any} */ s, /** @type {number} */ t) => {
-  const { inserts, beat, ...rest } = data, r = H().presetOps(s, t, rest); if (r.error) return r;
-  // (a cabinet's own springs and repeats come with it, before the track's effects, which stay)
-  const own = (inserts || []).filter(H().brought), last = O.applyAll(s, r.ops).tracks[t];
-  if (own.length) {
-    const next = own.concat((last.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !H().brought(q)));
-    if (next.length <= 15) { const grid = M.gridOf(last, next); r.ops.push(O.set(['tracks', t, 'inserts'], grid.inserts), O.set(['tracks', t, 'joins'], grid.joins)); }
-    else r.ops.push(O.set(['tracks', t, 'inserts'], next));
-  }
+  const { inserts, beat, ...rest } = data;
+  const r = H().presetOps(s, t, { ...rest, inserts: (inserts || []).filter(H().brought), joins: undefined });
+  if (r.error) return r;
+  const last = O.applyAll(s, r.ops).tracks[t];
   // (a drum machine's beat is part of what was kept, for a clip that has none yet)
   const k = last.cur || 0, p = last.patterns[k]; if (beat && p && !p.notes.length) r.ops.push(O.set(['tracks', t, 'patterns', k, 'len'], beat.len), O.set(['tracks', t, 'patterns', k, 'notes'], beat.notes));
   return r; } });

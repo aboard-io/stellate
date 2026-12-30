@@ -1156,7 +1156,7 @@
    "id": "guess",
    "group": "Shared",
    "name": "Instrument picker",
-   "learned": "Measured register profiles in ui/fit-references.js from LEARN study recordings and model catalog renders (including restricted fits). Auto-choice thresholds in ui/fit-guess.js were tuned on 684 Mac library trials (gb, logic; docs/FIT.md:530). Steel pan recording license also unresolved. Celesta study folder had fewer than 8 usable notes (index null).",
+   "learned": "Measured register profiles in ui/fit-references.js from LEARN study recordings and model catalog renders (including restricted fits). Auto-choice thresholds in ui/fit-guess.js were tuned on 684 Mac library trials (gb, logic; docs/FIT.md:530). Steel pan recording license also unresolved. Celesta study folder had fewer than 8 usable notes (index null). Five new instruments measured through s88play with two extra cornett settings. Played pipe organ and Taiko curves come from the engine. Study curves retained.",
    "tool": "tools/fit/guess.mjs, tools/fit/guess-study.mjs",
    "output": [
     "ui/fit-references.js"
@@ -1167,6 +1167,7 @@
     "celesta",
     "classical",
     "dark",
+    "discord-shanai",
     "egfx",
     "emily",
     "euterpea",
@@ -1198,8 +1199,8 @@
     "yr"
    ],
    "evidence": [
-    "tools/fit/guess.mjs:51",
-    "tools/fit/guess.mjs:59",
+    "tools/fit/guess.mjs:95",
+    "tools/fit/guess.mjs:109",
     "tools/fit/guess-study.mjs:10",
     "tools/fit/guess-sources.json:1",
     "ui/fit-guess.js:172",
@@ -3269,8 +3270,8 @@
    "id": "skin-tom",
    "group": "Struck skins",
    "name": "tom",
-   "learned": "Stroke modes, damping and noise. ",
-   "tool": "tools/pluck/drumfit.py, table.py",
+   "learned": "VCSL TomH_HitS stick strokes, five fitted and one held back. Manual tuning at A2 sets modes 0, 2 and 8 to 110 Hz, silences 2, 8 and 17, and sets gain 0 to 0.88 and losses 0 and 8 to 6.2 and 5.5 to suppress beating.",
+   "tool": "tools/pluck/drumfit.py, manual tuning, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/tom.json",
     "src/stellate88/StruckTables.h"
@@ -3280,7 +3281,8 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tom.json:1",
-    "tools/pluck/skins.py:50"
+    "tools/pluck/skins.py:50",
+    "src/stellate88/StruckTables.h:228"
    ],
    "verdict": "clean"
   },
@@ -4026,8 +4028,8 @@
    "id": "shehnai",
    "group": "Winds and bows",
    "name": "shehnai",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Extra WAV reader accepts any source.",
-   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
+   "learned": "Discord GM 112 Shanai, Shn06–22. Twelve training notes, five held out. Reed endpoints and radiation bands fitted, leak reduced manually and tuning measured on the model.",
+   "tool": "Offline coordinate search on s88playfit renders, then manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
     "tools/fit/radiation.json",
@@ -4036,23 +4038,21 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "extra"
+    "discord-shanai"
    ],
    "evidence": [
-    "0082741b6",
-    "src/stellate88/Reed.cpp:772",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/fit/fitted/WIND.json:1422",
+    "tools/fit/radiation.json:466",
+    "src/stellate88/Reed.cpp:48"
    ],
-   "verdict": "unknown"
+   "verdict": "clean"
   },
   {
    "id": "whistle",
    "group": "Winds and bows",
    "name": "whistle",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Extra WAV reader accepts any source.",
-   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
+   "learned": "Jet and cavity model. Endpoint pairs and radiation EQ are design estimates for an even level with little air. Pitch offsets measured on the model. No recording fitted.",
+   "tool": "Native model sweep and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
     "tools/fit/radiation.json",
@@ -4060,17 +4060,13 @@
     "src/stellate88/RadiationTables.h",
     "src/stellate88/Flue.cpp"
    ],
-   "sources": [
-    "extra"
-   ],
+   "sources": [],
    "evidence": [
-    "0082741b6",
-    "src/stellate88/Flue.cpp:302",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/fit/fitted/FLUE.json:978",
+    "tools/fit/radiation.json:956",
+    "src/stellate88/Flue.cpp:39"
    ],
-   "verdict": "unknown"
+   "verdict": "clean"
   },
   {
    "id": "recorder",
@@ -5463,14 +5459,19 @@
    "id": "cornett",
    "group": "Model",
    "name": "cornett",
-   "learned": "Thin cone scaled from flugelhorn.",
+   "learned": "Thin wooden cone using flugelhorn constants (BRASS row 1), design estimates for the cup, bell EQ and lip ratio, fixed second resonance, dry output. Pitch corrected from a model sweep.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Brass.cpp"
+    "src/stellate88/Brass.cpp",
+    "src/stellate88/CornettTune.h",
+    "tools/fit/fitted/BRASS.json"
    ],
    "sources": [],
    "evidence": [
-    "src/stellate88/Brass.cpp:59"
+    "src/stellate88/Brass.cpp:59",
+    "src/stellate88/Brass.cpp:463",
+    "src/stellate88/Brass.cpp:604",
+    "src/stellate88/CornettTune.h:1"
    ],
    "verdict": "clean"
   },
@@ -5478,15 +5479,20 @@
    "id": "blown-bottle",
    "group": "Model",
    "name": "blown-bottle",
-   "learned": "Helmholtz cavity estimate.",
-   "tool": "physical model",
+   "learned": "Jet and cavity model. Endpoint pairs and radiation EQ are design estimates for an even level with little air. Pitch offsets measured on the model. No recording fitted.",
+   "tool": "Native model sweep and manual calibration",
    "output": [
+    "tools/fit/fitted/FLUE.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
     "src/stellate88/Flue.cpp"
    ],
    "sources": [],
    "evidence": [
-    "src/stellate88/Flue.cpp:301",
-    "ui/os/doc/gm-table.js:92"
+    "tools/fit/fitted/FLUE.json:978",
+    "tools/fit/radiation.json:911",
+    "src/stellate88/Flue.cpp:38"
    ],
    "verdict": "clean"
   },
@@ -5939,16 +5945,21 @@
    "id": "spl-blown-bottle",
    "group": "SPL",
    "name": "blown-bottle",
-   "learned": "Helmholtz cavity estimate.",
-   "tool": "physical model",
+   "learned": "Jet and cavity model. Endpoint pairs and radiation EQ are design estimates for an even level with little air. Pitch offsets measured on the model. No recording fitted.",
+   "tool": "Native model sweep and manual calibration",
    "output": [
+    "tools/fit/fitted/FLUE.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
     "src/stellate88/Flue.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/spl/instruments/blown-bottle.spl:1",
-    "src/stellate88/Flue.cpp:301",
-    "ui/os/doc/gm-table.js:92"
+    "tools/fit/fitted/FLUE.json:978",
+    "tools/fit/radiation.json:911",
+    "src/stellate88/Flue.cpp:38"
    ],
    "verdict": "clean",
    "via": "blown-bottle",
@@ -6185,15 +6196,20 @@
    "id": "spl-cornett",
    "group": "SPL",
    "name": "cornett",
-   "learned": "Thin cone scaled from flugelhorn.",
+   "learned": "Thin wooden cone using flugelhorn constants (BRASS row 1), design estimates for the cup, bell EQ and lip ratio, fixed second resonance, dry output. Pitch corrected from a model sweep.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Brass.cpp"
+    "src/stellate88/Brass.cpp",
+    "src/stellate88/CornettTune.h",
+    "tools/fit/fitted/BRASS.json"
    ],
    "sources": [],
    "evidence": [
     "ui/spl/instruments/cornett.spl:1",
-    "src/stellate88/Brass.cpp:59"
+    "src/stellate88/Brass.cpp:59",
+    "src/stellate88/Brass.cpp:463",
+    "src/stellate88/Brass.cpp:604",
+    "src/stellate88/CornettTune.h:1"
    ],
    "verdict": "clean",
    "via": "cornett",
@@ -7041,8 +7057,8 @@
    "id": "spl-melodic-tom",
    "group": "SPL",
    "name": "melodic-tom",
-   "learned": "Stroke modes, damping and noise. ",
-   "tool": "tools/pluck/drumfit.py, table.py",
+   "learned": "VCSL TomH_HitS stick strokes, five fitted and one held back. Manual tuning at A2 sets modes 0, 2 and 8 to 110 Hz, silences 2, 8 and 17, and sets gain 0 to 0.88 and losses 0 and 8 to 6.2 and 5.5 to suppress beating.",
+   "tool": "tools/pluck/drumfit.py, manual tuning, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/tom.json",
     "src/stellate88/StruckTables.h"
@@ -7053,7 +7069,8 @@
    "evidence": [
     "ui/spl/instruments/melodic-tom.spl:1",
     "tools/pluck/fitted/tom.json:1",
-    "tools/pluck/skins.py:50"
+    "tools/pluck/skins.py:50",
+    "src/stellate88/StruckTables.h:228"
    ],
    "verdict": "clean",
    "via": "skin-tom",
@@ -7644,8 +7661,8 @@
    "id": "spl-shehnai",
    "group": "SPL",
    "name": "shehnai",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Extra WAV reader accepts any source.",
-   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
+   "learned": "Discord GM 112 Shanai, Shn06–22. Twelve training notes, five held out. Reed endpoints and radiation bands fitted, leak reduced manually and tuning measured on the model.",
+   "tool": "Offline coordinate search on s88playfit renders, then manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
     "tools/fit/radiation.json",
@@ -7654,17 +7671,15 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "extra"
+    "discord-shanai"
    ],
    "evidence": [
     "ui/spl/instruments/shehnai.spl:1",
-    "0082741b6",
-    "src/stellate88/Reed.cpp:772",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/fit/fitted/WIND.json:1422",
+    "tools/fit/radiation.json:466",
+    "src/stellate88/Reed.cpp:48"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "via": "shehnai",
    "instrument": "ui/spl/instruments/shehnai.spl"
   },
@@ -8204,8 +8219,8 @@
    "id": "spl-whistle",
    "group": "SPL",
    "name": "whistle",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Extra WAV reader accepts any source.",
-   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
+   "learned": "Jet and cavity model. Endpoint pairs and radiation EQ are design estimates for an even level with little air. Pitch offsets measured on the model. No recording fitted.",
+   "tool": "Native model sweep and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
     "tools/fit/radiation.json",
@@ -8213,18 +8228,14 @@
     "src/stellate88/RadiationTables.h",
     "src/stellate88/Flue.cpp"
    ],
-   "sources": [
-    "extra"
-   ],
+   "sources": [],
    "evidence": [
     "ui/spl/instruments/whistle.spl:1",
-    "0082741b6",
-    "src/stellate88/Flue.cpp:302",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/fit/fitted/FLUE.json:978",
+    "tools/fit/radiation.json:956",
+    "src/stellate88/Flue.cpp:39"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "via": "whistle",
    "instrument": "ui/spl/instruments/whistle.spl"
   },
@@ -11951,15 +11962,21 @@
    "id": "gm-76",
    "group": "General MIDI",
    "name": "76 Blown Bottle",
-   "learned": "Helmholtz cavity estimate.",
-   "tool": "physical model",
+   "learned": "Jet and cavity model. Endpoint pairs and radiation EQ are design estimates for an even level with little air. Pitch offsets measured on the model. No recording fitted.",
+   "tool": "Native model sweep and manual calibration",
    "output": [
+    "tools/fit/fitted/FLUE.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
     "src/stellate88/Flue.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:92",
-    "src/stellate88/Flue.cpp:301"
+    "tools/fit/fitted/FLUE.json:978",
+    "tools/fit/radiation.json:911",
+    "src/stellate88/Flue.cpp:38"
    ],
    "verdict": "clean",
    "via": "blown-bottle",
@@ -11997,8 +12014,8 @@
    "id": "gm-78",
    "group": "General MIDI",
    "name": "78 Whistle",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Extra WAV reader accepts any source.",
-   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
+   "learned": "Jet and cavity model. Endpoint pairs and radiation EQ are design estimates for an even level with little air. Pitch offsets measured on the model. No recording fitted.",
+   "tool": "Native model sweep and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
     "tools/fit/radiation.json",
@@ -12006,18 +12023,14 @@
     "src/stellate88/RadiationTables.h",
     "src/stellate88/Flue.cpp"
    ],
-   "sources": [
-    "extra"
-   ],
+   "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:94",
-    "0082741b6",
-    "src/stellate88/Flue.cpp:302",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/fit/fitted/FLUE.json:978",
+    "tools/fit/radiation.json:956",
+    "src/stellate88/Flue.cpp:39"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "via": "whistle",
    "preset": "Whistle, model"
   },
@@ -12632,8 +12645,8 @@
    "id": "gm-111",
    "group": "General MIDI",
    "name": "111 Shanai",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Extra WAV reader accepts any source.",
-   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
+   "learned": "Discord GM 112 Shanai, Shn06–22. Twelve training notes, five held out. Reed endpoints and radiation bands fitted, leak reduced manually and tuning measured on the model.",
+   "tool": "Offline coordinate search on s88playfit renders, then manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
     "tools/fit/radiation.json",
@@ -12642,17 +12655,15 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "extra"
+    "discord-shanai"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:127",
-    "0082741b6",
-    "src/stellate88/Reed.cpp:772",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/fit/fitted/WIND.json:1422",
+    "tools/fit/radiation.json:466",
+    "src/stellate88/Reed.cpp:48"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "via": "shehnai",
    "preset": "Shehnai, model"
   },
@@ -12767,8 +12778,8 @@
    "id": "gm-117",
    "group": "General MIDI",
    "name": "117 Melodic Tom",
-   "learned": "Stroke modes, damping and noise. ",
-   "tool": "tools/pluck/drumfit.py, table.py",
+   "learned": "VCSL TomH_HitS stick strokes, five fitted and one held back. Manual tuning at A2 sets modes 0, 2 and 8 to 110 Hz, silences 2, 8 and 17, and sets gain 0 to 0.88 and losses 0 and 8 to 6.2 and 5.5 to suppress beating.",
+   "tool": "tools/pluck/drumfit.py, manual tuning, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/tom.json",
     "src/stellate88/StruckTables.h"
@@ -12779,7 +12790,8 @@
    "evidence": [
     "ui/os/doc/gm-table.js:133",
     "tools/pluck/fitted/tom.json:1",
-    "tools/pluck/skins.py:50"
+    "tools/pluck/skins.py:50",
+    "src/stellate88/StruckTables.h:228"
    ],
    "verdict": "clean",
    "via": "skin-tom",

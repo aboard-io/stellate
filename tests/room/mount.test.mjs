@@ -239,6 +239,7 @@ const LOAD_ORDER = [
   'ui/tape-batch.js',
   'ui/tape-room.js',
   'ui/table/tape.js',
+  'ui/table/play-map.js',
   'ui/table/stand.js',
   'ui/table/piano-roll.js',
   'ui/table/piano-hand.js',
@@ -362,6 +363,520 @@ function stepOneDrawCheck(label, action) {
   const fns = rafQueue.splice(0);
   for (const fn of fns) fn(nowMs);
   assert(gl._clears > before, `Round 9 loop test (${label}): no WebGL draw followed interaction after rest!`);
+}
+
+// Real pointer-event gesture proofs on the mounted Room in node:
+// (1) two fingers far apart on the piano = two notes, one let go leaves the other sounding
+// (2) pinch on empty floor zooms
+// (3) locked console: nothing moves the view
+// (4) 700 ms hold on empty floor = Add, not after a pan, a second finger or a cancel
+// (5) a throw, then a press at once plays
+// (6) each edit undoes in one step
+async function runRoomGestureChecks() {
+  const loadLooks = () => {
+    w.S88DawTracks ||= { toUp: (/** @type {number} */ v) => v, toLevel: (/** @type {number} */ v) => v, dbText: (/** @type {number} */ v) => String(v), meterOf: () => 0, peak: () => 0 };
+    for (const p of ['ui/table/works.js', 'ui/table/figures.js', 'ui/table/piano-life.js', 'ui/room/optics-kit.js', 'ui/room/synth-look-panel.js', 'ui/room/synth-look-parts.js', 'ui/room/synth-look.js', 'ui/room/synth.js', 'ui/room/synth-look-console.js', 'ui/room/desk.js', 'ui/room/machine.js']) {
+      if (existsSync(p)) vm.runInThisContext(readFileSync(p, 'utf8'), { filename: p });
+    }
+    for (const kind of ['piano', 'desk', 'snare', 'guitar', 'marimba']) {
+      const f = `ui/table/things/${kind}/look.js`;
+      if (existsSync(f)) vm.runInThisContext(readFileSync(f, 'utf8'), { filename: f });
+    }
+    const caseBuf = readFileSync('ui/table/things/piano/case.bin');
+    w.S88TableStand.LOOKS.piano.take(caseBuf.buffer.slice(caseBuf.byteOffset, caseBuf.byteOffset + caseBuf.byteLength));
+  };
+  if (!w.S88RoomDesk || !w.S88TableStand.LOOKS?.piano || !w.S88TableStand.LOOKS?.desk) loadLooks();
+
+  const { room, stand } = w.S88Table.page;
+  /** @param {string} type @param {number} pointerId @param {number} x @param {number} y @param {{pointerType?: 'mouse' | 'touch', isPrimary?: boolean, button?: number, altKey?: boolean}} [extra] */
+  const sendPtr = (type, pointerId, x, y, extra = {}) => {
+    const ev = {
+      type, pointerId, button: 0, pointerType: 'touch', isPrimary: true,
+      clientX: x, clientY: y, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false,
+      defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() {},
+      ...extra,
+    };
+    canvas.dispatchEvent(ev);
+    return ev;
+  };
+  /** @param {string} key */
+  const sendCanvasKey = key => {
+    const ev = {
+      type: 'keydown', key, target: canvas, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false,
+      repeat: false, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() {},
+    };
+    canvas.dispatchEvent(ev);
+    return ev;
+  };
+  const viewVec = () => {
+    const v = room.state.view;
+    return [v.x, v.y, v.d, v.h, v.yaw, v.pitch, v.lens];
+  };
+  /** @param {number[]} a @param {number[]} b */
+  const maxDelta = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - (b[i] ?? 0))));
+
+  // (1) Two fingers far apart on the piano = two notes, one let go leaves the other sounding
+  // Tested BOTH close-up and from far off (the exact regression condition where a.far is true).
+  {
+    resizeRoot(stageEl, 1440, 900);
+    C.exec('room.use', { preset: 'piano-prepared' });
+    stepFrames(4);
+    const piano = A.tabletop().things.find((/** @type {{ kind: string }} */ t) => t.kind === 'piano');
+    assert(piano, 'piano-prepared must have a piano');
+    const pLook = stand.look('piano');
+    /** @param {string} label @param {number} lowKey @param {number} highKey @param {number} minPx */
+    const checkPianoChord = (label, lowKey, highKey, minPx) => {
+      const ptLow = room.at(stand.spot(piano.slot, pLook.spot('key', lowKey)));
+      const ptHigh = room.at(stand.spot(piano.slot, pLook.spot('key', highKey)));
+      assert(ptLow[2] > 0.5 && ptHigh[2] > 0.5, `${label}: both piano keys must project in front of camera`);
+      assert(Math.hypot(ptHigh[0] - ptLow[0], ptHigh[1] - ptLow[1]) > minPx, `${label}: two piano keys must be far apart`);
+      /** @type {Array<[string, number, number]>} */
+      const notes = [];
+      const { liveNoteOn, liveNoteOff } = M;
+      /** @param {number} t @param {number} n @param {number} v */
+      M.liveNoteOn = (t, n, v) => { notes.push(['on', t, n]); return liveNoteOn.call(M, t, n, v); };
+      /** @param {number} t @param {number} n */
+      M.liveNoteOff = (t, n) => { notes.push(['off', t, n]); return liveNoteOff.call(M, t, n); };
+      try {
+        w.S88Table.page.choose('', true);
+        hud.closeRing();
+        sendPtr('pointerdown', 101, ptLow[0], ptLow[1]);
+        assert.equal(notes.length, 1, `${label}: first finger sounds one piano note`);
+        assert.equal(notes[0]?.[0], 'on');
+        assert.equal(notes[0]?.[2], lowKey);
+        sendPtr('pointerdown', 102, ptHigh[0], ptHigh[1], { isPrimary: false });
+        assert.equal(notes.length, 2, `${label}: second far finger adds a second note without releasing the first`);
+        assert.equal(notes[1]?.[0], 'on');
+        assert.equal(notes[1]?.[2], highKey);
+        // Let go of the first finger: second note MUST stay sounding (only lowKey gets off)
+        sendPtr('pointerup', 101, ptLow[0], ptLow[1]);
+        assert.equal(notes.length, 3, `${label}: releasing first finger sends only its own noteOff`);
+        assert.equal(notes[2]?.[0], 'off');
+        assert.equal(notes[2]?.[2], lowKey);
+        assert(!notes.some(([k, , n]) => k === 'off' && n === highKey), `${label}: second note must still be sounding`);
+        // Let go of the second finger: now highKey releases cleanly
+        sendPtr('pointerup', 102, ptHigh[0], ptHigh[1], { isPrimary: false });
+        assert.equal(notes.length, 4, `${label}: releasing second finger releases second note`);
+        assert.equal(notes[3]?.[0], 'off');
+        assert.equal(notes[3]?.[2], highKey);
+        assert.equal(hud.ringSlot(), -1, `${label}: playing piano chord must not open action ring`);
+      } finally {
+        Object.assign(M, { liveNoteOn, liveNoteOff });
+      }
+    };
+    // Far-off two-finger chord on the piano
+    room.all(true);
+    stepFrames(40);
+    checkPianoChord('far piano', 36, 84, 80);
+    // Close-up two-finger chord on the piano
+    C.exec('room.look', { slot: piano.slot, at: 'keys' });
+    stepFrames(45);
+    checkPianoChord('close piano', 48, 72, 150);
+  }
+
+  // (2) Pinch on empty floor zooms
+  {
+    resizeRoot(stageEl, 1440, 900);
+    C.exec('room.use', { preset: 'first' });
+    stepFrames(4);
+    room.all(true);
+    stepFrames(40);
+    /** @type {[number, number]} */
+    let p1 = [240, 740];
+    /** @type {[number, number]} */
+    let p2 = [420, 740];
+    /** @type {[number, number, number][]} */
+    const starts = [[240, 420, 740], [180, 360, 780], [960, 1140, 740], [500, 680, 760]];
+    for (const [ax, bx, y] of starts) {
+      if (!room.pick(ax, y, 24) && !room.pick(bx, y, 24) && room.floor(ax, y) && room.floor(bx, y)) {
+        p1 = [ax, y]; p2 = [bx, y]; break;
+      }
+    }
+    assert(!room.pick(p1[0], p1[1], 24) && !room.pick(p2[0], p2[1], 24), 'pinch start points must be empty floor');
+    const d0 = room.state.view.d;
+    // Spread fingers apart -> zoom in (smaller d)
+    sendPtr('pointerdown', 111, p1[0], p1[1]);
+    sendPtr('pointerdown', 112, p2[0], p2[1], { isPrimary: false });
+    for (let s = 1; s <= 5; ++s) {
+      sendPtr('pointermove', 111, p1[0] - s * 22, p1[1]);
+      sendPtr('pointermove', 112, p2[0] + s * 22, p2[1], { isPrimary: false });
+    }
+    sendPtr('pointerup', 111, p1[0] - 110, p1[1]);
+    sendPtr('pointerup', 112, p2[0] + 110, p2[1], { isPrimary: false });
+    stepFrames(8);
+    const d1 = room.state.view.d;
+    assert(d1 < d0 * 0.85, `pinch out on empty floor must zoom in (d ${d0.toFixed(1)} -> ${d1.toFixed(1)})`);
+    // Pinch fingers closer -> zoom out (larger d)
+    sendPtr('pointerdown', 113, p1[0] - 110, p1[1]);
+    sendPtr('pointerdown', 114, p2[0] + 110, p2[1], { isPrimary: false });
+    for (let s = 1; s <= 5; ++s) {
+      sendPtr('pointermove', 113, p1[0] - 110 + s * 20, p1[1]);
+      sendPtr('pointermove', 114, p2[0] + 110 - s * 20, p2[1], { isPrimary: false });
+    }
+    sendPtr('pointerup', 113, p1[0] - 10, p1[1]);
+    sendPtr('pointerup', 114, p2[0] + 10, p2[1], { isPrimary: false });
+    stepFrames(8);
+    const d2 = room.state.view.d;
+    assert(d2 > d1 * 1.12, `pinch in on empty floor must zoom out (d ${d1.toFixed(1)} -> ${d2.toFixed(1)})`);
+  }
+
+  // (3) Locked console: nothing moves the view (+ editing a locked control undoes in 1 step)
+  {
+    resizeRoot(stageEl, 1440, 900);
+    C.exec('room.use', { preset: 'first' });
+    stepFrames(3);
+    assert(C.exec('room.add', { kind: 'desk' }), 'desk must be added');
+    stepFrames(6);
+    const desk = A.tabletop().things.find((/** @type {{ kind: string }} */ t) => t.kind === 'desk');
+    assert(desk, 'desk must stand in the room');
+    // A camera drag can still be down when a keyboard shortcut locks the console.
+    sendPtr('pointerdown', 119, 24, 760, { pointerType: 'mouse', button: 1 });
+    C.exec('room.lock', { slot: desk.slot, on: true });
+    stepFrames(45);
+    assert.equal(w.S88Table.page.locked?.slot, desk.slot, 'console must lock');
+    const v0 = viewVec();
+    const assertStill = (/** @type {string} */ label) => {
+      stepFrames(8);
+      const d = maxDelta(viewVec(), v0);
+      assert(d <= 1e-5, `locked console view moved by ${d.toFixed(5)} after ${label}`);
+      assert.equal(w.S88Table.page.locked?.slot, desk.slot, `console unlocked unexpectedly after ${label}`);
+    };
+
+    sendPtr('pointermove', 119, 164, 640, { pointerType: 'mouse', button: 1 });
+    sendPtr('pointerup', 119, 164, 640, { pointerType: 'mouse', button: 1 });
+    assertStill('finishing a pan started before locking');
+
+    // Find a real draggable slider/knob on the locked console and drag it
+    const entry = w.S88RoomDesk.entryOf(desk, room);
+    const pose = entry?.panel?.pose;
+    const ctrls = entry?.panel?.controls || [];
+    assert(pose && ctrls.length > 0, 'locked console must expose live controls');
+    const cRoll = Math.cos(pose.roll), sRoll = Math.sin(pose.roll);
+    /** @type {{ x: number; y: number; dy: number } | null} */
+    let ctrlHit = null;
+    for (const q of [...ctrls.filter((/** @type {{ kind: string; z: number }} */ x) => x.kind === 'slider' && x.z < 26), ...ctrls.filter((/** @type {{ kind: string; z: number }} */ x) => x.kind === 'knob' && x.z < 26)]) {
+      if (!q.command) continue;
+      const hh = q.kind === 'knob' ? 0.18 + 1.2 * (q.r || 0) : 0.5;
+      const sc = room.at(stand.spot(desk.slot, [q.x, pose.y + cRoll * hh - sRoll * q.z, pose.z + sRoll * hh + cRoll * q.z]));
+      if (sc[2] <= 5 || sc[0] < 24 || sc[0] > 1416 || sc[1] < 70 || sc[1] > 810) continue;
+      const hit = w.S88RoomHand.panelAt(A.tabletop(), stand, room, [sc[0], sc[1]], false);
+      if (hit && !hit.q.zoom && hit.q.p === q) {
+        const mid = ((q.min ?? 0) + (q.max ?? 100)) * 0.5;
+        ctrlHit = { x: sc[0], y: sc[1], dy: (q.value ?? mid) > mid ? 60 : -60 };
+        break;
+      }
+    }
+    assert(ctrlHit, 'must find a draggable control on locked console');
+    const songBeforeCtrl = JSON.stringify(M.song);
+    const topBeforeCtrl = w.S88Doc.history.at(-1);
+    sendPtr('pointerdown', 120, ctrlHit.x, ctrlHit.y, { pointerType: 'mouse' });
+    sendPtr('pointermove', 120, ctrlHit.x, ctrlHit.y + ctrlHit.dy * 0.5, { pointerType: 'mouse' });
+    sendPtr('pointermove', 120, ctrlHit.x, ctrlHit.y + ctrlHit.dy, { pointerType: 'mouse' });
+    sendPtr('pointerup', 120, ctrlHit.x, ctrlHit.y + ctrlHit.dy, { pointerType: 'mouse' });
+    assert.notEqual(JSON.stringify(M.song), songBeforeCtrl, 'dragging locked console control must edit song');
+    assert.notEqual(w.S88Doc.history.at(-1), topBeforeCtrl, 'console control drag must push an undo entry');
+    assertStill('dragging a console control');
+    w.S88Doc.undo();
+    assert.equal(JSON.stringify(M.song), songBeforeCtrl, 'one undo must restore locked console edit');
+    assert.equal(w.S88Doc.history.at(-1), topBeforeCtrl, 'console control drag must be exactly one undo step');
+    assertStill('undoing a console control');
+
+    // Drag beside controls (single-finger touch & mouse), right-drag (orbit), alt-drag, middle-drag, pinch, wheel, keys
+    const besideX = 24, besideY = 760;
+    sendPtr('pointerdown', 121, besideX, besideY, { pointerType: 'touch' });
+    sendPtr('pointermove', 121, besideX + 120, besideY - 80, { pointerType: 'touch' });
+    sendPtr('pointerup', 121, besideX + 120, besideY - 80, { pointerType: 'touch' });
+    assertStill('touch drag while locked');
+
+    sendPtr('pointerdown', 122, 700, 420, { pointerType: 'mouse', button: 2 });
+    sendPtr('pointermove', 122, 880, 320, { pointerType: 'mouse', button: 2 });
+    sendPtr('pointerup', 122, 880, 320, { pointerType: 'mouse', button: 2 });
+    assertStill('right-click orbit drag while locked');
+
+    sendPtr('pointerdown', 123, besideX, besideY, { pointerType: 'mouse', button: 2 });
+    sendPtr('pointerup', 123, besideX, besideY, { pointerType: 'mouse', button: 2 });
+    assertStill('right-click off-device while locked');
+
+    sendPtr('pointerdown', 124, 700, 420, { pointerType: 'mouse', altKey: true });
+    sendPtr('pointermove', 124, 860, 340, { pointerType: 'mouse', altKey: true });
+    sendPtr('pointerup', 124, 860, 340, { pointerType: 'mouse', altKey: true });
+    assertStill('alt-drag while locked');
+
+    sendPtr('pointerdown', 125, 700, 420, { pointerType: 'mouse', button: 1 });
+    sendPtr('pointermove', 125, 860, 340, { pointerType: 'mouse', button: 1 });
+    sendPtr('pointerup', 125, 860, 340, { pointerType: 'mouse', button: 1 });
+    assertStill('middle-drag while locked');
+
+    sendPtr('pointerdown', 126, 420, 450, { pointerType: 'touch' });
+    sendPtr('pointerdown', 127, 980, 450, { pointerType: 'touch', isPrimary: false });
+    sendPtr('pointermove', 126, 260, 450, { pointerType: 'touch' });
+    sendPtr('pointermove', 127, 1140, 450, { pointerType: 'touch', isPrimary: false });
+    sendPtr('pointerup', 126, 260, 450, { pointerType: 'touch' });
+    sendPtr('pointerup', 127, 1140, 450, { pointerType: 'touch', isPrimary: false });
+    assertStill('two-finger pinch while locked');
+
+    sendPtr('pointerdown', 141, besideX, besideY);
+    sendPtr('pointerdown', 142, besideX + 40, besideY, { isPrimary: false });
+    sendPtr('pointerdown', 143, besideX, besideY - 40, { isPrimary: false });
+    sendPtr('pointerup', 143, besideX, besideY - 40, { isPrimary: false });
+    sendPtr('pointerup', 142, besideX + 40, besideY, { isPrimary: false });
+    sendPtr('pointerup', 141, besideX, besideY);
+    assertStill('a third finger during a locked pan');
+
+    canvas.dispatchEvent({ type: 'wheel', clientX: besideX, clientY: besideY, deltaX: 0, deltaY: -240, deltaMode: 0, ctrlKey: false, shiftKey: false, preventDefault() {}, stopPropagation() {} });
+    assertStill('wheel off controls while locked');
+
+    for (const k of ['+', '=', '-', 'b', '0', 'Home']) {
+      sendCanvasKey(k);
+      assertStill(`key ${k} while locked`);
+    }
+
+    C.exec('room.lock', { on: false });
+    stepFrames(6);
+    assert.equal(w.S88Table.page.locked, null, 'console must unlock cleanly');
+  }
+
+  // (5) A throw, then a press at once plays (+ throw undoes in one step)
+  {
+    resizeRoot(stageEl, 1440, 900);
+    C.exec('room.use', { preset: 'piano-prepared' });
+    stepFrames(4);
+    const piano = A.tabletop().things.find((/** @type {{ kind: string }} */ t) => t.kind === 'piano');
+    assert(piano, 'piano-prepared must have a piano');
+    C.exec('room.look', { slot: piano.slot, at: 'keys' });
+    stepFrames(45);
+    const pLook = stand.look('piano');
+    const keyPt = room.at(stand.spot(piano.slot, pLook.spot('key', 60)));
+    assert(keyPt[2] > 0.5, 'middle C must be visible');
+
+    const prevHold = w.S88Hold;
+    const prevCall = M.call;
+    const prevHosts = M.hosts;
+    /** @typedef {{ type: string, pointerId: number, button: number, pointerType: string, clientX: number, clientY: number }} ThrowPointer */
+    /** @type {{ end?: (ev: ThrowPointer) => void }} */
+    let activeHold = {};
+    /** @param {ThrowPointer} ev */
+    const release = ev => {
+      const { end } = activeHold;
+      activeHold = {};
+      assert(end, 'throw must have captured the pointer');
+      end(ev);
+    };
+    let brickThrown = false;
+    w.S88Hold = {
+      start: (/** @type {ThrowPointer} */ _ev, /** @type {typeof activeHold} */ o) => { activeHold = o; return true; },
+    };
+    M.hosts = { ...M.hosts, partOf: () => 0 };
+    M.call = async (/** @type {string} */ fn) => {
+      if (fn === 'tabletopThrow') { brickThrown = true; return 1; }
+      if (fn === 'tabletopLies') return [-1, 40, 80, 3.3, 0, 0, 0, 1];
+      return [];
+    };
+    /** @type {Array<[string, number, number]>} */
+    const notes = [];
+    const { liveNoteOn, liveNoteOff } = M;
+    /** @param {number} t @param {number} n @param {number} v */
+    M.liveNoteOn = (t, n, v) => { notes.push(['on', t, n]); return liveNoteOn.call(M, t, n, v); };
+    /** @param {number} t @param {number} n */
+    M.liveNoteOff = (t, n) => { notes.push(['off', t, n]); return liveNoteOff.call(M, t, n); };
+    try {
+      const brickBtn = stageEl.querySelectorAll('button').find((/** @type {{ dataset?: Record<string, string> }} */ b) => b.dataset?.k === 'throwbrick');
+      assert(brickBtn, 'Brick throw button must exist');
+      const trayBox = stageEl.querySelector('.tb-tray');
+      assert(trayBox, 'Throw belt tray must exist');
+      const prevTrayRect = trayBox.getBoundingClientRect;
+      trayBox.getBoundingClientRect = () => ({ left: 0, top: 60, width: 56, height: 320, right: 56, bottom: 380 });
+      const songBeforeThrow = JSON.stringify(M.song);
+      const topBeforeThrow = w.S88Doc.history.at(-1);
+      // Mouse throw using pointerId = 1 (reused on next press)
+      brickBtn.dispatchEvent({ type: 'pointerdown', pointerId: 1, button: 0, pointerType: 'mouse', clientX: 20, clientY: 200, preventDefault() {}, stopPropagation() {} });
+      brickBtn.dispatchEvent({ type: 'pointermove', pointerId: 1, button: 0, pointerType: 'mouse', clientX: 300, clientY: 400, preventDefault() {}, stopPropagation() {} });
+      brickBtn.dispatchEvent({ type: 'pointermove', pointerId: 1, button: 0, pointerType: 'mouse', clientX: 520, clientY: 440, preventDefault() {}, stopPropagation() {} });
+      const throwUpEv = { type: 'pointerup', pointerId: 1, button: 0, pointerType: 'mouse', clientX: 520, clientY: 440, preventDefault() {}, stopPropagation() {} };
+      release(throwUpEv);
+      trayBox.getBoundingClientRect = prevTrayRect;
+      for (let i = 0; i < 8; ++i) await Promise.resolve();
+      stepFrames(2);
+      assert(brickThrown && (A.tabletop().thrown?.length || 0) >= 1, 'throw must fire and land a brick');
+      assert.notEqual(w.S88Doc.history.at(-1), topBeforeThrow, 'throw must push an undo entry');
+
+      // AT ONCE press the piano with the SAME mouse pointerId = 1
+      sendPtr('pointerdown', 1, keyPt[0], keyPt[1], { pointerType: 'mouse' });
+      assert.equal(notes.length, 1, 'press right after a throw must play at once');
+      assert.equal(notes[0]?.[0], 'on');
+      assert.equal(notes[0]?.[2], 60);
+      sendPtr('pointerup', 1, keyPt[0], keyPt[1], { pointerType: 'mouse' });
+      assert.equal(notes.length, 2, 'release right after a throw must not be swallowed by reused mouse pointerId');
+      assert.equal(notes[1]?.[0], 'off');
+      assert.equal(notes[1]?.[2], 60);
+
+      // Undo the throw in one step
+      w.S88Doc.undo();
+      assert.equal(JSON.stringify(M.song), songBeforeThrow, 'one undo must restore song after throw');
+      assert.equal(w.S88Doc.history.at(-1), topBeforeThrow, 'throw must be exactly one undo step');
+
+      // Tap-throw (lob without drag, pointerId = 1) then immediate press on piano (pointerId = 1)
+      notes.length = 0;
+      brickThrown = false;
+      brickBtn.dispatchEvent({ type: 'pointerdown', pointerId: 1, button: 0, pointerType: 'mouse', clientX: 20, clientY: 200, preventDefault() {}, stopPropagation() {} });
+      const lobUpEv = { type: 'pointerup', pointerId: 1, button: 0, pointerType: 'mouse', clientX: 20, clientY: 200, preventDefault() {}, stopPropagation() {} };
+      release(lobUpEv);
+      for (let i = 0; i < 8; ++i) await Promise.resolve();
+      assert(brickThrown, 'tap-throw must fire');
+      sendPtr('pointerdown', 1, keyPt[0], keyPt[1], { pointerType: 'mouse' });
+      assert.equal(notes.length, 1, 'press right after tap-throw must play at once');
+      sendPtr('pointerup', 1, keyPt[0], keyPt[1], { pointerType: 'mouse' });
+      assert.equal(notes.length, 2, 'release right after tap-throw must release cleanly');
+      w.S88Doc.undo();
+      assert.equal(JSON.stringify(M.song), songBeforeThrow, 'one undo must restore song after tap-throw');
+    } finally {
+      w.S88Hold = prevHold;
+      M.call = prevCall;
+      M.hosts = prevHosts;
+      Object.assign(M, { liveNoteOn, liveNoteOff });
+    }
+  }
+
+  // (6) Each direct edit undoes in one step: floor move, piano lid drag, piano pedal tap
+  {
+    resizeRoot(stageEl, 1440, 900);
+    C.exec('room.use', { preset: 'first' });
+    C.exec('room.add', { kind: 'snare', x: 120, y: 80 });
+    stepFrames(4);
+    room.all(true);
+    stepFrames(40);
+    const snare = A.tabletop().things.find((/** @type {{ kind: string }} */ t) => t.kind === 'snare');
+    assert(snare, 'snare must be added');
+    const ptSnare = room.at([snare.x, 2, snare.y]);
+    assert.equal(room.pick(ptSnare[0], ptSnare[1], 14)?.id, 'g' + snare.slot, 'snare base must be pickable');
+    const songBeforeMove = JSON.stringify(M.song);
+    const topBeforeMove = w.S88Doc.history.at(-1);
+    sendPtr('pointerdown', 130, ptSnare[0], ptSnare[1], { pointerType: 'mouse' });
+    for (let s = 1; s <= 6; ++s) sendPtr('pointermove', 130, ptSnare[0] + s * 22, ptSnare[1], { pointerType: 'mouse' });
+    sendPtr('pointerup', 130, ptSnare[0] + 132, ptSnare[1], { pointerType: 'mouse' });
+    stepFrames(4);
+    const moved = T.at(A.tabletop(), snare.slot);
+    assert(Math.hypot(moved.x - snare.x, moved.y - snare.y) > 5, 'dragging snare across floor must move it');
+    assert.notEqual(w.S88Doc.history.at(-1), topBeforeMove, 'floor drag must push an undo entry');
+    w.S88Doc.undo();
+    assert.equal(JSON.stringify(M.song), songBeforeMove, 'one undo must restore floor move');
+    assert.equal(w.S88Doc.history.at(-1), topBeforeMove, 'floor drag must be exactly one undo step');
+
+    // Piano lid tap/drag & pedal tap -> each undoes in one step
+    C.exec('room.use', { preset: 'piano-prepared' });
+    stepFrames(4);
+    const piano = A.tabletop().things.find((/** @type {{ kind: string }} */ t) => t.kind === 'piano');
+    assert(piano, 'piano must exist');
+    C.exec('room.look', { slot: piano.slot, at: 'pedals' });
+    stepFrames(45);
+    const pLook = stand.look('piano');
+    const pedalPt = room.at(stand.spot(piano.slot, pLook.spot('pedal', 'SOFT')));
+    assert(pedalPt[2] > 0.5, 'soft pedal must be visible');
+    const songBeforePedal = JSON.stringify(M.song);
+    const topBeforePedal = w.S88Doc.history.at(-1);
+    sendPtr('pointerdown', 131, pedalPt[0], pedalPt[1], { pointerType: 'mouse' });
+    sendPtr('pointerup', 131, pedalPt[0], pedalPt[1], { pointerType: 'mouse' });
+    stepFrames(2);
+    assert.notEqual(T.value(T.at(A.tabletop(), piano.slot), 'SOFT'), T.value(piano, 'SOFT'), 'tapping pedal must toggle it');
+    assert.notEqual(w.S88Doc.history.at(-1), topBeforePedal, 'pedal tap must push an undo entry');
+    w.S88Doc.undo();
+    assert.equal(JSON.stringify(M.song), songBeforePedal, 'one undo must restore pedal tap');
+    assert.equal(w.S88Doc.history.at(-1), topBeforePedal, 'pedal tap must be exactly one undo step');
+
+    // Piano lid drag -> one undo step
+    room.all(true);
+    stepFrames(40);
+    const lid0 = T.value(piano, 'LID');
+    const lidSpot = pLook.spot('lid', 0, { LID: lid0 });
+    const lidPt = room.at(stand.spot(piano.slot, lidSpot));
+    assert(lidPt[2] > 0.5 && stand.touch(piano.slot, lidPt[0], lidPt[1])?.is === 'lid', 'must hit piano lid grip');
+    const songBeforeLid = JSON.stringify(M.song);
+    const topBeforeLid = w.S88Doc.history.at(-1);
+    const lidDy = lid0 > 50 ? 120 : -120;
+    sendPtr('pointerdown', 132, lidPt[0], lidPt[1], { pointerType: 'mouse' });
+    sendPtr('pointermove', 132, lidPt[0], lidPt[1] + lidDy * 0.5, { pointerType: 'mouse' });
+    sendPtr('pointermove', 132, lidPt[0], lidPt[1] + lidDy, { pointerType: 'mouse' });
+    sendPtr('pointerup', 132, lidPt[0], lidPt[1] + lidDy, { pointerType: 'mouse' });
+    stepFrames(2);
+    assert.notEqual(T.value(T.at(A.tabletop(), piano.slot), 'LID'), lid0, 'dragging piano lid must move lid');
+    assert.notEqual(w.S88Doc.history.at(-1), topBeforeLid, 'piano lid drag must push an undo entry');
+    w.S88Doc.undo();
+    assert.equal(JSON.stringify(M.song), songBeforeLid, 'one undo must restore piano lid drag');
+    assert.equal(w.S88Doc.history.at(-1), topBeforeLid, 'piano lid drag must be exactly one undo step');
+  }
+
+  // (4) 700 ms hold on empty floor = Add, not after a pan, a second finger or a cancel (and teardown)
+  {
+    resizeRoot(stageEl, 1440, 900);
+    C.exec('room.use', { preset: 'first' });
+    stepFrames(3);
+    room.all(true);
+    stepFrames(35);
+    /** @param {string} type */
+    const floor = (type, id = 90, dx = 0, button = 0) => canvas.dispatchEvent({
+      type, pointerId: id, pointerType: button ? 'mouse' : 'touch', button,
+      clientX: 490 + dx, clientY: 720, preventDefault() {}, stopPropagation() {},
+    });
+    const added = () => A.roomUi.menu.open && A.roomUi.menu.section === 'add';
+    const close = () => { C.exec('room.menu', { open: false }); stepFrames(3); };
+    floor('pointerdown');
+    H.wait(699);
+    assert(!added(), 'a short hold must not open Add');
+    H.wait(1);
+    assert(added(), '700 ms on the floor opens Add');
+    floor('pointerup');
+    close();
+    floor('pointerdown');
+    floor('pointermove', 90, 30);
+    floor('pointermove', 90, 0);
+    H.wait(701);
+    assert(!added(), 'panning back to the start must not open Add');
+    floor('pointerup');
+    floor('pointerdown');
+    floor('pointerdown', 91, 80);
+    floor('pointerup', 91, 80);
+    H.wait(701);
+    assert(!added(), 'a second finger cancels the hold');
+    floor('pointerup');
+    floor('pointerdown');
+    floor('pointercancel');
+    H.wait(701);
+    assert(!added(), 'a cancelled hold must not open Add');
+    floor('pointerdown');
+    canvas.dispatchEvent({ type: 'lostpointercapture', pointerId: 90, preventDefault() {}, stopPropagation() {} });
+    H.wait(701);
+    assert(!added(), 'lostpointercapture cancels the hold');
+    // Capture went elsewhere, so there may never be an up on this canvas.
+    floor('pointerdown', 93);
+    H.wait(700);
+    assert(added(), 'a lost pointer must not turn the next hold into a pinch');
+    floor('pointerup', 93);
+    close();
+    floor('pointerdown');
+    for (const fn of winListeners.get('pointerdown') || []) fn({ type: 'pointerdown', pointerId: 92 });
+    H.wait(701);
+    assert(!added(), 'a second finger outside the canvas cancels the hold');
+    floor('pointerup');
+    floor('pointerdown');
+    canvas.dispatchEvent({ type: 'wheel', clientX: 490, clientY: 720, deltaX: 0, deltaY: -40, deltaMode: 0, preventDefault() {}, stopPropagation() {} });
+    H.wait(701);
+    assert(!added(), 'wheel navigation cancels the hold');
+    floor('pointerup');
+    floor('pointerdown', 1, 0, 2);
+    floor('pointerup', 1, 0, 2);
+    assert(added(), 'right click on the floor opens Add');
+    close();
+    floor('pointerdown');
+    w.S88Table.stop();
+    H.wait(701);
+    assert(!added(), 'leaving the Room cancels the hold');
+  }
+}
+
+if (process.argv.includes('--gestures')) {
+  await runRoomGestureChecks();
+  console.log('mount.test.mjs --gestures: OK (all 6 real-pointer-event Room gesture proofs passed)');
+  process.exit(0);
 }
 
 // Use --looper to isolate the two camera paths and the stopped transport.
@@ -1209,7 +1724,7 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
 
 // -----------------------------------------------------------------------------
 // 6. Round 10: Immediate phone placement (lifted + Set down / Put back + synth's own front)
-//    + uniform first-press opens ring / second-press goes close across all hands
+//    + first-press behavior on instruments and tape
 // -----------------------------------------------------------------------------
 {
   // (a) Immediate phone placement of Mayfly: stands immediately at free spot, shows its own front, Set down / Put back 3D buttons
@@ -1265,12 +1780,24 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   const row = Tray.layout({section:'add',shelf:'machines',page:0},{w:390,h:844},T,C);
   assert(!row.cells.some(c=>c.args.lab));
 
-  // (b) Uniform first-press chooses & opens ring across hands: cello (wires), marimba (touch), pegwheel (holes), harp (page), tape (heads)
+  // (b) A playing surface sounds on first press. A tape head opens the ring.
   resizeRoot(stageEl, 1440, 900);
   const roomObj = w.S88Table.page.room;
   const standObj = w.S88Table.page.stand;
 
-  // Cello string pluck from afar (grip-hand.js wire): plays AND opens ring on first press!
+  // A string may play through the play map or a direct pluck.
+  /** @type {Array<[string, number, number?]>} */
+  const events = [];
+  const { liveNoteOn, liveNoteOff } = M, exec = C.exec;
+  /** @param {number} t @param {number} n @param {number} v */
+  M.liveNoteOn = (t, n, v) => { events.push(['on', t, n]); return liveNoteOn.call(M, t, n, v); };
+  /** @param {number} t @param {number} n */
+  M.liveNoteOff = (t, n) => { events.push(['off', t, n]); return liveNoteOff.call(M, t, n); };
+  /** @param {string} id @param {{slot:number}} args @param {...unknown} rest */
+  C.exec = function (id, args, ...rest) {
+    if (id === 'room.pluck') events.push(['pluck', args.slot]);
+    return exec.call(this, id, args, ...rest);
+  };
   C.exec('room.use', { preset: 'cello-bricks' });
   // Leave the close-up from the preceding placement before testing a far press.
   stepFrames(2);
@@ -1280,6 +1807,7 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   assert(cello, 'cello-bricks must contain a cello');
   const wires = standObj.wires(cello.slot);
   assert(wires.length > 0, 'cello must expose pluckable wires');
+  /** @type {[number, number]} */
   const midWire = [(wires[0].xy[0] + wires[0].to[0]) * 0.5, (wires[0].xy[1] + wires[0].to[1]) * 0.5];
   assert(midWire[0] >= 0 && midWire[0] < 1440 && midWire[1] >= 0 && midWire[1] < 900, 'cello string is in view');
   w.S88Table.page.choose('', true);
@@ -1287,21 +1815,67 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   canvas.dispatchEvent({ type: 'pointerdown', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
   canvas.dispatchEvent({ type: 'pointerup', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
   stepFrames(2);
-  assert.equal(hud.ringSlot(), cello.slot, 'first press on far cello string must open cello action ring');
+  assert(events.some(([kind, id]) => kind === 'on' || (kind === 'pluck' && id === cello.slot)), 'cello string must sound');
+  C.exec = exec;
+  assert.equal(hud.ringSlot(), -1, 'first press on far cello string must play, not open action ring');
 
-  // Marimba bar press from afar (piano-hand.js touch): plays AND opens ring on first press!
+  // Marimba bar press from afar (piano-hand.js touch): plays on first press, never opens ring.
   C.exec('room.use', { preset: 'first' });
   C.exec('room.add', { kind: 'marimba', x: 0, y: 0 });
   stepFrames(35);
   const marimba = A.tabletop().things.find(t => t.kind === 'marimba');
   assert(marimba, 'marimba should be added');
+  roomObj.zoom(720, 450, 0.4);
+  stepFrames(30);
   const mSpot = roomObj.at(standObj.spot(marimba.slot, standObj.look('marimba').spot('key', 60)));
   w.S88Table.page.choose('', true);
   hud.closeRing();
-  canvas.dispatchEvent({ type: 'pointerdown', pointerId: 61, button: 0, pointerType: 'mouse', clientX: mSpot[0], clientY: mSpot[1], preventDefault() {}, stopPropagation() {} });
-  canvas.dispatchEvent({ type: 'pointerup', pointerId: 61, button: 0, pointerType: 'mouse', clientX: mSpot[0], clientY: mSpot[1], preventDefault() {}, stopPropagation() {} });
+  const second = roomObj.at(standObj.spot(marimba.slot, standObj.look('marimba').spot('key', 67)));
+  /** @type {(type: string, pointerId: number, xy: [number, number, ...number[]]) => void} */
+  const touchAt = (type, pointerId, [clientX, clientY]) => canvas.dispatchEvent({
+    type, pointerId, button: 0, pointerType: 'touch', clientX, clientY, preventDefault() {}, stopPropagation() {},
+  });
+  const track = A.standBy(marimba.slot)[0];
+  events.length = 0;
+  touchAt('pointerdown', 61, mSpot);
+  assert.deepEqual(events, [['on', track, 60]], 'the first bar sounds on pointerdown');
+  touchAt('pointerdown', 62, second);
+  assert.deepEqual(events, [['on', track, 60], ['on', track, 67]], 'two far bars play together');
+  touchAt('pointerup', 61, mSpot);
+  touchAt('pointerup', 62, second);
+  assert.deepEqual(events.slice(2), [['off', track, 60], ['off', track, 67]]);
+  Object.assign(M, { liveNoteOn, liveNoteOff });
   stepFrames(2);
-  assert.equal(hud.ringSlot(), marimba.slot, 'first press on far marimba bar must open marimba action ring');
+  assert.equal(hud.ringSlot(), -1, 'first press on far marimba bar must play, not open action ring');
+
+  // Two nearby tuning pegs are a cluster. A first tap chooses, a drag turns.
+  C.exec('room.use', { preset: 'first' });
+  C.exec('room.add', { kind: 'guitar', x: 0, y: 0 });
+  stepFrames(35);
+  roomObj.all(true);
+  stepFrames(35);
+  const guitar = A.tabletop().things.find((/** @type {{kind:string}} */ t) => t.kind === 'guitar');
+  /** @type {{dial?:string, to?:number[], xy:[number, number]}[]} */
+  const grips = standObj.grips(guitar.slot);
+  const pegs = grips.filter(q => q.dial && q.to && q.dial !== 'PLACE');
+  const peg = pegs.find(q => pegs.some(r => r !== q && Math.hypot(q.xy[0] - r.xy[0], q.xy[1] - r.xy[1]) < 42));
+  assert(peg, 'two tuning pegs must be within one fingertip');
+  w.S88Table.page.choose('', true);
+  hud.closeRing();
+  const before = JSON.stringify(A.tabletop());
+  touchAt('pointerdown', 63, peg.xy);
+  touchAt('pointermove', 63, [peg.xy[0], peg.xy[1] + 26]);
+  touchAt('pointermove', 63, [peg.xy[0], peg.xy[1] + 42]);
+  touchAt('pointerup', 63, [peg.xy[0], peg.xy[1] + 42]);
+  assert.notEqual(T.value(T.at(A.tabletop(), guitar.slot), peg.dial), T.value(guitar, peg.dial), 'drag turns a tuning peg');
+  w.S88Doc.undo();
+  assert.equal(JSON.stringify(A.tabletop()), before, 'undo restores the peg in one step');
+  stepFrames(3);
+  w.S88Table.page.choose('', true);
+  touchAt('pointerdown', 63, peg.xy);
+  touchAt('pointerup', 63, peg.xy);
+  assert.equal(hud.ringSlot(), guitar.slot, 'first tap on crowded pegs opens the ring');
+  hud.closeRing();
 
   // Tape head press (tape.js + page.js): chooses tape head AND opens tape machine ring!
   C.exec('room.use', { preset: 'tape-first' });
@@ -1524,6 +2098,5 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   }
 }
 
-// Tear down cleanly
-w.S88Table.stop();
-console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop, all miniatures & Round 10-12 checks verified, 0 exceptions)`);
+await runRoomGestureChecks();
+console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop, all miniatures & Round 10-12 + 6 real-pointer gesture checks verified, 0 exceptions)`);
