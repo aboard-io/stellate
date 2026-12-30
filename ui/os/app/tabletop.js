@@ -362,7 +362,7 @@ C.defs('tabletop', [
     when: (/** @type {any} */ c, /** @type {any} */ a) => !clipNo(c, a), whyNot: clipNo,
     run: async (/** @type {any} */ c, /** @type {any} */ a) => { const t = tvOf(c, a), k = T.kind('screen'), v = (/** @type {string} */ id) => Math.round(T.meant(T.dial(k, id), T.value(t, id))); return A.labFilm.add((a.to || 1) - 1, await /** @type {any} */ (window).S88LabStore.screen('television')({ shows: v('SHOWS'), head: v('HEAD'), name: T.called(read(c.s, trackOf(c.s)), t) })); } },
   // ---- the clockwork: whole machines, wheels and their pegs
-  act('bring', { preset: 'str' }, () => ({ preset: 'drums' }), { writes: ['tracks', 'tapeTable'], opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })) }),
+  act('bring', { preset: 'str' }, () => ({ preset: 'drums' }), { writes: ['tracks', 'tapeTable', 'scenes', 'sections'], opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })) }),
   act('shift', { slot: 'int|str', x: 'num', y: 'num' }, (c, r) => ({ ...chosen(c), x: Math.round(r() * 80 - 40), y: Math.round(r() * 80 - 40) })),
   act('pin', { slot: 'int|str', step: 'num', high: 'num?' }, (c, r) => ({ slot: slotOf(c, pegged), step: Math.floor(r() * 16), high: 40 + Math.floor(r() * 60) }), wheels),
   act('unpin', { slot: 'int|str', step: 'num' }, c => { const t = wheelOf(c); return t?.pins.length ? { slot: t.slot, step: t.pins[0][0] } : null; }, wheels),

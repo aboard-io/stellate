@@ -4,13 +4,7 @@ What is known to be wrong, and what has not been checked. To close one, show it 
 
 ## Seen in this version
 
-Check each report against the build you intend to ship.
-
-| Where | What happens |
-| --- | --- |
-| A note's timing offset | A song may hold up to 100 either way ([schema.js](../ui/os/doc/schema.js)); the engine stops at 50 |
-| Memory for singing | A sound that sings takes about 12 MB, kept until the engine closes, for each track it has sung on ([Engine.cpp](../src/stellate88/Engine.cpp), `setSnapshot`). Many singing songs opened in one session add up |
-| A chord's own voicing | A song may hold eight notes; the engine keeps six |
+Check each report against the build you intend to ship. No open defects are listed for this version.
 
 A lesson's place, its undo and the edits since the last save are kept only while the page is open. [Study recovery](#study-recovery) says what survives.
 

@@ -48,7 +48,7 @@ const KINDS = {
   },
   drone(e) {
     const D = W.S88DroneVoices, T = W.S88DroneTunings, box = ['tracks', 0, 'inserts', 0, 'drone'], logs = LOGS(D), DIVS = M.LFO_DIVS.map(x => words(x).replace('Dot', 'dot'));
-    const whole = D.state({ inserts: Array.from({ length: D.INSERTS }, (_, i) => ({ id: i + 1, type: 'DRIVE' })) }), first12 = new Map(DRONE_FIRST);
+    const whole = D.state({ inserts: Array.from({ length: D.INSERTS }, (_, i) => ({ id: i + 1, type: 'FUZZLAB' })) }), first12 = new Map(DRONE_FIRST);
     /** the place a control sets, found by setting it */
     const place = id => { const a = clone(whole), b = clone(whole), ca = D.control(a, id), cb = D.control(b, id); if (!ca) return null; ca.set(ca.lo); cb.set(cb.hi); let to = null; const walk = (x, y, p) => { if (typeof y !== 'object' || !y) { if (x !== y) to = p; return; } for (const k of Object.keys(y)) walk(x[k], y[k], [...p, Array.isArray(y) ? (p.length === 1 && p[0] === 'inserts' ? { id: y[k].id } : +k) : k]); }; walk(a, b, []); return { c: ca, to }; };
     const insert = k => { const most = Object.fromEntries(M.INSERT_TYPES.filter(t => t.params[k] && t.params[k].list).map(t => [t.name, t.params[k].list.length - 1])); return i => ({ of: ['inserts', { id: i }, 'type'], most }); };

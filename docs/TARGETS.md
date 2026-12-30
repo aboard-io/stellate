@@ -27,7 +27,7 @@ There are four faces to choose from:
 | **Web** | Full page | The browser | Web Audio, Web MIDI | Live. Installs and works offline |
 | **Mac app** | Full page | The app's web view | JUCE | The `STELLATE88_Standalone` target. Compiles and starts; its window has not been checked end to end |
 | **iOS app** | Full page, one instrument | Web view | JUCE | The web app, and an Xcode build of an app and an AUv3 (`cmake/ios.cmake`, [IPHONE.md](IPHONE.md)). Builds again; not yet checked on hardware |
-| **Plug-ins** | One instrument | Web view, for its page alone | The music program | Twenty, for the Mac as VST3, Audio Unit and app, with one installer. Checked in a small host of ours and with `pluginval`, not yet in a music program |
+| **Plug-ins** | One instrument | Web view, for its page alone | The music program | Twenty-one, for the Mac as VST3, Audio Unit and app, with one installer. Checked in a small host of ours and with `pluginval`, not yet in a music program |
 | **Whole-studio plug-in** | Full page | Web view | The music program | The same `STELLATE88` target makes VST3 and AU |
 | **Text** | Text | Node | Files, and audio out | `tests/headless.js` starts in 0.6 s. No program to install |
 | **Ableton Move** | Controls | A small JavaScript engine | Schwung, unofficial | Silverfish as a module (`node tools/build.mjs move`), tried in a stand-in host on a Mac. Not yet compiled for a Move, or run on one ([CONTROLS.md](CONTROLS.md)) |
@@ -46,7 +46,7 @@ Each is a product of its own, with a name, a picture, presets and a package. `pl
 
 Four of the racks are the classics in [CLASSICS.md](CLASSICS.md) under the names we give them. No plug-in is named after another maker's.
 
-**How one is made.** All twenty are one program, `plugins/PluginShell.cpp`, with different data inside:
+**How one is made.** All twenty-one are one program, `plugins/PluginShell.cpp`, with different data inside:
 
 - `plugins/bake.mjs` runs the app without a screen and writes down each preset as the song the engine plays, and each parameter as the numbers in that song it moves. The plug-in runs no commands and no SPL.
 - `plugins/page.mjs` puts the page together: `plugins/ui` and only the files of `ui/` it needs. The sound never waits for the page. With the window shut, the engine plays on.

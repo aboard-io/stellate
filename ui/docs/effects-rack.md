@@ -35,11 +35,12 @@ An effect without an incoming audio path hears the strip's input. An effect with
 
 ## Two paths to one room
 
-1. Put Filterlab in the first place and Verblab to its right.
-2. Put Delaylab below Verblab. Press the circle between them.
-3. The arrow points from Delaylab to Verblab. Choose **All of it**.
+To echo a second path into the room:
 
-The room hears the filtered notes and an echo of the original. To echo only the part the filter took out, press the diagonal between Filterlab and Delaylab and choose **What it removed**.
+1. Put Filterlab in the first place and Verblab to its right.
+2. Put Delaylab below Verblab, and press the circle between them.
+3. Choose **All of it** while the arrow points from Delaylab to Verblab.
+   The room hears the filtered notes and an echo of the original. To echo only the part the filter took out, press the diagonal between Filterlab and Delaylab and choose **What it removed**.
 
 Open **Grids** to try either version. **Save this grid** keeps a copy on this device. Choose another track and open **Grids** to use it there. **Save as .spl** writes a file you can share. **Open a grid** reads the file and replaces the effects on the selected strip.
 

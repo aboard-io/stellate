@@ -439,7 +439,7 @@ async function make() {
       if (!p || p.blacklisted) continue;
       const shelf = p.isInstrument ? 'sounds' : 'effects';
       const id = 'plugin:' + (p.format || 'CLAP') + ':' + (p.pluginId || p.name);
-      add(shelf, 'Plug-ins', {
+      add(shelf, msg('folder-plug-ins'), {
         id,
         name: p.name || p.pluginId || 'Plugin',
         says: [p.vendor, p.format].filter(Boolean).join(' · '),
