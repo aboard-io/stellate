@@ -2,10 +2,13 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { scripts } from './l10n-build.mjs';
 import { FluentBundle, FluentResource } from '@fluent/bundle';
+/** @param {string} path */
 const at = path=>new URL('../'+path,import.meta.url);
+/** @param {string} path */
 const read = path=>readFileSync(at(path),'utf8');
 const check = process.argv.includes('--check');
 if (!check) mkdirSync(at('site/lang'),{recursive:true});
+/** @type {Record<string,{files:string[];name:string;dir:string}>} */
 const locales = {};
 for (const code of readdirSync(at('ui/locales'))) {
   const dir = 'ui/locales/'+code+'/';
@@ -23,6 +26,7 @@ for (const code of readdirSync(at('ui/locales'))) {
   }
   locales[code] = {...JSON.parse(read(dir+'manifest.json')),files};
 }
+/** @type {Record<string,string>} */
 const assets = scripts(locales);
 for (const file of ['fluent.js','index.js','LICENSE']) assets[file]=read('ui/lib/l10n/'+file);
 for (const [file,text] of Object.entries(assets)) {
@@ -30,10 +34,13 @@ for (const [file,text] of Object.entries(assets)) {
   else if (text!==read('site/lang/'+file)) throw Error('Refresh '+file);
 }
 
+if (check && process.argv.includes('--list')) console.log(Object.keys(assets).join('\n'));
+
 // Collect a translator's template from the static pages, without fetching anything.
 if (process.argv.includes('--template')) {
-  const { chromium } = await import('playwright');
+  const { chromium } = await import('playwright-core');
   const browser = await chromium.launch();
+  /** @type {Map<string,string>} */
   const words = new Map();
   try {
     const page = await browser.newPage({locale:'en',reducedMotion:'reduce'});
@@ -42,6 +49,7 @@ if (process.argv.includes('--template')) {
       await page.goto(at('site/'+name).href);
       const found = await page.evaluate(async()=>{
         await siteReady;
+        if (!window.siteSource) throw Error('Missing template source');
         if (typeof rackGroups!=='undefined') {
           for (const [group] of rackGroups) window.siteSource['web-rack-'+group.toLowerCase().replaceAll(' ','-')]=group;
         }

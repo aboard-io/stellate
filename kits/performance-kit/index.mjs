@@ -38,7 +38,9 @@ export const listenMidi = function (input, receive) {
   const active = new Map();
   /** @param {Event} message */
   function read(message) {
-    const { data, timeStamp } = /** @type {MIDIMessageEvent} */ (message);
+    if (!('data' in message)) return;
+    const { data, timeStamp } = message;
+    if (!(data instanceof Uint8Array) && !Array.isArray(data)) return;
     if (!data || data.length < 3) return;
     const [status = 0, note = 0, value = 0] = data,
       channel = status & 15;

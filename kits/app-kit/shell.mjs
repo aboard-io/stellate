@@ -105,12 +105,10 @@ export const mountShell = async function (root, options) {
       if (typeof letters !== 'string' || letters.length !== 13)
         throw new KitTypeError('INVALID_FORMAT', 'letters', 'Supply 13 keyboard letters.');
       // The DAW fits eight white notes in its smallest layout.
-      const keys = /** @type {HTMLElement} */ (
-        Reflect.get(
-          window,
-          'S88DawKeys',
-        )({ track: null, from: 60, W: 304, colour: plain.HUES.pitch, letters, isOn: () => '' })
-      );
+      const keys = Reflect.get(window, 'S88DawKeys')({
+        track: null, from: 60, W: 304, colour: plain.HUES.pitch, letters, isOn: () => '',
+      });
+      if (!(keys instanceof HTMLElement)) throw new KitTypeError('INVALID_TYPE', 'keys', 'Expected a keyboard.');
       keys.dir = 'ltr';
       return keys;
     },

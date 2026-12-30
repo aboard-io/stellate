@@ -5,6 +5,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {build as web} from './web.mjs';
 
+/** @param {{root:string,out:string}} at */
 export function build({root,out}) {
   for (const tool of ['site-racks','site-find','site-languages']) {
     execFileSync(process.execPath,[path.join(root,'tools',tool+'.mjs'),'--check'],{cwd:root,stdio:'inherit'});

@@ -26,7 +26,7 @@ export function build({ root, out }) {
   }
   try {
     fs.mkdirSync(stage, { recursive: true });
-    for (const file of fs.readdirSync(path.join(root, 'apps'), { recursive: true, encoding: 'utf8' })) {
+    for (const file of fs.readdirSync(path.join(root, 'apps'), { recursive: true })) {
       if (/\.(css|html|mjs|json|svg)$/.test(file)) copy(path.join('apps', file));
     }
     for (const pack of fs.readdirSync(path.join(root, 'ui/fonts/smufl')))

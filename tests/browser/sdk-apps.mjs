@@ -5,8 +5,10 @@ import { readFile } from 'node:fs/promises';
 const url = await serve(root + 'dist/apps');
 const browser = await chromium.launch();
 try {
+  /** @type {import("playwright-core").Page} */
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
   p.setDefaultTimeout(12000);
+  /** @type {string[]} */
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
   p.on('response', (r) => {
@@ -14,7 +16,7 @@ try {
   });
   await p.goto(url + 'apps/');
   await p.locator('.listing').first().waitFor();
-  const links = await p.locator('.listing').evaluateAll((rows) => rows.map((a) => a.href));
+  const links = await p.locator('.listing').evaluateAll((rows) => rows.map((a) => a instanceof HTMLAnchorElement ? a.href : ''));
   assert.equal(links.length, 5);
   for (const link of links) {
     await p.goto(link);
@@ -26,11 +28,17 @@ try {
     if (link.includes('instrument-factory')) {
       const level = p.getByRole('slider', { name: 'Monitor' });
       await p.waitForFunction(
-        () => +document.querySelector('[aria-label=Monitor]').style.getPropertyValue('--m') > 0,
+        () => {
+          const el = document.querySelector('[aria-label=Monitor]');
+          return el instanceof HTMLElement && +el.style.getPropertyValue('--m') > 0;
+        },
       );
       await level.press('Home');
       await p.waitForFunction(
-        () => document.querySelector('[aria-label=Monitor]').style.getPropertyValue('--m') === '0',
+        () => {
+          const el = document.querySelector('[aria-label=Monitor]');
+          return el instanceof HTMLElement && el.style.getPropertyValue('--m') === '0';
+        },
       );
       assert.equal(await p.innerText('[role=status]'), 'Playing');
       await level.press('End');
@@ -81,6 +89,7 @@ try {
       await p.click('[data-step="1"]');
       await p.reload();
       assert.equal(await p.innerText('[data-step="1"]'), 'D');
+      /** @param {string} key @param {string} value */
       const select = async (key, value) => {
         await p.click('[data-edit="' + key + '"]');
         await p.getByRole('menuitemradio', { name: value, exact: true }).click();
@@ -102,7 +111,12 @@ try {
       await p.waitForURL('**/daw/**');
       for (const name of ['Cello, model', 'Soprano, sung'])
         await p.getByText(name, { exact: true }).first().waitFor({ state: 'attached' });
-      const body = await p.evaluate(() => window.S88.song.tracks[0].inserts[0].net);
+      const body = await p.evaluate(() => {
+        /** @type {{song:{tracks:{inserts:{net:string}[]}[]}}} */
+        const studio = Reflect.get(window, 'S88');
+        return studio.song.tracks[0]?.inserts[0]?.net;
+      });
+      assert.ok(body);
       assert.equal(JSON.parse(body).slots[0].unit, 'body');
     } else if (link.includes('trading-fours')) {
       await p.press('#tempo', 'End');
@@ -122,13 +136,13 @@ try {
     } else {
       await p.evaluate(() =>
         Object.defineProperty(navigator, 'clipboard', {
-          value: { writeText: (text) => sessionStorage.setItem('link', text) },
+          value: { writeText: (/** @type {string} */ text) => sessionStorage.setItem('link', text) },
         }),
       );
       await p.click('#share');
       await p.getByText('Link copied').waitFor();
       const copy = await p.evaluate(() => sessionStorage.getItem('link'));
-      assert.ok(copy.startsWith(link + '#record='));
+      assert.ok(copy && copy.startsWith(link + '#record='));
       await p.goto('about:blank');
       await p.goto(copy);
       await p.locator('#play').waitFor();

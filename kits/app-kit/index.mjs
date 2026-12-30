@@ -23,12 +23,16 @@ export const createApp = function (options) {
   if (!check.ok) throw new KitTypeError('INVALID_FORMAT', 'manifest', check.errors.join(' '));
   const id = manifest.id,
     key = 'stellate.app.' + id;
+  // The application owns the document schema. Without an accept callback
+  // it trusts JSON documents with its own app id and version.
+  /** @param {object} value @returns {value is typeof initial} */
+  const accepted = value => !accept || accept(value);
   /** @param {object} state */
   const validate = (state) => {
     const copy = unpack(id, pack(id, state));
-    if (accept && !accept(copy))
+    if (!accepted(copy))
       throw new KitTypeError('INVALID_FORMAT', 'state', 'Invalid ' + id + ' project.');
-    return /** @type {typeof initial} */ (copy);
+    return copy;
   };
   let value = validate(initial);
   /** @param {unknown} cause */
@@ -49,21 +53,28 @@ export const createApp = function (options) {
       change: {
         doc: 'Replace the app project',
         input: { type: 'object', properties: { value: { type: 'string' } }, required: ['value'] },
-        does: ({ state }, args) => ({
-          set: { value: /** @type {{value:string}} */ (args).value },
-          back: [['change', { value: state.value }]],
-        }),
+        does: ({ state }, args) => {
+          if (!args || typeof args !== 'object' || !('value' in args) || typeof args.value !== 'string')
+            throw new KitTypeError('INVALID_TYPE', 'value', 'Expected a packed project.');
+          return { set: { value: args.value }, back: [['change', { value: state.value }]] };
+        },
       },
     },
   });
   const engine = createEngine({ parts: [project] });
   let closed = false;
-  const cleanup = new Set(),
-    listeners = new Set();
+  /** @type {Set<()=>void>} */
+  const cleanup = new Set();
+  /** @type {Set<(state:typeof initial)=>void>} */
+  const listeners = new Set();
   const live = () => {
     if (closed) throw new KitError('DISPOSED', 'app', 'Session closed.');
   };
-  const snapshot = () => /** @type {typeof initial} */ (unpack(id, engine.slices.project.value));
+  function snapshot() {
+    const state = unpack(id, engine.slices.project.value);
+    if (!accepted(state)) throw new KitTypeError('INVALID_FORMAT', 'state', 'Invalid history.');
+    return state;
+  }
   /** @param {string} command @param {{value?:string}} [args] @param {string} [gesture] */
   function run(command, args = {}, gesture) {
     live();

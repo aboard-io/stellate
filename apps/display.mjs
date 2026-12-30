@@ -1,28 +1,40 @@
 import { activeNotes } from '../kits/notation-kit/index.mjs';
 import { spectrum } from '../kits/analysis-kit/index.mjs';
 
+/** @param {HTMLCanvasElement} canvas @param {import('./contracts.js').Example} app @param {string} accent */
 export function display(canvas, app, accent) {
-  const c = canvas.getContext('2d'),
+  const context = canvas.getContext('2d');
+  if (!context) throw Error('Canvas unavailable');
+  const c = context,
     paper = '#fffae6',
     muted = '#64756e';
+  /** @param {number} x @param {number} y @param {number} w @param {number} h @param {string} color */
   const box = (x, y, w, h, color) => {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
+  /** @param {number} x @param {number} y @param {number} r @param {string} color */
   function disc(x, y, r, color) {
     c.fillStyle = color;
     c.beginPath();
     c.arc(x, y, r, 0, Math.PI * 2);
     c.fill();
   }
+  /** @param {number} x @param {number} y @param {string} value */
   function label(x, y, value, color = paper, size = 16) {
     c.font = 'bold ' + size + 'px monospace';
     c.fillStyle = color;
     c.fillText(value, x, y, 220);
   }
-  return (state, song, seconds = 0, pcm) => {
+  /** @param {import('./contracts.js').State} state @param {import('../kits/composition-kit/index.js').Song} song @param {number} [seconds] @param {Float32Array} [pcm] */
+  function draw(state, song, seconds = 0, pcm) {
     const step = (seconds * song.bpm) / 15;
-    const tracks = song.tracks.map((t) => t.patterns[0]);
+    const tracks = song.tracks.map((t) => {
+      if (!t.patterns[0]) throw Error('Missing pattern');
+      return t.patterns[0];
+    });
+    if (!tracks[0] || !song.sections[0]) throw Error('Missing song section');
+    /** @type {(import("../kits/composition-kit/index.js").WrittenNote|undefined)[]} */
     const live = tracks.map((p) => activeNotes({ notes: p.notes, steps: p.len }, Math.min(step, p.len))[0]);
     box(0, 0, 800, 400, '#182522');
     for (let i = 0; i < 800; i += 25) {
@@ -86,7 +98,7 @@ export function display(canvas, app, accent) {
         for (const d of [-12, 12]) disc(x + d, 180, 4, '#172020');
         disc(x, 204, n ? 6 + 4 * Math.sin(seconds * 25) : 2, '#172020');
         c.textAlign = 'center';
-        label(x, 112, n?.w ?? song.tracks[i].name, n ? accent : paper, 24);
+        label(x, 112, n?.w ?? song.tracks[i]?.name ?? '', n ? accent : paper, 24);
         c.textAlign = 'left';
       });
       box(0, 310, 800, 46, '#182522');
@@ -118,9 +130,10 @@ export function display(canvas, app, accent) {
       const i = Math.floor(seconds * 48000);
       if (i + 1024 < pcm.length) {
         const bins = spectrum(pcm.subarray(i, i + 1024), 48000);
-        for (let j = 0; j < 95; j++) box(23 + j * 8, 389, 6, -Math.min(28, bins[j] * 460), accent);
+        for (let j = 0; j < 95; j++) box(23 + j * 8, 389, 6, -Math.min(28, (bins[j] ?? 0) * 460), accent);
       }
     }
     box(0, 396, (800 * step) / tracks[0].len, 4, accent);
-  };
+  }
+  return draw;
 }

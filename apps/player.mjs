@@ -5,41 +5,58 @@ import { midi, studioLink } from '../kits/publish-kit/index.mjs';
 import { scorePage, prepareScoreFont, scoreFonts } from '../kits/notation-kit/index.mjs';
 import { audioSession } from './audio.mjs';
 import { display } from './display.mjs';
+import { ownProp } from '../kits/shared/validate.mjs';
 
-const $ = (selector) => document.querySelector(selector);
+/**
+ * @typedef {import('./contracts.js').Example} Example
+ * @typedef {import('./contracts.js').State} State
+ * @typedef {import('./contracts.js').Value} Value
+ * @typedef {import('../kits/composition-kit/index.js').Song} Song
+ * @typedef {ReturnType<ReturnType<typeof audioSession>['count']> & {notes:import('../kits/composition-kit/index.js').WrittenNote[]}} Take
+ */
+/** @param {string} selector */
+function $(selector) {
+  const el = document.querySelector(selector);
+  if (!(el instanceof HTMLElement)) throw Error('Missing '+selector);
+  return el;
+}
 const main = $('main');
+/** @param {string} message */
 const status = (message) => {
   $('[role=status]').textContent = message;
 };
+/** @param {string} name @param {string|Uint8Array} bytes */
 function save(name, bytes) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([bytes]));
+  a.href = URL.createObjectURL(new Blob([typeof bytes === 'string' ? bytes : bytes.slice()]));
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
-const integer = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+/** @param {unknown} v @param {number} min @param {number} max */
+const integer = (v, min, max) => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
+/** @param {Example} app @param {unknown} state */
 function accepts(app, state) {
+  if (!state || typeof state !== 'object') return false;
   const s = { ...app.defaults, ...state };
-  if (!integer(s.bpm, 60, 180) || Object.keys(s).length !== Object.keys(app.initial).length) return false;
+  if (!integer(ownProp(s, 'bpm'), 60, 180) || Object.keys(s).length !== Object.keys(app.initial).length) return false;
   for (const [k, value] of Object.entries(app.initial)) {
     if (k === 'bpm') continue;
-    const v = s[k];
+    const v = ownProp(s, k);
     if (k === 'sequence') {
       if (!Array.isArray(v) || v.length !== 16 || !v.every((n) => integer(n, -1, 12))) return false;
     } else if (k === 'notes') {
       if (
         !Array.isArray(v) ||
         v.length > 512 ||
-        !v.every(
-          (n) =>
-            n &&
-            Object.keys(n).length === 4 &&
-            integer(n.n, 36, 96) &&
-            integer(n.s, 0, 63) &&
-            integer(n.l, 1, 64 - n.s) &&
-            integer(n.v, 1, 127),
-        )
+        !v.every((/** @type {unknown} */ note) => {
+          if (!note || typeof note !== 'object' || Object.keys(note).length !== 4) return false;
+          const start = ownProp(note, 's');
+          return typeof start === 'number' && integer(start, 0, 63) &&
+            integer(ownProp(note, 'n'), 36, 96) &&
+            integer(ownProp(note, 'l'), 1, 64 - start) &&
+            integer(ownProp(note, 'v'), 1, 127);
+        })
       )
         return false;
     } else if (typeof value === 'number') {
@@ -54,8 +71,10 @@ function accepts(app, state) {
   return true;
 }
 async function mount() {
+  /** @type {import("./contracts.js").Manifest} */
   const manifest = await fetch('app.json').then((r) => r.json());
-  const app = await import(new URL(manifest.entry, location.href));
+  /** @type {Example} */
+  const app = await import(new URL(manifest.entry, location.href).href);
   const shared = location.hash.startsWith('#record=');
   let storage;
   try {
@@ -64,7 +83,7 @@ async function mount() {
   const session = createApp({
     manifest,
     initial: app.initial,
-    storage,
+    ...(storage && {storage}),
     accept: (s) => accepts(app, s),
     onError: (e) => status(e.message),
   });
@@ -75,13 +94,17 @@ async function mount() {
   const keys = 'awsedftgyhujk';
   const keyboard = app.source || app.initial.notes;
   let editing = false;
-  let project,
+  /** @type {Song} */
+  let project;
+  /** @type {Take|null} */
+  let capture = null;
+  let
     selected = 0,
     generation = 0,
     playing = false,
-    capture,
-    frame;
+    frame = 0;
   const current = () => ({ ...app.defaults, ...session.state });
+  /** @param {string} key @param {Value} value @param {string} [gesture] */
   const change = (key, value, gesture) =>
     session.edit(app.update ? app.update(current(), key, value) : { ...current(), [key]: value }, gesture);
   const shell = await mountShell(main, {
@@ -101,8 +124,11 @@ async function mount() {
   });
   session.onClose(() => shell.dispose());
   await app.prepare?.();
-  const { h, action, sign } = shell.plain;
-  const button = (id, label, symbol, variant) => action(label, { id }, { symbol, variant });
+  const { h, action } = shell.plain;
+  /** @param {string} name */
+  const sign = name => shell.plain.sign(name) ?? '';
+  /** @param {string} id @param {string} label @param {string} symbol @param {import('../ui/lib/plain/index.js').ActionOptions['variant']} [variant] */
+  const button = (id, label, symbol, variant) => action(label, { id }, { symbol, ...(variant && {variant}) });
   shell.header.append(
     h(
       'div',
@@ -120,6 +146,7 @@ async function mount() {
     button('daw', 'Open in DAW', 'right', 'primary'),
   );
   const canvas = h('canvas', { width: 800, height: 400, 'aria-label': 'Playback monitor' });
+  if (!(canvas instanceof HTMLCanvasElement)) throw Error('Missing monitor');
   shell.monitor.prepend(canvas);
   const tempo = shell.slider('bpm', {
     label: t('tree-tempo'),
@@ -133,7 +160,7 @@ async function mount() {
   });
   tempo.id = 'tempo';
   // Monitor gain belongs to this listening session, outside the song and its undo history.
-  const audio = audioSession(session, (peak) => monitor.style.setProperty('--m', peak));
+  const audio = audioSession(session, (peak) => monitor.style.setProperty('--m', String(peak)));
   const monitor = shell.plain.control({
     label: 'Monitor',
     k: 'level',
@@ -159,7 +186,7 @@ async function mount() {
   if (keyboard) {
     const piano = shell.keyboard(keys);
     piano.id = 'keys';
-    for (const el of piano.querySelectorAll('[data-pn]')) el.dataset.key = el.dataset.pn - 60;
+    for (const el of piano.querySelectorAll('[data-pn]')) if (el instanceof HTMLElement) el.dataset.key = String(Number(el.dataset.pn) - 60);
     shell.monitor.append(
       h('div', { class: 'ak-row' }, h('b', null, 'Play keys'), button('midi', 'Connect MIDI', 'midi')),
       piano,
@@ -181,6 +208,9 @@ async function mount() {
     button('reset', t('tree-reset'), 'back'),
     h('details', { id: 'sheet' }, h('summary', null, 'Sheet music'), h('div', { id: 'score', dir: 'ltr' })),
   );
+  const details = $('#sheet');
+  if (!(details instanceof HTMLDetailsElement)) throw Error('Missing sheet');
+  const sheet = details;
   const draw = display(canvas, app, color);
   function stop() {
     generation++;
@@ -217,24 +247,26 @@ async function mount() {
     }
     tick();
   }
+  /** @param {State} state */
   function render(state) {
     const s = { ...app.defaults, ...state };
     stop();
     project = app.project(s);
     if (!editing) {
+      /** @type {import("./contracts.js").Panel} */
       const ui = {
         h,
         action,
         menu: shell.picker,
-        choices: (key, label, items) => shell.choice(key, label, items, s[key]),
+        choices: (key, label, items) => shell.choice(key, label, items, String(s[key])),
         slider: (key, label, options) =>
           shell.slider(key, {
             label,
             min: 0,
             max: 100,
             step: 1,
-            value: s[key],
-            def: app.initial[key],
+            value: Number(s[key]),
+            def: Number(app.initial[key]),
             ...options,
           }),
         text: (key, label) =>
@@ -242,28 +274,28 @@ async function mount() {
             'label',
             { class: 'ak-field' },
             h('b', null, label),
-            h('input', { type: 'text', maxlength: 64, 'data-edit': key, value: s[key] }),
+            h('input', { type: 'text', maxlength: 64, 'data-edit': key, value: String(s[key]) }),
           ),
       };
-      const focus = document.activeElement?.dataset.k;
+      const focus = document.activeElement?.getAttribute("data-k");
       const expanded = new Map(
         [...shell.panel.querySelectorAll('details')].map((d) => [
-          d.querySelector('summary').textContent,
+          d.querySelector('summary')?.textContent,
           d.open,
         ]),
       );
       if (app.builder) {
         shell.tools.replaceChildren(...app.builder(s, ui));
-        $('#spl').hidden = !app.source(s);
+        $('#spl').hidden = !app.source?.(s);
       }
       shell.panel.replaceChildren(...app.panel(s, ui));
       for (const d of shell.panel.querySelectorAll('details'))
-        d.open = expanded.get(d.querySelector('summary').textContent) ?? d.open;
+        d.open = expanded.get(d.querySelector('summary')?.textContent) ?? d.open;
       if (s.sequence)
         $('#steps').replaceChildren(
           ...s.sequence.map((v, i) =>
             action(
-              v < 0 ? '·' : keys[v].toUpperCase(),
+              v < 0 ? '·' : keys.charAt(v).toUpperCase(),
               {
                 'data-step': i,
                 'data-k': 'step' + i,
@@ -274,17 +306,19 @@ async function mount() {
             ),
           ),
         );
-      if (focus) main.querySelector('[data-k="' + CSS.escape(focus) + '"]')?.focus({ preventScroll: true });
+      const focused = focus && main.querySelector('[data-k="' + CSS.escape(focus) + '"]');
+      if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
     }
     tempo.sees(s.bpm);
     draw(s, project);
-    if ($('#sheet').open) score();
+    if (sheet.open) score();
   }
   const preference = 's88.score.font';
   let font = 'bravura',
     request = 0;
   const fontButton = action('Bravura', { id: 'score-font', 'aria-haspopup': 'menu' });
   $('#score').before(fontButton);
+  /** @param {string} id @param {boolean} save */
   async function chooseFont(id, save) {
     const ticket = ++request;
     try {
@@ -297,12 +331,12 @@ async function mount() {
     }
     if (ticket !== request) return;
     font = id;
-    fontButton.replaceChildren(scoreFonts.find((f) => f.id === font).name, shell.plain.icon('down', 14));
+    fontButton.replaceChildren(scoreFonts.find((f) => f.id === font)?.name ?? font, shell.plain.icon('down', 14));
     if (save)
       try {
         localStorage.setItem(preference, id);
       } catch {}
-    if ($('#sheet').open) score();
+    if (sheet.open) score();
   }
   fontButton.onclick = () =>
     shell.plain.menu(
@@ -312,7 +346,7 @@ async function mount() {
     );
   let width = 0;
   const resize = new ResizeObserver(() => {
-    if ($('#sheet').open && width !== $('#score').clientWidth) score();
+    if (sheet.open && width !== $('#score').clientWidth) score();
   });
   resize.observe($('#score'));
   session.onClose(() => resize.disconnect());
@@ -322,8 +356,9 @@ async function mount() {
     target.dataset.font = font;
     target.replaceChildren();
     for (const t of project.tracks) {
-      const p = t.patterns[0],
-        section = { steps: p.len, notes: p.notes };
+      const p = t.patterns[0];
+      if (!p) throw Error("Missing pattern");
+      const section = { steps: p.len, notes: p.notes };
       const name = document.createElement('b');
       name.textContent = t.name;
       target.append(name);
@@ -333,14 +368,15 @@ async function mount() {
       );
     }
   }
-  $('#sheet').ontoggle = () => {
-    if (!$('#sheet').open) return;
+  sheet.ontoggle = () => {
+    if (!sheet.open) return;
     let saved;
     try {
       saved = localStorage.getItem(preference);
     } catch {}
     chooseFont(saved || font, false);
   };
+  /** @param {number} n */
   async function strike(n, velocity = 100) {
     if (n < 36 || n > 96) return;
     if (capture) {
@@ -351,7 +387,7 @@ async function mount() {
     if (n >= 60 && n <= 72) {
       selected = n - 60;
       for (const el of document.querySelectorAll('[data-key]'))
-        el.setAttribute('aria-pressed', String(+el.dataset.key === selected));
+        el.setAttribute('aria-pressed', String(Number(el.getAttribute("data-key")) === selected));
     }
     await audio.unlock();
     audio.play(await audio.render(project, n, velocity), true);
@@ -360,7 +396,9 @@ async function mount() {
     if (capture) return stop();
     stop();
     await audio.unlock();
-    const take = (capture = { ...audio.count(project.bpm), notes: [] });
+    /** @type {Take} */
+    const take = { ...audio.count(project.bpm), notes: [] };
+    capture = take;
     $('#record').replaceChildren(sign('stop'), 'Cancel recording');
     function tick() {
       const step = take.step();
@@ -378,6 +416,7 @@ async function mount() {
     tick();
   }
   const filename = manifest.id;
+  /** @type {Record<string,()=>void|boolean|Promise<void>>} */
   const actions = {
     undo: () => session.undo(),
     redo: () => session.redo(),
@@ -397,9 +436,12 @@ async function mount() {
     mid: () =>
       save(
         filename + '.mid',
-        midi(app.performance?.(project) ?? project.tracks.flatMap((t) => t.patterns[0].notes), project.bpm),
+        midi(app.performance?.(project) ?? project.tracks.flatMap((t) => t.patterns[0]?.notes ?? []), project.bpm),
       ),
-    spl: () => save(filename + '.spl', app.source(current())),
+    spl: () => {
+      const source = app.source?.(current());
+      if (source) save(filename + '.spl', source);
+    },
     share: async () => {
       const url = location.href.split('#')[0] + '#record=' + encodeURIComponent(session.save());
       try {
@@ -422,15 +464,17 @@ async function mount() {
             if (e.velocity) strike(e.note, e.velocity).catch(fail);
           }),
         );
-      $('#midi').disabled = true;
+      $('#midi').setAttribute('disabled', '');
       $('#midi').replaceChildren(sign('midi'), 'MIDI connected');
     },
   };
+  /** @param {unknown} error */
   function fail(error) {
     stop();
-    status(error.message);
+    status(error instanceof Error ? error.message : String(error));
   }
   main.onclick = async (e) => {
+    if (!(e.target instanceof Element)) return;
     const button = e.target.closest('button');
     if (!button) return;
     const { key, step } = button.dataset;
@@ -438,7 +482,8 @@ async function mount() {
       if (key != null) await strike(60 + Number(key));
       else if (step != null) {
         const { sequence } = session.state;
-        sequence[step] = sequence[step] === selected ? -1 : selected;
+        if (!sequence) throw Error('Missing sequence');
+        sequence[Number(step)] = sequence[Number(step)] === selected ? -1 : selected;
         change('sequence', sequence);
       } else await actions[button.id]?.();
     } catch (error) {
@@ -447,8 +492,9 @@ async function mount() {
   };
   main.onchange = async ({ target: t }) => {
     try {
+      if (!(t instanceof HTMLInputElement)) return;
       if (t.id === 'file') {
-        if (t.files[0]) session.load(await t.files[0].text());
+        if (t.files?.[0]) session.load(await t.files[0].text());
         t.value = '';
       }
       if (t.type === 'text' && t.dataset.edit) {
@@ -464,9 +510,10 @@ async function mount() {
     }
   };
   if (keyboard) {
+    /** @param {KeyboardEvent} e */
     const down = (e) => {
       if (
-        e.target.closest('input,[role=slider],[role=menu]') ||
+        e.target instanceof Element && e.target.closest('input,[role=slider],[role=menu]') ||
         e.defaultPrevented ||
         e.metaKey ||
         e.ctrlKey ||

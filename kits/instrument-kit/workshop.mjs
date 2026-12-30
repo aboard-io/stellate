@@ -1,7 +1,7 @@
 import { readJson } from '../shared/assets.mjs';
 import {
   assertDenseArray,
-  assertObject,
+  assertObject, ownProp,
   assertNonEmptyString,
   assertSafeInteger as int,
   deepFreeze,
@@ -10,6 +10,12 @@ import { KitTypeError } from '../shared/errors.mjs';
 
 /** @typedef {import('./index.d.ts').VoiceLayer} VoiceLayer */
 /** @typedef {import('../shared/validate.js').JsonObject} JsonObject */
+
+// Values here have already passed through the JSON parser.
+/** @param {unknown} value @returns {value is JsonObject} */
+function isJsonObject(value) {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
 
 // Classify the approved instrument IDs, keeping engine family names unchanged.
 const models = {
@@ -123,14 +129,16 @@ function lookup(bank, name) {
 
 /** @param {URL} url @param {'patch'|'insert'} key */
 async function readBank(url, key) {
+  /** @type {Map<string,JsonObject>} */
   const bank = new Map();
   for (const row of assertDenseArray(await readJson(url), key, 'Preset bank')) {
     assertObject(row, key, 'Preset');
-    const entry = /** @type {{name:string,patch?:JsonObject,insert?:JsonObject}} */ (row);
-    assertObject(entry[key], key, 'Preset data');
-    bank.set(assertNonEmptyString(entry.name, 'name', 'Preset name'), entry[key]);
+    const data = ownProp(row, key);
+    assertObject(data, key, 'Preset data');
+    if (isJsonObject(data))
+      bank.set(assertNonEmptyString(ownProp(row, 'name'), 'name', 'Preset name'), data);
   }
-  return /** @type {Map<string,JsonObject>} */ (bank);
+  return bank;
 }
 
 /** @type {typeof import('./index.d.ts').loadWorkshop} */
@@ -144,11 +152,11 @@ export const loadWorkshop = async function () {
   families['Sampler'] = [];
   families['Tape'] = Object.keys(tapes);
   for (const [name, patch] of patches) {
-    const id = /** @type {{id?:string}|undefined} */ (patch['instrument'])?.id;
-    const group = id && groups.get(id);
+    const id = ownProp(patch['instrument'], 'id');
+    const group = typeof id === "string" && groups.get(id);
     if (group) families[group]?.push(name);
-    const ops = /** @type {{type:string}[]|undefined} */ (patch['ops']);
-    if (ops?.[0]?.type === 'SAMPLE' && ops.every((op) => ['OFF', 'SAMPLE'].includes(op.type)))
+    const ops = patch['ops'];
+    if (Array.isArray(ops) && ops[0]?.type === 'SAMPLE' && ops.every((op) => ['OFF', 'SAMPLE'].includes(op.type)))
       families['Sampler'].push(name);
   }
   /** @param {string} name */

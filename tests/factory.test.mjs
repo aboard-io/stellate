@@ -7,10 +7,14 @@ test('Factory keeps complete voices and separates owned copies', () => {
     b = bank.layer('Soprano, sung');
   const pair = bank.combine(a, b, { blend: 50, resonator: 'Bell', effect: 'Tape drive' });
   assert.equal(pair.length, 2);
+  assert.ok(pair[0] && pair[1]);
+  assert.ok(Array.isArray(pair[1].patch.ops));
+  const net = pair[0].inserts[0]?.net;
+  assert.ok(typeof net === 'string');
   assert.equal(pair[0].patch.algo, a.patch.algo);
   assert.equal(pair[1].patch.ops[0].type, 'VOICE');
-  assert.equal(JSON.parse(pair[0].inserts[0].net).slots[0].set.shape, 5);
-  assert.equal(pair[0].inserts[1].type, 'FUZZLAB');
+  assert.equal(JSON.parse(net).slots[0].set.shape, 5);
+  assert.equal(pair[0].inserts[1]?.type, 'FUZZLAB');
   assert.notEqual(pair[0].patch, a.patch);
   assert.throws(() => bank.layer('missing'));
   assert.throws(() => bank.combine(a, b, { blend: 101 }));
@@ -23,6 +27,7 @@ import { initial, project, update, recipes } from '../apps/instrument-factory/ma
 test('Every listed voice renders in the actual engine and every recipe opens as a paired song', async (t) => {
   const host = await createNodeHeadlessHost({ loadBanks: ['samples'] });
   t.after(() => host.dispose());
+  /** @param {ReturnType<typeof project>} song */
   const play = (song) => {
     host.callSync('setSong', JSON.stringify(song));
     host.callSync('play');
@@ -40,6 +45,7 @@ test('Every listed voice renders in the actual engine and every recipe opens as 
     const built = project(update({ ...initial }, 'recipe', recipe));
     play(built);
     const restored = await readSong(await studioLink(built));
+    assert.ok(Array.isArray(restored.tracks));
     assert.equal(restored.tracks.length, 2);
     for (const [i, track] of built.tracks.entries()) {
       assert.deepEqual(restored.tracks[i].inserts, track.inserts);
@@ -49,8 +55,12 @@ test('Every listed voice renders in the actual engine and every recipe opens as 
   const outputs = new Set();
   for (const resonator of bank.resonators) {
     const voice = project({ ...initial, a: 'FM bell', resonator, coupling: 100 });
-    const net = voice.tracks[0].inserts[0]?.net;
-    if (net) assert.equal(host.callSync('net.check', net).ok, true);
+    const net = voice.tracks[0]?.inserts[0]?.net;
+    if (net) {
+      const check = host.callSync('net.check', net);
+      assert.ok(check && typeof check === 'object' && 'ok' in check);
+      assert.equal(check.ok, true);
+    }
     outputs.add(play(voice).toFixed(5));
   }
   assert.equal(outputs.size, 8);
@@ -63,7 +73,7 @@ test('Balance endpoints isolate one source and leave the original patches intact
     solo.map((t) => t.name),
     [b.name],
   );
-  assert.equal(solo[0].inserts.length, 2);
+  assert.equal(solo[0]?.inserts.length, 2);
   assert.equal(b.inserts.length, 1);
   assert.deepEqual(
     bank.combine(a, b, { blend: 0 }).map((t) => t.name),
@@ -78,7 +88,7 @@ test('MIDI for layered keys has one copy of each note', async () => {
 test('DAW titles stay within the document limit without cutting off words', () => {
   const duo = project({ ...initial, a: 'Grand piano, sampled', b: 'Choir on reels' });
   assert.equal(duo.name, 'Grand piano + Choir');
-  assert.equal(duo.tracks[1].name, 'Choir on reels');
+  assert.equal(duo.tracks[1]?.name, 'Choir on reels');
   for (const recipe of Object.keys(recipes)) {
     assert.ok(project(update({ ...initial }, 'recipe', recipe)).name.length <= 24);
   }

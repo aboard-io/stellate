@@ -286,8 +286,9 @@ import { loadWorkshop } from 'stellate88/instrument-kit';
 const workshop = await loadWorkshop();
 const pairing = workshop.combine(workshop.layer('FM bell'), workshop.layer('Soprano, sung'), {resonator:'Plate'});
 pairing.map(track => track.inserts);
+if (!pairing[0]) throw Error('Expected a workshop layer');
 // @ts-expect-error the resonator must be an engine body
-workshop.combine(pairing[0]!, undefined, {resonator:'unknown'});
+workshop.combine(pairing[0], undefined, {resonator:'unknown'});
 
 async function exampleShell(host: HTMLElement) {
   const shell = await mountShell(host, { title: 'Keys', change() {} });

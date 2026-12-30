@@ -16,10 +16,15 @@ const notes = [
   { s: 4, n: 64, l: 3, v: 75 },
 ];
 test('AppKit owns undo, persistence and teardown without sharing caller state', () => {
+  /** @type {import("../kits/studio-kit/index.js").AppManifest} */
   const manifest = { id: 'demo', title: 'Demo', kits: ['app-kit'], entry: './main.mjs', shell: 'instrument' };
-  const data = new Map(),
-    storage = { getItem: (k) => data.get(k), setItem: (k, v) => data.set(k, v) };
-  const open = () => AppKit.createApp({ manifest, initial: { notes: [] }, storage });
+  /** @type {Map<string,string>} */
+  const data = new Map();
+  /** @type {NonNullable<import('../kits/app-kit/index.js').AppOptions<object>['storage']>} */
+  const storage = { getItem: (k) => data.get(k), setItem: (k, v) => data.set(k, v) };
+  /** @type {{notes:typeof notes}} */
+  const initial = { notes: [] };
+  const open = () => AppKit.createApp({ manifest, initial, storage });
   const app = open();
   let count = 0;
   app.onClose(() => count++);
@@ -34,7 +39,7 @@ test('AppKit owns undo, persistence and teardown without sharing caller state', 
   const restored = open();
   assert.deepEqual(restored.state.notes, notes);
   restored.dispose();
-  assert.throws(() => AppKit.createApp({ manifest: {}, initial: {} }));
+  assert.throws(() => Reflect.apply(AppKit.createApp, undefined, [{ manifest: {}, initial: {} }]));
 });
 test('Composition and notation preserve rests, pitch and timing', () => {
   const piece = CompositionKit.arrange([
@@ -57,7 +62,7 @@ test('Composition and notation preserve rests, pitch and timing', () => {
   assert.deepEqual(NotationKit.activeNotes(piece, 7), []);
   assert.throws(() => NotationKit.scorePage({ notes, steps: 0 }));
   assert.throws(() => CompositionKit.arrange([{ notes, steps: 4 }]));
-  assert.equal(notes[1].n, 64);
+  assert.equal(notes[1]?.n, 64);
 });
 test('Performance uses the practice timing windows and releases MIDI listeners', () => {
   const session = PerformanceKit.practice(notes, 60);
@@ -65,8 +70,9 @@ test('Performance uses the practice timing windows and releases MIDI listeners',
   assert.equal(session.press(60, 55).reason, 'Already played');
   assert.equal(session.result().hits, 1);
   assert.throws(() => PerformanceKit.practice(notes, 0));
-  const port = new EventTarget(),
-    seen = [];
+  const port = new EventTarget();
+  /** @type {number[]} */
+  const seen = [];
   const off = PerformanceKit.listenMidi(port, (event) => seen.push(event.velocity));
   const key = () => port.dispatchEvent(Object.assign(new Event('midimessage'), { data: [144, 60, 64] }));
   key();
@@ -96,7 +102,7 @@ test('Physics locates a collision inside the step and preserves input', () => {
   const state = { height: 1, velocity: 0 };
   const a = PhysicsKit.drop(state, 0.5, { bounce: 0.5 });
   assert.equal(a.hits.length, 1);
-  assert.ok(a.hits[0].time < 0.5);
+  assert.ok(a.hits[0] && a.hits[0].time < 0.5);
   assert.ok(a.height > 0);
   const b = PhysicsKit.drop(PhysicsKit.drop(state, 0.25, { bounce: 0.5 }), 0.25, { bounce: 0.5 });
   assert.ok(Math.abs(a.height - b.height) < 1e-8);
@@ -110,16 +116,22 @@ test('Publish creates studio links, PCM WAV, MIDI and a portable app document', 
   assert.equal((await PublishKit.readSong(link)).name, 'Test');
   const midi = PublishKit.midi(notes, 110);
   assert.equal(Buffer.from(midi.slice(0, 4)).toString(), 'MThd');
-  assert.equal(globalThis.S88MidiFile.read(midi, 'Test').parts[0].notes.length, 2);
+  /** @type {{read(bytes:Uint8Array,title:string):{parts:{notes:object[]}[]}}} */
+  const midiFile = Reflect.get(globalThis, 'S88MidiFile');
+  assert.equal(midiFile.read(midi, 'Test').parts[0]?.notes.length, 2);
   const wav = PublishKit.wave(new Float32Array(100), 48000);
   assert.equal(new DataView(wav.buffer).getUint32(24, true), 48000);
-  assert.equal(PublishKit.unpack('test', PublishKit.pack('test', { notes })).notes.length, 2);
+  const restored = PublishKit.unpack('test', PublishKit.pack('test', { notes })).notes;
+  assert.ok(Array.isArray(restored));
+  assert.equal(restored.length, 2);
   assert.throws(() => PublishKit.unpack('another', PublishKit.pack('test', {})));
 });
 
 test('Closing an app during device permission releases a late resource exactly once', async () => {
+  /** @type {import("../kits/studio-kit/index.js").AppManifest} */
   const manifest = { id: 'demo', title: 'Demo', kits: ['app-kit'], entry: './main.mjs', shell: 'instrument' };
   const app = AppKit.createApp({ manifest, initial: {} });
+  /** @type {number[]} */
   const released = [];
   const resource = app.acquire(
     async () => 42,
@@ -131,6 +143,7 @@ test('Closing an app during device permission releases a late resource exactly o
 });
 
 test('AppKit keeps each continuous InfoSlider gesture in a single undo step', () => {
+  /** @type {import("../kits/studio-kit/index.js").AppManifest} */
   const manifest = { id: 'test', title: 'Test', kits: ['app-kit'], entry: './main.mjs', shell: 'instrument' };
   const session = AppKit.createApp({ manifest, initial: { gain: 10 } });
   session.edit({ gain: 15 }, 'drag1');
@@ -144,7 +157,7 @@ test('AppKit keeps each continuous InfoSlider gesture in a single undo step', ()
 });
 
 test('AppKit can be imported without a DOM and reports a browser-only shell', async () => {
-  await assert.rejects(AppKit.mountShell(null, {}), { code: 'UNSUPPORTED_ENV' });
+  await assert.rejects(Reflect.apply(AppKit.mountShell, undefined, [null, {}]), { code: 'UNSUPPORTED_ENV' });
 });
 
 test('NotationKit uses distinct Score room outlines and keeps lyrics', async () => {

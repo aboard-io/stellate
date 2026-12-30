@@ -1,6 +1,6 @@
 siteReady.then(() => {
-const film = document.querySelector('video');
-const poster = document.querySelector('.poster');
+const film = siteElement('video',HTMLVideoElement);
+const poster = siteElement('.poster',HTMLElement);
 poster.hidden = false;
 film.controls = false;
 function watch() {
@@ -9,17 +9,17 @@ function watch() {
   film.play().catch(() => film.focus());
 }
 poster.onclick = watch;
-document.querySelector('[data-watch]').addEventListener('click', watch);
+siteElement('[data-watch]',HTMLElement).addEventListener('click', watch);
 film.addEventListener('ended', () => {
   film.controls = false;
   film.load();
   poster.hidden = false;
 });
-const menu = document.querySelector('.menu');
+const menu = siteElement('.menu',HTMLElement);
 menu.hidden = false;
 menu.onclick = () => menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
 document.addEventListener('click', event => {
-  if (!menu.contains(event.target)) menu.setAttribute('aria-expanded', 'false');
+  if (!(event.target instanceof Node && menu.contains(event.target))) menu.setAttribute('aria-expanded', 'false');
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
@@ -28,19 +28,20 @@ document.addEventListener('keydown', event => {
   }
 });
 
-const picker = document.querySelector('.picker');
-const shot = document.querySelector('.shot img');
-const viewer = document.querySelector('dialog');
+const picker = siteElement('.picker',HTMLElement);
+const shot = siteElement('.shot img',HTMLImageElement);
+const viewer = siteElement('dialog',HTMLDialogElement);
 for (const button of picker.children) {
+  if (!(button instanceof HTMLElement)) continue;
   button.onclick = () => {
-    picker.querySelector('[aria-pressed=true]').setAttribute('aria-pressed', 'false');
+    siteElement('[aria-pressed=true]',HTMLElement, picker).setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-pressed', 'true');
     shot.src = 'media/' + button.dataset.shot + '.webp';
-    shot.alt = siteText('site-shot-alt',{name:button.firstChild.textContent});
+    shot.alt = siteText('site-shot-alt',{name:button.firstChild?.textContent ?? ''});
   };
 }
-shot.parentElement.onclick = () => {
-  const image = viewer.querySelector('img');
+siteRequired(shot.parentElement).onclick = () => {
+  const image = siteElement('img',HTMLImageElement, viewer);
   image.alt = shot.alt;
   image.src = shot.src;
   viewer.showModal();
@@ -48,8 +49,9 @@ shot.parentElement.onclick = () => {
 viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
 
 // Cues are seconds in the published cut. Seek on the user gesture for mobile playback.
-const cues = document.querySelector('.cues');
+const cues = siteElement('.cues',HTMLElement);
 cues.hidden = false;
+/** @param {string|undefined} seconds */
 function jump(seconds) {
   film.currentTime = Number(seconds);
   watch();
@@ -58,11 +60,12 @@ function jump(seconds) {
 for (const chapter of cues.querySelectorAll('button')) {
   chapter.onclick = () => jump(chapter.dataset.time);
 }
-const rackList = document.querySelector('#rack-list');
-const rackSearch = document.querySelector('.rack-tools input');
-const rackCount = document.querySelector('.rack-tools output');
-const expand = document.querySelector('.rack-tools button');
-const showMore = document.querySelector('.more-racks');
+const rackList = siteElement('#rack-list',HTMLElement);
+const rackSearch = siteElement('.rack-tools input',HTMLInputElement);
+const rackCount = siteElement('.rack-tools output',HTMLElement);
+const expand = siteElement('.rack-tools button',HTMLElement);
+const showMore = siteElement('.more-racks',HTMLElement);
+/** @param {string} id @param {string} name */
 function preview(id, name) {
   const image = new Image(480,300);
   image.loading = 'lazy';
@@ -129,7 +132,7 @@ rackList.addEventListener('toggle', updateExpand, true);
 showMore.onclick = () => {
   full = !full;
   filterRacks();
-  if (!full) document.querySelector('#racks').scrollIntoView();
+  if (!full) siteElement('#racks',HTMLElement).scrollIntoView();
 };
 expand.onclick = () => {
   const open = groups.some(({ group }) => !group.hidden && !group.open);

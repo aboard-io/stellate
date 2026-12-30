@@ -3,7 +3,7 @@ import {
   assertDenseArray,
   assertNonEmptyString,
   assertSafeInteger as int,
-  assertObject,
+  assertObject, ownProp, readFields,
 } from '../shared/validate.mjs';
 import { checkNotes } from '../shared/phrase.mjs';
 import { readJson } from '../shared/assets.mjs';
@@ -67,14 +67,14 @@ export const genre = async function (name) {
   const key = assertNonEmptyString(name, 'name', 'Genre').trim().toUpperCase();
   const catalog = await readJson(new URL('../../ui/genres.json', import.meta.url));
   assertObject(catalog, 'catalog', 'Genre catalog');
-  const genres = assertDenseArray(Reflect.get(/** @type {object} */ (catalog), 'genres'), 'genres', 'Genres');
+  const genres = assertDenseArray(ownProp(catalog, 'genres'), 'genres', 'Genres');
   const entry = genres.find((g) => g && typeof g === 'object' && Reflect.get(g, 'name') === key);
   if (!entry) return null;
-  const { bpm, family, who, drums } = /** @type {import('./index.d.ts').Genre} */ (entry);
-  int(bpm, 1, 400, 'bpm', 'Tempo');
-  assertNonEmptyString(family, 'family', 'Genre family');
-  for (const part of assertDenseArray(who, 'who', 'Players')) assertNonEmptyString(part, 'who', 'Player');
-  assertObject(drums, 'drums', 'Drums');
-  for (const pattern of Object.values(drums)) assertNonEmptyString(pattern, 'drums', 'Drum pattern');
+  const bpm = int(ownProp(entry, "bpm"), 1, 400, 'bpm', 'Tempo');
+  const family = assertNonEmptyString(ownProp(entry, 'family'), 'family', 'Genre family');
+  const who = assertDenseArray(ownProp(entry, 'who'), 'who', 'Players')
+    .map(part => assertNonEmptyString(part, 'who', 'Player'));
+  const drums = Object.fromEntries([...readFields(ownProp(entry, 'drums'), 'drums', 'Drums')]
+    .map(([id, pattern]) => [id, assertNonEmptyString(pattern, 'drums', 'Drum pattern')]));
   return { name: key, bpm, family, who, drums };
 };

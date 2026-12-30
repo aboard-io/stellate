@@ -1,18 +1,20 @@
 // An orthographic camera on the Room's own instruments.
 siteReady.then(async () => {
-  const stage = document.querySelector('.machine');
-  const canvas = stage.querySelector('canvas');
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true });
-  if (!gl || !window.DecompressionStream) return;
+  const stage = siteElement('.machine',HTMLElement);
+  const canvas = siteElement('canvas',HTMLCanvasElement, stage);
+  const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
+  if (!context || !window.DecompressionStream) return;
+  const gl = context;
   const zipped = Uint8Array.from(atob(roomModels.data), c => c.charCodeAt(0));
   const stream = new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'));
   const vertices = await new Response(stream).arrayBuffer();
   const program = gl.createProgram();
+  /** @param {number} kind @param {string} text */
   function shader(kind, text) {
-    const part = gl.createShader(kind);
+    const part = siteRequired(gl.createShader(kind));
     gl.shaderSource(part, '#version 300 es\n' + text);
     gl.compileShader(part);
-    if (!gl.getShaderParameter(part, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(part));
+    if (!gl.getShaderParameter(part, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(part) ?? undefined);
     gl.attachShader(program, part);
   }
   shader(gl.VERTEX_SHADER, `
@@ -47,7 +49,7 @@ siteReady.then(async () => {
       pixel=vec4(lit,1.);
     }`);
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program) ?? undefined);
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
@@ -60,7 +62,9 @@ siteReady.then(async () => {
   const aspect = gl.getUniformLocation(program,'aspect');
 
   // Assign the four surrounding keyboards first, then fill outward in staggered rows.
+  /** @type {[number,number][]} */
   const slots = [[0,0],[-.75,.65],[.75,.65],[-.75,-.65],[.75,-.65]];
+  /** @type {[number,number][]} */
   const rest = [];
   for (let row=-2; row<=2; row++) for (let col=-3; col<=3; col++) {
     if (!row && !col || Math.abs(row)===1 && Math.abs(col)===1) continue;
@@ -68,28 +72,29 @@ siteReady.then(async () => {
   }
   rest.sort(([x,y],[u,v]) => Math.hypot(x,y*1.45)-Math.hypot(u,v*1.45));
   slots.push(...rest);
-  const racks = stage.querySelector('.rack-tour');
+  const racks = siteElement('.rack-tour',HTMLElement, stage);
   const cases = rackGroups.map(([,entries])=>entries[0]).filter(row=>row[3]);
   const featured = ['eurorack','hundred','orrery','west-suitcase','boom','matrix-cabinet','drone-lab'];
   cases.sort(([a],[b])=>(featured.indexOf(a)+1||100)-(featured.indexOf(b)+1||100));
-  const tiles = Array.from({length:25},(_,i)=>[i%5-2, Math.floor(i/5)-2])
+  const tiles = Array.from({length:25},(_,i)=>/** @type {const} */ ([i%5-2, Math.floor(i/5)-2]))
     .sort(([x,y],[u,v])=>Math.hypot(x,y)-Math.hypot(u,v))
     .map(([x,y],i)=>{
       const img = new Image(480,300);
       img.alt='';
       img.decoding='async';
-      img.src='media/racks/'+cases[i][0]+'.webp';
+      img.src='media/racks/'+siteRequired(cases[i])[0]+'.webp';
       racks.append(img);
       return {img,x,y};
     });
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false, time = 0, last = 0, request = 0;
+  /** @param {number} x */
   function ease(x) {const t=Math.min(1,Math.max(0,x));return t*t*(3-2*t)}
   function draw() {
     const t=time%26;
     const rackMix=ease((t-12)/1.1)*(1-ease((t-24.7)/1.3));
-    canvas.style.opacity=1-rackMix;
-    racks.style.opacity=rackMix;
+    canvas.style.opacity=String(1-rackMix);
+    racks.style.opacity=String(rackMix);
     if(rackMix>0) {
       const zoom=ease((t-14.5)/7);
       const size=.83*Math.pow(.217,zoom);
@@ -113,7 +118,7 @@ siteReady.then(async () => {
     const first=ease((tick-1.7)/2.5),spread=ease((tick-4.6)/6.6);
     const scale=1.2*Math.pow(.47,first)*Math.pow(.49,spread);
     roomModels.offsets.forEach(([start,end],i)=>{
-      const [x,y]=slots[i];
+      const [x,y]=siteRequired(slots[i]);
       const amount=i===0?1:i<5?first:ease((spread-.69*(i-5)/30)/.31);
       if(!amount)return;
       const radius = i===0 ? .53-.09*first : .435;
@@ -121,6 +126,7 @@ siteReady.then(async () => {
       gl.drawArrays(gl.TRIANGLES,start,end-start);
     });
   }
+  /** @param {number} now */
   function frame(now) {
     request=0;
     if (!visible || document.hidden || reduced.matches) return;
@@ -132,7 +138,7 @@ siteReady.then(async () => {
   function resume(){last=0;if(reduced.matches){time=0;draw()}else if(visible)schedule()}
   reduced.addEventListener('change',resume);
   new ResizeObserver(draw).observe(canvas);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume()}).observe(canvas);
+  new IntersectionObserver(([entry])=>{visible=!!entry?.isIntersecting;resume()}).observe(canvas);
   document.addEventListener('visibilitychange',resume);
   canvas.addEventListener('webglcontextlost',()=>{visible=false;stage.classList.remove('ready')});
   draw();stage.classList.add('ready');

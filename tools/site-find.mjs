@@ -2,10 +2,14 @@ import '../ui/kit/plain.js';
 import { cardCopy, cardKey } from './site-copy.mjs';
 // Static directories for the public site. Keep the app's library IDs intact.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+/** @param {string} path */
 const file = path => new URL('../' + path, import.meta.url);
+/** @param {string} path */
 const read = path => readFileSync(file(path), 'utf8');
+/** @param {string} path */
 const json = path => JSON.parse(read('ui/' + path + '.json'));
 const check = process.argv.includes('--check');
+/** @param {string} path @param {string|Buffer} data */
 function emit(path, data) {
   const target = file('site/' + path);
   if (!check) writeFileSync(target, data);
@@ -13,17 +17,30 @@ function emit(path, data) {
 }
 if (!check) mkdirSync(file('site/media/apps'), {recursive:true});
 const app = 'daw/#';
+/** @template T @param {T|undefined} value */
+function required(value) {
+  if (value === undefined) throw Error('Missing directory entry');
+  return value;
+}
 const repo = 'https://github.com/aboard-io/stellate';
+/** @typedef {{name:string;id:string;family:string;kind:string;group:string;about:string;tags:string[];ref?:string}} Item */
+/** @type {{items:Item[]}} */
 const {items} = json('presets/library');
+/** @type {{records:{id:string;title:string;sentence:string}[]}} */
 const {records} = json('synthbook/index');
+/** @type {{genres:(import("../kits/composition-kit/index.js").Genre & {folder:string;tradition:string;place:string;year:number;voice:string})[]}} */
 const {genres} = json('genres');
+/** @type {{name:string;bpm:number;drums:{len:number;notes:{n:number;s:number}[]}}[]} */
 const grooves = json('presets/grooves');
+/** @param {string} group @param {string} name @param {string} about @param {string} id */
 const card = (group, name, about, id, image='', tags='') => ({group,name,about,href:app+id,image,tags});
+/** @param {string[]} kinds @param {(item:Item)=>string} [group] @param {(item:Item)=>boolean} [include] */
 const library = (kinds, group = i=>i.family, include = ()=>true) => items
   .filter(i=>include(i) && kinds.includes(i.kind) && !/:(off|init|init-kit)$/.test(i.id))
   .map(i=>card(group(i), i.name, i.about, i.id, '', [i.group,...i.tags].join(' ')));
+/** @param {{id:string}} r */
 const book = r => 'lab:synthbook/in@' + r.id;
-const methods = [
+const methods = /** @type {const} */ ([
   ['Subtractive','Start with a bright oscillator. Lower the filter cutoff to take away the buzz.','three-oscillator-mono'],
   ['FM (frequency modulation)','Let one oscillator change the frequency of another. Increase the modulation to turn a soft tone into a bell.','six-operator-fm'],
   ['Additive','Build a tone one harmonic at a time. Bring up the odd harmonics first.','sixteen-harmonics'],
@@ -33,8 +50,8 @@ const methods = [
   ['Phase distortion','Bend the path through a waveform to give each cycle a sharper edge.','phase-distortion'],
   ['Sampling','Record a sound and play it back at different pitches.','sampler'],
   ['Granular','Cut a recording into tiny overlapping grains and spread them out.','studio:grain-keys/in'],
-].map(([name,about,key])=>card('Methods',name,about,key.includes(':')?key:book(records.find(r=>r.id.endsWith('/'+key)))));
-const apps = [
+]).map(([name,about,key])=>card('Methods',name,about,key.includes(':')?key:book(required(records.find(r=>r.id.endsWith('/'+key))))));
+const apps = /** @type {const} */ ([
   ['Writing','room:compose','Compose'],
   ['Writing','lab:handwriting','Handwriting'],
   ['Writing','lab:subway','Harmonic Subway'],
@@ -57,7 +74,7 @@ const apps = [
   ['Experiments','lab:stoats','Stoats'],
   ['Experiments','lab:frogs','Frogs'],
   ['Experiments','lab:weather','Weather'],
-].map(([group,id,name])=>{
+]).map(([group,id,name])=>{
   const image = id.replace(':','-')+'.webp';
   emit('media/apps/'+image,readFileSync(file('ui/kit/shelf/'+image)));
   return card(group,name,cardCopy(id),id.startsWith('room:') ? id : id+'/in','media/apps/'+image);
@@ -65,14 +82,14 @@ const apps = [
 const labs = ['filter','delay','verb','loop','beat','mod','pitch','fuzz','freq','limit'].map(key=>{
   const id = key+'lab';
   const about = cardCopy('manual.'+id);
-  return card('Lab guides',key[0].toUpperCase()+key.slice(1)+' Lab',about,'manual.'+id);
+  return card('Lab guides',key.charAt(0).toUpperCase()+key.slice(1)+' Lab',about,'manual.'+id);
 });
 const singers = library(['patches'],i=>i.group,i=>i.family==='Voice');
 const allGenres = genres.map(g=>{
   const id = g.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   return card(g.folder.replaceAll('-',' '),g.name,[g.bpm+' BPM',g.tradition,g.place,g.year].filter(Boolean).join(' · '),'genre:'+id,'',[g.family,...g.who,g.voice].join(' '));
 });
-const sources = [
+const sources = /** @type {const} */ ([
   ['Project','Stellate','Browse the public repository, including its README and build instructions.',''],
   ['Project','License','Read the MIT license for Stellate.','blob/next/LICENSE'],
   ['Project','Architecture','Follow the connections between the interface and the engine.','blob/next/docs/ARCHITECTURE.md'],
@@ -83,7 +100,8 @@ const sources = [
   ['Music','Racks','Read the scripts for the instruments and their patches.','tree/next/ui/spl/racks'],
   ['Music','Effects','Explore the signal processing in the Labs.','tree/next/ui/spl/effects'],
   ['Project','Report an issue','Search existing reports or describe a problem.','issues'],
-].map(([group,name,about,path])=>({group,name,about,href:path?repo+'/'+path:repo}));
+]).map(([group,name,about,path])=>({group,name,about,href:path?repo+'/'+path:repo}));
+/** @type {[string,string,string,string,{group:string;name:string;about:string;href:string;image?:string;tags?:string}[]][]} */
 const pages = [
   ['effect','an effect','effects','Start with a Lab guide or open a preset in the studio. Try a filter before a delay and listen to the echoes change.',[...labs,...library(['fx','inserts','chains'])]],
   ['beat','a beat','drop','Read a groove from left to right. Each row is a drum. Choose a pattern to open it in the library, or find a kit to play yourself.',[...library(['grooves'],i=>i.group),...library(['kits'],()=> 'Drum kits')]],
@@ -97,9 +115,11 @@ const pages = [
   ['app','an app','room','Open a studio in the browser. For the Mac, iOS and VST3 editions, see downloads.',apps],
   ['source','the source code','arrange','Explore Stellate on GitHub. The code links below follow the next branch.',sources],
 ];
+/** @param {string} href */
 const pathKey = href => href.slice(repo.length).replace(/^\//,'') || 'repository';
+/** @param {string} name */
 function grid(name) {
-  const groove = grooves.find(g=>g.name.toLowerCase()===name.toLowerCase());
+  const groove = required(grooves.find(g=>g.name.toLowerCase()===name.toLowerCase()));
   const {notes,len} = groove.drums;
   const lanes = [...new Set(notes.map(n=>n.n))].sort((a,b)=>a-b);
   const cells = lanes.flatMap((n,y)=>Array.from({length:len},(_,s)=>{
@@ -109,12 +129,14 @@ function grid(name) {
   }));
   return '<svg class="beat" role="img" aria-label="'+len+' steps at '+groove.bpm+' BPM" viewBox="0 0 '+len*12+' '+lanes.length*9+'">'+cells.join('')+'</svg>';
 }
+/** @param {string} s */
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const directory = pages.map(([key,title],i)=>`<a href="find-${key}.html"><small>0${i+1}</small>Find ${title}</a>`).join('\n');
 const labels = ['Effects','Beats','Synthesis','Voices','Instruments','Composition','Genres','Apps','Source'];
 const symbols = ['mixer','drum','curve','voice','keys','rows','audio','whole','link'];
+/** @param {string} current */
 const shortcuts = current => '<div class="shortcuts wrap" role="group" aria-label="Find">'+pages.map(([key,title],i)=>{
-  const icon = Reflect.get(globalThis,'S88Plain').ICONS[symbols[i]];
+  const icon = Reflect.get(globalThis,'S88Plain').ICONS[required(symbols[i])];
   return `<a class="pl-b" data-kind="${key}" href="find-${key}.html" title="Find ${title}"${key===current?' aria-current="page"':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg>${labels[i]}</a>`;
 }).join('')+'</div>';
 const home=read('site/index.html').replace(/<!-- shortcuts:start -->[\s\S]*?<!-- shortcuts:end -->/,'<!-- shortcuts:start -->'+shortcuts('')+'<!-- shortcuts:end -->');
@@ -129,7 +151,7 @@ for (const [key,title,hero,description,rows] of pages) {
   const results = rows.map(({group,name,about,href,image,tags})=>{
     const id = href.slice(app.length);
     const shared = href.startsWith(app) && !id.includes('@') && !(key==='synthesis' && group==='Methods');
-    const details = key==='genre' ? about : id.startsWith('gm:') ? 'GM '+items.find(i=>i.id===id).ref : '';
+    const details = key==='genre' ? about : id.startsWith('gm:') ? 'GM '+required(items.find(i=>i.id===id)).ref : '';
     if (shared) about = cardCopy(id);
     const art = image ? `<img loading="lazy" src="${image}" alt="" width="480" height="300">` : href.includes('#grooves:') ? grid(name) : '';
     return `<a class="result" href="${esc(href)}" data-address="${esc(href.startsWith(app)?id:pathKey(href))}" data-tags="${esc(tags||'')}">${art}<small>${esc(group)}</small><h3>${esc(name)}</h3><p${shared?' data-copy="'+cardKey(id)+'"':''}>${esc(about)}</p>${details?'<div class="facts">'+esc(details)+'</div>':''}</a>`;

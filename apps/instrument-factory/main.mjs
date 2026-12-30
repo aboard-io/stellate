@@ -8,12 +8,27 @@ import {
 } from '../../kits/model-kit/index.mjs';
 import { song } from '../../kits/composition-kit/index.mjs';
 import { loadWorkshop, createInstrument, instrumentToSpl } from '../../kits/instrument-kit/index.mjs';
+/**
+ * @typedef {import('../contracts.js').Panel} Panel
+ * @typedef {import('../contracts.js').Patch} Patch
+ * @typedef {import('../contracts.js').Dial} Dial
+ * @typedef {import('../../kits/composition-kit/index.js').Song} Song
+ * @typedef {Omit<typeof initial,"body"|"output"|"exciter"|"resonator"> & {[K in "body"|"output"|"exciter"|"resonator"]:typeof choices[K][number]} & {[key:`dial${number}`]: number}} State
+ * @typedef {'a'|'b'} Slot
+ */
+/** @template T @param {T|undefined} value */
+function required(value) {
+  if (value === undefined) throw Error('Missing factory setting');
+  return value;
+}
 const bank = await loadWorkshop();
 const custom = 'Build your own',
   off = 'None';
+/** @type {Record<string,readonly string[]>} */
 const families = { Workbench: [custom], ...bank.families };
 const voices = Object.values(families).flat();
-const familyOf = (name) => Object.keys(families).find((k) => families[k].includes(name));
+/** @param {string} name */
+const familyOf = (name) => Object.keys(families).find((k) => families[k]?.includes(name));
 export const defaults = {
   a: custom,
   b: off,
@@ -21,7 +36,7 @@ export const defaults = {
   material: 45,
   size: 50,
   coupling: 48,
-  resonator: 'Native',
+  resonator: /** @type {const} */ ('Native'),
   effect: 'Off',
   mix: 40,
   attack: 0,
@@ -32,15 +47,15 @@ export const defaults = {
 };
 export const initial = {
   ...defaults,
-  exciter: 'mallet',
-  body: 'bar',
-  output: 'air',
+  exciter: /** @type {const} */ ('mallet'),
+  body: /** @type {const} */ ('bar'),
+  output: /** @type {const} */ ('air'),
   touch: 49,
   ring: 57,
   bpm: 108,
   sequence: [0, -1, 4, 7, -1, 9, 7, -1, 3, -1, 2, 5, 4, -1, 0, -1],
 };
-export const choices = {
+export const choices = /** @type {const} */ ({
   a: voices,
   b: [off, ...voices],
   resonator: bank.resonators,
@@ -49,7 +64,7 @@ export const choices = {
   exciter: ['mallet', 'plectrum', 'bow'],
   body: ['bar', 'plate.free', 'string.wave', 'drum'],
   output: ['air', 'body'],
-};
+});
 export const names = {
   mallet: 'Mallet',
   plectrum: 'Pick',
@@ -63,6 +78,7 @@ export const names = {
 };
 const gain = { mallet: [1.6, 4, 1, 2], plectrum: [190, 700, 12, 30], bow: [620, 950, 1, 80] };
 
+/** @param {State} s */
 export function instrument(s) {
   const m = createModelSpec(names[s.exciter] + ' · ' + names[s.body]);
   const a = s.touch / 100,
@@ -84,11 +100,12 @@ export function instrument(s) {
   addJoin(m, { excite: 'hand', on: 'source' });
   m.radiate.push({ from: 'source', to: 'out' });
   setPlay(m, { exciters: ['hand'], dampers: ['source'], soft: 0.3, loud: 1, release: 0.08 });
-  m.gain = gain[s.exciter][choices.body.indexOf(s.body)];
+  m.gain = required(gain[s.exciter][choices.body.indexOf(s.body)]);
   const check = validateModelSpec(m);
   if (!check.ok) throw new Error(check.errors.join(' '));
   return m;
 }
+/** @param {State} s */
 function workbench(s) {
   const inst = instrument(s);
   const op = { type: 'BUILT', inst, ratio: 3, level: 100, env: { a: 0, d: 400, s: 100, r: 320 } };
@@ -101,7 +118,9 @@ function workbench(s) {
   };
   return { name: inst.instrument, patch, inserts: [] };
 }
+/** @param {State} s @param {Panel} ui */
 function physical(s, ui) {
+  /** @param {'exciter'|'body'|'output'} key @param {string} label */
   const row = (key, label) =>
     ui.choices(
       key,
@@ -120,18 +139,34 @@ function physical(s, ui) {
   ];
 }
 
+/** @param {import('../../kits/instrument-kit/index.js').InstrumentControl|undefined} control @returns {Pick<import("../../ui/lib/plain/index.js").SemanticControlOptions,"hue"|"icon">} */
+function appearance(control) {
+  const { icon, hue } = control ?? {};
+  /** @type {Pick<import('../../ui/lib/plain/index.js').SemanticControlOptions,'hue'|'icon'>} */
+  const options = { ...(icon && {icon}) };
+  switch (hue) {
+    case 'level': case 'tone': case 'pitch': case 'time': case 'space':
+    case 'grit': case 'move': case 'voice': case 'plain': return { ...options, hue };
+    default: return options;
+  }
+}
+
 // The same compiled SPL control metadata powers the DAW's instrument editor.
-const specs = globalThis.S88InstrumentSpecs ?? {};
+/** @type {Record<string, import('../../kits/instrument-kit/index.js').InstrumentSpec>} */
+const specs = Reflect.get(globalThis, 'S88InstrumentSpecs') ?? {};
 // Expose the actual operator fields. Each dial is bipolar around its preset.
+/** @param {Patch} p */
 function operatorControls(p) {
   const op = p.ops?.[0];
   if (!op || op.inst) return [];
+  /** @type {Dial[]} */
   const fields = [];
+  /** @param {Dial['target']} target @param {string} key @param {string} label */
   const add = (target, key, label, max = 127) => {
     if (Number.isFinite(target[key])) fields.push({ target, key, label, min: 0, max });
   };
   if (op.type === 'FM' || op.type === 'OSC') {
-    p.ops.forEach((o, i) => {
+    p.ops?.forEach((o, i) => {
       if (o.type !== 'OFF') add(o, 'level', 'Operator ' + (i + 1), 100);
     });
     if (op.type === 'FM') add(op, 'fb', 'Feedback', 100);
@@ -149,7 +184,7 @@ function operatorControls(p) {
         : op.type === 'WILD' && op.wave === 4
           ? ['Speed', 'Wear', 'Load']
           : ['X', 'Y', 'Z'];
-    ['pos', 'posY', 'posZ'].forEach((key, i) => add(op, key, names[i]));
+    ['pos', 'posY', 'posZ'].forEach((key, i) => add(op, key, required(names[i])));
   }
   if (p.filter) {
     add(p, 'cut', 'Cutoff');
@@ -157,25 +192,38 @@ function operatorControls(p) {
   }
   return fields;
 }
+// Both the model builder and the workshop return owned JSON patches.
+/** @param {object} p @returns {p is Patch} */
+function editable(p) {
+  if ('instrument' in p) {
+    const inst = p.instrument;
+    if (!inst || typeof inst !== 'object' || !('id' in inst) || typeof inst.id !== 'string' ||
+        !('controls' in inst) || !inst.controls || typeof inst.controls !== 'object') return false;
+  }
+  return !('ops' in p) || Array.isArray(p.ops) && p.ops.every(op => typeof op?.type === 'string');
+}
+/** @param {State} s @param {Slot} slot @returns {import('../contracts.js').Layer} */
 function layer(s, slot) {
   const name = s[slot];
   const voice = name === custom ? workbench(s) : bank.layer(name);
-  const p = voice.patch,
-    spec = specs[p.instrument?.id];
+  const p = voice.patch;
+  if (!editable(p)) throw Error("Invalid factory patch");
+  const spec = p.instrument && specs[p.instrument.id];
+  /** @param {number} original @param {number} min @param {number} max @param {number} i */
   const adjust = (original, min, max, i) => {
-    const v = s['dial' + ((slot === 'a' ? 0 : 8) + i)];
+    const v = required(s[`dial${(slot === 'a' ? 0 : 8) + i}`]);
     return Math.round(original + ((v - 50) / 50) * (v < 50 ? original - min : max - original));
   };
   if (!spec)
     operatorControls(p).forEach(({ key, target, min, max }, i) => {
-      target[key] = adjust(target[key], min, max, i);
+      target[key] = adjust(Number(target[key]), min, max, i);
     });
-  if (spec) {
+  if (spec && p.instrument) {
     const controls = { ...p.instrument.controls };
     spec.controls.forEach(({ key, min, max }, i) => {
-      controls[key] = adjust(controls[key], min, max, i);
+      controls[key] = adjust(required(controls[key]), min, max, i);
     });
-    p.instrument = createInstrument(spec, controls);
+    p.instrument = { ...createInstrument(spec, controls) };
   }
   for (const op of p.ops ?? []) {
     if (op.type === 'OFF') continue;
@@ -186,8 +234,9 @@ function layer(s, slot) {
     }
     if (op.type === 'SAMPLE' && s.reverse === 'Reverse') op.rev = 1;
   }
-  return voice;
+  return { ...voice, patch: p };
 }
+/** @param {State} s */
 export function source(s) {
   if (s.a === custom) return modelSpecToSpl(instrument(s));
   const state = layer(s, 'a').patch.instrument;
@@ -195,7 +244,9 @@ export function source(s) {
 }
 
 // Both layers play one performance. Export a single MIDI part.
-export const performance = (song) => song.tracks[0].patterns[0].notes;
+/** @param {Song} song */
+export const performance = (song) => required(required(song.tracks[0]).patterns[0]).notes;
+/** @param {State} state */
 export function project(state) {
   const s = { ...defaults, ...state };
   const layers = bank.combine(layer(s, 'a'), s.b === off ? undefined : layer(s, 'b'), s);
@@ -204,7 +255,7 @@ export function project(state) {
     .split(/\s+/)
     .flatMap((word) => word.match(/.{1,24}/gu) ?? []);
   const parts = layers.map(({ name, level, patch }) => {
-    const sings = patch.ops?.some((op) => op.type === 'VOICE');
+    const sings = editable(patch) && patch.ops?.some((op) => op.type === 'VOICE');
     let word = 0;
     const notes = s.sequence.flatMap((n, i) =>
       n < 0
@@ -215,23 +266,22 @@ export function project(state) {
               n: 60 + n,
               l: Math.min(16 - i, sings ? 4 : 2),
               v: i % 4 ? 86 : 110,
-              ...(sings && words[0] ? { w: words[word++ % words.length] } : {}),
+              ...(sings && words[0] ? { w: required(words[word++ % words.length]) } : {}),
             },
           ],
     );
     return { name, level, patch, notes, steps: 16 };
   });
   // The document schema allows 24 characters. Keep full names on the tracks.
-  const names = parts.map((p) => p.name.split(',')[0]);
+  const names = parts.map((p) => required(p.name.split(',')[0]));
   const title = names.join(' + ');
   const short = names.map((name) => name.split(/ (?:on|in|under|into) /)[0]).join(' + ');
   const result = song(title.length <= 24 ? title : short.length <= 24 ? short : 'Factory duet', parts, s.bpm);
-  result.tracks.forEach((t, i) => {
-    t.inserts = layers[i].inserts;
-  });
-  return result;
+  const tracks = result.tracks.map((track, i) => ({ ...track, inserts: required(layers[i]).inserts }));
+  return { ...result, tracks };
 }
 
+/** @type {Record<string,[string,string,State["resonator"],string]>} */
 export const recipes = {
   'Glass orchestra': ['Bowed glass, sampled', 'Glockenspiel, model', 'Bell', 'Short spring'],
   'Weather organ': ['Pipe organ, model', 'Wind harp, built', 'Tube', 'Slow rotary'],
@@ -251,7 +301,9 @@ export async function prepare() {
   await import('../../ui/kit/model-pictures.js');
   await import('../../ui/surface-pictures.js');
 }
+/** @param {State} s @param {Panel} ui */
 export function builder(s, { h, menu }) {
+  /** @param {Slot} id @param {string} title */
   const slot = (id, title) => {
     const name = s[id],
       group = familyOf(name) ?? off;
@@ -273,10 +325,11 @@ export function builder(s, { h, menu }) {
     ),
   ];
 }
+/** @param {State} s @param {string} key @param {string|number|number[]} v @returns {State} */
 export function update(s, key, v) {
   if (key === 'recipe') {
-    if (!Object.hasOwn(recipes, v)) return s;
-    const [a, b, resonator, effect] = recipes[v];
+    if (typeof v !== 'string' || !Object.hasOwn(recipes, v)) return s;
+    const [a, b, resonator, effect] = required(recipes[v]);
     return {
       ...s,
       ...defaults,
@@ -287,42 +340,47 @@ export function update(s, key, v) {
       ...(a === custom ? { exciter: 'bow', body: 'string.wave' } : {}),
     };
   }
-  if (key === 'familya' || key === 'familyb') return update(s, key.at(-1), families[v]?.[0] ?? off);
+  if (key === 'familya' || key === 'familyb') return update(s, key === 'familya' ? 'a' : 'b', families[String(v)]?.[0] ?? off);
   if (key === 'a' || key === 'b') {
-    for (let i = 0; i < 8; i++) s['dial' + ((key === 'a' ? 0 : 8) + i)] = 50;
+    for (let i = 0; i < 8; i++) s[`dial${(key === 'a' ? 0 : 8) + i}`] = 50;
     if (key === 'b' && s.b === off) s.blend = 40;
   }
   return { ...s, [key]: v };
 }
 
+/** @param {State} s @param {Panel} ui */
 export function panel(s, ui) {
+  /** @type {Slot[]} */
   const slots = s.b === off ? ['a'] : ['a', 'b'];
   const patches = slots.map((id) => layer(s, id).patch);
   const { h, slider } = ui;
+  /** @param {import("../../ui/lib/plain/index.js").DomChild[]} items */
   const knobs = (...items) => h('div', { class: 'knobs' }, ...items);
   const controls = patches
     .map((p, i) => {
-      const spec = specs[p.instrument?.id];
+      const spec = p.instrument && specs[p.instrument.id];
       const labels = spec ? spec.controls.map((c) => c.key) : operatorControls(p).map((c) => c.label);
-      const model = p.ops?.find((op) => globalThis.S88ModelShapes?.of(op));
-      const picture = model && globalThis.S88SurfacePictures.modelPic(model, p);
+      /** @type {{of(op:object):unknown}|undefined} */
+      const shapes = Reflect.get(globalThis, 'S88ModelShapes');
+      /** @type {{modelPic(op:object,patch:Patch):HTMLElement|null}} */
+      const pictures = Reflect.get(globalThis, 'S88SurfacePictures');
+      const model = p.ops?.find((op) => shapes?.of(op));
+      const picture = model && pictures.modelPic(model, p);
       if (!labels.length && !picture) return null;
       return h(
         'details',
         { class: 'native', open: i === 0 },
-        h('summary', null, slots[i].toUpperCase() + ' · ' + s[slots[i]]),
+        h('summary', null, required(slots[i]).toUpperCase() + ' · ' + s[required(slots[i])]),
         picture,
         knobs(
           ...labels.map((key, j) =>
-            slider('dial' + (8 * i + j), key.replaceAll('_', ' '), {
-              icon: spec?.controls[j]?.icon,
-              hue: spec?.controls[j]?.hue,
-            }),
+            slider('dial' + (8 * i + j), key.replaceAll('_', ' '), appearance(spec?.controls[j])),
           ),
         ),
       );
     })
-    .filter(Boolean);
+    .filter(item => !!item);
+  /** @param {string} type */
   const has = (type) => patches.some((p) => p.ops?.some((op) => op.type === type));
   const built = s.a === custom || s.b === custom;
   return [
@@ -346,15 +404,17 @@ export function panel(s, ui) {
     s.effect !== 'Off' && slider('mix', 'Insert mix'),
     !built && patches.some((p) => p.ops) && knobs(slider('attack', 'Attack'), slider('release', 'Release')),
     !!controls.length && h('p', null, 'Model controls are relative. 50 restores the original setting.'),
-  ].filter(Boolean);
+  ].filter(item => !!item);
 }
 
 // Signal path for preset layers. The lower trace uses the rendered stereo mix.
+/** @type {import("../contracts.js").Monitor<State>} */
 export function monitor(c, s, song, live, seconds, pcm, { label, box, disc, paper, accent, muted }) {
   if (s.a === custom && s.b === off && s.resonator === 'Native' && s.effect === 'Off') return false;
   const mint = '#70d7ae',
     ink = '#182522',
     dual = s.b !== off;
+  /** @param {number} x @param {number} y @param {number} endX @param {number} endY @param {string} color */
   const path = (x, y, endX, endY, color) => {
     c.beginPath();
     c.moveTo(x, y);
@@ -363,6 +423,7 @@ export function monitor(c, s, song, live, seconds, pcm, { label, box, disc, pape
     c.lineWidth = 3;
     c.stroke();
   };
+  /** @param {Slot} id @param {number} y @param {string} color @param {number} level */
   const input = (id, y, color, level) => {
     const name = s[id],
       index = id === 'a' ? 0 : song.tracks.length - 1;
@@ -370,8 +431,8 @@ export function monitor(c, s, song, live, seconds, pcm, { label, box, disc, pape
     path(226, y, 390, 186, level ? color : muted);
     box(26, y - 44, 203, 88, ink);
     box(26, y - 44, 4, 88, color);
-    label(44, y - 18, id.toUpperCase() + ' / ' + familyOf(name).toUpperCase(), color, 14);
-    label(44, y + 7, (name === custom ? names[s.body] : name).split(',')[0], paper, 16);
+    label(44, y - 18, id.toUpperCase() + ' / ' + required(familyOf(name)).toUpperCase(), color, 14);
+    label(44, y + 7, (name === custom ? names[s.body] : name).split(',')[0] ?? name, paper, 16);
     for (let k = 0; k < 13; k++) box(44 + k * 13, y + 18, 10, 9, key === 60 + k && level ? color : muted);
     disc(226, y, 7, color);
     if (level) disc(226, y, 4, ink);

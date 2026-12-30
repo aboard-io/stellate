@@ -1,15 +1,20 @@
 import { wave } from '../kits/publish-kit/index.mjs';
 
 // All examples go through the same engine, at the same rate, for listening and export.
+/** @typedef {import('./contracts.js').Stereo} Stereo */
+/** @typedef {import('../kits/composition-kit/index.js').Song} Song */
+/** @param {Pick<import('../kits/app-kit/index.js').Session<object>,'onClose'>} session @param {(peak:number)=>void} onLevel */
 export function audioSession(session, onLevel) {
   const worker = new Worker(new URL('./render.mjs', import.meta.url), { type: 'module' });
-  let serial = 0,
-    context,
-    playing,
-    output,
-    analyser,
-    frame,
-    level = 1;
+  /** @type {AudioContext} */
+  let context;
+  /** @type {AudioBufferSourceNode|null} */
+  let playing = null;
+  /** @type {GainNode} */
+  let output;
+  /** @type {AnalyserNode} */
+  let analyser;
+  let serial = 0, frame = 0, level = 1;
   const samples = new Float32Array(2048);
   let sources = 0;
   function meter() {
@@ -19,6 +24,7 @@ export function audioSession(session, onLevel) {
     onLevel(Math.min(1, peak));
     frame = requestAnimationFrame(meter);
   }
+  /** @param {AudioBufferSourceNode} source */
   function connect(source) {
     source.connect(output);
     if (++sources === 1) frame = requestAnimationFrame(meter);
@@ -29,27 +35,36 @@ export function audioSession(session, onLevel) {
       }
     };
   }
+  /** @param {number} percent */
   function volume(percent) {
     level = percent / 100;
     if (output) output.gain.setTargetAtTime(level, context.currentTime, 0.01);
   }
+  /** @type {Map<number,{resolve:(channels:Stereo)=>void; reject:(error:Error)=>void}>} */
   const pending = new Map();
+  /** @param {Error} error */
   function abort(error) {
     for (const task of pending.values()) task.reject(error);
     pending.clear();
   }
   worker.onerror = (e) => abort(new Error(e.message || 'Engine unavailable'));
-  worker.onmessage = ({ data: { id, error, channels } }) => {
+  /** @param {MessageEvent<import('./contracts.js').Reply>} event */
+  worker.onmessage = ({ data }) => {
+    const { id } = data;
     const task = pending.get(id);
+    if (!task) return;
     pending.delete(id);
-    if (error) task.reject(new Error(error));
-    else task.resolve(channels);
+    if ('error' in data) task.reject(new Error(data.error));
+    else task.resolve(data.channels);
   };
+  /** @param {Song} project @param {number} [key] @param {number} [velocity] @returns {Promise<Stereo>} */
   function render(project, key, velocity) {
     return new Promise((resolve, reject) => {
       const id = ++serial;
       pending.set(id, { resolve, reject });
-      worker.postMessage({ id, project, key, velocity });
+      /** @type {import('./contracts.js').Request} */
+      const request = { id, project, key, velocity };
+      worker.postMessage(request);
     });
   }
   function unlock() {
@@ -67,6 +82,7 @@ export function audioSession(session, onLevel) {
     playing?.stop();
     playing = null;
   }
+  /** @param {Stereo} channels */
   function play(channels, preview = false) {
     const buffer = context.createBuffer(2, channels[0].length, 48000);
     channels.forEach((channel, i) => buffer.copyToChannel(channel, i));
@@ -82,6 +98,7 @@ export function audioSession(session, onLevel) {
     return () => context.currentTime - start;
   }
   // Count-in and capture use the audio clock even when a frame is late.
+  /** @param {number} bpm */
   function count(bpm) {
     const beat = 60 / bpm,
       start = context.currentTime + 0.05;
@@ -115,6 +132,7 @@ export function audioSession(session, onLevel) {
     unlock,
     stop,
     count,
+    /** @param {Song} song */
     exportWave: async (song) => {
       const [left, right] = await render(song);
       return wave(left, 48000, right);
