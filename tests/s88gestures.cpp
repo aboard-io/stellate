@@ -380,12 +380,17 @@ int main() {
         off = 0; for (int i = 2; i < 22; ++i) off = std::max(off, std::fabs(loud(quiet.out, turn + i * .02, .02) - loud(e.out, turn + i * .02, .02)));
         check(off < 1, "and is blown as after a quiet last note, dB apart in any 20 ms", off);
         // another song put in while nothing plays: the hand is not where the last one left it. (The same song, edited: it is)
-        double from[2];
-        for (int i = 0; i < 2; ++i) {
+        double from[3];
+        for (int i = 0; i < 3; ++i) {
             const Player p { "GUITAR", DOBRO, 400, 2000, 1, 0, 0, 0, 0 }; Rig s(p); s.on(50); s.run(.3); s.off(50); s.run(.05);
-            (void)s.st.setSong(song(p, "", 1, "", i ? "K" : "H")); s.run(.05); s.on(62); s.run(64 / SR); from[i] = std::fabs(s.e().pitchNow(0, 62) - 62);
+            // Use the same edit/open flag as Commands.cpp. Opening even the
+            // identical document explicitly starts a new performance.
+            const auto text = song(p, "", 1, "", i == 1 ? "K" : "H");
+            check(i == 0 ? s.st.setSong(text, false, false) : s.st.setSong(text), "edit or open accepted", i);
+            s.run(.05); s.on(62); s.run(64 / SR); from[i] = std::fabs(s.e().pitchNow(0, 62) - 62);
         }
         check(from[1] < .01, "a new song's first note is not slid to from the old one's last, semitones off", from[1]);
+        check(from[2] < .01, "reopening the same song clears the hand, semitones off", from[2]);
         check(from[0] > 5, "but a song edited while it is played is the same hand's, semitones off", from[0]);
         // (nor by a string let go by STOP, slid along by a live hand; nor by a bow)
         for (const Player& p : { Player { "GUITAR", DOBRO, 400, 2000, 0 }, Player { "PHYS", 9, 400, 2000, 0, 60 } }) {
@@ -441,6 +446,77 @@ int main() {
             double d = 0; for (size_t i = 400; i < 1000; ++i) d = std::max(d, std::fabs(w[0][i] - w[1][i]));
             check(d < 1e-3, "a pull-off comes home alike wherever the song was started, semitones apart", d);
         }
+    }
+    // 19. Breath in a held pipe. Sample both shoulders of the modes, well clear of the
+    // harmonics themselves (a .2 s Hann has its first null 10 Hz out). Compare equal
+    // numbers of bins in the gaps. A stopped pipe has a gap at every even harmonic.
+    for (int wave : { 11, 13, 14 }) { // (the recorder keeps its own breath)
+        const auto& model = kind::defOf(OP_WIND)->models[wave];
+        const bool stopped = wave == 13;
+        const int key = wave == 11 ? 86 : 74;
+        const double hz = kind::Ctl{}.keyHz(key);
+        const auto play = [&](int velocity, uint32_t who = 0) {
+            alignas(16) float buf[kind::memLen] {};
+            alignas(16) unsigned char state[kind::stateBytes] {};
+            kind::Mem mem { buf, state };
+            Op o; o.type = OP_WIND; o.wave = wave; o.damp = o.cons = 50; o.breath = 30; o.snap = 0;
+            kind::Ctl c; c.op = &o; c.wave = wave; c.note = key; c.hz = c.key = c.keyHz(key);
+            c.pos = 102 / 127.f; c.posY = 64 / 127.f;
+            c.vel = velocity / 127.f; c.held = true; c.wide = true; c.seed = 7; c.n = 64;
+            if (who) { c.who = who; c.wide = false; o.env = { 55, 300, 100, 120 }; }
+            model.start(mem, c);
+            Sound x;
+            while (x.size() < 1.5 * SR) {
+                model.block(mem, c);
+                for (int j = 0; j < c.n; ++j) x.push_back(model.tick(mem, 0));
+                c.now += 64;
+            }
+            return x;
+        };
+        const auto breath = [&](int velocity) {
+            const Sound x = play(velocity);
+            double near = 0, gap = 0;
+            for (int frame = 0; frame < 5; ++frame) {
+                const auto power = [&](double h) {
+                    double a, phase;
+                    tone(x, .5 + .2 * frame, .2, hz * h, a, phase);
+                    return a * a;
+                };
+                for (int h = 1; h <= 5; h += stopped ? 2 : 1)
+                    for (double d : { -.18, -.14, -.10, .10, .14, .18 }) {
+                        near += power(h + d);
+                        gap += power(h + std::copysign((stopped ? 1 : .5) - std::fabs(d), d));
+                    }
+            }
+            const double contrast = 10 * std::log10(near / gap);
+            check(contrast > 4, (std::string(model.name) + " breath follows the pipe, dB above gaps").c_str(), contrast);
+            return 10 * std::log10(near + gap) - loud(x, .5, 1);
+        };
+        const double soft = breath(40), hard = breath(120);
+        check(soft - hard > 1, (std::string(model.name) + " blown harder has less breath per tone, dB").c_str(), soft - hard);
+        if (stopped) continue;
+        // Same soft key and noise stream, two gestures. Use the factory attack here.
+        // Compare absolute off-harmonic power in equal 80 ms windows, far enough
+        // away from the rising tone that its widening alone cannot pass for a puff.
+        const auto puff = [&](uint32_t who) {
+            const Sound x = play(40, who);
+            const auto noise = [&](double at) {
+                double sum = 0;
+                for (int h = 1; h <= 5; ++h)
+                    for (double d : { -.32, -.26, -.20, .20, .26, .32 }) {
+                        double a, phase;
+                        tone(x, at, .08, hz * (h + d), a, phase);
+                        sum += a * a;
+                    }
+                return sum;
+            };
+            double held = 0;
+            for (int i = 0; i < 10; ++i) held += noise(.6 + .08 * i);
+            return 10 * std::log10(noise(0) / (held / 10));
+        };
+        const double a = puff(7), b = puff(8);
+        check(a > 1 && b > 1, (std::string(model.name) + " starts with a puff, dB over held air").c_str(), std::min(a, b));
+        check(std::fabs(a - b) > .5, (std::string(model.name) + " two puffs differ, dB").c_str(), std::fabs(a - b));
     }
     std::printf(failures ? "%d failed\n" : "gestures: all passed\n", failures);
     return failures != 0;

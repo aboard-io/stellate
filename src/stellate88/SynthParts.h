@@ -550,7 +550,7 @@ struct DdspExciter : Exciter {
     static int physIdFor(double coreVal, double progVal) {
         const int c = std::clamp(int(std::lround(coreVal)), 0, 11);
         const int p = int(std::lround(progVal));
-        return (c == 0 && p >= 128 && p <= 191) ? (p - 128) : -1;
+        return (c == 0 && p >= 128 && p <= 202) ? (p - 128) : -1;
     }
     static bool learned(int core, int program) {
         return core == 0 && physIdFor(core, program) < 0;
@@ -1182,8 +1182,8 @@ struct DdspExciter : Exciter {
     double sourceWork() const override { return 0; }
     int params(Param* p) override {
         int i = 0;
-        p[i++] = { "program", "", 0, 191, &program };
-        p[i++] = { "morphTarget", "", 0, 191, &morphTarget };
+        p[i++] = { "program", "", 0, 202, &program };
+        p[i++] = { "morphTarget", "", 0, 202, &morphTarget };
         p[i++] = { "morph", "", 0, 1, &morph };
         p[i++] = { "bright", "", 0, 1, &bright };
         p[i++] = { "breath", "", 0, 1, &breath };

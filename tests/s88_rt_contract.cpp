@@ -12,6 +12,8 @@
 #define S88_TEST_RT_ALLOC_GUARD_IMPL
 #include "s88_test_kit.h"
 #include "../src/stellate88/Studio.h"
+#include "../src/stellate88/OfflineRender.h"
+#include "../src/stellate88/AcousticModels.h"
 #include "../src/stellate88/PluginBlock.h"
 #include "../src/stellate88/Insert.h"
 #include "../src/stellate88/Filter.h"
@@ -1100,6 +1102,13 @@ static void testClapHostRt(Suite& t) {
             }
         }
         const float g = float(s->gain.load(std::memory_order_relaxed));
+        if (proc->out_events && proc->out_events->try_push) {
+            clap_event_param_value_t touch {};
+            touch.header = { sizeof(touch), 0, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_PARAM_VALUE, 0 };
+            touch.param_id = 100;
+            touch.value = g;
+            proc->out_events->try_push(proc->out_events, &touch.header);
+        }
         if (proc->audio_inputs && proc->audio_outputs && proc->audio_inputs_count > 0 && proc->audio_outputs_count > 0) {
             for (uint32_t c = 0; c < 2; ++c) {
                 const float* in = proc->audio_inputs[0].data32[c];
@@ -1158,6 +1167,9 @@ static void testClapHostRt(Suite& t) {
     checkRender(t, "CLAP host final param delivery + slicing", [&] {
         inst->process(inPtrs, 2, outPtrs, 2, 193, midi, 5);
     });
+    uint32_t touched = 0;
+    t.check(inst->popTouch(touched) && touched == 100 && !inst->popTouch(touched),
+            "CLAP native parameter output reaches Learn once");
     t.check(state.chunkOk.load(), "CLAP host sliced every block to <= maxBlock");
     t.check(state.orderOk.load(), "CLAP host delivered events sorted in time");
     t.check(state.midiEvents.load() == 201 * 5, "CLAP host delivered every MIDI event across slices");
@@ -1165,10 +1177,130 @@ static void testClapHostRt(Suite& t) {
             "CLAP host applied lock-free parameter updates on audio thread");
 }
 
+static void testBrush(Suite& t) {
+    built::Registry pools;
+    Song song;
+    pools.provision(song, 48000, 0);
+    auto& bridge = port::physBridge();
+    port::PhysSlot slot;
+    port::PhysParams p;
+    p.id = 35;
+    p.p1 = 58.f/127; p.p2 = 82.f/127; p.p3 = .62f;
+    p.p4 = .32f; p.p5 = .52f; p.p6 = .34f;
+    acoustic::AcousticDrumVoice old;
+    using Clock = std::chrono::steady_clock;
+    double sum = 0;
+    for (int rate : {48000, 192000}) {
+        p.sr = rate;
+        double us = 0;
+        checkRender(t, "first brush block", [&] {
+            auto start = Clock::now();
+            bridge.start(slot,p);
+            for (int i=0; i<128; ++i) sum += bridge.tick(slot);
+            us = std::chrono::duration<double,std::micro>(Clock::now()-start).count();
+        });
+        t.check(us < 128e6/rate, "first strike within one 128-frame block");
+        auto measure = [&](bool before) {
+            auto start = Clock::now();
+            for (int j=0; j<8; ++j) {
+                p.p1 = j%2 ? .85f : .05f;
+                if (before) old.start(p);
+                else bridge.start(slot,p);
+                for (int i=0; i<rate/4; ++i) sum += before ? old.tick() : bridge.tick(slot);
+            }
+            return std::chrono::duration<double,std::milli>(Clock::now()-start).count()/8;
+        };
+        double a[5], b[5];
+        for (int i=0; i<5; ++i) { a[i]=measure(true); b[i]=measure(false); }
+        std::sort(a,a+5);
+        std::sort(b,b+5);
+        std::printf("brush %d Hz first %.1f / %.1f us, 250 ms old %.3f new %.3f ms\n",
+                    rate, us, 128e6/rate, a[2], b[2]);
+        t.check(b[2] <= a[2]*4/3 && std::isfinite(sum) && sum != 0, "brush cost within one third");
+        // Charge both tails until the bridge gives the slot back.
+        p.p1 = 58.f/127;
+        auto complete = [&](bool before) {
+            const auto start = Clock::now();
+            if (before) old.start(p);
+            else bridge.start(slot,p);
+            int n = 0;
+            while (n < rate*5 && !(before ? old.done : bridge.done(slot))) {
+                sum += before ? old.tick() : bridge.tick(slot);
+                ++n;
+            }
+            const double ms = std::chrono::duration<double,std::milli>(Clock::now()-start).count();
+            t.check(n > rate/4 && n < rate*5, "complete audible brush decay");
+            return ms;
+        };
+        for (int i=0; i<5; ++i) { a[i]=complete(true); b[i]=complete(false); }
+        std::sort(a,a+5);
+        std::sort(b,b+5);
+        std::printf("complete brush %d Hz old %.3f new %.3f ms\n", rate, a[2], b[2]);
+        t.check(b[2] <= a[2]*4/3 && std::isfinite(sum), "complete strike cost within one third");
+    }
+    for (int id : {35,64,65,66,67,68,69,70,71,72,73,74}) {
+        p.id = id;
+        p.sr = 48000;
+        bridge.start(slot,p);
+        port::PhysSlot high;
+        p.sr = 192000;
+        bridge.start(high,p);
+        bool match = true;
+        for (int i=0; i<12000; ++i) {
+            const float y = bridge.tick(slot);
+            match &= y == bridge.tick(high) && std::fpclassify(y) != FP_SUBNORMAL;
+            for (int j=0; j<3; ++j) bridge.tick(high);
+        }
+        t.check(match, "head agrees on the 48 and 192 kHz sample grid");
+    }
+}
+
+static void testExport(Suite& t) {
+    Studio live;
+    live.prepare(48000,128);
+    const std::string doc = R"({"v":3,"bpm":120,"master":80,"tracks":[{"mode":0,"level":80,"patch":{"algo":11,"level":90,"ops":[{"type":"OSC","level":90,"env":{"a":0,"d":100,"s":100,"r":0}}]},
+        "patterns":[{"len":16,"notes":[{"s":0,"n":64,"l":8,"v":100}]}]}],
+        "scenes":[{"id":"s1","pats":[0]}],"sections":[{"scene":"s1","bars":1}]})";
+    t.check(live.setSong(doc), "live song");
+    live.command({Command::Play});
+    std::atomic<int> blocks {0};
+    std::atomic<bool> stop {false};
+    std::thread device([&] {
+        float l[256], r[256];
+        float* io[] = {l,r};
+        while (!stop.load()) {
+            renderPluginBlocks(io,2,0,nullptr,256,nullptr,128,nullptr,0,[&](const PluginBlock& b) {
+                live.engine().process(b.left,b.right,nullptr,b.size);
+                ++blocks;
+            });
+        }
+    });
+    while (blocks.load() < 4) std::this_thread::yield();
+    auto offline = std::make_unique<OfflineRender>();
+    if (t.check(offline->open(live,96000), "clone playing document")) {
+        const int start = blocks.load();
+        int count = 0;
+        double mix = 0, stem = 0;
+        offline->render(offline->frames(),0,true,[&](int, float l, float r, auto channel) {
+            ++count;
+            mix += l*l+r*r;
+            stem += std::fabs(channel(0));
+        });
+        t.check(blocks.load() > start, "device progressed during export");
+        std::printf("export %d frames at %.0f Hz, mix %.2f stem %.2f\n", count, offline->rate(), mix, stem);
+        t.check(count == 192000 && offline->rate() == 96000 && mix > 0 && stem > 0, "96 kHz two-second mix and stem");
+    }
+    stop.store(true);
+    device.join();
+    t.check(live.engine().status().playing && live.engine().sampleRate() == 48000, "live transport and rate preserved");
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     Suite suite("s88rtcontract");
+    suite.add("brush-first", testBrush);
+    suite.add("export-playing", testExport);
     suite.add("guard", testGuard);
     suite.add("long-word", testLongWord);
     suite.add("zero-audio-thread-allocations", testZeroAudioThreadAllocations);

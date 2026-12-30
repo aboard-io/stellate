@@ -593,6 +593,7 @@ int Engine::pdcMost(const Song& S) const {
     int most = 0;
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         const Track& tr = S.tracks[size_t(t)];
+        if (tr.hosted && tr.hosted->live) return PDC_CAP - 1;
         int pads = 0, own = tr.netLate;
         const auto kit = [&](const std::vector<Patch>& k) { for (const Patch& p : k) { int late = 0; for (const InsertSlot& s : p.strip.inserts) if (s.type != INS_OFF) late += insertMostLate(s, S, sr); pads = std::max(pads, late); } };
         kit(tr.kit);

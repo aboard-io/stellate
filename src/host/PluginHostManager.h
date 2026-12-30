@@ -52,6 +52,7 @@ public:
     float getParam(uint32_t id) const override;
     bool getState(std::vector<uint8_t>& out) const override;
     bool setState(const std::vector<uint8_t>& data) override;
+    bool popTouch(uint32_t& id) override;
     bool hasEditor() const override { return editorAvailable.load(std::memory_order_acquire); }
     bool openEditor() override;
     void closeEditor() override;
@@ -73,12 +74,9 @@ private:
     std::string workerPath;
     PluginSlotSpec info;
     int pid = -1;
-    int listenFd = -1;
     int clientFd = -1;
     int reqWriteFd = -1;
     int doneReadFd = -1;
-    std::string sockPath;
-    std::string shmName;
     int shmFd = -1;
     ShmAudioBlock* shm = nullptr;
     std::atomic<double> preparedSr { 48000.0 };
@@ -122,6 +120,10 @@ public:
                                                const PluginSlotSpec& spec,
                                                double sampleRate, int maxBlock,
                                                std::string* errorOut = nullptr);
+    // New snapshot, same worker when possible. No writes to published spec strings.
+    std::shared_ptr<ExternalHostSlot> resolve(const std::string& id, const PluginSlotSpec& spec,
+                                              double sr, int block);
+    std::vector<Json> events();
     void removeSlot(const std::string& slotId);
     std::shared_ptr<ExternalHostSlot> slot(const std::string& slotId) const;
     std::vector<std::pair<std::string, std::shared_ptr<ExternalHostSlot>>> allSlots() const;
@@ -149,6 +151,7 @@ private:
     mutable std::mutex mu;
     std::vector<PluginRegistryEntry> registry;
     std::map<std::string, std::shared_ptr<ExternalHostSlot>> slots;
+    std::map<std::string, std::weak_ptr<ExternalPluginInstance>> notified;
     IoMatrixConfig io = IoMatrixConfig::defaultConfig();
     struct JuceHostImpl;
     std::unique_ptr<JuceHostImpl> juceImpl;

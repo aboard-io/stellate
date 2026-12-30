@@ -7,7 +7,7 @@
     "page": "https://theremin.music.uiowa.edu/MIS.html",
     "doi": "unknown",
     "license": "“may be downloaded and used for any projects, without restrictions”",
-    "licenseAt": "MIS.html, local _tools/pages/MIS.html (see also drums/README.txt)",
+    "licenseAt": "MIS.html, local _tools/pages/MIS.html (see also drums/README.txt), strings/README.txt (MIS terms), winds-iowa/README.txt (same collection)",
     "verdict": "open",
     "folders": [
       "drums/cymbals-iowa",
@@ -37,7 +37,9 @@
     "note": "Multiple sessions. Piano 2001, classical guitar 2011, percussion 2013. Use dynamics for levels. Single-note cuts can be processed.",
     "bytes": 7507664185,
     "files": 2538,
-    "terms_read": true
+    "terms_read": true,
+    "touchEvidence": "tools/listen/open/inputs.tsv",
+    "gestureEvidence": "tools/listen/open/sessions.tsv"
   },
   {
     "id": "vcsl",
@@ -106,7 +108,9 @@
     "note": "Readme.txt §2 “You are permitted to use these samples for ANY purpose.”",
     "bytes": 935939332,
     "files": 825,
-    "terms_read": true
+    "terms_read": true,
+    "touchEvidence": "tools/listen/open/inputs.tsv",
+    "gestureEvidence": "tools/listen/open/sessions.tsv"
   },
   {
     "id": "tiny",
@@ -126,7 +130,9 @@
     "note": "See uses for the measured subset. Inventory covers local holdings.",
     "bytes": 1415765678,
     "files": 2334,
-    "terms_read": true
+    "terms_read": true,
+    "touchEvidence": "tools/listen/open/inputs.tsv",
+    "gestureEvidence": "tools/listen/open/sessions.tsv"
   },
   {
     "id": "fluid",
@@ -545,14 +551,17 @@
     "page": "https://github.com/freepats/world-percussion",
     "doi": "unknown",
     "license": "CC0 1.0",
-    "licenseAt": "FreePats archive readme in listed folder, family README.txt",
+    "licenseAt": "FreePats archive readme in listed folder, family README.txt, open-sfz/freepats__world-percussion/files/README.txt and LICENSE.txt",
     "verdict": "open",
     "folders": [
-      "drums/worldpercussion-freepats"
+      "drums/worldpercussion-freepats",
+      "open-sfz/freepats__world-percussion"
     ],
-    "note": "See uses for the measured subset. Inventory covers local holdings. Local holding only. No fit attributed.",
+    "note": "Touch cross-check uses the open-sfz copy of the VCSL congas edited by FreePats. See the separate input hashes.",
     "bytes": 7677225,
-    "files": 196
+    "files": 196,
+    "touchEvidence": "tools/listen/open/inputs.tsv",
+    "terms_read": true
   },
   {
     "id": "yr",
@@ -1860,7 +1869,7 @@
     "folders": [
       "../../Library/Caches/Stellate/Philharmonia"
     ],
-    "note": "Owner approval, 29 December 2026. Commercial use allowed. Do not pass on recordings as samples or in a sampler instrument.",
+    "note": "Owner approval, 29 December 2026. Commercial use allowed. Do not pass on recordings as samples or in a sampler instrument. Firm viola, both guitar profiles and both cello profiles retain this source in GestureFit.h. The open cello medians were measured and declined after blind listening.",
     "bytes": 262179775,
     "files": 20,
     "terms_read": true
@@ -2417,15 +2426,16 @@
     "page": "https://zenodo.org/records/20849469",
     "doi": "10.5281/zenodo.20849469",
     "license": "CC BY 4.0",
-    "licenseAt": "Zenodo record and SOURCE.json",
+    "licenseAt": "open-more/choralebricks/SOURCE.json and Zenodo record",
     "verdict": "open",
     "folders": [
       "open-more/choralebricks"
     ],
     "files": 120,
     "bytes": 215226270,
-    "note": "Alignments and solo stems for repeated attacks, English horn and section timing.",
-    "terms_read": true
+    "note": "Alignments and solo stems for repeated attacks, English horn and section timing. The touch comparison pools same-pitch residuals per performer. Changing-pitch lines have no matching engine run.",
+    "terms_read": true,
+    "touchEvidence": "tools/listen/open/inputs.tsv"
   },
   {
     "id": "bear",
@@ -2547,7 +2557,9 @@
     ],
     "note": "Roundwound electric bass single notes across dynamics and round-robins used in rejected slap and pop experiments. Terms read in files/LICENSE (CC0 1.0 Universal) and files/readme.txt (Copyright 2014 Karoryfer Lecolds, royalty-free commercial/non-commercial use; GitHub mirror 2022). Inventory covers local holdings.",
     "bytes": 190765200,
-    "files": 389
+    "files": 389,
+    "touchEvidence": "tools/listen/open/inputs.tsv",
+    "terms_read": true
   },
   {
     "id": "hungarian-zither",

@@ -25,7 +25,6 @@ namespace fs = std::filesystem;
 namespace s88::host {
 
 namespace {
-std::atomic<uint64_t> gNextSandboxId { 1 };
 
 std::string slurpFile(const std::string& path) {
     std::ifstream in(path);
@@ -227,8 +226,7 @@ void SandboxClientInstance::killHungWorker() {
         pid = -1;
     }
     if (clientFd >= 0) { ::close(clientFd); clientFd = -1; }
-    if (reqWriteFd >= 0) { ::close(reqWriteFd); reqWriteFd = -1; }
-    if (doneReadFd >= 0) { ::close(doneReadFd); doneReadFd = -1; }
+    // The render in flight still owns the doorbells. Close them at teardown.
     killRequested.store(false, std::memory_order_release);
     state.store(PluginState::Crashed, std::memory_order_release);
     latency.store(0, std::memory_order_release);
@@ -250,10 +248,6 @@ void SandboxClientInstance::teardown() {
         ::close(clientFd);
         clientFd = -1;
     }
-    if (listenFd >= 0) {
-        ::close(listenFd);
-        listenFd = -1;
-    }
     if (reqWriteFd >= 0) { ::close(reqWriteFd); reqWriteFd = -1; }
     if (doneReadFd >= 0) { ::close(doneReadFd); doneReadFd = -1; }
     if (pid > 0) {
@@ -269,14 +263,9 @@ void SandboxClientInstance::teardown() {
             pid = -1;
         }
     }
-    if (!sockPath.empty()) {
-        ::unlink(sockPath.c_str());
-        sockPath.clear();
-    }
-    closeShm(shm, shmFd, shmName, true);
+    closeShm(shm, shmFd, true);
     shm = nullptr;
     shmFd = -1;
-    shmName.clear();
     lastSentJob.store(0, std::memory_order_release);
     missCount.store(0, std::memory_order_release);
     killRequested.store(false, std::memory_order_release);
@@ -288,8 +277,7 @@ void SandboxClientInstance::markCrashed(const std::string& reason) {
     info.state = PluginState::Crashed;
     info.lastError = reason;
     if (clientFd >= 0) { ::close(clientFd); clientFd = -1; }
-    if (reqWriteFd >= 0) { ::close(reqWriteFd); reqWriteFd = -1; }
-    if (doneReadFd >= 0) { ::close(doneReadFd); doneReadFd = -1; }
+    // The render in flight still owns the doorbells. Close them at teardown.
     if (pid > 0) {
         int st = 0;
         const pid_t r = ::waitpid(pid, &st, WNOHANG);
@@ -320,38 +308,25 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
         if (errorOut) *errorOut = info.lastError;
         return false;
     }
-    const uint64_t uid = gNextSandboxId.fetch_add(1);
-    shmName = makeShortShmName(uid);
-    shm = createShm(shmName, shmFd);
+    shm = createShm(shmFd);
     if (!shm) {
         info.lastError = "Failed to allocate POSIX shared memory";
         state.store(PluginState::Crashed, std::memory_order_release);
         if (errorOut) *errorOut = info.lastError;
         return false;
     }
-    sockPath = "/tmp/s88p_" + std::to_string(uint32_t(::getpid())) + "_" + std::to_string(uid) + ".sock";
-    ::unlink(sockPath.c_str());
-
-    listenFd = ::socket(AF_UNIX, SOCK_STREAM, 0);
-    if (listenFd < 0) {
-        info.lastError = "Failed to create AF_UNIX socket";
-        state.store(PluginState::Crashed, std::memory_order_release);
-        if (errorOut) *errorOut = info.lastError;
+    int control[2];
+    if (::socketpair(AF_UNIX, SOCK_STREAM, 0, control) != 0) {
+        if (errorOut) *errorOut = "Failed to create worker control pair";
         return false;
     }
-    sockaddr_un addr {};
-    addr.sun_family = AF_UNIX;
-    std::strncpy(addr.sun_path, sockPath.c_str(), sizeof(addr.sun_path) - 1);
-    if (::bind(listenFd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0 || ::listen(listenFd, 1) != 0) {
-        info.lastError = "Failed to bind/listen AF_UNIX socket";
-        state.store(PluginState::Crashed, std::memory_order_release);
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-
+    clientFd = control[0];
+    disableSigPipe(clientFd);
+    const std::string controlArg = std::to_string(control[1]);
     int reqPipe[2] = { -1, -1 };
     int donePipe[2] = { -1, -1 };
     if (::socketpair(AF_UNIX, SOCK_STREAM, 0, reqPipe) != 0 || ::socketpair(AF_UNIX, SOCK_STREAM, 0, donePipe) != 0) {
+        ::close(control[1]);
         if (reqPipe[0] >= 0) { ::close(reqPipe[0]); ::close(reqPipe[1]); }
         if (donePipe[0] >= 0) { ::close(donePipe[0]); ::close(donePipe[1]); }
         info.lastError = "Failed to create RT doorbell sockets";
@@ -365,8 +340,11 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
     const std::string reqArg = std::to_string(reqPipe[0]);
     const std::string doneArg = std::to_string(donePipe[1]);
 
+    for (int fd : {clientFd, control[1], reqPipe[0], reqPipe[1], donePipe[0], donePipe[1]})
+        ::fcntl(fd, F_SETFD, FD_CLOEXEC);
     const pid_t child = ::fork();
     if (child < 0) {
+        ::close(control[1]);
         ::close(reqPipe[0]); ::close(reqPipe[1]);
         ::close(donePipe[0]); ::close(donePipe[1]);
         info.lastError = "fork() failed for plugin worker";
@@ -375,12 +353,13 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
         return false;
     }
     if (child == 0) {
-        ::close(listenFd);
+        for (int fd : {control[1], reqPipe[0], donePipe[1], shmFd})
+            ::fcntl(fd, F_SETFD, 0);
         ::close(reqPipe[1]);
         ::close(donePipe[0]);
         const char* argv[] = {
             workerPath.c_str(),
-            "--socket", sockPath.c_str(),
+            "--control-fd", controlArg.c_str(),
             "--req-fd", reqArg.c_str(),
             "--done-fd", doneArg.c_str(),
             nullptr
@@ -389,6 +368,7 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
         ::_exit(127);
     }
     pid = int(child);
+    ::close(control[1]);
     ::close(reqPipe[0]);
     ::close(donePipe[1]);
     reqWriteFd = reqPipe[1];
@@ -396,33 +376,15 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
     setNonBlocking(reqWriteFd);
     setNonBlocking(doneReadFd);
 
-    // Wait up to 3 seconds for worker to connect.
-    fd_set rfds;
-    FD_ZERO(&rfds);
-    FD_SET(listenFd, &rfds);
-    timeval tv { 3, 0 };
-    if (::select(listenFd + 1, &rfds, nullptr, nullptr, &tv) <= 0) {
-        info.lastError = "Plugin worker timed out connecting";
-        state.store(PluginState::Crashed, std::memory_order_release);
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-    clientFd = ::accept(listenFd, nullptr, nullptr);
-    ::close(listenFd);
-    listenFd = -1;
-    if (clientFd < 0) {
-        info.lastError = "Failed to accept plugin worker connection";
-        state.store(PluginState::Crashed, std::memory_order_release);
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-    disableSigPipe(clientFd);
-
+    const timeval timeout {3, 0};
+    ::setsockopt(clientFd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+    ::setsockopt(clientFd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
     SandboxHeader ack {};
     std::vector<uint8_t> resp;
     Json hello = Json::object();
-    hello.set("shm", shmName);
-    if (!sendAndWait(SandboxMsgType::Hello, hello.dump(), ack, resp) || ack.type != uint32_t(SandboxMsgType::HelloAck)) {
+    hello.set("shmFd", shmFd);
+    if (!sendAndWait(SandboxMsgType::Hello, hello.dump(), ack, resp) || ack.type != uint32_t(SandboxMsgType::HelloAck) ||
+        !Json::parse(std::string(resp.begin(), resp.end()))["ok"].integer()) {
         markCrashed("Hello handshake failed");
         if (errorOut) *errorOut = info.lastError;
         return false;
@@ -759,6 +721,12 @@ bool SandboxClientInstance::setState(const std::vector<uint8_t>& data) {
     return !resp.empty() && resp[0] != 0;
 }
 
+bool SandboxClientInstance::popTouch(uint32_t& id) {
+    const uint64_t event = shm ? shm->touch.exchange(0) : 0;
+    id = uint32_t(event);
+    return event != 0;
+}
+
 bool SandboxClientInstance::openEditor() {
     std::lock_guard<std::mutex> lock(ipcMu);
     if (state.load(std::memory_order_acquire) != PluginState::Live) return false;
@@ -1031,6 +999,8 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
         s->spec.lastError = "Plugin is blacklisted";
         s->crashed.store(true, std::memory_order_release);
         if (errorOut) *errorOut = s->spec.lastError;
+        std::lock_guard<std::mutex> lock(mu);
+        slots[slotId] = s;
         return s;
     }
 
@@ -1081,8 +1051,76 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
     return s;
 }
 
+namespace {
+void controls(ExternalPluginInstance& live, const PluginSlotSpec& spec, const PluginSlotSpec* old) {
+    for (const auto& kv : spec.params)
+        if (!old || std::find(old->params.begin(), old->params.end(), kv) == old->params.end())
+            live.setParam(kv.first, kv.second);
+    for (size_t i = 0; i < spec.macros.size(); ++i) {
+        const auto& binding = spec.macroMap[i];
+        if (!binding.bound) continue;
+        if (old) {
+            const auto& prev = old->macroMap[i];
+            if (prev.bound && prev.paramId == binding.paramId && prev.lo == binding.lo &&
+                prev.hi == binding.hi && old->macros[i] == spec.macros[i]) continue;
+        }
+        live.setParam(binding.paramId, binding.lo + spec.macros[i] * (binding.hi - binding.lo));
+    }
+}
+}
+
+std::shared_ptr<ExternalHostSlot> PluginHostManager::resolve(const std::string& id,
+        const PluginSlotSpec& spec, double sr, int block) {
+    auto old = slot(id);
+    if (!old || old->spec.pluginId != spec.pluginId || old->spec.format != spec.format ||
+        old->spec.bundlePath != spec.bundlePath || old->spec.stateRef != spec.stateRef) {
+        auto next = loadSlot(id, spec, sr, block);
+        if (next->live && spec.stateBlob.empty()) controls(*next->live, spec, nullptr);
+        return next;
+    }
+    auto next = std::make_shared<ExternalHostSlot>();
+    next->spec = spec;
+    next->live = old->live;
+    next->crashed.store(old->crashed.load());
+    next->reportedLatency.store(old->reportedLatency.load());
+    if (next->live && next->live->health() == PluginState::Live)
+        controls(*next->live, spec, &old->spec);
+    std::lock_guard<std::mutex> lock(mu);
+    slots[id] = next;
+    return next;
+}
+
+// Control thread only. A crash remains reportable after the worker has been reaped.
+std::vector<Json> PluginHostManager::events() {
+    std::vector<Json> out;
+    for (const auto& kv : allSlots()) {
+        const auto& s = *kv.second;
+        Json ev = Json::object();
+        if (s.crashed.load() || (s.live && s.live->health() == PluginState::Crashed)) {
+            auto it = notified.find(kv.first);
+            if (it != notified.end() && it->second.lock() == s.live) continue;
+            notified[kv.first] = s.live;
+            ev.set("type", "crashed");
+            ev.set("state", "Crashed");
+            ev.set("error", s.live ? s.live->spec().lastError : s.spec.lastError);
+        } else {
+            notified.erase(kv.first);
+            uint32_t id;
+            if (!s.live || !s.live->popTouch(id)) continue;
+            ev.set("type", "paramTouched");
+            ev.set("paramId", double(id));
+            for (const auto& param : s.live->parameters())
+                if (param.id == id) { ev.set("name", param.name); break; }
+        }
+        ev.set("slotId", kv.first);
+        out.push_back(std::move(ev));
+    }
+    return out;
+}
+
 void PluginHostManager::removeSlot(const std::string& slotId) {
     std::lock_guard<std::mutex> lock(mu);
+    notified.erase(slotId);
     slots.erase(slotId);
 }
 
@@ -1108,7 +1146,6 @@ void PluginHostManager::reapHungWorkers() {
             }
             s->crashed.store(true, std::memory_order_release);
             s->reportedLatency.store(0, std::memory_order_release);
-            s->spec.state = PluginState::Crashed;
         }
     }
 #endif
@@ -1120,7 +1157,15 @@ bool PluginHostManager::reloadSlot(const std::string& slotId, std::string* error
         if (errorOut) *errorOut = "Unknown plugin slot: " + slotId;
         return false;
     }
+    // getState also returns the last successful capture after a crash. Do not
+    // overwrite that editor state with the older blob from the song.
+    std::vector<uint8_t> latest;
+    if (s->live && s->live->getState(latest) && !latest.empty()) s->spec.stateBlob = std::move(latest);
     const bool ok = s->reload();
+    if (ok) {
+        notified.erase(slotId);
+        if (s->spec.stateBlob.empty()) controls(*s->live, s->spec, nullptr);
+    }
     if (!ok && errorOut) *errorOut = s->spec.lastError.empty() ? "Reload failed" : s->spec.lastError;
     return ok;
 }

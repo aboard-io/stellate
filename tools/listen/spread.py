@@ -194,10 +194,10 @@ def coming(x):
     return [e[int(t * SR)] - e.max() for t in COMES] if len(e) >= int(.31 * SR) else None
 
 
-def own_way(x, f):
+def own_way(x, f, *, convolve=np.convolve):
     """the note's body alone, on its own pitch: each partial's level, the part that moves within half a second (sd) and the rest (range), dB, low, middle and high partials"""
     if len(x) < SR: return None
-    e = np.convolve(x ** 2, np.ones(int(.1 * SR)) / int(.1 * SR), 'same'); off = np.flatnonzero(e <= e.max() * 10 ** -.9); top = int(np.argmax(e))
+    e = convolve(x ** 2, np.ones(int(.1 * SR)) / int(.1 * SR), 'same'); off = np.flatnonzero(e <= e.max() * 10 ** -.9); top = int(np.argmax(e))
     a = max(off[off < top], default=0); b = min(off[off > top], default=len(x)); x = x[a + int(.15 * (b - a)):b - int(.12 * (b - a))]
     if len(x) < SR: return None
     P = np.abs(np.fft.rfft(x * np.hanning(len(x)), 4 * len(x))); at = lambda h: P[min(len(P) - 1, int(round(h * 4 * len(x) / SR)))]

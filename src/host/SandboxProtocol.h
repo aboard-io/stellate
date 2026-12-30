@@ -37,7 +37,7 @@ namespace s88::host {
 
 constexpr uint32_t kSandboxMagic = 0x53383850u; // "S88P"
 constexpr uint32_t kShmMagic = 0x5338384Du;     // "S88M"
-constexpr uint32_t kSandboxVersion = 2u;
+constexpr uint32_t kSandboxVersion = 3u;
 constexpr uint32_t kShmMaxChannels = 4u;
 constexpr uint32_t kShmMaxFrames = 4096u;
 constexpr uint32_t kShmMaxMidi = 256u;
@@ -100,7 +100,8 @@ struct ShmAudioBlock {
     uint32_t paramCount = 0;
     uint32_t hasSidechain = 0;
     uint32_t nonRealtime = 0;
-    uint32_t cmd = 0; // 0=Idle, 1=Process, 2=Reset, 3=Shutdown
+    std::atomic<uint32_t> cmd { 0 }; // 0=Idle, 1=Process, 2=Reset, 3=Shutdown
+    std::atomic<uint64_t> touch { 0 }; // high bit present, low 32 bits stable parameter ID
     std::atomic<uint32_t> latencySamples { 0 };
     std::atomic<uint32_t> state { 0 }; // 0=Idle, 1=HostReady, 2=WorkerDone, 3=Error
     std::atomic<uint64_t> jobSeq { 0 };
@@ -295,30 +296,29 @@ inline bool recvMsg(int fd, SandboxHeader& outHeader, std::vector<uint8_t>& outP
     return true;
 }
 
-inline std::string makeShortShmName(uint64_t seq) {
-    // Keep strictly under macOS PSHMNAMLEN (31 chars including leading slash).
-    return "/s88p_" + std::to_string(uint32_t(::getpid() % 100000)) + "_" + std::to_string(uint32_t(seq % 100000));
-}
-
-inline ShmAudioBlock* createShm(const std::string& name, int& outFd) {
-    ::shm_unlink(name.c_str());
-    outFd = ::shm_open(name.c_str(), O_CREAT | O_RDWR, 0600);
+// Private mapping inherited by exactly one worker. No globally named object
+// to collide on pid reuse, and no rendezvous path to clean up on a crash.
+inline ShmAudioBlock* createShm(int& outFd) {
+    const char* tmp = std::getenv("TMPDIR");
+    std::string path = std::string(tmp && *tmp ? tmp : "/tmp") + "/s88-XXXXXX";
+    outFd = ::mkstemp(path.data());
+    if (outFd >= 0) {
+        ::unlink(path.c_str());
+        ::fcntl(outFd, F_SETFD, FD_CLOEXEC);
+    }
     if (outFd < 0) return nullptr;
     if (::ftruncate(outFd, off_t(sizeof(ShmAudioBlock))) != 0) {
         ::close(outFd);
-        ::shm_unlink(name.c_str());
         outFd = -1;
         return nullptr;
     }
     void* ptr = ::mmap(nullptr, sizeof(ShmAudioBlock), PROT_READ | PROT_WRITE, MAP_SHARED, outFd, 0);
     if (ptr == MAP_FAILED) {
         ::close(outFd);
-        ::shm_unlink(name.c_str());
         outFd = -1;
         return nullptr;
     }
-    auto* blk = static_cast<ShmAudioBlock*>(ptr);
-    std::memset(blk, 0, sizeof(ShmAudioBlock));
+    auto* blk = new (ptr) ShmAudioBlock {};
     blk->magic = kShmMagic;
     blk->version = kSandboxVersion;
     blk->maxChannels = kShmMaxChannels;
@@ -335,8 +335,7 @@ inline ShmAudioBlock* createShm(const std::string& name, int& outFd) {
     return blk;
 }
 
-inline ShmAudioBlock* openShm(const std::string& name, int& outFd) {
-    outFd = ::shm_open(name.c_str(), O_RDWR, 0600);
+inline ShmAudioBlock* openShm(int& outFd) {
     if (outFd < 0) return nullptr;
     void* ptr = ::mmap(nullptr, sizeof(ShmAudioBlock), PROT_READ | PROT_WRITE, MAP_SHARED, outFd, 0);
     if (ptr == MAP_FAILED) {
@@ -354,16 +353,16 @@ inline ShmAudioBlock* openShm(const std::string& name, int& outFd) {
     return blk;
 }
 
-inline void closeShm(ShmAudioBlock* blk, int fd, const std::string& name, bool unlinkName) {
+inline void closeShm(ShmAudioBlock* blk, int fd, bool owner) {
 #if !defined(__APPLE__)
-    if (blk && unlinkName && blk->usePosixSem) {
+    if (blk && owner && blk->usePosixSem) {
         ::sem_destroy(&blk->reqSem);
         ::sem_destroy(&blk->doneSem);
     }
 #endif
     if (blk) ::munmap(blk, sizeof(ShmAudioBlock));
     if (fd >= 0) ::close(fd);
-    if (unlinkName && !name.empty()) ::shm_unlink(name.c_str());
+    (void)owner;
 }
 
 #endif // S88_HAS_POSIX_IPC

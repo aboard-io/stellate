@@ -5,6 +5,7 @@
 // MIDI, the playhead, outputs), the window, files and dialogs, and decoding audio files.
 #include "Files.h"
 #include "Studio.h"
+#include "OfflineRender.h"
 #include "SampleImport.h"
 #include "PluginMidiOutput.h"
 #include "SingerNet.h"
@@ -15,6 +16,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_gui_extra/juce_gui_extra.h>
 #include <cstring>
+#include <map>
 #include <mutex>
 #include <set>
 #include <thread>
@@ -190,7 +192,7 @@ std::string saveStateBlob(const std::vector<uint8_t>& blob) {
     if (blob.empty()) return {};
     const std::string hex = sha256Hex(blob.data(), blob.size());
     const auto f = userFolder("States").getChildFile(juce::String(hex) + ".bin");
-    if (!f.existsAsFile()) f.replaceWithData(blob.data(), blob.size());
+    if (!f.existsAsFile() && !f.replaceWithData(blob.data(), blob.size())) return {};
     return "sha256:" + hex;
 }
 
@@ -202,6 +204,7 @@ bool loadStateBlob(const std::string& ref, std::vector<uint8_t>& out) {
     juce::MemoryBlock mb;
     if (!f.loadFileAsData(mb) || mb.getSize() == 0) return false;
     const auto* p = static_cast<const uint8_t*>(mb.getData());
+    if (sha256Hex(p, mb.getSize()) != hex) return false;
     out.assign(p, p + mb.getSize());
     return true;
 }
@@ -259,8 +262,13 @@ public:
         }
         loadLibrary();
         if (const std::string wp = findWorkerExecutable(); !wp.empty()) hostManager.setWorkerPath(wp);
+        studio.resolvePlugin = [this](const std::string& id, s88::PluginSlotSpec spec) {
+            if (!spec.stateRef.empty()) loadStateBlob(spec.stateRef, spec.stateBlob);
+            auto slot = hostManager.resolve(id, spec, studio.engine().sampleRate(), std::clamp(getBlockSize(), 64, 4096));
+            songSlots[id] = slot;
+            return slot;
+        };
         studio.setSong(resourceString("songs/river.json"));
-        syncExternalPlugins();
         lastParam.fill(std::numeric_limits<float>::quiet_NaN());
 #if S88_HAS_JUCE && defined(__APPLE__)
         studio.engine().setAudioWorkgroupSync(&Processor::syncWorkerWorkgroup, this);
@@ -329,6 +337,8 @@ public:
         preparing.store(true);
         const juce::ScopeGuard resume { [this] { preparing.store(false); } };
         while (rendering.load()) std::this_thread::yield();
+        for (const auto& kv : hostManager.allSlots())
+            if (kv.second->live) kv.second->live->prepare(sampleRate, frames);
         studio.prepare(sampleRate, frames);
         scratch = std::move(nextScratch);
         midiOutput.prepare(wrapperType == wrapperType_Standalone);
@@ -446,12 +456,22 @@ public:
         const std::lock_guard<std::mutex> lock(studioLock);
         studio.syncTable(true);
         studio.syncLoops(true); // (61.5: the loops as takes, saved with the song's)
-        const s88::Json song = studio.savedSong(); // (without a rack that is only looked at, or a pattern that is only tried)
+        const auto captured = captureStates();
+        std::set<std::string> refs;
+        auto song = studio.savedSong();
+        stampStates(song, captured, refs); // (without a rack that is only looked at, or a pattern that is only tried)
         juce::ValueTree state("stellate88");
         state.setProperty("song", juce::String(song.dump()), nullptr);
         if (!studio.pageText().empty()) { // (all of it, as the page has it: Studio::pageSong)
-            state.setProperty("page", juce::String::fromUTF8(studio.pageText().c_str()), nullptr);
-            if (const std::string sent = studio.pageSent(); !sent.empty()) state.setProperty("pageSent", juce::String::fromUTF8(sent.c_str()), nullptr);
+            const auto stamped = [&](const std::string& text) {
+                if (!captured.size()) return text;
+                auto page = s88::Json::parse(text);
+                if (!page["tracks"].isArray()) return text;
+                stampStates(page, captured, refs);
+                return page.dump();
+            };
+            state.setProperty("page", juce::String(stamped(studio.pageText())), nullptr);
+            if (const auto sent = studio.pageSent(); !sent.empty()) state.setProperty("pageSent", juce::String(stamped(sent)), nullptr);
         }
         state.setProperty("loopTrim", studio.engine().loopTrimMs.load(), nullptr); // (61.5: the round trip's hand trim)
         state.setProperty("follow", studio.engine().follow.load(), nullptr);
@@ -531,14 +551,6 @@ public:
         state.appendChild(media, nullptr);
         // Out-of-line hosted plug-in state blobs referenced by sha256:<hex>.
         juce::ValueTree extStates("extStates");
-        std::set<std::string> refs;
-        if (const auto* cur = studio.engine().current()) {
-            for (int t = 0; t < cur->song.nTracks; ++t) {
-                const auto& tr = cur->song.tracks[size_t(t)];
-                if (tr.extInst && !tr.extInst->stateRef.empty()) refs.insert(tr.extInst->stateRef);
-                for (const auto& ins : tr.inserts) if (ins.ext && !ins.ext->stateRef.empty()) refs.insert(ins.ext->stateRef);
-            }
-        }
         for (const auto& ref : refs) {
             std::vector<uint8_t> blob;
             if (!loadStateBlob(ref, blob) || blob.empty()) continue;
@@ -641,16 +653,19 @@ public:
         studio.setTransport(state.getProperty("mode", 0), 0, state.getProperty("metro", 0), state.getProperty("quant", 100));
         for (const auto& v : state.getChildWithName("extStates")) {
             const auto ref = v.getProperty("ref").toString().toStdString();
-            const auto* bd = v.getProperty("data").getBinaryData();
+            const auto property = v.getProperty("data");
+            const auto* bd = property.getBinaryData();
             std::string hex;
             if (!bd || bd->getSize() == 0 || !validStateRef(ref, hex)) continue;
             const auto f = userFolder("States").getChildFile(juce::String(hex) + ".bin");
-            if (!f.existsAsFile()) f.replaceWithData(bd->getData(), bd->getSize());
+            if (sha256Hex(static_cast<const uint8_t*>(bd->getData()), bd->getSize()) == hex && !f.existsAsFile())
+                f.replaceWithData(bd->getData(), bd->getSize());
         }
+        // Reopening the same reference must discard unsaved native editor edits too.
+        for (const auto& kv : hostManager.allSlots()) hostManager.removeSlot(kv.first);
         if (studio.restoreSong(state.getProperty("song").toString().toStdString()))
             studio.restorePage(state.getProperty("page").toString().toStdString(), state.getProperty("pageSent").toString().toStdString());
         studio.samplesChanged();
-        syncExternalPlugins();
     }
 
     // ------------------------------------------------------------------ the rest
@@ -667,102 +682,85 @@ public:
     const juce::String getProgramName(int) override { return {}; }
     void changeProgramName(int, const juce::String&) override {}
 
-    void syncExternalPlugins() {
-        const auto* cur = studio.engine().current();
-        if (!cur) return;
-        const auto& S = cur->song;
-        std::set<std::string> wanted;
-        const double sr = getSampleRate() > 0 ? getSampleRate() : 48000.0;
-        const int bs = std::clamp(getBlockSize() > 0 ? getBlockSize() : 512, 64, 4096);
-        auto resolveOrLoad = [&](const std::string& slotId, const s88::PluginSlotSpec& spec) -> std::shared_ptr<s88::ExternalHostSlot> {
-            wanted.insert(slotId);
-            auto existing = hostManager.slot(slotId);
-            if (existing && existing->spec.pluginId == spec.pluginId && existing->spec.format == spec.format) {
-                existing->spec.bypass = spec.bypass;
-                existing->spec.preferFreeze = spec.preferFreeze;
-                existing->spec.frozenMediaId = spec.frozenMediaId;
-                existing->spec.frozenHash = spec.frozenHash;
-                existing->spec.macros = spec.macros;
-                existing->spec.macroNames = spec.macroNames;
-                existing->spec.macroMap = spec.macroMap;
-                if (!spec.stateRef.empty() && spec.stateRef != existing->spec.stateRef) {
-                    std::vector<uint8_t> blob;
-                    if (loadStateBlob(spec.stateRef, blob)) {
-                        existing->spec.stateRef = spec.stateRef;
-                        existing->spec.stateBlob = blob;
-                        if (existing->live) existing->live->setState(blob);
-                    }
-                }
-                return existing;
-            }
-            if (spec.pluginId.empty() && spec.frozenMediaId <= 0) return nullptr;
-            s88::PluginSlotSpec copy = spec;
-            if (!copy.stateRef.empty()) loadStateBlob(copy.stateRef, copy.stateBlob);
-            std::string err;
-            return hostManager.loadSlot(slotId, copy, sr, bs, &err);
-        };
-        for (int t = 0; t < s88::numTracks; ++t) {
-            if (t < S.nTracks && S.tracks[size_t(t)].extInst) {
-                const std::string slotId = "t" + std::to_string(t) + ".p0";
-                studio.engine().setExternalInstrumentSlot(t, resolveOrLoad(slotId, *S.tracks[size_t(t)].extInst));
-            } else {
-                studio.engine().setExternalInstrumentSlot(t, nullptr);
-            }
-            if (t < S.nTracks) {
-                const auto& insRow = S.tracks[size_t(t)].inserts;
-                for (int k = 0; k < insRow.size(); ++k) {
-                    if (insRow[size_t(k)].ext) {
-                        const std::string slotId = "t" + std::to_string(t) + ".p" + std::to_string(k);
-                        studio.engine().setExternalInsertSlot(t, k, resolveOrLoad(slotId, *insRow[size_t(k)].ext));
-                    } else {
-                        studio.engine().setExternalInsertSlot(t, k, nullptr);
-                    }
-                }
+    // The document and host map belong to the control thread (studioLock).
+    // Save from the live instance once, then stamp the same refs on both song representations.
+    s88::Json captureStates() {
+        s88::Json refs = s88::Json::object();
+        for (const auto& kv : hostManager.allSlots()) {
+            std::vector<uint8_t> bytes;
+            auto& slot = *kv.second;
+            if (slot.live && slot.live->getState(bytes) && !bytes.empty()) {
+                const auto ref = saveStateBlob(bytes);
+                if (!ref.empty()) refs.set(kv.first, ref);
             }
         }
-        for (const auto& kv : hostManager.allSlots()) {
-            if (!wanted.count(kv.first)) hostManager.removeSlot(kv.first);
+        return refs;
+    }
+
+    void stampStates(s88::Json& song, const s88::Json& refs, std::set<std::string>& used) {
+        auto* tracks = song.find("tracks");
+        if (!tracks || !tracks->isArray()) return;
+        int t = 0;
+        for (auto& tr : tracks->items()) {
+            const auto key = "t" + std::to_string(t++);
+            auto stamp = [&](s88::Json& desc, const std::string& id) {
+                const auto slot = hostManager.slot(id);
+                if (slot && slot->spec.pluginId == desc["pluginId"].str() && refs[id].isString())
+                    desc.set("stateRef", refs[id]);
+                if (!desc["stateRef"].str().empty()) used.insert(desc["stateRef"].str());
+            };
+            if (auto* list = tr.find("extPlugins")) for (auto& desc : list->items()) {
+                const auto slot = hostManager.slot(key + ".inst");
+                if (slot && slot->spec.slot == desc["slot"].integer()) stamp(desc, key + ".inst");
+                else if (desc["stateRef"].isString()) used.insert(desc["stateRef"].str());
+            }
+            if (auto* row = tr.find("inserts")) {
+                int k = 0;
+                for (auto& item : row->items()) {
+                    if (auto* desc = item.find("ext")) stamp(*desc, key + ".p" + std::to_string(k));
+                    ++k;
+                }
+            }
         }
     }
 
-    s88::Json freezeSlotOffline(int track, int slotIdx) {
+    // The cloned studio gets its own workers even at the device's sample rate.
+    bool openBounce(s88::OfflineRender& bounce, s88::host::PluginHostManager& workers, double rate) {
+        workers.setWorkerPath(hostManager.workerPath());
+        return bounce.open(studio, rate, [this, &workers, rate](const std::string& id, s88::PluginSlotSpec spec) {
+            auto source = hostManager.slot(id);
+            if (source && source->live && source->spec.pluginId == spec.pluginId)
+                source->live->getState(spec.stateBlob);
+            if (spec.stateBlob.empty() && !spec.stateRef.empty()) loadStateBlob(spec.stateRef, spec.stateBlob);
+            auto slot = workers.resolve(id, spec, rate, 256);
+            if (slot->live) slot->live->setNonRealtime(true);
+            return slot;
+        });
+    }
+
+    s88::Json freezeSlotOffline(int track, int slotIdx, bool instrument) {
         s88::Json out = s88::Json::object();
-        const auto* cur = studio.engine().current();
-        if (!cur || track < 0 || track >= cur->song.nTracks) {
-            out.set("ok", false);
-            out.set("error", "Track out of range");
+        out.set("ok", false);
+        const double sr = studio.engine().sampleRate();
+        s88::host::PluginHostManager workers;
+        auto bounce = std::make_unique<s88::OfflineRender>();
+        if (!openBounce(*bounce, workers, sr)) { out.set("error", "Cannot prepare freeze"); return out; }
+        const auto key = "t" + std::to_string(track);
+        const auto inst = workers.slot(key + ".inst");
+        const auto insert = workers.slot(key + ".p" + std::to_string(slotIdx));
+        auto slot = instrument || (!insert && inst && inst->spec.slot == slotIdx) ? inst : insert;
+        if (!slot || !slot->live || slot->spec.bypass || slot->live->health() != s88::PluginState::Live) {
+            out.set("error", "Freeze needs an active slot");
             return out;
         }
-        const double sr = getSampleRate() > 0 ? getSampleRate() : 48000.0;
-        const int block = 256;
-        const int bars = std::max(1, cur->song.loop[1] - cur->song.loop[0]);
-        const double bpm = cur->song.bpm > 0 ? cur->song.bpm : 120.0;
-        const int totalFrames = int(std::min<int64_t>(int64_t(sr * 120.0), int64_t(std::ceil(double(bars) * 240.0 / bpm * sr))));
-        const std::string slotId = "t" + std::to_string(track) + ".p" + std::to_string(slotIdx);
-        auto slot = hostManager.slot(slotId);
-        if (slot && slot->live) slot->live->setNonRealtime(true);
-        studio.engine().live(false);
-        std::vector<float> stems(size_t(s88::Engine::stemCount * 2 * block), 0.f);
-        std::vector<float> inter(size_t(totalFrames) * 2, 0.f);
-        std::vector<float> mL(size_t(block), 0.f), mR(size_t(block), 0.f);
-        const int pdcDrop = studio.engine().latencySamples();
-        studio.engine().setStems(stems.data(), block, false);
-        studio.engine().command({ s88::Command::Play });
-        int produced = 0;
-        int dropped = 0;
-        while (produced < totalFrames) {
-            studio.engine().process(mL.data(), mR.data(), nullptr, block);
-            for (int i = 0; i < block && produced < totalFrames; ++i) {
-                if (dropped < pdcDrop) { ++dropped; continue; }
-                inter[size_t(produced) * 2] = stems[size_t(track * 2) * size_t(block) + size_t(i)];
-                inter[size_t(produced) * 2 + 1] = stems[size_t(track * 2 + 1) * size_t(block) + size_t(i)];
-                ++produced;
-            }
-        }
-        studio.engine().command({ s88::Command::Stop });
-        studio.engine().setStems(nullptr, 0, false);
-        studio.engine().live(true);
-        if (slot && slot->live) slot->live->setNonRealtime(false);
+        const int produced = bounce->frames();
+        std::vector<float> inter(size_t(produced) * 2);
+        slot->spec.preferFreeze = false;
+        slot->capture = inter.data();
+        slot->captureFrames = produced;
+        bounce->render(produced, 0, false, [](int, float, float, auto) {});
+        slot->capture = nullptr;
+        if (slot->live->health() != s88::PluginState::Live) { out.set("error", "Freeze worker failed"); return out; }
         const std::string takeName = "FREEZE T" + std::to_string(track + 1) + " S" + std::to_string(slotIdx + 1);
         const int mediaId = studio.importAudioPcm(inter.data(), size_t(produced), 2, sr, takeName);
         if (mediaId <= 0) {
@@ -783,64 +781,47 @@ public:
 
     s88::Json exportAudioOffline(const s88::Json& req) {
         s88::Json out = s88::Json::object();
-        const auto* cur = studio.engine().current();
-        if (!cur) { out.set("ok", false); out.set("error", "No song loaded"); return out; }
         const bool wantMix = req["mix"].num(1) != 0;
         const bool wantStems = req["stems"].num(0) != 0;
         const double sr = req["rate"].num(48000.0);
         const int bits = req["format"].str("24") == "16" ? 16 : (req["format"].str("24") == "32f" ? 32 : 24);
         const double tailSec = std::clamp(req["tail"].num(2.0), 0.0, 30.0);
-        const int block = 256;
-        const int bars = std::max(1, cur->song.loop[1] - cur->song.loop[0]);
-        const double bpm = cur->song.bpm > 0 ? cur->song.bpm : 120.0;
-        const int totalFrames = int(std::min<int64_t>(int64_t(sr * 600.0), int64_t(std::ceil((double(bars) * 240.0 / bpm + tailSec) * sr))));
-        for (const auto& kv : hostManager.allSlots()) if (kv.second && kv.second->live) kv.second->live->setNonRealtime(true);
-        studio.engine().live(false);
-        std::vector<float> mixL(size_t(totalFrames), 0.f), mixR(size_t(totalFrames), 0.f);
+        s88::host::PluginHostManager workers;
+        auto bounce = std::make_unique<s88::OfflineRender>();
+        if (!openBounce(*bounce, workers, sr)) {
+            out.set("ok", false);
+            out.set("error", "Invalid rate or song");
+            return out;
+        }
+        const auto& song = bounce->song();
+        const int length = bounce->frames(), tail = int(std::ceil(tailSec * sr)), produced = length + tail;
+        std::vector<float> mixL(size_t(produced), 0.f), mixR(size_t(produced), 0.f);
         std::vector<std::vector<float>> stemL, stemR;
-        std::vector<float> stemsBuf;
         if (wantStems) {
-            stemL.assign(size_t(cur->song.nTracks), std::vector<float>(size_t(totalFrames), 0.f));
-            stemR.assign(size_t(cur->song.nTracks), std::vector<float>(size_t(totalFrames), 0.f));
-            stemsBuf.assign(size_t(s88::Engine::stemCount * 2 * block), 0.f);
-            studio.engine().setStems(stemsBuf.data(), block, false);
+            stemL.assign(size_t(song.nTracks), std::vector<float>(size_t(produced)));
+            stemR = stemL;
         }
-        std::vector<float> bL(size_t(block), 0.f), bR(size_t(block), 0.f);
-        const int pdcDrop = studio.engine().latencySamples();
-        studio.engine().command({ s88::Command::Play });
-        int produced = 0, dropped = 0;
-        while (produced < totalFrames) {
-            studio.engine().process(bL.data(), bR.data(), nullptr, block);
-            for (int i = 0; i < block && produced < totalFrames; ++i) {
-                if (dropped < pdcDrop) { ++dropped; continue; }
-                mixL[size_t(produced)] = bL[size_t(i)];
-                mixR[size_t(produced)] = bR[size_t(i)];
-                if (wantStems) {
-                    for (int t = 0; t < cur->song.nTracks; ++t) {
-                        stemL[size_t(t)][size_t(produced)] = stemsBuf[size_t(t * 2) * size_t(block) + size_t(i)];
-                        stemR[size_t(t)][size_t(produced)] = stemsBuf[size_t(t * 2 + 1) * size_t(block) + size_t(i)];
-                    }
-                }
-                ++produced;
+        bounce->render(length, tail, wantStems, [&](int i, float l, float r, auto channel) {
+            mixL[size_t(i)] = l;
+            mixR[size_t(i)] = r;
+            if (wantStems) for (int t = 0; t < song.nTracks; ++t) {
+                stemL[size_t(t)][size_t(i)] = channel(2*t);
+                stemR[size_t(t)][size_t(i)] = channel(2*t+1);
             }
-        }
-        studio.engine().command({ s88::Command::Stop });
-        if (wantStems) studio.engine().setStems(nullptr, 0, false);
-        studio.engine().live(true);
-        for (const auto& kv : hostManager.allSlots()) if (kv.second && kv.second->live) kv.second->live->setNonRealtime(false);
+        });
 
         const auto envDir = s88::exportDirFromEnv();
         const auto dir = envDir.empty() ? userFolder("Exports") : juce::File(juce::String(envDir));
         dir.createDirectory();
-        const auto base = safeName(juce::String(cur->song.name));
+        const auto base = safeName(juce::String(song.name));
         s88::Json files = s88::Json::array();
         if (wantMix) {
             const auto f = dir.getChildFile(base + ".wav");
             if (writeWavFile(f, mixL.data(), mixR.data(), produced, sr, bits)) files.push(f.getFileName().toStdString());
         }
         if (wantStems) {
-            for (int t = 0; t < cur->song.nTracks; ++t) {
-                const auto f = dir.getChildFile(base + "-" + safeName(juce::String(cur->song.tracks[size_t(t)].name)) + ".wav");
+            for (int t = 0; t < song.nTracks; ++t) {
+                const auto f = dir.getChildFile(base + "-" + safeName(juce::String(song.tracks[size_t(t)].name)) + ".wav");
                 if (writeWavFile(f, stemL[size_t(t)].data(), stemR[size_t(t)].data(), produced, sr, bits)) files.push(f.getFileName().toStdString());
             }
         }
@@ -852,8 +833,18 @@ public:
         return out;
     }
 
+    s88::Json hostCall(const std::string& cmd, const s88::Json& args, bool& handled) {
+        if (cmd != "host.reloadPlugin") return hostManager.callBridge(cmd, args, handled);
+        // A reload tears down the shared mapping. Only control waits for the last processBlock.
+        preparing.store(true);
+        const juce::ScopeGuard resume { [this] { preparing.store(false); } };
+        while (rendering.load()) std::this_thread::yield();
+        return hostManager.callBridge(cmd, args, handled);
+    }
+
     s88::Studio studio;
     s88::host::PluginHostManager hostManager;
+    std::map<std::string, std::weak_ptr<s88::ExternalHostSlot>> songSlots;
     std::function<void(const s88::Json&)> onPluginEvent;
     MTSClient* mts = MTS_RegisterClient(); // (MTS-ESP: answers equal temperament unless the user has it installed)
     std::mutex studioLock; // between the message thread and hosts that save or load state on other threads; never on the audio thread
@@ -902,20 +893,16 @@ private:
 #endif
         studio.idle();
         makeSung();
-        hostManager.reapHungWorkers();
-        if (onPluginEvent) {
-            for (const auto& kv : hostManager.allSlots()) {
-                if (kv.second && kv.second->crashed.load(std::memory_order_acquire) && kv.second->spec.state != s88::PluginState::Crashed) {
-                    kv.second->spec.state = s88::PluginState::Crashed;
-                    s88::Json ev = s88::Json::object();
-                    ev.set("type", "crashed");
-                    ev.set("slotId", kv.first);
-                    ev.set("state", "Crashed");
-                    ev.set("error", kv.second->spec.lastError);
-                    onPluginEvent(ev);
-                }
-            }
+        // Release a removed song slot once the last snapshot retires. Leave
+        // workers opened directly by host.loadPlugin alone, even on ID reuse.
+        for (auto it = songSlots.begin(); it != songSlots.end();) {
+            if (it->second.use_count() > 1) { ++it; continue; }
+            if (auto slot = it->second.lock(); slot && hostManager.slot(it->first) == slot)
+                hostManager.removeSlot(it->first);
+            it = songSlots.erase(it);
         }
+        hostManager.reapHungWorkers();
+        if (onPluginEvent) for (const auto& event : hostManager.events()) onPluginEvent(event);
         // (section 69) the output's latency moves with the inserts (PDC): the host told when it does
         const int lat = studio.engine().latencySamples() + midiLead();
         if (lat != getLatencySamples()) setLatencySamples(lat);
@@ -1281,11 +1268,12 @@ private:
         if (cmdName == "host.freezeSlot") {
             const int tr = args[0].isObject() ? args[0]["track"].integer(0) : args[0].integer(0);
             const int sl = args[0].isObject() ? args[0]["slot"].integer(0) : (args.size() > 1 ? args[1].integer(0) : 0);
-            return toVar(proc.freezeSlotOffline(tr, sl));
+            return toVar(proc.freezeSlotOffline(tr, sl, args[0]["isInstrument"].integer() != 0));
         }
         if (cmdName == "host.exportAudio") {
             return toVar(proc.exportAudioOffline(args[0].isObject() ? args[0] : s88::Json::object()));
         }
+        if (cmdName == "host.captureStates") return toVar(proc.captureStates());
         if (cmdName == "host.saveStateBlob") {
             if (!args[0].isString()) return juce::var("");
             juce::MemoryOutputStream bytes;
@@ -1294,20 +1282,18 @@ private:
             return juce::var(juce::String(saveStateBlob(std::vector<uint8_t>(p, p + bytes.getDataSize()))));
         }
         if (cmdName.rfind("host.", 0) == 0 || cmdName.rfind("io.", 0) == 0) {
-            const s88::Json hr = proc.hostManager.callBridge(cmdName, args, handled);
+            const s88::Json hr = proc.hostCall(cmdName, args, handled);
             if (handled) {
                 if (cmdName == "io.configure" && hr["ok"].num(0)) {
                     const auto& io = proc.hostManager.ioConfig();
                     st.engine().setLowLatencyMode(io.lowLatencyActive, io.lowLatencyLimitMs);
                 }
-                if (cmdName == "host.loadPlugin" || cmdName == "host.reloadPlugin") proc.syncExternalPlugins();
                 return hr.isString() ? juce::var(juce::String(hr.str())) : toVar(hr);
             }
         }
         const s88::Json r = st.call(cmdName, args, handled);
         if (!handled) return juce::var();
         proc.makeSung();
-        if (cmdName == "setSong" || cmdName == "replaceSong") proc.syncExternalPlugins();
         if (cmd == "settings") {
             juce::var v = toVar(r);
             if (auto* o = v.getDynamicObject()) {

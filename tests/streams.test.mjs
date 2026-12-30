@@ -5,7 +5,9 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const S88Engine = createRequire(import.meta.url)('../ui/s88engine.js'), wasmBinary = readFileSync(new URL('../ui/s88engine.wasm', import.meta.url));
+import { resolve } from 'node:path';
+const base = resolve(process.env.S88_ENGINE_DIR || new URL('../ui', import.meta.url).pathname, 's88engine');
+const S88Engine = createRequire(import.meta.url)(base + '.js'), wasmBinary = readFileSync(base + '.wasm');
 const RATE = 48000, PART = 65536, SECS = 60, LATE = 12; // (LATE: blocks before the page answers, 32 ms)
 const take = new Float32Array(SECS * RATE * 2); let r = 7;
 for (let i = 0; i < take.length; ++i) { r = Math.imul(r, 1664525) + 1013904223 | 0; take[i] = 0.3 * Math.sin((i >> 1) * (0.02 + (i & 1) * 0.013)) + r / 2 ** 35; }

@@ -3,6 +3,7 @@
 // Auto-Freeze stem fallback so songs containing desktop plugins play seamlessly
 // on Web/WASM or machines where the plugin is unavailable or crashed.
 #pragma once
+#include "Take.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -117,6 +118,8 @@ struct PluginMacroBinding {
 };
 
 struct PluginSlotSpec {
+    std::vector<std::pair<uint32_t, float>> params;
+    int slot = 0;
     std::string pluginId;
     std::string name;
     std::string vendor;
@@ -173,6 +176,7 @@ public:
     virtual float getParam(uint32_t id) const = 0;
     virtual bool getState(std::vector<uint8_t>& out) const = 0;
     virtual bool setState(const std::vector<uint8_t>& data) = 0;
+    virtual bool popTouch(uint32_t&) { return false; }
     virtual bool hasEditor() const { return false; }
     virtual bool openEditor() { return false; }
     virtual void closeEditor() {}
@@ -191,7 +195,9 @@ struct FrozenStemBuffer {
     int64_t frames = 0;
     double sampleRate = 48000.0;
 
-    bool valid() const { return L != nullptr && frames > 0; }
+    std::shared_ptr<const Take> take;
+    double outputRate = 48000;
+    bool valid() const { return (take || L) && frames > 0; }
 };
 
 // Renders a frozen stem slice into planar stereo output buffers (zero allocation).
@@ -203,7 +209,14 @@ inline void renderFrozenFallback(const FrozenStemBuffer& stem,
     for (int i = 0; i < numSamples; ++i) {
         const int64_t idx = playFrame + i;
         float sL = 0.f, sR = 0.f;
-        if (stem.valid() && idx >= 0 && idx < stem.frames) {
+        if (stem.take && idx >= 0) {
+            const double x = double(idx) * stem.sampleRate / stem.outputRate;
+            const long at = long(x);
+            const float f = float(x - double(at));
+            auto read = [&](int c) { return (1-f)*stem.take->at(at,c) + f*stem.take->at(at+1,c); };
+            sL = read(0);
+            sR = read(1);
+        } else if (stem.L && idx >= 0 && idx < stem.frames) {
             sL = stem.L[idx];
             sR = stem.R != nullptr ? stem.R[idx] : sL;
         }
@@ -232,6 +245,16 @@ struct ExternalHostSlot {
     float lastOutL = 0.f;
     float lastOutR = 0.f;
 
+    // A clone may capture one slot before its downstream inserts, fader and sends.
+    float* capture = nullptr;
+    int captureFrames = 0;
+    void record(const float* L, const float* R, int n, int64_t frame) const {
+        if (!capture || frame < 0) return;
+        for (int i = 0; i < n && frame+i < captureFrames; ++i) {
+            capture[2*(frame+i)] = L[i];
+            capture[2*(frame+i)+1] = R[i];
+        }
+    }
     bool usingFreeze() const {
         if (spec.preferFreeze && frozen.valid()) return true;
         if (crashed.load(std::memory_order_acquire)) return frozen.valid();
@@ -308,6 +331,7 @@ struct ExternalHostSlot {
             }
             fadeRemaining = 0;
             reportedLatency.store(std::max(0, inst->latencySamples()), std::memory_order_release);
+            record(L, R, n, playFrame);
             return true;
         }
         // Fail-safe fallback when crashed or unavailable (e.g. Web/WASM).

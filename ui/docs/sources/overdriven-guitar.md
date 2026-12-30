@@ -3,8 +3,8 @@
 [All instrument sources](index.md) · Instrument ID: `overdriven-guitar`
 
 - **Verdict:** `unknown`
-- **What was learned:** FSBS guitar plus AMP tone set to produced loops, 125 Hz to 8 kHz. Loop origin unknown.
-- **Tool / pipeline:** `tools/pluck/fit.py and manual AMP matching, loop script unknown`
+- **What was learned:** Direct electric guitar fit through the default tape stage. Pick, pickup and send (30, 77, 2.5) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect.
+- **Tool / pipeline:** `tools/pluck/fit.py, table.py and check_drive.mjs`
 - **Inherited from:** `pluck-electric`
 - **Definition:** `ui/spl/instruments/overdriven-guitar.spl`
 
@@ -13,13 +13,14 @@
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `fsbs` | [FSBS direct](https://github.com/freepats/electric-guitar-FSBS-direct) | FreePats | CC0 1.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
-| `amp-loops` | Produced electric guitar loops (8 and 11) | unknown | unknown | `unknown` | Reference named only as far as the measurement notes permit. |
 
 ## Outputs
 
 - `tools/pluck/fitted/electric.json`
 - `src/stellate88/GuitarTables.h`
 - `ui/spl/presets/patches/guitar.spl`
+- `tools/model-lab-voices.json`
+- `src/stellate88/ModelVoices.inc`
 
 ## Evidence
 
@@ -28,7 +29,10 @@
 - `tools/pluck/fit.py:461`
 - `tools/pluck/refs.py:291`
 - `docs/GUITAR.md:495`
-- `ui/spl/presets/patches/guitar.spl:342`
+- `tools/model-lab-voices.json:8892`
+- `ui/spl/libraries/labs/fuzzlab.spl:71`
+- `tools/pluck/check_drive.mjs:1`
+- `b0020ba65`
 
 ## Shared layer note
 

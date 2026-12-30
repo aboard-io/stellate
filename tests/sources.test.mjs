@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { document, ledger, scan, validate } from '../tools/sources/check.mjs';
 import { checkPages, instrumentIds } from '../tools/sources/pages.mjs';
@@ -67,3 +68,193 @@ assert.ok(panGuess);
 assert.equal(panGuess.open, false);
 assert.equal(panGuess.verdict, 'unknown');
 assert.ok(guessSources.sources.filter(s => s.id !== 'steelpan').every(s => s.open === true && s.verdict === 'open'));
+const fit = data.uses.find(r => r.id==='gestures');
+assert.ok(fit);
+assert.deepEqual(fit.direct,['phil','iowa','tiny','vsco']);
+assert.deepEqual(fit.sources,fit.direct);
+assert.equal(data.uses.find(r=>r.id==='touch')?.verdict,'must be redone');
+
+// Player evidence stays checkable without the study library.
+/** @param {string} path */
+const read = path => readFileSync(new URL('../'+path, import.meta.url), 'utf8');
+/** @param {string} file */
+const table = file => read('tools/listen/open/'+file+'.tsv').trimEnd().split('\n').slice(1);
+const inputs = new Set();
+for (const line of table('inputs')) {
+  const [source, hash = '', file = ''] = line.split('\t');
+  const s = data.sources.find(entry => entry.id === source);
+  assert.ok(s && s.verdict === 'open' && s.terms_read && s.touchEvidence === 'tools/listen/open/inputs.tsv');
+  assert.match(hash, /^[\da-f]{64}$/);
+  assert.match(file, /^(keys|strings|winds-iowa|open-more|open-sfz)\//);
+  assert.ok(!file.split('/').includes('..'));
+  inputs.add(source);
+}
+const comparison = table('comparison');
+assert.equal(comparison.length, 270);
+const proposals = [];
+const gesture = read('src/stellate88/GestureFit.h');
+const times = [0,15,35,65,110,170,250,350];
+assert.ok(gesture.includes('gestureMs[] = {' + times.join(', ') + '}'));
+const curves = [...gesture.matchAll(/\/\/ ([^\n]+)\n +\{([^}]+)\},\n +\{([^}]+)\}/g)];
+assert.equal(curves.length,10);
+const previous = table('previous');
+assert.equal(previous.length,20);
+assert.equal(createHash('sha256').update(read('tools/listen/open/previous.tsv')).digest('hex'),
+  '4dcec117a4fafefb2dcaa80b49fd220219759a6e4cee884e2eba35d9faa57cbd');
+const limits = table('slope-limits');
+assert.equal(limits.length,17);
+let measured = 0;
+let adopted = 0;
+const celloTrial = [
+  0.1598263, 0.1997040, 0.2529159, 0.3392249, 0.4806748, 0.5746569, 0.6875393, 0.7774924,
+  0.2015598, 0.2984304, 0.3943413, 0.5014078, 0.6175279, 0.6697413, 0.7232198, 0.8326203
+];
+assert.deepEqual(table('listening'), [
+  ...['flute','oboe','trumpet'].map(name=>name+'\t0\t4\t0\tuse open'),
+  'violin\t0\t1\t3\tuse open',
+  'cello\t2\t2\t0\topen declined by ear'
+]);
+// The comparison generator never writes this fixture. Recheck each ID even if
+// an inside/outside swap would leave the totals untouched.
+/** @type {Map<string, string>} */
+const expected = new Map();
+for (const line of read('tests/touch-verdicts.tsv').trimEnd().split('\n').slice(1)) {
+  const [id,verdict,decision] = line.split('\t');
+  assert.ok(id && verdict && decision && !expected.has(id));
+  expected.set(id,verdict+'\t'+decision);
+}
+assert.equal(expected.size,270);
+
+// Source snapshots also catch edits made before rebuilding the WASM. Ignore
+// comments and formatting. Re-render engine.tsv before reviewing a change.
+const snapshots = {
+  'Touch.h': '8182a07488d844b89b7ee2b59aaf49c924417febd43e7b81761eb92535dce0f8',
+  'BowPlayer.h': '1ff45401669d6c2b7ebd8cafcf226179a863c4cd9ecf818065e910247bbbfaee',
+  'KindVoice.cpp': '66787d07ec589176129c9932ae32749809bbcb1ceb14c377ddcfb4cd4ca879c8',
+  'Performer.h': 'fdb48b50ee7e0e4aa8535ea375f2b7af9ee2335c603f2826794e6c9aacc372f3',
+  'BuiltKind.cpp': 'daf3cecb1532023f04676c793d7eda5de92953942939f3aa2578abda9ab52921',
+  'Brass.cpp': '122c274ec62c3f501dbb3f711f1fd068e47530226733204f5b4ecfa29ca34940',
+  'Flue.cpp': '8603f71b17355251a10a7458925a76b263b4756a361df4efeb39a0d6073ba3d2',
+  'Reed.cpp': '4fc739453411579c3a1e0a8a226cbf06b9b32a764ea02ec36653f4ab83904541',
+  'Bowed.cpp': 'c1436fb40de074c6e202853a81f20cac709b871435804b7ac2c88e8fd919b09a',
+};
+for (const [file,hash] of Object.entries(snapshots)) {
+  const code = read('src/stellate88/'+file).replace(/\/\/.*|\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,'');
+  assert.equal(createHash('sha256').update(code).digest('hex'),hash,file+' changed, remeasure touch');
+}
+assert.equal(createHash('sha256').update(read('tools/listen/open/engine.tsv')).digest('hex'),
+  '3b0ca6f544a10297d9eebf59544bc217b02d7ce4078212cd51cff4daaa84fa18');
+const engine = table('engine').flatMap((line,i)=>{
+  const [family,measure,,,,,values] = line.split('\t');
+  assert.ok(values);
+  return values.split(',').map(v=>({family,measure,value:Number(v),location:'engine.tsv#'+(i+2)}));
+});
+assert.equal(engine.length,110);
+const now = read('docs/PLAYER.md').split('\n\n').filter(block=>block.startsWith('|') && block.includes('| Now |'))
+  .flatMap(block=>block.split('\n').slice(2).flatMap(line=>line.split('|')[4]?.trim().split(', ') ?? []));
+assert.deepEqual(now,engine.map(row=>row.value.toFixed(3)));
+const seen = new Set();
+for (const [index, line] of comparison.entries()) {
+  const [family, measure, point, value, median, low, high, ciLow, ciHigh, status, count, sources, location, decision] = line.split('\t');
+  assert.ok(family && measure && point && value && location && status);
+  const key = [family,measure,point].join('/');
+  assert.ok(!seen.has(key), key);
+  seen.add(key);
+  assert.equal(status+'\t'+decision,expected.get(key),key);
+  let current;
+  if (index < 160) {
+    const curve = curves[Math.floor(index/16)];
+    assert.ok(curve);
+    assert.equal(family,curve[1]);
+    assert.equal(measure,index%16<8?'soft':'firm');
+    assert.equal(point,times[index%8]+' ms');
+    assert.equal(location,'GestureFit.h');
+    const cells = (curve[index%16<8?2:3] ?? '').split(', ');
+    assert.equal(cells.length,8);
+    current = Number(cells[index%8]?.replace(/f$/,''));
+    const prior = previous[Math.floor(index/8)]?.split('\t');
+    assert.deepEqual(prior?.slice(0,2),[family,measure]);
+    if (Number(count)>=5 && new Set(sources?.split(',')).size>=2) {
+      if (family==='cello') {
+        assert.equal(decision,'open declined by ear',key);
+        assert.equal(Number(median),celloTrial[index%16],key);
+        assert.equal(current,Number(prior?.[2+index%8]),key);
+      } else {
+        assert.equal(decision,'use open',key);
+        assert.equal(current,Number(median),key);
+        adopted++;
+      }
+      if (index%8===0) {
+        for (const id of sources?.split(',') ?? []) {
+          assert.ok(fit.direct.includes(id),key);
+          assert.equal(data.sources.find(s=>s.id===id)?.gestureEvidence,'tools/listen/open/sessions.tsv',key);
+        }
+        const bound = limits[measured++]?.split('\t');
+        assert.deepEqual(bound?.slice(0,2),[family,measure]);
+        const y = cells.map(c=>Number(c.replace(/f$/,'')));
+        const slopes = times.slice(1).map((t,i)=>
+          (Number(y[i+1])-Number(y[i]))/(t-Number(times[i])));
+        for (const [i,slope] of slopes.slice(1).entries())
+          assert.ok(Math.abs(slope-Number(slopes[i]))<=Number(bound?.[i+2]),key+' bend at '+times[i+1]);
+      }
+    } else {
+      assert.equal(current,Number(prior?.[2+index%8]),key);
+    }
+  } else {
+    const rendered = engine[index-160];
+    assert.ok(rendered);
+    assert.deepEqual([family,measure,location],[rendered.family,rendered.measure,rendered.location]);
+    current = rendered.value;
+  }
+  assert.equal(current,Number(value),key);
+  const n = Number(count);
+  const sessions = new Set(sources ? sources.split(',') : []);
+  assert.ok(Number.isInteger(n) && n >= sessions.size,key);
+  if(!n || measure==='phrase') {
+    assert.equal(n,0,key);
+    assert.deepEqual([median,low,high,ciLow,ciHigh,sources],['','','','','',''],key);
+    assert.equal(status,'no match',key);
+    continue;
+  }
+  assert.ok(median && low && high && ciLow && ciHigh && sessions.size,key);
+  for(const session of sessions) assert.ok(inputs.has(session.replace(/-\d+$/,'')),key);
+  assert.ok(Number(low)<=Number(median) && Number(median)<=Number(high),key);
+  assert.ok(Number(ciLow)<=Number(median) && Number(median)<=Number(ciHigh),key);
+  if (family==='oboe' && index<160 && index%8<4) {
+    assert.equal(status,'unused at runtime',key);
+  } else if (n<5 || sessions.size<2) {
+    assert.equal(status,'too little evidence',key);
+  } else {
+    const inside = Number(low)<=current && current<=Number(high);
+    assert.equal(status, inside?'inside':'outside',key);
+    if(!inside) proposals.push(line);
+  }
+}
+assert.equal(measured,17);
+assert.equal(adopted,120);
+assert.deepEqual(proposals,table('proposals'));
+const factory = table('factory');
+assert.equal(factory.length,45);
+const changed = new Set(factory.map(line=>line.split('\t')[0]));
+for (const name of ['Cello','Bass viol']) assert.ok(!changed.has(name+', model'));
+for (const name of ['Viola','Double bass']) assert.ok(changed.has(name+', model'));
+for (const line of factory) {
+  const [name,level,lowAttack,highAttack,spectrum,lowLevel,highLevel] = line.split('\t');
+  assert.ok(name && [level,lowLevel,highLevel].every(d=>d && Math.abs(Number(d))<=1),line);
+  assert.ok(Number(spectrum)>=0 && [lowAttack,highAttack].every(t=>Number(t)%5===0),line);
+}
+const ways = [...read('src/stellate88/KindVoice.cpp').matchAll(/constexpr Ways (\w+) \{ ([^}]+) \}/g)];
+assert.equal(ways.length,12);
+assert.equal(new Set(ways.map(m=>m[1])).size,11);
+assert.equal(ways.filter(m=>m[1]==='PANS').length,2);
+assert.deepEqual(table('ways'), ways.map(([,name,values])=>{
+  const controls = (values ?? '').split(', ').map(x=>Number(x.replace(/f$/,'')));
+  while(controls.length<10) controls.push(0);
+  return [name,...controls.map(x=>x.toFixed(6))].join('\t');
+}));
+for (const [subset,counts] of /** @type {const} */ ([
+  [comparison.slice(0,160),[128,0,8,16,8]], [comparison.slice(160),[60,8,20,22,0]]
+])) {
+  const statuses = ['inside','outside','too little evidence','no match','unused at runtime'];
+  assert.deepEqual(statuses.map(status=>subset.filter(line=>line.split('\t')[9]===status).length),counts);
+}
