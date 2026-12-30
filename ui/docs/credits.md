@@ -88,6 +88,7 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 - [music21](https://github.com/cuthbertLab/music21) by Michael Scott Asato Cuthbert (BSD-3-Clause). Converts study MIDI and MusicXML scores into SPL measures.
 - [NumPy](https://numpy.org/) by NumPy Developers (BSD-3-Clause). Computes array math for sample banks, wave tables, and acoustic fitting.
 - [SciPy](https://scipy.org/) by SciPy Developers (BSD-3-Clause). Provides signal processing and optimization for instrument fitting.
+- [Safetensors 0.8.0](https://github.com/huggingface/safetensors) by Hugging Face contributors (Apache-2.0). Stores the local experimental oud and violin checkpoints.
 - [Timestral](https://github.com/mistralai/timestral/tree/a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff) by Mistral AI (Apache-2.0). Runs a local time series forecast for the offline piano comparison.
 - [sheet2midi](https://github.com/GabrielRw/sheet2midi/tree/71c86e064e990b33dd9957be3db601e24afeb6c9) by sheet2midi contributors (MIT). Maps piano score features to expressive curves for PerformerKit.
 - [Timestral Musicality](https://github.com/GabrielRw/timestral-musicality/tree/639e61f4905ce6ca857b6643d96d37779e12c794) by Timestral Musicality contributors (MIT (repository code)). The offline example uses the piano-concert checkpoint locally. We do not ship weights.

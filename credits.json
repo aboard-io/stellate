@@ -895,6 +895,19 @@
       "group": "build"
     },
     {
+      "id": "safetensors",
+      "name": "Safetensors 0.8.0",
+      "does": "Stores the local experimental oud and violin checkpoints.",
+      "author": "Hugging Face contributors",
+      "license": "Apache-2.0",
+      "home": "https://github.com/huggingface/safetensors",
+      "files": ["tools/performer/taqsim.py", "tools/performer/forecast_strings.py"],
+      "text": "",
+      "python": ["safetensors"],
+      "in": ["training"],
+      "group": "build"
+    },
+    {
       "id": "timestral",
       "name": "Timestral",
       "does": "Runs a local time series forecast for the offline piano comparison.",

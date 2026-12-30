@@ -40,3 +40,32 @@ integrated loudness and a half-second fade over the release.
 Run `node tools/compose/bayati-courtyard.cjs --dialogue --write` then
 `node tools/performer/bayati.mjs`. This example interprets a different part per instrument
 with written gestures, keeping the tuned notes and bow pitch curves. It does not use Timestral.
+
+## Oud and violin experiment
+
+The small spacing rule runs entirely in JavaScript. Run the Courtyard example above,
+then `node tools/performer/strings.mjs Simple`. It measures the space before and after
+a note in doublings (70 ms to 2 s), centers the predicted changes per instrument,
+and keeps the violin's written accents and all ornaments. The conversion from
+recorded levels to MIDI velocity and gate is a listening choice.
+
+For the optional offline comparison use the same Python environment with SciPy,
+FFmpeg on PATH, and local paths in OUD and VIOLIN to the supplied solo recordings.
+Use the Timestral-5M base config and safetensors in build/perf/checkpoints/base
+(Hugging Face mistralai/Timestral-5M revision bdd20cfc15a3fea0e4cb5ccef37f8d3ca7aa335f).
+Keep recordings, weights and context arrays local.
+
+```sh
+build/perf/v/bin/python tools/performer/taqsim.py "$OUD" "$VIOLIN"
+build/perf/v/bin/python tools/performer/fit_touch.py "$OUD" "$VIOLIN"
+node tools/performer/strings.mjs prepare
+build/perf/v/bin/python tools/performer/forecast_strings.py
+node tools/performer/strings.mjs Learned
+```
+
+Each recording is split chronologically 70/15/15 for fitting, checkpoint selection
+and testing. Spectral changes are approximate attacks. The targets are peak level
+over the first 60 ms and relative level just before the next attack. The neural
+test uses 32 observed attacks to forecast eight, with the gaps known. Rendering
+instead rolls forward one attack at a time with score feedback. These measurements
+do not test style transfer to other musicians, pitch or maqam.

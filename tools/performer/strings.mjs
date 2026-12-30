@@ -1,0 +1,63 @@
+// From the existing hand-shaped Courtyard take. Keep every other part byte-for-byte.
+import { readFileSync,writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { interpret } from 'stellate88/performer-kit';
+import { ctx,engine } from '../../tests/fourth-kit.mjs';
+
+const dir='build/perf/', mode=process.argv[2];
+const song=JSON.parse(readFileSync(dir+'Courtyard.json','utf8'));
+const score={bpm:song.bpm};
+const parts=['violin','oud'];
+for(const [t,name] of parts.entries()){
+  score[name]=song.tracks[t].patterns.slice(1).flatMap((pat,i)=>
+    pat.notes.map(({s,o,...note})=>({...note,s:128*i+s+o/100})));
+}
+if(mode==='prepare'){
+  writeFileSync(dir+'strings-input.json',JSON.stringify(score));
+  process.exit(0);
+}
+assert.ok(mode==='Simple'||mode==='Learned');
+const plans=mode==='Learned'?JSON.parse(readFileSync(dir+'strings-plan.json','utf8')):null;
+for (const [t,name] of parts.entries()) {
+  const notes=score[name];
+  const plan=plans?plans[name]:touch(name,notes,song.bpm);
+  const take=interpret(notes,plan);
+  let i=0, changed=0;
+  for(const pat of song.tracks[t].patterns.slice(1)) for(const n of pat.notes){
+    const played=take[i++];
+    assert.equal(n.n,played.n);
+    assert.deepEqual(n.x,played.x);
+    if(n.v!==played.v)changed++;
+    n.v=played.v;
+    if(!n.x)n.l=Math.round(played.l*100)/100;
+  }
+  console.log(mode,name,changed,'changed velocities of',notes.length);
+}
+assert.deepEqual([...ctx.S88Schema.validate(song)],[]);
+writeFileSync(dir+mode+'.json',JSON.stringify(song));
+const e=await engine(song);
+e.call('transport',{mode:'SONG'});
+e.call('play');
+for(let j=0;j<5;j++){
+  const {L,R}=e.render(30), raw=new Float32Array(L.length*2);
+  L.forEach((v,i)=>{raw[i*2]=v;raw[i*2+1]=R[i];});
+  writeFileSync(dir+mode+'.raw',raw,{flag:j?'a':'w'});
+}
+
+// Fitted acoustic slopes in dB per doubling. Center the result so it
+// shapes the line without turning the instrument up. Keep written bow accents.
+function touch(name,notes,bpm){
+  const oud=name==='oud';
+  const gap=i=>Math.log2(Math.max(.07,Math.min(2,(notes[i].s-notes[i-1].s)*15/bpm)));
+  const values=notes.map((_,i)=>{
+    const before=gap(Math.max(1,i)), after=gap(Math.min(notes.length-1,i+1));
+    return {attack:oud?-.23*before-1.11*after:0,
+      ring:oud ? .66*before-4.13*after:.08*before-1.30*after};
+  });
+  const mean=k=>values.reduce((sum,v)=>sum+v[k],0)/notes.length;
+  const a=mean('attack'),r=mean('ring');
+  return values.map(({attack,ring},i)=>({
+    shift:0, gain:Math.max(-12,Math.min(12,3.5*(attack-a))),
+    hold:notes[i].x?1:Math.max(.72,Math.min(oud?1.15:1,1+.052*(ring-r)))
+  }));
+}
