@@ -252,11 +252,16 @@ async function testWorkletAndWebBackend(useSab) {
   // Let tapWatch promises settle
   for (let i = 0; i < 40; ++i) await Promise.resolve();
 
-  // Render enough 128-frame audio blocks to trigger 3 tap ticks (48000 / 30 = 1600 frames => 13 blocks each)
+  // Render enough 128-frame audio blocks to trigger 3 tap ticks (48000 / 30 = 1600 frames => 13 blocks each).
+  // In a real AudioWorklet, awaitBell runs tidy() between blocks; drive that turn in this synchronous VM harness.
   const out = [[new Float32Array(128), new Float32Array(128)]];
+  const runBlock = input => {
+    workletProc.process(input, out);
+    if (workletProc.bell && workletProc.owed) { workletProc.owed = false; workletProc.tidy(); }
+  };
   for (let tick = 0; tick < 3; ++tick) {
     nowMs += 40;
-    for (let b = 0; b < 14; ++b) workletProc.process([], out);
+    for (let b = 0; b < 14; ++b) runBlock([]);
     for (let i = 0; i < 10; ++i) await Promise.resolve();
     for (const iv of intervals.values()) iv.fn();
     for (let i = 0; i < 10; ++i) await Promise.resolve();
@@ -310,11 +315,13 @@ async function testWorkletAndWebBackend(useSab) {
   const input = [];
   for (let b = 1; b <= 225000; ++b) {
     nowMs += 128 / 48;
-    workletProc.process(input, out);
+    runBlock(input);
     if (b % 5) continue;
     await Promise.resolve();
     for (const iv of intervals.values()) iv.fn();
   }
+  for (let i = 0; i < 4; ++i) await Promise.resolve();
+  for (const iv of intervals.values()) iv.fn();
   assert.equal(seen.hits.length - first, 18000, '30 Hz for ten minutes');
   assert.equal(seen.gain.length - g0, 18000, 'no skipped gain packets');
   assert.equal(paused, 0, 'hidden watchers stopped');

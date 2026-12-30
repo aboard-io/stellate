@@ -127,7 +127,8 @@ public:
     int base = 0;
     void event(const Engine::MidiOut& e) override {
         const auto port = std::clamp(int(e.port) - 1, 0, 3);
-        Pending p {now + uint64_t(base) + uint64_t(e.offset) + uint64_t(portDelay[port]), serial++, e};
+        const auto frame = uint64_t(std::max(0, base)) + uint64_t(std::max(0, e.offset)) + uint64_t(std::max(0, portDelay[port]));
+        Pending p {now + frame, serial++, e};
         // Once full, discard incoming non-releases. Reserve as much space
         // again for individual note-offs, including zero-velocity note-ons.
         if (size >= ordinary && !p.off()) return;
