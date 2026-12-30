@@ -129,8 +129,6 @@ interface S88DefsApi {
   /** the algorithm as a patch with MANGLE chains plays it: layers lifted out, a VOICE always heard */
   algoPlayed(A: AlgoDef, layers: { op: number }[] | null | undefined, pt?: Patch | null): AlgoDef;
   initPatch(): Patch;
-  /** fill the version 2 fields the screen edits (an old song, in place) */
-  normalize<S extends RawSong | null | undefined>(s: S): S;
   frameToB64(f: ArrayLike<number>): string;
   b64ToFrame(b: string): Float32Array;
   /** the ROM's wave cubes */
@@ -1199,8 +1197,41 @@ declare var S88RackFx: S88RackFxApi;
 interface NetUnitInput { name: string; unit: string; lo: number; hi: number; def: number; audio: boolean; log: boolean; tip: string }
 interface NetUnit { name: string; tip: string; life: string; heard: boolean; slots: any; in: NetUnitInput[]; out: { name: string; tip: string }[]; port: { name: string; domain: string; role: string; tip: string }[] }
 declare var S88NetUnits: { get(name: string): NetUnit | null; all(): NetUnit[]; library: { v: number; name: string; slots: any[]; [more: string]: any }[] };
-declare var S88SongSpl: { write(song: any): string; build(data: any): any; alone(src: string): boolean; [more: string]: any };
-declare var S88GmTable: any;
+interface S88SongSplApi {
+  reserved: string[] | null;
+  write(song: Song | SongData | RawSong, o?: { about?: string }): string;
+  build(data: unknown): Song;
+  plain(song: Song | SongData | RawSong): Song;
+  value(v: unknown, used?: number): string;
+  alone(src: string): boolean;
+}
+declare var S88SongSpl: S88SongSplApi;
+interface GmTableEntry {
+  prog: number; name: string; label: string; family: string; cat: string; group: string;
+  source: string; preset: string; sound?: string; light?: string; script?: string;
+  trim: number; lightTrim?: number; tweak?: { velLvl?: number; opVel?: number; fine?: number };
+  reason: string; needsHearing: boolean; refit: boolean; hearingKind?: string; playabilityFix?: boolean;
+}
+interface GmPatchShape extends Omit<Partial<PatchSettings>, 'lfo' | 'mod'> {
+  tinkleBell?: number;
+  instrument?: { family?: string; id?: string; controls?: Record<string, number> };
+  ops?: Partial<Operator>[];
+  algo?: number;
+  lfo?: (Partial<Lfo> | null | undefined)[];
+  mod?: (Partial<Route> | null | undefined)[];
+}
+interface GmPresetRec { name?: string | undefined; patch?: GmPatchShape | null | undefined }
+interface S88GmTableApi {
+  FAMILIES: string[];
+  entries: GmTableEntry[];
+  DRUMS: GmTableEntry;
+  entry(p: number): GmTableEntry;
+  nameOf(p: number): string;
+  soundOf(p: number, light?: boolean): string;
+  patch(p: number, opts?: { patches?: GmPresetRec[] | undefined; kits?: GmPresetRec[] | undefined; name?: string | undefined; light?: boolean | undefined }): Patch | GmPatchShape | null;
+  programOf(patch: GmPatchShape | null | undefined): number;
+}
+declare var S88GmTable: S88GmTableApi;
 
 interface Note {
   layer?: number;

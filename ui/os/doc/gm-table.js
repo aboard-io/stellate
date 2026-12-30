@@ -4,14 +4,39 @@
 // together with its measured loudness trim (dB, applied via patch.gain), playability tweaks, and measured reason.
 // Every consumer (menu, library, MIDI/MusicXML import, repertoire, commands, SPL via gm-table.spl) goes through here.
 // No second list. Defines window.S88GmTable (and module.exports in Node).
-(function (root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
-const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
+/** @template T @param {T} x @returns {T} */
+const clone = x => JSON.parse(JSON.stringify(x));
 
 const FAMILIES = ["Piano","Chromatic Perc","Organ","Guitar","Bass","Strings","Ensemble","Brass","Reed","Pipe","Synth Lead","Synth Pad","Synth FX","Ethnic","Percussive","Sound FX"];
 
-/** @type {any[]} */
+/**
+ * @typedef {{
+ *   prog: number;
+ *   name: string;
+ *   label: string;
+ *   family: string;
+ *   cat: string;
+ *   group: string;
+ *   source: string;
+ *   preset: string;
+ *   sound?: string;
+ *   light?: string;
+ *   script?: string;
+ *   trim: number;
+ *   lightTrim?: number;
+ *   tweak?: { velLvl?: number; opVel?: number; fine?: number };
+ *   reason: string;
+ *   needsHearing: boolean;
+ *   refit: boolean;
+ *   hearingKind?: string;
+ *   playabilityFix?: boolean;
+ *   modelPreset?: string;
+ * }} GmEntry
+ */
+/** @type {GmEntry[]} */
 const ENTRIES = [
   {"prog":0,"name":"Acoustic Grand Piano","label":"Acoustic grand","family":"Piano","cat":"Keys","group":"Piano","source":"model","preset":"Grand piano, model","sound":"Grand piano, model","light":"Grand piano, model","trim":18,"reason":"Held-out fit score of 21.8. One voice uses 1.18% CPU.","needsHearing":false,"refit":false,"modelPreset":"Grand piano, model"},
   {"prog":1,"name":"Bright Acoustic Piano","label":"Bright grand","family":"Piano","cat":"Keys","group":"Piano","source":"model","preset":"Upright piano, model","sound":"Upright piano, model","light":"Upright piano, model","trim":3.2,"reason":"Held-out fit score of 25.8. One voice uses 0.79% CPU.","needsHearing":false,"refit":false,"modelPreset":"Upright piano, model"},
@@ -159,18 +184,26 @@ const DRUMS = {
   refit: false,
 };
 
-/** Ensure standard GM mod-wheel vibrato route exists without altering CC 1 = 0 sound. @param {any} p */
+/** Ensure standard GM mod-wheel vibrato route exists without altering CC 1 = 0 sound. @param {GmPatchShape} p */
 function ensureModWheel(p) {
   const mods = Array.isArray(p.mod) ? p.mod : (p.mod = []);
-  const hasMw = mods.some((/** @type {any} */ m) => m && m.src === 7 && m.amt);
+  const hasMw = mods.some(m => m && m.src === 7 && m.amt);
   if (hasMw) return;
   if (!Array.isArray(p.lfo)) p.lfo = [];
-  let slot = p.lfo.findIndex((/** @type {any} */ l) => !l || !l.depth);
+  let slot = p.lfo.findIndex(l => !l || !l.depth);
   if (slot < 0) slot = 0;
-  if (!p.lfo[slot]) p.lfo[slot] = { shape: 0, rate: 52, sync: 0, delay: 0, retrig: 1, uni: 0, depth: 0 };
-  else if (!p.lfo[slot].depth) p.lfo[slot] = Object.assign({}, p.lfo[slot], { shape: 0, rate: 52, depth: 0 });
+  const cur = p.lfo[slot];
+  if (!cur) p.lfo[slot] = { shape: 0, rate: 52, sync: 0, delay: 0, retrig: 1, uni: 0, depth: 0 };
+  else if (!cur.depth) p.lfo[slot] = Object.assign({}, cur, { shape: 0, rate: 52, depth: 0 });
   mods.push({ src: 2 + slot, dst: "PITCH", amt: 0.7 });
   mods.push({ src: 7, dst: slot === 0 ? "LFO 1 AMOUNT" : "LFO 2 AMOUNT", amt: 100 });
+}
+
+/** @param {number} p @returns {GmEntry} */
+function entryAt(p) {
+  const e = ENTRIES[Math.floor(clamp(p, 0, 127))];
+  if (!e) throw new RangeError('GM program out of range: ' + p);
+  return e;
 }
 
 const X = {
@@ -178,38 +211,37 @@ const X = {
   entries: ENTRIES,
   DRUMS,
   /** @param {number} p */
-  entry(p) { return p === DRUMS.prog ? DRUMS : ENTRIES[Math.floor(clamp(p, 0, 127))]; },
+  entry(p) { return p === DRUMS.prog ? DRUMS : entryAt(p); },
   /** @param {number} p */
-  nameOf(p) { return p === 128 ? DRUMS.name : ENTRIES[Math.floor(clamp(p, 0, 127))].name; },
+  nameOf(p) { return p === 128 ? DRUMS.name : entryAt(p).name; },
   /** @param {number} p @param {boolean} [light] */
   soundOf(p, light) {
     if (p === DRUMS.prog) return DRUMS.preset;
-    const e = ENTRIES[Math.floor(clamp(p, 0, 127))];
-    return light ? e.light : e.sound;
+    const e = entryAt(p);
+    return (light ? e.light : e.sound) || e.preset;
   },
   /**
    * Build the ready-to-play Patch for GM program p (0..127, 128 drums) through the single GM table.
    * For "model" and "synth", clones the preset from opts.patches and applies measured trim, tweaks, slop=0, and mod wheel.
    * @param {number} p
-   * @param {{ patches?: any[], name?: string, light?: boolean }} [opts]
+   * @param {{ patches?: GmPresetRec[] | undefined, kits?: GmPresetRec[] | undefined, name?: string | undefined, light?: boolean | undefined }} [opts]
    */
   patch(p, opts = {}) {
     const M = root.S88;
-    const e = ENTRIES[Math.floor(clamp(p, 0, 127))];
+    const e = entryAt(p);
     const patches = opts.patches || [];
-    const find = (/** @type {string} */ n) => patches.find((/** @type {any} */ x) => x && x.name && x.name.toLowerCase() === n.toLowerCase());
+    const find = (/** @type {string} */ n) => patches.find(x => x && x.name && x.name.toLowerCase() === n.toLowerCase());
     if (p === DRUMS.prog) {
       const kit = find(DRUMS.preset);
-      if (!kit) return null;
+      if (!kit || !kit.patch) return null;
       const patch = clone(kit.patch);
       return M?.patch ? M.patch(patch) : patch;
     }
-    let out;
     if ((e.source === "model" || e.source === "synth") && e.preset) {
       const want = opts.light && e.light ? e.light : e.preset;
       const rec = find(want) || find(e.preset);
       if (rec && rec.patch) {
-        out = clone(rec.patch);
+        const out = clone(rec.patch);
         out.name = (opts.name || rec.name || e.name).slice(0, 24);
         out.slop = 0;
         out.gain = clamp(rec.name === e.light && e.lightTrim != null ? e.lightTrim : e.trim, -24, 24);
@@ -224,7 +256,7 @@ const X = {
         if (tw?.velLvl) {
           out.mod = Array.isArray(out.mod) ? out.mod : [];
           // The GM velocity trim replaces the shelf trim, just as gain does.
-          const level = out.mod.find((/** @type {{src:number, dst:string, via?:number}} */ m) => m?.src === 5 && m.dst === "LEVEL" && !m.via);
+          const level = out.mod.find(m => m?.src === 5 && m.dst === "LEVEL" && !m.via);
           if (level) level.amt = clamp(tw.velLvl, -100, 100);
           else out.mod.push({ src: 5, dst: "LEVEL", amt: clamp(tw.velLvl, -100, 100) });
         }
@@ -234,12 +266,14 @@ const X = {
     }
     return null;
   },
-  /** Identify the GM program (0..127, 128 drums, -1 unknown) from a patch or preset name. @param {any} patch */
+  /** Identify the GM program (0..127, 128 drums, -1 unknown) from a patch or preset name. @param {GmPatchShape | null | undefined} patch */
   programOf(patch) {
     if (patch?.instrument?.id === 'gm-kit') return DRUMS.prog;
     if (!patch) return -1;
-    const ops = root.S88?.layers?.(patch) || patch.ops || [], o0 = ops[0] || {};
-    if (o0.type === "SAMPLE" && typeof o0.sample === "string") {
+    /** @type {readonly Partial<Operator>[]} */
+    const ops = root.S88?.layers?.(patch) || patch.ops || [];
+    const o0 = ops[0];
+    if (o0?.type === "SAMPLE" && typeof o0.sample === "string") {
       if (o0.sample === "GM DRUMS") return 128;
       const m = /^GM (\d{3}) /.exec(o0.sample);
       if (m) return Number(m[1]) - 1;
@@ -251,7 +285,7 @@ const X = {
       if (e.name.toLowerCase() === nm || e.label.toLowerCase() === nm) return e.prog;
     }
     for (const e of ENTRIES) {
-      if (e.sound.toLowerCase() === nm || e.light.toLowerCase() === nm) return e.prog;
+      if (e.sound?.toLowerCase() === nm || e.light?.toLowerCase() === nm) return e.prog;
     }
     return -1;
   },
