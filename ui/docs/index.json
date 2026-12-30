@@ -1439,8 +1439,8 @@
  },
  {
   "name": "looper",
-  "title": "The looper",
-  "about": "Play a bass line once, then sing over it while it repeats. The four round buttons in Loops each hold a recording. Each button changes its job as you play.",
+  "title": "Recording loops",
+  "about": "Use Looplab to repeat a track. For a microphone or a loop saved with the song, use the Looper in the Room.",
   "part": "studio",
   "group": "Recording and Playing",
   "number": "2.17",
@@ -1451,12 +1451,16 @@
     "text": "Purpose"
    },
    {
-    "id": "record-a-rhythm",
-    "text": "Record a rhythm"
+    "id": "loop-a-track",
+    "text": "Loop a track"
    },
    {
-    "id": "sing-without-a-fixed-length",
-    "text": "Sing without a fixed length"
+    "id": "find-a-saved-loop",
+    "text": "Find a saved loop"
+   },
+   {
+    "id": "loop-a-microphone",
+    "text": "Loop a microphone"
    },
    {
     "id": "related-topics",
@@ -1619,8 +1623,8 @@
     "text": "Bending the sound while it plays"
    },
    {
-    "id": "the-looper",
-    "text": "The looper"
+    "id": "recording-loops",
+    "text": "Recording loops"
    },
    {
     "id": "making-a-remix",
@@ -1643,10 +1647,6 @@
     "id": "two-decks-on-two-buses",
     "text": "Two decks on two buses",
     "sub": 1
-   },
-   {
-    "id": "notes",
-    "text": "Notes"
    },
    {
     "id": "related-topics",
@@ -18561,7 +18561,7 @@
  {
   "name": "cmd-loop",
   "title": "Looper, tape and deck commands",
-  "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks and the tape studio.",
+  "about": "These commands control the Looper in the Room, its copies, the DJ decks and the tape studio. Looplab is a separate track effect.",
   "part": "library",
   "group": "Commands",
   "number": "7.144",
@@ -23587,6 +23587,10 @@
    {
     "id": "go-back",
     "text": "go.back"
+   },
+   {
+    "id": "go-looplab",
+    "text": "go.looplab"
    },
    {
     "id": "go-map",

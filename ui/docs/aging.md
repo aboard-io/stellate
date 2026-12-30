@@ -123,14 +123,12 @@ To record the loop and hear it wear out:
 1. Press **Use as the song** under the cell.
    The song of the cell becomes your song. One **Undo** brings the other one back.
 2. Click the cross at the top right.
-3. Click the name of the track **Keys**.
-4. Open the instrument tab and scroll to **Loops**. On a phone, tap **Sound**.
-5. Press **Play** to start the song.
-6. Click **Loop 1** in the box **Loops**.
+3. [Find the Looper in the Room](looper.md#find-a-saved-loop). The cell has already set the first strip to record the keys.
+4. Start the song. Press **Record** on the first strip.
    After one bar the loop plays, and each turn loses more high notes.
-7. Click **Stop** in the box **Loops** to stop the loop.
+5. Press **Stop** on that strip.
 
-The box **Loops** has no controls for the machine. [`loss.send`](ref/cmd-loop.md#loss-send) sets how much of a track goes to a loop.
+[`loss.send`](ref/cmd-loop.md#loss-send) sets how much of a track goes to a loop.
 
 ## The five machines
 
@@ -207,6 +205,6 @@ Table: Settings of the machine Disc
 ## Related topics
 
 - [The effects rack](effects-rack.md) describes every effect for age and wear.
-- [Playing live](live.md) uses the same four loops with your own playing.
+- [The Looper in the Room](looper.md#find-a-saved-loop) controls these four loops.
 - [Writing an effect](effects.md) makes a fault of your own.
 - [Commands for loops and loss](ref/cmd-loop.md) lists the commands that set a loop.

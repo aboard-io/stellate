@@ -18,7 +18,6 @@ const local = {
   'room-harmony.js': ['view'],
   'room-recording.js': ['text', 'list'],
   'daw-notes.js': ['it'],
-  'daw-loops.js': ['b'],
   'daw-rows.js': ['name', 'f'],
   'daw.js': ['env', 'pickOne']
 };

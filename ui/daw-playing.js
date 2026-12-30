@@ -3,7 +3,6 @@
 //                  play only while the lamp Play from the keys is lit, so they never fight the page's own. What is played can
 //                  be recorded into the chosen part, which goes round while it is
 //                  The note editor has the same keys in its own bar (ui/daw-note-record.js), so what is said here is said once
-//   Loops          the card in ui/daw-loops.js, shared with the Arrange dock
 // What is held is kept here, not in what is drawn, so a note still ends when the page is painted under the hand.
 (function () {
 'use strict';
@@ -192,7 +191,6 @@ function cards(g) {
         C.when('midi.web') && h('div', { class: 'g-list' }, lamp(msg('playing-midi-keyboard'), !!A.U.zones.midi, g.Z.LIGHT.in, { title: msg('playing-play-from-a-midi-keyboard-on'), onclick: async () => { await C.exec('midi.web'); g.paint(); } }), lamp(msg('playing-teach-knobs'), window.S88MidiKnobs.teaching, g.Z.LIGHT.in, { 'data-k': 'teach', title: msg('playing-touch-a-knob-on-the-page'), onclick: () => { window.S88MidiKnobs.teach(!window.S88MidiKnobs.teaching); g.paint(); } }))] }] });
     list.push({ id: 'record', name: msg('playing-record'), sections: [{ w: [2, 2, 3], body: () => h('div', { class: 'g-list py-rec' }, h('button', { type: 'button', class: 'pl-b go', 'data-k': 'recgo', 'aria-pressed': String(rec), onclick: record }, h('span', { class: 'dot' }), rec ? msg('playing-stop') : msg('playing-record')), h('p', null, rec ? msg('playing-what-you-play-is-written-into', { part: g.secName(U.k) }) : msg('playing-into-on', { part: g.secName(U.k), name })), lamp(msg('playing-click'), !!M.transport.metro, g.Z.LIGHT.solo, { title: msg('playing-a-click-on-every-beat'), onclick: () => { C.exec('transport.metro'); g.paint(); } })) }],
       more: () => [{ name: msg('playing-as-it-records'), list: [knob({ id: 'pyq', label: msg('playing-straighten'), min: 0, max: 100, def: 100, value: M.transport.quant ?? 100, hue: 'time', shape: 'cap', color: c, format: v => Units.percent(v), about: msg('playing-how-far-a-recorded-note-is'), set: v => { M.transport.quant = Math.round(v); }, done: g.paint })] }] }); }
-  const loops = window.S88DawLoops(g); if (loops) list.push(loops);
   return list;
 }
 })();

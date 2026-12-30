@@ -23,6 +23,7 @@ Table: Commands on this page
 | [`feedback.reopen`](#feedback-reopen) | Opens a closed or a deleted comment again. |
 | [`go.all`](#go-all) | Goes out until all of it is in the window. |
 | [`go.back`](#go-back) | Closes the notes, the room or the studio that is open. |
+| [`go.looplab`](#go-looplab) | Opens [Looplab](../looplab.md) for the selected track. |
 | [`go.map`](#go-map) | Shows the map: everything there is, as boxes on one surface. |
 | [`go.places`](#go-places) | Finds places of the song by the words in their names: the parts of each track, its effects, the mix. |
 | [`go.song`](#go-song) | Shows the song's own page, with its editor. |
@@ -243,6 +244,20 @@ Needs: the page, open.
 This command has no example here. It needs the page, which it moves.
 
 See also: [`go.to`](cmd-view.md#go-to), [`go.all`](cmd-view.md#go-all).
+
+## go.looplab
+
+```text
+go.looplab
+```
+
+Opens [Looplab](../looplab.md) for the selected track.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which it moves.
+
+See also: [`insert.add`](cmd-insert.md#insert-add).
 
 ## go.map
 

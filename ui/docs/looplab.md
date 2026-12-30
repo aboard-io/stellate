@@ -6,7 +6,7 @@ Record a phrase on a track and let each pass change it. [Looplab](#room:looplab/
 
 ## Purpose
 
-Keep a clean rhythm on A while the answer on B gradually turns to tape hiss. Each deck has its own length and copying process. For a microphone or a loop you want to keep with the song, see [the looper](looper.md).
+Keep a clean rhythm on A while the answer on B gradually turns to tape hiss. Each deck has its own length and copying process. For a microphone or a saved loop, use the [Looper in the Room](looper.md#find-a-saved-loop).
 
 > **Warning:** The song saves the insert settings. The takes last only for this session.
 
@@ -14,15 +14,14 @@ Keep a clean rhythm on A while the answer on B gradually turns to tape hiss. Eac
 
 To record a guitar part in 4/4:
 
-1. Open **Looplab** and choose the guitar track. Press the plus button if the track has no Looplab insert.
-   The track list shows the effect slot beside the track name.
+1. Open **FX** on the guitar track. Press an empty spot in the grid, choose **Looplab**, then press its picture.
 2. Select A and set **Length** to 16 steps.
 3. Start the song and press **Record**.
    Cued means the deck is waiting for the next bar. After 16 sixteenths the deck plays the take.
 4. Leave a gap in the guitar part.
    You hear the recorded bar in the gap.
 
-Press Record empty loops to capture the same input at several lengths. Stop keeps a take. Clear erases it. The song clock must run for the decks to advance.
+Press Record empty loops to capture the same input at several lengths. Stop keeps a take. Press **Clear** twice to erase it. The song clock must run for the decks to advance.
 
 ## Answer the first phrase
 

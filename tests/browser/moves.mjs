@@ -132,7 +132,7 @@ try {
     const cdp = await page.context().newCDPSession(page); await cdp.send('HeapProfiler.enable');
     await page.evaluate(async () => {
       S88Moving.show(2, -1, 2); S88Surface.page.g.TR.openAt('mods', 2); window.CARDS = []; const was = S88.song.tracks[2].patch.lfo[0].shape, had = new WeakSet();
-      for (let i = 0; i < 60; ++i) { S88Doc.dispatch([S88Ops.set(['tracks', 2, 'patch', 'lfo', 0, 'shape'], i % 4)], { label: 'S' + i }); S88Surface.page.g.paint(); await new Promise(r => setTimeout(r, 40)); for (const c of document.querySelectorAll('.lf-pic, .py-loops')) if (!had.has(c)) { had.add(c); CARDS.push(new WeakRef(c)); } }
+      for (let i = 0; i < 60; ++i) { S88Doc.dispatch([S88Ops.set(['tracks', 2, 'patch', 'lfo', 0, 'shape'], i % 4)], { label: 'S' + i }); S88Surface.page.g.paint(); await new Promise(r => setTimeout(r, 40)); for (const c of document.querySelectorAll('.lf-pic')) if (!had.has(c)) { had.add(c); CARDS.push(new WeakRef(c)); } }
       S88Doc.dispatch([S88Ops.set(['tracks', 2, 'patch', 'lfo', 0, 'shape'], was)], { label: 'S' }); await new Promise(r => setTimeout(r, 1200));
       // (eleven seconds later)
       const now = Performance.prototype.now; Performance.prototype.now = function () { return now.call(this) + 11000; }; S88Frames.stir(); await new Promise(r => setTimeout(r, 600)); Performance.prototype.now = now;

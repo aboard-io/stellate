@@ -176,8 +176,9 @@ A song can also have a limit on the processing of its effects. The program then 
 | Times that a clip repeats | 64 |
 | Comps on an AUDIO track | 64, each of 64 lanes |
 | Takes saved in a song file | 300 MB |
-| Loops in the looper | 4, each of 30 seconds |
-| Layers that the looper can undo | 8, or fewer in a long loop |
+| Decks per [Looplab](looplab.md) effect | 4, each up to 64 steps |
+| Loops in the [Room’s Looper](looper.md#find-a-saved-loop) | 4, up to 30 seconds each |
+| Layers the Room’s Looper can undo | 8, or fewer in a long loop |
 | Impulse in [Verblab](verblab.md) | 8 seconds |
 
 The samples that come with the program do not count.
