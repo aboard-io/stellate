@@ -297,8 +297,8 @@ function ownStep(was, ops, inv) {
 // when applied.
 Doc.dispatch = (ops, o = {}) => dispatch(o.source === 'remote' ? O.clone(ops) : O.ours(ops), o);
 
-// Jam can reconstruct a sound load only at the boundary of a complete
-// patch, pad or kit. Never accept a marker or a root load from the wire.
+// Reconstruct loads at whole sound boundaries after the wire copy. A
+// snapshot and a song.load both replace the song. Neither skips checkRemote.
 /** @param {unknown} value */
 function patch(value) {
   const ops = O.get(value,['ops']);
@@ -308,7 +308,16 @@ function patch(value) {
 Doc.receive = (ops,label) => dispatch(O.clone(ops).map(op => {
   if (op?.op !== 'set' || !Array.isArray(op.path)) return op;
   const {path:p, value:v} = op;
+  if (!p.length) return O.replaceSound(p,v);
   if (p[0] !== 'tracks' || !Number.isInteger(p[1])) return op;
+  if (p.length === 3 && p[2] === 'sounds' && Array.isArray(v)) {
+    // A saved bank can contain older, compact patches. Only the slot
+    // exchanged with the front needs to carry a complete sound.
+    const before = O.get(M.song,p);
+    if (v.every((s,i) => O.equal(s,before?.[i]) ||
+        (s?.patch || s?.kit) && (!s.patch || patch(s.patch)) && (!s.kit || Array.isArray(s.kit) && s.kit.every(patch))))
+      return O.replaceSound(p,v);
+  }
   const one = p.length === 3 && p[2] === 'patch' || p.length === 4 && p[2] === 'kit' && Number.isInteger(p[3]);
   const kit = p.length === 3 && p[2] === 'kit';
   return (one && patch(v) || kit && Array.isArray(v) && v.every(patch)) ? O.replaceSound(p,v) : op;
@@ -338,7 +347,7 @@ function dispatch(ops, o) {
   // rack unit. Check again only if the rules produced another song.
   const received = d;
   if (o.source === 'remote' && ops[0]) {
-    const errs = S.checkRemote(d,M.song);
+    const errs = S.checkRemote(d,M.song,ops);
     if (errs.length) return refuse(o,ops[0],errs);
   }
   if (o.source !== 'engine') for (const f of Doc.rules) {
@@ -348,7 +357,7 @@ function dispatch(ops, o) {
     ops = ops.concat(more);
   }
   if (d !== received && o.source === 'remote' && ops[0]) {
-    const errs = S.checkRemote(d,M.song);
+    const errs = S.checkRemote(d,M.song,ops);
     if (errs.length) return refuse(o,ops[0],errs);
   }
   if (d.sections !== M.song.sections || d.scenes !== M.song.scenes || d.tracks !== M.song.tracks) {

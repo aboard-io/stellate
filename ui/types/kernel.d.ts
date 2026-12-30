@@ -536,7 +536,7 @@ interface S88SchemaApi {
   holds(s: SongData | RawSong): string[];
   validate(song: SongData | RawSong): string[];
   checkOp(doc: SongData, op: Op, start?: SongData): string[];
-  checkRemote(next: Song, prev: Song): string[];
+  checkRemote(next: Song, prev: Song, ops?: readonly Op[]): string[];
   migrate(input: unknown): Song;
   /** Visit the live insert chains with paths suitable for document edits. */
   insertOwner(song: Song | SongData | RawSong, path: Path): { inserts?: Insert[]; joins?: LabJoin[] } | undefined;
