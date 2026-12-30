@@ -27,7 +27,16 @@
 <div class="actions"><a class="button hot" href="https://3.stellate.app/">Open web app <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 <a class="button outline" href="#film" data-watch><svg aria-hidden="true"><use href="#play"/></svg>Watch the film</a></div>
 </div>
-<div class="machine"><img fetchpriority="high" alt="An illustrated Stellate 88 synthesizer with patch cables, sequencer pads and a waveform display" width="1600" height="1180" src="media/stellate.webp"></div>
+<div class="machine">
+<div class="turntable">
+<img src="media/piano.webp" alt="Stellate’s concert grand piano" width="1200" height="800">
+<canvas aria-label="Rotating Room instruments, from one concert grand to all 128 General MIDI programs" role="img"></canvas>
+</div>
+<div class="stages" role="group" aria-label="Number of instruments in view">
+<button class="motion" aria-label="Pause or play the instrument tour">Pause</button>
+<button data-step>1</button><button data-step>5</button><button data-step>16</button><button data-step>48</button><button data-step>128</button>
+</div>
+</div>
 </section>
 <section class="wrap" id="film" aria-label="Stellate 88 film">
 <div class="screen">
@@ -255,6 +264,7 @@
 <button type="button" aria-controls="rack-list">Expand all</button>
 </div>
 <div id="rack-list"></div>
+<button type="button" class="button outline more-racks" aria-controls="rack-list"></button>
 <p class="rack-note">Choose a patch to open it in the web app. You can also <a href="https://3.stellate.app/#lab:handwriting/in">draw a melody in Handwriting ↗</a>.</p>
 </section>
 <section class="wrap section" id="downloads"><div class="eyebrow">Downloads</div><h2>Get Stellate 88<span>.</span></h2>
@@ -268,4 +278,6 @@
 </section>
 </main>
 <footer class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="28" height="28" alt="">Stellate 88</a><a href="#top">Back to top ↑</a></footer>
+<script defer src="models.js"></script>
+<script defer src="instruments.js"></script>
 </body></html>

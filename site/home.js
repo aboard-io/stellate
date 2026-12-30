@@ -67,25 +67,36 @@ const rackList = document.querySelector('#rack-list');
 const rackSearch = document.querySelector('.rack-tools input');
 const rackCount = document.querySelector('.rack-tools output');
 const expand = document.querySelector('.rack-tools button');
-const groups = rackGroups.map(([title, racks]) => {
+const showMore = document.querySelector('.more-racks');
+function preview(id, name) {
+  const image = new Image(480,300);
+  image.loading = 'lazy';
+  image.alt = name + ' rack panel';
+  image.src = 'media/racks/' + id + '.webp';
+  return image;
+}
+const groups = rackGroups.map(([category, racks]) => {
+  const [[base, title]] = racks;
   const group = document.createElement('details');
   const heading = document.createElement('summary');
   const count = document.createElement('span');
-  heading.append(title, count);
+  heading.append(preview(base,title), title, count);
   group.append(heading);
-  const items = racks.map(([id, name, about]) => {
+  const items = racks.map(([id, name, about, picture]) => {
     const link = document.createElement('a');
     link.href = 'https://3.stellate.app/#rack:' + id + '/in';
     const label = document.createElement('strong');
-    label.textContent = name;
+    label.textContent = id === base ? 'Open ' + name : name;
+    if (picture && id !== base) link.append(preview(id,name));
     link.append(label, about);
     group.append(link);
-    return { link, text: [title, name, id, about].join(' ').toLowerCase() };
+    return { link, text: [category, title, name, id, about].join(' ').toLowerCase() };
   });
   rackList.append(group);
-  return { group, items, count };
+  return { group, items, count, category };
 });
 
+let full = false;
 function updateExpand() {
   const allOpen = groups.every(({ group }) => group.hidden || group.open);
   expand.textContent = allOpen ? 'Collapse all' : 'Expand all';
@@ -93,25 +104,33 @@ function updateExpand() {
 function filterRacks() {
   const words = rackSearch.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   let total = 0;
-  for (const { group, items, count } of groups) {
+  groups.forEach(({ group, items, count, category }, index) => {
     let matches = 0;
     for (const { link, text } of items) {
       link.hidden = !words.every(word => text.includes(word));
       if (!link.hidden) matches++;
     }
-    count.textContent = matches;
+    count.textContent = items.length === 1 ? category : matches + (matches === 1 ? ' sound' : ' sounds');
     total += matches;
-    group.hidden = !matches;
+    group.hidden = !matches || (!words.length && !full && index >= 12);
     group.open = !!matches && !!words.length;
-  }
+  });
   rackCount.textContent = total ? total + (total === 1 ? ' rack or patch' : ' racks and patches') : 'No matches. Try another sound.';
   expand.hidden = !total;
+  showMore.hidden = !!words.length;
+  showMore.textContent = full ? 'Show featured racks' : 'Browse all ' + groups.length + ' racks';
   updateExpand();
 }
 rackSearch.oninput = filterRacks;
 rackList.addEventListener('toggle', updateExpand, true);
+showMore.onclick = () => {
+  full = !full;
+  filterRacks();
+  if (!full) document.querySelector('#racks').scrollIntoView();
+};
 expand.onclick = () => {
   const open = groups.some(({ group }) => !group.hidden && !group.open);
+  if (open) { full = true; filterRacks(); }
   for (const { group } of groups) group.open = open && !group.hidden;
   updateExpand();
 };

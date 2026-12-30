@@ -12,7 +12,7 @@ When the native downloads are published, replace the three availability entries 
 
 ## Media
 
-The lead image is an original Blender illustration. The ten gallery images are app captures. The film, *Mozart meets the machines*, runs 2 minutes 37 seconds at 1280 × 720, 25 fps with stereo AAC audio. It loads on demand. Titles, the instrument strip and the singer’s lyrics are part of the film.
+The homepage uses WebGL 2 to rotate the Room instruments. Its 128 General MIDI programs share 80 models according to `ui/table/gm-room.json`. Run `node tools/site-instruments.mjs` after changing models, materials or that mapping. Commit the regenerated `site/models.js`, which contains two mesh resolutions and works from a local file. The transparent `site/media/piano.webp` is the first frame captured from the canvas at double resolution for browsers without WebGL 2 or gzip decompression. Reduced motion starts paused. The ten gallery images are app captures. The film, *Mozart meets the machines*, runs 2 minutes 37 seconds at 1280 × 720, 25 fps with stereo AAC audio. It loads on demand. Titles, the instrument strip and the singer’s lyrics are part of the film.
 
 The melody comes from the [included public-domain Mozart score](../ui/spl/scores/mozart-alla-turca.spl) at 126 BPM. Each of Stellate’s 128 GM card programs takes the right hand for two beats. The left hand stays on piano. The GM card uses FluidR3 by Frank Wen. The Mutopia score credit is under the player.
 
@@ -26,4 +26,4 @@ For this cut the melody starts at 1.72 seconds. Each successive sound advances 1
 
 ## Rack directory
 
-After changing the library, run `node tools/site-racks.mjs` and commit the refreshed `site/racks.js`. Run `node tools/site-racks.mjs --check` to detect a stale directory. The generator uses `ui/library-index.json` for membership, including the drum machines, and `ui/spl/racks.json` for cabinet groups and patch descriptions. Handwriting is linked separately as a lab.
+After changing the library, run `node tools/site-racks.mjs` and commit the refreshed `site/racks.js` and previews in `site/media/racks/`. Run `node tools/site-racks.mjs --check` to detect a stale directory. The generator uses `ui/library-index.json` for membership, including the drum machines, and `ui/spl/racks.json` for cabinet groups and patch descriptions. Handwriting is linked separately as a lab.
