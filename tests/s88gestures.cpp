@@ -442,6 +442,48 @@ int main() {
             check(d < 1e-3, "a pull-off comes home alike wherever the song was started, semitones apart", d);
         }
     }
+    // 19. Breath in a held pipe. Sample both shoulders of the modes, well clear of the
+    // harmonics themselves (a .2 s Hann has its first null 10 Hz out). Compare equal
+    // numbers of bins in the gaps. A stopped pipe has a gap at every even harmonic.
+    for (int wave : { 11, 12, 13, 14 }) {
+        const auto& model = kind::defOf(OP_WIND)->models[wave];
+        const bool stopped = wave == 13;
+        const int key = wave == 11 ? 86 : 74;
+        const auto breath = [&](int velocity) {
+            alignas(16) float buf[kind::memLen] {};
+            alignas(16) unsigned char state[kind::stateBytes] {};
+            kind::Mem mem { buf, state };
+            Op o; o.type = OP_WIND; o.wave = wave; o.damp = o.cons = 50; o.breath = 30; o.snap = 0;
+            kind::Ctl c; c.op = &o; c.wave = wave; c.note = key; c.hz = c.key = c.keyHz(key);
+            c.pos = (wave == 12 ? 82 : 102) / 127.f; c.posY = 64 / 127.f;
+            c.vel = velocity / 127.f; c.held = true; c.wide = true; c.seed = 7; c.n = 64;
+            model.start(mem, c);
+            Sound x;
+            while (x.size() < 1.5 * SR) {
+                model.block(mem, c);
+                for (int j = 0; j < c.n; ++j) x.push_back(model.tick(mem, 0));
+                c.now += 64;
+            }
+            double near = 0, gap = 0;
+            for (int frame = 0; frame < 5; ++frame) {
+                const auto power = [&](double h) {
+                    double a, phase;
+                    tone(x, .5 + .2 * frame, .2, c.hz * h, a, phase);
+                    return a * a;
+                };
+                for (int h = 1; h <= 5; h += stopped ? 2 : 1)
+                    for (double d : { -.18, -.14, -.10, .10, .14, .18 }) {
+                        near += power(h + d);
+                        gap += power(h + std::copysign((stopped ? 1 : .5) - std::fabs(d), d));
+                    }
+            }
+            const double contrast = 10 * std::log10(near / gap);
+            check(contrast > 4, (std::string(model.name) + " breath follows the pipe, dB above gaps").c_str(), contrast);
+            return 10 * std::log10(near + gap) - loud(x, .5, 1);
+        };
+        const double soft = breath(40), hard = breath(120);
+        check(soft - hard > 1, (std::string(model.name) + " blown harder has less breath per tone, dB").c_str(), soft - hard);
+    }
     std::printf(failures ? "%d failed\n" : "gestures: all passed\n", failures);
     return failures != 0;
 }

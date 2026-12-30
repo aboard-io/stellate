@@ -60,8 +60,17 @@ const Kin KIN[4] = {
 // the tone, a soft note has the larger share, and a low one takes its time. (It was a hiss straight to the ear that grew as the
 // square of the breath: as much at a note's start as in its middle, and little of it heard as a player's.) By the recorded
 // flute's measure, docs/WIND.md 20; the names are Kin's
-struct Blown { double gust; fitted::Line rise, air, bore, hush; };
-constexpr Blown FLUTE_BREATH { 6, { 1.5f, .4f }, { .0012f, .004f }, { .04f, .08f }, { .4f, .4f } };
+// The next four keep their own attack. All their air goes through the column. The duct
+// aims the recorder straight at the edge (no gust), the wide notch lets more air through.
+// jet is the share of the fitted jet noise left at the lip, before the loud note's hush.
+struct Blown { double gust; fitted::Line rise, air, bore, hush; double jet; };
+constexpr Blown FLUTE_BREATH[] = {
+    { 6, { 1.5f, .4f }, { .0012f, .004f }, { .04f, .08f }, { .4f, .4f }, 1 }, // flute
+    { 2, { 1, 1 }, {}, { .006f, .009f }, { 1.2f, 1.2f }, .15 }, // piccolo
+    { 0, { 1, 1 }, {}, { .003f, .004f }, { 1.1f, 1.1f }, .12 }, // recorder
+    { 4, { 1, 1 }, {}, { .004f, .009f }, { 1.1f, 1.1f }, .15 }, // pan pipes
+    { 3, { 1, 1 }, {}, { .018f, .015f }, { 1.2f, 1.2f }, .22 }, // shakuhachi
+};
 constexpr radiation::Table KIN_RAD[4] = {
     { 4, 2.2f, { { 1, 420.f, .3f, .7f }, { 2, 5500.f, -1.8f, .7f }, { 0, 677.f, 7.8f, .9f }, { 0, 1623.f, 1.f, 1.1f } } },
     { 4, 3.7f, { { 1, 420.f, -4.2f, .7f }, { 2, 5500.f, -.5f, .7f }, { 0, 1077.f, 2.3f, .9f }, { 0, 2129.f, -.1f, 1.1f } } },
@@ -138,12 +147,12 @@ void control(Mem m, const Ctl& c, bool first) {
     S.played = c.played;
     if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.03 * rt)); }
     // ---- the fitted constants (FitTables.h FLUE_*)
-    const Blown* flute = S.model == 0 ? &FLUTE_BREATH : nullptr;
+    const Blown* flute = S.model < 5 ? &FLUTE_BREATH[S.model] : nullptr;
     const double fTJ = FITP("tj", own(&Kin::tj, fitted::FLUE_TJ)), fOff = FITP("off", own(&Kin::off, fitted::FLUE_OFF)), fFJ = FITP("fj", own(&Kin::fj, fitted::FLUE_FJ));
     const double fFC = FITP("fc", own(&Kin::fc, fitted::FLUE_FC)), fUV = FITP("uv", fit(fitted::FLUE_UV)), fLv = FITP("lvlv", fit(fitted::FLUE_LVLV));
     S.jgT = float(FITP("jg", own(&Kin::jg, fitted::FLUE_JG))); S.pipe.kd = float(FITP("kd", fit(fitted::FLUE_KD))); S.kvT = float(FITP("kv", own(&Kin::kv, fitted::FLUE_KV)));
     S.mixT = float(FITP("mixe", own(&Kin::mixe, fitted::FLUE_MIXE))); S.xi = float(FITP("xi", fit(fitted::FLUE_XI)));
-    const double fNJ = FITP("nj", own(&Kin::jet, fitted::FLUE_NJ)), fND = (S.model == 4 ? .7 : 1) * FITP("nd", flute ? fitted::at(flute->air, fx) : own(&Kin::air, fitted::FLUE_ND)) /* (the shakuhachi's lowest notes, loud, were a fifth air) */, fCh = (kin ? kin->chiff : 1) * FITP("chiff", fit(fitted::FLUE_CHIFF));
+    const double fNJ = FITP("nj", own(&Kin::jet, fitted::FLUE_NJ)), fND = FITP("nd", flute ? fitted::at(flute->air, fx) : own(&Kin::air, fitted::FLUE_ND)), fCh = (kin ? kin->chiff : 1) * FITP("chiff", fit(fitted::FLUE_CHIFF));
     // ---- the player
     const float vel = clip(c.vel, 0, 1), share = .32f + .864f * vel; // (1 at velocity 100)
     const float B = clip(c.pos, 0, 1) / 0.8f;                         // (BREATH 102: as fitted)
@@ -155,6 +164,7 @@ void control(Mem m, const Ctl& c, bool first) {
     // (blown harder, the tone gains on its breath: in the recorded flutes the loud notes are never the noisier)
     const double hush = kin || flute ? s88m::pow(double(share), -fitted::at(kin ? kin->hush : flute->hush, fx)) : 1;
     S.bore = float(FITP("bore", kin ? fitted::at(kin->bore, fx) : flute ? fitted::at(flute->bore, fx) : 0) * hush); if (S.bore > 0) S.nd *= float(hush);
+    if (flute && S.model != 0) S.nj *= float(flute->jet * hush);
     S.gust = float(FITP("gust", kin ? kin->gust : flute ? flute->gust : 0));
     S.flT = c.flutter > 0 ? c.flutter : c.growl > 0 ? c.growl : clip(o.snap / 100, 0, 1);
     S.vibT = clip(c.posZ * c.shakeDeep, 0, 1); S.vibWait = c.shakeWait;
@@ -194,6 +204,13 @@ void control(Mem m, const Ctl& c, bool first) {
         S.chiffK = float(s88m::exp(-1 / (std::min(0.035, 12 * size / hz) * rt)));
         S.swell = 1; S.swellK = float(s88m::exp(-1 / (.09 * rt)));
         S.vPh = 0.25f * S.rng.uni();
+        if (flute && S.model != 0) {
+            // One fresh breath, even for the same key. Keep its dice apart from the sample stream.
+            wind::Touch touch;
+            touch.dice = S.seed;
+            S.swell *= 1 + .2f * touch.toss(1);
+            S.chiff *= 1 + .1f * touch.toss(2);
+        }
         S.puff = float(FITP("puff", 4)); S.puffHz = 2 * hz / size; // (half a cycle long)
     }
     if (light) {
