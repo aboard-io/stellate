@@ -8,7 +8,7 @@ import { follow, pairs } from '../../ui/lib/command-graph/index.js';
 import { glass } from './glass.mjs';
 
 const { M, C } = await begin(), { S88App: A, S88Doc: Doc, S88D: D, S88L10n: L } = window;
-const T = 2, two = n => String(+n.toFixed(2)), Units = { number: two, percent: two, degrees: two, ms: two, seconds: two }, W = 600, H = 160, WAY = { left: 100, top: 100, width: W, height: H }, NOTE = { left: 100, top: 290, width: W, height: 54 };
+const T = 2, two = (/** @type {number} */ n) => String(+n.toFixed(2)), Units = { number: two, percent: two, degrees: two, ms: two, seconds: two }, W = 600, H = 160, WAY = { left: 100, top: 100, width: W, height: H }, NOTE = { left: 100, top: 290, width: W, height: 54 };
 // what each handle holds, and which way a hand has to go for more of it
 const HOLDS = { point1: ['pts', 'both'], bend1: ['pts', 'up'], phase: ['phase', 'across'], skew: ['skew', 'across'], rate: ['rate', 'across'], smooth: ['glide', 'across'], depth: ['depth', 'up'], wait: ['wait', 'across'], fade: ['delay', 'across'] };
 const MET = { by: ['mouse', 'pen', 'touch'], handle: Object.keys(HOLDS), kind: ['stock', 'drawn'], time: ['free', 'synced'], up: [false, true], runs: ['note', 'once'] };
@@ -16,12 +16,17 @@ const machine = c => {
   const finger = c.by === 'touch', way = HOLDS[c.handle][1], end = { cancel: 'rest', ...finger && { second: 'lost' } }, go = { ...way !== 'up' && { side: 'turning' }, ...way !== 'across' && { height: 'turning' } };
   return { start: 'rest', states: { rest: { down: 'held', key: 'rest' }, held: { ...go, up: 'rest', ...end }, turning: { ...go, past: 'turning', home: 'turning', up: 'rest', ...end }, ...finger && { lost: { stray: 'lost', upAll: 'rest' } } } };
 };
-const text = () => JSON.stringify(M.song.tracks[T].patch.lfo[0]), lfo = () => M.lfo(M.song.tracks[T].patch.lfo[0]);
+const first = () => {
+  const l = M.song.tracks[T]?.patch.lfo[0];
+  if (!l) throw Error('Missing LFO');
+  return l;
+};
+const text = () => JSON.stringify(first()), lfo = () => M.lfo(first());
 function start(c) {
   const s = A.INIT.song(), had = { shape: 1, depth: 60, rate: 60, div: c.time === 'synced' ? 5 : 0, phase: 90, glide: 20, skew: 10, uni: c.up ? 1 : 0, wait: 300, delay: 500, once: c.runs === 'once' ? 1 : 0 };
   s.tracks[T].patch.lfo = [0, 1, 2, 3].map(() => M.lfo(c.kind === 'drawn' ? { ...had, shape: 11, pts: [[0, -80, 0], [300, 70, 40], [700, -20, -30]] } : had)); Doc.load(s);
   const g = glass(['ui/kit/frames.js', 'ui/kit/hold.js', 'ui/kit/plain.js', 'ui/kit/lfo-shape.js'], { S88: M, S88D: D, S88L10n: L, S88Units: Units, S88Doc: Doc });
-  const run = (id, args, merge) => C.exec(id, { k: 0, ...args }, { at: { track: T }, ...merge && { merge } }), p = g.win.S88LfoShape.plot({ name: 'LFO 1', song: `tracks.${T}.patch.lfo.0`, lfo, run, bpm: () => 120 });
+  const run = (/** @type {string} */ id, /** @type {object} */ args, /** @type {string} */ merge) => C.exec(id, { k: 0, ...args }, { at: { track: T }, ...merge && { merge } }), p = g.win.S88LfoShape.plot({ name: 'LFO 1', song: `tracks.${T}.patch.lfo.0`, lfo, run, bpm: () => 120 });
   g.root.append(p.el); const [way, note] = p.el.querySelectorAll('.rg-shape'); way.box = WAY; note.box = NOTE; way.clientWidth = W; way.clientHeight = H; p.redraw();
   const at = id => p.el.querySelectorAll('i').find(e => e.dataset.k === 'lfoh.' + id);
   return { c, g, p, at, way, hand: g.hand(c.by), other: g.hand('touch'), was: text(), x: 0, y: 0 };
@@ -56,7 +61,7 @@ for (const c of rows) {
 console.log(wrong ? wrong + ' FAILED' : `ok   an LFO's handles: every step between their states, in ${rows.length} of ${whole} settings: ${ways} gestures, ${steps} steps`);
 
 // ---- points come and go, steps are drawn across, and the line is what the LFO gives
-const test = (name, check) => { try { check(); console.log('ok  ', name); } catch (e) { ++wrong; console.log('FAIL', name, e.message); } };
+const test = (/** @type {string} */ name, /** @type {()=>void} */ check) => { try { check(); console.log('ok  ', name); } catch (e) { ++wrong; console.log('FAIL', name, String(e)); } };
 const plain = { by: 'mouse', handle: 'point1', kind: 'drawn', time: 'free', up: false, runs: 'note' };
 test('pressed twice the line gets a point and a point goes, each one step', () => {
   const r = start(plain), n = () => lfo().pts.length; r.g.doc.send(r.way, new r.g.win.Event('dblclick', { clientX: 250, clientY: 130 }));
@@ -67,19 +72,19 @@ test('a mouse takes a new point out of the line in one press, and a press alone 
   const r = start(plain), was = text(), y = 260 - 160 * (M.lfoPoints(lfo().pts, 0.5) / 2 + 0.5), x = 100 + 300 * (0.5 + 0.05 * 0.98);
   r.hand.down(r.way, x, y); r.hand.up(); assert.equal(text(), was);
   r.hand.down(r.way, x, y); r.hand.move(x, y - 30); r.hand.move(x, y - 40); r.hand.up();
-  assert.equal(lfo().pts.length, 4); assert.ok(Math.abs(lfo().pts[2][1] - (M.lfoPoints(JSON.parse(was).pts, 0.5) * 100 + 50)) < 2, text());
+  assert.equal(lfo().pts.length, 4); assert.ok(Math.abs((lfo().pts[2]?.[1] ?? NaN) - (M.lfoPoints(JSON.parse(was).pts, 0.5) * 100 + 50)) < 2, text());
   C.exec('edit.undo'); assert.equal(text(), was);
   r.p.redraw(); r.hand.down(r.way, x, y); r.hand.move(x, y - 30); r.hand.cancel(); assert.equal(text(), was);
 });
 test('a fast hand draws every step that it passes, in one step of undo', () => {
   const r = start(plain); C.exec('lfo.put', { k: 0, lfo: { shape: 11, pts: [], steps: Array(8).fill(0), skew: 0 } }, { at: { track: T } }); r.p.redraw(); const was = text();
   r.hand.down(r.way, 101, 259); r.hand.move(100 + W / 2 - 1, 101); r.hand.up();
-  const s = lfo().steps; assert.ok(s[0] < -90 && s[7] > 90 && s.every((v, i) => !i || v > s[i - 1]), s.join()); C.exec('edit.undo'); assert.equal(text(), was);
+  const s = lfo().steps; assert.ok((s[0] ?? 0) < -90 && (s[7] ?? 0) > 90 && s.every((v, i) => !i || v > (s[i - 1] ?? NaN)), s.join()); C.exec('edit.undo'); assert.equal(text(), was);
 });
 test('the line that is drawn is what the LFO gives, at its depth, and up only stands on the floor', () => {
   for (const up of [false, true]) {
     const r = start({ ...plain, up }), l = lfo(), d = r.way.querySelector('path.l') || r.way.querySelectorAll('path').find(e => e.getAttribute('class') === 'l'), ys = [...d.getAttribute('d').matchAll(/[ML][\d.]+ ([-\d.]+)/g)].map(m => 1 - m[1] / 100), want = M.lfoPicture({ ...l, phase: 0 }, 2, ys.length - 1);
-    ys.forEach((y, i) => assert.ok(Math.abs(y - (up ? l.depth / 100 * (want[i] + 1) / 2 : 0.5 + l.depth / 200 * want[i])) < 0.001, i + ': ' + y));
+    ys.forEach((y, i) => assert.ok(Math.abs(y - (up ? l.depth / 100 * ((want[i] ?? NaN) + 1) / 2 : 0.5 + l.depth / 200 * (want[i] ?? NaN))) < 0.001, i + ': ' + y));
   }
 });
 process.exit(wrong ? 1 : 0);

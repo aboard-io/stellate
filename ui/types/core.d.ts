@@ -1314,14 +1314,52 @@ interface S88MusicXmlApi {
   [k: string]: any;
 }
 declare var S88MusicXml: S88MusicXmlApi;
+type ScoreFontId = 'bravura' | 'petaluma' | 'leland' | 'sebastian' | 'leipzig';
+interface ScoreFont { id: ScoreFontId; name: string; style: string }
+interface ScoreRenderOptions {
+  font?: ScoreFontId;
+  width?: number; wrapWidth?: number; scale?: number; css?: boolean;
+  fg?: string; muted?: string; accent?: string; lyrics?: boolean; dynamics?: boolean;
+  barNumbers?: boolean; includeSig?: boolean; sel?: string[] | Set<string>; playBeat?: number;
+  barOffset?: number; showMeter?: boolean; embeddedBarNumbers?: boolean; showInitialSigInBody?: boolean;
+  chords?: boolean; fingers?: boolean; chordNames?: {s:number; name:string}[];
+  systemWidth?: number; markUnit?: string; last?: boolean; showChords?: boolean;
+  fromBar?: number; toBar?: number; start?: number; steps?: number; barSteps?: number; barCount?: number;
+  space?: number; gap?: number; systemGap?: number; topPad?: number; botPad?: number;
+}
+interface EngravedScore {
+  svg: string; sig: string; sigWidth: number; width: number; height: number; staves: number[];
+  staffBoxes: { staffIdx: number; topY: number; botY: number; space: number; inkTop: number; inkBottom: number }[];
+  bars: { barIndex: number; x0: number; x1: number; beat0: number; lenBeats: number }[];
+  marks: [number, number][];
+  ties: { n: number; side: 'in'|'out'; at: number; staff: number }[];
+  hits: { kind: 'note'|'rest'; x: number; y: number; w: number; h: number; cx: number; cy: number;
+    barIndex: number; staffIdx: number; voice: number; beat: number; dur: number; pitch?: number }[];
+  geom: {
+    scale: number; space: number; topPad: number; sigWidth: number; width: number; height: number;
+    pitchToY(staff: number, midi: number, spelling?: ScoreEvent['spell'], bar?: number): number;
+    yToPitch(staff: number, y: number, bar?: number): { midi: number; step: string; octave: number; alter: number; diatonic: number };
+    beatToX(beat: number): number; xToBeat(x: number): number; stepToX(step: number): number; xToStep(x: number): number;
+    barAtX(x: number): EngravedScore['bars'][number] | null;
+    staffAtY(y: number): EngravedScore['staffBoxes'][number] | undefined;
+  };
+}
 interface S88ScoreEngraveApi {
-  measureWindow(staves: any[], bars: any): {
+  readonly FONTS: readonly ScoreFont[];
+  getFont(): ScoreFontId;
+  hasFont(id: string): boolean;
+  registerFont(id: string, pack: unknown): boolean;
+  setFont(id: ScoreFontId): ScoreFontId;
+  prepareFont(id: ScoreFontId, baseUrl?: string): Promise<void>;
+  loadFont(id: ScoreFontId, baseUrl?: string): Promise<boolean>;
+  ghostMark(kind: 'note' | 'rest', dur: string, x: number, y: number, sp: number, col?: string, font?: ScoreFontId): string;
+  measureWindow(staves: unknown[], bars: ScoreRenderOptions): {
     height: number; gapAfter: number; tops: number[];
   } | null;
-  engrave(input: any, opts?: any): { svg: string; sig: string; sigWidth: number; width: number; height: number; staves: number[]; staffBoxes: any[]; bars: any[]; marks: [number, number][]; ties: any[]; hits: any[]; geom: any } | null;
-  engraveWindow(staves: any[], bars: any): any;
-  renderPattern(song: any, t: number, p: number, opts?: any): any;
-  svgFile(scoreDoc: any, opts?: any): string;
+  engrave(input: ScoreDoc | unknown[], opts?: ScoreRenderOptions): EngravedScore | null;
+  engraveWindow(staves: unknown[], bars: ScoreRenderOptions): EngravedScore | null;
+  renderPattern(song: Song, t: number, p: number, opts?: ScoreRenderOptions): EngravedScore | null;
+  svgFile(scoreDoc: ScoreDoc, opts?: ScoreRenderOptions): string;
   spellPitch(midi: number, fifths: number, minor: boolean, spOverride?: any, octShift?: number): any;
   clefRange(cl: any): { topD: number; midD: number; botD: number };
   keySigPositions(fifths: number, cl: any): any[];

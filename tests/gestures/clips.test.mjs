@@ -18,7 +18,12 @@ Object.assign(audio, { bpm: 120, tempo: [], swell: 0 });
 Object.assign(audio.tracks[t], { mode: 4, clips: [{ media: take.id, at: 32, lock: 0, from: bar, len: 2 * bar }] });
 const songs = { notes, audio: JSON.stringify(audio) };
 const media = { rate: () => take.rate, len: () => take.frames };
-const clipSpans = i => M.song.tracks[i].clips.map(c => ({ from: c.at / 16, to: K.geo(c, media, K.clock(M.song, M.tempoMap(M.song))).end / 16, name: take.name }));
+function clips(/** @type {number} */ i) {
+  const track = M.song.tracks[i];
+  if (!track) throw Error('Missing test track');
+  return track.clips;
+}
+const clipSpans = (/** @type {number} */ i) => clips(i).map(c => ({ from: c.at / 16, to: K.geo(c, media, K.clock(M.song, M.tempoMap(M.song))).end / 16, name: take.name }));
 
 const rows = pairs({ kind: ['notes', 'audio'], on: ['body', 'left', 'right'], by: ['touch', 'mouse', 'pen'],
   snap: [1, 'auto', 0], alt: [false, true], scale: [1, 1.5] });
@@ -148,7 +153,8 @@ function look(r, { from, by, to }) {
     assert.equal(all.length, copy ? 2 : 1);
     if (copy) assert.ok(all.some(q => q.t === t && q.from === 2 && q.to === 4), 'original lost');
     if (c.kind === 'audio') {
-      const q = M.song.tracks[t].clips[chosen.i];
+      const q = clips(t)[chosen.i];
+      if (!q) throw Error("Missing selected clip");
       assert.equal(q.media, take.id); near(q.len, (b - a) * bar); near(q.from, (body ? 1 : a - 1) * bar);
     } else assert.ok(window.S88Cells.clips(M.song, chosen.t).some(q => q.from === a * 16 && q.list[0].pat.notes.some(n => n.n === 60)));
   }

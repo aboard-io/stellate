@@ -25,8 +25,10 @@ function answers(path) {
   });
   return taken;
 }
-for (const path of ['/scores', '/scores/find?shelf=Carols', '/scores/abc.spl', '/feedback', '/feedback?x=1'])
+for (const path of ['/scores', '/scores/find?shelf=Carols', '/scores/abc.spl', '/feedback', '/feedback?x=1',
+  '/atlas', '/atlas/manifest.json', '/atlas/search?q=a', '/atlas/search?q=b', '/atlas/events',
+  '/time', '/time/about', '/time/find?q=a', '/time/loose?unit=year&at=1'])
   assert.equal(answers(path), false, path + ' is the server\'s');
-for (const path of ['/room-scores.js', '/spl/scores/index.json', '/surface.js'])
+for (const path of ['/room-scores.js', '/spl/scores/index.json', '/surface.js', '/atlas.html', '/atlas-page.js', '/lib/atlas/time.js', '/time.js', '/fonts/smufl/leland.json'])
   assert.equal(answers(path), true, path + ' is kept');
 console.log('ok   the server\'s own answers go past the service worker');

@@ -492,9 +492,11 @@ await check('Arrange moves sparse changes and later rests with the music', async
 await check('Notation opens the written parts and mounts only nearby systems', async () => {
   // Exercise the view's sizing, selection and scroll handlers without a browser.
   const noop = () => {};
-  const controls = new Map(), events = {};
-  function h(tag, attrs = {}, ...children) {
-    const el = { ...attrs, children, style: attrs.style || {},
+  const controls = new Map();
+  /** @type {Record<string, (event?:object)=>void>} */
+  const events = {};
+  function h(/** @type {string} */ _tag, attrs = {}, ...children) {
+    const el = { ...attrs, children, style: attrs.style || {}, isConnected: true, getClientRects: () => [1],
       clientWidth: 354, clientHeight: 560, offsetHeight: 34, scrollTop: 0,
       addEventListener(k, fn) { const prev=this[k]; this[k]=e=>{prev?.(e); fn(e);}; },
       append(child) { this.children.push(child); child.remove = () => {
@@ -508,14 +510,21 @@ await check('Notation opens the written parts and mounts only nearby systems', a
     controls.set(attrs['data-k'] || attrs.class, el);
     return el;
   }
+  const body = h('body');
+  let savedFont = 'bravura';
+  const localStorage = { getItem() {
+    if (!savedFont) throw Error('Storage refused');
+    return savedFont;
+  } };
   const room = { made: {}, need: noop };
   const host = Object.assign(Object.create(window), {
     S88Rooms: room, S88Plain: { h, choice: () => h('div'), closeMenu: noop },
     S88Pinch: { on: () => noop, keys: () => noop },
-    addEventListener(k,fn) { events[k]=fn; }, removeEventListener: noop,
+    addEventListener(/** @type {string} */ k, /** @type {()=>void} */ fn) { events[k]=fn; },
+    removeEventListener(/** @type {string} */ k, /** @type {()=>void} */ fn) { if (events[k] === fn) delete events[k]; },
   });
   vm.runInNewContext(readFileSync(new URL('../ui/room-score.js', import.meta.url), 'utf8'), {
-    window: host, document: {}, performance, requestAnimationFrame: noop, cancelAnimationFrame: noop,
+    window: host, document: {body}, localStorage, performance, requestAnimationFrame: noop, cancelAnimationFrame: noop,
     ResizeObserver: class { observe() {} disconnect() {} },
   });
   const g = { U: { t: 2, k: 0 }, nice: s => s, perBar: () => 16, heard: noop, paint: noop, secBars: q => q.bars,
@@ -567,7 +576,10 @@ await check('Notation opens the written parts and mounts only nearby systems', a
     controls.get('paper').pointerdown({button:0,clientX:96,clientY:45,shiftKey,
       target:{closest:sel=>sel==='.score-note'?{dataset:{track:2,note,bar}}:null}});
   };
-  const up = () => events.pointerup({type:'pointerup'});
+  const up = () => {
+    if (!events.pointerup) throw Error('Missing pointerup handler');
+    events.pointerup({type:'pointerup'});
+  };
   const click = (...args) => { down(...args); up(); };
   click(0);
   click(1,true);
@@ -627,6 +639,31 @@ await check('Notation opens the written parts and mounts only nearby systems', a
     assert.notEqual(staffKeys()[0],60);
     assert.equal(preview.at(-1),staffKeys()[0]);
   } finally { M.noteOn=on; M.noteOff=off; arrows.close(); }
+
+  // A second room can open on Bravura without changing the first room's printout.
+  const pack = JSON.parse(readFileSync(new URL('../ui/fonts/smufl/leland.json', import.meta.url), 'utf8'));
+  assert.ok(host.S88ScoreEngrave.registerFont('leland', pack));
+  savedFont = 'leland';
+  delete plain.score;
+  plain.sections = Array.from({length: 50}, () => ({scene: plain.scenes[0].id, bars: 10, repeat: 1}));
+  Doc.load(plain);
+  const first = await open(), print = events.beforeprint, release = events.afterprint;
+  assert.ok(systems().length < 18);
+  assert.ok(systems()[0].children[0].innerHTML.includes(pack.g.noteheadBlack.d));
+  savedFont = '';
+  const second = await open();
+  assert.ok(!systems()[0].children[0].innerHTML.includes(pack.g.noteheadBlack.d));
+  if (!print || !release) throw Error('Missing print handlers');
+  print();
+  const lines = controls.get('sc-print').children;
+  assert.equal(lines.length, 250);
+  assert.ok(lines.every((/** @type {{innerHTML:string}} */ line) => line.innerHTML.includes(pack.g.noteheadBlack.d)));
+  release();
+  assert.equal(body.children.length, 0);
+  first.close();
+  second.close();
+  assert.equal(events.beforeprint, undefined);
+  savedFont = 'bravura';
 
   plain.sections = [];
   Doc.load(plain);

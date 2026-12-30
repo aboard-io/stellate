@@ -79,8 +79,8 @@ self.addEventListener('message', e => {
 self.addEventListener('fetch', e => {
   const r = e.request, url = new URL(r.url);
   if (r.method !== 'GET' || url.origin !== self.location.origin) return;
-  // Comments and scores are the server's own. Files are kept by path alone: one kept answer would stand for every question.
-  if (/^\/(feedback|scores)(\/|$)/.test(url.pathname)) return;
+  // Comments, scores and Atlas queries are the server's own. Files are kept by path alone: one kept answer would stand for every question.
+  if (/^\/(feedback|scores|atlas|time)(\/|$)/.test(url.pathname)) return;
   // a page, whatever its query or hash: a file of its own name (script.html, the hidden page a loop plays on), or the Studio's
   const page = /\/((?!index\.)[\w-]+\.html)$/.exec(url.pathname)?.[1] || '';
   const key = r.mode === 'navigate' ? new URL(page || './', self.registration.scope).href : url.origin + url.pathname;
