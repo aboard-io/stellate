@@ -287,10 +287,11 @@ function song(region) {
   };
   const mine = { box, draw, view: () => box.querySelector('.arr'), down: y => { surface().scrollTop += y; } }, stop = bars.show(mine);
   box.addEventListener('scroll', e => {
-    if (e.target !== surface() || Math.abs(e.target.scrollLeft - seen) < 1) return;
-    seen = e.target.scrollLeft;
+    const el = surface();
+    if (!el || e.target !== el || Math.abs(el.scrollLeft - seen) < 1) return;
+    seen = el.scrollLeft;
     // (what the browser rounds, or cuts off at the end, is not a move)
-    const wide = g.barWide(box), from = e.target.scrollLeft / wide;
+    const wide = g.barWide(box), from = seen / wide;
     if (Math.abs(from - g.U.from) * wide > 1) bars.moved(mine, from);
   }, true);
   return body(box, draw, { id: 'song', view: Where.song(g, box, draw), atEdge: edgeOf(box), close: stop });
