@@ -387,7 +387,12 @@ const run = async (src, o) => {
     'design.tool': a => { tool = a.value | 0; return tool === 5; },
     'design.new': () => { if (tool !== 5) return false; open(blank()); },
     'design.rename': a => { if (!b) return false; b.name = String(a.value).toUpperCase().slice(0, 24).trimEnd(); if (a.about != null) b.about = String(a.about).toUpperCase().slice(0, 160); },
-    'design.use': () => { if (!b) return false; const e = compiled(b); if (e.error) { reason = e.error; return false; } b.t = t; b.op = { live: 0, a: 1, d: 400, s: 100, r: 300 }; },
+    'design.use': a => {
+      if (!b) return false;
+      const e = compiled(b);
+      if (e.error) { reason = e.error; return false; }
+      if (a.live && (!e.wave || e.wave.code.length > MC().MAXLIVE)) { reason = 'Longer than a voice runs'; return false; }
+      b.t = t; b.op = { live: a.live ? 1 : 0, a: 1, d: 400, s: 100, r: 300 }; },
     'op.select': () => {},
     'op.live': () => { if (!b || !b.op) return false; if (compiled(b).wave.code.length > MC().MAXLIVE) { reason = 'Longer than a voice runs'; return false; } b.op.live = 1; },
     'env.value': a => { if (!b || !b.op) return false; b.op[a.key] = +a.value; },
@@ -523,7 +528,7 @@ const mountOps = (song, t, x, o = {}) => {
   op.env = Object.assign({}, op.env, x.op ? { a: x.op.a, d: x.op.d, s: x.op.s, r: x.op.r } : {});
   // (a rack has its own filters: the track's, which bends a wave as loud as a rack's, stays off until it is asked for)
   Object.assign(patch, { name, filter: 0 }, x.patch); follow(patch, op, null, x.graph);
-  ops.push(O.set(['tracks', t, 'patch'], patch));
+  ops.push(O.replaceSound(['tracks', t, 'patch'], patch));
   if (tr.host) ops.push(O.set(['tracks', t, 'host'], null)); // (a studio that was its instrument: os/core/hosts.js)
   // (a script that says MONO makes the track so; one with circuits of its own to keep says which, and a POLY one makes it that)
   const says = x.mode === 1 ? 1 : x.patch && x.patch.voices ? 0 : null;

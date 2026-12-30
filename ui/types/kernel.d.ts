@@ -229,6 +229,8 @@ interface Song extends SongData { /** who stands on the stage hears this room (o
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
+  replaceSound(path:Path,value:unknown):Op;
+  isSoundLoad(op:Op):boolean;
   clone<T>(x: T): T;
   /** X made again as this page's own, where a room's page made it (a room that is held is never let go) */
   ours<T>(x: T): T;

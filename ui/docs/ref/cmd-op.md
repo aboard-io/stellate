@@ -31,7 +31,7 @@ Table: Commands on this page
 | [`op.init`](#op-init) | Resets every value of an operator. |
 | [`op.keep`](#op-keep) | Saves an operator in the library as an operator sound of your own. |
 | [`op.kind`](#op-kind) | Chooses what an operator is. |
-| [`op.live`](#op-live) | Switches an operator between its voice design and the waves printed from it. |
+| [`op.live`](#op-live) | Identifies an old script that tried to switch between printed waves and a running rack. |
 | [`op.modular`](#op-modular) | Turns an operator into a modular synth: it builds one of the ready racks, prints its waves and plays the rack itself on each note. |
 | [`op.morph`](#op-morph) | Turns the AUTOMORPH of a TABLE operator on or off. |
 | [`op.partial`](#op-partial) | Sets how loud one partial of a drawn additive sound is. |
@@ -522,7 +522,7 @@ See also: [`op.value`](cmd-op.md#op-value), [`op.init`](cmd-op.md#op-init), [`op
 op.live operator=WHOLE
 ```
 
-Switches an operator between its voice design and the waves printed from it. Live, the design runs as the note sounds, and its knobs can move.
+Identifies an old script that tried to switch between printed waves and a running rack.
 
 Table: Arguments of op.live
 
@@ -530,18 +530,24 @@ Table: Arguments of op.live
 | --- | --- | --- | --- | --- | --- |
 | `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
-Needs: a TABLE operator on a set that was printed from a voice design with no DELAY.
+Needs: a new rack loaded from its voice design.
 
-> **Note:** The printed waves cost the computer less.
+> **Note:** To keep the instrument family fixed, load the rack with design.use live=true in place of the old pair of commands.
 
 ```spl alone
 track.select track=2
-op.modular operator=0 name="acid-box"
-op.live operator=0
+op.select operator=0
+design.tool value=5
+design.new
+design.use live=true
 ```
 
 ```result
-song.tracks[2].patch.ops[0].live: was 1, now 0
+song.tracks[2].patch.name: was "INIT", now "VOICE 1"
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 5 more changes
 ```
 
 See also: [`op.modular`](cmd-op.md#op-modular).

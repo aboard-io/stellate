@@ -1241,8 +1241,8 @@ A.splRun = async src => {
       };
       try {
         const sound = session.vars.has('instrument_native') ? restore() : {patch:{instrument}};
-        if (!target.exec('sound.put',{sound})) r = {...r,ok:false,error:'Instrument refused'};
-      } catch (error) { r = {...r,ok:false,error:String(error)}; }
+        if (!target.exec('sound.put',{sound})) r = {...r,ok:false,error:C.whyNot('sound.put',{sound}) || 'This sound does not fit the selected track.'};
+      } catch (error) { r = {...r,ok:false,error:error instanceof SyntaxError ? 'The saved instrument data is not valid JSON.' : error instanceof Error ? error.message : String(error)}; }
     }
     // A genre's script leaves a genre: open it on GENRE DESIGN.
     const kind=session.vars.get('genre');

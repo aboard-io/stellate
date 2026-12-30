@@ -234,8 +234,17 @@ const move = (path, at, n, to) => ({ op: 'move', path, at, n, to });
 /** @type {S88OpsApi['describe']} */
 const describe = op => op.op + ' ' + op.path.join('.') + (op.op === 'splice' ? ` @${op.at} -${op.n} +${(op.items || []).length}` : op.op === 'move' ? ` @${op.at} x${op.n} ->${op.to}` : '');
 
+// Only sound loaders produce replacement operations. A JSON field cannot
+// promote an operator edit into a load.
+const loads = new WeakSet();
+/** @type {S88OpsApi['replaceSound']} */
+const replaceSound = (path,value) => {
+  const op=set(path,value);
+  loads.add(op);
+  return op;
+};
 /** @type {S88OpsApi} */
-const O = { clone, ours, get, apply, invert, follow, applyAll, invertAll, equal, diff, set, splice, insert, remove, move, describe };
+const O = { replaceSound, isSoundLoad: (/** @type {Op} */ op) => loads.has(op), clone, ours, get, apply, invert, follow, applyAll, invertAll, equal, diff, set, splice, insert, remove, move, describe };
 root.S88Ops = O;
 if (typeof module !== 'undefined' && module.exports) module.exports = O;
 })(typeof window !== 'undefined' ? window : globalThis);

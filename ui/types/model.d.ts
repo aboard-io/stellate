@@ -307,6 +307,8 @@ interface S88Model {
   filtPos: (number[] | null)[];
   postNow?: (object | null)[] | null;
   onLibrary?: (() => void) | null;
+  soundIssue(track:unknown):string;
+  operatorFamily(op?:{type?:string;table?:string;live?:number}):string|null;
   INSTRUMENTS: Record<string, {
     family: string; type: string; wave: number; second?: string; slots?: number;
     defaults: number[];

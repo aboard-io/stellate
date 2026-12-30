@@ -459,14 +459,15 @@ static bool admittedDocument(const Json& doc) {
     if(!admittedRow(doc["mix"]["inserts"])) return false;
     for(auto name:{"tracks","buses","loss"}) for(const auto& tr:doc[name].items()) {
         if(!admittedRow(tr["inserts"])) return false;
-        auto kit=[](const Json& sound) {
+        auto kit=[](const auto& self, const Json& sound) -> bool {
             if (!admittedInstrument(sound["patch"])) return false;
             for (const auto& pad:sound["kit"].items())
                 if (!admittedInstrument(pad) || !admittedRow(pad["strip"]["inserts"])) return false;
+            for(auto key:{"sounds","layers"}) for(const auto& nested:sound[key].items())
+                if(!self(self,nested)) return false;
             return true;
         };
-        if(!kit(tr)) return false;
-        for(const auto& sound:tr["sounds"].items()) if(!kit(sound)) return false;
+        if(!kit(kit,tr)) return false;
     }
     return true;
 }

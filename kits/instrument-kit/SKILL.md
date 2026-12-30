@@ -59,6 +59,8 @@ console.log(formatControlValue(analog.bindings[0], restored.controls['cutoff'] ?
 
 Keep the full native song when saving work. A fresh SPL setting contains the declared controls. A setting extracted from a song also carries its native snapshot. Include the graph with a rack patch. For an existing sound, `projectNativeSound(patch, { level: 37 })` copies the patch and changes only the level. Pass `{ kit }` for a whole kit. The panel uses pad zero by default. Use the original graph, FM program, sample regions or grains for detailed editing.
 
+Use `instrumentPanel(native)` for the [eight controls on an existing sound](../../docs/machine/voices.md#eight-controls-on-a-sound). The display name and destination can vary within one family. A slot with a `reason` is quiet. Apply all the edits from `controlEdits(native, binding, value)` in one undo step. For a selected pad pass `{kit:[pad]}` to the panel and apply its paths to that pad. Resolve a rack's moves against its own graph. A model's `panel` orders its main controls, `extra` lists displaced native controls and `spec` keeps the full declaration.
+
 ## Connect the workstation
 
 Load `ui/kit/instrument-specs.js` to get `window.S88InstrumentKit`, `window.S88InstrumentSpecs['concert-grand']` and `window.S88InstrumentFamilies['analog']`. The generated specification includes the original source and the translation IDs for each control. Pass `window.S88Spl` when reading edited SPL.

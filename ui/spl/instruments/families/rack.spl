@@ -9,7 +9,7 @@ let instrument_spec = {
   groups: [
     {label: "family-lab-pair-tone", about: "family-lab-pair-tone-about"},
     {label: "family-lab-pair-rack-voice", about: "family-lab-pair-rack-voice-about"},
-    {label: "family-lab-pair-envelope", about: "family-lab-pair-envelope-about"},
+    {label: "family-lab-pair-rack-time", about: "family-lab-pair-rack-time-about"},
     {label: "family-lab-pair-output", about: "family-lab-pair-output-about"}
   ],
   controls: [
@@ -27,7 +27,7 @@ let instrument_spec = {
 
     # Envelope
     {key: "envelope", min: 0, max: 100, def: 10, icon: "attack", hue: "time",
-     label: "family-lab-pair-envelope", low: "family-lab-motion-low", high: "family-lab-motion-high"},
+     label: "family-lab-sweep", low: "family-lab-sweep-low", high: "family-lab-sweep-high"},
     {key: "decay", min: 0, max: 100, def: 45, icon: "decay", hue: "time",
      label: "family-lab-decay", low: "family-lab-decay-low", high: "family-lab-decay-high"},
 

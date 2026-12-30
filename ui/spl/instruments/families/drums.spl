@@ -1,5 +1,5 @@
 # @title Drum machine
-# @about Balance tone and snap on the drum voice, add drive and converter wear, then tighten the decay.
+# @about Set tone and cutoff, add drive and age, then shape snap and decay.
 
 let instrument_spec = {
   family: "drums",
@@ -9,7 +9,7 @@ let instrument_spec = {
   groups: [
     {label: "family-lab-pair-drums-tone", about: "family-lab-pair-drums-tone-about"},
     {label: "family-lab-pair-drums-punch", about: "family-lab-pair-drums-punch-about"},
-    {label: "family-lab-pair-envelope", about: "family-lab-pair-envelope-about"},
+    {label: "family-lab-pair-drums-time", about: "family-lab-pair-drums-time-about"},
     {label: "family-lab-pair-output", about: "family-lab-pair-output-about"}
   ],
   controls: [

@@ -1,3 +1,5 @@
+/** JSON song data after the host has attached its live snapshots. */
+type SavedSongValue = string | number | boolean | null | SavedSongValue[] | { [key:string]:SavedSongValue };
 // The core's shared modules (ui/os/core: defs.js S88D, lib.js S88L, state.js S88State, transport.js S88Transport,
 // instrument.js S88Inst, png.js S88PNG; ui/os/music/theory.js S88Chords), for TypeScript's checker. Not loaded by the page.
 

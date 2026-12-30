@@ -1540,10 +1540,16 @@ See also: [`design.wire`](cmd-design.md#design-wire).
 ## design.use
 
 ```text
-design.use
+design.use [live=TRUE]
 ```
 
 Puts the open design to work in the song. A music effect goes on the selected track, a voice on the selected operator, a mangler on the shown pattern, and a picture on the selected video layer.
+
+Table: Arguments of design.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `live` | true or false | No |  |  | Use true on operator A to load the design as a new live rack. Otherwise a voice design prints a wave cube. |
 
 Needs: an open design without an error, and room for it: a pattern holds 16 mangles.
 

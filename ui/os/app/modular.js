@@ -45,7 +45,7 @@ C.defs('modular', [
       const r = await A.splRun(b.src);
       U.track = t; U.op = k;
       if (!r.ok) { Host.say(String(a.name).toUpperCase() + ', LINE ' + r.line + ': ' + r.error); return null; }
-      await C.exec('design.use', {}); await C.exec('op.live', { k });
+      await C.exec('design.use', {live:true});
       for (const [key, value] of /** @type {[string, number][]} */ ([['a', 1], ['s', 100], ['r', b.hold]])) await C.exec('env.value', { k, key, where: 'op', value });
       return null; } },
   { id: 'design.module', args: { lib: 'str', fn: 'str' }, label: (c, a) => { const m = moduleOf(a); return m ? m.title : 'A MODULE'; }, icon: 'plus',

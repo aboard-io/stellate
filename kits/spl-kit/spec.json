@@ -4872,7 +4872,9 @@
       "from",
       "out"
     ],
-    "design.use": [],
+    "design.use": [
+      "live"
+    ],
     "design.whole": [
       "id",
       "fx"

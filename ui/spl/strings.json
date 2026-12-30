@@ -877,7 +877,7 @@
    "id": "02faa5cd5b",
    "text": "Slide turns the string to metal under your finger.",
    "at": [
-    "presets/wild:249 sound(about)"
+    "presets/wild:242 sound(about)"
    ]
   },
   {
@@ -1152,7 +1152,7 @@
    "id": "03e1f786d8",
    "text": "The same crack nearer: a drop from nowhere on to the key.",
    "at": [
-    "presets/wild:224 sound(about)"
+    "presets/wild:217 sound(about)"
    ]
   },
   {
@@ -2562,7 +2562,7 @@
    "id": "08dd7e0d5a",
    "text": "In as the key goes down, out as it comes up. The mod wheel draws the lips round until the air sings the note.",
    "at": [
-    "presets/wild:296 effect(about)"
+    "presets/wild:289 effect(about)"
    ]
   },
   {
@@ -4079,7 +4079,7 @@
    "id": "0db8fbeb1c",
    "text": "A windpipe as long as a trombone, a harsh string of pulses down it.",
    "at": [
-    "presets/wild:141 sound(about)"
+    "presets/wild:134 sound(about)"
    ]
   },
   {
@@ -5363,7 +5363,7 @@
    "id": "1165215fb2",
    "text": "One key is one syllable, whistled: slide is breath, pressure widens the sweep.",
    "at": [
-    "presets/wild:121 sound(about)"
+    "presets/wild:114 sound(about)"
    ]
   },
   {
@@ -6446,7 +6446,7 @@
    "id": "154d377fa1",
    "text": "Waves that break, run up the sand and drag back, with a gull now and then. No two are alike. Low keys are an ocean.",
    "at": [
-    "presets/wild:269 effect(about)"
+    "presets/wild:262 effect(about)"
    ]
   },
   {
@@ -9911,7 +9911,7 @@
    "id": "20524e58e0",
    "text": "Each with its own time, until the wheel makes them listen.",
    "at": [
-    "presets/wild:214 sound(about)"
+    "presets/wild:207 sound(about)"
    ]
   },
   {
@@ -10314,7 +10314,7 @@
    "id": "21b8c82209",
    "text": "Sixteen wings on one note, going round you.",
    "at": [
-    "presets/wild:209 sound(about)"
+    "presets/wild:202 sound(about)"
    ]
   },
   {
@@ -10894,7 +10894,7 @@
    "id": "239a238cec",
    "text": "A crash cymbal run backwards, to arrive two beats after the key. Play it two beats early.",
    "at": [
-    "presets/wild:299 effect(about)"
+    "presets/wild:292 effect(about)"
    ]
   },
   {
@@ -10969,6 +10969,13 @@
    "text": "Four short nylon strings.",
    "at": [
     "presets/kinds:680 map:about"
+   ]
+  },
+  {
+   "id": "23c8927e09",
+   "text": "family-lab-pair-drums-time-about",
+   "at": [
+    "instruments/drums:12 map:about"
    ]
   },
   {
@@ -11048,7 +11055,7 @@
    "id": "241f338302",
    "text": "The squeal grows as the wheel slows, then groans, then nothing.",
    "at": [
-    "presets/wild:195 sound(about)"
+    "presets/wild:188 sound(about)"
    ]
   },
   {
@@ -11674,7 +11681,7 @@
    "id": "25baf9faa1",
    "text": "A bird blows a string as long as a cello's, and the string pushes back.",
    "at": [
-    "presets/wild:151 sound(about)"
+    "presets/wild:144 sound(about)"
    ]
   },
   {
@@ -11777,6 +11784,14 @@
     "instruments/dulcimer:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "262e9619e9",
+   "text": "Set tone and cutoff, add drive and age, then shape snap and decay.",
+   "at": [
+    "instruments/drums:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "26335238f7",
@@ -14192,7 +14207,7 @@
    "id": "2dd4b29660",
    "text": "Two blades that slap the air, a tail rotor and a turbine, flying round you. The key is how fast it turns.",
    "at": [
-    "presets/wild:275 effect(about)"
+    "presets/wild:268 effect(about)"
    ]
   },
   {
@@ -14577,13 +14592,6 @@
    "text": "Slack silk struck by a broad wooden plectrum, buzzing on frets as wide as a finger.",
    "at": [
     "presets/guitar:531 map:about"
-   ]
-  },
-  {
-   "id": "2eb3cb4058",
-   "text": "Two waves that excite each other. Press to couple them, slide to part them.",
-   "at": [
-    "presets/touch:63 map:about"
    ]
   },
   {
@@ -16275,7 +16283,7 @@
    "id": "33b4d83ff6",
    "text": "The kick drum is the lungs.",
    "at": [
-    "presets/wild:112 sound(about)"
+    "presets/wild:105 sound(about)"
    ]
   },
   {
@@ -16542,7 +16550,7 @@
    "id": "3489dab8de",
    "text": "A ball over broken ground.",
    "at": [
-    "presets/wild:239 sound(about)"
+    "presets/wild:232 sound(about)"
    ]
   },
   {
@@ -16779,7 +16787,7 @@
    "id": "3545d3fac1",
    "text": "Struck as a drumhead, it is a bell before it has stopped ringing.",
    "at": [
-    "presets/wild:244 sound(about)"
+    "presets/wild:237 sound(about)"
    ]
   },
   {
@@ -19521,6 +19529,13 @@
    ]
   },
   {
+   "id": "3cf2cbe33d",
+   "text": "family-lab-sweep",
+   "at": [
+    "instruments/rack:30 map:label"
+   ]
+  },
+  {
    "id": "3cf353ff61",
    "text": "Count four steady beats over the organ. Can you keep counting with your eyes closed?",
    "at": [
@@ -20673,8 +20688,7 @@
    "id": "40f7c3f3bb",
    "text": "family-lab-pair-rack-voice-about",
    "at": [
-    "instruments/rack:11 map:about",
-    "instruments/voice:11 map:about"
+    "instruments/rack:11 map:about"
    ]
   },
   {
@@ -23248,7 +23262,7 @@
    "id": "490aaf5011",
    "text": "A point drawn along a ridged rail, the ridges passing at the key.",
    "at": [
-    "presets/wild:234 sound(about)"
+    "presets/wild:227 sound(about)"
    ]
   },
   {
@@ -23710,7 +23724,7 @@
    "id": "4adfbf902c",
    "text": "A songbird that sings a different phrase every time a key goes down. Every key is another bird: the low ones are owls.",
    "at": [
-    "presets/wild:302 sound(about)"
+    "presets/wild:295 sound(about)"
    ]
   },
   {
@@ -25323,7 +25337,7 @@
    "id": "5040d3d871",
    "text": "It climbs to the note, and runs down when you let go.",
    "at": [
-    "presets/wild:165 sound(about)"
+    "presets/wild:158 sound(about)"
    ]
   },
   {
@@ -27631,9 +27645,6 @@
    "at": [
     "instruments/analog:12 map:label",
     "instruments/cubic:12 map:label",
-    "instruments/drums:12 map:label",
-    "instruments/rack:12 map:label",
-    "instruments/rack:30 map:label",
     "instruments/voice:12 map:label"
    ]
   },
@@ -29011,7 +29022,7 @@
    "id": "5b9b115a58",
    "text": "A clapper between two brass bells, two seconds on and four off. Tap a key for a ting. The bells are tuned to it.",
    "at": [
-    "presets/wild:290 effect(about)"
+    "presets/wild:283 effect(about)"
    ]
   },
   {
@@ -35860,7 +35871,7 @@
    "id": "7079fbb584",
    "text": "A stamping press for lungs, a mouth to say it with.",
    "at": [
-    "presets/wild:200 sound(about)"
+    "presets/wild:193 sound(about)"
    ]
   },
   {
@@ -37423,7 +37434,7 @@
    "id": "758350fc51",
    "text": "A blast, then the street answers it, and sometimes the bullet glances off a stone. Low keys are cannons.",
    "at": [
-    "presets/wild:278 effect(about)"
+    "presets/wild:271 effect(about)"
    ]
   },
   {
@@ -38793,7 +38804,7 @@
    "id": "79b3695142",
    "text": "Four beats a turn out of the chimney.",
    "at": [
-    "presets/wild:180 sound(about)"
+    "presets/wild:173 sound(about)"
    ]
   },
   {
@@ -43521,7 +43532,7 @@
    "id": "89c47b1080",
    "text": "A crack a long way off: the high notes come first, then the lake's own.",
    "at": [
-    "presets/wild:219 sound(about)"
+    "presets/wild:212 sound(about)"
    ]
   },
   {
@@ -44289,7 +44300,7 @@
    "id": "8bf7124b3e",
    "text": "Two dozen people who have decided to clap together, on the beat.",
    "at": [
-    "presets/wild:287 effect(about)"
+    "presets/wild:280 effect(about)"
    ]
   },
   {
@@ -47103,7 +47114,7 @@
    "id": "94a75171d7",
    "text": "The same throat, enormous and slow.",
    "at": [
-    "presets/wild:146 sound(about)"
+    "presets/wild:139 sound(about)"
    ]
   },
   {
@@ -47151,7 +47162,7 @@
    "id": "94d2dd95b5",
    "text": "Hold a key and it sings: flourishes round the note, never twice the same.",
    "at": [
-    "presets/wild:126 sound(about)"
+    "presets/wild:119 sound(about)"
    ]
   },
   {
@@ -48177,18 +48188,10 @@
    ]
   },
   {
-   "id": "97d80e0b9e",
-   "text": "Balance tone and snap on the drum voice, add drive and converter wear, then tighten the decay.",
-   "at": [
-    "instruments/drums:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "97da6e148d",
    "text": "A motif said three times, then another.",
    "at": [
-    "presets/wild:131 sound(about)"
+    "presets/wild:124 sound(about)"
    ]
   },
   {
@@ -48776,7 +48779,7 @@
    "id": "9976570597",
    "text": "A stamping press on the beat: valve, ram, the ringing rail.",
    "at": [
-    "presets/wild:170 sound(about)"
+    "presets/wild:163 sound(about)"
    ]
   },
   {
@@ -56249,7 +56252,7 @@
    "id": "b12b3b8df8",
    "text": "Short, steep waves on stones, which rattle as the water pulls them back.",
    "at": [
-    "presets/wild:272 effect(about)"
+    "presets/wild:265 effect(about)"
    ]
   },
   {
@@ -58895,6 +58898,13 @@
    ]
   },
   {
+   "id": "b9f1edcb69",
+   "text": "family-lab-pair-rack-time-about",
+   "at": [
+    "instruments/rack:12 map:about"
+   ]
+  },
+  {
    "id": "b9f5c02c88",
    "text": "GAP",
    "at": [
@@ -59207,6 +59217,13 @@
     "theory/balafon-buzz:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "bb152516b5",
+   "text": "family-lab-pair-voice-about",
+   "at": [
+    "instruments/voice:11 map:about"
+   ]
   },
   {
    "id": "bb25ac519a",
@@ -60450,13 +60467,6 @@
    ]
   },
   {
-   "id": "beae263cea",
-   "text": "A piano whose strings are a crowd: they take up the note and hold it when it has gone.",
-   "at": [
-    "presets/wild:105 sound(about)"
-   ]
-  },
-  {
    "id": "beb163a5f1",
    "text": "NOTES TURNED INTO ROLLS WHERE THE DICE FALL UNDER CHANCE: COUNT HITS IN A STEP, RISING TO THE LAST",
    "at": [
@@ -60677,6 +60687,13 @@
     "theory/markov:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "bf5ba7c16b",
+   "text": "family-lab-pair-rack-time",
+   "at": [
+    "instruments/rack:12 map:label"
+   ]
   },
   {
    "id": "bf65ca9ee9",
@@ -60911,7 +60928,7 @@
    "id": "c009e90f18",
    "text": "Three bells on one blast, on the key.",
    "at": [
-    "presets/wild:185 sound(about)"
+    "presets/wild:178 sound(about)"
    ]
   },
   {
@@ -65825,6 +65842,13 @@
    ]
   },
   {
+   "id": "cf6933feae",
+   "text": "family-lab-name-voice",
+   "at": [
+    "instruments/voice:7 map:title"
+   ]
+  },
+  {
    "id": "cf748f25d8",
    "text": "Your own glide",
    "at": [
@@ -66794,13 +66818,6 @@
    ]
   },
   {
-   "id": "d281065bc3",
-   "text": "Pressure brightens it, slide folds a third wave in.",
-   "at": [
-    "presets/touch:43 map:about"
-   ]
-  },
-  {
    "id": "d2824a9837",
    "text": "In the drum editor, each hit can be moved off the line by itself.",
    "at": [
@@ -67446,7 +67463,7 @@
    "id": "d4ac68169d",
    "text": "Lightning heard from the other end of the Earth, again and again.",
    "at": [
-    "presets/wild:229 sound(about)"
+    "presets/wild:222 sound(about)"
    ]
   },
   {
@@ -68463,7 +68480,7 @@
    "id": "d7f227e63e",
    "text": "A disc sings when it is pressed: slide changes its note, pressure warps it.",
    "at": [
-    "presets/wild:190 sound(about)"
+    "presets/wild:183 sound(about)"
    ]
   },
   {
@@ -68518,6 +68535,13 @@
    ]
   },
   {
+   "id": "d80b4ed19f",
+   "text": "family-lab-pair-voice",
+   "at": [
+    "instruments/voice:11 map:label"
+   ]
+  },
+  {
    "id": "d80cbe419d",
    "text": "Choose Pelog.",
    "at": [
@@ -68536,6 +68560,13 @@
    "text": "Bb F F Bb F7 Bb F7 Bb Cm Bb F",
    "at": [
     "scores/clementi-op42-31:15 map:text"
+   ]
+  },
+  {
+   "id": "d8216cc524",
+   "text": "family-lab-pair-drums-time",
+   "at": [
+    "instruments/drums:12 map:label"
    ]
   },
   {
@@ -68664,7 +68695,7 @@
    "id": "d89ec920a6",
    "text": "Teeth in mesh on the note, the shaft on the beat.",
    "at": [
-    "presets/wild:160 sound(about)"
+    "presets/wild:153 sound(about)"
    ]
   },
   {
@@ -69083,7 +69114,7 @@
    "id": "d9feb46e56",
    "text": "One shot far off in the hills, and the hills for a long time after.",
    "at": [
-    "presets/wild:281 effect(about)"
+    "presets/wild:274 effect(about)"
    ]
   },
   {
@@ -70562,7 +70593,7 @@
    "id": "deb6119b02",
    "text": "A pleased house, every pair of hands its own. Low keys fill a hall, high ones a club. Let go and they stop one by one.",
    "at": [
-    "presets/wild:284 effect(about)"
+    "presets/wild:277 effect(about)"
    ]
   },
   {
@@ -71502,9 +71533,7 @@
    "id": "e19b7985b6",
    "text": "family-lab-pair-rack-voice",
    "at": [
-    "instruments/rack:11 map:label",
-    "instruments/voice:7 map:title",
-    "instruments/voice:11 map:label"
+    "instruments/rack:11 map:label"
    ]
   },
   {
@@ -72552,7 +72581,7 @@
    "id": "e50113b95f",
    "text": "A finger slides along a wound string and lands. Never the same slide twice. The squeak and the note follow the key.",
    "at": [
-    "presets/wild:293 effect(about)"
+    "presets/wild:286 effect(about)"
    ]
   },
   {
@@ -74423,7 +74452,7 @@
    "id": "e9f5ba8df6",
    "text": "People shouting into a bell, and only the bell is heard.",
    "at": [
-    "presets/wild:255 sound(about)"
+    "presets/wild:248 sound(about)"
    ]
   },
   {
@@ -74612,7 +74641,7 @@
    "id": "ea762fcf24",
    "text": "One stroke of the press, tuned: a rail, a bar or a plate.",
    "at": [
-    "presets/wild:175 sound(about)"
+    "presets/wild:168 sound(about)"
    ]
   },
   {
@@ -77213,7 +77242,7 @@
    "id": "f2ba51e830",
    "text": "Both halves sing: an interval, and the notes between them.",
    "at": [
-    "presets/wild:136 sound(about)"
+    "presets/wild:129 sound(about)"
    ]
   },
   {
@@ -79272,8 +79301,6 @@
    "at": [
     "instruments/analog:12 map:about",
     "instruments/cubic:12 map:about",
-    "instruments/drums:12 map:about",
-    "instruments/rack:12 map:about",
     "instruments/voice:12 map:about"
    ]
   },

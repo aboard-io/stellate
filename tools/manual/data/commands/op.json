@@ -158,10 +158,10 @@
       ]
     },
     "op.live": {
-      "about": "Switches an operator between its voice design and the waves printed from it. Live, the design runs as the note sounds, and its knobs can move.",
-      "notes": "The printed waves cost the computer less.",
-      "needs": "a TABLE operator on a set that was printed from a voice design with no DELAY",
-      "example": "track.select track=2\nop.modular operator=0 name=\"acid-box\"\nop.live operator=0",
+      "about": "Identifies an old script that tried to switch between printed waves and a running rack.",
+      "notes": "To keep the instrument family fixed, load the rack with design.use live=true in place of the old pair of commands.",
+      "needs": "a new rack loaded from its voice design",
+      "example": "track.select track=2\nop.select operator=0\ndesign.tool value=5\ndesign.new\ndesign.use live=true",
       "see": [
         "op.modular"
       ]
