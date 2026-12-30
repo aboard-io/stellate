@@ -20,6 +20,7 @@
 #include <cstring>
 #include <map>
 #include <mutex>
+#include <new>
 #include <set>
 
 namespace s88 {
@@ -200,6 +201,120 @@ struck::Play kitPlay(const port::PhysParams& pp) {
     p.held = pp.held; p.seed = uint32_t(pp.id * 7919) + uint32_t(pp.vel * 100000);
     return p;
 }
+// Physical circular Bessel membrane drum voice (port::Drum + port::Mallet from PortNet.h), zero-alloc inside PhysSlot::buf.
+// Replaces the AcousticDrumVoice fallback for BRUSH SNARE (id 35) and provides direct physical drum-head profiles for id 64..74
+// (kick, snare, brush-snare, rack-tom, floor-tom, conga, bongo, frame-drum, surdo, taiko, timbale; skin 29 TOM is untouched).
+struct BesselDrumMeta {
+    port::Drum* drum = nullptr;
+    port::Mallet* mallet = nullptr;
+    double sr = 48000, age = 0, envGain = 1.0;
+    float vel = 0.8f;
+    bool brush = false;
+    bool done = false;
+    float quietSec = 0.f;
+};
+static_assert(sizeof(BesselDrumMeta) <= 2048, "BesselDrumMeta fits in PhysSlot::st");
+static_assert(sizeof(port::Drum) + sizeof(port::Mallet) + 32 <= sizeof(port::PhysSlot::buf),
+              "port::Drum + port::Mallet fit in PhysSlot::buf");
+
+inline const port::DrumHeadProfile* besselProfileForId(int id) {
+    if (id == 35) return port::drumHeadProfileById(35);
+    int n = 0;
+    const port::DrumHeadProfile* list = port::drumHeadProfiles(n);
+    if (id >= 64 && id < 64 + n) return &list[id - 64];
+    return nullptr;
+}
+inline bool isBesselDrumId(int id) { return besselProfileForId(id) != nullptr; }
+
+inline void besselDrumPlace(port::PhysSlot& slot, BesselDrumMeta& meta) {
+    uintptr_t base = reinterpret_cast<uintptr_t>(slot.buf);
+    base = (base + 15u) & ~uintptr_t(15u);
+    meta.drum = reinterpret_cast<port::Drum*>(base);
+    uintptr_t mbase = (base + sizeof(port::Drum) + 15u) & ~uintptr_t(15u);
+    meta.mallet = reinterpret_cast<port::Mallet*>(mbase);
+}
+
+void besselDrumConfigure(BesselDrumMeta& meta, const port::PhysParams& pp, const port::DrumHeadProfile& prof) {
+    port::Drum& d = *meta.drum;
+    d.r0 = std::clamp(double(pp.p1), 0.0, 0.92);
+    if (prof.snareGain > 0) d.snareGain = prof.snareGain * (0.25 + 1.25 * std::clamp(double(pp.p2), 0.0, 1.0));
+    const double ring = 0.45 + 1.35 * std::clamp(double(pp.p3), 0.0, 1.0);
+    d.b1 = prof.b1 / ring;
+    d.snareTau = prof.snareTau * ring;
+    d.snareHz = prof.snareHz * (0.65 + 0.75 * std::clamp(double(pp.p5), 0.0, 1.0));
+    d.shellGain = prof.shellGain * (0.4 + 0.9 * std::clamp(double(pp.p6), 0.0, 1.0));
+    d.rimGain = prof.rimGain * (0.5 + 0.9 * std::clamp(double(pp.p4), 0.0, 1.0));
+}
+
+void besselDrumStart(port::PhysSlot& slot, const port::PhysParams& pp, const port::DrumHeadProfile& prof) {
+    std::memset(slot.st, 0, sizeof slot.st);
+    BesselDrumMeta* meta = reinterpret_cast<BesselDrumMeta*>(slot.st);
+    *meta = BesselDrumMeta {};
+    besselDrumPlace(slot, *meta);
+    new (meta->drum) port::Drum();
+    new (meta->mallet) port::Mallet();
+    meta->sr = pp.sr > 1000.0 ? pp.sr : 48000.0;
+    meta->vel = std::clamp(pp.vel, 0.03f, 1.0f);
+    meta->brush = prof.brush;
+    port::Drum& d = *meta->drum;
+    port::Mallet& m = *meta->mallet;
+    d.applyProfile(prof);
+    const double p1 = (pp.p1 > 0.f || pp.id != 35) ? std::clamp(double(pp.p1), 0.0, 0.92) : prof.r0;
+    port::PhysParams adj = pp;
+    adj.p1 = float(p1);
+    besselDrumConfigure(*meta, adj, prof);
+    const double hz = pp.hz > 15.0 ? std::clamp(pp.hz * (prof.f01 / 261.6255653), 24.0, 1200.0) : prof.f01;
+    d.prepare(meta->sr);
+    d.tune(hz, port::End::Open);
+    d.triggerStrike(meta->vel, uint32_t(pp.id * 7919 + int(hz * 13.0) + int(meta->vel * 997.0)) | 1u);
+    m.M = prof.malletM;
+    m.baseK = prof.malletK * (0.45 + 1.45 * std::clamp(double(pp.p4), 0.0, 1.0));
+    m.K = m.baseK;
+    m.p = prof.malletP;
+    m.vmax = prof.malletVmax;
+    m.hardTilt = prof.brush ? 0.25 : 0.75;
+    m.prepare(meta->sr);
+    m.on(meta->vel);
+    meta->envGain = prof.brush ? 0.42 : 0.34;
+    meta->age = 0;
+    meta->quietSec = 0;
+    meta->done = false;
+    slot.activeId = pp.id;
+    slot.alive = true;
+}
+
+void besselDrumBlock(port::PhysSlot& slot, const port::PhysParams& pp, const port::DrumHeadProfile& prof) {
+    BesselDrumMeta* meta = reinterpret_cast<BesselDrumMeta*>(slot.st);
+    if (!meta->drum) return;
+    besselDrumConfigure(*meta, pp, prof);
+}
+
+float besselDrumTick(port::PhysSlot& slot) {
+    BesselDrumMeta* meta = reinterpret_cast<BesselDrumMeta*>(slot.st);
+    if (!meta->drum || !meta->mallet || meta->done) return 0.f;
+    port::Drum& d = *meta->drum;
+    port::Mallet& m = *meta->mallet;
+    const port::Drive drv = d.drive();
+    double F = 0;
+    if (!m.detached()) F = m.solve(drv);
+    d.commit(F);
+    const double y = d.out() * meta->envGain;
+    const double dt = 1.0 / meta->sr;
+    meta->age += dt;
+    if (std::fabs(y) < 1e-4 && d.snEnv < 1e-4 && meta->age > 0.08) {
+        meta->quietSec += float(dt);
+        if (meta->quietSec > 0.04f) meta->done = true;
+    } else {
+        meta->quietSec = 0;
+    }
+    const float out = float(s88m::tanh(y));
+    return std::isfinite(out) ? kind::clip(out, -4.f, 4.f) : 0.f;
+}
+
+bool besselDrumDone(const port::PhysSlot& slot) {
+    return reinterpret_cast<const BesselDrumMeta*>(slot.st)->done;
+}
+
 void physStart(port::PhysSlot& slot, const port::PhysParams& pp) {
     slot.model = physModelOf(pp.id);
     if (pp.variation > 0) {
@@ -212,6 +327,10 @@ void physStart(port::PhysSlot& slot, const port::PhysParams& pp) {
             if (pp.hz < 440 * s88m::exp2((43.5 - 69) / 12)) slot.model = &kind::SAX_BARITONE;
             break;
         }
+    }
+    if (const port::DrumHeadProfile* prof = besselProfileForId(pp.id)) {
+        besselDrumStart(slot, pp, *prof);
+        return;
     }
     if (const struck::Skin* s = kitSkin(pp.id)) {
         struck::start(slot.buf, *s, kitPlay(pp));
@@ -270,6 +389,7 @@ void physStart(port::PhysSlot& slot, const port::PhysParams& pp) {
 }
 void physBlock(port::PhysSlot& slot, const port::PhysParams& pp, int n) {
     if (!slot.alive || slot.activeId != pp.id) return;
+    if (const port::DrumHeadProfile* prof = besselProfileForId(slot.activeId)) { besselDrumBlock(slot, pp, *prof); return; }
     if (const struck::Skin* s = kitSkin(slot.activeId)) { struck::control(slot.buf, *s, kitPlay(pp)); return; }
     if (slot.activeId >= 31 && slot.activeId <= 42) { reinterpret_cast<acoustic::AcousticDrumVoice*>(slot.st)->block(pp, n); return; }
     if (slot.activeId >= 46 && slot.activeId <= 48) { reinterpret_cast<acoustic::AcousticOrganVoice*>(slot.st)->block(pp, n); return; }
@@ -288,6 +408,7 @@ void physBlock(port::PhysSlot& slot, const port::PhysParams& pp, int n) {
 }
 float physTick(port::PhysSlot& slot) {
     if (!slot.alive) return 0.f;
+    if (isBesselDrumId(slot.activeId)) return besselDrumTick(slot);
     if (kitSkin(slot.activeId)) return struck::tick(slot.buf);
     if (slot.activeId >= 31 && slot.activeId <= 42) { const float y = reinterpret_cast<acoustic::AcousticDrumVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
     if (slot.activeId >= 46 && slot.activeId <= 48) { const float y = reinterpret_cast<acoustic::AcousticOrganVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
@@ -305,6 +426,7 @@ float physTick(port::PhysSlot& slot) {
 }
 bool physDone(port::PhysSlot& slot) {
     if (!slot.alive) return true;
+    if (isBesselDrumId(slot.activeId)) return besselDrumDone(slot);
     if (kitSkin(slot.activeId)) return struck::done(slot.buf);
     if (slot.activeId >= 31 && slot.activeId <= 42) return reinterpret_cast<const acoustic::AcousticDrumVoice*>(slot.st)->done;
     if (slot.activeId >= 46 && slot.activeId <= 48) return reinterpret_cast<const acoustic::AcousticOrganVoice*>(slot.st)->done;

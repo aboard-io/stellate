@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { checkPages, writePages } from './pages.mjs';
 
 /**
  * @typedef {{
@@ -288,8 +289,13 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const doc = 'docs/SOUND-SOURCES.md';
   if (!errors.length) {
     const content = document(data);
-    if (process.argv.includes('--write')) writeFileSync(join(root,doc),content);
-    else if (!existsSync(join(root,doc)) || read(doc) !== content) errors.push('stale report, run with --write');
+    if (process.argv.includes('--write')) {
+      writeFileSync(join(root,doc),content);
+      writePages(data);
+    } else {
+      if (!existsSync(join(root,doc)) || read(doc) !== content) errors.push('stale report, run with --write');
+      errors.push(...checkPages(data));
+    }
   }
   errors.push(...commercialPaths(data.uses));
   console.log(data.sources.length + ' sources, ' + data.uses.length + ' uses, ' + errors.length + ' problems');

@@ -67,20 +67,28 @@ def row(name, groups):
     if n: print('%-30s %5d  ' % (name[:30], n) + '  '.join('%s %4.2f/%4.2f' % (k, *s[k]) for k in ('level', 'bright', 'front', 'body', 'fall')), flush=True)
 
 
-SETS = { # name: (files, what the takes of one note have in common)
+SETS = { # name: (files, what the takes of one note have in common) — confirmed open sources only
     'upright piano': ('keys/upright-vsco2-nr1/*_RR?.wav', r'_RR\d'), 'electric guitar': ('guitars/electric-karoryfer-emily/notes/*.wav', r'_rr\d+'),
     'archtop': ('guitars/archtop-karoryfer-shiny/Samples/acoustic/*_vl*_rr*.wav', r'_rr\d+'), 'plucked bass': ('guitars/upright-dsmolken/pizz/pizz_*.wav', r'(?<=_[mfp])[a-h]\.'),
-    'harp': ('guitars/harp-vcsl-folk/*.wav', r'_RR\d'), 'steel pan': ('drums/steelpan-jlearman/flac/*.flac', r'(-\d)?\.flac'),
+    'harp': ('guitars/harp-vcsl-folk/*.wav', r'_RR\d'),
     'kalimba': ('drums/vcsl/kalimba-tanzania/*.wav', r'_rr\d'), 'timpani': ('drums/vcsl/timpani-2/**/*.wav', r'_rr\d'), 'conga': ('drums/vcsl/conga/**/*.wav', r'_rr\d'),
     'cowbell': ('drums/vcsl/cowbells/**/*.wav', r'_rr\d'), 'triangle': ('drums/vcsl/triangles/**/*.wav', r'_rr\d'), 'frame drum': ('drums/vcsl/frame-drum/**/*.wav', r'_rr\d'),
     'tubular bells': ('mallets/tubular-bells-1-vcsl/*.wav', r'_rr\d'), 'vibraphone': ('mallets/vibraphone-vcsl/*Mallets/*.wav', r'_rr\d'), 'agogo': ('drums/vcsl/agogo-bells/**/*.wav', r'_rr\d'),
     'woodblock': ('drums/vcsl/woodblock/**/*.wav', r'_rr\d'), 'pizzicato basses': ('strings/doublebass-vsco2/Pizz/*.wav', r'_rr\d'), 'spiccato basses': ('strings/doublebass-vsco2/Spic/*.wav', r'_rr\d'),
     'bowed basses': ('strings/doublebass-vsco2/SusNV/*.wav', r'_rr\d'), 'snare': ('drums/vcsl/snare-drum-modern-1/**/*.wav', r'_rr\d'), 'tenor sax, short': ('flutes-reeds/tenorsax-vcsl/Staccato/*.wav', r'_rr\d') }
 
+# Isolated unconfirmed-license set: jlearman.SteelDrum ("pan") ships a software Unlicense without an explicit audio grant.
+# Pass --include-unconfirmed to `strokes` to measure it explicitly.
+UNCONFIRMED_LICENSE_SETS = {
+    'steel pan': ('drums/steelpan-jlearman/flac/*.flac', r'(-\d)?\.flac'),
+}
 
-def strokes():
+
+def strokes(*args):
+    include_unconfirmed = '--include-unconfirmed' in args
+    selected = {**SETS, **(UNCONFIRMED_LICENSE_SETS if include_unconfirmed else {})}
     print('two strokes meant alike: the median difference / that of the worst seventh. level dB, bright octaves, front and body dB of spectrum, fall dB')
-    for name, (files, same) in SETS.items():
+    for name, (files, same) in selected.items():
         g = defaultdict(list)
         for f in sorted(glob.glob(os.path.join(REF, files), recursive=True)): g[re.sub(same, '', f, flags=re.I)].append(f)
         row(name, [[stroke(load(f)) for f in v[:6]] for v in list(g.values())[:60] if len(v) > 1])

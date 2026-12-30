@@ -99,7 +99,14 @@ static const touch::Ways* waysOf(const Op& o) {
     static constexpr Ways QUILLS { .020f, .06f, .02f, 1.3f, 0, 0, 0, .014f, 0 };            // (a jack plucks as it plucks)
     static constexpr Ways WORKS { .012f, .02f, .01f, .7f, 0, 0, 0, 0, .10f };               // (a music box: a pin has no arm)
     static constexpr Ways MALLETS { .044f, .080f, .16f, 2.1f, -.045f, -.07f, .12f, .010f, .22f, -.07f };
+    // Provenance note: PANS spread values originally drew on drums/steelpan-jlearman (source id "pan"),
+    // whose Unlicense file covers software without an explicit audio grant (tools/sources/sources.json).
+    // Define S88_OPEN_ONLY_TOUCH to substitute generic metallic-bar spread derived strictly from open sources.
+#ifdef S88_OPEN_ONLY_TOUCH
+    static constexpr Ways PANS { .020f, .060f, .10f, 1.9f, -.040f, -.06f, .10f, .010f, .14f };
+#else
     static constexpr Ways PANS { .012f, .055f, .10f, 2.1f, -.035f, -.06f, .10f, .010f, .14f };
+#endif
     static constexpr Ways THUMBS { .055f, .10f, .08f, 1.8f, -.05f, .05f, .05f, .010f, .08f };
     static constexpr Ways PICKS { .042f, .08f, .050f, 1.2f, -.060f, .10f, .03f, 0, 0, .05f };
     static constexpr Ways SKINS { .060f, .10f, .055f, 1.6f, -.070f, -.08f, .05f, 0, 0 };

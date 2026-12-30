@@ -1205,7 +1205,9 @@ function face(options) {
           h('span', { class: 'ff-back', 'aria-hidden': 'true' })),
         h('div', { class: 'ml-identity' }, h('span', { class: 'ff-icon', 'aria-hidden': 'true' }, icon(grand ? 'keys' : 'audio', 23)),
           h('h2', null, text('title')), h('span', { class: 'ml-name' }, name)),
-        button('pl-b pl-q ml-reset', reset, icon('undo', 18), text('reset')), modes),
+        button('pl-b pl-q ml-reset', reset, icon('undo', 18), text('reset')),
+        h('a', { class: 'pl-b pl-q ml-sources', href: '#docs:sources/' + spec.id, title: t('synthbook-sources') }, t('synthbook-sources')),
+        modes),
       h('footer', { class: 'ml-listen' }, h('span', null, text('touch')), touch,
         button('lab-btn ml-hear', hear, icon('play', 18), hearLabel)),
       body, message));
