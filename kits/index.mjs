@@ -19,6 +19,14 @@ import * as ControlKit from './control-kit/index.mjs';
 import * as RoomKit from './room-kit/index.mjs';
 import * as StudioKit from './studio-kit/index.mjs';
 import * as DocKit from './doc-kit/index.mjs';
+import * as CompositionKit from './composition-kit/index.mjs';
+import * as PerformanceKit from './performance-kit/index.mjs';
+import * as AnalysisKit from './analysis-kit/index.mjs';
+import * as SamplingKit from './sampling-kit/index.mjs';
+import * as NotationKit from './notation-kit/index.mjs';
+import * as PhysicsKit from './physics-kit/index.mjs';
+import * as PublishKit from './publish-kit/index.mjs';
+import * as AppKit from './app-kit/index.mjs';
 import * as VerifyKit from './verify-kit/index.mjs';
 
 export {
@@ -39,6 +47,14 @@ export {
   StudioKit,
   DocKit,
   VerifyKit,
+  CompositionKit,
+  PerformanceKit,
+  AnalysisKit,
+  SamplingKit,
+  NotationKit,
+  PhysicsKit,
+  PublishKit,
+  AppKit,
   KitError,
   KitTypeError,
   KitRangeError,
@@ -46,7 +62,7 @@ export {
   isKitError,
 };
 
-/** @type {readonly ['locale-kit', 'command-kit', 'music-kit', 'song-kit', 'audio-kit', 'spl-kit', 'instrument-kit', 'model-kit', 'effect-kit', 'mod-kit', 'video-kit', 'atlas-kit', 'control-kit', 'room-kit', 'studio-kit', 'doc-kit', 'verify-kit']} */
+/** @type {readonly ['locale-kit', 'command-kit', 'music-kit', 'song-kit', 'audio-kit', 'spl-kit', 'instrument-kit', 'model-kit', 'effect-kit', 'mod-kit', 'video-kit', 'atlas-kit', 'control-kit', 'room-kit', 'studio-kit', 'doc-kit', 'verify-kit', 'composition-kit', 'performance-kit', 'analysis-kit', 'sampling-kit', 'notation-kit', 'physics-kit', 'publish-kit', 'app-kit']} */
 export const KIT_IDS = Object.freeze(/** @type {const} */ ([
   'locale-kit',
   'command-kit',
@@ -65,6 +81,14 @@ export const KIT_IDS = Object.freeze(/** @type {const} */ ([
   'studio-kit',
   'doc-kit',
   'verify-kit',
+  'composition-kit',
+  'performance-kit',
+  'analysis-kit',
+  'sampling-kit',
+  'notation-kit',
+  'physics-kit',
+  'publish-kit',
+  'app-kit',
 ]));
 
 /** URL pointing to `kits/manifest.json`. */

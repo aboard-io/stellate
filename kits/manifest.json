@@ -227,6 +227,160 @@
       "types": "./kits/verify-kit/index.d.ts",
       "skill": "./kits/verify-kit/SKILL.md",
       "sources": ["ui/lib/command-graph/", "ui/lib/atlas/src/look/check.js", "tools/spl_verify.mjs", "tools/products.mjs"]
+    },
+    {
+      "id": "composition-kit",
+      "name": "CompositionKit",
+      "layer": 1,
+      "optional": false,
+      "env": [
+        "node",
+        "browser"
+      ],
+      "uses": [
+        "music-kit"
+      ],
+      "about": "Arrange phrases and turn tracks into an editable studio song.",
+      "entry": "./kits/composition-kit/index.mjs",
+      "types": "./kits/composition-kit/index.d.ts",
+      "skill": "./kits/composition-kit/SKILL.md",
+      "sources": [
+        "kits/composition-kit/"
+      ]
+    },
+    {
+      "id": "performance-kit",
+      "name": "PerformanceKit",
+      "layer": 1,
+      "optional": false,
+      "env": ["node","browser"],
+      "uses": ["music-kit"],
+      "about": "Listen to MIDI and grade a live performance against a phrase.",
+      "entry": "./kits/performance-kit/index.mjs",
+      "types": "./kits/performance-kit/index.d.ts",
+      "skill": "./kits/performance-kit/SKILL.md",
+      "sources": [
+        "kits/performance-kit/"
+      ]
+    },
+    {
+      "id": "analysis-kit",
+      "name": "AnalysisKit",
+      "layer": 1,
+      "optional": false,
+      "env": [
+        "node",
+        "browser"
+      ],
+      "uses": [],
+      "about": "Measure pitch, note boundaries and spectra in a recording.",
+      "entry": "./kits/analysis-kit/index.mjs",
+      "types": "./kits/analysis-kit/index.d.ts",
+      "skill": "./kits/analysis-kit/SKILL.md",
+      "sources": [
+        "kits/analysis-kit/"
+      ]
+    },
+    {
+      "id": "sampling-kit",
+      "name": "SamplingKit",
+      "layer": 1,
+      "optional": false,
+      "env": [
+        "node",
+        "browser"
+      ],
+      "uses": [],
+      "about": "Capture bounded takes, trim them and play a sample across keys.",
+      "entry": "./kits/sampling-kit/index.mjs",
+      "types": "./kits/sampling-kit/index.d.ts",
+      "skill": "./kits/sampling-kit/SKILL.md",
+      "sources": [
+        "kits/sampling-kit/"
+      ]
+    },
+    {
+      "id": "notation-kit",
+      "name": "NotationKit",
+      "layer": 2,
+      "optional": false,
+      "env": [
+        "node",
+        "browser"
+      ],
+      "uses": [
+        "music-kit",
+        "composition-kit"
+      ],
+      "about": "Engrave a phrase and locate the notes under a moving playhead.",
+      "entry": "./kits/notation-kit/index.mjs",
+      "types": "./kits/notation-kit/index.d.ts",
+      "skill": "./kits/notation-kit/SKILL.md",
+      "sources": [
+        "kits/notation-kit/"
+      ]
+    },
+    {
+      "id": "physics-kit",
+      "name": "PhysicsKit",
+      "layer": 2,
+      "optional": false,
+      "env": [
+        "node",
+        "browser"
+      ],
+      "uses": [
+        "room-kit"
+      ],
+      "about": "Turn motion into timed impacts in an acoustic room.",
+      "entry": "./kits/physics-kit/index.mjs",
+      "types": "./kits/physics-kit/index.d.ts",
+      "skill": "./kits/physics-kit/SKILL.md",
+      "sources": [
+        "kits/physics-kit/"
+      ]
+    },
+    {
+      "id": "publish-kit",
+      "name": "PublishKit",
+      "layer": 2,
+      "optional": false,
+      "env": [
+        "node",
+        "browser"
+      ],
+      "uses": [],
+      "about": "Exchange playable documents, studio links, WAV recordings and MIDI files.",
+      "entry": "./kits/publish-kit/index.mjs",
+      "types": "./kits/publish-kit/index.d.ts",
+      "skill": "./kits/publish-kit/SKILL.md",
+      "sources": [
+        "kits/publish-kit/"
+      ]
+    },
+    {
+      "id": "app-kit",
+      "name": "AppKit",
+      "layer": 3,
+      "optional": false,
+      "env": [
+        "node",
+        "browser"
+      ],
+      "uses": [
+        "studio-kit",
+        "command-kit",
+        "locale-kit",
+        "control-kit",
+        "publish-kit"
+      ],
+      "about": "Mount a standalone app with history, persistence and resource cleanup.",
+      "entry": "./kits/app-kit/index.mjs",
+      "types": "./kits/app-kit/index.d.ts",
+      "skill": "./kits/app-kit/SKILL.md",
+      "sources": [
+        "kits/app-kit/"
+      ]
     }
   ],
   "contentPacks": [
@@ -241,6 +395,11 @@
     { "id": "docs", "path": "ui/docs", "about": "Playable Markdown + SPL manual chapters." }
   ],
   "apps": [
+    {"id": "trading-fours", "name": "Trading Fours", "group": "sample", "shell": "instrument", "about": "Play four bars on the keys. Hear the band answer your phrase."},
+    {"id": "tiny-opera", "name": "A Very Small Opera", "group": "sample", "shell": "instrument", "about": "Write three lines and stage a miniature opera for three singing voices."},
+    {"id": "playable-records", "name": "Playable Records", "group": "sample", "shell": "instrument", "about": "Remix the players and share a record that opens right on the mixing desk."},
+    {"id": "instrument-factory", "name": "Instrument Factory", "group": "sample", "shell": "instrument", "about": "Pick two instruments, blend their voices and play them through a shared resonator and effects."},
+    {"id": "foley-department", "name": "Foley Department", "group": "sample", "shell": "instrument", "about": "Drop a prop into a silent scene and score each collision."},
     { "id": "studio", "name": "Stellate Studio", "group": "suite", "shell": "daw", "about": "Full DAW with Classic, Phone, Map, and 3D Room shells." },
     { "id": "handwriting", "name": "Handwriting", "group": "suite", "shell": "instrument", "about": "First-class tactile chalk/slate/glass instrument driving EffectKit drawings and ModKit lanes." },
     { "id": "composer", "name": "Composer", "group": "suite", "shell": "daw", "about": "540+ genres, 8-layer Genre Slider, Studio Templates, and harmony views." },

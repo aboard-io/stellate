@@ -1,0 +1,18 @@
+{
+  "id": "playable-records",
+  "title": "Playable Records",
+  "about": "Remix the players and share a record that opens right on the mixing desk.",
+  "entry": "./main.mjs",
+  "shell": "instrument",
+  "color": "#70d7ae",
+  "kits": [
+    "app-kit",
+    "composition-kit",
+    "publish-kit",
+    "audio-kit",
+    "sampling-kit",
+    "performance-kit",
+    "analysis-kit",
+    "notation-kit"
+  ]
+}

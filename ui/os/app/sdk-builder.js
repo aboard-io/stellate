@@ -979,7 +979,7 @@ function buildPrompt() {
     '```',
     diag,
     '',
-    'Reply with ONLY valid Stellate 88 SPL code.',
+    'Reply with ONLY valid Stellate SPL code.',
   ].filter(Boolean).join('\n');
 }
 
@@ -1209,7 +1209,7 @@ async function fetchLlmSpl(prompt, cfg) {
     body: JSON.stringify({
       model: cfg.model || 'gpt-4o-mini',
       messages: [
-        { role: 'system', content: 'You are a Stellate 88 Studio SDK expert. Reply ONLY with valid SPL code.' },
+        { role: 'system', content: 'You are a Stellate Studio SDK expert. Reply ONLY with valid SPL code.' },
         { role: 'user', content: prompt },
       ],
       temperature: 0.4,

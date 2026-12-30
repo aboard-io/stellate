@@ -23,6 +23,8 @@ export interface ValueControlOptions {
   readonly max?: number;
   readonly step?: number;
   readonly def?: number;
+  /** Show a level behind the value. Set the CSS property --m from 0 to 1. */
+  readonly meter?: boolean;
   readonly color?: string;
   readonly mid?: boolean;
   readonly size?: 'small' | 'big' | '';
@@ -32,6 +34,9 @@ export interface ValueControlOptions {
 }
 
 export interface SemanticControlOptions extends ValueControlOptions {
+  readonly k?: string;
+  readonly icon?: string;
+  readonly up?: boolean;
   readonly key?: string;
   readonly kind?: string;
   readonly hue?: ControlHue;
@@ -108,7 +113,12 @@ export declare function defs(): HTMLElement;
  * name and value so the meaning survives without color.
  * @endhandbook
  */
-export declare function control(opts: SemanticControlOptions): HTMLElement;
+export interface InfoSlider extends HTMLElement {
+  /** Display a change from another control without firing set. */
+  sees(value: number): void;
+  typed(): void;
+}
+export declare function control(opts: SemanticControlOptions): InfoSlider;
 export declare function modules(title: string | null, kids: readonly (HTMLElement | null | false)[], map?: Readonly<Record<string, string>>): HTMLElement | null;
 export declare function bar(opts: SemanticControlOptions): HTMLElement;
 export declare function pad(opts: PadControlOptions): HTMLElement;
@@ -117,7 +127,17 @@ export declare function tag(key: string, label: string): { readonly hue: Control
 export declare function look(key: string, label?: string): ControlLook;
 export declare function follow(el: HTMLElement, fn: () => void): void;
 
+export interface ActionOptions {
+  readonly variant?: 'standard'|'primary'|'quiet'|'toggle'|'danger';
+  readonly command?: string;
+  readonly symbol?: string;
+  readonly compact?: boolean;
+}
+export declare function action(label:string, props?:DomProps, options?:ActionOptions):HTMLButtonElement;
+export declare function sign(name:string):HTMLElement|null;
 export interface PlainNamespace {
+  readonly action: typeof action;
+  readonly sign: typeof sign;
   readonly h: typeof h;
   readonly icon: typeof icon;
   readonly ICONS: typeof ICONS;

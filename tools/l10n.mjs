@@ -155,6 +155,7 @@ function pseudo(catalog, stretch) {
 
 /** The ids that are not said at a call the scan can read: those the commands and the older controls use (ui/os and most of
  * ui/kit are not scanned, since most of their text is the program's own), and the names of the menu tree, which are looked up as the page runs (tools/tree_words.mjs).
+ * Library card descriptions also use runtime IDs, checked by tools/site-find.mjs and tools/site-racks.mjs.
  * @param {Map} entries */
 function elsewhere(entries) {
   const ui = new URL('../ui/', import.meta.url);
@@ -165,7 +166,7 @@ function elsewhere(entries) {
   const model = fs.readFileSync(new URL('model.js', ui), 'utf8');
   for (const m of model.matchAll(/"key":"([a-z][a-z0-9-]+-about)"/g)) said.add(m[1]);
   // Generated FTL catalogs (tree_words.mjs, table-things.mjs, spl_catalog.mjs, spl_labs.mjs) and dynamic lookups inside ui/os & unread ui/kit.
-  const prefixes = new Set(['tree-', 'tablething-', 'labs-']);
+  const prefixes = new Set(['tree-', 'tablething-', 'labs-', 'catalog-card-']);
   for (const m of text.matchAll(/(?:\b(?:msg|t|fromSource|el|of|chosen)\s*\([^()]*?)['"]([a-z][a-z0-9]*(?:-[a-z0-9]+)*-)['"]\s*\+/g)) prefixes.add(m[1]);
   for (const m of text.matchAll(/(?:\b(?:msg|t|fromSource|el|of|chosen)\s*\([^()]*?)`([a-z][a-z0-9]*(?:-[a-z0-9]+)*-)\$\{/g)) prefixes.add(m[1]);
   for (const p of ['chord-why-', 'chord-turn-', 'chord-help-']) if (text.includes("'" + p + "'") || text.includes('"' + p + '"')) prefixes.add(p);

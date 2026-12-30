@@ -1,0 +1,18 @@
+{
+  "id": "tiny-opera",
+  "title": "A Very Small Opera",
+  "about": "Write three lines and stage a miniature opera for three singing voices.",
+  "entry": "./main.mjs",
+  "shell": "instrument",
+  "color": "#fa8ea4",
+  "kits": [
+    "app-kit",
+    "composition-kit",
+    "publish-kit",
+    "audio-kit",
+    "notation-kit",
+    "sampling-kit",
+    "performance-kit",
+    "analysis-kit"
+  ]
+}

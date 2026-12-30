@@ -207,7 +207,7 @@ P.exportSong = async (song, M, samples = []) => {
 P.meta = (song, M) => {
   const clips = song.clips || [], bars = Math.max(1, ...clips.map(c => c.bar + c.len), (song.loop || [0, 1])[1]);
   const keyName = ((M && M.NOTE_NAMES) || ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'])[song.key || 0];
-  return { Title: song.name || 'UNTITLED', Software: 'STELLATE 88', 'Creation Time': new Date().toUTCString(), Comment: 'A STELLATE 88 song. Open this picture in STELLATE 88 to load it.',
+  return { Title: song.name || 'UNTITLED', Software: 'STELLATE', 'Creation Time': new Date().toUTCString(), Comment: 'A STELLATE song. Open this picture in STELLATE to load it.',
     bpm: song.bpm, key: keyName, scale: song.scale || '', tracks: (song.tracks || []).length, genre: (song.band && song.band.genre) || '', length: bars + ' bars' };
 };
 // returns {json, samples: [{name, rate, root, pcm}]} or null when the PNG carries no song

@@ -2,6 +2,8 @@
 
 A synthesizer and a place to write songs, in a web page. Everything in it is made with small scripts you can open and change: the songs, the genres, the effects and the pictures.
 
+[Homepage and film](site/index.html) · [Preview and release notes for the site](docs/HOMEPAGE.md)
+
 ## Use the SDK
 
 Start with the [kit guide](docs/KITS.md) or [a working MusicKit example](kits/music-kit/SKILL.md). With Node 24 and Python 3 installed, run `npm ci`, `npm run docs:build` and `npm run docs:serve`. Open <http://127.0.0.1:4173/> to search the handbook, the playable manual’s text and the native and SPL references.

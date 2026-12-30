@@ -209,6 +209,7 @@ These documents record decisions to make and designs to test. Check the relevant
 - [Read the development roadmap](../ROADMAP.md)
 - [Reproduce an open issue](../ISSUES.md)
 - [Compare build targets](../TARGETS.md)
+- [Manage the website](../HOMEPAGE.md)
 - [Evaluate plug-in hosting on macOS](../PLUGIN-HOSTING.md)
 - [Review the model editor design](../MODELLER.md)
 - [Consider other things to model](../MODEL-EVERYTHING.md)

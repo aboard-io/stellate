@@ -93,7 +93,11 @@ function fill(row, { id, icon: image, name, about = '' }) {
   row.classList.toggle('playing', !!B.on && B.on === id);
   row.classList.toggle('asked', !!id && id === asked);
   row.dataset.item = id || '';
-  row.title = about;
+  // Compact entries hide the second line but still need their sound description.
+  const hint = e ? W.S88L10n.card(id, e.about || about) : about;
+  row.title = hint;
+  if (hint) row.setAttribute('aria-description', hint);
+  else row.removeAttribute('aria-description');
   const photo = (e?.shelf === 'racks' || e?.shelf === 'room') && e.src && W.S88Shelf.pictured(e.src) && 'kit/shelf/' + W.S88Shelf.thumb(e.src) + '.webp';
   row.classList.toggle('shot', !!photo);
   row.replaceChildren(photo && /^sb-/.test(e.src.id) ? h('span', { class: 'ic drawn', 'aria-hidden': 'true', style: { 'background-image': `url(${photo})` } }) : photo ? h('img', { class: 'ic', src: photo, alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }) : sign(image, about ? 22 : 18), h('span', {}, h('b', {}, name)),

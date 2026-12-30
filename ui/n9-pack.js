@@ -4,7 +4,6 @@
 // Exposes window.S88N9Pack (and module.exports in Node).
 (function (root) {
 'use strict';
-const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 const MAGIC = [0x4E, 0x39, 0x50, 0x31]; // 'N9P1'
 const VOICE_BYTES = 44;
@@ -741,6 +740,9 @@ function packSongForUrl(song) {
     if (Array.isArray(tr.patterns)) {
       for (const pat of tr.patterns) {
         if (pat && Array.isArray(pat.notes) && pat.notes.length) {
+          // The compact tuple has no lyric field. Keep sung patterns in the
+          // existing plain form so older studios can read the words too.
+          if (pat.notes.some(nt => nt && nt.w != null)) continue;
           pat.__nc = packNotesCompact(pat.notes);
           delete pat.notes;
         }
