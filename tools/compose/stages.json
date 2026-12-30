@@ -2,7 +2,7 @@
   "stages": {
     "layali": {
       "jobs": "Compose a Lebanese dance song in both D Hijaz and D Bayati with modeled hand drums and a sidechained drop",
-      "play": ["tools/compose/layali.cjs", "tools/compose/layali-bayati.cjs"]
+      "play": ["tools/compose/layali.cjs", "tools/compose/layali-bayati.cjs", "tools/compose/layali-strings.cjs"]
     },
     "notes": {
       "jobs": "Write a tune, grow it into a two-handed piece, lay a base and change your mind",
