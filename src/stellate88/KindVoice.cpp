@@ -322,7 +322,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
     if (patch.player<=0 || g.slot<0 || c.drum) return;
     // Keep the player's breath and lip steadier on the shortest shehnai
     // fingerings, where small pressure changes move the pitch most.
-    const bool highShehnai = o.type == OP_WIND && o.wave == 17 && (c.note == 85 || c.note == 86);
+    const bool highShehnai = o.type == OP_WIND && o.wave == 17 && c.note >= 85;
     const float amount = patch.player * .01f * (highShehnai ? .3f : 1.f);
     // (the bowed family's presets stand at 100, the rest at 50: each its natural player)
     c.touch=g.hit.on ? amount*(onBow(o)?1.f:2.f) : 0.f;

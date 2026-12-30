@@ -519,6 +519,9 @@ Exactly 45 dB down still counts. A partial audible in only one render still coun
 cutoff. In a quiet band, tiny changes in breath noise or spectral leakage can produce a large dB difference against
 the measurement floor. The limits are 1.5 dB in every retained band and 5 cents in pitch. Player and fitter parity
 is a separate check with its original −60 dB activity threshold and 0.5 dB limit.
+The cutoff can miss two things that are heard: a high band far above a low note, and faint noise spread over many bands.
+So a new model is also run once at −60 dB. For these five models 831 of 835 notes pass there too, and the four that
+miss are under 1.9 dB, at least 50 dB below the loudest band.
 
 **How it does.** A guitar with four settings changed, five notes: 5.3 dB from the library's guitar on the note held back, 0.8
 after. On recordings (`../stellate-ref`), five notes each, one held back, beginning from the right instrument (measured before
