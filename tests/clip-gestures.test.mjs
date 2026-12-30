@@ -4,7 +4,8 @@ import headless from './headless.js';
  * @typedef {{ s: number; n: number; v: number; l: number; o?: number }} GestureNote
  * @typedef {{ media: number; at: number; name?: string; lock?: number; len?: number; splitLoop?: number; hits?: number[]; slices?: number[] }} GestureClip
  * @typedef {{ mode: number; clips?: GestureClip[]; patterns: { name: string; len: number; notes: GestureNote[] }[] }} GestureTrack
- * @typedef {{ bpm: number; tracks: GestureTrack[]; scenes: { pats: number[] }[] }} GestureSong
+ * @typedef {{ bpm: number, tracks: GestureTrack[], scenes: { pats: number[] }[],
+ * sections: { pc?: number[] }[] }} GestureSong
  * @typedef {{
  *   S88: {
  *     song: GestureSong;
@@ -41,6 +42,8 @@ song.bpm=120;
 song.tracks=[M.newTrack(0,{mode:4,clips:[{media,at:2,lock:0},{media,at:24,name:'Loop',lock:0}]}),
   ...[0,3].map((mode,i)=>M.newTrack(i+1,{mode,patterns:[{name:'A',len:16,notes:[0,1,2].map(s=>M.note({s,n:mode?3:66,v:80,l:.75}))}]}))];
 song.scenes.forEach(s=>s.pats=[0,0,0]);
+// The replacement tracks have no alternate sounds from the original song.
+for (const section of song.sections) delete section.pc;
 assert.ok(D.load(song));
 A.U.audio={clip:1};
 const current=()=>{

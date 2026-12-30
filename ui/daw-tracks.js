@@ -666,7 +666,7 @@ function cellMenu(el, k, t) {
 
 // ======================================================================= the ruler
 const barAt = (e, el) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) / (r.width / el.offsetWidth || 1) / U.ppb; };
-/** so many bars as a place on the page, and so many px beside it. The buttons take the new --bar when zoom settles */
+/** so many bars as a place on the page, and so many px beside it. The ruler follows the picture at every step */
 const inBars = (/** @type {number} */ bars, px = 0) => px ? `calc(var(--bar) * ${bars} + ${px}px)` : `calc(var(--bar) * ${bars})`;
 /** what the ruler has room for: the bars from one number to the next, and from one line to the next */
 /** @param {number} ppb */
@@ -685,13 +685,41 @@ function ruler({ step }, flags, box, preview) {
     role: 'slider', tabindex: 0, 'aria-label': msg('track-where-it-plays'), 'aria-valuemin': 1, 'aria-valuemax': Math.ceil(bars / one), ...atBar(), onkeydown: stepBars,
     onfocus: e => { for (const [k, v] of Object.entries(atBar())) e.currentTarget.setAttribute(k, v); },
     style: { width: inBars(bars) } });
-  for (let b = 0; b < bars; b += step) numbers.append(h('span', { style: { left: inBars(b, 5) } }, String(Math.round(b / one) + 1)));
-  const el = h('div', { class: 'ruler', style: { height: rulerHigh(box) + 'px' } }, loopBar(preview), numbers, parts(flags, box.clientWidth < SMALL),
+  let spacing = 0;
+  const count = (/** @type {number} */ by) => {
+    if (spacing === by) return;
+    spacing = by;
+    numbers.replaceChildren();
+    for (let b = 0; b < bars; b += by)
+      numbers.append(h('span', { style: { left: inBars(b, 5) } }, String(Math.round(b / one) + 1)));
+  };
+  count(step);
+  const small = box.clientWidth < SMALL;
+  const el = h('div', { class: 'ruler', style: { height: rulerHigh(box) + 'px' } },
+    loopBar(preview), numbers, parts(flags, small),
     h('span', { class: 'secheld', 'aria-hidden': 'true', hidden: true, style: { left: headWide(box) + 'px' } }),
     h('button', { type: 'button', class: 'pl-b pl-q addsec', 'data-k': 'addsec', 'aria-label': msg('districts-add-part'), title: msg('districts-add-part'), style: { left: inBars(bars, 6) },
       onclick: () => { const k = s.sections.length - 1; if (act('section.copy', { k })) { U.k = k + 1; paint(); } } }, icon('plus', 16)));
   g.marks.ruler(el, inBars);
-  return el;
+  const labels = [...el.querySelectorAll('.sec')].map(button => button.querySelector('span'));
+  const menu = el.querySelector('.secmore');
+  const fit = (/** @type {Flag[]} */ list, /** @type {number} */ by) => {
+    count(by);
+    labels.forEach((label, i) => {
+      const word = list[i]?.word || '';
+      if (label && label.textContent !== word) label.textContent = word;
+    });
+  };
+  const move = (/** @type {number} */ scale, /** @type {Flag} */ part) => {
+    el.style.setProperty('--bar', scale + 'px');
+    if (!menu || !part) return;
+    menu.toggleAttribute('hidden', !part.menu);
+    if (small && part.menu) {
+      const { left, width } = menuPlace(part, true);
+      menu.setAttribute('style', `left: ${left}; width: ${width}`);
+    }
+  };
+  return Object.assign(el, { fit, move });
 }
 /** how long the song's own bar is, where 1 is sixteen steps */
 const own = () => window.S88Piece.metre(S()).bar / 16;
@@ -794,16 +822,22 @@ function flagsAt(ppb, list, small) {
       word: more ? '' : menu && !small ? beside : whole };
   });
 }
+/** @param {Flag} flag @param {boolean} small */
+function menuPlace({ from, to, less, whole }, small) {
+  if (!small) return { left: inBars(to, -less - MORE), width: MORE + 'px' };
+  return whole ? { left: inBars(from, less), width: inBars(to - from, -less) }
+    : { left: inBars(to, -44), width: '44px' };
+}
 /** the parts as flags along the bars. Those of one name in a row have it once. Pressed twice, a part is the loop. The chosen one has
  * its menu at its end; with a finger, or at the keyboard, pressing what is chosen opens it, as it does a clip */
 /** @param {Flag[]} flags @param {boolean} small */
 function parts(flags, small) {
   const s = S(), name = (/** @type {number} */ k) => g.secName(k), began = flags.map(f => f.from);
   return h('div', { class: 'parts', style: { width: inBars(g.bars()) } }, flags.map((flagged, k) => {
-    const x = s.sections[k], { more, less, from, to, run, menu: more1, whole, word } = flagged, long = to - from, on = U.k === k;
+    const x = s.sections[k], { more, less, from, to, run, word } = flagged, long = to - from, on = U.k === k;
     const menuOf = () => {
       if (U.k !== k) { U.k = k; paint(); }
-      const el = document.querySelector(`.parts [data-k="sec${k}.menu"]`) || document.querySelector(`.parts [data-k="sec${k}"]`);
+      const el = document.querySelector(`.parts [data-k="sec${k}.menu"]:not([hidden])`) || document.querySelector(`.parts [data-k="sec${k}"]`);
       if (el instanceof HTMLElement) { el.focus({ preventScroll: true }); g.secMenu(el, k); }
     };
     const flag = h('button', { type: 'button', class: 'sec' + (more ? ' again' : '') + (run ? ' run' : '') + (U.next === k ? ' next' : ''),
@@ -814,10 +848,8 @@ function parts(flags, small) {
       onclick: (/** @type {MouseEvent} */ e) => { if (hand.wasDragged()) return; if (goPart(k, from, U.k === k && touch(), U.k === k && !e.detail)) menuOf(); },
       ondblclick: () => { if (!touch()) C.exec('transport.loopBars', { from, to }); } }, more ? '' : h('span', null, word));
     W.S88Hold.rests(flag, menuOf);
-    const place = !small ? { left: inBars(to, -less - MORE), width: MORE + 'px' }
-      : whole ? { left: inBars(from, less), width: inBars(long, -less) } : { left: inBars(to, -44), width: '44px' };
-    return [flag, more1 && h('button', { type: 'button', class: 'hb secmore', 'data-k': 'sec' + k + '.menu', 'aria-haspopup': 'menu',
-      'aria-label': msg('daw-menu-for', { name: name(k) }), title: msg('daw-menu-for', { name: name(k) }), style: place,
+    return [flag, on && h('button', { type: 'button', class: 'hb secmore', 'data-k': 'sec' + k + '.menu', 'aria-haspopup': 'menu',
+      'aria-label': msg('daw-menu-for', { name: name(k) }), title: msg('daw-menu-for', { name: name(k) }), style: menuPlace(flagged, small), hidden: !flagged.menu,
       onpointerdown: (/** @type {PointerEvent} */ e) => hand.pressPart(e, k, began, flag), onclick: () => { if (!hand.wasDragged()) menuOf(); } }, icon('more', 16)),
     h('i', { class: 'grip', 'data-k': 'grip' + k, title: msg('daw-drag-to-make-longer-or-shorter', { part: name(k) }), style: { left: inBars(to, -7) },
       onpointerdown: (/** @type {PointerEvent} */ ev) => g.X.stretch(ev, x.bars, U.ppb * (x.repeat || 1), (/** @type {number} */ b) => act('section.bars', { k, bars: b })) })];
@@ -902,15 +934,26 @@ function newView(box) {
   const scale = h('div', { class: 'song-picture' });
   const sticky = h('div', { class: 'song-scale', 'aria-hidden': 'true' }, scale);
   let pen = picture.open(body, scale);
-  const seats = picture.seating(right, () => {
+  const seats = picture.seating(right, () => views.get(box)?.finish());
+  const options = { signal: seats.signal };
+  const refresh = () => {
+    if (!pen) return;
     g.keep(() => arrange(box));
     g.holdName(surface, true);
-  });
+  };
+  let fonts = 0;
+  document.fonts?.addEventListener?.('loadingdone', () => {
+    ++fonts;
+    pen?.forget?.();
+    refresh();
+  }, options);
+  matchMedia('(forced-colors: active)').addEventListener?.('change', refresh, options);
   const surface = h('div', { class: 'surface', 'data-bars': '', onscroll() {
     g.holdName(surface);
     pen?.show(surface.scrollLeft, surface.scrollTop);
   } }, arr);
   return { left, right, arr, surface, seats, sticky, body, rows: new Map(),
+    get fonts() { return fonts; },
     get pen() { return pen ||= picture.open(body, scale); },
     rest() { seats.stop(); pen?.close(); pen = null; },
     line: W.S88Frames.alone(h('div', { class: 'head2' })) };
@@ -939,7 +982,8 @@ const headFrom = (t, small, all) => {
 /** the song in BOX, which it goes by. What it is made of, for the page to put in the box */
 function arrange(box, moving = false) {
   const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), heading = small ? HEAD.small : HEAD.big, rh = small ? 72 : 60, began = g.starts();
-  const all = U.zoom <= Math.min(1, g.zoomFor(box, g.bars())) + 1e-6, rest = restOf(s);
+  const whole = Math.min(1, g.zoomFor(box, g.bars()));
+  const all = U.zoom <= whole + 1e-6, rest = restOf(s);
   if (!views.has(box)) views.set(box, newView(box));
   const view = views.get(box), { rows, surface } = view, heads = [], lanes = [view.body, view.sticky];
   if (!moving) view.seats.stop();
@@ -964,12 +1008,13 @@ function arrange(box, moving = false) {
     !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit')))));
   const sections = kept(rows, 'sections', [rest], () => partsOf(began));
   const { from, to } = range(), ticks = marksAt(ppb), flags = flagsAt(ppb, sections, small);
-  const bars = moving ? view.bars : kept(rows, 'ruler', [rest, ticks.step, ticks.fine, JSON.stringify(flags), small, heading, U.k, U.next, stands(began[U.k]), loop.on, from, to, document.fonts?.status], () => {
-    const el = ruler(ticks, flags, box, q => view.pen.preview(q));
-    // (a hand moves its things about as it goes: what it leaves is not what the song says, so it is made again after that)
-    el.addEventListener('pointerdown', () => rows.delete('ruler'), true);
-    return el;
-  });
+  const bars = moving ? view.bars : kept(rows, 'ruler',
+    [rest, small, U.k, U.next, loop.on, from, to, view.fonts], () =>
+      ruler(ticks, flags, box, (/** @type {{from:number,to:number}} */ q) => {
+        // Only a loop preview changes the ruler behind the song's back.
+        rows.delete('ruler');
+        view.pen.preview(q);
+      }));
   for (const [k, v] of Object.entries(atBar())) bars.querySelector('.nums').setAttribute(k, v);
   lanes.push(bars);
   view.bars = bars;
@@ -985,13 +1030,18 @@ function arrange(box, moving = false) {
     const own = x.head.querySelector('.pl-b:not(.lane-x)');
     if (x.head.matches('.rh')) W.S88Hold.rests(x.head, () => (own ? own.click() : g.X.menu(x.head)));
   };
-  const over = g.X.top(wide, ppb, false, (/** @type {string} */ id, /** @type {() => object} */ make) => kept(rows, 'over:' + id, [rest, matchMedia('(pointer: coarse)').matches, W.S88L10n.lang(), document.fonts?.status], make));
+  const over = g.X.top(wide, ppb, false, (/** @type {string} */ id, /** @type {() => object} */ make) =>
+    kept(rows, 'over:' + id, [rest, touch(), W.S88L10n.lang(), view.fonts], make));
   over.forEach(put);
   const chords = over.find(x => x.id === 'chords');
+  const relativeBar = `calc((100% - ${AFTER}px) / ${g.bars()})`;
   s.tracks.forEach((tr, t) => {
     const marked = g.marks.has(t), pats = patsOf(t);
     const row = kept(rows, 'row' + t, [], () => h('div', { class: 'track', 'data-t': t }));
     const held = U.mark?.t === t && !U.bus ? U.mark : null;
+    // The lane width is the song plus AFTER. Resolve bars as percentages
+    // of that width so a zoom needs no style writes to the clip buttons.
+    row.style.setProperty('--bar', marked ? '' : relativeBar);
     if (marked) {
       mixed = true;
       P.fill(row, kept(rows, 'marks' + t, [rest, tr, pats, tr.mute, ppb, rh, held?.i,
@@ -1027,27 +1077,36 @@ function arrange(box, moving = false) {
     for (const k of ['row', 'cells', 'marks', 'head', 'picture']) rows.delete(k + id.slice(3));
   }
   const colors = picture.palette(box), meter = W.S88Piece.metre(s);
-  const live = bars.querySelectorAll('.rmk, .accent, .addsec, .secmore');
+  let scale = ppb, parts = flags, spacing = ticks.step;
   // Keep the same set of nearby keyboard stops as before. The drawing may
   // use a smaller margin than the buttons, especially on a dense screen.
   const besideView = (/** @type {number} */ x, /** @type {number} */ width) => {
     for (const draw of hits) draw(x, width);
     if (!chords || view.right.classList.contains('zooming')) return;
-    const more = Math.min(200, beside(room)), at = U.from * ppb;
+    const more = Math.min(200, beside(room)), at = U.from * scale;
+    const wide = Math.round(scale * g.bars());
     const a = wide <= room + 2 * more ? 0 : Math.round(clamp(at - more, 0, wide - room));
     const b = wide <= room + 2 * more ? wide : Math.round(Math.min(wide, at + room + more));
     chords.seat(a, b - a, view.pen.paint);
     view.seats.watch(chords.row);
   };
-  /** @param {number} scale @param {ReturnType<typeof marksAt>} marks @param {Flag[]} parts */
-  const show = (scale, marks, parts) => {
-    const width = Math.round(scale * g.bars()), x = U.from * scale;
-    U.ppb = scale;
-    view.right.style.width = width + AFTER + 'px';
-    for (const el of live) {
-      el.style.setProperty('--bar', scale + 'px');
-      if (el.classList.contains('secmore')) el.hidden = !parts[U.k]?.menu;
+  view.finish = () => {
+    view.right.style.setProperty('--bar', scale + 'px');
+    bars.fit(parts, spacing);
+    for (const key of ['narrow', 'wide', 'fit']) {
+      const button = view.left.querySelector(`[data-k="${key}"]`);
+      button?.setAttribute('aria-disabled', String(key === 'wide' ? U.zoom >= 12 : U.zoom <= whole + 1e-6));
     }
+    if (chords) besideView(U.from * scale, room);
+  };
+  /** @param {number} next @param {ReturnType<typeof marksAt>} marks @param {Flag[]} flags */
+  const show = (next, marks, flags) => {
+    scale = U.ppb = next;
+    parts = flags;
+    spacing = marks.step;
+    const width = Math.round(scale * g.bars()), x = U.from * scale;
+    view.right.style.width = width + AFTER + 'px';
+    bars.move(scale, parts[U.k]);
     view.pen.show(x, surface.scrollTop, {
       ppb: scale, width, height: Math.max(1, length), room, high, head: headHeight,
       colors, meter, starts: began, rows: music, fit: g.fitted, beside: besideView,
@@ -1056,8 +1115,11 @@ function arrange(box, moving = false) {
     });
   };
   // Other kinds of row still have width-dependent controls or drawings.
-  view.stretch = legacy ? null : (/** @type {number} */ scale) =>
-    show(scale, marksAt(scale), flagsAt(scale, sections, small));
+  view.stretch = legacy ? null : (/** @type {number} */ next) => {
+    chords?.resize(Math.round(next * g.bars()), next, true);
+    show(next, marksAt(next), flagsAt(next, sections, small));
+  };
+  if (!moving) bars.fit(flags, ticks.step);
   show(ppb, ticks, flags);
   if (!moving) view.seats.watch(view.right);
   return [surface];

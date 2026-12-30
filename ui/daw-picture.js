@@ -22,23 +22,55 @@ import { create } from './lib/atlas/gl.js';
 /** One copy of each pattern, including its pitch range, even in a long song.
  * @param {Pattern} p @param {number} spb @param {number} pads */
 function pattern(p, spb, pads) {
-  let low = 127, high = 0, tail = 0;
+  let low = 127, high = 0;
   for (const q of p.notes) {
     low = Math.min(low, q.n);
     high = Math.max(high, q.n);
-    tail = Math.max(tail, q.s + (q.l ?? 1) - p.len);
   }
   if (high - low < 11) {
     const mid = (low + high) / 2;
     low = mid - 6;
     high = mid + 6;
   }
-  const notes = p.notes.map(q => ({
-    at: q.s / spb, length: (q.l ?? 1) / spb, pitch: pads ? q.n : high - q.n,
-    velocity: (q.v ?? 100) / 127
-  })).sort((a, b) => a.at - b.at);
-  return { notes, period: p.len / spb, tail: tail / spb,
-    lines: pads ? Math.max(8, pads) : high - low + 1, repeats: !p.spans };
+  const lines = pads ? Math.max(8, pads) : high - low + 1;
+  /** @type {Map<number, Tone[]>} */
+  const pitches = new Map();
+  /** @type {Map<number, Tone[]>} */
+  const hits = new Map();
+  for (const q of [...p.notes].sort((a, b) => a.s - b.s)) {
+    if (q.s >= p.len) break;
+    const pitch = pads ? q.n : high - q.n;
+    const at = q.s / spb, velocity = (q.v ?? 100) / 127;
+    if (pitch >= 0 && pitch < lines)
+      addTone(pitches, pitch, at, (q.l ?? 1) / spb, velocity);
+    if (pads) addTone(hits, ((pitch % pads) + pads) % pads, at, 0, velocity);
+  }
+  return { pitches, hits, lines, period: p.len / spb, repeats: !p.spans };
+}
+
+/** @typedef {{ at:number, length:number, velocity:number }} Tone */
+/** Discard covered starts. A longer note can show past a shorter one
+ * at the viewport edge. Keep the tallest pad hit.
+ * @param {Map<number, Tone[]>} map @param {number} pitch @param {number} at
+ * @param {number} length @param {number} velocity */
+function addTone(map, pitch, at, length, velocity) {
+  let line = map.get(pitch);
+  if (!line) map.set(pitch, line = []);
+  const last = line.at(-1);
+  if (last?.at === at && last.length >= length) {
+    if (!length) last.velocity = Math.max(last.velocity, velocity);
+  } else line.push({ at, length, velocity });
+}
+
+/** @typedef {{ x:number, end:number, velocity:number }} Stroke */
+/** @param {Stroke[]} list @param {number} x @param {number} end
+ * @param {number} velocity @param {boolean} hit */
+function join(list, x, end, velocity, hit) {
+  const last = list.at(-1);
+  if (last && x <= last.end + .5) {
+    last.end = Math.max(last.end, end);
+    if (hit) last.velocity = Math.max(last.velocity, velocity);
+  } else list.push({ x, end, velocity });
 }
 
 /** @param {CellView | undefined} a @param {CellView | undefined} b */
@@ -111,46 +143,90 @@ class Picture {
   cut(x, y, w, h) { this.list.push({ op: 'clip', x, y, w, h }); }
   done() { this.list.push({ op: 'unclip' }); }
 
+  /** A pitch has two partial laps at most. Merge the interior once,
+   * then repeat only its separated strokes. A solid line costs one join.
+   * @param {Stroke[]} out @param {Tone[]} line @param {number} origin
+   * @param {number} step @param {number} left @param {number} right
+   * @param {number} fixed @param {boolean} hit */
+  strokes(out, line, origin, step, left, right, fixed, hit) {
+    const { ppb, w } = this.v;
+    const lo = Math.max(0, left), hi = Math.min(w, right);
+    // A hit belongs to a piece by its start, even if its ink extends past it.
+    const begin = hit ? Math.max(left, -fixed) : lo;
+    const first = Math.max(0, Math.floor((begin - origin) / step));
+    const last = Math.ceil((hi - origin) / step) - 1;
+    const start = origin + first * step, finish = origin + last * step;
+    /** @type {Stroke[]} */
+    const runs = [];
+    // All tails entering from earlier laps overlap at the left edge.
+    let earliest = Infinity, far = lo, shade = 0;
+    for (const n of line) {
+      const x = n.at * ppb, width = fixed || Math.max(1.4, n.length * ppb - 1);
+      const end = start - step + x + width;
+      if (!hit && first && end > lo) {
+        const lap = Math.max(0, Math.floor((lo - origin - x - width) / step) + 1);
+        const at = origin + lap * step + x;
+        if (at < earliest) shade = n.velocity;
+        earliest = Math.min(earliest, at);
+        far = Math.max(far, end);
+      }
+      if (last > first + 1) join(runs, x, x + width, n.velocity, hit);
+    }
+    if (far > lo) join(out, Math.max(left, earliest), Math.min(right, far), shade, false);
+    /** @param {number} base */
+    const edge = base => {
+      for (const n of line) {
+        const x = base + n.at * ppb;
+        if (x >= hi - 1e-8) break;
+        if (hit && x < left - 1e-8) continue;
+        const end = x + (fixed || Math.max(1.4, n.length * ppb - 1));
+        if (end > lo) join(out, Math.max(x, left), hit ? end : Math.min(end, right), n.velocity, hit);
+      }
+    };
+    if (first > last) return;
+    edge(start);
+    if (first === last) return;
+    const one = runs[0];
+    if (one && runs.length === 1 && one.end + .5 >= one.x + step) {
+      const end = finish - step + one.end;
+      join(out, start + step + one.x, hit ? end : Math.min(end, right), one.velocity, hit);
+    } else {
+      for (let i = first + 1; i < last; ++i) {
+        const at = origin + i * step;
+        for (const r of runs)
+          join(out, at + r.x, hit ? at + r.end : Math.min(right, at + r.end), r.velocity, hit);
+      }
+    }
+    edge(finish);
+  }
+
   /** @param {Music['clips'][number]} clip @param {number} drum @param {number} y
    * @param {number} h @param {number} alpha */
   notes(clip, drum, y, h, alpha) {
     const { ppb, w } = this.v;
+    const fixed = drum ? Math.max(1.4, Math.min(drum * ppb, 5)) : 0;
     for (const d of clip.pieces) {
       const left = this.x(d.from), right = this.x(d.to) - (d.to === clip.to && !clip.run ? 1 : 0);
-      if (right <= 0 || left >= w) continue;
-      const { period, lines, notes, repeats } = d.music, step = period * ppb;
-      if (!(step > 0)) continue;
+      const { period, lines, pitches, repeats } = d.music, step = period * ppb;
+      if (right <= Math.max(left, 0) || left >= w || !(step > 0)) continue;
       const height = h / lines, nh = Math.max(1.6, Math.min(5, height * .8));
       const origin = this.x(d.start);
-      // A long note or a minimum-width hit can reach in from an earlier lap.
-      const first = Math.max(0, Math.floor((-origin - d.music.tail * ppb - 2.4) / step));
-      /** Last stroke of each pitch. Join gaps smaller than half a pixel.
-       * @type {Map<number, Extract<Mark, {op:'rect'}>>} */
-      const last = new Map();
-      for (let i = first; ; ++i) {
-        const at = origin + i * step;
-        if (at >= Math.min(w, right)) break;
-        if (repeats && step >= 6 && at > left + 1 && at < right - 2)
-          this.box(Math.round(at), y - 3, 1, h + 6, this.c.white, alpha * .25);
-        for (const n of notes) {
-          const start = at + n.at * ppb + 1;
-          if (start >= right || start >= w) break;
-          const length = Math.max(1.4, drum ? Math.min(drum * ppb, 5) : n.length * ppb - 1);
-          const x = Math.max(left, start), end = Math.min(right, start + length);
-          if (end <= 0 || end <= x) continue;
-          const prev = last.get(n.pitch);
-          if (prev && x <= prev.x + prev.w + .5) {
-            prev.w = Math.max(prev.w, end - prev.x);
-            continue;
-          }
-          const top = y + (n.pitch + .5) * height - nh / 2;
-          if (top + nh <= 0 || top >= this.v.h) continue;
-          /** @type {Extract<Mark, {op:'rect'}>} */
-          const mark = { op: 'rect', x, y: top, w: end - x, h: nh, r: 0,
-            color: this.c.white, a: alpha * .475 * (1 + n.velocity), id: 'note' };
-          this.list.push(mark);
-          last.set(n.pitch, mark);
+      if (repeats && step >= 6) {
+        const first = Math.max(0, Math.floor(-origin / step));
+        for (let i = first; ; ++i) {
+          const at = origin + i * step;
+          if (at >= w || at >= right - 2) break;
+          if (at > left + 1) this.box(Math.round(at), y - 3, 1, h + 6, this.c.white, alpha * .25);
         }
+      }
+      for (const [pitch, line] of pitches) {
+        const top = y + (pitch + .5) * height - nh / 2;
+        if (top + nh <= 0 || top >= this.v.h) continue;
+        /** @type {Stroke[]} */
+        const out = [];
+        this.strokes(out, line, origin + 1, step, left, right, fixed, false);
+        for (const r of out)
+          this.box(r.x, top, r.end - r.x, nh, this.c.white, alpha * .475 * (1 + r.velocity), 0, 'note');
       }
     }
   }
@@ -159,23 +235,20 @@ class Picture {
    * @param {Music} music @param {NonNullable<Row['pad']>} pad @param {number} y
    * @param {number} height @param {string} color @param {number} alpha */
   hits(music, pad, y, height, color, alpha) {
-    const { from, ppb, w } = this.v, count = music.pads;
+    const { ppb, w } = this.v;
     const width = Math.max(1, Math.min(6, ppb / music.spb * .7));
+    /** @type {Stroke[]} */
+    const out = [];
     for (const clip of music.clips) for (const d of clip.pieces) {
-      if (pad.skip[d.k] || this.x(d.to) + width <= 0 || this.x(d.from) >= w) continue;
-      const { period, notes } = d.music;
-      if (!(period > 0)) continue;
-      const first = Math.max(0, Math.floor(((from - width) / ppb - d.start) / period));
-      for (let i = first; ; ++i) {
-        const at = d.start + i * period;
-        if (at >= d.to || this.x(at) >= w) break;
-        for (const n of notes) {
-          if (n.at >= period || at + n.at >= d.to) break;
-          if (at + n.at < d.from || ((n.pitch % count) + count) % count !== pad.index) continue;
-          const h = (height - 12) * (.3 + .7 * n.velocity);
-          this.box(this.x(at + n.at), y + height - 6 - h, width, h, color, alpha, 0, 'hit');
-        }
-      }
+      const left = this.x(d.from), right = this.x(d.to);
+      if (pad.skip[d.k] || right + width <= 0 || left >= w) continue;
+      const line = d.music.hits.get(pad.index), step = d.music.period * ppb;
+      if (line && step > 0)
+        this.strokes(out, line, this.x(d.start), step, left, right, width, true);
+    }
+    for (const r of out) {
+      const h = (height - 12) * (.3 + .7 * r.velocity);
+      this.box(r.x, y + height - 6 - h, r.end - r.x, h, color, alpha, 0, 'hit');
     }
   }
 
@@ -248,8 +321,20 @@ function lanes(v, c, rows, meter, starts, fit) {
       const r = w >= 14 ? 3 : 0;
       p.box(x, y + 2, wide, h - 4, c.white, 1, r, 'chord');
       p.box(x, y + 2, wide, h - 4, q.hue, q.on ? 1 : .24, r);
-      p.box(x, y + 2, Math.min(r || 1, wide), h - 4, q.hue, r ? 1 : .3, r);
-      if (q.cut && w >= 6) p.box(x + w - 4, y + 2, 3, h - 4, c.hot);
+      if (r) {
+        // Both strips share the outside corners and have straight inside edges.
+        p.cut(x, y + 2, 3, h - 4);
+        p.box(x, y + 2, wide, h - 4, q.hue, 1, r);
+        p.done();
+        if (q.cut) {
+          p.cut(x + wide - 3, y + 2, 3, h - 4);
+          p.box(x, y + 2, wide, h - 4, c.hot, 1, r);
+          p.done();
+        }
+      } else {
+        p.box(x, y + 2, Math.min(1, wide), h - 4, q.hue, .3);
+        if (q.cut && w >= 6) p.box(x + w - 4, y + 2, 3, h - 4, c.hot);
+      }
     }
     for (let i = Math.floor(v.from / one * by); i / by * one < end; ++i) {
       const a = i % (4 * by) === 0 ? .22 : i % by === 0 ? .12 : i % (by / beats) === 0 ? .07 : .04;
@@ -320,14 +405,18 @@ function mount(host, plain, woke) {
     again ||= requestAnimationFrame(() => { again = 0; woke(); });
   } });
   return {
-    /** @param {View} v @param {Mark[]} list @param {string} ground */
-    draw(v, list, ground) {
+    /** @param {View} v @param {Mark[]} list @param {string} ground @param {number} width */
+    draw(v, list, ground, width) {
       host.style.left = v.from + 'px';
       host.style.top = v.top + 'px';
       host.style.width = v.w + 'px';
       host.style.height = v.h + 'px';
-      pen.draw(list, v.w, v.h, ground);
+      // Near fit the song can end inside the margin. Clip the host, so a
+      // turn here never resizes the backing store or stretches the picture.
+      host.style.setProperty('--sheet-width', width + 'px');
+      pen.draw(list, width, v.h, ground);
     },
+    forget: pen.forget,
     close() {
       if (again) cancelAnimationFrame(again);
       pen.close();
@@ -373,16 +462,17 @@ function open(body, head) {
   let scene;
   /** @type {View | undefined} */
   let visible;
+  let sheet = 0;
   function paint() {
     if (!scene || !visible) return;
     const { rows, meter, starts, fit, colors } = scene;
     const list = lanes(visible, colors, rows, meter, starts, fit);
-    main.draw({ ...visible, top: visible.top + scene.head }, list, colors.ground);
+    main.draw({ ...visible, top: visible.top + scene.head }, list, colors.ground, sheet);
   }
   function top() {
     if (!scene || !visible) return;
     const v = { ...visible, top: 0, h: scene.head - 1 };
-    scale.draw(v, ruler(v, scene.colors, scene.ruler), scene.colors.ground);
+    scale.draw(v, ruler(v, scene.colors, scene.ruler), scene.colors.ground, sheet);
   }
   const main = mount(body, false, paint), scale = mount(head, true, top);
   /** @param {number} x @param {number} y @param {Scene} [next] */
@@ -390,7 +480,9 @@ function open(body, head) {
     if (next) scene = next;
     if (!scene) return;
     const { width, height, room, high, ppb } = scene;
-    const across = span(x, room, width, Math.min(72, Math.ceil(room / 4)),
+    const margin = Math.min(72, Math.ceil(room / 4));
+    sheet = room + 2 * margin;
+    const across = span(x, room, width, margin,
       next ? undefined : visible?.from);
     const down = span(y, high, height, 90, next ? undefined : visible?.top);
     const shifted = next || across.at !== visible?.from;
@@ -404,6 +496,7 @@ function open(body, head) {
   }
   return {
     show, paint,
+    forget() { main.forget(); scale.forget(); },
     /** @param {{from:number,to:number}} range */
     preview(range) {
       if (scene) Object.assign(scene.ruler, range, { on: true });
@@ -417,9 +510,8 @@ function open(body, head) {
   };
 }
 
-/** A hit layer has its last settled width until a hand needs it. The browser
- * has already picked the event target by capture time. Hit the live buttons
- * again after layout and send the press to the one now under the hand.
+/** The browser always hits the real controls. Only keyboard stops and
+ * labels wait for the end of a zoom, a hand or a measurement.
  * @param {HTMLElement} lane @param {()=>void} finish */
 function seating(lane, finish) {
   let timer = 0;
@@ -434,37 +526,14 @@ function seating(lane, finish) {
     finish();
   };
   const life = new AbortController(), capture = { capture: true, signal: life.signal };
-  for (const event of ['keydown', 'focusin', 'dragenter']) window.addEventListener(event, seat, capture);
-  /** @type {Element | null} */
-  let pressed = null;
-  window.addEventListener('pointercancel', () => { pressed = null; }, capture);
-  window.addEventListener('pointerdown', e => {
-    pressed = null;
-    if (!timer) return;
-    const inside = e.target instanceof Node && lane.contains(e.target);
-    seat();
-    if (!inside) return;
-    const hit = document.elementFromPoint(e.clientX, e.clientY);
-    if (hit === e.target) return;
-    e.stopImmediatePropagation();
-    if (!hit || !lane.contains(hit)) return;
-    if (!hit.dispatchEvent(new PointerEvent(e.type, e))) e.preventDefault();
-    pressed = hit;
-  }, capture);
-  // A mouse click may now target the common parent of the old and new places.
-  for (const kind of ['click', 'contextmenu', 'dblclick']) {
-    window.addEventListener(kind, e => {
-      if (!(e instanceof MouseEvent) || !pressed || (!e.detail && kind !== 'contextmenu')) return;
-      const hit = pressed;
-      pressed = null;
-      if (hit === e.target || !hit.isConnected || hit !== document.elementFromPoint(e.clientX, e.clientY)) return;
-      e.stopImmediatePropagation();
-      if (!hit.dispatchEvent(new MouseEvent(kind, e))) e.preventDefault();
-    }, capture);
-  }
+  for (const event of ['pointerdown', 'keydown', 'focusin', 'dragenter', 'contextmenu'])
+    window.addEventListener(event, seat, capture);
+  // Pinch flushes its last frame on the touch target, before bubbling here.
+  for (const event of ['touchend', 'touchcancel'])
+    window.addEventListener(event, seat, { signal: life.signal });
   const seen = new WeakSet();
   return {
-    seat, stop,
+    seat, stop, signal: life.signal,
     wait() {
       if (!timer) lane.classList.add('zooming');
       clearTimeout(timer);

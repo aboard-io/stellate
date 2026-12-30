@@ -21,11 +21,15 @@ class Element extends Node {
   }
 }
 const make = (/** @type {string} */ tag) => new Element(tag);
+const fonts = Object.assign(new EventTarget(), { status: 'loaded' });
+const forced = Object.assign(new EventTarget(), { matches: false });
+let measured = 10;
 Object.assign(globalThis, {
-  document: { getElementsByClassName: () => [], createElement: make },
+  document: { fonts, getElementsByClassName: () => [], createElement: make },
   S88Frames: { alone: Object }, S88Hold: { rests() {}, over() {} },
   S88SynthIcons: { of: () => ({}) }, S88DawClips: { picture: {} },
-  matchMedia: () => ({ matches: false }),
+  matchMedia: (/** @type {string} */ q) =>
+    q.includes('forced-colors') ? forced : { matches: false },
   getComputedStyle: () => ({ getPropertyValue: String })
 });
 for (const file of ['music-labels', 'kit/plain', 'daw-hands', 'daw-tracks', 'chord-flow', 'daw-rows'])
@@ -92,7 +96,7 @@ const g = {
   marks: { has: (/** @type {number} */ t) => M.song.tracks[t]?.mode === 4, ruler() {}, clips: () => [], free() {} },
   moves: { lanes: () => [] }, playing: () => false, where: () => 0, set() {},
   keep: (/** @type {()=>void} */ f) => f(), holdName() {}, paint() {},
-  fitted: String, wideOf: () => 10, chordName: () => 'C'
+  fitted: String, wideOf: () => measured, chordName: () => 'C'
 };
 const tr = page.S88DawTracks({ ...g, X: page.S88DawRows(g) });
 const box = { clientWidth: 1000, clientHeight: 850 };
@@ -319,6 +323,44 @@ function exercise(name) {
   console.log(name, '36 views, buttons, edit, undo and rebuild OK');
 }
 for (const name of ['trance-gate', 'river', 'dense']) exercise(name);
+// The actual button stays under the hand. No redraw or second dispatch
+// should be needed to give the browser the right touch-action.
+function controls() {
+  const surface = draw(), lane = surface.querySelector('.lane');
+  const button = surface.querySelector('.cell'), part = surface.querySelector('.sec');
+  assert(lane && button && part);
+  for (const kind of ['touchend', 'pointerdown', 'contextmenu']) {
+    U.zoom += 10;
+    tr.zoom(box);
+    /** @type {typeof frame} */
+    const moving = frame;
+    assert.equal(Reflect.get(lane.querySelector('.ruler')?.style || {}, '--bar'), U.zoom + 'px');
+    const wide = Math.round(U.zoom * (g.bars() || 0));
+    assert.equal(Reflect.get(lane.querySelector('.chords')?.style || {}, 'width'), wide + 'px');
+    const row = lane.querySelector('.track');
+    assert(row);
+    assert.equal(Reflect.get(row.style, '--bar'), `calc((100% - 54px) / ${g.bars()})`);
+    const hear = H.winH[kind];
+    assert(hear);
+    hear({ type: kind, target: button, touches: [] });
+    assert(!lane.classList.contains('zooming'));
+    assert.equal(surface.querySelector('.cell'), button);
+    assert.equal(surface.querySelector('.sec'), part);
+    assert.equal(frame, moving);
+  }
+  for (measured of [15, 19]) {
+    const was = frame;
+    fonts.dispatchEvent(new Event('loadingdone'));
+    assert.notEqual(frame.head, was.head);
+    assert.equal(frame.rows[0]?.chords?.[0]?.words[0]?.[1], measured);
+  }
+  const beforeColors = frame;
+  forced.matches = true;
+  forced.dispatchEvent(new Event('change'));
+  assert.notEqual(frame.head, beforeColors.head);
+  assert.notEqual(frame.main, beforeColors.main);
+}
+controls();
 tr.close(box);
 
 assert.equal(open, 0);
@@ -338,3 +380,27 @@ for (const [room = 0, margin = 0] of [[252, 63], [1400, 72], [380, 90]]) {
     }
   }
 }
+
+// A full song of repeated drum strokes collapses to one per pad. The
+// highest velocity survives, and pad 36 cannot paint on the next track.
+const pat = { len: 16, notes: Array.from({ length: 256 }, (_, i) =>
+  ({ s: i % 16, n: Math.floor(i / 16), v: i % 16 === 7 ? 127 : 60 })) };
+pat.notes.push({ s: 0, n: 36, v: 80 });
+const piece = { from: 0, to: 4096, p: 0, k: 0, phase: 0, name: '', pat };
+const music = picture.track([{ ...piece, list: [piece] }], 16, 16, String);
+const pads = Array.from({ length: 16 }, (_, index) =>
+  ({ music, y: (index + 1) * 60, h: 60, pad: { index, skip: [] } }));
+const view = { from: 0, top: 0, ppb: 5, w: 1280, h: 1200 };
+const colors = picture.palette(document.body);
+const marks = picture.lanes(view, colors, [{ y: 0, h: 60, music }, ...pads],
+  { bar: 16, beat: 4 }, [], String);
+const notes = boxes(marks, 'note'), hits = boxes(marks, 'hit');
+assert.equal(notes.length, 16);
+assert(notes.every(q => q.y >= 2 && q.y + q.h <= 57 && q.x === 1 && q.w === 1278));
+assert.equal(hits.length, 16);
+assert(hits.every(q => q.h === 48 && q.x === 0 && q.w === 1280 + 1 - 5 / 16));
+const chord = { at: 1, long: 5, cut: true, on: false, hue: '#abc123', words: [] };
+const harmony = picture.lanes(view, colors, [{ y: 0, h: 36, chords: [chord] }],
+  { bar: 16, beat: 4 }, [], String);
+assert.deepEqual(harmony.filter(q => q.op === 'clip').map(q => [q.x, q.w]), [[5, 3], [26, 3]]);
+assert(harmony.some(q => q.op === 'rect' && q.color === colors.hot && q.w === 24 && q.r === 3));
