@@ -24,7 +24,7 @@ const DURS = [
   ['32nd', 0.5, 'score-dur-32nd'],
 ];
 const ACCS = [
-  [null, 'Auto', 'score-acc-auto'],
+  [null, '', 'score-acc-auto'],
   [0, '=', 'score-acc-natural'],
   [1, '#', 'score-acc-sharp'],
   [-1, 'b', 'score-acc-flat'],

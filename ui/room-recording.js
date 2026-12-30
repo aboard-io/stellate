@@ -42,7 +42,7 @@ async function room(el, g) {
     quiet() { if (P.solo >= 0) takes.solo(P.solo); },
     solo(k) { const c = comp(); if (!c) return; P.solo = P.solo === k ? -1 : k; run('comp.audition', { id: c.id, ...(P.solo < 0 ? {} : { lane: P.solo }) }, { history: false }); say(P.solo < 0 ? msg('recording-the-parts-you-chose-play') : msg('recording-plays-alone', { name: c.lanes[k].name })); panel(); },
     choose(lane, from, to) { takes.quiet(); run('comp.choose', { id: P.comp, lane, ...(from == null ? {} : { from, to }) }); },
-    make(len, label) { takes.quiet(); if (run('comp.make', { name: 'Takes ' + (comps().length + 1), ...(len ? { len } : {}) }, label ? { label } : {})) { const l = comps(); if (l.length) { P.comp = l[l.length - 1].id; P.lane = 0; pickClip(-1); } panel(); draw(); } },
+    make(len, label) { takes.quiet(); if (run('comp.make', { name: msg('recording-takes-numbered', { index: comps().length + 1 }), ...(len ? { len } : {}) }, label ? { label } : {})) { const l = comps(); if (l.length) { P.comp = l[l.length - 1].id; P.lane = 0; pickClip(-1); } panel(); draw(); } },
     async one() {
       const c = comp(), t = P.t; if (!c) return; takes.quiet(); say(msg('recording-making-it-one-clip'));
       try { if (!await window.S88C.exec('comp.flatten', { id:c.id }, {at:{track:t}}) || gone || P.t !== t) return; P.comp = ''; panel(); say(msg('recording-one-clip-now-undo-brings-the')); } catch (e) { say(msg('recording-that-did-not-work', { error: String((e && e.message || e)) })); }

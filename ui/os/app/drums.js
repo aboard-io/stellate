@@ -59,7 +59,7 @@ C.defs('global', [
       const was = /** @type {any} */ (c.tr.kit[a.pad]), to = /** @type {any} */ (O.clone(next(c, a)));
       for (const k of ['note', 'choke', 'strip']) if (was[k] !== undefined) to[k] = was[k];
       A.selectPad(a.pad); Host.say(window.S88Settings.nice(to.name || ''));
-      return [O.set(['tracks', c.t, 'kit', a.pad], to)];
+      return [O.replaceSound(['tracks', c.t, 'kit', a.pad], to)];
     } },
 ]);
 

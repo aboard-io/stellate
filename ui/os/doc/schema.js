@@ -978,11 +978,12 @@ function build(M) {
   function swapped(next,prev) {
     if (next===prev || !prev || typeof prev!=='object') return false;
     if (Array.isArray(prev)) return Array.isArray(next) && next.some((x,i)=>swapped(x,prev[i]));
-    if ('ops' in prev || 'instrument' in prev) {
+    if ('ops' in prev || 'instrument' in prev || 'sampler' in prev) {
       if (!next || typeof next!=='object') return true;
       const before=getAt(prev,['ops']), after=getAt(next,['ops']);
       // The unused synth behind a fresh drum track has no family yet.
-      if (Array.isArray(before) && before.every(o=>o.type==='OFF')) return false;
+      if (Array.isArray(before) && before.every(o=>o.type==='OFF') && !getAt(prev,['sampler'])) return false;
+      if (Boolean(getAt(prev,['sampler']))!==Boolean(getAt(next,['sampler']))) return true;
       if (!Array.isArray(before) || !Array.isArray(after))
         return getAt(prev,['instrument','id'])!==getAt(next,['instrument','id']) || Array.isArray(before)!==Array.isArray(after);
       const primary=M.operatorFamily(before[0]);

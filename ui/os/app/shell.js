@@ -432,7 +432,7 @@ M.onSongChanged = () => {};
 /** the smallest changes that do what some changes do: a list or a record put back with one thing in it different is that one thing @param {Op[]} ops @returns {Op[]} */
 const least = ops => {
   /** @type {Op[]} */ const out = []; let d = M.song;
-  for (const op of ops) { if (op.op === 'set') { const was = O.get(d, op.path), v = /** @type {any} */ (op).value; if (was !== undefined && was && v && typeof was === 'object' && typeof v === 'object') O.diff(was, v, op.path, out); else if (!O.equal(was, v)) out.push(op); } else out.push(op); if (ops.length > 1) d = O.applyAll(d, O.clone([op])); }
+  for (const op of ops) { if (op.op === 'set' && !O.isSoundLoad(op)) { const was = O.get(d, op.path), v = /** @type {any} */ (op).value; if (was !== undefined && was && v && typeof was === 'object' && typeof v === 'object') O.diff(was, v, op.path, out); else if (!O.equal(was, v)) out.push(op); } else out.push(op); if (ops.length > 1) d = O.applyAll(d, O.clone([op])); }
   return out;
 };
 let together = 0;
@@ -477,7 +477,7 @@ A.editBy = (ops, label, merge, more) => {
   const few = small.length > 1 && small.length <= 4 && small.every(o => o.op === 'set');
   /** @type {ExecOpts} */ const o = { label, merge: merge || (few ? 'together:' + ++together : null), ...(more || {}) };
   // (each found before any is run: a change is made by its commands whole, or by song.edit whole)
-  if ((small.length === 1 && small[0].op === 'set') || (few && small.every(p => C.settersOf(p.path, /** @type {any} */ (p).value).length))) {
+  if (!small.some(O.isSoundLoad) && ((small.length === 1 && small[0].op === 'set') || (few && small.every(p => C.settersOf(p.path, /** @type {any} */ (p).value).length)))) {
     let left = small;
     for (const p of small) {
       const { path, value } = /** @type {any} */ (p), same = (/** @type {Op[]} */ done) => { const all = least(done); return all.length === 1 && all[0].op === 'set' && O.equal(all[0].path, path) && O.equal(/** @type {any} */ (all[0]).value, value); };

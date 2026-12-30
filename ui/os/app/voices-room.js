@@ -81,7 +81,7 @@ function use(x) {
 }
 /** the voice you sing: your track has its sound */
 const want = () => { const s = step(), c = s && s.check, l = c ? c.all || [c] : [], q = l.find((/** @type {any} */ x) => x.sung || x.held); return q ? { ...(q.sung || q.held), kind: q.sung ? 'sung' : 'held' } : null; };
-function yours() { const w = want(), v = w && voice(w.on), tr = M.song.tracks[st.you]; if (!v || !tr || st.youIs === v.sound) return; const p = L.presetNamed('patches', v.sound); if (p && L.patchFrom) { write([O.set(['tracks', st.you, 'patch'], L.patchFrom(p))]); st.youIs = v.sound; } }
+function yours() { const w = want(), v = w && voice(w.on), tr = M.song.tracks[st.you]; if (!v || !tr || st.youIs === v.sound) return; const p = L.presetNamed('patches', v.sound); if (p && L.patchFrom) { write([O.replaceSound(['tracks', st.you, 'patch'], L.patchFrom(p))]); st.youIs = v.sound; } }
 const keys = () => { const z = slot(), out = /** @type {string[]} */ ([]); st.m.voices.forEach((v, i) => { for (let s = 0; s < span(); s += z) { const q = noteAt(v, s); out.push(i + ':' + s + ':' + (q ? q.n : '-')); } }); return out; };
 const changes = () => { const was = new Set(st.first); return keys().filter(k => !was.has(k)).length; };
 

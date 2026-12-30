@@ -187,7 +187,7 @@ function lay() {
   const micro = names.map(k => program(/** @type {string} */ (k))), same = (/** @type {any} */ a, /** @type {any} */ b) => JSON.stringify(a) === JSON.stringify(b);
   if (!same((s.micro || []).map((/** @type {any} */ m) => m.name), micro.map(m => m.name))) ops.push(O.set(['micro'], copy(micro)));
   for (let i = 0; i < SLOTS; ++i) { const q = x.parts[i], tr = q ? track(q, x.len, names.indexOf(q.prog), i) : copy(empty), now = s.tracks[i]; if (same(now, tr)) continue; const deep = now && same(now.patterns, tr.patterns) && Object.keys(tr).every(k => k in now) && Object.keys(now).every(k => k in tr);
-    if (deep) { for (const k of Object.keys(tr)) if (!same(now[k], tr[k])) ops.push(O.set(['tracks', i, k], tr[k])); } else ops.push(O.set(['tracks', i], tr)); }
+    if (deep) { for (const k of Object.keys(tr)) if (!same(now[k], tr[k])) ops.push((k === 'patch' || k === 'kit' ? O.replaceSound : O.set)(['tracks', i, k], tr[k])); } else ops.push(O.replaceSound(['tracks', i], tr)); }
   if (s.bpm !== x.bpm) ops.push(O.set(['bpm'], x.bpm)); s.sections.forEach((q, k) => { if (q.bars !== Math.max(1, x.len / 16)) ops.push(O.set(['sections', k, 'bars'], Math.ceil(x.len / 16))); });
   if (ops.length) A.roomDispatch(ops, { label: 'THE SOUND', history: false });
 }
@@ -272,7 +272,7 @@ C.defs('global', [
   { id: 'hear.add', args: { made: 'obj' }, writes: ['tracks', 'micro', 'scenes', 'sections', 'bpm'], label: 'ADD A SOUND YOU MADE', icon: 'plus', tip: 'Add the tracks of a sound lesson to the song', when: (c, a) => !!a.made && Array.isArray(a.made.tracks) && c.s.tracks.length + a.made.tracks.length <= A.maxTracks() && (c.s.micro || []).length + (a.made.micro || []).length <= 64, whyNot: (c, a) => !a.made || !Array.isArray(a.made.tracks) ? 'It takes what a sound lesson made' : 'The song has no room for more tracks', gen: () => null,
     run: (c, a) => { const m = a.made, micro = (c.s.micro || []).slice(), at = (m.micro || []).map((/** @type {any} */ p) => { const k = micro.findIndex((/** @type {any} */ q) => q.name === p.name && JSON.stringify(q.code) === JSON.stringify(p.code)); return k >= 0 ? k : micro.push(p) - 1; }), ops = /** @type {Op[]} */ ([]); let d = c.s; const run = (/** @type {Op[]} */ l) => { ops.push(...l); d = O.applyAll(d, l); };
       const alone = c.s.tracks.every(tr => tr.patterns.every(p => !p.notes.length) && !(/** @type {any} */ (tr).clips || []).length); if (at.length) run([O.set(['micro'], micro)]);
-      for (const tr of m.tracks) { const i = d.tracks.length, q = copy(tr); for (const x of q.inserts || []) if (x.type === 'USER') x.prog = at[x.prog]; run(E.addTrack(d, { name: q.name, mode: 0 })); for (const k of ['patch', 'patterns', 'inserts', 'level', 'pan', 'sends', 'eq']) if (q[k] !== undefined) run([O.set(['tracks', i, k], q[k])]); }
+      for (const tr of m.tracks) { const i = d.tracks.length, q = copy(tr); for (const x of q.inserts || []) if (x.type === 'USER') x.prog = at[x.prog]; run(E.addTrack(d, { name: q.name, mode: 0 })); for (const k of ['patch', 'patterns', 'inserts', 'level', 'pan', 'sends', 'eq']) if (q[k] !== undefined) run([(k === 'patch' ? O.replaceSound : O.set)(['tracks', i, k], q[k])]); }
       if (alone) run([O.set(['bpm'], Math.round(m.bpm)), ...d.sections.map((_, k) => O.set(['sections', k, 'bars'], Math.max(1, Math.ceil(m.len / 16))))]); return ops; } },
 ]);
 

@@ -360,7 +360,7 @@ C.defs('global', [
       }
       s.curScene = 0; U.track = 0; U.arrange.at = 0;
       Host.say(`${s.name}: ${count(n, 'bar')} of ${m.num}/${m.den} in ${M.NOTE_NAMES[s.key]} ${s.scale.toLowerCase()}, for two hands`);
-      return [O.set([], window.S88Schema.migrate(s))];
+      return [O.replaceSound([], window.S88Schema.migrate(s))];
     } },
   { id: 'score.hear', args: { bars: 'str?', over: 'bool?' }, label: (c, a) => { const b = near(c.s, a.bars); return b ? `${a.over ? 'LOOP' : 'PLAY'} ${b[0] === b[1] ? 'BAR ' + b[0] : `BARS ${b[0]}-${b[1]}`}` : 'PLAY ONCE'; }, icon: 'play', keys: ['alt+space'], goes: true,
     tip: 'Play the chosen bars once, or over and over. Leave the bars blank for the two you last worked on.', words: ['listen', 'play', 'check', 'phrase', 'again'], examples: [{ say: 'the first four bars', args: { bars: '1-4' } }, { say: 'two bars over and over', args: { bars: '3-4', over: true } }],

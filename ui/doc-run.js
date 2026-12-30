@@ -15,7 +15,7 @@ async function repl(src, song, at, shelf) {
     isPlaying: () => false, togglePlay() {}, setTab() {}, clearLog() {}, previewNote() {}, hearNotes() {}, dispatch: ops => put(ops), lastDocError: () => why,
     undo: () => (past.length ? (s = past.pop(), 'last edit') : null), redo: () => null, historyLen: () => past.length, collapseHistory: from => { past.length = Math.min(past.length, from + 1); },
     tunings: () => (root.S88D && root.S88D.TUNINGS) || [], presets: () => (s.tracks[track].mode === 3 ? kits : patches), presetNamed: n => root.S88Library.named(s.tracks[track].mode === 3 ? kits : patches, n),
-    applyPreset: (t, p) => { put(s.tracks[t].mode === 3 ? [O.set(['tracks', t, 'kit'], clone(p.kit || p.pads))] : [O.set(['tracks', t, 'patch'], { ...clone(p.patch || p), name: p.name })]); },
+    applyPreset: (t, p) => { put(s.tracks[t].mode === 3 ? [O.replaceSound(['tracks', t, 'kit'], clone(p.kit || p.pads))] : [O.replaceSound(['tracks', t, 'patch'], { ...clone(p.patch || p), name: p.name })]); },
   });
   const lines = src.split('\n');
   for (let i = 0; i < lines.length; ++i) {

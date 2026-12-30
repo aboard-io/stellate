@@ -206,7 +206,7 @@ C.defs('sound', [
       if (most > 0) for (const p of pats) for (const n of p.notes) if (n.n > most) n.n -= 12;
       const his = M.isHis(type, pats.flatMap((/** @type {any} */ p) => p.notes.map((/** @type {any} */ n) => n.n)));
       if (!M.sungIsNew()) return [];
-      return [O.set(['tracks', a.t, 'patch'], M.patch(M.castSinger(patch, as < 0 ? 1 : as, patch.name === 'Lead singer, sung' ? (his ? 4 : 0) : M.singerOf(patch)?.singer ?? (his ? 4 : 0)))), ...(most > 0 ? [O.set(['tracks', a.t, 'patterns'], pats)] : [])];
+      return [O.replaceSound(['tracks', a.t, 'patch'], M.patch(M.castSinger(patch, as < 0 ? 1 : as, patch.name === 'Lead singer, sung' ? (his ? 4 : 0) : M.singerOf(patch)?.singer ?? (his ? 4 : 0)))), ...(most > 0 ? [O.set(['tracks', a.t, 'patterns'], pats)] : [])];
     } },
   { id: 'voice.singerEngine', args: { s: 'int', value: 'int' }, label: (c, a) => 'SINGER ' + ((a.s | 0) + 1) + ' ENGINE', noIcon: 'a choice', when: (c, a) => hasV(c) && (a.s | 0) >= 0 && (a.s | 0) < 4, needs: needsV, tip: (c, a) => 'How singer ' + ((a.s | 0) + 1) + ' is made, apart from the rest',
     gen: (c, r) => ({ s: rnd(r, 4), value: rnd(r, CHOIR_ENGINES.length) }), get: (c, a) => { const o = vo(c) || /** @type {Partial<Operator>} */ ({}); const e = (o.seng || [])[a.s | 0]; return e != null && e >= 0 ? e : (o.engine | 0); },

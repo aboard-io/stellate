@@ -55,7 +55,7 @@ function tuned(/** @type {any} */ source, /** @type {number} */ cents) {
 /** a part's instrument, tuned a little up or down: every tone of it, in cents @param {any} p @returns {Op[]} */
 function patchOps(p) {
   const q = L.presetNamed('patches', st.secret && p.name === asked() ? st.secret : p.sound); if (!q || !L.patchFrom) return [];
-  return [O.set(['tracks',st.t[p.i],'patch'],tuned(L.patchFrom(q),p.fine || 0))];
+  return [O.replaceSound(['tracks',st.t[p.i],'patch'],tuned(L.patchFrom(q),p.fine || 0))];
 }
 
 /** an example of the shelf in the lesson's song @param {string} id */
@@ -70,7 +70,7 @@ function use(id) {
   const m = st.score.marks.length ? st.score.marks : [{ at: 0, len: st.score.len, says: x.name }]; st.blocks = m.map((/** @type {any} */ b) => ({ at: b.at, len: b.len, says: b.says, name: short(b.says) })); st.order = st.blocks.map((_, i) => i); blank();
   // (your own hand: a woodblock on the drum track, which nothing else here plays)
   st.hand = M.song.tracks.findIndex(t => t.mode === 3); const kit = window.S88Library.named(L.presets.kits || [], 'World kit, model'), pad = kit && (kit.kit || []).find((/** @type {any} */ q) => String(q.name).toUpperCase() === 'WOODBLOCK');
-  if (st.hand >= 0 && pad) write([O.set(['tracks', st.hand, 'kit', HAND], M.patch(Object.assign({ note: 60 }, A.clone(pad), { name: 'YOU' })))], 'YOUR HAND');
+  if (st.hand >= 0 && pad) write([O.replaceSound(['tracks', st.hand, 'kit', HAND], M.patch(Object.assign({ note: 60 }, A.clone(pad), { name: 'YOU' })))], 'YOUR HAND');
   U.track = U.room.track = Math.max(0, st.t[0]); (x.parts || []).forEach((/** @type {any} */ p) => { if (p.set) { if (p.set.level != null) st.level[p.name] = p.set.level; if (p.set.fine) st.fine[p.name] = p.set.fine; } }); send(x.name, true); if (on) go();
 }
 const blank = () => { st.letters = st.order.map((_, i) => i ? '' : 'A'); };
@@ -147,7 +147,7 @@ A.colourRoom = {
   /** what an example's part says of its level and its tuning, as changes to its track: for whoever puts it in a song @param {number} t @param {any} q @param {Patch} patch */
   setOps: (t, q, patch) => [
     ...(q.level != null ? [O.set(['tracks',t,'level'],q.level)] : []),
-    ...(q.fine ? [O.set(['tracks',t,'patch'],tuned(patch,q.fine))] : [])
+    ...(q.fine ? [O.replaceSound(['tracks',t,'patch'],tuned(patch,q.fine))] : [])
   ],
 };
 const LETTERS = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b'];

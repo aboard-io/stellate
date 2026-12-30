@@ -554,7 +554,7 @@ const changeVoice = (s, x, name) => {
   if (!cast[x?.kind] || ['Whole', 'Resonant', 'Sturdy'].includes(name)) return [];
   return at(s, x.slot).map((/** @type {number} */ k) => {
     const singer = M.singerOf(s.tracks[k].patch)?.singer;
-    return O.set(['tracks', k, 'patch'], voice(x.kind, name, singer));
+    return O.replaceSound(['tracks', k, 'patch'], voice(x.kind, name, singer));
   });
 };
 /** @param {any} s @param {any} x */
