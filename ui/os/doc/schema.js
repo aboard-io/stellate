@@ -1528,9 +1528,10 @@ function build(M) {
       if (!Array.isArray(ops)) return;
       for (const o of ops) if (isObj(o) && Reflect.get(o, 'type') === 'VOICE' && Reflect.get(o, 'engine') === 6 && Reflect.get(o, 'singer') == null) {
         const nm = Reflect.get(p, 'name'), vt = Reflect.get(o, 'voiceType');
-        const singer = nm === 'Alto, sung' ? 2 : nm === 'Man, sung' ? 4 : M.singsLow({ voiceType: typeof vt === 'number' ? vt : undefined }) ? 4 : 0;
+        const singer = nm === 'Alto, sung' ? 2 : nm === 'Man, sung' ? 4 : M.singsLow(typeof vt === 'number' ? { voiceType: vt } : {}) ? 4 : 0;
         Reflect.set(o, 'singer', singer);
-        if (nm === 'Alto, sung' || nm === 'Man, sung') Reflect.set(p, 'name', M.SINGERS[singer].name + ', sung');
+        const sg = M.SINGERS[singer];
+        if (sg && (nm === 'Alto, sung' || nm === 'Man, sung')) Reflect.set(p, 'name', sg.name + ', sung');
       }
     };
     const rawTracks = Array.isArray(s.tracks) ? s.tracks : [];

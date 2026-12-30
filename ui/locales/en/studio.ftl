@@ -415,6 +415,8 @@ clip-control-speed = Tape speed
 
 clips-record-and-edit = Record and edit
 clips-recording = Recording
+clips-backwards = Backwards
+clips-silent = Silent
 ## Control
 
 # Headings over a few knobs each. How dirty the sound is: distortion.
@@ -2177,6 +2179,13 @@ recording-make-one-clip = Make one clip
 recording-making-it-one-clip = Making it one clip
 recording-no-row-of-this-song-plays = No row of this song plays recordings yet.
 recording-none = None
+recording-clip = Clip
+# Gain level control for the selected recording clip or track
+recording-level = Level
+# Pitch transposition control for the selected recording clip
+recording-pitch = Pitch
+# Arm the track to record audio
+recording-record = Record
 recording-nothing-was-recorded = Nothing was recorded
 recording-one = One
 recording-one-clip-now-undo-brings-the = One clip now. Undo brings the takes back
@@ -8033,6 +8042,9 @@ desk-wing-main = Main
 desk-wing-part = Part { $n }
 desk-wing-lfo-pair = LFO { $from }-{ $to }
 desk-wing-presets = Presets
+desk-wing-presets-prev = Prev presets
+desk-wing-presets-next = Next presets
+desk-wing-presets-all = All presets
 
 ## Miscellaneous UI controls (audition, browse, daw-*, recording, surface, synthbook, tuning)
 audition-could-not-load = Could not load { $name }

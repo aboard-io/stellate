@@ -12,6 +12,7 @@ family-lab-name-drums = Drum machine
 family-lab-pair-tone = Tone
 family-lab-pair-tone-about = Sweep the cutoff down to darken the note, then raise resonance to bring out a peak at the corner frequency.
 
+# Label for the rack sound-shaping control pair (shape and motion)
 family-lab-pair-rack-voice = Voice
 family-lab-pair-rack-voice-about = Push shape to fold or thicken the modular voice, then raise motion to let its modulators sweep while a note holds.
 

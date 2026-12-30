@@ -261,13 +261,13 @@ function moduleFace(p,w,s,action) {
         {span:9.1,legend:recallName(preset.name),read,action:true});
     });
     if (banks>1) {
-      action(x-10,1.0,'Prev presets',()=>{w.presetPage=(curBank+banks-1)%banks;w.dirty=true;},
+      action(x-10,1.0,msg('desk-wing-presets-prev'),()=>{w.presetPage=(curBank+banks-1)%banks;w.dirty=true;},
         {key:'presets.prev',legend:'Prev',span:9.1});
-      action(x+10,1.0,'Next presets',()=>{w.presetPage=(curBank+1)%banks;w.dirty=true;},
+      action(x+10,1.0,msg('desk-wing-presets-next'),()=>{w.presetPage=(curBank+1)%banks;w.dirty=true;},
         {key:'presets.next',legend:'Next',span:9.1});
     }
     if (allPresets.length) {
-      action(x,1.0,'All presets',(run,_id,e)=>{
+      action(x,1.0,msg('desk-wing-presets-all'),(run,_id,e)=>{
         const list = [];
         let lastFolder = '';
         for (const preset of allPresets) {
@@ -275,7 +275,7 @@ function moduleFace(p,w,s,action) {
           if (folder && folder!==lastFolder) {
             lastFolder = folder;
             const folderKey = 'labs-folder-'+folder;
-            list.push({head:W.S88L10n?.has?.(folderKey) ? W.S88L10n.t(folderKey) : folder});
+            list.push({head:W.S88L10n?.has?.(folderKey) ? W.S88L10n.fromKey(folderKey) : folder});
           }
           const recall = recallOf(preset);
           list.push({label:preset.name,on:isCurrent(recall),go:()=>run('insert.lab',recall)});

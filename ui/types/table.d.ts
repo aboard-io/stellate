@@ -2063,7 +2063,7 @@ interface S88PlainApi {
 
 interface S88L10nApi {
   el?(element: Element, id: string, vars?: Record<string, string | number | Date>): Element;
-  fromKey?(id: string, vars?: Record<string, string | number | Date>): string;
+  fromKey(id: string, vars?: Record<string, string | number | Date>): string;
   fromSource?(id: string, text: string): string;
   has?(id: string): boolean;
   table?<T extends object>(make: () => T): T;
