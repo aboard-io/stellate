@@ -198,6 +198,9 @@ for (const c of chunks) for (const id of [c.id, ...c.ids]) {
 }
 assert.equal(all.get('lib/songs').names[1], 'Yours');
 assert.deepEqual(all.get(ids('lib/songs')[0]).names.slice(1), ['Draft 2', 'Draft 10']);
+// Every song on the disk is on the shelf, and can be heard and opened from it.
+assert.deepEqual(json('library-index').songs, songs);
+for (const d of songs) assert.equal(browse.get('song:' + d.file.slice(0, -5))?.src?.file, d.file);
 assert.deepEqual(ids('lib/songs/@factory'), songs.map(d => 'lib/songs/song:' + d.file.slice(0, -5)));
 assert.equal(all.get('lib/sounds').names[1], 'Modeled instruments');
 assert(all.get('lib/sounds/@models').names.includes('Bowed strings'));

@@ -15,7 +15,7 @@ export function manualAnchors(page, sections) {
 export function manualLink(id, fragment) {
   // A bare #room names a library function. Presets use #room/<name>.
   if (/^(?:[a-z]+:|room\/|t\d+\.)/.test(fragment)) {
-    return 'https://3.stellate.app/#' + fragment;
+    return 'https://stellate.app/daw/#' + fragment;
   }
   return '#/' + id + '/' + fragment;
 }

@@ -16,7 +16,7 @@ const lanPreview = !window.isSecureContext && location.protocol === 'http:' &&
   /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
 /** @param {string} hash */
 function siteApp(hash) {
-  const dest = lanPreview ? new URL('https://3.stellate.app/') : new URL('daw/',location.protocol==='file:'?'https://stellate.app/':location.href);
+  const dest = lanPreview ? new URL('https://stellate.app/daw/') : new URL('daw/',location.protocol==='file:'?'https://stellate.app/':location.href);
   dest.hash=hash;
   if (S88L10n.lang()!=='en') dest.searchParams.set('lang',S88L10n.lang());
   return dest.href;
@@ -131,7 +131,7 @@ const siteReady = S88L10n.ready().then(() => {
     note.className = 'lan-note';
     note.textContent = siteText('site-lan');
     document.querySelector('.actions, .lead > div')?.after(note);
-    for (const link of all('a[href^="https://3.stellate.app/"]')) link.title = note.textContent;
+    for (const link of all('a[href^="https://stellate.app/daw/"]')) link.title = note.textContent;
   }
   const toggle = siteElement('.find-toggle',HTMLButtonElement);
   const menu = document.querySelector('.menu');

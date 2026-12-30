@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stellate has moved</title>
+<style>
+:root { color-scheme: light dark; }
+body { max-width: 34rem; margin: 18vh auto 0; padding: 0 24px; font: 18px/1.5 system-ui, sans-serif; }
+h1 { font-size: 30px; line-height: 1.2; }
+nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1px solid; border-radius: 6px; color: inherit; text-decoration: none; }
+a.go { background: #1b57c9; border-color: #1b57c9; color: #fff; }
+</style>
+<script>
+const there = 'https://stellate.app/daw/' + location.search + location.hash;
+// Songs belong to the address they were saved at. Somebody with none here goes straight on.
+const kept = async () => {
+  try {
+    if (Object.keys(localStorage).some(key => /^s88/.test(key))) return true;
+    if (!indexedDB.databases) return true;
+    return (await indexedDB.databases()).some(d => /^(s88|stellate)/.test(d.name || ''));
+  } catch { return false; }
+};
+// The studio's worker answers every address here with one kept page, this one too. It goes first.
+const alone = async () => {
+  try {
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    for (const name of await caches.keys()) if (name.startsWith('s88-')) await caches.delete(name);
+  } catch { /* no workers here */ }
+};
+const known = alone().then(kept).then(yes => { if (!yes) location.replace(there); return yes; });
+</script>
+</head>
+<body>
+<main hidden>
+<h1>Stellate is now at stellate.app</h1>
+<p>The songs you saved here are still in this browser. To take one with you, open your songs, save the song to a file, and open that file at stellate.app.</p>
+<nav><a class="go" href="https://stellate.app/daw/">Go to stellate.app</a><a href="/mine">Open my songs here</a></nav>
+</main>
+<noscript><p>Stellate is now at <a href="https://stellate.app/">stellate.app</a>.</p></noscript>
+<script>
+known.then(yes => {
+  if (!yes) return;
+  document.querySelector('.go').href = there;
+  document.querySelector('main').hidden = false;
+});
+</script>
+</body>
+</html>
