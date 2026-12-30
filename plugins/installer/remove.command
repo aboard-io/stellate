@@ -35,6 +35,7 @@ why() {
 # Fixed historical inventory. Neither names nor versions come from a
 # directory listing. Keep these even when a product leaves the catalog.
 inventory() {
+  # Begin upgrade inventory
   local -a products=(
     "stellate Stellate"
     "west-distributor West Distributor"
@@ -71,6 +72,7 @@ inventory() {
     583db0dfc769c94f 6004f1e713291fe2 63a9328fbc37cc10 718677bdbfde81c4
     9d938a70018afc85 bb95b49afed80760 fa6c35578413a0dd
   )
+  # End upgrade inventory
   local fmt dir ext item
   for fmt in clap vst3 au app; do
     [[ -z $1 || $1 == "$fmt" ]] || continue

@@ -2,7 +2,7 @@
 //   node plugins/page.mjs OUT [ID ...]       (after plugins/bake.mjs OUT: a page has the plug-in's own plugin.json in it)
 // A folder is in a file's name ("kit/parts.css" is "kit__parts.css"), and the shell serves it by its path.
 // page.js holds the product data. The remaining scripts load in the order below.
-import { splitPages } from './shared.mjs';
+import { splitPages, gridAddress } from './shared.mjs';
 import { minifySync } from 'rolldown/utils';
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(path.dirname(HERE), 'ui');
@@ -46,7 +46,13 @@ const PAGES = {
     after: ['kit/lfo-shape.js','mod-bar.js','mod-drag.js']
   }),
   west: () => ({ css: ['room.css', 'west-distributor.css'], js: ['model.js', 'kit/true-lamps.js', 'kit/sketch-paper.js', 'west-distributor-dsp.js', 'os/core/lab-store.js', 'os/core/lab-west.js', 'west-distributor.js', '@west.js'] }),
-  drone: () => ({ css: ['room.css', 'kit/kit.css', 'kit/parts.css', 'hw-controls.css', 'kit/labs.css', 'drone-machine.css'], js: [...SONG, 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/parts.js', 'kit/cube.js', 'hw-controls.js', 'scope-engine.js', 'kit/labs.js', 'drone-tunings.js', 'drone-kinds.js', 'drone-voices.js', 'os/core/lab-store.js', 'os/core/drone-player.js', 'os/core/lab-drone.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'], files: parts('drone-lab') }),
+  drone: () => ({
+    css: ['room.css', 'kit/kit.css', 'kit/parts.css', 'hw-controls.css', 'kit/labs.css', 'drone-machine.css'],
+    js: [...SONG, 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/parts.js', 'kit/cube.js',
+      'hw-controls.js', 'scope-engine.js', 'kit/labs.js', 'library.js', 'drone-tunings.js',
+      'drone-kinds.js', 'drone-voices.js', 'os/core/lab-store.js', 'os/core/drone-player.js', 'os/core/lab-drone.js',
+      'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'],
+    files: parts('drone-lab') }),
   track: () => ({ files:['samples.json','samples.wav','tables.json','tables.wav',
     ...['soprano','mezzo-soprano','contralto','tenor','baritone','bass'].map(name=>'cards/singer-'+name+'.bin')], css: ['kit/model-pictures.css'], js: [...SONG, 'os/core/defs.js', 'os/core/filter-curves.js', 'kit/instrument-specs.js', 'kit/cube.js', 'kit/model-shapes.js', 'kit/model-pictures.js', '@track.js'], after:['surface-pictures.js'] }),
   model: () => ({ css: ['kit/model-pictures.css'], js: [...SONG, 'kit/model-shapes.js', 'kit/model-pictures.js', '@model.js'] }),
@@ -99,7 +105,7 @@ function compactLab(out, id, about) {
   });
   const {sheet, ...native} = data;
   if (sheet.effects) native.effects=Object.fromEntries(Object.entries(sheet.effects).map(([type,qs])=>
-    [type,qs.filter((/** @type {PlugParam} */ q)=>type==='LOOPLAB'||Number(q.slot)<6||q.slot===8||(type==='FUZZLAB'&&q.slot===157))]));
+    [type,qs.filter((/** @type {PlugParam} */ q)=>gridAddress(type,q.slot))]));
   const dir=path.join(out,id,'host'), file=path.join(dir,'plugin.json'), text=JSON.stringify(native);
   fs.mkdirSync(dir,{recursive:true});
   if (!fs.existsSync(file) || fs.readFileSync(file,'utf8')!==text) fs.writeFileSync(file,text);

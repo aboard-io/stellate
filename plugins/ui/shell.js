@@ -27,7 +27,21 @@ const V = root.S88PluginMoves, about = root.S88Plugin, P = root.S88Plain, { h } 
 for (const f of Object.keys(root.S88PluginFiles || {})) { const was = root.fetch; root.fetch = (u, ...o) => (String(u).endsWith(f) ? Promise.resolve(new Response(root.S88PluginFiles[f])) : was.call(root, u, ...o)); }
 doc.documentElement.style.setProperty('--own', about.accent); Object.assign(P.ICONS, { play: 'M7 4l13 8-13 8z', stop: 'M6 6h12v12H6z' }); root.S88Errors = []; root.addEventListener('error', ev => root.S88Errors.push(String(ev.message))); root.addEventListener('unhandledrejection', ev => root.S88Errors.push(String(ev.reason && ev.reason.message || ev.reason)));
 /** what runs over the edge of the window, for the check (plugins/check.mm) */
-root.S88Cut = () => { const out = []; for (const e of doc.querySelectorAll('#head *, #foot *, .sets *, .md-mics *, .fx-pic, .rk-case, .dm-frame, .wd-sheet')) { const r = e.getBoundingClientRect(); if (r.width && getComputedStyle(e).position !== 'fixed' && (r.right > innerWidth + 1.5 || r.bottom > innerHeight + 1.5 || r.left < -1.5 || r.top < -1.5)) { out.push((e instanceof SVGElement ? e.className.baseVal : e.className) || e.tagName); if (out.length > 5) break; } } return out; };
+root.S88Cut = () => {
+  const out = [];
+  // The grid and detail drawers scroll inside the family viewport.
+  const faces = '.family, .family:not(:has(.route)) .strip > *, .sound-art, .route, .lab-view';
+  const edges = '#head *, #foot *, .sets *, .md-mics *, .fx-pic, .rk-case, .dm-frame, .wd-sheet';
+  for (const e of doc.querySelectorAll(edges+', '+faces)) {
+    const r=e.getBoundingClientRect();
+    if (!r.width || getComputedStyle(e).position==='fixed') continue;
+    if (r.right>innerWidth+1.5 || r.bottom>innerHeight+1.5 || r.left< -1.5 || r.top< -1.5) {
+      out.push((e instanceof SVGElement ? e.className.baseVal : e.className) || e.tagName);
+      if (out.length>5) break;
+    }
+  }
+  return out;
+};
 
 /** with no shell under it (a browser, for a look at the page) the first preset answers, and nothing sounds */
 const alone = (() => {

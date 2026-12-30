@@ -156,6 +156,7 @@ take "$base" "" "$old[@]"
 /** @param {PluginEntry[]} list @param {string} version @param {string} title @param {Record<string,Component>} pkgs */
 export function distribution(list, version, title, pkgs) {
   const lines = [], choices = [], refs = [];
+  const names = list.map(p=>p.name).join(', ');
   const data = pkgs.data;
   if (data) {
     const selected = FORMATS.map(f=>"choices['suite_"+f.id+"'].selected").join(' || ');
@@ -169,7 +170,9 @@ export function distribution(list, version, title, pkgs) {
     const label = f.name;
     const id = key.replace(/[.-]/g,'_');
     lines.push(`    <line choice="${id}"/>`);
-    choices.push(`  <choice id="${id}" title="${esc(label)}" description="${esc(f.about)}" start_selected="${f.on}"><pkg-ref id="${k.id}"/></choice>`);
+    const description=esc(f.about+' Includes '+names+'.');
+    choices.push(`  <choice id="${id}" title="${esc(label)}" description="${description}"`+
+      ` start_selected="${f.on}"><pkg-ref id="${k.id}"/></choice>`);
     refs.push(`  <pkg-ref id="${k.id}" version="${version}" installKBytes="${k.kb}">${esc(path.basename(k.file))}</pkg-ref>`);
   }
   return `<?xml version="1.0" encoding="utf-8"?>
@@ -256,11 +259,13 @@ export async function pack({ build = 'build/native', out = 'dist/plugins', only 
     const digest = sha(bank), bytes = fs.readFileSync(bank), start = bytes.indexOf(10)+1;
     const {ids,index} = JSON.parse(bytes.subarray(0,start).toString());
     if (JSON.stringify(ids)!==JSON.stringify(list.map(p=>p.id))) throw Error('Wrong products in bank');
+    const counts=JSON.parse(read(path.join(PARTS,'presets.json')));
     for (const entry of entries) {
       const [offset,length] = index[entry.id+'/plugin.json'];
       const meta = JSON.parse(inflateSync(bytes.subarray(start+offset,start+offset+length)).toString());
       if (meta.id!==entry.id || meta.name!==entry.name || meta.version!==version || !meta.presets.length)
         throw Error('Stale bank for '+entry.id);
+      if(counts[entry.id]!==meta.presets.length) throw Error('Stale installer count for '+entry.id);
       entry.presetCount = meta.presets.length;
     }
     fs.mkdirSync(path.join(work, 'parts'));
@@ -330,7 +335,7 @@ export async function pack({ build = 'build/native', out = 'dist/plugins', only 
     for (const s of ['light', 'dark']) { const two = path.join(PARTS, `art/steps-${s}.png`), a = path.join(work, 'one.png'), b = path.join(work, 'two.png'); run('sips', ['-Z', '206', two, '--out', a]); fs.copyFileSync(two, b); run('sips', ['-s', 'dpiWidth', '144', '-s', 'dpiHeight', '144', b]); run('tiffutil', ['-cathidpicheck', a, b, '-out', path.join(res, `steps-${s}.tiff`)]); }
     const whole = path.join(installer, NAME + '.pkg'); product(whole, list, NAME, res); sig.notarize(whole); sig.assess(whole);
     fs.cpSync(res, path.join(out, 'pages/all'), { recursive: true }); fs.copyFileSync(path.join(work, 'distribution.xml'), path.join(out, 'pages/all/distribution.xml'));
-    const dmg = path.join(out, NAME + '.dmg'); disk(dmg, whole, src, work, sig, rehearse); sig.notarize(dmg); sig.assess(dmg);
+    const dmg = path.join(out, NAME + '.dmg'); disk(dmg, whole, src, work, sig, rehearse, list); sig.notarize(dmg); sig.assess(dmg);
     fs.mkdirSync(path.join(out, 'icons')); for (const p of list) fs.copyFileSync(
       path.join(ROOT,'site/media/plugins',p.id+'.webp'),path.join(out,'icons',p.id+'.webp'));
     fs.copyFileSync(path.join(PARTS, 'art/top.png'), path.join(out, 'top.png'));
@@ -347,10 +352,25 @@ export function diskPositions(source) {
   return Object.fromEntries(names.map((name,i) => [name, [Math.round((i+.5)*680/names.length), 330]]));
 }
 
+// Only the upgrade hooks need the historical receipt inventory. The new
+// remover lists the contents, but removes the four suite bundles as units.
+/** @param {PluginEntry[]} list */
+export function remover(list) {
+  const code=read(path.join(PARTS,'remove.command'));
+  const start=code.indexOf('  # Begin upgrade inventory');
+  const end=code.indexOf('  # End upgrade inventory',start);
+  const main=code.indexOf('\nmine=()');
+  if(start<0 || end<=start || main<=end) throw Error('Missing upgrade inventory');
+  const names=list.map(p=>p.name).join(', ').replaceAll("'", "'\\''");
+  const intro="print -r -- 'Stellate plug-ins: "+names+"'\n";
+  return code.slice(0,start)+'  local -a products=() revisions=()'+
+    code.slice(code.indexOf('\n',end),main)+'\n'+intro+code.slice(main);
+}
+
 /** The disk image: the installer, the remover and the source under a picture of what is inside. */
 /** @param {string} file @param {string} pkg @param {string} src @param {string} work
- * @param {ReturnType<typeof signer>} sig @param {boolean} rehearse */
-function disk(file, pkg, src, work, sig, rehearse) {
+ * @param {ReturnType<typeof signer>} sig @param {boolean} rehearse @param {PluginEntry[]} list */
+function disk(file, pkg, src, work, sig, rehearse, list) {
   const rw = path.join(work, 'rw.dmg'), mount = path.join(work, NAME), art = path.join(PARTS, 'art'), first = `Install ${NAME}.pkg`, second = `Remove ${NAME}.command`; if (fs.existsSync(mount)) throw new Error(mount + ' is there already: eject it first');
   // Rehearse without mounting a volume or invoking Finder services.
   if (rehearse) fs.mkdirSync(mount);
@@ -359,7 +379,11 @@ function disk(file, pkg, src, work, sig, rehearse) {
   }
   try {
     fs.copyFileSync(path.join(path.dirname(pkg),'Licenses.txt'),path.join(mount,'Licenses.txt'));
-    fs.copyFileSync(pkg, path.join(mount, first)); fs.copyFileSync(src, path.join(mount, SOURCE)); fs.copyFileSync(path.join(PARTS, 'remove.command'), path.join(mount, second)); fs.chmodSync(path.join(mount, second), 0o755); if (sig.hard) sig.sign(path.join(mount, second));
+    fs.copyFileSync(pkg,path.join(mount,first));
+    fs.copyFileSync(src,path.join(mount,SOURCE));
+    const remove=path.join(mount,second);
+    fs.writeFileSync(remove,remover(list),{mode:0o755});
+    if (sig.hard) sig.sign(remove);
     if (!rehearse) {
       const back = path.join(mount, '.background'); fs.mkdirSync(back); const pic = path.join(back, 'disk.tiff'), a = path.join(work, 'd1.png'), b = path.join(work, 'd2.png'); fs.copyFileSync(path.join(art, 'disk.png'), a); fs.copyFileSync(path.join(art, 'disk@2x.png'), b); run('sips', ['-s', 'dpiWidth', '144', '-s', 'dpiHeight', '144', b]); run('tiffutil', ['-cathidpicheck', a, b, '-out', pic]);
       setIcon(path.join(mount, first), path.join(art, 'package.png')); setIcon(mount, path.join(art, 'package.png'));

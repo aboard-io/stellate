@@ -5,6 +5,7 @@
 //                                          OUT/ID/settings.txt (every setting it has, and what each parameter covers: the test's)
 // A parameter: { id, since (plugins/param-ids.json), name, short, group, unit, min, max, curve, names?, sets }: plugins/ui/moves.js says what each is.
 import {cabinet as bindCabinet} from './cabinet.mjs';
+import {gridAddress} from './shared.mjs';
 import {response} from './response.mjs';
 import {mainControls,family,destinations,specialize} from './families.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
@@ -213,6 +214,14 @@ const KINDS = {
         const knobs=HS.panelParams(doc,0).sort((a,b)=>a.slot-b.slot)
           .map(p=>({...p,label:NAMES[p.label] || p.label}));
         const song=V.played(HS,O,doc);
+        // The whole-instrument design installs the same dial defaults on
+        // both racks. Give Orbit its faster rotation on the assigned dial.
+        if(id==='west-distributor-orbit') {
+          for(const rack of [doc,song]) {
+            const dials=Reflect.get(rack.tracks[0].patch,'rack');
+            dials[0]=42;
+          }
+        }
         if(original) {
           bindCabinet(original,song,candidates.map((p,slot)=>({...p,slot})));
           Reflect.set(doc.tracks[0].patch,'rack',Reflect.get(song.tracks[0].patch,'rack'));
@@ -343,8 +352,27 @@ const KINDS = {
           throw Error('Missing insert chain');
         return song.tracks[0].inserts;
       }
+      const outputTrim=new Map([
+        ['Limit · Pumping compressor',-11],['Limit · More attack',-7],
+        ['Fuzz · Edge amp',-8],['Fuzz · Crunch amp',-11]
+      ]);
       /** @param {string} name @param {string} group @param {PlugInsert[]} inserts */
       function add(name,group,inserts) {
+        // These library entries used a zero-width stereo field.
+        const mod=inserts[0];
+        if(mod && name==='Mod · Quick autopan') mod.p[2]=80;
+        if(mod && name==='Mod · Extra wide') {
+          mod.p[2]=100;
+          mod.p[8]=80;
+        }
+        // Leave headroom for the compressor transients and driven amps.
+        const trim=outputTrim.get(name);
+        if(trim!=null) {
+          const x=inserts[0];
+          const output=x && effects[x.type]?.find(q=>q.name==='Output');
+          if(!x || output?.slot==null) throw Error(name+' has no output trim');
+          x.p[output.slot]=100*(trim-output.min)/(output.max-output.min);
+        }
         const song={bpm:120,key:0,scale:'MAJOR',tracks:[{mode:4,inserts:inserts.map((x,slotId)=>({...x,slotId}))}]};
         /** @type {PlugMapping} */
         const map={};
@@ -364,7 +392,9 @@ const KINDS = {
       for(const type of ['LIMIT','FILTER','FUZZ','FREQ','DELAY','VERB','MOD','PITCH','BEAT','LOOP']) {
         const part=KINDS.effect({...e,insert:type+'LAB'});
         if(part instanceof Promise) throw Error(type);
-        effects[type+'LAB']=part.params.filter(q=>q.slot!=null && q.slot>=0);
+        const detail=part.params.filter(q=>q.slot!=null && q.slot>=0);
+        shorts(detail);
+        effects[type+'LAB']=detail;
         for(const {name,line} of part.presets)
           add(nice(type)+' · '+name,nice(type)+' Lab',slots(line.song));
       }
@@ -381,7 +411,15 @@ const KINDS = {
       chain('Shuffled spring',['Delay · Shuffled echo','Verb · Dub spring']);
       chain('Close drum room',['Verb · Small room','Limit · Level a line']);
       chain('Tape and plate',['Delay · Skipping tape echo','Verb · Shared plate','Limit · Level a line']);
-      return {params,groups,labels,keyed:true,sheet:{effects},all:params.map(p=>p.key),presets:bank(params,songs)};
+      // Settings compares the first program's display with the host.
+      const first=slots(songs[0]?.song || {});
+      const display=params.map(q=>{
+        const slot=first[Number(q.sets[0]?.path[3])];
+        if(!slot || !gridAddress(slot.type,q.slot)) return q;
+        return effects[slot.type]?.find(d=>d.slot===q.slot) || q;
+      });
+      return {params,display,groups,labels,keyed:true,sheet:{effects},
+        all:params.map(p=>p.key),presets:bank(params,songs)};
     }
 
     // Use the same preset expander as the board, including the Loop palettes
@@ -619,6 +657,17 @@ await picker.ready();
 const shelf=new Map();
 /** @type {{name:string,patch:BakePatch,group:string,ref:string}[]} */
 const extra=[];
+// Several kit pads intentionally share the same recorded take. Tune
+// those one-shots to the character of each kit when played on their own.
+const kitTuning=new Map([
+  ['room',-12],['power',18],['elec',30],['boom',-36],
+  ['jazz',9],['brush',-21],['orch',-6]
+]);
+/** @type {{name:string,cat:string,offset:number}[]} */
+const samples=JSON.parse(fs.readFileSync(path.join(UI,'samples.json'),'utf8'));
+const sharedHits=new Set(samples.filter(s=>s.cat==='DRUM' &&
+  samples.some(other=>other!==s && other.offset===s.offset)).map(s=>s.name));
+
 for(const [index,section] of picker.families().entries()) for(const kind of section.kinds) for(const entry of kind.entries) {
   const group=section.name+' / '+kind.name;
   const info={group,picture:entry.picture,icon:symbolFor(index,entry),color:section.color,words:entry.words.join(' ')};
@@ -631,6 +680,18 @@ for(const [index,section] of picker.families().entries()) for(const kind of sect
     if(res===false) throw Error('Cannot compile '+ref);
     const patch=clone(M.song.tracks[0].patch);
     if(!family(patch)) throw Error('No instrument family for '+ref);
+    const op=patch.ops?.[0];
+    if(op && ref.startsWith('recordings:') && sharedHits.has(Reflect.get(op,'sample'))) {
+      const family=ref.slice('recordings:'.length).split('-')[0];
+      const fine=kitTuning.get(family||'');
+      if(fine!=null) Object.assign(op,{fine});
+    }
+    // These General MIDI programs start from the library's neutral models.
+    const instrument=Reflect.get(patch,'instrument');
+    if(ref==='gm:marimba') Object.assign(instrument.controls,{mallet:86,strike:55});
+    if(ref==='gm:jazz-guitar') Object.assign(instrument.controls,{pick:38,coil:32});
+    if(ref==='gm:drums') Object.assign(instrument.controls,{skinspitch:57,metallevel:44});
+    if(ref==='recordings:synth-bass') Object.assign(patch,{filter:1,cut:78});
     extra.push({name:item.name,patch,group,ref});
   }
 }
@@ -650,7 +711,9 @@ for (const e of catalog.plugins) {
     return {group:b.groups?.[i]||e.name};
   });
   const meta = JSON.stringify({ ...about,info, version: catalog.version, groups:b.groups, labels:b.labels?.map(row=>row.map(k=>labelsEn.get(k)||k)), ...(b.sheet && { sheet: b.sheet, keyed:b.keyed }), ...(b.root == null ? {} : { root: b.root }), ...(b.ids ? { ids: b.ids } : {}), params: b.params, presets: b.presets.map(p => p.name) }), lines = b.presets.map(p => JSON.stringify(p.line)).join('\n') + '\n';
-  const tell = JSON.stringify({ kind: e.kind, all: b.all, covers: Object.fromEntries(b.params.map(p => [p.name, covers(p)])), reads: b.params.map(p => [0, .25, .5, .8, 1].map(x => V.text(p, x))) }); // (for tests/plugin-settings.test.mjs and plugins/settings-check.cpp: not built in)
+  const reads=(b.display || b.params).map(q=>[0,.25,.5,.8,1].map(x=>V.text(q,x)));
+  const tell=JSON.stringify({kind:e.kind,all:b.all,reads,
+    covers:Object.fromEntries(b.params.map(p=>[p.name,covers(p)]))});
   const index=JSON.stringify({id:e.id,name:e.name,kind:e.kind,version:catalog.version,presets:b.presets.map(p=>p.name)});
   for (const [f, t] of /** @type {const} */ ([['index.json',index],['plugin.json', meta], ['bank.txt', lines], ['settings.txt', tell]])) { const to = path.join(dir, f); if (!fs.existsSync(to) || fs.readFileSync(to, 'utf8') !== t) fs.writeFileSync(to, t); }
   console.log(e.id.padEnd(18), String(b.params.length).padStart(3), 'knobs', String(b.presets.length).padStart(3), 'presets', String(Math.round(lines.length / 1024)).padStart(5), 'KB');

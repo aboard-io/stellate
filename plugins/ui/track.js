@@ -251,7 +251,12 @@ function opened() {
   }
   if(tr.mode===3) picture.replaceChildren(...(tr.kit || []).map((pad,i)=>{
     const b=h('button',{type:'button'},pad.name || String(i+1));
-    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);pg.note(36+i,100);};
+    b.onpointerdown=e=>{
+      if(e.button) return;
+      if(e.isTrusted) b.setPointerCapture(e.pointerId);
+      const r=b.getBoundingClientRect();
+      pg.note(36+i,e.clientY-r.top<r.height/3?124:100);
+    };
     b.onlostpointercapture=()=>pg.note(36+i,0);
     b.onkeydown=e=>{if(!e.repeat && [' ','Enter'].includes(e.key)) pg.note(36+i,100);};
     b.onkeyup=()=>pg.note(36+i,0);

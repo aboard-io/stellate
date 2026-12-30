@@ -47,10 +47,17 @@ int main(int argc,char** argv) {
     const auto on = [](int k, int v) { return juce::MidiMessage::noteOn(1, k, juce::uint8(v)); };
     const auto off = [](int k) { return juce::MidiMessage::noteOff(1, k); };
     const bool west = product().west(), effect = product().effect();
+    const bool clock = product().id == "clockwork";
     std::cout << product().name << std::endl;
     { // prepared for 128, given anything
         juce::MidiBuffer tune; for (int k = 0; k < 6; ++k) { tune.addEvent(on(48 + k, 100), 500 + 7000 * k); tune.addEvent(off(48 + k), 5500 + 7000 * k); }
-        auto a = made(128), b = made(128), c = made(128); const Sound even = play(*a, 48000, { 128 }, tune), shorter = play(*b, 48000, { 128, 100, 1, 37 }, tune), odd = play(*c, 48000, { 128, 1024, 8192, 1, 37, 2000 }, tune);
+        auto a = made(128), b = made(128), c = made(128);
+#ifdef S88_CORE_CHECK
+        a->running = b->running = c->running = clock;
+#endif
+        const Sound even = play(*a, 48000, { 128 }, tune);
+        const Sound shorter = play(*b, 48000, { 128, 100, 1, 37 }, tune);
+        const Sound odd = play(*c, 48000, { 128, 1024, 8192, 1, 37, 2000 }, tune);
         const double own = apart(even, shorter), d = apart(even, odd); std::cout << "  blocks up to 8192 when told 128: " << d * 100 << "% apart (" << own * 100 << "% in short ones of any length), " << 20 * std::log10(level(even)) << " dB" << std::endl;
         if (d > std::max(.001, own * 1.5) || level(even) < .001) wrong("a long block is not what short ones are"); // (some engines steer their slow parts once a block)
     }
@@ -61,13 +68,23 @@ int main(int argc,char** argv) {
         play(*p, 512, { 512 }, m); play(*p, 48000 * 8, { 512 }); const double v = level(play(*p, 9600, { 512 })); if (v > .0005) wrong("after 6000 events it still sounds, " + juce::String(v, 5));
     }
     { // a preset, and another, asked for from the audio's thread: the last one wins, and a parameter moved after it stays
-        auto p = made(512), fresh = made(512); const int n = p->getNumPrograms(); auto* k = p->params[0];
+        auto p = made(512), fresh = made(512); const int n = p->getNumPrograms();
+        // A Loop palette preserves the deck transport and mix. Wear follows the preset.
+        const int index = product().id == "loop-lab" ? 5 : 0;
+        auto* k = p->params[index];
         elsewhere([&] { p->setCurrentProgram(n - 1); p->setCurrentProgram(0); }); pump(100);
         if (p->getCurrentProgram() != 0 || p->program.load() != 0) wrong("the preset asked for last is not the one it has"); for (size_t i = 0; i < p->params.size(); ++i) if (p->params[i]->get() != fresh->params[i]->get()) wrong("back at the first preset, " + p->params[i]->getName(40) + " is another's");
         const float to = k->get() > .5f ? .25f : .75f; elsewhere([&] { p->setCurrentProgram(1); k->setValueNotifyingHost(to); }); pump(100);
         if (p->program.load() != 1 || std::fabs(k->get() - to) > .001f) wrong("a parameter moved after a preset is put back by it");
-        auto q = made(512); q->setCurrentProgram(1); q->params[0]->setValueNotifyingHost(to); pump(100); if (p->songText() != q->songText()) wrong("and the song does not have it");
-        elsewhere([&] { k->setValueNotifyingHost(to); p->setCurrentProgram(0); }); state(*p); if (p->program.load() != 0) wrong("the state saved is not of the preset asked for"); if (k->get() != fresh->params[0]->get()) wrong("a parameter moved before a preset stays after it");
+        auto q = made(512);
+        q->setCurrentProgram(1);
+        q->params[index]->setValueNotifyingHost(to);
+        pump(100);
+        if (p->songText() != q->songText()) wrong("and the song does not have it");
+        elsewhere([&] { k->setValueNotifyingHost(to); p->setCurrentProgram(0); });
+        state(*p);
+        if (p->program.load() != 0) wrong("the state saved is not of the preset asked for");
+        if (k->get() != fresh->params[index]->get()) wrong("a parameter moved before a preset stays after it");
         elsewhere([&] { p->setCurrentProgram(1); }); juce::MemoryBlock s; fresh->getStateInformation(s); p->setStateInformation(s.getData(), int(s.getSize())); pump(100); if (p->program.load() != 0) wrong("a preset asked for before a state was put back comes after it");
     }
     { // a wrapper passes on a value only when the parameter has another (as JUCE's do). After a preset that is still to come, that is the preset's
@@ -95,14 +112,45 @@ int main(int argc,char** argv) {
             t.join(); p->removeListener(&slow); if (took > 200) wrong(juce::String(knob ? "a knob" : "a preset") + " holds up the audio thread for " + juce::String(took.load(), 0) + " ms");
         }
     }
-    if (!effect) { // notes in a block of no samples, and notes let go
+#ifdef S88_CORE_CHECK
+    if (clock) {
+        auto p = made(512);
+        Sound none(2, 0);
+        juce::MidiBuffer m;
+        for (int i = 0; i < 2; ++i) {
+            p->running = true;
+            p->processBlock(none, m);
+            if (level(play(*p, 48000, {512})) < .001) wrong("a transport start was lost");
+            p->running = false;
+            p->processBlock(none, m);
+            play(*p, 48000 * 8, {512});
+            if (level(play(*p, 9600, {512})) > .0005) wrong("the clock still sounds after stop");
+        }
+    }
+#endif
+    if (!effect && !clock) { // notes in a block of no samples, and notes let go
         auto p = made(512); juce::MidiBuffer m; Sound none(2, 0); m.addEvent(on(60, 100), 0); p->processBlock(none, m); const double a = level(play(*p, 24000, { 512 })); if (a < .001) wrong("a note in a block of no samples is lost");
         m.clear(); m.addEvent(west ? juce::MidiMessage::allNotesOff(1) : off(60), 0); p->processBlock(none, m); play(*p, 48000 * 8, { 512 }); if (const double v = level(play(*p, 9600, { 512 })); v > .0005) wrong("a note let go in a block of no samples still sounds, " + juce::String(v, 5));
         m.clear(); for (int i = 0; i < 3000; ++i) m.addEvent(on(40 + i % 24, 90), 0); for (int i = 0; i < 24; ++i) m.addEvent(off(40 + i), 0); if (west) m.addEvent(juce::MidiMessage::allNotesOff(1), 0); p->processBlock(none, m); play(*p, 48000 * 8, { 512 }); if (const double v = level(play(*p, 9600, { 512 })); v > .0005) wrong("after 3000 notes in a block of no samples it still sounds, " + juce::String(v, 5));
     }
-    if (!effect && !west) { // the page plays while the host does not: every key it let go is let go
+    if (!effect && !west && !clock) { // the page plays while the host does not: every key it let go is let go
         auto p = made(512); for (int k = 48; k < 60; ++k) for (int i = 0; i < 2; ++i) p->note(k, 100); for (int i = 0; i < 600; ++i) { p->note(40, 100); p->note(40, 0); } for (int k = 48; k < 60; ++k) for (int i = 0; i < 2; ++i) p->note(k, 0); const double a = level(play(*p, 24000, { 512 })); pump(100); play(*p, 48000 * 8, { 512 }); const double v = level(play(*p, 9600, { 512 })); if (a < .001 || v > .0005) wrong("a key the page let go while the queue was full still sounds, " + juce::String(v, 5));
     }
+#ifdef S88_CORE_CHECK
+    if (effect) {
+        auto p = made(512);
+        const int seen = p->changes.load();
+        const auto edit = Json::parse(R"([[["tracks",0,"inserts",0,"rows"],["100_ . 20/ 80?60"]]])");
+        p->pick(1);
+        const auto was = state(*p);
+        if (p->change(seen, edit, {}, {}) || state(*p) != was) wrong("a stale insert edit landed");
+        p->turn(seen, 0, .11f);
+        if (state(*p) != was) wrong("a stale insert turn landed");
+        if (!p->change(p->changes.load(), edit, {}, {}) ||
+            Lab::insert(Json::parse(p->songText()))["rows"].dump() != edit[0][1].dump())
+            wrong("an insert edit is not kept whole");
+    } else
+#endif
     if (!west) { // the page: what it did to a preset that is gone is left out, sound and drawing together
         auto p = made(512); const int seen = p->changes.load(); const Json e = Json::parse("[[[\"tracks\",0,\"midiCh\"],3]]");
         p->pick(1); const juce::String was = state(*p); if (p->change(seen, e, {}, "{\"mine\":1}") || state(*p) != was) wrong("an edit of the preset before is put into this one");
