@@ -1,5 +1,5 @@
 // node tests/synth-look.test.mjs --pictures && node tests/synth-look-shots.mjs
-import { chromium } from 'playwright';
+import { chromium } from 'playwright-core';
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 const {PNG}=createRequire(import.meta.url)('playwright-core/lib/utilsBundle');

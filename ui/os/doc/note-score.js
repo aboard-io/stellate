@@ -429,7 +429,7 @@ X.toSong = (score, o) => {
       }));
     }
     if (scoreSrc.playOrder?.length && (scMeta.repeats?.length || scMeta.jumps?.length)) {
-      const wN = scoreSrc.writtenBars?.length || (scoreSrc.playOrder.reduce((a, b) => Math.max(a, b), 0) + 1);
+      const wN = scoreSrc.writtenBars?.length || (scoreSrc.playOrder.reduce((/** @type {number} */ a, /** @type {number} */ b) => Math.max(a, b), 0) + 1);
       scMeta.playMap = X.resolveRepeats(wN, scMeta.repeats || [], scMeta.jumps || []);
     }
     if (Object.keys(scMeta).length) song.score = scMeta;
@@ -439,13 +439,14 @@ X.toSong = (score, o) => {
   const Q = root.S88SendsToBuses || require('./sends-to-buses.js'), hall = (into.buses || []).findIndex((/** @type {any} */ b) => Q.kindOf(b) === 'space');
   for (const t of tracks) if ('sends' in t) t.sends = Q.sent(t.sends, [-1, -1, hall], (into.buses || []).length);
   const song = clone(into), added = root.S88SongSpl.build({ name: 'x', buses: [], tracks }).tracks, T0 = song.tracks.length, free = () => { let n = song.scenes.length + 1; while (song.scenes.some((/** @type {any} */ x) => x.id === 's' + n)) ++n; return 's' + n; }, taken = new Map(), old = song.sections, sections = /** @type {any[]} */ ([]);
-  for (const t of added) if (t.playsInto >= 0) t.playsInto += T0;
+  for (const t of added) if (t.playsInto != null && t.playsInto >= 0) t.playsInto += T0;
   song.scenes.forEach((/** @type {any} */ x) => { x.pats = Array.from({ length: T0 }, (_, t) => x.pats[t] ?? -1).concat(added.map(() => -1)); });
   const fresh = new Set(song.scenes.map((/** @type {any} */ x) => x.id));
   win.forEach((w, k) => {
-    const from = w.k >= 0 ? old[w.k] : null, base = from ? from.scene : '', id = base + '/' + grid[k].join(); let to = taken.get(id);
-    if (!to) { if (from && fresh.has(base)) { to = base; fresh.delete(base); song.scenes.find((/** @type {any} */ x) => x.id === base).pats.splice(T0, added.length, ...grid[k]); }
-      else { to = free(); const src = from ? clone(song.scenes.find((/** @type {any} */ x) => x.id === base)) : { name: w.name, color: COLORS[song.scenes.length % 8], pats: Array(T0).fill(-1), ...(song.progs && song.progs[0] ? { prog: song.progs[0].id } : {}) }; song.scenes.push({ ...src, id: to, pats: src.pats.slice(0, T0).concat(grid[k]) }); }
+    const row = grid[k] || [];
+    const from = w.k >= 0 ? old[w.k] : null, base = from ? from.scene : '', id = base + '/' + row.join(); let to = taken.get(id);
+    if (!to) { if (from && fresh.has(base)) { to = base; fresh.delete(base); song.scenes.find((/** @type {any} */ x) => x.id === base).pats.splice(T0, added.length, ...row); }
+      else { to = free(); const src = from ? clone(song.scenes.find((/** @type {any} */ x) => x.id === base)) : { name: w.name, color: COLORS[song.scenes.length % 8], pats: Array(T0).fill(-1), ...(song.progs && song.progs[0] ? { prog: song.progs[0].id } : {}) }; song.scenes.push({ ...src, id: to, pats: src.pats.slice(0, T0).concat(row) }); }
       taken.set(id, to); }
     sections.push({ ...from, scene: to, bars: (w.b - w.a) / 16, repeat: 1 });
   });
@@ -611,6 +612,7 @@ X.timeline = (song,heard=undefined,grown=root.S88SubTypes?.bySection(song)) => {
   }
   const H=root.S88Heard, L=root.S88Lock || require('./lock.js');
   const spans=heard ?? H?.table(song);
+  /** @param {number} a @param {number} b @param {number} len */
   function harmony(a,b,len) {
     if (!spans) return true;
     for (let i=0;i<len;) {

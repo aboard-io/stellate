@@ -15,11 +15,11 @@ const Doc = window.S88Doc = /** @type {S88DocApi} */ ({});
 const LIMIT = 200;
 /** the song as the store last left it: M.song is another one only when somebody has put it there (Doc.sync)
  * @type {Song | null} */ let known = null;
-/** all the way down, as far as it is not frozen already @param {any} x */
+/** all the way down, as far as it is not frozen already @param {unknown} x */
 const freeze = x => {
   if (!x || typeof x !== 'object' || Object.isFrozen(x)) return;
   Object.freeze(x);
-  for (const k in x) freeze(x[k]);
+  for (const k of Object.keys(x)) freeze(Reflect.get(x, k));
 };
 const regionLists = new WeakSet();
 /** SONG is the song now @param {Song} song */
@@ -34,7 +34,7 @@ const put = song => {
       regionLists.add(rows);
     }
   }
-  if (/** @type {any} */ (window).S88_FROZEN) freeze(song);
+  if (window.S88_FROZEN) freeze(song);
   M.song = known = song;
 };
 // A patch edit can pass back the document's own immutable list. Only lists
@@ -98,61 +98,107 @@ const changed = (why, ops = [], recorded = ops, more = {}) => {
 /** @type {Who[]} */ let whos = [];
 let numbers = 0;
 /** the song they were last told of @type {Song | null} */ let named = null;
-/** what was taken away, as text, and who it was @type {{ text: string, who: any }[]} */ let takenAway = [];
-/** a track or a pattern as text (which pattern plays is no part of it) @param {any} x */
+/** what was taken away, as text, and who it was @type {{ text: string, who: Who | number }[]} */ let takenAway = [];
+/** a track or a pattern as text (which pattern plays is no part of it) @param {unknown} x */
 const textOf = x => JSON.stringify(x, (k, v) => k === 'cur' ? undefined : v);
 /** the numbers of LIST, which was OLD, and had the numbers HAD. SAME: a thing that is another one now, in the place of one
- * @param {any[]} list @param {any[]} old @param {any[]} had @param {(item: any, was: any, who: any) => any} same @param {(item: any) => any} fresh */
-function rename(list, old, had, same, fresh) {
-  const texts = list.map(textOf), free = old.map((x, i) => ({ text: textOf(x), i })), out = /** @type {any[]} */ ([]);
+ * @template T @template {Who | number} W
+ * @param {readonly T[]} list @param {readonly T[]} old @param {readonly W[]} had
+ * @param {(item: T, was: T, who: W) => W} same @param {(item: T) => W} fresh @param {(w: Who | number) => w is W} isWho @returns {W[]} */
+function rename(list, old, had, same, fresh, isWho) {
+  const texts = list.map(textOf), free = old.map((x, i) => ({ text: textOf(x), i }));
+  /** @type {(W | undefined)[]} */
+  const out = Array(list.length);
   texts.forEach((text, i) => {
     let k = free.findIndex(f => f.text === text && f.i === i);
     if (k < 0) k = free.findIndex(f => f.text === text);
-    if (k >= 0) out[i] = had[free.splice(k, 1)[0].i];
+    if (k >= 0) {
+      const hit = free.splice(k, 1)[0];
+      if (hit !== undefined) out[i] = had[hit.i];
+    }
   });
+  /** @type {W[]} */
+  const done = [];
   for (let i = 0; i < list.length; ++i) {
-    if (out[i] !== undefined) continue;
-    const back = takenAway.findIndex(q => q.text === texts[i]), k = list.length === old.length ? free.findIndex(f => f.i === i) : -1;
-    if (back >= 0) out[i] = takenAway.splice(back, 1)[0].who;
-    else if (k >= 0) out[i] = same(list[i], old[i], had[free.splice(k, 1)[0].i]);
-    else out[i] = fresh(list[i]);
+    const existing = out[i];
+    if (existing !== undefined) { done.push(existing); continue; }
+    const item = list[i];
+    if (item === undefined) continue;
+    const back = takenAway.findIndex(q => q.text === texts[i] && isWho(q.who));
+    const k = list.length === old.length ? free.findIndex(f => f.i === i) : -1;
+    if (back >= 0) {
+      const hit = takenAway.splice(back, 1)[0];
+      done.push(hit && isWho(hit.who) ? hit.who : fresh(item));
+    } else if (k >= 0) {
+      const hit = free.splice(k, 1)[0];
+      const was = hit !== undefined ? old[hit.i] : undefined;
+      const prev = hit !== undefined ? had[hit.i] : undefined;
+      done.push(was !== undefined && prev !== undefined ? same(item, was, prev) : fresh(item));
+    } else {
+      done.push(fresh(item));
+    }
   }
-  for (const f of free) takenAway.unshift({ text: f.text, who: had[f.i] });
+  for (const f of free) {
+    const prev = had[f.i];
+    if (prev !== undefined) takenAway.unshift({ text: f.text, who: prev });
+  }
   takenAway.length = Math.min(takenAway.length, 60);
-  return out;
+  return done;
 }
 const number = () => ++numbers;
-/** @param {any} t @returns {Who} */
+/** @param {Who | number} w @returns {w is number} */
+const isNumberWho = w => typeof w === 'number';
+/** @param {Who | number} w @returns {w is Who} */
+const isTrackWho = w => typeof w === 'object' && w !== null;
+/** @param {Track | undefined} t @returns {Who} */
 const newcomer = t => ({ id: number(), patterns: (t?.patterns || []).map(number) });
-/** @param {any} t @param {any} was @param {Who} who @returns {Who} */
-const changedTrack = (t, was, who) => ({ id: who.id, patterns: rename(t?.patterns || [], was?.patterns || [], who.patterns, (_, __, n) => n, number) });
+/** @param {Track} t @param {Track} was @param {Who} who @returns {Who} */
+const changedTrack = (t, was, who) => ({ id: who.id, patterns: rename(t?.patterns || [], was?.patterns || [], who.patterns, (_, __, n) => n, number, isNumberWho) });
 /** OPS have been done to the song @param {string} why @param {Op[]} ops */
 function called(why, ops) {
-  /** @type {any} */ let s = named;
+  const prev = named;
   named = M.song;
-  if (!s || why === 'load' || ops.some(whole)) { whos = (M.song?.tracks || []).map(newcomer); takenAway = []; return; }
+  if (!prev || why === 'load' || ops.some(whole)) { whos = (M.song?.tracks || []).map(newcomer); takenAway = []; return; }
+  /** @type {Song} */ let s = prev;
   /** is it a list of tracks, or of patterns, or a whole track? @param {Path} path */
   const list = path => path[0] === 'tracks' && (path.length < 3 || path.length === 3 && path[2] === 'patterns');
   if (!ops.some(op => list(op.path))) return;
   whos = whos.slice();
   try { for (const op of ops) {
     const { path } = op, t = Number(path[1]);
-    /** @type {any} */ const now = O.apply(s, op);
+    /** @type {Song} */ const now = O.apply(s, op);
     if (!list(path)) { s = now; continue; }
-    if (path.length === 2) whos[t] = whos[t] ? changedTrack(now.tracks[t], s.tracks[t], whos[t]) : newcomer(now.tracks[t]);
-    else {
-      const patterns = path.length === 3, was = O.get(s, path) || [], is = O.get(now, path) || [], had = /** @type {any[]} */ (patterns ? whos[t].patterns : whos);
-      const same = patterns ? (/** @type {any} */ _, /** @type {any} */ __, /** @type {any} */ n) => n : changedTrack, fresh = /** @type {(x: any) => any} */ (patterns ? number : newcomer);
+    if (path.length === 2) {
+      const nextTrack = now.tracks[t], prevTrack = s.tracks[t], prevWho = whos[t];
+      whos[t] = prevWho && nextTrack && prevTrack ? changedTrack(nextTrack, prevTrack, prevWho) : newcomer(nextTrack);
+    } else if (path.length === 3) {
+      const prevWho = whos[t];
+      const wasRaw = O.get(s, path), isRaw = O.get(now, path);
+      /** @type {Pattern[]} */ const was = Array.isArray(wasRaw) ? wasRaw : [];
+      /** @type {Pattern[]} */ const is = Array.isArray(isRaw) ? isRaw : [];
+      if (prevWho) {
+        const had = prevWho.patterns;
+        let next = had.slice();
+        if (op.op === 'move') next.splice(op.to, 0, ...next.splice(op.at, op.n));
+        else if (op.op === 'splice') next.splice(op.at, op.n || 0, ...rename(op.items || [], was.slice(op.at, op.at + (op.n || 0)), had.slice(op.at, op.at + (op.n || 0)), (_, __, n) => n, number, isNumberWho));
+        else next = rename(is, was, had, (_, __, n) => n, number, isNumberWho);
+        whos[t] = { id: prevWho.id, patterns: next };
+      }
+    } else {
+      const wasRaw = O.get(s, path), isRaw = O.get(now, path);
+      /** @type {Track[]} */ const was = Array.isArray(wasRaw) ? wasRaw : [];
+      /** @type {Track[]} */ const is = Array.isArray(isRaw) ? isRaw : [];
+      const had = whos;
       let next = had.slice();
       if (op.op === 'move') next.splice(op.to, 0, ...next.splice(op.at, op.n));
-      else if (op.op === 'splice') next.splice(op.at, op.n || 0, ...rename(op.items || [], was.slice(op.at, op.at + (op.n || 0)), had.slice(op.at, op.at + (op.n || 0)), same, fresh));
-      else next = rename(is, was, had, same, fresh);
-      if (patterns) whos[t] = { id: whos[t].id, patterns: next }; else whos = next;
+      else if (op.op === 'splice') next.splice(op.at, op.n || 0, ...rename(op.items || [], was.slice(op.at, op.at + (op.n || 0)), had.slice(op.at, op.at + (op.n || 0)), changedTrack, newcomer, isTrackWho));
+      else next = rename(is, was, had, changedTrack, newcomer, isTrackWho);
+      whos = next;
     }
     s = now;
   } } catch (e) { (window.S88Faults || console).error('', e); whos = []; }
   const { tracks } = M.song;
-  if (whos.length !== tracks.length || tracks.some((x, i) => x.patterns.length !== whos[i].patterns.length)) whos = tracks.map(newcomer);
+  if (whos.length !== tracks.length || tracks.some((x, i) => x.patterns.length !== whos[i]?.patterns.length)) whos = tracks.map(newcomer);
 }
 /** (never written in: a change makes another list) */
 Doc.whos = () => whos;
@@ -204,13 +250,14 @@ Doc.load = (song, o = {}) => {
   let s;
   try { s = S.migrate(song); }
   catch (e) {
-    const why = /** @type {Error} */ (e).message;
+    const why = e instanceof Error ? e.message : String(e);
     Doc.errors.push(why);
     Doc.onRefused?.(why);
     return false;
   }
   // Reject an unknown processor before replacing the song or clearing undo.
-  const unsupported = /** @type {string[]} */ ([]);
+  /** @type {string[]} */
+  const unsupported = [];
   S.forEachInsertChain(s, (path, list) => {
     if (!Array.isArray(list)) {
       unsupported.push(path.join('.') + ': expected an insert chain');
@@ -246,14 +293,15 @@ Doc.ensure = () => { if (!known && M.song) put(S.migrate(M.song)); };
  *  would stay in the song. OPS are put right where they are, and what undoes them is returned
  *  @param {Song} was the song before them @param {Op[]} ops @param {Op[]} inv @returns {Op[]} */
 function ownStep(was, ops, inv) {
-  const mine = Doc.atRest?.(was);
-  if (!mine || mine === was) return inv;
+  const atRest = Doc.atRest;
+  const mine = atRest?.(was);
+  if (!mine || mine === was || !atRest) return inv;
   let now = was;
   for (const op of ops) {
     const next = O.apply(now, op);
     if (op.op === 'set' && op.path.length && op.value && typeof op.value === 'object') {
       // (what this edit itself changed is the person's, wherever it is)
-      const own = O.get(/** @type {NonNullable<typeof Doc.atRest>} */ (Doc.atRest)(next, true), op.path), done = O.diff(O.get(now, op.path), op.value);
+      const own = O.get(atRest(next, true), op.path), done = O.diff(O.get(now, op.path), op.value);
       if (own !== undefined) op.value = O.applyAll(copyValue(own), O.clone(done));
     }
     now = next;
@@ -277,12 +325,13 @@ Doc.dispatch = (ops, o = {}) => {
   else if (look && o.source === 'remote') return without(() => Doc.dispatch(ops, o));
   let d = M.song;
   // (OPS are the ones given, which a rule may know. MINE are the store's own)
-  const mine = /** @type {Op[]} */ ([]);
+  /** @type {Op[]} */
+  const mine = [];
   for (const op of ops) {
     /** @type {string[]} */ const errs = S.checkOp(d, op);
     if (errs.length) return refuse(o, op, errs);
     const own = copyOp(op);
-    try { d = O.apply(d, own); } catch (e) { return refuse(o, op, [/** @type {Error} */ (e).message]); }
+    try { d = O.apply(d, own); } catch (e) { return refuse(o, op, [e instanceof Error ? e.message : String(e)]); }
     mine.push(own);
   }
   if (o.source !== 'engine') for (const f of Doc.rules) {
@@ -298,9 +347,10 @@ Doc.dispatch = (ops, o = {}) => {
   // (what was wrong before is not this edit's)
   let wrong = S.holds(d);
   if (wrong.length) { const before = new Set(S.holds(M.song)); wrong = wrong.filter(e => !before.has(e)); }
-  if (wrong.length) return refuse(o, ops[0], wrong);
+  const firstOp = ops[0];
+  if (wrong.length && firstOp) return refuse(o, firstOp, wrong);
   // (a turn that goes on after something was recorded is still one step: apart, below)
-  if (o.merge && o.history !== false && !look) { const on = last(false); if (on >= 0 && on < history.length - 1 && history[on].merge === o.merge) apart(on); }
+  if (o.merge && o.history !== false && !look) { const on = last(false); if (on >= 0 && on < history.length - 1 && history[on]?.merge === o.merge) apart(on); }
   const tries = !!o.trial && !taking, base = trial?.base;
   if (tries && !trial) trial = { base: M.song, again: new Map() };
   if (tries && trial) trial.again.set(o.again ? String(o.label) : '', o.again);
@@ -322,13 +372,14 @@ Doc.dispatch = (ops, o = {}) => {
     const top = history[history.length - 1];
     if (o.merge && top && !look && top.merge === o.merge) goesOn(top, recorded, step);
     else others = record({ label: o.label || 'EDIT', ops: recorded, inv: step, merge: o.merge || null, heard: o.source === 'engine' }, was) || others;
-    if (o.source === 'engine') for (const l of played) l.push({ label: o.label || 'ENGINE', ops: recorded, step: history[history.length - 1] });
+    const latest = history[history.length - 1];
+    if (o.source === 'engine' && latest) for (const l of played) l.push({ label: o.label || 'ENGINE', ops: recorded, step: latest });
     trim();
     future.length = 0;
   }
   if (o.source === 'remote') shared = true;
-  if (Doc.log) Doc.log.push({ label: o.label, ops, source: o.source || 'user' });
-  changed(o.source || 'user', ops, recorded, { played: !!o.played, look: taking, others });
+  if (Doc.log) Doc.log.push({ ...(o.label !== undefined ? { label: o.label } : {}), ops, source: o.source || 'user' });
+  changed(o.source || 'user', ops, recorded, { played: !!o.played, look: taking, ...(others !== undefined ? { others } : {}) });
   return true;
 };
 /** a gesture that goes on: RECORDED, and STEP which undoes it, are part of the step TOP. Where they write the very places that the
@@ -336,7 +387,10 @@ Doc.dispatch = (ops, o = {}) => {
  * forward and one back @param {HistoryEntry} top @param {Op[]} recorded @param {Op[]} step */
 function goesOn(top, recorded, step) {
   const { ops, inv } = top, from = ops.length - recorded.length, last = ops.slice(Math.max(0, from));
-  const again = from >= 0 && ops.length === inv.length && step.length === recorded.length && last.every((op, i) => !Doc.noted.has(op) && samePlace(op, recorded[i]));
+  const again = from >= 0 && ops.length === inv.length && step.length === recorded.length && last.every((op, i) => {
+    const rec = recorded[i];
+    return !!rec && !Doc.noted.has(op) && samePlace(op, rec);
+  });
   top.ops = (again ? ops.slice(0, from) : ops).concat(recorded);
   if (!again) top.inv = step.concat(inv);
 }
@@ -348,7 +402,7 @@ const samePlace = (a, b) => a.op === 'set' && b.op === 'set' && a.value !== unde
 Doc.settle = (ops, step) => {
   /** @type {Op[]} */ let back = [];
   try { back = O.invertAll(M.song, ops); } catch { /* refused below */ }
-  if (!Doc.dispatch(ops, { label: step?.label, history: false, settles: true })) return false;
+  if (!Doc.dispatch(ops, { ...(step?.label !== undefined ? { label: step.label } : {}), history: false, settles: true })) return false;
   if (step && history.includes(step)) { step.ops = step.ops.concat(kept(ops)); step.inv = back.concat(step.inv); }
   return true;
 };
@@ -383,7 +437,13 @@ function under(ops) {
 /** it is taken off, and returned @returns {{ ops: Op[], back: Op[], base: Song, again: (() => unknown)[] | null, who: Who[] } | null} */
 function lift() {
   if (!trial) return null;
-  const { base } = trial, ops = O.diff(base, M.song), back = O.diff(M.song, base), again = trial.again.has('') ? null : /** @type {(() => unknown)[]} */ ([...trial.again.values()]);
+  const { base } = trial, ops = O.diff(base, M.song), back = O.diff(M.song, base);
+  /** @type {(() => unknown)[] | null} */
+  let again = null;
+  if (!trial.again.has('')) {
+    again = [];
+    for (const fn of trial.again.values()) if (fn) again.push(fn);
+  }
   trial = null;
   put(base);
   return { ops, back, base, again, who: whos };
@@ -392,8 +452,13 @@ function lift() {
 let resting = null;
 /** all that stands around a place, by name, and which track it is on @param {Song} song @param {Path} path @param {Who[]} who */
 const around = (song, path, who) => {
-  let x = /** @type {any} */ (song);
-  const names = path.map(k => { x = x?.[k]; return Array.isArray(x) ? 0 : x?.id ?? x?.name ?? 0; });
+  /** @type {unknown} */ let x = song;
+  const names = path.map(k => {
+    x = x !== null && typeof x === 'object' ? Reflect.get(x, k) : undefined;
+    if (Array.isArray(x) || x === null || typeof x !== 'object') return 0;
+    const id = Reflect.get(x, 'id'), name = Reflect.get(x, 'name');
+    return id ?? name ?? 0;
+  });
   return JSON.stringify([names, typeof x, path[0] === 'tracks' && who[Number(path[1])]?.id]);
 };
 /** WORK, done to the song without what is tried @template T @param {() => T} work @returns {T} */
@@ -413,13 +478,18 @@ function lifted(work) {
     // (it was on the screen until now)
     if (!trial && !l.dropped) changed('user', l.back, [], { others: [] });
   };
-  /** @type {any} */ let got;
-  try { got = work(); }
-  finally {
-    if (typeof got?.then === 'function') { resting = l; got.then(again, again); }
+  /** @type {T | undefined} */ let got;
+  let hasGot = false;
+  try {
+    const res = work();
+    got = res;
+    hasGot = true;
+    return res;
+  } finally {
+    const thenFn = hasGot && got !== null && typeof got === 'object' ? Reflect.get(got, 'then') : null;
+    if (typeof thenFn === 'function') { resting = l; thenFn.call(got, again, again); }
     else again();
   }
-  return got;
 }
 Doc.trying = () => !!trial;
 /** a command that is written while something is tried is worked out, too, on the song without it */
@@ -455,27 +525,30 @@ const whole = op => !op.path.length;
 const inHand = ({ op, path }) => op === 'set' && (path[0] === 'curScene' || path[0] === 'tracks' && path[2] === 'cur' && path.length === 3);
 /** @param {Op[]} ops @param {Op[]} inv */
 const taken = (ops, inv) => {
-  const l = /** @type {NonNullable<typeof look>} */ (look);
-  l.ops = l.ops.concat(ops); l.inv = inv.concat(l.inv);
+  if (!look) return;
+  look.ops = look.ops.concat(ops); look.inv = inv.concat(look.inv);
 };
 /** the room that is open takes what it needs */
 function take() {
+  const room = open;
+  if (!room) return undefined;
   const top = history[history.length - 1] || null;
-  look = { song: M.song, ops: [], inv: [], now: M.song, top, merge: top?.merge };
+  const curLook = look = { song: M.song, ops: [], inv: [], now: M.song, top, merge: top?.merge };
   Doc.seal(); ++looks;
   taking = true;
   let done = false;
-  try { const got = /** @type {NonNullable<typeof open>} */ (open).work(); done = true; return got; }
+  try { const got = room.work(); done = true; return got; }
   finally {
     taking = false;
-    if (!done || !look.ops.length) drop(); else look.now = M.song;
+    if (!done || !curLook.ops.length) drop(); else curLook.now = M.song;
   }
 }
 /** the checkpoint is put back */
 function drop() {
-  const { song, ops, inv, top, merge } = /** @type {NonNullable<typeof look>} */ (look);
+  if (!look) return;
+  const { song, ops, inv, top, merge } = look;
   look = null; ++looks;
-  if (top) top.merge = merge;
+  if (top) top.merge = merge ?? null;
   if (!ops.length) return;
   put(song);
   changed('undo', inv, [], { look: true, others: [] });
@@ -509,7 +582,9 @@ function without(work) {
 /** what the song does as it plays (its patterns take turns, a lane moves a setting) keeps no look. It is done to the checkpoint
  * too, where the look has changed nothing, and that is returned @param {Op[]} ops @param {Song} was the song before them */
 function passing(ops, was) {
-  const l = /** @type {NonNullable<typeof look>} */ (look), done = /** @type {Op[]} */ ([]);
+  /** @type {Op[]} */ const done = [];
+  if (!look) return done;
+  const l = look;
   try { l.now = O.applyAll(l.now, kept(ops)); } catch { return done; /* (it was written since: it will be kept) */ }
   for (const op of ops) {
     if (O.equal(O.get(l.song, op.path), O.get(was, op.path)) && !S.checkOp(l.song, op).length) {
@@ -521,14 +596,14 @@ function passing(ops, was) {
   return done;
 }
 /** all that is new to others when the song NOW is kept: the look, and what was written in it with no step @param {Song} now */
-const untold = now => { const l = /** @type {NonNullable<typeof look>} */ (look); return l.ops.concat(O.diff(l.now, now)); };
+const untold = now => look ? look.ops.concat(O.diff(look.now, now)) : [];
 /** a step of undo, made in the song WAS. It keeps what was only looked at, and has it in it: then all of it is returned
  * @param {HistoryEntry} e @param {Song} was */
 const record = (e, was) => {
-  const kept = look, others = kept ? untold(was).concat(e.ops) : undefined;
-  if (kept) {
+  const keptLook = look, others = keptLook ? untold(was).concat(e.ops) : undefined;
+  if (keptLook) {
     e.label = open?.label || e.label;
-    e.ops = kept.ops.concat(e.ops); e.inv = e.inv.concat(kept.inv);
+    e.ops = keptLook.ops.concat(e.ops); e.inv = e.inv.concat(keptLook.inv);
     look = null;
   }
   history.push(e);
@@ -540,10 +615,20 @@ const record = (e, was) => {
 Doc.look = (label, work, has) => {
   Doc.lookDone(); Doc.sync();
   return lifted(() => {
-    open = { label, work, has, back: Doc.here?.() };
+    const back = Doc.here?.();
+    open = { label, work, has, ...(back !== undefined ? { back } : {}) };
     if (has()) return undefined;
-    try { return /** @type {T} */ (take()); }
-    finally { if (!look) open = null; }
+    const top = history[history.length - 1] || null;
+    const curLook = look = { song: M.song, ops: [], inv: [], now: M.song, top, merge: top?.merge };
+    Doc.seal(); ++looks;
+    taking = true;
+    let done = false;
+    try { const got = work(); done = true; return got; }
+    finally {
+      taking = false;
+      if (!done || !curLook.ops.length) drop(); else curLook.now = M.song;
+      if (!look) open = null;
+    }
   });
 };
 /** which room it is that is open: the same however often it takes its look again */
@@ -590,7 +675,7 @@ function takeRun(from) {
 }
 // (SPL, 53) the undo steps made since history had `from`, made one (a script's RUN: one step, whatever it ran)
 Doc.collapse = (from, label) => {
-  if (history.length - from < 2) { if (history.length > from) history[history.length - 1].label = label; trim(); return; }
+  if (history.length - from < 2) { const top = history[history.length - 1]; if (history.length > from && top) top.label = label; trim(); return; }
   const { ops, inv } = takeRun(from);
   history.push({ label, ops, inv, merge: null }); trim();
 };
@@ -604,7 +689,7 @@ Doc.begin = () => { ++quiet; };
 Doc.end = () => { if (quiet > 0) --quiet; };
 // the oldest steps let go past the limit, but never inside a run: a script of 180 commands in a session with a full
 // history is still one undo step (Doc.collapse counts from where the run began, and lets go after)
-function trim() { if (!quiet && !held) while (history.length > LIMIT) gone.add(/** @type {HistoryEntry} */ (history.shift())); }
+function trim() { if (!quiet && !held) while (history.length > LIMIT) { const oldest = history.shift(); if (oldest) gone.add(oldest); } }
 // the end of a gesture: the next dispatch with the same merge key starts a new undo step. (A key let go is not the end of a recording)
 Doc.seal = () => { const top = history[history.length - 1]; if (top && !top.merge?.startsWith('take+')) top.merge = null; };
 // a gesture under one hand (a knob turned): MARK where it starts, GATHER when it is let go, and all the hand did between is one
@@ -621,11 +706,11 @@ function since(mark) {
 Doc.gather = (mark, label) => {
   const from = since(mark);
   if (from < 0) return;
-  const own = apart(from);
-  if (own < history.length) Doc.collapse(own, label || history[history.length - 1].label);
+  const own = apart(from), top = history[history.length - 1];
+  if (own < history.length) Doc.collapse(own, label || top?.label || 'EDIT');
 };
 /** where the last step is that the engine recorded, or that it did not @param {boolean} heard */
-function last(heard) { let i = history.length; while (--i >= 0 && !!history[i].heard !== heard); return i; }
+function last(heard) { let i = history.length; while (--i >= 0 && !!history[i]?.heard !== heard); return i; }
 /** of the steps since FROM those that the engine recorded are put first: where the others begin. Steps that hang on one another
  * keep their order, and the others are those after the last recorded one @param {number} from */
 function apart(from) {
@@ -635,7 +720,7 @@ function apart(from) {
     let song = O.applyAll(still(), all.reverse().flatMap(e => e.inv));
     const back = order.map(e => { const inv = O.invertAll(song, e.ops); song = O.applyAll(song, e.ops); return inv; });
     if (O.equal(song, still())) {
-      order.forEach((e, i) => { e.inv = back[i]; });
+      order.forEach((e, i) => { const inv = back[i]; if (inv) e.inv = inv; });
       history.splice(from, order.length, ...order);
       return own;
     }
@@ -663,7 +748,7 @@ Doc.sync = label => {
   if (ops.some(whole)) ++songs;
   future.length = 0;
   if (Doc.log) Doc.log.push({ label: label || 'EDIT', ops, source: 'inplace' });
-  changed('inplace', ops, ops, { others });
+  changed('inplace', ops, ops, others !== undefined ? { others } : {});
   return true;
 };
 
@@ -749,8 +834,8 @@ Doc.undo = () => {
   Doc.sync();
   if (!history.length) return null;
   return without(() => {
-    const e = /** @type {HistoryEntry} */ (history.pop());
-    if (!clear(e.inv, e.ops)) return null;
+    const e = history.pop();
+    if (!e || !clear(e.inv, e.ops)) return null;
     replay(e.inv);
     future.push(e);
     undone.add(e);

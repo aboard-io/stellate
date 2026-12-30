@@ -34,6 +34,8 @@ interface Operator {
   rs?: Resynth | null;
   /** FM6 and FM4 (spec 70): the voice as its single-voice file's numbers */
   fm?: number[];
+  /** the operator's own way out: 0 with its track, n bus n */
+  out?: number;
   [k: string]: any;
 }
 /** ADD RESYNTH's analysis: a frame every hop ms, each partial's level 0..100 of g (a), its ratio to the sample's pitch (r), the noise n 0..100 */
@@ -193,6 +195,7 @@ interface TempoMap { secs: number; at(step: number): number; step(secs: number):
 interface S88Model {
   /** the cast, which the page reads before its composer (ui/stellate.js) is used */
   castRead?: any;
+  hosts?: typeof S88Hosts;
   SUNG: number;
   sungIsNew(): boolean;
   SINGERS: { name: string, low: number, high: number, partner: number, voiceType: number, breath: number, singRing: number }[];
@@ -236,7 +239,7 @@ interface S88Model {
   KINDS: Record<string, { tip: string; cost: number; models: string[]; uni: number; fields: [string, string, string, number][] }>; filterUses(type: number, id: string): boolean; insertUses(x: any, id: string): boolean; kindFields(op: Partial<Operator> | null | undefined): [string, string, string, number][]; // (spec 55)
   kindUnison(op: Partial<Operator> | null | undefined): boolean; unisonOf(o: Partial<Operator> | null | undefined): number; // (spec 57.1, 57.2)
   /** what a patch plays, to be read and not written: its layers, or the one model behind an instrument */
-  layers(patch: Partial<Patch> | null | undefined): any[];
+  layers(patch: { ops?: Partial<Operator>[]; instrument?: { id?: string } } | null | undefined): any[];
   opLayers(p: Patch | null | undefined, mode: number): { op: number }[];
   opChainsV4<P extends { ops?: any } | null | undefined>(p: P, drums: boolean): P;
   BUDGET: { pool: number; effects: number; rom: number; ram: number };
