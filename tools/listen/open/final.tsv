@@ -1,0 +1,16 @@
+pair	preset	phrase	seed	velocity	before LUFS	after LUFS
+flute	Flute, model	1	1	38	-23.95	-23.94
+flute	Flute, model	2	1	109	-14.5	-14.5
+flute	Flute, model	3	1	70	-18.94	-18.94
+oboe	Oboe, model	1	1	38	-21.94	-21.93
+oboe	Oboe, model	2	1	109	-14.92	-14.92
+oboe	Oboe, model	3	1	70	-18.89	-18.89
+trumpet	Trumpet, model	1	1	38	-23.22	-23.23
+trumpet	Trumpet, model	2	1	109	-14.12	-14.12
+trumpet	Trumpet, model	3	1	70	-19.46	-19.46
+violin	Violin, model	1	1	38	-24.83	-24.81
+violin	Violin, model	2	1	109	-13.23	-13.23
+violin	Violin, model	3	1	70	-20.75	-20.73
+cello	Cello, model	1	1	38	-25.8	-25.82
+cello	Cello, model	2	1	109	-13.3	-13.34
+cello	Cello, model	3	1	70	-20.77	-20.82

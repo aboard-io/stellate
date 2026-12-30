@@ -1,20 +1,4 @@
 family	measure	point	shipped	open	take_p05	take_p95	median_ci90_low	median_ci90_high	status	n	sessions	location
-saxophone	soft	0 ms	0.6002	0.1181673	0.0767343	0.2562737	0.1110837	0.1226374	outside	86	iowa,tiny	GestureFit.h
-saxophone	soft	15 ms	0.7422	0.1586141	0.0742428	0.2690654	0.1455717	0.1635394	outside	86	iowa,tiny	GestureFit.h
-saxophone	soft	35 ms	0.6545	0.2117152	0.06947	0.4667148	0.1942734	0.2221198	outside	86	iowa,tiny	GestureFit.h
-saxophone	soft	350 ms	0.5715	0.9192279	0.5741232	0.9867508	0.8828564	0.928725	outside	86	iowa,tiny	GestureFit.h
-saxophone	firm	0 ms	0.7468	0.2172202	0.1050294	0.4492289	0.2039412	0.2301628	outside	191	iowa,tiny	GestureFit.h
-saxophone	firm	65 ms	0.4437	0.8420937	0.5380764	0.9718497	0.8194883	0.866057	outside	191	iowa,tiny	GestureFit.h
-saxophone	firm	110 ms	0.4207	0.8749799	0.6738564	0.9658946	0.8592484	0.8886694	outside	191	iowa,tiny	GestureFit.h
-saxophone	firm	170 ms	0.418	0.883435	0.7519603	0.9634389	0.8735592	0.891692	outside	191	iowa,tiny	GestureFit.h
-saxophone	firm	250 ms	0.4315	0.8983793	0.7600285	0.9701015	0.8824825	0.9095813	outside	191	iowa,tiny	GestureFit.h
-saxophone	firm	350 ms	0.4496	0.9087491	0.7477231	0.9884902	0.8967112	0.9166385	outside	191	iowa,tiny	GestureFit.h
-french horn	soft	35 ms	0.3745	0.7895704	0.3819279	0.9367054	0.7718119	0.8403939	outside	36	iowa,tiny,vsco	GestureFit.h
-french horn	soft	65 ms	0.5118	0.792435	0.5520654	0.9573254	0.7721415	0.8236836	outside	36	iowa,tiny,vsco	GestureFit.h
-french horn	soft	110 ms	0.6546	0.8486027	0.6717072	0.9484709	0.8237889	0.8782887	outside	36	iowa,tiny,vsco	GestureFit.h
-clarinet	soft	35 ms	0.6599	0.2643912	0.1866538	0.6163915	0.2034102	0.327419	outside	12	tiny,vsco	GestureFit.h
-clarinet	firm	0 ms	0.4358	0.244657	0.1186499	0.4175573	0.1825574	0.3993719	outside	8	tiny,vsco	GestureFit.h
-clarinet	firm	15 ms	0.7741	0.5928646	0.2417562	0.735013	0.2920334	0.6592714	outside	8	tiny,vsco	GestureFit.h
 french horn	tremble	pitch cents 3–8 Hz	0.553657	1.1109877	0.5810494	3.4405118	1.0471614	1.2060091	outside	151	iowa,tiny,vsco	engine.tsv#20
 french horn	tremble	pitch cents 8–18 Hz	0.4679385	1.0438552	0.487008	2.4367926	0.9397277	1.1382178	outside	151	iowa,tiny,vsco	engine.tsv#20
 trombone	tremble	brightness dB 3–8 Hz	0.2658407	0.0799552	0.0287233	0.2620112	0.0709321	0.089486	outside	116	iowa,tiny	engine.tsv#21

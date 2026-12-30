@@ -19,7 +19,8 @@ const loadModule = createRequire(import.meta.url);
  * @returns {value is (options:{wasmBinary:Buffer,print():void})=>Promise<Engine>}
  */
 function engineFactory(value){ return typeof value==='function'; }
-const create = loadModule('../../../ui/s88engine.js');
+const dir = '../../../'+(process.argv[2] ?? 'ui')+'/';
+const create = loadModule(dir+'s88engine.js');
 assert.ok(engineFactory(create));
 /** @type {Preset[]} */
 const bank = JSON.parse(readFileSync(new URL('../../../ui/presets/patches.json', import.meta.url),'utf8'));
@@ -27,7 +28,7 @@ const bank = JSON.parse(readFileSync(new URL('../../../ui/presets/patches.json',
 const kits = JSON.parse(readFileSync(new URL('../../../ui/presets/kits.json', import.meta.url),'utf8'));
 const conga = kits.find(k=>k.name==='Hand drum kit, model')?.kit.find(p=>p.name==='CONGA');
 assert.ok(conga);
-const wasm = readFileSync(new URL('../../../ui/s88engine.wasm', import.meta.url));
+const wasm = readFileSync(new URL(dir+'s88engine.wasm', import.meta.url));
 /** @type {{original:number[], jobs:Job[]}} */
 const {original,jobs} = JSON.parse(readFileSync(0,'utf8'));
 assert.equal(original.length,160);

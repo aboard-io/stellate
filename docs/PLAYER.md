@@ -54,7 +54,7 @@ So there is one touch for all of them ([Touch.h](../src/stellate88/Touch.h)). It
 
 Player is the depth. At 50 (100 for bowed strings) it is a natural player, at 100 a loose one, at 0 none of it is there and the sound is the old one to the last bit. The tabla, the guqin and the singer have players of their own and take none of this.
 
-The Real and Before columns preserve the original study with `tools/listen/spread.py`. Now gives [fresh engine renders](../tools/listen/open/engine.tsv) across five keys and three velocities, rounded here. The [open comparison](../tools/listen/open/README.md) uses seven decimal places and separate recordings. The first table gives the median difference in dB between two strokes meant alike for loudness, the first 40 ms and the next 260 ms.
+The Real and Before columns preserve the original study with `tools/listen/spread.py`. Now gives [UI engine renders](../tools/listen/open/engine.tsv) from before the gesture refit across five keys and three velocities, rounded here. The [open comparison](../tools/listen/open/README.md) uses seven decimal places and separate recordings. The first table gives the median difference in dB between two strokes meant alike for loudness, the first 40 ms and the next 260 ms.
 
 | | Real | Before | Now |
 | --- | --- | --- | --- |
@@ -146,7 +146,9 @@ The double bass was tried and left as it was: a listener who did not know which 
 
 ## The measurements
 
-The starts of notes follow curves measured from recordings of single notes in the Philharmonia's sample library: violin, viola, cello, double bass, saxophone, oboe, French horn, flute, clarinet and guitar, soft and loud. Measured on 19 December 2026 from 2,399 notes and tried on 610 others:
+The [open fit](../tools/listen/open/README.md) takes every point of 17 soft or firm profiles from the median of matched Iowa, TinySOL and VSCO takes. Firm viola has only one qualifying session and guitar has no matching takes. Those three profiles keep the Philharmonia values. The eight time points are design choices.
+
+The original Philharmonia fit used 2,399 notes on 19 December 2026 and tested on 610 others. These errors describe that earlier fit only.
 
 | The curve used | Average error in level over the first 350 ms |
 | --- | ---: |
@@ -155,12 +157,7 @@ The starts of notes follow curves measured from recordings of single notes in th
 
 This says how well the curves describe the recordings. It does not say how real the engine sounds. The 610 may include the same players as the 2,399.
 
-[fit_gestures.py](../tools/model_lab/fit_gestures.py) makes `GestureFit.h` again. It needs the recordings, which are not in the project, and Python with NumPy and SoundFile. The [guitar replay](../tools/pluck/pluck_round3.md#why-the-16-onset-values-are-separate) reproduced all 16 measured levels from 27 soft and 29 firm notes, with seven and eight held out. The eight time points are design choices. Set `STELLATE_PHIL` to the folder of Philharmonia archives.
-
-```sh
-python tools/model_lab/fit_gestures.py "$STELLATE_PHIL" > /tmp/GestureFit.h
-cmp /tmp/GestureFit.h src/stellate88/GestureFit.h
-```
+[fit_gestures.py](../tools/model_lab/fit_gestures.py) reproduces the original study. The [guitar replay](../tools/pluck/pluck_round3.md#why-the-16-onset-values-are-separate) reproduced all 16 levels from 27 soft and 29 firm notes, with seven and eight held out. To rebuild the current header, follow the [open fit instructions](../tools/listen/open/README.md#reproduce).
 
 ## What it leaves out
 

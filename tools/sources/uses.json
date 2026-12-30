@@ -38,7 +38,7 @@
     "world",
     "growlybass"
    ],
-   "needed": "Obtain steel pan repeats with an audio grant, marked guitar dynamics and additional independent players, tongued repeats, holds and bowed slurs. Listen blind to saxophone, clarinet and soft horn gesture proposals. Investigate the remaining tremble and partials differences. Keep original provenance separate from the open comparison."
+   "needed": "Obtain steel pan repeats with an audio grant, marked guitar dynamics and additional independent players, tongued repeats, holds and bowed slurs. Find a second firm viola session. The earlier outside-only saxophone, clarinet and soft horn trials drew 12 of 12 “same” answers in both orders. Check the complete refit blind on flute, oboe, trumpet, violin and cello. Investigate the remaining tremble and partials differences. Keep original provenance separate from the open comparison."
   },
   {
    "id": "Spoken rules",
@@ -1086,8 +1086,8 @@
    "id": "gestures",
    "group": "Shared",
    "name": "Gesture onsets",
-   "learned": "Soft and firm profiles, eight points through 350 ms for violin, viola, cello, double bass, sax, oboe, horn, flute, clarinet and guitar. 2,399 training notes and 610 validation notes. The 16 guitar values use 27 soft and 29 firm training notes, with seven and eight held out. First chosen from Philharmonia recordings. Eight oboe points through 65 ms are unused at runtime and excluded. Of 152 active points, 112 are inside the middle 90% of open takes, 16 outside, 8 have too little evidence and 16 guitar points have no match. Only 33 of the 112 also fall in the 90% bootstrap interval for the median. Outside medians are listening proposals only. All ordinates unchanged.",
-   "tool": "tools/model_lab/fit_gestures.py, tools/listen/open/measure.py and report.py (cross-check)",
+   "learned": "Eight levels per soft and firm onset through 350 ms. Open medians replace all 136 eligible Philharmonia values for violin, soft viola, cello, double bass, alto sax, oboe, French horn, flute and clarinet. Of these, 128 are active and eight oboe points through 65 ms are unused at runtime. The remaining 24 retain Philharmonia values under its own terms. Firm viola has too little evidence (one TinySOL session, eight points). Guitar has no match (16 points from 27 soft and 29 firm training notes, seven and eight held out).",
+   "tool": "tools/listen/open/measure.py and report.py --fit, tools/model_lab/fit_gestures.py for retained values",
    "output": [
     "src/stellate88/GestureFit.h",
     "src/stellate88/Performer.h"
@@ -1103,18 +1103,24 @@
     "tools/model_lab/fit_gestures.py:12",
     "docs/PLAYER.md:149",
     "6e1fc5b62",
-    "tools/model_lab/wind_onsets.py:1",
+    "tools/listen/open/report.py:1",
     "src/stellate88/KindVoice.cpp:390",
     "tools/listen/open/README.md:1",
     "tools/listen/open/comparison.tsv:1",
     "tools/listen/open/sessions.tsv:1",
     "tools/listen/open/inputs.tsv:1",
-    "tools/listen/open/proposals.tsv:1",
+    "tools/listen/open/previous.tsv:1",
+    "tools/listen/open/slope-limits.tsv:1",
+    "tools/listen/open/factory.tsv:1",
+    "tools/listen/open/final.tsv:1",
     "tools/listen/open/auditions.tsv:1"
    ],
    "verdict": "own terms",
    "direct": [
-    "phil"
+    "phil",
+    "iowa",
+    "tiny",
+    "vsco"
    ]
   },
   {

@@ -1,4 +1,5 @@
-"""Three original phrases per pair. Substitute only eligible points in memory."""
+"""Three original phrases per pair. Use the two private builds for the final comparison."""
+import argparse
 import csv
 import json
 import subprocess
@@ -7,11 +8,12 @@ import numpy as np
 import soundfile as sf
 
 from engine import CENTRES, SR, synth
-from report import HERE, ROOT, write
+from report import HERE, ROOT, previous, write
 
 OUT = ROOT/'build/hear'
 # Native winds take the sax curve. The built reed pipe takes the clarinet curve.
-VOICES = {'saxophone':'Alto sax, model', 'clarinet':'Reed pipe, built', 'french horn':'French horn, model'}
+TRIAL = {'saxophone':'Alto sax, model', 'clarinet':'Reed pipe, built', 'french horn':'French horn, model'}
+FINAL = {name:name.capitalize()+', model' for name in ('flute','oboe','trumpet','violin','cello')}
 # Semitones from centre, sounding ms, rest ms. Leave space for the release.
 PHRASES = [
     [(0,430,90),(2,330,80),(5,620,850)],
@@ -31,27 +33,38 @@ def loudness(samples):
     return level
 
 
-def audition(family, rows):
-    original = [float(r['shipped']) for r in rows]
-    after = original.copy()
-    for i,r in enumerate(rows):
-        if r['family']==family and r['status']=='outside':
-            assert family!='french horn' or r['measure']=='soft'
-            after[i] = float(r['open'])
-    if after == original:
-        return
+def trial_curve(family):
+    # Reconstruct the earlier outside-only listening test from its baseline.
+    after = [v for values in previous().values() for v in values]
+    with (HERE/'comparison.tsv').open() as f:
+        for i,r in enumerate(csv.DictReader(f,delimiter='\t')):
+            if r['location']!='GestureFit.h' or r['family']!=family:
+                continue
+            if not float(r['take_p05'])<=after[i]<=float(r['take_p95']):
+                assert family!='french horn' or r['measure']=='soft'
+                after[i] = float(r['open'])
+    return after
+
+
+def audition(family, preset, trial):
     velocities = (34,40,37) if family=='french horn' else (38,109,70)
     jobs = []
     for phrase, velocity in zip(PHRASES,velocities,strict=True):
         notes = [[CENTRES[family]+d,velocity,round(on*SR/1000),round(off*SR/1000)]
                  for d,on,off in phrase]
-        job = dict(name=VOICES[family],notes=notes)
+        job = dict(name=preset,notes=notes)
         if family=='clarinet':
             job['player'] = 58
-        jobs.extend([job,dict(job,curve=after),job])
-    takes = synth(jobs)
+        jobs.append(job)
+    if trial:
+        curve = trial_curve(family)
+        before,after,repeat = synth(jobs),synth([dict(j,curve=curve) for j in jobs]),synth(jobs)
+    else:
+        before = synth(jobs,'build/before')
+        after = synth(jobs,'build/engine')
+        repeat = synth(jobs,'build/before')
     pairs = []
-    for a,b,check in zip(takes[::3],takes[1::3],takes[2::3],strict=True):
+    for a,b,check in zip(before,after,repeat,strict=True):
         assert a.tobytes()==check.tobytes() and not np.array_equal(a,b), family
         # Match each phrase to its original level with a constant gain.
         pairs.append((a,b*10**((loudness(a)-loudness(b))/20)))
@@ -75,7 +88,7 @@ def audition(family, rows):
     for i,(a,b) in enumerate(zip(np.split(saved[0],cuts),np.split(saved[1],cuts),strict=True)):
         levels = loudness(a),loudness(b)
         assert abs(levels[0]-levels[1]) <= .1 and not np.array_equal(a,b), (family,i,levels)
-        yield [label,VOICES[family],i+1,1,velocities[i],*levels]
+        yield [label,preset,i+1,1,velocities[i],*levels]
     levels = list(map(loudness,saved))
     assert abs(levels[0]-levels[1]) <= .05, levels
     print(label,levels,'LUFS')
@@ -83,7 +96,10 @@ def audition(family, rows):
 
 if __name__=='__main__':
     OUT.mkdir(exist_ok=True,parents=True)
-    with (HERE/'comparison.tsv').open() as f:
-        rows = [r for r in csv.DictReader(f,delimiter='\t') if r['location']=='GestureFit.h']
-    records = [r for family in VOICES for r in audition(family,rows)]
-    write('auditions.tsv',['pair','preset','phrase','seed','velocity','before LUFS','after LUFS'],records)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--trial',action='store_true',help='replay the earlier outside-only proposals')
+    trial = parser.parse_args().trial
+    voices = TRIAL if trial else FINAL
+    records = [r for family,preset in voices.items() for r in audition(family,preset,trial)]
+    write('auditions.tsv' if trial else 'final.tsv',
+          ['pair','preset','phrase','seed','velocity','before LUFS','after LUFS'],records)

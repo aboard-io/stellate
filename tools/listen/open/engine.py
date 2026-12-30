@@ -6,7 +6,7 @@ import sys
 import numpy as np
 from scipy.signal import fftconvolve
 
-from report import HERE, ROOT, gestures, labels, write
+from report import HERE, ROOT, gestures, labels, previous, write
 sys.path.insert(0, str(HERE.parent))
 import spread as s
 
@@ -31,9 +31,11 @@ MEASURES = {
 }
 
 
-def synth(jobs):
-    original = [v for _,_,values,_ in gestures() for v in values]
-    raw = subprocess.check_output(['node', HERE/'render.mjs'], cwd=ROOT,
+def synth(jobs, directory='ui'):
+    # The player study is pinned to the pre-refit engine.
+    curves = (values for _,_,values,_ in gestures()) if directory=='build/engine' else previous().values()
+    original = [v for values in curves for v in values]
+    raw = subprocess.check_output(['node', HERE/'render.mjs',directory], cwd=ROOT,
             input=json.dumps(dict(original=original,jobs=jobs)).encode())
     frames = [sum(a+b for _,_,a,b in job['notes']) for job in jobs]
     samples = np.frombuffer(raw,'<f4').reshape(-1,2)

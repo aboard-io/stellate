@@ -55,6 +55,11 @@ for (const id of ['gestures', 'wind-player']) {
   assert.equal(row.verdict, 'own terms');
   assert.ok(row.sources.includes('phil'));
 }
+const fit = data.uses.find(r => r.id==='gestures');
+assert.ok(fit);
+assert.deepEqual(fit.direct,['phil','iowa','tiny','vsco']);
+assert.deepEqual(fit.sources,fit.direct);
+assert.equal(data.uses.find(r=>r.id==='touch')?.verdict,'must be redone');
 
 // Player evidence stays checkable without the study library.
 /** @param {string} path */
@@ -79,6 +84,13 @@ const times = [0,15,35,65,110,170,250,350];
 assert.ok(gesture.includes('gestureMs[] = {' + times.join(', ') + '}'));
 const curves = [...gesture.matchAll(/\/\/ ([^\n]+)\n +\{([^}]+)\},\n +\{([^}]+)\}/g)];
 assert.equal(curves.length,10);
+const previous = table('previous');
+assert.equal(previous.length,20);
+assert.equal(createHash('sha256').update(read('tools/listen/open/previous.tsv')).digest('hex'),
+  '4dcec117a4fafefb2dcaa80b49fd220219759a6e4cee884e2eba35d9faa57cbd');
+const limits = table('slope-limits');
+assert.equal(limits.length,17);
+let fitted = 0;
 // The comparison generator never writes this fixture. Recheck each ID even if
 // an inside/outside swap would leave the totals untouched.
 /** @type {Map<string, string>} */
@@ -137,6 +149,26 @@ for (const [index, line] of comparison.entries()) {
     const cells = (curve[index%16<8?2:3] ?? '').split(', ');
     assert.equal(cells.length,8);
     current = Number(cells[index%8]?.replace(/f$/,''));
+    const prior = previous[Math.floor(index/8)]?.split('\t');
+    assert.deepEqual(prior?.slice(0,2),[family,measure]);
+    if (Number(count)>=5 && new Set(sources?.split(',')).size>=2) {
+      assert.equal(current,Number(median),key);
+      if (index%8===0) {
+        for (const id of sources?.split(',') ?? []) {
+          assert.ok(fit.direct.includes(id),key);
+          assert.equal(data.sources.find(s=>s.id===id)?.gestureEvidence,'tools/listen/open/sessions.tsv',key);
+        }
+        const bound = limits[fitted++]?.split('\t');
+        assert.deepEqual(bound?.slice(0,2),[family,measure]);
+        const y = cells.map(c=>Number(c.replace(/f$/,'')));
+        const slopes = times.slice(1).map((t,i)=>
+          (Number(y[i+1])-Number(y[i]))/(t-Number(times[i])));
+        for (const [i,slope] of slopes.slice(1).entries())
+          assert.ok(Math.abs(slope-Number(slopes[i]))<=Number(bound?.[i+2]),key+' bend at '+times[i+1]);
+      }
+    } else {
+      assert.equal(current,Number(prior?.[2+index%8]),key);
+    }
   } else {
     const rendered = engine[index-160];
     assert.ok(rendered);
@@ -167,7 +199,15 @@ for (const [index, line] of comparison.entries()) {
     if(!inside) proposals.push(line);
   }
 }
+assert.equal(fitted,17);
 assert.deepEqual(proposals,table('proposals'));
+const factory = table('factory');
+assert.equal(factory.length,47);
+for (const line of factory) {
+  const [name,level,lowAttack,highAttack,spectrum,lowLevel,highLevel] = line.split('\t');
+  assert.ok(name && [level,lowLevel,highLevel].every(d=>d && Math.abs(Number(d))<=1),line);
+  assert.ok(Number(spectrum)>=0 && [lowAttack,highAttack].every(t=>Number(t)%5===0),line);
+}
 const ways = [...read('src/stellate88/KindVoice.cpp').matchAll(/constexpr Ways (\w+) \{ ([^}]+) \}/g)];
 assert.equal(ways.length,11);
 assert.deepEqual(table('ways'), ways.map(([,name,values])=>{
@@ -176,7 +216,7 @@ assert.deepEqual(table('ways'), ways.map(([,name,values])=>{
   return [name,...controls.map(x=>x.toFixed(6))].join('\t');
 }));
 for (const [subset,counts] of /** @type {const} */ ([
-  [comparison.slice(0,160),[112,16,8,16,8]], [comparison.slice(160),[60,8,20,22,0]]
+  [comparison.slice(0,160),[128,0,8,16,8]], [comparison.slice(160),[60,8,20,22,0]]
 ])) {
   const statuses = ['inside','outside','too little evidence','no match','unused at runtime'];
   assert.deepEqual(statuses.map(status=>subset.filter(line=>line.split('\t')[9]===status).length),counts);

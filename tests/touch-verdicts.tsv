@@ -63,22 +63,22 @@ double bass/firm/110 ms	inside
 double bass/firm/170 ms	inside
 double bass/firm/250 ms	inside
 double bass/firm/350 ms	inside
-saxophone/soft/0 ms	outside
-saxophone/soft/15 ms	outside
-saxophone/soft/35 ms	outside
+saxophone/soft/0 ms	inside
+saxophone/soft/15 ms	inside
+saxophone/soft/35 ms	inside
 saxophone/soft/65 ms	inside
 saxophone/soft/110 ms	inside
 saxophone/soft/170 ms	inside
 saxophone/soft/250 ms	inside
-saxophone/soft/350 ms	outside
-saxophone/firm/0 ms	outside
+saxophone/soft/350 ms	inside
+saxophone/firm/0 ms	inside
 saxophone/firm/15 ms	inside
 saxophone/firm/35 ms	inside
-saxophone/firm/65 ms	outside
-saxophone/firm/110 ms	outside
-saxophone/firm/170 ms	outside
-saxophone/firm/250 ms	outside
-saxophone/firm/350 ms	outside
+saxophone/firm/65 ms	inside
+saxophone/firm/110 ms	inside
+saxophone/firm/170 ms	inside
+saxophone/firm/250 ms	inside
+saxophone/firm/350 ms	inside
 oboe/soft/0 ms	unused at runtime
 oboe/soft/15 ms	unused at runtime
 oboe/soft/35 ms	unused at runtime
@@ -97,9 +97,9 @@ oboe/firm/250 ms	inside
 oboe/firm/350 ms	inside
 french horn/soft/0 ms	inside
 french horn/soft/15 ms	inside
-french horn/soft/35 ms	outside
-french horn/soft/65 ms	outside
-french horn/soft/110 ms	outside
+french horn/soft/35 ms	inside
+french horn/soft/65 ms	inside
+french horn/soft/110 ms	inside
 french horn/soft/170 ms	inside
 french horn/soft/250 ms	inside
 french horn/soft/350 ms	inside
@@ -129,14 +129,14 @@ flute/firm/250 ms	inside
 flute/firm/350 ms	inside
 clarinet/soft/0 ms	inside
 clarinet/soft/15 ms	inside
-clarinet/soft/35 ms	outside
+clarinet/soft/35 ms	inside
 clarinet/soft/65 ms	inside
 clarinet/soft/110 ms	inside
 clarinet/soft/170 ms	inside
 clarinet/soft/250 ms	inside
 clarinet/soft/350 ms	inside
-clarinet/firm/0 ms	outside
-clarinet/firm/15 ms	outside
+clarinet/firm/0 ms	inside
+clarinet/firm/15 ms	inside
 clarinet/firm/35 ms	inside
 clarinet/firm/65 ms	inside
 clarinet/firm/110 ms	inside

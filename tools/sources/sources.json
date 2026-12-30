@@ -38,7 +38,8 @@
     "bytes": 7507664185,
     "files": 2538,
     "terms_read": true,
-    "touchEvidence": "tools/listen/open/inputs.tsv"
+    "touchEvidence": "tools/listen/open/inputs.tsv",
+    "gestureEvidence": "tools/listen/open/sessions.tsv"
   },
   {
     "id": "vcsl",
@@ -108,7 +109,8 @@
     "bytes": 935939332,
     "files": 825,
     "terms_read": true,
-    "touchEvidence": "tools/listen/open/inputs.tsv"
+    "touchEvidence": "tools/listen/open/inputs.tsv",
+    "gestureEvidence": "tools/listen/open/sessions.tsv"
   },
   {
     "id": "tiny",
@@ -129,7 +131,8 @@
     "bytes": 1415765678,
     "files": 2334,
     "terms_read": true,
-    "touchEvidence": "tools/listen/open/inputs.tsv"
+    "touchEvidence": "tools/listen/open/inputs.tsv",
+    "gestureEvidence": "tools/listen/open/sessions.tsv"
   },
   {
     "id": "fluid",
@@ -1866,7 +1869,7 @@
     "folders": [
       "../../Library/Caches/Stellate/Philharmonia"
     ],
-    "note": "Owner approval, 29 December 2026. Commercial use allowed. Do not pass on recordings as samples or in a sampler instrument.",
+    "note": "Owner approval, 29 December 2026. Commercial use allowed. Do not pass on recordings as samples or in a sampler instrument. Only firm viola and both guitar profiles retain this source in GestureFit.h.",
     "bytes": 262179775,
     "files": 20,
     "terms_read": true

@@ -1,4 +1,5 @@
 """Compare the shipped curve ordinates and fresh engine renders with open observations."""
+import argparse
 import csv
 import json
 import re
@@ -62,7 +63,49 @@ def intervals(col):
     return np.round([*np.percentile(col,[50,5,95]), *np.percentile(medians,[5,95])],7)
 
 
-def summary():
+def previous():
+    with (HERE/'previous.tsv').open() as f:
+        reader = csv.reader(f, delimiter='\t')
+        assert next(reader) == ['family','measure',*labels['soft']]
+        return {(family,dyn):list(map(float,values)) for family,dyn,*values in reader}
+
+
+def enough(rows):
+    return len(rows)>=5 and len({r[0] for r in rows})>=2
+
+
+def fit(groups):
+    # All eight ordinates come from the same takes. Check each change in
+    # slope against those takes, accounting for the uneven spacing in ms.
+    def bends(x):
+        return np.abs(np.diff(np.diff(x)/np.diff(TIMES)))
+
+    lines = ['// tools/listen/open/report.py --fit. Philharmonia retained for firm viola and both guitar profiles.',
+             '#pragma once', 'namespace s88 {',
+             'inline constexpr float gestureMs[] = {'+', '.join(map(str,TIMES))+'};',
+             'inline constexpr float gestureFit[][2][8] = {']
+    limits = []
+    for (family,dyn),old in previous().items():
+        if dyn=='soft':
+            lines.append('    { // '+family)
+        rows = groups.get((family,dyn),[])
+        if enough(rows):
+            takes = np.array([r[3] for r in rows])
+            values = np.round(np.median(takes,axis=0),7)
+            maxima = bends(takes).max(axis=0)
+            assert np.all(bends(values)<=maxima), (family,dyn)
+            limits.append([family,dyn,*maxima])
+            cells = [f'{v:.7f}f' for v in values]
+        else:
+            cells = [f'{v:.4f}f' for v in old]
+        lines.append('        {'+', '.join(cells)+'},')
+        if dyn=='firm':
+            lines.append('    },')
+    (SRC/'GestureFit.h').write_text('\n'.join([*lines,'};','}','']))
+    write('slope-limits.tsv',['family','measure',*labels['soft'][1:-1]],limits)
+
+
+def summary(refit):
     observations = defaultdict(list)
     for family, metric, session, key, take, *v in json.loads((ROOT/'build/open-takes.json').read_text()):
         observations[family,metric].append((session,str(key),take,v))
@@ -85,6 +128,8 @@ def summary():
                 sessions.append([family,metric,label,source,len(col),*intervals(col),residuals])
     bounds = ['take_p05','take_p95','median_ci90_low','median_ci90_high']
     write('sessions.tsv',['family','measure','point','session','n','median',*bounds,'residuals'],sessions)
+    if refit:
+        fit(groups)
     results = []
     for family,metric,values,location in shipped():
         # A model run on one pitch has no changing-pitch counterpart.
@@ -97,7 +142,7 @@ def summary():
                 status = 'unused at runtime'
             elif not rows:
                 status = 'no match'
-            elif len(rows)<5 or len(sources)<2:
+            elif not enough(rows):
                 status = 'too little evidence'
             else:
                 status = 'inside' if stats[1]<=value<=stats[2] else 'outside'
@@ -110,5 +155,7 @@ def summary():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--fit',action='store_true',help='regenerate GestureFit.h and slope limits')
     ways()
-    summary()
+    summary(parser.parse_args().fit)
