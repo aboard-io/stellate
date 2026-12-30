@@ -41,3 +41,4 @@ export function interpret(notes, plan, amount = 1) {
   }
   return out;
 }
+export { qanun } from './qanun.mjs';

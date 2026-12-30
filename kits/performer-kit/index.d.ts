@@ -20,3 +20,4 @@ export type Played<T> = Omit<T,'s'|'l'|'v'> & {s:number; l:number; v?:number};
 export declare function interpret<T extends MidiNote>(
   notes: readonly T[], plan: readonly Gesture[], amount?: number
 ): Played<T>[];
+export * from './qanun.js';

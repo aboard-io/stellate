@@ -114,6 +114,9 @@ interface GenModel<TParams extends Record<string, unknown>, TPlace, TOut> {
 }
 
 interface TheoryShelfRecord {
+  king?: number;
+  rests?: number[];
+  phrases?: number[][];
   id: string;
   name: string;
   kind: string;

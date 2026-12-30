@@ -346,7 +346,7 @@ files: [
 {"file":"generators/comping.js","lines":133,"hash":"2cqs90ioz1u","names":{"S88Comping":"o"}},
 {"file":"generators/beat.js","lines":99,"hash":"1ggzm4vsh8n","names":{"S88Beat":"o"}},
 {"file":"generators/flow.js","lines":67,"hash":"4uf3e2owg9","names":{"S88Flow":"o"}},
-{"file":"generators/shelf.js","lines":238,"hash":"lxw6agyztd","names":{"S88TheoryShelf":"o"}},
+{"file":"generators/shelf.js","lines":238,"hash":"27p5ygtk1fz","names":{"S88TheoryShelf":"o"}},
 {"file":"generators/scales.js","lines":115,"hash":"u5nr7efjve","names":{"S88Scales":"o"}},
 {"file":"generators/ensemble.js","lines":440,"hash":"1upjn0zsai1","names":{"S88Ensemble":"o"}},
 {"file":"generators/company.js","lines":271,"hash":"c4ab393fbs","names":{"S88Company":"o"}},
