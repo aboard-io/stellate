@@ -53,10 +53,14 @@ void show(void *p,bool on) { [(__bridge NSView *)p setHidden:!on]; }
 #define CHECK(x) do { if (!(x)) { std::cerr<<__LINE__<<": " #x "\n"; ++errors; } } while (0)
 #include "StripCheck.h"
 #include "TouchCheck.h"
+#include "SaveCheck.h"
 int main(int argc,char **argv) {
     @autoreleasepool {
         int errors=0;
         native::dir=std::string(argv[1])+"/";
+        if(argc==4 && std::string(argv[3])=="save") return saves(argv[2]);
+        if(argc==6 && std::string(argv[3])=="save")
+            return saves(argv[2],std::stoi(argv[4]),std::stoi(argv[5]));
         if(argc==4) return touches(argv[2]);
         if(argc==3) return strips(argv[2]);
         clap_host_t host{CLAP_VERSION,nullptr,"Test","","","1",[](auto*,auto*)->const void*{return nullptr;}};

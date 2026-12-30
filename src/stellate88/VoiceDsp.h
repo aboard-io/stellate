@@ -26,6 +26,7 @@ struct VoiceBlock {
     double fc2 = 1000, rr2 = 0, shape2 = 0.5;
     float push0 = 1, push = 1, lift0 = 1, lift = 1;
     float drive = 1, vlev = 0, bits = 0, fm = 1, hr = 1; // (hr: a singer's headroom into the drive, Synth.cpp)
+    float wearMix = 1, cleanBits = 0;
     float opLv[4] = {}, opPan[4] = {};
     float opLv0[4] = {}; // where each operator's level comes from: it goes to opLv in a line over the block
     // per operator
@@ -346,6 +347,14 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
             s.fy1[u] = half[h];
         }
         w = s.hb[u].run(half[0], half[1]);
+        // Bring in the half-band delay over the first feedback unit.
+        if (std::fabs(o.fb) < 1) {
+            const float dry = fsin(wrap(ph + pm + fbv));
+            const float x = std::fabs(o.fb);
+            // Ease both ends, including when this output feeds another loop.
+            const float mix = x * x * x * (10 + x * (6 * x - 15));
+            w = dry + mix * (w - dry);
+        }
         s.prev[u] = ph;
         return w;
     }

@@ -2,6 +2,10 @@
 // Snapshot, including its private copies of otherwise shared insert specs.
 using Destination = std::function<void(float)>;
 
+uint8_t fmByte(float value) {
+    return uint8_t(std::clamp(std::round(value),0.f,255.f));
+}
+
 Destination patchControl(s88::Song &song, const Json &doc, const Json &path) {
     using namespace s88;
     ModelRange range;
@@ -59,7 +63,7 @@ Destination patchControl(s88::Song &song, const Json &doc, const Json &path) {
         if (field=="fm") {
             const int j=p[at+3].integer(-1);
             if (j<0 || j>=int(op.fm.size())) return {};
-            return [&patch,&op,j](float v){op.fm[j]=uint8_t(std::clamp(std::round(v),0.f,255.f)); ++patch.turns;};
+            return [&patch,&op,j](float v){op.fm[j]=fmByte(v); ++patch.turns;};
         }
         if (field=="unison") return [&patch,&op](float v){op.unison=int(v); ++patch.turns;};
         float *value=field=="vel"?&op.vel:field=="vibDelay"?&op.vibDelay:

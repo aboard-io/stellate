@@ -138,6 +138,7 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
                         const int* snd) {
     const int nt = std::clamp(S.nTracks, 0, numTracks);
     bool strings[numTracks] = {};
+    float settle[numTracks] = {};
     // the tracks' roles, their compensation and whether they sound at all this block
     for (int t = 0; t < nt; ++t) {
         const Track& tr = S.tracks[size_t(t)];
@@ -157,6 +158,16 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
         float pk = 0;
         for (int i = 0; i < n; ++i) pk = std::max(pk, std::fabs(L[t][i]) + std::fabs(R[t][i]));
         s.quiet = pk < 1e-7f;
+        // A converter can round a soft attack down to silence. Fade the
+        // silent-block trim shortcut too, or the NEXT block jumps in gain
+        // when the last trace of the original attack disappears.
+        const auto& patch = tr.sound(pg);
+        const float wear = patch.age;
+        if (wear > 0 && wear < 1 && patch.bits > 12 && !strings[t]) {
+            const float dry = pk / (1 - wear);
+            s.quiet = dry < 1e-7f;
+            settle[t] = wear * clampf(2 - dry / 1e-5f, 0, 1);
+        }
     }
     for (int i0 = 0; i0 < n; i0 += PIECE) {
         const int m = std::min(PIECE, n - i0);
@@ -225,6 +236,7 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
     }
     for (int t = 0; t < nt; ++t) {
         TrackState& s = ts[t];
+        if (settle[t] > 0) s.comp += (s.compTarget - s.comp) * settle[t];
         for (int b = 0; b < numBands; ++b) st.bands[t][b] = msToDb(s.slow[b]);
         for (int b = 0; b < 8; ++b) { if (std::fabs(s.an.ic1[b]) < 1e-20f) s.an.ic1[b] = 0; if (std::fabs(s.an.ic2[b]) < 1e-20f) s.an.ic2[b] = 0; }
     }

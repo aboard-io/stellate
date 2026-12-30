@@ -30,6 +30,20 @@ for(const id of ['clockwork','effects-grid','analog','model','fm','sampler','voi
       assert(!/Network X|\bCv\b|\bFm\b|\bamt\b|wow\/flt/i.test(labels[k].replace(/\bFM\b/g,'')),tag);
       const targets=mapping[q.key];
       assert(targets?.length,tag);
+      if(q.key==='main.tune' && targets[0]?.path.at(-1)==='fine') {
+        /** @type {BakePatch} */
+        const patch=track.mode===3?track.kit[0]:track.patch;
+        const active=patch.ops.flatMap((op,j)=>op.type==='OFF'?[]:[j]);
+        const first=targets[0];
+        assert.deepEqual(targets.map(m=>Number(m.path.at(-2))).sort(),active,tag);
+        for(const m of targets) {
+          assert.equal(m.path.at(-1),'fine',tag);
+          const offset=Number(moves.at(song,m.path)??0)-Number(moves.at(song,first.path)??0);
+          assert.equal(m.t.length,first.t.length,tag);
+          for(const [j,v] of m.t.entries())
+            assert(Math.abs(v-Number(first.t[j])-offset)<1e-6,tag);
+        }
+      }
       for(const move of targets) {
         const path=move.path.join('.');
         assert(!seen.has(path),tag);

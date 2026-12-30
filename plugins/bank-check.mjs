@@ -38,7 +38,8 @@ async function worker() {
     }
   }
 }
-await Promise.all(Array.from({length:4},worker));
+const jobs=Math.max(1,Math.min(4,Number(process.env.JOBS)||4));
+await Promise.all(Array.from({length:jobs},worker));
 console.log('Loaded, rendered, reopened and bypassed. Counts per rate/block. Loudness in LU at 44100/512.');
 console.log('Plug-in | 44100/64 | 44100/512 | 96000/64 | 96000/512 | Largest span | Largest adjacent jump');
 for(const [i,sets] of all.entries()) {

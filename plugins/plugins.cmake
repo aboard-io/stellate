@@ -22,6 +22,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_D
   "${CMAKE_SOURCE_DIR}/ui/presets/inserts.json" "${CMAKE_SOURCE_DIR}/plugins/model-patches.json" "${CMAKE_SOURCE_DIR}/plugins/bake.mjs"
   "${CMAKE_SOURCE_DIR}/ui/instrument-tree.js" "${CMAKE_SOURCE_DIR}/ui/instrument-photos.js"
   "${CMAKE_SOURCE_DIR}/ui/instrument-picker.js" "${CMAKE_SOURCE_DIR}/ui/presets/library.json"
+  "${CMAKE_SOURCE_DIR}/plugins/cabinet.mjs"
   "${CMAKE_SOURCE_DIR}/plugins/families.mjs" "${CMAKE_SOURCE_DIR}/plugins/response.mjs" "${CMAKE_SOURCE_DIR}/plugins/responses.json" "${CMAKE_SOURCE_DIR}/plugins/rack-strips.json" "${CMAKE_SOURCE_DIR}/plugins/rack-panels.json" "${CMAKE_SOURCE_DIR}/ui/tables.json" "${CMAKE_SOURCE_DIR}/plugins/model-variations.json"
   "${CMAKE_SOURCE_DIR}/plugins/drone-presets.json" "${CMAKE_SOURCE_DIR}/kits/instrument-kit/spec.mjs"
   "${CMAKE_SOURCE_DIR}/ui/spl/racks.json" "${CMAKE_SOURCE_DIR}/ui/presets/patches.json" "${CMAKE_SOURCE_DIR}/ui/presets/kits.json"

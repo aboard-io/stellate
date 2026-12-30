@@ -22,7 +22,10 @@ interface BakeSong {
 }
 interface BakeControl {name:string;lo:number;hi:number;set(v:number):void}
 interface BakeSchema {item:BakeSchema;fields:Record<string,BakeSchema>;min:number;max:number;t:string;def:unknown}
-interface BakePanel {key:string;slot:number;label:string;min:number;max:number;unit:string;curve:string;names?:string[];scale?:number}
+interface BakePanel {
+  value:number;key:string;slot:number;label:string;min:number;max:number
+  unit:string;curve:string;names?:string[];scale?:number
+}
 interface BakeDrone {
   state(o:object):{inserts:{id:number}[]};control(s:object,id:string):BakeControl
   metres(v:number):number;turnSecs(v:number):number;ticks(v:number):number

@@ -75,12 +75,18 @@ the panel offers a sounding destination such as pan, sustain or an EQ band.
 need a different taper or band. Exponential travel gives more space to
 low drive or high resonance. A fine taper slows near the original setting.
 Pickup pairs, brass mutes, player counts, section scores, sung vowel
-choices and the stepped cube use named positions on the slider. Host
+choices and the stepped cube use named positions on the slider.
+The stepped cube starts its walk with Y and Z almost halfway up, so
+those sliders offer the three distinct starting waves. Fine tune moves
+each active operator by the same number of cents. Section spread stops
+at 48 and the tabla strike moves from the center toward the rim. Host
 addresses and normalized ranges stay fixed as the names change.
 
 Rack starts with the machine panel's assigned controls. The app's
 assignment command connects [cabinet controls](../plugins/rack-panels.json)
-in signal order. [Rack strip assignments](../plugins/rack-strips.json)
+in signal order. The bank keeps the generators’ seeds in that order and
+measures knob movement from the exact starting value of each control.
+[Rack strip assignments](../plugins/rack-strips.json)
 list zero-based positions by picker reference where a jack has no audible
 path. Turnstile and Vespers use the shared instruments' panel pots.
 Autonomous arrangements use four bands of track EQ in the first four
@@ -128,19 +134,30 @@ routing and delay compensation. See [set exchange](PLUGIN-SETS.md) for the offli
 The producer resolves destinations against each engine snapshot before
 publication. At each host event the adapter splits the block. The engine
 applies changed controls in timestamp order after accepting the snapshot.
-Save and editor reads reconstruct the document off the audio thread.
+The editor reconstructs the document off the audio thread. Instrument
+state keeps the loaded song and the ordered changes to its parameters.
+Replaying those changes preserves the original reference for the filter,
+including when two controls share a destination. Earlier states without
+an edit list still load as complete songs.
 Offline Grid activation prepares processors for factory program events
 that arrive before the first editor tick.
 
 Run the native plug-in checks after the unsigned build. Use
 `ctest --test-dir build/native -V -R '^plugin_bank$'` for the full table.
-Four parallel jobs compare both channels of every program and its reopened
+By default four parallel jobs compare both channels of every program and its reopened
 state with the app engine at 44.1 and 96 kHz with blocks of 64 and 512.
 Each program also opens in a fresh instance. Its reference starts with
 the same empty performance history and the full libraries available.
 They check bypass after the fade, including the delay on a dry effect.
 The legacy distributor comparison feeds its original normalized controls
 into a separate instance of the paper instrument.
+
+Run `build/native/editor-check build/native/plugin_data ID save` from
+the repository root for each catalog ID. This checks every parameter
+individually, including addresses with no destination in that preset.
+It compares both channels bit for bit on synchronized hosts, with a
+note on the selected drum pad, a rolling clock or stereo effect input.
+Optional integers after `save` select the first preset and stride.
 
 The eight `plugin_strip_` tests cover 1,793 instrument presets and 14,344
 controls. Clockwork, Drone Lab and the two effects have separate parameter
@@ -165,7 +182,10 @@ changes that reverse direction or return to the same timbre. Below
 the total on the nudge and 3.125% on a sweep step. Allow 5% and 20%
 respectively for curved responses and quantization. A selector must
 stay identical between detents and on the nudge. The endpoint tests
-above cover changes heard only later in the note.
+above cover changes heard only later in the note. Feedback and converter
+wear also get a one-millionth move from zero. Its RMS difference must
+stay within 0.2% of the largest excursion from zero, with the same
+floor. The crossfades end at one native unit out of 127.
 
 The bank audition uses MIDI 60 at velocity 100, or 36 on kits, a rolling clock
 for mechanical scores and a stereo test signal for effects. The loudness

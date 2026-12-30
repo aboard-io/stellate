@@ -1533,6 +1533,13 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     const int bitsN = age > 0 ? std::min(P.bits, int(std::lround(12 - age * 8))) : P.bits;
     const float bits = bitsN < 16 ? s88m::pow(2.f, float(bitsN - 1)) : 0;
     b.bits = bits;
+    // Only the first unit of wear fades from the original converter.
+    // The driver's fixed four-bit register takes precedence over wear.
+    b.wearMix = 1;
+    if (age > 0 && age < 1.f / 127 && P.bits > bitsN && !(dOn && P.drv.digi)) {
+        b.wearMix = age * 127;
+        b.cleanBits = P.bits < 16 ? s88m::pow(2.f, float(P.bits - 1)) : 0;
+    }
     b.law = bits > 0 ? P.law : 0;
     const double dacInc = P.rate > 0 ? DAC_RATES[std::clamp(P.rate, 0, 3)] / sr : 0;
     b.dacInc = dacInc;
