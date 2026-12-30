@@ -8,10 +8,10 @@ let presets = []
 
 push(presets, chain({
   name: "Guitar wall chain", cat: "Chains", group: "Guitar",
-  about: "A clean guitar through a two-stage fuzz and a doubler, an echo feeding a long shimmer.",
+  about: "A clean guitar through a two-stage fuzz and a doubler, an echo feeding a long hall.",
   role: "GUITAR",
   sound: {patch: "Long clean guitar"}, inserts: ["Thick fuzz", "Double track"], width: 140, sends: [45, 25, 0],
-  fx: ["Drifting echo", "Long shimmer", none], feeds: [45, 0, 0], bpm: 100,
+  fx: ["Wobbling tape echo", "Long hall", none], feeds: [45, 0, 0], bpm: 100,
   notes: [
     [0, 52, 14, 100], [0, 59, 14, 95], [0, 64, 14, 90], [16, 48, 14, 100], [16, 55, 14, 95], [16, 60, 14, 90],
     [32, 55, 14, 100], [32, 62, 14, 95], [32, 67, 14, 90], [48, 50, 14, 100], [48, 57, 14, 95], [48, 62, 14, 90],
@@ -103,9 +103,9 @@ push(presets, chain({
 
 push(presets, chain({
   name: "Huge pad chain", cat: "Chains", group: "Pad",
-  about: "An analog cube five voices wide, a deep ensemble into a long shimmer.",
+  about: "An analog cube five voices wide, a deep ensemble into a long hall.",
   role: "PAD",
-  sound: {patch: "Huge analog pad"}, width: 130, sends: [55, 35, 0], fx: ["Deep ensemble", "Long shimmer", none],
+  sound: {patch: "Huge analog pad"}, width: 130, sends: [55, 35, 0], fx: ["Deep ensemble", "Long hall", none],
   feeds: [60, 0, 0], bpm: 90,
   notes: [
     [0, 45, 30, 90], [0, 52, 30, 85], [0, 57, 30, 85], [0, 60, 30, 80], [32, 41, 30, 90], [32, 48, 30, 85],

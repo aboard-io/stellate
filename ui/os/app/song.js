@@ -48,6 +48,8 @@ A.INIT = {
 // Update the whole chain in one undoable edit.
 A.insertOps = (t, fn, s = M.song) => {
   const tr = s.tracks[t], list = fn(A.inserts(tr).map(x => Object.assign({}, x)));
+  // Let the document rule explain a full strip before assigning an out-of-range cell.
+  if (list.length > 15) return [O.set(['tracks', t, 'inserts'], list)];
   const grid = M.gridOf(tr, list);
   return [O.set(['tracks', t, 'inserts'], grid.inserts), O.set(['tracks', t, 'joins'], grid.joins)];
 };

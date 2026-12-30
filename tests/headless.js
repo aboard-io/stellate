@@ -217,7 +217,7 @@ function boot(opts = {}) {
       return true;
     }});
   }
-  H.M = window.S88; H.D = window.S88D; H.L = window.S88L; H.P = window.S88PNG; H.U = St.U; H.clone = O.clone; H.undo = () => Doc.undo();
+  H.W = window; H.M = window.S88; H.D = window.S88D; H.L = window.S88L; H.P = window.S88PNG; H.U = St.U; H.clone = O.clone; H.undo = () => Doc.undo();
   // (a song is never written in, and it throws here. A test that wants another one, without a command, writes in a copy)
   H.write = f => { const s = O.clone(H.M.song); f(s); H.M.song = s; };
   H.page = key => { H.U.page = key; H.frames(1); };

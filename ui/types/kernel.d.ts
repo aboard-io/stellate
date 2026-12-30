@@ -492,6 +492,7 @@ interface S88SchemaApi {
   checkOp(doc: SongData, op: Op): string[];
   migrate(input: unknown): Song;
   /** Visit the live insert chains with paths suitable for document edits. */
+  insertOwner(song: Song | SongData | RawSong, path: Path): { inserts?: Insert[]; joins?: LabJoin[] } | undefined;
   forEachInsertChain(song: Song | SongData | RawSong, visit: (path: Path, inserts: Insert[]) => void): void;
   migrateRaw(input: unknown): RawSong;
   fold<T extends RawSong | null | undefined>(s: T): T;

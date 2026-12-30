@@ -51,6 +51,7 @@ Choose what should stay recognizable when a song changes. A different instrument
 - [Compare a minuet with its jazz variation](../GENRE-SLIDER-CASE.md)
 - [Work outside twelve equal divisions](../TUNING-OCTAVES.md)
 - [Find a sound by its stable name](../PRESET-LIBRARY.md)
+- [Find a sound that was on the old Models shelf](../PRESET-COUNTERPARTS.md)
 - [Map sample recordings with SFZ](../SFZ.md)
 - [Apply a mix as one edit](../CONSOLES.md)
 - [Balance a song and check the result](../SMART-MIX.md)

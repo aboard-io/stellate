@@ -49,7 +49,7 @@ module.exports = H => {
       const at = 'tracks.' + t;
       chain(at + '.inserts', inserts(tr)); track(at + '.wordsFrom', tr.wordsFrom); track(at + '.playsInto', tr.playsInto);
       group(at + '.out', tr.out); group(at + '.vca', tr.vca); sends(at, tr); (tr.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => sends(`${at}.kit.${k}.strip`, p?.strip)); (tr.auxOut || []).forEach((/** @type {number} */ g, /** @type {number} */ k) => group(`${at}.auxOut.${k}`, g));
-      sound(at + '.patch', tr.patch, tr); (tr.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => { sound(`${at}.kit.${k}`, p, tr); chain(`${at}.kit.${k}.strip`, p?.strip?.insert ? [p.strip.insert] : []); });
+      sound(at + '.patch', tr.patch, tr); (tr.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => { sound(`${at}.kit.${k}`, p, tr); chain(`${at}.kit.${k}.strip`, p?.strip?.inserts || (p?.strip?.insert ? [p.strip.insert] : [])); });
       (tr.sounds || []).forEach((/** @type {any} */ g, /** @type {number} */ k) => { sound(`${at}.sounds.${k}.patch`, g.patch, tr); (g.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ j) => sound(`${at}.sounds.${k}.kit.${j}`, p, tr)); });
       Object.entries(tr.units || {}).forEach(([id, u]) => { sound(`${at}.units.${id}.patch`, u.patch, tr); (u.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ j) => sound(`${at}.units.${id}.kit.${j}`, p, tr)); });
       Object.entries(tr.midiKnobs || {}).forEach(([cc, p]) => place(`${at}.midiKnobs.${cc}`, tr, /** @type {any} */ (p)));
@@ -87,9 +87,10 @@ module.exports = H => {
     while (s.tracks.length < 6) s.tracks.push(...S.migrate({ v: 4, tracks: [E.addTrack(s, { name: 'T' + s.tracks.length, mode: 0 })[0].items[0]] }).tracks);
     s.scenes.forEach((/** @type {any} */ sc) => { while (sc.pats.length < s.tracks.length) sc.pats.push(0); });
     s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ k) => { t.name = 'T' + k; while (t.patterns.length < 3) t.patterns.push(Object.assign(E.newPattern('P' + t.patterns.length, 16), { notes: [M.note({ s: t.patterns.length, n: 60 + k })] })); });
-    s.buses = [0, 1, 2].map(k => ({ name: 'G' + k, level: 80, pan: 0, inserts: [ins({ type: 'COMPRESSOR', key: k + 1 })] })); s.buses[0].out = 3;
+    // Legacy COMPRESSOR, FILTER, DRIVE and CRUSHER were retired for Labs (LIMITLAB, FILTERLAB, FUZZLAB, BEATLAB).
+    s.buses = [0, 1, 2].map(k => ({ name: 'G' + k, level: 80, pan: 0, inserts: [ins({ type: 'LIMITLAB', key: k + 1 })] })); s.buses[0].out = 3;
     const drums = s.tracks.findIndex((/** @type {any} */ t) => t.mode === 3), T = s.tracks;
-    T[1].inserts = [ins({ type: 'FILTER' }), ins({ type: 'COMPRESSOR', key: drums, keyPad: 1 }), ins({ type: 'DRIVE' })];
+    T[1].inserts = [ins({ type: 'FILTERLAB' }), ins({ type: 'LIMITLAB', key: drums, keyPad: 1 }), ins({ type: 'FUZZLAB' })];
     T[1].patterns[0].lanes = [steps('INSERT 1 P1', T[1].patterns[0].len), steps('INSERT 2 KEY HP', T[1].patterns[0].len), steps('INSERT 3 MIX', T[1].patterns[0].len)];
     T[1].patch.mod = [{ src: 1, dst: 'INSERT 1 P2', amt: 30 }, { src: 2, dst: 'INSERT 2 KEY HP', amt: 20 }, { src: 1, dst: 'INSERT 3 P1', amt: 10 }];
     T[1].sounds = [{ name: 'OTHER', patch: Object.assign(O.clone(T[1].patch), { name: 'OTHER' }) }];
@@ -105,8 +106,9 @@ module.exports = H => {
     wired,
     // a kit whose drums have effects of their own, lanes over the song, and routes to the track's effects
     kit: () => { const s = S.migrate(file('band-jazz')), t = s.tracks.findIndex((/** @type {any} */ x) => x.mode === 3), tr = s.tracks[t];
-      tr.kit.forEach((/** @type {any} */ p, /** @type {number} */ k) => { p.strip = Object.assign(M.PAD_STRIP_DEFAULTS(), { level: 90 + k, insert: M.insert({ type: ['DRIVE', 'FILTER', 'COMPRESSOR', 'CRUSHER'][k % 4], key: k % 4 === 2 ? (t + 1) % s.tracks.length : -1 }) }); p.mod = [{ src: 1, dst: 'INSERT ' + (1 + k % 2) + ' P1', amt: 20 }]; });
-      tr.inserts = [M.insert({ type: 'DRIVE' }), M.insert({ type: 'FILTER' })]; tr.patterns.forEach((/** @type {any} */ p) => { p.lanes = [steps('INSERT 2 P1', p.len), steps('LEVEL', p.len)]; });
+      // Legacy DRIVE, FILTER, COMPRESSOR and CRUSHER were retired for Labs.
+      tr.kit.forEach((/** @type {any} */ p, /** @type {number} */ k) => { p.strip = Object.assign(M.PAD_STRIP_DEFAULTS(), { level: 90 + k, inserts: [M.insert({ type: ['FUZZLAB', 'FILTERLAB', 'LIMITLAB', 'BEATLAB'][k % 4], key: k % 4 === 2 ? (t + 1) % s.tracks.length : -1 })] }); p.mod = [{ src: 1, dst: 'INSERT ' + (1 + k % 2) + ' P1', amt: 20 }]; });
+      tr.inserts = [M.insert({ type: 'FUZZLAB' }), M.insert({ type: 'FILTERLAB' })]; tr.patterns.forEach((/** @type {any} */ p) => { p.lanes = [steps('INSERT 2 P1', p.len), steps('LEVEL', p.len)]; });
       s.automation = ['level', 'pan', 'cutoff', 'decay', 'sendA'].map((param, k) => lane('a' + (k + 1), { track: t, pad: k, param })); return S.migrate(s); },
     // tracks of audio: clips, a comp, one of them turned and transposed
     audio: () => { const s = S.migrate(file('init')), clip = (/** @type {any} */ o) => ({ media: 1, at: 0, from: 0, len: 48000, loops: 1, gain: 0, ...o });
@@ -202,7 +204,21 @@ module.exports = H => {
     const a = tally(before), b = tally(after);
     if (id !== 'track.duplicate' && id !== 'pattern.duplicate') { for (const k in b) if (b[k] > (a[k] || 0)) throw new Fault(id + ' turns ' + k.split(' ').slice(0, 2).join(' ') + ' to another', k); }
     const away = id === 'insert.move' && args.toT != null && args.toT !== args.t; // (a sound that waits stays with its track, and its routes to an insert that went are freed)
-    if (/\.(dup|move)$/.test(id)) for (const k in a) if (!(away && /^tracks\.(sounds|units)/.test(k)) && (b[k] || 0) < a[k]) throw new Fault(id + ' loses ' + k.split(' ').slice(0, 2).join(' '), k);
+    // Moving an insert from a drum kit to a non-drum track merges identical routes from multiple pads onto one patch (mix.js carryRefs).
+    const collapsed = new Map();
+    if (away && before.tracks[args.t]?.mode === 3 && before.tracks[args.toT]?.mode !== 3) {
+      const moved = inserts(before.tracks[args.t])[args.slot], seen = new Set();
+      if (moved) {
+        const k = `tracks.patch.mod insert ${key(moved)}`;
+        for (const pad of before.tracks[args.t].kit || []) for (const r of pad?.mod || []) {
+          const m = /^INSERT (\d+) (P\d+|MIX|KEY HP)$/.exec(String(r?.dst || ''));
+          if (!m || +m[1] !== args.slot + 1) continue;
+          const sig = text({ ...r, dst: m[2] });
+          if (seen.has(sig)) collapsed.set(k, (collapsed.get(k) || 0) + 1); else seen.add(sig);
+        }
+      }
+    }
+    if (/\.(dup|move)$/.test(id)) for (const k in a) if (!(away && /^tracks\.(sounds|units)/.test(k)) && (b[k] || 0) < a[k] - (collapsed.get(k) || 0)) throw new Fault(id + ' loses ' + k.split(' ').slice(0, 2).join(' '), k);
   };
 
   // ===================================================================== the walk
