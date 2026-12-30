@@ -6,7 +6,14 @@
 let instrument_spec = {
   family: "model",
   id: "concert-grand",
+  title: "model-lab-grand",
   preview: 60,
+  groups: [
+    {label: "model-lab-hammers", about: "model-lab-hammers-about"},
+    {label: "model-lab-strings", about: "model-lab-strings-about"},
+    {label: "model-lab-body", about: "model-lab-body-about"},
+    {label: "model-lab-setup", about: "model-lab-setup-about"}
+  ],
   controls: [
     # Hammers. Try a softer attack before moving the contact point.
     {key: "hardness", min: 0, max: 127, def: 64, icon: "hammer", hue: "grit",

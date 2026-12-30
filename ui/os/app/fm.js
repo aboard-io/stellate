@@ -15,7 +15,7 @@ const F = window.S88Fm;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const PP = (/** @type {CommandCtx} */ c) => c.drum ? ['tracks', c.t, 'kit', Math.min(U.pad, (c.tr.kit || []).length - 1)] : ['tracks', c.t, 'patch'];
 const opOf = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { const p = /** @type {Patch | undefined} */ (O.get(c.s, PP(c))); return p?.ops?.[k]; };
-const isFm = (/** @type {Partial<Operator> | null | undefined} */ o) => !!o && (o.type === 'FM6' || o.type === 'FM4');
+const isFm = (/** @type {Partial<Operator> | null | undefined} */ o) => !!o && o.type === 'FM6';
 // an FM operator's voice, whole (a short one filled from INIT)
 A.fmVoice = (/** @type {Operator} */ o) => F.voice(o.type, /** @type {number[] | undefined} */ (o.fm));
 // the FM operator a command means: the one it names, else the one shown wide, else the one selected, else the first

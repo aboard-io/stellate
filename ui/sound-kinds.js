@@ -44,7 +44,11 @@ const kindOf = (song, t) => {
 };
 // The library's lists. A recording with a pitch is an instrument for the keys; a hit or a found sound goes on the timeline.
 const HITS = ['DRUM', 'PERC', 'FOUND'];
+const kinds = {rack:'STUDIO',analog:'CUBE',cubic:'CUBE',fm:'MODEL',sampler:'SAMPLE',voice:'VOICE',drums:'MODEL',model:'MODEL'};
+const starters = () => Object.values(window.S88InstrumentKit?.instrumentRegistry || {}).filter(e=>e.seed || e.id === 'concert-grand')
+  .map(e => ({id:'instruments:'+e.id,kind:'instruments',ref:e.id,home:e.preview,family:e.family,name:root.S88L10n.fromKey(e.spec.title || e.id)}));
 const LISTS = {
+  instruments: (/** @type {{family:keyof kinds}} */ i) => kinds[i.family],
   patches: (i, o) => kindOfPatch(o.preset(i)), kits: (i, o) => kindOfKit(o.preset(i).kit),
   voices: () => 'VOICE', racks: () => 'STUDIO', drones: () => 'STUDIO', gm: () => 'MODEL', waves: () => 'CUBE',
   recordings: (i, o) => (HITS.includes(o.cat(i.ref)) ? 'AUDIO' : 'SAMPLE'),
@@ -88,15 +92,22 @@ const lib = () => root.S88Library, lists = o => (o.kind === 'kits' ? studio.kits
 const look = { preset: i => { const p = lib().named(lists(i), i.name) || {}; return i.kind === 'kits' ? p : p.patch || p; }, cat: ref => { const x = (M().samples || []).find(q => q && (q.group || q.name) === ref); return x ? x.cat : ''; } };
 const loaded = () => !!(studio && lib().items().length && studio.patches() && studio.kits());
 /** the library's sounds of KIND for track T: kits for a drum track, the rest for the others */
+/** @param {number} t @param {string} kind */
 function items(t, kind) {
   if (!loaded()) return []; const drums = isDrums(song().tracks[t]) && kind !== 'AUDIO';
-  return (kind === 'VOICE' ? VOICES : []).concat(lib().items().filter(i => (i.kind === 'kits') === drums && kindOfItem(i, look) === kind));
+  const picks = starters().filter(i => kinds[i.family] === kind && (i.family === 'drums') === drums);
+  return [...picks, ...(kind === 'VOICE' ? VOICES : []), ...lib().items().filter(i => (i.kind === 'kits') === drums && kindOfItem(i, look) === kind)];
 }
-const find = id => VOICES.find(v => v.id === id) || lib().get(id);
+const find = (/** @type {string} */ id) => starters().find(v => v.id === id) || VOICES.find(v => v.id === id) || lib().get(id);
 const sung = i => M().op({ type: 'VOICE', ...i.op, level: 100, diction: 78, effort: 60, singRing: 24, env: { a: 10, d: 400, s: 88, r: 280 } });
 const plain = (name, op) => M().patch({ name: name.slice(0, 24), algo: 11, filter: 0, cut: 127, ops: [op] });
 /** each list's items as what `sound.put` takes */
 const make = {
+  instruments: (/** @type {{ref:string}} */ i) => {
+    const entry = window.S88InstrumentKit.instrumentRegistry[i.ref];
+    if (!entry) throw Error('Unknown instrument');
+    return {patch:{instrument:window.S88InstrumentKit.createInstrument(entry.spec)}};
+  },
   patches: i => { const p = lib().named(studio.patches(), i.name); return { patch: { ...clone(p.patch || p), name: i.name } }; },
   kits: i => ({ kit: clone(lib().named(studio.kits(), i.name).kit) }),
   voices: i => ({ patch: { ...plain(i.name, sung(i)), width: i.op.choir > 1 ? 70 : 40 } }),
@@ -184,7 +195,7 @@ function nameOf(s, t) {
   return (root.S88Hosts && root.S88Hosts.at(root.S88.song, t) || {}).name || (tr.patch && tr.patch.name) || '';
 }
 
-const S = { KINDS, PLUGIN_KIND, allKinds, IDS, LISTS, NOT_SOUNDS, VOICES, layered, mainOp, hit, whole, clip, kindOfPatch, kindOfKit, kindOf, kindOfItem, isDrums, had, itemOps, items, can, pick, load, nameOf, connect: o => { studio = o; } };
+const S = { starters, KINDS, PLUGIN_KIND, allKinds, IDS, LISTS, NOT_SOUNDS, VOICES, layered, mainOp, hit, whole, clip, kindOfPatch, kindOfKit, kindOf, kindOfItem, isDrums, had, itemOps, items, can, pick, load, nameOf, connect: o => { studio = o; } };
 /** the library's kits of one drum machine (os/core/drum-machines.js) */
 S.machineKits = m => ((studio && studio.kits()) || []).filter(p => p.kit && (root.S88DrumMachines.of({ mode: 3, kit: p.kit }) || {}).id === m.id);
 root.S88SoundKinds = S;

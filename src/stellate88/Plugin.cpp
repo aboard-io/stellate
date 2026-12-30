@@ -7,6 +7,7 @@
 #include "Studio.h"
 #include "OfflineRender.h"
 #include "SampleImport.h"
+#include "MidiQueue.h"
 #include "PluginMidiOutput.h"
 #include "SingerNet.h"
 #include "Pdc.h"
@@ -436,7 +437,7 @@ public:
         e.setMidiSink(&midiOutput.queue);
         e.live(!offline);
         s88::renderPluginBlocks(buffer.getArrayOfWritePointers(), channels, getTotalNumInputChannels(), tracks, n,
-                                scratch.getArrayOfWritePointers(), scratch.getNumSamples(), midiEvents.data(), nm,
+                                scratch.getArrayOfWritePointers(), scratch.getNumSamples(), midiEvents, nm,
                                 [&](const s88::PluginBlock& block) {
             midiOutput.queue.base = block.base;
             e.setInput(block.inL, block.inR);
@@ -918,7 +919,7 @@ private:
 
     std::array<juce::AudioParameterFloat*, s88::numParams> params {};
     std::array<float, s88::numParams> lastParam {};
-    std::array<s88::MidiEvent, 1024> midiEvents {};
+    s88::MidiEvent midiEvents[1024] {};
     std::atomic<bool> preparing {false}, rendering {false};
     juce::AudioBuffer<float> scratch { 4, 4096 };
     s88::PluginMidiOutput midiOutput;

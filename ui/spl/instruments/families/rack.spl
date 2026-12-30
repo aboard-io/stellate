@@ -22,12 +22,12 @@ let instrument_spec = {
     # Voice
     {key: "shape", min: 0, max: 100, def: 50, icon: "shape", hue: "grit",
      label: "family-lab-shape", low: "family-lab-shape-low", high: "family-lab-shape-high"},
-    {key: "motion", min: 0, max: 100, def: 30, icon: "wave", hue: "move",
-     label: "family-lab-motion", low: "family-lab-motion-low", high: "family-lab-motion-high"},
+    {key: "drive", min: 0, max: 100, def: 12, icon: "drive", hue: "grit",
+     label: "family-lab-drive", low: "family-lab-drive-low", high: "family-lab-drive-high"},
 
     # Envelope
-    {key: "attack", min: 0, max: 100, def: 10, icon: "attack", hue: "time",
-     label: "family-lab-attack", low: "family-lab-attack-low", high: "family-lab-attack-high"},
+    {key: "envelope", min: 0, max: 100, def: 10, icon: "attack", hue: "time",
+     label: "family-lab-pair-envelope", low: "family-lab-motion-low", high: "family-lab-motion-high"},
     {key: "decay", min: 0, max: 100, def: 45, icon: "decay", hue: "time",
      label: "family-lab-decay", low: "family-lab-decay-low", high: "family-lab-decay-high"},
 

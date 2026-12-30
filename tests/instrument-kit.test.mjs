@@ -166,6 +166,7 @@ test('each listening exercise stays with its own pair of controls', () => {
   runInNewContext(read('ui/kit/instrument-specs.js'), { window });
   const bundle = new FluentBundle('en');
   bundle.addResource(new FluentResource(read('ui/locales/en/fitted-lab.ftl')));
+  assert.deepEqual(bundle.addResource(new FluentResource(read('ui/locales/en/model-lab.ftl'))), []);
   const pairs = new Map();
   for (const spec of Object.values(window.S88InstrumentSpecs)) {
     spec.groups?.forEach(({ about }, i) => {

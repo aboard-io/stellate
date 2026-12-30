@@ -2193,6 +2193,8 @@ M.songInputError = s => {
   let room = false;
   for (const tr of tracks) {
     if (!isObj(tr)) return 'Each track must be an object';
+    const issue = window.S88InstrumentKit?.soundIssue(tr);
+    if (issue) return issue;
     for (const sound of [tr, ...list(tr.sounds)]) if (isObj(sound)) {
       for (const patch of [sound.patch, ...list(sound.kit)]) if (isObj(patch)) {
         for (const op of list(patch.ops)) if (isObj(op) && op.type === 'OSC' && M.retiredWave(op.wave))

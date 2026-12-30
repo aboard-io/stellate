@@ -121,6 +121,7 @@
    "dir": "doc",
    "about": "The song as a document: its schema, ops (set, insert, remove, move), undo and redo, names, folds, edits. Every change to a song is ops through S88Doc.",
    "exports": [
+    "S88InstrumentKit", "S88InstrumentSpecs", "S88InstrumentFamilies", "S88DrumZones",
     "S88Ops",
     "S88Names",
     "S88Fold",
@@ -159,6 +160,7 @@
     "music"
    ],
    "files": [
+    "../../kit/instrument-specs.js",
     "ops.js",
     "names.js",
     "fold.js",

@@ -1705,6 +1705,7 @@ window.S88App.splFiles = {
     "upright-piano",
     "vibraphone",
     "violin",
+    "voice",
     "whistle",
     "wind-harp",
     "woodblock",
@@ -3308,6 +3309,7 @@ window.S88App.splPaths = {
   "instruments/fm": "instruments/families/fm",
   "instruments/rack": "instruments/families/rack",
   "instruments/sampler": "instruments/families/sampler",
+  "instruments/voice": "instruments/families/voice",
   "instruments/bowed-fm-bell": "instruments/hybrids/bowed-fm-bell",
   "instruments/magnetic-rain-plate": "instruments/hybrids/magnetic-rain-plate",
   "instruments/sub-organ-brass": "instruments/hybrids/sub-organ-brass",
@@ -4034,7 +4036,7 @@ window.S88App.splMetadata = {
   },
   "instruments/drums": {
     "title": "Drum machine",
-    "about": "Balance tone and snap on the drum voice, add drive and accent, then tighten the decay."
+    "about": "Balance tone and snap on the drum voice, add drive and converter wear, then tighten the decay."
   },
   "instruments/fm": {
     "title": "Six-operator FM",
@@ -4047,6 +4049,10 @@ window.S88App.splMetadata = {
   "instruments/sampler": {
     "title": "Sampler",
     "about": "Trim the start into the recording, dial in converter wear, and shape the filter and release tail."
+  },
+  "instruments/voice": {
+    "title": "Voice",
+    "about": "Shape a sung vowel with filtering, drive and converter wear."
   },
   "instruments/finger-bass": {
     "title": "Finger bass",

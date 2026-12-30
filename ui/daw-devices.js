@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, P = W.S88Plain, SI = W.S88SynthIcons, { h, icon, menu } = P;
-const S = () => M.song, busy = x => !!x && x.type !== 'OFF';
+const S = () => M.song;
 const T = W.S88DawTracks, { INK, toLevel, toUp, dbText } = T;
 /** what of a sound is somewhere else here: its channel, its menu, and what moves it */
 const ELSEWHERE = /^(level|whole|lfos|routes|padfx)/;
@@ -40,9 +40,54 @@ function mover(t) {
   const pad = S().tracks[t].mode === 3 ? U.pad : -1, id = W.S88Moving.cardOf(t, pad), all = g.soundCards(false);
   return [all.find(q => q.id === id) || all.find(q => q.id === 'lfos' + t)].filter(Boolean);
 }
+// The compact device reads the native patch. All opens its existing deep editor.
+/** @param {number} t */
+function primary(t) {
+  const kit = W.S88InstrumentKit, tr = S().tracks[t];
+  if (!tr) return [];
+  const drum = tr.mode === 3;
+  const patch = drum ? tr.kit?.[U.pad] : tr.patch;
+  if (!kit || !patch || tr.host && tr.host.id !== 'rack' || tr.mode === 4) return [];
+  const id = kit.instrumentId(patch);
+  if (!id) return [];
+  if (id === 'rack') {
+    const rack = W.S88Hosts.at(S(),t);
+    const moves = S().micro?.[rack?.design]?.graph?.moves;
+    if (!moves || !kit.instrumentRegistry.rack?.built?.entry.graph.moves.every(m =>
+      moves.some(q => q.slot === m.slot && q.node === m.node && q.param === m.param))) return [];
+  }
+  const base = ['tracks',t,...(drum ? ['kit',U.pad] : ['patch'])];
+  const list = kit.instrumentPanel(patch).map(({binding:b,label,path,value}) => {
+    const title = W.S88L10n.fromKey(label);
+    return K(title,base.concat(path),{min:b.min,max:b.max,def:b.def,value,step:1,color:color(t),
+      format:(/** @type {number} */ v) => kit.formatControlValue(b,Math.round(v)),
+      set:(/** @type {number} */ v,/** @type {string} */ drag) => {
+        const edit = kit.controlEdit(b,Math.round(v));
+        g.edit([W.S88Ops.set(base.concat(edit.path),edit.value)],title,drag);
+      }});
+  });
+  return [{id:'primary'+t,name:nameOf(t),most:8,cls:'inst',sections:[{list}],acts:[
+    button('sound',msg('dev-replace'),()=>U.toSounds(t)),
+    button('all',msg('dev-all'),()=>{ U.wide=true; paint(); })
+  ]}];
+}
+/** @param {number} t */
 function instrument(t) {
-  if (W.S88DawVoice.singing(t)) return W.S88DawSinger.panel(g, t);
-  const tr = S().tracks[t], sound = SI.of(tr), title = nameOf(t), every = g.soundCards(!U.wide);
+  const tr = S().tracks[t];
+  if (!tr) return [];
+  if (!U.wide) {
+    const panel = primary(t);
+    if (panel.length) return panel;
+  }
+  if (W.S88DawVoice.singing(t)) {
+    const cards = W.S88DawSinger.panel(g, t);
+    if (U.wide && cards[0] && tr.patch && W.S88InstrumentKit?.instrumentId(tr.patch)) {
+      cards[0].acts.push(button('all',msg('dev-all'),()=>{ U.wide=false; paint(); },{'aria-expanded':'true'}));
+      cards[0].actsW += 60;
+    }
+    return cards;
+  }
+  const sound = SI.of(tr), title = nameOf(t), every = g.soundCards(!U.wide);
   // (a recording first, and the way to a room after it)
   if (tr.mode === 4) return every.sort((a, b) => (a.id === 'doors') - (b.id === 'doors'));
   const all = every.filter(q => q.id && !ELSEWHERE.test(q.id));
@@ -51,7 +96,7 @@ function instrument(t) {
     button('all', msg('dev-all'), () => { U.wide = !wide; paint(); }, { 'aria-expanded': String(wide), 'aria-label': msg('dev-all-of', { name: title }) }),
     dots('instrument.menu', title, el => menu(el, W.S88DawVoice.items(g, t, el), { label: title }))];
   // (a rack, a drawn synth or a drum machine is its own panel, as a plug-in is)
-  const plug = (RK ||= W.S88DawRacks(g)).card(t, { cls: 'inst', acts: acts.filter(e => e && e.dataset.k !== 'all') });
+  const plug = (RK ||= W.S88DawRacks(g)).card(t, { cls: 'inst', acts: acts.filter(e => e && (e.dataset.k !== 'all' || wide && tr.patch && W.S88InstrumentKit?.instrumentId(tr.patch) === 'rack')) });
   const own = { acts, actsW: small ? 130 : 190, icon: sound.id, name: title };
   const drum = tr.mode === 3, rack = all[0]?.most === 8, model = !drum && Z.instrument(t)[0], cube = all.find(q => q.id === 'cube'), sings = all.filter(q => /^lyrics/.test(q.id) && q.first);
   if (plug) return drum ? [plug, ...all.slice(0, 1), all.find(q => q.id === 'pad' + t)] : [...sings, plug];
@@ -118,7 +163,9 @@ function modelLab(box) {
   const into = TR.midiInto(U.t), t = into < 0 ? U.t : into;
   const track = S().tracks[t], instrument = track?.patch?.instrument;
   if (!instrument || track.mode >= 3 || track.host) return false;
-  const { id, controls } = instrument, spec = W.S88InstrumentSpecs[id];
+  const { id, controls } = instrument, entry = W.S88InstrumentKit?.instrumentRegistry?.[id];
+  if (entry && !U.wide) return false;
+  const spec = entry?.spec || W.S88InstrumentSpecs[id];
   if (!spec) return false;
   const who = M.whos(), identity = who[t].id;
   for (const old of labViews.keys()) if (!who.some(track => track.id === old)) labViews.delete(old);
@@ -153,7 +200,7 @@ function modelLab(box) {
       M.flush?.();
       return g.heard(t, pitch, velocity, 1400);
     },
-    close: () => U.toSounds(t),
+    close: () => { if (entry) { U.wide=false; paint(); } else U.toSounds(t); },
     source: values => W.S88InstrumentKit.instrumentToSpl({ ...instrument, controls: values }, spec)
   });
   view.labKey = key;
