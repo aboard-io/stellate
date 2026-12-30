@@ -24,6 +24,27 @@ function same(a, b, tol, what, long = tol) {
   assert.equal(b.meters[0].num + '/' + b.meters[0].den, a.meters[0].num + '/' + a.meters[0].den, what); assert.equal(b.keys[0].fifths, a.keys[0].fifths, what); assert.equal(b.keys[0].minor, a.keys[0].minor, what);
   assert.equal(b.tempos.length, a.tempos.length, what + ': its tempos'); a.tempos.forEach((k, j) => { near(b.tempos[j].t, k.t, 0.05, what); near(b.tempos[j].bpm, k.bpm, 0.01, what); });
 }
+{
+  const score = S.fromSong(song('hymn'));
+  const low = { t: 0, d: 2, n: 60, v: 100, b: [0, 0, 1, 2] };
+  const high = { t: 0, d: 2, n: 64, v: 100 };
+  for (const chord of [[high, low], [low, high]]) {
+    score.parts = [{ ...score.parts[0], notes: chord }];
+    const back = MF.read(MF.write(score), 'bend.mid').parts[0];
+    assert(back.notes.find((n = low) => n.n === 60)?.b?.length > 2);
+    const events = MF.tracks(score)[0].events;
+    assert.deepEqual(events.filter(({ b = [0] }) => ((b[0] ?? 0) >> 4) === 9)
+      .map(({ b = [0, 0] }) => b[1]), chord.map(n => n.n));
+  }
+  score.parts[0].notes = [
+    { t: .0004, d: 1.0002, n: 60, v: 40 },
+    high,
+    { t: .0001, d: 1.0004, n: 60, v: 100 }
+  ];
+  const back = MF.read(MF.write(score), 'unison.mid').parts[0];
+  const keys = sorted(back);
+  assert.deepEqual([keys[0].v, keys[0].d * 960, keys[1].v, keys[1].d * 960], [100, 960, 40, 961]);
+}
 const dir = mkdtempSync(join(tmpdir(), 's88notes-')), lint = text => { const f = join(dir, 'x.musicxml'); writeFileSync(f, text); const r = spawnSync('xmllint', ['--noout', '--nonet', f], { encoding: 'utf8' }); if (!r.error) assert.equal(r.status, 0, r.stderr.slice(0, 400)); };
 // the order MusicXML's schema has the elements in
 const ORDER = { note: 'chord pitch unpitched rest duration tie instrument voice type dot accidental time-modification stem notehead staff beam notations lyric', attributes: 'divisions key time staves clef transpose', direction: 'direction-type staff sound', 'score-part': 'part-name score-instrument midi-instrument', 'midi-instrument': 'midi-channel midi-program midi-unpitched volume pan', lyric: 'syllabic text', pitch: 'step alter octave', key: 'fifths mode', 'score-partwise': 'work identification part-list part' };

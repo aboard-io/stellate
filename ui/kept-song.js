@@ -15,13 +15,35 @@
 (function () {
 'use strict';
 const KEY = 's88_daw_song', SNAP_KEY = 's88_daw_snaps', OLD = 's88.home.song.v1', OLD_VIDEO = 's88.home.video.v1', DONE = 's88_old_song_brought', MAX_SNAPS = 8;
+/** @type {{get(k:string):string|null, set(k:string,v:string):boolean, drop(k:string):void}} */
 const small = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } }, drop: k => { try { localStorage.removeItem(k); } catch { /* (no store) */ } } };
 /** the large store, by its name: run a request in it. null where there is none. Asked only for a database that is there already, unless make */
 const large = async (name, store, mode, f, make) => {
   try {
     if (!make && indexedDB.databases && !(await indexedDB.databases()).some(d => d.name === name)) return null;
-    const db = await new Promise((ok, no) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore(store); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); setTimeout(() => no(new Error('The store did not open')), 4000); });
-    try { return await new Promise((ok, no) => { const tx = db.transaction(store, mode), q = f(tx.objectStore(store)); tx.oncomplete = () => ok(q.result ?? null); tx.onerror = tx.onabort = () => no(tx.error); }); } finally { db.close(); }
+    const db = await new Promise((ok, no) => {
+      const r = indexedDB.open(name, 1);
+      let expired = false;
+      const timer = setTimeout(() => {
+        expired = true;
+        no(new Error('The store did not open'));
+      }, 4000);
+      r.onupgradeneeded = () => r.result.createObjectStore(store);
+      r.onsuccess = () => {
+        clearTimeout(timer);
+        if (expired) r.result.close();
+        else ok(r.result);
+      };
+      r.onerror = () => { clearTimeout(timer); no(r.error); };
+    });
+    try {
+      return await new Promise((ok, no) => {
+        const tx = db.transaction(store, mode, { durability: 'strict' });
+        const q = f(tx.objectStore(store));
+        tx.oncomplete = () => ok(q.result ?? null);
+        tx.onerror = tx.onabort = () => no(tx.error);
+      });
+    } finally { db.close(); }
   } catch { return null; }
 };
 /** a kept song, read, and brought to today's form unless what opens it does that */
@@ -54,19 +76,70 @@ function read(s) {
 }
 const textOf = s => read(s).text;
 const hashStr = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; ++i) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
-/** what is kept already: the song, and its text */ let kept = { song: null, text: '' };
+// A local entry is immutable. Removing an old entry after a commit can
+// never remove another tab's save, even if it writes during cleanup.
+const PREFIX = KEY + ':', CLOCK = KEY + '_clock';
+let tick = 0;
+function revision() {
+  const now = Math.floor((performance.timeOrigin + performance.now()) * 1000);
+  tick = Math.max(tick + 1, now || Date.now() * 1000);
+  try {
+    tick = Math.max(tick, Number(localStorage.getItem(CLOCK)) + 1);
+    localStorage.setItem(CLOCK, String(tick));
+  } catch { /* Full or disabled. The large store can still work. */ }
+  return String(tick).padStart(16, '0') + '-' + Math.random().toString(36).slice(2);
+}
+function localCopies() {
+  const entries = [{ key: KEY, rev: '' }];
+  try {
+    for (let i = 0; i < localStorage.length; ++i) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(PREFIX)) entries.push({ key, rev: key.slice(PREFIX.length) });
+    }
+  } catch { /* Storage is unavailable. */ }
+  return entries;
+}
+/** @param {string} rev */
+function discardOlder(rev) {
+  for (const entry of localCopies()) if (entry.rev < rev) small.drop(entry.key);
+}
+// IndexedDB serializes readwrite transactions across connections. Check
+// the revision inside that transaction, even if the opens finish backwards.
+/** @param {string} rev @param {string | null} text */
+function save(rev, text) {
+  return large('stellate_song', 'song', 'readwrite', q => {
+    const read = q.get(KEY), answer = { result: false };
+    read.onsuccess = () => {
+      if (read.result?.rev >= rev || localCopies().some(x => x.rev > rev)) return;
+      if (text === null) {
+        if (read.result != null) q.delete(KEY);
+      } else q.put({ rev, text }, KEY);
+      answer.result = true;
+    };
+    return answer;
+  }, text !== null);
+}
+// An unchanged page must not reissue a pending or superseded save
+// when it closes. A failed write can still be retried.
+let latest = { song: null, text: '' };
 function put(s) {
   if (window.S88?.refusedSong !== undefined) return;
-  if (s === kept.song) return;
+  if (s === latest.song) return;
   const text = textOf(s);
-  if (text === kept.text) { kept.song = s; return; }
-  if (text.length <= 1000000 && small.set(KEY, text)) { kept = { song: s, text }; return; }
-  // Keep the last save until the larger one commits. A newer save wins.
-  const mine = kept = { song: null, text: '' };
-  return large('stellate_song', 'song', 'readwrite', q => q.put(text, KEY), true).then(done => {
-    if (done && kept === mine) {
-      small.drop(KEY);
-      kept = { song: s, text };
+  if (text === latest.text) { latest.song = s; return; }
+  const rev = revision();
+  const attempt = { song: s, text };
+  latest = attempt;
+  if (text.length <= 1000000 && small.set(PREFIX + rev, text)) {
+    discardOlder(rev);
+    return save(rev, null).then(() => true);
+  }
+  return save(rev, text).then(done => {
+    if (done) {
+      discardOlder(rev);
+    } else if (done == null && latest === attempt) {
+      latest = { song: null, text: '' };
+      if (seen === attempt.song) seen = null;
     }
     return done;
   });
@@ -90,7 +163,7 @@ function rested() {
   idle(() => {
     if (due !== mine || timer) return;
     const s = mine.get();
-    if (s && s !== kept.song && !readSome(s)) return rested();
+    if (s && s !== latest.song && !readSome(s)) return rested();
     flush();
   });
 }
@@ -101,12 +174,31 @@ function flush() {
   const job = due, s = job?.get(); due = null;
   if (s) put(s);
 }
+let restored = false;
 const get = async () => {
-  const raw = small.get(KEY) ?? await large('stellate_song', 'song', 'readonly', q => q.get(KEY));
-  if (raw == null) return null;
-  const s = song(raw, false);
-  if (!s || window.S88?.songInputError(s)) { window.S88?.refuseSong(raw); return null; }
-  return s;
+  const big = await large('stellate_song', 'song', 'readonly', q => q.get(KEY));
+  const copies = localCopies().map(({ key, rev }) => ({ rev, text: small.get(key) }));
+  // Before revisions, a local song took precedence over the large store.
+  if (big != null) copies.push(big.rev ? big : { rev: '', text: big });
+  copies.sort((a, b) => a.rev === b.rev ? 0 : a.rev < b.rev ? 1 : -1);
+  let refused = null;
+  for (const { rev, text } of copies) {
+    if (text == null) continue;
+    tick = Math.max(tick, parseInt(rev, 10) || 0);
+    const s = song(text, false);
+    if (s && !window.S88?.songInputError(s)) {
+      // Resume cleanup if the previous page stopped just after commit.
+      if (rev && refused == null) {
+        discardOlder(rev);
+        if (big != null && rev > (big.rev || '')) await save(rev, null);
+      }
+      restored = true;
+      return s;
+    }
+    refused ??= text;
+  }
+  if (refused != null) window.S88?.refuseSong(refused);
+  return null;
 };
 let lastSnapHash = '';
 // (in the large store: eight whole songs would fill the small one. One write after another, so none loses another's)
@@ -143,6 +235,12 @@ let stopFn = null;
 function stopAutosave() { if (stopFn) { stopFn(); stopFn = null; } }
 function startAutosave(getSong, intervalMs = 30000, getMeta) {
   stopAutosave();
+  // The page has already migrated and installed the recovered song.
+  // Closing it untouched must leave a newer tab's work alone.
+  if (restored) {
+    seen = getSong();
+    restored = false;
+  }
   const flush = (force = false) => {
     try {
       const s = typeof getSong === 'function' ? getSong() : null;

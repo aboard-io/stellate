@@ -13,6 +13,7 @@ function stop() {
   root.S88Plain.closeMenu();
 }
 
+/** @param {number} t */
 function audioLinks(tr,t,mark,host) {
   tr.clips?.forEach((clip,i) => {
     mark('clip-' + t + '-' + i,clip.name || msg('deck-audio',{n:i+1}),
@@ -2571,7 +2572,13 @@ function mount(el, host) {
   function listen(why, ops, recorded, news) {
     if (news?.played || why === 'played') return;
     // A restored board can have a different mark at the same index.
-    if (why === 'undo' || why === 'redo') { sel = []; notePick = null; }
+    if (why === 'undo' || why === 'redo' || ops?.some(({path}) =>
+      path[0] === 'scenes' && path[2] === 'pats' ||
+      path[0] === 'sections' && path[2] === 'scene' ||
+      path[0] === 'tracks' && path[2] === 'patterns' && path.length === 3)) {
+      sel = [];
+      notePick = null;
+    }
     if (!mentioned && ops?.some(K.localCopy)) {
       mentioned=true; say(msg('sheet-local-copy'));
     }

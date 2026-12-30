@@ -1349,12 +1349,24 @@ void Studio::idle() {
 
 // ---------------------------------------------------------------- THE GM CARD (section 58)
 int Studio::loadCard(const std::string& name, const std::string& json, const uint8_t* data, size_t size) {
-    const int n = bnk.loadCard(name, json, data, size);
+    if (name.empty()) return 0;
+    // Retired songs can still own the previous card. Free them before reading its list.
+    eng->collectGarbage();
+    letGo();
+    bool ok = false;
+    const Json meta = Json::parse(json, &ok);
+    if (!ok || !meta.isObject()) return 0;
+    size_t longest = 0;
+    for (const auto& sample : meta["samples"].items()) {
+        const size_t offset = std::max(0, sample["offset"].integer(0));
+        const size_t length = std::max(0, sample["len"].integer(0));
+        if (offset <= size && length <= size - offset) longest = std::max(longest, length);
+    }
+    if (!longest || (data && !makeRoom(size + size / 16, longest))) return 0;
+    const int n = bnk.loadCard(name, meta, data, size);
     if (n > 0) {
-        bool ok = false;
-        Json meta = Json::parse(json, &ok);
         Json keep = Json::object(); // (what the card says of itself, less its list of samples)
-        if (ok && meta.isObject()) for (const auto& kv : meta.members()) if (kv.first != "samples") keep.set(kv.first, kv.second);
+        for (const auto& kv : meta.members()) if (kv.first != "samples") keep.set(kv.first, kv.second);
         cardMeta[name] = std::move(keep);
     }
     samplesChanged();

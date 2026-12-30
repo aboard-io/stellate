@@ -604,7 +604,11 @@ C.defs('chalk', [
       if (i<0) return [];
       const next=old.slice(), q=old[i];
       const y=Math.max(0,Math.min(tr.mode===3?M.padsOf(tr)*100-50:12700,q.m[1]+100*(a.up||0)));
-      next[i]={...q,...K.exactHit(Math.max(0,a.at+(a.by||0)),y,q.m[2],
+      // Keep the attack on the last step of the destination loop.
+      // The writer unfolds it to a longer pattern after the move.
+      const at=Math.max(0,a.at+(a.by||0));
+      const lastStep=Math.round(at/div-to.step)+to.pat.len-1;
+      next[i]={...q,source:{...q.source,lastStep},...K.exactHit(at,y,q.m[2],
         Math.min(256*div,Math.max(.05,a.len??q.len)),tr.mode===3)};
       return edit(c.s,t,next);
     } },

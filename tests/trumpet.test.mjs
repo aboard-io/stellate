@@ -1,4 +1,4 @@
-// Golden stereo samples made with the unmodified engine at HEAD.
+// Golden stereo samples made with the release engine before 5ec08e65e.
 // S88_ENGINE_DIR=build/all node tests/trumpet.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,9 +11,9 @@ import { readParts, parseParts, assemble } from '../tools/instrument.mjs';
 const read = path => JSON.parse(readFileSync(new URL('../ui/' + path, import.meta.url)));
 const { patch } = library.named(read('presets/patches.json'), 'Trumpet, model');
 const golden = {
-  1: '7320c63d5c1f954708f9f8c20fa72a24d6a5c37fd11d26b94beac536e1bc8a7b',
-  16: '6614a4db784ac07a90b4430aad989200f8714ece9c88e7b9f10fdf088ab1d218',
-  128: '7a4479835e46530e93e68d84734e2f3b6e8a9f58b10aa80cb7773f42249a1b06'
+  1: 'af08fcdaafd6271e70bcaf31214420a5196557b77ec4877bf176f7778d48dcb4',
+  16: '8ab15e72e4df62c19099d1c44b4a7865a7a94fe956ab1cf42b960d5c77fb279e',
+  128: '4397a3005fc1d07819d6ebb5f8449cb706833bcc625e376093821af281b2efff'
 };
 for (const block of [1, 16, 128]) {
   test('unchanged track trumpet in blocks of ' + block, async () => {

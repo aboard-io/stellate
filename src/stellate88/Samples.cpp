@@ -105,10 +105,7 @@ bool Bank::loadLibrary(const std::string& json, const uint8_t* wav, size_t size)
 // each with its card) and its data, a byte a frame, mu-law (G.711), kept as it is and decoded where it is read. Its samples
 // go after every other (a card put in again replaces its own); dropCard takes them out. Not the ROM's: romSampleBytes
 // is the library's alone.
-int Bank::loadCard(const std::string& name, const std::string& json, const uint8_t* data, size_t size) {
-    bool ok = false;
-    const Json meta = Json::parse(json, &ok);
-    if (!ok || !meta.isObject() || name.empty()) return 0;
+int Bank::loadCard(const std::string& name, const Json& meta, const uint8_t* data, size_t size) {
     dropCard(name, false);
     int n = 0;
     std::map<size_t, std::shared_ptr<const Frames>> shared; // (zones that share data share it here too)

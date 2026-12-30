@@ -13,6 +13,7 @@
 namespace s88 {
 
 struct Song;
+class Json;
 
 struct Sample {
     std::string name, group, cat;
@@ -65,7 +66,7 @@ struct Bank {
     bool loadLibrary(const std::string& json, const uint8_t* wav, size_t size);
     // A card of samples put in (THE GM CARD, section 58): its list (JSON: {samples: [...]}) and its data (mu-law, a byte
     // a frame). Returns how many samples it added (0: nothing read); dropCard takes a card's out again
-    int loadCard(const std::string& name, const std::string& json, const uint8_t* data, size_t size);
+    int loadCard(const std::string& name, const Json& meta, const uint8_t* data, size_t size);
     int dropCard(const std::string& name, bool reindex = true);
     bool hasCard(const std::string& name) const;
     // the names of every card's samples once put in (kept when it is out: a song that names one plays it silent, not as

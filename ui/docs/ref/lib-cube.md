@@ -557,6 +557,7 @@ Table: Functions the library uses itself
 | `cube_corner(corners, d, i, j, k, at)` | Returns the frame of one corner, from the function, map or list that `cube` was given. An error names the corner. |
 | `cube_axis(i, n)` | Returns where frame `i` of `n` is on its axis, from 0 to 1. |
 | `cube_key(m, i, j, k, d)` | Returns the frame that a map of places has for one corner. A flat axis can be left out of the key. |
+| `cube_shape(c, k)` | Sets operator `k` (0 to 3) to play wave cube `c`. A single basic oscillator keeps its filter and envelopes when it becomes a wavetable. |
 | `cube_corners(c, p)` | Returns the frames round a point, each with its share of the sound. |
 | `cube_settings(c)` | Sends the wrap, rule and origin of the cube to the operator that plays it. |
 | `cube_plain(c)` | Returns `true` if the cube has no wrap, no origin and the rule "mix". |

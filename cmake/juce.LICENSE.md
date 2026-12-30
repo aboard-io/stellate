@@ -47,7 +47,7 @@ The JUCE modules, examples, bundled applications, and build system contain
 third-party software. A complete inventory of these dependencies, including
 their versions, licences, and the locations where they are vendored into this
 repository, is maintained in an SPDX software bill of materials:
-[JUCE.spdx.json](JUCE.spdx.json).
+[JUCE.spdx.json](https://github.com/juce-framework/JUCE/blob/9.0.6/JUCE.spdx.json).
 
 The JUCE examples are licensed under the terms of the
 [ISC license](http://www.isc.org/downloads/software-support-policy/isc-license/).

@@ -252,6 +252,10 @@
    "row": true,
    "about": "Returns the frame that a map of places has for one corner. A flat axis can be left out of the key"
   },
+  "cube_shape": {
+   "row": true,
+   "about": "Sets operator `k` (0 to 3) to play wave cube `c`. A single basic oscillator keeps its filter and envelopes when it becomes a wavetable"
+  },
   "cube_corners": {
    "row": true,
    "about": "Returns the frames round a point, each with its share of the sound"

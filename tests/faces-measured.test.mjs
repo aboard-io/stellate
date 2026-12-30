@@ -1,4 +1,4 @@
-// Measuring review of Pump (ui/spl/effects/dynamics/pump.spl), Compressor (compressor.spl + native COMPRESSOR) and
+// Measuring review of Pump (ui/spl/effects/dynamics/pump.spl), Compressor (compressor.spl + native LIMITLAB) and
 // PITCHLAB (src/stellate88/Pitch.*) against docs/PLUGIN-STANDARD.md through the built browser engine (ui/s88engine.wasm).
 //   node tests/faces-measured.test.mjs
 import assert from 'node:assert/strict';
@@ -106,7 +106,15 @@ function render(e, inserts, media, frames, micro = [], o = {}) {
 }
 
 const pumpIns = (p = pumpProg.defaults.slice(), more = {}) => ({ type: 'USER', prog: 0, on: 1, mix: 100, p, ...more });
-const compNat = (p = [60, 20, 50, 50], more = {}) => ({ type: 'COMPRESSOR', on: 1, mix: 100, p, ...more });
+// LIMITLAB's first block is compressor (2 of 7). Its main ratio goes
+// to 16. Use the block multiplier to reach the old panel's 20 at 100.
+const compNat = (settings = [60, 20, 50, 50], more = {}) => {
+  const [threshold = 60, ratio = 20, attack = 50, release = 50] = settings;
+  const trim = 50 + ratio * Math.log(20 / 16) / Math.log(16);
+  const ms = .1 * 1000 ** (attack / 100);
+  const p = [threshold, ratio, ms, 100 ** (release / 100), 0, 39, 50, 50, 60, 29, 0, 50, trim, 50, 100, 50];
+  return { type: 'LIMITLAB', on: 1, mix: 100, p, ...more };
+};
 const compSpl = (p = compProg.defaults.slice(), more = {}) => ({ type: 'USER', prog: 0, on: 1, mix: 100, p, ...more });
 const pitchIns = (p = [50,55,65.412,50]) => ({ type:'PITCHLAB', on:1, mix:100, p });
 
@@ -244,7 +252,9 @@ const eng48 = await openEng(48000, 128);
   const sL = new Float32Array(N); for (let i = 0; i < N; ++i) sL[i] = 0.25 * Math.sin(2 * Math.PI * 220 * i / rate);
   sL[3000] = 1e-40;
   const mP = eng48.putAudio(pL), mS = eng48.putAudio(sL);
-  const boost = { type: 'TRANSIENT', on: 1, mix: 100, p: [100, 100, 50, 100] };
+  // LIMITLAB block 3 is the transient shaper.
+  const boost = { type: 'LIMITLAB', on: 1, mix: 100,
+    p: [100, 100, 50, 100, 0, 39, 50, 50, 60, 43, 0, 50, 50, 50, 100, 50] };
   const gIdx = eng48.m._s88_stem_layout(0) + 3;
   for (const [name, ins, micro] of [['Pump', pumpIns(), [pumpProg]], ['Comp native', compNat(), []], ['Comp SPL', compSpl(), [compProg]], ['Pitchlab', pitchIns(), []]]) {
     const song = {

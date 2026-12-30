@@ -6,25 +6,36 @@ import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } 
 const need = createRequire(import.meta.url), R = path.join(path.dirname(new URL(import.meta.url).pathname), '..'); globalThis.window = globalThis;
 const N = need('../ui/spl-next.js'), files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '*.spl'], { cwd: R, maxBuffer: 1e8 }).toString().trim().split('\n').filter(f => fs.existsSync(path.join(R, f))).sort(), read = f => fs.readFileSync(path.join(R, f), 'utf8');
 // a run of words is kept when three files or more have it, twelve times or more in all: what one file does is not a habit
+/** @param {string[]} list */
 function learn(list) {
   const all = new Map(), seen = new Map(); for (const f of list) { const one = new Map(); N.count(one, N.words(read(f))); for (const [k, m] of one) { seen.set(k, (seen.get(k) || 0) + 1); const to = all.get(k) || new Map(); for (const [x, v] of m) to.set(x, (to.get(x) || 0) + Math.min(v, 8)); all.set(k, to); } }
-  const next = {}; for (const [k, m] of [...all].sort((a, b) => (a[0] < b[0] ? -1 : 1))) { let sum = 0; for (const v of m.values()) sum += v; if (seen.get(k) < 3 || sum < 12 || k.length > 60) continue; const top = [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).filter(([x, v]) => v > 1 && x.length < 40).slice(0, 6).map(([x, v]) => [x, Math.round(100 * v / sum)]).filter(x => x[1] > 0); if (top.length) next[k] = top.flat(); }
+  /** @type {Record<string, (string | number)[]>} */
+  const next = {};
+  for (const [k, m] of [...all].sort((a, b) => (a[0] < b[0] ? -1 : 1))) { let sum = 0; for (const v of m.values()) sum += v; if (seen.get(k) < 3 || sum < 12 || k.length > 60) continue; const top = [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).filter(([x, v]) => v > 1 && x.length < 40).slice(0, 6).map(([x, v]) => [x, Math.round(100 * v / sum)]).filter(x => x[1] > 0); if (top.length) next[k] = top.flat(); }
   // the common names on their own, for what is half typed: each in a share of 1000 files
   const own = new Map(); for (const f of list) for (const x of new Set(N.words(read(f)))) if (/^[A-Za-z_]\w{2,}$/.test(x)) own.set(x, (own.get(x) || 0) + 1);
   next[''] = [...own].filter(x => x[1] > 3).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 1500).flatMap(([x, v]) => [x, Math.max(1, Math.round(1000 * v / list.length))]);
   // a longer run that says no more than the shorter one it ends with is left out
   for (const k of Object.keys(next)) { const short = k.split(' ').slice(1).join(' '); if (short && next[short] && next[short][0] === next[k][0] && next[short].length === next[k].length && Math.abs(next[short][1] - next[k][1]) < 8) delete next[k]; }
-  // Keep the most widely shared contexts within the download budget.
-  // Shorter contexts still supply guesses for rare phrases.
-  let bytes = Buffer.byteLength(JSON.stringify(next)) + Object.keys(next).length;
-  const rare = Object.keys(next).filter(Boolean).sort((a, b) =>
-    seen.get(a) - seen.get(b) || b.length - a.length);
+  // Punctuation still counts in the context and in each probability.
+  // Remove it only after ranking and shortening, so every visible word
+  // keeps its original weight and all of its contexts.
+  for (const [key, values] of Object.entries(next)) {
+    const shown = values.filter((_, i) => /^[\w"]/.test(String(values[i - i % 2])));
+    if (shown.length) next[key] = shown;
+    else delete next[key];
+  }
+  // A few phrases have left the training set since the previous release.
+  // Keep their published suggestions without double-counting a returning word.
   /** @type {Record<string, (string | number)[]>} */
-  const entries = next;
-  for (const key of rare) {
-    if (bytes <= 699800) break;
-    bytes -= Buffer.byteLength(JSON.stringify([key, entries[key]]));
-    delete entries[key];
+  const previous = JSON.parse(read('tools/spl-next-legacy.json'));
+  for (const [key, pairs] of Object.entries(previous)) {
+    const row = next[key] ||= [];
+    for (let i = 0; i < pairs.length; i += 2) {
+      const word = pairs[i], weight = pairs[i + 1];
+      if (typeof word === 'string' && typeof weight === 'number' && !row.includes(word))
+        row.push(word, weight);
+    }
   }
   return { about: 'which word follows which in the SPL here, in %: node tools/spl_next.mjs', next };
 }

@@ -27,6 +27,10 @@ const put = song => {
   // History holds the very same map as the document. Protect it in release
   // builds too. Row edits replace a single row and share all the others.
   for (const track of song.tracks) {
+    // Lab validation can reuse only immutable knob arrays.
+    for (const slot of track.inserts || []) {
+      if (slot && Object.hasOwn(M.LABS, slot.type)) freeze(slot.p);
+    }
     const rows=track.patch?.sampler?.regions;
     if (Array.isArray(rows) && !regionLists.has(rows)) {
       for (const r of rows) freeze(r);
