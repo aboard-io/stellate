@@ -146,7 +146,7 @@ const META_ROWS = [
   ['clav', 'keyboards', 'harpsichords-clavs', 'Clav',
     'Amplified tangent keyboard whose metal blades strike short strings for tight, funky percussion.',
     'tangent keyboard,funk keys,clavi,plucked clav,amplified clavichord,percussive keys,strings',
-    'kit/shelf/preset-clavinet-funk.webp', 'Germany'],
+    'kit/shelf/preset-clavkeys-funk.webp', 'Germany'],
   ['toy-piano', 'keyboards', 'harpsichords-clavs', 'Toy piano',
     'Miniature keyboard striking short metal rods for a delicate, slightly inharmonic chime.',
     'miniature piano,metal rods,chime keyboard,tiny piano,bell keys',
@@ -158,7 +158,7 @@ const META_ROWS = [
   ['tape-keyboard', 'keyboards', 'synth-tape-keys', 'Tape keyboard',
     'Polyphonic playback keyboard triggering eight-second magnetic tape strips of flute, strings, and choir.',
     'tape strips,magnetic tape,replay keyboard,vintage strings,tape flute,tape choir,analog tape',
-    'kit/shelf/rack-sb-mellotron.webp', 'United Kingdom'],
+    'kit/shelf/rack-sb-tapekeys.webp', 'United Kingdom'],
 
   // ---- Guitars and plucked strings
   ['nylon-guitar', 'guitars', 'acoustic-guitars', 'Nylon-string guitar',
@@ -826,7 +826,7 @@ const RACK_HOME = {
   'acid-pair': ['rack-acid-pair', 'basses', 'acid-basses', 'Acid pair', 'dual acid bass,diode filter,squelch,two lines'],
   'basement': ['rack-basement', 'basses', 'synth-basses', 'Basement', 'sub octave saw,mono bass synth,deep bass rack'],
   'east': ['rack-east-bass', 'basses', 'synth-basses', 'East bass', 'classic bass synth,four pole filter,two oscillators'],
-  'sb-mellotron': ['tape-keyboard', 'keyboards', 'synth-tape-keys', 'Tape keyboard', ''],
+  'sb-tapekeys': ['tape-keyboard', 'keyboards', 'synth-tape-keys', 'Tape keyboard', ''],
   'sb-ensemble': ['rack-string-ensemble', 'strings', 'synth-strings', 'String ensemble rack', 'divide down strings,chorus ensemble,synth strings,five stops'],
   'sb-tonewheel': ['rack-tonewheel-organ', 'organs', 'electric-organs', 'Tonewheel organ rack', 'drawbar organ,nine drawbars,rotary speaker,key click,organ'],
   'drone-lab': ['drone-lab', 'textures', 'drones', 'Drone Lab', 'four voices,feedback circle,twelve lfos,filter bank,ambient drone'],
@@ -835,14 +835,14 @@ const RACK_HOME = {
   'machine-builder': ['rack-machine-builder', 'synths', 'song-studios', 'Machine Builder', 'clockwork,gears,music boxes,hammers,bellows,mechanisms'],
   'dnb-rig': ['studio-drum-and-bass', 'synths', 'song-studios', 'Drum and bass', ''],
   // Whole-instrument synths
-  'model-d': ['rack-three-osc-mono', 'synths', 'whole-synths', '3 Oscillator Mono', 'analog monosynth,ladder filter,three oscillators,overload feedback,classic mono'],
-  'sb-juno60': ['rack-six-voice-chorus', 'synths', 'whole-synths', '6 Voice + Chorus', 'analog polysynth,stereo chorus,four pole filter,dco,warm poly'],
-  'sb-dx7': ['rack-six-operator-fm', 'synths', 'whole-synths', '6 Operator FM', 'fm synth,six operators,digital fm,electric piano,fm bells,algorithm'],
-  'sb-cz101': ['rack-phase-distortion', 'synths', 'whole-synths', 'Phase Distortion', 'phase distortion synth,digital cosine,bent clock,bright digital'],
-  'sb-ppg': ['rack-wavetable-filter', 'synths', 'whole-synths', 'Wavetable + Filter', 'hybrid wavetable synth,digital wave,analog filter,scanning wave'],
+  'mono3': ['rack-three-osc-mono', 'synths', 'whole-synths', '3 Oscillator Mono', 'analog monosynth,ladder filter,three oscillators,overload feedback,classic mono'],
+  'sb-chorus6': ['rack-six-voice-chorus', 'synths', 'whole-synths', '6 Voice + Chorus', 'analog polysynth,stereo chorus,four pole filter,dco,warm poly'],
+  'sb-fm6': ['rack-six-operator-fm', 'synths', 'whole-synths', '6 Operator FM', 'fm synth,six operators,digital fm,electric piano,fm bells,algorithm'],
+  'sb-phase': ['rack-phase-distortion', 'synths', 'whole-synths', 'Phase Distortion', 'phase distortion synth,digital cosine,bent clock,bright digital'],
+  'sb-wavetable': ['rack-wavetable-filter', 'synths', 'whole-synths', 'Wavetable + Filter', 'hybrid wavetable synth,digital wave,analog filter,scanning wave'],
   'sb-additive': ['rack-additive-16', 'synths', 'whole-synths', '16 Harmonic Additive', 'additive synth,sixteen harmonics,drawbar partials,harmonic spectrum'],
   'sb-vector': ['rack-vector-synth', 'synths', 'whole-synths', 'Vector Synth', 'vector synthesis,four corners,joystick morph,digital pad'],
-  'sb-vcs3': ['rack-pin-matrix', 'synths', 'whole-synths', 'Pin Matrix Synth', 'matrix pin synth,ring modulator,joystick,experimental analog'],
+  'sb-pinmatrix': ['rack-pin-matrix', 'synths', 'whole-synths', 'Pin Matrix Synth', 'matrix pin synth,ring modulator,joystick,experimental analog'],
   'sb-sampler': ['rack-light-pen-sampler', 'samples', 'samplers', 'Light-Pen Sampler', 'early digital sampler,drawn wave,slow sample clock,lo fi sampler'],
   'sb-ondes': ['rack-ring-and-ribbon', 'synths', 'whole-synths', 'Ring and Ribbon', 'ribbon synth,expressive wire,diffuser strings,gong speaker,early electronic'],
   'sb-theremin': ['rack-theremin', 'synths', 'whole-synths', 'Theremin', 'aerial pitch,hands in air,heterodyne,gliding sine,early electronic'],
@@ -852,7 +852,7 @@ const RACK_HOME = {
   'cabinet-35': ['rack-cabinet-35', 'synths', 'modular-cabinets', 'Cabinet 35', 'middle modular cabinet,fixed filter bank,coupled filters,ribbon'],
   'cabinet-55': ['rack-cabinet-55', 'synths', 'modular-cabinets', 'Cabinet 55', 'large modular cabinet,forty modules,sequencers,fixed filter bank'],
   'east-coast': ['rack-east-coast', 'synths', 'modular-cabinets', 'East Coast cabinet', 'subtractive modular,ladder filter,sample and hold'],
-  'sb-system55': ['rack-three-osc-modular', 'synths', 'modular-cabinets', '3 Oscillator Modular', 'modular synth,ladder filter,step sequencer,analog cabinet'],
+  'sb-modular3': ['rack-three-osc-modular', 'synths', 'modular-cabinets', '3 Oscillator Modular', 'modular synth,ladder filter,step sequencer,analog cabinet'],
   'eurorack': ['rack-eurorack', 'synths', 'modular-cabinets', 'Eurorack', 'modular case,patchable modules,custom rack,patch cords'],
   'field-case': ['rack-field-case', 'synths', 'modular-cabinets', 'Field Case', 'portable modular,semi modular,spring reverb,three oscillators'],
   'hundred': ['rack-hundred', 'synths', 'modular-cabinets', 'Hundred', 'west coast modular,touch plates,eight stages,chance,wavefolder'],
@@ -860,7 +860,7 @@ const RACK_HOME = {
   'west': ['rack-west', 'synths', 'modular-cabinets', 'West Coast voice', 'west coast modular,complex oscillator,low pass gate,wavefolder'],
   'west-200': ['rack-west-200', 'synths', 'modular-cabinets', 'West 200', 'west coast modular,complex oscillator,function generator,low pass gate'],
   'west-208': ['rack-west-208', 'synths', 'modular-cabinets', 'West 208', 'portable west coast,easel,touch keyboard,pulser,low pass gate'],
-  'west-cabinet': ['rack-west-cabinet', 'synths', 'modular-cabinets', 'West Cabinet', 'west coast modular cabinet,wavefolding,buchla style without brand,low pass gate'],
+  'west-cabinet': ['rack-west-cabinet', 'synths', 'modular-cabinets', 'West Cabinet', 'west coast modular cabinet,wavefolding,complex oscillator,low pass gate'],
   'west-coast': ['rack-west-coast', 'synths', 'modular-cabinets', 'West Coast cabinet', 'west coast modular,complex oscillator,low pass gate,wavefolder'],
   'west-distributor': ['rack-west-distributor', 'synths', 'modular-cabinets', 'West Distributor', 'west coast modular,clock distributor,polyphonic waves'],
   'west-suitcase': ['rack-west-suitcase', 'synths', 'modular-cabinets', 'West Suitcase', 'traveling west coast modular,folding case,low pass gate'],
@@ -1210,7 +1210,7 @@ function kitTarget(it) {
 const ROOM_TARGET = {
   // Core acoustic Room bodies & variants
   'piano': 'grand-piano', 'open-piano': 'grand-piano', 'upright-piano': 'upright-piano', 'electric-grand': 'electric-grand',
-  'tine-piano': 'tine-piano', 'reed-piano': 'reed-piano', 'harpsichord': 'harpsichord', 'clav': 'clav', 'clavinet': 'clav',
+  'tine-piano': 'tine-piano', 'reed-piano': 'reed-piano', 'harpsichord': 'harpsichord', 'clav': 'clav', 'clavkeys': 'clav',
   'the-drop': 'prepared-piano', 'robot': 'prepared-piano',
   'nylon-guitar': 'nylon-guitar', 'guitar': 'nylon-guitar', 'steel-guitar': 'steel-guitar', 'twelve-string': 'twelve-string-guitar',
   'electric-guitar': 'clean-electric-guitar', 'overdriven-guitar': 'driven-electric-guitar',
@@ -1252,7 +1252,7 @@ const ROOM_TARGET = {
 
 // Playable Room IDs from stand.js (extra non-instrument/singer shelf entries that are playable by keys)
 const ROOM_EXTRA_PLAYED = new Set([
-  'piano', 'clavinet', 'trumpet', 'flugelhorn', 'cornett', 'trombone', 'horn', 'tuba', 'bagpipe-trumpet',
+  'piano', 'clavkeys', 'trumpet', 'flugelhorn', 'cornett', 'trombone', 'horn', 'tuba', 'bagpipe-trumpet',
   'clarinet', 'saxophone', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'vibraphone', 'harp', 'gong',
   'chimes', 'tongues', 'springdrum', 'pipes', 'plate', 'ball', 'airbed', 'pane', 'prism', 'lens',
   'mirror', 'glasswheel', 'kaleidoscope', 'automaton', 'robot',

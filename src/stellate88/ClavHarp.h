@@ -1,4 +1,4 @@
-// The clavinet's harp, for its sound (StruckKeys.cpp) and its thing on the Table (table/Clavinet.h); ui/table/things/clavinet/look.js has the
+// The clavkeys's harp, for its sound (StruckKeys.cpp) and its thing on the Table (table/Clavkeys.h); ui/table/things/clavkeys/look.js has the
 // same numbers. cm: x from the player to the back, y from the bass to the treble. A string runs from its anvil, under its key, aslant to a
 // bridge that is one straight bar. Its lengths and slants are chosen, not measured (docs/TABLE-MODELS.md).
 #pragma once

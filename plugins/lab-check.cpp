@@ -14,7 +14,7 @@
 #include <CoreFoundation/CoreFoundation.h>
 
 #define CHECK(x) do { if (!(x)) { std::cerr << index << " line " << __LINE__ << ": " #x "\n"; return 1; } } while (0)
-// As in tests/move/host.cpp, count the allocator on the calling thread
+// As in tests/portable/host.cpp, count the allocator on the calling thread
 // only. Worker-side provisioning is allowed while audio runs.
 extern "C" void (*malloc_logger)(uint32_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uint32_t);
 static std::atomic<bool> rendering{false};

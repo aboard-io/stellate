@@ -84,7 +84,7 @@ let reading = {
   rhythm: "A straight machine backbeat with tuned clicks and drums between; the guitar does the sixteenths.",
   melody: "Falsetto phrases, short and teasing, stacked for the refrain.",
   harmony: "Plain triads: I, IV, flat VII.",
-  instruments: "Linn drum machine, polyphonic synthesizers, scratched and distorted guitars, a thin synthesizer bass, voices.",
+  instruments: "Sample-based drum machine, polyphonic synthesizers, scratched and distorted guitars, a thin synthesizer bass, voices.",
   form: "Pop song length and shape, with a guitar solo where a horn break would be.",
   production: "Dry, bright and strange: guitar pedals used on drums.",
   who: "Prince, the Time, Vanity 6, Sheila E., Andre Cymone, Jesse Johnson; Jimmy Jam and Terry Lewis",

@@ -2907,13 +2907,6 @@
    "icon": "T_OSC"
   },
   {
-   "id": "field-case-droid",
-   "name": "FIELD CASE DROID",
-   "path": "spl/racks/field-case-droid.spl",
-   "about": "It has something to say: chirps slid from one to the next, with a whistle over them.",
-   "icon": "T_OSC"
-  },
-  {
    "id": "field-case-growl",
    "name": "FIELD CASE GROWL",
    "path": "spl/racks/field-case-growl.spl",
@@ -2932,6 +2925,13 @@
    "name": "FIELD CASE REED",
    "path": "spl/racks/field-case-reed.spl",
    "about": "A nasal reed: narrow pulses, the filter high and still, and a slow shake that comes from the lag.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "field-case-robot",
+   "name": "FIELD CASE ROBOT",
+   "path": "spl/racks/field-case-robot.spl",
+   "about": "It has something to say: chirps slid from one to the next, with a whistle over them.",
    "icon": "T_OSC"
   },
   {
@@ -3152,44 +3152,44 @@
    "icon": "T_OSC"
   },
   {
-   "id": "model-d-brass-stab",
+   "id": "mono3-brass-stab",
    "name": "3 OSCILLATOR MONO BRASS STAB",
-   "path": "spl/racks/model-d-brass-stab.spl",
+   "path": "spl/racks/mono3-brass-stab.spl",
    "about": "Fifth-tuned twin saws biting open through a bright contour.",
    "icon": "studioEast"
   },
   {
-   "id": "model-d-funk-bass",
+   "id": "mono3-funk-bass",
    "name": "3 OSCILLATOR MONO FUNK BASS",
-   "path": "spl/racks/model-d-funk-bass.spl",
+   "path": "spl/racks/mono3-funk-bass.spl",
    "about": "Punchy resonant saw line with a crisp noise transient.",
    "icon": "studioEast"
   },
   {
-   "id": "model-d-hollow-flute",
+   "id": "mono3-hollow-flute",
    "name": "3 OSCILLATOR MONO FLUTE",
-   "path": "spl/racks/model-d-hollow-flute.spl",
+   "path": "spl/racks/mono3-hollow-flute.spl",
    "about": "Single pure triangle with soft pink breath noise.",
    "icon": "studioEast"
   },
   {
-   "id": "model-d-screaming-lead",
+   "id": "mono3-screaming-lead",
    "name": "3 OSCILLATOR MONO LEAD",
-   "path": "spl/racks/model-d-screaming-lead.spl",
+   "path": "spl/racks/mono3-screaming-lead.spl",
    "about": "Three detuned saws with feedback overload and smooth glide.",
    "icon": "studioEast"
   },
   {
-   "id": "model-d-sub-bass",
+   "id": "mono3-sub-bass",
    "name": "3 OSCILLATOR MONO SUB BASS",
-   "path": "spl/racks/model-d-sub-bass.spl",
+   "path": "spl/racks/mono3-sub-bass.spl",
    "about": "Deep 16-foot triangles and square through a tight ladder.",
    "icon": "studioEast"
   },
   {
-   "id": "model-d",
+   "id": "mono3",
    "name": "3 OSCILLATOR MONO",
-   "path": "spl/racks/model-d.spl",
+   "path": "spl/racks/mono3.spl",
    "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop.",
    "icon": "studioEast"
   },
@@ -4076,87 +4076,45 @@
    "icon": "studioEast"
   },
   {
-   "id": "sb-cz101-bass",
-   "name": "PHASE DISTORTION BASS",
-   "path": "spl/racks/sb-cz101-bass.spl",
-   "about": "Snappy phase-bent pluck collapsing fast to a warm sine.",
+   "id": "sb-chorus6-brass",
+   "name": "6 VOICE + CHORUS BRASS",
+   "path": "spl/racks/sb-chorus6-brass.spl",
+   "about": "Saw-forward brass swell riding a fast filter contour.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-cz101-bell",
-   "name": "PHASE DISTORTION BELL",
-   "path": "spl/racks/sb-cz101-bell.spl",
-   "about": "Two lines tuned a fifth apart and ring-multiplied together.",
+   "id": "sb-chorus6-pad",
+   "name": "6 VOICE + CHORUS PAD",
+   "path": "spl/racks/sb-chorus6-pad.spl",
+   "about": "Deep pulse width shimmer with a slow enveloping chorus.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-cz101-brass",
-   "name": "PHASE DISTORTION BRASS",
-   "path": "spl/racks/sb-cz101-brass.spl",
-   "about": "Full phase bend opening with a smooth horn-like attack.",
+   "id": "sb-chorus6-pluck",
+   "name": "6 VOICE + CHORUS PLUCK",
+   "path": "spl/racks/sb-chorus6-pluck.spl",
+   "about": "Crisp short chorus arpeggio with zero sustain.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-cz101-glass",
-   "name": "PHASE DISTORTION GLASS",
-   "path": "spl/racks/sb-cz101-glass.spl",
-   "about": "Gentle phase bend with ring shimmer and a slow release.",
+   "id": "sb-chorus6-strings",
+   "name": "6 VOICE + CHORUS STRINGS",
+   "path": "spl/racks/sb-chorus6-strings.spl",
+   "about": "Airy slow chorus swell opening across wide fifths.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-cz101-organ",
-   "name": "PHASE DISTORTION ORGAN",
-   "path": "spl/racks/sb-cz101-organ.spl",
-   "about": "Steady bent sawtooth wave held flat from attack to release.",
+   "id": "sb-chorus6-sub-bass",
+   "name": "6 VOICE + CHORUS SUB BASS",
+   "path": "spl/racks/sb-chorus6-sub-bass.spl",
+   "about": "Sub-octave square driving a short tight analog pluck.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-cz101",
-   "name": "PHASE DISTORTION",
-   "path": "spl/racks/sb-cz101.spl",
-   "about": "A cosine read by a bent clock, two lines of it.",
-   "icon": "studioEast"
-  },
-  {
-   "id": "sb-dx7-bass",
-   "name": "6 OPERATOR FM BASS",
-   "path": "spl/racks/sb-dx7-bass.spl",
-   "about": "Punchy low fundamental with snappy feedback bite.",
-   "icon": "studioEast"
-  },
-  {
-   "id": "sb-dx7-bell",
-   "name": "6 OPERATOR FM BELL",
-   "path": "spl/racks/sb-dx7-bell.spl",
-   "about": "Inharmonic ratios ringing hard and long with crisp FM sparkle.",
-   "icon": "studioEast"
-  },
-  {
-   "id": "sb-dx7-brass",
-   "name": "6 OPERATOR FM BRASS",
-   "path": "spl/racks/sb-dx7-brass.spl",
-   "about": "Rich feedback-heavy index driving bright brassy chords.",
-   "icon": "studioEast"
-  },
-  {
-   "id": "sb-dx7-ep",
-   "name": "6 OPERATOR FM TINE KEYS",
-   "path": "spl/racks/sb-dx7-ep.spl",
-   "about": "High modulator ratio for bright glassy electric piano tines.",
-   "icon": "studioEast"
-  },
-  {
-   "id": "sb-dx7-marimba",
-   "name": "6 OPERATOR FM MARIMBA",
-   "path": "spl/racks/sb-dx7-marimba.spl",
-   "about": "Woody fourth-harmonic ping with very short operator decay.",
-   "icon": "studioEast"
-  },
-  {
-   "id": "sb-dx7",
-   "name": "6 OPERATOR FM",
-   "path": "spl/racks/sb-dx7.spl",
-   "about": "Six sines in three pairs, one of each pair bending the other.",
+   "id": "sb-chorus6",
+   "name": "6 VOICE + CHORUS",
+   "path": "spl/racks/sb-chorus6.spl",
+   "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus.",
    "icon": "studioEast"
   },
   {
@@ -4202,87 +4160,87 @@
    "icon": "studioEast"
   },
   {
-   "id": "sb-juno60-brass",
-   "name": "6 VOICE + CHORUS BRASS",
-   "path": "spl/racks/sb-juno60-brass.spl",
-   "about": "Saw-forward brass swell riding a fast filter contour.",
+   "id": "sb-fm6-bass",
+   "name": "6 OPERATOR FM BASS",
+   "path": "spl/racks/sb-fm6-bass.spl",
+   "about": "Punchy low fundamental with snappy feedback bite.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-juno60-pad",
-   "name": "6 VOICE + CHORUS PAD",
-   "path": "spl/racks/sb-juno60-pad.spl",
-   "about": "Deep pulse width shimmer with a slow enveloping chorus.",
+   "id": "sb-fm6-bell",
+   "name": "6 OPERATOR FM BELL",
+   "path": "spl/racks/sb-fm6-bell.spl",
+   "about": "Inharmonic ratios ringing hard and long with crisp FM sparkle.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-juno60-pluck",
-   "name": "6 VOICE + CHORUS PLUCK",
-   "path": "spl/racks/sb-juno60-pluck.spl",
-   "about": "Crisp short chorus arpeggio with zero sustain.",
+   "id": "sb-fm6-brass",
+   "name": "6 OPERATOR FM BRASS",
+   "path": "spl/racks/sb-fm6-brass.spl",
+   "about": "Rich feedback-heavy index driving bright brassy chords.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-juno60-strings",
-   "name": "6 VOICE + CHORUS STRINGS",
-   "path": "spl/racks/sb-juno60-strings.spl",
-   "about": "Airy slow chorus swell opening across wide fifths.",
+   "id": "sb-fm6-ep",
+   "name": "6 OPERATOR FM TINE KEYS",
+   "path": "spl/racks/sb-fm6-ep.spl",
+   "about": "High modulator ratio for bright glassy electric piano tines.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-juno60-sub-bass",
-   "name": "6 VOICE + CHORUS SUB BASS",
-   "path": "spl/racks/sb-juno60-sub-bass.spl",
-   "about": "Sub-octave square driving a short tight analog pluck.",
+   "id": "sb-fm6-marimba",
+   "name": "6 OPERATOR FM MARIMBA",
+   "path": "spl/racks/sb-fm6-marimba.spl",
+   "about": "Woody fourth-harmonic ping with very short operator decay.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-juno60",
-   "name": "6 VOICE + CHORUS",
-   "path": "spl/racks/sb-juno60.spl",
-   "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus.",
+   "id": "sb-fm6",
+   "name": "6 OPERATOR FM",
+   "path": "spl/racks/sb-fm6.spl",
+   "about": "Six sines in three pairs, one of each pair bending the other.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-mellotron-choir",
-   "name": "TAPE KEYBOARD CHOIR",
-   "path": "spl/racks/sb-mellotron-choir.spl",
-   "about": "Track C choir tape solo through a softened tape head.",
+   "id": "sb-modular3-bass",
+   "name": "3 OSCILLATOR MODULAR BASS",
+   "path": "spl/racks/sb-modular3-bass.spl",
+   "about": "Tight detuned saws driving a punchy low ladder filter.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-mellotron-flute-strings",
-   "name": "TAPE KEYBOARD FLUTE STRINGS",
-   "path": "spl/racks/sb-mellotron-flute-strings.spl",
-   "about": "Flute and string tracks running together across the head.",
+   "id": "sb-modular3-brass",
+   "name": "3 OSCILLATOR MODULAR BRASS",
+   "path": "spl/racks/sb-modular3-brass.spl",
+   "about": "Three-oscillator bloom swelling open through the ladder.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-mellotron-full-tape",
-   "name": "TAPE KEYBOARD FULL TAPE",
-   "path": "spl/racks/sb-mellotron-full-tape.spl",
-   "about": "All three tape tracks stacked with extra capstan flutter.",
+   "id": "sb-modular3-drone",
+   "name": "3 OSCILLATOR MODULAR DRONE",
+   "path": "spl/racks/sb-modular3-drone.spl",
+   "about": "Slow heavy sub cluster rolling through a dark ladder.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-mellotron-slow-ghost",
-   "name": "TAPE KEYBOARD SLOW GHOST",
-   "path": "spl/racks/sb-mellotron-slow-ghost.spl",
-   "about": "Worn capstan running slow under a dark muffled tape head.",
+   "id": "sb-modular3-lead",
+   "name": "3 OSCILLATOR MODULAR LEAD",
+   "path": "spl/racks/sb-modular3-lead.spl",
+   "about": "Resonant three-oscillator stack tuned wide for bold lines.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-mellotron-strings",
-   "name": "TAPE KEYBOARD STRINGS",
-   "path": "spl/racks/sb-mellotron-strings.spl",
-   "about": "Track B string tape solo with gentle capstan wander.",
+   "id": "sb-modular3-pluck",
+   "name": "3 OSCILLATOR MODULAR PLUCK",
+   "path": "spl/racks/sb-modular3-pluck.spl",
+   "about": "Fast snapping contour over a tight resonant low-pass.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-mellotron",
-   "name": "TAPE KEYBOARD",
-   "path": "spl/racks/sb-mellotron.spl",
-   "about": "Eight seconds of tape a key: flute, strings and choir.",
+   "id": "sb-modular3",
+   "name": "3 OSCILLATOR MODULAR",
+   "path": "spl/racks/sb-modular3.spl",
+   "about": "Three oscillators, the ladder filter and a contour, stepped by the 960.",
    "icon": "studioEast"
   },
   {
@@ -4328,45 +4286,87 @@
    "icon": "studioEast"
   },
   {
-   "id": "sb-ppg-choir",
-   "name": "WAVETABLE + FILTER CHOIR",
-   "path": "spl/racks/sb-ppg-choir.spl",
-   "about": "Warm middle wavetable with slow LFO breath sweep.",
+   "id": "sb-phase-bass",
+   "name": "PHASE DISTORTION BASS",
+   "path": "spl/racks/sb-phase-bass.spl",
+   "about": "Snappy phase-bent pluck collapsing fast to a warm sine.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-ppg-glass-bell",
-   "name": "WAVETABLE + FILTER GLASS BELL",
-   "path": "spl/racks/sb-ppg-glass-bell.spl",
-   "about": "Upper harmonic slice chiming through an open analog filter.",
+   "id": "sb-phase-bell",
+   "name": "PHASE DISTORTION BELL",
+   "path": "spl/racks/sb-phase-bell.spl",
+   "about": "Two lines tuned a fifth apart and ring-multiplied together.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-ppg-metal-pad",
-   "name": "WAVETABLE + FILTER METAL PAD",
-   "path": "spl/racks/sb-ppg-metal-pad.spl",
-   "about": "Bright icy top wave drifting slowly with a long release.",
+   "id": "sb-phase-brass",
+   "name": "PHASE DISTORTION BRASS",
+   "path": "spl/racks/sb-phase-brass.spl",
+   "about": "Full phase bend opening with a smooth horn-like attack.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-ppg-reed-keys",
-   "name": "WAVETABLE + FILTER REED KEYS",
-   "path": "spl/racks/sb-ppg-reed-keys.spl",
-   "about": "Crisp woody table slice suited to rhythmic chords.",
+   "id": "sb-phase-glass",
+   "name": "PHASE DISTORTION GLASS",
+   "path": "spl/racks/sb-phase-glass.spl",
+   "about": "Gentle phase bend with ring shimmer and a slow release.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-ppg-sweep-bass",
-   "name": "WAVETABLE + FILTER SWEEP BASS",
-   "path": "spl/racks/sb-ppg-sweep-bass.spl",
-   "about": "Envelope throwing the table sharply across a tight bass pluck.",
+   "id": "sb-phase-organ",
+   "name": "PHASE DISTORTION ORGAN",
+   "path": "spl/racks/sb-phase-organ.spl",
+   "about": "Steady bent sawtooth wave held flat from attack to release.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-ppg",
-   "name": "WAVETABLE + FILTER",
-   "path": "spl/racks/sb-ppg.spl",
-   "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter.",
+   "id": "sb-phase",
+   "name": "PHASE DISTORTION",
+   "path": "spl/racks/sb-phase.spl",
+   "about": "A cosine read by a bent clock, two lines of it.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-pinmatrix-bells",
+   "name": "PIN MATRIX SYNTH BELLS",
+   "path": "spl/racks/sb-pinmatrix-bells.spl",
+   "about": "Ring modulation routed straight out beside a dark filtered voice.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-pinmatrix-drone",
+   "name": "PIN MATRIX SYNTH DRONE",
+   "path": "spl/racks/sb-pinmatrix-drone.spl",
+   "about": "Three oscillators stacked through a slow heavy trapezoid bed.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-pinmatrix-perc",
+   "name": "PIN MATRIX SYNTH PERC",
+   "path": "spl/racks/sb-pinmatrix-perc.spl",
+   "about": "Noise and pulse pinned into a snapping trapezoid hit.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-pinmatrix-sci-fi",
+   "name": "PIN MATRIX SYNTH SCI-FI",
+   "path": "spl/racks/sb-pinmatrix-sci-fi.spl",
+   "about": "Ring modulator pinned straight to the filter while osc 3 bends pitch.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-pinmatrix-siren",
+   "name": "PIN MATRIX SYNTH SIREN",
+   "path": "spl/racks/sb-pinmatrix-siren.spl",
+   "about": "Low oscillator pinned into both audio pitches for sweeping alarms.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-pinmatrix",
+   "name": "PIN MATRIX SYNTH",
+   "path": "spl/racks/sb-pinmatrix.spl",
+   "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
    "icon": "studioEast"
   },
   {
@@ -4384,13 +4384,6 @@
    "icon": "studioEast"
   },
   {
-   "id": "sb-radiophonic-dalek",
-   "name": "RADIOPHONIC BENCH RING VOICE",
-   "path": "spl/racks/sb-radiophonic-dalek.spl",
-   "about": "Full ring multiplication with low modulator and bright frequency shift.",
-   "icon": "studioEast"
-  },
-  {
    "id": "sb-radiophonic-ghost-reel",
    "name": "RADIOPHONIC BENCH GHOST REEL",
    "path": "spl/racks/sb-radiophonic-ghost-reel.spl",
@@ -4402,6 +4395,13 @@
    "name": "RADIOPHONIC BENCH GLASS ECHO",
    "path": "spl/racks/sb-radiophonic-glass-echo.spl",
    "about": "High metallic sidebands shifted sharply down into the spring.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-radiophonic-ring-voice",
+   "name": "RADIOPHONIC BENCH RING VOICE",
+   "path": "spl/racks/sb-radiophonic-ring-voice.spl",
+   "about": "Full ring multiplication with low modulator and bright frequency shift.",
    "icon": "studioEast"
   },
   {
@@ -4454,45 +4454,45 @@
    "icon": "studioEast"
   },
   {
-   "id": "sb-system55-bass",
-   "name": "3 OSCILLATOR MODULAR BASS",
-   "path": "spl/racks/sb-system55-bass.spl",
-   "about": "Tight detuned saws driving a punchy low ladder filter.",
+   "id": "sb-tapekeys-choir",
+   "name": "TAPE KEYBOARD CHOIR",
+   "path": "spl/racks/sb-tapekeys-choir.spl",
+   "about": "Track C choir tape solo through a softened tape head.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-system55-brass",
-   "name": "3 OSCILLATOR MODULAR BRASS",
-   "path": "spl/racks/sb-system55-brass.spl",
-   "about": "Three-oscillator bloom swelling open through the ladder.",
+   "id": "sb-tapekeys-flute-strings",
+   "name": "TAPE KEYBOARD FLUTE STRINGS",
+   "path": "spl/racks/sb-tapekeys-flute-strings.spl",
+   "about": "Flute and string tracks running together across the head.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-system55-drone",
-   "name": "3 OSCILLATOR MODULAR DRONE",
-   "path": "spl/racks/sb-system55-drone.spl",
-   "about": "Slow heavy sub cluster rolling through a dark ladder.",
+   "id": "sb-tapekeys-full-tape",
+   "name": "TAPE KEYBOARD FULL TAPE",
+   "path": "spl/racks/sb-tapekeys-full-tape.spl",
+   "about": "All three tape tracks stacked with extra capstan flutter.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-system55-lead",
-   "name": "3 OSCILLATOR MODULAR LEAD",
-   "path": "spl/racks/sb-system55-lead.spl",
-   "about": "Resonant three-oscillator stack tuned wide for bold lines.",
+   "id": "sb-tapekeys-slow-ghost",
+   "name": "TAPE KEYBOARD SLOW GHOST",
+   "path": "spl/racks/sb-tapekeys-slow-ghost.spl",
+   "about": "Worn capstan running slow under a dark muffled tape head.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-system55-pluck",
-   "name": "3 OSCILLATOR MODULAR PLUCK",
-   "path": "spl/racks/sb-system55-pluck.spl",
-   "about": "Fast snapping contour over a tight resonant low-pass.",
+   "id": "sb-tapekeys-strings",
+   "name": "TAPE KEYBOARD STRINGS",
+   "path": "spl/racks/sb-tapekeys-strings.spl",
+   "about": "Track B string tape solo with gentle capstan wander.",
    "icon": "studioEast"
   },
   {
-   "id": "sb-system55",
-   "name": "3 OSCILLATOR MODULAR",
-   "path": "spl/racks/sb-system55.spl",
-   "about": "Three oscillators, the ladder filter and a contour, stepped by the 960.",
+   "id": "sb-tapekeys",
+   "name": "TAPE KEYBOARD",
+   "path": "spl/racks/sb-tapekeys.spl",
+   "about": "Eight seconds of tape a key: flute, strings and choir.",
    "icon": "studioEast"
   },
   {
@@ -4580,48 +4580,6 @@
    "icon": "studioEast"
   },
   {
-   "id": "sb-vcs3-bells",
-   "name": "PIN MATRIX SYNTH BELLS",
-   "path": "spl/racks/sb-vcs3-bells.spl",
-   "about": "Ring modulation routed straight out beside a dark filtered voice.",
-   "icon": "studioEast"
-  },
-  {
-   "id": "sb-vcs3-drone",
-   "name": "PIN MATRIX SYNTH DRONE",
-   "path": "spl/racks/sb-vcs3-drone.spl",
-   "about": "Three oscillators stacked through a slow heavy trapezoid bed.",
-   "icon": "studioEast"
-  },
-  {
-   "id": "sb-vcs3-perc",
-   "name": "PIN MATRIX SYNTH PERC",
-   "path": "spl/racks/sb-vcs3-perc.spl",
-   "about": "Noise and pulse pinned into a snapping trapezoid hit.",
-   "icon": "studioEast"
-  },
-  {
-   "id": "sb-vcs3-sci-fi",
-   "name": "PIN MATRIX SYNTH SCI-FI",
-   "path": "spl/racks/sb-vcs3-sci-fi.spl",
-   "about": "Ring modulator pinned straight to the filter while osc 3 bends pitch.",
-   "icon": "studioEast"
-  },
-  {
-   "id": "sb-vcs3-siren",
-   "name": "PIN MATRIX SYNTH SIREN",
-   "path": "spl/racks/sb-vcs3-siren.spl",
-   "about": "Low oscillator pinned into both audio pitches for sweeping alarms.",
-   "icon": "studioEast"
-  },
-  {
-   "id": "sb-vcs3",
-   "name": "PIN MATRIX SYNTH",
-   "path": "spl/racks/sb-vcs3.spl",
-   "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
-   "icon": "studioEast"
-  },
-  {
    "id": "sb-vector-bell",
    "name": "4 CORNER VECTOR BELL",
    "path": "spl/racks/sb-vector-bell.spl",
@@ -4661,6 +4619,48 @@
    "name": "4 CORNER VECTOR",
    "path": "spl/racks/sb-vector.spl",
    "about": "Four waves at the corners of a diamond, mixed by a stick.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-wavetable-choir",
+   "name": "WAVETABLE + FILTER CHOIR",
+   "path": "spl/racks/sb-wavetable-choir.spl",
+   "about": "Warm middle wavetable with slow LFO breath sweep.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-wavetable-glass-bell",
+   "name": "WAVETABLE + FILTER GLASS BELL",
+   "path": "spl/racks/sb-wavetable-glass-bell.spl",
+   "about": "Upper harmonic slice chiming through an open analog filter.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-wavetable-metal-pad",
+   "name": "WAVETABLE + FILTER METAL PAD",
+   "path": "spl/racks/sb-wavetable-metal-pad.spl",
+   "about": "Bright icy top wave drifting slowly with a long release.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-wavetable-reed-keys",
+   "name": "WAVETABLE + FILTER REED KEYS",
+   "path": "spl/racks/sb-wavetable-reed-keys.spl",
+   "about": "Crisp woody table slice suited to rhythmic chords.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-wavetable-sweep-bass",
+   "name": "WAVETABLE + FILTER SWEEP BASS",
+   "path": "spl/racks/sb-wavetable-sweep-bass.spl",
+   "about": "Envelope throwing the table sharply across a tight bass pluck.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-wavetable",
+   "name": "WAVETABLE + FILTER",
+   "path": "spl/racks/sb-wavetable.spl",
+   "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter.",
    "icon": "studioEast"
   },
   {

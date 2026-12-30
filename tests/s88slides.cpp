@@ -1,4 +1,4 @@
-// THE HAND THAT SLIDES (src/stellate88/SlideHand.h): a lick played three times over on a dobro, a pedal steel and a guqin, and a
+// THE HAND THAT SLIDES (src/stellate88/SlideHand.h): a lick played three times over on a resonator, a pedal steel and a guqin, and a
 // cornett's run. Checks: no two playings are alike; stopped and played again the song is the same to the sample; the blocks
 // the host asks for and the sample rate move nothing that is heard; and every slide comes to rest on its note.
 #include "../src/stellate88/SlideHand.h"
@@ -64,7 +64,7 @@ int main() {
     check(slow > 3 * quick && past > 40 && shy > 40, "some are quick and some slow, some go past and some stop short: " + std::to_string(past) + " and " + std::to_string(shy) + " of 400");
 
     struct { const char* name; const char* type; int wave, glide, at; } const all[] = {
-        { "dobro", "GUITAR", 32, 90, 55 }, { "pedal steel", "GUITAR", 33, 160, 64 }, { "guqin", "GUITAR", 22, 110, 48 }, { "cornett", "BRASS", 5, 0, 67 }, { "clarinet", "WIND", 8, 0, 67 }, { "flute", "WIND", 10, 0, 74 } };
+        { "resonator", "GUITAR", 32, 90, 55 }, { "pedal steel", "GUITAR", 33, 160, 64 }, { "guqin", "GUITAR", 22, 110, 48 }, { "cornett", "BRASS", 5, 0, 67 }, { "clarinet", "WIND", 8, 0, 67 }, { "flute", "WIND", 10, 0, 74 } };
     for (const auto& k : all) {
         std::string notes;
         for (int bar_ = 0; bar_ < 3; ++bar_) {

@@ -53,7 +53,7 @@ await page.waitForFunction(()=>{ const l = S88RoomLive.on?.glasses; return l?.le
   const after = (await lit())[1].slice(9,13); assert.ok(after.every(v=>v===after[0]),'drawn across, all four are as the first: '+before+' '+after); assert.equal(await steps(),n1+1,'in one step'); }
 })]);
 // (two at a time: each draws its room with the processor)
-await Promise.all([on('model-d',async({page,m,at,part,value,undo})=>{
+await Promise.all([on('mono3',async({page,m,at,part,value,undo})=>{
 { const e = await part('switch'), [x,y] = await at(e), was = await value(e); await m.click(x,y); await page.waitForTimeout(250); assert.notEqual(await value(e),was,'its switch is thrown'); await undo(); assert.equal(await value(e),was); }
 // (a program is put on the track that stands here, whatever the studio's page looks at)
 { const was = await page.evaluate(()=>{ S88RackStudio.state.el = document.createElement('div'); S88RackStudio.state.track = 0; return [JSON.stringify(S88.song.tracks[0]),JSON.stringify(S88.song.micro)]; }), e = await page.evaluate(()=>{ const q = S88RoomSynth.laid.get(SL).look.lies.controls.find(q=>q.param==='program.3'); return {x:q.x,z:q.z}; });

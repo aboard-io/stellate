@@ -1,4 +1,4 @@
-// Every bar of the marimba and every key of the clavinet under a finger, where it is drawn: along the whole of it, close by. At both sizes.
+// Every bar of the marimba and every key of the electric clavichord under a finger, where it is drawn: along the whole of it, close by. At both sizes.
 //   ONLY=marimba WIDTH=390 node tests/browser/run.mjs table-bars     (either may be left out)
 import assert from 'node:assert/strict';
 import { chromium, site } from './site.mjs';
@@ -6,7 +6,7 @@ import { held, whole } from './room.mjs';
 
 const errors = [], ID = 'room', browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 try {
-  for (const [kind, preset, low, high] of [['marimba', 'marimba-clay', 48, 84], ['clavinet', 'clavinet-funk', 29, 88]].filter(q => !process.env.ONLY || q[0] === process.env.ONLY)) for (const [width, height] of [[1440, 900], [390, 844]].filter(q => !process.env.WIDTH || q[0] === +process.env.WIDTH)) {
+  for (const [kind, preset, low, high] of [['marimba', 'marimba-clay', 48, 84], ['clavkeys', 'clavkeys-funk', 29, 88]].filter(q => !process.env.ONLY || q[0] === process.env.ONLY)) for (const [width, height] of [[1440, 900], [390, 844]].filter(q => !process.env.WIDTH || q[0] === +process.env.WIDTH)) {
     const phone = width < 600, page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone }); page.on('pageerror', e => errors.push(kind + ' ' + String(e.stack || e.message).slice(0, 400)));
     await page.goto(site + '#' + ID + '/in@' + preset); await whole(page); const p = held(page, ID); await p.ready(); await p.waitForFunction(k => S88App.tabletop()?.things.some(t => t.kind === k), kind); await p.waitForTimeout(1200);
     await p.evaluate(() => { const M = window.S88, was = M.liveNoteOn; window.downs = []; M.liveNoteOn = (t, n, v) => { window.downs.push(n); return was(t, n, v); }; });

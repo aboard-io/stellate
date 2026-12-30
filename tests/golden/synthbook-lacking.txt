@@ -226,7 +226,7 @@ thing:chimes
 thing:choristers
 thing:clarinet
 thing:clav
-thing:clavinet
+thing:clavkeys
 thing:closed-hat
 thing:cloth
 thing:cog

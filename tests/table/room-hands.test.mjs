@@ -17,7 +17,7 @@ import { T, Stand, display, Play, Robot } from './drawn.mjs';
  * @typedef {{ innerWidth?: number; S88Tabletop?: { stands: { PLAYED: string[] } } }} TabletopWindow
  */
 
-const own = new Set('cello guitar clarinet saxophone trombone snare kick vibraphone gong chimes tongues springdrum marimba piano clavinet'.split(' '));
+const own = new Set('cello guitar clarinet saxophone trombone snare kick vibraphone gong chimes tongues springdrum marimba piano clavkeys'.split(' '));
 /** @type {PianoView} */
 const view={S88:M, S88C:C, S88Plain:{}, S88Tabletop:T, S88TablePlayMap:Play,
   S88PianoRoll:{make:()=>({})}, S88L10n:{t:k=>k}};

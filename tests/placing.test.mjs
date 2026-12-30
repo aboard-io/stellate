@@ -36,7 +36,7 @@ const first = q => B.found(q)[0].items[0];
 await B.use(first('tempo 96'), 0);
 assert.equal(S().bpm, 96);
 assert.equal(first('swing 60').told, 60);
-for (const q of ['808', 'kick 909', 'tempo 5000']) assert.equal(first(q).told, undefined, q);
+for (const q of ['812', 'kick 914', 'tempo 5000']) assert.equal(first(q).told, undefined, q);
 const more = B.again();
 assert(B.found('piano').length, 'what is listed is found while the lists are made again');
 await more;

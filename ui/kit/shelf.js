@@ -122,7 +122,7 @@ const surname = who => SURNAME[who] || (/^Anonymous/.test(who) ? 'Traditional' :
 const TRADITION = new Map(SHELVES.flatMap(([name, list]) => list.split(',').map(t => /** @type {[string, string]} */ ([t, name]))));
 
 /** the racks that are one instrument each, with its own face (os/core/rack-whole.js) */
-const WHOLE = /^(sb-.+|field-case|model-d(?:-.+)?|quintet|chandelier|promenade|turnstile|vespers|orrery|silverfish|wave-cube|bellwether|roundelay|brigade|spindrift|drone-lab|machine-builder|sextant|stellate-85|west-distributor|boom|club|snapper|basement|cricket|tandem|taproot|triphammer|mayfly|sideboard|jacquard|glass|cascade)$/;
+const WHOLE = /^(sb-.+|field-case|mono3(?:-.+)?|quintet|chandelier|promenade|turnstile|vespers|orrery|silverfish|wave-cube|bellwether|roundelay|brigade|spindrift|drone-lab|machine-builder|sextant|stellate-85|west-distributor|boom|club|snapper|basement|cricket|tandem|taproot|triphammer|mayfly|sideboard|jacquard|glass|cascade)$/;
 
 // The labs have native faces in the scripts index, no separate microcode files.
 const effectLabs = scripts => scripts.effects.filter(e => e.makes?.endsWith('LAB'))
@@ -194,7 +194,7 @@ const ROOMS = new Set(['room', 'eurorack', 'lab', 'studio', 'learn_studio', 'ear
 /** the file of a room's small picture: ui/kit/shelf/NAME.webp (tools/shelf_thumbs.mjs makes them) */
 const thumb = it => {
   // Presets on the same drawn synth share the instrument's photograph.
-  if (it.kind === 'rack') return 'rack-' + it.id.replace(/^(sb-[^-]+|model-d)-.+$/, '$1');
+  if (it.kind === 'rack') return 'rack-' + it.id.replace(/^(sb-[^-]+|mono3)-.+$/, '$1');
   if (it.kind === 'instrument' || Array.isArray(it.sounds)) return 'inst-' + it.id;
   return (it.kind === 'room' ? 'preset' : it.kind) + '-' + it.id;
 };

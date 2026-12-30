@@ -1,7 +1,7 @@
 // THE TWO SYNTHBOOK PAGES THAT ARE PAGES OF THEIR OWN, the West Distributor and the mono synth: every control heard, by the measure the
 // other pages have (tests/synthbook-real.test.mjs). The West Distributor is turned by its commands, its rack following; the mono synth
-// by the same calls its drawing makes (ui/model-d.js, createSplHost in ui/kit/sketch-paper.js).
-//   node tests/synthbook-own.test.mjs            (TABLE=file: the figures; ONLY=west or model-d)
+// by the same calls its drawing makes (ui/mono3.js, createSplHost in ui/kit/sketch-paper.js).
+//   node tests/synthbook-own.test.mjs            (TABLE=file: the figures; ONLY=west or mono3)
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { M, H, lib, hear, seen, apart, Store } from './synthbook-kit.mjs';
@@ -31,11 +31,11 @@ if (!only || only === 'west') {
     back(); set(Object.fromEntries([1, 2, 3, 4].map(k => ['level' + k, k === ch ? 0.9 : 0]))); const lo = copy(M.song); C.exec(id, a); await row('west', name, 'before/after', lo, copy(M.song), t, keys, 3); C.exec('west.resetLeads', {});
   }
 }
-if (!only || only === 'model-d') {
-  for (const f of ['kit/keybed.js', 'kit/sketch-paper.js', 'model-d-dsp.js', 'model-d.js']) (0, eval)(readFileSync(new URL('../ui/' + f, import.meta.url), 'utf8'));
+if (!only || only === 'mono3') {
+  for (const f of ['kit/keybed.js', 'kit/sketch-paper.js', 'mono3-dsp.js', 'mono3.js']) (0, eval)(readFileSync(new URL('../ui/' + f, import.meta.url), 'utf8'));
   W.S88RackStudio = { ready: async () => {}, fetchText: async p => readFileSync(new URL('../ui/' + p, import.meta.url), 'utf8'), lib };
   await C.exec('song.init', {}, { confirmed: true });
-  const P = W.S88ModelD, host = W.S88Sketch.createSplHost({ rackPath: 'spl/racks/model-d.spl', title: '3 OSCILLATOR MONO', track: 0 }), got = await host.load(); assert.ok(got.ok, got.error);
+  const P = W.S88Mono3, host = W.S88Sketch.createSplHost({ rackPath: 'spl/racks/mono3.spl', title: '3 OSCILLATOR MONO', track: 0 }), got = await host.load(); assert.ok(got.ok, got.error);
   P.runtime.spl = host; P.runtime.splReady = true;
   // what has to be so for a control to have something to do: the wheel up for what it moves, noise on for its colour, two keys for a glide
   const GIVEN = { modMix: { mod: 1, oscMod: 1, 'mix.noise': 0.8 }, mod: { oscMod: 1 }, oscMod: { mod: 1 }, filterMod: { mod: 1 }, 'mix.noise': { 'mix.noiseOn': 1 }, 'mix.noiseOn': { 'mix.noise': 0.9 }, 'mix.noisePink': { 'mix.noiseOn': 1, 'mix.noise': 1, 'mix.osc1On': 0, 'mix.osc2On': 0, 'mix.osc3On': 0 },
@@ -43,12 +43,12 @@ if (!only || only === 'model-d') {
   for (const [osc, i] of [['osc.0', 0], ['osc.1', 1], ['osc.2', 2]]) for (const k of ['range', 'wave', 'freq']) GIVEN[osc + '.' + k] = Object.fromEntries([0, 1, 2].filter(j => j !== i).map(j => [`mix.osc${j + 1}On`, 0]));
   const FLAGS = ['oscMod', 'filterMod', 'osc3Ctrl', 'kbd1', 'kbd2', 'glideOn', 'decayOn', 'mix.osc1On', 'mix.osc2On', 'mix.osc3On', 'mix.noiseOn', 'mix.noisePink', 'mix.extOn'];
   const put = (s, id, v) => { if (id === 'mod') s.modWheel = v; else if (id === 'pitch') s.pitchWheel = v; else if (FLAGS.includes(id)) { const at = () => (id.startsWith('mix.') ? s.mix[id.slice(4)] : s[id]); if (!!at() !== !!v) P.toggleRocker(s, id); } else P.setParam(s, id, v); };
-  const idle = () => H.wait(80), drawn = [...P.draw(W.S88ModelDDsp.createState('lucky')).matchAll(/data-(?:knob|rocker)="([^"]+)"/g)].map(m => m[1]), ids = [...drawn, 'mod', 'pitch'];
-  const S = W.S88ModelDDsp.createState('lucky');
+  const idle = () => H.wait(80), drawn = [...P.draw(W.S88Mono3Dsp.createState('lucky')).matchAll(/data-(?:knob|rocker)="([^"]+)"/g)].map(m => m[1]), ids = [...drawn, 'mod', 'pitch'];
+  const S = W.S88Mono3Dsp.createState('lucky');
   for (const id of ids) {
     const s = copy(S); for (const [k, v] of Object.entries(GIVEN[id] || {})) put(s, k, v); put(s, id, 0); P.runtime.state = s; host.setParamsBatch(P.entries(s)); const lo = copy(M.song);
     put(s, id, 1); P.sync(id, s); await idle(); // (one control moved, by the call its knob makes)
-    await row('model-d', id, FLAGS.includes(id) ? 'off/on' : 'low/high', lo, copy(M.song), host.info().track, /^glide/.test(id) ? [[41, 0.05, 0.62], [65, 0.6, 1.5]] : /^kbd/.test(id) ? [[72, 0.05, 1.2]] : [[45, 0.05, 1.2]], 2);
+    await row('mono3', id, FLAGS.includes(id) ? 'off/on' : 'low/high', lo, copy(M.song), host.info().track, /^glide/.test(id) ? [[41, 0.05, 0.62], [65, 0.6, 1.5]] : /^kbd/.test(id) ? [[72, 0.05, 1.2]] : [[45, 0.05, 1.2]], 2);
   }
 }
 for (const x of rows) console.log(x.page.padEnd(8), x.control.padEnd(20), x.d.toFixed(1).padStart(5), 'dB,', x.same.toFixed(1), 'with nothing changed', x.d >= MARGIN && x.d >= x.same * TIMES ? '' : '  <- NOT HEARD');

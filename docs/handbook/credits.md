@@ -151,7 +151,7 @@ For seven transcriptions from printed editions, the [score index](../../ui/spl/s
 
 ## Export templates
 
-The [export inventory](../../ui/os/export/README.md) identifies the base set, three effect chains, the drum rack and the portable set embedded in six JavaScript modules. The module headers identify their source files. The [Live donor notes](../../tools/ableton/donor/README.md) describe the sets Paul Ford saved for the base set, effect chains and drum rack. The [Move module](../../ui/os/export/move-donor.js) identifies `Song.abl` at revision `2f69d9e3b`. In that revision, `tools/move/donor/README.md` traces the set to Schwung’s test fixtures.
+The [export inventory](../../ui/os/export/README.md) identifies the base set, three effect chains, the drum rack and the portable set embedded in six JavaScript modules. The module headers identify their source files. The [Live donor notes](../../tools/ableton/donor/README.md) describe the sets Paul Ford saved for the base set, effect chains and drum rack. The [Move module](../../ui/os/export/abl-donor.js) identifies `Song.abl` at revision `2f69d9e3b`. In that revision, `tools/move/donor/README.md` traces the set to Schwung’s test fixtures.
 
 ## Recordings, pictures and type
 

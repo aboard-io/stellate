@@ -1,5 +1,5 @@
 {
-"mark": "c623658eef35",
+"mark": "5d66ee864663",
 "faults": [],
 "three": [{"was":-17.9,"is":-55.61,"least":25.54,"far":21.4,"over":1},{"was":3.08,"is":1.22,"least":1.19,"far":8.3,"over":1},{"was":-6.26,"is":-16.88,"least":4.51,"far":5.5,"over":2}],
 "sweep": [{"name":"cutoff","to":0,"by":22.5},{"name":"modweb.1.4","to":0,"by":19.3},{"name":"res","to":1,"by":11.9},{"name":"modweb.3.3","to":0,"by":8.3},{"name":"fm","to":1,"by":6.3},{"name":"modweb.4.7","to":0,"by":5.4},{"name":"detune","to":0,"by":2.8}],

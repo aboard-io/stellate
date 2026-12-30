@@ -2,7 +2,7 @@
   "id": "synth/digital/sixteen-harmonics",
   "title": "Sixteen harmonic additive",
   "sentence": "A sound written as a list: how much of the first partial, how much of the second, and so on.",
-  "sound": "page:k5",
+  "sound": "page:additive",
   "chain": {
     "makes": "Sixteen sines, each a whole number of times the note. A bar for each says how loud.",
     "shapes": "A tilt over all sixteen, and one envelope.",

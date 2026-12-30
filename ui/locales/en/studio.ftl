@@ -767,12 +767,12 @@ export-how-far-it-is = How far it is
 export-how-the-song-is-finished-it = How the song is finished. It is part of the song, so you hear it
     here too
 export-it-could-not-be-made = It could not be made: { $error }
-export-live-about = Arrangement and scenes
+export-als-about = Arrangement and scenes
 export-make-it = Make it
 export-master = Master
 export-midi = MIDI
 export-midi-files = MIDI files
-export-move-about = Portable set
+export-abl-about = Portable set
 export-mp4 = MP4
 export-musicxml = MusicXML
 export-one = One
@@ -796,8 +796,8 @@ export-rings30 = Rings 30 s
 export-saved = Saved { $name }
 export-some-of-its-pictures-did-not = Some of its pictures did not load, and are not in the video.
 export-sound = Sound
-export-stage-building-ableton-live-set = Building the .als set
-export-stage-building-ableton-move-set = Building the .abl set
+export-stage-building-als-set = Building the .als set
+export-stage-building-abl-set = Building the .abl set
 export-stage-building-dawproject = Building the .dawproject file
 export-stage-choose-what-to-make = Choose what to make.
 export-stage-drawing-the-video = Drawing the video
@@ -4269,7 +4269,7 @@ stellate-85-words-too-long = The words have { $syllables ->
 
 ## Sound workshops
 
-sound-workshops-bbc-radiophonic-workshop-study-a-lift = BBC Radiophonic Workshop study · A lift arriving on the moon. Cut a sound, change its speed and layer the returns.
+sound-workshops-radiophonic-workshop-study-a-lift = Radiophonic workshop study · A lift arriving on the moon. Cut a sound, change its speed and layer the returns.
 sound-workshops-choose-a-chord-then-sweep-the = Choose a chord, then sweep the strings. The take holds four bars.
 sound-workshops-choose-kept-loops-on-any-deck = Choose kept loops on any deck. Print WAV before closing this tab.
 # The chord, and how many notes have been strummed.
@@ -4395,7 +4395,7 @@ hw-controls-value-of = { $name } value
 sys-aging = { $name } aging
 sys-modules-analog-desk-coloration-soft-transformer-drive = Analog desk coloration & soft transformer drive.
 sys-modules-arrange-verses-choruses-bridges-and-energy = Arrange verses, choruses, bridges, and energy arcs.
-sys-modules-broken-syncopated-808-beats-and-robotic = Broken syncopated drum machine beats and robotic FM arpeggios.
+sys-modules-broken-syncopated-boom-beats-and-robotic = Broken syncopated drum machine beats and robotic FM arpeggios.
 sys-modules-build-a-chord = Build a chord
 sys-modules-build-intervals-triads-inversions-and-sevenths = Build intervals, triads, inversions and sevenths by hand and ear.
 sys-modules-choose-a-case-put-modules-in = Choose a case, put modules in it, patch them with cords, and play it from a track. Fifty modules, and your own in SPL.
@@ -4436,7 +4436,7 @@ sys-modules-record-a-song-into-four-loops = Record a song into four loops and li
 sys-modules-room = Room
 sys-modules-slow-evolving-pads-long-reverb-tails = Slow evolving pads, long reverb tails, sparse harmonic drift.
 sys-modules-song-form-studio = Song form studio
-sys-modules-squelchy-resonant-303-bassline-twisting-over = Squelchy resonant acid bassline twisting over punchy drums.
+sys-modules-squelchy-resonant-acid-bassline-twisting-over = Squelchy resonant acid bassline twisting over punchy drums.
 sys-modules-swing-ride-cymbal-walking-bass-extended = Swing ride cymbal, walking bass, extended 9th/13th voicings.
 sys-modules-swung-breakbeat-deep-sub-bass-dusty = Swung breakbeat, deep sub bass, dusty jazz tine EP chords.
 # A way to make a recording sound old.
@@ -4487,9 +4487,9 @@ studio-runner-four-on-the-floor-with-off = Four on the floor with off-beat hats 
 studio-runner-one-drop-space-skank-chords-and = One-drop space, skank chords, and long tape echo throws
 studio-runner-open-it-here = Open it here
 studio-runner-rapid-chopped-breakbeat-riding-over-a = Rapid chopped breakbeat riding over a deep rolling sub
-studio-runner-resonant-303-bassline-twisting-over-punchy = Resonant acid bassline twisting over punchy drum machines
+studio-runner-resonant-acid-bassline-twisting-over-punchy = Resonant acid bassline twisting over punchy drum machines
 studio-runner-swung-golden-era-break-with-dusty = Swung golden-era break with dusty minor jazz chords
-studio-runner-syncopated-808-rhythms-with-icy-machine = Syncopated drum machine rhythms with icy machine arpeggios
+studio-runner-syncopated-boom-rhythms-with-icy-machine = Syncopated drum machine rhythms with icy machine arpeggios
 studio-runner-this-studio-opens-as-shipped-without = This studio opens as shipped, without your edits
 studio-runner-add-and-play = Add and play
 studio-runner-add-and-play-tip = Put it on the track and play the song

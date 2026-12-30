@@ -1,5 +1,5 @@
 {
-"mark": "c6b55a26ccb7",
+"mark": "f2a6a5258d64",
 "faults": [],
 "three": [{"was":-32.04,"is":-68.6,"least":20.47,"far":13.8,"over":0},{"was":-12.42,"is":-25.07,"least":7.08,"far":4.5,"over":1},{"was":1.99,"is":-1.81,"least":3.07,"far":15.9,"over":0}],
 "sweep": [{"name":"decay","to":0,"by":15.9},{"name":"index","to":0,"by":13.8},{"name":"fb","to":1,"by":11.5},{"name":"ratio","to":0,"by":4.5}],

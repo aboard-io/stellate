@@ -2,7 +2,7 @@
   "id": "synth/analog/acid-bass-line",
   "title": "Acid bass line",
   "sentence": "A bass player in a box, whom nobody hired until he was taught to scream.",
-  "sound": "page:tb303",
+  "sound": "page:acid",
   "chain": {
     "makes": "One oscillator, a saw or a square.",
     "shapes": "One filter, one envelope that only falls, and an accent that pushes both.",

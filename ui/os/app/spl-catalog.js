@@ -803,10 +803,10 @@ window.S88App.splFiles = {
     "field-case",
     "field-case-bells",
     "field-case-clang",
-    "field-case-droid",
     "field-case-growl",
     "field-case-lead",
     "field-case-reed",
+    "field-case-robot",
     "field-case-signals",
     "field-case-steps",
     "field-case-thud",
@@ -837,12 +837,12 @@ window.S88App.splFiles = {
     "matrix-cabinet-strings",
     "matrix-cabinet-wide",
     "matrix-cabinet-wind",
-    "model-d",
-    "model-d-brass-stab",
-    "model-d-funk-bass",
-    "model-d-hollow-flute",
-    "model-d-screaming-lead",
-    "model-d-sub-bass",
+    "mono3",
+    "mono3-brass-stab",
+    "mono3-funk-bass",
+    "mono3-hollow-flute",
+    "mono3-screaming-lead",
+    "mono3-sub-bass",
     "orrery",
     "orrery-abacus",
     "orrery-antler",
@@ -969,66 +969,66 @@ window.S88App.splFiles = {
     "sb-additive-clarinet",
     "sb-additive-flute",
     "sb-additive-organ",
-    "sb-cz101",
-    "sb-cz101-bass",
-    "sb-cz101-bell",
-    "sb-cz101-brass",
-    "sb-cz101-glass",
-    "sb-cz101-organ",
-    "sb-dx7",
-    "sb-dx7-bass",
-    "sb-dx7-bell",
-    "sb-dx7-brass",
-    "sb-dx7-ep",
-    "sb-dx7-marimba",
+    "sb-chorus6",
+    "sb-chorus6-brass",
+    "sb-chorus6-pad",
+    "sb-chorus6-pluck",
+    "sb-chorus6-strings",
+    "sb-chorus6-sub-bass",
     "sb-ensemble",
     "sb-ensemble-brass",
     "sb-ensemble-cello",
     "sb-ensemble-full",
     "sb-ensemble-horn-pad",
     "sb-ensemble-shimmer",
-    "sb-juno60",
-    "sb-juno60-brass",
-    "sb-juno60-pad",
-    "sb-juno60-pluck",
-    "sb-juno60-strings",
-    "sb-juno60-sub-bass",
-    "sb-mellotron",
-    "sb-mellotron-choir",
-    "sb-mellotron-flute-strings",
-    "sb-mellotron-full-tape",
-    "sb-mellotron-slow-ghost",
-    "sb-mellotron-strings",
+    "sb-fm6",
+    "sb-fm6-bass",
+    "sb-fm6-bell",
+    "sb-fm6-brass",
+    "sb-fm6-ep",
+    "sb-fm6-marimba",
+    "sb-modular3",
+    "sb-modular3-bass",
+    "sb-modular3-brass",
+    "sb-modular3-drone",
+    "sb-modular3-lead",
+    "sb-modular3-pluck",
     "sb-ondes",
     "sb-ondes-cathedral",
     "sb-ondes-cello",
     "sb-ondes-flute",
     "sb-ondes-gong",
     "sb-ondes-palme",
-    "sb-ppg",
-    "sb-ppg-choir",
-    "sb-ppg-glass-bell",
-    "sb-ppg-metal-pad",
-    "sb-ppg-reed-keys",
-    "sb-ppg-sweep-bass",
+    "sb-phase",
+    "sb-phase-bass",
+    "sb-phase-bell",
+    "sb-phase-brass",
+    "sb-phase-glass",
+    "sb-phase-organ",
+    "sb-pinmatrix",
+    "sb-pinmatrix-bells",
+    "sb-pinmatrix-drone",
+    "sb-pinmatrix-perc",
+    "sb-pinmatrix-sci-fi",
+    "sb-pinmatrix-siren",
     "sb-radiophonic",
     "sb-radiophonic-beacon",
     "sb-radiophonic-bell",
-    "sb-radiophonic-dalek",
     "sb-radiophonic-ghost-reel",
     "sb-radiophonic-glass-echo",
+    "sb-radiophonic-ring-voice",
     "sb-sampler",
     "sb-sampler-bass",
     "sb-sampler-chime",
     "sb-sampler-choir-wave",
     "sb-sampler-lofi-clock",
     "sb-sampler-metallic",
-    "sb-system55",
-    "sb-system55-bass",
-    "sb-system55-brass",
-    "sb-system55-drone",
-    "sb-system55-lead",
-    "sb-system55-pluck",
+    "sb-tapekeys",
+    "sb-tapekeys-choir",
+    "sb-tapekeys-flute-strings",
+    "sb-tapekeys-full-tape",
+    "sb-tapekeys-slow-ghost",
+    "sb-tapekeys-strings",
     "sb-theremin",
     "sb-theremin-brass-glow",
     "sb-theremin-cantabile",
@@ -1041,18 +1041,18 @@ window.S88App.splFiles = {
     "sb-tonewheel-gospel",
     "sb-tonewheel-jazz",
     "sb-tonewheel-sub-ballad",
-    "sb-vcs3",
-    "sb-vcs3-bells",
-    "sb-vcs3-drone",
-    "sb-vcs3-perc",
-    "sb-vcs3-sci-fi",
-    "sb-vcs3-siren",
     "sb-vector",
     "sb-vector-bell",
     "sb-vector-brass",
     "sb-vector-choir",
     "sb-vector-crystal",
     "sb-vector-hollow",
+    "sb-wavetable",
+    "sb-wavetable-choir",
+    "sb-wavetable-glass-bell",
+    "sb-wavetable-metal-pad",
+    "sb-wavetable-reed-keys",
+    "sb-wavetable-sweep-bass",
     "sextant",
     "sextant-bottle-row",
     "sextant-broken-fridge",
@@ -5206,11 +5206,6 @@ window.S88App.splMetadata = {
     "title": "Field Case Clang",
     "about": "One oscillator bends another at the speed of sound, and the filter as well."
   },
-  "racks/field-case-droid": {
-    "icon": "T_OSC",
-    "title": "Field Case Droid",
-    "about": "It has something to say: chirps slid from one to the next, with a whistle over them."
-  },
   "racks/field-case-growl": {
     "icon": "T_OSC",
     "title": "Field Case Growl",
@@ -5225,6 +5220,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Field Case Reed",
     "about": "A nasal reed: narrow pulses, the filter high and still, and a slow shake that comes from the lag."
+  },
+  "racks/field-case-robot": {
+    "icon": "T_OSC",
+    "title": "Field Case Robot",
+    "about": "It has something to say: chirps slid from one to the next, with a whistle over them."
   },
   "racks/field-case-signals": {
     "icon": "T_OSC",
@@ -5381,32 +5381,32 @@ window.S88App.splMetadata = {
     "title": "Matrix Cabinet",
     "about": "The main cabinet and both wings: two oscillators, the ladder, and a slow random hand on its cutoff."
   },
-  "racks/model-d-brass-stab": {
+  "racks/mono3-brass-stab": {
     "icon": "studioEast",
     "title": "3 Oscillator Mono Brass Stab",
     "about": "Fifth-tuned twin saws biting open through a bright contour."
   },
-  "racks/model-d-funk-bass": {
+  "racks/mono3-funk-bass": {
     "icon": "studioEast",
     "title": "3 Oscillator Mono Funk Bass",
     "about": "Punchy resonant saw line with a crisp noise transient."
   },
-  "racks/model-d-hollow-flute": {
+  "racks/mono3-hollow-flute": {
     "icon": "studioEast",
     "title": "3 Oscillator Mono Flute",
     "about": "Single pure triangle with soft pink breath noise."
   },
-  "racks/model-d-screaming-lead": {
+  "racks/mono3-screaming-lead": {
     "icon": "studioEast",
     "title": "3 Oscillator Mono Lead",
     "about": "Three detuned saws with feedback overload and smooth glide."
   },
-  "racks/model-d-sub-bass": {
+  "racks/mono3-sub-bass": {
     "icon": "studioEast",
     "title": "3 Oscillator Mono Sub Bass",
     "about": "Deep 16-foot triangles and square through a tight ladder."
   },
-  "racks/model-d": {
+  "racks/mono3": {
     "icon": "studioEast",
     "title": "3 Oscillator Mono",
     "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop."
@@ -6041,65 +6041,35 @@ window.S88App.splMetadata = {
     "title": "16 Harmonic Additive",
     "about": "Sixteen harmonics, each with a level of its own."
   },
-  "racks/sb-cz101-bass": {
+  "racks/sb-chorus6-brass": {
     "icon": "studioEast",
-    "title": "Phase Distortion Bass",
-    "about": "Snappy phase-bent pluck collapsing fast to a warm sine."
+    "title": "6 Voice + Chorus Brass",
+    "about": "Saw-forward brass swell riding a fast filter contour."
   },
-  "racks/sb-cz101-bell": {
+  "racks/sb-chorus6-pad": {
     "icon": "studioEast",
-    "title": "Phase Distortion Bell",
-    "about": "Two lines tuned a fifth apart and ring-multiplied together."
+    "title": "6 Voice + Chorus Pad",
+    "about": "Deep pulse width shimmer with a slow enveloping chorus."
   },
-  "racks/sb-cz101-brass": {
+  "racks/sb-chorus6-pluck": {
     "icon": "studioEast",
-    "title": "Phase Distortion Brass",
-    "about": "Full phase bend opening with a smooth horn-like attack."
+    "title": "6 Voice + Chorus Pluck",
+    "about": "Crisp short chorus arpeggio with zero sustain."
   },
-  "racks/sb-cz101-glass": {
+  "racks/sb-chorus6-strings": {
     "icon": "studioEast",
-    "title": "Phase Distortion Glass",
-    "about": "Gentle phase bend with ring shimmer and a slow release."
+    "title": "6 Voice + Chorus Strings",
+    "about": "Airy slow chorus swell opening across wide fifths."
   },
-  "racks/sb-cz101-organ": {
+  "racks/sb-chorus6-sub-bass": {
     "icon": "studioEast",
-    "title": "Phase Distortion Organ",
-    "about": "Steady bent sawtooth wave held flat from attack to release."
+    "title": "6 Voice + Chorus Sub Bass",
+    "about": "Sub-octave square driving a short tight analog pluck."
   },
-  "racks/sb-cz101": {
+  "racks/sb-chorus6": {
     "icon": "studioEast",
-    "title": "Phase Distortion",
-    "about": "A cosine read by a bent clock, two lines of it."
-  },
-  "racks/sb-dx7-bass": {
-    "icon": "studioEast",
-    "title": "6 Operator FM Bass",
-    "about": "Punchy low fundamental with snappy feedback bite."
-  },
-  "racks/sb-dx7-bell": {
-    "icon": "studioEast",
-    "title": "6 Operator FM Bell",
-    "about": "Inharmonic ratios ringing hard and long with crisp FM sparkle."
-  },
-  "racks/sb-dx7-brass": {
-    "icon": "studioEast",
-    "title": "6 Operator FM Brass",
-    "about": "Rich feedback-heavy index driving bright brassy chords."
-  },
-  "racks/sb-dx7-ep": {
-    "icon": "studioEast",
-    "title": "6 Operator FM Tine Keys",
-    "about": "High modulator ratio for bright glassy electric piano tines."
-  },
-  "racks/sb-dx7-marimba": {
-    "icon": "studioEast",
-    "title": "6 Operator FM Marimba",
-    "about": "Woody fourth-harmonic ping with very short operator decay."
-  },
-  "racks/sb-dx7": {
-    "icon": "studioEast",
-    "title": "6 Operator FM",
-    "about": "Six sines in three pairs, one of each pair bending the other."
+    "title": "6 Voice + Chorus",
+    "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus."
   },
   "racks/sb-ensemble-brass": {
     "icon": "studioEast",
@@ -6131,65 +6101,65 @@ window.S88App.splMetadata = {
     "title": "String Ensemble",
     "about": "Five stops over one divided clock, into three moving delay lines."
   },
-  "racks/sb-juno60-brass": {
+  "racks/sb-fm6-bass": {
     "icon": "studioEast",
-    "title": "6 Voice + Chorus Brass",
-    "about": "Saw-forward brass swell riding a fast filter contour."
+    "title": "6 Operator FM Bass",
+    "about": "Punchy low fundamental with snappy feedback bite."
   },
-  "racks/sb-juno60-pad": {
+  "racks/sb-fm6-bell": {
     "icon": "studioEast",
-    "title": "6 Voice + Chorus Pad",
-    "about": "Deep pulse width shimmer with a slow enveloping chorus."
+    "title": "6 Operator FM Bell",
+    "about": "Inharmonic ratios ringing hard and long with crisp FM sparkle."
   },
-  "racks/sb-juno60-pluck": {
+  "racks/sb-fm6-brass": {
     "icon": "studioEast",
-    "title": "6 Voice + Chorus Pluck",
-    "about": "Crisp short chorus arpeggio with zero sustain."
+    "title": "6 Operator FM Brass",
+    "about": "Rich feedback-heavy index driving bright brassy chords."
   },
-  "racks/sb-juno60-strings": {
+  "racks/sb-fm6-ep": {
     "icon": "studioEast",
-    "title": "6 Voice + Chorus Strings",
-    "about": "Airy slow chorus swell opening across wide fifths."
+    "title": "6 Operator FM Tine Keys",
+    "about": "High modulator ratio for bright glassy electric piano tines."
   },
-  "racks/sb-juno60-sub-bass": {
+  "racks/sb-fm6-marimba": {
     "icon": "studioEast",
-    "title": "6 Voice + Chorus Sub Bass",
-    "about": "Sub-octave square driving a short tight analog pluck."
+    "title": "6 Operator FM Marimba",
+    "about": "Woody fourth-harmonic ping with very short operator decay."
   },
-  "racks/sb-juno60": {
+  "racks/sb-fm6": {
     "icon": "studioEast",
-    "title": "6 Voice + Chorus",
-    "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus."
+    "title": "6 Operator FM",
+    "about": "Six sines in three pairs, one of each pair bending the other."
   },
-  "racks/sb-mellotron-choir": {
+  "racks/sb-modular3-bass": {
     "icon": "studioEast",
-    "title": "Tape Keyboard Choir",
-    "about": "Track C choir tape solo through a softened tape head."
+    "title": "3 Oscillator Modular Bass",
+    "about": "Tight detuned saws driving a punchy low ladder filter."
   },
-  "racks/sb-mellotron-flute-strings": {
+  "racks/sb-modular3-brass": {
     "icon": "studioEast",
-    "title": "Tape Keyboard Flute Strings",
-    "about": "Flute and string tracks running together across the head."
+    "title": "3 Oscillator Modular Brass",
+    "about": "Three-oscillator bloom swelling open through the ladder."
   },
-  "racks/sb-mellotron-full-tape": {
+  "racks/sb-modular3-drone": {
     "icon": "studioEast",
-    "title": "Tape Keyboard Full Tape",
-    "about": "All three tape tracks stacked with extra capstan flutter."
+    "title": "3 Oscillator Modular Drone",
+    "about": "Slow heavy sub cluster rolling through a dark ladder."
   },
-  "racks/sb-mellotron-slow-ghost": {
+  "racks/sb-modular3-lead": {
     "icon": "studioEast",
-    "title": "Tape Keyboard Slow Ghost",
-    "about": "Worn capstan running slow under a dark muffled tape head."
+    "title": "3 Oscillator Modular Lead",
+    "about": "Resonant three-oscillator stack tuned wide for bold lines."
   },
-  "racks/sb-mellotron-strings": {
+  "racks/sb-modular3-pluck": {
     "icon": "studioEast",
-    "title": "Tape Keyboard Strings",
-    "about": "Track B string tape solo with gentle capstan wander."
+    "title": "3 Oscillator Modular Pluck",
+    "about": "Fast snapping contour over a tight resonant low-pass."
   },
-  "racks/sb-mellotron": {
+  "racks/sb-modular3": {
     "icon": "studioEast",
-    "title": "Tape Keyboard",
-    "about": "Eight seconds of tape a key: flute, strings and choir."
+    "title": "3 Oscillator Modular",
+    "about": "Three oscillators, the ladder filter and a contour, stepped by the 960."
   },
   "racks/sb-ondes-cathedral": {
     "icon": "studioEast",
@@ -6221,35 +6191,65 @@ window.S88App.splMetadata = {
     "title": "Ring and Ribbon",
     "about": "A ring on a wire, a key for loudness, and speakers with strings and a gong in them."
   },
-  "racks/sb-ppg-choir": {
+  "racks/sb-phase-bass": {
     "icon": "studioEast",
-    "title": "Wavetable + Filter Choir",
-    "about": "Warm middle wavetable with slow LFO breath sweep."
+    "title": "Phase Distortion Bass",
+    "about": "Snappy phase-bent pluck collapsing fast to a warm sine."
   },
-  "racks/sb-ppg-glass-bell": {
+  "racks/sb-phase-bell": {
     "icon": "studioEast",
-    "title": "Wavetable + Filter Glass Bell",
-    "about": "Upper harmonic slice chiming through an open analog filter."
+    "title": "Phase Distortion Bell",
+    "about": "Two lines tuned a fifth apart and ring-multiplied together."
   },
-  "racks/sb-ppg-metal-pad": {
+  "racks/sb-phase-brass": {
     "icon": "studioEast",
-    "title": "Wavetable + Filter Metal Pad",
-    "about": "Bright icy top wave drifting slowly with a long release."
+    "title": "Phase Distortion Brass",
+    "about": "Full phase bend opening with a smooth horn-like attack."
   },
-  "racks/sb-ppg-reed-keys": {
+  "racks/sb-phase-glass": {
     "icon": "studioEast",
-    "title": "Wavetable + Filter Reed Keys",
-    "about": "Crisp woody table slice suited to rhythmic chords."
+    "title": "Phase Distortion Glass",
+    "about": "Gentle phase bend with ring shimmer and a slow release."
   },
-  "racks/sb-ppg-sweep-bass": {
+  "racks/sb-phase-organ": {
     "icon": "studioEast",
-    "title": "Wavetable + Filter Sweep Bass",
-    "about": "Envelope throwing the table sharply across a tight bass pluck."
+    "title": "Phase Distortion Organ",
+    "about": "Steady bent sawtooth wave held flat from attack to release."
   },
-  "racks/sb-ppg": {
+  "racks/sb-phase": {
     "icon": "studioEast",
-    "title": "Wavetable + Filter",
-    "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter."
+    "title": "Phase Distortion",
+    "about": "A cosine read by a bent clock, two lines of it."
+  },
+  "racks/sb-pinmatrix-bells": {
+    "icon": "studioEast",
+    "title": "Pin Matrix Synth Bells",
+    "about": "Ring modulation routed straight out beside a dark filtered voice."
+  },
+  "racks/sb-pinmatrix-drone": {
+    "icon": "studioEast",
+    "title": "Pin Matrix Synth Drone",
+    "about": "Three oscillators stacked through a slow heavy trapezoid bed."
+  },
+  "racks/sb-pinmatrix-perc": {
+    "icon": "studioEast",
+    "title": "Pin Matrix Synth Perc",
+    "about": "Noise and pulse pinned into a snapping trapezoid hit."
+  },
+  "racks/sb-pinmatrix-sci-fi": {
+    "icon": "studioEast",
+    "title": "Pin Matrix Synth Sci-Fi",
+    "about": "Ring modulator pinned straight to the filter while osc 3 bends pitch."
+  },
+  "racks/sb-pinmatrix-siren": {
+    "icon": "studioEast",
+    "title": "Pin Matrix Synth Siren",
+    "about": "Low oscillator pinned into both audio pitches for sweeping alarms."
+  },
+  "racks/sb-pinmatrix": {
+    "icon": "studioEast",
+    "title": "Pin Matrix Synth",
+    "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins."
   },
   "racks/sb-radiophonic-beacon": {
     "icon": "studioEast",
@@ -6261,11 +6261,6 @@ window.S88App.splMetadata = {
     "title": "Radiophonic Bench Bell",
     "about": "Inharmonic test-tone ratio ringing through a long tape splice."
   },
-  "racks/sb-radiophonic-dalek": {
-    "icon": "studioEast",
-    "title": "Radiophonic Bench Ring Voice",
-    "about": "Full ring multiplication with low modulator and bright frequency shift."
-  },
   "racks/sb-radiophonic-ghost-reel": {
     "icon": "studioEast",
     "title": "Radiophonic Bench Ghost Reel",
@@ -6275,6 +6270,11 @@ window.S88App.splMetadata = {
     "icon": "studioEast",
     "title": "Radiophonic Bench Glass Echo",
     "about": "High metallic sidebands shifted sharply down into the spring."
+  },
+  "racks/sb-radiophonic-ring-voice": {
+    "icon": "studioEast",
+    "title": "Radiophonic Bench Ring Voice",
+    "about": "Full ring multiplication with low modulator and bright frequency shift."
   },
   "racks/sb-radiophonic": {
     "icon": "studioEast",
@@ -6311,35 +6311,35 @@ window.S88App.splMetadata = {
     "title": "Light-Pen Sampler",
     "about": "A drawn wave, a slow sample clock and a filter."
   },
-  "racks/sb-system55-bass": {
+  "racks/sb-tapekeys-choir": {
     "icon": "studioEast",
-    "title": "3 Oscillator Modular Bass",
-    "about": "Tight detuned saws driving a punchy low ladder filter."
+    "title": "Tape Keyboard Choir",
+    "about": "Track C choir tape solo through a softened tape head."
   },
-  "racks/sb-system55-brass": {
+  "racks/sb-tapekeys-flute-strings": {
     "icon": "studioEast",
-    "title": "3 Oscillator Modular Brass",
-    "about": "Three-oscillator bloom swelling open through the ladder."
+    "title": "Tape Keyboard Flute Strings",
+    "about": "Flute and string tracks running together across the head."
   },
-  "racks/sb-system55-drone": {
+  "racks/sb-tapekeys-full-tape": {
     "icon": "studioEast",
-    "title": "3 Oscillator Modular Drone",
-    "about": "Slow heavy sub cluster rolling through a dark ladder."
+    "title": "Tape Keyboard Full Tape",
+    "about": "All three tape tracks stacked with extra capstan flutter."
   },
-  "racks/sb-system55-lead": {
+  "racks/sb-tapekeys-slow-ghost": {
     "icon": "studioEast",
-    "title": "3 Oscillator Modular Lead",
-    "about": "Resonant three-oscillator stack tuned wide for bold lines."
+    "title": "Tape Keyboard Slow Ghost",
+    "about": "Worn capstan running slow under a dark muffled tape head."
   },
-  "racks/sb-system55-pluck": {
+  "racks/sb-tapekeys-strings": {
     "icon": "studioEast",
-    "title": "3 Oscillator Modular Pluck",
-    "about": "Fast snapping contour over a tight resonant low-pass."
+    "title": "Tape Keyboard Strings",
+    "about": "Track B string tape solo with gentle capstan wander."
   },
-  "racks/sb-system55": {
+  "racks/sb-tapekeys": {
     "icon": "studioEast",
-    "title": "3 Oscillator Modular",
-    "about": "Three oscillators, the ladder filter and a contour, stepped by the 960."
+    "title": "Tape Keyboard",
+    "about": "Eight seconds of tape a key: flute, strings and choir."
   },
   "racks/sb-theremin-brass-glow": {
     "icon": "studioEast",
@@ -6401,36 +6401,6 @@ window.S88App.splMetadata = {
     "title": "Tonewheel Organ",
     "about": "Nine drawbars, percussion, key click, and a speaker that turns."
   },
-  "racks/sb-vcs3-bells": {
-    "icon": "studioEast",
-    "title": "Pin Matrix Synth Bells",
-    "about": "Ring modulation routed straight out beside a dark filtered voice."
-  },
-  "racks/sb-vcs3-drone": {
-    "icon": "studioEast",
-    "title": "Pin Matrix Synth Drone",
-    "about": "Three oscillators stacked through a slow heavy trapezoid bed."
-  },
-  "racks/sb-vcs3-perc": {
-    "icon": "studioEast",
-    "title": "Pin Matrix Synth Perc",
-    "about": "Noise and pulse pinned into a snapping trapezoid hit."
-  },
-  "racks/sb-vcs3-sci-fi": {
-    "icon": "studioEast",
-    "title": "Pin Matrix Synth Sci-Fi",
-    "about": "Ring modulator pinned straight to the filter while osc 3 bends pitch."
-  },
-  "racks/sb-vcs3-siren": {
-    "icon": "studioEast",
-    "title": "Pin Matrix Synth Siren",
-    "about": "Low oscillator pinned into both audio pitches for sweeping alarms."
-  },
-  "racks/sb-vcs3": {
-    "icon": "studioEast",
-    "title": "Pin Matrix Synth",
-    "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins."
-  },
   "racks/sb-vector-bell": {
     "icon": "studioEast",
     "title": "4 Corner Vector Bell",
@@ -6460,6 +6430,36 @@ window.S88App.splMetadata = {
     "icon": "studioEast",
     "title": "4 Corner Vector",
     "about": "Four waves at the corners of a diamond, mixed by a stick."
+  },
+  "racks/sb-wavetable-choir": {
+    "icon": "studioEast",
+    "title": "Wavetable + Filter Choir",
+    "about": "Warm middle wavetable with slow LFO breath sweep."
+  },
+  "racks/sb-wavetable-glass-bell": {
+    "icon": "studioEast",
+    "title": "Wavetable + Filter Glass Bell",
+    "about": "Upper harmonic slice chiming through an open analog filter."
+  },
+  "racks/sb-wavetable-metal-pad": {
+    "icon": "studioEast",
+    "title": "Wavetable + Filter Metal Pad",
+    "about": "Bright icy top wave drifting slowly with a long release."
+  },
+  "racks/sb-wavetable-reed-keys": {
+    "icon": "studioEast",
+    "title": "Wavetable + Filter Reed Keys",
+    "about": "Crisp woody table slice suited to rhythmic chords."
+  },
+  "racks/sb-wavetable-sweep-bass": {
+    "icon": "studioEast",
+    "title": "Wavetable + Filter Sweep Bass",
+    "about": "Envelope throwing the table sharply across a tight bass pluck."
+  },
+  "racks/sb-wavetable": {
+    "icon": "studioEast",
+    "title": "Wavetable + Filter",
+    "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter."
   },
   "racks/sextant-bottle-row": {
     "icon": "T_OSC",

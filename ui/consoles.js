@@ -65,7 +65,7 @@ const how = m => m < 1 ? Math.round(m * 100) + ' cm' : r1(m) + ' m';
 // ======================================================================= what a track is
 const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
 const hz = n => { const m = /^([A-G]#?)(-?\d+)$/.exec(n || ''); return m ? 440 * Math.pow(2, (NOTE[m[1]] + (+m[2] + 1) * 12 - 69) / 12) : 0; };
-const PADS = [['kick', /KICK|\bBD\b|BASS ?DRUM|808 LOW/], ['snare', /SNARE|\bSD\b|CLAP|RIM|STICK|BRUSH/], ['hat', /HAT|\bHH\b|SHAKER|TAMB|MARACA/], ['cymbal', /CRASH|RIDE|CYMBAL|SPLASH|CHINA|GONG/], ['tom', /TOM|CONGA|BONGO|TIMP/]];
+const PADS = [['kick', /KICK|\bBD\b|BASS ?DRUM|BOOM LOW/], ['snare', /SNARE|\bSD\b|CLAP|RIM|STICK|BRUSH/], ['hat', /HAT|\bHH\b|SHAKER|TAMB|MARACA/], ['cymbal', /CRASH|RIDE|CYMBAL|SPLASH|CHINA|GONG/], ['tom', /TOM|CONGA|BONGO|TIMP/]];
 const padIs = n => (PADS.find(p => p[1].test(String(n || '').toUpperCase())) || ['other'])[0];
 const nameOf = tr => [tr.patch && tr.mode !== 3 ? tr.patch.name : '', tr.sound || '', tr.name].join(' ').toLowerCase();
 /** the name a sound's own loudness is kept under (the two who sing are one name in the Library, and not one voice) */

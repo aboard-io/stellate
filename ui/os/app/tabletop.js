@@ -151,7 +151,7 @@ const pegged = (/** @type {any} */ t) => !!T.kind(t.kind).pins, hammers = (/** @
 const wheels = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c) ? ['room.use', { preset: 'drums' }] : null) };
 const made_ = (/** @type {any} */ t) => !!T.kind(t.kind).made;
 const strung_ = (/** @type {any} */ t) => !!T.kind(t.kind).lays, laid_ = (/** @type {any} */ t) => strung_(t) && t.lies.length > 0,
-  played_ = (/** @type {any} */ t) => !!T.kind(t.kind).strings, // (a finger rests on a string and plucks it: a piano's, a clavinet's)
+  played_ = (/** @type {{kind:string}} */ t) => !!T.kind(t.kind).strings, // (a finger rests on a string and plucks it: a piano's, an electric clavichord’s)
   LAYS = () => [...new Map(T.THINGS.flatMap((/** @type {any} */ k) => (k.lays || []).map((/** @type {string} */ w) => [w, k.takes?.find((/** @type {any} */ q) => q.what === w)?.name || msg('tabletop-lays-' + w)]))).entries()],
   /** something that may be laid on, or done to, what is there */
   some_ = (/** @type {any} */ c, /** @type {any} */ r) => { const t = wheelOf(c, undefined, strung_); if (!t) return null; const k = T.kind(t.kind), what = k.lays[Math.floor(r() * k.lays.length)], q = k.takes?.find((/** @type {any} */ x) => x.what === what); return { slot: t.slot, what, key: q ? Math.round(q.lo + (q.hi - q.lo) * r()) : 40 + Math.floor(r() * 40), along: 20 + Math.floor(r() * 60) }; };

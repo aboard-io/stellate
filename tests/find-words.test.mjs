@@ -13,7 +13,7 @@ assert.deepEqual(says('make it louder'), ['louder']);
 assert.deepEqual(says('the'), ['the'], 'a small word alone is meant');
 assert.deepEqual(says('fat drum machine'), ['fat', 'drum', 'machine']);
 assert.deepEqual(says('click track please'), ['click track'], 'words that mean one thing together');
-assert(terms('echo').includes('echo') && terms('808').includes('drum machine'));
+assert(terms('echo').includes('echo') && terms('beatbox').includes('drum machine'));
 for (const slip of ['pianno', 'piannno', 'paino', 'marimbba']) assert(terms(slip).some(t => vocab.includes(t)), slip);
 assert(!terms('piano').includes('violin'));
 assert.deepEqual(terms('zzzzxq'), ['zzzzxq'], 'nothing is made of what is no word');

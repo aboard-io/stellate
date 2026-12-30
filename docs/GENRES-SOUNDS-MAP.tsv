@@ -16,7 +16,7 @@ genres/early-music/pavane	BASS VIOL	Bass viol, model	Cello, model
 genres/early-music/pavane	TENOR VIOL	Bass viol, model	Viola, model	its own strings go as high as this part: no tenor of its own yet
 genres/early-music/pavane	ALTO VIOL	Bass viol, model	Viola, model	only below A4; above that keep the viola
 genres/choral/polychoral	(new)	Cornett, model		the high wind part the reading misses: over the choir on the left
-genres/blues/delta-blues	SLIDE	Dobro, model	Steel guitar, model	a bar on steel strings; a bottleneck on a wooden guitar is duller
+genres/blues/delta-blues	SLIDE	Resonator, model	Steel guitar, model	a bar on steel strings; a bottleneck on a wooden guitar is duller
 genres/blues/delta-blues	FOOT	Clap and tap kit, model	Hand drum kit, model	pad STAMP
 genres/blues/hambone	HANDS	Clap and tap kit, model	Hand drum kit, model	pads CLAP, CLAPS and STAMP
 genres/country/old_time	FOOT	Clap and tap kit, model	Hand drum kit, model	pad STAMP
@@ -39,7 +39,7 @@ genres/brazil/lundu	drums	Clap and tap kit, model	World kit, model	the claps onl
 genres/country/country-rock	STEEL	Pedal steel, model	Gliding lead guitar	
 genres/country/honky_tonk	STEEL	Pedal steel, model	Gliding lead guitar	
 genres/country/neotrad-ctry	STEEL	Pedal steel, model	Gliding lead guitar	
-genres/country/mtn-ctry	(new)	Dobro, model		the reading misses one; the second fiddle could give up its seat
+genres/country/mtn-ctry	(new)	Resonator, model		the reading misses one; the second fiddle could give up its seat
 genres/country/zydeco	RUBBOARD	Washboard kit, model	Hand drum kit, model	
 genres/downtempo/chill_out	STEEL GUITAR	Pedal steel, model	Gliding lead guitar	
 genres/swing/west-swing	STEEL	Pedal steel, model	Gliding lead guitar	a lap steel in truth: the same bar, no pedals

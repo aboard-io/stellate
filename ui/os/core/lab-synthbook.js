@@ -163,7 +163,7 @@ const drone = () => page().drone || null;
 const mount = (song, t, built, p = page(), v = sheet(st(), p)) => {
   const O = root.S88Ops, M = root.S88, at = places(p, v), was = pageAt(song, t), tr = song.tracks[t], kept = list(tr.inserts).filter((/** @type {any} */ x) => x && x.type !== 'OFF' && !(was && list(was.fx).includes(x.type)));
   /** @type {any[]} */ let ops;
-  if (p.kit) { const kit = root.S88L.loadPresets('kits').find((/** @type {any} */ k) => k.name === p.kit); if (!kit) throw new Error('The drum machine could not be read'); ops = [O.set(['tracks', t, 'mode'], 3), O.set(['tracks', t, 'kit'], Store.clone(kit.kit)), O.set(['tracks', t, 'patch'], M.patch({ name: nameOf(p) })), ...(tr.host ? [O.set(['tracks', t, 'host'], null)] : [])]; }
+  if (p.kit) { const kit = root.S88L.loadPresets('kits').find((/** @type {{name:string,kit:object}} */ k) => k.name === p.kit); if (!kit) throw new Error('The drum machine could not be read'); ops = [O.set(['tracks', t, 'mode'], 3), O.replaceSound(['tracks', t, 'kit'], Store.clone(kit.kit)), O.replaceSound(['tracks', t, 'patch'], M.patch({ name: nameOf(p) })), ...(tr.host ? [O.set(['tracks', t, 'host'], null)] : [])]; }
   else { ops = root.S88Racks.mountOps(song, t, built, { notes: false }); if (!ops.length) return []; ops.push(O.set(['tracks', t, 'mode'], p.mono ? 1 : 0)); } // (one voice where the instrument has one, whatever the track was)
   const nextIns = (built.graph && fxOwner(built.graph) ? [] : list(p.fx)).map((/** @type {string} */ type) => M.insert({ type })).concat(kept);
   if (nextIns.length <= 15) {

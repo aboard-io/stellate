@@ -35,7 +35,7 @@ let genre = {
   lead: {
     player: "SHOUTER", level: 2, reverb: 10, effect: {type: "hard", amount: 25, mix: 35},
   },
-  bassline: {style: "808"},
+  bassline: {style: "subkick"},
   melody: {rests: 36, repeats: 80},
   flow: {style: "shouted"},
   percussion: {

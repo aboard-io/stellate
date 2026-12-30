@@ -40,7 +40,7 @@
     ]
   },
   "racks-whole": {
-    "address": "#rack:model-d/in",
+    "address": "#rack:mono3/in",
     "do": [
       "wait:2500",
       "frame:on",

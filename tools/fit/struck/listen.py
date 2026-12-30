@@ -29,8 +29,8 @@ def mallet(base, step=.18, hold=.15):
 PAGE = dict(
     tine=('Tine electric piano', 'MODEL TINE PIANO', ['TINE EP', '#43'], 'tine', EP, 11, ''),
     reed=('Reed electric piano', 'MODEL REED PIANO', ['CUBE REED EP', '#44'], 'reed', EP, 11, ''),
-    pianet=('Plucked-reed electric piano', 'MODEL PIANET', ['SAMPLED EP'], 'pianet', EP, 11, ''),
-    clav=('Clavinet', 'MODEL CLAVINET', ['CLAV', '#45'], None, CLAV, 5, ''),
+    pluckreed=('Plucked-reed electric piano', 'MODEL PLUCKREED', ['SAMPLED EP'], 'pluckreed', EP, 11, ''),
+    clav=('Clavkeys', 'MODEL CLAV', ['CLAV', '#45'], None, CLAV, 5, ''),
     harpsi=('Harpsichord', 'MODEL HARPSICHORD', ['HARPSICHORD', 'PLUCKED STRINGS'], 'harpsi-unk', HARPSI, 7.5, ''),
     egrand=('Electric grand', 'MODEL STAGE GRAND', ['CUBE ELEC GRAND'], 'egrand', PIANO, 10, ''),
     upright=('Upright piano', 'MODEL UPRIGHT', ['UPRIGHT PIANO', 'MODEL GRAND'], 'upright', PIANO, 10, ''),
@@ -90,7 +90,7 @@ def from_recordings(name, passage, secs, damp):
             q = 2 ** ((k - r['key']) / 12)
             x = np.interp(np.arange(int(len(x) / q)) * q, np.arange(len(x)), x)
         g = 1.0
-        if len({q['layer'] for q in rows}) == 1 or name in ('reed', 'pianet', 'pan', 'kalimba'): g = (v / 100) ** (1.3 if 'harpsi' not in name else 0)
+        if len({q['layer'] for q in rows}) == 1 or name in ('reed', 'pluckreed', 'pan', 'kalimba'): g = (v / 100) ** (1.3 if 'harpsi' not in name else 0)
         a = int(t * SR); n = min(len(x), len(y) - a)
         if damp:
             h = int(d * SR); m = np.ones(len(x)); m[h:] = np.exp(-np.arange(len(x) - h) / (SR * .035)) if h < len(x) else 1; x = x * m

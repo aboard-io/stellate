@@ -1,4 +1,4 @@
-styles bassline 808	1aa846437f8edd55
+styles bassline subkick	1aa846437f8edd55
 styles bassline song	3c41671dc0006c7b
 styles bassline rock eighths	041c7c9d83425e17
 styles bassline punk eighths	c79c1d50e84218b3
@@ -1136,12 +1136,12 @@ rooms west tides	c78a75618b07f75a
 rooms west bongos	af53919ddf6fc79e
 rooms west uncertain	498bb6e79550243c
 rooms west manual	9cd9b62c3d3bf1ae
-rooms model-d lucky	168a97ca23fcc0ef
-rooms model-d funk	953fddad94f0d3bd
-rooms model-d brass	77c025c1a97a21f6
-rooms model-d sub	17a30f5cd0dbf64e
-rooms model-d space	1c4a88e556e74e02
-rooms model-d zap	195030f220c3d823
+rooms mono3 lucky	168a97ca23fcc0ef
+rooms mono3 funk	953fddad94f0d3bd
+rooms mono3 brass	77c025c1a97a21f6
+rooms mono3 sub	17a30f5cd0dbf64e
+rooms mono3 space	1c4a88e556e74e02
+rooms mono3 zap	195030f220c3d823
 rooms stages duo	9d011c3169f0d3b7
 rooms stages quartet	be2cc362a22381bf
 rooms stages orchestra	3dfbd319719d5478

@@ -2,7 +2,7 @@
   "id": "synth/analog/string-ensemble",
   "title": "String ensemble",
   "sentence": "A home organ's string stop, taken out and put in a box of its own.",
-  "sound": "page:solina",
+  "sound": "page:ensemble",
   "chain": {
     "makes": "Twelve tones are divided by two, again and again, until every key has its note. All of them can sound at once.",
     "shapes": "A tab for each section of the orchestra: which octave, and how bright.",

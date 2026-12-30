@@ -19,7 +19,7 @@ await frame(page); await button('Age the tape').tap(); await when(()=>S88LoopStu
 await button('Hear the original').tap(); assert.equal(await ask(page,({song})=>song.loss[0].listen),1); await button('Hear the original').tap(); assert.equal(await ask(page,({song})=>song.loss[0].listen),0);
 await button('Freeze this pass').tap(); assert.equal(await ask(page,({song})=>song.loss[0].copy),0);
 // a second loop of another length beside it
-await page.locator('.lp-deck').nth(1).tap(); await frame(page); await slider('303 A').focus(); await page.keyboard.press('End'); await list('How long').selectOption('6'); await frame(page); await page.locator('.lp').getByRole('button',{name:/^Capture/}).first().tap(); await when(()=>S88LoopStudio.kernel.S88App.loopOf(1).state==='PLAY'); assert.equal((await loop(1)).steps,6); assert.equal((await loop(0)).state,'PLAY');
+await page.locator('.lp-deck').nth(1).tap(); await frame(page); await slider('ACID A').focus(); await page.keyboard.press('End'); await list('How long').selectOption('6'); await frame(page); await page.locator('.lp').getByRole('button',{name:/^Capture/}).first().tap(); await when(()=>S88LoopStudio.kernel.S88App.loopOf(1).state==='PLAY'); assert.equal((await loop(1)).steps,6); assert.equal((await loop(0)).state,'PLAY');
 await slider('Loop volume').focus(); await page.keyboard.press('Home'); assert.equal(await ask(page,({A})=>A.loopOf(1).level),0);
 // an effect inside the loop
 await page.getByText('Effects in the loop').tap(); await list('Add an effect to each copy').selectOption({index:1}); assert.equal(await ask(page,({song})=>song.loss[1].inserts.length),1); await fits(page);

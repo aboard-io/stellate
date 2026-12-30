@@ -2,7 +2,7 @@
   "id": "synth/modular/patch-case",
   "title": "Field case",
   "sentence": "A whole studio in a suitcase, wired behind the panel before you open it.",
-  "sound": "page:arp2600",
+  "sound": "page:fieldcase",
   "chain": {
     "makes": "Three oscillators, already joined to the filter. A cord breaks the joint and makes another.",
     "shapes": "One filter, with a slider for each thing that goes in.",
@@ -69,7 +69,7 @@
         "from": [0, 1]
       },
       {
-        "say": "Ben Burtt used one, with his own voice, for the robot R2-D2 in Star Wars.",
+        "say": "Ben Burtt used one, with his own voice, for a chirping film robot.",
         "sure": "known",
         "from": [0]
       }

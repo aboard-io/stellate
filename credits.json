@@ -1145,7 +1145,7 @@
       "author": "Charles Vestal",
       "license": "MIT",
       "home": "https://github.com/charlesvestal/schwung",
-      "files": ["move/schwung.h"],
+      "files": ["tools/portable/schwung.h"],
       "text": "",
       "in": ["ideas"],
       "group": "ideas"

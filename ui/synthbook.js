@@ -85,7 +85,7 @@ function stopEmbedded() {
   if (runtime.level) { runtime.level.stop(); runtime.scope.stop(); runtime.level = runtime.scope = null; }
   if (runtime.raf) { root.cancelAnimationFrame(runtime.raf); runtime.raf = 0; }
   const P = Player(); if (P) { P.changed = null; if (P.on) P.stop(); }
-  if (root.S88ModelD && runtime.pageId === 'model-d') root.S88ModelD.stop();
+  if (root.S88Mono3 && runtime.pageId === 'mono3') root.S88Mono3.stop();
   if (root.S88WestDistributor && runtime.pageId === 'west-distributor') root.S88WestDistributor.stop();
 }
 
@@ -216,9 +216,9 @@ function render() {
     return;
   }
 
-  if (page.customMount === 'model-d' && root.S88ModelD) {
+  if (page.customMount === 'mono3' && root.S88Mono3) {
     box.innerHTML = `<div class="paper">${renderNavHtml()}<div class="sb-sheet is-embedded" data-sb-embed></div></div>`;
-    root.S88ModelD.mount(box.querySelector('[data-sb-embed]'), runtime.host);
+    root.S88Mono3.mount(box.querySelector('[data-sb-embed]'), runtime.host);
     return;
   }
   if (page.customMount === 'west-distributor' && root.S88WestDistributor) {

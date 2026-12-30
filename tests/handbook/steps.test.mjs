@@ -138,7 +138,7 @@ const screens = {
   "grand-tour.md": screen("doc-.*", "app-hear", "daw-drums"),
   "choosing-an-instrument.md": screen("instruments-.*"),
   "instrument-panels.md": screen("model-.*", "dock-devices", "notes-write-do"),
-  "lessons.md": screen("bar-.*", "folder-.*", "learn-.*", "app-more", "app-undo", "envelope-start-clap", "lesson-rack-hat", "lesson-rack-kick", "lesson-text-answer-down", "shelves-learn", "tablething-clavinet-dial-soft-mark-0", "writing-lanes-slide"),
+  "lessons.md": screen("bar-.*", "folder-.*", "learn-.*", "app-more", "app-undo", "envelope-start-clap", "lesson-rack-hat", "lesson-rack-kick", "lesson-text-answer-down", "shelves-learn", "tablething-clavkeys-dial-soft-mark-0", "writing-lanes-slide"),
   "libraries.md": screen("fxface-listen"),
   "library.md": screen("alike-.*", "app-.*", "bar-.*", "finder-.*", "folder-.*", "library-.*", "script-.*", "shelves-.*", "synthbook-.*", "harmony-does-change"),
   "limitlab.md": screen("labs-.*", "dock-mixer"),

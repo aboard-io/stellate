@@ -104,7 +104,7 @@ The Room holds 64 things. Run `S88_ENGINE_DIR=build/engine node tools/room-stead
 | Winds (`WIND`) | 26 | clarinet, saxophone, flute, oboe, bassoon, recorder, pan-pipes, ocarina, shehnai, blown-bottle, whistle |
 | Brass (`BRASS`) | 6 | trombone, trumpet, muted-trumpet, horn, tuba, cornett |
 | Guitars, lutes, plucked strings (`GUITAR`) | 35 | guitar, nylon-guitar, steel-guitar, electric-guitar, overdriven-guitar, banjo, sitar, koto, shamisen, dulcimer, finger-bass, fretless-bass, upright-bass |
-| Struck, and keys (`STRUCK`) | 18 | clav, clavinet, celesta, glockenspiel, marimba, xylophone, concert-vibraphone, tubular-bells, music-box, kalimba, tine-piano, harpsichord |
+| Struck, and keys (`STRUCK`) | 18 | clav, clavkeys, celesta, glockenspiel, marimba, xylophone, concert-vibraphone, tubular-bells, music-box, kalimba, tine-piano, harpsichord |
 | Bowed strings, reeds, skins, percussion (`PHYS`) | 52 | cello, violin, viola, double-bass, fiddle, pedal-harp, accordion, harmonica, bagpipe, kick, snare, melodic-tom, taiko, woodblock, steel-pan |
 | Hands and gongs (`HAND`) | 18 | applause-hands, breath-mouth, crash, agogo |
 | Piano (`PIANO`) | 1 | piano, upright-piano, electric-grand |

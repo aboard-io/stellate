@@ -28,7 +28,7 @@ const GROUPS = {
   tape: ['room/camera-safe.js', 'tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js'],
   paper: ['kit/sketch-paper.js'],
   sketch: ['west-distributor.js', 'synthbook-sheet.js'],
-  modeld: ['model-d-dsp.js', 'model-d.js'],
+  mono3: ['mono3-dsp.js', 'mono3.js'],
   synthbook: ['kit/sketch-scene.js', 'synthbook/leaf.js', 'synthbook/page.js', 'synthbook.js'],
   light: ['kit/display.js', 'kit/display-boards.js'], // (light on displays: docs/DISPLAYS.md)
   rack: ['kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-line.js', 'kit/classic-pegs.js',
@@ -57,7 +57,7 @@ const GROUPS = {
   table: [], // (its things are files of their own: things())
 };
 /** @type {Record<string, string[]>} */
-const NEEDS = { loop: ['steps'], builder: ['steps'], handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], unruly: ['light'], sextant: ['light'], rack: ['light', 'drones', 'builder', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
+const NEEDS = { loop: ['steps'], builder: ['steps'], handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], mono3: ['rack'], synthbook: ['mono3'], unruly: ['light'], sextant: ['light'], rack: ['light', 'drones', 'builder', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
   track: ['studio'], table: ['tape', 'print', 'previews', 'light'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
 /** @type {Record<string, string[]>} */
 const STYLES = {

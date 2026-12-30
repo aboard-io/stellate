@@ -4,7 +4,7 @@
 # line. What each word means, and what it can be, is in ui/generators/bassline.js. A rhythm is the steps where notes start in
 # a bar of sixteen, or of `bar` steps, and past the bar it goes on into a second.
 let styles = {
-  "808": {
+  "subkick": {
     about: "The kick drum as a bass, long and tuned",
     notes: [2, 5], offbeat: 55, rhythms: [[0, 6, 10], [0, 3, 10], [0, 7, 10, 14], [0, 10, 11], [0, 3, 6, 11]],
     tones: {root: 8, octave: 2, low_seventh: 1, fifth: 1, third: 1}, held: 95, kick: 85, phrases: {aaab: 2, abac: 2},

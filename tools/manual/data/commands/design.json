@@ -782,7 +782,7 @@
     "design.use",
     "design.edit"
    ],
-   "example": "design.open tool=5 value=0\ndesign.whole id=\"k5\""
+   "example": "design.open tool=5 value=0\ndesign.whole id=\"additive\""
   }
  },
  "about": "The `design` commands make instruments, sound effects, pictures, wipes and pattern changes from small parts joined by cables. A finished design belongs to the song.",

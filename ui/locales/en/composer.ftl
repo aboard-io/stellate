@@ -302,7 +302,7 @@ first-count-one-two-three-choose-a = Count ONE, two, three. Choose a note to lea
     first step without any drums?
 first-decide-how-to-end = Decide how to end
 first-end-on-b = End on B
-first-explore-this-idea-on-ableton = Explore this idea on Ableton
+first-explore-this-idea = Explore this idea
 first-find-the-beat = Find the beat
 first-give-it-a-groove = Give it a groove
 first-hear = Hear

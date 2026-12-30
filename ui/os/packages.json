@@ -688,14 +688,14 @@
    "name": "export",
    "dir": "export",
    "lazy": true,
-   "about": "Lazy-loaded DAW interchange serializers and donor assets: Ableton Live (.als), Ableton Move (.abl), pure-JS ZIP, and bidirectional DAWproject (.dawproject). Loaded on demand so initial page boot stays fast.",
+   "about": "Lazy-loaded DAW interchange serializers and donor assets: ALS (.als), portable controller (.abl), pure-JS ZIP, and bidirectional DAWproject (.dawproject). Loaded on demand so initial page boot stays fast.",
    "exports": [
     "S88AlsDonor",
     "S88AlsDrumRack",
     "S88AlsFxRack",
     "S88AlsFxRack2",
     "S88AlsMasterRack",
-    "S88LiveDevices",
+    "S88AlsDevices",
     "S88Ring",
     "S88Als",
     "S88ToAls",
@@ -703,8 +703,8 @@
     "S88PluginBank",
     "S88AudioTemplate",
     "S88SetPlugins",
-    "S88MoveDonor",
-    "S88Move",
+    "S88AblDonor",
+    "S88Abl",
     "S88DawProject"
    ],
    "uses": [
@@ -717,14 +717,14 @@
     "fxrack.js",
     "fxrack2.js",
     "masterrack.js",
-    "live-devices.js",
+    "als-devices.js",
     "ring.js",
     "parts.js",
     "plugins.js",
     "als.js",
     "s88-to-als.js",
-    "move-donor.js",
-    "move.js",
+    "abl-donor.js",
+    "abl.js",
     "dawproject.js"
    ]
   }

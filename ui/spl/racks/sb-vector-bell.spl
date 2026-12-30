@@ -37,7 +37,7 @@ patch(env.out, vcf.cv1)
 patch(vcf.out, vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
-design.whole id="prophetvs"
+design.whole id="vector"
 play(r, 3000)
 patch.value key="gain" value=-1.00
 pattern.length value=16
