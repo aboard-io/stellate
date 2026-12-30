@@ -362,19 +362,6 @@ Table: Sound. Record
 | **Click** | ON, OFF | Plays a click on every beat. |
 | **Straighten** | 0 to 100 | Sets how far a recorded note moves to the nearest step. |
 
-Table: Sound. Loops
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **A loop** | Record, Play, Stop | Records a loop, then plays it and stops it. |
-| **What is recorded** | The track, Microphone | Chooses what goes into a loop. |
-| **Length of a new loop** | 1, 2 or 4 bars | Sets how long the next loop is. |
-| **Level** | 0 to 200 | Sets how loud the loop is. |
-| **Keeps** | 0 to 100 | Sets how much of the loop stays when you play over it. |
-| **Half as long** | Button | Halves the loop. |
-| **Twice as long** | Button | Doubles the loop. |
-| **Backwards** | ON, OFF | Plays the loop backwards. |
-
 ## Limits on the song
 
 This box stands at the end of the Sound tab. Each limit keeps the song inside what one kind of machine can play, and the engine then plays it that way.

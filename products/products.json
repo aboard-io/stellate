@@ -101,7 +101,7 @@
       "ui/clockin.js", "ui/sw.js", "ui/manifest*", "ui/_headers",
       "ui/spl/studios/**", "ui/spl/panels/**", "ui/spl/pictures/**", "ui/wipes/**",
       "ui/transitions/**", "ui/backdrops/**", "ui/photos/**", "src/vse88/**",
-      "docs/STUDIO*", "docs/PICTURES.md", "tests/daw/**", "tests/browser/**",
+      "docs/STUDIO*", "docs/PICTURES.md", "tests/daw/**", "tests/daw-devices.test.mjs", "tests/lab-grid-draw.mjs", "tests/browser/**",
       "tests/studio*", "tests/views-*.test.mjs", "tests/sub-lines*", "tests/clip*", "tests/cells*", "tests/export*",
       "ui/os/export/**", "ui/keymaps.js", "ui/locales/**", "tests/i18n*",
       "tests/freeform*", "tests/io-matrix*", "tools/ableton/**", "tests/ableton-export*",
@@ -157,7 +157,7 @@
    "name": "The repository",
    "does": "Building, checking and publishing",
    "uses": [],
-   "files": ["llms.txt", "tests/together/**", "tools/blender/**", "products/**", ".github/**", ".editorconfig", ".gitignore", "*.md", "LICENSE", "*.json", "*.mjs", "docs/*", "ops/**", "tools/products.mjs", "tools/test.mjs", "tools/names.mjs", "tools/check.sh", "tools/cache*", "tools/grid*", "tools/code_quality_check.mjs", "tools/build.mjs", "tools/out-folder.mjs", "tools/targets/**", "targets/**", "tools/deploy/**", "tools/tsc*", "tests/spec-sections*", "tests/app-pages.test.mjs"]
+   "files": ["llms.txt", "tests/together/**", "tools/blender/**", "products/**", ".github/**", ".editorconfig", ".gitignore", "*.md", "LICENSE", "*.json", "*.mjs", "docs/*", "ops/**", "tools/products.mjs", "tools/test.mjs", "tools/names.mjs", "tools/check.sh", "tools/cache*", "tools/grid*", "tools/code_quality_check.mjs", "tools/build.mjs", "tools/out-folder.mjs", "tools/targets/**", "targets/**", "tools/deploy/**", "tools/tsc*", "tools/types-ledger.json", "tests/spec-sections*", "tests/app-pages.test.mjs"]
   }
  }
 }

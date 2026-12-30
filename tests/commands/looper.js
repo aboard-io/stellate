@@ -1,11 +1,23 @@
-// THE LOOPER on the screen (docs/STELLATE88.md 60; ui/os/app/looper.js): LOOPER by the keyboard opens the page; the
-// footswitch, with a fake microphone into the real engine (H.engAudio), records a free loop that sets the tempo, closes
-// it, overdubs it; UNDO and REDO the layer; HALF, DOUBLE, LEVEL. What the engine does with the
-// loops, sample by sample, is tests/s88looper.cpp.
+// The looper (docs/STELLATE88.md 61; ui/os/app/looper.js) and the separate Looplab insert.
 'use strict';
 module.exports = (H, assert) => {
   const { M, K, U } = H, C = window.S88C, A = window.S88App;
   const T = {};
+  T['looplab: command search opens the track effect without editing the song'] = () => {
+    const nav = A.nav, song = M.song;
+    let opened = '';
+    try {
+      A.nav = { open: (/** @type {string} */ id) => { opened = id; return true; } };
+      for (const word of ['loop', 'looper']) {
+        const hit = C.help.find(word, { most: 4 }).find((/** @type {{id:string}} */ q) => q.id === 'go.looplab');
+        assert(hit, word);
+        opened = '';
+        C.exec(hit.id);
+        assert.strictEqual(opened, 'room:looplab/in');
+        assert.strictEqual(M.song, song);
+      }
+    } finally { A.nav = nav; }
+  };
   const lints = what => { K.lint.clear(); K.cmdless.clear(); K.tipless.clear(); H.frames(1); K.overlaps.clear(); K.bounds.clear(); H.frames(1);
     assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what); };
   const run = async (id, args) => { await C.exec(id, args || {}); await H.tick(3); };

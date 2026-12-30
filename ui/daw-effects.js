@@ -450,6 +450,11 @@ function card(g,at,label) {
     },icon('more',20),title('outside'));
     const labs=[...Object.keys(M.LABS),'LOOPLAB'].map(type=>{
       const b=button(g.nice(type),()=>put(type),pic(type),g.nice(type));
+      if (type==='LOOPLAB') {
+        const help=msg('looplab-intro');
+        b.setAttribute('title',help);
+        b.setAttribute('aria-description',help);
+      }
       b.dataset.lab=type;
       return b;
     });

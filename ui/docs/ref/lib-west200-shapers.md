@@ -338,7 +338,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ECHO"
-and 5 more changes
+and 6 more changes
 ```
 
 See also: [`norepeats`](lib-west200-cabinet.md#norepeats), [`insert.add`](cmd-insert.md#insert-add).
@@ -377,7 +377,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SPRING MIX"
-and 5 more changes
+and 6 more changes
 ```
 
 See also: [`reverb905`](lib-cabinet-filters.md#reverb905), [`mix3`](lib-west.md#mix3), [`insert.add`](cmd-insert.md#insert-add).

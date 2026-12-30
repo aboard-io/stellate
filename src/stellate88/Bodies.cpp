@@ -2193,8 +2193,8 @@ void World::fracture(Vec at, float strain, Vec size, bool splinters) const { if 
 void World::creak(Vec at, float load) const { if (rings) rings->creak(at, load); }
 void World::tear(Vec at, float force, bool action) const { if (rings) rings->tear(at, force, action); }
 
-void World::sounds(const Strike& contact, const Moving& m, bool myContact, bool its) const {
-    Strike s = contact;
+void World::sounds(const Strike& strike, const Moving& m, bool myContact, bool its) const {
+    Strike s = strike;
     if (!rings || s.push < 1) return;
     if ((bodies->thrownFrame(m.slot) || bodies->thrownFrame(s.slot)) && !m.flung && !bodies->of(s.other).flung) {
         // The loose washer is independent of the rack's frame modes.

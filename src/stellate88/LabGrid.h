@@ -264,7 +264,7 @@ class GridBlock {
                     float slope=delta-(x[(f->head-2)&mask]-x[(k-2)&mask]);
                     for (int j=0;j<24;++j) {
                         float u=float(j+1)/24, v=1-u;
-                        x[(k+j)&mask]+=v*v*((1+2*u)*delta+(j+1)*slope);
+                        x[(k+j)&mask]+=v*v*((1+2*u)*delta+float(j+1)*slope);
                     }
                 }
                 f->left=PDC_FADE;

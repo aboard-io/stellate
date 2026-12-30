@@ -80,6 +80,10 @@ function boot(opts = {}) {
       case 'transport': Object.assign(T, args[0] || {}); return true;
       case 'play': T.playing = true; return true;
       case 'stop': T.playing = false; return true;
+      case 'chop':
+        // Cutting a library recording needs its samples as well as the list of names.
+        if (!engCall('getSamples',[]).length) require('./banks.mjs').banks(eng, global.S88Engine, ['samples']);
+        return engCall(cmd,args);
       case 'sampleBegin': case 'importPcm': {
         if (!engCall('getSamples',[]).length)
           global.S88Engine.pieces(eng).list('library',JSON.stringify(meta),fs.statSync(R+'samples.wav').size-44);
@@ -103,7 +107,6 @@ function boot(opts = {}) {
         report: { tracks: [], master: { before: -12, after: -14, gainBefore: 0, gainAfter: 3.5, peak: -2, limited: false, target: -14 } } };
       case 'ramp': case 'stutter': return true;
       case 'bake': return [{ s: 0, n: 0, l: 1, v: 120 }, { s: 3, n: 0, l: 1, v: 120 }, { s: 6, n: 0, l: 1, v: 120 }];
-      case 'chop': return engCall(cmd,args);
       case 'grabTape': return -1;
       case 'sungFind': {
         const was = global.s88SungProgress;

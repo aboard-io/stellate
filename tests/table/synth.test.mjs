@@ -26,9 +26,31 @@ test('synth: muted it is silent, and so it is with its loudspeaker shut', async 
   const l = await (await play(one(stage({ set: { LEVEL: 0 } })))).render(1); assert(peak(l) < 1e-3, 'shut: ' + peak(l));
 });
 test('synth: the pair hears where it stands, and which way its loudspeaker faces', async () => {
-  const heard = async horn => rms(await (await play(one(stage({ horn }, { mix: 100, walls: 'CURTAIN' })))).render(1.5), SR / 2);
-  const front = await heard([52, 0, 0]), back = await heard([52, 0, 180]); assert(front > back * 1.1, `in front ${db(front).toFixed(1)}, behind ${db(back).toFixed(1)}`);
-  const b = await (await play(one(stage({ horn: [-250, 0, 0] }, { mix: 100, walls: 'CURTAIN' })))).render(1.5); let L = 0, R = 0; for (let i = SR / 2; i < b.L.length; ++i) { L += b.L[i] ** 2; R += b.R[i] ** 2; } assert(L > R * 1.1, 'a loudspeaker to the left is heard to the left: ' + L / R);
+  // Solo the return. The seated strip is still present at mix 100. Use a
+  // chromatic run above 2 kHz where the cone is directional. At a single
+  // bass pitch the reflections can cancel more sound in front than behind.
+  const notes = Array.from({ length: 12 }, (_, i) => [i, 96 + i, 1, 100]);
+  /** @param {number[]} horn @param {number[][]} [mics] */
+  const pair = async (horn, mics) => {
+    const state = stage({ horn }, { mix: 100, walls: 'CURTAIN' });
+    const e = await play(one({ ...state, mics: mics ?? state.mics }, { notes, room: { solo: 1 } }));
+    return e.render(1.5);
+  };
+  const front = rms(await pair([52, 0, 0]), SR / 2), back = rms(await pair([52, 0, 180]), SR / 2);
+  assert(back > 0 && front > back * 1.1, `in front ${db(front).toFixed(1)}, behind ${db(back).toFixed(1)}`);
+  /** @param {Float32Array} channel */
+  const power = channel => channel.subarray(SR / 2).reduce((sum, v) => sum + v * v, 0);
+  const side = await pair([-250, 0, 0]);
+  assert(power(side.L) > power(side.R) * 1.1, 'a loudspeaker to the left is heard to the left');
+  // Also spread the pair to face the two positions at cone height. A fixed
+  // imbalance between the channels cannot pass both ways.
+  const mics = [[-250, 62, 95], [250, 62, 95]];
+  for (const x of [-250, 250]) {
+    const { L, R } = await pair([x, 0, 0], mics);
+    const left = power(L), right = power(R);
+    assert(x < 0 ? left > right * 1.1 : right > left * 1.1, `speaker at ${x}, L/R power ${left / right}`);
+    if (process.env.SAY) console.log('speaker', x, 'L/R power', left / right, 'front/back dB', db(front), db(back));
+  }
 });
 test('synth: the piano beside it rings with it', async () => {
   const go = async apart => { const e = await play(one(stage({}, {}, [['piano', 0, 120, { PEDAL: 100 }, 270]]), { apart, notes: [[0, 48, 8, 120]] })); e.render(1); return e.status().tabletop.things[1][0]; };
@@ -44,7 +66,17 @@ test('synth: it costs next to nothing over its track', async () => {
   const [w, o] = [0, 1].map(k => Math.min(...runs.map(r => r[k]))); console.log(`  in the room ${w.toFixed(2)} % of a core, beside it ${o.toFixed(2)} %`); assert(w - o < 3, `${w} against ${o}`);
 });
 test('synth: turned down in the room, its own channel stays as loud as it was, and the pair hears less of it', async () => {
-  const at = async (LEVEL, mix) => rms(await (await play(one(stage({ set: { LEVEL } }, { mix, walls: 'CURTAIN' })))).render(1.5), SR / 2);
-  const near = db(await at(15, 0)) - db(await at(50, 0)), far = db(await at(15, 100)) - db(await at(50, 100));
+  /** @param {number} LEVEL @param {number} mix @param {{ solo?: number, mute?: number }} room */
+  const at = async (LEVEL, mix, room) => {
+    const e = await play(one(stage({ set: { LEVEL } }, { mix, walls: 'CURTAIN' }), { room }));
+    const level = rms(e.render(1.5), SR / 2);
+    assert(level > 0, 'the measured channel must sound');
+    return db(level);
+  };
+  const dry = await at(50, 0, {}), near = await at(15, 0, {}) - dry;
+  const pair = { solo: 1 }, far = await at(15, 100, pair) - await at(50, 100, pair);
+  const full = await at(50, 100, { mute: 1 }) - dry;
+  assert(Math.abs(full) <= 1, `the strip at full Room: ${full.toFixed(2)} dB`);
+  if (process.env.SAY) console.log('LEVEL 15 vs 50, strip and pair dB', near, far, 'strip at full Room', full);
   assert(Math.abs(near) < 0.5, `its channel: ${near.toFixed(2)} dB`); assert(far < -8, `the pair: ${far.toFixed(1)} dB`);
 });

@@ -1,5 +1,5 @@
 {
- "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks and the tape studio.",
+ "about": "These commands control the [Looper in the Room](../looper.md#find-a-saved-loop), its copies, the DJ decks and the tape studio. [Looplab](../looplab.md) is a separate track effect.",
  "intro": "There are four groups of commands here.\n\n- `loop`: the 4 loops. They record the audio input, such as a microphone or a guitar, in time with the song.\n- `loss`: the same 4 loops fed by the tracks. Each pass can be a copy of the last one, on a machine that loses some of the sound.\n- `dj`: two decks, A and B, that each play a whole song, with a mixer between them.\n- `tape`: the tape studio, which slows, cuts and loops a phrase. Open it first with `studio.open name=\"tape\"`. Only `tape.grab` works without it.\n\nThe argument `k` is a loop, counted from 0. Recording takes real time, so many commands here wait for something that a script cannot finish by itself. These have no example to run.\n\nThe lengths of loops are in steps, where 4 steps are a beat and 16 are a bar. A script can also give a name, such as `\"1/8\"`, `\"3 beats\"` or `\"2 bars\"`.",
  "guide": [
   "live",

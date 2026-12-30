@@ -31,6 +31,7 @@ insert.add track=2 type="LAUGH TRACK"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 ## USER
@@ -57,6 +58,7 @@ insert.add track=2 type="USER"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 See also: [`insert.prog`](cmd-insert.md#insert-prog), [Sound program nodes](words-dsp.md), [Words in an effect block](words-effect.md).
@@ -81,6 +83,7 @@ insert.add track=2 type="EXT HW"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 See also: [`io.hwInsert.set`](cmd-song.md#io-hwinsert-set).
@@ -107,6 +110,7 @@ insert.add track=2 type="WEATHER"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 See also: [`BEATLAB`](ref-inserts.md#beatlab), [`DELAYLAB`](ref-inserts.md#delaylab).
@@ -133,6 +137,7 @@ insert.add track=2 type="ADVANCE NOTICE"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 See also: [`notice.live`](cmd-insert.md#notice-live), [`notice.print`](cmd-insert.md#notice-print), [`insert.param`](cmd-insert.md#insert-param).
@@ -157,6 +162,7 @@ insert.add track=2 type="FUZZLAB"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 ## FILTERLAB
@@ -179,6 +185,7 @@ insert.add track=2 type="FILTERLAB"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 ## LIMITLAB
@@ -201,6 +208,7 @@ insert.add track=2 type="LIMITLAB"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 ## FREQLAB
@@ -223,6 +231,7 @@ insert.add track=2 type="FREQLAB"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 ## DELAYLAB
@@ -245,6 +254,7 @@ insert.add track=2 type="DELAYLAB"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 ## VERBLAB
@@ -267,6 +277,7 @@ insert.add track=2 type="VERBLAB"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 ## MODLAB
@@ -289,6 +300,7 @@ insert.add track=2 type="MODLAB"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 ## PITCHLAB
@@ -311,6 +323,7 @@ insert.add track=2 type="PITCHLAB"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 ## BEATLAB
@@ -332,6 +345,7 @@ insert.add track=2 type="BEATLAB"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 See also: [Beatlab](../beatlab.md).
@@ -400,6 +414,7 @@ insert.add track=2 type="LOOPLAB"
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 See also: [Looplab](../looplab.md).

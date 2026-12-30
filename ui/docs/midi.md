@@ -195,6 +195,7 @@ end
 
 - [Songs and files](files.md) describes every file that you can open.
 - [Exporting](exporting.md) describes every file that a song can become.
-- [Playing live](live.md) describes the looper and the decks.
+- [Recording loops](looper.md) shows how to layer a track in Looplab.
+- [Playing live](live.md) describes the decks.
 - [Modulation](modulation.md) describes pressure, slide and bend as sources.
 - [The song format](song-format.md) lists every key of a note.

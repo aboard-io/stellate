@@ -154,7 +154,7 @@ grid.move track=2 slot=1 cell=5
 
 ```result
 song.tracks[2].inserts[1].cell: was 1, now 5
-song.tracks[2].joins length: was 1, now 0
+song.tracks[2].joins[0].to: was 1, now 5
 ```
 
 See also: [`grid.join`](cmd-insert.md#grid-join), [`grid.load`](cmd-insert.md#grid-load), [`grid.put`](cmd-insert.md#grid-put).
@@ -279,6 +279,7 @@ insert.copy track=2 slot=0 toTrack=3
 
 ```result
 song.tracks[3].inserts length: was 0, now 1
+song.tracks[3].joins: added []
 ```
 
 See also: [`insert.move`](cmd-insert.md#insert-move), [`insert.add`](cmd-insert.md#insert-add).
@@ -476,6 +477,7 @@ insert.makeRoom track=2 key=0
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 ```
 
 See also: [`insert.add`](cmd-insert.md#insert-add), [`insert.param`](cmd-insert.md#insert-param), [Limitlab](../limitlab.md).
@@ -894,6 +896,7 @@ notice.live track=0
 
 ```result
 song.tracks[0].inserts length: was 0, now 1
+song.tracks[0].joins: added []
 ```
 
 See also: [`ADVANCE NOTICE`](ref-inserts.md#advance-notice), [`notice.print`](cmd-insert.md#notice-print).
@@ -1071,6 +1074,7 @@ weather.use track=0 preset="drizzle"
 
 ```result
 song.tracks[0].inserts length: was 0, now 1
+song.tracks[0].joins: added []
 ```
 
 See also: [`weather.set`](cmd-insert.md#weather-set), [`weather.umbrella`](cmd-insert.md#weather-umbrella), [`WEATHER`](ref-inserts.md#weather).

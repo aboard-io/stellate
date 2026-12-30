@@ -230,10 +230,10 @@ chalk.change by=32 up=500 copy=true
 
 ```result
 song.tracks[0].patterns[1].notes length: was 17, now 34
-song.tracks[0].patterns[1].spans[0].len: was 32, now 64
-song.tracks[0].patterns[1].spans[0].loop: was 32, now 64
-song.tracks[0].patterns[1].spans[0].of: was 1, now 2
-and 6 more changes
+song.tracks[0].patterns[1].chalk.strokes length: was 1, now 2
+song.tracks[0].patterns[1].chalk.put[1]: was 2, now 4
+song.tracks[0].chalk.strokes length: was 1, now 2
+and 1 more changes
 ```
 
 See also: [`chalk.straighten`](cmd-labs.md#chalk-straighten).
@@ -416,7 +416,8 @@ chalk.noteMove at=0 pitch=60 up=2
 ```
 
 ```result
-song.tracks[2].patterns[0].notes[0].n: was 60, now 62
+song.tracks[2].patterns[0].len: was 16, now 128
+song.tracks[2].patterns[0].notes length: was 1, now 8
 ```
 
 See also: [`chalk.new`](cmd-labs.md#chalk-new), [`chalk.noteLocal`](cmd-labs.md#chalk-notelocal), [`chalk.noteRemove`](cmd-labs.md#chalk-noteremove), [`chalk.paste`](cmd-labs.md#chalk-paste).
@@ -444,7 +445,8 @@ chalk.noteRemove at=0 pitch=60
 ```
 
 ```result
-song.tracks[2].patterns[0].notes length: was 1, now 0
+song.tracks[2].patterns[0].len: was 16, now 128
+song.tracks[2].patterns[0].notes length: was 1, now 7
 ```
 
 See also: [`chalk.noteLocal`](cmd-labs.md#chalk-notelocal), [`chalk.noteMove`](cmd-labs.md#chalk-notemove), [`chalk.paste`](cmd-labs.md#chalk-paste), [`chalk.remove`](cmd-labs.md#chalk-remove).
@@ -506,10 +508,9 @@ chalk.remove list=[0]
 
 ```result
 song.tracks[0].patterns[1].notes length: was 17, now 0
-song.tracks[0].patterns[1].spans[0].of: was 1, now 2
+song.tracks[0].patterns[1].chalk: removed
 song.tracks[0].chalk.strokes length: was 1, now 0
 song.tracks[0].chalk.put length: was 2, now 0
-and 1 more changes
 ```
 
 See also: [`chalk.rub`](cmd-labs.md#chalk-rub).
@@ -604,7 +605,7 @@ chalk.set how="keys"
 ```
 
 ```result
-song.tracks[0].chalk: added a map
+song.tracks[0].chalk: added {"how":"keys","hide":0,"strokes":[],"put":[],"lines":[]}
 ```
 
 See also: [`chalk.draw`](cmd-labs.md#chalk-draw).
@@ -635,10 +636,10 @@ chalk.slice list=[0] grid=2 to="key"
 
 ```result
 song.tracks[0].patterns[1].notes length: was 17, now 8
-song.tracks[0].patterns[1].spans[0].of: was 1, now 2
-song.tracks[0].chalk.strokes length: was 1, now 8
-song.tracks[0].chalk.put[1]: was 2, now 1
-and 2 more changes
+song.tracks[0].patterns[1].chalk.strokes length: was 1, now 8
+song.tracks[0].patterns[1].chalk.put[1]: was 2, now 1
+song.tracks[0].patterns[1].chalk.lines length: was 0, now 1
+and 3 more changes
 ```
 
 See also: [`chalk.rub`](cmd-labs.md#chalk-rub), [`chalk.set`](cmd-labs.md#chalk-set), [`chalk.straighten`](cmd-labs.md#chalk-straighten), [`chalk.unslice`](cmd-labs.md#chalk-unslice).
@@ -667,7 +668,7 @@ chalk.straighten value=60
 ```
 
 ```result
-song.tracks[0].patterns[1].spans[0].of: was 1, now 2
+song.tracks[0].patterns[1].chalk.strokes[0].q: added 60
 song.tracks[0].chalk.strokes[0].q: added 60
 ```
 
@@ -697,10 +698,10 @@ chalk.unslice
 
 ```result
 song.tracks[0].patterns[1].notes length: was 8, now 17
-song.tracks[0].patterns[1].spans[0].of: was 2, now 3
-song.tracks[0].chalk.strokes length: was 8, now 1
-song.tracks[0].chalk.put[1]: was 1, now 2
-and 2 more changes
+song.tracks[0].patterns[1].chalk.strokes length: was 8, now 1
+song.tracks[0].patterns[1].chalk.put[1]: was 1, now 2
+song.tracks[0].patterns[1].chalk.lines length: was 1, now 0
+and 3 more changes
 ```
 
 See also: [`chalk.slice`](cmd-labs.md#chalk-slice), [`chalk.straighten`](cmd-labs.md#chalk-straighten).
@@ -3448,7 +3449,7 @@ song.bpm: was 120, now 92
 song.tracks[1].patch.name: was "INIT", now "THEREMIN"
 song.tracks[1].patch.filter: was 1, now 0
 song.tracks[1].patch.glide: was 0, now 90
-and 17 more changes
+and 18 more changes
 ```
 
 See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.play`](cmd-labs.md#synthbook-play).
@@ -3782,6 +3783,7 @@ synthbook.use track=1
 
 ```result
 song.tracks[1].inserts length: was 0, now 1
+song.tracks[1].joins: added []
 ```
 
 See also: [`synthbook.strange`](cmd-labs.md#synthbook-strange), [`synthbook.turn`](cmd-labs.md#synthbook-turn), [`synthbook.whole`](cmd-labs.md#synthbook-whole).

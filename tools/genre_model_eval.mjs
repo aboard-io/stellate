@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 // 6-Dimension Quantitative Genre Evaluation Model for Stellate 88
-// Evaluates all 516 genres statically + dynamically (B.build on seeds [1, 7],
+// Evaluates all genres statically + dynamically (B.build on seeds [1, 7],
 // idiom_check.js rules, and genre-effects.js routing/DSP inspection).
 //
 // Dimensions (0-100 each):
 //   D1 Structural & Build Validity   (metadata completeness, clean B.build, zero NaN/FX issues)
 //   D2 Harmonic Idiom & Form Contrast (multi-cycle contrast, voicing fit, idiom_check pass rate)
-//   D3 Melodic & Bass Theme Identity (validity, rhythmic contour, uniqueness across 516 genres)
-//   D4 Rhythmic Groove & Pocket      (meter alignment, kit balance, uniqueness across 516 genres)
+//   D3 Melodic & Bass Theme Identity (validity, rhythmic contour, uniqueness across genres)
+//   D4 Rhythmic Groove & Pocket      (meter alignment, kit balance, uniqueness across genres)
 //   D5 Production, Spatial & Motion  (colour[m][9] pan discipline, FX motion arcs, DSP headroom)
 //   D6 Nearest-Neighbor Distinctness (distance to closest sibling in feature space)
 //
 // Usage:
 //   node tools/genre_model_eval.mjs [--json OUT] [--worst N] [--seeds 1,7]
 import fs from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { Worker, parentPort, workerData } from 'worker_threads';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
@@ -21,7 +23,6 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 global.window = global.window || {};
 require(path.join(ROOT, 'ui/model.js'));
-const M = global.window.S88;
 const B = require(path.join(ROOT, 'ui/stellate.js'));
 const { inspect } = require(path.join(ROOT, 'tools/genre-effects.js'));
 const { check: idiomCheck } = require(path.join(ROOT, 'tools/idiom_check.js'));
@@ -82,7 +83,6 @@ function round1(v) { return Math.round(v * 10) / 10; }
 // the three tunes of a genre (bass, chords, lead), as played at the first seed: a genre names a style and the generators
 // write them, so what it has of its own is in the song and not in its record. The part of each that says most, two bars
 // of it, a letter a step: how far above the key, or a rest
-const songOne = new Map(), tunes = new Map();
 function tuneOf(song, t) {
   const pats = t >= 0 && song.tracks[t] ? song.tracks[t].patterns : [], most = [...pats].sort((a, b) => b.notes.length - a.notes.length)[0];
   if (!most) return '';
@@ -90,10 +90,92 @@ function tuneOf(song, t) {
   for (const n of [...most.notes].sort((a, b) => b.n - a.n)) if (n.s < steps.length) steps[Math.floor(n.s)] = (((n.n - (song.key || 0)) % 12 + 12) % 12).toString(12);
   return steps.join('');
 }
-for (const g of genres) {
-  try { const song = B.build(null, { genre: g.name, seed: seeds[0] }); songOne.set(g.name, song); tunes.set(g.name, [1, 2, 3].map(m => tuneOf(song, song.band.members[m]))); }
-  catch { tunes.set(g.name, ['', '', '']); } // (it is counted where it is built again)
+
+/**
+ * Keep only the measurements so each song can be collected after its seed is checked.
+ * @param {{ name: string, motion?: { m: number, type: string }[] }} g
+ */
+function measure(g) {
+  // Build songs on requested seeds
+  let builtOk = 0;
+  let themes = ['', '', ''];
+  /** @type {Set<string>} */
+  const fxIssues = new Set();
+  let dspLoad = 0;
+  let activeMotionCount = 0;
+  let nonEmptyMelodic = 0;
+  let harmonicChanges = 0;
+  const issues = [];
+  /** @type {string[]} */
+  const localIdiomFails = [];
+
+  for (const seed of seeds) {
+    let song = null;
+    try {
+      song = B.build(null, { genre: g.name, seed });
+      builtOk++;
+    } catch (e) {
+      issues.push(`build@${seed}:${e instanceof Error ? e.message : String(e)}`);
+      continue;
+    }
+    const r = inspect(song);
+    for (const x of r.issues) fxIssues.add(x);
+    if (seed === seeds[0]) {
+      themes = [1, 2, 3].map(m => tuneOf(song, song.band.members[m]));
+      dspLoad = r.load;
+      const ic = idiomCheck(song);
+      localIdiomFails.push(...ic.failed);
+      // Check motion inserts actually exist and move
+      for (const x of g.motion || []) {
+        const t = song.band.members[x.m];
+        const tr = song.tracks[t];
+        if (!tr) continue;
+        const idx = tr.inserts.findIndex(ins => ins && ins.type === x.type);
+        if (idx < 0) continue;
+        const moving = tr.patterns.flatMap(p => p.lanes || [])
+          .find(l => l.dst === 'INSERT ' + (idx + 1) + ' MIX' && new Set(l.vals).size > 1);
+        if (moving) activeMotionCount++;
+      }
+      // Count active melodic members
+      for (const m of [1, 2, 3]) {
+        const t = song.band.members[m];
+        if (t >= 0 && B.flatten(song, t).flat().length > 0) nonEmptyMelodic++;
+      }
+      // Count unique chord degrees in sequence
+      const degs = new Set((song.progs || []).flatMap(p => p.chords.map(c => c.deg)));
+      harmonicChanges = degs.size;
+    }
+  }
+  return { name: g.name, themes, builtOk, issues, fxIssues, dspLoad, localIdiomFails,
+    activeMotionCount, nonEmptyMelodic, harmonicChanges };
 }
+
+// Song builds dominate the run. Split the catalogue into contiguous ranges so
+// merging results preserves order, including ties and the list of idiom misses.
+if (parentPort && Array.isArray(workerData)) {
+  parentPort.postMessage(workerData.map(measure));
+  process.exit(0);
+}
+
+/** @param {unknown[]} batch @returns {Promise<ReturnType<typeof measure>[]>} */
+function runBatch(batch) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL(import.meta.url), { workerData: batch, argv: args });
+    worker.once('error', reject);
+    worker.once('message', rows => {
+      if (Array.isArray(rows) && rows.length === batch.length) resolve(rows);
+      else reject(new Error('Incomplete genre measurements'));
+    });
+    worker.once('exit', code => reject(new Error('Genre worker exited before reporting: ' + code)));
+  });
+}
+
+const jobs = Math.min(3, availableParallelism());
+const batchSize = Math.ceil(genres.length / jobs);
+const batches = Array.from({ length: jobs }, (_, i) => genres.slice(i * batchSize, (i + 1) * batchSize));
+const measurements = jobs === 1 ? genres.map(measure) : (await Promise.all(batches.map(runBatch))).flat();
+const tunes = new Map();
+for (const row of measurements) tunes.set(row.name, row.themes);
 
 // Collision maps across the catalogue
 const themeFreq = new Map();
@@ -191,62 +273,16 @@ let fxIssueGenres = 0;
 let buildFailures = 0;
 const perGenre = [];
 
-for (const g of genres) {
+for (const row of measurements) {
+  const g = byName.get(row.name);
   const arch = classifyArchetype(g);
   const pure = isPureStatic(g);
   const drumless = isDrumless(g);
-  const issues = [];
-
-  // Build songs on requested seeds
-  let builtOk = 0;
-  let builtSongs = [];
-  let fxIssues = new Set();
-  let dspLoad = 0;
-  let activeMotionCount = 0;
-  let nonEmptyMelodic = 0;
-  let harmonicChanges = 0;
-  let localIdiomFails = [];
-
-  for (const seed of seeds) {
-    let song = null;
-    try {
-      song = (seed === seeds[0] && songOne.get(g.name)) || B.build(null, { genre: g.name, seed });
-      builtOk++;
-      builtSongs.push(song);
-    } catch (e) {
-      issues.push(`build@${seed}:${e.message}`);
-      continue;
-    }
-    const r = inspect(song);
-    for (const x of r.issues) fxIssues.add(x);
-    if (seed === seeds[0]) {
-      dspLoad = r.load;
-      const ic = idiomCheck(song);
-      if (ic.failed.length) {
-        idiomMissCount += ic.failed.length;
-        idiomMisses.push({ name: g.name, failed: ic.failed });
-        localIdiomFails = ic.failed;
-      }
-      // Check motion inserts actually exist and move
-      for (const x of g.motion || []) {
-        const t = song.band.members[x.m];
-        const tr = song.tracks[t];
-        if (!tr) continue;
-        const idx = tr.inserts.findIndex(ins => ins && ins.type === x.type);
-        if (idx < 0) continue;
-        const moving = tr.patterns.flatMap(p => p.lanes || [])
-          .find(l => l.dst === 'INSERT ' + (idx + 1) + ' MIX' && new Set(l.vals).size > 1);
-        if (moving) activeMotionCount++;
-      }
-      // Count active melodic members
-      for (const m of [1, 2, 3]) {
-        const t = song.band.members[m];
-        if (t >= 0 && B.flatten(song, t).flat().length > 0) nonEmptyMelodic++;
-      }
-      // Count unique chord degrees in sequence
-      const degs = new Set((song.progs || []).flatMap(p => p.chords.map(c => c.deg)));
-      harmonicChanges = degs.size;
-    }
+  const { builtOk, issues, fxIssues, dspLoad, localIdiomFails, activeMotionCount,
+    nonEmptyMelodic, harmonicChanges } = row;
+  if (localIdiomFails.length) {
+    idiomMissCount += localIdiomFails.length;
+    idiomMisses.push({ name: g.name, failed: localIdiomFails });
   }
   if (builtOk < seeds.length) buildFailures++;
   if (fxIssues.size) fxIssueGenres++;

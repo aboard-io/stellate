@@ -413,7 +413,7 @@ test('key repeats merge until release and a paired drag undoes both axes togethe
   assert.equal(read().pressure, 44);
   Doc.undo();
   assert.equal(read().pressure, 42);
-  box.children[0].children[0].sync(read());
+  find(box, 'ml-face')[0].children[0].sync(read());
   const prior = { ...read() };
   grip.fire('pointerdown', { isPrimary: true, button: 0, timeStamp: 100, clientX: 0, clientY: 0 });
   drag.move({ clientX: 18, clientY: -16 });

@@ -176,10 +176,22 @@ declare module 'node:path' {
 }
 
 declare module 'node:os' {
+  export function availableParallelism(): number;
   export function tmpdir(): string;
   export function cpus(): readonly { model: string; speed: number }[];
   const osDefault: { tmpdir: typeof tmpdir; cpus: typeof cpus };
   export default osDefault;
+}
+
+declare module 'worker_threads' {
+  export const parentPort: { postMessage(value: unknown): void } | null;
+  export const workerData: unknown;
+  export class Worker {
+    constructor(filename: URL, options: { workerData: unknown; argv: string[] });
+    once(event: 'message', listener: (value: unknown) => void): this;
+    once(event: 'error', listener: (error: Error) => void): this;
+    once(event: 'exit', listener: (code: number) => void): this;
+  }
 }
 
 declare module 'node:url' {

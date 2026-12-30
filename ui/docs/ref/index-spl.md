@@ -1265,6 +1265,7 @@ This index lists every function, library function, command and block word of SPL
 - [gm_table](lib-gm-table.md#gm-table), The gm-table library
 - [go.all](cmd-view.md#go-all), View and page commands
 - [go.back](cmd-view.md#go-back), View and page commands
+- [go.looplab](cmd-view.md#go-looplab), View and page commands
 - [go.map](cmd-view.md#go-map), View and page commands
 - [go.places](cmd-view.md#go-places), View and page commands
 - [go.song](cmd-view.md#go-song), View and page commands

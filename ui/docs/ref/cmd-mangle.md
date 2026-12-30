@@ -381,7 +381,7 @@ song.tracks[1].patch.cut: was 110, now 38
 song.tracks[1].patch.res: was 10, now 82
 song.tracks[1].patch.drive: was 0, now 64
 song.tracks[1].sends[0]: was 0, now 22
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`sdk.builder.refine`](cmd-mangle.md#sdk-builder-refine), [`sdk.builder.llmConfig`](cmd-mangle.md#sdk-builder-llmconfig), [`sdk.builder.slot`](cmd-mangle.md#sdk-builder-slot).

@@ -155,7 +155,7 @@ end
 ```
 
 ```result
-0 Acoustic ROM
+0 Models and neural tones
 1 VA Analog
 2 6-Op FM
 3 Wave cube / PD

@@ -77,7 +77,7 @@ notation.bar.insert at=0 count=2
 ```
 
 ```result
-song.sections length: was 1, now 2
+song.sections length: was 1, now 3
 song.scenes length: was 1, now 2
 ```
 
@@ -104,7 +104,7 @@ notation.bar.remove at=0 count=1
 ```
 
 ```result
-song.sections[0].bars: was 2, now 1
+song.sections length: was 3, now 2
 ```
 
 See also: [`notation.bar.insert`](cmd-notation.md#notation-bar-insert).
@@ -133,11 +133,11 @@ notation.ending.set repeatIndex=0 fromBar=1 toBar=2 passes=[1]
 ```
 
 ```result
-song.sections length: was 2, now 3
-song.tracks[0].patterns length: was 1, now 2
-song.tracks[0].cur: was 0, now 1
-song.tracks[1].patterns length: was 1, now 2
-and 25 more changes
+song.sections[1].bars: was 3, now 1
+song.sections[2].bars: was 8, now 5
+song.sections[2].repeat: added 1
+song.score.repeats[0].endings: added [{"fromBar":1,"toBar":2,"passes":[1]}]
+and 10 more changes
 ```
 
 ## notation.erase
@@ -198,7 +198,6 @@ notation.jump.set kind="segno" bar=0
 ```
 
 ```result
-song.sections[0].repeat: added 1
 song.score: added a map
 ```
 
@@ -313,7 +312,7 @@ notation.repeat.set fromBar=0 toBar=2 times=3
 ```
 
 ```result
-song.sections length: was 1, now 2
+song.sections length: was 1, now 3
 song.score: added a map
 ```
 

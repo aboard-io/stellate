@@ -792,7 +792,7 @@ We used recordings prepared by kinwie to fit the baritone saxophone.
   https://github.com/sfzinstruments/MTG.SoloSax
   https://creativecommons.org/licenses/by/4.0/
 
-Orchestral sound samples by Philharmonia Orchestra (Own terms — open to measure, not to redistribute).
+Orchestral sound samples by Philharmonia Orchestra (Own terms. Measurement allowed. Redistribution prohibited.).
 We measured instrument controls, tone, onsets and player variation.
   https://philharmonia.co.uk/resources/sound-samples/
 

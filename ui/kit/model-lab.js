@@ -905,7 +905,7 @@ let nextPanel = 0;
 
 /** Create a docked Model Lab panel. The caller supplies an instrument spec,
  * numeric control values and the localized text function t(id, args). The panel
- * copies the values, keeping only view, section and velocity in options.state.
+ * copies the values and keeps view settings and unfinished SPL in options.state.
  * Use element.sync(values) after an external edit to retain focus and gestures.
  * The host receives one change(key, value, gesture) per movement and owns undo.
  * hear(velocity, pitch) previews the spec's MIDI note, defaulting to C4.
@@ -1049,7 +1049,9 @@ function face(options) {
         apply();
       }
     },
+    /** @this {HTMLTextAreaElement} */
     oninput() {
+      state.draft = this.value;
       revision++;
       clearError();
     },
@@ -1062,10 +1064,11 @@ function face(options) {
     error.textContent = '';
     code.setAttribute('aria-invalid', 'false');
   }
-  function refresh() {
+  function refresh(keepDraft = false) {
+    if (!keepDraft) delete state.draft;
     revision++;
     clearError();
-    code.value = source();
+    if (state.mode === 'spl') code.value = state.draft ?? source();
   }
   function explain(draft, problem) {
     const lines = draft.split('\n');
@@ -1104,8 +1107,8 @@ function face(options) {
         if (!options.change) throw new Error(t('daw-that-can-t-be-done-here'));
         for (const key of keys) options.change(key, next.controls[key], token);
       }
-      sync(next.controls);
-      clearError();
+      if (keys.length) sync(next.controls);
+      else refresh();
       options.done?.();
     } catch (problem) {
       if (!stale()) explain(draft, problem);
@@ -1140,7 +1143,7 @@ function face(options) {
       saved[key] = values[key] = value;
     }
     // Ending a live preview can move a slider without changing the draft.
-    if (state.mode === 'spl' && (edited || reset)) refresh();
+    if (edited || reset) refresh();
     if (!redraw) return;
     for (const [key, bar] of sliders) {
       if (bar.stands() !== values[key]) bar.sees(values[key]);
@@ -1236,7 +1239,7 @@ function face(options) {
       detail.replaceChildren(heading(text('controls'), name), ...parts.map(group));
     } else {
       view.replaceChildren(picture, detail);
-      refresh();
+      refresh(true);
       detail.replaceChildren(h('div', { class: 'ml-heading' }, h('h2', null, text('settings')),
         button('pl-b ml-copy', copy, text('copy')), commit), error, code);
     }

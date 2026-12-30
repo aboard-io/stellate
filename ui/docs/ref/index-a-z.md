@@ -436,6 +436,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Filters of computer sound chips](../filters.md#filters-of-computer-sound-chips), Filters
 - [Filters with distortion](../filters.md#filters-with-distortion), Filters
 - [Filters, envelopes and movement](../song-format.md#filters-envelopes-and-movement), The song format
+- [Find a saved loop](../looper.md#find-a-saved-loop), Recording loops
 - [Find the highest and the lowest note](../spl-cookbook.md#find-the-highest-and-the-lowest-note), Recipes
 - [Find the tube](../scope.md#find-the-tube), Oscilloscope
 - [Finding a command of SPL](../commands.md#finding-a-command-of-spl), Commands and the console
@@ -662,6 +663,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Long loops](../studios.md#long-loops), Studios and rooms
 - [Looking ahead](../effects.md#looking-ahead), The effect block
 - [Loop](../song-format.md#loop), The song format
+- [Loop a microphone](../looper.md#loop-a-microphone), Recording loops
+- [Loop a track](../looper.md#loop-a-track), Recording loops
 - [Looper, tape and deck commands](cmd-loop.md)
 - [Looplab](../looplab.md)
 - [LOOPLAB](ref-inserts.md#looplab), Insert effects
@@ -987,11 +990,12 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Reading what a command has done](../spl-evaluation.md#reading-what-a-command-has-done), How a script runs
 - [Ready grooves](../drum-kits.md#ready-grooves), Drum kits
 - [Recipes](../spl-cookbook.md)
-- [Record a rhythm](../looper.md#record-a-rhythm), The looper
 - [Recorded cube](../song-format.md#recorded-cube), The song format
 - [Recording as you play](../notes.md#recording-as-you-play), Notes and the note editor
 - [Recording audio](../recording.md)
 - [Recording from the microphone](../recording.md#recording-from-the-microphone), Recording audio
+- [Recording loops](../live.md#recording-loops), Playing live
+- [Recording loops](../looper.md)
 - [Recording notes from the keys](../midi.md#recording-notes-from-the-keys), MIDI
 - [Recording several takes and choosing from them](../recording.md#recording-several-takes-and-choosing-from-them), Recording audio
 - [Recordings](ref-wavetables.md#recordings), Wave cubes
@@ -1085,7 +1089,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Silence in a part](../timeline.md#silence-in-a-part), Arranging a song
 - [Simple expressions](../spl-expressions.md#simple-expressions), Expressions
 - [Sing the words](../night-train.md#sing-the-words), Night train
-- [Sing without a fixed length](../looper.md#sing-without-a-fixed-length), The looper
 - [SINGER](ref-destinations.md#singer), Modulation destinations
 - [Singing voices](ref-voices.md)
 - [skin](ref-articulations.md#skin), Articulations
@@ -1314,8 +1317,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The line and its answers](../repl.md#the-line-and-its-answers), The command line
 - [The line library](lib-line.md)
 - [The lists library](lib-lists.md)
-- [The looper](../live.md#the-looper), Playing live
-- [The looper](../looper.md)
 - [The mangle block](../spl-mangles.md)
 - [The mangles library](lib-mangles.md)
 - [The map](../studio-window.md#the-map), The window

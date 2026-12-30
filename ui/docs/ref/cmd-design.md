@@ -1555,6 +1555,7 @@ design.use
 
 ```result
 song.tracks[1].inserts length: was 0, now 1
+song.tracks[1].joins: added []
 ```
 
 See also: [`design.open`](cmd-design.md#design-open), [`design.edit`](cmd-design.md#design-edit), [`vid.prog`](cmd-video.md#vid-prog).

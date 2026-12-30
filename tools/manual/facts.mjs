@@ -70,7 +70,7 @@ const SHOWN = new Set(('auto.show preset.hear op.morphAxis op.morphDepth paint.e
   + 'chord.select design.rackLook op.rack lesson.melody.half '
   + 'vid.view course.show ').trim().split(' '));
 /** the manual leaves out what only an old screen showed */
-const WAYS = new Set('go.to go.map go.song go.back go.all go.zoom go.places go.where'.split(' ')) /* (the ways round the page. The other go.* open an old screen) */, leaving = id => !WAYS.has(id) && (SHOWN.has(id) || /^go\./.test(id));
+const WAYS = new Set('go.to go.map go.song go.looplab go.back go.all go.zoom go.places go.where'.split(' ')) /* (the ways round the page. The other go.* open an old screen) */, leaving = id => !WAYS.has(id) && (SHOWN.has(id) || /^go\./.test(id));
 
 let made = null;
 export const facts = () => made || (made = collect());

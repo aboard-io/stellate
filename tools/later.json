@@ -179,7 +179,6 @@
   "daw-stage.js",
   "daw-mixer.js",
   "daw-devices.js",
-  "daw-loops.js",
   "surface-bars.js",
   "kit/icons.js",
   "browse.js",

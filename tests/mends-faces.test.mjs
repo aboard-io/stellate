@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { M, A, C, Doc, O, init } from './hosts-kit.mjs';
+import { glass } from './gestures/glass.mjs';
 import bank from '../ui/presets/patches.json' with { type: 'json' };
 const read = f => readFileSync(new URL('../ui/' + f + '.js', import.meta.url), 'utf8');
 const all = [];
@@ -51,25 +52,129 @@ test('a playing slider moves the drawing too', () => {
 });
 await init();
 const use = p => Doc.dispatch([O.set(['tracks',0,'mode'],0), O.set(['tracks',0,'patch'],M.patch(p))],{label:'TEST'});
-test('repainting an instrument preserves its scroll container', () => {
+function modelDock() {
   use(bank.find(q => q.patch?.instrument?.id === 'flute').patch);
-  const box = h('dock');
-  const source = read('daw-devices').split('function modelLab')[1].split('/** ID:')[0];
-  let target = -1;
-  const tracks = { midiInto:()=>target, midiTo:()=>h('banner') };
-  const paint = Function('W','M','S','U','TR','msg','paint',
-    'const labViews = new Map();return function modelLab'+source)(window,M,()=>M.song,{t:0},tracks,msg,()=>{});
-  paint(box);
-  const before = box.children[0];
-  paint(box);
-  assert.ok(before === box.children[0]);
-  target = 0;
-  paint(box);
-  assert.equal(box.children[0].tag,'banner');
-  const forwarded = box.children[1];
-  assert.ok(forwarded);
-  paint(box);
-  assert.ok(forwarded === box.children[1]);
+  Doc.dispatch([O.set(['tracks',1,'mode'],0), O.set(['tracks',1,'patch'],M.song.tracks[0].patch),
+    O.set(['tracks',0,'name'],'Flute')], {label:'TEST'});
+  const U = { t: 0 };
+  let target = -1, lang = 'en';
+  assert.ok('S88Spl' in window && 'S88MusicLabels' in window);
+  const { win, root, el } = glass(['ui/kit/plain.js','ui/kit/instrument-specs.js','ui/kit/model-lab.js','ui/daw-devices.js'], {
+    S88:M, S88Doc:Doc, S88Ops:O, S88App:A, S88Spl:window.S88Spl, S88DawTracks:{}, S88DawMixing:()=>({}),
+    S88MusicLabels:window.S88MusicLabels,
+    S88L10n:{ lang:()=>lang, number:String, t:(/** @type {string} */ key)=>lang+' '+key },
+    S88Controls:{ ICONS:{}, HUES:{}, control:()=>el('div') },
+  });
+  assert.ok('S88DawDevices' in win && typeof win.S88DawDevices === 'function');
+  const TR = { midiInto:()=>target, midiTo() {
+    const button = el('button');
+    button.classList.add('midito');
+    button.textContent = M.song.tracks[target].name;
+    return button;
+  } };
+  const devices = win.S88DawDevices({ U, TR, edit:A.editBy, paint:()=>draw() });
+  function draw(t = U.t) { U.t = t; devices.draw(root); }
+  const get = (/** @type {string} */ selector) => {
+    const node = root.querySelector(selector);
+    assert.ok(node, selector);
+    return node;
+  };
+  function draft(value = 'unfinished SPL') {
+    get('[data-mode=spl]').click();
+    const code = get('.ml-source');
+    code.value = value;
+    code.dispatchEvent({type:'input'});
+  }
+  return { draw, get, draft, route() { target = 0; draw(1); }, translate() { lang = 'es'; draw(); } };
+}
+test('repainting an instrument preserves its scroll container', () => {
+  const { draw, get, route } = modelDock();
+  draw();
+  const before = get('.ml-strip');
+  assert.equal(before.children.length, 1);
+  draw();
+  assert.equal(get('.ml-strip'),before);
+  route();
+  const strip = get('.ml-strip'), forwarded = get('.ml-face');
+  assert.equal(strip.children.length, 2);
+  assert.equal(strip.children[0],get('.dvmidi'));
+  assert.equal(strip.children[1],forwarded);
+  draw();
+  assert.equal(get('.ml-strip'),strip);
+  assert.equal(get('.ml-face'),forwarded);
+});
+test('language and MIDI target changes refresh the mounted labels and retain the draft', () => {
+  const { draw, get, draft, route, translate } = modelDock();
+  route();
+  draft();
+  assert.equal(get('.dvmidi').textContent, 'en midi-toFlute');
+  translate();
+  assert.equal(get('.ml-identity h2').textContent, 'es model-lab-title');
+  assert.equal(get('.dvmidi').textContent, 'es midi-toFlute');
+  Doc.dispatch([O.set(['tracks',0,'name'],'Solo')],{label:'RENAME'});
+  draw();
+  assert.equal(get('.dvmidi').textContent, 'es midi-toSolo');
+  assert.equal(get('.ml-source').value, 'unfinished SPL');
+});
+test('SPL drafts follow their own track through repaint and undo, never another song', () => {
+  const { draw, get, draft } = modelDock();
+  draw();
+  draft();
+  const panel = get('article');
+  Doc.dispatch([O.set(['tracks',0,'name'],'Solo')],{label:'RENAME'});
+  Doc.undo();
+  draw();
+  assert.equal(get('article'),panel);
+  assert.equal(get('.ml-source').value,'unfinished SPL');
+  draw(1);
+  draft('');
+  draw(0);
+  assert.equal(get('.ml-source').value,'unfinished SPL');
+  draw(1);
+  assert.equal(get('.ml-source').value,'');
+  draw(0);
+  assert.ok(Doc.load({...M.song, id:'another'}));
+  draw();
+  get('[data-mode=spl]').click();
+  assert.notEqual(get('.ml-source').value,'unfinished SPL');
+});
+test('a rejected Apply keeps the draft, a control undo restores the saved SPL', async () => {
+  const { draw, get, draft } = modelDock();
+  draw();
+  get('[data-mode=spl]').click();
+  const source = get('.ml-source').value;
+  Doc.dispatch([O.set(['tracks',0,'patch','instrument','controls','breath'],80)],{label:'BREATH'});
+  draw();
+  assert.notEqual(get('.ml-source').value,source);
+  draft('let bad = @');
+  get('.ml-apply').click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(get('.ml-error').textContent);
+  draw(1);
+  draw(0);
+  assert.equal(get('.ml-source').value,'let bad = @');
+  Doc.undo();
+  draw();
+  assert.equal(get('.ml-source').value,source);
+  draw(1);
+  draw(0);
+  assert.equal(get('.ml-source').value,source);
+});
+test('Apply and Reset release a draft even when control values stay the same', async () => {
+  const { draw, get, draft } = modelDock();
+  draw();
+  get('[data-mode=spl]').click();
+  const source = get('.ml-source').value;
+  for (const action of ['.ml-apply','.ml-reset']) {
+    draft(source + '\n');
+    get(action).click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(get('.ml-error').textContent,'');
+    assert.equal(get('.ml-source').value,source);
+    draw(1);
+    draw(0);
+    assert.equal(get('.ml-source').value,source);
+  }
 });
 test('all faces receive phone rules and keep their header layout', () => {
   const css = readFileSync('ui/kit/model-lab.css','utf8');

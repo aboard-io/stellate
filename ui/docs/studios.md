@@ -446,7 +446,7 @@ The room is the insert [WEATHER](ref/ref-inserts.md), and works without the room
 
 Choose a track in Arrange and open [Canvas](#lab:handwriting). The colored chalk on the ledge shows the track in hand. Tap it to switch tracks, add a layer or choose a new instrument. Arrange keeps the track you choose here.
 
-For four on the floor, choose Drums. Tap the rhythm beside the chalk, tap **100%** for Snap and choose **1/4** under **Straight**. Choose **Line** and drag along Kick from the start of bar 1 to the start of bar 5. In 4/4 you’ll see 16 quarter notes in Notation. Undo removes the entire line.
+For four on the floor, choose Drums. Tap the rhythm beside the chalk, tap **100%** for **Snap** and choose **1/4** under **Straight**. Choose **Line** and drag along Kick from the start of bar 1 to the start of bar 5. In 4/4 you see 16 quarter notes in Notation. Undo removes the entire line.
 
 Tap the selected tool for options. On phones, **Tools** opens the full list. The number keys follow the same order.
 
@@ -483,7 +483,7 @@ The note editor has the same **Lines**, so notes you put or move there go to the
 
 ### The board
 
-In [Handwriting](#lab:handwriting), tap the chalk and choose **Piece of Paper**. Write your name and listen. Scrape, tap, tap, squeal. Lift the chalk and the board writes it again, in time.
+In [Handwriting](#lab:handwriting), tap the chalk and choose **Paper**. Write your name and listen. Scrape, tap, tap, squeal. Lift the chalk and the board writes it again, in time.
 
 To make a shaker:
 

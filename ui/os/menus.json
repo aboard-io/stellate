@@ -825,6 +825,7 @@
 "library.forget": "Library > Kept > Throw it away",
 "go.map": "Page > Go > Map",
 "go.song": "Page > Go > Song",
+"go.looplab": "Page > Go > Loop with looplab",
 "go.shell": "Page > Go > Shell",
 "go.side": "Page > Go > List of places",
 "go.place": "Page > Go > Go to a place",

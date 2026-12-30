@@ -5,7 +5,7 @@
 namespace s88::parts {
 struct BandoneonPartsLayer0 {
     static constexpr int type = OP_PHYS, model = 13;
-    static constexpr float level = 1;
+    static constexpr float level = float(1);
     static constexpr int multiple = 3;
     static constexpr double cents = 0;
     struct Voice { int note; double ratio, x, y, z, damp, snap, cons, breath, body; };
@@ -93,7 +93,7 @@ struct BandoneonPartsLayer0 {
 namespace s88::parts {
 struct BandoneonPartsLayer1 {
     static constexpr int type = OP_PHYS, model = 13;
-    static constexpr float level = 0.62;
+    static constexpr float level = float(0.62);
     static constexpr int multiple = 5;
     static constexpr double cents = 0;
     struct Voice { int note; double ratio, x, y, z, damp, snap, cons, breath, body; };

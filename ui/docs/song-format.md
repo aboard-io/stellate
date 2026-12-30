@@ -116,7 +116,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `zones` | list, 0 to 8 objects | empty | The key zones of the keyboard: see [Key zone](#key-zone) |
 | `lossDry` | whole number, 0 to 100 | 100 | How loud the song is under the Loss loops, in percent |
 | `loss` | list, 0 to 4 objects | empty | The four Loss loops: see [Loss loop](#loss-loop) |
-| `loops` | list, 0 to 4 objects | empty | The loops of the looper: see [Loop](#loop) |
+| `loops` | list, 0 to 4 objects | empty | The [Room Looper](looper.md#find-a-saved-loop) recordings. See [Loop](#loop) |
 | `tapeTable` | object | none | The tape in the Room, its loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md) |
 | `buses` | list, 0 to 16 objects | empty | The buses, none in a new song: see [Bus](#bus) |
 | `remix` | object | none | The transition that is played by hand: see [Hand transition](#hand-transition) |
@@ -875,7 +875,7 @@ A region tells the sampler which recording to start and how to play it. Regions 
 | `control` | object, open | none | The instrument starts with these controller values and names. |
 | `curves` | list, 0 to 128 objects | empty | These curves change how controller movements affect the sound. |
 
-In `control`, replace N with the controller number from 0 to 1023. `set_ccN` sets its initial value from 0 to 127. `set_hdccN` sets it from 0 to 1 and takes precedence. `label_ccN` gives it a name.
+In `control`, N is the controller number (0 to 1023). Set its initial value with `set_ccN` (0 to 127). The `set_hdccN` value (0 to 1) takes precedence. Use `label_ccN` to name it.
 
 Each entry in `curves` has a `curve_index` from 0 to 127. A point such as `v064` sets the output from 0 to 1 at input 64. Use `v000` through `v127`. Straight lines join the points.
 
@@ -915,7 +915,7 @@ The following SFZ fields can also appear in a region. Replace N with the number 
 - `group` numbers a group of sounds. When a new sound starts in the group named by `off_by`, this region stops.
 - `off_mode` chooses a fast fade of 6 ms, a normal envelope release or a timed fade. `off_time` sets the timed fade in seconds. `off_shape` bends the fade curve.
 - `polyphony` limits the number of sounds playing in the group. `note_polyphony` limits them on one key. Zero leaves either limit open.
-- `sw_lokey` and `sw_hikey` bound the keys that select an articulation. `sw_default` chooses the initial key. `sw_last` requires the most recent switch to match one key. `sw_lolast` and `sw_hilast` accept a range instead.
+- `sw_lokey` and `sw_hikey` bound the keys that select an articulation. `sw_default` chooses the initial key. Use `sw_last` to match the most recent switch to one key. Use `sw_lolast` and `sw_hilast` for a range.
 - `sw_down` requires a held key. `sw_up` requires a released key. `sw_previous` matches the last played note.
 - `region_label`, `group_label`, `master_label` and `sw_label` name the region, its group, its larger section and its articulation.
 
@@ -934,12 +934,12 @@ The following SFZ fields can also appear in a region. Replace N with the number 
 
 - `fil_type` and `fil2_type` choose low-pass, high-pass, band-pass or band-reject filters and their slopes. `cutoff` and `cutoff2` set their frequencies in Hz. Zero turns the filter off. `resonance` and `resonance2` set the peaks in dB.
 - `fil_keytrack` and `fil2_keytrack` move the cutoff in cents per semitone from `fil_keycenter`. `fil_veltrack` shifts the first cutoff in cents with strike strength.
-- For EQ band N from 1 to 3, `eqN_type` chooses a peak or a low or high shelf. `eqN_freq` sets the frequency in Hz, `eqN_bw` sets the width in octaves and `eqN_gain` sets the boost or cut in dB.
+- For EQ band N from 1 to 3, `eqN_type` chooses a peak or a low or high shelf. Set frequency in Hz with `eqN_freq`, width in octaves with `eqN_bw` and boost or cut in dB with `eqN_gain`.
 - The prefixes `ampeg_`, `pitcheg_` and `fileg_` name the level, pitch and filter envelopes. Add `delay`, `attack`, `hold`, `decay` or `release` for the length of that stage in seconds. For example, `ampeg_release` sets how long the sound fades after release.
 - `start` and `sustain` set the starting and held percentages. Sustain starts at 100 for level and zero for pitch and filter. `depth` sets pitch or filter movement in cents. The level envelope already controls the whole level.
 - `attack_shape`, `decay_shape` and `release_shape` bend each stage. Zero gives a straight line. With `ampeg_decay_zero` on, decay follows a curve toward zero until it reaches sustain.
 - Put `vel2` before a stage, level or depth name to add a change with velocity. For example, `fileg_vel2depth` changes the filter sweep with strike strength.
-- For oscillator N from 1 to 6, `lfoN_freq` sets the speed in Hz. `lfoN_delay` and `lfoN_fade` set the wait and fade in seconds. `lfoN_phase` chooses the starting point in a cycle from 0 to 1.
+- For oscillator N from 1 to 6, `lfoN_freq` sets the speed in Hz. Set the wait and fade in seconds with `lfoN_delay` and `lfoN_fade`. Choose the starting point in a cycle from 0 to 1 with `lfoN_phase`.
 - `lfoN_wave` selects triangle (0), sine (1), pulses of decreasing width (2 to 5), rising or falling ramps (6 and 7) or a random value held for each cycle (12).
 - `lfoN_pitch` and `lfoN_cutoff` set movement in cents. `lfoN_volume` sets movement in dB. `lfoN_pan` moves the sound left and right.
 - Add `_onccN` or `_ccN` to a destination such as `volume`, `pan`, `pitch`, `offset`, `delay`, a filter, EQ, envelope or oscillator setting. The value sets how far controller N moves it. Use 0 to 127 for MIDI, 131 for velocity, 133 for key, 135 or 136 for random values and 150 to 1023 for bank controls.
@@ -1354,7 +1354,7 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | `send` | whole number, 0 to 3 | 0 | What enters Delay or Verb. 0 always, 1 loud notes, 2 on a trigger, 3 hold |
 | `threshold` | number, -60 to 0 | -24 | How loud a note must be to enter, in dB |
 | `hears` | 0 or 1 | 0 | Use the key input for loud notes or triggers |
-| `pattern` | whole number, 0 to 65535 | 4369 | Steps that open Send when no key track is set. The first step is the low bit |
+| `pattern` | whole number, 0 to 65535 | 4369 | With no key track, these steps activate **Send**. The first step is the low bit |
 | `length` | whole number, 1 to 16 | 16 | How many steps of the pattern repeat |
 | `sendSteps` | list, 0 to 16 of 0 to 3 | empty | Send choices that repeat, one per sixteenth note |
 | `type` | a name: see [Inserts](ref/ref-inserts.md) | `OFF` | Which effect it is |

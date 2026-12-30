@@ -353,7 +353,7 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
         double end = l.captureSteps ? frame(l.recAt + l.captureSteps) : -1;
         if (!bus.active) l.inputPeak = 0;
         const bool live = !bus.active && monitor && c.sel == k;
-        if (!l.buf && !bus.active && !live && !l.live && !l.listen && !l.release) continue;
+        if (!l.buf && !bus.active && !live && l.live == 0 && l.listen == 0 && l.release == 0) continue;
         const float step = float(200 / c.sr);
         const auto glide = [step](float& x, float to) {
             x = x < 0 ? to : x + std::clamp(to - x, -step, step);
@@ -375,14 +375,14 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
                 l.lastL = std::clamp(xl, -1.f, 1.f);
                 l.lastR = std::clamp(xr, -1.f, 1.f);
             }
-            if (l.live) {
+            if (l.live != 0) {
                 const float micL = inL ? inL[i] : 0;
                 oL[i] += micL * l.live;
                 oR[i] += (inR ? inR[i] : micL) * l.live;
             }
             // A disconnected bus fades its last monitored pair without
             // writing it to the take. Playback level never trims the input.
-            if (l.listen) {
+            if (l.listen != 0) {
                 (c.monitorL ? c.monitorL : oL)[i] += l.lastL * l.listen * l.monitorL;
                 (c.monitorR ? c.monitorR : oR)[i] += l.lastR * l.listen * l.monitorR;
             }
@@ -390,7 +390,7 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
                 const float wet = c.wetL ? l.wet : 0;
                 oL[i] += left * (1 - wet);
                 oR[i] += right * (1 - wet);
-                if (wet) {
+                if (wet != 0) {
                     c.wetL[i] += left * wet;
                     c.wetR[i] += right * wet;
                 }

@@ -274,7 +274,7 @@ struct Import {
         kept = Bank::storedRate(rate);
         const size_t len = size_t(double(frames) / (rate / kept) + 1e-9);
         const size_t width = channels == 2 ? 2 : 1;
-        if (!len || len > room / width || len > kept * sampleSecsFree ||
+        if (!len || len > room / width || double(len) > kept * sampleSecsFree ||
             !heap::more(2 * len * width + 64 * heap::KB, 2 * len)) return -2;
         std::vector<float> interleaved(channels > 2 ? 8192 : 0);
         bool started = false;

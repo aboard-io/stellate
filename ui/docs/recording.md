@@ -8,7 +8,7 @@ A track of recordings plays recorded sound in place of notes. A take is one reco
 
 Use a track of recordings for sound that comes from outside the program: a voice, a guitar, or a file. An edit changes the clip and not the take, so you can always return to the whole recording.
 
-To play a short recording from the keys, use [a sample](samples.md). To repeat what you play while you play it, use [the looper](live.md#the-looper). To write down the notes that you play, use [the keys](midi.md#recording-notes-from-the-keys).
+To play a short recording from the keys, use [a sample](samples.md). To repeat a phrase, [loop a track or a microphone](looper.md). To write down the notes that you play, use [the keys](midi.md#recording-notes-from-the-keys).
 
 ## The Recording room
 
@@ -193,6 +193,6 @@ clip 1 tempo find
 ## Related topics
 
 - [Samples](samples.md) plays a recording from the keys.
-- [Playing live](live.md) records loops while the song plays.
+- [Recording loops](looper.md) covers Looplab and the Room.
 - [Exporting](exporting.md) saves the song and its tracks as sound files.
 - [Mixing](mixing.md) sets the level and the effects of a track.

@@ -42,8 +42,5 @@ try {
   await page.keyboard.press('a'); assert.equal(await page.locator('.py-keys .on').count(), 0); await page.locator('[data-k=playkeys]').click(); await page.locator('[data-k=recgo]').click(); await page.waitForFunction(() => window.S88.transport.rec && window.S88App.playing()); /* (a bar is counted first) */ await page.waitForTimeout(300);
   await page.keyboard.down('a'); await page.waitForTimeout(150); assert.equal(await page.locator('.py-keys .on').count(), 1); await page.keyboard.up('a'); assert.equal(await page.locator('.py-keys .on').count(), 0); await page.keyboard.press('g', { delay: 100 }); await page.waitForTimeout(500);
   for (let i = 0; i < 40 && await notes() < 2; ++i) await page.waitForTimeout(250); assert.equal(await notes(), 2); await page.locator('[data-k=recgo]').click(); assert.equal(await page.evaluate(() => window.S88.transport.rec), false);
-  // a loop of what is played: it records, then goes round
-  await page.locator('[data-k=loop0]').click(); const loop = () => page.evaluate(() => window.S88.looper.loops[0].state); await page.waitForFunction(() => window.S88.looper.loops[0].state === 'REC', null, { timeout: 8000 }); await page.waitForFunction(() => window.S88.looper.loops[0].state === 'PLAY', null, { timeout: 8000 });
-  await page.waitForTimeout(200); await card('loops').getByRole('button', { name: 'Clear' }).click(); await page.waitForTimeout(400); assert.equal(await loop(), 'EMPTY');
   assert.deepEqual(errors, []); console.log('plane-mixing: ok');
 } finally { await browser.close(); }

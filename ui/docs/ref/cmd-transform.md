@@ -260,7 +260,7 @@ transform.remove
 ```result
 song.tracks length: was 9, now 8
 song.scenes[0].pats length: was 9, now 8
-song.score.clefs.t8: removed
+song.score.clefs.t2: removed
 song.transformLinks length: was 1, now 0
 ```
 

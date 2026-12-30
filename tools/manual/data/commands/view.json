@@ -173,6 +173,14 @@
    ],
    "why": "It needs the page, which it moves."
   },
+  "go.looplab": {
+   "about": "Opens [Looplab](../looplab.md) for the selected track.",
+   "needs": "the page, open",
+   "see": [
+    "insert.add"
+   ],
+   "why": "It needs the page, which it moves."
+  },
   "go.back": {
    "about": "Closes the notes, the room or the studio that is open. With none open, goes out one step.",
    "needs": "the page, open",

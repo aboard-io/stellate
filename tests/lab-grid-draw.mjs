@@ -150,7 +150,16 @@ for (const file of ['kit/icons','kit/iconsvg','kit/plain','kit/fx-shapes','kit/f
   require('../ui/'+file+'.js');
 Object.assign(window,{
   S88Frames:{alone:(/** @type {unknown} */ e)=>e},
-  S88Hold:{over(){},rests(){}},
+  S88Hold:{
+    /** @param {Element} el @param {(ev: object) => void} down */
+    over(el,down){el.onpointerdown=down;},
+    /** @param {{currentTarget: Element}} ev @param {{move(ev: object): void, end(ev: object): void}} drag */
+    start(ev,drag){
+      ev.currentTarget.onpointermove=drag.move;
+      ev.currentTarget.onpointerup=drag.end;
+    },
+    rests(){}
+  },
 });
 require('../ui/music-labels.js');
 require('../ui/kit/lfo-shape.js');
@@ -220,6 +229,11 @@ for (const phone of [false,true]) {
     kid(cellEl,0).click();
     assert.ok(menu);
     assert.equal(menu.children.length,11);
+    const looplab=menu.children.filter(isEl).find(b=>b.dataset.lab==='LOOPLAB');
+    assert.ok(looplab);
+    assert.match(kid(looplab,0).innerHTML,/<svg/);
+    assert.match(String(looplab.attrs.title),/four loops/i);
+    assert.equal(looplab.attrs['aria-description'],looplab.attrs.title);
     const labName=names[i];
     assert.ok(labName);
     const btn=menu.children.filter(isEl).find(b=>b.dataset.lab===labName.toUpperCase());
@@ -242,7 +256,7 @@ for (const phone of [false,true]) {
   doc.elementFromPoint=()=>({closest:()=>target});
   Object.assign(global,{requestAnimationFrame:()=>{}});
   from.setPointerCapture=()=>{};
-  from.onpointerdown({button:0,clientX:10,clientY:10});
+  from.onpointerdown({currentTarget:from,button:0,clientX:10,clientY:10});
   from.onpointermove({clientX:90,clientY:90});
   from.onpointerup({clientX:90,clientY:90});
   from.onlostpointercapture();
