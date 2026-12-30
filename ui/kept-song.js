@@ -158,13 +158,16 @@ function discardOlder(rev) {
 }
 // IndexedDB serializes readwrite transactions across connections. Check
 // the revision inside that transaction, even if the opens finish backwards.
+let committed = 0; // this page's newest save that is in: an earlier one that comes late is not
 /** @param {ReturnType<typeof revision>} stamp @param {string | null} text */
 function save({ base, rev, shared }, text) {
+  const mine = Number(rev.slice(-10));
   return large(DB, STORE, 'readwrite', q => {
     const read = q.get(KEY), answer = { result: false };
     read.onsuccess = () => {
       const prior = read.result?.rev || '';
       observe(prior);
+      if (mine < committed) return;
       if (localCopies().some(x => x.rev > rev)) return;
       // An unwritable counter may lag a committed disk save. Only a
       // shared ticket or this page's own serial proves we arrived late.
@@ -176,6 +179,7 @@ function save({ base, rev, shared }, text) {
       if (text === null) {
         if (read.result != null) q.delete(KEY);
       } else q.put({ rev, text }, KEY);
+      committed = mine;
       answer.result = true;
     };
     return answer;

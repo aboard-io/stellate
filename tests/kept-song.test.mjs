@@ -214,6 +214,19 @@ function complete(d, abort = false) {
   event();
 }
 
+// With no shared counter, a page's own late save stays behind its newer
+// one, also when another page has saved in between.
+{
+  const d = stores(true);
+  d.stats.full = true;
+  const a = tab(d), b = tab(d);
+  const saves = [a.put(song('a1', true)), b.put(song('b1', true)), a.put(song('a2', true))];
+  const [a1, b1, a2] = d.opens.splice(0, 3);
+  d.opens.push(a2, b1, a1);
+  for (let i = 0; i < 3; ++i) complete(d);
+  await Promise.all(saves);
+  await crash(d, 'b1', true);
+}
 // The single timer covers enumeration, open and commit. Late work must
 // neither change the original nor stop the next edit being kept.
 for (const stage of ['list', 'open', 'transaction', 'abort']) {
@@ -498,4 +511,23 @@ console.log('Deadlines, recovery, untouched pages, store moves, clocks, import a
     assert.ok(status.left.some((/** @type {{what:string}} */ x) => x.what === 'ARCHIVE'));
   }
   console.log('Capped worklet refused ARCHIVE', result.error || '(packaged engine)');
+}
+// What is said before there is a page waits for it, and does not stop the opening.
+{
+  const home = readFileSync(new URL('../ui/home.js', import.meta.url), 'utf8');
+  const line = home.match(/^  say: .*$/m)?.[0];
+  assert.ok(line);
+  /** @type {string[]} */
+  const heard = [];
+  const page = { /** @param {string} t */ say(t) { heard.push(t); } };
+  const at = { page: /** @type {typeof page | undefined} */ (undefined) };
+  let open = () => {};
+  const opened = new Promise(done => { open = () => done(undefined); });
+  const host = runInNewContext('({' + line + '})', { g: () => at.page, window: { S88Loading: { opened } } });
+  host.say('kept apart');
+  assert.deepEqual(heard, []);
+  at.page = page;
+  open();
+  await turn();
+  assert.deepEqual(heard, ['kept apart']);
 }
