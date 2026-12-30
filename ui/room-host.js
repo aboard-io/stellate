@@ -108,6 +108,19 @@ async function open(id, el, up) {
   if (root.S88RackStudio && root.S88RackStudio.ready) await root.S88RackStudio.ready();
   if (gone) return;
   el.replaceChildren();
+  // A track iframe in Face already has its name in the parent's bar.
+  if (kind === 'studio' || kind === 'track' && !root.frameElement?.classList.contains('fc-studio') ||
+      kind === 'lab' && ['drone', 'machine-builder', 'stellate-85'].includes(name)) {
+    const t = kind === 'track' ? Number(name) : now();
+    const track = song().tracks[t];
+    const button = track && up.S88InstrumentName?.button(t, track.host?.name || track.patch?.name || track.name);
+    if (button) {
+      const bar = document.createElement('div');
+      bar.className = 'pl studio-instrument';
+      bar.append(button);
+      el.before(bar);
+    }
+  }
   // (sys:eurorack is the rack page itself: every cabinet, and a case to fill)
   if (kind === 'track') await root.S88TrackStudio.mount(el, +name); else if (kind === 'lab') root.S88StudioLabs.mountStudioStage(el, name, host); else if (kind === 'sys') root.S88RackStudio.mount(el, host); else await root.S88StudioRunner.mountRoom(el, host.getActiveRoom(), host);
   if (gone) return;

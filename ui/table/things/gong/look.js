@@ -6,6 +6,7 @@
 const T = Math.PI * 2, WATER = 31, MIDDLE = 60, YOKE = 90, ROLLER = 98, POST = 33, ARM = YOKE - MIDDLE, W = 29, D = 62, H = 38, SCALE = [0, 2, 4, 5, 7, 9, 11];
 const half = t => { if (t.told.length > 7) return t.told[7]; const d = t.v('DEGREE') - 1, note = 12 * (t.v('OCTAVE') + 1) + SCALE[d % 7]; return Math.max(12, Math.min(27, 24 * Math.sqrt(98 / (440 * Math.pow(2, (note - 69) / 12))))); };
 S88TableLook('gong', {
+  accessories: ['head', 'stick'],
   ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
     kind: 'drums', player: 'builtin', selfWhy: 'Built-in hanging felt beater',
     wide: 24, range: [55, 57], front: [1, 0, 0],

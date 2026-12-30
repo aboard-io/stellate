@@ -328,7 +328,10 @@ function make(canvas) {
   // (its edges are smoothed by drawing it larger than it is shown, not by the canvas: with this many small triangles that took ten
   // times as long, 20 ms a frame for 2, measured in Chrome on an M-series Mac)
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) return null;
-  Batch.count(gl); let batch, hudBatch, cutawayBatch = null; const mesh = m => batch.mesh(m);
+  Batch.count(gl);
+  /** @type {{set(rows: RoomDrawRow[], clear: (material: number) => boolean): void, end(): void}} */
+  let hudBatch;
+  let batch, cutawayBatch = null; const mesh = m => batch.mesh(m);
   const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, HEAD + s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.linkProgram(p); const at = {}; return { p, u: n => (n in at ? at[n] : (at[n] = gl.getUniformLocation(p, n))) }; };
   const phone = isPhone(), SIZE = shadowSizeFor(phone), DPR_CAP = dprCapFor(phone);
   /** @type {WebGLTexture | null} */
@@ -1362,6 +1365,45 @@ function make(canvas) {
     setView: (v, quick) => { S.hidden.clear(); look(v, quick); },
     /** the line of sight through a point of the canvas: { from: [x, h, y], dir } */ ray: (x, y) => { const q = sight(x, y); return { from: [S.view.x + q.from[0], q.from[1], S.view.y + q.from[2]], dir: q.dir }; },
     draw, render, pick, floor, marks, picture, state: S, gl,
+    // Photograph a single miniature on the Room ground. Fit all transformed
+    // vertices, including long necks and off-centre parts, in the shelf frame.
+    /** @param {RoomDrawRow[]} rows */
+    portrait(rows) {
+      const w = Math.min(gl.drawingBufferWidth, Math.floor(gl.drawingBufferHeight * 1.6));
+      const h = Math.floor(w / 1.6);
+      let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+      for (const [{ v }, m] of rows) {
+        const [xx=0,yx=0,zx=0,, xy=0,yy=0,zy=0,, xz=0,yz=0,zz=0,, tx=0,ty=0,tz=0] = m;
+        for (let i = 0; i < v.length; i += 8) {
+          const a = v[i] ?? 0, b = v[i+1] ?? 0, c = v[i+2] ?? 0;
+          const x = xx*a + xy*b + xz*c + tx;
+          const y = yx*a + yy*b + yz*c + ty;
+          const z = zx*a + zy*b + zz*c + tz;
+          x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+          y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+          z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+        }
+      }
+      if (!(x1 > x0 && y1 > y0 && w && h)) throw Error('Empty miniature');
+      const scale = .9 * Math.min(w / (x1 - x0), h / (y1 - y0));
+      const sx = 2 * scale / w, sy = 2 * scale / h, sz = -1.8 / Math.max(1, z1 - z0);
+      const vp = new Float32Array([sx,0,0,0, 0,sy,0,0, 0,0,sz,0,
+        -sx*(x1+x0)/2, -sy*(y1+y0)/2, -sz*(z1+z0)/2, 1]);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, w, h);
+      if (!S.studio) throw Error("Room is not ready");
+      gl.clearColor(...S.studio.clear, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      hudBatch.set(rows, isClear);
+      drawHudBatch(hudBatch, vp);
+      drawHudBatch(hudBatch, vp, true);
+      const photo = document.createElement('canvas');
+      photo.width = w; photo.height = h;
+      photo.getContext('2d')?.drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, w, h);
+      return photo;
+    },
     table: t => { S.table = t; }, guests: G => { S.guests = G; }, hud: H => { S.hud = H; }, mesh, select: id => { S.sel = id || ''; }, hover: id => { S.over = id || ''; }, still: on => { S.still = !!on; }, pads: (...p) => { if (p.join() !== S.pads.join()) { S.pads = p; S.fitted = ''; } }, held: on => { S.held = !!on; },
     now: n => { if (n && n !== S.now && n.moves) { const t = performance.now(); if (!S.moves || n.moves.some((v, i) => v !== S.moves[i]) || n.moves.length !== S.moves.length) { S.moved = S.moves && S.moves.length === n.moves.length && t - S.movedAt < 400 ? S.moves : null; S.movedIn = clamp(t - S.movedAt, 16, 120) || 50; S.movedAt = t; S.moves = n.moves.slice(); } } S.now = n; S.nowAt = performance.now(); if (!n || (n.state !== 'PLAY' && n.state !== 'REC')) S.have = n && n.state === 'ARMED' && S.have ? 1 : 0; else S.have = 1; },
     /** closer (by > 1) or farther about a point of the canvas */

@@ -473,7 +473,7 @@ See also: [`fm.import`](cmd-op.md#fm-import), [`FM4`](ref-operators.md#fm4), [`s
 
 ## FM4
 
-Plays a complete voice of four operators with eight waves to choose from. It reads the voice banks of four-operator FM synthesizers.
+Older songs can play four-operator voices. To make a new voice, choose FM6 as shown below.
 
 Models: CLEAN, VINTAGE.
 
@@ -487,13 +487,13 @@ Table: Controls of FM4
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="FM4"
+op.kind operator=0 type="FM6"
 ```
 
 ```result
-song.tracks[2].patch.ops[0].type: was "TABLE", now "FM4"
+song.tracks[2].patch.ops[0].type: was "TABLE", now "FM6"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
-song.tracks[2].patch.ops[0].fm: added a list of 116
+song.tracks[2].patch.ops[0].fm: added a list of 155
 ```
 
 See also: [`fm.import`](cmd-op.md#fm-import), [`FM6`](ref-operators.md#fm6), [`sound`](lib-matrix.md#sound).

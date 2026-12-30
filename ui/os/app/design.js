@@ -284,6 +284,40 @@ const addDesign = (/** @type {CommandCtx} */ c, /** @type {MicroProg} */ e, /** 
 const okProg = (/** @type {CommandCtx} */ c) => !!A.designProg(c.s);
 /** the song's wave cubes (song.tables) */
 const tabs = (/** @type {Song} */ s) => /** @type {{ name: string, frames: string[], dims?: number[], design?: number }[]} */ ((/** @type {any} */ (s)).tables || []);
+// Removing a rack and deleting a design must follow the same program indices.
+A.removeDesignOps = (song, i) => {
+  /** @type {Op[]} */
+  const ops = [O.remove(['micro'], i)];
+  const re = (/** @type {number | undefined} */ k) => k == null || k < i ? k : k === i ? -1 : k - 1;
+  ops.push(...A.remapInserts(song, x => x.type === 'USER' && x.prog >= i ? { ...x, prog: re(x.prog) } : x));
+  const v = vidApi();
+  if (v && song.video) {
+    for (const ch of [0, 1, 2, 3]) for (const key of ['prog', 'fx', 'wprog']) {
+      const k = v.get(song, ch, key);
+      if (typeof k === 'number' && k >= i) ops.push(...v.ops(song, ch, key, re(k)));
+    }
+  }
+  // and every USER mangle, in the patterns' chains and the operators' (section 49, MANGLER DESIGN)
+  /** @param {unknown} o @param {Path} path @param {number} depth */
+  function walk(o, path, depth) {
+    if (!o || typeof o !== 'object' || depth > 6) return;
+    for (const [key, child] of Object.entries(o)) {
+      if (key === 'notes') continue;
+      if (key === 'mangles' && Array.isArray(child)) {
+        /** @type {Mangle[]} */
+        const chain = child;
+        const next = chain.map(m => m?.type === 'USER' && m.prog != null && m.prog >= i
+          ? { ...m, prog: re(m.prog) } : m);
+        if (next.some((m, k) => m !== chain[k])) ops.push(O.set(path.concat(key), next));
+      } else if (typeof child === 'object') walk(child, path.concat(Array.isArray(o) ? +key : key), depth + 1);
+    }
+  }
+  song.tracks.forEach((t, k) => walk(t, ['tracks', k], 0));
+  // and every wave cube printed from a voice: its frames kept, a drawn set now (-1), the later ones one down
+  tabs(song).forEach((t, k) => { if (t.design != null && t.design >= i) ops.push(O.set(['tables', k, 'design'], re(t.design))); });
+  return ops;
+};
+
 /** what OPEN THE MACHINE'S offers, by tool: its effects (MUSIC), its sources and the clip's effects (VIDEO), the wipe ROM's families (WIPE) */
 const openOpts = () => toolNow() === 'VOICE' ? Object.keys(MC.VOICES).map(k => ({ label: k, hint: MC.readsShape(MC.VOICES[k].graph) ? '16 FRAMES' : 'A WAVE', tip: D_(MC.VOICES[k]) }))
   : toolNow() === 'MANGLER' ? MANGLE_OWN.map(k => ({ label: k, hint: MANGLE_FACTORY[k].graph.nodes.some(n => n.type === 'MAKE') ? 'MAKES' : 'CHANGES', tip: D_(MANGLE_FACTORY[k]) }))
@@ -561,22 +595,7 @@ C.defs('design', [
   { id: 'design.remove', args: {}, label: 'DELETE', icon: 'trash', when: okProg, tip: 'Delete design', gen: () => ({}),
     run: c => {
       const i = U.design.prog, list = progs(c.s).filter((_, k) => k !== i);
-      /** @type {Op[]} */
-      const ops = [O.remove(['micro'], i)];
-      const re = (/** @type {number | undefined} */ k) => k == null || k < i ? k : k === i ? -1 : k - 1;
-      ops.push(...A.remapInserts(c.s, x => x.type === 'USER' && x.prog >= i ? { ...x, prog: re(x.prog) } : x));
-      const v = vidApi();
-      if (v && c.s.video) [0, 1, 2, 3].forEach(ch => ['prog', 'fx', 'wprog'].forEach(key => { const k = /** @type {number | undefined} */ (v.get(c.s, ch, key)); if (k != null && k >= i) ops.push(...v.ops(c.s, ch, key, re(k))); }));
-      // and every USER mangle, in the patterns' chains and the operators' (section 49, MANGLER DESIGN)
-      const walk = (/** @type {any} */ o, /** @type {Path} */ path, /** @type {number} */ depth) => {
-        if (!o || typeof o !== 'object' || depth > 6) return;
-        if (Array.isArray(o.mangles) && o.mangles.some((/** @type {any} */ m) => m && m.type === 'USER' && m.prog != null && m.prog >= i))
-          ops.push(O.set(path.concat('mangles'), o.mangles.map((/** @type {any} */ m) => m && m.type === 'USER' && m.prog != null && m.prog >= i ? Object.assign({}, m, { prog: re(m.prog) }) : m)));
-        for (const k of Object.keys(o)) if (k !== 'mangles' && k !== 'notes' && o[k] && typeof o[k] === 'object') walk(o[k], path.concat(Array.isArray(o) ? +k : k), depth + 1);
-      };
-      c.s.tracks.forEach((t, k) => walk(t, ['tracks', k], 0));
-      // and every wave cube printed from a voice: its frames kept, a drawn set now (-1), the later ones one down
-      tabs(c.s).forEach((t, k) => { if (t.design != null && t.design >= i) ops.push(O.set(['tables', k, 'design'], re(t.design))); });
+      const ops = A.removeDesignOps(c.s, i);
       U.design.prog = Math.max(0, i - 1); U.design.sel = '';
       const h = A.designsHere({ ...c.s, micro: list }); if (h.length && !h.some(([k]) => k === U.design.prog)) U.design.prog = h[h.length - 1][0];
       return ops;

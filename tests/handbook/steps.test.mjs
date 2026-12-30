@@ -136,6 +136,7 @@ const screens = {
   "genres.md": screen("bar-.*", "compose-.*", "folder-.*", "song-menu-.*", "app-more", "app-undo", "notes-write-left", "notes-write-right", "shelves-yours", "tree-piano"),
   "glossary.md": screen("track-volume"),
   "grand-tour.md": screen("doc-.*", "app-hear", "daw-drums"),
+  "choosing-an-instrument.md": screen("instruments-.*"),
   "instrument-panels.md": screen("model-.*", "dock-devices", "notes-write-do"),
   "lessons.md": screen("bar-.*", "folder-.*", "learn-.*", "app-more", "app-undo", "envelope-start-clap", "lesson-rack-hat", "lesson-rack-kick", "lesson-text-answer-down", "shelves-learn", "tablething-clavinet-dial-soft-mark-0", "writing-lanes-slide"),
   "libraries.md": screen("fxface-listen"),

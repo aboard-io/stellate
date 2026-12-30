@@ -338,7 +338,8 @@ const panel = (g, t) => {
   const levelSec = msg('vocal-level');
   const cards = [...new Set(rows.map(q => q.section))].map((section, i) => {
     const id = 'vocal.' + t + '.' + i, first = !i;
-    return { id, name: first ? g.nice(p.name || tr.name) : section, cls: 'vp', icon: first ? 'voice' : section === levelSec ? 'volume' : 'curve',
+    const name = first ? g.nice(p.name || tr.name) : section;
+    return { id, title: first && window.S88InstrumentName?.button(t, name, 'voice'), name, cls: 'vp', icon: first ? 'voice' : section === levelSec ? 'volume' : 'curve',
       actsW: first ? 132 : 0, acts: first ? [
         button('vocal.hear', [icon('play', 16), msg('vocal-hear')], msg('vocal-hear-about'), () => listen(g, t), { onmousedown: e => e.preventDefault() }),
         button('instrument.menu', icon('more', 18), msg('daw-menu-for', { name: p.name }), e => P.menu(e.currentTarget, window.S88DawVoice.items(g, t, e.currentTarget)), { 'aria-label': msg('daw-menu-for', { name: p.name }) })

@@ -1875,14 +1875,17 @@ function make(room, T, units = () => []) {
       const startLen = outList.length;
       const cropY0 = opts?.crop?.y0 ?? null;
       const cropY1 = opts?.crop?.y1 ?? null;
-      miniSkip = opts?.crop?.skip ? new Set(opts.crop.skip) : null;
+      miniSkip = opts.instrument ? new Set([...(lookOf(kind).accessories || []), ...(opts.crop?.skip || [])])
+        : opts.crop?.skip ? new Set(opts.crop.skip) : null;
       /** @type {StandThingArg} */
       const quiet = {
         v: id => { const d = T.dial(k, id); return d ? T.meant(d, d.rest) : 0; },
         at: id => { const d = T.dial(k, id); return d ? d.rest : 0; },
         loud: 0, wind: [0, 0], told: opts?.singer != null || kind === 'choristers' ? [.84,0,.1] : [], eased: () => 0, goes: () => 0, stroke: () => 1, body: () => null,
         secs, still: true, chosen: false, taken: '', rim: k.gear ? { at: 0, sign: 1, jam: false, steps: typeof k.gear.steps === 'number' ? k.gear.steps : 16, r: 9.2, arm: 9.2, teeth: 0, arbors: [], pace: 0 } : null,
-        pins: k.pegs || [], dice: () => 0.5, age: 0, px: 4, eye: [0, 40, 80], slot: -1, singer: opts?.singer,
+        pins: k.pegs || [], dice: () => 0.5, age: 0, px: opts.instrument ? 12 : 4, eye: [0, 40, 80], slot: -1, singer: opts?.singer,
+        // The same detached form as a holder left behind in the Room.
+        ...(opts.instrument ? { detached: (/** @type {number} */ i) => Number(k.bodies?.[i]?.[0] === 'holder') } : {}),
         box: k.id === 'synth' ? [60, 38, 14] : null,
         horn: k.id === 'synth' ? [52, -4, 0] : null,
         lies: [], made: part => k.made?.find(x => x.part === part)?.of?.[0] || '', keep: {}, dt: 0, more: () => 0, units: [],
@@ -1892,8 +1895,9 @@ function make(room, T, units = () => []) {
       const localList = [];
       P.list = localList; P.spots = []; P.meshes = meshes(kind); P.own = { kind, one: -1, id: -1 };
       P.M = at(0, 0, 0);
-      try { lookOf(kind).draw(P, quiet); } catch { /* preview fallback below */ }
-      miniSkip = null;
+      try { lookOf(kind).draw(P, quiet); }
+      catch (error) { if (opts.instrument) throw error; }
+      finally { miniSkip = null; Object.assign(P, was); }
 
       // Optional vertical crop (e.g. working end of Bow, Fingers, Foot, Picks): drop parts outside [cropY0, cropY1]
       const rootScaled = sc === 1 ? rootMatrix : mul(rootMatrix, size(sc, sc, sc));
@@ -1917,14 +1921,13 @@ function make(room, T, units = () => []) {
       }
 
       // If an external model (e.g. piano case.bin) is still loading asynchronously, draw a clean solid silhouette meanwhile
-      if (outList.length === startLen) {
+      if (!opts.instrument && outList.length === startLen) {
         const [sx, sy, sz] = k.size || [24, 24, 24];
         const mFallback = mul(rootScaled, mul(at(0, sz * 0.5, 0), size(sx, sz, sy)));
         /** @type {TableRgb} */
         const col = k.id === 'piano' ? [0.02, 0.02, 0.025] : [0.22, 0.12, 0.06];
-        outList.push([own.cloth, mFallback, MATERIAL.walnut ?? 20, col, 0, null, P.own]);
+        outList.push([own.cloth, mFallback, MATERIAL.walnut ?? 20, col, 0, null, { kind, one: -1, id: -1 }]);
       }
-      Object.assign(P, was);
     },
     /** exact cached local-space extreme vertices (26-direction hull) of a miniature (with optional crop) */
     miniatureBounds(kind, crop = null, singer) {

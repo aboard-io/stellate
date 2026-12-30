@@ -725,6 +725,7 @@ interface S88AppApi {
   keyed(it: { type: string } | null | undefined): boolean;
   padStrip(tr: Track | null | undefined, p: number): FullPadStrip;
   /** a key's remap when tracks are removed, moved or copied */
+  removeDesignOps(song: Song, index: number): Op[];
   remapInserts(s: Song, change: (x: Insert) => Insert): Op[];
   remapKeys(s: Song, map: (t: number) => number): Op[];
   /** BLOCKS (blocks.js) */

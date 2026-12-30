@@ -1131,6 +1131,8 @@ interface TableLookDescription {
 }
 
 interface TableLookSpec {
+  /** Parts of the support or player left out of an instrument portrait. */
+  accessories?: readonly string[];
   play?: TablePlayMapSpec | null | undefined;
   frames?: ReadonlyArray<readonly number[]> | undefined;
   shapes(K: StandShapeKit): Record<string, RoomMeshData>;
@@ -1236,7 +1238,7 @@ interface S88TableStandInstance {
   assemble(reduced?: boolean): void;
   assembling(): boolean;
   onLoad(fn: () => void): () => void;
-  miniature(kind: string, rootMatrix: TableMat4, sc: number, outList: RoomDrawRow[], opts?: { crop?: StandMiniCrop | null; singer?: number | null | undefined }): void;
+  miniature(kind: string, rootMatrix: TableMat4, sc: number, outList: RoomDrawRow[], opts?: { instrument?: boolean; crop?: StandMiniCrop | null; singer?: number | null | undefined }): void;
   miniatureBounds(kind: string, crop?: StandMiniCrop | null, singer?: number | null): TableVec3[] | null;
   readonly waits: boolean;
   grips(slot: number): StandGripItem[];
@@ -1811,6 +1813,7 @@ interface TapeRoomState {
 }
 
 interface TapeRoomInstance {
+  portrait(rows: RoomDrawRow[]): HTMLCanvasElement;
   gl: WebGL2RenderingContext;
   state: TapeRoomState;
   mesh(data: RoomMeshData): RoomMeshHandle;
@@ -2190,6 +2193,7 @@ interface TapeRoomInternalState {
   movedIn: number;
   hidden: Set<string>;
   studio?: {
+    clear: [number, number, number];
     room(): { w: number; h: number; d: number; floor?: number; wall?: number };
     sun(d: number, yaw: number): { sun: number[]; lvp: Float32Array };
     level: number;

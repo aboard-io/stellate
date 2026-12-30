@@ -278,7 +278,8 @@
    ]
   },
   "FM4": {
-   "about": "Plays a complete voice of four operators with eight waves to choose from. It reads the voice banks of four-operator FM synthesizers.",
+   "about": "Older songs can play four-operator voices. To make a new voice, choose FM6 as shown below.",
+   "example": "track.select track=2\nop.kind operator=0 type=\"FM6\"",
    "params": {
     "VOICE": "Opens the four operators: their waves, envelopes, pitches and levels.",
     "BRIGHT": "Raises or lowers the modulators, which makes the voice brighter or darker.",

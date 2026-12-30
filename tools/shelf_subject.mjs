@@ -1,0 +1,69 @@
+// The photographer can read the part lists here, without shipping another
+// copy of them in the Room. Mesh names use the draw index, even after a split.
+import { assembleRoom, instruments, readParts } from './instrument.mjs';
+import { readFileSync } from 'node:fs';
+import { tinWhistle } from './model-lab-parts.mjs';
+
+const voices = JSON.parse(readFileSync(new URL('model-lab-voices.json', import.meta.url), 'utf8'));
+
+/** @typedef {{address:string, source:string, kind:string, skip:string[], meshes?:{material:string,mesh:{v:number[],i:number[]}}[]}} Subject */
+/** @param {string} address @returns {Subject} */
+export function subject(address) {
+  const [, method, encoded] = address.split('/');
+  if (!encoded) throw Error(address);
+  const source = decodeURIComponent(encoded);
+  // The panel variants use the same fitted bodies with different playing
+  // techniques. Take the whole body from the same side as the other strings.
+  const voice = voices[source];
+  const kind = method === 'room-model' ? source :
+    method === 'model-panel' && voice?.type === 'GUITAR' ? String(voice.thing) : '';
+  const skip = ['pull', 'mark'];
+  const plan = { address, source, kind, skip };
+  if (!instruments.has(kind)) return plan;
+  /** @type {Record<string, {type:string,of:string,after?:string,height:number,width:number}>} */
+  const parts = readParts(kind);
+  /** @type {{family:string, draw:{piece:number,holder?:boolean,of:string,at:number[],axis?:string}[], play?:{kind:string}, stand?:object}} */
+  const { family, draw, play, stand } = assembleRoom(parts);
+  // The Room whistle is a bellows and a short nozzle. Its panel has the
+  // instrument's unmounted tube, beak and six open holes, in Room units.
+  if (family === 'woodwind' && parts.pump) return { ...plan, meshes: tinWhistle().map(({ mesh, material }) => ({ mesh, material })) };
+  // A bow, pick or beater is assembled after the sounding members. Use
+  // the breakaway group, including its fixed pivot. Keyboard hammers and
+  // the gut frets of a viol are internal members, not percussion sticks.
+  const tools = Object.values(parts).filter(p =>
+    (family === 'string' && p.type === 'bow') ||
+    (family === 'drum' && p.type === 'stick') ||
+    (family === 'guitar' && p.type === 'pick') ||
+    ((family === 'struck' || family === 'guitar') && p.type === 'mallet'));
+  const last = Math.max(...draw.map(q => q.holder ? -1 : q.piece));
+  // Some players share the instrument body, so detaching its holder
+  // alone won't remove them. Each windfinger group starts with the port
+  // itself, followed by a socket, spring and pad.
+  const ports = Object.values(parts).filter(p => p.type === 'hole' && parts[p.after || '']?.type === 'windfinger');
+  const jets = family === 'woodwind' && play?.kind === 'bars';
+  const rack = parts.shuttle && parts.rack;
+  const clamp = family === 'struck' && stand && parts.stand;
+  // A tall drum stand carries the shell up on a pole. A low cradle
+  // belongs to the drum. The bell's clamp sits just above its post.
+  const tripod = family === 'drum' && parts.stand && parts.stand.height > parts.stand.width;
+  // A spiral on a turntable is a separate solid between its base and
+  // the microphone assembly. Keep the complete shell including its lip.
+  const shell = parts.mic && draw.find(q => q.of === parts.shell?.of);
+  const tether = parts.tether && draw.find(q => q.of === parts.tether?.of);
+  draw.forEach((q, i) => {
+    if (q.holder) return; // detached in the look
+    const n = q.piece, port = ports[n - (last + 1 - ports.length)];
+    if (n > last - tools.length ||
+        (port && q.of !== port.of) ||
+        (jets && (n === last || (parts.rail && n === last - 1) || (parts.shelf && n < 0))) ||
+        (shell && n !== shell.piece) ||
+        (rack && (n < 0 || n === last)) ||
+        (parts.player?.type === 'lips' && n < 0) ||
+        (tether && n <= tether.piece) ||
+        (tripod && (n < 0 || (parts.bell && n === 0))) ||
+        (family === 'struck' && parts.mount && n < 0) ||
+        (clamp && (n < 0 || (n === 0 && q.axis === 'z' && q.at[0] === 0))))
+      skip.push('near' + i);
+  });
+  return plan;
+}

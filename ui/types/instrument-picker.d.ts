@@ -1,0 +1,28 @@
+interface PickerPage {
+  U: { t: number };
+  pickerBase?(): string;
+  playing(): boolean;
+  paint(): void;
+  say(words: string): void;
+  browse: {
+    end(): void;
+    stop(): void;
+    readonly on: string;
+    watchHearing(f: (id: string) => void): () => void;
+    audition(item: {
+      id: string; name: string; track: number; phrase: string;
+      instrumentOps(song: Song): Promise<Op[]>;
+    }): Promise<void>;
+  };
+}
+interface Window {
+  S88InstrumentName: {
+    connect(page: PickerPage): void;
+    button(t: number, name: string, symbol?: string): HTMLElement | null;
+    open(t: number, origin?: HTMLElement | null, address?: string): Promise<void>;
+    route(hash: string): boolean;
+    readonly active: boolean;
+  };
+  S88InstrumentPicker?: (page: PickerPage, catalog: S88InstrumentsApi, track: number, origin: HTMLElement | null,
+    address: string, closed: (returnTo?: string) => void) => () => void;
+}

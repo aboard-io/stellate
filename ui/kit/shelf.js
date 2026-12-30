@@ -122,7 +122,7 @@ const surname = who => SURNAME[who] || (/^Anonymous/.test(who) ? 'Traditional' :
 const TRADITION = new Map(SHELVES.flatMap(([name, list]) => list.split(',').map(t => /** @type {[string, string]} */ ([t, name]))));
 
 /** the racks that are one instrument each, with its own face (os/core/rack-whole.js) */
-const WHOLE = /^(sb-.+|field-case|model-d|quintet|chandelier|promenade|turnstile|vespers|orrery|silverfish|wave-cube|bellwether|roundelay|brigade|spindrift|drone-lab|machine-builder|sextant|stellate-85|west-distributor|boom|club|snapper|basement|cricket|tandem|taproot|triphammer|mayfly|sideboard|jacquard|glass|cascade)$/;
+const WHOLE = /^(sb-.+|field-case|model-d(?:-.+)?|quintet|chandelier|promenade|turnstile|vespers|orrery|silverfish|wave-cube|bellwether|roundelay|brigade|spindrift|drone-lab|machine-builder|sextant|stellate-85|west-distributor|boom|club|snapper|basement|cricket|tandem|taproot|triphammer|mayfly|sideboard|jacquard|glass|cascade)$/;
 
 // The labs have native faces in the scripts index, no separate microcode files.
 const effectLabs = scripts => scripts.effects.filter(e => e.makes?.endsWith('LAB'))
@@ -189,9 +189,15 @@ const plays = it => (it.kind === 'repertoire' && SCORE.get(String((it.raw && it.
 
 /** the kinds that are gone into: each has a photograph, and so has a whole instrument, and the rack that others are presets of */
 const HEAD = /^(acid-box|acid-pair|dnb-rig|east|west|cabinet-\d+|east-coast|west-(200|208|cabinet|coast|suitcase)|eurorack|matrix-cabinet|hundred|walnut)$/;
-const ROOMS = new Set(['room', 'eurorack', 'lab', 'studio', 'learn_studio', 'ear', 'cof', 'course']), pictured = it => ROOMS.has(it.kind) || it.kind === 'rack' && (WHOLE.test(it.id) || HEAD.test(it.id));
+const ROOMS = new Set(['room', 'eurorack', 'lab', 'studio', 'learn_studio', 'ear', 'cof', 'course']), pictured = it =>
+  (it.kind === 'inst' || it.kind === 'instrument' || Array.isArray(it.sounds)) ? !!root.S88InstrumentPhotos?.includes(it.id) : ROOMS.has(it.kind) || it.kind === 'rack' && (WHOLE.test(it.id) || HEAD.test(it.id));
 /** the file of a room's small picture: ui/kit/shelf/NAME.webp (tools/shelf_thumbs.mjs makes them) */
-const thumb = it => (it.kind === 'room' ? 'preset' : it.kind) + '-' + it.id; // (room-KEY is a room of the page itself)
+const thumb = it => {
+  // Presets on the same drawn synth share the instrument's photograph.
+  if (it.kind === 'rack') return 'rack-' + it.id.replace(/^(sb-[^-]+|model-d)-.+$/, '$1');
+  if (it.kind === 'instrument' || Array.isArray(it.sounds)) return 'inst-' + it.id;
+  return (it.kind === 'room' ? 'preset' : it.kind) + '-' + it.id;
+};
 
 // names come in capitals; they read better without
 const NAMED = { 'sys:eurorack': 'Stellate Rack', 'learn:chords': 'Chords', 'learn:form': 'Song form', 'learn:ear': 'Ear training', 'learn:cof': 'Circle of fifths',

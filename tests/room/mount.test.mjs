@@ -534,6 +534,11 @@ async function runRoomGestureChecks() {
     C.exec('room.lock', { slot: desk.slot, on: true });
     stepFrames(45);
     assert.equal(w.S88Table.page.locked?.slot, desk.slot, 'console must lock');
+    const chip = stageEl.querySelector('.rh-unlock');
+    const plain = chip?.querySelector('.rh-object-name');
+    assert.equal(plain?.tagName, 'SPAN', 'an unlinked desk has a plain title');
+    assert.equal(plain?.parentNode, chip, 'the lock must not turn the title into a button');
+    assert.equal(chip.querySelectorAll('button').length, 1);
     const v0 = viewVec();
     const assertStill = (/** @type {string} */ label) => {
       stepFrames(8);

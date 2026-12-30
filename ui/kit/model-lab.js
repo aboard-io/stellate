@@ -1207,7 +1207,7 @@ function face(options) {
         h('button', { type: 'button', class: 'pl-b pl-q ml-back', 'aria-label': text('close'), onclick: options.close },
           h('span', { class: 'ff-back', 'aria-hidden': 'true' })),
         h('div', { class: 'ml-identity' }, h('span', { class: 'ff-icon', 'aria-hidden': 'true' }, icon(grand ? 'keys' : 'audio', 23)),
-          h('h2', null, text('title')), h('span', { class: 'ml-name' }, name)),
+          h('h2', null, text('title')), root.S88InstrumentName?.button(options.track, name, grand ? 'synth:PIANO' : 'synth:PHYS') || h('span', { class: 'ml-name' }, name)),
         button('pl-b pl-q ml-reset', reset, icon('undo', 18), text('reset')),
         h('a', { class: 'pl-b pl-q ml-sources', href: '#docs:sources/' + spec.id, title: t('synthbook-sources') }, t('synthbook-sources')),
         modes),
