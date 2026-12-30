@@ -1,5 +1,5 @@
 // The courtyard at night. Five eight-bar scenes in D Bayati.
-// node tools/compose/bayati-courtyard.cjs --write [--intimate]
+// node tools/compose/bayati-courtyard.cjs --write [--intimate | --dialogue]
 'use strict';
 const assert=require('node:assert/strict'), fs=require('node:fs');
 const {notes,steps}=require('./bayati-solo.cjs');
@@ -15,7 +15,8 @@ const band=[
   ['Mezzo-soprano, sung','Voice',46,0,16],
   ['World kit, model','Frame drum, darbuka, riq',49,9,6]
 ];
-const intimate=process.argv.includes('--intimate');
+const dialogue=process.argv.includes('--dialogue');
+const intimate=dialogue||process.argv.includes('--intimate');
 const scenes=['The first bow','A voice across the courtyard','The dance','High windows','One bow again'];
 // Slurs may pass through the second on the F or D key. Move only the
 // inflection points at that degree. The open D and the upper octave stay put.
@@ -136,6 +137,36 @@ function score(k) {
     }
   }
   if(intimate) require('./courtyard-phrasing.cjs')(rows,k);
+  if(dialogue) {
+    // The qanun takes the same answer after each soloist. Alternate hands
+    // between a ringing low course and the melody, varying the last turn.
+    rows[2]=[];
+    function reply(time,up=0,level=90) {
+      const strike=(s,n,l,v)=>at(2,time+s,n+up,l,Math.round(v*.82));
+      strike(0,50,1.38,level-7);
+      strike(.035,62,.54,level);
+      strike(.42,65,.26,level-4);
+      strike(.65,67,.49,level+5);
+      strike(.98,57,.56,level-17);
+      if(k===3||up) {
+        strike(1.07,69,.13,level-7);
+        strike(1.19,67,.1,level-12);
+        strike(1.28,65,.11,level-3);
+        strike(1.39,64,.16,level-9);
+      } else {
+        strike(1.14,65,.23,level-6);
+        strike(1.34,64,.22,level-12);
+      }
+      strike(1.55,62,.82,level-2);
+    }
+    if(k===1) { reply(10.54); reply(27.53,0,99); }
+    if(k===2) {
+      reply(2.75);
+      reply(19.97,12,88); reply(27.45,0,100);
+    }
+    if(k===3) { reply(5.6,0,95); reply(19.56,0,105); }
+    if(k===4) reply(10.65,0,78);
+  }
   return rows;
 }
 async function compose(){
@@ -146,7 +177,7 @@ async function compose(){
     assert(r.ok,id+' '+r.why);
   }
   await act('song.init');
-  await act('song.name',{value:intimate?'Layali • Courtyard II':'Layali • ليالي الدار'});
+  await act('song.name',{value:dialogue?'Layali • Qanun':intimate?'Layali • Courtyard II':'Layali • ليالي الدار'});
   await act('song.bpm',{value:64});
   await act('scale.write',{text:'D Bayati'});
   const old=s().tracks.length;
@@ -180,7 +211,7 @@ async function compose(){
   console.log(s().name,s().tracks.length,'tracks',s().sections.length,'sections',s().bpm,'BPM');
   if(process.argv.includes('--write')){
     fs.mkdirSync('build/layali',{recursive:true});
-    fs.writeFileSync(intimate?'build/layali/Courtyard-II.json':'build/layali/Courtyard.json',JSON.stringify(s()));
+    fs.writeFileSync(dialogue?'build/layali/Dialogue.json':intimate?'build/layali/Courtyard-II.json':'build/layali/Courtyard.json',JSON.stringify(s()));
   }
 }
 compose().catch(e=>{console.error(e,H.errors.slice(-1));process.exitCode=1});
