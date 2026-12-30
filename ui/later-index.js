@@ -9,7 +9,7 @@ late: [
 ["drone-desk.js","wfw8p5ql0e"],
 ["drone-machine.js","2f67c19n6lz"],
 ["drone-tubes.js","tuubzl8okf"],
-["export-worker.js","xlc27p9uqh"],
+["export-worker.js","29unutpzsfw"],
 ["hw-controls.js","izbyb8p2ih"],
 ["instrument-picker.js","1gin4bnx4f5"],
 ["kernel.js","2a66rcnnuvt"],
