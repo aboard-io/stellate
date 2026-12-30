@@ -78,7 +78,7 @@ let reading = {
   who: "Gamble and Huff, Thom Bell; MFSB with Earl Young; the O'Jays, the Spinners, the Stylistics, Harold Melvin and the Blue Notes",
   where: "Philadelphia: Sigma Sound Studios",
   when: "From about 1968; at its height 1972 to 1976",
-  from: ["soul", "Motown", "doo-wop", "film and jazz arranging"],
+  from: ["soul", "Detroit soul", "doo-wop", "film and jazz arranging"],
   led_to: ["disco", "quiet storm", "house"],
   hear: ["Back Stabbers, the O'Jays, 1972", "TSOP, MFSB, 1974"],
   articles: ["Philadelphia soul", "MFSB", "Sigma Sound Studios"],

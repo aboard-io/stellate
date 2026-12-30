@@ -86,7 +86,7 @@ let reading = {
   where: "The United States: Memphis, Muscle Shoals, Chicago, Detroit, New York",
   when: "From 1954 to 1960 in the making; at its height through the 1960s",
   from: ["gospel", "rhythm and blues", "doo-wop"],
-  led_to: ["funk", "Motown", "Philadelphia soul", "disco", "contemporary R&B"],
+  led_to: ["funk", "Detroit soul", "Philadelphia soul", "disco", "contemporary R&B"],
   hear: ["I Got a Woman, Ray Charles, 1954", "Otis Blue, Otis Redding, 1965"],
   articles: ["Soul music", "Southern soul", "Memphis soul"],
   sure: "well",

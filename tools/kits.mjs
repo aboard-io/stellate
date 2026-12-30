@@ -152,7 +152,7 @@ async function check() {
   // 1. Files, package.json, root exports, layer ordering
   for (const k of manifest.kits) {
     const dir = path.join(ROOT, 'kits', k.id);
-    for (const rel of [`kits/${k.id}/package.json`, k.entry.replace(/^\.\//, ''), k.types.replace(/^\.\//, ''), k.skill.replace(/^\.\//, '')]) {
+    for (const rel of [`kits/${k.id}/package.json`, k.entry.replace(/^\.\//, ''), k.types.replace(/^\.\//, ''), k.skill.replace(/^\.\//, ''), ...k.sources]) {
       if (!fs.existsSync(path.join(ROOT, rel))) errors.push(`missing file: ${rel}`);
     }
     const exp = pkg.exports?.[`./${k.id}`];

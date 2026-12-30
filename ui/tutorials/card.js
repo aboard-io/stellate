@@ -368,7 +368,7 @@ const study = {
   acid: ['The filter changes brightness. A slide joins two pitches. An accent makes one stand out. Change just one control per listen.', 'Synth book', 'synth-book'],
   rock: ['The kick and bass can agree on the pulse while the snare answers. Listen to what happens between those anchors.', 'Bass and rhythm', 'rhythm'],
   return: ['A motif is a short, recognisable idea. Change only the ending so the listener can spot both the return and the surprise.', 'Melody lab', 'notes'],
-  mirror: ['A cut on a strong beat reinforces the pulse. A cut just before it can make the next beat feel inevitable.', 'Video transitions', 'https://www.adobe.com/creativecloud/video/post-production/transitions.html']
+  mirror: ['A cut on a strong beat reinforces the pulse. A cut just before it can make the next beat feel inevitable.', 'Video transitions', 'video']
 };
 function draw() {
   if (!T) return; if (!C) build(); const { t, p, phase } = T, name = phase === 'basics' ? 'Stellate basics' : t ? t.title : 'Tutorial', shut = C.el.classList.contains('shut'), focused = doc.activeElement && C.el.contains(doc.activeElement) ? doc.activeElement.dataset.k : ''; T.said = '';

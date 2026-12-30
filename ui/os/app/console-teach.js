@@ -539,7 +539,7 @@ K.WORDS.open = async (/** @type {string[]} */ ws) => {
     return offerList(gs.map(g => /** @type {[string, string]} */ ([g.toUpperCase().replace(/-/g, ' '), 'open genres/' + g])), page, 'open genres'); }
   const k = kindOf(q); if (k) { K.out(k.name + ': ' + k.about.toUpperCase() + '. A NUMBER OPENS ONE:'); return offerList(k.files.map(f => /** @type {[string, string]} */ ([f.toUpperCase().replace(/-/g, ' '), 'open ' + (k.kind ? k.kind + '/' : 'libraries/') + f])), page, 'open ' + isLow(k.name)); }
   if (q === 'chip') {
-    if (!/^\s*effect\s+/m.test(U.spl.src)) return K.err('Open an SPL effect first. Try open effects/tremolo');
+    if (!/^\s*effect\s+/m.test(U.spl.src)) return K.err('Open an SPL effect first. Try open effects/modlab');
     try {
       const { prog, knobs, states } = window.S88Effect.from(U.spl.src);
       const result = window.S88Micro.verify(prog);

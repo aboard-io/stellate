@@ -118,7 +118,7 @@ export async function solid(id,method,source) {
       yaw=[-.11,.35,-.38,.21,-.24,.04][index]??.25;
       pitch=[.08,.17,.09,-.09,.25,.28][index]??.15;
       angle=[0,-.1,.12,.06,-.09,0][index]??0;
-    } else if (method==='rack-body'||name==='sb-juno60') {
+    } else if (method==='rack-body'||name==='sb-chorus6') {
       part=await rack(name);
       yaw=(id==='lab-fm'||id==='lab-sampler') ? .45 : -.29;
       pitch=id==='lab-fm' ? .38 : id==='lofi-drum-kit' ? 1.15 : .78;

@@ -35,7 +35,7 @@ const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 
 function hire() {
   if (worker || lost) return worker;
   if (typeof Worker === 'undefined' || root.__JUCE__) { lost = true; return null; } // (an app or a plug-in has no engine for the page)
-  try { worker = new Worker(HERE + 'fx-measure.js'); } catch (e) { lost = true; return null; }
+  try { worker = new Worker(HERE + 'fx-measure.js' + (root.S88Web?.engineTag || '')); } catch (e) { lost = true; return null; }
   worker.onmessage = ev => { const d = ev.data, b = busy; busy = null; if (b && d.id === b.id) { if (d.error) root.S88Faults.warn('the picture of ' + b.u.type, d.error); keep(b.key, d.error ? { kind: 'none' } : d.data); } next(); };
   worker.onerror = e => { worker = null; lost = true; if (busy) want.set(busy.key, busy.u); busy = null; next(); };
   return worker;

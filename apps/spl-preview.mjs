@@ -34,6 +34,7 @@ export function buildPreviewSong(bp, state, workshop, voiceId) {
   const voices = solo ? [solo] : bp.voices.slice(0, 4);
   /** @type {(import('../kits/composition-kit/index.js').Track & {inserts?: import('../kits/instrument-kit/workshop.js').VoiceLayer['inserts']})[]} */
   const tracks = [];
+  const presets = new Set(Object.values(workshop?.families ?? {}).flat());
   for (const [i, v] of voices.entries()) {
     const part = {
       name: v.name.trim().slice(0, 24) || v.id,
@@ -42,13 +43,18 @@ export function buildPreviewSong(bp, state, workshop, voiceId) {
       level: i ? 74 : 88,
     };
     if (workshop && v.kind === 'factory') {
-      const b = v.voiceB === 'None' ? undefined : workshop.layer(v.voiceB);
+      const layers = [v.voiceA, v.voiceB].filter(name => presets.has(name)).map(name => workshop.layer(name));
+      if (!layers[0]) {
+        tracks.push(part);
+        continue;
+      }
       const resonator = workshop.resonators.find(r => r === (state.resonator ?? v.resonator)) ?? 'Native';
-      const blend = Math.round(Number(state.blend ?? v.blend));
-      for (const layer of workshop.combine(workshop.layer(v.voiceA), b, { blend, resonator })) {
+      const balance = Number(state.blend ?? v.blend);
+      const blend = Math.max(0, Math.min(100, Math.round(Number.isFinite(balance) ? balance : v.blend)));
+      for (const layer of workshop.combine(layers[0], layers[1], { blend, resonator })) {
         tracks.push({ ...part, ...layer });
       }
-    } else if (workshop && v.kind === 'synth' && Object.values(workshop.families).some(group => group.includes(v.preset))) {
+    } else if (workshop && v.kind === 'synth' && presets.has(v.preset)) {
       const { patch, inserts } = workshop.layer(v.preset);
       tracks.push({ ...part, patch, inserts });
     } else tracks.push(part);
@@ -102,17 +108,17 @@ export function preview(audio, workshop) {
     },
     async onExport(kind, bundle, bp, state) {
       if (kind !== 'wav' && kind !== 'midi') return;
-      const project = buildPreviewSong(bp, state, workshop);
-      if (kind === 'midi') {
-        const notes = project.tracks[0]?.patterns?.[0]?.notes ?? [];
-        downloadBytes(`${bundle.manifest.id}.mid`, exportMidiBytes(notes, project.bpm), 'audio/midi');
-      } else if (kind === 'wav' && audio) {
-        try {
+      try {
+        const project = buildPreviewSong(bp, state, workshop);
+        if (kind === 'midi') {
+          const notes = project.tracks[0]?.patterns?.[0]?.notes ?? [];
+          downloadBytes(`${bundle.manifest.id}.mid`, exportMidiBytes(notes, project.bpm), 'audio/midi');
+        } else if (audio) {
           const wav = await audio.exportWave(project);
           downloadBytes(`${bundle.manifest.id}.wav`, wav, 'audio/wav');
-        } catch {
-          // Offline worker unavailable.
         }
+      } catch (error) {
+        console.warn('SPL export failed', error);
       }
     },
   };

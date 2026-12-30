@@ -56,8 +56,10 @@ void queueMidi(Event (&events)[N], int& count, Event next, Bytes bytes) {
                 i = first - 1;
                 auto a = bytes(events[i]);
                 if (!b.pedal() && (a.key != b.key || (a.status & 0xf0) == 0xb0 || (b.status & 0xf0) == 0xb0)) {
+                    const bool silence = ((a.status & 0xf0) == 0xb0 && a.key == 120) ||
+                                         ((b.status & 0xf0) == 0xb0 && b.key == 120);
                     b.status = uint8_t(0xb0 | (b.status & 15));
-                    b.key = 123;
+                    b.key = silence ? 120 : 123;
                     b.value = 0;
                 }
                 break;

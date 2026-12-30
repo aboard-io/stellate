@@ -99,7 +99,7 @@
         while (j < s.length && s[j] !== '"') {
           textSize(line, litBuf.length + 1);
           const ch = s[j];
-          if (ch === '\\' && j + 1 < s.length) { const e = s[j + 1]; litBuf += e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; continue; }
+          if (ch === '\\' && j + 1 < s.length) { const e = s[j + 1]; litBuf += e === 'n' ? '\n' : e === 'r' ? '\r' : e === 't' ? '\t' : e; j += 2; continue; }
           if (ch === '{') {
             if (s[j + 1] === '{') { litBuf += '{'; j += 2; continue; }
             flush();
@@ -127,7 +127,7 @@
       }
       if (cc === 34) { // (a "string")
         let j = i + 1, v = '';
-        while (j < s.length && s[j] !== '"') { textSize(line, v.length + 1); if (s[j] === '\\' && j + 1 < s.length) { const e = s[j + 1]; v += e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; } else v += s[j++]; }
+        while (j < s.length && s[j] !== '"') { textSize(line, v.length + 1); if (s[j] === '\\' && j + 1 < s.length) { const e = s[j + 1]; v += e === 'n' ? '\n' : e === 'r' ? '\r' : e === 't' ? '\t' : e; j += 2; } else v += s[j++]; }
         if (j >= s.length) err('Add " at the end of the text.'); out.push({ t: 'str', v }); i = j + 1; continue;
       }
       if (kind === 1 || (cc === 46 && i + 1 < s.length && CK[s.charCodeAt(i + 1)] === 1)) { // (a number: 4, 2.5, .5, 1e3)

@@ -6,11 +6,12 @@
 //   worker -> main: {type: 'ready'}  {type: 'error', message}  {type: 'result', id, json}
 'use strict';
 try { importScripts('faults.js'); } catch { /* it works without it */ }
-importScripts('s88engine.js?v=1214');
+const engineTag = self.location?.search || '';
+importScripts('s88engine.js' + engineTag);
 /** @type {S88EngineModule} */
 let m; // (set by init; a call waits on ready first)
 const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask?.(n) ? m._malloc(n) : 0); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
-const get = (/** @type {string} */ f) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r; });
+const get = (/** @type {string} */ f, /** @type {RequestInit} */ options = {}) => fetch(f, options).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r; });
 /** a bank's list and its file, which stays the browser's: read a piece at a time @param {string} name */
 const bank = async name => {
   const [json, blob] = await Promise.all([get(name + '.json').then(r => r.text()), get(name + '.wav').then(r => r.blob())]);
@@ -33,7 +34,7 @@ self.onmessage = async e => {
   const d = e.data || {};
   if (d.type === 'init') {
     ready = (async () => {
-      m = await self.S88Engine.of(d.program || await get('s88engine.wasm?v=1162').then(r => r.arrayBuffer()), { print() {}, printErr() {} });
+      m = await self.S88Engine.of(d.program || await get('s88engine.wasm' + engineTag, { cache: 'no-store' }).then(r => r.arrayBuffer()), { print() {}, printErr() {} });
       m._s88_init(d.rate || 48000, 128);
       pieces = self.S88Engine.pieces(m);
     })();

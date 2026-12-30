@@ -85,7 +85,7 @@ let reading = {
   where: "New York's Brill Building; Gold Star Studios in Los Angeles; Detroit",
   when: "1958 to about 1966",
   from: ["doo-wop", "rhythm and blues", "Brill Building pop"],
-  led_to: ["Motown's groups", "the Beatles' first records", "indie pop with echo"],
+  led_to: ["Detroit vocal groups", "the Beatles' first records", "indie pop with echo"],
   hear: ["Be My Baby, the Ronettes, 1963", "Will You Love Me Tomorrow, the Shirelles, 1960"],
   articles: ["Girl group", "Wall of Sound", "Doo-wop"],
   sure: "well",

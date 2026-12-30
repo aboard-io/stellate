@@ -353,7 +353,7 @@ end
 design.use
 ```
 
-Read [Tremolo](#spl:effects/tremolo/in), [Trance gate](#spl:effects/trance-gate/in) and [Autopan](#spl:effects/autopan/in).
+Open [Modlab](#spl:effects/modlab/in) and choose **Tremolo** or **Pan** for Part 1.
 
 ## Levels
 

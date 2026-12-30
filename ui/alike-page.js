@@ -41,7 +41,7 @@ function release(text) {
   waiting.clear();
 }
 function start() {
-  worker = new Worker('alike-worker.js');
+  worker = new Worker('alike-worker.js' + (W.S88Web?.engineTag || ''));
   worker.onmessage = ({ data }) => {
     const [ok, no] = waiting.get(data.id) || [];
     waiting.delete(data.id);
