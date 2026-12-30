@@ -21,16 +21,16 @@
   },
   "fit-worker.js": {
     "tag": "9",
-    "hash": "171bab0b2936fbfb",
+    "hash": "5759433430116922",
     "references": "05f643a992c52a76"
   },
   "s88fit.js": {
-    "tag": "5",
-    "hash": "ecfa5ef4d968fb32"
+    "tag": "6",
+    "hash": "644f6ddbe33becee"
   },
   "s88fit.wasm": {
-    "tag": "6",
-    "hash": "ed7ca0d641655236"
+    "tag": "7",
+    "hash": "2807d74f30d3acbd"
   },
   "sound-ahead.js": {
     "tag": "5",
