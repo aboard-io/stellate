@@ -59,6 +59,7 @@ for (const file of binaries) {
       delete index[key];
     };
     check('plugin.json',path.join(dir,p.kind==='effect'?'host':'','plugin.json'));
+    check('index.json',path.join(dir,'index.json'));
     check('bank.txt',path.join(dir,'bank.txt'));
     for (const name of fs.readdirSync(path.join(dir,'page'))) check(name,path.join(dir,'page',name));
   }

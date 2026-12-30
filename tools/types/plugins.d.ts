@@ -63,7 +63,7 @@ interface PlugSong {
   tables?:object[]; timing:Record<string,number>; meter:{num:number,den:number}; bpm:number; scale:string
 }
 interface PlugInsert {
-  type:string;cell?:number
+  type:string;cell?:number;slotId?:number
 
   mix:number;on:number;key:number;p:number[];labClock:number[];labRecall?:number
 }
@@ -136,7 +136,7 @@ type PlugWatch = (place:{master?:boolean,fx?:number,group?:number,t?:number,slot
 interface PlugOpenPage extends PlugPage {song:PlugSong;pick(i:number):Promise<void>}
 interface PlugWindow {
   S88Face:PlugFace;S88Plain:PlugPlain
-  S88L10n:{t:(key:string)=>string,missing:Map<string,string>};S88Errors:string[]
+  S88L10n:{t:(key:string,args?:Record<string,string>)=>string,missing:Map<string,string>};S88Errors:string[]
   S88PluginFiles:Record<string,string>
   S88SurfacePictures:{modelPic(o:object,p:object):HTMLElement|null;wavePic(t:object,c:string):HTMLElement}
   S88InstrumentKit:typeof import('../../kits/instrument-kit/spec.mjs')

@@ -280,7 +280,7 @@ which.onclick = () => {
   dialog.className='pl bank';
   dialog.setAttribute('aria-label',msg('plugin-presets'));
   search.type='search';
-  search.placeholder='Search sounds';
+  search.placeholder=msg('plugin-search');
   search.setAttribute('aria-label',search.placeholder);
   const list=h('div',{class:'sounds'});
   const fold=(/** @type {string} */ s)=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -301,7 +301,7 @@ which.onclick = () => {
   }
   search.oninput=show;
   search.onkeydown=e=>{if(e.key==='Enter') list.querySelector('button')?.click();};
-  dialog.append(h('div',{class:'find'},search,h('button',{type:'button',onclick:()=>dialog.close()},'Close')),list);
+  dialog.append(h('div',{class:'find'},search,h('button',{type:'button',onclick:()=>dialog.close()},msg('plugin-close'))),list);
   dialog.onclose=()=>{dialog.remove();which.focus();};
   doc.body.append(dialog);
   show();

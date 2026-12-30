@@ -2,7 +2,11 @@
 
 Each row is one host identity in AU, VST3
 and CLAP. The catalog owns the codes. Drone Lab and Loop Lab keep their codes. The catalog retires every other
-previous code, including the universal instrument. There are no aliases. One shell reads one content-deduplicated archive per format.
+previous code, including the universal instrument. There are no aliases. One shell reads one content-deduplicated archive per format. Scanning reads
+only the descriptors and preset names. Each product opens its bank once on
+first creation. Instances share reference-counted sample frames and wave data.
+Each Studio keeps its own loop metadata and usage stamps. Only a sound with
+a sample source opens the sample library, including hybrid presets.
 
 | Device | Factory content and editor |
 | --- | --- |
@@ -32,13 +36,22 @@ Keep the shell and bank out of app startup. Instrument panels measure
 Reserve the first eight addresses in instrument-kit order for tone, edge,
 source A, source B, front, tail, level and tune. Bind those roles to the
 current sound and keep their host IDs fixed. The next six addresses are cutoff, resonance, drive, filter envelope,
-decay and age. Model and Drums reserve another 101 addresses, one for each
-model destination. The editor shows only destinations mapped by the patch.
-For a kit the fixed strip edits the first pad. Four fixed-pitch racks
-use Pan in the last position. Sympathy takes the played initial oscillator
-at its audio inlet. The five autonomous West Distributor programs keep
-the original paper instrument alongside the SPL racks. Their strip has
-Fold, FM, two channel levels, two dial rates, Master and Spring. The next
+decay and age. Model reserves another 101 addresses for instrument
+destinations. Older physical operators use their own engine field names,
+filtered by the model number. Model includes built instruments, physical
+networks, hand percussion and tuned model drums. Drum kits stay together.
+The browser keeps the app's family and kind for every sound, including
+nature sounds and effects.
+
+On a kit the fourth position controls Accent across all pads. The other
+positions edit the first pad. More has the kit accent and level, fine tune
+and decay for each present pad up to 16. FM exposes operator level and
+feedback, or the FM6 macros. Voice has vowel and vocal controls. Cubic
+starts with X, Y and Z. Rack uses the machine panel's assigned controls,
+filling available slots with the app's assignment command. Sympathy feeds
+its insert from a played oscillator. The five quadraphonic West Distributor
+patches from the app retain their speaker matrices and cords. Their strip
+has Fold, FM, two channel levels, two dial rates, Master and Spring. The next
 six addresses cover the other two levels and rates, sine and mute.
 Host values for the
 eight roles are percentages. The destination tables in each bank row
@@ -49,7 +62,10 @@ tempo and beat position from transport. Eight room scores use tabletop
 inserts. The ninth uses Machine Builder's Lullaby gear train and treats
 transport play as the crank. The two controls are level and cloth, or
 level and felt on the gear train. A note port sends mechanical strikes,
-with release at the following block boundary.
+with a 10 ms gate. Retrigger and transport stop close notes early. Stop and
+reset callbacks have no event output, so pending releases go to the next
+writable queue. Live tabletop jumps use the engine's paced simulation.
+Offline rendering resolves the complete position before generating audio.
 
 ## Routing decisions
 
@@ -59,10 +75,17 @@ same branch and latency. Keep cells and joins in state. Reserve nine
 addresses for each of 15 slots. Mix and On work across Labs. The next
 six follow the first six parameter positions in the Lab. The last one
 maps position nine, which keeps Beat Lab Freeze available to a host.
-That gives 135 addresses regardless of the topology. The grid retains
-other controls and timing data in its state. The 310 factory choices
-come from ten Lab banks, each a starting point for a new graph.
-A slot keeps its addresses when its effect changes. Use the engine's own
+Keep these 135 addresses in order. Append 42 addresses per slot for the
+41 remaining Loop controls and Fuzz Return, for 765 in total. Loop therefore
+supports all four decks on every branch. Keep the engine ranges and choices
+at the host boundary. Each insert saves a zero-based slotId independent of
+its cell and list position. Older documents start with list positions.
+Processors follow those IDs on reorder. A Loop palette leaves the deck
+transport, recording and length intact. Deck audio lasts for the session.
+The 310 single Lab palettes also supply three serial chains. Verb spaces
+and the Fuzz return are prepared before entering the render callback.
+Enabled Labs contribute their declared tails along the longest path.
+A playing Loop or frozen Lab can hold indefinitely. Use the engine's own
 routing and delay compensation. See [set exchange](PLUGIN-SETS.md) for the offline checks.
 
 ## Rendering and verification

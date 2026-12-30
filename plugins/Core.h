@@ -308,14 +308,16 @@ struct Product {
     bool keyed = false;
     int width = 980, height = 640, root = 48;
     std::vector<Knob> knobs;
+    std::array<std::map<int,Knob>,s88::INS_COUNT> effects;
+    std::vector<bool> loop;
     std::vector<std::vector<std::string>> labels;
     std::vector<std::string> presets;
     std::vector<std::pair<const char *, size_t>> bank; // (a line of the bank each)
     std::vector<std::vector<float>> stands; // (and where each parameter stands in it: the end of the line)
 
     std::string bankText, uid, version;
-    explicit Product(const std::string &prefix = {}) {
-        const auto j = Json::parse(resource((prefix + "plugin.json").c_str()));
+    explicit Product(const std::string &prefix = {}, bool index=false) {
+        const auto j = Json::parse(resource((prefix + (index?"index.json":"plugin.json")).c_str()));
         uid = "com.stellate.vst." + j["id"].str();
         version = j["version"].str();
         id = j["id"].str();
@@ -327,7 +329,7 @@ struct Product {
         width = j["size"][0].integer(width);
         height = j["size"][1].integer(height);
         root = j["root"].integer(root);
-        for (const auto &p : j["params"].items()) {
+        auto parse=[&](const Json &p) {
             Knob k;
             const auto word = [&](const char *q) { return std::string(p[q].str().c_str()); };
             k.id = word("id");
@@ -356,8 +358,12 @@ struct Product {
                 k.moves[0].t = knobs[choices].moves[0].t;
             }
             k.steps = p.has("between") ? 0 : k.names.size() > 0 ? k.names.size() : p["steps"].integer(0);
-            knobs.push_back(std::move(k));
-        }
+            return k;
+        };
+        for(auto &p:j["params"].items()) knobs.push_back(parse(p));
+        auto &sheets=j.has("effects")?j["effects"]:j["sheet"]["effects"];
+        for(auto &[type,sheet]:sheets.members())
+            for(auto &p:sheet.items()) effects[s88::insertTypeIndex(type)].emplace(p["slot"].integer(),parse(p));
         for (const auto &row : j["labels"].items()) {
             auto &names=labels.emplace_back();
             for (const auto &n:row.items()) names.emplace_back(n.str());
@@ -365,6 +371,7 @@ struct Product {
         for (const auto &n : j["presets"].items())
             presets.push_back(std::string(n.str().c_str()));
 
+        if (index) return;
         bankText = resource((prefix + "bank.txt").c_str());
         auto d = bankText.data();
         auto size = bankText.size();
@@ -376,6 +383,7 @@ struct Product {
         }
         for (const auto &b : bank) {
             const std::string_view line(b.first, b.second);
+            if(insert=="GRID") loop.push_back(line.find("\"type\":\"LOOPLAB\"")!=line.npos);
             const size_t from = line.rfind("\"p\":") + 4, to = line.rfind(']') + 1;
             stands.emplace_back(knobs.size(), 0.f);
             const Json p = Json::parse(std::string(line.substr(from, to - from)));
@@ -429,17 +437,6 @@ class Core {
         } else if (is.effect()) lab = std::make_unique<Lab>(is);
         else
             studio = std::make_unique<s88::Studio>();
-        if (is.kind == "track") {
-            for (const auto voice : {"soprano", "mezzo-soprano", "contralto", "tenor", "baritone", "bass"}) {
-                const auto card = resource(((is.id + "/cards__singer-") + voice + ".bin").c_str());
-                studio->loadSinger(reinterpret_cast<const uint8_t *>(card.data()), card.size());
-            }
-            // Factory samples and wave tables belong to the bundle, never to a project.
-            const auto samples = resource((is.id + "/samples.wav").c_str());
-            studio->loadLibrary(resource((is.id + "/samples.json").c_str()), reinterpret_cast<const uint8_t *>(samples.data()), samples.size());
-            const auto tables = resource((is.id + "/tables.wav").c_str());
-            studio->loadTables(resource((is.id + "/tables.json").c_str()), reinterpret_cast<const uint8_t *>(tables.data()), tables.size());
-        }
         if (is.id=="rack") {
             distributor=std::make_unique<s88::WestDistributor>();
             for (size_t k=0;k<is.knobs.size();++k) westKeys.emplace_back(-1);
@@ -491,10 +488,11 @@ class Core {
             return;
         }
         if (distributor) distributor->prepare(rate);
+        studio->engine().live(is.id=="clockwork" && !offline);
         studio->prepare(rate, room);
         if (is.poly())
             studio->command({s88::Command::Mpe, 15, 0, 48, 2});
-        if (is.kind == "drums")
+        if (is.id == "drums")
             studio->engine().hardAccent.store(
                 112); // (a hard note is an accent, as in other drum plug-ins: how much, the ACCENT knob says)
         studio->idle();
@@ -506,6 +504,7 @@ class Core {
     void acknowledgePreset() { presetChanged = false; }
     void setOffline(bool on) {
         offline = on;
+        if (studio && is.id=="clockwork") studio->engine().live(!on);
     }
     /** silent from the next block on, and nothing left of what came before (any thread) */
     void reset() {
@@ -532,7 +531,7 @@ class Core {
             bool palette = lab && !lab->song.isNull();
             take(j["song"], j["doc"], j["map"]);
             for (size_t k = 0; k < params.size(); ++k) {
-                if (palette && lab->keep(k)) continue;
+                if (palette && lab->keep(k,i)) continue;
                 const float v = is.stands[size_t(i)][k];
                 // Presets replace the whole bank of values. Only the rescan
                 // goes back to the host, never an automation write per knob.
@@ -570,6 +569,7 @@ class Core {
                 for(size_t k=0;k<params.size();++k) stand(k,std::max(0.f,where(r,k)));
                 lab->publish(params);
                 ++changes;
+                presetChanged=true;
                 return true;
             }
             for (const auto &edit : edits.items()) {
@@ -584,7 +584,9 @@ class Core {
             return false;
         if (!song.empty()) {
             if (map.isObject()) learn(map);
-            studio->setSong(filled(Json::parse(song)));
+            auto replacement=filled(Json::parse(song));
+            resourcesFor(replacement);
+            studio->setSong(replacement);
             Reader read{studio->song(), {}};
             for (size_t k = 0; k < params.size(); ++k)
                 check(read, k);
@@ -807,6 +809,7 @@ class Core {
     s88::TapBank *taps() { return lab ? &lab->taps : studio ? &studio->engine().taps() : nullptr; }
     uint32_t tailSamples() const {
         if (lab && lab->infinite) return INT32_MAX;
+        if(lab && lab->grid()) return uint32_t(lab->seconds.load()*getSampleRate());
         return uint32_t((lab ? is.tail : getTailLengthSeconds())*getSampleRate());
     }
 
@@ -828,7 +831,63 @@ class Core {
     std::unique_ptr<s88::WestDistributor> distributor;
     std::atomic<bool> onPaper{false};
     std::deque<std::atomic<int>> westKeys;
+    // Only the producer opens resources. Bank copies have private loop edits
+    // and usage stamps, but share const Frames, raw waves and mip levels.
+    std::shared_ptr<const s88::Bank> samples, tables;
+    bool singers=false;
+    std::shared_ptr<const s88::Bank> library(bool waves) {
+        static std::mutex mutex;
+        static std::weak_ptr<const s88::Bank> cache[2];
+        std::lock_guard lock(mutex);
+        if (auto bank=cache[waves].lock()) return bank;
+        auto bank=std::make_shared<s88::Bank>();
+        const auto prefix=is.id+(waves?"/tables":"/samples");
+        const auto wav=resource((prefix+".wav").c_str());
+        const auto meta=resource((prefix+".json").c_str());
+        auto data=reinterpret_cast<const uint8_t*>(wav.data());
+        if(waves) bank->loadTables(meta,data,wav.size());
+        else bank->loadLibrary(meta,data,wav.size());
+        cache[waves]=bank;
+        return bank;
+    }
+    void resourcesFor(const Json &song) {
+        if(is.kind!="track") return;
+        bool pcm=false, waves=false, singer=false;
+        auto inspect=[&](const Json &patch) {
+            pcm |= patch["sampler"].isObject();
+            for(auto &op:patch["ops"].items()) {
+                const auto &type=op["type"].str();
+                singer |= type=="VOICE" && op["engine"].integer()==6;
+                pcm |= (type=="ADD" || type=="FORMANT") && !op["sample"].str().empty();
+                pcm |= type=="SAMPLE" || type=="SPLICE" || type=="SPECTRA";
+                waves |= type=="TABLE" || type=="VECTOR" || type=="NET";
+            }
+        };
+        for(auto &track:song["tracks"].items()) {
+            inspect(track["patch"]);
+            for(auto &pad:track["kit"].items()) inspect(pad);
+        }
+        if(singer && !singers) {
+            for(const auto voice:{"soprano","mezzo-soprano","contralto","tenor","baritone","bass"}) {
+                auto card=resource((is.id+"/cards__singer-"+voice+".bin").c_str());
+                studio->loadSinger(reinterpret_cast<const uint8_t*>(card.data()),card.size());
+            }
+            singers=true;
+        }
+        auto &bank=studio->bankForRestore();
+        if(pcm && !samples) {
+            samples=library(false);
+            auto rom=bank.tables;
+            bank=*samples;
+            bank.tables=rom;
+        }
+        if(waves && !tables && is.id!="clockwork") {
+            tables=library(true);
+            bank.tables=std::make_shared<const s88::TableRom>(*tables->tables);
+        }
+    }
     void openTrack(const Json &song) {
+        resourcesFor(song);
         if (distributor) {
             const auto &state=song["distributor"];
             if (state.isObject()) {
@@ -893,7 +952,7 @@ class Core {
             proc.moved[k].point.store({++proc.clock,x});
 
         }
-        const Knob &is() const { return proc.is.knobs[k]; }
+        const Knob &is() const { return proc.lab?proc.lab->display(k):proc.is.knobs[k]; }
         /** a small display asks for a short name */
         std::string getName(int most) const {
             return is().name.length() <= most                  ? is().name
@@ -934,7 +993,7 @@ class Core {
     void aim(int i, uint32_t when) {
 
         for (size_t k = 0; k < params.size() && int32_t(when - loadedAt.load()) > 0; ++k) {
-            if (lab && lab->keep(k)) continue;
+            if (lab && lab->keep(k,i)) continue;
             if (!since(k, when))
                 set(k, is.stands[size_t(i)][k]);
             if (since(k, when))
@@ -942,7 +1001,7 @@ class Core {
         }
     }
     bool isDrumTrack() const {
-        return is.kind == "drums" || (is.kind == "track" && studio->song()["tracks"][0]["mode"].integer() == 3);
+        return is.id == "drums" || (is.kind == "track" && studio->song()["tracks"][0]["mode"].integer() == 3);
     }
     /** the notes let go that the queue had no room for (with mu) */
     void lift() {
@@ -1016,6 +1075,7 @@ class Core {
     }
     /** where the song has a knob, or -1 */
     float where(Reader &r, size_t k) const {
+        if(lab && lab->grid()) return lab->standing(r.song,k);
         const Move &m = moves(k)[0];
         const Json &in = r.in(m), *v = find(in, m.sub.isArray() ? m.sub : m.path);
         return v == nullptr && m.rest.isNull() ? -1.f
@@ -1237,7 +1297,7 @@ class Core {
             if (nothing) return;
             if (clean.exchange(false)) {
                 if (lab->grid()) {
-                    for (auto &p:lab->active) if(p) {p->reset(); p->atOnce();}
+                    lab->reset();
                 } else {lab->proc->reset(); lab->proc->atOnce();}
                 lab->next=0;
                 wet=-1;
@@ -1246,7 +1306,7 @@ class Core {
             auto &slot = lab->read(params);
             const int delay = lab->grid()?lab->latency():s88::insertLatency(slot,*lab->context,getSampleRate());
             report(delay);
-            bool mute = bypassed || ((!lab->grid() || lab->selected>=0 || lab->slots[lab->front].graph->row().size()==1) && (!slot.on || slot.mix==0));
+            bool mute = bypassed || ((!lab->grid() || lab->single() || lab->graph().row().size()==1) && (!slot.on || slot.mix==0));
             if (wet<0) wet = mute ? 0 : 1;
             s88::Clock clk;
             clk.sr=getSampleRate();

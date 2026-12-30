@@ -91,6 +91,7 @@ target_compile_options(set-check PRIVATE -ffp-contract=off)
 
 # The former universal processor's smoke test now opens every catalog class.
 if(NOT products)
+  add_test(NAME plugin_review COMMAND "${S88_NODE}" "${CMAKE_SOURCE_DIR}/plugins/review-check.mjs" "${S88_PLUGIN_BAKED}")
   add_test(NAME clap_stellate COMMAND "${S88_NODE}" "${CMAKE_SOURCE_DIR}/plugins/twelve-check.mjs"
     "${S88_PLUGIN_BAKED}" "$<TARGET_FILE:clap-check>" "$<TARGET_FILE:Stellate_CLAP>")
 endif()

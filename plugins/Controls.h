@@ -9,6 +9,11 @@ Destination patchControl(s88::Song &song, const Json &doc, const Json &path) {
     const Json &p = bound.isArray() ? bound : path;
     if (!song.nTracks || p[0].str()!="tracks" || p[1].integer(-1)!=0) return {};
     auto &track=song.tracks[0];
+    if(p[2].str()=="inserts" && p[3].integer(-1)==0 && p[4].str()=="p" && track.inserts.has(0)) {
+        const int at=p[5].integer(-1);
+        if(at>=4 && at<16) return [&x=track.inserts[0],at](float v){x.p[at]=v;};
+        return {};
+    }
     const bool kit=p[2].str()=="kit";
     const int pad=kit?p[3].integer(-1):-1;
     if (kit && (pad<0 || pad>=int(track.kit.size()))) return {};
@@ -24,6 +29,7 @@ Destination patchControl(s88::Song &song, const Json &doc, const Json &path) {
         auto &filter=key=="filter"?patch.filter:patch.filter2;
         return [&patch,&filter](float v){filter=int(v>=.5f); ++patch.turns;};
     }
+    if (key=="accent") return [&patch](float v){patch.accent=v; ++patch.turns;};
     if (key=="crush") return [&patch](float v){patch.crush=v; ++patch.turns;};
     if (key=="ops") {
         const int i=p[at+1].integer(-1);

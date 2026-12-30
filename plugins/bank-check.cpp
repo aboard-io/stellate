@@ -1,6 +1,7 @@
 // A host without a run loop. Compare both the loaded and the reopened
 // component with a separately linked workstation engine, sample for sample.
 #include "Studio.h"
+#include "ChainCheck.h"
 #include "Master.h"
 #include "WestDistributor.h"
 #include <clap/clap.h>
@@ -127,20 +128,13 @@ int main(int argc,char **argv) {
         snprintf(key,sizeof key,"%s/%08zu",id.c_str(),count);
         CHECK(bank->from_location(original,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,key));
         reopen(original,copy);
-        std::unique_ptr<InsertProc> effect;
+        std::unique_ptr<ChainCheck> effect;
         std::unique_ptr<WestDistributor> west;
-        InsertSlot slot;
         int delay=0;
         if(fx) {
             start(original,hz,n);start(copy,hz,n);
-            insertSlotFromJson(song["tracks"][0]["inserts"][0],slot);
-            delay=insertLatency(slot,*context,hz);
-            effect=std::make_unique<InsertProc>();
-            effect->prepare(hz,true,true,true);
-            effect->provisionPack(slot.type);
-            effect->provisionMicro(slot,*context);
-            effect->provisionSteps(slot);
-            effect->atOnce();
+            effect=std::make_unique<ChainCheck>(song["tracks"][0]["inserts"],*context,hz);
+            delay=effect->delay;
         } else if(song.has("distributor")) {
             const auto &prior=old["presets"][legacy++]["line"];
             CHECK(prior["song"].dump()==song["distributor"].dump());
@@ -201,7 +195,7 @@ int main(int argc,char **argv) {
                 float work[1024];
                 Clock clk{4.*transport.song_pos_beats/CLAP_BEATTIME_FACTOR,8./hz,120,double(hz),true};
                 clk.grid.bar=16;
-                effect->routed(work,delay,slot,expected.l,expected.r,n,clk,1,nullptr,nullptr);
+                effect->process(work,expected.l,expected.r,n,clk,nullptr);
             } else if(west) {
                 if(!t) {west->setPower(true);west->noteNow(note,100/127.f);}
                 west->process(expected.l,expected.r,n);

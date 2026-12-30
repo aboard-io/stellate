@@ -167,6 +167,8 @@ const instruments=Reflect.get(root,'S88InstrumentKit');
 function family(tr) {
   if(tr.mode===3) return 'drums';
   const patch=tr.patch;
+  if(['PIANO','PHYS','GUITAR','PLUCK','HAND','STRUCK','WIND','BRASS','BUILT','NET'].includes(patch.ops?.[0]?.type||'') ||
+     ['taiko','melodic-tom','kettle-drum','gm-kit'].includes(patch.instrument?.id||'')) return 'model';
   if(patch.instrument) return patch.instrument.family;
   const id=instruments && instruments.instrumentId(patch);
   if(id && instruments.instrumentRegistry[id]) return instruments.instrumentRegistry[id].family;
@@ -397,7 +399,8 @@ function plan(source,opts) {
           }));
         }
       }
-      for (const [key,id,k,table,scale] of part[3]) {
+      for (const [key,id,k,defaultTable,scale] of part[3]) {
+        let table=defaultTable;
         if(key.startsWith('main.')) {
           const move=map[key]?.[0];
           if(!move) continue;
@@ -425,6 +428,11 @@ function plan(source,opts) {
         } else if (x) {
           const cell=strip.inserts?.[Number(key.match(/^(\d+)\./)?.[1]||0)];
           if(!cell) continue;
+          if(k>=0 && cell.type==='LOOPLAB') {
+            const deck=parts.LOOPLAB?.[3].find(q=>q[2]===k);
+            if(!deck) continue;
+            table=deck[3];
+          } else if(k>=6 && k!==8 && !(cell.type==='FUZZLAB'&&k===157)) continue;
           value=Number(k>=0 ? cell.p?.[k]:cell[key.replace(/^\d+\./,'')]);
         }
         else value=Number(key==='decay'?track.decay:track.patch?.[key==='cutoff'?'cut':key==='env'?'fenv':key]);

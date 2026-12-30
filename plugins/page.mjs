@@ -98,6 +98,8 @@ function compactLab(out, id, about) {
     delete q.sets[0].t;
   });
   const {sheet, ...native} = data;
+  if (sheet.effects) native.effects=Object.fromEntries(Object.entries(sheet.effects).map(([type,qs])=>
+    [type,qs.filter((/** @type {PlugParam} */ q)=>type==='LOOPLAB'||Number(q.slot)<6||q.slot===8||(type==='FUZZLAB'&&q.slot===157))]));
   const dir=path.join(out,id,'host'), file=path.join(dir,'plugin.json'), text=JSON.stringify(native);
   fs.mkdirSync(dir,{recursive:true});
   if (!fs.existsSync(file) || fs.readFileSync(file,'utf8')!==text) fs.writeFileSync(file,text);

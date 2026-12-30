@@ -30,7 +30,7 @@ const cubes=JSON.parse(fs.readFileSync(folder+'/sampler/page/tables.json','utf8'
 /** @type {Record<string,PlugParam[]>} */
 const sheets=JSON.parse(fs.readFileSync(folder+'/effects-grid/plugin.json','utf8')).sheet.effects;
 const macros=Object.fromEntries(Object.entries(sheets).map(([type,qs])=>[type,
-  Object.fromEntries(qs.filter(q=>q.slot!=null && (q.slot<6 || q.slot===8))
+  Object.fromEntries(qs.filter(q=>q.slot!=null && (type==='LOOPLAB' || q.slot<6 || q.slot===8 || (type==='FUZZLAB'&&q.slot===157)))
     .map(q=>[q.key?.replace(/^control\./,''),'p'+q.slot]))]));
 const bank={macros,count:samples.length,samples:[...new Set(samples.flatMap(s=>[s.name,s.group || s.name]))],tables:cubes.map(t=>t.name)};
 console.log('globalThis.S88PluginBank = '+JSON.stringify(bank)+';');
