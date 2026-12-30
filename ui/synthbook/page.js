@@ -104,7 +104,8 @@ const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
 // ------------------------------------------------------------------------------------------------- a record
 const section = (name, inner, more = '') => `<section class="bk-part ${more}"><h2>${esc(msg('synthbook-part-' + name))}</h2>${inner}</section>`;
 const nameOfKey = k => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][k % 12] + (Math.floor(k / 12) - 1);
-const opLabel = to => to.slice(3).split('.').pop().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+/** @param {string} to */
+const opLabel = to => (to.slice(3).split('.').pop() ?? '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 function relativesHtml(record, index) {
   return '<ul class="bk-kin">' + record.relatives.map(({ to, why }) => {
     const there = index.records.find(r => r.id === to || r.sounds.includes(to)), item = !there && itemOf(to);

@@ -7,7 +7,6 @@ import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { hashOf, heard, secondsOf, strokesOf } from '../import_midi.mjs';
 
@@ -16,21 +15,32 @@ const SCORES_DIR = path.join(ROOT, 'ui/spl/scores');
 const INDEX_PATH = path.join(SCORES_DIR, 'index.json');
 const REP_PATH = path.join(ROOT, 'tools/repertoire.json');
 
+/**
+ * @typedef {{bar: number, bpm: number, to: string}} Point
+ * @typedef {{bpm: number, sections: {bars: number, repeat?: number}[], tempo?: Point[]}} Song
+ * @typedef {{tempoMap(song: Song): {at(step: number): number}}} Clock
+ * @typedef {(tempo: Point[]) => {ms: number, step: number}} Drift
+ */
+
+/** @param {number} s */
 const clock = s => Math.floor(Math.round(s) / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
+/** @param {unknown} v @returns {string} */
 const spaced = v => Array.isArray(v) ? '[' + v.map(spaced).join(', ') + ']'
   : v && typeof v === 'object' ? '{' + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ': ' + spaced(x)).join(', ') + '}'
   : JSON.stringify(v);
 
 // Read the source edition even on --check. Never fit an already fitted lane.
 const BASE = 'dcf3d87b7';
+/** @param {Point} p */
 const cell = p => Math.round(16 * p.bar);
+/** @param {string} id */
 function originalLane(id) {
   const file = 'ui/spl/scores/' + id + '.spl';
   const src = execFileSync('git', ['show', BASE + ':' + file], { cwd: ROOT, encoding: 'utf8', maxBuffer: 8e6 });
   const lane = src.match(/\btempo:\s*\[([^\]]*)\]/)?.[1];
   assert.ok(lane, id + ': missing original tempo');
   const points = Array.from(lane.matchAll(/\{bar: ([\d.]+), bpm: ([\d.]+), to: "HOLD"\}/g),
-    ([, bar, bpm]) => ({ bar: +bar, bpm: +bpm, to: 'HOLD' }));
+    ([, bar, bpm]) => ({ bar: Number(bar), bpm: Number(bpm), to: 'HOLD' }));
   assert.equal(points.length, lane.split('bar:').length - 1, id);
   assert.ok(points.length, id);
   return points;
@@ -38,6 +48,7 @@ function originalLane(id) {
 
 // Compare the whole clock, including drift carried forward from earlier runs.
 // Check written positions too, since the player rounds them to sixteenths.
+/** @param {Clock} M @param {Song} song @param {Point[]} source @returns {Drift} */
 export function clockError(M, song, source) {
   const cells = song.sections.reduce((n, s) => n + s.bars * (s.repeat || 1) * 16, 0);
   const steps = Array.from({ length: cells + 1 }, (_, i) => i).concat(source.map(p => 16 * p.bar));
@@ -50,7 +61,7 @@ export function clockError(M, song, source) {
     for (const { s, before } of clocks) {
       const after = M.tempoMap({ ...s, tempo });
       steps.forEach((x, i) => {
-        const delta = 1000 * (after.at(x) - before[i]);
+        const delta = 1000 * (after.at(x) - (before[i] ?? NaN));
         if (Math.abs(delta) > Math.abs(ms)) { ms = delta; step = x; }
       });
     }
@@ -58,17 +69,21 @@ export function clockError(M, song, source) {
   };
 }
 
+/** @param {Point[]} points @param {Drift} error */
 export function smoothTempoPoints(points, error) {
   // Reserve both sides of any pronounced change, including a small
   // approach with a large rebound. Also protect the outer edges of plateaus.
+  /** @type {Set<number>} */
   const blocked = new Set();
   const edges = points.slice(1).map((b, i) => {
-    const a = points[i], span = cell(b) - cell(a);
+    const a = points[i];
+    if (!a) throw Error('Missing tempo point');
+    const span = cell(b) - cell(a);
     if (Math.max(a.bpm, b.bpm) > 1.12 * Math.min(a.bpm, b.bpm)) {
       blocked.add(i);
       for (const dir of [-1, 1]) {
         let j = i + dir;
-        while (points[j] && points[j + 1] && points[j].bpm === points[j + 1].bpm) j += dir;
+        while (points[j] && points[j]?.bpm === points[j + 1]?.bpm) j += dir;
         blocked.add(j);
       }
     }
@@ -76,20 +91,31 @@ export function smoothTempoPoints(points, error) {
   });
   // Decide a repeated transition once. Only combine adjacent steps which
   // always occur together, so a different lead-in cannot change a reprise.
+  /** @type {Map<string, [number, ...number[]]>} */
   const occurrences = new Map();
   edges.forEach(({ key }, i) => {
-    if (!occurrences.has(key)) occurrences.set(key, []);
-    occurrences.get(key).push(i);
+    const starts = occurrences.get(key);
+    if (starts) starts.push(i);
+    else occurrences.set(key, [i]);
   });
-  const curves = new Map(), removed = new Set();
-  const lane = () => points.flatMap((p, i) => removed.has(i) ? [] : [curves.has(i) ? { ...p, to: curves.get(i) } : p]);
+  /** @type {Map<number, string>} */
+  const curves = new Map();
+  /** @type {Set<number>} */
+  const removed = new Set();
+  const lane = () => points.flatMap((p, i) => {
+    if (removed.has(i)) return [];
+    const to = curves.get(i);
+    return [to === undefined ? p : { ...p, to }];
+  });
   for (const starts of occurrences.values()) {
-    const first = starts[0], dir = edges[first].dir;
+    const first = starts[0], dir = edges[first]?.dir;
     if (!dir || starts.some(i => blocked.has(i) || removed.has(i))) continue;
     let n = 1;
-    while (edges[first + n]?.dir === dir) {
-      const key = edges[first + n].key;
-      if (occurrences.get(key).length !== starts.length ||
+    for (;;) {
+      const edge = edges[first + n];
+      if (edge?.dir !== dir) break;
+      const key = edge.key;
+      if (occurrences.get(key)?.length !== starts.length ||
           starts.some(i => blocked.has(i + n) || edges[i + n]?.key !== key)) break;
       n++;
     }
@@ -115,6 +141,7 @@ export function smoothTempoPoints(points, error) {
   return lane();
 }
 
+/** @param {Point[]} pts */
 function formatTempoField(pts) {
   const items = pts.map(p => `{bar: ${p.bar}, bpm: ${p.bpm}, to: ${JSON.stringify(p.to)}}`);
   const single = '  tempo: [' + items.join(', ') + '],';
@@ -129,6 +156,7 @@ function formatTempoField(pts) {
   return '  tempo: [\n' + lines.map(l => '    ' + l + ',\n').join('') + '  ],';
 }
 
+/** @param {string} source @param {string} formatted */
 function replaceTempoBlock(source, formatted) {
   const re = /(?:^  |(?<=, ))tempo:\s*\[[\s\S]*?\],/m;
   if (!re.test(source)) throw new Error('Could not locate tempo block in data');
@@ -140,12 +168,25 @@ async function main() {
   const check = argv.includes('--check');
   const only = new Set(argv.filter(a => !a.startsWith('--')));
 
-  const H = createRequire(import.meta.url)('../../tests/headless.js').boot();
+  const { boot } = await import('../../tests/headless.js');
+  const H = boot();
   await H.ready;
-  const { S88: M, S88App: A, S88C: C, S88Doc: Doc, S88Schema: S, S88Spl: Spl } = globalThis.window;
+  /**
+   * @type {Window & Partial<{
+   *   S88: Clock & {song: Song}, S88App: {splHost: object},
+   *   S88C: {exec(id: string, args: object, options: {confirmed: boolean}): Promise<unknown>},
+   *   S88Doc: {begin(): void, end(): void}, S88Schema: {validate(song: Song): string[]},
+   *   S88Spl: {run(src: string, host: object): Promise<{ok: boolean, line?: number, error?: string}>}
+   * }>}
+   */
+  const host = globalThis.window;
+  const { S88: M, S88App: A, S88C: C, S88Doc: Doc, S88Schema: S, S88Spl: Spl } = host;
+  if (!M || !A || !C || !Doc || !S || !Spl) throw Error('Incomplete headless score host');
 
+  /** @type {{id: string, events: {seconds: number}}[]} */
   const rep = JSON.parse(fs.readFileSync(REP_PATH, 'utf8'));
   const repById = new Map(rep.map(e => [e.id, e]));
+  /** @type {{id: string, length: string}[]} */
   const index = JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8'));
   const idxById = new Map(index.map(e => [e.id, e]));
 
@@ -168,6 +209,7 @@ async function main() {
     try { res = await Spl.run(src, A.splHost); } finally { Doc.end(); }
     assert.ok(res.ok, `${id} line ${res.line}: ${res.error}`);
 
+    /** @type {Song} */
     const song = M.song;
     assert.deepEqual(S.validate(song), [], id);
     const beforePts = originalLane(id);
@@ -199,6 +241,7 @@ async function main() {
       try { res2 = await Spl.run(nextSrc, A.splHost); } finally { Doc.end(); }
       assert.ok(res2.ok, `${id} smoothed line ${res2.line}: ${res2.error}`);
 
+      /** @type {Song} */
       const song2 = M.song;
       const bad = S.validate(song2);
       assert.equal(bad.length, 0, `${id} schema errors: ${bad[0]}`);
@@ -213,6 +256,7 @@ async function main() {
       if (check) stale.push(`${id}: expected ${secs} seconds (${clock(secs)})`);
       else {
         repEntry.events.seconds = secs;
+        if (!idxEntry) throw Error(id + ': missing score index entry');
         idxEntry.length = clock(secs);
         metaUpdated++;
       }

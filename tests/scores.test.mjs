@@ -59,11 +59,13 @@ for (const e of [...list, ...editions]) {
     if (part.level != null) assert.equal(track.level, part.level, e.id + ' ' + part.name);
     if (part.wordsFrom != null) {
       assert.equal(track.wordsFrom, part.wordsFrom, e.id);
-      assert.ok(song.tracks[part.wordsFrom].patterns.some(p => p.notes.some(n => n.w)), e.id);
+      /** @type {{notes: {w?: string}[]}[]} */
+      const patterns = song.tracks[part.wordsFrom].patterns;
+      assert.ok(patterns.some(p => p.notes.some(n => n.w)), e.id);
     }
     if (part.vowel) {
       assert.equal(track.vowel, part.vowel, e.id);
-      assert.ok(index.find(x => x.id === e.id).credit.includes(e.vocalCredit), e.id);
+      assert.ok(index.find(/** @param {{id: string}} x */ x => x.id === e.id).credit.includes(e.vocalCredit), e.id);
     }
   }
   assert.equal(song.name, e.name); assert.equal(song.tracks.length, e.parts.length, e.id + ': tracks'); assert(song.tracks.length <= 8);

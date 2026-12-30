@@ -45,11 +45,14 @@ for (const p of window.S88SynthbookLab.PAGES) assert(sounds.has('page:' + p.id),
 // never start or silence the next preview.
 {
   let created = 0, active = '', ended = 0;
-  const timers = [], host = {
+  /** @type {(() => void)[]} */
+  const timers = [];
+  const host = {
     S88SynthbookPlay: Play, S88Web: { engine: true }, AudioContext: true,
     S88Audition: { player() {
       ++created;
       return {
+        /** @param {string} id */
         play(id) { active = id; return true; },
         stop() { active = ''; },
         end() { ++ended; }
@@ -57,14 +60,22 @@ for (const p of window.S88SynthbookLab.PAGES) assert(sounds.has('page:' + p.id),
     } }
   };
   vm.runInNewContext(readFileSync(new URL('../ui/synthbook/desk.js', import.meta.url), 'utf8'),
-    { window: host, setTimeout: fn => timers.push(fn) });
-  const desk = host.S88SynthbookDesk;
+    { window: host, setTimeout: /** @param {() => void} fn */ fn => timers.push(fn) });
+  /** @type {typeof host & {S88SynthbookDesk?: {preview(id: string): Promise<unknown>, end(): void}}} */
+  const loaded = host;
+  const desk = loaded.S88SynthbookDesk;
+  if (!desk) throw Error('Desk did not load');
+  function fire() {
+    const callback = timers.shift();
+    if (!callback) throw Error('Missing preview timeout');
+    callback();
+  }
   await desk.preview('op:PHYS.CONGA');
   await desk.preview('op:PHYS.BAYAN');
   assert.equal(created, 1);
-  timers.shift()();
+  fire();
   assert.equal(active, 'book:op:PHYS.BAYAN');
-  timers.shift()();
+  fire();
   assert.equal(active, '');
   const pending = desk.preview('op:PHYS.BELL');
   desk.end();

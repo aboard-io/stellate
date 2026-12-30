@@ -44,7 +44,7 @@ test('twelve unbent songs, two seconds of stereo each',async()=>{
     const e=await engine(song);
     e.call('transport',{mode:'SONG'}); e.call('play');
     const {l,r}=e.stereo(2); assert(rms(l)>1e-6 && rms(r)>1e-6,name);
-    let peak=0; for(let i=0;i<l.length;i++) peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]));
+    let peak=0; for(let i=0;i<l.length;i++) peak=Math.max(peak,Math.abs(l[i] ?? NaN),Math.abs(r[i] ?? NaN));
     assert(peak<=1.0,`${name} clipped: peak=${peak}`);
     assert.equal(createHash('sha256').update(l).update(r).digest('hex'),hash,name);
   }

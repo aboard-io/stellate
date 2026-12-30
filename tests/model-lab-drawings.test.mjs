@@ -341,6 +341,7 @@ test('grips describe the section and leave clamped edits alone', () => {
 function dock(U) {
   const src = readFileSync('ui/daw-devices.js', 'utf8');
   const { h, icon } = window.S88Plain;
+  /** @param {string} k @param {string} name @param {() => void} go @param {Record<string, string>} [more] */
   const button = (k, name, go, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, onclick: go, ...more }, name);
   return Function('W', 'M', 'S', 'U', 'TR', 'msg', 'paint', 'g', 'h', 'icon', 'button',
     src.slice(src.indexOf('const labViews'), src.indexOf('/** ID: a bus')) + 'return modelLab;')

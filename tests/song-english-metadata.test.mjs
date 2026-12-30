@@ -11,6 +11,7 @@ const SCORES_DIR = path.join(ROOT, 'ui', 'spl', 'scores');
 
 const NON_LATIN_RE = /[\u0400-\u04FF\u0500-\u052F\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u0900-\u097F\u0E00-\u0E7F\u1100-\u11FF\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u3130-\u318F\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/;
 
+/** @param {unknown} value @param {string} where */
 function assertEnglishText(value, where) {
   if (typeof value !== 'string' || !value) return;
   const m = value.match(NON_LATIN_RE);
@@ -65,6 +66,7 @@ test('ui/spl/songs/*.spl metadata and orchestrations are locked in English', () 
     });
   }
 
+  /** @type {{tracks: {name: string, patch?: {name: string}}[]}} */
   const jazz = JSON.parse(fs.readFileSync(path.join(SONGS_DIR, 'band-jazz.json'), 'utf8'));
   const jazzTracks = new Map(jazz.tracks.map(t => [t.name, t.patch?.name]));
   assert.equal(jazzTracks.get('UPRIGHT'), 'Upright bass, model');
@@ -86,8 +88,7 @@ test('ui/spl/scores/index.json, ui/spl/scores/*.spl, and tools/repertoire.json m
   for (const f of scoreFiles) {
     const txt = fs.readFileSync(path.join(SCORES_DIR, f), 'utf8');
     const lines = txt.split('\n');
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
+    for (const [i, line] of lines.entries()) {
       if (line.trimStart().startsWith('#')) {
         assertEnglishText(line, `ui/spl/scores/${f}:${i + 1}`);
       } else if (/^\s*(?:let\s+data\s*=|song\.name\b)/.test(line) || /\b(?:name|note)\s*:\s*"/.test(line)) {
@@ -101,8 +102,10 @@ test('ui/spl/scores/index.json, ui/spl/scores/*.spl, and tools/repertoire.json m
 });
 
 test('the score catalog leads with the English title and keeps the original and catalog number', () => {
-  const rep = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/repertoire.json')));
-  const catalog = new Map(JSON.parse(fs.readFileSync(path.join(SCORES_DIR, 'index.json'))).map(e => [e.id, e.title]));
+  const rep = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/repertoire.json'), 'utf8'));
+  /** @type {{id: string, title: string}[]} */
+  const entries = JSON.parse(fs.readFileSync(path.join(SCORES_DIR, 'index.json'), 'utf8'));
+  const catalog = new Map(entries.map(e => [e.id, e.title]));
   for (const e of rep) {
     const title = e.title + (e.originalTitle ? ' (' + e.originalTitle + ')' : '') + (e.subtitle ? ', ' + e.subtitle : '');
     assert.equal(catalog.get(e.id), title, e.id);

@@ -1,10 +1,13 @@
 // What people type, and what they mean by it (ui/find-words.js). What is found in the library itself is played by
 // tools/compose/finder.cjs.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-const { wants, fold } = createRequire(import.meta.url)('../ui/find-words.js');
-const vocab = ['piano', 'violin', 'marimba'], known = { vocab, has: w => vocab.some(v => v.includes(w)) };
-const says = q => wants(q, known).map(x => x.say), terms = q => wants(q, known).flatMap(x => x.or.map(y => y[0]));
+import words from '../ui/find-words.js';
+const { wants, fold } = words;
+const vocab = ['piano', 'violin', 'marimba'], known = { vocab, has: /** @param {string} w */ w => vocab.some(v => v.includes(w)) };
+/** @param {string} q */
+const says = q => wants(q, known).map(x => x.say);
+/** @param {string} q */
+const terms = q => wants(q, known).flatMap(x => x.or.map(y => y[0]));
 
 assert.deepEqual(says('make it louder'), ['louder']);
 assert.deepEqual(says('the'), ['the'], 'a small word alone is meant');

@@ -263,6 +263,12 @@ const trackOf = (patches, p) => { if (p.playsInto) return { playsInto: p.playsIn
 
 // The same mix is applied on first import and on a local --sounds refresh.
 // A level ride is [pattern, first step, exclusive end, 0..127 fader].
+/**
+ * @typedef {{dst: string, on: number, play: string, vals: number[]}} MixLane
+ * @typedef {{level: number, wordsFrom?: number, vowel?: string, patterns: {len: number, lanes?: MixLane[]}[]}} MixTrack
+ * @param {MixTrack} track
+ * @param {{name: string, wordsFrom?: number, vowel?: string, levelRides?: [number, number, number, number][]}} part
+ */
 function applyPartMix(track, part) {
   if (part.wordsFrom != null) track.wordsFrom = part.wordsFrom;
   if (part.vowel) track.vowel = part.vowel;
@@ -271,10 +277,11 @@ function applyPartMix(track, part) {
   for (const [i, start, end, value] of part.levelRides) {
     const pattern = track.patterns[i];
     if (!pattern || start < 0 || start >= end || end > pattern.len) throw Error(part.name + ': invalid level ride');
-    let lane = pattern.lanes.find(l => l.dst === 'LEVEL');
+    const lanes = pattern.lanes ??= [];
+    let lane = lanes.find(l => l.dst === 'LEVEL');
     if (!lane) {
       lane = { dst: 'LEVEL', on: 1, play: 'LOOP', vals: Array(pattern.len).fill(Math.round(track.level * 127 / 100)) };
-      pattern.lanes.push(lane);
+      lanes.push(lane);
     }
     lane.vals.fill(value, start, end);
   }
@@ -394,7 +401,7 @@ export function toSong(e, source, patches) {
     sections.push({ scene: seen.get(k), bars: (b - a) / 16 });
   }
   for (const t of tracks) { if (t.patterns.length > 64) throw new Error(e.id + ': ' + t.patterns.length + ' patterns'); for (const p of t.patterns) delete p.id; }
-  tracks.forEach((t, i) => applyPartMix(t, e.parts[i]));
+  tracks.forEach(/** @param {MixTrack} t @param {number} i */ (t, i) => applyPartMix(t, e.parts[i]));
   const tempo = []; if (factor) for (const x of sc.tempos) { const p = { bar: r3((x.t * STEP + pad) / 16), bpm: r2(Math.max(1, Math.min(1000, x.bpm * factor))), to: 'HOLD' }; if (tempo.length && Math.abs(tempo[tempo.length - 1].bar - p.bar) < 0.01) tempo.pop(); if (!tempo.length || tempo[tempo.length - 1].bpm !== p.bpm) tempo.push(p); }
   const play = playOf(e, sc, list, pad);
   const data = { name: e.name, bpm: e.bpm, key, scale, id: 'score-' + e.id, meter: sc.meters.length ? { num: sc.meters[0].num, den: sc.meters[0].den } : undefined,
@@ -415,7 +422,9 @@ const writeList = all => fs.writeFileSync(LIST, '[\n' + all.map(e => '  ' + spac
 /** what an edition's licence asks for: where it is, and that this script, made from it, is under the same */
 const deedOf = e => { const m = /^CC (BY(?:-SA)?) (\d\.\d)/.exec(e.licence); return m && 'https://creativecommons.org/licenses/' + m[1].toLowerCase() + '/' + m[2] + '/'; };
 const shareAlike = e => deedOf(e) ? ['# ' + deedOf(e) + ' Its notes are written here as steps' + (/-SA/.test(e.licence) ? ', under the same licence.' : '.')] : [];
+/** @param {{title: string, originalTitle?: string, subtitle?: string}} e */
 const scoreTitle = e => e.originalTitle ? e.title + ' (' + e.originalTitle + ')' + (e.subtitle ? ', ' + e.subtitle : '') : e.title;
+/** @param {{vocalCredit?: string}} e */
 const vocalCredit = e => e.vocalCredit ? ' ' + e.vocalCredit : '';
 /** Replace just the score list, retaining later sections of ui/CREDITS.txt. */
 function writeCredits(all) {
