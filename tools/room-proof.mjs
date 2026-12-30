@@ -92,7 +92,7 @@ async function cover(r) {
 }
 async function main([form = 'quick', ...rest]) {
   ({ RULES } = await import(new URL('tests/room/holds.mjs', ROOT)));
-  if (form === 'quick') { const r = await all({ parts: ['map', 'commands', 'edges', 'more', 'settings', 'kinds', 'walks', 'known'], seed: 1, count: 3 }); r.cover = await cover(r); if (rest[0] === '--json') console.log(JSON.stringify({ ms: r.ms, faults: r.faults.map(({ part, rule, says, script }) => ({ part, rule, says, script })) })); else say(r); process.exitCode = r.faults.length ? 1 : 0; return; }
+  if (form === 'quick') { const r = await all({ parts: ['map', 'commands', 'edges', 'more', 'settings', 'kinds', 'scripts', 'walks', 'known'], seed: 1, count: 3 }); r.cover = await cover(r); if (rest[0] === '--json') console.log(JSON.stringify({ ms: r.ms, faults: r.faults.map(({ part, rule, says, script }) => ({ part, rule, says, script })) })); else say(r); process.exitCode = r.faults.length ? 1 : 0; return; }
   if (form === 'long') {
     const seed = +(rest[0] ?? 1), secs = +(rest[1] ?? 60), r = await all({ parts: ['walks', 'starts'], seed, secs, long: true }); r.cover = await cover(r); say(r); const dir = here('tests/room/found/'); mkdirSync(dir, { recursive: true });
     for (const f of r.faults) { if (!f.script.length) continue; const name = `${f.rule}-${f.of.replace(/\W+/g, '-')}.spl`; writeFileSync(dir + name, `-- ${RULES[f.rule]}. ${f.says.replace(/\s+/g, ' ').slice(0, 200)}\n-- found by: ${NAMES[f.part]}, ${f.of}\n${f.script.join('\n')}\n`); console.log('kept: tests/room/found/' + name); } process.exitCode = r.faults.length ? 1 : 0; return;
