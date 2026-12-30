@@ -544,7 +544,8 @@ interface S88SchemaApi {
   /** the same, of a song that nobody writes in: only what is new in it is looked at */
   holds(s: SongData | RawSong): string[];
   validate(song: SongData | RawSong): string[];
-  openSounds(song: Song, keep?: boolean): void;
+  /** The answer forgets the sounds that this song added. */
+  openSounds(song: Song, keep?: boolean): () => void;
   checkOp(doc: SongData, op: Op, start?: SongData): string[];
   checkRemote(next: Song, prev: Song): string[];
   migrate(input: unknown): Song;
