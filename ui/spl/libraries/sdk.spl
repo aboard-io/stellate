@@ -387,3 +387,41 @@ end
 def act_transpose(track, semis, vel)
   return {do: "transpose", track: track, semis: semis, vel: vel}
 end
+
+# ---- App Builder & Full SDK Kit Views
+
+def factory_view(title, voice_id)
+  return {kind: "factory_view", title: title, voiceId: voice_id}
+end
+
+def model_view(title, voice_id)
+  return {kind: "model_view", title: title, voiceId: voice_id}
+end
+
+def score_view(title, clef, bars)
+  return {kind: "score_view", title: title, clef: clef, bars: bars}
+end
+
+def lab_view(title, lab)
+  return {kind: "lab_view", title: title, lab: lab}
+end
+
+def physics_view(title, scene)
+  return {kind: "physics_view", title: title, scene: scene}
+end
+
+def scope_view(title, mode)
+  return {kind: "scope_view", title: title, mode: mode}
+end
+
+def sampler_view(title, max_seconds)
+  return {kind: "sampler_view", title: title, maxSeconds: max_seconds}
+end
+
+def transport_bar(title, bpm)
+  return {kind: "transport_bar", title: title, bpm: bpm}
+end
+
+def export_bar(title, formats)
+  return {kind: "export_bar", title: title, formats: formats}
+end

@@ -1,4 +1,8 @@
 {
+ "libraries/app.test": [
+  "app_def builds a declarative app tree",
+  "sdk views and actions return structured specs"
+ ],
  "libraries/birdsong.test": [
   "a phrase and its answer",
   "an answer twice as long as the call it came from"

@@ -33,9 +33,14 @@ export function build({ root, out }) {
       copy(path.join('ui/fonts/smufl', pack));
     for (const file of [
       'kits/app-kit/shell.css',
+      'kits/manifest.json',
       'ui/lib/plain/theme.css',
       'ui/kit/plain.css',
       'ui/kit/hint.css',
+      'ui/kit/spl-builder.css',
+      'ui/kit/spl-builder.js',
+      'ui/wb-ide.js',
+      'ui/spl/libraries/app.spl',
       'ui/presets/patches.json',
       'ui/presets/inserts.json',
       'ui/kit/instrument-specs.js',

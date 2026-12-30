@@ -115,6 +115,15 @@ Table: Functions of sdk
 | [`act_chord_move`](#act-chord-move) | Changes the chord the studio holds by one step of harmony, and plays it. |
 | [`act_chord_set`](#act-chord-set) | Sets the chord the studio holds, and plays it. |
 | [`act_transpose`](#act-transpose) | Moves the chord the studio holds up or down, and plays it. |
+| [`factory_view`](#factory-view) |  |
+| [`model_view`](#model-view) |  |
+| [`score_view`](#score-view) |  |
+| [`lab_view`](#lab-view) |  |
+| [`physics_view`](#physics-view) |  |
+| [`scope_view`](#scope-view) |  |
+| [`sampler_view`](#sampler-view) |  |
+| [`transport_bar`](#transport-bar) |  |
+| [`export_bar`](#export-bar) |  |
 
 ## split_h
 
@@ -2641,6 +2650,124 @@ say act_transpose(1, -2, 96)
 ```
 
 See also: [`act_chord_move`](lib-sdk.md#act-chord-move), [`act_chord_set`](lib-sdk.md#act-chord-set).
+
+## factory_view
+
+```text
+factory_view(title, voice_id)
+```
+
+Table: Parameters of factory_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` |  |  |
+| `voice_id` |  |  |
+
+## model_view
+
+```text
+model_view(title, voice_id)
+```
+
+Table: Parameters of model_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` |  |  |
+| `voice_id` |  |  |
+
+## score_view
+
+```text
+score_view(title, clef, bars)
+```
+
+Table: Parameters of score_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` |  |  |
+| `clef` |  |  |
+| `bars` |  |  |
+
+## lab_view
+
+```text
+lab_view(title, lab)
+```
+
+Table: Parameters of lab_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` |  |  |
+| `lab` |  |  |
+
+## physics_view
+
+```text
+physics_view(title, scene)
+```
+
+Table: Parameters of physics_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` |  |  |
+| `scene` |  |  |
+
+## scope_view
+
+```text
+scope_view(title, mode)
+```
+
+Table: Parameters of scope_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` |  |  |
+| `mode` |  |  |
+
+## sampler_view
+
+```text
+sampler_view(title, max_seconds)
+```
+
+Table: Parameters of sampler_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` |  |  |
+| `max_seconds` |  |  |
+
+## transport_bar
+
+```text
+transport_bar(title, bpm)
+```
+
+Table: Parameters of transport_bar
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` |  |  |
+| `bpm` |  |  |
+
+## export_bar
+
+```text
+export_bar(title, formats)
+```
+
+Table: Parameters of export_bar
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` |  |  |
+| `formats` |  |  |
 
 ## Related topics
 

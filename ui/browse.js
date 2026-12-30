@@ -489,6 +489,20 @@ async function make() {
   const later = root.S88Later, factory = name => later && !later.ran('os/core/micro-ported.js') ? later.knows('programs', name) : !!root.S88Micro.OWN?.[name];
   const S = { lines: 'Songs in one line', lessons: 'Lessons', examples: 'Examples', instruments: 'Instruments', voices: 'Voices', panels: 'Panels', effects: 'Effects', mangles: 'Mangles', 'clip-mangles': 'For recordings' };
   for (const k of Object.keys(S)) { const seen = new Set(); for (const x of scripts[k] || []) { const again = seen.has(x.id); seen.add(x.id); const name = x.id.toUpperCase(), program = k === 'effects' && factory(name), e = add('scripts', S[k], { hear: program, id: 'spl:' + k + '/' + (again ? x.folder + '/' : '') + x.id, open: true, name: Sh.nice(x.name || x.id) + (again ? ', ' + x.folder : ''), about: sentence(x.about), icon: x.icon || 'studyCode', src: x }); if (program) Object.defineProperty(e, 'program', { get: () => root.S88Micro.OWN[name] }); } } // (the same mangle written twice, as formulas and as a patch: two scripts)
+  const appStarters = [
+    ['instrument-factory-mini', msg('spl-app-starter-factory-name'), msg('spl-app-starter-factory-about')],
+    ['modular-rack-synth', msg('spl-app-starter-rack-name'), msg('spl-app-starter-rack-about')],
+    ['score-harmony-coach', msg('spl-app-starter-score-name'), msg('spl-app-starter-score-about')],
+    ['foley-physics-stage', msg('spl-app-starter-foley-name'), msg('spl-app-starter-foley-about')],
+    ['beat-fx-workbench', msg('spl-app-starter-beat-name'), msg('spl-app-starter-beat-about')],
+    ['orbital-choir-cathedral', msg('spl-app-starter-orbital-name'), msg('spl-app-starter-orbital-about')],
+    ['euclidean-acid-machine', msg('spl-app-starter-acid-name'), msg('spl-app-starter-acid-about')],
+    ['glass-physics-poly-opera', msg('spl-app-starter-opera-name'), msg('spl-app-starter-opera-about')],
+    ['blank-app', msg('spl-app-starter-blank-name'), msg('spl-app-starter-blank-about')],
+  ];
+  for (const [sid, sname, sabout] of appStarters) {
+    add('scripts', msg('browse-sdk-app-builder'), { id: 'spl:apps/' + sid, open: true, name: sname, about: sabout, says: msg('browse-sdk-starter'), icon: 'studioOsc' });
+  }
   for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, menu: menus?.[c.id], about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),
       says: commandText[c.id]?.label() || (label ? g.nice(label) : ''), icon: '', src: c, use: doable(c), verb: msg('browse-do-it') }); }
   // (Learn and Studios are in the order of their tree, with its ids. within: the folder that a list stands in)
