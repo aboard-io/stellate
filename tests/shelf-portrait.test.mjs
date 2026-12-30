@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { Stand, T } from './table/drawn.mjs';
-import { photographs, read, UI } from '../tools/shelf_catalog.mjs';
+import { inNode, photographs, read, UI } from '../tools/shelf_catalog.mjs';
 import { subject } from '../tools/shelf_subject.mjs';
 import { portrait } from '../tools/shelf_portrait.mjs';
 import { assembleRoom, instruments, readParts } from '../tools/instrument.mjs';
@@ -149,7 +149,14 @@ const world = vm.createContext({
 const run = vm.runInContext('('+portrait.toString()+')',world);
 assert.ok(typeof run === 'function');
 const coverage = [];
-for (const [key,address] of photographs()) {
+const shots=photographs();
+assert.equal([...shots.values()].filter(inNode).length,95);
+// Keep exercising both original camera setups now that these entries
+// have offline portraits. This retains all 103 browser projection checks.
+shots.set('inst-muted-electric-guitar','room/model-panel/muted-guitar');
+shots.set('inst-wave-cube-brass','room/wave-cube-panel/BRASS');
+for (const [key,address] of shots) {
+  if (inNode(address)) continue;
   if (!key.startsWith('inst-')) continue;
   id = key; firstCanvas = true;
   tile = new Bounds(); cube = new Bounds(); trace.length = 0;

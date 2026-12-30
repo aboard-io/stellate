@@ -151,16 +151,16 @@ export async function live() {
   assert.deepEqual(tiles.sort(), catalog.all().map(e => e.id).sort());
   assert.equal(tiles.length, 282);
   const plain = Reflect.get(surface,'S88Plain');
-  const missing = catalog.all().filter(e=>!e.picture);
-  assert.equal(missing.length,90);
+  assert.equal(catalog.all().filter(e=>!e.picture).length,0);
   const harp=get('[data-entry="sample-harps"] .ip-art span').innerHTML;
-  for (const entry of missing) {
+  // The drawing still has to work until the photo arrives or if it fails.
+  for (const entry of catalog.all()) {
     const art = get('[data-entry="'+entry.id+'"] .ip-art span').innerHTML;
     assert.match(art,/<svg/);
     assert.notEqual(art,plain.icon('keys',72).innerHTML,entry.id);
   }
   const images = [...waiting];
-  assert.equal(images.length, catalog.all().filter(e => e.picture).length);
+  assert.equal(images.length,282);
   assert.ok(images.length > 0 && images.every(img => !img.hasAttribute('src')));
   see(images.map((target, i) => ({ target, isIntersecting: i < 3 })));
   assert.deepEqual(images.filter(img => img.hasAttribute('src')), images.slice(0, 3));

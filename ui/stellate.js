@@ -2277,6 +2277,8 @@ function dress(song, t, m, g, gx, o, sound) {
   tr.name = (m === 0 ? 'DRUMS' : (gx.chant ? ['', B.chantKind(gx.g) === 'organum' ? 'ORGANALIS' : 'ISON', 'SCHOLA', 'CANTOR'][m] : ((g.who || [])[m - 1] || ['', 'BASS', 'KEYS', 'LEAD'][m]))).slice(0, 12);
   tr.color = ['RED', 'ORANGE', 'YELLOW', 'GREEN'][m];
   tr.mode = m === 0 ? 3 : gx.chant ? 1 : m === 2 ? 0 : m === 3 && gx.flags.has('HARM') ? 0 : 1;   // (chant: every voice MONO, legato)
+  // Even a single pedal line needs separate pipes. Mono legato retunes the previous sounding bore.
+  if (m !== 0 && snd === 'Pipe organ, model') tr.mode = 0;
   tr.human = gx.flags.has('HUMAN') ? 18 : 0; tr.groove = 0;
   // the mix (measured over the demo songs, tools/mix_check.cpp): the bass sat 8 to 16 dB over the others, the drums 10
   // by role, measured over a dozen built genres (s88level, docs/STELLATE88.md 16): a sustained third chair (a pad, an
