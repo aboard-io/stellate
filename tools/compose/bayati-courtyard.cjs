@@ -1,5 +1,5 @@
 // The courtyard at night. Five eight-bar scenes in D Bayati.
-// node tools/compose/bayati-courtyard.cjs --write
+// node tools/compose/bayati-courtyard.cjs --write [--intimate]
 'use strict';
 const assert=require('node:assert/strict'), fs=require('node:fs');
 const {notes,steps}=require('./bayati-solo.cjs');
@@ -15,6 +15,7 @@ const band=[
   ['Mezzo-soprano, sung','Voice',46,0,16],
   ['World kit, model','Frame drum, darbuka, riq',49,9,6]
 ];
+const intimate=process.argv.includes('--intimate');
 const scenes=['The first bow','A voice across the courtyard','The dance','High windows','One bow again'];
 // Slurs may pass through the second on the F or D key. Move only the
 // inflection points at that degree. The open D and the upper octave stay put.
@@ -134,6 +135,7 @@ function score(k) {
       at(4,s,n,l,90); at(5,s+.04,n-12,l*.87,84);
     }
   }
+  if(intimate) require('./courtyard-phrasing.cjs')(rows,k);
   return rows;
 }
 async function compose(){
@@ -144,7 +146,7 @@ async function compose(){
     assert(r.ok,id+' '+r.why);
   }
   await act('song.init');
-  await act('song.name',{value:'Layali • ليالي الدار'});
+  await act('song.name',{value:intimate?'Layali • Courtyard II':'Layali • ليالي الدار'});
   await act('song.bpm',{value:64});
   await act('scale.write',{text:'D Bayati'});
   const old=s().tracks.length;
@@ -164,7 +166,11 @@ async function compose(){
     await act('cell.newNotes',{k,t,len:128,notes:part,open:false});
     const pat=s().tracks[t].patterns[window.S88Edits.sceneOf(s(),k).pats[t]];
     assert.equal(pat.notes.length,part.length);
-    if(t===0&&(k===0||k===2)) {
+    if(intimate&&k===0) {
+      if(t===0) assert(pat.notes.every(n=>n.s+n.o/100>=steps(11.96)));
+      if(t===1) assert(pat.notes.length>30);
+    }
+    if(!intimate&&t===0&&(k===0||k===2)) {
       assert.equal(pat.notes.length,notes.length);
       pat.notes.forEach((n,i)=>assert(Math.abs(n.s+n.o/100-notes[i].s)<.001&&n.l===notes[i].l));
     }
@@ -174,7 +180,7 @@ async function compose(){
   console.log(s().name,s().tracks.length,'tracks',s().sections.length,'sections',s().bpm,'BPM');
   if(process.argv.includes('--write')){
     fs.mkdirSync('build/layali',{recursive:true});
-    fs.writeFileSync('build/layali/Courtyard.json',JSON.stringify(s()));
+    fs.writeFileSync(intimate?'build/layali/Courtyard-II.json':'build/layali/Courtyard.json',JSON.stringify(s()));
   }
 }
 compose().catch(e=>{console.error(e,H.errors.slice(-1));process.exitCode=1});
