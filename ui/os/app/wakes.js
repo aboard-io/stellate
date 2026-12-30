@@ -21,12 +21,22 @@ Doc.rules.push((was, s) => {
 });
 // ---- the tape table (os/app/tape-table.js): nothing on it stands in anything else, and a take kept is in the song
 Doc.onRefused = (/** @type {string} */ why) => Host.say(why);
-Doc.rules.push((was, is) => (/** @type {any} */ (is).tapeTable ? A.tapeRule(was, is) : null));
+Doc.rules.push((was, is, ops, o) => {
+  if (!is.tapeTable) return null;
+  const changes = A.tapeRule(was, is);
+  // Restringing already carried the heads on the sending page. Keep the
+  // physical checks, but don't move those heads along the tape twice.
+  if (o?.source === 'remote' && Array.isArray(changes) &&
+      ops?.some(op => op.op === 'set' && op.path.length === 2 && op.path[0] === 'tapeTable' && op.path[1] === 'heads'))
+    return changes.filter(op => op.path[1] !== 'heads');
+  return changes;
+});
 Doc.rules.push((was, is) => (/** @type {any} */ (is).tapeTable && A.tabletopRule ? A.tabletopRule(was, is) : null)); // (and the tape in the room stays where it is)
 M.onTapeTable = () => { if (M.song?.tapeTable) A.tapeHeard(); };
-// Pattern drawings follow the notes, even in an inactive slot.
-Doc.rules.push((was,s,ops) => {
-  if (!was || !ops || ops.some(o => !o.path.length) ||
+// Pattern drawings follow the notes, even in an inactive slot. A peer
+// sends the reconciled drawings too. Repeating the edit loses new ink.
+Doc.rules.push((was,s,ops,o) => {
+  if (!was || !ops || o?.source === 'remote' || ops.some(o => !o.path.length) ||
       !was.tracks.some(tr => tr.chalk) && !s.tracks.some(tr => tr.chalk)) return null;
   return window.S88Chalk.gridEdit(was,s,ops);
 });

@@ -1064,13 +1064,34 @@ function build(M) {
     }
     return ['clips','comps','takes','freeze','bounce'].some(k => {
       const value = getAt(prev,[k]);
+      // Shipped recordings are available on both pages. A single local
+      // take in the list still protects the entire edit.
+      if (k === 'clips' && Array.isArray(value) && value.every(c => root.S88Recordings?.of(c?.media))) return false;
       return (Array.isArray(value) ? value.length : getAt(value,['media'])) &&
         !root.S88Ops.equal(value,getAt(next,[k]));
     });
   }
-  S.checkRemote = (next,prev) => {
+  // A snapshot has no individual patch ops to check. A fragment or
+  // a change to operator types alone is still a partial family edit.
+  /** @param {unknown} next @param {unknown} prev @returns {boolean} */
+  function partialSound(next,prev) {
+    if (next === prev || !next || typeof next !== 'object') return false;
+    if (Array.isArray(next)) return next.some((v,i) => partialSound(v,getAt(prev,[i])));
+    if ('ops' in next && swapped(next,prev)) {
+      const name = getAt(next,['name']);
+      if (typeof name !== 'string' || !Array.isArray(next.ops) || next.ops.length !== 4 ||
+          next.ops.some(op => typeof op?.type !== 'string')) return true;
+      return name === getAt(prev,['name']) &&
+        root.S88Ops.diff(prev,next).every(op => op.path[0] === 'ops' && op.path[2] === 'type');
+    }
+    return unitsChanged(next,prev,partialSound) || ['patch','kit','sounds','layers'].some(k =>
+      partialSound(getAt(next,[k]),getAt(prev,[k])));
+  }
+  S.checkRemote = (next,prev,ops) => {
     const errs=S.validate(next);
     // Check the result, including direct writes, splices and rule edits.
+    if ((!ops || ops.some(op => !op.path.length)) && partialSound(next.tracks,prev.tracks))
+      errs.push('Replace the sound to change instrument family.');
     if (retired(next.tracks,prev.tracks)) errs.push('Neural and four-operator FM settings are read-only.');
     if (losesAudio(next.tracks,prev.tracks) ||
         root.S88L?.hasMappedSamples(next,prev) || root.S88L?.hasMappedSamples(prev,next) ||

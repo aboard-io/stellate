@@ -72,8 +72,9 @@ function spanAt(l, step) {
   return l[lo];
 }
 const chordAt = (s, step) => spanAt(chords(s),step);
-/** Model.cpp limits offsets to half a pattern step before building ratchets. */
-const strike = (anchor,x,div,j=0) => anchor+(Math.max(-50,Math.min(50,x.o||0))/100+j/(x.r||1))*div;
+/** Model.cpp limits offsets to a pattern step before building ratchets. @param {{o?: number}} x */
+const offset = x => Math.max(-100, Math.min(100, x.o || 0));
+const strike = (anchor,x,div,j=0) => anchor+(offset(x)/100+j/(x.r||1))*div;
 const division = tr => M()._internal.DIV_STEPS[tr.div??1]||1;
 // buildBar visits the keys on this turn before applying offsets, ratchets
 // and harmony. Pattern windows, score and strums all count in local steps.
@@ -241,7 +242,7 @@ function readBar(s,tr,t,r,bar,made,spans) {
   const hits=[];
   if (pat) attacks(tr,pat,div,a,bar,bar+16,made,(x,pos,i)=>{
     const local=Math.round((pos-bar)/div);
-    const time=f(local+f(f(Math.max(-50,Math.min(50,x.o||0)))/100));
+    const time=f(local+f(f(offset(x))/100));
     strikes(x,pos,div,(step,j)=>{
       const at=f(time+f(j/(x.r||1))), m=beats[Math.max(0,Math.min(3,Math.floor(at*div/4+1e-6)))];
       hits.push({at,m,n:m.key(x.n),x,pos,i,step,j});

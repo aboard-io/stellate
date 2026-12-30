@@ -57,7 +57,19 @@ Engine::Engine() : lent(std::make_unique<Lenders>()), ghosts(size_t(numTracks * 
 void Engine::tablesFor(int tracks) {
     for (int t = 0; t < numTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
-        if (t >= tracks) { rt.glane = {}; rt.tx = {}; rt.txM = {}; rt.txN = {}; rt.wood = {}; continue; }
+        if (t >= tracks) {
+            // Clearing a vector keeps its capacity. Return the tables when the track goes.
+            for (auto* v : { &rt.glane, &rt.tx, &rt.txM, &rt.txN }) std::vector<float>().swap(*v);
+            std::vector<wood::State>().swap(rt.wood);
+            if (std::none_of(std::begin(rt.nouts), std::end(rt.nouts), [](uint8_t n) { return n != 0; }))
+                rt.outs.reset();
+            auto& p = rt.sampler;
+            if (!p.remaining && std::none_of(p.heads.begin(), p.heads.end(), [](const auto& h) { return h.owner != 0; })) {
+                decltype(p.heads)().swap(p.heads);
+                decltype(p.turns)().swap(p.turns);
+            }
+            continue;
+        }
         if (!rt.glane.empty()) continue;
         // Keep these stable for held keys and sampler heads through a song change.
         if (!rt.outs) rt.outs = std::make_unique<LiveRt::Notes[]>(128);

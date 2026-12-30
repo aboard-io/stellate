@@ -7,6 +7,7 @@ import { fft } from '../tools/wind_measure.mjs';
 
 const patch = presets.find(p => p.patch.instrument?.id === 'kettle-drum')?.patch;
 assert.ok(patch?.instrument);
+const kettle = patch.instrument;
 const note = 48;
 
 /** @param {number[]} a */
@@ -46,7 +47,8 @@ test('the kettle rim control changes the balance of modes', async () => {
   const colour = [];
   for (const rim of [10, 64, 122]) {
     const e = await engine();
-    const instrument = { family: 'drums', id: 'kettle-drum', controls: { rim } };
+    const instrument = structuredClone(kettle);
+    instrument.controls.rim = rim;
     const tracks = [{ patch: { instrument }, midiCh: 1, sends: [0, 0, 0] }];
     assert.equal(e.call('setSong', JSON.stringify({ tracks })), true);
     e.midi(144, note, 90);

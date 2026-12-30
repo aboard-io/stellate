@@ -215,7 +215,7 @@ function change(patch, { keep = false, clean = false } = {}) {
     pure = hand.length ? res.song : null;
     const same = O.equal(M.song, to);
     if (same && !keep && O.equal(before.settings, U.slider)) return [];
-    const op = same ? O.set(['name'], M.song.name) : O.set([], to);
+    const op = same ? O.set(['name'], M.song.name) : O.replaceSound([], to);
     edits.set(op, { before, after: snapshot() });
     if (!same || before.settings.comparing !== U.slider.comparing) M.replaceSoon?.();
     return [op];
