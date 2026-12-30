@@ -33,7 +33,10 @@ module.exports = (H, assert) => {
       const pad = M.song.tracks[d].kit[2]; assert.strictEqual(M.song.tracks[d].mode, 3); assert.strictEqual(pad.name, 'ON A PAD'); assert.strictEqual(pad.note, was.note, 'the pad keeps its key');
       run('op.put', { k: 0, op: { type: 'TABLE', level: 80 }, fresh: true, off: [1, 2, 3], set: { algo: 11 } }); assert.deepStrictEqual(tr().patch.ops.map((/** @type {any} */ o) => o.type), ['TABLE', 'OFF', 'OFF', 'OFF']); assert.strictEqual(tr().patch.algo, 11);
       run('op.point', { k: 0, x: 1, y: 0.5, z: 0 }); assert.deepStrictEqual(['pos', 'posY', 'posZ'].map(k => tr().patch.ops[0][k]), [127, 64, 0]);
-      run('neuron.route', { src: 0, dst: 1, mode: 2, amt: 40 }); assert.deepStrictEqual(tr().patch.n9Mat.at(-1), [0, 1, 2, 40]); run('neuron.clear', {}); assert.deepStrictEqual(tr().patch.n9Mat, []); assert.strictEqual(C.exec('neuron.clear', {}, at), false);
+      for (const id of ['neuron.route', 'neuron.clear', 'sound.algo', 'sound.join', 'sound.feed', 'op.model']) assert.strictEqual(C.when(id, { k: 0, value: 0, src: 0, dst: 1, from: 0, to: 1, mode: 2, amt: 40 }, { at: { track: t } }), false, id + ' is retired');
+      assert.strictEqual(C.when('op.kind', { k: 0, type: 'FM4' }, { at: { track: t } }), false, 'FM4 authoring is retired');
+      assert(window.S88Schema.checkOp(M.song, { op: 'set', path: ['tracks', t, 'patch', 'n9Mat'], value: [[0, 1, 2, 40]] }).length > 0, 'n9Mat authoring is blocked');
+      assert(window.S88Schema.checkOp(M.song, { op: 'set', path: ['tracks', t, 'patch', 'ops', 0, 'type'], value: 'FM4' }).length > 0, 'FM4 op authoring is blocked');
       run('mod.wire', { src: 2, dst: 'VEC X', amt: 30, one: true }); assert(tr().vecOn, 'a route to the VECTOR turns it on'); run('vector.at', { x: 20, y: 900 }); assert.strictEqual(tr().vecY, 100);
       run('env.shape', { where: 'op', k: 0, shape: 'bounce' }); assert(tr().patch.ops[0].env.pts.length > 2); run('env.shape', { where: 'op', k: 0 }); assert(!tr().patch.ops[0].env.pts);
       run('patch.set', { fields: [['cut', 31], [['ops', 0, 'level'], 42]] }); assert.strictEqual(tr().patch.cut, 31); assert.strictEqual(tr().patch.ops[0].level, 42); Doc.undo(); assert.strictEqual(tr().patch.ops[0].level, 80);

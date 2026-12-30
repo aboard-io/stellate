@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10897,
+ "count": 10770,
  "strings": [
   {
    "id": "001698d357",
@@ -1997,13 +1997,6 @@
    ]
   },
   {
-   "id": "06e659e772",
-   "text": "Soft pad dissolving into grain cloud.",
-   "at": [
-    "presets/recipes:93 map:about"
-   ]
-  },
-  {
    "id": "06eba57768",
    "text": "F Am Dm Bb F C7 Dm Em F G7 Cmaj7",
    "at": [
@@ -2191,13 +2184,6 @@
     "racks/orrery-beacon:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "079a37d86d",
-   "text": "FM sparkle over a modeled tine.",
-   "at": [
-    "presets/recipes:59 map:about"
-   ]
   },
   {
    "id": "079dc93b0d",
@@ -3518,14 +3504,6 @@
    "max": 40
   },
   {
-   "id": "0bf447dc38",
-   "text": "Neural Glass Choir Pluck",
-   "at": [
-    "instruments/glass-choir-pluck:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "0bf834ed5d",
    "text": "Pure-SPL live performance desk: OST scene launcher, FX snapshots, XY pad, mixer, automation, and scale keys.",
    "at": [
@@ -3613,13 +3591,6 @@
    ]
   },
   {
-   "id": "0c3795695c",
-   "text": "Modeled Grand morphing into shimmer grains.",
-   "at": [
-    "presets/recipes:163 map:about"
-   ]
-  },
-  {
    "id": "0c379ac1b8",
    "text": "Make the last note of each phrase wait: both of the notes on 1.",
    "at": [
@@ -3676,13 +3647,6 @@
     "films/afterimage:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "0c6b48b339",
-   "text": "Resonant phase sweep, analog punch.",
-   "at": [
-    "presets/recipes:83 map:about"
-   ]
   },
   {
    "id": "0c79506808",
@@ -3925,13 +3889,6 @@
    "text": "Both in one tune",
    "at": [
     "studios/chords-leading:16 filling(goal)"
-   ]
-  },
-  {
-   "id": "0d2388d86e",
-   "text": "Bells multiplied by one another.",
-   "at": [
-    "presets/programs:93 map:about"
    ]
   },
   {
@@ -4182,13 +4139,6 @@
     "studios/writing-names:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "0decc362dc",
-   "text": "A modeled violin, bowed.",
-   "at": [
-    "presets/programs:153 map:about"
-   ]
   },
   {
    "id": "0dfa290b14",
@@ -4536,13 +4486,6 @@
    ]
   },
   {
-   "id": "0ee2ed78a1",
-   "text": "Mellow string pick, warm FM neck body.",
-   "at": [
-    "presets/recipes:109 map:about"
-   ]
-  },
-  {
    "id": "0ee5972b5d",
    "text": "A two-octave acid line of 32 steps, kept in the scale.",
    "at": [
@@ -4745,13 +4688,6 @@
    "text": "The bones are a few strokes long. The rest is the player.",
    "at": [
     "studios/rhythm-iqa:18 keeping(recap)"
-   ]
-  },
-  {
-   "id": "0f6f96102d",
-   "text": "Slow wave cube scan, shimmering grain bed.",
-   "at": [
-    "presets/recipes:161 map:about"
    ]
   },
   {
@@ -5392,13 +5328,6 @@
     "instruments/recorder:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "115a2d3dbf",
-   "text": "Bright steel strings and doubled harmonics.",
-   "at": [
-    "presets/recipes:107 map:about"
-   ]
   },
   {
    "id": "115a783059",
@@ -6248,13 +6177,6 @@
    ]
   },
   {
-   "id": "145c76356b",
-   "text": "Frozen grain buffer, glistening modal bells.",
-   "at": [
-    "presets/recipes:97 map:about"
-   ]
-  },
-  {
    "id": "145f39c32c",
    "text": "Press Show me, then Make unique. Hold the notes of the last three bars and drag them to E2, D2, then G2.",
    "at": [
@@ -6798,13 +6720,6 @@
    ],
    "vars": [
     "song.micro[-1].cost"
-   ]
-  },
-  {
-   "id": "1620843921",
-   "text": "Six drawbars over a tonewheel model.",
-   "at": [
-    "presets/recipes:65 map:about"
    ]
   },
   {
@@ -8183,13 +8098,6 @@
    ]
   },
   {
-   "id": "1abfcc6c74",
-   "text": "Reed piano tine, subtle folded bark.",
-   "at": [
-    "presets/recipes:61 map:about"
-   ]
-  },
-  {
    "id": "1abfd0ac0b",
    "text": "Drag a second loop on the lower tape, longer or shorter than the first. Listen for the drift, then press NEXT.",
    "at": [
@@ -8449,7 +8357,7 @@
    "id": "1bc4a1ed76",
    "text": "Morph Synthesis Core A <-> Core B and Voice A <-> Voice B",
    "at": [
-    "libraries/universal-gm:522 control(tip)"
+    "libraries/universal-gm:525 control(tip)"
    ]
   },
   {
@@ -9599,13 +9507,6 @@
    "max": 180
   },
   {
-   "id": "1f2235e922",
-   "text": "Reverse granular cloud, folded low-pass gate ripples.",
-   "at": [
-    "presets/recipes:159 map:about"
-   ]
-  },
-  {
    "id": "1f25f091ef",
    "text": "CV AMT{n}",
    "at": [
@@ -10051,13 +9952,6 @@
    ]
   },
   {
-   "id": "2089ec7651",
-   "text": "Thick saw/pulse, sub oscillator.",
-   "at": [
-    "presets/recipes:69 map:about"
-   ]
-  },
-  {
    "id": "2092c5cb42",
    "text": "A rhythm of four notes under a tune of five, until they start together again.",
    "at": [
@@ -10201,13 +10095,6 @@
    "text": "Echo level",
    "at": [
     "panels/ripple:7 slider(label)"
-   ]
-  },
-  {
-   "id": "21002f1cd2",
-   "text": "Singing vowel tract, aggressive analog edge.",
-   "at": [
-    "presets/recipes:91 map:about"
    ]
   },
   {
@@ -10355,13 +10242,6 @@
     "clip-mangles/12-crop:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "217a3e94ac",
-   "text": "Plucked electric strings, pickup model.",
-   "at": [
-    "presets/recipes:13 map:about"
-   ]
   },
   {
    "id": "217f19c363",
@@ -10686,13 +10566,6 @@
    "text": "A recorded xylophone, dry and hard.",
    "at": [
     "presets/mallets:43 map:about"
-   ]
-  },
-  {
-   "id": "227bc2ad04",
-   "text": "Crash cymbal and struck tubular bronze.",
-   "at": [
-    "presets/recipes:55 map:about"
    ]
   },
   {
@@ -11648,13 +11521,6 @@
    "text": "Compare the attack with BACK and NEXT. Which sounds more metallic?",
    "at": [
     "lessons/bell:33 say"
-   ]
-  },
-  {
-   "id": "2540ea0252",
-   "text": "Fingered bass with a phase-distorted edge.",
-   "at": [
-    "presets/recipes:73 map:about"
    ]
   },
   {
@@ -12860,13 +12726,6 @@
    ]
   },
   {
-   "id": "29705ca9ad",
-   "text": "A cube of vowels to move through.",
-   "at": [
-    "presets/programs:189 map:about"
-   ]
-  },
-  {
    "id": "2972af3932",
    "text": "Saba",
    "at": [
@@ -13214,13 +13073,6 @@
    ]
   },
   {
-   "id": "2a3be71256",
-   "text": "Tubular bells with a shimmering tail.",
-   "at": [
-    "presets/recipes:141 map:about"
-   ]
-  },
-  {
    "id": "2a3db905b8",
    "text": "Hamsadhwani: a bright five notes with a seventh.",
    "at": [
@@ -13393,7 +13245,6 @@
    "id": "2acd6000e1",
    "text": "Ensemble width",
    "at": [
-    "instruments/glass-choir-pluck:19 control(tip)",
     "instruments/supersaw-board:18 control(tip)"
    ]
   },
@@ -13960,13 +13811,6 @@
     "theory/yuruk-semai:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "2caded40f3",
-   "text": "A cloud of high grains.",
-   "at": [
-    "presets/programs:105 map:about"
-   ]
   },
   {
    "id": "2cb9912d73",
@@ -15368,13 +15212,6 @@
    ]
   },
   {
-   "id": "3020eca716",
-   "text": "Morphing spectral wave cube, shimmer halo.",
-   "at": [
-    "presets/recipes:89 map:about"
-   ]
-  },
-  {
    "id": "3026ed59d8",
    "text": "Give the note to the brightest sound.",
    "at": [
@@ -16211,13 +16048,6 @@
    ]
   },
   {
-   "id": "331ee533f4",
-   "text": "Fat supersaw analog, FM punch.",
-   "at": [
-    "presets/recipes:131 map:about"
-   ]
-  },
-  {
    "id": "332287cf2e",
    "text": "A recorded piano with its strings out of tune with each other.",
    "at": [
@@ -16843,13 +16673,6 @@
    ]
   },
   {
-   "id": "3509d106d8",
-   "text": "Warm tuned hand-drum membrane.",
-   "at": [
-    "presets/recipes:39 map:about"
-   ]
-  },
-  {
    "id": "3509e67b0d",
    "text": "Solo is for looking closely at one part. Judge how loud it should be with the whole band playing, since parts cover one another.",
    "at": [
@@ -16869,13 +16692,6 @@
    "text": "Everything soft, as heard through the speaker of an organ.",
    "at": [
     "presets/more-machines:75 machine(about)"
-   ]
-  },
-  {
-   "id": "351602ca76",
-   "text": "Detuned analog poly into real French Horn model.",
-   "at": [
-    "presets/recipes:167 map:about"
    ]
   },
   {
@@ -16952,13 +16768,6 @@
    ]
   },
   {
-   "id": "3553cf63a0",
-   "text": "Crisp 455/1667 Hz woodblock rim knock.",
-   "at": [
-    "presets/recipes:41 map:about"
-   ]
-  },
-  {
    "id": "3555e393f7",
    "text": "This is AABA, or thirty-two-bar form. Songwriters in New York wrote thousands of songs like this from the 1920s on, and jazz players still use them.",
    "at": [
@@ -17021,13 +16830,6 @@
    "text": "Up to the top",
    "at": [
     "studios/melody-up-and-down:11 singing(goal)"
-   ]
-  },
-  {
-   "id": "3582a089cb",
-   "text": "Classic 540/800 Hz square-pair cowbell.",
-   "at": [
-    "presets/recipes:51 map:about"
    ]
   },
   {
@@ -17209,13 +17011,6 @@
    "text": "octaves; BITS CV takes away or adds eight.",
    "at": [
     "libraries/euro-shapers:213 @module about"
-   ]
-  },
-  {
-   "id": "35fe0799a1",
-   "text": "Quill attack and plucked wire.",
-   "at": [
-    "presets/recipes:67 map:about"
    ]
   },
   {
@@ -17423,13 +17218,6 @@
    ]
   },
   {
-   "id": "36b2164289",
-   "text": "Plucked acoustic steel strings, body.",
-   "at": [
-    "presets/recipes:11 map:about"
-   ]
-  },
-  {
    "id": "36b83d3472",
    "text": "The strings touch a wide curved bridge, and that makes a buzz called jivari. A sitar stands in for the tanpura here.",
    "at": [
@@ -17478,13 +17266,6 @@
     "racks/matrix-cabinet-stepper:6 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "36f4356b2d",
-   "text": "Reed air & chiff",
-   "at": [
-    "instruments/neural-reed-synth:17 control(tip)"
-   ]
   },
   {
    "id": "36f75a575d",
@@ -19595,13 +19376,6 @@
    "max": 180
   },
   {
-   "id": "3c8d038c98",
-   "text": "Pulse width",
-   "at": [
-    "instruments/neural-reed-synth:18 control(tip)"
-   ]
-  },
-  {
    "id": "3c91806874",
    "text": "Light hammers on courses of steel strings that nothing damps.",
    "at": [
@@ -20577,7 +20351,7 @@
    "id": "4030c37d16",
    "text": "Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir",
    "at": [
-    "libraries/universal-gm:525 control(tip)"
+    "libraries/universal-gm:528 control(tip)"
    ]
   },
   {
@@ -21642,14 +21416,6 @@
     "pictures/brickwork:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "439abde95c",
-   "text": "Neural 9 Morph",
-   "at": [
-    "instruments/neural-morph:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "43a0b3568e",
@@ -22727,13 +22493,6 @@
    "text": "Try tapping the same pulse through both changes. Which bass notes sound different when the snare moves?",
    "at": [
     "studios/drum-and-bass:212 step(recap)"
-   ]
-  },
-  {
-   "id": "46ae79a849",
-   "text": "Plucked waveguide dissolving into shimmer grains.",
-   "at": [
-    "presets/recipes:173 map:about"
    ]
   },
   {
@@ -25016,13 +24775,6 @@
    ]
   },
   {
-   "id": "4ea506ecf5",
-   "text": "Tenor reed and resonant bore.",
-   "at": [
-    "presets/recipes:127 map:about"
-   ]
-  },
-  {
    "id": "4eadbf5316",
    "text": "Sliding ninths: rich chords that float by and resolve nothing.",
    "at": [
@@ -25170,13 +24922,6 @@
     "racks/cabinet-55:9 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "4f4b7d245a",
-   "text": "Slide brass bore, rich warm flare.",
-   "at": [
-    "presets/recipes:21 map:about"
-   ]
   },
   {
    "id": "4f5512576e",
@@ -25359,13 +25104,6 @@
     "racks/basement-lodger:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "4fc75338ef",
-   "text": "Simulated alto saxophone.",
-   "at": [
-    "presets/recipes:25 map:about"
-   ]
   },
   {
    "id": "4fcdfddc58",
@@ -25612,13 +25350,6 @@
     "racks/cricket-reed:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "507bfebb31",
-   "text": "Six overlapping grains with reverse and octave shifts.",
-   "at": [
-    "presets/recipes:95 map:about"
-   ]
   },
   {
    "id": "5083cfa372",
@@ -26134,13 +25865,6 @@
     "pictures/monitor-wall:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "520d1a6456",
-   "text": "A modeled vibraphone.",
-   "at": [
-    "presets/programs:171 map:about"
-   ]
   },
   {
    "id": "520d9b5059",
@@ -27214,13 +26938,6 @@
    "max": 40
   },
   {
-   "id": "553e922421",
-   "text": "Cutting 6-op FM, warm analog body.",
-   "at": [
-    "presets/recipes:85 map:about"
-   ]
-  },
-  {
    "id": "5545cf5f6b",
    "text": "A splice is the join between two pieces. Listen to the new pair of sounds on either side of it.",
    "at": [
@@ -27878,14 +27595,6 @@
    ]
   },
   {
-   "id": "5747d6c41e",
-   "text": "Breath shapes a neural tone through a wavefolder.",
-   "at": [
-    "instruments/neural-reed-synth:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "574dcf3762",
    "text": "Before the leader has finished",
    "at": [
@@ -28017,13 +27726,6 @@
    ]
   },
   {
-   "id": "57db32275b",
-   "text": "Air jet, breath and gentle vibrato.",
-   "at": [
-    "presets/recipes:129 map:about"
-   ]
-  },
-  {
    "id": "57e3d56cbe",
    "text": "What is left when nearly everything is thrown away.",
    "at": [
@@ -28073,13 +27775,6 @@
    "text": "Hear the drop",
    "at": [
     "tutorials/drop:94 map:goal"
-   ]
-  },
-  {
-   "id": "5801c010e6",
-   "text": "A modeled cello, bowed.",
-   "at": [
-    "presets/programs:159 map:about"
    ]
   },
   {
@@ -29038,13 +28733,6 @@
    "max": 180
   },
   {
-   "id": "5b325b5fa9",
-   "text": "A modeled clav.",
-   "at": [
-    "presets/programs:147 map:about"
-   ]
-  },
-  {
    "id": "5b355be4aa",
    "text": "Drag LOW A all the way down, then bring LOW B up.",
    "at": [
@@ -29208,13 +28896,6 @@
    "text": "Where one rests the other strikes. The rests are as exact as the notes.",
    "at": [
     "studios/voices-kotekan:22 writing(recap)"
-   ]
-  },
-  {
-   "id": "5b908be6f8",
-   "text": "Punchy FM clav, plucked wire snap.",
-   "at": [
-    "presets/recipes:63 map:about"
    ]
   },
   {
@@ -31528,13 +31209,6 @@
    "max": 40
   },
   {
-   "id": "624350b4d1",
-   "text": "A cube of organ waves to move through.",
-   "at": [
-    "presets/programs:183 map:about"
-   ]
-  },
-  {
    "id": "6244893e40",
    "text": "One key plays a major triad on three chip pulses.",
    "at": [
@@ -31561,13 +31235,6 @@
    "text": "Hold G in the bass under I in second inversion and then V. Hear how the upper notes delay the arrival.",
    "at": [
     "courses/harmony:127 card(text)"
-   ]
-  },
-  {
-   "id": "627083546b",
-   "text": "Kalimba tines and modal resonance.",
-   "at": [
-    "presets/recipes:139 map:about"
    ]
   },
   {
@@ -32673,13 +32340,6 @@
    ]
   },
   {
-   "id": "6585fcd9e1",
-   "text": "A modeled tine electric piano.",
-   "at": [
-    "presets/programs:135 map:about"
-   ]
-  },
-  {
    "id": "6588366e8f",
    "text": "One alone",
    "at": [
@@ -33330,13 +32990,6 @@
    "max": 140
   },
   {
-   "id": "6793760f11",
-   "text": "A six-operator electric piano with a clear ping.",
-   "at": [
-    "presets/programs:69 map:about"
-   ]
-  },
-  {
    "id": "679ea28618",
    "text": "The Turkish Rast has its third here, near 385. The name and the rows are cousins, and neither is out of tune.",
    "at": [
@@ -33932,13 +33585,6 @@
    "max": 40
   },
   {
-   "id": "6987f7dd7b",
-   "text": "Eight drifting waves, lush analog bed.",
-   "at": [
-    "presets/recipes:103 map:about"
-   ]
-  },
-  {
    "id": "69882313a8",
    "text": "A muwashshah is a composed song on an old kind of poem. Many have much longer rounds than this one.",
    "at": [
@@ -34272,13 +33918,6 @@
    "max": 180
   },
   {
-   "id": "6a96c7566e",
-   "text": "Model Grand, warm FM resonance.",
-   "at": [
-    "presets/recipes:57 map:about"
-   ]
-  },
-  {
    "id": "6a97013f11",
    "text": "A genre on wheels",
    "at": [
@@ -34457,13 +34096,6 @@
    "text": "The 111 dual modulator: in each half IN times BY times DEPTH. A sound by a voltage and it sets how far one oscillator bends",
    "at": [
     "libraries/hundred:139 @module about"
-   ]
-  },
-  {
-   "id": "6af7573ba9",
-   "text": "A modeled tenor saxophone, alone.",
-   "at": [
-    "presets/programs:33 map:about"
    ]
   },
   {
@@ -34666,20 +34298,6 @@
    ]
   },
   {
-   "id": "6b9faf2efa",
-   "text": "Resonant tom with pitch bend.",
-   "at": [
-    "presets/recipes:37 map:about"
-   ]
-  },
-  {
-   "id": "6bac4f64c7",
-   "text": "3-band metallic crash cymbal tail.",
-   "at": [
-    "presets/recipes:49 map:about"
-   ]
-  },
-  {
    "id": "6bad2c1227",
    "text": "fitted-lab-pair-panel-rubber",
    "at": [
@@ -34825,13 +34443,6 @@
    ]
   },
   {
-   "id": "6c47307f45",
-   "text": "Hand-in-bell horn physical model.",
-   "at": [
-    "presets/recipes:23 map:about"
-   ]
-  },
-  {
    "id": "6c473a8c07",
    "text": "fitted-lab-pair-panel-tongue-about",
    "at": [
@@ -34839,13 +34450,6 @@
     "instruments/bandoneon:11 map:about",
     "instruments/harmonica:11 map:about",
     "instruments/harmonium:11 map:about"
-   ]
-  },
-  {
-   "id": "6c4c6f1d56",
-   "text": "6-oscillator shimmering open hi-hat.",
-   "at": [
-    "presets/recipes:47 map:about"
    ]
   },
   {
@@ -35910,13 +35514,6 @@
    "text": "Version two",
    "at": [
     "studios/words-flow:14 choice(label)"
-   ]
-  },
-  {
-   "id": "6fa9b261f1",
-   "text": "Wide ensemble, bowed string shimmer.",
-   "at": [
-    "presets/recipes:119 map:about"
    ]
   },
   {
@@ -36990,13 +36587,6 @@
    ]
   },
   {
-   "id": "72d884d122",
-   "text": "Twin shells, snappy HP noise.",
-   "at": [
-    "presets/recipes:33 map:about"
-   ]
-  },
-  {
    "id": "72ddfdc624",
    "text": "C Em G C G C",
    "at": [
@@ -37320,13 +36910,6 @@
    "text": "In, and out, and in.",
    "at": [
     "presets/drones:25 map:about"
-   ]
-  },
-  {
-   "id": "740501fad1",
-   "text": "Trumpet with a phase-distorted edge.",
-   "at": [
-    "presets/recipes:125 map:about"
    ]
   },
   {
@@ -38173,13 +37756,6 @@
    ]
   },
   {
-   "id": "76bec7b008",
-   "text": "Nylon Guitar morphing into folded low-pass gate.",
-   "at": [
-    "presets/recipes:165 map:about"
-   ]
-  },
-  {
    "id": "76bf947064",
    "text": "This is a balafon, from Mali and Guinea. Bring back its buzz.",
    "at": [
@@ -38418,13 +37994,6 @@
     "theory/bati:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "777b8f998f",
-   "text": "A modeled reed electric piano.",
-   "at": [
-    "presets/programs:141 map:about"
-   ]
   },
   {
    "id": "778046e445",
@@ -38764,13 +38333,6 @@
    "text": "Choose BACK to compare these cadences. Which would you put at the end of a verse?",
    "at": [
     "lessons/home:30 say"
-   ]
-  },
-  {
-   "id": "78a10ddcbb",
-   "text": "A cube of piano waves to move through.",
-   "at": [
-    "presets/programs:195 map:about"
    ]
   },
   {
@@ -39835,20 +39397,6 @@
    ]
   },
   {
-   "id": "7c3fbcbe46",
-   "text": "5-stage wavefold pluck, PD phase edge.",
-   "at": [
-    "presets/recipes:157 map:about"
-   ]
-  },
-  {
-   "id": "7c4152f457",
-   "text": "Morph between a neural tone, a choir, grains and a pad.",
-   "at": [
-    "presets/programs:39 map:about"
-   ]
-  },
-  {
    "id": "7c4f4d3d94",
    "text": "This is C in just tuning. Play D.",
    "at": [
@@ -40314,13 +39862,6 @@
    "text": "Two men for the slow second line of organum.",
    "at": [
     "presets/voice:401 map:about"
-   ]
-  },
-  {
-   "id": "7d8c08e7f1",
-   "text": "A tonewheel organ on its low drawbars.",
-   "at": [
-    "presets/programs:129 map:about"
    ]
   },
   {
@@ -40828,13 +40369,6 @@
    "max": 180
   },
   {
-   "id": "7f07228144",
-   "text": "A modeled flute.",
-   "at": [
-    "presets/programs:165 map:about"
-   ]
-  },
-  {
    "id": "7f156c170c",
    "text": "The phrase is over in half the time. Listen for the shorter ring after each drum hit.",
    "at": [
@@ -41137,13 +40671,6 @@
    "text": "Time here is a circle within a circle, and each gong keeps one of them.",
    "at": [
     "studios/rhythm-colotomy:19 keeping(recap)"
-   ]
-  },
-  {
-   "id": "7fecdbe731",
-   "text": "Lush vocal choir, Singer's Formant ring.",
-   "at": [
-    "presets/recipes:153 map:about"
    ]
   },
   {
@@ -41567,13 +41094,6 @@
    "text": "Put number 5 in and out four times. Then listen for it in the whole.",
    "at": [
     "studios/sound-partials:17 switching(ask)"
-   ]
-  },
-  {
-   "id": "81beeea436",
-   "text": "Horn section with a warm bell.",
-   "at": [
-    "presets/recipes:123 map:about"
    ]
   },
   {
@@ -42050,13 +41570,6 @@
    ]
   },
   {
-   "id": "836d0241e5",
-   "text": "Lyric singing dissolving into grains.",
-   "at": [
-    "presets/recipes:151 map:about"
-   ]
-  },
-  {
    "id": "836edcfa0f",
    "text": "Let it fall",
    "at": [
@@ -42104,13 +41617,6 @@
    "text": "Sixteen beats in four parts of four. Each beat is a matra, and each part a vibhag.",
    "at": [
     "studios/rhythm-tintal:11 tapping(recap)"
-   ]
-  },
-  {
-   "id": "83998604e5",
-   "text": "Formant choir tract, shimmering cloud tail.",
-   "at": [
-    "presets/recipes:99 map:about"
    ]
   },
   {
@@ -42407,26 +41913,12 @@
    ]
   },
   {
-   "id": "84c2bfed02",
-   "text": "Fingered electric bass, magnetic pickup.",
-   "at": [
-    "presets/recipes:15 map:about"
-   ]
-  },
-  {
    "id": "84d9413f78",
    "text": "Basement Rain",
    "at": [
     "racks/basement-rain:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "84e501a924",
-   "text": "A resonant, sliding bass line.",
-   "at": [
-    "presets/programs:63 map:about"
-   ]
   },
   {
    "id": "84edbee4e0",
@@ -43556,13 +43048,6 @@
    ]
   },
   {
-   "id": "8868a38293",
-   "text": "Nylon strings and soundboard.",
-   "at": [
-    "presets/recipes:105 map:about"
-   ]
-  },
-  {
    "id": "886c557f67",
    "text": "A stone, and then a wait.",
    "at": [
@@ -43903,14 +43388,6 @@
    "at": [
     "studios/words-flow:16 beating(recap)"
    ]
-  },
-  {
-   "id": "89a8310c50",
-   "text": "A neural choir over plucked strings.",
-   "at": [
-    "instruments/glass-choir-pluck:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "89a96b151f",
@@ -45082,13 +44559,6 @@
    ]
   },
   {
-   "id": "8d372d634c",
-   "text": "Punchy swept saturated club kick.",
-   "at": [
-    "presets/recipes:31 map:about"
-   ]
-  },
-  {
    "id": "8d37e35ca7",
    "text": "Let the first line end on V. Let the second end on I.",
    "at": [
@@ -45677,13 +45147,6 @@
    ]
   },
   {
-   "id": "8ee502942d",
-   "text": "Singing formant tract scattered into 6-grain halo.",
-   "at": [
-    "presets/recipes:171 map:about"
-   ]
-  },
-  {
    "id": "8eef4744ed",
    "text": "LOW PASS GATE",
    "at": [
@@ -46209,13 +45672,6 @@
     "racks/cabinet-55-drone:7 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "907930866e",
-   "text": "6-op electric piano sparkling into reverse grains.",
-   "at": [
-    "presets/recipes:169 map:about"
-   ]
   },
   {
    "id": "907ba52c21",
@@ -47076,14 +46532,6 @@
     "racks/orrery-undertow:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "9321a79541",
-   "text": "Neural Reed Synth",
-   "at": [
-    "instruments/neural-reed-synth:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "933558c474",
@@ -48413,13 +47861,6 @@
    ]
   },
   {
-   "id": "9720a541e7",
-   "text": "A modeled brass section, not blown hard.",
-   "at": [
-    "presets/programs:27 map:about"
-   ]
-  },
-  {
    "id": "9723519758",
    "text": "gates; and an output amplifier. (Its headset driver is left out: the machine's own output is the headset's.)",
    "at": [
@@ -48784,13 +48225,6 @@
     "theory/au-clair-de-la-lune:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "9839f923fa",
-   "text": "Lips, mouthpiece, bore & brass bell.",
-   "at": [
-    "presets/recipes:19 map:about"
-   ]
   },
   {
    "id": "983a6e18f1",
@@ -49477,13 +48911,6 @@
    "at": [
     "libraries/euro-shapers:111 pot(label)",
     "libraries/euro-sources:61 pot(label)"
-   ]
-  },
-  {
-   "id": "9a50839258",
-   "text": "Vibraphone bars with FM overtones.",
-   "at": [
-    "presets/recipes:137 map:about"
    ]
   },
   {
@@ -51954,13 +51381,6 @@
    ]
   },
   {
-   "id": "a21ef7b2e0",
-   "text": "Plucked acoustic double bass, box.",
-   "at": [
-    "presets/recipes:17 map:about"
-   ]
-  },
-  {
    "id": "a22b17a013",
    "text": "A hard, flat bass that stays as long as the key.",
    "at": [
@@ -51995,13 +51415,6 @@
    "text": "Reshape a phrase in time, pitch, order and shape.",
    "at": [
     "panels/transforms:1 header"
-   ]
-  },
-  {
-   "id": "a23803f85c",
-   "text": "Koto strings and a sitar bridge.",
-   "at": [
-    "presets/recipes:113 map:about"
    ]
   },
   {
@@ -52448,13 +51861,6 @@
    ]
   },
   {
-   "id": "a3c8c4ab7c",
-   "text": "4-voice harmonized choir singing lyrics.",
-   "at": [
-    "presets/recipes:147 map:about"
-   ]
-  },
-  {
    "id": "a3c955e5cc",
    "text": "From D2 up to G2 is a perfect fourth. That move from the fifth note of the scale to the tonic helps make the ending sound final.",
    "at": [
@@ -52542,14 +51948,6 @@
    "text": "Bowed, with the second line seven thousandths behind and swaying: strings, in the manner of 1975.",
    "at": [
     "racks/brigade-ensemble:5 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "a42bd21fca",
-   "text": "Turn Morph to blend two learned tones.",
-   "at": [
-    "instruments/neural-morph:2 @about"
    ],
    "max": 180
   },
@@ -52728,13 +52126,6 @@
     "theory/two-octaves:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "a4c058c8de",
-   "text": "One plain voice: the place to start from.",
-   "at": [
-    "presets/programs:9 map:about"
-   ]
   },
   {
    "id": "a4c4f30cff",
@@ -54497,7 +53888,7 @@
    "id": "a9e83f4349",
    "text": "Strike/Pluck/Lip, FM index, PD res, bow, West Coast wavefold",
    "at": [
-    "libraries/universal-gm:524 control(tip)"
+    "libraries/universal-gm:527 control(tip)"
    ]
   },
   {
@@ -56282,13 +55673,6 @@
    ]
   },
   {
-   "id": "afa5bf8de1",
-   "text": "Ladder filter cutoff",
-   "at": [
-    "instruments/neural-reed-synth:16 control(tip)"
-   ]
-  },
-  {
    "id": "afaaa80771",
    "text": "Segah: home is on a koron.",
    "at": [
@@ -56570,7 +55954,7 @@
    "id": "b099d8154b",
    "text": "Body/Tongue, hammer, pluck, mallet, breath chiff & LPG ping",
    "at": [
-    "libraries/universal-gm:526 control(tip)"
+    "libraries/universal-gm:529 control(tip)"
    ]
   },
   {
@@ -56931,7 +56315,7 @@
    "id": "b1b8799624",
    "text": "Hammer/Pick/Breath, PWM, FM alg, PD curve, grain size, vowel, fold",
    "at": [
-    "libraries/universal-gm:523 control(tip)"
+    "libraries/universal-gm:526 control(tip)"
    ]
   },
   {
@@ -57299,13 +56683,6 @@
    ]
   },
   {
-   "id": "b347a83dd4",
-   "text": "A modeled classical guitar.",
-   "at": [
-    "presets/programs:21 map:about"
-   ]
-  },
-  {
    "id": "b34affd80f",
    "text": "A new step every beat, and nobody knows who is leading.",
    "at": [
@@ -57636,13 +57013,6 @@
    ]
   },
   {
-   "id": "b467b67999",
-   "text": "Tenor lyric lead singer.",
-   "at": [
-    "presets/recipes:145 map:about"
-   ]
-  },
-  {
    "id": "b46a68fdaf",
    "text": "Draw a climb",
    "at": [
@@ -57851,13 +57221,6 @@
    "text": "Try ending on D, F♯ or A. Each fits a D major chord, the chord on the fifth note of the G major scale. That ending can sound unfinished.",
    "at": [
     "tutorials/minuet:61 map:why"
-   ]
-  },
-  {
-   "id": "b523aa74e7",
-   "text": "Singers in harmony with a long room round them.",
-   "at": [
-    "presets/programs:15 map:about"
    ]
   },
   {
@@ -58156,13 +57519,6 @@
    "text": "Four operators, a hard knock and a hollow body.",
    "at": [
     "presets/bass:208 map:about"
-   ]
-  },
-  {
-   "id": "b5ffcc84bd",
-   "text": "Detuned saws whose filter opens like brass.",
-   "at": [
-    "presets/programs:51 map:about"
    ]
   },
   {
@@ -58986,13 +58342,6 @@
    ]
   },
   {
-   "id": "b88ceb7c13",
-   "text": "Upright bass with an FM pluck.",
-   "at": [
-    "presets/recipes:75 map:about"
-   ]
-  },
-  {
    "id": "b895bc6ad1",
    "text": "Down to the bottom of the pool: the kick falls two octaves and stays there.",
    "at": [
@@ -59048,13 +58397,6 @@
    "text": "White noise, and a coloured noise darkened by a low-pass at COLOR (a harmonic). Jacks: WHITE, COLOR.",
    "at": [
     "libraries/east:198 @module about"
-   ]
-  },
-  {
-   "id": "b8c246d199",
-   "text": "A low saw through a ladder filter.",
-   "at": [
-    "presets/programs:45 map:about"
    ]
   },
   {
@@ -59585,8 +58927,7 @@
    "id": "ba4f64fad8",
    "text": "A large pipe organ.",
    "at": [
-    "presets/registrations:63 single(about)",
-    "presets/programs:117 map:about"
+    "presets/registrations:63 single(about)"
    ]
   },
   {
@@ -60232,13 +59573,6 @@
    "text": "C, F and G at once: a fourth, a fifth, and a second between the two upper voices. It is called the Georgian triad.",
    "at": [
     "studios/voices-georgia:16 writing(recap)"
-   ]
-  },
-  {
-   "id": "bc2b128094",
-   "text": "Bridged-T sub kick with pitch drop & click.",
-   "at": [
-    "presets/recipes:29 map:about"
    ]
   },
   {
@@ -60971,13 +60305,6 @@
    ]
   },
   {
-   "id": "bea33eb888",
-   "text": "Simulated tenor saxophone.",
-   "at": [
-    "presets/recipes:27 map:about"
-   ]
-  },
-  {
    "id": "bea70dda98",
    "text": "c4@4 d4@2 eb4@2 d4@2 c4@2 b3@2 c4@6 | g4@4 f4@2 eb4@4 d4@2 b3@2 c4@6 | c4@6! d4@2 eb4@8 d4@3 c4@1 b3@4 c4@8 -@2 g4@6! ab4@2 g4@4 f4@2 eb4@4 d4@1 c4@3 | eb4@6 d4@2 c4@4 d4@4 | eb4@4 f4@4 d4@8 | g4@6 f4@2 eb4@4 f4@4 | d4@4 b3@4 c4@8 | c4@2 c4@2 d4@2 eb4@2 d4@2 c4@2 b3@4 | f4@2 eb4@2 d4@2 c4@2 d4@2 b3@2 c4@4 | f4@2 eb4@2 d4@2 c4@2 d4@2 b3@2 c4@4",
    "at": [
@@ -61188,13 +60515,6 @@
    ]
   },
   {
-   "id": "bf3bdc08aa",
-   "text": "Punchy 6-op stack, analog low weight.",
-   "at": [
-    "presets/recipes:71 map:about"
-   ]
-  },
-  {
    "id": "bf3c1b66d7",
    "text": "Place this small amber globe over a dark scene. Try Screen to let the picture show through the grid.",
    "at": [
@@ -61294,13 +60614,6 @@
     "wipes/02-down:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "bf962f7a00",
-   "text": "Choir breath shimmer",
-   "at": [
-    "instruments/glass-choir-pluck:18 control(tip)"
-   ]
   },
   {
    "id": "bf96c44bfc",
@@ -62354,13 +61667,6 @@
    ]
   },
   {
-   "id": "c2f90c5028",
-   "text": "Wide detuned saw stack.",
-   "at": [
-    "presets/recipes:81 map:about"
-   ]
-  },
-  {
    "id": "c3031cbcfb",
    "text": "Nyog cag: two players take every other note of one line.",
    "at": [
@@ -62584,13 +61890,6 @@
    "text": "EURO HARMONICS",
    "at": [
     "libraries/euro-sources:90 @module"
-   ]
-  },
-  {
-   "id": "c3da432296",
-   "text": "Concert harp and plucked string.",
-   "at": [
-    "presets/recipes:111 map:about"
    ]
   },
   {
@@ -65000,13 +64299,6 @@
    ]
   },
   {
-   "id": "cae63ee0e0",
-   "text": "Folded percussion and a bongo body.",
-   "at": [
-    "presets/recipes:155 map:about"
-   ]
-  },
-  {
    "id": "cae6f14930",
    "text": "EURO ONE TO MANY",
    "at": [
@@ -66645,13 +65937,6 @@
    ]
   },
   {
-   "id": "d01b400489",
-   "text": "Robotic lyric vocoder voice.",
-   "at": [
-    "presets/recipes:149 map:about"
-   ]
-  },
-  {
    "id": "d01c391c5e",
    "text": "Jo-ha-kyū: a slow beginning, a break, and a quick end.",
    "at": [
@@ -66849,13 +66134,6 @@
    "text": "Steel strings over a tight skin: loud and soon gone.",
    "at": [
     "presets/guitar:490 map:about"
-   ]
-  },
-  {
-   "id": "d09d819791",
-   "text": "Soprano lyric/phoneme singing voice.",
-   "at": [
-    "presets/recipes:143 map:about"
    ]
   },
   {
@@ -68519,13 +67797,6 @@
    "max": 40
   },
   {
-   "id": "d5ee0ce613",
-   "text": "Sub kick morphing into wavefolder.",
-   "at": [
-    "presets/recipes:53 map:about"
-   ]
-  },
-  {
    "id": "d5efdd3cbe",
    "text": "Listen to one note at a time. Each is approached from below, held until it is quite still, and left as if with regret",
    "at": [
@@ -68763,13 +68034,6 @@
    ]
   },
   {
-   "id": "d6cfcd3dcd",
-   "text": "Two waves that cancel into a hollow tone.",
-   "at": [
-    "presets/programs:87 map:about"
-   ]
-  },
-  {
    "id": "d6d04cfa17",
    "text": "Slit",
    "at": [
@@ -68782,13 +68046,6 @@
    "text": "Start at the top, and come down one at a time.",
    "at": [
     "studios/melody-up-and-down:12 singing(ask)"
-   ]
-  },
-  {
-   "id": "d6dd61b953",
-   "text": "6-oscillator metallic closed hi-hat.",
-   "at": [
-    "presets/recipes:45 map:about"
    ]
   },
   {
@@ -69243,13 +68500,6 @@
    "max": 80
   },
   {
-   "id": "d885d01883",
-   "text": "A folded wave whose folds move.",
-   "at": [
-    "presets/programs:99 map:about"
-   ]
-  },
-  {
    "id": "d88c3f4dfc",
    "text": "Two themes, a part that works with pieces of them, and the two themes again.",
    "at": [
@@ -69425,13 +68675,6 @@
    "text": "Choose Timbila.",
    "at": [
     "studios/pitch-sevens:15 choosing(ask)"
-   ]
-  },
-  {
-   "id": "d8e4b1467d",
-   "text": "Four operators: a hard digital bass.",
-   "at": [
-    "presets/four-op:15 map:about"
    ]
   },
   {
@@ -69930,13 +69173,6 @@
    "max": 180
   },
   {
-   "id": "dab179e540",
-   "text": "Detuned supersaw beating, PD phase bite.",
-   "at": [
-    "presets/recipes:79 map:about"
-   ]
-  },
-  {
    "id": "dab36388f9",
    "text": "Lay all four, from the opening to the way home.",
    "at": [
@@ -70047,13 +69283,6 @@
    "max": 40
   },
   {
-   "id": "db05474118",
-   "text": "Bowed waveguide sustain, crystalline grains.",
-   "at": [
-    "presets/recipes:101 map:about"
-   ]
-  },
-  {
    "id": "db091ce369",
    "text": "Tap a pad to hear it. Tap steps to place hits.",
    "at": [
@@ -70087,13 +69316,6 @@
    "text": "Compression that breathes with the beat.",
    "at": [
     "presets/inserts:221 map:about"
-   ]
-  },
-  {
-   "id": "db274bb6dc",
-   "text": "Hammer, strings and soundboard.",
-   "at": [
-    "presets/recipes:7 map:about"
    ]
   },
   {
@@ -71286,13 +70508,6 @@
     "racks/vespers-fault:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "df0d00144b",
-   "text": "A cube of analog waves to move through.",
-   "at": [
-    "presets/programs:177 map:about"
-   ]
   },
   {
    "id": "df0dea29ad",
@@ -72560,13 +71775,6 @@
    "max": 180
   },
   {
-   "id": "e2fff6adc2",
-   "text": "Plucked violin section and wood body.",
-   "at": [
-    "presets/recipes:121 map:about"
-   ]
-  },
-  {
    "id": "e3001a89a2",
    "text": "fitted-lab-name-drawbar-organ",
    "at": [
@@ -72893,13 +72101,6 @@
    "text": "This beat fraction exceeds the exact integer range.",
    "at": [
     "libraries/rhythm:53 fail"
-   ]
-  },
-  {
-   "id": "e3f5ffe447",
-   "text": "A folded wave through a low-pass gate, plucked.",
-   "at": [
-    "presets/programs:81 map:about"
    ]
   },
   {
@@ -73518,13 +72719,6 @@
    "max": 40
   },
   {
-   "id": "e5e089fef0",
-   "text": "A slow pad with a wide chorus.",
-   "at": [
-    "presets/programs:57 map:about"
-   ]
-  },
-  {
    "id": "e5e194d20f",
    "text": "Basement",
    "at": [
@@ -74058,6 +73252,13 @@
    "max": 40
   },
   {
+   "id": "e76f6f2875",
+   "text": "A hard digital bass on six-operator FM.",
+   "at": [
+    "presets/four-op:15 map:about"
+   ]
+  },
+  {
    "id": "e771f0cb5a",
    "text": "Dm Bb/D Dm C7 F Gm Am Bb C Dm C7 F F7 D7 Gm Gm7 E7",
    "at": [
@@ -74277,7 +73478,7 @@
    "id": "e8116e0ba8",
    "text": "Stiff/Neck/Mute/Throat, spectral tilt + SVF filter cutoff",
    "at": [
-    "libraries/universal-gm:527 control(tip)"
+    "libraries/universal-gm:530 control(tip)"
    ]
   },
   {
@@ -74586,13 +73787,6 @@
    "text": "Make a piece",
    "at": [
     "studios/chance-phase:17 counting(goal)"
-   ]
-  },
-  {
-   "id": "e8e6fc0ee5",
-   "text": "Choir brightness",
-   "at": [
-    "instruments/glass-choir-pluck:17 control(tip)"
    ]
   },
   {
@@ -75278,13 +74472,6 @@
    "text": "One stroke of the press, tuned: a rail, a bar or a plate.",
    "at": [
     "presets/wild:175 sound(about)"
-   ]
-  },
-  {
-   "id": "ea76da1912",
-   "text": "The full chorus of an organ, added from sines.",
-   "at": [
-    "presets/programs:123 map:about"
    ]
   },
   {
@@ -76416,13 +75603,6 @@
    ]
   },
   {
-   "id": "edc8aa1e6f",
-   "text": "West-Coast wavefolder bite",
-   "at": [
-    "instruments/neural-reed-synth:15 control(tip)"
-   ]
-  },
-  {
    "id": "edc99d91ae",
    "text": "FM droplet shimmer",
    "at": [
@@ -76632,13 +75812,6 @@
    ]
   },
   {
-   "id": "ee5e4c8542",
-   "text": "5-stage wavefold squelch, analog sub.",
-   "at": [
-    "presets/recipes:77 map:about"
-   ]
-  },
-  {
    "id": "ee6d0a3639",
    "text": "fitted-lab-pair-panel-chest",
    "at": [
@@ -76799,7 +75972,7 @@
    "id": "ef0a194f52",
    "text": "Lid/Sympathy/Air/Chamber + stereo chorus",
    "at": [
-    "libraries/universal-gm:528 control(tip)"
+    "libraries/universal-gm:531 control(tip)"
    ]
   },
   {
@@ -79177,13 +78350,6 @@
    ]
   },
   {
-   "id": "f69a46b4e3",
-   "text": "An FM bell with a metal edge.",
-   "at": [
-    "presets/programs:75 map:about"
-   ]
-  },
-  {
    "id": "f69c4a312a",
    "text": "Use a synth to hear how piano notes fade, overlap and change with the pedal",
    "at": [
@@ -79210,13 +78376,6 @@
    "text": "A triangle: soft, with a few odd harmonics.",
    "at": [
     "presets/registrations:22 single(about)"
-   ]
-  },
-  {
-   "id": "f6d628013f",
-   "text": "Four-burst BP noise hand clap, tail.",
-   "at": [
-    "presets/recipes:43 map:about"
    ]
   },
   {
@@ -79558,13 +78717,6 @@
    ]
   },
   {
-   "id": "f814312121",
-   "text": "A coarse sampled attack over a synthesised body.",
-   "at": [
-    "presets/programs:111 map:about"
-   ]
-  },
-  {
    "id": "f8182e819f",
    "text": "Take one away",
    "at": [
@@ -79812,13 +78964,6 @@
    "text": "V steps down to IV and then home. In a European hymn that order is rare. In a blues it is the sound of the last line.",
    "at": [
     "studios/chords-twelve:14 filling(recap)"
-   ]
-  },
-  {
-   "id": "f90102391a",
-   "text": "Bronze bell and ringing upper partials.",
-   "at": [
-    "presets/recipes:133 map:about"
    ]
   },
   {
@@ -80518,24 +79663,10 @@
    ]
   },
   {
-   "id": "fad5de788a",
-   "text": "Dual swept oscillators, crisp filtered snap.",
-   "at": [
-    "presets/recipes:35 map:about"
-   ]
-  },
-  {
    "id": "fae0cb44c2",
    "text": "The drums enter after four bars. When do they drop out?",
    "at": [
     "lessons/acid:95 say"
-   ]
-  },
-  {
-   "id": "fae1687809",
-   "text": "Bowed strings on a violin body.",
-   "at": [
-    "presets/recipes:115 map:about"
    ]
   },
   {
@@ -80935,13 +80066,6 @@
    ]
   },
   {
-   "id": "fc334c2a5f",
-   "text": "Pure 5-stage wavefolder, low-pass gate.",
-   "at": [
-    "presets/recipes:87 map:about"
-   ]
-  },
-  {
    "id": "fc39b18f28",
    "text": "both",
    "at": [
@@ -81106,13 +80230,6 @@
     "racks/quintet-cellar:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "fcb0ad0d15",
-   "text": "Plucked classical nylon strings, body.",
-   "at": [
-    "presets/recipes:9 map:about"
-   ]
   },
   {
    "id": "fcb57e99c1",
@@ -81622,13 +80739,6 @@
    ]
   },
   {
-   "id": "fe69f5123f",
-   "text": "Warm wooden bar modes, acoustic resonance.",
-   "at": [
-    "presets/recipes:135 map:about"
-   ]
-  },
-  {
    "id": "fe6bae2bdc",
    "text": "Em C Em C",
    "at": [
@@ -81947,13 +81057,6 @@
    "text": "Now the octave down in place of the octave up.",
    "at": [
     "studios/colour-doubling:12 leaving_only(ask)"
-   ]
-  },
-  {
-   "id": "ff82ea60e6",
-   "text": "Warm rosin bowed bore, rich cello body.",
-   "at": [
-    "presets/recipes:117 map:about"
    ]
   },
   {

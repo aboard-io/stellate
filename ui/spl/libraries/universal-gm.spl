@@ -1,4 +1,7 @@
-# Neural 9 voices and the General MIDI index.
+# Retired for Neural 9 authoring (SDK piece 10).
+# Retained strictly as a read-only compatibility shim for legacy playback and existing callers
+# (ui/spl-bridge.js, ui/spl/presets/patches/registrations.spl, tools/fit/audit.mjs).
+# Use the standardized instrument families in ui/spl/instruments/families/*.spl for new authoring.
 use "instrument"
 use "gm-table"
 

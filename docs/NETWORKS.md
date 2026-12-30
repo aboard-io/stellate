@@ -14,9 +14,9 @@ Files are in `ui/cards/`. Training IDs refer to [the recording inventory](../too
 | Voice | singer-tenor.bin | 2136202 | bdl and vocalset | Singing |
 | Voice | singer-baritone.bin | 2136202 | rms and vocalset | Singing |
 | Voice | singer-bass.bin | 2136202 | rms and vocalset | Singing |
-| Neural instrument | neural9-morph.bin | 20992 | gm, pcm, vocalset | SynthParts.h, two moving spectra for Neural 9, the Room’s Neuron and neural hybrids |
+| Neural instrument | neural9-morph.bin | 20992 | gm, pcm, vocalset | SynthParts.h, read-only legacy playback for saved Neural 9 / `ddsp` patches |
 
-Only a neural tone in a morph slot requests the morph card. The three neural starting tones, Neural strings to choir, Neural Glass Choir Pluck, Neural Reed Synth and Neural 9 Morph use it. Grains use oscillators or an excitation signal. The phase core scans eight harmonic frames. GM uses 96 models and 32 synths.
+Only a legacy neural tone in a morph slot requests the morph card. Neural 9 authoring (including `neural-morph.spl`, `neural-reed-synth.spl`, `glass-choir-pluck.spl`, `programs.spl`, `recipes.spl`, and the `room-neuron.js` authoring room) is retired in favor of the six standardized families; the card remains solely for read-only playback of saved songs and legacy fixtures. Grains use oscillators or an excitation signal. The phase core scans eight harmonic frames. GM uses 96 models and 32 synths.
 
 The worklet holds note events and playback until the requested cards arrive. Changing songs releases abandoned card requests. A short tap that finished while loading gets a sounding interval when the card arrives. The page fetches the cards for the song being rendered, even if the live engine has never played it. Previews and renders share downloads. Use a sound online before taking it offline.
 

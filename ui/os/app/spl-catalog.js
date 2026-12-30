@@ -1638,7 +1638,6 @@ window.S88App.splFiles = {
     "folds",
     "french-horn",
     "fretless-bass",
-    "glass-choir-pluck",
     "glockenspiel",
     "gm-128",
     "gm-drums",
@@ -1659,8 +1658,6 @@ window.S88App.splFiles = {
     "music-box",
     "muted-guitar",
     "muted-trumpet",
-    "neural-morph",
-    "neural-reed-synth",
     "nylon-guitar",
     "oboe",
     "ocarina",
@@ -3312,9 +3309,7 @@ window.S88App.splPaths = {
   "instruments/rack": "instruments/families/rack",
   "instruments/sampler": "instruments/families/sampler",
   "instruments/bowed-fm-bell": "instruments/hybrids/bowed-fm-bell",
-  "instruments/glass-choir-pluck": "instruments/hybrids/glass-choir-pluck",
   "instruments/magnetic-rain-plate": "instruments/hybrids/magnetic-rain-plate",
-  "instruments/neural-reed-synth": "instruments/hybrids/neural-reed-synth",
   "instruments/sub-organ-brass": "instruments/hybrids/sub-organ-brass",
   "instruments/supersaw-board": "instruments/hybrids/supersaw-board",
   "instruments/talking-acid": "instruments/hybrids/talking-acid",
@@ -4113,17 +4108,9 @@ window.S88App.splMetadata = {
     "title": "Bowed FM Bell",
     "about": "Surreal hybrid: through-zero FM metallic carrier coupled with a struck modal bar and wavefolder shimmer."
   },
-  "instruments/glass-choir-pluck": {
-    "title": "Neural Glass Choir Pluck",
-    "about": "A neural choir over plucked strings."
-  },
   "instruments/magnetic-rain-plate": {
     "title": "Magnetic Rain Plate",
     "about": "Surreal hybrid: metallic FM droplets and colored noise exciting a resonant modal steel plate through a bandpass SVF."
-  },
-  "instruments/neural-reed-synth": {
-    "title": "Neural Reed Synth",
-    "about": "Breath shapes a neural tone through a wavefolder."
   },
   "instruments/sub-organ-brass": {
     "title": "Sub Organ Brass",
@@ -4168,10 +4155,6 @@ window.S88App.splMetadata = {
   "instruments/muted-trumpet": {
     "title": "Muted trumpet",
     "about": "Blow into the cup. Tighten the lips a little at a time and listen for the next register."
-  },
-  "instruments/neural-morph": {
-    "title": "Neural 9 Morph",
-    "about": "Turn Morph to blend two learned tones."
   },
   "instruments/nylon-guitar": {
     "title": "Nylon-string guitar",

@@ -990,16 +990,54 @@ function build(M) {
   };
   S.validate = song => S.invariants(song, S.check(S.song, song, []));
   // an op is checked where it lands: its value against the schema there (the whole song's invariants are checked after)
-  S.checkOp = (_doc, op) => {
+  /** @param {unknown} rootObj @param {Path} path @returns {unknown} */
+  const getAt = (rootObj, path) => {
+    let cur = rootObj;
+    for (const k of path) {
+      if (cur == null || typeof cur !== 'object') return undefined;
+      cur = Reflect.get(cur, k);
+    }
+    return cur;
+  };
+  /** @param {unknown} next @param {unknown} prev @returns {boolean} */
+  const addsN9Mat = (next, prev) => {
+    if (!Array.isArray(next) || !next.length) return false;
+    if (!Array.isArray(prev) || !prev.length) return true;
+    const kept = new Set(prev.map(row => JSON.stringify(row)));
+    return next.some(row => !kept.has(JSON.stringify(row)));
+  };
+  /** @param {unknown} next @param {unknown} prev @returns {boolean} */
+  const addsFm4Op = (next, prev) => isObj(next) && Reflect.get(next, 'type') === 'FM4' && (!isObj(prev) || Reflect.get(prev, 'type') !== 'FM4');
+  /** @param {unknown} next @param {unknown} prev @returns {boolean} */
+  const addsFm4In = (next, prev) => {
+    if (addsFm4Op(next, prev)) return true;
+    if (isObj(next)) {
+      const nextOps = Reflect.get(next, 'ops');
+      const prevOps = isObj(prev) ? Reflect.get(prev, 'ops') : undefined;
+      if (Array.isArray(nextOps) && nextOps.some((o, i) => addsFm4Op(o, Array.isArray(prevOps) ? prevOps[i] : undefined))) return true;
+    }
+    return Array.isArray(next) && next.some((item, i) => addsFm4In(item, Array.isArray(prev) ? prev[i] : undefined));
+  };
+  S.checkOp = (doc, op) => {
     /** @type {string[]} */
     const errs = [];
     if (!op || !Array.isArray(op.path)) return ['not an op'];
     const n = S.at(op.path);
     if (!n) return [op.path.join('.') + ': no such place in a song'];
-    if (op.op === 'set') { if (op.value === undefined) { const parent = S.at(op.path.slice(0, -1)); if (parent && parent.t === 'obj' && parent.req && parent.req.includes(String(op.path[op.path.length - 1]))) errs.push(op.path.join('.') + ': required'); } else S.check(n, op.value, op.path, errs); }
-    else if (op.op === 'splice') {
+    const last = op.path[op.path.length - 1];
+    const prev = getAt(doc, op.path);
+    if (op.op === 'set') {
+      if (op.value === undefined) { const parent = S.at(op.path.slice(0, -1)); if (parent && parent.t === 'obj' && parent.req && parent.req.includes(String(last))) errs.push(op.path.join('.') + ': required'); }
+      else S.check(n, op.value, op.path, errs);
+      // SDK piece 10: keep legacy playback validation intact, but block new n9Mat / FM4 authoring.
+      if (last === 'n9Mat' && addsN9Mat(op.value, prev)) errs.push(op.path.join('.') + ': Neural 9 matrix authoring (n9Mat) is retired');
+      if (last === 'type' && op.path[op.path.length - 3] === 'ops' && op.value === 'FM4' && prev !== 'FM4') errs.push(op.path.join('.') + ': Four-operator FM4 authoring is retired; use FM6');
+      if ((last === 'ops' || op.path[op.path.length - 2] === 'ops' || last === 'patch' || last === 'kit' || op.path[op.path.length - 2] === 'kit') && addsFm4In(op.value, prev)) errs.push(op.path.join('.') + ': Four-operator FM4 authoring is retired; use FM6');
+    } else if (op.op === 'splice') {
       if (n.t !== 'arr') return [op.path.join('.') + ': not a list'];
       (op.items || []).forEach((x, i) => S.check(n.item, x, op.path.concat(op.at + i), errs));
+      if (last === 'n9Mat' && (op.items || []).length > 0) errs.push(op.path.join('.') + ': Neural 9 matrix authoring (n9Mat) is retired');
+      if ((last === 'ops' || last === 'kit') && (op.items || []).some(x => addsFm4In(x, undefined))) errs.push(op.path.join('.') + ': Four-operator FM4 authoring is retired; use FM6');
     } else if (op.op === 'move') { if (n.t !== 'arr') return [op.path.join('.') + ': not a list']; }
     else errs.push('unknown op ' + String(Reflect.get(op, 'op')));
     return errs;

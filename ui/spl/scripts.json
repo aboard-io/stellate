@@ -6757,24 +6757,10 @@
    "folder": "hybrids"
   },
   {
-   "id": "glass-choir-pluck",
-   "name": "NEURAL GLASS CHOIR PLUCK",
-   "path": "spl/instruments/hybrids/glass-choir-pluck.spl",
-   "about": "A neural choir over plucked strings.",
-   "folder": "hybrids"
-  },
-  {
    "id": "magnetic-rain-plate",
    "name": "MAGNETIC RAIN PLATE",
    "path": "spl/instruments/hybrids/magnetic-rain-plate.spl",
    "about": "Surreal hybrid: metallic FM droplets and colored noise exciting a resonant modal steel plate through a bandpass SVF.",
-   "folder": "hybrids"
-  },
-  {
-   "id": "neural-reed-synth",
-   "name": "NEURAL REED SYNTH",
-   "path": "spl/instruments/hybrids/neural-reed-synth.spl",
-   "about": "Breath shapes a neural tone through a wavefolder.",
    "folder": "hybrids"
   },
   {
@@ -6851,12 +6837,6 @@
    "name": "MUTED TRUMPET",
    "path": "spl/instruments/muted-trumpet.spl",
    "about": "Blow into the cup. Tighten the lips a little at a time and listen for the next register."
-  },
-  {
-   "id": "neural-morph",
-   "name": "NEURAL 9 MORPH",
-   "path": "spl/instruments/neural-morph.spl",
-   "about": "Turn Morph to blend two learned tones."
   },
   {
    "id": "nylon-guitar",

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { FluentBundle, FluentResource } from '@fluent/bundle';
@@ -26,7 +26,7 @@ import patchesBank from '../ui/presets/patches.json' with { type: 'json' };
  * @typedef {import('../kits/instrument-kit/index.d.ts').MainControlBinding} MainControlBinding
  * @typedef {import('../kits/instrument-kit/index.d.ts').PatchControlValues} PatchControlValues
  * @typedef {import('../kits/instrument-kit/index.d.ts').InstrumentSpec} InstrumentSpec
- * @typedef {{ validate(song: unknown): string[]; patch: { fields: { n9Mat?: object; n9Input?: object; algo?: object } } }} SongSchema
+ * @typedef {{ validate(song: unknown): string[]; checkOp(doc: unknown, op: unknown): string[]; patch: { fields: { n9Mat?: object; n9Input?: object; algo?: object } } }} SongSchema
  */
 
 /**
@@ -390,7 +390,7 @@ test('all six families apply cleanly onto live Stellate 88 song tracks via the c
   assert.equal(M.song.tracks[5].mode, 3);
 });
 
-test('existing Model Lab instruments, Granular, Neural 9, four-op FM, and the five modeled instruments remain intact', () => {
+test('existing Model Lab instruments, Granular, and five modeled instruments remain intact while Neural 9 and four-op FM authoring are retired', () => {
   // 1. All 77 Model Lab specs intact
   /** @type {string[]} */
   const approved = JSON.parse(read('kits/instrument-kit/instruments.json'));
@@ -415,15 +415,33 @@ test('existing Model Lab instruments, Granular, Neural 9, four-op FM, and the fi
     assert.equal(preset.patch.ops?.[0]?.type, 'SPECTRA');
   }
 
-  // 4. Neural 9 remains intact (piece 10 happens later)
-  assert.ok(read('ui/spl/instruments/neural-morph.spl').includes('design.instrument'));
-  assert.ok(read('ui/spl/instruments/hybrids/neural-reed-synth.spl').includes('design.instrument'));
-  assert.ok(read('ui/spl/instruments/hybrids/glass-choir-pluck.spl').includes('design.instrument'));
+  // 4. Neural 9 authoring is retired (read-only legacy playback compat remains)
+  assert.equal(existsSync(new URL('../ui/spl/instruments/neural-morph.spl', import.meta.url)), false);
+  assert.equal(existsSync(new URL('../ui/spl/instruments/hybrids/neural-reed-synth.spl', import.meta.url)), false);
+  assert.equal(existsSync(new URL('../ui/spl/instruments/hybrids/glass-choir-pluck.spl', import.meta.url)), false);
+  assert.match(read('ui/spl/presets/programs/programs.spl'), /let presets = \[\]/);
+  assert.match(read('ui/spl/presets/recipes/recipes.spl'), /let presets = \[\]/);
+  assert.match(read('ui/room-neuron.js'), /Neural 9 editor retired/);
+  /** @type {{ S88SoundKinds?: { IDS: string[] } }} */
+  const kindsWin = {};
+  runInNewContext(read('ui/sound-kinds.js'), { window: kindsWin, globalThis: kindsWin, require: (/** @type {string} */ id) => id === './lib/l10n/index.js' ? { t: (/** @type {string} */ k) => k } : {} });
+  assert.ok(kindsWin.S88SoundKinds && !kindsWin.S88SoundKinds.IDS.includes('NEURON'));
+  for (const cmd of ['neuron.route', 'neuron.clear', 'sound.join', 'sound.feed', 'op.model']) {
+    assert.equal(C.when(cmd, { k: 0, src: 0, dst: 1, from: 0, to: 1, mode: 1, amt: 50 }), false, `${cmd} should be retired`);
+  }
   assert.ok(Object.hasOwn(schema.patch.fields, 'n9Mat'));
   assert.ok(Object.hasOwn(schema.patch.fields, 'n9Input'));
+  assert.ok(schema.checkOp({ tracks: [{ patch: { n9Mat: [] } }] }, { op: 'set', path: ['tracks', 0, 'patch', 'n9Mat'], value: [[0, 1, 1, 50]] }).length > 0);
+  assert.deepEqual(schema.checkOp({ tracks: [{ patch: { n9Mat: [[0, 1, 1, 50]] } }] }, { op: 'set', path: ['tracks', 0, 'patch', 'n9Mat'], value: [] }), []);
 
-  // 5. Four-operator FM remains intact (piece 10 happens later)
-  assert.ok(M.OPTYPES.includes('FM4'));
-  assert.ok(Object.hasOwn(schema.patch.fields, 'algo'));
-  assert.ok(read('ui/spl/presets/patches/four-op.spl').length > 0);
+  // 5. Four-operator FM authoring is retired (Digital bass migrated onto FM6; read-only compat remains)
+  assert.equal(C.when('sound.algo', { value: 0 }), false);
+  assert.equal(C.when('op.kind', { k: 0, type: 'FM4' }), false);
+  assert.ok(schema.checkOp({ tracks: [{ patch: { ops: [{ type: 'OSC' }] } }] }, { op: 'set', path: ['tracks', 0, 'patch', 'ops', 0, 'type'], value: 'FM4' }).length > 0);
+  assert.ok(M.OPTYPES.includes('FM4'), 'legacy FM4 read-only compat remains in OPTYPES');
+  assert.ok(Object.hasOwn(schema.patch.fields, 'algo'), 'legacy algo read-only compat remains in schema');
+  assert.equal(patchesBank.some(p => p.patch.ops?.some(o => o.type === 'FM4')), false, 'no factory patch should author FM4');
+  const migratedBass = patchesBank.find(p => p.name === 'Digital bass, 6-op');
+  assert.ok(migratedBass, 'migrated Digital bass, 6-op preset must exist');
+  assert.equal(migratedBass.patch.ops?.[0]?.type, 'FM6');
 });
