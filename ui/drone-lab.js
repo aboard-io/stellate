@@ -221,6 +221,7 @@ function sets(parent, name, value, pick) {
   for (const t of root.S88.TABLE_ROM) {
     const family = root.S88Library.waveGroup(t.name, t.cat);
     if (!groups.has(family)) {
+      /** @type {Record<string, string>} */
       const WAVE_FAMILIES = { analog: 'wave-family-analog', organ: 'wave-family-organ', piano: 'wave-family-piano', vowels: 'wave-family-vowels', digital: 'wave-family-digital', fm: 'wave-family-fm', harmonics: 'wave-family-harmonics', noise: 'wave-family-noise', guitar: 'wave-family-guitar', bass: 'wave-family-bass', winds: 'wave-family-winds', brass: 'wave-family-brass', strings: 'wave-family-strings', bells: 'wave-family-bells', recordings: 'wave-family-recordings', lfo: 'wave-family-lfo', song: 'wave-family-song' };
       const group = el(menu, 'optgroup');
       group.label = msg(WAVE_FAMILIES[family.toLowerCase()] || 'wave-family-analog');
@@ -703,8 +704,8 @@ function frame(t) {
     const data = { mono: r.mono, l: r.l, r: r.r, bins: r.bins, sampleRate: r.ac.sampleRate }, info = S.analyzeFrame(data, 120, { nowMs: t });
     if (due) {
       const v=root.S88Bench.settings({set:{VOLTS:80}});
-      root.S88Bench.preview(p.wave.cvs,r.l,r.r,data.sampleRate,v);
-      root.S88Bench.preview(p.xy.cvs,r.l,r.r,data.sampleRate,{...v,MODE:100});
+      root.S88Bench.preview?.(p.wave.cvs,r.l,r.r,data.sampleRate,v);
+      root.S88Bench.preview?.(p.xy.cvs,r.l,r.r,data.sampleRate,{...v,MODE:100});
     }
     if (due) { slow = t; S.render(p.spec.cvs, data, { mode: 'spec', info }); scroll(p.roll, r, t); partials(p.part, r, pal); }
     beating(p.beat, n, pal);

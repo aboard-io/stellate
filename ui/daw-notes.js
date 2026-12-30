@@ -378,6 +378,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** how loud the drum is, and the same drum from another kit: they leave the menu open, to try the next (Kit.over) */
   const rowTop = n => h('div', { class: 'drumset' }, ...Kit.over(n).map(q => q.slide ? g.drumLevel(t, n) : h('div', { class: 'nesound' }, [-1, 1].map(by => h('button', { type: 'button', class: 'pl-b', 'data-k': 'drumsound' + by, 'aria-label': msg(by < 0 ? 'notes-drum-sound-before' : 'notes-drum-sound-next'),
     onclick: e => { run(q.command, { ...q.args, by }); e.currentTarget.parentNode.querySelector('b').textContent = g.padsOf(S().tracks[t])[n]; if (!playing()) { M.start(); M.flush(); run('drum.pad', { pad: n, tap: true }); } } }, icon(by < 0 ? 'left' : 'right', 16))).toSpliced(1, 0, h('b', { 'aria-live': 'polite' }, names[n])))));
+  /** @type {Record<string, string>} */
   const ROW_WORD = {
     'notes-fill-every-step': 'notes-fill-every-step', 'notes-fill-every-2-steps': 'notes-fill-every-2-steps',
     'notes-fill-every-beat': 'notes-fill-every-beat', 'notes-fill-every-2-beats': 'notes-fill-every-2-beats',

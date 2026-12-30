@@ -9,8 +9,8 @@ const U = {
   st: (/** @type {number} */ v) => window.S88Units ? window.S88Units.semitones(v) : msg('unit-semitones', { value: v }),
   ms: (/** @type {number} */ v) => window.S88Units ? window.S88Units.ms(v) : msg('unit-ms', { value: v }),
   sec: (/** @type {number} */ v) => window.S88Units ? window.S88Units.seconds(v, { places: 3 }) : msg('unit-seconds', { value: v.toFixed(3) }),
-  pct: (/** @type {number} */ v) => window.S88Units ? window.S88Units.percent(v) : window.S88L10n.percent(v),
-  num: (/** @type {number} */ v) => window.S88Units ? window.S88Units.number(v) : window.S88L10n.number(v),
+  pct: (/** @type {number} */ v) => window.S88Units ? window.S88Units.percent(v) : (window.S88L10n.percent ? window.S88L10n.percent(v) : String(v)),
+  num: (/** @type {number} */ v) => window.S88Units ? window.S88Units.number(v) : (window.S88L10n.number ? window.S88L10n.number(v) : String(v)),
 };
 const T = { rate: id => (TK.info(id) || {}).rate || 48000, len: id => (TK.info(id) || {}).frames || 0 };
 // ======================================================================= the picture of a sound: loudest and quietest of every 64 frames
@@ -203,7 +203,7 @@ async function editor(body,g,t,room=false) {
       ...(on===undefined?{}:{'aria-pressed':String(on)})},
       icon && window.S88Plain.icon(icon,16),icon?h('span',{class:'wave-caption'},label):label);
   };
-  /** @template {string} V @param {string} label @param {readonly [V, string][]} items @param {(v: V) => void} go */
+  /** @template {string} V @param {string} label @param {readonly (readonly [V, string])[]} items @param {(v: V) => void} go */
   function choose(label,items,go) {
     const el=button(label+' \u25be',()=>window.S88Plain.menu(el,items.map(([v,text])=>({label:text,go:()=>go(v)})),{label}));
     return el;
@@ -507,17 +507,19 @@ async function editor(body,g,t,room=false) {
     if(key==='formant') return c.formant??0;
     return 0;
   }
+  /** @type {Record<string, string>} */
   const SNAP_KEY={free:'clip-editor-snap-free',beat:'clip-editor-snap-beat',zero:'clip-editor-snap-zero',onset:'clip-editor-snap-onset'};
   const MODE_KEY={edit:'clip-editor-mode-edit',pan:'clip-editor-mode-pan',fade:'clip-editor-mode-fade',gain:'clip-editor-mode-gain',warp:'clip-editor-mode-warp',chop:'clip-editor-mode-chop'};
+  /** @type {Record<string, string>} */
   const HELP_KEY={edit:'clip-editor-help-edit',pan:'clip-editor-help-pan',fade:'clip-editor-help-fade',gain:'clip-editor-help-gain',warp:'clip-editor-help-warp',chop:'clip-editor-help-chop',groove:'clip-editor-help-groove'};
   const EDIT_BTNS=/** @type {const} */ ([['cut','clip-editor-cut',''],['copy','clip-editor-copy','copy'],['paste','clip-editor-paste',''],['trim','clip-editor-trim',''],['silence','clip-editor-silence',''],['reverse','clip-editor-reverse','flip']]);
   const MORE_KEYS=/** @type {const} */ ([['ripple','clip-editor-ripple-delete'],['crossfade','clip-editor-crossfade'],['peak','clip-editor-peak-1db'],['lufs','clip-editor-lufs-14'],['duplicate','clip-editor-duplicate'],['mute','clip-editor-mute'],['remove','clip-editor-delete-clip'],['consolidate','clip-editor-consolidate']]);
   const CURVE_KEYS=/** @type {const} */ (['clip-editor-curve-smooth','clip-editor-curve-power','clip-editor-curve-linear']);
   function controls() {
     shown=layout();
-    root.dataset.mode=u.mode[0].toUpperCase()+u.mode.slice(1);
+    root.dataset.mode=(u.mode[0]||'').toUpperCase()+u.mode.slice(1);
     const mode=u.mode, full=!c.mode||c.mode==='FULL';
-    const snapItems=/** @type {const} */ (['free','beat','zero','onset']).map(v=>/** @type {const} */ ([v,msg(SNAP_KEY[v])]));
+    const snapItems=/** @type {const} */ (['free','beat','zero','onset']).map(v=>/** @type {const} */ ([v,msg(SNAP_KEY[v]||'clip-editor-snap-free')]));
     top.replaceChildren(
       button(msg('clip-editor-play'),()=>hear(),undefined,'play'),
       button('\u2212',()=>zoom(u.span*4),undefined,'zoomout'),
@@ -546,7 +548,8 @@ async function editor(body,g,t,room=false) {
       button('?',()=>{u.help=!u.help;controls();},u.help)
     );
     help.hidden=!u.help;
-    help.textContent=HELP_KEY[mode]?msg(HELP_KEY[mode]):'';
+    const helpId=HELP_KEY[mode];
+    help.textContent=helpId?msg(helpId):'';
     tools.replaceChildren();extra.replaceChildren();
     const knobs=h('div',{class:'wave-settings'});
     sliders.clear();

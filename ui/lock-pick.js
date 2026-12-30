@@ -8,8 +8,11 @@
 const msg = root.S88L10n.t;
 // Keep one popup open while browsing, turning the wheel or auditioning.
 // Only a choice touches the song. The preview uses the track in hand.
+/** @type {Record<string, string>} */
 const RH_SUFFIX = { d: 'rh-d', t: 'rh-t', q: 'rh-q' };
+/** @type {Record<string, string>} */
 const RH_GROUP = { straight: 'rh-straight', swung: 'rh-swung', world: 'rh-world', drums: 'rh-drums', yours: 'rh-yours' };
+/** @type {Record<string, string>} */
 const RH_ID = {
   own: 'rh-own', hold: 'rh-hold', offbeat: 'rh-offbeat', backbeat: 'rh-backbeat', swing55: 'rh-swing55', swing60: 'rh-swing60',
   swing65: 'rh-swing65', swing70: 'rh-swing70', shuffle: 'rh-shuffle', shuffle16: 'rh-shuffle16', gallop: 'rh-gallop',
@@ -25,10 +28,11 @@ function title(g) {
   if(g.name) return g.name;
   if(g.id==='euclid' && g.n) return msg('rh-euclid')+' \u00b7 '+g.hits.length+'/'+g.n;
   if(g.id.startsWith('1/')) {
-    const suffix=g.id.slice(-1);
-    return RH_SUFFIX[suffix]?g.id.slice(0,-1)+' '+msg(RH_SUFFIX[suffix]):g.id;
+    const suffix=g.id.slice(-1), sk=RH_SUFFIX[suffix];
+    return sk?g.id.slice(0,-1)+' '+msg(sk):g.id;
   }
-  return g.id==='grid'?String(g.period):RH_ID[g.id]?msg(RH_ID[g.id]):g.id;
+  const ik=RH_ID[g.id];
+  return g.id==='grid'?String(g.period):ik?msg(ik):g.id;
 }
 /**
  * @typedef {{
@@ -182,7 +186,7 @@ function rhythm(at,o) {
     list.replaceChildren(...items); list.scrollTop=0;
     if(list.isConnected) list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
   }
-  for(const group of [...Object.keys(R.grids),'yours']) tabs.append(btn(group,RH_GROUP[group]?msg(RH_GROUP[group]):group,()=>page(group)));
+  for(const group of [...Object.keys(R.grids),'yours']) { const gk=RH_GROUP[group]; tabs.append(btn(group,gk?msg(gk):group,()=>page(group))); }
   page(groupAtOpen);
   const snap=o.snap && h('div',{class:'rg-fields'},o.snap,btn('snap-full','100%',()=>o.set({time:100}),{'aria-label':msg('lock-snap')+' 100%'}));
   const box=P.menu(at,[tabs,snap,h('div',{class:'rg-heading'},msg('lock-rhythm')+' · '+num+'/'+den,keep),list],{label:msg('lock-rhythm'),cls:'rg-picker',closed:stop});

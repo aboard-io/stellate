@@ -31,6 +31,7 @@ const name = ch => Why.name(ch, S());
 /** its inversion in words, and what its lowest note does there: "1st inversion, bass steps up to F". Nothing for a chord on its root */
 function turnOf(c, i) {
   const ch = c.list[i]; if (!ch || ch.voicing || ch.bass || !ch.inv) return null;
+  /** @type {Record<string, string>} */
   const TURNS = { root: 'harmony-turn-root', first: 'harmony-turn-first', second: 'harmony-turn-second', third: 'harmony-turn-third' };
   const v = Why.inversions(c.list, S(), i, c).find(x => x.on);
   return v ? { short: msg(TURNS[v.turn] || 'harmony-turn-root'), brief: msg('harmony-turn-and-why', { turn: msg(TURNS[v.turn] || 'harmony-turn-root'), why: W.S88L10n.fromKey(v.why.brief, v.why.a) }), v } : null;

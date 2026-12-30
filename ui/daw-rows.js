@@ -412,6 +412,7 @@ function gridLanes(t,pad=-1) {
 }
 const ofBus = k => [...gridSettings(S().buses[k]),['bus_level', msg('rows-what-level'), 0, 100], ['bus_pan', msg('rows-what-place'), -100, 100], ...(A.stage.stands({ g: k }) ? [['bus_depth', msg('stage-depth'), 0, 100]] : []), ...(S().buses || []).flatMap((_, to) =>
   to !== k && !A.busReaches(S(), to, k) ? [['bus_send' + 'ABCDEFGHIJKLMNOP'[to], msg('rows-send-to', { effect: g.busName('bus' + to) }), 0, 100]] : [])];
+/** @type {Record<string, string>} */
 const STAGE_LANES = { size: 'stage-lane-size', walls: 'stage-lane-walls', ear: 'stage-lane-ear', mix: 'stage-lane-mix', level: 'stage-lane-level' };
 /** and on the whole song: how loud it is, and the stage's room */
 const ofSong = () => [...gridSettings(S().mix),['master', msg('rows-what-level'), 0, 100], ...(A.stage.on() ? A.stage.KEYS.map(k => ['stage_' + k, msg(STAGE_LANES[k] || 'stage-lane-level'), 0, 100]) : [])];

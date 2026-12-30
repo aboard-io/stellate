@@ -78,7 +78,12 @@ window.S88DawNoteMenu = g => (x, place, { note, s, n }) => {
   const arp = (id, more) => [seg(msg('notes-arp-way'), 'way', [['UP', '↑'], ['DOWN', '↓'], ['UP DOWN', '↑↓'], ['PLAYED', msg('notes-way-played')], ['RANDOM', msg('notes-way-random')]]),
     seg(msg('notes-octaves'), 'octaves', [1, 2, 3, 4].map(v => [v, String(v)])), until(), rates(id, { way: V.way, octaves: V.octaves, to: V.to, ...(V.way === 'RANDOM' && { seed: V.seed }), ...more })];
   if (drum && V.to === 'NOTE') V.to = 'BAR';
+  /** @type {Record<string, string>} */
   const CHORDS = { TRIAD: msg('writing-chords-triad'), SEVENTH: msg('writing-chords-seventh'), SUS: msg('writing-chords-suspended'), OPEN: msg('writing-chords-open'), OCTAVE: msg('writing-chords-octave'), POWER: msg('writing-chords-power') };
+  /** @type {[number, string][]} */
+  const STRUMS = [[8, 'notes-strum-close-up'], [-8, 'notes-strum-close-down'], [25, 'notes-strum-wide-up'], [-25, 'notes-strum-wide-down']];
+  /** @type {[number, string][]} */
+  const LOUDS = [[10, 'notes-louder'], [-10, 'notes-softer'], [30, 'notes-much-louder'], [-30, 'notes-much-softer']];
   const here = !drum && A.noteChordAt(s, n, C.ctx(), x.heardAt);
   const per = drum ? 12 : M.perOctave(M.song, x.tr);
   /** kind: [its name, its sign, its choices] */
@@ -87,9 +92,9 @@ window.S88DawNoteMenu = g => (x, place, { note, s, n }) => {
     ...(!drum && { arp: [msg('notes-make-arp'), 'nmarp', () => arp('sel.arp')],
       chord: [msg('notes-make-chord'), 'nmchord', () => [tiles(M.CHORDS.filter(c => c !== 'NOTE').map(c => press(CHORDS[c] || g.nice(c), 'sel.chord', { shape: c }, { k: 'chord:' + c })), true)]] }),
     roll: [msg('notes-make-roll'), 'nmroll', () => [tiles([1, 2, 3, 4, 6, 8].map(v => press(v === 1 ? msg('notes-roll-off') : msg('notes-roll-times', { count: v }), 'sel.field', { k: 'r', value: v }, { k: 'roll:' + v })))]],
-    ...(!drum && { strum: [msg('notes-make-strum'), 'nmstrum', () => [tiles([[8, 'notes-strum-close-up'], [-8, 'notes-strum-close-down'], [25, 'notes-strum-wide-up'], [-25, 'notes-strum-wide-down']].map(([by, w]) => press(msg(w), 'sel.strum', { by }, { k: 'strum:' + by })), true)]],
+    ...(!drum && { strum: [msg('notes-make-strum'), 'nmstrum', () => [tiles(STRUMS.map(([by, w]) => press(msg(w), 'sel.strum', { by }, { k: 'strum:' + by })), true)]],
       octave: [msg('notes-make-octave'), 'nmoctave', () => [tiles([press(msg('notes-octave-double-up'), 'sel.copyTo', { ds: 0, dn: per }, { k: 'double:12' }), press(msg('notes-octave-double-down'), 'sel.copyTo', { ds: 0, dn: -per }, { k: 'double:-12' }), press(msg('notes-octave-up'), 'sel.nudge', { dn: per }, { k: 'octave:12' }), press(msg('notes-octave-down'), 'sel.nudge', { dn: -per }, { k: 'octave:-12' })], true)]] }),
-    loud: [msg('notes-loudness'), 'nmloud', () => [tiles([[10, 'notes-louder'], [-10, 'notes-softer'], [30, 'notes-much-louder'], [-30, 'notes-much-softer']].map(([by, w]) => press(msg(w), 'sel.louder', { by }, { k: 'louder:' + by })), true)]],
+    loud: [msg('notes-loudness'), 'nmloud', () => [tiles(LOUDS.map(([by, w]) => press(msg(w), 'sel.louder', { by }, { k: 'louder:' + by })), true)]],
     chance: [msg('notes-chance'), 'nmchance', () => [tiles([100, 90, 75, 50, 25, 10].map(v => press(window.S88Units.percent(v), 'sel.field', { k: 'p', value: v }, { k: 'chance:' + v })))]],
   } : drum ? {} : { arp: [here?.name ? msg('notes-arp-of', { chord: here.name }) : msg('notes-make-arp'), 'nmarp', () => arp('note.arp', { s, n, to: V.to === 'NOTE' ? 'BAR' : V.to })] };
   const quick = (label, id, sign, cls) => press(label, id, {}, { sign, cls, still: true });

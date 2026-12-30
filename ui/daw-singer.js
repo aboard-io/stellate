@@ -9,6 +9,7 @@ const msg = window.S88L10n.t, Units = window.S88Units;
 const M = window.S88, A = window.S88App, P = window.S88Plain, { h, icon } = P;
 const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // Commands and their audible ranges. Both the drawer and the render test walk this list.
+/** @type {Record<string, string>} */
 const VOCAL_WORDS = {
   age: 'vocal-age', air: 'vocal-air', attack: 'vocal-attack', belt: 'vocal-belt', blend: 'vocal-blend',
   breath: 'vocal-breath', chip: 'vocal-chip', classical: 'vocal-classical', consonants: 'vocal-consonants',
@@ -29,6 +30,7 @@ const VOCAL_WORDS = {
   'mezzo-soprano': 'vocal-mezzo-soprano', contralto: 'vocal-contralto', tenor: 'vocal-tenor', baritone: 'vocal-baritone',
   bass: 'vocal-bass', words: 'vocal-words',
 };
+/** @type {Record<string, string>} */
 const VOCAL_HELP = {
   engine: 'vocal-help-engine', type: 'vocal-help-type', singer: 'vocal-help-singer', singers: 'vocal-help-singers',
   harmony: 'vocal-help-harmony', mixed: 'vocal-help-mixed', scatter: 'vocal-help-scatter', blend: 'vocal-help-blend',

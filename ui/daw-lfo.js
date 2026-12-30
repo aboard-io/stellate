@@ -10,9 +10,13 @@ const BLUE = '#0b7fc4', CUBE = 13, DRAWN = 11, AXES = ['pos', 'posY', 'posZ'], L
 /** the shapes to begin from, in the order that they are looked for */
 const STOCK = () => [[0, 'sine'], [1, 'triangle'], [2, 'up'], [3, 'down'], [4, 'square'], [10, 'rise'], [9, 'bounce'], [7, 'smooth'], [6, 'hold'], ['line', 'line'], ['steps', 'steps'], [CUBE, 'cube']];
 const LINE = [[0, -100, 0], [250, 60, 40], [500, -20, 0], [750, 100, -40], [1000, -100, 40]], RUNS = ['note', 'once', 'free', 'shared'];
+/** @type {Record<string, string>} */
 const LFO_CUBES = { shapes: 'lfo-cube-shapes', swells: 'lfo-cube-swells', ramps: 'lfo-cube-ramps', steps: 'lfo-cube-steps', gates: 'lfo-cube-gates', walks: 'lfo-cube-walks' };
+/** @type {Record<string, string>} */
 const LFO_SHAPES = { sine: 'lfo-shape-sine', triangle: 'lfo-shape-triangle', up: 'lfo-shape-up', down: 'lfo-shape-down', square: 'lfo-shape-square', rise: 'lfo-shape-rise', bounce: 'lfo-shape-bounce', smooth: 'lfo-shape-smooth', hold: 'lfo-shape-hold', line: 'lfo-shape-line', steps: 'lfo-shape-steps', cube: 'lfo-shape-cube' };
+/** @type {Record<string, string>} */
 const LFO_RUNS = { note: 'lfo-runs-note', once: 'lfo-runs-once', free: 'lfo-runs-free', shared: 'lfo-runs-shared' };
+/** @type {Record<string, string>} */
 const LFO_WAYS = { peak: 'lfo-way-peak', count: 'lfo-way-count', edge: 'lfo-way-edge', curve: 'lfo-way-curve', build: 'lfo-way-build', order: 'lfo-way-order', glide: 'lfo-way-glide', rhythm: 'lfo-way-rhythm', length: 'lfo-way-length', fall: 'lfo-way-fall', walk: 'lfo-way-walk', paces: 'lfo-way-paces', steps: 'lfo-way-steps' };
 const nameOfSet = (g, name) => ((name === 'LFO SHAPES' || M.SLOW[name]) ? msg(LFO_CUBES[name.slice(4).toLowerCase()] || 'lfo-cube-shapes') : g.nice(name));
 
@@ -68,7 +72,7 @@ W.S88DawLfo = (g, o) => {
   const cubes = cubed && [...new Set([...sets.map(q => q.name), l.table])];
   const wave = [
     ...(cubed ? [list(msg('moves-which-cube'), 'table', cubes.map(n => nameOfSet(g, n)), cubes.indexOf(l.table), n => put({ table: cubes[n], shape: CUBE })),
-      ...AXES.map((k, n) => dims[n] > 1 && line(k, ways ? msg('lfo-way', { axis: 'XYZ'[n], name: msg(LFO_WAYS[ways[n].toLowerCase()] || 'lfo-way-peak') }) : 'XYZ'[n], { max: 127, does: (v, m) => put({ [k]: v }, m), format: v => Units.percent(v / 1.27) }))] : []),
+      ...AXES.map((k, n) => dims[n] > 1 && line(k, ways ? msg('lfo-way', { axis: 'XYZ'[n] || '', name: msg(LFO_WAYS[ways[n]?.toLowerCase() || ''] || 'lfo-way-peak') }) : 'XYZ'[n], { max: 127, does: (v, m) => put({ [k]: v }, m), format: v => Units.percent(v / 1.27) }))] : []),
     line('skew', msg('lfo-skew'), { icon: 'diamond', min: -100, mid: true }), line('glide', msg('lfo-smooth'), { icon: 'triangleDown' }),
     h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!l.uni), 'aria-label': msg('moves-only-up'), 'data-k': [...path, 'uni'].join('.'), onclick: then(() => act('lfo.uni')) }, h('i')), h('b', null, msg('moves-only-up')))];
   /** what a hand on the picture or the cube sets is seen on its line */

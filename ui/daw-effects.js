@@ -300,6 +300,7 @@ const make = (type, choice) => {
 const M=W.S88, Face=W.S88FxFace;
 const modes=['none','all','lows','highs','loud','quiet','removed','listens'];
 const signs=['○','→','◣','◥','▰','▱','⊖','◉'];
+/** @type {Record<string, string>} */
 const LABGRID = {
   name: 'labgrid-name', place: 'labgrid-place', join: 'labgrid-join', none: 'labgrid-none', all: 'labgrid-all',
   lows: 'labgrid-lows', highs: 'labgrid-highs', loud: 'labgrid-loud', quiet: 'labgrid-quiet', removed: 'labgrid-removed',

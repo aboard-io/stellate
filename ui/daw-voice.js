@@ -29,9 +29,11 @@ const items = (g, t, el) => {
     tr.mode !== 3 && { label: msg('voice-tuning') + '…', go: () => g.enter('room:tuning') }].filter(Boolean);
 };
 /** a track whose sound sings: its panel is ui/daw-singer.js, which loads when one is looked at */
-const singing = (t) => S().tracks[t]?.mode < 3 && A.W.sings(S().tracks[t]) && !window.S88Hosts?.at(S(), t);
+const singing = (t) => { const tr = S().tracks[t]; return !!tr && tr.mode < 3 && A.W.sings(tr) && !window.S88Hosts?.at(S(), t); };
 const MONITORS = ['OFF', 'AUTO', 'IN'];
-/** @typedef {{ U: { t: number, tab: string, shut: boolean, toSounds?: (t: number) => void }, G?: { pick?: (label: string, choices: string[], value: number, on: (v: number) => void) => Node }, nice: (s: string) => string, color: (t: number) => string, act: (id: string, args: Record<string, unknown>, merge?: string) => unknown, paint: () => void, enter?: (where: string) => void }} RecGlue */
+/** @typedef {{ k?: number, t?: number, value?: string | number | boolean, set?: { gain?: number, pitch?: number } }} RecArgs */
+/** @typedef {{ class?: string, title?: string }} BtnAttrs */
+/** @typedef {{ U: { t: number, tab: string, shut: boolean, toSounds?: (t: number) => void }, G?: { pick?: (label: string, choices: string[], value: number, on: (v: number) => void) => Node }, nice: (s: string) => string, color: (t: number) => string, act: (id: string, args: RecArgs, merge?: string) => unknown, paint: () => void, enter?: (where: string) => void }} RecGlue */
 /** the Devices / Voice cards of a track that holds only recordings (mode === 4)
  * @param {RecGlue} g
  * @param {number} t */
@@ -42,9 +44,9 @@ function recordings(g, t) {
   const sel = clamp(A.U.audio?.clip ?? 0, 0, Math.max(0, clips.length - 1));
   const cur = clips[sel] || null;
   const name = g.nice(tr.name);
-  /** @param {string} id @param {Record<string, unknown>} [args] @param {string} [merge] */
+  /** @param {string} id @param {RecArgs} [args] @param {string} [merge] */
   const act = (id, args, merge) => { A.U.track = t; return g.act(id, args || {}, merge); };
-  /** @param {string} words @param {string} k @param {() => void} go @param {Record<string, unknown>} [o] */
+  /** @param {string} words @param {string} k @param {() => void} go @param {BtnAttrs} [o] */
   const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words);
   /** @param {number} i */
   const openClip = i => {

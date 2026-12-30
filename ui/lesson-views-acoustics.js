@@ -34,7 +34,8 @@ function painter(svg, st) {
 }
 /** two boxes side by side: where the second begins, and how wide each is */ const half = (/** @type {number} */ W) => { const w = Math.min(330, (W - 24) / 2); return [w, w + 24]; };
 
-const PICTURES = /** @type {Record<string, (svg: any, st: any) => (W: number) => [number, any]>} */ ({
+/** @type {Record<string, (svg: any, st: any) => (W: number) => [number, any]>} */
+const PICTURES = {
   /** a string, pulled aside where it is plucked. How strong each partial begins is sin(n pi b)/n, b the place (Guitar.cpp) */
   plucked: (svg, st) => W => {
     const { p, text, line, bars, tail } = painter(svg, st), x0 = 18, x1 = W - 18, y = 72, b = clamp(0.2 * 2 ** ((p('posY') - 0.5) * 2.4), 0.015, 0.5), px = x0 + (x1 - x0) * b, [w, second] = half(W);
@@ -109,7 +110,7 @@ const PICTURES = /** @type {Record<string, (svg: any, st: any) => (W: number) =>
       text(0, 186, msg('lesson-acoustics-singers')), count(6).map(i => { const off = [0, -0.8, 0.7, -0.4, 1, -1][i - 1] * 21 * spread, late = i * spread; return line(many(90, u => [W * u, 216 + off + 3 * shake * Math.sin(u * 40 + late * 1.7) * Math.min(1, u * 4)]), 'ac-open'); }),
     ]];
   },
-});
+};
 
 root.S88LessonRoom.views.acoustics = (/** @type {any} */ c) => {
   const { A, U, svg, live, ex } = c, P = root.S88Plain, h = P.h, pic = c.picture();
