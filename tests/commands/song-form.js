@@ -3,6 +3,15 @@
 module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, C = window.S88C, E = window.S88Edits, S = window.S88Schema;
   const go = async f => { const was = V.clone(M.song); try { await C.exec('song.init', {}, { confirmed: true }); f(); assert.deepStrictEqual(S.validate(M.song), []); } finally { V.setSong(was); } };
+  T['form: a phrase goes straight into a cell and undoes as one edit'] = () => go(() => {
+    const cell = {k:0,t:1,open:false,len:16}, pat = () => E.sceneOf(M.song,0).pats[1], before = pat(), page = H.U.page;
+    assert(!C.when('cell.newNotes',{...cell,notes:[{s:16,n:62}]}));
+    assert(!C.when('track.addPreset',{name:'Missing qanun preset',kind:'patch'}));
+    C.exec('cell.newNotes',{...cell,notes:[{s:3,n:64,l:2,v:130,w:'ya'}]});
+    const n = M.song.tracks[1].patterns[pat()].notes[0];
+    assert.deepStrictEqual([n.s,n.n,n.v,n.w,H.U.page],[3,64,127,'ya',page]);
+    window.S88Doc.undo(); assert.strictEqual(pat(),before);
+  });
   T['form: an empty scene anywhere, on its neighbour\'s chords; its patterns made to fit the time signature'] = () => go(() => {
     const n = M.song.sections.length;
     C.exec('section.add', { at: 0, blank: true, bars: 2, name: 'INTRO' });

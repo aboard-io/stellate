@@ -51,7 +51,7 @@ A.scaleOps = (c, text) => {
   const r = /** @type {any} */ (S88Scale.read(text, c.s)), s = c.s, key = r.key ?? s.key ?? 0, move = /** @type {any} */ (C.get('song.modulate'));
   // (a name that is not the usual one of its notes, as Bhairav thaat: the song keeps the name that was chosen)
   const other = !r.id && r.name !== 'My scale' && r.name !== S88Scale.called(r.steps);
-  const x = /** @type {any} */ (r.id ? W.inSong(s, r.id) || W.get(r.id) : other ? { id: 'scale/named/' + r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: r.name, steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 } : { id: '', name: '', steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 });
+  const x = /** @type {any} */ (r.id ? W.inSong(s, r.id) : other ? { id: 'scale/named/' + r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: r.name, steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 } : { id: '', name: '', steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 });
   const between = r.steps.some((/** @type {number} */ v) => v % 1), th = { rhythm: '', tuning: '', ...s.theory, scale: x.id };
   if (between) x.name ||= r.steps.map((/** @type {number} */ v) => Math.round(v * 100) / 100).join(' ').slice(0, 24).replace(/ [\d.]*$/, (/** @type {string} */ t) => r.steps.join(' ').length > 24 ? '' : t);
   const stays = !!M.octave(s) && !ofScale(s);
@@ -251,7 +251,7 @@ A.worldNow = () => W.now(M.song);
 function remember(th, x) {
   const ids = [th.rhythm, th.scale, th.tuning, th.guide, th.example];
   const own = (th.own || []).filter(r => ids.includes(r.id) && r.id !== x?.id);
-  if (x && x !== W.get(x.id)) own.push(x);
+  if (x && x !== W.get(x.id) && x !== window.S88TheoryShelf?.get(x.id)) own.push(x);
   if (own.length) th.own = own;
   else delete th.own;
   return O.set(['theory'], ids.some(Boolean) ? th : null);

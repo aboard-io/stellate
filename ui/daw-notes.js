@@ -167,12 +167,23 @@ function notes(body, k0 = U.k, t0 = U.t) {
   // cyclic meter & microtonal tuning metadata for this track
   const mi = musicLabels && musicLabels.meterInfo ? musicLabels.meterInfo(cyc ? { ...S().meter, signs: window.S88World.marks(world.rhythm).map(m => m.sign), ends: world.rhythm.ends } : S().meter, spb) : { unmetered: false, groups: [], accents: [], label: '' };
   const activeTuning = tr.tuning || S().tuning || null;
-  const microOf = n => (!drum && activeTuning && musicLabels && musicLabels.microtonalLabel) ? musicLabels.microtonalLabel(n, activeTuning, S().key || 0) : null;
-  const hasMicro = !drum && !!microOf(61);
+  const labelOf = (/** @type {number} */ n) => (!drum && activeTuning && musicLabels && musicLabels.microtonalLabel) ? musicLabels.microtonalLabel(n, activeTuning, S().key || 0) : null;
+  const labels = new Map(rows.map((/** @type {number} */ n) => [n, labelOf(n)]));
+  const microOf = (/** @type {number} */ n) => labels.get(n);
+  const hasMicro = !drum && !!labelOf(61);
+  // Use the sounding tuning for cents. A scale degree can have a different
+  // name and offset from the tuning chosen independently for this track.
+  const keyName = M.NOTE_NAMES[S().key || 0];
+  const scaleName = sc?.name || S().scale;
+  const pitchName = [keyName, scaleName, activeTuning?.name !== scaleName && activeTuning?.name].filter(Boolean).join(' ');
+  const pitchRows = drum || sung ? null : h('button', { type: 'button', class: 'nec nepitch', 'data-k': 'ne:pitches',
+    'aria-pressed': String(fold === 1), title: pitchName + ' · ' + msg(fold === 1 ? 'notes-all' : 'notes-in-key'),
+    onclick: () => { run('roll.fold', { value: fold === 1 ? 0 : 1 }); paint(); } },
+    icon(fold === 1 ? 'noteRowsScale' : 'noteRowsAll', 14), h('span', null, pitchName));
   /** what the scale of the shelf calls a key, and which way it goes there: an arrow where it is only on the way up, or down */
   const inScale = n => { if (!sc) return null; const q = window.S88World.say(sc, n - (S().key || 0)); if (!q.in) return null; return { name: q.name, way: q.up && !q.down ? '\u2191' : q.down && !q.up ? '\u2193' : '', rest: q.rest || q.king, off: q.off }; };
   // what More has to know of the editor, and the lane it puts under the notes
-  const w88 = sung ? null : writing(), ctx = { k, t, pi, pat, raw, pitch, heardAt, lock: lockAt, drum, spb, grid, names, col, tr, rows, sel, run, can, front, hear: n => hear(n), x: s => x(s), sw: () => sw(), RH: () => RH, rowOf, where: e => where(e), drag: (...a) => drag(...a), redraw: () => draw(), beat: cyc ? cyc.one : beatSteps, words: !!(!drum && window.S88DawWords), alive: () => cv.isConnected, focus: () => cv.focus({ preventScroll: true }), see: (q, n) => reach(q, n), preview: l => { hands.preview(l); draw(); } }, step = sung || !recordOf ? null : recordOf, low = w88 && w88.low(ctx), LOUD = sung ? 0 : low ? low.H : step?.open() ? 0 : 58, KW = drum ? namesWide(names) : hasMicro || sc ? 88 : low ? 76 : 54;
+  const w88 = sung ? null : writing(), ctx = { k, t, pi, pat, raw, pitch, heardAt, lock: lockAt, drum, spb, grid, names, col, tr, rows, sel, run, can, front, hear: n => hear(n), x: s => x(s), sw: () => sw(), RH: () => RH, rowOf, where: e => where(e), drag: (...a) => drag(...a), redraw: () => draw(), beat: cyc ? cyc.one : beatSteps, words: !!(!drum && window.S88DawWords), alive: () => cv.isConnected, focus: () => cv.focus({ preventScroll: true }), see: (q, n) => reach(q, n), preview: l => { hands.preview(l); draw(); } }, step = sung || !recordOf ? null : recordOf, low = w88 && w88.low(ctx), LOUD = sung ? 0 : low ? low.H : step?.open() ? 0 : 58, KW = drum ? namesWide(names) : hasMicro || sc ? 108 : sung ? 54 : 90;
   // the words that are sung stand under the notes, on a line of their own (ui/daw-words.js)
   const sings = drum || sung ? null : wordsUnder()?.({ k, t, pi, tr, pat, col, sel, run, KW, x: s => x(s), sw: () => sw(), redraw: () => draw(), get roll() { return roll; },
     row: n => { const y = rows.indexOf(n) * RH, room = roll.clientHeight - TOP - FOOT; if (y >= 0 && (y < roll.scrollTop || y + RH > roll.scrollTop + room)) roll.scrollTop = y + RH / 2 - room / 2; } }), FOOT = LOUD + (sings ? sings.H : 0);
@@ -185,7 +196,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const readout = () => { const l = sel().map(i => pat().notes[i]).filter(Boolean), v = [...new Set(l.map(says))]; small1.textContent = v.length > 1 ? says(l.reduce((a, b) => (Kit.valueOf(a, what) < Kit.valueOf(b, what) ? a : b))) + '\u2013' + says(l.reduce((a, b) => (Kit.valueOf(a, what) > Kit.valueOf(b, what) ? a : b))) : v[0] || (drum ? names[U.pad] : ''); };
   // (each is as large as its notes, with a canvas in it no larger than what is seen of it, so any zoom costs the same)
   const pane = at => h('div', at, h('canvas')), cv = pane({ class: 'neg', tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': sung ? msg('sung-grid-help', { name: sung.name }) : msg('notes-grid-help', { grid: (drum ? msg('notes-drum-grid') : msg('notes-notes')) }) }), ruler = pane({ class: 'ner' }), loud = pane({ class: 'nel', 'data-k': 'loud', 'aria-label': low ? msg('notes-a-value-for-each-cell-drag', { name: low.name }) : msg('notes-a-value-for-each-note', { name: LANE[what] }) }), heads = h('div', { class: 'neh' });
-  const roll = h('div', { class: 'roll ne' + (sung ? ' sung' : LOUD ? '' : ' still'), 'data-scroll': 'roll' + t, style: { '--kw': KW + 'px', '--low': LOUD + 'px' } }, h('div', { class: 'nei' }, h('span', { class: 'nec' }), ruler, heads, cv, sings && [sings.head, sings.el], low ? h('span', { class: 'nec nelh low' }, h('b', null, low.name), low.note && h('small', null, low.note)) : under, loud, h('i', { class: 'nep' })));
+  const roll = h('div', { class: 'roll ne' + (sung ? ' sung' : LOUD ? '' : ' still'), 'data-scroll': 'roll' + t, style: { '--kw': KW + 'px', '--low': LOUD + 'px' } }, h('div', { class: 'nei' }, pitchRows || h('span', { class: 'nec' }), ruler, heads, cv, sings && [sings.head, sings.el], low ? h('span', { class: 'nec nelh low' }, h('b', null, low.name), low.note && h('small', null, low.note)) : under, loud, h('i', { class: 'nep' })));
   const from0 = sung ? sung.s0 / spb : pass.different && !cyc ? pass.first - 1 : 0;
   const at = n => n.s + (n.o || 0) / 100, x = s => s * W / grid, sw = () => W / grid, wide = n => drum ? 1 : n.l, y = n => rowOf(n) * RH;
 
@@ -229,7 +240,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     const [x0, x1, y0, y1] = drawn, beside = (X, w) => X + w < x0 - 4 || X > x1 + 4, above = (Y, H) => Y + H < y0 - 4 || Y > y1 + 4;
     rows.forEach((n, r) => {
       if (above(r * RH, RH)) return;
-      if (!drum) { c.fillStyle = inKey(n) ? '#fff' : '#edf0f0'; c.fillRect(0, r * RH, W, RH); for (const q of lines) { c.fillStyle = q.on.has(n) ? `color-mix(in srgb, ${col} 15%, #fff)` : '#edf0f0'; c.fillRect(x(q.from), r * RH, x(q.to) - x(q.from), RH); } if (!lines.length && (tuned ? (n - tuned.key) % tuned.per === 0 : n % 12 === (S().key || 0))) { c.fillStyle = `color-mix(in srgb, ${col} 9%, #fff)`; c.fillRect(0, r * RH, W, RH); } return; }
+      if (!drum) { c.fillStyle = microOf(n)?.offset && inKey(n) ? '#ddf4f2' : inKey(n) ? '#fff' : '#e5e9ed'; c.fillRect(0, r * RH, W, RH); for (const q of lines) { c.fillStyle = q.on.has(n) ? `color-mix(in srgb, ${col} 15%, #fff)` : '#edf0f0'; c.fillRect(x(q.from), r * RH, x(q.to) - x(q.from), RH); } if (!lines.length && (tuned ? (n - tuned.key) % tuned.per === 0 : n % 12 === (S().key || 0))) { c.fillStyle = `color-mix(in srgb, ${col} 9%, #fff)`; c.fillRect(0, r * RH, W, RH); } return; }
       c.fillStyle = n === U.pad ? `color-mix(in srgb, ${col} 12%, #fff)` : '#fff'; c.fillRect(0, r * RH, W, RH);
       for (let s = 0; s < len(n); ++s) { if (beside(x(s), sw())) continue; c.fillStyle = (cyc ? cyc.parts.findLastIndex(a => a <= s % spb) + (cyc.parts.length % 2 ? Math.floor(s / spb) : 0) : Math.floor(s / beat)) % 2 ? '#eff2f2' : '#e2e7e7'; c.beginPath(); c.roundRect(x(s) + 1.5, r * RH + 2, sw() - 3, RH - 4, Math.min(5, sw() / 4)); c.fill();
         if (guide && guide.at.has(s % guide.len)) { c.fillStyle = 'rgba(53, 102, 191, .22)'; c.fill(); c.fillStyle = '#3566bf'; c.beginPath(); c.arc(x(s) + sw() / 2, r * RH + RH / 2, Math.min(3, sw() / 5), 0, Math.PI * 2); c.fill(); } }
@@ -381,7 +392,18 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const rowMenu = (el, n) => menu(el, [rowTop(n), '-', ...Kit.row(n, { beat: cyc ? cyc.one : beatSteps, bar: spb, cycle: !!cyc, notes: pat().notes })
     .map(q => q === '-' ? q : { label: msg(q.word), bad: q.bad, off: !can(q.command, q.args), go: () => { run(q.command, q.args); paint(); } })], { label: names[n] });
   heads.append(...rows.map(n => drum ? h('div', { class: 'nerow' + (n === U.pad ? ' on' : '') }, h('button', { type: 'button', class: 'nen', 'data-k': 'row' + n, 'aria-pressed': String(n === U.pad), title: msg('notes-hear-it-and-choose-its-row'), onpointerdown: () => { M.start(); run('drum.pad', { pad: n, tap: true }); }, onclick: e => { if (!e.detail) run('drum.pad', { pad: n, tap: true }); U.pad = n; paint(); } }, icon(window.S88DrumIcons.of(tr.kit[n]), 18), h('span', null, names[n])), h('button', { type: 'button', class: 'nem', 'data-k': 'rowmenu' + n, 'aria-label': msg('notes-fill-shift-or-clear', { value: names[n] }), onclick: e => { U.pad = n; rowMenu(e.currentTarget, n); } }, icon('more', 14)))
-    : (() => { const ws = inScale(n), ml = ws ? { label: ws.name.replace(/ half-flat$|^half-flat /, '\u00bd\u266d').replace(/ koron$/, '\u00bd\u266d').replace(/ ?flat ?/, '\u266d').replace(/ sharp$/, '\u266f') + (ws.off ? ' ' + (ws.off > 0 ? '+' : '\u2212') + Math.abs(ws.off) : '') + ws.way, offset: ws.off, title: msg('notes-scale-key', { name: ws.name, note: noteTxt(n), way: ws.way === '\u2191' ? 'up' : ws.way ? 'down' : 'no', rest: ws.rest ? 'yes' : 'no' }) } : sc ? null : microOf(n), lbl = ml ? tuned?.fifth && ml.label === 'C' ? noteTxt(n, tr) : ml.label : noteTxt(n, tr), isBlack = tuned ? !!tuned.fifth && !tuned.plain(n) : !ml && BLACK.includes(n % 12), show = !!ml || n % 12 === 0 || (fold && !isBlack); return h('button', { type: 'button', tabindex: -1, class: 'nekey' + (isBlack ? ' bl' : '') + (ml ? ' micro' : '') + (ml && ml.offset ? ' off' : '') + (ws && ws.rest ? ' rest' : ''), title: ml ? ml.title : undefined, 'aria-label': ml ? ml.title : noteTxt(n, tr), onpointerdown: () => sung ? sung.hear(n) : heard(t, n) }, show ? lbl : !isBlack && h('span', { class: 'nx' }, lbl)); })()));
+    : (() => {
+      const ws = inScale(n), ml = microOf(n), scale = inKey(n), off = ml?.offset || 0;
+      const key = noteTxt(n,tr), label = ml && (tuned || ml.unmapped) ? ml.label : key;
+      const cents = off && !tuned ? (off > 0 ? '+' : '−') + Math.abs(off) + '¢' : '';
+      const title = [key, ws && msg('notes-scale-key', { name: ws.name, note: key, way: ws.way === '↑' ? 'up' : ws.way ? 'down' : 'no', rest: ws.rest ? 'yes' : 'no' }), ml?.title].filter(Boolean).join(' · ');
+      const black = tuned ? !!tuned.fifth && !tuned.plain(n) : BLACK.includes(n % 12);
+      const root = tuned ? (n-tuned.key)%tuned.per === 0 : n%12 === (S().key || 0);
+      return h('button', { type: 'button', tabindex: -1, 'data-pitch': n, 'data-in-key': String(scale),
+        class: 'nekey' + (black && !scale && !ml ? ' bl' : '') + (ml || ws ? ' micro' : '') + (off ? ' off' : '') + (ws?.rest || root ? ' rest' : ''),
+        title, 'aria-label': title, onpointerdown: () => sung ? sung.hear(n) : heard(t,n) },
+        scale || ml || fold ? [label, ws?.way || '', cents && h('b', null, cents)] : h('span', { class: 'nx' }, label));
+    })()));
 
   // ---- under a finger, a bin and the menu's dots stand beside what is chosen. (With a pointer there are the keys and the right button)
   const pin = sung || !matchMedia('(pointer: coarse)').matches ? null : h('div', { class: 'nepin', hidden: true }, h('button', { type: 'button', 'data-k': 'ne:bin', 'aria-label': msg('notes-remove'), onclick: () => { run('sel.remove'); paint(); } }, icon('bin', 20)),

@@ -57,7 +57,13 @@ for (const [n, t] of Object.entries(M.SCALES)) { const k = plain(n); if (!BY.has
 /** the shelf's own, those of the world, with their exact cents @param {any} song @param {string} text */
 const shelved = (song, text) => {
   const said = plain(text), kin = KINS.find(k => k[0].test(said + ' ')), t = kin ? said.replace(kin[0], '') : said;
-  const of = [...W.records(song, 'scale'), ...W.records(song, 'tuning')].filter((/** @type {any} */ x) => x.steps?.length > 2 && (!kin || x.id.includes(kin[1])));
+  // A text command can arrive before the full theory browser has been opened.
+  // Let private records and the loaded shelf win over the generator's compact copy.
+  const pitch = [...W.records(song, 'scale'), ...W.records(song, 'tuning')];
+  if (!W.all('scale').length && root.S88TheoryShelf) {
+    for (const r of root.S88TheoryShelf.list) if (/^(scale|tuning)\//.test(r.id)) pitch.push(/** @type {WorldThing} */ (r));
+  }
+  const of = pitch.filter((/** @type {any} */ x) => x.steps?.length > 2 && (!kin || x.id.includes(kin[1])));
   const x = of.find((/** @type {any} */ v) => v.id === text || plain(v.name) === t) || of.find((/** @type {any} */ v) => plain(v.name).split(' ').join('') === t.split(' ').join('')) || of.find((/** @type {any} */ v) => plain(String(v.id).split('/').pop() || '') === t);
   return x && { name: x.name, id: x.id, steps: x.steps.map((/** @type {number} */ c) => c / 100), period: (x.period || 1200) / 100 };
 };

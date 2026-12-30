@@ -1,5 +1,9 @@
 {
   "stages": {
+    "layali": {
+      "jobs": "Compose a Lebanese dance song with a tuned verse, a Hijaz response, live hand drums and a sidechained drop",
+      "play": ["tools/compose/layali.cjs"]
+    },
     "notes": {
       "jobs": "Write a tune, grow it into a two-handed piece, lay a base and change your mind",
       "play": ["tools/compose/hand-1.cjs", "tools/compose/layers.cjs", "tools/compose/person.cjs"],

@@ -233,7 +233,8 @@ function measure(box) {
   // Include the miniature, padding, border and gaps in the scroll budget.
   /** @param {number} n */
   const insertHeight = n => 3 + (n > 1 ? 54 : 0) + n * row + (n - 1) * (small ? 2 : 1);
-  const some = insertHeight(Math.min(places, 3)), least = Math.min(all, 2.5 * SEND), show = { ins: rows.ins ?? (small || high - REST - some > LEAST), snd: rows.snd ?? (small || high - REST - some - least > LEAST + 40) };
+  // The scrollable insert row can show half of the next slot, as in draw().
+  const some = Math.min(insertHeight(places), insertHeight(2) - ROW / 2), least = Math.min(all, 2.5 * SEND), show = { ins: rows.ins ?? (small || high - REST - some > LEAST), snd: rows.snd ?? (small || high - REST - some - least > LEAST + 40) };
   return { small, high, strips, all, insertHeight, some, least, show };
 }
 function draw(box) {
