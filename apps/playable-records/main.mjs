@@ -1,0 +1,29 @@
+import { song } from '../../kits/composition-kit/index.mjs';
+import { voice } from '../voices.mjs';
+export const initial = { bpm: 118, bass: 74, keys: 53, drums: 76, lead: 50 };
+const parts = [
+  ['bass', 'Pickup bass', [36, 36, 43, 39, 34, 34, 41, 38], 4],
+  ['keys', 'Plucked string', [63, 67, 70, 67, 65, 63, 62, 65], 4],
+  ['drums', 'Kettle drum', [43, 0, 55, 43, 0, 43, 55, 0, 43, 0, 55, 0, 43, 43, 55, 48], 2],
+  ['lead', 'Reed pipe', [0, 72, 75, 79, 0, 77, 74, 70], 4],
+];
+export function project(s) {
+  return song(
+    'Lampblack',
+    parts.map(([key, name, pitches, stride]) =>
+      voice(
+        name + ', built',
+        pitches.flatMap((n, i) => (n ? [{ n, s: stride * i, l: stride - 1, v: i % 2 ? 78 : 98 }] : [])),
+        32,
+        s[key],
+      ),
+    ),
+    s.bpm,
+  );
+}
+export function panel(s, ui) {
+  return (
+    parts.map(([key, name]) => ui.slider(key, name)).join('') +
+    '<button id="share">Copy playable link ↗</button>'
+  );
+}

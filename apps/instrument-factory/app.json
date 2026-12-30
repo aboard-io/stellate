@@ -1,0 +1,19 @@
+{
+  "id": "instrument-factory",
+  "title": "Instrument Factory",
+  "about": "Build a playable instrument from a striker, a vibrating body and a resonator.",
+  "entry": "./main.mjs",
+  "shell": "instrument",
+  "color": "#ff633c",
+  "kits": [
+    "app-kit",
+    "composition-kit",
+    "publish-kit",
+    "audio-kit",
+    "model-kit",
+    "analysis-kit",
+    "sampling-kit",
+    "performance-kit",
+    "notation-kit"
+  ]
+}

@@ -1,3 +1,4 @@
+/** @typedef {import('./hosts.d.ts').WasmModule} WasmModule */
 // Stellate 88 AudioKit — Canonical AudioHost drivers (Node headless WASM, browser, mock).
 // Zero static node:* imports so AudioKit imports cleanly in browsers too.
 import { isNode, readBytes } from '../shared/assets.mjs';
@@ -174,23 +175,6 @@ export async function createNodeHeadlessHost(opts = {}) {
   const engineDir = pathLib.resolve(typeof rawEngineDir === 'string' && rawEngineDir ? rawEngineDir : defaultEngineDir);
   const req = modLib.createRequire(import.meta.url);
   /**
-   * @typedef {{
-   *   _s88_init(sr: number, bs: number): void;
-   *   _s88_call(cmd: number, args: number): number;
-   *   _s88_status(tape: number): number;
-   *   _s88_midi(off: number, s: number, d1: number, d2: number): void;
-   *   _s88_process(n: number): void;
-   *   _s88_out_left(): number;
-   *   _s88_out_right(): number;
-   *   _malloc(n: number): number;
-   *   _free(p: number): void;
-   *   lengthBytesUTF8(s: string): number;
-   *   stringToUTF8(s: string, p: number, n: number): void;
-   *   UTF8ToString(p: number): string;
-   *   HEAPF32: Float32Array;
-   * }} WasmModule
-   */
-  /**
    * @typedef {{ open(b: unknown): unknown; run<T>(r: unknown, fn: () => T): T;
    *   feed(r: unknown): void }} Pieces
    * @typedef {{ wasmBinary: Uint8Array; print(): void; printErr(): void }} WasmOptions
@@ -244,6 +228,24 @@ export async function createNodeHeadlessHost(opts = {}) {
     };
   }
 
+  return offline(mod,sampleRate,blockSize,bankNames,'node-headless');
+}
+
+/** Bind an isolated instance in a browser worker. No audio device or sample banks required.
+ * @type {typeof import('./hosts.d.ts').createOfflineHost} */
+export const createOfflineHost = function(mod,sampleRate=48000,blockSize=128) {
+  assertSafeInteger(sampleRate,8000,192000,'sampleRate','Sample rate');
+  assertSafeInteger(blockSize,1,2048,'blockSize','Frames per block');
+  if(!mod || typeof mod._s88_init!=='function') throw new KitTypeError('INVALID_TYPE','mod','Expected a Stellate engine instance.');
+  mod._s88_init(sampleRate,blockSize);
+  return offline(mod,sampleRate,blockSize,[],'wasm-offline');
+};
+
+/** @template {'node-headless'|'wasm-offline'} K
+ * @param {WasmModule} mod @param {number} sampleRate @param {number} blockSize
+ * @param {AudioBankName[]} bankNames @param {K} kind
+ * @returns {import('./hosts.d.ts').OfflineAudioHost<K>} */
+function offline(mod,sampleRate,blockSize,bankNames,kind) {
   let disposed = false;
   /** @type {Set<(status: unknown) => void>} */
   const statusListeners = new Set();
@@ -276,7 +278,7 @@ export async function createNodeHeadlessHost(opts = {}) {
   };
 
   return {
-    kind: /** @type {const} */ ('node-headless'),
+    kind,
     sampleRate,
     blockSize,
     banksLoaded: Object.freeze([...bankNames]),
