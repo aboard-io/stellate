@@ -3,7 +3,9 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t;
+/** @type {Record<string, string>} */
 const PRESET_IDS = { best: 'notice-best', breath: 'notice-breath', draught: 'notice-draught', puddle: 'notice-puddle', rumour: 'notice-rumour' };
+/** @type {Record<string, string>} */
 const HEARD_IDS = { both: 'notice-both', shadow: 'notice-shadow', dry: 'notice-dry' };
 const PRESETS = Object.keys(PRESET_IDS);
 const HEARD = Object.keys(HEARD_IDS);
@@ -83,15 +85,15 @@ async function mount(el, host) {
     else { A.sheets.wake(); run('notice.hear'); }
   });
   const heard = h('div', { class: 'an-heard', role: 'group', 'aria-label': msg('notice-hear') }, HEARD.map(what => {
-    const e = button('hear-' + what, msg(HEARD_IDS[what]), () => { A.sheets.wake(); run('notice.hear', { what }); });
+    const e = button('hear-' + what, msg(HEARD_IDS[what] || 'notice-both'), () => { A.sheets.wake(); run('notice.hear', { what }); });
     e.show = () => e.setAttribute('aria-pressed', String(wall.heard === what));
     return e;
   }));
   const percent = v => root.S88Units.percent(Math.round(v));
   const sliders = Object.fromEntries(Object.keys(X.table).map(key => [key, amount({ ns: 'notice', key, store, run, format: key === 'early' ? beats : percent })]));
   const presets = button('presets', [h('span', null, msg('notice-presets')), P.icon('down', 14)], () => {
-    P.menu(presets, PRESETS.map(preset => ({ label: msg(PRESET_IDS[preset]), go() {
-      if (run('notice.use', { preset }) !== false) say(msg(PRESET_IDS[preset]));
+    P.menu(presets, PRESETS.map(preset => ({ label: msg(PRESET_IDS[preset] || 'notice-best'), go() {
+      if (run('notice.use', { preset }) !== false) say(msg(PRESET_IDS[preset] || 'notice-best'));
       presets.focus();
     } })), { label: msg('notice-presets') });
   }, { 'aria-haspopup': 'menu' });

@@ -347,11 +347,13 @@ function mount(el, host = {}) {
     const best = Pl.drop(state, p, x, y, chosen); if (!best) { say(msg('builder-why-room')); return; }
     if (does('add', { kind, teeth: p.teeth, ...where(best.part), mesh: true }) !== false && find(id)) { choose(id); say(nameOf(p) + '. ' + comes(find(id))); }
   }
+  /** @type {Record<string, string>} */
   const KIND_NAME = {
     first: 'builder-kind-first', gear: 'builder-kind-gear', cross: 'builder-kind-cross', adder: 'builder-kind-adder',
     box: 'builder-kind-box', hammer: 'builder-kind-hammer', chain: 'builder-kind-chain', oval: 'builder-kind-oval',
     clutch: 'builder-kind-clutch', rod: 'builder-kind-rod', bellows: 'builder-kind-bellows',
   };
+  /** @type {Record<string, string>} */
   const KIND_ABOUT = {
     gear: 'builder-kind-gear-about', cross: 'builder-kind-cross-about', adder: 'builder-kind-adder-about',
     box: 'builder-kind-box-about', hammer: 'builder-kind-hammer-about', chain: 'builder-kind-chain-about',

@@ -89,6 +89,7 @@ window.S88DawMixing = g => {
   const goes = (el, t) => { const tr = S().tracks[t], into = E.playsInto(S(), t), can = S().tracks.map((x, k) => k).filter(k => k !== t && !E.whyNotInto(S(), t, k));
     menu(el, [{ head: msg('mixer-output') }, ...outs({ t }),
       ...(can.length || into >= 0 ? [{ head: msg('midi-to') }, { label: msg('midi-own'), on: into < 0, go: () => act('track.playsInto', { t, value: 0 }) }, ...can.map(k => ({ label: nice(S().tracks[k].name), on: into === k, go: () => act('track.playsInto', { t, value: k + 1 }) }))] : [])], { label: msg('mixer-where-goes', { name: nice(tr.name) }) }); };
+  /** @type {Record<string, string>} */
   const MIX_COLOURS = { green: 'mixing-colour-green', orange: 'mixing-colour-orange', pink: 'mixing-colour-pink', purple: 'mixing-colour-purple', red: 'mixing-colour-red', sky: 'mixing-colour-sky', teal: 'mixing-colour-teal', yellow: 'mixing-colour-yellow' };
   /** the colours that a bus can have */
   const colours = k => h('div', { class: 'mxcolours', role: 'group', 'aria-label': msg('mixing-colour') }, M.COLORS.map((c, i) => { const said = msg(MIX_COLOURS[c.toLowerCase()] || 'mixing-colour-sky'), on = buses()[k].color === c;

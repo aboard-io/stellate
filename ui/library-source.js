@@ -123,6 +123,7 @@ function sounds(groups, options, msg) {
       const p = patchOf(e), op = (root.S88?.layers?.(p) || p?.ops || []).find(o => ['TABLE', 'VECTOR'].includes(o.type));
       return families.get(op?.table) || 'Digital';
     });
+    /** @type {Record<string, string>} */
     const WAVE_FAMILY = {
       analog: 'wave-family-analog', organ: 'wave-family-organ', piano: 'wave-family-piano', vowels: 'wave-family-vowels',
       digital: 'wave-family-digital', fm: 'wave-family-fm', harmonics: 'wave-family-harmonics', noise: 'wave-family-noise',

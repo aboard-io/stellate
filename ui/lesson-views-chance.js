@@ -8,10 +8,14 @@
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t, NS = 'http://www.w3.org/2000/svg', TAU = 2 * Math.PI;
 const s = (/** @type {string} */ tag, /** @type {any} */ o, /** @type {any[]} */ ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(o || {})) if (v != null && v !== false) e.setAttribute(k, v === true ? '' : String(v)); e.append(...kids.flat().filter(x => x != null)); return e; };
 const NOTE = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], named = (/** @type {number} */ n) => NOTE[((n % 12) + 12) % 12];
+/** @type {Record<string, string>} */
 const PLAYER_HOW = { follows: 'lesson-chance-player-follows', forward: 'lesson-chance-player-forward', leads: 'lesson-chance-player-leads', plays: 'lesson-chance-player-plays', silent: 'lesson-chance-player-silent', softly: 'lesson-chance-player-softly' };
 const WAY_KEY = ['lesson-chance-way-0', 'lesson-chance-way-1', 'lesson-chance-way-2', 'lesson-chance-way-3'];
+/** @type {Record<string, string>} */
 const CARD_KEY = { change: 'lesson-chance-card-change', follow: 'lesson-chance-card-follow', in: 'lesson-chance-card-in', keep: 'lesson-chance-card-keep', recall: 'lesson-chance-card-recall', solo: 'lesson-chance-card-solo', start: 'lesson-chance-card-start', stop: 'lesson-chance-card-stop', swap: 'lesson-chance-card-swap' };
+/** @type {Record<string, string>} */
 const DO_KEY = { add: 'lesson-chance-do-add', back: 'lesson-chance-do-back', both: 'lesson-chance-do-both', clear: 'lesson-chance-do-clear', drop: 'lesson-chance-do-drop', first: 'lesson-chance-do-first', forget: 'lesson-chance-do-forget', last: 'lesson-chance-do-last', middle: 'lesson-chance-do-middle', rule: 'lesson-chance-do-rule' };
+/** @type {Record<string, string>} */
 const KNOB_TITLE = {
   ask: 'lesson-chance-ask', beat: 'lesson-chance-beat', beats: 'lesson-chance-beats', bell: 'lesson-chance-bell',
   entry: 'lesson-chance-entry', guess: 'lesson-chance-guess', hits: 'lesson-chance-hits', memory: 'lesson-chance-memory',
@@ -21,6 +25,7 @@ const KNOB_TITLE = {
   'two-walk': 'lesson-chance-two-walk', up: 'lesson-chance-up', way: 'lesson-chance-way', 'way-walk': 'lesson-chance-way-walk',
   wild: 'lesson-chance-wild',
 };
+/** @type {Record<string, string>} */
 const CHOICE_KEY = {
   'bell-0': 'lesson-chance-bell-0', 'bell-1': 'lesson-chance-bell-1', 'bell-2': 'lesson-chance-bell-2', 'bell-3': 'lesson-chance-bell-3', 'bell-none': 'lesson-chance-bell-none',
   'entry-0': 'lesson-chance-entry-0', 'entry-1': 'lesson-chance-entry-1', 'entry-2': 'lesson-chance-entry-2', 'entry-3': 'lesson-chance-entry-3', 'entry-4': 'lesson-chance-entry-4',
@@ -103,7 +108,8 @@ root.S88LessonRoom.views.chance = (/** @type {any} */ c) => {
 
   // ---- the pictures
   const SCALE = (/** @type {number[]} */ sc, /** @type {number} */ base) => (/** @type {number} */ r) => named(Q.keyOf(sc, r, base)), wide = () => Math.max(280, Math.min(620, box.clientWidth || 340));
-  const draw = /** @type {Record<string, (n: any, ed: boolean) => any>} */ ({
+  /** @type {Record<string, (n: any, ed: boolean) => any>} */
+  const draw = {
     even(n, ed) { const r = Q.machines.even.score(n.v).rhythm, at = Q.machines.even.at(n.v); unit = 1; const e = R.ring({ ...r, id: '' }, { edit: ed ? ['HITS'] : null, press: ed && ((/** @type {number} */ p) => put(p, 0)), spot: (/** @type {string} */ _, /** @type {any} */ k) => msg('lesson-chance-place', { n: k }), label: msg('lesson-chance-ring', { hits: n.facts.hits, steps: n.facts.steps }) }); if (at.length > 1) e.insertBefore(s('polygon', { points: at.map((/** @type {number} */ q) => on(146, q, n.v.steps, 200).map(z => z.toFixed(1)).join(',')).join(' '), class: 'ch-shape' }), e.firstChild); return e; },
     bells(n) { unit = 1; return rows(n.v, n.facts, box.clientWidth || 340); },
     round(n, ed) { const m = Q.machines.round, b = m.second(n.v), rub = m.rubs(n.v), L = n.v.line, all = Math.max(L.length, b.length), top = Math.max(8, ...b.map((/** @type {any} */ q) => (q || 0) + 1)); unit = 4; const items = /** @type {any[]} */ ([]); for (const i of range(all)) { if (L[i % L.length] >= 0) items.push({ c: i, w: 1, r: L[i % L.length], off: rub.includes(i) }); if (b[i] != null && Number(b[i]) >= 0) items.push({ c: i, w: 1, r: b[i], k: 1 }); }
@@ -122,7 +128,7 @@ root.S88LessonRoom.views.chance = (/** @type {any} */ c) => {
         const name = [h('b', null, nice(b.name)), h('small', null, msg(PLAYER_HOW[how] || 'lesson-chance-player-plays'))]; return h('div.ch-player' + (v.on[k] ? '.is-on' : '') + (pick && v.chosen === k ? '.is-chosen' : ''), null, pick ? h('button.ch-who', { type: 'button', 'data-k': 'who' + k, 'aria-pressed': String(v.chosen === k), disabled: busy, onclick: () => set('chosen', k) }, ...name) : h('span.ch-who', null, ...name), pic0, ...(may ? [h('button.ch-btn', { type: 'button', 'data-k': 'in' + k, disabled: busy || !!v.over, 'aria-label': msg(v.on[k] ? 'lesson-chance-out-name' : 'lesson-chance-in-name', { name: nice(b.name) }), onclick: () => act('in', { at: k }) }, msg(v.on[k] ? 'lesson-chance-out' : 'lesson-chance-in'))] : [])); });
       const e = h('div.ch-band' + (may ? '.has-in' : ''), { role: 'group', 'aria-label': msg('lesson-chance-band-label') }, ...rows0); let was = -2; e.tick = (/** @type {number} */ p) => { const i = p < 0 ? -1 : Math.floor(p) % 16; if (i === was) return; was = i; e.querySelectorAll('[data-c]').forEach((/** @type {any} */ q) => q.classList.toggle('on', i >= +q.dataset.c && i < +q.dataset.c + +q.dataset.w)); }; return e; },
     listener(n, ed) { unit = 1; return arrows(n.v, Q, ed, i => act('teach', { at: i })); },
-  });
+  };
   /** the one line under the picture: what the rule has come to @param {any} n */
   const says = n => { const f = n.facts, v = n.v; switch (n.kind) {
     case 'even': return f.hits < 2 ? '' : msg('lesson-chance-say-gaps', { gaps: f.gaps.split(' ').join(' + ') });

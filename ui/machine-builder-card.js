@@ -8,11 +8,13 @@ const GROUPS = [
   ['builder-comb', ['comb.gap', 'comb.stiff', 'comb.held', 'felt']],
   ['builder-group-sound', ['board', 'level']],
 ];
+/** @type {Record<string, string>} */
 const KIND_NAME = {
   first: 'builder-kind-first', gear: 'builder-kind-gear', cross: 'builder-kind-cross', adder: 'builder-kind-adder',
   box: 'builder-kind-box', hammer: 'builder-kind-hammer', chain: 'builder-kind-chain', oval: 'builder-kind-oval',
   clutch: 'builder-kind-clutch', rod: 'builder-kind-rod', bellows: 'builder-kind-bellows',
 };
+/** @type {Record<string, string>} */
 const SOUND_NAME = {
   bell: 'builder-sound-bell', block: 'builder-sound-block', skin: 'builder-sound-skin', snare: 'builder-sound-snare',
   tom: 'builder-sound-tom', hat: 'builder-sound-hat', openhat: 'builder-sound-openhat', crash: 'builder-sound-crash',

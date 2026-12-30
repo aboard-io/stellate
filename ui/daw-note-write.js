@@ -57,7 +57,9 @@ function hand(name, now) {
     if (!text) return ask('score.change', { ...near(), hand: name, how: 'empty' });
     ask('score.write', { bar: V.at, [name]: text }).then(r => { if (!r.ok) { V.typed[name] = text; again(); } });
   };
+  /** @type {Record<string, string>} */
   const HAND_LBL = { right: 'notes-write-right', left: 'notes-write-left' };
+  /** @type {Record<string, string>} */
   const HAND_EX = { right: 'notes-write-right-example', left: 'notes-write-left-example' };
   return [h('label', { for: 'n-' + key }, msg(HAND_LBL[name] || 'notes-write-right')),
     h('input', { id: 'n-' + key, class: 'line', 'data-k': key, value: V.typed[name] ?? now[name] ?? '', placeholder: msg(HAND_EX[name] || 'notes-write-right-example'), spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off',
@@ -135,8 +137,9 @@ function strip(ctx) {
   if (V.place !== place) Object.assign(V, { place, at: first, typed: {}, came: V.place.split(',')[0] === String(x.k) ? V.came : null });
   if (V.wish) { V.at = V.wish; V.wish = 0; }
   const now = lines(), go = d => { V.at = Math.max(1, V.at + d * many()); V.typed = {}; V.came = null; again(); };
+  /** @type {Record<string, string>} */
   const TURN_LBL = { before: 'notes-write-before', after: 'notes-write-after' };
-  const turn = (k, sign, d, off) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'write:' + k, 'aria-label': msg(TURN_LBL[k]), title: msg(TURN_LBL[k]), disabled: off, onclick: () => go(d) }, icon(sign, 14));
+  const turn = (k, sign, d, off) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'write:' + k, 'aria-label': msg(TURN_LBL[k] || 'notes-write-before'), title: msg(TURN_LBL[k] || 'notes-write-before'), disabled: off, onclick: () => go(d) }, icon(sign, 14));
   return h('div', { class: 'newr', role: 'group', 'aria-label': msg('notes-write'), style: { '--c': x.col } },
     h('div', { class: 'top all' },
       !x.drum && h('span', { class: 'newr-at' }, turn('before', 'back1', -1, V.at <= 1), msg('notes-write-bars', { from: V.at, to: V.at + many() - 1 }), turn('after', 'fwd1', 1, V.at > Q.bars(S()))),

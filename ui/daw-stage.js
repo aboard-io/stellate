@@ -179,8 +179,11 @@ function moving(floor, marks) {
 
 // ======================================================================= the room, at the side
 const ROOM = { size: v => msg('stage-wide', { value: Math.round(4.2 * 10 ** (v / 100)) }), level: v => W.S88Units.db((v - 50) * 0.24, { sign: true, places: 1 }) };
+/** @type {Record<string, string>} */
 const STAGE_LBL = { size: 'stage-size', walls: 'stage-walls', ear: 'stage-ear', mix: 'stage-mix', level: 'stage-level' };
+/** @type {Record<string, string>} */
 const STAGE_TIP = { size: 'stage-size-tip', walls: 'stage-walls-tip', ear: 'stage-ear-tip', mix: 'stage-mix-tip', level: 'stage-level-tip' };
+/** @type {Record<string, string>} */
 const STAGE_PRESET = { duo: 'stage-preset-duo', quartet: 'stage-preset-quartet', orchestra: 'stage-preset-orchestra', church: 'stage-preset-church', around: 'stage-preset-around', line: 'stage-preset-line' };
 function setting(k) {
   return range({ id: 'stage.' + k, song: 'stage.' + k, label: msg(STAGE_LBL[k] || 'stage-size'), about: msg(STAGE_TIP[k] || 'stage-size-tip'), min: 0, max: 100, def: St.DEFAULTS[k], value: St.of()[k], color: INK, disabled: !S().stage,

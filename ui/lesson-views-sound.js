@@ -9,7 +9,8 @@ const s = (/** @type {string} */ tag, /** @type {any} */ o, /** @type {any[]} */
 const C1 = '#3566bf', C2 = '#b8740a', BW = 440, BH = 270, clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v)), F = (/** @type {number} */ n) => n.toFixed(1);
 const hz = (/** @type {number} */ v) => msg('lesson-sound-hz', { n: v < 20 ? Math.round(v * 10) / 10 : Math.round(v) });
 /** a setting's value in words */
-const SAY = /** @type {Record<string, (v: number) => string>} */ ({ Hz: hz, dB: v => msg('lesson-sound-db', { n: Math.round(v * 2) / 2 }), '%': v => msg('lesson-sound-percent', { n: Math.round(v) }), ms: v => msg('lesson-sound-ms', { n: Math.round(v) }), us: v => v === 0 ? msg('lesson-sound-together') : msg(v > 0 ? 'lesson-sound-right-first' : 'lesson-sound-left-first', { n: Math.abs(v / 1000).toFixed(2) }), st: v => msg('lesson-sound-semitones', { n: Math.round(v) }), oct: v => v ? msg(v > 0 ? 'lesson-sound-up' : 'lesson-sound-down', { n: Math.abs(v) }) : msg('lesson-sound-still') });
+/** @type {Record<string, (v: number) => string>} */
+const SAY = { Hz: hz, dB: v => msg('lesson-sound-db', { n: Math.round(v * 2) / 2 }), '%': v => msg('lesson-sound-percent', { n: Math.round(v) }), ms: v => msg('lesson-sound-ms', { n: Math.round(v) }), us: v => v === 0 ? msg('lesson-sound-together') : msg(v > 0 ? 'lesson-sound-right-first' : 'lesson-sound-left-first', { n: Math.abs(v / 1000).toFixed(2) }), st: v => msg('lesson-sound-semitones', { n: Math.round(v) }), oct: v => v ? msg(v > 0 ? 'lesson-sound-up' : 'lesson-sound-down', { n: Math.abs(v) }) : msg('lesson-sound-still') };
 const fine = (/** @type {string} */ k, /** @type {number} */ v) => k === 'b' || k === 'a' ? msg('lesson-sound-hz', { n: Math.round(v * 10) / 10 }) : null;
 
 /** a line of pitch with things on it. xs(hz) says where; marks {hz, h 0-1, c, label, dash, square}, blocks {a, b, h}, curve [[hz, h]], ticks [hz] */
@@ -73,7 +74,7 @@ root.S88LessonRoom.views.sound = (/** @type {any} */ c) => {
           if (performance.now()<next) return;
           next=performance.now()+40;
           hark();
-          if(ear) root.S88Bench.preview(canvas,bufs[0],bufs[1],ear.of.context.sampleRate,settings);
+          if(ear && bufs[0] && bufs[1]) root.S88Bench.preview?.(canvas,bufs[0],bufs[1],ear.of.context.sampleRate,settings);
         }};
       }
       if (see === 'waves') return trace(3, false, msg('lesson-sound-see-waves', { a: Math.round(v.a * 10) / 10, b: Math.round(v.b * 10) / 10 }), v);
@@ -129,6 +130,7 @@ root.S88LessonRoom.views.sound = (/** @type {any} */ c) => {
     return { el: s('svg', { viewBox: `0 0 ${BW} ${BH}`, class: 'hr-pic is-' + (kind || 'roll'), role: 'img', 'aria-label': msg('lesson-sound-see-notes', { list: names.join(', ') }) }, s('path', { d: `M14 246H${BW - 14}`, class: 'hr-axis' }), hand, marks.map((/** @type {any} */ m) => m.e)), key: names.length > 1 ? names.map((/** @type {string} */ t, /** @type {number} */ i) => ['is-' + i, t]) : null,
       tick: () => { const b = beat(); hand.setAttribute('visibility', b == null ? 'hidden' : 'visible'); if (b != null) hand.setAttribute('transform', `translate(${F(X(b - 0.5))} 0)`); for (const m of marks) { const on = b != null && b >= m.x.q.s && b < m.x.q.s + Math.max(1, m.x.q.l); if (m.on !== on) { m.on = on; m.e.classList.toggle('is-on', on); } } } };
   }
+  /** @type {Record<string, string>} */
   const SOUND_KNOBS = {
     a: 'lesson-sound-k-a', air: 'lesson-sound-k-air', b: 'lesson-sound-k-b', bell: 'lesson-sound-k-bell',
     cut: 'lesson-sound-k-cut', dip: 'lesson-sound-k-dip', drive: 'lesson-sound-k-drive', ear: 'lesson-sound-k-ear',
@@ -138,7 +140,7 @@ root.S88LessonRoom.views.sound = (/** @type {any} */ c) => {
     time: 'lesson-sound-k-time', tone: 'lesson-sound-k-tone', tonehz: 'lesson-sound-k-tonehz', wide: 'lesson-sound-k-wide',
   };
   const dial = (/** @type {string} */ k) => {
-    const kk = SOUND_KNOBS[k.toLowerCase()], name = kk ? msg(kk) : k, r = Room.range(k), log = !!r.log, to = (/** @type {number} */ p) => log ? r.lo * (r.hi / r.lo) ** (p / 1000) : p, txt = (/** @type {number} */ p) => fine(k, to(p)) || SAY[r.unit](to(p)), f = h('div.ln-dial', { 'data-k': k }, null);
+    const kk = SOUND_KNOBS[k.toLowerCase()], name = kk ? msg(kk) : k, r = Room.range(k), log = !!r.log, to = (/** @type {number} */ p) => log ? r.lo * (r.hi / r.lo) ** (p / 1000) : p, txt = (/** @type {number} */ p) => fine(k, to(p)) || SAY[r.unit]?.(to(p)) || '', f = h('div.ln-dial', { 'data-k': k }, null);
     const spec = () => { const v = Room.now().v[k], at = (/** @type {number} */ q) => log ? Math.round(Math.log(clamp(q, r.lo, r.hi) / r.lo) / Math.log(r.hi / r.lo) * 1000) : q, val = at(v); return { control: 'slider', lbl: '', lo: log ? 0 : r.lo, hi: log ? 1000 : r.hi, step: log ? 2 : r.by || 1, val, def: at(Room.now().from[k]), txt: txt(val), opts: { name, vertical: false, length: Math.min(420, Math.max(220, (el.clientWidth || 340) - 24)) } }; };
     root.S88LessonRoom.plainSlider(f, spec(), { update: (/** @type {number} */ p) => ex('hear.set', { k, value: to(p) }), format: txt }); return { f, name, paint: () => { const q = spec(); live(f, q.val + q.txt, () => f.updateInfoSpec(q)); } };
   };

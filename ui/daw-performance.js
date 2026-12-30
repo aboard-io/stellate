@@ -3,7 +3,7 @@
 'use strict';
 const A = window.S88App, C = window.S88C, M = window.S88;
 const { h, menu } = window.S88Plain, msg = window.S88L10n.t;
-const pct = (/** @type {number} */ v) => window.S88Units ? window.S88Units.percent(v) : window.S88L10n.percent(v);
+const pct = (/** @type {number} */ v) => window.S88Units ? window.S88Units.percent(v) : (window.S88L10n.percent ? window.S88L10n.percent(v) : String(v));
 /** the last notes that were played, made a clip of the song: in its tempo, or the song in theirs */
 function keep(g, el) {
   const t = A.capture.latest(), bar = g.secStart(g.U.k);
