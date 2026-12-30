@@ -16,7 +16,9 @@ const toolsFor=id=>(A.editorStudios.find(card=>card.id===id)?.tools||[]).map(too
 // twice as long, as tape is); GRAINS: SPECTRA's GRAINS model (THE GRANULAR OSCILLATOR, spec 56.2) on it.
 /** @typedef {{ name: string, tip: string, about: string, ops: (group: string) => [string, CommandArgs][] }} StudioKeys */
 const soundOf = (/** @type {string} */ type, /** @type {Record<string, number>} */ v, /** @type {number} */ ring) => (/** @type {string} */ group) => {
-  /** @type {[string, CommandArgs][]} */ const l = [['op.kind', { k: 0, type }], ['op.sample', { k: 0, group }]];
+  /** @type {[string, CommandArgs][]} */ const l = [['sound.put', {
+    sound: { patch: { ops: [{ type, sample: group, level: 100 }] } },
+  }]];
   for (const [key, value] of Object.entries(v)) l.push(['op.value', { k: 0, key, value }]);
   l.push(['env.value', { k: 0, key: 'a', where: 'op', value: 2 }], ['env.value', { k: 0, key: 's', where: 'op', value: 100 }], ['env.value', { k: 0, key: 'r', where: 'op', value: ring }],
     ['patch.value', { key: 'cut', value: 127 }], ['patch.value', { key: 'res', value: 0 }], ['op.kind', { k: 1, type: 'OFF' }], ['op.kind', { k: 2, type: 'OFF' }], ['op.kind', { k: 3, type: 'OFF' }]);

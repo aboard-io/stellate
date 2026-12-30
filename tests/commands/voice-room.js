@@ -8,7 +8,7 @@ module.exports = (H, assert) => {
   const sung = (w = 'la', choir = 1) => {
     const s = copy(M.initSong(4)), part = (name, mode, ops) => M.newTrack(0, { name, mode, patch: M.patch({ name, ops: [M.op(ops)] }) });
     const drums = M.newTrack(0, { name: 'DRUMS', mode: 3 });
-    s.tracks = [drums, part('BASS', 1, { type: 'SINE' }), part('KEYS', 0, { type: 'SINE' }), part('PAD', 0, { type: 'SINE' }), part('VOICE', 1, { type: 'VOICE', engine: 6, choir })];
+    s.tracks = [drums, part('BASS', 1, { type: 'OSC', wave: 0 }), part('KEYS', 0, { type: 'OSC', wave: 0 }), part('PAD', 0, { type: 'OSC', wave: 0 }), part('VOICE', 1, { type: 'VOICE', engine: 6, choir })];
     s.tracks[4].patterns[0].notes = [{ s: 0, n: 64, l: 4, v: 100, ...(w ? { w } : {}) }];
     s.tracks.forEach(t => { t.level = 80; });
     return s;
