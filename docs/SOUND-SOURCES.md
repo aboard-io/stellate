@@ -203,6 +203,7 @@ The checker scans literal paths and known reader calls. It cannot identify arbit
 | FM family | Standardized eight-control SPL panel declaration. No recordings used. | No recording identified | clean | [ui/spl/instruments/families/fm.spl:1](../ui/spl/instruments/families/fm.spl#L1) |
 | Rack family | Standardized eight-control SPL panel declaration. No recordings used. | No recording identified | clean | [ui/spl/instruments/families/rack.spl:1](../ui/spl/instruments/families/rack.spl#L1) |
 | Sampler family | Standardized eight-control SPL panel declaration. No recordings used. | No recording identified | clean | [ui/spl/instruments/families/sampler.spl:1](../ui/spl/instruments/families/sampler.spl#L1) |
+| Voice family | Standardized eight-control SPL panel declaration. No recordings used. | No recording identified | clean | [ui/spl/instruments/families/voice.spl:1](../ui/spl/instruments/families/voice.spl#L1) |
 
 ## General MIDI
 

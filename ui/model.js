@@ -19,7 +19,10 @@ M.INSERT_CAPACITY = 224;
 // requesting view alone can give it up, even if another view has opened.
 /** @type {{owner:object, stream?:MediaStream} | null} */
 let input = null;
-M.mic = /** @type {S88Model['mic']} */ ({
+/** The bridge adds monitoring and recording after the model loads.
+ * @type {{ mic: Pick<S88Model['mic'], 'busy' | 'inputBusy' | 'acquire' | 'release'> }} */
+const audio = M;
+audio.mic = {
   busy: () => !!input,
   async acquire(owner, media, speech = false) {
     if (input || this.inputBusy?.()) throw new DOMException('Microphone in use', 'NotReadableError');
@@ -40,7 +43,7 @@ M.mic = /** @type {S88Model['mic']} */ ({
     input = null;
     stream?.getTracks().forEach(t => { t.onended = null; t.stop(); });
   },
-});
+};
 
 // ======================================================================= the start-up log
 // Whatever loads or checks something while the machine starts writes a line here, when it happens, with what it found
@@ -2171,7 +2174,7 @@ M.SONG_MIN_VERSION = 2;
 M.SONG_VERSION = 5;
 M.songInputError = s => {
   const MIN_VERSION = M.SONG_MIN_VERSION, VERSION = M.SONG_VERSION, maxT = M.MAX_TRACKS;
-  /** @param {unknown} value @returns {value is Record<string, unknown>} */
+  /** @param {unknown} value @returns {value is { notes?: unknown; sounds?: unknown; patch?: unknown; kit?: unknown; ops?: unknown; type?: unknown; wave?: unknown; patterns?: unknown; subs?: unknown; vars?: unknown }} */
   const isObj = value => !!value && typeof value === 'object' && !Array.isArray(value);
   /** @param {unknown} value @returns {unknown[]} */
   const list = value => Array.isArray(value) ? value : [];

@@ -373,7 +373,7 @@ const run = async (src, o) => {
     'track.rename': a => { track(a.t != null ? a.t | 0 : t).name = String(a.value); },
     'design.tool': a => { tool = a.value | 0; return tool === 5; },
     'design.new': () => { if (tool !== 5) return false; open(blank()); },
-    'design.rename': a => { if (!b) return false; b.name = String(a.value).toUpperCase().slice(0, 24); if (a.about != null) b.about = String(a.about).toUpperCase().slice(0, 160); },
+    'design.rename': a => { if (!b) return false; b.name = String(a.value).toUpperCase().slice(0, 24).trimEnd(); if (a.about != null) b.about = String(a.about).toUpperCase().slice(0, 160); },
     'design.use': () => { if (!b) return false; const e = compiled(b); if (e.error) { reason = e.error; return false; } b.t = t; b.op = { live: 0, a: 1, d: 400, s: 100, r: 300 }; },
     'op.select': () => {},
     'op.live': () => { if (!b || !b.op) return false; if (compiled(b).wave.code.length > MC().MAXLIVE) { reason = 'Longer than a voice runs'; return false; } b.op.live = 1; },

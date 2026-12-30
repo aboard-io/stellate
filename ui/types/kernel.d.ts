@@ -248,6 +248,10 @@ interface S88OpsApi {
   describe(op: Op): string;
 }
 
+interface SampleZone {
+  sfz?: number; group?: string; root?: number; lo?: number; hi?: number;
+  vel?: number; rr?: number; tune?: number; loop?: number[] | null; peak?: number;
+}
 /** Parts of a file the migration reads after checking the input. */
 interface RawSong {
   v?: number; id?: string; name?: string; bpm?: number; seed?: number; curScene?: number;
@@ -257,7 +261,7 @@ interface RawSong {
   fold?: unknown[]; media?: unknown; recordings?: unknown; clips?: unknown; loop?: unknown;
   band?: { genre?: string; moreLike?: { to?: string }; members?: number[]; added?: { track: number }[] } | null | undefined;
   buses?: Bus[]; mix?: SongMix; loops?: SongLoop[] | undefined; cubes?: unknown[]; tapeTable?: Song['tapeTable'];
-  userSamples?: { index: number; right?: string | undefined; wrap?: boolean | undefined; zone?: Record<string, unknown> | undefined }[];
+  userSamples?: { index: number; right?: string | undefined; wrap?: boolean | undefined; zone?: SampleZone | undefined }[];
 }
 
 /** a scene's music (names.js): tracks playing notes, how full, whether the drums play */

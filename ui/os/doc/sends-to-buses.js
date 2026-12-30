@@ -28,9 +28,12 @@ function effect(f, type) {
   return out;
 }
 
+/** @param {BusSongLike} s @returns {s is BusSongLike & { buses: BusLike[] }} */
+const hasBuses = s => Array.isArray(s.buses);
+
 /** @template {BusSongLike} T @param {T} s @returns {T & { buses: BusLike[] }} */
 function toBuses(s) {
-  if (Array.isArray(s.buses)) return /** @type {T & { buses: BusLike[] }} */ (s); // (it has them already)
+  if (hasBuses(s)) return s; // (it has them already)
   /** @type {BusLike[]} */
   const groups = (Array.isArray(s.groups) ? s.groups : []).filter(isObj).slice(0, 4);
   const slots = (Array.isArray(s.fx) ? s.fx : []).slice(0, 8), G = groups.length;
@@ -218,7 +221,7 @@ function takeReturns(s, from) {
 }
 /** a song of version 4 or 5 as one of 5, the one given left as it was @template {BusSongLike} T @param {T} s @returns {T & { buses: BusLike[] }} */
 function asBuses(s) {
-  if (Array.isArray(s.buses)) return /** @type {T & { buses: BusLike[] }} */ (s);
+  if (hasBuses(s)) return s;
   /** @type {T} */
   const copy = JSON.parse(JSON.stringify(s));
   if (copy.v === 4) copy.v = 5;

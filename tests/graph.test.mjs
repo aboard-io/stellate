@@ -7,10 +7,11 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { loadList } from '../tools/os_files.mjs';
 import { writes } from '../tools/graph_check.mjs';
-const at = f => new URL('../' + f, import.meta.url), json = f => JSON.parse(readFileSync(at(f), 'utf8'));
-const H = createRequire(import.meta.url)('./headless.js').boot(); await H.ready;
+import { boot } from './headless.js';
+const at = (/** @type {string} */ f) => new URL('../' + f, import.meta.url), json = (/** @type {string} */ f) => JSON.parse(readFileSync(at(f), 'utf8'));
+const H = boot(); await H.ready;
 const { S88C: C, S88Doc: Doc, S88: M } = globalThis.window;
-const ok = s => console.log('ok   ' + s);
+const ok = (/** @type {string} */ s) => console.log('ok   ' + s);
 
 { // every write, against the exceptions: how many each file may have, and why
   const allowed = json('tools/graph_exceptions.json'), found = {}; for (const w of writes()) (found[w.file] ??= []).push(w);
@@ -42,7 +43,7 @@ const ok = s => console.log('ok   ' + s);
 { // the Studio's list of files is the packages', in their order
   const man = json('ui/os/packages.json'), page = json('ui/page.json');
   assert.match(readFileSync(at('ui/index.html'), 'utf8'), /S88Later\.list\(man, page\.files\)/);
-  const loader = /** @type {{list(m:object,files:string[]):string[]}} */ (createRequire(import.meta.url)('../ui/later.js'));
+  const loader = (await import('../ui/later.js')).default;
   const list = loader.list(man, page.files);
   const scripts = list.filter(f => f.startsWith('os/'));
   assert.ok(scripts.length && scripts.includes('os/doc/store.js'));

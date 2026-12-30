@@ -1,9 +1,9 @@
 // Start the real bridge with an unsupported session. Timers use the host's virtual clock.
 import assert from 'node:assert/strict';
+import { boot } from './headless.js';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 const require = createRequire(import.meta.url);
-const {boot} = /** @type {typeof import('./headless.js')} */ (require('./headless.js'));
 const H = boot();
 let text = '{ "v": 6, "name": "MINE", "tracks": [{}], "autos": [42] }', page = 'null';
 H.replyOverride = (/** @type {string} */ cmd) => cmd === 'getSong' ? text : cmd === 'getPageSong' ? page : undefined;

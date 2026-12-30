@@ -85,7 +85,7 @@ function modelDock() {
   use(bank.find(q => q.patch?.instrument?.id === 'flute').patch);
   Doc.dispatch([O.set(['tracks',1,'mode'],0), O.set(['tracks',1,'patch'],M.song.tracks[0].patch),
     O.set(['tracks',0,'name'],'Flute')], {label:'TEST'});
-  const U = { t: 0 };
+  const U = { t: 0, wide: true }; // The model editor opens in the full instrument view.
   let target = -1, lang = 'en';
   assert.ok('S88Spl' in window && 'S88MusicLabels' in window);
   const translate = (/** @type {string} */ key) => lang+' '+key;

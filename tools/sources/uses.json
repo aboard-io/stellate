@@ -13149,6 +13149,18 @@
    "evidence": ["ui/spl/instruments/families/sampler.spl:1"],
    "verdict": "clean",
    "instrument": "ui/spl/instruments/families/sampler.spl"
+  },
+  {
+   "id": "spl-family-voice",
+   "group": "SPL",
+   "name": "Voice family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/voice.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/voice.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/voice.spl"
   }
  ]
 }

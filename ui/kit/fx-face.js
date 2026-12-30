@@ -436,7 +436,8 @@ function monitor(host, drafts, status) {
       if (!valid()) return;
       if (media.length !== root.S88L.mediaOf(song).length) throw new Error('media');
       const other = JSON.parse(songs[1]);
-      for (const k of ['loops', 'table']) if (song[k]) other[k] = song[k];
+      if (song.loops) other.loops = song.loops;
+      if (song.tapeTable) other.tapeTable = song.tapeTable;
       const buffers = [];
       for (const version of [song, other]) {
         buffers.push(await passage(web, ac, version, media, bar, frames, valid));
