@@ -1518,6 +1518,7 @@ window.S88App.splFiles = {
     "accordion",
     "agogo",
     "alto-sax",
+    "analog",
     "bagpipe",
     "bandoneon",
     "banjo",
@@ -1536,8 +1537,10 @@ window.S88App.splFiles = {
     "concert-grand",
     "cornett",
     "crotales",
+    "cubic",
     "distortion-guitar",
     "drawbar-organ",
+    "drums",
     "dulcimer",
     "electric-grand",
     "electric-guitar",
@@ -1546,6 +1549,7 @@ window.S88App.splFiles = {
     "flugelhorn",
     "flute",
     "flutepiano",
+    "fm",
     "folds",
     "french-horn",
     "fretless-bass",
@@ -1585,10 +1589,12 @@ window.S88App.splFiles = {
     "plucked-string",
     "popped-bass",
     "prepared-string",
+    "rack",
     "recorder",
     "reed-pipe",
     "reed-tract",
     "rock-organ",
+    "sampler",
     "sax-tract",
     "saxoflute",
     "shakuhachi",
@@ -3214,6 +3220,12 @@ window.S88App.splPaths = {
   "effects/pitchlab": "effects/pitch/pitchlab",
   "effects/verblab": "effects/space/verblab",
   "effects/string": "effects/string/string",
+  "instruments/analog": "instruments/families/analog",
+  "instruments/cubic": "instruments/families/cubic",
+  "instruments/drums": "instruments/families/drums",
+  "instruments/fm": "instruments/families/fm",
+  "instruments/rack": "instruments/families/rack",
+  "instruments/sampler": "instruments/families/sampler",
   "instruments/bowed-fm-bell": "instruments/hybrids/bowed-fm-bell",
   "instruments/glass-choir-pluck": "instruments/hybrids/glass-choir-pluck",
   "instruments/magnetic-rain-plate": "instruments/hybrids/magnetic-rain-plate",
@@ -3931,6 +3943,30 @@ window.S88App.splMetadata = {
   "instruments/english-horn": {
     "title": "English horn",
     "about": "Blow between the two blades. Bring your lips together until the slot narrows."
+  },
+  "instruments/analog": {
+    "title": "Analog synth",
+    "about": "Open the filter cutoff while holding a chord, then blend in the sub-oscillator and detune spread."
+  },
+  "instruments/cubic": {
+    "title": "Wave cube",
+    "about": "Move across X, Y and Z through the wave cube while shaping the filter and decay."
+  },
+  "instruments/drums": {
+    "title": "Drum machine",
+    "about": "Balance tone and snap on the drum voice, add drive and accent, then tighten the decay."
+  },
+  "instruments/fm": {
+    "title": "Six-operator FM",
+    "about": "Raise brightness and feedback for metallic overtones, then stretch the operator envelopes with time."
+  },
+  "instruments/rack": {
+    "title": "Modular rack",
+    "about": "Sweep cutoff and resonance first, then shape the modular voice and its envelope across the eight main controls."
+  },
+  "instruments/sampler": {
+    "title": "Sampler",
+    "about": "Trim the start into the recording, dial in converter wear, and shape the filter and release tail."
   },
   "instruments/finger-bass": {
     "title": "Finger bass",
