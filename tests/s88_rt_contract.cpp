@@ -16,6 +16,7 @@
 #include "../src/stellate88/Insert.h"
 #include "../src/stellate88/Filter.h"
 #include "../src/stellate88/Net.h"
+#include "../src/host/ClapHost.h"
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -228,6 +229,10 @@ static void testInserts(Suite& t) {
         for (int pass = 0; pass < 2; ++pass) {
             slot.prog = pass;
             if (type == INS_NOTICE) slot.p[notice::EARLY] = pass ? 8 : 2;
+            if (type == INS_DELAYLAB) {
+                if (!pass) { slot.send.count = 2; slot.send.steps[0] = 0; slot.send.steps[1] = 3; }
+                else { slot.send.count = 0; slot.send.mode = 0; }
+            }
             if (type == INS_VERBLAB) {
                 slot.p[4] = pass ? 45.f : 91.f; // reverse after convolution
                 slot.p[53] = 60;
@@ -255,7 +260,7 @@ static void testInserts(Suite& t) {
             if (type == INS_USER)
                 t.check(pass ? L[255] < -.2f : L[255] > .2f, "heard the selected USER program");
             if (type == INS_NOTICE) t.check(ip.shadows() > 0, "hits cast shadows");
-            if (pass && (type == INS_NOTICE || type == INS_VERBLAB)) {
+            if (pass && (type == INS_NOTICE || type == INS_VERBLAB || type == INS_DELAYLAB)) {
                 size_t freed;
                 {
                     ScopedNoAlloc guard;
@@ -265,6 +270,42 @@ static void testInserts(Suite& t) {
                 t.check(freed > 0, std::string("retired storage collected: ") + INSERT_NAMES[type]);
             } else ip.forget();
         }
+    }
+
+    // VERBLAB keep 1 -> 2 (labBoth) transition must not dereference a reclaimed or discarded Special tank.
+    for (bool renderBetween : {true, false}) {
+        InsertProc ip;
+        ip.prepare(48000.0, true, true, true);
+        InsertSlot slot;
+        slot.type = INS_VERBLAB;
+        for (int k = 0; k < insertKnobs(INS_VERBLAB); ++k) slot.p[k] = insertUnset(INS_VERBLAB, k);
+        slot.p[53] = 60;
+        float scratch[512];
+        const auto runBlocks = [&] {
+            checkRender(t, renderBetween ? "verblab keep 1->2 rendered" : "verblab keep 1->2 unconsumed", [&] {
+                for (int b = 0; b < 4; ++b) {
+                    std::fill_n(L, 256, .1f);
+                    std::fill_n(R, 256, -.1f);
+                    ip.routed(scratch, insertLatency(slot, song, clk.sr), slot, L, R, 256, clk, 1u, &ctx);
+                    clk.pos16 += 256 * clk.inc16;
+                }
+            });
+        };
+        slot.p[4] = 91.f; // convolution (id=10)
+        ip.provisionPack(INS_VERBLAB);
+        ip.provisionSteps(slot);
+        if (renderBetween) runBlocks();
+        slot.p[4] = 45.f; // reverse (id=5) — evicts or deletes convolution while keep == 1
+        ip.provisionSteps(slot);
+        if (renderBetween) runBlocks();
+        ip.forget();
+        slot.labBoth = true;
+        slot.p[4] = 91.f; // revisit convolution after labBoth raises keep to 2
+        t.check(!ip.madeFor(slot, song), "evicted tank is no longer reported as provided");
+        ip.provisionSteps(slot);
+        t.check(ip.madeFor(slot, song), "fresh tank provisioned cleanly for labBoth");
+        runBlocks();
+        ip.forget();
     }
     InsertProc packed;
     packed.prepare(48000, true, true, true);
@@ -491,6 +532,15 @@ static void testMidiOrder(Suite& t) {
     t.check(out.offs == 2 * keys - 1, "all remaining early releases precede delayed ones");
     for (int i = 3; i <= 39; ++i) { begin(100000); queue.finish(); }
     t.check(out.offs == keys && out.sent[0].frame == 18, "every final release retained at its own time");
+
+    queue.reset();
+    begin(6);
+    queue.event({-5, 1, 3, {0x90, 60, 100}});
+    queue.event({4, 1, 3, {0x80, 60, 64}});
+    queue.finish();
+    t.check(out.count == 2 && out.sent[0].frame == 0 && out.sent[0].status == 0x90 &&
+            out.sent[1].frame == 4 && out.sent[1].status == 0x80,
+            "negative MIDI offset clamps to zero without unsigned wrap");
 }
 
 static void testPluginEvents(Suite& t) {
@@ -929,6 +979,192 @@ static void testBlockSizeInvariance(Suite& t) {
     t.ok("block-size invariance verified across Filter and Engine");
 }
 
+static void testModernDspPerformanceAndTaps(Suite& t) {
+    Studio st;
+    st.prepare(48000.0, 256);
+    t.check(st.setSong(loadTestSongJson()), "loaded initial song");
+    st.command({Command::Play});
+    float L[256], R[256];
+    st.engine().process(L, R, nullptr, 256, nullptr, 0);
+
+    // Switch to a brand-new performance (opening == true) using StruckKeys, parallel lab grid, and Looplab.
+    const std::string modernSong = R"({
+      "v":3,"bpm":120,"master":80,"tracks":[
+        {"name":"clav","level":80,"pan":0,
+         "patch":{"algo":11,"filter":0,"level":90,"ops":[{"type":"STRUCK","model":3,"level":100}]},
+         "inserts":[
+           {"type":"DELAYLAB","cell":0,"mix":40,"on":1},
+           {"type":"VERBLAB","cell":1,"mix":35,"on":1},
+           {"type":"LOOPLAB","cell":4,"mix":30,"on":1}
+         ],
+         "joins":[{"from":0,"to":1,"kind":"parallel","level":100,"split":0}],
+         "patterns":[{"name":"A","len":16,"notes":[{"s":0,"n":60,"l":4,"v":100},{"s":4,"n":64,"l":4,"v":95},{"s":8,"n":67,"l":4,"v":90}]}]}
+      ],
+      "scenes":[{"id":"s1","pats":[0]}],
+      "sections":[{"scene":"s1","bars":2}]
+    })";
+    t.check(st.setSong(modernSong), "loaded modern DSP performance");
+
+    auto& taps = st.engine().taps();
+    const int idGain = taps.watch({TAP_PLACE_TRACK, 0, 0}, TAP_GAIN);
+    const int idLevel = taps.watch({TAP_PLACE_TRACK, 0, -1}, TAP_LEVEL);
+    const int idSpec = taps.watch({TAP_PLACE_MASTER, 0, -1}, TAP_SPECTRUM);
+    const int idHits = taps.watch({TAP_PLACE_TRACK, 0, -1}, TAP_HITS);
+    t.check(idGain >= 0 && idLevel >= 0 && idSpec >= 0 && idHits >= 0, "watched four engine taps");
+
+    std::vector<uint8_t> packet;
+    packet.reserve(TapBank::PACK_BYTES);
+
+    st.command({Command::Play});
+    checkRender(t, "new performance adoption + StruckKeys + parallel labs + Looplab + active taps", [&] {
+        for (int b = 0; b < 64; ++b) st.engine().process(L, R, nullptr, 256, nullptr, 0);
+    });
+    checkRender(t, "pre-reserved TapBank::packAll", [&] {
+        taps.packAll(packet);
+    });
+    t.check(!packet.empty(), "TapBank::packAll emitted binary readout");
+    taps.stopAll();
+    st.engine().collectGarbage();
+}
+
+static void testClapHostRt(Suite& t) {
+    using namespace s88::host::clap;
+    struct FakeState {
+        std::atomic<double> gain { 0.5 };
+        std::atomic<int> paramEvents { 0 };
+        std::atomic<int> midiEvents { 0 };
+        std::atomic<int64_t> frames { 0 };
+        std::atomic<bool> orderOk { true };
+        std::atomic<bool> chunkOk { true };
+        uint32_t maxBlock = 64;
+    } state;
+
+    static const clap_plugin_params_t paramsExt {
+        [](const clap_plugin_t*) -> uint32_t { return 2u; },
+        [](const clap_plugin_t*, uint32_t idx, clap_param_info_t* info) -> bool {
+            if (!info || idx >= 2) return false;
+            *info = {};
+            info->id = idx + 100u;
+            std::snprintf(info->name, sizeof(info->name), "P%u", idx);
+            info->min_value = 0.0;
+            info->max_value = 2.0;
+            info->default_value = 0.5;
+            return true;
+        },
+        [](const clap_plugin_t* p, clap_id id, double* out) -> bool {
+            auto* s = static_cast<FakeState*>(p->plugin_data);
+            if (!out || id != 100u) return false;
+            *out = s->gain.load(std::memory_order_relaxed);
+            return true;
+        },
+        nullptr, nullptr, nullptr
+    };
+    static const clap_plugin_descriptor_t desc {
+        { 1, 2, 0 }, "test.clap.rt", "RT Fake CLAP", "S88", "", "", "", "1.0", "", nullptr
+    };
+    clap_plugin_t plugin {};
+    plugin.desc = &desc;
+    plugin.plugin_data = &state;
+    plugin.init = [](const clap_plugin_t*) { return true; };
+    plugin.destroy = [](const clap_plugin_t*) {};
+    plugin.activate = [](const clap_plugin_t* p, double, uint32_t, uint32_t maxF) {
+        static_cast<FakeState*>(p->plugin_data)->maxBlock = maxF;
+        return true;
+    };
+    plugin.deactivate = [](const clap_plugin_t*) {};
+    plugin.start_processing = [](const clap_plugin_t*) { return true; };
+    plugin.stop_processing = [](const clap_plugin_t*) {};
+    plugin.reset = [](const clap_plugin_t*) {};
+    plugin.get_extension = [](const clap_plugin_t*, const char* id) -> const void* {
+        if (id && std::strcmp(id, "clap.params") == 0) return &paramsExt;
+        return nullptr;
+    };
+    plugin.process = [](const clap_plugin_t* p, const clap_process_t* proc) -> int32_t {
+        auto* s = static_cast<FakeState*>(p->plugin_data);
+        if (proc->frames_count > s->maxBlock) s->chunkOk.store(false, std::memory_order_relaxed);
+        uint32_t lastTime = 0;
+        if (proc->in_events && proc->in_events->size && proc->in_events->get) {
+            const uint32_t n = proc->in_events->size(proc->in_events);
+            for (uint32_t i = 0; i < n; ++i) {
+                const auto* h = proc->in_events->get(proc->in_events, i);
+                if (!h) continue;
+                if (i > 0 && h->time < lastTime) s->orderOk.store(false, std::memory_order_relaxed);
+                lastTime = h->time;
+                if (h->type == CLAP_EVENT_PARAM_VALUE) {
+                    const auto* pv = reinterpret_cast<const clap_event_param_value_t*>(h);
+                    if (pv->param_id == 100u) s->gain.store(pv->value, std::memory_order_relaxed);
+                    s->paramEvents.fetch_add(1, std::memory_order_relaxed);
+                } else if (h->type == CLAP_EVENT_MIDI) {
+                    s->midiEvents.fetch_add(1, std::memory_order_relaxed);
+                }
+            }
+        }
+        const float g = float(s->gain.load(std::memory_order_relaxed));
+        if (proc->audio_inputs && proc->audio_outputs && proc->audio_inputs_count > 0 && proc->audio_outputs_count > 0) {
+            for (uint32_t c = 0; c < 2; ++c) {
+                const float* in = proc->audio_inputs[0].data32[c];
+                float* out = proc->audio_outputs[0].data32[c];
+                for (uint32_t i = 0; i < proc->frames_count; ++i) out[i] = in[i] * g;
+            }
+        }
+        s->frames.fetch_add(proc->frames_count, std::memory_order_relaxed);
+        return 1;
+    };
+
+    PluginSlotSpec spec;
+    spec.pluginId = "test.clap.rt";
+    spec.name = "RT Fake CLAP";
+    spec.format = PluginFormat::CLAP;
+    auto inst = wrapClapPlugin(&plugin, spec, false);
+    inst->prepare(48000.0, 64);
+
+    std::atomic<bool> done { false };
+    std::thread ctrl([&] {
+        for (int i = 0; i < 4000 && !done.load(std::memory_order_acquire); ++i) {
+            inst->setParam(100u, float((i % 100) + 1) / 100.f);
+            if ((i & 31) == 0) std::this_thread::yield();
+        }
+    });
+
+    float inL[193], inR[193], outL[193], outR[193];
+    std::fill_n(inL, 193, 0.5f);
+    std::fill_n(inR, 193, -0.5f);
+    float* inPtrs[2] = { inL, inR };
+    float* outPtrs[2] = { outL, outR };
+    ExternalMidiMsg midi[] = {
+        { 150, 0x90, 64, 90 },
+        { 10, 0x90, 60, 100 },
+        { 64, 0x80, 60, 64 },
+        { 0, 0x90, 55, 80 },
+        { 192, 0x80, 64, 64 },
+    };
+
+    size_t audioHeapCalls = 0;
+    {
+        ScopedNoAlloc guard; // thread-local: ctrl thread may exit concurrently
+        for (int b = 0; b < 200; ++b) {
+            const int n = (b % 3 == 0) ? 193 : 64;
+            inst->process(b % 5 == 0 ? nullptr : inPtrs, b % 5 == 0 ? 0 : 2,
+                          outPtrs, 2, n, midi, 5);
+        }
+        audioHeapCalls = guard.allocCount() + guard.freeCount();
+    }
+    done.store(true, std::memory_order_release);
+    ctrl.join();
+    t.check(!audioHeapCalls, "CLAP host lock-free process + oversized slicing (0 audio-thread heap calls)");
+
+    // Final deterministic param + oversized slicing check under global ScopedNoAlloc.
+    t.check(inst->setParam(100u, 1.0f), "setParam accepted");
+    checkRender(t, "CLAP host final param delivery + slicing", [&] {
+        inst->process(inPtrs, 2, outPtrs, 2, 193, midi, 5);
+    });
+    t.check(state.chunkOk.load(), "CLAP host sliced every block to <= maxBlock");
+    t.check(state.orderOk.load(), "CLAP host delivered events sorted in time");
+    t.check(state.midiEvents.load() == 201 * 5, "CLAP host delivered every MIDI event across slices");
+    t.check(state.paramEvents.load() > 0 && std::fabs(outL[0] - 1.0f) < 1e-5f,
+            "CLAP host applied lock-free parameter updates on audio thread");
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -947,5 +1183,7 @@ int main(int argc, char** argv) {
     suite.add("outside", testOutside);
     suite.add("threaded-lock-free-stress", testThreadedLockFreeStress);
     suite.add("block-size-invariance", testBlockSizeInvariance);
+    suite.add("modern-dsp-performance-and-taps", testModernDspPerformanceAndTaps);
+    suite.add("clap-host-rt", testClapHostRt);
     return suite.run(argc, argv);
 }

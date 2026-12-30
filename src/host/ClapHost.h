@@ -199,4 +199,9 @@ std::shared_ptr<ExternalPluginInstance> loadClapPlugin(const std::string& bundle
                                                        const std::string& pluginId,
                                                        std::string* errorOut = nullptr);
 
+// Wraps an already-constructed clap_plugin_t (e.g., in-process test double) using the same RT host wrapper.
+std::shared_ptr<ExternalPluginInstance> wrapClapPlugin(const clap_plugin_t* plugin,
+                                                       PluginSlotSpec spec,
+                                                       bool ownPlugin = false);
+
 } // namespace s88::host::clap

@@ -114,6 +114,10 @@ runStep('Hot RT Path Debug-Print Scan', () => {
     'src/stellate88/Filter.cpp',
     'src/stellate88/Fx.cpp',
     'src/stellate88/Insert.cpp',
+    'src/stellate88/Labs.cpp',
+    'src/stellate88/Taps.cpp',
+    'src/stellate88/StruckKeys.cpp',
+    'src/host/ClapHost.cpp',
   ];
   const hits = [];
   for (const rel of hotFiles) {

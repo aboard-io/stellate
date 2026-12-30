@@ -114,6 +114,7 @@ class Unit {
 public:
     Unit(); ~Unit();
     void provision(const Spec& s, double sr); // off the audio thread: the memory the inserts it names need
+    void forget(); // off the audio thread: reclaim retired storage from inner inserts
     // what provision would make now for its inserts, of a lab that is there (unit) or is to come (nullptr)
     static Need insertsNeed(const Spec& s, const Unit* unit, double sr);
     bool holds(const Spec& s) const; // all of that is made already
