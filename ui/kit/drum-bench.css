@@ -1,13 +1,13 @@
 /* The drum machines of ui/kit/drum-bench.js: a picture to put a hand in, a book of beats, the drums, their steps, and a card with holes in it.
    The knobs are the panels' own (ui/kit/parts.js), larger here with their print, so that it is 12 px and more */
 .cl-face:has(> .db-mark) .pt-knob { transform: scale(1.76); transform-origin: 50% 24.5px; }
-.cl-face:has(> .db-mark) .pt-ctl.hw-ctl > .hw-val { height: 14px; font-size: 12.4px; line-height: 14px; }
-.db-pic { position: absolute; overflow: hidden; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 1px 0.5px rgba(255, 255, 255, 0.35); }
+.cl-face:has(> .db-mark) .pt-ctl.hw-ctl > .hw-val { height: 12px; font-size: 12px; line-height: 14px; }
+.db-pic { position: absolute; overflow: hidden; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 1px 0.5px rgba(255, 255, 255, 0.35); }
 .db-pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-x pan-y; cursor: pointer; }
 .db-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .db-lane { pointer-events: none; }
 .db-lane > button { pointer-events: auto; }
-.db-key, .db-tile, .db-step { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 5px; cursor: pointer; touch-action: manipulation; background: var(--cap); box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.45), inset 0 -2px 1px rgba(0, 0, 0, 0.28), 0 1.5px 2px rgba(0, 0, 0, 0.5); }
+.db-key, .db-tile, .db-step { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 6px; cursor: pointer; touch-action: manipulation; background: var(--cap); box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.45), inset 0 -2px 1px rgba(0, 0, 0, 0.28), 0 1.5px 2px rgba(0, 0, 0, 0.5); }
 .db-key svg, .db-tile svg, .db-step svg, .db-hole svg, .db-row svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .db-key:active, .db-key.is-on, .db-tile:active { box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.55); filter: brightness(1.08); }
 .db-key:focus-visible, .db-page:focus-visible, .db-tile:focus-visible, .db-step:focus-visible, .db-hole:focus-visible, .db-row:focus-visible { outline: 2px solid #101214; outline-offset: 1px; box-shadow: 0 0 0 4px #fff; z-index: 3; }
@@ -27,20 +27,20 @@
 .db-step.is-on { background: var(--lit); box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.35), 0 0 9px 1px color-mix(in srgb, var(--lit) 70%, transparent); }
 .db-step.is-hard::after { content: ''; position: absolute; left: 15%; right: 15%; top: 5px; height: 6px; border-radius: 3px; background: #1b1c20; }
 .db-step:disabled, .db-hole:disabled { opacity: 0.2; cursor: default; }
-.db-step i { position: absolute; left: 8%; right: 8%; bottom: 5px; height: 5px; border-radius: 3px; pointer-events: none; }
+.db-step i { position: absolute; left: 8%; right: 8%; bottom: 5px; height: 6px; border-radius: 3px; pointer-events: none; }
 .db-step i.is-lit { background: #fff; box-shadow: 0 0 0 1.5px #1b1c20; }
 /* the card: paper with a corner off it, on a lamp */
 .db-card { position: absolute; background: linear-gradient(160deg, #eadcb4, #dcc995 55%, #cdb67e); clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
 .db-line { position: absolute; background: rgba(226, 98, 46, 0.2); }
 .db-row, .db-hole { position: absolute; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
-.db-hole::before { content: ''; position: absolute; inset: 0; margin: auto; width: 5px; height: 5px; border-radius: 50%; background: rgba(90, 70, 40, 0.3); }
-.db-hole.is-beat::before { width: 8px; height: 8px; background: rgba(90, 70, 40, 0.55); }
-.db-hole.is-on::before { width: 78%; height: 72%; border-radius: 5px; background: linear-gradient(to top, #ffb648 calc(var(--p) * 100%), #7a5526 0); box-shadow: inset 0 0 0 1.5px #2b2013, inset 0 3px 4px rgba(43, 32, 19, 0.55); }
+.db-hole::before { content: ''; position: absolute; inset: 0; margin: auto; width: 6px; height: 6px; border-radius: 50%; background: rgba(90, 70, 40, 0.3); }
+.db-hole.is-beat::before { width: 6px; height: 6px; background: rgba(90, 70, 40, 0.55); }
+.db-hole.is-on::before { width: 78%; height: 72%; border-radius: 6px; background: linear-gradient(to top, #ffb648 calc(var(--p) * 100%), #7a5526 0); box-shadow: inset 0 0 0 1.5px #2b2013, inset 0 3px 4px rgba(43, 32, 19, 0.55); }
 .db-hole.is-hard::before { background: linear-gradient(to top, #fff3cf calc(var(--p) * 100%), #7a5526 0); }
 .db-hole:hover:not(.is-on)::before { box-shadow: 0 0 0 9px rgba(90, 70, 40, 0.16); }
 .db-hole i { position: absolute; inset: 0; pointer-events: none; }
 .db-hole i.is-lit { background: rgba(255, 252, 232, 0.5); }
-.db-hole.is-on i.is-lit { inset: 14% 11%; border-radius: 5px; background: rgba(255, 255, 255, 0.8); box-shadow: 0 0 16px 6px rgba(255, 240, 190, 0.8); }
+.db-hole.is-on i.is-lit { inset: 14% 11%; border-radius: 6px; background: rgba(255, 255, 255, 0.8); box-shadow: 0 0 16px 6px rgba(255, 240, 190, 0.8); }
 .has-light .db-line { background: rgba(255, 214, 160, 0.09); }
 .has-light .db-hole::before { background: rgba(236, 214, 176, 0.3); } .has-light .db-hole.is-beat::before { background: rgba(236, 214, 176, 0.58); }
 .has-light .db-hole.is-on::before { width: 76%; height: 68%; background: rgba(255, 160, 60, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 190, 110, 0.28); }
@@ -49,7 +49,7 @@
 .has-light .db-hole i.is-lit, .has-light .db-hole.is-on i.is-lit { background: none; box-shadow: none; }
 .db-book { position: absolute; z-index: 6; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(10, 1fr); gap: 2px; padding: 6px; box-sizing: border-box; border-radius: 6px; background: #16181c; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); }
 .db-book[hidden] { display: none; }
-.db-page { min-width: 0; margin: 0; padding: 0 10px; border: 0; border-radius: 3px; background: #262a30; color: #f0eadb; font: 500 14px/1.1 var(--sans, sans-serif); text-align: left; cursor: pointer; }
+.db-page { min-width: 0; margin: 0; padding: 0 12px; border: 0; border-radius: 3px; background: #262a30; color: #f0eadb; font: 500 14px/1.1 var(--sans, sans-serif); text-align: left; cursor: pointer; }
 .db-page.is-on { background: var(--on, #ff8a3c); color: #16181c; }
 
 /* The solid panel has two labeled beat keys around a printed heading. */

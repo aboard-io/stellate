@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as Sheet from '../../ui/lib/atlas/sheet.js';
+import { list, named } from '../../ui/lib/command-graph/json.js';
 import { extraKinds } from './adapters.mjs';
 
 const HERE = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../ui/lib/atlas/kinds');
@@ -16,7 +17,20 @@ const WORD = /^[a-z][a-z0-9-]*$/;
  * its first 8 KB. Each that is told must hold, and the kind that tells most is had before the others. whole: its sheet says all there is, and
  * the map shows that and not the parts of the text
  * @typedef {{ id: string, name: string, ends?: string[], names?: string[], path?: string, has?: string, whole?: boolean }} Rule */
-/** @typedef {{ id: string, name: string, rule: Rule, way: RegExp | null, weight: number, file: string, made: Promise<any> | null }} Kind */
+/** @typedef {{ id: string, name: string, rule: Rule, way: RegExp | null, weight: number, file: string, made: Promise<KindModule> | null }} Kind */
+/** a kind's own module. What it reads of a file is held to Sheet.wrong before it is taken for a sheet
+ * @typedef {{ read(file: import('../../ui/lib/atlas/kinds/shared/util.mjs').KindFile): unknown }} KindModule */
+/** @typedef {import('../../types/sheet.js').Fact} Fact */
+/** @typedef {import('../../ui/lib/atlas/sheet.js').Sheet} Said */
+
+/** @param {unknown} v */ const isWord = v => v === undefined || typeof v === 'string';
+/** @param {unknown} v */ const areWords = v => v === undefined || list(v) && v.every(q => typeof q === 'string');
+/** whether what a kinds.json says of a kind can be used @param {import('../../ui/lib/atlas/peers.js').Raw<Rule>} v @returns {v is Rule} */
+const isRule = v => {
+  const { id, name, ends, names, path, has } = v;
+  return typeof id === 'string' && WORD.test(id) && !!name && typeof name === 'string' && !!(ends || names || path || has)
+    && areWords(ends) && areWords(names) && isWord(path) && isWord(has);
+};
 
 /** @param {{ dirs?: string[], tell?: (what: string) => void }} [o] dirs: folders of namespaces. A later one adds to those before it.
  * Without it, this library's own and then those that the adapters name */
@@ -28,12 +42,17 @@ export function createKinds(o = {}) {
   for (const dir of o.dirs || [HERE, ...extraKinds]) for (const ns of fs.readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort()) {
     const at = path.join(dir, ns, 'kinds.json');
     if (!fs.existsSync(at)) continue;
-    let l;
-    try { l = JSON.parse(fs.readFileSync(at, 'utf8')).kinds; } catch (e) { tell(`${at}: ${e}`); continue; }
-    for (const rule of l) {
-      const id = ns + '/' + rule.id;
-      if (!WORD.test(ns) || !WORD.test(rule.id) || !rule.name || !(rule.ends || rule.names || rule.path || rule.has)) { tell(id + ' does not say what it is for'); continue; }
-      let way = null;
+    /** @type {unknown} */ let l;
+    try {
+      /** @type {{ kinds?: unknown }} */
+      const parsed = JSON.parse(fs.readFileSync(at, 'utf8'));
+      l = parsed.kinds;
+    } catch (e) { tell(`${at}: ${e}`); continue; }
+    if (!list(l)) { tell(at + ' has no list of kinds'); continue; }
+    for (const q of l) {
+      const rule = named(q) ? q : {}, id = ns + '/' + rule['id'];
+      if (!WORD.test(ns) || !isRule(rule)) { tell(id + ' does not say what it is for'); continue; }
+      /** @type {RegExp | null} */ let way = null;
       try { way = rule.path ? new RegExp(rule.path) : null; } catch { tell(id + ': its path cannot be read'); continue; }
       const weight = (rule.names ? 8 : 0) + (rule.has ? 4 : 0) + (rule.path ? 2 : 0) + (rule.ends ? 1 : 0);
       /** @type {Kind} */ const k = { id, name: rule.name, rule, way, weight, file: path.join(dir, ns, rule.id + '.mjs'), made: null };
@@ -53,26 +72,36 @@ export function createKinds(o = {}) {
       && (!k.rule.names || !k.rule.ends || k.rule.ends.some(e => name.endsWith('.' + e.toLowerCase()))));
     return [...new Set(fit)].sort((a, b) => b.weight - a.weight || (a.id < b.id ? -1 : 1));
   }
-  /** @type {Map<string, any>} */ const kept = new Map();
+  /** @type {Map<string, Said | null>} */ const kept = new Map();
   /** What a file says, or null when no kind can tell. rev: which version of the file this is, so that it is read once
-   * @param {{ path: string, text: string, rev?: string }} file @param {(path: string) => boolean} [there] whether a file that is named is there */
+   * @param {{ path: string, text: string, rev?: string }} file @param {(path: string) => boolean} [there] whether a file that is named is there
+   * @returns {Promise<Said | null>} */
   async function read(file, there) {
     if (!file.text || file.text.length > MOST) return null;
     const key = file.path + ' ' + file.rev;
-    if (file.rev && kept.has(key)) return kept.get(key);
-    let out = null;
+    if (file.rev && kept.has(key)) return kept.get(key) ?? null;
+    /** @type {Said | null} */ let out = null;
     for (const k of of(file.path, file.text)) {
       try {
-        k.made ||= import(pathToFileURL(k.file).href);
+        if (!k.made) {
+          /** @type {Promise<KindModule>} */
+          const mod = import(pathToFileURL(k.file).href);
+          k.made = mod;
+        }
         const got = await (await k.made).read({ text: file.text, name: file.path.slice(file.path.lastIndexOf('/') + 1), path: file.path });
         if (!got) continue; // (it is not of this kind after all)
         const bad = Sheet.wrong(got);
         if (bad === 'nothing is in it') continue;
         if (bad) { tell(`${k.id} on ${file.path}: ${bad}`); continue; }
-        out = Sheet.short({ ...got, kind: k.name });
-        const only = (/** @type {any[]} */ l) => l.map(f => f[2] && !(there && there(f[2])) ? [f[0], f[1]] : f);
-        if (out.facts) out.facts = only(out.facts);
-        out.parts = out.parts.map((/** @type {any} */ p) => p.facts ? { ...p, facts: only(p.facts) } : p);
+        /** @param {unknown} v @returns {v is Said} */
+        const isSaid = v => named(v);
+        if (!isSaid(got)) continue;
+        const s = Sheet.short({ ...got, kind: k.name });
+        /** @param {readonly Fact[]} l @returns {Fact[]} */
+        const only = l => l.map(f => f[2] && !(there && there(f[2])) ? [f[0], f[1]] : f);
+        if (s.facts) s.facts = only(s.facts);
+        s.parts = s.parts.map(p => 'facts' in p ? { ...p, facts: only(p.facts) } : p);
+        out = s;
         break;
       } catch (e) { tell(`${k.id} on ${file.path}: ${e instanceof Error ? e.message : e}`); }
     }

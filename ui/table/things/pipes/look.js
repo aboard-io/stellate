@@ -12,6 +12,11 @@ const screen = (K, windows, wide) => { const m = [], n = 96; for (let i = 0; i <
   const ring = (r0, r1, on) => K.join(...Array.from({ length: n }, (_, i) => i).filter(on).map(i => [K.sheet((u, v) => { const a = (i + u) / n * T, r = r0 + (r1 - r0) * v; return [Math.cos(a) * r, SCREEN, Math.sin(a) * r]; }, 1, 1, 0.16)]));
   return K.join([ring(0.5, 3.2, () => true)], [ring(3.2, 8.8, i => !m[i])], [ring(8.8, 9.3, () => true)]); };
 S88TableLook('pipes', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'bars', player: 'self', selfWhy: 'Gas-heated convection pipes sound on their own',
+    wide: 4.5, range: [60, 72], front: [0, 0, 1], up: [0, 0, 1],
+    items: [0, 4, 7, 12].map((s, k) => [60 + s, (k - 1.5) * 6.2, 34, 0, 3.6, 36, 3.6, 2, 0]),
+  }) : {}),
   ends: { out: [[12.8, 1.2, 0]], wheel: [0, 4, 0, 1.6] },
   shapes(K) {
     const up = [[FAT + 0.12, 0], [FAT, 0.008], [FAT, 0.992], [FAT + 0.12, 1]];

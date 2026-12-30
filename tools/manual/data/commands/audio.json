@@ -8,7 +8,8 @@
  "args": {
   "k": "The clip, counted from 0. Without it, the chosen clip.",
   "was": "The clip as it was when a drag began, so that going in and out again loses nothing. A script leaves it out.",
-  "id": "The comp, by its id. A comp keeps it in `song.tracks[t].comps[k].id`."
+  "id": "The comp, by its id. A comp keeps it in `song.tracks[t].comps[k].id`.",
+  "t": "The track, counted from 0. Without it, the selected track."
  },
  "commands": {
   "audio.import": {
@@ -501,7 +502,8 @@
    "about": "Pins a moment of the recording to its place on the song. The recording is stretched to keep it there.",
    "args": {
     "frame": "The frame of the recording to pin.",
-    "at": "Where it is heard, in sixteenths from the start of the song. It is inside the clip. Use it in place of `frame`."
+    "at": "Where it is heard, in sixteenths from the start of the song. It is inside the clip. Use it in place of `frame`.",
+    "anchor": "Pin the start and end too, so stretching leaves both ends in place."
    },
    "units": {
     "frame": "frames",
@@ -556,7 +558,7 @@
   "clip.set": {
    "about": "Sets what a clip is: its name, gain, pitch, loops, fades, tempo and the rest. What it does not give stays.",
    "args": {
-    "set": "The settings: `name`, `gain` in dB, `pitch` in semitones, `loops`, `fadeIn` and `fadeOut` in frames, `curve` of the fades, `mode` of the warp, `grain`, `flux`, `lock` and `bpm`, `mute`, `rev`, `col` for the color, and `hits`."
+    "set": "Choose `name`, `gain` in dB, `pitch` in semitones, `formantKeep` and `formant` in FULL, `loops`, `loopXfade`, `fadeIn` and `fadeOut` in frames, `curve`, `curveIn` and `curveOut` from −1 to 1, `mode`, `grain`, `flux`, `lock`, `bpm`, `mute`, `rev`, `col` or `hits`."
    },
    "ranges": {
     "set": "gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 1 to 1000, col 0 to 7"
@@ -692,13 +694,10 @@
    ]
   },
   "comp.flatten": {
-   "about": "Makes one clip of a recording from the comp, where the comp was. The comp goes.",
-   "args": {
-    "media": "The recording the comp is made into, by its id."
-   },
-   "needs": "a comp, and a recording made from it",
+   "about": "Renders the comp with its crossfades as one recording. Use `bounce.unbounce` to restore the lanes.",
+   "needs": "a comp with its recordings available",
    "changes": "the clips and the comps of the track",
-   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make clip=1 length=2 name=\"RIFF\"\ncomp.flatten id=song.tracks[7].comps[0].id media=song.tracks[7].clips[0].media\nsay len(song.tracks[7].comps)",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make clip=1 length=2 name=\"RIFF\"\ncomp.flatten id=song.tracks[7].comps[0].id\nsay len(song.tracks[7].comps)",
    "see": [
     "comp.remove",
     "comp.make"
@@ -899,9 +898,152 @@
     "free.noteAdd"
    ]
   },
+  "clip.detect": {
+   "about": "Find attacks and estimate a steady tempo. Read `here.detected.bpm` and `here.detected.down` to fit the clip.",
+   "args": {
+    "what": "Use \"transients\", \"beats\" or \"all\".",
+    "sensitivity": "From 0 to 100. Higher values pick up quieter attacks."
+   },
+   "needs": "a recording with attacks",
+   "example": "clip.detect track=0 clip=0 what=\"all\"",
+   "why": "Choose a recording with attacks first.",
+   "see": [
+    "clip.fit",
+    "clip.straighten"
+   ]
+  },
+  "clip.consolidate": {
+   "about": "Print a selection as one clip before effects.",
+   "args": {
+    "from": "First sixteenth from 0.",
+    "end": "First sixteenth left out.",
+    "name": "Name of the recording."
+   },
+   "needs": "an audio track",
+   "example": "clip.consolidate track=1 from=0 end=16 name=\"Lead\"",
+   "why": "Choose an audio track with a recording first.",
+   "see": [
+    "bounce.unbounce"
+   ]
+  },
+  "bounce.run": {
+   "about": "Record a clip, selection, track, group or song. The recording includes the sound of edits and warping.",
+   "args": {
+    "what": "Use \"clip\", \"selection\", \"track\", \"group\" or \"song\".",
+    "bus": "Bus number from 0 for a group.",
+    "tap": "Choose \"raw\", \"postFx\", \"postFader\" or \"master\".",
+    "sends": "Include send returns. Use postFader or master for a single track with sends.",
+    "tail": "Use \"auto\", \"none\", \"fixed\" or \"wrap\".",
+    "maxTail": "Limit an automatic or wrapped tail in seconds.",
+    "seconds": "Length of a fixed tail in seconds.",
+    "bars": "Length of a fixed tail in bars.",
+    "to": "Use inPlace, newTrack, file, sampler or freeze. A wet selection in place replaces only its time range. Sampler keeps both channels.",
+    "from": "First sixteenth from 0.",
+    "end": "First sixteenth left out.",
+    "mute": "Mute the source when adding a track.",
+    "name": "Name of the recording.",
+    "format": "WAV depth of \"16\", \"24\" or \"32f\".",
+    "rate": "Sample rate in Hz.",
+    "stems": "Include stems in a song export."
+   },
+   "example": "bounce.run what=\"track\" track=2 tail=\"none\" to=\"newTrack\"",
+   "see": [
+    "bounce.unbounce",
+    "track.freeze",
+    "sample.resample"
+   ]
+  },
+  "bounce.unbounce": {
+   "about": "Restore the source of an in-place print or freeze.",
+   "example": "bounce.run what=\"track\" track=2 tail=\"none\" to=\"inPlace\"\nbounce.unbounce track=2",
+   "see": [
+    "bounce.run"
+   ]
+  },
   "clip.speed": {
-   "about": "Play a clip slower or faster, as tape does: its pitch goes with it. 1 is as recorded, 0.5 half as fast and an octave down",
-   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.speed value=0.5"
+   "about": "Change the speed and pitch together as on tape. Twice the speed halves the length.",
+   "args": {
+    "value": "Use 1 for the recorded speed, 0.5 for half speed or 2 for double."
+   },
+   "example": "clip.speed track=0 clip=0 value=0.5",
+   "why": "Choose a recording first.",
+   "see": [
+    "clip.set"
+   ]
+  },
+  "clip.transfer": {
+   "about": "Move or copy a recording to another audio track.",
+   "args": {
+    "dest": "Destination track from 0.",
+    "at": "Song position in sixteenths.",
+    "copy": "Keep the original clip too."
+   },
+   "example": "clip.transfer track=0 clip=0 dest=1 at=16 copy=true",
+   "why": "Choose a recording first.",
+   "see": [
+    "clip.move",
+    "clip.duplicate"
+   ]
+  },
+  "clip.gainEnv": {
+   "about": "Draw a gain line on a clip. Levels change linearly in dB.",
+   "args": {
+    "points": "Ordered pairs of take frame and level from −96 to 24 dB. An empty list clears the line."
+   },
+   "example": "clip.gainEnv track=0 clip=0 points=[[0,0],[3000,-6],[4800,0]]",
+   "why": "Choose a recording first.",
+   "see": [
+    "clip.set",
+    "clip.normalize"
+   ]
+  },
+  "clip.normalize": {
+   "about": "Measure the rendered clip and set its gain to reach a target.",
+   "args": {
+    "mode": "Use peak or LUFS.",
+    "target": "Target from −60 to 0. Defaults to −1 dB peak or −14 LUFS.",
+    "truePeak": "Optional ceiling in dB true peak."
+   },
+   "example": "clip.normalize track=0 clip=0 mode=\"LUFS\" target=-14 truePeak=-1",
+   "why": "Choose a recording first.",
+   "see": [
+    "clip.set",
+    "clip.gainEnv"
+   ]
+  },
+  "clip.range": {
+   "about": "Edit a selection in playback order. The source recording stays unchanged.",
+   "args": {
+    "action": "Use copy, cut, paste, trim, silence, reverse or ripple. Paste inserts at the first frame. Ripple closes a gap.",
+    "from": "First frame from the start of the clip.",
+    "end": "First frame left out. Omit for paste."
+   },
+   "example": "clip.range track=0 clip=0 action=\"copy\" from=0 end=9600",
+   "why": "Choose a recording first.",
+   "see": [
+    "clip.split",
+    "clip.trim"
+   ]
+  },
+  "clip.slice": {
+   "about": "Cut the clip at attacks, a grid or chosen frames. The new pattern keeps the timing.",
+   "args": {
+    "by": "Use markers, transients or grid.",
+    "to": "Use markers, clips, sampler, kit or groove. Groove applies timing and accents to a track or makes a muted drum pattern.",
+    "dest": "Track whose notes take the groove. Leave out to make a muted drum pattern.",
+    "amount": "How far to move timing and velocity toward the groove, from 0 to 100 percent.",
+    "best": "Keep the strongest attacks for this many slices, including the start. Use with transients.",
+    "points": "Cut frames in ascending order in the recording. Leave out both ends.",
+    "sensitivity": "From 0 to 100. Raise it to find quieter hits.",
+    "grid": "Length in sixteenths. A beat is 4.",
+    "name": "Name for the new instrument or groove."
+   },
+   "example": "clip.slice track=0 clip=0 by=\"grid\" grid=2 to=\"kit\"",
+   "why": "Choose a recording first.",
+   "see": [
+    "sample.chop",
+    "clip.detect"
+   ]
   }
  }
 }

@@ -2,8 +2,19 @@
 // WORDS WITH FORMATTING, FOR A NOTE OR A MESSAGE: TinyLittleOffice's editor (ui/vendor/tlo/text.js) in a box with its
 // buttons above it. What is written is kept as text, Markdown and a little more, so a note can be read anywhere and given
 // to a model as it is. Until the editor has come, or if it never does, the box is a plain one that takes the same text. MIT
-/** @typedef {{ blocks: any[] }} Doc */
-/** @typedef {{ oninput?: () => void, onsend?: () => void, load?: () => Promise<any>, say?: (text: string) => void }} Options */
+/** what is written, as the editor has it: only it knows what a block is @typedef {{ blocks: readonly unknown[] }} Doc */
+/** a place in it: which block, and how many letters into it @typedef {{ block: number, offset: number }} Spot */
+/** @typedef {{ anchor: Spot, focus: Spot }} Caret */
+/** a step back, or on again @typedef {{ ops: readonly unknown[], sel?: Caret | null | undefined }} Step */
+/** @typedef {{ readonly canUndo: boolean, undo(): Step | null, redo(): Step | null, clear(): void, record(doc: Doc, ops: readonly unknown[], before: Caret | undefined, after: Caret, key: string | undefined): void }} Past */
+/** what is asked of the editor (ui/vendor/tlo/text.js) @typedef {{ parse(text: string): Doc, write(doc: Doc): string, applyAll(doc: Doc, ops: readonly unknown[]): Doc, History: new () => Past }} Kit */
+/** who "@" offers @typedef {{ name: string, detail?: string }} Named */
+/** its box in the page, `to-text`
+ * @typedef {HTMLElement & { shape: string, blocks: Doc['blocks'], label: string, placeholder: string, mentions: Named[], sel: Caret | null | undefined,
+ *   readonly marks?: Readonly<Record<string, unknown>>, readonly kind?: string, hasFocus(): boolean, exec(does: string, words?: string): void }} Box */
+/** what it says when something was written @typedef {{ ops: readonly unknown[], sel: Caret, before?: Caret, kind?: string }} Written */
+/** @typedef {import('./doc-view.js').Reader} Reader */
+/** @typedef {{ oninput?: () => void, onsend?: () => void, load?: () => Promise<Kit>, say?: (text: string) => void }} Options */
 
 /** [what it does, its name, its keys, its picture: lines in a box of 20, or a letter] @type {Array<[string, string, string, string]>} */
 const BUTTONS = [
@@ -18,13 +29,13 @@ const BUTTONS = [
 ];
 
 /** A name of a place or a person is not Markdown, whatever is in it: `#f:my_file.js`, not `#f:my\_file.js` @param {string} text */
-const names = text => text.replace(/(^|[\s(])([#@][^\s]+)/g, (_, before, name) => before + name.replace(/\\([_*~`])/g, '$1'));
+const names = text => text.replace(/(^|[\s(])([#@][^\s]+)/g, (_, /** @type {string} */ before, /** @type {string} */ name) => before + name.replace(/\\([_*~`])/g, '$1'));
 
-/** What is written, as the text that is kept @param {any} kit @param {Doc} doc */
+/** What is written, as the text that is kept @param {Pick<Kit, 'write'>} kit @param {Doc} doc */
 const textOf = (kit, doc) => names(kit.write(doc)).replace(/\s+$/, '');
 
 /** Written text as the inside of an element. Nothing in it can run, and no picture is fetched for it.
- * @param {any} view S88AtlasDoc @param {any} reader ui/vendor/tlo/doc.js @param {string} text @returns {string} */
+ * @param {Pick<typeof import('./doc-view.js'), 'toHtml'>} view S88AtlasDoc @param {Reader} reader ui/vendor/tlo/doc.js @param {string} text @returns {string} */
 function toHtml(view, reader, text) {
   let fence = '';
   // (a line's end is meant here: a file is wrapped where its writer liked, a note is not)
@@ -59,54 +70,55 @@ function create(o = {}) {
   const plain = document.createElement('textarea');
   plain.rows = 2;
   el.append(plain);
-  /** @type {any} */ let kit = null;
-  /** @type {any} */ let box = null;
-  /** @type {any} */ let past = null;
+  /** the editor, once it has come @type {{ kit: Kit, box: Box, past: Past } | null} */ let ed = null;
   /** @type {Doc} */ let doc = { blocks: [] };
   /** @type {HTMLElement[]} */ let buttons = [];
   let label = '', placeholder = '', loading = false;
-  /** @type {Array<{ name: string, detail?: string }>} */ let people = [];
+  /** @type {Named[]} */ let people = [];
 
-  const blank = () => kit.parse('');
   const changed = () => { if (o.oninput) o.oninput(); };
   const draw = () => {
-    if (!box) return;
+    if (!ed) return;
+    const { box } = ed;
     box.blocks = doc.blocks;
     box.label = label;
     box.placeholder = placeholder;
     box.mentions = people;
   };
   const pressed = () => {
-    const marks = box.marks || {}, kind = box.kind;
+    if (!ed) return;
+    const { marks = {}, kind } = ed.box;
     for (const b of buttons) {
-      const does = b.dataset.does || '';
-      if (does === 'undo') b.setAttribute('aria-disabled', String(!past.canUndo));
+      const does = b.dataset['does'] || '';
+      if (does === 'undo') b.setAttribute('aria-disabled', String(!ed.past.canUndo));
       else if (does !== 'link') b.setAttribute('aria-pressed', String(!!marks[does] || kind === does));
     }
   };
-  /** @param {any} step */
+  /** @param {Step | null} step */
   const go = step => {
-    if (!step) return;
-    doc = kit.applyAll(doc, step.ops);
+    if (!step || !ed) return;
+    doc = ed.kit.applyAll(doc, step.ops);
     draw();
-    if (step.sel) box.sel = step.sel;
+    if (step.sel) ed.box.sel = step.sel;
     pressed();
     changed();
   };
   const press = (/** @type {string} */ does) => {
+    if (!ed) return;
+    const { box, past } = ed;
     if (does === 'undo') { go(past.undo()); return; }
     if (!box.hasFocus()) box.focus();
     // (a list, or a quote, pressed again is words again)
     box.exec(does === box.kind ? 'p' : does);
   };
 
-  function become(/** @type {any} */ k) {
-    if (box || !k) return;
+  function become(/** @type {Kit} */ kit) {
+    if (ed || !kit) return;
     const had = plain.value, held = document.activeElement === plain;
-    kit = k;
-    past = new kit.History();
-    doc = had ? kit.parse(had) : blank();
-    box = document.createElement('to-text');
+    const past = new kit.History();
+    doc = kit.parse(had);
+    const box = /** @type {Box} */ (document.createElement('to-text'));
+    ed = { kit, box, past };
     box.setAttribute('shape', 'doc');
     box.shape = 'doc';
     const bar = document.createElement('div');
@@ -115,7 +127,7 @@ function create(o = {}) {
     bar.setAttribute('aria-label', 'Formatting');
     buttons = BUTTONS.map(([does, name, keys, look]) => {
       const b = button(name, keys, look, () => press(does));
-      b.dataset.does = does;
+      b.dataset['does'] = does;
       return b;
     });
     bar.append(...buttons);
@@ -124,14 +136,14 @@ function create(o = {}) {
     stop(0);
     bar.onkeydown = e => {
       const at = buttons.indexOf(/** @type {HTMLElement} */ (e.target)), last = buttons.length - 1;
-      const to = { ArrowRight: at < last ? at + 1 : 0, ArrowLeft: at > 0 ? at - 1 : last, Home: 0, End: last }[e.key];
+      const to = /** @type {Record<string, number>} */ ({ ArrowRight: at < last ? at + 1 : 0, ArrowLeft: at > 0 ? at - 1 : last, Home: 0, End: last })[e.key];
       if (to === undefined) return;
       e.preventDefault();
       stop(to);
-      buttons[to].focus();
+      buttons[to]?.focus();
     };
-    box.addEventListener('text-ops', (/** @type {any} */ e) => {
-      const { ops, sel, before, kind } = e.detail;
+    box.addEventListener('text-ops', e => {
+      const { ops, sel, before, kind } = /** @type {CustomEvent<Written>} */ (e).detail;
       past.record(doc, ops, before, sel, kind === 'type' ? 'type:' + (before ?? sel).focus.block : undefined);
       doc = kit.applyAll(doc, ops);
       draw();
@@ -139,8 +151,8 @@ function create(o = {}) {
       changed();
     });
     box.addEventListener('text-select', pressed);
-    box.addEventListener('docundo', (/** @type {Event} */ e) => { e.preventDefault(); go(past.undo()); });
-    box.addEventListener('docredo', (/** @type {Event} */ e) => { e.preventDefault(); go(past.redo()); });
+    box.addEventListener('docundo', e => { e.preventDefault(); go(past.undo()); });
+    box.addEventListener('docredo', e => { e.preventDefault(); go(past.redo()); });
     draw();
     el.replaceChildren(bar, box);
     pressed();
@@ -154,10 +166,10 @@ function create(o = {}) {
       e.preventDefault();
       e.stopPropagation();
       if (o.onsend) o.onsend();
-    } else if (box && key === 'z') {
+    } else if (ed && key === 'z') {
       e.preventDefault();
       e.stopPropagation();
-      go(e.shiftKey ? past.redo() : past.undo());
+      go(e.shiftKey ? ed.past.redo() : ed.past.undo());
     }
   }, true);
   plain.oninput = changed;
@@ -166,18 +178,18 @@ function create(o = {}) {
     el,
     /** the editor is fetched the first time it is wanted */
     ready() {
-      if (loading || box) return;
+      if (loading || ed) return;
       loading = true;
       (o.load || load)().then(become, () => { /* (the plain box stays, and works) */ });
     },
-    get rich() { return !!box; },
-    get value() { return box ? textOf(kit, doc) : plain.value; },
+    get rich() { return !!ed; },
+    get value() { return ed ? textOf(ed.kit, doc) : plain.value; },
     set value(text) {
       if (text === field.value) return;
       plain.value = text;
-      if (!box) return;
-      doc = text ? kit.parse(text) : blank();
-      past.clear();
+      if (!ed) return;
+      doc = ed.kit.parse(text || '');
+      ed.past.clear();
       draw();
       pressed();
     },
@@ -188,34 +200,34 @@ function create(o = {}) {
       plain.setAttribute('aria-label', name);
       draw();
     },
-    /** who "@" offers @param {Array<{ name: string, detail?: string }>} all */
+    /** who "@" offers @param {Named[]} all */
     people(all) { people = all; draw(); },
     /** @param {string} text put in where the caret is, with room around it */
     insert(text) {
-      if (!box) {
+      if (!ed) {
         plain.setRangeText(' ' + text + ' ', plain.selectionStart, plain.selectionEnd, 'end');
         plain.focus();
         changed();
         return;
       }
-      const at = box.sel?.focus ?? { block: doc.blocks.length - 1, offset: Infinity };
+      const { box } = ed, at = box.sel?.focus ?? { block: doc.blocks.length - 1, offset: Infinity };
       box.sel = { anchor: at, focus: at };
       // ('icon' puts in as words whatever is not the name of an icon)
       box.exec('icon', ' ' + text + ' ');
     },
-    focus() { (box || plain).focus(); },
+    focus() { (ed ? ed.box : plain).focus(); },
   };
   return field;
 }
 
-/** @type {Map<string, Promise<any>>} */ const coming = new Map();
-/** One of the editor's files, from beside this one, once @param {string} file @param {string} name */
+/** @type {Map<string, Promise<unknown>>} */ const coming = new Map();
+/** One of the editor's files, from beside this one, once: what it puts in the page by its name @param {string} file @param {string} name @returns {Promise<unknown>} */
 function bring(file, name) {
-  const W = /** @type {any} */ (globalThis);
+  const W = /** @type {Record<string, unknown>} */ (/** @type {object} */ (globalThis));
   if (W[name]) return Promise.resolve(W[name]);
   const had = coming.get(file);
   if (had) return had;
-  const p = new Promise((yes, no) => {
+  /** @type {Promise<unknown>} */ const p = new Promise((yes, no) => {
     const s = document.createElement('script');
     s.src = home + file;
     s.onload = () => yes(W[name]);
@@ -231,14 +243,14 @@ function load() {
     const look = document.createElement('link');
     look.rel = 'stylesheet';
     look.href = home + 'text.css';
-    look.dataset.rich = '';
+    look.dataset['rich'] = '';
     // (first, so that a page's own rules come after it)
     document.head.prepend(look);
   }
-  return bring('text.js', 'TLOText');
+  return /** @type {Promise<Kit>} */ (bring('text.js', 'TLOText'));
 }
 /** What reads the text that is kept */
-const reader = () => bring('doc.js', 'TLODoc');
+const reader = () => /** @type {Promise<Reader>} */ (bring('doc.js', 'TLODoc'));
 const home = new URL('../../vendor/tlo/', import.meta.url).href;
 
 export { create, toHtml, textOf, names, reader };

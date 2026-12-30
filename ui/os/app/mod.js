@@ -208,13 +208,13 @@ C.defs('mod', [
 // route moves; its tooltip says which.
 /** @type {Record<string, string>} */
 const OPKEY = { sub: 'SUB', dens: 'DENSITY', pmod: 'PITCH MOD', level: 'LEVEL', fine: 'FINE', ratio: 'RATIO', hz: 'HZ', fb: 'FB', detune: 'DETUNE', pan: 'PAN', pw: 'PW', bend: 'BEND', pos: 'TABLE X', posY: 'TABLE Y', posZ: 'TABLE Z',
-  start: 'SAMPLE START', vel: 'VELOCITY', vowel: 'VOWEL', cons: 'CONSONANTS', breath: 'BREATH', damp: 'DAMP', snap: 'SNAP' };
+  start: 'SAMPLE START', vel: 'VELOCITY', cons: 'CONSONANTS', breath: 'BREATH', damp: 'DAMP', snap: 'SNAP' };
 /** @type {Record<string, string>} */
 const PATCHKEY = { cut: 'CUTOFF', res: 'RESONANCE', drive: 'DRIVE', fenv: 'ENV', keytrack: 'KEYTRACK', grit: 'GRIT', glide: 'GLIDE', width: 'WIDTH', accent: 'ACCENT', slop: 'SLOP', fshape: 'FILTER SHAPE',
   cut2: 'FILTER 2 CUTOFF', res2: 'FILTER 2 RESONANCE', fenv2: 'FILTER 2 ENV', fshape2: 'FILTER 2 SHAPE', push: 'FILTER 2 PUSH',
   level: 'PATCH LEVEL', age: 'AGE', bits: 'BITS', rate: 'RATE', crush: 'CRUSH' };
 /** @type {Record<string, string>} */
-const VOICEKEY = { 'voice.vowel': 'VOWEL', 'voice.cons': 'CONSONANTS', 'voice.breath': 'BREATH', 'voice.wavePos': 'TABLE Z' };
+const VOICEKEY = { 'voice.cons': 'CONSONANTS', 'voice.breath': 'BREATH', 'voice.wavePos': 'TABLE Z' };
 /** @type {Record<string, string>} */
 const SPEECHKEY = { 'voice.rate': 'SPEECH RATE', 'voice.vib': 'SPEECH VIB' };
 // the singing voice's (section 21): the patch's first VOICE operator's

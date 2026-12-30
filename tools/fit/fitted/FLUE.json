@@ -977,18 +977,16 @@
  },
  "provenance": {
   "bottle": {
-   "source": "Worked out from Helmholtz cavity and jet-edge physics (Verge 1995; Fletcher & Rossing 1998)",
-   "license": "Physics derivation (no recorded audio fitted); breath noise floor cross-checked against CC0 VCSL ocarina (https://github.com/sgossner/VCSL) and FreePats Ocarina (https://github.com/freepats/ocarina1)",
-   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "Design estimates for a Helmholtz cavity and jet (Verge 1995; Fletcher & Rossing 1998)",
+   "license": "Model design, no recording fitted",
    "url": "src/stellate88/Flue.cpp",
-   "method": "Single Helmholtz resonator Q=28, jet transit 0.10 period, flat-level voicing EVEN=-5.1 dB/oct cancelling 3 kHz highpass radiation slope, quiet cavity breath ND=0.024..0.028; FLUE_TUNE[6] self-calibrated from the model."
+   "method": "All endpoint pairs are engineering choices for quiet, even voicing. Single Helmholtz resonator Q=28, jet transit 0.10 period, flat-level voicing EVEN=-5.1 dB/oct cancelling 3 kHz highpass radiation slope, quiet cavity breath ND=0.024..0.028; FLUE_TUNE[6] self-calibrated from the model."
   },
   "whistle": {
-   "source": "Worked out from Helmholtz oral-cavity / hole-tone whistle physics (Wilson et al. 1971, JASA 50:366-372; Shadle 1983; Fletcher & Rossing 1998)",
-   "license": "Physics derivation (no recorded audio fitted); breath noise floor cross-checked against CC0 VCSL ocarina (https://github.com/sgossner/VCSL) and FreePats Ocarina (https://github.com/freepats/ocarina1)",
-   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "Design estimates for a Helmholtz oral cavity and lip jet (Wilson et al. 1971, JASA 50:366-372; Shadle 1983; Fletcher & Rossing 1998)",
+   "license": "Model design, no recording fitted",
    "url": "src/stellate88/Flue.cpp",
-   "method": "Single Helmholtz oral cavity Q=28, symmetric low-turbulence lip jet (OFF=0.30..0.15, NJ=0.008..0.006, ND=0.012), voicing EVEN=-5.5..-4.25 dB/oct for flat level across MIDI 67-105; FLUE_TUNE[7] self-calibrated from the model."
+   "method": "All endpoint pairs are engineering choices for quiet, even voicing. Single Helmholtz oral cavity Q=28, symmetric low-turbulence lip jet (OFF=0.30..0.15, NJ=0.008..0.006, ND=0.012), voicing EVEN=-5.5..-4.25 dB/oct for flat level across MIDI 67-105; FLUE_TUNE[7] self-calibrated from the model."
   }
  }
 }

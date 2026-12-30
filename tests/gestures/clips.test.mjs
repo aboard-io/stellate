@@ -18,7 +18,12 @@ Object.assign(audio, { bpm: 120, tempo: [], swell: 0 });
 Object.assign(audio.tracks[t], { mode: 4, clips: [{ media: take.id, at: 32, lock: 0, from: bar, len: 2 * bar }] });
 const songs = { notes, audio: JSON.stringify(audio) };
 const media = { rate: () => take.rate, len: () => take.frames };
-const clipSpans = i => M.song.tracks[i].clips.map(c => ({ from: c.at / 16, to: K.geo(c, media, K.clock(M.song, M.tempoMap(M.song))).end / 16, name: take.name }));
+function clips(/** @type {number} */ i) {
+  const track = M.song.tracks[i];
+  if (!track) throw Error('Missing test track');
+  return track.clips;
+}
+const clipSpans = (/** @type {number} */ i) => clips(i).map(c => ({ from: c.at / 16, to: K.geo(c, media, K.clock(M.song, M.tempoMap(M.song))).end / 16, name: take.name }));
 
 const rows = pairs({ kind: ['notes', 'audio'], on: ['body', 'left', 'right'], by: ['touch', 'mouse', 'pen'],
   snap: [1, 'auto', 0], alt: [false, true], scale: [1, 1.5] });
@@ -52,7 +57,7 @@ doc.createElement = tag => {
 function start(c) {
   setting = c;
   D.load(JSON.parse(songs[c.kind]));
-  const past = history(M, D, () => C.exec('insert.add', { t: 1, type: 'DRIVE' }));
+  const past = history(M, D, () => C.exec('insert.add', { t: 1, type: 'FUZZLAB' }));
   const calls = [], says = [], U = { t, k: 0, ppb }, act = (id, args) => { calls.push(id); return C.exec(id, args); };
   const helpers = { U, clipSpans, nice: x => x, color: () => 'red', act, bars: () => 8, say: s => says.push(s), paint() {}, playing: () => true };
   const hand = win.S88DawHands(helpers), [clip] = hand.clips(t);
@@ -137,7 +142,10 @@ function look(r, { from, by, to }) {
   const command = c.kind === 'audio' ? copy ? 'clip.add' : body ? 'clip.move' : 'clip.trim' : body ? 'cell.move' : 'cell.trim';
   assert.deepEqual(calls, wrote ? [command] : []);
   assert.equal(r.says.length, Number(from === 'blocked' && by === 'up'));
-  if (from !== 'pressed') assert.ok(!r.open && !r.U.tab, 'drag opened the clip');
+  if (by === 'pick') {
+    assert.ok(!r.open);
+    assert.equal(r.U.tab, c.by === 'touch' ? undefined : 'notes', 'first press shows the clip on a wide screen');
+  } else if (from !== 'pressed') assert.ok(!r.open && !r.U.tab, 'drag opened the clip');
   if (wrote) {
     const [a, b] = expected(c, from), chosen = hand.chosen();
     assert.equal(chosen?.t, t + r.dest); near(chosen.from, a); near(chosen.to, b);
@@ -145,7 +153,8 @@ function look(r, { from, by, to }) {
     assert.equal(all.length, copy ? 2 : 1);
     if (copy) assert.ok(all.some(q => q.t === t && q.from === 2 && q.to === 4), 'original lost');
     if (c.kind === 'audio') {
-      const q = M.song.tracks[t].clips[chosen.i];
+      const q = clips(t)[chosen.i];
+      if (!q) throw Error("Missing selected clip");
       assert.equal(q.media, take.id); near(q.len, (b - a) * bar); near(q.from, (body ? 1 : a - 1) * bar);
     } else assert.ok(window.S88Cells.clips(M.song, chosen.t).some(q => q.from === a * 16 && q.list[0].pat.notes.some(n => n.n === 60)));
   }

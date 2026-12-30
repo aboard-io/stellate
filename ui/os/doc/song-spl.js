@@ -214,6 +214,7 @@ X.write = (song, o = {}) => {
       drums = mode === 3, id = name(called, 'track');
     vars.push(id); void kindWas; void mixWas; void mic; // (what it was before is no part of the song's text)
     const top = every(less(mix, trackBase(i, mode)), byName), kind = drums ? 'drums' : 'pitch';
+    if (top.vowel === 'WORDS') delete top.vowel;
     if (its && tracks.filter((/** @type {any} */ x) => x.name === its.name).length === 1) top.playsInto = its.name;
     let line = '# ---- ' + (i + 1) + ' ' + called + '\nlet ' + id + ' = ' + text({ name: called, mode: modeName(mode), ...top }, '', 8 + id.length) + '\n' + id + '.patterns = [\n';
     for (const p of patterns) {

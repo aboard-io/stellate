@@ -22,12 +22,16 @@ const BANNER = /^[ \t]*(?:\/\/|\/\*+)[ \t]*(?:[-=─*#]{3,})[ \t]*([^\n]*?)[ \t]
  *   exported: boolean, parts: Part[],
  * }} Part  start, end: letters. line: from 0. endLine: the line after the last
  */
+/** the nodes that can be a part, or hold one, told from each other by their kind
+ * @typedef {ast.FunctionDeclaration | ast.ClassDeclaration | ast.ClassExpression | ast.InterfaceDeclaration | ast.TypeAliasDeclaration |
+ *   ast.EnumDeclaration | ast.MethodDeclaration | ast.AccessorDeclaration | ast.ConstructorDeclaration | ast.VariableDeclaration |
+ *   ast.PropertyAssignment | ast.PropertyDeclaration | ast.BinaryExpression | ast.ObjectLiteralExpression | ast.CallExpression} Whole */
 
 export const isCode = (/** @type {string} */ ext) => CODE.has(ext);
 
-/** @type {any} */
+/** @type {API | undefined} */
 let api;
-/** @returns {any} the parser, started when it is first wanted */
+/** @returns {API} the parser, started when it is first wanted */
 const parser = () => (api ||= new API({ cwd: '/' }));
 /** Ends the parser's process, for a program that has read all it wanted */
 export function rest() {
@@ -36,7 +40,7 @@ export function rest() {
 }
 
 /** The tree of a text, for as long as `use` runs
- * @template T @param {string} text @param {string} ext @param {(tree: any) => T} use @returns {T} */
+ * @template T @param {string} text @param {string} ext @param {(tree: ast.SourceFile) => T} use @returns {T} */
 export function withTree(text, ext, use) {
   const lease = parser().createSourceFile(`/text.${ext}`, text);
   try {
@@ -48,18 +52,19 @@ export function withTree(text, ext, use) {
 
 /** The first words of a banner: up to its first full stop, colon or bracket */
 function sectionName(/** @type {string} */ words) {
-  const short = words.split(/[.:(]\s|[.:]$/)[0].trim();
+  const short = (words.split(/[.:(]\s|[.:]$/)[0] ?? '').trim();
   const name = short.length > 60 ? short.slice(0, 57).replace(/\s+\S*$/, '') + '…' : short;
-  return name ? name[0].toUpperCase() + name.slice(1) : '';
+  return name.slice(0, 1).toUpperCase() + name.slice(1);
 }
 
 /** What is inside brackets and casts that say nothing about it */
-function bare(/** @type {any} */ node) {
+function bare(/** @type {ast.Node | undefined} */ node) {
   let n = node;
-  while (n && (n.kind === K.ParenthesizedExpression || n.kind === K.AsExpression)) n = n.expression;
+  while (n && (ast.isParenthesizedExpression(n) || ast.isAsExpression(n))) n = n.expression;
   return n;
 }
-const isFunction = (/** @type {any} */ n) => !!n && (n.kind === K.ArrowFunction || n.kind === K.FunctionExpression);
+/** @param {ast.Node | undefined} n @returns {n is ast.ArrowFunction | ast.FunctionExpression} */
+const isFunction = n => !!n && (n.kind === K.ArrowFunction || n.kind === K.FunctionExpression);
 
 /** What a text is made of, in its own order. null: it could not be read
  * @param {string} text @param {string} ext @returns {Part[] | null} */
@@ -71,24 +76,37 @@ export function parts(text, ext) {
     let low = 0, high = starts.length - 1;
     while (low < high) {
       const mid = (low + high + 1) >> 1;
-      if (starts[mid] <= at) low = mid;
+      if ((starts[mid] ?? 0) <= at) low = mid;
       else high = mid - 1;
     }
     return low;
   };
   const skip = (/** @type {number} */ at) => ast.skipTrivia(text, at);
-  const nameOf = (/** @type {any} */ n) => (n ? text.slice(skip(n.pos), n.end).replace(/^['"`]|['"`]$/g, '').slice(0, 72) : '');
+  const nameOf = (/** @type {ast.Node | undefined} */ n) => (n ? text.slice(skip(n.pos), n.end).replace(/^['"`]|['"`]$/g, '').slice(0, 72) : '');
 
   /** @returns {Part} */
-  const part = (/** @type {string} */ name, /** @type {string} */ kind, /** @type {any} */ node) => {
+  const part = (/** @type {string} */ name, /** @type {string} */ kind, /** @type {ast.Node} */ node) => {
     const start = skip(node.pos), end = Math.max(start, node.end);
     return { name, kind, start, end, line: lineOf(start), endLine: lineOf(Math.max(start, end - 1)) + 1, exported: false, parts: [] };
   };
 
-  /** @type {(node: any, into: Part[], top: boolean) => void} */
-  const walk = (node, into, top) => {
+  /** @param {ast.Node} n @returns {n is Whole} */
+  const isWhole = n => n.kind === K.FunctionDeclaration || n.kind === K.ClassDeclaration || n.kind === K.ClassExpression
+    || n.kind === K.InterfaceDeclaration || n.kind === K.TypeAliasDeclaration || n.kind === K.EnumDeclaration
+    || n.kind === K.MethodDeclaration || n.kind === K.GetAccessor || n.kind === K.SetAccessor
+    || n.kind === K.Constructor || n.kind === K.VariableDeclaration
+    || n.kind === K.PropertyAssignment || n.kind === K.PropertyDeclaration
+    || n.kind === K.BinaryExpression || n.kind === K.ObjectLiteralExpression || n.kind === K.CallExpression;
+
+  /** @type {(n: ast.Node, into: Part[], top: boolean) => void} */
+  const walk = (n, into, top) => {
+    if (!isWhole(n)) {
+      within(n, into, top);
+      return;
+    }
+    const node = n;
     /** a named thing: a part of its own if it is large enough, and what is in it is in it */
-    const take = (/** @type {string} */ name, /** @type {string} */ kind, /** @type {any} */ whole, /** @type {any} */ inside) => {
+    const take = (/** @type {string} */ name, /** @type {string} */ kind, /** @type {ast.Node} */ whole, /** @type {ast.Node | null | undefined} */ inside) => {
       const p = part(name, kind, whole);
       if (!name || (!top && p.end - p.start < LEAST)) {
         if (inside) within(inside, into, false);
@@ -116,7 +134,7 @@ export function parts(text, ext) {
       case K.VariableDeclaration: {
         const value = bare(node.initializer);
         if (isFunction(value)) return take(nameOf(node.name), 'function', node, value.body);
-        const call = value && value.kind === K.CallExpression && isFunction(bare(value.expression));
+        const call = value && ast.isCallExpression(value) && isFunction(bare(value.expression));
         if (call) return take(nameOf(node.name), 'function', node, value);
         if (value && node.name?.kind === K.Identifier && node.end - skip(node.pos) >= CONSTANT) {
           const list = value.kind === K.ArrayLiteralExpression, object = value.kind === K.ObjectLiteralExpression;
@@ -150,7 +168,7 @@ export function parts(text, ext) {
         if (!named || !others.length) break;
         const what = nameOf(node.expression).split('.').pop() || '';
         const last = bare(others[others.length - 1]);
-        if (isFunction(last) || last.kind === K.ObjectLiteralExpression) {
+        if (isFunction(last) || last?.kind === K.ObjectLiteralExpression) {
           return take(nameOf(first), /^(test|it|describe)$/.test(what) ? 'test' : 'call', node, last);
         }
         break;
@@ -158,13 +176,13 @@ export function parts(text, ext) {
     }
     within(node, into, top);
   };
-  const within = (/** @type {any} */ node, /** @type {Part[]} */ into, /** @type {boolean} */ top) => {
+  const within = (/** @type {ast.Node} */ node, /** @type {Part[]} */ into, /** @type {boolean} */ top) => {
     // (a whole file is often one function that is called at once: what is in that is still the top)
-    const once = top && node.kind === K.CallExpression && isFunction(bare(node.expression));
-    node.forEachChild((/** @type {any} */ c) => {
+    const once = top && ast.isCallExpression(node) && isFunction(bare(node.expression));
+    node.forEachChild(c => {
       const f = bare(c);
       if (once && isFunction(f)) within(f.body, into, true);
-      else walk(c, into, top && f.kind !== K.Block && !isFunction(f));
+      else walk(c, into, top && f?.kind !== K.Block && !isFunction(f));
     });
   };
 
@@ -184,7 +202,7 @@ function sections(text, all, lineOf) {
   /** @type {{ name: string, at: number }[]} */
   const banners = [];
   for (const m of text.matchAll(BANNER)) {
-    const name = sectionName(m[1]);
+    const name = sectionName(m[1] ?? '');
     if (name) banners.push({ name, at: m.index });
   }
   if (!banners.length) return all;
@@ -193,9 +211,10 @@ function sections(text, all, lineOf) {
     const inside = (/** @type {number} */ at) => list.some(p => at > p.start && at < p.end);
     const mine = banners.filter(b => b.at >= from && b.at < to && !inside(b.at));
     for (const p of list) if (p.parts.length) p.parts = group(p.parts, p.start, p.end);
-    if (mine.length < 2) return list;
+    const first = mine[0];
+    if (!first || mine.length < 2) return list;
     /** @type {Part[]} */
-    const out = list.filter(p => p.start < mine[0].at);
+    const out = list.filter(p => p.start < first.at);
     mine.forEach((b, i) => {
       const end = mine[i + 1]?.at ?? to;
       const held = list.filter(p => p.start >= b.at && p.start < end);

@@ -190,7 +190,9 @@ test('four strips, pedal, source and Keep use the Room hand and the song',async(
   heard();
   assert(heard()<.001,'no parallel master return');
   run('loss.listen',{k:1,key:'solo'});
-  assert(heard()>.001,'the separate solo monitor in Loss Studio is still audible');
+  assert(heard()<.001,'Loss solo respects the Room mute');
+  run('track.mute',{t:A.tabletopTrack()});
+  assert(heard()>.001,'Loss solo returns when the Room is unmuted');
   assert.deepEqual(H.errors,[]);
 });
 
@@ -303,11 +305,19 @@ test('loops stay audible while the live Room catches up after a seek',async()=>{
   }
 });
 
-test('a skipped Room falls back to master',async()=>{
-  for (const edit of [
-    (r,q)=>{r.mute=1;q.on=0;},
-    (r,q,s)=>{r.mute=1;s.limits={effects:1};s.mix={inserts:[{type:'VERBLAB',on:1,mix:0}]};}
-  ]) for (const loss of [false,true]) assert(peak((await render({edit,loss})).l)>.01,edit.toString());
+test('a skipped Room still follows its strip on both returns',async()=>{
+  /** @type {((r: { mute?: number }, q: { on?: number; mix?: number }, s: { limits?: object; mix?: object }) => void)[]} */
+  const skips = [
+    (_r,q)=>{q.on=0;},
+    (_r,q)=>{q.mix=0;},
+    (_r,_q,s)=>{s.limits={effects:1};s.mix={inserts:[{type:'VERBLAB',on:1,mix:0}]};}
+  ];
+  for (const skip of skips) for (const loss of [false,true]) {
+    const open = await render({edit:skip,loss});
+    assert(peak(open.l)>.01 && peak(open.r)>.01);
+    const muted = await render({edit:(/** @type {{ mute?: number }} */ r,/** @type {{ on?: number; mix?: number }} */ q,/** @type {{ limits?: object; mix?: object }} */ s)=>{skip(r,q,s); r.mute=1;},loss});
+    assert.equal(peak(muted.l)+peak(muted.r),0,skip.toString());
+  }
 });
 
 const face = (o,room,keep={},scale=px)=>{

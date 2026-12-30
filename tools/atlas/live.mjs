@@ -21,9 +21,79 @@ import {
 import { refuseBody, slowWatch } from './linger.mjs';
 import { createScanner } from './running.mjs';
 import { createSignals } from './signals.mjs';
+import { list, named } from '../../ui/lib/command-graph/json.js';
 
+/** @template T @typedef {import('../../ui/lib/atlas/peers.js').Raw<T>} Raw */
+/** @typedef {import('node:http').IncomingMessage} Req */
+/** @typedef {import('node:http').ServerResponse} Res */
+/** @typedef {(req: Req) => import('node:http').OutgoingHttpHeaders} CorsHeaders */
+/** @typedef {import('./links.mjs').Index} Index */
+/** @typedef {import('./links.mjs').MapNode} MapNode */
+/** @typedef {import('./ws.mjs').WebSocketLine} WebSocketLine */
+/** @typedef {import('./store.mjs').Doing} Doing */
+/** @typedef {import('./store.mjs').Person} Person */
+/** @typedef {import('./store.mjs').Told} Told */
+/** @typedef {import('./store.mjs').Message} Message */
+/** @typedef {import('./store.mjs').Thread} Thread */
+/** @typedef {import('./store.mjs').ToldNote} ToldNote */
+/** @typedef {import('./store.mjs').Proposal} Proposal */
+/** @typedef {import('./store.mjs').Review} Review */
+/** @typedef {import('../../ui/lib/atlas/index.js').Presence} Presence */
+
+/** @typedef {import('./store.mjs').Role | 'anonymous'} Role */
+/** Who asks for something, and what they are here. @typedef {{ id: string, role: Role }} Actor */
+/** Who asks, as a caller has it: an actor, or a person's id. @typedef {Raw<Actor> | string | null | undefined} By */
+/** @typedef {'read' | 'ws' | 'presence' | 'typing' | 'rtc' | 'chat' | 'room' | 'note' | 'note.resolve' | 'note.reopen' | 'note.delete'
+ *   | 'message.edit' | 'message.delete' | 'doing' | 'propose' | 'review' | 'invite'} PermissionVerb */
+/** @typedef {{ ok: false, status: number, error: string }} Refusal */
+/** What came of a request. @template {object} T @typedef {({ ok: true, status: number } & T) | Refusal} Outcome */
+/** All that a page may ask with, in a message or in a request's body: none of it is taken at its word.
+ * @typedef {Raw<{ type: string, req_id: string, action: string, id: string, file: string, command: string, name: string, role: string,
+ *   color: string, kind: string, verb: string, who: string, what: string, at: number, until: number, from: number, to: number,
+ *   branch: string, leave: boolean, view: object, locked: string, point: object, active: boolean, room_id: string, thread_id: string,
+ *   parent_id: string, place_id: string, text: string, on: string, quote: string, block: number, offset: number, change_ids: string[],
+ *   change_id: string, verdict: string, seq: number, after: number, limit: number, answers: string }>} Asked */
+/** Who is writing, and where. @typedef {{ who: string, active: boolean, at: number, room_id?: string, thread_id?: string }} Typing */
+/** What is told of what goes by, and is kept nowhere. @typedef {{ presence: { items: Presence[], left?: string[] }, typing: Typing }} Passing */
+/** @typedef {[from: number, to: number]} LineRange */
+/** @typedef {{ path: string, head: string, branch: string, bare: boolean, detached: boolean }} Worktree */
+/** @typedef {{ added: number, deleted: number }} LineCounts */
+/** @typedef {LineCounts & { mtimeMs: number, size: number, ranges: LineRange[] }} ChangedFile */
+/** What is known of a worktree since it was last looked at.
+ * @typedef {{ head: string, indexSig: string, baseRef: string, branch: string, workerId: string, isMain: boolean, numstatKey: string,
+ *   files: Map<string, ChangedFile> }} SeenWorktree */
+/** An event stream's reader. @typedef {{ res: Res, actor: Actor, who: string, slow: ReturnType<typeof slowWatch> }} SseClient */
+/** A WebSocket's other end. @typedef {import('./signals.mjs').Client & { ws: WebSocketLine, connId: string }} WsClient */
+/** @typedef {{
+ *   index: Index,
+ *   dataDir?: string | undefined,
+ *   dbPath?: string | undefined,
+ *   store?: import('./store.mjs').Store | undefined,
+ *   memory?: boolean | undefined,
+ *   forceNoSqlite?: boolean | undefined,
+ *   persist?: boolean | undefined,
+ *   now?: (() => number) | undefined,
+ *   presenceTtlMs?: number | undefined,
+ *   watchWorktrees?: boolean | undefined,
+ *   worktreePollMs?: number | undefined,
+ *   watchRunning?: boolean | undefined,
+ *   processReader?: import('./running.mjs').System | undefined,
+ *   wsMaxQueueBytes?: number | undefined,
+ *   keepaliveMs?: number | undefined,
+ *   lingerMs?: number | undefined,
+ *   mainBranch?: string | undefined,
+ *   iceServers?: string | readonly unknown[] | undefined,
+ *   allowedHosts?: string[] | undefined,
+ *   allowedOrigins?: string[] | undefined,
+ *   onLiveHeat?: ((ev: Told['live']) => void) | undefined
+ * }} LiveOptions */
+/** @typedef {ReturnType<typeof createLive>} Live */
+
+/** @type {readonly Doing['verb'][]} */
 export const VERBS = Object.freeze(['read', 'edit', 'test', 'run', 'wait', 'done', 'failed']);
+/** @type {ReadonlySet<string>} */
 export const VERB_SET = new Set(VERBS);
+/** @type {readonly Role[]} */
 export const ROLES = Object.freeze(['owner', 'editor', 'guest', 'anonymous']);
 export const MAX_NAME_LEN = 60;
 export const MAX_WHAT_LEN = 200;
@@ -76,6 +146,7 @@ const FORWARDING_HEADERS = [
  */
 /** the most lines of a change that are sent for its summary */
 const CHANGED_LINES = 12;
+/** @type {Readonly<Record<Role, Readonly<Record<PermissionVerb, boolean | 'own'>>>>} */
 export const PERMISSIONS = Object.freeze({
   owner: Object.freeze({
     read: true,
@@ -155,32 +226,48 @@ export const PERMISSIONS = Object.freeze({
   }),
 });
 
+/** @param {unknown} s @returns {s is RTCIceServer} */
+function isIceServer(s) {
+  const urls = [named(s) ? s['urls'] : null].flat();
+  return urls.every(u => typeof u === 'string' && /^(stuns?|turns?):[^\s]+$/.test(u));
+}
+
 /**
  * The STUN and TURN servers a page may use: addresses with commas between, or JSON as RTCPeerConnection has it
  * (`[{ "urls": "turn:...", "username": "...", "credential": "..." }]`). What is neither stops the server: a
  * mistake here would only be seen as people who cannot hear each other.
- * @param {string | any[] | undefined} said
+ * @param {string | readonly unknown[] | undefined} said
+ * @returns {RTCIceServer[]}
  */
 export function readIce(said) {
   if (!said || !said.length) {
     return [];
   }
-  const list = typeof said !== 'string' ? said
+  /** @type {readonly unknown[]} */
+  const servers = typeof said !== 'string' ? said
     : said.trim().startsWith('[') ? JSON.parse(said) : said.split(',').map(urls => ({ urls: urls.trim() }));
-  for (const s of list) {
-    const urls = [s && s.urls].flat();
-    if (!urls.every(u => typeof u === 'string' && /^(stuns?|turns?):[^\s]+$/.test(u))) {
+  /** @type {RTCIceServer[]} */
+  const out = [];
+  for (const s of servers) {
+    if (!isIceServer(s)) {
+      const urls = [named(s) ? s['urls'] : null].flat();
       throw new Error('Not a STUN or TURN address: ' + JSON.stringify(urls));
     }
+    out.push(s);
   }
-  return list;
+  return out;
 }
 
-export const PERMISSION_VERBS = Object.freeze(Object.keys(PERMISSIONS.owner));
+/** @type {readonly PermissionVerb[]} */
+export const PERMISSION_VERBS = Object.freeze([
+  'read', 'ws', 'presence', 'typing', 'rtc', 'chat', 'room', 'note',
+  'note.resolve', 'note.reopen', 'note.delete', 'message.edit', 'message.delete',
+  'doing', 'propose', 'review', 'invite',
+]);
 
 // ------------------------------------------------------------------ text & validation helpers
 
-/** Cut a UTF-8 string cleanly at `maxBytes` without splitting a UTF-16 surrogate pair. */
+/** Cut a UTF-8 string cleanly at `maxBytes` without splitting a UTF-16 surrogate pair. @param {string} str @param {number} maxBytes */
 function sliceUtf8(str, maxBytes) {
   if (Buffer.byteLength(str, 'utf8') <= maxBytes) {
     return str;
@@ -208,6 +295,7 @@ function sliceUtf8(str, maxBytes) {
 /**
  * Clean a single-line name or label without mangling literal code characters;
  * strips control bytes and caps length at 60 characters.
+ * @param {unknown} raw @param {number} [maxLen]
  */
 export function cleanName(raw, maxLen = MAX_NAME_LEN) {
   if (typeof raw !== 'string') {
@@ -228,6 +316,7 @@ export function cleanName(raw, maxLen = MAX_NAME_LEN) {
  * Clean a plain-text body (chat message, note, review) preserving literal HTML/SQL text
  * verbatim (text is always served as JSON, never rendered as HTML, and bound via SQL params).
  * Strips NUL bytes and caps at 32 KB UTF-8.
+ * @param {unknown} raw @param {number} [maxBytes]
  */
 export function cleanText(raw, maxBytes = MAX_BODY_BYTES) {
   if (typeof raw !== 'string') {
@@ -240,7 +329,7 @@ export function cleanText(raw, maxBytes = MAX_BODY_BYTES) {
   return sliceUtf8(s, maxBytes);
 }
 
-/** Clean source text (for quotes and proposals): preserves leading spaces, strips NUL only. */
+/** Clean source text (for quotes and proposals): preserves leading spaces, strips NUL only. @param {unknown} raw @param {number} [maxBytes] */
 export function cleanSourceText(raw, maxBytes = MAX_BODY_BYTES) {
   if (typeof raw !== 'string') {
     return '';
@@ -249,6 +338,7 @@ export function cleanSourceText(raw, maxBytes = MAX_BODY_BYTES) {
   return sliceUtf8(s, maxBytes);
 }
 
+/** @param {unknown} raw */
 function cleanColor(raw) {
   if (typeof raw !== 'string') {
     return undefined;
@@ -257,14 +347,16 @@ function cleanColor(raw) {
   return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : undefined;
 }
 
+/** @param {string} key */
 function colorFor(key) {
   let h = 2166136261;
   for (let i = 0; i < key.length; ++i) {
     h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
   }
-  return PALETTE[h % PALETTE.length];
+  return PALETTE[h % PALETTE.length] ?? '#1d5bff';
 }
 
+/** @param {unknown} raw @returns {raw is string} */
 function isSafeId(raw) {
   if (typeof raw !== 'string' || !raw || raw.length > 512) {
     return false;
@@ -275,19 +367,31 @@ function isSafeId(raw) {
   return !/[\x00-\x1f\x7f]/.test(raw);
 }
 
-const round4 = v => Math.round(v * 10000) / 10000;
-const clamp01 = v => (v <= 0 ? 0 : v >= 1 ? 1 : v);
+/** @param {unknown} v @returns {v is number} */
+const isNumber = v => typeof v === 'number' && Number.isFinite(v);
+/** @param {unknown} v @returns {v is number} */
+const isCount = v => typeof v === 'number' && Number.isInteger(v) && v >= 0;
+/** @param {import('./store.mjs').ListedMessage} m @returns {m is ToldNote} */
+const hangs = m => typeof m.on === 'string';
+/** @param {unknown} v @returns {v is Role} */
+const isRole = v => ROLES.some(q => q === v);
+/** @param {unknown} v @returns {v is Doing['verb']} */
+const isVerb = v => VERBS.some(q => q === v);
+const round4 = (/** @type {number} */ v) => Math.round(v * 10000) / 10000;
+const clamp01 = (/** @type {number} */ v) => (v <= 0 ? 0 : v >= 1 ? 1 : v);
 
-/** Extract unique @handle mentions from plain text. */
+/** Extract unique @handle mentions from plain text. @param {unknown} text */
 export function extractMentions(text) {
   if (typeof text !== 'string' || !text.includes('@')) {
     return [];
   }
+  /** @type {Set<string>} */
   const out = new Set();
   const rx = /(?:^|[^\w.-])@([a-zA-Z0-9][a-zA-Z0-9._-]{0,59})/g;
-  let m;
-  while ((m = rx.exec(text))) {
-    out.add(m[1]);
+  for (const [, handle] of text.matchAll(rx)) {
+    if (handle) {
+      out.add(handle);
+    }
   }
   return [...out];
 }
@@ -295,16 +399,17 @@ export function extractMentions(text) {
 /**
  * Extract `#nodeId` map references (e.g. `#f:ui/surface.js`, `#s:src/engine.js#fn`)
  * and keep ONLY ids that exist in `index.nodes`.
+ * @param {unknown} text @param {Pick<Index, 'nodes'> | null | undefined} index
  */
 export function extractPlaceRefs(text, index) {
   if (typeof text !== 'string' || !text.includes('#') || !index || !index.nodes) {
     return [];
   }
+  /** @type {Set<string>} */
   const out = new Set();
   const rx = /(?:^|[\s([{"'])#([a-zA-Z0-9_./:~#-]{1,256})/g;
-  let m;
-  while ((m = rx.exec(text))) {
-    const raw = m[1].replace(/[.,;:!?)}\]]+$/, '');
+  for (const [, ref = ''] of text.matchAll(rx)) {
+    const raw = ref.replace(/[.,;:!?)}\]]+$/, '');
     if (!raw || raw.includes('..')) {
       continue;
     }
@@ -317,7 +422,7 @@ export function extractPlaceRefs(text, index) {
   return [...out];
 }
 
-/** Return true if any proxy/forwarding header is present on the HTTP request. */
+/** Return true if any proxy/forwarding header is present on the HTTP request. @param {import('node:http').IncomingHttpHeaders | null | undefined} headers */
 export function hasForwardingHeader(headers) {
   if (!headers || typeof headers !== 'object') {
     return false;
@@ -333,6 +438,9 @@ export function hasForwardingHeader(headers) {
 /**
  * Validate Host, Origin, and Sec-Fetch-Site against DNS rebinding and cross-site requests.
  * Applies to HTTP writes, SSE, and WebSocket upgrades alike.
+ * @param {Pick<Req, 'headers' | 'method'> & { socket?: { remoteAddress?: string | undefined } }} req
+ * @param {{ allowedHosts?: Set<string> | null, allowedOrigins?: Set<string> | null }} [opts]
+ * @returns {{ ok: true, forwarded: boolean, host: string } | (Refusal & { forwarded: boolean })}
  */
 export function checkOriginAndHost(req, opts = {}) {
   const headers = req.headers || {};
@@ -364,7 +472,8 @@ export function checkOriginAndHost(req, opts = {}) {
     return { ok: true, forwarded: false, host };
   }
 
-  const fwdHostRaw = String(headers['x-forwarded-host'] || '').split(',')[0].trim();
+  const [fwdHost = ''] = String(headers['x-forwarded-host'] || '').split(',');
+  const fwdHostRaw = fwdHost.trim();
   const effHost = (fwdHostRaw || host).toLowerCase();
   if (!effHost || !VALID_HOST.test(effHost)) {
     return { ok: false, status: 403, error: 'Invalid forwarded Host', forwarded: true };
@@ -376,6 +485,7 @@ export function checkOriginAndHost(req, opts = {}) {
     if (origin === 'null' || !origin) {
       return { ok: false, status: 403, error: 'Forbidden origin', forwarded: true };
     }
+    /** @type {URL} */
     let parsed;
     try {
       parsed = new URL(origin);
@@ -397,6 +507,7 @@ export function checkOriginAndHost(req, opts = {}) {
 
 // ------------------------------------------------------------------ note quote re-anchoring
 
+/** @param {string} text */
 function buildLineStarts(text) {
   const starts = [0];
   for (let i = 0; i < text.length; ++i) {
@@ -407,23 +518,25 @@ function buildLineStarts(text) {
   return starts;
 }
 
+/** @param {number[]} lineStarts @param {number} pos */
 function posToBlockOffset(lineStarts, pos) {
   let lo = 0;
   let hi = lineStarts.length - 1;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if (lineStarts[mid] <= pos) {
+    if ((lineStarts[mid] ?? 0) <= pos) {
       lo = mid;
     } else {
       hi = mid - 1;
     }
   }
-  return { block: lo, offset: pos - lineStarts[lo] };
+  return { block: lo, offset: pos - (lineStarts[lo] ?? 0) };
 }
 
 /**
  * Re-locate a quoted substring in edited text, choosing the match nearest its old (block, offset).
  * Exact matches always win over whitespace-normalized matches.
+ * @param {unknown} text @param {string | undefined} quote @param {number} [oldBlock] @param {number} [oldOffset]
  */
 export function reanchorQuote(text, quote, oldBlock = 0, oldOffset = 0) {
   if (!quote || typeof text !== 'string') {
@@ -433,6 +546,7 @@ export function reanchorQuote(text, quote, oldBlock = 0, oldOffset = 0) {
   const targetBlk = Number.isFinite(oldBlock) ? Math.max(0, oldBlock) : 0;
   const targetOff = Number.isFinite(oldOffset) ? Math.max(0, oldOffset) : 0;
 
+  /** @type {{ block: number, offset: number } | null} */
   let best = null;
   let bestDLine = Infinity;
   let bestDOff = Infinity;
@@ -456,8 +570,7 @@ export function reanchorQuote(text, quote, oldBlock = 0, oldOffset = 0) {
   const normQuote = quote.replace(/[ \t]+/g, ' ').trim();
   if (normQuote && !normQuote.includes('\n')) {
     const lines = text.split('\n');
-    for (let i = 0; i < lines.length; ++i) {
-      const line = lines[i];
+    for (const [i, line] of lines.entries()) {
       const normLine = line.replace(/[ \t]+/g, ' ');
       const at = normLine.indexOf(normQuote);
       if (at === -1) {
@@ -487,22 +600,24 @@ export function reanchorQuote(text, quote, oldBlock = 0, oldOffset = 0) {
 
 // ------------------------------------------------------------------ git worktree parsers (metadata only)
 
-/** Parse `git worktree list --porcelain` into [{ path, head, branch, bare, detached }]. */
+/** Parse `git worktree list --porcelain` into [{ path, head, branch, bare, detached }]. @param {string} out */
 export function parseWorktreeList(out) {
-  const list = [];
+  /** @type {Worktree[]} */
+  const found = [];
+  /** @type {Worktree | null} */
   let cur = null;
   for (const rawLine of String(out || '').split('\n')) {
     const line = rawLine.trimEnd();
     if (!line) {
       if (cur && cur.path) {
-        list.push(cur);
+        found.push(cur);
       }
       cur = null;
       continue;
     }
     if (line.startsWith('worktree ')) {
       if (cur && cur.path) {
-        list.push(cur);
+        found.push(cur);
       }
       cur = { path: line.slice(9), head: '', branch: '', bare: false, detached: false };
     } else if (cur) {
@@ -518,25 +633,26 @@ export function parseWorktreeList(out) {
     }
   }
   if (cur && cur.path) {
-    list.push(cur);
+    found.push(cur);
   }
-  return list;
+  return found;
 }
 
-/** Parse `git diff --numstat` into Map<relPath, { added, deleted }>. */
+/** Parse `git diff --numstat` into Map<relPath, { added, deleted }>. @param {string} out */
 export function parseNumstat(out) {
+  /** @type {Map<string, LineCounts>} */
   const files = new Map();
   for (const rawLine of String(out || '').split('\n')) {
     if (!rawLine) {
       continue;
     }
-    const parts = rawLine.split('\t');
-    if (parts.length < 3) {
+    const [more, less, ...name] = rawLine.split('\t');
+    if (more === undefined || less === undefined || !name.length) {
       continue;
     }
-    const added = parts[0] === '-' ? 0 : (parseInt(parts[0], 10) || 0);
-    const deleted = parts[1] === '-' ? 0 : (parseInt(parts[1], 10) || 0);
-    const rel = parts.slice(2).join('\t').replace(/^"|"$/g, '');
+    const added = more === '-' ? 0 : (parseInt(more, 10) || 0);
+    const deleted = less === '-' ? 0 : (parseInt(less, 10) || 0);
+    const rel = name.join('\t').replace(/^"|"$/g, '');
     if (rel) {
       files.set(rel, { added, deleted });
     }
@@ -544,8 +660,9 @@ export function parseNumstat(out) {
   return files;
 }
 
-/** Parse ONLY file paths and @@ hunk line ranges from `git diff -U0`; never stores file text. */
+/** Parse ONLY file paths and @@ hunk line ranges from `git diff -U0`; never stores file text. @param {string} out */
 export function parseDiffRanges(out) {
+  /** @type {Map<string, LineRange[]>} */
   const ranges = new Map();
   let curFile = '';
   for (const line of String(out || '').split('\n')) {
@@ -561,11 +678,11 @@ export function parseDiffRanges(out) {
       if (!m) {
         continue;
       }
-      const newStart = parseInt(m[1], 10) || 0;
+      const newStart = parseInt(m[1] ?? '', 10) || 0;
       const newCount = m[2] === undefined ? 1 : (parseInt(m[2], 10) || 0);
       const from = newStart > 0 ? newStart - 1 : 0;
       const to = newCount > 0 ? from + newCount - 1 : from;
-      ranges.get(curFile).push([from, to]);
+      ranges.get(curFile)?.push([from, to]);
     }
   }
   return ranges;
@@ -573,7 +690,7 @@ export function parseDiffRanges(out) {
 
 /** Resolve git binary explicitly so an unreadable PATH entry cannot trigger EPERM. */
 function resolveGitBin() {
-  const dirs = String(process.env.PATH || '').split(path.delimiter);
+  const dirs = String(process.env['PATH'] || '').split(path.delimiter);
   for (const dir of dirs) {
     if (!dir) {
       continue;
@@ -591,6 +708,7 @@ function resolveGitBin() {
 
 const GIT_BIN = resolveGitBin();
 
+/** @param {string[]} args @param {string} cwd @param {number} [timeoutMs] @returns {Promise<string>} */
 function execGit(args, cwd, timeoutMs = 4000) {
   return new Promise((resolve, reject) => {
     execFile(GIT_BIN, ['--no-optional-locks', ...args], {
@@ -610,6 +728,7 @@ function execGit(args, cwd, timeoutMs = 4000) {
 
 // Keep command output and child errors inside the reader. In particular,
 // an execFile error can carry both stderr and the command that failed.
+/** @type {import('./running.mjs').System} */
 export const processReader = {
   platform: process.platform,
   uid: process.getuid?.(),
@@ -639,6 +758,7 @@ export const processReader = {
 /**
  * Create the live state controller, SQLite/memory store, WebSocket + SSE hubs,
  * authorization gate, chat & note anchor tracker, and worktree watcher.
+ * @param {LiveOptions} opts
  */
 export function createLive(opts) {
   const index = opts.index;
@@ -648,7 +768,7 @@ export function createLive(opts) {
   const wsMaxQueueBytes = opts.wsMaxQueueBytes ?? DEFAULT_MAX_QUEUE_BYTES;
   const lingerMs = opts.lingerMs;
   // (who pages may ask for a way to each other: nobody, unless whoever runs this server says so)
-  const iceServers = readIce(opts.iceServers ?? process.env.ATLAS_ICE);
+  const iceServers = readIce(opts.iceServers ?? process.env['ATLAS_ICE']);
   const allowedHosts = opts.allowedHosts
     ? new Set(opts.allowedHosts.map(s => s.toLowerCase()))
     : null;
@@ -667,40 +787,43 @@ export function createLive(opts) {
   });
 
   // Ephemeral in-memory state (NEVER stored in SQLite).
-  const presenceMap = new Map();
-  const dirtyPresence = new Set();
-  const leftPresence = new Set();
-  const typingMap = new Map();
-  const noteAncestors = new Map();
-  const rateBuckets = new Map();
-  const sseClients = new Set();
-  const wsClients = new Set();
-  const wtWatchers = new Map();
-  const dirtyWorktrees = new Set();
-  const worktreeCache = new Map();
-  const wtIndexPaths = new Map();
-  let gitCommonDir = null;
+  /** @type {Map<string, Presence>} */ const presenceMap = new Map();
+  /** @type {Set<string>} */ const dirtyPresence = new Set();
+  /** @type {Set<string>} */ const leftPresence = new Set();
+  /** @type {Map<string, Typing>} */ const typingMap = new Map();
+  /** @type {Map<string, string[]>} */ const noteAncestors = new Map();
+  /** @type {Map<string, { tokens: number, at: number }>} */ const rateBuckets = new Map();
+  /** @type {Set<SseClient>} */ const sseClients = new Set();
+  /** @type {Set<WsClient>} */ const wsClients = new Set();
+  /** @type {Map<string, fs.FSWatcher>} */ const wtWatchers = new Map();
+  /** @type {Set<string>} */ const dirtyWorktrees = new Set();
+  /** @type {Map<string, SeenWorktree>} */ const worktreeCache = new Map();
+  /** @type {Map<string, string>} */ const wtIndexPaths = new Map();
+  /** @type {string | null} */ let gitCommonDir = null;
   let lastCommonSig = '';
   let worktreeSweepTick = 0;
   let awaitingRoots = opts.watchWorktrees;
   let roots = [{ path: index.realRoot || index.root, branch: '' }];
-  /** where each worktree left the main branch: `head main` -> commit */
+  /** where each worktree left the main branch: `head main` -> commit @type {Map<string, string>} */
   const forks = new Map();
-  /** Only a worktree's own changes count: what main did since it left is not its work */
+  /** Only a worktree's own changes count: what main did since it left is not its work @param {Worktree} wt @param {string} main */
   async function forkOf(wt, main) {
     const key = (wt.head || '') + ' ' + main;
-    if (!forks.has(key)) {
+    let fork = forks.get(key);
+    if (fork === undefined) {
       if (forks.size > 200) forks.clear();
-      forks.set(key, (await execGit(['merge-base', 'HEAD', main], wt.path)).trim());
+      fork = (await execGit(['merge-base', 'HEAD', main], wt.path)).trim();
+      forks.set(key, fork);
     }
-    return forks.get(key);
+    return fork;
   }
 
+  /** @type {import('./store.mjs').TokenEntry[]} */
   let tokenCache = [];
   let seqIdCounter = 0;
   let lastPresenceFlushAt = -Infinity;
-  let presenceTimer = null;
-  let worktreeTimer = null;
+  /** @type {ReturnType<typeof setTimeout> | null} */ let presenceTimer = null;
+  /** @type {ReturnType<typeof setTimeout> | null} */ let worktreeTimer = null;
   let worktreePolling = false;
   let closed = false;
   let sseBytesSent = 0;
@@ -729,11 +852,13 @@ export function createLive(opts) {
     tokenCache = store.listTokenEntries();
   }
 
+  /** @param {string} prefix */
   function nextId(prefix) {
     const rnd = crypto.randomBytes(3).toString('hex');
     return `${prefix}:${++seqIdCounter}-${rnd}`;
   }
 
+  /** @param {string} nodeId */
   function syncPlace(nodeId) {
     const node = index.nodes.get(nodeId);
     if (!node) {
@@ -749,19 +874,19 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ tokens & authorization
 
-  /** Constant-time token check across all registered tokens with crypto.timingSafeEqual. */
+  /** Constant-time token check across all registered tokens with crypto.timingSafeEqual. @param {unknown} rawToken */
   function authenticateToken(rawToken) {
     if (typeof rawToken !== 'string' || !rawToken || rawToken.length > 256) {
       return null;
     }
     const cand = crypto.createHash('sha256').update(rawToken, 'utf8').digest();
+    /** @type {import('./store.mjs').TokenEntry | null} */
     let matched = null;
     if (tokenCache.length === 0) {
       crypto.timingSafeEqual(cand, dummyHash);
       return null;
     }
-    for (let i = 0; i < tokenCache.length; ++i) {
-      const entry = tokenCache[i];
+    for (const entry of tokenCache) {
       if (crypto.timingSafeEqual(cand, entry.hashBuf)) {
         matched = entry;
       }
@@ -776,12 +901,13 @@ export function createLive(opts) {
     return { id: matched.id, role: matched.role, person: publicPerson(person) };
   }
 
+  /** @param {By} who @returns {Actor} */
   function resolveActor(who) {
     if (!who) {
       return { id: '', role: 'anonymous' };
     }
     if (typeof who === 'object') {
-      const role = ROLES.includes(who.role) ? who.role : 'anonymous';
+      const role = isRole(who.role) ? who.role : 'anonymous';
       return { id: typeof who.id === 'string' ? who.id : '', role };
     }
     if (typeof who === 'string') {
@@ -794,11 +920,11 @@ export function createLive(opts) {
     return { id: '', role: 'anonymous' };
   }
 
-  /** Ask the single PERMISSIONS table whether `who` may perform `verb` on `id`. */
+  /** Ask the single PERMISSIONS table whether `who` may perform `verb` on `id`. @param {By} who @param {PermissionVerb} verb @param {string} [id] */
   function can(who, verb, id) {
     const actor = resolveActor(who);
     const table = PERMISSIONS[actor.role];
-    if (!table || !Object.prototype.hasOwnProperty.call(table, verb)) {
+    if (!table || !Object.hasOwn(table, verb)) {
       return false;
     }
     const rule = table[verb];
@@ -815,11 +941,12 @@ export function createLive(opts) {
     return false;
   }
 
+  /** @param {Req} req @param {URL | null} url @param {boolean} allowQuery */
   function extractTokenFromReq(req, url, allowQuery) {
     const auth = req.headers.authorization;
     if (typeof auth === 'string') {
       const m = /^Bearer\s+([^\s]+)$/i.exec(auth.trim());
-      if (m) {
+      if (m?.[1]) {
         return m[1];
       }
     }
@@ -836,6 +963,8 @@ export function createLive(opts) {
     return '';
   }
 
+  /** @param {Req} req @param {URL | null} url @param {boolean} [allowQueryToken]
+   * @returns {{ ok: true, actor: Actor, forwarded: boolean } | Refusal} */
   function identifyRequest(req, url, allowQueryToken = false) {
     const check = checkOriginAndHost(req, { allowedHosts, allowedOrigins });
     if (!check.ok) {
@@ -857,6 +986,7 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ rate limiting
 
+  /** @param {string} key @param {number} capacity @param {number} perSec */
   function allowRate(key, capacity, perSec) {
     const t = now();
     let b = rateBuckets.get(key);
@@ -891,7 +1021,7 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ SSE & WebSocket fanout
 
-  /** Whether a person has any connection left, other than by what they call it. */
+  /** Whether a person has any connection left, other than by what they call it. @param {string} who */
   function isConnected(who) {
     for (const client of wsClients) {
       if (client.actor.id === who) {
@@ -906,7 +1036,7 @@ export function createLive(opts) {
     return false;
   }
 
-  /** One of a person's connections went: with the last of them go their pointer and their typing. */
+  /** One of a person's connections went: with the last of them go their pointer and their typing. @param {string} who */
   function detachWho(who) {
     if (!who || isConnected(who)) {
       return;
@@ -915,6 +1045,7 @@ export function createLive(opts) {
     typingMap.delete(who);
   }
 
+  /** @param {SseClient} client */
   function detachSse(client) {
     if (sseClients.delete(client)) {
       scheduleScan();
@@ -923,6 +1054,7 @@ export function createLive(opts) {
     }
   }
 
+  /** @param {WsClient} client */
   function detachWs(client) {
     if (wsClients.delete(client)) {
       scheduleScan();
@@ -932,7 +1064,8 @@ export function createLive(opts) {
     }
   }
 
-  /** Write to an event stream, unless its reader has stopped: then let go of it (it comes back by sequence). */
+  /** Write to an event stream, unless its reader has stopped: then let go of it (it comes back by sequence).
+   * @param {SseClient} client @param {string} msg */
   function writeSse(client, msg, catchUp = false) {
     const res = client.res;
     if (res.destroyed || res.writableEnded) {
@@ -950,6 +1083,7 @@ export function createLive(opts) {
     }
   }
 
+  /** @template {keyof (Told & Passing)} K @param {K} eventName @param {(Told & Passing)[K]} payload @param {number} [seq] */
   function fanout(eventName, payload, seq = 0) {
     const idLine = seq > 0 ? `id: ${seq}\n` : '';
     if (sseClients.size) {
@@ -969,14 +1103,19 @@ export function createLive(opts) {
     }
   }
 
+  /** @type {[eventName: keyof Told, payload: Told[keyof Told], seq: number][] | null} */
   let deferred = null;
-  /** Record a durable event in the sequence log (unless ephemeral) and fan out to SSE + WS. */
+  /** Record a durable event in the sequence log (unless ephemeral) and fan out to SSE + WS.
+   * @template {keyof Told} K @param {K} eventName @param {(Told & Passing)[K]} payload
+   * @param {Partial<import('./store.mjs').EventFacts> & { seq?: number }} [meta] */
   function broadcast(eventName, payload, meta = {}) {
-    const ephemeral = eventName === 'presence'
-      || eventName === 'live' // (what is lit right now: it is not news later)
-      || eventName === 'typing'
-      || eventName === 'hello'
-      || eventName === 'missed';
+    /** @type {string} */
+    const name = eventName;
+    const ephemeral = name === 'presence'
+      || name === 'live' // (what is lit right now: it is not news later)
+      || name === 'typing'
+      || name === 'hello'
+      || name === 'missed';
     let seq = meta.seq || 0;
     if (!ephemeral && seq === 0) {
       seq = store.appendEvent({
@@ -999,10 +1138,12 @@ export function createLive(opts) {
     return seq;
   }
 
+  /** @param {Res} res @param {Actor} actor */
   function attachSse(res, actor) {
     if (sseClients.size >= MAX_SSE_CLIENTS) {
       return null;
     }
+    /** @type {SseClient} */
     const client = {
       res,
       actor,
@@ -1036,7 +1177,9 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ people & invitations
 
+  /** @param {import('./store.mjs').Member} p */
   function publicPerson(p) {
+    /** @type {Person} */
     const out = { id: p.id, name: p.name, kind: p.kind };
     if (p.color) {
       out.color = p.color;
@@ -1048,6 +1191,7 @@ export function createLive(opts) {
     return store.listPeople().map(publicPerson);
   }
 
+  /** @param {By} by @param {Asked} [input] @returns {Outcome<{ person: Person, role: Role, token: string }>} */
   function createInvite(by, input = {}) {
     if (!can(by, 'invite')) {
       return { ok: false, status: 403, error: 'Forbidden' };
@@ -1085,6 +1229,7 @@ export function createLive(opts) {
     return { ok: true, status: 201, person: pub, role, token };
   }
 
+  /** @param {By} by @param {unknown} targetId @returns {Outcome<{ id: string }>} */
   function revokePerson(by, targetId) {
     if (!can(by, 'invite')) {
       return { ok: false, status: 403, error: 'Forbidden' };
@@ -1112,6 +1257,7 @@ export function createLive(opts) {
     return { ok: true, status: 200, id: targetId };
   }
 
+  /** @param {By} by @param {Asked} [input] @returns {Outcome<{ person: Person }>} */
   function upsertPerson(by, input = {}) {
     const actor = resolveActor(by);
     if (actor.role === 'anonymous') {
@@ -1148,6 +1294,7 @@ export function createLive(opts) {
     return { ok: true, status: 200, person: pub };
   }
 
+  /** @param {string} who @param {Doing['kind']} kind @param {string} branchName @param {string} explicitName */
   function ensureWorker(who, kind, branchName, explicitName) {
     const existing = store.getPerson(who);
     if (existing) {
@@ -1179,6 +1326,7 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ doing & news coalescing
 
+  /** @param {unknown} rawFile */
   function isSafeRepoFile(rawFile) {
     if (typeof rawFile !== 'string' || !rawFile || rawFile.length > 512) {
       return '';
@@ -1213,6 +1361,7 @@ export function createLive(opts) {
     return clean;
   }
 
+  /** @param {Asked} input */
   function resolveExistingNodeId(input) {
     if (!input || typeof input !== 'object') {
       return '';
@@ -1238,6 +1387,8 @@ export function createLive(opts) {
     return '';
   }
 
+  /** @param {By} by @param {Asked} [input] @param {{ skipRate?: boolean, fromWorktree?: boolean }} [internalOpts]
+   * @returns {Outcome<{ doing: Doing, joined: boolean, seq: number }>} */
   function recordDoing(by, input = {}, internalOpts = {}) {
     const actor = resolveActor(by);
     if (!can(actor, 'doing')) {
@@ -1247,12 +1398,13 @@ export function createLive(opts) {
     if (!id) {
       return { ok: false, status: 400, error: 'Unknown target id' };
     }
-    const verb = typeof input.verb === 'string' ? input.verb : '';
-    if (!VERB_SET.has(verb)) {
+    const verb = input.verb;
+    if (!isVerb(verb)) {
       return { ok: false, status: 400, error: 'Invalid verb' };
     }
 
     let who = actor.id;
+    /** @type {Person['kind']} */
     let kind = input.kind === 'agent' ? 'agent' : 'person';
     if (actor.role === 'owner' && input.who) {
       const cleanedWho = cleanName(input.who);
@@ -1273,15 +1425,16 @@ export function createLive(opts) {
     }
 
     const what = cleanName(typeof input.what === 'string' ? input.what : '', MAX_WHAT_LEN);
-    const at = Number.isFinite(input.at) && input.at > 0 ? Math.floor(input.at) : now();
+    const at = isNumber(input.at) && input.at > 0 ? Math.floor(input.at) : now();
     const branch = input.branch ? cleanName(input.branch) : undefined;
+    /** @type {Doing} */
     const doing = { who, kind, id, verb, what, at };
-    if (Number.isFinite(input.until) && input.until >= at) {
+    if (isNumber(input.until) && input.until >= at) {
       doing.until = Math.floor(input.until);
     }
-    if (Number.isInteger(input.from) && input.from >= 0) {
+    if (isCount(input.from)) {
       doing.from = input.from;
-      doing.to = Number.isInteger(input.to) && input.to >= input.from ? input.to : input.from;
+      doing.to = isCount(input.to) && input.to >= input.from ? input.to : input.from;
     }
     if (branch) {
       doing.branch = branch;
@@ -1356,8 +1509,10 @@ export function createLive(opts) {
   // asks for news on connection and whenever a doing arrives.
   const reader = opts.processReader ?? processReader;
   const enabled = opts.watchRunning !== false && ['darwin', 'linux'].includes(reader.platform);
-  let scan, timer, busy = false, nextLook = 0;
-  let running = [];
+  /** @type {ReturnType<typeof createScanner> | undefined} */ let scan;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */ let timer;
+  let busy = false, nextLook = 0;
+  /** @type {Doing[]} */ let running = [];
 
   function scheduleScan() {
     if (!enabled) return;
@@ -1398,14 +1553,21 @@ export function createLive(opts) {
     }
   }
 
+  /** @param {number} [since] */
   function news(since) {
     const rows = store.listDoing(since, 2000);
     return running.length ? rows.concat(running).sort((a, b) => b.at - a.at) : rows;
   }
 
+  /** @param {boolean} includeWork */
   function activity(includeWork) {
-    if (!includeWork) return { doing: [], running };
-    const doing = new Set(), seen = new Set(), time = now();
+    if (!includeWork) {
+      /** @type {Set<string>} */ const empty = new Set();
+      return { doing: empty, running };
+    }
+    /** @type {Set<string>} */ const doing = new Set();
+    /** @type {Set<string>} */ const seen = new Set();
+    const time = now();
     for (const row of store.listDoing(undefined, 2000)) {
       const key = JSON.stringify([row.who, row.id]);
       if (row.kind === 'program' || seen.has(key)) continue;
@@ -1432,6 +1594,7 @@ export function createLive(opts) {
       schedulePresenceFlush();
       return false;
     }
+    /** @type {Presence[]} */
     const items = [];
     for (const who of dirtyPresence) {
       const p = presenceMap.get(who);
@@ -1463,6 +1626,7 @@ export function createLive(opts) {
     presenceTimer.unref();
   }
 
+  /** @param {By} by @param {Asked} [input] @returns {Outcome<{ left?: true, presence?: Presence }>} */
   function setPresence(by, input = {}) {
     const actor = resolveActor(by);
     if (!can(actor, 'presence')) {
@@ -1480,17 +1644,19 @@ export function createLive(opts) {
       return { ok: false, status: 429, error: 'Rate limit exceeded' };
     }
 
+    /** @type {Presence} */
     const p = { who, at: now() };
     if (input.view !== undefined && input.view !== null) {
-      if (typeof input.view !== 'object' || !isSafeId(input.view.id)
-        || !index.nodes.has(input.view.id)) {
+      /** @type {Raw<{ id: string, cover: number }>} */
+      const view = named(input.view) ? input.view : {};
+      if (!isSafeId(view.id) || !index.nodes.has(view.id)) {
         return { ok: false, status: 400, error: 'Unknown view id' };
       }
-      const cover = Number(input.view.cover);
+      const cover = Number(view.cover);
       if (!Number.isFinite(cover)) {
         return { ok: false, status: 400, error: 'Invalid view cover' };
       }
-      p.view = { id: input.view.id, cover: round4(clamp01(cover)) };
+      p.view = { id: view.id, cover: round4(clamp01(cover)) };
     }
     if (input.locked !== undefined && input.locked !== null && input.locked !== '') {
       if (!isSafeId(input.locked) || !index.nodes.has(input.locked)) {
@@ -1499,16 +1665,17 @@ export function createLive(opts) {
       p.locked = input.locked;
     }
     if (input.point !== undefined && input.point !== null) {
-      if (typeof input.point !== 'object' || !isSafeId(input.point.id)
-        || !index.nodes.has(input.point.id)) {
+      /** @type {Raw<{ id: string, x: number, y: number }>} */
+      const point = named(input.point) ? input.point : {};
+      if (!isSafeId(point.id) || !index.nodes.has(point.id)) {
         return { ok: false, status: 400, error: 'Unknown point id' };
       }
-      const x = Number(input.point.x);
-      const y = Number(input.point.y);
+      const x = Number(point.x);
+      const y = Number(point.y);
       if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 1 || y < 0 || y > 1) {
         return { ok: false, status: 400, error: 'Point coordinates must be 0..1' };
       }
-      p.point = { id: input.point.id, x: round4(x), y: round4(y) };
+      p.point = { id: point.id, x: round4(x), y: round4(y) };
     }
 
     presenceMap.set(who, p);
@@ -1523,6 +1690,7 @@ export function createLive(opts) {
     return { ok: true, status: 200, presence: p };
   }
 
+  /** @param {string} who */
   function clearPresence(who) {
     if (!presenceMap.delete(who)) {
       return;
@@ -1538,6 +1706,7 @@ export function createLive(opts) {
 
   function presence() {
     const cutoff = now() - presenceTtlMs;
+    /** @type {Presence[]} */
     const out = [];
     for (const [who, p] of presenceMap) {
       if (p.at < cutoff) {
@@ -1549,7 +1718,8 @@ export function createLive(opts) {
     return out;
   }
 
-  /** Broadcast ephemeral typing indicator (NEVER written to SQLite). */
+  /** Broadcast ephemeral typing indicator (NEVER written to SQLite).
+   * @param {By} by @param {Asked} [input] @returns {Outcome<{ typing: Typing }>} */
   function setTyping(by, input = {}) {
     const actor = resolveActor(by);
     if (!can(actor, 'typing')) {
@@ -1559,6 +1729,7 @@ export function createLive(opts) {
       return { ok: false, status: 429, error: 'Rate limit exceeded' };
     }
     const active = input.active !== false;
+    /** @type {Typing} */
     const ev = { who: actor.id, active, at: now() };
     if (input.room_id && isSafeId(input.room_id) && store.getRoom(input.room_id)) {
       ev.room_id = input.room_id;
@@ -1578,12 +1749,14 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ rooms, chat, notes, threads
 
+  /** @param {string} text */
   function resolveMentions(text) {
     const handles = extractMentions(text);
     if (!handles.length) {
       return [];
     }
     const allPeople = store.listPeople();
+    /** @type {string[]} */
     const resolved = [];
     for (const h of handles) {
       const lower = h.toLowerCase();
@@ -1597,7 +1770,9 @@ export function createLive(opts) {
     return resolved;
   }
 
+  /** @param {string} threadId @param {string} nodeId */
   function recordAncestors(threadId, nodeId) {
+    /** @type {string[]} */
     const chain = [];
     let cur = index.nodes.get(nodeId);
     let guard = 0;
@@ -1612,6 +1787,7 @@ export function createLive(opts) {
     }
   }
 
+  /** @param {By} by @param {Asked} [input] @returns {Outcome<{ room: import('./store.mjs').Room }>} */
   function ensureRoom(by, input = {}) {
     const actor = resolveActor(by);
     if (!can(actor, 'room')) {
@@ -1633,7 +1809,8 @@ export function createLive(opts) {
     return store.listRooms();
   }
 
-  /** Send a chat message in a room (`room_id`, default `'all'`) or inside an existing thread. */
+  /** Send a chat message in a room (`room_id`, default `'all'`) or inside an existing thread.
+   * @param {By} by @param {Asked} [input] @param {string} [id] @returns {Outcome<{ message: Message, refs: string[], mentions: string[], seq: number }>} */
   function sendMessage(by, input = {}, id = nextId('m')) {
     const actor = resolveActor(by);
     if (!can(actor, 'chat')) {
@@ -1647,23 +1824,23 @@ export function createLive(opts) {
       return { ok: false, status: 400, error: 'Empty message text' };
     }
 
-    let roomId = null;
-    let threadId = null;
-    let parentId = null;
-    let placeId = null;
+    /** @type {string | null} */ let roomId = null;
+    /** @type {string | null} */ let threadId = null;
+    /** @type {string | null} */ let parentId = null;
+    /** @type {string | null} */ let placeId = null;
 
     if (input.thread_id) {
-      if (!isSafeId(input.thread_id) || !store.getThread(input.thread_id)) {
+      const th = isSafeId(input.thread_id) ? store.getThread(input.thread_id) : null;
+      if (!th) {
         return { ok: false, status: 400, error: 'Unknown thread_id' };
       }
-      const th = store.getThread(input.thread_id);
       threadId = th.id;
       placeId = th.place_id;
     } else if (input.parent_id) {
-      if (!isSafeId(input.parent_id) || !store.getMessage(input.parent_id)) {
+      const parent = isSafeId(input.parent_id) ? store.getMessage(input.parent_id) : null;
+      if (!parent) {
         return { ok: false, status: 400, error: 'Unknown parent_id' };
       }
-      const parent = store.getMessage(input.parent_id);
       if (parent.deleted_at) {
         return { ok: false, status: 400, error: 'Parent message was deleted' };
       }
@@ -1682,9 +1859,9 @@ export function createLive(opts) {
       let room = store.getRoom(wantRoom);
       if (!room && wantRoom.startsWith('room:')) {
         const pid = wantRoom.slice(5);
-        if (index.nodes.has(pid)) {
+        const n = index.nodes.get(pid);
+        if (n) {
           syncPlace(pid);
-          const n = index.nodes.get(pid);
           room = store.ensureRoom({ id: wantRoom, name: n.name || pid, place_id: pid });
         }
       }
@@ -1717,18 +1894,20 @@ export function createLive(opts) {
     return { ok: true, status: 201, message: msg, refs, mentions, seq };
   }
 
+  /** @param {By} by @param {unknown} msgId @param {unknown} rawText
+   * @returns {Outcome<{ message: Message, refs: string[], mentions: string[], seq: number }>} */
   function editMessage(by, msgId, rawText) {
     const actor = resolveActor(by);
     if (actor.role === 'anonymous') {
       return { ok: false, status: 401, error: 'Unauthorized' };
     }
-    if (!isSafeId(msgId) || !store.getMessage(msgId)) {
+    const existing = isSafeId(msgId) ? store.getMessage(msgId) : null;
+    if (!existing) {
       return { ok: false, status: 404, error: 'Message not found' };
     }
-    if (!can(actor, 'message.edit', msgId)) {
+    if (!can(actor, 'message.edit', existing.id)) {
       return { ok: false, status: 403, error: 'Forbidden' };
     }
-    const existing = store.getMessage(msgId);
     if (existing.deleted_at) {
       return { ok: false, status: 404, error: 'Message deleted' };
     }
@@ -1738,16 +1917,20 @@ export function createLive(opts) {
     }
     const refs = extractPlaceRefs(text, index);
     const mentions = resolveMentions(text);
-    const edited = store.editMessage(msgId, {
+    const edited = store.editMessage(existing.id, {
       text,
       refs,
       mentions,
       edited_at: new Date(now()).toISOString(),
     });
+    if (!edited) {
+      return { ok: false, status: 404, error: 'Message not found' };
+    }
     const seq = broadcast('message.edit', { message: edited, refs, mentions }, { who: actor.id });
     return { ok: true, status: 200, message: edited, refs, mentions, seq };
   }
 
+  /** @param {By} by @param {unknown} msgId @returns {Outcome<{ message: Message | null, seq: number }>} */
   function deleteMessage(by, msgId) {
     const actor = resolveActor(by);
     if (actor.role === 'anonymous') {
@@ -1765,6 +1948,7 @@ export function createLive(opts) {
     return { ok: true, status: 200, message: wiped, seq };
   }
 
+  /** @param {import('./store.mjs').MessageFilter & { q?: string | undefined, limit?: number | undefined }} [filter] */
   function messages(filter = {}) {
     if (filter.q) {
       return store.searchMessages(filter.q, { limit: filter.limit });
@@ -1772,6 +1956,7 @@ export function createLive(opts) {
     return store.listMessages(filter);
   }
 
+  /** @param {By} by @param {unknown} [seq] @returns {Outcome<{ last_seen_seq: number, seq: number, unread: number }>} */
   function markSeen(by, seq) {
     const actor = resolveActor(by);
     if (actor.role === 'anonymous' || !actor.id) {
@@ -1785,6 +1970,7 @@ export function createLive(opts) {
     return { ok: true, status: 200, ...store.countUnread(actor.id) };
   }
 
+  /** @param {By} by @returns {Outcome<{ last_seen_seq: number, seq: number, unread: number }>} */
   function unreadFor(by) {
     const actor = resolveActor(by);
     if (actor.role === 'anonymous' || !actor.id) {
@@ -1793,7 +1979,9 @@ export function createLive(opts) {
     return { ok: true, status: 200, ...store.countUnread(actor.id) };
   }
 
-  /** Create a Note (thread root or reply on a map place), backed by threads + messages tables. */
+  /** Create a Note (thread root or reply on a map place), backed by threads + messages tables.
+   * @param {By} by @param {Asked} [input] @param {string} [id]
+   * @returns {Outcome<{ note: ToldNote, mentions: string[], refs: string[], seq: number }>} */
   function addNote(by, input = {}, id = nextId('n')) {
     const actor = resolveActor(by);
     if (!can(actor, 'note')) {
@@ -1803,12 +1991,13 @@ export function createLive(opts) {
       return { ok: false, status: 429, error: 'Rate limit exceeded' };
     }
 
+    /** @type {Message | null} */
     let parent = null;
     if (input.parent_id !== undefined && input.parent_id !== null && input.parent_id !== '') {
-      if (!isSafeId(input.parent_id) || !store.getMessage(input.parent_id)) {
+      parent = isSafeId(input.parent_id) ? store.getMessage(input.parent_id) : null;
+      if (!parent) {
         return { ok: false, status: 400, error: 'Unknown parent_id' };
       }
-      parent = store.getMessage(input.parent_id);
       if (parent.deleted_at) {
         return { ok: false, status: 400, error: 'Parent note was deleted' };
       }
@@ -1825,9 +2014,10 @@ export function createLive(opts) {
       return { ok: false, status: 400, error: 'Empty note text' };
     }
 
+    /** @type {string[] | undefined} */
     let changeIds;
     if (input.change_ids !== undefined) {
-      if (!Array.isArray(input.change_ids) || input.change_ids.length > 32) {
+      if (!list(input.change_ids) || input.change_ids.length > 32) {
         return { ok: false, status: 400, error: 'Invalid change_ids' };
       }
       changeIds = [];
@@ -1841,6 +2031,7 @@ export function createLive(opts) {
 
     syncPlace(on);
     const createdAt = new Date(now()).toISOString();
+    /** @type {Thread} */
     let thread;
     if (parentThread) {
       thread = parentThread;
@@ -1848,8 +2039,8 @@ export function createLive(opts) {
       const quote = typeof input.quote === 'string' && input.quote.length
         ? cleanSourceText(input.quote, MAX_QUOTE_BYTES)
         : undefined;
-      const block = Number.isInteger(input.block) && input.block >= 0 ? input.block : undefined;
-      const offset = Number.isInteger(input.offset) && input.offset >= 0 ? input.offset : undefined;
+      const block = isCount(input.block) ? input.block : undefined;
+      const offset = isCount(input.offset) ? input.offset : undefined;
       thread = store.createThread({
         id,
         place_id: on,
@@ -1885,7 +2076,9 @@ export function createLive(opts) {
     return { ok: true, status: 201, note, mentions, refs, seq };
   }
 
+  /** @param {Message} msg @param {Thread} thread */
   function composeNote(msg, thread) {
+    /** @type {ToldNote} */
     const out = {
       id: msg.id,
       on: thread.place_id,
@@ -1927,6 +2120,7 @@ export function createLive(opts) {
     return out;
   }
 
+  /** @param {By} by @param {unknown} noteId @returns {Outcome<{ note: ToldNote }>} */
   function resolveNote(by, noteId) {
     const actor = resolveActor(by);
     if (actor.role === 'anonymous') {
@@ -1936,18 +2130,22 @@ export function createLive(opts) {
     if (!msg || !msg.thread_id) {
       return { ok: false, status: 404, error: 'Note not found' };
     }
-    if (!can(actor, 'note.resolve', noteId)) {
+    if (!can(actor, 'note.resolve', msg.id)) {
       return { ok: false, status: 403, error: 'Forbidden' };
     }
     if (msg.deleted_at) {
       return { ok: false, status: 404, error: 'Note deleted' };
     }
     const th = store.updateThread(msg.thread_id, { resolved_at: new Date(now()).toISOString() });
+    if (!th) {
+      return { ok: false, status: 404, error: 'Note not found' };
+    }
     const note = composeNote(msg, th);
     broadcast('note', { action: 'resolve', note }, { who: actor.id, place_id: th.place_id });
     return { ok: true, status: 200, note };
   }
 
+  /** @param {By} by @param {unknown} noteId @returns {Outcome<{ note: ToldNote }>} */
   function reopenNote(by, noteId) {
     const actor = resolveActor(by);
     if (actor.role === 'anonymous') {
@@ -1957,18 +2155,22 @@ export function createLive(opts) {
     if (!msg || !msg.thread_id) {
       return { ok: false, status: 404, error: 'Note not found' };
     }
-    if (!can(actor, 'note.reopen', noteId)) {
+    if (!can(actor, 'note.reopen', msg.id)) {
       return { ok: false, status: 403, error: 'Forbidden' };
     }
     if (msg.deleted_at) {
       return { ok: false, status: 404, error: 'Note deleted' };
     }
     const th = store.updateThread(msg.thread_id, { resolved_at: null });
+    if (!th) {
+      return { ok: false, status: 404, error: 'Note not found' };
+    }
     const note = composeNote(msg, th);
     broadcast('note', { action: 'reopen', note }, { who: actor.id, place_id: th.place_id });
     return { ok: true, status: 200, note };
   }
 
+  /** @param {By} by @param {unknown} noteId @returns {Outcome<{ note: ToldNote | Message | null }>} */
   function deleteNote(by, noteId) {
     const actor = resolveActor(by);
     if (actor.role === 'anonymous') {
@@ -1978,30 +2180,34 @@ export function createLive(opts) {
     if (!msg) {
       return { ok: false, status: 404, error: 'Note not found' };
     }
-    if (!can(actor, 'note.delete', noteId)) {
+    if (!can(actor, 'note.delete', msg.id)) {
       return { ok: false, status: 403, error: 'Forbidden' };
     }
     const deletedAt = new Date(now()).toISOString();
-    const wiped = store.deleteMessage(noteId, deletedAt);
+    const wiped = store.deleteMessage(msg.id, deletedAt);
     const th = msg.thread_id ? store.getThread(msg.thread_id) : null;
     if (th && !msg.parent_id) {
       store.updateThread(th.id, { quote: null });
     }
-    const note = th ? composeNote(wiped, store.getThread(th.id)) : wiped;
-    broadcast('note', { action: 'delete', id: noteId, deleted_at: deletedAt }, { who: actor.id });
+    const bare = th && store.getThread(th.id);
+    const note = wiped && bare ? composeNote(wiped, bare) : wiped;
+    broadcast('note', { action: 'delete', id: msg.id, deleted_at: deletedAt }, { who: actor.id });
     return { ok: true, status: 200, note };
   }
 
+  /** @param {string} [onId] @param {{ includeDeleted?: boolean }} [listOpts] */
   function notes(onId, listOpts = {}) {
     return store.listMessages({
       place_id: onId || undefined,
       includeDeleted: !!listOpts.includeDeleted,
-    });
+    }).filter(hangs);
   }
 
   // Apply through the same permission checks as individual writes. Do not publish before commit.
+  /** @param {By} by @param {unknown} input @returns {Outcome<{ count: number }>} */
   function answer(by, input) {
     if (!can(by, 'read')) return { ok: false, status: 403, error: 'Forbidden' };
+    /** @type {NonNullable<typeof deferred>} */
     const pending = [];
     let line = 1;
     let status = 400;
@@ -2012,7 +2218,7 @@ export function createLive(opts) {
           const msg = store.getMessage(id);
           if (!msg?.thread_id || msg.deleted_at) return;
           const on = store.getThread(msg.thread_id)?.place_id;
-          return index.nodes.has(on) ? on : undefined;
+          return on && index.nodes.has(on) ? on : undefined;
         });
         for (const row of rows) {
           line = row.line;
@@ -2025,7 +2231,8 @@ export function createLive(opts) {
         }
       });
     } catch (err) {
-      const error = /^Line \d+:/.test(err.message) ? err.message : `Line ${line}: ${err.message}`;
+      const why = err instanceof Error ? err.message : String(err);
+      const error = /^Line \d+:/.test(why) ? why : `Line ${line}: ${why}`;
       return { ok: false, status, error };
     } finally {
       deferred = null;
@@ -2036,6 +2243,7 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ proposals & reviews
 
+  /** @param {By} by @param {unknown} id @param {unknown} rawText @returns {Outcome<{ proposal: Proposal }>} */
   function propose(by, id, rawText) {
     const actor = resolveActor(by);
     if (!can(actor, 'propose')) {
@@ -2066,10 +2274,12 @@ export function createLive(opts) {
     return { ok: true, status: 201, proposal: step };
   }
 
+  /** @param {string} [onId] */
   function proposals(onId) {
     return store.listProposals(onId);
   }
 
+  /** @param {By} by @param {Asked} [input] @returns {Outcome<{ review: Review, proposal: Proposal, note: ToldNote | null }>} */
   function review(by, input = {}) {
     const actor = resolveActor(by);
     if (!can(actor, 'review')) {
@@ -2093,6 +2303,7 @@ export function createLive(opts) {
     const newStatus = verdict === 'accept'
       ? 'accepted'
       : (verdict === 'reject' ? 'rejected' : prop.status);
+    /** @type {Review} */
     const revRow = {
       id: nextId('r'),
       on: prop.on,
@@ -2103,6 +2314,9 @@ export function createLive(opts) {
       created_at: new Date(now()).toISOString(),
     };
     const updatedProp = store.addProposalReview(changeId, revRow, newStatus);
+    if (!updatedProp) {
+      return { ok: false, status: 404, error: 'Proposal not found' };
+    }
     const noteRes = addNote(actor, {
       on: prop.on,
       text: `[${verdict}] ${text}`,
@@ -2122,8 +2336,10 @@ export function createLive(opts) {
     };
   }
 
+  /** @param {string} [changeId] */
   function reviews(changeId) {
-    const props = changeId ? [store.getProposal(changeId)].filter(Boolean) : store.listProposals();
+    const props = changeId ? [store.getProposal(changeId)].filter(p => p !== null) : store.listProposals();
+    /** @type {Review[]} */
     const out = [];
     for (const p of props) {
       for (const r of p.reviews || []) {
@@ -2135,6 +2351,7 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ thread re-anchoring on edit
 
+  /** @param {MapNode} node @param {MapNode[]} [out] */
   function collectFileSymbols(node, out = []) {
     for (const c of node.children) {
       if (c.isGroup) {
@@ -2146,6 +2363,7 @@ export function createLive(opts) {
     return out;
   }
 
+  /** @param {string} nodeId @param {string} [threadId] @returns {string} */
   function findSurvivingParent(nodeId, threadId = '') {
     const existing = index.nodes.get(nodeId);
     if (existing && existing.parent) {
@@ -2191,6 +2409,7 @@ export function createLive(opts) {
     return index.rootId || 'system';
   }
 
+  /** @param {string} relPath @param {string} [providedText] */
   function onFileUpdated(relPath, providedText) {
     const norm = String(relPath || '').split(path.sep).join('/');
     const fileId = 'f:' + norm;
@@ -2218,9 +2437,11 @@ export function createLive(opts) {
 
     const lines = text !== null ? text.split('\n') : null;
     const fileSyms = fileNode ? collectFileSymbols(fileNode) : [];
+    /** @type {Thread[]} */
     const changed = [];
 
     for (const th of affected) {
+      /** @type {import('./store.mjs').ThreadPatch} */
       const patch = {};
       if (th.place_id.startsWith(symPrefix)) {
         if (index.nodes.has(th.place_id)) {
@@ -2236,13 +2457,11 @@ export function createLive(opts) {
         } else {
           const rawSym = th.place_id.slice(symPrefix.length);
           const baseName = rawSym.replace(/~\d+$/, '');
-          const cands = fileSyms.filter(s => s.name === baseName);
-          if (cands.length) {
-            const targetLine = th.block ?? 0;
-            cands.sort(
-              (a, b) => Math.abs(a.startLine - targetLine) - Math.abs(b.startLine - targetLine)
-            );
-            const best = cands[0];
+          const targetLine = th.block ?? 0;
+          const [best] = fileSyms.filter(s => s.name === baseName).sort(
+            (a, b) => Math.abs(a.startLine - targetLine) - Math.abs(b.startLine - targetLine)
+          );
+          if (best) {
             patch.place_id = best.id;
             recordAncestors(th.id, best.id);
             if (th.quote && lines) {
@@ -2280,14 +2499,18 @@ export function createLive(opts) {
 
       if (Object.keys(patch).length) {
         const updated = store.updateThread(th.id, patch);
-        broadcast('note', { action: 'reanchor', thread: updated }, { place_id: updated.place_id });
-        changed.push(updated);
+        if (updated) {
+          broadcast('note', { action: 'reanchor', thread: updated }, { place_id: updated.place_id });
+          changed.push(updated);
+        }
       }
     }
     return changed;
   }
 
+  /** @param {string} nodeId */
   function onNodeRemoved(nodeId) {
+    /** @type {Thread[]} */
     const moved = [];
     for (const th of store.listThreads()) {
       const match = th.place_id === nodeId
@@ -2298,14 +2521,17 @@ export function createLive(opts) {
       const dest = findSurvivingParent(nodeId, th.id);
       const updated = store.updateThread(th.id, { moved_from: th.place_id, place_id: dest });
       recordAncestors(th.id, dest);
-      broadcast('note', { action: 'reanchor', thread: updated }, { place_id: dest });
-      moved.push(updated);
+      if (updated) {
+        broadcast('note', { action: 'reanchor', thread: updated }, { place_id: dest });
+        moved.push(updated);
+      }
     }
     return moved;
   }
 
   // ------------------------------------------------------------------ git worktrees watcher
 
+  /** @param {Worktree[]} wts */
   async function detectMainBranch(wts) {
     if (detectedMainBranch) {
       return detectedMainBranch;
@@ -2331,10 +2557,11 @@ export function createLive(opts) {
         // Try next candidate.
       }
     }
-    detectedMainBranch = (wts.length && wts[0].branch) ? wts[0].branch : 'HEAD';
+    detectedMainBranch = wts[0]?.branch || 'HEAD';
     return detectedMainBranch;
   }
 
+  /** @param {string} rel */
   function resolveWorktreeNodeId(rel) {
     const fid = 'f:' + rel;
     if (index.nodes.has(fid)) {
@@ -2356,6 +2583,7 @@ export function createLive(opts) {
     return index.rootId || 'system';
   }
 
+  /** @param {string} filePath */
   async function statSig(filePath) {
     try {
       const st = await fsp.stat(filePath);
@@ -2365,6 +2593,7 @@ export function createLive(opts) {
     }
   }
 
+  /** @param {string} wtPath */
   async function gitDirOf(wtPath) {
     const dotGit = path.join(wtPath, '.git');
     try {
@@ -2372,14 +2601,16 @@ export function createLive(opts) {
       if (st.isDirectory()) return dotGit;
       const txt = await fsp.readFile(dotGit, 'utf8');
       const m = /^gitdir:\s*(.+)$/m.exec(txt);
-      return m ? path.resolve(wtPath, m[1].trim()) : '';
+      return m?.[1] ? path.resolve(wtPath, m[1].trim()) : '';
     } catch {
       return '';
     }
   }
 
+  /** @param {string} wtPath */
   async function indexPathOf(wtPath) {
-    if (wtIndexPaths.has(wtPath)) return wtIndexPaths.get(wtPath);
+    const known = wtIndexPaths.get(wtPath);
+    if (known !== undefined) return known;
     const gd = await gitDirOf(wtPath);
     const p = gd ? path.join(gd, 'index') : '';
     if (p) wtIndexPaths.set(wtPath, p);
@@ -2411,6 +2642,7 @@ export function createLive(opts) {
     return parts.join('|');
   }
 
+  /** @param {string} wtPath @param {Map<string, ChangedFile>} files */
   async function filesUnchanged(wtPath, files) {
     if (!files.size) return true;
     const checks = await Promise.all([...files].map(async ([rel, entry]) => {
@@ -2426,6 +2658,7 @@ export function createLive(opts) {
 
   const IGNORE_WT_WATCH = /(^|[\\/])(\.git|\.atlas)([\\/]|$)/;
 
+  /** @param {string} wtPath */
   function ensureWorktreeWatch(wtPath) {
     if (!opts.watchWorktrees || closed || wtWatchers.has(wtPath)) {
       return;
@@ -2442,6 +2675,7 @@ export function createLive(opts) {
     }
   }
 
+  /** @param {{ onlyDirty?: boolean }} [pollOpts] */
   async function pollWorktrees(pollOpts = {}) {
     if (closed || worktreePolling) {
       return worktrees();
@@ -2455,6 +2689,7 @@ export function createLive(opts) {
           if (sig && sig === lastCommonSig) return worktrees();
         }
       }
+      /** @type {string} */
       let wtOut;
       try {
         wtOut = await execGit(['worktree', 'list', '--porcelain'], index.root);
@@ -2476,9 +2711,11 @@ export function createLive(opts) {
       if (!mainHead && wts.some(w => (w.branch || path.basename(w.path) || 'detached') !== mainBranch)) {
         try { mainHead = (await execGit(['rev-parse', mainBranch], index.root)).trim(); } catch { /* ignore */ }
       }
+      /** @type {Set<string>} */
       const seenPaths = new Set();
       const tNow = now();
 
+      /** @param {Worktree} wt */
       async function pollOne(wt) {
         if (closed) return;
         ensureWorktreeWatch(wt.path);
@@ -2520,6 +2757,7 @@ export function createLive(opts) {
         }
 
         const numMap = parseNumstat(numOut);
+        /** @type {Map<string, ChangedFile>} */
         const fileEntries = new Map();
         let anyChanged = !prev || prev.numstatKey !== numOut || prev.branch !== branch;
 
@@ -2532,9 +2770,9 @@ export function createLive(opts) {
           } catch {
             // Deleted in worktree.
           }
-          return [rel, counts, mtimeMs, size];
+          return { rel, counts, mtimeMs, size };
         }));
-        for (const [rel, counts, mtimeMs, size] of statList) {
+        for (const { rel, counts, mtimeMs, size } of statList) {
           const prevEntry = prev && prev.files.get(rel);
           if (!prevEntry || prevEntry.mtimeMs !== mtimeMs || prevEntry.size !== size
             || prevEntry.added !== counts.added || prevEntry.deleted !== counts.deleted) {
@@ -2572,6 +2810,7 @@ export function createLive(opts) {
 
         // (A copy of the repository that has just been made has files of this minute that nobody has written. When it is first seen, and another branch
         // has all that is committed in it too, only what is not committed is its own)
+        /** @type {Set<string> | null} */
         let written = null;
         if (!prev && !isMain) {
           try {
@@ -2593,11 +2832,14 @@ export function createLive(opts) {
           }
 
           const nodeId = resolveWorktreeNodeId(rel);
+          /** @type {number | undefined} */
           let from;
+          /** @type {number | undefined} */
           let to;
-          if (entry.ranges.length) {
-            from = entry.ranges[0][0];
-            to = entry.ranges[entry.ranges.length - 1][1];
+          const first = entry.ranges[0], last = entry.ranges.at(-1);
+          if (first && last) {
+            from = first[0];
+            to = last[1];
             for (const [a, b] of entry.ranges) {
               if (a < from) {
                 from = a;
@@ -2627,7 +2869,7 @@ export function createLive(opts) {
       const limit = Math.min(4, wts.length);
       let nextIdx = 0;
       await Promise.all(Array.from({ length: limit }, async () => {
-        while (nextIdx < wts.length && !closed) await pollOne(wts[nextIdx++]);
+        for (let wt = wts[nextIdx++]; wt && !closed; wt = wts[nextIdx++]) await pollOne(wt);
       }));
       lastCommonSig = await commonDirSig();
 
@@ -2660,25 +2902,32 @@ export function createLive(opts) {
     const at = [...worktreeCache].find(([, q]) => q.workerId === who && q.files.has(rel));
     if (!at) return null;
     const [dir, info] = at, file = info.files.get(rel);
+    if (!file) return null;
+    /** @type {string} */
     let diff;
     try { diff = await execGit(['diff', '-U0', '--no-color', '--no-ext-diff', info.baseRef, '--', ':(literal)' + rel], dir); } catch { return null; }
     /** @type {Array<[string, number, string]>} */ const lines = [];
+    /** @type {Set<string>} */
     const where = new Set();
     let was = 0, is = 0, all = 0, begun = false;
     for (const l of diff.split('\n')) {
       const h = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@ ?(.*)$/.exec(l);
-      if (h) { begun = true; was = +h[1]; is = +h[2]; if (h[3].trim()) where.add(h[3].trim().slice(0, 80)); continue; }
-      if (!begun || l[0] !== '+' && l[0] !== '-') continue;
-      const n = l[0] === '+' ? is++ : was++;
+      if (h) { begun = true; was = +(h[1] ?? 0); is = +(h[2] ?? 0); const tail = (h[3] ?? '').trim(); if (tail) where.add(tail.slice(0, 80)); continue; }
+      const sign = l[0];
+      if (!begun || sign !== '+' && sign !== '-') continue;
+      const n = sign === '+' ? is++ : was++;
       if (!l.slice(1).trim()) continue;
-      if (++all <= CHANGED_LINES) lines.push([l[0], n, l.slice(1, 201)]);
+      if (++all <= CHANGED_LINES) lines.push([sign, n, l.slice(1, 201)]);
     }
     return { id, who, branch: info.branch, added: file.added, deleted: file.deleted, lines, more: Math.max(0, all - lines.length), where: [...where].slice(0, 6) };
   }
 
   function worktrees() {
+    /** @type {{ worker: string, name: string, branch: string, main: boolean, path: string,
+     *   files: (LineCounts & { file: string, mtimeMs: number, ranges: LineRange[] })[] }[]} */
     const out = [];
     for (const [wtPath, info] of worktreeCache) {
+      /** @type {(typeof out)[number]['files']} */
       const files = [];
       for (const [rel, f] of info.files) {
         files.push({
@@ -2720,15 +2969,16 @@ export function createLive(opts) {
         return;
       }
       pollWorktrees({ onlyDirty: worktreeCache.size > 0 }).catch(() => {});
-      worktreeTimer = setInterval(() => {
+      const every = setInterval(() => {
         if (closed || !(sseClients.size || wsClients.size)) {
-          clearInterval(worktreeTimer);
+          clearInterval(every);
           worktreeTimer = null;
           return;
         }
         pollWorktrees({ onlyDirty: (++worktreeSweepTick % 4) !== 0 }).catch(() => {});
       }, pollMs);
-      worktreeTimer.unref();
+      worktreeTimer = every;
+      every.unref();
     }, 50);
     worktreeTimer.unref();
   }
@@ -2749,18 +2999,22 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ WebSocket /atlas/ws upgrade
 
+  /** @param {WsClient} client @param {string} text */
   function handleWsMessage(client, text) {
-    let msg;
+    /** @type {unknown} */
+    let said;
     try {
-      msg = JSON.parse(text);
+      said = JSON.parse(text);
     } catch {
       client.ws.sendJson({ type: 'error', error: 'Invalid JSON' });
       return;
     }
-    if (!msg || typeof msg !== 'object' || Array.isArray(msg)) {
+    if (!named(said)) {
       client.ws.sendJson({ type: 'error', error: 'JSON object required' });
       return;
     }
+    /** @type {Asked} */
+    const msg = said;
     const t = String(msg.type || '');
     const actor = client.actor;
     const reqId = typeof msg.req_id === 'string' ? msg.req_id.slice(0, 40) : undefined;
@@ -2775,7 +3029,7 @@ export function createLive(opts) {
       });
       return;
     }
-    const reply = (ok, payload) => {
+    const reply = (/** @type {boolean} */ ok, /** @type {object} */ payload) => {
       if (!reqId && ok) {
         return;
       }
@@ -2813,7 +3067,7 @@ export function createLive(opts) {
       const r = markSeen(actor, msg.seq);
       reply(r.ok, r.ok ? { unread: r.unread, last_seen_seq: r.last_seen_seq } : { error: r.error });
     } else if (t === 'missed') {
-      const m = missed(msg.after, msg.limit);
+      const m = missed(Number(msg.after), Number(msg.limit));
       client.ws.sendCatchUp({ type: 'missed', ...m });
     } else if (signals.takes(t)) {
       signals.take(client, t, msg);
@@ -2824,12 +3078,14 @@ export function createLive(opts) {
     }
   }
 
-  /** Handle Node http.Server `upgrade` event for `/atlas/ws` with full Host/Origin/token checks. */
+  /** Handle Node http.Server `upgrade` event for `/atlas/ws` with full Host/Origin/token checks.
+   * @param {Req} req @param {import('node:stream').Duplex} socket @param {Buffer} head */
   function handleUpgrade(req, socket, head) {
-    const refuse = (status, reason) => rejectUpgrade(socket, status, reason, lingerMs);
+    const refuse = (/** @type {number} */ status, /** @type {string} */ reason) => rejectUpgrade(socket, status, reason, lingerMs);
     if (closed) {
       return refuse(503, 'Closing');
     }
+    /** @type {URL} */
     let url;
     try {
       url = new URL(req.url || '/', 'http://127.0.0.1');
@@ -2864,7 +3120,7 @@ export function createLive(opts) {
     }
 
     acceptUpgrade(socket, wsKey);
-    const client = { ws: null, actor, connId: nextId('ws') };
+    const connId = nextId('ws');
     const ws = attachWebSocket(socket, head, {
       maxBytes: MAX_WS_BYTES,
       maxQueueBytes: wsMaxQueueBytes,
@@ -2886,7 +3142,8 @@ export function createLive(opts) {
       },
       onBytes: n => { wsBytesSent += n; },
     });
-    client.ws = ws;
+    /** @type {WsClient} */
+    const client = { ws, actor, connId };
     wsClients.add(client);
     scheduleScan();
     scheduleWorktrees();
@@ -2918,9 +3175,11 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ HTTP route handling
 
+  /** @param {Req} req @param {Res} res @param {{ aborted: boolean }} cancelled @param {CorsHeaders} corsHeaders
+   * @returns {Promise<{ done: true } | { error: string } | { body: Asked }>} */
   function readJsonBody(req, res, cancelled, corsHeaders) {
     return new Promise(resolve => {
-      const rejectTooBig = bytesReadSoFar => {
+      const rejectTooBig = (/** @type {number} */ bytesReadSoFar) => {
         lastRejectedBytesRead = bytesReadSoFar;
         refuseBody(req, res, 413, {
           ...corsHeaders(req),
@@ -2934,16 +3193,17 @@ export function createLive(opts) {
         rejectTooBig(0);
         return resolve({ done: true });
       }
+      /** @type {Buffer[]} */
       const chunks = [];
       let total = 0;
       let finished = false;
-      const done = val => {
+      const done = (/** @type {Parameters<typeof resolve>[0]} */ val) => {
         if (!finished) {
           finished = true;
           resolve(val);
         }
       };
-      const onData = part => {
+      const onData = (/** @type {Buffer} */ part) => {
         if (finished || cancelled.aborted) {
           return;
         }
@@ -2965,11 +3225,14 @@ export function createLive(opts) {
           return done({ body: {} });
         }
         try {
+          /** @type {unknown} */
           const parsed = JSON.parse(str);
-          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          if (!named(parsed)) {
             return done({ error: 'JSON object required' });
           }
-          return done({ body: parsed });
+          /** @type {Asked} */
+          const body = parsed;
+          return done({ body });
         } catch {
           return done({ error: 'Invalid JSON' });
         }
@@ -2978,6 +3241,7 @@ export function createLive(opts) {
     });
   }
 
+  /** @param {Req} req @param {Res} res @param {number} status @param {object | null} obj @param {CorsHeaders} corsHeaders */
   function replyJson(req, res, status, obj, corsHeaders) {
     if (res.destroyed || res.writableEnded) {
       return;
@@ -2990,12 +3254,10 @@ export function createLive(opts) {
       'X-Content-Type-Options': 'nosniff',
       'Content-Length': body.length,
     });
-    if (req.method === 'HEAD') {
-      return res.end();
-    }
-    res.end(body);
+    res.end(req.method === 'HEAD' ? undefined : body);
   }
 
+  /** @param {string | undefined} method @param {string} pathname */
   function handles(method, pathname) {
     if (pathname === '/atlas/doing'
       || pathname === '/atlas/presence'
@@ -3022,6 +3284,7 @@ export function createLive(opts) {
     return false;
   }
 
+  /** @param {Req} req @param {Res} res @param {URL} url @param {{ aborted: boolean }} cancelled @param {{ corsHeaders: CorsHeaders }} opts */
   async function handleHttp(req, res, url, cancelled, { corsHeaders }) {
     const method = req.method;
     const pathname = url.pathname;
@@ -3048,6 +3311,9 @@ export function createLive(opts) {
         'X-Accel-Buffering': 'no',
       });
       const client = attachSse(res, actor);
+      if (!client) {
+        return;
+      }
       const curSeq = store.latestSeq();
       const helloData = {
         seq: curSeq,
@@ -3092,7 +3358,7 @@ export function createLive(opts) {
         const place = url.searchParams.get('place') || undefined;
         const inc = url.searchParams.get('deleted') === '1';
         const limit = url.searchParams.get('limit');
-        const list = messages({
+        const found = messages({
           q: q || undefined,
           room_id: room,
           thread_id: thread,
@@ -3100,7 +3366,7 @@ export function createLive(opts) {
           includeDeleted: inc,
           limit: limit ? Number(limit) : undefined,
         });
-        return replyJson(req, res, 200, list, corsHeaders);
+        return replyJson(req, res, 200, found, corsHeaders);
       }
       if (pathname === '/atlas/notes') {
         const on = url.searchParams.get('on') || url.searchParams.get('id') || undefined;
@@ -3160,6 +3426,7 @@ export function createLive(opts) {
         return replyJson(req, res, 200, { ok: true }, corsHeaders);
       }
       if (pathname.startsWith('/atlas/messages/')) {
+        /** @type {string} */
         let mid;
         try {
           mid = decodeURIComponent(pathname.slice('/atlas/messages/'.length));
@@ -3170,6 +3437,7 @@ export function createLive(opts) {
         return replyJson(req, res, r.status, r.ok ? r.message : { error: r.error }, corsHeaders);
       }
       if (pathname.startsWith('/atlas/notes/')) {
+        /** @type {string} */
         let nid;
         try {
           nid = decodeURIComponent(pathname.slice('/atlas/notes/'.length));
@@ -3180,6 +3448,7 @@ export function createLive(opts) {
         return replyJson(req, res, r.status, r.ok ? r.note : { error: r.error }, corsHeaders);
       }
       if (pathname.startsWith('/atlas/people/')) {
+        /** @type {string} */
         let pid;
         try {
           pid = decodeURIComponent(pathname.slice('/atlas/people/'.length));
@@ -3202,10 +3471,10 @@ export function createLive(opts) {
     }
 
     const parsed = await readJsonBody(req, res, cancelled, corsHeaders);
-    if (parsed.done) {
+    if ('done' in parsed) {
       return;
     }
-    if (parsed.error) {
+    if ('error' in parsed) {
       return replyJson(req, res, 400, { error: parsed.error }, corsHeaders);
     }
     const body = parsed.body;
@@ -3215,6 +3484,7 @@ export function createLive(opts) {
     }
 
     if (method === 'PATCH' && pathname.startsWith('/atlas/messages/')) {
+      /** @type {string} */
       let mid;
       try {
         mid = decodeURIComponent(pathname.slice('/atlas/messages/'.length));
@@ -3260,6 +3530,7 @@ export function createLive(opts) {
       const rest = pathname.slice('/atlas/messages/'.length);
       const slash = rest.lastIndexOf('/');
       if (slash > 0) {
+        /** @type {string} */
         let mid;
         try {
           mid = decodeURIComponent(rest.slice(0, slash));
@@ -3330,6 +3601,7 @@ export function createLive(opts) {
       const rest = pathname.slice('/atlas/notes/'.length);
       const slash = rest.lastIndexOf('/');
       if (slash > 0) {
+        /** @type {string} */
         let nid;
         try {
           nid = decodeURIComponent(rest.slice(0, slash));

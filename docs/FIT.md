@@ -14,7 +14,7 @@ The budget is in seconds. Review `report.md`, `report.json` and the before and a
 
 To run a family, use `node tools/fit/fit.mjs all trumpet horn trombone tuba sax -- --budget 600`. Each description supplies its own reference directory. A rejected or rolled-back fit gets one more attempt with a different seed. The family report is `summary.md`.
 
-Default output goes to `~/dev/stellate-ref/fit-reports/<instrument>/`. The measurements cache is `~/dev/stellate-ref/fit-cache/`. Keep reference audio outside the repository.
+Set `STELLATE_REF` to the recording directory. The general fitter defaults to `../stellate-ref` relative to the repository root. Default output goes to `$STELLATE_REF/fit-reports/<instrument>/`. The measurements cache is `$STELLATE_REF/fit-cache/`. Keep reference audio outside the repository.
 
 ## 1. The parts
 
@@ -151,7 +151,7 @@ left against its rail: those are where the model wants more than the physics all
 ## 5. The saxophones and the brass
 
 Five fits, each `node tools/fit/fit.mjs <instrument> --budget 300 --apply` on the recordings in
-`~/dev/stellate-ref/winds-iowa`, on a machine shared with other fits (a load of about 250, so 300 s bought
+`$STELLATE_REF/winds-iowa`, on a machine shared with other fits (a load of about 250, so 300 s bought
 6000 to 11000 candidates). Two were accepted and shipped (the trumpet, the horn). Three were rejected by the fitter's
 own rules and kept their shipped values (the trombone, the tuba, the saxophones). The flugelhorn has no recordings and
 was not fitted. The bass trombone's recordings are another instrument, with no model.
@@ -433,7 +433,7 @@ onto this one:
    first seconds) and terms for them.
 4. **Its linear parts measured first**: inharmonicity and decay rates are read straight from the recordings, as
    `piano_measure.mjs` does now, and only the hammer and soundboard searched.
-5. **A description** `tools/fit/instruments/piano.mjs`: the recordings in `~/dev/stellate-ref/piano-iowa`,
+5. **A description** `tools/fit/instruments/piano.mjs`: the recordings in `$STELLATE_REF/piano-iowa`,
    named by note and dynamic as the winds are.
 
 ## 8. The guitars
@@ -483,7 +483,7 @@ settings an instrument has on the page. So what it finds is an ordinary preset.
 | --- | --- |
 | `wasm/build_fit.sh` | builds `ui/s88fit.js` + `ui/s88fit.wasm` (melodic models) and the lazy `ui/s88fit-drums.js` + `ui/s88fit-drums.wasm` (loaded only when fitting a drum) from `fit_core.cpp` and `fit_wasm.cpp` |
 | `ui/fit-notes.js` | cuts a recording into notes, finds each pitch, and says why a note cannot be used |
-| `ui/fit-guess.js`, `ui/fit-guess-net.js` | which instrument the notes are most like, and how likely; the weights, 13 KB, written by `tools/fit/guess.mjs` |
+| `ui/fit-guess.js`, `ui/fit-references.js` | factory and study profiles, measured by `tools/fit/guess.mjs` |
 | `ui/fit-job.js` | the job for one instrument: which settings move and how far, the weights, the preset at the end |
 | `ui/fit-worker.js`, `ui/fit-search.js` | workers that score candidates, and the search shared out among them. No shared memory, so no special headers. One fewer than half the processors, at most eight |
 | `ui/os/app/model-from.js` | what is known and the `model.*` commands |
@@ -523,36 +523,29 @@ harmonics differ from key to key in a way that one setting for all keys cannot f
 back gains what was thrown away before (six notes, 2400 tries: 5.6 dB to 4.2 where nothing was kept). With another note held back it
 still gains nothing. One note is a thin judge.
 
-**The guess** is a network of one hidden layer that hears each note as 88 numbers: how it begins in four parts of the spectrum, how it
-and its partials die away, third octaves, harmonics, stretch, what is between the harmonics, how the pitch and loudness waver, and the
-key. The notes vote. Rendering the library beside the recording and taking the nearest failed for a plain reason: a model is further
-from a real instrument of its own kind than two kinds of model are from each other. The network learns what real ones share instead,
-each note also heard in made-up rooms, by other microphones, cut short or without its beginning; the models themselves are half of
-what it learns, and all there is for fourteen instruments with no recording there.
+**The guess** compares a performance to each factory instrument and to individual study collections. Each source has three register averages. Between them the picker interpolates by pitch. Outside them it adds a distance penalty. It scores 83 measurements in groups, caps individual errors at 2.2 standard deviations and compares the shapes of the envelope, third-octave spectrum and harmonics. Pitch and vibrato measurements stay out of that sum. The lowest mean distance across sources gives the instrument's score. The room offers up to four models in playable range.
 
-    STELLATE_REF=... node tools/fit/guess.mjs hear      # measure the recordings (ten minutes on three processes: hear 0 3, 1 3, 2 3)
-    node tools/fit/guess.mjs cross --table              # each library guessed by a network that never heard it: choose by this
-    node tools/fit/guess.mjs learn                      # write the 65-class, 48-hidden base weights
-    node tools/fit/guess.mjs extend                     # deterministically extend the frozen 65x48 base to 77 classes / 72 hidden using ui/s88engine.wasm
-    node tools/fit/guess.mjs judge --table              # another maker's library, never learned from
+The page starts a fit for a clear match or an explicit choice. A clear match needs at least three distinct pitches. At least three quarters of those pitches must favor the same instrument by a majority of takes per pitch. Its mean distance must be at most 72 and at least 15% below the runner-up in the full catalog. The 80% label describes the precision sought for this group.
 
-`extend` keeps all 65×48 base int8 weights and layer scales intact (zero change to the base logits) and trains 24 added hidden units and 12 output rows (the 5 offered additions — Cornett, Shehnai, Blown bottle, Whistle, Melodic tom — plus 7 out-of-catalog guard classes including Fretless bass and Taiko) against 42 anchor base models rendered only by `ui/s88engine.wasm` with a fixed seed (`dice(2026)`). Running `node tools/fit/guess.mjs extend` repeatedly is idempotent and reproduces `ui/fit-guess-net.js` byte-for-byte. When an out-of-catalog guard class wins probability mass in the full 77-class softmax, `ui/fit-guess.js` dilutes the allowed-catalog probabilities toward uniform to reduce false confidence. This cannot guarantee that every wrong guess stays below 70 %.
+We used 684 Mac library trials to tune thresholds. The first suggestion was right 425 times and the first four included the instrument 603 times. Applying the room's range filter gave 410 and 567 hits. The former full-catalog rule picked 125 times and was right 121 times. On 106 previously unseen FluidR3 GM dry and EQ trials it got only 6/9 (66.7%), below four in five. It twice mistook tuba for contrabassoon.
 
-| Four notes a trial, means over the instruments | First | Among four | Right family |
-| --- | --- | --- | --- |
-| Before (render and compare), 114 trials of `judge`, 9 s on one thread | 33 % | 54 % | 61 % |
-| Now, the same 114, 0.03 s a note | 67 % | 91 % | 89 % |
-| Now, all 684 trials of `judge`, 48 instruments | 63 % | 88 % | 89 % |
-| Now, `cross`, 804 trials, 24 instruments with two libraries or more | 72 % | 90 % | 95 % |
+The stricter pitch vote keeps the shortlist and gives 94/98 automatic choices on the Mac trials, 6/7 on FluidR3 and 7/7 on the other 80 dry and EQ sample trials. The remaining GM error was koto as electric guitar. All are now development results. The small number of automatic choices limits what we can infer about new recordings. Banjo appeared in the first four only once in twelve Mac trials.
 
-Said to be 70 % likely or more on `judge`, it was right 85 % of the time; under that, 41 %, and there the page asks, with four to
-press. `judge` was looked at three times while this was made. Its mistakes prompted two of the changes, though `cross` chose every number, so
-take it as a little kind.
-Still wrong on `judge`: the alto saxophone (a harmonium), the shakuhachi, pan pipes and English horn (never among the four), and
-sisters: trumpet and horn as trombone, oud as nylon guitar, a grand as an upright. More libraries would help the winds most: nearly
-all have one.
+[Study sources and licenses](../tools/fit/guess-sources.json) map the curves to local editions and [credits](../ui/CREDITS.txt). The generator checks the local licenses for jRhodes3d, MTG Solo Saxophones and D. Smolken against the audited copies.
 
-**What it cannot do.** Drums, voices and chords. A long room in the recording is copied by nothing here.
+Run `node tools/fit/guess.mjs` with the fitter built, ffmpeg available and `STELLATE_REF` pointing to the study collection (default `../stellate-ref`). It measures twelve pitches at three velocities per model and up to 24 notes per study source in [the study list](../tools/fit/guess-study.mjs). Only sources with at least eight usable study notes contribute a profile. The generated file stores one key and 83 four-bit values per register.
+
+The picker includes Cornett, Melodic tom, Shehnai, Blown bottle and Whistle. Cornett has two additional factory curves for covered holes and a brighter attack. The settings in `guess-sources.json` sample the control range. The trial counts above predate these additions.
+
+To refresh just these curves from the dry native player, leaving study curves intact, run the following command from the repository root. Omit `S88_PLAY` to use the browser fitters instead.
+
+    S88_PLAY=build/engine/s88play node tools/fit/guess.mjs --factory-only Cornett 'Melodic tom' Shehnai 'Blown bottle' Whistle
+
+The full vote also uses a played pipe organ profile to account for its octave stops and a Taiko profile to keep a taiko from automatically starting a tom fit. Taiko stays outside the offered catalog. Refresh those two with `node tools/fit/guess.mjs --factory-only 'Pipe organ' Taiko`. These performance profiles use the playback engine selected by `S88_ENGINE_DIR`.
+
+The drum fitter loads separately on the first melodic tom job. Recording tools and the profiles require a connection on first use. Only the worker making the guess needs the profiles.
+
+**What it cannot do.** Drum kits, voices and chords. A long room in the recording is copied by nothing here.
 
 ## Sources
 

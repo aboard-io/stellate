@@ -60,7 +60,7 @@ function measurer(fonts = {}) {
   function step(f, a, b) {
     if (!f.weight) return CELL;
     if ((a | b) < 256) {
-      const w = f.pair[a << 8 | b];
+      const w = /** @type {number} */ (f.pair[a << 8 | b]);
       if (w === w) return w;
     }
     const near = a < 256 && b < 256, key = near ? a << 8 | b : a * 65536 + b;
@@ -79,8 +79,9 @@ function measurer(fonts = {}) {
     let x = 0;
     if (plain(text)) {
       for (let i = 0; i < text.length; ++i) {
-        put(text[i], x, false);
-        x += i + 1 < text.length ? step(f, text.charCodeAt(i), text.charCodeAt(i + 1)) : alone(f, text[i]);
+        const t = /** @type {string} */ (text[i]);
+        put(t, x, false);
+        x += i + 1 < text.length ? step(f, text.charCodeAt(i), text.charCodeAt(i + 1)) : alone(f, t);
       }
       return x;
     }
@@ -101,11 +102,11 @@ function measurer(fonts = {}) {
     if (!n) return 0;
     let x = 0, a = text.charCodeAt(0);
     for (let i = 1; i < n; ++i) {
-      const b = text.charCodeAt(i), near = a < 256 && b < 256 ? f.pair[a << 8 | b] : NaN;
+      const b = text.charCodeAt(i), near = a < 256 && b < 256 ? /** @type {number} */ (f.pair[a << 8 | b]) : NaN;
       x += near === near ? near : step(f, a, b);
       a = b;
     }
-    return x + alone(f, text[n - 1]);
+    return x + alone(f, /** @type {string} */ (text[n - 1]));
   }
   function forget() { faces.clear(); set = ''; }
   return { measure, face, step, places, fontOf, forget,

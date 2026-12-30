@@ -22,6 +22,11 @@ const SPOTS = [[0, 1], [0.3, 6], [0.62, 12], [0.95, 18]].flatMap(([r, n]) => Arr
 /** the throw-off: up, and it holds the wires; over, and they hang */ const leans = held => 0.12 + 1.6 * (1 - held), thrownAt = t => (t.at('LEVER') > 50 ? 1 : 0);
 const lie = (i, f) => { const a = PI + i * TURN * 0.55, r = f / 100 * (WIDE - 2.2); return [Math.cos(a) * r, HIGH + 0.05, -Math.sin(a) * r]; };
 S88TableLook('snare', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'drums', player: 'builtin', selfWhy: 'Built-in dual drumstick arms',
+    wide: WIDE, range: [38, 40], front: [0, 0, 1],
+    heads: [[38, 0, HIGH, 0, WIDE, 0, 1, 0]],
+  }) : {}),
   ends: { out: [[10, 4, 6]] }, front: true,
   shapes(K) {
     const ball = r => K.lathe(Array.from({ length: 13 }, (_, i) => { const a = -PI / 2 + PI * i / 12; return [Math.max(0.001, r * Math.cos(a)), r * Math.sin(a)]; }), 22);
@@ -51,7 +56,7 @@ S88TableLook('snare', {
   draw(P, t) {
     const told = t.told.length > 11 && !t.still, k = t.keep, hits = [t.told[0] || 0, t.told[10] || 0], fell = t.told[11] ?? 0.25, how = t.told[2] || 0;
     k.since ||= [9, 9]; k.place ||= [t.v('PLACE') / 100, t.v('PLACE') / 100]; k.high ||= [0.5, 0.5];
-    for (const i of [0, 1]) if (told && k.hits && hits[i] !== k.hits[i]) { k.since[i] = 0; k.place[i] = fell; k.high[i] = how; k.over = i ? k.over : t.told[3] > 0.5; } else k.since[i] = Math.min(9, k.since[i] + t.dt);
+    for (const i of [0, 1]) if (told && hits[i] !== (k.hits?.[i] ?? 0)) { k.since[i] = 0; k.place[i] = fell; k.high[i] = how; k.over = i ? k.over : t.told[3] > 0.5; } else k.since[i] = Math.min(9, k.since[i] + t.dt);
     k.hits = hits;
     const much = told ? Math.min(1, t.told[1]) : 0, held = told ? t.told[4] : thrownAt(t), soft = 1 - t.v('STICK') / 100, slack = 0.12 + 2 * (1 - held) + (told ? 0.12 * t.told[6] * (k.flip = -(k.flip || 1)) * held : 0);
     P.part('stand', 'chrome'); P.part('tips', 'rubber'); P.part('shell', 'maplePly', SHELL, { how: [0, 0, 2] }); P.part('hoops', 'chrome'); P.part('lugs', 'chrome'); P.part('rods', 'chrome');

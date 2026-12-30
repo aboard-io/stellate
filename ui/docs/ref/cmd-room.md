@@ -35,6 +35,8 @@ Table: Commands on this page
 | [`room.level`](#room-level) | Sets how loud the whole Table is. |
 | [`room.lift`](#room-lift) | Takes one thing off a piano's strings, or all of them. |
 | [`room.light`](#room-light) | Sets how bright the lamp over the Table is. |
+| [`room.listen`](#room-listen) | Chooses how you hear the song. |
+| [`room.lock`](#room-lock) | Hold the view square on a device so dragging and scrolling only move its controls. |
 | [`room.look`](#room-look) | Frame the whole room, a thing, or its keys and pedals |
 | [`room.make`](#room-make) | Give a part of an instrument another material: a wooden bell, a glass bar, gut strings. |
 | [`room.mend`](#room-mend) | Mend the broken parts and any torn paper. |
@@ -47,6 +49,7 @@ Table: Commands on this page
 | [`room.pin`](#room-pin) | Puts a peg into a wheel at a step. |
 | [`room.pins`](#room-pins) | Sets all of a wheel's pegs at once. |
 | [`room.place`](#room-place) | Puts many things and microphones where they are to stand, all at once and as one step to undo. |
+| [`room.play`](#room-play) | Plays a note on a playable instrument in the Room through its own track, patch, and effects. |
 | [`room.pluck`](#room-pluck) | Plucks a string of a piano with a finger. |
 | [`room.pour`](#room-pour) | Pours water at one place on the Table at the start of each round. |
 | [`room.preset`](#room-preset) | Sets all the dials of a thing at once. |
@@ -76,7 +79,7 @@ Table: Commands on this page
 ## room.add
 
 ```text
-room.add kind=TEXT [singer=WHOLE] [x=NUMBER] [y=NUMBER] [turn=NUMBER] [face=TEXT] [horn=LIST] [insert=TEXT] [lab=TEXT] [track=WHOLE]
+room.add kind=TEXT [singer=WHOLE] [x=NUMBER] [y=NUMBER] [turn=NUMBER] [face=TEXT] [horn=LIST] [lab=TEXT] [track=WHOLE]
 ```
 
 Stands a thing on the Table at the nearest place with room for it, and leads it to the way out if there is one.
@@ -92,7 +95,6 @@ Table: Arguments of room.add
 | `turn` | number | No |  |  | Which way it looks, in degrees. |
 | `face` | string | No |  |  | Which drawn synth, by its id: walnut. |
 | `horn` | list | No |  |  | Loudspeaker [x, y, turn] beside a synth case, in cm. |
-| `insert` | string | No |  |  | Lab socket, for example t0.0.DELAYLAB. |
 | `lab` | string | No |  |  | A new effect on the Room bus, for example DELAYLAB. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
@@ -640,7 +642,61 @@ room.light value=40
 song.tracks[0].host.state.light: was 80, now 40
 ```
 
-See also: [`room.level`](cmd-room.md#room-level), [`room.lift`](cmd-room.md#room-lift), [`room.look`](cmd-room.md#room-look), [`room.make`](cmd-room.md#room-make).
+See also: [`room.level`](cmd-room.md#room-level), [`room.lift`](cmd-room.md#room-lift), [`room.listen`](cmd-room.md#room-listen), [`room.lock`](cmd-room.md#room-lock).
+
+## room.listen
+
+```text
+room.listen [direct=TRUE] [track=WHOLE]
+```
+
+Chooses how you hear the song. Direct plays the Arrange mix. Microphones add the sound of the room.
+
+Table: Arguments of room.listen
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `direct` | true or false | No |  |  | Use `true` for Direct or `false` for Microphones. Leave it out to switch between them. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+stand.all
+room.listen direct=true
+```
+
+```result
+song.tracks[8].host.state.direct: added 1
+```
+
+See also: [`room.lift`](cmd-room.md#room-lift), [`room.light`](cmd-room.md#room-light), [`room.lock`](cmd-room.md#room-lock), [`room.look`](cmd-room.md#room-look).
+
+## room.lock
+
+```text
+room.lock [slot=WHOLE|TEXT] [on=TRUE] [pan=NUMBER] [track=WHOLE]
+```
+
+Hold the view square on a device so dragging and scrolling only move its controls.
+
+Table: Arguments of room.lock
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | No |  |  | Device name or slot number. |
+| `on` | true or false | No |  |  | True to lock in, false to unlock and step back. |
+| `pan` | number | No |  |  | Centimeters left or right along a wide device, clamped to its edges. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+```spl alone
+room.use track=1 preset="piano-prepared"
+room.lock slot=0 on=true
+```
+
+The song does not change.
+
+See also: [`room.light`](cmd-room.md#room-light), [`room.listen`](cmd-room.md#room-listen), [`room.look`](cmd-room.md#room-look), [`room.make`](cmd-room.md#room-make).
 
 ## room.look
 
@@ -665,7 +721,7 @@ room.look
 
 The song does not change.
 
-See also: [`room.lift`](cmd-room.md#room-lift), [`room.light`](cmd-room.md#room-light), [`room.make`](cmd-room.md#room-make), [`room.mend`](cmd-room.md#room-mend).
+See also: [`room.listen`](cmd-room.md#room-listen), [`room.lock`](cmd-room.md#room-lock), [`room.make`](cmd-room.md#room-make), [`room.mend`](cmd-room.md#room-mend).
 
 ## room.make
 
@@ -694,7 +750,7 @@ room.make slot=0 part="BAR" of="glass"
 song.tracks[1].host.state.things[0].made: added {"BAR":"glass"}
 ```
 
-See also: [`room.light`](cmd-room.md#room-light), [`room.look`](cmd-room.md#room-look), [`room.mend`](cmd-room.md#room-mend), [`room.menu`](cmd-room.md#room-menu).
+See also: [`room.lock`](cmd-room.md#room-lock), [`room.look`](cmd-room.md#room-look), [`room.mend`](cmd-room.md#room-mend), [`room.menu`](cmd-room.md#room-menu).
 
 ## room.mend
 
@@ -991,6 +1047,36 @@ song.tracks[0].host.state.things[1].turn: was 90, now 45
 
 See also: [`room.move`](cmd-room.md#room-move), [`room.turn`](cmd-room.md#room-turn).
 
+## room.play
+
+```text
+room.play [slot=WHOLE|TEXT] note=WHOLE [how=NUMBER] [held=NUMBER] [track=WHOLE]
+```
+
+Plays a note on a playable instrument in the Room through its own track, patch, and effects. It is heard live and does not change the song unless recording.
+
+Table: Arguments of room.play
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | No |  |  | Which instrument, by slot or name. Leave it out for the chosen instrument. |
+| `note` | whole number | Yes |  |  | Which MIDI note, 0 to 127. |
+| `how` | number | No |  |  | How hard, 1 to 127. |
+| `held` | number | No |  |  | How long to hold the note in milliseconds. Zero releases at once. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Room is on. |
+
+Needs: a Room with a playable instrument. Changes: nothing.
+
+```spl alone
+room.use track=0 preset="first"
+stand.add kind="harpsichord"
+room.play slot="Harpsichord" note=60 how=90 held=250
+```
+
+The song does not change.
+
+See also: [`room.pluck`](cmd-room.md#room-pluck), [`room.choose`](cmd-room.md#room-choose).
+
 ## room.pluck
 
 ```text
@@ -1048,7 +1134,7 @@ room.pour x=0 y=0 grams=20
 song.tracks[0].host.state.pour: added [0,0,20]
 ```
 
-See also: [`room.place`](cmd-room.md#room-place), [`room.pluck`](cmd-room.md#room-pluck), [`room.preset`](cmd-room.md#room-preset), [`room.print`](cmd-room.md#room-print).
+See also: [`room.play`](cmd-room.md#room-play), [`room.pluck`](cmd-room.md#room-pluck), [`room.preset`](cmd-room.md#room-preset), [`room.print`](cmd-room.md#room-print).
 
 ## room.preset
 
@@ -1300,7 +1386,7 @@ Table: Arguments of room.size
 | `by` | number | No |  |  | How deep it is, in centimeters. |
 | `height` | number | No |  |  | How high it is, in centimeters. |
 | `walls` | string | No |  |  | Choose from CURTAIN, WOOD, PLASTER, STONE, FELT, GLASS. |
-| `mix` | number | No |  |  | From the near microphones to the pair. |
+| `mix` | number | No |  |  | How much of the room microphones to hear with the song. |
 | `off` | true or false | No |  |  | True: no room, as a table of its own. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 

@@ -212,6 +212,24 @@
     "section.select"
    ]
   },
+  "section.vowel": {
+   "about": "Sets a singing track to sing one section on a vowel or on its written words, overriding the track's own choice for that section alone. An empty value follows the track again.",
+   "args": {
+    "k": "The section, counted from 0.",
+    "t": "The track, counted from 0. Without it, the selected track.",
+    "value": "`\"\"` follows the track, `\"WORDS\"` sings the written words in this section, or `\"AH\"`, `\"EH\"`, `\"EE\"`, `\"OH\"`, or `\"OO\"` sings on that vowel."
+   },
+   "needs": "a section and a melodic track",
+   "example": "section.vowel section=0 track=1 value=\"AH\"",
+   "see": [
+    "track.vowel",
+    "section.pc",
+    "words.section"
+   ],
+   "ranges": {
+    "value": "\"\", WORDS, AH, EH, EE, OH, OO"
+   }
+  },
   "section.transition": {
    "about": "Puts a transition at the end of a section: an effect on the whole mix that leads into the next one. An empty name takes it out.",
    "args": {

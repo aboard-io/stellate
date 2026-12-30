@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { db, rms, SR, start, table } from './harness.mjs';
+import { db, rms, SR, start, table, T, peak, near, click } from './harness.mjs';
 
 // Detect attacks against the local ringing in short windows. A 10 dB
 // jump in 5 ms distinguishes a new attack from beating string modes.
@@ -17,6 +17,38 @@ function impacts(audio, start) {
   }
   return hits;
 }
+
+test('a tennis ball rebounds at shorter intervals and comes to rest', async () => {
+  // Thrown.h: 3.3 cm radius, restitution capped at .78. Bodies.cpp:
+  // gravity 981 cm/s², no restitution below 8 cm/s. Release on step 1.
+  const drop = table([['out', 200]], [], { flings: [[1, 1, 0, 0, 100, 0, 0, 0]] });
+  const e = await start(drop);
+  const audio = e.render(5), hits = impacts(audio, .05);
+  near(db(rms(audio)), -50, 3.5, 'ball level');
+  assert(peak(audio) < .5 && click(audio) < 0.15, 'ball click');
+  const fall = Math.sqrt(2 * (100 - 3.3) / 981);
+  // The last few bounces merge into the ringing. Count the resolved
+  // attacks through at least the first six flights (> 180 ms apart).
+  const untilRest = Math.ceil(Math.log(8 / (981 * fall)) / Math.log(.78));
+  assert(hits.length >= 7 && hits.length <= untilRest, 'impacts at ' + hits);
+  const firstHit = hits[0];
+  assert.ok(firstHit !== undefined);
+  near(firstHit, .125 + fall, .01, 'first contact');
+  let previous = 2 * fall;
+  for (let i = 1; i < hits.length; ++i) {
+    const curHit = hits[i], prevHit = hits[i - 1];
+    assert.ok(curHit !== undefined && prevHit !== undefined);
+    const gap = curHit - prevHit;
+    assert(gap < previous);
+    // Allow for drag and the 5 ms attack windows at both ends.
+    near(gap, .78 * previous, .012 + .02 * previous, 'flight ' + i);
+    previous = gap;
+  }
+  const [ball] = e.status().tabletop.bodies;
+  near(ball[5], 3.3, .01, 'rest height');
+  assert.equal(ball[12], 0);
+  assert.equal(peak(e.render(1)), 0);
+});
 
 test('two broken grands settle and their wires fade without another landing', async () => {
   // The open lid splits under the visitor. In the original solver
@@ -48,14 +80,29 @@ test('two broken grands settle and their wires fade without another landing', as
   const pile = e.status().tabletop;
   assert.deepEqual(pile.damage.map(d => d[0]), [4, 3]);
   assert(pile.bodies.length > 10);
-  const tail = e.render(7 + lead);
-  const hits = impacts(tail, lead);
-  for (const [i, t] of hits.entries()) {
-    assert(t < lead + 6 && (!i || t - hits[i - 1] >= 1), 'impacts at ' + hits);
+  const torn = () => {
+    const w = e.call('tabletopWorn', 0, 0, 0);
+    return w.filter((/** @type {number} */ v, /** @type {number} */ i) => i % 3 === 0 && T.WORN[v] === 'string').length;
+  };
+  // The frames are asleep, but wires still break in runs. Check the
+  // bodies throughout that run, then listen after the last breaks.
+  const before = torn();
+  for (let i = 0; i < 8; ++i) {
+    e.render(.5);
+    assert.deepEqual(e.status().tabletop.bodies, pile.bodies);
   }
-  const levels = Array.from({ length: 7 }, (_, i) => db(rms(tail, lead * SR + i * SR, lead * SR + (i + 1) * SR)));
-  assert(levels[0] > -60 && levels[6] > -78, 'strings still audible ' + levels);
-  for (let i = 1; i < levels.length; ++i)
-    assert(levels[i] < levels[i - 1] + 3 && levels[i] > levels[i - 1] - 9, 'decay ' + levels);
+  assert(torn() > before, 'wires kept breaking in the stationary pile');
+  const after = torn();
+  const tail = e.render(4 + lead);
+  assert.equal(torn(), after);
+  assert.deepEqual(impacts(tail, lead), []);
+  assert(click(tail) < 0.15, 'tail click');
+  const levels = Array.from({ length: 4 }, (_, i) => db(rms(tail, lead * SR + i * SR, lead * SR + (i + 1) * SR)));
+  const l0 = levels[0] ?? -Infinity, lLast = levels.at(-1) ?? -Infinity;
+  assert(l0 > -60 && lLast > -78 && l0 - lLast > 6, 'decay ' + levels);
+  for (let i = 1; i < levels.length; ++i) {
+    const cur = levels[i] ?? -Infinity, prev = levels[i - 1] ?? -Infinity;
+    assert(cur < prev + 3 && cur > prev - 9, 'decay ' + levels);
+  }
   assert.deepEqual(e.status().tabletop.bodies, pile.bodies);
 });

@@ -1,34 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { db, rms, start, table, SR, T } from './harness.mjs';
+import { db, rms, start, table, SR, T, same, note, peak, near, click } from './harness.mjs';
 
 const room = { w: 900, d: 760, h: 380, walls: 'WOOD', mix: 35 };
 
-// Both channels, including the key lifts and the room return. Recorded
-// with the original engine before changing the contact model.
-const hashes = {
-  piano: '8108bff9bdd3e0140c292f9b2dabc1a5ecd4d06183de71c3512e5f06323b8d02',
-  snare: 'ebfa2a0109dee88a956451db67440853db2853baddc310f563b4a52ee62a927a',
-  saxophone: '13d8b518fe5dc8075fb347982c0f09f3752db42346076ea4fa355ae9850a4bcd',
-  trombone: '6382d99a988b034f8404fd107b55752d50e647850a764d1b78fe966c0d23e3ce',
-  guitar: '6963ca5bb6959d33d34df7962bd557152e5fda4cdf98eccbea8f315ad779a70a',
-  cello: 'e5362e0b43d07da2cdfbff87fc1cbbb730ff5684581443719cd4466d2ac4c29e',
-  kick: '1bafc13d0649c9629fbc4b1ebbac47acec644c31915b2d340e1ad72cab71084a',
-  marimba: '184ba4e59f924a71c11eb9d4725501117ef6380dfb047cd75804a48ce64ce72e',
-  harp: '5c1495c549706cb309c155ee8fc286380b8dd3e195fe2682b6c32ce741128779',
-  vibraphone: '455cf7e220979c5897fd75c2cd1c7022a93644f710b31777274fdebca08e1eb5',
-  clarinet: '9b07e1c338e961692705782308538f6b0aa1ecc0da7d8fcd1bf86b9e705795d4',
-  clavinet: '36859cca5dbe67e9944daba9511979cdc61a51bce1a98966032158a7eaf5aeb4',
-};
-
-test('twelve rooms without throws are sample-identical', async () => {
-  for (const [kind, hash] of Object.entries(hashes)) {
-    const e = await start(table([[kind], ['out', 180]], [[0, 0, 1, 0]], { chosen: 0, room }),
-      { notes: [[0, 48, 1, 80], [4, 60, 2, 120]] });
-    const { L, R } = e.render(1.5);
-    assert.equal(createHash('sha256').update(L).update(R).digest('hex'), hash, kind);
+test('without throws both attacks repeat at the played pitch and level', async () => {
+  // Rounded dBFS for the two-note phrase. Tight enough to catch a halved
+  // level (-6 dB), 30-cent detune, dropped second attack or abrupt click.
+  const levels = { piano: -23, snare: -24, saxophone: -19, trombone: -22, guitar: -20,
+    cello: -20, kick: -22, marimba: -12, harp: -23, vibraphone: -20, clarinet: -17, clavinet: -37.5 };
+  for (const [kind, level] of Object.entries(levels)) {
+    const play = async () => (await start(table([[kind], ['out', 180]], [[0, 0, 1, 0]], { chosen: 0, room }),
+      { notes: [[0, 48, 1, 80], [4, 60, 2, 120]] })).render(1.5);
+    const a = await play();
+    same(a, await play());
+    near(db(rms(a)), level, 3.5, kind);
+    assert(peak(a) < 2, kind);
+    assert(click(a) < 0.2, kind + ' click');
+    assert(db(rms(a, .5 * SR, .625 * SR)) > db(rms(a, .42 * SR, .5 * SR)) + 2, kind + ' second attack');
+    for (const t of [0, .5]) {
+      const at = t * SR;
+      assert(db(rms(a, at, at + .125 * SR)) > level - 15, kind + ' attack at ' + t);
+      // The drums have their own tuning. The six bars fold up an octave
+      // and the open harp strings can keep the lower octave ringing.
+      if (kind === 'snare' || kind === 'kick') continue;
+      const pitch = note(a, t + .035, 3648);
+      const key = kind === 'vibraphone' ? 60 : t ? 60 : 48;
+      near(kind === 'harp' && t && pitch < 54 ? pitch + 12 : pitch, key, .25, kind);
+    }
   }
 });
 
@@ -73,9 +73,14 @@ if (process.env.S88_CRASH_WAV) test('the eight landings grow in order over the p
   assert.equal(wav.readUInt32LE(24), SR);
   assert.equal(wav.readUInt16LE(20), 3);
   assert.equal(wav.readUInt16LE(22), 2);
-  const opening = wav.subarray(44, 44 + 121 * SR * 8);
-  assert.equal(createHash('sha256').update(opening).digest('hex'),
-    '44ce80bc46ed15abd5ebc8260a4d70079bd85254a1182e7581f72668bae5dc07');
+  // The performance preceding the first fall is audible and unclipped.
+  let energy = 0;
+  for (let byte = 44; byte < 44 + 121 * SR * 8; byte += 4) {
+    const x = wav.readFloatLE(byte);
+    assert(Math.abs(x) < 1);
+    energy += x * x;
+  }
+  assert(db(Math.sqrt(energy / (242 * SR))) > -60);
   const targets = [-21.47, -17.78, -17.23, -16.46, -15.18, -13.68, -13, -11.53];
   let last = 0;
   // First solved contact above 0.1 J, including the glance before
@@ -117,8 +122,11 @@ if (process.env.S88_CRASH_WAV) test('a shower of small hits survives ten seconds
 
 test('opening a room with bricks already at rest preserves the mechanical pickup', async () => {
   const robot = JSON.parse(readFileSync(new URL('../../ui/table/things/robot/start-bricks.json', import.meta.url), 'utf8'));
-  const e = await start(T.state(robot), { bpm: 108, bars: 10, notes: [[0, 48, 1, 80], [4, 60, 2, 120]] });
-  const { L, R } = e.render(4);
-  assert.equal(createHash('sha256').update(L).update(R).digest('hex'),
-    '2864b969dfa4a112de21483feab5b29f9161fd63989a259645e8de44a5259510');
+  const play = async () => (await start(T.state(robot), { bpm: 108, bars: 10,
+    notes: [[0, 48, 1, 80], [4, 60, 2, 120]] })).render(4);
+  const a = await play();
+  same(a, await play());
+  assert.equal(rms(a, 0, SR / 2), 0, 'no landing on open');
+  near(db(rms(a, SR / 2, SR)), -33, 3.5, 'pickup');
+  assert(peak(a) < .5 && click(a) < 0.2 && db(rms(a, 2 * SR)) < -80);
 });

@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import zlib from 'node:zlib';
 import { convert } from '../tools/scores/convert.mjs';
 import { openDb } from '../tools/scores/db.mjs';
-import { fixMojibake, fold, ftsIndexText, parseKeyQuery, parseTuneQuery, pickTitleSubtitle, tidyCredits } from '../tools/scores/text.mjs';
+import { fixMojibake, fold, pickTitleSubtitle, tidyCredits } from '../tools/scores/text.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -109,7 +109,7 @@ function writeCsv(dir, rows) {
   fs.writeFileSync(path.join(dir, 'down/PDMX.csv'), lines.join('\n') + '\n');
 }
 
-test('composer tidying, mojibake, umlaut aliases, key, subtitle and tune parsing', () => {
+test('composer tidying, mojibake and subtitle parsing', () => {
   assert.equal(tidyCredits({ composer: 'J.S. Bach' }).composer, 'Johann Sebastian Bach');
   assert.equal(tidyCredits({ composer: 'Bach, Johann Sebastian' }).composer, 'Johann Sebastian Bach');
   assert.equal(tidyCredits({ composer: 'Johann Sebastian Bach (1685-1750)' }).composer, 'Johann Sebastian Bach');
@@ -139,11 +139,7 @@ test('composer tidying, mojibake, umlaut aliases, key, subtitle and tune parsing
   assert.equal(fixMojibake('Für Elise'), 'Für Elise');
   assert.equal(fixMojibake('É…'), 'É…');
 
-  // German umlaut aliases for FTS indexing ("Für Elise" -> includes "fuer")
   assert.equal(fold('Für Elise — Dvořák'), 'fur elise — dvorak');
-  assert.equal(ftsIndexText('Für Elise'), 'fur elise fuer');
-  assert.equal(ftsIndexText('Georg Friedrich Händel'), 'georg friedrich handel haendel');
-
   // Distinguishing subtitle when CSV song_name is generic
   const ts = pickTitleSubtitle({
     csvSongName: 'Nocturnes Op.9',
@@ -153,20 +149,6 @@ test('composer tidying, mojibake, umlaut aliases, key, subtitle and tune parsing
   });
   assert.equal(ts.title, 'Nocturnes Op.9');
   assert.match(ts.subtitle, /No\. 1/);
-
-  // Fault 6: key pitch class & mode preserve sharps/flats distinctly
-  assert.deepEqual(parseKeyQuery('F# minor'), { pc: 6, mode: 'minor' });
-  assert.deepEqual(parseKeyQuery('Gb minor'), { pc: 6, mode: 'minor' });
-  assert.deepEqual(parseKeyQuery('F minor'), { pc: 5, mode: 'minor' });
-  assert.deepEqual(parseKeyQuery('Dm'), { pc: 2, mode: 'minor' });
-  assert.deepEqual(parseKeyQuery('Eb'), { pc: 3, mode: '' });
-
-  // Fault 8: tune queries capped at 12 intervals (14+ notes still match 12 stored intervals)
-  assert.equal(parseTuneQuery('C D E C')?.tokens, parseTuneQuery('G A B G')?.tokens);
-  assert.equal(parseTuneQuery('C D E C')?.tokens, parseTuneQuery('+2 +2 -4')?.tokens);
-  const long14 = parseTuneQuery('E5 D#5 E5 D#5 E5 B4 D5 C5 A4 C4 E4 A4 B4 E4');
-  assert.equal(long14?.intervals.length, 12);
-  assert.equal(long14?.tokens, parseTuneQuery('E5 D#5 E5 D#5 E5 B4 D5 C5 A4 C4 E4 A4 B4')?.tokens);
 });
 
 test('batch: musical dedup, clean-over-conflict, SPL reopen + duration check, credit, subtitles, safety and resume', async t => {

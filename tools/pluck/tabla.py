@@ -11,7 +11,7 @@ import glob, json, os, re, sys
 import numpy as np
 import scipy.fft as sfft
 from scipy.signal import butter, hilbert, sosfiltfilt
-from refs import REF, SR, load
+from refs import reference_root, SR, load
 HERE = os.path.dirname(os.path.abspath(__file__)); K = 64; U = 440 * 2 ** (-8 / 12)     # (key 61: the note the dayan's 2nd, 3rd... stand over)
 # the recordings (bol, first, last: one drum in one room), what their pitch is read from, and what is under the drum: the table and the room
 BOLS = dict(na=dict(at=53, bol='Na', take=(6, 50), read=(790, 850), h=3, low=150),
@@ -37,7 +37,7 @@ def peak(x, lo, hi):
 
 def takes(S):
     Y, L, B = [], [], []
-    for f in sorted(glob.glob(os.path.join(REF, 'drums/tabla-zenodo', S['bol'] + '_Test*.wav'))):
+    for f in sorted(glob.glob(os.path.join(reference_root(), 'drums/tabla-zenodo', S['bol'] + '_Test*.wav'))):
         if S['take'][0] <= int(re.search(r'(\d+)\.wav', f)[1]) <= S['take'][1]: y, l = cut(load(f)); Y.append(y); L.append(l)
     Y, L = np.array(Y), np.array(L); u = np.array([peak(y, *S['read']) / S['h'] if 'read' in S else S['unit'] for y in Y])
     if 'bend' in S:                     # (the heel of the hand: each stroke's own glide, taken out before its modes are sought)

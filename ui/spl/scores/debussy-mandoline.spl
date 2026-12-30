@@ -1,15 +1,15 @@
-# Mandoline
+# Mandolin (Mandoline)
 # Claude Debussy (1862-1918), 1882
 # Score: https://github.com/OpenScore/Lieder/tree/main/scores/Debussy%2C_Claude/_/Mandoline
 # Licence: CC0 1.0 (OpenScore). Encoded by OpenScore contributors.
 #
-# MANDOLINE: 150 BPM, C MAJOR, 3 tracks, 52 bars
+# MANDOLIN: 150 BPM, C MAJOR, 3 tracks, 52 bars
 # The piano tunes up like a mandolin, then strums. The voice laughs on "la la" near the end.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "MANDOLINE", bpm: 150, scale: "MAJOR", id: "score-debussy-mandoline", meter: {"num": 6, den: 8},
+  name: "MANDOLIN", bpm: 150, scale: "MAJOR", id: "score-debussy-mandoline", meter: {"num": 6, den: 8},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

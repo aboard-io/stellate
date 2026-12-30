@@ -26,7 +26,6 @@ interface S88RasterApi {
   grab(b: RasterBitmap, x0: number, y0: number, x1: number, y1: number, key?: number): RasterBrush;
   stamp(b: RasterBitmap, br: RasterBrush, x: number, y: number, mode?: RasterMode, fg?: number): void;
   brushLine(b: RasterBitmap, br: RasterBrush, x0: number, y0: number, x1: number, y1: number, mode?: RasterMode, fg?: number): void;
-  [k: string]: any;
 }
 declare var S88Raster: S88RasterApi;
 
@@ -47,15 +46,14 @@ interface S88DveApi {
   ease(k: number, n: number, ease?: number, cyc?: number): number;
   poseAt(m: DveMove, k: number): Required<DvePose>;
   move(frames: RasterBitmap[], br: RasterBrush, m: DveMove, o?: DveOpts): number[];
-  [k: string]: any;
 }
 declare var S88Dve: S88DveApi;
 
 /** PAINT's screen state (U.paint) */
-interface PaintUi { stencil?: number[]; slot: number; frame: number; tool: string; fg: number; bg: number; brush: number; mode: number; opt: Record<string, Record<string, any>> }
+interface PaintUi { stencil?: number[]; slot: number; frame: number; tool: string; fg: number; bg: number; brush: number; mode: number; opt: Record<string, Record<string, number>> & { CYCLE?: PaintCycleUi; TEXT?: { words?: string } & Record<string, number> } }
 /** what a tool is given */
 interface PaintTrail { x?: number; y?: number; travel: number; stamps: number }
-interface PaintCtx { trail?: PaintTrail; sequence?: RasterBrush[]; fg: number; bg: number; brush: RasterBrush; mode: RasterMode; R: S88RasterApi; DV: S88DveApi; pal: number[]; opt: Record<string, any>; W: number; H: number; frame: number }
+interface PaintCtx { trail?: PaintTrail; sequence?: RasterBrush[]; fg: number; bg: number; brush: RasterBrush; mode: RasterMode; R: S88RasterApi; DV: S88DveApi; pal: number[]; opt: Record<string, number>; W: number; H: number; frame: number }
 /** a tool: free (a piece at a time as the pointer moves), shape (again from the frame as it was) or click (on the press) */
 interface PaintTool {
   key: string; name: string; icon: string; tip: string; order?: number; kind: 'free' | 'shape' | 'click'; cursor?: string;
@@ -99,5 +97,5 @@ interface PaintApi {
   ctx(s: Song, a?: CommandArgs): PaintCtx;
   protect(base: Uint8Array | null, pixels: Uint8Array): void;
   strokeOn(s: Song, a: CommandArgs): Uint8Array | null;
-  [k: string]: any;
+  [k: string]: unknown;
 }

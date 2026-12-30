@@ -89,7 +89,7 @@ function sounds(groups, options, msg) {
     msg('folder-modelled-instruments'), msg('folder-voices'), msg('folder-analogue'),
     msg('folder-fm'), msg('folder-wave-cubes'), msg('folder-bent-and-shaped-waves'),
     msg('folder-spectra-and-grains'), msg('folder-creatures-and-chaos'),
-    'NEURON', msg('folder-drones'), msg('folder-drum-kits'),
+    msg('folder-neuron-voices'), msg('folder-drones'), msg('folder-drum-kits'),
     msg('folder-sampled'), msg('library-general-midi')
   ];
   const models = [

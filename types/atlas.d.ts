@@ -1,8 +1,8 @@
 // The atlas itself. Section 2 of docs/LIBRARY.md.
-import type { Command, History, LogLine } from './command.js';
+import type { AnyCommand, History, LogLine } from './command.js';
 import type { Data, Item, Json, Source, Stop, Thing } from './data.js';
 import type { Fault, Inspection } from './fault.js';
-import type { Plugin } from './plugin.js';
+import type { Plugin, Setting } from './plugin.js';
 import type { Place, Placed, Question, Shell, ShellNow, State } from './shell.js';
 import type { Mode, Rule, Theme } from './theme.js';
 
@@ -38,7 +38,7 @@ export interface AtlasOptions {
   /** false turns off app, region and map shortcuts. Tree navigation stays on. */
   shortcuts?: boolean;
   /** the settings of plug-ins, as `acme/review:mine` */
-  settings?: Record<string, Json>;
+  settings?: Record<string, Setting['default']>;
   /** the history of your own program, for undo and redo */
   history?: History;
   /** at least four lines. The most lines that the log keeps. 2,000 when nothing is said. Infinity keeps all of them */
@@ -55,9 +55,9 @@ export interface MenuItem { command: string; args?: Json; name?: string }
 
 export interface Atlas {
   /** Everything that is done goes through here. group: runs of one drag have the same, and are one step to take back */
-  run(command: string, args?: object, o?: { group?: string }): Ran;
+  run(command: string, args?: Json, o?: { group?: string }): Ran;
   /** true, or why not. It changes nothing */
-  can(command: string, args?: object): true | string;
+  can(command: string, args?: Json): true | string;
   /** Select a loaded item or fetch it with get. now skips animation. afar: a map shows all of it, with the item in its frame. */
   go(id: string, o?: { open?: boolean; now?: boolean; afar?: boolean }): Promise<boolean>;
   /** changes any of the options. The place is kept, and what is open stays open */
@@ -78,7 +78,7 @@ export interface Atlas {
   readonly shell: ShellNow;
   /** Shortcut to command ID, region name or local map action. */
   readonly keys: ReadonlyMap<string, string>;
-  readonly commands: ReadonlyMap<string, Command>;
+  readonly commands: ReadonlyMap<string, AnyCommand>;
   readonly history: History;
   /** What was run, and what was answered. Of going from thing to thing only the last is kept, and of all the last `log` lines */
   readonly log: readonly LogLine[];

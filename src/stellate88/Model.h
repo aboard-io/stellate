@@ -508,7 +508,21 @@ struct Driver {
 // prog (section 49): a USER insert's program, an index into song.micro (-1: none, it passes the track dry)
 constexpr int insertCapacity = 224;
 struct InsertPlace; // (InsertPlace.h)
-struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
+struct LabSend {
+    float mode=0;
+    bool automated=false;
+    bool canHold() const {
+        return automated || (count ? std::find(steps,steps+count,3)!=steps+count : mode==3);
+    }
+    int pattern=4369, length=16, count=0;
+    int steps[16]{};
+    bool hears=false;
+    float threshold=-24;
+};
+struct InsertSlot {
+    int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
+    int cell=-1;
+    LabSend send;
                     int labRecall=0, labClock[4]{};
                     bool labReturn=false;
                     bool labBoth=false; // (a drone's: both rooms of a move are kept, LabSpace.h)
@@ -531,13 +545,48 @@ struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 
                     // In the engine's own song only: where it stands there, its processor with it. An effect that is moved in its row, or has
                     // others put before it, keeps the place it had (Engine::seat). fits: the DSP-88's budget has it this block (dspLoad)
                     std::shared_ptr<InsertPlace> at; mutable bool fits = true; };
-// A row of inserts, in series: as many as the song has, and memory for no more
+// Cell addresses are resolved to stable slot numbers when the song is read.
+enum class JoinKind { All, Lows, Highs, Loud, Quiet, Removed, Listens };
+struct LabJoin {
+    int from, to;
+    JoinKind kind;
+    float level=100, split=50, rate=1, levelDepth=0, splitDepth=0;
+    std::vector<float> levels, splits;
+};
+struct GridMemory;
+struct GridFade {
+    static constexpr int size=1024;
+    float past[2][size]{};
+    int head=0, valid=0, period=0;
+    int left=0;
+    uint64_t shape=0;
+};
 class InsertRow {
 public:
     // Engine only. A deleted lab finishes its crossfade before the slot
     // which slid into its place. Logical slot numbers stay unchanged.
     using Departures = std::vector<std::pair<int,std::shared_ptr<InsertPlace>>>;
     Departures leaving;
+    std::vector<LabJoin> joins;
+    std::vector<int> order;
+    std::shared_ptr<GridMemory> memory;
+    std::shared_ptr<GridFade> transition;
+    uint64_t shape=1;
+    bool parallel() const { return !order.empty(); }
+    template<class Delay> int latency(Delay delay) const {
+        int longest=0;
+        if (!parallel()) {
+            for (const auto& s:at) longest+=delay(s);
+        } else {
+            int end[15]{};
+            for (int k:order) {
+                for (const auto& j:joins) if (j.to==k && j.from>=0) end[k]=std::max(end[k],end[j.from]);
+                end[k]+=delay(at[k]);
+                longest=std::max(longest,end[k]);
+            }
+        }
+        return longest;
+    }
     int size() const { return int(at.size()); }
     void size(int n) { at.resize(size_t(std::max(0, n))); }
     bool has(int k) const { return k >= 0 && k < size(); }
@@ -917,7 +966,10 @@ struct Clip {
 
 constexpr int auxOuts = 4; // a rack's AUX OUTs, each a stereo pair (RackOuts.h)
 struct Track {
+    bool skipStem = false; // private offline copy, keep sequencing but omit DSP
+    double printedFrom = 0, printedEnd = 0; // post-insert interval replaced by a bounce
     std::vector<std::shared_ptr<graph::Use>> nets; // (the engine's: its NET operators that have an instrument's shared units)
+    int printDelay = 0; // minimum compensation before an automated print fader
     int netLate = 0, netHeavy = 0; // (graph::look: how late all it plays is, and the heavy effects its inserts' racks have)
     std::string name;
     int mode = MODE_POLY;

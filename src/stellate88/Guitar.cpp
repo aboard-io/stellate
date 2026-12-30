@@ -540,7 +540,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     };
     // may the string touch something as it swings: its swing in mm at this strength, and the size of partial 1 from it
     // (a string pulled aside by h at beta: 2 h / (pi^2 beta (1 - beta) n^2) sin(n pi beta))
-    const bool touches = P.buzz[0] > 0 && P.course <= 1;
+    const bool paired = model == 1 && c.doubleCourse;
+    const bool touches = P.buzz[0] > 0 && P.course <= 1 && !paired;
     const double pulled = P.buzz[0] * s88m::pow(10.0, (levDb - cs.gain - P.lev[1]) / 20), swing = P.struck > 0 ? pulled : 2 * pulled / (PI * PI * beta * (1 - beta));
     double slowR[MAXN], slowI[MAXN], slowW[MAXN][2], slowS[MAXN]; // (its modes along the top, kept back: the others lie together)
     // the string's partials: amplitude and decays
@@ -548,10 +549,14 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     int np = 0;
     double peak = 0, stretch0 = 0, stretch1 = 0, stretchS = 0; // (the swing's stretch: the partials' slopes squared, and the rates they fall at)
     // a course: its strings tuned apart about the key, each its own two polarisations
-    const int nC = std::clamp(P.course, 1, 3), mostN = nC > 1 ? MAXN / nC : MAXN;
+    const int nC = paired ? 2 : std::clamp(P.course, 1, 3), mostN = nC > 1 ? MAXN / nC : MAXN;
     double cents[3] = { 0, 0, 0 };
     if (nC > 1) for (int q = 0; q < nC; ++q) cents[q] = P.courseCents * (double(q) / (nC - 1) - 0.5) * (1 + 0.2 * rng.bi()) + 0.12 * P.courseCents * rng.bi();
     touch::Dice dice(c.dice);
+    if (paired) {
+        cents[0] = -1.25;
+        cents[1] = 1.25 + .35 * dice.bi();
+    }
     // ---- on the Table (Deeds.h): what lies on the string, and what was done to the box. Null: none of this is worked out
     const Deeds* const deeds = c.deeds;
     const double windy = deeds ? s88m::log2(std::clamp(double(deeds->vent) / std::sqrt(std::max(.04, double(deeds->air))), .25, 6.)) : 0, stuffed = deeds ? double(deeds->weight) / 1000 : 0;
@@ -601,7 +606,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         }
         // the fast polarisation in cosine phase (the string let go from rest), the slow one tuned polC away
         for (int q = 0; q < nC; ++q) {
-            const double off = q == 1 && !P.every ? P.octave[pl.string] : 0;
+            const double off = q == 1 && !P.every ? (paired ? (pl.string < 4 ? 12 : 0) : P.octave[pl.string]) : 0;
             if (off != 0) { // the pair's other string is an octave away: the same pluck, its own place in the body's answer
                 const double r2 = s88m::pow(2.0, off / 12), f2 = f * r2, s2 = fs * r2;
                 if (f2 > fMax) continue;

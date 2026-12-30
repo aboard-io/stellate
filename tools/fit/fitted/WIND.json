@@ -1425,7 +1425,7 @@
    "license": "CC0 1.0",
    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
    "url": "https://github.com/sfzinstruments/Discord-SFZ-GM-Bank/tree/7a9c478fe331f94f246d33332f0adedb25bbbe27/Discord%20GM/Melodic/112-Shanai",
-   "method": "Refitted from 17 CC0 notes (Shn06..Shn22.flac, A3..C6; 11 train, 6 held out); WIND_TUNE[11] self-calibrated from the model."
+   "method": "Shn06..Shn22.flac in file order (A3..C6). Fit 12 notes, holding out Shn08, 11, 14, 17 and 20. Row 11 uses the resulting endpoint pairs except LEAK, manually reduced from 0.156 to 0.045 for less air. WIND_TUNE[11] follows a chromatic sweep of the model at velocity 96."
   }
  }
 }

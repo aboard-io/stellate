@@ -1,17 +1,17 @@
-# Untreue
+# Unfaithfulness (Untreue)
 # Friedrich Silcher (1789-1860), 1825
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=622
 # Licence: CC BY 4.0 (Mutopia Project). Encoded by Klaus Rettinghaus, Mutopia-2014/03/21-622.
 # https://creativecommons.org/licenses/by/4.0/ Its notes are written here as steps.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# UNTREUE: 108 BPM, Bb MAJOR, 4 tracks, 9 bars
+# UNFAITHFULNESS: 108 BPM, Bb MAJOR, 4 tracks, 9 bars
 # The song of the broken ring, for men in four parts.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "UNTREUE", bpm: 108, key: 10, scale: "MAJOR", prog: {text: "Bb F Bb Gm C F F Bb Bb", bars: 1},
+  name: "UNFAITHFULNESS", bpm: 108, key: 10, scale: "MAJOR", prog: {text: "Bb F Bb Gm C F F Bb Bb", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
@@ -88,7 +88,9 @@ tenor_1.patterns = [
 ]
 
 # ---- 2 TENOR 2
-let tenor_2 = {name: "TENOR 2", mode: "POLY", color: "SKY", level: 70, pan: -5, sends: [28], follow: "OFF"}
+let tenor_2 = {
+  name: "TENOR 2", mode: "POLY", color: "SKY", level: 52.7, pan: -5, sends: [28], follow: "OFF", wordsFrom: 0,
+}
 tenor_2.patterns = [
   {name: "1-8", "len": 96, notes: [
     [0, "F3", 2, 78], [2, "A#3", 4, 78], [6, "A#3", 2, 78], [8, "A#3", 2, 78], [10, "A3", 2, 78],
@@ -109,7 +111,7 @@ tenor_2.patterns = [
 ]
 
 # ---- 3 BASS 1
-let bass_1 = {name: "BASS 1", mode: "POLY", level: 72, pan: 5, sends: [28], follow: "OFF"}
+let bass_1 = {name: "BASS 1", mode: "POLY", level: 94.4, pan: 5, sends: [28], follow: "OFF", wordsFrom: 0}
 bass_1.patterns = [
   {name: "1-8", "len": 96, notes: [
     [0, "F3", 2, 78], [2, "F3", 4, 78], [6, "F3", 2, 78], [8, "F3", 4, 78], [12, "F3", 2, 78],
@@ -130,7 +132,7 @@ bass_1.patterns = [
 ]
 
 # ---- 4 BASS 2
-let bass_2 = {name: "BASS 2", mode: "POLY", level: 72, pan: 14, sends: [28], follow: "OFF"}
+let bass_2 = {name: "BASS 2", mode: "POLY", level: 76.7, pan: 14, sends: [28], follow: "OFF", wordsFrom: 0}
 bass_2.patterns = [
   {name: "1-8", "len": 96, notes: [
     [0, "F3", 2, 78], [2, "A#2", 4, 78], [6, "A#2", 2, 78], [8, "A#2", 4, 78], [12, "A#2", 2, 78],
@@ -167,33 +169,47 @@ tenor_1.patch = {
 
 # TENOR 2
 tenor_2.patch = {
-  name: "Viola, model", "filter": 0, gain: -6.69, slop: 0, player: 100, handling: 29,
+  name: "Tenor, sung", "filter": 0, cut: 127, width: 70, gain: -8, speech: {vib: 0},
   ops: [
     {
-      "type": "PHYS", wave: 10, pos: 98, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
-      posY: 54, posZ: 105, morph: {stages: []}, damp: 18, snap: 0,
+      "type": "VOICE", cons: 50, breath: 44, env: {a: 1, d: 0, s: 100, r: 50}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, singRing: 70, vibDelay: 500, singer: 3, phrasing: 80,
+      phraseAs: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # BASS 1
 bass_1.patch = {
-  name: "Cello, model", "filter": 0, gain: -2.24, slop: 0, player: 58,
-  instrument: {family: "model", id: "cello", controls: {
-    pressure: 114, speed: 88, place: 18, damping: 18,
-    body: 50, open: 40, expression: 58, handling: 50,
-  }},
+  name: "Bass, sung", "filter": 0, cut: 127, width: 70, gain: -8, speech: {vib: 0},
+  ops: [
+    {
+      "type": "VOICE", cons: 50, breath: 41, env: {a: 1, d: 0, s: 100, r: 50}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, voiceType: 0, singRing: 52, vibDelay: 500, singer: 5,
+      phrasing: 80, phraseAs: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # BASS 2
 bass_2.patch = {
-  name: "Cello, model", "filter": 0, gain: -2.24, slop: 0, player: 58,
-  instrument: {family: "model", id: "cello", controls: {
-    pressure: 114, speed: 88, place: 18, damping: 18,
-    body: 50, open: 40, expression: 58, handling: 50,
-  }},
+  name: "Bass, sung", "filter": 0, cut: 127, width: 70, gain: -8, speech: {vib: 0},
+  ops: [
+    {
+      "type": "VOICE", cons: 50, breath: 41, env: {a: 1, d: 0, s: 100, r: 50}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, voiceType: 0, singRing: 52, vibDelay: 500, singer: 5,
+      phrasing: 80, phraseAs: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 data.tracks = [tenor_1, tenor_2, bass_1, bass_2]

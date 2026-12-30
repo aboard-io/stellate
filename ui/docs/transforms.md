@@ -8,9 +8,8 @@ The transformation toolkit turns musical edits into small visual programs on a g
 
 Use the transformation toolkit to build canons, fugues, variations, drum fills, walking bass lines, and rhythmic patterns without rewriting notes by hand. The same grid and the same saved programs work in five places:
 
-- **Notation**: choose bars, open **Transform**, see the engraved preview on staves before accepting, and keep it live or write it out.
-- **Arrange**: open **Transform** from a clip menu or the lower panel's **Transform** tab.
-- **Note editor**: open **Transforms** beside the piano roll to shape chosen notes or the whole pattern.
+- **Notation**: choose bars, open **Transform**, see the engraved preview on staves before accepting, and keep your original subject intact.
+- **Clip (Note editor)**: open **Transforms** beside the piano roll (or above it on a phone) to shape chosen notes or the whole note or drum clip. Choosing **Transform** from a clip menu, search, or a `#transforms` link opens **Clip** with **Transforms** open on that clip. Audio clips do not have notes to transform.
 - **Canvas**: drop a transform program on the sticky rail above the staff to shape the bars underneath.
 - **Room and Machine Builder**: assign a transform program to a machine slot so its notes pass through your grid.
 
@@ -23,7 +22,7 @@ Notes enter at row 1, column 1 and flow left to right through neighboring cells.
 - **Join up**: an upward arrow merges a lower row back into the row above.
 - **Separate rows**: unjoined rows exit as independent voices or tracks, each with its own delay and range.
 
-Every tile shows a small picture of the notes after it in its family's color. Click or press Enter on any tile to hear the music from that point, toggle **Bypass** (`B`) or **Mute** (`M`), and adjust its settings with sliders.
+Every tile shows a clean drawn icon in its family's color and a short readable name. Click or press Enter on any tile to hear the music from that point, toggle **Bypass** (`B`) or **Mute** (`M`), and adjust its settings right below with sliders.
 
 ## Tile families
 
@@ -38,9 +37,13 @@ Table: The six tile families
 | **Choice** | Gate notes by bar, count, pitch, voice, chance, or cellular rules | Every nth, On bars, Chance, Filter, By voice, Life |
 | **Flow** | Branch, join, loop, call saved programs, or apply sticky moods | Split, Join, Loop, Program, Sticky |
 
-## Live or written
+## Non-destructive by default
 
-A program can stay **Live** on a clip or score: edit any note of the subject and every derived entry updates together. Choose **Write out** to detach the link and keep all generated notes as ordinary notes. Both applying and writing out undo in a single step.
+Transforming always keeps your original notes while the program is attached. Edit any note of the subject and every derived entry updates together:
+
+- **Original / Transformed**: switch what you hear without changing the song or adding an undo step.
+- **Remove**: take the program off and restore your original notes and any tracks it created, in one undo step. If you edited a created track by hand since applying, Stellate asks before removing it.
+- **Write notes**: make the transformed result ordinary editable notes and drop the program link, in one undo step.
 
 ## Building a four-part fugue in Notation
 
@@ -70,4 +73,4 @@ let program = transform_grid("Canon", [
 ], {id: "canon", rows: 2, cols: 4, seed: 1})
 ```
 
-All grid actions are also commands in the graph (`transform.make`, `transform.open`, `transform.save`, `transform.tile.add`, `transform.tile.move`, `transform.tile.remove`, `transform.tile.set`, `transform.branch`, `transform.join`, `transform.apply`, `transform.writeOut`, `transform.check`), so scripts can build and run transformations with no page open.
+All grid actions are also commands in the graph (`transform.make`, `transform.open`, `transform.save`, `transform.tile.add`, `transform.tile.move`, `transform.tile.remove`, `transform.tile.set`, `transform.branch`, `transform.join`, `transform.apply`, `transform.audition`, `transform.remove`, `transform.writeOut`, `transform.check`), so scripts can build and run transformations with no page open.

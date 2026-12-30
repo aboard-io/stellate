@@ -6,6 +6,11 @@ const T = Math.PI * 2, HIGH = 74, SHAFT = 69.6, MOUTH = 72, APART = 5.6, MANY = 
 const hertz = (t, k) => { const how = t.v('TUNED'), d = t.v('DEGREE') - 1 + (how === 0 ? k : how === 1 ? FIVE[k % 5] + 7 * Math.floor(k / 5) : CHORD[k % 3] + 7 * Math.floor(k / 3)); return 440 * Math.pow(2, (12 * (t.v('OCTAVE') + 1) + SCALE[d % 7] + 12 * Math.floor(d / 7) - 69) / 12); };
 const bar = hz => Math.max(16, Math.min(36.5, 36 * Math.pow(175 / hz, 0.28))), tube = hz => Math.max(6, Math.min(65, 34800 / (4 * hz) - 1.2)); // (its open end counts for a little more than it is long)
 S88TableLook('vibraphone', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'bars', player: 'builtin', selfWhy: 'Six hinged mallets on the rail', wide: APART, range: [60, 72], front: [0, 0, 1], up: [0, 1, 0],
+    items: [0, 2, 4, 7, 9, 12].map((s, k) => [60 + s, 0, HIGH, (k - (MANY - 1) / 2) * APART, bar(440 * 2 ** ((60+s-69)/12)), 1.15, 4.7, 0, 0]),
+    axis: 'z',
+  }) : {}),
   ends: { out: [[17, 1, 0]], wheel: [21.6, HIGH - 2, 0, 1.6] },
   shapes(K) {
     const along = K.roll(Math.PI / 2), ends = [-1, 1];
@@ -28,7 +33,7 @@ S88TableLook('vibraphone', {
     };
   },
   draw(P, t) {
-    const told = t.told.length > 11, turn = (told ? t.goes(0, 1) : 0) * T + (t.v('SHAFT') / 100) * T, shake = told && !t.still ? t.eased(11) : 0, hits = Array.from({ length: MANY }, (_, k) => (told ? t.eased(4 + k) : 0));
+    const told = t.told.length > 11, turn = (told ? t.goes(0, 1) : 0) * T + (t.v('SHAFT') / 100) * T, shake = told && !t.still ? t.eased(11) : 0, hits = Array.from({ length: MANY }, (_, k) => (told ? Math.max(t.told[4 + k] ?? 0, t.eased(4 + k)) : 0));
     P.part('frame', 'walnut'); P.part('pegs', 'brass'); P.part('motor', 'enamel', 'teal', { x: 21.6 }); P.part('pulley', 'brass', null, { turn: told ? t.goes(2, 3) * T : 0, x: 21.6 });
     P.in({ y: SHAFT }, () => { P.part('shaft', 'springSteel', null, { tip: turn }); P.part('drive', 'springSteel', null, { roll: turn }); P.part('wheel', 'enamel', 'blue', { z: 18.9, tip: turn }); });
     const first = bar(hertz(t, 0)), last = bar(hertz(t, MANY - 1));
@@ -40,7 +45,7 @@ S88TableLook('vibraphone', {
       P.part('glass', 'glass', [0.80, 0.90, 0.92], { y: MOUTH, z }); P.part('ring', 'brass', null, { y: MOUTH, z });
       P.part('vane', 'bronze', 'copper', { y: SHAFT, z, tip: turn + Math.PI / 2 + (t.dice(k + 40) - 0.5) * 0.012 * T });
       // its mallet: it falls when it is heard, and is taken up again
-      P.in({ x: -16.4, y: HIGH + 2.9, z, tip: 0.17 * (1 - Math.min(1, hits[k] * 2.2)) - 0.045 }, () => { P.part('stick', 'beech'); P.part('head', 'damperFelt', [0.36, 0.05, 0.035], { x: 15, }); });
+      P.in({ x: -16.4, y: HIGH + 2.9, z, tip: 0.17 * (1 - Math.min(1, hits[k] * 2.2)) - 0.082 }, () => { P.part('stick', 'beech'); P.part('head', 'damperFelt', [0.36, 0.05, 0.035], { x: 15, }); });
       if (hits[k] > 0.02) P.light(0, MOUTH - 3, z, 7, 'sound', Math.min(1, hits[k]) * 0.5 * (0.2 + 0.8 * Math.abs(Math.cos(turn))));
     }
     P.part('rail', 'brass', null, { x: -16.4, y: HIGH + 2.9 });

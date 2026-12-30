@@ -1,49 +1,54 @@
 // Reads GitHub Actions workflow YAML files: triggers, jobs, runners, and steps. MIT
 import { parseYaml } from '../shared/yaml.mjs';
-import { clean, clip, count } from '../shared/util.mjs';
+import { branch, clean, clip, count, isList, isNames, namesIn, under } from '../shared/util.mjs';
+
+/** @import { Branch, Data, Fact, Fields, Part, Read } from '../shared/util.mjs' */
 
 /** Describe one GitHub Actions trigger event cleanly.
  * @param {string} evt
- * @param {any} cfg
+ * @param {Data | undefined} got
  * @returns {string} */
-function describeTrigger(evt, cfg) {
-  if (!cfg || typeof cfg !== 'object') return 'all';
+function describeTrigger(evt, got) {
+  /** @type {Fields<'branches' | 'tags' | 'paths' | 'types'> | null} */
+  const cfg = namesIn(got);
+  if (!cfg) return 'all';
   /** @type {string[]} */
   const bits = [];
-  if (Array.isArray(cfg.branches) && cfg.branches.length) {
+  if (isList(cfg.branches) && cfg.branches.length) {
     bits.push('branches ' + cfg.branches.map(String).join(', '));
   }
-  if (Array.isArray(cfg.tags) && cfg.tags.length) {
+  if (isList(cfg.tags) && cfg.tags.length) {
     bits.push('tags ' + cfg.tags.map(String).join(', '));
   }
-  if (Array.isArray(cfg.paths) && cfg.paths.length) {
+  if (isList(cfg.paths) && cfg.paths.length) {
     bits.push('paths ' + cfg.paths.map(String).join(', '));
   }
-  if (Array.isArray(cfg.types) && cfg.types.length) {
+  if (isList(cfg.types) && cfg.types.length) {
     bits.push(cfg.types.map(String).join(', '));
   }
-  if (evt === 'schedule' && Array.isArray(cfg)) {
-    const crons = cfg.map(x => (x && typeof x.cron === 'string' ? x.cron : '')).filter(Boolean);
+  if (evt === 'schedule' && isList(got)) {
+    const crons = got.map(x => under(x, 'cron')).filter(x => typeof x === 'string' && x);
     if (crons.length) bits.push(crons.join(', '));
   }
   return bits.length ? bits.join('; ') : 'all';
 }
 
 /** Extract trigger summary and detailed rows from workflow `on`.
- * @param {any} on
+ * @param {Data | undefined} on
  * @returns {{ summary: string, rows: Array<[string, string]> }} */
 function readTriggers(on) {
   if (typeof on === 'string') return { summary: clean(on), rows: [] };
-  if (Array.isArray(on)) {
+  if (isList(on)) {
     const names = on.map(x => clean(String(x))).filter(Boolean);
     return { summary: names.join(', '), rows: [] };
   }
-  if (on && typeof on === 'object') {
+  const events = namesIn(on);
+  if (events) {
     /** @type {Array<[string, string]>} */
     const rows = [];
-    const names = Object.keys(on);
+    const names = Object.keys(events);
     for (const evt of names) {
-      const desc = describeTrigger(evt, on[evt]);
+      const desc = describeTrigger(evt, events[evt]);
       rows.push([clean(evt), clip(desc, 70)]);
     }
     const hasDetails = rows.some(([, d]) => d !== 'all');
@@ -53,17 +58,16 @@ function readTriggers(on) {
 }
 
 /** Format a job runner cleanly.
- * @param {any} runsOn
+ * @param {Data | undefined} runsOn
  * @returns {string} */
 function runnerOf(runsOn) {
   if (typeof runsOn === 'string') return clean(runsOn);
-  if (Array.isArray(runsOn)) return runsOn.map(String).join(', ');
-  if (runsOn && typeof runsOn === 'object' && runsOn.group) return clean(String(runsOn.group));
-  return '';
+  if (isList(runsOn)) return runsOn.map(String).join(', ');
+  return clean(String(under(runsOn, 'group') || ''));
 }
 
 /** Format one step label and short action note.
- * @param {any} step
+ * @param {Fields<'name' | 'uses' | 'run'>} step
  * @param {number} idx
  * @returns {[string, string]} */
 function stepLabel(step, idx) {
@@ -83,19 +87,25 @@ function stepLabel(step, idx) {
   return [`Step ${idx + 1}`, ''];
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
-  const wf = parseYaml(text);
-  if (!wf || typeof wf !== 'object' || Array.isArray(wf)) return null;
-  if (!wf.jobs || typeof wf.jobs !== 'object' || Array.isArray(wf.jobs)) return null;
+  const got = parseYaml(text);
+  if (!isNames(got)) return null;
+  /** @type {Fields<'name' | 'on' | 'jobs' | 'concurrency' | 'permissions' | 'env'>} */
+  const wf = got;
+  if (!isNames(wf.jobs)) return null;
 
   const title = typeof wf.name === 'string' && clean(wf.name) ? clean(wf.name) : name;
   const triggers = readTriggers(wf.on);
-  const jobEntries = Object.entries(wf.jobs).filter(([, j]) => j && typeof j === 'object');
+  /** @type {Array<[string, Fields<'name' | 'uses' | 'needs' | 'strategy' | 'steps'>]>} */
+  const jobEntries = Object.entries(wf.jobs).flatMap(([id, held]) => {
+    const job = namesIn(held);
+    return job ? [[id, job]] : [];
+  });
   if (!jobEntries.length) return null;
 
   let totalSteps = 0;
-  /** @type {Array<[number, string, string?]>} */
+  /** @type {Branch[]} */
   const jobTree = [];
 
   for (const [jobId, job] of jobEntries) {
@@ -106,48 +116,48 @@ export function read({ text, name }) {
     if (runner) meta.push(runner);
     if (typeof job.uses === 'string') meta.push('reuses ' + clean(job.uses));
     if (job.needs) {
-      const needs = Array.isArray(job.needs) ? job.needs.join(', ') : String(job.needs);
+      const needs = isList(job.needs) ? job.needs.join(', ') : String(job.needs);
       meta.push('after ' + clean(needs));
     }
-    if (job.strategy && job.strategy.matrix && typeof job.strategy.matrix === 'object') {
-      const axes = Object.keys(job.strategy.matrix).filter(k => k !== 'include' && k !== 'exclude');
+    const matrix = namesIn(under(job.strategy, 'matrix'));
+    if (matrix) {
+      const axes = Object.keys(matrix).filter(k => k !== 'include' && k !== 'exclude');
       if (axes.length) meta.push('matrix ' + axes.join(', '));
     }
-    jobTree.push([0, clip(label, 60), meta.length ? meta.join(', ') : undefined]);
+    jobTree.push(branch(0, clip(label, 60), meta.join(', ')));
 
-    if (Array.isArray(job.steps)) {
+    if (isList(job.steps)) {
       totalSteps += job.steps.length;
-      job.steps.forEach((step, idx) => {
-        if (!step || typeof step !== 'object') return;
+      job.steps.forEach((held, idx) => {
+        const step = namesIn(held);
+        if (!step) return;
         const [sLabel, sNote] = stepLabel(step, idx);
-        jobTree.push([1, sLabel, sNote || undefined]);
+        jobTree.push(branch(1, sLabel, sNote));
       });
     }
   }
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (triggers.summary) facts.push(['Runs on', clip(triggers.summary, 70)]);
   facts.push(['Jobs', count(jobEntries.length, 'job')]);
   if (totalSteps) facts.push(['Steps', count(totalSteps, 'step')]);
-  if (wf.concurrency) {
-    const group = typeof wf.concurrency === 'string' ? wf.concurrency
-      : typeof wf.concurrency.group === 'string' ? wf.concurrency.group : '';
-    if (group) facts.push(['Concurrency', clip(group, 48)]);
-  }
+  const group = typeof wf.concurrency === 'string' ? wf.concurrency : under(wf.concurrency, 'group');
+  if (typeof group === 'string' && group) facts.push(['Concurrency', clip(group, 48)]);
+  const permissions = namesIn(wf.permissions);
   if (typeof wf.permissions === 'string') {
     facts.push(['Permissions', clean(wf.permissions)]);
-  } else if (wf.permissions && typeof wf.permissions === 'object') {
-    const perms = Object.entries(wf.permissions).map(([k, v]) => `${k}: ${v}`).join(', ');
+  } else if (permissions) {
+    const perms = Object.entries(permissions).map(([k, v]) => `${k}: ${v}`).join(', ');
     if (perms) facts.push(['Permissions', clip(perms, 60)]);
   }
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (triggers.rows.length) parts.push({ name: 'Triggers', facts: triggers.rows });
   parts.push({ name: 'Jobs and steps', tree: jobTree });
 
-  if (wf.env && typeof wf.env === 'object' && !Array.isArray(wf.env)) {
+  if (isNames(wf.env)) {
     /** @type {Array<[string, string]>} */
     const envRows = Object.entries(wf.env)
       .filter(([k, v]) => clean(k) && v !== null && v !== undefined)

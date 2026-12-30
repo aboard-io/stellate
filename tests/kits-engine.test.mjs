@@ -40,8 +40,8 @@ test('AudioKit releases browser subscriptions exactly once and rejects backend e
   const listeners = new Set();
   const host = createBrowserHost({
     call() { throw new Error('Disconnected'); },
-    addEventListener(name, fn) { listeners.add(fn); },
-    removeEventListener(name, fn) { assert.ok(listeners.delete(fn)); },
+    addEventListener(_name, fn) { listeners.add(fn); },
+    removeEventListener(_name, fn) { assert.ok(listeners.delete(fn)); },
   });
   const unsubscribe = host.subscribeStatus(() => {});
   assert.equal(listeners.size, 1);
@@ -69,6 +69,7 @@ test('EffectKit validates defaults and undoes a mixed reset as one step', () => 
 });
 
 test('ModKit resolves unsorted holds, ties and the full waveform range', () => {
+  /** @type {readonly import('../kits/mod-kit/index.mjs').LanePoint[]} */
   const points = Object.freeze([
     { bar: 4, val: 4 }, { bar: 2, val: 0 }, { bar: 0, val: 2, to: 'HOLD' }, { bar: 2, val: 8 },
   ]);
@@ -87,13 +88,15 @@ test('RoomKit respects microphone coordinates and allows undo to the initial dim
   const graph = createEngine({ parts: [createRoomPart({ width: 20 })] });
   assert.ok(graph.run('room:setDimensions', { width: 8, depth: 6, height: 4 }).ok);
   graph.history.undo();
-  assert.equal(graph.slices.room.width, 20);
+  assert.equal(graph.slices.room?.width, 20);
 });
 
 test('ModelKit ships the latest fit for every model in the calibration catalogue', async () => {
   const { registry } = await loadModelRegistry();
+  assert.ok(registry.latest);
   assert.equal(registry.latest.modelCount, MODELS.length);
   assert.deepEqual(registry.latest, registry.runs.at(-1));
+  /** @param {readonly { id: number; prog: number }[]} rows */
   const identities = rows => rows.map(({ id, prog }) => [id, prog]).sort(([a], [b]) => a - b);
   assert.deepEqual(identities(registry.models), identities(MODELS));
 });
@@ -107,6 +110,22 @@ test('ModelKit output compiles with the published SPL command arguments', async 
   const result = await verifySplSource(modelSpecToSpl(model), { filePath: 'ui/spl/instruments/bar.spl' });
   assert.ok(result.ok);
   assert.deepEqual(result.diagnostics, []);
+});
+
+test('ModelKit named controls survive SPL export', async () => {
+  const model = createModelSpec('Breath');
+  addPart(model, 'tone', 'osc.blep');
+  addPart(model, 'out', 'bus');
+  addJoin(model, { excite: 'tone', on: 'out' });
+  model.controls.push({ name: 'AIR', value: 1, moves: [{ part: 'tone', param: 'level', lo: 0, hi: 1 }] });
+  setPlay(model, { exciters: ['tone'] });
+  assert.ok(validateModelSpec(model).ok);
+  const spl = modelSpecToSpl(model);
+  assert.match(spl, /control.*AIR/);
+  assert.ok((await verifySplSource(spl, { filePath: 'ui/spl/instruments/breath.spl' })).ok);
+  assert.ok(model.controls[0]?.moves[0]);
+  model.controls[0].moves[0].part = 'MISSING';
+  assert.equal(validateModelSpec(model).ok, false);
 });
 
 test('ModelKit preserves numbered couplings and reports unknown ports and malformed moves', () => {

@@ -47,7 +47,7 @@ Table: Commands on this page
 | [`midi.web`](#midi-web) | Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. |
 | [`plugin.bypass`](#plugin-bypass) | Turns a plug-in off, or on again. |
 | [`plugin.freeze`](#plugin-freeze) | Marks a plug-in to play from a frozen recording. |
-| [`plugin.load`](#plugin-load) | Puts the name of a CLAP, AU or VST3 plug-in on a track. |
+| [`plugin.load`](#plugin-load) | Places a hosted effect in the grid. |
 | [`plugin.macro`](#plugin-macro) | Sets one of the eight macro knobs of a plug-in. |
 | [`plugin.remove`](#plugin-remove) | Takes a plug-in off a track. |
 | [`plugin.state`](#plugin-state) | Notes how a plug-in is, such as live, missing or crashed. |
@@ -57,7 +57,7 @@ Table: Commands on this page
 | [`track.autoMode`](#track-automode) | Keeps a word for how the track's fader would write automation. |
 | [`track.auxOut`](#track-auxout) | Chooses where an aux output of a track's rack goes: with the rack's main output, or to a bus of its own. |
 | [`track.bounceInPlace`](#track-bounceinplace) | Put the sound on a new audio track beside the original. |
-| [`track.capture`](#track-capture) | Keep the notes played on this track in the last five minutes. |
+| [`track.capture`](#track-capture) | On an audio track, print a new track from the given bar. |
 | [`track.clock`](#track-clock) | Chooses what the patterns of the selected track do when a new section starts. |
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
 | [`track.div`](#track-div) | Sets how long each step of the selected track is. |
@@ -106,6 +106,7 @@ Table: Commands on this page
 | [`track.tuning`](#track-tuning) | Gives the selected track a tuning of its own, or lets it use the tuning of the song. |
 | [`track.unfreeze`](#track-unfreeze) | Return to the original notes, clips and effects. |
 | [`track.vca`](#track-vca) | Makes the level of a track follow the VCA fader of a bus. |
+| [`track.vowel`](#track-vowel) | Sets the selected singing track to sing its notes on a vowel while keeping its written words intact. |
 | [`track.width`](#track-width) | Sets how wide a track is between left and right. |
 | [`track.word`](#track-word) | Sets which word of the lyric the track sings next. |
 | [`track.wordsFrom`](#track-wordsfrom) | Makes the selected track sing the words of another track. |
@@ -942,22 +943,23 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 ## plugin.load
 
 ```text
-plugin.load track=WHOLE [slot=WHOLE] plugin=MAP
+plugin.load track=WHOLE [slot=WHOLE] [cell=WHOLE] plugin=MAP
 ```
 
-Puts the name of a CLAP, AU or VST3 plug-in on a track. The song keeps this. It does not change the sound yet.
+Places a hosted effect in the grid. Live sound needs a connected host.
 
 Table: Arguments of plugin.load
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
-| `slot` | whole number | No |  |  | The place of the plug-in on its track, from 0 to 3. Left out, it is the next free place. |
+| `slot` | whole number | No |  |  | The insert slot. Leave it out for the next free place. |
+| `cell` | whole number | No |  |  | An empty place in the grid, from 0 to 14. |
 | `plugin` | map | Yes |  |  | The plug-in: its `pluginId`, `name`, `vendor`, `format` and `bundlePath`. |
 
 ```spl alone
 plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-say song.tracks[1].extPlugins[0].name
+say song.tracks[1].inserts[0].ext.name
 ```
 
 ```result
@@ -1229,7 +1231,7 @@ See also: [`track.freeze`](cmd-track.md#track-freeze), [`track.unfreeze`](cmd-tr
 track.capture [track=WHOLE] [tempo=TEXT] [bar=WHOLE]
 ```
 
-Keep the notes played on this track in the last five minutes. While stopped, leave out `tempo` to get the suggested beats per minute and the first beat in milliseconds.
+On an audio track, print a new track from the given bar. On an instrument, keep the notes played in the last five minutes. When stopped, leave out `tempo` to get the suggested tempo and first beat.
 
 Table: Arguments of track.capture
 
@@ -2496,6 +2498,33 @@ song.tracks[1].vca: added 1
 ```
 
 See also: [`bus.vca`](cmd-track.md#bus-vca).
+
+## track.vowel
+
+```text
+track.vowel value=NUMBER
+```
+
+Sets the selected singing track to sing its notes on a vowel while keeping its written words intact. Choosing `"WORDS"` sings the written words again.
+
+Table: Arguments of track.vowel
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes | WORDS, AH, EH, EE, OH, OO | WORDS | `"WORDS"` sings the written words, or `"AH"`, `"EH"`, `"EE"`, `"OH"`, or `"OO"` sings on that vowel. |
+
+Needs: a melodic track.
+
+```spl alone
+track.select track=6
+track.vowel value="AH"
+```
+
+```result
+song.tracks[6].vowel: added "AH"
+```
+
+See also: [`section.vowel`](cmd-arrange.md#section-vowel), [`track.lang`](cmd-track.md#track-lang), [`words.set`](cmd-words.md#words-set).
 
 ## track.width
 

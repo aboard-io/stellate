@@ -398,9 +398,9 @@ tablething-banjo-dial-loud-name = Loudness
 tablething-banjo-dial-loud-unit = x
 tablething-banjo-dial-loud-hint = The level in the Room.
 
-# Him
-tablething-baritone-title = Him
-tablething-baritone-about = A walnut wardrobe. The lower he sings, the wider the doors.
+# Baritone
+tablething-baritone-title = Baritone
+tablething-baritone-about = A long brass throat sings through felt lips. Pull the mouth for level or slide across the bellows for resonance.
 tablething-baritone-when-knocked = The chest rings. A hard blow can break a part.
 tablething-baritone-when-blown = Nothing.
 tablething-baritone-when-wet = Nothing.
@@ -879,7 +879,7 @@ tablething-chimes-dial-level-hint = How loud it is on the table.
 
 # Choir
 tablething-choristers-title = Choir
-tablething-choristers-about = Eight pipes share a wind chest. One comes in late.
+tablething-choristers-about = Three brass throats sing through felt lips on a single leather bellows.
 tablething-choristers-when-knocked = The chest rings. A hard blow can break a part.
 tablething-choristers-when-blown = Nothing.
 tablething-choristers-when-wet = Nothing.
@@ -890,8 +890,8 @@ tablething-choristers-group-0 = Voice
 tablething-choristers-preset-0 = Whole
 tablething-choristers-preset-1 = Resonant
 tablething-choristers-preset-2 = Sturdy
-tablething-choristers-preset-3 = High pipes
-tablething-choristers-preset-4 = Low pipes
+tablething-choristers-preset-3 = High voices
+tablething-choristers-preset-4 = Low voices
 tablething-choristers-dial-level-name = Voice
 tablething-choristers-dial-level-unit = %
 tablething-choristers-dial-level-hint = Fifty matches the track.
@@ -3939,9 +3939,9 @@ tablething-shehnai-dial-loud-name = Loudness
 tablething-shehnai-dial-loud-unit = x
 tablething-shehnai-dial-loud-hint = The level in the Room.
 
-# Her
-tablething-singer-title = Her
-tablething-singer-about = A brass flower on a long stem. It sings through folded silk.
+# Soprano
+tablething-singer-title = Soprano
+tablething-singer-about = A short brass throat sings through felt lips. Pull the mouth for level or slide across the bellows for resonance.
 tablething-singer-when-knocked = The chest rings. A hard blow can break a part.
 tablething-singer-when-blown = Nothing.
 tablething-singer-when-wet = Nothing.

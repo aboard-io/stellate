@@ -202,7 +202,7 @@ const chooseDrum = (t, pad) => { U.pad = pad; g.heard(t, pad, 110); choose(t); }
 const padLevel = (t, pad) => ({ path: ['tracks', t, 'kit', pad, 'strip', 'level'], value: A.padStrip(S().tracks[t], pad).level, def: 100,
   put: (up, drag) => act('pad.level', { t, pad, value: toLevel(up) }, drag) });
 /** a drum's level, for a menu: here, and over its row of notes (ui/daw-notes.js) */
-const drumLevel = (t, pad) => { const v = padLevel(t, pad), name = g.padsOf(S().tracks[t])[pad]; return W.S88Plain.range({ id: 'mlv' + g.X.laneKey(t, pad), song: v.path.join('.'), label: msg('daw-level'), about: msg('track-volume-of', { name }), max: 100, step: 0.1, def: 100, value: toUp(v.value), color: color(t), format: up => dbText(toLevel(up)), set: v.put, done: paint }); };
+const drumLevel = (t, pad) => { const v = padLevel(t, pad), name = g.padsOf(S().tracks[t])[pad]; return W.S88Plain.range({ id: 'mlv' + g.X.laneKey(t, pad), song: v.path.join('.'), label: msg('daw-level'), about: msg('track-volume-of', { name }), max: 100, step: 0.1, def: toUp(v.def), value: toUp(v.value), color: color(t), format: up => dbText(toLevel(up)), set: v.put, done: paint }); };
 /** all that can be done with one drum: how loud it is and where, then mute, solo, its lines and its sound */
 function drumMenu(el, t, pad) {
   const tr = S().tracks[t], name = g.padsOf(tr)[pad], id = g.X.laneKey(t, pad);
@@ -219,7 +219,7 @@ function drumHead(t, pad, small) {
   const hear = h('button', { type: 'button', class: 'sign', 'data-k': `tr${id}.hear`, title: msg('track-hear-drum', { name }), 'aria-label': msg('track-hear-drum', { name }), 'aria-pressed': String(U.t === t && U.pad === pad), 'aria-haspopup': small ? 'menu' : null,
     onclick: e => { const at = e.currentTarget; chooseDrum(t, pad); if (small) drumMenu(document.querySelector(`.surface [data-k="tr${id}.hear"]`) || at, t, pad); } },
     icon(sign, 18), small && h('span', { class: has.length ? 'moved' : null, title: has.length ? msg('track-automation-moving', { name, what: said }) : null }, name));
-  const bar = !small && W.S88Plain.range({ id: 'lv' + id, song: v.path.join('.'), label: name, about: msg('track-volume-of', { name }), max: 100, step: 0.1, def: 100, value: toUp(v.value), color: c, format: up => dbText(toLevel(up)), set: v.put, done: paint });
+  const bar = !small && W.S88Plain.range({ id: 'lv' + id, song: v.path.join('.'), label: name, about: msg('track-volume-of', { name }), max: 100, step: 0.1, def: toUp(v.def), value: toUp(v.value), color: c, format: up => dbText(toLevel(up)), set: v.put, done: paint });
   if (bar) bar.setAttribute('aria-label', msg('track-volume-of', { name }));
   return h('div', { class: 'drumhead' + (U.t === t && U.pad === pad ? ' on' : '') + (quiet ? ' off' : ''), 'data-pad': pad, style: { '--c': c, '--tint': tint(c) },
     oncontextmenu: e => { if (e.defaultPrevented || e.target.closest('.rg')) return; e.preventDefault(); drumMenu(e.currentTarget.querySelector('.sign'), t, pad); } }, hear, bar,
@@ -382,7 +382,8 @@ function partOf(t, k = U.k) {
 }
 /** the clip that is open is one there is, and is the one that is marked */
 function mend() {
-  if (U.tab !== 'notes' || U.shut || U.bus || S().tracks[U.t].mode === 4) return;
+  const tr = S().tracks[U.t];
+  if (U.tab !== 'notes' || U.shut || U.bus || !tr || tr.mode === 4) return;
   const k = partOf(U.t);
   if (k !== U.k) { U.k = k; U.sel = []; }
   if (U.mark?.t === U.t && E.sectionAt(S(), Math.floor(U.mark.at + 1e-6))?.k === k) return;
@@ -412,7 +413,7 @@ function openAt(tab, t) {
 function openBus(id) { Object.assign(U, { bus: id, tab: 'sound', shut: false }); paint(); }
 /** a clip opened: its notes, or its wave. An empty place gets a clip first */
 function openCell(k, t) {
-  if (S().tracks[t].mode === 4) return openAt('sound', t);
+  if (S().tracks[t].mode === 4) return openAt(S().tracks[t].clips?.length?'notes':'sound', t);
   if (g.patAt(k, t) < 0 && !act('cell.newNotes', { k, t })) return;
   chooseCell(k, t);
   openAt('notes', t);
@@ -420,7 +421,7 @@ function openCell(k, t) {
 /** a clip opened, whichever it is */
 function openClip(c) {
   hand.choose(c, c.i == null ? Math.max(c.from, U.mark?.at ?? c.from) : c.from);
-  openAt(c.i == null ? 'notes' : 'sound', c.t);
+  openAt('notes', c.t);
 }
 const again = k => S().sections.filter(y => y.scene === S().sections[k].scene).length > 1;
 /** An empty place pressed: a new clip stands there at once, for that place alone. The list beside it has the track's other clips,
@@ -603,15 +604,17 @@ function paper(cv, from, long, ppb, rh, plain, under) {
   return c;
 }
 function draw(cv, t, from, long, ppb, rh) {
-  const s = S(), tr = s.tracks[t], own = g.marks.has(t), c = paper(cv, from, long, ppb, rh, own), end = from + long, col = color(t), spb = g.perBar(tr);
-  if (own) return; // (each recording draws itself: ui/daw-marks.js)
+  const s = M.txPlayed?.(S()) || S(), tr = s.tracks[t], own = g.marks.has(t), c = paper(cv, from, long, ppb, rh, own), end = from + long, col = color(t), spb = g.perBar(tr);
+  if (!tr || own) return; // (each recording draws itself: ui/daw-marks.js)
   const names = [], alpha = tr.mute ? 0.35 : 1, all = K.clips(s, t), px = ppb / spb;
   all.forEach((q, n) => {
+    const first = q.list[0];
+    if (!first) return;
     // (one clip after itself is one shape, with its name once)
     const plain = l => l && l.list.length === 1 && !l.list[0].phase, meets = (a, b) => plain(a) && plain(b) && a.to === b.from && a.list[0].p === b.list[0].p && a.list[0].k !== b.list[0].k;
-    const isLiveTx = !!(tr.patterns[q.list[0].p]?.transform?.live ||
-      (s.transformLinks?.length && A.transforms.activeLinkFor(s, t, q.list[0].p)));
-    const more = meets(all[n - 1], q), on = meets(q, all[n + 1]), x = q.from * px, w = (q.to - q.from) * px - (on ? 0 : 1), top = 2, high = rh - 5, bar = 16, name = nice(q.list[0].name) + (isLiveTx ? ' [Live]' : '');
+    const isLiveTx = !!(tr.patterns[first.p]?.transform?.live ||
+      (s.transformLinks?.length && A.transforms.activeLinkFor(s, t, first.p)));
+    const more = meets(all[n - 1], q), on = meets(q, all[n + 1]), x = q.from * px, w = (q.to - q.from) * px - (on ? 0 : 1), top = 2, high = rh - 5, bar = 16, name = nice(first.name) + (isLiveTx ? ' \u00b7 ' + msg('tx-title') : '');
     if (more && names.length) names.at(-1).long += w; else names.push({ name, x: x + 6, y: top + bar / 2 + 0.5, long: w });
     if (x > end || x + w < from) return;
     c.save();

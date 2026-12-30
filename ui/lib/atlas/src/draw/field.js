@@ -13,7 +13,7 @@ function field(data, w, h) {
   if (out.length < n) { out = new Float64Array(n); inn = new Float64Array(n); }
   if (line.length < m) { line = new Float64Array(m); cross = new Float64Array(m + 1); from = new Uint16Array(m); }
   for (let i = 0; i < n; ++i) {
-    const a = data[4 * i + 3] / 255;
+    const a = /** @type {number} */ (data[4 * i + 3]) / 255;
     out[i] = a === 1 ? 0 : a === 0 ? FAR : Math.max(0, 0.5 - a) ** 2;
     inn[i] = a === 1 ? FAR : a === 0 ? 0 : Math.max(0, a - 0.5) ** 2;
   }
@@ -23,7 +23,7 @@ function field(data, w, h) {
   }
   const r = new Uint8Array(n);
   for (let i = 0; i < n; ++i) {
-    const d = Math.sqrt(out[i]) - Math.sqrt(inn[i]);
+    const d = Math.sqrt(/** @type {number} */ (out[i])) - Math.sqrt(/** @type {number} */ (inn[i]));
     r[i] = Math.max(0, Math.min(255, Math.round(255 * (0.5 - d / (2 * SPREAD)))));
   }
   return r;
@@ -34,23 +34,23 @@ function along(g, at, step, n) {
   from[0] = 0;
   cross[0] = -FAR;
   cross[1] = FAR;
-  line[0] = g[at];
+  line[0] = /** @type {number} */ (g[at]);
   for (let q = 1, k = 0; q < n; ++q) {
-    line[q] = g[at + q * step];
+    const v = line[q] = /** @type {number} */ (g[at + q * step]);
     let x = 0;
     do {
-      const r = from[k];
-      x = (line[q] - line[r] + q * q - r * r) / (q - r) / 2;
-    } while (x <= cross[k] && --k > -1);
+      const r = /** @type {number} */ (from[k]);
+      x = (v - /** @type {number} */ (line[r]) + q * q - r * r) / (q - r) / 2;
+    } while (x <= /** @type {number} */ (cross[k]) && --k > -1);
     ++k;
     from[k] = q;
     cross[k] = x;
     cross[k + 1] = FAR;
   }
   for (let q = 0, k = 0; q < n; ++q) {
-    while (cross[k + 1] < q) ++k;
-    const r = from[k];
-    g[at + q * step] = line[r] + (q - r) * (q - r);
+    while (/** @type {number} */ (cross[k + 1]) < q) ++k;
+    const r = /** @type {number} */ (from[k]);
+    g[at + q * step] = /** @type {number} */ (line[r]) + (q - r) * (q - r);
   }
 }
 export { field, EM, PAD, SPREAD };

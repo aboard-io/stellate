@@ -1,16 +1,16 @@
-# Le chant des oyseaux
+# The Song of the Birds (Le chant des oyseaux)
 # Clément Janequin (c.1485-1558), 1529
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=796
 # Licence: Public Domain (Mutopia Project). Encoded by Till Rettig, Mutopia-2006/12/01-796.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# LE CHANT DES OYSEAUX: 264 BPM, G DORIAN, 4 tracks, 427 bars
+# THE SONG OF THE BIRDS: 264 BPM, G DORIAN, 4 tracks, 427 bars
 # A long part-song about birds. In the middle the four voices stop singing words and trade bird calls.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "LE CHANT DES OYSEAUX", bpm: 264, key: 7, scale: "DORIAN", id: "score-janequin-oyseaux",
+  name: "THE SONG OF THE BIRDS", bpm: 264, key: 7, scale: "DORIAN", id: "score-janequin-oyseaux",
   mix: {glue: 30, tape: 20}, meter: {"num": 2, den: 2},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

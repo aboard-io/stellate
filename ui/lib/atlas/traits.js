@@ -1,6 +1,6 @@
 // @ts-check
 // What the map can show before it hands a place to its editor (docs/ZUI.md, §5). MIT
-/** @typedef {import('./index').LockTraits} LockTraits */
+/** @typedef {import('./index.js').LockTraits} LockTraits */
 /** @param {number} width @param {number} height @param {LockTraits['scroll']} scroll @param {LockTraits['zoom']} [zoom] @returns {LockTraits} */
 const size = (width, height, scroll, zoom = 'none') => ({ width, height, scroll, zoom });
 // Forms wrap. Only a surface with meaningful coordinates of its own gets a pinch.

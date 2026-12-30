@@ -4,14 +4,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { rolldown } from 'rolldown';
+
+/** What is used of rolldown, which is not among this repository's own packages: it is installed by who makes the bundle
+ * @typedef {{ rolldown(o: { input: string, platform: string, treeshake: { moduleSideEffects: boolean },
+ *   plugins: Array<{ name: string, resolveId(id: string, by?: string): string | { id: string, external: true } | null, load(id: string): string | null }> }):
+ *   Promise<{ generate(o: { format: string, name: string, minify: boolean }): Promise<{ output: [{ code: string }] }> }> }} Rolldown */
+/** @type {string} */
+const rolldownPkg = 'rolldown';
+/** @type {Rolldown} */
+const { rolldown } = await import(rolldownPkg);
 
 const from = process.argv[2];
 if (!from) throw Error('which checkout? node tools/atlas/make_tlo_doc.mjs PATH');
 const T = path.resolve(from), root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const version = JSON.parse(fs.readFileSync(path.join(T, 'package.json'), 'utf8')).version;
+/** @type {{ version: string }} */
+const pkg = JSON.parse(fs.readFileSync(path.join(T, 'package.json'), 'utf8'));
+const { version } = pkg;
 
-/** What the reader's modules import and the reader never uses: other languages, zip files, one kind of chart */
+/** What the reader's modules import and the reader never uses: other languages, zip files, one kind of chart
+ * @type {Record<string, string>} */
 const nothing = {
   '@fluent/bundle': `export class FluentBundle { addResource() { return []; } hasMessage() { return false; } getMessage() { return null; } formatPattern() { return ''; } }
     export class FluentResource {}`,
@@ -33,7 +44,7 @@ const bundle = await rolldown({
     },
     load(id) {
       if (id === ENTRY) return `export { docToHtml } from '${T}/src/apps/write/view.ts'; export { parse } from '${T}/src/doc/index.ts';`;
-      return id.startsWith(STUB) ? nothing[/** @type {'fflate'} */ (id.slice(STUB.length))] : null;
+      return id.startsWith(STUB) ? nothing[id.slice(STUB.length)] ?? null : null;
     },
   }],
 });

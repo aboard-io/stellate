@@ -90,14 +90,14 @@ async function engine() {
   })();
 }
 /** the piece as it is now, to the engine */
-function push() { const r = S.run; if (!r || S.rack || r.timer) return; r.timer = setTimeout(() => { r.timer = 0; if (S.run === r) r.engine.call('setSong', JSON.stringify(built())); }, 50); }
+function push() { const r = S.run; if (!r || S.rack || r.timer) return; r.timer = setTimeout(() => { r.timer = 0; if (S.run === r) r.engine.call('setSong', JSON.stringify(built()), false); }, 50); }
 async function play(on = !(S.run && S.run.playing)) {
   if (S.rack) { root.S88C.exec(on ? 'transport.play' : 'transport.stop', {}); return; } // (the song's own: it plays with it)
   if (!on) { S.ring = performance.now() + 700; if (S.run) { S.run.playing = false; S.run.engine.call('stop'); } buttons(); return; }
   S.mode = S.view === 'notes' || S.view === 'sound' ? 'PATTERN' : 'SONG'; // PLAY plays what is on the screen
   if (S.host && S.host.stopPlayback) S.host.stopPlayback();
   const r = await engine(); if (!r) return;
-  clearTimeout(r.timer); r.timer = 0; await r.engine.call('setSong', JSON.stringify(built()));
+  clearTimeout(r.timer); r.timer = 0; await r.engine.call('setSong', JSON.stringify(built()), false);
   r.engine.call('locate', S.mode === 'SONG' ? S.place : 0); r.engine.call('play'); r.playing = true; say(''); buttons();
 }
 function hush() {

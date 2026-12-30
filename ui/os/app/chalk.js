@@ -80,37 +80,6 @@ function findStrokeNote(s, t, at, n) {
   }
   return -1;
 }
-function rubPatternNotes(s, t, path, wide, high) {
-  const tr = s.tracks[t];
-  if (!tr || tr.mode === 4 || !Cells) return [];
-  const div = M._internal.DIV_STEPS[tr.div ?? 1] || 1, drum = tr.mode === 3;
-  const L = window.S88Lock;
-  const byPat = new Map(), owns = K.visibleInk(s,t);
-  for (const c of Cells.clips(s, t)) {
-    for (const h of Cells.notes(s, t, c, true)) {
-      if (h.quiet || h.note.ink && owns(h.at)) continue;
-      const a0 = (h.at + (h.note.o || 0) / 100) * div;
-      const a1 = a0 + (drum ? 0.5 : (h.note.l || 1) * div);
-      const ny = drum ? M.padOf(tr, h.note.n) * 100 + 50 : (L?.tuned(s, tr, L.follow(s, tr, a0, h.note.n)) ?? h.note.n * 100);
-      const hit = path.some(([px, py]) => px >= a0 - wide && px <= a1 + wide && Math.abs(py - ny) <= Math.max(high, drum ? 45 : 55));
-      if (hit) {
-        const part = (c.list || []).find(q => h.at >= q.from && h.at < q.to) || c.list?.[0];
-        const p = part?.p ?? -1;
-        if (p < 0) continue;
-        if (!byPat.has(p)) byPat.set(p, new Set());
-        byPat.get(p).add(h.note);
-      }
-    }
-  }
-  const ops = [];
-  for (const [p, dead] of byPat) {
-    const pat = tr.patterns[p];
-    const left = pat.notes.filter(q => !dead.has(q));
-    if (left.length !== pat.notes.length) ops.push(O.set(['tracks', t, 'patterns', p, 'notes'], left));
-  }
-  return ops;
-}
-
 // ---------------------------------------------------------------- the chalks of the box: a sound, and how its hand goes
 const BOX = {
   melody: { sound: 'Violin, model', how: 'slide', to: 'key', pull: 80, mode: 0 },
@@ -145,10 +114,10 @@ function erased(t, ink, strokes) {
 
 // ---------------------------------------------------------------- what can be wrong
 const onTrack = (c, a) => { const tr = c.s.tracks[tOf(c, a)]; return !tr ? msg('hand-no-track') : tr.mode === 4 ? msg('chalk-audio') : ''; };
-const strokesOf = (c, a) => inkOf(c.s.tracks[tOf(c, a)]).strokes;
+const strokesOf = (c,a) => K.board(c.s,tOf(c,a)).strokes;
 const some = (c, a) => onTrack(c, a) || (strokesOf(c, a).length ? '' : msg('chalk-none'));
 const picked = (c, a) => some(c, a) || (a.list && !a.list.every(i => Number.isInteger(i) && i >= 0 && i < strokesOf(c, a).length) ? msg('chalk-pick') : '');
-const tooMany = l => { const w = K.wrong(l); return w === 'full' ? msg('chalk-full', { marks: K.MOST, points: K.POINTS }) : w ? msg('chalk-bad') : ''; };
+const tooMany = l => { const w = K.wrong(l.filter(q=>!q.source)); return w === 'full' ? msg('chalk-full', { marks: K.MOST, points: K.POINTS }) : w ? msg('chalk-bad') : ''; };
 const drawError = (c, a) => onTrack(c, a) || (!a.strokes?.length ? msg('chalk-bad') : K.wrong(a.strokes) === 'bad' ? msg('chalk-bad') : tooMany(strokesOf(c, a).concat(a.strokes)));
 const boxError = (c, a) => !BOX[a.kind] ? msg('chalk-no-such') : c.s.tracks.length >= A.maxTracks() ? msg('hand-no-tracks') : !recordOf(BOX[a.kind]) ? msg('chalk-waits') : A.seatError(c.s);
 let whyNot = '';
@@ -180,9 +149,29 @@ const rubError = (c, a) => {
   const tr = c.s.tracks[tOf(c, a)];
   return strokesOf(c, a).length || tr.patterns?.some(p => p.notes?.length) ? '' : msg('chalk-none');
 };
+/** Notes from Arrange are chalk here too. @param {Track | null | undefined} tr */
+const hasNotes = tr => Boolean(tr && tr.mode !== 4 && tr.patterns?.some(p => p.notes?.length));
+/** Clear what the patterns of these tracks still hold after their marks are gone. @param {Song} s @param {number[]} ts @param {Op[]} ops @param {number} [pad] one drum only */
+function clearNotes(s, ts, ops, pad) {
+  if (!ops) return ops;
+  const now = ops.length ? O.applyAll(s, ops) : s, out = ops.slice();
+  for (const t of ts) {
+    const tr = now.tracks[t];
+    if (!tr || tr.mode === 4) continue;
+    tr.patterns.forEach((pat, p) => {
+      const left = pad == null ? [] : pat.notes.filter(q => M.padOf(tr, q.n) !== pad);
+      if (left.length !== pat.notes.length) out.push(O.set(['tracks', t, 'patterns', p, 'notes'], left));
+    });
+  }
+  return out;
+}
 const removeError = (c, a) => {
-  if (a.all) return anyDrawn(c.s) ? '' : msg('chalk-none');
-  if (a.from != null && a.to != null) return some(c, a) || (Number.isFinite(a.from) && Number.isFinite(a.to) && a.to > a.from ? '' : msg('chalk-bad'));
+  if (a.all) return anyDrawn(c.s) || c.s.tracks.some(hasNotes) ? '' : msg('chalk-none');
+  const on = onTrack(c, a); if (on) return on;
+  if (!a.list && a.from == null && hasNotes(c.s.tracks[tOf(c, a)])) {
+    return a.pad == null || (c.s.tracks[tOf(c, a)].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0) ? '' : msg('chalk-bad');
+  }
+  if (a.from != null || a.to != null) return some(c, a) || (Number.isFinite(a.from) && Number.isFinite(a.to) && a.to > a.from ? '' : msg('chalk-bad'));
   if (a.pad != null) return some(c, a) || (c.s.tracks[tOf(c, a)].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0 ? '' : msg('chalk-bad'));
   return picked(c, a);
 };
@@ -195,7 +184,250 @@ const pasteError = (c, a) => {
   return tooMany(strokesOf(c, a).concat(moved));
 };
 
+// Indices name the visible sheet (parked marks first, then grid attacks).
+// Only changed grid notes enter the writer. Never serialize a source handle.
+/** @typedef {{ k?: number; m?: number[]; len?: number; fine?: number; layer?: number; straight?: number; q?: number; sid?: number; lock?: unknown; source?: unknown }} ChalkMark */
+/** @param {Song} s @param {number} t @param {ChalkMark[]} strokes @param {unknown} [lines] @param {ReturnType<typeof K.board>} [b] */
+function edit(s,t,strokes,lines=undefined,b=K.board(s,t)) {
+  const ink=inkOf(s.tracks[t]), before=new Set(b.strokes), after=new Set(strokes);
+  const grid={removed:b.strokes.filter((/** @type {{ source?: unknown }} */ q)=>q.source && !after.has(q)),
+    added:strokes.filter(q=>q.source && !before.has(q))};
+  const marks=strokes.filter(q=>!q.source);
+  if (!b.drawn) marks.unshift(...ink.strokes);
+  const same=marks.length===ink.strokes.length && marks.every((q,i)=>q===ink.strokes[i]);
+  if (same && !grid.removed.length && !grid.added.length) return [];
+  if (tooMany(marks)) { window.S88Host.say(whyNot=tooMany(marks)); return false; }
+  const next=lines?{...ink,strokes:marks,lines}:K.afterErase(ink,marks);
+  const ops=same?[]:[set(t,next)];
+  const r=K.write(O.applyAll(s,ops),t,s,grid);
+  if (r.why) { window.S88Host.say(whyNot=r.why==='full'?msg('chalk-too-many'):r.why); return false; }
+  return ops.concat(r.ops);
+}
+/** @param {Song} s @param {number} t @param {number} i */
+function mono(s,t,i) {
+  const b=K.board(s,t);
+  return s.tracks[t]?.mode!==3 && (b.layers[i]?.mono ?? (inkOf(s.tracks[t]).how==='slide' && !b.bands.has(i)));
+}
+/** @param {Song} s @param {number} t @param {ChalkMark[]} made @param {number} [index] */
+function addMarks(s,t,made,index) {
+  const ink=inkOf(s.tracks[t]), b=K.board(s,t), previous=index != null ? b.strokes[index] : undefined;
+  const layer=previous ? previous.layer||0 : ink.active||0;
+  const P={...K.paper(s,t),how:ink.how}, replace=mono(s,t,layer);
+  let left=b.strokes.slice();
+  const originals=new Set(left);
+  for (const mark of made) {
+    const q={...mark,layer};
+    if (replace && left.length) {
+      const hits=K.read(P,q).notes;
+      if (hits.length) {
+        const a=Math.min(...hits.map((/** @type {{ at: number }} */ z)=>z.at)), end=Math.max(...hits.map((/** @type {{ at: number; len: number }} */ z)=>z.at+z.len));
+        const affected=new Map([...K.visible(s,t,a,end)].map((/** @type {{ q: unknown }} */ r)=>[r.q,r]));
+        left=left.flatMap((/** @type {{ layer?: number }} */ old)=>{
+          if (old===previous || (old.layer||0)!==layer || originals.has(old) && !affected.has(old)) return [old];
+          return K.clearRange([old],a,end,false,[affected.get(old)]);
+        });
+      }
+    }
+    if(previous) left[left.indexOf(previous)]=q;
+    else left.push(q);
+  }
+  return edit(s,t,left);
+}
+/** @param {Song} s @param {CommandArgs} a @returns {Generator<void, Op[] | false, void>} */
+function* rubPlan(s,a) {
+  const targets=a.all?s.tracks.map((_,i)=>i).filter(i=>s.tracks[i]?.mode!==4 && !s.tracks[i]?.chalk?.hide):[a.t];
+  /** @type {Op[]} */
+  const ops=[];
+  let w=s;
+  for (const t of targets) {
+    const tr=w.tracks[t];
+    if (!tr) continue;
+    const drum=tr.mode===3, active=tr.chalk?.active||0;
+    // A private scene for a previous track does not change this track's
+    // attacks. Keep using its original index unless a split rewrote it too.
+    const source=tr===s.tracks[t]?s:w;
+    const b=K.cachedBoard(source,t) || (yield* K.buildBoard(source,t));
+    const off=seen(source,t), replacements=new Map();
+    let lo=Infinity, hi=-Infinity;
+    for (const [x] of a.path) { lo=Math.min(lo,x); hi=Math.max(hi,x); }
+    const candidates=K.visible(source,t,lo-a.wide,hi+a.wide);
+    for (const r of candidates) {
+      if (!a.all && (r.q.layer||0)!==active) continue;
+      const left=K.rub([r.q],a.path,a.wide,a.high,off,{whole:a.whole,drum,all:[r]});
+      if (left[0]!==r.q) replacements.set(r.q,left);
+      yield;
+    }
+    if (!replacements.size) continue;
+    const next=edit(w,t,b.strokes.flatMap((/** @type {unknown} */ q)=>replacements.get(q)||[q]),undefined,b);
+    if (!next) return false;
+    ops.push(...next);
+    w=O.applyAll(w,next);
+    yield;
+  }
+  return ops;
+}
+// SPL and the UI consume the same plan. Interactive edits yield between
+// batches and publish only the complete operation list, in one dispatch.
+const interactive=new WeakSet();
+/** @type {Promise<unknown>} */
+let pending=Promise.resolve();
+/** @param {CommandArgs} a */
+function erase(a) {
+  interactive.add(a);
+  const job=pending.then(()=>C.exec('chalk.rub',a));
+  pending=job.catch(()=>false);
+  return job;
+}
+/** @param {Song} s @param {Generator<void, Op[] | false, void>} plan */
+async function finishRub(s,plan) {
+  do {
+    await new Promise(resolve=>setTimeout(resolve,0));
+    if (s!==M.song) return false;
+    const until=performance.now()+4;
+    do {
+      const step=plan.next();
+      if (step.done) return step.value;
+    } while (performance.now()<until);
+  } while (true);
+}
+/** @param {CommandCtx} c @param {CommandArgs} a */
+const layerError=(c,a)=>{
+  const on=onTrack(c,a);
+  if (on) return on;
+  const n=K.board(c.s,tOf(c,a)).layers.length;
+  return (a.add?n<4096:a.layer==null || a.layer>=0 && a.layer<n)?'':msg('chalk-bad');
+};
+
+// A clip is counted from its own beginning. A track includes the rests
+// before its first clip. Simultaneous voices contribute one attack.
+/** @param {Track} tr */
+const kick=tr=>Math.max(0,tr.kit?.findIndex((/** @type {{ name?: string } | null} */ p)=>/\bkick|bass drum|^bd\b/i.test(p?.name || ''))??0);
+/** @param {Song} s @param {number} t */
+function sources(s,t) {
+  return s.tracks[t]?.mode===4?s.tracks[t]?.clips||[]:Cells.clips(s,t);
+}
+/** @param {Song} s @param {number} t @param {number | null | undefined} clip @returns {BeatGrid | null} */
+function capture(s,t,clip) {
+  const tr=s.tracks[t];
+  if (!tr) return null;
+  const clips=sources(s,t), part=clip==null?null:clips[clip];
+  if (clip!=null && !part) return null;
+  const div=M._internal.DIV_STEPS[tr.div??1] || 1, start=part?.from||0;
+  /** @type {Map<number, number>} */
+  const map=new Map();
+  let period=E.songBars(s)*16;
+  if(tr.mode===4) {
+    // Reuse the recording editor's mapping, including warp and loop passes.
+    for(const c of part?[part]:clips) {
+      if(c.mute) continue;
+      const g=A.sung.geo({s},c);
+      if(part) period=g.steps;
+      if(!g.len) continue;
+      const add=(/** @type {number} */ x)=>map.set(x-(part?c.at:0),100);
+      if(c.hits?.length) {
+        for(const f of c.hits) if(f>=g.from && f<g.from+g.len) {
+          const at=c.rev?g.len-1-(f-g.from):f-g.from;
+          for(let i=0;i<g.loops;i++) add(g.place(i*g.len+at));
+        }
+      } else if(c.sung?.notes?.length) {
+        for(const n of c.sung.notes) for(const [x] of A.sung.spans(c,g,n)) add(x);
+      } else for(let i=0;i<g.loops;i++) add(g.place(i*g.len));
+    }
+  } else {
+    if(part) period=(part.to-start)*div;
+    for(const c of part?[part]:clips) for(const h of Cells.notes(s,t,c)) {
+      if(h.quiet) continue;
+      const at=Math.max(0,(h.at-start+(h.note.o||0)/100)*div);
+      map.set(at,Math.max(map.get(at)||0,h.note.v||100));
+    }
+  }
+  const hits=[...map.keys()].filter(x=>x>=0 && x<period).sort((a,b)=>a-b);
+  if(!hits.length || hits.length>65536 || period<.01 || period>2**27) return null;
+  return {id:'source',name:tr.name+(part?' · '+((clip ?? 0)+1):''),period,hits,weights:hits.map(x=>(map.get(x) ?? 0)/100)};
+}
+/** @param {Song} s @param {CommandArgs} a @param {number} [t] @returns {BeatGrid | null | undefined} */
+function rhythm(s,a,t=a.t) {
+  if(a.id==='current') return s.tracks[t]?.lock?.rhythm;
+  if(a.source!=null) return capture(s,a.source,a.clip);
+  if(a.saved!=null) return s.rhythms?.[a.saved];
+  if(a.hits) {
+    const {hits,period}=a;
+    if(!(period>=.25 && period<=2**27 && hits.length && hits.length<=65536 &&
+      hits.every((/** @type {number} */ x, /** @type {number} */ i)=>Number.isFinite(x)&&x>=0&&x<period&&(!i||x>hits[i-1])))) return null;
+    return {id:'own',hits,period,weights:hits.map(()=>1)};
+  }
+  if(a.id==='hold') return null;
+  return window.S88Rhythm.cycle(a.id,window.S88Piece.metre(s).bar,a.k,a.n,a.turn);
+}
+/** @param {CommandCtx} c @param {CommandArgs} a */
+function rhythmError(c,a) {
+  const fail=onTrack(c,a) || (a.list && picked(c,a));
+  if(fail) return fail;
+  if(a.keep!=null && (!a.keep.trim() || a.keep.length>80 || (c.s.rhythms?.length||0)>=64)) return msg('chalk-bad');
+  if([a.id,a.hits,a.source,a.saved].filter(v=>v!=null).length!==1 ||
+      a.clip!=null && a.source==null) return msg('chalk-bad-rhythm');
+  return rhythm(c.s,a,tOf(c,a)) || a.id==='hold' && !a.keep?'':msg('chalk-bad-rhythm');
+}
+/** @param {CommandCtx} c @param {CommandArgs} a */
+function setRhythm(c,a) {
+  const s=c.s,t=tOf(c,a),tr=s.tracks[t], g=rhythm(s,a,t);
+  if (!tr) return false;
+  const chosen=a.keep && g ? {...g,name:a.keep.trim()} : g;
+  const lock={...window.S88Lock.of(tr),rhythm:chosen};
+  if(g) lock.grid=Math.max(.25,Math.min(16,g.period/g.hits.length));
+  else lock.grid=1;
+  const ops=[O.set(['tracks',t,'lock'],lock)];
+  if(a.keep) ops.push(O.set(['rhythms'],[...s.rhythms||[],chosen]));
+  if(!a.list?.length) return ops;
+  const b=K.board(s,t), selected=new Set(a.list);
+  const next=b.strokes.map((/** @type {ChalkMark} */ q, /** @type {number} */ i)=>{
+    if(!selected.has(i)) return q;
+    // Turn a sustained Arrange note into a playable horizontal mark.
+    if(q.len && tr.mode!==3) {
+      const [x,y,p]=K.points(q)[0];
+      return {...K.stroke(0,[[x,y,p],[x+q.len,y,p]]),straight:1,lock,layer:q.layer||0};
+    }
+    if(q.len || q.source) return {...q,q:lock.time,lock};
+    return {...q,lock,...(g && !q.straight && (q.m?.length ?? 0)>3 && q.k===0?{k:1}:{})};
+  });
+  const changed=edit(O.applyAll(s,ops),t,next,undefined,b);
+  return changed && ops.concat(changed);
+}
+/** @param {CommandCtx} c @param {CommandArgs} a */
+function lineError(c,a) {
+  return onTrack(c,a) || ([a.from,a.to].every(x=>Number.isFinite(x)&&x>=0&&x<=E.songBars(c.s)*16) &&
+    Math.abs(a.from-a.to)>=1/K.FINE && [a.y,a.end??a.y].every(y=>y>=0&&y<=12700) &&
+    (a.v==null || a.v>=1&&a.v<=127) && (a.index==null || strokesOf(c,a)[a.index]?.straight) ? '' : msg('chalk-bad'));
+}
+/** @param {CommandCtx} c @param {CommandArgs} a */
+function drawLine(c,a) {
+  const t=tOf(c,a),tr=c.s.tracks[t],b=K.board(c.s,t),old=b.strokes[a.index];
+  if (!tr) return false;
+  const v=a.v??old?.m[2]??92, drum=tr.mode===3;
+  const y=drum?Math.min(M.padsOf(tr)-1,Math.floor(a.y/100))*100+50:a.y;
+  const end=drum||Math.abs((a.end??y)-y)<45?y:a.end;
+  const pts=[[a.from,y,v],[a.to,end,v]].sort((/** @type {number[]} */ p, /** @type {number[]} */ q)=>(p[0] ?? 0)-(q[0] ?? 0));
+  const mark={...K.stroke(0,pts),straight:1,lock:old?.lock||window.S88Lock.of(tr)};
+  return addMarks(c.s,t,[mark],a.index);
+}
 C.defs('chalk', [
+  { id:'chalk.line', args:{t:'int?',from:'num',to:'num',y:'num',end:'num?',v:'int?',index:'int?'}, writes:WRITES, icon,
+    label:()=>msg('sheet-straight'), tip:()=>msg('chalk-line-tip'), when:(c,a)=>!lineError(c,a), whyNot:lineError,
+    gen:()=>({from:0,to:8,y:6000}),run:drawLine },
+  { id:'chalk.rhythm', args:{t:'int?',id:'str?',k:'int?',n:'int?',turn:'int?',source:'int?',clip:'int?',saved:'int?',hits:'list?',period:'num?',keep:'str?',list:'list?'},
+    writes:[...WRITES,'rhythms'], icon, label:()=>msg('lock-rhythm'), tip:()=>msg('chalk-rhythm-tip'),
+    when:(c,a)=>!rhythmError(c,a), whyNot:rhythmError, gen:()=>({id:'1/4'}),run:setRhythm },
+  { id:'chalk.layer', args:{ t:'int?', layer:'int?', add:'bool?', mono:'bool?', hide:'bool?', mute:'bool?' }, writes:['tracks'], icon,
+    label:()=>msg('chalk-layer'), tip:()=>msg('chalk-layer-tip'), when:(c,a)=>!layerError(c,a), whyNot:layerError,
+    gen:()=>({add:true}),
+    run(c,a) {
+      const t=tOf(c,a), ink=inkOf(c.s.tracks[t]), layers=K.board(c.s,t).layers.slice();
+      const active=a.add?layers.length:a.layer??ink.active??0;
+      const q={...layers[active]};
+      for (const key of ['mono','hide','mute']) if (a[key]!=null) q[key]=+a[key];
+      layers[active]=q;
+      return [set(t,{...ink,active,layers})];
+    } },
   { id: 'chalk.new', args: { kind: 'str', name: 'str?', lock: 'str?' }, writes: ['tracks', 'scenes.*.pats'], icon,
     label: () => msg('chalk-new'), tip: () => msg('chalk-new-tip'), when: (c, a) => !boxError(c, a), whyNot: boxError,
     gen: (c, r) => ({ kind: Object.keys(BOX)[Math.floor(r() * Object.keys(BOX).length)] }),
@@ -204,55 +436,53 @@ C.defs('chalk', [
       let as = a.name || name(a.kind); for (let n = 2; names.has(as); ++n) as = (a.name || name(a.kind)) + ' ' + n;
       const sound = instrument(a.kind);
       const to = q.to && (a.lock ? A.lock.made(c.s, a.lock) : { to: q.to });
-      return E.addTrack(c.s, { name: as.slice(0, 24), mode: q.mode, follow: 'OFF', ...sound, chalk: { how: q.how, hide: 0, strokes: [], put: [], lines: [] }, lock: { to: 'semi', ...to, pull: q.pull ?? 100, grid: 1, time: q.mode === 3 ? 100 : 30 } });
+      return E.addTrack(c.s, { name: as.slice(0, 24), mode: q.mode, follow: 'OFF', ...sound, chalk: { ...(a.kind==='chords'?{layers:[{mono:0}]}:{}), how: q.how, hide: 0, strokes: [], put: [], lines: [] }, lock: { to: 'semi', ...to, pull: q.pull ?? 100, grid: 1, time: q.mode === 3 ? 100 : 30 } });
     } },
   { id: 'chalk.draw', args: { strokes: 'list', t: 'int?' }, writes: WRITES, icon,
     label: () => msg('chalk-draw'), tip: () => msg('chalk-draw-tip'), when: (c, a) => !drawError(c, a), whyNot: drawError,
     gen: (c, r) => ({ strokes: [tick(r)] }),
-    run(c, a) { const t = tOf(c, a), ink = inkOf(c.s.tracks[t]); return withSync(c.s, [t], [set(t, { ...ink, strokes: ink.strokes.concat(a.strokes) })]); } },
+    run(c,a) { return addMarks(c.s,tOf(c,a),a.strokes); } },
   { id: 'chalk.rub', args: { path: 'list', wide: 'num', high: 'num', whole: 'bool?', all: 'bool?', t: 'int?' }, writes: WRITES, icon: 'erase', needs: needsInk,
     label: () => msg('chalk-rub'), tip: () => msg('chalk-rub-tip'),
     when: (c, a) => !rubError(c, a), whyNot: rubError,
     gen: (c, r) => ({ path: [[r() * 32, 5000 + r() * 2000]], wide: 1, high: 200 }),
     run(c, a) {
-      const targets = a.all ? c.s.tracks.map((_, i) => i).filter(i => c.s.tracks[i].mode !== 4 && !K.of(c.s.tracks[i]).hide) : [tOf(c, a)], ops = [], synced = [];
-      for (const t of targets) {
-        const ink = inkOf(c.s.tracks[t]), drum = c.s.tracks[t].mode === 3;
-        if (ink.strokes.length && K.saved(c.s,t)) {
-          const readAll = K.all(c.s, t);
-          const left = K.rub(ink.strokes, a.path, a.wide, a.high, seen(c.s, t), { whole: !!a.whole, drum, all: readAll });
-          if (left.length !== ink.strokes.length || !left.every((q, i) => q === ink.strokes[i])) { ops.push(erased(t,ink,left)); synced.push(t); }
-        }
-        ops.push(...rubPatternNotes(c.s, t, a.path, a.wide, a.high));
-      }
-      return synced.length ? withSync(c.s, synced, ops) : ops;
+      const plan=rubPlan(c.s,{...a,t:tOf(c,a)});
+      if (interactive.has(a)) return finishRub(c.s,plan);
+      let step;
+      do { step=plan.next(); } while (!step.done);
+      return step.value;
     } },
   { id: 'chalk.remove', args: { list: 'list?', from: 'num?', to: 'num?', pad: 'int?', all: 'bool?', t: 'int?' }, writes: WRITES, icon: 'trash', needs: needsInk,
     label: () => msg('chalk-remove'), tip: () => msg('chalk-remove-tip'), when: (c, a) => !removeError(c, a), whyNot: removeError, gen: () => ({}),
     run(c, a) {
       if (a.all) {
         const ts = K.drawn(c.s).filter(t => K.of(c.s.tracks[t]).strokes.length);
-        return withSync(c.s, ts, ts.map(t => erased(t,inkOf(c.s.tracks[t]),[])));
+        const all = c.s.tracks.map((/** @type {Track} */ _, /** @type {number} */ t) => t);
+        return clearNotes(c.s, all, ts.map(t => erased(t,inkOf(c.s.tracks[t]),[])));
       }
       const t = tOf(c, a), tr = c.s.tracks[t], ink = inkOf(tr);
       if (a.from != null && a.to != null) {
-        const left = K.clearRange(ink.strokes, a.from, a.to, tr.mode === 3, K.all(c.s, t));
-        return left.length === ink.strokes.length && left.every((q, i) => q === ink.strokes[i]) ? [] : withSync(c.s, [t], [erased(t,ink,left)]);
+        const b=K.board(c.s,t);
+        const left=b.list.flatMap(r=>b.layers[r.q.layer||0]?.hide?[r.q]:K.clearRange([r.q],a.from,a.to,tr.mode===3,[r]));
+        return edit(c.s,t,left);
       }
       if (a.pad != null) {
         const left = K.clearPad(ink.strokes, a.pad, K.all(c.s, t));
-        return left.length === ink.strokes.length && left.every((q, i) => q === ink.strokes[i]) ? [] : withSync(c.s, [t], [erased(t,ink,left)]);
+        const same = left.length === ink.strokes.length && left.every((q, i) => q === ink.strokes[i]);
+        return clearNotes(c.s, [t], same ? [] : withSync(c.s, [t], [erased(t,ink,left)]), a.pad);
       }
-      return withSync(c.s, [t], [erased(t,ink,a.list ? ink.strokes.filter((_,i) => !a.list.includes(i)) : [])]);
+      if (a.list) { const dead=new Set(a.list); return edit(c.s,t,strokesOf(c,a).filter((_,i)=>!dead.has(i))); }
+      return clearNotes(c.s, [t], ink.strokes.length ? [erased(t,ink,[])] : []);
     } },
   { id: 'chalk.paste', args: { strokes: 'list', at: 'num?', up: 'num?', t: 'int?' }, writes: WRITES, icon: 'copy', needs: needsInk,
     label: () => msg('chalk-paste'), tip: () => msg('chalk-paste-tip'),
     when: (c, a) => !pasteError(c, a), whyNot: pasteError,
     gen: (c, r) => ({ strokes: [tick(r)], at: Math.floor(r() * 32) }),
     run(c, a) {
-      const t = tOf(c, a), ink = inkOf(c.s.tracks[t]), b = K.box(a.strokes), by = a.at != null ? a.at - b.x0 / K.FINE : 0;
+      const t = tOf(c, a), b = K.box(a.strokes), by = a.at != null ? a.at - b.x0 / K.FINE : 0;
       const made = K.change(a.strokes.map(({sid,...q}) => q), { by, up: a.up || 0 });
-      return withSync(c.s, [t], [set(t, { ...ink, strokes: ink.strokes.concat(made) })]);
+      return addMarks(c.s,t,made);
     } },
   { id: 'chalk.change', args: { list: 'list?', by: 'num?', up: 'num?', wide: 'num?', flip: 'bool?', back: 'bool?', copy: 'bool?', t: 'int?' }, writes: WRITES, icon: 'hand', needs: needsInk,
     label: (c, a) => msg(a.copy ? 'chalk-copy' : 'chalk-change'), tip: () => msg('chalk-change-tip'),
@@ -260,52 +490,59 @@ C.defs('chalk', [
     whyNot: (c, a) => picked(c, a) || (a.copy && tooMany(strokesOf(c, a).concat(strokesOf(c, a)))) || msg('hand-bad-value', { low: 0, high: 64 }),
     gen: (c, r) => ({ by: Math.floor(r() * 16), up: Math.floor(r() * 12) * 100, copy: r() < .5 }),
     run(c, a) {
-      const t = tOf(c, a), ink = inkOf(c.s.tracks[t]), list = a.list || ink.strokes.map((_, i) => i), made = K.change(list.map(i => ink.strokes[i]), a);
-      const strokes = a.copy ? ink.strokes.concat(made.map(({sid,...q}) => q))
-        : ink.strokes.map((q,i) => made[list.indexOf(i)] || q);
-      return withSync(c.s,[t],[set(t,{ ...ink,strokes })]);
+      const t=tOf(c,a), old=strokesOf(c,a), list=a.list||old.map((_,i)=>i);
+      const made=K.change(list.map(i=>old[i]),a);
+      if (a.copy) return edit(c.s,t,old.concat(made.map(({sid,...q})=>q)));
+      const next=old.slice();
+      list.forEach((i,j)=>next[i]=made[j]);
+      return edit(c.s,t,next);
     } },
   { id: 'chalk.straighten', args: { value: 'num', list: 'list?', t: 'int?' }, writes: WRITES, icon: 'scale', needs: needsInk,
     label: () => msg('chalk-straighten'), tip: () => msg('chalk-straighten-tip'), when: (c, a) => !picked(c, a) && a.value >= 0 && a.value <= 100, whyNot: (c, a) => picked(c, a) || msg('hand-bad-value', { low: 0, high: 100 }),
     gen: (c, r) => ({ value: Math.floor(r() * 101) }),
-    run(c, a) { const t = tOf(c, a), ink = inkOf(c.s.tracks[t]); return withSync(c.s, [t], [set(t, { ...ink, strokes: ink.strokes.map((q, i) => (a.list && !a.list.includes(i) ? q : { ...q, q: a.value })) })]); } },
+    run(c,a) {
+      const selected=a.list && new Set(a.list);
+      return edit(c.s,tOf(c,a),strokesOf(c,a).map((q,i)=>selected && !selected.has(i)?q:{...q,q:a.value}));
+    } },
   { id: 'chalk.slice', args: { list: 'list?', cut: 'list?', grid: 'num?', triplets: 'bool?', to: 'str?', t: 'int?' }, writes: WRITES, icon: 'noteCut', needs: needsInk,
-    label: () => 'Slice line', tip: () => 'Cut a drawn line into notes on the grid by key and scale',
+    label: () => msg('chalk-slice'), tip: () => msg('chalk-slice-tip'),
     when: (c, a) => !picked(c, a) && (a.grid == null || (Number.isFinite(a.grid) && a.grid > 0 && a.grid <= 16)),
     whyNot: (c, a) => picked(c, a) || msg('chalk-bad'),
     gen: () => ({}),
     run(c, a) {
-      const t = tOf(c, a), ink = inkOf(c.s.tracks[t]), readAll = K.all(c.s, t);
+      const t = tOf(c, a), ink = {...inkOf(c.s.tracks[t]),strokes:strokesOf(c,a)}, readAll = K.board(c.s,t).list;
       const targets = a.cut?.length >= 2
         ? readAll.filter(r => !r.q.sid && K.crosses(r, a.cut)).map(r => r.i)
         : (a.list || ink.strokes.map((_, i) => i));
       if (!targets.length) return [];
+      const selected=new Set(targets);
       const lines = (ink.lines || []).slice();
       const parked = c.s.tracks[t].patterns.flatMap(p => p.chalk?.lines || []);
       let nextId = Math.max(0, ...parked.map(l => l.id), ...lines.map(l => l.id),
-        ...ink.strokes.map(q => q.sid || 0)) + 1;
+        ink.strokes.reduce((id,q)=>Math.max(id,q.sid||0),0)) + 1;
       const out = [];
       let changed = false, error = '', count = 0;
       ink.strokes.forEach((q, i) => {
-        if (!targets.includes(i)) { out.push(q); return; }
+        if (!selected.has(i)) { out.push(q); return; }
         const pieces = K.sliceStroke(c.s, t, q, { grid: a.grid, triplets: !!a.triplets, to: a.to });
         if (pieces?.why) { error = pieces.why; return; }
         if (!pieces || !pieces.length) { out.push(q); return; }
         count += pieces.length;
-        if (count > 256 || lines.length >= 256) { error = 'Slice up to 256 notes at once'; return; }
+        if (count > 256 || lines.length >= 256) { error = msg('chalk-slice-limit'); return; }
         const sid = nextId++;
-        lines.push({ id: sid, orig: O.clone(q) });
-        for (const piece of pieces) out.push({ ...piece, sid });
+        const {source,...orig}=q;
+        lines.push({ id: sid, orig: O.clone(orig) });
+        for (const piece of pieces) out.push({ ...piece, sid,layer:q.layer||0 });
         changed = true;
       });
       if (error) { window.S88Host.say(whyNot = error); return false; }
       if (!changed) return [];
       const over = tooMany(out);
       if (over) { window.S88Host.say(whyNot = over); return false; }
-      return withSync(c.s, [t], [set(t, { ...ink, strokes: out, lines })]);
+      return edit(c.s,t,out,lines);
     } },
   { id: 'chalk.unslice', args: { id: 'int?', list: 'list?', t: 'int?' }, writes: WRITES, icon: 'undo', needs: needsInk,
-    label: () => 'Return to line', tip: () => 'Join sliced notes back into the original drawn line',
+    label: () => msg('chalk-unslice'), tip: () => msg('chalk-unslice-tip'),
     when: (c, a) => !onTrack(c, a) && (inkOf(c.s.tracks[tOf(c, a)]).lines || []).length > 0,
     whyNot: (c, a) => onTrack(c, a) || msg('chalk-none'),
     gen: () => null,
@@ -332,7 +569,7 @@ C.defs('chalk', [
       return withSync(c.s, [t], [set(t, { ...ink, strokes: out, lines: keptLines })]);
     } },
   { id: 'chalk.noteLocal', args: { at:'num', n:'int', t:'int?' }, writes: WRITES, icon:'dup',
-    label: () => 'Make local', tip: () => 'Edit this pass on its own',
+    label: () => msg('chalk-local'), tip: () => msg('chalk-local-tip'),
     when: (c,a) => !onTrack(c,a) && !!findPatternNote(c.s,tOf(c,a),a.at,a.n),
     whyNot: (c,a) => onTrack(c,a) || msg('chalk-none'),
     gen: () => null,
@@ -340,11 +577,11 @@ C.defs('chalk', [
       const t = tOf(c,a), hit = findPatternNote(c.s,t,a.at,a.n);
       const q = Cells.local(c.s,t,hit.part,hit.h.at);
       if (q.ops?.length) return q.ops;
-      window.S88Host.say(whyNot = q.why || 'No room for another pattern');
+      window.S88Host.say(whyNot = q.why || msg('chalk-pattern-full'));
       return false;
     } },
   { id: 'chalk.noteMove', args: { at: 'num', n: 'int', by: 'num?', up: 'int?', len: 'num?', t: 'int?' }, writes: WRITES, icon: 'hand',
-    label: () => 'Move note', tip: () => 'Move or resize a song note directly on the Canvas',
+    label: () => msg('chalk-move-note'), tip: () => msg('chalk-move-note-tip'),
     when: (c, a) => !onTrack(c, a) && (!!findPatternNote(c.s, tOf(c, a), a.at, a.n) || findStrokeNote(c.s, tOf(c, a), a.at, a.n) >= 0),
     whyNot: (c, a) => onTrack(c, a) || msg('chalk-none'),
     gen: () => null,
@@ -357,27 +594,22 @@ C.defs('chalk', [
         const moved = K.change([ink.strokes[si]], { by: a.by || 0, up: (a.up || 0) * 100 })[0];
         return withSync(c.s, [t], [erased(t,ink,ink.strokes.map((q,i) => i === si ? moved : q))]);
       }
-      const { p, pat, idx, div } = hit, orig = pat.notes[idx];
+      const { pat, idx, div } = hit, orig = pat.notes[idx];
       const to = destination(c.s,t,hit,a.by || 0);
       if (!to) {
-        window.S88Host.say(whyNot = 'No different pattern in the next cell');
+        window.S88Host.say(whyNot = msg('chalk-pattern-next'));
         return false;
       }
-      const rawStep = to.step;
-      const newS = Math.max(0, Math.min(to.pat.len - 1, Math.round(rawStep)));
-      const newO = Math.max(-50, Math.min(50, Math.round((rawStep - newS) * 100)));
-      const maxN = tr.mode === 3 ? Math.max(0, M.padsOf(tr) - 1) : 127;
-      const newN = Math.max(0, Math.min(maxN, orig.n + (a.up || 0)));
-      const newL = a.len != null ? Math.max(0.05, Math.min(256, Math.round((a.len / div) * 1000) / 1000)) : orig.l;
-      const moved = { ...orig, s:newS, o:newO, n:newN, l:newL };
-      delete moved.ink;
-      const path = ['tracks',t,'patterns'];
-      if (p === to.p) return [O.set([...path,p,'notes',idx],moved)];
-      return [O.remove([...path,p,'notes'],idx),
-        O.insert([...path,to.p,'notes'],to.pat.notes.length,moved)];
+      const old=strokesOf(c,a), i=old.findIndex(q=>q.source?.step===hit.h.at && q.source.note===orig);
+      if (i<0) return [];
+      const next=old.slice(), q=old[i];
+      const y=Math.max(0,Math.min(tr.mode===3?M.padsOf(tr)*100-50:12700,q.m[1]+100*(a.up||0)));
+      next[i]={...q,...K.exactHit(Math.max(0,a.at+(a.by||0)),y,q.m[2],
+        Math.min(256*div,Math.max(.05,a.len??q.len)),tr.mode===3)};
+      return edit(c.s,t,next);
     } },
   { id: 'chalk.noteRemove', args: { at: 'num', n: 'int', t: 'int?' }, writes: WRITES, icon: 'trash',
-    label: () => 'Remove note', tip: () => 'Remove a song note directly on the Canvas',
+    label: () => msg('chalk-remove-note'), tip: () => msg('chalk-remove-note-tip'),
     when: (c, a) => !onTrack(c, a) && (!!findPatternNote(c.s, tOf(c, a), a.at, a.n) || findStrokeNote(c.s, tOf(c, a), a.at, a.n) >= 0),
     whyNot: (c, a) => onTrack(c, a) || msg('chalk-none'),
     gen: () => null,
@@ -389,8 +621,7 @@ C.defs('chalk', [
         const ink = inkOf(c.s.tracks[t]);
         return withSync(c.s, [t], [erased(t,ink,ink.strokes.filter((_,i) => i !== si))]);
       }
-      const next = hit.pat.notes.filter((_, i) => i !== hit.idx);
-      return [O.set(['tracks', t, 'patterns', hit.p, 'notes'], next)];
+      return edit(c.s,t,strokesOf(c,a).filter(q=>q.source?.step!==hit.h.at || q.source.note!==hit.h.note));
     } },
   { id: 'chalk.set', args: { how: 'str?', hide: 'bool?', t: 'int?' }, writes: WRITES, icon,
     label: () => msg('chalk-set'), tip: () => msg('chalk-set-tip'), when: (c, a) => !onTrack(c, a) && (a.how == null || ['slide', 'keys'].includes(a.how)), whyNot: (c, a) => onTrack(c, a) || msg('chalk-bad'),
@@ -406,5 +637,5 @@ C.defs('chalk', [
     } },
 ]);
 
-Object.assign(A, { chalk: { BOX: Object.keys(BOX), instrument, name, howOf, inkOf, clip: null, why: () => whyNot, ready: () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))) } });
+Object.assign(A, { chalk: { kick, sources, capture, rhythm, erase, mono, BOX: Object.keys(BOX), instrument, name, howOf, inkOf, clip: null, why: () => whyNot, ready: () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))) } });
 })();

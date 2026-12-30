@@ -7,11 +7,146 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { list, named } from '../../ui/lib/command-graph/json.js';
+
+/** @typedef {import('node:sqlite').DatabaseSync} Database */
+/** @typedef {import('node:sqlite').SQLInputValue} SqlValue */
+/** @typedef {import('../../ui/lib/atlas/index.js').Doing} Doing */
+/** @typedef {import('../../ui/lib/atlas/index.js').Note} Note */
+/** @typedef {import('../../ui/lib/atlas/index.js').Person} Person */
+/** @template T @typedef {import('../../ui/lib/atlas/peers.js').Raw<T>} Raw */
+/** @typedef {'owner' | 'editor' | 'guest'} Role */
+/** A person, with what they may do and the hash of their token.
+ * @typedef {{ id: string, name: string, kind: Person['kind'], color: string | undefined, role: Role, tokenHash: string | null,
+ *   explicitName: boolean, last_seen_seq: number, created_at: string }} Member */
+/** @typedef {Pick<Member, 'id' | 'name' | 'kind' | 'role'> & { color?: string | undefined, tokenHash?: string | null,
+ *   explicitName?: boolean, last_seen_seq?: number, created_at?: string }} NewMember */
+/** @typedef {{ id: string, role: Role, hashBuf: Buffer }} TokenEntry */
+/** A thing of the map that something was said of.
+ * @typedef {{ id: string, path: string, name: string, lines: number, last_quote: string | null }} Place */
+/** @typedef {{ id: string, path?: string, name?: string, lines?: number, last_quote?: string | null | undefined }} NewPlace */
+/** @typedef {{ id: string, name: string, place_id: string | null, topic: string, created_at: string }} Room */
+/** What hangs on a place: where it was put, and whether it is settled.
+ * @typedef {{ id: string, place_id: string, moved_from?: string | undefined, quote?: string | undefined, block?: number | undefined,
+ *   offset?: number | undefined, resolved_at?: string | undefined, created_at: string }} Thread */
+/** @typedef {{ place_id?: string, moved_from?: string, quote?: string | null, block?: number, offset?: number,
+ *   resolved_at?: string | null }} ThreadPatch */
+/** Something said, in a room or in a thread.
+ * @typedef {{ id: string, by: string, text: string, created_at: string, room_id?: string, thread_id?: string, parent_id?: string,
+ *   refs?: string[], mentions?: string[], change_ids?: string[], edited_at?: string, deleted_at?: string }} Message */
+/** @typedef {Pick<Message, 'id' | 'by' | 'text' | 'created_at'> & { room_id?: string | null, thread_id?: string | null,
+ *   parent_id?: string | null | undefined, refs?: string[], mentions?: string[], change_ids?: string[] | undefined,
+ *   edited_at?: string | undefined, deleted_at?: string | undefined }} NewMessage */
+/** A message in a list, with where its thread hangs.
+ * @typedef {Message & Partial<Pick<Note, 'on' | 'moved_from' | 'quote' | 'block' | 'offset' | 'resolved_at'>>} ListedMessage */
+/** @typedef {{ room_id?: string | undefined, thread_id?: string | undefined, place_id?: string | undefined,
+ *   includeDeleted?: boolean }} MessageFilter */
+/** @typedef {{ id: string, on: string, change_id: string, by: string, verdict: 'accept' | 'reject' | 'comment', text: string,
+ *   created_at: string }} Review */
+/** A change of a thing that somebody asks for, and what was said to it.
+ * @typedef {{ id: string, on: string, author: string, text: string, hash: string, seq: number, status: string, reviews: Review[],
+ *   created_at: string }} Proposal */
+/** A note as pages are told of it. @typedef {Note & { refs?: string[], edited_at?: string }} ToldNote */
+/** What is left of a message that was deleted. @typedef {{ action: 'delete', id: string, deleted_at: string }} Gone */
+/** What is said with each sort of news.
+ * @typedef {{
+ *   live: import('../../ui/lib/atlas/index.js').LiveEvent,
+ *   changed: { ids: string[] },
+ *   doing: Doing,
+ *   people: { action: 'join' | 'update', person: Person } | { action: 'leave', id: string },
+ *   message: { action: 'add', message: Message, refs: string[], mentions: string[] } | Gone,
+ *   'message.edit': { message: Message, refs: string[], mentions: string[] } | Gone,
+ *   'message.delete': { id: string, deleted_at: string },
+ *   note: { action: 'add' | 'resolve' | 'reopen', note: ToldNote, mentions?: string[], refs?: string[] }
+ *     | { action: 'reanchor', thread: Thread } | Gone,
+ *   proposal: Proposal,
+ *   review: { review: Review, proposal: Proposal, note: ToldNote | null }
+ * }} Told */
+/** Where and when of an event, by which it is found again.
+ * @typedef {{ who?: string | null, kind?: string | null, place_id?: string | null, verb?: string | null, what?: string | null,
+ *   from?: number | undefined, to?: number | undefined, branch?: string | null | undefined, at: number, until?: number | undefined }} EventFacts */
+/** One event, of any sort or of one. @template {keyof Told} [K=keyof Told]
+ * @typedef {{ [P in K]: EventFacts & { type: P, data: Told[P] } }[K]} StoreEvent */
+/** An event as it is given to who missed it: its data as it was kept. @typedef {{ seq: number, type: string, data: unknown, at: number }} MissedEvent */
+/** @typedef {{ seq: number, items: MissedEvent[], more: number, total: number }} Missed */
+/** @typedef {{ message_id: string, sha: string | null }} PeerOpKept */
+/** @typedef {{
+ *   now?: (() => number) | undefined, dataDir?: string | undefined, dbPath?: string | undefined, persist?: boolean | undefined,
+ *   memory?: boolean | undefined, forceNoSqlite?: boolean | undefined, disableFts5?: boolean, targetVersion?: number,
+ *   importLegacy?: boolean, legacyJsonl?: string
+ * }} StoreOptions */
+/** What keeps the live atlas: SQLite, or the memory of this process.
+ * @typedef {{
+ *   kind: 'sqlite' | 'memory',
+ *   fts5: boolean,
+ *   dbPath: string | null,
+ *   answerTransaction<T>(fn: () => T): T,
+ *   userVersion(): number,
+ *   integrityCheck(): string,
+ *   checkpoint(): void,
+ *   getPerson(id: string): Member | null,
+ *   listPeople(): Member[],
+ *   upsertPerson(p: NewMember): Member,
+ *   deletePerson(id: string): void,
+ *   listTokenEntries(): TokenEntry[],
+ *   setLastSeenSeq(personId: string, seq: number): void,
+ *   getLastSeenSeq(personId: string): number,
+ *   upsertPlace(place: string | NewPlace): Place,
+ *   getPlace(id: string): Place | null,
+ *   ensureRoom(room: { id: string, name: string, place_id?: string | null, created_at?: string }): Room,
+ *   getRoom(id: string): Room | null,
+ *   listRooms(): Room[],
+ *   createThread(t: Thread): Thread,
+ *   getThread(id: string): Thread | null,
+ *   listThreads(placeId?: string): Thread[],
+ *   updateThread(id: string, patch: ThreadPatch): Thread | null,
+ *   addMessage(m: NewMessage): Message,
+ *   getMessage(id: string): Message | null,
+ *   editMessage(id: string, patch: { text: string, refs?: string[], mentions?: string[], edited_at: string }): Message | null,
+ *   deleteMessage(id: string, deletedAt: string): Message | null,
+ *   listMessages(filter?: MessageFilter): ListedMessage[],
+ *   searchMessages(query: string, searchOpts?: { limit?: number | undefined }): Message[],
+ *   peerOp(opId: string): PeerOpKept | null,
+ *   addPeerOp(opId: string, messageId: string, sha?: string | null): void,
+ *   appendEvent<K extends keyof Told>(ev: EventFacts & { type: K, data: Told[K] }): number,
+ *   updateDoingEvent(seq: number, doing: Doing): void,
+ *   findRecentDoing(who: string, placeId: string, verb: string, minAt: number): { seq: number, doing: Doing | null } | null,
+ *   listDoing(since?: number | null, limit?: number): Doing[],
+ *   latestSeq(): number,
+ *   getMissedEvents(afterSeq?: number, limit?: number, filterType?: string): Missed,
+ *   countUnread(personId: string): { last_seen_seq: number, seq: number, unread: number },
+ *   nextProposalSeq(placeId: string): number,
+ *   addProposal(p: Omit<Proposal, 'status' | 'reviews'> & Partial<Pick<Proposal, 'status' | 'reviews'>>): Proposal,
+ *   getProposal(id: string): Proposal | null,
+ *   listProposals(placeId?: string): Proposal[],
+ *   addProposalReview(changeId: string, revRow: Review, newStatus?: string | undefined): Proposal | null,
+ *   importJsonlOnce(jsonlPath: string): { imported: number, skipped: boolean },
+ *   close(): void
+ * }} Store */
+
+// The tables' rows, as the columns below have them.
+/** @typedef {{ id: string, name: string, kind: Person['kind'], color: string | null, role: Role, token_hash: string | null,
+ *   explicit_name: number, last_seen_seq: number, created_at: string }} PersonRow */
+/** @typedef {{ id: string, name: string, place_id: string | null, topic?: string, created_at: string }} RoomRow */
+/** @typedef {{ place_id: string, moved_from: string | null, quote: string | null, block: number | null, offset: number | null,
+ *   resolved_at: string | null }} AnchorColumns */
+/** @typedef {AnchorColumns & { id: string, created_at: string }} ThreadRow */
+/** @typedef {{ id: string, room_id: string | null, thread_id: string | null, parent_id: string | null, by: string, text: string,
+ *   refs_json: string | null, mentions_json: string | null, change_ids_json: string | null, created_at: string,
+ *   edited_at: string | null, deleted_at: string | null }} MessageRow */
+/** @typedef {{ id: string, place_id: string, author: string, text: string, hash: string, seq: number, status: string,
+ *   reviews_json: string, created_at: string }} ProposalRow */
+/** @typedef {{ seq: number, type: string, at: number, payload_json: string }} EventRow */
+/** A question whose answers are such rows.
+ * @template {object} R @typedef {{ get(...values: SqlValue[]): R | undefined, all(...values: SqlValue[]): R[] }} Query */
+/** A prepared statement that writes.
+ * @typedef {{ run(...values: SqlValue[]): { changes: number | bigint, lastInsertRowid: number | bigint } }} Write */
 
 const require = createRequire(import.meta.url);
 const MAX_MISSED = 50;
 const MAX_MEM_EVENTS = 4000;
 
+/** @type {typeof import('node:sqlite') | null | undefined} */
 let cachedSqlite = undefined;
 let warnedNoSqlite = false;
 
@@ -21,19 +156,21 @@ function loadNodeSqlite() {
     return cachedSqlite;
   }
   try {
-    cachedSqlite = require('node:sqlite');
+    /** @type {typeof import('node:sqlite')} */
+    const mod = require('node:sqlite');
+    cachedSqlite = mod;
   } catch {
     cachedSqlite = null;
   }
   return cachedSqlite;
 }
 
-/** Escape characters that have special meaning in SQL LIKE patterns. */
+/** Escape characters that have special meaning in SQL LIKE patterns. @param {string} str */
 function escapeLike(str) {
   return String(str).replace(/[\\%_]/g, '\\$&');
 }
 
-/** Build a safe FTS5 literal phrase query so punctuation or SQL syntax cannot error FTS5. */
+/** Build a safe FTS5 literal phrase query so punctuation or SQL syntax cannot error FTS5. @param {string} raw */
 function fts5Query(raw) {
   const clean = String(raw || '').replace(/"/g, '""').trim();
   if (!clean) {
@@ -44,6 +181,8 @@ function fts5Query(raw) {
 
 // ------------------------------------------------------------------ ordered schema migrations
 
+/** @typedef {(db: Database, nowIso: string) => void} Migration */
+/** @type {Migration[]} */
 const MIGRATIONS = [
   // Version 1: core tables for people, places, rooms, threads, messages, events, proposals.
   (db, nowIso) => {
@@ -151,7 +290,7 @@ const MIGRATIONS = [
   // Version 2: room topics, event timestamp index, and FTS5 message search index if available.
   (db) => {
     const cols = db.prepare('PRAGMA table_info(rooms)').all();
-    const hasTopic = cols.some(c => c.name === 'topic');
+    const hasTopic = cols.some(c => c['name'] === 'topic');
     if (!hasTopic) {
       db.exec("ALTER TABLE rooms ADD COLUMN topic TEXT NOT NULL DEFAULT ''");
     }
@@ -189,20 +328,72 @@ const MIGRATIONS = [
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS.length;
 
-function parseJsonSafe(raw, fallback) {
+/** What a column of JSON has in it; null: nothing, or no JSON. @param {string | null} raw @returns {unknown} */
+function parseJsonSafe(raw) {
   if (typeof raw !== 'string' || !raw) {
-    return fallback;
+    return null;
   }
   try {
     return JSON.parse(raw);
   } catch {
-    return fallback;
+    return null;
   }
 }
 
+/** @param {unknown} v @returns {v is string} */
+const isText = v => typeof v === 'string';
+/** @param {unknown} v @returns {v is number} */
+const isNumber = v => typeof v === 'number' && Number.isFinite(v);
+
+/** The texts in such a column. @param {string | null} raw @returns {string[]} */
+function textsOf(raw) {
+  const v = parseJsonSafe(raw);
+  return list(v) ? v.filter(isText) : [];
+}
+
+/** @type {ReadonlySet<unknown>} */
+const VERBS = new Set(['read', 'edit', 'test', 'run', 'wait', 'done', 'failed']);
+/** @param {unknown} v @returns {v is Doing} */
+function isDoing(v) {
+  if (!named(v)) {
+    return false;
+  }
+  /** @type {Raw<Doing>} */
+  const d = v;
+  return isText(d.who) && isText(d.id) && isText(d.what) && VERBS.has(d.verb) && isNumber(d.at)
+    && (d.kind === 'agent' || d.kind === 'person' || d.kind === 'program');
+}
+
+/** A review out of a file, or null. @param {unknown} v @returns {Review | null} */
+function toReview(v) {
+  /** @type {Raw<Review>} */
+  const r = named(v) ? v : {};
+  const { id, on, change_id, by, verdict, text, created_at } = r;
+  return isText(change_id) && (verdict === 'accept' || verdict === 'reject' || verdict === 'comment')
+    ? { id: textOr(id), on: textOr(on), change_id, by: textOr(by), verdict, text: textOr(text), created_at: textOr(created_at) }
+    : null;
+}
+/** @param {unknown} v */
+const textOr = (v, or = '') => isText(v) ? v : or;
+
+/** The reviews in such a column. @param {string} raw @returns {Review[]} */
+function reviewsOf(raw) {
+  const v = parseJsonSafe(raw);
+  return list(v) ? v.map(toReview).filter(r => r !== null) : [];
+}
+
+/** The row that was written just now. @template R @param {R | undefined} row @returns {R} */
+const kept = row => {
+  if (row === undefined) throw new Error('expected written row');
+  return row;
+};
+/** @template R, T @param {R | undefined} row @param {(row: R) => T} make @returns {T | null} */
+const orNull = (row, make) => row ? make(row) : null;
+
 // ------------------------------------------------------------------ SQLite store
 
-/** Create a SQLite-backed store at `dbPath` with WAL, FK, secure_delete, and prepared queries. */
+/** Create a SQLite-backed store at `dbPath` with WAL, FK, secure_delete, and prepared queries.
+ * @param {StoreOptions} [opts] @returns {Store} */
 export function createSqliteStore(opts = {}) {
   const sqlite = loadNodeSqlite();
   if (!sqlite || !sqlite.DatabaseSync) {
@@ -210,7 +401,7 @@ export function createSqliteStore(opts = {}) {
   }
 
   const now = typeof opts.now === 'function' ? opts.now : () => Date.now();
-  const dbPath = opts.dbPath || path.join(opts.dataDir, 'atlas.sqlite');
+  const dbPath = opts.dbPath || path.join(opts.dataDir || '.atlas', 'atlas.sqlite');
   const maxVersion = opts.targetVersion !== undefined
     ? Math.max(1, Math.min(LATEST_SCHEMA_VERSION, opts.targetVersion))
     : LATEST_SCHEMA_VERSION;
@@ -242,7 +433,7 @@ export function createSqliteStore(opts = {}) {
 
   const readVersion = () => {
     const row = db.prepare('PRAGMA user_version').get();
-    return Number(row && row.user_version) || 0;
+    return Number(row && row['user_version']) || 0;
   };
   let version = readVersion();
   const nowIso = new Date(now()).toISOString();
@@ -257,7 +448,9 @@ export function createSqliteStore(opts = {}) {
         break;
       }
       const nextVer = version + 1;
-      MIGRATIONS[nextVer - 1](db, nowIso);
+      const migrate = MIGRATIONS[nextVer - 1];
+      if (!migrate) throw new Error(`Missing migration ${nextVer}`);
+      migrate(db, nowIso);
       db.exec(`PRAGMA user_version = ${nextVer}`);
       db.exec('COMMIT');
       version = nextVer;
@@ -283,6 +476,56 @@ export function createSqliteStore(opts = {}) {
   }
 
   // Prepared statements kept on the connection for low-latency writes and reads.
+  /** @type {{
+   *   getMeta: Query<{ value: string }>,
+   *   setMeta: Write,
+   *   getPerson: Query<PersonRow>,
+   *   listPeople: Query<PersonRow>,
+   *   upsertPerson: Write,
+   *   deletePerson: Write,
+   *   listTokens: Query<{ id: string, role: Role, token_hash: string }>,
+   *   setLastSeen: Write,
+   *   getPlace: Query<Place>,
+   *   upsertPlace: Write,
+   *   getRoom: Query<RoomRow>,
+   *   listRooms: Query<RoomRow>,
+   *   upsertRoom: Write,
+   *   getThread: Query<ThreadRow>,
+   *   listThreads: Query<ThreadRow>,
+   *   listThreadsByPlace: Query<ThreadRow>,
+   *   insertThread: Write,
+   *   updateThreadAnchor: Write,
+   *   getMsg: Query<MessageRow>,
+   *   insertMsg: Write,
+   *   editMsg: Write,
+   *   deleteMsg: Write,
+   *   scrubEvents: Write,
+   *   listMsgByRoom: Query<MessageRow>,
+   *   listMsgByThread: Query<MessageRow>,
+   *   listAllThreadMsgs: Query<MessageRow & AnchorColumns>,
+   *   listPlaceThreadMsgs: Query<MessageRow & AnchorColumns>,
+   *   searchLike: Query<MessageRow>,
+   *   insertEvent: Write,
+   *   updateEvent: Write,
+   *   prune: Write,
+   *   maxSeq: Query<{ s: number }>,
+   *   getPeerOp: Query<PeerOpKept> | null,
+   *   addPeerOp: Write | null,
+   *   missedAll: Query<EventRow>,
+   *   missedType: Query<EventRow>,
+   *   countAfterAll: Query<{ n: number }>,
+   *   countAfterType: Query<{ n: number }>,
+   *   countUnread: Query<{ n: number }>,
+   *   listDoing: Query<Pick<EventRow, 'payload_json'>>,
+   *   listDoingSince: Query<Pick<EventRow, 'payload_json'>>,
+   *   findRecentDoing: Query<Pick<EventRow, 'seq' | 'payload_json'>>,
+   *   insertProp: Write,
+   *   getProp: Query<ProposalRow>,
+   *   listProps: Query<ProposalRow>,
+   *   listPropsByPlace: Query<ProposalRow>,
+   *   maxPropSeq: Query<{ s: number }>,
+   *   updatePropReview: Write,
+   * }} */
   const st = {
     getMeta: db.prepare('SELECT value FROM store_meta WHERE key = ?'),
     setMeta: db.prepare(
@@ -462,6 +705,7 @@ export function createSqliteStore(opts = {}) {
   st.prune.run(Date.now() - 30 * 86400000);
 
 
+  /** @type {{ insert: Write, remove: Write, search: Query<MessageRow> } | null} */
   const fts = hasFts5 ? {
     insert: db.prepare('INSERT INTO messages_fts (msg_id, body) VALUES (?, ?)'),
     remove: db.prepare('DELETE FROM messages_fts WHERE msg_id = ?'),
@@ -476,6 +720,7 @@ export function createSqliteStore(opts = {}) {
 
   let txDepth = 0;
 
+  /** @template T @param {() => T} fn @returns {T} */
   function runTx(fn) {
     if (txDepth > 0) {
       ++txDepth;
@@ -503,10 +748,8 @@ export function createSqliteStore(opts = {}) {
     }
   }
 
+  /** @param {PersonRow} r @returns {Member} */
   function rowToPerson(r) {
-    if (!r) {
-      return null;
-    }
     return {
       id: r.id,
       name: r.name,
@@ -520,10 +763,8 @@ export function createSqliteStore(opts = {}) {
     };
   }
 
+  /** @param {RoomRow} r @returns {Room} */
   function rowToRoom(r) {
-    if (!r) {
-      return null;
-    }
     return {
       id: r.id,
       name: r.name,
@@ -533,10 +774,8 @@ export function createSqliteStore(opts = {}) {
     };
   }
 
+  /** @param {ThreadRow} r @returns {Thread} */
   function rowToThread(r) {
-    if (!r) {
-      return null;
-    }
     return {
       id: r.id,
       place_id: r.place_id,
@@ -549,11 +788,9 @@ export function createSqliteStore(opts = {}) {
     };
   }
 
+  /** @param {MessageRow} r @returns {Message} */
   function rowToMessage(r) {
-    if (!r) {
-      return null;
-    }
-    const out = {
+    /** @type {Message} */ const out = {
       id: r.id,
       by: r.by,
       text: r.text,
@@ -568,16 +805,16 @@ export function createSqliteStore(opts = {}) {
     if (r.parent_id) {
       out.parent_id = r.parent_id;
     }
-    const refs = parseJsonSafe(r.refs_json, null);
-    if (refs && refs.length) {
+    const refs = textsOf(r.refs_json);
+    if (refs.length) {
       out.refs = refs;
     }
-    const mentions = parseJsonSafe(r.mentions_json, null);
-    if (mentions && mentions.length) {
+    const mentions = textsOf(r.mentions_json);
+    if (mentions.length) {
       out.mentions = mentions;
     }
-    const cids = parseJsonSafe(r.change_ids_json, null);
-    if (cids && cids.length) {
+    const cids = textsOf(r.change_ids_json);
+    if (cids.length) {
       out.change_ids = cids;
     }
     if (r.edited_at) {
@@ -589,10 +826,8 @@ export function createSqliteStore(opts = {}) {
     return out;
   }
 
+  /** @param {ProposalRow} r @returns {Proposal} */
   function rowToProposal(r) {
-    if (!r) {
-      return null;
-    }
     return {
       id: r.id,
       on: r.place_id,
@@ -601,22 +836,26 @@ export function createSqliteStore(opts = {}) {
       hash: r.hash,
       seq: Number(r.seq),
       status: r.status,
-      reviews: parseJsonSafe(r.reviews_json, []),
+      reviews: reviewsOf(r.reviews_json),
       created_at: r.created_at,
     };
   }
 
+  /** @param {string | NewPlace} place */
   function ensurePlaceRow(place) {
-    const id = typeof place === 'string' ? place : place.id;
-    const pPath = typeof place === 'object' && place.path ? place.path : '';
-    const pName = typeof place === 'object' && place.name ? place.name : id;
-    const pLines = typeof place === 'object' && Number.isFinite(place.lines) ? place.lines : 0;
-    const pQuote = typeof place === 'object' && place.last_quote != null ? place.last_quote : null;
+    /** @type {NewPlace} */
+    const p = typeof place === 'string' ? { id: place } : place;
+    const id = p.id;
+    const pPath = p.path || '';
+    const pName = p.name || id;
+    const pLines = isNumber(p.lines) ? p.lines : 0;
+    const pQuote = p.last_quote ?? null;
     st.upsertPlace.run(id, pPath, pName, pLines, pQuote);
   }
 
   let closed = false;
 
+  /** @type {Store} */
   const api = {
     kind: 'sqlite',
     answerTransaction: runTx,
@@ -625,12 +864,12 @@ export function createSqliteStore(opts = {}) {
 
     userVersion() {
       const r = db.prepare('PRAGMA user_version').get();
-      return Number(r && r.user_version) || 0;
+      return Number(r && r['user_version']) || 0;
     },
 
     integrityCheck() {
       const r = db.prepare('PRAGMA integrity_check').get();
-      return r ? String(r.integrity_check) : 'error';
+      return r ? String(r['integrity_check']) : 'error';
     },
 
     checkpoint() {
@@ -646,7 +885,7 @@ export function createSqliteStore(opts = {}) {
 
     // --- people ---
     getPerson(id) {
-      return rowToPerson(st.getPerson.get(id));
+      return orNull(st.getPerson.get(id), rowToPerson);
     },
 
     listPeople() {
@@ -655,7 +894,7 @@ export function createSqliteStore(opts = {}) {
 
     upsertPerson(p) {
       const created = p.created_at || new Date(now()).toISOString();
-      const lastSeen = Number.isFinite(p.last_seen_seq) ? p.last_seen_seq : 0;
+      const lastSeen = isNumber(p.last_seen_seq) ? p.last_seen_seq : 0;
       st.upsertPerson.run(
         p.id,
         p.name,
@@ -667,7 +906,7 @@ export function createSqliteStore(opts = {}) {
         lastSeen,
         created
       );
-      return api.getPerson(p.id);
+      return rowToPerson(kept(st.getPerson.get(p.id)));
     },
 
     deletePerson(id) {
@@ -696,7 +935,7 @@ export function createSqliteStore(opts = {}) {
     upsertPlace(place) {
       ensurePlaceRow(place);
       const id = typeof place === 'string' ? place : place.id;
-      return st.getPlace.get(id) || null;
+      return kept(st.getPlace.get(id));
     },
 
     getPlace(id) {
@@ -711,12 +950,12 @@ export function createSqliteStore(opts = {}) {
         }
         const created = room.created_at || new Date(now()).toISOString();
         st.upsertRoom.run(room.id, room.name, room.place_id || null, created);
-        return rowToRoom(st.getRoom.get(room.id));
+        return rowToRoom(kept(st.getRoom.get(room.id)));
       });
     },
 
     getRoom(id) {
-      return rowToRoom(st.getRoom.get(id));
+      return orNull(st.getRoom.get(id), rowToRoom);
     },
 
     listRooms() {
@@ -737,12 +976,12 @@ export function createSqliteStore(opts = {}) {
           t.resolved_at || null,
           t.created_at
         );
-        return rowToThread(st.getThread.get(t.id));
+        return rowToThread(kept(st.getThread.get(t.id)));
       });
     },
 
     getThread(id) {
-      return rowToThread(st.getThread.get(id));
+      return orNull(st.getThread.get(id), rowToThread);
     },
 
     listThreads(placeId) {
@@ -775,7 +1014,7 @@ export function createSqliteStore(opts = {}) {
           resolved || null,
           id
         );
-        return rowToThread(st.getThread.get(id));
+        return orNull(st.getThread.get(id), rowToThread);
       });
     },
 
@@ -804,12 +1043,12 @@ export function createSqliteStore(opts = {}) {
         if (fts && !m.deleted_at && m.text) {
           fts.insert.run(m.id, m.text);
         }
-        return rowToMessage(st.getMsg.get(m.id));
+        return rowToMessage(kept(st.getMsg.get(m.id)));
       });
     },
 
     getMessage(id) {
-      return rowToMessage(st.getMsg.get(id));
+      return orNull(st.getMsg.get(id), rowToMessage);
     },
 
     editMessage(id, patch) {
@@ -825,7 +1064,7 @@ export function createSqliteStore(opts = {}) {
             fts.insert.run(id, patch.text);
           }
         }
-        return rowToMessage(st.getMsg.get(id));
+        return orNull(st.getMsg.get(id), rowToMessage);
       });
     },
 
@@ -843,7 +1082,7 @@ export function createSqliteStore(opts = {}) {
         const tombstone = JSON.stringify({ action: 'delete', id, deleted_at: deletedAt });
         const needle = `%"id":"${escapeLike(id)}"%`;
         st.scrubEvents.run(tombstone, needle);
-        return rowToMessage(st.getMsg.get(id));
+        return orNull(st.getMsg.get(id), rowToMessage);
       });
       // Checkpoint WAL so secure_delete zeroes are flushed into the main file too.
       api.checkpoint();
@@ -852,6 +1091,7 @@ export function createSqliteStore(opts = {}) {
 
     listMessages(filter = {}) {
       const inc = !!filter.includeDeleted;
+      /** @type {(MessageRow & Partial<AnchorColumns>)[]} */
       let rows;
       if (filter.room_id) {
         rows = st.listMsgByRoom.all(filter.room_id);
@@ -862,11 +1102,13 @@ export function createSqliteStore(opts = {}) {
       } else {
         rows = st.listAllThreadMsgs.all();
       }
+      /** @type {ListedMessage[]} */
       const out = [];
       for (const r of rows) {
         if (!inc && r.deleted_at) {
           continue;
         }
+        /** @type {ListedMessage} */
         const m = rowToMessage(r);
         if (r.place_id) {
           m.on = r.place_id;
@@ -897,7 +1139,8 @@ export function createSqliteStore(opts = {}) {
         return [];
       }
       const limit = Math.max(1, Math.min(100, Number(searchOpts.limit) || 50));
-      let rows = [];
+      /** @type {MessageRow[]} */
+      let rows;
       if (fts) {
         const expr = fts5Query(q);
         try {
@@ -960,10 +1203,8 @@ export function createSqliteStore(opts = {}) {
       if (!r) {
         return null;
       }
-      return {
-        seq: Number(r.seq),
-        doing: parseJsonSafe(r.payload_json, null),
-      };
+      const doing = parseJsonSafe(r.payload_json);
+      return { seq: Number(r.seq), doing: isDoing(doing) ? doing : null };
     },
 
     listDoing(since, limit = 2000) {
@@ -971,10 +1212,11 @@ export function createSqliteStore(opts = {}) {
       const rows = since !== undefined && since !== null && Number.isFinite(Number(since))
         ? st.listDoingSince.all(Number(since), cap)
         : st.listDoing.all(cap);
+      /** @type {Doing[]} */
       const out = [];
       for (const r of rows) {
-        const d = parseJsonSafe(r.payload_json, null);
-        if (d) {
+        const d = parseJsonSafe(r.payload_json);
+        if (isDoing(d)) {
           out.push(d);
         }
       }
@@ -1004,7 +1246,7 @@ export function createSqliteStore(opts = {}) {
       const items = rows.map(r => ({
         seq: Number(r.seq),
         type: r.type,
-        data: parseJsonSafe(r.payload_json, {}),
+        data: parseJsonSafe(r.payload_json) ?? {},
         at: Number(r.at),
       }));
       const more = Math.max(0, total - items.length);
@@ -1041,12 +1283,12 @@ export function createSqliteStore(opts = {}) {
           JSON.stringify(p.reviews || []),
           p.created_at
         );
-        return rowToProposal(st.getProp.get(p.id));
+        return rowToProposal(kept(st.getProp.get(p.id)));
       });
     },
 
     getProposal(id) {
-      return rowToProposal(st.getProp.get(id));
+      return orNull(st.getProp.get(id), rowToProposal);
     },
 
     listProposals(placeId) {
@@ -1060,11 +1302,11 @@ export function createSqliteStore(opts = {}) {
         if (!cur) {
           return null;
         }
-        const revs = parseJsonSafe(cur.reviews_json, []);
+        const revs = reviewsOf(cur.reviews_json);
         revs.push(revRow);
         const status = newStatus || cur.status;
         st.updatePropReview.run(status, JSON.stringify(revs), changeId);
-        return rowToProposal(st.getProp.get(changeId));
+        return orNull(st.getProp.get(changeId), rowToProposal);
       });
     },
 
@@ -1077,6 +1319,7 @@ export function createSqliteStore(opts = {}) {
       if (!jsonlPath || !fs.existsSync(jsonlPath)) {
         return { imported: 0, skipped: false };
       }
+      /** @type {string} */
       let raw;
       try {
         raw = fs.readFileSync(jsonlPath, 'utf8');
@@ -1089,13 +1332,8 @@ export function createSqliteStore(opts = {}) {
           if (!line) {
             continue;
           }
-          let rec;
-          try {
-            rec = JSON.parse(line);
-          } catch {
-            continue;
-          }
-          if (!rec || typeof rec !== 'object' || rec.t === 'presence') {
+          const rec = parseJsonSafe(line);
+          if (!named(rec) || rec['t'] === 'presence') {
             continue;
           }
           importRecordIntoStore(api, rec);
@@ -1122,16 +1360,31 @@ export function createSqliteStore(opts = {}) {
   return api;
 }
 
-/** Shared importer used by both SQLite and in-memory stores for legacy live.jsonl replay. */
+/** Shared importer used by both SQLite and in-memory stores for legacy live.jsonl replay. What a line does not say of itself is
+ * left empty, and a line that does not say what it is of is passed over.
+ * @param {Store} store @param {Raw<{ t: string, id: string, person: Member, tokenHash: string, doing: Doing, note: Note, patch: Note,
+ *   proposal: Proposal, review: Review }>} rec */
 function importRecordIntoStore(store, rec) {
-  if (rec.t === 'person' && rec.person && rec.person.id) {
-    store.upsertPerson({
-      ...rec.person,
-      tokenHash: rec.tokenHash || null,
-    });
-  } else if (rec.t === 'revoke' && rec.id) {
-    store.deletePerson(rec.id);
-  } else if (rec.t === 'doing' && rec.doing) {
+  const id = textOr(rec.id);
+  if (rec.t === 'person' && named(rec.person)) {
+    /** @type {Raw<Member>} */
+    const p = rec.person;
+    if (isText(p.id) && p.id) {
+      store.upsertPerson({
+        id: p.id,
+        name: textOr(p.name, p.id),
+        kind: p.kind === 'agent' ? 'agent' : 'person',
+        color: textOr(p.color) || undefined,
+        role: p.role === 'owner' || p.role === 'editor' ? p.role : 'guest',
+        explicitName: !!p.explicitName,
+        last_seen_seq: Number(p.last_seen_seq) || 0,
+        created_at: textOr(p.created_at),
+        tokenHash: textOr(rec.tokenHash) || null,
+      });
+    }
+  } else if (rec.t === 'revoke' && id) {
+    store.deletePerson(id);
+  } else if (rec.t === 'doing' && isDoing(rec.doing)) {
     const d = rec.doing;
     store.appendEvent({
       type: 'doing',
@@ -1147,84 +1400,134 @@ function importRecordIntoStore(store, rec) {
       until: d.until,
       data: d,
     });
-  } else if (rec.t === 'note' && rec.note && rec.note.id) {
+  } else if (rec.t === 'note' && named(rec.note)) {
+    /** @type {Raw<Note>} */
     const n = rec.note;
-    const tid = n.thread_id || n.id;
+    const nid = textOr(n.id);
+    const on = textOr(n.on);
+    if (!nid || !on) {
+      return;
+    }
+    const tid = textOr(n.thread_id) || nid;
+    const created = textOr(n.created_at);
     if (!store.getThread(tid)) {
       store.createThread({
         id: tid,
-        place_id: n.on,
-        moved_from: n.moved_from,
-        quote: n.quote,
-        block: n.block,
-        offset: n.offset,
-        resolved_at: n.resolved_at,
-        created_at: n.created_at,
+        place_id: on,
+        moved_from: textOr(n.moved_from) || undefined,
+        quote: isText(n.quote) ? n.quote : undefined,
+        block: isNumber(n.block) ? n.block : undefined,
+        offset: isNumber(n.offset) ? n.offset : undefined,
+        resolved_at: textOr(n.resolved_at) || undefined,
+        created_at: created,
       });
     }
-    if (!store.getMessage(n.id)) {
+    if (!store.getMessage(nid)) {
       store.addMessage({
-        id: n.id,
+        id: nid,
         thread_id: tid,
-        parent_id: n.parent_id,
-        by: n.by,
-        text: n.text || '',
-        change_ids: n.change_ids,
-        created_at: n.created_at,
-        deleted_at: n.deleted_at,
+        parent_id: textOr(n.parent_id) || undefined,
+        by: textOr(n.by),
+        text: textOr(n.text),
+        change_ids: list(n.change_ids) ? n.change_ids.filter(isText) : undefined,
+        created_at: created,
+        deleted_at: textOr(n.deleted_at) || undefined,
       });
     }
-  } else if (rec.t === 'note.patch' && rec.id && rec.patch) {
+  } else if (rec.t === 'note.patch' && id && named(rec.patch)) {
+    /** @type {Raw<Note>} */
     const p = rec.patch;
-    if (p.deleted_at) {
-      store.deleteMessage(rec.id, p.deleted_at);
+    if (isText(p.deleted_at) && p.deleted_at) {
+      store.deleteMessage(id, p.deleted_at);
     } else {
-      const msg = store.getMessage(rec.id);
-      const tid = msg && msg.thread_id ? msg.thread_id : rec.id;
+      const msg = store.getMessage(id);
+      const tid = msg && msg.thread_id ? msg.thread_id : id;
+      /** @type {ThreadPatch} */
       const tPatch = {};
       if ('resolved_at' in p) {
-        tPatch.resolved_at = p.resolved_at;
+        tPatch.resolved_at = textOr(p.resolved_at) || null;
       }
-      if (p.on) {
+      if (isText(p.on) && p.on) {
         tPatch.place_id = p.on;
       }
-      if (p.moved_from) {
+      if (isText(p.moved_from) && p.moved_from) {
         tPatch.moved_from = p.moved_from;
       }
-      if (p.block !== undefined) {
+      if (isNumber(p.block)) {
         tPatch.block = p.block;
       }
-      if (p.offset !== undefined) {
+      if (isNumber(p.offset)) {
         tPatch.offset = p.offset;
       }
       if (Object.keys(tPatch).length) {
         store.updateThread(tid, tPatch);
       }
     }
-  } else if (rec.t === 'proposal' && rec.proposal && rec.proposal.id) {
-    if (!store.getProposal(rec.proposal.id)) {
-      store.addProposal(rec.proposal);
+  } else if (rec.t === 'proposal' && named(rec.proposal)) {
+    /** @type {Raw<Proposal>} */
+    const p = rec.proposal;
+    const pid = textOr(p.id);
+    const on = textOr(p.on);
+    if (pid && on && !store.getProposal(pid)) {
+      store.addProposal({
+        id: pid,
+        on,
+        author: textOr(p.author),
+        text: textOr(p.text),
+        hash: textOr(p.hash),
+        seq: Number(p.seq) || 0,
+        status: textOr(p.status) || 'pending',
+        reviews: list(p.reviews) ? p.reviews.map(toReview).filter(r => r !== null) : [],
+        created_at: textOr(p.created_at),
+      });
     }
-  } else if (rec.t === 'review' && rec.review && rec.review.change_id) {
-    const v = rec.review.verdict;
-    const status = v === 'accept' ? 'accepted' : v === 'reject' ? 'rejected' : undefined;
-    store.addProposalReview(rec.review.change_id, rec.review, status);
+  } else if (rec.t === 'review') {
+    const r = toReview(rec.review);
+    if (r) {
+      const status = r.verdict === 'accept' ? 'accepted' : r.verdict === 'reject' ? 'rejected' : undefined;
+      store.addProposalReview(r.change_id, r, status);
+    }
   }
+}
+
+/** A message as it is kept: without what is not there. @param {NewMessage} m @returns {Message} */
+function toMessage({ id, by, text, created_at, room_id, thread_id, parent_id, refs, mentions, change_ids, edited_at, deleted_at }) {
+  return {
+    id, by, text, created_at,
+    ...(room_id ? { room_id } : {}),
+    ...(thread_id ? { thread_id } : {}),
+    ...(parent_id ? { parent_id } : {}),
+    ...(refs?.length ? { refs } : {}),
+    ...(mentions?.length ? { mentions } : {}),
+    ...(change_ids?.length ? { change_ids } : {}),
+    ...(edited_at ? { edited_at } : {}),
+    ...(deleted_at ? { deleted_at } : {}),
+  };
 }
 
 // ------------------------------------------------------------------ in-memory twin
 
-/** Pure JS in-memory store with the exact same interface as createSqliteStore. */
+/** The way to have a table as it is now. @template R @param {Map<string, R>} table */
+function putBack(table) {
+  const saved = structuredClone(table);
+  return () => {
+    table.clear();
+    for (const [id, row] of saved) table.set(id, row);
+  };
+}
+
+/** Pure JS in-memory store with the exact same interface as createSqliteStore.
+ * @param {StoreOptions} [opts] @returns {Store} */
 export function createMemoryStore(opts = {}) {
   const now = typeof opts.now === 'function' ? opts.now : () => Date.now();
-  const people = new Map();
-  const places = new Map();
-  const rooms = new Map();
-  const threads = new Map();
-  const messages = new Map();
-  const proposals = new Map();
-  const peerOps = new Map();
-  const events = [];
+  /** @type {Map<string, Member>} */ const people = new Map();
+  /** @type {Map<string, Place>} */ const places = new Map();
+  /** @type {Map<string, Room>} */ const rooms = new Map();
+  /** @type {Map<string, Thread>} */ const threads = new Map();
+  /** @type {Map<string, Message>} */ const messages = new Map();
+  /** @type {Map<string, Proposal>} */ const proposals = new Map();
+  /** @type {Map<string, PeerOpKept>} */ const peerOps = new Map();
+  /** @type {(EventFacts & { seq: number, type: keyof Told, data: unknown })[]} */ const events = [];
   let seq = 0;
   let importedFlag = false;
 
@@ -1236,21 +1539,18 @@ export function createMemoryStore(opts = {}) {
     created_at: new Date(now()).toISOString(),
   });
 
+  /** @type {Store} */
   const api = {
     kind: 'memory',
     // Replies append events and may update the author, place and thread in place.
     answerTransaction(fn) {
-      const tables = [people, places, threads, messages, proposals];
-      const saved = structuredClone(tables);
+      const back = [putBack(people), putBack(places), putBack(threads), putBack(messages), putBack(proposals)];
       const count = events.length;
       const start = seq;
       try {
         return fn();
       } catch (error) {
-        tables.forEach((table, i) => {
-          table.clear();
-          for (const [id, row] of saved[i]) table.set(id, row);
-        });
+        for (const undo of back) undo();
         events.length = count;
         seq = start;
         throw error;
@@ -1300,6 +1600,7 @@ export function createMemoryStore(opts = {}) {
     },
 
     listTokenEntries() {
+      /** @type {TokenEntry[]} */
       const out = [];
       for (const p of people.values()) {
         if (p.tokenHash) {
@@ -1323,6 +1624,7 @@ export function createMemoryStore(opts = {}) {
 
     upsertPlace(place) {
       const id = typeof place === 'string' ? place : place.id;
+      /** @type {Place} */
       const prev = places.get(id) || { id, path: '', name: id, lines: 0, last_quote: null };
       if (typeof place === 'object') {
         if (place.path) {
@@ -1331,7 +1633,7 @@ export function createMemoryStore(opts = {}) {
         if (place.name) {
           prev.name = place.name;
         }
-        if (place.lines > 0) {
+        if (place.lines !== undefined && place.lines > 0) {
           prev.lines = place.lines;
         }
         if (place.last_quote != null) {
@@ -1351,16 +1653,18 @@ export function createMemoryStore(opts = {}) {
       if (room.place_id) {
         api.upsertPlace({ id: room.place_id, name: room.name || room.place_id });
       }
-      if (!rooms.has(room.id)) {
-        rooms.set(room.id, {
+      let rec = rooms.get(room.id);
+      if (!rec) {
+        rec = {
           id: room.id,
           name: room.name,
           place_id: room.place_id || null,
           topic: '',
           created_at: room.created_at || new Date(now()).toISOString(),
-        });
+        };
+        rooms.set(room.id, rec);
       }
-      return { ...rooms.get(room.id) };
+      return { ...rec };
     },
 
     getRoom(id) {
@@ -1385,6 +1689,7 @@ export function createMemoryStore(opts = {}) {
     },
 
     listThreads(placeId) {
+      /** @type {Thread[]} */
       const out = [];
       for (const t of threads.values()) {
         if (!placeId || t.place_id === placeId) {
@@ -1407,7 +1712,7 @@ export function createMemoryStore(opts = {}) {
         cur.moved_from = patch.moved_from;
       }
       if (patch.quote !== undefined) {
-        cur.quote = patch.quote;
+        cur.quote = patch.quote ?? undefined;
       }
       if (patch.block !== undefined) {
         cur.block = patch.block;
@@ -1426,7 +1731,7 @@ export function createMemoryStore(opts = {}) {
     },
 
     addMessage(m) {
-      const rec = { ...m };
+      const rec = toMessage(m);
       messages.set(m.id, rec);
       return { ...rec };
     },
@@ -1466,14 +1771,13 @@ export function createMemoryStore(opts = {}) {
       delete cur.mentions;
       delete cur.edited_at;
       cur.deleted_at = deletedAt;
-      for (let i = 0; i < events.length; ++i) {
-        const e = events[i];
+      for (const e of events) {
         if (e.type !== 'message' && e.type !== 'message.edit' && e.type !== 'note') {
           continue;
         }
-        const eid = (e.data && e.data.message && e.data.message.id)
-          || (e.data && e.data.note && e.data.note.id);
-        if (eid === id) {
+        const data = named(e.data) ? e.data : null;
+        const said = data && (named(data['message']) ? data['message'] : named(data['note']) ? data['note'] : null);
+        if (said && said['id'] === id) {
           e.data = { action: 'delete', id, deleted_at: deletedAt };
         }
       }
@@ -1482,6 +1786,7 @@ export function createMemoryStore(opts = {}) {
 
     listMessages(filter = {}) {
       const inc = !!filter.includeDeleted;
+      /** @type {ListedMessage[]} */
       const out = [];
       for (const m of messages.values()) {
         if (!inc && m.deleted_at) {
@@ -1496,6 +1801,7 @@ export function createMemoryStore(opts = {}) {
         if (!filter.room_id && !filter.thread_id && !m.thread_id) {
           continue;
         }
+        /** @type {ListedMessage} */
         const copy = { ...m };
         if (m.thread_id) {
           const t = threads.get(m.thread_id);
@@ -1532,6 +1838,7 @@ export function createMemoryStore(opts = {}) {
         return [];
       }
       const limit = Math.max(1, Math.min(100, Number(searchOpts.limit) || 50));
+      /** @type {Message[]} */
       const hits = [];
       for (const m of messages.values()) {
         if (m.deleted_at) {
@@ -1563,24 +1870,22 @@ export function createMemoryStore(opts = {}) {
     },
 
     updateDoingEvent(targetSeq, doing) {
-      for (let i = events.length - 1; i >= 0; --i) {
-        if (events[i].seq === targetSeq) {
-          events[i].at = doing.at;
-          events[i].what = doing.what;
-          events[i].from = doing.from;
-          events[i].to = doing.to;
-          events[i].branch = doing.branch;
-          events[i].until = doing.until;
-          events[i].data = doing;
-          break;
-        }
+      const e = events.findLast(q => q.seq === targetSeq);
+      if (e?.type === 'doing') {
+        e.at = doing.at;
+        e.what = doing.what;
+        e.from = doing.from;
+        e.to = doing.to;
+        e.branch = doing.branch;
+        e.until = doing.until;
+        e.data = doing;
       }
     },
 
     findRecentDoing(who, placeId, verb, minAt) {
       for (let i = events.length - 1; i >= 0; --i) {
         const e = events[i];
-        if (e.type !== 'doing') {
+        if (e?.type !== 'doing' || !isDoing(e.data)) {
           continue;
         }
         if (e.who === who && e.place_id === placeId && e.verb === verb && e.at >= minAt) {
@@ -1594,10 +1899,11 @@ export function createMemoryStore(opts = {}) {
       const cap = Math.max(1, Math.min(2000, Number(limit) || 2000));
       const hasSince = since !== undefined && since !== null && Number.isFinite(Number(since));
       const cutoff = hasSince ? Number(since) : -Infinity;
+      /** @type {Doing[]} */
       const out = [];
       for (let i = events.length - 1; i >= 0; --i) {
         const e = events[i];
-        if (e.type === 'doing' && e.at >= cutoff) {
+        if (e?.type === 'doing' && e.at >= cutoff && isDoing(e.data)) {
           out.push(e.data);
         }
       }
@@ -1615,9 +1921,9 @@ export function createMemoryStore(opts = {}) {
       if (after >= seq) {
         return { seq, items: [], more: 0, total: 0 };
       }
+      /** @type {MissedEvent[]} */
       const matching = [];
-      for (let i = 0; i < events.length; ++i) {
-        const e = events[i];
+      for (const e of events) {
         if (e.seq <= after) {
           continue;
         }
@@ -1634,8 +1940,7 @@ export function createMemoryStore(opts = {}) {
     countUnread(personId) {
       const lastSeen = api.getLastSeenSeq(personId);
       let unread = 0;
-      for (let i = 0; i < events.length; ++i) {
-        const e = events[i];
+      for (const e of events) {
         if (e.seq > lastSeen && (e.type === 'message' || e.type === 'note') && e.who !== personId) {
           ++unread;
         }
@@ -1655,7 +1960,7 @@ export function createMemoryStore(opts = {}) {
 
     addProposal(p) {
       api.upsertPlace(p.on);
-      const rec = { ...p, reviews: Array.isArray(p.reviews) ? p.reviews.slice() : [] };
+      const rec = { ...p, status: p.status || 'pending', reviews: p.reviews ? p.reviews.slice() : [] };
       proposals.set(p.id, rec);
       return { ...rec, reviews: rec.reviews.slice() };
     },
@@ -1666,6 +1971,7 @@ export function createMemoryStore(opts = {}) {
     },
 
     listProposals(placeId) {
+      /** @type {Proposal[]} */
       const out = [];
       for (const p of proposals.values()) {
         if (!placeId || p.on === placeId) {
@@ -1691,6 +1997,7 @@ export function createMemoryStore(opts = {}) {
       if (importedFlag || !jsonlPath || !fs.existsSync(jsonlPath)) {
         return { imported: 0, skipped: importedFlag };
       }
+      /** @type {string} */
       let raw;
       try {
         raw = fs.readFileSync(jsonlPath, 'utf8');
@@ -1702,13 +2009,8 @@ export function createMemoryStore(opts = {}) {
         if (!line) {
           continue;
         }
-        let rec;
-        try {
-          rec = JSON.parse(line);
-        } catch {
-          continue;
-        }
-        if (!rec || typeof rec !== 'object' || rec.t === 'presence') {
+        const rec = parseJsonSafe(line);
+        if (!named(rec) || rec['t'] === 'presence') {
           continue;
         }
         importRecordIntoStore(api, rec);
@@ -1727,6 +2029,7 @@ export function createMemoryStore(opts = {}) {
 /**
  * Open the atlas store: SQLite by default when persist !== false and node:sqlite is present,
  * otherwise the in-memory twin (warning once if node:sqlite is missing).
+ * @param {StoreOptions} [opts] @returns {Store}
  */
 export function openStore(opts = {}) {
   if (opts.memory === true || opts.persist === false) {

@@ -13,10 +13,11 @@ const Springs = root.S88HudSprings;
 
 const frame = document.getElementById('frame');
 const cvs = document.getElementById('cvs');
-const pick = /** @type {HTMLSelectElement} */ (document.getElementById('thing-pick'));
+const pick = /** @type {HTMLSelectElement | null} */ (document.getElementById('thing-pick'));
 const stat = document.getElementById('stat');
 const sizeBtn = document.getElementById('size-toggle');
 const hcBtn = document.getElementById('hc-toggle');
+if (!frame || !(cvs instanceof HTMLCanvasElement) || !pick || !stat || !sizeBtn || !hcBtn) return;
 
 // Populate thing picker from thing.spl definitions.
 for (const k of T.THINGS) {
@@ -46,11 +47,15 @@ let trayShelf = 'pianos';
 let trayFolder = 'first';
 let trayPage = 0;
 let spin = 0;
+/** @type {{ key: string; item: HudPanelPlacedControl; fx: number } | null} */
 let drag = null;
+/** @type {Record<string, number>} */
 const values = {};
 
+/** @returns {HudThingLike} */
 const currentThing = () => {
-  const k = T.kind(pick.value) || T.THINGS[0];
+  const k = T.kind(pick.value) || /** @type {S88BenchKind} */ (T.THINGS[0]);
+  /** @type {Record<string, number>} */
   const set = {};
   for (const d of k.dials) set[d.id] = values[k.id + ':' + d.id] ?? d.rest;
   return { slot: 0, kind: k.id, x: 0, y: 0, turn: 0, set };
@@ -58,6 +63,7 @@ const currentThing = () => {
 
 // Shared HUD primitive meshes
 const shapes = root.S88TapeRoom.shapes;
+/** @type {Record<string, RoomMeshHandle>} */
 const M = {
   box: room.mesh(shapes.box(1, 1, 1, 0.06)),
   quad: room.mesh({ v: [-0.5, -0.5, 0, 0, 0, 1, 0, 1, 0.5, -0.5, 0, 0, 0, 1, 1, 1, -0.5, 0.5, 0, 0, 0, 1, 0, 0, 0.5, 0.5, 0, 0, 0, 1, 1, 0], i: [0, 1, 2, 2, 1, 3] }),
@@ -67,6 +73,7 @@ const M = {
 const MAT = root.S88TableStand.MATERIAL;
 
 const vp = () => ({ w: Math.max(320, frame.clientWidth), h: Math.max(320, frame.clientHeight) });
+/** @returns {HudPanelSpec} */
 const activeSpec = () => {
   if (part === 'slide') {
     return {
@@ -89,13 +96,26 @@ room.hud({
   active: () => true,
   dim: () => (part === 'ring' ? 0.15 : 0.45),
   solids() {
+    /** @type {RoomDrawRow[]} */
     const front = [];
     const S = room.state;
     const fov = S.w / S.h < 0.95 ? 0.86 : 0.72;
     const depth = 48;
     const scale = (Math.tan(fov * 0.5) * depth * 2) / Math.max(1, S.h);
-    const R = S.right || [1, 0, 0], U = S.up || [0, 1, 0], Z = S.dir || [0, 0, 1], E = S.eye || [0, 50, 100];
+    /** @type {TableVec3} */
+    const R = S.right || [1, 0, 0];
+    /** @type {TableVec3} */
+    const U = S.up || [0, 1, 0];
+    /** @type {TableVec3} */
+    const Z = S.dir || [0, 0, 1];
+    /** @type {TableVec3} */
+    const E = S.eye || [0, 50, 100];
+    /** @type {TableVec3} */
     const F = [-Z[0], -Z[1], -Z[2]];
+    /**
+     * @param {number} sx
+     * @param {number} sy
+     */
     const frameAt = (sx, sy) => {
       const dx = (sx - S.w * 0.5) * scale, dy = (S.h * 0.5 - sy) * scale;
       return new Float32Array([
@@ -105,6 +125,11 @@ room.hud({
         E[2] + F[2] * depth + R[2] * dx + U[2] * dy, 1,
       ]);
     };
+    /**
+     * @param {Float32Array} rootM
+     * @param {string} tag
+     * @returns {HudEmitFn}
+     */
     const emitTo = (rootM, tag) => (meshName, matName, col, t = {}, glow = 0, tex = null) => {
       const m = M[meshName]; if (!m) return;
       let mat = rootM;
@@ -112,9 +137,11 @@ room.hud({
       if (t.turn) mat = K.mul(mat, K.turn(t.turn));
       if (t.tip) mat = K.mul(mat, K.tip(t.tip));
       if (t.roll) mat = K.mul(mat, K.roll(t.roll));
-      if (t.size) mat = K.mul(mat, Array.isArray(t.size) ? K.size(...t.size) : K.size(t.size));
+      if (t.size) mat = K.mul(mat, Array.isArray(t.size) ? K.size(t.size[0], t.size[1], t.size[2]) : K.size(/** @type {number} */ (t.size)));
       const num = matName === 'print' ? 100 : matName === 'printAlpha' ? 101 : (MAT[matName] ?? 21);
-      front.push([m, mat, num, col || [1, 1, 1], glow, tex, { kind: tex ? tag + '.tx' : tag, one: 0, id: -1 }]);
+      /** @type {TableRgb} */
+      const rgb = col ? [col[0] ?? 1, col[1] ?? 1, col[2] ?? 1] : [1, 1, 1];
+      front.push([m, mat, num, rgb, glow, tex, { kind: tex ? tag + '.tx' : tag, one: 0, id: -1 }]);
     };
 
     const view = vp();
@@ -169,10 +196,11 @@ cvs.addEventListener('pointerdown', ev => {
     if (h.kind === 'control') {
       const key = (part === 'slide' ? '' : pick.value + ':') + h.item.id;
       if (h.item.type === 'switch') {
-        values[key] = h.item.value > 0 ? 0 : 100;
-        springs.aim('sw:' + h.item.id, values[key] > 0 ? 1 : 0, 'crisp');
+        values[key] = (h.item.value ?? 0) > 0 ? 0 : 100;
+        springs.aim('sw:' + h.item.id, (values[key] ?? 0) > 0 ? 1 : 0, 'crisp');
       } else if (h.item.type === 'choice' && h.choiceIndex >= 0) {
-        values[key] = h.item.marks[h.choiceIndex][0];
+        const mk = h.item.marks?.[h.choiceIndex];
+        if (mk) values[key] = mk[0];
       } else if (h.item.type === 'slide') {
         values[key] = Slide.valueFrom(h.item, x - fx, 0, 100);
         drag = { key, item: h.item, fx };
@@ -196,6 +224,7 @@ cvs.addEventListener('pointermove', ev => {
 });
 root.addEventListener('pointerup', () => { drag = null; });
 
+/** @param {string} next */
 function selectPart(next) {
   part = next;
   platePage = 0;
@@ -206,9 +235,10 @@ function selectPart(next) {
   if (next === 'ring') { springs.snap(springs.get('ring', 0, 'ring'), 0); springs.aim('ring', 1, 'ring'); }
 }
 
-document.getElementById('controls').addEventListener('click', ev => {
-  const b = /** @type {HTMLElement} */ (ev.target).closest('[data-part]');
-  if (b) selectPart(b.getAttribute('data-part'));
+document.getElementById('controls')?.addEventListener('click', ev => {
+  const b = ev.target instanceof Element ? ev.target.closest('[data-part]') : null;
+  const next = b?.getAttribute('data-part');
+  if (next) selectPart(next);
 });
 pick.addEventListener('change', () => { platePage = 0; });
 sizeBtn.addEventListener('click', () => {
@@ -221,7 +251,8 @@ hcBtn.addEventListener('click', () => {
 });
 
 let t0 = 0;
-function tick(ms) {
+/** @param {number} ms */
+const tick = ms => {
   requestAnimationFrame(tick);
   const dt = Math.min(0.05, (ms - (t0 || ms)) / 1000);
   t0 = ms;
@@ -231,6 +262,6 @@ function tick(ms) {
   room.draw(ms / 1000);
   const cost = performance.now() - a;
   stat.textContent = `${frame.clientWidth}×${frame.clientHeight} · ${cost.toFixed(2)} ms · ${room.state.calls || 0} calls`;
-}
+};
 requestAnimationFrame(tick);
 })(window);

@@ -10,11 +10,11 @@ const bad = structuredClone(data);
 const phil = bad.sources.find(s => s.id === 'phil');
 assert.ok(phil);
 phil.license = '';
-bad.uses = bad.uses.filter(u => !['spl-violin', 'ddsp-gm', 'drum-38', 'gm-2'].includes(u.id));
+bad.uses = bad.uses.filter(u => !['spl-violin', 'neural9-morph', 'drum-38', 'gm-2'].includes(u.id));
 assert.ok(bad.uses[0]);
 bad.uses[0].sources.push('unlisted');
 const errors = validate(bad).join('\n');
-for (const item of ['phil missing license', 'violin.spl', 'ddsp-gm.bin', 'drum-38', 'gm-2', 'unlisted'])
+for (const item of ['phil missing license', 'violin.spl', 'neural9-morph.bin', 'drum-38', 'gm-2', 'unlisted'])
   assert.ok(errors.includes(item), item);
 
 const reader = 'read("/Library/Application Support/Logic/EXS Factory Samples/Piano")';

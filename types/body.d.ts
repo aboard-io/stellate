@@ -3,7 +3,7 @@ import type { Json, Size, Stop, Thing } from './data.js';
 import type { PluginHost } from './plugin.js';
 
 /** How a kind of thing opens */
-export interface Open {
+export interface Open<S extends object = object> {
   /** the size it is best at, in px at type 1 */
   width: number;
   height: number;
@@ -19,7 +19,7 @@ export interface Open {
   panel?: boolean;
   /** Fills the box. It is called once, and the box stays the same element until `close`.
    * A drag that is the body's own calls `preventDefault` in `pointerdown` */
-  mount(box: HTMLElement, thing: Thing, ctx: BodyHost, was: { kept: Json | undefined }): Body | void;
+  mount(box: HTMLElement, thing: Thing, ctx: BodyHost<S>, was: { kept: Json | undefined }): Body | void;
 }
 /** All of it may be left out */
 export interface Body {
@@ -40,7 +40,7 @@ export interface Body {
   /** undo all that `mount` did */
   close?(): void;
 }
-export interface BodyHost extends PluginHost {
+export interface BodyHost<S extends object = object> extends PluginHost<S> {
   /** Says that this body has work that is not saved. It is not put away until the hold is let go */
   hold(why: string): Stop;
 }

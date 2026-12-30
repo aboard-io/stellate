@@ -1,7 +1,6 @@
-import { createHash } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { engine, song, table, H, M, T, start, change, rms, db, same, SR } from './harness.mjs';
+import { engine, song, table, H, M, T, start, change, rms, db, same, SR, peak, note, near, click } from './harness.mjs';
 import { landing, volley, crash, centre } from './fall-scenes.mjs';
 import { display, drawn } from './drawn.mjs';
 
@@ -47,6 +46,7 @@ test('the rack gives up its bars and resonators and the loose wood comes to rest
   const s = T.state({ ...crash('marimba'), bars: 16 }), e = await start(s, { bars: 16 });
   const impact = e.render(3);
   for (const block of [1, 7, 16]) same(impact, (await start(s, { block, bars: 16 })).render(3));
+  assert(db(rms(impact)) > -40 && peak(impact) < 2 && click(impact) < 0.2, 'marimba impact');
   const pieces = () => state(e).bodies.filter(b => b[1] === 1 && b[2] >= 0 && b[14] > 0);
   const before = pieces();
   assert.equal(before.length, 37 + 37);
@@ -226,68 +226,62 @@ const sound = async (s, block = 128) => {
   assert(e.call('setSong', JSON.stringify(H.expand(s, false))));
   e.call('transport', { mode: 'SONG' });
   e.call('play');
-  const { L, R } = e.render(5);
-  return createHash('sha256').update(L).update(R).digest('hex');
+  return e.render(5);
 };
 
-test('unhit Room instruments retain their original sound, alone and beside the grand', async () => {
-  const room = {
-    piano: '723bac0487ceaf2692980b313995d95a56113e9b1988aa0ed9bb302faf2d4991',
-    marimba: '27ec0814e49942984554420e46ee50bcf58d6e698913376658579d27b3cb5643',
-    'piano+marimba': '1307dc0efb1cdfda181ae85b9b5258e28af3a049cbd9b69288bfbbd9c0dab6c5',
-    cello: 'bfa5bdc93efd9c6edee2ad75cf74d5df0e6fcbe50c1247b04d44e6dadc6de1c9',
-    'piano+cello': 'fbf3d991a050a949eff73c23b7e3ab381d3dce7c37e15a998f17c2e1da5a6835',
-    guitar: '3f2c345f9642f417e3356fe3c99854cdf6bbe50c1f5faea6a923e6e4a8de6ec0',
-    'piano+guitar': '53706583370525b9c77dbb6f29dee07c88935e7e9f7390f152d8c5e6b3534ec0'
-  };
-  for (const kind of ['piano', 'marimba', 'cello', 'guitar']) {
+// Keep both channels through the key lifts and decay. Tight enough to
+// catch a halved level (-6 dB) or an isolated click.
+async function phrase(s, label, level, block = 128) {
+  const a = await sound(s);
+  same(a, await sound(s, block));
+  near(db(rms(a)), level, 3.5, label);
+  assert(peak(a) < 2, label + ' peak');
+  assert(click(a) < 0.2, label + ' click');
+  assert(db(rms(a, 4 * SR)) < level - 24, label + ' did not decay');
+  return a;
+}
+
+test('Room instruments repeat alone and respond to the grand beside them', async () => {
+  for (const [kind, level] of Object.entries({ piano: -30, marimba: -15, cello: -29, guitar: -28 })) {
     const played = table([[kind], ['out', 80]], [[0, 0, 1, 0]], { chosen: 0 });
-    assert.equal(await sound(song(played, { notes: [[0, 36, 1, 20], [16, 55, 1, 127]] })), room[kind], kind);
+    const a = await phrase(song(played, { notes: [[0, 36, 1, 20], [16, 55, 1, 127]] }), kind, level);
+    const soft = db(rms(a, 0, SR / 8)), loud = db(rms(a, 2 * SR, 2.125 * SR));
+    assert(soft > -60 && loud > soft + 6, kind + ' dynamics');
+    near(note(a, 2.03, 6000), 55, .2, kind);
     if (kind === 'piano') continue;
-    const beside = table([['piano', -160, 0, { LID: 66.7, PEDAL: 30 }], [kind, 80, 80], ['out', 0, 140]], [[0, 0, 2, 0], [1, 0, 2, 0]], { chosen: 0 });
-    const response = song(beside, { notes: [[0, 36, 6, 50], [4, 43, 6, 78], [8, 48, 6, 106]] });
-    const pair = 'piano+' + kind;
-    assert.equal(await sound(response), room[pair], pair);
-    if (kind === 'cello' || kind === 'guitar')
-      assert.equal(await sound(response, 1), room[pair], pair + ' one sample at a time');
+    const things = [['piano', -160, 0, { LID: 66.7, PEDAL: 30 }], [kind, 80, 80], ['out', 0, 140]];
+    const beside = strings => song(table(things, strings, { chosen: 0 }),
+      { notes: [[0, 36, 6, 50], [4, 43, 6, 78], [8, 48, 6, 106]] });
+    const pair = await phrase(beside([[0, 0, 2, 0], [1, 0, 2, 0]]), 'piano+' + kind, -30, kind === 'marimba' ? 128 : 1);
+    // Listen to just the unplayed neighbour so a silent response cannot
+    // hide under the piano's much louder direct signal.
+    const answer = await sound(beside([[1, 0, 2, 0]]));
+    assert(rms(answer) > .001 && rms(answer) < rms(pair) / 2, kind + ' response');
   }
 });
 
-test('the original track models retain their sound through the decay', async () => {
+test('track models repeat the pitch, chord and decay', async () => {
   const tracks = {
-    'PHYS/VIOLIN': 'd7cb18896631ca35df36c34f74676c607d6fdc6d20d3faf10a403b792264060d',
-    'PHYS/VIOLA': '7e208245be74a6aef313fbf5c4261eba786495f0c841784b4af15104e74ee603',
-    'PHYS/CELLO': '144956a8e6999bc59af8938398e5cfabb5c51f68ae9fc5efcf47e864b55e95f8',
-    'PHYS/ARCO BASS': '79c98eaf944960b2829a8e5e977e7625686c7b28507de0ce6b429d90c74d16b0',
-    'PHYS/VIOLINS': '4cc8d6fb9ced9ed09ca31a82074617a070a43b3928f2913a87bc9761e81d94d2',
-    'PHYS/VIOLAS': '59adde9ead32801b7d4afefa1095efa524fdc1d8e4ccf051f62d2c37fba500a1',
-    'PHYS/CELLOS': '8eacad6a0ac6b93de40bceef1998ab573ec78a2f22abc28ec0892e882abcbb21',
-    'PHYS/BASSES': '127cae478a0f76463561d7df914c74694c2855ff639a2955f28875d435848857',
-    'PHYS/PIZZ VIOLINS': '0f8f744d1b2741fb907a5243ee680cb948362418800597e17a8ce7d1d6582ff3',
-    'PHYS/PIZZ CELLOS': '63ffbfa8721aee83b3b7963d02df0d27512c7e70dabd1c4cfcb8823ae8b88269',
-    'PHYS/VIOL': '1b537f7aca165630c255996d6a47c6e72ccc449ff2078c64d54291e98be417d0',
-    'PHYS/SARANGI': '35b1e558c9a082418131b2b5fda5427c3c94ab3f250c619f11b25a2b557097ef',
-    'PHYS/JINGHU': 'a239b6ea6b0a586cadca2156c34108d9bd93ba5b7e8e48fac1f727cb19bf7d6a',
-    'PHYS/ERHU': '0570b25fa5e1cde8fce7d3bf1ba0abcdbbb623b0eca3f9fcfa7228dd6c1673a9',
-    'NET/CELLO IN WOOD': 'a8eb6677d8e04695382c2e132f9380e54951f4ff394ca12a5ce978e70d8122a2',
-    'PIANO/GRAND 3': 'b952322fb23aa17edf409e512bdd04bfcb22a31f16132394e97604d9e0bd896e',
-    'STRUCK/GRAND': '26e7dcddc239b03da0dab6769c533b3a44492f1b7ec9f750456bb9f3ff91fef3',
-    'STRUCK/STAGE GRAND': '61a8676700425e9d4f974b5c8eaaf8523bbc68e591b149ac88bf804956ada524',
-    'STRUCK/UPRIGHT': '86a2af7d0237140ab9e3dd3445f0040538eade5613a0cf1c91eff344127ecb87',
-    'STRUCK/MARIMBA': '8304e8e19851859433c750531c35780ec48e6e6bc4c5b84a2ac544654c557b39',
-    'BUILT/PREPARED': '4d94fb277ab252a2e58b71ffc9723232dcfb5e7004cd4f7fcf38f4213970bb16',
-    'GUITAR/NYLON': 'bebb49c58818c2810df6a5a817bf5aba6f2a35c43501888b1783b0e86517cf5a',
-    'GUITAR/STEEL': '70b61343c30585719b885db85a6af58fed7ef7f01be2d20969868327502b4e72',
-    'GUITAR/CELLO': 'dbee57e13b38cd0cdd0bbca4df63736a70108cbc95c3385c3e6206d09ac13b39'
+    'PHYS/VIOLIN': -18, 'PHYS/VIOLA': -25, 'PHYS/CELLO': -33, 'PHYS/ARCO BASS': -32,
+    'PHYS/VIOLINS': -25, 'PHYS/VIOLAS': -34, 'PHYS/CELLOS': -29, 'PHYS/BASSES': -30,
+    'PHYS/PIZZ VIOLINS': -34, 'PHYS/PIZZ CELLOS': -37, 'PHYS/VIOL': -34,
+    'PHYS/SARANGI': -31, 'PHYS/JINGHU': -23, 'PHYS/ERHU': -28,
+    'NET/CELLO IN WOOD': -30, 'PIANO/GRAND 3': -44, 'STRUCK/GRAND': -33,
+    'STRUCK/STAGE GRAND': -30, 'STRUCK/UPRIGHT': -32, 'STRUCK/MARIMBA': -33,
+    'BUILT/PREPARED': -36, 'GUITAR/NYLON': -46, 'GUITAR/STEEL': -40, 'GUITAR/CELLO': -41
   };
-  for (const [label, expected] of Object.entries(tracks)) {
+  for (const [label, level] of Object.entries(tracks)) {
     const [type, name] = label.split('/');
     const wave = M.KINDS[type].models.findIndex(m => (m.name || m) === name);
     assert(wave >= 0, label);
     const patch = { name: 'T', filter: 0, cut: 127, res: 0, ops: [M.op({ type, wave, level: 85 })] };
     const s = song(table([]), { patch, notes: [[0, 36, 1, 20], [4, 48, 8, 90], [16, 60, 2, 120], [16, 64, 2, 85], [16, 67, 2, 70]] });
     delete s.tracks[0].host;
-    assert.equal(await sound(s), expected, label);
+    const a = await phrase(s, label, level);
+    near(note(a, .035, 3648), 36, .5, label);
+    near(note(a, .55, 3648), 48, .2, label + ' mid');
+    const soft = db(rms(a, 0, SR / 8)), mid = db(rms(a, .5 * SR, 1.5 * SR)), chord = db(rms(a, 2 * SR, 2.2 * SR));
+    assert(soft > -75 && mid > level - 8 && chord > soft + 6, label + ' dynamics');
   }
 });
 

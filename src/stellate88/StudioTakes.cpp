@@ -8,7 +8,7 @@ namespace s88 {
 long Studio::takesUsed() const {
     long used = sung.bytes();
     for (const auto& kv : med.items) if (kv.second.take && !away(kv.first)) used += kv.second.bytes();
-    for (const auto& kv : takesOpen) if (kv.second.second) used += (kv.second.second->frames() / Take::partFrames + 1) * Take::partFrames * kv.second.second->frameBytes();
+    for (const auto& kv : takesOpen) if (kv.second.second) used += ((kv.second.second->frames() + Take::partFrames - 1) / Take::partFrames) * Take::partFrames * kv.second.second->frameBytes();
     return used;
 }
 long Studio::takeRoom() const { return std::max(0L, std::min(takeBytesMost - takesUsed(), long(std::min(heap::room(), size_t(1) << 30)))); }
@@ -25,7 +25,14 @@ int Studio::addTake(TakePtr take, const std::string& name, double bpm) {
 }
 
 int Studio::importAudioPcm(const float* x, size_t frames, int ch, double rate, const std::string& name) { // (at the file's own rate)
-    if (frames == 0 || !(rate >= 1000) || double(frames) > rate * takeSecsMost || double(frames) * 8 > double(takeRoom())) { if (frames > 0) lack("take", name); return -1; }
+    const long need = long(frames) * 8;
+    const size_t partBytes = size_t(Take::partFrames) * 8, want = std::max(size_t(need), partBytes);
+    if (frames > 0 && double(frames) <= rate * takeSecsMost && takesUsed() + need <= takeBytesMost && (need > takeRoom() || !heap::fits(want, partBytes))) {
+        eng->collectGarbage();
+        letGo();
+        if (need > takeRoom() || !heap::fits(want, partBytes)) heap::more(want, partBytes);
+    }
+    if (frames == 0 || !(rate >= 1000) || double(frames) > rate * takeSecsMost || double(need) > double(takeRoom())) { if (frames > 0) lack("take", name); return -1; }
     const size_t dot = name.find_last_of('.');
     TakePtr take = makeTake(x, frames, ch, rate);
     if (!take) lack("take", name);
@@ -58,12 +65,24 @@ int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
         m.id = id;
         m.name = meta["name"].str("TAKE").substr(0, 40);
         m.bpm = std::clamp(meta["bpm"].num(0), 0.0, BPM_MAX);
-        takesOpen[id] = { m, std::make_unique<TakeWriter>(int(std::lround(rate)), meta["pack"].integer(0) != 0) };
+        takesOpen[id] = { m, std::make_unique<TakeWriter>(int(std::lround(rate)), meta["pack"].integer(0) != 0, meta["mono"].integer(0) != 0) };
     }
     const auto it = takesOpen.find(id);
     if (it == takesOpen.end()) return -1;
     TakeWriter& w = *it->second.second;
-    bool ok = w.frames() + long(frames) <= long(w.rate()) * (takeSecsMost + 4) && long(frames) * 8 <= takeRoom();
+    // The open writer's last part is already in takesUsed(). Charge only
+    // additional parts, at the stored width (also for mono and packed takes).
+    const long spare = (Take::partFrames - w.frames() % Take::partFrames) % Take::partFrames;
+    const long parts = (std::max(0L, long(frames) - spare) + Take::partFrames - 1) / Take::partFrames;
+    const long partBytes = Take::partFrames * w.frameBytes(), need = parts * partBytes;
+    bool ok = w.frames() + long(frames) <= long(w.rate()) * (takeSecsMost + 4);
+    if (ok && need > 0) {
+        if (need > takeRoom() || !heap::fits(need, partBytes)) {
+            eng->collectGarbage();
+            letGo();
+        }
+        ok = need <= takeBytesMost - takesUsed() && heap::more(need, partBytes);
+    }
     ok = ok && w.add(x, long(frames));
     if (!ok || (!open && w.frames() < 1)) { if (!ok) lack("take", it->second.first.name); takesOpen.erase(it); return -1; }
     if (open) return id;

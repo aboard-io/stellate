@@ -1,6 +1,8 @@
 // Reads SVG graphics: dimensions, viewBox, color palette, shape counts, layers, and text. MIT
 import { findColorsInValue, toHexColor } from '../shared/colors.mjs';
-import { clamp01, clean, clip, count } from '../shared/util.mjs';
+import { branch, clamp01, clean, clip, count } from '../shared/util.mjs';
+
+/** @import { Bar, Branch, Fact, Part, Read, Swatch, Words } from '../shared/util.mjs' */
 
 const SHAPES = ['path', 'circle', 'rect', 'polygon', 'line', 'ellipse', 'polyline', 'text', 'image'];
 /** @type {Record<string, string>} */
@@ -9,31 +11,33 @@ const SHAPE_LABEL = {
   line: 'Lines', ellipse: 'Ellipses', polyline: 'Polylines', text: 'Text', image: 'Images'
 };
 
+/** @typedef {Words<'width' | 'height' | 'viewbox' | 'id' | 'fill' | 'stroke' | 'style'>} SvgAttrs */
+
 /** Parse XML attributes inside a tag cleanly.
  * @param {string} raw
- * @returns {Record<string, string>} */
+ * @returns {SvgAttrs} */
 function parseAttrs(raw) {
-  /** @type {Record<string, string>} */
+  /** @type {SvgAttrs} */
   const attrs = {};
   let i = 0;
   const len = raw.length;
   while (i < len) {
-    while (i < len && /\s/.test(raw[i])) i += 1;
+    while (i < len && /\s/.test(raw.charAt(i))) i += 1;
     if (i >= len || raw[i] === '/') break;
     const start = i;
-    while (i < len && !/[\s=/>]/.test(raw[i])) i += 1;
+    while (i < len && !/[\s=/>]/.test(raw.charAt(i))) i += 1;
     const key = raw.slice(start, i).toLowerCase();
     if (!key) {
       i += 1;
       continue;
     }
-    while (i < len && /\s/.test(raw[i])) i += 1;
+    while (i < len && /\s/.test(raw.charAt(i))) i += 1;
     if (raw[i] !== '=') {
       attrs[key] = '';
       continue;
     }
     i += 1;
-    while (i < len && /\s/.test(raw[i])) i += 1;
+    while (i < len && /\s/.test(raw.charAt(i))) i += 1;
     if (raw[i] === '"' || raw[i] === "'") {
       const q = raw[i];
       i += 1;
@@ -43,14 +47,14 @@ function parseAttrs(raw) {
       if (raw[i] === q) i += 1;
     } else {
       const vStart = i;
-      while (i < len && !/[\s/>]/.test(raw[i])) i += 1;
+      while (i < len && !/[\s/>]/.test(raw.charAt(i))) i += 1;
       attrs[key] = raw.slice(vStart, i);
     }
   }
   return attrs;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const svgAt = text.search(/<svg\b/i);
   if (svgAt < 0) return null;
@@ -65,7 +69,7 @@ export function read({ text, name }) {
   const counts = new Map();
   /** @type {Map<string, { role: string, uses: number }>} */
   const colors = new Map();
-  /** @type {Array<[number, string, string?]>} */
+  /** @type {Branch[]} */
   const layers = [];
   /** @type {string[]} */
   const texts = [];
@@ -114,7 +118,7 @@ export function read({ text, name }) {
       continue;
     }
     let j = lt + 1;
-    while (j < len && /[A-Za-z0-9:_-]/.test(text[j])) j += 1;
+    while (j < len && /[A-Za-z0-9:_-]/.test(text.charAt(j))) j += 1;
     const tag = text.slice(lt + 1, j).toLowerCase();
     if (!tag) {
       i = lt + 1;
@@ -170,7 +174,7 @@ export function read({ text, name }) {
     if (tag === 'g' || tag === 'symbol') {
       const label = clean(attrs.id || attrs['inkscape:label'] || '');
       if (label) {
-        layers.push([groupDepth, label, tag === 'symbol' ? 'symbol' : undefined]);
+        layers.push(branch(groupDepth, label, tag === 'symbol' ? 'symbol' : ''));
       }
       if (!selfClose) {
         namedStack.push(Boolean(label));
@@ -189,7 +193,7 @@ export function read({ text, name }) {
   const totalShapes = [...counts.values()].reduce((a, b) => a + b, 0);
   if (!width && !height && !viewBox && !totalShapes && !colors.size) return null;
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (width && height) {
     facts.push(['Size', `${width} x ${height}`]);
@@ -204,27 +208,23 @@ export function read({ text, name }) {
   if (gradients) facts.push(['Gradients', count(gradients, 'gradient')]);
   if (layers.length) facts.push(['Groups', count(layers.length, 'group')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (colors.size) {
-    /** @type {Array<[string, string]>} */
+    /** @type {Swatch[]} */
     const palette = [...colors.entries()]
       .sort((a, b) => b[1].uses - a[1].uses)
       .map(([hex, info]) => [`${info.role} (${info.uses})`, hex]);
     parts.push({ name: 'Colors', colors: palette });
   }
-  if (totalShapes) {
-    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  if (sorted[0]) {
     const top = sorted[0][1];
-    /** @type {Array<[string, number, string]>} */
+    /** @type {Bar[]} */
     const bars = sorted.map(([k, n]) => [SHAPE_LABEL[k] || k, clamp01(n / top), String(n)]);
     parts.push({ name: 'Made of', bars });
   }
-  if (layers.length) {
-    /** @type {Array<[number, string, string?]>} */
-    const tree = layers.map(([d, label, note]) => (note ? [d, label, note] : [d, label]));
-    parts.push({ name: 'Layers', tree });
-  }
+  if (layers.length) parts.push({ name: 'Layers', tree: layers });
   if (texts.length) parts.push({ name: 'Text', list: texts });
 
   return { name: title || name, ...(about ? { about } : {}), facts, parts };

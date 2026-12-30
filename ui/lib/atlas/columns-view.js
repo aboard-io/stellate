@@ -1,3 +1,4 @@
+// @ts-check
 // The columns and their shared preview. MIT
 //
 // mount(parent, map, options). The map is only asked for its space and its
@@ -14,20 +15,36 @@
 import * as Columns from './columns.js';
 import { count as brief, PARTS } from './scene.js';
 import { tops } from './text-view.js';
+/** @typedef {import('./columns.js').Node} Node */
+/** @typedef {import('./columns.js').Column} Column */
+/** what the columns ask of a map @typedef {{ readonly space: import('./space.js').Space, model: { readonly set: { type: number, ground: string } } }} Host */
+/** @typedef {typeof WORDS} Words */
+/** what draws the rows. count: what is said of how much is in a thing
+ * @typedef {{ sign?: ((like: string, ink: string) => string) | undefined, count?: ((n: Node) => string | null | undefined) | undefined,
+ *   row?: ((row: HTMLElement, item: { name: string, node: Node, count: string }) => string) | undefined }} RowOptions */
+/** The options above. unit: what a size counts. bar: the page has a bar of its own, and the head is only for what failed
+ * @template {Host} M
+ * @typedef {RowOptions & { choose: (id: string, how: 'press' | 'key' | 'path') => void, again?: ((id: string) => void) | undefined, open: (n: Node) => void,
+ *   preview?: ((n: Node, box: HTMLElement, map: M, choose: (id: string) => void) => { close?: () => void } | null | void) | undefined,
+ *   previews?: ((n: Node) => boolean) | undefined, moved?: (() => void) | undefined, unit?: (() => string | undefined) | undefined, bar?: boolean | undefined,
+ *   words?: Partial<Words> | undefined, one?: number | undefined, keep?: string | undefined }} Options */
+/** how it looks now @typedef {{ type: number, ink: string, unit: string | undefined }} Look */
 const HEIGHT = 's88.atlas.preview';
 const WORDS = {
   back: 'Back', path: 'Path', open: 'Open in map', columns: 'Columns', height: 'Preview height',
   retry: 'Try again', use: 'Press Enter to use the preview. Escape returns to the columns.',
-  inside: name => 'Inside ' + name, preview: name => 'Preview of ' + name,
-  again: name => 'Try loading ' + name + ' again', loading: name => 'Loading ' + name,
-  failed: name => 'Could not load ' + name
+  inside: (/** @type {string} */ name) => 'Inside ' + name, preview: (/** @type {string} */ name) => 'Preview of ' + name,
+  again: (/** @type {string} */ name) => 'Try loading ' + name + ' again', loading: (/** @type {string} */ name) => 'Loading ' + name,
+  failed: (/** @type {string} */ name) => 'Could not load ' + name
 };
 const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches ?? true;
-const clamp = n => Math.max(20, Math.min(80, Math.round(n)));
+const clamp = (/** @type {number} */ n) => Math.max(20, Math.min(80, Math.round(n)));
 
 // What holds several kinds has the color of each, as much of it as there is.
+/** @param {Node} n */
 function mixed(n) {
-  const c = n.own?.c, parts = c ? n.kids.map(i => [c.colors[c.color[i]], c.size[i] || 1]) : [];
+  const c = n.own?.c;
+  /** @type {[color: string | undefined, size: number][]} */ const parts = c ? n.kids.map(i => [c.colors[c.color[i] ?? -1], c.size[i] || 1]) : [];
   if (new Set(parts.map(p => p[0])).size < 2) return '';
   const all = parts.reduce((sum, p) => sum + p[1], 0);
   let at = 0;
@@ -41,17 +58,20 @@ function mixed(n) {
 
 // Keep one scroll surface per parent. Names can wrap at any type size.
 // Reuse the reader's line heights to find a row without measuring its siblings.
+/** @param {HTMLElement} box @param {(id: string) => void} select @param {RowOptions} options @param {Words} say */
 function list(box, select, options, say) {
   const { sign, count: countOf } = options;
   const doc = box.ownerDocument, sheet = doc.createElement('div');
   sheet.className = 'browser-sheet';
   box.append(sheet);
-  const rows = new Map();
-  let col, heights, minimum, cursor, unit, width, ink;
-  const keep = i => i === cursor || i === col.index;
+  /** @type {Map<number, HTMLElement>} */ const rows = new Map();
+  /** @type {Column | undefined} */ let col;
+  /** @type {string | undefined} */ let unit;
+  let heights = tops(0), minimum = 0, cursor = -1, width = 0, ink = '';
 
   function paint(reveal = false) {
     if (!col) return;
+    const now = col, keep = (/** @type {number} */ i) => i === cursor || i === now.index;
     const first = heights.at(box.scrollTop / minimum);
     const last = Math.min(col.length, first + Math.ceil(box.clientHeight / minimum) + 2);
     const start = Math.max(0, first - 1);
@@ -62,29 +82,29 @@ function list(box, select, options, say) {
         rows.delete(i);
       }
     }
-    function draw(i) {
-      const item = col.at(i), selected = i === col.index;
-      const n = selected ? col.selected : item.node;
+    function draw(/** @type {number} */ i) {
+      const item = /** @type {import('./columns.js').Row} */ (now.at(i)), selected = i === now.index;
+      const n = selected && now.selected || item.node;
       const count = countOf?.(n) ?? Columns.count(n, unit);
       let row = rows.get(i);
       if (!row) {
         row = doc.createElement('div');
         row.setAttribute('role', 'option');
-        row.setAttribute('aria-posinset', i + 1);
-        row.setAttribute('aria-setsize', col.length);
+        row.setAttribute('aria-posinset', String(i + 1));
+        row.setAttribute('aria-setsize', String(now.length));
         const next = [...rows.keys()].filter(k => k > i).sort((a, b) => a - b)[0];
-        sheet.insertBefore(row, rows.get(next) || null);
+        sheet.insertBefore(row, next !== undefined && rows.get(next) || null);
         rows.set(i, row);
       }
       const plain = [item.name, n.kind, count].filter(Boolean).join(', ');
       // A page that draws its own rows is asked again only for another thing.
       const label = !options.row ? plain
-        : row.dataset.id === n.id && row.dataset.ink === ink ? row.getAttribute('aria-label')
+        : row.dataset['id'] === n.id && row.dataset['ink'] === ink ? row.getAttribute('aria-label') || ''
           : options.row(row, { name: item.name, node: n, count });
       if (options.row) {
         row.setAttribute('aria-label', label);
-        row.dataset.ink = ink;
-      } else if (row.getAttribute('aria-label') !== label || row.dataset.ink !== ink) {
+        row.dataset['ink'] = ink;
+      } else if (row.getAttribute('aria-label') !== label || row.dataset['ink'] !== ink) {
         const icon = doc.createElement('span'), words = doc.createElement('span');
         const fact = doc.createElement('small');
         icon.setAttribute('aria-hidden', 'true');
@@ -108,9 +128,9 @@ function list(box, select, options, say) {
           ? brief(n.size) + (n.note === 'KB' ? ' KB' : '') : count;
         row.replaceChildren(icon, words, fact);
         row.setAttribute('aria-label', label);
-        row.dataset.ink = ink;
+        row.dataset['ink'] = ink;
       }
-      row.dataset.id = n.id;
+      row.dataset['id'] = n.id;
       row.onclick = () => select(item.node.id);
       row.tabIndex = i === cursor ? 0 : -1;
       if (row.getAttribute('aria-selected') !== String(selected)) {
@@ -138,6 +158,7 @@ function list(box, select, options, say) {
   box.onscroll = () => paint();
   return {
     box,
+    /** @param {Column} next @param {boolean} active @param {Look} look @param {boolean} reveal */
     update(next, active, look, reveal) {
       const size = Math.max(coarse() ? 44 : 34, Math.ceil(34 * look.type));
       if (size !== minimum || next.length !== col?.length || width !== box.clientWidth) {
@@ -151,9 +172,9 @@ function list(box, select, options, say) {
       unit = look.unit;
       ink = look.ink;
       col = next;
-      cursor = active ? Math.max(0, col.index) : -1;
+      cursor = active ? Math.max(0, next.index) : -1;
       box.style.setProperty('--minimum', minimum + 'px');
-      box.setAttribute('aria-label', say.inside(col.parent.name));
+      box.setAttribute('aria-label', say.inside(next.parent.name));
       box.tabIndex = -1;
       paint(reveal);
     },
@@ -167,13 +188,14 @@ function list(box, select, options, say) {
 
 // A reader may bring its own controls. Tab visits the preview once. Enter
 // gives the reader its normal Tab order and Escape returns to the columns.
+/** @param {HTMLElement} box @param {() => void} focus */
 function previewKeys(box, focus) {
-  const stops = new Map();
+  /** @type {Map<HTMLElement, number>} */ const stops = new Map();
   let entered = false;
   function settle() {
     if (entered) return;
     for (const e of stops.keys()) if (!box.contains(e)) stops.delete(e);
-    for (const e of box.querySelectorAll('button,input,select,a[href],audio,[tabindex]')) {
+    for (const e of /** @type {NodeListOf<HTMLElement>} */ (box.querySelectorAll('button,input,select,a[href],audio,[tabindex]'))) {
       if (e.tabIndex < 0) continue;
       stops.set(e, e.tabIndex);
       e.tabIndex = -1;
@@ -187,10 +209,10 @@ function previewKeys(box, focus) {
     for (const [e, value] of stops) e.tabIndex = value;
     stops.clear();
   }
-  box.onfocusin = e => { if (e.target !== box) enter(); };
-  box.onfocusout = e => {
-    if (!box.contains(e.relatedTarget)) { entered = false; settle(); }
-  };
+  box.addEventListener('focusin', e => { if (e.target !== box) enter(); });
+  box.addEventListener('focusout', e => {
+    if (!box.contains(/** @type {HTMLElement | null} */ (e.relatedTarget))) { entered = false; settle(); }
+  });
   box.onkeydown = e => {
     if (e.key === 'Escape') {
       focus();
@@ -200,12 +222,12 @@ function previewKeys(box, focus) {
     else if (e.target !== box || e.altKey || e.metaKey || e.ctrlKey) return;
     else if (e.key === 'Enter') {
       enter();
-      box.querySelector('[tabindex="0"],button:not(:disabled),input,select,a[href],audio')?.focus();
+      /** @type {HTMLElement | null} */ (box.querySelector('[tabindex="0"],button:not(:disabled),input,select,a[href],audio'))?.focus();
     } else {
       const pane = box.querySelector('.cv,.dp,.dv-pane') || box;
       const page = pane.clientHeight * .9;
-      const by = { ArrowUp: -44, ArrowDown: 44, PageUp: -page, PageDown: page,
-        Home: -pane.scrollHeight, End: pane.scrollHeight }[e.key];
+      const by = /** @type {Record<string, number>} */ ({ ArrowUp: -44, ArrowDown: 44, PageUp: -page, PageDown: page,
+        Home: -pane.scrollHeight, End: pane.scrollHeight })[e.key];
       if (!by) return;
       pane.scrollTop += by;
     }
@@ -215,10 +237,13 @@ function previewKeys(box, focus) {
   return () => observer.disconnect();
 }
 
+/** @template {Host} M @param {HTMLElement} parent @param {M} map @param {Options<M>} options */
 function mount(parent, map, options) {
   const doc = parent.ownerDocument;
-  const say = { ...WORDS, ...options.words };
+  /** @type {Words} */ const say = { ...WORDS, ...options.words };
   const kept = options.keep || HEIGHT;
+  /** @template {keyof HTMLElementTagNameMap} K @param {HTMLElement} to @param {K} tag @param {string} name @param {string} [text]
+   * @returns {HTMLElementTagNameMap[K]} */
   function add(to, tag, name, text = '') {
     const e = doc.createElement(tag);
     e.className = name;
@@ -255,18 +280,18 @@ function mount(parent, map, options) {
   grip.tabIndex = 0;
   let height = 50;
   try { height = clamp(Number(localStorage.getItem(kept)) || 50); } catch {}
-  function resize(value, save = true) {
+  function resize(/** @type {number} */ value, save = true) {
     height = clamp(value);
     // Fractions share the space left after the handle, even on a short screen.
     split.style.gridTemplateRows = grip.hidden ? 'minmax(0, 1fr)'
       : (100 - height) + 'fr ' + (coarse() ? 44 : 14) + 'px ' + height + 'fr';
-    grip.setAttribute('aria-valuenow', height);
+    grip.setAttribute('aria-valuenow', String(height));
     grip.setAttribute('aria-valuetext', height + ' percent');
     if (save) try { localStorage.setItem(kept, String(height)); } catch {}
   }
   resize(height, false);
   grip.onkeydown = e => {
-    const value = { ArrowUp: height + 5, ArrowDown: height - 5, Home: 20, End: 80 }[e.key];
+    const value = /** @type {Record<string, number>} */ ({ ArrowUp: height + 5, ArrowDown: height - 5, Home: 20, End: 80 })[e.key];
     if (!value) return;
     e.preventDefault();
     resize(value);
@@ -279,8 +304,11 @@ function mount(parent, map, options) {
     grip.onlostpointercapture = () => { grip.onpointermove = null; resize(height); };
   };
 
-  const panes = new Map();
-  let state, space, selected, inside = false, mounted, contentKey, pathKey;
+  /** @type {Map<string, ReturnType<typeof list>>} */ const panes = new Map();
+  /** @type {import('./columns.js').State | null} */ let state = null;
+  /** @type {string | undefined} */ let selected;
+  /** @type {{ close?: () => void } | null} */ let mounted = null;
+  let space = map.space, inside = false, contentKey = '', pathKey = '';
   let prefix = '', typed = 0, waiting = false;
   function focus() {
     const col = state?.columns[state.active];
@@ -288,6 +316,7 @@ function mount(parent, map, options) {
     else preview.focus();
   }
   const stop = previewKeys(preview, focus);
+  /** @param {string} id @param {boolean} [push] @param {'press' | 'key' | 'path'} [how] */
   function choose(id, push = false, how = 'path') {
     inside = push && Columns.room(lists.clientWidth, map.model.set.type, options.one) === 1;
     if (space.gone(id)) space.retry();
@@ -296,7 +325,8 @@ function mount(parent, map, options) {
     update(id, true);
     focus();
   }
-  function move(key, word) {
+  function move(/** @type {string} */ key, /** @type {string} */ word = '') {
+    if (!state) return;
     const n = Columns.move(state, key, word);
     if (n) choose(n.id, false, 'key');
     else if (state.pending && (key === 'ArrowRight' || key === ']')) {
@@ -306,13 +336,13 @@ function mount(parent, map, options) {
   }
   back.onclick = () => move('ArrowLeft');
   retry.onclick = () => { space.retry(); update(selected); focus(); };
-  open.onclick = () => options.open(state.current);
+  open.onclick = () => { if (state) options.open(state.current); };
   lists.onkeydown = e => {
     if (e.altKey || e.metaKey || e.ctrlKey || e.isComposing || !state) return;
     const key = e.key;
     if (key === 'Enter') {
       const col = state.columns[state.active];
-      options.open(col.index < 0 ? col.at(0).node : state.current);
+      options.open(col && col.index < 0 && col.at(0)?.node || state.current);
     }
     else if (/^(Arrow(Up|Down|Right|Left)|Home|End|\[|\])$/.test(key)) {
       prefix = '';
@@ -326,7 +356,7 @@ function mount(parent, map, options) {
     e.preventDefault();
   };
 
-  function showPath() {
+  function showPath(/** @type {import('./columns.js').State} */ state) {
     const key = JSON.stringify(state.path.map(n => [n.id, n.name]));
     if (key === pathKey) return;
     pathKey = key;
@@ -340,9 +370,9 @@ function mount(parent, map, options) {
     path.scrollTop = path.scrollHeight;
   }
 
-  function showPreview(look) {
-    const n = state.current, failed = state.pending && space.gone(state.pending.id);
-    const key = JSON.stringify([n.id, n.rev, n.own?.c.rev, look, failed]);
+  function showPreview(/** @type {import('./columns.js').State} */ state, /** @type {Look} */ look) {
+    const n = state.current, own = n.own?.c, failed = state.pending && space.gone(state.pending.id);
+    const key = JSON.stringify([n.id, n.rev, own?.rev, look, failed]);
     if (key === contentKey) return;
     contentKey = key;
     if (preview.contains(doc.activeElement)) preview.focus({ preventScroll: true });
@@ -357,41 +387,41 @@ function mount(parent, map, options) {
     if (mounted) return;
     add(preview, 'h2', '', n.name);
     if (n.note) add(preview, 'p', '', n.note);
-    if (!n.own) {
+    if (!own) {
       add(preview, 'p', '', failed ? say.failed(n.name) : say.loading(n.name));
     } else if (n.kids.length) {
-      const names = n.kids.slice(0, 32).map(i => n.own.c.names[i] || n.own.c.ids[i]);
+      const names = n.kids.slice(0, 32).map(i => own.names[i] || own.ids[i]);
       const rest = n.kids.length - names.length;
       add(preview, 'p', '', names.join(', ') + (rest ? ' and ' + rest + ' more' : ''));
     } else add(preview, 'p', '', Columns.count(n, look.unit));
   }
 
-  function update(id, reveal = false) {
+  function update(/** @type {string | undefined} */ id, reveal = false) {
     if (!panel.isConnected) return;
     const had = lists.contains(doc.activeElement);
     if (map.space !== space) {
       space = map.space;
-      contentKey = pathKey = null;
+      contentKey = pathKey = '';
       panes.clear();
       lists.replaceChildren();
     }
     if (selected !== id && !reveal) inside = false;
-    state = Columns.read(space, id, inside);
-    if (!state) return;
+    const now = state = Columns.read(space, id, inside);
+    if (!now) return;
     reveal ||= selected !== id;
     selected = id;
     const { type, ground } = map.model.set;
     const look = { type, ink: ground === 'black' ? '#fff' : '#111', unit: options.unit?.() };
-    const seen = Columns.visible(state, lists.clientWidth, type, options.one);
+    const seen = Columns.visible(now, lists.clientWidth, type, options.one);
     // A folder may have nothing to show that its list does not.
-    const bare = options.previews?.(state.current) === false;
+    const bare = options.previews?.(now.current) === false;
     if (bare !== grip.hidden) {
       grip.hidden = preview.hidden = bare;
       resize(height, false);
     }
     open.disabled = false;
-    back.disabled = state.current.id === space.source.root;
-    showPath();
+    back.disabled = now.current.id === space.source.root;
+    showPath(now);
     for (const [key, pane] of panes) {
       if (!seen.some(c => c.parent.id === key)) {
         pane.box.remove();
@@ -412,19 +442,20 @@ function mount(parent, map, options) {
       before = pane.box.nextSibling;
     }
     for (const col of seen) {
-      panes.get(col.parent.id).update(col, col === state.columns[state.active], look, reveal);
+      panes.get(col.parent.id)?.update(col, col === now.columns[now.active], look, reveal);
     }
-    if (had && (!lists.contains(doc.activeElement) || doc.activeElement.tabIndex !== 0)) {
+    const on = /** @type {HTMLElement | null} */ (doc.activeElement);
+    if (had && (!on || !lists.contains(on) || on.tabIndex !== 0)) {
       focus();
     }
-    showPreview(look);
-    const pending = state.pending;
+    showPreview(now, look);
+    const pending = now.pending;
     retry.hidden = !pending || !space.gone(pending.id);
     head.hidden = !!plain && retry.hidden;
-    if (!retry.hidden) retry.textContent = say.again(pending.name);
+    if (pending && !retry.hidden) retry.textContent = say.again(pending.name);
     waiting = !!pending && retry.hidden;
     lists.setAttribute('aria-busy', String(waiting));
-    if (waiting) {
+    if (pending && waiting) {
       space.soon(pending.id, 0);
       space.end();
     }
@@ -434,7 +465,7 @@ function mount(parent, map, options) {
   observer.observe(lists);
   return {
     update, focus, lists, split, preview,
-    /** to a thing, or into a folder */
+    /** to a thing, or into a folder @param {string} id @param {boolean} [into] */
     go(id, into = false) {
       inside = into;
       update(id, true);

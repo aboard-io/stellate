@@ -20,6 +20,15 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 - [MTS-ESP](https://github.com/ODDSound/MTS-ESP) by ODDSound Ltd. (0BSD). Connects native plug-ins to an installed dynamic tuning service.
 - [JUCE](https://github.com/juce-framework/JUCE) by Raw Material Software Ltd. (AGPL-3.0-only). Packages the native engine as VST3, Audio Unit, and standalone plug-ins.
 
+## Wind measurements
+
+- [Musical Instrument Samples (MIS)](https://theremin.music.uiowa.edu/MIS.html) by University of Iowa Electronic Music Studios (“may be downloaded and used for any projects, without restrictions”). We used wind and brass notes to fit tone and measured how pitch changes as a brass note ends.
+- [Versilian Community Sample Library](https://github.com/sgossner/VCSL) by Versilian Studios LLC (CC0 1.0). We used non-vibrato notes to fit the tenor saxophone.
+- [TinySOL](https://zenodo.org/records/3685367) by Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). We used these notes to fit the accordion and bowed strings. Offline checks of wind spectra and attacks left all 14 wind sounds unchanged.
+- [ChoraleBricks](https://zenodo.org/records/20849469) by Stefan Balke, Axel Berndt, Meinard Müller ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). We used solo stems and alignments for offline checks of wind spectra and timing. No shipped settings came from these checks.
+- [MTG Solo Saxophones](https://github.com/sfzinstruments/MTG.SoloSax) by Music Technology Group (UPF) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). We used recordings prepared by kinwie to fit the baritone saxophone.
+- [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) by Philharmonia Orchestra (Own terms — open to measure, not to redistribute). We measured instrument controls, tone, onsets and player variation.
+
 ## What draws the page
 
 - [abc2svg](https://chiselapp.com/user/moinejf/repository/abc2svg) by Jean-François Moine (LGPL-3.0-or-later). Engraves ABC music notation as SVG with its music glyph font.
@@ -34,6 +43,11 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 - [command-graph](https://github.com/aboard-io/stellate) by Paul Ford (MIT). Defines commands, undo history, help suggestions, and rehearsal tests.
 - [Emscripten](https://emscripten.org/) by Alon Zakai and Emscripten contributors (MIT OR NCSA). Compiles the C++ audio and video engines to WebAssembly with its loader.
 - [Departure Mono](https://departuremono.com/) by Helena Zhang (OFL-1.1). Supplies the pixel monospace typeface used in the interface.
+- [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg Media Technologies GmbH (OFL-1.1). Baked SMuFL music notation glyph outlines and engraving metrics in the score engraver.
+- [Petaluma](https://github.com/steinbergmedia/petaluma) by Steinberg Media Technologies GmbH (OFL-1.1). Optional handwritten jazz SMuFL music notation font pack loaded on demand in Notation.
+- [Leland](https://github.com/MuseScoreFonts/Leland) by MuseScore BVBA (OFL-1.1). Optional modern SCORE-inspired SMuFL music notation font pack loaded on demand in Notation.
+- [Sebastian](https://github.com/fkretlow/sebastian) by Florian Kretlow and Ben Byram-Wigfield (OFL-1.1). Optional traditional classical SMuFL music notation font pack loaded on demand in Notation.
+- [Leipzig](https://github.com/rism-digital/leipzig) by Etienne Darbellay, Jean-Francois Marti, and Laurent Pugin (RISM Digital) (OFL-1.1). Optional historic Breitkopf-style SMuFL music notation font pack loaded on demand in Notation.
 - [Archivo Black](https://github.com/Omnibus-Type/ArchivoBlack) by The Archivo Black Project Authors (OFL-1.1). Baked into the video type ROM as the SANS face.
 - [Michroma](https://github.com/googlefonts/Michroma-font) by The Michroma Project Authors (OFL-1.1). Baked into the video type ROM as the WIDE face.
 - [Playfair Display](https://github.com/clauseggers/Playfair) by The Playfair Display Project Authors (OFL-1.1). Baked into the video type ROM as the SERIF face.
@@ -68,7 +82,7 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 - [music21](https://github.com/cuthbertLab/music21) by Michael Scott Asato Cuthbert (BSD-3-Clause). Converts study MIDI and MusicXML scores into SPL measures.
 - [NumPy](https://numpy.org/) by NumPy Developers (BSD-3-Clause). Computes array math for sample banks, wave tables, and acoustic fitting.
 - [SciPy](https://scipy.org/) by SciPy Developers (BSD-3-Clause). Provides signal processing and optimization for instrument fitting.
-- [PyTorch](https://pytorch.org/) by PyTorch contributors (BSD-3-Clause). Trains neural singing and plucked-string voice cards offline.
+- [PyTorch](https://pytorch.org/) by PyTorch contributors (BSD-3-Clause). Trains neural singing and speech cards and fits plucked strings offline.
 - [python-soundfile](https://github.com/bastibe/python-soundfile) by Bastian Bechtold (BSD-3-Clause). Reads reference audio recordings during acoustic measurement.
 - [PocketSphinx](https://github.com/cmusphinx/pocketsphinx) by Carnegie Mellon University and David Huggins-Daines (BSD-2-Clause). Aligns phonemes and checks speech intelligibility during voice training.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) by SYSTRAN (MIT). Benchmarks intelligibility of rendered singing and speech.

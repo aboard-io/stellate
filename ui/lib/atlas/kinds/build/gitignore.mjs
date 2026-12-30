@@ -1,7 +1,9 @@
 // Reads .gitignore and similar ignore files: grouped patterns, directories, and exceptions. MIT
-import { clean, clip, count } from '../shared/util.mjs';
+import { branch, clean, clip, count } from '../shared/util.mjs';
 
-/** @param {{ text: string, name: string }} file */
+/** @import { Branch, Fact, Part, Read } from '../shared/util.mjs' */
+
+/** @type {Read} */
 export function read({ text, name }) {
   const lines = text.split(/\r?\n/);
   /** @type {Array<{ title: string, rules: Array<{ pattern: string, keep: boolean }> }>} */
@@ -35,21 +37,21 @@ export function read({ text, name }) {
   if (!total) return null;
 
   const namedGroups = groups.filter(g => g.title);
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [['Rules', count(total, 'pattern')]];
   if (dirs > 0) facts.push(['Folders', count(dirs, 'folder')]);
   if (keeps > 0) facts.push(['Kept', count(keeps, 'exception')]);
   if (namedGroups.length > 1) facts.push(['Sections', count(namedGroups.length, 'section')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (namedGroups.length > 0 && groups.length > 1) {
-    /** @type {Array<[number, string, string?]>} */
+    /** @type {Branch[]} */
     const tree = [];
     for (const g of groups) {
       tree.push([0, clip(g.title || 'General', 64), count(g.rules.length, 'pattern')]);
       for (const r of g.rules) {
-        tree.push([1, r.pattern, r.keep ? 'kept' : undefined]);
+        tree.push(branch(1, r.pattern, r.keep ? 'kept' : ''));
       }
     }
     parts.push({ name: 'Patterns', tree });

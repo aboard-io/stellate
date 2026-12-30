@@ -1,16 +1,18 @@
 // Reads unified diffs and git patches: files with lines added and removed as bars. MIT
-import { clamp01, clean, clip, count } from '../shared/util.mjs';
+import { before, clamp01, clean, clip, count } from '../shared/util.mjs';
+
+/** @import { Bar, Fact, Read } from '../shared/util.mjs' */
 
 /** Clean a diff path (strip a/ or b/ git prefix and trailing timestamp).
  * @param {string} raw
  * @returns {string} */
 function cleanDiffPath(raw) {
-  const noTab = raw.split('\t')[0].trim();
+  const noTab = before(raw, '\t').trim();
   if (noTab === '/dev/null') return '';
   return noTab.replace(/^[ab]\//, '');
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const lines = text.split(/\r?\n/);
   let subject = '';
@@ -50,8 +52,7 @@ export function read({ text, name }) {
 
     if (line.startsWith('diff --git ')) {
       flush();
-      const parts = line.slice(11).split(' ');
-      const target = parts.length >= 2 ? cleanDiffPath(parts[parts.length - 1]) : '';
+      const target = line.includes(' ', 11) ? cleanDiffPath(line.slice(line.lastIndexOf(' ') + 1)) : '';
       cur = { path: target, status: 'modified', added: 0, removed: 0, hunks: 0 };
       continue;
     }
@@ -115,7 +116,7 @@ export function read({ text, name }) {
   const totalRemoved = files.reduce((a, f) => a + f.removed, 0);
   const totalHunks = files.reduce((a, f) => a + f.hunks, 0);
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [
     ['Files', count(files.length, 'file')],
     ['Added', '+' + count(totalAdded, 'line')],
@@ -126,9 +127,9 @@ export function read({ text, name }) {
   if (date) facts.push(['Date', clip(date, 32)]);
 
   const sorted = files.slice().sort((a, b) => (b.added + b.removed) - (a.added + a.removed));
-  const maxTotal = Math.max(1, sorted[0].added + sorted[0].removed);
+  const maxTotal = files.reduce((a, f) => Math.max(a, f.added + f.removed), 1);
 
-  /** @type {Array<[string, number, string]>} */
+  /** @type {Bar[]} */
   const bars = sorted.map(f => {
     const tag = f.status === 'new' ? ' (new)'
       : f.status === 'deleted' ? ' (deleted)'

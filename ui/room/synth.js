@@ -238,8 +238,7 @@ function under(slot, line_, touch, unit, width = Infinity) {
     if (d < least) { least = d; key = k; }
   }
   if (key) return { key: { note: key.n, name: named(key.n) },
-    deep: clamp((keyAt[1]-key.z)/key.d+.5, 0, 1), far: keyAt[2], px, zoom };
-  if (zoom && inside) return { zoom, far: at[2], px };
+    deep: clamp((keyAt[1]-key.z)/key.d+.5, 0, 1), far: keyAt[2], px, zoom: !touch && px >= 2.2 ? false : zoom };
   let point = at;
   for (const q of [...controls, ...(l.more || []), ...(deck.screens || [])]) {
     if (q.kind === 'jack' || q.kind === 'lamp') continue;
@@ -256,13 +255,15 @@ function under(slot, line_, touch, unit, width = Infinity) {
     part = q;
     point = [clamp(a[0], q.x-w+.02, q.x+w-.02), clamp(a[1], q.z-h+.02, q.z+h-.02)];
   }
+  const directControl = Boolean(!deck.drums && part && !part.drum && (!touch ? px >= 2.2 : px >= 8) && (part.kind === 'knob' || part.kind === 'slider' || part.kind === 'switch'));
+  if (zoom && inside && !directControl) return { zoom, far: at[2], px };
   if (!part && !inside) return null;
   const v = valuesOf(root.S88.song, root.S88Tabletop.stands.at(root.S88.song, slot)[0]);
   const page = l.map && (part?.flat ?
     [pagePx(l.look, part)[0]*l.map.x[0]+l.map.x[1], part.y*l.map.y[0]+l.map.y[1]] :
     toPage(l.look, l.map, ...point));
   const p = part && (part.page ? v.of.get(part.id) : paramOf(v, part));
-  return { part, p, at: page, far: at[2], px, zoom, scale: px*deck.scale/(l.map?.x[0] || 1) };
+  return { part, p, at: page, far: at[2], px, zoom: directControl ? false : zoom, scale: px*deck.scale/(l.map?.x[0] || 1) };
 
 }
 root.S88RoomSynth = { finger(slot, n, on) { const s = fingers.get(slot) || new Set(); if (on) s.add(n); else s.delete(n); fingers.set(slot, s); wake(); }, place, under, values: t => (t == null ? null : valuesOf(root.S88.song, t)), shapes, more: (k, name) => root.S88SynthLook.more(k, name), draw, view, laid, sets, fitted, moreOf, valuesOf, paramOf };

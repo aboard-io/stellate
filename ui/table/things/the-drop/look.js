@@ -21,6 +21,11 @@ const across = x => { let lo = 0, hi = 0, z0 = 99, z1 = -99; for (let k = 0; k +
 const back = (z, inside) => { let x = 73; while (x > -40 && (across(x)[0] + inside > z || across(x)[1] - inside < z)) x -= 0.5; return x - inside; };
 const flat = (K, x0, x1, y, inside, thick) => [K.sheet((u, v) => { const x = x0 + (x1 - x0) * u, [a, b] = across(x); return [x, y, Math.min(a + inside, b) * (1 - v) + Math.max(b - inside, a) * v]; }, 60, 4, thick)];
 S88TableLook('the-drop', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'keys', player: 'self', selfWhy: 'Suspended grand piano sounded by drop rigging',
+    wide: 2.35, range: [48, 72], front: [-1, 0, 0], up: [0, 1, 0], axis: 'z',
+    items: Array.from({ length: 25 }, (_, i) => [48 + i, -52, 24, (i - 12) * 2.2, 14, 2, 2.1, [1, 3, 6, 8, 10].includes((48 + i) % 12) ? 1 : 0, 0]),
+  }) : {}),
   /** how far off the floor it hangs now, for its shade there */
   lift: t => (t.told.length ? t.eased(0) : t.v('HEIGHT')),
   ends: { in: [[-18, 1.6, 0]], out: [[18, 1.6, 0]] },

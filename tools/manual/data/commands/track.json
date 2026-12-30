@@ -16,7 +16,7 @@
  },
  "commands": {
   "track.capture": {
-   "about": "Keep the notes played on this track in the last five minutes. While stopped, leave out `tempo` to get the suggested beats per minute and the first beat in milliseconds.",
+   "about": "On an audio track, print a new track from the given bar. On an instrument, keep the notes played in the last five minutes. When stopped, leave out `tempo` to get the suggested tempo and first beat.",
    "args": {
     "tempo": "Use \"use\", \"half\" or \"double\" for the suggested tempo, or \"keep\" to stay at the song tempo.",
     "bar": "Where to start when stopped, counting from 0. Without it, the chosen part."
@@ -823,6 +823,22 @@
     "track.wordsFrom"
    ]
   },
+  "track.vowel": {
+   "about": "Sets the selected singing track to sing its notes on a vowel while keeping its written words intact. Choosing `\"WORDS\"` sings the written words again.",
+   "args": {
+    "value": "`\"WORDS\"` sings the written words, or `\"AH\"`, `\"EH\"`, `\"EE\"`, `\"OH\"`, or `\"OO\"` sings on that vowel."
+   },
+   "needs": "a melodic track",
+   "example": "track.select track=6\ntrack.vowel value=\"AH\"",
+   "see": [
+    "section.vowel",
+    "track.lang",
+    "words.set"
+   ],
+   "ranges": {
+    "value": "WORDS, AH, EH, EE, OH, OO"
+   }
+  },
   "track.wordsFrom": {
    "about": "Makes the selected track sing the words of another track. Each note sings the syllable that sounds in the other track when the note starts.",
    "args": {
@@ -1256,13 +1272,14 @@
    ]
   },
   "plugin.load": {
-   "about": "Puts the name of a CLAP, AU or VST3 plug-in on a track. The song keeps this. It does not change the sound yet.",
+   "about": "Places a hosted effect in the grid. Live sound needs a connected host.",
    "args": {
     "t": "The track, counted from 0.",
-    "slot": "The place of the plug-in on its track, from 0 to 3. Left out, it is the next free place.",
+    "slot": "The insert slot. Leave it out for the next free place.",
+    "cell": "An empty place in the grid, from 0 to 14.",
     "plugin": "The plug-in: its `pluginId`, `name`, `vendor`, `format` and `bundlePath`."
    },
-   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nsay song.tracks[1].extPlugins[0].name",
+   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nsay song.tracks[1].inserts[0].ext.name",
    "see": [
     "plugin.remove"
    ]

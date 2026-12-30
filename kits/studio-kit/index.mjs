@@ -2,8 +2,20 @@
 // Canonical catalog of mountable Atlas music views (incl. Quartet & 3D Room),
 // Atlas plugin builder, and 5-file App Contract manifest validator.
 import { definePlugin, MUSIC_SHELLS } from '../atlas-kit/index.mjs';
+import { KitError, KitTypeError } from '../shared/errors.mjs';
+import { assertDenseArray, assertNonEmptyString, assertObject, deepFreeze, isRecord, ownProp } from '../shared/validate.mjs';
 
-export const STUDIO_KINDS = Object.freeze([
+/**
+ * @typedef {import('../atlas-kit/index.js').Plugin} Plugin
+ * @typedef {import('../atlas-kit/index.js').Kind} Kind
+ * @typedef {import('./index.d.ts').StudioKindDescriptor} StudioKindDescriptor
+ * @typedef {import('./index.d.ts').StudioPluginOptions} StudioPluginOptions
+ * @typedef {import('./index.d.ts').StudioPlugin} StudioPlugin
+ * @typedef {import('./index.d.ts').ManifestValidationResult} ManifestValidationResult
+ */
+
+/** @type {readonly StudioKindDescriptor[]} */
+export const STUDIO_KINDS = deepFreeze([
   { id: 'arrangement', name: 'Arrangement', about: 'Multi-track sections, clips, and tempo timeline.' },
   { id: 'piano_roll', name: 'Piano Roll', about: 'Interactive pitched note editor with velocity and expression.' },
   { id: 'drum_grid', name: 'Drum Grid', about: 'Step sequencer and pad grid for drum kits and machines.' },
@@ -18,48 +30,110 @@ export const STUDIO_KINDS = Object.freeze([
   { id: 'effect_lab', name: 'Effect Lab', about: 'EffectKit signal chain and interactive curve editor for the 10 Labs.' },
   { id: 'library_browser', name: 'Library', about: 'Unified Atlas browser for presets, scores, samples, and templates.' },
   { id: 'proto_canvas', name: 'Proto Canvas', about: 'Normalized 0..1 interactive shapes, XY orbs, and physics surface.' },
-].map(kind => Object.freeze(kind)));
+]);
 
 const VALID_SHELLS = Object.keys(MUSIC_SHELLS);
+/** @param {unknown} value @returns {value is string} */
 const nonblank = value => typeof value === 'string' && value.trim().length > 0;
 
-/** Build a Zoom Atlas plugin registering selected studio music kinds and view mounts. */
-export function createStudioPlugin({ name = 'stellate/studio', version = '1', about = 'Stellate music views', kinds, views = {} } = {}) {
-  const chosen = Array.isArray(kinds) && kinds.length
-    ? STUDIO_KINDS.filter(k => kinds.includes(k.id))
-    : STUDIO_KINDS;
-  const pluginKinds = {};
-  for (const k of chosen) {
-    pluginKinds[k.id] = {
-      name: k.name,
-      say: item => `${item.name || k.name} — ${k.about}`,
-      ...(views[k.id] ? { open: views[k.id] } : {}),
-    };
-  }
-  return definePlugin({ name, api: 1, version, about, kinds: pluginKinds });
+/**
+ * Runtime contract check for Zoom Atlas plugin names (`scope/name`).
+ * @param {string} value
+ * @returns {value is Plugin['name']}
+ */
+function isPluginName(value) {
+  return value.includes('/');
 }
 
-/** Validate a 5-file Prompt-to-App Contract manifest (`app.json`). */
+/**
+ * Runtime proof that a defined plugin exposes its kinds table.
+ * @param {Plugin} plugin
+ * @returns {plugin is StudioPlugin}
+ */
+function hasKindsTable(plugin) {
+  return typeof plugin.kinds === 'object' && plugin.kinds !== null;
+}
+
+/**
+ * Build a Zoom Atlas plugin registering selected studio music kinds and view mounts.
+ * @param {StudioPluginOptions} [opts={}]
+ * @returns {StudioPlugin}
+ */
+export function createStudioPlugin(opts = {}) {
+  if (opts !== undefined) assertObject(opts, 'opts', 'Studio plugin options');
+  const rawName = opts.name !== undefined ? assertNonEmptyString(opts.name, 'opts.name', 'Plugin name') : 'stellate/studio';
+  if (!isPluginName(rawName)) {
+    throw new KitTypeError('INVALID_FORMAT', 'opts.name', 'Plugin name must have the form "scope/name".');
+  }
+  const version = opts.version !== undefined ? assertNonEmptyString(opts.version, 'opts.version', 'Plugin version') : '1';
+  const about = opts.about !== undefined ? assertNonEmptyString(opts.about, 'opts.about', 'Plugin description') : 'Stellate music views';
+  if (opts.views !== undefined) assertObject(opts.views, 'opts.views', 'Plugin views');
+  /** @type {readonly string[] | undefined} */
+  let kindIds;
+  if (opts.kinds !== undefined) {
+    const list = assertDenseArray(opts.kinds, 'opts.kinds', 'Studio kinds');
+    kindIds = list.map((k, i) => assertNonEmptyString(k, `opts.kinds[${i}]`, 'Kind id'));
+  }
+
+  const chosen = kindIds && kindIds.length
+    ? STUDIO_KINDS.filter(k => kindIds.includes(k.id))
+    : STUDIO_KINDS;
+  /** @type {Record<string, Kind>} */
+  const pluginKinds = {};
+  for (const k of chosen) {
+    const viewOpen = opts.views && Object.hasOwn(opts.views, k.id) ? opts.views[k.id] : undefined;
+    if (viewOpen !== undefined && typeof viewOpen !== 'function') {
+      throw new KitTypeError('INVALID_TYPE', `opts.views.${k.id}`, `View mount for "${k.id}" must be a function.`);
+    }
+    /** @type {Kind} */
+    const kindDef = {
+      name: k.name,
+      say: item => `${item.name || k.name} — ${k.about}`,
+    };
+    if (typeof viewOpen === 'function') {
+      kindDef.open = viewOpen;
+    }
+    pluginKinds[k.id] = kindDef;
+  }
+  const built = definePlugin({ name: rawName, api: 1, version, about, kinds: pluginKinds });
+  if (!hasKindsTable(built)) {
+    throw new KitError('IO_ERROR', 'plugin.kinds', 'Defined studio plugin is missing its kinds table.');
+  }
+  return built;
+}
+
+/**
+ * Validate a 5-file Prompt-to-App Contract manifest (`app.json`).
+ * Never throws on malformed input; returns `{ ok, errors }`.
+ * @param {unknown} manifest
+ * @returns {ManifestValidationResult}
+ */
 export function validateAppManifest(manifest) {
+  /** @type {string[]} */
   const errors = [];
-  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+  if (!isRecord(manifest)) {
     return { ok: false, errors: ['App manifest must be an object'] };
   }
-  if (!nonblank(manifest.id) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(manifest.id)) {
+  const id = ownProp(manifest, 'id');
+  if (!nonblank(id) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
     errors.push('manifest.id must be lowercase kebab-case (a-z, 0-9, -)');
   }
-  if (!nonblank(manifest.title)) {
+  const title = ownProp(manifest, 'title');
+  if (!nonblank(title)) {
     errors.push('manifest.title must be a non-empty string');
   }
-  if (!Array.isArray(manifest.kits) || !manifest.kits.length) {
+  const kits = ownProp(manifest, 'kits');
+  if (!Array.isArray(kits) || !kits.length) {
     errors.push('manifest.kits must list at least one Kit ID');
-  } else if (!manifest.kits.every(id => nonblank(id) && /^[a-z0-9]+(?:-[a-z0-9]+)*-kit$/.test(id))) {
+  } else if (!kits.every(kitId => nonblank(kitId) && /^[a-z0-9]+(?:-[a-z0-9]+)*-kit$/.test(kitId))) {
     errors.push('manifest.kits must contain kit IDs such as music-kit');
   }
-  if (!VALID_SHELLS.includes(manifest.shell)) {
+  const shell = ownProp(manifest, 'shell');
+  if (typeof shell !== 'string' || !VALID_SHELLS.includes(shell)) {
     errors.push(`manifest.shell must be one of: ${VALID_SHELLS.join(', ')}`);
   }
-  if (!nonblank(manifest.entry)) {
+  const entry = ownProp(manifest, 'entry');
+  if (!nonblank(entry)) {
     errors.push('manifest.entry must specify the app entry module path');
   }
   return { ok: errors.length === 0, errors };

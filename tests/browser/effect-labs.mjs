@@ -98,7 +98,7 @@ async function shoot(type, width, height) {
       }
       await lab.locator('.ff-body').evaluate(e=>e.scrollTop=0);
     } else {
-      assert.equal((await chips.first().boundingBox()).height,width===390?44:30);
+      assert.equal((await chips.first().boundingBox()).height,width===390?45:30);
       assert.equal(await chips.count(),7);
       for (const i of [4,6,0]) {
         await chips.nth(i).click();

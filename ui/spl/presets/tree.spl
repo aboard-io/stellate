@@ -32,7 +32,7 @@ let makers = {
 }
 
 let tree = [
-  {shelf: "Instruments", kinds: ["patches", "programs", "models", "gm", "drones", "waves"], families: [
+  {shelf: "Instruments", kinds: ["patches", "programs", "gm", "drones", "waves"], families: [
     {name: "Wave cubes", icon: "wave", glyph: "T_TABLE", phrase: "chord", home: 60, groups: ["Analog", "Organ", "Piano", "Vowels", "Digital", "FM", "Harmonics", "Noise", "Guitar", "Bass", "Winds", "Brass", "Strings", "Bells", "Recordings"]},
     {name: "Init", icon: "init", glyph: "init", phrase: "note", home: 60, groups: ["Init"]},
     {name: "Keys", icon: "keys", glyph: "piano", phrase: "chord", home: 60,
@@ -84,7 +84,7 @@ let tree = [
   {shelf: "Parts", kinds: ["ops", "recipes", "recordings", "racks", "effects", "wear"], families: [
     {name: "Operators", icon: "operator", glyph: "oOSC", phrase: "chord", home: 60,
       groups: ["Additive", "Physical", "Spectral", "Vector", "Splice", "Shaper", "Formant", "Chaos", "Piano", "Winds", "Brass", "Built", "Guitar", "Struck", "Hands", "Wild"]},
-    {name: "NEURON voices", icon: "neural", glyph: "studioGrains", phrase: "chord", home: 60,
+    {name: "Voice recipes", icon: "synth", glyph: "studioGrains", phrase: "chord", home: 60,
       groups: ["Modeled", "Drum", "Keys", "Bass", "Lead", "Pad", "Guitar", "Strings", "Brass and woodwind", "Bells", "Voice", "Odd", "Two in one"]},
     {name: "Recordings", icon: "recording", glyph: "T_SAMPLE", phrase: "note", home: 60, groups: ["Recording"]},
     {name: "Racks", icon: "rack", glyph: "studioCabinet", phrase: "note", home: 48, groups: ["Rack"]},

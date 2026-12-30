@@ -5,8 +5,9 @@
 'use strict';
 const W = window, msg = W.S88L10n.t, { h, icon } = W.S88Plain, SI = W.S88SynthIcons;
 
-/** which of the tabs an editor of the page is in */
-const OF = { notes: 'clip', lines: 'clip', chords: 'clip', transforms: 'transforms', sound: 'devices', mods: 'mods', effects: 'fx', mix: 'mixer' }, EDITOR = { clip: 'notes', transforms: 'transforms', devices: 'sound', mods: 'mods', fx: 'effects', mixer: 'mix' };
+/** @type {Record<string, string>} */
+const SIGNS = { tracks: 'rows', clip: 'newnotes', devices: 'keys', mods: 'curve', fx: 'fx', mixer: 'mixer', browser: 'side' };
+const OF = { notes: 'clip', lines: 'clip', chords: 'clip', sound: 'devices', mods: 'mods', effects: 'fx', mix: 'mixer' }, EDITOR = { clip: 'notes', devices: 'sound', mods: 'mods', fx: 'effects', mixer: 'mix' };
 
 /** page: { open(tab), close(), whole(), isWhole(), isPhone(), browser(), song() } */
 W.S88DawDock = (g, page) => {
@@ -64,6 +65,8 @@ function go(tab) {
   page.open(EDITOR[tab]);
 }
 function draw(el) {
+  // A removal may repaint the dock before the selection listener runs.
+  if (!song().tracks[U.t]) U.t = Math.max(0,song().tracks.length-1);
   const tab = now(), phone = page.isPhone(), it = whose(tab || !phone && 'devices'), whole = page.isWhole(), device = phone ? msg('dock-devices') : g.DV.nameOf(U.t);
   const two = !phone && tab === 'clip' && hands();
   const key = [W.S88L10n.lang(), two && two.now, tab, device, tab === 'mixer' && g.MX?.says(), phone, whole, JSON.stringify(it)].join('|');
@@ -76,13 +79,13 @@ function draw(el) {
   // (a bus and the master have none)
   movers.hidden = !!U.bus;
   for (const e of [...el.children]) if (e !== movers) e.remove();
-  const list = [phone && ['tracks', msg('dock-tracks')], ['clip', msg('track-clip')], ['transforms', msg('tx-title')], ['devices', device], ['mods', msg('dock-mods')], ['fx', msg('dock-fx')], ['mixer', msg('dock-mixer')], phone && ['browser', msg('bar-browser')]].filter(Boolean);
+  const list = [phone && ['tracks', msg('dock-tracks')], ['clip', msg('track-clip')], ['devices', device], ['mods', msg('dock-mods')], ['fx', msg('dock-fx')], ['mixer', msg('dock-mixer')], phone && ['browser', msg('bar-browser')]].filter(Boolean);
   const tabs = h('div', { class: 'dktabs', role: 'tablist', 'aria-label': phone ? msg('app-view') : msg('dock-name'), onkeydown: e => {
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], all = [...e.currentTarget.children];
     if (!d) return;
     e.preventDefault();
     for (let i = all.indexOf(document.activeElement) + d, n = 0; n < all.length; i += d, ++n) { const to = all[(i + all.length) % all.length]; if (!to.disabled) return to.focus(); }
-  } }, list.map(([id, name], i) => h('button', { type: 'button', role: 'tab', 'data-k': 'dock.' + id, 'aria-selected': String(id === tab), tabindex: id === tab || !tab && !i ? 0 : -1, title: id === 'devices' ? name : null, disabled: id === 'mods' && !g.DV.moves(U.t), onclick: () => go(id) }, id === 'devices' ? h('span', null, name) : name)));
+  } }, list.map(([id, name], i) => h('button', { type: 'button', role: 'tab', 'data-k': 'dock.' + id, 'aria-selected': String(id === tab), tabindex: id === tab || !tab && !i ? 0 : -1, title: id === 'devices' ? name : null, disabled: id === 'mods' && !g.DV.moves(U.t), onclick: () => go(id) }, W.S88Plain.sign(SIGNS[id]), h('span', { class: 'dklabel' }, name))));
   const tool = (k, label, sign, go, on) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-pressed': on == null ? null : String(on), onclick: go }, icon(sign, 18));
   movers.before(tabs, phone ? '' : it ? title(it, false, two) : h('span', { class: 'dkof' }));
   movers.after(...(phone ? [] : [

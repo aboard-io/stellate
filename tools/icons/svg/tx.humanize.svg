@@ -1,4 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:humanize</title>
-<line x1="4" y1="12" x2="6" y2="12" stroke-width="2" opacity="0.35"/><line x1="9" y1="12" x2="11" y2="12" stroke-width="2" opacity="0.35"/><line x1="14" y1="12" x2="16" y2="12" stroke-width="2" opacity="0.35"/><line x1="19" y1="12" x2="21" y2="12" stroke-width="2" opacity="0.35"/>
-  <circle cx="4.5" cy="10" r="1.9" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/><circle cx="10.5" cy="14" r="1.9" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/><circle cx="14" cy="9" r="1.9" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/><circle cx="19.5" cy="13" r="1.9" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/>
+  <path d="M3 13c3-7 6 7 9 0s6-7 9 0"/>
 </svg>

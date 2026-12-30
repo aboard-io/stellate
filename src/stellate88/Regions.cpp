@@ -592,6 +592,8 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
         const auto& a=bank.samples[r.sample];
         const auto& b=size_t(r.right)<bank.samples.size()?bank.samples[r.right]:a;
         if (!a.data || !b.data) continue;
+        // A separate SFZ right-hand recording takes precedence over a stereo bank entry.
+        const auto& other = r.right < 0 && a.right ? a.right : b.data;
         const int end=std::min({int(a.length()),int(b.length()),std::min(100000000,r.end)+1});
         const int stop=std::min(end,std::min(100000000,r.stop)+1);
         const int blend=std::min(r.start,int(r.crossfade*a.rate));
@@ -628,8 +630,7 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
                 float y=wave(t*f[0]+f[3],int(std::clamp(f[4],0.f,100.f)),h.random)*(f[2]>0?unit(t/f[2]):1);
                 pitch+=y*f[5]; volume+=y*f[6]; cut+=y*f[7]; pan+=y*f[8];
             }
-            auto get=[&](auto& s){
-                const auto frames=s.data->data();
+            auto get=[&](FrameRef frames){
                 float out=readAt(frames,h.pos,last,loop?r.start:-1,h.wrapped,cross);
                 if (h.exitAt>=0 && stop>=2 && r.start<=stop-2 && h.pos<h.exitAt+blend) {
                     const float mix=1-unit(float(h.pos-h.exitAt)/blend);
@@ -638,7 +639,7 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
                 }
                 return out;
             };
-            float x=get(a),y=&a==&b?x:get(b);
+            float x=get(a.data->data()),y=other==a.data?x:get(other->data());
             h.exitBlend=loop && r.mode==3 && cross>0 && h.pos>=stop-cross;
             h.pos+=pitch==tuning?step:ratio(pitch)*a.rate/sr;
             for (int f=0;f<2;++f) if (v[Cut+2*f]>0) {

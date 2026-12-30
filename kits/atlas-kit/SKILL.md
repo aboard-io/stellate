@@ -14,7 +14,7 @@ const editor = defineShell({
   name: 'sample-editor',
   columns: [280, '*'],
 });
-console.log(editor.regions.main.view); // map
+console.log(editor.regions['main']?.view); // map
 ```
 
 Atlas validates and freezes each shell. For a different layout, copy the preset and replace the fields you need. Size tracks with a number in scaled pixels, `'auto'` or `'*'` for the remaining space.

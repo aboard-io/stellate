@@ -33,13 +33,20 @@ const remapScenes = (s, map, fill = -1) => {
       if (!O.equal(out, was)) ops.push(O.set(['scenes', k, key], out));
     });
   });
-  // the sections' sound changes follow their tracks (section 22)
+  // the sections' sound changes and per-section vowels follow their tracks (section 22)
   (s.sections || []).forEach((x, k) => {
-    if (!Array.isArray(x.pc)) return;
-    /** @type {number[]} */ const out = []; x.pc.forEach((v, t) => { const n = map(t); if (n >= 0) out[n] = v; });
-    for (let i = 0; i < out.length; ++i) if (out[i] === undefined) out[i] = -1;
-    while (out.length && out[out.length - 1] < 0) out.pop();
-    if (!O.equal(out, x.pc)) ops.push(out.length ? O.set(['sections', k, 'pc'], out) : O.set(['sections', k, 'pc'], undefined));
+    if (Array.isArray(x.pc)) {
+      /** @type {number[]} */ const out = []; x.pc.forEach((v, t) => { const n = map(t); if (n >= 0) out[n] = v; });
+      for (let i = 0; i < out.length; ++i) if (out[i] === undefined) out[i] = -1;
+      while (out.length && out[out.length - 1] < 0) out.pop();
+      if (!O.equal(out, x.pc)) ops.push(out.length ? O.set(['sections', k, 'pc'], out) : O.set(['sections', k, 'pc'], undefined));
+    }
+    if (Array.isArray(x.vowel)) {
+      /** @type {string[]} */ const out = []; x.vowel.forEach((v, t) => { const n = map(t); if (n >= 0) out[n] = v; });
+      for (let i = 0; i < out.length; ++i) if (out[i] === undefined) out[i] = '';
+      while (out.length && !out[out.length - 1]) out.pop();
+      if (!O.equal(out, x.vowel)) ops.push(out.length ? O.set(['sections', k, 'vowel'], out) : O.set(['sections', k, 'vowel'], undefined));
+    }
   });
   // the KEY ZONES follow their tracks (section 59); a zone of a track removed goes with it
   if (Array.isArray(s.zones) && s.zones.length) {
@@ -257,9 +264,18 @@ const remapNames = (s, map, room = s) => { // (room: the song with what the mach
 const follows = (s, map) => {
   const keys = remapKeys(s, map), room = keys.some(o => o.path[2] === 'host') ? O.applyAll(s, keys) : s;
   if (s.transformLinks?.length) {
-    const links = s.transformLinks.map(l => ({
-      ...l, sourceTrack: map(l.sourceTrack), targetTracks: l.targetTracks.map(map),
-    })).filter(l => l.sourceTrack >= 0 && !l.targetTracks.includes(-1));
+    const links = s.transformLinks.flatMap(l => {
+      const sourceTrack = map(l.sourceTrack);
+      if (sourceTrack < 0) return [];
+      const kept = l.targetTracks.map((ti, i) => [map(ti), i]).filter(([ti, i]) => i === 0 || ti >= 0);
+      if (kept.length === l.targetTracks.length) return [{ ...l, sourceTrack, targetTracks: kept.map(([ti]) => ti) }];
+      const { outputs, voicesMade } = l;
+      return [{
+        ...l, sourceTrack, targetTracks: kept.map(([ti]) => ti),
+        ...(outputs ? { outputs: kept.map(([, i]) => outputs[i] || []) } : {}),
+        ...(voicesMade ? { voicesMade: kept.slice(1).map(([, i]) => voicesMade[i - 1]) } : {}),
+      }];
+    });
     keys.push(O.set(['transformLinks'], links));
   }
   return keys.concat(remapInto(s, map), remapNames(s, map, room));
@@ -318,12 +334,23 @@ function copyDesigns(s, copy) {
   }
   return ops;
 }
+// The unit of reuse is the music together with the input it was made from.
+E.boundPattern = (s, t, p) => {
+  const pat = s.tracks[t]?.patterns[p];
+  if (!pat) throw new Error('Choose a pattern');
+  return s.transformLinks?.length ? root.S88App.transforms.portable(s, t, p) : pat;
+};
 E.duplicateTrack = (s, i) => {
   if (s.tracks.length >= (M().MAX_TRACKS || 16) || !s.tracks[i]) return [];
   /** @param {number} t */
   const map = t => t > i ? t + 1 : t;
   // (the tracks' names for each other first: the copy is of the track as it is after that)
   const names = follows(s, map), c = clone(O.applyAll(s, names).tracks[i]);
+  if (!c) return [];
+  if (s.transformLinks?.length) c.patterns.forEach((pat, p) => {
+    const tx = E.boundPattern(s, i, p).transform;
+    if (tx) pat.transform = clone(tx);
+  });
   // One Table per song. The copy plays the same instrument.
   if (c.host?.id === 'tabletop') { delete c.host; c.playsInto = i; }
   // Keep the source slot until standSyncRule copies the body.
@@ -332,11 +359,13 @@ E.duplicateTrack = (s, i) => {
   const designs = copyDesigns(s, c);
   if (!designs) return [];
   c.name = (c.name.slice(0, 22) + ' 2'); c.midiCh = Math.min(16, s.tracks.length + 1);
-  // the copy plays what the original does in every scene, and changes sound where it does
-  const pcs = (s.sections || []).map((x, k) => {
-    if (!Array.isArray(x.pc) || x.pc.length <= i) return null;
-    const v = x.pc.slice(); v.splice(i + 1, 0, x.pc[i]); return O.set(['sections', k, 'pc'], v);
-  }).filter(x => x !== null);
+  // the copy plays what the original does in every scene, and changes sound/vowel where it does
+  const pcs = (s.sections || []).flatMap((x, k) => {
+    /** @type {Op[]} */ const out = [];
+    if (Array.isArray(x.pc) && x.pc.length > i) { const v = x.pc.slice(); v.splice(i + 1, 0, x.pc[i]); out.push(O.set(['sections', k, 'pc'], v)); }
+    if (Array.isArray(x.vowel) && x.vowel.length > i) { const v = x.vowel.slice(); v.splice(i + 1, 0, x.vowel[i] ?? ''); out.push(O.set(['sections', k, 'vowel'], v)); }
+    return out;
+  });
   const zones = Array.isArray(s.zones) && s.zones.some(x => x.t > i) ? [O.set(['zones'], s.zones.map(x => x.t > i ? Object.assign({}, x, { t: x.t + 1 }) : x))] : []; // (the KEY ZONES follow their tracks)
   const scenes = s.scenes.map((sc, k) => {
     const v = sc.pats.slice();
@@ -373,6 +402,18 @@ const pcOps = (s, t, f) => (s.sections || []).map((x, k) => {
 }).filter(x => x !== null);
 // section k sends track t sound v (-1: no change)
 E.setPc = (s, k, t, v) => { const x = s.sections[k]; if (!x || !s.tracks[t] || v < -1 || v > (s.tracks[t].sounds || []).length) return []; return pcOps(s, t, (now, j) => j === k ? v : now); };
+// section k sings track t on vowel v ('' inherits the track's choice)
+E.setSectionVowel = (s, k, t, v) => {
+  const x = s.sections[k];
+  if (!x || !s.tracks[t]) return [];
+  const list = Array.isArray(x.vowel) ? x.vowel.slice() : [];
+  const now = list[t] || '', want = v || '';
+  if (want === now) return [];
+  while (list.length <= t) list.push('');
+  list[t] = want;
+  while (list.length && !list[list.length - 1]) list.pop();
+  return [O.set(['sections', k, 'vowel'], list.length ? list : undefined)];
+};
 // the track's sound kept as a new track sound (a copy: edit the sound on, and switch between them)
 E.addSound = (s, t) => {
   const tr = s.tracks[t]; if (!tr || (tr.sounds || []).length >= (M().MAX_SOUNDS || 15)) return [];
@@ -426,7 +467,16 @@ const remapPatterns = (s, t, map) => {
   /** @type {Op[]} */ const ops = [];
   if (s.transformLinks?.length) {
     const links = s.transformLinks.flatMap(l => {
-      if (l.sourceTrack !== t) return l.targetTracks.includes(t) && map(0) !== 0 ? [] : [l];
+      if (l.sourceTrack !== t) {
+        if (!l.targetTracks.includes(t) || map(0) === 0) return [l];
+        const kept = l.targetTracks.map((ti, i) => [ti, i]).filter(([ti, i]) => i === 0 || ti !== t);
+        const { outputs, voicesMade } = l;
+        return [{
+          ...l, targetTracks: kept.map(([ti]) => ti),
+          ...(outputs ? { outputs: kept.map(([, i]) => outputs[i] || []) } : {}),
+          ...(voicesMade ? { voicesMade: kept.slice(1).map(([, i]) => voicesMade[i - 1]) } : {}),
+        }];
+      }
       const sourcePattern = map(l.sourcePattern ?? 0);
       return sourcePattern < 0 ? [] : [{ ...l, sourcePattern }];
     });
@@ -447,7 +497,7 @@ E.ownPattern = (s, q) => {
 };
 E.duplicatePattern = (s, t, p) => {
   const tr = s.tracks[t]; if (tr.patterns.length >= E.PATTERNS_MAX) return [];
-  const q = E.ownPattern(s, clone(tr.patterns[p])), root=q.name.slice(0,7)+'+';
+  const q = E.ownPattern(s, clone(E.boundPattern(s, t, p))), root=q.name.slice(0,7)+'+';
   q.name=root;
   for (let n=2;tr.patterns.some(p=>p.name===q.name);n++) q.name=root+n;
   return remapPatterns(s, t, k => k > p ? k + 1 : k).concat([O.insert(T(t, 'patterns'), p + 1, q), O.set(T(t, 'cur'), p + 1)]);
@@ -638,12 +688,12 @@ E.copySection = (s, k) => {
 };
 // A private pattern for this occurrence, even when the first occurrence has repeats.
 E.copyCell = (s, k, t) => {
-  const sc = E.sceneOf(s, k), tr = s.tracks[t], source = sc && tr && tr.patterns[sc.pats[t]];
+  const sc = E.sceneOf(s, k), tr = s.tracks[t], p = sc?.pats[t] ?? -1, source = tr?.patterns[p];
   if (!source || tr.patterns.length >= E.PATTERNS_MAX) return [];
   const shared = E.sceneSections(s,k).length>1;
   const pi = tr.patterns.length, assign = E.setCell(s, k, t, pi, shared);
   if (!assign.length) return [];
-  const copy = E.ownPattern(s, clone(source)), names = new Set(tr.patterns.map(p => p.name));
+  const copy = E.ownPattern(s, clone(E.boundPattern(s, t, p))), names = new Set(tr.patterns.map(p => p.name));
   for (let n = 2; ; ++n) {
     const name = source.name.slice(0, 16 - String(n).length - 1) + ' ' + n;
     if (!names.has(name)) { copy.name = name; break; }

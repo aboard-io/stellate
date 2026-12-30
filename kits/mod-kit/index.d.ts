@@ -1,34 +1,53 @@
+import type { Bar, Input } from '../shared/units.js';
+
 import type { Command } from '../command-kit/index.js';
 
-/** Waveform names in engine index order. */
+/** Waveform names in engine index order (frozen). */
 export declare const LFO_SHAPES: readonly string[];
-/** Source IDs for connecting a controller or signal to a parameter. */
+/** Source IDs for connecting a controller or signal to a parameter (frozen). */
 export declare const MOD_SOURCES: readonly string[];
+
+/** LFO settings passed to evaluateLfo. */
+export interface LfoSpec {
+  readonly shape?: number;
+  readonly uni?: boolean | 0 | 1;
+  readonly steps?: readonly number[];
+}
 
 /** A value at a bar position. The outgoing segment defaults to linear interpolation. */
 export interface LanePoint {
-  bar: number;
-  val: number;
-  to?: 'LINEAR' | 'HOLD';
+  readonly bar: Input<Bar>;
+  readonly val: number;
+  readonly to?: 'LINEAR' | 'HOLD';
 }
 
-/** Preview one fractional cycle position. Set uni for a 0..1 output instead of −1..1. Drawn steps use percent. */
-export declare function evaluateLfo(
-  lfo: { shape?: number; uni?: boolean | number; steps?: readonly number[] },
-  cycles: number
-): number;
+/** Options for createModPart. */
+export interface ModPartOptions {
+  readonly name?: string;
+  readonly sources?: readonly string[];
+  readonly targets?: readonly string[];
+  readonly maxRoutes?: number;
+}
 
-/** Sample unsorted points without changing them. Last edit wins at a shared bar. Empty lanes return 0.5. */
-export declare function evaluateLane(points: readonly LanePoint[], bar: number): number;
-
-/** Create a command graph part for routes and automation. Amounts range from −100 to 100. */
-export declare function createModPart(opts?: {
-  name?: string;
-  sources?: string[];
-  targets?: string[];
-  maxRoutes?: number;
-}): { name: string; state: {
+/** State managed by createModPart. */
+export interface ModPartState {
   routes: Array<{ src: string; dst: string; amt: number }>;
   lfos: Array<{ shape: number; rate: number; depth: number; uni: boolean }>;
   lanes: Record<string, LanePoint[]>;
-}; commands: Record<string, Command> };
+}
+
+/** Command-graph part returned by createModPart. */
+export interface ModPart {
+  name: string;
+  state: ModPartState;
+  commands: Record<string, Command<ModPartState>>;
+}
+
+/** Preview one fractional cycle position. Set uni for a 0..1 output instead of −1..1. Drawn steps use percent. */
+export declare function evaluateLfo(lfo: LfoSpec, cycles: number): number;
+
+/** Sample unsorted points without changing them. Last edit wins at a shared bar. Empty lanes return 0.5. */
+export declare function evaluateLane(points: readonly LanePoint[], bar: Input<Bar>): number;
+
+/** Create a command graph part for routes and automation. Amounts range from −100 to 100. */
+export declare function createModPart(opts?: ModPartOptions): ModPart;

@@ -476,6 +476,14 @@ if (process.argv.includes('--looper')) {
   // Toggle Interface sounds off & back on via Walls & air console (locate page holding hudSound)
   C.exec('room.menu', { open: true, section: 'room' });
   stepFrames(2);
+  for (const [index,label] of ['Direct','Mics'].entries()) {
+    const listen = stageEl.querySelectorAll('.rh-proxy').find(e => e.dataset.rhId === 'tray:room:listen:' + index);
+    assert(listen?.getAttribute('aria-label')?.includes(label),label);
+    listen.focus();
+    sendKey(listen,'Enter');
+    stepFrames(2);
+    assert.equal(!!A.tabletop().direct,index === 0,label);
+  }
   let rPage = 0, sw = null, rLay = null;
   for (let p = 0; p < 4; ++p) {
     const candidate = Tray.layout({ section: 'room', page: p }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop(), soundEnabled: hud.sound.enabled });
@@ -494,6 +502,11 @@ if (process.argv.includes('--looper')) {
   hud.onPointerDown({ pointerId: 11, button: 0 }, [rLay.x + sw.x + sw.w * 0.5, rLay.y + sw.y + sw.h * 0.5]);
   hud.onPointerUp({ pointerId: 11 });
   assert.equal(hud.sound.enabled, true, 'Interface sounds switch should re-enable HUD sounds');
+  const keep = rLay.controls.find(/** @param {{id:string}} c */ c => c.id === 'keeps');
+  hud.onPointerDown({ pointerId: 11, button: 0 }, [
+    rLay.x + keep.x + keep.w / 2, rLay.y + keep.y + keep.h / 2,
+  ]);
+  hud.onPointerUp({ pointerId: 11 });
   C.exec('room.menu', { open: false });
   stepFrames(2);
 
@@ -716,6 +729,16 @@ if (process.argv.includes('--looper')) {
   hud.onPointerMove({ pointerId: 12 }, [ox + lid.x + lid.w * 0.92, ly]);
   hud.onPointerUp({ pointerId: 12 });
   assert.equal(T.value(T.at(A.tabletop(), piano.slot), 'LID'), 100, 'releasing Lid lever should snap cleanly onto stop');
+  /** @type {[number, string, number[]][]} */
+  const lanes = A.tabletop().gestures ?? [];
+  const lane = lanes.find(([slot, key]) =>
+    slot === piano.slot && key === 'LID');
+  assert(lane, 'Keep moves must save the lid gesture in the song');
+  const samples = lane[2];
+  assert(samples.every(Number.isFinite));
+  assert.equal(samples[0], 0);
+  assert.equal(samples[3], midLid);
+  assert.equal(samples.at(-1), 100);
   // Tapping past the open plate closes it (1 layer), like Escape!
   hud.onPointerDown({ pointerId: 12, button: 0 }, [4, 4]);
   hud.onPointerUp({ pointerId: 12 });
@@ -1119,7 +1142,7 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
 // -----------------------------------------------------------------------------
 {
   w.S88DawTracks ||= { toUp: v => v, toLevel: v => v, dbText: v => String(v), meterOf: () => 0, peak: () => 0 };
-  for (const p of ['ui/table/works.js', 'ui/table/piano-life.js', 'ui/room/optics-kit.js', 'ui/room/synth-look-panel.js', 'ui/room/synth-look-parts.js', 'ui/room/synth-look.js', 'ui/room/synth.js', 'ui/room/synth-look-console.js', 'ui/room/desk.js', 'ui/room/machine.js']) {
+  for (const p of ['ui/table/works.js', 'ui/table/figures.js', 'ui/table/piano-life.js', 'ui/room/optics-kit.js', 'ui/room/synth-look-panel.js', 'ui/room/synth-look-parts.js', 'ui/room/synth-look.js', 'ui/room/synth.js', 'ui/room/synth-look-console.js', 'ui/room/desk.js', 'ui/room/machine.js']) {
     if (existsSync(p)) vm.runInThisContext(readFileSync(p, 'utf8'), { filename: p });
   }
   for (const d of readdirSync('ui/table/things')) {
@@ -1238,36 +1261,9 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   assert.equal(hud.placing(), null, 'Set down must complete placement');
   assert(A.tabletop().things.some(t => t.kind === 'synth'), 'Set down must place the drawn synth in the room');
 
-  // The phone drawer keeps the selected lab through pickup and Set down.
-  for (const file of ['mod-bar','kit/lettering','kit/display','kit/fx-shapes',
-    'kit/fx-face','kit/fx-labs']) {
-    const path = 'ui/'+file+'.js';
-    vm.runInThisContext(readFileSync(path,'utf8'),{filename:path});
-  }
-  hud.closeRing();
-  C.exec('room.menu',{open:true,section:'add',shelf:'machines'});
-  stepFrames(4);
+  // Lab inserts use the console. No movable cases on the phone shelf.
   const row = Tray.layout({section:'add',shelf:'machines',page:0},{w:390,h:844},T,C);
-  const cell = row.cells.find(c=>c.args.lab);
-  assert(cell?.imgPath);
-  const press = (pointerId,x,y) => {
-    const e = {pointerId,pointerType:'touch',button:0};
-    hud.onPointerDown(e,[x+10,y+10]);
-    hud.onPointerUp(e);
-    stepFrames(3);
-  };
-  press(54,row.x+cell.x,row.y+cell.y);
-  assert.equal(hud.placing()?.lab,cell.args.lab);
-  const set = hud.placing().buttons.find(b=>b.id==='place:set');
-  press(55,set.x,set.y);
-  const added = A.tabletop().things.at(-1);
-  assert.equal(added.kind,'machine');
-  assert(added.insert.endsWith('.'+cell.args.lab));
-  const bus = M.song.buses.find(b=>b.name==='Room');
-  assert.equal(bus.inserts.at(-1).type,cell.args.lab);
-  hud.closeRing();
-  w.S88Doc.undo();
-  stepFrames(3);
+  assert(!row.cells.some(c=>c.args.lab));
 
   // (b) Uniform first-press chooses & opens ring across hands: cello (wires), marimba (touch), pegwheel (holes), harp (page), tape (heads)
   resizeRoot(stageEl, 1440, 900);
@@ -1503,22 +1499,29 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   }
   assert(strPt, 'must find a tappable piano string point outside ring tokens on 390x844 phone');
   const farD = (roomObj.state.goal || roomObj.state.view).d;
-  // First press on far piano strings: chooses piano & opens ring, camera stays far
+  // The first press on far strings plays them and brings them near. It never opens the options.
   canvas.dispatchEvent({ type: 'pointerdown', pointerId: 80, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
   canvas.dispatchEvent({ type: 'pointerup', pointerId: 80, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
+  await H.tick(16); // (the hand waits this long to know a tap from a pinch)
   stepFrames(3);
-  assert.equal(hud.ringSlot(), piano.slot, 'first press on far piano strings must open action ring');
-  assert.equal(w.S88Table.page.sel, 'g' + piano.slot, 'first press must choose the piano');
-  assert((roomObj.state.goal || roomObj.state.view).d > farD * 0.85, 'first press must NOT fly close yet');
-
-  // Second press on piano strings while ring is STILL open (outside ring buttons): closes ring AND flies straight close in ONE press!
-  canvas.dispatchEvent({ type: 'pointerdown', pointerId: 81, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
-  canvas.dispatchEvent({ type: 'pointerup', pointerId: 81, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
-  stepFrames(3);
-  assert.equal(hud.ringSlot(), -1, 'press on chosen piano strings must close ring');
+  assert.equal(A.tabletop().chosen, piano.slot, 'the first press gives the piano the keys');
+  assert.equal(hud.ringSlot(), -1, 'the first press on far strings must play, not open the options');
   const closeD = (roomObj.state.goal || roomObj.state.view).d;
-  assert(closeD < farD * 0.65, `press on chosen piano strings with ring open must go straight close in 1 press (d=${closeD.toFixed(1)} vs far=${farD.toFixed(1)})`);
+  assert(closeD < farD * 0.65, `the first press on far strings must bring them close (d=${closeD.toFixed(1)} vs far=${farD.toFixed(1)})`);
   console.log(`Round 12 sweep: ${checkedSpots - failedRooms.length}/${checkedSpots} passed (172/172 synth+horn, ${flippedHornCount} flipped-horn, ${failedRooms.length} compact-walled phone grand failures: ${failedRooms.map(f => f.room).join(', ') || 'none'})`);
+}
+
+{
+  // What the view is brought up to stays solid, though something behind it was chosen before
+  const { state } = w.S88Table.page.room, things = A.tabletop().things;
+  const [near, other] = things;
+  if (near && other) {
+    w.S88Table.page.choose('g' + other.slot, true);
+    w.S88Table.page.stand.goNear(near.slot);
+    assert.equal(state.focusId, 'g' + near.slot, 'the near one is what the view is for');
+    stepFrames(30);
+    assert.equal(state.fades.has('g' + near.slot), false, 'and it does not fade');
+  }
 }
 
 // Tear down cleanly

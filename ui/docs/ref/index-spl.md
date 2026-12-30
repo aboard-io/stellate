@@ -247,6 +247,8 @@ This index lists every function, library function, command and block word of SPL
 - [bolt](lib-parts.md#bolt), The parts library
 - [both](lib-room.md#both), The room library
 - [bounce_ball](lib-sdk.md#bounce-ball), The sdk library
+- [bounce.run](cmd-audio.md#bounce-run), Audio track commands
+- [bounce.unbounce](cmd-audio.md#bounce-unbounce), Audio track commands
 - [bow](lib-euro-units.md#bow), The euro-units library
 - [bow](lib-parts.md#bow), The parts library
 - [box](lib-neon.md#box), The neon library
@@ -354,12 +356,15 @@ This index lists every function, library function, command and block word of SPL
 - [chair3](lib-genres.md#chair3), The genres library
 - [chalk.change](cmd-labs.md#chalk-change), Lab commands
 - [chalk.draw](cmd-labs.md#chalk-draw), Lab commands
+- [chalk.layer](cmd-labs.md#chalk-layer), Lab commands
+- [chalk.line](cmd-labs.md#chalk-line), Lab commands
 - [chalk.new](cmd-labs.md#chalk-new), Lab commands
 - [chalk.noteLocal](cmd-labs.md#chalk-notelocal), Lab commands
 - [chalk.noteMove](cmd-labs.md#chalk-notemove), Lab commands
 - [chalk.noteRemove](cmd-labs.md#chalk-noteremove), Lab commands
 - [chalk.paste](cmd-labs.md#chalk-paste), Lab commands
 - [chalk.remove](cmd-labs.md#chalk-remove), Lab commands
+- [chalk.rhythm](cmd-labs.md#chalk-rhythm), Lab commands
 - [chalk.rub](cmd-labs.md#chalk-rub), Lab commands
 - [chalk.set](cmd-labs.md#chalk-set), Lab commands
 - [chalk.slice](cmd-labs.md#chalk-slice), Lab commands
@@ -488,20 +493,27 @@ This index lists every function, library function, command and block word of SPL
 - [clave_drums](lib-world.md#clave-drums), The world library
 - [CLIP](words-dsp.md#clip), Sound program nodes
 - [clip.add](cmd-audio.md#clip-add), Audio track commands
+- [clip.consolidate](cmd-audio.md#clip-consolidate), Audio track commands
 - [clip.crossfade](cmd-audio.md#clip-crossfade), Audio track commands
+- [clip.detect](cmd-audio.md#clip-detect), Audio track commands
 - [clip.duplicate](cmd-audio.md#clip-duplicate), Audio track commands
 - [clip.fit](cmd-audio.md#clip-fit), Audio track commands
+- [clip.gainEnv](cmd-audio.md#clip-gainenv), Audio track commands
 - [clip.mark](cmd-audio.md#clip-mark), Audio track commands
 - [clip.markMove](cmd-audio.md#clip-markmove), Audio track commands
 - [clip.move](cmd-audio.md#clip-move), Audio track commands
 - [clip.mute](cmd-audio.md#clip-mute), Audio track commands
+- [clip.normalize](cmd-audio.md#clip-normalize), Audio track commands
+- [clip.range](cmd-audio.md#clip-range), Audio track commands
 - [clip.remove](cmd-audio.md#clip-remove), Audio track commands
 - [clip.reverse](cmd-audio.md#clip-reverse), Audio track commands
 - [clip.set](cmd-audio.md#clip-set), Audio track commands
+- [clip.slice](cmd-audio.md#clip-slice), Audio track commands
 - [clip.slip](cmd-audio.md#clip-slip), Audio track commands
 - [clip.speed](cmd-audio.md#clip-speed), Audio track commands
 - [clip.split](cmd-audio.md#clip-split), Audio track commands
 - [clip.straighten](cmd-audio.md#clip-straighten), Audio track commands
+- [clip.transfer](cmd-audio.md#clip-transfer), Audio track commands
 - [clip.trim](cmd-audio.md#clip-trim), Audio track commands
 - [clip.unmark](cmd-audio.md#clip-unmark), Audio track commands
 - [CLOCK](words-dsp.md#clock), Sound program nodes
@@ -1265,6 +1277,10 @@ This index lists every function, library function, command and block word of SPL
 - [grand](lib-euro-units.md#grand), The euro-units library
 - [GREATER](words-dsp.md#greater), Sound program nodes
 - [grid_hits](lib-rhythm.md#grid-hits), The rhythm library
+- [grid.join](cmd-insert.md#grid-join), Insert commands
+- [grid.load](cmd-insert.md#grid-load), Insert commands
+- [grid.move](cmd-insert.md#grid-move), Insert commands
+- [grid.put](cmd-insert.md#grid-put), Insert commands
 - [groove](lib-presets.md#groove), The presets library
 - [groove](lib-writing.md#groove), The writing library
 - [groove.save](cmd-transport.md#groove-save), Transport and performance commands
@@ -1365,6 +1381,7 @@ This index lists every function, library function, command and block word of SPL
 - [insert.program](cmd-insert.md#insert-program), Insert commands
 - [insert.remove](cmd-insert.md#insert-remove), Insert commands
 - [insert.row](cmd-insert.md#insert-row), Insert commands
+- [insert.send](cmd-insert.md#insert-send), Insert commands
 - [insert.type](cmd-insert.md#insert-type), Insert commands
 - [insert.wander](cmd-insert.md#insert-wander), Insert commands
 - [Inside the library](lib-gm-bank.md#inside-the-library), The gm-bank library
@@ -1974,7 +1991,8 @@ This index lists every function, library function, command and block word of SPL
 - [near](lib-cube.md#near), The cube library
 - [nearest](lib-cube.md#nearest), The cube library
 - [negative](lib-films.md#negative), The films library
-- [neural9](lib-euro-units.md#neural9), The euro-units library
+- [nest_patch](lib-euro-units.md#nest-patch), The euro-units library
+- [neural9_chip](lib-universal-gm.md#neural9-chip), The universal-gm library
 - [neural9_core_voices](lib-universal-gm.md#neural9-core-voices), The universal-gm library
 - [neural9_cores](lib-universal-gm.md#neural9-cores), The universal-gm library
 - [neural9_drum_kit_defaults](lib-universal-gm.md#neural9-drum-kit-defaults), The universal-gm library
@@ -2754,6 +2772,8 @@ This index lists every function, library function, command and block word of SPL
 - [room.level](cmd-room.md#room-level), Room commands
 - [room.lift](cmd-room.md#room-lift), Room commands
 - [room.light](cmd-room.md#room-light), Room commands
+- [room.listen](cmd-room.md#room-listen), Room commands
+- [room.lock](cmd-room.md#room-lock), Room commands
 - [room.look](cmd-room.md#room-look), Room commands
 - [room.make](cmd-room.md#room-make), Room commands
 - [room.mend](cmd-room.md#room-mend), Room commands
@@ -2766,6 +2786,7 @@ This index lists every function, library function, command and block word of SPL
 - [room.pin](cmd-room.md#room-pin), Room commands
 - [room.pins](cmd-room.md#room-pins), Room commands
 - [room.place](cmd-room.md#room-place), Room commands
+- [room.play](cmd-room.md#room-play), Room commands
 - [room.pluck](cmd-room.md#room-pluck), Room commands
 - [room.pour](cmd-room.md#room-pour), Room commands
 - [room.preset](cmd-room.md#room-preset), Room commands
@@ -2937,7 +2958,6 @@ This index lists every function, library function, command and block word of SPL
 - [score.shade](cmd-additional.md#score-shade), More SPL commands
 - [score.under](cmd-additional.md#score-under), More SPL commands
 - [score.write](cmd-additional.md#score-write), More SPL commands
-- [scores.find](cmd-additional.md#scores-find), More SPL commands
 - [scores.open](cmd-additional.md#scores-open), More SPL commands
 - [sdk_step](lib-sdk.md#sdk-step), The sdk library
 - [sdk.builder](cmd-mangle.md#sdk-builder), Mangle commands
@@ -2988,6 +3008,7 @@ This index lists every function, library function, command and block word of SPL
 - [section.txLength](cmd-arrange.md#section-txlength), Arrangement commands
 - [section.txMix](cmd-arrange.md#section-txmix), Arrangement commands
 - [section.unlink](cmd-arrange.md#section-unlink), Arrangement commands
+- [section.vowel](cmd-arrange.md#section-vowel), Arrangement commands
 - [sectiondrums](lib-genres.md#sectiondrums), The genres library
 - [sectionplays](lib-genres.md#sectionplays), The genres library
 - [sections](lib-river-form.md#sections), The river-form library
@@ -3569,6 +3590,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.tuning](cmd-track.md#track-tuning), Track, bus and zone commands
 - [track.unfreeze](cmd-track.md#track-unfreeze), Track, bus and zone commands
 - [track.vca](cmd-track.md#track-vca), Track, bus and zone commands
+- [track.vowel](cmd-track.md#track-vowel), Track, bus and zone commands
 - [track.width](cmd-track.md#track-width), Track, bus and zone commands
 - [track.word](cmd-track.md#track-word), Track, bus and zone commands
 - [track.wordsFrom](cmd-track.md#track-wordsfrom), Track, bus and zone commands
@@ -3579,11 +3601,13 @@ This index lists every function, library function, command and block word of SPL
 - [transform_grid](lib-transforms.md#transform-grid), The transforms library
 - [transform_pattern_notes](lib-transform-lanes.md#transform-pattern-notes), The transform-lanes library
 - [transform.apply](cmd-transform.md#transform-apply), Transformation commands
+- [transform.audition](cmd-transform.md#transform-audition), Transformation commands
 - [transform.branch](cmd-transform.md#transform-branch), Transformation commands
 - [transform.check](cmd-transform.md#transform-check), Transformation commands
 - [transform.join](cmd-transform.md#transform-join), Transformation commands
 - [transform.make](cmd-transform.md#transform-make), Transformation commands
 - [transform.open](cmd-transform.md#transform-open), Transformation commands
+- [transform.remove](cmd-transform.md#transform-remove), Transformation commands
 - [transform.save](cmd-transform.md#transform-save), Transformation commands
 - [transform.tile.add](cmd-transform.md#transform-tile-add), Transformation commands
 - [transform.tile.move](cmd-transform.md#transform-tile-move), Transformation commands
@@ -3686,11 +3710,8 @@ This index lists every function, library function, command and block word of SPL
 - [unique](lib-lists.md#unique), The lists library
 - [unison](lib-instrument.md#unison), The instrument library
 - [unit](lib-euro.md#unit), The euro library
-- [universal_gm_chip](lib-universal-gm.md#universal-gm-chip), The universal-gm library
-- [universal_gm_continuum](lib-universal-gm.md#universal-gm-continuum), The universal-gm library
 - [universal_gm_entry](lib-universal-gm.md#universal-gm-entry), The universal-gm library
 - [universal_gm_families](lib-universal-gm.md#universal-gm-families), The universal-gm library
-- [universal_gm_instrument](lib-universal-gm.md#universal-gm-instrument), The universal-gm library
 - [universal_gm_names](lib-universal-gm.md#universal-gm-names), The universal-gm library
 - [unnamed](lib-changes.md#unnamed), The changes library
 - [unpatch](lib-cabinet-systems.md#unpatch), The cabinet-systems library
@@ -3966,7 +3987,6 @@ This index lists every function, library function, command and block word of SPL
 - [voice.vibDelay](cmd-voice.md#voice-vibdelay), Voice commands
 - [voice.vibRate](cmd-voice.md#voice-vibrate), Voice commands
 - [voice.vibReg](cmd-voice.md#voice-vibreg), Voice commands
-- [voice.vowel](cmd-voice.md#voice-vowel), Voice commands
 - [voice.wave](cmd-voice.md#voice-wave), Voice commands
 - [voice.wavePos](cmd-voice.md#voice-wavepos), Voice commands
 - [voice.wharm](cmd-voice.md#voice-wharm), Voice commands

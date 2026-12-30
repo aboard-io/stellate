@@ -68,6 +68,11 @@ function opened(P, parts) {
   for (const k of [0, 1]) if (parts >> (12 + k) & 1) P.part('block' + k, 'cedar');
 }
 S88TableLook('guitar', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'strings', player: 'builtin', selfWhy: 'Built-in six-finger plucking rail and six-finger fretting rails',
+    frets: 19, fretless: false, wide: 2.2, range: [40, 83], front: [0, 0, 1],
+    strings: OPEN.map((n, i) => [n, across(i, NUT), NUT, over(NUT), across(i, BRIDGE), BRIDGE, over(BRIDGE), across(i, BRIDGE + 13), BRIDGE + 13, over(BRIDGE + 13)]),
+  }) : {}),
   ends: { out: [[8, 9, 0]] }, front: true,
   shapes(K) {
     const flat = K.roll(PI / 2), ring = (r0, r1, h) => K.lathe([[r0, 0], [r1, 0], [r1, h], [r0, h]], 60);
@@ -158,8 +163,9 @@ S88TableLook('guitar', {
     const at = capo(t), y0 = standsAt(t), screws = t.lies.filter(q => q[0] === 'screw').map(([, much, where, nth], n) => ({ much, y: lies(where / 100)[1], gap: gapOf(nth ?? n), r: 0.34 * (0.7 + much / 9) })); let sum = 0;
     for (let i = 0; i < 6; ++i) {
       const q = k.s[i], raw = t.told.length > 11 ? t.told[i] : 0, held = raw % 32, gone = (raw >> 9 & 1) > 0, plucks = Math.floor(raw / 32) % 8, swing = told ? t.told[6 + i] : 0; sum += swing;
-      if (plucks !== q.plucks) { if (q.plucks != null) { q.by = (raw >> 8 & 1) > 0; q.go = SLIP - 1e-3; if (!q.by) q.way = -q.way; } q.plucks = plucks; } else q.go = Math.min(1, q.go + t.dt * 6.5);
-      if (held > 1) q.fret += (held - 1 - q.fret) * Math.min(1, t.dt * 40); q.on += ((held > 1 && held - 1 > at ? 1 : 0) - q.on) * Math.min(1, t.dt * 30);
+      if (plucks !== q.plucks) { if (q.plucks != null || plucks) { q.by = (raw >> 8 & 1) > 0; q.go = SLIP - 1e-3; if (!q.by) q.way = -q.way; } q.plucks = plucks; } else q.go = Math.min(1, q.go + t.dt * 6.5);
+      if (held > 1) q.fret = held - 1;
+      q.on = held > 1 && held - 1 > at ? 1 : Math.max(0, q.on - t.dt * 30);
       const wound = i < 3, material = wound ? 'metal' : t.made('STRINGS'), colour = wound ? SILVER : null, thick = THICK[i], stop = held > 1 ? held - 1 : at, end = stop ? fretAt(stop) : NUT, line = (a, b) => beam(P, 'string', material, colour, a, b, thick);
       // ---- the finger that plucks: from one side of its string to the other, the string along with it until it slips off its nose
       const stands = y0 + (i % 2 ? 0.6 : -0.6), aside = q.by ? q.way * REST : q.way * (q.go < SLIP ? -REST + (REST + 0.12) * q.go / SLIP : 0.12 + (REST - 0.12) * Math.min(1, (q.go - SLIP) / 0.3));

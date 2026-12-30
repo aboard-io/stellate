@@ -146,19 +146,6 @@
     "voice.glottis"
    ]
   },
-  "voice.vowel": {
-   "about": "Moves every vowel along a line from EE to OO.",
-   "args": {
-    "value": "The distance. Less than 0 moves toward EE, and more than 0 toward OO."
-   },
-   "needs": "a VOICE operator",
-   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.vowel value=-20",
-   "see": [
-    "voice.square",
-    "voice.open",
-    "voice.tongue"
-   ]
-  },
   "voice.cons": {
    "about": "Sets how loud the consonants are.",
    "args": {
@@ -365,8 +352,8 @@
    "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.open value=30",
    "see": [
     "voice.tongue",
-    "voice.vowel",
-    "voice.shape"
+    "voice.shape",
+    "track.vowel"
    ]
   },
   "voice.tongue": {
@@ -378,7 +365,7 @@
    "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.tongue value=-20",
    "see": [
     "voice.open",
-    "voice.vowel"
+    "track.vowel"
    ]
   },
   "voice.nasal": {
@@ -658,7 +645,7 @@
    "see": [
     "voice.pull",
     "voice.aimPoint",
-    "voice.vowel"
+    "track.vowel"
    ]
   },
   "voice.pull": {
@@ -911,7 +898,7 @@
    "needs": "a VOICE operator",
    "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.own.round value=0.5",
    "see": [
-    "voice.vowel"
+    "track.vowel"
    ]
   },
   "voice.own.bounce": {

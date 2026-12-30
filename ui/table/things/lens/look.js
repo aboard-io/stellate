@@ -12,7 +12,7 @@ S88TableLook('lens', {
       grip:hoop([[16.3,2],[16.8,2],[16.8,2.08],[16.3,2.08]]) };
   },
   draw(P,t) {
-    G.foot(P); P.part('foot','brass'); P.in({y:22}, () => {
+    G.foot(P); P.part('foot','brass'); P.in({y:22,z:G.shake(t)}, () => {
       P.part('barrel','brassTarnished'); P.part('grip','enamel','blue');
       for (const roll of [0,Math.PI]) P.part('rim','brassLacquered',null,{roll});
       P.optic?.('lens',15.1,15.1,1.2,G.dial(t,0,'POWER'));

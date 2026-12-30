@@ -13,16 +13,16 @@ namespace s88 {
 
 namespace {
 // each sound of a song: its tracks', their kits', programs' and layers'
-template <class F> void eachPatch(const Song& s, F&& fn) {
+template <class F> void eachPatch(Song& s, F&& fn) {
     for (int t = 0; t < s.nTracks; ++t) {
-        const Track& tr = s.tracks[size_t(t)];
+        Track& tr = s.tracks[size_t(t)];
         fn(tr.patch);
-        for (const Patch& p : tr.kit) fn(p);
-        for (const auto& l : tr.layers) fn(l.patch);
-        for (const auto& sd : tr.sounds) {
+        for (Patch& p : tr.kit) fn(p);
+        for (auto& l : tr.layers) fn(l.patch);
+        for (auto& sd : tr.sounds) {
             fn(sd.patch);
-            for (const Patch& p : sd.kit) fn(p);
-            for (const auto& l : sd.layers) fn(l.patch);
+            for (Patch& p : sd.kit) fn(p);
+            for (auto& l : sd.layers) fn(l.patch);
         }
     }
 }
@@ -39,7 +39,8 @@ Need Studio::pieceNeed(const Piece& p) const {
 void Studio::refusePiece(const Piece& p, const Need& need) {
     std::string name = p.file;
     if (p.file == "tables") { for (const WaveSet& w : bnk.tables->sets) if (w.place == long(p.at)) { name = w.name; break; } }
-    else if (p.file.compare(0, 6, "cards/") == 0) name = p.file == pieces.nets[Pieces::VOX].file ? "VOX ML" : "THE SINGER";
+    else if (p.file.compare(0, 6, "cards/") == 0) name = p.file == pieces.nets[Pieces::VOX].file ? "VOX ML" :
+        p.file == pieces.nets[Pieces::MORPH].file ? "NEURAL 9 MORPH" : "THE SINGER";
     else for (const Sample& m : bnk.samples) if (m.at == long(p.at) && p.file == m.file()) { name = m.name; break; }
     pieces.refused.push_back({ p.file, p.at, p.bytes, need.bytes, name, lastTurn });
 }
@@ -60,13 +61,30 @@ void Studio::lookUp(Snapshot& s) {
         for (const auto& z : bnk.groups[size_t(g)].zones) for (const auto& c : z.cands) for (int k : c) own[size_t(k)].used = now;
     };
     for (size_t i = 0; i < own.size() && i < s.bank.samples.size(); ++i) own[i].used = std::max(own[i].used, s.bank.samples[i].used);
-    bool asked[Pieces::VOX + 1] = {};
+    bool asked[Pieces::MORPH + 1] = {};
     const auto net = [&](int k) {
         Pieces::Net& n = pieces.nets[k];
         n.used = now;
-        if (!pieces.on || n.refused || (k < Pieces::VOX ? bool(pieces.cards[k]) : pnet::registry().vox4.loaded)) return;
+        if (k >= Pieces::VOX) {
+            const auto& registry = pnet::registry();
+            if (n.refused || (k == Pieces::VOX ? registry.vox4().loaded : bool(registry.get(pnet::ROLE_MORPH)))) return;
+            if (readAsset) {
+                std::vector<uint8_t> bytes;
+                n.in = readAsset(n.file, bytes) && pnet::registry().loadCard(bytes.data(), bytes.size());
+                n.refused = !n.in;
+            } else if (pieces.on) {
+                pieces.want(n.file, 0, 0, now);
+                if (!asked[k]) coming += netRoom(k == Pieces::VOX ? 3600 * heap::KB : 20992);
+                asked[k] = true;
+            }
+            return;
+        }
+        if (!pieces.on || n.refused || pieces.cards[k]) return;
         pieces.want(n.file, 0, 0, now);
-        if (!asked[k]) coming += k == Pieces::VOX ? netRoom(3600 * heap::KB) : netRoom(2100 * heap::KB); // (once, however many sing by it)
+        // Reserve the resident singer weights once. Card::load keeps the
+        // matrices quantized. pieceRoom checks the temporary file too.
+        constexpr size_t singerBytes = 2100 * heap::KB;
+        if (!asked[k]) coming += Need{ singerBytes, singerBytes };
         asked[k] = true;
     };
     for (int i = 0; i < s.song.nTracks; ++i) {
@@ -89,17 +107,47 @@ void Studio::lookUp(Snapshot& s) {
         tr.singerCard = take(tr.singerId);
         if (o->mixed) tr.partner = take(singer::ranges[tr.singerId].partner);
     }
-    eachPatch(s.song, [&](const Patch& p) {
+    // Silence only the dependent operator in this playback snapshot. The
+    // document still has the original patch for a retry or a new session.
+    const auto missing = [&](int k) { return pieces.on && pieces.nets[k].refused; };
+    const auto graph = [&](const auto& self, const inst::Instrument& inst, bool vox, Op& op) -> void {
+        for (const auto& zone : inst.zones) if (zone.inst) self(self, *zone.inst, vox, op);
+        for (const auto& part : inst.parts) if (part.kind == "ddsp") {
+            int a = 0, b = 0, pa = 0, pb = 56;
+            for (const auto& kv : part.set) {
+                const int v = int(std::lround(kv.second));
+                if (kv.first == "coreA") a = v;
+                if (kv.first == "coreB") b = v;
+                if (kv.first == "program") pa = v;
+                if (kv.first == "morphTarget") pb = v;
+            }
+            if (vox && (a == 7 || b == 7)) {
+                net(Pieces::VOX);
+                if (missing(Pieces::VOX)) op.type = OP_OFF;
+            }
+            if (port::DdspExciter::learned(a, pa) || port::DdspExciter::learned(b, pb)) {
+                net(Pieces::MORPH);
+                if (missing(Pieces::MORPH)) op.type = OP_OFF;
+            }
+        }
+    };
+    eachPatch(s.song, [&](Patch& p) {
         if (p.sampler) {
             for (int i : regions::recordings(*p.sampler))
                 if (size_t(i) < own.size()) own[size_t(i)].used = now;
             return; // the display operator would request its entire group
         }
-        for (const Op& o : p.ops) {
+        for (Op& o : p.ops) {
             if (o.type == OP_SAMPLE || o.type == OP_ADD || o.type == OP_SPECTRA || o.type == OP_SPLICE || o.type == OP_FORMANT) use(o.sample);
-            if ((o.type == OP_VOICE && (o.engine == SE_VOX_ML || std::count(std::begin(o.seng), std::end(o.seng), int(SE_VOX_ML)) > 0)) || o.builtVoxMask != 0) net(Pieces::VOX);
+            const bool vox = o.engine == SE_VOX_ML || std::count(std::begin(o.seng), std::end(o.seng), int(SE_VOX_ML)) > 0;
+            if (o.type == OP_VOICE && vox) {
+                net(Pieces::VOX);
+                if (missing(Pieces::VOX)) o.type = OP_OFF;
+            }
+            if (isSinger(o) && missing(upperSinger(o))) o.type = OP_OFF;
             if (o.type != OP_BUILT) continue;
             const auto& made = built::check(built::descOf(o.inst, o.wave)); // (Neural 9: a core that plays a recording, or a cube, by its number)
+            if (made.inst) graph(graph, *made.inst, vox, o);
             if (made.inst) for (const auto& part : made.inst->parts) if (part.kind == "ddsp") {
                 int cube = 0; bool cubes = false; // (the first cube, when it says none; a number past them all is the last)
                 for (const auto& kv : part.set) {
@@ -113,8 +161,17 @@ void Studio::lookUp(Snapshot& s) {
             }
         }
     });
+    // A failed card stays quiet until it leaves the song. Reselecting
+    // it starts a fresh request, without a retry loop on each publish.
+    for (int k = 0; k <= Pieces::MORPH; ++k)
+        if (pieces.nets[k].used != now) pieces.nets[k].refused = false;
     for (const Sample& m : own) if (m.used >= now && m.lacks()) pieces.want(m.file(), size_t(m.at), m.storedBytes(), now);
     for (const WaveSet& w : bnk.tables->sets) if (w.used >= now && w.lacks()) pieces.want("tables", size_t(w.place), w.storedBytes(), now);
+    // want() has renewed shared requests. Leave explicit command reads
+    // and streaming parts (turn zero) alone. Late IDs no longer match.
+    pieces.out.erase(std::remove_if(pieces.out.begin(), pieces.out.end(), [&](const Piece& p) {
+        return !p.in && p.used && p.used != now;
+    }), pieces.out.end());
     pieces.refused.erase(std::remove_if(pieces.refused.begin(), pieces.refused.end(), [&](const auto& r) { return r.turn != now; }), pieces.refused.end()); // (the song reads it no more)
     for (const Piece& p : pieces.out) if (!p.in) coming += pieceNeed(p); // (their room is kept for them, from the song's effects)
     s.coming = coming;
@@ -157,7 +214,13 @@ void Studio::letGo() {
         Pieces::Net& n = pieces.nets[k];
         if (!n.in || n.used >= oldest) continue;
         n.in = false;
-        if (k == Pieces::VOX) { pnet::registry().vox4 = {}; continue; }
+        if (k == Pieces::VOX) {
+#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
+            pnet::registry().speech.evict();
+#endif
+            continue;
+        }
+        if (readAsset) continue; // native singer cards are decoded lazily and reused
         pieces.cards[k].reset();
     }
 }
@@ -178,11 +241,11 @@ bool Studio::netAgain(const std::string& card) {
     return false;
 }
 
-std::string Studio::need() {
+std::string Studio::need(bool includePending) {
     if (!streams.empty()) stream();
     std::string s;
     for (Piece& p : pieces.out) {
-        if (p.told) continue;
+        if (p.told && !includePending) continue;
         p.told = true;
         s += (s.empty() ? "[" : ",") + ("[" + std::to_string(p.id) + ",\"" + p.file + "\"," + std::to_string(p.at) + "," + std::to_string(p.bytes) + "]");
     }
@@ -194,7 +257,9 @@ uint8_t* Studio::pieceRoom(int id, size_t bytes) {
         Piece& p = pieces.out[i];
         if (p.id != id) continue;
         const bool net = p.file.compare(0, 6, "cards/") == 0;
-        if (bytes == 0 && net) for (auto& n : pieces.nets) if (p.file == n.file) n.refused = true; // (once is enough)
+        // Complete a failed card through piecesDone too, so the snapshot
+        // changes even if no other pieces arrive.
+        if (bytes == 0 && net) { p.in = true; return nullptr; }
         const bool take = p.file.compare(0, 5, "take/") == 0;
         if (take && (bytes != p.bytes || !partRoom(p))) partCame(p, true), bytes = 0;
         if ((bytes != p.bytes && !net) || bytes == 0) { pieces.out.erase(pieces.out.begin() + long(i)); return nullptr; }
@@ -203,7 +268,7 @@ uint8_t* Studio::pieceRoom(int id, size_t bytes) {
         const bool card = p.file != "samples" && p.file != "tables";
         Need need = net ? netRoom(bytes) : pieceNeed(p);
         for (const Piece& q : pieces.out) if (q.in && q.file == "tables") need += { pieceNeed(q).bytes - q.bytes, pieceNeed(q).piece }; // (those that wait beside it are to be made yet)
-        if (!need.fits()) { refusePiece(p, need); pieces.out.erase(pieces.out.begin() + long(i)); return nullptr; }
+        if (!heap::more(need.most(), need.piece)) { refusePiece(p, need); pieces.out.erase(pieces.out.begin() + long(i)); return nullptr; }
         if (card) p.data.resize(bytes); else p.pcm.resize(bytes / 2);
         p.in = true;
         return p.room();
@@ -217,8 +282,9 @@ bool Studio::piecesDone() {
         if (!p.in) continue;
         if (p.part || p.part16) { any |= partCame(p, false); continue; } // (the song has the take already)
         any = true;
-        for (int k = 0; k <= Pieces::VOX; ++k) if (p.file == pieces.nets[k].file) {
-            if (k == Pieces::VOX) pieces.nets[k].in = pnet::registry().loadCard(p.data.data(), p.data.size());
+        for (int k = 0; k <= Pieces::MORPH; ++k) if (p.file == pieces.nets[k].file) {
+            if (p.data.empty()) pieces.nets[k].in = false;
+            else if (k >= Pieces::VOX) pieces.nets[k].in = pnet::registry().loadCard(p.data.data(), p.data.size());
             else {
                 pieces.cards[k] = singer::loadCard(p.data.data(), p.data.size(), k);
                 pieces.nets[k].in = bool(pieces.cards[k]);

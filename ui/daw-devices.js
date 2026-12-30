@@ -1,8 +1,6 @@
-// THE DEVICES OF A TRACK, each in its own tab (ui/daw-dock.js): the instrument; one thing at a time that moves it, in Mods; and in FX its
-// effects as its sound goes through them, with the labs to add at the left, a + where another can go, and its channel last. A bus and the master have a chain of the same kind. A track of notes only has that of the
-// track that it plays into. An effect is
-// moved by its name, or by its menu. The cards are laid out by ui/daw-grid.js. Defines window.S88DawDevices: a function of
-// the page's helpers (g).
+// The instrument and its modulation have their own tabs. FX starts with
+// one grid per strip, including the selected pad on a drum track.
+// A track that plays into another shows that instrument's devices.
 (function () {
 'use strict';
 const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, P = W.S88Plain, SI = W.S88SynthIcons, { h, icon, menu } = P;
@@ -28,7 +26,9 @@ function main(cards) {
 }
 /** what the instrument of a track is called: its tab has the same name */
 function nameOf(t) {
-  const tr = S().tracks[t], into = TR.midiInto(t);
+  const tr = S().tracks[t];
+  if (!tr) return "";
+  const into = TR.midiInto(t);
   if (into >= 0 && into !== t) return nameOf(into);
   if (tr.mode === 3 || tr.mode === 4) return nice(tr.name);
   return tr.patch.name === 'INIT' ? msg('daw-plain-sound') : nice(W.S88Hosts?.at(S(), t)?.name || tr.patch.name || tr.name);
@@ -69,33 +69,7 @@ function instrument(t) {
 }
 
 // ======================================================================= the effects
-/** a place for another effect. slot: that of the effect it goes before, or null for the last */
-function plus(at, slot) {
-  const k = slot == null ? 'addfx' : 'addfx.' + slot;
-  return { fixed: true, px: 30, w: [1, 1, 1], el: h('div', { class: 'dvplus' }, h('button', { type: 'button', class: 'pl-b', 'data-k': k, 'aria-haspopup': 'menu', 'aria-label': msg('districts-add-effect'), title: msg('districts-add-effect'),
-    onclick: e => g.effectMenu(e.currentTarget, at, slot == null ? undefined : (name, group) => {
-      const merge = 'fx+' + performance.now(), list = () => A.insList(S(), at), to = A.insertFree(list());
-      if (!g.addEffect(at,name,group,merge)) return;
-      if (to !== slot) act('insert.move', { ...at, slot: to, to: slot }, merge);
-      if (name === 'LOOPLAB') return g.openLooplab(at.t,slot);
-      paint();
-    }) }, icon('plus', 18))) };
-}
-/** the labs, each a press away, at the left of the chain whatever is in it; then all the rest, to search */
-function labs(at) {
-  const add = name => { if (!g.addEffect(at, name, 'labs')) return; paint(); requestAnimationFrame(() => [...document.querySelectorAll('.body.dv [data-slot]')].at(-1)?.scrollIntoView({ inline: 'nearest', block: 'nearest' })); };
-  const tile = name => h('button', { type: 'button', class: 'pl-b fxadd', 'data-k': 'add.' + name, title: M.INSERT_TYPES.find(q => q.name === name)?.help || nice(name), onclick: () => add(name) }, h('i', { 'aria-hidden': 'true', html: W.S88Icons.svg(W.S88Icons.effect(name).icon, 24) }), h('span', null, nice(name)));
-  return { id: 'labs', name: msg('districts-add-effect'), actsW: 40, acts: [button('addfx.all', icon('search', 16), e => g.effectMenu(e.currentTarget, at), { 'aria-haspopup': 'menu', 'aria-label': msg('dock-every-effect'), title: msg('dock-every-effect') })],
-    sections: [{ w: [2, 2, 6], fits: true, body: () => h('div', { class: 'fxadds' }, Object.keys(M.LABS).map(tile)) }] };
-}
-function effects(at, inserts) {
-  const list = (inserts || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x));
-  return list.flatMap((q, i) => {
-    const card = g.fxCard({ ...at, slot: q.slot }, q.x, { first: !i, last: i === list.length - 1, by: d => act('insert.move', { ...at, slot: q.slot, to: list[i + d].slot }) });
-    card.moves = { list, i };
-    return [plus(at, q.slot), card];
-  }).concat(plus(at, null));
-}
+const grid=at=>W.S88DawEffects.card(g,at);
 
 // ======================================================================= the channel
 /** how loud, where between left and right, how much goes to each bus, and where all of it goes. at: { t } or { g } */
@@ -115,15 +89,22 @@ function cards(tab) {
   if (!id) {
     const t = U.t, tr = s.tracks[t];
     if (tab === 'mods' && moves(t)) return mover(t);
-    if (tab !== 'effects') return [...instrument(t), tab === 'sound' && W.S88DawLoops(g)].filter(Boolean);
-    return [labs({ t }), ...effects({ t }, tr.inserts), Z.eq(t), channel('t' + t, nice(tr.name), { t }, ['tracks', t], tr, color(t)), ...tr.mode === 3 ? g.padEffects(t, U.pad) : []];
+    if (tab !== 'effects') {
+      const body = tr.stands >= 0 && A.standOf(t);
+      const list = body && W.S88Hosts.params(s,t).filter(p => p.roomSlot === body.slot).map(p =>
+        K(nice(p.name), ['room',body.slot,p.key], { value:p.value, def:p.def,
+          format:v => W.S88Tabletop.shown(p.dial,v),
+          set:(value,id) => act('room.set',{slot:body.slot,key:p.key,value},id) }));
+      return [...instrument(t), list?.length && { id:'roombody'+t, name:body.name, sections:[{ list }] }, tab === 'sound' && W.S88DawLoops(g)].filter(Boolean);
+    }
+    return [grid({ t }), Z.eq(t), channel('t' + t, nice(tr.name), { t }, ['tracks', t], tr, color(t)), ...tr.mode === 3 ? g.padEffects(t, U.pad) : []];
   }
   if (id === 'master') {
     const { more, sections, ...card } = g.mixCards().find(q => q.id === 'song');
-    return [labs({ g: -1 }), ...effects({ g: -1 }, s.mix?.inserts), ...Z.songSet().map((q, i) => ({ id: 'master' + i, name: q.name, off: q.off, actsW: 60, acts: Z.songSwitch(i, q.off ? msg('mixer-off') : msg('mixer-on')), sections: [{ ...q, off: false }] })), { ...card, name: msg('surface-channel'), sections }];
+    return [grid({ g: -1 }), ...Z.songSet().map((q, i) => ({ id: 'master' + i, name: q.name, off: q.off, actsW: 60, acts: Z.songSwitch(i, q.off ? msg('mixer-off') : msg('mixer-on')), sections: [{ ...q, off: false }] })), { ...card, name: msg('surface-channel'), sections }];
   }
   const n = Number(id.slice(3)), q = s.buses[n], eq = R.busEq(n);
-  return [labs({ g: n }), ...effects({ g: n }, q.inserts), { id: 'eq' + id, name: eq.name, off: eq.off, actsW: 60, acts: eq.acts, sections: [eq] }, channel(id, g.busName(id), { g: n }, ['buses', n], q, g.busColor(n))];
+  return [grid({ g: n }), { id: 'eq' + id, name: eq.name, off: eq.off, actsW: 60, acts: eq.acts, sections: [eq] }, channel(id, g.busName(id), { g: n }, ['buses', n], q, g.busColor(n))];
 }
 /** whose devices they are: those of a track of notes only are those of the track that it plays, and that is said before them */
 function shownOf(tab) {
@@ -131,39 +112,6 @@ function shownOf(tab) {
   return into < 0 ? { list: cards(tab) } : { t: into, first: { id: 'midi' + U.t, name: msg('midi-to'), sections: [{ w: [1, 1, 1], fits: true, body: (t => () => h('div', { class: 'dvmidi' }, TR.midiTo(t, 'dv' + t)))(U.t) }] } };
 }
 
-/** an effect taken by its name goes with the hand, and is put before or after the ones it passes */
-function drag(box, at) {
-  if (box.matches('.phone, .rows')) return; // (there they lie in rows, and the menu of each moves it)
-  const all = [...box.querySelectorAll('[data-slot]')];
-  if (all.length < 2) return;
-  all.forEach((e, i) => {
-    const grip = e.querySelector('header, .fst-top');
-    grip?.classList.add('dvgrip');
-    if (grip) W.S88Hold.over(grip, ev => {
-      if (ev.button || ev.target.closest('button:not(.fst-name), select')) return;
-      const x0 = ev.clientX, mid = all.map(q => { const r = q.getBoundingClientRect(); return r.left + r.width / 2; });
-      let to = i, moved = false;
-      W.S88Hold.start(ev, { waits: true, cancel: paint,
-        move(q) {
-          const dx = q.clientX - x0;
-          if (!moved && Math.abs(dx) < 6) return;
-          moved = P.dragging = true;
-          e.classList.add('up');
-          e.style.transform = `translateX(${dx / (e.getBoundingClientRect().width / e.offsetWidth || 1)}px)`;
-          to = mid.filter((m, k) => k !== i && mid[i] + dx > m).length;
-          all.forEach((a, k) => { if (k !== i) a.classList.toggle('gives', k > i ? k <= to : k >= to); });
-        },
-        end() {
-          if (!moved) return;
-          e.addEventListener('click', v => { v.stopPropagation(); v.preventDefault(); }, { capture: true, once: true });
-          if (to !== i) act('insert.move', { ...at, slot: +e.dataset.slot, to: +all[to].dataset.slot }); else paint();
-        } });
-    });
-  });
-}
-
-// Keep the page and audition settings when an edit or undo repaints the dock.
-// The document owns all eight values, including edits made outside this panel.
 const labViews = new Map();
 function modelLab(box) {
   const into = TR.midiInto(U.t), t = into < 0 ? U.t : into;
@@ -217,6 +165,16 @@ function modelLab(box) {
 }
 
 
+function effectsSame(a, b) {
+  if (!a || !b || a.fixed.some((v, i) => v !== b.fixed[i])) return false;
+  if (a.owner === b.owner) return true;
+  if (!a.owner || !b.owner) return false;
+  const keys = new Set([...Object.keys(a.owner), ...Object.keys(b.owner)]);
+  for (const k of keys) if (k !== 'joins' && k !== 'inserts' && a.owner[k] !== b.owner[k]) return false;
+  const shape = list => (list || []).map(j => [j.from, j.to, j.kind, j.level].join(':')).join('|');
+  if (shape(a.owner.joins) !== shape(b.owner.joins)) return false;
+  return a.owner.inserts === b.owner.inserts || JSON.stringify(a.owner.inserts) === JSON.stringify(b.owner.inserts);
+}
 /** ID: a bus on the Map, which is not the one that is chosen in the song */
 function draw(box, id = null, tab = 'sound') {
   if (id && id !== U.bus) { const was = U.bus; try { U.bus = id; return draw(box, null, tab); } finally { U.bus = was; } }
@@ -239,6 +197,13 @@ function draw(box, id = null, tab = 'sound') {
     }
   }
   const of = shownOf(tab), chosen = U.t;
+  if (tab === 'effects' && of.t == null && !U.seek) {
+    const s = S(), owner = !U.bus ? s.tracks[U.t] : U.bus === 'master' ? s.mix : s.buses?.[Number(U.bus.slice(3))];
+    const snap = { owner, fixed: [U.bus || '', U.t, owner?.mode === 3 ? U.pad : -1, s.master, s.buses, s.micro,
+      box.clientWidth, box.clientHeight, innerWidth <= 820, [...U.open].sort().join(), W.S88L10n.lang()] };
+    if (box.querySelector('.lg-board') && effectsSame(box._fxSnap, snap)) return;
+    box._fxSnap = snap;
+  } else box._fxSnap = null;
   if (of.t == null) return lay(box, of.list, null, tab);
   // (everything here is made for the chosen track: that is the other one while it is made)
   try { U.t = of.t; lay(box, cards(tab), of.first, tab); } finally { U.t = chosen; }
@@ -252,9 +217,9 @@ function lay(box, made, first, tab) {
   if (list.length === 1 && list[0].sections?.[0]?.w) list[0] = { ...list[0], sections: list[0].sections.map((q, i) => i ? q : { ...q, w: [q.w[0], q.w[1], 99] }) };
   g.D.lay(body, list, { stack: innerWidth <= 820 });
   // (which card is which effect, for the hand and for what goes to one)
-  const at = U.bus ? { g: U.bus === 'master' ? -1 : Number(U.bus.slice(3)) } : { t: U.t }, shown = list;
+  const shown = list;
   shown.forEach((q, i) => { if (q.moves) body.children[i].dataset.slot = q.moves.list[q.moves.i].slot; if (q.id) body.children[i].dataset.card ||= q.id; });
-  drag(body, at);
+
   if (!U.seek) return;
   const name = CSS.escape(U.seek), e = body.querySelector(`[data-card="${name}"]`) || body.querySelector(`[data-k="${name}"]`)?.closest('[data-card]');
   U.seek = '';

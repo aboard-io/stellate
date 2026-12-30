@@ -14,7 +14,7 @@ const GROUPS = {
     'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'room-host.js'],
   studio: ['kit/sdk-panels.js', 'kit/sdk-canvas.js', 'studio-runner.js'],
   steps: ['kit/step-row.js'],
-  loop: ['loop-studio.js'],
+  loop: ['kit/wave-view.js','loop-studio.js'],
   // (a lesson on a rack asks for the rack as well: ui/lesson-room.js)
   lesson: ['spl-bridge.js', 'learn-engine.js', 'kit/done.js', 'lesson-room.js', 'lesson-views.js', 'lesson-views-rack.js', 'lesson-views-decks.js', 'lesson-views-notes.js', 'theory-ring.js',
     'lesson-views-rhythm.js', 'lesson-views-words.js', 'lesson-views-writing.js', 'lesson-views-sound.js', 'lesson-views-chance.js', 'lesson-views-colour.js', 'lesson-views-chords.js', 'lesson-views-melody.js', 'lesson-views-pitch.js',
@@ -25,7 +25,7 @@ const GROUPS = {
   sextant: ['sextant.js'],
   eightyfive: ['stellate-85.js'],
   print: ['videotape.js'], // (it hands the film to the commands of every lab that prints on it)
-  tape: ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js'],
+  tape: ['room/camera-safe.js', 'tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js'],
   paper: ['kit/sketch-paper.js'],
   sketch: ['west-distributor.js', 'synthbook-sheet.js'],
   modeld: ['model-d-dsp.js', 'model-d.js'],
@@ -89,7 +89,7 @@ const of = id => {
 };
 /** the groups NAMES use, and they themselves, what is used first @param {string[]} names @returns {string[]} */
 const whole = names => { const l = /** @type {string[]} */ ([]), add = (/** @type {string} */ n) => { if (l.includes(n)) return; for (const x of NEEDS[n] || []) add(x); l.push(n); }; for (const n of ['base', ...names]) add(n); return l; };
-const things = () => ['room/camera.js', 'table/hands.js', 'table/tape.js', 'table/stand.js', 'room/synth-look-panel.js', 'room/synth-look-parts.js', 'room/synth-look.js', 'room/synth-panel.js', 'room/synth-live.js', 'room/synth.js', 'room/synth-hand.js', 'room/synth-look-console.js', 'room/desk.js', 'room/seq.js', 'room/cables.js', 'room/machine.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js', ...root.S88Tabletop.THINGS.filter((/** @type {{ id: string, native?: string }} */ t) => t.id !== 'automaton' && t.native !== 'fitted').map((/** @type {{ id: string }} */ t) => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/grip-hand.js', 'table/players.js', 'room/hud/springs.js', 'room/hud/sound.js', 'room/hud/label.js', 'room/hud/slide.js', 'room/hud/switch.js', 'room/hud/choice.js', 'room/hud/panel.js', 'room/hud/ring.js', 'room/hud/tray.js', 'room/hud/focus.js', 'room/hud/hud.js', 'room/session.js', 'table/page.js'];
+const things = () => ['kit/wave-view.js', 'room/camera.js', 'table/hands.js', 'table/tape.js', 'table/play-map.js', 'table/robot-kit.js', 'table/stand.js', 'room/synth-look-panel.js', 'room/synth-look-parts.js', 'room/synth-look.js', 'room/synth-panel.js', 'room/synth-live.js', 'room/synth.js', 'room/synth-hand.js', 'room/synth-look-console.js', 'room/desk.js', 'room/seq.js', 'room/cables.js', 'room/machine.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/figures.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js', ...root.S88Tabletop.THINGS.filter((/** @type {{ id: string, native?: string }} */ t) => t.id !== 'automaton' && t.native !== 'fitted').map((/** @type {{ id: string }} */ t) => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/grip-hand.js', 'table/players.js', 'room/hud/springs.js', 'room/hud/sound.js', 'room/hud/label.js', 'room/hud/slide.js', 'room/hud/switch.js', 'room/hud/choice.js', 'room/hud/panel.js', 'room/hud/ring.js', 'room/hud/tray.js', 'room/hud/focus.js', 'room/hud/hud.js', 'room/session.js', 'table/page.js'];
 const asked = /** @type {Map<string, Promise<void>>} */ (new Map());
 const style = (/** @type {string} */ href) => new Promise(ok => { const l = root.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; root.document.head.append(l); });
 const group = (/** @type {string} */ n) => { if (!asked.has(n)) asked.set(n, Promise.all([...(STYLES[n] || []).map(style), ...(n === 'table' ? things() : GROUPS[n]).map(f => root.S88RoomParts.load(f))]).then(() => {})); return asked.get(n); };

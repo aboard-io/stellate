@@ -1,7 +1,7 @@
 // THE FIT's accordion (docs/FIT.md): the free reed ACCORDION (FreeReed.cpp, FitTables.h's FREE rows) against the first
 // take of each key of the recorded accordion. The preset's two banks sound, as they do in the song. The keys the audit
 // of General MIDI holds out (57, 64, 70: tools/fit/audit.mjs) are held out here too.
-import { homedir } from 'node:os';
+import { referenceRoot } from '../../reference-root.mjs';
 import { join } from 'node:path';
 import { presetOp } from './brass.mjs';
 
@@ -9,7 +9,7 @@ const NAMES = ['accordion', 'harmonica', 'reedorgan', 'melodica'];
 export default {
   name: 'accordion', kind: 'phys', table: 'FREE', modelNames: NAMES, models: [0], waveOffset: 13,
   range: { 0: [42, 93] }, op: { 0: presetOp('Accordion, model') },
-  ref: join(homedir(), 'dev/stellate-ref/organs/accordion-tinysol/Keyboards/Accordion'),
+  ref: join(referenceRoot, 'organs/accordion-tinysol/Keyboards/Accordion'),
   recordings: [{ match: /^Acc-ord-[A-G]#?\d-(pp|mf|ff)-N-N\.wav$/, model: 0 }],
   heldOut: n => [57, 64, 70].includes(n.key),
   params: [

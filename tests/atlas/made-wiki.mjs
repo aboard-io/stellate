@@ -22,9 +22,9 @@ export const LEADS = { Sun_religion: 'Sunism' };
 export const chronicles =
   n => Object.fromEntries(
   Array.from({ length: n },
-  (_, i) => [`Chronicle_${i + 1}`,
+  (/** @type {undefined} */ _, i) => [`Chronicle_${i + 1}`,
   P(`<p>The chronicle of town number ${i + 1} is a list of what was done there, year by year.</p><h2>Days</h2><ul>${
-  Array.from({ length: 10 }, (_q, k) => `<li>${1 + (i * 7 + k * 3) % 28} ${['January', 'March', 'July', 'October'][(i + k) % 4]} ${1700 + (i * 13 + k * 29) % 300}: the people of the town built a new house for one of their number</li>`).join('')}</ul>`)]));
+  Array.from({ length: 10 }, (/** @type {undefined} */ _q, k) => `<li>${1 + (i * 7 + k * 3) % 28} ${['January', 'March', 'July', 'October'][(i + k) % 4]} ${1700 + (i * 13 + k * 29) % 300}: the people of the town built a new house for one of their number</li>`).join('')}</ul>`)]));
 
 /** A ZIM file of a few articles and of names that lead to them, its one cluster not packed @param {string}
  * file @param {Record<string, string>} pages @param {Record<string, string>} leads */

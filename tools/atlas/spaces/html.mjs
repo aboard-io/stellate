@@ -22,7 +22,7 @@ const NAMED = /** @type {Record<string, string>} */ ({
 });
 
 /** @param {string} s */
-export const decode = s => !s.includes('&') ? s : s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (all, q) => {
+export const decode = s => !s.includes('&') ? s : s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (all, /** @type {string} */ q) => {
   if (q[0] !== '#') return NAMED[q] ?? all;
   const n = q[1] === 'x' || q[1] === 'X' ? parseInt(q.slice(2), 16) : parseInt(q.slice(1), 10);
   return n > 31 && n < 0x110000 && !(n >= 0xd800 && n < 0xe000) ? String.fromCodePoint(n) : ' ';
@@ -35,12 +35,14 @@ export function parse(html) {
   const body = /<body(?:"[^"]*"|[^>"])*>/i.exec(html),
     rx = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
   rx.lastIndex = body ? body.index + body[0].length : 0;
-  for (let last = rx.lastIndex, m; (m = rx.exec(html));) {
+  /** @type {RegExpExecArray | null} */ let m;
+  for (let last = rx.lastIndex; (m = rx.exec(html));) {
     if (m.index > last) at.kids.push(decode(html.slice(last, m.index)));
     last = rx.lastIndex;
-    if (!m[2]) continue;
-    const tag = m[2].toLowerCase();
-    if (m[1]) {
+    const [, ends, named, given = ''] = m;
+    if (!named) continue;
+    const tag = named.toLowerCase();
+    if (ends) {
       let e = /** @type {El | null} */ (at);
       while (e && e.tag !== tag) e = e.up;
       if (e && e.up) at = e.up;
@@ -49,23 +51,25 @@ export function parse(html) {
     if (DROP.has(tag)) {
       const end = new RegExp(`</${tag}\\s*>`, 'gi');
       end.lastIndex = last;
-      if (!/\/\s*$/.test(m[3]) && end.exec(html)) last = rx.lastIndex = end.lastIndex;
+      if (!/\/\s*$/.test(given) && end.exec(html)) last = rx.lastIndex = end.lastIndex;
       continue;
     }
-    if (ENDS[tag]) {
+    const closes = ENDS[tag];
+    if (closes) {
       let e = /** @type {El | null} */ (at);
-      while (e && !HOLDS.has(e.tag) && !ENDS[tag].includes(e.tag)) e = e.up;
-      if (e && ENDS[tag].includes(e.tag) && e.up) {
+      while (e && !HOLDS.has(e.tag) && !closes.includes(e.tag)) e = e.up;
+      if (e && closes.includes(e.tag) && e.up) {
         at = e.up;
         if (tag === 'tr' && at.tag === 'tr' && at.up) at = at.up;
       }
     }
     /** @type {Record<string, string>} */ const attrs = {};
-    for (const a of m[3].matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) attrs[
-      a[1].toLowerCase()] = decode(a[2] ?? a[3] ?? a[4] ?? '');
+    for (const [, name = '', a, b, c] of given.matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) {
+      attrs[name.toLowerCase()] = decode(a ?? b ?? c ?? '');
+    }
     /** @type {El} */ const e = { tag, at: attrs, kids: [], up: at };
     at.kids.push(e);
-    if (!VOID.has(tag) && !/\/\s*$/.test(m[3])) at = e;
+    if (!VOID.has(tag) && !/\/\s*$/.test(given)) at = e;
   }
   return top;
 }
@@ -73,8 +77,8 @@ export function parse(html) {
 /** what is never the article's own words: notes, edit links, boxes of links, warnings */
 const NOISE = /\b(reference|mw-ref|noprint|navbox|mw-editsection|hatnote|ambox|metadata|toc|sidebar|sistersitebox|reflist|mw-references|Inline-Template|portalbox|shortdescription)\b/i;
 /** @param {El} e */
-export const noise = e => NOISE.test(e.at.class || '') || e.tag === 'sup' && /\[/.test(raw(e)) ||
-  e.at.style === 'display:none' || e.at.style === 'display: none';
+export const noise = e => NOISE.test(e.at['class'] || '') || e.tag === 'sup' && /\[/.test(raw(e)) ||
+  e.at['style'] === 'display:none' || e.at['style'] === 'display: none';
 /** @param {El | string} e @returns {string} */
 const raw = e => typeof e === 'string' ? e : e.kids.map(raw).join('');
 /** the words of a thing, without its notes @param {El | string} e @returns {string} */
@@ -99,9 +103,9 @@ export function all(e, want) {
 
 /** the title a link leads to, or '' when it leads out of the wiki or into the same page @param {El} a */
 export function titleOf(a) {
-  const h = a.at.href || '';
+  const h = a.at['href'] || '';
   if (!h || /^(#|https?:|\/\/|mailto:|javascript:|geo:)/i.test(h) ||
-    /\bextiw|external|new\b/.test(a.at.class || '')) return '';
+    /\bextiw|external|new\b/.test(a.at['class'] || '')) return '';
   let t = h.replace(/[?#].*$/, '').replace(/^(\.\.?\/)+/, '').replace(/^\/?(wiki|A|C)\//, '');
   try { t = decodeURIComponent(t); } catch { return ''; }
   t = t.replace(/_/g, ' ').trim();
@@ -162,12 +166,12 @@ export function markdown(top, link = () => '') {
       : []));
     const good = rows.filter(r => r.some(Boolean)), wide = Math.max(0, ...good.map(r => r.length));
     if (!good.length) return;
-    const box = /\binfobox\b/i.test(e.at.class || '');
-    const all1 = box ? [['', ''], ...good.filter(r => r.length === 2)] : good, w = box ? 2 : wide;
-    if (all1.length < 2) return;
-    const row = (/** @type {string[]} */ r) => '| ' + Array.from({ length: w }, (_, i) => r[i] || '')
+    const box = /\binfobox\b/i.test(e.at['class'] || '');
+    const [first, ...others] = box ? [['', ''], ...good.filter(r => r.length === 2)] : good, w = box ? 2 : wide;
+    if (!first || !others.length) return;
+    const row = (/** @type {string[]} */ r) => '| ' + Array.from({ length: w }, (/** @type {undefined} */ _, i) => r[i] || '')
       .join(' | ') + ' |';
-    (box ? facts : out).push(row(all1[0]), row(Array(w).fill('---')), ...all1.slice(1).map(row), '');
+    (box ? facts : out).push(row(first), row(Array.from({ length: w }, () => '---')), ...others.map(row), '');
   };
   /** @param {El} e */
   const walk = e => {
@@ -205,15 +209,16 @@ export function markdown(top, link = () => '') {
  * heading has the name ''
  * @param {El} top @returns {Array<{ name: string, level: number, els: El[] }>} */
 export function sections(top) {
-  /** @type {Array<{ name: string, level: number, els: El[] }>} */
-  const out = [{ name: '', level: 1, els: [] }];
+  /** @typedef {{ name: string, level: number, els: El[] }} Part */
+  /** @type {Part} */ let last = { name: '', level: 1, els: [] };
+  const out = [last];
   const walk = (/** @type {El} */ e) => {
     for (const k of e.kids) if (typeof k !== 'string' && !noise(k)) {
       const h = /^h([1-6])$/.exec(k.tag);
-      if (h) out.push({ name: text(k), level: Number(h[1]), els: [] });
+      if (h) out.push(last = { name: text(k), level: Number(h[1]), els: [] });
       else if (['div', 'section', 'details', 'summary', 'header', 'main', 'article'].includes(k.tag)) walk(
         k);
-      else out[out.length - 1].els.push(k);
+      else last.els.push(k);
     }
   };
   walk(top);

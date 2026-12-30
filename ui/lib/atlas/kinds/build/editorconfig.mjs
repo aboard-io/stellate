@@ -1,8 +1,13 @@
 // Reads .editorconfig files: root setting and per-pattern indentation, line ending, and charset rules. MIT
 import { clean, compactTable, count } from '../shared/util.mjs';
 
+/** @import { Fact, Part, Read, Words } from '../shared/util.mjs' */
+
+/** @typedef {Words<'indent_style' | 'indent_size' | 'tab_width' | 'end_of_line' | 'charset' | 'trim_trailing_whitespace'
+ *   | 'insert_final_newline' | 'max_line_length'>} Rules */
+
 /** Format indentation style and size into everyday words.
- * @param {Record<string, string>} cfg
+ * @param {Rules} cfg
  * @returns {string} */
 function indentSummary(cfg) {
   const style = cfg.indent_style || '';
@@ -13,13 +18,13 @@ function indentSummary(cfg) {
   return '';
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const lines = text.split(/\r?\n/);
   let isRoot = '';
-  /** @type {Array<{ glob: string, cfg: Record<string, string> }>} */
+  /** @type {Array<{ glob: string, cfg: Rules }>} */
   const sections = [];
-  /** @type {{ glob: string, cfg: Record<string, string> } | null} */
+  /** @type {{ glob: string, cfg: Rules } | null} */
   let cur = null;
 
   for (const raw of lines) {
@@ -46,7 +51,7 @@ export function read({ text, name }) {
   if (!isRoot && !nonEmpty.length) return null;
 
   const star = nonEmpty.find(s => s.glob === '*');
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (isRoot) facts.push(['Root', isRoot]);
   if (nonEmpty.length) facts.push(['Sections', count(nonEmpty.length, 'section')]);
@@ -69,7 +74,7 @@ export function read({ text, name }) {
     s.cfg.max_line_length && s.cfg.max_line_length !== 'off' ? s.cfg.max_line_length : ''
   ]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   const tbl = compactTable(
     ['Files', 'Indent', 'Line end', 'Charset', 'Trailing space', 'Final newline', 'Max line'],

@@ -1,6 +1,8 @@
 // Reads GraphQL schemas and operations: types, fields, queries, mutations, enums, and unions. MIT
 import { clean, clip, compactTable, count } from '../shared/util.mjs';
 
+/** @import { Branch, Fact, Match, Part, Read } from '../shared/util.mjs' */
+
 /** Strip # comments and """ block descriptions while preserving line structure.
  * @param {string} src
  * @returns {string} */
@@ -20,7 +22,7 @@ function stripGraphqlNoise(src) {
       i += 1;
       while (i < len && src[i] !== '"') {
         if (src[i] === '\\' && i + 1 < len) {
-          out += src[i] + src[i + 1];
+          out += src.slice(i, i + 2);
           i += 2;
           continue;
         }
@@ -76,16 +78,16 @@ function parseFields(body) {
   let i = 0;
   const len = body.length;
   while (i < len) {
-    while (i < len && /[\s,]/.test(body[i])) i += 1;
+    while (i < len && /[\s,]/.test(body.charAt(i))) i += 1;
     if (i >= len) break;
     const nameStart = i;
-    while (i < len && /[A-Za-z0-9_]/.test(body[i])) i += 1;
+    while (i < len && /[A-Za-z0-9_]/.test(body.charAt(i))) i += 1;
     const fieldName = body.slice(nameStart, i);
     if (!fieldName) {
       i += 1;
       continue;
     }
-    while (i < len && /\s/.test(body[i])) i += 1;
+    while (i < len && /\s/.test(body.charAt(i))) i += 1;
     let args = '';
     if (body[i] === '(') {
       const aStart = i + 1;
@@ -97,13 +99,13 @@ function parseFields(body) {
         i += 1;
       }
       args = clean(body.slice(aStart, i - 1));
-      while (i < len && /\s/.test(body[i])) i += 1;
+      while (i < len && /\s/.test(body.charAt(i))) i += 1;
     }
     if (body[i] !== ':') continue;
     i += 1;
-    while (i < len && /\s/.test(body[i])) i += 1;
+    while (i < len && /\s/.test(body.charAt(i))) i += 1;
     const typeStart = i;
-    while (i < len && /[A-Za-z0-9_[\]!]/.test(body[i])) i += 1;
+    while (i < len && /[A-Za-z0-9_[\]!]/.test(body.charAt(i))) i += 1;
     const retType = clean(body.slice(typeStart, i));
     // Skip optional default value or directives until next newline/field
     while (i < len && body[i] !== '\n') {
@@ -124,7 +126,7 @@ function parseFields(body) {
   return out;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const src = stripGraphqlNoise(text);
   /** @typedef {{ name: string, args: string, type: string }} GqlField */
@@ -141,8 +143,9 @@ export function read({ text, name }) {
 
   const kindsWord = 'type|input|interface|enum|union|scalar|query|mutation|subscription|fragment';
   const rx = new RegExp(`\\b(?:extend\\s+)?(${kindsWord})\\s+([A-Za-z_][A-Za-z0-9_]*)`, 'g');
+  /** @type {Match<1 | 2> | null} */
   let m;
-  while ((m = rx.exec(src)) !== null) {
+  while ((m = /** @type {Match<1 | 2> | null} */ (rx.exec(src))) !== null) {
     const kind = m[1];
     const defName = m[2];
     const after = m.index + m[0].length;
@@ -173,7 +176,7 @@ export function read({ text, name }) {
       continue;
     }
     if (kind === 'query' || kind === 'mutation' || kind === 'subscription') {
-      ops.push([kind[0].toUpperCase() + kind.slice(1), defName, '', '']);
+      ops.push([kind.charAt(0).toUpperCase() + kind.slice(1), defName, '', '']);
       continue;
     }
     if (kind === 'fragment') {
@@ -194,7 +197,7 @@ export function read({ text, name }) {
     return null;
   }
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (ops.length) facts.push(['Operations', count(ops.length, 'operation')]);
   if (types.length) facts.push(['Types', count(types.length, 'type')]);
@@ -202,14 +205,14 @@ export function read({ text, name }) {
   if (unions.length) facts.push(['Unions', count(unions.length, 'union')]);
   if (scalars.length) facts.push(['Scalars', scalars.join(', ')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (ops.length) {
     const tbl = compactTable(['Kind', 'Name', 'Arguments', 'Returns'], ops);
     if (tbl) parts.push({ name: 'Operations', table: tbl });
   }
   if (types.length) {
-    /** @type {Array<[number, string, string?]>} */
+    /** @type {Branch[]} */
     const tree = [];
     for (const t of types) {
       const note = t.fields.length ? `${t.kind}, ${count(t.fields.length, 'field')}` : t.kind;

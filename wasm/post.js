@@ -16,14 +16,25 @@ S88Engine.of = (program, o) => program instanceof WebAssembly.Module
 //   open({ lib, tables, cards })     an engine given all a page has, where files can be read at once (a worker, node, the bytes in
 //                                    hand): its read. Each file: { json, buf or blob, at?, bytes? }, a card's name too
 S88Engine.pieces = m => {
-  const NETS = /^(singer-[a-z-]+|vox-ml)$/;
+  const NETS = /^(singer-[a-z-]+|vox-ml|neural9-morph)$/;
   const source = (r, wav) => {
     const all = r.buf && new Uint8Array(r.buf), size = all ? all.length : r.blob.size;
     const bytes = (at, n) => all ? all.subarray(at, at + n) : new Uint8Array(new FileReaderSync().readAsArrayBuffer(r.blob.slice(at, at + n)));
     const d = r.at != null ? r : wav ? S88Engine.wavData(bytes(0, 4096)) || { at: size, bytes: 0 } : { at: 0, bytes: size };
     return { bytes: Math.min(d.bytes, size - d.at), read: (at, n) => bytes(d.at + at, n) };
   };
-  // (a net that the page had no use for yet: a worker may wait for a file)
+  // Node's render calls are synchronous. Resolve a cold card beside the
+  // engine, or in the project asset tree for a private build.
+  const local = file => {
+    if (typeof require !== 'function' || !/^cards\/[a-z0-9-]+\.bin$/.test(file)) return null;
+    const fs = require('node:fs'), path = require('node:path');
+    for (const dir of [__dirname, path.resolve('ui')]) {
+      const name = path.join(dir, file);
+      if (fs.existsSync(name)) return source({buf: fs.readFileSync(name)});
+    }
+    return null;
+  };
+  // A worker can also be used outside the page's export flow.
   const fetched = file => {
     if (typeof XMLHttpRequest === 'undefined' || typeof document !== 'undefined' || !file.startsWith('cards/')) return null;
     try { const x = new XMLHttpRequest(); x.open('GET', file, false); x.responseType = 'arraybuffer'; x.send(); return x.status === 200 ? source({ buf: x.response }) : null; } catch (e) { return null; }
@@ -36,7 +47,7 @@ S88Engine.pieces = m => {
       m._free(j); if (n) m._free(n);
       return !!ok;
     },
-    need() { const s = m.UTF8ToString(m._s88_need()); return s ? JSON.parse(s) : []; },
+    need(includePending = false) { const s = m.UTF8ToString(m._s88_need(+includePending)); return s ? JSON.parse(s) : []; },
     put(id, bytes) { const p = m._s88_piece(id, bytes ? bytes.length : 0); if (p) m.HEAPU8.set(bytes, p); return !!p; },
     done: () => !!m._s88_pieces_done(),
     lacked: () => !!m._s88_lacked(),
@@ -50,6 +61,7 @@ S88Engine.pieces = m => {
     run(read, give) { const r = give(), again = P.lacked(); P.feed(read); return again ? give() : r; },
     open({ lib, tables, cards = [] }) {
       const files = {}, listed = !!(lib || tables);
+      if (!listed) P.list('tables', '{}', 0);
       if (lib) { files.samples = source(lib, true); P.list('library', lib.json, files.samples.bytes); }
       if (tables) { files.tables = source(tables, true); P.list('tables', tables.json, files.tables.bytes); }
       for (const c of cards) {
@@ -63,7 +75,12 @@ S88Engine.pieces = m => {
         }
       }
       return (file, at, n) => {
-        if (!(file in files)) files[file] = fetched(file);
+        if (!(file in files)) {
+          // An explicit set of singers may omit a range for a SUNG render.
+          const selected = file.startsWith('cards/singer-') && cards.some(c => c.name.startsWith('singer-'));
+          files[file] = (!selected && local(file)) || fetched(file);
+          if (!files[file] && /^cards\/(neural9-morph|vox-ml)\.bin$/.test(file)) throw Error('Missing sound card ' + file);
+        }
         return files[file] && files[file].read(at, n || files[file].bytes);
       };
     },

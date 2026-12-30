@@ -3,8 +3,10 @@
 // those words counts. What the event itself says goes before that, when it says it plainly: a singer who is
 // elected is in the column of states that year. MIT
 
+/** @typedef {'sky' | 'life' | 'states' | 'belief' | 'arts' | 'science' | 'living'} Subject */
 /** The subjects, in the order of the columns. since: the year a subject begins to be one, so that deep time has
- * the few it needs. early: before that, which subject has what would be in it */
+ * the few it needs. early: before that, which subject has what would be in it
+ * @type {Array<{ id: Subject, name: string, color: string, since: number }>} */
 export const SUBJECTS = [
   { id: 'sky', name: 'Earth and sky', color: '#86bf98', since: -14e9 },
   { id: 'life', name: 'Life', color: '#b9c768', since: -4.2e9 },
@@ -16,7 +18,7 @@ export const SUBJECTS = [
 ];
 
 const words = (/** @type {string} */ s) => new RegExp('\\b(?:' + s.replace(/\s+/g, '|').replace(/_/g, ' ') + ')\\b', 'gi');
-/** the words by which each is known. `_` is a space, and `\w*` any ending @type {Record<string, RegExp>} */
+/** the words by which each is known. `_` is a space, and `\w*` any ending @type {Record<Subject, RegExp>} */
 const SAYS = {
   sky: words(`earthquake\\w* volcan\\w* erupt\\w* tsunami hurricane cyclone typhoon tornado\\w* flood\\w* drought avalanche
     landslide supercontinent glaci\\w* ice_age asteroid\\w* comet\\w* meteor(?:ite|oid)?s? galax\\w* nebula\\w* supernova\\w*
@@ -63,13 +65,15 @@ const SAYS = {
     municipalit\\w* capital suburb population building\\w* tower skyscraper\\w* stadium\\w* hotel\\w* park agricultur\\w*
     farm\\w* domesticat\\w* settle\\w* harvest\\w* island\\w* mountain\\w* river\\w* lake\\w* ocean sea desert region food drink dish beer wine socialite billionaire chef`),
 };
-const IDS = Object.keys(SAYS);
+const IDS = SUBJECTS.map(s => s.id);
 
-/** what an article is of: by the first word that tells, in what it says it is @param {any} a an article, with its lead */
+/** what an article is of: by the first word that tells, in what it says it is @param {{ lead?: string }} a an article
+ * @returns {Subject | ''} */
 export function ofArticle(a) {
   const lead = String(a.lead || '').slice(0, 900), is = /\b(?:is|was|are|were|refers? to)\b(?! (?:born|also known))/.exec(lead),
     said = lead.slice(is ? is.index : 0, (is ? is.index : 0) + 260);
-  let best = '', at = Infinity;
+  /** @type {Subject | ''} */ let best = '';
+  let at = Infinity;
   for (const id of IDS) {
     SAYS[id].lastIndex = 0;
     const m = SAYS[id].exec(said);
@@ -77,28 +81,32 @@ export function ofArticle(a) {
   }
   if (best) return best;
   const n = count(lead);
-  return IDS.reduce((x, id) => n[id] > (n[x] || 0) ? id : x, '');
+  /** @type {Subject | ''} */
+  let found = '';
+  for (const id of IDS) if (n[id] > (found ? n[found] : 0)) found = id;
+  return found;
 }
-/** @param {string} s @returns {Record<string, number>} */
+/** @param {string} s @returns {Record<Subject, number>} */
 function count(s) {
-  /** @type {Record<string, number>} */ const n = {};
-  for (const id of IDS) n[id] = (s.match(SAYS[id]) || []).length;
-  return n;
+  const has = (/** @type {Subject} */ id) => (s.match(SAYS[id]) || []).length;
+  return { sky: has('sky'), life: has('life'), states: has('states'), belief: has('belief'), arts: has('arts'), science: has('science'), living: has('living') };
 }
 
 /** what was there first of what a subject came from: before there were states there were settlements, and before those, tools
- * @type {Record<string, string>} */
+ * @type {Partial<Record<Subject, Subject>>} */
 const BEFORE = { states: 'living', living: 'science', belief: 'arts', arts: 'science', science: 'life', life: 'sky' };
 const since = new Map(SUBJECTS.map(s => [s.id, s.since]));
 
 /** What an event is about: one of the subjects there are at its time
- * @param {{ kind: string, text: string, from: number }} m @param {string} article what its article is of */
+ * @param {{ kind: string, text: string, from: number }} m @param {Subject | ''} article what its article is of
+ * @returns {Subject} */
 export function subjectOf(m, article) {
   let id = plain(m, article);
-  while (BEFORE[id] && m.from < /** @type {number} */ (since.get(id))) id = BEFORE[id];
+  for (let was = BEFORE[id]; was && m.from < /** @type {number} */ (since.get(id)); was = BEFORE[id]) id = was;
   return id;
 }
-/** @param {{ kind: string, text: string, from: number }} m @param {string} article what its article is of */
+/** @param {{ kind: string, text: string, from: number }} m @param {Subject | ''} article what its article is of
+ * @returns {Subject} */
 function plain(m, article) {
   const life = m.kind === 'born' || m.kind === 'died';
   if (life) return article || 'living';

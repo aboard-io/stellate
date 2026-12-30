@@ -1,17 +1,21 @@
 // Reads GeoJSON files: feature counts, geometry breakdown, geographic bounds, and properties. MIT
-import { clamp01, clean, clip, compactTable, count, formatNum, parseJson } from '../shared/util.mjs';
+import { clamp01, clean, clip, compactTable, count, formatNum, isList, isNames, namesIn, parseJson, under } from '../shared/util.mjs';
+
+/** @import { Bar, Data, Fact, Fields, Part, Read } from '../shared/util.mjs' */
 
 const GEO_TYPES = new Set([
   'FeatureCollection', 'Feature', 'Point', 'MultiPoint', 'LineString',
   'MultiLineString', 'Polygon', 'MultiPolygon', 'GeometryCollection'
 ]);
 
+/** @typedef {{ minLon: number, maxLon: number, minLat: number, maxLat: number, pts: number }} Box */
+
 /** Update geographic bounds from nested GeoJSON coordinate arrays.
- * @param {any} coords
- * @param {{ minLon: number, maxLon: number, minLat: number, maxLat: number, pts: number }} box
+ * @param {Data} coords
+ * @param {Box} box
  * @param {number} depth */
 function walkCoords(coords, box, depth) {
-  if (!Array.isArray(coords) || depth > 8) return;
+  if (!isList(coords) || depth > 8) return;
   if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
     const lon = coords[0];
     const lat = coords[1];
@@ -28,17 +32,19 @@ function walkCoords(coords, box, depth) {
 }
 
 /** Walk a geometry object to accumulate bounds and types.
- * @param {any} geom
- * @param {{ minLon: number, maxLon: number, minLat: number, maxLat: number, pts: number }} box
+ * @param {Data | undefined} got
+ * @param {Box} box
  * @param {Map<string, number>} types
  * @param {number} depth */
-function walkGeom(geom, box, types, depth) {
-  if (!geom || typeof geom !== 'object' || depth > 8) return;
+function walkGeom(got, box, types, depth) {
+  /** @type {Fields<'type' | 'coordinates' | 'geometries'> | null} */
+  const geom = namesIn(got);
+  if (!geom || depth > 8) return;
   if (typeof geom.type === 'string') {
     types.set(geom.type, (types.get(geom.type) || 0) + 1);
   }
   if (geom.coordinates) walkCoords(geom.coordinates, box, 0);
-  if (Array.isArray(geom.geometries)) {
+  if (isList(geom.geometries)) {
     for (const g of geom.geometries) walkGeom(g, box, types, depth + 1);
   }
 }
@@ -53,22 +59,26 @@ function fmtLatLon(lat, lon) {
   return `${ns}, ${ew}`;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
-  const g = parseJson(text);
-  if (!g || typeof g !== 'object' || Array.isArray(g)) return null;
+  const got = parseJson(text);
+  if (!isNames(got)) return null;
+  /** @type {Fields<'type' | 'name' | 'features' | 'geometry'>} */
+  const g = got;
   if (typeof g.type !== 'string' || !GEO_TYPES.has(g.type)) return null;
 
   const box = { minLon: Infinity, maxLon: -Infinity, minLat: Infinity, maxLat: -Infinity, pts: 0 };
   /** @type {Map<string, number>} */
   const geomTypes = new Map();
-  /** @type {any[]} */
+  /** @type {Array<Fields<'geometry' | 'properties'>>} */
   const features = [];
 
   if (g.type === 'FeatureCollection') {
-    if (!Array.isArray(g.features)) return null;
-    for (const f of g.features) {
-      if (!f || typeof f !== 'object') continue;
+    if (!isList(g.features)) return null;
+    for (const held of g.features) {
+      /** @type {Fields<'geometry' | 'properties'> | null} */
+      const f = namesIn(held);
+      if (!f) continue;
       features.push(f);
       walkGeom(f.geometry, box, geomTypes, 0);
     }
@@ -79,7 +89,7 @@ export function read({ text, name }) {
     walkGeom(g, box, geomTypes, 0);
   }
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [['Type', g.type]];
   if (features.length) facts.push(['Features', count(features.length, 'feature')]);
   if (box.pts > 0) {
@@ -92,12 +102,12 @@ export function read({ text, name }) {
     facts.push(['Points', count(box.pts, 'point')]);
   }
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
-  if (geomTypes.size) {
-    const sorted = [...geomTypes.entries()].sort((a, b) => b[1] - a[1]);
+  const sorted = [...geomTypes.entries()].sort((a, b) => b[1] - a[1]);
+  if (sorted[0]) {
     const top = sorted[0][1];
-    /** @type {Array<[string, number, string]>} */
+    /** @type {Bar[]} */
     const bars = sorted.map(([t, n]) => [t, clamp01(n / top), String(n)]);
     parts.push({ name: 'Geometries', bars });
   }
@@ -106,7 +116,7 @@ export function read({ text, name }) {
     /** @type {Map<string, number>} */
     const propFreq = new Map();
     for (const f of features) {
-      if (f.properties && typeof f.properties === 'object' && !Array.isArray(f.properties)) {
+      if (isNames(f.properties)) {
         for (const k of Object.keys(f.properties)) {
           propFreq.set(k, (propFreq.get(k) || 0) + 1);
         }
@@ -118,10 +128,10 @@ export function read({ text, name }) {
       .map(([k]) => k);
     const colNames = ['Geometry', ...topProps];
     const rows = features.slice(0, 25).map(f => {
-      const gType = f.geometry && typeof f.geometry.type === 'string' ? f.geometry.type : '';
-      const p = f.properties && typeof f.properties === 'object' ? f.properties : {};
+      const gType = under(f.geometry, 'type');
+      const p = namesIn(f.properties) || {};
       return [
-        gType,
+        typeof gType === 'string' ? gType : '',
         ...topProps.map(k => (p[k] === null || p[k] === undefined ? '' : clip(String(p[k]), 40)))
       ];
     });

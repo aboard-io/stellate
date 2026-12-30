@@ -31,7 +31,7 @@ S88TableLook('kaleidoscope', {
   draw(P,t) {
     G.train(P,t); P.part('support','springSteel');
     const turn = G.drive(t)*.25 + G.dial(t,0,'TURN')*Math.PI/180, length = G.dial(t,4,'LENGTH');
-    P.in({y:27,z:14,roll:pitch}, () => {
+    P.in({y:27,z:14+G.shake(t),roll:pitch}, () => {
       P.in({tip:turn}, () => {
         P.part('sleeve','brassTarnished',null,{size:[1,1,length]});
         P.part('barrel','enamel',[.024,.049,.048]); P.part('brass','brassLacquered');

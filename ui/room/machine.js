@@ -1,345 +1,464 @@
-// SPL labs share four front settings, Mix, five routing fields and banks
-// of permanent parts. Read the same sheet and plot as the Devices dock.
+// The last eighteen pitches of the desk. Only the page is local. The mixer
+// owns the selected strip and slot, and the song owns every setting and seam.
 (function (W) {
 'use strict';
-const D = W.S88RoomDesk, M = W.S88;
-const letter = i => String.fromCharCode(65+i);
-const fields = new Map();
-// The apparatus above the patch panel, in plate coordinates. The deck is
-// 14 cm below the origin. Parts can reach 18 cm above it and 8 cm forward.
-function apparatus(kind,values) {
-  const fixed = [], live = [];
-  const steel = '#747e82', dark = '#262e31', black = '#121619', rim = '#ced2cb';
-  const copper = '#b77845', gold = D.gold, mint = D.green, red = D.red;
-  const level = k => values[k]/100;
-  const part = (shape,mat,c,x,z,y,size,turn = 0,glow = 0) => {
-    const q = { shape,mat,c,x,z,y,size,turn,glow };
-    (typeof x === 'function' || typeof z === 'function' ||
-      typeof turn === 'function' || typeof glow === 'function' ? live : fixed).push(q);
+const M = W.S88, A = W.S88App, D = W.S88RoomDesk;
+/**
+ * @typedef {{cell:number,slot:number,x:number,z:number,type:string}} Tile
+ * @typedef {{from:Tile,to:Tile,edge?:LabJoin|undefined}} Pair
+ * @typedef {(run:TableRunFn,id:string,e:PointerEvent)=>void} Press
+ */
+/** @type {Record<string,string>} */
+const colors = {
+  FUZZLAB:'#ff7161', FILTERLAB:'#78baff', FREQLAB:'#9b9aff',
+  LIMITLAB:'#ffc24f', DELAYLAB:'#58e3ef', VERBLAB:'#c7a0ff',
+  MODLAB:'#62e3ac', PITCHLAB:'#ff87c8', BEATLAB:'#c1e65f'
+};
+const modes = ['none','all','lows','highs','loud','quiet','removed','listens'];
+const glyphs = ['○','→','◣','◥','▰','▱','⊖','◉'];
+/** @param {string} id */
+const gridName = id => W.S88L10n.t('labgrid-'+id);
+/** @param {string} type */
+const title = type => W.S88L10n.t(type.toLowerCase()+'-title');
+const channel = (s,a) => a.g === -1 ? s.mix : a.g != null ? s.buses?.[a.g]
+  : a.pad != null ? s.tracks[a.t]?.kit?.[a.pad]?.strip : s.tracks[a.t];
+// Keep the full name in the value readout. The plate has room for a
+// single short legend, with the part number already on the scribble strip.
+/** @type {Record<string,string>} */
+const legends = {
+  'Drive weight':'Weight', 'Threshold':'Thresh', 'Threshold offset':'Thr trim',
+  'Ratio factor':'Ratio x', 'Time factor':'Time x', 'Dynamic range':'Range',
+  'Res offset':'Res trim', 'Time change':'Time var', 'High decay':'Hi decay',
+  'Keep slides':'Slides', 'Repeat now':'Repeat', 'Feedback':'Feed',
+  'Resonance':'Res', 'Frequency':'Hz'
+};
+/** @param {string} label */
+const short = label => legends[label] || label.replace(/^Interval \d+$/,'Interval').slice(0,9);
+/** @param {string} name */
+const recallName = name => name.length<=12 ? name :
+  name.replace(/ the | a | for /g,' ').replace(/^(.{1,12}) .{1,}$/,'$1').slice(0,12);
+/** @param {PointerEvent} e @param {(PlainMenuItem & {labIcon?:string,glyph?:string})[]} items */
+const menu = (e,items) => {
+  const anchor = W.document.createElement('span');
+  anchor.getBoundingClientRect = () =>
+    new DOMRect(e?.clientX ?? W.innerWidth/2,e?.clientY ?? W.innerHeight/2,1,1);
+  const box = W.S88Plain.menu(anchor,items);
+  if (!box) return;
+  const buttons = box.querySelectorAll('button');
+  buttons.forEach((b,i) => {
+    b.style.minHeight='44px';
+    const item = items[i];
+    if (item?.labIcon && W.S88Icons) {
+      const ico = W.document.createElement('span');
+      ico.className = 'wing-ico';
+      ico.setAttribute('aria-hidden','true');
+      ico.innerHTML = W.S88Icons.svg(W.S88Icons.effect(item.labIcon).icon,18);
+      b.prepend(ico);
+    } else if (item?.glyph) {
+      const g = W.document.createElement('span');
+      g.className = 'wing-glyph';
+      g.setAttribute('aria-hidden','true');
+      g.textContent = item.glyph;
+      b.prepend(g);
+    }
+  });
+  const r=box.getBoundingClientRect();
+  if (r.bottom>W.innerHeight-8) box.style.top=Math.max(8,W.innerHeight-r.height-8)+'px';
+};
+function wing(p,s,page) {
+  const sel = A.U.mix.sel;
+  const at = sel?.g === -1 ? { g:-1 } : A.deskSel();
+  const strip = channel(s,at) || {};
+  const grid = M.gridOf(strip);
+  const start = p.controls.length, field = p.wide/2-56, module = field+36;
+  const track = at.t==null ? null : s.tracks[at.t];
+  const name = at.g===-1 ? 'Master' : strip.name || track?.name || 'Patch';
+  const cells = Array.from({ length:15 },(_,cell) => {
+    const slot = grid.inserts.findIndex(v => v?.type !== 'OFF' && v?.cell === cell);
+    const fx = grid.inserts[slot];
+    return { cell,slot,type:fx?.type || '',x:field+10.6*((cell/5|0)-1),z:-2+10.6*(cell%5-2) };
+  });
+  const labs = M.gridOrder(grid).map(i=>cells[i])
+    .filter(/** @returns {q is Tile} */ q=>!!q && !!M.LABS[q.type]);
+  const active = labs.find(q=>q.slot===A.U.mix.slot) || labs[0];
+  /** @type {Pair[]} */
+  const routes = [];
+  p.wing = { field,module,labs,active,at,page,cells,routes };
+  const wing=p.wing;
+  const address = at.g == null ? String(at.t) : at.g < 0 ? 'left' : 'bus'+at.g;
+  wing.hot = () => D.level(address);
+  /** @param {number} x @param {number} z @param {string} label
+   * @param {Press} perform @param {object} [opts] */
+  function action(x,z,label,perform,opts={}) {
+    p.button(x,z,1.72,D.milk,label,'',{},false,
+      { key:'pad.'+x+'.'+z,action:true,span:8,legend:short(label),perform,...opts });
+  }
+  /** @param {TableRunFn} run @param {number} x */
+  const lock = (run,x) => run('room.lock',{slot:p.slot,on:true,pan:x});
+  /** @param {TableRunFn} run @param {Tile|null|undefined} q */
+  wing.choose = (run,q) => {
+    if (q) A.U.mix.slot = q.slot;
+    lock(run,q ? module : field);
   };
-  const box = (x,z,w,h,d,c,y = -d/2) =>
-    part('rim','metal',c,x,z,y,[w,d,h]);
-  const strip = (x,z,w,h,c,y = .3,angle = 0,glow = 0) =>
-    part('tile','enamel',c,x,z,y,[w,1,h],angle,glow);
-  const wheel = (x,z,r,c,y,depth = 1) =>
-    part('screw','metal',c,x,z,y,[r,depth/.55,r]);
-  const foot = (x,w,h,c) => box(x,14-h/2,w,h,30,c);
-  const glow = v => .08+v*(.45+.5*level(0));
-  const ring = (x,z,r,n,c,y,speed) => {
-    for (let j=0;j<n;j++) {
-      const a = j*2*Math.PI/n;
-      const angle = t => a+t*speed;
-      strip(t=>x+r*Math.sin(angle(t)),t=>z-r*Math.cos(angle(t)),
-        r*.13,r*.46,c,y,angle,glow);
+  /** @param {TableRunFn} run @param {number} x @param {number} direction */
+  wing.swipe = (run,x,direction) => {
+    const i = x===field || !active ? -1 : labs.indexOf(active);
+    wing.choose(run,labs[(i+1+direction+labs.length+1)%(labs.length+1)-1]);
+  };
+  /** @param {TableRunFn} run @param {PointerEvent} e
+   * @param {number|undefined} cell @param {boolean} [room] */
+  function add(run,e,cell,room=false) {
+    menu(e,Object.keys(M.LABS).map(type=>({ label:title(type),labIcon:type,go() {
+      if (room) {
+        if (run('room.add',{kind:'desk',lab:type})===false) return;
+        run('bus.select',{g:W.S88Edits.roomBus(M.song)});
+      } else {
+        if (run('grid.put',{...at,type,cell})===false) return;
+        A.U.mix.slot = M.gridOf(channel(M.song,at)).inserts.findIndex(x=>x?.cell===cell);
+      }
+      lock(run,module);
+    }})));
+  }
+  /** @param {TableRunFn} run @param {PointerEvent} e @param {number} x */
+  wing.menu = (run,e,x) => {
+    const room = W.S88Edits.roomBus(M.song);
+    const options = [
+      {label:'Lock to patch field',go:()=>lock(run,field)},
+      ...(active ? [{label:'Lock to '+title(active.type),go:()=>lock(run,module)}] : []),
+      {label:'Master',go:()=>{ A.U.mix.sel={g:-1}; lock(run,field); }},
+      {label:room<0 ? 'Add a Room Lab' : 'Room bus',go:()=>{
+        if (room<0) return add(run,e,0,true);
+        run('bus.select',{g:room}); lock(run,field);
+      }}
+    ];
+    if (active && x===module) {
+      options.push({label:'Remove '+title(active.type),
+        go:()=>run('insert.remove',{...at,slot:active.slot})});
+    }
+    menu(e,options);
+  };
+  p.plate(field,0,35.8,66,'#464e55');
+  p.plate(module,-9.4,35.8,47.2,'#596269');
+  p.plate(module,24.1,35.8,19.4,'#434b52');
+  for (const q of cells) {
+    const filled = q.slot>=0;
+    const label = filled ? q.type.replace(/LAB$/,'') : 'Add a Lab';
+    action(q.x,q.z,label,(run,_id,e)=>{
+      if (!filled) return add(run,e,q.cell);
+      if (M.LABS[q.type]) wing.choose(run,q);
+      else menu(e,['bypass','remove'].map(cmd=>({
+        label:cmd==='bypass'?'Bypass':'Remove',go:()=>run('insert.'+cmd,{...at,slot:q.slot})
+      })));
+    },{ tile:q,filled,cap:colors[q.type] || D.milk,value:+(q===active),
+      hit:filled ? [2.64,2.64] : [4.1,4.1] });
+  }
+  // Two diagonal joins can share a single corner.
+  /** @type {Map<string,{x:number,z:number,pairs:Pair[]}>} */
+  const seams = new Map();
+  for (const a of cells) for (const b of cells) {
+    if (a.slot<0 || b.slot<0 || a.cell>=b.cell ||
+        Math.abs(a.x-b.x)>11 || Math.abs(a.z-b.z)>11) continue;
+    const x=(a.x+b.x)/2, z=(a.z+b.z)/2, key=x+','+z;
+    if (!seams.has(key)) seams.set(key,{x,z,pairs:[]});
+    const edge = grid.joins.find(j=>j.from===a.cell && j.to===b.cell ||
+      j.from===b.cell && j.to===a.cell);
+    const reverse = edge ? edge.from===b.cell :
+      a.cell%5===b.cell%5 && grid.joins.some(j=>j.to===a.cell);
+    const pair = { from:reverse?b:a,to:reverse?a:b,edge };
+    seams.get(key)?.pairs.push(pair);
+    if (edge) routes.push(pair);
+  }
+  for (const {x,z,pairs} of seams.values()) {
+    action(x,z,gridName('join'),(run,_id,e)=>{
+      /** @param {Pair} pair */
+      function join({from,to,edge}) {
+        /** @param {string} kind */
+        const set = (kind,flip=false) => run('grid.join',{...at,kind,
+          from:(flip?to:from).cell,to:(flip?from:to).cell});
+        const label = 'Reverse '+title(from.type)+' → '+title(to.type);
+        menu(e,[{label,glyph:'⇄',go:()=>edge ? set(edge.kind,true) : join({from:to,to:from})},
+          ...modes.map((kind,i)=>({label:gridName(kind),glyph:glyphs[i],on:kind===(edge?.kind||'none'),
+            go:()=>set(kind)}))]);
+      }
+      if (pairs.length===1 && pairs[0]) join(pairs[0]);
+      else menu(e,pairs.map(pair=>({label:title(pair.from.type)+' → '+title(pair.to.type),go:()=>join(pair)})));
+    },{seam:true,filled:pairs.some(q=>q.edge),value:+pairs.some(q=>q.edge),cap:D.green,
+      direction:pairs.filter(q=>q.edge)});
+  }
+  /** @param {number} x @param {string} label @param {Press} go */
+  const stripButton = (x,label,go) => action(x,31.8,label,go,
+    {strip:true,width:28,legend:label.slice(0,22),hit:[14,2.6]});
+  stripButton(field,name+' / Patch',(run,_id,e)=>wing.menu(run,e,field));
+  if (active && W.S88FxFace && W.S88Labs) {
+    moduleFace(p,wing,s,action);
+    stripButton(module,title(active.type)+' / '+wing.pageName,
+      (run,_id,e)=>wing.menu(run,e,module));
+  } else {
+    action(module,0,'Add a Lab',(run,_id,e)=>add(run,e,cells.find(q=>q.slot<0)?.cell),
+      {span:14});
+    stripButton(module,'Labs',(run)=>lock(run,field));
+  }
+  wing.controls = p.controls.slice(start);
+  for (const q of wing.controls) {
+    q.wing = true;
+    q.hit ||= [2.63,q.travel ? 8.2 : 2.63];
+  }
+  wing.draw = (P,print,block,pad,updates)=>draw(wing,P,print,block,pad,updates);
+}
+
+function moduleFace(p,w,s,action) {
+  const {active,at,module:x} = w, {type,slot} = active, args={...at,slot};
+  let fx = channel(s,at).inserts[slot];
+  const F=W.S88FxFace, sheet=F.sheetOf(fx,s), cap=colors[type];
+  const {count,stride,sources,mix,kind}=sheet.lab;
+  const values=sheet.params.map((f,k)=>fx.p[k]??f.def);
+  const ctx={sheet,x:()=>fx,full:()=>values,host:{song:()=>s}};
+  const field=k=>W.S88Labs.field(ctx,k);
+  const value=(k,v)=>F.valueOf(field(k),v??values[k],String);
+  const pages=[{name:'Main',k:0,n:9}];
+  for (let i=0;i<count;i++) pages.push({name:'Part '+(i+1),k:9+i*stride,n:stride});
+  for (let i=0;i<2;i++) pages.push({name:'LFO '+(1+i*2)+'-'+(2+i*2),k:sources+i*6,n:6});
+  pages.push({name:'Presets',k:0,n:0});
+  const page=pages[w.page] ?? {name:'Main',k:0,n:9};
+  w.pageName=page.name;
+  w.pages=pages;
+  w.cap=W.S88SynthLook.paint(cap);
+  const start=p.controls.length;
+  for (let i=0;i<page.n;i++) {
+    const k=page.k+i, f=field(k), label=f.label||f.id;
+    const cx=i===9 ? x+10 : x+10*(i%3-1), z=i===9 ? 19.8 : -13.6+7.3*(i/3|0);
+    p.knob(cx,z,1.93,cap,label,'insert.param',{...args,k},values[k],f.def,
+      {legend:short(label),span:9.1,format:v=>value(k,v),step:.0001});
+  }
+  if (!page.n) sheet.presets.slice(0,4).forEach((preset,i)=>{
+    const recall={...args,type,p:sheet.params.map(q=>preset.values[q.k]??q.def),
+      mix:preset.mix,labClock:preset.labClock||[0,0,0,0],
+      ...(kind==='beat' && {rows:preset.rows||[]})};
+    const read=()=>fx.mix===recall.mix && recall.p.every((v,k)=>v===fx.p[k]) &&
+      recall.labClock.every((v,k)=>v===(fx.labClock?.[k]||0)) &&
+      (!recall.rows || M.rowsOf(fx).every((v,k)=>v===(recall.rows[k]||'')));
+    p.button(x+(i%2?7:-7),-11.5+(i>>1)*10,2,cap,preset.name,'insert.lab',recall,read(),
+      {span:13,legend:recallName(preset.name),read,action:true});
+  });
+  p.button(x-10,8.5,1.7,cap,'On','insert.bypass',args,fx.on!==0,{icon:'power',bare:true});
+  const power=p.controls.at(-1);
+  p.knob(x,8.5,1.93,cap,'Mix','insert.mix',args,fx.mix,mix,{unit:'%',step:1,span:7});
+  action(x+10,8.5,'Page',()=>{w.page=(w.page+1)%pages.length;w.dirty=true;});
+  const master=at.g===-1, prefix=at.g!=null?'bus':at.pad!=null?'pad':'track';
+  p.fader(x-10,22.8,cap,master?'song.master':prefix+'.level',master?{}:at,
+    master?s.master:channel(s,at)?.level,master?85:at.g!=null?100:80);
+  const fader=p.controls.at(-1);
+  fader.hit=[2.63,7.7];
+  if (prefix==='pad') fader.step=1;
+  p.bars.push({x:x-5,z:22.8,w:.85,h:13,hot:w.hot});
+  action(x+2,19.8,'Patch',run=>w.choose(run,null),{icon:'grid',bare:true});
+  const controls=p.controls.slice(start);
+  const place=F.meterPlace({at:args});
+  const face={sheet,p:ctx.full,value,place,selected:()=>w.page<=count?Math.max(0,w.page-1):0,
+    rows:()=>M.rowsOf(fx),bpm:()=>s.bpm,bar:()=>s.meter?.[0]||4};
+  w.screen=screen(w,W.S88Labs.shape(face),kind,values,sheet);
+  w.place=place;
+  const meterId=at.t ?? (at.g<0 ? -1-M.MAX_BUSES : -1-at.g);
+  function readRow() {
+    const rows=place && M.status?.mix?.insertNow;
+    if (!rows) return;
+    for (let i=0;i<rows.length;i++) {
+      const row=rows[i];
+      if (row[0]===meterId && row[1]===slot) return row;
+    }
+  }
+  w.refresh=(song,live,changed)=>{
+    if (changed) {
+      const next=channel(song,at)?.inserts?.[slot];
+      if (!next || next.type!==type) return;
+      if (fx!==next || s.bpm!==song.bpm) w.screen.dirty=true;
+      fx=next; s=song;
+    }
+    const row=live && readRow();
+    w.row=row;
+    const dim=!(power.live??power.value);
+    w.dim=dim;
+    for (const q of controls) {
+      q.dim=dim;
+      const k=q.args.k;
+      if (row && !dim) {
+        if (k!=null) q.live=W.S88Labs.position(sheet,row,k)??q.live;
+        else if (q.command==='insert.mix') q.live??=row[2];
+      }
+    }
+    if (changed) {
+      for (let k=0;k<values.length;k++) values[k]=fx.p[k]??sheet.params[k].def;
+      // A change of part can rename its other knobs.
+      if (w.page>0 && w.page<=count) for (const q of controls) {
+        const k=q.args.k;
+        if (k!=null && q.label!==(field(k).label||field(k).id)) w.dirty=true;
+      }
     }
   };
-  let rate = () => .7+level(0)*4;
-  switch (kind) {
-    case 'delay':
-      // Exposed tape packs, three-spoke flanges and a capstan either
-      // side of the record head. Time sets the tape speed.
-      foot(0,38,18,steel);
-      for (const s of [-1,1]) {
-        const x = 15*s;
-        wheel(x,-3,14,dark,-9,10);
-        wheel(x,-3,13.6,rim,1);
-        wheel(x,-3,12.7,copper,2);
-        wheel(x,-3,11.6,black,3);
-        ring(x,-3,7.8,3,rim,4.2,1);
-        wheel(x,-3,4.7,steel,4);
-        wheel(x,-3,1.6,rim,5);
-        strip(12*s,9,15,.55,copper,3.8,-s*.42);
-        wheel(6*s,11,2,black,1,3);
-        wheel(6*s,11,1,rim,4);
+}
+
+// Test the glass in clip space before asking the Lab face for its plot.
+// The desk matrix already includes the camera's floating origin.
+function visible(P,x) {
+  const v=P.room?.state.vp, m=P.M;
+  if (!v || !m) return true;
+  let sides=31;
+  for (let i=0;i<4;i++) {
+    const u=x+(i&1?14:-14), z=i&2?-17.3:-28.9;
+    const h=79.6-.14944*z, d=.98877*z;
+    const a=m[0]*u+m[4]*h+m[8]*d+m[12];
+    const b=m[1]*u+m[5]*h+m[9]*d+m[13];
+    const c=m[2]*u+m[6]*h+m[10]*d+m[14];
+    const X=v[0]*a+v[4]*b+v[8]*c+v[12];
+    const Y=v[1]*a+v[5]*b+v[9]*c+v[13];
+    const Z=v[3]*a+v[7]*b+v[11]*c+v[15];
+    sides &= (X < -Z ? 1:0)|(X>Z ? 2:0)|(Y < -Z ? 4:0)|(Y>Z ? 8:0)|(Z<=0 ? 16:0);
+  }
+  return !sides;
+}
+
+// Use the face's native paths. The fixed stroke buffer shares a draw with
+// the rest of the console. Never tessellate a new face for a meter tick.
+function screen(w,shape,kind,values,shapeSheet) {
+  const x=w.module, height=.64;
+  let last=-Infinity;
+  // The lower ribbon is the Lab's mechanism. Its quads reuse the same
+  // stroke storage as the plot, even as the engine moves the controls.
+  const points = new Float32Array(2048*32);
+  let strokes=points;
+  let used=0, base=0, phase=0;
+  /** @param {number} u @param {number} v @param {number} width @param {number} depth */
+  function light(u,v,width,depth) {
+    for (let j=0;j<4;j++) {
+      points[used]=x+u+(j&1 ? width : -width)/2;
+      points[used+1]=height;
+      points[used+4]=1;
+      points[used+2]=-19.8+v+(j&2 ? depth : -depth)/2;
+      used+=8;
+    }
+  }
+  function mechanism() {
+    const v=w.signal;
+    if (!v) return;
+    // Mark live offsets of the four main knobs above the mechanism.
+    for (let k=0;k<4;k++) {
+      const now=w.row && W.S88Labs.position(shapeSheet,w.row,k);
+      if (now!=null && Math.abs(now-values[k])>.02)
+        light(24*(now*.01-.5),-6.2+k*1.35,.42,.42);
+    }
+    const head=(W.S88Labs.position(shapeSheet,w.row,0)??values[0])*.01;
+    if (kind==='delay' || kind==='pitch' || kind==='modulation') {
+      for (let i=0;i<2;i++) for (let j=0;j<3;j++) {
+        const a=phase*(i?-1:1)+j*2.0944;
+        light((i?9:-9)+Math.cos(a)*1.1,Math.sin(a)*.75,.44,.38);
       }
-      box(0,11,7,6,5,steel,2);
-      strip(0,11,4,.9,red,4.6,0,v=>v*level(1));
-      rate = () => 6-5.6*level(0);
-      break;
-    case 'space':
-      // A spring tank floats between two heavy end transducers.
-      for (const s of [-1,1]) {
-        foot(s*27,8,23,steel);
-        box(s*24,3,4,18,8,copper,0);
+    } else if (kind==='dynamics') {
+      light(-11+22*v,0,.36,1.8);
+    } else {
+      for (let j=0;j<16;j++) {
+        const u=(j+.5)/16;
+        const level=kind==='beat' ? +(j===Math.floor(phase*3)%16)
+          : kind==='drive' ? +(u<v)
+          : kind==='filter' ? 1/(1+Math.exp(20*(u-head)))
+          : .5+.5*Math.sin(phase+j*(kind==='space'?.5:1.7));
+        light(24*(u-.5),0,.8,.16+1.4*v*level);
       }
-      for (const row of [-1,0,1]) {
-        const z = 3+row*5;
-        strip(0,z,46,.42,dark);
-        for (let j=-15;j<=15;j++) {
-          const flex = v => v*Math.cos(j*.1)*(1+level(1));
-          strip(j*1.42,(t,v)=>z+flex(v)*Math.sin(t+j*.4+row),
-            .58,4.1,row ? rim : gold,1,.36,glow);
+    }
+  }
+  const trace={
+    /** @type {{write:(p:Float32Array)=>void}|null} */
+    buffer:null,
+    id:'wing.trace.'+x,
+    dirty:true,
+    mesh() {
+      const a=W.S88SynthParts.print();
+      for (let i=0;i<2048;i++) a.rect(x,-23.1,0,0,height);
+      return Object.assign(a,{strokes:true,used:0});
+    },
+    plot() {
+      const a=W.S88SynthParts.print();
+      /** @param {number} v */
+      const X=v=>x+27*(Math.min(1,Math.max(0,v/460))-.5);
+      /** @param {number} v */
+      const Z=v=>-24.0+7.2*(Math.min(1,Math.max(0,v/230))-.5);
+      const html=shape.look(460,230,'').html;
+      for (const [,tag,attrs] of html.matchAll(/<(path|circle|rect)\b([^>]*)>/g)) {
+        const q=Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(m=>m.slice(1)));
+        if (+q.opacity<.35 || /fs-(grid|floor|note)/.test(q.class)) continue;
+        if (tag==='rect') a.rect(X(+q.x+q.width/2),Z(+q.y+q.height/2),
+          +q.width*27/460,+q.height*7.2/230,height);
+        if (tag==='circle') a.rect(X(q.cx),Z(q.cy),.38,.38,height);
+        if (!q.d) continue;
+        let u=0,v=0;
+        for (const [,op,r,t] of q.d.matchAll(/([MLHhVv])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g)) {
+          const b=op==='h'?u+(+r):/[vV]/.test(op)?u:+r;
+          const c=op==='v'?v+(+r):op==='V'?+r:t==null?v:+t;
+          if (op!=='M') a.line(X(u),Z(v),X(b),Z(c),q.class?.includes('fs-out')?.21:.11,height);
+          u=b; v=c;
         }
       }
-      rate = () => 11-8*level(0);
-      break;
-    case 'drive':
-      // Four sockets with glass envelopes, heater and anode collars.
-      for (let j=0;j<4;j++) {
-        const x = (j-1.5)*14, h = j===1 || j===2 ? 26 : 18;
-        foot(x,12,6,black);
-        part('bottle','glass','#ffdfae',x,9,-6,[5.6,h,5.6]);
-        for (const z of [7,12-h]) box(x,z,8,2,8,steel,-6);
-        for (const s of [-1,1])
-          strip(x+s*1.7,9-h/2,1.7,h-7,gold,-2,0,
-            v=>.08+v*(.3+level(0))*(values[9+j*7] ? 1 : .32));
-      }
-      break;
-    case 'filter':
-      for (let j=0;j<11;j++) {
-        const x = (j-5)*5.4, h = 30-3*Math.abs(j-5);
-        foot(x,5,h,steel);
-        strip(x,15-h/2,3.7,h-4,black);
-        const sweep = t => 2+6*level(0)+2*Math.sin(t);
-        strip(x,(t,v)=>10-v*(h-6)/(1+Math.exp(j-sweep(t))),
-          3.5,1.8,mint,.45,0,glow);
-      }
-      break;
-    case 'dynamics':
-      foot(0,44,29,dark);
-      box(0,-.5,41,26,2,rim,1);
-      box(0,-.5,39,24,2,black,2);
-      strip(0,-.5,37,22,'#ffdc96',3.1,0,.23);
-      for (let i=-15;i<=15;i++) {
-        const a = i*.064;
-        strip(17*Math.sin(a),9-17*Math.cos(a),.31,i%5 ? 1.4 : 3,
-          i>9 ? red : black,3.25,a);
-      }
-      const needle = (t,v) => -1+Math.min(2,v*(2.8-level(0)));
-      strip((t,v)=>9*Math.sin(needle(t,v)),(t,v)=>9-9*Math.cos(needle(t,v)),
-        .53,18,black,3.4,needle);
-      wheel(0,9,3.2,black,3.5);
-      break;
-    case 'eq':
-      // Two banks of analyzer bars, split at the center.
-      for (const s of [-1,1]) foot(15*s,29,22,steel);
-      for (let i=0;i<8;i++) {
-        const x = 7.2*(i-3.5), k = 9+10*i;
-        strip(x,3,6.4,19,black);
-        for (let j=0;j<8;j++)
-          strip(x,10-j*2,5.4,1.45,j>5 ? gold : mint,.5,0,
-            v=>j<v*(4+4*level(1))+(values[k] ? 3*level(k+3) : 0) ? .92 : .03);
-      }
-      break;
-    case 'modulation':
-      // Twin phase dials, counter-rotating through the stereo spread.
-      for (const s of [-1,1]) {
-        const x = 12*s;
-        foot(x,21,13,steel);
-        wheel(x,1,11.9,black,-17,18);
-        wheel(x,1,10.5,steel,1);
-        wheel(x,1,9.6,dark,2);
-        ring(x,1,7,12,s<0 ? mint : gold,3.2,s);
-        wheel(x,1,3.7,rim,3);
-      }
-      rate = () => .13*50**level(0);
-      break;
-    case 'pitch':
-      foot(0,22,19,dark);
-      wheel(0,-1,16,steel,-19,20);
-      wheel(0,-1,14.5,black,1);
-      wheel(0,-1,13,copper,2);
-      ring(0,-1,9,6,D.milk,3.2,1);
-      wheel(0,-1,5,rim,3);
-      wheel(0,-1,2,dark,4);
-      rate = () => 3*4**(level(0)-.5);
-      break;
-    case 'beat':
-      // A cam bank on two ascending rails. Grid controls the chase.
-      for (let i=0;i<8;i++) {
-        const x = (i-3.5)*7.4, h = 14+4*(i%4);
-        foot(x,7.1,h,dark);
-        box(x,17-h,6,4,2,steel,1);
-        strip(x,17-h,4.6,2,i%4 ? gold : red,2.1,0,
-          (v,t)=>v && Math.floor(t)%8===i ? 1 : .04);
-        for (let j=0;j<3;j++) strip(x,6+2*j,4.5,.55,rim);
-      }
-      rate = bpm => bpm/60*2**Math.round(level(0)*4);
-  }
-  return { fixed,live,rate };
-}
-function panel(song, lab) {
-  const p = D.board('machine',66,{ y:80,z:17,roll:Math.PI/2 });
-  p.plate(0,-35,58,15.8,'#262c31');
-  p.plate(0,-23,58,7.8,'#343c40');
-  p.plate(0,-14,58,9.8,'#5b6468');
-  p.plate(0,-5,58,7.8,'#272e32');
-  p.plate(0,3,58,7.8,'#485257');
-  if (!lab) return p;
-  let { x } = lab;
-  const { args,name } = lab, F = W.S88FxFace;
-  if (!fields.has(x.type)) fields.set(x.type,F.sheetOf(x,song));
-  const sheet = fields.get(x.type), { count,stride,mix,sources,kind } = sheet.lab;
-  const values = sheet.params.map((q,k) => x.p[k] ?? q.def);
-  const ctx = { sheet, x:() => x, full:() => values, host:{ song:() => song } };
-  const field = k => W.S88Labs.field(ctx,k);
-  const value = (k,v) => F.valueOf(field(k),v ?? values[k],String);
-  const face = { sheet,p:ctx.full,value,selected:() => 0,rows:() => M.rowsOf(x),
-    bpm:() => song.bpm,bar:() => song.meter?.[0] || 4 };
-  const address = args.t == null ? args.g < 0 ? 'master' : 'bus'+args.g :
-    args.pad == null ? String(args.t) : 'pad'+args.t+'.'+args.pad;
-  const hot = () => D.level(address);
-  const active = () => p.controls[0].live ?? p.controls[0].value;
-  p.word(sheet.name,0,-24,2.6,30);
-  p.word(name+'  /  '+(args.slot+1),0,-21,1.25,32);
-  p.button(-24,-24,1.74,D.green,W.S88L10n.t('desk-power'),'insert.bypass',args,x.on !== 0);
-  p.bars.push({ x:26,z:-35,w:1.45,h:12,hot });
-  const chosen = () => args.t != null ? +(args.t === W.S88C.ctx().t)
-    : +(args.g === W.S88App.U.mix.sel?.g);
-  p.lamps.push({ x:24,z:-23,r:1.2,c:[1,.52,.08],hot:chosen });
-  function dial(k,cx,z,r,cap,part = '',span = 10) {
-    const f = field(k), legend = f.label || f.id;
-    p.knob(cx,z,r,cap,part+legend,'insert.param',{ ...args,k },values[k],f.def,
-      { legend,part,span,format:v => value(k,v),step:.0001 });
-  }
-  for (let i=0;i<4;i++) dial(i,(i-2)*11,-15,2.65,D.colours[i]);
-  p.knob(22,-15,2.65,D.milk,W.S88L10n.t('desk-mix'),'insert.mix',args,x.mix,mix,
-    { unit:'%',step:1 });
-  // The same four miniature plots as the editor's recall cards.
-  const matches = a => x.mix === a.mix && a.p.every((v,k) => v === (x.p[k] ?? sheet.params[k].def))
-    && a.labClock.every((v,i) => v === (x.labClock?.[i] || 0))
-    && (!a.rows || M.rowsOf(x).every((v,i) => v === (a.rows[i] || '')));
-  sheet.presets.slice(0,4).forEach((preset,j) => {
-    const next = sheet.params.map(q => preset.values[q.k] ?? q.def);
-    const recall = { ...args,type:x.type,p:next,mix:preset.mix,
-      labClock:preset.labClock || [0,0,0,0],...(kind==='beat' && { rows:preset.rows || [] }) };
-    const icon = W.S88Labs.shape({ ...face,small:true,p:()=>next,
-      mix:()=>preset.mix,rows:()=>M.rowsOf(recall) }).look(128,48).html;
-    p.button((j-1.5)*14,-6,2,D.gold,preset.name,'insert.lab',recall,matches(recall),
-      { span:13,action:true,icon });
-  });
-  for (let i=0;i<5;i++) dial(i+4,(i-2)*11,2,1.8,D.gold);
-  const across = Math.min(count,8), groups = Math.ceil(count/across);
-  const gap = 52/groups, dy = (gap-3)/stride, width = 57/across;
-  for (let i=0;i<count;i++) {
-    const cx = ((i%across+.5)/across-.5)*57, k = 9+i*stride;
-    const z = gap*Math.floor(i/across)+8.65;
-    p.plate(cx,z+gap/2-1.5,width-.24,gap-.3,i%2 ? '#444e53' : '#394449');
-    p.word(letter(i),cx-1,z,1.25,2);
-    p.lamps.push({ x:cx+1,z,r:.66,c:[.11,1,.48],
-      hot:() => active() && values[k] ? .13+.87*hot() : 0 });
-    for (let j=0;j<stride;j++)
-      dial(k+j,cx,z+(j+.4)*dy,Math.min(dy*.268,2),
-        j ? D.colours[(j-1)%D.colours.length] : D.milk,letter(i)+' ',width-.6);
-  }
-  p.chips = Array.from({ length:4 },(_,i) => {
-    const cx = (i-1.5)*14.4, k = sources+i*3;
-    p.plate(cx,66.1,14.1,13.8,'#363e43');
-    p.word('LFO '+(i+1),cx,60.7,1.05,9);
-    for (let j=0;j<3;j++) dial(k+j,cx+4.6*(j-1),69.55,1.25,D.colours[j],'',4.3);
-    return { cx,k,phase:0 };
-  });
-  // One channel reading drives the whole head. The retained parts keep
-  // their last position through silence. No frame timer of our own.
-  p.head = apparatus(kind,values);
-  let last, turn = 0, revision = 0;
-  p.tick = (secs,still) => {
-    const v = still || !active() ? 0 : hot();
-    const dt = v && last != null ? Math.min(.08,Math.max(0,secs-last)) : 0;
-    last = v ? secs : null;
-    if (dt || p.level !== v) revision++;
-    p.level = v;
-    turn += dt*p.head.rate(song.bpm);
-    p.turn = turn;
-    for (const chip of p.chips) {
-      const l = chip.wave;
-      if (dt) chip.phase = l.mode===4 ? secs*song.bpm/60%1*60/song.bpm*l.hz%1
-        : (chip.phase+dt*l.hz)%1;
+      return a.v;
     }
-    return revision;
   };
-  for (const q of p.controls) {
-    const half = Math.max(2.23,q.r*1.24);
-    q.hit = q.icon ? [5.9,2.32] : [half,half];
-  }
-  D.paths(p);
-  let html, waves;
-  function plot() {
-    for (const [i,chip] of p.chips.entries())
-      chip.wave = W.S88Labs.oscillator(values,chip.k,x.labClock?.[i] || 0,song.bpm);
-    const next = W.S88Labs.shape(face).look(460,230,'').html;
-    const shapes = p.chips.map(q => q.wave.shape).join();
-    if (html === next && waves === shapes) return;
-    html = next; waves = shapes;
-    for (const side of [p.trace,p.grid]) side?.update();
-  }
-  plot();
-  function glass(grid) {
-    const draw = () => {
-      const a = W.S88SynthParts.print();
-      phosphor(a,html,grid,0,-35,46,12,.39);
-      if (!grid) for (const { cx,wave } of p.chips) {
-        // Use the editor chip's actual 36 by 18 path at panel scale.
-        const d = W.S88ModBar.wave({ ...wave,phase:0 });
-        const X = x => cx+(x-18)*6/17, Z = z => 64.5+(z-9)*1.7/7;
-        for (const pts of W.S88Display.strokes(d))
-          for (let j=2;j<pts.length;j+=2)
-            a.line(X(pts[j-2]),Z(pts[j-1]),X(pts[j]),Z(pts[j+1]),.18,.39);
-      }
-      return a;
-    };
-    return {
-      id:(grid ? 'grid' : 'glass')+lab.insert,
-      update() { if (this.buffer?.write) this.buffer.write(draw().v); },
-      attach(buffer) {
-        if (!buffer?.write) return;
-        this.buffer = buffer;
-        if (buffer.face && buffer.face !== this) this.update();
-        buffer.face = this;
-      },
-      mesh() {
-        const a = draw(), used = a.v.length/8;
-        while (a.i.length < 1280*6) a.rect(0,0,0,0,.39);
-        return Object.assign(a,{ strokes:true,used });
-      }
-    };
-  }
-  p.trace = glass(false);
-  p.grid = glass(true);
-  p.refresh = (s,fx) => {
-    let redraw = fx !== x || song.bpm !== s.bpm || song.meter !== s.meter;
-    song = s; x = fx;
-    for (const q of p.controls) {
-      const { k } = q.args;
-      if (k != null) {
-        q.value = fx.p[k] ?? q.def;
-        const v = q.live ?? q.value;
-        if (values[k] !== v) { values[k] = v; redraw = true; }
-      } else if (q.action) q.value = +matches(q.args);
-      else q.value = q.command === 'insert.mix' ? fx.mix : +(fx.on !== 0);
+  /** @param {StandDrawPen} P @param {number} secs @param {boolean} still */
+  w.tick=(P,secs,still)=>{
+    if (!trace.buffer || secs>=last && secs-last<.05-1e-6 || !visible(P,x)) return;
+    const dt=Math.min(.1,Math.max(0,secs-last));
+    last=secs;
+    const signal=still || w.dim ? 0 : w.meter ?? w.hot();
+    if (!trace.dirty && !signal && !w.signal) return;
+    w.signal=signal;
+    if (trace.dirty) {
+      const plot=trace.plot();
+      base=Math.min(points.length-32*20,plot.length);
+      for (let i=0;i<base;i++) points[i]=plot[i];
+      strokes=points.subarray(0,base+20*32);
+      trace.dirty=false;
     }
-    if (redraw) { revision++; plot(); }
+    const old=used;
+    used=base;
+    if (signal) phase+=dt*(1+values[0]*.06);
+    mechanism();
+    if (used<old) points.fill(0,used,old);
+    trace.buffer.write(strokes);
   };
-  return p;
+  return trace;
 }
-// Straight strokes, lamps, text and cells of the lab's vector plot. The
-// graticule sits a little behind the glowing lines in the recessed window.
-function phosphor(a,html,grid,cx,cz,w,h,height,small = false) {
-  const X = v => cx+w*(v/(small ? 128 : 460)-.5);
-  const Z = v => cz+h*(v/(small ? 48 : 230)-.5);
-  for (const [,tag,attrs,text] of html.matchAll(/<(path|circle|rect|text)\b([^>]*)>([^<]*)/g)) {
-    const q = Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(m => m.slice(1)));
-    if ((Number(q.opacity) < .5) !== grid) continue;
-    const weight = small ? .13 : grid ? .105 : q.class?.includes('fs-out') ? .27 : .16;
-    if (!small && tag === 'text') a.word(text,X(q.x),Z(q.y),.75,height,'guide',7);
-    if (tag === 'rect') a.rect(X(+q.x+q.width/2),Z(+q.y+q.height/2),
-      X(q.width)-X(0),Z(q.height)-Z(0),height);
-    if (tag === 'circle') for (let i = 0; i < 24; ++i) {
-      const point = j => [X(+q.cx+q.r*Math.sin(j*Math.PI/12)),Z(+q.cy+q.r*Math.cos(j*Math.PI/12))];
-      a.line(...point(i),...point(i+1),.11,height);
-    }
-    if (tag !== 'path') continue;
-    let x = 0, y = 0;
-    for (const [,op,u,v] of q.d.matchAll(/([MLHhVv])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g)) {
-      const nx = op === 'h' ? x+(+u) : /[vV]/.test(op) ? x : +u;
-      const ny = op === 'v' ? y+(+u) : op === 'V' ? +u : v == null ? y : +v;
-      if (op !== 'M') a.line(X(x),Z(y),X(nx),Z(ny),weight,height);
-      x = nx; y = ny;
+
+function draw(w,P,print,block,pad,updates) {
+  const black=[.005,.009,.012], rim=[.047,.057,.063], off=[.024,.04,.043];
+  const x=w.module, trace=w.screen;
+  // Links sit on top of the rubber lips, underneath the seam key.
+  for (const {from,to,edge} of w.routes) {
+    const dx=to.x-from.x, dz=to.z-from.z, a=-Math.atan2(dx,dz);
+    const cap=W.S88SynthLook.paint(colors[from.type]||D.green);
+    for (const i of [0,1,2,4,5,6]) {
+      const f=.24+i*.087;
+      pad(P,cap,from.x+dx*f,.68,from.z+dz*f,.64-i*.064,.66,.2,a);
+      const row=P.list?.at(-1);
+      if (row && P.retain) updates.push(still=>{
+        row[4]=!still && edge.level && w.flow>0 && w.pulse===i ? 1.4 : 0;
+      });
     }
   }
+  if (!trace) return;
+  block(P,black,x,.29,-23.1,29.4,.41,11.6,'rubber',true);
+  block(P,off,x,.51,-23.1,28.5,.16,10.8,'lacquer',true);
+  for (let i=0;i<w.pages.length;i++) {
+    const step=25/w.pages.length;
+    pad(P,i===w.page?w.cap:rim,x+(i+.5)*step-12.5,.62,-18.5,step*.7,.42,i===w.page?.6:0);
+  }
+  print(trace,w.dim?rim:w.cap,{glow:w.dim?0:.4});
+  const row=P.list?.at(-1);
+  if (!row?.[0]?.write) return;
+  trace.buffer=row[0];
+  trace.dirty=true;
+  // Attach before the first update, including a still frame.
+  w.tick({room:P.room,M:w.frame},w.time,w.still);
+  updates.push(()=>{
+    row[3]=w.dim?rim:w.cap;
+    row[4]=w.dim?0:.35+.75*(w.signal||0);
+  });
 }
-function icon(a,q) {
-  phosphor(a,q.icon,false,q.x,q.z,9.6,3.3,.81,true);
-}
-W.S88RoomMachine = { panel,icon };
+W.S88RoomMachine={wing,visible,modes};
 })(window);

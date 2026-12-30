@@ -2,13 +2,131 @@
 // headless graph commands (transform.*), live subject propagation, and 1-step undo.
 // Run with: node tests/transforms.test.mjs
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
-const require = createRequire(import.meta.url);
-const TT = require('../ui/os/music/transform-tiles.js');
-const T = require('../ui/os/music/transforms.js');
+/**
+ * @typedef {{ s: number; n: number; l: number; v?: number; o?: number; vc?: number; sp?: number; j?: number; w?: string; c?: number; rv?: number; tup?: number[]; track?: number }} TNote
+ * @typedef {{ s: number; n: number; l?: number; v?: number; o?: number; vc?: number; sp?: number; j?: number; w?: string; c?: number; rv?: number; tup?: number[] }} NoteLike
+ * @typedef {string | number | boolean} ParamVal
+ * @typedef {Record<string, ParamVal>} Params
+ * @typedef {{ r: number; c: number; tile: string; params?: Params; down?: boolean; up?: boolean; bypass?: boolean; mute?: boolean }} TCell
+ * @typedef {{ id: string; name: string; about?: string; rows: number; cols: number; seed: number; live?: boolean | number; cells: TCell[] }} TProgram
+ * @typedef {{ ok: boolean; issues: { step: number; rule: string; voices: number[]; text: string }[]; stats: { voices: number; parallel: number; dissonance: number; crossing: number; range: number } }} CheckRes
+ * @typedef {{ notes: TNote[]; rows: Record<number, TNote[]>; trace: TNote[][][]; check: CheckRes; program: TProgram; empty?: boolean; keyInfo?: { key: number; scale: string; inferred: boolean } }} RunRes
+ * @typedef {{ id: string; family: string; icon: string; color: string; run(notes: readonly NoteLike[], params: Params, ctx: CtxIn): TNote[] }} TTile
+ * @typedef {{ key?: number; scale?: string; barSteps?: number; beatSteps?: number; bars?: number; seed?: number; drums?: boolean; against?: readonly NoteLike[]; secondary?: readonly NoteLike[]; library?: TProgram[] | Record<string, TProgram>; runProgram?: (prog: TProgram, notes: readonly NoteLike[], ctx?: CtxIn) => RunRes }} CtxIn
+ * @typedef {{
+ *   LIST: TTile[];
+ *   get(id: string): TTile | null;
+ *   defaultsOf(id: string, given?: Params): Params;
+ *   cleanVoiceNotes(notes: readonly NoteLike[]): TNote[];
+ *   sortNotes(notes: readonly NoteLike[]): TNote[];
+ *   startOf(n: NoteLike): number;
+ *   packTime(t: number, base: TNote): TNote;
+ *   detectSubjectBars(notes: readonly NoteLike[], barSteps?: number): { bars: number };
+ *   inferSubjectKey(notes: readonly NoteLike[], key: number, scale: string): { key: number; scale: string; inferred: boolean };
+ * }} TTApi
+ * @typedef {{
+ *   PRESETS: TProgram[];
+ *   preset(id: string): TProgram | null;
+ *   normalize(raw: unknown): TProgram;
+ *   empty(name?: string, rows?: number, cols?: number): TProgram;
+ *   cellAt(prog: TProgram, r: number, c: number): TCell | null;
+ *   addTile(prog: TProgram, r: number, c: number, id: string, params?: Params, flags?: { down?: boolean; up?: boolean }): TProgram;
+ *   setTile(prog: TProgram, r: number, c: number, patch: { bypass?: boolean; mute?: boolean; params?: Params }): TProgram;
+ *   toggleBranch(prog: TProgram, r: number, c: number, on?: boolean): TProgram;
+ *   toggleJoin(prog: TProgram, r: number, c: number, on?: boolean): TProgram;
+ *   run(prog: unknown, notes: readonly NoteLike[], ctx?: CtxIn): RunRes;
+ *   toSpl(prog: unknown): string;
+ *   fromSpl(src: string): TProgram;
+ *   checkVoices(notes: readonly NoteLike[], ctx?: CtxIn): CheckRes;
+ * }} TApi
+ * @typedef {{ name: string; len: number; notes: TNote[]; lanes?: { steps?: number; vals?: number[] }[]; transform?: { program: TProgram; live?: boolean; sourceNotes: TNote[] } | null }} SongPattern
+ * @typedef {{ name: string; mode: number; cur?: number; follow?: string; host?: unknown; freeze?: unknown; patterns: SongPattern[] }} SongTrack
+ * @typedef {{ id: string; sourceTrack: number; targetTracks: number[] }} SongLink
+ * @typedef {{ tracks: SongTrack[]; sections: { scene: string }[]; scenes: { id?: string; pats: number[] }[]; transformLinks: SongLink[]; labs: { builder: { transform: TProgram } } }} SongState
+ * @typedef {{
+ *   S88C: { exec(id: string, args?: object, opts?: { confirmed?: boolean }): unknown };
+ *   S88: { song: SongState; songJSON(): string; songForEngine(): string; newPattern(name: string, len: number): SongPattern };
+ *   S88Doc: { dispatch(ops: unknown[], opts?: { label?: string }): boolean; load(song: unknown): boolean; undo(): unknown; tried(): boolean };
+ *   S88Ops: { set(path: (string | number)[], val: unknown): unknown; get(doc: unknown, path: (string | number)[]): unknown };
+ *   S88Edits: { deletePattern(s: SongState, t: number, p: number): unknown[] };
+ *   S88Transforms: TApi;
+ *   S88Lock: { follow(s: SongState, tr: SongTrack, step: number, n: number, x: null, anchor: number): number };
+ *   S88Schema: { validate(s: SongState): string[] };
+ *   S88Spl: { run(src: string, host: object): Promise<{ ok: boolean; error?: string }> };
+ *   S88App: {
+ *     sticky: { plan(s: SongState): { tracks: SongTrack[] } };
+ *     tabletop(): { things: { slot: number; seq?: { track?: number } }[] };
+ *     transforms: {
+ *       current: TProgram | null;
+ *       schemaNote(n: TNote): TNote;
+ *       previewInput(s: SongState, t: number, p: number): { notes: TNote[]; context: CtxIn };
+ *       scoreSelection(s: SongState, t: number, sel: { fromBar: number; toBar: number; notes: { t: number; p: number; i: number }[] }): { p: number; notes: number[] } | null;
+ *       project(s: SongState, t: number, p: number, pat: SongPattern, prog: TProgram): SongPattern;
+ *       preview(args: { program: TProgram; t: number; p: number; separateVoices?: boolean }): { multiVoice?: boolean; result: RunRes };
+ *     };
+ *   };
+ * }} HeadlessWin
+ */
+
+const load = createRequire(import.meta.url);
+
+/** @param {unknown} v @returns {v is TTApi} */
+function isTT(v) { return typeof v === 'object' && v !== null && 'LIST' in v && 'get' in v; }
+/** @param {unknown} v @returns {v is TApi} */
+function isT(v) { return typeof v === 'object' && v !== null && 'PRESETS' in v && 'run' in v; }
+/** @param {unknown} v @returns {v is { boot(): { ready: Promise<unknown> } }} */
+function isHeadless(v) { return typeof v === 'object' && v !== null && 'boot' in v; }
+/** @param {unknown} v @returns {v is HeadlessWin} */
+function isHeadlessWin(v) { return typeof v === 'object' && v !== null && 'S88C' in v && 'S88' in v; }
+/** @param {unknown} v @returns {v is TProgram} */
+function isProgram(v) { return typeof v === 'object' && v !== null && 'id' in v && 'cells' in v; }
+/** @param {unknown} v @returns {v is RunRes} */
+function isRunRes(v) { return typeof v === 'object' && v !== null && 'notes' in v && 'check' in v; }
+/** @param {unknown} v @returns {v is CheckRes} */
+function isCheckRes(v) { return typeof v === 'object' && v !== null && 'issues' in v && 'stats' in v; }
+/** @param {unknown} v @returns {v is { program: TProgram; spl: string }} */
+function isSaveRes(v) { return typeof v === 'object' && v !== null && 'spl' in v && 'program' in v; }
+/** @param {unknown} v @returns {v is SongPattern} */
+function isPattern(v) { return typeof v === 'object' && v !== null && 'notes' in v && 'len' in v; }
+
+// The lazy loader installs stand-ins on window. Install them before the
+// first require, or Node will cache the modules before their setters exist.
+const rawHeadless = load('./headless.js');
+assert.ok(isHeadless(rawHeadless));
+const lazy = process.env.S88_LATER ? rawHeadless.boot() : null;
+if (lazy) await lazy.ready;
+const rawTT = load('../ui/os/music/transform-tiles.js');
+assert.ok(isTT(rawTT));
+const TT = rawTT;
+
+const rawT = load('../ui/os/music/transforms.js');
+assert.ok(isT(rawT));
+const T = rawT;
+
+/** @param {string} id @returns {TTile} */
+function mustTile(id) {
+  const tile = TT.get(id);
+  assert.ok(tile, 'missing tile ' + id);
+  return tile;
+}
+/** @param {string} id @returns {TProgram} */
+function mustPreset(id) {
+  const p = T.preset(id);
+  assert.ok(p, 'missing preset ' + id);
+  return p;
+}
+/** @param {TProgram} prog @param {number} r @param {number} c @returns {TCell} */
+function mustCell(prog, r, c) {
+  const cell = T.cellAt(prog, r, c);
+  assert.ok(cell, `missing cell ${r}:${c}`);
+  return cell;
+}
 
 const BASE_CTX = { key: 0, scale: 'MAJOR', barSteps: 16, beatSteps: 4, bars: 2, seed: 7 };
+/** @type {TNote[]} */
 const SUBJECT_C = [
   { s: 0, n: 60, l: 4, v: 96 },
   { s: 4, n: 64, l: 4, v: 96 },
@@ -21,9 +139,11 @@ const SUBJECT_C = [
   { s: 28, n: 60, l: 4, v: 98 },
 ];
 
+/** @param {readonly NoteLike[]} ns */
 const sig = ns => ns.map(x => [Math.round(((x.s || 0) + (x.o || 0) / 100) * 100), x.n, Math.round((x.l || 1) * 100)]);
 
 let passed = 0;
+/** @param {string} name @param {() => void} fn */
 function test(name, fn) {
   fn();
   passed++;
@@ -52,14 +172,14 @@ test('all 46 tiles run cleanly and declare required metadata', () => {
 });
 
 test('law: reverse twice is identity', () => {
-  const rev = TT.get('reverse');
+  const rev = mustTile('reverse');
   const once = rev.run(SUBJECT_C, { scope: 'phrase' }, BASE_CTX);
   const twice = rev.run(once, { scope: 'phrase' }, BASE_CTX);
   assert.deepEqual(sig(twice), sig(SUBJECT_C));
 });
 
 test('law: invert twice (diatonic and chromatic) is identity', () => {
-  const inv = TT.get('invert');
+  const inv = mustTile('invert');
   for (const mode of ['diatonic', 'chromatic']) {
     const once = inv.run(SUBJECT_C, { mode, axis: 'first' }, BASE_CTX);
     const twice = inv.run(once, { mode, axis: 'first' }, BASE_CTX);
@@ -68,14 +188,14 @@ test('law: invert twice (diatonic and chromatic) is identity', () => {
 });
 
 test('law: mirror twice is identity', () => {
-  const mir = TT.get('mirror');
+  const mir = mustTile('mirror');
   const once = mir.run(SUBJECT_C, { axis: 'tonic' }, BASE_CTX);
   const twice = mir.run(once, { axis: 'tonic' }, BASE_CTX);
   assert.deepEqual(sig(twice), sig(SUBJECT_C));
 });
 
 test('law: transpose +k then -k is identity (step and semitone)', () => {
-  const tr = TT.get('transpose');
+  const tr = mustTile('transpose');
   for (const mode of ['step', 'semitone']) {
     const up = tr.run(SUBJECT_C, { mode, amount: 3 }, BASE_CTX);
     const back = tr.run(up, { mode, amount: -3 }, BASE_CTX);
@@ -84,14 +204,14 @@ test('law: transpose +k then -k is identity (step and semitone)', () => {
 });
 
 test('law: octave +1 then -1 is identity', () => {
-  const oct = TT.get('octave');
+  const oct = mustTile('octave');
   const up = oct.run(SUBJECT_C, { shift: 1, double: 0 }, BASE_CTX);
   const back = oct.run(up, { shift: -1, double: 0 }, BASE_CTX);
   assert.deepEqual(sig(back), sig(SUBJECT_C));
 });
 
 test('law: rotate +k then -k is identity', () => {
-  const rot = TT.get('rotate');
+  const rot = mustTile('rotate');
   const a = rot.run(SUBJECT_C, { steps: 6, scope: 'phrase' }, BASE_CTX);
   const b = rot.run(a, { steps: -6, scope: 'phrase' }, BASE_CTX);
   assert.deepEqual(sig(b), sig(SUBJECT_C));
@@ -105,8 +225,8 @@ test('law: branch joined is the union of both branches', () => {
   prog = T.addTile(prog, 0, 2, 'join');
   prog = T.toggleJoin(prog, 1, 2, true);
   const res = T.run(prog, SUBJECT_C, BASE_CTX);
-  const high = TT.get('transpose').run(SUBJECT_C, { mode: 'semitone', amount: 12 }, BASE_CTX);
-  const low = TT.get('transpose').run(SUBJECT_C, { mode: 'semitone', amount: -12 }, BASE_CTX);
+  const high = mustTile('transpose').run(SUBJECT_C, { mode: 'semitone', amount: 12 }, BASE_CTX);
+  const low = mustTile('transpose').run(SUBJECT_C, { mode: 'semitone', amount: -12 }, BASE_CTX);
   const expected = TT.cleanVoiceNotes(high.concat(low));
   assert.deepEqual(sig(res.notes), sig(expected));
 });
@@ -122,7 +242,7 @@ test('law: same seed always produces identical notes', () => {
 });
 
 test('law: bypass passes input unchanged and mute silences output', () => {
-  let prog = T.addTile(T.empty('BypassMute', 1, 1), 0, 0, 'invert', { mode: 'chromatic', axis: 'first' });
+  const prog = T.addTile(T.empty('BypassMute', 1, 1), 0, 0, 'invert', { mode: 'chromatic', axis: 'first' });
   const bypassed = T.setTile(prog, 0, 0, { bypass: true });
   assert.deepEqual(sig(T.run(bypassed, SUBJECT_C, BASE_CTX).notes), sig(SUBJECT_C));
   const muted = T.setTile(prog, 0, 0, { mute: true });
@@ -161,6 +281,7 @@ test('SPL round-trip preserves bypass, mute, branch, join, and wire cells', () =
 // ========================================================================= 3. Four-part fugue honesty proof
 
 test('four-part fugue passes honest counterpoint checks across four keys and subjects', () => {
+  /** @type {readonly [string, { key: number; scale: string }, readonly NoteLike[]][]} */
   const subjects = [
     ['C major', { key: 0, scale: 'MAJOR' }, SUBJECT_C],
     ['D minor tonal leap', { key: 2, scale: 'MINOR' }, [
@@ -177,7 +298,7 @@ test('four-part fugue passes honest counterpoint checks across four keys and sub
     ]],
   ];
   for (const [label, ctx, subj] of subjects) {
-    const res = T.run(T.preset('fugue-4'), subj, { ...ctx, barSteps: 16, beatSteps: 4 });
+    const res = T.run(mustPreset('fugue-4'), subj, { ...ctx, barSteps: 16, beatSteps: 4 });
     assert.equal(res.check.stats.voices, 4, label + ': 4 voices');
     assert.equal(res.check.stats.parallel, 0, label + ': zero parallel fifths/octaves');
     assert.equal(res.check.stats.dissonance, 0, label + ': zero unprepared dissonances');
@@ -189,10 +310,10 @@ test('four-part fugue passes honest counterpoint checks across four keys and sub
 
 test('tonal answer mutates tonic-dominant head leap honestly (D-A -> A-D)', () => {
   const subjDm = [{ s: 0, n: 62, l: 4 }, { s: 4, n: 69, l: 4 }, { s: 8, n: 65, l: 4 }]; // D4 - A4 - F4
-  const ans = TT.get('answer').run(subjDm, { mode: 'tonal', interval: 'fifth', octave: 0 }, { key: 2, scale: 'MINOR', barSteps: 16, beatSteps: 4 });
+  const ans = mustTile('answer').run(subjDm, { mode: 'tonal', interval: 'fifth', octave: 0 }, { key: 2, scale: 'MINOR', barSteps: 16, beatSteps: 4 });
   // D4 (+5th) -> A4 (69); A4 (tonal mutation 5->1) -> D5 (74), NOT E5 (76)!
-  assert.equal(ans[0].n, 69);
-  assert.equal(ans[1].n, 74);
+  assert.equal(ans[0]?.n, 69);
+  assert.equal(ans[1]?.n, 74);
 });
 
 test('episode (sequence of head) and stretto extend a fugue using ordinary tiles', () => {
@@ -209,24 +330,29 @@ test('episode (sequence of head) and stretto extend a fugue using ordinary tiles
   const stRes = T.run(st, SUBJECT_C, BASE_CTX);
   const v1 = stRes.notes.filter(x => x.vc === 1);
   const v2 = stRes.notes.filter(x => x.vc === 2);
-  assert.ok(v1.length > 0 && v2.length > 0, 'stretto produces overlapping voices');
+  assert.ok(v1[0] && v2[0], 'stretto produces overlapping voices');
   assert.equal(v2[0].s - v1[0].s, 8, 'stretto enters at exact 8-step distance');
 });
 
 
 // Check audible definitions. An array of valid MIDI numbers alone proves very little.
+/** @param {...number} pitches @returns {TNote[]} */
 const line = (...pitches) => pitches.map((n, i) => ({ s: 2 * i, n, l: 2, v: 90 }));
+/** @param {readonly NoteLike[]} ns */
 const keys = ns => ns.map(x => x.n);
+/** @param {readonly NoteLike[]} ns */
 const times = ns => ns.map(x => Math.round(TT.startOf(x) * 100) / 100);
+/** @param {string} tile @param {Params} [params] */
 const grid = (tile, params = {}) => T.addTile(T.empty(tile, 1, 1), 0, 0, tile, params);
 const triad = line(60, 64, 67);
 const chord = triad.map(x => ({ ...x, s: 0, l: 8 }));
 
 test('every tile has a musical example with an expected result', () => {
   const seen = new Set();
+  /** @param {string} id @param {Params} [params] @param {readonly NoteLike[]} [notes] @param {CtxIn} [ctx] */
   function tile(id, params = {}, notes = triad, ctx = {}) {
     seen.add(id);
-    return TT.get(id).run(notes, TT.defaultsOf(id, params), { ...BASE_CTX, ...ctx });
+    return mustTile(id).run(notes, TT.defaultsOf(id, params), { ...BASE_CTX, ...ctx });
   }
   assert.deepEqual(keys(tile('transpose')), [64, 67, 71]);
   assert.deepEqual(keys(tile('invert')), [60, 57, 53]);
@@ -258,8 +384,10 @@ test('every tile has a musical example with an expected result', () => {
   assert.deepEqual(keys(tile('rhythmMap', { source: 'rotate', rotate: 0 })), keys(triad));
   assert.deepEqual(keys(tile('arpeggiate', { pattern: 'alberti' }, chord)), [60, 67, 64, 67]);
   assert.deepEqual(tile('dynamics', { shape: 'accent' }).map(x => x.v), [112, 52, 112]);
-  assert.equal(tile('codetta', { target: 'tonic' }).at(-1).n % 12, 0);
-  assert.equal(tile('voice', { voice: 3 })[0].vc, 3);
+  const codettaLast = tile('codetta', { target: 'tonic' }).at(-1);
+  assert.ok(codettaLast);
+  assert.equal(codettaLast.n % 12, 0);
+  assert.equal(tile('voice', { voice: 3 })[0]?.vc, 3);
   assert.deepEqual(keys(tile('copyVoice', {}, line(60))), [60, 48]);
   assert.deepEqual(keys(tile('harmonize', { mode: 'sixth' }, line(60))), [60, 69]);
   assert.deepEqual(tile('voicing', {}, line(60)).map(x => x.vc), [1, 2, 3, 4]);
@@ -271,6 +399,7 @@ test('every tile has a musical example with an expected result', () => {
   assert.deepEqual(keys(tile('filter', { when: 'high', threshold: 64 })), [64, 67]);
   assert.deepEqual(tile('byVoice', { voice: 2 }), []);
   const row = [0, 1, 2].map(s => ({ s, n: 3, l: 1 }));
+  /** @param {string} rule */
   const life = rule => tile('life', { steps: 1, rule }, row, { drums: true });
   assert.deepEqual(keys(life('life')), [2, 3, 4]);
   assert.deepEqual(times(life('life')), [1, 1, 1]);
@@ -304,12 +433,15 @@ test('ties across bars, tuplets, pickups and swing survive time reversal', () =>
   for (const scope of ['bar', 'phrase']) {
     const rev = grid('reverse', { scope });
     const back = T.run(rev, src).notes;
-    assert.equal(back.find(x => x.n === 63).l, 4);
+    assert.equal(back.find(x => x.n === 63)?.l, 4);
     assert.deepEqual(T.run(rev, back).notes, src);
   }
   const pickup = [{ s: 0, o: -25, l: 1, n: 65 }];
-  assert.equal(TT.startOf(T.run(T.preset('canon'), pickup).rows[1][0]), 15.75);
+  const canonRow1 = T.run(mustPreset('canon'), pickup).rows[1]?.[0];
+  assert.ok(canonRow1);
+  assert.equal(TT.startOf(canonRow1), 15.75);
   for (const scope of ['bar', 'phrase']) {
+    /** @param {readonly NoteLike[]} ns */
     const reverse = ns => T.run(grid('reverse', { scope }), ns).notes;
     assert.deepEqual(times(reverse(pickup)), [15.25]);
     assert.deepEqual(reverse(reverse(pickup)), pickup);
@@ -317,27 +449,33 @@ test('ties across bars, tuplets, pickups and swing survive time reversal', () =>
 });
 
 test('strict fifths, rests, a short fugue and a modulating answer', () => {
-  for (const [barSteps, beatSteps] of [[12, 4], [14, 2]]) {
+  /** @type {readonly (readonly [number, number])[]} */
+  const meters = [[12, 4], [14, 2]];
+  for (const [barSteps, beatSteps] of meters) {
     const ctx = { barSteps, beatSteps };
     const ns = [{ s: 3, n: 65, l: 2 }];
-    const canon = T.run(T.preset('canon'), ns, ctx);
-    assert.deepEqual(keys(canon.rows[1]), [58]);
-    assert.deepEqual(times(canon.rows[1]), [barSteps + 3]);
-    const fugue = T.run(T.preset('fugue-4'), ns, ctx);
+    const canon = T.run(mustPreset('canon'), ns, ctx);
+    assert.deepEqual(keys(canon.rows[1] || []), [58]);
+    assert.deepEqual(times(canon.rows[1] || []), [barSteps + 3]);
+    const fugue = T.run(mustPreset('fugue-4'), ns, ctx);
     for (let i = 0; i < 4; i++) {
-      assert.equal(fugue.rows[i][0].s, 3 + i * barSteps);
-      assert.equal(fugue.rows[i].at(-1).s, 5 * barSteps);
+      assert.equal(fugue.rows[i]?.[0]?.s, 3 + i * barSteps);
+      assert.equal(fugue.rows[i]?.at(-1)?.s, 5 * barSteps);
     }
   }
-  for (const [barSteps, beatSteps] of [[12, 4], [14, 2], [16, 4]]) {
-    for (const [key, scale, ns] of [
-      [2, 'MINOR', line(62, 69, 65, 68, 69)],
-      [0, 'MAJOR', line(60, 62, 64, 66, 67)],
-    ]) {
+  /** @type {readonly (readonly [number, number])[]} */
+  const meters3 = [[12, 4], [14, 2], [16, 4]];
+  /** @type {readonly (readonly [number, string, TNote[]])[]} */
+  const motifs = [
+    [2, 'MINOR', line(62, 69, 65, 68, 69)],
+    [0, 'MAJOR', line(60, 62, 64, 66, 67)],
+  ];
+  for (const [barSteps, beatSteps] of meters3) {
+    for (const [key, scale, ns] of motifs) {
       const ctx = { key, scale, barSteps, beatSteps };
-      const result = T.run(T.preset('fugue-4'), ns, ctx);
+      const result = T.run(mustPreset('fugue-4'), ns, ctx);
       assert.deepEqual(result.check.issues, []);
-      assert.ok(result.rows[1].some(x => x.s >= barSteps * 2 && x.s < barSteps * 3));
+      assert.ok((result.rows[1] || []).some(x => x.s >= barSteps * 2 && x.s < barSteps * 3));
     }
   }
   const subject = line(62, 69, 65, 68, 69);
@@ -348,6 +486,7 @@ test('strict fifths, rests, a short fugue and a modulating answer', () => {
 });
 
 test('checker catches compound perfect parallels, crossings and dissonances', () => {
+  /** @param {number[]} a @param {number[]} b */
   const pair = (a, b) => T.checkVoices([...line(...a),
     ...line(...b).map(x => ({ ...x, vc: 2 }))], { beatSteps: 2 }).stats;
   assert.equal(pair([67, 69], [60, 62]).parallel, 1);
@@ -371,7 +510,7 @@ test('no wire feedback or recursive programs, stable ordering, removable split',
   const a = { ...grid('program', { ref: 'b' }), id: 'a' };
   const b = { ...grid('program', { ref: 'a' }), id: 'b' };
   assert.throws(() => T.run(a, triad, { library: [a, b] }), /cycle/i);
-  const canon = T.preset('canon');
+  const canon = mustPreset('canon');
   const expected = T.run(canon, chord);
   canon.cells.reverse();
   assert.deepEqual(T.run(canon, chord.slice().reverse()), expected);
@@ -379,38 +518,68 @@ test('no wire feedback or recursive programs, stable ordering, removable split',
 
 // ========================================================================= 4. Headless command graph, live sync, undo & 5 integrations
 
-const H = require('./headless.js').boot();
+const H = lazy || rawHeadless.boot();
 await H.ready;
 
-const { S88C: C, S88: M, S88Doc: Doc, S88Ops: O, S88App: A } = globalThis.window;
+const win = globalThis.window;
+assert.ok(isHeadlessWin(win));
+const { S88C: C, S88: M, S88Doc: Doc, S88Ops: O, S88App: A } = win;
+
+/** @param {number} idx @returns {SongTrack} */
+function trackAt(idx) {
+  const tr = M.song.tracks[idx];
+  assert.ok(tr, 'missing track ' + idx);
+  return tr;
+}
+/** @param {number} idx @param {number} [p] @returns {SongPattern} */
+function patAt(idx, p = 0) {
+  const pat = trackAt(idx).patterns[p];
+  assert.ok(pat, `missing pattern ${idx}:${p}`);
+  return pat;
+}
+/** @param {number} idx @returns {SongLink} */
+function linkAt(idx) {
+  const lk = M.song.transformLinks[idx];
+  assert.ok(lk, 'missing link ' + idx);
+  return lk;
+}
 
 test('graph commands transform.make/add/move/set/branch/join/remove/save/open work headless', () => {
   const made = C.exec('transform.make', { name: 'My Canon', rows: 2, cols: 4 });
+  assert.ok(isProgram(made));
   assert.equal(made.name, 'My Canon');
   const p1 = C.exec('transform.tile.add', { id: made.id, r: 0, c: 0, tile: 'voice', params: { voice: 1 } });
-  assert.equal(T.cellAt(p1, 0, 0).tile, 'voice');
+  assert.ok(isProgram(p1));
+  assert.equal(mustCell(p1, 0, 0).tile, 'voice');
   const p2 = C.exec('transform.branch', { id: made.id, r: 0, c: 0, on: true });
-  assert.equal(T.cellAt(p2, 0, 0).down, true);
+  assert.ok(isProgram(p2));
+  assert.equal(mustCell(p2, 0, 0).down, true);
   const p3 = C.exec('transform.tile.add', { id: made.id, r: 1, c: 0, tile: 'shift', params: { bars: 1 } });
-  assert.equal(T.cellAt(p3, 1, 0).tile, 'shift');
+  assert.ok(isProgram(p3));
+  assert.equal(mustCell(p3, 1, 0).tile, 'shift');
   const p4 = C.exec('transform.tile.move', { id: made.id, r: 1, c: 0, toR: 1, toC: 1 });
-  assert.equal(T.cellAt(p4, 1, 1).tile, 'shift');
+  assert.ok(isProgram(p4));
+  assert.equal(mustCell(p4, 1, 1).tile, 'shift');
   const p5 = C.exec('transform.tile.set', { id: made.id, r: 1, c: 1, bypass: true });
-  assert.equal(T.cellAt(p5, 1, 1).bypass, true);
+  assert.ok(isProgram(p5));
+  assert.equal(mustCell(p5, 1, 1).bypass, true);
   const p6 = C.exec('transform.join', { id: made.id, r: 1, c: 2, on: true });
-  assert.equal(T.cellAt(p6, 1, 2).up, true);
+  assert.ok(isProgram(p6));
+  assert.equal(mustCell(p6, 1, 2).up, true);
   const saved = C.exec('transform.save', { id: made.id, name: 'My Canon' });
+  assert.ok(isSaveRes(saved));
   assert.ok(saved.spl.includes('transform_grid("My Canon"'));
   const reopened = C.exec('transform.open', { spl: saved.spl });
   assert.deepEqual(reopened, T.normalize(p6));
   const p7 = C.exec('transform.tile.remove', { id: made.id, r: 1, c: 1 });
+  assert.ok(isProgram(p7));
   assert.equal(T.cellAt(p7, 1, 1), null);
 });
 
 test('live 4-part fugue: editing 1 note of subject updates all 4 entries and undoes in 1 step', () => {
   const ti = M.song.tracks.findIndex(tr => tr.mode === 0);
   assert.ok(ti >= 0, 'need a pitched track');
-  const pat0 = M.song.tracks[ti].patterns[0];
+  const pat0 = patAt(ti, 0);
   const lanes32 = (pat0.lanes || []).map(l => l.steps ? l : { ...l, vals: Array(32).fill(-1) });
   Doc.dispatch([
     O.set(['tracks', ti, 'follow'], 'OFF'),
@@ -423,33 +592,37 @@ test('live 4-part fugue: editing 1 note of subject updates all 4 entries and und
 
   const tracksBefore = M.song.tracks.length;
   const applied = C.exec('transform.apply', { preset: 'fugue-4', t: ti, fromBar: 0, toBar: 1, live: true });
+  assert.ok(isRunRes(applied));
   assert.equal(applied.check.ok, true);
   assert.equal(applied.check.stats.voices, 4);
   assert.equal(M.song.tracks.length, tracksBefore + 3);
 
-  const lk = M.song.transformLinks[0];
-  const altoBefore = M.song.tracks[lk.targetTracks[1]].patterns[0].notes.map(x => x.n).slice(0, 4);
-  const tenorBefore = M.song.tracks[lk.targetTracks[2]].patterns[0].notes.map(x => x.n).slice(0, 4);
-  const bassBefore = M.song.tracks[lk.targetTracks[3]].patterns[0].notes.map(x => x.n).slice(0, 4);
+  const lk = linkAt(0);
+  const altoT = lk.targetTracks[1] ?? -1;
+  const tenorT = lk.targetTracks[2] ?? -1;
+  const bassT = lk.targetTracks[3] ?? -1;
+  const altoBefore = patAt(altoT).notes.map(x => x.n).slice(0, 4);
+  const tenorBefore = patAt(tenorT).notes.map(x => x.n).slice(0, 4);
+  const bassBefore = patAt(bassT).notes.map(x => x.n).slice(0, 4);
 
   // Edit ONE note of the Soprano subject (note 1: E5 76 -> F5 77)
-  const sopNotes = M.song.tracks[ti].patterns[0].notes;
+  const sopNotes = patAt(ti).notes;
   const edited = sopNotes.map((x, i) => i === 1 ? { ...x, n: x.n + 1 } : x);
   Doc.dispatch([O.set(['tracks', ti, 'patterns', 0, 'notes'], edited)], { label: 'Edit subject note' });
 
-  const altoAfter = M.song.tracks[lk.targetTracks[1]].patterns[0].notes.map(x => x.n).slice(0, 4);
-  const tenorAfter = M.song.tracks[lk.targetTracks[2]].patterns[0].notes.map(x => x.n).slice(0, 4);
-  const bassAfter = M.song.tracks[lk.targetTracks[3]].patterns[0].notes.map(x => x.n).slice(0, 4);
+  const altoAfter = patAt(altoT).notes.map(x => x.n).slice(0, 4);
+  const tenorAfter = patAt(tenorT).notes.map(x => x.n).slice(0, 4);
+  const bassAfter = patAt(bassT).notes.map(x => x.n).slice(0, 4);
 
   assert.notDeepEqual(altoAfter, altoBefore, 'Alto answer followed subject edit');
   assert.notDeepEqual(tenorAfter, tenorBefore, 'Tenor subject followed subject edit');
   assert.notDeepEqual(bassAfter, bassBefore, 'Bass answer followed subject edit');
-  assert.equal(tenorAfter[1], tenorBefore[1] + 1, 'Tenor note 1 shifted by +1 semitone cleanly');
+  assert.equal(tenorAfter[1], (tenorBefore[1] ?? 0) + 1, 'Tenor note 1 shifted by +1 semitone cleanly');
 
   // 1-step Undo reverts subject AND all derived entries together
   C.exec('edit.undo');
-  assert.deepEqual(M.song.tracks[lk.targetTracks[1]].patterns[0].notes.map(x => x.n).slice(0, 4), altoBefore);
-  assert.deepEqual(M.song.tracks[lk.targetTracks[2]].patterns[0].notes.map(x => x.n).slice(0, 4), tenorBefore);
+  assert.deepEqual(patAt(altoT).notes.map(x => x.n).slice(0, 4), altoBefore);
+  assert.deepEqual(patAt(tenorT).notes.map(x => x.n).slice(0, 4), tenorBefore);
 
   // Write out detaches live link while keeping all 4 staves, and undoes in 1 step
   const baked = C.exec('transform.writeOut', { t: ti });
@@ -465,7 +638,7 @@ test('live 4-part fugue: editing 1 note of subject updates all 4 entries and und
 });
 
 test('empty bar produces zero notes and refuses transform.apply', () => {
-  const res = T.run(T.preset('fugue-4'), [], BASE_CTX);
+  const res = T.run(mustPreset('fugue-4'), [], BASE_CTX);
   assert.equal(res.notes.length, 0);
   assert.equal(res.empty, true);
   assert.equal(res.check.stats.voices, 0);
@@ -499,7 +672,7 @@ test('C minor subject in C major song: key inferred, subject verbatim with Eb, G
   assert.equal(inferred.key, 0);
   assert.equal(inferred.scale, 'MINOR');
 
-  const res = T.run(T.preset('fugue-4'), subjCm, { key: 0, scale: 'MAJOR', barSteps: 16, beatSteps: 4 });
+  const res = T.run(mustPreset('fugue-4'), subjCm, { key: 0, scale: 'MAJOR', barSteps: 16, beatSteps: 4 });
   assert.equal(res.check.ok, true);
   assert.equal(res.check.stats.voices, 4);
   assert.equal(res.check.stats.parallel, 0);
@@ -511,12 +684,12 @@ test('C minor subject in C major song: key inferred, subject verbatim with Eb, G
   const sopHead = res.notes.filter(x => x.vc === 1 && x.s < 32);
   assert.deepEqual(sopHead.map(x => x.n), subjCm.map(x => x.n), 'subject pitch preserved verbatim');
   const ebNote = sopHead.find(x => x.n === 63);
-  assert.equal(ebNote.sp, -1, 'Eb spelled as flat, not D#');
+  assert.equal(ebNote?.sp, -1, 'Eb spelled as flat, not D#');
 
   // Alto tonal answer: G->C, C->G, Eb->Bb (sp:-1), D->A (natural in G minor)
   const altoHead = res.notes.filter(x => x.vc === 2 && x.s >= 32 && x.s < 64);
   assert.deepEqual(altoHead.slice(0, 4).map(x => x.n), [60, 55, 58, 57], 'tonal answer head C4-G3-Bb3-A3');
-  assert.equal(altoHead[2].sp, -1, 'Bb spelled as flat in G minor');
+  assert.equal(altoHead[2]?.sp, -1, 'Bb spelled as flat in G minor');
 
   // Apply to song and verify all 4 SATB voices are named and active in scenes[0].pats
   const ti = M.song.tracks.findIndex(tr => tr.mode === 0);
@@ -528,17 +701,19 @@ test('C minor subject in C major song: key inferred, subject verbatim with Eb, G
     O.set(['tracks', ti, 'patterns', 0, 'notes'], subjCm),
   ], { label: 'Write C minor subject' });
   const applied = C.exec('transform.apply', { preset: 'fugue-4', t: ti, live: true });
+  assert.ok(isRunRes(applied));
   assert.equal(applied.check.ok, true);
-  const lk = M.song.transformLinks[0];
-  assert.deepEqual(lk.targetTracks.map(idx => M.song.tracks[idx].name), ['Soprano', 'Alto', 'Tenor', 'Bass']);
+  const lk = linkAt(0);
+  assert.deepEqual(lk.targetTracks.map(idx => trackAt(idx).name), ['Soprano', 'Alto', 'Tenor', 'Bass']);
   for (const idx of lk.targetTracks) {
-    assert.notEqual(M.song.scenes[0].pats[idx], -1, 'SATB track ' + idx + ' must be active in scene 0');
+    assert.notEqual(M.song.scenes[0]?.pats[idx], -1, 'SATB track ' + idx + ' must be active in scene 0');
   }
   C.exec('edit.undo');
   C.exec('edit.undo');
 });
 
 test('all four report fugues (C minor, 5th-leap G major, chromatic A minor, 3/4 F major) pass strict teacher checks', () => {
+  /** @type {readonly [string, { key: number; scale: string; barSteps: number; beatSteps: number }, readonly NoteLike[]][]} */
   const cases = [
     ['C minor (given)', { key: 0, scale: 'MAJOR', barSteps: 16, beatSteps: 4 }, [
       { s: 0, n: 67, l: 4 }, { s: 4, n: 60, l: 4 }, { s: 8, n: 63, l: 6 }, { s: 14, n: 62, l: 2 },
@@ -560,7 +735,7 @@ test('all four report fugues (C minor, 5th-leap G major, chromatic A minor, 3/4 
     ]],
   ];
   for (const [label, ctx, subj] of cases) {
-    const res = T.run(T.preset('fugue-4'), subj, ctx);
+    const res = T.run(mustPreset('fugue-4'), subj, ctx);
     assert.equal(res.check.stats.voices, 4, label + ': 4 voices');
     assert.equal(res.check.stats.parallel, 0, label + ': 0 parallels');
     assert.equal(res.check.stats.dissonance, 0, label + ': 0 dissonances');
@@ -593,15 +768,16 @@ test('Canvas sticky transform, Room machine slot, and Machine Builder slot work 
 });
 
 
-const { S88Lock: Lock, S88Schema: Schema, S88Spl: Spl } = window;
-const lib = () => require('node:fs').readFileSync('ui/spl/libraries/transforms.spl', 'utf8');
+const { S88Lock: Lock, S88Schema: Schema, S88Spl: Spl } = win;
+const lib = () => fs.readFileSync('ui/spl/libraries/transforms.spl', 'utf8');
 for (const prog of [...T.PRESETS, T.normalize({
   name: 'Wire #1\ncontinued', cells: [{ r: 0, c: 0, tile: '', bypass: true }],
 })]) {
+  /** @type {unknown} */
   let captured;
   const run = await Spl.run(T.toSpl(prog) + 'transform.save program=program', {
     lib, song: () => M.song, has: () => true, check: () => [],
-    exec: (_, args) => { captured = args.program; return true; },
+    exec: (/** @type {string} */ _id, /** @type {{ program?: unknown }} */ args) => { captured = args.program; return true; },
   });
   assert.ok(run.ok, run.error);
   assert.deepEqual(T.normalize(captured), prog);
@@ -610,10 +786,17 @@ for (const prog of [...T.PRESETS, T.normalize({
 const start = M.songJSON();
 const track = 1;
 const path = ['tracks', track, 'patterns', 0];
-const pattern = () => O.get(M.song, path);
+/** @returns {SongPattern} */
+const pattern = () => {
+  const p = O.get(M.song, path);
+  assert.ok(isPattern(p));
+  return p;
+};
+/** @param {readonly NoteLike[]} notes @param {number} [p] */
 const write = (notes, p = 0) => Doc.dispatch([
   O.set(['tracks', track, 'patterns', p, 'notes'], notes),
 ], { label: 'Edit source' });
+/** @param {readonly NoteLike[]} [notes] */
 function reset(notes = triad) {
   Doc.load(JSON.parse(start));
   assert.ok(Doc.dispatch([
@@ -624,6 +807,7 @@ function reset(notes = triad) {
     O.set(['scenes', 0, 'pats', track], 0),
   ], { label: 'Set up a subject' }));
 }
+/** @param {unknown} program @param {object} [opts] */
 const apply = (program, opts = {}) => C.exec('transform.apply', { program, t: track, p: 0, ...opts });
 
 test('every tile writes its preview through the command and undoes in one step', () => {
@@ -650,25 +834,28 @@ test('live inversion distinguishes its fixed first note from unselected music', 
   assert.deepEqual(keys(pattern().notes), [60, 57, 53, 44]);
   assert.ok(write(pattern().notes.map((x, i) => i === 1 ? { ...x, n: 65 } : x)));
   assert.deepEqual(keys(pattern().notes), [60, 55, 53, 44]);
-  assert.deepEqual(keys(pattern().transform.sourceNotes), [60, 65, 67]);
+  assert.deepEqual(keys(pattern().transform?.sourceNotes || []), [60, 65, 67]);
 });
 
 test('a selection cannot erase or shorten other notes and keeps a custom track name', () => {
+  const t0 = triad[0];
+  assert.ok(t0);
   for (const s of [0, 1]) {
-    reset([{ ...triad[0], n: 72, w: 'stay' }, { ...triad[0], s }]);
+    reset([{ ...t0, n: 72, w: 'stay' }, { ...t0, s }]);
     const before = M.songJSON();
     assert.equal(apply(grid('octave'), { notes: [1] }), false);
     assert.equal(M.songJSON(), before);
   }
   reset();
   Doc.dispatch([O.set(['tracks', track, 'name'], 'Solo')]);
-  assert.ok(apply(T.preset('fugue-4')));
-  assert.equal(M.song.tracks[track].name, 'Solo');
+  assert.ok(apply(mustPreset('fugue-4')));
+  assert.equal(trackAt(track).name, 'Solo');
 });
 
 test('Notation resolves written bars to the pattern on the page', () => {
   reset();
   assert.ok(Doc.dispatch([O.set(['tracks', track, 'cur'], 1)]));
+  /** @param {{ t: number; p: number; i: number }[]} notes */
   const select = notes => A.transforms.scoreSelection(M.song, track, {
     fromBar: 4, toBar: 4, notes,
   });
@@ -676,24 +863,30 @@ test('Notation resolves written bars to the pattern on the page', () => {
   const pick = { t: track, p: 0, i: 1 };
   assert.deepEqual(select([pick, pick]), { p: 0, notes: [1] });
   assert.equal(select([pick, { ...pick, p: 1 }]), null);
-  assert.ok(apply(grid('octave'), select([pick])));
+  const picked = select([pick]);
+  assert.ok(picked);
+  assert.ok(apply(grid('octave'), picked));
   assert.deepEqual(keys(pattern().notes), [60, 76, 67]);
 });
 
 test('Room and Canvas refuse overflow before playback', () => {
+  const t0 = triad[0];
+  assert.ok(t0);
   reset();
   const program = grid('shift', { bars: 16 });
   assert.equal(C.exec('sticky.put', {
     t: track, id: 'tx:overflow', bar: 0, beats: 4, amount: 100, program,
   }), false);
   assert.ok(C.exec('seq.add', { kind: 'stepseq', track }));
-  const slot = A.tabletop().things.find(o => o.seq?.track === track).slot;
+  const seqThing = A.tabletop().things.find(o => o.seq?.track === track);
+  assert.ok(seqThing);
+  const slot = seqThing.slot;
   const before = M.songJSON();
   assert.equal(C.exec('room.transform', { slot, program }), false);
   assert.equal(M.songJSON(), before);
   assert.ok(C.exec('room.transform', { slot, program: grid('augment') }));
   const kept = M.songJSON();
-  assert.equal(write([{ ...triad[0], l: 140 }]), false);
+  assert.equal(write([{ ...t0, l: 140 }]), false);
   assert.equal(M.songJSON(), kept);
 });
 
@@ -717,7 +910,9 @@ test('the checker command reports bad counterpoint at the second attack', () => 
   reset(bad);
   const program = T.empty('Pass through', 1, 1);
   const check = C.exec('transform.check', { t: track, program });
+  assert.ok(isCheckRes(check));
   const fifth = check.issues.find(x => x.rule === 'parallel');
+  assert.ok(fifth);
   assert.equal(fifth.step, 2);
   assert.deepEqual(fifth.voices, [1, 2]);
 });
@@ -727,13 +922,14 @@ test('a following track transforms the sounding pitches, including offsets', () 
   reset(notes);
   Doc.dispatch([O.set(['tracks', track, 'follow'], 'DEGREE')], { label: 'Follow' });
   const heard = () => pattern().notes.map(x =>
-    Lock.follow(M.song, M.song.tracks[track], TT.startOf(x), x.n, null, x.s));
+    Lock.follow(M.song, trackAt(track), TT.startOf(x), x.n, null, x.s));
   assert.notDeepEqual(heard(), keys(notes));
   const expected = heard().map(n => n + 12);
   const result = apply(grid('octave'), { live: false });
+  assert.ok(isRunRes(result));
   assert.deepEqual(keys(result.notes), expected);
   assert.deepEqual(heard(), expected);
-  assert.equal(M.song.tracks[track].follow, 'DEGREE');
+  assert.equal(trackAt(track).follow, 'DEGREE');
   Doc.undo();
   Doc.dispatch([O.set(['tracks', track, 'follow'], 'CHORD TONES')]);
   const before = M.songJSON();
@@ -742,14 +938,16 @@ test('a following track transforms the sounding pitches, including offsets', () 
 });
 
 test('a live selection keeps other music, saved seed and input after reload', () => {
+  const t0 = triad[0];
+  assert.ok(t0);
   const extra = { s: 18, n: 44, v: 80, l: 1, w: 'keep' };
   reset([...triad, extra]);
   const prog = grid('transpose', { mode: 'semitone', amount: 2 });
   assert.ok(C.exec('transform.save', { program: prog }));
   assert.ok(apply(prog, { notes: [0, 1, 2], seed: 931 }));
-  assert.equal(pattern().transform.program.seed, 931);
+  assert.equal(pattern().transform?.program.seed, 931);
   Doc.load(JSON.parse(M.songJSON()));
-  assert.ok(write([{ ...triad[0], n: 61 }, ...pattern().notes.slice(1)]));
+  assert.ok(write([{ ...t0, n: 61 }, ...pattern().notes.slice(1)]));
   assert.deepEqual(keys(pattern().notes), [63, 66, 69, 44]);
   assert.deepEqual(pattern().notes.at(-1), extra);
   Doc.undo();
@@ -760,14 +958,16 @@ test('a live selection keeps other music, saved seed and input after reload', ()
 });
 
 test('two live ranges keep their own source and change only the edited fields', () => {
-  reset([...triad, { ...triad[0], s: 16 }]);
+  const t0 = triad[0];
+  assert.ok(t0);
+  reset([...triad, { ...t0, s: 16 }]);
   assert.ok(apply(grid('octave'), { fromBar: 0 }));
   assert.ok(apply(grid('transpose', { mode: 'semitone', amount: 2 }), { fromBar: 1 }));
   assert.deepEqual(keys(pattern().notes), [72, 76, 79, 62]);
   const before = M.songJSON();
   assert.ok(write(pattern().notes.map((x, i) => i === 3 ? { ...x, v: 41 } : x)));
   assert.deepEqual(keys(pattern().notes), [72, 76, 79, 62]);
-  assert.equal(pattern().notes[3].v, 41);
+  assert.equal(pattern().notes[3]?.v, 41);
   Doc.undo();
   assert.equal(M.songJSON(), before);
   assert.ok(write(pattern().notes.map((x, i) => i === 1 ? { ...x, n: 65 } : x)));
@@ -776,8 +976,9 @@ test('two live ranges keep their own source and change only the edited fields', 
 
 test('a manual change to a derived voice blocks regeneration without losing it', () => {
   reset();
-  assert.ok(apply(T.preset('canon')));
-  const t = M.song.transformLinks[0].targetTracks[1];
+  assert.ok(apply(mustPreset('canon')));
+  const t = linkAt(0).targetTracks[1];
+  assert.ok(t != null);
   assert.ok(Doc.dispatch([O.set(['tracks', t, 'patterns', 0, 'notes', 0, 'v'], 23)]));
   const kept = M.songJSON();
   assert.equal(write(pattern().notes.map((x, i) => i ? x : { ...x, n: 62 })), false);
@@ -787,12 +988,12 @@ test('a manual change to a derived voice blocks regeneration without losing it',
 test('two live programs share a track without taking over other patterns or later bars', () => {
   const other = { s: 18, n: 49, l: 2, v: 90, w: 'keep' };
   reset([...triad, other]);
-  const canon = T.preset('canon');
+  const canon = mustPreset('canon');
   assert.ok(apply(canon, { fromBar: 0 }));
   assert.ok(apply(grid('copyVoice'), { fromBar: 0 }));
-  const targets = M.song.transformLinks.map(l => l.targetTracks[1]);
+  const targets = M.song.transformLinks.map(l => l.targetTracks[1] ?? -1);
   assert.equal(new Set(targets).size, 2);
-  const pitches = () => targets.map(t => M.song.tracks[t].patterns[0].notes[0]?.n);
+  const pitches = () => targets.map(t => patAt(t).notes[0]?.n);
   assert.deepEqual(pitches(), [53, 48]);
   assert.deepEqual(Schema.validate(M.song), []);
   Doc.load(JSON.parse(M.songJSON()));
@@ -807,7 +1008,7 @@ test('two live programs share a track without taking over other patterns or late
   assert.ok(write([other]));
   assert.deepEqual(pitches(), [undefined, undefined]);
   Doc.undo();
-  const id = M.song.transformLinks[1].id;
+  const id = linkAt(1).id;
   assert.ok(C.exec('transform.writeOut', { t: track, id }));
   assert.equal(M.song.transformLinks.length, 1);
   const before = M.songJSON();
@@ -819,21 +1020,25 @@ test('two live programs share a track without taking over other patterns or late
 
 test('real Room and Canvas playback match joined clip and split score notes', () => {
   reset(triad);
-  const prog = T.preset('canon');
-  const expected = apply(prog, { separateVoices: false, live: false }).notes.map(A.transforms.schemaNote);
+  const prog = mustPreset('canon');
+  const rawExpected = apply(prog, { separateVoices: false, live: false });
+  assert.ok(isRunRes(rawExpected));
+  const expected = rawExpected.notes.map(A.transforms.schemaNote);
   assert.deepEqual(pattern().notes, expected);
   Doc.undo();
   assert.ok(apply(prog));
-  const staves = M.song.transformLinks[0].targetTracks.flatMap(t => M.song.tracks[t].patterns[0].notes);
+  const staves = linkAt(0).targetTracks.flatMap(t => patAt(t).notes);
   assert.deepEqual(TT.sortNotes(staves), expected);
   Doc.undo();
   assert.ok(C.exec('sticky.put', { t: track, id: 'tx:canon', bar: 0, beats: 4, amount: 100 }));
-  assert.deepEqual(A.sticky.plan(M.song).tracks[track].patterns[0].notes, expected);
+  assert.deepEqual(A.sticky.plan(M.song).tracks[track]?.patterns[0]?.notes, expected);
   assert.deepEqual(JSON.parse(M.songForEngine()).tracks[track].patterns[0].notes, expected);
   assert.deepEqual(pattern().notes, triad);
   Doc.undo();
   assert.ok(C.exec('seq.add', { kind: 'stepseq', track }));
-  const slot = A.tabletop().things.find(o => o.seq?.track === track).slot;
+  const seqThing = A.tabletop().things.find(o => o.seq?.track === track);
+  assert.ok(seqThing);
+  const slot = seqThing.slot;
   assert.ok(C.exec('room.transform', { slot, program: prog }));
   assert.deepEqual(JSON.parse(M.songForEngine()).tracks[track].patterns[0].notes, expected);
   assert.deepEqual(pattern().notes, triad);
@@ -843,6 +1048,7 @@ test('saved grids and a live canon survive a load, a move and a reapply', () => 
   reset();
   const saved = C.exec('transform.make', { name: 'Answer', preset: 'canon' });
   const another = C.exec('transform.make', { name: 'Answer' });
+  assert.ok(isProgram(saved) && isProgram(another));
   assert.notEqual(another.id, saved.id);
   assert.ok(apply(saved));
   const before = M.songJSON();
@@ -850,14 +1056,15 @@ test('saved grids and a live canon survive a load, a move and a reapply', () => 
   assert.deepEqual(C.exec('transform.open', { id: saved.id }), saved);
   const change = T.setTile(saved, 1, 1, { params: { amount: -5 } });
   assert.ok(apply(change));
-  const ti = M.song.transformLinks[0].targetTracks[1];
-  assert.equal(M.song.tracks[ti].patterns[0].notes[0].n, 55);
+  const ti = linkAt(0).targetTracks[1];
+  assert.ok(ti != null);
+  assert.equal(patAt(ti).notes[0]?.n, 55);
   Doc.undo();
-  assert.equal(M.song.tracks[ti].patterns[0].notes[0].n, 53);
+  assert.equal(patAt(ti).notes[0]?.n, 53);
   assert.ok(C.exec('track.move', { from: track, to: 2 }));
-  assert.equal(M.song.transformLinks[0].sourceTrack, 2);
+  assert.equal(linkAt(0).sourceTrack, 2);
   Doc.undo();
-  assert.ok(Doc.dispatch(window.S88Edits.deletePattern(M.song, track, 0)));
+  assert.ok(Doc.dispatch(win.S88Edits.deletePattern(M.song, track, 0)));
   assert.equal(M.song.transformLinks.length, 0);
   Doc.undo();
   assert.equal(M.song.transformLinks.length, 1);
@@ -866,6 +1073,7 @@ test('saved grids and a live canon survive a load, a move and a reapply', () => 
 test('refused commands leave the program, notes and history alone', () => {
   reset();
   const made = C.exec('transform.make', { name: 'No feedback' });
+  assert.ok(isProgram(made));
   C.exec('transform.branch', { id: made.id, r: 0, c: 0 });
   const before = M.songJSON();
   assert.equal(C.exec('transform.join', { id: made.id, r: 1, c: 0 }), false);
@@ -888,9 +1096,9 @@ test('no recomputation on idle refresh, a mix edit, or a repeated playback read'
   reset();
   const prog = grid('octave');
   assert.ok(apply(prog));
-  const api = window.S88Transforms, run = api.run;
+  const api = win.S88Transforms, run = api.run;
   let calls = 0;
-  api.run = (...args) => { calls++; return run(...args); };
+  api.run = (p, ns, c) => { calls++; return run(p, ns, c); };
   try {
     Doc.dispatch([O.set(['tracks', track, 'name'], 'Solo')]);
     assert.equal(calls, 0);
@@ -898,62 +1106,240 @@ test('no recomputation on idle refresh, a mix edit, or a repeated playback read'
     A.transforms.project(M.song, track, 0, pattern(), prog);
     assert.equal(calls, 1);
     const { w, h } = mountViews();
-    const grid = w.S88TransformGrid.mount(h(), { program: prog, sourceNotes: triad });
+    const mounted = w.S88TransformGrid.mount(h(), { program: prog, sourceNotes: triad });
     assert.equal(calls, 2);
-    grid.refresh();
-    grid.refresh();
+    mounted.refresh();
+    mounted.refresh();
     assert.equal(calls, 2);
-    grid.destroy();
+    mounted.destroy();
   } finally {
     api.run = run;
   }
 });
 
+/**
+ * @typedef {{ onclick?: () => void; 'data-k'?: string; class?: string }} MockAttrs
+ * @typedef {{
+ *   S88TransformGrid: { mount(host: object, opts: object): { refresh(): void; destroy(): void } };
+ *   S88DawWriting: (g: object) => { W: { on: boolean }; panel(opts: object): void };
+ * }} MockViewsWindow
+ */
+
 // Mount the actual controllers without a browser. The stand-in records buttons and
 // callbacks. Layout, engraving and focus are covered by the browser test.
 function mountViews() {
+  /** @type {Map<string, MockAttrs>} */
   const buttons = new Map();
-  function h(tag, attrs) {
+  /** @type {string[]} */
+  const labels = [];
+  /** @type {{textContent?: string}} */
+  const style = {};
+  /** @param {string} [_tag] @param {MockAttrs} [attrs] @param {unknown} [text] */
+  function h(_tag, attrs, text) {
+    if (_tag === 'style') return style;
+    if (attrs?.class === 'txg-short' && typeof text === 'string') labels.push(text);
     if (attrs?.['data-k']) buttons.set(attrs['data-k'], attrs);
     return { append() {}, setAttribute() {}, replaceChildren() {}, isConnected: true };
   }
   const doc = { head: h(), createElement: h, createElementNS: h, addEventListener() {} };
-  const w = Object.create(window);
+  /** @type {MockViewsWindow & { S88Plain?: object; S88Icons?: null }} */
+  const w = Object.create(win);
   w.S88Plain = { h, icon: h, range: h, choice: h, ICONS: {} };
   w.S88Icons = null;
-  for (const name of ['kit/transform-grid', 'daw-transforms', 'daw-writing']) {
-    const code = require('node:fs').readFileSync('ui/' + name + '.js', 'utf8');
+  for (const name of ['kit/transform-grid', 'daw-writing']) {
+    const code = fs.readFileSync('ui/' + name + '.js', 'utf8');
     Function('window', 'document', code)(w, doc);
   }
-  return { w, h, buttons };
+  return { w, h, buttons, labels, style };
 }
 
-test('Arrange and Notes apply the same selection as the Notation trial', () => {
+test('phone Fugue shows compact labels through Bass at 12px or larger', () => {
+  const { w, h, labels, style } = mountViews();
+  Object.defineProperty(w, 'innerWidth', {value:360});
+  const view = w.S88TransformGrid.mount(h(), { program: mustPreset('fugue-4'), sourceNotes: SUBJECT_C });
+  assert.ok(labels.includes('Bass'));
+  assert.ok(labels.includes('Sop.'));
+  assert.ok(labels.every(label => label.length <= 5), labels.join(', '));
+  const sizes = Array.from((style.textContent || '').matchAll(/font-size:\s*([\d.]+)px/g), m => Number(m[1]));
+  assert.ok(sizes.length && Math.min(...sizes) >= 12);
+  view.destroy();
+});
+
+test('Notes side panel applies the same selection as the Notation trial', () => {
   reset();
-  const program = T.preset('canon');
+  const program = mustPreset('canon');
   const before = M.songJSON();
   const trial = A.transforms.preview({ program, t: track, p: 0, separateVoices: true });
   assert.ok(trial.multiVoice);
   Doc.tried();
   assert.equal(M.songJSON(), before);
   const expected = trial.result.notes.map(A.transforms.schemaNote);
-  const { w, h, buttons } = mountViews();
+  const { w, buttons } = mountViews();
   const g = { U: { t: track, k: 0 }, patAt: () => 0, paint() {} };
   A.transforms.current = program;
-  w.S88DawTransforms.mount(g, h());
-  buttons.get('tx-apply').onclick();
-  assert.deepEqual(pattern().notes, expected);
-  Doc.undo();
-  assert.equal(M.songJSON(), before);
-  buttons.clear();
   const panel = w.S88DawWriting(g);
   panel.W.on = true;
   panel.panel({ t: track, k: 0, pi: 0, pat: pattern, sel: () => [0, 1, 2],
-    run: (id, args) => C.exec(id, args) });
-  buttons.get('tx-apply').onclick();
+    run: (/** @type {string} */ id, /** @type {object} */ args) => C.exec(id, args) });
+  buttons.get('tx-apply')?.onclick?.();
   assert.deepEqual(pattern().notes, expected);
   Doc.undo();
   assert.equal(M.songJSON(), before);
+});
+
+test('non-destructive one voice: audition switch hears original without mutating, Remove restores original in 1 undo, Write notes bakes in 1 undo', () => {
+  reset(triad);
+  const before = M.songJSON();
+  assert.ok(apply(grid('octave')));
+  assert.deepEqual(keys(pattern().notes), [72, 76, 79]);
+  const appliedJson = M.songJSON();
+
+  // Plain switch hears original without changing song or undo history
+  assert.deepEqual(C.exec('transform.audition', { t: track, p: 0, original: true }), { original: true });
+  assert.equal(M.songJSON(), appliedJson, 'audition switch must not mutate song');
+  assert.deepEqual(keys(JSON.parse(M.songForEngine()).tracks[track].patterns[0].notes), [60, 64, 67]);
+  assert.deepEqual(C.exec('transform.audition', { t: track, p: 0, original: false }), { original: false });
+  assert.deepEqual(keys(JSON.parse(M.songForEngine()).tracks[track].patterns[0].notes), [72, 76, 79]);
+
+  // Remove takes the program off and restores original notes in 1 undo
+  assert.equal(C.exec('transform.remove', { t: track, p: 0 }), true);
+  assert.equal(pattern().transform, null);
+  assert.deepEqual(keys(pattern().notes), [60, 64, 67]);
+  assert.deepEqual(Schema.validate(M.song), []);
+  Doc.undo();
+  assert.equal(M.songJSON(), appliedJson, '1 undo restores live transform after Remove');
+
+  // Write notes makes the result ordinary notes in 1 undo
+  assert.equal(C.exec('transform.writeOut', { t: track, p: 0 }), true);
+  assert.equal(pattern().transform, null);
+  assert.deepEqual(keys(pattern().notes), [72, 76, 79]);
+  Doc.undo();
+  assert.equal(M.songJSON(), appliedJson, '1 undo restores live transform after Write notes');
+  Doc.undo();
+  assert.equal(M.songJSON(), before);
+});
+
+test('non-destructive multi-voice: audition silences derived tracks, Remove removes created tracks, asks if edited by hand', () => {
+  reset(SUBJECT_C);
+  Doc.dispatch([O.set(['tracks', track, 'name'], 'KEYS')]);
+  const before = M.songJSON();
+  const trackCount0 = M.song.tracks.length;
+  assert.ok(apply(mustPreset('fugue-4')));
+  assert.equal(M.song.tracks.length, trackCount0 + 3);
+  assert.equal(trackAt(track).name, 'Soprano');
+  const lk = linkAt(0);
+  const altoT = lk.targetTracks[1];
+  assert.ok(altoT != null);
+
+  // Switch to Original: playback restores Soprano subject and silences derived voices without mutating song
+  const appliedJson = M.songJSON();
+  assert.deepEqual(C.exec('transform.audition', { t: track, p: 0, original: true }), { original: true });
+  assert.equal(M.songJSON(), appliedJson);
+  const engOrig = JSON.parse(M.songForEngine());
+  assert.deepEqual(keys(engOrig.tracks[track].patterns[0].notes), keys(SUBJECT_C));
+  assert.equal(engOrig.tracks[altoT].patterns[0].notes.length, 0);
+  C.exec('transform.audition', { t: track, p: 0, original: false });
+
+  // Remove when untouched: removes all 3 created voice tracks and restores track name & original notes in 1 undo
+  assert.equal(C.exec('transform.remove', { t: track, p: 0 }), true);
+  assert.equal(M.song.tracks.length, trackCount0);
+  assert.equal(trackAt(track).name, 'KEYS');
+  assert.deepEqual(keys(pattern().notes), keys(SUBJECT_C));
+  assert.equal(pattern().len, 32);
+  assert.deepEqual(Schema.validate(M.song), []);
+  Doc.undo();
+  assert.equal(M.song.tracks.length, trackCount0 + 3);
+
+  // Edit a created voice track by hand -> Remove must ask instead of silently deleting it
+  assert.ok(Doc.dispatch([O.set(['tracks', altoT, 'patterns', 0, 'notes', 0, 'v'], 42)]));
+  const editedJson = M.songJSON();
+  assert.equal(C.exec('transform.remove', { t: track, p: 0 }), 'asked');
+  assert.equal(M.songJSON(), editedJson, 'Remove paused for confirmation when derived track was hand-edited');
+
+  // keepTracks: true restores source and detaches link while keeping hand-edited tracks
+  assert.equal(C.exec('transform.remove', { t: track, p: 0, keepTracks: true }), true);
+  assert.equal(M.song.tracks.length, trackCount0 + 3);
+  assert.equal(M.song.transformLinks.length, 0);
+  assert.deepEqual(keys(pattern().notes), keys(SUBJECT_C));
+  Doc.undo();
+  assert.equal(M.songJSON(), editedJson);
+
+  // force: true removes link and all created voice tracks in 1 undo
+  assert.equal(C.exec('transform.remove', { t: track, p: 0, force: true }), true);
+  assert.equal(M.song.tracks.length, trackCount0);
+  assert.deepEqual(keys(pattern().notes), keys(SUBJECT_C));
+  Doc.undo();
+  assert.equal(M.songJSON(), editedJson);
+  Doc.undo();
+  Doc.undo();
+  assert.equal(M.songJSON(), before);
+});
+
+test('non-destructive selection of bars, two programs in one clip, and edits while linked', () => {
+  const t0 = triad[0];
+  assert.ok(t0);
+  const bar1Note = { ...t0, s: 16, n: 65 };
+  reset([...triad, bar1Note]);
+  // Two disjoint programs on one clip: bar 0 -> octave (pat.transform), bar 1 -> transpose +2 (link)
+  assert.ok(apply(grid('octave'), { fromBar: 0 }));
+  assert.ok(apply(grid('transpose', { mode: 'semitone', amount: 2 }), { fromBar: 1 }));
+  assert.deepEqual(keys(pattern().notes), [72, 76, 79, 67]);
+
+  // Edit source note in bar 0 while linked -> sourceNotes updates too
+  assert.ok(write(pattern().notes.map((x, i) => i === 1 ? { ...x, n: 65 } : x)));
+  assert.deepEqual(keys(pattern().notes), [72, 77, 79, 67]);
+
+  // Remove ONLY bar 0 program (id: 'pattern') -> bar 0 returns updated source (60, 65, 67), bar 1 stays transformed (67)!
+  assert.equal(C.exec('transform.remove', { t: track, p: 0, id: 'pattern' }), true);
+  assert.equal(pattern().transform, null);
+  assert.equal(M.song.transformLinks.length, 1);
+  assert.deepEqual(keys(pattern().notes), [60, 65, 67, 67]);
+
+  // Remove bar 1 program by link id -> bar 1 returns original 65!
+  const linkId = linkAt(0).id;
+  assert.equal(C.exec('transform.remove', { t: track, p: 0, id: linkId }), true);
+  assert.equal(M.song.transformLinks.length, 0);
+  assert.deepEqual(keys(pattern().notes), [60, 65, 67, 65]);
+  Doc.undo();
+  assert.equal(M.song.transformLinks.length, 1);
+  Doc.undo();
+  assert.deepEqual(keys(pattern().notes), [72, 77, 79, 67]);
+});
+
+test('non-destructive copy/paste of clip and save/reopen keep original notes and remove cleanly', () => {
+  reset(triad);
+  const s0Id = M.song.sections[0]?.scene;
+  const scIdx = M.song.scenes.findIndex(sc => sc.id === s0Id);
+  assert.ok(scIdx >= 0, 'need section 0 scene');
+  Doc.dispatch([O.set(['scenes', scIdx, 'pats', track], 0)], { label: 'Place clip at bar 0' });
+  assert.ok(apply(grid('octave')));
+  assert.deepEqual(keys(pattern().notes), [72, 76, 79]);
+
+  // Copy clip and paste onto another pitched track at bar 0
+  const otherTrack = M.song.tracks.findIndex((tr, i) => i !== track && tr.mode === 0 && !tr.host && !tr.freeze);
+  assert.ok(otherTrack >= 0, 'need a second pitched track');
+  assert.notEqual(C.exec('cell.copy', { t: track, at: 0 }), false);
+  assert.notEqual(C.exec('cell.paste', { t: otherTrack, at: 0 }), false);
+  const pastedSc = M.song.scenes.find(sc => sc.id === M.song.sections[0]?.scene);
+  const pastedPatIdx = pastedSc?.pats[otherTrack] ?? -1;
+  assert.ok(pastedPatIdx >= 0, 'pasted clip assigned to section 0');
+  const pastedPat = patAt(otherTrack, pastedPatIdx);
+  assert.ok(pastedPat.transform?.live, 'pasted clip keeps live transform');
+  assert.deepEqual(keys(pastedPat.transform.sourceNotes), [60, 64, 67]);
+  assert.deepEqual(Schema.validate(M.song), []);
+
+  // Save and reopen the song
+  const savedJson = M.songJSON();
+  Doc.load(JSON.parse(savedJson));
+  const reopenedSc = M.song.scenes.find(sc => sc.id === M.song.sections[0]?.scene);
+  const reopenedPatIdx = reopenedSc?.pats[otherTrack] ?? -1;
+  const reopenedPat = patAt(otherTrack, reopenedPatIdx);
+  assert.ok(reopenedPat.transform?.live, 'reopened pasted clip still has live transform');
+
+  // Remove on pasted clip restores its original notes without affecting source track
+  assert.equal(C.exec('transform.remove', { t: otherTrack, p: reopenedPatIdx }), true);
+  assert.deepEqual(keys(patAt(otherTrack, reopenedPatIdx).notes), [60, 64, 67]);
+  assert.deepEqual(keys(pattern().notes), [72, 76, 79]);
 });
 
 console.log('\ntransforms: ' + passed + ' tests passed');

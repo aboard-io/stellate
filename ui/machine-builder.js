@@ -109,20 +109,20 @@ function mount(el, host = {}) {
       button(titleLabel, 'down', at => P.menu(at, menuItems, { label: msg('builder-do-use') }), { menu: true, k: 'use', cls: 'fh-start', tip: msg('builder-do-use-tip') }),
       h('div', { class: 'fh-lock', title: F.SET.lock.about }, h('span', null, F.SET.lock.name), card.lock()),
       !plain && button(msg('builder-settings'), null, () => { const to = !open; choose(null); open = to; paintCard(); fresh(); }, { on: open, k: 'settings' }),
-      root.S88TransformGrid && button(msg('tx-title'), null, at => {
+      root.S88TransformGrid && button(msg('tx-title'), null, (/** @type {HTMLElement} */ at) => {
         const host = h('div', { style: { width: 'min(500px, 88vw)', 'max-width': '100%' } });
         const popEl = P.menu(at, [host], { label: msg('tx-title') });
         if (popEl) popEl.style.maxWidth = 'min(540px, 94vw)';
-        const boxPart = state.parts.find(p => p.kind === 'box') || state.parts.find(p => p.notes?.length);
+        const boxPart = state.parts.find((/** @type {{ kind?: string; notes?: Note[] }} */ p) => p.kind === 'box') || state.parts.find((/** @type {{ kind?: string; notes?: Note[] }} */ p) => p.notes?.length);
         root.S88TransformGrid.mount(host, {
           program: state.transform || root.S88Transforms?.preset('canon'),
-          live: true,
+          attached: !!state.transform,
           allowEmptyApply: true,
           previewOnMount: false,
           sourceNotes: () => boxPart?.notes || [],
           context: () => ({ key: M.song?.key || 0, scale: M.song?.scale || 'MAJOR', barSteps: 16, beatSteps: 4 }),
           onApply(prog) { P.closeMenu(); does('transform', { program: prog }); },
-          onWriteOut() { P.closeMenu(); does('transform', { program: null }); },
+          onRemove() { P.closeMenu(); does('transform', { program: null }); },
           onClose: () => P.closeMenu(),
         });
       }, { on: !!state.transform, k: 'transform' }),

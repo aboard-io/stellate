@@ -9,7 +9,8 @@ const Ops = globalThis.S88Ops;
  * Create a standalone op-based document store with undo/redo and dragId coalescing.
  * @template T
  * @param {T} initialDoc
- * @param {{ validate?: (doc: T) => void | string | boolean, maxHistory?: number }} [options]
+ * @param {{ readonly validate?: (doc: T) => void | string | boolean, readonly maxHistory?: number }} [options]
+ * @returns {import('./index.d.ts').DocumentStore<T>}
  */
 export function createDocumentStore(initialDoc, options = {}) {
   const validate = options.validate || null;
@@ -111,7 +112,7 @@ export function createDocumentStore(initialDoc, options = {}) {
 
     subscribe(listener) {
       listeners.add(listener);
-      return () => listeners.delete(listener);
+      return () => { listeners.delete(listener); };
     },
   };
 }

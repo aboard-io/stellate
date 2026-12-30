@@ -9,6 +9,7 @@ Usage:
 """
 from math import gcd
 from pathlib import Path
+import os
 import cmath
 import math
 import statistics
@@ -236,11 +237,22 @@ def measure_segment(x: list[float], lo: int, hi: int, expected_hz: float | None 
 def load_real(dirs: list[str], lo: int, hi: int):
     by_key = {k: [] for k in range(lo, hi + 1)}
     total = 0
+    # The historical CD pass must not be replayed from arbitrary folders.
+    import csv, hashlib, json
+    ledger = Path(__file__).resolve().parents[1] / "sources"
+    root = Path(os.environ.get('STELLATE_REF') or Path(__file__).resolve().parents[3] / 'stellate-ref')
+    sources = {s["id"] for s in json.loads((ledger/"sources.json").read_text())
+               if s["verdict"] == "open" and s.get("terms_read") is True}
+    with (ledger/"files.tsv").open() as f:
+        known = {root/path: digest for src,_,digest,path in csv.reader(f,delimiter="\t") if src in sources}
     for d_str in dirs:
         d = Path(d_str)
-        if not d.exists():
-            continue
+        if not d.is_dir() or not d.resolve().is_relative_to(root):
+            raise ValueError(f"Unregistered reference directory {d}")
         for wav in sorted(d.glob("*.wav")):
+            digest = known.get(wav.resolve())
+            if not digest or hashlib.sha256(wav.read_bytes()).hexdigest()!=digest:
+                raise ValueError(f"Unregistered recording {wav}")
             mono, sr = read_wav_mono(wav)
             if not mono:
                 continue

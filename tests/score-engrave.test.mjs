@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 
 const require = createRequire(import.meta.url);
-const ok = t => console.log('ok   ' + t);
+const ok = (/** @type {string} */ t) => console.log('ok   ' + t);
 
 // Verify module files exist and contain zero DOM/screen calls or ABC references
 const engravePath = new URL('../ui/os/doc/score-engrave.js', import.meta.url);
@@ -296,6 +296,122 @@ ok('loaded S88ScoreEngrave + S88ScoreWindow without S88Abc or abc2svg');
     assert.equal(phone.geom.stepToX(i * 4), h.cx);
   });
   ok('two measures keep natural width on a desk and fill a phone');
+}
+
+// Fetching is shared, selecting is ordered. A late result may only warm the cache.
+{
+  /** @type {Map<string, (data:unknown)=>void>} */
+  const pending = new Map();
+  /** @type {string[]} */
+  const warnings = [];
+  let requests = 0;
+  Object.assign(ctx, {
+    console: { ...console, warn: (/** @type {string} */ reason) => warnings.push(reason) },
+    fetch(/** @type {string} */ url) {
+      ++requests;
+      return new Promise(resolve => pending.set(url, data => resolve({ ok: true, json: () => data })));
+    },
+  });
+  const pack = (/** @type {string} */ id) => JSON.parse(readFileSync(new URL('../ui/fonts/smufl/' + id + '.json', import.meta.url), 'utf8'));
+  const first = Eng.loadFont('leland'), again = Eng.loadFont('leland'), last = Eng.loadFont('petaluma');
+  assert.equal(requests, 2);
+  pending.get('fonts/smufl/petaluma.json')?.(pack('petaluma'));
+  assert.equal(await last, true);
+  pending.get('fonts/smufl/leland.json')?.(pack('leland'));
+  await Promise.all([first, again]);
+  assert.equal(Eng.getFont(), 'petaluma');
+  const slow = Eng.loadFont('leipzig');
+  await Eng.loadFont('bravura');
+  pending.get('fonts/smufl/leipzig.json')?.(pack('leipzig'));
+  await slow;
+  assert.equal(Eng.getFont(), 'bravura');
+  for (const bad of [{spUnits: 0}, {d: {stemThickness: 'wide'}}, {font: 'Leland'}, {g: {}}]) {
+    Eng.setFont('petaluma');
+    const result = Eng.loadFont('sebastian');
+    pending.get('fonts/smufl/sebastian.json')?.({ ...pack('sebastian'), ...bad });
+    assert.equal(await result, false);
+    assert.equal(Eng.getFont(), 'bravura');
+    assert.equal(Eng.hasFont('sebastian'), false);
+    assert.match(warnings.pop() || '', /Bravura.*sebastian.*invalid/i);
+  }
+  for (const bad of [{b:[0,1,2]}, {b:[0,0,1,Infinity]}, {u:[0]}, {n:[0,null]}, {o:[1,'2']}, {d:'M0 0Z" fill="red'}, {d:'M0 0LZ'}]) {
+    const data = pack('sebastian');
+    Object.assign(data.g.noteheadBlack, bad);
+    assert.equal(Eng.registerFont('sebastian', data), false);
+  }
+  assert.equal(Eng.registerFont('bravura', pack('leland')), false);
+  assert.equal(Eng.hasFont('constructor'), false);
+  ok('font requests keep the latest choice and reject malformed packs with a reason');
+}
+
+// Multi-font SMuFL support: load every alternate pack, verify distinct glyphs, and verify Bravura fallback.
+{
+  const expectedIds = ['bravura', 'petaluma', 'leland', 'sebastian', 'leipzig'];
+  assert.deepEqual([...Eng.FONTS.map((/** @type {{id:string}} */ f) => f.id)], expectedIds);
+  assert.equal(Eng.getFont(), 'bravura');
+  assert.equal(Eng.hasFont('bravura'), true);
+
+  const coreGlyphs = [
+    'gClef', 'fClef', 'noteheadBlack', 'noteheadHalf', 'noteheadWhole',
+    'flag8thUp', 'flag8thDown', 'accidentalSharp', 'accidentalFlat', 'accidentalNatural',
+    'restQuarter', 'rest8th', 'timeSig4', 'dynamicMF', 'articStaccatoBelow', 'augmentationDot',
+  ];
+  const sampleDoc = {
+    version: '4.0',
+    bars: [{ number: '1', barIndex: 0, beatOffset: 0, lenBeats: 4, num: 4, den: 4, fifths: 1 }],
+    parts: [{
+      id: 'P1', name: 'Piano', staves: 1, clefs: [{ staff: 1, sign: 'G', line: 2 }],
+      events: [
+        { t: 0, d: 0.5, n: 66, voice: 1, staff: 1, dy: 'mf', articulations: ['staccato'] },
+        { t: 0.5, d: 0.5, n: 69, voice: 1, staff: 1 },
+        { t: 1, d: 1, n: 71, voice: 1, staff: 1 },
+        { t: 2, d: 1, n: 72, voice: 1, staff: 1 },
+        { t: 3, d: 1, n: 67, voice: 1, staff: 1 },
+      ],
+    }],
+  };
+
+  const clefPaths = new Map();
+  for (const id of expectedIds.slice(1)) {
+    const data = JSON.parse(readFileSync(new URL('../ui/fonts/smufl/' + id + '.json', import.meta.url), 'utf8'));
+    assert.ok(data.spUnits > 0, `${id} has spUnits`);
+    assert.ok(data.d && typeof data.d.stemThickness === 'number', `${id} has engravingDefaults`);
+    for (const g of coreGlyphs) assert.ok(data.g[g]?.d, `${id} has core glyph ${g}`);
+    assert.equal(Eng.registerFont(id, data), true);
+    assert.equal(Eng.hasFont(id), true);
+  }
+
+  for (const id of expectedIds) {
+    const out = Eng.engrave(sampleDoc, { font: id, wrapWidth: 600 });
+    assert.ok(out && out.svg.includes('<defs>'), `${id} engraves valid SVG with defs`);
+    assert.equal(Eng.getFont(), 'bravura', 'opts.font does not leak active font');
+    const m = out.svg.match(/id="[^"]*-gClef" d="([^"]+)"/);
+    assert.ok(m, `${id} emits gClef path`);
+    assert.ok(!clefPaths.has(m[1]), `${id} has distinct gClef outline from ${clefPaths.get(m[1])}`);
+    assert.ok(Eng.svgFile(sampleDoc, {font:id}).includes(m[1]), 'SVG embeds the selected clef');
+    const staff = [{clef:'treble', notes:[{s:0,n:60,l:4}]}];
+    const bars = {font:id, start:0, steps:16, barSteps:16, systemWidth:400};
+    const measured = Eng.measureWindow(staff, bars);
+    const line = Win.engrave(staff, bars);
+    assert.equal(line.height, measured.height);
+    assert.ok(line.svg.includes(m[1]), 'window embeds the selected clef');
+    assert.equal(Eng.getFont(), 'bravura');
+    clefPaths.set(m[1], id);
+  }
+
+  // Fallback: a partial pack with only noteheadBlack still falls back to Bravura for gClef, flags, etc.
+  const bravuraClef = Eng.engrave(sampleDoc, { font: 'bravura', wrapWidth: 600 }).svg.match(/id="[^"]*-gClef" d="([^"]+)"/)[1];
+  Eng.registerFont('tiny-test', {
+    font: 'TinyTest', version: '1', spUnits: 250, d: {},
+    g: { noteheadBlack: { b: [0, -0.5, 1.2, 0.5], d: 'M0 -125L300 -125L300 125L0 125Z' } },
+  });
+  const fb = Eng.engrave(sampleDoc, { font: 'tiny-test', wrapWidth: 600 });
+  assert.equal(fb.svg.match(/id="[^"]*-gClef" d="([^"]+)"/)[1], bravuraClef, 'missing gClef falls back to Bravura');
+  assert.equal(fb.svg.match(/id="[^"]*-noteheadBlack" d="([^"]+)"/)[1], 'M0 -125L300 -125L300 125L0 125Z', 'present glyph uses custom pack');
+  assert.equal(Eng.setFont('leland'), 'leland');
+  assert.equal(Eng.getFont(), 'leland');
+  assert.equal(Eng.setFont('bravura'), 'bravura');
+  ok('multi-font SMuFL registry, 5 distinct packs, and Bravura fallback');
 }
 
 console.log('score-engrave: all passed');

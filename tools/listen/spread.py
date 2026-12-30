@@ -1,5 +1,5 @@
 """How much real players differ from stroke to stroke, and how a held note moves: the spreads Touch.h uses (docs/PLAYER.md).
-  python3 -I tools/listen/spread.py strokes          one note struck again and again, by family, from the recordings (~/dev/stellate-ref)
+  python3 -I tools/listen/spread.py strokes          one note struck again and again, by family, from the recordings ($STELLATE_REF)
   python3 -I tools/listen/spread.py phrases          the notes of played phrases, each against the line through its neighbours (Philharmonia)
   python3 -I tools/listen/spread.py held             long notes: how level, colour and pitch go, slowly and quickly
   python3 -I tools/listen/spread.py comes            how a note comes on: dB under its loudest, moment by moment, and how far notes differ in it
@@ -17,8 +17,8 @@ import glob, io, os, re, subprocess, sys, tempfile, zipfile
 from collections import defaultdict
 import numpy as np
 SR = 44100
-REF = os.path.expanduser('~/dev/stellate-ref')
-PHIL = os.path.expanduser('~/Library/Caches/Stellate/Philharmonia')
+REF = os.environ.get('STELLATE_REF') or os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../stellate-ref'))
+# Set STELLATE_PHIL for the Philharmonia archives.
 THIRD = 50 * 2 ** (np.arange(26) / 3)
 NAMES = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 
@@ -91,7 +91,7 @@ def key_of(n):
 
 
 def phil(z, want):
-    with zipfile.ZipFile(os.path.join(PHIL, z + '.zip')) as a:
+    with zipfile.ZipFile(os.path.join(os.environ['STELLATE_PHIL'], z + '.zip')) as a:
         for n in sorted(a.namelist()):
             if n.endswith('.mp3') and re.search(want, n) and '__MACOSX' not in n:
                 with tempfile.NamedTemporaryFile(suffix='.mp3') as t: t.write(a.read(n)); t.flush(); yield os.path.basename(n), load(t.name)
@@ -120,7 +120,7 @@ def phrases():
     for z, want in (('violin', 'phrase.*(detache|staccato|spiccato|martele)'), ('cello', 'phrase.*(detache|staccato|spiccato)'), ('viola', 'phrase.*(detache|staccato|spiccato)'), ('trumpet', 'phrase.*(tonguing|staccato|nonlegato|tenuto)'), ('french horn', 'phrase.*(nonlegato|staccato|tonguing)'),
                     ('flute', 'phrase.*(tonguing|staccat|nonlegato|tenuto)'), ('oboe', 'phrase.*(staccat|nonlegato|tenuto)'), ('saxophone', 'phrase.*(staccat|nonlegato|tenuto)'), ('trombone', 'phrase.*(staccat|nonlegato|tenuto|tonguing)'), ('guitar', 'phrase'), ('banjo', 'phrase'), ('mandolin', 'phrase')):
         L, C, T, n = [], [], [], 0
-        if not os.path.exists(os.path.join(PHIL, z + '.zip')): continue
+        if not os.path.exists(os.path.join(os.environ['STELLATE_PHIL'], z + '.zip')): continue
         for name, x in phil(z, want):
             N = cut(x)
             if len(N) < 6: continue
@@ -315,6 +315,9 @@ def struck(d):
     return out
 
 
+START_PHRASES = ('trumpet', 'trombone', 'french horn')
+
+
 def starts(*folders):
     print('%-22s   n  median ms  apart: octaves, top dB, level dB (sd within one phrase or key)' % '')
     def show(name, groups):
@@ -322,7 +325,7 @@ def starts(*folders):
         if not G: return
         d = np.concatenate([(g - g.mean(0)) * np.sqrt(len(g) / (len(g) - 1)) for g in G]); a = np.concatenate(G)
         print('%-22s %3d  %6.0f     %5.2f %5.1f %5.1f' % (name[:22], len(a), 2 ** np.median(a[:, 0]), *d.std(0)), flush=True)
-    for z in () if folders else ('trumpet', 'trombone', 'french horn'):
+    for z in () if folders else START_PHRASES:
         show(z, [[start(np.append(np.zeros(200), x[a:b])) for a, b in N] for N, x in ((cut(x), x) for _, x in phil(z, 'phrase.*staccat')) if len(N) >= 5])
     for d in folders:
         for n, keys in struck(d).items(): show('ours ' + n, [[start(np.append(np.zeros(200), x)) for x in xs] for _, xs in keys])
@@ -344,6 +347,12 @@ def end(x, key):
     return np.array([pitch(ms) for ms in ENDS]) - pitch(-120)
 
 
+def ending_runs():
+    for z in ('Tuba', 'TenorTrombone', 'Horn'):
+        for how in ('pp', 'mf', 'ff'):
+            yield z, how, 'winds-iowa/dynamics/%s.%s.*.aif*' % (z, how)
+
+
 def ends(*folders):
     """the recordings: chromatic runs of long notes (Iowa); a file whose notes do not come out one a key is left out"""
     print('%-22s   n ' % '' + ' '.join('%5d' % v for v in ENDS) + '  ms: cents since 120 ms before')
@@ -351,15 +360,14 @@ def ends(*folders):
         v = [n for n in notes if n is not None]
         if v: print('%-22s %3d ' % (name[:22], len(v)) + ' '.join('%5.0f' % c for c in np.nanmedian(np.array(v), 0)), flush=True)
     number = lambda n: {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}[n[0]] - ('b' in n) + 12 * (int(n[-1]) + 1)
-    for z in () if folders else ('Tuba', 'TenorTrombone', 'Horn'):
-        for how in ('pp', 'mf', 'ff'):
-            got = []
-            for f in sorted(glob.glob(REF + '/winds-iowa/dynamics/%s.%s.*.aif*' % (z, how))):
-                m = re.search(r'\.([A-G]b?\d)([A-G]b?\d)?\.aif', f); lo = number(m[1]); hi = number(m[2] or m[1]); x = load(f)
-                e = np.sqrt(np.convolve(x ** 2, np.ones(SR // 20) / (SR // 20), 'same')); edge = np.flatnonzero(np.diff(np.r_[0, e > .03 * e.max(), 0].astype(int)))
-                notes = [(a, b) for a, b in zip(edge[::2], edge[1::2]) if b - a > .4 * SR]
-                if len(notes) == hi - lo + 1: got += [end(x[a:b + SR // 5], lo + i) for i, (a, b) in enumerate(notes)]
-            show(z + ' ' + how, got)
+    for z, how, pattern in () if folders else ending_runs():
+        got = []
+        for f in sorted(glob.glob(os.path.join(REF, pattern))):
+            m = re.search(r'\.([A-G]b?\d)([A-G]b?\d)?\.aif', f); lo = number(m[1]); hi = number(m[2] or m[1]); x = load(f)
+            e = np.sqrt(np.convolve(x ** 2, np.ones(SR // 20) / (SR // 20), 'same')); edge = np.flatnonzero(np.diff(np.r_[0, e > .03 * e.max(), 0].astype(int)))
+            notes = [(a, b) for a, b in zip(edge[::2], edge[1::2]) if b - a > .4 * SR]
+            if len(notes) == hi - lo + 1: got += [end(x[a:b + SR // 5], lo + i) for i, (a, b) in enumerate(notes)]
+        show(z + ' ' + how, got)
     for d in folders:
         for n, keys in struck(d).items(): show('ours ' + n, [end(x, k) for k, xs in keys for x in xs])
 

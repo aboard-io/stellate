@@ -1,4 +1,4 @@
-# Lesson 7: Gavotta in C major
+# Lesson 7: Gavotte in C major (Gavotta in C major)
 # Arcangelo Corelli (1653-1713), 1801
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
 # Licence: CC BY-SA 4.0 (Mutopia Project). Encoded by Javier Ruiz-Alma, Mutopia-2014/02/18-1938.
@@ -6,13 +6,13 @@
 # As set by Muzio Clementi for his piano method of 1801.
 # Dynamics: as printed in the score.
 #
-# GAVOTTA IN C MAJOR: 176 BPM, C MAJOR, 2 tracks, 25 bars
+# GAVOTTE IN C MAJOR: 176 BPM, C MAJOR, 2 tracks, 25 bars
 # A brisk dance over a simple bass.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "GAVOTTA IN C MAJOR", bpm: 176, scale: "MAJOR",
+  name: "GAVOTTE IN C MAJOR", bpm: 176, scale: "MAJOR",
   prog: {text: "Am C Am7 Dm F E Am C Am7 Dm F E", bars: 2},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,

@@ -105,7 +105,10 @@ test('cut, copy and move carry sticky spans, saved ranges and strokes',async()=>
 });
 test('tempo leaves line and roll saved',async()=>{
   await bass(); run('song.bpm',{value:120});
-  draw(0,...[0,3].map(k=>K.stroke(k,Array.from({length:40},(_,i)=>[i*.35,6400+(i%2?45:-35),90]))));
+  const line=(/** @type {number} */ k)=>K.stroke(k,Array.from({length:40},(_,i)=>[i*.35,6400+(i%2?45:-35),90]));
+  draw(0,line(0));
+  run('chalk.layer',{t:0,add:true});
+  draw(0,line(3));
   assert(K.saved(M.song,0),'pen writes immediately'); const before=K.notes(M.song,0);
   assert(before.some(n=>n.bend?.length>2) && before.length>4);
   run('song.bpm',{value:140}); assert(K.saved(M.song,0)); assert.deepEqual(K.notes(M.song,0),before);
@@ -118,7 +121,8 @@ test('export uses the active Canvas performance without saving',async()=>{
   await import('../ui/export-core.js');
   window.S88Export=globalThis.S88Export;
   await import('../ui/export-page.js');
-  const web=window.S88Web, worker=globalThis.Worker;
+  const web=window.S88Web, worker=globalThis.Worker, offline=A.renderOffline;
+  delete A.renderOffline; // exercise the browser worker instead of the headless renderer
   window.S88Web={exportRoms:async()=>({})};
   globalThis.Worker=class {
     postMessage({job}) { this.onmessage({data:{done:{job}}}); }
@@ -130,7 +134,7 @@ test('export uses the active Canvas performance without saving',async()=>{
     assert.deepEqual(expected,JSON.parse(M.songForEngine(M.song)).tracks[0].patterns);
     assert.deepEqual(job.song.tracks[0].patterns,expected);
     assert.equal(M.songJSON(),before);
-  } finally { A.audition.hold('chalk');window.S88Web=web;globalThis.Worker=worker; }
+  } finally { A.audition.hold('chalk');window.S88Web=web;globalThis.Worker=worker;A.renderOffline=offline; }
 });
 test('re-routing skips the lane and undo restores it',async()=>{
   await init(); put('pump');

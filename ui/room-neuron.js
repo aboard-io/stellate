@@ -66,11 +66,18 @@ window.S88Rooms.made.neuron = async (el, g) => {
   const on = i => { const o = op(i); return !!o && !!o.type && o.type !== 'OFF'; }, live = () => [0, 1, 2, 3].filter(on), hear = () => { if (!g.playing()) g.hearSoon(t(), drum() ? pad() : undefined); };
   const act = (id, args, merge) => { A.U.track = t(); if (drum()) A.U.pad = pad(); return g.act(id, args || {}, merge); }, name = () => g.nice(drum() ? g.padsOf(tr())[pad()] : !patch().name || patch().name === 'INIT' ? tr().name : patch().name);
   const K = (label, key, o = {}) => g.K(label, opAt().concat(key), { hear, color: HUE[k], ...o }), signed = v => Units.number(v, { sign: true });
-  /** the neural part of a voice, with its two sounds; null for another kind */
+  /** the morph part of a voice, with its two sounds */
   const neural = o => { const d = o && o.type === 'BUILT' && o.inst && (o.inst.parts || []).find(p => p.kind === 'ddsp'); return d ? d.set : null; };
   const isCube = o => { const n = neural(o); return !!n && n.coreA === 11; }, cubeSet = o => o.type === 'TABLE' ? window.S88D.tableSets(S()).find(q => q.name === o.table) || M.TABLE_ROM[0] : isCube(o) ? M.TABLE_ROM[neural(o).cubeIdx || 0] : null;
   const bridge = async () => { if (!window.S88SplBridge) await window.S88Rooms.need('spl-bridge.js'); await window.S88SplBridge.ensureReady(); meta = window.S88SplBridge.meta; };
-  const core = (c, prog) => { const v = meta && (meta.n9CoreVoices[c] || []).find(x => x.prog === prog), r = meta && c === 0 && (meta.n9Recipes || []).find(x => x.ca === 0 && x.cb === 0 && x.pa === prog); return g.nice(v ? v.name : r ? r.name.replace(/^Model /, '') : ENGINE[c].replace(/s$/, '')); };
+  const core = (c = 0, prog = 0) => {
+    if (c === 0 && prog >= 128) {
+      const model = meta && [...meta.physPresets, ...meta.drumCircuits, ...meta.acousticDrums].find(x => x.prog === prog);
+      return g.nice(model ? model.name.replace(/^Model /, '') : msg('neuron-physical-model'));
+    }
+    const voice = meta && (meta.n9CoreVoices[c] || []).find(x => x.prog === prog);
+    return g.nice(voice ? voice.name : (ENGINE[c] || '').replace(/s$/, ''));
+  };
   /** what a neural voice's two sounds are called: a recording and a wave cube by their own names */
   const its = n => [[n.coreA, n.program, n.pcmA], [n.coreB, n.morphTarget, n.pcmB]].map(([c, prog, pcm]) => pcm >= 0 ? g.nice(((M.samples || [])[pcm] || { name: msg('neuron-a-recording') }).name) : c === 11 ? g.nice(M.TABLE_ROM[n.cubeIdx || 0].name) : core(c, prog));
   const says = o => { if (!o) return ''; const n = neural(o); if (o.type === 'TABLE') return g.nice(o.table); if (!n) return SI.ofOp(o).name; const [a, b] = its(n); return a === b || !(o.pos > 0) ? a : window.S88L10n.list([a, b]); };
@@ -257,17 +264,25 @@ window.S88Rooms.made.neuron = async (el, g) => {
     // The two parts of a NEURON voice address the factory bank by number.
     const engines = c => c === 11 ? M.TABLE_ROM.map((s, cube) =>
       (meta.n9CoreVoices[c] || []).find(v => v.cube === cube) || { name: g.nice(s.name), cube, prog: 0, matter: 64, drive: 64 }) : meta.n9CoreVoices[c] || [];
-    return { recipes: by(all.filter(i => i.kind === 'recipes').map(i => ({ name: i.name, group: i.group, about: i.about, r: meta.n9Recipes.find(q => q.name === i.ref) })).filter(i => i.r), i => i.group), engines: ENGINE.map((n, c) => [n, engines(c).map(v => ({ name: v.name, about: v.sub, r: { ...v, ca: c, cb: c, pa: v.prog, pb: v.prog, morph: 0, uni: 50, strike: 40, bright: 58, space: 40 } }))]).filter(x => x[1].length),
+    const models = [...meta.physPresets, ...meta.acousticDrums].map(v => ({
+      name: v.name, about: v.sub, r: { ...v, ca: 0, cb: 0, pa: v.prog, pb: v.prog, morph: 0 }
+    }));
+    return { recipes: by(all.filter(i => i.kind === 'recipes').map(i => ({ name: i.name, group: i.group, about: i.about, r: meta.n9Recipes.find(q => q.name === i.ref) })).filter(i => i.r), i => i.group), engines: [[msg('neuron-physical-models'), models], ...ENGINE.map((n, c) => [n, engines(c).map(v => ({ name: v.name, about: v.sub, r: { ...v, ca: c, cb: c, pa: v.prog, pb: v.prog, morph: 0, uni: 50, strike: 40, bright: 58, space: 40 } }))]).filter(x => x[1].length)],
       waves: by(window.S88D.tableSets(S()).map(s => ({ name: g.nice(s.name), table: s.name,
         group: msg('wave-family-' + Lib.waveGroup(s.name, s.cat).toLowerCase()) })), s => s.group), layers: by(all.filter(i => i.kind === 'ops').map(i => { const x = Lib.named(ops, i.name); return x && x.op ? { name: i.name, group: i.group, about: i.about, op: x.op } : null; }).filter(Boolean), i => i.group) };
   }
   const cook = r => window.S88Browse.recipeOp(r);
+  let putNow = 0;
   async function put(x) {
-    const T = t(), i = slot, had = i >= 0 && on(i) ? op(i) : null, cubed = had && had.type === 'TABLE', now = performance.now(); let o; put.now = now;
+    const T = t(), i = slot, had = i >= 0 && on(i) ? op(i) : null, cubed = had && had.type === 'TABLE', now = performance.now(); let o; putNow = now;
     try { if (part && had) { const n = neural(had), its = { core: x.r.ca, prog: x.r.pa, cube: x.r.cube, pcm: x.r.pcm }, A9 = { core: n.pcmA >= 0 ? 9 : n.coreA, prog: n.program, cube: n.cubeIdx, pcm: n.pcmA }, B9 = { core: n.pcmB >= 0 ? 9 : n.coreB, prog: n.morphTarget, cube: n.cubeIdx, pcm: n.pcmB }; o = { ...had, inst: part === 'first' ? await window.S88SplBridge.neural9Of(its, B9) : await window.S88SplBridge.neural9Of(A9, its), pos: part === 'second' && !(had.pos > 0) ? 64 : had.pos }; } else o = x.r ? await cook(x.r) : x.table ? M.op({ ...(cubed ? had : { type: 'TABLE', level: 100, pos: 64, posY: 64, posZ: 64, env: had && had.env || { a: 8, d: 900, s: 80, r: 350 } }), table: x.table }) : M.op(O.clone(x.op)); } catch (e) { return g.say(msg('neuron-that-did-not-load', { error: e.message })); }
-    if (gone || t() !== T || put.now !== now) return; // (another was pressed while this one was made)
+    if (gone || t() !== T || putNow !== now) return; // (another was pressed while this one was made)
     if (i < 0) { k = 0; if (!act('sound.put', { sound: { patch: M.patch({ name: x.name.slice(0, 24), algo: 11, cut: 127, ops: [o] }) } })) return; } else { o.level = had ? had.level : Math.min(o.level, 80); k = i; if (!act('sound.voice', { k: i, op: o })) return; }
-    if (!g.playing()) { if (M.flush) M.flush(); g.heard(T, drum() ? pad() : g.homeNote(tr()), 100, 800); }
+    if (!g.playing()) {
+      if (M.flush) await M.flush();
+      await window.S88Web?.settled?.();
+      if (!gone && t() === T && putNow === now && !g.playing()) g.heard(T, drum() ? pad() : g.homeNote(tr()), 100, 800);
+    }
   }
   const tile = (label, is, go, about) => h('button', { type: 'button', class: 'pl-b', 'aria-pressed': String(!!is), title: about || null, onclick: go }, h('span', null, label)), set = (name, l) => h('section', { class: 'nv-set', role: 'group', 'aria-label': name }, h('h4', null, name), h('div', null, l)), done = () => h('button', { type: 'button', class: 'pl-b', 'data-k': 'done', onclick: close }, msg('app-done'));
   const over = () => { const old = el.querySelector('.nv-sheet'); if (!sheet) { if (old) old.remove(); return; } const e = sheet === 'pick' ? pickSheet() : wireSheet(), seen = old ? [...old.querySelectorAll('.nv-all, .nv-two > section')].map(q => q.scrollTop) : []; if (old) old.replaceWith(e); else el.append(e); [...e.querySelectorAll('.nv-all, .nv-two > section')].forEach((q, i) => { q.scrollTop = seen[i] || 0; }); };

@@ -9,7 +9,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, basename, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { availableParallelism, homedir } from 'node:os';
+import { availableParallelism } from 'node:os';
+import { referenceRoot } from '../reference-root.mjs';
 import { analyse, readAudio, releaseClick, segmentNotes } from '../wind_measure.mjs';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -505,7 +506,7 @@ export async function run(argv) {
   const first = argv[0];
   const hasRefFlag = argv.includes('--ref');
   if (!first && !hasRefFlag) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter(l => l.startsWith('//')).join('\n')); return null; }
-  const cacheDefault = arg('cache', join(homedir(), 'dev/stellate-ref/fit-cache'));
+  const cacheDefault = arg('cache', join(referenceRoot, 'fit-cache'));
   let desc;
   if (typeof first === 'object') desc = { ...first };
   else if (!first || first.startsWith('--') || (existsSync(first) && statSync(first).isDirectory())) {
@@ -525,7 +526,7 @@ export async function run(argv) {
     threads: +arg('threads', Math.max(1, availableParallelism() - 2)), seed: +arg('seed', 1),
     cache: cacheDefault, set: {},
   };
-  const out = arg('out', join(homedir(), 'dev/stellate-ref/fit-reports', desc.name));
+  const out = arg('out', join(referenceRoot, 'fit-reports', desc.name));
   mkdirSync(out, { recursive: true });
   const t0 = Date.now();
   if (!process.env.FIT_NO_BUILD) buildNative();
@@ -835,7 +836,7 @@ export async function runAll(argv) {
     rows.push(`| ${name} | ${R.accepted ? (R.applied?.done ? 'shipped' : rest.includes('--apply') ? 'accepted, not applied: ' + (R.applied?.why ?? '') : 'accepted') : 'rejected'} | ${R.loss.before.fit} to ${R.loss.after.fit} | ${R.loss.before.held} to ${R.loss.after.held} | ${tries} | ${(R.reasons ?? []).join('; ')} |`);
     say(rows.at(-1));
   }
-  const i = rest.indexOf('--out'), dir = i >= 0 ? dirname(rest[i + 1]) : join(homedir(), 'dev/stellate-ref/fit-reports');
+  const i = rest.indexOf('--out'), dir = i >= 0 ? dirname(rest[i + 1]) : join(referenceRoot, 'fit-reports');
   writeFileSync(join(dir, 'summary.md'), ['# THE FIT: a family', '', `${new Date().toISOString()}`, '', '| instrument | result | fitted loss | held-out loss | runs | why not |', '|---|---|---|---|---|---|', ...rows, ''].join('\n'));
   return rows;
 }

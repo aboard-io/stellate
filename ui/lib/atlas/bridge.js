@@ -26,6 +26,7 @@ Object.assign(globalThis, {
   S88AtlasSheetView: parts.sheetView,
   S88AtlasLinks: parts.links,
   S88AtlasTies: parts.ties,
+  S88AtlasFind: parts.find,
   S88AtlasScope: parts.scope,
   S88AtlasSourceHttp: parts.sourceHttp,
   S88AtlasText: parts.textView,

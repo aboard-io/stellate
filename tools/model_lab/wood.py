@@ -13,7 +13,7 @@ by chance. Each mode's height leans towards what the recordings have there and t
 then the whole is levelled by the third octave, since Radiation.h has the balance already. A body explains only part of a
 note's unevenness, so nothing here follows a single note. Four open strings hang from the same bridge, 25 partials each.
 
-The table in use was fitted to the gap.pkl of ~/dev/stellate-ref/listening/wooden-strings-2026-12-22, whose clips the owner
+The table in use was fitted to the gap.pkl of $STELLATE_REF/listening/wooden-strings-2026-12-22, whose clips the owner
 heard and called about right (22 December 2026). Its amount of wood stays as heard. The violin's was then tamed: once its top came down, one key stood 17 dB over the last.
 """
 import json, os, pickle, re, sys

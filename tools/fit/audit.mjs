@@ -2,15 +2,16 @@
 // GM-128 + Drum Kit physical-model audit (docs/GM-MODELS.md).
 // Measures every General MIDI program (0..127) and the Channel 10 drum kit in the built WebAssembly engine in node:
 //   - which physical model of our own could play it (file, preset name) or none,
-//   - whether the GM path (ui/spl/libraries/universal-gm.spl / gm-drums.spl) uses it,
-//   - 1-voice CPU (% of real time at 48 kHz) and memory for the trained network and our own model,
+//   - whether the GM path (ui/spl/libraries/gm-table.spl / gm-drums.spl) uses it,
+//   - 1-voice CPU (% of real time at 48 kHz) and memory for the table patch and our own model,
 //   - quality on held-out notes from ../stellate-ref using tools/wind_measure.mjs and build/engine/s88fit's objective.
 // Never invents a score: instruments without recordings in --ref are reported as "not measured".
 //
-//   node tools/fit/audit.mjs [--ref ../stellate-ref] [--out docs/GM-MODELS.md] [--cache /tmp/s88-gm-audit-cache]
+//   node tools/fit/audit.mjs [--ref ../stellate-ref] [--out build/gm-measurements.md] [--cache /tmp/s88-gm-audit-cache]
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { banks } from '../../tests/banks.mjs';
 import { createRequire } from 'node:module';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +21,7 @@ import presetLibrary from '../../ui/library.js';
 const { named } = presetLibrary;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const engine = resolve(process.env.S88_ENGINE_DIR || join(ROOT, 'ui'));
 const BUILD = join(ROOT, existsSync(join(ROOT, 'build/CMakeCache.txt')) ? 'build' : 'build/engine');
 const FIT_BIN = join(BUILD, 's88fit');
 const SR = 48000;
@@ -28,9 +30,9 @@ const BLOCK = 128;
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const FROM_CACHE = process.argv.includes('--from-cache');
 const REF_DIR = resolve(ROOT, arg('ref', '../stellate-ref'));
-const OUT_MD = resolve(ROOT, arg('out', 'docs/GM-MODELS.md'));
+const OUT_MD = resolve(ROOT, arg('out', 'build/gm-measurements.md'));
 const CACHE_DIR = arg('cache', '/tmp/s88-gm-audit-cache');
-const OUT_JSON = arg('json', join(CACHE_DIR, 'audit-results.json'));
+const OUT_JSON = arg('json', join(CACHE_DIR, 'table-results.json'));
 const GM_TABLE = createRequire(import.meta.url)(join(ROOT, 'ui/os/doc/gm-table.js'));
 
 const r1 = x => Number.isFinite(x) ? Math.round(x * 10) / 10 : NaN;
@@ -38,11 +40,6 @@ const r2 = x => Number.isFinite(x) ? Math.round(x * 100) / 100 : NaN;
 const median = a => { a = a.filter(Number.isFinite); if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length & 1 ? s[h] : (s[h - 1] + s[h]) / 2; };
 
 // ---- 1. Memory accounting (exact ROM sizes from repo files + C++ per-voice state sizes) ---------------------------
-const DDSP_ROM_KB = r1((['ddsp-gm.bin', ...Array.from({ length: 16 }, (_, i) => `ddsp-fam-${i}.bin`)]
-  .reduce((s, f) => s + statSync(join(ROOT, 'ui/cards', f)).size, 0)) / 1024); // 196.0 KB total (20.5 + 16*11.0)
-const DDSP_FAM_KB = r1(statSync(join(ROOT, 'ui/cards/ddsp-fam-0.bin')).size / 1024); // 11.0 KB per family card
-const NET_VOICE_KB = 34; // DdspExciter: DdspVoice (~24 KB) + 2x Runner (~5 KB) + filter/chorus (~5 KB)
-
 // Model memory: per-voice slot (Kinds.h memLen*4 + stateBytes = 18 KB; 4-op sections = 72 KB) + per-model ROM table.
 const MODEL_MEM = {
   'Piano.cpp':      { voiceKb: 18, romKb: 42.0 },
@@ -202,7 +199,7 @@ async function evalSplInst(env, src) {
     song: () => ({ bpm: 120, tracks: [] }),
     has: id => id === 'design.instrument',
     check: () => [],
-    exec: (id, args) => { if (id === 'design.instrument') captured = args.inst; return true; },
+    exec: (id, args) => { if (id === 'design.instrument') captured = args.instrument; return true; },
     whyNot: () => '',
     lib: name => env.libs[name] || null,
   }, session);
@@ -213,26 +210,11 @@ async function evalSplInst(env, src) {
 // ---- 4. Built WASM engine runner in node (48 kHz) -----------------------------------------------------------------
 async function bootWasm() {
   const require = createRequire(import.meta.url);
-  const S88Engine = require(join(ROOT, 'ui/s88engine.js'));
-  const m = await S88Engine({ wasmBinary: readFileSync(join(ROOT, 'ui/s88engine.wasm')), print() {}, printErr() {} });
+  const S88Engine = require(join(engine, 's88engine.js'));
+  const m = await S88Engine({ wasmBinary: readFileSync(join(engine, 's88engine.wasm')), print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(SR, BLOCK);
-  // Load sample library, wavetables, and PlayerNet Neural-DDSP GM cards (exact same set as ui/web-backend.js)
-  const loadBin = (fn, json, bytes) => {
-    const pj = str(json), pb = m._malloc(bytes.length);
-    m.HEAPU8.set(bytes, pb); fn(pj, pb, bytes.length); m._free(pj); m._free(pb);
-  };
-  loadBin((pj, pb, len) => m._s88_load_library(pj, pb, len), readFileSync(join(ROOT, 'ui/samples.json'), 'utf8'), readFileSync(join(ROOT, 'ui/samples.wav')));
-  loadBin((pj, pb, len) => m._s88_load_tables(pj, pb, len), readFileSync(join(ROOT, 'ui/tables.json'), 'utf8'), readFileSync(join(ROOT, 'ui/tables.wav')));
-  const cards = ['ddsp-gm', ...Array.from({ length: 16 }, (_, i) => `ddsp-fam-${i}`)];
-  for (const name of cards) {
-    const p = join(ROOT, 'ui/cards', name + '.bin');
-    if (!existsSync(p)) continue;
-    const bytes = readFileSync(p), pn = str(name), pj = str('{}'), pb = m._malloc(bytes.length);
-    m.HEAPU8.set(bytes, pb);
-    m._s88_load_card(pn, pj, pb, bytes.length);
-    m._free(pn); m._free(pj); m._free(pb);
-  }
+  banks(m, S88Engine);
   const call = (cmd, ...args) => {
     const a = str(cmd), b = str(JSON.stringify(args));
     const r = m.UTF8ToString(m._s88_call(a, b));
@@ -384,18 +366,18 @@ function fitterScoreBatch(items) {
 mkdirSync(CACHE_DIR, { recursive: true });
 mkdirSync(join(CACHE_DIR, 'renders'), { recursive: true });
 
-let idlePct, rows, drumNetCpu, drumModCpu;
+let idlePct, rows, drumTableCpu, drumModCpu;
 if (FROM_CACHE && existsSync(OUT_JSON)) {
   const cached = JSON.parse(readFileSync(OUT_JSON, 'utf8'));
   idlePct = cached.idlePct;
   rows = cached.rows;
-  drumNetCpu = cached.drumKit.netCpu;
+  drumTableCpu = cached.drumKit.tableCpu;
   drumModCpu = cached.drumKit.modCpu;
   console.error(`Loaded cached audit measurements from ${OUT_JSON} (${rows.length} programs)`);
 } else {
-console.error('Booting WASM engine at 48 kHz + loading DDSP GM cards...');
+console.error('Starting the engine at 48 kHz...');
 const env = makeSplEnv();
-const gmNames = await evalSplInst(env, 'use "universal-gm"\ndesign.instrument inst=json(universal_gm_names())');
+const gmNames = await evalSplInst(env, 'use "universal-gm"\ndesign.instrument instrument=json(universal_gm_names())');
 const patches = JSON.parse(readFileSync(join(ROOT, 'ui/presets/patches.json'), 'utf8'));
 const kits = JSON.parse(readFileSync(join(ROOT, 'ui/presets/kits.json'), 'utf8'));
 const wasm = await bootWasm();
@@ -424,11 +406,10 @@ for (let prog = 0; prog < 128; ++prog) {
   const meta = PROG_META[prog] ?? { model: null, rec: null, defaultKey: 60 };
   const key = meta.defaultKey ?? 60;
 
-  // 1) Network (universal-gm.spl)
-  const netInst = await evalSplInst(env, `use "universal-gm"\ndesign.instrument inst=json(universal_gm_instrument(${prog}))`);
-  const netPatch = builtPatch(`GM ${prog}`, netInst);
-  const nRuns = [wasm.renderPatch(netPatch, key, 100, 1.2, 0.2).pct, wasm.renderPatch(netPatch, key, 100, 1.2, 0.2).pct];
-  const netCpu = r2(Math.max(0.01, Math.min(...nRuns) - idlePct));
+  const tablePatch = GM_TABLE.patch(prog, { patches });
+  if (!tablePatch) throw Error('Missing GM preset ' + prog);
+  const nRuns = [wasm.renderPatch(tablePatch, key, 100, 1.2, 0.2).pct, wasm.renderPatch(tablePatch, key, 100, 1.2, 0.2).pct];
+  const tableCpu = r2(Math.max(0.01, Math.min(...nRuns) - idlePct));
 
   // 2) Our own model (if any)
   const mPatch = resolveModelPatch(meta.model);
@@ -447,14 +428,14 @@ for (let prog = 0; prog < 128; ++prog) {
 
   // 3) Held-out recordings (if present in ../stellate-ref)
   const held = getHeldOutNotes(prog, meta.rec);
-  const netWind = [], modWind = [];
-  const netScoreIdx = [], modScoreIdx = [];
+  const tableWind = [], modWind = [];
+  const tableScoreIdx = [], modScoreIdx = [];
   for (const h of held) {
-    const nr = wasm.renderPatch(netPatch, h.key, 100, 1.4, 0.2);
-    const nWav = join(CACHE_DIR, 'renders', `p${prog}-net-k${h.key}.wav`);
+    const nr = wasm.renderPatch(tablePatch, h.key, 100, 1.4, 0.2);
+    const nWav = join(CACHE_DIR, 'renders', `p${prog}-table-k${h.key}.wav`);
     writeFileSync(nWav, writeWav(SR, nr.data));
-    netWind.push(windHarmRms(h, nr.data));
-    netScoreIdx.push(scoreItems.length);
+    tableWind.push(windHarmRms(h, nr.data));
+    tableScoreIdx.push(scoreItems.length);
     scoreItems.push({ groupId: prog * 2, key: h.key, f0: h.f0, refWav: h.wav, start: h.start, end: h.end, modelWav: nWav });
 
     if (mPatch) {
@@ -469,12 +450,11 @@ for (let prog = 0; prog < 128; ++prog) {
   rows.push({
     prog, name, famIdx, fam,
     model: meta.model, gmUsesModel: false,
-    netCpu, modelCpu,
-    netMem: `${NET_VOICE_KB} KB/v + ${DDSP_FAM_KB} KB`,
+    tableCpu, modelCpu,
     modelMem: memInfo ? `${memInfo.voiceKb} KB/v + ${memInfo.romKb} KB` : '—',
     heldCount: held.length, recDir: meta.rec?.dir ?? null,
-    netWindRms: r1(median(netWind)), modWindRms: r1(median(modWind)),
-    netScoreIdx, modScoreIdx,
+    tableWindRms: r1(median(tableWind)), modWindRms: r1(median(modWind)),
+    tableScoreIdx, modScoreIdx,
   });
   if ((prog + 1) % 16 === 0) console.error(`  audited ${prog + 1}/128 programs (${scoreItems.length} held-out renders queued)...`);
 }
@@ -483,7 +463,7 @@ for (let prog = 0; prog < 128; ++prog) {
 const drumInst = await evalSplInst(env, readFileSync(join(ROOT, 'ui/spl/instruments/gm-drums.spl'), 'utf8'));
 const drumPatch = builtPatch('GM Drum Kit', drumInst);
 const drumKeys = [36, 38, 42, 46, 48, 49, 51, 56]; // kick, snare, hats, tom, crash, ride, cowbell
-drumNetCpu = r2(median(drumKeys.map(k => Math.max(0.01, wasm.renderPatch(drumPatch, k, 100, 0.8, 0.2).pct - idlePct))));
+drumTableCpu = r2(median(drumKeys.map(k => Math.max(0.01, wasm.renderPatch(drumPatch, k, 100, 0.8, 0.2).pct - idlePct))));
 const jazzKit = kits.find(k => k.name === 'Jazz kit, model');
 drumModCpu = jazzKit
   ? r2(median(jazzKit.kit.map(p => Math.max(0.01, wasm.renderPatch(p, 60, 100, 0.8, 0.2).pct - idlePct))))
@@ -493,11 +473,11 @@ drumModCpu = jazzKit
 console.error(`Scoring ${scoreItems.length} held-out renders with s88fit objective...`);
 const fitNotes = fitterScoreBatch(scoreItems);
 for (const row of rows) {
-  row.netFitLoss = row.netScoreIdx.length ? r1(median(row.netScoreIdx.map(i => fitNotes[i].total))) : NaN;
+  row.tableFitLoss = row.tableScoreIdx.length ? r1(median(row.tableScoreIdx.map(i => fitNotes[i].total))) : NaN;
   row.modFitLoss = row.modScoreIdx.length ? r1(median(row.modScoreIdx.map(i => fitNotes[i].total))) : NaN;
 }
 
-writeFileSync(OUT_JSON, JSON.stringify({ sr: SR, idlePct: r2(idlePct), ddspRomKb: DDSP_ROM_KB, drumKit: { netCpu: drumNetCpu, modCpu: drumModCpu }, rows }, null, 2));
+writeFileSync(OUT_JSON, JSON.stringify({ sr: SR, idlePct: r2(idlePct), drumKit: { tableCpu: drumTableCpu, modCpu: drumModCpu }, rows }, null, 2));
 }
 
 // Overlay live routing from the single GM table (ui/os/doc/gm-table.js)
@@ -510,134 +490,8 @@ for (const row of rows) {
   row.gmUsesModel = g.source === 'model';
 }
 
-// ---- 7. Render docs/GM-MODELS.md (tables by family, worst first, + Plan + WASM readiness) -------------------------
-const fmtScore = (fit, rms) => Number.isFinite(fit) ? `${fit} / ${Number.isFinite(rms) ? rms + ' dB' : '—'}` : 'not measured';
-const fmtModel = m => !m ? 'none' : m.preset.startsWith('none') ? `${m.file} (unit only, no preset)` : `${m.file} (\`${m.preset}\`)`;
-const fmtGmUse = r => r.gmSource === 'model' ? `yes (model, ${r.gmTrim >= 0 ? '+' : ''}${r.gmTrim} dB)` : r.gmSource === 'synth' ? `yes (synth: \`${r.gmPreset}\`, ${r.gmTrim >= 0 ? '+' : ''}${r.gmTrim} dB)` : 'no (network)';
-
-const measured = rows.filter(r => Number.isFinite(r.netFitLoss));
-const worstTen = [...measured].sort((a, b) => b.netFitLoss - a.netFitLoss).slice(0, 10);
-const withModel = rows.filter(r => r.model && !r.model.preset.startsWith('none'));
-const bothMeasured = measured.filter(r => Number.isFinite(r.modFitLoss));
-const modelWins = bothMeasured.filter(r => r.modFitLoss < r.netFitLoss);
-const switchedModels = rows.filter(r => r.gmSource === 'model');
-const switchedSynths = rows.filter(r => r.gmSource === 'synth');
-const keptNetwork = rows.filter(r => r.gmSource === 'network');
-const unmeasuredToHear = GM_TABLE.entries.filter(e => e.hearingKind === 'unmeasured-model');
-const refitEntries = GM_TABLE.entries.filter(e => e.refit);
-const playFixEntries = GM_TABLE.entries.filter(e => e.playabilityFix);
-
-const md = [];
-md.push('# General MIDI Models: Audit and Plan', '');
-const tracker = relative(dirname(OUT_MD), join(ROOT, 'docs/INSTRUMENT-COVERAGE.md')).replaceAll('\\', '/');
-md.push(`See the [instrument coverage tracker](${tracker}) for the current InstrumentKit ports and pending work.`, '');
-md.push(`Generated by \`node tools/fit/audit.mjs\`. Measured in the built WebAssembly engine (\`ui/s88engine.wasm\`) in Node at **48 kHz** (idle baseline ${r2(idlePct)}% of real time subtracted).`);
-md.push('');
-md.push('## Summary', '');
-md.push(`- The GM table selects ${switchedModels.length} model-bank presets, ${switchedSynths.length} synth patches and ${keptNetwork.length} Neural-DDSP programs. The network uses ${DDSP_ROM_KB} KB of ROM.`);
-md.push(`- This benchmark has ${withModel.length} model candidates. Models beat the network on ${modelWins.length} of the ${bothMeasured.length} programs measured on held-out notes.`);
-if (bothMeasured.length) {
-  const score = key => r1(median(bothMeasured.map(r => r[key])));
-  const cpu = key => r2(median(bothMeasured.map(r => r[key])));
-  md.push(`- On that shared set, median loss was ${score('netFitLoss')} dB for the network and ${score('modFitLoss')} dB for the models. Median CPU use was ${cpu('netCpu')}% and ${cpu('modCpu')}%, respectively.`);
-}
-md.push(`- The program table flags ${GM_TABLE.entries.filter(e => e.needsHearing).length} programs for listening. Run \`node tools/fit/gm_listen.mjs\` and open \`build/gm-listen/index.html\`.`, '');
-if (unmeasuredToHear.length) {
-  md.push('### Unmeasured acoustic models', '');
-  md.push('| # | Program | Model preset | Reason |', '|---|---|---|---|');
-  for (const e of unmeasuredToHear) md.push(`| ${e.prog} | ${e.name} | \`${e.modelPreset}\` | ${e.reason} |`);
-  md.push('');
-}
-if (refitEntries.length || playFixEntries.length) {
-  md.push('### Models needing a refit or a playability check', '');
-  md.push('| # | Program | Check | Model preset | Reason |', '|---|---|---|---|---|');
-  for (const e of refitEntries) md.push(`| ${e.prog} | ${e.name} | Refit | \`${e.modelPreset}\` | ${e.reason} |`);
-  for (const e of playFixEntries) md.push(`| ${e.prog} | ${e.name} | Playability | \`${e.modelPreset}\` | ${e.reason} |`);
-  md.push('');
-}
-md.push('## Ten Worst Programs (Measured on Held-Out Notes)', '');
-md.push('Sorted by the network\'s held-out fitter loss (worst first). Score format: `fitter loss / wind_measure harmonic RMS dB` (lower is better).', '');
-md.push('| # | Program | Family | Network score | Our model | Model score | Net CPU % | Model CPU % |');
-md.push('|---|---|---|---|---|---|---|---|');
-for (const r of worstTen) {
-  md.push(`| ${r.prog} | ${r.name} | ${r.fam} | ${fmtScore(r.netFitLoss, r.netWindRms)} | ${fmtModel(r.model)} | ${fmtScore(r.modFitLoss, r.modWindRms)} | ${r.netCpu}% | ${r.modelCpu != null ? r.modelCpu + '%' : '—'} |`);
-}
-md.push('');
-md.push('## Audit by Family (Worst First in Each Family)', '');
-md.push('Columns: **Net CPU %** and **Model CPU %** are 1-voice % of real time at 48 kHz in `ui/s88engine.wasm` in Node. **Memory** is `per-voice RAM + per-instrument ROM table` (the network shares 20.5 KB `ddsp-gm.bin` + 11.0 KB per family card = 196.0 KB total). **Quality** is `fitter loss / wind_measure harmonic RMS dB` on held-out notes from `../stellate-ref`, or `not measured`.', '');
-
-for (let fi = 0; fi < 16; ++fi) {
-  const famRows = rows.filter(r => r.famIdx === fi).sort((a, b) => {
-    const am = Number.isFinite(a.netFitLoss), bm = Number.isFinite(b.netFitLoss);
-    if (am && bm) return b.netFitLoss - a.netFitLoss || a.prog - b.prog;
-    if (am !== bm) return am ? -1 : 1;
-    return a.prog - b.prog;
-  });
-  md.push(`### ${fi + 1}. ${FAMILIES[fi]} (Programs ${fi * 8}–${fi * 8 + 7})`, '');
-  md.push('| # | Program | Our model (file, preset) | GM uses it? | Net CPU % | Model CPU % | Memory (net / model) | Net quality | Model quality |');
-  md.push('|---|---|---|---|---|---|---|---|---|');
-  for (const r of famRows) {
-    md.push(`| ${r.prog} | ${r.name} | ${fmtModel(r.model)} | ${fmtGmUse(r)} | ${r.netCpu}% | ${r.modelCpu != null ? r.modelCpu + '%' : '—'} | ${r.netMem} / ${r.modelMem} | ${fmtScore(r.netFitLoss, r.netWindRms)} | ${fmtScore(r.modFitLoss, r.modWindRms)} |`);
-  }
-  md.push('');
-}
-
-md.push('### 17. Channel 10: GM Drum Kit (Notes 35–81, 47 Pieces)', '');
-md.push('| Kit / Piece group | GM path today | Our model (file, preset) | GM uses it? | Net/Kit CPU % | Model CPU % | Memory (GM / model) | Quality |');
-md.push('|---|---|---|---|---|---|---|---|');
-md.push(`| GM Drum Kit (47 zones, notes 35–81) | \`ui/spl/instruments/gm-drums.spl\` (osc.blep + osc.noise + osc.fm) | \`Struck.cpp\` (\`Jazz kit, model\`, \`Room kit, model\`, \`Hand drum kit, model\`, \`World kit, model\`: 18/47 pieces) + \`Drums.cpp\` (\`Init kit\`, \`Boom kit\`) | no | ${drumNetCpu}% | ${drumModCpu != null ? drumModCpu + '%' : '—'} | ~6 KB/v / 18 KB/v + 40 KB (27 skins) | not measured (unpitched percussion; harmonic/pitch objective does not apply — see \`docs/STRUCK.md\` / \`StruckTables.h\` for modal skin fits) |`);
-md.push('');
-md.push('Covered by our own `Struck.cpp` fitted skins (18 of 47 GM notes): Acoustic/Electric Bass Drum (35, 36), Side Stick (37), Acoustic/Electric Snare (38, 40), Floor/Rack Toms (41, 43, 45, 47, 48, 50), Closed/Open Hi-Hat (42, 46), Crash (49, 57), Ride (51, 59), Tambourine (54), Cowbell (56), Hi/Low Bongo (60, 61), Mute/Open/Low Conga (62–64), Cabasa/Maracas/Shaker (69–70 via Shaker), Claves (75), Woodblock (76–77), Triangle (80–81). Missing dedicated fitted skins: Pedal Hi-Hat (44), Chinese/Splash Cymbal (52, 55), Ride Bell (53), Vibraslap (58), Timbales (65–66), Agogo (67–68), Whistle (71–72), Guiro (73–74), Cuica (78–79), Hand Clap (39 — covered by analog `Drums.cpp`).', '');
-
-// ---- Part C: THE PLAN ---------------------------------------------------------------------------------------------
-md.push('## The Plan: What Deserves a Model, in Order, by Family', '');
-md.push('Every program falls into one of three buckets: **(1) Dedicated physical model** (wired directly into GM, sharing core parts across families), **(2) Ordinary synth patch** (VA/FM/wavetable/filter — faster, cleaner, and truer than either a physical model or a DDSP network), or **(3) Stay with the network** (complex one-shot/ambient acoustic textures where physical simulation costs more than it gains).', '');
-md.push('### Priority Order & Shared Parts', '');
-md.push('1. **Wire existing fitted models into the GM path first (biggest immediate quality win, zero new DSP):** Brass (56–61), Reeds (64–71), Pipes (72–75, 77, 79), Piano & Keys (0–2, 4–7), Chromatic Percussion (8–15), Organs (16–23), Acoustic/Clean Guitars & Basses (24–27, 32–34), Bowed Strings & Harp (40–43, 46–48, 110), Choir (52–53), Ethnic plucked/kalimba (104–105, 107–108), Steel Pan & Toms/Woodblock (112, 114–115, 117), and the 18 fitted `Struck.cpp` drum kit pieces. This immediately upgrades **66 melodic programs + 18 drum pieces** using models already built and measured.');
-md.push('2. **Replace Synth Leads, Synth Pads, Synth FX, Synth Bass/Strings/Brass with ordinary synth patches (32 programs):** Programs 38–39, 50–51, 54, 62–63, 80–103, 118. VA PolyBLEP, 6-op FM, wavetable, and SVF/ladder filters sound cleaner and cost < 0.8% of a core per voice — neither a physical model nor a neural network is needed.');
-md.push('3. **Fill the high-value acoustic gaps by sharing existing physical parts (in family order below):**');
-md.push('   - **Plucked string (`Guitar.cpp` + shared bridge/body):** Electric Guitar Muted/Overdriven/Distortion/Harmonics (28–31: palm-mute damping + amp/cab insert + harmonic touch node), Fretless & Slap Bass (35–37: fretless fingerboard loss + thumb-slap nonlinearity), Pizzicato Strings (45: bowed string body driven by pluck exciter), Shamisen (106: sawari buzz bridge shared with Sitar).');
-md.push('   - **Bowed string (`Bowed.cpp` + `Wood.cpp` shared body):** Tremolo Strings (44: bow-stroke reversal player on existing violin/cello), String Ensemble 2 (49: slow-attack 4-voice section sharing one wood body).');
-md.push('   - **Struck bar / membrane / bell (`StruckKeys.cpp` + `Struck.cpp`):** Honky-tonk Piano (3: detuned double-string chorus + tack hammer on `StruckKeys.cpp`), Agogo & Taiko Drum (113, 116: modal bell/membrane skins in `Struck.cpp`), and remaining GM Drum Kit skins (Timbales, Guiro, Vibraslap, Splash/China cymbals, Ride Bell).');
-md.push('   - **Reed & air column (`Reed.cpp` + `Flue.cpp` + `AirJet.h`):** Blown Bottle & Whistle (76, 78: `AirJet` on Helmholtz cavity / narrow tube, shared with Ocarina & Recorder), Bagpipe & Shanai (109, 111: double reed on drone + chanter bores, shared with Oboe).');
-md.push('4. **Keep with the network (or compact noise/sample FX) — 9 programs:** Orchestra Hit (55), Reverse Cymbal (119), Guitar Fret Noise (120), Breath Noise (121), Seashore (122), Telephone Ring (124), Helicopter (125), Applause (126), Gunshot (127). (Bird Tweet 123 can use our existing `Syrinx.cpp` unit once wrapped as a preset.)', '');
-
-md.push('### Family-by-Family Plan, Recordings, and Voice CPU Targets', '');
-md.push('| Family | Decision | Shared part | Recordings we have (`../stellate-ref`) | Missing recordings | Target 1-voice CPU (48 kHz) |');
-md.push('|---|---|---|---|---|---|');
-md.push('| 1. Piano (0–7) | Own models (wire 0–2, 4–7; add Honky-tonk 3; optional FM EP 2) | Struck string (`Piano.cpp`, `StruckKeys.cpp`) + hammer + pickup | Grand (`piano-iowa`, `grand-salamander`, `grand-vcsl-kawai`), Upright (`upright-vcsl-*`, `upright-vsco2-player`), CP-80, Rhodes, Wurlitzer, Harpsichord (5 sets) | Clavinet (multi-dynamic) | <= 2.5% (grand), <= 1.5% (EP/clav/harpsi) |');
-md.push('| 2. Chromatic Perc (8–15) | Own models for all 8 (wire now) | Struck bar / bell (`StruckKeys.cpp`) + plucked zither (`Guitar.cpp`) | Celesta, Glockenspiel, Vibraphone, Marimba, Xylophone, Tubular Bells | Music Box, Hammered Dulcimer | <= 1.5% |');
-md.push('| 3. Organ (16–23) | Own models for all 8 (wire now) | Air-jet pipe (`Organ.cpp`), tonewheel (`Tonewheel.cpp`), free reed (`FreeReed.cpp`) | Pipe Organ (`pipeorgan-vcsl`), Harmonium, Accordion (`accordion-tinysol`, `freepats`), Harmonica (3 sets) | Tonewheel Organ (drawbar/perc/rotary), Bandoneon | <= 2.5% (pipes), <= 1.5% (wheels/reeds) |');
-md.push('| 4. Guitar (24–31) | Own models (wire 24–27; extend `Guitar.cpp` + amp/mute/node for 28–31) | Plucked string (`Guitar.cpp`) + pickup + amp insert | Nylon (`classical-iowa`, `freepats`), Steel (`martin`), Jazz archtop, Clean electric (`fsbs`, `egfxset`, `karoryfer`) | Palm-muted electric, Overdriven/Distorted DI+amp, Natural guitar harmonics | <= 1.5% |');
-md.push('| 5. Bass (32–39) | Own models for 32–37 (wire 32–34; add fretless/slap); ordinary synth patch for 38–39 | Plucked string (`Guitar.cpp`) + VA/FM synth for 38–39 | Upright pizz (`upright-dsmolken`, `meatbass`), Fingered & Picked electric bass | Fretless bass, Slap/Pop bass | <= 1.5% (acoustic/electric), <= 0.6% (synth) |');
-md.push('| 6. Strings (40–47) | Own models for all 8 (wire 40–43, 46–47; add tremolo/pizzicato 44–45) | Bowed string (`Bowed.cpp` + `Wood.cpp`), plucked (`Guitar.cpp`), membrane (`Struck.cpp`) | Violin, Viola, Cello, Contrabass (`*-iowa`, `tinysol`, `vsco2` incl. Pizz & Trem), Harp (`harp-vcsl`), Timpani | Non-vibrato violin/viola/cello pizzicato & tremolo across all 4 sizes | <= 2.5% (bowed), <= 1.5% (harp/timpani) |');
-md.push('| 7. Ensemble (48–55) | Own models for 48–49, 52–53; synth patch for 50–51, 54; keep network for 55 | Shared wood body (`Bowed.cpp`), vocal tract (`Speech.cpp`), VA/FM synth | VocalSet (`voice/vocalset` Aahs/Oohs) | Real string ensemble (non-solo section), choir ensemble (multi-singer Aah/Ooh) | <= 4.0% (4-voice section), <= 2.0% (choir), <= 0.8% (synth) |');
-md.push('| 8. Brass (56–63) | Own models for 56–61 (wire now); ordinary synth patch for 62–63 | Lip valve + flaring bore (`Brass.cpp`) + mute filters | Trumpet, Trombone, French Horn, Tuba (`winds-iowa`) | Muted trumpet (straight/harmon multi-dynamic), Flugelhorn, Brass section | <= 2.0% (solo), <= 4.0% (section), <= 0.8% (synth) |');
-md.push('| 9. Reed (64–71) | Own models for all 8 (wire now) | Single/double reed + conical/cylindrical bore (`Reed.cpp`) | Soprano/Alto/Tenor/Bari Sax, Oboe, Bassoon, Bb/Bass Clarinet | Pitched English Horn (only extended FX in `archive-org/CorAnglais`), anechoic Tenor/Bari Sax | <= 2.0% |');
-md.push('| 10. Pipe (72–79) | Own models for all 8 (wire 72–75, 77, 79; add bottle/whistle 76, 78) | Air jet (`AirJet.h`) + open/stopped/cavity pipe (`Flue.cpp`) | Piccolo, Concert/Alto/Bass Flute, Recorder (4 sizes), Ocarina | Pan Flute, Shakuhachi, Blown Bottle, Whistle | <= 1.5% |');
-md.push('| 11. Synth Lead (80–87) | Ordinary synth patches (all 8) | PolyBLEP VA, 6-op FM, wavetable, SVF/ladder | Not needed (electronic) | None | <= 0.8% |');
-md.push('| 12. Synth Pad (88–95) | Ordinary synth patches (all 8) | VA + chorus, wavetable, granular, formant | Not needed (electronic) | None | <= 1.0% |');
-md.push('| 13. Synth FX (96–103) | Ordinary synth patches (all 8) | FM, wavefolder, granular, resonant filter | Not needed (electronic) | None | <= 1.0% |');
-md.push('| 14. Ethnic (104–111) | Own models for all 8 (wire 104–105, 107–108, 110; add shamisen 106, bagpipe 109, shanai 111) | Plucked string + buzz bridge (`Guitar.cpp`), struck tine (`StruckKeys.cpp`), reed (`Reed.cpp`), bowed (`Bowed.cpp`) | Sitar, Banjo (`ganjo`), Kalimba (`kalimba-freepats`, `vcsl`) | Shamisen, Koto (chromatic pitched), Bagpipe, Shanai | <= 1.8% |');
-md.push('| 15. Percussive (112–119) | Own models for 112–117; synth patch for 118; keep network for 119 | Struck bar/bell (`StruckKeys.cpp`), modal membrane (`Struck.cpp`), drum circuit (`Drums.cpp`) | Crotales, Agogo (`vcsl`), Steel Pan, Woodblock, Toms | Taiko Drum, Reverse Cymbal | <= 1.5% |');
-md.push('| 16. Sound FX (120–127) | Wrap `Syrinx.cpp` for Bird Tweet (123); keep network / procedural noise for 120–122, 124–127 | Bird syrinx (`Syrinx.cpp`), procedural noise/synth | Applause (`archive-org/Red_Library_Crowds_Applause`) | Fret noise, breath, seashore, bird, phone, helicopter, gunshot | <= 1.0% |');
-md.push('| 17. Drum Kit (Ch 10) | Own `Struck.cpp` skins + `Drums.cpp` clap; expand from 18 to 47 pieces | Modal membrane/plate + noise bands (`Struck.cpp`) | `kit-virtuosity`, `drums/vcsl` (30+ perc sets), `cymbals-iowa`, `handpercussion-iowa`, `tabla-zenodo` | Cuica, Pedal Hi-Hat (clean closed/chick), Ride Bell isolated, China/Splash multi-vel | <= 1.2% |');
-md.push('');
-
-// ---- Part D: WebAssembly & Worker Readiness -----------------------------------------------------------------------
-md.push('## WebAssembly & Browser Worker Readiness (`tools/fit/fit.cpp`)', '');
-md.push('### Already done now (native build verified)', '');
-md.push('- **Pure core separated from CLI:** `tools/fit/fit_core.h` and `tools/fit/fit_core.cpp` contain all DSP, PocketFFT spectrum/features, objective scoring, model rendering, in-memory WAV/AIFF decoding (`decodeAudio`), JSON job parsing (`parseJobJson`), and CMA-ES — with **zero** `<fstream>`, `<thread>`, `<mutex>`, `<sys/stat.h>`, `clock_gettime`, `getenv`, `exit`, or `printf`.');
-md.push('- **Steppable ask/tell CMA-ES (`CmaSession`):** `askCheap()` → `tellCheap()` → `tellFull()` separates candidate generation from evaluation so a browser main thread can fan out `(candidate, note)` pairs across Web Workers with `postMessage` without requiring `pthreads` or `SharedArrayBuffer`.');
-md.push('- **Explicit per-worker scratch (`Scratch`):** FFT plans, windows, bin-to-band lookup tables, voice memory, and audio buffers live in a caller-owned `Scratch` object instead of hidden globals.');
-md.push('- **Deterministic evaluation budgets:** `maxEvals` stops search identically across runs with the same seed instead of depending on `steady_clock`.', '');
-md.push('### Remaining changes to build and run `s88fit.wasm` in browser workers', '');
-md.push('1. **Thin Emscripten C API (`tools/fit/fit_wasm.cpp`):** Export `extern "C"` functions for `s88fit_create(jobJson)`, `s88fit_add_ref_audio(noteIdx, bytes, len)` (calling `decodeAudio` + `features`), `s88fit_ask_cheap()`, `s88fit_eval_note(candVals, noteIdx, cheap)`, `s88fit_tell_cheap()`, `s88fit_tell_full()`, `s88fit_result()`, and `s88fit_destroy()`.');
-md.push('2. **Build script (`wasm/build_fit.sh`):** Compile `tools/fit/fit_core.cpp`, `tools/fit/fit_wasm.cpp`, `s88_musl_math`, `s88_pocketfft`, `s88_yyjson`, and the `S88_FIT`-compiled model sources (`Brass.cpp`, `Reed.cpp`, `Flue.cpp`, `FreeReed.cpp`, `Organ.cpp`, `Bowed.cpp`, `Kinds.cpp`, `Model.cpp`, `Json.cpp`) with `-DS88_FIT -O3 -ffp-contract=off -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=worker,web -sALLOW_MEMORY_GROWTH=1` (separate from `ui/s88engine.*`).');
-md.push('3. **Remove `thread_local` from `Fit.h` under `__EMSCRIPTEN__`:** In single-threaded Web Workers, `Fit.h`\'s `thread_local` degrades cleanly if guarded with `#ifdef __EMSCRIPTEN__` -> plain storage (avoids TLS emulation overhead in wasm).');
-md.push('4. **Browser worker coordinator (JS):** Main thread holds one `CmaSession`, sends each dropped recording `ArrayBuffer` once to workers to compute/cache `Feat` (or computes `Feat` in IndexedDB), then dispatches `askCheap()` / `promote` slices to `N` Web Workers (`navigator.hardwareConcurrency - 1`) via `postMessage` and reports progress + live audition WAV/preset back to the UI.');
-md.push('5. **Expose `StruckKeys.cpp`, `Guitar.cpp`, `Piano.cpp`, `Bowed.cpp` kinds in `renderModel()`:** Currently `fit_core.cpp` renders `brass`, `wind`, and `synth`; adding `bowed`, `flue`, `freereed`, `guitar`, `struck`, and `piano` (~20 lines each) lets browser workers fit every acoustic family through the same wasm module.');
-md.push('');
-
+const md = ['# General MIDI measurements', '', 'Median error on held-out notes in dB. A dash means no measurement.', '',
+  '| Program | Preset | Trim (dB) | CPU (%) | Error (dB) |', '| --- | --- | ---: | ---: | ---: |'];
+for (const r of rows) md.push(`| ${r.prog} | ${r.gmPreset} | ${r.gmTrim} | ${r.tableCpu} | ${Number.isFinite(r.tableFitLoss) ? r.tableFitLoss : '—'} |`);
+md.push('', `Drum kit CPU at 48 kHz, ${drumTableCpu}%. See [instrument coverage](../docs/INSTRUMENT-COVERAGE.md).`, '');
 writeFileSync(OUT_MD, md.join('\n'));
-console.error(`Wrote ${OUT_MD} (${md.length} lines) and ${OUT_JSON}`);

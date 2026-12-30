@@ -39,7 +39,7 @@ const OWN = {
   'fm.slotHear.i': 'slot', 'fm.slotSend.i': 'slot', 'fm.slotMove.i': 'slot', 'fm.slotName.i': 'slot', 'fm.slotStore.i': 'slot',
   'lfo.put.lfo': 'settings', 'chip.k': 'operator', 'chip.voice.k': 'operator', 'chip.i': 'step', 'chip.place.i': 'place', 'chip.unplace.i': 'place', 'chip.set.v': 'values', 'chip.wave.w': 'wave',
   // the desk
-  'insert.g': 'bus', 'bus.g': 'bus', 'insert.param.k': 'setting', 'insert.gate.k': 'step', 'insert.fir.k': 'tap',
+  'grid.put.prog': 'program', 'grid.g': 'bus', 'insert.g': 'bus', 'bus.g': 'bus', 'insert.param.k': 'setting', 'insert.gate.k': 'step', 'insert.fir.k': 'tap',
   'insert.program.prog': 'program', 'insert.program.p': 'knobs', 'track.auxOut.k': 'output', 'rack.aux.k': 'output', 'track.send.k': 'send', 'track.sendPre.k': 'send',
   'pad.send.k': 'send', 'pad.sendPre.k': 'send', 'bus.send.k': 'send', 'bus.sendPre.k': 'send', 'insert.toT': 'toTrack', 'cell.toT': 'toTrack',
   'mix.ab.v': 'mix', 'loss.k': 'loop',
@@ -47,6 +47,7 @@ const OWN = {
   // chords
   'chord.kind.q': 'kind', 'chord.add.i': 'after', 'chord.suggest.i': 'after', 'prog.lay.i': 'path', 'prog.library.lib': 'sequence', 'prog.set.i': 'sequence',
   // notes and patterns
+  'chalk.rhythm.k': 'count', 'chalk.rhythm.n': 'steps',
   'transform.p': 'pattern',
   'note.edit.o': 'offset', 'drum.hit.a': 'accent', 'drum.hit.f': 'flam', 'sel.field.k': 'field', 'rhythm.a': 'from', 'rhythm.b': 'to', 'rhythm.n': 'steps',
   'rhythm.feel.f': 'amount', 'lane.play.v': 'mode', 'lane.set.v': 'value', 'lane.line.s0': 'from', 'lane.line.s1': 'to',

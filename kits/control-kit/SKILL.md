@@ -25,7 +25,7 @@ const mixer = definePart({
 });
 const graph = createEngine({ parts: [mixer] });
 const binding = bindControl(graph, 'mixer:mute', {
-  get: slices => slices.mixer.muted,
+  get: slices => slices['mixer'].muted,
   el: globalThis.document?.createElement('button') ?? new EventTarget(),
 });
 binding.set(true);

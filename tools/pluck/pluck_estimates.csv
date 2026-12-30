@@ -1,0 +1,163 @@
+instrument,field,source,total,files,notes,interior,estimate,low,high,MAE_dB,span_dB,issues
+sitar,pluckM,sitar,17,17,17,13,0.034999999999999996,0.01,0.034999999999999996,6.095946720626547,1.7469495974050862,weak sensitivity / boundary
+sitar,pluckM,pooled,17,17,17,13,0.034999999999999996,0.01,0.034999999999999996,6.095946720626547,1.7469495974050862,weak sensitivity / boundary / need independent sessions / sitar failed
+sitar,steep,sitar,17,17,17,13,0.875,0.875,3.0625,7.18370304625983,0.20214140708487172,weak sensitivity / wide interval
+sitar,steep,pooled,17,17,17,13,0.875,0.875,3.0625,7.18370304625983,0.20214140708487172,weak sensitivity / wide interval / need independent sessions / sitar failed
+sitar,wide,sitar,17,17,17,11,-0.8333333333333334,-1.5,2.1666666666666665,7.2707119639072495,0.14779061976408414,weak sensitivity / boundary / wide interval
+sitar,wide,pooled,17,17,17,11,-0.8333333333333334,-1.5,2.1666666666666665,7.2707119639072495,0.14779061976408414,weak sensitivity / boundary / wide interval / need independent sessions / sitar failed
+sitar,blur,sitar,17,17,17,12,0.049999999999999996,0.0,0.5499999999999999,7.093500338971757,0.29158482523172147,weak sensitivity / boundary / wide interval
+sitar,blur,pooled,17,17,17,12,0.049999999999999996,0.0,0.5499999999999999,7.093500338971757,0.29158482523172147,weak sensitivity / boundary / wide interval / need independent sessions / sitar failed
+sitar,follow,sitar,17,17,17,12,-1.0,-1.0,-0.5,6.492205897430313,1.3049642417827743,weak sensitivity / boundary
+sitar,follow,pooled,17,17,17,12,-1.0,-1.0,-0.5,6.492205897430313,1.3049642417827743,weak sensitivity / boundary / need independent sessions / sitar failed
+sitar,hG,sitar,17,17,17,10,0.6666666666666666,0.6666666666666666,1.0,7.189930824647288,0.10366611246539925,weak sensitivity / boundary
+sitar,hG,pooled,17,17,17,10,0.6666666666666666,0.6666666666666666,1.0,7.189930824647288,0.10366611246539925,weak sensitivity / boundary / need independent sessions / sitar failed
+sitar,symp,sitar,17,17,17,3,1.0,0.0,3.0,7.3021733085432174,0.06799141176285595,weak sensitivity / boundary / wide interval / few interior files
+sitar,symp,pooled,17,17,17,3,1.0,0.0,3.0,7.3021733085432174,0.06799141176285595,weak sensitivity / boundary / wide interval / need independent sessions / sitar failed
+sitar,under,sitar,17,17,17,9,18.0,18.0,18.0,7.303459689753243,0.00039159951535161497,weak sensitivity / boundary
+sitar,under,pooled,17,17,17,9,18.0,18.0,18.0,7.303459689753243,0.00039159951535161497,weak sensitivity / boundary / need independent sessions / sitar failed
+sitar,fc[0],sitar,17,17,17,13,509.71327345413687,509.71327345413687,14730.630117611276,7.299332444524275,0.00499993250095887,weak sensitivity / wide interval
+sitar,fc[0],pooled,17,17,17,13,509.71327345413687,509.71327345413687,14730.630117611276,7.299332444524275,0.00499993250095887,weak sensitivity / wide interval / need independent sessions / sitar failed
+sitar,fc[1],sitar,17,17,17,16,5885.661912765425,1275.709989560352,14730.630117611276,7.244494440682992,3.441258020450892,weak sensitivity / wide interval
+sitar,fc[1],pooled,17,17,17,16,5885.661912765425,1275.709989560352,14730.630117611276,7.244494440682992,3.441258020450892,weak sensitivity / wide interval / need independent sessions / sitar failed
+sitar,fc[2],sitar,17,17,17,0,150.0,150.0,150.0,7.303709192481017,0.0,weak sensitivity / boundary / few interior files
+sitar,fc[2],pooled,17,17,17,0,150.0,150.0,150.0,7.303709192481017,0.0,weak sensitivity / boundary / need independent sessions / sitar failed
+sitar,fretLoss[0],sitar,17,17,17,3,6.0,0.0,6.0,7.127466296484522,0.2524737081500499,weak sensitivity / boundary / wide interval / few interior files
+sitar,fretLoss[0],pooled,17,17,17,3,6.0,0.0,6.0,7.127466296484522,0.2524737081500499,weak sensitivity / boundary / wide interval / need independent sessions / sitar failed
+sitar,fretLoss[1],sitar,17,17,17,4,2.0,0.0,3.0,6.8646953736663185,1.6734894804119858,weak sensitivity / boundary / wide interval / few interior files
+sitar,fretLoss[1],pooled,17,17,17,4,2.0,0.0,3.0,6.8646953736663185,1.6734894804119858,weak sensitivity / boundary / wide interval / need independent sessions / sitar failed
+sitar,buzz[0],sitar,17,17,17,11,12.0,0.14763939654447167,12.0,6.396463084482043,2.552489602481101,weak sensitivity / boundary / wide interval
+sitar,buzz[0],pooled,17,17,17,11,12.0,0.14763939654447167,12.0,6.396463084482043,2.552489602481101,weak sensitivity / boundary / wide interval / need independent sessions / sitar failed
+sitar,buzz[2],sitar,17,17,17,12,0.01,0.01,0.9905453556640841,6.371842175565172,2.476960697840779,weak sensitivity / boundary / wide interval
+sitar,buzz[2],pooled,17,17,17,12,0.01,0.01,0.9905453556640841,6.371842175565172,2.476960697840779,weak sensitivity / boundary / wide interval / need independent sessions / sitar failed
+sitar,buzz[3],sitar,17,15,15,12,0.029449089617215735,0.029449089617215735,0.07830948624000185,6.3371936114003375,2.544130049595058,
+sitar,buzz[3],pooled,17,15,15,12,0.029449089617215735,0.029449089617215735,0.07830948624000185,6.3371936114003375,2.544130049595058,need independent sessions
+sitar,buzz[4],sitar,17,17,17,11,0.27384196342643613,0.001,0.6493816315762113,7.148338827202909,0.23311250171616127,weak sensitivity / boundary / wide interval
+sitar,buzz[4],pooled,17,17,17,11,0.27384196342643613,0.001,0.6493816315762113,7.148338827202909,0.23311250171616127,weak sensitivity / boundary / wide interval / need independent sessions / sitar failed
+sitar,buzz[5],sitar,17,17,17,11,0.1790894165154248,0.02,0.24494897427831788,7.176531494349978,1.4441668754672614,weak sensitivity / boundary / wide interval
+sitar,buzz[5],pooled,17,17,17,11,0.1790894165154248,0.02,0.24494897427831788,7.176531494349978,1.4441668754672614,weak sensitivity / boundary / wide interval / need independent sessions / sitar failed
+muted,pluckM,guitar-techs,1,1,28,1,0.10999999999999999,0.10999999999999999,0.10999999999999999,6.382964889427442,0.6076172009895284,weak sensitivity / small pool
+muted,pluckM,pooled,1,1,28,1,0.10999999999999999,0.10999999999999999,0.10999999999999999,6.382964889427442,0.6076172009895284,weak sensitivity / need independent sessions / guitar-techs failed
+muted,steep,guitar-techs,1,1,24,0,4.0,4.0,4.0,6.632011583208151,3.9970050957201257,weak sensitivity / boundary / small pool / few interior files
+muted,steep,pooled,1,1,24,0,4.0,4.0,4.0,6.632011583208151,3.9970050957201257,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+muted,wide,guitar-techs,1,1,28,0,-1.5,-1.5,-1.5,5.837605100207305,1.5933595576817448,weak sensitivity / boundary / small pool / few interior files
+muted,wide,pooled,1,1,28,0,-1.5,-1.5,-1.5,5.837605100207305,1.5933595576817448,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+muted,blur,guitar-techs,1,1,28,0,0.0,0.0,0.0,6.464914163892883,0.07816541405726518,weak sensitivity / boundary / small pool / few interior files
+muted,blur,pooled,1,1,28,0,0.0,0.0,0.0,6.464914163892883,0.07816541405726518,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+muted,follow,guitar-techs,1,1,28,1,0.0,0.0,0.0,6.507968486257286,0.2137392155598672,weak sensitivity / small pool
+muted,follow,pooled,1,1,28,1,0.0,0.0,0.0,6.507968486257286,0.2137392155598672,weak sensitivity / need independent sessions / guitar-techs failed
+muted,hG,guitar-techs,1,1,28,1,0.25,0.25,0.25,5.7132362346336425,1.3588108012037052,small pool
+muted,hG,pooled,1,1,28,1,0.25,0.25,0.25,5.7132362346336425,1.3588108012037052,need independent sessions / guitar-techs failed
+muted,symp,guitar-techs,1,1,28,0,3.0,3.0,3.0,5.973894468200393,0.556455603862064,weak sensitivity / boundary / small pool / few interior files
+muted,symp,pooled,1,1,28,0,3.0,3.0,3.0,5.973894468200393,0.556455603862064,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+muted,pickupM,guitar-techs,1,1,28,1,0.17,0.17,0.17,6.310129230943902,1.2489823812119774,small pool
+muted,pickupM,pooled,1,1,28,1,0.17,0.17,0.17,6.310129230943902,1.2489823812119774,need independent sessions / guitar-techs failed
+muted,fc[0],guitar-techs,1,1,27,0,150.0,150.0,150.0,6.759971522779891,0.0,weak sensitivity / boundary / small pool / few interior files
+muted,fc[0],pooled,1,1,27,0,150.0,150.0,150.0,6.759971522779891,0.0,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+muted,fc[1],guitar-techs,1,1,28,0,20000.0,20000.0,20000.0,6.272412498140729,0.34291830732154516,weak sensitivity / boundary / small pool / few interior files
+muted,fc[1],pooled,1,1,28,0,20000.0,20000.0,20000.0,6.272412498140729,0.34291830732154516,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+muted,fc[2],guitar-techs,1,1,25,0,150.0,150.0,150.0,6.628480577123571,4.007440825610083,weak sensitivity / boundary / small pool / few interior files
+muted,fc[2],pooled,1,1,25,0,150.0,150.0,150.0,6.628480577123571,4.007440825610083,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+muted,fretLoss[0],guitar-techs,1,1,28,0,6.0,6.0,6.0,6.498437540793304,0.0280349391766892,weak sensitivity / boundary / small pool / few interior files
+muted,fretLoss[0],pooled,1,1,28,0,6.0,6.0,6.0,6.498437540793304,0.0280349391766892,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+muted,fretLoss[1],guitar-techs,1,1,28,0,6.0,6.0,6.0,5.920835757591336,0.6796974682806445,weak sensitivity / boundary / small pool / few interior files
+muted,fretLoss[1],pooled,1,1,28,0,6.0,6.0,6.0,5.920835757591336,0.6796974682806445,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+harmonics,pluckM,guitar-techs,1,1,16,1,0.185,0.185,0.185,9.146206765445012,2.2346347904366564,weak sensitivity / small pool
+harmonics,pluckM,pooled,1,1,16,1,0.185,0.185,0.185,9.146206765445012,2.2346347904366564,weak sensitivity / need independent sessions / guitar-techs failed
+harmonics,steep,guitar-techs,1,1,16,0,4.0,4.0,4.0,9.764797355387667,0.6990996346606586,weak sensitivity / boundary / small pool / few interior files
+harmonics,steep,pooled,1,1,16,0,4.0,4.0,4.0,9.764797355387667,0.6990996346606586,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+harmonics,wide,guitar-techs,1,1,16,0,-1.5,-1.5,-1.5,10.112125833067239,0.29226292414073285,weak sensitivity / boundary / small pool / few interior files
+harmonics,wide,pooled,1,1,16,0,-1.5,-1.5,-1.5,10.112125833067239,0.29226292414073285,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+harmonics,blur,guitar-techs,1,1,16,0,0.0,0.0,0.0,10.24266705386754,0.1625834038665488,weak sensitivity / boundary / small pool / few interior files
+harmonics,blur,pooled,1,1,16,0,0.0,0.0,0.0,10.24266705386754,0.1625834038665488,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+harmonics,follow,guitar-techs,1,1,16,1,-0.75,-0.75,-0.75,10.080346466887354,1.1151285249487781,weak sensitivity / small pool
+harmonics,follow,pooled,1,1,16,1,-0.75,-0.75,-0.75,10.080346466887354,1.1151285249487781,weak sensitivity / need independent sessions / guitar-techs failed
+harmonics,hG,guitar-techs,1,1,16,1,0.3333333333333333,0.3333333333333333,0.3333333333333333,9.99671405293938,0.4746629688912982,weak sensitivity / small pool
+harmonics,hG,pooled,1,1,16,1,0.3333333333333333,0.3333333333333333,0.3333333333333333,9.99671405293938,0.4746629688912982,weak sensitivity / need independent sessions / guitar-techs failed
+harmonics,symp,guitar-techs,1,1,16,0,3.0,3.0,3.0,10.308986463055007,0.10100794704439586,weak sensitivity / boundary / small pool / few interior files
+harmonics,symp,pooled,1,1,16,0,3.0,3.0,3.0,10.308986463055007,0.10100794704439586,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+harmonics,under,guitar-techs,1,1,16,0,0.0,0.0,0.0,10.389128525487287,1.0517627352157888e-05,weak sensitivity / boundary / small pool / few interior files
+harmonics,under,pooled,1,1,16,0,0.0,0.0,0.0,10.389128525487287,1.0517627352157888e-05,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+harmonics,fc[0],guitar-techs,1,1,16,0,150.0,150.0,150.0,9.863845894692819,0.6160250287294691,weak sensitivity / boundary / small pool / few interior files
+harmonics,fc[0],pooled,1,1,16,0,150.0,150.0,150.0,9.863845894692819,0.6160250287294691,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+harmonics,fc[1],guitar-techs,1,1,16,0,150.0,150.0,150.0,9.737292045710305,0.6570138607466038,weak sensitivity / boundary / small pool / few interior files
+harmonics,fc[1],pooled,1,1,16,0,150.0,150.0,150.0,9.737292045710305,0.6570138607466038,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+harmonics,fc[2],guitar-techs,1,1,16,0,150.0,150.0,150.0,9.202371646887514,1.1887114257106308,weak sensitivity / boundary / small pool / few interior files
+harmonics,fc[2],pooled,1,1,16,0,150.0,150.0,150.0,9.202371646887514,1.1887114257106308,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+harmonics,fretLoss[0],guitar-techs,1,1,16,0,6.0,6.0,6.0,10.361986076490833,0.027142448996453794,weak sensitivity / boundary / small pool / few interior files
+harmonics,fretLoss[0],pooled,1,1,16,0,6.0,6.0,6.0,10.361986076490833,0.027142448996453794,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+harmonics,fretLoss[1],guitar-techs,1,1,16,0,6.0,6.0,6.0,8.828633746499017,1.5604947789882697,weak sensitivity / boundary / small pool / few interior files
+harmonics,fretLoss[1],pooled,1,1,16,0,6.0,6.0,6.0,8.828633746499017,1.5604947789882697,weak sensitivity / boundary / need independent sessions / guitar-techs failed
+fretless,pluckM,ergo,96,96,96,46,0.01,0.01,0.01,6.597596584374808,2.1155487015913303,weak sensitivity / boundary
+fretless,pluckM,pooled,96,96,96,46,0.01,0.01,0.01,6.597596584374808,2.1155487015913303,weak sensitivity / boundary / need independent sessions / ergo failed
+fretless,steep,ergo,96,96,96,57,1.1875,0.875,1.8125,6.92418607850201,4.844015556399259,
+fretless,steep,pooled,96,96,96,57,1.1875,0.875,1.8125,6.92418607850201,4.844015556399259,need independent sessions
+fretless,wide,ergo,96,96,96,44,-0.5,-1.1666666666666667,0.16666666666666652,6.505443760632265,1.969670150217321,weak sensitivity
+fretless,wide,pooled,96,96,96,44,-0.5,-1.1666666666666667,0.16666666666666652,6.505443760632265,1.969670150217321,weak sensitivity / need independent sessions / ergo failed
+fretless,blur,ergo,96,96,96,16,0.6,0.6,0.6,7.604311995997901,1.15168919160016,weak sensitivity / boundary / few interior files
+fretless,blur,pooled,96,96,96,16,0.6,0.6,0.6,7.604311995997901,1.15168919160016,weak sensitivity / boundary / need independent sessions / ergo failed
+fretless,follow,ergo,96,96,96,71,-0.25,-0.5,-0.25,6.312337874914899,1.8394477267695137,weak sensitivity
+fretless,follow,pooled,96,96,96,71,-0.25,-0.5,-0.25,6.312337874914899,1.8394477267695137,weak sensitivity / need independent sessions / ergo failed
+fretless,hG,ergo,96,96,96,5,0.0,0.0,0.0,7.692002281045053,0.1701649099049911,weak sensitivity / boundary / few interior files
+fretless,hG,pooled,96,96,96,5,0.0,0.0,0.0,7.692002281045053,0.1701649099049911,weak sensitivity / boundary / need independent sessions / ergo failed
+fretless,symp,ergo,96,96,96,5,0.0,0.0,0.0,7.700064281197233,0.05877612832186507,weak sensitivity / boundary / few interior files
+fretless,symp,pooled,96,96,96,5,0.0,0.0,0.0,7.700064281197233,0.05877612832186507,weak sensitivity / boundary / need independent sessions / ergo failed
+fretless,pickupM,ergo,96,96,96,29,0.01,0.01,0.03,6.983420349097699,6.041445896348497,weak sensitivity / boundary
+fretless,pickupM,pooled,96,96,96,29,0.01,0.01,0.03,6.983420349097699,6.041445896348497,weak sensitivity / boundary / need independent sessions / ergo failed
+fretless,fc[0],ergo,96,96,96,35,150.0,150.0,692.0454446069442,7.656265112085408,1.207806727176803,weak sensitivity / boundary
+fretless,fc[0],pooled,96,96,96,35,150.0,150.0,692.0454446069442,7.656265112085408,1.207806727176803,weak sensitivity / boundary / need independent sessions / ergo failed
+fretless,fc[1],ergo,96,96,96,37,939.6005996777641,692.0454446069442,1732.0508075688776,7.417558321817173,0.6945248140774263,weak sensitivity
+fretless,fc[1],pooled,96,96,96,37,939.6005996777641,692.0454446069442,1732.0508075688776,7.417558321817173,0.6945248140774263,weak sensitivity / need independent sessions / ergo failed
+fretless,fc[2],ergo,96,96,96,8,20000.0,1275.709989560352,20000.0,6.849931647602535,1.3906954477450135,weak sensitivity / boundary / wide interval / few interior files
+fretless,fc[2],pooled,96,96,96,8,20000.0,1275.709989560352,20000.0,6.849931647602535,1.3906954477450135,weak sensitivity / boundary / wide interval / need independent sessions / ergo failed
+fretless,fretLoss[0],ergo,96,96,96,11,6.0,0.0,6.0,7.7014497262395025,0.004170851473794812,weak sensitivity / boundary / wide interval / few interior files
+fretless,fretLoss[0],pooled,96,96,96,11,6.0,0.0,6.0,7.7014497262395025,0.004170851473794812,weak sensitivity / boundary / wide interval / need independent sessions / ergo failed
+fretless,fretLoss[1],ergo,96,96,96,6,0.0,0.0,0.0,7.7035296332147425,0.32633471666295044,weak sensitivity / boundary / few interior files
+fretless,fretLoss[1],pooled,96,96,96,6,0.0,0.0,0.0,7.7035296332147425,0.32633471666295044,weak sensitivity / boundary / need independent sessions / ergo failed
+pipa,pluckM,pipaset,37,37,37,37,0.235,0.08499999999999999,0.25999999999999995,9.589982211974155,4.15691596896359,weak sensitivity / wide interval
+pipa,pluckM,pooled,37,37,37,37,0.235,0.08499999999999999,0.25999999999999995,9.589982211974155,4.15691596896359,weak sensitivity / wide interval / need independent sessions / pipaset failed
+pipa,steep,pipaset,37,37,37,0,4.0,4.0,4.0,9.250110635511106,1.44851353255428,weak sensitivity / boundary / few interior files
+pipa,steep,pooled,37,37,37,0,4.0,4.0,4.0,9.250110635511106,1.44851353255428,weak sensitivity / boundary / need independent sessions / pipaset failed
+pipa,wide,pipaset,37,37,37,0,-1.5,-1.5,-1.5,9.736180968561037,0.7665518173753991,weak sensitivity / boundary / few interior files
+pipa,wide,pooled,37,37,37,0,-1.5,-1.5,-1.5,9.736180968561037,0.7665518173753991,weak sensitivity / boundary / need independent sessions / pipaset failed
+pipa,blur,pipaset,37,37,37,21,0.19999999999999998,0.15,0.3,10.106702057071727,0.25624066394405354,weak sensitivity
+pipa,blur,pooled,37,37,37,21,0.19999999999999998,0.15,0.3,10.106702057071727,0.25624066394405354,weak sensitivity / need independent sessions / pipaset failed
+pipa,follow,pipaset,37,37,37,27,-0.5,-0.75,1.0,10.04796263257569,1.2127054249183065,weak sensitivity / wide interval
+pipa,follow,pooled,37,37,37,27,-0.5,-0.75,1.0,10.04796263257569,1.2127054249183065,weak sensitivity / wide interval / need independent sessions / pipaset failed
+pipa,hG,pipaset,37,37,37,1,0.0,0.0,0.0,9.42007736485994,1.7293150141151017,weak sensitivity / boundary / few interior files
+pipa,hG,pooled,37,37,37,1,0.0,0.0,0.0,9.42007736485994,1.7293150141151017,weak sensitivity / boundary / need independent sessions / pipaset failed
+pipa,symp,pipaset,37,37,37,3,2.75,0.0,3.0,10.170245515934573,0.03448601127304762,weak sensitivity / boundary / wide interval / few interior files
+pipa,symp,pooled,37,37,37,3,2.75,0.0,3.0,10.170245515934573,0.03448601127304762,weak sensitivity / boundary / wide interval / need independent sessions / pipaset failed
+pipa,under,pipaset,37,37,37,18,0.0,0.0,1.5,10.199316097058954,7.432689328012998e-06,weak sensitivity / boundary
+pipa,under,pooled,37,37,37,18,0.0,0.0,1.5,10.199316097058954,7.432689328012998e-06,weak sensitivity / boundary / need independent sessions / pipaset failed
+pipa,fc[0],pipaset,37,37,37,0,150.0,150.0,150.0,10.199316097058954,0.0,weak sensitivity / boundary / few interior files
+pipa,fc[0],pooled,37,37,37,0,150.0,150.0,150.0,10.199316097058954,0.0,weak sensitivity / boundary / need independent sessions / pipaset failed
+pipa,fc[1],pipaset,37,37,37,26,692.0454446069442,509.71327345413687,692.0454446069442,6.8074994161743225,3.8842526942620355,
+pipa,fc[1],pooled,37,37,37,26,692.0454446069442,509.71327345413687,692.0454446069442,6.8074994161743225,3.8842526942620355,need independent sessions
+pipa,fc[2],pipaset,37,37,37,0,150.0,150.0,150.0,9.65750956847776,0.5738969582317566,weak sensitivity / boundary / few interior files
+pipa,fc[2],pooled,37,37,37,0,150.0,150.0,150.0,9.65750956847776,0.5738969582317566,weak sensitivity / boundary / need independent sessions / pipaset failed
+pipa,fretLoss[0],pipaset,37,37,37,6,0.0,0.0,0.0,10.054271779617718,0.9548094725955742,weak sensitivity / boundary / few interior files
+pipa,fretLoss[0],pooled,37,37,37,6,0.0,0.0,0.0,10.054271779617718,0.9548094725955742,weak sensitivity / boundary / need independent sessions / pipaset failed
+pipa,fretLoss[1],pipaset,37,37,37,21,4.5,2.5,6.0,7.487222985387163,6.065241946607207,weak sensitivity / boundary / wide interval
+pipa,fretLoss[1],pooled,37,37,37,21,4.5,2.5,6.0,7.487222985387163,6.065241946607207,weak sensitivity / boundary / wide interval / need independent sessions / pipaset failed
+dulcimer,pluckM,dulcimer-fs,6,6,6,4,0.034999999999999996,0.01,0.034999999999999996,10.593728634501227,4.8454317795165345,weak sensitivity / boundary / small pool
+dulcimer,pluckM,pooled,6,6,6,4,0.034999999999999996,0.01,0.034999999999999996,10.593728634501227,4.8454317795165345,weak sensitivity / boundary / need independent sessions / dulcimer-fs failed
+dulcimer,steep,dulcimer-fs,6,6,6,0,0.25,0.25,0.25,9.535231140614211,10.389618390544285,weak sensitivity / boundary / small pool / few interior files
+dulcimer,steep,pooled,6,6,6,0,0.25,0.25,0.25,9.535231140614211,10.389618390544285,weak sensitivity / boundary / need independent sessions / dulcimer-fs failed
+dulcimer,wide,dulcimer-fs,6,6,6,0,2.5,2.5,2.5,9.463853276662732,2.6821085374642433,weak sensitivity / boundary / small pool / few interior files
+dulcimer,wide,pooled,6,6,6,0,2.5,2.5,2.5,9.463853276662732,2.6821085374642433,weak sensitivity / boundary / need independent sessions / dulcimer-fs failed
+dulcimer,blur,dulcimer-fs,6,6,6,4,0.15,0.09999999999999999,0.19999999999999998,10.136611114425389,0.8581946355103831,weak sensitivity / small pool
+dulcimer,blur,pooled,6,6,6,4,0.15,0.09999999999999999,0.19999999999999998,10.136611114425389,0.8581946355103831,weak sensitivity / need independent sessions / dulcimer-fs failed
+dulcimer,follow,dulcimer-fs,6,6,6,1,-1.0,-1.0,1.5,10.254932196558702,0.7561114025615243,weak sensitivity / boundary / wide interval / small pool / few interior files
+dulcimer,follow,pooled,6,6,6,1,-1.0,-1.0,1.5,10.254932196558702,0.7561114025615243,weak sensitivity / boundary / wide interval / need independent sessions / dulcimer-fs failed
+dulcimer,hG,dulcimer-fs,6,6,6,0,1.0,1.0,1.0,10.721680614026582,0.04464883105098316,weak sensitivity / boundary / small pool / few interior files
+dulcimer,hG,pooled,6,6,6,0,1.0,1.0,1.0,10.721680614026582,0.04464883105098316,weak sensitivity / boundary / need independent sessions / dulcimer-fs failed
+dulcimer,symp,dulcimer-fs,6,6,6,2,0.5,0.0,3.0,10.759857115883998,0.1554374851159004,weak sensitivity / boundary / wide interval / small pool
+dulcimer,symp,pooled,6,6,6,2,0.5,0.0,3.0,10.759857115883998,0.1554374851159004,weak sensitivity / boundary / wide interval / need independent sessions / dulcimer-fs failed
+dulcimer,under,dulcimer-fs,6,6,6,0,18.0,0.0,18.0,10.759657985873838,0.0003466984492899172,weak sensitivity / boundary / wide interval / small pool / few interior files
+dulcimer,under,pooled,6,6,6,0,18.0,0.0,18.0,10.759657985873838,0.0003466984492899172,weak sensitivity / boundary / wide interval / need independent sessions / dulcimer-fs failed
+dulcimer,fc[0],dulcimer-fs,6,6,6,0,150.0,150.0,150.0,10.759876781937331,0.0,weak sensitivity / boundary / small pool / few interior files
+dulcimer,fc[0],pooled,6,6,6,0,150.0,150.0,150.0,10.759876781937331,0.0,weak sensitivity / boundary / need independent sessions / dulcimer-fs failed
+dulcimer,fc[1],dulcimer-fs,6,6,6,1,20000.0,14730.630117611276,20000.0,9.197685672759855,6.729900171834569,weak sensitivity / boundary / small pool / few interior files
+dulcimer,fc[1],pooled,6,6,6,1,20000.0,14730.630117611276,20000.0,9.197685672759855,6.729900171834569,weak sensitivity / boundary / need independent sessions / dulcimer-fs failed
+dulcimer,fc[2],dulcimer-fs,6,6,6,0,20000.0,20000.0,20000.0,10.32034499752116,1.0953443651905594,weak sensitivity / boundary / small pool / few interior files
+dulcimer,fc[2],pooled,6,6,6,0,20000.0,20000.0,20000.0,10.32034499752116,1.0953443651905594,weak sensitivity / boundary / need independent sessions / dulcimer-fs failed

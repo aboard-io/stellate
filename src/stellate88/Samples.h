@@ -24,7 +24,7 @@ struct Sample {
     std::string card;      // a ROM card's (section 41): its own memory, not the 16 MB ROM's
     int stored = 2;        // bytes a frame where it is kept: 2, or 1 on a card of companded samples (THE GM CARD, 58)
     bool user = false;
-    std::shared_ptr<const Frames> data;
+    std::shared_ptr<const Frames> data, right;
     std::vector<int> slices; // empty until chopped
     int groupIndex = -1;
     // (Pieces.h) where its frames are in their file's data, in bytes, when they were left there: they come when a song uses the
@@ -91,7 +91,7 @@ struct Bank {
     static constexpr double maxRate = 48000;
     static double sourceRate(double rate) { return rate >= 1000 && rate <= 768000 ? rate : 32000; } // (nonsense: as the library's)
     static double storedRate(double rate) { return sourceRate(rate) > maxRate ? maxRate : sourceRate(rate); }
-    int addSample(const float* data, size_t n, double rate, const std::string& name, size_t maxLen = 0);
+    int addSample(const float* data, size_t n, double rate, const std::string& name, size_t maxLen = 0, const float* right = nullptr);
     static std::string labelFor(const std::string& base, int n); // "TAPE 3", up to 14 characters
 };
 

@@ -1,0 +1,2 @@
+instrument,trial,strokes,cents,rms_dB,worst_H1_12_dB,rise_ms,worst_key,velocity,status,bit_identical,peak_before,peak_after
+english-horn,repeats,450,0.0,0.0,0.0,0.0,52,48,pass,True,0.3432621955871582,0.3432621955871582

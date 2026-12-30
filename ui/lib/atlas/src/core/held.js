@@ -4,7 +4,7 @@
 import * as A from '../../math.js';
 import { padOf, stepUnder } from './label.js';
 
-/** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
+/** @typedef {import('../../index.js').Rect} Rect */
 
 /** How much of the top of a thing is its heading's. roof: what the layout keeps free. bar: what the heading takes.
  * step: the size of its words. tiny: it is too small to be opened
@@ -54,26 +54,27 @@ const roomFor = (high, U) => A.clamp(Math.floor(high * 0.2 / (20 * U)), 2, 5);
 
 /** How many are held over the middle of the window. Count from the layout at the middle, before placing any held rows. Using
  * the previous frame here made the same view give two answers.
- * @param {any} space @param {any} h the first chunk @param {Rect} s where it is @param {{ w: number, h: number }} win
+ * @param {import('../../math.js').Trees} space @param {import('../../math.js').Tree | null} h the first chunk @param {Rect} s where it is @param {{ w: number, h: number }} win
  * @param {number} top @param {number} U */
 function heldDepth(space, h, s, win, top, U) {
   let i = 0, depth = 0, n = 0;
-  for (;;) {
-    const owner = { h, i };
-    if (i && h.c.more[i] & 1) {
-      h = space.peek(h.c.ids[i]);
+  while (h) {
+    /** @type {import('../../math.js').NodeRef} */ const owner = { h, i };
+    if (i && /** @type {number} */ (h.c.more[i]) & 1) {
+      h = space.peek(/** @type {string} */ (h.c.ids[i]));
       i = 0;
     }
-    if (!h || !h.kids[i].length) break;
-    const f = A.inner(h, i, s, depth, U, owner);
-    if (f.join) { i = h.kids[i][0]; continue; }
+    /** @type {import('../../math.js').Tree | null} */ const at = h, kids = at?.kids[i], first = kids?.[0];
+    if (!at || !kids || first === undefined) break;
+    const f = A.inner(at, i, s, depth, U, owner);
+    if (f.join) { i = first; continue; }
     const x = win.w / 2, y = top + depth * 20 * U;
-    const k = h.kids[i].find((/** @type {number} */ q) => {
-      const b = A.child(f, h, q);
+    const k = kids.find(q => {
+      const b = A.child(f, at, q);
       return b.x <= x && x < b.x + b.w && b.y <= y && y < b.y + b.h;
     });
     if (k == null) break;
-    s = A.child(f, h, k);
+    s = A.child(f, at, k);
     if (A.head(s) < 12.5 * U) break;
     n += A.clamp((y - s.y) / (20 * U), 0, 1);
     ++depth;

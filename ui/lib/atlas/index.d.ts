@@ -22,6 +22,7 @@ export * as dataView from './data-view.js';
 export * as sheetView from './sheet-view.js';
 export * as links from './links.js';
 export * as ties from './ties.js';
+export * as find from './find.js';
 export * as scope from './scope.js';
 export * as sourceHttp from './source-http.js';
 export * as textView from './text-view.js';
@@ -38,6 +39,10 @@ export * as time from './time.js';
 export * as when from './when.js';
 export * as library from './src/index.js';
 export * as core from './src/core.js';
+
+import type { Json } from '../../../types/data.js';
+import type { Head } from '../../../types/plugin.js';
+import type { Sheet } from './sheet.js';
 
 /** A rectangle in its chunk's unit space: 0..1 across the chunk's own width AND 0..1 down its own height. */
 export type UnitRect = [x: number, y: number, w: number, h: number];
@@ -77,6 +82,16 @@ export interface Chunk {
   layers?: Record<string, number[]>;
   /** when each was, from and to, for a space of things in time: 2 numbers a node, in years, 0 being 1 BC, and null for what has no time */
   when?: Array<number | null>;
+  /** how many things are in each, where that is not its size. It is said beside its name */
+  much?: number[];
+  /** index into `likes`: what sort of thing each is */
+  like?: number[];
+  likes?: string[];
+  /** where its boxes are means something: none is moved or gathered. heads: the names of its rows and columns, held at the edge */
+  keeps?: boolean;
+  heads?: readonly Head[];
+  /** node 0 is higher than the window, and one goes down it as down a page */
+  tall?: boolean;
 }
 
 /** What a space says of itself, in `about` of /atlas/manifest.json. A page shows the credit wherever it shows the space */
@@ -109,9 +124,9 @@ export interface Content {
   /** single values, like things or a list, to be set in the room there is: reading.js */
   form?: { record: Array<[string, string, string]> } | { table: { names: string[]; right: boolean[]; rows: string[][] } } | { list: string[]; right?: boolean };
   /** what the file says, when there is a kind that can tell: sheet.js, docs/ZUI-KINDS.md */
-  sheet?: any;
+  sheet?: Sheet;
   /** a file of code that is only data: that data */
-  data?: any;
+  data?: Json;
   /** image, html, audio: where its picture is; `file`: the thing itself, to play or keep; `note`: how long it is, how many notes */
   file?: string;
   note?: string;

@@ -40,7 +40,7 @@ function model(text) {
     if (id === 'lane' || id === 'shapes') lanes.push({name: x, part: y, points: z});
     if (id === 'zone') zones.push([args(z)[0], x === y ? x : range(x, y), count(data, 'Hz')]);
   }
-  if (!instrument && !['gm_program', 'universal_gm_instrument'].includes(source.lets.i?.call)) return null;
+  if (!instrument && !['gm_program', 'neural9_instrument'].includes(source.lets.i?.call)) return null;
   return { instrument: source.meta.title || instrument, about: source.meta.about, parts, play, zones,
     joins, radiate, controls, lanes, program: source.lets.prog };
 }

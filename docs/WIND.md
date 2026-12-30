@@ -1212,7 +1212,7 @@ A sax's lattice of controls and envelope are kept, so tonguing, slurs and lanes 
 
 ## 14. The fit through the whole engine (`tools/model_lab/tonefit.py`)
 
-    python3 tools/model_lab/tonefit.py oboe --apply
+The [wind inventory](../tools/model_lab/wind_round4.md) distinguishes this historical fit from inherited parameters, neutral settings and manual edits. The current tool routes these instruments to the locked wind study.
 
 `tools/fit/play.cpp` (`s88playfit`) plays patches through the engine with any fitted constant set for the job. For each
 candidate the fitter renders every third key and the ends of the range at pp, mf and ff; solves the radiation (a smooth curve
@@ -1226,7 +1226,7 @@ built engine and takes its cents off.
 How near is near: two neighbouring keys of one recorded instrument differ by 5 to 6.6 dB harmonic by harmonic (flute 5.0, alto
 5.0, oboe 5.7, bassoon 6.0, clarinet 6.6; the trumpet only 2.0), so a model at that figure is as near a key as the key next to it.
 
-**A held note is never still** (`tools/model_lab/unsteady.py`, 700 recorded notes): its level drifts .2 to .4 dB under 3 Hz and
+**A held note is never still** (`tools/model_lab/unsteady.py` on notes from `windkit.py`): its level drifts .2 to .4 dB under 3 Hz and
 trembles .1 dB over it, its pitch 1 to 1.8 cents and .5. The models held theirs to .01 dB and .04 cents. `KindVoice.cpp`
 now moves the breath and the pitch of every wind and brass by that much, scaled by the patch's PLAYER (0 leaves the old
 stillness).
@@ -1387,7 +1387,7 @@ Four reeds clicked by ear (clarinet, alto sax, oboe, bassoon) where the cornett,
 
 ## 21. How a trombone's, a horn's and a tuba's notes start and end
 
-`python3 -I tools/listen/spread.py starts` and `ends` measure the recordings, and our own when given a folder. The starts and the ends follow PLAYER, and at 0 are the old ones to the last bit. The trumpets and the cornett were heard and approved as they are, and take none of it. (How a horn is held, and how one note differs from the next, is in [PLAYER.md](PLAYER.md).)
+`python3 -I tools/listen/spread.py starts` and `ends` measure the recordings, and our own when given a folder. The starts study uses Philharmonia phrases. The tuba start is a hand transfer. The ends study uses University of Iowa MIS runs for trombone, horn and tuba. The starts and the ends follow PLAYER, and at 0 are the old ones to the last bit. The trumpets and the cornett were heard and approved as they are, and take none of it. (How a horn is held, and how one note differs from the next, is in [PLAYER.md](PLAYER.md).)
 
 **The end.** As the breath left the lips, each of our notes fell 15 to 35 cents: the same rubbery bend on every one. Recorded players hold the pitch, or let it rise. Now the bore shortens a little as the note is let go (`ENDS`). Cents moved, 60 ms after the note is 3 dB down:
 

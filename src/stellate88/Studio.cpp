@@ -69,24 +69,29 @@ bool Studio::publish(bool atBar, bool fresh) {
 
 void Studio::handOver(std::unique_ptr<Snapshot> s) {
     s->loopSong = loopSong;
+    s->performance = performance;
     for (int k = 0; k < numLoops; ++k) if (loopMem[size_t(k)] && s->song.loss[k].on) loopBuffers(k); // (a copy put on a loop that is there)
-    const bool first = eng->current() == nullptr && eng->alone();
+    const bool opening = ONE_THREAD && !s->atBar && (!eng->current() || eng->current()->performance != performance);
     s->turned = std::move(turns);
     turns.clear();
     s->hands = std::move(hands);
     hands.clear();
     eng->setSnapshot(std::move(s));
     eng->collectGarbage();
-    // (a new engine's first song, an export's say: nothing goes, so what it lacks is there from its first note)
-    if (first && ONE_THREAD && eng->leftAll() > 0 && heap::raise(eng->leftAll())) publish();
+    // Reserve the missing voices, effects and incoming ROMs before the first note, even on a reused engine.
+    if (opening && eng->leftAll() && heap::canGrow() && heap::raise(eng->leftAll())) publish();
 }
 
 // ---------------------------------------------------------------- the memory there is (Heap.h)
 std::vector<LeftOut> Studio::leftOut() const {
     std::vector<LeftOut> all = lacks;
+    for (const auto& r : pieces.refused) all.push_back({ "sound", r.name, "" });
+    for (int k = 0; k <= Pieces::VOX; ++k) {
+        const auto& n = pieces.nets[k];
+        if (lastTurn && n.used == lastTurn && n.refused) all.push_back({ "sound", k == Pieces::VOX ? "VOX ML" : "THE SINGER", "" });
+    }
     if (growing()) { all.erase(std::remove_if(all.begin(), all.end(), [](const LeftOut& l) { return l.kind == "edit"; }), all.end()); return all; }
     for (const LeftOut& l : eng->leftOut()) if (std::find(all.begin(), all.end(), l) == all.end()) all.push_back(l);
-    for (const auto& r : pieces.refused) all.push_back({ "sound", r.name, "" });
     return all;
 }
 
@@ -557,7 +562,7 @@ bool Studio::setValues(const Json& edits) {
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
         Json edited = std::move(doc);
         doc = std::move(before); // (setSong compares the host parameters with the song before)
-        return setSong(std::move(edited));
+        return setSong(std::move(edited), false, false);
     }
     for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
     const std::unique_ptr<Song> kept(new Song(*last)); // (a big thing for a small stack)
@@ -738,12 +743,12 @@ bool Studio::editSong(const Json& edits) {
     return true;
 }
 
-bool Studio::setSong(const std::string& json, bool fresh) {
+bool Studio::setSong(const std::string& json, bool fresh, bool reset) {
     if (!songFits(songNeed(json))) return false;
     bool ok = false;
     Json j = Json::parse(json, &ok);
     if (!ok || !j.isObject()) return false;
-    return setSong(std::move(j), fresh);
+    return setSong(std::move(j), fresh, reset);
 }
 
 // The document is J from here; what is left of the one before is what the new one's loops and tape table are compared
@@ -770,16 +775,17 @@ bool Studio::opened(const Json& j) {
     return true;
 }
 
-bool Studio::setSong(Json j, bool fresh) { return openSong(std::move(j), fresh, false); }
+bool Studio::setSong(Json j, bool fresh, bool reset) { return openSong(std::move(j), fresh, false, reset); }
 
-bool Studio::replaceSong(Json j, bool fresh) { return openSong(std::move(j), fresh, true); }
+bool Studio::replaceSong(Json j, bool fresh) { return openSong(std::move(j), fresh, true, false); }
 
-bool Studio::openSong(Json j, bool fresh, bool atBar) {
+bool Studio::openSong(Json j, bool fresh, bool atBar, bool reset) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
     if (!admittedDocument(j) || !opened(j)) return false;
     // a version 1 song is read as one (songFromJson migrates it each time); the screen migrates its copy (M.loadSong)
     const Json old = change(std::move(j));
-    if (!publish(atBar, fresh)) return false;
+    if (reset) ++performance;
+    if (!publish(atBar, fresh)) { if (reset) --performance; return false; }
     if (fresh) {
         loopMonitor = false;
         for (int k = 0; k < numLoops; ++k) {
@@ -1300,30 +1306,35 @@ bool Studio::slicesToKit(int t, int si) { // a chopped sample becomes a drum tra
     return true;
 }
 
+int Studio::importSample(const float* mono, size_t n, double rate, const std::string& name, const float* right, bool wrap) {
+    // Internal recordings can fill the remaining RAM. File imports and
+    // streamed uploads check the entire length before publishing.
+    const size_t room = std::min(sampleRoom(Bank::storedRate(rate)), ramRoom() / (right ? 2 : 1));
+    if (!room || !n) return -1;
+    const int i = bnk.addSample(mono, n, rate, sampleName(name), room, right);
+    if (wrap && i >= 0) {
+        auto& sample = bnk.samples[size_t(i)];
+        sample.loop = 0;
+        sample.loopEnd = int(sample.length());
+    }
+    samplesChanged();
+    return i;
+}
+
 std::string sampleName(const std::string& name) {
     std::string nm;
     for (char c : name) nm += char(std::toupper((unsigned char)c));
     const size_t dot = nm.find_last_of('.');
     if (dot != std::string::npos && dot > 0) nm = nm.substr(0, dot);
     nm = nm.substr(0, 14);
-    if (nm.empty()) nm = "SAMPLE";
-    return nm;
-}
-
-int Studio::importSample(const float* mono, size_t n, double rate, const std::string& name) {
-    // mono, at its own rate (Bank::addSample), as long as there is room for (sampleRoom), named after the file
-    const size_t room = sampleRoom(Bank::storedRate(rate));
-    if (room == 0 || n == 0) return -1; // (no room)
-    const int i = bnk.addSample(mono, n, rate, sampleName(name), room);
-    samplesChanged();
-    return i;
+    return nm.empty() ? "SAMPLE" : nm;
 }
 
 MemoryTally Studio::memory() const {
     MemoryTally m;
     m.size[MEM_ROM] = romBytes;
     m.size[MEM_RAM] = memoryPool(doc);
-    for (const auto& s : bnk.samples) if (s.user) m.add(MK_USER_SAMPLES, long(s.length()) * 2);
+    for (const auto& s : bnk.samples) if (s.user) m.add(MK_USER_SAMPLES, long(s.length()) * (s.right ? 4 : 2));
     m.add(MK_LIBRARY, long(bnk.romSampleBytes));
     if (bnk.tables) for (const auto& w : bnk.tables->sets) if (w.card.empty()) m.add(MK_TABLES_ROM, long(w.frames) * long(w.pts) * 2); // (a card is its own memory)
     for (const auto& t : doc["tables"].items()) m.add(MK_TABLES_DRAWN, long(t["frames"].size()) * 256);
@@ -1442,7 +1453,9 @@ bool Studio::loopAct(int k, const std::string& act) {
     const int a = loopActIndex(act.c_str());
     if (k < 0 || k >= numLoops || a < 0) return false;
     if ((a == LA_REC || a == LA_CYCLE) && !loopBuffers(k)) return false; // (its buffers, the first time it records)
-    eng->command({ Command::Loop, k, a });
+    if (!eng->command({ Command::Loop, k, a })) return false;
+    // The pedal can resume the performance without a transport Play.
+    openNextSong = false;
     return true;
 }
 
@@ -1784,7 +1797,8 @@ int Studio::cubeKey(int x) { return int(std::lround(60 + (x * 127.0 / 7 - 64) / 
 struct Studio::CubeJob {
     std::unique_ptr<Engine> e;
     std::string name;
-    int cell = 0;
+    int cell = 0, slice = 0;
+    double fundamental = 0;
     size_t at = 0;
     bool sounding = false;
     std::vector<float> buf;                 // the note being read: mono, cubeSecs at cubeRate
@@ -1843,6 +1857,12 @@ void Studio::stepCube() {
     float L[256], R[256];
     while (j.cell < cubeCells) {
         const int x = j.cell % 8, y = j.cell / 8, key = cubeKey(x);
+        if (j.slice) {
+            const int z = j.slice - 1;
+            j.frames[size_t(x + 8 * (y + 4 * z))] = cubeFrame(j.buf.data(), j.buf.size(), cubeRate, j.fundamental, cubeTimes[z], cubePts);
+            if (++j.slice > 8) { j.slice = 0; ++j.cell; }
+            return;
+        }
         if (j.sounding && j.at >= j.buf.size()) { // a note heard whole: read (a slice of its own)
             j.e->noteOff(0, key);
             j.sounding = false;
@@ -1850,8 +1870,8 @@ void Studio::stepCube() {
             const double et = etHz(key), from = 0.3 * cubeRate;
             double f0 = pitchOf(j.buf.data() + size_t(from), size_t(cubeRate), cubeRate, et);
             if (!(f0 > 0) || std::fabs(s88m::log2(f0 / et)) > 0.5) f0 = et;
-            for (int z = 0; z < 8; ++z) j.frames[size_t(x + 8 * (y + 4 * z))] = cubeFrame(j.buf.data(), j.buf.size(), cubeRate, f0, cubeTimes[z], cubePts);
-            ++j.cell;
+            j.fundamental = f0;
+            j.slice = 1;
             return;
         }
         if (!j.sounding) { // (the voices before let go and rung out, then the next note)
@@ -2032,7 +2052,7 @@ Json Studio::budgetJson() const {
         it.set("store", STORE[memStoreOf(kd)]);
         items.push(std::move(it));
     };
-    for (const auto& sm : bnk.samples) if (sm.user) item(MK_USER_SAMPLES, sm.name, long(sm.length()) * 2);
+    for (const auto& sm : bnk.samples) if (sm.user) item(MK_USER_SAMPLES, sm.name, long(sm.length()) * (sm.right ? 4 : 2));
     for (const auto& t : doc["tables"].items()) if (t["frames"].size() > 0) item(MK_TABLES_DRAWN, t["name"].str("TABLE"), long(t["frames"].size()) * 256);
     const std::set<int> out = unloaded();
     Json gone = Json::array();

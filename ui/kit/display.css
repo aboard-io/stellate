@@ -30,11 +30,11 @@
 /* ---- a panel of the made kind (a face says made: true): its sheets have edges, its wells are cut, its keys are moulded. Each is one small picture of light and shade over whatever colour is under it */
 .is-made .cl-plate { box-shadow: none; }
 .is-made :is(.cl-body, .cl-raised, .cl-inset)::after { content: ''; position: absolute; inset: -8px; box-sizing: border-box; border: 20px solid transparent; pointer-events: none; }
-.is-made .cl-body { border-radius: 7px; } .is-made .cl-raised { border-radius: 6px; } .is-made .cl-inset { border-radius: 4px; }
+.is-made .cl-body { border-radius: 6px; } .is-made .cl-raised { border-radius: 6px; } .is-made .cl-inset { border-radius: 3px; }
 .is-made :is(.cl-body, .cl-raised)::after { border-image: url(parts/dp-edge.webp) 60 fill / 20px stretch; }
 .is-made.is-phone .cl-body::after { inset: 0 -8px -8px; border-top-width: 0; }
 .is-made .cl-inset::after { border-image: url(parts/dp-well.webp) 60 fill / 20px stretch; }
-.is-made :is(.cl-word, .ch-btn, .db-key, .db-tile, .db-step) { border-radius: 5.4px; box-shadow: none; transform: none; }
+.is-made :is(.cl-word, .ch-btn, .db-key, .db-tile, .db-step) { border-radius: 6px; box-shadow: none; transform: none; }
 .is-made :is(.cl-word, .ch-btn, .db-key, .db-tile, .db-step)::before { content: ''; position: absolute; inset: -8px; box-sizing: border-box; border: 22px solid transparent; border-image: url(parts/dp-cap.webp) 88 fill / 22px stretch; pointer-events: none; }
 .is-made :is(.cl-word.is-in, .cl-word:active, .ch-btn.is-in, .ch-btn:active, .db-key.is-on, .db-key:active, .db-tile[aria-pressed="true"], .db-tile:active, .db-step:active)::before { border-image-source: url(parts/dp-capin.webp); }
 .is-made .cl-face button.ch-btn, .cl-face.is-made button.ch-btn { background: var(--off, #efe4c8); box-shadow: none; }

@@ -67,6 +67,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `rhythms` | list, 0 to 64 objects | empty | Named rhythms saved in this song. Each uses the same fields as the [Lock](#lock) rhythm. |
 | `v` | whole number, 1 to 5 | 5 | The version of the format |
 | `name` | text, up to 24 characters | `UNTITLED` | The name of the song |
 | `note` | text, up to 2000 characters | empty | A note about the song, such as the credit for a score |
@@ -156,13 +157,19 @@ Notes enter the top row. The grid runs one column at a time, from left to right.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `id` | text, up to 64 characters | required | The link ID used by `transform.writeOut`. |
+| `id` | text, up to 64 characters | required | The link ID used by `transform.writeOut`, `transform.remove`, and `transform.audition`. |
 | `sourceTrack` | whole number, 0 to 63 | required | The track that holds the subject, counting from 0. |
 | `sourcePattern` | whole number, 0 to 63 | 0 | The pattern that holds the subject, counting from 0. |
 | `seed` | whole number, -2,147,483,648 to 2,147,483,647 | 1 | The random seed chosen when applying the grid. |
 | `outputs` | list, 1 to 4 lists | 1 | The notes the grid last wrote on each track. |
 | `sourceFrom` | whole number, 0 to 4096 | 0 | The first step to include. |
 | `sourceTo` | whole number, 1 to 4096 | 32 | The first step after the subject. |
+| `origLen` | whole number, 1 to 256 | 16 | The pattern length in steps before the program was applied, restored by `transform.remove`. |
+| `origName` | text, up to 24 characters | empty | The source track name before the program was applied, restored by `transform.remove`. |
+| `extension` | object | none | The section number and scene, its original bar count and the count needed by the voices. |
+| `placedIn` | text, up to 16 characters | empty | The scene where Apply placed a previously unassigned subject. |
+| `addedClef` | list, 0 to 8 objects | empty | The clef Apply added to the subject. |
+| `voicesMade` | list, 0 to 3 objects | empty | The initial settings of each new voice track. Remove checks for edits before deleting these tracks. |
 | `targetTracks` | list, 1 to 8 of 0 to 63 | required | The track numbers in voice order. The first holds the subject. |
 | `program` | object | required | The grid that writes the voices. |
 | `live` | 0 or 1, or true, false | 0 | Update the voices when the subject changes. |
@@ -225,7 +232,8 @@ Each limit is a number. A limit that is left out, or is 0, is free. [Limits](lim
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `inserts` | list, 0 to 10,000,000 objects | empty | The effects on the whole mix, in series: see [Insert](#insert) |
+| `joins` | list, 0 to 54 objects | empty | How sound runs between neighboring cells. See [Join](#join) |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects in the grid. See [Insert](#insert) |
 | `consoleDrive` | number, 0 to 100 | 0 | How hard the mix drives the console stage |
 | `consoleOn` | 0 or 1 | 1 | The console stage |
 | `gain` | number, -24 to 24 | 0 | The gain before the master strip, in decibels |
@@ -337,6 +345,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `lock` | object, or `null` | none | The lines that notes are drawn to: see [Lock](#lock) |
 | `chalk` | object, or `null` | none | What is drawn on the track's sheet in the Handwriting room: see [Chalk](#chalk) |
 | `stickies` | list, 0 to 256 objects | empty | The effects, movements and grids on the track. See [Sticky](#sticky). |
+| `bounce` | object | none | The printed take number and the clips, comp choices or mixer state to restore with Unbounce. An added track points to the same take. |
 | `freeze` | object | none | The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made. |
 | `name` | text, up to 24 characters | required | The name of the track |
 | `color` | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK | `RED` | The color of the track |
@@ -370,7 +379,8 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `console` | 0 or 1 | 0 | The console stage of the track |
 | `follow` | OFF, DEGREE, SEMITONE, CHORD TONES | `DEGREE` | How the notes follow the chords. A drum track does not follow |
 | `still` | 0 or 1 | 0 | With follow OFF: 1 keeps the notes as they are written when a hand changes the chords. 0 lets the change move them |
-| `inserts` | list, 0 to 10,000,000 objects | empty | The effects of the track, in series: see [Insert](#insert) |
+| `joins` | list, 0 to 54 objects | empty | How sound runs between neighboring cells. See [Join](#join) |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects in the grid. See [Insert](#insert) |
 | `decay` | number, 0 to 100 | 50 | One control over the decays of the sound. 50 leaves them as they are |
 | `dac` | SONG, LADDER, CLEAN, 8-BIT | `SONG` | The converter of the track. SONG uses the song's |
 | `tuning` | object, or `null` | none | The track's own tuning: see [Tuning](#tuning) |
@@ -380,6 +390,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `role` | AUTO, DRUMS, BASS, LEAD, VOICE, PAD, KEYS, OTHER | `AUTO` | What the automatic mixer takes the track for |
 | `sounds` | list, 0 to 15 objects | empty | More sounds that a section can choose: see [Track sound](#track-sound) |
 | `lang` | EN, LA, JA, ES, KO, FR, DE, IT, PT, IPA | `EN` | The language of the words: English, Latin or Japanese |
+| `vowel` | WORDS, AH, EH, EE, OH, OO | `WORDS` | Sing on a vowel instead of the written words (`WORDS` sings the words, or `AH`, `EH`, `EE`, `OH`, `OO`). Written words are kept |
 | `wordsFrom` | whole number, -1 to 31 | -1 | The track whose words this track sings. -1 is its own |
 | `manyVoices` | object, or `null` | none | What the track makes of more than one note at a time, when it sings: see [More than one voice](#more-than-one-voice) |
 | `voiceOf` | whole number, -1 to 31 | -1 | The track whose echo or hum this one is. Its notes are made from the notes of that track. -1 is nobody's |
@@ -419,7 +430,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `inputBus` | whole number, -1 to 15 | 0 | The input that the track records, in the list of `io`. Kept, and not used yet |
 | `outputBus` | whole number, 0 to 15 | 0 | The output that the track plays to, in the list of `io`. Kept, and not used yet |
 | `cueSend` | list, 0 to 2 of 0 to 1 | empty | How much goes to each headphone mix. Kept, and not used yet |
-| `extPlugins` | list, 0 to 4 objects | empty | The plug-ins on the track. Kept, and not heard yet |
+| `extPlugins` | list, 0 to 4 objects | empty | Hosted instruments on this track. Hosted effects are stored on their inserts |
 
 ### Sticky
 
@@ -456,9 +467,10 @@ The lines that notes are drawn to in the note editor and on the sheet. The engin
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `rhythm` | object, or `null` | none | A repeating cycle with an `id`, optional `name`, `period` in sixteenths, ascending `hits` from zero up to but excluding the period and a velocity multiplier in `weights` for each hit. Euclidean cycles also keep the number of slots `n` and the wheel position `turn`. |
 | `to` | text, up to 80 characters | `key` | `key`, `chord`, `semi`, `free`, or the id of a scale or tuning |
 | `pull` | number, 0 to 100 | 100 | How strongly pitch goes to the lines |
-| `grid` | number, 0.25 to 16 | 1 | The grid for time, in sixteenths |
+| `grid` | number, 0.25 to 16 | 1 | The regular grid or average spacing, in sixteenths |
 | `time` | number, 0 to 100 | 0 | How strongly the starts of marks go to the grid |
 | `name` | text, up to 60 characters | empty | The name of the scale or tuning |
 | `steps` | list, 0 to 128 of 0 to 12800 | empty | The steps of the scale or tuning, in cents above the key. They are kept here, so the song needs no list of scales |
@@ -473,6 +485,8 @@ Each mark writes notes into clips using the track’s lock and the song’s chor
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `active` | whole number, 0 to 4095 | 0 | Layer in hand, counted from 0 |
+| `layers` | list, 0 to 4096 objects | empty | Visibility, mute and drawing mode for each layer |
 | `lock` | object, or `null` | none | Pitch and timing constraints for the sheet |
 | `how` | slide, keys | `slide` | `slide` bends one note along a line, `keys` strikes a note for each line of the paper |
 | `hide` | 0 or 1 | 0 | 1 hides the sheet |
@@ -482,6 +496,14 @@ Each mark writes notes into clips using the track’s lock and the song’s chor
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `hide` | 0 or 1 | 0 | 1 hides the layer on Canvas |
+| `mute` | 0 or 1 | 0 | 1 leaves the notes out of playback and audio export |
+| `mono` | 0 or 1 | 0 | 1 replaces notes under a new line. If omitted, sliding instruments use one line and chords stay together |
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `straight` | 0 or 1 | 0 | 1 for an editable straight line with two endpoints |
+| `layer` | whole number, 0 to 4095 | 0 | Layer of this mark, counted from 0 |
 | `id` | whole number, 1 to 1,000,000,000 | 1 | The number of the line. Each note it made carries the same number as `ink` |
 | `lock` | object, or `null` | none | Pitch and timing constraints for this stroke |
 | `k` | whole number, 0 to 3 | required | What drew it: 0 line, 1 dots, 2 shade, 3 scribble |
@@ -522,6 +544,15 @@ The engine does not read these. The commands that set them write what they mean 
 | `mute` | 0 or 1 | 0 | Silences the clip |
 | `rev` | 0 or 1 | 0 | Plays the clip backwards |
 | `pitch` | number, -48 to 48 | 0 | Transposes the clip, in semitones. Its length stays the same, except in the mode REPITCH |
+| `gainEnv` | list, 0 to 4096 lists | empty | Pairs of take frame and gain in dB, in ascending frame order |
+| `slices` | list, 0 to 256 of 0 to 1,000,000,000 | empty | Cuts inside the clip, in frames of the recording |
+| `curveIn` | number, -1 to 1 | 0 | Bend of the fade in. Zero follows the selected fade shape |
+| `curveOut` | number, -1 to 1 | 0 | Bend of the fade out. Zero follows the selected fade shape |
+| `formantKeep` | 0 or 1 | 0 | Keeps the tone of the voice as pitch moves in FULL |
+| `formant` | number, -12 to 12 | 0 | Moves the spectral envelope in FULL, in semitones |
+| `splitLoop` | 0 or 1 | 0 | The pieces came from a repeated clip. Unchanged passes play as one loop |
+| `loopXfade` | whole number, 0 to 48000 | 0 | Length in frames of the blend at a loop join |
+| `cuts` | list, 0 to 4096 of 1 to 1,000,000,000 | empty | Joins in an edited take, in frames. Playback softens these joins |
 | `curve` | whole number, 0 to 2 | 0 | The shape of the fades: 0 smooth, 1 equal power, 2 straight |
 | `mode` | BEATS, TONES, TEXTURE, FULL, REPITCH | `FULL` | How the clip follows the tempo: see [Recording audio](recording.md) |
 | `grain` | number, 10 to 500 | 100 | The length of a grain in the mode TEXTURE, in milliseconds |
@@ -766,7 +797,8 @@ A path is a line through the three axes of a cube, which a sound walks in time.
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `sends` | list, 0 to 16 of 0 to 100 | empty | The amounts to the buses, in their order |
 | `sendPre` | list, 0 to 16 of 0 or 1 | empty | Takes each send before the pad's level |
-| `inserts` | list, 0 to 10,000,000 objects | empty | The effects on the pad, in order. See [Insert](#insert) |
+| `joins` | list, 0 to 54 objects | empty | How sound runs between neighboring cells. See [Join](#join) |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects in the grid. See [Insert](#insert) |
 | `eq` | object, or `null` | none | The equalizer: see [Equalizer](#equalizer) |
 | `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
 
@@ -941,7 +973,6 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `rev` | 0 or 1 | 0 | Plays the sample backwards |
 | `keytrack` | number, 0 to 100 | 1 | Lets the pitch of a sample follow the key |
 | `vel` | number, 0 to 127 | 50 | How much the velocity changes the level |
-| `vowel` | number, -100 to 100 | 0 | Moves every vowel of a singer along the line from EE to OO |
 | `cons` | number, 0 to 127 | 100 | The level of the consonants |
 | `breath` | number, 0 to 100 | 0 | The breath in the tone |
 | `env` | object | none | The amplitude envelope: see [Envelope](#envelope) |
@@ -1138,6 +1169,8 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `sourceNotes` | list, 0 to 4096 objects | empty | The notes the grid starts with. |
 | `sourceFrom` | whole number, 0 to 4096 | 0 | The first step to include. |
 | `sourceTo` | whole number, 1 to 4096 | 16 | The first step after the selection. |
+| `origLen` | whole number, 1 to 256 | 16 | The pattern length in steps before the program was applied, restored by `transform.remove`. |
+| `fragment` | 0 or 1 | 0 | A copy or cut with its own input and output. Remove or write it before editing its notes. |
 | `seed` | whole number, -2,147,483,648 to 2,147,483,647 | 1 | The random seed chosen when applying the grid. |
 | `outputs` | list of 1 lists | 1 | The last result, kept apart from the other notes in the pattern. |
 
@@ -1145,6 +1178,8 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `layer` | whole number, 0 to 4095 | 0 | Canvas layer, counted from 0. Canvas assigns overlapping notes to layers when this is absent |
+| `band` | 0 or 1 | 0 | 1 groups simultaneous chord notes on one layer |
 | `id` | whole number, 0 to 1024 | 0 | In a sub: the name that lines from this note use. 0 is none |
 | `lines` | list, 0 to 48 objects | empty | In a sub: the lines that end on this note. Each has `from`, the `id` of the note that decides, `when` (PLAYS or RESTS) and `then` (PLAY or STOP) |
 | `group` | whole number, 0 to 8 | 0 | In a sub: the group the note is in, from 1. 0 is none |
@@ -1169,7 +1204,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `f` | number, 0 to 60 | 0 | A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none |
 | `j` | whole number, 0 to 15 | 0 | On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on |
 | `fi` | whole number, 0 to 5 | 0 | The finger number printed in the score, from 1 to 5. 0 leaves it unspecified |
-| `ink` | whole number, 0 to 1,000,000,000 | 0 | 1 when the note came from the track's sheet, so that saving the sheet again replaces it |
+| `ink` | whole number, 0 to 1,000,000,000 | 0 | Number of the stroke that wrote the note in this pattern |
 | `x` | object | none | What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time |
 
 This cell writes notes with these fields. A hat plays every second step, and one in the bar has a chance of 50 percent and three repeats.
@@ -1262,6 +1297,7 @@ A scene says which pattern each track plays. The arrangement is a list of sectio
 | `bars` | whole number, 1 to 256 | required | The length of one pass, in bars |
 | `repeat` | whole number, 1 to 64 | 1 | How many times the section plays |
 | `pc` | list, 0 to 32 of -1 to 15 | empty | The sound that each track changes to at the start. 0 is its own, 1 to 15 the others, -1 no change |
+| `vowel` | list, 0 to 32 of , WORDS, AH, EH, EE, OH, OO | empty | Per-section vowel override for each track: empty inherits the track, `WORDS` sings the words here, or `AH`, `EH`, `EE`, `OH`, `OO` |
 | `transition` | object, or `null` | none | What happens at the end: see [Transition](#transition) |
 
 ### Transition
@@ -1302,7 +1338,8 @@ A bus is a strip of the mixer that takes other strips. A track plays into it wit
 | `sendPre` | list, 0 to 16 of 0 or 1 | empty | Takes each send before the fader |
 | `mute` | 0 or 1 | 0 | Silences the bus |
 | `solo` | 0 or 1 | 0 | Plays only the soloed strips |
-| `inserts` | list, 0 to 10,000,000 objects | empty | The effects, in series: see [Insert](#insert) |
+| `joins` | list, 0 to 54 objects | empty | How sound runs between neighboring cells. See [Join](#join) |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects in the grid. See [Insert](#insert) |
 | `eq` | object | none | The equalizer: see [Equalizer](#equalizer) |
 
 ## Insert
@@ -1311,6 +1348,14 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `ext` | object, open | none | Hosted effect, its controls and its recorded substitute, if any |
+| `cell` | whole number, 0 to 14 | 0 | A place in the grid, counted across from the upper left, starting at zero |
+| `send` | whole number, 0 to 3 | 0 | What enters Delay or Verb. 0 always, 1 loud notes, 2 on a trigger, 3 hold |
+| `threshold` | number, -60 to 0 | -24 | How loud a note must be to enter, in dB |
+| `hears` | 0 or 1 | 0 | Use the key input for loud notes or triggers |
+| `pattern` | whole number, 0 to 65535 | 4369 | Steps that open Send when no key track is set. The first step is the low bit |
+| `length` | whole number, 1 to 16 | 16 | How many steps of the pattern repeat |
+| `sendSteps` | list, 0 to 16 of 0 to 3 | empty | Send choices that repeat, one per sixteenth note |
 | `type` | a name: see [Inserts](ref/ref-inserts.md) | `OFF` | Which effect it is |
 | `p` | list, 0 to 224 of 0 to 100 | empty | The controls of the effect, in order |
 | `mix` | number, 0 to 100 | 100 | How much of the effect you hear, in percent |
@@ -1327,6 +1372,23 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | `extHwSend` | whole number, -1 to 15 | -1 | The output of an effect outside the computer. -1 is none |
 | `extHwRet` | whole number, -1 to 15 | -1 | The input that the effect comes back at. -1 is none |
 | `extHwLat` | whole number, 0 to 65535 | 0 | How late it comes back, in samples |
+
+### Join
+
+A pair of cells takes one join. A join cannot send sound back to its source.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `from` | whole number, -1 to 14 | 0 | The cell that sends. −1 takes the strip input |
+| `to` | whole number, -1 to 14 | 1 | The cell that receives. Use −1 at both ends for the direct path |
+| `kind` | all, lows, highs, loud, quiet, removed, listens | `all` | Which part of the sound passes through. Listens feeds the key input |
+| `level` | number, 0 to 100 | 100 | How much passes through, in percent |
+| `split` | number, 0 to 100 | 50 | Crossover from 20 Hz to 20 kHz on a log scale, or threshold from -60 to 0 dB |
+| `levels` | list, 0 to 16 of 0 to 100 | empty | Levels that repeat, one per sixteenth note |
+| `splits` | list, 0 to 16 of 0 to 100 | empty | Split settings that repeat, one per sixteenth note |
+| `rate` | number, 0 to 20 | 1 | Speed of the sine wave in Hz |
+| `levelDepth` | number, -100 to 100 | 0 | How far the wave moves the level, in percentage points |
+| `splitDepth` | number, -100 to 100 | 0 | How far the wave moves the split, in percentage points |
 
 ### Equalizer
 

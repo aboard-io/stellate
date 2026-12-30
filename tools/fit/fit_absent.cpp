@@ -27,6 +27,7 @@ ABSENT(HANDS_PAKHAWAJ) ABSENT(HANDS_MRIDANGAM) ABSENT(HANDS_KENDANG) ABSENT(HAND
 ABSENT(HANDS_KENONG) ABSENT(HANDS_GONG) ABSENT(HANDS_CUICA) ABSENT(HANDS_JAW)
 #undef ABSENT
 const Model NET_MODELS[sizeof(NET_MODELS) / sizeof(Model)] = {};
+void dropBuilt(Play&) {} // The fitter has no BUILT voices to release.
 const Model BUILT_MODELS[sizeof(BUILT_MODELS) / sizeof(Model)] = {};
 void dropBuilt(Play&) {}
 } } // namespace s88::kind

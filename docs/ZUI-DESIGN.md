@@ -15,6 +15,17 @@ A press below means one click, tap or Enter on a chosen item. Opening never chan
 3. **Locked.** Press the file. Keep the line in view with selectable text, line numbers and horizontal scroll. Show read-only status unless the host supplies editing. Follow an asset reference to its viewer. The path changes once on arrival.
 4. **Back.** Back undoes the last lock. Restore the selection, line offset and layer. If the revision disappeared, show the last known parent and say which file moved.
 
+## Changing views
+
+A list, a map, a scene and a drawing are peers. Open each at the thing
+in hand. Back returns to the view you came from. Once a
+covered map has arrived, stop drawing it. Draw a fresh frame when it
+comes back.
+
+While someone edits a thing on the map, keep it in sight and in its
+place, even if the edit changes its rank. Keep the controls there when
+the pointer leaves. Put them away when the person leaves the editor.
+
 ## A fixed frame
 
 Use CSS pixels throughout. Only the host reads the window and safe areas. Subtract the safe areas first. The phone layout applies below 820 px of available width. Reserve the top bar in both modes. No floating inspector, minimap or permanent sidebar.
@@ -83,6 +94,8 @@ Use --violet #7B2CBF on surf (7.11) to underline Find matches. Keep the last liv
 5. Close always leaves. Escape dismisses the innermost menu first. Back undoes the lock. Use `#at/<id>` and `#in/<id>`. Restore the exact press or keyboard view, including focus. After zoom entry frame the item at 62%. Wait for the gesture to end before allowing another lock.
 6. With reduced motion, remove flight, coast, spring, fades, give and animated heat. Follow direct input. Change states immediately with a static edge and the same release text. Show current values on demand and the latest still. Never wait for an animation event to enable input.
 
+7. Inside a lock on a phone, one thing scrolls in each direction. A panel that scrolls inside a page that scrolls, with snapping, leaves the reader unable to get past it. Give the inner one its full height. On a wide screen, when more lies to the side, let the edge of the next item show.
+
 ## Learning and access
 
 On the first map visit keep a single line under Where until the first zoom. “Pinch or press + to see inside.” With a keyboard say “Use + to see inside.” Then, at the first approach, show “Press to lock. Close brings you back.” In the first lock, label Close and show “Escape returns to the map.” Dismiss on success or explicit dismissal and remember per device. Where → Help repeats the hints. No forced flight.
@@ -96,9 +109,12 @@ Expose one named navigation landmark and one focusable tree with a stable active
 | Condition | In place | Recovery |
 | --- | --- | --- |
 | Empty folder or group | Keep its outline and name. Say “Empty”. | Go up to the parent or add items. |
+| Find is waiting | Say “Looking…” | Clear or change the query. |
+| Find could not ask | Say “The search did not load.” | Type again to retry. |
 | Find has no matches | Keep the view and query. Say “No matches in [space]”. | Clear or change space in the header. |
 | First load | Show the root name and outline immediately. After 200 ms add “Loading [name]” and mark the branch busy. | Keep Close and navigation available. Cancel work out of sight. |
 | Child pending | Hold the parent face or last good revision until the replacement is drawable. | Clear busy on arrival. Never steal focus. |
+| Shelf left empty by a filter | Say how many the filter hides, and which filter. An empty shelf looks like a broken one. | Offer to clear that filter. |
 | Failed read | Keep the face with a warning mark. Say “Could not load [name]” in Where. | Retry the same id from Where. Keep the path back. |
 | Failed save or removed item | Label the draft “Unsaved”. Keep a copy and its target id. | Retry or copy out in the lock. On deletion return to the parent and offer the recovered draft there. |
 

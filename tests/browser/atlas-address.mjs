@@ -1,6 +1,7 @@
 // ANY VIEW CAN BE KEPT: the address follows the eye, and leads back to the same place over the same thing, in the same window or in another,
 // with the map shown as it was (docs/ZUI.md, "The address").
 //   node tests/browser/run.mjs atlas-address
+import { listeningPort } from '../../tools/listening-port.mjs';
 import assert from 'node:assert/strict';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -19,7 +20,7 @@ const server = createServer((q, r) => {
 });
 server.on('upgrade', upgrade);
 await new Promise(r => server.listen(0, '127.0.0.1', () => r(null)));
-const base = `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/atlas.html`;
+const base = `http://127.0.0.1:${listeningPort(server)}/atlas.html`;
 const browser = await chromium.launch(), p = await browser.newPage({ viewport: { width: 1200, height: 800 } });
 /** @type {string[]} */ const wrong = [];
 p.on('pageerror', e => wrong.push(String(e)));

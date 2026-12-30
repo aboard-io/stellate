@@ -17,65 +17,6 @@ export const DDSP_N_HZ = [
   220, 460, 880, 1550, 2600, 4200, 6600, 10200,
 ];
 
-// GM program -> matching real recorded group names in ui/samples.json
-export const GM_TO_SAMPLE_GROUPS = [
-  { prog: 0, groups: ['GRAND PIANO', 'UPRIGHT PIANO', 'FELT PIANO'], body: 0.30 },
-  { prog: 3, groups: ['HONKY TONK'], body: 0.28 },
-  { prog: 4, groups: ['TINE EP'], body: 0.22 },
-  { prog: 5, groups: ['FM EP'], body: 0.18 },
-  { prog: 6, groups: ['HARPSICHORD'], body: 0.25 },
-  { prog: 7, groups: ['CLAV'], body: 0.18 },
-  { prog: 8, groups: ['CELESTA', 'MUSIC BOX'], body: 0.28 },
-  { prog: 11, groups: ['VIBRAPHONE'], body: 0.32 },
-  { prog: 13, groups: ['XYLOPHONE', 'DULCIMER'], body: 0.25 },
-  { prog: 14, groups: ['TUBULAR BELLS', 'CHURCH BELL'], body: 0.38 },
-  { prog: 16, groups: ['DRAWBAR ORGAN'], body: 0.24 },
-  { prog: 18, groups: ['ROCK ORGAN'], body: 0.24 },
-  { prog: 19, groups: ['CHURCH ORGAN'], body: 0.42 },
-  { prog: 20, groups: ['REED ORGAN', 'ACCORDION'], body: 0.26 },
-  { prog: 24, groups: ['NYLON GUITAR'], body: 0.34 },
-  { prog: 25, groups: ['STEEL GUITAR'], body: 0.32 },
-  { prog: 26, groups: ['JAZZ GUITAR'], body: 0.26 },
-  { prog: 27, groups: ['CLEAN GUITAR'], body: 0.24 },
-  { prog: 28, groups: ['MUTED GUITAR'], body: 0.20 },
-  { prog: 30, groups: ['DIST GUITAR'], body: 0.22 },
-  { prog: 32, groups: ['UPRIGHT BASS'], body: 0.36 },
-  { prog: 33, groups: ['FINGER BASS'], body: 0.24 },
-  { prog: 34, groups: ['PICK BASS'], body: 0.22 },
-  { prog: 35, groups: ['FRETLESS BASS'], body: 0.28 },
-  { prog: 36, groups: ['SLAP BASS'], body: 0.20 },
-  { prog: 38, groups: ['SYNTH BASS'], body: 0.14 },
-  { prog: 40, groups: ['VIOLIN', 'FIDDLE'], body: 0.38 },
-  { prog: 42, groups: ['CELLO'], body: 0.42 },
-  { prog: 45, groups: ['PIZZICATO'], body: 0.32 },
-  { prog: 46, groups: ['HARP'], body: 0.36 },
-  { prog: 47, groups: ['TIMPANI'], body: 0.38 },
-  { prog: 48, groups: ['STRINGS', 'SLOW STRINGS'], body: 0.44 },
-  { prog: 50, groups: ['SYNTH STRINGS'], body: 0.32 },
-  { prog: 52, groups: ['CHOIR AAH'], body: 0.42 },
-  { prog: 53, groups: ['VOICE OOH'], body: 0.40 },
-  { prog: 54, groups: ['SPACE VOICE'], body: 0.45 },
-  { prog: 56, groups: ['TRUMPET'], body: 0.30 },
-  { prog: 57, groups: ['TROMBONE'], body: 0.34 },
-  { prog: 58, groups: ['TUBA'], body: 0.36 },
-  { prog: 59, groups: ['MUTED TRUMPET'], body: 0.24 },
-  { prog: 60, groups: ['FRENCH HORN'], body: 0.38 },
-  { prog: 61, groups: ['BRASS SECTION'], body: 0.38 },
-  { prog: 62, groups: ['SYNTH BRASS'], body: 0.22 },
-  { prog: 65, groups: ['ALTO SAX'], body: 0.30 },
-  { prog: 66, groups: ['TENOR SAX'], body: 0.32 },
-  { prog: 67, groups: ['BARITONE SAX'], body: 0.34 },
-  { prog: 68, groups: ['OBOE'], body: 0.28 },
-  { prog: 71, groups: ['CLARINET'], body: 0.28 },
-  { prog: 73, groups: ['FLUTE'], body: 0.30 },
-  { prog: 75, groups: ['PAN FLUTE'], body: 0.32 },
-  { prog: 104, groups: ['SITAR'], body: 0.34 },
-  { prog: 105, groups: ['BANJO'], body: 0.26 },
-  { prog: 106, groups: ['SHAMISEN'], body: 0.26 },
-  { prog: 107, groups: ['KOTO'], body: 0.30 },
-  { prog: 114, groups: ['STEEL DRUMS'], body: 0.28 },
-];
-
 /** Read mono 16-bit PCM WAV data as Int16Array. */
 function readPcm16(wavPath) {
   const b = fs.readFileSync(wavPath);
@@ -296,104 +237,86 @@ function extractZoneFrames(pcm, startOff, endOff, sr, f0, maxFrames = 32) {
   return frames;
 }
 
-/**
- * Extract real 100 Hz trajectories for ALL 128 GM programs (0..127) from:
- *   1. ui/samples.wav (16-bit PCM studio zones where mapped)
- *   2. ui/cards/gm.bin + ui/cards/gm.json (complete 128-program FluidR3_GM mu-law ROM card)
- * Returns array of { prog, fam, midi, body, frames: [...] }.
- */
-export function extractGmRealTrajectories(rootDir) {
-  const samplesJson = JSON.parse(fs.readFileSync(path.join(rootDir, 'ui/samples.json'), 'utf8'));
-  const pcm = readPcm16(path.join(rootDir, 'ui/samples.wav'));
-  const byGroup = new Map();
-  for (const s of samplesJson) {
-    if (!byGroup.has(s.group)) byGroup.set(s.group, []);
-    byGroup.get(s.group).push(s);
+// Use the actual loop for short cycles (some GM synth zones are under 100 samples).
+/** @typedef {{ group: string; root: number; rate: number; offset: number; len: number; loop?: readonly [number, number] | number[] }} RomZone */
+/** @param {string} source @param {number} prog @param {RomZone} z @param {Int16Array} pcm @param {boolean} test */
+function trajectory(source, prog, z, pcm, test) {
+  const len = Math.max(z.len, 32 * z.rate / 100 + FFT_N);
+  if (z.loop && z.len < len) {
+    const [a = 0, b = 0] = z.loop;
+    if (!(0 <= a && a < b && b <= z.len)) throw Error(z.group);
+    const looped = new Int16Array(len);
+    for (let i = 0; i < len; i++) looped[i] = pcm[i < b ? i : a + (i - a) % (b - a)] ?? 0;
+    pcm = looped;
   }
+  const fam = prog >> 3;
+  const f0 = 440 * 2 ** ((z.root - 69) / 12);
+  const frames = extractZoneFrames(pcm, 0, pcm.length, z.rate, f0);
+  if (!frames) throw Error('Silent zone: ' + z.group);
+  return { source, prog, fam, midi: z.root, body: FAMILY_BODY[fam] ?? 0, frames, test };
+}
 
+/** @param {string} rootDir @param {{ gm: { testOffsets: readonly number[]; effectTestSemitones: readonly number[] }; pcm: { groups: Record<number, string> } }} sources */
+export function extractGmRealTrajectories(rootDir, sources) {
+  /** @param {string} file */
+  const ui = file => path.join(rootDir, 'ui', file);
+  /** @param {string} file */
+  const json = file => JSON.parse(fs.readFileSync(ui(file), 'utf8'));
+  const gm = json('cards/gm.json'), bytes = fs.readFileSync(ui('cards/gm.bin'));
+  const samples = json('samples.json'), pcm = readPcm16(ui('samples.wav'));
   const out = [];
-  const coveredProgs = new Set();
-
-  // 1. High-resolution 16-bit PCM studio zones from ui/samples.wav (56 GM programs)
-  for (const entry of GM_TO_SAMPLE_GROUPS) {
-    let zones = [];
-    for (const g of entry.groups) {
-      if (byGroup.has(g)) { zones = byGroup.get(g); break; }
-    }
-    if (!zones.length) continue;
-    const pick = zones.length <= 2 ? zones : [zones[0], zones[Math.floor(zones.length * 0.65)]];
-    for (const z of pick) {
-      const sr = z.rate || 32000;
-      const f0 = 440 * Math.pow(2, ((z.root ?? 60) - 69) / 12);
-      const startOff = z.offset;
-      const endOff = Math.min(pcm.length, z.offset + z.len);
-      const frames = extractZoneFrames(pcm, startOff, endOff, sr, f0, 32);
-      if (!frames) continue;
-      coveredProgs.add(entry.prog);
-      out.push({
-        prog: entry.prog,
-        fam: Math.floor(entry.prog / 8),
-        midi: z.root ?? 60,
-        body: entry.body,
-        group: z.group,
-        frames,
-      });
-    }
-  }
-
-  // 2. Complete 128-program coverage from ui/cards/gm.json + ui/cards/gm.bin (mu-law FluidR3_GM)
-  const gmJsonPath = path.join(rootDir, 'ui/cards/gm.json');
-  const gmBinPath = path.join(rootDir, 'ui/cards/gm.bin');
-  if (fs.existsSync(gmJsonPath) && fs.existsSync(gmBinPath)) {
-    const gmMeta = JSON.parse(fs.readFileSync(gmJsonPath, 'utf8'));
-    const gmBytes = fs.readFileSync(gmBinPath);
-    const gmByGroup = new Map();
-    for (const z of gmMeta.samples || []) {
-      if (!gmByGroup.has(z.group)) gmByGroup.set(z.group, []);
-      gmByGroup.get(z.group).push(z);
-    }
-    for (const pInfo of gmMeta.programs || []) {
-      const prog = pInfo.p | 0;
-      if (prog < 0 || prog > 127 || coveredProgs.has(prog)) continue;
-      const zones = gmByGroup.get(pInfo.group) || [];
-      if (!zones.length) continue;
-      const pick = zones.length <= 2 ? zones : [zones[0], zones[Math.floor(zones.length * 0.6)]];
-      const fam = Math.floor(prog / 8);
-      const body = FAMILY_BODY[fam] ?? 0.28;
-      for (const z of pick) {
-        const len = Math.min(z.len | 0, gmBytes.length - (z.offset | 0));
-        if (len < FFT_N + 320) continue;
-        const zPcm = new Int16Array(len);
-        const base = z.offset | 0;
-        for (let i = 0; i < len; ++i) zPcm[i] = MULAW_I16[gmBytes[base + i]];
-        const sr = z.rate || gmMeta.rate || 32000;
-        const root = z.root ?? 60;
-        const f0 = 440 * Math.pow(2, (root - 69) / 12);
-        const frames = extractZoneFrames(zPcm, 0, len, sr, f0, 32);
-        if (!frames) continue;
-        coveredProgs.add(prog);
-        out.push({
-          prog,
-          fam,
-          midi: root,
-          body,
-          group: pInfo.group,
-          frames,
-        });
+  for (const {p, group} of gm.programs) {
+    const held = new Set();
+    for (const z of gm.samples.filter((/** @type {RomZone} */ z) => z.group === group)) {
+      const test = sources.gm.testOffsets.includes(z.offset);
+      if (test) held.add(z.root);
+      const raw = bytes.subarray(z.offset, z.offset + z.len);
+      const decoded = Int16Array.from(raw, b => MULAW_I16[b] ?? 0);
+      out.push(trajectory('gm', p, z, decoded, test));
+      // The effects have a single take. Reserve shifted copies for evaluation.
+      if (!test && p >= 120) {
+        for (const shift of sources.gm.effectTestSemitones) {
+          if (gm.samples.some((/** @type {RomZone} */ other) => other.group === group && other.root === z.root+shift)) continue;
+          const ratio = 2 ** (shift/12);
+          const pitched = Int16Array.from({length:Math.floor((z.len-1)/ratio)}, (_,i) => {
+            const j = Math.floor(i*ratio);
+            return (decoded[j] ?? 0)+(i*ratio-j)*((decoded[j+1] ?? 0)-(decoded[j] ?? 0));
+          });
+          const shifted = trajectory('gm', p, {...z, root:z.root+shift, len:pitched.length,
+            loop:z.loop?.map((/** @type {number} */ x) => Math.min(pitched.length, Math.floor(x/ratio)))}, pitched, true);
+          out.push(shifted);
+        }
       }
     }
+    for (const z of samples.filter((/** @type {RomZone} */ z) => z.group === sources.pcm.groups[p])) {
+      if (!held.has(z.root))
+        out.push(trajectory('pcm', p, z, pcm.subarray(z.offset, z.offset + z.len), false));
+    }
+  }
+  // The singer cube contains steady spectra only. Blend the matching vowel into
+  // choir sustain, retaining measured zone attack, noise and level.
+  const vowels = extractVocalSetRealData(rootDir);
+  for (const note of out) {
+    if (note.test || ![52, 53].includes(note.prog)) continue;
+    const choices = vowels.filter((/** @type {{ vow: number; midi: number; hBandDb: Float64Array }} */ v) => v.vow === (note.prog === 52 ? 2 : 4));
+    /** @param {{ midi: number }} v */
+    const distance = v => Math.abs(v.midi - note.midi);
+    const nearest = choices.sort((a,b) => distance(a)-distance(b)).slice(0, 5);
+    note.frames.forEach((fr, t) => {
+      for (let b = 0; b < 16; b++) {
+        const mean = nearest.reduce((s,v) => s + (v.hBandDb[b] ?? 0), 0) / nearest.length;
+        fr.hBandDb[b] = (fr.hBandDb[b] ?? 0) + .25 * Math.min(1, t/10) * (mean - (fr.hBandDb[b] ?? 0));
+      }
+    });
   }
   return out;
 }
 
-/**
- * Extract real VocalSet harmonic envelopes from SUNG VOWEL CUBE (200 frames in ui/tables.wav)
- * plus real breath residual envelopes from CHOIR AAH / VOICE OOH in ui/samples.wav.
- */
-export function extractVocalSetRealData(rootDir) {
+/** @param {string} rootDir */
+function extractVocalSetRealData(rootDir) {
   const tablesJson = JSON.parse(fs.readFileSync(path.join(rootDir, 'ui/tables.json'), 'utf8'));
   const tPcm = readPcm16(path.join(rootDir, 'ui/tables.wav'));
-  const sung = tablesJson.find(x => x.name === 'SUNG VOWEL CUBE');
+  const sung = tablesJson.find((/** @type {{ name?: string }} */ x) => x.name === 'SUNG VOWEL CUBE');
   if (!sung) throw new Error('SUNG VOWEL CUBE not found in ui/tables.json');
 
   // Exact SUNG VOWEL CUBE axes from Speech.cpp & Phonemes.cpp:
@@ -457,21 +380,5 @@ export function extractVocalSetRealData(rootDir) {
     }
   }
 
-  // Extract real vocal breath/aspiration residual profiles from CHOIR AAH & VOICE OOH in ui/samples.wav
-  const samplesJson = JSON.parse(fs.readFileSync(path.join(rootDir, 'ui/samples.json'), 'utf8'));
-  const sPcm = readPcm16(path.join(rootDir, 'ui/samples.wav'));
-  const choirNoise = new Float64Array(DDSP_N_HZ.length);
-  let choirCnt = 0;
-  for (const s of samplesJson) {
-    if (s.group !== 'CHOIR AAH' && s.group !== 'VOICE OOH') continue;
-    const sr = s.rate || 32000;
-    const f0 = 440 * Math.pow(2, ((s.root ?? 60) - 69) / 12);
-    const fr = analyzeFrame(sPcm, s.offset + Math.round(sr * 0.2), Math.min(sPcm.length, s.offset + s.len), sr, f0);
-    for (let b = 0; b < DDSP_N_HZ.length; ++b) choirNoise[b] += fr.nBandDb[b];
-    choirCnt++;
-  }
-  if (choirCnt > 0) for (let b = 0; b < DDSP_N_HZ.length; ++b) choirNoise[b] /= choirCnt;
-  else choirNoise.set([-46, -42, -38, -34, -30, -32, -38, -46]);
-
-  return { vowelSpectra, choirNoise };
+  return vowelSpectra;
 }

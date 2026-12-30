@@ -398,6 +398,9 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         // the model's own rate: the horn's design rate under 75 kHz, and the longest bore inside its line
         const double dMax = c.sr * size / (H.fOpen * s88m::pow(2.0, -(size > beyond ? 7 : H.maxV) / 12.0)); // (six valves on the third resonance, and a bend)
         int K = 1;
+        // A section shares its lead's bore. Its bell rolls off well
+        // below 12 kHz. Use the existing rate converter for the extra desks.
+        if (c.sectionRate && c.sr >= 44000 && size >= .95) K = 2;
         while (c.sr / K > 50000 || c.sr * size / K > 75000 || dMax / K > MAXD - NSEC * NLD - 8) ++K;
         const int N = K == 1 && c.sr * size < 20000 ? 2 : 1; // (a horn this short is worked out twice a sample)
         if (first || K != S.K || N != S.N) { S.K = K; S.N = N; S.fs = c.sr * N / K; S.T = float(1 / S.fs); S.sub = 0; }
@@ -598,6 +601,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const double nl = S.slot + double(sOff) * (S.slot < 2 ? 0.5 : 1);
     const double fSlot = S.slot >= 1 ? boreHz / S.slot : boreHz;
     const double fRef = fp * 4; // (the fourth slot of the open horn: the lips' constants are set there and scaled)
+    // Cornett design choice: a smooth lip ratio from .90 to .98 across the register.
     double lr0 = S.model == CORNETT ? 0.90 + 0.08 * clip(float(fx), 0, 1) : tabAt(LIPR, like(S.model), dKey);
 #ifdef BRASS_FIT
     if (brassFitLipr > 0) lr0 = brassFitLipr;
@@ -770,6 +774,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     static constexpr double BODY_DB[6] = { 2.8,    3.2,   3.4,   3.5,   3.2,   4.0   };
     pk(S.bodyPk, BODY_HZ[model], BODY_Q[model], BODY_DB[model]);
     S.dynNl = float(1.0 + 0.26 * double(vel));
+    // Leave the wooden cornett dry to keep the bell response clear.
     if (first) S.hall = float(FITP("hall", model == CORNETT ? 0 : 1));
     S.radS = float(fRadS);
     S.rA = float(s88m::exp(-2 * PI * H.fBell * fHp / fs)); // (the one-poles at the bell's corner)

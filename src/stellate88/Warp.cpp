@@ -18,11 +18,11 @@ constexpr double PI_W = 3.14159265358979323846;
 // ======================================================================= reading between samples
 // the take as a clip's pass plays it: v 0 its first frame; reversed, its last. Past the pass's ends the take goes on
 struct Source {
-    const Take* w; long n; double base, dir;
-    explicit Source(const Clip& c, const ClipWarp& x) : w(c.take.get()), n(w->n), base(x.rev ? double(c.from) + x.v1 - 1 : double(c.from)), dir(x.rev ? -1 : 1) {}
+    const Take* w; long n; double base, dir; const std::vector<long>& cuts; double ramp;
+    explicit Source(const Clip& c, const ClipWarp& x) : w(c.take.get()), n(w->n), base(x.rev ? double(c.from) + x.v1 - 1 : double(c.from)), dir(x.rev ? -1 : 1), cuts(x.cuts), ramp(.002 * c.rate()) {}
     void frame(long f, float& l, float& r) const {
         if (f < 0 || f >= n) { l = r = 0; return; }
-        if (!w->packed.empty()) { l = w->at(f, 0); r = w->at(f, 1); return; }
+        if (!w->stereo()) { l = w->at(f, 0); r = w->at(f, 1); return; }
         const float* p = w->parts[size_t(f >> Take::partBits)].get();
         if (p == nullptr) { l = r = 0; return; } // (not here yet)
         p += (f & (Take::partFrames - 1)) * 2;
@@ -30,6 +30,19 @@ struct Source {
     }
     void near(double v, float& l, float& r) const { frame(long(std::floor(base + dir * v + 0.5)), l, r); }
     void read(double v, int bank, float& l, float& r) const {
+        interpolate(v, bank, l, r);
+        if (cuts.empty()) return;
+        const double f = base + dir * v;
+        auto it = std::lower_bound(cuts.begin(), cuts.end(), f);
+        double d = it == cuts.end() ? ramp : *it - f;
+        if (it != cuts.begin()) d = std::min(d, f - it[-1]);
+        if (d < ramp) {
+            const double x = d / ramp;
+            const float gain = float(x * x * (3 - 2 * x));
+            l *= gain; r *= gain;
+        }
+    }
+    void interpolate(double v, int bank, float& l, float& r) const {
         const double p = base + dir * v, fl = std::floor(p + 1e-7);
         const long i = long(fl);
         const float f = float(p - fl);
@@ -43,7 +56,7 @@ struct Source {
         const long k0 = i - SincTab::half + 1;
         float sl = 0, sr = 0;
         const long off = k0 & (Take::partFrames - 1);
-        if (w->packed.empty() && k0 >= 0 && k0 + SincTab::taps <= n && off + SincTab::taps <= Take::partFrames) {
+        if (w->stereo() && k0 >= 0 && k0 + SincTab::taps <= n && off + SincTab::taps <= Take::partFrames) {
             const float* q = w->parts[size_t(k0 >> Take::partBits)].get();
             if (q == nullptr) { l = r = 0; return; }
             q += off * 2;
@@ -70,9 +83,10 @@ struct WarpFft {
         for (int i = 0; i < n; ++i) { const int j = rev[size_t(i)]; if (i < j) { std::swap(re[i], re[j]); std::swap(im[i], im[j]); } }
         for (int len = 2; len <= n; len <<= 1) {
             const int h = len / 2, st = n / len;
-            for (int j = 0; j < h; ++j) {
-                const float c = co[size_t(j * st)], s = inverse ? si[size_t(j * st)] : -si[size_t(j * st)];
-                for (int i = j; i < n; i += len) {
+            for (int start = 0; start < n; start += len) {
+                for (int j = 0; j < h; ++j) {
+                    const int i = start + j;
+                    const float c = co[size_t(j * st)], s = inverse ? si[size_t(j * st)] : -si[size_t(j * st)];
                     const float xr = re[i + h] * c - im[i + h] * s, xi = re[i + h] * s + im[i + h] * c;
                     re[i + h] = re[i] - xr; im[i + h] = im[i] - xi; re[i] += xr; im[i] += xi;
                 }
@@ -101,10 +115,17 @@ struct WarpRt {
     // ---- FULL: its spectra (WarpPool::full), and a stream from each attack to the next, more than one at a time around an attack
     struct Stream {
         long seg = -1; // pass * segments + segment
-        int rd = 0, till = 0;
+        int rd = 0, till = 0, warm = 0;
+        double start = 0;
         bool first = true;
         std::vector<float> l, r, yr, yi; // what is still to come out; the last spectrum written
     } s[4];
+    // For a single stream the scratch spectra can be prepared during
+    // the previous hop. Discard both on a jump, edit or tempo change.
+    int ready = 0;
+    long preparedSeg = -1;
+    double prepared = 0, stride = 0, base = 0;
+    const Take* input = nullptr;
     WarpFft fft;
     std::vector<float> win, ar, ai, br, bi, mag, rot;
     int N = 0;
@@ -141,9 +162,24 @@ void warpPoolFor(std::shared_ptr<WarpPool>& p, const std::vector<Clip>& clips, d
 std::shared_ptr<const ClipWarp> warpFromJson(const Json& c) {
     auto w = std::make_shared<ClipWarp>();
     if (c["mode"].isString()) for (int k = 0; k < WM_COUNT; ++k) if (c["mode"].str("") == WARP_MODES[k]) w->mode = k;
+    w->splitLoop = c["splitLoop"].integer(0) != 0;
     w->rev = c["rev"].integer(0) ? 1 : 0;
     w->curve = std::clamp(int(c["curve"].integer(0)), 0, 2);
     w->semis = float(std::clamp(c["pitch"].num(0), -48.0, 48.0));
+    w->keep = c["formantKeep"].integer(0) != 0;
+    w->envelope = s88m::pow(2.0, std::clamp(c["formant"].num(0), -12.0, 12.0) / 12);
+    w->curveIn = std::clamp(c["curveIn"].num(0), -1., 1.);
+    w->curveOut = std::clamp(c["curveOut"].num(0), -1., 1.);
+    for (const auto& point : c["gainEnv"].items()) {
+        const double f = point[size_t(0)].num(-1);
+        if (f >= 0 && w->gainEnv.size() < 4096 && (w->gainEnv.empty() || f > w->gainEnv.back().first))
+            w->gainEnv.emplace_back(f, std::clamp(point[size_t(1)].num(0), -96., 24.));
+    }
+    w->seam = std::clamp(c["loopXfade"].integer(0), 0, 48000);
+    for (const auto& f : c["cuts"].items()) {
+        const long frame = f.integer(0);
+        if (frame > 0 && w->cuts.size() < 4096 && (w->cuts.empty() || frame > w->cuts.back())) w->cuts.push_back(frame);
+    }
     w->grain = float(std::clamp(c["grain"].num(100), 10.0, 500.0));
     w->flux = float(std::clamp(c["flux"].num(25), 0.0, 100.0));
     for (const auto& m : c["marks"].items()) {
@@ -167,6 +203,7 @@ void resolveWarp(Clip& c) {
     if (len < 1) return;
     w->v1 = len;
     w->pitch = s88m::pow(2.0, double(w->semis) / 12);
+    w->envelope = (w->keep ? w->pitch : 1) / w->envelope;
     w->freeRun = !c.lock;
     const double fps = c.lock ? double(c.rate()) * 60 / (c.bpm * 4) : double(c.rate()); // (a unit of q's frames, with no markers)
     // where frame f of the take is on the beat, by the markers
@@ -188,6 +225,22 @@ void resolveWarp(Clip& c) {
     w->segs.push_back({ 0, 0 });
     const double gap = 0.040 * c.rate();
     auto hit = [&](double v) { if (v >= w->segs.back().v + gap && v < len - gap / 2) w->segs.push_back({ v, lerpMap(w->map, v, false) }); };
+    // Scripted clips can arrive without the editor's analysis. Catch
+    // isolated attacks on short resident takes off the audio thread.
+    // Leave the stored markers alone, including across a razor cut.
+    if (c.lock && w->hits.empty() && (w->mode == WM_FULL || w->mode == WM_BEATS) &&
+        c.take->n <= 4 * Take::partFrames && c.take->here()) {
+        const long quiet = c.rate() / 100;
+        long last = c.from;
+        std::vector<long> attacks;
+        for (long f = c.from; f < c.from + c.playLen(); ++f) {
+            if (std::max(std::fabs(c.take->at(f, 0)), std::fabs(c.take->at(f, 1))) <= .005f) continue;
+            if (f - last >= quiet) attacks.push_back(f);
+            last = f;
+        }
+        if (w->rev) std::reverse(attacks.begin(), attacks.end());
+        for (long f : attacks) hit(w->rev ? from + len - f : f - from);
+    }
     if (w->rev) for (size_t k = w->hits.size(); k-- > 0;) hit(from + len - w->hits[k]);
     else for (double h : w->hits) hit(h - from);
     sincTab(); // (made here, off the audio thread)
@@ -200,10 +253,16 @@ double clipSteps(const Clip& c, double secPerStep) {
     return w.freeRun ? (secPerStep > 0 ? w.q1 * c.loops / secPerStep : 0) : w.q1 * c.loops;
 }
 
-bool warpNeedsPool(const Clip& c) { return c.warp && (c.warp->mode == WM_TONES || c.warp->mode == WM_FULL) && (c.warp->pitch != 1 || !c.warp->freeRun); }
+bool warpNeedsPool(const Clip& c) { return c.warp && (c.warp->mode == WM_TONES || c.warp->mode == WM_FULL) && (c.warp->pitch != 1 || c.warp->envelope != 1 || !c.warp->freeRun); }
 
 // ======================================================================= the audio thread
-void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* outL, float* outR, const TempoClock* bend) {
+double ClipWarp::seconds(double at) const {
+    auto i = std::upper_bound(tempo->begin(), tempo->end(), at, [](double x, const Tempo& p) { return x < p.at; });
+    if (i != tempo->begin()) --i;
+    return i->seconds + (at - i->at) * i->speed;
+}
+
+void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* outL, float* outR, const TempoClock* bend, bool stepped) {
     if (n <= 0 || ds <= 0 || c.mute || !c.warp) return;
     const ClipWarp& w = *c.warp;
     const Source src(c, w);
@@ -211,7 +270,7 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
     // q of output sample i of this block, and of samples to come; dq: q a sample now
     const double x0 = bend ? bend->sample(s0) : 0, clipX = bend ? bend->sample(c.at) : 0;
     double qa, dq;
-    if (w.freeRun) { dq = 1 / sr; qa = bend ? (x0 - clipX) * dq : (s0 - c.at) * secPerStep; if (native == 1) qa = std::round(qa * sr) * dq; }
+    if (w.freeRun) { dq = 1 / sr; qa = bend ? (x0 - clipX) * dq : stepped && w.tempo ? w.seconds(s0) - w.seconds(c.at) : (s0 - c.at) * secPerStep; if (native == 1) qa = std::round(qa * sr) * dq; }
     else { dq = ds; qa = s0 - c.at; }
     if (bend && !w.freeRun) { // (a curve that holds one tempo for as long as this clip lasts is a steady tempo to it)
         const double len = bend->sample(c.at + qAll) - clipX, at = c.at - bend->origin;
@@ -222,11 +281,71 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
     if (qa >= qEnd || Q(n) < 0) return;
     const float g = float(s88m::pow(10.0, double(c.gain) / 20));
     const double FI = double(c.fadeIn), FO = double(c.fadeOut);
-    auto shape = [&](double u) { u = std::clamp(u, 0.0, 1.0); const double s = s88m::sin(PI_W / 2 * u); return float(w.curve == 1 ? s : w.curve == 2 ? u : s * s); };
+    auto shape = [&](double u, double bendBy) { u = std::clamp(u, 0.0, 1.0); if (bendBy < 0) u = 1 - s88m::pow(1 - u, s88m::pow(4., -bendBy)); else if (bendBy > 0) u = s88m::pow(u, s88m::pow(4., bendBy)); const double s = s88m::sin(PI_W / 2 * u); return float(w.curve == 1 ? s : w.curve == 2 ? u : s * s); };
+    const double slope = v1 / q1 * dq;
+    const bool natural = w.even && !(bend && !w.freeRun) && std::fabs(slope - native) < 1e-9 * native && w.pitch == 1 && (w.mode != WM_FULL || w.envelope == 1);
+    // Preserve the original attack of a whole recording, authored fades and
+    // contiguous reads. At an exposed cut use output time even on a warp ramp.
+    const double ramp = sr * .005;
+    auto exposed = [&](double v, double next) {
+        if (!natural || native != 1) return true;
+        float l, r, a, b;
+        src.near(v, l, r); src.near(next, a, b);
+        return std::fabs(l) > 1.1f * std::fabs(a - l) + 1e-6f ||
+               std::fabs(r) > 1.1f * std::fabs(b - r) + 1e-6f;
+    };
+    const bool cutStart = (w.rev ? c.from + v1 < src.n : c.from > 0);
+    const bool head = !FI && cutStart
+                      && qa < ramp * dq && exposed(0, 1);
+    const bool cutEnd = c.loops > 1 || (w.rev ? c.from > 0 : c.from + v1 < src.n);
+    const bool tail = !FO && cutEnd && qAll - Q(n) < ramp * dq && exposed(v1 - 1, v1 - 2);
+    const double seam = std::min(.5 * q1 / dq, w.seam ? w.seam / native : ramp);
+    const bool join = c.loops > 1 && (w.seam || exposed(0, 1) || exposed(v1 - 1, v1 - 2));
+    auto smooth = [](double x) { x = std::clamp(x, 0., 1.); return float(x * x * (3 - 2 * x)); };
     auto put = [&](int i, double v, float l, float r) { // v: frames since the clip's start, all its passes
         float e = g;
-        if (FI > 0 && v < FI) e *= shape(v / FI);
-        if (FO > 0 && vAll - v < FO) e *= shape((vAll - v) / FO);
+        if (!w.gainEnv.empty()) {
+            const double f = src.base + src.dir * std::fmod(std::max(0., v), v1);
+            auto b = std::upper_bound(w.gainEnv.begin(), w.gainEnv.end(), f,
+                [](double x, const auto& p) { return x < p.first; });
+            double db = w.gainEnv.back().second;
+            if (b == w.gainEnv.begin()) db = b->second;
+            else if (b != w.gainEnv.end()) {
+                const auto& a = b[-1];
+                db = a.second + (b->second - a.second) * (f - a.first) / (b->first - a.first);
+            }
+            e *= float(s88m::pow(10., db / 20));
+        }
+        if (FI > 0 && v < FI) e *= shape(v / FI, w.curveIn);
+        if (FO > 0 && vAll - v < FO) e *= shape((vAll - v) / FO, w.curveOut);
+        const double q = Q(i);
+        if (head && q < ramp * dq) e *= smooth(q / (ramp * dq));
+        if (tail && qAll - q < ramp * dq) e *= smooth((qAll - q) / (ramp * dq));
+        if (join) {
+            const double pass = std::round(q / q1), dist = std::fabs(q - pass * q1);
+            if (pass > 0 && pass < c.loops && dist < seam * dq) {
+                const double u = dist / (seam * dq);
+                if (!w.seam) e *= smooth(u);
+                else {
+                    // A forward grain from each end, travelling at playback
+                    // pitch. Crossfade to this overlap before the pass resets
+                    // and back to the rendered stream after it has settled.
+                    const double speed = natural ? native : w.mode == WM_REPITCH ? slope : step;
+                    const double half = std::min(seam, (v1 - 1) * .5 / speed);
+                    const double t = (q - pass * q1) / dq;
+                    const double pos = std::clamp(t, -half, half);
+                    const double angle = (1 + pos / std::max(half, 1e-9)) * PI_W / 4;
+                    const int bank = SincTab::bankOf(speed);
+                    float al, ar, bl, br;
+                    src.read(v1 - 1 + (pos - half) * speed, bank, al, ar);
+                    src.read((pos + half) * speed, bank, bl, br);
+                    const float x = float(s88m::cos(angle)), y = float(s88m::sin(angle));
+                    const float mix = smooth(1 - u);
+                    l += mix * (x * al + y * bl - l);
+                    r += mix * (x * ar + y * br - r);
+                }
+            }
+        }
         outL[i] += l * e; outR[i] += r * e;
     };
     size_t seg = 1; // (the map's piece q is in)
@@ -236,9 +355,7 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
         const auto &a = w.map[seg - 1], &b = w.map[seg];
         return a.v + (q - a.q) * (b.v - a.v) / (b.q - a.q);
     };
-    const double slope = v1 / q1 * dq; // (even: the take's frames an output sample)
-    // ---- at its own speed and pitch, whatever the mode: read straight through
-    const bool natural = w.even && !(bend && !w.freeRun) && std::fabs(slope - native) < 1e-9 * native && w.pitch == 1;
+
     if (natural || w.mode == WM_REPITCH) {
         const int bank = SincTab::bankOf(natural ? native : slope);
         const double snap = natural && native == 1 ? std::round(qa / dq) - qa / dq : 0; // (each frame a sample: no reading between)
@@ -306,10 +423,14 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
                 const int pass = std::min(c.loops - 1, int(mid / q1));
                 const double stray = double(w.flux) / 100 * 2 * H * step * (double(hash32(uint32_t(int64_t(k) + 1), uint32_t(c.media), 0x7E47u)) / 4294967296.0 - 0.5);
                 const double v = std::clamp(M(mid - pass * q1) + stray, 0.0, v1), u = (x - k * H) / (2 * H);
-                const float e = k < 0 ? float(u >= 0.5 ? 0.5 - 0.5 * s88m::cos(2 * PI_W * u) : 0) : k == 0 && u < 0.5 ? 1.f : float(0.5 - 0.5 * s88m::cos(2 * PI_W * u)); // (the first grain begins at once)
+                const float e = float(0.5 - 0.5 * s88m::cos(2 * PI_W * u));
                 if (e <= 0) continue;
                 float a, b;
-                src.read(v + (x - (k + 1) * H) * step, bank, a, b);
+                const double pos = k < 0 ? x * step : v + (x - (k + 1) * H) * step;
+                const double f = src.base + src.dir * pos;
+                src.read(pos, bank, a, b);
+                const float edge = smooth(std::min(f, src.n - 1 - f) / (96 * step));
+                if (k >= 0 || f > 96 * step) { a *= edge; b *= edge; }
                 l += e * a; r += e * b;
             }
             const int pass = std::min(c.loops - 1, int(q / q1));
@@ -407,13 +528,15 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
         double qe, ve;
         segEnd(k, qe, ve);
         const double lo = s.seg == 0 ? -1e18 : w.segs[size_t(k)].v, hi = s.seg + 1 == all ? 1e18 : ve, v = place(s.seg, qMid);
-        spectrum(v, lo, hi, rt->ar.data(), rt->ai.data());
+        const bool ready = rt->ready && rt->preparedSeg == s.seg && rt->input == src.w && rt->base == src.base && step * src.dir == rt->stride &&
+            std::fabs(v - rt->prepared) < 1e-8;
+        if (!ready) spectrum(v, lo, hi, rt->ar.data(), rt->ai.data());
         float *ar = rt->ar.data(), *ai = rt->ai.data(), *br = rt->br.data(), *bi = rt->bi.data(), *mag = rt->mag.data(), *rot = rt->rot.data();
         if (s.first) { s.first = false; std::copy_n(ar, N, s.yr.data()); std::copy_n(ai, N, s.yi.data()); }
         else {
             // the frame a hop earlier in the take, at its own speed: from it to this one each partial turned as it should
             // over a hop. So this one's phases are the last one written's, turned as much (no phase is ever unwrapped)
-            spectrum(v - H * step, lo, hi, br, bi);
+            if (!ready || rt->ready < 2) spectrum(v - H * step, lo, hi, br, bi);
             float top = 0;
             for (int b = 0; b <= half; ++b) { const int o = (N - b) & (N - 1); mag[b] = ar[b] * ar[b] + ai[b] * ai[b] + ar[o] * ar[o] + ai[o] * ai[o]; top = std::max(top, mag[b]); }
             const float floorE = top * 1e-12f + 1e-30f;
@@ -448,6 +571,60 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
             }
             std::copy_n(ar, N, s.yr.data()); std::copy_n(ai, N, s.yi.data());
         }
+        rt->ready = 0;
+        // Estimate the vocal tract with two passes of a triangular smoother.
+        // Both sides get the same real gain. Keep the uncolored phase history.
+        if (w.envelope != 1) {
+            const int radius = std::clamp(int(230 * w.pitch * N / sr), 4, half / 2);
+            for (int b = 0; b <= half; ++b) {
+                const int o = (N - b) & (N - 1);
+                mag[b] = std::sqrt(ar[b]*ar[b]+ai[b]*ai[b]+ar[o]*ar[o]+ai[o]*ai[o]);
+            }
+            auto blur = [&](float* in, float* out) {
+                double sum = 0;
+                for (int b = -radius; b <= half; ++b) {
+                    if (b + radius <= half) sum += in[b + radius];
+                    if (b > radius) sum -= in[b - radius - 1];
+                    if (b >= 0) out[b] = float(std::max(0., sum) / (2*radius+1));
+                }
+            };
+            blur(mag, br); blur(br, mag);
+            // A sparse harmonic series can undersample the envelope after a
+            // large shift. Balance its first moment and retain frame energy.
+            double mass = 0, moment = 0, power = 0;
+            for (int b = 0; b <= half; ++b) {
+                const int o = (N - b) & (N - 1);
+                const double p = ar[b]*ar[b]+ai[b]*ai[b]+ar[o]*ar[o]+ai[o]*ai[o];
+                bi[b] = float(std::sqrt(p));
+                mass += bi[b]; moment += b * bi[b]; power += p;
+            }
+            const double center = std::clamp(moment / (mass + 1e-20) / w.envelope, 1., double(half));
+            for (int b = 0; b <= half; ++b) {
+                const double target = std::min(double(half), b * w.envelope);
+                const int j = int(target);
+                const float desired = mag[j] + float(target - j) * (mag[std::min(j+1,half)] - mag[j]);
+                br[b] = std::clamp(desired / (mag[b] + 1e-10f), .01f, 100.f);
+            }
+            double below = 0, above = 0;
+            for (int b = 0; b <= half; ++b) {
+                const double d = (b - center) * bi[b] * br[b];
+                if (d < 0) below -= d; else above += d;
+            }
+            double corrected = 0;
+            const double balance = std::clamp((below + 1e-12) / (above + 1e-12), .05, 20.);
+            for (int b = 0; b <= half; ++b) {
+                if (b > center) br[b] *= float(balance);
+                const double x = bi[b] * br[b];
+                corrected += x * x;
+            }
+            const float scale = float(std::sqrt(power / (corrected + 1e-20)));
+            for (int b = 0; b <= half; ++b) {
+                const float gain = std::min(100.f, br[b] * scale);
+                const int o = (N - b) & (N - 1);
+                ar[b] *= gain; ai[b] *= gain;
+                if (o != b) { ar[o] *= gain; ai[o] *= gain; }
+            }
+        }
         rt->fft.run(ar, ai, true);
         const float k2 = 1.f / (1.5f * float(N));
         for (int m = skip; m < N; ++m) {
@@ -456,6 +633,7 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
             s.l[o] += ar[m] * e; s.r[o] += ai[m] * e;
         }
     };
+    if (fresh) rt->ready = 0;
     if (fresh) for (auto& s : rt->s) s.seg = -1;
     const int nowPass = std::min(c.loops - 1, int(qs / q1));
     const long now = nowPass * nSeg + segAt(qs - nowPass * q1);
@@ -471,7 +649,16 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
         if (s == nullptr) break;
         s->seg = k; s->rd = 0; s->till = 0; s->first = true;
         std::fill_n(s->l.data(), N, 0.f); std::fill_n(s->r.data(), N, 0.f);
-        if (k == now && fresh) for (int b = 3; b >= 1; --b) frame(*s, Q(i0 - b * H + half), b * H); // (begun in the middle: the frames that would have been)
+        // Offset the hops across tracks. At a seek, supply the missing
+        // windows from the attack itself instead of doing four FFT pairs.
+        s->warm = N;
+        if (w.phase <= 0) {
+            if (k == now && fresh) for (int b = 3; b >= 1; --b) frame(*s, Q(i0 - b * H + half), b * H);
+        } else {
+            s->till = (w.phase * (H / 8) + int(k % 2) * (H / 2)) % H;
+            if (k == now && fresh) s->warm = -s->till;
+            s->start = place(k, qs) + s->till * step;
+        }
     }
     const double F = 96;
     for (int i = i0; i < n; ++i) {
@@ -480,10 +667,42 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
         float l = 0, r = 0;
         for (auto& s : rt->s) {
             if (s.seg < 0) continue;
-            if (s.till == 0) { frame(s, Q(i + half), 0); s.till = H; }
+            if (!s.first && (s.till == H * 3 / 8 || s.till == H / 4)) {
+                const long k = s.seg % nSeg;
+                double qe, ve;
+                segEnd(k, qe, ve);
+                const double lo = s.seg == 0 ? -1e18 : w.segs[size_t(k)].v;
+                const double hi = s.seg + 1 == all ? 1e18 : ve;
+                if (s.till == H * 3 / 8) {
+                    rt->preparedSeg = s.seg;
+                    rt->prepared = place(s.seg, Q(i + s.till + half));
+                    rt->input = src.w; rt->base = src.base; rt->stride = step * src.dir;
+                    spectrum(rt->prepared, lo, hi, rt->ar.data(), rt->ai.data());
+                    rt->ready = 1;
+                } else if (rt->ready == 1 && rt->preparedSeg == s.seg) {
+                    spectrum(rt->prepared - H * step, lo, hi, rt->br.data(), rt->bi.data());
+                    rt->ready = 2;
+                }
+            }
+            if (s.till == 0) {
+                frame(s, Q(i + half), 0);
+                s.till = H;
+            }
             --s.till;
             const size_t o = size_t(s.rd);
-            const float a = s.l[o], b = s.r[o];
+            float a = s.l[o], b = s.r[o];
+            if (s.warm < N) {
+                // The dry attack supplies exactly the missing window weight.
+                const int at = s.warm++;
+                float weight = 0;
+                for (int j = at; j >= 0 && j < N; j -= H) {
+                    const float win = rt->win[size_t(j)];
+                    weight += win * win / 1.5f;
+                }
+                float dl, dr;
+                src.read(s.start + at * step, bank, dl, dr);
+                a += (1 - weight) * dl; b += (1 - weight) * dr;
+            }
             s.l[o] = s.r[o] = 0;
             s.rd = (s.rd + 1) & (N - 1);
             // (past the next attack what is left of this one goes: it would only be the smear of what came before)

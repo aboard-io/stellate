@@ -3,7 +3,6 @@
   "title": "Shakuhachi",
   "sentence": "A length of root bamboo, blown across a cut in its end.",
   "sound": "patches:shakuhachi-model",
-  "also": ["models:shakuhachi"],
   "chain": {
     "makes": "The breath crosses a slanted edge cut in the rim. The chin and the lips are the rest of the mouthpiece.",
     "shapes": "A thick bamboo tube, open at both ends, with only five holes.",

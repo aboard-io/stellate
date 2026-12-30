@@ -1,6 +1,8 @@
 // Reads .env files: lists variable names only, grouped by comments, and never exposes any value. MIT
 import { clean, clip, count } from '../shared/util.mjs';
 
+/** @import { Branch, Fact, Match, Part, Read } from '../shared/util.mjs' */
+
 /** Check whether a value opens a multiline quote so continuation lines are skipped safely.
  * @param {string} val
  * @returns {string} */
@@ -19,7 +21,7 @@ function openQuote(val) {
   return q;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const lines = text.split(/\r?\n/);
   /** @type {Array<{ title: string, names: string[] }>} */
@@ -54,7 +56,7 @@ export function read({ text, name }) {
       }
       continue;
     }
-    const m = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(line);
+    const m = /** @type {Match<1 | 2> | null} */ (/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(line));
     if (!m) continue;
     const varName = m[1];
     // Inspect the right-hand side only to track multiline quotes; never keep the value.
@@ -68,7 +70,7 @@ export function read({ text, name }) {
 
   if (!seen.size) return null;
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [
     ['Variables', count(seen.size, 'name')],
     ['Values', 'Hidden']
@@ -76,10 +78,10 @@ export function read({ text, name }) {
   const namedGroups = groups.filter(g => g.title);
   if (namedGroups.length > 1) facts.push(['Sections', count(namedGroups.length, 'section')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (namedGroups.length > 0 && groups.length > 1) {
-    /** @type {Array<[number, string, string?]>} */
+    /** @type {Branch[]} */
     const tree = [];
     for (const g of groups) {
       const label = g.title || 'General';

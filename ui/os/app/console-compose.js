@@ -22,7 +22,7 @@ const cur = () => { const co = U.console; if (!co.cur) co.cur = { at: 0, unit: '
 const whereOf = t => { const tr = M.song.tracks[t]; if (!tr || !tr.patterns) return null; const p = A.patternIndex(t), pat = tr.patterns[p]; return pat ? { t, tr, p, pat, drum: tr.mode === 3 } : null; };
 const where = () => whereOf(K.trackHere());
 const keyOf = () => ({ key: M.song.key | 0, scale: (M.SCALES && M.scaleSteps(String(M.song.scale))) || String(M.song.scale || 'MAJOR') });
-const lenOf = (/** @type {any} */ w) => Math.max(1, w.pat.len | 0 || BAR);
+const lenOf = (/** @type {{ pat: {len: number} }} */ w) => Math.max(1, w.pat.len | 0 || BAR);
 /** the span the cursor's unit covers: a note (from its start to the next), or the unit it is in */
 const unitSpan = (/** @type {any} */ w) => {
   const c = cur(), L = lenOf(w);

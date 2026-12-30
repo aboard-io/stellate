@@ -1,5 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:ornament</title>
-<line x1="4" y1="15" x2="10" y2="15" stroke-width="2" opacity="0.35"/><line x1="14" y1="15" x2="20" y2="15" stroke-width="2" opacity="0.35"/>
-  <polyline points="4,12 8,12 10,7 12,12 14,15 16,12 20,12" stroke-width="2" stroke="none" style="stroke:var(--accent,#00758f)"/>
-  <circle cx="10" cy="7" r="1.6" fill="none" stroke="none" style="fill:var(--accent,#00758f)"/>
+  <polyline points="4,13 7,8 10,15 14,8 17,15 20,10"/>
 </svg>

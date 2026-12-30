@@ -65,6 +65,7 @@ function panel() {
   for (const name of ['true-lamps', 'display', 'classics/pictured']) load(name);
   const canvas = () => ({
     dataset: {}, isConnected: true, visible: true, cloneNode: canvas,
+    closest() { return null; },
     replaceWith(n) { this.isConnected = false; w.cv = n; },
     getClientRects() {
       return [{ left: 0, right: 100, top: this.visible ? 0 : 700, bottom: 800 }];

@@ -1,0 +1,25 @@
+{
+  // Web Worker and Service Worker scripts under the full strict standard (docs/TYPES.md).
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "useUnknownInCatchVariables": true,
+    "target": "es2022",
+    "lib": ["es2022", "webworker"],
+    "types": [],
+    "skipLibCheck": false
+  },
+  "include": [
+    "ui/sw.js",
+    "ui/*-worker.js",
+    "ui/lib/glitch/worker.js"
+  ]
+}

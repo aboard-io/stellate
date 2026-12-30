@@ -13,7 +13,7 @@ test "a kit of eight pads, each on a drum circuit" for pad in neural9_drum_kit_d
   end
 end
 
-test "voices of core {core}: settings on their knobs, no name twice" for core in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+test "voices of core {core}: settings on their knobs, no name twice" for core in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
   let voices = neural9_core_voices(core)
   expect len(voices) > 0
   let names = map(voices, v => v.name)
@@ -54,5 +54,5 @@ test "a whole sound: {preset.name}" for preset in neural9_sound_presets()
 end
 
 test "two programs on one chip" for mode in [-3, 0, 11, 40]
-  expect universal_gm_chip(0, 40, mode) is universal_gm_chip(0, 40, clamp(mode, 0, 11))
+  expect neural9_chip(0, 40, mode) is neural9_chip(0, 40, clamp(mode, 0, 11))
 end

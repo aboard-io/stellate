@@ -24,7 +24,7 @@ S88TableLook('plate', {
   draw(P,t) {
     P.part('frame','walnut'); P.part('feet','springSteel');
     P.part('springs','brass'); P.part('rails','brass');
-    P.part('skin','springSteel',null,{y:59});
+    P.part('skin','springSteel',null,{y:59,x:t.still ? 0 : .18*t.loud*Math.sin(95*t.secs)});
     const x=-2.55+.015*t.v('DAMP');
     P.part('backing','springSteel',null,{x:x-1.5});
     P.part('pad','damperFelt',[.14,.19,.18],{x,y:59});

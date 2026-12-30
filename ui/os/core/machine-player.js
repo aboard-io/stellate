@@ -58,7 +58,7 @@ function send() {
     const go = () => {
       if (P.run !== r || r.turn !== mine) return;
       const g = F.song(state()); g.bpm = r.bpm = bpm(); r.at = F.seat(state()); r.waits = false;
-      r.engine.call('setSong', JSON.stringify(g));
+      r.engine.call('setSong', JSON.stringify(g), false);
     };
     needs(r.engine, F.song(s), r.sent).then(go, e => { (root.S88Faults || console).error('a sound did not come', e); go(); });
     return;

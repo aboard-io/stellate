@@ -17,13 +17,13 @@ import { native, buildNative } from '../tools/fit/fit.mjs';
 const require = createRequire(import.meta.url), ui = new URL('../ui/', import.meta.url).pathname;
 const N = require('../ui/fit-notes.js'), J = require('../ui/fit-job.js'), Search = require('../ui/fit-search.js');
 const R = J.RATE;
-const ok = words => console.log('ok ' + words);
+const ok = (/** @type {string} */ words) => console.log('ok ' + words);
 
 // Every family preset can be probed. Only offer the recording worker voices
 // it knows how to synthesize. The picker uses this same catalogue.
 {
-  const voices = JSON.parse(readFileSync(new URL('../tools/model-lab-voices.json', import.meta.url)));
-  const family = JSON.parse(readFileSync(ui + 'presets/patches.json')).filter(p => p.patch.instrument);
+  const voices = JSON.parse(readFileSync(new URL('../tools/model-lab-voices.json', import.meta.url), 'utf8'));
+  const family = JSON.parse(readFileSync(ui + 'presets/patches.json','utf8')).filter(p => p.patch.instrument);
   assert.deepEqual(family.map(p => p.patch.instrument.id).sort(), Object.keys(voices).sort());
   const unsupported = [];
   for (const {name, patch} of family) {
@@ -89,7 +89,9 @@ assert.equal(kept.length, 1);
 assert.ok(notes[kept[0]].key > 45 && notes[kept[0]].key < 64);
 assert.deepEqual(N.held(notes.slice(0, 2)), []);
 // A strong second harmonic on a sustained reed is not a beating drumhead.
-for (const [name, keys] of [['Shehnai', [84, 85, 86]], ['Melodic tom', [45, 50, 55, 60]]]) {
+/** @type {[string, number[]][]} */
+const pitches = [['Shehnai', [84, 85, 86]], ['Melodic tom', [45, 50, 55, 60]]];
+for (const [name, keys] of pitches) {
   const rec = await recordEngine(named(name).patch, keys, { dur: 1, gap: 2 });
   assert.deepEqual(N.find(rec.x, R).filter(n => !n.why).map(n => n.key), keys, name);
 }
@@ -97,41 +99,56 @@ ok('five notes are found where they begin, at their pitch; hiss and clipping are
 
 // which instrument it is: the models themselves (rendered by the shipped engine), and wrong-instrument confidence guard
 {
-  const p = port(), names = catalog.map(m => m.name), guess = async (samples, notes) => p.ask('guess', { samples, rate: R, notes, names });
-  assert.equal((await guess(x, notes))[0].name, 'Nylon guitar');
+  const p = port(), names = catalog.map(m => m.name);
+  /** @typedef {{name:string,p:number,error:number}} Pick */
+  /** @param {Float32Array} samples @param {ReturnType<typeof N.find>} notes @returns {Promise<Pick[]>} */
+  const guess = async (samples, notes) => p.ask('guess', { samples, rate: R, notes, names });
+  /** @param {Pick[]} said */
+  const ranked = said => {
+    assert.ok(said.every((q, i) => q.p === 0 || (i === 0 && q.p === J.SURE)));
+    assert.ok(said.every((q, i) => !i || q.error >= (said[i-1]?.error ?? Infinity)));
+    const first = said[0];
+    assert.ok(first);
+    return first;
+  };
+  assert.equal(ranked(await guess(x, notes)).name, 'Nylon guitar');
   const allPatches = JSON.parse(readFileSync(ui + 'presets/patches.json', 'utf8'));
-  const patchOf = name => {
+  const patchOf = (/** @type {string} */ name) => {
     const f = allPatches.find(q => q.name === name + ', model');
     const out = f.patch.instrument ? J.resonator(f.patch) : structuredClone(f.patch);
     out.player = 0;
     return out;
   };
-  for (const [name, keys] of [
+  /** @type {[string, number[]][]} */
+  const examples = [
     ['Cello', [43, 50, 57]], ['Alto sax', [55, 62, 69]], ['Trumpet', [60, 67, 74]], ['Marimba', [48, 58, 67]],
     ['Grand piano', [40, 55, 70]], ['Flute', [64, 72, 80]], ['Pipe organ', [48, 60, 72]],
     ['Cornett', [60, 64, 67, 72]], ['Shehnai', [60, 65, 70, 74]], ['Blown bottle', [60, 65, 70, 75]],
     ['Whistle', [72, 76, 80, 84]], ['Melodic tom', [45, 50, 55, 60]]
-  ]) {
+  ];
+  for (const [name, keys] of examples) {
     const rec = await recordEngine(named(name).patch, keys, { dur: 1.1, gap: 1.6 });
     const said = await guess(rec.x, N.find(rec.x, R).filter(n => !n.why));
+    const top = ranked(said);
     assert.ok(said.slice(0, 4).some(q => q.name === name), name + ': ' + said.slice(0, 4).map(q => q.name));
     if (['Trumpet', 'Cornett', 'Shehnai', 'Blown bottle', 'Whistle', 'Melodic tom'].includes(name))
-      assert.equal(said[0].name, name, name + ' first guess (got ' + said[0].name + ')');
-    assert.ok(Math.abs(said.reduce((s, q) => s + q.p, 0) - 1) < 1e-6);
+      assert.equal(top.name, name, name + ' first guess (got ' + top.name + ')');
   }
   const high = await recordEngine(named('Cornett').patch, [79, 83, 86], { dur: 1.1, gap: 1.6, vels: [76, 76, 76] });
-  const [first] = await guess(high.x, N.find(high.x, R).filter(n => !n.why));
+  const first = ranked(await guess(high.x, N.find(high.x, R).filter(n => !n.why)));
   assert.ok(first.name === 'Cornett' || first.p < J.SURE, 'high cornett was confidently misidentified');
-  // Wrong / removed instruments (including Fretless bass against Finger bass) must never exceed 70% confidence.
+  // Wrong / removed instruments (including Fretless bass against Finger bass) must never trigger automatic selection.
   for (const [name, keys] of [['Fretless bass', [36, 41, 45]], ['Fretless bass', [36, 40, 43, 47]], ['Taiko', [41, 45, 48, 52]], ['Slap bass', [36, 41, 45]], ['Muted guitar', [50, 55, 60, 64]]]) {
     const rec = await recordEngine(patchOf(name), keys, { dur: 1.1, gap: 1.6 });
     const said = await guess(rec.x, N.find(rec.x, R).filter(n => !n.why));
-    assert.ok(said[0].p <= J.SURE, `${name} wrongly exceeded 70%: ${said[0].name} ${(said[0].p * 100).toFixed(1)}%`);
-    assert.ok(Math.abs(said.reduce((s, q) => s + q.p, 0) - 1) < 1e-6);
+    const top = ranked(said);
+    assert.ok(top.p < J.SURE, `${name} triggered automatic selection: ${top.name} ${(top.p * 100).toFixed(1)}%`);
   }
+  const single = await p.ask('guess', { samples: x, rate: R, notes: [notes[0], notes[0], notes[0]], names: ['Nylon guitar'] });
+  assert.equal(single[0].p, 0);
   assert.deepEqual((await p.ask('guess', { samples: x, rate: R, notes, names: ['Harp', 'Oboe'] })).map(q => q.name), ['Harp', 'Oboe']);
 }
-ok('the guess knows the models (Trumpet first, 5 additions first, wrong instruments <= 70%), as likelihoods that add up to one');
+ok('the guess knows the models, by measured distance, with a separate confidence threshold');
 
 // 2. the search
 const recordings = notes.map(n => J.cut(x, n)), s1 = Search(1, port), heard = [];
@@ -182,6 +199,8 @@ ok('the search finds a known guitar again, guards held-out notes, and stops when
   const gp = port({ onDrums: () => { ++drumLoads; } }), names = catalog.map(m => m.name);
   globalThis.window = globalThis;
   require('../ui/model.js');
+  /** @typedef {{pos:number, posY?:number, posZ?:number, damp?:number, cons?:number, breath?:number, fine?:number, env?:Record<string,number>, tone?:Record<string,number>}} Setting */
+  /** @param {ReturnType<typeof named>} model @param {Setting} set */
   const patchWith = (model, set) => {
     const base = structuredClone(model.patch), { env, tone, ...rest } = set;
     Object.assign(base.ops[0], rest);
@@ -189,6 +208,7 @@ ok('the search finds a known guitar again, guards held-out notes, and stops when
     if (tone) Object.assign(base, tone);
     return globalThis.S88.patch(base);
   };
+  /** @param {ReturnType<typeof named>} model @param {number[]} keys @param {Setting} set */
   const synth = async (model, keys, set, { vels = null, dur = 1.1, gap = 1.6 } = {}) =>
     (await recordEngine(patchWith(model, set), keys, { vels, dur, gap })).x;
 
@@ -204,6 +224,7 @@ ok('the search finds a known guitar again, guards held-out notes, and stops when
 
   // Strict shipped-engine parity (<= 0.5 dB) and unseen-note recovery (<= 1.5 dB per band, <= 5 cents) on all 5 new models.
   // The two unseen keys never enter the recording, guess, or search.
+  /** @type {[string, number[], number[], Setting, number][]} */
   const NEW_CASES = [
     ['Cornett', [60, 64, 67, 72], [62, 69], { pos: 68, posY: 58, posZ: 62, damp: 64, cons: 28, env: { a: 60 } }, 1.1],
     ['Shehnai', [60, 65, 70, 74], [62, 68], { pos: 114, posY: 58, damp: 32, posZ: 24, cons: 60, breath: 14 }, 1.1],
@@ -262,14 +283,16 @@ ok('the search finds a known guitar again, guards held-out notes, and stops when
 ok('all 5 new models pass shipped-engine parity (<= 0.5 dB) and unseen-note recovery (<= 1.5 dB, <= 5 c), lazy drum module works, and wrong instruments stay far');
 
 // 3. the browser's and the native fitter
-buildNative();
+if (!process.env.FIT_NO_BUILD) buildNative();
 const tmp = mkdtempSync(join(tmpdir(), 's88model-'));
 try {
-  for (const [name, keys, set] of [
+  /** @type {[string, number[], object][]} */
+  const parityCases = [
     ['Nylon guitar', KEYS, truth], ['Oboe', [62, 67, 72], { pos: 96, damp: 44 }], ['Marimba', [48, 55, 60], { pos: 90, damp: 60 }],
     ['Cello', [48, 55, 62], { posY: 60 }], ['Grand piano', [48, 60, 67], { pos: 92 }], ['Trumpet', [60, 65, 70], { damp: 74 }],
     ['Cornett', [60, 64, 67], { pos: 70, posZ: 40, damp: 30 }], ['Melodic tom', [45, 50, 55], { pos: 96, posZ: 25, fine: -15 }]
-  ]) {
+  ];
+  for (const [name, keys, set] of parityCases) {
     const model = named(name), rec = await record(model, keys, set), list = rec.at.map((start, i) => ({ key: keys[i], level: -20, sustained: false, start, end: start + 2 }));
     const mine = list.map(n => J.cut(rec.x, n)), web = await s1.fit(model, list, [], mine, { evals: 100, stale: 1 });
     const job = J.job(model, list, [], { evals: 100, stale: 1 });
@@ -286,8 +309,7 @@ try {
     const tom = named('Melodic tom'), y = await renderEngineNote(tom.patch, 50, { vel: 96, dur: 1.2, tail: 0.1 });
     const wav = join(tmp, 'tom50.wav');
     writeFileSync(wav, writeWav(R, y));
-    const cJob = J.job(tom, [{ key: 50, level: -10, start: 0, end: 1.2 }], []);
-    cJob.cache = join(tmp, 'cache');
+    const cJob = { ...J.job(tom, [{ key: 50, level: -10, start: 0, end: 1.2 }], []), cache: join(tmp, 'cache') };
     cJob.notes[0].ref = { file: wav, start: 0, end: 1.2 };
     cJob.notes[0].modelFile = wav;
     const cold = native('eval-features', cJob, [], tmp);
@@ -334,9 +356,9 @@ ok('the preset is an ordinary one: the shipped engine plays what the fitter play
     globalThis.S88App = { modelFrom: { notes: [], usable: () => [] } };
     globalThis.S88Web = { compare: () => ({ reference: { gain: { value: 0 } }, release: () => ++released }) };
     globalThis.OfflineAudioContext = class {
-      constructor(ch, len, sr) { this.len = len; this.sr = sr; }
+      constructor(/** @type {number} */ _ch, /** @type {number} */ len, /** @type {number} */ sr) { this.len = len; this.sr = sr; }
       async decodeAudioData() { return { sampleRate: 44100, length: 44100 * 200, numberOfChannels: 1, getChannelData: () => new Float32Array(44100 * 200) }; }
-      createBuffer(ch, len, sr) { return { len, sr, copyToChannel() {} }; }
+      createBuffer(/** @type {number} */ _ch, /** @type {number} */ len, /** @type {number} */ sr) { return { len, sr, copyToChannel() {} }; }
       createBufferSource() { return { connect() {}, start() {} }; }
       async startRendering() { ++resampled; return { getChannelData: () => new Float32Array(this.len) }; }
     };

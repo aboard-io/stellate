@@ -354,6 +354,41 @@ ${markersXml.length ? '      <Markers>\n' + markersXml.join('\n') + '\n      </M
   return { metadataXml, projectXml, audioEntries, name: title.replace(/[\/\\:*?"<>|]/g, ' ').trim() + '.dawproject' };
 }
 
+// Keep the grid alongside the standard arrangement. Other hosts can
+// ignore this entry. Only restore strips that survived the conversion.
+const gridFile='stellate/grids.json';
+/** @param {Song} song */
+function gridEntries(song) {
+  const M=root.S88 || require('../../model.js');
+  /** @type {Array<{ t?: number; g?: number; pad?: number } & LabGrid>} */
+  const grids=[];
+  /** @param {{ inserts?: Insert[]; joins?: LabJoin[] } | null | undefined} strip @param {{ t?: number; g?: number; pad?: number }} at */
+  const save=(strip,at)=>{
+    if (strip?.inserts?.length) grids.push({...at,...M.gridOf(strip)});
+  };
+  save(song.mix,{g:-1});
+  song.buses?.forEach((bus,g)=>save(bus,{g}));
+  song.tracks?.forEach((track,t)=>{
+    save(track,{t});
+    track.kit?.forEach((pad,p)=>save(pad?.strip,{t,pad:p}));
+  });
+  return grids.length ? [{name:gridFile,data:JSON.stringify(grids)}] : [];
+}
+/** @param {Song | SongData | RawSong} song @param {unknown} grids */
+function restoreGrids(song,grids) {
+  const M=root.S88 || require('../../model.js');
+  if (!Array.isArray(grids)) return;
+  for (const entry of grids) {
+    if (M.gridError(entry)) continue;
+    const {t,g,pad,inserts,joins}=entry;
+    if (![t,g,pad].every(v=>v==null || Number.isInteger(v))) continue;
+    const track=t != null ? song.tracks?.[t] : undefined;
+    const strip=g===-1 ? (song.mix ||= {}) : g!=null ? song.buses?.[g] :
+      pad==null ? track : track?.kit?.[pad] && (track.kit[pad].strip ||= {});
+    if (strip) Object.assign(strip,{inserts:inserts.map((/** @type {Insert} */ x)=>M.insert(x)),joins});
+  }
+}
+
 /** Export a Stellate 88 song as a `.dawproject` ZIP archive (Uint8Array).
  * @param {any} song @param {any} [opts] */
 async function exportProject(song, opts = {}) {
@@ -363,6 +398,7 @@ async function exportProject(song, opts = {}) {
   const entries = [
     { name: 'metadata.xml', data: metadataXml },
     { name: 'project.xml', data: projectXml },
+    ...gridEntries(song),
     ...audioEntries,
   ];
   const bytes = await Z.writeAsync(entries);
@@ -377,6 +413,7 @@ function exportProjectSync(song, opts = {}) {
   const entries = [
     { name: 'metadata.xml', data: metadataXml },
     { name: 'project.xml', data: projectXml },
+    ...gridEntries(song),
     ...audioEntries,
   ];
   return { name, bytes: Z.write(entries), metadataXml, projectXml, entries: entries.map(e => e.name) };
@@ -629,6 +666,8 @@ async function importProject(bytes) {
   const mBytes = await archive.get('metadata.xml', 1 << 20);
   const metadataXml = mBytes ? dec.decode(mBytes) : '';
   const { song, report, audioRefs } = parseProjectXml(projectXml, metadataXml);
+  const saved=await archive.get(gridFile,4<<20);
+  if (saved) restoreGrids(song,JSON.parse(dec.decode(saved)));
   const audioFiles = [];
   for (const ref of audioRefs) {
     const b = await archive.get(ref.path);

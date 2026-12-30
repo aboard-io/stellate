@@ -1,41 +1,81 @@
 // STELLATE 88: VISUAL TRANSFORMATION LANGUAGE ENGINE (docs/TRANSFORMS.md; ui/os/music/transforms.js).
 // Grid evaluator, pure grid editors, lossless SPL round-trip, and built-in presets (including 4-part fugue).
 // Pure: zero DOM, zero clock, deterministic seed. Defines window.S88Transforms (and module.exports in Node).
-(function (root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
-const TT = root.S88TransformTiles || (typeof require === 'function' ? /** @type {any} */ (require)('./transform-tiles.js') : null);
+
+/** @param {unknown} v @returns {v is S88TransformTilesApi} */
+function isTilesApi(v) {
+  return typeof v === 'object' && v !== null && 'LIST' in v && 'get' in v && 'checkVoices' in v;
+}
+
+/** @returns {S88TransformTilesApi} */
+function loadTiles() {
+  if (root.S88TransformTiles) return root.S88TransformTiles;
+  if (typeof require === 'function') {
+    const mod = require('./transform-tiles.js');
+    if (isTilesApi(mod)) return mod;
+  }
+  throw new Error('S88TransformTiles is required before S88Transforms');
+}
+
+const TT = loadTiles();
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 
-/** @typedef {{ r: number, c: number, tile: string, params?: Record<string, any>, down?: boolean, up?: boolean, bypass?: boolean, mute?: boolean }} TCell */
-/** @typedef {{ id: string, name: string, about?: string, rows: number, cols: number, seed: number, live?: boolean, cells: TCell[] }} TProgram */
+/** @typedef {TransformCell} TCell */
+/** @typedef {TransformProgram} TProgram */
+/** @typedef {null | boolean | number | string | SplValue[] | { [k: string]: SplValue }} SplValue */
 
-/** Deep-clone plain JSON-safe data. */
-function clone(/** @type {any} */ v) { return JSON.parse(JSON.stringify(v)); }
+/** Deep-clone plain JSON-safe data.
+ * @template T @param {T} v @returns {T} */
+function clone(v) { return JSON.parse(JSON.stringify(v)); }
+
+/** @param {unknown} v @returns {v is object} */
+function isObj(v) { return typeof v === 'object' && v !== null && !Array.isArray(v); }
+
+/** @param {unknown} v @returns {v is TransformParamValue} */
+function isParamValue(v) {
+  return typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
+}
+
+/** @param {unknown} raw @returns {TransformParams} */
+function copyParams(raw) {
+  /** @type {TransformParams} */
+  const out = {};
+  if (!isObj(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (isParamValue(v)) out[k] = v;
+  }
+  return out;
+}
 
 /** Normalize a program object into canonical shape.
- * @param {any} raw @returns {TProgram} */
+ * @param {unknown} raw @returns {TProgram} */
 function normalize(raw) {
-  const p = raw && typeof raw === 'object' ? raw : {};
+  /** @type {Partial<Record<'id'|'name'|'about'|'rows'|'cols'|'seed'|'live'|'cells', unknown>>} */
+  const p = isObj(raw) ? raw : {};
   const rawCells = Array.isArray(p.cells) ? p.cells : [];
   let maxR = 0, maxC = 0;
   /** @type {Map<string, TCell>} */
   const byPos = new Map();
   for (const item of rawCells) {
-    if (!item || typeof item !== 'object') continue;
-    const r = Number(item.r), c = Number(item.c);
+    if (!isObj(item)) continue;
+    /** @type {Partial<Record<'r'|'c'|'tile'|'params'|'down'|'up'|'bypass'|'mute', unknown>>} */
+    const rec = item;
+    const r = Number(rec.r), c = Number(rec.c);
     if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || r >= 8 || c < 0 || c >= 16) {
       throw new Error('Cell outside the grid');
     }
     if (byPos.has(r + ':' + c)) throw new Error('Two cells at the same position');
-    const tile = typeof item.tile === 'string' ? item.tile : '';
-    const cell = /** @type {TCell} */ ({ r, c, tile });
-    if (item.params && typeof item.params === 'object' && Object.keys(item.params).length) {
-      cell.params = clone(item.params);
-    }
-    if (item.down) cell.down = true;
-    if (item.up) cell.up = true;
-    if (item.bypass) cell.bypass = true;
-    if (item.mute) cell.mute = true;
+    const tile = typeof rec.tile === 'string' ? rec.tile : '';
+    /** @type {TCell} */
+    const cell = { r, c, tile };
+    const params = copyParams(rec.params);
+    if (Object.keys(params).length) cell.params = params;
+    if (rec.down) cell.down = true;
+    if (rec.up) cell.up = true;
+    if (rec.bypass) cell.bypass = true;
+    if (rec.mute) cell.mute = true;
     byPos.set(r + ':' + c, cell);
     if (r > maxR) maxR = r;
     if (c > maxC) maxC = c;
@@ -43,14 +83,15 @@ function normalize(raw) {
   const rows = clamp(Math.max(Math.round(Number(p.rows) || 1), maxR + 1), 1, 8);
   const cols = clamp(Math.max(Math.round(Number(p.cols) || 4), maxC + 1), 1, 16);
   const cells = [...byPos.values()].sort((a, b) => a.r - b.r || a.c - b.c);
-  const out = /** @type {TProgram} */ ({
+  /** @type {TProgram} */
+  const out = {
     id: String(p.id || 'custom'),
     name: String(p.name || 'Transform'),
     rows,
     cols,
     seed: Number.isFinite(Number(p.seed)) ? Math.round(Number(p.seed)) : 1,
     cells,
-  });
+  };
   if (p.about) out.about = String(p.about);
   if (p.live != null) out.live = !!p.live;
   return out;
@@ -69,16 +110,17 @@ function hashStr(/** @type {string} */ s) {
 
 // ========================================================================= Pure grid editors
 
-function cellAt(/** @type {TProgram} */ prog, /** @type {number} */ r, /** @type {number} */ c) {
+function cellAt(/** @type {Partial<TProgram>} */ prog, /** @type {number} */ r, /** @type {number} */ c) {
   return (prog.cells || []).find(x => x.r === r && x.c === c) || null;
 }
 
-function addTile(/** @type {TProgram} */ prog, /** @type {number} */ r, /** @type {number} */ c, /** @type {string} */ tileId, /** @type {Record<string, any>} */ params = {}, /** @type {{ down?: boolean, up?: boolean }} */ flags = {}) {
+function addTile(/** @type {TProgram} */ prog, /** @type {number} */ r, /** @type {number} */ c, /** @type {string} */ tileId, /** @type {TransformParams} */ params = {}, /** @type {{ down?: boolean, up?: boolean }} */ flags = {}) {
   const next = normalize(prog);
   const rr = clamp(Math.round(r), 0, 7), cc = clamp(Math.round(c), 0, 15);
   next.cells = next.cells.filter(x => !(x.r === rr && x.c === cc));
-  const cell = /** @type {TCell} */ ({ r: rr, c: cc, tile: tileId });
-  const merged = TT ? TT.defaultsOf(tileId, params) : { ...params };
+  /** @type {TCell} */
+  const cell = { r: rr, c: cc, tile: tileId };
+  const merged = TT.defaultsOf(tileId, params);
   const stripped = stripDefaults(tileId, merged);
   if (Object.keys(stripped).length) cell.params = stripped;
   if (flags.down || tileId === 'split') cell.down = true;
@@ -107,7 +149,7 @@ function removeTile(/** @type {TProgram} */ prog, /** @type {number} */ r, /** @
   return normalize(next);
 }
 
-function setTile(/** @type {TProgram} */ prog, /** @type {number} */ r, /** @type {number} */ c, /** @type {Record<string, any>} */ patch) {
+function setTile(/** @type {TProgram} */ prog, /** @type {number} */ r, /** @type {number} */ c, /** @type {TransformCellPatch} */ patch) {
   const next = normalize(prog);
   const cell = cellAt(next, r, c);
   if (!cell) return next;
@@ -117,13 +159,13 @@ function setTile(/** @type {TProgram} */ prog, /** @type {number} */ r, /** @typ
   if (patch.down === false && cell.tile === 'split') cell.tile = '';
   if (patch.up !== undefined) { if (patch.up) cell.up = true; else delete cell.up; }
   if (patch.params && typeof patch.params === 'object') {
-    const cur = TT ? TT.defaultsOf(cell.tile, cell.params || {}) : { ...(cell.params || {}) };
+    const cur = TT.defaultsOf(cell.tile, cell.params || {});
     const merged = { ...cur, ...patch.params };
     const stripped = stripDefaults(cell.tile, merged);
     if (Object.keys(stripped).length) cell.params = stripped; else delete cell.params;
   }
-  if (patch.key !== undefined) {
-    const cur = TT ? TT.defaultsOf(cell.tile, cell.params || {}) : { ...(cell.params || {}) };
+  if (patch.key !== undefined && patch.value !== undefined) {
+    const cur = TT.defaultsOf(cell.tile, cell.params || {});
     cur[patch.key] = patch.value;
     const stripped = stripDefaults(cell.tile, cur);
     if (Object.keys(stripped).length) cell.params = stripped; else delete cell.params;
@@ -166,13 +208,14 @@ function toggleJoin(/** @type {TProgram} */ prog, /** @type {number} */ r, /** @
   return normalize(next);
 }
 
-function stripDefaults(/** @type {string} */ tileId, /** @type {Record<string, any>} */ params) {
-  const def = TT ? TT.get(tileId) : null;
+function stripDefaults(/** @type {string} */ tileId, /** @type {TransformParams} */ params) {
+  const def = TT.get(tileId);
   if (!def) return { ...params };
-  /** @type {Record<string, any>} */
+  /** @type {TransformParams} */
   const out = {};
   for (const pr of def.params) {
-    if (params[pr.key] !== undefined && params[pr.key] !== pr.def) out[pr.key] = params[pr.key];
+    const val = params[pr.key];
+    if (val !== undefined && val !== pr.def) out[pr.key] = val;
   }
   return out;
 }
@@ -180,7 +223,7 @@ function stripDefaults(/** @type {string} */ tileId, /** @type {Record<string, a
 // ========================================================================= Grid evaluator
 
 /** Merge two optional note streams.
- * @param {any[] | null} a @param {any[] | null} b @returns {any[] | null} */
+ * @param {TransformNote[] | null} a @param {TransformNote[] | null} b @returns {TransformNote[] | null} */
 function mergeStreams(a, b) {
   if (a === null) return b === null ? null : TT.cloneNotes(b);
   if (b === null) return TT.cloneNotes(a);
@@ -190,7 +233,10 @@ function mergeStreams(a, b) {
 /** Reject feedback before running any cell, including in an empty preview.
  * @param {TProgram} prog @param {Record<string, TProgram>} library */
 function validate(prog, library) {
-  const visiting = new Set(), done = new Set();
+  /** @type {Set<string>} */
+  const visiting = new Set();
+  /** @type {Set<string>} */
+  const done = new Set();
   function visit(/** @type {TProgram} */ p) {
     if (visiting.has(p.id)) throw new Error('Program cycle at ' + p.id);
     if (done.has(p.id)) return;
@@ -209,8 +255,9 @@ function validate(prog, library) {
       const ref = String(cell.params?.ref || '').trim();
       if (!ref) continue;
       if (visiting.has(ref)) throw new Error('Program cycle at ' + ref);
-      if (!library[ref]) throw new Error('Unknown program ' + ref);
-      visit(library[ref]);
+      const target = library[ref];
+      if (!target) throw new Error('Unknown program ' + ref);
+      visit(target);
     }
     visiting.delete(p.id);
     done.add(p.id);
@@ -219,14 +266,17 @@ function validate(prog, library) {
 }
 
 /** Evaluate a transformation grid program deterministically on input notes.
- * @param {any} rawProgram @param {any[]} inputNotes @param {any} [rawCtx]
- * @returns {{ notes: any[], rows: Record<number, any[]>, trace: any[][][], check: any, program: TProgram, empty?: boolean, keyInfo?: { key: number, scale: string, inferred: boolean } }} */
+ * @param {unknown} rawProgram @param {readonly Note[]} inputNotes @param {TransformCtxInput} [rawCtx]
+ * @returns {TransformRunResult} */
 function run(rawProgram, inputNotes, rawCtx = {}) {
   const prog = normalize(rawProgram);
   const library = buildLibraryMap(rawCtx.library);
   validate(prog, library);
-  const srcNotes = Array.isArray(inputNotes) ? TT.sortNotes(inputNotes) : [];
-  /** @type {any[][][]} */
+  const normalizedIn = Array.isArray(inputNotes)
+    ? inputNotes.map(n => ({ ...n, l: n.l ?? 1 }))
+    : [];
+  const srcNotes = TT.sortNotes(normalizedIn);
+  /** @type {TransformNote[][][]} */
   const trace = Array.from({ length: prog.rows }, () => Array.from({ length: prog.cols }, () => []));
   if (!srcNotes.length) {
     return {
@@ -245,6 +295,7 @@ function run(rawProgram, inputNotes, rawCtx = {}) {
     ? { key: Number(rawCtx.key || 0), scale: String(rawCtx.scale || 'MAJOR'), inferred: false }
     : TT.inferSubjectKey(srcNotes, Number(rawCtx.key || 0), String(rawCtx.scale || 'MAJOR'));
 
+  /** @type {TransformCtx} */
   const baseCtx = {
     key: keyInfo.key,
     scale: keyInfo.scale,
@@ -261,7 +312,7 @@ function run(rawProgram, inputNotes, rawCtx = {}) {
     library,
     chordAt: rawCtx.chordAt,
     depth: Number(rawCtx.depth || 0),
-    runProgram: (/** @type {any} */ sub, /** @type {any[]} */ ns, /** @type {any} */ c) => run(sub, ns, c),
+    runProgram: (sub, ns, c) => run(sub, ns, c),
   };
   if (!baseCtx.drums && prog.cells.some(cell => cell.tile === 'counterpoint' && !cell.bypass && !cell.mute)) {
     baseCtx.csTemplate = TT.generateCountersubjectTemplate(srcNotes, baseCtx);
@@ -269,41 +320,42 @@ function run(rawProgram, inputNotes, rawCtx = {}) {
 
   /** @type {Map<string, TCell>} */
   const cellMap = new Map(prog.cells.map(cell => [cell.r + ':' + cell.c, cell]));
-  /** @type {(any[] | null)[]} */
+  /** @type {(TransformNote[] | null)[]} */
   let h = Array.from({ length: prog.rows }, (_, r) => r === 0 ? TT.cloneNotes(srcNotes) : null);
 
   for (let c = 0; c < prog.cols; ++c) {
-    /** @type {(any[] | null)[]} */
+    /** @type {(TransformNote[] | null)[]} */
     const downBuf = Array.from({ length: prog.rows }, () => null);
-    /** @type {(any[] | null)[]} */
+    /** @type {(TransformNote[] | null)[]} */
     const out = Array.from({ length: prog.rows }, () => null);
 
     // Phase 1: top-down evaluation and downward branching within column c
     for (let r = 0; r < prog.rows; ++r) {
       const cell = cellMap.get(r + ':' + c) || null;
-      const hIn = h[r];
-      const dIn = downBuf[r];
+      const hIn = h[r] ?? null;
+      const dIn = downBuf[r] ?? null;
       const inp = mergeStreams(hIn, dIn);
+      const traceRow = trace[r];
       if (inp === null) {
         out[r] = null;
-        trace[r][c] = [];
+        if (traceRow) traceRow[c] = [];
         continue;
       }
 
       const cellSeed = ((baseCtx.seed * 73856093) ^ (r * 19349663) ^ (c * 83492791)) | 0;
       // Collect all currently sounding voices in OTHER rows (evaluated rows 0..r-1 from `out`, remaining from `h`)
-      /** @type {any[]} */
+      /** @type {TransformNote[]} */
       const against = [];
       for (let rr = 0; rr < prog.rows; ++rr) {
         if (rr === r) continue;
-        const stream = rr < r ? out[rr] : h[rr];
+        const stream = rr < r ? (out[rr] ?? null) : (h[rr] ?? null);
         if (stream && stream.length) against.push(...stream);
       }
 
       const tileDef = cell && cell.tile ? TT.get(cell.tile) : null;
       if (cell && cell.tile === 'split') {
         if (!cell.bypass && r + 1 < prog.rows) {
-          downBuf[r + 1] = mergeStreams(downBuf[r + 1], inp);
+          downBuf[r + 1] = mergeStreams(downBuf[r + 1] ?? null, inp);
         }
         out[r] = cell.mute ? [] : TT.cloneNotes(inp);
       } else if (cell && tileDef) {
@@ -313,6 +365,7 @@ function run(rawProgram, inputNotes, rawCtx = {}) {
           out[r] = TT.cloneNotes(inp);
         } else {
           const params = TT.defaultsOf(cell.tile, cell.params || {});
+          /** @type {TransformCtx} */
           const cellCtx = {
             ...baseCtx,
             seed: cellSeed,
@@ -323,32 +376,36 @@ function run(rawProgram, inputNotes, rawCtx = {}) {
           out[r] = tileDef.run(primaryIn, params, cellCtx);
         }
         if (cell.down && !cell.mute && r + 1 < prog.rows) {
-          downBuf[r + 1] = mergeStreams(downBuf[r + 1], out[r]);
+          downBuf[r + 1] = mergeStreams(downBuf[r + 1] ?? null, out[r] ?? null);
         }
       } else {
         // Wire passthrough (empty cell or unknown tile)
         out[r] = cell && cell.mute ? [] : TT.cloneNotes(inp);
         if (cell && cell.down && !cell.mute && r + 1 < prog.rows) {
-          downBuf[r + 1] = mergeStreams(downBuf[r + 1], out[r]);
+          downBuf[r + 1] = mergeStreams(downBuf[r + 1] ?? null, out[r] ?? null);
         }
       }
-      if ((out[r]?.length || 0) > 16384) throw new Error('Transform is too large');
-      trace[r][c] = TT.cloneNotes(out[r] || []);
+      const curOut = out[r];
+      if ((curOut?.length || 0) > 16384) throw new Error('Transform is too large');
+      if (traceRow) traceRow[c] = TT.cloneNotes(curOut || []);
     }
 
     // Phase 2: bottom-up upward joins within column c
     for (let r = prog.rows - 1; r >= 1; --r) {
       const cell = cellMap.get(r + ':' + c) || null;
-      if (cell && cell.up && out[r] !== null) {
+      const curOut = out[r] ?? null;
+      if (cell && cell.up && curOut !== null) {
         const target = cellMap.get((r - 1) + ':' + c) || null;
-        const merged = mergeStreams(out[r - 1], out[r]);
-        if (target && target.tile === 'join' && !target.bypass && !target.mute) {
+        const merged = mergeStreams(out[r - 1] ?? null, curOut);
+        const joinTile = TT.get('join');
+        if (target && target.tile === 'join' && !target.bypass && !target.mute && joinTile) {
           const params = TT.defaultsOf('join', target.params || {});
-          out[r - 1] = TT.get('join').run(merged || [], params, baseCtx);
+          out[r - 1] = joinTile.run(merged || [], params, baseCtx);
         } else {
           out[r - 1] = merged;
         }
-        trace[r - 1][c] = TT.cloneNotes(out[r - 1] || []);
+        const upTrace = trace[r - 1];
+        if (upTrace) upTrace[c] = TT.cloneNotes(out[r - 1] || []);
         out[r] = null;
       }
     }
@@ -356,14 +413,16 @@ function run(rawProgram, inputNotes, rawCtx = {}) {
     h = out;
   }
 
-  /** @type {Record<number, any[]>} */
+  /** @type {Record<number, TransformNote[]>} */
   const rowsOut = {};
-  /** @type {any[]} */
+  /** @type {TransformNote[]} */
   const combined = [];
   for (let r = 0; r < prog.rows; ++r) {
-    if (h[r] !== null) {
-      rowsOut[r] = TT.cleanVoiceNotes(/** @type {any[]} */ (h[r]));
-      combined.push(...rowsOut[r]);
+    const rowNotes = h[r];
+    if (rowNotes != null) {
+      const cleaned = TT.cleanVoiceNotes(rowNotes);
+      rowsOut[r] = cleaned;
+      combined.push(...cleaned);
     }
   }
   const notes = TT.cleanVoiceNotes(combined);
@@ -513,7 +572,8 @@ const PRESETS = [
   }),
 ];
 
-function buildLibraryMap(/** @type {any} */ extra) {
+/** @param {readonly TProgram[] | Record<string, TProgram> | undefined} extra @returns {Record<string, TProgram>} */
+function buildLibraryMap(extra) {
   /** @type {Record<string, TProgram>} */
   const map = Object.create(null);
   for (const p of PRESETS) map[p.id] = p;
@@ -543,7 +603,8 @@ function splKey(/** @type {string} */ k) {
   return /^[A-Za-z_][A-Za-z0-9_]*$/.test(k) && !SPL_RESERVED.has(k) ? k : JSON.stringify(k);
 }
 
-function splVal(/** @type {any} */ v) {
+/** @param {unknown} v @returns {string} */
+function splVal(v) {
   if (v === null || v === undefined) return 'none';
   if (typeof v === 'boolean') return v ? 'true' : 'false';
   if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '0';
@@ -557,7 +618,7 @@ function splVal(/** @type {any} */ v) {
 }
 
 /** Serialize a transform program into readable, editable, round-trippable SPL.
- * @param {any} raw @returns {string} */
+ * @param {unknown} raw @returns {string} */
 function toSpl(raw) {
   const prog = normalize(raw);
   const byPos = new Map(prog.cells.map(c => [c.r + ':' + c.c, c]));
@@ -566,7 +627,8 @@ function toSpl(raw) {
   if (prog.about) lines.push('# @about ' + prog.about.replace(/[\r\n]+/g, ' '));
   lines.push('use "transforms"');
   lines.push('');
-  const meta = /** @type {Record<string, any>} */ ({ id: prog.id, rows: prog.rows, cols: prog.cols, seed: prog.seed });
+  /** @type {{ id: string, rows: number, cols: number, seed: number, live?: boolean | number, about?: string }} */
+  const meta = { id: prog.id, rows: prog.rows, cols: prog.cols, seed: prog.seed };
   if (prog.live !== undefined) meta.live = prog.live;
   if (prog.about) meta.about = prog.about;
   lines.push('let program = transform_grid(' + JSON.stringify(prog.name) + ', [');
@@ -578,7 +640,7 @@ function toSpl(raw) {
       if (!cell) {
         rowExprs.push('none');
       } else {
-        /** @type {Record<string, any>} */
+        /** @type {{ down?: boolean, up?: boolean, bypass?: boolean, mute?: boolean }} */
         const flags = {};
         if (cell.down) flags.down = true;
         if (cell.up) flags.up = true;
@@ -619,10 +681,10 @@ function fromSpl(/** @type {string} */ src) {
   let clean = '';
   let inStr = false;
   for (let i = 0; i < text.length; ++i) {
-    const ch = text[i];
+    const ch = text[i] || '';
     if (inStr) {
       clean += ch;
-      if (ch === '\\' && i + 1 < text.length) { clean += text[++i]; continue; }
+      if (ch === '\\' && i + 1 < text.length) { clean += text[++i] || ''; continue; }
       if (ch === '"') inStr = false;
     } else if (ch === '"') {
       inStr = true;
@@ -641,7 +703,13 @@ function fromSpl(/** @type {string} */ src) {
   let pos = gridIdx >= 0 ? gridIdx : objIdx;
   if (pos < 0) throw new Error('No transform_grid(...) or program map found in SPL');
 
-  const ws = () => { while (pos < clean.length && /\s/.test(clean[pos])) pos++; };
+  const ws = () => {
+    while (pos < clean.length) {
+      const ch = clean[pos];
+      if (!ch || !/\s/.test(ch)) break;
+      pos++;
+    }
+  };
   const peek = () => { ws(); return clean[pos] || ''; };
   const expect = (/** @type {string} */ ch) => { ws(); if (clean[pos] !== ch) throw new Error('Expected ' + ch + ' at ' + pos); pos++; };
 
@@ -659,9 +727,9 @@ function fromSpl(/** @type {string} */ src) {
     while (pos < clean.length && clean[pos] !== '"') {
       if (clean[pos] === '\\') {
         pos++;
-        const e = clean[pos++];
+        const e = clean[pos++] || '';
         out += e === 'n' ? '\n' : e === 't' ? '\t' : e === 'r' ? '\r' : e;
-      } else out += clean[pos++];
+      } else out += clean[pos++] || '';
     }
     expect('"');
     return out;
@@ -675,12 +743,13 @@ function fromSpl(/** @type {string} */ src) {
     return Number(m[0]);
   };
 
-  /** @returns {any} */
+  /** @returns {SplValue} */
   const parseValue = () => {
     const ch = peek();
     if (ch === '"') return parseString();
     if (ch === '[') {
       expect('[');
+      /** @type {SplValue[]} */
       const arr = [];
       while (peek() !== ']') {
         arr.push(parseValue());
@@ -691,7 +760,7 @@ function fromSpl(/** @type {string} */ src) {
     }
     if (ch === '{') {
       expect('{');
-      /** @type {Record<string, any>} */
+      /** @type {{ [k: string]: SplValue }} */
       const obj = {};
       while (peek() !== '}') {
         const k = peek() === '"' ? parseString() : parseIdent();
@@ -709,6 +778,7 @@ function fromSpl(/** @type {string} */ src) {
     if (id === 'none' || id === 'null') return null;
     if (peek() === '(') {
       expect('(');
+      /** @type {SplValue[]} */
       const args = [];
       while (peek() !== ')') {
         args.push(parseValue());
@@ -716,39 +786,52 @@ function fromSpl(/** @type {string} */ src) {
       }
       expect(')');
       if (id === 'tile') {
-        const cell = /** @type {any} */ ({ tile: String(args[0] || '') });
-        if (args[1] && typeof args[1] === 'object' && Object.keys(args[1]).length) cell.params = args[1];
-        if (args[2] && typeof args[2] === 'object') Object.assign(cell, args[2]);
+        /** @type {{ [k: string]: SplValue }} */
+        const cell = { tile: String(args[0] || '') };
+        const pArg = args[1];
+        if (pArg && typeof pArg === 'object' && !Array.isArray(pArg) && Object.keys(pArg).length) {
+          cell.params = pArg;
+        }
+        const fArg = args[2];
+        if (fArg && typeof fArg === 'object' && !Array.isArray(fArg)) {
+          Object.assign(cell, fArg);
+        }
         return cell;
       }
       if (id === 'wire') {
-        return { tile: '', ...(args[0] && typeof args[0] === 'object' ? args[0] : {}) };
+        const fArg = args[0];
+        return { tile: '', ...(fArg && typeof fArg === 'object' && !Array.isArray(fArg) ? fArg : {}) };
       }
       if (id === 'transform_grid') {
-        const name = String(args[0] || (titleMatch ? titleMatch[1].trim() : 'Transform'));
+        const name = String(args[0] || (titleMatch && titleMatch[1] ? titleMatch[1].trim() : 'Transform'));
         const gridRows = Array.isArray(args[1]) ? args[1] : [];
-        const opts = args[2] && typeof args[2] === 'object' ? args[2] : {};
-        /** @type {TCell[]} */
+        const rawOpts = args[2];
+        /** @type {{ [k: string]: SplValue }} */
+        const opts = rawOpts && typeof rawOpts === 'object' && !Array.isArray(rawOpts) ? rawOpts : {};
+        /** @type {{ [k: string]: SplValue }[]} */
         const cells = [];
         let maxC = 0;
-        gridRows.forEach((/** @type {any} */ row, /** @type {number} */ r) => {
+        gridRows.forEach((row, r) => {
           if (!Array.isArray(row)) return;
           if (row.length > maxC) maxC = row.length;
-          row.forEach((/** @type {any} */ item, /** @type {number} */ c) => {
-            if (!item || typeof item !== 'object') return;
+          row.forEach((item, c) => {
+            if (!item || typeof item !== 'object' || Array.isArray(item)) return;
             cells.push({ r, c, ...item });
           });
         });
-        return normalize({
+        /** @type {{ [k: string]: SplValue }} */
+        const out = {
           id: opts.id || 'custom',
           name,
-          about: opts.about || (aboutMatch ? aboutMatch[1].trim() : undefined),
           rows: opts.rows || Math.max(1, gridRows.length),
           cols: opts.cols || Math.max(4, maxC),
           seed: opts.seed ?? 1,
-          live: opts.live,
           cells,
-        });
+        };
+        const about = opts.about || (aboutMatch && aboutMatch[1] ? aboutMatch[1].trim() : null);
+        if (about != null) out.about = about;
+        if (opts.live !== undefined) out.live = opts.live;
+        return out;
       }
       throw new Error('Unknown transform call: ' + id);
     }
@@ -759,6 +842,7 @@ function fromSpl(/** @type {string} */ src) {
   return normalize(parsed);
 }
 
+/** @type {S88TransformsApi} */
 const api = {
   PRESETS,
   preset,
@@ -772,7 +856,7 @@ const api = {
   toggleBranch,
   toggleJoin,
   run,
-  validate(/** @type {TProgram} */ prog, /** @type {any} */ library) {
+  validate(prog, library) {
     validate(normalize(prog), buildLibraryMap(library));
   },
   toSpl,

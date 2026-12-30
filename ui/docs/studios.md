@@ -444,27 +444,22 @@ The room is the insert [WEATHER](ref/ref-inserts.md), and works without the room
 
 ### The sheet
 
-[Handwriting](#lab:handwriting) opens on a sheet of slate. Each chalk is a track with a color, a name and a sound. A sheet with nothing on it starts with the violin.
+Choose a track in Arrange and open [Canvas](#lab:handwriting). The colored chalk on the ledge shows the track in hand. Tap it to switch tracks, add a layer or choose a new instrument. Arrange keeps the track you choose here.
 
-To draw a melody:
+For four on the floor, choose Drums. Tap the rhythm beside the chalk, tap **100%** for Snap and choose **1/4** under **Straight**. Choose **Line** and drag along Kick from the start of bar 1 to the start of bar 5. In 4/4 you’ll see 16 quarter notes in Notation. Undo removes the entire line.
 
-1. With the violin, draw a tune.
-   You hear it as you draw. Draw higher for higher notes.
-2. Tap **Chords** under **Lines**. Listen to your tune fit the harmony.
-3. Tap + Chalk, choose **Drums** and tick out a beat.
-4. Tap **Loop** to repeat the bars in sight while you draw along.
-
-+ Chalk offers Violin, Voice, Flute, Keys, Bells, Chords, Bass, Drums or a track from your song.
-
-The sheets are clear and lie one over another. Your chalk is bright. The others show through, with the song’s other tracks faint behind them. Tap a chalk to take it. Tap again to choose how it draws, sliding like a violin or striking keys like a piano. You can also hide, mute or solo it.
+Tap the selected tool for options. On phones, **Tools** opens the full list. The number keys follow the same order.
 
 Thicker strokes sound louder. Press harder with a pen or move more slowly with a finger or mouse.
 
-- **Line** draws a tune.
+- **Draw** draws a tune freehand.
+- **Line** holds a note or repeats it in the chosen rhythm.
 - **Dots** makes short notes. Drag for a row in time.
 - **Shade** makes a held chord that swells.
 - **Scribble** plays a note at each turn of your hand. Try a roll, trill, tremolo or run.
-- **Rubber** rubs out marks.
+- **Slice** cuts a line into notes.
+- **Eraser** rubs out marks.
+- **Select** picks marks to move or edit.
 
 Drums have a line each. A tick is a hit, a longer tick a louder hit. Scribble for a roll.
 
@@ -472,7 +467,7 @@ Drums have a line each. A tick is a hit, a longer tick a louder hit. Scribble fo
 
 **Pull** sets the strength. At 0% your hand is left alone. Glides stay glides. Change the lines and your drawing settles on the new ones. Try one tune in several scales.
 
-The grid and **Snap** do the same for time. A little **Snap** keeps the feel of your playing. At 100% the timing is exact.
+Tap the rhythm and **Snap** on the ledge to set the timing. Under **Yours**, turn a Euclidean rhythm or capture starts from a track or clip. Enter a name before choosing a rhythm to save it with the song. A little **Snap** keeps the feel of your playing. At 100% the timing is exact.
 
 With **Select**, tap a mark or draw round several. Move them, stretch them by the handle or choose **Copy**, **Invert**, **Reverse** or **Rub out**. Choose how much to **Straighten** them. They ease toward the lines and grid, keeping their loudness and vibrato.
 
@@ -482,13 +477,13 @@ To return, choose **Open the drawing** in the clip’s menu.
 
 Use two fingers or the wheel to move the sheet and zoom. The thin line at the very top is the whole song: drag along it to go to other bars. The arrow keys move between lines and along the grid. Space puts down a dot. Enter starts and ends a line.
 
-Each chalk holds 1,200 marks. The page button switches from slate to paper.
+Each chalk holds 1,200 marks. Open **Board** for Loop, zoom and paper.
 
 The note editor has the same **Lines**, so notes you put or move there go to them too.
 
 ### The board
 
-In [Handwriting](#lab:handwriting), press **Board** at the top to open the blackboard. Write your name and listen. Scrape, tap, tap, squeal. Lift the chalk and the board writes it again, in time.
+In [Handwriting](#lab:handwriting), tap the chalk and choose **Piece of Paper**. Write your name and listen. Scrape, tap, tap, squeal. Lift the chalk and the board writes it again, in time.
 
 To make a shaker:
 

@@ -1,16 +1,16 @@
-# So oft ich meine Tobackspfeife, BWV 515
+# Whenever I Take Up My Tobacco Pipe (So oft ich meine Tobackspfeife), BWV 515
 # Anonymous (unknown), 1725
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=78
 # Licence: Public Domain (Mutopia Project). Encoded by Allen Garvin, Mutopia-2013/01/22-78.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# SO OFT ICH MEINE: 84 BPM, D MINOR, 2 tracks, 25 bars
+# MY TOBACCO PIPE: 84 BPM, D MINOR, 2 tracks, 25 bars
 # A small air about a pipe of tobacco.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "SO OFT ICH MEINE", bpm: 84, key: 2, prog: {text: "Dm E F A7 Dm Bb F C7", bars: 1},
+  name: "MY TOBACCO PIPE", bpm: 84, key: 2, prog: {text: "Dm E F A7 Dm Bb F C7", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
@@ -140,14 +140,9 @@ left_hand.patterns = [
 # RIGHT HAND
 right_hand.patch = {
   name: "Harpsichord, model", "filter": 0, gain: 8.37, slop: 0, player: 50, handling: 20,
-  ops: [
-    {
-      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
-      damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "harpsichord", controls: {
+    quill: 64, pluck: 64, stiffness: 64, ring: 50, octave: 0, knock: 50, touch: 50, tune: 0,
+  }},
 }
 
 data.tracks = [right_hand, left_hand]

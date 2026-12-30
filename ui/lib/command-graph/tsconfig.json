@@ -1,9 +1,10 @@
 {
   "compilerOptions": {
     "strict": true, "exactOptionalPropertyTypes": true, "noUncheckedIndexedAccess": true, "noImplicitOverride": true, "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true, "noPropertyAccessFromIndexSignature": true, "noUnusedLocals": true, "noUnusedParameters": true, "useUnknownInCatchVariables": true,
+    "noFallthroughCasesInSwitch": true, "noPropertyAccessFromIndexSignature": true, "noUnusedLocals": true, "allowUnreachableCode": false, "allowUnusedLabels": false, "noUncheckedSideEffectImports": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "forceConsistentCasingInFileNames": true, "noUnusedParameters": true, "useUnknownInCatchVariables": true,
     "allowJs": true, "checkJs": true, "noEmit": true, "skipLibCheck": false,
     "target": "esnext", "module": "nodenext", "moduleResolution": "nodenext", "lib": ["esnext", "dom", "dom.iterable"], "types": []
   },
-  "files": ["index.js", "page.js", "rehearse.js", "rehearse.d.ts", "testing.js", "testing.d.ts", "index.d.ts", "page.d.ts"]
+  "files": ["index.js", "page.js", "rehearse.js", "rehearse.d.ts", "testing.js", "testing.d.ts", "index.d.ts", "page.d.ts"],
+  "include": ["test"]
 }

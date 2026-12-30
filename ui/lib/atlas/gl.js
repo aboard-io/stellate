@@ -9,7 +9,7 @@
 import { drawer } from './src/draw/canvas.js';
 import { EM, SPREAD, field } from './src/draw/field.js';
 import { measurer } from './src/draw/measure.js';
-import { paints } from './src/draw/paints.js';
+import { colorIn } from './src/draw/paints.js';
 import { pictures } from './src/draw/pictures.js';
 import { webgl } from './src/draw/webgl.js';
 
@@ -19,7 +19,7 @@ const GROUND = '#e9ebea';
 /** how many ms WebGL has to come back in */ const WAIT = 3000;
 
 /** @param {HTMLCanvasElement} canvas @param {import('./src/draw/ops.js').DrawerOptions} [o]
- * @returns {import('./src/draw/ops.js').Drawer} */
+ * @returns {import('./src/draw/ops.js').Drawer & { rest(): void }} */
 function create(canvas, o = {}) {
   const woke = o.woke || (() => {}), type = measurer(o.look?.type);
   let named = o.look?.paints || {};
@@ -46,7 +46,7 @@ function create(canvas, o = {}) {
   /** @param {HTMLCanvasElement} c */
   function onCanvas(c) {
     const cx = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d', { alpha: false })), pics = pictures(woke);
-    const draw = drawer(cx, { type, colorOf: color => paints(named).colorOf(color), picture: src => {
+    const draw = drawer(cx, { type, colorOf: color => colorIn(named, color), picture: src => {
       const p = pics.get(src);
       return p.ok ? p.img : null;
     } });
@@ -54,7 +54,7 @@ function create(canvas, o = {}) {
       /** @type {string} */ ground) => {
       const d = size(c, w, h);
       cx.setTransform(d, 0, 0, d, 0, 0);
-      cx.fillStyle = paints(named).colorOf(ground);
+      cx.fillStyle = colorIn(named, ground);
       cx.fillRect(0, 0, w, h);
       Object.assign(stats, draw(list));
       pics.trim(() => {});
@@ -71,7 +71,6 @@ function create(canvas, o = {}) {
     canvas.style.display = 'none';
     plain = onCanvas(other);
     stats.kind = 'canvas';
-    woke();
   }
   function goBack() {
     if (!other) return;
@@ -94,7 +93,7 @@ function create(canvas, o = {}) {
     ++stats.lost;
     gl?.lost();
     clearTimeout(wait);
-    wait = +setTimeout(standIn, WAIT);
+    wait = +setTimeout(() => { standIn(); woke(); }, WAIT);
   };
   const back = () => {
     clearTimeout(wait);
@@ -107,7 +106,7 @@ function create(canvas, o = {}) {
       canvas.addEventListener('webglcontextlost', lost);
       canvas.addEventListener('webglcontextrestored', back);
     } catch (e) {
-      // (a graphics processor that says it can, and cannot)
+      // (a graphics processor that says it can, and cannot. Whoever asked is still being made, and draws for the first time after)
       console.warn(e);
       standIn();
     }

@@ -1,7 +1,8 @@
 // Made by tools/spl_world.mjs from ui/spl/theory: change the record there, then run it. The rhythms, scales and tunings of the
 // theory shelf as a genre's composer needs them. The rest of each record is in ui/spl/theory/index.json.
-(function (/** @type {any} */ root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
+/** @type {TheoryShelfRecord[]} */
 const LIST = [
 {"id":"rhythm/arab/ayyub","name":"Ayyub","kind":"iqa'","pulses":4,"groups":[4],"step":2,"tempo":200,"strokes":"dum -.ka dum tak","hits":{"dum":["DUM"],"tak":["TAK"],"ka":["KA"]},"kit":[{"name":"DUM","from":"World kit, model/DARBUKA","level":112},{"name":"TAK","from":"World kit, sampled/DARBUKA TEK","level":96,"by":0},{"name":"KA","from":"World kit, model/RIQ","level":62}]},
 {"id":"rhythm/arab/baladi","name":"Baladi","kind":"iqa'","pulses":8,"groups":[4,4],"step":2,"tempo":220,"strokes":"dum dum - tak | dum - tak -","hits":{"dum":["DUM"],"tak":["TAK"]},"kit":[{"name":"DUM","from":"World kit, model/DARBUKA","level":112},{"name":"TAK","from":"World kit, sampled/DARBUKA TEK","level":96,"by":0},{"name":"KA","from":"World kit, model/RIQ","level":62}]},

@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { holders, mounted } from '../parts/holder/part.mjs';
 import { bindStrike } from '../parts/stick/part.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { buildPlayMap } from './play-map.mjs';
 import { resonator } from './instruments/resonator.mjs';
 import library from '../ui/library.js';
 import { workshop, baseOf, material, fields, fittedHeader } from './instruments/core.mjs';
@@ -237,7 +238,9 @@ export function assemble(parts, ref = parts[fit], room = false) {
   if (carved) spec.draw = finishPlucked(spec, parts).draw;
   if (room && !shop.support) spec.masses = shop.boxes.map(b=>Math.max(.001,b.grams));
   const placed = shop.support ? mounted(spec,shop.boxes,shop.support) : spec;
-  return guitar && !carved ? finishPlucked(placed, parts) : placed;
+  const out = guitar && !carved ? finishPlucked(placed, parts) : placed;
+  if (room) out.play = buildPlayMap(out.owner || out.name, out, parts);
+  return out;
 }
 
 export function header(name, spec, thing) {
@@ -257,8 +260,61 @@ export function header(name, spec, thing) {
     ' { using More = std::tuple<' + names.slice(1).join(', ') + '>; }; }\n';
 }
 
+// Smooth the two bouts and inset waist on the treble family. Sample both
+// ribs and plates from the same curve, retaining every sound-hole station.
+// Only the display mesh changes. The workshop also uses draw for physics.
+/** @typedef {{ arch?: number[][]; line?: number[][]; depth?: number }} OutlinePiece */
+/** @param {OutlinePiece[]} draw */
+function trebleOutline(draw) {
+  /** @type {Array<[number, number]>} */
+  const knots = [[0,.015],[.08,.64],[.19,.825],[.32,.72],[.36,.755],
+    [.39,.635],[.47,.55],[.54,.59],[.59,.79],[.62,.765],[.78,1],[.91,.81],[1,.015]];
+  const slope = (/** @type {number} */ i) => {
+    const a = knots[i], b = knots[i+1];
+    return a && b ? (b[1]-a[1])/(b[0]-a[0]) : 0;
+  };
+  const tangent = (/** @type {number} */ i) => {
+    if (!i || i === knots.length-1) return 0;
+    const a = slope(i-1), b = slope(i);
+    return a*b <= 0 ? 0 : 2*a*b/(a+b);
+  };
+  /** @param {number} u */
+  function width(u) {
+    const j = Math.max(1, knots.findIndex(q => q[0] >= u));
+    const prev = knots[j-1] ?? [0, 0], cur = knots[j] ?? [1, 0];
+    const [a,lo] = prev, [b,hi] = cur;
+    const v = (u-a)/(b-a);
+    if (j === 1) return lo+(hi-lo)*Math.sqrt(v);
+    if (j === knots.length-1) return hi+(lo-hi)*Math.sqrt(1-v);
+    return lo+(hi-lo)*v*v*(3-2*v)+(b-a)*v*(1-v)*((1-v)*tangent(j-1)-v*tangent(j));
+  }
+  return draw.map(q => {
+    const field = q.arch ? 'arch' : q.line && q.depth ? 'line' : null;
+    if (!field) return q;
+    const rows = field === 'arch' ? q.arch : q.line;
+    if (!rows) return q;
+    const index = q.arch ? 1 : 2;
+    const half = rows.reduce((a,r) => Math.abs(r[index] ?? 0) > Math.abs(a) ? (r[index] ?? 0) : a, 0);
+    const x0 = rows[0]?.[0] ?? 0, length = (rows.at(-1)?.[0] ?? x0) - x0;
+    /** @type {number[][]} */
+    const out = [];
+    for (let i = 0; i < rows.length; ++i) {
+      const r = rows[i];
+      if (!r) continue;
+      const s = rows[i+1];
+      const steps = s ? Math.max(1,Math.ceil(((s[0] ?? 0)-(r[0] ?? 0))*96/length)) : 1;
+      for (let j = 0; j < steps; ++j) {
+        const row = r.map((v,k) => j && s ? v+((s[k] ?? 0)-v)*j/steps : v);
+        row[index] = half*width(((row[0] ?? 0)-x0)/length);
+        out.push(row.map(x => +x.toFixed(5)));
+      }
+    }
+    return { ...q, [field]: out };
+  });
+}
+
 export function lookSource(id, spec) {
-  const { path, draw, motions = {}, handles = [], wear, outlets = [spec.mouth?.at] } = spec;
+  const { path, draw, motions = {}, handles = [], wear, outlets = [spec.mouth?.at], play } = spec;
   // A Room player reports the key and its travel. Keep signed vectors
   // out of the byte channels, and share the offline fingering exactly.
   const frames = spec.frame && Array.from({ length: 128 }, (_, n) =>
@@ -269,8 +325,8 @@ export function lookSource(id, spec) {
   return read('parts/look.js').replace('INSTRUMENT', id)
     .replace(/^\/\/ @if (\w+)\n([\s\S]*?)^\/\/ @end\n/gm, (_, key, body) => features[key] ? body : '')
     .replace('/* carved surface */', () => carved.toString())
-    .replace('/* spiral surface */', () => spiralMesh.toString() + '\nconst spirals = new Map();')
-    .replace('DESCRIPTION', JSON.stringify({ path, draw, motions, handles, wear, outlets, frames, stand: spec.stand }, null, 1)
+    .replace('/* spiral surface */', () => spiralMesh.toString() + '\n/** @type {Map<TableLookPiece, Array<{ v: number[]; groups: [number[], number[], number[]]; area: number }>>} */\nconst spirals = new Map();')
+    .replace('DESCRIPTION', JSON.stringify({ path, draw: ['violin','viola','fiddle'].includes(id) ? trebleOutline(draw) : draw, motions, handles, wear, outlets, frames, stand: spec.stand, play }, null, 1)
       .replace(/\[[\d.,\s-]+\]/g, row => JSON.stringify(JSON.parse(row))));
 }
 

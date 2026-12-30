@@ -8,37 +8,37 @@ Search for a title or composer to find the source of a score. Each link opens th
 
 | Score | Composer | Credit or edition |
 |---|---|---|
-| [Pavane: Belle qui tiens ma vie](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1) | Thoinot Arbeau | Peter Chubb |
-| [El grillo](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=339) | Josquin des Prez | Peter Chubb |
-| [Le chant des oyseaux](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=796) | Clément Janequin | Till Rettig |
+| [Pavane: Beauty Who Holds My Life (Belle qui tiens ma vie)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1) | Thoinot Arbeau | Peter Chubb |
+| [The Cricket (El grillo)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=339) | Josquin des Prez | Peter Chubb |
+| [The Song of the Birds (Le chant des oyseaux)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=796) | Clément Janequin | Till Rettig |
 | [If ye love me](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=412) | Thomas Tallis | Stan Sanderson |
 | [The Silver Swan](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=302) | Orlando Gibbons | Peter Chubb |
-| [Es ist ein Ros entsprungen](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1175) | Michael Praetorius | Thomas Scharkowski |
+| [Lo, How a Rose E'er Blooming (Es ist ein Ros entsprungen)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1175) | Michael Praetorius | Thomas Scharkowski |
 | [Come again, sweet love](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1691) | John Dowland | Peter Chubb |
 | [Pavan 2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=24) | Luis Milán | Jeff Covey |
 | [Greensleeves](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=109) | Traditional | Aaron Fontaine |
 | [Suite VII in E minor: Gigue](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=353) | Johann Jakob Froberger | Alexandre Benéteau |
-| [Preludio](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=380) | Gaspar Sanz | Stan Sanderson |
-| [Nun bitten wir den heiligen Geist, BuxWV 208](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1683) | Dieterich Buxtehude | Dieter Leber |
+| [Prelude (Preludio)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=380) | Gaspar Sanz | Stan Sanderson |
+| [Now We Pray to the Holy Spirit (Nun bitten wir den heiligen Geist), BuxWV 208](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1683) | Dieterich Buxtehude | Dieter Leber |
 | [Sonata in C major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=139) | Domenico Scarlatti | Bas Wassink |
-| [La Rejouissance, from Music for the Royal Fireworks](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1864) | George Frideric Handel | Cyprien Lecourt |
+| [The Rejoicing (La Réjouissance), from Music for the Royal Fireworks](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1864) | George Frideric Handel | Cyprien Lecourt |
 | [Tambourin](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=487) | Jean-Philippe Rameau | Ludovic Sardain |
-| [Les Sauvages](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=407) | Jean-Philippe Rameau | Ludovic Sardain |
+| [The Savages (Les Sauvages)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=407) | Jean-Philippe Rameau | Ludovic Sardain |
 | [Prelude 1 in C major, BWV 846](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5) | Johann Sebastian Bach | Tobias Erbsland |
 | [Fugue 1 in C major, BWV 846](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=4) | Johann Sebastian Bach | Andreas Scherer |
 | [Invention 8 in F major, BWV 779](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=61) | Johann Sebastian Bach | Allen Garvin |
-| [Menuet in G major, BWV Anh. 114](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75) | Christian Petzold | Allen Garvin |
+| [Minuet in G major (Menuet in G major), BWV Anh. 114](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75) | Christian Petzold | Allen Garvin |
 | [Bourree in E minor, BWV 996](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1743) | Johann Sebastian Bach | Rudy Matela |
 | [Prelude in D minor, BWV 999](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=60) | Johann Sebastian Bach | Jakob Bagterp |
 | [Toccata and Fugue in D minor, BWV 565](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780) | Johann Sebastian Bach | Anonymous |
-| [Kommst du nun, Jesu, vom Himmel herunter, BWV 650](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=726) | Johann Sebastian Bach | Urs Metzger |
-| [O Haupt voll Blut und Wunden, from the St Matthew Passion](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=107) | Johann Sebastian Bach | dwb |
+| [Are You Coming Down from Heaven, Jesus? (Kommst du nun, Jesu, vom Himmel herunter), BWV 650](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=726) | Johann Sebastian Bach | Urs Metzger |
+| [O Sacred Head, Now Wounded (O Haupt voll Blut und Wunden), from the St Matthew Passion](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=107) | Johann Sebastian Bach | dwb. Tenor and bass sing the vowel “ah”. |
 | [The Art of Fugue: Contrapunctus I](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=693) | Johann Sebastian Bach | Pierre-Luc Gauthier |
 | [Sonata in A major, K. 331: Rondo alla turca](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108) | Wolfgang Amadeus Mozart | Rune Zedeler and Chris Sawer |
 | [Fantasy in D minor, K. 397](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2034) | Wolfgang Amadeus Mozart | Andrés Necochea |
 | [Twelve Duets, K. 487: No. 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=390) | Wolfgang Amadeus Mozart | Han-Wen Nienhuys |
 | [Eine kleine Nachtmusik, K. 525: Allegro](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900) | Wolfgang Amadeus Mozart | Anonymous |
-| [Fur Elise, WoO 59](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931) | Ludwig van Beethoven | Stelios Samelis |
+| [Für Elise, WoO 59](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931) | Ludwig van Beethoven | Stelios Samelis |
 | [Sonata in C minor, Op. 13: Adagio cantabile](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=295) | Ludwig van Beethoven | Chris Sawer |
 | [Moment musical No. 3 in F minor, D. 780](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1023) | Franz Schubert | Claude Chaudron |
 | [Impromptu in G flat major, D. 899 No. 3](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1193) | Franz Schubert | Ph. Raynaud |
@@ -49,18 +49,18 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Etude in C minor, Op. 10 No. 12](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=743) | Frédéric Chopin | Roland Goretzki |
 | [Fantaisie-Impromptu, Op. 66](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1693) | Frédéric Chopin | Guy D. Lederfein |
 | [Scenes from Childhood: Of Foreign Lands and Peoples](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=354) | Robert Schumann | Ying-Chun Liu |
-| [Scenes from Childhood: Traumerei](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504) | Robert Schumann | Ying-Chun Liu |
+| [Scenes from Childhood: Träumerei](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504) | Robert Schumann | Ying-Chun Liu |
 | [Intermezzo in A major, Op. 118 No. 2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=535) | Johannes Brahms | Aron Fay |
 | [Peer Gynt: In the Hall of the Mountain King](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888) | Edvard Grieg | Coyau |
 | [Wedding Day at Troldhaugen, Op. 65 No. 6](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=781) | Edvard Grieg | David Whipple |
 | [The Seasons: January, At the Fireside](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1171) | Pyotr Ilyich Tchaikovsky | Till Rettig |
 | [Album for the Young: Old French Song](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2080) | Pyotr Ilyich Tchaikovsky | David McNamara |
 | [Etude Op. 100 No. 2: Arabesque](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=203) | Friedrich Burgmüller | Bas Wassink |
-| [Gymnopedie No. 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=37) | Erik Satie | Evin Robertson |
-| [Gymnopedie No. 3](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=39) | Erik Satie | Evin Robertson |
+| [Gymnopédie No. 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=37) | Erik Satie | Evin Robertson |
+| [Gymnopédie No. 3](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=39) | Erik Satie | Evin Robertson |
 | [Suite bergamasque: Clair de lune](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1778) | Claude Debussy | Keith OHara |
 | [Arabesque No. 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777) | Claude Debussy | Keith OHara |
-| [Rumores de la Caleta, Op. 71 No. 6](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=898) | Isaac Albéniz | David Surtees |
+| [Murmurs of the Cove (Rumores de la Caleta), Op. 71 No. 6](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=898) | Isaac Albéniz | David Surtees |
 | [Etude in C sharp minor, Op. 2 No. 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1029) | Alexander Scriabin | Guy D. Lederfein |
 | [Prelude, from Prelude, Fugue and Variation](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=936) | César Franck | Pierre Pouillon |
 | [Romance, Op. 36](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1055) | Camille Saint-Saëns | Jay Anderson |
@@ -70,19 +70,19 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Bethena](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=463) | Scott Joplin | Magnus Lewis-Smith |
 | [The Stars and Stripes Forever](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=626) | John Philip Sousa | Benjamin Bloomfield |
 | [Etude, Op. 35 No. 14](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=64) | Fernando Sor | Jakob Bagterp |
-| [Lagrima](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2103) | Francisco Tárrega | Jeffrey Olson |
+| [Lágrima](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2103) | Francisco Tárrega | Jeffrey Olson |
 | [Etude, Op. 60 No. 7](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=300) | Matteo Carcassi | Jeff Covey |
 | [Twelve Monferrine: No. 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1064) | Franz Kníže | Stan Sanderson |
-| [Sakura Miyotote](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1971) | Traditional | patrick stanistreet |
-| [Kappore](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1968) | Traditional | patrick stanistreet |
-| [New Britain (Amazing Grace)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1283) | Traditional | Steve Dunlop |
-| [Old Hundredth](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=90) | Loys Bourgeois | Peter Chubb |
-| [Stille Nacht](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1295) | Franz Xaver Gruber | Steve Dunlop |
+| [Come See the Cherry Blossoms (Sakura Miyotote)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1971) | Traditional | patrick stanistreet |
+| [Kappore Dance (Kappore)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1968) | Traditional | patrick stanistreet |
+| [New Britain (Amazing Grace)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1283) | Traditional | Steve Dunlop. Tenor and bass sing the vowel “ah”. |
+| [Old Hundredth](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=90) | Loys Bourgeois | Peter Chubb. Tenor and bass sing the vowel “ah”. |
+| [Silent Night (Stille Nacht)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1295) | Franz Xaver Gruber | Steve Dunlop. Tenor and bass sing the vowel “ah”. |
 | [Hard Times Come Again No More](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=371) | Stephen Foster | Stan Sanderson |
-| [Die Forelle, D. 550](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=502) | Franz Schubert | Maurizio Tomasi |
-| [Gretchen am Spinnrade, D. 118](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=503) | Franz Schubert | Maurizio Tomasi |
-| [Ellens dritter Gesang (Ave Maria), D. 839](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1054) | Franz Schubert | Ph. Raynaud |
-| [Wiegenlied, Op. 49 No. 4](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1037) | Johannes Brahms | 森 章吾 |
+| [The Trout (Die Forelle), D. 550](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=502) | Franz Schubert | Maurizio Tomasi |
+| [Gretchen at the Spinning Wheel (Gretchen am Spinnrade), D. 118](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=503) | Franz Schubert | Maurizio Tomasi |
+| [Ave Maria (Ellens dritter Gesang), D. 839](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1054) | Franz Schubert | Ph. Raynaud |
+| [Lullaby (Wiegenlied), Op. 49 No. 4](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1037) | Johannes Brahms | Shogo Mori |
 | [Fugue 16 in G minor, BWV 861](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=805) | Johann Sebastian Bach | Stelios Samelis |
 | [Prelude 20 in A minor, BWV 865](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=670) | Johann Sebastian Bach | Stelios Samelis |
 | [Sonata in C minor, Op. 13: Rondo](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=296) | Ludwig van Beethoven | Chris Sawer |
@@ -91,34 +91,34 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Prelude in B minor, Op. 28 No. 6](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=469) | Frédéric Chopin | Magnus Lewis-Smith |
 | [Prelude in A major, Op. 28 No. 7](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=470) | Frédéric Chopin | Magnus Lewis-Smith |
 | [Prelude in C minor, Op. 28 No. 20](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=472) | Frédéric Chopin | Magnus Lewis-Smith |
-| [Der Mond ist aufgegangen](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=127) | Johann Abraham Peter Schulz | Dr. G. Roesler |
+| [The Moon Has Risen (Der Mond ist aufgegangen)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=127) | Johann Abraham Peter Schulz | Dr. G. Roesler |
 | [Home, Sweet Home](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=435) | Henry Bishop | Stan Sanderson |
 | [John Barleycorn](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=814) | Traditional | Nigel Holmes |
 | [Sally in Our Alley](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=432) | Henry Carey | Stan Sanderson |
-| [Gonbe ga Tanemaku](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1961) | Traditional | patrick stanistreet |
-| [Toka Ebisu](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1962) | Traditional | patrick stanistreet |
-| [O Edo Nihonbashi](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1963) | Traditional | patrick stanistreet |
-| [Suiryo Bushi](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1964) | Traditional | patrick stanistreet |
-| [Riukiu Bushi](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1965) | Traditional | patrick stanistreet |
-| [Sedo no Danbatake](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1966) | Traditional | patrick stanistreet |
-| [Inshu Inaba](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1967) | Traditional | patrick stanistreet |
-| [Yube Yonda](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1969) | Traditional | patrick stanistreet |
-| [K Honen](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1970) | Traditional | patrick stanistreet |
-| [Waga Koiwa](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1973) | Traditional | patrick stanistreet |
-| [Kosu no To](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1974) | Traditional | patrick stanistreet |
-| [Kayo Kami](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1975) | Traditional | patrick stanistreet |
-| [Horete Kayouni](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1976) | Traditional | patrick stanistreet |
-| [Dote o Toruwa](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1977) | Traditional | patrick stanistreet |
-| [Otsue Bushi](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1978) | Traditional | patrick stanistreet |
-| [Asaku Tomo](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1979) | Traditional | patrick stanistreet |
-| [Iyo Bushi](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1980) | Traditional | patrick stanistreet |
-| [Oki no Taisen](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1981) | Traditional | patrick stanistreet |
-| [Gosho no Oniwa](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1982) | Traditional | patrick stanistreet |
-| [Murasaki](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1983) | Traditional | patrick stanistreet |
-| [Fuku Ju So](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1987) | Traditional | patrick stanistreet |
-| [Ukiyo Bushi](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1988) | Traditional | patrick stanistreet |
-| [Adeste Fideles](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=367) | John Francis Wade | Matt Corks |
-| [Stille Nacht: first version](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=81) | Franz Xaver Gruber | Peter Chubb |
+| [Gonbe Sows Seeds (Gonbe ga Tanemaku)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1961) | Traditional | patrick stanistreet |
+| [The Festival of Ebisu (Toka Ebisu)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1962) | Traditional | patrick stanistreet |
+| [Nihonbashi Bridge in Edo (O Edo Nihonbashi)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1963) | Traditional | patrick stanistreet |
+| [Song of Compassion (Suiryo Bushi)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1964) | Traditional | patrick stanistreet |
+| [Ryukyu Song (Riukiu Bushi)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1965) | Traditional | patrick stanistreet |
+| [The Terraced Fields Out Back (Sedo no Danbatake)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1966) | Traditional | patrick stanistreet |
+| [Song of Inaba (Inshu Inaba)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1967) | Traditional | patrick stanistreet |
+| [I Called Last Night (Yube Yonda)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1969) | Traditional | patrick stanistreet |
+| [A Bountiful Harvest (K Honen)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1970) | Traditional | patrick stanistreet |
+| [My Love (Waga Koiwa)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1973) | Traditional | patrick stanistreet |
+| [Japanese Popular Song No. 48 (Kosu no To)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1974) | Traditional | patrick stanistreet |
+| [Japanese Popular Song No. 53 (Kayo Kami)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1975) | Traditional | patrick stanistreet |
+| [In Love, I Come to You (Horete Kayouni)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1976) | Traditional | patrick stanistreet |
+| [Along the Embankment (Dote o Toruwa)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1977) | Traditional | patrick stanistreet |
+| [Otsu Picture Song (Otsue Bushi)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1978) | Traditional | patrick stanistreet |
+| [Though It Is Shallow (Asaku Tomo)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1979) | Traditional | patrick stanistreet |
+| [Song of Iyo (Iyo Bushi)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1980) | Traditional | patrick stanistreet |
+| [The Battle at Sea (Oki no Taisen)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1981) | Traditional | patrick stanistreet |
+| [The Palace Garden (Gosho no Oniwa)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1982) | Traditional | patrick stanistreet |
+| [Purple (Murasaki)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1983) | Traditional | patrick stanistreet |
+| [Pheasant's Eye (Fuku Ju So)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1987) | Traditional | patrick stanistreet |
+| [Song of the Floating World (Ukiyo Bushi)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1988) | Traditional | patrick stanistreet |
+| [O Come, All Ye Faithful (Adeste Fideles)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=367) | John Francis Wade | Matt Corks |
+| [Silent Night (Stille Nacht), first version](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=81) | Franz Xaver Gruber | Peter Chubb |
 | [What Child Is This](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1247) | Traditional | Steve Dunlop |
 | [Exercise 1 in C major, Op. 821](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2060) | Carl Czerny | Manuel Castejon Limas |
 | [Exercise 2 in C major, Op. 821](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2061) | Carl Czerny | Manuel Castejon Limas |
@@ -137,33 +137,33 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Exercise 16 in G major, Op. 821](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2082) | Carl Czerny | Manuel Castejon Limas |
 | [Exercise 17 in G major, Op. 821](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2083) | Carl Czerny | Manuel Castejon Limas |
 | [Exercise 19 in D major, Op. 821](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2085) | Carl Czerny | Manuel Castejon Limas |
-| [Menuet in F major, BWV Anh. 113](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=74) | Anonymous | Allen Garvin |
-| [Menuet in G minor, BWV Anh. 115](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=76) | Anonymous | Allen Garvin |
-| [Menuet in G major, BWV Anh. 116](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=77) | Anonymous | Allen Garvin |
-| [So oft ich meine Tobackspfeife, BWV 515](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=78) | Anonymous | Allen Garvin |
-| [Menuet in C minor, BWV Anh. 121](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1613) | Anonymous | Steven McDougall |
-| [Etude Op. 100 No. 3: La pastorale](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=218) | Friedrich Burgmüller | Bas Wassink |
-| [Etude Op. 100 No. 4: La petite reunion](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=219) | Friedrich Burgmüller | Bas Wassink |
+| [Minuet in F major (Menuet in F major), BWV Anh. 113](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=74) | Anonymous | Allen Garvin |
+| [Minuet in G minor (Menuet in G minor), BWV Anh. 115](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=76) | Anonymous | Allen Garvin |
+| [Minuet in G major (Menuet in G major), BWV Anh. 116](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=77) | Anonymous | Allen Garvin |
+| [Whenever I Take Up My Tobacco Pipe (So oft ich meine Tobackspfeife), BWV 515](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=78) | Anonymous | Allen Garvin |
+| [Minuet in C minor (Menuet in C minor), BWV Anh. 121](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1613) | Anonymous | Steven McDougall |
+| [Etude Op. 100 No. 3: Pastoral (La pastorale)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=218) | Friedrich Burgmüller | Bas Wassink |
+| [Etude Op. 100 No. 4: The Little Gathering (La petite reunion)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=219) | Friedrich Burgmüller | Bas Wassink |
 | [Etude Op. 100 No. 5: Innocence](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=214) | Friedrich Burgmüller | Bas Wassink |
-| [Etude Op. 100 No. 6: Progres](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=215) | Friedrich Burgmüller | Bas Wassink |
-| [Etude Op. 100 No. 7: Le courant limpide](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=216) | Friedrich Burgmüller | Bas Wassink |
-| [Etude Op. 100 No. 8: La gracieuse](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=217) | Friedrich Burgmüller | Bas Wassink |
-| [Etude Op. 100 No. 10: Tendre fleur](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=221) | Friedrich Burgmüller | Bas Wassink |
-| [Etude Op. 100 No. 11: La bergeronnette](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=222) | Friedrich Burgmüller | Bas Wassink |
-| [Etude Op. 100 No. 12: L'adieu](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=223) | Friedrich Burgmüller | Bas Wassink |
+| [Etude Op. 100 No. 6: Progress (Progres)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=215) | Friedrich Burgmüller | Bas Wassink |
+| [Etude Op. 100 No. 7: The Clear Stream (Le courant limpide)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=216) | Friedrich Burgmüller | Bas Wassink |
+| [Etude Op. 100 No. 8: The Graceful One (La gracieuse)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=217) | Friedrich Burgmüller | Bas Wassink |
+| [Etude Op. 100 No. 10: Tender Flower (Tendre fleur)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=221) | Friedrich Burgmüller | Bas Wassink |
+| [Etude Op. 100 No. 11: The Wagtail (La bergeronnette)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=222) | Friedrich Burgmüller | Bas Wassink |
+| [Etude Op. 100 No. 12: Farewell (L'adieu)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=223) | Friedrich Burgmüller | Bas Wassink |
 | [Etude Op. 100 No. 13: Consolation](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=224) | Friedrich Burgmüller | Bas Wassink |
-| [Etude Op. 100 No. 14: La styrienne](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=225) | Friedrich Burgmüller | Bas Wassink |
+| [Etude Op. 100 No. 14: The Styrian Dance (La styrienne)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=225) | Friedrich Burgmüller | Bas Wassink |
 | [Etude Op. 100 No. 15: Ballade](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=227) | Friedrich Burgmüller | Bas Wassink |
-| [Etude Op. 100 No. 16: Douce plainte](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=228) | Friedrich Burgmüller | Bas Wassink |
-| [Etude Op. 100 No. 17: La babillarde](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=229) | Friedrich Burgmüller | Bas Wassink |
-| [Etude Op. 100 No. 18: Inquietude](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=230) | Friedrich Burgmüller | Bas Wassink |
+| [Etude Op. 100 No. 16: A Gentle Complaint (Douce plainte)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=228) | Friedrich Burgmüller | Bas Wassink |
+| [Etude Op. 100 No. 17: The Chatterbox (La babillarde)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=229) | Friedrich Burgmüller | Bas Wassink |
+| [Etude Op. 100 No. 18: Restlessness (Inquietude)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=230) | Friedrich Burgmüller | Bas Wassink |
 | [Album for the Young: Morning Prayer](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2032) | Pyotr Ilyich Tchaikovsky | Rem Zolotykh |
 | [Album for the Young: March of the Wooden Soldiers](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1806) | Pyotr Ilyich Tchaikovsky | Anonymous |
-| [Menuet in F minor](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=164) | George Frideric Handel | Bas Wassink |
-| [Menuet in A minor](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=168) | George Frideric Handel | Bas Wassink |
-| [Menuet in D major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=161) | George Frideric Handel | Bas Wassink |
+| [Minuet in F minor (Menuet in F minor)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=164) | George Frideric Handel | Bas Wassink |
+| [Minuet in A minor (Menuet in A minor)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=168) | George Frideric Handel | Bas Wassink |
+| [Minuet in D major (Menuet in D major)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=161) | George Frideric Handel | Bas Wassink |
 | [Trio in D major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=158) | George Frideric Handel | Bas Wassink |
-| [Menuet in F major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=163) | George Frideric Handel | Bas Wassink |
+| [Minuet in F major (Menuet in F major)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=163) | George Frideric Handel | Bas Wassink |
 | [Passepied in A major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=167) | George Frideric Handel | Bas Wassink |
 | [Gavotte in G major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=151) | George Frideric Handel | Bas Wassink |
 | [Impertinence in G minor](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=154) | George Frideric Handel | Bas Wassink |
@@ -238,23 +238,23 @@ Search for a title or composer to find the source of a score. Each link opens th
 
 | Score | Composer | Credit or edition |
 |---|---|---|
-| [Schwanengesang, D. 957: Standchen](https://github.com/OpenScore/Lieder/tree/main/scores/Schubert%2C_Franz/Schwanengesang%2C_D.957/04_St%C3%A4ndchen) | Franz Schubert | OpenScore contributors |
-| [Winterreise, D. 911: Der Leiermann](https://github.com/OpenScore/Lieder/tree/main/scores/Schubert%2C_Franz/Winterreise%2C_D.911/24_Der_Leiermann_%28Sp%C3%A4tere_Fassung%29) | Franz Schubert | OpenScore contributors |
-| [Dichterliebe, Op. 48: Im wunderschonen Monat Mai](https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Robert/Dichterliebe%2C_Op.48/01_Im_wundersch%C3%B6nen_Monat_Mai) | Robert Schumann | OpenScore contributors |
-| [Schwanenlied, Op. 1 No. 1](https://github.com/OpenScore/Lieder/tree/main/scores/Hensel%2C_Fanny/6_Lieder%2C_Op.1/1_Schwanenlied) | Fanny Hensel | OpenScore contributors |
-| [Liebst du um Schonheit, Op. 12 No. 4](https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Clara/Lieder%2C_Op.12/04_Liebst_du_um_Sch%C3%B6nheit) | Clara Schumann | OpenScore contributors |
-| [Er ist gekommen in Sturm und Regen, Op. 12 No. 2](https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Clara/Lieder%2C_Op.12/02_Er_ist_gekommen_in_Sturm_und_Regen) | Clara Schumann | OpenScore contributors |
-| [L'ete](https://github.com/OpenScore/Lieder/tree/main/scores/Chaminade%2C_C%C3%A9cile/_/L%E2%80%99%C3%A9t%C3%A9) | Cécile Chaminade | OpenScore contributors |
+| [Serenade (Schwanengesang, D. 957: Ständchen)](https://github.com/OpenScore/Lieder/tree/main/scores/Schubert%2C_Franz/Schwanengesang%2C_D.957/04_St%C3%A4ndchen) | Franz Schubert | OpenScore contributors |
+| [The Hurdy-Gurdy Man (Winterreise, D. 911: Der Leiermann)](https://github.com/OpenScore/Lieder/tree/main/scores/Schubert%2C_Franz/Winterreise%2C_D.911/24_Der_Leiermann_%28Sp%C3%A4tere_Fassung%29) | Franz Schubert | OpenScore contributors |
+| [In the Wondrous Month of May (Dichterliebe, Op. 48: Im wunderschönen Monat Mai)](https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Robert/Dichterliebe%2C_Op.48/01_Im_wundersch%C3%B6nen_Monat_Mai) | Robert Schumann | OpenScore contributors |
+| [Swan Song (Schwanenlied), Op. 1 No. 1](https://github.com/OpenScore/Lieder/tree/main/scores/Hensel%2C_Fanny/6_Lieder%2C_Op.1/1_Schwanenlied) | Fanny Hensel | OpenScore contributors |
+| [If You Love for Beauty (Liebst du um Schönheit), Op. 12 No. 4](https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Clara/Lieder%2C_Op.12/04_Liebst_du_um_Sch%C3%B6nheit) | Clara Schumann | OpenScore contributors |
+| [He Came in Storm and Rain (Er ist gekommen in Sturm und Regen), Op. 12 No. 2](https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Clara/Lieder%2C_Op.12/02_Er_ist_gekommen_in_Sturm_und_Regen) | Clara Schumann | OpenScore contributors |
+| [Summer (L'été)](https://github.com/OpenScore/Lieder/tree/main/scores/Chaminade%2C_C%C3%A9cile/_/L%E2%80%99%C3%A9t%C3%A9) | Cécile Chaminade | OpenScore contributors |
 | [The Year's at the Spring, Op. 44 No. 1](https://github.com/OpenScore/Lieder/tree/main/scores/Beach%2C_Amy/3_Browning_Songs%2C_Op.44/1_The_Year%E2%80%99s_at_the_Spring) | Amy Beach | OpenScore contributors |
 | [Havanaise](https://github.com/OpenScore/Lieder/tree/main/scores/Viardot%2C_Pauline/6_M%C3%A9lodies_et_une_havanaise/7c_Havanaise) | Pauline Viardot | OpenScore contributors |
-| [Clairieres dans le ciel: Elle etait descendue](https://github.com/OpenScore/Lieder/tree/main/scores/Boulanger%2C_Lili/Clairi%C3%A8res_dans_le_ciel/01_Elle_%C3%A9tait_descendue_au_bas_de_la_prairie) | Lili Boulanger | OpenScore contributors |
-| [Le berger fidele](https://github.com/OpenScore/Lieder/tree/main/scores/Farrenc%2C_Louise/_/Le_berger_fid%C3%A8le) | Louise Farrenc | OpenScore contributors |
+| [She Had Come Down (Clairieres dans le ciel: Elle etait descendue)](https://github.com/OpenScore/Lieder/tree/main/scores/Boulanger%2C_Lili/Clairi%C3%A8res_dans_le_ciel/01_Elle_%C3%A9tait_descendue_au_bas_de_la_prairie) | Lili Boulanger | OpenScore contributors |
+| [The Faithful Shepherd (Le berger fidele)](https://github.com/OpenScore/Lieder/tree/main/scores/Farrenc%2C_Louise/_/Le_berger_fid%C3%A8le) | Louise Farrenc | OpenScore contributors |
 | [Je te veux](https://github.com/OpenScore/Lieder/tree/main/scores/Satie%2C_Erik/_/Je_te_veux) | Erik Satie | OpenScore contributors |
-| [Apres un reve, Op. 7 No. 1](https://github.com/OpenScore/Lieder/tree/main/scores/Faur%C3%A9%2C_Gabriel/3_Songs%2C_Op.7/1_Apr%C3%A8s_un_r%C3%AAve) | Gabriel Fauré | OpenScore contributors |
-| [Mandoline](https://github.com/OpenScore/Lieder/tree/main/scores/Debussy%2C_Claude/_/Mandoline) | Claude Debussy | OpenScore contributors |
+| [After a Dream (Après un rêve), Op. 7 No. 1](https://github.com/OpenScore/Lieder/tree/main/scores/Faur%C3%A9%2C_Gabriel/3_Songs%2C_Op.7/1_Apr%C3%A8s_un_r%C3%AAve) | Gabriel Fauré | OpenScore contributors |
+| [Mandolin (Mandoline)](https://github.com/OpenScore/Lieder/tree/main/scores/Debussy%2C_Claude/_/Mandoline) | Claude Debussy | OpenScore contributors |
 | [Go Down, Moses](https://github.com/OpenScore/Lieder/tree/main/scores/Burleigh%2C_Harry_Thacker/_/Go_down%2C_Moses) | Harry T. Burleigh | OpenScore contributors |
 | [When I am dead, my dearest, Op. 57 No. 2](https://github.com/OpenScore/Lieder/tree/main/scores/Coleridge-Taylor%2C_Samuel/6_Sorrow_Songs%2C_Op.57/2_When_I_am_dead%2C_my_dearest) | Samuel Coleridge-Taylor | OpenScore contributors |
-| [Ai que broma!](https://github.com/OpenScore/Lieder/tree/main/scores/Gonzaga%2C_Chiquinha/_/Ai_que_broma%21) | Chiquinha Gonzaga | OpenScore contributors |
+| [Oh, What a Joke! (Ai que broma!)](https://github.com/OpenScore/Lieder/tree/main/scores/Gonzaga%2C_Chiquinha/_/Ai_que_broma%21) | Chiquinha Gonzaga | OpenScore contributors |
 | [String Quartet in C major, Op. 76 No. 3 "Emperor": Adagio](https://github.com/OpenScore/StringQuartets/tree/main/scores/Haydn%2C_Joseph/String_Quartet_in_C_major%2C_Hob.III77%2C_Op.76_No.3) | Joseph Haydn | OpenScore contributors |
 | [String Quartet in D major, Op. 64 No. 5 "Lark": Vivace](https://github.com/OpenScore/StringQuartets/tree/main/scores/Haydn%2C_Joseph/String_Quartet_in_D_major%2C_Hob.III63%2C_Op.64_No.5) | Joseph Haydn | OpenScore contributors |
 | [String Quartet in D minor, K. 421: Menuetto](https://github.com/OpenScore/StringQuartets/tree/main/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.15_in_D_minor%2C_K.421417b_%28Op._10%2C_No._2%29) | Wolfgang Amadeus Mozart | OpenScore contributors |
@@ -274,19 +274,19 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Lesson 1: Away with Melancholy](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Wolfgang Amadeus Mozart | Javier Ruiz-Alma |
 | [Lesson 2: Aria](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Anonymous | Javier Ruiz-Alma |
 | [Lesson 3: Air from Atalanta](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | George Frideric Handel | Javier Ruiz-Alma |
-| [Lesson 7: Gavotta in C major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Arcangelo Corelli | Javier Ruiz-Alma |
+| [Lesson 7: Gavotte in C major (Gavotta in C major)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Arcangelo Corelli | Javier Ruiz-Alma |
 | [Lesson 8: Air from Judas Maccabaeus](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | George Frideric Handel | Javier Ruiz-Alma |
 | [Lesson 9: March from Judas Maccabaeus](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | George Frideric Handel | Javier Ruiz-Alma |
-| [Lesson 10: Sarabanda in F major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Arcangelo Corelli | Javier Ruiz-Alma |
+| [Lesson 10: Sarabande in F major (Sarabanda in F major)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Arcangelo Corelli | Javier Ruiz-Alma |
 | [Lesson 12: Arietta](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Wolfgang Amadeus Mozart | Javier Ruiz-Alma |
 | [Lesson 13: Minuet in F major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Wolfgang Amadeus Mozart | Javier Ruiz-Alma |
-| [Lesson 18: Ah! vous dirai-je, maman](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Traditional | Javier Ruiz-Alma |
-| [Lesson 19: Triste raison](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Traditional | Javier Ruiz-Alma |
+| [Lesson 18: Ah, Mother, Shall I Tell You? (Ah! vous dirai-je, maman)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Traditional | Javier Ruiz-Alma |
+| [Lesson 19: Sad Reason (Triste raison)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Traditional | Javier Ruiz-Alma |
 | [Lesson 20: Fal, lal, la](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Stephen Storace | Javier Ruiz-Alma |
 | [Lesson 27: God Save the Emperor](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Joseph Haydn | Javier Ruiz-Alma |
 | [Lesson 31: Lindor](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Anonymous | Javier Ruiz-Alma |
 | [Lesson 32: Minuet in B flat major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Wolfgang Amadeus Mozart | Javier Ruiz-Alma |
-| [Lesson 36: Gavotta in D major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Arcangelo Corelli | Javier Ruiz-Alma |
+| [Lesson 36: Gavotte in D major (Gavotta in D major)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Arcangelo Corelli | Javier Ruiz-Alma |
 | [Lesson 48: Minuet in E major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Johann Sebastian Bach | Javier Ruiz-Alma |
 | [Fugue 2 in C minor, BWV 847](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1941) | Johann Sebastian Bach | Urs Metzger |
 | [Fugue 5 in D major, BWV 850](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2233) | Johann Sebastian Bach | Sven Reichard |
@@ -332,7 +332,7 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Nocturne in D flat major, Op. 27 No. 2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=486) | Frédéric Chopin | Scott Horne and Keith OHara |
 | [Prelude in A minor, Op. 28 No. 2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=494) | Frédéric Chopin | Donald Axel |
 | [Norwegian Halling](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1889) | Traditional | Helge Hafting |
-| [Norwegian Bruralaat](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1890) | Traditional | Helge Hafting |
+| [Norwegian Bridal Tune (Norwegian Bruralaat)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1890) | Traditional | Helge Hafting |
 | [Goldberg Variation 1, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=980) | Johann Sebastian Bach | JD Erickson |
 | [Goldberg Variation 2, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=981) | Johann Sebastian Bach | JD Erickson |
 | [Goldberg Variation 3, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1384) | Johann Sebastian Bach | Hajo Dezelski |
@@ -361,7 +361,7 @@ Search for a title or composer to find the source of a score. Each link opens th
 | Score | Composer | Credit or edition |
 |---|---|---|
 | [Au clair de la lune](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/au-clair-de-la-lune-whole.musicxml) | Traditional | Learn To Play contributors |
-| [Frere Jacques](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/frere-jacques-repeats.musicxml) | Traditional | Learn To Play contributors |
+| [Frère Jacques](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/frere-jacques-repeats.musicxml) | Traditional | Learn To Play contributors |
 | [Happy Birthday](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/happy-birthday.musicxml) | Mildred J. Hill | Learn To Play contributors |
 | [Here We Go Round the Mulberry Bush](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/here-we-go-round-the-mulberry-bush-beginner.musicxml) | Traditional | Learn To Play contributors |
 | [Hickory Dickory Dock](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/hickory-dickory-dock-beginner.musicxml) | James William Elliott | Learn To Play contributors |
@@ -386,20 +386,20 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Lullaby, easy](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/brahms-lullaby-beginner.musicxml) | Johannes Brahms | Learn To Play contributors |
 | [Spring from The Four Seasons, easy](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/spring.musicxml) | Antonio Vivaldi | Learn To Play contributors |
 | [Minuet BWV Anh. 114, easy](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/minuet-in-g-easy.musicxml) | Christian Petzold | Learn To Play contributors |
-| [Fur Elise, easy](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/fur-elise-easy.musicxml) | Ludwig van Beethoven | Learn To Play contributors |
+| [Für Elise, easy](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/fur-elise-easy.musicxml) | Ludwig van Beethoven | Learn To Play contributors |
 | [The Entertainer, easy](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/the-entertainer-easy.musicxml) | Scott Joplin | Learn To Play contributors |
 
 ## CC BY 4.0 (Mutopia Project)
 
 | Score | Composer | Credit or edition |
 |---|---|---|
-| [Annchen von Tharau](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=629) | Friedrich Silcher | Klaus Rettinghaus |
-| [Heidenroslein](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=731) | Heinrich Werner | Klaus Rettinghaus |
-| [In der Ferne](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=732) | Friedrich Silcher | Klaus Rettinghaus |
-| [Untreue](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=622) | Friedrich Silcher | Klaus Rettinghaus |
-| [Des Kindleins Wiegenlied](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1710) | Traditional | Klaus Rettinghaus |
-| [Vom Himmel hoch, da komm ich her](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=630) | Martin Luther | Klaus Rettinghaus |
-| [Wiegenlied der Hirten](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=632) | Traditional | Klaus Rettinghaus |
+| [Annie of Tharau (Ännchen von Tharau)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=629) | Friedrich Silcher | Klaus Rettinghaus |
+| [Wild Rose (Heidenröslein)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=731) | Heinrich Werner | Klaus Rettinghaus |
+| [Far Away (In der Ferne)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=732) | Friedrich Silcher | Klaus Rettinghaus |
+| [Unfaithfulness (Untreue)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=622) | Friedrich Silcher | Klaus Rettinghaus |
+| [The Child's Lullaby (Des Kindleins Wiegenlied)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1710) | Traditional | Klaus Rettinghaus |
+| [From Heaven Above to Earth I Come (Vom Himmel hoch, da komm ich her)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=630) | Martin Luther | Klaus Rettinghaus |
+| [The Shepherds' Lullaby (Wiegenlied der Hirten)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=632) | Traditional | Klaus Rettinghaus |
 
 ## CC BY-SA 2.5 (Mutopia Project)
 

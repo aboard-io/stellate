@@ -33,6 +33,15 @@ Choose **Held air**. Play a chord and switch on **Freeze** at C while it fades. 
 
 To use a recorded room, set **Space** to **Impulse**. Under **Recording**, choose a sample from the song. The first eight seconds can be used. **Save as** and **Share .spl** keep the sample name. Keep the recording with the song.
 
+## Choosing what goes in
+
+**Send** changes what enters the effect. A sound already inside can finish. **Mix** sets how much of the result you hear.
+
+* **Always** lets every note through.
+* **Loud notes** opens the send above a threshold. Listen to the input or use **Hears** to let another sound open it.
+* **On a trigger** opens the send on a hit from the chosen track or drum. To draw a rhythm, choose the pattern, mark the steps and set the length. Each step lasts a sixteenth note.
+* **Hold** keeps new notes out and repeats up to two seconds of the sound inside. Choose another mode to let it fade away. With the face in focus, hold H for a moment and release it to return to the previous choice.
+
 ## Preset folders
 
 Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.

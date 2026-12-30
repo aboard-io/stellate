@@ -193,9 +193,10 @@ void InsertProc::forget() {
 }
 
 void InsertProc::restart(bool seeking) {
+    if (gridInput) *gridInput={};
     if (!isLab(type)) return;
     if(auto& f=libs[fxl::place(type)]) f->reset();
-    labDry={}; labLead=-1; labFill=0; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
+    labDry={}; labLead=-1; labFill=labArrival=0; coldBypass=false; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
     labJoin=seeking ? 96 : 0;
     bypassFresh=true;
     if(auto line=bypassLine.get()) line->reset();
@@ -205,7 +206,10 @@ void InsertProc::restart(bool seeking) {
 }
 
 void InsertProc::reset() {
-    labDry={}; labLead=-1; labFill=0; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
+    // A silent branch may wake for the first time halfway through
+    // an input fade. Initializing its effect must not cancel the fade.
+    if (!clean && gridInput) *gridInput={};
+    labDry={}; labLead=-1; labFill=labArrival=0; coldBypass=false; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
     labJoin=0; bypassFresh=true;
     if(isLab(type)) {
         if(auto line=bypassLine.get()) line->reset();
@@ -392,11 +396,15 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
     if (!pks) pks = packStore.load(std::memory_order_acquire);
     if (s.type != type) { // a new effect fades in from dry
         if (s.type != INS_OFF) {
-            // A budget reprieve rejoins an audible dry path. Only a cold
-            // start owes the print its silent lead-in.
-            const bool resume=isLab(s.type) && labLead==0 && !whole;
+            // Live additions and budget reprieves rejoin an audible dry
+            // path. Only a cold start owes the print its silent lead-in.
+            const bool resume=isLab(s.type) && (coldBypass || (labLead==0 && !whole));
             reset();
-            if(resume) { labFill=bendLatency(s,sr); labLead=0; }
+            if(resume) {
+                labFill=bendLatency(s,sr);
+                labLead=0;
+                labArrival=PDC_FADE;
+            }
             wet=0;
             type=s.type;
         } else if (!fading()) type=INS_OFF;
@@ -427,9 +435,11 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         c.grid = &clk.grid; // (all who go by the song's steps ask this one)
         if(isLab(type)) {
             if(s.type!=INS_OFF) std::copy_n(s.labClock,4,labClock);
+            c.sendSlot=&s;
+            c.labJoining=labArrival>0;
             c.labClock=labClock; c.labRecall=s.labRecall;
         }
-        if (isLab(type)) c.side = key;
+        if (isLab(type) || (type==INS_USER && key)) c.side = key;
         if (type == INS_BEATLAB) c.beatRows = s.beatRows.get();
         pack(s, L, R, n, clk, c, target, wk, tapSink);
         if (s.type == INS_OFF && !fading()) { type=INS_OFF; bypass=0; }
@@ -583,7 +593,16 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
                     // If removal interrupted a bypass ramp, keep its audible proportion.
                     return retiring && bypass>0 ? heard+bypass*(raw-heard) : heard;
                 };
-                xl[j]=mix(0,d,dl[j],tw[0][j]); xr[j]=mix(1,e,dr[j],tw[1][j]);
+                float left=mix(0,d,dl[j],tw[0][j]), right=mix(1,e,dr[j],tw[1][j]);
+                // A cold bypass carried the undelayed input. Keep it
+                // through priming, then overlap the first valid samples.
+                if(labArrival) {
+                    float u=1-float(labArrival--)/PDC_FADE;
+                    float g=u*u*(3-2*u);
+                    left=xl[j]+g*(left-xl[j]);
+                    right=xr[j]+g*(right-xr[j]);
+                }
+                xl[j]=left; xr[j]=right;
                 continue;
             }
             thru += ((goal > 0 ? 1.f : 0.f) - thru) * wk;
@@ -736,21 +755,23 @@ void TrackStrip::process(const float* L, const float* R, float level, float pan,
         if (sane && most == 0) { peak = 0; if (outL) std::fill_n(outL, n, 0.f); if (outR) std::fill_n(outR, n, 0.f); return; }
     }
     mt0 = muted ? 0.f : 1.f;
-    if (pres > 0) { // (section 35) a pre-fader send: the strip's input, cut only by the mute
-        const float tm = muted ? 0.f : 1.f;
-        for (int i = 0; i < n; ++i) {
-            gm += (tm - gm) * k;
-            for (int j = 0; j < pres; ++j) {
-                const int s = preAt[j];
-                const float g = (ts0[s] + (sends[s] - ts0[s]) * float(i + 1) / float(std::max(1, n))) * gm;
-                if (g > 1e-5f) { sendL[s][i] += L[i] * g; sendR[s][i] += R[i] * g; }
-            }
-        }
-    } else gm = muted ? 0.f : 1.f;
     // the targets glide in a line across the block (a ramp's steps join up), and a 4 ms one-pole takes off the corners
     const float inv = 1.f / float(std::max(1, n)), dl = (tl - tl0) * inv, dr = (tr - tr0) * inv;
     float ds[numBuses];
     for (int j = 0; j < there; ++j) ds[at[j]] = (sends[at[j]] - ts0[at[j]]) * inv;
+    if (pres > 0) { // (section 35) a pre-fader send: the strip's input, cut only by the mute
+        const float tm = muted ? 0.f : 1.f;
+        for (int i = 0; i < n; ++i) {
+            const float fi = float(i + 1);
+            gm += (tm - gm) * k;
+            for (int j = 0; j < pres; ++j) {
+                const int s = preAt[j];
+                gs[s] += (ts0[s] + ds[s] * fi - gs[s]) * k;
+                const float g = gs[s] * gm;
+                if (g > 1e-5f) { sendL[s][i] += L[i] * g; sendR[s][i] += R[i] * g; }
+            }
+        }
+    } else gm = muted ? 0.f : 1.f;
     const bool whole = open && mo == 1;
     float pk = 0;
     for (int i = 0; i < n; ++i) {
@@ -761,18 +782,22 @@ void TrackStrip::process(const float* L, const float* R, float level, float pan,
         if (whole) {
             mainL[i] += drive ? consoleColor::encode(l, drive[i], source) : l;
             mainR[i] += drive ? consoleColor::encode(r, drive[i], source) : r;
+            if (outL) outL[i] = l;
+            if (outR) outR[i] = r;
         } else {
             mo += (to - mo) * k;
-            mainL[i] += drive ? consoleColor::encode(l * mo, drive[i], source) : l * mo;
-            mainR[i] += drive ? consoleColor::encode(r * mo, drive[i], source) : r * mo;
+            const float ml = l * mo, mr = r * mo;
+            mainL[i] += drive ? consoleColor::encode(ml, drive[i], source) : ml;
+            mainR[i] += drive ? consoleColor::encode(mr, drive[i], source) : mr;
+            if (outL) outL[i] = ml;
+            if (outR) outR[i] = mr;
         }
-        if (outL) outL[i] = l;
-        if (outR) outR[i] = r;
         pk = std::max(pk, std::fabs(l) + std::fabs(r));
         for (int j = 0; j < there; ++j) {
             const int s = at[j];
+            if ((pre >> s) & 1) continue;
             gs[s] += (ts0[s] + ds[s] * fi - gs[s]) * k;
-            if (gs[s] > 1e-5f && !((pre >> s) & 1)) { sendL[s][i] += l * gs[s]; sendR[s][i] += r * gs[s]; }
+            if (gs[s] > 1e-5f) { sendL[s][i] += l * gs[s]; sendR[s][i] += r * gs[s]; }
         }
     }
     if (std::fabs(mo - to) < 1e-5f) mo = to;

@@ -22,6 +22,7 @@ function shapes(K) {
       [-.46,.55],[0,.49],[.46,.55],[.77,.72],[1.06,.74],[1.22,.62],[1.22,0]],.055),
     cheek: A.extrusion(2, [[-45,64],[-45,105],[-35,105],[-30,85],
       [34,75],[44,75],[44,64]],.31),
+    videoCheek: A.extrusion(2, [[-37,64],[-37,106],[-29,106],[33,76],[38,76],[38,64]],.28),
     rail: A.extrusion(1, [[-5,-4],[-5,-.3],[-4,.6],[-2,1],[2,1],
       [4,.5],[5,-.7],[5,-3],[4,-4]],.08)
   };
@@ -76,49 +77,36 @@ function sequencer(P) {
     for (let j=0;j<4;j++) pad(P,nickel,16*j-24,.175,-15.3,14.8,.09);
   });
 }
-function tower(P) {
-  block(P,steel,0,63,-4,64,120,41);
-  block(P,ink,0,3,1.4,61,6,55,'rubber',true);
+function videoStand(P,w,pose) {
+  block(P,dark,0,67,-1,w-4,7,70);
+  P.in(pose, () => block(P,steel,0,-3.6,0,w-4,7,67));
+  // Compact console-height top crest / bridge (y = 100..105.5 cm)
+  block(P,dark,0,102.5,-33.5,w-3,6,6.5);
+  block(P,steel,0,105.6,-33.5,w-3,.7,6.5,'lacquer',false,.06);
   for (const s of [-1,1]) {
-    block(P,wood,31.5*s,63,-2,3,121,48,'walnut');
-    block(P,nickel,29.5*s,63,17,1,120,2,'aluminium');
-    for (const y of [23,105]) {
-      for (const d of [-6,6]) block(P,ink,s*31,y+d,21,2,2,6,'metal',true);
-      block(P,steel,s*31,y,24,1.7,13.7,1.7,'metal',true);
-    }
+    part(P,'videoCheek','walnut',wood,s*(w/2-1),0,0,1);
+    const x = s*(w/2-9);
+    block(P,steel,x,34,0,6.8,61,18,'metal',true);
+    block(P,dark,x,34,9,5.4,58,.9);
+    block(P,dark,x,3,0,7.2,4,58,'rubber',true);
+    block(P,nickel,x,5,0,6.8,.45,56,'metal');
+    for (const t of [-1,1]) block(P,ink,x,.65,t*25,6.4,1.3,5.5);
   }
-  block(P,dark,0,63,16,60,120,2);
+  block(P,dark,0,65,-8,w-20,4.5,4.5);
+  part(P,'rail','rubber',dark,0,74,34.5,[w-4,1,1]);
+  block(P,nickel,0,73,30.2,w-4,1.6,.6,'aluminium');
 }
-// The apparatus and all four phase markers share one retained update.
-function head(P,p,moving,revision) {
-  function emit(q) {
-    const at = n => typeof n === 'function' ? n(p.turn,p.level) : n;
-    const glow = typeof q.glow === 'function' ? q.glow(p.level,p.turn) : q.glow;
-    P.part(q.shape,q.mat,q.colour,{ x:at(q.x),z:at(q.z)-57,y:q.y,
-      size:q.size,turn:at(q.turn),glow,roll:q.shape==='bottle' ? -Math.PI/2 : 0 });
-  }
-  for (const q of p.head.fixed) emit(q);
-  for (const { cx } of p.chips) block(P,ink,cx,.25,64.5,13.2,.23,5,'rubber',true);
-  moving(revision,() => {
-    for (const q of p.head.live) emit(q);
-    for (const chip of p.chips) {
-      const l = chip.wave, phase = (chip.phase+l.phase/360)%1;
-      part(P,'screw','lacquer',amber,chip.cx+12*(phase-.5),.42,
-        64.5-1.7*l.sample(phase),.39,.3+p.level*.7);
-    }
-  });
-}
-function knob(P,q,px) {
+function knob(P,q) {
   const { x,z,r } = q, turn = (q.max === q.min ? 0 : fraction(q) - .5)*4.85;
   part(P,'screw','rubber',dark,x,.16,z,[r*1.06,.08,r*1.06]);
   part(P,'grip','rubber',ink,x,.18,z,r);
-  part(P,'top','lacquer',q.colour,x,.18,z,r);
+  part(P,'top','lacquer',q.dim ? steel : q.colour,x,.18,z,r);
   part(P,'index','enamel',ink,x,.18,z,r,0,turn);
 }
 const fraction = q => clip(q.up ? q.up(q.live ?? q.value)/100 : ((q.live ?? q.value)-q.min)/(q.max-q.min || 1));
-function control(P,q,px) {
+function control(P,q) {
   const { x,z,r,colour } = q;
-  if (q.kind === 'knob') return knob(P,q,px);
+  if (q.kind === 'knob') return knob(P,q);
   if (q.kind === 'switch') {
     const on = q.read ? q.read() : q.live ?? q.value;
     if (q.round && !q.width) {
@@ -128,9 +116,13 @@ function control(P,q,px) {
         [d,q.down ? .24 : .58,d],on ? .85 : 0);
       return;
     }
-    if (q.icon) {
-      block(P,ink,x,.35,z,11.9,.5,4.5,'rubber',true);
-      block(P,on ? [.45,.15,.015] : steel,x,.63,z,11.4,.32,4.1,'lacquer',true,on ? .4 : 0);
+    if (q.tile || q.seam) {
+      const w = q.tile ? 7.7 : 2.45;
+      block(P,ink,x,.26,z,w,.3,w,'rubber',true);
+      block(P,q.tile ? q.filled ? steel : dark : on ? ink : steel,
+        x,.44,z,w-.45,.25,w-.45,'lacquer',true);
+      if (q.tile && q.filled)
+        pad(P,colour,x,.58,z+2.45,5.6,on ? .55 : .22,on ? .7 : .1);
       return;
     }
     if (q.cell) {
@@ -142,6 +134,11 @@ function control(P,q,px) {
       pad(P,bright ? ivory : ink,x,.88,z-.94,1.6,.155,bright ? .4 : 0);
       if (q.n?.a) pad(P,ruby,x,.88,z+.96,1.6,.19,.62);
       if (q.n?.p<100 || q.n?.r>1 || q.n?.g) pad(P,ivory,x+.93,.88,z,.32,.32,.6);
+      return;
+    }
+    if (q.wing && q.strip) {
+      block(P,ink,x,.25,z,q.width,.32,2.76,'rubber',true);
+      block(P,ivory,x,.48,z,q.width-.31,.42,2.4,'paper');
       return;
     }
     if (q.width) {
@@ -163,7 +160,7 @@ function control(P,q,px) {
   pad(P,ink,x,.22,z,.23,q.travel+.43);
   pad(P,nickel,x+.18,.224,z,.036,q.travel+.55);
   block(P,steel,x,.38,u,.48,.42,.58,'metal');
-  part(P,'cap','ivorySubstitute',colour,x,.51,u,1);
+  part(P,'cap','ivorySubstitute',q.dim ? steel : colour,x,.51,u,1);
   pad(P,ink,x,1.03,u,1.31,.135);
   for (const s of [-1,1]) pad(P,ivory,x,1.26,u+.98*s,1.16,.065);
 }
@@ -194,9 +191,61 @@ function meter(P,b,px,v) {
 // has to cut fresh lettering or allocate another mesh in the stand.
 function lettering(p) {
   const a = A.print(), word = (s,x,z,h,w) => a.word(String(s).toUpperCase(),x,z+h*.45,h,.195,'guide',w);
+  for (const [x,z,u,v] of p.links||[]) a.line(x,z,u,v,.085,.195);
   for (const q of p.words) word(...q);
   for (const q of p.controls) {
     const { x,z,r,kind } = q;
+    if (q.tile || q.seam) {
+      if (q.tile && q.filled) a.word(q.legend,x,z+.6,1.68,.61,'guide',6.6);
+      else if (q.direction?.length) {
+        const y=.72;
+        if (q.direction.length===1 && q.direction[0].edge?.kind && q.direction[0].edge.kind!=='all') {
+          const kind=q.direction[0].edge.kind;
+          if (kind==='lows') {
+            a.line(x-.65,z-.65,x-.65,z+.65,.22,y);
+            a.line(x-.65,z+.65,x+.65,z+.65,.22,y);
+            a.line(x-.65,z-.65,x+.65,z+.65,.22,y);
+            a.rect(x-.2,z+.25,.6,.45,y);
+          } else if (kind==='highs') {
+            a.line(x-.65,z-.65,x+.65,z-.65,.22,y);
+            a.line(x+.65,z-.65,x+.65,z+.65,.22,y);
+            a.line(x-.65,z-.65,x+.65,z+.65,.22,y);
+            a.rect(x+.2,z-.25,.6,.45,y);
+          } else if (kind==='loud') {
+            a.rect(x,z,1.3,.7,y);
+          } else if (kind==='quiet') {
+            a.line(x-.65,z-.38,x+.65,z-.38,.18,y);
+            a.line(x-.65,z+.38,x+.65,z+.38,.18,y);
+            a.line(x-.65,z-.38,x-.65,z+.38,.18,y);
+            a.line(x+.65,z-.38,x+.65,z+.38,.18,y);
+          } else if (kind==='removed') {
+            for (let k=0;k<8;k++) {
+              const a0=k*Math.PI/4, a1=(k+1)*Math.PI/4;
+              a.line(x+Math.cos(a0)*.66,z+Math.sin(a0)*.66,x+Math.cos(a1)*.66,z+Math.sin(a1)*.66,.16,y);
+            }
+            a.rect(x,z,.82,.2,y);
+          } else if (kind==='listens') {
+            for (let k=0;k<8;k++) {
+              const a0=k*Math.PI/4, a1=(k+1)*Math.PI/4;
+              a.line(x+Math.cos(a0)*.68,z+Math.sin(a0)*.68,x+Math.cos(a1)*.68,z+Math.sin(a1)*.68,.16,y);
+            }
+            a.rect(x,z,.46,.46,y);
+          }
+        } else {
+          for (const {from,to} of q.direction) {
+            const dx=Math.sign(to.x-from.x), dz=Math.sign(to.z-from.z);
+            const len=Math.hypot(dx,dz)||1, ux=dx/len, uz=dz/len;
+            a.line(x-ux*.65,z-uz*.65,x+ux*.58,z+uz*.58,.2,y);
+            for (const sign of [-1,1])
+              a.line(x+ux*.65,z+uz*.65,x+sign*uz*.48-ux*.1,z-sign*ux*.48-uz*.1,.2,y);
+          }
+        }
+      } else if (!q.filled) {
+        a.rect(x,z,q.seam ? 1 : 2,.2,.61);
+        a.rect(x,z,.2,q.seam ? 1 : 2,.61);
+      }
+      continue;
+    }
     if (q.strip) continue;
     if (kind === 'slider') {
       if (q.linear) {
@@ -216,7 +265,7 @@ function lettering(p) {
         const u = z + (.5 - q.up(100*10**(db/20))/100)*q.travel;
         const long = db%5 === 0 || db === -3;
         a.rect(x-.66,u,long ? .72 : .4,.055,.195);
-        if (long && x) word(db,x-1.34,u,.31,.56);
+        if (long && x && !q.wing) word(db,x-1.34,u,.31,.56);
       }
       continue;
     }
@@ -224,10 +273,25 @@ function lettering(p) {
       const t = .485*j, u = Math.sin(t)*r, v = -Math.cos(t)*r;
       a.line(x+u*1.05,z+v*1.05,x+u*1.24,z+v*1.24,.044*r+.015,.195);
     }
+    if (q.icon==='power') {
+      const cy=z+r*1.85, rad=.76, y=.195;
+      for (let k=0;k<9;k++) {
+        const a0=-Math.PI*.3+k*Math.PI*1.6/9, a1=-Math.PI*.3+(k+1)*Math.PI*1.6/9;
+        a.line(x+Math.cos(a0)*rad,cy+Math.sin(a0)*rad,x+Math.cos(a1)*rad,cy+Math.sin(a1)*rad,.18,y);
+      }
+      a.line(x,cy-rad-.18,x,cy+.05,.2,y);
+      continue;
+    }
+    if (q.icon==='grid') {
+      const cy=z+r*1.85, y=.195;
+      for (let gx=-1;gx<=1;gx++) for (let gz=-1;gz<=1;gz++)
+        a.rect(x+gx*.58,cy+gz*.58,.36,.36,y);
+      continue;
+    }
     if (q.bare) continue;
-    if (q.icon) W.S88RoomMachine.icon(a,q);
-    const h = q.hit ? 1.02 : Math.min(r*.58, p.cabinet === 'desk' ? .5 : 1);
-    word(q.legend || q.label,x+(q.side ? .66 : 0),z+(q.side ? 0 : r*(q.part ? 1.71 : 1.5)),
+
+    const h = q.wing ? 1.72 : q.hit ? 1.02 : Math.min(r*.58, p.cabinet === 'desk' ? .5 : 1);
+    word(q.legend || q.label,x+(q.side ? .66 : 0),z+(q.side ? 0 : r*(q.wing ? 1.72 : q.part ? 1.71 : 1.5)),
       h,q.side ? .5 : q.span || Math.max(.95,2.11*r));
   }
   return a;
@@ -245,24 +309,35 @@ function scale(p) {
   }
   return a;
 }
+function samePose(a,b) {
+  for (let i=0;i<16;i++) if (a[i]!==b[i]) return false;
+  return true;
+}
 let current;
 function make(p) {
-  const machine = p.cabinet === 'machine', seq = !machine && p.cabinet !== 'desk', w = p.wide;
+  const video = p.cabinet === 'glitch', seq = !video && p.cabinet !== 'desk', w = p.wide;
   const lies = { ...p.pose, wide:w, controls:p.controls };
   for (const q of p.controls) {
     q.colour = paint(q.cap,ivory);
     q.off = q.colour.map(v => .12 + v*.45);
   }
   const names = p.controls.filter(q => q.strip);
-  const type = 'type' + JSON.stringify([p.words,p.controls.map(q =>
-    [q.x,q.z,q.r,q.legend || q.label,q.kind])]);
-  let cache, revision;
-  if (p.head) for (const q of [...p.head.fixed,...p.head.live]) q.colour = paint(q.c);
+  const type = 'type' + JSON.stringify([p.words,p.links,p.controls.map(q =>
+    [q.x,q.z,q.r,q.legend || q.label,q.kind,q.icon,
+      q.direction?.map(d => [d.from.cell,d.to.cell,d.edge?.kind])])]);
+  let cache;
   function draw(P,{ px = 5, still = false, secs = 0 } = {}) {
-    if (p.head) revision = p.tick(secs,still);
-    const detail = +(px > (machine ? 1 : 4)) + 2*(px > 3);
+    const detail = +(px > 4) + 2*+(px > 3);
+    if (p.wing) {
+      p.wing.pulse = Math.floor(secs*12)%7;
+      p.wing.flow = still ? 0 : p.wing.hot();
+      p.wing.frame=P.M;
+      p.wing.time=secs;
+      p.wing.still=still;
+    }
+    p.wing?.tick?.(P,secs,still);
     if (!seq && P.retain && cache && cache.meshes === P.meshes && detail === cache.detail &&
-        cache.pose.every((v,i) => v === P.M[i]) && P.retain(p.kind || p.cabinet,cache.names)) {
+        samePose(cache.pose,P.M) && P.retain(p.kind || p.cabinet,cache.names)) {
       for (const update of cache.updates) update(still);
       P.list.push(...cache.rows);
       return;
@@ -313,7 +388,7 @@ function make(p) {
       // Mark raised lettering for the same treatment as printed faces.
       P.part(face.id,opts ? 'lacquer' : 'enamel',colour,opts || {how:[0,0,-1]});
     }
-    if (seq) sequencer(P); else if (machine) tower(P); else frame(P,w);
+    if (seq) sequencer(P); else if (video) videoStand(P,w,p.pose); else frame(P,w);
     const pedal = p.controls.find(q=>q.pedal);
     if (pedal) {
       // The same switch is reachable on the lip when framed close.
@@ -330,7 +405,7 @@ function make(p) {
       }
     }
     P.in(p.pose, () => {
-      if (!machine && !seq) block(P,ink,0,-.65,1,w-4,1.4,66.4);
+      if (!video && !seq) block(P,ink,0,-.65,1,w-4,1.4,66.4);
       if (pedal) {
         const {x,z} = pedal;
         block(P,steel,x,-1.4,z-1,17,3,7,'metal',true);
@@ -341,20 +416,10 @@ function make(p) {
         moving(() => plate.strip?.dim, dim =>
           block(P,dim ? colour.map(v => v*.28) : colour,x,.08,z,width,.16,d));
       }
-      if (machine) {
-        if (p.head) head(P,p,moving,() => revision);
-        for (const z of [-41,-20,-8,6,72]) for (const x of [-28,28]) bolt(P,x,z,.35);
-        block(P,ink,0,.245,-35,49,.18,14,'rubber',true);
-        pad(P,[.006,.032,.028],0,.35,-35,46,12);
-        if (p.trace) {
-          for (const face of [p.grid,p.trace]) {
-            const grid = face === p.grid;
-            print(face,grid ? [.014,.16,.095] : mint,{ y:grid ? -.02 : 0,glow:grid ? .14 : .93 });
-            face.attach(P.list?.at(-1)?.[0]);
-          }
-        }
-      } else if (!seq) {
+      if (!video && !seq) {
+        if (p.wing) p.wing.draw(P,print,block,pad,updates);
         for (let x = 12; x < w/2-2; x+=4) for (const s of [-1,1]) {
+          if (p.wing && x*s >= p.wing.field-18) continue;
           for (const z of [-31.44,33.75]) bolt(P,s*x,z);
           if (p.strips.some(t => t.x === x*s)) continue;
           block(P,steel,x*s,.08,1,3.91,.16,66);
@@ -362,14 +427,15 @@ function make(p) {
             pad(P,ink,x*s,.195,z+i*.67,2.7,.29);
         }
       }
-      if (px > (machine ? 1 : 4)) {
+      if (px > 4) {
         current = { id:type, mesh:() => lettering(p) };
         print(current,ivory);
         if (names.length) {
           current = { id:'names'+type, mesh:() => {
             const a = A.print();
             for (const q of names) {
-              if (q.width) a.word(q.legend.toUpperCase(),q.x,q.z+.46,1,.71,'guide',q.width-.8);
+              if (q.wing) a.word(q.legend.toUpperCase(),q.x,q.z+.76,1.72,.71,'guide',26);
+              else if (q.width) a.word(q.legend.toUpperCase(),q.x,q.z+.46,1,.71,'guide',q.width-.8);
               else a.word(q.legend,q.x,q.z+.22,.48,.44,'guide',3.18);
             }
             return a;
@@ -382,14 +448,35 @@ function make(p) {
         // One copy of the spindle in the batch, instanced for every dial.
         if (owner && q.kind === 'knob')
           P.own = { kind:'console.knob', one:owner.id*10000+i, id:owner.id };
-        moving(() => q.read ? q.read() : q.live ?? q.value, () => control(P,q,px));
+        if (q.wing && q.kind==='knob' && P.retain) {
+          // A moving LFO only turns the index. Alternate two retained
+          // matrices so the batch notices it without rebuilding the cap.
+          control(P,q);
+          const marker=P.list.at(-1), cap=P.list.at(-2), frame=P.M;
+          const first=marker[1], second=first.slice();
+          let prior=fraction(q);
+          updates.push(()=>{
+            cap[3]=q.dim ? steel : q.colour;
+            const next=fraction(q);
+            if (next===prior) return;
+            prior=next;
+            const a=(next-.5)*4.85,c=Math.cos(a)*q.r,s=Math.sin(a)*q.r;
+            const matrix=marker[1]===first ? second : first;
+            for (let j=0;j<3;j++) {
+              matrix[j]=frame[j]*c+frame[j+8]*s;
+              matrix[j+8]=frame[j+8]*c-frame[j]*s;
+            }
+            marker[1]=matrix;
+          });
+        } else moving(() => q.read ? q.read() : (q.live ?? q.value)+(q.dim ? 1000 : 0),
+          () => control(P,q));
         P.own = owner;
       }
       for (const q of p.lamps) moving(() => clip(q.hot()), on =>
         part(P,'screw','lacquer',on > .05 ? q.c : dark,q.x,.25,q.z,q.r,on),true);
       for (const q of p.bars) if (!q.bridge) bar(q);
     });
-    if (!machine && !seq) P.in({ y:94,z:-33,roll:1.29 }, () => {
+    if (!video && !seq) P.in({ y:94,z:-33,roll:1.29 }, () => {
       block(P,ink,0,-1,0,w-4,2.2,20);
       for (const b of p.bars) if (b.bridge) {
         bar(b);
@@ -410,7 +497,7 @@ function make(p) {
     }
     current = null;
   }
-  return { lies, draw, size:seq ? [74,50,106] : [w,machine ? 52 : 90,machine ? 155 : 106] };
+  return { lies, draw, size:seq ? [74,50,106] : [w,video ? 72 : 90,106] };
 }
 // At shelf size the strip colours, caps and bridge tell the whole story.
 function small(P) {

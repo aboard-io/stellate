@@ -1,13 +1,25 @@
 # @title Choir
-# @about Eight pipes share a wind chest. One comes in late.
+# @about Three brass throats sing through felt lips on a single leather bellows.
 thing choristers v1
   native choristers
   faces 90
-  stands 26 100 78
-  weighs 9100
-  solid box 0 0 0 23 96 20
-  solid box 0 0 20 14 94 43
-  solid box 0 -23 63 14 46 14
+  stands 82 196 183
+  weighs 63500
+  of walnut
+  solid box 0 -61 0 34 12 8
+  solid box 0 -61 7 11 12 48 of brass
+  solid box 0 61 0 34 12 8
+  solid box 0 61 7 11 12 48 of brass
+  solid box 0 0 25 46 154 60
+  solid box 0 0 84 46 154 7
+  solid box 0 78 26 12 30 64 of brass
+  solid box 0 -78 26 12 30 64 of brass
+  solid box -5 -53 78 20 36 73 of brass
+  solid box 6 -53 123 46 52 54 of brass
+  solid box -5 0 78 20 36 73 of brass
+  solid box 6 0 123 46 52 54 of brass
+  solid box -5 53 78 20 36 73 of brass
+  solid box 6 53 123 46 52 54 of brass
   price 0.5
   wears
   knob LEVEL = 50
@@ -24,8 +36,8 @@ thing choristers v1
   preset "Whole" LEVEL 50 CHEST 50 WEAR 50
   preset "Resonant" LEVEL 50 CHEST 100 WEAR 50
   preset "Sturdy" LEVEL 50 CHEST 50 WEAR 0
-  preset "High pipes" LEVEL 50 CHEST 50 WEAR 50
-  preset "Low pipes" LEVEL 50 CHEST 50 WEAR 50
+  preset "High voices" LEVEL 50 CHEST 50 WEAR 50
+  preset "Low voices" LEVEL 50 CHEST 50 WEAR 50
   when knocked "The chest rings. A hard blow can break a part."
   when blown "Nothing."
   when wet "Nothing."

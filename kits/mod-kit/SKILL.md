@@ -7,12 +7,11 @@ Preview how a parameter changes over time in a browser or Node. Use an automatio
 ```js
 import { evaluateLane, evaluateLfo } from './kits/mod-kit/index.mjs';
 
-const points = [
+console.log([1, 2, 3].map(bar => evaluateLane([
   { bar: 0, val: 20, to: 'HOLD' },
   { bar: 2, val: 80 },
   { bar: 4, val: 0 },
-];
-console.log([1, 2, 3].map(bar => evaluateLane(points, bar))); // [20, 80, 40]
+], bar))); // [20, 80, 40]
 console.log(evaluateLfo({ shape: 0 }, 0.25)); // 1
 ```
 

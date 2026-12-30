@@ -1,14 +1,14 @@
 // STELLATE 88 system software: zero-dependency WebGPU compute audio accelerator for offline
 // synthesis and processing (modal resonator banks of 512-2048+ damped modes and parallel linear
 // convolution), with an exact JS CPU fallback when navigator.gpu is unavailable.
-(function (root) {
+(function (/** @type {{ S88GpuAudio?: S88GpuAudioApi }} */ root) {
   'use strict';
 
   const TWO_PI = Math.PI * 2;
   const MAX_WORKGROUPS_PER_DISPATCH = 65535;
   const MODE_STRIDE_FLOATS = 8; // 32 bytes, 16-byte aligned WGSL struct
 
-  /** @type {Promise<any> | null} */
+  /** @type {Promise<S88GpuDevice | null> | null} */
   let devicePromise = null;
 
   const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) =>
@@ -19,21 +19,34 @@
     return clamp(v, 1, 256);
   };
 
-  function isAvailable() {
-    return typeof navigator !== 'undefined' && !!navigator && !!/** @type {any} */ (navigator).gpu;
+  /** @param {unknown} v @returns {v is S88GpuNavigator} */
+  function isGpuNavigator(v) {
+    return typeof v === 'object' && v !== null && 'requestAdapter' in v && typeof v.requestAdapter === 'function';
   }
 
+  /** @returns {S88GpuNavigator | null} */
+  function getGpu() {
+    if (typeof navigator === 'undefined' || !navigator || !('gpu' in navigator)) return null;
+    return isGpuNavigator(navigator.gpu) ? navigator.gpu : null;
+  }
+
+  function isAvailable() {
+    return getGpu() !== null;
+  }
+
+  /** @returns {{ available: boolean, backend: 'webgpu' | 'cpu' }} */
   function info() {
     const available = isAvailable();
     return { available, backend: available ? 'webgpu' : 'cpu' };
   }
 
+  /** @returns {Promise<S88GpuDevice | null>} */
   async function getDevice() {
-    if (!isAvailable()) return null;
+    const gpu = getGpu();
+    if (!gpu) return null;
     if (!devicePromise) {
       devicePromise = (async () => {
         try {
-          const gpu = /** @type {any} */ (navigator).gpu;
           const adapter = await gpu.requestAdapter();
           if (!adapter) return null;
           const device = await adapter.requestDevice();
@@ -150,8 +163,9 @@
   }
 
   /**
-   * @param {Array<{ freq: number, amp?: number, decay?: number, decayRate?: number, phase?: number, pan?: number }>} modes
-   * @param {number} channels
+   * @param {readonly GpuAudioMode[]} modes
+   * @param {1 | 2} channels
+   * @returns {Float32Array<ArrayBuffer>}
    */
   function packModes(modes, channels) {
     const modeCount = modes.length;
@@ -187,11 +201,12 @@
   }
 
   /**
-   * @param {Float32Array} packed
+   * @param {Float32Array<ArrayBuffer>} packed
    * @param {number} modeCount
    * @param {number} frames
    * @param {number} sampleRate
-   * @param {number} channels
+   * @param {1 | 2} channels
+   * @returns {GpuAudioModalResult}
    */
   function renderModalBankCpu(packed, modeCount, frames, sampleRate, channels) {
     const outL = new Float32Array(frames);
@@ -202,17 +217,17 @@
       let accR = 0;
       for (let m = 0; m < modeCount; ++m) {
         const o = m * MODE_STRIDE_FLOATS;
-        const freq = packed[o];
-        const amp = packed[o + 1];
-        const decayRate = packed[o + 2];
-        const phase = packed[o + 3];
+        const freq = packed[o] ?? 0;
+        const amp = packed[o + 1] ?? 0;
+        const decayRate = packed[o + 2] ?? 0;
+        const phase = packed[o + 3] ?? 0;
         const env = decayRate > 0 ? Math.exp(-decayRate * t) : 1;
         const s = amp * env * Math.sin(TWO_PI * freq * t + phase);
         if (channels === 1) {
           accL += s;
         } else {
-          accL += s * packed[o + 4];
-          accR += s * packed[o + 5];
+          accL += s * (packed[o + 4] ?? 0);
+          accR += s * (packed[o + 5] ?? 0);
         }
       }
       outL[i] = accL;
@@ -224,17 +239,18 @@
   }
 
   /**
-   * @param {any} device
-   * @param {Float32Array} packed
+   * @param {S88GpuDevice} device
+   * @param {Float32Array<ArrayBuffer>} packed
    * @param {number} modeCount
    * @param {number} frames
    * @param {number} sampleRate
-   * @param {number} channels
+   * @param {1 | 2} channels
    * @param {number} workgroupSize
+   * @returns {Promise<GpuAudioModalResult>}
    */
   async function renderModalBankGpu(device, packed, modeCount, frames, sampleRate, channels, workgroupSize) {
-    const gpuBufUsage = /** @type {any} */ (globalThis).GPUBufferUsage;
-    const gpuMapMode = /** @type {any} */ (globalThis).GPUMapMode;
+    const gpuBufUsage = GPUBufferUsage;
+    const gpuMapMode = GPUMapMode;
     const wg = sanitizeWorkgroupSize(workgroupSize);
     const outBytes = Math.max(4, frames * 4);
     const modeBuf = device.createBuffer({
@@ -325,15 +341,16 @@
 
   /**
    * Renders a bank of damped resonant sine modes in parallel offline.
-   * @param {{ modes: Array<{ freq: number, amp?: number, decay?: number, decayRate?: number, phase?: number, pan?: number }>, frames: number, sampleRate?: number, channels?: number, stereo?: boolean, preferGpu?: boolean, workgroupSize?: number }} opts
+   * @param {GpuAudioModalOptions | null} [opts]
+   * @returns {Promise<GpuAudioModalResult>}
    */
   async function renderModalBank(opts) {
-    const o = opts || /** @type {any} */ ({});
-    const modes = Array.isArray(o.modes) ? o.modes : [];
-    const frames = Math.max(0, Math.floor(Number(o.frames) || 0));
-    const sampleRate = Number.isFinite(o.sampleRate) && /** @type {number} */ (o.sampleRate) > 0 ? /** @type {number} */ (o.sampleRate) : 48000;
-    const channels = o.stereo || o.channels === 2 ? 2 : 1;
-    const workgroupSize = sanitizeWorkgroupSize(o.workgroupSize);
+    const modes = opts && Array.isArray(opts.modes) ? opts.modes : [];
+    const frames = Math.max(0, Math.floor(Number(opts ? opts.frames : 0) || 0));
+    const sampleRate = opts && typeof opts.sampleRate === 'number' && Number.isFinite(opts.sampleRate) && opts.sampleRate > 0 ? opts.sampleRate : 48000;
+    /** @type {1 | 2} */
+    const channels = opts && (opts.stereo || opts.channels === 2) ? 2 : 1;
+    const workgroupSize = sanitizeWorkgroupSize(opts ? opts.workgroupSize : undefined);
     if (frames === 0 || modes.length === 0) {
       const emptyL = new Float32Array(frames);
       const emptyR = channels === 2 ? new Float32Array(frames) : emptyL;
@@ -342,7 +359,7 @@
         : { left: emptyL, right: emptyR, channels: 2, frames, sampleRate, modeCount: modes.length, backend: 'cpu' };
     }
     const packed = packModes(modes, channels);
-    if (o.preferGpu !== false) {
+    if (!opts || opts.preferGpu !== false) {
       const device = await getDevice();
       if (device) {
         try {
@@ -355,29 +372,44 @@
     return renderModalBankCpu(packed, modes.length, frames, sampleRate, channels);
   }
 
-  /** @param {any} input */
+  /**
+   * @param {GpuAudioConvolveInput} input
+   * @returns {input is GpuAudioStereoBuffer | readonly [ArrayLike<number>, ArrayLike<number>]}
+   */
   function isStereo(input) {
-    return !!(input && !ArrayBuffer.isView(input) && (
-      (input.left && input.right) || (Array.isArray(input) && input.length === 2 && (ArrayBuffer.isView(input[0]) || Array.isArray(input[0])))
-    ));
-  }
-
-  /** @param {any} input */
-  function toFloat32(input) {
-    if (input instanceof Float32Array) return input;
-    return Float32Array.from(input || []);
-  }
-
-  /** @param {any} input */
-  function toStereo(input) {
-    if (Array.isArray(input)) return { left: toFloat32(input[0]), right: toFloat32(input[1]) };
-    return { left: toFloat32(input.left), right: toFloat32(input.right) };
+    if (!input || ArrayBuffer.isView(input)) return false;
+    if (Array.isArray(input)) {
+      return input.length === 2 && (ArrayBuffer.isView(input[0]) || Array.isArray(input[0]));
+    }
+    return 'left' in input && 'right' in input && !!input.left && !!input.right;
   }
 
   /**
-   * @param {Float32Array} signal
-   * @param {Float32Array} ir
+   * @param {Float32Array | ArrayLike<number>} input
+   * @returns {Float32Array<ArrayBuffer>}
+   */
+  function toFloat32(input) {
+    if (input instanceof Float32Array && input.buffer instanceof ArrayBuffer) {
+      return new Float32Array(input.buffer, input.byteOffset, input.length);
+    }
+    return Float32Array.from(input || []);
+  }
+
+  /**
+   * @param {GpuAudioStereoBuffer | readonly [ArrayLike<number>, ArrayLike<number>]} input
+   * @returns {{ left: Float32Array<ArrayBuffer>, right: Float32Array<ArrayBuffer> }}
+   */
+  function toStereo(input) {
+    if (Array.isArray(input)) return { left: toFloat32(input[0]), right: toFloat32(input[1]) };
+    if ('left' in input && 'right' in input) return { left: toFloat32(input.left), right: toFloat32(input.right) };
+    return { left: new Float32Array(0), right: new Float32Array(0) };
+  }
+
+  /**
+   * @param {Float32Array<ArrayBuffer>} signal
+   * @param {Float32Array<ArrayBuffer>} ir
    * @param {number} outLen
+   * @returns {Float32Array<ArrayBuffer>}
    */
   function convolveMonoCpu(signal, ir, outLen) {
     const out = new Float32Array(outLen);
@@ -391,7 +423,7 @@
       const kMax = Math.min(n, hLen - 1);
       let acc = 0;
       for (let k = kMin; k <= kMax; ++k) {
-        acc += signal[n - k] * ir[k];
+        acc += (signal[n - k] ?? 0) * (ir[k] ?? 0);
       }
       out[n] = acc;
     }
@@ -399,15 +431,16 @@
   }
 
   /**
-   * @param {any} device
-   * @param {Float32Array} signal
-   * @param {Float32Array} ir
+   * @param {S88GpuDevice} device
+   * @param {Float32Array<ArrayBuffer>} signal
+   * @param {Float32Array<ArrayBuffer>} ir
    * @param {number} outLen
    * @param {number} workgroupSize
+   * @returns {Promise<Float32Array<ArrayBuffer>>}
    */
   async function convolveMonoGpu(device, signal, ir, outLen, workgroupSize) {
-    const gpuBufUsage = /** @type {any} */ (globalThis).GPUBufferUsage;
-    const gpuMapMode = /** @type {any} */ (globalThis).GPUMapMode;
+    const gpuBufUsage = GPUBufferUsage;
+    const gpuMapMode = GPUMapMode;
     const wg = sanitizeWorkgroupSize(workgroupSize);
     const sigBuf = device.createBuffer({ size: Math.max(4, signal.byteLength), usage: gpuBufUsage.STORAGE | gpuBufUsage.COPY_DST });
     const irBuf = device.createBuffer({ size: Math.max(4, ir.byteLength), usage: gpuBufUsage.STORAGE | gpuBufUsage.COPY_DST });
@@ -466,9 +499,9 @@
 
   /**
    * Parallel offline linear convolution for mono or stereo buffers.
-   * @param {Float32Array | ArrayLike<number> | { left: ArrayLike<number>, right: ArrayLike<number> } | ArrayLike<number>[]} signal
-   * @param {Float32Array | ArrayLike<number> | { left: ArrayLike<number>, right: ArrayLike<number> } | ArrayLike<number>[]} ir
-   * @param {{ preferGpu?: boolean, outputLength?: number, workgroupSize?: number }} [opts]
+   * @param {GpuAudioConvolveInput} signal
+   * @param {GpuAudioConvolveInput} ir
+   * @param {GpuAudioConvolveOptions} [opts]
    */
   async function convolve(signal, ir, opts = {}) {
     const preferGpu = opts.preferGpu !== false;
@@ -476,7 +509,7 @@
     const sigStereo = isStereo(signal);
     const irStereo = isStereo(ir);
 
-    const runOne = async (/** @type {Float32Array} */ s, /** @type {Float32Array} */ h) => {
+    const runOne = async (/** @type {Float32Array<ArrayBuffer>} */ s, /** @type {Float32Array<ArrayBuffer>} */ h) => {
       const fullLen = s.length > 0 && h.length > 0 ? s.length + h.length - 1 : 0;
       const outLen = opts.outputLength !== undefined ? Math.max(0, Math.floor(opts.outputLength)) : fullLen;
       if (outLen === 0 || s.length === 0 || h.length === 0) return new Float32Array(outLen);
@@ -505,6 +538,7 @@
     return { left, right };
   }
 
+  /** @type {S88GpuAudioApi} */
   const api = {
     isAvailable,
     info,

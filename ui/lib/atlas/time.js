@@ -15,6 +15,10 @@ import * as W from './when.js';
  * number }} Moment */
 /** @typedef {{ from: number, to: number, n: number, counts: number[], mid: number, some: Moment[], rest: number, since?: number }} Step */
 /** @typedef {{ from: number, to: number }} Span */
+/** @typedef {import('./when.js').Unit} Unit */
+/** @typedef {import('../command-graph/index.js').Schema} Schema */
+/** what is asked for, with the numbers of where. steps: what is in each step from one moment to another. near: the first event after a moment, or before it. event: one, by its id
+ * @typedef {{ (what: 'steps', q: Record<string, string | number>): Promise<{ steps: Step[] } | null>, (what: 'near' | 'event', q: Record<string, string | number>): Promise<Moment | null> }} Ask */
 /** @typedef {{ id: string, name: string, color: string, since: number, n: number }} Subject */
 /** An event where it is put, and in how many lines @typedef {{ m: Moment, x: number, y: number, w: number, h: number, lines: number, date: string }} Row */
 /** @typedef {{ id: string, x: number, y: number, w: number }} Label */
@@ -38,6 +42,8 @@ const AGES = /** @type {Array<{ id: string, name: string, from: number, to: numb
 ]);
 const clamp = (/** @type {number} */ x, /** @type {number} */ a, /** @type {number} */ b) =>
   Math.max(a, Math.min(b, x));
+/** what is read of a list that has it @template T @param {readonly T[]} l @param {number} i */
+const nth = (l, i) => /** @type {T} */ (l[i]);
 
 // ---- THE SCALE: s = -log(1 + (end of this year - t) / LONG), and even after that. Only the way between two moments is ever
 // reckoned, and never the place of one, so that two minutes are told apart as well as two eras
@@ -63,15 +69,15 @@ function scaleOf(now) {
 /** the step to gather by: the smallest that is still tall enough to hold a heading and a name @param
  * {number} scale pixels a year, in the middle of the window @param {number} [type] */
 function unitFor(scale, type = 1) {
-  const good = W.UNITS.filter((/** @type {any} */ u) => u.bin);
-  let best = good[0];
+  const good = W.UNITS.filter(u => u.bin);
+  let best = nth(good, 0);
   for (const u of good) if (u.years * scale >= LEAST * type) best = u;
   return best;
 }
 /** the step of the axis' own labels: twos as well, as there are no events to share out @param {number}
  * scale @param {number} least pixels between two */
 function tickFor(scale, least) {
-  let best = W.UNITS[0];
+  let best = nth(W.UNITS, 0);
   for (const u of W.UNITS) if (u.years * scale >= least) best = u;
   return best;
 }
@@ -83,13 +89,13 @@ const WIDE = 1.15;
  * @param {Span} v @param {number} h @param {number} [type] @param {number} [now] @returns {Array<{ y: number, text: string, held:
  * boolean, t: number }>} */
 function ticks(v, h, type = 1, now = 2027) {
-  const { apart, away, per } = scaleOf(now), k = h / apart(v.from, v.to), out = [];
+  const { apart, away, per } = scaleOf(now), k = h / apart(v.from, v.to), out = /** @type {ReturnType<typeof ticks>} */ ([]);
   if (k * WIDE < h) {
     // (reckoned from the first of them on, wherever the window is, so that moving does not change which are told)
     // (a label of so long ago is two or three lines)
-    const u = W.unit(k * Math.LN2 < 54 * type ? 'ago' : 'ago3');
-    let last = null;
-    for (const e of u.edges) {
+    const u = /** @type {Unit} */ (W.unit(k * Math.LN2 < 54 * type ? 'ago' : 'ago3'));
+    /** @type {number | null} */ let last = null;
+    for (const e of u.edges || []) {
       const t = Math.max(e, -13.8e9);
       if (t > now || last != null && apart(last, t) * k < (t < -1e5 ? 38 : 24) * type) continue;
       last = t;
@@ -97,7 +103,8 @@ function ticks(v, h, type = 1, now = 2027) {
       if (y < 0) out[0] = { y: 0, text, held: true, t };
       else if (y <= h) out.push({ y, text, held: false, t });
     }
-    if (out.length > 1 && out[0].held && out[1].y < 24 * type) out.shift();
+    const [a, b] = out;
+    if (a && b && a.held && b.y < 24 * type) out.shift();
     return out;
   }
   const u = tickFor(k / per(away(v.from, h / k / 2)), 58 * type);
@@ -118,7 +125,7 @@ function ticks(v, h, type = 1, now = 2027) {
  * @param {number} width @param {number} [type] @returns {Array<{ x: number, w: number, ids: string[] }>} */
 function columns(all, width, type = 1) {
   const n = Math.min(all.length, Math.max(1, Math.floor(width / (COLUMN * type)))), w = width / Math.max(1, n);
-  return Array.from({ length: n }, (_, i) => ({ x: i * w, w,
+  return Array.from({ length: n }, (/** @type {undefined} */ _, i) => ({ x: i * w, w,
     ids: all.slice(Math.round(i * all.length / n), Math.round((i + 1) * all.length / n)).map(s => s.id) }));
 }
 
@@ -173,7 +180,7 @@ function cell(q) {
         y += label;
         left -= label;
       }
-      for (const r of whole[i]) {
+      for (const r of nth(whole, i)) {
         if (!label) {
           const from = place(r.m.from), to = place(r.m.to);
           y = clamp(Math.max(from, Math.min(q.seen, to - r.h)), y, Math.max(y, q.h - left - PAD * u));
@@ -193,17 +200,17 @@ function cell(q) {
     kept = groups.map(() => /** @type {Row[]} */ ([]));
   let used = line, n = 0;
   // (and those with the most in them before the others, when there is no room for each)
-  const order = groups.map((_, i) => i).sort((a, b) => groups[b].n - groups[a].n);
+  const order = groups.map((_, i) => i).sort((a, b) => nth(groups, b).n - nth(groups, a).n);
   for (let turn = 0, more = true; more; ++turn) {
     more = false;
     order.forEach(i => {
-      const m = queue[i][turn];
+      const m = nth(queue, i)[turn], mine = nth(kept, i);
       if (!m) return;
       for (const most of [4, 2, 1]) {
-        const r = row(m, most), cost = r.h + (kept[i].length ? 0 : label);
+        const r = row(m, most), cost = r.h + (mine.length ? 0 : label);
         // (one name says more than how many there are, so in a low box it has that line too. And it is cut short only there)
         if ((n ? used : used - line) + cost > room || most === 1 && n) continue;
-        kept[i].push(r);
+        mine.push(r);
         used += cost;
         ++n;
         more = true;
@@ -213,12 +220,13 @@ function cell(q) {
   }
   let y = begin;
   groups.forEach((g, i) => {
-    if (!kept[i].length) return;
+    const mine = nth(kept, i);
+    if (!mine.length) return;
     if (label) {
       out.labels.push({ id: g.id, x: q.x, y, w });
       y += label;
     }
-    for (const r of kept[i].sort((a, b) => a.m.from - b.m.from || a.m.to - b.m.to)) {
+    for (const r of mine.sort((a, b) => a.m.from - b.m.from || a.m.to - b.m.to)) {
       out.rows.push({ ...r, y });
       y += r.h;
     }
@@ -239,7 +247,7 @@ function short(l, now, least) {
   if (!a || b.from - a.to > least) return [...l.slice(0, -1), { ...end, from: now - least, since: b.from }];
   const some = [...a.some, ...b.some], n = a.n + b.n, mid = a.n > b.n ? a.mid : b.mid;
   return [...l.slice(0, -2),
-    { from: a.from, to: now, n, mid, counts: a.counts.map((x, i) => x + b.counts[i]), some, rest: n - some.length }];
+    { from: a.from, to: now, n, mid, counts: a.counts.map((x, i) => x + nth(b.counts, i)), some, rest: n - some.length }];
 }
 
 /** Steps of many lengths, of which some are too low to say what is in them: such a one is told with the next, and the last with the
@@ -249,7 +257,7 @@ function joined(l, tall, least) {
   /** @type {Step[]} */ const out = [];
   const one = (/** @type {Step} */ a, /** @type {Step} */ b) => {
     const some = [...a.some, ...b.some], n = a.n + b.n;
-    return { from: a.from, to: b.to, n, mid: a.n > b.n ? a.mid : b.mid, counts: a.counts.map((x, i) => x + b.counts[i]), some, rest: n - some.length };
+    return { from: a.from, to: b.to, n, mid: a.n > b.n ? a.mid : b.mid, counts: a.counts.map((x, i) => x + nth(b.counts, i)), some, rest: n - some.length };
   };
   for (const s of l) {
     const a = out[out.length - 1];
@@ -257,7 +265,7 @@ function joined(l, tall, least) {
     else out.push(s);
   }
   const b = out[out.length - 1], a = out[out.length - 2];
-  if (a && tall(b.from, b.to) < least) out.splice(-2, 2, one(a, b));
+  if (a && b && tall(b.from, b.to) < least) out.splice(-2, 2, one(a, b));
   return out;
 }
 
@@ -265,7 +273,7 @@ function joined(l, tall, least) {
  * s */
 function dated(m, s) {
   const said = W.said(m.from, m.to), day = s.n > 1 && s.to - s.from < 1.1 / 365;
-  if (day) return said.includes(':') ? said.split(',')[0] : '';
+  if (day) return said.includes(':') ? nth(said.split(','), 0) : '';
   return s.to - s.from < 1.01 && s.n > 1 ? said.replace(/ (AD )?\d+( BC)?$/, '') : said;
 }
 
@@ -280,12 +288,21 @@ function around(m) {
   return { from: mid - wide / 2, to: mid + wide / 2 };
 }
 
-const obj = (/** @type {Record<string, any>} */ properties, /** @type {string[]} */ required = []) =>
-  ({ type: 'object', properties, required, additionalProperties: false });
+/** @template const P @template {readonly string[]} [const R=[]] @param {P} properties @param {R} [required] */
+const obj = (properties, required = /** @type {R} */ (/** @type {readonly string[]} */ ([]))) =>
+  ({ type: /** @type {const} */ ('object'), properties, required, additionalProperties: false });
+/** what a command came to @typedef {boolean | string | number | Promise<boolean>} Came */
+/** what the commands are done to, which `create` makes
+ * @typedef {{ readonly height: number, age(id: string): Span, go(to: Span): Promise<boolean>, zoom(by: number, at?: number, slowly?: boolean): Promise<boolean>, pan(px: number, slowly?: boolean): Promise<boolean>,
+ *   step(back: boolean): Promise<boolean>, choose(id: string): Promise<boolean>, open(id?: string): boolean, like(id: string): string, type(n: number): number, back(): Came }} Time */
+/** @template A @template I @typedef {{ id: string, doc: string, keys?: readonly string[], input: I, does(m: Time, a: A): Came }} Doable */
+/** a command, whatever it takes @typedef {Doable<{ readonly [name: string]: unknown }, { readonly properties: Readonly<Record<string, Schema>>, readonly required: readonly string[] }>} Command */
+/** what each takes follows from its `input` @template {readonly unknown[]} const I
+ * @param {{ [K in keyof I]: Doable<import('../../../types/plugin.js').Taken<I[K]>, I[K]> }} l */
+const written = l => /** @type {readonly Command[]} */ (l);
 /** Everything that can be done, each once: a key, a finger, a button, a script and a model all come through
- * here
- * @type {Array<{ id: string, doc: string, keys?: string[], input: any, does: (m: any, a: any) => any }>} */
-const COMMANDS = [
+ * here */
+const COMMANDS = written([
   { id: 'time.home', doc: 'Shows all of time', keys: ['0', 'Home'], input: obj({}),
     does: m => m.go(m.age('all')) },
   { id: 'time.closer', doc: 'Zooms in, at a height in the window or in its middle, towards what there is', keys: ['+', '='],
@@ -321,9 +338,9 @@ const COMMANDS = [
     does: (m, a) => m.type(a.size) },
   { id: 'time.back', doc: 'Goes back to where you were', keys: ['Escape', 'Backspace'], input: obj({}),
     does: m => m.back() },
-];
+]);
 
-/** @param {{ ask: (what: string, q: Record<string, string | number>) => Promise<any>, now?: number,
+/** @param {{ ask: Ask, now?: number,
  * height?: number, width?: number, subjects?: Subject[], measure?: (t: string) => number, changed?: () => void,
  *   say?: (words: string) => void, opened?: (id: string) => void, still?: () => boolean, clock?: () =>
  * number }} o */
@@ -338,8 +355,8 @@ function create(o) {
   /** @type {{ from: Span, to: Span, t0: number, ms: number, done: (r: boolean) => void } | null} */
   let way = null;
   /** @type {Span[]} */ const past = [];
-  /** @type {Map<string, { steps: Step[] | null, wait: Promise<any> | null }>} */ const tiles = new Map();
-  /** the last picture that was whole, which stays until the next one is @type {{ unit: any, steps: Step[]
+  /** @type {Map<string, { steps: Step[] | null, wait: Promise<void> | null }>} */ const tiles = new Map();
+  /** the last picture that was whole, which stays until the next one is @type {{ unit: Unit | null, steps: Step[]
    * }} */ let last = { unit: null, steps: [] };
 
   const { apart, away, per } = scaleOf(now), wide = (/** @type {Span} */ q) => apart(q.from, q.to);
@@ -360,20 +377,20 @@ function create(o) {
   };
   /** pixels to one of the scale, and to a year in the middle of the window */
   const tall = () => height / wide(v), scale = () => tall() / per(away(v.from, wide(v) / 2));
-  const age = (/** @type {string} */ id) => { const a = AGES.find(x => x.id === id) || AGES[0], from = a.ago ? now - a.ago : a.from;
+  const age = (/** @type {string} */ id) => { const a = AGES.find(x => x.id === id) || nth(AGES, 0), from = a.ago ? now - a.ago : a.from;
     return { from, to: end(apart(from, now)) }; };
 
-  /** the parts of the axis that are asked for at once, for a unit @param {any} u */
+  /** the parts of the axis that are asked for at once, for a unit @param {Unit} u @returns {(Span & { key: string })[]} */
   const wanted = u => {
-    if (u.edges) return [{ key: `${u.id}|all|${like}`, from: u.edges[0], to: u.edges[u.edges.length - 1] }];
-    const wide = TILE * u.years, out = [];
+    if (u.edges) return [{ key: `${u.id}|all|${like}`, from: nth(u.edges, 0), to: nth(u.edges, u.edges.length - 1) }];
+    const wide = TILE * u.years, out = /** @type {ReturnType<typeof wanted>} */ ([]);
     for (let k = Math.floor(v.from / wide) - (W.floor(v.from, u) < Math.floor(v.from / wide) * wide ? 1 : 0);
       k * wide < v.to; ++k) out.push({ key: `${u.id}|${k}|${like}`, from: k * wide, to: (k + 1) * wide });
     return out;
   };
   /** (a box in which subjects are under one another is a taller one) */
   const crowd = () => type * (columns(about(v.to), width, type).length < about(v.to).length ? 1.8 : 1);
-  const unit = () => wide(v) < WIDE ? unitFor(scale(), crowd()) : W.unit(tall() * Math.LN2 < 84 * crowd() ? 'ago' : 'ago3');
+  const unit = () => wide(v) < WIDE ? unitFor(scale(), crowd()) : /** @type {Unit} */ (W.unit(tall() * Math.LN2 < 84 * crowd() ? 'ago' : 'ago3'));
   /** what is seen now, by the unit that fits it, or by the last one while that is on its way */
   function see() {
     const u = unit(), want = wanted(u);
@@ -387,7 +404,7 @@ function create(o) {
         continue;
       }
       whole = false;
-      /** @type {{ steps: Step[] | null, wait: Promise<any> | null }} */
+      /** @type {{ steps: Step[] | null, wait: Promise<void> | null }} */
       const t = { steps: null, wait: null };
       tiles.set(w.key, t);
       t.wait = o.ask('steps', { unit: u.id, from: w.from, to: w.to, like })
@@ -395,14 +412,14 @@ function create(o) {
         say('The events could not be fetched'); }).then(changed);
     }
     while (tiles.size > KEPT) tiles.delete(/** @type {string} */ (tiles.keys().next().value));
-    if (whole) last = { unit: u, steps: want.flatMap(w => /** @type {any} */ (tiles.get(w.key)).steps) };
+    if (whole) last = { unit: u, steps: want.flatMap(w => tiles.get(w.key)?.steps || []) };
     let all = last.steps;
     if (last.unit && last.unit.edges) {
       const k = tall(), least = 84 * crowd();
       all = joined(all.map(s => s.to > now ? { ...s, to: now } : s), (a, b) => apart(a, b) * k, least);
       // (one alone takes of the blank before it what room it needs. Its heading says what it is of)
       const [s] = all;
-      if (all.length === 1 && apart(s.from, s.to) * k < least) all = [{ ...s, from: away(s.to, -least / k), since: s.from }];
+      if (s && all.length === 1 && apart(s.from, s.to) * k < least) all = [{ ...s, from: away(s.to, -least / k), since: s.from }];
     }
     return { unit: last.unit, steps: all.filter(s => s.to > v.from && s.from < v.to), whole };
   }
@@ -415,11 +432,11 @@ function create(o) {
     const steps = short(q.steps, now, now - away(now, -LEAST * type / k)), at = (/** @type {Step} */ s) => yOf(s.from);
     // (columns of one subject each have their headings over all the boxes; where the subjects change there is a new line of headings)
     // (where a tenth of the time before is too low a box for headings of its own, all of them are at the top)
-    const flat = q.unit && q.unit.edges && k * Math.LN10 < LEAST * type;
-    let of = flat ? about(v.to) : steps.length && at(steps[0]) <= 0 ? about(steps[0].to) : about(v.from);
+    const flat = q.unit && q.unit.edges && k * Math.LN10 < LEAST * type, [first] = steps;
+    let of = flat ? about(v.to) : first && at(first) <= 0 ? about(first.to) : about(v.from);
     const strip = (/** @type {number} */ y) => {
       const l = columns(of, across, type);
-      if (l.length === of.length && of.length) strips.push({ y, columns: l.map(c => ({ id: c.ids[0], x: c.x, w: c.w })) });
+      if (l.length === of.length && of.length) strips.push({ y, columns: l.map(c => ({ id: nth(c.ids, 0), x: c.x, w: c.w })) });
       return l;
     };
     let l = strip(0);
@@ -440,7 +457,8 @@ function create(o) {
         // (a heading is held under the headings of the columns while what it is of goes by)
         top: Math.min(top, Math.max(0, h - 4 - HEAD * type)), rows: cells.flatMap(c => c.rows), labels: cells.flatMap(c => c.labels), mores: cells.flatMap(c => c.mores) };
     });
-    if (strips.length > 1 && strips[0].y === 0) strips[0].y = Math.min(0, strips[1].y - STRIP * type);
+    const [one, two] = strips;
+    if (one && two && one.y === 0) one.y = Math.min(0, two.y - STRIP * type);
     const nowAt = yOf(now), marks = ticks(v, height, type, now);
     return { boxes, strips, unit: q.unit, whole: q.whole, now: nowAt <= height ? nowAt : null,
       ticks: nowAt <= height ? marks.filter(t => t.held || Math.abs(t.y - nowAt) > 20 * type) : marks,
@@ -448,14 +466,14 @@ function create(o) {
   }
   /** what holds what is seen, the widest first: 1700 to 1799, 1789, July 1789 */
   const holders = () =>
-    ['1000', '100', '10', '1', 'm', 'd'].map(id => W.UNITS.find((/** @type {any} */ u) => u.id === id))
+    ['1000', '100', '10', '1', 'm', 'd'].flatMap(id => W.UNITS.find(u => u.id === id) || [])
     .flatMap(u => {
     const from = W.floor(v.from, u), to = W.next(from, u);
     return to >= v.to && to - from > (v.to - v.from) * 1.3 ? [{ from, to, name: W.span(from, to) }] : [];
   });
 
   const set = (/** @type {Span} */ q) => { v = good(q); changed(); };
-  /** @param {Span} to @param {boolean} [keep] it is not a place to come back to */
+  /** @param {Span} to @param {boolean} [keep] it is not a place to come back to @returns {Promise<boolean>} */
   function go(to, keep = false) {
     const goal = good(to);
     if (way) way.done(false);
@@ -505,7 +523,8 @@ function create(o) {
       meant = { t: near(on), m: on, when: t0 };
       return meant.t;
     }
-    let best = null, most = 0;
+    /** @type {number | null} */ let best = null;
+    let most = 0;
     const could = (/** @type {number} */ x, /** @type {number} */ n) => {
       const y = yOf(x);
       if (y < 0 || y > height) return;
@@ -532,8 +551,8 @@ function create(o) {
     if (!q.whole || q.steps.length || !q.unit) return Promise.resolve();
     const key = q.unit.id + like, is = beside;
     if (is && is.key === key && (!is.before || is.before.from < v.from) && (!is.after || is.after.from > v.to)) return Promise.resolve();
-    /** @type {any} */ const b = beside = { key, before: null, after: null }, ask = (/** @type {number} */ back) =>
-      o.ask('near', { at: t, back, like, within: q.unit.years * 1.03 }).then(m => { b[back ? 'before' : 'after'] = m && m.id ? m : null; }, () => { beside = null; });
+    /** @type {NonNullable<typeof beside>} */ const b = beside = { key, before: null, after: null }, within = q.unit.years * 1.03, ask = (/** @type {number} */ back) =>
+      o.ask('near', { at: t, back, like, within }).then(m => { b[back ? 'before' : 'after'] = m && m.id ? m : null; }, () => { beside = null; });
     return Promise.all([ask(1), ask(0)]);
   }
   /** @param {number} by @param {number} [at] a height in the window @param {boolean} [slowly] @param {string} [on] the event that is pointed at */
@@ -605,7 +624,7 @@ function create(o) {
       get chosen() { return chosen; }, get liked() { return like; }, get size() { return type; },
     get moving() { return !!way; }, get canBack() { return past.length > 0; }, AGES, commands: COMMANDS,
     age, picture, holders, go, zoom, besides, unit,
-    get subjects() { return subjects; }, /** @param {Subject[]} l */ setSubjects(l) { subjects = l; changed(); }, pan, set, stop, tick, choose, step, pick,
+    get subjects() { return subjects; }, setSubjects(/** @type {Subject[]} */ l) { subjects = l; changed(); }, pan, set, stop, tick, choose, step, pick,
     /** the time at a height in the window @param {number} y */
     at: y => away(v.from, wide(v) * y / height),
     /** and the height of a time @param {number} t */
@@ -616,12 +635,12 @@ function create(o) {
     /** @param {number} n */ type(n) { type = clamp(n, 1, 2); changed(); return type; },
     /** @param {string} [id] */
     open(id) { const q = id || (chosen && chosen.id); if (q && o.opened) o.opened(q); return !!q; },
-    back() { const q = past.pop(); return q ? go(q, true) : false; },
+    /** @returns {Came} */ back() { const q = past.pop(); return q ? go(q, true) : false; },
     /** all that is needed for what is seen has come */
     async ready() { see();
     for (;;) { const l = [...tiles.values()].flatMap(t => t.steps ? [] : [t.wait]); if (!l.length) return;
     await Promise.all(l); } },
-    /** @param {string} id @param {any} [a] */
+    /** @param {string} id @param {{ readonly [name: string]: unknown }} [a] @returns {Came} */
     run(id, a = {}) {
       const c = COMMANDS.find(x => x.id === id);
       if (!c) throw Error('there is no command ' + id);
@@ -629,7 +648,7 @@ function create(o) {
       for (const [k, x] of Object.entries(a)) {
         const p = c.input.properties[k];
         if (!p || typeof x !== p.type || p.type === 'number' && !Number.isFinite(x) || p.enum &&
-          !p.enum.includes(x)) throw Error(`${id} does not take ${k}: ${x}`);
+          !p.enum.some(q => q === x)) throw Error(`${id} does not take ${k}: ${x}`);
       }
       return c.does(api, a);
     },

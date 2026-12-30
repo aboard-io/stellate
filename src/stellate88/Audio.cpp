@@ -265,7 +265,7 @@ struct Encoded {
 struct Import {
     size_t room;
     double kept = 0;
-    std::vector<int16_t> pcm;
+    SamplePcm pcm;
 
     // -1 lets the browser try an unknown format. -2 is a final refusal.
     template<class Read, class Rewind>
@@ -273,16 +273,22 @@ struct Import {
         if (!frames || frames > (1u << 28) || !channels || channels > 16 || !(rate >= 1000 && rate <= 768000)) return -2;
         kept = Bank::storedRate(rate);
         const size_t len = size_t(double(frames) / (rate / kept) + 1e-9);
-        if (!len || len > room || len > kept * sampleSecsFree ||
-            !heap::more(2 * len + 64 * heap::KB, 2 * len)) return -2;
-        std::vector<float> interleaved(channels > 1 ? 8192 : 0);
+        const size_t width = channels == 2 ? 2 : 1;
+        if (!len || len > room / width || len > kept * sampleSecsFree ||
+            !heap::more(2 * len * width + 64 * heap::KB, 2 * len)) return -2;
+        std::vector<float> interleaved(channels > 2 ? 8192 : 0);
         bool started = false;
         pcm = samplePcm([&](size_t at, size_t count, float* out) {
             if (!at && started && !rewind()) return false;
             started = true;
+            if (channels <= 2) {
+                if (read(count, out) != count) return false;
+                for (size_t i = 0; i < count * channels; ++i) if (!std::isfinite(out[i])) out[i] = 0;
+                return true;
+            }
             while (count) {
                 const size_t n = std::min(count, size_t(8192 / channels));
-                float* p = channels == 1 ? out : interleaved.data();
+                float* p = interleaved.data();
                 if (read(n, p) != n) return false;
                 for (size_t i = 0; i < n; ++i) {
                     float sum = 0;
@@ -296,8 +302,8 @@ struct Import {
                 out += n;
             }
             return true;
-        }, size_t(frames), rate, len);
-        return pcm.empty() ? -2 : 0;
+        }, size_t(frames), rate, len, channels == 2);
+        return pcm.left.empty() ? -2 : 0;
     }
 
     int file(Encoded& src) {
@@ -338,14 +344,17 @@ int importEncoded(Studio& studio, std::string_view encoded, bool raw, const Json
     if (!heap::more(128 * heap::KB)) return -2;
     Import job { studio.ramRoom(), 0, {} };
     Encoded src(encoded);
-    if (!src.bytes || (raw && src.bytes % 4)) return -1;
-    const int status = raw ? job.decode(src.bytes / 4, args[1].num(44100), 1,
-        [&](size_t n, float* out) { return Encoded::read(&src, out, n * 4) / 4; },
+    const int channels = raw ? args[3].integer(1) : 1;
+    if (!src.bytes || channels < 1 || channels > 2) return -1;
+    const size_t stride = 4 * size_t(channels);
+    if (raw && src.bytes % stride) return -1;
+    const int status = raw ? job.decode(src.bytes / stride, args[1].num(44100), channels,
+        [&](size_t n, float* out) { return Encoded::read(&src, out, n * stride) / stride; },
         [&] { src.at = 0; return true; }) : job.file(src);
     if (status < 0) return status;
     // Codec and scratch are gone before publishing the new bank.
     const int id = storeSample(studio.bankForRestore(), std::move(job.pcm), job.kept,
-                               sampleName(args[raw ? 2 : 1].str("SAMPLE")));
+                               sampleName(args[raw ? 2 : 1].str("SAMPLE")), raw && args[4].integer(0));
     studio.samplesChanged();
     return id;
 }
@@ -353,6 +362,12 @@ int importEncoded(Studio& studio, std::string_view encoded, bool raw, const Json
 std::set<int> mediaOfSong(const Json& song) {
     std::set<int> ids;
     const auto takes = [&ids](const Json& t) {
+        auto add = [&](const Json& x) { if (int id = x["media"].integer(0); id > 0) ids.insert(id); };
+        add(t["freeze"]); add(t["bounce"]);
+        for (const auto& c : t["bounce"]["clips"].items()) add(c);
+        for (const Json* source : { &t, &t["bounce"] })
+            for (const auto& comp : (*source)["comps"].items())
+                for (const auto& lane : comp["lanes"].items()) add(lane);
         if (t["mode"].integer(0) == MODE_AUDIO)
             for (const auto& c : t["clips"].items()) if (c["media"].isNumber()) ids.insert(int(c["media"].integer(-1)));
         if (t["freeClips"].isArray())
@@ -400,6 +415,16 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sun
             }
         }
         if (tr.mode != MODE_AUDIO) { tr.clips.clear(); if (pools) (*pools)[size_t(t)] = nullptr; continue; }
+        std::shared_ptr<std::vector<ClipWarp::Tempo>> tempo;
+        if (!s.tempo.empty() && !s.curve.on()) {
+            tempo = std::make_shared<std::vector<ClipWarp::Tempo>>();
+            tempo->push_back({0, 0, 15 / s.bpm});
+            for (auto [bar, bpm] : s.tempo) {
+                const auto prev = tempo->back();
+                const double at = 16. * bar;
+                tempo->push_back({at, prev.seconds + (at - prev.at) * prev.speed, 15 / bpm});
+            }
+        }
         for (Clip& c : tr.clips) {
             const Media* md = m.find(c.media);
             c.take = md != nullptr ? md->take : nullptr;
@@ -408,11 +433,60 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sun
                 sung->resolve(c,*md,slot);
             }
             resolveWarp(c);
+            if (c.warp) {
+                auto w = std::const_pointer_cast<ClipWarp>(c.warp);
+                w->tempo = tempo;
+            }
         }
+        // Join on the playback copy only. A split must share the original
+        // analysis windows, grain clock, source bounds and envelope.
+        for (int pass = 0; pass < 2; ++pass) for (auto& a : tr.clips) while (a.warp && !a.mute && !a.sung && !a.fadeOut) {
+            const auto& w = *a.warp;
+            const double end = a.at + clipSteps(a, 15 / s.bpm);
+            bool joined = false;
+            for (auto& b : tr.clips) {
+                if (&a == &b || !b.warp || b.mute || b.sung || b.fadeIn || a.media != b.media ||
+                    a.gain != b.gain || a.lock != b.lock || (a.lock && a.bpm != b.bpm)) continue;
+                const auto& z = *b.warp;
+                if (w.rev != z.rev || w.mode != z.mode || w.pitch != z.pitch || w.envelope != z.envelope ||
+                    w.grain != z.grain || w.flux != z.flux || w.seam != z.seam || w.curve != z.curve ||
+                    w.curveIn != z.curveIn || w.curveOut != z.curveOut || w.gainEnv != z.gainEnv ||
+                    w.marks != z.marks || w.hits != z.hits || w.cuts != z.cuts) continue;
+                const double gap = w.freeRun && tempo ? w.seconds(b.at) - w.seconds(a.at) - w.q1 * a.loops : w.freeRun && s.curve.on() ?
+                    (s.curve.at(b.at) - s.curve.at(a.at)) / (s.curve.perBpm() ? s.bpm : 1) - w.q1 * a.loops : b.at - end;
+                if (std::fabs(gap) > 1e-7) continue;
+                if (pass == 0) {
+                    if (a.loops != 1 || b.loops != 1 ||
+                        (w.rev ? b.from + b.playLen() != a.from : a.from + a.playLen() != b.from)) continue;
+                    a.len = a.playLen() + b.playLen();
+                    a.from = std::min(a.from, b.from);
+                } else {
+                    // After joining the two halves of a cut pass, restore
+                    // its neighbours only for an explicitly split loop.
+                    if (!w.splitLoop || !z.splitLoop || a.from != b.from || a.playLen() != b.playLen() ||
+                        a.loops + b.loops > 64) continue;
+                    a.loops += b.loops;
+                }
+                a.fadeOut = b.fadeOut;
+                b.warp.reset();
+                resolveWarp(a);
+                std::const_pointer_cast<ClipWarp>(a.warp)->tempo = tempo;
+                joined = true;
+                break;
+            }
+            if (!joined) break;
+        }
+        tr.clips.erase(std::remove_if(tr.clips.begin(), tr.clips.end(),
+            [](const Clip& c) { return c.take && !c.warp; }), tr.clips.end());
         if (pools == nullptr) continue;
         auto& p = (*pools)[size_t(t)];
         warpPoolFor(p, tr.clips, pools->rate);
-        for (Clip& c : tr.clips) if (warpNeedsPool(c)) { auto w = std::make_shared<ClipWarp>(*c.warp); w->pool = p; c.warp = std::move(w); }
+        if (!p) continue;
+        for (Clip& c : tr.clips) if (warpNeedsPool(c)) {
+            auto w = std::const_pointer_cast<ClipWarp>(c.warp);
+            w->pool = p;
+            w->phase = t % 8; // independent of which other tracks are active
+        }
     }
     if (pools) for (size_t t = size_t(s.nTracks); t < numTracks; ++t) (*pools)[t] = nullptr;
     sung->finish();

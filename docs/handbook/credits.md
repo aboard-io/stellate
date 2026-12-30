@@ -21,6 +21,11 @@ Stellate is distributed under the [MIT license](../../LICENSE). Each dependency 
 | [command-graph](https://github.com/aboard-io/stellate) | Paul Ford | [MIT](../../ui/lib/command-graph/LICENSE) | Defines commands, undo history, help suggestions, and rehearsal tests. |
 | [Emscripten](https://emscripten.org/) | Alon Zakai and Emscripten contributors | [MIT OR NCSA](../../wasm/emscripten.LICENSE) | Compiles the C++ audio and video engines to WebAssembly with its loader. |
 | [Departure Mono](https://departuremono.com/) | Helena Zhang | [OFL-1.1](../../ui/fonts/DepartureMono-OFL.txt) | Supplies the pixel monospace typeface used in the interface. |
+| [Bravura](https://github.com/steinbergmedia/bravura) | Steinberg Media Technologies GmbH | [OFL-1.1](../../tools/fonts/Bravura-OFL.txt) | Baked SMuFL music notation glyph outlines and engraving metrics in the score engraver. |
+| [Petaluma](https://github.com/steinbergmedia/petaluma) | Steinberg Media Technologies GmbH | [OFL-1.1](../../tools/fonts/Petaluma-OFL.txt) | Optional handwritten jazz SMuFL music notation font pack loaded on demand in Notation. |
+| [Leland](https://github.com/MuseScoreFonts/Leland) | MuseScore BVBA | [OFL-1.1](../../tools/fonts/Leland-OFL.txt) | Optional modern SCORE-inspired SMuFL music notation font pack loaded on demand in Notation. |
+| [Sebastian](https://github.com/fkretlow/sebastian) | Florian Kretlow and Ben Byram-Wigfield | [OFL-1.1](../../tools/fonts/Sebastian-OFL.txt) | Optional traditional classical SMuFL music notation font pack loaded on demand in Notation. |
+| [Leipzig](https://github.com/rism-digital/leipzig) | Etienne Darbellay, Jean-Francois Marti, and Laurent Pugin (RISM Digital) | [OFL-1.1](../../tools/fonts/Leipzig-OFL.txt) | Optional historic Breitkopf-style SMuFL music notation font pack loaded on demand in Notation. |
 | [Archivo Black](https://github.com/Omnibus-Type/ArchivoBlack) | The Archivo Black Project Authors | [OFL-1.1](../../tools/fonts/ArchivoBlack-OFL.txt) | Baked into the video type ROM as the SANS face. |
 | [Michroma](https://github.com/googlefonts/Michroma-font) | The Michroma Project Authors | [OFL-1.1](../../tools/fonts/Michroma-OFL.txt) | Baked into the video type ROM as the WIDE face. |
 | [Playfair Display](https://github.com/clauseggers/Playfair) | The Playfair Display Project Authors | [OFL-1.1](../../tools/fonts/PlayfairDisplay-OFL.txt) | Baked into the video type ROM as the SERIF face. |
@@ -52,6 +57,17 @@ Stellate is distributed under the [MIT license](../../LICENSE). Each dependency 
 
 The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The plug-ins are open source too. They ship under JUCE’s open source license, AGPL 3.0, which then covers each built plug-in as a whole. Stellate’s own code in them stays MIT.
 
+## Wind measurements
+
+| Component | Author | License | What it does |
+| --- | --- | --- | --- |
+| [Musical Instrument Samples (MIS)](https://theremin.music.uiowa.edu/MIS.html) | University of Iowa Electronic Music Studios | “may be downloaded and used for any projects, without restrictions” | We used wind and brass notes to fit tone and measured how pitch changes as a brass note ends. |
+| [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | We used non-vibrato notes to fit the tenor saxophone. |
+| [TinySOL](https://zenodo.org/records/3685367) | Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | We used these notes to fit the accordion and bowed strings. Offline checks of wind spectra and attacks left all 14 wind sounds unchanged. |
+| [ChoraleBricks](https://zenodo.org/records/20849469) | Stefan Balke, Axel Berndt, Meinard Müller | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | We used solo stems and alignments for offline checks of wind spectra and timing. No shipped settings came from these checks. |
+| [MTG Solo Saxophones](https://github.com/sfzinstruments/MTG.SoloSax) | Music Technology Group (UPF) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | We used recordings prepared by kinwie to fit the baritone saxophone. |
+| [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) | Philharmonia Orchestra | Own terms — open to measure, not to redistribute | We measured instrument controls, tone, onsets and player variation. |
+
 ## Build, documentation and training
 
 | Component | Author | License | What it does |
@@ -76,7 +92,7 @@ The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The plug-
 | [music21](https://github.com/cuthbertLab/music21) | Michael Scott Asato Cuthbert | BSD-3-Clause | Converts study MIDI and MusicXML scores into SPL measures. |
 | [NumPy](https://numpy.org/) | NumPy Developers | BSD-3-Clause | Computes array math for sample banks, wave tables, and acoustic fitting. |
 | [SciPy](https://scipy.org/) | SciPy Developers | BSD-3-Clause | Provides signal processing and optimization for instrument fitting. |
-| [PyTorch](https://pytorch.org/) | PyTorch contributors | BSD-3-Clause | Trains neural singing and plucked-string voice cards offline. |
+| [PyTorch](https://pytorch.org/) | PyTorch contributors | BSD-3-Clause | Trains neural singing and speech cards and fits plucked strings offline. |
 | [python-soundfile](https://github.com/bastibe/python-soundfile) | Bastian Bechtold | BSD-3-Clause | Reads reference audio recordings during acoustic measurement. |
 | [PocketSphinx](https://github.com/cmusphinx/pocketsphinx) | Carnegie Mellon University and David Huggins-Daines | BSD-2-Clause | Aligns phonemes and checks speech intelligibility during voice training. |
 | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | SYSTRAN | MIT | Benchmarks intelligibility of rendered singing and speech. |
@@ -107,13 +123,14 @@ The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The plug-
 
 ## Instruments, voices and training data
 
+[Wind measurements](#wind-measurements) lists the recordings used for the models and for offline checks.
+
 The [sound and media notices](../../ui/CREDITS.txt) identify the source of each group of recordings and describe the edits. Keep those notices with the files. The project’s [MIT license](../../LICENSE) covers Stellate’s own code.
 
 - The GM card, sample library and wave tables draw on Frank Wen’s FluidR3 GM Release 3 (MIT), FreePats (CC0 1.0) and the Versilian Community Sample Library (CC0 1.0). The edited samples keep their source terms.
 - The sung vowel cube comes from VocalSet 1.2 by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo (CC BY 4.0). The [six singers](../../ui/docs/singers.md) use pooled VocalSet measurements and the CMU ARCTIC speech databases by John Kominek and Alan W. Black. Soprano and contralto use `slt`, mezzo-soprano uses `clb`, tenor uses `bdl`, and baritone and bass use `rms`. The cards contain weights and measurements. Section 15 of the [notices](../../ui/CREDITS.txt) reproduces the CMU permission grant, credit conditions and disclaimer.
 - The shipped VOX-ML card (`ui/cards/vox-ml.bin`) has the `S88VOX4` header and version number 5. The [training script](../../tools/vox2_train/retrain.sh) runs the [version 5 trainer](../../tools/vox2_train/train_vox_v5.py) with five CMU ARCTIC speakers (`bdl`, `slt`, `rms`, `clb` and `jmk`). The CMU notice in section 15 applies here too.
-- The [PlayerNet trainer](../../tools/playernet_train/train_cards.mjs) writes `S88PNET1` weights for the bow, brass and wind players, DDSP GM and 16 DDSP family cards. Its [extractor](../../tools/playernet_train/rom_extractor.mjs) reads the sample library, GM card and VocalSet tables. The trainer also uses synthetic examples. The repository has no complete training record for each shipped card.
-- [Instrument recognition](../../ui/fit-guess-net.js) uses the weights written by [the fitting tool](../../tools/fit/guess.mjs). Its [source list](../../tools/fit/guess_sources.mjs) separates training folders (`LEARN`) from evaluation material (`JUDGE`). Only the weights ship. The list gives no license for the weights or complete set of recording rights.
+- [Neural 9’s morph card](../NETWORKS.md) contains weights only. The morph card learned from FluidR3 GM (MIT) and VocalSet (CC BY 4.0). The [recording inventory](../../tools/playernet_train/sources.json) lists every file and which part of the work it served.
 - The singer reads the [CMU Pronouncing Dictionary](../../tools/cmudict/LICENSE) under its two-condition BSD-style notice. Stellate implements the letter-to-sound rules described by Elovitz, Johnson, McHugh and Shore in 1976.
 - The tabla model uses measurements from Subodh Deolekar’s [Tabla strokes dataset](https://doi.org/10.5281/zenodo.4327350) (CC BY 4.0). The source recordings stay outside the program.
 - The [panel inventory](../INSTRUMENT-COVERAGE.md) names each model and its Room object. The [grand piano case](../TABLE-MODELS.md) uses Grab3D’s *Grand piano* (CC0). The keyboard, action and other instrument drawings are Stellate’s own work.

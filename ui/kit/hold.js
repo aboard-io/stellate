@@ -200,7 +200,21 @@ function rests(el, go) {
   for (const kind of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(kind, forget);
 }
 
+/** A drawing surface claims the press immediately, including touch and pen.
+ * @param {HTMLElement} el
+ * @param {(e: PointerEvent) => void} begin
+ * @param {Parameters<typeof start>[1]} actions
+ */
+function capture(el, begin, actions) {
+  el.addEventListener('pointerdown', e => {
+    if (e.button || !e.isPrimary || now || !start(e, actions)) return;
+    el.setPointerCapture(e.pointerId);
+    begin(e);
+  });
+}
+
 W.S88Hold = {
+  capture,
   over, rests, plays,
   start, finish, cancel, ripen,
   /** more fingers than one are down, or were until just now */

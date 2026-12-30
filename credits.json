@@ -2,6 +2,84 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "wind-iowa",
+      "name": "Musical Instrument Samples (MIS)",
+      "does": "We used wind and brass notes to fit tone and measured how pitch changes as a brass note ends.",
+      "author": "University of Iowa Electronic Music Studios",
+      "license": "\u201cmay be downloaded and used for any projects, without restrictions\u201d",
+      "home": "https://theremin.music.uiowa.edu/MIS.html",
+      "files": [],
+      "recording": true,
+      "in": [
+        "training"
+      ]
+    },
+    {
+      "id": "wind-vcsl",
+      "name": "Versilian Community Sample Library",
+      "does": "We used non-vibrato notes to fit the tenor saxophone.",
+      "author": "Versilian Studios LLC",
+      "license": "CC0 1.0",
+      "home": "https://github.com/sgossner/VCSL",
+      "files": [],
+      "recording": true,
+      "in": [
+        "training"
+      ]
+    },
+    {
+      "id": "wind-tiny",
+      "name": "TinySOL",
+      "does": "We used these notes to fit the accordion and bowed strings. Offline checks of wind spectra and attacks left all 14 wind sounds unchanged.",
+      "author": "Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz",
+      "license": "CC BY 4.0",
+      "home": "https://zenodo.org/records/3685367",
+      "files": [],
+      "recording": true,
+      "in": [
+        "training"
+      ]
+    },
+    {
+      "id": "wind-bricks",
+      "name": "ChoraleBricks",
+      "does": "We used solo stems and alignments for offline checks of wind spectra and timing. No shipped settings came from these checks.",
+      "author": "Stefan Balke, Axel Berndt, Meinard Müller",
+      "license": "CC BY 4.0",
+      "home": "https://zenodo.org/records/20849469",
+      "files": [],
+      "recording": true,
+      "in": [
+        "training"
+      ]
+    },
+    {
+      "id": "wind-mtg",
+      "name": "MTG Solo Saxophones",
+      "does": "We used recordings prepared by kinwie to fit the baritone saxophone.",
+      "author": "Music Technology Group (UPF)",
+      "license": "CC BY 4.0",
+      "home": "https://github.com/sfzinstruments/MTG.SoloSax",
+      "files": [],
+      "recording": true,
+      "in": [
+        "training"
+      ]
+    },
+    {
+      "id": "wind-phil",
+      "name": "Orchestral sound samples",
+      "does": "We measured instrument controls, tone, onsets and player variation.",
+      "author": "Philharmonia Orchestra",
+      "license": "Own terms — open to measure, not to redistribute",
+      "home": "https://philharmonia.co.uk/resources/sound-samples/",
+      "files": [],
+      "recording": true,
+      "in": [
+        "training"
+      ]
+    },
+    {
       "id": "musl",
       "name": "musl",
       "does": "Provides identical math routines in the browser and native plug-ins.",
@@ -288,6 +366,66 @@
       "home": "https://departuremono.com/",
       "files": ["ui/fonts/DepartureMono-Regular.woff2"],
       "text": "ui/fonts/DepartureMono-OFL.txt",
+      "in": ["app"],
+      "group": "page"
+    },
+    {
+      "id": "bravura",
+      "name": "Bravura",
+      "does": "Baked SMuFL music notation glyph outlines and engraving metrics in the score engraver.",
+      "author": "Steinberg Media Technologies GmbH",
+      "license": "OFL-1.1",
+      "home": "https://github.com/steinbergmedia/bravura",
+      "files": ["tools/fonts/Bravura-OFL.txt", "ui/os/doc/score-engrave.js"],
+      "text": "tools/fonts/Bravura-OFL.txt",
+      "in": ["app"],
+      "group": "page"
+    },
+    {
+      "id": "petaluma",
+      "name": "Petaluma",
+      "does": "Optional handwritten jazz SMuFL music notation font pack loaded on demand in Notation.",
+      "author": "Steinberg Media Technologies GmbH",
+      "license": "OFL-1.1",
+      "home": "https://github.com/steinbergmedia/petaluma",
+      "files": ["tools/fonts/Petaluma-OFL.txt", "ui/fonts/smufl/petaluma.json"],
+      "text": "tools/fonts/Petaluma-OFL.txt",
+      "in": ["app"],
+      "group": "page"
+    },
+    {
+      "id": "leland",
+      "name": "Leland",
+      "does": "Optional modern SCORE-inspired SMuFL music notation font pack loaded on demand in Notation.",
+      "author": "MuseScore BVBA",
+      "license": "OFL-1.1",
+      "home": "https://github.com/MuseScoreFonts/Leland",
+      "files": ["tools/fonts/Leland-OFL.txt", "ui/fonts/smufl/leland.json"],
+      "text": "tools/fonts/Leland-OFL.txt",
+      "in": ["app"],
+      "group": "page"
+    },
+    {
+      "id": "sebastian",
+      "name": "Sebastian",
+      "does": "Optional traditional classical SMuFL music notation font pack loaded on demand in Notation.",
+      "author": "Florian Kretlow and Ben Byram-Wigfield",
+      "license": "OFL-1.1",
+      "home": "https://github.com/fkretlow/sebastian",
+      "files": ["tools/fonts/Sebastian-OFL.txt", "ui/fonts/smufl/sebastian.json"],
+      "text": "tools/fonts/Sebastian-OFL.txt",
+      "in": ["app"],
+      "group": "page"
+    },
+    {
+      "id": "leipzig",
+      "name": "Leipzig",
+      "does": "Optional historic Breitkopf-style SMuFL music notation font pack loaded on demand in Notation.",
+      "author": "Etienne Darbellay, Jean-Francois Marti, and Laurent Pugin (RISM Digital)",
+      "license": "OFL-1.1",
+      "home": "https://github.com/rism-digital/leipzig",
+      "files": ["tools/fonts/Leipzig-OFL.txt", "ui/fonts/smufl/leipzig.json"],
+      "text": "tools/fonts/Leipzig-OFL.txt",
       "in": ["app"],
       "group": "page"
     },
@@ -683,7 +821,7 @@
     {
       "id": "pytorch",
       "name": "PyTorch",
-      "does": "Trains neural singing and plucked-string voice cards offline.",
+      "does": "Trains neural singing and speech cards and fits plucked strings offline.",
       "author": "PyTorch contributors",
       "license": "BSD-3-Clause",
       "home": "https://pytorch.org/",

@@ -33,7 +33,7 @@ def partials(x, key, length, most=80, fmax=12000):
     hz = SR / (2 * (len(S) - 1))
     f0 = 440 * 2 ** ((key - 69) / 12)
     # the fundamental region: the comb of the first six harmonics that sums best, within a semitone
-    best = max(np.arange(-70, 71, 2), key=lambda c: sum(min(np.log(S[int(f0 * 2 ** (c / 1200) * m / hz + .5)] + 1e-7), 0) for m in range(1, 7)))
+    best = max(np.arange(-70, 71, 2), key=lambda c: sum(min(np.log(S[idx] + 1e-7), 0) for m in range(1, 7) if (idx := int(f0 * 2 ** (c / 1200) * m / hz + .5)) < len(S)))
     f1, B = f0 * 2 ** (best / 1200), 1e-5
     fs, amps = {}, {}
     for m in range(1, most + 1):

@@ -16,6 +16,10 @@ const PH = () => /** @type {any} */ (window).S88PhonemesI18n;
 // (as os/core/phonemes-i18n.js has them, which waits until something is sung in one that the engine does not know)
 W.LANGS = ['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'];
 W.LANG_NAMES = ['ENGLISH', 'CHURCH LATIN', 'JAPANESE', 'SPANISH', 'KOREAN', 'FRENCH', 'GERMAN', 'ITALIAN', 'PORTUGUESE', 'IPA'];
+W.VOWELS = M.VOWELS;
+W.VOWEL_NAMES = M.VOWEL_NAMES;
+W.vowel = tr => (tr && tr.vowel && M.VOWELS.includes(tr.vowel)) ? tr.vowel : 'WORDS';
+W.vowelAt = (s, t, k) => M.vowelAt(s, t, k);
 // ======================================================================= what the engine says (asked once a version)
 let ver = 0;
 Doc.listeners.push(() => { ver++; });
@@ -361,6 +365,17 @@ C.defs('notes', [
     run: (c, a) => Object.keys(/** @type {Record<string, string>} */ (c.s.pron)).length === 1 ? [O.set(['pron'], undefined)] : [O.set(['pron', a.word], undefined)] },
   { id: 'track.lang', args: {}, label: 'LANGUAGE', short: 'LANGUAGE', noIcon: 'a choice', requires: ['!drum'], tip: 'Choose the language used to pronounce the words',
     value: { path: c => ['tracks', c.t, 'lang'], show: v => Math.max(0, W.LANGS.indexOf(v || 'EN')), unshow: i => W.LANGS[i] || 'EN', choices: () => W.LANG_NAMES }, gen: (c, r) => ({ value: W.LANGS[rnd(r, W.LANGS.length)] }) },
+  { id: 'track.vowel', args: {}, label: 'SING A VOWEL', short: 'VOWEL', noIcon: 'a choice', requires: ['!drum'],
+    tip: 'Sing words, or sing every note on one vowel (Ah, Eh, Ee, Oh, Oo) while keeping the words',
+    value: { path: c => ['tracks', c.t, 'vowel'], show: v => Math.max(0, W.VOWELS.indexOf(v || 'WORDS')), unshow: i => W.VOWELS[i] || 'WORDS',
+      map: v => M.vowelNorm(v) || 'WORDS', choices: () => W.VOWEL_NAMES },
+    gen: (c, r) => ({ value: W.VOWELS[rnd(r, W.VOWELS.length)] }) },
+  { id: 'section.vowel', args: { k: 'int', t: 'int?', value: 'str' }, writes: ['sections'], label: 'SECTION VOWEL', short: 'VOWEL', noIcon: 'a choice',
+    tip: 'Sing words or one vowel in this section alone, keeping the words. Empty uses the track setting',
+    when: (c, a) => { const t = a.t ?? c.t; return !!c.s.sections[a.k] && !!c.s.tracks[t] && c.s.tracks[t].mode !== 3 && (a.value === '' || M.vowelNorm(a.value) != null); },
+    whyNot: (c, a) => { const t = a.t ?? c.t; return !c.s.sections[a.k] ? 'There is no such section' : !c.s.tracks[t] ? 'There is no such track' : c.s.tracks[t].mode === 3 ? 'Drum hits sing no vowels' : 'Choose Words, Ah, Eh, Ee, Oh, Oo, or empty for the track setting'; },
+    gen: (c, r) => { const t = c.s.tracks.findIndex(x => x.mode !== 3); return t < 0 || !c.s.sections.length ? null : { k: rnd(r, c.s.sections.length), t, value: ['', ...W.VOWELS][rnd(r, W.VOWELS.length + 1)] }; },
+    run: (c, a) => E.setSectionVowel(c.s, a.k, a.t ?? c.t, a.value === '' ? '' : (M.vowelNorm(a.value) || '')) },
   { id: 'track.wordsFrom', args: {}, label: 'SAME WORDS AS', short: 'WORDS', noIcon: 'a choice', requires: ['!drum'], tip: "Sing another track's words, each note the syllable sounding as it starts",
     // (its value is the choice's place, as vid.from's and vid.karaFrom's: 0 its own, then track + 1; a choice of itself
     // is no choice: back to its own. The song keeps the track, -1 its own)
@@ -407,9 +422,13 @@ W.shows = tr => !!tr && tr.mode !== 3 && (W.sings(tr) || tr.patterns.some(q => q
 { const seal0 = Doc.seal; Doc.seal = () => { if (W.editing()) return; seal0(); }; }
 // ======================================================================= the menus: WORDS (LYRIC, SAY IT, the language, the words of another track) and SAY IT AS
 W.menuItems = c => {
-  const lang = W.lang(c.tr), from = c.tr.wordsFrom;
-  return /** @type {MenuItem[]} */ ([{ cmd: 'words.open', label: 'LYRIC…' }, { cmd: 'voice.say', label: 'SAY IT' }, { sep: true, label: 'LANGUAGE' }])
-    .concat(W.LANGS.map((l, k) => ({ cmd: 'track.lang', args: { value: l }, label: W.LANG_NAMES[k], on: lang === l, icon: lang === l ? 'check' : null })))
+  const lang = W.lang(c.tr), vowel = W.vowel(c.tr), from = c.tr.wordsFrom;
+  /** @type {MenuItem[]} */
+  const head = [{ cmd: 'words.open', label: 'LYRIC…' }, { cmd: 'voice.say', label: 'SAY IT' }, { sep: true, label: 'SING' }];
+  return head
+    .concat(W.VOWELS.map((v, k) => ({ cmd: 'track.vowel', args: { value: v }, label: W.VOWEL_NAMES[k] ?? v, on: vowel === v, icon: vowel === v ? 'check' : null })))
+    .concat([{ sep: true, label: 'LANGUAGE' }])
+    .concat(W.LANGS.map((l, k) => ({ cmd: 'track.lang', args: { value: l }, label: W.LANG_NAMES[k] ?? l, on: lang === l, icon: lang === l ? 'check' : null })))
     .concat([{ sep: true, label: 'SAME WORDS AS' }, { cmd: 'track.wordsFrom', args: { value: 0 }, label: 'ITS OWN', icon: !(/** @type {number} */ (from) >= 0) ? 'check' : null }])
     .concat(/** @type {MenuItem[]} */ (M.song.tracks.map((x, k) => k === c.t || x.mode === 3 ? null : { cmd: 'track.wordsFrom', args: { value: k + 1 }, label: x.name, icon: from === k ? 'check' : null }).filter(Boolean)));
 };

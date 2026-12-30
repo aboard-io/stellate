@@ -39,18 +39,28 @@ const put = song => {
 };
 // A patch edit can pass back the document's own immutable list. Only lists
 // already admitted here can be shared. Clone all caller-owned input.
-/** @param {any} value @returns {any} */
+/** @template T @param {T} value @returns {T} */
 function copyValue(value) {
-  if (regionLists.has(value)) return value;
-  if (regionLists.has(value?.regions))
-    return {...O.clone({...value,regions:undefined}),regions:value.regions};
-  if (regionLists.has(value?.sampler?.regions))
-    return {...O.clone({...value,sampler:undefined}),sampler:copyValue(value.sampler)};
+  if (typeof value === 'object' && value !== null) {
+    if (regionLists.has(value)) return value;
+    if ('regions' in value && typeof value.regions === 'object' && value.regions !== null && regionLists.has(value.regions))
+      return {...O.clone({...value,regions:undefined}),regions:value.regions};
+    if ('sampler' in value && typeof value.sampler === 'object' && value.sampler !== null
+        && 'regions' in value.sampler && typeof value.sampler.regions === 'object' && value.sampler.regions !== null
+        && regionLists.has(value.sampler.regions))
+      return {...O.clone({...value,sampler:undefined}),sampler:copyValue(value.sampler)};
+  }
   return O.clone(value);
 }
 /** @param {Op} op @returns {Op} */
 const copyOp = op => {
-  if (op.op === 'set' && (regionLists.has(op.value) || regionLists.has(op.value?.regions) || regionLists.has(op.value?.sampler?.regions)))
+  if (op.op === 'set' && typeof op.value === 'object' && op.value !== null && (
+    regionLists.has(op.value)
+    || ('regions' in op.value && typeof op.value.regions === 'object' && op.value.regions !== null && regionLists.has(op.value.regions))
+    || ('sampler' in op.value && typeof op.value.sampler === 'object' && op.value.sampler !== null
+      && 'regions' in op.value.sampler && typeof op.value.sampler.regions === 'object' && op.value.sampler.regions !== null
+      && regionLists.has(op.value.sampler.regions))
+  ))
     return {...O.clone({...op,value:undefined}),value:copyValue(op.value)};
   return O.clone(op);
 };
@@ -180,6 +190,14 @@ Doc.checkpoint = () => {
 };
 
 let shared = false; // (somebody else has changed this song: see clear)
+// A section override may need extra slots in the engine copy. Refuse
+// the edit before committing it, including on direct and undoable Open.
+/** @param {Song} s */
+function singLimit(s) {
+  if (!s.sections?.some(sec => sec.vowel?.length)) return '';
+  try { M.vowelPlayed(s, true); return ''; }
+  catch (error) { return error instanceof Error ? error.message : String(error); }
+}
 // a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
   if (away && o.source === 'remote') { late.push(() => { Doc.load(song, o); }); return true; }
@@ -204,6 +222,8 @@ Doc.load = (song, o = {}) => {
       }
     });
   });
+  const problem = singLimit(s);
+  if (problem) { Doc.onRefused?.(problem); return false; }
   if (unsupported.length) return refuse(o, O.set([], s), unsupported);
   if (o.undoable && M.song) return Doc.dispatch([O.set([], s)], { label: o.label || 'OPEN' });
   // A fresh load bypasses dispatch and its checks.
@@ -270,6 +290,10 @@ Doc.dispatch = (ops, o = {}) => {
     if (!Array.isArray(more)) { if (Doc.onRefused) Doc.onRefused(more.no); return false; }
     for (const op of more) { const errs = S.checkOp(d, op); if (errs.length) return refuse(o, op, errs); const own = O.clone(op); d = O.apply(d, own); mine.push(own); }
     ops = ops.concat(more);
+  }
+  if (d.sections !== M.song.sections || d.scenes !== M.song.scenes || d.tracks !== M.song.tracks) {
+    const problem = singLimit(d);
+    if (problem) { Doc.onRefused?.(problem); return false; }
   }
   // (what was wrong before is not this edit's)
   let wrong = S.holds(d);

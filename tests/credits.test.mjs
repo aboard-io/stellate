@@ -25,7 +25,8 @@ function makeSandbox() {
     fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
   }
   linkChildren(path.join(ROOT, 'third_party'), path.join(dir, 'third_party'));
-  linkChildren(path.join(ROOT, 'ui'), path.join(dir, 'ui'), new Set(['docs', 'vendor', 'licenses.txt']));
+  linkChildren(path.join(ROOT, 'ui'), path.join(dir, 'ui'), new Set(['docs', 'vendor', 'licenses.txt', 'CREDITS.txt']));
+  fs.copyFileSync(path.join(ROOT, 'ui/CREDITS.txt'), path.join(dir, 'ui/CREDITS.txt'));
   fs.copyFileSync(path.join(ROOT, 'ui/licenses.txt'), path.join(dir, 'ui/licenses.txt'));
   linkChildren(path.join(ROOT, 'ui/docs'), path.join(dir, 'ui/docs'), new Set(['credits.md']));
   fs.copyFileSync(path.join(ROOT, 'ui/docs/credits.md'), path.join(dir, 'ui/docs/credits.md'));
@@ -42,6 +43,32 @@ test('credits check passes on the repository', () => {
   assert.deepEqual(res.errors, []);
   assert.equal(res.ok, true);
   assert.ok(loadCredits(ROOT).length >= 50);
+});
+
+test('wind recording notices follow the source register in all three editions', () => {
+  /** @type {{ id: string; page: string; license: string }[]} */
+  const sources = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/sources/sources.json'), 'utf8'));
+  /** @type {{ id: string; recording?: boolean; home: string; license: string; author: string; does: string }[]} */
+  const entries = loadCredits(ROOT).filter((/** @type {{ recording?: boolean }} */ e) => e.recording);
+  const notices = fs.readFileSync(path.join(ROOT, 'ui/CREDITS.txt'), 'utf8');
+  assert.ok(!notices.includes('End of wind measurements'));
+  const section = (notices.split('23. Wind measurements')[1] ?? '').split('24. The scores')[0] ?? '';
+  const chapters = ['docs/handbook/credits.md', 'ui/docs/credits.md'].map(file =>
+    (fs.readFileSync(path.join(ROOT, file), 'utf8').split('## Wind measurements')[1] ?? '').split('\n## ')[0] ?? '');
+  for (const entry of entries) {
+    const source = sources.find(s => s.id === entry.id.slice('wind-'.length));
+    assert.ok(source);
+    assert.equal(entry.home, source.page);
+    assert.equal(entry.license, source.license);
+    for (const edition of [section, ...chapters]) {
+      for (const field of [entry.home, entry.author, entry.does]) assert.ok(edition.includes(field), field);
+    }
+  }
+  for (const edition of [section, ...chapters]) {
+    assert.ok(edition.includes('University of Iowa'));
+    assert.equal(edition.split('https://creativecommons.org/licenses/by/4.0/').length - 1,
+      entries.filter(e => e.license === 'CC BY 4.0').length);
+  }
 });
 
 test('pluginCredits exports the plug-ins list with verbatim license texts', () => {
@@ -94,6 +121,12 @@ test('a stale manual chapter, licenses.txt, or handbook block makes --check fail
     assert.equal(res.ok, false);
     assert.ok(res.errors.some(e => e.includes('ui/licenses.txt')), res.errors.join('\n'));
     fs.writeFileSync(lic, origLic);
+
+    const sounds = path.join(dir, 'ui/CREDITS.txt');
+    const notices = fs.readFileSync(sounds, 'utf8');
+    fs.writeFileSync(sounds, notices.replace('ChoraleBricks', 'Missing attribution'));
+    assert.ok(checkCredits(dir).errors.some(e => e.includes('ui/CREDITS.txt')));
+    fs.writeFileSync(sounds, notices);
 
     const handbook = path.join(dir, 'docs/handbook/credits.md');
     fs.writeFileSync(handbook, fs.readFileSync(handbook, 'utf8').replace('PocketFFT', 'StaleFFT'));

@@ -4,6 +4,11 @@
 'use strict';
 const HIGH = 10, SKIN = -5.6, TURNS = 34;
 S88TableLook('springdrum', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'drums', player: 'builtin', selfWhy: 'Built-in belt-driven striker arm and spring grip',
+    wide: 9, range: [45, 47], front: [1, 0, 0],
+    heads: [[45, SKIN, HIGH, 0, 9, 1, 0, 0]],
+  }) : {}),
   ends: { in: [[20, 2, 4]], out: [[-19, 2, 6]], wheel: [5, 11.6, 7.5, 1.6] },
   shapes(K) {
     const side = K.tip(-Math.PI / 2), T = K.TAU;

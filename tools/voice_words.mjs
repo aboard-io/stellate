@@ -17,12 +17,12 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { homedir } from 'node:os';
+import { referenceRoot } from './reference-root.mjs';
 import { fft } from './wind_measure.mjs';
 import { sing, formantsOf, track, median, readWav, resampleTo } from './voice_measure.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const REF = join(homedir(), 'dev/stellate-ref/voice');
+const REF = join(referenceRoot, 'voice');
 const ENGINES = ['KLATT', 'TUBE', 'FOF', 'CUBE'];
 const bark = f => 13 * Math.atan(0.00076 * f) + 3.5 * Math.atan((f / 7500) ** 2);
 const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;

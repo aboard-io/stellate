@@ -163,7 +163,7 @@ export function validate({ sources, uses, redo }) {
   for (const model of fitted.models)
     need('phys-' + model.id, rows, 'ROM fits');
   for (const id of ['SHOUT','SYRINX','MACHINE','gestures','guess','touch','sung','choir']) need(id, rows, 'shared');
-  const required = ['ui/fit-guess-net.js','ui/samples.wav','ui/tables.wav','src/stellate88/GestureFit.h',
+  const required = ['ui/fit-references.js','ui/samples.wav','ui/tables.wav','src/stellate88/GestureFit.h',
     'tools/sing/plan/lengths.json','tools/sing/phrasing/habits.json','tools/sing/learned/height-men.json',
     'tools/sing/learned/height-women.json','tools/fit/radiation.json','tools/model_lab/fitted_models.json',
     ...['VoxRealDurs.h','VoxV3Bands.h','SungData.h','SungCons.h','TuttiRecord.inc','SingerHabits.inc',
@@ -262,7 +262,7 @@ export function document({ sources, uses, redo }) {
     '', '| Priority | Work | Open material on disk | Command or missing step |','|---|---|---|---|'];
   redo.forEach((r,i) => lines.push('| '+(i+1)+' | '+r.id+' | '+refs(r.replacements)+' | '+esc(r.needed)+' |'));
   lines.push('', '## Unresolved', '', [...new Set(uses.filter(u => u.verdict === 'unknown' && !u.via).map(u => u.name))].join(', ')+'.',
-    '', 'The Apple listening catalog alone does not establish training. The historical pluck fitter called the sampler index and decoder. The current reader has neither call. The five extra wind fits lack a saved input manifest. Archive tags on local crowd and English horn files do not establish use or rights.',
+    '', 'The Apple listening catalog alone does not establish training. The historical pluck fitter called the sampler index and decoder. The current reader has neither call. Pan pipes, shakuhachi and bagpipe still lack a saved input manifest for their extra wind targets. Archive tags on local crowd and English horn files do not establish use or rights.',
     '', '## Reading the inventory', '', 'Paths in [file sizes and SHA-256](../tools/sources/files.tsv) start at `../stellate-ref`. Archives are hashed as stored. Folder contents include unused and held-out material. Historical training splits can differ. Zero files means no inventoried local original. See the source register for attribution and the JSON for folder names and DOIs.',
     '', 'The checker scans literal paths and known reader calls. It cannot identify arbitrary folders supplied at runtime. It writes this report before returning any path violations.');
   const groups = [...new Set(['Shared','Cards','Voice','Wild and hands','SPL','General MIDI','GM kit', ...uses.map(u => u.group)])];

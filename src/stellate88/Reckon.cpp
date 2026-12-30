@@ -7,6 +7,7 @@
 #include "FxLib.h"
 #include "Insert.h"
 #include "Json.h"
+#include "Looplab.h"
 #include "MicroFrame.h"
 #include "MicroProg.h"
 #include "Model.h"
@@ -58,8 +59,11 @@ Need convolverNeed(const InsertSlot& s, double sr) {
     secs = std::min(secs, mc::CONVOLVER_SECS);
     size_t piece = 0;
     const size_t bytes = mc::insertConvolverBytes(long(secs * sr) + 1, own ? 1 : 2, 2, piece);
-    Need n(bytes + bytes / 10 + size_t(0.26 * sr) * 2 * sizeof(float), piece);
-    n.brief = size_t(secs * sr) * (own ? 4 : 16); // (its impulse)
+    // Verblab already owns its pre-delay. The temporary reverb that
+    // prints a room is gone before the spectra are built (LabSpace.h).
+    // Keep room for the impulse and allocator rounding on long spectra.
+    Need n(bytes + bytes / 10, piece);
+    n.brief = size_t(secs * sr) * (own ? 4 : 16);
     n.piece = std::max(n.piece, size_t(secs * sr) * 8);
     return n;
 }
@@ -116,8 +120,11 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     Need n(sizeof(InsertProc) + 2 * KB, sizeof(InsertProc));
     const int t = s.type;
     if (t == INS_OFF || t >= INS_COUNT) return t == INS_OFF ? Need() : n;
+    if (insertWide(t)) n += Need(sizeof(GridFade), sizeof(GridFade));
     if (insertRinged(t)) n += kb(620, 300, sr);
     if (fxl::isLib(t)) n += libNeed(t, sr);
+    if ((t==INS_VERBLAB || t==INS_DELAYLAB) && s.send.canHold())
+        n+=Need((size_t(sr*2.01)+4)*8+256,size_t(sr*2.01)*8+32);
     if(t==INS_VERBLAB) {
         switch(int(lab::norm(s.p[4])*11+.5)) {
         case 5: n+=sendNeed(FX_REVERSE,sr); break;
@@ -128,7 +135,6 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
             auto ir=s;
             ir.mode=int(lab::norm(s.p[53])*5+.5);
             n+=convolverNeed(ir,sr);
-            if(ir.mode<3) n.brief+=size_t(4*sr)*sizeof(float);
             break;
         }
         }
@@ -138,7 +144,7 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     if (insertCanLate(s, song, sr)) n += Need(size_t(PdcLine::room(insertMostLate(s, song, sr))) * 2 * sizeof(float), 256 * KB);
     switch (t) {
     case INS_PITCHLAB: n += kb(2000, 400, sr); break; // (the same whatever it is set to)
-    case INS_LOOPLAB: n += Need(4 * 4 * 2 * sizeof(int16_t) * 384000 + 64 * KB, 2 * sizeof(int16_t) * 384000); break;
+    case INS_LOOPLAB: n += Need(4 * 4 * 2 * sizeof(int16_t) * 384000 + sizeof(Looplab) + 64 * KB, 2 * sizeof(int16_t) * 384000); break;
     case INS_NOTICE: n += Need(size_t(2450 * KB) + size_t(notice::lead(s.p[notice::EARLY], song.bpm, sr)) * 160, 520 * KB); break;
     case INS_USER:
         if (s.drone) { n += kb(9400, 1240, sr); n += drone::Unit::insertsNeed(*s.drone, nullptr, sr); } // (both its sides, its echo and its hall; and its own effects)

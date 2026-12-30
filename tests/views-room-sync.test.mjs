@@ -109,7 +109,8 @@ test('changing instrument, model, or settings in Arrange updates Room in place; 
   assert.equal(afterTrumpet.slot, orig.slot, 'same slot preserved');
   const thing1 = T.at(m.table(), orig.slot);
   assert.equal(thing1.kind, 'trumpet');
-  assert.deepEqual([thing1.x, thing1.y, thing1.turn], pos0, 'updated in place');
+  assert.deepEqual([thing1.x, thing1.y], pos0.slice(0, 2), 'updated in place');
+  assert.equal(thing1.turn, T.kind('trumpet').faces ?? 0, 'and looks the way it is played');
 
   // Stand host exposes real Room dials to Arrange and writes them back
   const params = Hosts.params(M.song, t);
@@ -176,4 +177,41 @@ test('24-track song opens the Room cleanly and fast within MOST_THINGS=64', asyn
 
   Doc.undo();
   assert.equal(m.song(), before, 'one undo restores all 24 tracks');
+});
+
+const Op = w.S88Ops;
+test('a track that sings stands in the Room as a person, not a loudspeaker', async () => {
+  /** @param {object} o */
+  const sings = o => M.patch({ name: 'Sings', ops: [M.op({ type: 'VOICE', env: { a: 1, d: 0, s: 100, r: 50 }, ...o })] });
+  /** @param {object} patch */
+  const body = patch => T.stands.bodyOf({ ...M.song, tracks: [M.newTrack(0, { mode: 1, patch })] }, 0);
+  const want = ['singer', 'singer', 'singer', 'baritone', 'baritone', 'baritone'];
+  want.forEach((kind, i) => assert.equal(body(sings(M.singerRest(i))), kind, M.SINGERS[i].name));
+  assert.equal(body(sings({ ...M.singerRest(0), choir: 8 })), 'choristers');
+  const under = sings({ ...M.singerRest(0), choir: 4 });
+  under.ops[1] = M.op({ type: 'OSC', level: 35 });
+  assert.equal(body(under), 'choristers', 'a tone under them');
+  m.load(m.blank);
+  for (const i of [5, 3]) await m.did('track.add', { mode: 0, name: M.SINGERS[i].name });
+  const at = [M.song.tracks.length - 2, M.song.tracks.length - 1];
+  Doc.dispatch(at.map((t, k) => Op.set(['tracks', t, 'patch'], sings(M.singerRest([5, 3][k])))));
+  const r = await m.did('stand.all');
+  assert(r.ok, r.why);
+  for (const t of at) {
+    const seat = A.standOf(t);
+    assert.equal(T.at(m.table(), seat.slot).kind, 'baritone');
+    assert.equal(seat.name, M.SINGERS[[5,3][at.indexOf(t)] ?? 0].name);
+    assert(Math.abs(T.at(m.table(), seat.slot).turn - 90) <= 20, 'and is turned to the listener from where it stands');
+    assert.equal(M.song.tracks[t].stands, seat.slot, 'the person is this track');
+    assert.equal(M.singerOf(M.song.tracks[t].patch).singer, [5, 3][at.indexOf(t)], 'and keeps its voice');
+  }
+  // Changing card inside the same acoustic body also changes the figure and label.
+  const slot = A.standOf(at[0]).slot;
+  Doc.dispatch([Op.set(['tracks', at[0], 'patch'], sings(M.singerRest(4)))]);
+  assert.equal(A.standOf(at[0]).slot, slot);
+  assert.equal(A.standOf(at[0]).name, 'Baritone');
+  assert.equal(T.stands.figure(slot), 4);
+  // Another voice on the same track: another person in the same place.
+  Doc.dispatch([Op.set(['tracks', at[0], 'patch'], sings(M.singerRest(0)))]);
+  assert.equal(T.at(m.table(), A.standOf(at[0]).slot).kind, 'singer');
 });

@@ -19,7 +19,10 @@ const NONE = 0x7fff;
 const STILL = 120, NEAR = 0.15;
 const bits = new Uint32Array(1), asFloat = new Float32Array(bits.buffer);
 /** the bits of a number, for a place where whole numbers go @param {number} n */
-const bitsOf = n => { asFloat[0] = n; return bits[0]; };
+const bitsOf = n => { asFloat[0] = n; return /** @type {number} */ (bits[0]); };
+
+/** The marks from `from` on, which are drawn at once: its large picture, and whether it has pictures or lines at all
+ * @typedef {{ from: number, tex: WebGLTexture | null, rich: boolean }} Call */
 
 /** @param {HTMLCanvasElement} canvas @param {WebGL2RenderingContext} g
  * @param {{ stats: import('./ops.js').Stats, type: import('./measure.js').Measurer, woke: () => void, late: () => void,
@@ -29,8 +32,7 @@ function webgl(canvas, g, o) {
   const type = letters(o.type, { full: () => flush(), late: o.late });
   /** what is on the graphics processor. null: it was lost @type {ReturnType<typeof setup> | null} */ let there = null;
   let room = FIRST, floats = new Float32Array(FIRST * 8), ints = new Uint32Array(floats.buffer);
-  /** The marks that wait: from which on each call is, its large picture, and whether it has pictures or lines at all
-   * @type {{ from: number, tex: WebGLTexture | null, rich: boolean }[]} */
+  /** the marks that wait @type {Call[]} */
   let calls = [];
   let n = 0, w = 0, h = 0, dpr = 1, flushes = 0, ground = '';
   /** what cuts, in window units: x, y, x1, y1. Number 0 is the whole window */
@@ -41,7 +43,8 @@ function webgl(canvas, g, o) {
 
   /** how the pieces of a line meet, by its points: that is so wherever it is and however large. least: its shortest piece
    * @type {WeakMap<readonly number[], { turns: Uint16Array, least: number }>} */ const bends = new WeakMap();
-  /** what the processor was told last, which need not be said again @type {any} */ let told = { program: null, tex: null, w: 0, h: 0 };
+  /** what the processor was told last, which need not be said again
+   * @type {{ program: ReturnType<typeof build> | null, tex: WebGLTexture | null, w: number, h: number, dpr?: number }} */ let told = { program: null, tex: null, w: 0, h: 0 };
   /** The first marks of a list that is drawn again and again with others over them, as a picture of the window
    * @type {{ tex: WebGLTexture, frame: WebGLFramebuffer | null, w: number, h: number, good: boolean } | null} */ let sheet = null;
   /** since when a small picture has been asked for at a size, and in which frame it last was @type {Map<string, { since: number, frame: number }>} */ const asks = new Map();
@@ -53,7 +56,7 @@ function webgl(canvas, g, o) {
   let frame = 0, sending = 0, short = false, later = 0;
 
   const about = g.getExtension('WEBGL_debug_renderer_info');
-  const soft = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(about ? g.getParameter(about.UNMASKED_RENDERER_WEBGL) : '');
+  const soft = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(String(about ? g.getParameter(about.UNMASKED_RENDERER_WEBGL) : ''));
 
   /** @param {boolean} rich */
   function build(rich) {
@@ -156,7 +159,7 @@ function webgl(canvas, g, o) {
   }
   /** says what sort the next mark is, when there is a place for it @param {boolean} rich */
   function sort(rich) {
-    const last = calls[calls.length - 1];
+    const last = /** @type {Call} */ (calls[calls.length - 1]);
     if (last.rich === rich) return;
     if (soft && n > last.from) calls.push({ from: n, tex: null, rich });
     else if (soft || rich) last.rich = rich;
@@ -201,32 +204,36 @@ function webgl(canvas, g, o) {
    * @param {number} x @param {number} y @param {number} x1 @param {number} y1 */
   function hidden(x, y, x1, y1) {
     const c = 4 * clip;
-    return x >= clips[c + 2] || y >= clips[c + 3] || x1 <= clips[c] || y1 <= clips[c + 1];
+    return x >= /** @type {number} */ (clips[c + 2]) || y >= /** @type {number} */ (clips[c + 3])
+      || x1 <= /** @type {number} */ (clips[c]) || y1 <= /** @type {number} */ (clips[c + 1]);
   }
   /** There is only its own color under a box, so nothing would change: places in each other are often of one paper. If not, what
    * comes after it may have only this one's under it
    * @param {number} x @param {number} y @param {number} x1 @param {number} y1 @param {number} color @param {number} r */
   function alike(x, y, x1, y1, color, r) {
     if (colors.table[color * 4 + 3] !== 255) return false;
-    const c = 4 * clip, in_ = 0.3 * r + 0.5, a = Math.max(x, clips[c]), b = Math.max(y, clips[c + 1]);
-    const a1 = Math.min(x1, clips[c + 2]), b1 = Math.min(y1, clips[c + 3]);
+    const c = 4 * clip, in_ = 0.3 * r + 0.5, cx = /** @type {number} */ (clips[c]), cy = /** @type {number} */ (clips[c + 1]);
+    const cx1 = /** @type {number} */ (clips[c + 2]), cy1 = /** @type {number} */ (clips[c + 3]);
+    const a = Math.max(x, cx), b = Math.max(y, cy), a1 = Math.min(x1, cx1), b1 = Math.min(y1, cy1);
     for (let k = plains.length - 1; k >= 0; --k) {
-      const p = plains[k];
+      const p = /** @type {typeof plains[number]} */ (plains[k]);
       if (p.color !== color || a < p.x || b < p.y || a1 > p.x1 || b1 > p.y1) continue;
       if (!touched(p.from, a - 1, b - 1, a1 + 1, b1 + 1)) return true;
       break;
     }
-    plains.push({ x: Math.max(x + in_, clips[c]), y: Math.max(y + in_, clips[c + 1]), x1: Math.min(x1 - in_, clips[c + 2]),
-      y1: Math.min(y1 - in_, clips[c + 3]), color, from: n + 1 });
+    plains.push({ x: Math.max(x + in_, cx), y: Math.max(y + in_, cy), x1: Math.min(x1 - in_, cx1), y1: Math.min(y1 - in_, cy1),
+      color, from: n + 1 });
     return false;
   }
   /** the box that some marks are in, in `area` @param {number} from @param {number} to @param {Float32Array} area @param {number} at */
   function around(from, to, area, at) {
     let x = Infinity, y = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (let i = from * 8, end = to * 8; i < end; i += 8) {
-      const a = floats[i], b = floats[i + 1], c = floats[i + 2], d = floats[i + 3];
+      const a = /** @type {number} */ (floats[i]), b = /** @type {number} */ (floats[i + 1]);
+      const c = /** @type {number} */ (floats[i + 2]), d = /** @type {number} */ (floats[i + 3]);
       // (a piece of a line: its ends, and half its width)
-      const line = (ints[i + 6] >> 12 & 7) === KIND.stroke, by = line ? floats[i + 4] + 1 : 0, a1 = line ? c : a + c, b1 = line ? d : b + d;
+      const line = (/** @type {number} */ (ints[i + 6]) >> 12 & 7) === KIND.stroke, by = line ? /** @type {number} */ (floats[i + 4]) + 1 : 0;
+      const a1 = line ? c : a + c, b1 = line ? d : b + d;
       x = Math.min(x, a - by, a1 - by);
       y = Math.min(y, b - by, b1 - by);
       x1 = Math.max(x1, a + by, a1 + by);
@@ -240,7 +247,8 @@ function webgl(canvas, g, o) {
   /** A mark since then is in this box. The marks are looked at some at a time, by the box that those are in, which is kept
    * @param {number} from @param {number} x @param {number} y @param {number} x1 @param {number} y1 */
   function touched(from, x, y, x1, y1) {
-    const into = (/** @type {Float32Array} */ q, /** @type {number} */ i) => q[i] < x1 && q[i + 1] < y1 && q[i + 2] > x && q[i + 3] > y;
+    const into = (/** @type {Float32Array} */ q, /** @type {number} */ i) => /** @type {number} */ (q[i]) < x1
+      && /** @type {number} */ (q[i + 1]) < y1 && /** @type {number} */ (q[i + 2]) > x && /** @type {number} */ (q[i + 3]) > y;
     if (areas.length < room / SOME * 4) { areas = new Float32Array(room / SOME * 4 + 4); summed = 0; }
     for (; (summed + 1) * SOME <= n; ++summed) around(summed * SOME, (summed + 1) * SOME, areas, summed * 4);
     for (let i = from; i < n;) {
@@ -268,7 +276,8 @@ function webgl(canvas, g, o) {
   /** @param {Extract<Mark, { op: 'text' }>} q */
   function text(q) {
     const x = left + q.x * unit, y = top + q.y * unit, size = q.size * unit;
-    if (x > clips[4 * clip + 2] || y - 2 * size > clips[4 * clip + 3] || y + 2 * size < clips[4 * clip + 1]) return;
+    if (x > /** @type {number} */ (clips[4 * clip + 2]) || y - 2 * size > /** @type {number} */ (clips[4 * clip + 3])
+      || y + 2 * size < /** @type {number} */ (clips[4 * clip + 1])) return;
     const r = type.run(q.text, q.weight);
     if (!r) return;
     type.hold(r.pages);
@@ -278,8 +287,8 @@ function webgl(canvas, g, o) {
     sort(false);
     const a = seen(q.a * share);
     for (let k = 0, i = n * 8; k < many; ++k, i += 8) {
-      const e = glyphs[k];
-      floats[i] = x + (at[k] + e.x) * size;
+      const e = /** @type {import('./letters.js').Glyph} */ (glyphs[k]);
+      floats[i] = x + (/** @type {number} */ (at[k]) + e.x) * size;
       floats[i + 1] = y + e.y * size;
       floats[i + 2] = e.w * size;
       floats[i + 3] = e.h * size;
@@ -306,17 +315,18 @@ function webgl(canvas, g, o) {
   function image(q) {
     let { src } = q, p = pics.get(src);
     if (!p.ok && q.until) p = pics.get(src = q.until);
-    if (!p.ok || q.w <= 0 || q.h <= 0) return;
-    const [x, y, bw, bh] = whole({ x: left + q.x * unit, y: top + q.y * unit, w: q.w * unit, h: q.h * unit }, p.img);
+    const { img } = p;
+    if (!p.ok || !img || q.w <= 0 || q.h <= 0) return;
+    const [x, y, bw, bh] = whole({ x: left + q.x * unit, y: top + q.y * unit, w: q.w * unit, h: q.h * unit }, img);
     const W = Math.round(bw * dpr), H = Math.round(bh * dpr), long = Math.max(W, H);
     if (hidden(x, y, x + bw, y + bh)) return;
     try {
       if (long <= SIGN) {
-        const e = W && H ? small(src, p.img, W, H) : null;
+        const e = W && H ? small(src, img, W, H) : null;
         if (e) put(x, y, bw, bh, e.at, e.size, KIND.colored << 12 | e.page << 15, q.a * share);
         return;
       }
-      const large = Math.max(p.img.naturalWidth, p.img.naturalHeight) > SMALL, key = large && long > SMALL ? 'big' : 'small';
+      const large = Math.max(img.naturalWidth, img.naturalHeight) > SMALL, key = large && long > SMALL ? 'big' : 'small';
       let tex = p[key];
       if (!tex && sending > SENDING) {
         // (one that is there in another size does until its turn comes)
@@ -326,18 +336,18 @@ function webgl(canvas, g, o) {
       }
       if (!tex) {
         const from = performance.now();
-        tex = p[key] = send(p, large && key === 'small' ? smaller(p.img) : p.img);
+        tex = p[key] = send(p, large && key === 'small' ? smaller(img) : img);
         sending += performance.now() - from;
       }
       need(1);
       sort(true);
-      const last = calls[calls.length - 1];
+      const last = /** @type {Call} */ (calls[calls.length - 1]);
       if (!last.tex) last.tex = tex;
       else if (last.tex !== tex) calls.push({ from: n, tex, rich: true });
       put(x, y, bw, bh, 0, 0, KIND.picture << 12, q.a * share);
     } catch (e) {
       // (its pixels may not be used: it is from elsewhere)
-      if (/** @type {any} */ (e).name !== 'SecurityError') throw e;
+      if (/** @type {{ name?: unknown }} */ (e).name !== 'SecurityError') throw e;
       p.ok = false;
     }
   }
@@ -387,7 +397,8 @@ function webgl(canvas, g, o) {
     const n = l.length >> 1, turns = new Uint16Array(n).fill(NONE);
     let least = Infinity, was = 0;
     for (let i = 0; i + 1 < n; ++i) {
-      const x = l[2 * i + 2] - l[2 * i], y = l[2 * i + 3] - l[2 * i + 1], way = Math.atan2(y, x);
+      const x = /** @type {number} */ (l[2 * i + 2]) - /** @type {number} */ (l[2 * i]);
+      const y = /** @type {number} */ (l[2 * i + 3]) - /** @type {number} */ (l[2 * i + 1]), way = Math.atan2(y, x);
       least = Math.min(least, Math.hypot(x, y));
       if (i) turns[i] = bend(way - was);
       was = way;
@@ -409,12 +420,12 @@ function webgl(canvas, g, o) {
       const b = bends.get(q.points) || bendsOf(q.points);
       if (b.least * unit > 0.01) {
         const { turns } = b, l = q.points, last = turns.length - 1, half = bitsOf(thick), what = paint(q.color) | KIND.stroke << 12, a = q.a * share;
-        let x = left + l[0] * unit, y = top + l[1] * unit;
+        let x = left + /** @type {number} */ (l[0]) * unit, y = top + /** @type {number} */ (l[1]) * unit;
         for (let i = 0; i < last; ++i) {
-          const x1 = left + l[2 * i + 2] * unit, y1 = top + l[2 * i + 3] * unit;
+          const x1 = left + /** @type {number} */ (l[2 * i + 2]) * unit, y1 = top + /** @type {number} */ (l[2 * i + 3]) * unit;
           // (what is not in sight is not sent)
           if (!hidden(Math.min(x, x1) - thick - 1, Math.min(y, y1) - thick - 1, Math.max(x, x1) + thick + 1, Math.max(y, y1) + thick + 1)) {
-            put(x, y, x1, y1, half, (turns[i] | turns[i + 1] << 16) >>> 0, what, a);
+            put(x, y, x1, y1, half, (/** @type {number} */ (turns[i]) | /** @type {number} */ (turns[i + 1]) << 16) >>> 0, what, a);
             ++stats.rects;
           }
           x = x1;
@@ -423,20 +434,24 @@ function webgl(canvas, g, o) {
         return;
       }
     }
-    /** @type {number[][]} */ const l = [];
+    /** @typedef {[x: number, y: number]} Spot */
+    /** @type {Spot[]} */ const l = [];
     for (let i = 0; i + 1 < q.points.length; i += 2) {
-      const x = left + q.points[i] * unit, y = top + q.points[i + 1] * unit, was = l[l.length - 1];
+      const x = left + /** @type {number} */ (q.points[i]) * unit, y = top + /** @type {number} */ (q.points[i + 1]) * unit, was = l[l.length - 1];
       if (!was || Math.hypot(x - was[0], y - was[1]) > 0.01) l.push([x, y]);
     }
     const half = bitsOf(thick), what = paint(q.color) | KIND.stroke << 12;
-    if (l.length === 1) l.push(l[0]);
+    const [first] = l;
+    if (first && l.length === 1) l.push(first);
     const turn = (/** @type {number} */ i) => {
       if (i <= 0 || i >= l.length - 1) return NONE;
-      const [a, b, c] = [l[i - 1], l[i], l[i + 1]];
+      const [a, b, c] = /** @type {[Spot, Spot, Spot]} */ ([l[i - 1], l[i], l[i + 1]]);
       return bend(Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]));
     };
-    for (let i = 0; i + 1 < l.length; ++i)
-      put(l[i][0], l[i][1], l[i + 1][0], l[i + 1][1], half, (turn(i) | turn(i + 1) << 16) >>> 0, what, q.a * share);
+    for (let i = 0; i + 1 < l.length; ++i) {
+      const a = /** @type {Spot} */ (l[i]), b = /** @type {Spot} */ (l[i + 1]);
+      put(a[0], a[1], b[0], b[1], half, (turn(i) | turn(i + 1) << 16) >>> 0, what, q.a * share);
+    }
     stats.rects += l.length - 1;
   }
   /** what cuts is on whole pixels, as the pixels that are cut are
@@ -445,9 +460,10 @@ function webgl(canvas, g, o) {
     stack.push(clip);
     if (clipped === CLIPS) flush();
     const on = (/** @type {number} */ v) => Math.round(v * dpr) / dpr;
-    const x = Math.max(on(left + qx * unit), clips[4 * clip]), y = Math.max(on(top + qy * unit), clips[4 * clip + 1]);
-    const x1 = Math.min(on(left + (qx + qw) * unit), clips[4 * clip + 2]);
-    const y1 = Math.min(on(top + (qy + qh) * unit), clips[4 * clip + 3]);
+    const x = Math.max(on(left + qx * unit), /** @type {number} */ (clips[4 * clip]));
+    const y = Math.max(on(top + qy * unit), /** @type {number} */ (clips[4 * clip + 1]));
+    const x1 = Math.min(on(left + (qx + qw) * unit), /** @type {number} */ (clips[4 * clip + 2]));
+    const y1 = Math.min(on(top + (qy + qh) * unit), /** @type {number} */ (clips[4 * clip + 3]));
     clip = clipped++;
     clips.set([x, y, Math.max(x, x1), Math.max(y, y1)], 4 * clip);
   }
@@ -484,7 +500,7 @@ function webgl(canvas, g, o) {
       // (those that still cut are the first of the new ones)
       clipped = 1;
       sent = 0;
-      stack.forEach((i, k) => { if (i) { clips.set(all4[k], 4 * clipped); stack[k] = clipped++; } });
+      stack.forEach((i, k) => { if (i) { clips.set(/** @type {Float32Array} */ (all4[k]), 4 * clipped); stack[k] = clipped++; } });
       if (clip) { clips.set(now, 4 * clipped); clip = clipped++; }
     }
     n = 0;
@@ -513,11 +529,11 @@ function webgl(canvas, g, o) {
       ++stats.calls;
     });
   }
-  /** the window, empty @param {NonNullable<typeof there>} t */
-  function clear(t) {
-    const c = colors.colorOf(ground), k = colors.number(c) * 4, [r, gr, b] = colors.table.subarray(k, k + 3);
+  /** the window, empty */
+  function clear() {
+    const k = colors.number(colors.colorOf(ground)) * 4, { table } = colors;
     g.viewport(0, 0, canvas.width, canvas.height);
-    g.clearColor(r / 255, gr / 255, b / 255, 1);
+    g.clearColor(/** @type {number} */ (table[k]) / 255, /** @type {number} */ (table[k + 1]) / 255, /** @type {number} */ (table[k + 2]) / 255, 1);
     g.clear(g.COLOR_BUFFER_BIT);
   }
   const zero = () => {
@@ -527,7 +543,7 @@ function webgl(canvas, g, o) {
   /** @param {readonly Mark[]} list @param {number} [from] @param {number} [to] */
   function marks(list, from = 0, to = list.length) {
     for (let i = from; i < to; ++i) {
-      const q = list[i];
+      const q = /** @type {Mark} */ (list[i]);
       if (q.op === 'clip') cutTo(q.x, q.y, q.w, q.h);
       else if (q.op === 'unclip') clip = stack.pop() || 0;
       else if (q.a * share < 0.004) continue;
@@ -580,7 +596,7 @@ function webgl(canvas, g, o) {
     const { frame: from, w: x, h: y } = sheet;
     g.bindFramebuffer(g.DRAW_FRAMEBUFFER, null);
     // (cleared first: on Metal, what is copied into a window nothing has drawn in yet is black again at the next mark)
-    if (there) clear(there);
+    if (there) clear();
     g.bindFramebuffer(g.READ_FRAMEBUFFER, from);
     g.blitFramebuffer(0, 0, x, y, 0, 0, x, y, g.COLOR_BUFFER_BIT, g.NEAREST);
     g.bindFramebuffer(g.READ_FRAMEBUFFER, null);
@@ -612,11 +628,11 @@ function webgl(canvas, g, o) {
     unit = share = 1;
     plains = [{ x: 0, y: 0, x1: w, y1: h, color: paint(ground), from: 0 }];
     summed = 0;
-    if (!same) { clear(there); marks(list, 0, list.length); }
+    if (!same) { clear(); marks(list, 0, list.length); }
     else {
       if (!sheet?.good || sheet.w !== canvas.width || sheet.h !== canvas.height) {
         const s = sheetOf();
-        clear(there);
+        clear();
         marks(list, 0, same);
         flush();
         // (words or pictures that are still to come are not on it)
@@ -651,7 +667,7 @@ function webgl(canvas, g, o) {
       if (!there || g.isContextLost() || !w) return;
       if (flushes !== 1 || !n) return o.woke();
       zero();
-      clear(there);
+      clear();
       const rows = colors.take();
       if (rows) {
         g.activeTexture(g.TEXTURE2);

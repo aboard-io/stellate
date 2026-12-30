@@ -9,8 +9,8 @@
 .st .pl-seg button { min-height: var(--tap); min-width: var(--tap); padding: 0 12px; white-space: nowrap }
 .st-tools { display: flex; gap: 6px }
 .st .st-tool { color: #fff6e0 }
-.st-tool { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; width: 62px; height: 60px; padding: 2px 0 3px; border: 0; border-radius: 6px; background: #453650; color: #fff6e0; font: 600 14px/1.1 inherit; font-family: inherit; cursor: pointer }
-.st-tool canvas { flex: none; width: 54px; height: 38px; image-rendering: pixelated; pointer-events: none }
+.st-tool { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; width: 60px; height: 60px; padding: 2px 0 3px; border: 0; border-radius: 6px; background: #453650; color: #fff6e0; font: 600 14px/1.1 inherit; font-family: inherit; cursor: pointer }
+.st-tool canvas { flex: none; width: 60px; height: 36px; image-rendering: pixelated; pointer-events: none }
 .st .st-tool[aria-checked=true] { background: #f7d774; color: #241a2a; box-shadow: 0 0 0 2px #fff6e0 }
 .st-tool:focus-visible, .st-cell:focus-visible, .st-pick:focus-visible { outline: 3px solid #ffffff; outline-offset: -3px; box-shadow: 0 0 0 3px #17101c; z-index: 3 }
 .st-act { width: 72px; justify-content: center; gap: 6px }
@@ -109,7 +109,7 @@
   .st-tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px }
   .st-do.own { grid-template-columns: minmax(0, 1fr) }
   .st .st-tool { width: auto; height: 60px; font-size: 12px }
-  .st-act { height: 54px } .st-do { padding-top: 6px }
+  .st-act { height: 60px } .st-do { padding-top: 6px }
   .st-words { font-size: 15px; line-height: 18px } .st-near { font-size: 14px }
   .st-say { gap: 6px } .st-face { width: 48px; height: 48px } .st-face canvas { left: -6px }
   .st-line { grid-template-columns: 1fr; gap: 3px }

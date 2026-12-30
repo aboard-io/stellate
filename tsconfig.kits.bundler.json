@@ -1,0 +1,8 @@
+{
+  // Strictest TypeScript consumer check for all 17 SDK kits under Bundler resolution (docs/TYPES.md).
+  "extends": "./tsconfig.kits.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  }
+}

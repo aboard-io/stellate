@@ -227,6 +227,13 @@ template <class Out> void Studio::tell(Out& o) const {
     else {
         const tabletop::Report& d = s.tabletop;
         field("{\"t\":", s.tabletopTrack);
+        o += ",\"attacks\":";
+        o.each(nt, [&](int t) {
+            o += '[';
+            num(s.attackCount[t]);
+            for (auto key : s.attackNote[t]) more(key);
+            o += ']';
+        });
         o += ",\"things\":"; o.each(d.things, [&](int i) {
             field("[", d.loud[i]); more(d.wind[i][0]); more(d.wind[i][1]);
             for (int k = 0; k < tabletop::MOST_TOLD; ++k) more(d.told[i][k]);

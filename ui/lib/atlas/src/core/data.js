@@ -4,7 +4,7 @@
 // What several ask for is loaded once, and what nobody asks for any more is given up. A page of an old order is dropped, and a
 // newer order moves all the pages on. No page of a browser in it. MIT
 import { FaultError as AtlasError, fault, faultOf } from '../../../command-graph/faults.js';
-import { frozen } from '../../../command-graph/json.js';
+import { frozen, list } from '../../../command-graph/json.js';
 import { wrongIn } from '../sources/pages.js';
 
 /** @typedef {import('../../../../../types/data.js').Source} Source */
@@ -13,28 +13,31 @@ import { wrongIn } from '../sources/pages.js';
 /** @typedef {import('../../../../../types/data.js').Range} Range */
 /** @typedef {import('../../../../../types/data.js').Page} Page */
 /** @typedef {import('../../../../../types/fault.js').Fault} Fault */
-/** @typedef {(r: any) => void} Tell */
+/** @typedef {import('../../../../../types/data.js').SourceChange} SourceChange */
+/** what is heard of. loaded: something has come that was asked for, or has not @typedef {SourceChange | { type: 'loaded' }} Heard */
+/** @template T @typedef {(r: import('../../../../../types/data.js').Reading<T>) => void} Tell */
 /** One who looks at a part of a list. was: what it was told last that was all there
- * @typedef {{ from: number, limit: number, tell: Tell, was: Range | null }} Looks */
+ * @typedef {{ from: number, limit: number, tell: Tell<Range>, was: Range | null }} Looks */
+/** One who looks at some things @typedef {{ ids: readonly string[], tell: Tell<readonly Thing[]>, state: string, fault: Fault | null }} Watches */
 /** The children of one thing, as far as they are here. rev: the order they are in; null before the first page has come.
  * started: whether the first page of this rev has arrived. cursor: what the next page is asked with, when it cannot go by number.
  * going: what is on its way, by its first number. old: how many pages of an old order came one after another. used: when it was last looked at
  * @typedef {{ id: string, rev: number | null, started: boolean, total: number | null, byIndex: Map<number, string>,
  *   byId: Map<string, number>, top: number, cursor: string | null, going: Map<number, AbortController>, bad: Map<number, Fault>,
- *   looks: Set<Looks>, old: number, wait: any, used: number }} List */
+ *   looks: Set<Looks>, old: number, wait: ReturnType<typeof setTimeout> | undefined, used: number }} List */
 
 /** the most that is given at a time, and asked for at a time */ const MOST = 200;
 const part = (/** @type {string} */ name) => name.replace(/[%/]/g, c => c === '%' ? '%25' : '%2F');
 
 const NONE = /** @type {readonly string[]} */ (Object.freeze([]));
-/** @param {Source} source @param {{ keep?: number, changed?: (change: any) => void, name?: string }} [o] keep: about how many
+/** @param {Source} source @param {{ keep?: number, changed?: (change: SourceChange) => void, name?: string | undefined }} [o] keep: about how many
  *  things are held that nobody looks at. changed: told what the source says has changed, after it is known here. name: what
  *  everything is called until the source has said it */
 function read(source, o = {}) {
   const keep = o.keep ?? 20000;
   /** @type {Map<string, Thing>} */ const things = new Map();
   /** @type {Map<string, List>} */ const lists = new Map();
-  /** who looks at things by id @type {Set<{ ids: readonly string[], tell: Tell, state: string, fault: Fault | null }>} */
+  /** who looks at things by id @type {Set<Watches>} */
   const looks = new Set();
   /** what is currently being fetched by get()/locate(), shared across callers @type {Map<string, AbortController>} */
   const getting = new Map();
@@ -48,8 +51,8 @@ function read(source, o = {}) {
   }, 'content');
   const joins = shared((id, signal) => source.links ? source.links(id, { signal }) : Promise.resolve([]), 'links');
   let tick = 0, shut = false;
-  /** @type {Set<(change: any) => void>} */ const hears = new Set();
-  /** @param {any} c what the source said has changed, or { type: 'loaded' }: something has come that was asked for, or has not */
+  /** @type {Set<(change: Heard) => void>} */ const hears = new Set();
+  /** @param {Heard} c */
   const heard = c => { for (const f of [...hears]) f(c); };
   const top = Object.freeze({ id: source.root, name: o.name ?? source.root, kind: '', size: 1, up: null, count: 1 });
   /** @param {string} id @returns {Thing | null} */
@@ -59,10 +62,10 @@ function read(source, o = {}) {
   /** @param {Item} q @param {string | null} up @returns {Thing} */
   function thingOf(q, up) {
     const { children, ...facts } = q, id = idOf(q, up), was = things.get(id);
-    const count = Array.isArray(children) ? children.length : children ? lists.get(id)?.total ?? q.count ?? 1 : 0;
+    const count = list(children) ? children.length : children ? lists.get(id)?.total ?? q.count ?? 1 : 0;
     const size = Number.isFinite(q.size) && /** @type {number} */ (q.size) >= 0 ? /** @type {number} */ (q.size) : 1;
     const t = frozen({ ...facts, id, name: String(q.name ?? id), kind: q.kind ?? '', size, up, count });
-    if (Array.isArray(children)) given(id, children, was);
+    if (list(children)) given(id, children, was);
     return t;
   }
   /** (the same thing has the same id, always: from the names on the way to it when it says none)
@@ -94,7 +97,7 @@ function read(source, o = {}) {
   function listOf(id) {
     let l = lists.get(id);
     if (!l) lists.set(id, l = { id, rev: null, started: false, total: null, byIndex: new Map(), byId: new Map(), top: 0,
-      cursor: null, going: new Map(), bad: new Map(), looks: new Set(), old: 0, wait: 0, used: ++tick });
+      cursor: null, going: new Map(), bad: new Map(), looks: new Set(), old: 0, wait: undefined, used: ++tick });
     return l;
   }
   /** what is missing first in a part of a list, or -1 @param {List} l @param {number} from @param {number} limit */
@@ -150,8 +153,8 @@ function read(source, o = {}) {
     } catch (e) {
       if (stop.signal.aborted || shut) return;
       l.going.delete(from);
-      l.bad.set(from, faultOf(e, found => fault('source.failed', `children("${l.id}", { from: ${from}, limit: ${limit} })`,
-        found, 'a page: { items, total, rev }', 'Look at what the source does with this id, and ask again', e)));
+      l.bad.set(from, /** @type {Fault} */ (faultOf(e, found => fault('source.failed', `children("${l.id}", { from: ${from}, limit: ${limit} })`,
+        found, 'a page: { items, total, rev }', 'Look at what the source does with this id, and ask again', e))));
     }
     // (what is loaded is told of, and then what is still missing is asked for)
     if (more) ask(l);
@@ -163,7 +166,7 @@ function read(source, o = {}) {
     if (l.rev !== null && p.rev < l.rev) {
       if (++l.old < 4) {
         clearTimeout(l.wait);
-        l.wait = setTimeout(() => { l.wait = 0; if (!shut) ask(l); }, 15 * l.old);
+        l.wait = setTimeout(() => { l.wait = undefined; if (!shut) ask(l); }, 15 * l.old);
         return false;
       }
       l.old = 0;
@@ -178,7 +181,7 @@ function read(source, o = {}) {
     }
     if (!p.items.length && from < (p.total ?? 0)) throw new AtlasError([fault('source.short', `children("${l.id}", { from: ${from} })`,
       `nothing came, and there are ${p.total}.`, 'the things from that number on', 'items: list.slice(from, from + limit)')]);
-    const ids = p.items.map(q => idOf(q, l.id)), pageSeen = new Set();
+    const ids = p.items.map(q => idOf(q, l.id)), pageSeen = /** @type {Set<string>} */ (new Set());
     ids.forEach((id, i) => {
       const at = l.byId.get(id);
       if (at !== undefined && at !== from + i || pageSeen.has(id)) throw new AtlasError([
@@ -206,7 +209,7 @@ function read(source, o = {}) {
   /** a list begins again, in another order @param {List} l @param {number | null} rev */
   function start(l, rev) {
     clearTimeout(l.wait);
-    l.wait = 0;
+    l.wait = undefined;
     for (const stop of l.going.values()) stop.abort();
     l.going.clear();
     l.bad.clear();
@@ -275,17 +278,17 @@ function read(source, o = {}) {
   }
 
   // ---- things by id
-  /** @param {any} q */
+  /** @param {Watches} q */
   function show(q) {
     if (!looks.has(q)) return;
-    const here = q.ids.flatMap((/** @type {string} */ id) => thing(id) || []);
-    const all = q.ids.every((/** @type {string} */ id) => thing(id) !== null || gone.has(id));
+    const here = q.ids.flatMap(id => thing(id) || []);
+    const all = q.ids.every(id => thing(id) !== null || gone.has(id));
     if (q.fault && !all) q.tell({ state: 'failed', value: here, fault: q.fault, retry() { q.fault = null; fetch(q); show(q); } });
     else q.tell({ state: all ? 'ready' : 'loading', value: here });
   }
   /** drops in-flight get()/locate() requests that nobody wants any more */
   function abortUnused() {
-    const wantedIds = new Set();
+    /** @type {Set<string>} */ const wantedIds = new Set();
     for (const q of looks) for (const id of q.ids) wantedIds.add(id);
     for (const [stop, batch] of [...batches]) {
       for (const id of [...batch]) if (!wantedIds.has(id)) { batch.delete(id); if (getting.get(id) === stop) getting.delete(id); }
@@ -305,14 +308,14 @@ function read(source, o = {}) {
       return;
     }
     for (let from = 0; !signal.aborted && !things.has(id); from += MOST) {
-      const r = await once(f => children(parent, { from, limit: MOST }, f), signal);
+      /** @type {Range} */ const r = await once(f => children(parent, { from, limit: MOST }, f), signal);
       if (!r.things.length || r.total !== null && from + r.things.length >= r.total) break;
     }
   }
-  /** @param {any} q */
+  /** @param {Watches} q */
   async function fetch(q) {
-    const ids = q.ids.filter((/** @type {string} */ id) => !thing(id) && !gone.has(id) && !getting.has(id));
-    if (!ids.length || shut) return;
+    const ids = q.ids.filter(id => !thing(id) && !gone.has(id) && !getting.has(id));
+    if (ids[0] === undefined || shut) return;
     const stop = new AbortController(), myEpoch = epoch, batch = new Set(ids);
     for (const id of ids) getting.set(id, stop);
     batches.set(stop, batch);
@@ -329,14 +332,14 @@ function read(source, o = {}) {
         });
         for (const id of ids) if (getting.get(id) === stop && !things.has(id)) gone.add(id);
       } else if (source.locate) {
-        await Promise.all(ids.map((/** @type {string} */ id) => byLocate(id, stop.signal)));
+        await Promise.all(ids.map(id => byLocate(id, stop.signal)));
         if (stop.signal.aborted || shut || myEpoch !== epoch) return;
         for (const id of ids) if (getting.get(id) === stop && !thing(id)) gone.add(id);
       } else throw lacks('get', ids[0]);
     } catch (e) {
       if (stop.signal.aborted || shut || myEpoch !== epoch) return;
-      failed = faultOf(e, found => fault('source.failed', `get(["${ids[0]}"…])`, found, 'a list of the things that are there',
-        'Leave out what is gone, and throw only when they cannot be had now', e));
+      failed = /** @type {Fault} */ (faultOf(e, found => fault('source.failed', `get(["${ids[0]}"…])`, found, 'a list of the things that are there',
+        'Leave out what is gone, and throw only when they cannot be had now', e)));
     } finally {
       batches.delete(stop);
       for (const id of ids) if (getting.get(id) === stop) getting.delete(id);
@@ -374,7 +377,7 @@ function read(source, o = {}) {
   function patch(items) {
     const known = items.filter(q => things.has(q.id));
     for (const { children, ...facts } of known) {
-      const was = /** @type {Thing} */ (things.get(facts.id)), next = /** @type {any} */ ({ ...was, ...facts });
+      const was = /** @type {Thing} */ (things.get(facts.id)), next = /** @type {{ -readonly [K in keyof Thing]: Thing[K] }} */ ({ ...was, ...facts });
       next.name = String(next.name ?? next.id);
       next.kind ??= '';
       if (!Number.isFinite(next.size) || next.size < 0) next.size = 1;
@@ -419,7 +422,7 @@ function read(source, o = {}) {
         /** @type {Map<string, number>} */ const nextById = new Map();
         const shift = (/** @type {number} */ idx) => {
           let lo = 0, hi = dropped.length;
-          while (lo < hi) { const mid = (lo + hi) >> 1; if (dropped[mid] < idx) lo = mid + 1; else hi = mid; }
+          while (lo < hi) { const mid = (lo + hi) >> 1; if (/** @type {number} */ (dropped[mid]) < idx) lo = mid + 1; else hi = mid; }
           return lo;
         };
         for (const [idx, id] of l.byIndex) {
@@ -452,10 +455,11 @@ function read(source, o = {}) {
     for (const q of [...looks]) { q.fault = null; fetch(q); show(q); }
   }
 
-  /** @param {string} id @param {{ from: number, limit: number }} q @param {Tell} tellIt */
+  /** @param {string} id @param {{ from: number, limit: number }} q @param {Tell<Range>} tellIt */
   function children(id, q, tellIt) {
     const from = Math.max(0, Math.floor(q.from) || 0), limit = Math.max(1, Math.min(MOST, Math.floor(q.limit) || MOST));
-    const l = listOf(id), look = { from, limit, tell: tellIt, was: null };
+    const l = listOf(id);
+    /** @type {Looks} */ const look = { from, limit, tell: tellIt, was: null };
     l.looks.add(look);
     l.used = ++tick;
     const stop = () => { if (l.looks.delete(look)) ask(l); };
@@ -464,17 +468,17 @@ function read(source, o = {}) {
   }
   return {
     source, children,
-    /** @param {string} id @param {{ from: number }} q @param {Tell} f */
+    /** @param {string} id @param {{ from: number }} q @param {Tell<import('../../../../../types/data.js').Content>} f */
     content: (id, q, f) => contents.look(`${Math.max(0, q?.from || 0)} ${id}`, f),
-    /** @param {readonly string[]} ids @param {Tell} f */
+    /** @param {readonly string[]} ids @param {Tell<readonly Thing[]>} f */
     things(ids, f) {
-      const q = { ids: [...ids], tell: f, state: '', fault: /** @type {Fault | null} */ (null) };
+      /** @type {Watches} */ const q = { ids: [...ids], tell: f, state: '', fault: null };
       looks.add(q);
       const end = () => { if (looks.delete(q)) abortUnused(); };
       try { fetch(q); show(q); } catch (e) { end(); throw e; }
       return end;
     },
-    /** @param {string} id @param {Tell} f */
+    /** @param {string} id @param {Tell<readonly import('../../../../../types/data.js').Link[]>} f */
     links: (id, f) => joins.look(id, f),
     /** a thing that is here. Everything always is, though it may have no more than its name @param {string} id */
     thing,
@@ -506,11 +510,11 @@ function read(source, o = {}) {
     async find(id, signal) {
       const l = await source.locate?.(id, { signal });
       if (!l) return null;
-      const ids = [...l.path.slice(1), id], out = [];
+      const ids = [...l.path.slice(1), id], out = /** @type {{ id: string, at: number }[]} */ ([]);
       for (const k of ids) out.push({ id: k, at: (k === id ? l : await source.locate?.(k, { signal }))?.at ?? 0 });
       return out;
     },
-    /** told of everything that comes and changes, after it is known here @param {(change: any) => void} f */
+    /** told of everything that comes and changes, after it is known here @param {(change: Heard) => void} f */
     watch(f) { hears.add(f); return () => { hears.delete(f); }; },
     /** The same as `children`, once and as a promise @param {string} id @param {{ from: number, limit: number }} q
      * @param {AbortSignal} [signal] @returns {Promise<Range>} */
@@ -519,7 +523,7 @@ function read(source, o = {}) {
     close() {
       shut = true;
       deaf?.();
-      for (const l of lists.values()) { clearTimeout(l.wait); l.wait = 0; for (const stop of l.going.values()) stop.abort(); }
+      for (const l of lists.values()) { clearTimeout(l.wait); l.wait = undefined; for (const stop of l.going.values()) stop.abort(); }
       for (const stop of batches.keys()) stop.abort();
       batches.clear();
       getting.clear();
@@ -536,7 +540,7 @@ function read(source, o = {}) {
 /** @param {string} what @param {string} id */
 const lacks = (what, id) => new AtlasError([fault('source.' + what, `${what}("${id}")`, `this source has no ${what}.`,
   `a function ${what} in the source`, `fromPages(children, { ${what}: async (${what === 'get' ? 'ids' : 'id'}, { signal }) => ... })`)]);
-/** @template T @param {(tell: (r: any) => void) => () => void} look @param {AbortSignal} [signal] @returns {Promise<T>} */
+/** @template T @param {(tell: Tell<T>) => () => void} look @param {AbortSignal} [signal] @returns {Promise<T>} */
 function once(look, signal) {
   return new Promise((done, fail) => {
     let over = false, stop = () => {};
@@ -548,7 +552,7 @@ function once(look, signal) {
       queueMicrotask(() => stop());
       f();
     };
-    const off = () => end(() => fail(signal?.reason));
+    const off = () => end(() => fail(/** @type {{ readonly reason: unknown } | undefined} */ (signal)?.reason));
     if (signal?.aborted) return off();
     signal?.addEventListener('abort', off);
     stop = look(r => {
@@ -558,18 +562,19 @@ function once(look, signal) {
   });
 }
 
+/** An answer that is kept @template T @typedef {{ value: T | null, has: boolean, fault: Fault | null, stop: AbortController | null, tells: Set<Tell<T>> }} Answer */
 /** One answer for all who ask the same. It is asked for when the first comes, and given up when the last goes; the last few
- * answers are kept @param {(key: string, signal: AbortSignal) => Promise<any>} load @param {string} what */
+ * answers are kept @template T @param {(key: string, signal: AbortSignal) => Promise<T>} load @param {string} what */
 function shared(load, what) {
   const KEPT = 30;
-  /** @type {Map<string, { value: any, has: boolean, fault: Fault | null, stop: AbortController | null, tells: Set<Tell> }>} */
+  /** @type {Map<string, Answer<T>>} */
   const all = new Map();
-  const say = (/** @type {string} */ key, /** @type {any} */ e, /** @type {Tell} */ f) => {
+  const say = (/** @type {string} */ key, /** @type {Answer<T>} */ e, /** @type {Tell<T>} */ f) => {
     if (e.fault) f({ state: 'failed', value: e.value, fault: e.fault, retry() { e.fault = null; ask(key, e); tellAll(key, e); } });
-    else f(e.has && !e.stop ? { state: 'ready', value: e.value } : { state: 'loading', value: e.value });
+    else f(e.has && !e.stop ? { state: 'ready', value: /** @type {T} */ (e.value) } : { state: 'loading', value: e.value });
   };
-  const tellAll = (/** @type {string} */ key, /** @type {any} */ e) => { for (const f of [...e.tells]) if (e.tells.has(f)) say(key, e, f); };
-  /** @param {string} key @param {any} e */
+  const tellAll = (/** @type {string} */ key, /** @type {Answer<T>} */ e) => { for (const f of [...e.tells]) if (e.tells.has(f)) say(key, e, f); };
+  /** @param {string} key @param {Answer<T>} e */
   async function ask(key, e) {
     e.stop?.abort();
     const stop = e.stop = new AbortController();
@@ -580,17 +585,17 @@ function shared(load, what) {
     } catch (err) {
       if (stop.signal.aborted) return;
       e.stop = null;
-      e.fault = faultOf(err, found => fault('source.failed', `${what}("${key}")`, found, 'an answer',
-        'throw only when it cannot be had now', err));
+      e.fault = /** @type {Fault} */ (faultOf(err, found => fault('source.failed', `${what}("${key}")`, found, 'an answer',
+        'throw only when it cannot be had now', err)));
     }
     tellAll(key, e);
   }
   return {
-    /** @param {string} key @param {Tell} f */
+    /** @param {string} key @param {Tell<T>} f */
     look(key, f) {
       let e = all.get(key);
       if (!e) all.set(key, e = { value: null, has: false, fault: null, stop: null, tells: new Set() });
-      const own = e, one = (/** @type {any} */ r) => f(r);
+      const own = e, one = /** @type {Tell<T>} */ (r => f(r));
       own.tells.add(one);
       const stop = () => {
         if (!own.tells.delete(one) || own.tells.size) return;

@@ -6,13 +6,20 @@ import * as A from '../../math.js';
 import { brood } from './gather.js';
 import { headsAt, unheld } from './heads.js';
 import { headOf, heldAt, heldDepth, roomFor } from './held.js';
-import { cut, label, padOf, stepBelow, suffix, wrap } from './label.js';
-import { PARTS, STATE, lookOf, signOf, sortOf } from './look.js';
+import { label, padOf, stepBelow, suffix, wrap } from './label.js';
+import { PARTS, STATE, kindIn, lookOf, signOf, sortOf } from './look.js';
 
 /** @typedef {import('./gather.js').Label} Label */
 /** @typedef {import('./gather.js').Bundle} Bundle */
 /** @typedef {import('./label.js').Sized} Sized */
-/** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
+/** @typedef {import('../../index.js').Rect} Rect */
+/** @typedef {import('../../index.js').Chunk} Chunk */
+/** @typedef {import('../../../../../types/data.js').Thing} Thing */
+/** a chunk that is held, with the children of each of its nodes @typedef {import('../../space.js').Held} Tree */
+/** What a source draws in place of what is in a thing. on: the color that it lies on. closed: only as long as the thing is closed.
+ * bare: it is all there is of it, from edge to edge
+ * @typedef {((at: Rect & { unit: number, ink: string, a: number, on: string, measure: (text: string, weight: number) => number,
+ *   wrap?: (text: string, width: number, height: number) => string[] }) => import('../../index.js').Op[]) & { closed?: boolean, bare?: boolean }} Face */
 /** what was drawn of a node, for a press, the arrows and the lock
  * @typedef {{ id: string, name: string, kind: string, chunk: string, i: number, x: number, y: number, w: number, h: number,
  *   depth: number, near: boolean, more: number, up: string | null, size: number, note: string, head?: number,
@@ -20,16 +27,18 @@ import { PARTS, STATE, lookOf, signOf, sortOf } from './look.js';
 /** What a frame leaves for the next: how open each thing is, the size its names had, what was gathered, and what has just
  * come out of that and how far
  * @typedef {{ open: Map<string, number>, sizes: Map<string, Sized>, packed: Set<string>, fresh: Map<string, number> }} Kept */
+/** thing: a thing that is here, when the source is one of things (page/map.js)
+ * @typedef {import('../../space.js').Space['source'] & { thing?: (id: string) => Thing | null }} Source */
 /** What is looked at, and how. See `build` in scene.js for `q`. far: how large a thing is when it opens
- * @typedef {{ space: any, type: import('./label.js').Type, far: number, win: { w: number, h: number }, top: number,
- *   dt: number, look: import('./look.js').Look, heat: Map<string, number> | undefined, was: Kept, q: any,
+ * @typedef {{ space: import('../../space.js').Space, type: import('./label.js').Type, far: number, win: { w: number, h: number }, top: number,
+ *   dt: number, look: import('./look.js').Look, heat: Map<string, number> | undefined, was: Kept, q: import('../../scene.js').Asks,
  *   icon: ((like: string) => string) | undefined }} Asked */
 /** Everything that is seen of one thing. s: its ground, that things lie in. d: its box, half a gap smaller all round.
  * a, inside: how much of it and of what is in it is seen. label: its name when closed, or false when there is no room for
  * anything. face: what the source draws in place of what is in it. title: its name, after those that are one box with it
- * @typedef {{ id: string, name: string, title: string, kind: string, c: any, i: number, s: Rect, d: Rect, depth: number,
+ * @typedef {{ id: string, name: string, title: string, kind: string, c: Chunk, i: number, s: Rect, d: Rect, depth: number,
  *   open: number, a: number, inside: number, top: number, over: string, label: Label | null | false,
- *   look: import('./look.js').Row, sign: string, head: ReturnType<typeof headOf>, held: import('./held.js').Held, face: any,
+ *   look: import('./look.js').Row, sign: string, head: ReturnType<typeof headOf>, held: import('./held.js').Held, face: Face | null,
  *   row: boolean, named: boolean, heads: import('./heads.js').HeadAt[], text: boolean, has: boolean, laid: boolean, lost: number, names: string[], chosen: boolean, chain: boolean }} Seen */
 /** @typedef {{ id: string, d: Rect, look: import('./look.js').Row, a: number, top: number, label: Label, chosen: boolean }} SeenBundle */
 /** One thing to draw. A `box` comes before what is in it and its `head` after, for a held heading lies over that
@@ -38,7 +47,7 @@ import { PARTS, STATE, lookOf, signOf, sortOf } from './look.js';
 /** One thing on the way down. s: its ground. a: how much of it is seen. top: how far down headings already reach.
  * found: it is in something found. set: how its group is set. over: the names that have folded into its own.
  * chain: those that are one box with it
- * @typedef {{ h: any, i: number, s: Rect, depth: number, a: number, up: string | null, top: number, found: boolean,
+ * @typedef {{ h: Tree, i: number, s: Rect, depth: number, a: number, up: string | null, top: number, found: boolean,
  *   set: { label: Label, gap: number } | null, over: string, chain: { id: string, name: string, head?: number }[] }} At */
 
 /** @param {import('../../math.js').View} view @param {Asked} o @returns {Walked} */
@@ -70,26 +79,26 @@ function start(view, o) {
  * @param {At} p @param {Asked} o @param {boolean} asking its chunk is wanted before all that is in sight */
 function meet(p, o, asking) {
   const { h, i, depth } = p, { q, win, space } = o, U = o.type.unit, c = h.c;
-  const id = c.ids[i], kind = c.kinds[c.kind[i]];
-  const far = o.far * o.look.moves(kind, sortOf(kind, !!(h.kids[i].length || c.more[i] & 1)), depth).opens;
+  const id = /** @type {string} */ (c.ids[i]), kind = kindIn(c, i), more = /** @type {number} */ (c.more[i]), under = /** @type {number[]} */ (h.kids[i]);
+  const far = o.far * o.look.moves(kind, sortOf(kind, !!(under.length || more & 1)), depth).opens;
   const old = q.from && q.turn != null && q.turn < 1 && q.from.get(id);
   const s = old && !p.chain.length ? A.between(old, p.s, A.smooth(q.turn || 0)) : p.s;
   if (!A.inSight(s, win) || s.w < 1) return null;
-  const split = !!(c.more[i] & 1) && i > 0;
+  const split = !!(more & 1) && i > 0;
   /** what is in it has places that are kept: it needs no height for a heading, so a long row opens too */
-  const keeps = !!(c.more[i] & 16);
-  const near = A.isNear(s, win, false, split || h.kids[i].length ? far * 0.75 : far)
+  const keeps = !!(more & 16);
+  const near = A.isNear(s, win, false, split || under.length ? far * 0.75 : far)
     && (!depth || keeps || A.head(s) >= 12.5 * U)
-    && (depth < 2 || keeps || PARTS[kind] || !signOf(o, h, i, depth) || A.extent(s) >= 2.6 * far || A.cover(s, win) > 0.6);
-  const like = c.like && c.likes ? c.likes[c.like[i]] : '', alike = !q.like || like === q.like;
+    && (depth < 2 || keeps || !!PARTS[kind] || !signOf(o, h, i, depth) || A.extent(s) >= 2.6 * far || A.cover(s, win) > 0.6);
+  const like = c.like && c.likes ? /** @type {string} */ (c.likes[/** @type {number} */ (c.like[i])]) : '', alike = !q.like || like === q.like;
   const mine = q.found ? p.found || q.found.has(id) : alike || !like;
-  const holds = !mine && !!q.under && q.under[id] > 0 && (alike || !like);
+  const holds = !mine && !!q.under && /** @type {number} */ (q.under[id]) > 0 && (alike || !like);
   if (q.calm === 'sparse' && q.under && !mine && !holds && depth > 0) return null;
   // Keep fading children on their original projection during closing.
   const closing = !asking && !q.still && (o.was.open.get(id) || 0) > 0.5;
   const got = split && (near || closing) && space.get(id, (asking ? 0 : 10) + A.cost(s, win));
   const own = got || h, at = got ? 0 : i, kids = /** @type {number[]} */ (own.kids[at]), has = kids.length > 0;
-  return { id, name: c.names[i], kind, like, s, split, near, keeps: !!own.c.keeps && at === 0 && has, closing, mine, holds, own, at, kids, has,
+  return { id, name: /** @type {string} */ (c.names[i]), kind, like, s, split, near, keeps: !!own.c.keeps && at === 0 && has, closing, mine, holds, own, at, kids, has,
     inner: has ? A.inner(own, at, s, depth, U, { h, i }) : null, found: mine && !!q.found };
 }
 
@@ -99,7 +108,7 @@ function wantIn(p, o) {
   if (!m?.inner) return;
   const next = { ...p, h: m.own, up: m.id, found: m.found };
   // (one that is the same box as what is in it only stands in its way)
-  if (m.inner.join) wantIn({ ...next, i: m.kids[0], s: m.s, chain: [...p.chain, m] }, o);
+  if (m.inner.join) wantIn({ ...next, i: /** @type {number} */ (m.kids[0]), s: m.s, chain: [...p.chain, m] }, o);
   else if (m.near) for (const k of m.kids)
     wantIn({ ...next, i: k, s: A.child(m.inner, m.own, k), depth: p.depth + 1, chain: [] }, o);
 }
@@ -110,10 +119,10 @@ function enter(p, o, rows, out) {
   const m = meet(p, o, false);
   if (!m) return;
   const { c } = p.h, { i, depth, chain } = p, { id, s, kids, has, inner } = m, { q, was, type } = o, U = type.unit;
-  const { name } = m;
+  const { name } = m, more = /** @type {number} */ (c.more[i]);
   /** @type {Shown} */
   const me = { id, name, kind: m.kind, chunk: c.id, i, ...s, depth, near: false, head: 0, parts: has || m.split,
-    like: m.like, more: c.more[i], up: p.up, size: c.size[i], note: c.notes[i] };
+    like: m.like, more, up: p.up, size: /** @type {number} */ (c.size[i]), note: /** @type {string} */ (c.notes[i]) };
   // One hit rectangle and one painted edge. Keep the logical ancestors in source order for the keyboard, breadcrumbs,
   // links and notes.
   if (inner?.join) {
@@ -121,16 +130,16 @@ function enter(p, o, rows, out) {
     out.shown.push(me);
     out.byId.set(id, me);
     out.next.open.set(id, m.near ? 1 : 0);
-    enter({ ...p, h: m.own, i: kids[0], s, up: id, found: m.found, chain: [...chain, me] }, o, rows, out);
+    enter({ ...p, h: m.own, i: /** @type {number} */ (kids[0]), s, up: id, found: m.found, chain: [...chain, me] }, o, rows, out);
     return;
   }
 
   // ---- how open it is
   const gap = p.set && !p.set.label.mark ? p.set.gap : 0;
   const d = { x: s.x + gap / 2, y: s.y + gap / 2, w: s.w - gap, h: s.h - gap };
-  const head = m.keeps || c.more[i] & 16 ? { roof: 0, bar: 0, step: 21, tiny: false }
-    : headOf(s, { depth, has, band: inner?.band || 0, gap }, U), text = !!(c.more[i] & 2);
-  const face = depth ? o.space.source.face?.(id, d, o.win, q.chosen) : null;
+  const head = m.keeps || more & 16 ? { roof: 0, bar: 0, step: 21, tiny: false }
+    : headOf(s, { depth, has, band: inner?.band || 0, gap }, U), text = !!(more & 2);
+  const face = depth ? /** @type {Face | null | undefined} */ (o.space.source.face?.(id, d, o.win, q.chosen)) ?? null : null;
   // (what is drawn on a closed thing only gives way to what is in it)
   const stands = face && !(has && face.closed);
   const inside = inner && !stands && (m.near || m.closing) && !head.tiny ? brood(type, m.own, m.at, inner, {
@@ -156,16 +165,16 @@ function enter(p, o, rows, out) {
   // ---- what there is to draw of it
   const title = [...chain.map(n => n.name), name].join(' / '), layer = q.layer && c.layers && c.layers[q.layer];
   const a = shareSeen(p.a, id, m, o);
-  const n = /** @type {Seen} */ ({ id, name, title, kind: m.kind, c, i, s, d, depth, open, a,
+  /** @type {Seen} */ const n = { id, name, title, kind: m.kind, c, i, s, d, depth, open, a,
     inside: A.underOf(open) * a, top: p.top, over: p.over, head, face, text, has, laid: !!inside, lost: inside?.lost || 0,
     chosen: id === q.chosen || chain.some(k => k.id === q.chosen), chain: chain.length > 0,
-    names: open > 0 ? [] : kids.slice(0, 24).map(k => m.own.c.names[k]),
-    sign: signOf(o, p.h, i, depth), look: lookOf(o.look, { color: c.colors[c.color[i]], kind: m.kind, holds: has || m.split, open, depth,
-      layer: layer ? layer[i] : -1, heat: o.heat && o.heat.get(id) || 0, state: stateOf(id, m, o),
-      of: field => fieldOf(c, i, field, o.space.source.thing) }),
-    row: !!(c.more[i] & 16), named: !!c.heads?.some((/** @type {any} */ q) => q.id === id && q.side === 'left' && q.at[0] >= c.rects[4 * i] - 1e-6), held: m.keeps || c.more[i] & 16 || face?.bare ? unheld(d, p.top, U)
+    names: open > 0 ? [] : kids.slice(0, 24).map(k => /** @type {string} */ (m.own.c.names[k])), label: null,
+    sign: signOf(o, p.h, i, depth), look: lookOf(o.look, { color: /** @type {string} */ (c.colors[/** @type {number} */ (c.color[i])]), kind: m.kind, holds: has || m.split, open, depth,
+      layer: layer ? /** @type {number} */ (layer[i]) : -1, heat: o.heat && o.heat.get(id) || 0, state: stateOf(id, m, o),
+      of: field => fieldOf(c, i, field, /** @type {Source} */ (o.space.source).thing) }),
+    row: !!(more & 16), named: !!c.heads?.some(q => q.id === id && q.side === 'left' && q.at[0] >= /** @type {number} */ (c.rects[4 * i]) - 1e-6), held: m.keeps || more & 16 || face?.bare ? unheld(d, p.top, U)
       : heldAt({ s, d, head, depth, plain: m.kind === 'record' }, o.win, p.top, rows, U),
-    heads: m.keeps && inner ? headsAt(m.own.c.heads || [], inner, d, o.win, p.top, U) : [] });
+    heads: m.keeps && inner ? headsAt(m.own.c.heads || [], inner, d, o.win, p.top, U) : [] };
   n.label = labelOf(n, p.set ? p.set.label : null, o);
   if (n.face?.bare && n.label) n.label = { lines: [], size: 11 * U, weight: 500, mark: true };
   out.steps.push({ do: 'box', n });
@@ -179,33 +188,36 @@ function enter(p, o, rows, out) {
     }
     const over = held.folds > 0.5 ? p.over + title + ' / ' : '';
     for (const [k, label] of inside.names) enter({ h: m.own, i: k, s: A.child(inner, m.own, k), depth: depth + 1,
-      a: n.inside * comeOut(m.own.c.ids[k], o, out), up: id, top, found: m.found,
+      a: n.inside * comeOut(/** @type {string} */ (m.own.c.ids[k]), o, out), up: id, top, found: m.found,
       set: { label, gap: inside.gap }, over, chain: [] }, o, rows, out);
   }
   out.steps.push({ do: 'head', n });
 }
 
-/** the states that rules may ask for, as bits @param {string} id @param {{ mine: boolean, found: boolean, split: boolean, has: boolean, near: any }} m
+/** the states that rules may ask for, as bits @param {string} id @param {{ mine: boolean, found: boolean, split: boolean, has: boolean, near: boolean }} m
  * @param {Asked} o */
 const stateOf = (id, { mine, found, split, has, near }, { q, heat, space }) => (id === q.chosen ? STATE.chosen : 0)
   | (id === q.pointed ? STATE.pointed : 0) | (q.changed?.has(id) ? STATE.changed : 0) | (heat?.get(id) ? STATE.live : 0)
   | (found ? STATE.lit : 0) | (mine ? 0 : STATE.pale)
-  | (space.gone?.(id) || space.failed?.(id) ? STATE.failed : split && near && !has ? STATE.loading : 0);
-/** a field of a thing by its name, for a rule: 'size', 'data.load' @param {any} c its chunk @param {number} i
- * @param {string} field @param {((id: string) => any) | undefined} thing the thing of an id, when the source has it here */
+  | (space.gone(id) || space.failed(id) ? STATE.failed : split && near && !has ? STATE.loading : 0);
+/** @param {unknown} v @param {string} k */
+const into = (v, k) => v == null ? undefined : /** @type {{ readonly [name: string]: unknown }} */ (v)[k];
+/** a field of a thing by its name, for a rule: 'size', 'data.load' @param {Chunk} c its chunk @param {number} i
+ * @param {string} field @param {Source['thing']} thing the thing of an id, when the source has it here @returns {unknown} */
 function fieldOf(c, i, field, thing) {
-  const t = thing?.(c.ids[i]), parts = field.split('.');
-  if (t) return parts.reduce((/** @type {any} */ v, k) => v?.[k], t);
+  const t = thing?.(/** @type {string} */ (c.ids[i])), parts = field.split('.');
+  if (t) return parts.reduce(into, /** @type {unknown} */ (t));
   const [first, ...rest] = parts;
-  /** @type {any} */ let from;
+  const up = /** @type {number} */ (c.up[i]);
+  /** @type {unknown} */ let from;
   if (first === 'id') from = c.ids[i];
   else if (first === 'name') from = c.names[i];
-  else if (first === 'kind') from = c.kinds[c.kind[i]];
+  else if (first === 'kind') from = kindIn(c, i);
   else if (first === 'note') from = c.notes[i];
   else if (first === 'size') from = c.size[i];
-  else if (first === 'up') from = c.up[i] >= 0 ? c.ids[c.up[i]] : null;
+  else if (first === 'up') from = up >= 0 ? c.ids[up] : null;
   else if (first === 'when') from = c.when && c.when[2 * i] != null ? [c.when[2 * i], c.when[2 * i + 1]] : undefined;
-  return rest.reduce((/** @type {any} */ v, k) => v?.[k], from);
+  return rest.reduce(into, from);
 }
 
 /** How open a thing is now. What was not seen before is there at once, when what it is in was not either
@@ -256,12 +268,12 @@ function labelOf(n, set, { type, win }) {
 }
 
 /** A box of several things that are too small @param {Bundle} b
- * @param {{ s: Rect, top: number, gap: number, found: boolean, chunk: any }} at @param {Seen} up what they are in
+ * @param {{ s: Rect, top: number, gap: number, found: boolean, chunk: Chunk }} at @param {Seen} up what they are in
  * @param {Asked} o @param {Walked} out */
 function bundleIn(b, { s, top, gap, found, chunk }, up, { q, win, heat, look }, out) {
   if (!A.inSight(s, win)) return;
   const ids = b.ks.map(k => /** @type {string} */ (chunk.ids[k]));
-  const hits = q.found ? ids.filter(z => q.found.has(z) || q.under && q.under[z] > 0).length : 0;
+  const hits = q.found ? ids.filter(z => q.found?.has(z) || q.under && /** @type {number} */ (q.under[z]) > 0).length : 0;
   if (q.calm === 'sparse' && q.under && !hits && !found) return;
   const id = up.id + ' more ' + b.ks[0];
   /** @type {Shown} */

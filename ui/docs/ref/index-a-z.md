@@ -255,6 +255,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Choosing an algorithm and operators](../sound.md#choosing-an-algorithm-and-operators), The sound of a track
 - [Choosing an effect](../effects-rack.md#choosing-an-effect), The effects rack
 - [Choosing how many notes sound at once](../memory.md#choosing-how-many-notes-sound-at-once), Memory and the budget
+- [Choosing what goes in](../delaylab.md#choosing-what-goes-in), Delaylab
+- [Choosing what goes in](../verblab.md#choosing-what-goes-in), Verblab
 - [Choosing what to change](../making-changes.md#choosing-what-to-change), Making changes
 - [Choosing where a command works](../repl.md#choosing-where-a-command-works), The command line
 - [Chord](../song-format.md#chord), The song format
@@ -573,8 +575,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## J
 
+- [Join](../song-format.md#join), The song format
 - [JOIN](ref-mangles.md#join), Mangles
 - [Joining a source to a control](../modulation.md#joining-a-source-to-a-control), Modulation
+- [Joining effects](../effects-rack.md#joining-effects), The effects rack
 - [Joints](../models.md#joints), Models of instruments
 
 ## K
@@ -652,7 +656,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Lists](../spl.md#lists), SPL, a tour
 - [Lists of notes](../spl-style.md#lists-of-notes), Script style
 - [Lists that are drawn](../spl.md#lists-that-are-drawn), SPL, a tour
-- [Live or written](../transforms.md#live-or-written), Transformation toolkit
 - [Loading a thing](../library.md#loading-a-thing), The Library
 - [Lock](../song-format.md#lock), The song format
 - [Logic](../spl-expressions.md#logic), Expressions
@@ -800,6 +803,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Night train](../night-train.md)
 - [No sound](../troubleshooting.md#no-sound), Troubleshooting
 - [Noise](ref-wavetables.md#noise), Wave cubes
+- [Non-destructive by default](../transforms.md#non-destructive-by-default), Transformation toolkit
 - [None](../spl-types.md#none), Types and values
 - [Not only waves](../cubes.md#not-only-waves), Wave cubes
 - [Notation](../score.md)
@@ -1491,6 +1495,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Two kinds of command](../commands.md#two-kinds-of-command), Commands and the console
 - [Two layers](../video.md#two-layers), Video
 - [Two lengths at once](../spl-cookbook.md#two-lengths-at-once), Recipes
+- [Two paths to one room](../effects-rack.md#two-paths-to-one-room), The effects rack
 - [Two players who move apart](../generative.md#two-players-who-move-apart), Generative music
 - [Two rates in one effect](../effects.md#two-rates-in-one-effect), The effect block
 - [Two sections](../spl-cookbook.md#two-sections), Recipes
@@ -1614,6 +1619,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [WILD](ref-operators.md#wild), Operators
 - [Wind](ref-articulations.md#wind), Articulations
 - [WIND](ref-operators.md#wind), Operators
+- [Wind measurements](../credits.md#wind-measurements), Open source
 - [Winds](ref-wavetables.md#winds), Wave cubes
 - [Winds, reeds and pipes](../models.md#winds-reeds-and-pipes), Models of instruments
 - [Word and sign commands](cmd-lesson-words.md)

@@ -15,7 +15,7 @@
   "chip",
   "six-op",
   "four-op",
-  "built", "hands", "wild", "wild-joined", "touch"
+  "built", "hands", "wild", "wild-joined", "touch", "registrations"
  ],
  "kits": [
   "init",
@@ -46,9 +46,6 @@
  ],
  "programs": [
   "programs"
- ],
- "models": [
-  "models"
  ],
  "gm": [
   "gm"

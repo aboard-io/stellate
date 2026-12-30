@@ -15,8 +15,11 @@ def held(n):
     I = dict(fit.INST[n], name=n); N = []
     for s in I['sets']: N += lab.noise_floor(notes(s, most=I.get('most', 110), secs=I.get('secs', 5.0)))
     if 'filter' in I: N = [q for q in N if I['filter'](q)]
-    for i, q in enumerate(N): q['held'] = i % 5 == 2
-    for q, m in zip(N, pickle.load(open(os.path.join(lab.LAB, 'meas_%s.pkl' % n), 'rb'))):
+    for i, q in enumerate(N):
+        if 'held' not in q: q['held'] = (q.get('split') != 'fit') if 'split' in q else (i % 5 == 2)
+    import hashlib
+    sig = hashlib.sha256(json.dumps([(q.get('src', ''), q['key'], round(q['vel'], 4), bool(q['held'])) for q in N]).encode()).hexdigest()[:12]
+    for q, m in zip(N, pickle.load(open(os.path.join(lab.LAB, 'meas_%s_%s.pkl' % (n, sig)), 'rb'))):
         c = 1200 * np.log2(m['f1'] / 440) - 100 * (m['key'] - 69); q['cents'] = float(c) if abs(c) < 90 else 0.
     H = [q for q in N if q['held']]
     return lambda p, **k: fit.score(I, H, p, tag='_ship', **k), fit.summary

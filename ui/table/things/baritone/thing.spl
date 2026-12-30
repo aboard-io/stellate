@@ -1,15 +1,21 @@
-# @title Him
-# @about A walnut wardrobe. The lower he sings, the wider the doors.
+# @title Baritone
+# @about A long brass throat sings through felt lips. Pull the mouth for level or slide across the bellows for resonance.
 thing baritone v1
   native baritone
   faces 90
-  stands 42 58 80
-  weighs 12500
-  solid box 0 0 0 28 48 13
-  solid box 1.8 0 12.5 37.6 56 47
-  solid box 20 0 32 3.2 10 8
-  solid cylinder 0 0 59 14 20
-  solid box 13 0 59 9 21 15
+  stands 82 78 183
+  weighs 24500
+  of walnut
+  solid box 0 -19 0 34 12 8
+  solid box 0 -15.2 7 11 20 62 of brass
+  solid box 0 19 0 34 12 8
+  solid box 0 15.2 7 11 20 62 of brass
+  solid box 0 0 21 46 52 88
+  solid box 0 0 109 46 52 6
+  solid box 0 26 26 12 24 86 of brass
+  solid box 0 -26 26 12 24 86 of brass
+  solid box -5 0 78 20 36 78 of brass
+  solid box 6 0 132 46 52 46 of brass
   price 0.5
   wears
   knob LEVEL = 50

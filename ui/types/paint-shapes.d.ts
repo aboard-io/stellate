@@ -2,7 +2,7 @@
 // A.paint.shapes (and module.exports in node), beside ui/types/paint.d.ts.
 
 /** what a path is drawn with: the brush, the draw mode, the colour (a tool's PaintCtx is one) */
-interface PaintInk { brush: RasterBrush; mode: RasterMode; fg: number; opt?: Record<string, any> }
+interface PaintInk { brush: RasterBrush; mode: RasterMode; fg: number; opt: Record<string, number> }
 /** the area of one colour a press is on: its pixels' places in the frame, the box round them */
 interface PaintArea { at: Int32Array; x0: number; y0: number; x1: number; y1: number }
 /** A.paint.shapes: the shape tools' geometry, integers only. A path is a flat list x0, y0, x1, y1, ... of pixels */

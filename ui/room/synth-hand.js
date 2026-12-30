@@ -52,7 +52,7 @@ function make(o) {
   const under = (xy,touch) => panelAt(o.table(),stand,room,xy,touch);
   /** is something else before it, a microphone or another instrument? */
   const hidden = (xy, slot, d) => { const got = room.pick(xy[0], xy[1], 3); if (!got || got.id === 'g' + slot) return false; if (got.id[0] === 'm') return true; if (got.id[0] !== 'g') return false; const k = +got.id.slice(1), e = stand.eye(k); return !!e && Math.hypot(...e) < d && stand.sees(k, xy[0], xy[1]); };
-  const say = (xy,p,v) => o.says(xy,p.label+' '+shown(p,v));
+  const say = (xy,p,v) => o.says(xy, p.wing && p.perform ? p.label : p.label+' '+shown(p,v));
   const strike = (g, n, how) => { const t = trackOf(g.slot); if (t == null) return; quiet(g); const live = !!M.transport?.rec; if (M.start) M.start(); M[live ? 'liveNoteOn' : 'noteOn'](t, n, how); g.note = { t, n, live }; Y.finger(g.slot, n, true); };
   const quiet = g => { const n = g.note; if (n) M[n.live ? 'liveNoteOff' : 'noteOff'](n.t, n.n); if (n) Y.finger(g.slot, n.n, false); g.note = null; };
   const hard = q => Math.round(clamp(48 + 74 * q.deep, 30, 122));
@@ -62,6 +62,7 @@ function make(o) {
     if (p.command && p.step && v !== p.def) v = +(Math.round(v / p.step) * p.step).toFixed(5);
     else if (p.names || p.step && p.step >= 1) v = Math.round(v);
     if (p.choices) v = p.choices.reduce((a,b) => Math.abs(b-v) < Math.abs(a-v) ? b : a);
+    if (p.wing && p.perform) { p.perform(run,g.id,g.event); return; }
     if (v === g.value || p.action && g.value && !p.after) return;
     if (p.reason) { o.say?.(p.reason); return; }
     if (p.perform) { p.perform(run,g.id); return; }
@@ -109,14 +110,22 @@ function make(o) {
     return cmd;
   }
   return {
-    adjust(p,delta,xy) {
+    /** @param {TableVec2} xy */
+    hitAt: (xy, touch = false) => under(xy, touch),
+    /**
+     * @param {{ kind?: string, min: number, max: number, def: number, step?: number, choices?: number[], args?: { slot?: number } }} p
+     * @param {number} delta
+     * @param {TableVec2} xy
+     * @param {string} [mergeId]
+     */
+    adjust(p,delta,xy,mergeId) {
       const value = reading(p), tap = p.kind === 'switch';
-      const g = { p,tap,value,slot:p.args?.slot,id:'key'+(++count) };
+      const g = { p,tap,value,slot:p.args?.slot,id:mergeId || ('key'+(++count)) };
       let next = value ? p.min : p.max;
       if (!tap) {
         const step = p.step || 1;
         next = !delta ? p.def : delta === 100 ? p.max : delta === -100 ? p.min :
-          p.choices ? p.choices[clamp(p.choices.indexOf(value)+Math.sign(delta),0,p.choices.length-1)] :
+          p.choices ? (p.choices[clamp(p.choices.indexOf(value)+Math.sign(delta),0,p.choices.length-1)] ?? value) :
           value + (Math.abs(delta) === 1 ? step*delta : Math.sign(delta)*Math.max(step,(p.max-p.min)*Math.abs(delta)/100));
       }
       put(g,next);
@@ -138,8 +147,24 @@ function make(o) {
       return true;
     },
     begin(ev, xy, others) {
-      if (ev.button || ev.altKey || others) return false; const touch = ev.pointerType === 'touch', hit = under(xy, touch); if (!hit || hit.q.zoom || hidden(xy, hit.t.slot, hit.distance)) return false;
+      const right = ev.button===2 || ev.ctrlKey;
+      if (ev.button && !right || ev.altKey || others) return false;
+      const touch = ev.pointerType === 'touch', hit = under(xy, touch);
+      if (!hit || hidden(xy,hit.t.slot,hit.distance)) return false;
+      if (right) {
+        if (!hit.q.wing) return false;
+        ev.preventDefault();
+        hit.q.wing.menu(run,ev,hit.q.module.x);
+        return true;
+      }
+      if (hit.q.zoom && !hit.q.wing) return false;
       const { t, q } = hit, g = { slot: t.slot, q, from: xy, at: xy, id: 'sy' + (++count) + Math.round(performance.now()) };
+      if (q.wing && !q.part) {
+        g.when = performance.now();
+        hands.set(ev.pointerId,g);
+        ev.preventDefault();
+        return true;
+      }
       if (q.key) { strike(g, q.key.note, hard(q)); o.says(xy, q.key.name); }
       else {
         g.p = q.part && !q.part.flat ? q.p : null;
@@ -170,6 +195,14 @@ function make(o) {
     },
     move(ev, xy) {
       const g = hands.get(ev.pointerId); if (!g) return false; g.at = xy; if (far(xy, g.from) > 4) g.moved = true;
+      if (g.q.wing) {
+        if (!g.p) return true;
+        if (g.p.tile && g.moved) {
+          const target=under(xy,false)?.q.p?.tile;
+          if (target) o.says(xy,g.p.label+' → '+(target.cell+1));
+          return true;
+        }
+      }
       if (g.q.key) { const h = under(xy, false), k = h && h.t.slot === g.slot && h.q.key; if (k && k.note !== g.note?.n) { strike(g, k.note, hard(h.q)); o.says(xy, k.name); } else if (!k) quiet(g); return true; }
       if (g.press) { const at = Y.place(g.slot, stand.line(g.slot, xy[0], xy[1])); if (at && g.off) g.press.move(at[0] + g.off[0], at[1] + g.off[1]); if (g.moved && g.press.says()) o.says(xy, g.press.name + ' ' + g.press.says()); return true; }
       if (g.p?.cell && g.moved) {
@@ -209,6 +242,23 @@ function make(o) {
     },
     end(ev) {
       const g = hands.get(ev.pointerId); if (!g) return false; hands.delete(ev.pointerId); const up = ev.type === 'pointerup'; quiet(g);
+      const wing=g.q.wing, dx=g.at[0]-g.from[0];
+      if (wing && up && g.moved && g.p?.tile?.slot>=0) {
+        const target=under(g.at,false);
+        const cell=target?.q.p?.tile?.cell;
+        if (target?.t.slot===g.slot && cell!=null && cell!==g.p.tile.cell)
+          run('grid.move',{...wing.at,slot:g.p.tile.slot,cell},g.id);
+      } else if (wing && up && g.moved && Math.abs(dx)>36 &&
+          (!g.p || (g.tap && !g.p.tile))) wing.swipe(run,g.q.module.x,dx<0?1:-1);
+      if (wing && !g.p) {
+        if (up && !g.moved) {
+          const x=g.q.module.x;
+          if (performance.now()-g.when>420) wing.menu(run,ev,x);
+          else run('room.lock',{slot:g.slot,on:true,pan:x});
+        }
+        return true;
+      }
+      g.event=ev;
       if (g.p?.round) { g.p.down = false; g.value = reading(g.p); }
       if (g.press) { if (up) g.press.end(); else g.press.cancel(); }
       else if (up && g.p?.rowKey && !g.moved && performance.now()-g.when>420)
@@ -220,7 +270,7 @@ function make(o) {
       else if (g.tap && up && !g.moved) {
         const D = root.S88Doc, mark = D.mark(), on = g.value <= (g.p.min + g.p.max) / 2;
         put(g, on ? g.p.max : g.p.min);
-        if (!g.p.command && L.mono(g.slot, g.p)) {
+        if (!g.p.command && !g.p.perform && L.mono(g.slot, g.p)) {
           C.exec('track.mode', { v:on ? 1 : 0 }, { at:{ track:trackOf(g.slot) }, label:g.p.label });
           D.gather(mark, g.p.label);
         }

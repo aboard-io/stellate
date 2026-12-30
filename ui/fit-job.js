@@ -14,6 +14,7 @@ const PART = { H: 0, T: 1, A: 2, N: 3, B: 4, C: 5, L: 6, D: 7, total: 8, dCents:
 const TILT = 11, PEAK = 10; // (ui/model.js FILTERS)
 const DRUMS = new Set([45]); // Struck.cpp tuned drum (TOM); only models passing strict parity and recovery are offered
 // Every setting that is part of the instrument and not of one performance: [setting, least, most, for these models]
+/** @type {Record<string, [string, number, number, ((wave: number) => boolean)?][]>} */
 const SETTINGS = {
   WIND: [['pos', 62, 126], ['posY', 8, 118], ['damp', 8, 92], ['posZ', 0, 110, w => w < 10 || w === 17], ['cons', 0, 100], ['breath', 0, 90]],
   BRASS: [
@@ -34,6 +35,7 @@ const SETTINGS = {
 };
 // The browser fitter has a smaller repertoire than the playback engine.
 // Check this list against wasm/build_fit.sh and tools/fit/fit_absent.cpp.
+/** @type {Record<string, (wave: number) => boolean>} */
 const FITTED = { WIND: w => w < 16 || w === 17 || w === 19 || w === 20, BRASS: w => w < 6, GUITAR: w => w < 14, STRUCK: w => w < 18, PIANO: w => w === 0,
   PHYS: w => w === 3 || w >= 9 && w <= 15 || w >= 32 && w <= 34 || DRUMS.has(w) };
 const BARS = new Set([6, 7, 8, 9, 10, 11, 12, 13, 14, 15]); // STRUCK's, whose partials are not harmonics
@@ -207,7 +209,7 @@ function lines(notes, held, op = null) {
 }
 /** Where a search may go: [setting, least, most, start], the start always inside. */
 function dims(op) {
-  const out = SETTINGS[op.type].filter(d => !d[3] || d[3](op.wave)).map(([k, lo, hi]) => ({ param: 'op.' + k, lo, hi, x0: op[k] ?? (/^pos/.test(k) ? 64 : k === 'fine' || k === 'vel' ? 0 : 50) }));
+  const out = (SETTINGS[op.type] || []).filter(d => !d[3] || d[3](op.wave)).map(([k, lo, hi]) => ({ param: 'op.' + k, lo, hi, x0: op[k] ?? (/^pos/.test(k) ? 64 : k === 'fine' || k === 'vel' ? 0 : 50) }));
   if (op.type === 'BRASS' && op.wave === 5) out.push({ param: 'env.a', lo: 8, hi: 160, x0: Math.max(8, op.env?.a || 34), log: 1 });
   if (op.type === 'PHYS' && !isDrum(op)) out.push({ param: 'env.a', lo: 1, hi: 260, x0: Math.max(1, op.env?.a || 1), log: 1 });
   if (op.type === 'PHYS' && op.wave === 3) out.push({ param: 'env.d', lo: 300, hi: 9000, x0: op.env?.d || 3000, log: 1 });
@@ -220,6 +222,7 @@ function dims(op) {
   for (const d of out) d.x0 = Math.min(d.hi, Math.max(d.lo, d.x0));
   return out;
 }
+/** @param {number[]} held @param {{evals?: number, seed?: number, stale?: number, pull?: number}} options */
 function job(model, notes, held = [], { evals = 3000, seed = 1, stale, pull } = {}) {
   const w = weights(model.op), drum = isDrum(model.op);
   const cornett = model.op.type === 'BRASS' && model.op.wave === 5, shehnai = model.op.type === 'WIND' && model.op.wave === 17;
@@ -235,7 +238,7 @@ function choices(guessed, models) {
   return guessed.map(q => ({ model: models.find(m => m.name === q.name), p: q.p })).filter(q => q.model).slice(0, 4);
 }
 /** so likely that the page says which it is, and does not ask */
-const SURE = 0.7;
+const SURE = 0.8;
 /** The library's preset with what was found in it: an ordinary patch of one voice. */
 function preset(model, values, { name = model.name, from = '' } = {}) {
   const patch = JSON.parse(JSON.stringify(model.patch)), op = patch.ops.find(o => o.type === model.op.type), tone = {};

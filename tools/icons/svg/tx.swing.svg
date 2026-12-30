@@ -1,6 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:swing</title>
-<line x1="4" y1="19" x2="20" y2="19" stroke-width="1" opacity="0.35"/>
-  <circle cx="9" cy="12" r="1.6" fill="currentColor" stroke="none" opacity="0.35"/><circle cx="17" cy="12" r="1.6" fill="currentColor" stroke="none" opacity="0.35"/>
-  <circle cx="5" cy="12" r="1.9" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/><circle cx="11" cy="12" r="1.9" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/><circle cx="14" cy="12" r="1.9" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/><circle cx="19.5" cy="12" r="1.9" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/>
-  <path d="M9 8h3M11 6.5l1.5 1.5-1.5 1.5" stroke-width="1.25"/>
+  <line x1="5" y1="5" x2="5" y2="19"/><line x1="14" y1="5" x2="14" y2="19"/><line x1="19" y1="5" x2="19" y2="19"/><polyline points="8,10 11,12 8,14"/>
 </svg>

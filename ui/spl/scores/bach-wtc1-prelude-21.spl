@@ -173,7 +173,19 @@ right_hand.patterns = [
     [123, "A4", 0.5, 54], [123, "C5", 0.5, 54, {o: 50}], [124, "F#5", 0.5, 54], [124, "F5", 0.5, 56, {o: 50}],
     [125, "D#5", 0.5, 57], [125, "C#5", 0.5, 59, {o: 50}], [126, "C5", 0.5, 60], [126, "A#4", 0.5, 62, {o: 50}],
     [127, "A4", 0.5, 64], [127, "G4", 0.5, 65, {o: 50}],
-  ]},
+  ],
+   lanes: [
+     {
+       dst: "LEVEL", on: 1, play: "LOOP",
+       vals: [
+         89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89,
+         89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 72, 72, 72, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89,
+         89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 63, 63, 63, 72, 72, 72, 80, 89, 89, 89, 89,
+         89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 81,
+         81, 81, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89,
+       ],
+     },
+   ]},
   {name: "17-21", "len": 96, notes: [
     [0, "A4", 0.5, 67], [0, "F4", 0.5, 68, {o: 50}], [1, "A4", 0.5, 70], [1, "C5", 0.5, 71, {o: 50}],
     [2, "D#5", 0.5, 73], [2, "F#5", 0.5, 75, {o: 50}], [3, "A5", 0.5, 76], [3, "C6", 0.5, 78, {o: 50}],
@@ -200,9 +212,7 @@ right_hand.patterns = [
 ]
 
 # ---- 2 LEFT HAND
-let left_hand = {
-  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
-}
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
 left_hand.patterns = [
   {name: "1-8", "len": 128, notes: [
     [0, "A#3", 1.2, 50], [2, "A3", 1.2, 50], [4, "A#3", 1.2, 50], [6, "F3", 1.2, 50], [8, "G3", 1.2, 50],
@@ -293,14 +303,9 @@ left_hand.patterns = [
 # RIGHT HAND
 right_hand.patch = {
   name: "Harpsichord, model", "filter": 0, gain: 8.37, slop: 0, player: 50, handling: 20,
-  ops: [
-    {
-      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
-      damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "harpsichord", controls: {
+    quill: 64, pluck: 64, stiffness: 64, ring: 50, octave: 0, knock: 50, touch: 50, tune: 0,
+  }},
 }
 
 data.tracks = [right_hand, left_hand]

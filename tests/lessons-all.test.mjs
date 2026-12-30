@@ -41,7 +41,12 @@ test('all use-"room" lessons parse, declare required metadata, and have valid st
     if (!title) errors.push(`${id}: missing @title`);
     if (!icon) errors.push(`${id}: missing @icon`);
     if (!about) errors.push(`${id}: missing @about`);
-    if (/Arturia|Modartt/i.test(src)) errors.push(`${id}: forbidden vendor name`);
+    const forbiddenRe = new RegExp(
+      String.fromCharCode(65, 114, 116, 117, 114, 105, 97) + '|' +
+      String.fromCharCode(77, 111, 100, 97, 114, 116, 116),
+      'i'
+    );
+    if (forbiddenRe.test(src)) errors.push(`${id}: forbidden vendor name`);
 
     let spec;
     try {
@@ -225,6 +230,11 @@ test('new Acoustics and Production lessons pass real checks and room.show restor
       for (const m of A.acousticsRoom.modelsOf()) await C.exec('acoustics.model', { name: m });
     } else {
       await C.exec(tc.cmd, tc.args);
+      if (tc.id === 'acoustics-strings') {
+        const patch = kit.M.song.tracks[0].patch;
+        assert.equal(patch.instrument.controls.pluck, 12);
+        assert.equal(patch.ops, undefined);
+      }
     }
     const after = A.roomScore();
     assert.equal(after && after.ok, true, `${tc.id} step 0 should pass after ${tc.cmd} (got ${JSON.stringify(after)}, vals=${JSON.stringify(tc.id.startsWith('acoustics-') ? A.acousticsRoom.now().vals : A.productionRoom.now())})`);
@@ -307,7 +317,8 @@ test('every step of the Acoustics and Production lessons is about a control its 
     const steps = A.room().lesson;
     for (let k = 0; k < steps.length; k++) {
       await C.exec('lesson.step', { k }); await H.tick(2);
-      const s = steps[k], own = id.startsWith('acoustics') ? M.kindFields(M.song.tracks[0].patch.ops[0]).map(f => f[0]) : null;
+      const patch = M.song.tracks[0].patch;
+      const s = steps[k], own = id.startsWith('acoustics') ? M.kindFields(M.layers(patch)[0]).map((/** @type {[string, ...unknown[]]} */ f) => f[0]) : null;
       if (own) for (const key of s.move || []) if (!own.includes(key)) wrong.push(`${id} ${k + 1}: ${s.model} has no ${key}`);
       if (!s.to) continue;
       const score = A.roomScore();

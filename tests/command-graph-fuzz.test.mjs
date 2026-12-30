@@ -136,6 +136,7 @@ const startMs = Date.now();
 
 // 1. Fuzz EVERY REPL command in CMD_SPECS (valid & edge-case inputs) across 3 seeds (~750 steps)
 const REPL_SAMPLES = {
+  'lines': () => pick(['lines', 'lines acid', 'lines nosuch'], curRng),
   '=': () => pick(['= c4 e g c5', '= c4~ d4 e4 | f4 g4 a4 b4', '= [c4 e4 g4] [f4 a4 c5]', '= ~', '= invalid???'], curRng),
   'clips': () => pick(['clips', 'clips list', 'clips open 1', 'clips open 99'], curRng),
   'clip': () => pick(['clip 1 gain -3', 'clip 1 semi 5', 'clip 2 rev', 'clip 1 mode tones', 'clip 1 loops 2', 'clip 1 tempo find', 'clip 9 delete', 'clip'], curRng),

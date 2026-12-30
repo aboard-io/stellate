@@ -12,8 +12,6 @@ if (parentPort) {
     try {
       if (op === 'summary') {
         parentPort.postMessage({ id, ok: true, data: store.summary() });
-      } else if (op === 'composers') {
-        parentPort.postMessage({ id, ok: true, data: store.composers(args) });
       } else if (op === 'find') {
         parentPort.postMessage({ id, ok: true, data: store.find(args) });
       } else if (op === 'spl') {

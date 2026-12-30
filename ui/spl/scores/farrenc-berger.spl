@@ -1,15 +1,15 @@
-# Le berger fidele
+# The Faithful Shepherd (Le berger fidele)
 # Louise Farrenc (1804-1875), 1828
 # Score: https://github.com/OpenScore/Lieder/tree/main/scores/Farrenc%2C_Louise/_/Le_berger_fid%C3%A8le
 # Licence: CC0 1.0 (OpenScore). Encoded by OpenScore contributors.
 #
-# LE BERGER FIDELE: 104 BPM, A MAJOR, 2 tracks, 37 bars
+# THE FAITHFUL SHEPHERD: 104 BPM, A MAJOR, 2 tracks, 37 bars
 # A shepherd song with guitar, in the rocking six of a pastorale.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "LE BERGER FIDELE", bpm: 104, key: 9, scale: "MAJOR", id: "score-farrenc-berger",
+  name: "THE FAITHFUL SHEPHERD", bpm: 104, key: 9, scale: "MAJOR", id: "score-farrenc-berger",
   mix: {glue: 30, tape: 20}, meter: {"num": 6, den: 8},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

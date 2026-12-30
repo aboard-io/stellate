@@ -127,7 +127,6 @@ const slicesNow = () => { const s = M.samples[shownZone()]; return s && Array.is
 // what an operator stores for the chopped zone: an instrument's one recording by its name, a zone of several by its number
 const zoneValue = (/** @type {SampleGroup} */ g, /** @type {number} */ si) => g.idx.length > 1 ? si : D.sampleValue(g);
 C.defs('sample', [
-  { id: 'sample.resample', args: {}, label: 'RESAMPLE', short: 'RESAMPLE', icon: 'rec', tip: 'Record two bars of the master into a new sample, from the next bar', gen: () => ({}), run: () => { if (M.startResample) { M.startResample(-1, 2); Host.say('Resampling two bars from the next bar'); } else Host.say('Resampling is not available here'); } },
   { id: 'sample.audition', args: { group: 'str' }, label: 'LISTEN', icon: 'speaker', when: (c, a) => !!groupNamed(a.group), tip: (c, a) => { const g = groupNamed(a.group); return g ? 'Listen to ' + g.group : ''; },
     gen: pickGroup, run: (c, a) => { U.sample.sel = a.group; audition(/** @type {SampleGroup} */ (groupNamed(a.group))); } },
   { id: 'sample.use', args: { group: 'str?', t: 'int?', pad: 'int?', op: 'int?' }, label: 'USE', short: 'USE', icon: 'link', when: (c, a) => !!groupNamed(a.group || U.sample.sel) && !!place(a).tr && place(a).tr.mode !== 4, tip: (c, a) => 'Put ' + (a.group || U.sample.sel || 'it') + ' on ' + placeName(a), gen: pickGroup, run: (c, a) => use(groupNamed(a.group || U.sample.sel), a) },
@@ -151,7 +150,20 @@ C.defs('sample', [
       return [O.set(base, Object.assign(A.clone(op), { type: 'SAMPLE', sample: zoneValue(g, si), slices: sl.slice(0, 33), slice: -2, keytrack: 0, rrMode: 0, root: 60, start: 0, rev: 0 }))];
     } },
   { id: 'sample.toKit', args: {}, label: 'TO PADS', short: 'TO PADS', icon: 'mDRUMS', when: () => !!slicesNow(), needs: () => ['sample.chop', { how: '8 PARTS' }], tip: "Make the slices this track's kit, a slice a pad", gen: () => ({}),
-    run: c => { if (!M.slicesToKit) return Host.say('Not available here'); const si = shownZone(); return Promise.resolve(M.slicesToKit(c.t, si)).then(ok => { if (ok) Host.say('The slices are now the kit of ' + A.tr().name); return null; }); } },
+    writes:['tracks.*.mode','tracks.*.kit','tracks.*.patterns'],
+    whyNot:'Chop the sample first',
+    run:c=>{
+      const si=shownZone(), slices=slicesNow();
+      if(!slices) return [];
+      const count=Math.min(16,slices.length), name=M.samples[si].name;
+      const kit=Array.from({length:Math.max(8,count)},(_,i)=>M.patch({name:name.slice(0,12)+' '+(i+1),filter:0,
+        ops:[M.op({type:'SAMPLE',sample:si,slices:slices.slice(0,33),slice:i%count,keytrack:0,rrMode:0,
+          env:{a:0,d:4000,s:100,r:60}})]}));
+      const step=Math.max(1,Math.floor(16/count));
+      const notes=Array.from({length:count},(_,n)=>M.note({s:n*step,n,l:step,v:110}));
+      return [O.set(['tracks',c.t,'mode'],3),O.set(['tracks',c.t,'kit'],kit),
+        O.set(['tracks',c.t,'patterns',c.p],{...c.pat,len:16,notes})];
+    } },
   { id: 'tape.grab', args: { back: 'num', len: 'num' }, label: 'KEEP A PIECE OF THE TAPE', icon: 'rec', tip: 'The last 30 seconds of the mix. Drag across to keep a piece as a sample', when: (c, a) => a.len > 0.05 && a.back > 0, gen: (c, r) => ({ back: 2 + rnd(r, 20), len: 1 + rnd(r, 2) }),
     run: (c, a) => Promise.resolve(M.grabTape ? M.grabTape(a.back, a.len) : -1).then(i => { if (i >= 0 && M.samples[i]) { U.sample.cat = 'USER'; U.sample.sel = M.samples[i].name; Host.say('Kept ' + a.len.toFixed(1) + ' s as ' + M.samples[i].name); } return null; }) },
 ]);

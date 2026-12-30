@@ -1,4 +1,5 @@
 // Shared CSS and SVG color parser: converts hex, rgb, hsl, and named colors to #rrggbb. MIT
+import { before } from './util.mjs';
 
 /** @type {Record<string, string>} */
 const NAMED = {
@@ -42,6 +43,8 @@ const NAMED = {
   turquoise: '#40e0d0', violet: '#ee82ee', wheat: '#f5deb3', white: '#ffffff',
   whitesmoke: '#f5f5f5', yellow: '#ffff00', yellowgreen: '#9acd32'
 };
+
+/** @import { Match } from './util.mjs' */
 
 /** Format one byte as two lowercase hex digits.
  * @param {number} n
@@ -120,30 +123,31 @@ export function toHexColor(raw) {
     if (/^[0-9a-f]{6}$/.test(hex)) return '#' + hex;
     if (/^[0-9a-f]{8}$/.test(hex)) return '#' + hex.slice(0, 6);
     if (/^[0-9a-f]{3}$/.test(hex) || /^[0-9a-f]{4}$/.test(hex)) {
-      return '#' + hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+      return '#' + hex.slice(0, 3).replace(/./g, '$&$&');
     }
     return null;
   }
-  if (Object.prototype.hasOwnProperty.call(NAMED, s)) return NAMED[s];
-  const rgb = /^rgba?\(\s*([^)]+)\s*\)$/.exec(s);
+  const known = Object.hasOwn(NAMED, s) && NAMED[s];
+  if (known) return known;
+  const rgb = /** @type {Match<1> | null} */ (/^rgba?\(\s*([^)]+)\s*\)$/.exec(s));
   if (rgb) {
-    const body = rgb[1].split('/')[0].trim();
-    const parts = body.includes(',') ? body.split(',') : body.split(/\s+/);
-    if (parts.length < 3) return null;
-    const r = parseRgbChan(parts[0].trim());
-    const g = parseRgbChan(parts[1].trim());
-    const b = parseRgbChan(parts[2].trim());
+    const body = before(rgb[1], '/').trim();
+    const [rRaw, gRaw, bRaw] = body.includes(',') ? body.split(',') : body.split(/\s+/);
+    if (rRaw === undefined || gRaw === undefined || bRaw === undefined) return null;
+    const r = parseRgbChan(rRaw.trim());
+    const g = parseRgbChan(gRaw.trim());
+    const b = parseRgbChan(bRaw.trim());
     if (r === null || g === null || b === null) return null;
     return rgbToHex(r, g, b);
   }
-  const hsl = /^hsla?\(\s*([^)]+)\s*\)$/.exec(s);
+  const hsl = /** @type {Match<1> | null} */ (/^hsla?\(\s*([^)]+)\s*\)$/.exec(s));
   if (hsl) {
-    const body = hsl[1].split('/')[0].trim();
-    const parts = body.includes(',') ? body.split(',') : body.split(/\s+/);
-    if (parts.length < 3) return null;
-    const hRaw = parts[0].trim().replace(/deg$/, '');
-    const sRaw = parts[1].trim();
-    const lRaw = parts[2].trim();
+    const body = before(hsl[1], '/').trim();
+    const [hPart, sPart, lPart] = body.includes(',') ? body.split(',') : body.split(/\s+/);
+    if (hPart === undefined || sPart === undefined || lPart === undefined) return null;
+    const hRaw = hPart.trim().replace(/deg$/, '');
+    const sRaw = sPart.trim();
+    const lRaw = lPart.trim();
     if (!sRaw.endsWith('%') || !lRaw.endsWith('%')) return null;
     const h = Number(hRaw);
     const sat = Number(sRaw.slice(0, -1));
@@ -161,6 +165,7 @@ export function findColorsInValue(val) {
   /** @type {string[]} */
   const out = [];
   const rx = /#[0-9a-fA-F]{3,8}\b|rgba?\([^()]{1,60}\)|hsla?\([^()]{1,60}\)/g;
+  /** @type {RegExpExecArray | null} */
   let m;
   while ((m = rx.exec(val)) !== null) {
     const hex = toHexColor(m[0]);

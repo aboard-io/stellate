@@ -152,7 +152,7 @@ Bandoneon, brass section and bagpipe retain their second voice.
 Rock organ and the two amplified guitars keep their signal graphs.
 The recording fitter requires a supported single sound source.
 
-- **Neural-DDSP and hybrids.** [Universal GM](../ui/spl/instruments/universal-gm.spl), [Neural reed synth](../ui/spl/instruments/hybrids/neural-reed-synth.spl) and [Glass choir pluck](../ui/spl/instruments/hybrids/glass-choir-pluck.spl) remain separate instruments. Their ports are pending outside the 128 selected GM presets.
+- **Neural-DDSP and hybrids.** [Neural 9 Morph](../ui/spl/instruments/neural-morph.spl), [Neural reed synth](../ui/spl/instruments/hybrids/neural-reed-synth.spl) and [Neural Glass Choir Pluck](../ui/spl/instruments/hybrids/glass-choir-pluck.spl) remain separate instruments. Their ports are pending outside the 128 selected GM presets.
 - **Granular synthesis remains available.** Grain piano, Grain choir and Bell dust use the `SPECTRA` grain mode. Preserve the source material and grain controls when these sounds move. Beat Lab and Delay Lab also have granular effects. An insert preset is separate from a generator port.
 
 ## Verify a change

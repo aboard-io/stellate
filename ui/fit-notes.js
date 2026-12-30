@@ -6,6 +6,7 @@
 //   S88FitNotes.held(notes)          which of the usable ones to keep back, to judge by
 (function (root) {
 'use strict';
+/** @param {number} n */
 const pow2 = n => { let p = 1; while (p < n) p <<= 1; return p; };
 const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
 const maxOf = (a, base = -Infinity) => { let m = base; for (let i = 0; i < a.length; ++i) if (a[i] > m) m = a[i]; return m; };
@@ -39,6 +40,7 @@ function fft(re, im) {
  * less 40 dB ends it), at least minS long, gaps shorter than 60 ms joined. The room's floor (the quietest 10 %) sets
  * a lower bound: nothing within 12 dB of it is a note.
  */
+/** @param {Float32Array} x @param {number} sr */
 function segmentNotes(x, sr, { range = 45, minS = 0.25 } = {}) {
   const hop = Math.max(1, Math.round(sr * 0.01)), dt = hop / sr, lv = [];
   for (let i = 0; i + hop <= x.length; i += hop) { let s = 0; for (let j = 0; j < hop; ++j) s += x[i + j] * x[i + j]; lv.push(10 * Math.log10(s / hop + 1e-20)); }
@@ -68,6 +70,7 @@ function segmentNotes(x, sr, { range = 45, minS = 0.25 } = {}) {
 
 // ---- pitch: YIN (de Cheveigne and Kawahara 2002), its difference function by FFT
 /** f0 of x[at .. at + 2W) by YIN: { f0, ap } (ap the aperiodicity, 0 a pure tone, near 1 noise), f0 0 when none. */
+/** @param {Float32Array | Float64Array} x @param {number} at @param {number} W @param {number} sr */
 function yin(x, at, W, sr, fmin = 40, fmax = 2000, thresh = 0.15, struck = false) {
   const N = 2 * W, M = pow2(2 * N);
   const ar = new Float64Array(M), ai = new Float64Array(M), br = new Float64Array(M), bi = new Float64Array(M);
@@ -97,8 +100,9 @@ function yin(x, at, W, sr, fmin = 40, fmax = 2000, thresh = 0.15, struck = false
     if (t0 < lo + 2) continue;
     let m = t0;
     const r = Math.max(2, Math.round(t0 * 0.05));
-    for (let t = Math.max(lo, t0 - r); t <= Math.min(hi, t0 + r); ++t) if (c[t] < c[m]) m = t;
-    if (c[m] < Math.max(0.24, c[best] + 0.1) && c[m] <= c[m - 1] && c[m] <= c[m + 1]) { best = m; break; }
+    for (let t = Math.max(lo, t0 - r); t <= Math.min(hi, t0 + r); ++t) if ((c[t] ?? Infinity) < (c[m] ?? Infinity)) m = t;
+    const value = c[m] ?? Infinity;
+    if (value < Math.max(0.24, (c[best] ?? 0) + 0.1) && value <= (c[m - 1] ?? 0) && value <= (c[m + 1] ?? 0)) { best = m; break; }
   }
   const a = c[best - 1], b = c[best], g = c[best + 1], den = a - 2 * b + g;
   const off = den > 0 ? Math.max(-1, Math.min(1, 0.5 * (a - g) / den)) : 0;
@@ -106,8 +110,10 @@ function yin(x, at, W, sr, fmin = 40, fmax = 2000, thresh = 0.15, struck = false
 }
 
 // ---- the notes a model is made from
+/** @param {number} p */
 const dB = p => 10 * Math.log10(p + 1e-20);
 /** the loudness every 10 ms, dB */
+/** @param {Float32Array} x @param {number} sr @param {number} from @param {number} to */
 function levels(x, sr, from, to) {
   const hop = Math.max(1, Math.round(sr * 0.01)), out = [];
   for (let i = Math.max(0, Math.round(from * sr)), e = Math.min(x.length, Math.round(to * sr)); i + hop <= e; i += hop) {
@@ -119,16 +125,18 @@ function levels(x, sr, from, to) {
 }
 /** a run of sound cut where a new note strikes while the one before still rings: 9 dB up on all of the last 80 ms, and
  * near the run's own loudest (a finger lifting is neither) */
+/** @param {Float32Array} x @param {number} sr @param {{start:number,end:number}} run */
 function strikes(x, sr, run) {
   const dt = Math.max(1, Math.round(sr * 0.01)) / sr, lv = levels(x, sr, run.start, run.end), top = maxOf(lv, -200), cuts = [run.start];
   for (let i = 25; i < lv.length - 12; ++i) {
     const after = maxOf(lv.slice(i, i + 5), -200);
-    if (after < top - 24 || after < maxOf(lv.slice(i - 8, i), -200) + 9 || run.start + i * dt - cuts[cuts.length - 1] < 0.3) continue;
+    if (after < top - 24 || after < maxOf(lv.slice(i - 8, i), -200) + 9 || run.start + i * dt - (cuts.at(-1) ?? run.start) < 0.3) continue;
     cuts.push(run.start + i * dt - dt);
   }
   return cuts.map((start, i) => ({ start, end: cuts[i + 1] ?? run.end }));
 }
 /** the runs of sound. One note cut close has no quiet of its own to be told from, so it is given some. */
+/** @param {Float32Array} x @param {number} sr */
 function runs(x, sr) {
   const dt = Math.max(1, Math.round(sr * 0.01)) / sr, found = segmentNotes(x, sr, { minS: 0.12 }), lv = levels(x, sr, 0, x.length / sr), top = maxOf(lv, -200);
   if (!lv.length || top < -65) return found;
@@ -140,6 +148,7 @@ function runs(x, sr) {
 }
 /** How often a wave stands against the top as if cut off there. A low note made as loud as it can be is near the top for many
  * samples too, but it comes round: just outside them it has fallen no further than a round top would. */
+/** @param {Float32Array} x @param {number} from @param {number} to */
 function flats(x, from, to) {
   let n = 0;
   for (let i = from, run = 0, top = 0; i <= to; ++i) {
@@ -184,7 +193,7 @@ function judge(x, sr, note) {
   if (said.key != null && midis.length) said.cents = Math.round(100 * (m - said.key));
   // A struck drumhead drops monotonically from sharp to its resting pitch: one hit, not two notes.
   const falling = !said.sustained && rise < 0.08 && settled && diffs.length >= 3
-    && diffs.every(d => d > -0.9 && d < 5.5) && diffs[0] > 0.5 && diffs[0] >= diffs[diffs.length - 1] + 0.4;
+    && diffs.every(d => d > -0.9 && d < 5.5) && (diffs[0] ?? 0) > 0.5 && (diffs[0] ?? 0) >= (diffs.at(-1) ?? 0) + 0.4;
   const minLen = !said.sustained && rise < 0.06 && said.key != null && said.sure >= 0.5 ? 0.2 : 0.4;
   const clipped = flats(x, Math.round(start * sr), Math.min(x.length, Math.round(end * sr)));
   said.why = len < minLen ? 'short' : top < -52 ? 'quiet' : clipped > 3 ? 'clipped'
@@ -193,6 +202,7 @@ function judge(x, sr, note) {
   return said;
 }
 /** Every note of a recording, the usable and the others, in order. At most 24 are kept. */
+/** @param {Float32Array} x @param {number} sr */
 function find(x, sr) {
   const notes = runs(x, sr).flatMap(run => strikes(x, sr, run)).slice(0, 200).map(n => judge(x, sr, n));
   const top = maxOf(notes.map(n => n.level), -200);

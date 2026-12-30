@@ -7,6 +7,8 @@ below and writes `ui/presets/*.json` and the index, `ui/presets/library.json`.
 Nobody has listened to the library as a whole. What this page says about how a preset sounds comes from measurements and
 from how the preset is built.
 
+[Find the 85 sounds from the former Models shelf](PRESET-COUNTERPARTS.md) by preset or kit pad, with paired measurements.
+
 ## The rule for a name
 
 1. Say what it is, in plain words and sentence case: `Warm bass`, `Slow strings`, `Small hall`.
@@ -33,13 +35,14 @@ fault, so a preset that breaks the rule cannot be written.
 
 ## The kinds of sound
 
-A track has one kind of sound: NEURON, CUBE, SAMPLE, AUDIO, STUDIO or VOICE. The buttons are at the start of its sound row,
+A track has one kind of sound: MODEL, NEURON, CUBE, SAMPLE, AUDIO, STUDIO or VOICE. The buttons are at the start of its sound row,
 and the menu beside them has that kind's sounds only. The rule is in [`ui/sound-kinds.js`](../ui/sound-kinds.js), under
 THE RULE, and nowhere else:
 
-- A sound is filed by its loudest source. Wave cubes, phase distortion and vector sounds are CUBE, a recording that notes
+- A patch with an `instrument` is MODEL.
+- Other patches are filed by their loudest source. Wave cubes, phase distortion and vector sounds are CUBE, a recording that notes
   play is SAMPLE, and one that says words is VOICE.
-- Every other source is worked out by a model or a formula, and is NEURON: the physical models, FM, grains, noise.
+- Other sources, including physical operators, FM, grains and noise, are NEURON.
 - Four mixed voices are NEURON whatever is in them.
 - A kit is SAMPLE when most of its pads are recordings, else NEURON. There are no kits of the other kinds.
 - A rack, a drone or a studio is STUDIO.
@@ -59,7 +62,7 @@ A preset has a shelf, a family (`cat`) and a group. The one list of places is
 | Kits | Init, Drums (acoustic, electronic, percussion, chip) |
 | Effects | Init, Space, Echo, Modulation, Drive, Dynamics, Filter, Pitch, Rhythm, Wear, Chains |
 | Phrases | Grooves, Mangles |
-| Parts | Operators, NEURON voices, Recordings, Racks, Effect circuits, Aging machines |
+| Parts | Operators, Voice recipes, Recordings, Racks, Effect circuits, Aging machines |
 
 The family is the instrument or the job. How a sound is made is never a place in the tree: the old FM6, FM4, S84, CHIP and
 SAMPLED categories are now the word after the comma, or a tag. Chip sounds keep a group in Synth because they are an idiom
@@ -93,7 +96,6 @@ and previewed at its family's.
 | mangles, grooves | 28, 20 | `ui/spl/presets/mangles`, `grooves` | `ui/presets/*.json` |
 | ops (one operator) | 132 | `ui/spl/presets/ops` | `ui/presets/ops.json` |
 | programs (NEURON) | 32 | `ui/spl/libraries/universal-gm.spl` | the NEURON engine, by number |
-| models (NEURON) | 85 | the engine; listed in `ui/spl/presets/models` | by the engine's name |
 | gm (General MIDI card) | 128 | `ui/os/app/gm.js`, `ui/cards/gm.json`; listed in `ui/spl/presets/gm` | the card, by number |
 | drones | 36 | the drone lab; listed in `ui/spl/presets/drones` | the lab |
 | recipes (NEURON) | 84 | the NEURON editor; listed in `ui/spl/presets/recipes` | the editor |
@@ -104,8 +106,7 @@ and previewed at its family's.
 | wear (aging machines) | 7 | `ui/loss` | file name |
 
 The first eight kinds are the presets proper. The rest keep their data where it was, and the index lists them so that one
-search finds everything; `ref` is the name or number each goes by at home. The engine itself still uses its own names for
-models and recipes. Genres choose instruments by name (`ui/genres.json`) and are not presets.
+search finds everything. The `ref` field gives the name or number each goes by at home. Genres choose instruments by name (`ui/genres.json`) and are not presets.
 
 ## One sound for each thing
 

@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), ui = path.join(root, 'ui');
-const SKIP = new Set(['docs', 'vendor', 's88engine.js', 's88fit.js', 'vse88.js', 'node_modules']);
+const SKIP = new Set(['docs', 'vendor', 's88engine.js', 's88fit.js', 's88fit-drums.js', 'vse88.js', 'node_modules']);
 // (2304 no such name; 2552 no such name, did you mean; 18004 no value for { name } in short)
 const FAULT = /^(.+?)\((\d+),\d+\): error TS(?:2304|2552|18004): (.*)$/;
 // (globals that scripts give one another, and what a worker or node has)

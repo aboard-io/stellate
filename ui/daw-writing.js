@@ -15,14 +15,19 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = () => M.song, LIFE =
 const INK = '#1c1e21', FONT = '600 11px "Avenir Next", system-ui, sans-serif';
 
 document.head.append(h('style', null, `
-.nemore { flex: 0 0 clamp(340px, 47%, 680px); min-width: 0; display: flex; flex-direction: column; gap: 9px; font-size: 13px } .nemore .top { display: flex; align-items: center; gap: 8px; flex: none } .nemore .top .sp { flex: 1 } .nemore .top h3 { margin: 0; font-size: 16px }
-.nemore .pl-seg button { padding: 0 11px; min-height: 32px; font-size: 13px } .wms { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-wrap: wrap; align-items: stretch; align-content: flex-start; gap: 9px; padding: 1px 2px 3px } .wms > .none { margin: 30px auto }
+.nemore { flex: 0 0 clamp(340px, 47%, 680px); min-width: 0; display: flex; flex-direction: column; gap: 9px; font-size: 13px } .nemore.nemore-tx { flex: 0 0 clamp(360px, 46%, 600px); padding: 0 2px 4px } .nemore .top { display: flex; align-items: center; gap: 8px; flex: none } .nemore .top .sp { flex: 1 } .nemore .top h3 { margin: 0; font-size: 16px }
+.nemore .pl-seg button { padding: 0 11px; min-height: 32px; font-size: 13px } .wms { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-wrap: wrap; align-items: stretch; align-content: flex-start; gap: 9px; padding: 1px 2px 3px } .nemore-tx > .wms { padding: 0; display: block } .wms > .none { margin: 30px auto }
 .wm { background: #e9eded; border-radius: 12px; padding: 9px 11px 11px; flex: 1 0 252px; max-width: 420px; min-width: 0; box-sizing: border-box; } .wm.mid { flex-basis: 312px } .wm.wide { flex-basis: 506px; max-width: none } .wm.vast { flex-basis: 640px; max-width: none } .roll .nelh.low { padding: 7px 5px 7px 7px } .nelh.low b { white-space: normal; font-size: 11px; line-height: 1.2 } .wm h4 { margin: 0 0 7px; font-size: 13px; font-weight: 700 } .wm p { margin: 0 0 7px; color: var(--pl-soft) } .wm > :last-child { margin-bottom: 0 }
 .wrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 7px } .wset + .wrow { margin-top: 9px } .wrow > b { flex: 0 0 52px; font-weight: 600; color: var(--pl-soft) } .pl .wrow .pl-b, .pl .wm .pl-b { min-height: 31px; padding: 0 9px; font-size: 13px }
 .pl .wrow .pl-b[aria-pressed=true] { background: var(--c); color: #fff } .wrow .pl-b.has::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 3px; background: currentColor; margin-left: 6px; vertical-align: middle }
 .wset { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 11px; align-items: center } .wset > b { font-weight: 600 } .wset .pl-pick { justify-self: start; max-width: 100%; height: 31px; font-size: 13px } .wset > .pl-seg { justify-self: start; max-width: 100%; flex-wrap: wrap } .wset .pl-in { width: 100%; box-sizing: border-box; min-height: 31px }
 .wm .bad { color: #b3261e } .pl-pop .wm { background: none; padding: 6px 9px; min-height: 0; max-width: 390px } .pl-pop .wm .pl-seg { flex-wrap: wrap } .pl-pop .wm h4 { margin: 0 0 6px; color: var(--pl-ink) } .pl-pop .wm p { margin: 0 0 6px } .pl-pop .wm + .wm { border-top: 1px solid var(--pl-line); border-radius: 0 }
-@media (max-width: 720px) { .nemid .nemore { flex: none; width: 100% } .wms { overflow: visible; flex-flow: column nowrap } .wm, .wm.mid, .wm.wide, .wm.vast { flex: none; max-width: none } .pl .wrow .pl-b, .pl .wm .pl-b { min-height: 38px } }`));
+@media (max-width: 720px) { .nemid .nemore { flex: none; width: 100% }
+  #daw .draw .body:has(.nemore-tx) .nebar > :not(.nemenus) { display: none }
+  #daw .draw .nemid:has(> .nemore-tx) { flex: 1 0 auto }
+  #daw .draw .nemid:has(> .nemore-tx) > .roll { order: 1; flex: 0 0 160px; height: auto }
+  #daw .draw .nemid > .nemore.nemore-tx { order: 0; flex: none; max-height: none; overflow: visible; padding: 4px 0 8px }
+  .nemore-tx > .wms { overflow: visible } .wms { overflow: visible; flex-flow: column nowrap } .wm, .wm.mid, .wm.wide, .wm.vast { flex: none; max-width: none } .pl .wrow .pl-b, .pl .wm .pl-b { min-height: 38px } }`));
 
 // ======================================================================= the words
 /** the lanes, by their op: name, and how many cells a bar has to begin with */
@@ -176,7 +181,7 @@ const TYPES = window.S88L10n.table(() => ({
 window.S88DawWriting = g => {
 const { U, nice, say, paint, patAt } = g, W = U.writing || (U.writing = { on: false, tab: 'transforms', op: 'trans', pad: -1, group: 'time', lane: -1, rule: 0, box: false });
 const front = x => U.k === x.k && U.t === x.t, shown = x => W.on && front(x);
-const btn = (label, go, o = {}) => h('button', { type: 'button', class: 'pl-b' + (o.cls ? ' ' + o.cls : ''), 'data-k': o.k || 'w:' + label, disabled: o.off, title: o.title, 'aria-label': o.say, 'aria-pressed': o.on == null ? null : String(!!o.on), onclick: go }, label);
+const btn = (label, go, o = {}) => window.S88Plain.action(label, { class: o.cls, 'data-k': o.k || 'w:' + label, disabled: o.off, title: o.title, 'aria-label': o.say, 'aria-pressed': o.on == null ? null : String(!!o.on), onclick: go }, { command: o.command });
 /** (a group whose name is that of its menu) */
 const bare = (title, ...kids) => h('div', { class: 'wm', role: 'group', 'aria-label': title }, ...kids);
 const mod = (title, ...kids) => h('div', { class: 'wm', role: 'group', 'aria-label': title }, h('h4', null, title), ...kids), wide = e => { e.classList.add('wide'); return e; }, mid = e => { e.classList.add('mid'); return e; }, vast = e => { e.classList.add('vast'); return e; }, row = (...k) => h('div', { class: 'wrow' }, ...k), set = (...k) => h('div', { class: 'wset' }, ...k);
@@ -194,7 +199,7 @@ const gridPick = x => h('select', { class: 'pl-pick', 'data-k': 'w:grid', 'aria-
   gridsOf(x).map(([v, w]) => h('option', { selected: v === gridOf(x) }, w)));
 /** the menus of the bar, each a function that makes what is in it: time, pitch, loud, bars */
 function change(x) {
-  const none = !x.pat().notes.length, c = (label, id, args, title, k) => btn(label, () => toAll(x, id, args), { off: none, title, k });
+  const none = !x.pat().notes.length, c = (label, id, args, title, k) => btn(label, () => toAll(x, id, args), { off: none, title, k, command: id });
   /** the loudness of each, from where it is among them, 0 to 1 */
   const loud = (label, f, title) => c(label, 'notes.set', () => { const q = x.pat().notes, idx = x.sel(), at = idx.map(i => q[i].s), a = Math.min(...at), z = Math.max(...at), mean = idx.reduce((m, i) => m + q[i].v, 0) / idx.length; return { to: idx.map((i, j) => [i, { v: clamp(Math.round(f(z > a ? (at[j] - a) / (z - a) : 0, q[i].v, mean)), 1, 127) }]) }; }, title);
   const bars = Math.max(1, Math.ceil(x.pat().len / x.spb));
@@ -217,33 +222,44 @@ function evenly(x) { const pad = U.pad, len = E.padLength(x.pat(), pad), hits = 
   return mod(x.names[pad], set(...sl(x, msg('writing-hits-spread-evenly'), 'euclid', Math.min(hits, len), 0, Math.min(32, len), (v, id) => { x.run('drum.euclid', { pad, hits: Math.round(v) }, id); x.redraw(); }), ...sl(x, msg('writing-steps-before-it-repeats'), 'padlen', len, 1, x.pat().len, (v, id) => { v = Math.round(v); x.run('drum.length', { pad, value: v === x.pat().len ? 0 : v }, id); x.redraw(); }))); }
 
 // ======================================================================= Transforms (shared S88TransformGrid)
-function transforms(x) {
+function transforms(x, /** @type {string} */ title, /** @type {() => void} */ onClose) {
   const Grid = window.S88TransformGrid;
   if (!Grid) return [h('p', { class: 'none' }, msg('tx-title'))];
   const p = x.pat(), t = x.t, pi = x.pi;
   const link = A.transforms?.activeLinkFor?.(S(), t, pi);
   const selIdx = x.sel();
-  const host = h('div', { class: 'wm', style: { flex: '1 1 100%', width: '100%', 'max-width': '100%', padding: '6px' } });
+  const host = h('div', { style: { width: '100%', 'max-width': '100%', 'min-width': '0' } });
+  const attached = !!(link?.live || p.transform?.live);
   const initialProg = link?.program || p.transform?.program || A.transforms?.current;
   const range = selIdx.length ? { notes: selIdx } : {};
   const input = A.transforms.previewInput(S(), t, pi, range);
   Grid.mount(host, {
+    title,
+    closeKey: 'notes:close',
     program: initialProg,
-    live: !!(link?.live ?? p.transform?.live ?? true),
-    canWriteOut: !!(link?.live || p.transform?.live),
+    attached,
+    hearOriginal: attached ? !!A.transforms?.isOriginal?.(t, pi, link?.id) : false,
     sourceNotes: input.notes,
     context: input.context,
     previewOnMount: false,
-    onApply(prog, o) {
-      const args = { program: prog, t, p: pi, live: o.live, separateVoices: false };
-      if (selIdx.length) args.notes = selIdx;
-      x.run('transform.apply', args);
+    onHearOriginal(original) {
+      if (attached) { x.run('transform.audition', { t, p: pi, id: link?.id, original }); paint(); }
+    },
+    onApply(prog) {
+      x.run('transform.apply', { program: prog, t, p: pi, live: true, separateVoices: false, ...(selIdx.length ? { notes: selIdx } : {}) });
       paint();
     },
     onWriteOut() {
-      x.run('transform.writeOut', { t, p: pi, id: link?.id });
+      if (x.run('transform.writeOut', { t, p: pi, id: link?.id }) !== false) {
+        say(msg('tx-wrote-notes'));
+      }
       paint();
     },
+    onRemove() {
+      x.run('transform.remove', { t, p: pi, id: link?.id });
+      paint();
+    },
+    onClose,
   });
   return [host];
 }
@@ -343,7 +359,12 @@ function panel(x) {
   if (!shown(x)) return null;
   if (!MAKE[W.tab]) W.tab = 'transforms';
   const name = TABS.find(q => q[0] === W.tab)[1];
-  return h('div', { class: 'nemore', role: 'group', 'aria-label': name }, h('div', { class: 'top' }, h('h3', null, name), h('span', { class: 'sp' }), h('button', { type: 'button', class: 'pl-b', 'data-k': 'notes:close', 'aria-label': msg('app-close'), title: msg('app-close'), onclick: () => { W.on = W.box = false; paint(); } }, icon('close', 16))),
+  const close = () => { W.on = W.box = false; paint(); };
+  if (W.tab === 'transforms') {
+    return h('div', { class: 'nemore nemore-tx', role: 'group', 'aria-label': name },
+      h('div', { class: 'wms', 'data-scroll': 'more:transforms' }, transforms(x, name, close)));
+  }
+  return h('div', { class: 'nemore', role: 'group', 'aria-label': name }, h('div', { class: 'top' }, h('h3', null, name), h('span', { class: 'sp' }), h('button', { type: 'button', class: 'pl-b', 'data-k': 'notes:close', 'aria-label': msg('app-close'), title: msg('app-close'), onclick: close }, icon('close', 16))),
     h('div', { class: 'wms', 'data-scroll': 'more:' + W.tab }, MAKE[W.tab](x)));
 }
 const low = x => !shown(x) ? null : W.tab === 'plays' && x.pat().lanes[W.lane] ? stepLane(x) : null;

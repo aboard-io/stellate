@@ -503,7 +503,7 @@
      0.756
     ]
    ],
-   "source": "Discord GM 112 Shanai (Dr. Narayan Bhagawan Raikar)",
+   "source": "Discord GM 112 Shanai (Dr. Narayan Bhagawan Raikar). Six bands fitted with the WIND.json training split. Gain targets a median of -23 dBFS on keys 62..78 at velocity 96.",
    "license": "CC0 1.0",
    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
    "url": "https://github.com/sfzinstruments/Discord-SFZ-GM-Bank/tree/7a9c478fe331f94f246d33332f0adedb25bbbe27/Discord%20GM/Melodic/112-Shanai"
@@ -948,10 +948,9 @@
      1
     ]
    ],
-   "source": "Worked out from Helmholtz cavity monopole radiation physics (Fletcher & Rossing 1998); breath floor verified against VCSL CC0 ocarina",
-   "license": "Physics derivation (no recorded audio fitted)",
-   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "url": "https://github.com/sgossner/VCSL"
+   "source": "Bottle voicing estimates for the cavity in Flue.cpp. Band choices and gain 1.6 set by design for a roughly -24.5 dBFS sweep.",
+   "license": "Model design, no recording fitted",
+   "url": "src/stellate88/Flue.cpp"
   },
   {
    "name": "whistle",
@@ -994,10 +993,9 @@
      1
     ]
    ],
-   "source": "Worked out from Helmholtz oral-cavity / hole-tone monopole radiation physics (Wilson et al. 1971; Fletcher & Rossing 1998); breath floor verified against VCSL CC0 ocarina",
-   "license": "Physics derivation (no recorded audio fitted)",
-   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "url": "https://github.com/sgossner/VCSL"
+   "source": "Whistle voicing estimates for the cavity in Flue.cpp. Band choices and gain 1.47 set by design for a roughly -24.5 dBFS sweep.",
+   "license": "Model design, no recording fitted",
+   "url": "src/stellate88/Flue.cpp"
   }
  ],
  "FREE_RAD": [

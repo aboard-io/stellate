@@ -2,22 +2,22 @@
   "id": "table/choristers",
   "shelf": "singers",
   "plain": true,
-  "sentence": "Eight pipes share a wind chest. One comes in late.",
+  "sentence": "Three brass throats sing through felt lips on a single leather bellows.",
   "near": {
     "at": [
-      6,
-      51,
+      4,
+      112,
       0
     ],
-    "wide": 106,
-    "high": 52,
+    "wide": 196,
+    "high": 140,
     "from": 90,
     "down": 8
   },
   "sounds": {
     "at": [
-      6,
-      51,
+      19,
+      151,
       0
     ],
     "way": [

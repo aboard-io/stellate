@@ -615,7 +615,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             }
             break;
         }
-        case Kernel::Drum: s.dr.start(rnd(t), double(sampleClock + uint64_t(std::max(0, blockPos))) / sr); break;
+        case Kernel::Drum: s.dr.start(rnd(t), double(sampleClock - performanceOrigin + uint64_t(std::max(0, blockPos))) / sr); break;
         case Kernel::Choir: if (voiceOp < 0) voiceOp = i; s.mt = 0; break; // (mt: the vowel square's path, from the note)
         case Kernel::Model: case Kernel::Graph:
             if (!lendMem(v, s)) { s.done = true; s.st = 0; break; }
@@ -660,7 +660,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         if (tr.paraTrig == PT_ANY || held == 0 || !pa.amp.on()) { pa.amp.trigger(); pa.men.trigger(); }
         pa.newest = v.age;
         if (tr.para == PARA_DIVIDE) { // every key divided down from one top octave: its phase locked to its note on the clock
-            const double now = double(sampleClock + uint64_t(std::max(0, blockPos))) / sr, hz0 = 440.0 * s88m::pow(2.0, (double(v.pitchTarget) - 69) / 12);
+            const double now = double(sampleClock - performanceOrigin + uint64_t(std::max(0, blockPos))) / sr, hz0 = 440.0 * s88m::pow(2.0, (double(v.pitchTarget) - 69) / 12);
             for (int i = 0; i < numOps; ++i) {
                 const Op& o = P.ops[size_t(i)];
                 OpState& s = v.ops[i];

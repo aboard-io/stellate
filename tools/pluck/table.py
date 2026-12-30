@@ -37,23 +37,28 @@ def old(name):
     return p, 'tools/guitar_fit.mjs, ' + j['note']
 
 
-def guitars():
-    rows = []
-    for g in GUITARS:
-        f = os.path.join(ROOT, 'tools/pluck/fitted', g + '.json')
-        if os.path.exists(f):
-            j = json.load(open(f)); p = {k: (v if k in LEN else v[0]) for k, v in j['prof'].items()}; p = dict(NEW, **p)
-            if 'even' in j: p.update(j['even'])
-            else: print(g, 'not evened: python even.py --fix', g)
-            note = j.get('note') or '%d notes fitted, %d held out' % tuple(j['notes'])
-        else:
-            r = old(g) or old('steel'); p, note = r if old(g) else (r[0], 'NOT FITTED: STEEL')
-        # Playing setup over the measured response. Swing, obstacle, gap,
-        # reach, loss and softness (Guitar.h). Keep the fitted attack noise.
-        if g == 'pop': p['buzz'] = [.46, 1, 1.7, 0, .002, .75]
-        if g in ('slap', 'pop'): p['fc'][2] *= 1.12
-        if g == 'dulcimer': p['fc'][2] = 2200
-        rows.append((g, p, note))
+def profile(g):
+    """Final controls, including evenness corrections and playing setup."""
+    f = os.path.join(ROOT, 'tools/pluck/fitted', g + '.json')
+    if os.path.exists(f):
+        with open(f) as src:
+            j = json.load(src)
+        p = dict(NEW, **{k: (v if k in LEN else v[0]) for k, v in j['prof'].items()})
+        if 'even' in j: p.update(j['even'])
+        else: print(g, 'not evened: python even.py --fix', g)
+        note = j.get('note') or '%d notes fitted, %d held out' % tuple(j['notes'])
+    else:
+        r = old(g) or old('steel'); p, note = r if old(g) else (r[0], 'NOT FITTED: STEEL')
+    # Playing setup over the measured response. Swing, obstacle, gap,
+    # reach, loss and softness (Guitar.h). Keep the fitted attack noise.
+    if g == 'pop': p['buzz'] = [.46, 1, 1.7, 0, .002, .75]
+    if g in ('slap', 'pop'): p['fc'][2] *= 1.12
+    if g == 'dulcimer': p['fc'][2] = 2200
+    return p, note
+
+
+def guitar_rows():
+    rows = [(g, *profile(g)) for g in GUITARS]
     out = ['// GUITAR\'s instruments (Guitar.h Prof), written by python tools/pluck/table.py from tools/pluck/fitted/*.json and, where that',
            '// has none, tools/guitar/fitted/*.json (docs/GUITAR.md). Generated: never edit by hand. Included by Guitar.cpp only.', '// clang-format off']
     out += ['// %s: %s' % (g.upper(), n) for g, _, n in rows] + ['const Prof FITTED[] = {']
@@ -65,8 +70,16 @@ def guitars():
             if len(line) > 150: out.append(line); line = '     '
         out.append(line)
     out.append('};')
-    path = os.path.join(ROOT, 'src/stellate88/GuitarTables.h'); was = open(path).read(); a = was.index('#ifdef GUITAR_FIT')
-    open(path, 'w').write('\n'.join(out) + '\n' + was[a:])
+    return '\n'.join(out) + '\n'
+
+
+def guitars():
+    path = os.path.join(ROOT, 'src/stellate88/GuitarTables.h')
+    with open(path) as f:
+        was = f.read()
+    rows = guitar_rows()
+    with open(path, 'w') as f:
+        f.write(rows + was[was.index('#ifdef GUITAR_FIT'):])
 
 
 SKLEN = dict(hz=64, loss=64, dead=3, ph=64, rise=16, fast=16, slow=16, slowDb=16, fc=3, lev=3)

@@ -1,8 +1,10 @@
 // One offscreen WebGL2 device for the entire video signal. Texture row zero
 // is the top of the picture, including at upload and readback.
-(function(root) {
+(function(/** @type {typeof globalThis} */ root) {
 'use strict';
 const S=root.S88Signal;
+/** @param {VideoParamMap} p @param {string} k @returns {number} */
+const param=(p,k)=>p[k]??0;
 const vertex=`void main(){
   gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);
 }`;
@@ -149,46 +151,63 @@ void main(){
   result=vec4((x-128./255.)*screenSet.x+128./255.+screenSet.y,1.);
 }`;
 
+/** @typedef {WebGLTexture & { width?: number; height?: number }} SizedTexture */
+/** @typedef {{ pr: WebGLProgram; u(name: string): WebGLUniformLocation | null }} CompiledProgram */
+/** @param {WebGL2RenderingContext} gl @returns {S88SynthGPUDevice} */
 function device(gl) {
   const keys=root.S88VideoScore.modules.flatMap(q=>q[1].map(r=>r[0]));
   const pre=header+'uniform float knobs['+keys.length+'];\n'+keys.map((k,i)=>'#define '+k+' knobs['+i+']\n').join('');
+  /** @param {string} fragment @param {string} [vert] @returns {CompiledProgram} */
   function program(fragment,vert=vertex) {
-    const pr=gl.createProgram();
-    for(const [kind,code] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,fragment]]) {
-      const sh=gl.createShader(kind);
+    const pr=/** @type {WebGLProgram} */ (gl.createProgram());
+    for(const [kind,code] of /** @type {const} */ ([[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,fragment]])) {
+      const sh=/** @type {WebGLShader} */ (gl.createShader(kind));
       gl.shaderSource(sh,pre+code); gl.compileShader(sh);
-      if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(sh));
+      if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(sh)??'shader compile failed');
       gl.attachShader(pr,sh);gl.deleteShader(sh);
     }
     gl.linkProgram(pr);
-    if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pr));
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pr)??'program link failed');
+    /** @type {Map<string, WebGLUniformLocation | null>} */
     const locations=new Map();
     return {pr,u(name){
       if(!locations.has(name)) locations.set(name,gl.getUniformLocation(pr,name));
-      return locations.get(name);
+      return locations.get(name)??null;
     }};
   }
   const src=program(source), ret=program(echo), scan=program(pen,beam), tape=program(faults), tv=program(tube);
-  const fb=gl.createFramebuffer(), tex=[], cache=new Map(), targets=[];
-  let w,h,rgba;
+  const fb=gl.createFramebuffer();
+  /** @type {Array<SizedTexture | undefined>} */
+  const tex=[];
+  /** @type {Map<VideoPatchState, number>} */
+  const cache=new Map();
+  /** @type {Array<SizedTexture | null>} */
+  const targets=[];
+  let w=0,h=0;
+  /** @type {Uint8Array | null} */
+  let rgba=null;
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
   gl.disable(gl.DITHER);
+  /** @param {number} i @param {number} [x] @param {number} [y] @param {ArrayBufferView | HTMLCanvasElement | null} [data] @param {boolean} [float] @returns {SizedTexture} */
   function texture(i,x=w,y=h,data=null,float=false) {
-    if(!tex[i]){
-      tex[i]=gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D,tex[i]);
+    let t=tex[i];
+    if(!t){
+      t=/** @type {SizedTexture} */ (gl.createTexture());
+      tex[i]=t;
+      gl.bindTexture(gl.TEXTURE_2D,t);
       for(const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])
         gl.texParameteri(gl.TEXTURE_2D,filter,gl.NEAREST);
-    } else gl.bindTexture(gl.TEXTURE_2D,tex[i]);
-    if(data?.getContext) {
+    } else gl.bindTexture(gl.TEXTURE_2D,t);
+    if(data && 'getContext' in data) {
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,data);
-      return tex[i];
+      return t;
     }
     gl.texImage2D(gl.TEXTURE_2D,0,float?gl.RGBA32F:data?gl.RGB8:gl.RGBA8,x,y,0,
       float||!data?gl.RGBA:gl.RGB,float?gl.FLOAT:gl.UNSIGNED_BYTE,data);
-    return tex[i];
+    return t;
   }
+  /** @param {number} width @param {number} height */
   function size(width,height){
     if(w===width && h===height) return;
     w=width;h=height; cache.clear();
@@ -197,40 +216,54 @@ function device(gl) {
     for(let i=0;i<8;i++) texture(i);
     texture(8,1,1);
   }
+  /** @param {...number} ids */
   function target(...ids) {
     for(let i=0;i<Math.max(ids.length,targets.length);i++) {
-      const t=tex[ids[i]]||null;
+      const id=ids[i];
+      const t=id!==undefined?(tex[id]??null):null;
       if(targets[i]!==t) gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,t,0);
       targets[i]=t;
     }
     targets.length=ids.length;
     gl.drawBuffers(ids.map((_,i)=>gl.COLOR_ATTACHMENT0+i));
   }
+  /** @param {CompiledProgram} prog @param {VideoParamMap | null} p @param {...number} inputs */
   function use(prog,p,...inputs) {
     const {pr,u}=prog;
     gl.useProgram(pr);
     gl.uniform2f(u('size'),w,h);
-    if(p) gl.uniform1fv(u('knobs[0]'),keys.map(k=>p[k]));
+    if(p) gl.uniform1fv(u('knobs[0]'),keys.map(k=>param(p,k)));
     inputs.forEach((id,i)=>{
-      gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[id]);
-      gl.uniform1i(u('ABC'[i]),i);
+      gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[id]??null);
+      gl.uniform1i(u('ABC'[i]??'A'),i);
     });
     return u;
   }
   const run=()=>gl.drawArrays(gl.TRIANGLES,0,3);
+  /** @param {number} id @returns {Uint8ClampedArray} */
   function read(id) {
     target(id);
+    if(!rgba) rgba=new Uint8Array(w*h*4);
     gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
     const rgb=new Uint8ClampedArray(3*w*h);
     for(let i=0,j=0;i<rgb.length;i+=3,j+=4) {
-      rgb[i]=rgba[j];rgb[i+1]=rgba[j+1];rgb[i+2]=rgba[j+2];
+      rgb[i]=rgba[j]??0;rgb[i+1]=rgba[j+1]??0;rgb[i+2]=rgba[j+2]??0;
     }
     return rgb;
   }
+  /** @type {S88SynthGPUDevice['draw']} */
   function draw(width,height,n,get,names=['Out']) {
     size(width,height);
+    /** @type {Record<string, number>} */
     const stage={In:0,Shape:1,Mix:2,Colour:3};
-    let last,p,wire,sound;
+    /** @type {number | undefined} */
+    let last;
+    /** @type {VideoParamMap | undefined} */
+    let p;
+    /** @type {VideoWireMap | undefined} */
+    let wire;
+    /** @type {VideoSoundSample | null | undefined} */
+    let sound;
     for(const entry of S.history(n,get)){
       ({p,wire}=entry);
       const {f,patch}=entry;
@@ -242,27 +275,29 @@ function device(gl) {
         texture(10,256,1,S.dyes(p));
         target(0,1,2,3);
         const u=use(src,p,input?9:8,10);
-        function oscillator(sync,form,rate,offset,drift) {
+        /** @param {number} sync @param {number} form @param {number} rate @param {number} offset @param {number} drift @returns {[number, number, number, number]} */
+        const osc=(sync,form,rate,offset,drift)=>{
           const lock=Math.round(sync*.04), hz=15625*(.2+rate*.19);
           return [4*lock+Math.round(form*.03),offset/100+(drift-50)*f/625+
             (lock===2?(hz*(f/25))%1:0),lock===2?hz:S.cycles(rate),0];
-        }
-        gl.uniform4fv(u('osc[0]'),[...oscillator(p.LOCK,p.WAVE,p.RATE,p.PHASE,p.DRIFT),
-          ...oscillator(p.SYNC,p.FORM,p.FREQ,p.OFFSET,p.SLIP)]);
-        gl.uniform4i(u('path'),+!!input,stage[wire.Mix],stage[wire.Key],stage[wire.Colour]);
-        const a=Math.PI*p.HUE/50;
-        gl.uniform2f(u('cs'),Math.cos(a)*p.CHROMA/100,Math.sin(a)*p.CHROMA/100);
+        };
+        gl.uniform4fv(u('osc[0]'),[...osc(param(p,'LOCK'),param(p,'WAVE'),param(p,'RATE'),param(p,'PHASE'),param(p,'DRIFT')),
+          ...osc(param(p,'SYNC'),param(p,'FORM'),param(p,'FREQ'),param(p,'OFFSET'),param(p,'SLIP'))]);
+        gl.uniform4i(u('path'),+!!input,stage[wire['Mix']??'In']??0,stage[wire['Key']??'Shape']??1,stage[wire['Colour']??'Mix']??2);
+        const a=Math.PI*param(p,'HUE')/50;
+        gl.uniform2f(u('cs'),Math.cos(a)*param(p,'CHROMA')/100,Math.sin(a)*param(p,'CHROMA')/100);
         run();
-        feed=stage[wire.Feedback];
+        feed=stage[wire['Feedback']??'Colour']??3;
         if(!cache.has(patch)){
           let id=12+cache.size;
           if(cache.size>=52){
             const oldest=cache.keys().next().value;
-            id=cache.get(oldest);cache.delete(oldest);
+            if(oldest!==undefined) { id=cache.get(oldest)??id; cache.delete(oldest); }
           }
           gl.readBuffer(gl.COLOR_ATTACHMENT0+feed);
-          if(!tex[id] || tex[id].width!==w || tex[id].height!==h) {texture(id);tex[id].width=w;tex[id].height=h;}
-          gl.bindTexture(gl.TEXTURE_2D,tex[id]);
+          let slot=tex[id];
+          if(!slot || slot.width!==w || slot.height!==h) { slot=texture(id); slot.width=w; slot.height=h; }
+          gl.bindTexture(gl.TEXTURE_2D,slot);
           gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,w,h);
           gl.readBuffer(gl.COLOR_ATTACHMENT0);
           cache.set(patch,id);
@@ -279,57 +314,67 @@ function device(gl) {
         gl.uniform1f(u('gain'),entry.gain);run();last=next;
       }
     }
-    stage.Feedback=last;
-    stage.Scan=stage[wire.Scan];
-    if(!S.straight(p) && (wire.Out==='Scan'||names.includes('Scan'))){
+    if(!p || !wire) return {Out:new Uint8ClampedArray(3*w*h)};
+    stage['Feedback']=last??3;
+    stage['Scan']=stage[wire['Scan']??'Feedback']??stage['Feedback'];
+    if(!S.straight(p) && (wire['Out']==='Scan'||names.includes('Scan'))){
       const data=new Float32Array(960);
-      if(sound) for(let i=0;i<240;i++) data.set([sound.left[i],sound.right[i],sound.line[i]],4*i);
+      if(sound?.left && sound.right && sound.line) for(let i=0;i<240;i++) data.set([sound.left[i]??0,sound.right[i]??0,sound.line[i]??0],4*i);
       texture(11,240,1,data,true);
       target(6);
-      const u=use(scan,p,stage.Scan,stage[wire.Deflect],11), spacing=1+Math.round(p.LINES*.06);
+      const u=use(scan,p,stage['Scan'],stage[wire['Deflect']??'Shape']??1,11), spacing=1+Math.round(param(p,'LINES')*.06);
       gl.uniform1i(u('spacing'),spacing);
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,p.SOUND>=75?(sound?.level?239:0):(w-1)*Math.ceil(h/spacing));
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,param(p,'SOUND')>=75?(sound?.level?239:0):(w-1)*Math.ceil(h/spacing));
       gl.disable(gl.BLEND);
-      stage.Scan=6;
+      stage['Scan']=6;
     }
-    stage.Out=stage[wire.Out];
-    if(p.SYNCLOSS+p.TEAR+p.DROP+p.HUM+p.BLEED+p.GHOST){
+    stage['Out']=stage[wire['Out']??'Scan']??stage['Scan'];
+    if(param(p,'SYNCLOSS')+param(p,'TEAR')+param(p,'DROP')+param(p,'HUM')+param(p,'BLEED')+param(p,'GHOST')){
       texture(11,Math.max(w,h),1,S.rows(w,h,p,n/25),true);
-      target(7);use(tape,p,stage.Out,11);run();stage.Out=7;
+      target(7);use(tape,p,stage['Out'],11);run();stage['Out']=7;
     }
+    /** @type {Map<number, Uint8ClampedArray>} */
     const copies=new Map();
-    return Object.fromEntries(names.map(name=>{
-      const id=stage[name];
-      if(!copies.has(id)) copies.set(id,read(id));
-      return [name,copies.get(id)];
-    }));
+    return /** @type {VideoStages} */ (Object.fromEntries(names.map(name=>{
+      const id=stage[name]??stage['Out']??0;
+      let buf=copies.get(id);
+      if(!buf) { buf=read(id); copies.set(id,buf); }
+      return [name,buf];
+    })));
   }
+  /** @type {S88SynthGPUDevice['monitor']} */
   function monitor(width,height,frames,v,roll){
     size(width,height);
     frames.forEach((a,i)=>texture(9+i,w,h,a||new Uint8Array(w*h*3)));
     target(7);
-    const u=use(tv,null,9,10,11),phi=(v.HUE-50)*Math.PI/50;
+    const u=use(tv,null,9,10,11),phi=(param(v,'HUE')-50)*Math.PI/50;
     gl.uniform2f(u('cs'),Math.cos(phi),Math.sin(phi));
-    gl.uniform3f(u('screenSet'),v.CONTRAST*.02,(v.BRIGHT-50)*3/255,roll?roll%h+h:0);
+    gl.uniform3f(u('screenSet'),param(v,'CONTRAST')*.02,(param(v,'BRIGHT')-50)*3/255,roll?roll%h+h:0);
     run();return read(7);
   }
   function sleep() {
     if(gl.isContextLost()) return;
-    for(const texture of tex) if(texture) gl.deleteTexture(texture);
+    for(const t of tex) if(t) gl.deleteTexture(t);
     tex.length=targets.length=0;
     cache.clear(); w=h=0;rgba=null;
   }
   return {draw,monitor,sleep,clear:()=>cache.clear()};
 }
-let gl,card,attempted=false,failed;
+/** @type {WebGL2RenderingContext | null | undefined} */
+let gl;
+/** @type {S88SynthGPUDevice | null} */
+let card=null;
+let attempted=false;
+/** @type {unknown} */
+let failed;
 function shared() {
   if(!attempted){
     attempted=true;
     const canvas=root.document?.createElement('canvas');
     gl=canvas?.getContext('webgl2',{antialias:false,depth:false});
-    if(gl){
+    if(gl && canvas){
       const reset=()=>{card=null;failed=null;root.S88VideoPlay.invalidate();};
       canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();reset();});
       canvas.addEventListener('webglcontextrestored',reset);

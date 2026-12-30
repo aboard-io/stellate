@@ -31,9 +31,10 @@ struct SingingProfile {
     float mouthR = 5.5f;       // mouth opening radius (cm) for off-axis radiation corner
     float mouthWide = 65.0f;   // half-clarity angle (degrees) when head turns away
     float mouthTilt = 0.0f;    // optional mouth brightness tilt (dB; 0 = flat)
-    float massGrams = 5000.0f; // body mass (g) for blow scaling
-    float mouthZ = 70.0f;      // mouth height (cm); hits above favour jaw/head, below favour leak/crack
+    float massGrams = 5000.0f; // effective resonating mass (g) for blow scaling
+    float mouthZ = 70.0f;      // acoustic reference height (cm) for blow colour
     float tough = 1.0f;        // wear threshold scale (1 = normal)
+    float jawZ = 0.f;         // height of the physical jaw when different from mouthZ
 };
 
 class SingingBody : public Thing {
@@ -79,6 +80,11 @@ public:
     void begin(World& w) override { b = {}; restore(w.me()); }
     void seam(World& w) override { restore(w.me()); b.faultWait = 0; }
 
+    // A tap on the breastplate excites the same three modes as a knock.
+    void hand(World& w, Touch what, int, float, float how) override {
+        if (what == HIT && profile().jawZ > 0) knocked(w, how);
+    }
+
     void knocked(World& w, float how) override {
         const float h = unit(how);
         if (h < 0.01f) return;
@@ -104,8 +110,9 @@ public:
         const float wear = wearDial(w) * 0.02f;
         if (e * wear > 1.2f * p.tough && b.faultWait <= 0.f) {
             uint8_t first = FAULT_CRACK;
-            if (loc.z < p.mouthZ * 0.65f) first = FAULT_LEAK;
-            else if (loc.z < p.mouthZ * 0.92f) first = FAULT_CRACK;
+            const float jawZ = p.jawZ > 0 ? p.jawZ : p.mouthZ;
+            if (loc.z < jawZ * 0.65f) first = FAULT_LEAK;
+            else if (loc.z < jawZ * 0.92f) first = FAULT_CRACK;
             else if (std::fabs(loc.y) > 4.f) first = FAULT_TURNED;
             else first = FAULT_JAW;
             const uint8_t order[4] = { first, FAULT_LEAK, FAULT_CRACK, FAULT_JAW };
@@ -121,7 +128,7 @@ public:
                 piece.r = pick == FAULT_JAW ? 2.4f : pick == FAULT_TURNED ? 1.8f : 1.3f;
                 piece.grams = pick == FAULT_JAW ? 28.f : 12.f;
                 piece.bounce = 0.25f; piece.drag = 0.4f;
-                piece.at = w.me().place(w.me().mouth().at);
+                piece.at = p.jawZ > 0 ? q.met.at : w.me().place(w.me().mouth().at);
                 piece.v = w.me().place({ 35.f, 40.f * (w.dice(++b.serial) * 2 - 1), 45.f }) - w.me().place({});
                 w.letGo(piece);
             }
@@ -198,24 +205,20 @@ public:
         b.nose.move(unit(goal.nose), dt, 110.f);
         b.breath.move(unit(goal.breath), dt, 85.f);
 
-        // Attend to the nearest player for a phrase. No glances at individual notes.
-        if ((b.watch -= dt) <= 0) {
-            b.watch = .65f;
-            float best = 1e9f;
-            b.glance = 0;
-            for (int i=0; i<w.things; ++i) {
-                const auto& other = w.player[i];
-                if (i==w.self || !other.on || other.mute || !other.held()) continue;
-                const Vec q = w.me().local(w.source(i));
-                const float d = q.x*q.x + q.y*q.y;
-                if (d<best) { best=d; b.glance=.24f*q.y/std::sqrt(1+d); }
-            }
+        // A sliding ferrule follows the sounding key, including a key
+        // already down when the player joined the Room.
+        int key = who.note;
+        if (key < 0 || !(who.keys[key >> 5] & (1u << (key & 31)))) {
+            key = -1;
+            if (who.held()) for (int k = 127; k >= 0; --k)
+                if (who.keys[k >> 5] & (1u << (k & 31))) { key = k; break; }
         }
+        b.pitch.move(key < 0 || who.mute ? 0 : unit((float(key) + who.bend - 28) / 60), dt, 42.f);
         const float bass = who.note<0 ? .45f : unit((float(72-who.note))/28.f);
         b.doors.move(b.phone ? .15f+.85f*bass : 0, dt, 9.f);
         const float bar = float(w.pos16/16 - std::floor(w.pos16/16));
-        b.sway.move(b.phone ? s88m::sin(6.2831853f*bar) : 0, dt, 5.f);
-        const float yawGoal = (b.broken & FAULT_TURNED) ? b.headSign * 1.35f : b.glance;
+        b.sway.move(profile().jawZ == 0 && b.phone ? s88m::sin(6.2831853f*bar) : 0, dt, 5.f);
+        const float yawGoal = (b.broken & FAULT_TURNED) ? b.headSign * 1.35f : 0.f;
         b.headYaw.move(yawGoal, dt, (b.broken & FAULT_TURNED) ? 38.f : 3.4f);
         // Invalidate the Room rays only at audible changes of bearing.
         auto& mouth = w.put[w.self];
@@ -357,7 +360,7 @@ public:
     bool quiet() const override {
         if (silent <= 512 || hitLeft > 0) return false;
         if (b.crackTimer > 0) return false;
-        if (b.jaw.v != 0 || b.lips.v != 0 || b.tongue.v != 0 || b.nose.v != 0 || b.breath.v != 0 || b.headYaw.v != 0 || b.sway.v != 0 || b.doors.v != 0) return false;
+        if (b.pitch.v != 0 || b.jaw.v != 0 || b.lips.v != 0 || b.tongue.v != 0 || b.nose.v != 0 || b.breath.v != 0 || b.headYaw.v != 0 || b.sway.v != 0 || b.doors.v != 0) return false;
         if (b.jaw.x > 1e-4f || b.lips.x > 1e-4f || b.tongue.x > 1e-4f || b.nose.x > 1e-4f || b.breath.x > 1e-4f) return false;
         for (int k = 0; k < SingingProfile::MAX_MODES; ++k)
             if (mode[k].y1 * mode[k].y1 + mode[k].y2 * mode[k].y2 > 1e-10f) return false;
@@ -366,7 +369,7 @@ public:
 
     // Standard tell layout shared by all singing robot looks:
     //   [0] jaw  [1] lips  [2] tongue  [3] nose  [4] breath  (each 0..1)
-    //   [5] loud [6] broken (0..15)    [7] headYaw (rad)     [9] phone (0..39)
+    //   [5] loud [6] broken (0..15)    [7] headYaw (rad)     [8] pitch   [9] phone (0..39)
     //   [10..11] bass opening and bar sway
     int tell(float* t) const override {
         t[0] = unit(b.jaw.x);
@@ -377,7 +380,7 @@ public:
         t[5] = unit(loudEnv);
         t[6] = float(b.broken);
         t[7] = b.headYaw.x;
-        t[8] = 0;
+        t[8] = unit(b.pitch.x);
         t[9] = float(b.phone);
         t[10] = b.doors.x; t[11] = b.sway.x;
         return 12;
@@ -412,7 +415,8 @@ protected:
             float age = 0, height = 0, rise = 0, along = 0, speed = 0, tilt = 0, spin = 0;
         } lid;
         Spring jaw, lips, tongue, nose, breath, headYaw, doors, sway;
-        float watch = 0, glance = 0, attack = 0;
+        Spring pitch;
+        float attack = 0;
         float crackTimer = 0;
         float faultWait = 0, impact = 0, blowPhase = 0, headSign = 1.f;
         uint32_t wearing = 0, serial = 0;

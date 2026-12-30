@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
-const READ = 1000e3, PARSED = 950e3, LATER = 600e3; // bytes (of them 200 KB the players' networks, 169 KB the recording), characters of JSON (a text parsed again, as the song is for its copies, counts once), and the bytes that come by themselves after it
+const READ = 1000e3, PARSED = 950e3, LATER = 600e3; // bytes (including the 169 KB recording), characters of JSON (a text parsed again, as the song is for its copies, counts once), and the bytes that come by themselves after it
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' }), errors = [];
 page.on('pageerror', e => errors.push(String(e.stack || e)));
@@ -31,6 +31,7 @@ assert.ok(at.parsed < PARSED, `${at.parsed} characters parsed before the song pl
 // by itself: the packed contents, and nothing whole
 await page.waitForFunction(() => window.S88Drawers.NAMES.every(n => window.S88Drawers.open().bytes[n] > 0), null, { timeout: 30000 });
 await page.waitForTimeout(1500); await Promise.all(wait);
+assert.deepEqual([...got.keys()].filter(f => /^cards\/(neural9-|vox-ml)/.test(f)), [], 'River needs only its singers');
 assert.ok(sum(got) - sum(first) < LATER, `${sum(got) - sum(first)} bytes came after it, more than ${LATER}`);
 const never = ['genres.json', 'presets/patches.json', 'presets/kits.json', 'presets/ops.json'], asked = ['presets/library.json', 'library-index.json', 'docs/index.json', 'docs/book.json', 'spl/scripts.json', 'spl/scores/index.json'];
 assert.deepEqual([...never, ...asked].filter(f => got.has(f)), [], 'read before anybody asked for it');

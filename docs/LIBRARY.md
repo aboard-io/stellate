@@ -37,19 +37,21 @@ export const data = fromRows([
   { id: 'b', name: 'Beans', load: 40 }
 ], { kind: () => 'bin', group: () => ['Market'], size: 'load' })
 
+/** @typedef {import('zoom-atlas').Thing & { data: { load: number } }} Bin */
+/** @param {Bin} t */
 const say = t => t.data.load + '% full' + (t.data.load > 80 ? ' — High' : '')
 const stock = definePlugin({
   name: 'shop/stock', api: 1, version: '1', about: 'Market bins',
   kinds: { bin: {
     name: 'Bin', say,
-    draw: { glance(p, t) {
+    draw: { glance(p, /** @type {Bin} */ t) {
       p.rect(0, 0, p.w * t.data.load / 100, 6, { fill: 'accent' })
     } },
     open: { width: 360, height: 240, scroll: 'y',
-      mount(box, t) {
+      mount(box, /** @type {Bin} */ t) {
         const button = document.createElement('button')
         button.className = 'za-b edged'
-        const update = item => { button.textContent = say(item) + ' · Empty bin' }
+        const update = (/** @type {Bin} */ item) => { button.textContent = say(item) + ' · Empty bin' }
         update(t)
         button.onclick = () => data.patch(t.id, { data: { load: 0 }, size: 0 })
         box.append(button)
@@ -86,16 +88,44 @@ Open it from the list to read every field.
 ```js
 import { definePlugin } from 'zoom-atlas'
 
+/** @typedef {import('zoom-atlas').Thing & { data: { customer: string, total: string } }} Invoice */
 export default definePlugin({
   name: 'shop/billing', version: '1', api: 1, about: 'Invoices',
   kinds: { invoice: {
-    name: 'Invoice', say: t => t.data.total,
-    read: (_, t) => ({
+    name: 'Invoice', say: (/** @type {Invoice} */ t) => t.data.total,
+    read: (_, /** @type {Invoice} */ t) => ({
       name: t.name, parts: [],
       facts: [['Customer', t.data.customer], ['Total', t.data.total]]
     })
   } }
 })
+```
+
+### What comes first in a folder
+
+A folder called Hymns held 225 pieces. The first screen showed a mass,
+an opera composer and a symphony. A visitor said that no hymns showed up.
+
+Give each row two scores. Put the best examples first. Use liking to break
+ties. Check the first ten names in each folder with the real collection.
+
+```js
+import { fromRows } from 'zoom-atlas'
+import { find } from 'zoom-atlas/parts'
+
+/** @typedef {{ name: string, fit: number, stars: number }} Song */
+const songs = [
+  { name: 'Mass', fit: 1, stars: 5 },
+  { name: 'Morning hymn', fit: 2, stars: 3 },
+  { name: 'Evening hymn', fit: 2, stars: 4 }
+]
+const data = fromRows(songs, {
+  group: () => ['Hymns'], sort: find.typical((/** @type {Song} */ s) => s.fit, (/** @type {Song} */ s) => s.stars)
+})
+const first = await data.children('Hymns', {
+  from: 0, limit: 10, signal: new AbortController().signal
+})
+export const names = first.items.map(t => t.name) // Evening hymn, Morning hymn, Mass
 ```
 
 ### Load one page at a time
@@ -165,6 +195,7 @@ import { createAtlas } from 'zoom-atlas'
 import flow from 'zoom-atlas/flow'
 import { fromXML } from 'zoom-atlas/xml'
 
+/** @param {string} bill */
 export const show = async bill =>
   createAtlas('#bill', { data: fromXML(await (await fetch(bill)).text()), use: [flow] })
 ```
@@ -225,7 +256,7 @@ before you call it.
 import { answers } from 'zoom-atlas/remote'
 import { fromSQL } from 'zoom-atlas/sql'
 
-/** @param {{ query(sql: string, values: string[]): Promise<{ rows: any[] }> }} pool */
+/** @param {{ query(sql: string, values: string[]): Promise<{ rows: Record<string, unknown>[] }> }} pool */
 export const database = pool => answers(fromSQL(
   async (sql, values) => (await pool.query(sql, values)).rows,
   { dialect: 'postgres', name: 'Shop', live: 2000 }))
@@ -252,13 +283,13 @@ way. The map is there, and nobody sees it: its own commands, for the eye, the
 lock and what is chosen, are under `map:`. Name them in `only` to walk them too.
 
 ```js
+import { definePlugin } from 'zoom-atlas/core'
 import { explore, fuzz } from 'zoom-atlas/prove'
 
-/** @type {import('zoom-atlas').Plugin} */
-const lamp = {
+const lamp = definePlugin({
   name: 'home/lamp', version: '1', api: 1, about: 'A lamp', state: { on: false },
   commands: { turn: { doc: 'Turns it on or off', does: c => ({ set: { on: !c.state.on } }) } }
-}
+})
 export const { whole, broken, states } = explore([lamp], {
   always: s => typeof s['home/lamp'].on === 'boolean' || 'it is neither on nor off'
 })
@@ -275,15 +306,14 @@ log, and plays the log again. `world` is what is outside, for commands to look
 at. What a command came to that looked is in the log, so a replay needs no world.
 
 ```js
-import { createEngine, explore, replay } from 'zoom-atlas/graph'
+import { createEngine, explore, part, replay } from 'zoom-atlas/graph'
 
-/** @type {import('zoom-atlas/graph').Part<{ n: number }>} */
-const count = { name: 'count', state: { n: 0 }, commands: {
+const count = part({ name: 'count', state: { n: 0 }, commands: {
   up: { doc: 'One more', can: c => c.state.n < 9 || 'It is full',
     does: c => ({ set: { n: c.state.n + 1 }, back: [['down']] }) },
   down: { doc: 'One less', can: c => c.state.n > 0 || 'It is empty',
     does: c => ({ set: { n: c.state.n - 1 }, back: [['up']] }) }
-} }
+} })
 const engine = createEngine({ parts: [count] })
 engine.run('count:up')
 engine.run('undo')
@@ -347,12 +377,13 @@ The log keeps at least four lines. It is diagnostic. Keep application data separ
 // types/index.d.ts: createAtlas, definePlugin, defineTheme, defineShell, fromRows, fromTree, fromPages
 function createAtlas(el: string | HTMLElement, o: AtlasOptions): Atlas;
 /** Each of these three checks what it is given, freezes it and gives it back */
-function definePlugin<S = any>(plugin: Plugin<S>): Plugin<S>;
+function definePlugin<S extends object = object, const N extends PluginName = PluginName, const C extends Record<string, unknown> = Record<string, unknown>,
+  const E extends Record<string, unknown> = Record<string, unknown>>(plugin: Written<S, N, C, E>): Plugin<S, N>;
 function defineTheme(theme: Theme): Theme;
 function defineShell(shell: Shell): Shell;
-function fromRows<T>(rows: readonly T[], how?: RowMap<T>): EditableSource<readonly T[]>;
-function fromTree(root: Item): EditableSource<Item>;
-function fromTree<T>(root: T, how: TreeMap<T>): EditableSource<T>;
+function fromRows<T>(rows: readonly T[], how?: RowMap<T>): Full<readonly T[]>;
+function fromTree(root: Item): Full<Item>;
+function fromTree<T>(root: T, how: TreeMap<T>): Full<T>;
 function fromPages(children: Source['children'], more?: Partial<Source>): Source;
 ```
 
@@ -412,7 +443,7 @@ interface AtlasOptions {
   /** false turns off app, region and map shortcuts. Tree navigation stays on. */
   shortcuts?: boolean;
   /** the settings of plug-ins, as `acme/review:mine` */
-  settings?: Record<string, Json>;
+  settings?: Record<string, Setting['default']>;
   /** the history of your own program, for undo and redo */
   history?: History;
   /** at least four lines. The most lines that the log keeps. 2,000 when nothing is said. Infinity keeps all of them */
@@ -428,9 +459,9 @@ type Ran = { ok: true; said?: string } | { ok: false; why: string };
 interface MenuItem { command: string; args?: Json; name?: string }
 interface Atlas {
   /** Everything that is done goes through here. group: runs of one drag have the same, and are one step to take back */
-  run(command: string, args?: object, o?: { group?: string }): Ran;
+  run(command: string, args?: Json, o?: { group?: string }): Ran;
   /** true, or why not. It changes nothing */
-  can(command: string, args?: object): true | string;
+  can(command: string, args?: Json): true | string;
   /** Select a loaded item or fetch it with get. now skips animation. afar: a map shows all of it, with the item in its frame. */
   go(id: string, o?: { open?: boolean; now?: boolean; afar?: boolean }): Promise<boolean>;
   /** changes any of the options. The place is kept, and what is open stays open */
@@ -451,7 +482,7 @@ interface Atlas {
   readonly shell: ShellNow;
   /** Shortcut to command ID, region name or local map action. */
   readonly keys: ReadonlyMap<string, string>;
-  readonly commands: ReadonlyMap<string, Command>;
+  readonly commands: ReadonlyMap<string, AnyCommand>;
   readonly history: History;
   /** What was run, and what was answered. Of going from thing to thing only the last is kept, and of all the last `log` lines */
   readonly log: readonly LogLine[];
@@ -492,6 +523,12 @@ Implement `get` to open unloaded IDs and `locate` to reveal their path and row.
 Use `Item.size` or map a row's size to give a layout its weights.
 Use numeric offsets for random access. A page holds at most 200 items.
 Use `fromServer` for an Atlas chunk server. Give every item a readable name.
+Two items can have the same label. The chunk writer and reader refuse a
+second row with the same ID.
+
+If you compare an index of versions by name, have the writer refuse a
+second use of a name. Compare the index with itself in a test. One duplicate
+made a page report a new version every time it asked.
 
 <details>
 <summary>Data declarations</summary>
@@ -518,8 +555,9 @@ interface Item {
   /** from and to, in years */
   when?: readonly [number, number];
   /** what your own rows hold. `match` and `where` look in it by name; your own plug-ins do what they like. One name is
-   * the library's: with `door: true` a thing leads to another place, and is no tab beside its neighbours */
-  data?: any;
+   * the library's: with `door: true` a thing leads to another place, and is no tab beside its neighbours. Who made the rows knows what they
+   * hold, and says it: `Thing & { data: { load: number } }` */
+  data?: unknown;
   /** how many children it has, when they are to be asked for */
   count?: number;
   /** true: it has children, to be asked for */
@@ -601,7 +639,7 @@ type Content =
 ```ts
 // types/data.d.ts: EditableSource, RowMap, TreeMap, Reading, Range, Data
 /** A source of your own rows. The map follows what you change */
-interface EditableSource<T = any> extends Source {
+interface EditableSource<T = unknown> extends Source {
   /** all of the rows anew. What stays keeps its place where it can */
   set(rows: T): void;
   patch(id: string, facts: Partial<Item> | { [key: string]: unknown }): void;
@@ -649,6 +687,21 @@ interface Data {
 ```
 
 </details>
+
+### Find
+
+With `find` from `zoom-atlas/parts`, `find.create(search, show)` gives
+`look(words, missing)` and `stop()`. Supply a search that returns a promise
+of hits. Call `stop()` on close. Late answers are ignored.
+
+`show(state, hits, missing)` gets `idle` for a blank field and `short` if
+you give a positive count of missing parts. Neither starts a search.
+Otherwise it gets `looking`, then `found`, `empty` or `failed`. Clear the timer
+when it fires. We once counted a spent timer as a search still in progress.
+
+Keep the folder and the unfinished tune in the address. On opening it,
+apply the same test as when typing. For one note of four, call
+`look('C', 3)`. Show the folder and say “3 more notes to search.”
 
 ### Extensions and commands
 
@@ -710,10 +763,12 @@ and Escape remain available. Text fields keep typing and native editing keys.
 <summary>Plugin declarations</summary>
 
 ```ts
-// types/plugin.d.ts: Plugin, Setting, PluginHost, Is, Match, Kind, Quad
-/** Kinds are global. Other names are local. For example, `done` in acme/review is `acme/review:done` outside */
-interface Plugin<S = any> {
-  name: `${string}/${string}`;
+// types/plugin.d.ts: PluginName, Plugin, Written, Taken, Setting, PluginHost, Is, Match, Kind, Quad
+/** whose it is, a stroke, and what it is */
+type PluginName = `${string}/${string}`;
+/** Kinds are global. Other names are local. For example, `done` in acme/review is `acme/review:done` outside. S: its state */
+interface Plugin<S extends object = object, N extends string = PluginName> {
+  name: N;
   version: string;
   api: 1;
   about: string;
@@ -728,17 +783,27 @@ interface Plugin<S = any> {
   settings?: Record<string, Setting>;
   /** what its own state is at first: plain JSON. Only its commands change it */
   state?: S;
-  kinds?: Record<string, Kind>;
+  kinds?: Record<string, Kind<S>>;
   layouts?: Record<string, Layout>;
   lenses?: Record<string, Lens>;
   overlays?: Record<string, Overlay<S>>;
-  commands?: Record<string, Command<S>>;
-  effects?: Record<string, Effect>;
+  commands?: Record<string, Command<S, unknown>>;
+  effects?: Record<string, AnyEffect>;
+  /** what it would do as things stand, best first, each with why (`createHelp`) */
+  hints?(ctx: Context<S>): readonly Hint[];
   views?: Record<string, View<S>>;
   shells?: Record<string, Shell>;
   /** only for what lives: timers, sockets, listeners. It gives back how to end them */
   start?(host: PluginHost<S>): void | Stop;
 }
+/** A plug-in as it is written. The state of its commands, and what each command and effect takes, come from `state` and `input`:
+ * nothing is declared twice, and a slip is told before anything runs. C: the schemas of its commands. E: those of its effects */
+type Written<S extends object, N extends string, C, E> = Omit<Plugin<S, N>, 'commands' | 'effects'> & {
+  commands?: { [K in keyof C]: Command<S, Taken<C[K]>, Taken<C[K], false>, C[K]> & { input?: Schema } };
+  effects?: { [K in keyof E]: Omit<Effect<Taken<E[K]>>, 'input'> & { input?: E[K] & Schema } };
+};
+/** what a schema lets through. Without one, nothing. Without Filled it is what may be given: a name with a `default` may then be left out */
+type Taken<S, Filled extends boolean = true> = Schema extends S ? {} : Given<S, Filled>;
 type Setting = { doc: string; address?: boolean } & (
   | { type: 'boolean'; default: boolean }
   | { type: 'number'; default: number; least?: number; most?: number }
@@ -746,11 +811,12 @@ type Setting = { doc: string; address?: boolean } & (
   | { type: 'choice'; default: string; choices: readonly [string, ...string[]] }
 );
 /** What a plug-in may do. It is less than the atlas: it cannot end it, change its options or ask a question */
-interface PluginHost<S = any> extends Pick<Atlas,
+interface PluginHost<S extends object = object> extends Pick<Atlas,
   'run' | 'can' | 'go' | 'thing' | 'data' | 'menu' | 'on' | 'place' | 'chosen'> {
   /** the plug-in's own state, as in a command */
   readonly state: Readonly<S>;
-  setting(name: string): any;
+  /** one of the plug-in's settings. undefined: it has none of this name */
+  setting(name: string): Setting['default'] | undefined;
   /** the color of a token now, as '#rrggbb', for a canvas of your own. The event `theme` says when to ask again */
   paint(token: Paint): string;
   /** says that pictures or marks must be made again, though no thing and no state has changed */
@@ -766,7 +832,7 @@ interface Match {
   /** ends of its name: '.csv' */
   ends?: readonly string[];
 }
-interface Kind {
+interface Kind<S extends object = object> {
   name: string | readonly [one: string, many: string];
   color?: string;
   /** an SVG path, drawn as a line in a square of 24 */
@@ -778,10 +844,10 @@ interface Kind {
   /** a sheet, which the library sets at every size. null: this one has none */
   read?(content: Content | null, thing: Thing): Sheet | null;
   /** or marks of your own. A level that is missing uses the one before */
-  draw?: { glance?: Draw; face?: Draw; page?: Draw };
+  draw?: { glance?(pen: Pen, thing: Thing): void; face?(pen: Pen, thing: Thing): void; page?(pen: Pen, thing: Thing): void };
   /** its picture is all there is of it: from edge to edge and at any size, with no name written on it. The name is still said */
   bare?: boolean;
-  open?: Open;
+  open?: Open<S>;
 }
 type Quad = readonly [x: number, y: number, w: number, h: number];
 ```
@@ -832,7 +898,7 @@ interface Lens {
   say(thing: Thing): string;
 }
 /** Marks on things. It says what; the map finds room, counts what is in closed things and keeps off names */
-interface Overlay<S = any> {
+interface Overlay<S extends object = object> {
   marks(ctx: Context<S>): readonly Mark[];
   /** what a closed thing says of the marks in it */
   roll?(count: number): string;
@@ -878,7 +944,7 @@ interface LiveAt {
   h: number;
 }
 /** Another way to look at the same things, for a region of a shell */
-interface View<S = any> {
+interface View<S extends object = object> {
   name: string;
   mount(box: HTMLElement, host: PluginHost<S>): { show(place: Place): void; resize?(size: Size): void; close(): void };
 }
@@ -890,9 +956,9 @@ interface View<S = any> {
 <summary>Command declarations</summary>
 
 ```ts
-// types/command.d.ts: Context, Command
+// types/command.d.ts: Context, Command, Effect
 /** What a command, a mark or a view may look at. It is frozen, and nothing in it changes while it is read */
-interface Context<S = any> {
+interface Context<S extends object = object> {
   /** the plug-in's own state. No other plug-in sees it */
   readonly state: Readonly<S>;
   readonly place: Place;
@@ -901,24 +967,27 @@ interface Context<S = any> {
   readonly open: readonly OpenPlace[];
   /** ms since 1970, when the command was run. It is in the log, so that a run plays again the same */
   readonly now: number;
-  /** one of the plug-in's settings */
-  setting(name: string): any;
+  /** one of the plug-in's settings. undefined: it has none of this name */
+  setting(name: string): Setting['default'] | undefined;
   /** a thing that is loaded */
   thing(id: string): Thing | null;
   /** all that are loaded. For marks and lines: a command that goes by it depends on what was looked at before */
   things(): Iterable<Thing>;
   /** The map as it is seen now, or null when none is. Look, and ask nothing else of it: it may change with any version. What a command
    * comes to that looked is in the log */
-  readonly world: any;
+  readonly world: unknown;
 }
-/** Something that can be done, which may look at all of the above */
-type Command<S = any, A = any> = graph.Command<S, A, Context<S>>;
+/** Something that can be done, which may look at all of the above. S: the state of its plug-in. A: what it takes */
+type Command<S extends object = object, A = unknown, E = A, I = graph.Schema> = graph.Command<S, A, Context<S>, E, I>;
+/** Something that waits. It has the atlas's data */
+type Effect<I = unknown, O = unknown> = graph.Effect<I, O, Data>;
 ```
 
 ```ts
 // ui/lib/command-graph/index.d.ts: Command, Schema, Call, Done, Later, Answered
 /** Something that can be done. `can` and `does` answer at once, change nothing, and ask no clock and no network */
-interface Command<S = any, A = any, C = Context<S>> {
+/** S: the state of its part. A: what it takes. C: what it looks at. E: what is given, before the defaults are filled in */
+interface Command<S = unknown, A = unknown, C = Context<S>, E = A, I = Schema> {
   /** what it does, as a tip and an agent say it */
   doc: string;
   /** its name on a button and in a list, one or two words: `Export`. Without it, `doc` is shown */
@@ -926,7 +995,7 @@ interface Command<S = any, A = any, C = Context<S>> {
   /** For what is on or off: whether it is on. Its button is then pressed, and its row has a mark. It answers like `can` */
   pressed?(ctx: C): boolean;
   /** what it takes. Without it, nothing */
-  input?: Schema;
+  input?: I;
   /** the keys it asks for: `R`, `Mod+Z`. A person's own come first */
   keys?: string | readonly string[];
   /** where a thumb finds it. `inner`: only another command or an effect runs it, and it is in no list */
@@ -940,7 +1009,7 @@ interface Command<S = any, A = any, C = Context<S>> {
   /** what else people call it, for `find` */
   words?: readonly string[];
   /** inputs that show it, each with what it is for. They are checked against `input` */
-  examples?: readonly Example<A>[];
+  examples?: readonly Example<E>[];
   /** what to do first, when `can` says no, so that it can be done */
   needs?(ctx: C, args: A): readonly Call[];
   /** what goes well after it, best first */
@@ -972,7 +1041,7 @@ interface Schema {
 /** A command and what it is given. In its own part `add` is enough; from outside it is `cart:add` */
 type Call = readonly [command: string, args?: Json];
 /** What a command gives back. It is checked, and does all of it or nothing */
-interface Done<S = any> {
+interface Done<S = unknown> {
   /** the parts of the part's own state that change */
   set?: Partial<S>;
   /** other commands, in the same step. If one cannot be done, none of it is */
@@ -997,14 +1066,14 @@ interface Later {
   failed?: string;
 }
 /** What a command named in `done` is given, and one named in `failed` */
-interface Answered<I = any, O = any> { input: I; answer: O }
+interface Answered<I = Json, O = Json> { input: I; answer: O }
 ```
 
 ```ts
 // ui/lib/command-graph/index.d.ts: Failed, Effect, History, LogLine
-interface Failed<I = any> { input: I; why: string }
+interface Failed<I = Json> { input: I; why: string }
 /** Something that waits: a request, a file. It cannot change anything: its answer goes to a command */
-interface Effect<I = any, O = any, D = any> {
+interface Effect<I = unknown, O = unknown, D = unknown> {
   doc: string;
   input?: Schema;
   does(input: I, q: { signal: AbortSignal; data: D }): Promise<O>;
@@ -1175,7 +1244,7 @@ interface Placed {
 ```ts
 // types/body.d.ts: Open, Body, BodyHost
 /** How a kind of thing opens */
-interface Open {
+interface Open<S extends object = object> {
   /** the size it is best at, in px at type 1 */
   width: number;
   height: number;
@@ -1191,7 +1260,7 @@ interface Open {
   panel?: boolean;
   /** Fills the box. It is called once, and the box stays the same element until `close`.
    * A drag that is the body's own calls `preventDefault` in `pointerdown` */
-  mount(box: HTMLElement, thing: Thing, ctx: BodyHost, was: { kept: Json | undefined }): Body | void;
+  mount(box: HTMLElement, thing: Thing, ctx: BodyHost<S>, was: { kept: Json | undefined }): Body | void;
 }
 /** All of it may be left out */
 interface Body {
@@ -1212,7 +1281,7 @@ interface Body {
   /** undo all that `mount` did */
   close?(): void;
 }
-interface BodyHost extends PluginHost {
+interface BodyHost<S extends object = object> extends PluginHost<S> {
   /** Says that this body has work that is not saved. It is not put away until the hold is let go */
   hold(why: string): Stop;
 }
@@ -1545,7 +1614,7 @@ function tell(report: Report): string;
 <summary>Core declarations</summary>
 
 ```ts
-// types/core.d.ts: themes, layouts, Dressed, look, css, Drawing, pen
+// types/core.d.ts: themes, layouts, Dressed, look, css, Drawn, Drawing, pen
 /** the themes that come with it */
 const themes: Readonly<Record<'paper' | 'white' | 'black' | 'newspaper' | 'circuit' | 'storybook', Theme>>;
 /** the layouts that come with it */
@@ -1558,16 +1627,18 @@ interface Dressed {
   /** '#rrggbb', by the names of the colors */
   readonly names: Readonly<Record<string, string>>;
   readonly faults: readonly import('./fault.js').Fault[];
+  readonly [made]: 'look';
 }
 function look(theme: Theme | string, mode?: Mode,
   o?: { density?: 'roomy' | 'normal' | 'dense'; rules?: readonly { from: string; at: number; rule: Rule }[] }): Dressed;
 /** it as one rule of CSS, for a page that is made before any script has run */
 function css(look: Dressed, selector: string): string;
-/** Marks that have been drawn. What is in them is not public */
-interface Drawing { readonly marks: readonly unknown[]; readonly w: number; readonly h: number;
+/** One mark that has been drawn. What is in it is not public */
+interface Drawn { readonly [made]: 'mark' }
+interface Drawing { readonly marks: readonly Drawn[]; readonly w: number; readonly h: number;
   readonly words: readonly string[]; readonly faults: readonly string[] }
 /** draws a picture of a thing, for a test or a file. measure: how wide words are at size 1 */
-function pen(draw: Draw, thing: unknown, w: number, h: number,
+function pen<T>(draw: (pen: Pen, thing: T) => void, thing: T, w: number, h: number,
   o: { measure(text: string, weight: number): number; paint?(name: string, word?: boolean): string; sign?(name: string): string | undefined;
     budget?: number }): Drawing;
 ```
@@ -1575,7 +1646,7 @@ function pen(draw: Draw, thing: unknown, w: number, h: number,
 ```ts
 // types/core.d.ts: svg, read, laid
 /** marks as SVG */
-function svg(marks: readonly unknown[], w: number, h: number, o?: { ground?: string; say?: string; id?: string }): string;
+function svg(marks: readonly Drawn[], w: number, h: number, o?: { ground?: string; say?: string; id?: string }): string;
 /** Reads a source, a page at a time, for as many as look. It holds what they look at, and lets the rest go */
 function read(source: Source, o?: { keep?: number; name?: string }): Data & {
   thing(id: string): import('./data.js').Thing | null;

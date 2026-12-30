@@ -18,7 +18,7 @@ Everything on screen is one of a few parts. A page never draws its own version o
 
 | Element | For | On the page |
 |---|---|---|
-| Button | an action, or a switch | `g.b`, `S88Plain.h('button')` |
+| Button | an action, or a switch | `S88Plain.action`, `S88Plain.h('button')` |
 | Choice | one of a few | `S88Plain.choice` |
 | Menu | one of many, or actions about one thing | `S88Plain.menu` |
 | Knob, slider, bar | a value you set by ear or compare by eye ([16](#16-the-studios-knobs-and-sliders)) | `S88Plain.knob`, `fader`, `slider`; `S88Controls.control` chooses |
@@ -30,7 +30,11 @@ Everything on screen is one of a few parts. A page never draws its own version o
 
 ## 2. Sizes
 
-Use size and spacing variables from `ui/kit/plain.css`. Standard controls are 30 px high, row headers allow 24 px and touch targets need 44 px. The smallest interactive target is 24 px. Align names and values to common column edges.
+Use size and spacing variables from `ui/kit/plain.css`. Standard desktop buttons are 30 px high. Compact rows allow 24 px and touch targets need at least 44 px. The smallest interactive target is 24 px. Align names and values to common column edges.
+
+Use `S88Plain.action(label, props, options)` for a labeled button. The default is a raised white button. Use `variant: 'primary'` for the main action, `'quiet'` for a supporting action, `'toggle'` with `aria-pressed` for a switch, and `'danger'` for destructive actions. Pass a command ID as `command` to use its icon, or choose a `symbol` from the library. The caller supplies `onclick`. Keep the label meaningful on its own. Use `compact: true` in dense desktop rows.
+
+InfoSliders share the fill and notch colors in `ui/kit/plain.css`. Set the track color through `--c` so horizontal controls and vertical faders use the same contrast.
 
 ## 3. Type
 

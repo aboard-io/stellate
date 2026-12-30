@@ -5,15 +5,16 @@
 import { told } from './faults.js';
 import { chance, made } from './json.js';
 /** @typedef {import('./index.js').Act} Act */
-/** @typedef {import('./index.js').StrollOptions} Options */
+/** @typedef {{ act: string, args: unknown }} Done */
 
-/** @param {Options} o @returns {Promise<import('./index.js').Strolled>} */
+/** @template R @param {import('./index.js').StrollOptions<R>} o @returns {Promise<import('./index.js').Strolled>} */
 async function stroll(o) {
-  const rnd = chance(o.seed ?? 1), acts = new Map(o.acts.map(a => [a.name, a])), names = [...acts.keys()], often = o.acts.flatMap(a => Array(a.often ?? 1).fill(a.name)), /** @type {Record<string, number>} */ ran = {};
+  const rnd = chance(o.seed ?? 1), acts = new Map(o.acts.map(a => [a.name, a])), names = [...acts.keys()], often = o.acts.flatMap(a => Array.from({ length: a.often ?? 1 }, () => a.name)), /** @type {Record<string, number>} */ ran = {};
   let refused = 0;
-  /** one step and what it broke, or null when it cannot be done now @param {any} real @param {{ act: string, args: any }} step @param {any} note */
+  /** one step and what it broke, or null when it cannot be done now @param {R} real @param {Done} step @param {Record<string, unknown>} note */
   async function go(real, step, note) {
-    const act = /** @type {Act} */ (acts.get(step.act));
+    const act = acts.get(step.act);
+    if (!act) return null;
     try {
       if (act.can && await act.can(real, step.args) !== true) return null;
       await act.do(real, step.args);
@@ -25,15 +26,17 @@ async function stroll(o) {
     }
     return undefined;
   }
-  /** what these break, from the start @param {readonly any[]} way */
+  /** what these break, from the start @param {readonly Done[]} way */
   async function breaks(way) {
     const real = await o.start(), note = {};
     for (const [i, s] of way.entries()) { const b = await go(real, s, note); if (b) return { ...b, way: way.slice(0, i + 1) }; }
     return null;
   }
-  const real = await o.start(), note = {}, /** @type {any[]} */ way = [], steps = o.steps ?? 100;
+  const real = await o.start(), note = {}, /** @type {Done[]} */ way = [], steps = o.steps ?? 100;
   for (let n = 0; n < steps; ++n) {
-    const act = /** @type {Act} */ (acts.get(often[Math.floor(rnd() * often.length)])), step = { act: act.name, args: (await act.make?.(rnd, real)) ?? {} };
+    const act = acts.get(often[Math.floor(rnd() * often.length)] ?? '');
+    if (!act) throw Error('A walk needs something to do');
+    const step = { act: act.name, args: (await act.make?.(rnd, real)) ?? {} };
     const b = await go(real, step, note);
     if (b === null) { ++refused; continue; }
     ran[act.name] = (ran[act.name] || 0) + 1; way.push(step);
@@ -52,9 +55,9 @@ async function stroll(o) {
   return { tried: steps, refused, ran, never: names.filter(a => !ran[a]), broken: null };
 }
 
-/** The commands of an engine as acts @param {any} engine @param {{ words?: (name: string) => readonly string[], only?: (id: string) => boolean }} [o] @returns {Act[]} */
-const acts = (engine, o = {}) => [...new Map([...engine.registry.commands.values()].map(q => [q.id, q])).values()].filter(q => q.command.touch !== 'inner' && (o.only?.(q.id) ?? true)).map(q => ({
+/** The commands of an engine as acts @param {Pick<import('./index.js').Engine, 'registry' | 'can' | 'run'>} engine @param {{ words?: (name: string) => readonly string[], only?: (id: string) => boolean }} [o] @returns {Act[]} */
+const acts = (engine, o = {}) => /** @type {import('./index.js').Act<unknown, import('./index.js').Json>[]} */ ( [...new Map([...engine.registry.commands.values()].map(q => [q.id, q])).values()].filter(q => q.command.touch !== 'inner' && (o.only?.(q.id) ?? true)).map(q => ({
   name: q.id, make: rnd => made(q.command.input, rnd, n => { const l = o.words?.(n) || ['a', 'b']; return l[Math.floor(rnd() * l.length)] ?? ''; }),
   can: (_, args) => engine.can(q.id, args) === true, do: (_, args) => { engine.run(q.id, args); },
-}));
+})));
 export { acts, stroll };

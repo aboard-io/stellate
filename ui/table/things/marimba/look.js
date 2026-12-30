@@ -20,6 +20,12 @@ const falls = (i, u, chance) => {
   return { x: barX(i) + 9 * a * v, y: top + (0.9 - top) * v * v + hop, z: barZ(i) + (s * (45 + 14 * b) - barZ(i)) * Math.pow(v, 0.8), turn: 1.9 * a * v, roll: s * (0.25 * Math.min(1, u / 0.1) + 1.1 * Math.sin(PI * v)) * (v < 1 ? 1 : 0) };
 };
 const beam = (P, name, material, colour, a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1; P.in({ x: a[0], y: a[1], z: a[2], tip: Math.atan2(-d[0], d[1]) }, () => P.part(name, material, colour, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])), size: [1, l, 1] })); };
+/** @type {TablePlayMapSpec} */
+const MARIMBA_PLAY = {
+  kind: 'bars', player: 'builtin', selfWhy: 'Built-in four-mallet rail carriage',
+  wide: 5.2, range: [LOW, LOW + BARS - 1], front: [0, 0, 1], up: [0, 1, 0],
+  items: Array.from({ length: BARS }, (_, i) => [LOW + i, barX(i), barY(i), barZ(i), broad(i), 1.8, long(i), sharp(i) ? 1 : 0, 0]),
+};
 S88TableLook('marimba', {
   ends: { out: [[64, 6, 10]] }, front: true, overview: true,
   hull: () => S88OpticsKit.corners(71,98,39),
@@ -68,7 +74,7 @@ S88TableLook('marimba', {
       const m = k.m[j], bar = t.told.length > 8 ? t.told[j] : [7, 14, 21, 28][j], hits = t.told.length > 8 ? t.told[4 + j] : 0, s = sharp(bar) ? -1 : 1;
       // (where a bar is gone the head goes on down, to the rail beside where it lay)
       const to = bare(bar) ? [barX(bar), railY(bar) + 0.3, cord(bar, -s)] : [barX(bar), barY(bar), barZ(bar) + s * (place - 0.5) * long(bar) * 0.5];
-      const hit = m.hits != null && hits !== m.hits && told; m.hits = hits; m.since = hit ? 0 : m.since + t.dt; if (hit) k.ring[bar] = 1;
+      const hit = hits !== (m.hits ?? 0) && told; m.hits = hits; m.since = hit ? 0 : m.since + t.dt; if (hit) k.ring[bar] = 1;
       const f = hit || t.still ? 1 : 1 - Math.exp(-t.dt * 14); for (let i = 0; i < 3; ++i) m.p[i] += (to[i] - m.p[i]) * f; // (it is there when the note sounds, and goes up again after)
     }
     const open = t.v('TUBES') / 100; for (let i = 0; i < BARS; ++i) { const p = lid(i); P.part('lid', 'springSteel', null, { x: p[0], y: p[1], z: p[2], roll: -PI / 2 * open }); }
@@ -96,20 +102,16 @@ S88TableLook('marimba', {
     P.light(0, HIGH + 10, 10, 60, 'sound', told ? Math.min(0.4, sum * 0.2) : 0);
   },
   wide: 5.2, // (cm: a white bar)
-  /** where a finger goes for a note: [along, high, toward the player] */ spot: (_what, n) => { const i = clamp(n - LOW, 0, BARS - 1); return [barX(i), barY(i) + 1, barZ(i)]; },
+  play: MARIMBA_PLAY,
+  /** where a finger goes for a note: [along, high, toward the player] */
+  spot(what, n) { const k = typeof n === 'number' ? n : LOW; return window.S88TablePlayMap ? window.S88TablePlayMap.spot(MARIMBA_PLAY, what, n) : [barX(clamp(k - LOW, 0, BARS - 1)), barY(clamp(k - LOW, 0, BARS - 1)) + 1, barZ(clamp(k - LOW, 0, BARS - 1))]; },
   /** close to some of its bars, seen from where one stands to play them */
-  close(_what, at, wide) { const w = Math.min(wide, 124) / 2, x = clamp(at, -60 + w, 60 - w); return { pts: [[x - w, HIGH, 34], [x + w, HIGH, 34], [x - w, HIGH + 3, -30], [x + w, HIGH + 3, -30]], pitch: 0.98, turn: -PI / 2 }; },
+  close(what, at, wide) { return window.S88TablePlayMap ? window.S88TablePlayMap.close(MARIMBA_PLAY, what, at, wide) : { pts: [[-60, HIGH, 34], [60, HIGH, 34], [-60, HIGH + 3, -30], [60, HIGH + 3, -30]], pitch: 0.98, turn: -PI / 2 }; },
   /** which bar is under a finger: up(h) is where it is, h over the floor. The black ones lie higher, so they are asked first */
-  touch(up, t) {
+  touch(up, t, only, ray) {
     const px = Math.max(0.5, t.px), near = (p, a, r) => p && Math.hypot(p[0] - a[0], p[1] - a[2]) < r;
     for (const [what, , where] of t.lies) if (what !== 'lifted') { const o = what === 'water' ? [over(where)[0], 84, 18.6] : over(where); if (near(up(o[1]), o, Math.max(1.6, 12 / px))) return null; } // (what lies there is carried)
-    for (const r of [1, 0]) {
-      const p = up(HIGH + (r ? 3.4 : 0) + 0.9); if (!p) continue; let best = -1, d = clamp(9 / px, 0.45, 2.6);
-      for (const i of ROWS[r]) { const x = Math.abs(p[0] - barX(i)) - broad(i) / 2, z = Math.abs(p[1] - barZ(i)) - long(i) / 2; if (x < d && z < 0.4) { d = x; best = i; } }
-      if (best < 0) continue; const how = clamp(0.5 + (p[1] - barZ(best)) / long(best), 0, 1); // (toward the player harder, as on the keys of the others)
-      return { is: 'key', key: LOW + best, how, vel: Math.round(48 + 72 * how), deep: -d, x: p[0], z: p[0] };
-    }
-    return null;
+    return window.S88TablePlayMap ? window.S88TablePlayMap.touch(MARIMBA_PLAY, up, t, only, ray) : null;
   },
   lid, rackAt, COG, broad, long, barX, barY, barZ, railZ: (row, end, x) => { const a = ROWS[row][0], b = ROWS[row].at(-1); return cord(a, end) + (cord(b, end) - cord(a, end)) / (barX(b) - barX(a)) * (x - barX(a)); }, // (what the engine has too: tests/table/marimba.test.mjs)
   /** what a hand can take hold of: the carriages' knob, the slide that shuts the tubes, the frame, which is hit, and what lies on the bars */

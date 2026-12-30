@@ -6,6 +6,7 @@ import { dateAt, heading } from './dates.mjs';
 import { noise, parse, sections, titleOf } from './html.mjs';
 
 /** @typedef {import('./dates.mjs').Under} Under */
+/** @typedef {import('./dates.mjs').Front} Front */
 /** @typedef {import('./html.mjs').El} El */
 /** @typedef {{ text: string, links: Array<{ at: number, title: string, name: string }> }} Said */
 /** @typedef {{ from: number, to: number, text: string, links: string[], date: string,
@@ -93,7 +94,7 @@ export function history(title, html) {
     if (t.length > LONGEST) t = t.slice(0, LONGEST).replace(/\s+\S*$/, '') + '\u2026';
     // (a link that is only a date leads to no part of what happened)
     const links = words.links.map(l => l.title).filter(q => !/^(\w+ )?\d+( BC)?$|^(AD )?\d+/.test(q));
-    out.push({ from: at.from, to: at.to, text: t[0].toUpperCase() + t.slice(1), links: [...new Set(links)],
+    out.push({ from: at.from, to: at.to, text: t.charAt(0).toUpperCase() + t.slice(1), links: [...new Set(links)],
       listed: true,
       date });
     return true;
@@ -102,7 +103,7 @@ export function history(title, html) {
   /** @param {El} list @param {Under} u @param {{ from: number, to: number } | null} own @param {string} date
    * @param {string} label */
   const items = (list, u, own, date, label) => {
-    /** what a term of a list says of what is described under it @type {{ d: any, date: string } | null} */
+    /** what a term of a list says of what is described under it @type {{ d: Front, date: string } | null} */
     let term = null;
     for (const k of kids(list, ['li', 'dt', 'dd'])) {
       const s = said(k), inner = kids(k, LISTS), here = term ? term.d : u, d = dateAt(s.text, here),
@@ -133,7 +134,7 @@ export function history(title, html) {
 
   /** @param {El} e @param {Under} u */
   const table = (e, u) => {
-    if (/\b(infobox|navbox|sidebar|metadata)\b/i.test(e.at.class || '')) return;
+    if (/\b(infobox|navbox|sidebar|metadata)\b/i.test(e.at['class'] || '')) return;
     const rows = [e, ...kids(e, ['thead', 'tbody', 'tfoot'])].flatMap(q => kids(q, ['tr'])).slice(0, MOST);
     // (a cell that goes over several rows or columns stands in each of its rows, once)
     /** @type {Array<Array<El | null>>} */ const grid = [];
@@ -142,11 +143,11 @@ export function history(title, html) {
       /** @type {Array<El | null>} */ const line = [];
       let x = 0;
       const kept = () => {
-        for (let h; (h = hold[x]) && h.left > 0; ++x) { line[x] = h.c; --h.left; }
+        for (let h = hold[x]; h && h.left > 0; h = hold[++x]) { line[x] = h.c; --h.left; }
       };
       for (const c of kids(r, ['td', 'th'])) {
         kept();
-        const w = Math.min(20, Number(c.at.colspan) || 1), h = Math.min(600, Number(c.at.rowspan) || 1);
+        const w = Math.min(20, Number(c.at['colspan']) || 1), h = Math.min(600, Number(c.at['rowspan']) || 1);
         for (let i = 0; i < w; ++i, ++x) {
           line[x] = i ? null : c;
           hold[x] = h > 1 && !i ? { c, left: h - 1 } : undefined;
@@ -158,8 +159,8 @@ export function history(title, html) {
     const wide = Math.max(0, ...grid.map(r => r.length));
     const head = grid.slice(0, 3).findIndex(r => r.filter(Boolean).length > 1 && r.every(c => !c ||
       c.tag === 'th'));
-    const names = head < 0 ? [] : grid[head].map(c => c ? said(c).text : ''), body = grid.slice(head + 1);
-    const cols = Array.from({ length: wide <= 9 ? wide : 0 }, (_, x) => {
+    const names = (grid[head] || []).map(c => c ? said(c).text : ''), body = grid.slice(head + 1);
+    const cols = Array.from({ length: wide <= 9 ? wide : 0 }, (/** @type {undefined} */ _, x) => {
       const full = body.map(r => r[x]).map(c => c ? said(c).text : '').filter(Boolean), name = names[x] || '';
       return { x, name, full: full.length,
         dates: full.filter(t => { const d = dateAt(t, { ...u, year: u.year ?? 1900, from: undefined,
@@ -183,12 +184,12 @@ export function history(title, html) {
       /^(name|title|event|battle|treaty|invention|mission)$/i.test(c.name));
     let under = u;
     for (const r of body) {
-      const full = /** @type {El[]} */ (r.filter(Boolean));
-      if (full.length === 1 && wide > 1) {
-        under = heading(said(full[0]).text, u) || under;
+      const [one, ...more] = r.filter(c => c != null);
+      if (one && !more.length && wide > 1) {
+        under = heading(said(one).text, u) || under;
         continue;
       }
-      /** @type {any} */ let at = null;
+      /** @type {Front | null} */ let at = null;
       let date = '', wrong = false;
       for (const c of dates) {
         const cell = r[c.x], t = cell ? said(cell).text : '';
@@ -199,7 +200,7 @@ export function history(title, html) {
       }
       const c = r[words.x];
       if (wrong || !c) continue;
-      const label = name && r[name.x] ? said(/** @type {El} */ (r[name.x])).text : '';
+      const called = name && r[name.x], label = called ? said(called).text : '';
       put(said(c), at || under, at, date, label.length < 60 ? label : '');
     }
   };
@@ -209,15 +210,15 @@ export function history(title, html) {
     if (sec.level > 1) {
       // (a month at the level of its year is still in that year)
       const monthly = /^(January|February|March|April|May|June|July|August|September|October|November|December|Date unknown|Unknown date)$/i.test(sec.name);
-      for (let top; (top = over[over.length - 1]) && (top.level > sec.level ||
+      for (let top = over.at(-1); top && (top.level > sec.level ||
         top.level === sec.level && !(monthly && top.u.year !== undefined &&
-          top.u.month === undefined));) over.pop();
-      const u = over.length ? over[over.length - 1].u : page;
+          top.u.month === undefined)); top = over.at(-1)) over.pop();
+      const u = over.at(-1)?.u ?? page;
       over.push({ level: sec.level, name: sec.name, u: heading(sec.name, u) || u });
     }
     if (over.some(q => SKIP.test(q.name))) continue;
     // (before the first heading only a line that says its own date is told)
-    const u = over.length ? over[over.length - 1].u : { ...page, year: undefined };
+    const u = over.at(-1)?.u ?? { ...page, year: undefined };
     const walk = (/** @type {El} */ e) => {
       if (LISTS.includes(e.tag)) items(e, u, null, '', '');
       else if (e.tag === 'table') table(e, u);
@@ -225,8 +226,10 @@ export function history(title, html) {
         // ("1851 \u2013 The town is founded." as a paragraph of its own)
         const s = said(e), d = dateAt(s.text, u);
         // (it is prose still: what it says has to be a sentence, where a line of a list need not be)
-        if (d && /[:\u2013\u2014|]\s*$/.test(s.text.slice(0, d.end)) && put(s, u, null, '',
-          '')) delete out[out.length - 1].listed;
+        if (d && /[:\u2013\u2014|]\s*$/.test(s.text.slice(0, d.end)) && put(s, u, null, '', '')) {
+          const last = out.at(-1);
+          if (last) delete last.listed;
+        }
       } else if (e.tag !== 'figure') for (const k of e.kids) if (typeof k !== 'string' && !noise(k)) walk(k);
     };
     sec.els.forEach(walk);

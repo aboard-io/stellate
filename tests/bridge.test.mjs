@@ -161,9 +161,28 @@ await M.stutter(false);
   const id=engineCall('importPcm',[Buffer.from(samples.buffer).toString('base64'),48000,'chunks']);
   check(id>=0 && await M.sampleZone(id,{sfz:1,group:'chunked'}),'large recording zoned');
   const expected=Buffer.from(engineCall('getSample',[id]).pcm,'base64');
+  /** @type {Float32Array} */
   const data=M.samples[id].data;
   check(data.length===samples.length && data.every((v,i)=>Math.round(v*32767)===expected.readInt16LE(2*i)),
         'the waveform cache received every frame in order');
+}
+// The loudest frame is on the right in the final short block. Normalizing
+// each channel (or each block) separately would change the earlier frames.
+{
+  const n=65539, pair=new Float32Array(n*2);
+  for(let k=0;k<n;k++) { pair[k*2]=.25; pair[k*2+1]=-.125; }
+  pair[2*n-1]=-1;
+  const id=engineCall('importPcm',[Buffer.from(pair.buffer).toString('base64'),48000,'pair',2,1]);
+  check(id>=0 && await M.sampleZone(id,{sfz:1,group:'pair',peak:.8}),'stereo recording zoned');
+  const s=M.samples[id];
+  check(s.loop===0 && s.loopEnd===n && s.right.length===n &&
+    [0,8191,8192,32768,65538].every(k=>Math.abs(s.data[k]-.2)<.00005 &&
+      Math.abs(s.right[k]+(k===n-1?.8:.1))<.00005),'stereo cache, wrap and common scale across blocks');
+  const count=engineCall('getSamples',[]).length;
+  const ticket=engineCall('sampleBegin',[3,48000]);
+  check(ticket>0 && !engineCall('samplePart',[ticket,1,'AAAAAA==']) &&
+    engineCall('samplePart',[ticket,0,'AAAAAA==']) && engineCall('sampleEnd',[ticket,48000,'short'])<0 &&
+    engineCall('getSamples',[]).length===count,'out-of-order or incomplete stereo cannot publish');
 }
 const files = Object.keys(M.files);
 check(files.length === 9, 'M.files: ' + files.join(' '));

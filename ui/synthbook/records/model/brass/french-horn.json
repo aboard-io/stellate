@@ -3,7 +3,6 @@
   "title": "French horn",
   "sentence": "Twelve feet of narrow tube in a coil, facing away from you, with a hand in the bell.",
   "sound": "patches:french-horn-model",
-  "also": ["models:french-horn"],
   "chain": {
     "makes": "Lips buzz in a deep, funnel shaped mouthpiece.",
     "shapes": "3.7 m of narrow tube opens into a very wide bell. The player's hand rests inside it.",

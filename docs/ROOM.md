@@ -7,8 +7,14 @@ See [How it goes](#how-it-goes) for mixer behavior and [Synths in the room](ROOM
 ## Three ways
 
 - **Play a shared instrument.** Route a second track of notes to the same instrument with `playsInto`. The engine combines keys and pedals in `Hands.cpp`. Both performances share a mixer strip.
-- **Play an object in the Room.** Use a stand host, `{ id: 'stand', state: { slot } }`. The engine reads the track's notes at their sample positions and returns the near microphone signal before the track's effects. The track retains mute, solo, level, pan, sends, freeze and stem export.
-- **Place a rack or drum machine.** Keep its patch on the track and use `track.stands` to associate it with a loudspeaker in the Room. The strip plays the direct signal. The room receives the loudspeaker signal.
+- **Play an object in the Room.** A player created for a Room piece uses a stand host, `{ id: 'stand', state: { slot, body: true } }`. The engine reads the track's notes at their sample positions and returns the near microphone signal before the track's effects. The track retains mute, solo, level, pan, sends, freeze and stem export.
+- **Seat a track.** Use `stand.put` for one track or `stand.all` for the band. Each track keeps its patch and sends its sound and notes to the body at `track.stands`. The keys move even when the body's own voices are asleep.
+
+## Singers
+
+On the Singers shelf, choose Soprano, Mezzo-soprano, Alto, Tenor, Baritone, Bass or Choir. The bellows breathe with the phrase and the track-coloured collar follows the pitch. Choose **Near** to see the felt lips shape each vowel. Drag the mouth down to raise the voice level. Tap the bellows to hear the body ring or drag across them to set the resonance. With reduced motion, only the mouth moves.
+
+When you bring a song into the Room, the leading voice layer chooses the figure. Changing Bass to Tenor shortens and narrows the brass throat at the same seat. See [Singing bodies](SINGING-ROBOTS.md) for timing, damage and saved songs.
 
 ## How it goes
 
@@ -19,13 +25,11 @@ nobody else stands there.
 
 **Mute and solo.** Muting a player stops the performance at its source. Closing the near microphone alone would still let other instruments hear the player. A muted instrument can still resonate into the stereo pair. Solo a player to hear that performance through its near microphone and the pair. Solo the Room to keep all players active and hear only the pair.
 
-**Microphones.** The near one stands 30 cm from its instrument and is turned to it, so it hears a neighbour as softly as distance makes it,
-and half of that. It is mono. The pair is the Table's two microphones, and its strip is the Table's track. A thing on a string has no
-microphone: its sound goes where the string goes, once.
+**Listen.** Tap a microphone or open Walls & air. **Direct** plays the Arrange mix. **Microphones** adds the stereo pair and the reflections from the walls. Use `room.listen direct=true` in SPL to choose Direct and `room.listen direct=false` to return to Microphones. The switch is saved in the song and can be undone.
 
-**DRY · ROOM** controls the balance. At the left you hear only near microphones. At the right you hear only the stereo pair. The midpoint keeps both at their original levels.
+**DRY · ROOM** controls the balance in Microphones. At the left you hear the close sound alone. At the right the room microphones and reflections are strongest. A song keeps its close sound throughout the range. Move the pair right up to a player to use those microphones for the close sound. A seated track keeps its stereo signal on its own strip. For objects played by the Room itself, the slider fades from the close microphone 30 cm away to the pair alone. A string carries sound to its destination once.
 
-**Processing order.** The engine processes the Table track first. Each player's near microphone is ready in the same block, so routing through the Room needs no extra delay compensation.
+**Processing order.** The engine processes the Table track first. `Band::source` hands a seated performance to the physical model when you prepare the instrument, change a part or throw it. The two sounds fade across while the engine matches their levels. Restore the instrument to hear the patch again. Blows and sympathetic vibrations can still sound between notes.
 
 **Hearing.** Every instrument reads pressure from at least one simulation step earlier. All instruments publish together, so changing their order leaves the result unchanged. Low gain and limited input let feedback between instruments die away. Paths below −90 dB switch off.
 
@@ -87,13 +91,9 @@ The top bar offers Arrange, Room, Canvas and Map. Switching views keeps the sele
   other track stands at a loudspeaker on a stand (kind `speaker`) and keeps its own sound, untouched.
 - Like stands with like, in this order: drums, mallets, brass, winds, keys, guitars, strings, voices, machines. Up to six metres of them
   stand in one shallow arc. More stand in staggered rows, the machines in front.
-- Each track's near microphone goes to its own channel, with its effects and its fader. The pair hears all of them together, on the Room's
-  own channel.
-- The room hears a player before the fader. So LEVEL of a loudspeaker is its loudness in the room, set to the fader when it is seated, and
-  its near microphone is turned up by as much: the channel stays as loud as it was (`Synth::preamp`).
+- The desk uses the song's faders. Unity is at the top (100). A seated instrument starts at 50% LOUD or LEVEL. The pair follows each player's fader and returns on the Room channel.
 
-Measured on the 34 songs that ship, 28 December 2026: the loudness of the whole song changes by 2 dB at most, and it costs 1 to 12 % of a
-core more. The Room holds 64 things.
+The Room holds 64 things. Run `S88_ENGINE_DIR=build/engine node tools/room-steady.mjs` to check loudness, peaks and Direct playback across the GM programs and shipped songs.
 
 ### Which models have a body
 

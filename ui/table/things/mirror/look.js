@@ -17,7 +17,7 @@ S88TableLook('mirror', {
   },
   draw(P,t) {
     G.foot(P); P.part('post','springSteel'); P.part('screw','enamel','blue');
-    P.in({y:21,roll:-G.dial(t,0,'TILT')*Math.PI/180}, () => {
+    P.in({y:21,z:G.shake(t),roll:-G.dial(t,0,'TILT')*Math.PI/180}, () => {
       P.part('edge','brassLacquered'); P.optic?.('mirror',19.5,16.4,.9);
     });
   },

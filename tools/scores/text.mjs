@@ -100,39 +100,10 @@ export function fold(v) {
     .replace(/[ßøłæœđðþ]/g, c => SPECIAL[c] || c);
 }
 
-/** Folded text suitable for FTS5 indexing (preserves words across scripts, folds Latin diacritics).
+/** Folded words for matching titles and credits (preserves words across scripts, folds Latin diacritics).
  * @param {unknown} v */
 export function ftsFold(v) {
   return fold(v).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-}
-
-const UMLAUT = /** @type {Record<string, string>} */ ({ ä: 'ae', ö: 'oe', ü: 'ue' });
-
-/** Return search variants for a single raw word (adds German ae/oe/ue digraph when word has ä/ö/ü).
- * @param {string} rawWord */
-export function umlautVariants(rawWord) {
-  const w = cleanText(rawWord).normalize('NFC').toLowerCase();
-  const base = ftsFold(w).replace(/\s+/g, '');
-  if (!base) return [];
-  if (!/[äöü]/.test(w)) return [base];
-  const alt = ftsFold(w.replace(/[äöü]/g, c => UMLAUT[c] || c)).replace(/\s+/g, '');
-  return alt && alt !== base ? [base, alt] : [base];
-}
-
-/** Folded text for FTS5 indexing with German umlaut digraph aliases (e.g. "Für Elise" -> "fur elise fuer").
- * @param {unknown} v */
-export function ftsIndexText(v) {
-  const clean = cleanText(v).normalize('NFC').toLowerCase();
-  const base = ftsFold(clean);
-  if (!base || !/[äöü]/.test(clean)) return base;
-  const seen = new Set(base.split(/\s+/));
-  const extra = /** @type {string[]} */ ([]);
-  for (const raw of clean.split(/[^\p{L}\p{N}]+/u)) {
-    if (!raw || !/[äöü]/.test(raw)) continue;
-    const alt = ftsFold(raw.replace(/[äöü]/g, c => UMLAUT[c] || c)).replace(/\s+/g, '');
-    if (alt && !seen.has(alt)) { seen.add(alt); extra.push(alt); }
-  }
-  return extra.length ? base + ' ' + extra.join(' ') : base;
 }
 
 // ===================================================================== composer tidying
@@ -485,11 +456,6 @@ export function licenceLabel(raw) {
 
 // ===================================================================== keys
 const KEY_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-const PC = /** @type {Record<string, number>} */ ({
-  c: 0, 'c#': 1, db: 1, d: 2, 'd#': 3, eb: 3, e: 4, fb: 4, 'e#': 5, f: 5,
-  'f#': 6, gb: 6, g: 7, 'g#': 8, ab: 8, a: 9, 'a#': 10, bb: 10, b: 11, cb: 11,
-});
-
 /** Normalise a scale/mode name. @param {string} scale */
 function normMode(scale) {
   const m = cleanText(scale || 'major').toLowerCase();
@@ -512,33 +478,12 @@ export function keyInfo(key, scale) {
   return { pc, mode, label: KEY_NAMES[pc] + ' ' + mode };
 }
 
-/** Parse a user key query like "C", "Cm", "F# minor", "Gb min", "Bb major", "D dorian" -> { pc, mode }.
- * @param {string} raw */
-export function parseKeyQuery(raw) {
-  const s = cleanText(raw)
-    .replace(/[♯＃]/g, '#')
-    .replace(/[♭ｂ]/g, 'b')
-    .replace(/\bsharp\b/gi, '#')
-    .replace(/\bflat\b/gi, 'b');
-  if (!s) return null;
-  const modeOnly = /^(maj(?:or)?|min(?:or)?|ionian|dorian|phrygian|lydian|mixolydian|aeolian|locrian)$/i.exec(s);
-  if (modeOnly) return { pc: -1, mode: normMode(modeOnly[1]) };
-  const m = /^([a-g])\s*([#b])?\s*(?:(m)(?:in(?:or)?)?|(maj(?:or)?|ionian|dorian|phrygian|lydian|mixolydian|aeolian|locrian))?$/i.exec(s);
-  if (!m) return null;
-  const pc = PC[(m[1] + (m[2] || '')).toLowerCase()];
-  if (pc == null) return null;
-  const mode = m[3] ? 'minor' : m[4] ? normMode(m[4]) : '';
-  return { pc, mode };
-}
-
 // ===================================================================== melody intervals & musical identity
-const intTok = (/** @type {number} */ d) => (d > 0 ? 'u' + d : d < 0 ? 'd' + (-d) : 's0');
-
 /** First 12/24 semitone intervals and middle anchor of the top melodic line of a score (key-invariant).
  * @param {{ parts?: { drums?: boolean, notes?: { t: number, n: number }[] }[] }} sc */
 export function tuneFromScore(sc) {
   const melodic = (sc.parts || []).filter(p => !p.drums && p.notes && p.notes.length >= 2);
-  if (!melodic.length) return { tune: '', tokens: '', open: '', mid: '' };
+  if (!melodic.length) return { tune: '', open: '', mid: '' };
   let top = melodic[0], best = -1;
   for (const p of melodic) {
     const sample = p.notes.slice(0, 32);
@@ -554,7 +499,7 @@ export function tuneFromScore(sc) {
     pitches.push(x.n);
     lastT = x.t;
   }
-  if (pitches.length < 2) return { tune: '', tokens: '', open: '', mid: '' };
+  if (pitches.length < 2) return { tune: '', open: '', mid: '' };
   const openIvs = /** @type {number[]} */ ([]);
   for (let i = 1; i < pitches.length && openIvs.length < 24; ++i) openIvs.push(pitches[i] - pitches[i - 1]);
   const ivs12 = openIvs.slice(0, 12);
@@ -565,49 +510,9 @@ export function tuneFromScore(sc) {
   }
   return {
     tune: ivs12.join(' '),
-    tokens: ivs12.map(intTok).join(' '),
     open: openIvs.join(' '),
     mid: midIvs.join(' '),
   };
-}
-
-/** Parse a tune query: note names ("C D E C", "e5 d#5 e5 b4") or intervals ("+2 +2 -4"), capped at 12 intervals.
- * @param {string} raw */
-export function parseTuneQuery(raw) {
-  const s = cleanText(raw).replace(/[♯＃]/g, '#').replace(/[♭ｂ]/g, 'b');
-  if (!s) return null;
-  const toks = s.split(/[\s,]+/).filter(Boolean);
-  if (!toks.length || toks.length > 64) return null;
-  if (toks.every(t => /^[+-]?\d{1,2}$/.test(t))) {
-    const ivs = toks.map(Number).filter(n => Math.abs(n) <= 48).slice(0, 12);
-    if (!ivs.length) return null;
-    return { intervals: ivs, tokens: ivs.map(intTok).join(' ') };
-  }
-  const notes = /** @type {{ pc: number, oct: number | null }[]} */ ([]);
-  for (const t of toks) {
-    const m = /^([a-g][#b]?)(-?\d)?$/i.exec(t);
-    if (!m) return null;
-    const pc = PC[m[1].toLowerCase()];
-    if (pc == null) return null;
-    notes.push({ pc, oct: m[2] != null ? Number(m[2]) : null });
-  }
-  if (notes.length < 2) return null;
-  const ivs = /** @type {number[]} */ ([]);
-  let prev = notes[0].oct != null ? notes[0].pc + (notes[0].oct + 1) * 12 : 60 + notes[0].pc;
-  for (let i = 1; i < notes.length && ivs.length < 12; ++i) {
-    const cur = notes[i];
-    let p;
-    if (cur.oct != null) {
-      p = cur.pc + (cur.oct + 1) * 12;
-    } else {
-      let d = ((cur.pc - (prev % 12)) + 12) % 12;
-      if (d > 6) d -= 12;
-      p = prev + d;
-    }
-    ivs.push(p - prev);
-    prev = p;
-  }
-  return { intervals: ivs, tokens: ivs.map(intTok).join(' ') };
 }
 
 /** Parse a space-separated interval string to numbers. @param {string} s */

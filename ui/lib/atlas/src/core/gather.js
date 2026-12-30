@@ -8,7 +8,7 @@ import { STEPS, cut, label, moreText, padOf, sizeTo, stepBelow, stepUnder } from
 
 /** @typedef {import('./label.js').Type} Type */
 /** @typedef {import('./label.js').Sized} Sized */
-/** a chunk and the children of each of its nodes @typedef {{ c: any, kids: number[][] }} Own */
+/** @typedef {import('../../math.js').Tree} Tree */
 /** What is written on a closed box. mark: it has a place of its own and may have no name. per, wide, lh: a short list, so
  * many lines in a column, how wide one is and how high a line
  * @typedef {{ lines: string[], size: number, weight: number, sign?: string, mark?: boolean, sub?: string | null,
@@ -19,14 +19,18 @@ import { STEPS, cut, label, moreText, padOf, sizeTo, stepBelow, stepUnder } from
  * @typedef {{ names: Map<number, Label>, bundles: Bundle[], lost: number, share: number, gap: number, packed: string[],
  *   type: Sized }} Brood */
 
+/** what a loop inside a list reads of it, which is there @param {readonly number[]} l @param {number} i */
+const num = (l, i) => /** @type {number} */ (l[i]);
+
 // ---- where the boxes are
 const round = (/** @type {number[]} */ r, /** @type {number[]} */ ks) => {
   let x = Infinity, y = Infinity, x1 = 0, y1 = 0;
   for (const k of ks) {
-    x = Math.min(x, r[4 * k]);
-    y = Math.min(y, r[4 * k + 1]);
-    x1 = Math.max(x1, r[4 * k] + r[4 * k + 2]);
-    y1 = Math.max(y1, r[4 * k + 1] + r[4 * k + 3]);
+    const x0 = num(r, 4 * k), y0 = num(r, 4 * k + 1);
+    x = Math.min(x, x0);
+    y = Math.min(y, y0);
+    x1 = Math.max(x1, x0 + num(r, 4 * k + 2));
+    y1 = Math.max(y1, y0 + num(r, 4 * k + 3));
   }
   return { x, y, x1, y1 };
 };
@@ -51,12 +55,13 @@ function peel(r, left, tries) {
   const b = round(r, left);
   for (const d of [0, 1]) {
     const from = d ? b.y : b.x, long = d ? b.x1 - b.x : b.y1 - b.y;
-    const strip = left.filter(k => r[4 * k + d] - from < 0.02 * Math.min(r[4 * k + 2], r[4 * k + 3]));
+    const strip = left.filter(k => num(r, 4 * k + d) - from < 0.02 * Math.min(num(r, 4 * k + 2), num(r, 4 * k + 3)));
     let sum = 0, least = Infinity, most = 0;
     for (const k of strip) {
-      sum += r[4 * k + 3 - d];
-      least = Math.min(least, r[4 * k + 2 + d]);
-      most = Math.max(most, r[4 * k + 2 + d]);
+      const deep = num(r, 4 * k + 2 + d);
+      sum += num(r, 4 * k + 3 - d);
+      least = Math.min(least, deep);
+      most = Math.max(most, deep);
     }
     if (!(sum > 0.93 * long && most - least < 0.12 * most)) continue;
     const taken = new Set(strip), rest = peel(r, left.filter(k => !taken.has(k)), tries);
@@ -67,12 +72,12 @@ function peel(r, left, tries) {
 /** Neighbours in a row that are too small, of things that are not in strips: each run of them is a box, as long as it meets
  * no other @param {number[]} r @param {number[]} kids @param {Set<number>} out */
 function runs(r, kids, out) {
-  const l = kids.slice().sort((a, b) => r[4 * a + 1] - r[4 * b + 1] || r[4 * a] - r[4 * b]);
+  const l = kids.slice().sort((a, b) => num(r, 4 * a + 1) - num(r, 4 * b + 1) || num(r, 4 * a) - num(r, 4 * b));
   /** @type {number[][]} */ const all = [];
   /** @type {number[]} */ let run = [];
   const end = () => { if (run.length > 1) all.push(run); run = []; };
   for (const k of l) {
-    if (!out.has(k) || run.length && Math.abs(r[4 * k + 1] - r[4 * run[0] + 1]) > 1e-6) end();
+    if (!out.has(k) || run.length && Math.abs(num(r, 4 * k + 1) - num(r, 4 * num(run, 0) + 1)) > 1e-6) end();
     if (out.has(k)) run.push(k);
   }
   end();
@@ -81,12 +86,12 @@ function runs(r, kids, out) {
 /** Strips of one thing each, one after another on the same side, are a row @param {number[]} r @param {number[][]} strips */
 function rowsOf(r, strips) {
   const side = (/** @type {number} */ k, /** @type {number} */ n) => [0, 1].some(d =>
-    Math.abs(r[4 * k + d] - r[4 * n + d]) < 1e-6 && Math.abs(r[4 * k + 2 + d] - r[4 * n + 2 + d]) < 1e-6);
+    Math.abs(num(r, 4 * k + d) - num(r, 4 * n + d)) < 1e-6 && Math.abs(num(r, 4 * k + 2 + d) - num(r, 4 * n + 2 + d)) < 1e-6);
   /** @type {{ of: number[], one: boolean }[]} */ const rows = [];
   for (const l of strips) {
-    const was = rows[rows.length - 1], one = l.length === 1;
-    if (one && was?.one && side(was.of[was.of.length - 1], l[0]) && (was.of.length < 2 || side(was.of[0], l[0])))
-      was.of.push(l[0]);
+    const was = rows[rows.length - 1], one = l.length === 1, k = num(l, 0);
+    if (one && was?.one && side(num(was.of, was.of.length - 1), k) && (was.of.length < 2 || side(num(was.of, 0), k)))
+      was.of.push(k);
     else rows.push({ of: l.slice(), one });
   }
   return rows.map(q => q.of);
@@ -105,7 +110,7 @@ function middle(box, sum) {
   return mid;
 }
 /** nothing of it was cut @param {string[] | null} lines */
-const isWhole = lines => !!lines && !lines[lines.length - 1].endsWith('…');
+const isWhole = lines => !!lines && !lines.at(-1)?.endsWith('…');
 /** The name of one thing in its box. null: it has no room for one
  * @param {Type} type @param {Sized} sized @param {{ name: string, holds: boolean, mark: boolean, sign: string }} n
  * @param {{ w: number, h: number }} box @returns {Label | null} */
@@ -184,33 +189,34 @@ function saidOf(type, given, names, more, box, step) {
   if (whole) return { name: few, label: { lines, size: 11 * U, weight: 500, sub: null } };
   const span = `${names[0]} – ${names[n - 1]}`;
   const under = label(type, span, 11, { w: box.w, h: box.h - step * 1.35 * U - 8 * U }, 1, 400);
-  return { name: `${many}: ${span}`, label: { lines, size: step * U, weight: 500, sub: under && under[0] } };
+  return { name: `${many}: ${span}`, label: { lines, size: step * U, weight: 500, sub: under?.[0] ?? null } };
 }
 
 /** What is drawn of a thing's inside at this size
- * @param {Type} type @param {Own} own @param {number} at the node whose inside it is
+ * @param {Type} type @param {Tree} own @param {number} at the node whose inside it is
  * @param {{ w: number, h: number }} whole the whole chunk's size on the screen
- * @param {{ most: number, was: Sized | undefined, dt: number, still: boolean, source: any,
+ * @param {{ most: number, was: Sized | undefined, dt: number, still: boolean, source: { more?: (count: number) => string },
  *   sign: (k: number) => string }} o most: the step of the heading over it. was: its size a moment ago
  * @returns {Brood} */
 function brood(type, own, at, whole, o) {
-  const U = type.unit, c = own.c, r = c.rects, kids = own.kids[at];
-  const area = r[4 * at + 2] * whole.w * r[4 * at + 3] * whole.h;
+  const U = type.unit, c = own.c, r = c.rects, kids = /** @type {number[]} */ (own.kids[at]);
+  const area = num(r, 4 * at + 2) * whole.w * num(r, 4 * at + 3) * whole.h;
   const gap = A.clamp(0.009 * Math.sqrt(area), 2 * U, 10 * U);
   // (what a layout keeps in its place has its own room round it)
-  const less = (/** @type {number} */ k) => c.more[k] & 4 ? 0 : gap;
-  const box = kids.map(k => ({ k, w: r[4 * k + 2] * whole.w - less(k), h: r[4 * k + 3] * whole.h - less(k),
-    name: c.names[k], sign: o.sign(k) }));
+  const less = (/** @type {number} */ k) => num(c.more, k) & 4 ? 0 : gap;
+  const nameOf = (/** @type {number} */ k) => /** @type {string} */ (c.names[k]);
+  const box = kids.map(k => ({ k, w: num(r, 4 * k + 2) * whole.w - less(k), h: num(r, 4 * k + 3) * whole.h - less(k),
+    name: nameOf(k), sign: o.sign(k) }));
   const sum = box.reduce((a, b) => a + Math.max(0, b.w) * Math.max(0, b.h), 0), mid = middle(box, sum);
   const heads = Math.min(stepUnder(0.8 * A.head({ w: mid, h: mid * 1.3 }), U), 21, o.most);
-  const step = Math.min(stepUnder(mid / 8, U), o.most, STEPS[STEPS.indexOf(heads) + 1]);
+  const step = Math.min(stepUnder(mid / 8, U), o.most, num(STEPS, STEPS.indexOf(heads) + 1));
   const sized = sizeTo(o.was, step, o);
 
   /** @type {Map<number, Label>} */ const names = new Map();
   /** @type {Set<number>} what has no room for its name */ const out = new Set();
   for (const b of box) {
-    const holds = !!(c.more[b.k] & 1) || own.kids[b.k].length > 0;
-    const n = nameIn(type, sized, { name: b.name, holds, mark: !!(c.more[b.k] & 4), sign: b.sign }, b);
+    const more = num(c.more, b.k), holds = !!(more & 1) || !!own.kids[b.k]?.length;
+    const n = nameIn(type, sized, { name: b.name, holds, mark: !!(more & 4), sign: b.sign }, b);
     if (n) names.set(b.k, n);
     else out.add(b.k);
   }
@@ -218,13 +224,13 @@ function brood(type, own, at, whole, o) {
 
   /** @type {Bundle[]} */ const bundles = [];
   /** @type {Set<number>} */ const packed = new Set();
-  const more = (/** @type {number} */ n) => moreText(o.source, n);
+  const idsOf = () => [...packed].map(k => /** @type {string} */ (c.ids[k])), more = (/** @type {number} */ n) => moreText(o.source, n);
   /** makes one box of several, if it can say what it holds @param {number[]} ks */
   const bundle = ks => {
     if (ks.length < 2) return false;
     const b = round(r, ks), w = b.x1 - b.x, h = b.y1 - b.y;
-    const inOrder = ks.slice().sort((x, y) => x - y).map(k => c.names[k]);
-    const said = saidOf(type, ks.map(k => c.names[k]), inOrder, more,
+    const inOrder = ks.slice().sort((x, y) => x - y).map(nameOf);
+    const said = saidOf(type, ks.map(nameOf), inOrder, more,
       { w: w * whole.w - gap, h: h * whole.h - gap }, Math.min(step, 14));
     if (!said) return false;
     bundles.push({ x: b.x, y: b.y, w, h, ks, ...said });
@@ -235,18 +241,18 @@ function brood(type, own, at, whole, o) {
   if (!laid) for (const l of runs(r, kids, out)) bundle(l);
   else if (out.size) {
     const own = (/** @type {number} */ k) => {
-      const w = r[4 * k + 2] * whole.w, h = r[4 * k + 3] * whole.h;
+      const w = num(r, 4 * k + 2) * whole.w, h = num(r, 4 * k + 3) * whole.h;
       return names.has(k) && w * h > (120 * U) ** 2 && Math.min(w, h) > 72 * U;
     };
     // (not even one box of all of them can say what it holds: then the thing is shown closed)
     if (!gather(r, laid, { out, packed, own, bundle })) return { names, bundles, lost: out.size, share: 0, gap,
-      type: sized, packed: [...packed].map(k => c.ids[k]) };
+      type: sized, packed: idsOf() };
   }
   let lost = 0, good = 0;
   for (const k of out) if (!packed.has(k)) { ++lost; packed.add(k); }
   for (const b of box) if (names.has(b.k)) good += b.w * b.h;
   return { names, bundles, lost, share: sum > 0 ? good / sum : 0, gap, type: sized,
-    packed: [...packed].map(k => c.ids[k]) };
+    packed: idsOf() };
 }
 
 /** What is large enough to be looked at on its own is never gathered: the box at the end begins after the last of those, and
@@ -260,13 +266,13 @@ function gather(r, strips, { out, packed, own, bundle }) {
   const last = strips.findLastIndex(l => l.some(own));
   let from = Math.max(first, last + 1);
   for (const l of rowsOf(r, strips.slice(first, from))) for (let i = 0; i < l.length; ++i) {
-    if (!out.has(l[i]) || packed.has(l[i])) continue;
+    if (!out.has(num(l, i)) || packed.has(num(l, i))) continue;
     let a = i, b = i;
-    while (b + 1 < l.length && out.has(l[b + 1])) ++b;
+    while (b + 1 < l.length && out.has(num(l, b + 1))) ++b;
     // (one alone, or a few with no room for their name, take in the smaller of their neighbours until the box can say how
     // many it holds)
-    const free = (/** @type {number} */ n) => n >= 0 && n < l.length && !own(l[n]) && !packed.has(l[n]);
-    const big = (/** @type {number} */ n) => r[4 * l[n] + 2] * r[4 * l[n] + 3];
+    const free = (/** @type {number} */ n) => n >= 0 && n < l.length && !own(num(l, n)) && !packed.has(num(l, n));
+    const big = (/** @type {number} */ n) => num(r, 4 * num(l, n) + 2) * num(r, 4 * num(l, n) + 3);
     while (!bundle(l.slice(a, b + 1))) {
       const before = free(a - 1), after = free(b + 1);
       if (!before && !after) break;

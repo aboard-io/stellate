@@ -7,6 +7,7 @@ VocalSet: Wilkins, Seetharaman, Wahl and Pardo, 2018, CC BY 4.0.
 """
 from multiprocessing import Pool
 from pathlib import Path
+import os
 
 import numpy as np
 
@@ -15,7 +16,7 @@ from vocoder import pitch, read_wav
 from vocoder.analyse import harmonics, phase_at_samples, refine
 from vocoder.grid import HOP
 
-HOME = Path.home() / 'dev/stellate-ref/voice/vocalset/FULL'
+HOME = Path(os.environ.get('STELLATE_REF') or where.ROOT.parent / 'stellate-ref') / 'voice/vocalset/FULL'
 WAYS = ('scales/straight', 'arpeggios/straight', 'scales/slow_forte', 'arpeggios/slow_forte', 'scales/slow_piano',
         'long_tones/straight', 'long_tones/forte', 'scales/belt', 'arpeggios/belt')
 MANY = 48                    # harmonics kept

@@ -37,7 +37,16 @@ return x => {
   /** where the pointer is, and what a press there would do */ let ghost = null;
   /** Alt on the empty grid: the very key that is pressed, whatever the track is locked to */ let alt = false;
   const place = p => { const s = clamp(Math.round(p), 0, x.grid - 1); return { s, o: clamp(Math.round((p - s) * 100), -100, 100) }; };
-  const cell = s => { const k = x.snap() || 1; return round2(Math.floor(s / k + 1e-6) * k); };
+  const beats=x.attackGrid;
+  /** @param {number} s */
+  function nearestIndex(s) {
+    let lo=0,hi=beats.length;
+    while(lo<hi) { const mid=(lo+hi)>>>1; if(beats[mid].s<s) lo=mid+1; else hi=mid; }
+    return lo && (lo===beats.length || s-beats[lo-1].s<=beats[lo].s-s)?lo-1:lo;
+  }
+  /** @param {number} s */
+  const nearest=s=>beats[nearestIndex(s)];
+  const cell = s => { if(beats) return beats.length?nearest(s).s:x.grid; const k = x.snap() || 1; return round2(Math.floor(s / k + 1e-6) * k); };
   // Keep the requested key for the command (it reports a miss), preview the reachable one.
   const preview = (s, n) => x.pitch?.on ? x.pitch.nearest(place(s).s, n) : n;
   /** NEXT as it will be when the rule has seen it, with the notes ON chosen */
@@ -57,7 +66,7 @@ return x => {
     let was = [];
     return (...now) => { const same = now.length === was.length && now.every((v, i) => v === was[i]); was = now; return same; };
   };
-  const fresh = (s, n, l, like = {}) => ({ v: 100, p: 100, r: 1, c: 0, g: 0, a: 0, ...like, ...place(s), n, l });
+  const fresh = (s, n, l, like = {}) => ({ v: beats?.length?clamp(Math.round(100*nearest(s).weight),1,127):100, p: 100, r: 1, c: 0, g: 0, a: 0, ...like, ...place(s), n, l });
   /** the keys a hand asks for at a step, drawn to the track's lock (ui/os/app/lock.js): [{ n, x }], each once. With the grid let go (own) the lock is too */
   const locked = (s, ns, free = alt) => (free ? ns.map(n => ({ n })) : ns.map(n => x.lock(s, n)).filter((q, i, l) => l.findIndex(z => z.n === q.n) === i));
   /** a note that is there, at another key: the few cents that a lock gave it are the old key's */
@@ -103,7 +112,7 @@ return x => {
         return seen(base.map((n, q) => by.has(q) ? { ...n, l: by.get(q) } : n), group);
       }
       straight = e.shiftKey ? straight || (Math.abs(dx) >= Math.abs(dy) ? 'along' : 'up') : '';
-      const raw = straight === 'up' ? 0 : p.s - w.s, ds = clamp(k ? Math.round(raw / k) * k : round2(raw), -early, Math.max(0, late));
+      const raw = straight === 'up' ? 0 : p.s - w.s, ds = clamp(k && beats?.length && raw ? round2(nearest(at(n0)+raw).s-at(n0)) : k ? Math.round(raw / k) * k : round2(raw), -early, Math.max(0, late));
       const r1 = straight === 'along' ? r0 : clamp(r0 + x.rowOf(p.n) - x.rowOf(w.n), r0 - up, x.rows.length - 1 - (low - r0)), by = x.rows[r1] - x.rows[r0];
       if (as(ds, r1, own(e), !!e.altKey)) return false;
       const moved = first.map(f => {
@@ -179,11 +188,18 @@ return x => {
       list = make();
     }, () => { shown = null; born = true; if (add(list) === false) return; chooseLast(list.length); if (drawn && !drum) U.len = l; tap = { kind: 'born', when: performance.now(), key: x.key, s, n }; });
   }
-  function brush(ev, w) {
+  function brush(ev, w, line=false) {
     const base = notes(), k = x.snap() || 1, laid = new Map(), free = (s, n) => s < x.len(n) && !base.some(q => q.n === n && (drum ? Math.abs(at(q) - s) < 0.13 : s >= at(q) - 0.005 && s < at(q) + q.l - 0.005));
+    if(beats && !beats.length) return;
     let last = { s: cell(w.s), n: w.n };
     const row = w.n; if (drum) U.pad = row;
-    const dab = (s, n0) => { const [{ n, x: cents }] = drum ? [{ n: n0 }] : locked(s, [n0]), key = s + ':' + n; if (laid.has(key) || !free(s, n) || !drum && [...laid.values()].some(q => q.n === n && Math.abs(at(q) - s) < k - 0.01)) return; laid.set(key, fresh(s, n, drum ? 1 : round2(Math.min(k, x.len(n) - s)), cents && { x: cents })); };
+    const dab = (s, n0) => {
+      const [{ n, x: cents }] = drum ? [{ n: n0 }] : locked(s, [n0]), key = s + ':' + n;
+      if (laid.has(key) || !free(s, n) || !beats && !drum && [...laid.values()].some(q => q.n === n && Math.abs(at(q) - s) < k - 0.01)) return;
+      const next=beats && beats[nearestIndex(s)+1];
+      const len=drum?1:round2(Math.min(k,x.len(n)-s,next?next.s-s:k));
+      laid.set(key, fresh(s,n,len,cents && { x: cents }));
+    };
     const make = () => {
       const list = [...laid.values()];
       seen(base.concat(list.map(q => ({ ...q, n: preview(q.s, q.n) }))), []);
@@ -191,11 +207,18 @@ return x => {
     const sound = (s, n) => x.hear(preview(s, drum ? n : locked(s, [n])[0].n));
     dab(last.s, row); sound(last.s, row); make();
     x.drag(ev, e => {
-      const p = x.where(e), s1 = cell(p.s), n1 = e.shiftKey ? p.n : row;
+      const p = x.where(e), s1 = cell(p.s), n1 = line || e.shiftKey ? p.n : row;
       if (s1 === last.s && n1 === last.n) return false;
       const many = Math.round(Math.abs(s1 - last.s) / k), a = x.rowOf(last.n), b = x.rowOf(n1);
-      for (let j = 1; j <= many; ++j) dab(round2(last.s + (s1 - last.s) * j / many), x.rows[Math.round(a + (b - a) * j / many)]);
-      if (!many && n1 !== last.n) dab(s1, n1);
+      if(beats && s1!==last.s) {
+        const end=nearestIndex(s1), dir=Math.sign(s1-last.s);
+        for(let j=nearestIndex(last.s);j!==end;) {
+          j+=dir;
+          const s=beats[j].s;
+          dab(s,x.rows[Math.round(a+(b-a)*(s-last.s)/(s1-last.s))]);
+        }
+      } else for (let j = 1; j <= many; ++j) dab(round2(last.s + (s1 - last.s) * j / many), x.rows[Math.round(a + (b - a) * j / many)]);
+      if (s1===last.s && n1 !== last.n) dab(s1, n1);
       if (n1 !== last.n) sound(s1, n1);
       last = { s: s1, n: n1 }; make();
     }, () => { shown = null; const list = [...laid.values()]; if (!list.length) return; x.run('sel.set', { idxs: [] }); add(list, 'ADD NOTES WITH THE BRUSH'); });
@@ -225,6 +248,7 @@ return x => {
   }
   /** a run: a stroke with the pencil and Shift. A note for each length of the last one, at the pitch where the stroke passes its middle */
   function stroke(ev, w) {
+    if(beats) return brush(ev,w,true);
     const base = notes(), s0 = cell(w.s), room = x.len(w.n) - s0; if (room <= 0) return;
     const k = round2(Math.min(long(s0), room)), laid = new Map();
     /** is there something new in it since it was last drawn? */ let more = false;

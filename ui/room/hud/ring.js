@@ -8,22 +8,39 @@
 
 const MIN_TARGET = 44;
 const HEAD_SIZE = 54;
+/** @type {HudColor} */
 const BRASS_RIM = [0.80, 0.62, 0.30];
+/** @type {HudColor} */
 const ENAMEL_IVORY = [0.46, 0.44, 0.39];
+/** @type {HudColor} */
 const ENAMEL_ACTIVE = [0.54, 0.52, 0.46];
+/** @type {HudColor} */
 const ENAMEL_RED = [0.082, 0.009, 0.010];
+/** @type {HudColor} */
 const ENAMEL_RED_ACTIVE = [0.105, 0.012, 0.012];
+/** @type {HudColor} */
 const SHADOW_COL = [0.015, 0.016, 0.020];
 
 /**
  * Build the 3 to 6 ring actions for a thing from the command graph & thing.spl.
  * Red enamel is reserved strictly for removal (`take`).
+ * @param {TableThing | null | undefined} thing
+ * @param {S88TabletopApi | null | undefined} T
+ * @param {S88CApi | null | undefined} C
+ * @param {S88AppApi | null | undefined} A
+ * @param {S88TableStandInstance | null} [stand]
+ * @returns {HudRingAction[]}
  */
 function actionsFor(thing, T, C, A, stand) {
   if (!thing || !T) return [];
   const k = T.kind(thing.kind);
   if (!k) return [];
+  /**
+   * @param {string} id
+   * @param {CommandArgs} args
+   */
   const can = (id, args) => (!C?.get || Boolean(C.get(id))) && (!C?.when || C.when(id, args));
+  /** @type {HudRingAction[]} */
   const out = [];
 
   if ((k.dials.length || k.id==='glitch') && can('room.adjust', { slot: thing.slot })) {
@@ -34,16 +51,16 @@ function actionsFor(thing, T, C, A, stand) {
   }
 
   const isKeys = Boolean(k.lays && !k.takes) || k.id === 'piano' || k.id === 'clavinet';
-  const cabinet = k.id === 'desk' || k.id === 'machine';
+  const cabinet = k.id === 'desk';
   if (thing.seq) out.push({id:'patch',label:root.S88L10n.t('seq-plug'),icon:'hand',
     accent:'blue',command:'seq.plug',args:{from:thing.slot}});
-  if ((thing.seq || k.id === 'machine' || k.gear || T.playable?.(thing.kind)) && can('room.transform', { slot: thing.slot })) {
+  if ((isKeys || k.near || cabinet || thing.seq || k.id === 'screen' || k.dials?.length > 0 || stand?.canLock?.(thing.slot)) && can('room.lock', { slot: thing.slot, on: true })) {
     out.push({
-      id: 'transform', label: root.S88L10n ? root.S88L10n.t('tx-title') : 'Transform', icon: 'wrench', accent: 'blue',
-      command: 'room.transform', args: { slot: thing.slot },
+      id: 'lock', label: root.S88L10n ? root.S88L10n.t('room-lock') : 'Lock in', icon: 'lock', accent: 'orange',
+      command: 'room.lock', args: { slot: thing.slot, on: true },
     });
   }
-  if ((isKeys || k.near || cabinet || thing.seq || stand?.hasNear?.(thing.slot)) && can('room.look', { slot: thing.slot, at: isKeys ? 'keys' : 'near' })) {
+  if ((isKeys || k.near || cabinet || thing.seq || stand?.hasNear?.(thing.slot)) && !out.some(a => a.id === 'lock') && can('room.look', { slot: thing.slot, at: isKeys ? 'keys' : 'near' })) {
     out.push({
       id: 'play', label: isKeys ? 'Play' : 'Near', icon: 'hand', accent: 'orange',
       command: 'room.look', args: { slot: thing.slot, at: isKeys ? 'keys' : 'near' },
@@ -77,6 +94,13 @@ function actionsFor(thing, T, C, A, stand) {
     });
   }
 
+  if ((thing.seq || k.gear || T.playable?.(thing.kind)) && can('room.transform', { slot: thing.slot })) {
+    out.push({
+      id: 'transform', label: root.S88L10n ? root.S88L10n.t('tx-title') : 'Transform', icon: 'wrench', accent: 'blue',
+      command: 'room.transform', args: { slot: thing.slot },
+    });
+  }
+
   if (!T.plain?.(thing.kind) && can('room.take', { slot: thing.slot })) {
     out.push({
       id: 'take', label: 'Take away', icon: 'scissors', accent: 'red',
@@ -97,12 +121,24 @@ function actionsFor(thing, T, C, A, stand) {
     });
   }
 
-  return out.slice(0, 6);
+  if (out.length > 6) {
+    const takeIdx = out.findIndex(a => a.id === 'take');
+    const takeAction = takeIdx >= 6 ? out[takeIdx] : undefined;
+    if (takeAction) return [...out.slice(0, 5), takeAction];
+    return out.slice(0, 6);
+  }
+  return out;
 }
 
 /**
  * Lay out six compact enamelled tool heads fanning cleanly around `(cx, cy)`.
  * Every target is guaranteed >= 44 x 44 px with zero overlaps and safe margins.
+ * @param {readonly HudRingAction[]} actions
+ * @param {number} cx
+ * @param {number} cy
+ * @param {HudViewport | null | undefined} viewport
+ * @param {number} [open]
+ * @returns {HudRingToken[]}
  */
 function layout(actions, cx, cy, viewport, open = 1) {
   const n = actions.length;
@@ -119,13 +155,16 @@ function layout(actions, cx, cy, viewport, open = 1) {
   const anchorX = Math.max(padX + rx + size * 0.5, Math.min(vw - padX - rx - size * 0.5, cx));
   const anchorY = Math.max(padTop + ry + size * 0.5, Math.min(vh - padBot - ry - size * 0.5, cy));
 
+  /** @type {HudRingToken[]} */
   const out = [];
   for (let i = 0; i < n; ++i) {
+    const act = actions[i];
+    if (!act) continue;
     const a = -Math.PI * 0.5 + (i / n) * Math.PI * 2;
     const x = Math.round(anchorX + Math.cos(a) * rx - size * 0.5);
     const y = Math.round(anchorY + Math.sin(a) * ry - size * 0.5);
     out.push({
-      ...actions[i],
+      ...act,
       index: i, x, y, w: size, h: size,
       cx: x + size * 0.5, cy: y + size * 0.5,
       anchorX, anchorY, angle: a,
@@ -135,6 +174,7 @@ function layout(actions, cx, cy, viewport, open = 1) {
     for (let i = 0; i < out.length; ++i) {
       for (let j = i + 1; j < out.length; ++j) {
         const a = out[i], b = out[j];
+        if (!a || !b) continue;
         const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
         const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
         if (ox > 0 && oy > 0) {
@@ -152,7 +192,12 @@ function layout(actions, cx, cy, viewport, open = 1) {
   return out;
 }
 
-/** Direct hit-test on a tool head. */
+/**
+ * Direct hit-test on a tool head.
+ * @param {readonly HudRingToken[]} tokens
+ * @param {number} px
+ * @param {number} py
+ */
 function hit(tokens, px, py) {
   for (const t of tokens) {
     if (px >= t.x && px <= t.x + t.w && py >= t.y && py <= t.y + t.h) return t;
@@ -163,6 +208,11 @@ function hit(tokens, px, py) {
 /**
  * Mechanical ritual drag selector: when dragging from the ring centre toward
  * the tool fan (`dist >= 24 px`), seat the tool closest in direction/position.
+ * @param {readonly HudRingToken[]} tokens
+ * @param {number} originX
+ * @param {number} originY
+ * @param {number} px
+ * @param {number} py
  */
 function pickByDrag(tokens, originX, originY, px, py) {
   if (!tokens.length) return null;
@@ -172,7 +222,9 @@ function pickByDrag(tokens, originX, originY, px, py) {
   const dist = Math.hypot(dx, dy);
   if (dist < 24) return null;
   const ang = Math.atan2(dy, dx);
-  let best = null, bestErr = 0.62;
+  /** @type {HudRingToken | null} */
+  let best = null;
+  let bestErr = 0.62;
   for (const t of tokens) {
     let diff = Math.abs(Math.atan2(Math.sin(t.angle - ang), Math.cos(t.angle - ang)));
     if (diff < bestErr) { bestErr = diff; best = t; }
@@ -180,7 +232,14 @@ function pickByDrag(tokens, originX, originY, px, py) {
   return best;
 }
 
-/** Draw a crisp enamel studio tool head icon in 1:1 logical pixels. */
+/**
+ * Draw a crisp enamel studio tool head icon in 1:1 logical pixels.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {string} icon
+ * @param {number} w
+ * @param {number} h
+ * @param {string} ink
+ */
 function drawToolIcon(ctx, icon, w, h, ink) {
   const cx = w * 0.5, cy = h * 0.5, r = Math.min(w, h) * 0.28;
   ctx.strokeStyle = ink;
@@ -189,7 +248,13 @@ function drawToolIcon(ctx, icon, w, h, ink) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  if (icon === 'wrench') {
+  if (icon === 'lock') {
+    // Padlock icon for Lock in
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.25, r * 0.42, Math.PI, 0, false);
+    ctx.stroke();
+    ctx.strokeRect(cx - r * 0.56, cy - r * 0.2, r * 1.12, r * 0.92);
+  } else if (icon === 'wrench') {
     // Open-jaw studio spanner
     ctx.beginPath();
     ctx.moveTo(cx - r * 0.72, cy + r * 0.72);
@@ -257,7 +322,14 @@ function drawToolIcon(ctx, icon, w, h, ink) {
   }
 }
 
-/** Emit 3D enamelled brass-rimmed studio tool heads + single active verb tag. */
+/**
+ * Emit 3D enamelled brass-rimmed studio tool heads + single active verb tag.
+ * @param {HudEmitFn} emit
+ * @param {readonly HudRingToken[]} tokens
+ * @param {(x: number, y: number) => HudRingCamPoint | null} projectToCamera
+ * @param {HudLabelCache | null | undefined} labels
+ * @param {HudRingUiState} [uiState]
+ */
 function emit3d(emit, tokens, projectToCamera, labels, uiState = {}) {
   const L = root.S88HudLabel;
   const activeId = uiState.dragId || uiState.hoverId || uiState.focusId || '';

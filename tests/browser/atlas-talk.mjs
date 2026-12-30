@@ -11,8 +11,10 @@ import { extname, join, normalize } from 'node:path';
 import { createAtlas } from '../../tools/atlas/server.mjs';
 import { buildIndex } from '../../tools/atlas/index.mjs';
 import { chromium, root, webkit } from './site.mjs';
+/** @typedef {import('./site.mjs').Page} Page */
+/** @typedef {[width: number, height: number]} Size */
 
-const shots = process.env.SHOTS || '';
+const shots = process.env['SHOTS'] || '';
 if (shots) mkdirSync(shots, { recursive: true });
 const dir = mkdtempSync(join(tmpdir(), 'atlas-talk-'));
 mkdirSync(join(dir, 'src'));
@@ -22,6 +24,7 @@ for (const name of ['wave', 'reverb', 'delay', 'mixer', 'score']) {
 }
 writeFileSync(join(dir, 'docs/README.md'), '# A small place\n\nTwo people work on it.\n');
 
+/** @type {Readonly<Record<string, string>>} */
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const inst = createAtlas({ index: buildIndex(dir), watch: false, watchWorktrees: false, persist: false });
 const server = createServer((q, r) => {
@@ -39,13 +42,19 @@ const server = createServer((q, r) => {
 });
 server.on('upgrade', (q, socket, head) => inst.live.handleUpgrade(q, socket, head));
 await new Promise(ok => server.listen(0, '127.0.0.1', () => ok(null)));
-const base = `http://127.0.0.1:${server.address().port}`;
-const invite = (id, name) => inst.live.createInvite('owner', { id, name, role: 'guest' }).token;
+const addr = server.address();
+assert(addr && typeof addr === 'object');
+const base = `http://127.0.0.1:${addr.port}`;
+const invite = (/** @type {string} */ id, /** @type {string} */ name) => {
+  const made = inst.live.createInvite('owner', { id, name, role: 'guest' });
+  assert('token' in made);
+  return made.token;
+};
 
 /** @type {string[]} */ const errors = [];
 /** Someone's own browser, at the map. What it asked for and what it connected is counted. */
-const pages = [];
-async function person(browser, token, size, before = () => {}) {
+/** @type {Page[]} */ const pages = [];
+async function person(/** @type {import('./site.mjs').Browser} */ browser, /** @type {string} */ token, /** @type {Size} */ size, before = () => {}) {
   const phone = size[0] < 820;
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone,
     deviceScaleFactor: phone ? 2 : 1, reducedMotion: 'reduce' });
@@ -56,11 +65,14 @@ async function person(browser, token, size, before = () => {}) {
     window.asked = { mic: 0, screen: 0 };
     window.streams = [];
     const Real = window.RTCPeerConnection;
-    if (Real) window.RTCPeerConnection = class extends Real {
-      constructor(...a) { super(...a); window.pcs.push(this); window.config = a[0]; }
-    };
+    if (Real) {
+      class TrackedPeerConnection extends Real {
+        /** @param {ConstructorParameters<typeof RTCPeerConnection>} a */ constructor(...a) { super(...a); window.pcs.push(this); window.config = a[0]; }
+      }
+      window.RTCPeerConnection = TrackedPeerConnection;
+    }
     const m = navigator.mediaDevices;
-    for (const [fn, name] of [['getUserMedia', 'mic'], ['getDisplayMedia', 'screen']]) {
+    for (const [fn, name] of /** @type {const} */ ([['getUserMedia', 'mic'], ['getDisplayMedia', 'screen']])) {
       if (!m || !m[fn]) continue;
       const was = m[fn].bind(m);
       m[fn] = async o => {
@@ -81,26 +93,26 @@ async function person(browser, token, size, before = () => {}) {
   assert(!p.url().includes(token), 'the key stays in the address');
   return p;
 }
-const button = (p, name) => p.locator('.pp-talk').getByRole('button', { name, exact: true });
-const panel = p => p.locator('.people-button').click();
-const row = (p, text) => p.locator('.pp-voices li', { hasText: text });
-const why = (p, text) => p.locator('.pp-why', { hasText: text }).waitFor();
-const shot = async (p, name) => { if (shots) await p.screenshot({ path: join(shots, name + '.png') }); };
-const lines = (p, n) => p.waitForFunction(k => window.pcs.filter(c => c.connectionState === 'connected').length === k, n);
+const button = (/** @type {Page} */ p, /** @type {string} */ name) => p.locator('.pp-talk').getByRole('button', { name, exact: true });
+const panel = (/** @type {Page} */ p) => p.locator('.people-button').click();
+const row = (/** @type {Page} */ p, /** @type {string} */ text) => p.locator('.pp-voices li', { hasText: text });
+const why = (/** @type {Page} */ p, /** @type {string} */ text) => p.locator('.pp-why', { hasText: text }).waitFor();
+const shot = async (/** @type {Page} */ p, /** @type {string} */ name) => { if (shots) await p.screenshot({ path: join(shots, name + '.png') }); };
+const lines = (/** @type {Page} */ p, /** @type {number} */ n) => p.waitForFunction(k => window.pcs.filter(c => c.connectionState === 'connected').length === k, n);
 /** What came to a page: packets and loudness of sound, all its lines together. */
-const sound = p => p.evaluate(async () => {
+const sound = (/** @type {Page} */ p) => p.evaluate(async () => {
   const sum = { packets: 0, energy: 0 };
   for (const pc of window.pcs) {
     for (const s of (await pc.getStats()).values()) {
       if (s.type === 'inbound-rtp' && s.kind === 'audio') {
-        sum.packets += s.packetsReceived;
+        sum.packets += s.packetsReceived ?? NaN;
         sum.energy += s.totalAudioEnergy || 0;
       }
     }
   }
   return sum;
 });
-async function hears(p, what) {
+async function hears(/** @type {Page} */ p, /** @type {string} */ what) {
   const a = await sound(p);
   for (let i = 0; i < 60; ++i) {
     await p.waitForTimeout(150);
@@ -109,11 +121,11 @@ async function hears(p, what) {
   }
   assert.fail('no sound came: ' + what);
 }
-const picture = p => p.waitForFunction(() => {
+const picture = (/** @type {Page} */ p) => p.waitForFunction(() => {
   const v = document.querySelector('.pp-view video');
-  return v && v.videoWidth > 0 && v.videoHeight > 0 && v.currentTime > 0;
+  return v instanceof HTMLVideoElement && v.videoWidth > 0 && v.videoHeight > 0 && v.currentTime > 0;
 });
-const live = p => p.evaluate(() => window.streams.flatMap(s => s.getTracks())
+const live = (/** @type {Page} */ p) => p.evaluate(() => window.streams.flatMap(s => s.getTracks())
   .filter(t => t.readyState === 'live').length);
 
 async function inChromium() {
@@ -123,10 +135,10 @@ async function inChromium() {
   const ada = await person(browser, ta, [1280, 800]);
   const ben = await person(browser, tb, [390, 844]);
   await Promise.all([lines(ada, 1), lines(ben, 1)]);
-  assert.deepEqual(await ada.evaluate(() => window.config.iceServers), [], 'someone outside is asked');
+  assert.deepEqual(await ada.evaluate(() => window.config?.iceServers), [], 'someone outside is asked');
   // (the server passes on 16 KB of it: tools/atlas/signals.mjs)
-  const size = await ada.evaluate(() => window.pcs.at(-1).localDescription.sdp.length);
-  assert(size < 13000, 'the call is nearly longer than the server takes: ' + size);
+  const size = await ada.evaluate(() => window.pcs.at(-1)?.localDescription?.sdp.length);
+  assert(size && size < 13000, 'the call is nearly longer than the server takes: ' + size);
 
   // ---- nothing is asked for before the press
   await panel(ada);
@@ -142,17 +154,17 @@ async function inChromium() {
   await button(ada, 'Talk').focus();
   await ada.keyboard.press('Enter');
   await button(ada, 'Mute').waitFor();
-  assert.equal(await ada.evaluate(() => document.activeElement.textContent), 'Mute', 'the focus is lost');
+  assert.equal(await ada.evaluate(() => document.activeElement?.textContent), 'Mute', 'the focus is lost');
   await row(ben, 'Ada').waitFor();
   await hears(ben, 'Ada, by Ben');
   await row(ben, 'talking').waitFor();
   await row(ada, 'You').waitFor();
   assert.equal(await ben.evaluate(() => window.asked.mic), 0, 'who only hears was asked for a microphone');
-  assert.match(await ada.locator('.people-button').getAttribute('aria-label'), /your microphone is on/);
+  assert.match(await ada.locator('.people-button').getAttribute('aria-label') || '', /your microphone is on/);
   // (on the map too, and not by colour: another sign, and the word where there is room)
   await ben.locator('.pp-close').first().click();
   await ben.waitForFunction(() => /Ada at mixer.js, talking/.test(
-    document.querySelector('.people-button').getAttribute('aria-description')));
+    document.querySelector('.people-button')?.getAttribute('aria-description') || ''));
   await shot(ben, '2-phone-map-talking');
   await panel(ben);
   await shot(ada, '2-desk-talking');
@@ -176,14 +188,17 @@ async function inChromium() {
   await shot(ada, '4-desk-sharing');
   await shot(ben, '4-phone-screen');
   await ben.locator('.pp-view').click();
-  await ben.waitForFunction(() => document.querySelector('.pp-large video').videoWidth > 0);
+  await ben.waitForFunction(() => {
+    const v = document.querySelector('.pp-large video');
+    return v instanceof HTMLVideoElement && v.videoWidth > 0;
+  });
   await shot(ben, '5-phone-large');
   await ben.getByRole('button', { name: 'Actual size' }).click();
   await shot(ben, '5-phone-actual');
   await ben.keyboard.press('Escape');
   assert.equal(await ben.locator('.pp-large').isVisible(), false);
   assert(await ben.locator('.people-panel').first().isVisible(), 'Escape closed more than the screen');
-  assert(await ben.evaluate(() => document.activeElement.matches('.pp-view')), 'the focus is lost');
+  assert(await ben.evaluate(() => document.activeElement?.matches('.pp-view')), 'the focus is lost');
 
   // ---- this map alone, picked with no list; she needs no picture of the picture
   await button(ada, 'Stop sharing').click();
@@ -196,18 +211,18 @@ async function inChromium() {
   // ---- every button is large enough for a finger, and nothing is wider than the page
   for (const b of await ben.locator('.pp-talk button:visible').all()) {
     const at = await b.boundingBox();
-    assert(at.width >= 44 && at.height >= 44, 'too small: ' + await b.innerText());
+    assert(at && at.width >= 44 && at.height >= 44, 'too small: ' + await b.innerText());
   }
-  assert.equal(await ben.evaluate(() => document.querySelector('.people-panel').scrollWidth), 390);
+  assert.equal(await ben.evaluate(() => document.querySelector('.people-panel')?.scrollWidth), 390);
 
   // (nor with type two and a half times as large, on black)
-  const look = (times, name) => ben.evaluate(([t, n]) => {
+  const look = (/** @type {number} */ times, /** @type {string} */ name) => ben.evaluate(({ times: t, name: n }) => {
     window.map.run('type.size', { times: t });
     window.map.run('type.ground', { name: n });
-  }, [times, name]);
+  }, { times, name });
   await look(2.5, 'black');
-  await ben.waitForFunction(() => document.querySelector('.people-panel').dataset.ground === 'black');
-  assert.equal(await ben.evaluate(() => document.querySelector('.people-panel').scrollWidth), 390);
+  await ben.waitForFunction(() => document.querySelector('.people-panel')?.getAttribute('data-ground') === 'black');
+  assert.equal(await ben.evaluate(() => document.querySelector('.people-panel')?.scrollWidth), 390);
   await shot(ben, '5-phone-large-type');
   await look(1, 'paper');
 
@@ -222,11 +237,14 @@ async function inChromium() {
   await picture(cleo);
   await hears(cleo, 'both, by the one who came late');
   const each = await cleo.evaluate(async () => Promise.all(window.pcs.map(async pc => [...(await pc.getStats()).values()]
-    .filter(s => s.type === 'inbound-rtp' && s.kind === 'audio').reduce((n, s) => n + s.packetsReceived, 0))));
+    .filter(s => s.type === 'inbound-rtp' && s.kind === 'audio').reduce((n, s) => n + (s.packetsReceived ?? NaN), 0))));
   assert(each.length === 2 && each.every(n => n > 5), 'not heard from both: ' + each);
   await shot(cleo, '6-desk-late');
   await cleo.locator('.pp-view').click();
-  await cleo.waitForFunction(() => document.querySelector('.pp-large video').videoWidth > 0);
+  await cleo.waitForFunction(() => {
+    const v = document.querySelector('.pp-large video');
+    return v instanceof HTMLVideoElement && v.videoWidth > 0;
+  });
   await shot(cleo, '6-desk-large');
   await cleo.keyboard.press('Escape');
 
@@ -260,11 +278,11 @@ async function inChromium() {
   assert.equal(await live(ada), 0, 'a track is still on');
   await ada.waitForFunction(() => !window.pcs.filter(c => c.connectionState !== 'closed')
     .some(c => c.getSenders().some(q => q.track)));
-  assert.equal(await ada.evaluate(() => document.activeElement.textContent), 'Talk');
+  assert.equal(await ada.evaluate(() => document.activeElement?.textContent), 'Talk');
   await cleo.waitForFunction(() => !document.querySelector('.pp-voices li'));
   await cleo.waitForFunction(() => !document.querySelector('.pp-view'));
   await cleo.waitForFunction(() => !/talking/.test(
-    document.querySelector('.people-button').getAttribute('aria-description')));
+    document.querySelector('.people-button')?.getAttribute('aria-description') || ''));
   await ada.close();
   await Promise.all([lines(ben, 1), lines(cleo, 1)]);
   assert(await cleo.evaluate(() => window.pcs.filter(c => c.connectionState !== 'closed').length) === 1,
@@ -287,10 +305,10 @@ async function inChromium() {
       const key = btoa(String(Math.random())).replace(/=/g, '');
       const peer = await window.S88AtlasPeerLink.peerName('ada', key);
       await new Promise(ok => {
-        ws.onmessage = e => {
-          const { type } = JSON.parse(e.data);
-          if (type === 'hello') ws.send(JSON.stringify({ type: 'rtc.join', room_id: 'all', peer, key }));
-          if (type === 'rtc.peers') ok(null);
+        ws.onmessage = (/** @type {MessageEvent<string>} */ e) => {
+          /** @type {{ type?: string }} */ const msg = JSON.parse(e.data);
+          if (msg.type === 'hello') ws.send(JSON.stringify({ type: 'rtc.join', room_id: 'all', peer, key }));
+          if (msg.type === 'rtc.peers') ok(null);
         };
       });
       return ws;
@@ -336,6 +354,7 @@ async function inWebkit() {
       const c = document.createElement('canvas');
       Object.assign(c, { width: 640, height: 400 });
       const g = c.getContext('2d');
+      if (!g) throw new Error('no 2d context');
       setInterval(() => { g.fillStyle = `hsl(${Date.now() / 20 % 360} 60% 50%)`; g.fillRect(0, 0, 640, 400); }, 60);
       const s = c.captureStream(15);
       window.streams.push(s);
@@ -345,8 +364,8 @@ async function inWebkit() {
   const wim = await person(browser, invite('wim', 'Wim'), [390, 844], madeUp);
   const wes = await person(browser, invite('wes', 'Wes'), [390, 844], madeUp);
   await Promise.all([lines(wim, 1), lines(wes, 1)]);
-  const size = await wim.evaluate(() => window.pcs.at(-1).localDescription.sdp.length);
-  assert(size < 13000, 'the call is nearly longer than the server takes: ' + size);
+  const size = await wim.evaluate(() => window.pcs.at(-1)?.localDescription?.sdp.length);
+  assert(size && size < 13000, 'the call is nearly longer than the server takes: ' + size);
   await panel(wim);
   await panel(wes);
   await button(wim, 'Talk').click();
@@ -367,7 +386,7 @@ async function inWebkit() {
   console.log(`PASS webkit (a call is ${size} characters): talk, a screen, mute and leave, over its own lines`);
 }
 
-const only = process.env.BROWSER || '';
+const only = process.env['BROWSER'] || '';
 try {
   if (only !== 'webkit') await inChromium();
   if (only !== 'chromium' && existsSync(webkit.executablePath())) await inWebkit();
@@ -376,9 +395,9 @@ try {
   console.log(errors.join('\n'));
   for (const p of pages) {
     console.log(await p.evaluate(() => JSON.stringify({
-      button: document.querySelector('.people-button').getAttribute('aria-label'),
-      said: document.querySelector('.people-button').getAttribute('aria-description'),
-      strip: document.querySelector('.pp-talk').innerText,
+      button: document.querySelector('.people-button')?.getAttribute('aria-label'),
+      said: document.querySelector('.people-button')?.getAttribute('aria-description'),
+      strip: (() => { const el = document.querySelector('.pp-talk'); return el instanceof HTMLElement ? el.innerText : undefined; })(),
       lines: window.pcs.map(c => c.connectionState),
       asked: window.asked,
     })).catch(() => 'closed'));
