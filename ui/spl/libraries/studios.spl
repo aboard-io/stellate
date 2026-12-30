@@ -72,8 +72,7 @@ def recording(t, name, group, level, ring)
   track.mode mode=0
   track.rename track=t value=name
   track.level track=t value=level
-  op.kind operator=0 type="SAMPLE"
-  op.sample group=group operator=0
+  studio.keys name="VARISPEED" track=t group=group
   op.value operator=0 key="keytrack" value=1
   op.value operator=0 key="rrMode" value=0
   env.value operator=0 key="s" where="op" value=100
