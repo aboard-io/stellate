@@ -381,7 +381,7 @@ the losses lean from the low strings to the high in the search. On notes held ou
 0.44). Still wrong: above key 78 the strings that answer below the note are missing (150 to 400 Hz, some 40 dB under after half a second), and the top strings
 stay bright too long (3.2 to 7 kHz, 8 to 12 dB over after 0.4 s).
 
-An electric guitar's other half is the AMP insert (docs/STELLATE88.md 71.2).
+For the two patches that drive a tape stage, see [the render comparison](#the-two-driven-guitars).
 
 ## 9. Struck skins, bars and bronze
 
@@ -492,12 +492,12 @@ its string, pluck, pickup and losses with it. Before, the hand and the pickup fe
 - SHAMISEN has nylon guitar losses and a smaller banjo body. Its silk strings are tuned C3 F3 C4. Its lowest string
   passes the edge at the nut (the sawari). Eight numbers were set against the machine's own three short samples: 8.2.
 
-**The electric through the amplifier.** `Overdriven guitar, model` and `Distortion guitar, model` are one patch each: a NET of
-`GUITAR:ELECTRIC` into `fx:AMP`. The amplifier stands once for the track, so the strings of a chord drive it together. Their tone was set so
-that a riff's long spectrum, in third octaves from 125 Hz to 8 kHz, lies on that of produced guitars of the kind with untraced sources (8 and 11 loops, measured where they
-lie): 3.5 and 2.0 dB off, where one such loop is 5.5 to 5.7 dB from their mean. Valves driven so hard play every touch
-alike; `note.vel` into the amplifier's level gives some of the loudness back to the hand. (For that a thing the track has once now hears
-the last note's velocity: `Graph.cpp`.)
+**Overdriven guitar and Distortion guitar.** Both feed the same clean electric model into one tape stage per track.
+The strings of a chord drive it together. Distortion uses a harder pick, moves the pickup a little nearer the neck
+and sends more signal to tape. The last note's velocity also controls the output level.
+The old amplifier settings had no effect in release 1154. X now increases tape drive from its factory setting.
+See [the measurements and source history](#the-two-driven-guitars) for the settings that changed the sound
+and the ones whose origins are still uncertain.
 
 ## Sources
 
@@ -547,3 +547,56 @@ node tools/model_lab/nylon_probe.mjs /tmp/nylon-check
 python tools/model_lab/fit_nylon.py baseline /tmp/nylon-check
 python tools/model_lab/fit_nylon.py baseline
 ```
+
+## The two driven guitars
+
+The original preset (`b0020ba65`) says the **tone stack** was matched to produced loops of unknown origin.
+The old AMP code (`2737d37db`, `AmpFx.cpp`) passes only p2, p3 and p4 to that stack. No surviving fit
+script identifies other settings chosen from those loops. A later inventory labelled every nonzero setting
+in both graphs alike, even the panel cables added in `c85d50587`. A render can tell us what plays.
+It cannot tell us why someone chose a value.
+
+The old insert was removed in `fbf13f76d`. Release 1154 still carried its six settings in a slot named
+`amp`. [Graph.cpp](../src/stellate88/Graph.cpp#L45) reads that slot as a lab effect.
+[UnitFx.cpp](../src/stellate88/UnitFx.cpp#L174) uses the lab defaults and reads only the settings assigned
+in `config.cv`. That list was empty. Mix and output level work independently.
+
+Run `node tools/pluck/check_drive.mjs` with release history available. It expands each original preset,
+checks it against the factory render, changes one value per render and compares SHA-256 of the left
+channel at 48 kHz. Keys 40, 52, 59 and 67 overlap at velocities 43, 88, 115 and 71. The factory hash
+prefixes are `9dd45e12e4b7` and `99ac429f031a` in column order. “Same” means identical samples in this test.
+
+| Release 1154 setting | Overdriven | Distortion | Result when changed separately |
+|---|---|---|---|
+| Old bass, middle, treble (p2–p4) | 42, 40, 11 | 74, 21, 10 | Same for each. Removed. |
+| Old gain, master, cabinet (p1, p5, p6) | 64, 36, 1 | 83, 38, 2 | Same for each. Removed. |
+| X cable to p1 | 25 | 25 | Same even with X raised. Rewired. |
+| Pick, pickup position | 30, 77 | 60, 79 | Both change the sound. |
+| Signal sent to tape | 2.5 | 4 | Changes the sound. |
+| Effect level, velocity added to level | 0.5, 0.5 | 0.25, 0.75 | Both change the sound. The original patch sets level to one minus the velocity amount. |
+| Wet mix, operator level, patch level | 100, 100, 90 | 100, 100, 90 | Each changes the sound. |
+| Factory trim, GM trim in dB | 10.17, 6.6 | 10.42, 3.2 | Each changes its own render. GM replaces the factory trim. |
+| Width, accent, envelope decay, sustain, release | 30, 50, 200, 100, 300 | same | Same for each. Ordinary patch defaults. |
+| Pick and pickup cables | 1, 1 | 1, 1 | Both change the sound. Both slot offsets start at zero. |
+| Reach, palm, fret, boost cables | 0.46, −0.45, 1, 0.35 | same | Same at zero. Each changes the sound with its control raised. |
+
+**For a future fit to an openly licensed recording**, start with pick, pickup and send. They shape the sound
+and arrived with the original presets. Their individual sources are unknown. None of the settings specifically
+attributed to the loops could be heard. The [electric string table](../tools/pluck/fitted/electric.json) comes
+from the direct guitar recordings listed in [Sound sources](SOUND-SOURCES.md#plucked-strings).
+The old probes in `tools/pluck` measured the separate AMP insert. The examples in `listen.py` use earlier
+insert presets with different values. No other factory voice or insert uses either set of six.
+
+**Tape.** Selecting [the default stage](../ui/spl/libraries/labs/fuzzlab.spl#L71) explicitly gives the same
+samples. Drive 37.5, tone 50, bite 54, touch 56, kind 7 (Tape), amount 0, lean 50, weight 100,
+blend 100 and stage level 50 each changed both renders when varied. The other three stages are off.
+Selecting the separate [Amp circuit](../src/stellate88/LabDrive.h#L63) changed both renders.
+X now controls drive through address 0. A cable amount of 0.25 adds up to 25 points (12 dB) across
+the knob's travel. At X = 0 the lab supplies its own default. Boost still controls output level.
+
+**Table.** GM 29 and 30 use separate patches. Their [Room assignments](../ui/table/gm-room.json#L6)
+both use [one Table guitar](../src/stellate88/table/OverdrivenGuitarParts.h#L7) built from Overdriven.
+Its own controls differ. With keys 45 and 57 at velocities 60 and 112, zeroing each old p1–p6 or the
+old X cable in that graph left the 0.8 second stereo hash at `56f005839358`. Zeroing send, mix, level,
+velocity or any of the first five panel cables changed it. The Table player supplies half travel to the
+string controls when there is no rack. The boost cable made no difference there.

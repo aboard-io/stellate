@@ -9558,6 +9558,13 @@
    ]
   },
   {
+   "id": "1fe48ac899",
+   "text": "A light pick and a little tape saturation. Play harder for more bite.",
+   "at": [
+    "presets/guitar:346 map:about"
+   ]
+  },
+  {
    "id": "1fecb95bca",
    "text": "fitted-lab-panel-pressure",
    "at": [
@@ -19619,13 +19626,6 @@
     "theory/gongan:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "3e9ee1900f",
-   "text": "A small tube amp stays clean on soft notes and growls on hard ones.",
-   "at": [
-    "presets/guitar:346 map:about"
-   ]
   },
   {
    "id": "3eaa9c2cae",
@@ -59758,6 +59758,13 @@
    "max": 40
   },
   {
+   "id": "bfb762602c",
+   "text": "A harder pick drives the tape stage further into distortion.",
+   "at": [
+    "presets/guitar:356 map:about"
+   ]
+  },
+  {
    "id": "bfbb2533f1",
    "text": "Your own dance",
    "at": [
@@ -76570,13 +76577,6 @@
     "studios/words-break:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "f4cda7678a",
-   "text": "A tube amp at full drive through four large speakers.",
-   "at": [
-    "presets/guitar:356 map:about"
-   ]
   },
   {
    "id": "f4ce47aef6",
