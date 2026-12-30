@@ -503,11 +503,18 @@ C.defs('mix', [
     gen:(c,r)=>{ const x=withSlot(c,r); if (!x) return null; const cell=M.gridOf(c.s.tracks[x.t]).inserts[x.slot]?.cell??x.slot; return {t:x.t,from:-1,to:cell,kind:'all',level:rnd(r,101)}; },
     tip:'Join touching cells. From -1 feeds a cell from the strip, or to -1 adds the dry path. Choose none, all, lows, highs, loud, quiet, removed or listens. Use nothing to close an input. Reverse a join by swapping its ends. Level and split run from 0 to 100. Use levels or splits for up to 16 steps, rate in Hz and signed depths for a wave.' },
   { id:'grid.load', ...gridCommand('load'), label:'LOAD A GRID',
-    args:{...ownerArgs,data:'str|obj'}, gen:()=>null, tip:'Replace the effects and joins on one strip with a saved grid.' },
+    args:{...ownerArgs,data:'str|obj'}, gen:(c,r)=>({
+      t:tg(c,r), data:M.gridOf(null,[newInsert(c.s,'FILTERLAB')])
+    }), tip:'Replace the effects and joins on one strip with a saved grid.' },
   { id:'insert.send', ...gridCommand('send'), label:'LAB SEND',
     args:{...ownerArgs,slot:'int',send:'int?',threshold:'num?',hears:'int?',
       pattern:'int?',length:'int?',sendSteps:'list?'},
-    gen:(c,r)=>{ const list=c.s.tracks.flatMap((tr,t)=>A.inserts(tr).map((x,slot)=>({t,slot,x})).filter(q=>['DELAYLAB','VERBLAB'].includes(q.x.type))); if (!list.length) return null; const q=list[rnd(r,list.length)]; return {t:q.t,slot:q.slot,send:rnd(r,4)}; },
+    gen: (c, r) => {
+      const list = c.s.tracks.flatMap((tr, t) => A.inserts(tr).flatMap((x, slot) =>
+        x && ['DELAYLAB', 'VERBLAB'].includes(x.type) ? [{ t, slot }] : []));
+      const q = list[rnd(r, list.length)];
+      return q ? { ...q, send: rnd(r, 4) } : null;
+    },
     tip:'Send to the echo or room. Choose 0 for always, 1 for loud notes, 2 for triggers or 3 for hold. Use sendSteps to play up to 16 choices.' },
   { id: 'insert.add', args: { t: 'int?', type: 'str', slot: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, whyNot: (c, a) => M.LABS[a.type] && !labFits(c.s, { type: a.type }) ? labWhy() : a.type && !D.INSERTS.includes(a.type) ? 'No insert called ' + a.type : !A.insOwner(c, a) ? 'Say which track: track=2' : placeFor(c, a) >= 0 ? 'There is an insert in that place' : gridFull(c, a) ? GRID_FULL : 'That place is too far after the last insert', label: 'ADD AN INSERT', icon: 'plus',
     when: (c, a) => (a.type !== 'LOOPLAB' || trackOnly(a)) && A.insOwner(c, a) && (!a.type || (D.INSERTS.includes(a.type) && a.type !== 'OFF')) && placeFor(c, a) >= 0 && isEmpty(A.insList(c.s, a)[placeFor(c, a)]) && labFits(c.s, { type: a.type }), tip: 'Add an insert, in the first empty place or the one named (slot). g: -1 is the master',
@@ -599,9 +606,10 @@ C.defs('mix', [
     },
     whyNot: labWhy,
     gen: (c, r) => {
-      const list = c.s.tracks.flatMap((tr, t) => A.inserts(tr).map((x, slot) => ({ t, slot, x })).filter(q => M.LABS[q.x.type]));
-      if (!list.length) return null;
+      const list = c.s.tracks.flatMap((tr, t) => A.inserts(tr).flatMap((x, slot) =>
+        x && M.LABS[x.type] ? [{ t, slot, x }] : []));
       const q = list[rnd(r, list.length)];
+      if (!q) return null;
       return { t: q.t, slot: q.slot, type: q.x.type, p: q.x.p.slice(), mix: rnd(r, 101) };
     },
     run: (c, a) => editSlot(a, x => ({ ...x, p: a.p.slice(),

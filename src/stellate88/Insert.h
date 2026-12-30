@@ -132,6 +132,10 @@ public:
     int shadows() const { return notices ? notices->shadows() : 0; }
     WeatherReport weatherNow() const { return weather.sky; }
     const mc::Machine* machine() const { return mcm.get(); }
+    // A throw comes from the command thread. Let only its instrument run
+    // while the track's other designs are still hushed.
+    void touched(bool on) { byHand.store(on, std::memory_order_release); }
+    bool touched() const { return byHand.load(std::memory_order_acquire); }
     bool resting() const { return uRested.load(std::memory_order_relaxed) > 0; } // (USER: its program asleep, 49.13)
     const drone::Unit* droneUnit() const { return droneU.load(std::memory_order_acquire); }
     const tabletop::Unit* tabletopUnit() const { return tabletopU.load(std::memory_order_acquire); }
@@ -207,6 +211,7 @@ private:
     // USER (1r): the knobs as the last block left them; a change glides there a chunk (mc::CHUNK) at a time
     KnobRamp ramp;   // (and every other effect that does not take its knobs through the block by itself: pack())
     int pieceAt = 0; // where in the block the piece it runs begins
+    std::atomic<bool> byHand { false };
     std::atomic<int> uRested { 0 }; // samples asleep, to PDC_CAP
     Weather weather;
     int audition = -1;

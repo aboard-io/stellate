@@ -1545,9 +1545,11 @@ void Unit::process(const Spec& s, const float* hands, float* L, float* R, int n,
     Reader reader(*this);
     if (State* t = state.load()) t->run(s, hands, L, R, n, clk, c);
 }
-void Unit::hand(int slot, int what, int key, float at, float how) {
+void Unit::hand(const Spec& s, int slot, int what, int key, float at, float how) {
     Reader reader(*this);
     State* t = state.load();
+    // A touch can precede the first audio block of a stopped Room.
+    if (t && !t->serial) t->take(s, false);
     if (!t || slot < 0 || slot >= t->w.things || !t->w.thing[slot] || what < PLUCK || what > HIT) return;
     t->idle = 0;
     t->w.turn(slot);

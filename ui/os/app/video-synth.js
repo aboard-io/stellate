@@ -123,16 +123,20 @@ const actions={
   source:{key:'str',value:'str'}, preset:{name:'str',item:'obj?'}, keep:{name:'str'},
   move:{key:'str',by:'str?',deep:'num?',track:'int?',lfo:'int?',lane:'str|int?'}
 };
-const genFor=(id,c,r)=>{
-  const list=c.s.tracks[table(c.s)]?.host.state.things || [];
+/** @param {string} id @returns {NonNullable<CommandSpec['gen']>} */
+const genFor=id=>(c,r)=>{
+  /** @type {TableThing[]} */
+  const list=c.s.tracks[table(c.s)]?.host?.state?.things || [];
   const t=list.find(desk) || (['set','source','move'].includes(id)?list.find(q=>q.kind==='monitor'):null);
   if (!t) return null;
-  const ks=rows(t).map(q=>q[0]);
+  const ks=rows(t).map((/** @type {[string, ...unknown[]]} */ q)=>q[0]);
   if (id==='set') return {slot:t.slot,key:ks[Math.floor(r()*ks.length)],value:Math.floor(r()*101)};
   if (id==='source') return {slot:t.slot,key:desk(t)?'text':'clip',value:desk(t)?'TEST':'film'};
   if (id==='move') return {slot:t.slot,key:ks[Math.floor(r()*ks.length)],by:'SLOW',deep:Math.floor(r()*101)};
   if (id==='patch') {
-    const pairs=Object.keys(score().sockets).flatMap(socket=>score().modules.map(m=>m[0]).filter(from=>accepts(socket,from)).map(from=>({socket,from})));
+    /** @type {S88VideoScoreApi} */
+    const sheet=score();
+    const pairs=Object.keys(sheet.sockets).flatMap(socket=>sheet.modules.map(m=>m[0]).filter(from=>accepts(socket,from)).map(from=>({socket,from})));
     return pairs.length?{slot:t.slot,...pairs[Math.floor(r()*pairs.length)]}:null;
   }
   if (id==='preset') return {slot:t.slot,name:score().pictures[Math.floor(r()*score().pictures.length)][1]};
@@ -143,7 +147,7 @@ C.defs('videosynth',Object.entries(actions).map(([id,args])=>({
   label:()=>score().words[id],tip:()=>score().words[id],
   when:(c,a)=>!!change(c.s,id,a),
   whyNot:(c,a)=>score().words[find(c.s,a.slot)?'invalid':'missing'],
-  gen:(c,r)=>genFor(id,c,r),
+  gen:genFor(id),
   run:(c,a)=>change(c.s,id,a)
 })));
 root.S88VideoPatch = {find,table,patch,accepts};

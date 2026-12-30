@@ -47,6 +47,8 @@ interface CommandSpec {
   confirm?: { title: Lazy<string>; text: Lazy<string>; ok?: string };
   prompt?: { title: Lazy<string>; text: Lazy<string>; value: Lazy<string>; max?: number; upper?: boolean };
   keyArgs?(ctx: CommandCtx, key: string, e?: KeyboardEvent): CommandArgs;
+  /** Why the song walk must skip this command. */
+  noGen?: string | boolean;
   gen?(ctx: CommandCtx, rnd: () => number): CommandArgs | null;
   needs?(ctx: CommandCtx, args?: CommandArgs): [string, CommandArgs] | (string | CommandArgs)[] | null | undefined;
   /** its needs as data: names of needs (C.need), '!' before one that must not hold; C.def makes its when from them */

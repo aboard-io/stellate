@@ -28,7 +28,7 @@ const Line SCAN { 0, 255 }, HORN { 256, 511 }, DRUM { 768, 511 };
 struct Wheels {
     float ph[9], inc[9], g[9], gT[9], kOn[9], wait[9];
     float perc, percK, percG, percPh, percInc, drive, bias, comp, gate, out;
-    float chor, vibD, vibPh, vibInc, hornPh, hornInc, hornT, drumPh, drumInc, drumT, kHorn, kDrum, turn;
+    float chor, vibD, vibPh, vibInc, hornPh, hornInc, hornT, drumPh, drumInc, drumT, kHorn, kDrum, turn, turnTarget, turnStep;
     float lpK, amp1, tr, trK, dcX, dcY, sr, kill, lpz, bright;
     Biquad xl, xl2, xh, xh2, cab, low;
     int w;
@@ -77,7 +77,9 @@ void control(Mem m, const Ctl& c, bool first) {
     const double h = z < .06f ? 0 : .8 * s88m::pow(8.4, std::max(0., (double(z) - .3) / .7)), d = h * .86;
     if (first) { S.hornPh = wrap(clock * h + .1); S.drumPh = wrap(1 - wrap(clock * d)); S.hornInc = float(h / sr); S.drumInc = float(d / sr); }
     S.hornT = float(h / sr); S.drumT = float(d / sr); S.kHorn = rate(.45); S.kDrum = rate(1.8);
-    S.turn = z < .02f ? 0 : 1;
+    S.turnTarget = z < .02f ? 0 : 1;
+    if (first) S.turn = S.turnTarget;
+    S.turnStep = float(1 / (.010 * sr));
     S.held = c.held;
     S.kill = rate(.0012); S.trK = rate(.003);
     S.xl.lowpass(800, .7071, sr);
@@ -125,11 +127,15 @@ float tick(Mem m, float pm) {
     x = S.cab.run(x);
     // ---- the speaker: the horn over 800 Hz, the drum under it
     const float hi = S.xh.run(x), lo = S.low.run(S.xl.run(x));
-    S.hornInc += (S.hornT - S.hornInc) * S.kHorn; S.drumInc += (S.drumT - S.drumInc) * S.kDrum;
+    S.hornInc = snap0(S.hornInc + (S.hornT - S.hornInc) * S.kHorn);
+    S.drumInc = snap0(S.drumInc + (S.drumT - S.drumInc) * S.kDrum);
     S.hornPh += S.hornInc; if (S.hornPh >= 1) S.hornPh -= 1;
     S.drumPh -= S.drumInc; if (S.drumPh < 0) S.drumPh += 1;
     wr(b, HORN, S.w, hi); wr(b, DRUM, S.w, lo);
     float o;
+    // Crossfade the direct and delayed paths only while crossing the brake.
+    if (S.turn != S.turnTarget)
+        S.turn += std::clamp(S.turnTarget - S.turn, -S.turnStep, S.turnStep);
     if (S.turn > 0) {
         const float ch = s88m::cos(2 * float(PI) * S.hornPh), cd = s88m::cos(2 * float(PI) * S.drumPh), sh = s88m::sin(2 * float(PI) * S.hornPh);
         const float R = S.sr * (.19f / 345), D = S.sr * (.16f / 345);
@@ -140,6 +146,7 @@ float tick(Mem m, float pm) {
         const float front = S.lpz + (near - S.lpz) * (.25f + .75f * a);
         o = front * (.34f + .66f * a) + .30f * wall * (1 - .6f * a);
         o = 1.25f * o + lagrange(b, DRUM, S.w, double(4 + D * (1 - cd))) * (.72f + .28f * cd);
+        if (S.turn < 1) o = (hi + lo) * (1 - S.turn) + o * S.turn;
     } else o = hi + lo;
     S.w = (S.w + 1) & 4095;
     const float dc = o - S.dcX + .9985f * S.dcY;

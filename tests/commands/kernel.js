@@ -75,8 +75,10 @@ module.exports = (H, assert) => {
     // the schema's defaults are model.js's
     for (const [k, v] of Object.entries(M.patch({}))) { const n = S.patch.fields[k]; if (n && n.def !== undefined && typeof v !== 'object') assert.strictEqual(n.def, v, 'patch.' + k + ' default'); }
     for (const [k, v] of Object.entries(M.op({}))) { const n = S.op.fields[k]; if (n && n.def !== undefined && typeof v !== 'object' && k !== 'sample' && k !== 'engine') assert.strictEqual(n.def, v, 'op.' + k + ' default'); }
-    // (a new voice is SUNG; a song saved with no engine named is from before SUNG and keeps the CUBE it was written on)
-    assert.strictEqual(M.op({}).engine, M.SUNG, 'a new operator sings SUNG'); assert.strictEqual(S.op.fields.engine.def, 3, 'an old song\'s, the CUBE');
+    // Model.h Op::engine and model.js SING_DEFAULTS both default to 6. Factory CUBE voices explicitly store 3.
+    assert.strictEqual(M.op({}).engine, M.SUNG);
+    assert.strictEqual(S.op.fields.engine.def, M.SUNG);
+    assert.strictEqual(M.patch({ ops: [{ type: 'VOICE', engine: 3 }] }).ops[0].engine, 3);
   };
   T['schema: factory songs use current document and insert types'] = async () => {
     for (const f of SONGS) {
@@ -167,6 +169,75 @@ module.exports = (H, assert) => {
 
   // ------------------------------------------------------------------ the registry
   // roadmap 6: needs as data (requires, from needs named once) and effects (writes); the when C.def makes from them
+  /** @param {string} id @param {object} args */
+  function exercise(id, args) {
+    /** @type {string[]} */ const writes = C.info(id, args).writes;
+    const last = () => Doc.history.at(-1), before = last();
+    assert(C.exec(id, args), id);
+    assert.notStrictEqual(last(), before, id);
+    for (const { path } of last().ops) {
+      assert(writes.some(w => w.split('.').every((k, i) => i < path.length && (k === '*' || k === String(path[i])))),
+        id + ' did not declare ' + path.join('.'));
+    }
+  }
+  /** @param {string} id */
+  function generated(id) {
+    const args = C.get(id).gen(C.ctx(), () => .35);
+    assert(args, id);
+    assert.deepEqual(C.checkArgs(id, args), []);
+    assert(C.can(id, args), id + ' ' + C.whyNot(id, args));
+    assert(C.exec(id, args), id);
+    return args;
+  }
+  const fugue = { t: 1, p: 0, preset: 'fugue-4', live: true };
+  Object.assign(T, {
+    'stage: first size change declares the places it prepares'() {
+      assert(!M.song.stage);
+      exercise('stage.size', { value: 70 });
+      assert(M.song.tracks.some((/** @type {{depth?: number}} */ t) => t.depth != null));
+    },
+    'transform: a live fugue declares its new voices and their removal'() {
+      exercise('transform.apply', fugue);
+      assert(M.song.transformLinks.length);
+      exercise('transform.remove', { t: 1, p: 0, force: true });
+      assert(!M.song.transformLinks.length);
+    },
+    'room.take: removing a seated subject declares its live links'() {
+      assert(C.exec('transform.apply', fugue));
+      assert(C.exec('stand.put', { t: 1, kind: 'speaker' }));
+      exercise('room.take', { slot: 0 });
+      assert(!M.song.transformLinks.length);
+      assert.deepEqual(C.writeErrors, []);
+    },
+    'registry: generate a saved grid and assign machine and note transforms'() {
+      assert(generated('grid.load').data.inserts.length);
+      assert(generated('builder.transform').preset);
+      assert(M.song.labs.builder.transform);
+      generated('transform.apply');
+      assert(M.song.transformLinks?.length || M.song.tracks.some((/** @type {{patterns: {transform?: object}[]}} */ t) => t.patterns.some(p => p.transform)));
+    },
+    'registry: generate a sequencer, bind it and print its traversal'() {
+      generated('seq.add');
+      const a = generated('seq.track');
+      assert(a.track >= 0 || a.fresh);
+      const count = () => M.song.tracks.reduce((/** @type {number} */ sum, /** @type {{patterns: object[]}} */ t) => sum + t.patterns.length, 0);
+      const before = count();
+      generated('seq.print');
+      assert.equal(count(), before + 1);
+    },
+    'registry: generate scope controls for the panel and the Room'() {
+      generated('scope.open');
+      generated('scope.close');
+      assert(C.exec('room.add', { kind: 'scope' }));
+      for (const id of ['live', 'preset', 'source', 'set', 'hold', 'arm']) generated('scope.' + id);
+    },
+    'registry: macro commands explain why the song walk skips them'() {
+      for (const id of ['start', 'stop', 'cancel', 'run', 'edit', 'key', 'remove']) {
+        const spec = C.get('macro.' + id);
+        assert(typeof spec.noGen === 'string' && spec.noGen.trim());
+      }
+    },
+  });
   T['registry: a command\'s needs as data (requires) make its when; its writes are places in the song'] = async () => {
     const needs = new Map(C.needList().map(n => [n.name, n]));
     for (const n of ['track', 'drum', 'mono', 'notes', 'undo', 'redo', 'notes.sel', 'desk.bus', 'chords.chord']) assert(needs.has(n), 'a need called ' + n);

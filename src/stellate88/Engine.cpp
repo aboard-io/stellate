@@ -443,6 +443,9 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
     takeParts(); // (Parts.cpp)
+    // The first snapshot has no previous performance to compare with.
+    if (!held || opening) seedStreams(cur->song.seed);
+    if (!held) hushInserts();
     if (opening) {
         clearLive();
         allOff();
@@ -678,7 +681,7 @@ void Engine::show() {
     table.status(st.table);
 }
 
-// each track's random stream from the song's seed (song.seed): set when the engine is made and again at every PLAY, so
+// each track's random stream from the song's seed (song.seed): set on construction, song open and every PLAY, so
 // a song replays the same each time, whatever played before it (its singers' drift, RANDOM, a DRUM's noise). Seed 1:
 // the first track's stream where the engine's one stream started, 0x1234567, the others hashed from it
 void Engine::seedStreams(uint32_t songSeed) {
@@ -1404,19 +1407,13 @@ void Engine::hushInserts() {
     busHush = true;
     for (auto& r : busRuns) if (r) r->fresh = true;
     if (cur == nullptr) return;
-    eachInsert(cur->song, [](InsertRow& r, int) { resetRow(r); });
-    for (int t = 0; t < cur->song.nTracks; ++t) resetPads(t);
+    eachInsert(cur->song, [](InsertRow& r, int) { resetRow(r, true); });
+    for (int t = 0; t < cur->song.nTracks; ++t) resetPads(t, true);
 }
 // every line in the mix that keeps a past, cleared (Process.cpp: a NaN that got past the stages' own checks). The delays
 // the PDC holds stay as they are, and so do the takes and loops
 void Engine::healAll(bool opening) {
     hushInserts();
-    // Opening a new performance matches a fresh engine: inserts were reset
-    // above, but USER programs must not stay hushed while stopped before Play.
-    if (opening) {
-        for (bool& h : insHush) h = false;
-        busHush = false;
-    }
     trim.reset();
     for (int t = 0; t < numTracks; ++t) {
         eqs[t].reset(); strips[t].reset(); if (places[t]) places[t]->reset(); convs[t].reset();

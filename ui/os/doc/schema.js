@@ -1287,18 +1287,6 @@ function build(M) {
   };
   S.migrate = input => {
     const s = S.chordWords(S.flowLyrics(S.fold(S.migrateRaw(input))));
-    // Songs saved before numbered singer cards chose by voice type or old solo patch name.
-    const migrateSinger = (/** @type {any} */ p) => {
-      if (!isObj(p) || !Array.isArray(p.ops)) return;
-      for (const o of p.ops) if (isObj(o) && o.type === 'VOICE' && o.engine === 6 && o.singer == null) {
-        o.singer = p.name === 'Alto, sung' ? 2 : p.name === 'Man, sung' ? 4 : M.singsLow(o) ? 4 : 0;
-        if (p.name === 'Alto, sung' || p.name === 'Man, sung') p.name = M.SINGERS[o.singer].name + ', sung';
-      }
-    };
-    for (const t of s.tracks || []) {
-      migrateSinger(t.patch);
-      for (const g of t.sounds || []) migrateSinger(g?.patch);
-    }
     s.tracks = (s.tracks || []).map(M.normalizeTrack);
     // Old seats hid a real patch behind a stand. Players written for
     // a Room piece have only keys and an empty patch. Keep those hosts.

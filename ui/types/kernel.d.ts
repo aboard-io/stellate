@@ -354,6 +354,7 @@ interface S88EditsApi {
   scenePads(sc: Scene | undefined, t: number): number;
   // tracks
   addTrack(s: Song, o?: Record<string, unknown>): Op[];
+  removeTrackWrites: string[];
   removeTrack(s: Song, i: number): Op[];
   duplicateTrack(s: Song, i: number): Op[];
   /** PLAYS INTO: the track whose instrument t plays (-1 its own), the tracks that play into t, why t cannot play into to, and the change */

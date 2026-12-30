@@ -151,28 +151,78 @@ function change(s,id,a) {
   }
   return {next:T.state(q,T.loop(s)),ops};
 }
+/** @typedef {TableThing & {seq: {track:number, dir:number}}} Sequencer */
+/** @param {string} id @param {CommandCtx} c @param {() => number} r */
 function seqGen(id,c,r) {
-  const q = H.read(c.s);
+  const s = c.s, q = H.read(s);
+  /** @template T @param {T[]} xs */
+  const pick = xs => xs[Math.floor(r()*xs.length)];
+  const free = (/** @type {Sequencer} */ o) => s.tracks.map((_,t)=>t).filter(t=>matches(s,o,t) && !has(q,t));
+  if (id === 'add') {
+    const track = pick(s.tracks.map((_,t)=>t).filter(t=>!H.cannot(s,t) && !(q && has(q,t))));
+    const kind = track != null && s.tracks[track]?.mode === 3 ? 'drumgrid' : 'stepseq';
+    return track == null ? {kind} : {kind,track};
+  }
   if (!q) return null;
-  const seqs = q.things.filter(o => !!o.seq);
-  if (id === 'add') return {kind:'stepseq',track:Math.floor(r()*c.s.tracks.length)};
+  /** @type {Sequencer[]} */
+  const seqs = q.things.filter((/** @type {TableThing} */ o) => !!o.seq);
   if (id === 'unplug') return leads(q).length ? {cable:Math.floor(r()*leads(q).length)} : null;
   if (id === 'plug') {
-    const o = seqs[0], dest = q.things.find(x => x.slot !== o?.slot && destination(c.s,q,o?.slot,x.slot) >= 0);
-    return o && dest ? {from:o.slot,to:dest.slot,kind:'note'} : null;
+    for (const o of seqs) for (const dest of q.things) {
+      if (dest.slot === o.slot || destination(s,q,o.slot,dest.slot)<0) continue;
+      const a = {from:o.slot,to:dest.slot,kind:'note'};
+      if (!change(s,id,a).why) return a;
+    }
+    return null;
   }
-  if (!seqs.length) return null;
-  const o = seqs[Math.floor(r()*seqs.length)];
-  if (id === 'set') return {slot:o.slot,key:'dir',value:Math.floor(r()*4)};
-  if (id === 'track') return {slot:o.slot};
+  if (id === 'print') {
+    for (const o of seqs) {
+      if (!s.tracks[o.seq.track]) continue;
+      for (const t of [o.seq.track,...free(o)])
+        if (!print(s,q,o,t).why) return {slot:o.slot,t};
+    }
+    return null;
+  }
+  const o = pick(seqs);
+  if (!o) return null;
+  if (id === 'set') return {slot:o.slot,key:'dir',value:(o.seq.dir+1+Math.floor(r()*3))%4};
+  if (id === 'track') {
+    const track = pick(free(o));
+    if (track != null) return {slot:o.slot,track};
+    if (s.tracks.length < A.maxTracks()) return {slot:o.slot,fresh:true};
+  }
   return null;
 }
+/** @param {string} id @param {CommandCtx} c */
+function seqNeeds(id,c) {
+  const q = H.read(c.s);
+  if (id === 'add' || seqGen(id,c,()=>0)) return null;
+  const source = q?.things.find((/** @type {TableThing} */ o)=>o.seq);
+  if (!source) {
+    const args = seqGen('add',c,()=>0);
+    return args ? ['seq.add',args] : null;
+  }
+  if (id === 'unplug' && !leads(q).length) {
+    const args = seqGen('plug',c,()=>0);
+    if (args) return ['seq.plug',args];
+  }
+  if (id === 'plug' || id === 'unplug') {
+    const t = c.s.tracks.findIndex((_,i)=>matches(c.s,source,i) && C.can('stand.put',{t:i,kind:'speaker'}));
+    return t < 0 ? null : ['stand.put',{t,kind:'speaker'}];
+  }
+  if (id === 'print') {
+    const args = seqGen('track',c,()=>0);
+    if (args) return ['seq.track',args];
+  }
+  return null;
+}
+/** @param {string} id @param {Record<string,string>} args @returns {CommandSpec} */
 function command(id,args) {
-  const check = (c,a) => change(c.s,id,a);
+  const check = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => change(c.s,id,a);
   return {id:'seq.'+id,args,writes:['tracks','scenes'],icon:'steps',
     label:()=>msg(id),tip:()=>msg(id+'-tip'),
     when:(c,a)=>!check(c,a).why,whyNot:(c,a)=>check(c,a).why || '',
-    gen:(c,r)=>seqGen(id,c,r),
+    gen:(c,r)=>seqGen(id,c,r), needs:c=>seqNeeds(id,c),
     run(c,a) {
       const {next,ops=[]} = check(c,a);
       return next ? [...ops,...H.kept(c.s,next)] : ops;

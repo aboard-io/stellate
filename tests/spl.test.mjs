@@ -2,7 +2,7 @@
 // a host of its own (the app's, with the real commands, is tests/commands/design.js's). Statements, expressions, reads of
 // the song, the bounds, the sandbox, and each mistake said at its line.
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { splRead, splNames } from '../tools/spl_files.mjs';
@@ -284,7 +284,8 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
   for (const f of ['micro.js', 'micro-frame.js', 'spl.js', 'spl-bands.js', 'spl-effect.js', 'spl-path.js']) vm.runInContext(readFileSync(join(root, 'ui/os/core/' + f), 'utf8'), ctx2);
   const S = ctx2.S88Spl, E = ctx2.S88Effect, MC = ctx2.S88Micro;
   const { createRequire } = await import('node:module');
-  const eng = await createRequire(import.meta.url)(join(root, 'ui/s88engine.js'))({ wasmBinary: readFileSync(join(root, 'ui/s88engine.wasm')), print() {}, printErr() {} });
+  const engine = resolve(process.env.S88_ENGINE_DIR || join(root, 'ui'), 's88engine');
+  const eng = await createRequire(import.meta.url)(engine + '.js')({ wasmBinary: readFileSync(engine + '.wasm'), print() {}, printErr() {} });
   const cstr = x => { const n = eng.lengthBytesUTF8(x) + 1, q = eng._malloc(n); eng.stringToUTF8(x, q, n); return q; };
   eng._s88_init(48000, 128);
   const call = (cmd, ...args) => { const a = cstr(cmd), b = cstr(JSON.stringify(args)), r = eng._s88_call(a, b); eng._free(a); eng._free(b); const t = r ? eng.UTF8ToString(r) : ''; return t ? JSON.parse(t) : null; };

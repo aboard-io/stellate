@@ -265,7 +265,7 @@ const roomSong = (/** @type {any} */ c, /** @type {any} */ a, /** @type {string}
   return { ops, s: O.applyAll(c.s, ops), t: to };
 };
 C.defs('tabletop', [
-  { id: 'room.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: ['name', 'tracks', 'scenes', 'tapeTable', 'bpm', 'key', 'scale', 'sections', 'mix'], icon,
+  { id: 'room.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: [...E.removeTrackWrites, 'name', 'tapeTable', 'bpm', 'key', 'scale', 'mix'], icon,
     label: () => msg('tabletop-use'), tip: () => msg('tabletop-use-tip'),
     opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })).concat(A.splFiles.room.map((/** @type {string} */ id) => ({ label: '♪ ' + msg('tablething-start-' + id), value: id }))),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !!c.s.tracks[a.t ?? c.t] && (a.preset == null || T.START.some((/** @type {any} */ p) => p.id === a.preset)) && !crowded(c, a) || !!piece(a.preset),
@@ -319,7 +319,7 @@ C.defs('tabletop', [
       run: (/** @type {any} */ c, /** @type {any} */ a) => (a.face != null ? T.stands.addFace(c, a) : base.run(c, a)),
     };
   })(),
-  act('take', { slot: 'int|str' }, chosen, { writes: ['tracks','scenes','buses','automation','zones','film','stage','micro','tables','midiKnobs','optics','progs','sections'], examples: [{ say: 'no fan', args: { slot: 'Fan' } }] }),
+  act('take', { slot: 'int|str' }, chosen, { writes: [...E.removeTrackWrites, 'stage', 'micro', 'tables', 'midiKnobs', 'progs'], examples: [{ say: 'no fan', args: { slot: 'Fan' } }] }),
   act('move', { slot: 'int|str', x: 'num', y: 'num' }, (c, r) => ({ ...chosen(c), x: r() * 80 - 40, y: r() * 80 - 40 })),
   act('place', { things: 'list?', mics: 'list?' }, () => null, { noGen: true }),
   act('turn', { slot: 'int|str', value: 'num' }, (c, r) => ({ ...chosen(c), value: Math.floor(r() * 360) })),
@@ -362,7 +362,7 @@ C.defs('tabletop', [
     when: (/** @type {any} */ c, /** @type {any} */ a) => !clipNo(c, a), whyNot: clipNo,
     run: async (/** @type {any} */ c, /** @type {any} */ a) => { const t = tvOf(c, a), k = T.kind('screen'), v = (/** @type {string} */ id) => Math.round(T.meant(T.dial(k, id), T.value(t, id))); return A.labFilm.add((a.to || 1) - 1, await /** @type {any} */ (window).S88LabStore.screen('television')({ shows: v('SHOWS'), head: v('HEAD'), name: T.called(read(c.s, trackOf(c.s)), t) })); } },
   // ---- the clockwork: whole machines, wheels and their pegs
-  act('bring', { preset: 'str' }, () => ({ preset: 'drums' }), { writes: ['tracks', 'tapeTable'], opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })) }),
+  act('bring', { preset: 'str' }, () => ({ preset: 'drums' }), { writes: ['tracks', 'scenes.*.pats', 'tapeTable'], opts: () => T.START.map((/** @type {TableStartPreset} */ p) => ({ label: p.name, value: p.id })) }),
   act('shift', { slot: 'int|str', x: 'num', y: 'num' }, (c, r) => ({ ...chosen(c), x: Math.round(r() * 80 - 40), y: Math.round(r() * 80 - 40) })),
   act('pin', { slot: 'int|str', step: 'num', high: 'num?' }, (c, r) => ({ slot: slotOf(c, pegged), step: Math.floor(r() * 16), high: 40 + Math.floor(r() * 60) }), wheels),
   act('unpin', { slot: 'int|str', step: 'num' }, c => { const t = wheelOf(c); return t?.pins.length ? { slot: t.slot, step: t.pins[0][0] } : null; }, wheels),
@@ -623,7 +623,7 @@ C.defs('tabletop', [
     label: () => msg('tx-title'), tip: () => 'Assign a transformation program to a machine slot in the Room',
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const t = trackOf(c.s); return t >= 0 && !!T.at(read(c.s, t), a.slot); },
     whyNot: () => 'Open the Room and choose a machine slot first',
-    gen: (/** @type {CommandCtx} */ c) => { const t = trackOf(c.s); return { slot: t < 0 ? 0 : read(c.s, t).things[0]?.slot ?? 0 }; },
+    gen: (/** @type {CommandCtx} */ c) => { const t = trackOf(c.s); return { slot: t < 0 ? 0 : read(c.s, t).things[0]?.slot ?? 0, preset: 'canon' }; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
       const t = trackOf(c.s); if (t < 0) return false;
       const cur = read(c.s, t);

@@ -283,13 +283,15 @@ C.need('redo', () => Doc.canRedo(), 'something to redo');
 // A command's effects: writes: ['tracks.*.patterns', 'progs'], the places in the song its ops may change ('*' any index
 // or key; a place covers everything under it; [] none: what it changes is the screen's, or the engine's). C.exec checks
 // the ops it gives against them: an op outside is said on the console, and the tests fail on it (C.writeErrors). A value
-// command's place is its value's path, and is not declared again.
+// command normally writes just its own path. With prep or also, declare
+// the additional effects and keep the primary path visible in C.info.
 /** @param {string} w @param {Path} path */
 const covers = (w, path) => { const ks = w.split('.'); if (ks.length > path.length) return false; for (let i = 0; i < ks.length; ++i) if (ks[i] !== '*' && ks[i] !== String(path[i])) return false; return true; };
 C.writeErrors = [];
 /** @param {CommandSpec} c @param {any} ops */
-const checkWrites = (c, ops) => {
-  const w = c.writes; if (!w || !Array.isArray(ops)) return;
+const checkWrites = (c, ops, /** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => {
+  if (!c.writes || !Array.isArray(ops)) return;
+  const w = c.value ? [c.value.path(ctx, args).join('.'), ...c.writes] : c.writes;
   for (const op of ops) if (op && Array.isArray(op.path) && !w.some(x => covers(x, op.path))) {
     const e = c.id + ': changes ' + op.path.join('.') + ', not in its writes (' + (w.join(', ') || 'none') + ')';
     if (!C.writeErrors.includes(e)) { C.writeErrors.push(e); if (typeof console !== 'undefined') (window.S88Faults || console).error('command effects: ' + e); }
@@ -386,8 +388,8 @@ const exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? 
   if (o.expect) { if (!Array.isArray(r) || !o.expect(r)) return 'no'; told(); }
   let label = o.label || id; if (!o.label) try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
   const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), how = o.history === false || o.played || o.trial ? { label, history: false, played: !!o.played, trial: !!o.trial, ...(o.trial ? { again: () => C.exec(id, args, { ...o, label }) } : {}) } : { label, merge };
-  if (Array.isArray(r)) { checkWrites(c, r); return r.length ? Doc.dispatch(r, how) : true; }
-  if (r && typeof r.then === 'function') return r.then((/** @type {any} */ x) => { checkWrites(c, x); return Array.isArray(x) && x.length && !Doc.dispatch(x, 'history' in how ? how : { label }) ? false : x; });
+  if (Array.isArray(r)) { checkWrites(c, r, ctx, args); return r.length ? Doc.dispatch(r, how) : true; }
+  if (r && typeof r.then === 'function') return r.then((/** @type {unknown} */ x) => { checkWrites(c, x, ctx, args); return Array.isArray(x) && x.length && !Doc.dispatch(x, 'history' in how ? how : { label }) ? false : x; });
   return r == null ? true : r;
 });
 // a value command: the value at its path, kept in its range
@@ -575,7 +577,9 @@ C.argsOf = (id, args = {}, o = {}) => {
 const exampleOf = (/** @type {CommandSpec} */ c) => { if (!c.gen || !Object.entries(c.args || {}).some(([k, t]) => k !== 'value' && !/\?$/.test(t))) return null; let n = 7; try { return c.gen(C.ctx(), () => { n = (n * 16807) % 2147483647; return n / 2147483647; }); } catch (e) { return null; } };
 /** one command, whole: what it is, what it takes, what it writes, and (now) its value and whether it can run @type {S88CApi['info']} */
 C.info = (id, given, o = {}) => {
-  const c = /** @type {any} */ (cmd(id)), args = given || exampleOf(c) || {}, d = C.describe(id, args), writes = c.writes || (c.value || c.place ? C.placeOf(id) : undefined);
+  const c = cmd(id), args = given || exampleOf(c) || {}, d = C.describe(id, args), writes = c.value && c.writes
+    ? [...new Set([...C.placeOf(id), ...c.writes])]
+    : c.writes || (c.value || c.place ? C.placeOf(id) : undefined);
   /** @type {any} */ const x = { id, family: id.split('.')[0], page: c.scope, kind: d.kind, label: d.label, tip: d.tip, icon: d.icon, keys: d.keys.length ? d.keys : undefined, example: given || !Object.keys(args).length ? undefined : args, args: C.argsOf(id, args, o),
     writes, menu: window.S88Menu ? window.S88Menu.of(id) : undefined, needs: C.needsOf(id).length ? C.needsOf(id) : undefined, asks: c.confirm ? 'confirm' : c.prompt ? 'prompt' : undefined, screen: c.screen };
   if (o.now !== false) Object.assign(x, { value: d.value, text: d.text, on: d.on, enabled: d.enabled, why: d.why });
@@ -650,14 +654,14 @@ C.lint = () => {
     if (!c.tip) out.push(c.id + ': no tooltip');
     if (!c.icon && !c.noIcon) out.push(c.id + ': no icon (or noIcon: why)');
     if (!c.run && !c.value && c.scope !== 'ui') out.push(c.id + ': does nothing');
-    if (!c.gen && c.scope !== 'ui') out.push(c.id + ': no gen (the walk cannot reach it)');
+    if (!c.gen && c.scope !== 'ui' && !(typeof c.noGen === 'string' && c.noGen.trim())) out.push(c.id + ': no gen (the walk cannot reach it)');
     if (!c.args) out.push(c.id + ': no args (declare what it takes: {} for nothing)');
     else for (const k in c.args) for (const x of c.args[k].replace(/\?$/, '').split('|')) if (!TYPES[x]) out.push(c.id + ': ' + k + ' has no type ' + x);
     for (const r of c.requires || []) if (!needOf(r.replace(/^!/, ''))) out.push(c.id + ': needs ' + r + ', no such need (C.need)');
     if (c.requires && !Array.isArray(c.requires)) out.push(c.id + ': requires is a list of needs');
     if (c.writes && !Array.isArray(c.writes)) out.push(c.id + ': writes is a list of places in the song');
     else for (const w of c.writes || []) if (!placeOk(w)) out.push(c.id + ': writes ' + w + ', not a place in the song');
-    if (c.value && c.writes) out.push(c.id + ': a value command writes its value\'s path (no writes)');
+    if (c.value && !c.value.prep && !c.value.also && c.writes) out.push(c.id + ': a value command writes its value\'s path (no writes)');
   }
   return out;
 };

@@ -1135,6 +1135,7 @@ C.defs('notes', [
       const p = c.s.transforms?.find(x => x.cells?.length);
       if (!p) return null;
       const cell = p.cells[Math.floor(r() * p.cells.length)];
+      if (!cell) return null;
       return { id: p.id, r: cell.r, c: cell.c, toR: Math.floor(r() * (p.rows || 2)), toC: Math.floor(r() * (p.cols || 4)) };
     },
     run: (c, a) => editProgram(c.s, a, p => T.moveTile(p, a.r, a.c, a.toR, a.toC), 'Move transform tile'),
@@ -1153,6 +1154,7 @@ C.defs('notes', [
       const p = c.s.transforms?.find(x => x.cells?.length);
       if (!p) return null;
       const cell = p.cells[Math.floor(r() * p.cells.length)];
+      if (!cell) return null;
       return { id: p.id, r: cell.r, c: cell.c };
     },
     run: (c, a) => editProgram(c.s, a, p => T.removeTile(p, a.r, a.c), 'Remove transform tile'),
@@ -1171,6 +1173,7 @@ C.defs('notes', [
       const p = c.s.transforms?.find(x => x.cells?.length);
       if (!p) return null;
       const cell = p.cells[Math.floor(r() * p.cells.length)];
+      if (!cell) return null;
       return { id: p.id, r: cell.r, c: cell.c, bypass: r() < 0.5 };
     },
     run: (c, a) => editProgram(c.s, a, p => T.setTile(p, a.r, a.c, a), 'Edit transform tile'),
@@ -1211,11 +1214,21 @@ C.defs('notes', [
     tip: 'Run a transformation program on notes, bars, or a clip and keep the original',
     icon: 'tx:program',
     args: { id: 'str?', preset: 'str?', program: 'obj?', spl: 'str?', t: 'int?', p: 'int?', fromBar: 'int?', toBar: 'int?', notes: 'list?', live: 'bool?', separateVoices: 'bool?', seed: 'int?' },
-    writes: ['tracks.*.patterns.*.notes', 'transformLinks'],
+    writes: ['tracks', 'scenes.*.pats', 'sections.*.bars', 'score', 'transformLinks'],
     example: { preset: 'fugue-4', live: true },
     when: (c, a) => !!(c.s.tracks && c.s.tracks[a.t != null ? a.t : c.t]),
     whyNot: () => 'Choose a track with notes first',
-    gen: () => null,
+    needs: c => c.pat?.notes.length ? null : ['note.add', { notes: [{ s: 0, n: 60, l: 1 }] }],
+    gen: c => {
+      for (const [t, tr] of c.s.tracks.entries()) {
+        if (tr.mode >= 3 || tr.freeze) continue;
+        const p = tr.patterns.findIndex(pat => pat.notes.length && !pat.transform);
+        if (p < 0) continue;
+        const args = { t, p, preset: 'canon', live: true };
+        if (buildApplyOps(c.s, args).ops.length) return args;
+      }
+      return null;
+    },
     run: (c, a) => {
       const built = buildApplyOps(c.s, { ...a, t: a.t ?? c.t });
       if (built.error || !built.ops.length || !built.program || !built.result) {
@@ -1233,7 +1246,7 @@ C.defs('notes', [
     tip: 'Make the transformed result ordinary editable notes (one undo)',
     icon: 'bake',
     args: { t: 'int?', p: 'int?', id: 'str?' },
-    writes: ['tracks.*.patterns.*.transform', 'transformLinks'],
+    writes: ['tracks.*.patterns.*.transform', 'tracks.*.patterns.*.srcs', 'transformLinks'],
     example: {},
     when: (c, a) => {
       const t = a.t != null ? Number(a.t) : c.t;
@@ -1248,7 +1261,8 @@ C.defs('notes', [
     whyNot: () => 'No live transform is attached here',
     gen: c => {
       const t = c.s.tracks.findIndex(tr => tr.patterns.some(p => p?.transform?.live));
-      if (t >= 0) return { t, p: c.s.tracks[t].patterns.findIndex(p => p?.transform?.live) };
+      const tr = c.s.tracks[t];
+      if (tr) return { t, p: tr.patterns.findIndex(p => p?.transform?.live) };
       const lk = (c.s.transformLinks || []).find(x => x.live);
       return lk ? { id: lk.id } : null;
     },
@@ -1280,7 +1294,7 @@ C.defs('notes', [
     tip: 'Take the transform off and restore the original notes and tracks (one undo)',
     icon: 'trash',
     args: { t: 'int?', p: 'int?', id: 'str?', keepTracks: 'bool?', force: 'bool?' },
-    writes: ['tracks.*.patterns.*.notes', 'tracks.*.patterns.*.transform', 'transformLinks'],
+    writes: E.removeTrackWrites,
     example: {},
     when: (c, a) => {
       const t = a.t != null ? Number(a.t) : c.t;
@@ -1295,7 +1309,8 @@ C.defs('notes', [
     whyNot: () => 'No live transform is attached here',
     gen: c => {
       const t = c.s.tracks.findIndex(tr => tr.patterns.some(p => p?.transform?.live));
-      if (t >= 0) return { t, p: c.s.tracks[t].patterns.findIndex(p => p?.transform?.live), force: true };
+      const tr = c.s.tracks[t];
+      if (tr) return { t, p: tr.patterns.findIndex(p => p?.transform?.live), force: true };
       const lk = (c.s.transformLinks || []).find(x => x.live);
       return lk ? { id: lk.id, force: true } : null;
     },
@@ -1342,7 +1357,7 @@ C.defs('notes', [
     whyNot: () => 'No live transform is attached here',
     gen: (c, r) => {
       const t = c.s.tracks.findIndex((tr, i) => attachedFor(c.s, i, tr.cur || 0).length > 0);
-      return t >= 0 ? { t, p: c.s.tracks[t].cur || 0, original: r() < 0.5 } : null;
+      return t >= 0 ? { t, p: c.s.tracks[t]?.cur || 0, original: r() < 0.5 } : null;
     },
     run: (c, a) => {
       const t = a.t != null ? Number(a.t) : c.t;

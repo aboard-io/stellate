@@ -946,7 +946,7 @@ private:
     // each track's own random stream (2026-12-09): one track's notes or sound never move another's draws
     uint32_t rnd(int t);
     uint32_t throwOf(Voice& v); // a sounding voice's own: the track's dice, unless its take is over (they are the new one's now)
-    void seedStreams(uint32_t songSeed); // the streams from the song seed (made, and at PLAY)
+    void seedStreams(uint32_t songSeed); // the streams from the song seed (made, opened and at PLAY)
     float frand(int t) { return float(rnd(t) >> 8) / float(1 << 24); }      // 0..1
     float srand(int t) { return frand(t) * 2 - 1; }                         // -1..1
 
@@ -1082,11 +1082,18 @@ private:
     void publishExternal(ExternalSlot& place, std::shared_ptr<ExternalHostSlot> slot);
     void seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce, bool fade = false);
     template <class F> static void eachInsert(Song& S, F f); // every row of the song: its slots (Parts.cpp)
-    void resetPads(int t) { Track& tr = cur->song.tracks[size_t(t)]; if (tr.mode == MODE_DRUMS) for (int g = 0; g <= int(tr.sounds.size()); ++g) for (Patch& p : tr.kitOf(g)) resetRow(p.strip.inserts); }
-    static bool resetRow(InsertRow& r) {
+    void resetPads(int t, bool hushed = false) { Track& tr = cur->song.tracks[size_t(t)]; if (tr.mode == MODE_DRUMS) for (int g = 0; g <= int(tr.sounds.size()); ++g) for (Patch& p : tr.kitOf(g)) resetRow(p.strip.inserts, hushed); }
+    static bool resetRow(InsertRow& r, bool hushed = false) {
         if (r.memory) r.memory->reset();
         if (r.transition) *r.transition={};
-        for (InsertSlot& s : r) if (InsertProc* p = procOf(s)) p->reset(); return true; }
+        for (InsertSlot& s : r) if (InsertProc* p = procOf(s)) {
+            p->reset();
+            // Hushed designs have no audible dry path to fade from. Leave the
+            // machine (including its initial glide values) untouched until wake.
+            if (hushed && s.type == INS_USER) { p->touched(false); p->atOnce(); }
+        }
+        return true;
+    }
     InsertProc* insertOf(int t, int k) { return cur != nullptr && t >= 0 && t < cur->song.nTracks && cur->song.tracks[size_t(t)].inserts.has(k) ? procOf(cur->song.tracks[size_t(t)].inserts[size_t(k)]) : nullptr; }
     struct Outside { int t, k; std::shared_ptr<ExternalHostSlot> slot; };
     std::vector<Outside> outsideWaits; // (a plug-in named before its slot is there)
@@ -1259,7 +1266,7 @@ private:
     uint64_t partsDone = 0;             // (the audio thread's) the song whose parts are all in
     Fifo<Spent, 64> spent;             // (on their way to be freed)
     bool runs(const InsertSlot& s) const { InsertProc* p = procOf(s); return p != nullptr && p->inPath(s, playing); }
-    bool trackInsertRuns(const InsertSlot& s) const;
+    bool trackInsertRuns(int t, const InsertSlot& s) const;
     bool padRuns(int t, const InsertSlot& s) const { return s.type != INS_OFF && runs(s) && !(insHush[t] && s.type == INS_USER); }
     uint32_t padDice(int t, int p, int k) const { return hash32(cur->song.seed, uint32_t(t), 0x9AD0u + uint32_t(p) + 0x100u * uint32_t(k)); }
     int padLate(int t, const InsertRow& r) const { return r.latency([&](const InsertSlot& s) {

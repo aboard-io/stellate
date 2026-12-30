@@ -12,9 +12,12 @@ end
 let room = {
   title: "Reading a wave", surface: "sound",
   lesson: [
-    watch_wave(comparing("Pitch", "A square across takes 2 ms. Compare the two notes. How many crests fit across the screen?", [one_way("Low", {a: 220, b: 220}), one_way("High", {a: 440, b: 440})], "The higher note packs twice as many cycles into the same time. At 440 Hz one cycle takes about 2.27 ms."), {b: 220}),
+    watch_wave(comparing("Pitch", "Each square spans 2 ms. How many crests fit across the screen for each note?", [one_way("Low", {a: 220, b: 220}), one_way("High", {a: 440, b: 440})], "The higher note packs twice as many cycles into the same time. At 440 Hz one cycle takes about 2.27 ms."), {b: 220}),
     watch_wave(comparing("Loudness", "Keep the pitch steady. Watch the height of the wave as you change the level.", [one_way("Quiet", {db: -21}), one_way("Louder", {db: -12})], "The taller wave has more amplitude. With the same tone and playback volume it sounds louder."), {b: 220, db: -21}),
     watch_wave(comparing("Bright and dull", "Listen for the brighter tone. Look for small bends within each cycle.", [one_way("Plain", {rich: 0}), one_way("Bright", {rich: 1})], "Higher harmonics give the bright tone its extra bends. The big pattern still repeats at the same pitch."), {b: 220}),
-    watch_wave(comparing("Phase", "Left moves across and right moves up. Try the same tone in both ears. Then raise the right tone by half a hertz.", [one_way("Together", {b: 220}), one_way("Drifting", {b: 220.5})], "When both sides rise together the line slopes up. Half a cycle apart it slopes down. In between, the loop opens."), {split: 1, b: 220})
+    watch_wave(comparing("Phase", "Left moves across and right moves up. Start together, then raise the right tone by half a hertz.", [one_way("Together", {b: 220}), one_way("Drifting", {b: 220.5})], "When both sides rise together the line slopes up. Half a cycle apart it slopes down. In between, the loop opens."), {split: 1, b: 220}),
+    between(watch_wave(setting("One turn a second", "Set the right tone one hertz above the left. Watch the loop open and close.", "b", 220.9, 221.1, 221, "The right tone gains one full cycle each second. The line returns to its original slope once per second."), {split: 1, b: 220}), "b", 220, 224),
+    between(between(watch_wave(shaping("Your own moving loop", "Tune both notes to make a loop that opens slowly. Try bringing them within half a hertz.", ["a", "b"], 2, "The pitch difference sets the turning speed. A difference of half a hertz gives you one full turn in two seconds."), {split: 1, b: 221}), "a", 218, 224), "b", 218, 224),
+    watch_wave(carrying("Keep your two tones in the song.", "The two notes stay in separate channels so you can watch their phases drift on the scope again."), {split: 1, b: 221})
   ]
 }
