@@ -210,7 +210,7 @@ void control(Mem m, const Ctl& c, bool first) {
         if (flute && S.model != 0) {
             // One fresh breath, even for the same key. Keep its dice apart from the sample stream.
             touch.dice = S.seed;
-            if (!flute->decay) S.swell *= 1 + .2f * touch.toss(1);
+            if (flute->decay == 0.f) S.swell *= 1 + .2f * touch.toss(1);
             S.chiff *= 1 + .1f * touch.toss(2);
         }
         S.puff = float(FITP("puff", 4)); S.puffHz = 2 * hz / size; // (half a cycle long)
