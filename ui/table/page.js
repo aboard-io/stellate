@@ -936,11 +936,11 @@ function mount(el, host) {
     const str = i >= 0 ? s.strings[i] : undefined;
     if (i >= 0 && str) { hand = { what: 'level', pick: 's' + i, i, id, from: xy, value: str[4] }; return; }
     // A long hold on empty floor brings up Add at that spot (touch equivalent of right-click).
-    if (touch) {
+    if (touch && ev.isPrimary !== false && fingers.size === 1) {
       const holdId = ev.pointerId;
       holdAdd = setTimeout(() => {
         holdAdd = undefined;
-        if (!hand || hand.what !== 'pan' || hand.moved || hand.pick || fingers.size !== 1 || !fingers.has(holdId)) return;
+        if (!live || locked || hand?.id !== id || hand.what !== 'pan' || hand.moved || fingers.size !== 1 || !fingers.has(holdId)) return;
         hand = null;
         tapped = 0; tappedPick = '';
         hud?.addAt(xy);
@@ -1057,6 +1057,8 @@ function mount(el, host) {
     if (!room) return;
     const got = room.pick(xy[0], xy[1], 6), tapeSlot = got && parts.mine(got.id) ? taped()?.slot : null;
     const sl = tapeSlot ?? (got?.id[0] === 'g' ? +got.id.slice(1) : -1);
+    const part = piano?.over(xy), panel = panels?.hitAt?.(xy)?.q;
+    if (part === 'key' || part === 'string' || part === 'pedal' || grips?.over(xy, 'play') || (panel && 'key' in panel && panel.key)) return;
     if (panels?.over(xy, 'looper')) return;
     if (got?.id[0] === 'm') { listen(); return; }
     if (sl < 0) { hud?.addAt(xy); return; }
@@ -1126,6 +1128,10 @@ function mount(el, host) {
   };
 
   canvas.feedbackAt = (x, y) => { const got = room && table() ? room.pick(x, y, 10) : null; return got ? called(parts.named(got.id)) : ''; };
+  // A second finger may land outside the canvas, for example on the tray.
+  root.addEventListener?.('pointerdown', clearHoldAdd, true);
+  root.addEventListener?.('blur', clearHoldAdd);
+  canvas.addEventListener('lostpointercapture', clearHoldAdd);
   canvas.addEventListener('pointerdown', begin);
   canvas.addEventListener('pointermove', move);
   for (const n of /** @type {const} */ (['pointerup', 'pointercancel'])) canvas.addEventListener(n, end);
@@ -1133,6 +1139,7 @@ function mount(el, host) {
   canvas.addEventListener('contextmenu', ev => ev.preventDefault());
   canvas.addEventListener('wheel', ev => {
     if (!room || !table()) return;
+    clearHoldAdd();
     ev.preventDefault();
     opens = false;
     const xy = at(ev);
@@ -1402,6 +1409,8 @@ function mount(el, host) {
   page = {
     box, room, stand, hud, choose, get sel() { return sel; }, get grip() { return grip; }, get locked() { return locked; },
     off() {
+      root.removeEventListener?.('pointerdown', clearHoldAdd, true);
+      root.removeEventListener?.('blur', clearHoldAdd);
       root.removeEventListener?.('keydown', onWindowKey);
       root.removeEventListener?.('keyup', onKeyUp);
       root.removeEventListener?.('blur', releaseKeys);

@@ -22,12 +22,12 @@ const clock = d => {
   return t ? window.S88Tabletop.value(t, 'CLOCK') : -1;
 };
 
-/** @type {Record<string, { do: (d: any, log: string[]) => Promise<void>, check: (d: any, log: string[]) => string[] }>} */
+/** @type {Record<string, { do: (d: any) => Promise<void>, check: (d: any) => string[] }>} */
 const JOBS = {
   /** A loop of the track laid on an empty table. Then another layout, no wind, and six bars. */
   loop: {
-    async do(d, log) {
-      const go = (/** @type {string} */ id, /** @type {Record<string, unknown>} */ a) => { log.push(id); d.run(id, a); };
+    async do(d) {
+      const go = d.run;
       go('room.use', { preset: 'tape' });
       go('room.tape.bars', { value: 8 });
       go('room.tape.use', { value: 'PENDULUM' });
@@ -44,8 +44,8 @@ const JOBS = {
 
   /** The clockwork set beside the tape, and one of its drums led onto the loop. Then another drum, and another beat. */
   clockwork: {
-    async do(d, log) {
-      const go = (/** @type {string} */ id, /** @type {Record<string, unknown>} */ a) => { log.push(id); d.run(id, a); };
+    async do(d) {
+      const go = d.run;
       go('room.use', { preset: 'tape' });
       go('room.bring', { preset: 'drums' });
       go('room.tie', { from: d.thing('Snare').slot, to: d.thing('Tape machine').slot });
@@ -54,20 +54,22 @@ const JOBS = {
         to: d.thing('Tape machine').slot,
         instead: 'Snare',
       });
+      const pins = () => JSON.stringify(d.table().things.map((/** @type {any} */ t) => t.pins));
+      const before = pins();
       go('room.pattern', { name: 'Funk' });
+      if (pins() === before) throw new Error('Funk did not change the beat');
     },
-    check: (d, log) => [
+    check: d => [
       ...has(d, 'Big drum > Tape machine'),
       ...not(d, 'Snare > Tape machine'),
       ...(clock(d) === 0 ? [] : ['the clockwork goes by itself']),
-      ...(log.includes('room.pattern') ? [] : ['the same beat']),
     ],
   },
 
   /** A tape and a clockwork that each go by themselves: both in time with the song, four bars, then three. */
   time: {
-    async do(d, log) {
-      const go = (/** @type {string} */ id, /** @type {Record<string, unknown>} */ a) => { log.push(id); d.run(id, a); };
+    async do(d) {
+      const go = d.run;
       go('room.use', { preset: 'tape' });
       go('room.bring', { preset: 'drums' });
       d.quiet('room.tape.lock', { value: 'FREE' });
@@ -88,9 +90,9 @@ const JOBS = {
 
   /** A wheel turned by a spring and struck onto the tape. Then the fan is led there in its place, and two bars. */
   own: {
-    async do(d, log) {
+    async do(d) {
       const T = window.S88Tabletop;
-      const go = (/** @type {string} */ id, /** @type {Record<string, unknown>} */ a) => { log.push(id); d.run(id, a); };
+      const go = d.run;
       go('room.use', { preset: 'tape' });
       go('room.add', { kind: 'mainspring' });
       go('room.add', { kind: 'pegwheel' });
@@ -129,10 +131,8 @@ const JOBS = {
 async function one(name, screen) {
   const d = await table({ screen });
   await d.begin();
-  /** @type {string[]} */
-  const log = [];
-  await JOBS[name].do(d, log);
-  const left = JOBS[name].check(d, log);
+  await JOBS[name].do(d);
+  const left = JOBS[name].check(d);
   const metrics = Object.entries(d.weigh()).map(([k, v]) => `${k} ${v}`).join(', ');
   return {
     ok: left.length === 0,

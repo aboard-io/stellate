@@ -1210,7 +1210,7 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
 
 // -----------------------------------------------------------------------------
 // 6. Round 10: Immediate phone placement (lifted + Set down / Put back + synth's own front)
-//    + uniform first-press opens ring / second-press goes close across all hands
+//    + first-press behavior on instruments and tape
 // -----------------------------------------------------------------------------
 {
   // (a) Immediate phone placement of Mayfly: stands immediately at free spot, shows its own front, Set down / Put back 3D buttons
@@ -1293,12 +1293,24 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   w.S88Doc.undo();
   stepFrames(3);
 
-  // (b) Uniform first-press chooses & opens ring across hands: cello (wires), marimba (touch), pegwheel (holes), harp (page), tape (heads)
+  // (b) A playing surface sounds on first press. A tape head opens the ring.
   resizeRoot(stageEl, 1440, 900);
   const roomObj = w.S88Table.page.room;
   const standObj = w.S88Table.page.stand;
 
-  // Cello string pluck from afar (grip-hand.js wire): plays on first press, never opens ring.
+  // A string may play through the play map or a direct pluck.
+  /** @type {Array<[string, number, number?]>} */
+  const events = [];
+  const { liveNoteOn, liveNoteOff } = M, exec = C.exec;
+  /** @param {number} t @param {number} n @param {number} v */
+  M.liveNoteOn = (t, n, v) => { events.push(['on', t, n]); return liveNoteOn.call(M, t, n, v); };
+  /** @param {number} t @param {number} n */
+  M.liveNoteOff = (t, n) => { events.push(['off', t, n]); return liveNoteOff.call(M, t, n); };
+  /** @param {string} id @param {{slot:number}} args @param {...unknown} rest */
+  C.exec = function (id, args, ...rest) {
+    if (id === 'room.pluck') events.push(['pluck', args.slot]);
+    return exec.call(this, id, args, ...rest);
+  };
   C.exec('room.use', { preset: 'cello-bricks' });
   // Leave the close-up from the preceding placement before testing a far press.
   stepFrames(2);
@@ -1308,6 +1320,7 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   assert(cello, 'cello-bricks must contain a cello');
   const wires = standObj.wires(cello.slot);
   assert(wires.length > 0, 'cello must expose pluckable wires');
+  /** @type {[number, number]} */
   const midWire = [(wires[0].xy[0] + wires[0].to[0]) * 0.5, (wires[0].xy[1] + wires[0].to[1]) * 0.5];
   assert(midWire[0] >= 0 && midWire[0] < 1440 && midWire[1] >= 0 && midWire[1] < 900, 'cello string is in view');
   w.S88Table.page.choose('', true);
@@ -1315,6 +1328,8 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   canvas.dispatchEvent({ type: 'pointerdown', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
   canvas.dispatchEvent({ type: 'pointerup', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
   stepFrames(2);
+  assert(events.some(([kind, id]) => kind === 'on' || (kind === 'pluck' && id === cello.slot)), 'cello string must sound');
+  C.exec = exec;
   assert.equal(hud.ringSlot(), -1, 'first press on far cello string must play, not open action ring');
 
   // Marimba bar press from afar (piano-hand.js touch): plays on first press, never opens ring.
@@ -1323,13 +1338,57 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   stepFrames(35);
   const marimba = A.tabletop().things.find(t => t.kind === 'marimba');
   assert(marimba, 'marimba should be added');
+  roomObj.zoom(720, 450, 0.4);
+  stepFrames(30);
   const mSpot = roomObj.at(standObj.spot(marimba.slot, standObj.look('marimba').spot('key', 60)));
   w.S88Table.page.choose('', true);
   hud.closeRing();
-  canvas.dispatchEvent({ type: 'pointerdown', pointerId: 61, button: 0, pointerType: 'mouse', clientX: mSpot[0], clientY: mSpot[1], preventDefault() {}, stopPropagation() {} });
-  canvas.dispatchEvent({ type: 'pointerup', pointerId: 61, button: 0, pointerType: 'mouse', clientX: mSpot[0], clientY: mSpot[1], preventDefault() {}, stopPropagation() {} });
+  const second = roomObj.at(standObj.spot(marimba.slot, standObj.look('marimba').spot('key', 67)));
+  /** @type {(type: string, pointerId: number, xy: [number, number, ...number[]]) => void} */
+  const touchAt = (type, pointerId, [clientX, clientY]) => canvas.dispatchEvent({
+    type, pointerId, button: 0, pointerType: 'touch', clientX, clientY, preventDefault() {}, stopPropagation() {},
+  });
+  const track = A.standBy(marimba.slot)[0];
+  events.length = 0;
+  touchAt('pointerdown', 61, mSpot);
+  assert.deepEqual(events, [['on', track, 60]], 'the first bar sounds on pointerdown');
+  touchAt('pointerdown', 62, second);
+  assert.deepEqual(events, [['on', track, 60], ['on', track, 67]], 'two far bars play together');
+  touchAt('pointerup', 61, mSpot);
+  touchAt('pointerup', 62, second);
+  assert.deepEqual(events.slice(2), [['off', track, 60], ['off', track, 67]]);
+  Object.assign(M, { liveNoteOn, liveNoteOff });
   stepFrames(2);
   assert.equal(hud.ringSlot(), -1, 'first press on far marimba bar must play, not open action ring');
+
+  // Two nearby tuning pegs are a cluster. A first tap chooses, a drag turns.
+  C.exec('room.use', { preset: 'first' });
+  C.exec('room.add', { kind: 'guitar', x: 0, y: 0 });
+  stepFrames(35);
+  roomObj.all(true);
+  stepFrames(35);
+  const guitar = A.tabletop().things.find((/** @type {{kind:string}} */ t) => t.kind === 'guitar');
+  /** @type {{dial?:string, to?:number[], xy:[number, number]}[]} */
+  const grips = standObj.grips(guitar.slot);
+  const pegs = grips.filter(q => q.dial && q.to && q.dial !== 'PLACE');
+  const peg = pegs.find(q => pegs.some(r => r !== q && Math.hypot(q.xy[0] - r.xy[0], q.xy[1] - r.xy[1]) < 42));
+  assert(peg, 'two tuning pegs must be within one fingertip');
+  w.S88Table.page.choose('', true);
+  hud.closeRing();
+  const before = JSON.stringify(A.tabletop());
+  touchAt('pointerdown', 63, peg.xy);
+  touchAt('pointermove', 63, [peg.xy[0], peg.xy[1] + 26]);
+  touchAt('pointermove', 63, [peg.xy[0], peg.xy[1] + 42]);
+  touchAt('pointerup', 63, [peg.xy[0], peg.xy[1] + 42]);
+  assert.notEqual(T.value(T.at(A.tabletop(), guitar.slot), peg.dial), T.value(guitar, peg.dial), 'drag turns a tuning peg');
+  w.S88Doc.undo();
+  assert.equal(JSON.stringify(A.tabletop()), before, 'undo restores the peg in one step');
+  stepFrames(3);
+  w.S88Table.page.choose('', true);
+  touchAt('pointerdown', 63, peg.xy);
+  touchAt('pointerup', 63, peg.xy);
+  assert.equal(hud.ringSlot(), guitar.slot, 'first tap on crowded pegs opens the ring');
+  hud.closeRing();
 
   // Tape head press (tape.js + page.js): chooses tape head AND opens tape machine ring!
   C.exec('room.use', { preset: 'tape-first' });
@@ -1552,6 +1611,51 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   }
 }
 
-// Tear down cleanly
-w.S88Table.stop();
+// Hold on empty floor. Exercise the actual timer, including cancellation before teardown.
+{
+  resizeRoot(stageEl, 1440, 900);
+  C.exec('room.use', { preset: 'first' });
+  stepFrames(3);
+  const { room } = w.S88Table.page;
+  room.all(true);
+  stepFrames(35);
+  /** @param {string} type */
+  const floor = (type, id = 90, dx = 0, button = 0) => canvas.dispatchEvent({
+    type, pointerId: id, pointerType: button ? 'mouse' : 'touch', button,
+    clientX: 490 + dx, clientY: 720, preventDefault() {}, stopPropagation() {},
+  });
+  const added = () => A.roomUi.menu.open && A.roomUi.menu.section === 'add';
+  const close = () => { C.exec('room.menu', { open: false }); stepFrames(3); };
+  floor('pointerdown');
+  H.wait(699);
+  assert(!added(), 'a short hold must not open Add');
+  H.wait(1);
+  assert(added(), '700 ms on the floor opens Add');
+  floor('pointerup');
+  close();
+  floor('pointerdown');
+  floor('pointermove', 90, 30);
+  floor('pointermove', 90, 0);
+  H.wait(701);
+  assert(!added(), 'panning back to the start must not open Add');
+  floor('pointerup');
+  floor('pointerdown');
+  floor('pointerdown', 91, 80);
+  floor('pointerup', 91, 80);
+  H.wait(701);
+  assert(!added(), 'a second finger cancels the hold');
+  floor('pointerup');
+  floor('pointerdown');
+  floor('pointercancel');
+  H.wait(701);
+  assert(!added(), 'a cancelled hold must not open Add');
+  floor('pointerdown', 1, 0, 2);
+  floor('pointerup', 1, 0, 2);
+  assert(added(), 'right click on the floor opens Add');
+  close();
+  floor('pointerdown');
+  w.S88Table.stop();
+  H.wait(701);
+  assert(!added(), 'leaving the Room cancels the hold');
+}
 console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop, all miniatures & Round 10-12 checks verified, 0 exceptions)`);

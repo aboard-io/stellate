@@ -32,9 +32,10 @@ import { room } from './room.mjs';
  *   nearId: string | null;
  *   thrownCount: number;
  *   withoutThrown: string;
+ *   withoutChoice: string;
  * }} RoomSnapshot */
 /** @typedef {{ x: number; y: number; width: number; height: number }} Box */
-/** @typedef {{ send: (method: string, params: Record<string, unknown>) => Promise<unknown> }} CdpSession */
+/** @typedef {{ send: (method: string, params: object) => Promise<unknown> }} CdpSession */
 /** @typedef {{
  *   page: {
  *     mouse: {
@@ -50,18 +51,19 @@ import { room } from './room.mjs';
  *   };
  *   locator: (sel: string) => { boundingBox: () => Promise<Box | null> };
  *   evaluate: <T, A = void>(fn: (arg: A) => T, arg?: A) => Promise<T>;
- *   place: <A = void>(fn: (arg: A) => Pt | null, arg?: A) => Promise<Pt | null>;
+ *   place: <A = void, P extends [number, number, ...number[]] = Pt>(fn: (arg: A) => P | null, arg?: A) => Promise<P | null>;
  *   waitForFunction: (fn: () => unknown, arg?: unknown, opts?: { timeout?: number }) => Promise<unknown>;
  * }} RoomHandle */
 /** @typedef {{
  *   window: unknown;
- *   S88: { song: Record<string, unknown>; liveNoteOn: (t: number, n: number, v: number) => void };
+ *   S88: { song: object; liveNoteOn: (t: number, n: number, v: number) => void };
  *   S88C: {
- *     exec: (id: string, args?: Record<string, unknown>, ...more: unknown[]) => unknown;
- *     whyNot?: (id: string, args?: Record<string, unknown>) => string;
+ *     exec: (id: string, args?: object, ...more: unknown[]) => unknown;
+ *     whyNot?: (id: string, args?: object) => string;
  *   };
  *   S88Doc: { history: unknown[]; undo: () => void };
  *   S88App: {
+ *     standBy: (slot: number) => number[];
  *     tabletop: () => {
  *       chosen: number;
  *       things: Array<{ slot: number; kind: string; x: number; y: number }>;
@@ -110,14 +112,14 @@ import { room } from './room.mjs';
  *       };
  *       room: {
  *         state: {
- *           w: number; h: number; shown: boolean; follow?: boolean; fitted?: string; straight?: number; goal: unknown;
+ *           w: number; h: number; shown: boolean; follow?: boolean; fitted?: string; straight?: number; goal: RoomView | null;
  *           vp: Float32Array | number[] | null;
  *           view: { x: number; y: number; d: number; h?: number; yaw: number; pitch: number; lens?: number };
  *           guests: { obstacles: () => unknown[] };
  *         };
  *         eye: () => number[];
- *         at: (pt: number[]) => number[];
- *         middle: (id: string) => number[];
+ *         at: (pt: number[]) => [number, number, number];
+ *         middle: (id: string) => [number, number, number, number];
  *         pick: (x: number, y: number, reach: number) => { id: string } | null;
  *         all: (straight?: boolean) => void;
  *         still: (on: boolean) => void;
@@ -218,7 +220,7 @@ const WANT = {
 };
 
 /** @type {PlaceId[]} */
-const ALL_PLACES = /** @type {PlaceId[]} */ (Object.keys(WANT));
+const ALL_PLACES = Object.keys(WANT).filter(/** @returns {s is PlaceId} */ s => Object.hasOwn(WANT, s));
 const SOUND_CMDS = new Set(['room.pluck', 'room.hit']);
 
 /** @param {Pt} a @param {number} dx @param {number} dy @returns {Pt} */
@@ -234,10 +236,12 @@ function maxViewDelta(a, b) {
 /** @param {RoomHandle} p */
 async function setupRoom(p) {
   await p.evaluate(() => {
-    const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
-    const run = (/** @type {string} */ id, /** @type {Record<string, unknown>} */ args) => {
-      const why = g.S88C.whyNot?.(id, args);
-      if (g.S88C.exec(id, args) === false) throw new Error(id + ': ' + why);
+    /** @type {Partial<RoomGlobals>} */ const g = window;
+    if (!g.S88 || !g.S88App || !g.S88C || !g.S88Tabletop) throw new Error('Room globals missing');
+    const C = g.S88C;
+    const run = (/** @type {string} */ id, /** @type {object} */ args) => {
+      const why = C.whyNot?.(id, args);
+      if (C.exec(id, args) === false) throw new Error(id + ': ' + why);
     };
     run('room.use', { t: 0, preset: 'first' });
     for (const t of [...g.S88App.tabletop().things]) {
@@ -260,9 +264,9 @@ async function setupRoom(p) {
     g.S88C.exec = function patchedExec(id, args, ...more) {
       g.__handSent?.push(id);
       const res = origExec.call(this, id, args, ...more);
-      if (id === 'room.throw' && res && typeof (/** @type {Promise<unknown>} */ (res)).then === 'function') {
+      if (id === 'room.throw' && res && res instanceof Promise) {
         g.__handPendingThrows = (g.__handPendingThrows || 0) + 1;
-        /** @type {Promise<unknown>} */ (res).catch(() => null).finally(() => {
+        res.catch(() => null).finally(() => {
           g.__handPendingThrows = Math.max(0, (g.__handPendingThrows || 1) - 1);
         });
       }
@@ -275,17 +279,18 @@ async function setupRoom(p) {
     };
   });
   await p.waitForFunction(() => {
-    const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+    /** @type {Partial<RoomGlobals>} */ const g = window;
     const stand = g.S88Table?.page?.stand;
     if (!stand || stand.assembling?.()) return false;
     return ['fan', 'guitar', 'harpsichord', 'snare', 'desk'].every(k => Boolean(stand.look(k)));
   }, null, { timeout: 45000 });
 }
 
-/** @param {RoomHandle} p @param {boolean} [snap] @returns {Promise<boolean>} */
-async function waitStill(p, snap = false) {
-  return p.evaluate(immediate => new Promise(done => {
-    const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+/** @param {RoomHandle} p @returns {Promise<boolean>} */
+async function waitStill(p) {
+  return p.evaluate(() => new Promise(done => {
+    /** @type {Partial<RoomGlobals>} */ const g = window;
+    if (!g.S88Table) throw new Error('Room globals missing');
     const R = g.S88Table.page.room;
     let lastView = '';
     let lastVp = '';
@@ -293,21 +298,16 @@ async function waitStill(p, snap = false) {
     const t0 = performance.now();
     const step = () => {
       const st = R.state;
-      if (immediate && st.goal) {
-        st.view = /** @type {typeof st.view} */ (st.goal);
-        st.goal = null;
-        same = 0;
-      }
       const curView = JSON.stringify(st.view);
       const curVp = st.vp ? Array.from(st.vp, v => Math.round(v * 1e4)).join(',') : '';
       same = !st.goal && curVp && curView === lastView && curVp === lastVp ? same + 1 : 0;
       lastView = curView;
       lastVp = curVp;
-      if (same >= 1 || performance.now() - t0 > 18000) done(same >= 1);
+      if (same >= 4 || performance.now() - t0 > 9000) done(same >= 4);
       else requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
-  }), snap);
+  }));
 }
 
 /** @typedef {{ x: number; y: number; d: number; h?: number; yaw: number; pitch: number; lens?: number }} RoomView */
@@ -315,7 +315,8 @@ async function waitStill(p, snap = false) {
 /** @param {RoomHandle} p @param {string} msg @param {string[]} wrong @param {RoomView | null} [homeView] */
 async function resetRoomView(p, msg, wrong, homeView = null) {
   await p.evaluate(saved => {
-    const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+    /** @type {Partial<RoomGlobals>} */ const g = window;
+    if (!g.S88App || !g.S88C || !g.S88Table) throw new Error('Room globals missing');
     const R = g.S88Table.page.room;
     if (g.S88Table.page.locked) g.S88C.exec('room.lock', { on: false });
     if (g.S88App.roomUi?.menu?.open) g.S88C.exec('room.menu', { open: false });
@@ -337,13 +338,14 @@ async function resetRoomView(p, msg, wrong, homeView = null) {
     R.state.shown = false;
     R.state.fitted = '';
   }, homeView);
-  if (!homeView && !await waitStill(p, true)) wrong.push(`${msg}: the picture does not come to rest`);
+  if (!await waitStill(p)) wrong.push(`${msg}: the picture does not come to rest`);
 }
 
 /** @param {RoomHandle} p @returns {Promise<RoomSnapshot>} */
 function snapshot(p) {
   return p.evaluate(() => {
-    const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+    /** @type {Partial<RoomGlobals>} */ const g = window;
+    if (!g.S88 || !g.S88App || !g.S88Doc || !g.S88RoomSafe || !g.S88Table || !g.S88TableThrow) throw new Error('Room globals missing');
     const R = g.S88Table.page.room;
     const v = R.state.view;
     const tb = g.S88App.tabletop();
@@ -363,6 +365,7 @@ function snapshot(p) {
       nearId: md.id,
       thrownCount: Array.isArray(thrown) ? thrown.length : 0,
       withoutThrown: JSON.stringify(restTb),
+      withoutChoice: JSON.stringify({ ...tb, chosen: 0 }),
     };
   });
 }
@@ -371,7 +374,8 @@ function snapshot(p) {
  * @param {RoomHandle} p @param {PlaceId} place @returns {Promise<Pt | null>} */
 function findPlace(p, place) {
   return p.place(target => {
-    const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+    /** @type {Partial<RoomGlobals>} */ const g = window;
+    if (!g.S88App || !g.S88Table) throw new Error('Room globals missing');
     const s = g.S88App.tabletop();
     const { room: R, stand } = g.S88Table.page;
     const el = document.querySelector('.rh-canvas');
@@ -381,7 +385,7 @@ function findPlace(p, place) {
     const byKind = kind => s.things.find(t => t.kind === kind);
     /** @param {Pt | null | undefined} a @returns {Pt | null} */
     const toWin = a => (a ? [rect.left + a[0], rect.top + a[1]] : null);
-    /** @param {readonly number[]} a */
+    /** @param {[number, number, ...number[]]} a */
     const inside = a => a[0] > 28 && a[1] > 76 && a[0] < rect.width - 28 && a[1] < rect.height - 130
       && document.elementFromPoint(rect.left + a[0], rect.top + a[1]) === el;
 
@@ -445,7 +449,8 @@ function findPlace(p, place) {
             999,
             ...s.things.map(t => {
               const m = R.middle('g' + t.slot);
-              const sc = m ? R.at([m[0], m[1], m[2]]) : [0, 0, -1];
+              if (!m) return 999;
+              const sc = R.at([m[0], m[1], m[2]]);
               return sc[2] > 5 ? Math.hypot(sc[0] - x, sc[1] - y) : 999;
             }),
             ...s.things.flatMap(t => stand.grips(t.slot).map(q => Math.hypot(q.xy[0] - x, q.xy[1] - y))),
@@ -490,7 +495,8 @@ function findPlace(p, place) {
  * @param {RoomHandle} p @returns {Promise<{ control: Pt | null; beside: Pt | null; dragDy: number }>} */
 async function findConsoleTargets(p) {
   const controlHit = await p.place(() => {
-    const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+    /** @type {Partial<RoomGlobals>} */ const g = window;
+    if (!g.S88App || !g.S88RoomDesk || !g.S88RoomHand || !g.S88Table) throw new Error('Room globals missing');
     const desk = g.S88App.tabletop().things.find(t => t.kind === 'desk');
     if (!desk) return null;
     const { room: R, stand } = g.S88Table.page;
@@ -518,14 +524,15 @@ async function findConsoleTargets(p) {
       if (hit && !hit.q.zoom && hit.q.p === q) {
         const mid = ((q.min ?? 0) + (q.max ?? 100)) / 2;
         const dy = (q.value ?? mid) > mid ? 56 : -56;
-        return /** @type {Pt} */ (/** @type {unknown} */ ([rect.left + sc[0], rect.top + sc[1], dy]));
+        return [rect.left + sc[0], rect.top + sc[1], dy];
       }
     }
     return null;
   });
 
   const beside = await p.place(() => {
-    const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+    /** @type {Partial<RoomGlobals>} */ const g = window;
+    if (!g.S88App || !g.S88RoomHand || !g.S88Table) throw new Error('Room globals missing');
     const desk = g.S88App.tabletop().things.find(t => t.kind === 'desk');
     if (!desk) return null;
     const { room: R, stand } = g.S88Table.page;
@@ -552,7 +559,8 @@ async function findConsoleTargets(p) {
     return null;
   });
 
-  const control = controlHit ? /** @type {Pt} */ ([controlHit[0], controlHit[1]]) : null;
+  /** @type {Pt | null} */
+  const control = controlHit ? [controlHit[0], controlHit[1]] : null;
   const dragDy = controlHit && typeof controlHit[2] === 'number' ? controlHit[2] : 56;
   return { control, beside, dragDy };
 }
@@ -564,10 +572,13 @@ function makeHand(p, cdp, width, height) {
   const wait = (/** @type {number} */ ms) => p.page.waitForTimeout(ms);
 
   /** @param {'touchStart' | 'touchMove' | 'touchEnd'} type @param {...Pt} pts */
-  const touch = (type, ...pts) => /** @type {CdpSession} */ (cdp).send('Input.dispatchTouchEvent', {
-    type,
-    touchPoints: pts.map((q, id) => ({ x: q[0], y: q[1], id })),
-  });
+  const touch = (type, ...pts) => {
+    assert(cdp);
+    return cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: pts.map((q, id) => ({ x: q[0], y: q[1], id })),
+    });
+  };
 
   /** Keep a touch point inside the safe canvas area (away from edges and throw tray).
    * @param {Pt} q @returns {Pt} */
@@ -609,11 +620,29 @@ function makeHand(p, cdp, width, height) {
   /** Two fingers starting on q and extending inward, spreading from a to b and turning by angle w.
    * @param {Pt} q @param {number} a @param {number} b @param {number} w */
   async function twoFingers(q, a, b, w) {
-    const base = Math.atan2(height * 0.48 - q[1], width * 0.44 - q[0]);
+    // Keep the second finger off keys and grips. Two keys must play a chord.
+    const rect = await p.locator('.rh-canvas').boundingBox();
+    assert(rect);
+    const inward = Math.atan2(height * 0.48 - q[1], width * 0.44 - q[0]);
+    const base = await p.evaluate(({ x, y, inward, a }) => {
+      /** @type {Partial<RoomGlobals>} */ const g = window;
+      if (!g.S88App || !g.S88Table) throw new Error('Room globals missing');
+      const { stand, room } = g.S88Table.page;
+      for (const radius of [a, 76, 110]) for (const turn of [0, 1, -1, 2, -2, 3]) {
+        const angle = inward + turn, u = x + radius * Math.cos(angle), v = y + radius * Math.sin(angle);
+        if (u < 24 || v < 110 || u > room.state.w - 62 || v > room.state.h - 130) continue;
+        if (!room.pick(u, v, 28) && !g.S88App.tabletop().things.some(t => stand.touch(t.slot, u, v)
+          || stand.grips(t.slot).some(h => Math.hypot(u - h.xy[0], v - h.xy[1]) < 30))) return { angle, radius };
+      }
+      return null;
+    }, { x: q[0] - rect.x, y: q[1] - rect.y, inward, a });
+    assert(base, 'no free second finger position for navigation');
+    if (a === b) b = base.radius;
+    a = base.radius;
     /** @param {number} span @param {number} ang @returns {[Pt, Pt]} */
     const pair = (span, ang) => [
       clampTouch(q),
-      clampTouch(offset(q, Math.cos(base + ang) * span, Math.sin(base + ang) * span)),
+      clampTouch(offset(q, Math.cos(base.angle + ang) * span, Math.sin(base.angle + ang) * span)),
     ];
     const [p0, p1] = pair(a, 0);
     await Promise.all([touch('touchStart', p0), touch('touchStart', p0, p1)]);
@@ -641,7 +670,8 @@ function makeHand(p, cdp, width, height) {
     async throwBall(q) {
       const box = await p.locator('.tb-tray [data-k="throwball"]').boundingBox();
       assert(box, 'throwball button missing from .tb-tray');
-      const start = /** @type {Pt} */ ([box.x + box.width / 2, box.y + box.height / 2]);
+      /** @type {Pt} */
+      const start = [box.x + box.width / 2, box.y + box.height / 2];
       if (cdp) await touch('touchStart', start);
       else { await mouse.move(start[0], start[1]); await mouse.down(); }
       for (let k = 1; k <= 3; ++k) {
@@ -717,7 +747,7 @@ function makeHand(p, cdp, width, height) {
  *   gesture: GestureId;
  *   want: Expectation;
  *   q: Pt;
- *   dragDy?: number;
+ *   dragDy?: number | undefined;
  *   wrong: string[];
  *   table: Array<[number, GestureId, PlaceId, string]>;
  *   homeSong: string;
@@ -727,18 +757,27 @@ async function checkGesture(ctx) {
   const fail = (/** @type {string} */ msg) => wrong.push(`${width} px, ${gesture} on ${place}: ${msg}`);
 
   await p.evaluate(() => {
-    const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+    /** @type {Partial<RoomGlobals>} */ const g = window;
     if (g.__handSent) g.__handSent.length = 0;
     if (g.__handNotes) g.__handNotes.length = 0;
   });
 
+  // The unselected cluster's first tap is covered by mount.test. Here tap the dial itself.
+  if (gesture === 'press' && place === 'knob') await p.evaluate(() => {
+    /** @type {Partial<RoomGlobals>} */ const g = window;
+    if (!g.S88App || !g.S88Table) throw new Error('Room globals missing');
+    const guitar = g.S88App.tabletop().things.find(t => t.kind === 'guitar');
+    if (guitar) g.S88Table.page.choose('g' + guitar.slot, true);
+  });
   const before = await snapshot(p);
   let lowestDist = Infinity;
   const sampleDist = async () => (await snapshot(p)).minDist;
 
   if (gesture === 'press') await hand.press(q);
   else if (gesture === 'drag') {
-    const rest = phone && place === 'knob' ? () => waitStill(p) : null;
+    const rest = phone && place === 'knob' ? async () => {
+      if (!await waitStill(p)) fail('the knob did not come to rest');
+    } : null;
     await hand.drag(q, place, rest, dragDy);
   } else if (gesture === 'beside') await hand.beside(q);
   else if (gesture === 'throw') await hand.throwBall(q);
@@ -749,7 +788,8 @@ async function checkGesture(ctx) {
   await hand.wait(gesture === 'throw' ? 200 : 90);
   if (gesture === 'throw') {
     await p.waitForFunction(() => {
-      const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+      /** @type {Partial<RoomGlobals>} */ const g = window;
+      if (!g.S88TableThrow) throw new Error('Room globals missing');
       return !(g.__handPendingThrows || 0) && !g.S88TableThrow.flying?.();
     }, null, { timeout: 16000 }).catch(() => fail('what was thrown flies on'));
     await hand.wait(80);
@@ -758,7 +798,7 @@ async function checkGesture(ctx) {
   const after = await snapshot(p);
   lowestDist = Math.min(lowestDist, after.minDist);
   const { sent, notes } = await p.evaluate(() => {
-    const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+    /** @type {Partial<RoomGlobals>} */ const g = window;
     return { sent: [...new Set(g.__handSent || [])], notes: [...(g.__handNotes || [])] };
   });
 
@@ -773,7 +813,7 @@ async function checkGesture(ctx) {
 
   const okCmds = sent.length === 0
     ? want.runs.includes('')
-    : sent.every(cmd => want.runs.includes(cmd));
+    : sent.length === 1 && sent.every(cmd => want.runs.includes(cmd));
   if (!okCmds) {
     fail(`ran ${sent.join(', ') || 'nothing'}, expected ${want.runs.filter(Boolean).join(' or ') || 'nothing'}`);
   }
@@ -784,8 +824,14 @@ async function checkGesture(ctx) {
     fail(`the view moved by ${delta} while locked (${before.view.map(n => +n.toFixed(2))} -> ${after.view.map(n => +n.toFixed(2))})`);
   }
 
-  if (want.plays && notes.length === 0 && !sent.some(c => SOUND_CMDS.has(c))) {
-    fail('played no sound on first press');
+  if (want.plays && !sent.some(c => SOUND_CMDS.has(c))) {
+    const track = await p.evaluate(kind => {
+      /** @type {Partial<RoomGlobals>} */ const g = window;
+      if (!g.S88App) throw new Error('Room globals missing');
+      const t = g.S88App.tabletop().things.find(t => t.kind === kind);
+      return t && g.S88App.standBy(t.slot)[0];
+    }, place === 'string' ? 'guitar' : place === 'drum' ? 'snare' : 'harpsichord');
+    if (!notes.some(note => note.t === track)) fail('no note on the intended instrument');
   }
 
   if (want.ring === 'open' && after.ring < 0) fail('options ring did not open');
@@ -803,47 +849,29 @@ async function checkGesture(ctx) {
     if (after.song !== before.song || after.history !== before.history) {
       fail(`wrote into song (history ${before.history} -> ${after.history}, sent ${sent.join(', ')})`);
     }
-  } else if (want.writes === 'undo1') {
+  } else {
+    if (want.writes === 'throw') {
+      if (after.thrownCount !== before.thrownCount + 1) fail('throw did not land one new object');
+      if (after.withoutThrown !== before.withoutThrown) fail('throw changed the rest of the Table');
+    } else if (want.writes === 'choose') {
+      if (after.withoutChoice !== before.withoutChoice) fail('selection changed the rest of the Table');
+      if (after.song !== before.song && !sent.includes('room.choose')) fail('song changed without room.choose');
+    } else if (place !== 'console' && after.withoutChoice === before.withoutChoice) {
+      fail('drag changed nothing on the Table');
+    }
     if (after.song === before.song) {
-      fail('changed nothing in the song');
+      if (want.writes !== 'choose') fail('changed nothing in the song');
+      if (after.history !== before.history) fail('added undo history without changing the song');
     } else {
       await p.evaluate(() => new Promise(done => {
-        const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+        /** @type {Partial<RoomGlobals>} */ const g = window;
+        if (!g.S88Doc) throw new Error('Room globals missing');
         g.S88Doc.undo();
         requestAnimationFrame(() => requestAnimationFrame(() => done(true)));
       }));
       const undone = await snapshot(p);
       if (undone.song !== before.song || undone.history !== before.history) {
         fail(`not one Undo (history ${before.history} -> ${after.history} -> ${undone.history})`);
-        await restoreSong(p, homeSong);
-      }
-    }
-  } else if (want.writes === 'choose') {
-    if (after.song !== before.song) {
-      await p.evaluate(() => new Promise(done => {
-        const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
-        g.S88Doc.undo();
-        requestAnimationFrame(() => requestAnimationFrame(() => done(true)));
-      }));
-      const undone = await snapshot(p);
-      if (undone.song !== before.song || undone.history !== before.history) {
-        fail('selection write was not one Undo');
-        await restoreSong(p, homeSong);
-      }
-    }
-  } else if (want.writes === 'throw') {
-    if (after.withoutThrown !== before.withoutThrown) {
-      fail('throw mutated things/strings outside thrown');
-    }
-    if (after.song !== before.song) {
-      await p.evaluate(() => new Promise(done => {
-        const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
-        g.S88Doc.undo();
-        requestAnimationFrame(() => requestAnimationFrame(() => done(true)));
-      }));
-      const undone = await snapshot(p);
-      if (undone.song !== before.song || undone.history !== before.history) {
-        fail('landed throw was not one Undo');
         await restoreSong(p, homeSong);
       }
     }
@@ -860,7 +888,8 @@ async function checkGesture(ctx) {
 /** @param {RoomHandle} p @param {string} homeSong */
 async function restoreSong(p, homeSong) {
   await p.evaluate(target => {
-    const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+    /** @type {Partial<RoomGlobals>} */ const g = window;
+    if (!g.S88 || !g.S88Doc) throw new Error('Room globals missing');
     for (let i = 0; i < 12 && JSON.stringify(g.S88.song) !== target; ++i) g.S88Doc.undo();
   }, homeSong);
 }
@@ -874,19 +903,21 @@ async function runSlice(width, places, state) {
   try {
     const phone = width === 390;
     const height = phone ? 844 : 900;
-    const p = /** @type {RoomHandle} */ (await room(browser, 'room', {
+    /** @type {RoomHandle} */
+    const p = await room(browser, 'room', {
       errors: state.errors,
       viewport: { width, height },
       deviceScaleFactor: SAVE_SHOTS ? 0.5 : 0.2,
       hasTouch: phone,
-    }));
+    });
     const cdp = phone ? await p.page.context().newCDPSession(p.page) : null;
     const hand = makeHand(p, cdp, width, height);
 
     await setupRoom(p);
     await resetRoomView(p, `${width} px setup`, state.wrong);
     const homeView = await p.evaluate(() => {
-      const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+      /** @type {Partial<RoomGlobals>} */ const g = window;
+      if (!g.S88Table) throw new Error('Room globals missing');
       return { ...g.S88Table.page.room.state.view };
     });
     const homeSong = (await snapshot(p)).song;
@@ -897,7 +928,7 @@ async function runSlice(width, places, state) {
 
     for (const place of places) {
       const specs = WANT[place];
-      const gestures = /** @type {GestureId[]} */ (Object.keys(specs));
+      const gestures = Object.keys(specs).filter(/** @returns {s is GestureId} */ s => Object.hasOwn(specs, s));
 
       if (place === 'console') {
         for (const gesture of gestures) {
@@ -905,17 +936,14 @@ async function runSlice(width, places, state) {
           if (!want) continue;
           await resetRoomView(p, `${width} px ${gesture} on console`, state.wrong, homeView);
           await p.evaluate(() => {
-            const g = /** @type {RoomGlobals} */ (/** @type {unknown} */ (window));
+            /** @type {Partial<RoomGlobals>} */ const g = window;
+            if (!g.S88App || !g.S88C || !g.S88Table) throw new Error('Room globals missing');
             const desk = g.S88App.tabletop().things.find(t => t.kind === 'desk');
             if (!desk) throw new Error('no console (desk) found in Room');
             g.S88C.exec('room.lock', { slot: desk.slot, on: true });
-            const R = g.S88Table.page.room;
-            if (R.state.goal) {
-              R.state.view = /** @type {typeof R.state.view} */ (R.state.goal);
-              R.state.goal = null;
-            }
-            R.draw(performance.now() / 1000);
+            if (g.S88Table.page.locked?.slot !== desk.slot) throw new Error('console did not lock');
           });
+          if (!await waitStill(p)) state.wrong.push(`${width} px: locked console did not settle`);
           if (SAVE_SHOTS && gesture === 'drag') {
             await p.page.screenshot({ path: join(SHOTS_DIR, `room-${width}-console.png`), animations: 'disabled', timeout: 60000 });
           }
@@ -951,7 +979,11 @@ async function runSlice(width, places, state) {
 await mkdir(SHOTS_DIR, { recursive: true });
 const widths = process.env.WIDTH ? [+process.env.WIDTH] : [1440, 390];
 const selectedPlaces = process.env.PLACE
-  ? /** @type {PlaceId[]} */ (process.env.PLACE.split(',').map(s => s.trim()).filter(Boolean))
+  ? process.env.PLACE.split(',').map(s => {
+    const place = ALL_PLACES.find(id => id === s.trim());
+    assert(place, 'Unknown place ' + s);
+    return place;
+  })
   : ALL_PLACES;
 
 /** @type {Array<{ width: number; places: PlaceId[]; shotOverview: boolean }>} */

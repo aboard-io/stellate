@@ -74,6 +74,7 @@ function make(o) {
   const syncUserTouch = (/** @type {number} */ slot) => { if (slot >= 0) stand.userTouch?.(slot, touchCount(slot) > 0); };
   /** close to what was touched, with that still under the finger, as near as may be @param {number} slot @param {StandTouchHit} q @param {TableVec2} xy */
   const go = (slot, q, xy) => {
+    if (room.state.locked) return;
     o.kept(); const w = wide(slot), aside = (xy[0] / room.state.w - 0.5) * w;
     const kind = T.at(o.table(), slot)?.kind || '';
     if (q.is === 'pedal') stand.close(slot, 'pedals', 0, 36);
@@ -110,9 +111,15 @@ function make(o) {
     /** @returns {boolean} the finger is on a piano, and this has it */
     begin(ev, xy, others) {
       if (ev.button || ev.altKey || others) return false; const hit = meant(xy, ev.pointerType === 'touch'), all = [...hands.values()]; if (!hit && !all.length) return false;
-      // (a second finger: a chord close by; never hijack two fingers on keys into a pinch)
-      const secondKey = hit && hit.q.is === 'key';
-      if (all.length === 1) { const a = all[0]; if (a) { const young = performance.now() - a.t0 < 260 && !a.moved; if (!(!a.far && a.is === 'key' && secondKey) && (a.is === 'pan' || ((a.far || !secondKey) && young) || (a.is === 'string' && young && !near(a.slot, 'string') && !secondKey))) { drop(a); a.is = 'pinch'; /** @type {PianoGesture} */ const g = { is: 'pinch', slot: a.slot, from: xy, at: xy, t0: 0, id: a.id, q: a.q }; hands.set(ev.pointerId, g); pinch = [a, g]; o.hush(); return true; } } }
+      // Two keys are a chord at every distance. A second finger off the keys can navigate.
+      const a = all.length === 1 && all[0];
+      if (a && !room.state.locked && (a.is === 'pan' ||
+          (a.far && !a.moved && performance.now() - a.t0 < 260 && hit?.q.is !== 'key' && hit?.q.is !== 'pedal'))) {
+        drop(a); a.is = 'pinch'; syncUserTouch(a.slot);
+        /** @type {PianoGesture} */
+        const g = { is: 'pinch', slot: a.slot, from: xy, at: xy, t0: 0, id: a.id, q: a.q };
+        hands.set(ev.pointerId, g); pinch = [a, g]; o.hush(); return true;
+      }
       if (win && winSlot >= 0 && xy[1] < win) { /** @type {PianoGesture} */ const g = { is: 'pan', slot: winSlot, from: xy, at: xy, last: xy, looks: true, t0: performance.now(), id: 'pn' + (++count), q: { is: 'pan' } }; hands.set(ev.pointerId, g); ev.preventDefault(); return true; }
       if (!hit) return false; const { t, q } = hit, what = q.is === 'lies' || q.is === 'tray' ? 'string' : q.is, plays = q.is === 'key' || q.is === 'string' || q.is === 'pedal', far = plays && !near(t.slot, what);
       if (q.is === 'wood' && !near(t.slot, 'key') && !near(t.slot, 'string')) return false; // (from far off, the case is what it is moved by)
@@ -134,6 +141,7 @@ function make(o) {
     /** what a mouse is over, for its arrow */ over: xy => { const hit = under(xy); return hit && hit.q.is !== 'wood' ? hit.q.is : ''; },
     move(ev, xy) {
       const g = hands.get(ev.pointerId); if (!g) return false; const was = g.at; g.at = xy; const far = apart(xy, g.from);
+      if (room.state.locked && (g.is === 'pinch' || g.is === 'pan')) return true;
       if (g.is === 'pinch') { if (!pinch) return true; const [a, b] = pinch, other = g === a ? b : a, mid = (/** @type {TableVec2} */ p) => /** @type {TableVec2} */ ([(p[0] + other.at[0]) / 2, (p[1] + other.at[1]) / 2]), m = mid(xy); let w = Math.atan2(xy[1] - other.at[1], xy[0] - other.at[0]) - Math.atan2(was[1] - other.at[1], was[0] - other.at[0]); w -= Math.round(w / 6.2832) * 6.2832; room.pan(mid(was), m); room.pinch(m[0], m[1], Math.max(12, apart(xy, other.at)) / Math.max(12, apart(was, other.at)), apart(was, other.at) > 60 ? w : 0); return true; }
       if (g.is === 'pan') { const lastPos = g.last || g.from; if (!g.moved) { if (far < FAR) return true; g.moved = true; g.flat = g.looks || Math.abs(xy[0] - g.from[0]) > Math.abs(xy[1] - g.from[1]) * 1.3; } const to = /** @type {TableVec2} */ (g.flat ? [xy[0], lastPos[1]] : xy); room.pan(lastPos, to); g.last = to; return true; }
       if (isRoll(g)) { paper.move(g, xy, far); return true; }
