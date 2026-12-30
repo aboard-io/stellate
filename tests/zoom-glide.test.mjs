@@ -14,7 +14,7 @@ function stage({bars = 64, calm = false} = {}) {
   /** @type {Array<(why: string) => void>} */
   const listeners = [];
   let now = 0;
-  const U = {zoom: 1, from: 0}, song = {bars}, box = {clientWidth: LANE, isConnected: true};
+  const U = {zoom: 1, from: 0}, song = {bars}, box = {clientWidth: LANE, isConnected: true, addEventListener() {}, removeEventListener() {}};
   const barWide = () => LANE / 64 * U.zoom;
   const g = {
     U, bars: () => song.bars, laneRoom: () => LANE, barWide, headWide: () => 0,
