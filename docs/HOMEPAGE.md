@@ -48,17 +48,17 @@ The tempo control on the homepage edits the starting value in the displayed SPL.
 
 ## Media
 
-The four buttons under the hero play short, independent excerpts from the film mix. The files in `site/media/listen/` are stereo AAC in M4A containers. Serve them as `audio/mp4`. To recut them, take eight bars each from the piano, jazz, drum and bass, and music box sections starting at 2.52, 10.139, 21.568 and 59.663 seconds. Trim to 7.619 seconds and fade the edges. The page requests each excerpt on first play.
+The four buttons under the hero play short, independent excerpts from the film mix. The files in `site/media/listen/` are stereo AAC in M4A containers. Serve them as `audio/mp4`. Take the piano, guitars, drop and choir from bars 4, 32, 24 and 64 of the film respectively, counting from zero. The guitars last four bars. The others last eight. Fade the edges. The page requests each excerpt on first play.
 
 The hero loops from the concert grand to a selection of distinct Room instruments and then the rack gallery. Regenerate the geometry with `node tools/site-instruments.mjs` and commit `site/models.js` when the instruments change. The animation reuses the rack directory previews and stops for reduced motion. The rainbow badge in `site/mark.svg` uses the eight bars of the original [app icon](../tools/icons/app.mjs).
 
-The film opens the [included Mozart score](../ui/spl/scores/mozart-alla-turca.spl) in Stellate. The first eight bars are piano. After that the arrangement changes every four bars. It includes two modular renders, the tune drawn in Handwriting, the singing voices, four bars of silence and the music box. The final collision uses two copies of the Room piano in Blender.
+The film uses Stellate’s [included Mozart score](../ui/spl/scores/mozart-alla-turca.spl). A held chord precedes the arranger. Both robot hands use the second piano pattern. The synth sequence uses Hundred, Acid Box, Taproot, Eurorack, Vespers, West, Walnut and Spindrift. Tiny Opera’s display follows the vocal score over a continuous drone. The final collision uses two copies of the Room piano in Blender.
 
 ## Keeping the player in sync
 
-The 50 fps master uses smooth camera moves rendered directly in the Room for the jazz trio and music box. Keep the whole 3D canvas in those shots and crop the navigation out of editor close-ups. The screencasts illustrate the instruments and controls over an edited soundtrack.
+The 50 fps cut runs for 86 bars of 2/4 at 126 BPM. The opening chord is bar zero. Compute each cut from its absolute bar with `Math.round(bar * 120 / 126 * 50) / 50` seconds to avoid accumulating rounding errors. The first notes start at bar 4. The kick and bass enter on bar 24. The racks and the eight Room models switch every measure beginning at bars 36 and 48. The collision lands at bar 82.
 
-The chapter buttons in [index.html](../site/index.html) seek in seconds. The 82-second cut starts the music at 2.52 seconds. Four bars at 126 BPM in 2/4 take 480/126 seconds. Each button carries the seek time, action label and destination. Keep the cues in order and set keyframes at cuts for efficient seeking. Update actions, duration, credits and cover together if the edit changes.
+Keep the chapter buttons in [index.html](../site/index.html) aligned to the cuts. Force a keyframe at each chapter. Update the film URL version, timestamps, audio previews, credits and test together when recutting.
 
 ## Rack directory
 

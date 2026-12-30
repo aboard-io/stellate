@@ -17,12 +17,13 @@ try {
   await page.evaluate(()=>window.scrollTo({top:600,behavior:'instant'}));
   assert.equal((await page.locator('.mast').boundingBox()).y,0);
   const cues = await page.locator('.chapters button').evaluateAll(bs=>bs.map(b=>Number(b.dataset.time)));
-  assert.equal(cues[0],0);
-  assert(cues.length>1 && cues.slice(1).every((time,i)=>time>cues[i]));
+  // Match each marker to the first rendered frame of the measure in the 2/4 cut.
+  const seconds = bar => Math.round(bar * 120 / 126 * 50) / 50;
+  assert.deepEqual(cues,[0,8,12,24,28,32,36,44,48,56,60,64,72,80].map(seconds));
   if (await page.locator('video').evaluate(v=>v.canPlayType('video/mp4; codecs="avc1.640028"'))) {
     await page.locator('video').evaluate(v=>{v.preload='metadata';v.load();});
     await page.waitForFunction(()=>document.querySelector('video').duration>0);
-    assert(cues.at(-1)<await page.locator('video').evaluate(v=>v.duration));
+    assert(Math.abs(await page.locator('video').evaluate(v=>v.duration)-seconds(86)) < .04);
   }
   const sounds = page.locator('[data-audio]');
   assert.equal(await sounds.count(),4);
@@ -39,6 +40,9 @@ try {
   await page.locator('.try').click();
   assert(await page.locator('video').evaluate(v=>v.paused));
   await page.setViewportSize({width:375,height:720});
+  await page.locator('.chapter-select select').selectOption(String(seconds(24)));
+  await page.locator('.try[href*="#tut:drop"]').waitFor();
+  await page.locator('video').evaluate(v=>v.pause());
   await page.locator('.find-toggle').click();
   assert.equal(await page.locator('.shortcuts a:visible').count(),9);
   await page.keyboard.press('Escape');

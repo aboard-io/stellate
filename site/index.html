@@ -51,9 +51,9 @@
 <div class="eyebrow" data-web="listen">Hear the remixes</div>
 <div class="sounds" role="group" aria-label="Sound previews">
 <button type="button" class="pl-b" aria-pressed="false" data-audio="piano" data-web="clip-piano"><svg aria-hidden="true"><use href="#play"/></svg>Piano</button>
-<button type="button" class="pl-b" aria-pressed="false" data-audio="jazz" data-web="clip-jazz"><svg aria-hidden="true"><use href="#play"/></svg>Jazz</button>
-<button type="button" class="pl-b" aria-pressed="false" data-audio="break" data-web="clip-break"><svg aria-hidden="true"><use href="#play"/></svg>Drum &amp; bass</button>
-<button type="button" class="pl-b" aria-pressed="false" data-audio="box" data-web="clip-box"><svg aria-hidden="true"><use href="#play"/></svg>Music box</button>
+<button type="button" class="pl-b" aria-pressed="false" data-audio="guitars" data-web="clip-guitars"><svg aria-hidden="true"><use href="#play"/></svg>Guitars</button>
+<button type="button" class="pl-b" aria-pressed="false" data-audio="break" data-web="clip-break"><svg aria-hidden="true"><use href="#play"/></svg>The drop</button>
+<button type="button" class="pl-b" aria-pressed="false" data-audio="choir" data-web="clip-choir"><svg aria-hidden="true"><use href="#play"/></svg>Choir</button>
 </div>
 <audio preload="none"></audio><span role="status"></span>
 </div>
@@ -61,31 +61,32 @@
 </section>
 <section class="wrap" id="film" aria-label="Stellate film">
 <div class="screen">
-<video playsinline preload="none" controls poster="media/cover.webp" aria-label="A tour of Stellate set to Mozart’s Rondo alla turca" src="media/stellate.mp4"></video>
+<video playsinline preload="none" controls poster="media/cover.webp" aria-label="A tour of Stellate set to Mozart’s Rondo alla turca" src="media/stellate.mp4?cut=4"></video>
 <button class="poster" hidden aria-label="Play the Stellate film"><span class="eyebrow">The film &nbsp; / &nbsp; 1:22</span><strong>Mozart, meet <br>the machines<span>.</span></strong><span class="circle"><svg aria-hidden="true"><use href="#play"/></svg></span></button>
 </div>
 <div class="cues" hidden>
 <label class="chapter-select"><span data-web="jump">Jump to</span><select aria-label="Film chapter"></select></label>
 <div class="chapters pl" role="group" aria-label="Film chapters">
 <button class="pl-b" data-time="0" data-try="daw/#room/fingers-piano/in" data-action="Play the piano">Piano</button>
-<button class="pl-b" data-time="10.14" data-try="daw/#room/trio-room/in" data-action="Visit the trio">Jazz trio</button>
-<button class="pl-b" data-time="17.76" data-try="daw/#room:looplab" data-action="Open LoopLab">Drum & bass</button>
-<button class="pl-b" data-time="29.19" data-try="daw/#rack:eurorack/in" data-action="Patch Eurorack">Modular</button>
-<button class="pl-b" data-time="36.81" data-try="daw/#lab:handwriting/in" data-action="Draw a tune">Handwriting</button>
-<button class="pl-b" data-time="44.42" data-try="find-voice.html" data-action="Choose a voice">A cappella</button>
-<button class="pl-b" data-time="48.23" data-try="apps/tiny-opera/" data-action="Stage an opera">Tiny opera</button>
-<button class="pl-b" data-time="52.04" data-try="daw/#rack:drone-lab/in" data-action="Open Drone Lab">Drones</button>
-<button class="pl-b" data-time="55.85" data-try="#code" data-action="Try the script">SPL</button>
-<button class="pl-b" data-time="59.66" data-try="daw/#room/music-boxes/in" data-action="Wind up a music box">Music box</button>
-<button class="pl-b" data-time="67.28" data-try="apps/instrument-factory/" data-action="Build an instrument">SDK</button>
-<button class="pl-b" data-time="71.09" data-try="daw/#room:score" data-action="Open notation">Mozart</button>
-<button class="pl-b" data-time="75.96" data-try="daw/#room/fingers-piano/in" data-action="Play the piano">Finale</button>
+<button class="pl-b" data-time="7.62" data-try="daw/#lab:synthbook/in@model/struck/grand-piano" data-action="Shape a piano">Hammers</button>
+<button class="pl-b" data-time="11.42" data-try="daw/#room/trio-room/in" data-action="Visit the Room">Room</button>
+<button class="pl-b" data-time="22.86" data-try="daw/#tut:drop" data-action="Make a drop">Drop</button>
+<button class="pl-b" data-time="26.66" data-try="daw/#room:looplab" data-action="Open LoopLab">Loops</button>
+<button class="pl-b" data-time="30.48" data-try="daw/#mix" data-action="Open the mixer">Guitars</button>
+<button class="pl-b" data-time="34.28" data-try="#racks" data-action="Explore the racks">Racks</button>
+<button class="pl-b" data-time="41.9" data-try="daw/#lab:handwriting/in" data-action="Draw a tune">Handwriting</button>
+<button class="pl-b" data-time="45.72" data-try="find-instrument.html" data-action="Find an instrument">Instruments</button>
+<button class="pl-b" data-time="53.34" data-try="daw/#rack:drone-lab/in" data-action="Open Drone Lab">Drones</button>
+<button class="pl-b" data-time="57.14" data-try="#code" data-action="Try the script">SPL</button>
+<button class="pl-b" data-time="60.96" data-try="apps/tiny-opera/" data-action="Stage an opera">Choir</button>
+<button class="pl-b" data-time="68.58" data-try="daw/#room:score" data-action="Open notation">Notation</button>
+<button class="pl-b" data-time="76.2" data-try="daw/#room/fingers-piano/in" data-action="Play the piano">Finale</button>
 </div>
 <a class="try" hidden></a>
 </div>
 <details><summary>About the film and soundtrack</summary>
-<p>What happens if you give Mozart a modular synth? Hear the first eight bars on a grand piano. Then follow the tune through a jazz trio, a drum and bass drop, a tangle of patch cables and a choir. In the four silent bars, watch three lines of code become a tempo slider.</p>
-<p>We cut the soundtrack to scenes from Stellate and two apps built with its SDK. The chalk melody was drawn in Handwriting. For the finale we took two of the Room’s grand pianos into Blender.</p>
+<p>One chord, two robot hands and a piano with a much harder hammer. Listen for the half-bar of silence before the kick comes back. After the guitars, the same score races through eight racks in eight bars.</p>
+<p>We arranged Mozart’s Rondo alla turca in Stellate, filmed the controls in use and mixed the parts to picture. The Room’s hands follow the piano notes. The singers on the Tiny Opera stage follow the vocal parts. For the finale we sent two of the Room’s grand pianos into Blender.</p>
 <p>Music from the public-domain <a href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108">Mutopia score</a>, encoded by Rune Zedeler and Chris Sawer.</p></details>
 </section>
 <section class="wrap section" id="tour">
