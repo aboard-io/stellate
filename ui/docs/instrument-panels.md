@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Open a model preset on a track and look for its instrument panel on the instrument tab. It shows the instrument name on a computer and **Sound** on a phone. Use **Play** for all controls, **Edit** for one part or **SPL** for text.
+Open a model preset on a track and look for its instrument panel on the instrument tab. Press the instrument name to [choose another instrument](choosing-an-instrument.md). Use **Play** for all controls, **Edit** for one part or **SPL** for text.
 
 ## Purpose
 

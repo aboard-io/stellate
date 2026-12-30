@@ -70,7 +70,7 @@
    "name": "Commands",
    "does": "Everything a script or a page can do to a song, by name, run with no screen",
    "uses": ["song", "engine", "presets", "design", "spl", "composer"],
-   "files": ["ui/consoles.js", "tools/console_lab.mjs", "tools/heard_lab.mjs", "docs/CONSOLES.md", "ui/os/app/**", "ui/os/host/**", "ui/os/video/**", "ui/os/*", "tools/compose/**", "ui/kernel.js", "ui/script.html", "ui/faults.*", "ui/later.js", "ui/later-index.js", "ui/takes.js", "ui/audition.js", "ui/glitches.js", "ui/feedback-keep.js", "ui/feedback-notes.js", "ui/song-automation.js", "ui/scripts-kept.js", "ui/room-parts.js", "ui/types/**", "docs/machine/**", "tools/os_*", "tools/graph_*", "tests/graph.test.mjs", "tests/macros.test.mjs", "tests/controls-*.test.mjs", "tools/tree_words.mjs", "tests/gpu-audio.test.mjs", "tests/pix-shader.test.mjs", "docs/GRAPH.md", "tests/commands/**", "tests/headless.js", "tests/command-walk.js", "tests/safe-walk.test.mjs", "tests/budget-zones*", "tests/archive_card*", "ui/spl/tests/commands.test.spl"]
+   "files": ["ui/consoles.js", "tools/console_lab.mjs", "tools/heard_lab.mjs", "docs/CONSOLES.md", "ui/instrument-tree.js", "tests/instrument-tree.test.mjs", "ui/os/app/**", "ui/os/host/**", "ui/os/video/**", "ui/os/*", "tools/compose/**", "ui/kernel.js", "ui/script.html", "ui/faults.*", "ui/later.js", "ui/later-index.js", "ui/takes.js", "ui/audition.js", "ui/glitches.js", "ui/feedback-keep.js", "ui/feedback-notes.js", "ui/song-automation.js", "ui/scripts-kept.js", "ui/room-parts.js", "ui/types/**", "docs/machine/**", "tools/os_*", "tools/graph_*", "tests/graph.test.mjs", "tests/macros.test.mjs", "tests/controls-*.test.mjs", "tools/tree_words.mjs", "tests/gpu-audio.test.mjs", "tests/pix-shader.test.mjs", "docs/GRAPH.md", "tests/commands/**", "tests/headless.js", "tests/command-walk.js", "tests/safe-walk.test.mjs", "tests/budget-zones*", "tests/archive_card*", "ui/spl/tests/commands.test.spl"]
   },
   "studio": {
    "kind": "product",
@@ -111,7 +111,7 @@
       "tests/dawproject*", "tests/paint*", "tests/picture*", "tests/vse88*",
       "tests/sys-*", "tests/shelf*", "tests/console*", "ui/clips/**",
       "tools/*clip*", "tools/ffmpeg-encoder.mjs", "tools/make_photos.mjs", "tools/photos.json",
-      "tools/make_vse_disk.js", "tools/*vse*", "tools/shelf_thumbs.mjs", "tools/shelf_catalog.mjs", "tests/clockin*",
+      "tools/make_vse_disk.js", "tools/*vse*", "tools/shelf_thumbs.mjs", "tools/shelf_catalog.mjs", "tools/shelf_portrait.mjs", "tools/instrument-pictures.tsv", "tests/clockin*",
       "tests/capture*", "tests/articulation*", "tests/motion*", "tests/solidlib*",
       "ui/kit/life.*", "ui/life-lab.js", "tests/sub-types*",
       "ui/spl/tests/studios.test.spl", "tests/glitch*", "tests/video-breaker*", "tools/glitch*",
@@ -125,7 +125,7 @@
    "name": "Design system",
    "does": "The parts every screen is made of: controls, colours, type, icons, windows",
    "uses": ["song", "commands", "presets", "engine"],
-   "files": ["ui/lib/**", "tests/lib-modules*", "tests/keybed*", "ui/kit/**", "ui/rooms.js", "ui/hw-controls*", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tests/drag-lock*", "tests/icons*", "tools/*icon*", "tools/check_copy.js", "ui/spl/tests/effects.test.spl", "ui/music-labels.js"]
+   "files": ["ui/instrument-name.js", "ui/instrument-picker.*", "tests/instrument-picker*.mjs", "ui/instrument-photos.js", "ui/lib/**", "tests/lib-modules*", "tests/keybed*", "ui/kit/**", "ui/rooms.js", "ui/hw-controls*", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tests/drag-lock*", "tests/icons*", "tools/*icon*", "tools/check_copy.js", "ui/spl/tests/effects.test.spl", "ui/music-labels.js"]
   },
   "presets": {
    "kind": "shared",

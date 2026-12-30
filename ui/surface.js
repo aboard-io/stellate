@@ -833,7 +833,7 @@ const heldPlace = () => { try { return decodeURIComponent(Where.split(location.h
 const ofLibrary = (way, id) => 'map/' + way + '/' + encodeURIComponent(id);
 /** the address of what is in front. A room is a step of the browser's history, so Back leaves it */
 function address() {
-  if (still || waiting || sought || arriving || !ready) return;
+  if (W.S88InstrumentName?.active || still || waiting || sought || arriving || !ready) return;
   const inside = covered(), now = here(), { place } = now, hash = '#' + Where.join(now);
   // (where one is in it is written when that has come to rest)
   if (heldPlace() === decodeURIComponent(place)) { if (inside) pushed ||= !!history.state?.room; return; }
@@ -852,7 +852,7 @@ let settledAt = 0;
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (landed && ready) landed.now ??= '#' + Where.join(here()); }, { capture: true, passive: true });
 const goals = new Map(); // (the views that are still to be gone to, by the ids of their places)
 function settled(at) {
-  if (at - settledAt < 120) return;
+  if (W.S88InstrumentName?.active || at - settledAt < 120) return;
   settledAt = at;
   // (the library is among the places of the map, and is read for it. The song does without)
   if (still || waiting || sought || !ready || all || mapped() && !S88Surface.whole || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
@@ -926,6 +926,7 @@ async function later(hash, go) {
 const destination = hash => hash.replace(/^room(?:\/(?!in(?:@|&|$))([\w-]+))?(?:\/in)?(?:@([^&]*))?(?=&|$)/,
     (_, one, sub) => 'room/in' + (one || sub ? '@' + (one || '') + (sub ? '@' + sub : '') : ''));
 function reach(hash) {
+  if (W.S88InstrumentName?.route(hash)) return true;
   hash = destination(hash);
   sought = null;
   if (hash === 'map') return shell('map');
@@ -1470,6 +1471,7 @@ async function start() {
   bars = W.S88SurfaceBars.make(g);
   await W.S88Icons.ready();
   B = g.browse = W.S88Browse(g);
+  W.S88InstrumentName?.connect(g);
   const openSong = g.openSong;
   Object.assign(g, {
     openPlace: id => visit(id),

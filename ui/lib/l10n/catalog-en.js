@@ -3837,6 +3837,20 @@ cmd-track-instrument-why-bad-sound = That sound index is out of range for this i
 cmd-track-instrument-why-designs-full = The song already holds all 64 rack designs.
 cmd-track-instrument-why-failed = Could not load that instrument onto the track.
 `,
+`instruments-choose = Choose another instrument
+instruments-button = { $name }. Choose another instrument
+instruments-search = Search instruments
+instruments-all = All instruments
+instruments-results = Results
+instruments-none = No matches. Try one of these.
+instruments-back = Back to { $name }
+instruments-done = Done
+instruments-play = Play { $name }
+instruments-stop = Stop { $name }
+instruments-sounds = Sounds of { $name }
+instruments-load = The instrument didn’t load. Try again.
+instruments-chosen = Chose { $name }
+`,
 `labs-folders = Preset folders
 labs-folder-all = All
 labs-folder-basics = Basics

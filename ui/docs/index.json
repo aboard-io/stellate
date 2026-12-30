@@ -2575,12 +2575,35 @@
   ]
  },
  {
-  "name": "instrument-panels",
-  "title": "Instrument panels",
-  "about": "Open a model preset on a track and look for its instrument panel on the instrument tab. It shows the instrument name on a computer and Sound on a phone. Use Play for all controls, Edit for one part or SPL for text.",
+  "name": "choosing-an-instrument",
+  "title": "Choosing an instrument",
+  "about": "Press the instrument name on its panel. The picker opens to its family.",
   "part": "modeler",
   "group": "Modeler",
   "number": "3.1",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "comparing-instruments",
+    "text": "Comparing instruments"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
+  "name": "instrument-panels",
+  "title": "Instrument panels",
+  "about": "Open a model preset on a track and look for its instrument panel on the instrument tab. Press the instrument name to choose another instrument. Use Play for all controls, Edit for one part or SPL for text.",
+  "part": "modeler",
+  "group": "Modeler",
+  "number": "3.2",
   "cells": 0,
   "heads": [
    {
@@ -2607,7 +2630,7 @@
   "about": "The sound of a track is four operators, a filter, and envelopes that shape each note. An operator is a source of tone, such as a wave, a string model or a recording. A sound can also have LFOs, a chip and a driver, which move its values.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.2",
+  "number": "3.3",
   "cells": 9,
   "heads": [
    {
@@ -2670,7 +2693,7 @@
   "about": "A filter removes part of a sound by pitch, and can raise the sound at the place where it starts to work. Every sound has one filter after its operators, and each note has a filter of its own.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.3",
+  "number": "3.4",
   "cells": 22,
   "heads": [
    {
@@ -2753,7 +2776,7 @@
   "about": "An envelope is a shape that runs once for each note: how the sound rises, where it stays, and how it goes. This chapter describes the kinds of envelope, and how to draw one of your own.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.4",
+  "number": "3.5",
   "cells": 2,
   "heads": [
    {
@@ -2800,7 +2823,7 @@
   "about": "Modulation makes one part of a sound move another: an LFO that opens a filter, or a hard key press that makes a note brighter. A route joins a source to a destination, with an amount from −100 to 100%.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.5",
+  "number": "3.6",
   "cells": 11,
   "heads": [
    {
@@ -2897,7 +2920,7 @@
   "about": "A model is an operator that works out how an instrument makes its sound: a string that is struck, a column of air, a drum skin. It has no recording in it. Its controls are parts of the instrument, such as the hammer, the breath or the length of the ring.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.6",
+  "number": "3.7",
   "cells": 24,
   "heads": [
    {
@@ -2993,7 +3016,7 @@
   "about": "Choose a track, open Sound, then choose Model a recording. The page changes a modeled instrument until it sounds like the one you recorded. Its address is #room:model/in.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.7",
+  "number": "3.8",
   "cells": 0,
   "heads": [
    {
@@ -3032,7 +3055,7 @@
   "about": "The Synth Book has a page for each instrument it knows: struck, plucked, bowed and blown ones, voices, and 37 synthesizers. Each page names the three things that make the instrument sound like itself. You can hold any of them away while a tune plays, and hear what they do.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.8",
+  "number": "3.9",
   "cells": 1,
   "heads": [
    {
@@ -3075,7 +3098,7 @@
   "about": "A wave cube holds waves in one, two or three directions. A point in the cube gives one tone, which is a blend of the waves near it. When the point moves, the tone changes.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.9",
+  "number": "3.10",
   "cells": 12,
   "heads": [
    {
@@ -3146,7 +3169,7 @@
   "about": "A sample is a recording that an operator plays. The key sets how fast it plays, so a higher key gives a higher pitch. A sampled instrument has several recordings, one for each range of keys, which are called zones.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.10",
+  "number": "3.11",
   "cells": 8,
   "heads": [
    {
@@ -3205,7 +3228,7 @@
   "about": "A drum kit is a set of 8 pads on one drum track. Each pad is a whole sound, with its own operators, filter, level and effect. A row of the drum pattern plays one pad.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.11",
+  "number": "3.12",
   "cells": 12,
   "heads": [
    {
@@ -3264,7 +3287,7 @@
   "about": "A chip sound is a plain wave that a list of numbers changes many times a second. The list is called a macro. The driver does the same work from four tables, and it can control any sound.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.12",
+  "number": "3.13",
   "cells": 10,
   "heads": [
    {
@@ -22030,7 +22053,7 @@
   "group": "Commands",
   "number": "7.164",
   "path": "ref/cmd-track",
-  "cells": 105,
+  "cells": 106,
   "heads": [
    {
     "id": "bus-add",
@@ -22279,6 +22302,10 @@
    {
     "id": "track-human",
     "text": "track.human"
+   },
+   {
+    "id": "track-instrument",
+    "text": "track.instrument"
    },
    {
     "id": "track-knob",

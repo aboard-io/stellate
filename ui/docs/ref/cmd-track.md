@@ -1759,12 +1759,13 @@ Table: Arguments of track.instrument
 Needs: an existing track `t`, the instrument catalog loaded, and a valid instrument `id` (and `sound` index if given). Changes: the sound of track `t` (its patch, kit, host, or rack) and drops automation lanes on that track whose target no longer exists.
 
 ```spl alone
-track.instrument track=2 id="cello"
-track.instrument track=0 id="boom-machine" sound=0
+track.instrument track=2 id="cello" sound=0
+track.instrument track=0 id="boom-machine"
 ```
 
 ```result
 song.tracks[0].kit length: was 8, now 16
+song.tracks[0].preset: added a map
 ```
 
 See also: [`sound.put`](cmd-sound.md#sound-put), [`preset.load`](cmd-sound.md#preset-load).

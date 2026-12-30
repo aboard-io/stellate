@@ -61,16 +61,20 @@ const of = (song, t) => {
 };
 /** track T marked as preset ID, as it stands: a value for tracks.T.preset @param {any} song @param {number} t @param {string} of @param {string} [id] @param {string} [name] */
 const mark = (song, t, of, id = '', name = '') => { const x = on(song, t); return x ? { for: x.name, of, id, name, sum: sumOf(song, t) } : null; };
+/** Identity of a plain patch or kit without a rack preset list.
+ * @param {Track} tr */
+const voiceOf = tr => tr.mode === 3 ? 'kit:' + tr.kit?.map(p => p.name).join('/').slice(0, 60)
+  : 'patch:' + tr.patch?.name;
 /** @param {any} was @param {any} song @returns {any[] | null} */
 const stamp = (was, song) => {
   if (!song.tracks || was && was.tracks === song.tracks && was.micro === song.micro) return null;
   const ops = song.tracks.flatMap((/** @type {any} */ tr, /** @type {number} */ t) => {
     if (was && was.tracks[t] === tr && was.micro === song.micro) return []; const x = on(song, t), p = tr.preset;
-    if (!x) return p ? [O().set(['tracks', t, 'preset'], undefined)] : []; if (p ? p.for === x.name : x.machine) return [];
+    if (!x) return p && p.for !== voiceOf(tr) ? [O().set(['tracks', t, 'preset'], undefined)] : []; if (p ? p.for === x.name : x.machine) return [];
     const w = x.a.kind === 'rack' && W()?.list(song.micro[x.a.design].graph)[0]?.whole, r = w && w.rack && byId(w.rack);
     return [O().set(['tracks', t, 'preset'], mark(song, t, r ? keyOf(r) : ''))];
   });
   return ops.length ? ops : null;
 };
-root.S88RackPresets = { ready, of, list, mark, stamp, sumOf, titleOf, keyOf: (/** @type {string} */ id) => { const r = byId(id); return r ? keyOf(r) : ''; }, entry: byId, MINE };
+root.S88RackPresets = { ready, of, list, mark, voiceOf, stamp, sumOf, titleOf, keyOf: (/** @type {string} */ id) => { const r = byId(id); return r ? keyOf(r) : ''; }, entry: byId, MINE };
 })();

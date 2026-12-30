@@ -15,7 +15,7 @@ const UI = path.join(ROOT, 'ui');
 {
   /** @type {string[]} */
   const fetched = [];
-  /** @type {{ fetch: (rel: string) => Promise<{ ok: boolean, status: number, json: () => Promise<unknown>, text: () => Promise<string> }>, S88L10n: { t: (k: string) => string }, S88Instruments?: TestS88InstrumentsApi, window?: unknown, globalThis?: unknown }} */
+  /** @type {{ fetch: (rel: string) => Promise<{ ok: boolean, status: number, json: () => Promise<unknown>, text: () => Promise<string> }>, S88L10n: { t: (k: string) => string }, S88InstrumentPhotos: string[], S88Instruments?: TestS88InstrumentsApi, window?: unknown, globalThis?: unknown }} */
   const sandbox = {
     fetch: async rel => {
       fetched.push(String(rel));
@@ -24,6 +24,7 @@ const UI = path.join(ROOT, 'ui');
       return { ok: true, status: 200, json: async () => JSON.parse(text), text: async () => text };
     },
     S88L10n: { t: k => k },
+    S88InstrumentPhotos: ['upright-piano'],
   };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
@@ -37,6 +38,8 @@ const UI = path.join(ROOT, 'ui');
   assert.equal(lazyInst.families().length, 0, 'families() is empty before ready()');
 
   await lazyInst.ready();
+  assert.equal(lazyInst.get('upright-piano')?.picture, 'kit/shelf/inst-upright-piano.webp');
+  assert.equal(lazyInst.get('electric-grand')?.picture, null);
   assert.deepEqual(
     fetched.slice().sort(),
     ['presets/library.json', 'samples.json', 'spl/racks.json'],
@@ -184,8 +187,13 @@ for (const d of W.S88DroneVoices.PRESETS) {
 }
 
 const libPrograms = libJson.items.filter(x => x.kind === 'programs');
-assert.equal(libPrograms.length, 32, '32 NEURON programs');
-for (const p of libPrograms) checkRef('programs', p.id);
+assert.deepEqual(libPrograms, [], 'NEURON authoring is retired');
+assert.match(fs.readFileSync(path.join(UI, 'spl/presets/programs/programs.spl'), 'utf8'), /let presets = \[\]/);
+assert.equal(allEntries.length, 269);
+const declared = fs.readdirSync(path.join(UI, 'spl/instruments/families')).filter(f => f.endsWith('.spl')).map(f => f.slice(0, -4)).sort();
+assert.deepEqual(declared, ['analog', 'cubic', 'drums', 'fm', 'rack', 'sampler']);
+for (const id of declared) checkRef('families', 'family:' + id);
+assert.deepEqual([...forCounts.keys()].filter(k => k.startsWith('programs:')), []);
 
 const skSrc = fs.readFileSync(path.join(UI, 'sound-kinds.js'), 'utf8');
 /** @type {{ S88L10n: { t: (k: string) => string }, S88SoundKinds?: { VOICES?: readonly { id: string }[] }, window?: unknown, globalThis?: unknown }} */
@@ -201,7 +209,8 @@ const gmSrc = fs.readFileSync(path.join(UI, 'os/app/gm.js'), 'utf8');
 const hybBlock = gmSrc.match(/BUILT_HYBRIDS\s*=\s*\[([\s\S]*?)\];/);
 assert.ok(hybBlock && hybBlock[1], 'BUILT_HYBRIDS found in gm.js');
 const hybIds = [...hybBlock[1].matchAll(/id:\s*'([^']+)'/g)].map(m => m[1] || '');
-assert.equal(hybIds.length, 7, '7 surreal hybrids');
+assert.deepEqual(hybIds.sort(), ['bowed-fm-bell', 'magnetic-rain-plate', 'sub-organ-brass', 'supersaw-board', 'talking-acid']);
+assert.deepEqual([...forCounts.keys()].filter(k => k.startsWith('hybrid:')).sort(), hybIds.map(id => 'hybrid:' + id));
 for (const id of hybIds) checkRef('hybrid', 'hybrid:' + id);
 
 for (const id of ['acid', 'pulse', 'drum-and-bass', 'dub-cartridge', 'perform-desk', 'synth-drop-lab', 'tonnetz-lattice', 'harmony-lab', 'chords', 'melody']) {
@@ -556,20 +565,36 @@ console.log(`PASS 4: 60 search queries matched #1 (max ${maxMs.toFixed(2)} ms on
 
 // ======================================================================= 8. build/PICTURES.tsv COMPLETENESS CHECK
 {
-  const tsv = fs.readFileSync(path.join(ROOT, 'build/PICTURES.tsv'), 'utf8').trim().split('\n');
+  const { S, photographs } = await import('../tools/shelf_catalog.mjs');
+  /** @param {unknown} value @returns {value is {pictured(e: (typeof allEntries)[number]):boolean, thumb(e: (typeof allEntries)[number]):string}} */
+  const shelf = value => !!value && typeof value === 'object' && 'pictured' in value && 'thumb' in value;
+  assert.ok(shelf(S));
+  const shots = photographs();
+  const sheet = path.join(ROOT, 'build/PICTURES.tsv');
+  const source = fs.readFileSync(path.join(ROOT, 'tools/instrument-pictures.tsv'), 'utf8');
+  if (fs.existsSync(sheet)) assert.equal(fs.readFileSync(sheet, 'utf8'), source);
+  const tsv = source.trim().split('\n');
   const firstLine = tsv[0] || '';
   assert.deepEqual(firstLine.split('\t'), ['id', 'name', 'family', 'method', 'model'], 'PICTURES.tsv header');
   const rows = tsv.slice(1).map(l => l.split('\t'));
-  const nullEntries = allEntries.filter(e => e.picture === null);
-  assert.equal(rows.length, nullEntries.length, 'PICTURES.tsv must have exactly one row per picture:null entry');
-  const rowIds = new Set(rows.map(r => r[0] || ''));
-  for (const e of nullEntries) {
-    assert.ok(rowIds.has(e.id), `PICTURES.tsv missing null-picture entry ${e.id}`);
-  }
+  const planned = allEntries.filter(e => !e.picture || e.picture.startsWith('kit/shelf/inst-'));
+  assert.equal(rows.length, 176);
+  assert.deepEqual(rows.map(r => r[0]).sort(), planned.map(e => e.id).sort());
+  assert.equal([...shots.keys()].filter(k => k.startsWith('inst-')).length, 103);
   for (const row of rows) {
     const id = row[0] || '';
     const method = row[3] || '';
     const model = row[4] || '';
+    const e = Inst.get(id);
+    assert.ok(e);
+    const key = 'inst-' + id, file = 'kit/shelf/' + key + '.webp';
+    const exists = fs.existsSync(path.join(UI, file));
+    assert.equal(e.picture, exists ? file : null);
+    assert.equal(S.pictured(e), exists);
+    assert.equal(S.thumb(e), key);
+    if (method === 'none') assert.equal(shots.has(key), false);
+    else assert.ok(shots.get(key)?.startsWith('room/' + method + '/'), key);
+    if (method === 'model-panel') assert.ok(fs.existsSync(path.join(UI, 'art/instruments', shots.get(key).split('/')[2] + '.svg')));
     if (method === 'room-model') {
       for (const m of model.split(',')) {
         assert.ok(fs.existsSync(path.join(UI, 'table/things', m, 'thing.spl')), `PICTURES.tsv ${id} room model missing: ${m}`);

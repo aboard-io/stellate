@@ -1,6 +1,6 @@
 // STELLATE 88: THE INSTRUMENT CATALOG (build/PICK.md).
 // Gathers every factory patch, drum kit, drum machine, synth rack, wave cube, voice engine, General MIDI program,
-// drone preset, NEURON program, surreal hybrid, song studio, recording, playable Room instrument, and personal saved
+// drone preset, surreal hybrid, song studio, recording, playable Room instrument, and personal saved
 // sound into 13 musical families with taxonomic kinds, fast accent- and typo-tolerant search, and track identification.
 // Defines window.S88Instruments (and module.exports in Node). Nothing runs at load; call ready() first.
 /** @param {Window} root */
@@ -691,7 +691,7 @@ const META_ROWS = [
     'shout,yell,woo,yeah,growler,giant,chipmunk,kettle singer,vocal hit,character voice',
     null, null],
   ['synth-vowel-voice', 'voices', 'solo-voices', 'Synth vowel voice',
-    'Formant-filtered synthesizer vocals, morphing vowel cubes, FOF grain formants, and glass-choir plucks.',
+    'Formant-filtered synthesizer vocals, morphing vowel cubes, FOF grain formants, and sung vowels.',
     'vowel,formant,aah,ooh,cube vowel,fof grains,glass choir pluck,vocal synth',
     null, null],
   ['choir', 'voices', 'choirs', 'Choir',
@@ -733,8 +733,8 @@ const META_ROWS = [
     'lead,saw lead,square lead,pulse lead,sync lead,init,plain saw,basic wave,analog synth,mono lead',
     null, null],
   ['digital-and-character-lead', 'synths', 'leads-plucks', 'Digital and character leads',
-    'Wavefolded, chaotic, touch-matrix, GM character leads, and surreal talking-acid and neural-reed hybrids.',
-    'lead,digital lead,wavefold lead,chaos lead,calliope,chiff,charang,fifths lead,talking acid,neural reed synth',
+    'Wavefolded, chaotic, touch-matrix, GM character leads, and surreal talking-acid hybrids.',
+    'lead,digital lead,wavefold lead,chaos lead,calliope,chiff,charang,fifths lead,talking acid',
     null, null],
   ['synth-pluck', 'synths', 'leads-plucks', 'Synth plucks and stabs',
     'Snappy percussive synthesizer plucks, arpeggio pings, FM plucks, rave chord stabs, and gated hooks.',
@@ -886,9 +886,7 @@ const HYBRID_DEFS = [
   ['talking-acid', 'digital-and-character-lead', 'Talking acid', 'Resonant acid squelch shaped through singing vocal formants.'],
   ['bowed-fm-bell', 'synth-bells', 'Bowed FM bell', 'Bowed metallic harmonic bell driven by frequency modulation.'],
   ['sub-organ-brass', 'sub-organ-brass', 'Sub organ brass', 'Deep sub-octave organ pipes fused with bright brass overtones.'],
-  ['glass-choir-pluck', 'synth-vowel-voice', 'Neural glass choir pluck', 'Plucked glass string blooming into a resonant vocal choir formant.'],
   ['magnetic-rain-plate', 'struck-plates-and-tongues', 'Magnetic rain plate', 'Sustained magnetic bow exciting a shimmering steel rain plate.'],
-  ['neural-reed-synth', 'digital-and-character-lead', 'Neural reed synth', 'Expressive breath-driven reed model merged with synthesizer harmonics.'],
 ];
 
 // ======================================================================= INSTRUMENT-KIT ID ALIASES (4 exceptions out of 77)
@@ -1117,23 +1115,6 @@ const GM_TARGETS = [
   // 121..128 Sound Effects
   'human-and-contact-noises', 'human-and-contact-noises', 'water-and-weather', 'birds-and-creatures', 'industrial-and-telephone', 'engines-and-trains', 'human-and-contact-noises', 'orchestra-and-impact-hits',
 ];
-
-/** Route the 32 NEURON programs (library.json `programs`) to their exact instrument entry.
- * @type {Record<string, string>} */
-const PROGRAM_TARGET = {
-  'single-saw': 'analog-lead', 'four-choir-voices': 'choir', 'warm-nylon-strings': 'nylon-guitar',
-  'warm-brass': 'brass-section', 'reedy-tenor-sax': 'tenor-sax', 'neural-strings-to-choir': 'digital-and-shimmer-pad',
-  'ladder-sub': 'sub-bass', 'twin-saw-brass': 'synth-brass', 'octave-chorus-pad': 'analog-pad',
-  'squelch-bass': 'acid-bass', 'crystal-piano': 'fm-electric-piano', 'three-voice-fm-bell': 'synth-bells',
-  'gate-pluck': 'synth-pluck', 'hollow-phase': 'digital-and-shimmer-pad', 'ring-bells': 'synth-bells',
-  'wavefold-lead': 'digital-and-character-lead', 'shimmering-grains': 'spectral-and-grain-textures',
-  'twelve-bit-keys': 'synth-keys', 'pipe-organ': 'pipe-organ', 'organ-plenum': 'pipe-organ',
-  'tonewheel-drawbars': 'tonewheel-organ', 'bright-tine-keys': 'tine-piano', 'reed-keys': 'reed-piano',
-  'plucked-clav': 'clav', 'bowed-violin': 'violin', 'deep-bowed-cello': 'cello',
-  'breathy-flute': 'flute', 'motor-vibrato-bars': 'vibraphone',
-  'analog-sweep': 'wave-cube-analog', 'drawbar-sweep': 'wave-cube-organ',
-  'singing-vowel-sweep': 'wave-cube-vowels', 'grand-piano-sweep': 'grand-piano',
-};
 
 /** Route the 13 voice engines (S88SoundKinds.VOICES).
  * @type {Record<string, string>} */
@@ -1458,7 +1439,8 @@ async function loadJson(rel) {
  * @returns {InstrumentEntry} */
 function makeEntry(id, family, kind, name, aboutText, wordList, picture, from) {
   /** @type {InstrumentEntry} */
-  const e = { id, family, kind, name, about: aboutText, words: wordList, picture, sounds: [] };
+  const e = { id, family, kind, name, about: aboutText, words: wordList,
+    picture: root.S88InstrumentPhotos?.includes(id) ? 'kit/shelf/inst-' + id + '.webp' : picture, sounds: [] };
   if (from) e.from = from;
   return e;
 }
@@ -1590,12 +1572,17 @@ function buildBase(lib, racksDoc, sampleList) {
     if (target) target.sounds.push(makeSound(it.name, it.id, it.about || target.about));
   }
 
-  // 8. Gather all 32 NEURON programs
-  for (const it of libItems) {
-    if (it.kind !== 'programs') continue;
-    const slug = it.id.replace(/^programs:/, '');
-    const target = byId.get(PROGRAM_TARGET[slug] || 'analog-lead');
-    if (target) target.sounds.push(makeSound(it.name, it.id, it.about || target.about));
+  // The six SPL control layouts are starting sounds in existing musical groups.
+  for (const [id, home] of Object.entries({
+    rack: 'rack-eurorack', analog: 'analog-lead', cubic: 'wave-cube-analog',
+    fm: 'fm-electric-piano', sampler: 'sample-pianos', drums: 'electronic-kit',
+  })) {
+    const target = byId.get(home);
+    if (target) {
+      const label = t('family-lab-name-' + id);
+      target.sounds.push(makeSound(label, 'family:' + id, target.about));
+      target.words.push(id, label);
+    }
   }
 
   // 9. Gather all 128 GM programs + GM Drum Kit (program 128)
@@ -1639,7 +1626,7 @@ function buildBase(lib, racksDoc, sampleList) {
     if (target) target.sounds.push(makeSound(v.name, v.id, v.group + ' voice synthesis engine.'));
   }
 
-  // 12. Gather all 7 Surreal hybrids
+  // 12. Gather all five Surreal hybrids
   for (const [hid, targetId, label, aboutText] of HYBRID_DEFS) {
     const target = byId.get(targetId);
     if (target) target.sounds.push(makeSound(label, 'hybrid:' + hid, aboutText));
@@ -1701,7 +1688,6 @@ function soundRank(ref, entryId) {
   if (ref.startsWith('patches:')) return 2;
   if (ref.startsWith('kits:')) return 2;
   if (ref.startsWith('waves:')) return 2;
-  if (ref.startsWith('programs:')) return 3;
   if (ref.startsWith('voices:')) return 3;
   if (ref.startsWith('hybrid:')) return 3;
   if (ref.startsWith('drones:')) return 4;
@@ -1977,6 +1963,7 @@ function get(id) {
  * @param {string} text
  * @returns {InstrumentHit[]} */
 function find(text) {
+  if (text.trim() === '*') return all().map(entry => ({ entry }));
   if (!loaded) return [];
   syncUserAndIndex();
   const q = norm(text);
@@ -2108,7 +2095,7 @@ function find(text) {
 
   const hasFull = hits.some(h => h.allMatched);
   const filtered = hasFull ? hits.filter(h => h.allMatched) : hits;
-  filtered.sort((a, b) => b.score - a.score || a.entry.name.localeCompare(b.entry.name));
+  filtered.sort((a, b) => b.score - a.score || (a.entry.name < b.entry.name ? -1 : a.entry.name > b.entry.name ? 1 : 0));
 
   return filtered.map(h => (h.sound >= 0 && h.entry.sounds.length > 1 ? { entry: h.entry, sound: h.sound } : { entry: h.entry }));
 }
@@ -2150,8 +2137,15 @@ function of(track) {
   const trPresetName = presetObj && typeof presetObj.name === 'string' ? presetObj.name : '';
 
   // 1. Direct preset reference stored on the track (preserved across control edits!)
-  if (trPresetId) {
-    const direct = matchFor(trPresetId);
+  if (trPresetId && (!/^(kit|patch):/.test(presetObj?.for || '') || presetObj?.for === root.S88RackPresets.voiceOf(track))) {
+    if (trPresetId.startsWith('kit:')) {
+      const name = norm(trPresetId.slice(4));
+      for (const entry of activeEntries) {
+        const sound = entry.sounds.findIndex(s => s.for.startsWith('kits:') && norm(s.name) === name);
+        if (sound >= 0) return { entry, sound };
+      }
+    }
+    const direct = matchFor(trPresetId.replace(/^rack:/, 'racks:'));
     if (direct) return direct;
   }
 
@@ -2342,7 +2336,7 @@ function of(track) {
     }
   }
 
-  // Match patch.name against all patches, programs, hybrids, voices, and user saved patches
+  // Match patch.name against all patches, hybrids, voices, and user saved patches
   if (pName) {
     if (pName.startsWith('gm ') && root.S88GmTable && typeof root.S88GmTable.programOf === 'function') {
       const prog = root.S88GmTable.programOf(p);
@@ -2366,7 +2360,7 @@ function of(track) {
         if (!s) continue;
         const sn = norm(s.name);
         if (sn === pName || (pName.length >= 18 && sn.startsWith(pName))) {
-          if (s.for.startsWith('patches:') || s.for.startsWith('programs:') || s.for.startsWith('hybrid:') || s.for.startsWith('voices:') || s.for.startsWith('mine:')) {
+          if (s.for.startsWith('patches:') || s.for.startsWith('hybrid:') || s.for.startsWith('voices:') || s.for.startsWith('mine:')) {
             return { entry: e, sound: i };
           }
           if (!fallbackMatch) fallbackMatch = { entry: e, sound: i };

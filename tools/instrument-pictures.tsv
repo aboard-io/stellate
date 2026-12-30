@@ -1,0 +1,177 @@
+id	name	family	method	model
+upright-piano	Upright piano	keyboards	room-model	upright-piano
+prepared-piano	Prepared piano	keyboards	room-model	robot,the-drop
+electric-grand	Electric grand	keyboards	room-model	electric-grand
+tine-piano	Tine electric piano	keyboards	room-model	tine-piano
+reed-piano	Reed electric piano	keyboards	room-model	reed-piano
+fm-electric-piano	FM electric piano	keyboards	none	-
+harpsichord	Harpsichord	keyboards	room-model	harpsichord
+toy-piano	Toy piano	keyboards	none	-
+synth-keys	Synth keys	keyboards	none	-
+steel-guitar	Steel-string guitar	guitars	room-model	steel-guitar
+twelve-string-guitar	Twelve-string guitar	guitars	room-model	twelve-string
+resonator-guitar	Resonator guitar	guitars	none	-
+clean-electric-guitar	Clean electric guitar	guitars	room-model	electric-guitar
+muted-electric-guitar	Muted electric guitar	guitars	model-panel	muted-guitar
+driven-electric-guitar	Overdriven and distorted guitar	guitars	room-model	overdriven-guitar
+pedal-steel	Pedal steel guitar	guitars	none	-
+ukulele	Ukulele	guitars	room-model	ukulele
+banjo	Banjo	guitars	room-model	banjo
+mandolin	Mandolin	guitars	room-model	mandolin
+sitar	Sitar	guitars	room-model	sitar
+oud	Oud	guitars	room-model	oud
+shamisen	Shamisen	guitars	room-model	shamisen
+lute-and-theorbo	Lute, theorbo, and lyre	guitars	none	-
+pipa-and-biwa	Pipa and biwa	guitars	none	-
+bouzouki-and-saz	Bouzouki, saz, and tumbi	guitars	none	-
+charango-tres-cavaquinho	Charango, tres, and cavaquinho	guitars	none	-
+harp	Concert harp	guitars	room-model	harp,pedal-harp
+koto	Koto	guitars	room-model	koto
+dulcimer	Hammered dulcimer	guitars	room-model	dulcimer
+guzheng-and-guqin	Guzheng and guqin	guitars	none	-
+qanun	Qanun	guitars	none	-
+upright-bass	Upright bass	basses	room-model	upright-bass
+finger-bass	Fingered electric bass	basses	room-model	finger-bass
+picked-bass	Picked electric bass	basses	model-panel	picked-bass
+fretless-bass	Fretless bass	basses	room-model	fretless-bass
+slap-bass	Slap and popped bass	basses	model-panel	slap-bass,popped-bass
+sub-bass	Sub bass	basses	none	-
+analog-synth-bass	Analog synth bass	basses	none	-
+fm-and-digital-bass	FM and digital bass	basses	none	-
+reese-and-talking-bass	Reese and formant bass	basses	none	-
+acid-bass	Acid bass	basses	none	-
+violin	Violin	strings	room-model	violin
+viola	Viola	strings	room-model	viola
+double-bass	Double bass	strings	room-model	double-bass
+bass-viol	Bass viol	strings	room-model	bass-viol
+fiddle	Fiddle	strings	room-model	fiddle
+erhu	Erhu and jinghu	strings	room-model	erhu
+sarangi	Sarangi	strings	room-model	sarangi
+string-ensemble	String ensemble	strings	none	-
+chamber-strings	Chamber strings and sections	strings	none	-
+pizzicato-strings	Pizzicato strings	strings	none	-
+string-machine	String machine	strings	none	-
+flute	Concert flute	woodwinds	room-model	flute
+piccolo	Piccolo	woodwinds	room-model	piccolo
+recorder	Recorder	woodwinds	room-model	recorder
+pan-flute	Pan flute	woodwinds	room-model	pan-pipes
+shakuhachi	Shakuhachi	woodwinds	room-model	shakuhachi
+end-blown-flutes	Ney, kaval, and quena	woodwinds	none	-
+tin-whistle	Tin whistle and whistle	woodwinds	room-model	whistle
+ocarina	Ocarina	woodwinds	room-model	ocarina
+blown-bottle	Blown bottle	woodwinds	room-model	blown-bottle
+bass-clarinet	Bass clarinet	woodwinds	room-model	bass-clarinet
+oboe	Oboe	woodwinds	room-model	oboe
+english-horn	English horn	woodwinds	room-model	english-horn
+bassoon	Bassoon and contrabassoon	woodwinds	room-model	bassoon,contrabassoon
+shehnai	Shehnai	woodwinds	room-model	shehnai
+bagpipe	Bagpipes	woodwinds	room-model	bagpipe
+soprano-sax	Soprano saxophone	woodwinds	room-model	soprano-sax
+alto-sax	Alto saxophone	woodwinds	room-model	alto-sax,saxophone
+tenor-sax	Tenor saxophone	woodwinds	room-model	tenor-sax
+baritone-sax	Baritone saxophone	woodwinds	room-model	baritone-sax
+bagpipe-trumpet	Bagpipe trumpet	brass	room-model	bagpipe-trumpet
+brass-section	Brass section	brass	model-panel	brass-section
+synth-brass	Synth brass	brass	none	-
+sub-organ-brass	Sub organ brass	brass	none	-
+pipe-organ	Pipe organ	organs	room-model	pipe-organ
+harmonium	Harmonium and reed organ	organs	room-model	harmonium
+tonewheel-organ	Tonewheel organ	organs	room-model	tonewheel-organ
+combo-and-fm-organ	Combo and FM organ	organs	none	-
+accordion	Accordion	organs	room-model	accordion
+bandoneon	Bandoneon	organs	room-model	bandoneon
+harmonica	Harmonica	organs	room-model	harmonica
+melodica	Melodica	organs	none	-
+sho-and-khaen	Sho and khaen	organs	none	-
+vibraphone	Vibraphone	mallets	room-model	concert-vibraphone,vibraphone
+xylophone	Xylophone	mallets	room-model	xylophone
+glockenspiel	Glockenspiel	mallets	room-model	glockenspiel
+steel-pan	Steel pan	mallets	room-model	steel-pan
+gamelan-bars	Gamelan saron and kenong	mallets	room-model	saron
+woodblock-and-log-drum	Woodblock, log drum, and tubes	mallets	room-model	woodblock
+tubular-bells	Tubular bells and chimes	mallets	room-model	chimes,tubular-bells
+church-and-hand-bells	Church bells, crotales, and agogo	mallets	room-model	agogo,crotales
+synth-bells	FM and hybrid bells	mallets	none	-
+gong	Gong and gong ageng	mallets	room-model	gong,gong-ageng
+glass-harmonica	Glass harmonica and crystal	mallets	none	-
+struck-plates-and-tongues	Steel plates, discs, and tongues	mallets	room-model	paired-disc,plate,tongues
+celesta	Celesta	mallets	room-model	celesta
+kalimba	Kalimba	mallets	room-model	kalimba
+standard-drum-kit	Standard and studio drum kits	drums	model-panel	gm-kit
+room-drum-kit	Room drum kit	drums	none	-
+jazz-drum-kit	Jazz and brush drum kits	drums	none	-
+electronic-kit	Electronic drum kits	drums	none	-
+lofi-drum-kit	Twelve-bit and lo-fi kits	drums	none	-
+chip-drum-kit	Chip drum kits	drums	none	-
+toms-and-timpani	Toms and timpani	drums	room-model	floor-tom,melodic-tom
+hi-hats-and-cymbals	Hi-hats and cymbals	drums	room-model	closed-hat,crash,jazz-ride,open-hat
+tabla-and-indian-drums	Tabla, pakhawaj, mridangam, and dhol	drums	room-model	dhol,mridangam,tabla
+taiko-and-kendang	Taiko and kendang	drums	room-model	kendang,taiko
+latin-and-brazilian-drums	Surdo, timbales, conga, bongo, and cuica	drums	room-model	bongo,conga,surdo,timbales
+percussion-kits	World and orchestral percussion kits	drums	none	-
+claps-snaps-and-taps	Claps, snaps, and tap shoes	drums	none	-
+scrapers-and-shakers	Guiro, washboard, tambourine, and bells	drums	room-model	cowbell,tambourine
+spring-drum	Spring drum	drums	room-model	springdrum
+vocal-shouts-and-character	Vocal shouts and character voices	voices	room-model	giant,kettle
+synth-vowel-voice	Synth vowel voice	voices	none	-
+choir	Choir	voices	room-model	choristers
+vocal-ensembles	Vocal ensembles and crowds	voices	none	-
+synth-choir	Synth choir	voices	none	-
+gregorian-chant	Chant and schola	voices	none	-
+organum-and-drone-chant	Organum and drone chant	voices	none	-
+speech-synth	Speech synthesizer	voices	none	-
+vocoder-and-robot-choir	Vocoder and robot choir	voices	none	-
+analog-lead	Analog and classic leads	synths	none	-
+digital-and-character-lead	Digital and character leads	synths	none	-
+synth-pluck	Synth plucks and stabs	synths	none	-
+analog-pad	Warm and analog pads	synths	none	-
+digital-and-shimmer-pad	Digital, FM, and glass pads	synths	none	-
+chip-leads-and-chords	Chip leads, chords, and arps	synths	none	-
+chip-bass-and-noise	Chip bass and noise	synths	none	-
+synth-drones	Synth and wind-harp drones	textures	none	-
+cinematic-atmosphere	Cinematic atmospheres	textures	none	-
+spectral-and-grain-textures	Spectral and grain textures	textures	none	-
+birds-and-creatures	Birds, whales, and insects	textures	room-model	bird
+water-and-weather	Seashore, ice, and earth	textures	room-model	conch
+engines-and-trains	Engines, trains, and motors	textures	room-model	helicopter
+industrial-and-telephone	Presses, rails, and telephone	textures	room-model	telephone
+risers-and-zaps	Risers, sweeps, and zaps	textures	none	-
+orchestra-and-impact-hits	Orchestra hits and impacts	textures	room-model	blast-barrel,orchestra-box
+human-and-contact-noises	Applause, breath, and fret noise	textures	room-model	applause-hands,breath-mouth,fret-hand
+singing-pipes	Singing pipes	textures	room-model	pipes
+optical-glass	Optical glass instruments	textures	room-model	glasswheel,kaleidoscope,lens,mirror,pane,prism
+wave-cube-analog	Analog wave cube	synths	wave-cube-panel	waves:saw
+wave-cube-harmonics	Harmonics wave cube	synths	wave-cube-panel	waves:odd-harmonics
+wave-cube-bells	Bells wave cube	synths	wave-cube-panel	waves:bell-partials
+wave-cube-organ	Organ wave cube	synths	wave-cube-panel	waves:drawbars
+wave-cube-vowels	Vowels wave cube	synths	wave-cube-panel	waves:vowels
+wave-cube-fm	FM wave cube	synths	wave-cube-panel	waves:fm-bell
+wave-cube-digital	Digital wave cube	synths	wave-cube-panel	waves:digital-1
+wave-cube-noise	Noise wave cube	synths	wave-cube-panel	waves:noise-bands
+wave-cube-piano	Piano wave cube	synths	wave-cube-panel	waves:piano
+wave-cube-strings	Strings wave cube	synths	wave-cube-panel	waves:strings
+wave-cube-brass	Brass wave cube	synths	wave-cube-panel	waves:brass
+wave-cube-winds	Winds wave cube	synths	wave-cube-panel	waves:reed
+wave-cube-guitar	Guitar wave cube	synths	wave-cube-panel	waves:guitar
+wave-cube-bass	Bass wave cube	synths	wave-cube-panel	waves:bass
+wave-cube-recordings	Recordings wave cube	synths	wave-cube-panel	waves:plucked
+sample-pianos	Piano samples	samples	none	-
+sample-electric-keys	Electric piano and clav samples	samples	none	-
+sample-organs-reeds	Organ and accordion samples	samples	none	-
+sample-mallets-bells	Mallet, harp, and bell samples	samples	none	-
+sample-guitars	Guitar and plucked samples	samples	none	-
+sample-basses	Bass samples	samples	none	-
+sample-bowed-strings	Bowed string and orchestral samples	samples	none	-
+sample-woodwinds	Woodwind samples	samples	none	-
+sample-brass	Brass samples	samples	none	-
+sample-kicks	Kick drum samples	samples	none	-
+sample-snares	Snare and rim samples	samples	none	-
+sample-hats-cymbals	Hi-hat and cymbal samples	samples	none	-
+sample-toms	Tom and frame drum samples	samples	none	-
+sample-claps-aux	Clap, cowbell, and tambourine hits	samples	none	-
+sample-hand-drums	Hand drum samples	samples	none	-
+sample-metal-wood-perc	Metal, wood, and shaker samples	samples	none	-
+sample-vocals	Vocal samples	samples	none	-
+sample-synths	Synth samples	samples	none	-
+sample-field-nature	Nature and acoustic field samples	samples	none	-
+sample-fx-objects	Mechanical and object samples	samples	none	-

@@ -1,0 +1,281 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parse } from 'postcss';
+import { glass } from './gestures/glass.mjs';
+
+/** @typedef {{id:string, sound:number, mode:number, patterns:{notes:{n:number}[],len:number}[]}} Voice */
+/** @typedef {{tracks: Voice[]}} Song */
+/** @typedef {{id:string, t:number, sound?:number}} Choice */
+/** @typedef {{on:string, stop():void, hear(e:object):Promise<void>, watch(f:(id:string)=>void):()=>void}} Ear */
+/** @typedef {{S88InstrumentName:{connect(g:object):void, route(hash:string):boolean, button(t:number,name:string):HTMLElement|null},
+ * S88BrowseHear(g:object,how:object):Ear, Event:typeof Event, HTMLElement:typeof HTMLElement, document:Document}} PickerWindow */
+/** @param {unknown} win @returns {asserts win is PickerWindow} */
+function check(win) {
+  assert.ok(win && typeof win === 'object' && 'S88InstrumentName' in win && 'S88BrowseHear' in win);
+}
+
+function catalog() {
+  const families = ['Keyboards', 'Guitars and plucked strings', 'Basses', 'Bowed strings', 'Woodwinds', 'Brass',
+    'Free reeds and organs', 'Mallets and bells', 'Drums and percussion', 'Voices', 'Synthesizers', 'Textures and sound effects', 'Samples']
+    .map((name, f) => {
+      const family = 'group' + f, picture = f === 3 ? 'kit/shelf/preset-bow-cello.webp' : null;
+      const kinds = Array.from({ length: f === 3 ? 2 : 1 }, (_, k) => {
+        const kind = family + '-' + k;
+        const entries = Array.from({ length: f === 3 ? (k ? 3 : 4) : f < 3 ? 2 : 3 }, (_, i) => {
+          const label = f === 3 ? (k ? ['Viola', 'Violin', 'Fiddle'] : ['Cello', 'Bass viol', 'Tenor viol', 'Double bass'])[i] : null;
+          const title = label || name + ' ' + (i + 1);
+          return { id: kind + '-' + i, family, kind, name: title, about: name, words: [title], picture: i || k ? null : picture,
+            sounds: (i ? ['Soft'] : ['Soft', 'Bright']).map(sound => ({ name: sound, for: title, about: name })) };
+        });
+        return { id: kind, name: k ? 'High' : 'Low', entries };
+      });
+      return { id: family, name, color: 'teal', picture, kinds };
+    });
+  const entries = families.flatMap(f => f.kinds.flatMap(k => k.entries));
+  /** @param {string} id */
+  const get = id => entries.find(e => e.id === id) || null;
+  return { ready: async () => {}, families: () => families, all: () => entries, get,
+    /** @param {Voice} track */
+    of(track) { const entry = get(track.id); return entry && { entry, sound: track.sound }; },
+    /** @param {string} text */
+    find(text) {
+      if (text === 'Bríght celo') return entries.filter(e => e.name === 'Cello').map(entry => ({ entry, sound: 1 }));
+      return entries.filter(e => e.name.includes(text)).map(entry => ({ entry }));
+    }
+  };
+}
+const settle = () => new Promise(resolve => setImmediate(resolve));
+const css = parse(readFileSync('ui/instrument-picker.css', 'utf8'));
+/** @param {number} width */
+function columns(width) {
+  let count = 0;
+  css.walkDecls('--columns', rule => {
+    const parent = rule.parent?.parent;
+    if (parent && 'params' in parent) {
+      const m = /(min|max)-width: (\d+)px/.exec(String(parent.params));
+      if (!m || (m[1] === 'min' ? width < Number(m[2]) : width > Number(m[2]))) return;
+    }
+    count = Number(rule.value);
+  });
+  return count;
+}
+
+/** @param {number} innerWidth @param {boolean} [loaded] */
+function setup(innerWidth, loaded = true) {
+  const source = catalog();
+  assert.equal(source.all().length, 40);
+  const track = { id: 'group3-0-0', sound: 0, mode: 0, patterns: [{ notes: [{ n: 65 }], len: 16 }] };
+  const song = { tracks: [track] };
+  /** @type {Choice[]} */ const edits = [];
+  /** @type {Song[]} */ const heard = [];
+  /** @type {string[]} */ const files = [];
+  /** @type {Set<()=>void>} */ const statusTo = new Set();
+  let hash = '#song', backs = 0, quiet = 0, playing = false;
+  const history = { state: {},
+    /** @param {object} state @param {string} _ @param {string} url */
+    replaceState(state, _, url) { this.state = state; hash = url; },
+    /** @param {object} state @param {string} _ @param {string} url */
+    pushState(state, _, url) { this.replaceState(state, _, url); },
+    back() { backs++; hash = '#song'; this.state = {}; }
+  };
+  const { win, key, wait } = glass(['ui/kit/plain.js', 'ui/kit/synth-icons.js', 'ui/browse-hear.js',
+    'ui/instrument-name.js', ...(loaded ? ['ui/instrument-picker.js'] : [])], {
+    innerWidth, URLSearchParams, history, S88: { song, statusTo, heardSteps: () => 0 },
+    S88Instruments: loaded ? source : undefined,
+    S88Rooms: { need: async (/** @type {string[]} */ ...names) => { files.push(...names); } },
+    S88L10n: { t: (/** @type {string} */ id) => id },
+    S88C: { when: (/** @type {string} */ _, /** @type {Choice} */ a) => a.id !== 'group3-0-3', whyNot: () => 'Unavailable',
+      ctx: () => ({}), get: () => ({ run: (/** @type {{s:Song}} */ ctx, /** @type {Choice} */ a) => {
+        assert.notEqual(ctx.s, song); return [a];
+      } }),
+      exec(/** @type {string} */ id, /** @type {Choice} */ a) {
+        assert.equal(id, 'track.instrument'); edits.push(a); Object.assign(track, { id: a.id, sound: a.sound }); return true;
+      } },
+    S88Ops: { clone: structuredClone, applyAll(/** @type {Song} */ s, /** @type {Choice[]} */ ops) {
+      return { tracks: [{ ...s.tracks[0], ...ops[0] }] };
+    } },
+    S88Library: { ready: async () => {}, phrase: (/** @type {{phrase:string, home:number}} */ item) => {
+      assert.equal(item.phrase, 'line');
+      return { notes: [[0, item.home, 6, 96], [8, item.home + 4, 4, 80]] };
+    } },
+    S88Audition: { sample(/** @type {()=>Choice[]} */ ops, /** @type {{notes:number[][]}} */ phrase) {
+      const notes = phrase.notes.map(([, n]) => ({ n }));
+      return { tracks: [{ ...track, ...ops()[0], patterns: [{ len: 32, notes }] }] };
+    }, library: {
+      play(/** @type {string} */ _, /** @type {Song} */ s) { heard.push(s); return true; },
+      stop() { quiet++; }
+    } }
+  });
+  check(win);
+  const api = win.S88InstrumentName, doc = win.document;
+  const page = { U: { t: 0, k: 0 }, patAt: () => 0, playing: () => playing, paint() {}, heardNow() {}, say: assert.fail };
+  const ear = win.S88BrowseHear(page, {});
+  api.connect({ ...page, browse: { get on() { return ear.on; }, stop: ear.stop, audition: ear.hear, watchHearing: ear.watch } });
+  const button = api.button(0, 'Cello');
+  if (button) doc.body.append(button);
+  /** @param {string} selector */
+  const get = selector => { const el = doc.querySelector(selector); assert.ok(el instanceof win.HTMLElement, selector); return el; };
+  return { doc, api, button, edits, files, ear, track, heard, get, wait, quiet: () => quiet, hash: () => hash, backs: () => backs,
+    press: (/** @type {string} */ k) => key(k, {}),
+    start() { playing = true; for (const f of statusTo) f(); },
+    find(/** @type {string} */ q) {
+      const field = doc.querySelector('input');
+      assert.ok(field); field.focus(); field.value = q; field.dispatchEvent(new win.Event('input'));
+    } };
+}
+
+test('without the catalog the panel keeps its plain title', () => {
+  const p = setup(320, false);
+  assert.equal(p.button, null);
+  assert.equal(p.api.route('instruments@family=group3'), false);
+  assert.deepEqual(p.files, []);
+});
+
+test('an empty track borrows a library phrase and a sound match chooses that sound', async () => {
+  const p = setup(320);
+  p.track.patterns[0]?.notes.splice(0);
+  assert.ok(p.button);
+  p.button.click();
+  await settle();
+  p.find('Bríght celo');
+  p.get('.ip-play').click();
+  await settle();
+  assert.equal(p.heard[0]?.tracks[0]?.sound, 1);
+  assert.deepEqual(p.heard[0]?.tracks[0]?.patterns[0]?.notes.map(note => note.n), [60, 64]);
+  assert.equal(p.track.patterns[0]?.notes.length, 0);
+  assert.equal(p.track.sound, 0);
+  p.get('input').focus();
+  p.press('Enter');
+  await settle();
+  assert.equal(p.track.sound, 1);
+  assert.equal(p.edits.length, 1);
+  assert.equal(p.ear.on, '');
+  const next = p.api.button(0, 'Cello');
+  assert.ok(next);
+  p.button.replaceWith(next);
+  p.get('.ip-top button').click();
+  assert.ok(p.doc.activeElement === next);
+  assert.equal(p.backs(), 1);
+});
+
+test('the Room name on a linked Adjust plate is also a keyboard button', () => {
+  const { win } = glass(['ui/room/hud/panel.js', 'ui/room/hud/focus.js'], {
+    S88L10n: { t: String }, S88Instruments: catalog()
+  });
+  assert.ok('S88HudPanel' in win && 'S88HudFocus' in win);
+  const panel = win.S88HudPanel, focus = win.S88HudFocus;
+  assert.ok(panel && typeof panel === 'object' && 'specFor' in panel && typeof panel.specFor === 'function'
+    && 'layout' in panel && typeof panel.layout === 'function');
+  assert.ok(focus && typeof focus === 'object' && 'order' in focus && typeof focus.order === 'function');
+  for (const linked of [true, false]) {
+    const spec = panel.specFor({ id: 'cello', title: 'Cello', dials: [] }, { slot: 4 }, null,
+      { A: { standBy: () => linked ? [0] : [] } });
+    const layout = panel.layout(spec, { w: 320, h: 640 });
+    /** @type {{id:string, label:string, role:string, rect:{w:number,h:number}}[]} */
+    const items = focus.order({ plates: [{ slot: 4, spec, layout, frame: { x: 0, y: 0 } }] });
+    const name = items.find(item => item.id === 'plate:4:head:instrument');
+    assert.equal(Boolean(name), linked);
+    if (linked) {
+      assert.ok(name);
+      assert.equal(name.label, 'instruments-button');
+      assert.equal(name.role, 'button');
+      assert.ok(name.rect.w >= 44 && name.rect.h >= 44);
+    }
+  }
+});
+
+test('the name stays outside the hidden heading of a phone model panel, including MIDI routing', () => {
+  const tracks = [{ name: 'Notes' }, { name: 'Cello', mode: 0, patch: { instrument: { id: 'cello', controls: {} } } }];
+  const { win, root, el } = glass(['ui/kit/plain.js', 'ui/kit/instrument-specs.js', 'ui/kit/model-lab.js',
+    'ui/daw-devices.js', 'ui/instrument-name.js'], {
+    innerWidth: 320, S88: { song: { tracks }, whos: () => [{ id: 0 }, { id: 1 }] }, S88Instruments: catalog(),
+    S88Doc: {}, S88App: {}, S88DawTracks: {}, S88DawMixing: () => ({}), S88MusicLabels: { noteName: String },
+    S88L10n: { t: String, number: String, fromKey: String },
+    S88Controls: { ICONS: {}, HUES: {}, control: () => el('div') }
+  });
+  assert.ok('S88DawDevices' in win && typeof win.S88DawDevices === 'function');
+  const devices = win.S88DawDevices({ U: { t: 0 }, TR: { midiInto: () => 1, midiTo: () => el('button') } });
+  devices.draw(root);
+  const button = root.querySelector('.ml-identity > button.instrument-name');
+  assert.ok(button);
+  assert.equal(button.dataset.k, 'instrument.pick.1');
+  assert.equal(button.getAttribute('aria-haspopup'), 'dialog');
+  assert.ok(button.textContent);
+});
+
+for (const width of [320, 390, 820, 1360]) test('choosing and hearing at ' + width, async () => {
+  const p = setup(width), { button, doc, press, get } = p;
+  assert.ok(button);
+  assert.deepEqual(p.files, []);
+  button.click();
+  await settle();
+  assert.deepEqual(p.files, ['instrument-picker.css', 'instrument-picker.js']);
+  assert.ok(doc.activeElement === get(width <= 820 ? '.ip-top button' : 'input'));
+  assert.equal(get('[data-entry=group3-0-0]').getAttribute('aria-pressed'), 'true');
+  assert.equal(doc.querySelectorAll('.ip-grid').length, 2);
+  assert.equal(get('.ip-art img').getAttribute('src'), null);
+  assert.ok(get('.ip-art img').hasAttribute('data-src'));
+  assert.equal(doc.querySelectorAll('.ip-art > span').length, 7);
+  const n = columns(width);
+  assert.equal(n, width <= 820 ? 2 : 6);
+  const w = (width - (width <= 820 ? 24 : 96) - (n - 1) * (width <= 820 ? 12 : 18)) / n;
+  assert.ok(w > 96);
+  for (const [i, el] of Array.from(doc.querySelectorAll('.ip-tile')).entries()) {
+    Object.assign(el, { box: { top: (i < 4 ? Math.floor(i / n) : 3) * 180, left: (i < 4 ? i : i - 4) % n * w, width: w, height: 160 } });
+  }
+  get('button[data-entry]').focus();
+  press('ArrowDown');
+  assert.equal(doc.activeElement?.getAttribute('data-entry'), n === 2 ? 'group3-0-2' : 'group3-1-0');
+  press('ArrowUp'); press('ArrowRight'); press(' ');
+  await settle();
+  assert.equal(p.heard[0]?.tracks[0]?.id, 'group3-0-1');
+  assert.equal(p.heard[0]?.tracks[0]?.patterns[0]?.notes[0]?.n, 65);
+  assert.equal(p.edits.length, 0);
+  const stopped = p.quiet();
+  p.press('ArrowLeft'); p.press(' ');
+  await settle();
+  assert.ok(p.quiet() > stopped);
+  p.start();
+  assert.equal(p.ear.on, '');
+  press('ArrowRight'); press('Enter'); await settle();
+  assert.equal(p.edits.length, 1);
+  assert.equal(p.hash().includes('id=group3-0-1'), true);
+  assert.equal(get('dialog').isConnected, true);
+  get('button.ip-back').click(); await settle();
+  assert.equal(p.track.id, 'group3-0-0');
+  get('button[data-sound="1"]').click(); await settle();
+  assert.equal(p.track.sound, 1);
+  assert.equal(p.edits.length, 3);
+  get('button[data-entry=group3-0-3]').click();
+  assert.equal(get('.ip-status').textContent, 'Unavailable');
+  get('button.ip-up').click();
+  assert.equal(doc.querySelectorAll('[data-family]').length, 13);
+  get('button[data-family=group3]').click();
+  assert.equal(doc.querySelectorAll('[data-entry]').length, 7);
+  p.find('Bríght celo');
+  assert.equal(doc.querySelectorAll('[data-entry]').length, 1);
+  p.find('Celloo');
+  assert.equal(doc.querySelectorAll('[data-entry]').length, 3);
+  assert.equal(get('[data-entry]').textContent, 'Cello');
+  press('Escape');
+  assert.ok(doc.activeElement === button);
+  assert.equal(p.backs(), 1);
+  assert.ok(!doc.querySelector('dialog'));
+  p.api.route('instruments@family=group3&id=group3-1-1');
+  await settle();
+  assert.equal(get('.in-hand').getAttribute('data-entry'), 'group3-1-1');
+  assert.equal(p.edits.length, 3);
+  get('button.ip-play').click();
+  assert.ok(p.ear.on);
+  assert.ok(p.api.route('song'));
+  await settle();
+  assert.equal(p.ear.on, '');
+  assert.ok(!doc.querySelector('dialog'));
+  assert.equal(p.heard.length, 2, 'closing cancels work still in flight');
+});
+
+test('real catalog through Devices, audition, live MIDI scheduling and Undo in all 13 families', async () => {
+  const { live } = await import('./instrument-picker-live.mjs');
+  await live();
+});

@@ -88,8 +88,10 @@ interface S88VoiceEngineDef {
   op: { engine: number; voiceType: number; style: number; choir: number };
 }
 
+declare var S88InstrumentPhotos: string[];
 declare var S88Instruments: S88InstrumentsApi;
 
 interface Window {
+  S88InstrumentPhotos: string[];
   S88Instruments: S88InstrumentsApi;
 }

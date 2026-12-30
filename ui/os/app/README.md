@@ -111,6 +111,8 @@ What they all share is the core's (`core/commands.js`): `A.tr()` and `A.patch()`
 | `console.js`, `console-compose.js`, `console-inspect.js`, `console-macros.js`, `console-teach.js` | The console and its lessons |
 | `vid.js`, `film.js`, `video.js`, `blocks.js`, `paint*.js`, `raster.js`, `dve.js`, `motion*.js`, `solid-*.js`, `art.js`, `render.js`, `karaoke.js` | Pictures |
 | `gm.js`, `archive.js` | Cards of samples |
+| `../../kit/instrument-specs.js` | SPL declarations and control projection for models and six families (`S88InstrumentKit`, `S88InstrumentSpecs`, `S88InstrumentFamilies`, `S88DrumZones`) |
+| `../../instrument-photos.js` | `S88InstrumentPhotos` lists available shelf portraits. |
 | `../../instrument-tree.js`, `track-instrument.js` | Unified instrument catalog (`S88Instruments`) and `track.instrument` command |
 | `../../synthbook/*.js`, `synth-book.js` | The Synth Book (docs/SYNTH-BOOK.md): `S88SynthbookForm` checks a record, `S88SynthbookPlay` makes its sounds, `S88SynthbookDesk` holds the one that is open |
 

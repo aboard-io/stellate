@@ -41,7 +41,7 @@ const FALLBACK_VOICES = {
  * @returns {S88InstrumentsApi | null} */
 function catalog() {
   const later = window.S88Later;
-  if (later && typeof later.waits === 'function' && later.waits('instrument-tree.js')) return null;
+  if (later && !later.ran('instrument-tree.js')) return null;
   return window.S88Instruments || null;
 }
 
@@ -194,7 +194,39 @@ async function buildOps(song, t, sound) {
   /** @type {Op[]} */
   let ops = [];
 
-  if (kind === 'patches') {
+  if (kind === 'family') {
+    const family = Object.values(window.S88InstrumentFamilies).find(f => f.spec.id === body);
+    if (!family) return null;
+    const K = window.S88InstrumentKit;
+    const { ops: layers, lfo, ...settings } = K.projectFamilyControls(K.createInstrument(family.spec), family.bindings);
+    // Start from working voices. Apply the declared defaults without replacing the
+    // oscillator's other settings, the FM algorithm, or the kit's pad assignments.
+    if (body === 'rack') {
+      const rack = await buildOps(song, t, { ...sound, for: 'racks:eurorack' });
+      if (!rack) return null;
+      ops = rack.concat(O.set(['tracks', t, 'patch', 'rack'], settings.rack));
+    } else {
+      /** @param {Patch} p */
+      const project = p => {
+        const op = p.ops?.[0], layer = layers?.[0];
+        if (op && layer) Object.assign(op, layer, { env: { ...op.env, ...layer.env } });
+        if (p.lfo[0] && lfo?.[0]) Object.assign(p.lfo[0], lfo[0]);
+        return Object.assign(p, settings);
+      };
+      if (body === 'drums') {
+        await window.S88L.presetsReady('kits');
+        const kit = window.S88L.loadPresets('kits')?.find(k => normName(k.name) === 'boom kit')?.kit;
+        if (!kit) return null;
+        ops = H.soundOps(song, t, { kit: kit.map(p => project(M.patch(O.clone(p)))) });
+      } else {
+        const patch = plainPatch(sound.name, body === 'cubic' ? { type: 'TABLE', table: 'SAW' }
+          : body === 'fm' ? { type: 'FM6' } : body === 'sampler' ? { type: 'SAMPLE', sample: 'GRAND PIANO' }
+          : { type: 'OSC', wave: 1 });
+        patch.filter = 1;
+        ops = H.soundOps(song, t, { patch: project(patch) });
+      }
+    }
+  } else if (kind === 'patches') {
     await window.S88L.presetsReady('patches');
     const list = window.S88L.loadPresets('patches') || [];
     const found = list.find(p => p && normName(p.name) === normName(sound.name))
@@ -251,26 +283,6 @@ async function buildOps(song, t, sound) {
     ops = H.soundOps(song, t, {
       host: { id: 'drone', v: def.v || 2, name: sound.name.slice(0, 24), notes: def.notes || 'KEYS', state },
     });
-  } else if (kind === 'programs') {
-    const bridge = Reflect.get(window, 'S88SplBridge');
-    if (bridge && typeof bridge === 'object' && typeof Reflect.get(bridge, 'ready') === 'function' && typeof Reflect.get(bridge, 'programPatch') === 'function') {
-      const readyFn = Reflect.get(bridge, 'ready');
-      const patchFn = Reflect.get(bridge, 'programPatch');
-      await readyFn.call(bridge);
-      const meta = Reflect.get(bridge, 'meta');
-      const presets = (meta && typeof meta === 'object' && Array.isArray(Reflect.get(meta, 'n9SoundPresets'))) ? Reflect.get(meta, 'n9SoundPresets') : [];
-      const pr = presets.find((/** @type {{ name?: string } | null | undefined} */ p) => p && normName(p.name || '') === normName(sound.name));
-      if (pr) {
-        const built = await patchFn.call(bridge, pr, null);
-        if (built && typeof built === 'object' && 'patch' in built && built.patch) {
-          ops = H.soundOps(song, t, built);
-        }
-      }
-    }
-    if (!ops.length) {
-      const pa = plainPatch(sound.name, { type: 'OSC', wave: 1, level: 100, env: { a: 8, d: 500, s: 80, r: 300 } });
-      ops = H.soundOps(song, t, { patch: pa });
-    }
   } else if (kind === 'voices') {
     const sk = Reflect.get(window, 'S88SoundKinds');
     const voices = (sk && typeof sk === 'object' && Array.isArray(Reflect.get(sk, 'VOICES'))) ? Reflect.get(sk, 'VOICES') : [];
@@ -308,7 +320,7 @@ async function buildOps(song, t, sound) {
   } else if (kind === 'room') {
     const things = Array.isArray(window.S88TableThings) ? window.S88TableThings : [];
     const th = things.find(x => x && x.id === body);
-    /** @type {Patch | null} */
+    /** @type {Patch | GmPatchShape | null} */
     let pa = null;
     const cleanTitle = sound.name.replace(/ \(Room\)$/, '');
     if (th && Array.isArray(th.gm) && typeof th.gm[0] === 'number') {
@@ -369,10 +381,22 @@ async function buildOps(song, t, sound) {
   // Strictly preserve notes, effects, mixer, and sends on track `t`
   ops = stripPreserved(ops, t);
 
+  // Track names belong to the musician. Remember the exact variant separately,
+  // including kits whose pads do not carry the kit name.
+  const preview = O.applyAll(song, ops);
+  const next = preview.tracks[t];
+  if (!next) return null;
+  const presets = window.S88RackPresets;
+  const owner = H.at(preview, t);
+  const id = kind === 'racks' ? 'rack:' + body : kind === 'kits' && owner ? 'kit:' + sound.name : ref;
+  const group = kind === 'racks' ? presets.keyOf(body) : body === 'rack' ? 'eurorack' : '';
+  const mark = presets.mark(preview, t, group, id, sound.name) || {
+    for: presets.voiceOf(next), of: '', id, name: sound.name.slice(0, 40), sum: '',
+  };
+  ops.push(O.set(['tracks', t, 'preset'], mark));
+
   // Filter automation lanes for track `t`, keeping every lane whose target still exists after the switch
   if (Array.isArray(song.automation) && song.automation.length) {
-    const preview = O.clone(song);
-    for (const op of ops) O.apply(preview, op);
     const kept = song.automation.filter(lane => laneStillValid(preview, t, lane));
     if (kept.length !== song.automation.length) {
       ops.push(O.set(['automation'], kept));
@@ -405,7 +429,7 @@ function whyNot(c, a) {
     }
   }
   const sound = entry.sounds[a.sound != null ? (Number(a.sound) | 0) : 0];
-  if (sound && sound.for.startsWith('racks:')) {
+  if (sound && (sound.for.startsWith('racks:') || sound.for === 'family:rack')) {
     const on = H.at(c.s, t);
     const micro = Array.isArray(c.s.micro) ? c.s.micro : [];
     if ((!on || on.kind !== 'rack') && micro.length >= 64) {
@@ -453,12 +477,14 @@ C.defs('sound', [
         Host.say(msg('cmd-track-instrument-why-bad-sound'));
         return false;
       }
+      const current = cat.of(tr);
+      if (current?.entry.id === entry.id && current.sound === sIdx) return [];
       const ops = await buildOps(c.s, t, sound);
       if (!ops || !ops.length) {
         Host.say(msg('cmd-track-instrument-why-failed'));
         return false;
       }
-      Host.say((tr.name || ('Track ' + (t + 1))) + ': ' + entry.name);
+      if (c.s === M.song) Host.say((tr.name || ('Track ' + (t + 1))) + ': ' + entry.name);
       return ops;
     },
   },

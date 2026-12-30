@@ -1811,6 +1811,7 @@ interface TapeRoomState {
 }
 
 interface TapeRoomInstance {
+  portrait(rows: RoomDrawRow[]): HTMLCanvasElement;
   gl: WebGL2RenderingContext;
   state: TapeRoomState;
   mesh(data: RoomMeshData): RoomMeshHandle;
@@ -2187,6 +2188,7 @@ interface TapeRoomInternalState {
   movedIn: number;
   hidden: Set<string>;
   studio?: {
+    clear: [number, number, number];
     room(): { w: number; h: number; d: number; floor?: number; wall?: number };
     sun(d: number, yaw: number): { sun: number[]; lvp: Float32Array };
     level: number;

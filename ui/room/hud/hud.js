@@ -1009,7 +1009,7 @@ function make(rawOpts) {
    *   | { kind: 'roomSlide'; item: HudTrayPlacedControl; trayX: number; pointerId: number; merge: string }
    *   | { kind: 'mixSlide'; strip: HudTrayPlacedStrip; trayX: number; pointerId: number; merge: string }
    *   | { kind: 'traySwipe'; pointerId: number; startX: number; startY: number; lastX: number; lastT: number; vx: number; moved: boolean; trayW: number; cell: HudTrayCell | null }
-   *   | { kind: 'plate'; slot: number; pointerId: number; startX: number; startY: number; ox: number; oy: number; lastX: number; lastY: number; lastT: number; vx: number; vy: number }
+   *   | { kind: 'plate'; moved: boolean; slot: number; pointerId: number; startX: number; startY: number; ox: number; oy: number; lastX: number; lastY: number; lastT: number; vx: number; vy: number }
    *   | { kind: 'lever'; slot: number; item: HudPanelPlacedControl; frame: HudRect; pointerId: number; merge: string; lastStop: number; moved: boolean; startX: number; gesture: number[] | null; t0: number }
    *   | { kind: 'slide'; slot: number; item: HudPanelPlacedControl; frame: HudRect; pointerId: number; merge: string; gesture: number[] | null; t0: number }
    *   | { kind: 'ring'; pointerId: number; originX: number; originY: number; activeTok: HudRingToken | null; direct: boolean }
@@ -2080,6 +2080,14 @@ function make(rawOpts) {
    */
   function runPlateHead(plate, btnId) {
     const s = table(), thing = s && T.at(s, plate.slot);
+    if (btnId === 'instrument' && thing) {
+      const t = A?.standBy?.(plate.slot)?.[0];
+      if (t != null) {
+        const name = document.querySelector('[data-rh-id="plate:' + plate.slot + ':head:instrument"]');
+        void (root.parent || root).S88InstrumentName?.open(t, name instanceof HTMLElement ? name : null);
+      }
+      return;
+    }
     if (btnId === 'close') { closePlate(plate.slot); return; }
     if (btnId === 'mend' && thing) { sound?.play('detent', 0, 0.85); run('room.mend', { slot: thing.slot }); return; }
     if (btnId === 'preset' && thing) {
@@ -2404,7 +2412,7 @@ function make(rawOpts) {
       }
       if (h.kind === 'drag') {
         ui.drag = {
-          kind: 'plate', slot: p.slot, pointerId: ev.pointerId,
+          kind: 'plate', moved: false, slot: p.slot, pointerId: ev.pointerId,
           startX: xy[0], startY: xy[1], ox: p.state.x, oy: p.state.y,
           lastX: xy[0], lastY: xy[1], lastT: performance.now(), vx: 0, vy: 0,
         };
@@ -2619,6 +2627,8 @@ function make(rawOpts) {
         return true;
       }
       if (ui.drag.kind === 'plate') {
+        if (!ui.drag.moved && Math.hypot(xy[0] - ui.drag.startX, xy[1] - ui.drag.startY) < 6) return true;
+        ui.drag.moved = true;
         const slot = ui.drag.slot;
         const plate = ui.plates.find(p => p.slot === slot);
         if (!plate) return true;
@@ -2705,6 +2715,8 @@ function make(rawOpts) {
       return true;
     }
     if (d.kind === 'plate') {
+      const plate = ui.plates.find(p => p.slot === d.slot);
+      if (!d.moved && plate && ev.type !== 'pointercancel') runPlateHead(plate, 'instrument');
       const speed = Math.hypot(d.vx, d.vy);
       const flickDown = isPhone() && d.vy > 480;
       const flickAway = !isPhone() && speed > 950;
@@ -3056,7 +3068,7 @@ function make(rawOpts) {
       const tiltY = B.py;
       const plateM = frameMatrix(B, cx, cy, 0.5, tiltX, tiltY);
       const sig = [
-        p.spec.title, p.layout.page, p.layout.h, activeDragItemId, ui.focusId,
+        p.spec.title, p.spec.chooseInstrument, p.layout.page, p.layout.h, activeDragItemId, ui.focusId,
         ...p.layout.items.map(it => it.id + ':' + it.shown + ':' + Math.round(it.value ?? 0)),
       ].join('|');
       const pic = labels.draw('plate:' + p.slot, sig, p.layout.w, p.layout.h, (ctx, w, h, pal) => {

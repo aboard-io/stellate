@@ -1540,7 +1540,7 @@
       },
       "changes": "the sound of track `t` (its patch, kit, host, or rack) and drops automation lanes on that track whose target no longer exists",
       "needs": "an existing track `t`, the instrument catalog loaded, and a valid instrument `id` (and `sound` index if given)",
-      "example": "track.instrument track=2 id=\"cello\"\ntrack.instrument track=0 id=\"boom-machine\" sound=0",
+      "example": "track.instrument track=2 id=\"cello\" sound=0\ntrack.instrument track=0 id=\"boom-machine\"",
       "see": [
         "sound.put",
         "preset.load"

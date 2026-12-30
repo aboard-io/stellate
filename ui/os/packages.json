@@ -471,7 +471,8 @@
     "S88Solid",
     "S88SolidLib",
     "S88Notation",
-    "S88Instruments"
+    "S88InstrumentKit", "S88InstrumentFamilies", "S88InstrumentSpecs", "S88DrumZones",
+    "S88InstrumentPhotos", "S88Instruments"
    ],
    "uses": [
     "engine",
@@ -645,6 +646,8 @@
     "modular.js",
     "rack-presets.js",
     "gm.js",
+    "../../kit/instrument-specs.js",
+    "../../instrument-photos.js",
     "../../instrument-tree.js",
     "track-instrument.js",
     "archive.js",
