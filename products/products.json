@@ -69,8 +69,8 @@
    "kind": "shared",
    "name": "Commands",
    "does": "Everything a script or a page can do to a song, by name, run with no screen",
-   "uses": ["song", "engine", "presets", "design", "spl", "composer"],
-   "files": ["ui/consoles.js", "tools/console_lab.mjs", "tools/heard_lab.mjs", "docs/CONSOLES.md", "ui/instrument-tree.js", "tests/instrument-tree.test.mjs", "ui/os/app/**", "ui/os/host/**", "ui/os/video/**", "ui/os/*", "tools/compose/**", "ui/kernel.js", "ui/script.html", "ui/faults.*", "ui/later.js", "ui/later-index.js", "ui/takes.js", "ui/audition.js", "ui/glitches.js", "ui/feedback-keep.js", "ui/feedback-notes.js", "ui/song-automation.js", "ui/scripts-kept.js", "ui/room-parts.js", "ui/types/**", "docs/machine/**", "tools/os_*", "tools/graph_*", "tests/graph.test.mjs", "tests/macros.test.mjs", "tests/controls-*.test.mjs", "tools/tree_words.mjs", "tests/gpu-audio.test.mjs", "tests/pix-shader.test.mjs", "docs/GRAPH.md", "tests/commands/**", "tests/headless.js", "tests/command-walk.js", "tests/safe-walk.test.mjs", "tests/budget-zones*", "tests/archive_card*", "ui/spl/tests/commands.test.spl"]
+   "uses": ["song", "engine", "presets", "design"],
+   "files": ["ui/consoles.js", "tools/console_lab.mjs", "tools/heard_lab.mjs", "docs/CONSOLES.md", "ui/instrument-tree.js", "tests/instrument-tree.test.mjs", "tests/sound-load-callers.test.mjs", "ui/os/app/**", "ui/os/host/**", "ui/os/video/**", "ui/os/*", "tools/compose/**", "ui/kernel.js", "ui/script.html", "ui/faults.*", "ui/later.js", "ui/later-index.js", "ui/takes.js", "ui/audition.js", "ui/glitches.js", "ui/feedback-keep.js", "ui/feedback-notes.js", "ui/song-automation.js", "ui/scripts-kept.js", "ui/room-parts.js", "ui/types/**", "docs/machine/**", "tools/os_*", "tools/graph_*", "tests/graph.test.mjs", "tests/macros.test.mjs", "tests/controls-*.test.mjs", "tools/tree_words.mjs", "tests/gpu-audio.test.mjs", "tests/pix-shader.test.mjs", "docs/GRAPH.md", "tests/commands/**", "tests/headless.js", "tests/command-walk.js", "tests/safe-walk.test.mjs", "tests/budget-zones*", "tests/archive_card*", "ui/spl/tests/commands.test.spl"]
   },
   "studio": {
    "kind": "product",
@@ -124,28 +124,28 @@
    "kind": "shared",
    "name": "Design system",
    "does": "The parts every screen is made of: controls, colours, type, icons, windows",
-   "uses": ["song", "commands"],
+   "uses": [],
    "files": ["tools/shelf_subject.mjs", "ui/lib/**", "tests/lib-modules*", "tests/keybed*", "ui/kit/**", "ui/kits/**", "ui/rooms.js", "ui/hw-controls*", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tests/drag-lock*", "tests/icons*", "tools/*icon*", "tools/check_copy.js", "ui/spl/tests/effects.test.spl", "ui/music-labels.js", "ui/instrument-name.js", "ui/instrument-picker.*", "tests/instrument-picker*.mjs", "ui/instrument-photos.js"]
   },
   "presets": {
    "kind": "shared",
    "name": "Presets and sounds",
    "does": "One library of sounds, kits, songs and scores, by name",
-   "uses": ["spl", "commands", "design", "engine"],
+   "uses": [],
    "files": ["ui/presets/**", "ui/drawers*", "ui/drawers/**", "ui/sticky-data.js", "tools/drawers.mjs", "tests/drawers*", "ui/spl/**", "ui/recordings/**", "ui/songs/**", "ui/cards/**", "ui/samples*", "ui/tables*", "docs/PRESET*", "tools/preset*", "tools/level*", "tools/make_songs.js", "tools/*song*", "tests/preset*", "tests/score-player*", "tests/bow-hands*", "tests/scores*", "tests/hanon-and-credits.test.mjs", "tools/make_hanon_part1.mjs", "tests/repertoire*", "tests/library*", "tests/song-english-metadata.test.mjs", "ui/CREDITS.txt", "tools/scores/**", "tools/*library*", "tools/check_content.js", "tools/import_midi.mjs", "tools/two_hands.mjs", "tools/repertoire.json", "tools/repertoire-editions.json", "tools/repertoire-dynamics.json", "tools/lily_dynamics.mjs", "tools/lily_notes.mjs", "tools/kern.mjs", "tools/make_gm_card.py", "tools/make_archive_card.py", "tools/make_tables.py", "tools/sf2.py", "tools/gm_audit.mjs", "tools/trim_presets.js", "tools/test_morelike.js", "tools/real_names.js", "tests/gm_card*", "tests/insert-levels*", "ui/library.js", "ui/library-index.json", "ui/library-song.js", "ui/library-kinds/**", "ui/alike.js", "ui/alike-ear.js", "ui/alike-worker.js", "tools/*alike*", "tests/alike*"]
   },
   "song": {
    "kind": "shared",
    "name": "Song",
    "does": "The song file: its schema, its edits, its SPL form, and note and score formats",
-   "uses": ["design", "engine", "presets", "commands", "spl"],
+   "uses": ["design", "presets"],
    "files": ["tests/mic-ownership.test.mjs", "tests/song-startup.test.mjs", "tests/song-types.test.mjs", "ui/os/doc/**", "ui/os/music/**", "ui/os/core/**", "ui/model.js", "ui/song-runner.js", "ui/midi-io.js", "ui/vendor/**", "ui/sound-kinds.js", "ui/daw-blank.js", "ui/moving-pictures.js", "ui/new-school.js", "ui/fit-job.js", "ui/generators/shelf.js", "ui/table/things.js", "ui/table/solid.js", "ui/table/throw.js", "ui/drone-tunings.js", "ui/drone-voices.js", "ui/drone-kinds.js", "ui/stellate-85-voices.js", "ui/synthbook-pages.js", "ui/synthbook-monos.js", "ui/synthbook-drums.js", "ui/west-distributor-dsp.js", "tests/third-party-web*", "tests/midi*", "tests/abc*", "tests/note*", "tests/score-read*", "tests/score-window*", "tests/score-engrave.test.mjs", "tests/score-mutations.mjs", "tests/notation-*.test.mjs", "tests/heard-*.mjs", "tools/smufl_bake.mjs", "tests/sfz*.test.mjs", "tests/sampler-stereo.test.mjs", "tests/fixtures/sfz/**", "tools/sfz-*.mjs", "tests/song-bindings.test.mjs", "tests/song-formats.test.mjs", "tests/song-reuse.test.mjs", "tests/transforms.test.mjs", "tests/find-chords.test.mjs", "tests/tempo*", "tests/automata*", "tests/fixtures/life.json", "tools/life_fixture.mjs", "tests/fixtures/fold/**", "tests/fixtures/names.json", "tests/core*"]
   },
   "engine": {
    "kind": "shared",
    "name": "Engine",
    "does": "The sound: native and in the browser",
-   "uses": ["design", "song", "commands"],
+   "uses": ["design", "song"],
    "files": ["tests/brush-first.mjs", "tests/digital-bass.mjs", "tests/touch-verdicts.tsv", "tools/drum-tables.py", "ui/status.js", "ui/clockin.js", "ui/clip-analysis.js", "ui/export-core.js", "tests/status.test.mjs", "tests/performance-open.test.mjs", "tests/no-garbage.test.mjs", "tests/lanes.test.mjs", "tests/bus-rest.test.mjs", "docs/REST.md", "tests/taps.test.mjs", "tests/turned-chords.test.mjs", "tests/lamp-taps.test.mjs", "tests/pattern-edit.test.mjs", "tests/audio-clean.test.mjs", "tests/bounce-parity.test.mjs", "tests/engine-state.sh", "tests/long-audio.test.mjs", "tools/micro_to_cpp.mjs", "tools/memory_limits.mjs", "tools/edit_cost.mjs", "tools/engine-same.mjs", "tools/clicks.mjs", "tools/click_sweep.mjs", "tools/physics-trial/**", "docs/PHYSICS.md", "tests/clicks.test.mjs", "tests/eq-curve.test.mjs", "tests/fixtures/eq-response.json", "tools/chain-mutants.mjs", "tools/smart-mutants.mjs", "tools/rack-audit.mjs", "tools/dead_settings.mjs", "tools/rack_levels.mjs", "src/**", "wasm/**", "tests/pieces.test.mjs", "tests/streams.test.mjs", "tests/sound-swap.test.mjs", "tests/kit16.test.mjs", "tools/net_units.mjs", "tools/units.cmake", "third_party/**", "CMakeLists.txt", "ui/s88engine*", "ui/bridge.js", "ui/web-backend.js", "ui/sound-buffer.js", "ui/sound-ahead.js", "ui/sound-carry.js", "ui/rehearsal.js", "tests/sound-buffer*", "tests/sound-ahead*", "tests/sound-carry*", "tests/rehearsal*", "ui/worklet.js", "ui/compute.js", "ui/micro/**", "docs/ENGINE*", "tests/*.cpp", "tests/*.h", "tests/fuzz/**", "tests/golden/**", "tests/wasm*", "tests/bridge*", "cmake/**", ".clang-*", "tests/fixtures/micro/**", "tests/fixtures/smarteq/**", "tests/chip*", "tests/fm.test.mjs", "tests/micro*", "tests/mangle*", "tests/dsp-patches*", "tests/render*", "tests/worklet*", "tests/tuning-reference.mjs", "tests/s88*.mjs", "tools/*.cpp", "tools/dsp_registry_audit.mjs", "tools/make_micro_ports.mjs", "tools/mangle_progs.mjs", "tools/microbench_wasm.sh", "tools/musl_prefix.sh", "tools/validate_plugin.sh", "tools/golden_diff.py", "tools/mix_levels.js", "tests/banks.mjs", "tools/turns.mjs", "tests/turns.test.mjs", "tests/buses.test.mjs"]
   },
   "kits": {

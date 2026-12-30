@@ -1242,6 +1242,11 @@ freeform-clear = Clear
 freeform-click-to-add-warp-marker-src = Click to add warp marker [src -> dst]
 freeform-clip = Clip
 freeform-clip-at = { $name } · { $time }
+freeform-clip-numbered = Clip { $index }
+freeform-phrase-numbered = Phrase { $index }
+# Default name for a numbered group of recorded takes.
+recording-takes-numbered = Takes { $index }
+model-kind-hand-tip = Drums, claps, gongs, scraped and shaken things, stroke by stroke
 # Musical notes that are not tied to the beat.
 freeform-continuous-notes = Continuous Notes
 # A point of the time warp. Both numbers are on the clip's own clock.

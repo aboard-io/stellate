@@ -267,7 +267,7 @@ async function phraseOn(tr, name) {
   const { S88Ops: O, S88Audition: Au, S88Library: Lib } = W, sounds = tr && tr.mode !== 4 && (tr.mode === 3 || tr.patch?.name !== 'INIT');
   if (!sounds && name === 'PITCHLAB') return Au.sung();
   if (!sounds) await Lib.ready();
-  const ops = sounds ? ['mode', 'patch', 'kit'].filter(k => tr[k] !== undefined).map(k => O.set(['tracks', 0, k], O.clone(tr[k])))
+  const ops = sounds ? ['mode', 'patch', 'kit'].filter(k => tr[k] !== undefined).map(k => (k === 'mode' ? O.set : O.replaceSound)(['tracks', 0, k], O.clone(tr[k])))
     : await W.S88SoundKinds.itemOps(0, Lib.get('patches:poly-synth'));
   return Au.sample(typeof ops === 'function' ? ops : () => ops, { notes: [[0, 60, 6, 100], [8, 64, 6, 100], [16, 67, 12, 100]] }, { drums: tr?.mode === 3 });
 }

@@ -12,7 +12,7 @@ const LATER = {
   'studio > lesson': 'asked for when the script is a lesson', 'studio > loop': 'asked for when the script is a loop', 'studio > rack': 'of() says when it is a rack', 'lesson > rack': 'asked for by a lesson on a rack',
   'light > rack': 'only a handle or a cap with a word on it, and that room has the rack',
   'paper > rack': 'only a drawing that plays, and that room has the rack', 'previews > lesson': 'the genres to begin with, if it is there',
-  'track > lesson': 'its studio brings it', 'track > loop': 'its studio brings it', 'track > drone': 'of() says which', 'track > fourth': 'of() says which', 'track > eightyfive': 'of() says which',
+  'track > lesson': 'its studio brings it', 'track > loop': 'its studio brings it', 'track > drone': 'of() says which', 'track > builder': 'of() says which', 'track > eightyfive': 'of() says which',
 };
 const code = Object.fromEntries(Object.entries(GROUPS).map(([g, l]) => [g, l.map(read).join('\n').replace(/^\s*\/\/.*$/gm, '')])), at = new Map(), made = new Map();
 code.table = fs.readdirSync(new URL('table/', UI), { recursive: true }).filter(f => /\.js$/.test(f)).map(f => read('table/' + f)).join('\n'); // (its things are files of their own)

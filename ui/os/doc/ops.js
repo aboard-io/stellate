@@ -14,6 +14,9 @@ const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const getProp = (o, k) => Reflect.get(o, k);
 /** @type {S88OpsApi['clone']} */
 const clone = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+// Only sound loaders produce replacement operations. A JSON field cannot
+// promote an operator edit into a load.
+const loads = new WeakSet();
 
 // What a room's page made (ui/room.html) holds that whole page for as long as anything here keeps it: a log of commands, a step to undo.
 // So plain lists and objects from another page, or with any of it in them, are made again as this page's own. What is ours is left as it is
@@ -34,6 +37,7 @@ const again = (x, deep) => {
   if (!isObj(x)) return x;
   const out = Object.assign({}, x);
   for (const k of Object.keys(x)) Reflect.set(out, k, again(getProp(x, k), deep + 1));
+  if (loads.has(x)) loads.add(out);
   return out;
 };
 /** is there anything of another page in it, however deep? @param {unknown} x @param {Set<object>} seen @returns {boolean} */
@@ -234,9 +238,6 @@ const move = (path, at, n, to) => ({ op: 'move', path, at, n, to });
 /** @type {S88OpsApi['describe']} */
 const describe = op => op.op + ' ' + op.path.join('.') + (op.op === 'splice' ? ` @${op.at} -${op.n} +${(op.items || []).length}` : op.op === 'move' ? ` @${op.at} x${op.n} ->${op.to}` : '');
 
-// Only sound loaders produce replacement operations. A JSON field cannot
-// promote an operator edit into a load.
-const loads = new WeakSet();
 /** @type {S88OpsApi['replaceSound']} */
 const replaceSound = (path,value) => {
   const op=set(path,value);

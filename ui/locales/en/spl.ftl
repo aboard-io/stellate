@@ -374,6 +374,11 @@ learn-your-line-on-its-own = Your line on its own.
 learn-your-song = Your song
 learn-your-work = Your work
 learn-your-work-hint = Your work.
+learn-room-hear-example-dot = Hear the example.
+learn-room-hear-example = Hear the example
+learn-room-accent-ghost-try = With Accent and Ghost, try
+learn-room-cello-oboe = The grey bars are the cello. The blue bars are the oboe.
+learn-room-chords-bass = The names on top are the chords. The line you write is the bass.
 
 ## Notation
 

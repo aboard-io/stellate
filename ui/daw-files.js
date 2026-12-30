@@ -126,7 +126,7 @@ const list = language.list;
 /** SOUNDS put at a place, and what was done said. True when one went on a row */
 async function land(g, files, at) {
   at = at || { kind: 'row', t: -1, bar: 0 }; const TK = window.S88Takes, C = window.S88C, Doc = window.S88Doc, bad = [], got = [], song = S().id; g.say(msg('files-reading', { name: list(files.map(f => f.name)) }));
-  const plain = f => String(f.name || 'Recording').replace(/\.[^.]*$/, '').slice(0, 40) || 'Recording', card = at.kind !== 'row';
+  const plain = f => String(f.name || msg('clips-recording')).replace(/\.[^.]*$/, '').slice(0, 40) || msg('clips-recording'), card = at.kind !== 'row';
   // (all of it read first, so that what follows is one step)
   for (const f of at.kind === 'sound' ? files.slice(0, 1) : files) try {
     if (!card) got.push([f, await TK.fromFile(f)]);
@@ -190,7 +190,8 @@ async function link(g, hash) {
   try {
     if (hash.startsWith('#s=')) { const s = await N.decodeSongHash(hash); if (!s || !Array.isArray(s.tracks)) throw new Error(); put(g, window.S88Schema.migrate(await L.songFromLink(s))); return true; }
     const p = N.decodePresetHash(hash); if (!p || !p.patch) throw new Error(); const t = Math.max(0, M.song.tracks[g.U.t].mode < 3 ? g.U.t : M.song.tracks.findIndex(x => x.mode < 3));
-    g.edit([O.set(['tracks', t, 'patch'], p.patch), O.set(['tracks', t, 'vecOn'], p.vecOn ? 1 : 0), ...['vecX', 'vecY', 'vecOrbit'].map(k => O.set(['tracks', t, k], p[k]))], 'OPEN A SOUND'); g.say(msg('files-is-on', { name: g.nice(p.name), track: g.nice(M.song.tracks[t].name) })); return true;
+    const tr = M.song.tracks[t], ops = [O.replaceSound(['tracks', t, 'patch'], p.patch), ...(tr?.host ? [O.set(['tracks', t, 'host'], null)] : []), O.set(['tracks', t, 'vecOn'], p.vecOn ? 1 : 0), ...['vecX', 'vecY', 'vecOrbit'].map(k => O.set(['tracks', t, k], p[k]))];
+    if (g.edit(ops, 'OPEN A SOUND')) g.say(msg('files-is-on', { name: g.nice(p.name), track: g.nice(tr?.name || '') })); return true;
   } catch (e) { g.say(msg('files-that-link-has-no-song-in')); return true; }
 }
 const items = (g, el) => {

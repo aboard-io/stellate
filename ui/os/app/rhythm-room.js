@@ -33,7 +33,7 @@ function use(id) {
   st.id = id; st.away = {}; st.turn = 0; U.track = st.t;
   const got = A.worldRhythmOps(M.song, r); if (!got) return; write(got.ops, r.name, false); st.t = got.t; U.room.track = got.t;
   const lib = L.presets.kits || [], pad = (/** @type {string} */ kit, /** @type {string} */ name, /** @type {number} */ by) => { const k = window.S88Library.named(lib, kit), p = k && (k.kit || []).find((/** @type {any} */ x) => String(x.name).toUpperCase() === name); return M.patch(Object.assign({ note: 60 }, A.clone(p || {}), { name: 'YOU', note: Math.max(0, Math.min(127, ((p && p.note) || 60) + by)) })); };
-  write([O.set(['tracks', st.t, 'kit', TAPS[0]], pad('World kit, model', 'WOODBLOCK', 5)), O.set(['tracks', st.t, 'kit', TAPS[1]], pad('World kit, model', 'WOODBLOCK', -3))], 'YOUR HANDS', false);
+  write([O.replaceSound(['tracks', st.t, 'kit', TAPS[0]], pad('World kit, model', 'WOODBLOCK', 5)), O.replaceSound(['tracks', st.t, 'kit', TAPS[1]], pad('World kit, model', 'WOODBLOCK', -3))], 'YOUR HANDS', false);
   st.first = keys(); U.track = st.t; if (on) go();
 }
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING'); // (asked to play counts: the engine says so a moment later)

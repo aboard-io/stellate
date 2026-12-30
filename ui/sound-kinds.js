@@ -119,7 +119,7 @@ const make = {
 };
 let cardIs = null; const card = () => cardIs || (cardIs = root.fetch('cards/gm.json').then(r => r.json()).catch(e => { cardIs = null; throw e; }));
 /** a recording of the library played whole by a key, at its own pitch at its own key: the patch, as edits of a song */
-const whole = (name, ref) => () => [O().set(['tracks', 0, 'patch'], hit(name, ref))];
+const whole = (name, ref) => () => [O().replaceSound(['tracks', 0, 'patch'], hit(name, ref))];
 const hit = (name, ref) => plain(name, M().op({ type: 'SAMPLE', sample: ref, env: { a: 0, d: 3000, s: 100, r: 250 } }));
 const takes = new Map();
 /** a recording of the library as a clip at the start: its sound is put with the song's own recordings the first time */

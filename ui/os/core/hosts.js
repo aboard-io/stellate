@@ -363,7 +363,7 @@ function make(song, t, args) {
     const patch = clone(song.tracks[t].patch);
     Object.assign(patch.ops[a.op], { table: voice.ops[0].table, live: 1 });
     Object.assign(patch, { name: voice.name, rack: voice.rack, mod: voice.mod });
-    ops.push(O().set(['tracks', t, 'patch'], patch));
+    ops.push(O().replaceSound(['tracks', t, 'patch'], patch));
     r.ops = ops;
   }
   return { ops: r.ops, item: { name, family, id: 'rack', src: script(data) } };

@@ -11,7 +11,7 @@ import {createRequire} from 'node:module';
  * @typedef {{ exec(id: string, args: object): unknown; whyNot(id: string, args: object): string }} TestCommands
  * @typedef {{ ops: { value: { sampler?: { regions: TestRegion[] } } }[]; inv: { value: { sampler?: { regions: TestRegion[] } } | TestRegion }[] }} TestHistEntry
  * @typedef {{ errors: unknown[]; history: TestHistEntry[]; dispatch(ops: object[], opts?: object): boolean; undo(): boolean; redo(): boolean; load(song: object, opts?: object): boolean }} TestDoc
- * @typedef {{ set(path: (string | number)[], value: unknown): object }} TestOps
+ * @typedef {{ set(path: (string | number)[], value: unknown): object; replaceSound(path: (string | number)[], value: unknown): object }} TestOps
  * @typedef {{ write(song: TestSong): string; build(val: unknown): TestSong }} TestSongSpl
  * @typedef {{ run(src: string, host: object, state?: object): Promise<{ ok: boolean; error?: string }> }} TestSpl
  * @typedef {{ validate(song: TestSong): unknown[] }} TestSchema
@@ -162,7 +162,7 @@ assert(D.dispatch([O.set(['tracks',track,'patch','sampler','regions',0,'volume']
 assert.equal(jam.state.opsSent,sent+2);
 assert(D.dispatch([O.set(['tracks',track,'patch','cut'],66)]));
 assert.equal(jam.state.opsSent,sent+3);
-assert(D.dispatch([O.set(['tracks',other,'patch'],M.song.tracks[track]?.patch)]));
+assert(D.dispatch([O.replaceSound(['tracks',other,'patch'],M.song.tracks[track]?.patch)]));
 assert.equal(jam.state.opsSent,sent+3);
 jam.state.connected=false;
 console.log('Jam refuses local recordings with a disk and zip hint');

@@ -58,11 +58,11 @@ const INITS = () => {
   return [
     ['SONG', 'newdoc', 'Everything: an empty song', () => { A.setSong(bare(), null, { label: 'NEW SONG' }); }],
     ['TRACK', 'mPOLY', 'This track: an INIT sound, one empty pattern, no mangles', () => { const n = A.INIT.track(t); n.name = tr.name; n.midiCh = tr.midiCh; return (s.sections || []).flatMap((x, k) => [Array.isArray(x.pc) && x.pc[t] > 0 ? O.set(['sections', k, 'pc', t], -1) : null, Array.isArray(x.vowel) && x.vowel[t] ? O.set(['sections', k, 'vowel', t], '') : null]).filter(Boolean) // (its programs and section vowels go)
-      .concat(s.scenes.map((sc, k) => sc.pats && sc.pats[t] > 0 ? O.set(['scenes', k, 'pats', t], 0) : null).filter(Boolean), [O.set(T, n)]); }],
+      .concat(s.scenes.map((sc, k) => sc.pats && sc.pats[t] > 0 ? O.set(['scenes', k, 'pats', t], 0) : null).filter(Boolean), [O.replaceSound(T, n)]); }],
     ['PATTERN', 'pPattern', 'This pattern: no notes, the lane cleared', () => window.S88Edits.clearPattern(s, t, tr.cur || 0)],
     ['ALL PATTERNS', 'pPattern', 'Every pattern of this track: one empty pattern', () => s.scenes.map((sc, k) => sc.pats && sc.pats[t] > 0 ? O.set(['scenes', k, 'pats', t], 0) : null).filter(Boolean).concat([O.set(T.concat('cur'), 0), O.set(T.concat('patterns'), [A.INIT.pattern('A', 16)])])],
-    ['SOUND', 'pSound', 'This track\'s sound (or the selected pad)', () => tr.mode === 3 ? [O.set(T.concat('kit', U.pad), Object.assign(A.INIT.patch(), { name: 'PAD ' + (U.pad + 1), note: 36 + U.pad }))] : [O.set(T.concat('patch'), A.INIT.patch())]],
-    ['KIT', 'mDRUMS', 'Eight plain pads', () => [O.set(T.concat('kit'), A.INIT.kit())]],
+    ['SOUND', 'pSound', 'This track\'s sound (or the selected pad)', () => tr.mode === 3 ? [O.replaceSound(T.concat('kit', U.pad), Object.assign(A.INIT.patch(), { name: 'PAD ' + (U.pad + 1), note: 36 + U.pad }))] : [O.replaceSound(T.concat('patch'), A.INIT.patch()), ...(tr.host ? [O.set(T.concat('host'), null)] : [])]],
+    ['KIT', 'mDRUMS', 'Eight plain pads', () => [O.replaceSound(T.concat('kit'), A.INIT.kit())]],
     ['OPERATOR', 'oOSC', 'One operator of the sound', () => { const pt = A.patch(); const path = tr.mode === 3 ? T.concat('kit', U.pad) : T.concat('patch'); return pt?.ops?.[U.op] ? [O.set(path.concat('ops', U.op), D.initOp())] : []; }],
     ['BUSES', 'pMix', 'No buses: every track plays into the master', () => (s.buses || []).length ? A.busesWent(s, [], () => -1) : []],
     ['INSERT', 'link', 'This track\'s inserts off', () => A.insertOps(t, () => [])],

@@ -212,7 +212,7 @@ function applyStep(/** @type {number} */ k) {
   const list = A.room().lesson, s = list[k];
   if (!s) return;
   listenPlain();
-  if (k === 0) { A.roomDispatch([O.set(['tracks'], copy(clean.tracks)), O.set(['mix'], copy(clean.mix))], { label: 'PROD FROM THE TOP' }); st.seen.clear(); }
+  if (k === 0) { A.roomDispatch([O.replaceSound(['tracks'], copy(clean.tracks)), O.set(['mix'], copy(clean.mix))], { label: 'PROD FROM THE TOP' }); st.seen.clear(); }
   for (let j = 0; j < k; ++j) {
     const q = list[j], c = q.check && q.check.pr_within;
     if (!st.seen.has(j)) setUp(q);

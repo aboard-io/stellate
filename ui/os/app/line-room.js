@@ -65,7 +65,7 @@ function build() {
   for (const [i, name] of PARTS.entries()) { while (k < d.tracks.length && d.tracks[k].mode > 1) ++k; if (k >= d.tracks.length) add(E.addTrack(d, { name, mode: 0 })); add([O.set(['tracks', k, 'name'], name), O.set(['tracks', k, 'div'], 1)]); if (!i) now.track = k; ++k; }
   add([O.set(['key'], 0), O.set(['swing'], 50)]); write(ops, 'THE LINE', false); sounds();
 }
-function sounds() { const ops = /** @type {Op[]} */ ([]); for (const [name, sound] of [['TUNE', st.sound], ['SECOND', st.sound2], ['LOW NOTE', st.lowSound]]) { const t = trackOf(name), p = L.presetNamed('patches', sound); if (t >= 0 && p && L.patchFrom) ops.push(O.set(['tracks', t, 'patch'], L.patchFrom(p))); } write(ops, 'THE SOUNDS', false); }
+function sounds() { const ops = /** @type {Op[]} */ ([]); for (const [name, sound] of [['TUNE', st.sound], ['SECOND', st.sound2], ['LOW NOTE', st.lowSound]]) { const t = trackOf(name), p = L.presetNamed('patches', sound); if (t >= 0 && p && L.patchFrom) ops.push(O.replaceSound(['tracks', t, 'patch'], L.patchFrom(p))); } write(ops, 'THE SOUNDS', false); }
 
 // ---- what you do
 const ok = (/** @type {number} */ i) => i >= 0 && i < st.line.length;

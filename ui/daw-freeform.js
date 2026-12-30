@@ -176,8 +176,8 @@ if (window.S88Daw && window.S88Daw.plug) {
       const start = tb === 'BEATS' ? 0 : 0.25;
       const dur = tb === 'BEATS' ? 8 : 4;
       const clip = tr.freeKind === 'AUDIO'
-        ? { name: 'Clip ' + (clips.length + 1), start, dur, offset: 0, rate: 1, pitchSemi: 0, gainDb: 0, fadeIn: 0.05, fadeOut: 0.05, fadeCurve: 'EQUAL', media: ((M.takes || [])[0] || {}).id || 1 }
-        : { name: 'Phrase ' + (clips.length + 1), start, dur, offset: 0, rate: 1, pitchSemi: 0, gainDb: 0, fadeIn: 0, fadeOut: 0, fadeCurve: 'EQUAL', notes: [{ t: 0, dur: tb === 'BEATS' ? 1 : 0.5, pitch: 60, vel: 100, chan: 0, bend: 0 }, { t: tb === 'BEATS' ? 1.5 : 0.75, dur: tb === 'BEATS' ? 1 : 0.5, pitch: 64, vel: 96, chan: 0, bend: 0 }] };
+        ? { name: msg('freeform-clip-numbered', { index: clips.length + 1 }), start, dur, offset: 0, rate: 1, pitchSemi: 0, gainDb: 0, fadeIn: 0.05, fadeOut: 0.05, fadeCurve: 'EQUAL', media: ((M.takes || [])[0] || {}).id || 1 }
+        : { name: msg('freeform-phrase-numbered', { index: clips.length + 1 }), start, dur, offset: 0, rate: 1, pitchSemi: 0, gainDb: 0, fadeIn: 0, fadeOut: 0, fadeCurve: 'EQUAL', notes: [{ t: 0, dur: tb === 'BEATS' ? 1 : 0.5, pitch: 60, vel: 100, chan: 0, bend: 0 }, { t: tb === 'BEATS' ? 1.5 : 0.75, dur: tb === 'BEATS' ? 1 : 0.5, pitch: 64, vel: 96, chan: 0, bend: 0 }] };
       C.exec('free.clipAdd', { t, clip });
       g.paint();
     };

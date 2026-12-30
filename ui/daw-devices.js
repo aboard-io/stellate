@@ -40,6 +40,16 @@ function mover(t) {
   const pad = S().tracks[t].mode === 3 ? U.pad : -1, id = W.S88Moving.cardOf(t, pad), all = g.soundCards(false);
   return [all.find(q => q.id === id) || all.find(q => q.id === 'lfos' + t)].filter(Boolean);
 }
+/** @param {number} t @param {string} title @param {boolean} wide */
+const headActs = (t, title, wide) => {
+  const small = innerWidth <= 820;
+  return {
+    actsW: small ? 130 : 190,
+    acts: [!small && button('sound', msg('dev-replace'), () => U.toSounds(t), { title: msg('dev-replace-instrument') }),
+      button('all', msg('dev-all'), () => { U.wide = !wide; paint(); }, { 'aria-expanded': String(wide), 'aria-label': msg('dev-all-of', { name: title }) }),
+      dots('instrument.menu', title, el => menu(el, W.S88DawVoice.items(g, t, el), { label: title }))],
+  };
+};
 // The compact device reads the native patch. All opens its existing deep editor.
 /** @param {number} t */
 function primary(t) {
@@ -76,10 +86,7 @@ function primary(t) {
       }});
   });
   const name = nameOf(t);
-  return [{id:'primary'+t,name,title:W.S88InstrumentName?.button(t, name, SI?.of(tr).id),most:8,cls:'inst',sections:[{list}],acts:[
-    button('sound',msg('dev-replace'),()=>U.toSounds(t)),
-    button('all',msg('dev-all'),()=>{ U.wide=true; paint(); })
-  ]}];
+  return [{id:'primary'+t,name,title:W.S88InstrumentName?.button(t, name, SI?.of(tr).id),most:8,cls:'inst',sections:[{list}],...headActs(t,name,false)}];
 }
 /** @param {number} t */
 function instrument(t) {
@@ -93,10 +100,6 @@ function instrument(t) {
         return [...cards.map((/** @type {{id:string}} */ q) => q.id === 'pads' ? { ...q, title: null } : q), ...panel];
       }
       if (W.S88DawVoice?.singing(t)) return [...panel, ...W.S88DawSinger.panel(g, t, true)];
-      if (g.soundCards && tr.patch?.ops && !tr.patch.ops[0]?.live) {
-        const cards=g.soundCards(false).filter(q=>q.id && !ELSEWHERE.test(q.id));
-        return [...panel,...cards];
-      }
       return panel;
     }
   }
@@ -112,13 +115,10 @@ function instrument(t) {
   // (a recording first, and the way to a room after it)
   if (tr.mode === 4) return every.sort((a, b) => (a.id === 'doors') - (b.id === 'doors'));
   const all = every.filter(q => q.id && !ELSEWHERE.test(q.id));
-  const wide = !!U.wide;
-  const small = innerWidth <= 820, acts = [!small && button('sound', msg('dev-replace'), () => U.toSounds(t), { title: msg('dev-replace-instrument') }),
-    button('all', msg('dev-all'), () => { U.wide = !wide; paint(); }, { 'aria-expanded': String(wide), 'aria-label': msg('dev-all-of', { name: title }) }),
-    dots('instrument.menu', title, el => menu(el, W.S88DawVoice.items(g, t, el), { label: title }))];
+  const wide = !!U.wide, { acts, actsW } = headActs(t, title, wide);
   // (a rack, a drawn synth or a drum machine is its own panel, as a plug-in is)
-  const plug = (RK ||= W.S88DawRacks(g)).card(t, { cls: 'inst', acts: acts.filter(e => e && (e.dataset.k !== 'all' || wide && tr.patch && W.S88InstrumentKit?.instrumentId(tr.patch) === 'rack')) });
-  const own = { title: W.S88InstrumentName?.button(t, title, sound.id), acts, actsW: small ? 130 : 190, icon: sound.id, name: title };
+  const plug = (RK ||= W.S88DawRacks(g)).card(t, { cls: 'inst', acts: acts.filter(e => e && (e.dataset.k !== 'all' || wide && (tr.mode === 3 && !!W.S88InstrumentKit && !!tr.kit?.[U.pad] || tr.patch && W.S88InstrumentKit?.instrumentId(tr.patch) === 'rack'))) });
+  const own = { title: W.S88InstrumentName?.button(t, title, sound.id), acts, actsW, icon: sound.id, name: title };
   const drum = tr.mode === 3, model = !drum && Z.instrument(t)[0], cube = all.find(q => q.id === 'cube'), sings = all.filter(q => /^lyrics/.test(q.id) && q.first);
   /** @param {{id: string}} q */
   const isVoice = q => drum ? q.id === 'pads' : q.id === 'instrument' + t || q.id === 'roombody' + t;
