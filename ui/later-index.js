@@ -366,7 +366,7 @@ files: [
 {"file":"west-distributor-dsp.js","lines":769,"hash":"e3mzf1pvpe","names":{"S88WestDistributorDsp":"o"}},
 {"file":"synthbook-monos.js","lines":103,"hash":"21t50w9r68m","names":{"S88SynthbookMonos":"f"},"with":["synthbook-monos.js","synthbook-drums.js","synthbook-pages.js"]},
 {"file":"synthbook-drums.js","lines":42,"hash":"1qsjat4l14j","names":{"S88SynthbookDrums":"f"},"with":["synthbook-monos.js","synthbook-drums.js","synthbook-pages.js"]},
-{"file":"synthbook-pages.js","lines":908,"hash":"qplnclaaxw","names":{"S88SynthbookPages":"o"},"with":["synthbook-monos.js","synthbook-drums.js","synthbook-pages.js"]},
+{"file":"synthbook-pages.js","lines":913,"hash":"webucpvymg","names":{"S88SynthbookPages":"o"},"with":["synthbook-monos.js","synthbook-drums.js","synthbook-pages.js"]},
 {"file":"new-school.js","lines":120,"hash":"1jmoh6wwjga","names":{"S88NewSchool":"o"}},
 {"file":"moving-pictures.js","lines":169,"hash":"6lprsg5atp","names":{"S88MovingPictures":"o"}},
 {"file":"stellate-85-voices.js","lines":248,"hash":"6uutqkver5","names":{"S88S85":"o"}},

@@ -308,7 +308,8 @@ struct Engine::Lenders {
 // notes played live through a chain of mangles (Live.cpp): the track's own (its TrackRt) and each MANGLE operator's layer
 struct LiveRt {
     struct Out { uint64_t on = 0; uint32_t own = 0; int16_t n = 0; }; // (own: the key that made it)
-    Out outs[128][12];
+    using Notes = Out[12];
+    std::unique_ptr<Notes[]> outs;
     uint8_t nouts[128] = {};
     int arpStage = -1;            // the mangle index of the ARP that collects live notes
     int arpN[128][8] = {};        // the notes each key put into the ARP
@@ -330,13 +331,14 @@ struct LayerRt {
     long barK0 = -1;
     double lastFollow[8] = { -1, -1, -1, -1, -1, -1, -1, -1 }; // (a part singing another track's words: per place in a chord, the note it last took a syllable from)
     LiveRt live;
+    LayerRt() { live.outs = std::make_unique<LiveRt::Notes[]>(128); }
 };
 // a track's, as many as its sounds have; pre: the bar before the track follows the chords (a layer whose chain follows
 // them itself)
 struct Layers { std::vector<LayerRt> at; NoteList pre; explicit Layers(int n) : at(size_t(n)) {} };
 
 struct Engine::TrackRt : LiveRt {
-    regions::Player sampler;
+    regions::Player sampler{false};
     // PLAYS INTO (Hands.cpp), on a track others play into: the tracks holding each key (a bit each; [0] its own voices',
     // [1 + j] its MANGLE layer j's) and when each was last struck
     uint64_t keys[1 + maxLayers][128] = {}; // (two bits a track: its sequence's, and 32 up its hand's)

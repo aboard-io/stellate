@@ -1324,7 +1324,9 @@ struct Unit::State {
         take(s, clk.running);
         fly();
         sit(s, c);
-        if (air < 0) air = s.direct || (clk.running && clk.pos16 > 0) ? 0 : 1;
+        // Only seated tracks have a direct sound to crossfade on joining mid-song.
+        // Backing up the block clock can put sample zero a fraction above zero.
+        if (air < 0) air = s.direct || (w.standing && clk.running && clk.pos16 > .5 * clk.inc16) ? 0 : 1;
         woodAt = 6.2831853f * 96 / float(sr);
         const double all = 16. * double(s.bars);
         w.reel = s.tape >= 0 ? c.reel : nullptr;

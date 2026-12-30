@@ -513,7 +513,13 @@ const fillOf = (/** @type {any} */ song, /** @type {any} */ op) => {
 };
 /** the effects the instrument a track plays has of its own, put on the engine's track when that has no others: there they are the same as before it stood
  * in a rack, to the sample. Else they are in its patch, before the track's (rack-net.js) @param {any} song @param {any} tr */
-const tailOf = (song, tr) => { if (!tr || !tr.patch || tr.shares || tr.joins >= 0 || (tr.inserts || []).some((/** @type {any} */ x) => x && x.type !== 'OFF')) return []; const e = ((/** @type {any[]} */ l) => l[0])((tr.patch.ops || []).map((/** @type {any} */ op) => designOf(song, op)).filter(Boolean)); return e && playedOf(e) !== e ? root.S88Wholes.tail(e) : []; };
+const tailOf = (song, tr) => {
+  // A lent track joins a numbered track. An empty Lab grid also has joins, but [] coerces to zero.
+  if (!tr || !tr.patch || tr.shares || (typeof tr.joins === 'number' && tr.joins >= 0) ||
+      (tr.inserts || []).some((/** @type {Insert} */ x) => x && x.type !== 'OFF')) return [];
+  const e = (tr.patch.ops || []).map((/** @type {unknown} */ op) => designOf(song, op)).find(Boolean);
+  return e && playedOf(e) !== e ? root.S88Wholes.tail(e) : [];
+};
 // ---- a knob that a rod in the room turns (docs/ROOM-SYNTHS.md). The engine has the patch as it is at each of these places along the knob's way, and goes
 // between them. Only what differs is said: [[where in the patch, [its value at each place]], ...]. So it is any knob of any rack, and nothing here knows which
 const PLACES = 25;
@@ -567,13 +573,24 @@ const sounds = (x, f, twin) => {
   put('patch', f(x.patch, w.patch)); put('kit', over(x.kit, (p, i) => f(p, (w.kit || [])[i]))); for (const k of ['layers', 'sounds']) put(k, over(x[k], (q, i) => sounds(q, f, (w[k] || [])[i])));
   return Object.keys(to).length ? { ...x, ...to } : x;
 };
-const asNets = (/** @type {any} */ song) => { if (!song || !N() || !Array.isArray(song.micro) || !song.micro.length || !Array.isArray(song.tracks)) return song; const tracks = over(song.tracks, tr => { const tail = tailOf(song, tr), x = insertsOf(song, sounds(tr, p => netsOf(song, p, tail.length > 0 && p === tr.patch))); return tail.length ? { ...x, inserts: tail } : x; }), buses = over(song.buses, x => insertsOf(song, x)), micro = over(song.micro, playedOf); return tracks === song.tracks && buses === song.buses && micro === song.micro ? song : { ...song, tracks, micro, ...(buses === undefined ? {} : { buses }) }; };
+const asNets = (/** @type {SongData} */ song) => {
+  if (!song || !N() || !Array.isArray(song.micro) || !song.micro.length || !Array.isArray(song.tracks)) return song;
+  const tracks = over(song.tracks, tr => {
+    const tail = tailOf(song, tr), x = insertsOf(song, sounds(tr, p => netsOf(song, p, tail.length > 0 && p === tr.patch)));
+    // The instrument's effects are in series. The empty track grid has no wires between them.
+    return tail.length ? { ...x, inserts: tail, joins: undefined } : x;
+  }), buses = over(song.buses, x => insertsOf(song, x)), micro = over(song.micro, playedOf);
+  return tracks === song.tracks && buses === song.buses && micro === song.micro ? song : { ...song, tracks, micro, ...(buses === undefined ? {} : { buses }) };
+};
 /** the racks as SONG has them, where GOT has the patches they were played as */
 const asRacks = (/** @type {any} */ got, /** @type {any} */ song) => {
   rods = turning(song); if (!got || !got.tracks || asNets(song) === song) return got;
   const back = (/** @type {any} */ p, /** @type {any} */ was) => { const played = was && netsOf(song, was, song.tracks.some((/** @type {any} */ q) => q && q.patch === was && tailOf(song, q).length > 0)); return !p || !p.ops || played === was ? p : { ...p, ...(played.n9Input !== was.n9Input ? { n9Input: was.n9Input } : {}), ops: p.ops.map((/** @type {any} */ op, /** @type {number} */ k) => (op && op.type === 'NET' && was.ops[k] && played.ops[k] !== was.ops[k] ? was.ops[k] : op)) }; };
   const dry = (/** @type {any} */ x) => (x && Array.isArray(x.inserts) ? { ...x, inserts: over(x.inserts, q => { if (!q || !('net' in q) || !rackIn(song, q)) return q; const { net, ...rest } = q; void net; return rest; }) } : x);
-  return { ...got, ...(got.micro ? { micro: song.micro } : {}), tracks: got.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => { const x = dry(sounds(tr, back, song.tracks[t])); return tailOf(song, song.tracks[t]).length ? { ...x, inserts: song.tracks[t].inserts || [] } : x; }), ...(got.groups ? { groups: got.groups.map(dry) } : {}) };
+  return { ...got, ...(got.micro ? { micro: song.micro } : {}), tracks: got.tracks.map((/** @type {Track} */ tr, /** @type {number} */ t) => {
+    const was = song.tracks[t], x = dry(sounds(tr, back, was));
+    return tailOf(song, was).length ? { ...x, inserts: was.inserts || [], joins: was.joins } : x;
+  }), ...(got.groups ? { groups: got.groups.map(dry) } : {}) };
 };
 /** @param {any} song @returns {any} what the engine plays: the same object when it can play the song as it is */
 const expand = (song, current = song === (M() || {}).song) => {

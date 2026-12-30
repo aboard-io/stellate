@@ -356,7 +356,7 @@ void Head::end(float seconds, bool chokeNow) {
     tail=std::max(chokeNow?.001f:.0001f,seconds);
 }
 void Player::reset() {
-    std::fill_n(turns,maxRegions,0);
+    std::fill(turns.begin(),turns.end(),0);
     std::fill_n(switches,128,0);
     std::fill_n(down,128,false);
     implicit=previous=-1;
@@ -473,7 +473,7 @@ void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held
         if (r.poly>0 && count>=r.poly && old) old->end(.005f,true);
         if (r.notePoly>0 && notes>=r.notePoly && same) same->end(.005f,true);
         if (r.sample<0) continue;
-        if (!slot) slot=std::min_element(heads,heads+96,[](auto& a,auto& b){
+        if (!slot) slot=&*std::min_element(heads.begin(),heads.end(),[](auto& a,auto& b){
             if ((a.lift>=0)!=(b.lift>=0)) return a.lift>=0;
             // A new head has not rendered its first amplitude yet.
             const float x=a.strength*(a.time>0?a.amp:1), y=b.strength*(b.time>0?b.amp:1);
