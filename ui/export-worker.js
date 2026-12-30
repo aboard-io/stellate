@@ -4,7 +4,7 @@
 //                     worker -> page: {progress}   {done: {name, blob, files, ...}}   {stopped: true}   {error}
 'use strict';
 try { importScripts('faults.js'); } catch { /* it works without it */ }
-importScripts('s88engine.js?v=1207', 'os/doc/gm-table.js', 'os/music/tuning-line.js', 'model.js', 'os/music/octave.js', 'os/music/automata.js',
+importScripts('s88engine.js?v=1208', 'os/doc/gm-table.js', 'os/music/tuning-line.js', 'model.js', 'os/music/octave.js', 'os/music/automata.js',
   'os/doc/ops.js', 'os/doc/sub-life.js', 'os/doc/sub-types.js', 'os/doc/edits.js', 'os/doc/cell-music.js',
   'os/doc/lock.js', 'os/doc/heard.js', 'os/doc/note-score.js', 'os/doc/midi-file.js',
   'os/doc/score-marks.js', 'os/doc/zip.js', 'os/doc/musicxml.js', 'export-core.js');
