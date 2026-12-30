@@ -279,6 +279,7 @@ class S88Processor extends AudioWorkletProcessor {
     // of their own, never in process(), which allocates nothing. A worklet has no timer and no MessageChannel, so the page sends the
     // word back. The ahead worker services the same request between blocks in its own loop.
     this.owed = false; // (asked for, and not done yet)
+    this.statusDue = false;
     this.wall = 0;
     this.turns = !!said.turns;
     // Only the main output has a page to take the log.
@@ -322,6 +323,7 @@ class S88Processor extends AudioWorkletProcessor {
     // Engine taps (src/stellate88/Taps.h): zero work when tapActive === 0.
     this.tapActive = 0;
     this.tapFrames = 0;
+    this.tapDue = false;
 
     /** @type {Int32Array | null} */
     this.tapSabHdr = null;
@@ -375,12 +377,14 @@ class S88Processor extends AudioWorkletProcessor {
     this.quiet -= 100; // (if not now, asked again in a quarter of a second or so)
     if (!m._s88_resting || this.rehearsal || this.clockOn || this.tapActive || this.replay.length || this.due.size || this.held.length || this.again.length || !m._s88_resting()) return;
     this.asleep = true;
+    this.statusDue = false;
     if (!this.ring) this.port.postMessage(ASLEEP);
   }
 
   /** the engine and all its memory let go. Safari keeps the worklet of a page that is gone, with whatever it still holds */
   letGo() {
     this.disposed = true;
+    this.tapDue = this.statusDue = false;
     this.waiting.length = this.replay.length = this.held.length = this.again.length = this.tapPool.length = this.tapTransfer.length = this.clockQ.length = this.events.length = 0;
     this.m = this.pieces = this.rehearsal = this.clock = this.tapSabHdr = this.tapSabData = null;
     if (this.bell) { Atomics.add(this.bell, BELL, 1); Atomics.notify(this.bell, BELL); }
@@ -686,16 +690,48 @@ class S88Processor extends AudioWorkletProcessor {
       if (m._s88_tap_stop) {
         ok = !!m._s88_tap_stop(d.tapId | 0);
         this.tapActive = m._s88_tap_active ? m._s88_tap_active() : Math.max(0, this.tapActive - (ok ? 1 : 0));
-        if (this.tapActive === 0) { this.tapFrames = 0; }
+        if (this.tapActive === 0) { this.tapFrames = 0; this.tapDue = false; }
         if (this.tapSabHdr) Atomics.store(this.tapSabHdr, 3, this.tapActive);
       }
       if (d.id != null) this.port.postMessage({ type: 'result', id: d.id, json: ok ? 'true' : 'false' });
     }
   }
 
+  /** Pack watched engine taps between audio blocks (FFT + binary framing never run inside process()). @param {S88EngineModule} m */
+  packTaps(m) {
+    if (!(this.tapActive > 0 && m._s88_tap_pack && m._s88_tap_data)) return;
+    // Leave unread hits in the engine until the consumer owns a free buffer.
+    const hdr = this.tapSabHdr;
+    const ready = hdr ? Atomics.load(hdr, 4) === this.tapSabSeq : this.tapPool.length > 0;
+    const len = ready ? m._s88_tap_pack(-1) : 0;
+    if (len <= 0) return;
+    const ptr = m._s88_tap_data(), heap = m.HEAPU8;
+    if (hdr && this.tapSabData && len <= this.tapSabSlotBytes) {
+      const seq = (this.tapSabSeq + 1) | 0;
+      const slot = seq & 1, start = slot * this.tapSabSlotBytes;
+      for (let i = 0; i < len; ++i) this.tapSabData[start + i] = heap[ptr + i];
+      Atomics.store(hdr, 1 + slot, len);
+      Atomics.store(hdr, 0, seq);
+      this.tapSabSeq = seq;
+    } else {
+      const packet = this.tapPool.pop();
+      if (packet) {
+        for (let i = 0; i < len; ++i) packet.bytes[i] = heap[ptr + i];
+        packet.len = len;
+        packet.type = 'tap';
+        this.tapTransfer[0] = packet.buf;
+        this.port.postMessage(packet, this.tapTransfer);
+      }
+    }
+  }
+
   /** the engine's chores, and how it stands, to the page */
   tidy() {
     const m = /** @type {S88EngineModule} */ (this.m);
+    if (this.tapDue) { this.tapDue = false; this.packTaps(m); }
+    const R = this.rehearsal;
+    if (!this.statusDue && !R) return;
+    this.statusDue = false;
     if (this.replay.length) this.dispatch(currentFrame);
     if (this.due.size && currentTime >= this.until) {
       // Retire each card in the engine before replaying queued commands.
@@ -703,7 +739,7 @@ class S88Processor extends AudioWorkletProcessor {
       if (this.cards.size) this.come(Array.from(this.cards.keys(), id => [id, null, 'Timed out']));
       if (this.due.size && !this.cards.size) this.goOn();
     }
-    const R = this.rehearsal, full = ++this.ticks % 8 === 0 && this.quiet * 128 < sampleRate ? 1 : 0; // (the tape's picture, not of a silence that grows)
+    const full = ++this.ticks % 8 === 0 && this.quiet * 128 < sampleRate ? 1 : 0; // (the tape's picture, not of a silence that grows)
     if (this.numbers && !R && m._s88_status_numbers) return this.tellNumbers(m, m._s88_status_numbers, full);
     const p = m._s88_status(full);
     if (R) { // (nobody looks at it: only which tracks have sounded)
@@ -829,30 +865,7 @@ class S88Processor extends AudioWorkletProcessor {
       this.tapFrames += 30 * n;
       if (this.tapFrames >= sampleRate) {
         this.tapFrames %= sampleRate;
-        // Leave unread hits in the engine until the consumer owns a free buffer.
-        const hdr = this.tapSabHdr;
-        const ready = hdr ? Atomics.load(hdr, 4) === this.tapSabSeq : this.tapPool.length > 0;
-        const len = ready ? m._s88_tap_pack(-1) : 0;
-        if (len > 0) {
-          const ptr = m._s88_tap_data(), heap = m.HEAPU8;
-          if (hdr && this.tapSabData && len <= this.tapSabSlotBytes) {
-            const seq = (this.tapSabSeq + 1) | 0;
-            const slot = seq & 1, start = slot * this.tapSabSlotBytes;
-            for (let i = 0; i < len; ++i) this.tapSabData[start + i] = heap[ptr + i];
-            Atomics.store(hdr, 1 + slot, len);
-            Atomics.store(hdr, 0, seq);
-            this.tapSabSeq = seq;
-          } else {
-            const packet = this.tapPool.pop();
-            if (packet) {
-              for (let i = 0; i < len; ++i) packet.bytes[i] = heap[ptr + i];
-              packet.len = len;
-              packet.type = 'tap';
-              this.tapTransfer[0] = packet.buf;
-              this.port.postMessage(packet, this.tapTransfer);
-            }
-          }
-        }
+        this.tapDue = true;
       }
     }
     this.frames += n;
@@ -861,11 +874,13 @@ class S88Processor extends AudioWorkletProcessor {
       this.wall = t0 / 1000;
       // OfflineAudioContext can finish the entire song before the page echoes a turn.
       if (this.rehearsal) { this.tidy(); return true; }
-      if (!this.asleep && !this.owed) {
-        this.owed = true; this.dueWall = t0;
-        if (this.bell) { Atomics.add(this.bell, BELL, 1); Atomics.notify(this.bell, BELL); }
-        else if (!this.ahead) this.port.postMessage(TURN);
-      }
+      if (!this.asleep) this.statusDue = true;
+    }
+    if ((this.statusDue || this.tapDue) && !this.asleep && !this.owed) {
+      this.owed = true;
+      if (this.statusDue) this.dueWall = t0;
+      if (this.bell) { Atomics.add(this.bell, BELL, 1); Atomics.notify(this.bell, BELL); }
+      else if (!this.ahead) this.port.postMessage(TURN);
     }
     const ms = globalThis.__s88now() - t0, J = this.js;
     if (meter) meter.time(t0, ms);

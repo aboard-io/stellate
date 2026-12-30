@@ -981,7 +981,7 @@ add_test(NAME s88dspmatrix COMMAND s88dspmatrix WORKING_DIRECTORY ${CMAKE_BINARY
 
 # Real-time contract: zero audio-thread allocations (ScopedNoAlloc), lock-free stress, block-size invariance
 add_executable(s88rtcontract tests/s88_rt_contract.cpp)
-target_link_libraries(s88rtcontract PRIVATE s88_engine Threads::Threads)
+target_link_libraries(s88rtcontract PRIVATE s88_engine s88_host Threads::Threads)
 target_compile_definitions(s88rtcontract PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_TEST_RT_ALLOC_GUARD)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_compile_definitions(s88rtcontract PRIVATE S88_WRAP_MALLOC)

@@ -186,10 +186,12 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
 
 void InsertProc::forget() {
     if(auto f=fuzzMade.load()) f->reclaim();
+    if(auto f=delayMade.load()) f->reclaim();
     if(auto f=verbMade.load()) f->reclaim();
     if (noticeMade) noticeMade->reclaim();
     delete mcOld.exchange(nullptr, std::memory_order_acq_rel);
     if (NetInsert* q = net.load(std::memory_order_acquire)) q->forget();
+    if (drone::Unit* d = droneU.load(std::memory_order_acquire)) d->forget();
 }
 
 void InsertProc::restart(bool seeking) {

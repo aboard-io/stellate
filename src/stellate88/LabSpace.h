@@ -87,8 +87,13 @@ template<class Layout> struct Space {
     } asked[2];
     uint64_t turns=0;
     std::atomic<int> keep{1};
-    static void drop(Special* f) {
-        while(f) {auto next=f->older; delete f; f=next;}
+    void drop(Special* f) {
+        while(f) {
+            auto next=f->older;
+            for(auto& request:asked) if(request.at==f) request={};
+            delete f;
+            f=next;
+        }
     }
     Space()=default;
     Space(const Space&)=delete;
@@ -175,7 +180,8 @@ template<class Layout> struct Space {
         }
         made.release();
         f->turn.store(++turns);
-        asked[1]=std::move(asked[0]);
+        if(keep.load()==2) asked[1]=std::move(asked[0]);
+        else asked[1]={};
         asked[0]={f,requested,impulse,s.irData};
         // (what the audio thread has not taken yet, and nobody wants now)
         Special** end=&f->older;
@@ -183,7 +189,7 @@ template<class Layout> struct Space {
             auto next=old->older;
             old->older=nullptr;
             if(keep.load()==2 && old==asked[1].at) {*end=old; end=&old->older;}
-            else delete old;
+            else drop(old);
             old=next;
         }
         incoming.store(f);

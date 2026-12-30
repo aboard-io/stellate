@@ -33,6 +33,7 @@ Engine::Engine() : lent(std::make_unique<Lenders>()), ghosts(size_t(numTracks * 
 #ifndef S88_MOVE_SILVERFISH
     // The fixed Move bank has its own oscillator and no sample playback.
     sincTab(); // (its table made here, never on the audio thread)
+    installAudioBridges(); // (global audio bridge pointers initialized once, off the audio thread)
 #endif
     for (int t = 0; t < numTracks; ++t)
         for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; v.t = t; v.ghost = true; }
