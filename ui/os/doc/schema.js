@@ -1011,7 +1011,7 @@ function build(M) {
     if (slot === old) return;
     const drums = slot.mode === 3 || slot.mode === undefined && slot.kit;
     if (slot.patch && slot.patch !== old?.patch) visit(slot.patch,old?.patch);
-    else if (!slot.patch && !drums && (slot.patch === null || old?.patch)) visit(null,old?.patch);
+    else if (!slot.patch && !drums && (!old || slot.patch === null || old.patch)) visit(null,old?.patch);
     if (slot.kit !== old?.kit) slot.kit?.forEach((p,i) => {
       if (p !== old?.kit?.[i]) visit(p,old?.kit?.[i]);
     });
@@ -1023,28 +1023,47 @@ function build(M) {
 
   // A fresh file is the source of any private legacy voices. Keep just
   // their read-only settings for undo after a removal, until the next file.
-  /** @type {LegacySettings[]} */
+  /** @typedef {{ settings: LegacySettings, family: string | null }} Retired */
+  /** @param {Patch} p @returns {Retired | null} */
+  const retired = p => {
+    const settings = legacy(p);
+    return settings && { settings, family: M.operatorFamily(p.ops?.[0]) };
+  };
+  /** @param {Retired[]} list @param {Retired} q */
+  const among = (list,q) => list.some(x => x.family === q.family && root.S88Ops.equal(x.settings,q.settings));
+  /** @type {Retired[]} */
   const originals = [];
-  S.openSounds = song => {
-    originals.length = 0;
+  // KEEP: undo can bring back the song before it
+  S.openSounds = (song,keep = false) => {
+    if (!keep) originals.length = 0;
     for (const tr of song.tracks) patches(tr,undefined,p => {
-      if (!p) return;
-      const settings = legacy(p);
-      if (settings) originals.push(root.S88Ops.clone(settings));
+      const q = p && retired(p);
+      if (q && !among(originals,q)) originals.push(root.S88Ops.clone(q));
     });
   };
+  // The factory's own, whatever a copy of one is called now
+  /** @type {{ of: unknown, n: number, list: Retired[] }} */
+  let factory = { of: null, n: 0, list: [] };
+  function factorySounds() {
+    const of = root.S88L?.presets?.patches || [];
+    if (factory.of === of && factory.n === of.length) return factory.list;
+    /** @type {Retired[]} */
+    const list = [];
+    for (const rec of of) {
+      const q = rec.patch && retired(M.patch(rec.patch));
+      if (q) list.push(q);
+    }
+    factory = { of, n: of.length, list };
+    return list;
+  }
 
   /** @param {Patch} p @param {Patch|null|undefined} old @param {boolean} load
    * @param {()=>boolean} carried */
   function patchIssue(p,old,load,carried) {
     const equal = root.S88Ops.equal;
-    const settings = legacy(p);
-    if (settings && !(old && equal(settings,legacy(old)))) {
-      if (!load && !carried()) return legacyError;
-      const factory = root.S88L?.presetNamed?.('patches',p.name);
-      if (!(factory?.patch && equal(settings,legacy(M.patch(factory.patch)))) &&
-          !originals.some(x => equal(settings,x))) return legacyError;
-    }
+    const mine = retired(p);
+    if (mine && !(old && equal(mine.settings,legacy(old))) && !carried() &&
+        !(load && (among(originals,mine) || among(factorySounds(),mine)))) return legacyError;
     // A command loads a complete instrument or four operator slots.
     // Compact file patches are expanded by migration before coming here.
     const ops = p.ops, before = old?.ops;
@@ -1065,7 +1084,9 @@ function build(M) {
       if (!load && before.some(o => o.type !== 'OFF')) return familyError;
       // Retagging the old operator is still a field edit, whatever else
       // changed outside it. A bank exchange can bring that exact voice back.
-      if (family && was && equal(op,{...was,type:op.type}) && !carried()) return familyError;
+      // (Two voices that nobody has touched are alike but for the type.)
+      if (family && was && equal(op,{...was,type:op.type}) && !carried() &&
+          !(load && equal(op,M.op({type:op.type})))) return familyError;
     }
     return '';
   }
@@ -1082,8 +1103,8 @@ function build(M) {
         if (!p) { issue = familyError; return; }
         const carried = () => {
           let found = false;
-          const source = start[i];
-          if (source) patches(source,undefined,q => { if (root.S88Ops.equal(q,p)) found = true; });
+          for (const source of load ? start : start.slice(i,i + 1))
+            patches(source,undefined,q => { if (root.S88Ops.equal(q,p)) found = true; });
           return found;
         };
         issue = patchIssue(p,prior,load,carried);

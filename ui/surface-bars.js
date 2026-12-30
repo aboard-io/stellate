@@ -37,7 +37,9 @@ function make(g) {
   /** @type {{ to: number, frame: number } | null} */
   let gliding = null;
   const still = () => { if (gliding) cancelAnimationFrame(gliding.frame); gliding = null; };
-  root.S88Doc?.listeners.push((/** @type {string} */ why) => { if (why === 'load') still(); });
+  root.S88Doc?.listeners.push((/** @type {string} */ why, /** @type {{ path: unknown[] }[]} */ ops = []) => {
+    if (why === 'load' || ops.some(op => !op.path.length)) still();
+  });
   /** To the zoom K. X: the px of the box whose bar stays there, or null for the whole song, from its first bar
    * @param {{ box: HTMLElement }} q @param {number} k @param {number | null} x */
   function glide(q, k, x) {

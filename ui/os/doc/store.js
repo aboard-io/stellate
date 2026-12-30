@@ -259,7 +259,10 @@ Doc.load = (song, o = {}) => {
   if (errors.length) return refuse(o, O.set([], s), errors);
   const problem = singLimit(s);
   if (problem) { Doc.onRefused?.(problem); return false; }
-  if (o.undoable && M.song) return Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
+  if (o.undoable && M.song) {
+    S.openSounds(s, true);
+    return Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
+  }
   for (const f of Doc.rules) { const more = f(null, s); if (Array.isArray(more)) for (const op of more) if (!S.checkOp(s, op).length) s = O.apply(s, O.clone(op)); }
   trial = null;
   if (look && !taking) drop();
@@ -832,16 +835,29 @@ Doc.provisional = () => {
 function clear(there, back) {
   if (!shared) return true;
   try { if (O.equal(O.applyAll(O.applyAll(M.song, there), back), M.song)) return true; } catch { /* its place is not there any more */ }
-  Doc.onRefused?.('Somebody else has changed this since. It stays as it is');
   return false;
 }
+/** The last step of LIST that can be taken, or null. One that somebody else has written over is refused, and stays. Asked again
+ *  at once, it is put aside for the one before it: but not a step that moves the places of the others
+ *  @param {HistoryEntry[]} list @param {(e: HistoryEntry) => boolean} can */
+function lastOf(list, can) {
+  let e = list.at(-1);
+  if (e && e === blocked && !can(e) && e.ops.every(op => op.op === 'set' && op.path.length)) { list.pop(); e = list.at(-1); }
+  blocked = null;
+  if (!e || can(e)) return e || null;
+  blocked = e;
+  Doc.onRefused?.('Somebody else has changed this since. It stays as it is. Again: the step before it');
+  return null;
+}
+/** @type {HistoryEntry | null} */
+let blocked = null;
 Doc.undo = () => {
   if (Doc.refuseEdit?.()) return null;
   Doc.sync();
   if (!history.length) return null;
   return without(() => {
-    const e = history.at(-1);
-    if (!e || !clear(e.inv, e.ops)) return null;
+    const e = lastOf(history, x => clear(x.inv, x.ops));
+    if (!e) return null;
     history.pop();
     replay(e.inv);
     future.push(e);
@@ -855,8 +871,8 @@ Doc.redo = () => {
   Doc.sync();
   if (!future.length) return null;
   return without(() => {
-    const e = future.at(-1);
-    if (!e || !clear(e.ops, e.inv)) return null;
+    const e = lastOf(future, x => clear(x.ops, x.inv));
+    if (!e) return null;
     future.pop();
     replay(e.ops);
     history.push(e);
