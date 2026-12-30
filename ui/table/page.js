@@ -722,6 +722,9 @@ function mount(el, host) {
   let tapped = 0, tappedPick = '';
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let lingers;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let holdAdd;
+  const clearHoldAdd = () => { clearTimeout(holdAdd); holdAdd = undefined; };
   const says = (/** @type {TableVec2} */ xy, /** @type {string} */ text) => {
     long.hidden = false;
     if (long.textContent !== text) { long.textContent = text; hud?.announce(text); }
@@ -758,17 +761,19 @@ function mount(el, host) {
     return { d: n0[0], hand: { what: 'peg', pick, slot: x.slot, step: j, q, id, from: xy, along: [(t[0] - lj[0]) / w, (t[1] - lj[1]) / w], a: f ? Math.atan2(f[1] - o.y, f[0] - o.x) : 0 } };
   };
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
-  /** @type {(TableHandsContext & { quietClose?: () => void }) | null} */
+  /** @type {TableGripController | null} */
+  let grips = null;
+  /** @type {(TableHandsContext & { quietClose?: () => void; hasGrip?: (xy: TableVec2) => boolean }) | null} */
   const hands_ = room && stand ? {
     run, say, keep: () => {}, worn, says, stand, room, table, choose: id => choose(id, true), press,
-    takes: sl => take(sl), quietClose: () => hud?.closeRing?.(), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
+    takes: sl => take(sl), quietClose: () => hud?.closeRing?.(), hasGrip: (/** @type {TableVec2} */ xy) => Boolean(grips?.over(xy)), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
     chosen: sl => { choose('g' + sl); hud?.openRing(sl); }, twice: sl => { if (nearTo !== sl && stand.hasNear(sl)) goTo('g' + sl); },
     // A monitoring or selection button can change a lamp without editing the song.
     paint: () => { last = ''; soon(); }, hush: () => { long.hidden = true; },
     linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); },
   } : null;
   const piano = hands_ ? root.S88TablePiano.make(hands_) : null;
-  const grips = hands_ ? root.S88TableGrip.make(hands_) : null;
+  grips = hands_ ? root.S88TableGrip.make(hands_) : null;
   const cables = hands_ && root.S88RoomCables ? root.S88RoomCables.make({ ...hands_, reveal: () => { if (nearTo < 0) return false; outer(); return true; } }) : null;
   const panels = hands_ ? root.S88RoomHand.make({ ...hands_,
     approach(/** @type {number} */ sl, /** @type {unknown} */ module) {
@@ -836,6 +841,7 @@ function mount(el, host) {
   /** @param {PointerEvent} ev */
   const begin = ev => {
     if (!room || !stand) return;
+    clearHoldAdd();
     const xy = at(ev);
     const wasRingSlot = hud?.ringSlot?.() ?? -1;
     // (a right click never presses what is in an open ring: it asks again, at its own place)
@@ -928,7 +934,18 @@ function mount(el, host) {
     }
     const i = stand.near(xy[0], xy[1], touch ? 22 : 12);
     const str = i >= 0 ? s.strings[i] : undefined;
-    if (i >= 0 && str) hand = { what: 'level', pick: 's' + i, i, id, from: xy, value: str[4] };
+    if (i >= 0 && str) { hand = { what: 'level', pick: 's' + i, i, id, from: xy, value: str[4] }; return; }
+    // A long hold on empty floor brings up Add at that spot (touch equivalent of right-click).
+    if (touch) {
+      const holdId = ev.pointerId;
+      holdAdd = setTimeout(() => {
+        holdAdd = undefined;
+        if (!hand || hand.what !== 'pan' || hand.moved || hand.pick || fingers.size !== 1 || !fingers.has(holdId)) return;
+        hand = null;
+        tapped = 0; tappedPick = '';
+        hud?.addAt(xy);
+      }, 700);
+    }
   };
 
   /** @param {PointerEvent} ev */
@@ -948,6 +965,7 @@ function mount(el, host) {
     fingers.set(ev.pointerId, xy);
     if (!hand) return;
     const far = hand.from ? Math.hypot(xy[0] - hand.from[0], xy[1] - hand.from[1]) : 9;
+    if (far >= 4) clearHoldAdd();
     if (hand.what === 'lock-pan') {
       if (fingers.size < 2 || !hand.was) return;
       const vals = [...fingers.values()], a = vals[0], b = vals[1], [c, d] = hand.was;
@@ -1047,6 +1065,7 @@ function mount(el, host) {
   };
   /** @param {PointerEvent} ev */
   const end = ev => {
+    clearHoldAdd();
     if (hud?.onPointerUp(ev)) return;
     if (tray && tray.end(ev)) return;
     if (room && held_.some(q => q === cables ? cables.end(ev, at(ev)) : q.end(ev))) {
@@ -1184,7 +1203,6 @@ function mount(el, host) {
         note = notes.reduce((a, b) => (Math.abs(b - note) < Math.abs(a - note) ? b : a), firstNote);
       }
       take(pt.t.slot);
-      if (s.chosen !== pt.t.slot) run('room.choose', { slot: pt.t.slot });
       stand?.userTouch?.(pt.t.slot, true);
       press(note, true, pt.t.slot, 96);
       keyDown.set(kLow, { note, slot: pt.t.slot });
@@ -1392,7 +1410,7 @@ function mount(el, host) {
       root.S88VideoPanel?.close(); root.S88BenchPanel?.close();
       desk?.laid.clear(); desk?.focus.clear();
       live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked);
-      clearTimeout(said); clearTimeout(lingers);
+      clearTimeout(said); clearTimeout(lingers); clearHoldAdd();
       hud?.off(); tray?.off(); session?.off();
       if (room) held_.forEach(q => q.off());
       releaseKeys();

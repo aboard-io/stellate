@@ -239,6 +239,7 @@ const LOAD_ORDER = [
   'ui/tape-batch.js',
   'ui/tape-room.js',
   'ui/table/tape.js',
+  'ui/table/play-map.js',
   'ui/table/stand.js',
   'ui/table/piano-roll.js',
   'ui/table/piano-hand.js',
@@ -1297,7 +1298,7 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   const roomObj = w.S88Table.page.room;
   const standObj = w.S88Table.page.stand;
 
-  // Cello string pluck from afar (grip-hand.js wire): plays AND opens ring on first press!
+  // Cello string pluck from afar (grip-hand.js wire): plays on first press, never opens ring.
   C.exec('room.use', { preset: 'cello-bricks' });
   // Leave the close-up from the preceding placement before testing a far press.
   stepFrames(2);
@@ -1314,9 +1315,9 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   canvas.dispatchEvent({ type: 'pointerdown', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
   canvas.dispatchEvent({ type: 'pointerup', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
   stepFrames(2);
-  assert.equal(hud.ringSlot(), cello.slot, 'first press on far cello string must open cello action ring');
+  assert.equal(hud.ringSlot(), -1, 'first press on far cello string must play, not open action ring');
 
-  // Marimba bar press from afar (piano-hand.js touch): plays AND opens ring on first press!
+  // Marimba bar press from afar (piano-hand.js touch): plays on first press, never opens ring.
   C.exec('room.use', { preset: 'first' });
   C.exec('room.add', { kind: 'marimba', x: 0, y: 0 });
   stepFrames(35);
@@ -1328,7 +1329,7 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   canvas.dispatchEvent({ type: 'pointerdown', pointerId: 61, button: 0, pointerType: 'mouse', clientX: mSpot[0], clientY: mSpot[1], preventDefault() {}, stopPropagation() {} });
   canvas.dispatchEvent({ type: 'pointerup', pointerId: 61, button: 0, pointerType: 'mouse', clientX: mSpot[0], clientY: mSpot[1], preventDefault() {}, stopPropagation() {} });
   stepFrames(2);
-  assert.equal(hud.ringSlot(), marimba.slot, 'first press on far marimba bar must open marimba action ring');
+  assert.equal(hud.ringSlot(), -1, 'first press on far marimba bar must play, not open action ring');
 
   // Tape head press (tape.js + page.js): chooses tape head AND opens tape machine ring!
   C.exec('room.use', { preset: 'tape-first' });

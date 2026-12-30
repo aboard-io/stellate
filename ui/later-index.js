@@ -124,7 +124,7 @@ late: [
 ["table/piano-life.js","12drkw2lxc3"],
 ["table/piano-roll.js","19cfy8k7w19"],
 ["table/stand.js","25k4mb7a5wq"],
-["table/throw-hand.js","26sy7al7smj"],
+["table/throw-hand.js","1jhv56ij85p"],
 ["table/works.js","2aiq2umbepv"],
 ["tape-batch.js","1n30vh00ab6"],
 ["tape-materials.js","mi938ixsok"],
