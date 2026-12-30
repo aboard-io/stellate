@@ -1,4 +1,5 @@
 import '../ui/kit/plain.js';
+import {ids} from '../apps/gallery.mjs';
 import { cardCopy, cardKey } from './site-copy.mjs';
 // Static directories for the public site. Keep the app's library IDs intact.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -72,7 +73,14 @@ const allGenres = genres.map(g=>{
   const id = g.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   return card(g.folder.replaceAll('-',' '),g.name,[g.bpm+' BPM',g.tradition,g.place,g.year].filter(Boolean).join(' · '),'genre:'+id,'',[g.family,...g.who,g.voice].join(' '));
 });
+const demos = ids.map(id=>{
+  const {title,about,kits}=JSON.parse(read('apps/'+id+'/app.json'));
+  return {group:'SDK apps',name:title,about,href:'apps/'+id+'/',image:'media/apps/'+id+'.webp',tags:kits.join(' ')};
+});
 const sources = [
+  ['Build','Stellate SDK','Start with a kit and run your first example.','blob/next/docs/handbook/start.md'],
+  ['Build','AppKit examples','See how the five standalone apps connect their controls to the engine.','tree/next/apps'],
+  ['Build','SPL','Learn to write songs and build tools inside the studio.','blob/next/ui/docs/spl.md'],
   ['Project','Stellate','Browse the public repository, including its README and build instructions.',''],
   ['Project','License','Read the MIT license for Stellate.','blob/next/LICENSE'],
   ['Project','Architecture','Follow the connections between the interface and the engine.','blob/next/docs/ARCHITECTURE.md'],
@@ -94,10 +102,10 @@ const pages = [
     ...library(['patches','gm'],i=>i.kind==='gm'?'General MIDI':i.family)]],
   ['composition','a composition tool','score','Start with a line, a chord or a pattern. Open a writing tool or try a transformation on your notes.',[...apps.filter(x=>x.group==='Writing'),...library(['mangles'],()=> 'Transformations')]],
   ['genre','a genre','genres','Search by style, place, instrument or tempo. Choose a genre to see its library card, then write a song in the studio.',allGenres],
-  ['app','an app','room','Open a studio in the browser. For the Mac, iOS and VST3 editions, see downloads.',apps],
+  ['app','an app','room','Play a standalone app built with the SDK, or step into a studio inside Stellate.',[...demos,...apps]],
   ['source','the source code','arrange','Explore Stellate on GitHub. The code links below follow the next branch.',sources],
 ];
-const pathKey = href => href.slice(repo.length).replace(/^\//,'') || 'repository';
+const pathKey = href => href.startsWith('apps/') ? href : href.slice(repo.length).replace(/^\//,'') || 'repository';
 function grid(name) {
   const groove = grooves.find(g=>g.name.toLowerCase()===name.toLowerCase());
   const {notes,len} = groove.drums;
@@ -119,7 +127,9 @@ const shortcuts = current => '<div class="shortcuts wrap" role="group" aria-labe
 }).join('')+'</div>';
 const home=read('site/index.html').replace(/<!-- shortcuts:start -->[\s\S]*?<!-- shortcuts:end -->/,'<!-- shortcuts:start -->'+shortcuts('')+'<!-- shortcuts:end -->');
 if (!home.includes('<!-- find:start -->')) throw Error('Missing homepage directory');
-emit('index.html',home.replace(/<!-- find:start -->[\s\S]*?<!-- find:end -->/,`<!-- find:start -->
+const previews = demos.map(({name,about,href,image})=>
+  `<a href="${href}"><img src="${image}" width="870" height="600" loading="lazy" alt=""><h3>${esc(name)}</h3><p>${esc(about)}</p></a>`).join('\n');
+emit('index.html',home.replace(/<!-- demos:start -->[\s\S]*?<!-- demos:end -->/, '<!-- demos:start -->'+previews+'<!-- demos:end -->').replace(/<!-- find:start -->[\s\S]*?<!-- find:end -->/,`<!-- find:start -->
 <section class="wrap section" id="find"><div class="eyebrow">Explore Stellate</div>
 <h2>What do you need<span>?</span></h2>
 <div class="directory">${directory}</div></section>

@@ -30,6 +30,8 @@ const siteReady = S88L10n.ready().then(() => {
     });
   }
   for (const link of all('a[href^="daw/"]')) link.href=siteApp(link.hash);
+  words('[data-web]',el=>el.dataset.web);
+  words('.examples p',el=>'app-copy-'+slug(el.parentElement.getAttribute('href')));
   words('title',page+'-window');
   words('header .button,.actions .hot','launch');
   words('footer a:not(.brand)[href="#top"]','top');
@@ -43,6 +45,9 @@ const siteReady = S88L10n.ready().then(() => {
   words('.poster strong','movie');
   words('.poster .eyebrow','movie-duration');
   words('[data-time]',el=>'chapter-'+slug(el.dataset.time));
+  for (const b of all('[data-action]')) {
+    b.dataset.action = translate('action-'+slug(b.dataset.try),b.dataset.action);
+  }
   words('.shortcuts a',el=>'shortcut-'+el.dataset.kind);
   words('#film summary','film-notes');
   words('#film details p:nth-of-type(1)','movie-story');

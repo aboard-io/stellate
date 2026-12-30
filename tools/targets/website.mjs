@@ -1,4 +1,5 @@
 // Keep the homepage media outside the app's offline inventory and native bundles.
+import {copyApps} from './apps.mjs';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
@@ -13,6 +14,7 @@ export function build({root,out}) {
   const next = fs.mkdtempSync(out+'.new-');
   try {
     fs.cpSync(path.join(root,'site'),next,{recursive:true});
+    copyApps(root,next);
     const hash = createHash('sha256');
     for (const file of fs.readdirSync(next,{recursive:true}).sort()) {
       const name = path.join(next,file);

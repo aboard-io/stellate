@@ -19,3 +19,5 @@ site-sounds = { $count ->
     [one] One sound
    *[other] { $count } sounds
     }
+site-copy-ok = Copied. Paste into Script.
+site-copy-manual = Select the code and copy it.

@@ -24,16 +24,38 @@ try {
     await page.waitForFunction(()=>document.querySelector('video').duration>0);
     assert(cues.at(-1)<await page.locator('video').evaluate(v=>v.duration));
   }
+  await page.locator('.chapters button[data-try="#code"]').click();
+  await page.locator('.try[href="#code"]').waitFor();
+  await page.locator('.try').click();
+  assert(await page.locator('video').evaluate(v=>v.paused));
   const racks = await page.locator('#rack-list a').evaluateAll(links=>links.map(a=>a.href));
   assert(racks.length && racks.every(h=>h.startsWith(locationOf('rack:'))));
   function locationOf(id) {return origin+'daw/#'+id;}
   const example = await page.locator('#rack-list summary .description').first().innerText();
   assert(example.length>10);
+  const apps = await page.locator('.examples a').evaluateAll(links=>links.map(a=>a.href));
+  assert.equal(new Set(apps).size,5);
+  await page.locator('#speed').fill('122');
+  const source = await page.locator('#spl').textContent();
+  assert.match(source,/180, 122\)/);
+  await page.locator('#code a[href*="room:script"]').click();
+  await page.locator('.r-script textarea').click({timeout:60000});
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.evaluate(text=>document.execCommand('insertText',false,text),source);
+  await page.click('[data-k=script-run]');
+  await page.waitForFunction(()=>window.S88.song.bpm===122);
+  assert.equal(await page.locator('[data-k="spl.speed"]').getAttribute('aria-valuenow'),'122');
+  await page.goto(origin+'find-app.html');
+  assert.deepEqual(await page.locator('.result[href^="apps/"]').evaluateAll(as=>as.map(a=>a.href)),apps);
+  for (const url of apps) {
+    await page.goto(url);
+    await page.locator('.ak-shell #play.pl-b svg').first().waitFor();
+  }
   for (const url of pages) {
     await page.goto(url);
     assert.equal(await page.locator('.shortcuts a[aria-current=page]').evaluate(a=>a.href),url);
     assert(await page.locator('.result').evaluateAll((rows,base)=>rows.length>0 && rows.every(row=>
-      row.querySelector('p')?.textContent.trim() && (row.href.startsWith(base+'daw/#') || row.href.startsWith('https://github.com/aboard-io/stellate'))),origin),url);
+      row.querySelector('p')?.textContent.trim() && (row.href.startsWith(base+'daw/#') || row.href.startsWith(base+'apps/') || row.href.startsWith('https://github.com/aboard-io/stellate'))),origin),url);
     await page.locator('input').fill('zzzzzzzz');
     assert.equal(await page.locator('.result:visible').count(),0);
     await page.locator('.filters button').click();

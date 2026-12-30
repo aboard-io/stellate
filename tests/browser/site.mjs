@@ -42,6 +42,18 @@ export async function serve(dir, change = (/** @type {string} */ path, /** @type
     let file = join(dir,path);
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file,'index.html');
     if (!existsSync(file)) { res.writeHead(404).end(); return; }
+    // A chapter jump needs the same byte-range support as the media host.
+    if (extname(file)==='.mp4') {
+      const data = change(path,readFileSync(file));
+      const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+      const start = range ? Number(range[1]) : 0;
+      const end = range?.[2] ? Math.min(Number(range[2]),data.length-1) : data.length-1;
+      if (start>end) { res.writeHead(416,{'Content-Range':'bytes */'+data.length}).end(); return; }
+      if (range) res.setHeader('Content-Range',`bytes ${start}-${end}/${data.length}`);
+      res.writeHead(range ? 206 : 200,{'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Length':end-start+1,'Cache-Control':'no-cache'});
+      res.end(data.subarray(start,end+1));
+      return;
+    }
     res.writeHead(200,{'Content-Type':TYPES[extname(file)]||'application/octet-stream','Cache-Control':'no-cache',
       'Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp'});
     res.end(change(path, readFileSync(file)));

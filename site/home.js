@@ -53,11 +53,53 @@ cues.hidden = false;
 function jump(seconds) {
   film.currentTime = Number(seconds);
   watch();
+  showChapter();
   film.scrollIntoView({ block: 'center' });
 }
 for (const chapter of cues.querySelectorAll('button')) {
   chapter.onclick = () => jump(chapter.dataset.time);
 }
+const tryLink = cues.querySelector('.try');
+tryLink.addEventListener('click',()=>film.pause());
+const chapters = [...cues.querySelectorAll('[data-time]')];
+let active;
+function showChapter() {
+  const current = poster.hidden && chapters.findLast(b => Number(b.dataset.time) <= film.currentTime);
+  if (current === active) return;
+  if (active) active.removeAttribute('aria-current');
+  tryLink.hidden = !current;
+  if (current) {
+    current.setAttribute('aria-current','time');
+    const path = current.dataset.try;
+    tryLink.href = path.startsWith('daw/#') ? siteApp(path.slice(4)) : path;
+    tryLink.textContent = current.dataset.action + ' ↗';
+  }
+  active = current;
+}
+film.addEventListener('play', showChapter);
+film.addEventListener('timeupdate', showChapter);
+film.addEventListener('ended', showChapter);
+
+const speed = document.querySelector('#speed');
+const code = document.querySelector('#spl');
+const status = document.querySelector('#copied');
+function setSpeed() {
+  code.querySelector('strong').textContent = speed.value;
+  document.querySelector('output[for=speed]').value = speed.value + ' BPM';
+  status.textContent = '';
+}
+speed.oninput = setSpeed;
+setSpeed();
+document.querySelector('#copy-code').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    status.textContent = siteText('site-copy-ok');
+  } catch {
+    window.getSelection()?.selectAllChildren(code);
+    status.textContent = siteText('site-copy-manual');
+  }
+};
+
 const rackList = document.querySelector('#rack-list');
 const rackSearch = document.querySelector('.rack-tools input');
 const rackCount = document.querySelector('.rack-tools output');

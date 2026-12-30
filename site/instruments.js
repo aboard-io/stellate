@@ -92,11 +92,10 @@ siteReady.then(async () => {
     racks.style.opacity=rackMix;
     if(rackMix>0) {
       const zoom=ease((t-14.5)/7);
-      const size=.83*Math.pow(.217,zoom);
+      const size=Math.pow(.217,zoom);
       tiles.forEach(({img,x,y},i)=>{
         const scale=i===0?1:ease((zoom-.71*Math.sqrt(i/24))/.27);
-        img.style.width=(size*100)+'%';
-        img.style.transform='translate(-50%,-50%) translate('+x*109+'%,'+y*109+'%) scale('+scale+') rotateY('+15*Math.sin(t*.98+i)+'deg)';
+        img.style.transform='translate(-50%,-50%) scale('+size+') translate('+x*109+'%,'+y*109+'%) scale('+scale+') rotateY('+15*Math.sin(t*.98+i)+'deg)';
       });
     }
     if(rackMix===1) return;
@@ -121,10 +120,12 @@ siteReady.then(async () => {
       gl.drawArrays(gl.TRIANGLES,start,end-start);
     });
   }
+  const film = document.querySelector('video');
+  film.addEventListener('pause',resume);
   function frame(now) {
     request=0;
-    if (!visible || document.hidden || reduced.matches) return;
-    if (last && now-last<32) return schedule();
+    if (!visible || !film.paused || document.hidden || reduced.matches) return;
+    if (last && now-last<15) return schedule();
     if (last) time+=Math.min(.1,(now-last)/1000);
     last=now;draw();schedule();
   }

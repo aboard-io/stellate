@@ -1,6 +1,6 @@
 # Managing stellate.app
 
-Use one checkout and publish the website and studio as a single release. The homepage at `/` and nine searchable directories are static files. The studio at `/daw/` is the existing installable web target with its own manifest and service worker. Its cache, the Mac and iOS bundles, and the standalone `web` target stay independent of the homepage media.
+Use one checkout and publish the website and studio as a single release. The homepage at `/` and nine searchable directories are static files. Five standalone SDK examples live at `/apps/`. The website and apps targets share the same browser module collector in `tools/targets/apps.mjs`. The studio at `/daw/` is the existing installable web target with its own manifest and service worker. Its cache, the Mac and iOS bundles, and the standalone `web` target stay independent of the homepage media.
 
 ## Build and preview
 
@@ -38,6 +38,12 @@ Publish the contents of `dist/website/` to a new versioned directory. Keep `dist
 - Keep `3.stellate.app` accessible during migration. Its browser storage is separate from the apex. Give people an export and import path for local songs before considering redirects. Preserve query strings and fragments on studio links. Test bookmarked racks and shared songs. Check existing apex storage for conflicts before switching.
 - The numbered-release deploy script safeguards the existing live roots. Leave those safeguards in place. The existing Pages workflow still publishes the standalone web app. Neither one is an apex deploy command. DNS, host configuration, worker migration and publication are separate release work.
 
+## SPL and SDK
+
+The tempo control on the homepage edits the starting value in the displayed SPL. Copy it into Script and run it on a song to create a working control. The website browser test runs this exact example at a different speed, then checks the tempo and the control.
+
+`apps/gallery.mjs` supplies the app order. Each app’s manifest supplies the name and description for the homepage, app directory and standalone gallery. Put a matching screenshot in `site/media/apps/<id>.webp` at 870 × 600. Regenerate the cards with `node tools/site-find.mjs`. The examples use relative URLs under `/kits/` and `/ui/`, so publish the entire output.
+
 ## Media
 
 The hero loops from the concert grand to a selection of distinct Room instruments and then the rack gallery. Regenerate the geometry with `node tools/site-instruments.mjs` and commit `site/models.js` when the instruments change. The animation reuses the rack directory previews and stops for reduced motion. The rainbow badge in `site/mark.svg` uses the eight bars of the original [app icon](../tools/icons/app.mjs).
@@ -46,7 +52,9 @@ The film opens the [included Mozart score](../ui/spl/scores/mozart-alla-turca.sp
 
 ## Keeping the player in sync
 
-The chapter buttons in [index.html](../site/index.html) seek in seconds. The 82-second cut starts the music at 2.52 seconds. Four bars at 126 BPM in 2/4 take 480/126 seconds. Update the cue times, duration, credits and cover together if the edit changes.
+The 50 fps master uses smooth camera moves rendered directly in the Room for the jazz trio and music box. Keep the whole 3D canvas in those shots and crop the navigation out of editor close-ups. The screencasts illustrate the instruments and controls over an edited soundtrack.
+
+The chapter buttons in [index.html](../site/index.html) seek in seconds. The 82-second cut starts the music at 2.52 seconds. Four bars at 126 BPM in 2/4 take 480/126 seconds. Each button carries the seek time, action label and destination. Keep the cues in order and set keyframes at cuts for efficient seeking. Update actions, duration, credits and cover together if the edit changes.
 
 ## Rack directory
 
