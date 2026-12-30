@@ -600,6 +600,9 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         // Qanun courses keep their lower partials ringing after the nail leaves.
         const double decayScale = qanun ? lossScale * (.54 + .16 * std::min(1., fs / 4000.))
             : oud ? lossScale * (.88 + .12 * std::min(1., fs / 1800.)) : lossScale;
+        // Let the nail speak briefly. Higher partials lose energy at the
+        // bridge faster than the fundamental, including on the slow axis.
+        if (qanun) held += lossScale * 10. * (k - 1.) / (k + 2.) * fs / (fs + 850.);
         const double sv = (sigmaStr(cs, fs) + gB) * decayScale * quicker + palmLoss(f) + held, sh = (sigmaStr(cs, fs) + P.hG * gB) * decayScale * quicker + palmLoss(f) + held;
         a *= lent(f, sigmaStr(cs, fs), bridge, sv);
         // the two polarisations share the pluck: the slow one R dB under the fast, the two together a at the start
@@ -609,8 +612,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         if (qanun) {
             // Blend the narrow skin resonances with a broadband bridge
             // response. Preserve phase and limit the lift at modal nulls.
-            const double radiation = .52 + .76 * fs * fs / (fs * fs + 1200.*1200.);
-            const double gain = .12 + radiation / std::max(.12, std::sqrt(hr*hr + hi*hi));
+            const double radiation = .57 + .24 * fs * fs / (fs * fs + 2500.*2500.);
+            const double gain = .09 + radiation / std::max(.12, std::sqrt(hr*hr + hi*hi));
             hr *= gain;
             hi *= gain;
         }
@@ -647,7 +650,9 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             // their phases at release to break up the synchronous sweep.
             double real = hr, imag = hi;
             if (qanun && q != 1) {
-                const double phase = 2 * PI * fq * (q == 0 ? .0017 : -.0023);
+                // Keep the crossing time a fraction of one period as
+                // the courses shorten, avoiding a notch in the high register.
+                const double phase = 2 * PI * fq / f1 * (q == 0 ? .17 : -.24);
                 const double co = s88m::cos(phase), si = s88m::sin(phase);
                 real = hr * co - hi * si;
                 imag = hr * si + hi * co;

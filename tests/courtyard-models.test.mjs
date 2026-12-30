@@ -95,4 +95,24 @@ for (const coupling of [0,100]) {
   const levels = notes.map((_,i)=>10*Math.log10(L.subarray(i*SR,(i+.2)*SR).reduce((sum,v)=>sum+v*v,0)));
   const spread = Math.max(...levels)-Math.min(...levels);
   assert(spread<7,'qanun attack spread in dB '+spread);
+
+  // After the nail transient the first two harmonics should carry
+  // the pitch. A sustained shelf of upper harmonics sounds like brass.
+  const ratios = notes.map(({n},i)=>{
+    const hz = 440*2**(((n===64?63.5:n)-69)/12);
+    function energy(h) {
+      const w = 2*Math.PI*hz*h/SR;
+      let re=0, im=0;
+      for(let j=0;j<SR/5;j++){
+        const v=L[i*SR+Math.round(.24*SR)+j]*(1-Math.cos(10*Math.PI*j/SR));
+        re+=v*Math.cos(w*j);
+        im+=v*Math.sin(w*j);
+      }
+      return re*re+im*im;
+    }
+    return [3,4,5,6,7,8].reduce((sum,h)=>sum+energy(h),0)/(energy(1)+energy(2));
+  });
+  const mean = ratios.reduce((a,b)=>a+b,0)/ratios.length;
+  assert(mean<.25,'sustained upper harmonic energy ratio '+mean);
+
 }
