@@ -742,6 +742,7 @@ interface S88AppApi {
   cubeScripts(): any[];
   cubeGallery(): any[];
   slider: {
+    layers(): GenreSliderLayerId[];
     source(): { name: string; inferred: boolean };
     monitor(): Song | null;
     target(): GenreSliderTarget;

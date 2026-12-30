@@ -2,6 +2,12 @@
 // belong to the ordinary face. This file holds only layout, selection and the preset bank.
 (function (W) {
 'use strict';
+// A standalone effect face also supplies the plot's arithmetic.
+function lfoShape() {
+  const shape = W.S88LfoShape;
+  if (!W.S88Plain.lfo) shape.use({ model: W.S88, points: W.S88D?.lfoPoints });
+  return shape;
+}
 const msg = (key, args) => W.S88L10n.t('labs-' + key, args);
 /** @param {number} x */
 const clamp = (x,lo=0,hi=100) => Math.max(lo, Math.min(hi, x));
@@ -564,7 +570,7 @@ function oscillator(p,k,code,bpm) {
 }
 function icon(key) {
   const shape = waves[options.wave.split(' ').indexOf(key)];
-  if (shape != null) return W.S88LfoShape.tile({shape});
+  if (shape != null) return lfoShape().tile({shape});
   const d = glyphs[key==='grainsize'?'beat-size':key] || glyphs[key.split('-').at(-1)];
   if (!d) return W.S88Plain.icon(key,18);
   return h('span',{class:'lab-sign','aria-hidden':'true',html:
@@ -1280,7 +1286,7 @@ function board({ctx,sheet,control,shown,status}) {
   function movement(add) {
     const n=src, k=base(n), env=n>4, mode=clocks()[n-1]&7;
     const settings=()=>source(n,ctx.full()), synced=!env && [1,2,3].includes(mode);
-    const plot=W.S88LfoShape.plot({name:wave(n),song:host.id,bpm,lfo:settings,compact:true,
+    const plot=lfoShape().plot({name:wave(n),song:host.id,bpm,lfo:settings,compact:true,
       done:host.paint, live:chips[n-1].live,
       trace:env?N=>{const l=settings();return sequence(N+1).map(i=>l.sample(i/N));}:null,
       handles(list,way) {

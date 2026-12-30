@@ -8,6 +8,11 @@
 (function () {
 'use strict';
 const SVG_NS = 'http://www.w3.org/2000/svg';
+function grid() {
+  const host = window.S88Plain?.transformGrid;
+  if (!host) throw Error('Missing transform grid host');
+  return host;
+}
 const styledDocs = new WeakSet();
 let iconHooked = false;
 /** @type {Record<string, S88IconSvgDef> | null} */
@@ -307,14 +312,14 @@ function makeMiniRoll(notes, color) {
 /** Audition a note list safely through the engine if available (non-mutating preview).
  * @param {readonly Note[]} notes */
 function defaultHear(notes) {
-  const M = window.S88;
+  const M = grid();
   if (!notes || !notes.length || !M) return;
   const sorted = notes.slice().sort((a, b) => (a.s || 0) - (b.s || 0)).slice(0, 24);
   const first = sorted[0];
   if (!first) return;
   const t0 = first.s || 0;
-  const stepMs = 60000 / Math.max(40, (M.song?.bpm || 120) * 4);
-  const track = window.S88State?.U?.track || 0;
+  const stepMs = 60000 / Math.max(40, (M.bpm || 120) * 4);
+  const track = M.track || 0;
   if (typeof M.notePreview === 'function') {
     const previewNote = M.notePreview.bind(M);
     for (const x of sorted) {
@@ -369,7 +374,7 @@ function compactLabel(label) {
  * @param {TransformProgram} prog @param {TransformRunResult | null} lastResult
  * @param {number} cellW @param {number} cellH @param {number} colGap @param {number} rowGap @param {number} lblW */
 function makeWiresSvg(prog, lastResult, cellW, cellH, colGap, rowGap, lblW) {
-  const TT = window.S88TransformTiles;
+  const TT = grid().tiles;
   const cols = prog.cols, rows = prog.rows;
   const stepX = cellW + colGap;
   const stepY = cellH + rowGap;
@@ -467,15 +472,15 @@ function makeWiresSvg(prog, lastResult, cellW, cellH, colGap, rowGap, lblW) {
  * @param {HTMLElement} host @param {TransformGridOpts} [opts] @returns {TransformGridHandle} */
 function mount(host, opts = {}) {
   ensureStyle(host?.ownerDocument);
-  const T = window.S88Transforms;
-  const TT = window.S88TransformTiles;
+  const T = grid().transforms;
+  const TT = grid().tiles;
   const P = window.S88Plain;
   const h = P.h;
 
   const getSource = () => (typeof opts.sourceNotes === 'function' ? opts.sourceNotes() : opts.sourceNotes) || [];
-  const getCtx = () => (typeof opts.context === 'function' ? opts.context() : opts.context) || { key: window.S88?.song?.key || 0, scale: window.S88?.song?.scale || 'MAJOR', barSteps: 16, beatSteps: 4 };
+  const getCtx = () => (typeof opts.context === 'function' ? opts.context() : opts.context) || { key: grid().key || 0, scale: grid().scale || 'MAJOR', barSteps: 16, beatSteps: 4 };
   const isDrumCtx = !!getCtx().drums;
-  const initialRaw = opts.program || window.S88App?.transforms?.current || T.preset(isDrumCtx ? 'drum-fill' : 'fugue-4');
+  const initialRaw = opts.program || grid().current || T.preset(isDrumCtx ? 'drum-fill' : 'fugue-4');
   let prog = T.normalize(initialRaw);
   const appliedKey = opts.attached && opts.program ? JSON.stringify(T.normalize(opts.program)) : '';
   let hearOriginal = !!opts.hearOriginal;
@@ -557,10 +562,10 @@ function mount(host, opts = {}) {
     } catch (error) {
       failed = String(error);
       lastResult = null;
-      window.S88Doc?.tried?.();
+      grid().tried();
       return null;
     }
-    if (window.S88App?.transforms) window.S88App.transforms.current = prog;
+    grid().select(prog);
     if (notifyPreview && !hearOriginal && src.length > 0 && typeof opts.onPreview === 'function') {
       opts.onPreview(lastResult, prog, { live: true });
     }
@@ -603,8 +608,7 @@ function mount(host, opts = {}) {
   function playAll() {
     if (isEmptySource()) return;
     if (typeof opts.onPlay === 'function') opts.onPlay(lastResult, prog, { original: hearOriginal });
-    else if (window.S88C?.exec) window.S88C.exec('transport.play');
-    else defaultHear(hearOriginal ? getSource() : (lastResult?.notes || []));
+    else if (!grid().play()) defaultHear(hearOriginal ? getSource() : (lastResult?.notes || []));
   }
 
   function setHearing(/** @type {boolean} */ original) {
@@ -614,7 +618,7 @@ function mount(host, opts = {}) {
     if (typeof opts.onHearOriginal === 'function') {
       opts.onHearOriginal(original);
     } else if (typeof opts.onPreview === 'function' && getSource().length > 0) {
-      if (original) window.S88Doc?.tried?.();
+      if (original) grid().tried();
       else opts.onPreview(lastResult, prog, { live: true });
     }
     renderMeta();
@@ -703,7 +707,7 @@ function mount(host, opts = {}) {
   function renderDrawer() {
     drawerEl.hidden = !menuOpen;
     if (!menuOpen) return;
-    const all = window.S88App?.transforms?.allPrograms ? window.S88App.transforms.allPrograms(window.S88?.song) : T.PRESETS;
+    const all = grid().programs() || T.PRESETS;
     const presetBtns = all.map(p => h('button', {
       type: 'button',
       class: 'pl-b',
@@ -744,7 +748,7 @@ function mount(host, opts = {}) {
     });
     const doSave = () => {
       const cleanName = (saveNameDraft || prog.name || 'Transform').trim();
-      const saved = window.S88C?.exec('transform.save', { name: cleanName, program: prog });
+      const saved = grid().save(cleanName, prog);
       if (!saved || typeof saved !== 'object' || !('program' in saved) || !saved.program) return;
       prog = T.normalize(saved.program);
       saveNameDraft = prog.name;

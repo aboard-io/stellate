@@ -1,7 +1,7 @@
 // Only the name travels with the instrument. The sheet and its pictures wait for the first press.
 (function (W) {
 'use strict';
-const { h, icon } = W.S88Plain;
+const { h, icon, instruments } = W.S88Plain;
 /** @type {PickerPage | undefined} */ let page;
 /** @type {(() => void) | undefined} */ let dismiss;
 /** @type {string | undefined} */ let returning;
@@ -9,8 +9,8 @@ let turn = 0, active = false;
 
 /** @param {number} t @param {HTMLElement | null} [origin] @param {string} [address] */
 async function open(t, origin = null, address = '') {
-  const catalog = W.S88Instruments;
-  if (!catalog || !page || !W.S88Rooms || !W.S88.song.tracks[t]) return;
+  const catalog = instruments?.catalog;
+  if (!catalog || !page || !W.S88Rooms || !instruments?.model.song.tracks[t]) return;
   dismiss?.();
   const mine = ++turn;
   active = true;
@@ -39,7 +39,7 @@ W.S88InstrumentName = {
     const back = returning;
     returning = undefined;
     if (back === hash) return true;
-    if (/^instruments(@|$)/.test(hash) && page && W.S88Instruments) {
+    if (/^instruments(@|$)/.test(hash) && page && instruments?.catalog) {
       void open(page.U.t, null, hash);
       return true;
     }
@@ -50,7 +50,7 @@ W.S88InstrumentName = {
     return true;
   },
   button(t, name, symbol = 'keys') {
-    const catalog = W.S88Instruments, track = W.S88?.song?.tracks[t];
+    const catalog = instruments?.catalog, track = instruments?.model?.song?.tracks[t];
     if (!catalog || !track || track.mode === 4) return null;
     // A command can load the catalog before the picker opens. Leave a deferred script asleep.
     const match = W.S88Later && !W.S88Later.ran('instrument-tree.js') ? null : catalog.of(track);

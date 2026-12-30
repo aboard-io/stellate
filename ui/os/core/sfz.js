@@ -5,7 +5,7 @@
 const decoder = new TextDecoder();
 const maxRegions=12338; // largest expanded instrument in the open census
 const MiB=1048576;
-const sourceLimit=()=>(root.S88Web?.memoryMiB??Infinity)<=128 || root.matchMedia?.('(pointer: coarse)').matches ||
+const sourceLimit=()=>(root.S88.sampleHost?.memoryMiB??Infinity)<=128 || root.matchMedia?.('(pointer: coarse)').matches ||
   (root.navigator?.deviceMemory??8)<4?64*MiB:256*MiB;
 // Include temporary decode/transport space and the expanded document.
 /** @param {number} bytes @param {number} largest @param {number} rows */
@@ -679,7 +679,7 @@ async function capture(tr,keys,velocities,engine) {
   // Unity gain through the strip and master (MixConst.h).
   /** @type {RawSong} */
   const song={v:2,master:100/1.3,tracks:[{...tr,patterns:[],mute:0,solo:0,playsInto:-1,level:100,pan:0}]};
-  const eng=engine||await root.S88Web?.offline?.(rate,song);
+  const eng=engine||await root.S88.sampleHost?.offline?.(rate,song);
   if (!eng) throw Error('Offline audio engine unavailable');
   try {
     if (!engine) for (const s of root.S88.samples.filter(s=>s?.user)) {

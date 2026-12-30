@@ -1,7 +1,7 @@
 // A family is one page of headed rows. Moving the hand never writes the track.
 (function (W) {
 'use strict';
-const { h, icon, action } = W.S88Plain, msg = W.S88L10n.t, C = W.S88C, M = W.S88;
+const { h, icon, action } = W.S88Plain, msg = W.S88L10n.t;
 const command = 'track.instrument';
 // In catalog order, independent of the language of the names.
 const familyArt = [
@@ -65,6 +65,9 @@ function nearest(query, entries) {
 }
 
 W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
+  const host = W.S88Plain.instruments;
+  if (!host) throw Error('Missing instrument picker host');
+  const { commands: C, model: M } = host;
   const B = g.browse, families = catalog.families();
   const params = new URLSearchParams(address.split('@')[1]);
   const requested = Number(params.get('t')) - 1;

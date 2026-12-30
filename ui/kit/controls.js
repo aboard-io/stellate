@@ -77,7 +77,7 @@ const groupOfWave = (name, cat) => {
 };
 // Use the bank index for op.table, the name for the row copied into the song.
 function cubeChoices(k, name, nice, act, change = true) {
-  const all = root.S88D.tableSets(root.S88.song), now = all.find(s => s.name === name);
+  const all = P.tableSets?.() || [], now = all.find(s => s.name === name);
   if (!now) return [];
   const choices = (label, axis) => {
     const groups = new Map();
@@ -174,7 +174,9 @@ const envelope = (parts, o) => {
 };
 const EQS = ['low', 'lowF', 'high', 'highF', 'mid', 'midF', 'midQ', 'cut', 'mid2', 'mid2F', 'mid2Q', 'top'];
 const equal = (parts, o) => {
-  const M = root.S88, x = hz => clamp(Math.log(hz / 20) / Math.log(1000), 0, 1), y = d => clamp(0.5 + d / 40, 0.02, 0.98), eq = f => ({ on: 1, ...Object.fromEntries(EQS.map(k => [k, (f['eq' + k] ?? 0.5) * 127])) });
+  const M = P.equalizer;
+  if (!M) throw Error('Missing equalizer plot');
+  const x = hz => clamp(Math.log(hz / 20) / Math.log(1000), 0, 1), y = d => clamp(0.5 + d / 40, 0.02, 0.98), eq = f => ({ on: 1, ...Object.fromEntries(EQS.map(k => [k, (f['eq' + k] ?? 0.5) * 127])) });
   const at = (gain, freq, hz) => f => [x(M[hz](f['eq' + freq] * 127)), y(M.eqDb(f['eq' + gain] * 127))];
   return P.strip({ ...o, parts, fill: 0.5, lines: [[x(100), '100'], [x(1000), '1k'], [x(10000), '10k']], path: f => { const g = M.eqCurve(eq(f)); return Array.from({ length: 61 }, (_, i) => [i / 60, y(g(20 * 1000 ** (i / 60)))]); },
     handles: [['low', 'lowF', 'eqLowHz'], ['mid', 'midF', 'eqMidHz'], ['mid2', 'mid2F', 'eqMidHz'], ['high', 'highF', 'eqHighHz']].filter(q => parts['eq' + q[0]] && parts['eq' + q[1]]).map(([g, f, hz]) => ({ label: parts['eq' + g].getAttribute('aria-label'), at: at(g, f, hz), x: ['eq' + f, 1], y: 'eq' + g })) });
@@ -184,8 +186,13 @@ const equal = (parts, o) => {
 const FILTER = { cut: ['cut', 'res', 'fshape', 'filter'], cut2: ['cut2', 'res2', 'fshape2', 'filter2'] };
 const HZ = [[100, '100'], [1000, '1k'], [10000, '10k']].map(([hz, name]) => [Math.log(hz / 20) / Math.log(1000), name]);
 const response = (parts, o, kind) => {
-  const [cut, res] = o.keys, M = root.S88, curve = f => { const [type, shape] = kind(); return root.S88D.filterCurve(type, (f[cut] ?? 0.5) * 127, (f[res] ?? 0) * 127, shape); };
-  const turns = parts[cut] && kind()[0] > 0 && M.filterUses(kind()[0], 'cutoff');
+  const [cut, res] = o.keys, M = P.filterPlot;
+  if (!M) throw Error('Missing filter plot');
+  const curve = f => {
+    const [type, shape] = kind();
+    return M.curve(type, (f[cut] ?? 0.5) * 127, (f[res] ?? 0) * 127, shape);
+  };
+  const turns = parts[cut] && kind()[0] > 0 && M.uses(kind()[0], 'cutoff');
   return P.strip({ ...o, parts, lines: o.lines ? HZ : null, path: f => { const c = curve(f); return Array.from({ length: 121 }, (_, i) => [i / 120, c(i / 120)]); },
     handles: turns ? [{ label: parts[cut].getAttribute('aria-label'), at: f => [f[cut], clamp(curve(f)(f[cut]), 0.04, 0.96)], x: [cut, 1], y: parts[res] ? res : null }] : [] });
 };
@@ -197,10 +204,11 @@ function gather(list, id, opened, flip) {
   for (const e of list) {
     if (used.has(e)) continue;
     const k = key(e), set = FILTER[k], edge = set && list.find(q => !used.has(q) && key(q) === set[1] && whose(q) === whose(e)), Box = root.S88FilterBox;
-    const from = set && whose(e).split('.'), held = () => from.reduce((v, n) => v?.[n], root.S88.song) || {};
-    if (edge || set && Box?.ready && /\.patch$|\.kit\.\d+$/.test(whose(e))) {
+    const from = set && whose(e).split('.'), held = () => P.setting?.(from) || {};
+    const editable = set && Box?.ready && /\.patch$|\.kit\.\d+$/.test(whose(e));
+    if ((edge || editable) && P.filterPlot) {
       const parts = { [set[0]]: e, ...(edge && { [set[1]]: edge }) }, at = 'shape:' + id + ':' + whose(e) + k, open = opened.has(at);
-      const kind = () => { const h = held(), t = root.S88.FILTERS.indexOf(h[set[3]]); return [t >= 0 ? t : h[set[3]] | 0, h[set[2]] ?? 64]; };
+      const kind = () => { const h = held(), t = P.filterPlot?.types.indexOf(h[set[3]]) ?? -1; return [t >= 0 ? t : h[set[3]] | 0, h[set[2]] ?? 64]; };
       for (const q of Object.values(parts)) { used.add(q); q.stand(false); }
       const shape = response(parts, { label: msg('control-filter'), color: HUES.tone, open, flip: () => flip(at), keys: set }, kind), bends = list.find(q => key(q) === set[2] && whose(q) === whose(e));
       if (bends) { const was = bends.shown; bends.shown = live => { was?.(live); if (!live) shape.redraw(); }; }
@@ -217,7 +225,7 @@ function gather(list, id, opened, flip) {
       const at = 'shape:' + id + ':' + whose(e), open = opened.has(at), points = Env.drawn(place); mine.forEach(q => { used.add(q); q.stand(false); });
       out.push(points ? Env.strip(place) : Env.strip(place, { parts, read: e.reads, open, flip: () => flip(at) })); if (open && !points) out.push(...mine); continue;
     }
-    if (env ? !(parts.a && parts.r) : !(parts.eqlow && parts.eqlowF)) { out.push(e); continue; }
+    if (env ? !(parts.a && parts.r) : !(P.equalizer && parts.eqlow && parts.eqlowF)) { out.push(e); continue; }
     mine.forEach(q => { used.add(q); q.stand(false); }); const at = 'shape:' + id + ':' + whose(e), open = opened.has(at), o = { label: msg(env ? 'control-envelope' : 'control-eq-curve'), color: env ? HUES.time : HUES.tone, open, flip: () => flip(at) };
     const shape = env ? envelope(parts, o) : equal(parts, o); shape.wide = !env; out.push(shape); if (open) out.push(...mine);
   }
@@ -241,7 +249,7 @@ function modules(title, kids, map = {}) {
 }
 // One live slot, on the Sound tab, the Map and the instrument's face.
 function instrument(g, t) {
-  return root.S88Hosts.main(root.S88.song, t).map(p => control({
+  return (P.mainControls?.(t) || []).map(p => control({
     id: 'instrument.' + t + '.' + p.slot, song: 'tracks.' + t + '.host:' + p.key,
     k: p.key, label: p.name, color: g.color(t), shape: 'dial', size: 'S',
     value: p.value, def: p.def, step: p.step, min: 0, max: 100,

@@ -8,6 +8,7 @@
   "kit/typed.js",
   "kit/frames.js",
   "kit/plain.js",
+  "surface-kit.js",
   "kit/hint.js",
   "kit/hold.js",
   "kit/seen.js",

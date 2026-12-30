@@ -143,6 +143,8 @@ function consoleHost(g) {
     clearLog: () => {}, previewNote: (t, n, ms) => g.heard(t, n, 95, ms), hearNotes: (t, ns) => { const step = 15000 / M.song.bpm; for (const x of (ns || []).slice(0, 16)) setTimeout(() => g.heard(t, x.n, x.v || 95, Math.max(110, (x.l || 2) * step * 0.9)), (x.s || 0) * step); }, tunings: () => (root.S88D && root.S88D.TUNINGS) || [], presets: list, presetNamed: n => root.S88Library.named(list(), n),
     applyPreset: (t, p) => g.edit(p.kit ? [root.S88Ops.replaceSound(['tracks', t, 'kit'], p.kit.map((x, k) => M.patch({ note: 36 + k, ...clone(x) })))] : [root.S88Ops.replaceSound(['tracks', t, 'patch'], M.patch(clone(p.patch)))], 'SOUND'), go: id => g.enter(id),
     // (genre house, genre tempo [120, 126], genre hear: ui/genre-book.js, fetched the first time it is asked for)
+    get exportPage() { return root.S88ExportPage; },
+    get genreBook() { return root.S88GenreBook; },
     genres: async (text, push, links) => { if (!root.S88GenreBook) { await root.S88Rooms.need('genre-book.js'); await root.S88Drawers.ready('genres'); root.S88GenreBook.load(M.band.genreBook()); }
       await root.S88GenreBook.repl(text, push, links, { ready: async () => {}, composeGenre: (n, seed) => A.bandMake(n, seed || 1), openComposed: (s, n, hear) => { if (g.openSong(clone(s), n) && hear) g.play(); }, openGenre: k => g.enter('room:compose?genre=' + root.S88GenreBook.record(k).name) }); } };
 }

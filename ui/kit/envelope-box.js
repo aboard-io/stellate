@@ -10,13 +10,16 @@
 //   drawn(place)          is it made of points?   places(t, pad): the envelopes of a sound, [{ which, name }]
 (function (root) {
 'use strict';
-const M = root.S88, C = root.S88C, D = root.S88D, P = root.S88Plain, B = root.S88ShapeBox, CT = root.S88Controls, U = root.S88Units, { h } = P, msg = root.S88L10n.t, NS = 'http://www.w3.org/2000/svg';
+const P = root.S88Plain, B = root.S88ShapeBox, CT = root.S88Controls, U = root.S88Units, { h } = P, msg = root.S88L10n.t, NS = 'http://www.w3.org/2000/svg';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), FALL = 77, LONGEST = 30000, FREE = { a: 5, d: 300, s: 0, r: 300 };
+if (!P.envelopeEditor) return;
+const editor = P.envelopeEditor;
+const M = editor.model, D = editor.definitions;
 let g = null, count = 0;
-const lend = helpers => { g = helpers; }, gesture = () => 'envelope' + ++count, bpm = () => M.song.bpm || 120;
+const lend = helpers => { g = helpers; }, gesture = () => 'envelope' + ++count, bpm = () => editor.song().bpm || 120;
 
 // ================================================================== where an envelope is
-const soundOf = q => { const t = M.song.tracks[q.t]; return q.pad == null ? t?.patch : t?.kit?.[q.pad]; };
+const soundOf = q => { const t = editor.song().tracks[q.t]; return q.pad == null ? t?.patch : t?.kit?.[q.pad]; };
 const sounding = p => M.layers(p).flatMap((o, k) => (o.type !== 'OFF' && o.level > 0 && o.env ? [k] : []));
 /** the envelopes that a place is */
 const those = q => (q.which === 'layers' ? sounding(soundOf(q)).map(k => ({ where: 'op', k })) : q.which === 'menv' ? [{ where: 'menv', k: 0 }] : [{ where: 'op', k: +q.which.slice(2) }]);
@@ -59,11 +62,11 @@ function follow(mine, was, now) {
 // (of all layers, the others follow the first; REST: what they follow, where it is not all of the change)
 function put(q, change, merge, was = those(q).map(x => envAt(q, x)), rest = change) {
   const own = typeof change === 'function', o = { merge, at: { track: q.t, ...(q.pad != null && { pad: q.pad }) } };
-  those(q).forEach((x, i) => C.exec('env.put', { ...x, env: own ? change(was[i]) : i ? follow(was[i], was[0], rest) : change }, o));
+  those(q).forEach((x, i) => editor.exec('env.put', { ...x, env: own ? change(was[i]) : i ? follow(was[i], was[0], rest) : change }, o));
 }
 const BARE = { pts: null, sus: null, ls: null, le: null, loop: null, inv: null, beats: null, over: null, ring: null };
 /** each as it was kept */
-const restore = (q, kept, merge) => those(q).forEach((x, i) => C.exec('env.put', { ...x, env: { ...BARE, ...kept[i] } }, { merge, at: { track: q.t, ...(q.pad != null && { pad: q.pad }) } }));
+const restore = (q, kept, merge) => those(q).forEach((x, i) => editor.exec('env.put', { ...x, env: { ...BARE, ...kept[i] } }, { merge, at: { track: q.t, ...(q.pad != null && { pad: q.pad }) } }));
 /** point I of the envelope E at TIME and LEVEL with BEND (each only if it is given); I past the last is the release */
 function moved(e, i, { time, level, bend }) {
   const p = D.envPoints(e);
@@ -297,7 +300,7 @@ const POSE = { a: 60, d: 260, s: 55, r: 300 };
 let shapes = null;
 const kinds = op => [{ id: 'kinds', name: msg('envelope-kinds'), items: D.envKinds(op).map(k => ({ id: k, name: kindName(k), about: msg('envelope-about-' + k.toLowerCase()), points: small(k === 'NATURAL' ? { r: 0, pts: [[4, 100, 0], [1100, 0, 60]], sus: -1 } : k === 'DRAWN' ? { r: 200, pts: [[40, 90, 0], [120, 30, 50], [160, 75, -30], [200, 40, 40]], sus: 3 } : k === 'DAHDSR' ? { r: 300, pts: [[60, 0, 0], [80, 100, 0], [260, 100, 0], [500, 50, FALL]], sus: 3 } : k === 'CURVE' ? { r: 300, pts: [[160, 100, -60], [400, 45, 90]], sus: 1 } : { ...POSE, ...clean(D.envAs(POSE, k)) }) })) }];
 const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null));
-const starts = () => (shapes ||= [{ id: 'starts', name: msg('envelope-starts'), items: Object.entries(root.S88App.MSEG_SHAPES).map(([k, e]) => ({ id: k, name: msg('envelope-start-' + k), about: msg('envelope-start-about-' + k), points: small(e) })) }]);
+const starts = () => (shapes ||= [{ id: 'starts', name: msg('envelope-starts'), items: Object.entries(editor.shapes).map(([k, e]) => ({ id: k, name: msg('envelope-start-' + k), about: msg('envelope-start-about-' + k), points: small(e) })) }]);
 const LOOPS = ['NONE', 'REPEAT', 'ALTERNATE', 'HOLD'], GRIDS = { beats: [0, 1000, 500, 1000 / 3, 250, 500 / 3, 125], ms: [0, 10, 50, 100] };
 const snap = { beats: 250, ms: 0 };
 
@@ -310,11 +313,11 @@ function open(q0) {
     kept.set(key(from), those(q).map(x => rawAt(q, x))); const had = kept.get(key(kindNow));
     // (a kind that was left has what it was left with)
     if (had) restore(q, had, mark);
-    else C.exec('env.kind', { ...(q.which === 'layers' ? { where: 'layers' } : those(q)[0]), kind: kindNow }, { merge: mark, at: { track: q.t, ...(q.pad != null && { pad: q.pad }) } });
+    else editor.exec('env.kind', { ...(q.which === 'layers' ? { where: 'layers' } : those(q)[0]), kind: kindNow }, { merge: mark, at: { track: q.t, ...(q.pad != null && { pad: q.pad }) } });
     picked = 0; hear(q); g.paint();
   };
-  const start = name => { const e = root.S88App.MSEG_SHAPES[name]; picked = 0; put(q, () => ({ pts: null, sus: null, ls: null, le: null, loop: null, inv: null, beats: null, ...JSON.parse(JSON.stringify(e)) }), mark); hear(q); g.paint(); };
-  const startNow = () => { const e = env(); return Object.entries(root.S88App.MSEG_SHAPES).find(([, x]) => JSON.stringify(x.pts) === JSON.stringify(e?.pts))?.[0]; };
+  const start = name => { const e = editor.shapes[name]; picked = 0; put(q, () => ({ pts: null, sus: null, ls: null, le: null, loop: null, inv: null, beats: null, ...JSON.parse(JSON.stringify(e)) }), mark); hear(q); g.paint(); };
+  const startNow = () => { const e = env(); return Object.entries(editor.shapes).find(([, x]) => JSON.stringify(x.pts) === JSON.stringify(e?.pts))?.[0]; };
   const remove = i => { const e = env(); if (!e.pts || i >= e.pts.length || e.pts.length < 2) return; change(e2 => without(e2, Math.min(i, e2.pts.length - 1))); picked = Math.max(0, Math.min(i, e.pts.length - 2)); box()?.show(); };
   const addAfter = i => { const e = env(), p = D.envPoints(e), next = p[i + 1], t = next ? Math.round(next[0] / 2) : e.beats ? 500 : 150; change(withOne(e, i + 1, [t, next ? Math.round((p[i][1] + next[1]) / 2) : Math.round(p[i][1] / 2), 0], next && [next[0] - t, next[1], next[2]])); picked = i + 1; box()?.show(); };
   const loopTo = (e, k, i) => { const other = k === 'ls' ? 'le' : 'ls', o = { [k]: i, [other]: e[other] ?? -1, loop: !e.loop || e.loop === 'NONE' || e.loop === 'HOLD' ? 'REPEAT' : e.loop }; if (o.ls < 0) o.ls = 0; if (o.le < 0) o.le = e.pts.length - 1; if (o.le <= o.ls) { if (k === 'ls') o.le = e.pts.length - 1; else o.ls = 0; } return o.le > o.ls ? o : {}; };
@@ -327,7 +330,7 @@ function open(q0) {
     P.menu(el, [{ head: msg('envelope-point', { index: i + 1 }) }, ...marks(i, e).map(m => ({ ...m, on: m.on || null, go: then(m.go) })), '-', { label: msg('envelope-straight'), off: !e.pts[i][2], go: then(() => change(moved(e, i, { bend: 0 }))) }, !bend && { label: msg('envelope-add'), off: pts >= M.MSEG_MAX, go: () => addAfter(i) }, !bend && { label: msg('envelope-remove'), bad: true, off: pts < 2, go: () => remove(i) }].filter(Boolean), { label: msg('envelope-point', { index: i + 1 }) }); };
   const toggle = (label, id, on, go) => h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'data-k': 'env.' + id, 'aria-checked': String(!!on), 'aria-label': label, onclick: go }, h('i')), h('b', null, label));
   const wide = e => { e.classList.add('sb-whole'); return e; }, list = (label, id, names, now, go) => h('label', { class: 'fld' }, h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': 'env.' + id, onchange: e => go(e.target.selectedIndex) }, names.map((n, i) => h('option', { selected: i === now }, n))), h('b', null, label));
-  B.window({ id: 'envelope', title: msg('envelope-title'), note: q.pad == null ? g.nice(title?.name && title.name !== 'INIT' ? title.name : M.song.tracks[q.t].name) : g.padsOf(M.song.tracks[q.t])[q.pad], color: CT.HUES.time, back, wide: true, gone: () => !env(),
+  B.window({ id: 'envelope', title: msg('envelope-title'), note: q.pad == null ? g.nice(title?.name && title.name !== 'INIT' ? title.name : editor.song().tracks[q.t].name) : g.padsOf(editor.song().tracks[q.t])[q.pad], color: CT.HUES.time, back, wide: true, gone: () => !env(),
     draw(body, me) {
       const e = env(), kindNow = kindAt(q), pts = D.envPoints(e), free = !HAS[kindNow] && kindNow !== 'ADSR', n = pts.length; picked = clamp(picked, 0, free ? n - 1 : n);
       const big = plot(q, { label: msg('envelope-title'), big: true, picked: free ? () => picked : null, pick: i => { picked = Math.min(i, n - 1); }, grid: () => (e.pts?.length ? snap[env().beats ? 'beats' : 'ms'] : 0), done: () => me.show(), ...(free && { menu, remove, menuAt: (el, ev) => P.menu({ getBoundingClientRect: () => ({ left: ev.clientX, right: ev.clientX, top: ev.clientY, bottom: ev.clientY }), isConnected: true, focus() {} }, [{ label: msg('envelope-add-here'), off: n >= M.MSEG_MAX, go: () => big.addAt(ev) }], { label: msg('envelope-title') }) }), ...(!free && { menuAt() {} }) });

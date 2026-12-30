@@ -356,7 +356,7 @@ function createSplHost(opts) {
   const S88 = () => root.S88;
   const R = () => root.S88Racks;
   const Doc = () => root.S88Doc;
-  const RS = () => root.S88RackStudio;
+  const RS = () => o.rack || host?.rackSource;
   const H = () => root.S88Hosts;
 
   function available() {

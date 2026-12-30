@@ -10,7 +10,7 @@
 'use strict';
 /** @type {Record<string, string[]>} */
 const GROUPS = {
-  base: ['kernel.js', 'song-runner.js', 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/picker.js', 'kit/cube.js', 'drag-lock.js', 'kit/labs.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/hold.js', 'kit/controls.js',
+  base: ['kernel.js', 'song-runner.js', 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/picker.js', 'kit/cube.js', 'drag-lock.js', 'kit/labs.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'surface-kit.js', 'kit/hold.js', 'kit/controls.js',
     'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'room-host.js'],
   studio: ['kit/sdk-panels.js', 'kit/sdk-canvas.js', 'studio-runner.js'],
   steps: ['kit/step-row.js'],

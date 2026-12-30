@@ -32,7 +32,7 @@ C.defs('synthbook', [
     tip: 'Open a page of the Synth Book: rooms/plate, its name, or the sound or effect it is of. stay: open it here and turn no page', gen: () => ({ value: 'rooms/plate', stay: true }),
     run: async (/** @type {any} */ _c, /** @type {any} */ a) => {
       const p = await pageOf(a.value); if (!p) { Host.say('The Synth Book has no page of ' + a.value); return false; }
-      if (!a.stay && W.S88Surface) { await C.exec('go.to', { address: '#lab:synthbook/in@' + p.id }); return null; }
+      if (!a.stay && W.S88App.onPage) { await C.exec('go.to', { address: '#lab:synthbook/in@' + p.id }); return null; }
       await Desk.openPage(p.id); return null;
     } },
   { id: 'synthbook.turn', args: { name: 'str', value: 'any' }, label: 'TURN A DIAL', noIcon: 'a slider', writes: [], when: (/** @type {any} */ _c, /** @type {any} */ a) => !!dial(a),
@@ -63,7 +63,7 @@ C.defs('synthbook', [
       const r = await meant(a.value);
       if (!r) { Host.say('The Synth Book has no record of ' + a.value); return false; }
       await Desk.open(r.id);
-      if (!a.stay && W.S88Surface) await C.exec('go.to', { address: '#lab:synthbook/in' });
+      if (!a.stay && W.S88App.onPage) await C.exec('go.to', { address: '#lab:synthbook/in' });
       return null;
     } },
   { id: 'synthbook.hear', args: {}, label: 'HEAR IT', icon: 'play', writes: [], on: () => Desk.on, when: () => !!(Desk.record || Desk.page), whyNot: NONE,

@@ -295,6 +295,7 @@ const web = !juce && window.S88Web;
 if (!juce && !web) return;
 /** @type {S88Model} */
 const M = window.S88, log = window.S88Faults || console;
+if (window.S88Web) M.sampleHost = window.S88Web;
 M.plugin = !!juce;
 M.backend = juce ? 'juce' : 'web';
 

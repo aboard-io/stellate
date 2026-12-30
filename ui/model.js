@@ -10,6 +10,7 @@ const M = window.S88 = window.S88 || /** @type {S88Model} */ ({});
 /** @type {(v: number, a: number, b: number) => number} */
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 M.clamp = clamp;
+window.S88Faults?.use?.(M);
 // the tempo of a song, a clip, a host, in beats a minute: as slow and as fast as it goes (the engine's: src/stellate88/Tempo.h)
 M.BPM_MIN = 1; M.BPM_MAX = 1000;
 M.bpmIn = b => clamp(+b || 120, M.BPM_MIN, M.BPM_MAX);
@@ -1640,7 +1641,7 @@ const packed = () => !!PARTS && typeof DecompressionStream === 'function';
 const indexes=/** @type {Map<string, Promise<string>>} */ (new Map());
 M.bankIndex=(file,base='')=>{
   const read=()=>fetch(base+file).then(r=>{if (!r.ok) throw Error(file+': '+r.status); return r.text();});
-  if (base || !window.S88Web || window.S88Web.native) return read();
+  if (base || !M.sampleHost || M.sampleHost.native) return read();
   const cached=indexes.get(file);
   if (cached) return cached;
   const pending=read().catch(e=>{indexes.delete(file);throw e;});
@@ -1713,7 +1714,7 @@ M.bank = (name, base = '') => {
     if (base || !packed()) return filedBank(base + name + '.wav', json);
     return partedBank(name, json);
   };
-  if (base || !window.S88Web || window.S88Web.native) return read();
+  if (base || !M.sampleHost || M.sampleHost.native) return read();
   if (!banks.has(name)) banks.set(name, read().catch(e => { banks.delete(name); throw e; }));
   return /** @type {Promise<BankFile>} */ (banks.get(name));
 };
@@ -1738,7 +1739,7 @@ M.sampleData = async s => {
 M.loadLibrary = async (base = '') => { await M.loadSamples(base); await M.loadTables(base); M.libraryLoaded = true; };
 M.loadSamples = async (base = '') => {
   // (on the native machine the sound chips load their own, a line of the machine's: this is the screen's copy)
-  const native = !!(window.S88Web && window.S88Web.native);
+  const native = !!(M.sampleHost?.native);
   BOOT.begin('samples', native ? 'SAMPLES, CPU A' : 'SAMPLE ROM');
   let lib = /** @type {BankFile | null} */ (null);
   try {
@@ -1891,7 +1892,7 @@ M.tablePicture = (pcm, n, P) => {
 let tables = /** @type {Promise<void> | null} */ (null);
 M.loadTables = async (base = '') => { await (base ? readTables(base) : tables ||= readTables('').then(ok => { if (!ok) tables = null; })); };
 const readTables = async (/** @type {string} */ base) => {
-  BOOT.begin('tables', window.S88Web && window.S88Web.native ? 'TABLES, CPU A' : 'Wave cube bank');
+  BOOT.begin('tables', M.sampleHost?.native ? 'TABLES, CPU A' : 'Wave cube bank');
   try {
     const meta = /** @type {TableMeta[]} */ (JSON.parse(await M.bankIndex('tables.json',base)));
     const bank = await M.bank('tables', base), { bytes } = bank;
@@ -2684,6 +2685,7 @@ M.tempoMap = song => {
       return n * cells + q;
     } };
 };
+if (window.S88L10n) window.S88L10n.octave = M.octave;
 // internals the sound engine shares
 M._internal = { W_NOISE, W_METAL, W_TABLE, SYNC_BEATS, LFO_DIV_BEATS, DIV_STEPS, ECHO_BEATS, PH, synthSample, lfoValue, vowelArc, lfo, route };
 if (typeof module === 'object' && module.exports) module.exports = M;

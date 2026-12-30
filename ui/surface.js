@@ -1526,6 +1526,11 @@ async function start() {
   bars = W.S88SurfaceBars.make(g);
   await W.S88Icons.ready();
   B = g.browse = W.S88Browse(g);
+  g.tutorial = {
+    scenes: () => W.S88Video && W.S88VideoPictures ? W.S88Video.project().scenes : [],
+    scene: () => W.S88Video?.at()[1],
+    visit: (/** @type {string} */ address) => W.S88Surface.visit(address)
+  };
   g.pickerSong = { ops: W.S88Ops, doc: Doc };
   g.pickerBase = () => '#' + Where.join(here());
   W.S88InstrumentName?.connect(g);
@@ -1737,7 +1742,14 @@ Reflect.set(W.S88App, 'onPage', true);
 if (W.S88Rooms) {
   W.S88Rooms.page = S88Surface.page;
   W.S88Rooms.enter = id => S88Surface.page.enter(id);
+  W.S88Rooms.known = id => S88Surface.known(id);
+  W.S88Rooms.visit = id => S88Surface.visit(id);
+  W.S88App.reference.open = () => W.S88Rooms.enter?.('room:reference');
+  W.S88App.openModel = () => W.S88Rooms.enter?.('room:model');
+  W.S88Rooms.scoresMissing = () => !!W.S88App.scores?.missing();
+  if (W.S88.hosting) W.S88Rooms.addIO();
   W.S88Rooms.roomId = () => S88Surface.room?.id || '';
+  if (W.S88Faults) W.S88Faults.roomId = W.S88Rooms.roomId;
   W.S88Rooms.inRoom = () => !!S88Surface.room;
   W.S88Rooms.inMap = () => /map/.test(S88Surface.app?.shell?.effective || '');
   const daw = Reflect.get(W, 'S88Daw');

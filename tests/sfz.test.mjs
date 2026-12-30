@@ -699,7 +699,7 @@ assert.equal(call('getSamples').length,bankCount);
 assert.equal(call('sampleGc',[sample]),0);
 assert.equal(call('sampleFit',256<<20,4096,4096),false);
 // Phone refusal before a compressed or uncompressed recording is read.
-Reflect.set(window,'S88Web',{memoryMiB:128});
+Object.assign(M,{sampleHost:{memoryMiB:128}});
 let denied=0;
 /** @param {string} name */
 const hugeFile=name=>({name,size:70<<20,arrayBuffer(){denied++;throw Error('read');}});
@@ -740,7 +740,7 @@ assert.equal(contexts,1);
 assert.equal(decodes,2);
 Reflect.deleteProperty(globalThis,'OfflineAudioContext');
 delete M.call;
-Reflect.deleteProperty(window,'S88Web');
+Object.assign(M,{sampleHost:undefined});
 assert.throws(()=>F.index([{name:'a'},{name:'a'}]),/Duplicate/);
 for (const path of ['a/b/../../../x','a\0b','../../outside']) assert.throws(()=>F.path('',path));
 assert.throws(()=>F.parse('#include "b"',F.index([{name:'b',bytes:Buffer.from('#include "a"')},{name:'a',bytes:Buffer.from('#include "b"')}])),/limit/);
@@ -824,6 +824,7 @@ console.log('Bank replacement, edits and phone refusal passed');
 install({regions:[{sample:-1},{sample,trigger:'release',amp_veltrack:0}]});
 on();assert(rms(play(6))<.001);off();assert(rms(play(6))>.02);play(40);
 call('noteOn',0,60,100,1);assert(rms(play(6))>.02);off();play(40);
+require('../ui/os/doc/ops.js');
 require('../ui/os/core/lib.js');
 const rawL = Reflect.get(globalThis,'S88L'); assert.ok(isLib(rawL)); const L = rawL;
 const saved={ops:[{type:'SAMPLE',sample:901}],sampler:{regions:[{sample:901,right:902,amp_veltrack:0}]}};

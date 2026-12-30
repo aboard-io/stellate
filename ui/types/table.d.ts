@@ -1987,6 +1987,10 @@ interface S88RoomPartsApi {
 }
 
 interface S88RoomsApi {
+  addIO(): void;
+  scoresMissing?(): boolean;
+  visit?(id: string): void;
+  known?(id: string): boolean;
   title(words: string): HTMLElement | string;
   pairs(bar: HTMLElement): void;
   under(words: string): void;
@@ -2073,7 +2077,7 @@ interface S88PlainApi {
   defs(): HTMLElement;
   dragging?: boolean;
   typing?: boolean;
-  _undo?: { mark?(): unknown; gather?(m: unknown): void } | null;
+  _undo?: S88UndoHost | null;
   _waveGroup?: ((name: string) => string) | null;
   _audio?: { context?(): AudioContext | null; masterScope?(): Float32Array | null } | null;
 }

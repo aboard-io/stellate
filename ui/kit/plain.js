@@ -310,7 +310,7 @@ function sign(name) {
 /** Buttons may take their drawing from a command without running it.
  * @param {string} label @param {PlainButtonProps} [props] @param {PlainActionOptions} [options] */
 function action(label, props = {}, { variant = 'standard', command, symbol, compact = false } = {}) {
-  const art = symbol || (command && root.S88C?.get?.(command)?.icon);
+  const art = symbol || (command && root.S88Plain.commandIcon?.(command));
   const kind = { standard: '', primary: ' pl-primary', quiet: ' pl-q', toggle: ' pl-toggle', danger: ' pl-danger' }[variant];
   return h('button', { type: 'button', ...props, class: 'pl-b' + kind + (compact ? ' pl-compact' : '') + (props.class ? ' ' + props.class : '') },
     typeof art === 'string' && sign(art), label);
