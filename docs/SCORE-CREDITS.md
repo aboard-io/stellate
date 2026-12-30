@@ -21,7 +21,7 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Prelude (Preludio)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=380) | Gaspar Sanz | Stan Sanderson |
 | [Now We Pray to the Holy Spirit (Nun bitten wir den heiligen Geist), BuxWV 208](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1683) | Dieterich Buxtehude | Dieter Leber |
 | [Sonata in C major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=139) | Domenico Scarlatti | Bas Wassink |
-| [The Rejoicing (La Rejouissance), from Music for the Royal Fireworks](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1864) | George Frideric Handel | Cyprien Lecourt |
+| [The Rejoicing (La Réjouissance), from Music for the Royal Fireworks](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1864) | George Frideric Handel | Cyprien Lecourt |
 | [Tambourin](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=487) | Jean-Philippe Rameau | Ludovic Sardain |
 | [The Savages (Les Sauvages)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=407) | Jean-Philippe Rameau | Ludovic Sardain |
 | [Prelude 1 in C major, BWV 846](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5) | Johann Sebastian Bach | Tobias Erbsland |
@@ -70,7 +70,7 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Bethena](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=463) | Scott Joplin | Magnus Lewis-Smith |
 | [The Stars and Stripes Forever](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=626) | John Philip Sousa | Benjamin Bloomfield |
 | [Etude, Op. 35 No. 14](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=64) | Fernando Sor | Jakob Bagterp |
-| [Tear (Lagrima)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2103) | Francisco Tárrega | Jeffrey Olson |
+| [Lágrima](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2103) | Francisco Tárrega | Jeffrey Olson |
 | [Etude, Op. 60 No. 7](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=300) | Matteo Carcassi | Jeff Covey |
 | [Twelve Monferrine: No. 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1064) | Franz Kníže | Stan Sanderson |
 | [Come See the Cherry Blossoms (Sakura Miyotote)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1971) | Traditional | patrick stanistreet |
@@ -238,19 +238,19 @@ Search for a title or composer to find the source of a score. Each link opens th
 
 | Score | Composer | Credit or edition |
 |---|---|---|
-| [Serenade (Schwanengesang, D. 957: Standchen)](https://github.com/OpenScore/Lieder/tree/main/scores/Schubert%2C_Franz/Schwanengesang%2C_D.957/04_St%C3%A4ndchen) | Franz Schubert | OpenScore contributors |
+| [Serenade (Schwanengesang, D. 957: Ständchen)](https://github.com/OpenScore/Lieder/tree/main/scores/Schubert%2C_Franz/Schwanengesang%2C_D.957/04_St%C3%A4ndchen) | Franz Schubert | OpenScore contributors |
 | [The Hurdy-Gurdy Man (Winterreise, D. 911: Der Leiermann)](https://github.com/OpenScore/Lieder/tree/main/scores/Schubert%2C_Franz/Winterreise%2C_D.911/24_Der_Leiermann_%28Sp%C3%A4tere_Fassung%29) | Franz Schubert | OpenScore contributors |
-| [In the Wondrous Month of May (Dichterliebe, Op. 48: Im wunderschonen Monat Mai)](https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Robert/Dichterliebe%2C_Op.48/01_Im_wundersch%C3%B6nen_Monat_Mai) | Robert Schumann | OpenScore contributors |
+| [In the Wondrous Month of May (Dichterliebe, Op. 48: Im wunderschönen Monat Mai)](https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Robert/Dichterliebe%2C_Op.48/01_Im_wundersch%C3%B6nen_Monat_Mai) | Robert Schumann | OpenScore contributors |
 | [Swan Song (Schwanenlied), Op. 1 No. 1](https://github.com/OpenScore/Lieder/tree/main/scores/Hensel%2C_Fanny/6_Lieder%2C_Op.1/1_Schwanenlied) | Fanny Hensel | OpenScore contributors |
-| [If You Love for Beauty (Liebst du um Schonheit), Op. 12 No. 4](https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Clara/Lieder%2C_Op.12/04_Liebst_du_um_Sch%C3%B6nheit) | Clara Schumann | OpenScore contributors |
+| [If You Love for Beauty (Liebst du um Schönheit), Op. 12 No. 4](https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Clara/Lieder%2C_Op.12/04_Liebst_du_um_Sch%C3%B6nheit) | Clara Schumann | OpenScore contributors |
 | [He Came in Storm and Rain (Er ist gekommen in Sturm und Regen), Op. 12 No. 2](https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Clara/Lieder%2C_Op.12/02_Er_ist_gekommen_in_Sturm_und_Regen) | Clara Schumann | OpenScore contributors |
-| [Summer (L'ete)](https://github.com/OpenScore/Lieder/tree/main/scores/Chaminade%2C_C%C3%A9cile/_/L%E2%80%99%C3%A9t%C3%A9) | Cécile Chaminade | OpenScore contributors |
+| [Summer (L'été)](https://github.com/OpenScore/Lieder/tree/main/scores/Chaminade%2C_C%C3%A9cile/_/L%E2%80%99%C3%A9t%C3%A9) | Cécile Chaminade | OpenScore contributors |
 | [The Year's at the Spring, Op. 44 No. 1](https://github.com/OpenScore/Lieder/tree/main/scores/Beach%2C_Amy/3_Browning_Songs%2C_Op.44/1_The_Year%E2%80%99s_at_the_Spring) | Amy Beach | OpenScore contributors |
-| [Havana Dance (Havanaise)](https://github.com/OpenScore/Lieder/tree/main/scores/Viardot%2C_Pauline/6_M%C3%A9lodies_et_une_havanaise/7c_Havanaise) | Pauline Viardot | OpenScore contributors |
+| [Havanaise](https://github.com/OpenScore/Lieder/tree/main/scores/Viardot%2C_Pauline/6_M%C3%A9lodies_et_une_havanaise/7c_Havanaise) | Pauline Viardot | OpenScore contributors |
 | [She Had Come Down (Clairieres dans le ciel: Elle etait descendue)](https://github.com/OpenScore/Lieder/tree/main/scores/Boulanger%2C_Lili/Clairi%C3%A8res_dans_le_ciel/01_Elle_%C3%A9tait_descendue_au_bas_de_la_prairie) | Lili Boulanger | OpenScore contributors |
 | [The Faithful Shepherd (Le berger fidele)](https://github.com/OpenScore/Lieder/tree/main/scores/Farrenc%2C_Louise/_/Le_berger_fid%C3%A8le) | Louise Farrenc | OpenScore contributors |
-| [I Want You (Je te veux)](https://github.com/OpenScore/Lieder/tree/main/scores/Satie%2C_Erik/_/Je_te_veux) | Erik Satie | OpenScore contributors |
-| [After a Dream (Apres un reve), Op. 7 No. 1](https://github.com/OpenScore/Lieder/tree/main/scores/Faur%C3%A9%2C_Gabriel/3_Songs%2C_Op.7/1_Apr%C3%A8s_un_r%C3%AAve) | Gabriel Fauré | OpenScore contributors |
+| [Je te veux](https://github.com/OpenScore/Lieder/tree/main/scores/Satie%2C_Erik/_/Je_te_veux) | Erik Satie | OpenScore contributors |
+| [After a Dream (Après un rêve), Op. 7 No. 1](https://github.com/OpenScore/Lieder/tree/main/scores/Faur%C3%A9%2C_Gabriel/3_Songs%2C_Op.7/1_Apr%C3%A8s_un_r%C3%AAve) | Gabriel Fauré | OpenScore contributors |
 | [Mandolin (Mandoline)](https://github.com/OpenScore/Lieder/tree/main/scores/Debussy%2C_Claude/_/Mandoline) | Claude Debussy | OpenScore contributors |
 | [Go Down, Moses](https://github.com/OpenScore/Lieder/tree/main/scores/Burleigh%2C_Harry_Thacker/_/Go_down%2C_Moses) | Harry T. Burleigh | OpenScore contributors |
 | [When I am dead, my dearest, Op. 57 No. 2](https://github.com/OpenScore/Lieder/tree/main/scores/Coleridge-Taylor%2C_Samuel/6_Sorrow_Songs%2C_Op.57/2_When_I_am_dead%2C_my_dearest) | Samuel Coleridge-Taylor | OpenScore contributors |
@@ -360,8 +360,8 @@ Search for a title or composer to find the source of a score. Each link opens th
 
 | Score | Composer | Credit or edition |
 |---|---|---|
-| [By the Light of the Moon (Au clair de la lune)](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/au-clair-de-la-lune-whole.musicxml) | Traditional | Learn To Play contributors |
-| [Brother John (Frere Jacques)](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/frere-jacques-repeats.musicxml) | Traditional | Learn To Play contributors |
+| [Au clair de la lune](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/au-clair-de-la-lune-whole.musicxml) | Traditional | Learn To Play contributors |
+| [Frère Jacques](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/frere-jacques-repeats.musicxml) | Traditional | Learn To Play contributors |
 | [Happy Birthday](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/happy-birthday.musicxml) | Mildred J. Hill | Learn To Play contributors |
 | [Here We Go Round the Mulberry Bush](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/here-we-go-round-the-mulberry-bush-beginner.musicxml) | Traditional | Learn To Play contributors |
 | [Hickory Dickory Dock](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/hickory-dickory-dock-beginner.musicxml) | James William Elliott | Learn To Play contributors |
@@ -373,7 +373,7 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Row, Row, Row Your Boat](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/row-row-row-your-boat-beginner.musicxml) | Traditional | Learn To Play contributors |
 | [The Cuckoo](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/the-cuckoo.musicxml) | Traditional | Learn To Play contributors |
 | [Twinkle, Twinkle, Little Star](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/twinkle-twinkle.musicxml) | Traditional | Learn To Play contributors |
-| [Lark (Alouette)](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/alouette-beginner.musicxml) | Traditional | Learn To Play contributors |
+| [Alouette](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/alouette-beginner.musicxml) | Traditional | Learn To Play contributors |
 | [Amazing Grace](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/amazing-grace.musicxml) | Traditional | Learn To Play contributors |
 | [Oh! Susanna](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/oh-susanna.musicxml) | Stephen Foster | Learn To Play contributors |
 | [When the Saints Go Marching In](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/when-the-saints.musicxml) | Traditional | Learn To Play contributors |
@@ -393,8 +393,8 @@ Search for a title or composer to find the source of a score. Each link opens th
 
 | Score | Composer | Credit or edition |
 |---|---|---|
-| [Annie of Tharau (Annchen von Tharau)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=629) | Friedrich Silcher | Klaus Rettinghaus |
-| [Wild Rose (Heidenroslein)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=731) | Heinrich Werner | Klaus Rettinghaus |
+| [Annie of Tharau (Ännchen von Tharau)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=629) | Friedrich Silcher | Klaus Rettinghaus |
+| [Wild Rose (Heidenröslein)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=731) | Heinrich Werner | Klaus Rettinghaus |
 | [Far Away (In der Ferne)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=732) | Friedrich Silcher | Klaus Rettinghaus |
 | [Unfaithfulness (Untreue)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=622) | Friedrich Silcher | Klaus Rettinghaus |
 | [The Child's Lullaby (Des Kindleins Wiegenlied)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1710) | Traditional | Klaus Rettinghaus |

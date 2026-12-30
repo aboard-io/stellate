@@ -223,7 +223,7 @@
  },
  {
   "id": "handel-rejouissance",
-  "title": "The Rejoicing (La Rejouissance), from Music for the Royal Fireworks",
+  "title": "The Rejoicing (La Réjouissance), from Music for the Royal Fireworks",
   "composer": "George Frideric Handel",
   "year": "1749",
   "family": "BRASS",
@@ -1089,7 +1089,7 @@
  },
  {
   "id": "tarrega-lagrima",
-  "title": "Tear (Lagrima)",
+  "title": "Lágrima",
   "composer": "Francisco Tárrega",
   "year": "1909",
   "family": "LUTE AND GUITAR",
@@ -1315,7 +1315,7 @@
  },
  {
   "id": "schubert-standchen",
-  "title": "Serenade (Schwanengesang, D. 957: Standchen)",
+  "title": "Serenade (Schwanengesang, D. 957: Ständchen)",
   "composer": "Franz Schubert",
   "year": "1828",
   "family": "SONG",
@@ -1349,7 +1349,7 @@
  },
  {
   "id": "schumann-im-wunderschonen",
-  "title": "In the Wondrous Month of May (Dichterliebe, Op. 48: Im wunderschonen Monat Mai)",
+  "title": "In the Wondrous Month of May (Dichterliebe, Op. 48: Im wunderschönen Monat Mai)",
   "composer": "Robert Schumann",
   "year": "1840",
   "family": "SONG",
@@ -1383,7 +1383,7 @@
  },
  {
   "id": "clara-liebst-du",
-  "title": "If You Love for Beauty (Liebst du um Schonheit), Op. 12 No. 4",
+  "title": "If You Love for Beauty (Liebst du um Schönheit), Op. 12 No. 4",
   "composer": "Clara Schumann",
   "year": "1841",
   "family": "SONG",
@@ -1417,7 +1417,7 @@
  },
  {
   "id": "chaminade-ete",
-  "title": "Summer (L'ete)",
+  "title": "Summer (L'été)",
   "composer": "Cécile Chaminade",
   "year": "1894",
   "family": "SONG",
@@ -1451,7 +1451,7 @@
  },
  {
   "id": "viardot-havanaise",
-  "title": "Havana Dance (Havanaise)",
+  "title": "Havanaise",
   "composer": "Pauline Viardot",
   "year": "1880",
   "family": "SONG",
@@ -1502,7 +1502,7 @@
  },
  {
   "id": "satie-je-te-veux",
-  "title": "I Want You (Je te veux)",
+  "title": "Je te veux",
   "composer": "Erik Satie",
   "year": "1903",
   "family": "SONG",
@@ -1519,7 +1519,7 @@
  },
  {
   "id": "faure-apres-un-reve",
-  "title": "After a Dream (Apres un reve), Op. 7 No. 1",
+  "title": "After a Dream (Après un rêve), Op. 7 No. 1",
   "composer": "Gabriel Fauré",
   "year": "1878",
   "family": "SONG",
@@ -2215,7 +2215,7 @@
  },
  {
   "id": "au-clair-de-la-lune",
-  "title": "By the Light of the Moon (Au clair de la lune)",
+  "title": "Au clair de la lune",
   "composer": "Traditional",
   "year": "1883",
   "family": "CHARACTER PIECE",
@@ -2233,7 +2233,7 @@
  },
  {
   "id": "frere-jacques",
-  "title": "Brother John (Frere Jacques)",
+  "title": "Frère Jacques",
   "composer": "Traditional",
   "year": "1870",
   "family": "CHARACTER PIECE",
@@ -2449,7 +2449,7 @@
  },
  {
   "id": "alouette",
-  "title": "Lark (Alouette)",
+  "title": "Alouette",
   "composer": "Traditional",
   "year": "1905",
   "family": "CHARACTER PIECE",
@@ -2485,7 +2485,7 @@
  },
  {
   "id": "annchen-von-tharau",
-  "title": "Annie of Tharau (Annchen von Tharau)",
+  "title": "Annie of Tharau (Ännchen von Tharau)",
   "composer": "Friedrich Silcher",
   "year": "1825",
   "family": "SONG",
@@ -2521,7 +2521,7 @@
  },
  {
   "id": "heidenroslein-werner",
-  "title": "Wild Rose (Heidenroslein)",
+  "title": "Wild Rose (Heidenröslein)",
   "composer": "Heinrich Werner",
   "year": "1829",
   "family": "SONG",

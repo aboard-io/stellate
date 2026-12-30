@@ -844,9 +844,9 @@ The editions that ask for a credit:
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=486
 - Prelude in A minor, Op. 28 No. 2 (Frédéric Chopin). Donald Axel, Mutopia-2013/03/23-494. CC BY-SA 3.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=494
-- By the Light of the Moon (Au clair de la lune) (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+- Au clair de la lune (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/au-clair-de-la-lune-whole.musicxml
-- Brother John (Frere Jacques) (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+- Frère Jacques (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/frere-jacques-repeats.musicxml
 - Happy Birthday (Mildred J. Hill). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/happy-birthday.musicxml
@@ -870,13 +870,13 @@ The editions that ask for a credit:
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/the-cuckoo.musicxml
 - Twinkle, Twinkle, Little Star (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/twinkle-twinkle.musicxml
-- Lark (Alouette) (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+- Alouette (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/alouette-beginner.musicxml
 - Amazing Grace (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/amazing-grace.musicxml
-- Annie of Tharau (Annchen von Tharau) (Friedrich Silcher). Klaus Rettinghaus, Mutopia-2014/03/21-629. CC BY 4.0 (Mutopia Project).
+- Annie of Tharau (Ännchen von Tharau) (Friedrich Silcher). Klaus Rettinghaus, Mutopia-2014/03/21-629. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=629
-- Wild Rose (Heidenroslein) (Heinrich Werner). Klaus Rettinghaus, Mutopia-2014/03/23-731. CC BY 4.0 (Mutopia Project).
+- Wild Rose (Heidenröslein) (Heinrich Werner). Klaus Rettinghaus, Mutopia-2014/03/23-731. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=731
 - Far Away (In der Ferne) (Friedrich Silcher). Klaus Rettinghaus, Mutopia-2014/03/23-732. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=732
