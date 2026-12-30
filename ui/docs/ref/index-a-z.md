@@ -254,6 +254,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Choosing a type](../filters.md#choosing-a-type), Filters
 - [Choosing an algorithm and operators](../sound.md#choosing-an-algorithm-and-operators), The sound of a track
 - [Choosing an effect](../effects-rack.md#choosing-an-effect), The effects rack
+- [Choosing an instrument](../choosing-an-instrument.md)
 - [Choosing how many notes sound at once](../memory.md#choosing-how-many-notes-sound-at-once), Memory and the budget
 - [Choosing what goes in](../delaylab.md#choosing-what-goes-in), Delaylab
 - [Choosing what goes in](../verblab.md#choosing-what-goes-in), Verblab
@@ -300,6 +301,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Compare two singers](../singers.md#compare-two-singers), The six singers
 - [Compare two sounds](../scope.md#compare-two-sounds), Oscilloscope
 - [Comparing and removing](../effects-rack.md#comparing-and-removing), The effects rack
+- [Comparing instruments](../choosing-an-instrument.md#comparing-instruments), Choosing an instrument
 - [Comparison](../spl-expressions.md#comparison), Expressions
 - [Compose](ref-repl.md#compose), REPL commands
 - [Composer](../products.md#composer), The seven products

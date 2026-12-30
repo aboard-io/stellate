@@ -3638,6 +3638,20 @@ fitted-lab-pair-panel-tuba-about = Press a valve partway to narrow the sound. Co
 fitted-lab-panel-muted-end = Muted
 fitted-lab-pair-panel-harmonics-about = Raise the body resonance under the harmonics. Add player variation to repeated plucks.
 `,
+`instruments-choose = Choose another instrument
+instruments-button = { $name }. Choose another instrument
+instruments-search = Search instruments
+instruments-all = All instruments
+instruments-results = Results
+instruments-none = No matches. Try one of these.
+instruments-back = Back to { $name }
+instruments-done = Done
+instruments-play = Play { $name }
+instruments-stop = Stop { $name }
+instruments-sounds = Sounds of { $name }
+instruments-load = The instrument didn’t load. Try again.
+instruments-chosen = Chose { $name }
+`,
 `labs-folders = Preset folders
 labs-folder-all = All
 labs-folder-basics = Basics

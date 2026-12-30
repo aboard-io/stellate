@@ -1,0 +1,98 @@
+/* A single scrolling shelf, with search and the sounds in hand always within reach. */
+dialog.ip-picker {
+  --space: 24px;
+  --columns: 6;
+  --paper: var(--pl-face);
+  --card: var(--pl-up);
+  --ink: var(--pl-ink);
+  --edge: var(--pl-soft);
+  --selected: var(--pl-dark);
+  --reverse: var(--pl-up);
+  width: min(1512px, calc(100% - 48px)); max-width: none;
+  height: calc(100dvh - 48px); max-height: none;
+  padding: 0; margin: auto; border: none; border-radius: 12px;
+  background: var(--paper); color: var(--ink); box-shadow: var(--pl-lift);
+  overflow: hidden; overflow-wrap: anywhere;
+}
+.ip-picker::backdrop { background: color-mix(in srgb, var(--pl-ink) 48%, transparent) }
+.ip-picker[open] { display: flex; flex-direction: column }
+.ip-picker .ip-top, .ip-picker .ip-line, .ip-picker .ip-sounds {
+  display: flex; align-items: center; gap: 12px; padding-inline: var(--space);
+}
+.ip-top { padding-block: 18px 6px }
+.ip-picker .ip-line { flex-wrap: wrap; padding-block: 6px; gap: 6px 12px }
+.ip-picker :is(h2, h3) { margin: 0; line-height: 1.3 }
+.ip-picker h2 { flex: 1 1 auto; font-size: 24px }
+.ip-picker h3 { font-size: 18px; margin-bottom: 12px }
+.ip-picker .pl-in, .ip-picker .pl-b {
+  min-height: 48px; min-width: 48px; max-width: 100%; white-space: normal;
+  color: var(--ink); background: var(--card); border: 1px solid var(--edge);
+}
+.ip-picker .pl-in { min-width: 0; flex: 1; font-size: 18px }
+.ip-picker .pl-in::placeholder { color: var(--edge); opacity: 1 }
+.ip-picker .pl-b:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 9%, var(--card)) }
+.ip-picker .pl-b:is(.pl-primary, [aria-pressed=true]),
+.ip-picker .pl-b:is(.pl-primary, [aria-pressed=true]):hover { background: var(--selected); color: var(--reverse) }
+.ip-picker .ip-status:not(:empty):not(.ip-spoken) { padding: 6px var(--space) }
+.ip-picker .ip-spoken { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+.ip-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 12px var(--space) 36px }
+.ip-list section + section { margin-top: 36px }
+.ip-grid { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 18px }
+.ip-item { position: relative; display: flex; min-width: 0 }
+.ip-picker .ip-tile {
+  display: flex; flex-direction: column; width: 100%; min-width: 0; padding: 0;
+  color: var(--ink); background: var(--card); text-align: start; border-radius: 12px;
+  box-shadow: var(--pl-lift); border: 1px solid var(--edge);
+}
+.ip-picker .ip-tile:hover, .ip-picker .ip-tile.in-hand { box-shadow: 0 0 0 2px var(--ink) }
+.ip-picker .ip-tile:is([aria-pressed=true], [aria-current=true]) { background: var(--selected); color: var(--reverse) }
+.ip-art {
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3;
+  overflow: hidden; border-radius: 12px 12px 0 0; color: var(--ink);
+  background: color-mix(in srgb, var(--c) 32%, var(--card));
+}
+.ip-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
+.ip-art.pictured > span { visibility: hidden }
+.ip-label {
+  width: 100%; flex: 1; display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; font-weight: 600; font-size: var(--said); line-height: 18px; padding: 12px;
+}
+.ip-label > span { font-variant-numeric: tabular-nums }
+.ip-item .ip-label { padding-inline-end: 60px; min-height: 60px }
+.ip-picker .ip-play { position: absolute; inset-inline-end: 6px; bottom: 6px; border-radius: 50%; padding: 0 !important }
+.ip-picker .ip-tile:is([aria-pressed=true], [aria-current=true]) .ip-art::after {
+  content: ''; position: absolute; inset-inline-start: 12px; top: 12px; width: 12px; height: 6px;
+  border: solid var(--reverse); border-width: 0 0 3px 3px; transform: rotate(-45deg);
+}
+.ip-picker .ip-tile:is([aria-pressed=true], [aria-current=true]) .ip-art::before {
+  content: ''; position: absolute; inset-inline-start: 6px; top: 6px; width: 30px; height: 30px;
+  background: var(--selected); border-radius: 50%; z-index: 1;
+}
+.ip-picker .ip-art::after { z-index: 1 }
+.ip-picker .ip-sounds {
+  flex-wrap: wrap; padding-block: 12px; gap: 6px; border-top: 1px solid var(--edge);
+  max-height: 30%; overflow: auto; overscroll-behavior: contain;
+}
+.ip-sounds strong { margin-inline-end: 6px }
+.ip-picker [hidden] { display: none }
+.ip-picker :is(button, input):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
+@media (min-width: 1440px) { dialog.ip-picker { --columns: 7 } }
+@media (max-width: 1100px) { dialog.ip-picker { --columns: 5; --space: 18px } }
+@media (max-width: 820px) {
+  dialog.ip-picker { --columns: 2; --space: 12px; width: 100%; height: 100dvh; border-radius: 0 }
+  .ip-grid { gap: 12px }
+  .ip-label { padding: 6px }
+  .ip-item .ip-label { padding-inline-end: 60px }
+  .ip-picker h2 { font-size: 18px }
+  .ip-picker .ip-line { gap: 6px }
+  .ip-picker .ip-top { padding-top: max(12px, env(safe-area-inset-top)) }
+  .ip-picker .ip-sounds { padding-bottom: max(12px, env(safe-area-inset-bottom)) }
+  .ip-picker .ip-art > span svg { width: 60px; height: 60px }
+}
+@media (prefers-color-scheme: dark) {
+  dialog.ip-picker {
+    --paper: var(--pl-ink); --card: var(--pl-dark); --ink: var(--pl-up);
+    --edge: var(--pl-well); --selected: var(--pl-up); --reverse: var(--pl-ink);
+    color-scheme: dark;
+  }
+}

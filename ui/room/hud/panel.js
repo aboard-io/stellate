@@ -370,6 +370,9 @@ function specFor(kindDef, thingState, T, ctx = {}) {
     slot: thingState?.slot ?? 0,
     kind: k.id,
     title: niceTitle(rawTitle),
+    ...(standTracks.length && (root.parent || root).S88Instruments ? {
+      chooseInstrument: root.S88L10n.t('instruments-button', { name: niceTitle(rawTitle) })
+    } : {}),
     about: k.about || '',
     main: k.main || '',
     wears: Boolean(k.wears),
@@ -832,7 +835,17 @@ function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
   ctx.textAlign = 'left';
   ctx.fillStyle = pal.plateInk;
   ctx.font = `700 16px ${L.FONT_FAMILY}`;
-  L.fitText(ctx, spec.title, lay.dragRect.x + 6, HEAD_H * 0.52, lay.dragRect.w - 12);
+  const title = lay.dragRect;
+  if (spec.chooseInstrument) {
+    const focused = uiState.focusId === 'head:instrument';
+    ctx.strokeStyle = focused ? pal.plateBlue : pal.plateInk;
+    ctx.lineWidth = focused ? 3 : 1;
+    ctx.strokeRect(title.x + 2, 5, title.w - 4, HEAD_H - 10);
+    ctx.textAlign = 'right';
+    ctx.fillText('\u2304', title.x + title.w - 8, HEAD_H / 2);
+    ctx.textAlign = 'left';
+  }
+  L.fitText(ctx, spec.title, title.x + 6, HEAD_H * 0.52, title.w - (spec.chooseInstrument ? 30 : 12));
 
   // Header buttons
   for (const b of lay.headButtons) {

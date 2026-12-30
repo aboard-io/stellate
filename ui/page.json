@@ -90,6 +90,7 @@
   "daw-mixer.js",
   "rack-panels.js",
   "daw-racks.js",
+  "instrument-name.js",
   "daw-devices.js",
   "daw-plugins.js",
   "daw-note-place.js",

@@ -160,28 +160,42 @@ function mount(el, host) {
   }, msg('tx-title'));
   const lockSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   const unlockSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/></svg>';
-  const lockChip = h('button', {
+  const lockBtn = h('button', {
     type: 'button',
-    class: 'pl-b rh-lock-chip',
+    class: 'pl-b',
     'data-k': 'room-lock-chip',
-    hidden: true,
     onclick: (/** @type {MouseEvent} */ ev) => {
       ev.stopPropagation();
       const sl = lockChipSlot;
       if (sl >= 0) run('room.lock', { slot: sl, on: true });
     },
   });
-  const unlockBtn = h('button', {
+  const unlockKey = h('button', {
     type: 'button',
-    class: 'pl-b rh-unlock',
+    class: 'pl-b',
     'data-k': 'room-unlock',
-    hidden: true,
     'aria-pressed': 'true',
     onclick: (/** @type {MouseEvent} */ ev) => {
       ev.stopPropagation();
       run('room.lock', { on: false });
     },
   });
+  const lockChip = h('div', { class: 'rh-lock-chip', hidden: true }, lockBtn);
+  const unlockBtn = h('div', { class: 'rh-unlock', hidden: true }, unlockKey);
+  // Keep the camera lock independent of the instrument name beside it.
+  /** @param {HTMLElement} chip @param {HTMLElement} key @param {number} slot @param {string} title */
+  function namePlate(chip, key, slot, title) {
+    const t = A.standBy(slot)[0], unlock = key === unlockKey;
+    const stamp = [t, title].join('/');
+    if (chip.dataset.title === stamp) return;
+    chip.dataset.title = stamp;
+    const choose = t == null ? null : (root.parent || root).S88InstrumentName?.button(t, title);
+    key.setAttribute('aria-label', msg(unlock ? 'room-unlock-from' : 'room-lock-to', { name: title }));
+    key.innerHTML = unlock ? unlockSvg : lockSvg;
+    if (!choose) key.append(h('span', null, unlock ? msg('room-unlock') + ' · ' + title : title));
+    chip.replaceChildren(key);
+    if (choose) chip.append(choose);
+  }
   const scribbleBar = h('div', {
     class: 'rh-scribble',
     'data-k': 'room-scribble',
@@ -434,12 +448,7 @@ function mount(el, host) {
       lockChip.hidden = true;
       lockChipSlot = -1;
       unlockBtn.hidden = false;
-      if (unlockBtn.dataset.title!==title) {
-        unlockBtn.dataset.title=title;
-        unlockBtn.innerHTML = unlockSvg + '<span>' + msg('room-unlock') +
-          ' · ' + title.replace(/[<>&]/g, '') + '</span>';
-        unlockBtn.setAttribute('aria-label', msg('room-unlock-from', { name: title }));
-      }
+      namePlate(unlockBtn, unlockKey, locked.slot, title);
       syncScribble();
       return;
     }
@@ -489,12 +498,8 @@ function mount(el, host) {
       return;
     }
     const title = deviceLabel(t);
-    if (lockChipSlot !== sl || lockChip.dataset.title !== title) {
-      lockChipSlot = sl;
-      lockChip.dataset.title = title;
-      lockChip.innerHTML = lockSvg + '<span>' + title.replace(/[<>&]/g, '') + '</span>';
-      lockChip.setAttribute('aria-label', msg('room-lock-to', { name: title }));
-    }
+    lockChipSlot = sl;
+    namePlate(lockChip, lockBtn, sl, title);
     lockChip.hidden = false;
     const cw = lockChip.offsetWidth || 120;
     const ch = lockChip.offsetHeight || 44;

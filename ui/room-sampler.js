@@ -265,7 +265,7 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
     last=tr;
     const box=h('div',{style:{'max-width':'780px',margin:'auto'}});
     panel.replaceChildren(box);
-    box.append(line(h('strong',null,tr?.name||'Sampler'),button('Files',()=>pick(false)),button('Folder',()=>pick(true)),
+    box.append(line(window.S88InstrumentName?.button(t(),tr?.patch?.name || tr?.name || 'Sampler','synth:SAMPLE') || h('strong',null,tr?.name||'Sampler'),button('Files',()=>pick(false)),button('Folder',()=>pick(true)),
       button('Undo',()=>{stop();g.undo();paint(true);})));
     if (choices.length>1) box.append(line(button('Instrument',e=>pickMenu(e.currentTarget instanceof Element ? e.currentTarget : null,
       choices.map(f=>({label:f.path,go:()=>read(()=>load(f))})),'Instrument'))));

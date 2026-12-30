@@ -440,6 +440,7 @@ interface HudPanelPreset {
 }
 
 interface HudPanelSpec {
+  chooseInstrument?: string;
   slot: number;
   kind: string;
   title: string;

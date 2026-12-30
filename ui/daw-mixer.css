@@ -215,3 +215,19 @@
 .mx-grid > i { background:#d7dfe3 }
 .mxone .mx-grid { pointer-events:none }
 .pl .mx-grid > button.off { color:#334956; background:#dee4ea }
+
+/* The same name opens the chooser in a card and on the instrument's own page. */
+.pl .pl-b.instrument-name {
+  min-height: 48px; min-width: 0; max-width: 100%; height: auto;
+  padding: 3px 6px !important; color: var(--pl-ink); border: 1px solid var(--pl-soft);
+  text-align: start; font-size: var(--said); line-height: 18px;
+}
+.instrument-name > :is(img, [aria-hidden]) { flex: none; object-fit: contain }
+.instrument-name .instrument-label { min-width: 0; white-space: normal; overflow-wrap: anywhere }
+.pl .draw .g-sec > header:has(.instrument-name) { height: auto; min-height: 48px }
+.phone .rp-head .instrument-name { flex: 1 1 0 }
+.model-lab .ml-identity:has(.instrument-name) .ff-icon { display: none }
+@media (max-width: 820px) {
+  .pl .draw .g-sec > header:has(.instrument-name) { flex-wrap: wrap }
+}
+.sound > .instrument-name { position: relative }

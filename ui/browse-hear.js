@@ -41,7 +41,7 @@ function telling(s) {
 
 root.S88BrowseHear = (g, how) => {
 const M = root.S88, O = root.S88Ops, A = root.S88App;
-const page = () => root.S88Audition.library;
+const audition = () => root.S88Audition, page = () => audition().library;
 
 // ======================================================================= the thing, as it is in this song
 const written = () => M.song.tracks.some(tr => tr.clips?.length || tr.patterns.some(p => p.notes.length));
@@ -59,12 +59,12 @@ function here(s) {
   return s;
 }
 /** what the chosen track plays, alone, on its own sound and through its own effects. null: it plays nothing that can be */
-function chosen() {
-  const now = M.song, t = g.U.t, tr = now.tracks[t];
+function chosen(t = g.U.t) {
+  const now = M.song, tr = now.tracks[t];
   if (!tr || tr.mode === 4) return null;
   const at = tr.patterns[g.patAt(g.U.k, t)], pat = at?.notes.length ? at : tr.patterns.find(p => p.notes.length);
   if (!pat) return null;
-  const s = root.S88Audition.sample(() => [], { notes: [] });
+  const s = audition().sample(() => [], { notes: [] });
   for (const k of PARTS) if (now[k] !== undefined) s[k] = O.clone(now[k]);
   s.tracks[0] = { ...O.clone({ ...tr, patterns: [pat], clips: [] }), cur: 0, out: 0, mute: 0, solo: 0, free: 0, freeze: null };
   return s;
@@ -74,6 +74,19 @@ async function make(e) {
   if (whole(e)) {
     const r = e.shelf === 'songs' ? await how.songOf(e) : { song: await how.sample(e) };
     return { ...r, at: telling(r.song) };
+  }
+  // The picker asks the command for edits on this isolated track. Keep the work inside
+  // hear's turn so closing the picker also cancels an instrument still being prepared.
+  if (e.instrumentOps) {
+    const own = chosen(e.track);
+    if (own) return { song: O.applyAll(own, await e.instrumentOps(own)), loop: own.tracks[0].patterns[0].len };
+    const { sample } = audition(), empty = sample(() => [], { notes: [] });
+    const ops = await e.instrumentOps(empty);
+    const library = root.S88Library;
+    await library?.ready().catch(() => {});
+    const home = e.phrase === 'bass' ? 36 : 60;
+    const phrase = library?.phrase({ phrase: e.phrase, home }) || { notes: [[0, home, 6, 96], [8, home + 7, 3, 84], [12, home, 9, 90]] };
+    return { song: here(sample(() => ops, phrase)) };
   }
   const put = how.on(e);
   if (put) {

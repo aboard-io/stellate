@@ -52,12 +52,12 @@ function instrument(t) {
     dots('instrument.menu', title, el => menu(el, W.S88DawVoice.items(g, t, el), { label: title }))];
   // (a rack, a drawn synth or a drum machine is its own panel, as a plug-in is)
   const plug = (RK ||= W.S88DawRacks(g)).card(t, { cls: 'inst', acts: acts.filter(e => e && e.dataset.k !== 'all') });
-  const own = { acts, actsW: small ? 130 : 190, icon: sound.id, name: title };
+  const own = { title: W.S88InstrumentName?.button(t, title, sound.id), acts, actsW: small ? 130 : 190, icon: sound.id, name: title };
   const drum = tr.mode === 3, rack = all[0]?.most === 8, model = !drum && Z.instrument(t)[0], cube = all.find(q => q.id === 'cube'), sings = all.filter(q => /^lyrics/.test(q.id) && q.first);
   if (plug) return drum ? [plug, ...all.slice(0, 1), all.find(q => q.id === 'pad' + t)] : [...sings, plug];
   // (a kit's first card is its pads, and a rack's its own controls)
   if (drum || rack) {
-    const first = { ...all[0], ...own, title: null };
+    const first = { ...all[0], ...own };
     return wide ? [first, ...all.slice(1)] : [first, ...sings, ...drum ? [all.find(q => q.id === 'pad' + t)] : []];
   }
   const face = model ? model.sections[0].body : cube ? cube.sections[0].body : () => h('div', { class: 'dvface', style: { '--c': color(t) } }, icon(sound.id, 44), h('span', null, sound.name));
@@ -137,7 +137,7 @@ function modelLab(box) {
   const path = ['tracks', t, 'patch', 'instrument', 'controls'];
   const label = msg(spec.title || 'model-lab-grand');
   const view = W.S88ModelLab.face({
-    spec, values: controls, state: views.get(id), t: msg, path: path.join('.'),
+    spec, track: t, values: controls, state: views.get(id), t: msg, path: path.join('.'),
     art: { piano: 'art/instruments/concert-grand.svg', hammer: 'art/instruments/hammer.svg', model: 'art/instruments/' + id + '.svg' },
     change(key, value, gesture) {
       g.edit([W.S88Ops.set([...path, key], value)], label, gesture && [identity, id, gesture].join('/'));
