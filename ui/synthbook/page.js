@@ -9,10 +9,10 @@
 const msg = root.S88L10n.t;
 const Leaf = () => root.S88SynthbookLeaf, Desk = () => root.S88SynthbookDesk, Form = () => root.S88SynthbookForm, Play = () => root.S88SynthbookPlay;
 const Pictures = () => root.S88ModelPictures, Shapes = () => root.S88ModelShapes;
-const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const f1 = v => Math.round(v * 10) / 10;
-const run = (id, args = {}) => root.S88C.exec('synthbook.' + id, args);
-const itemOf = name => root.S88Library.get(name);
+const esc = (/** @type {unknown} */ s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const f1 = (/** @type {number} */ v) => Math.round(v * 10) / 10;
+const run = (/** @type {string} */ id, args = {}) => root.S88C.exec('synthbook.' + id, args);
+const itemOf = (/** @type {string} */ name) => root.S88Library.get(name);
 let page = null;
 
 // ------------------------------------------------------------------------------------------------- the picture
@@ -26,9 +26,9 @@ const shaped = patch => root.S88.layers(patch).find(op => op.type !== 'OFF' && S
 const isPage = r => r.sound.startsWith('page:');
 
 /** the pins as they stand in a picture: heads above their places, and clear of one another */
-function pinsAt(record, op, w, h) {
+function pinsAt(record, op, /** @type {number} */ w, /** @type {number} */ h) {
   const HEAD = 36, GAP = 48, out = [];
-  record.defines.forEach((d, i) => {
+  record.defines.forEach((d, /** @type {number} */ i) => {
     const at = d.at && Pictures().spot(op, d.at, w, h);
     if (at) out.push({ i, x: at[0], y: at[1], hx: at[0], hy: at[1] > HEAD + 24 ? at[1] - HEAD : at[1] + HEAD });
   });
@@ -45,8 +45,8 @@ const CHAIN_KEY = { makes: 'synthbook-chain-makes', shapes: 'synthbook-chain-sha
 const PART_KEY = { spectra: 'synthbook-part-spectra', care: 'synthbook-part-care', strange: 'synthbook-part-strange', made: 'synthbook-part-made', played: 'synthbook-part-played', kin: 'synthbook-part-kin', history: 'synthbook-part-history' };
 /** @type {Record<string, string>} */
 const SURE_KEY = { known: 'synthbook-sure-known', likely: 'synthbook-sure-likely', told: 'synthbook-sure-told' };
-const pinHead = (i, name) => `<button type="button" class="bk-pin" data-bk-pin="${i}" aria-pressed="false" aria-label="${esc(name)}"><span>${i + 1}</span></button>`;
-const stationsOf = record => Form().LINKS.map(k => ({ k, name: msg((Object.hasOwn(CHAIN_KEY, k) && CHAIN_KEY[k]) || 'synthbook-chain-makes'), text: record.chain[k].replace(/\banalogue\b/g, 'analog'), pins: record.defines.flatMap((d, i) => (d.on === k ? [i] : [])) }));
+const pinHead = (/** @type {number} */ i, /** @type {string} */ name) => `<button type="button" class="bk-pin" data-bk-pin="${i}" aria-pressed="false" aria-label="${esc(name)}"><span>${i + 1}</span></button>`;
+const stationsOf = record => Form().LINKS.map(k => ({ k, name: msg((Object.hasOwn(CHAIN_KEY, k) && CHAIN_KEY[k]) || 'synthbook-chain-makes'), text: record.chain[k].replace(/\banalogue\b/g, 'analog'), pins: record.defines.flatMap((d, /** @type {number} */ i) => (d.on === k ? [i] : [])) }));
 const GLYPH = {
   makes: '<path d="M4 20c4-16 8-16 12 0s8 16 12 0 8-16 12 0"/>',
   shapes: '<path d="M4 12h18c7 0 7 17 18 19"/>',
@@ -56,11 +56,11 @@ function chainHtml(record, pinned) {
   return `<ol class="bk-chain${pinned ? ' has-pins' : ''}">` + stationsOf(record).map(s => `<li>
     <svg class="bk-glyph" viewBox="0 0 44 40" aria-hidden="true">${GLYPH[s.k]}</svg>
     <h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>
-    ${pinned && s.pins.length ? `<div class="bk-chain-pins">${s.pins.map(i => `<span>${pinHead(i, record.defines[i].what)}<em>${esc(record.defines[i].what)}</em></span>`).join('')}</div>` : ''}
+    ${pinned && s.pins.length ? `<div class="bk-chain-pins">${s.pins.map((/** @type {number} */ i) => `<span>${pinHead(i, record.defines[i].what)}<em>${esc(record.defines[i].what)}</em></span>`).join('')}</div>` : ''}
   </li>`).join('') + '</ol>';
 }
 /** a long thin instrument is given a low picture, and room above it for the pins */
-function heightOf(op, w) {
+function heightOf(op, /** @type {number} */ w) {
   const { w: across, d: down } = Shapes().of(page.whole || op), most = Math.min(420, w * 0.66);
   return Math.round(Math.max(200, Math.min(most, down > across ? most : w * down / across + 130)));
 }
@@ -87,7 +87,7 @@ async function drawFigure() {
   marks();
 }
 /** a small drawing for the contents */
-async function thumb(box, id) {
+async function thumb(box, /** @type {string} */ id) {
   const art = await Leaf().picture(await Desk().peek(id));
   if (box.isConnected) box.innerHTML = art;
 }
@@ -95,8 +95,8 @@ async function thumb(box, id) {
 // ------------------------------------------------------------------------------------------------- the two spectra
 const LOW = 50, HIGH = 14000, FLOOR = -66;
 const AXIS = [100, 1000, 10000];
-function spectraHtml(i) {
-  const { record, heard } = Desk(), W = 560, H = 210, base = H - 24, x = hz => Math.log(hz / LOW) / Math.log(HIGH / LOW) * W;
+function spectraHtml(/** @type {number} */ i) {
+  const { record, heard } = Desk(), W = 560, H = 210, base = H - 24, x = (/** @type {number} */ hz) => Math.log(hz / LOW) / Math.log(HIGH / LOW) * W;
   const at = (v, k, l) => `${f1(k / (l.length - 1) * W)} ${f1(8 + Math.min(1, Math.max(0, v / FLOOR)) * (base - 8))}`;
   const line = l => 'M' + l.map(at).join('L');
   const whole = heard.spectra.whole, less = heard.spectra.without[i], what = record.defines[i].what;
@@ -108,7 +108,7 @@ function spectraHtml(i) {
 const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 // ------------------------------------------------------------------------------------------------- a record
-const section = (name, inner, more = '') => `<section class="bk-part ${more}"><h2>${esc(msg((Object.hasOwn(PART_KEY, name) && PART_KEY[name]) || 'synthbook-part-made'))}</h2>${inner}</section>`;
+const section = (/** @type {string} */ name, inner, more = '') => `<section class="bk-part ${more}"><h2>${esc(msg((Object.hasOwn(PART_KEY, name) && PART_KEY[name]) || 'synthbook-part-made'))}</h2>${inner}</section>`;
 const nameOfKey = k => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][k % 12] + (Math.floor(k / 12) - 1);
 /** @param {string} to */
 const opLabel = to => (to.slice(3).split('.').pop() ?? '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
@@ -121,7 +121,7 @@ function relativesHtml(record, index) {
   }).join('') + '</ul>';
 }
 function historyHtml({ text, sources, inferred }) {
-  const said = text.map(t => `<p>${esc(t.say)} <small class="bk-sure">${esc(msg((Object.hasOwn(SURE_KEY, t.sure) && SURE_KEY[t.sure]) || 'synthbook-sure-known'))} [${t.from.map(i => i + 1).join(', ')}]</small></p>`).join('');
+  const said = text.map(t => `<p>${esc(t.say)} <small class="bk-sure">${esc(msg((Object.hasOwn(SURE_KEY, t.sure) && SURE_KEY[t.sure]) || 'synthbook-sure-known'))} [${t.from.map((/** @type {number} */ i) => i + 1).join(', ')}]</small></p>`).join('');
   const from = sources.map(s => `<li>${esc(s.by)}, <cite>${esc(s.title)}</cite>, ${s.year}${s.where ? '. ' + esc(s.where) : ''}.</li>`).join('');
   return `${said}<h3>${esc(msg('synthbook-inferred'))}</h3><p>${esc(inferred.replace(/\banalogue\b/g, 'analog'))}</p><h3>${esc(msg('synthbook-sources'))}</h3><ol class="bk-sources">${from}</ol>`;
 }
@@ -153,17 +153,17 @@ async function recordHtml() {
       ${op ? '<div class="bk-figure" data-bk-figure></div>' : chainHtml(record, true)}
       <div class="bk-bar" role="group" aria-label="${esc(msg('synthbook-bar'))}">
         <button type="button" class="bk-play" data-bk-play aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is-go" d="M7 4l13 8-13 8z"/><path class="is-stop" d="M6 5h12v14H6z"/></svg><span></span></button>
-        ${record.defines.map((d, i) => `<button type="button" class="bk-hold" data-bk-pin="${i}" aria-pressed="false"><b>${i + 1}</b><span>${esc(d.what)}</span></button>`).join('')}
+        ${record.defines.map((d, /** @type {number} */ i) => `<button type="button" class="bk-hold" data-bk-pin="${i}" aria-pressed="false"><b>${i + 1}</b><span>${esc(d.what)}</span></button>`).join('')}
         <p class="bk-now" data-bk-now aria-live="polite"></p>
       </div>
       ${drawn ? `<button type="button" class="bk-sketch" data-bk-drawing="${esc(record.sound.slice(5))}">${sketch ? `<span aria-hidden="true">${sketch}</span>` : ''}<b>${esc(msg('synthbook-to-drawing'))}</b></button>` : ''}
     </div>
     <div class="bk-right">
       <p class="bk-question">${esc(record.question)}</p>
-      <ol class="bk-three">${record.defines.map((d, i) => `<li data-bk-thing="${i}"><h3>${esc(d.what)}</h3><p>${esc(d.listen)}</p><p class="bk-then">${esc(msg('synthbook-taken-away'))} ${esc(d.then)}</p></li>`).join('')}</ol>
+      <ol class="bk-three">${record.defines.map((d, /** @type {number} */ i) => `<li data-bk-thing="${i}"><h3>${esc(d.what)}</h3><p>${esc(d.listen)}</p><p class="bk-then">${esc(msg('synthbook-taken-away'))} ${esc(d.then)}</p></li>`).join('')}</ol>
       ${heard ? section('spectra', `<div data-bk-spectra>${spectraHtml(shown)}</div><p class="bk-fine">${esc(msg('synthbook-spectra-fine', { note: record.play.keys[1] }))}</p>`) : ''}
       ${record.care ? section('care', `<p><b>${esc(record.care.whose)}</b></p><p>${esc(record.care.say)}</p>`, 'is-care') : ''}
-      ${section('strange', '<ul class="bk-strange">' + record.strange.map((s, i) => `<li><button type="button" data-bk-strange="${i}" aria-pressed="false"><b>${esc(s.name)}</b><span>${esc(s.say)}</span></button></li>`).join('') + '</ul>')}
+      ${section('strange', '<ul class="bk-strange">' + record.strange.map((s, /** @type {number} */ i) => `<li><button type="button" data-bk-strange="${i}" aria-pressed="false"><b>${esc(s.name)}</b><span>${esc(s.say)}</span></button></li>`).join('') + '</ul>')}
       ${op ? section('made', chainHtml(record, false)) : ''}
       ${section('played', `<p>${esc(record.play.how)}</p>${numbersHtml(record, entry)}`)}
       ${section('kin', relativesHtml(record, index))}
@@ -189,7 +189,7 @@ function contentsHtml(list) {
 
 // ------------------------------------------------------------------------------------------------- what is held shows
 /** what the bar says of a thing held away, or of a strange state */
-const saysOf = (record, kind, i) => { const x = record[kind][i]; return kind === 'defines' ? x.then : x.name + '. ' + x.say; };
+const saysOf = (record, /** @type {string} */ kind, /** @type {number} */ i) => { const x = record[kind][i]; return kind === 'defines' ? x.then : x.name + '. ' + x.say; };
 /** the bar is given the room its longest words need, so that nothing moves under the hand when they change; and on a phone,
  * where it stays at the top, the page begins under it, however tall it is there */
 function fit() {
@@ -200,7 +200,7 @@ function fit() {
   ruler.style.minHeight = 0;
   now.hidden = true;
   bar.append(ruler);
-  const words = ['defines', 'strange'].flatMap(kind => record[kind].map((_, i) => saysOf(record, kind, i)));
+  const words = ['defines', 'strange'].flatMap(kind => record[kind].map((_, /** @type {number} */ i) => saysOf(record, kind, i)));
   const tall = [msg('synthbook-hold-a-pin'), ...words].map(text => {
     ruler.textContent = text;
     return ruler.offsetHeight;
@@ -214,7 +214,7 @@ function marks() {
   if (!page) return;
   const { record, held, on, say } = Desk(), box = page.box, all = sel => box.querySelectorAll(sel);
   if (!record) return;
-  const is = (kind, i) => !!held && held.kind === kind && held.i === +i;
+  const is = (/** @type {string} */ kind, /** @type {number} */ i) => !!held && held.kind === kind && held.i === +i;
   all('[data-bk-pin]').forEach(b => b.setAttribute('aria-pressed', is('defines', b.dataset.bkPin)));
   all('[data-bk-strange]').forEach(b => b.setAttribute('aria-pressed', is('strange', b.dataset.bkStrange)));
   all('[data-bk-thing]').forEach(b => b.classList.toggle('is-gone', is('defines', b.dataset.bkThing)));
@@ -238,7 +238,7 @@ function changed(_desk, what) {
   if (spectra && held && held.kind === 'defines') spectra.innerHTML = spectraHtml(held.i);
   if (page.whole) drawFigure();
 }
-const jump = id => page.box.querySelector(`[data-bk-section="${id}"]`)?.scrollIntoView();
+const jump = (/** @type {string} */ id) => page.box.querySelector(`[data-bk-section="${id}"]`)?.scrollIntoView();
 async function show() {
   const p = page, record = Desk().record;
   p.id = openNow();
@@ -293,8 +293,8 @@ async function show() {
 
 // ------------------------------------------------------------------------------------------------- under the hand
 const LATCH = 350; // (ms: a shorter press leaves the pin held until it is pressed again)
-const isHeld = i => { const h = Desk().held; return !!h && h.kind === 'defines' && h.i === i; };
-async function pull(i) {
+const isHeld = (/** @type {number} */ i) => { const h = Desk().held; return !!h && h.kind === 'defines' && h.i === i; };
+async function pull(/** @type {number} */ i) {
   await run('hold', { value: i + 1 });
   if (!Desk().on) await run('hear');
 }

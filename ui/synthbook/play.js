@@ -11,16 +11,16 @@
 // "model" is the model itself: what shape of pipe, which instrument's strings.
 (function (root) {
 'use strict';
-const clone = v => JSON.parse(JSON.stringify(v));
+const clone = (/** @type {unknown} */ v) => JSON.parse(JSON.stringify(v));
 const M = () => root.S88, O = () => root.S88Ops;
-const pageOf = name => root.S88SynthbookLab.PAGES.find(p => 'page:' + p.id === name);
-const fold = s => String(s).toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '');
+const pageOf = (/** @type {string} */ name) => root.S88SynthbookLab.PAGES.find(p => 'page:' + p.id === name);
+const fold = (/** @type {string} */ s) => String(s).toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '');
 
 // ---- a sound of the library
 const kept = new Map(), bodies = new Map();
 /** a model of the engine by itself, in one layer of a plain patch: "op:SPECTRA.GRAINS", "op:OSC"; or a layer of the library: "ops:Glass grains" */
-const layer = name => /^ops?:/.test(name);
-async function oneLayer(name) {
+const layer = (/** @type {string} */ name) => /^ops?:/.test(name);
+async function oneLayer(/** @type {string} */ name) {
   const m = M(), [type, which] = name.slice(name.indexOf(':') + 1).split('.'), models = (m.KINDS[type] || {}).models || [];
   let op = null;
   if (name.startsWith('ops:')) {
@@ -33,7 +33,7 @@ async function oneLayer(name) {
   return song;
 }
 /** the song of a library sound with no notes in it, made once */
-async function bare(name) {
+async function bare(/** @type {string} */ name) {
   if (!kept.has(name) && layer(name)) kept.set(name, await oneLayer(name));
   if (!kept.has(name) && name.startsWith('thing:')) {
     const song = await bare('op:OSC'); kept.set(name, O().applyAll(song, root.S88Hosts.mountOps(song, 0, 'tabletop', { state: tableOf(name) })));
@@ -74,10 +74,10 @@ function layerOf(op, k) {
 }
 /** the settings of an instrument that is one module of a rack (racks:bellwether), each by the name its unit gives it. LO, HI and NOW
  *  are the engine's own */
-const machine = name => /^(racks|thing):/.test(name);
+const machine = (/** @type {string} */ name) => /^(racks|thing):/.test(name);
 /** "thing:gong" is a thing of the Table, alone on it, tied to the way out: the keys play it, or, where something has to go in, the track does */
 const T = () => root.S88Tabletop, onTable = tr => (tr.host?.id === 'tabletop' ? tr.host.state.things.find(q => !T().plain(q.kind)) : null);
-function tableOf(name) {
+function tableOf(/** @type {string} */ name) {
   const k = T().kind(name.slice(6)); if (!k || T().plain(k.id)) throw new Error('The Table has no ' + name);
   return T().state({ things: [['in', -60, 0, 0], [k.id, 0, 0, k.faces ?? 90], ['out', 60, 0, 0]].map(([kind, x, y, turn], slot) => ({ slot, kind, x, y, turn, set: {} })),
     strings: [...(k.ins.length ? [[0, 0, 1, 0]] : []), ...(k.outs.length ? [[1, 0, 2, 0]] : [])], from: k.ins.length && k.id !== 'marimba' ? 'TRACK' : 'KEYS', chosen: 1 });
@@ -118,7 +118,7 @@ function turn(song, set, t = 0) {
   return song;
 }
 /** every place in a song's sound that NAME means: one in each layer that has it */
-function placesOf(song, name, t = 0) {
+function placesOf(song, /** @type {string} */ name, t = 0) {
   const patch = song.tracks[t].patch;
   if (name.startsWith('patch.')) {
     const path = name.slice(6).split('.').map(k => (/^\d+$/.test(k) ? +k : k)), s = root.S88Schema.at(['tracks', 0, 'patch', ...path]);
@@ -141,9 +141,9 @@ function put(song, set, t = 0) {
 }
 
 // ---- an effect, on a dry sound
-const works = name => /^(effect|circuit):/.test(name);
+const works = (/** @type {string} */ name) => /^(effect|circuit):/.test(name);
 const circuits = new Map();
-async function machineOf(name) {
+async function machineOf(/** @type {string} */ name) {
   const m = M(), [, kind, id] = /^(\w+):(.+)$/.exec(name);
   if (kind === 'circuit') {
     if (!circuits.has(id)) circuits.set(id, JSON.parse(await root.S88L.fetchText('micro/' + id + '.json') || 'null'));
@@ -262,7 +262,7 @@ function notesOf(text) {
   return { notes, len: Math.ceil(at / 16) * 16 };
 }
 const STEPS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-function keyOf(name) {
+function keyOf(/** @type {string} */ name) {
   const m = /^([A-G])([#b]?)(-?\d)$/.exec(name);
   if (!m) throw new Error(name + ' is not a note');
   return STEPS[m[1]] + { '#': 1, b: -1, '': 0 }[m[2]] + 12 * (+m[3] + 1);
@@ -328,7 +328,7 @@ async function opsOf(record, set, song, t) {
   return first.concat(O().diff(there.tracks[t], done.tracks[t], ['tracks', t]));
 }
 /** the settings a source declares */
-async function settings(name, set = {}) {
+async function settings(/** @type {string} */ name, set = {}) {
   if (works(name)) {
     const it = await machineOf(name), x = dialled(it, set);
     return [...it.params.map((q, i) => ({ name: q.id, label: q.label, about: '', lo: q.min, hi: q.max, def: q.def, now: x.p[i], ...(q.list ? { list: q.list } : {}) })),

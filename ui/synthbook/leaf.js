@@ -5,8 +5,8 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t, Desk = () => root.S88SynthbookDesk, Play = () => root.S88SynthbookPlay, Scene = () => root.S88SketchScene;
-const run = (id, args = {}) => root.S88C.exec('synthbook.' + id, args), h = (...a) => root.S88Plain.h(...a);
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const run = (/** @type {string} */ id, args = {}) => root.S88C.exec('synthbook.' + id, args), h = (...a) => root.S88Plain.h(...a);
+const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const FEEDS = ['voice', 'drums', 'chord', 'noise', 'track'], BANDS = 96, SLOTS = 160;
 const FEED_KEY = { voice: 'synthbook-feed-voice', drums: 'synthbook-feed-drums', chord: 'synthbook-feed-chord', noise: 'synthbook-feed-noise', track: 'synthbook-feed-track' };
 let leaf = null, dry = null;
@@ -44,7 +44,7 @@ const outlines = {
   'the-drop': 'M77 141H251V155H77ZM101 141V25H222V35H112V141M193 35V65M172 65H214V94H172ZM193 104V129M184 120L193 129L202 120M129 141L144 110H155L166 141M209 141L221 110H232L244 141M154 114H222M158 123H216',
   tuner: 'M67 145H253V157H67ZM90 145V92H116V145M104 92V62H196V75H115M188 75V108H202V75M182 108H208V122H182ZM170 136H220V145H170M89 62A16 16 0 1 0 121 62A16 16 0 1 0 89 62M104 45V25H78'
 };
-function relatedName(name) {
+function relatedName(/** @type {string} */ name) {
   const [kind, id] = name.split(':');
   if (kind === 'filter' || kind === 'lab') return id;
   const words = id.replace(/-model$/, '').replace(/[-.]/g, ' ').replace('glasswheel', 'glass wheel').toLowerCase();
@@ -54,22 +54,22 @@ const shaped = patch => root.S88.layers(patch).find(op => op.type !== 'OFF' && r
 /** what PAGE is drawn from, whatever kind of thing it is: a function of (w, h, now) that gives SVG text. SHARE(name): where a dial stands, 0 to 1 */
 async function drawer(page, turned = {}, share = () => null) {
   const S = Scene(), set = { ...page.set, ...turned }, label = page.title;
-  if (page.draw) return { moves: true, svg: (w, _h, now, small) => S.svg(S.blocks(small ? page.draw.slice(0, 1) : page.draw, w, share, now), { label }) };
+  if (page.draw) return { moves: true, svg: (/** @type {number} */ w, /** @type {number} */ _h, /** @type {number} */ now, /** @type {boolean} */ small) => S.svg(S.blocks(small ? page.draw.slice(0, 1) : page.draw, w, share, now), { label }) };
   const drawn = Play().pageOf(page.sound);
   if (drawn && !drawn.customMount) {
     const sheet = root.S88SynthbookLab.sheetOf(drawn); for (const k in set) if (k in sheet) sheet[k] = set[k];
     return { sheet: true, svg: () => root.S88Sheet.svg(drawn, root.S88Sheet.stateOf(drawn, sheet)) };
   }
   const path = outlines[page.sound.startsWith('thing:') ? page.sound.slice(6) : page.sound];
-  if (!page.photo && path) return { svg: w => `<svg viewBox="0 0 320 180" width="${Math.min(w, 520)}" role="img" aria-label="${page.sound}"><path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>` };
+  if (!page.photo && path) return { svg: (/** @type {number} */ w) => `<svg viewBox="0 0 320 180" width="${Math.min(w, 520)}" role="img" aria-label="${page.sound}"><path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>` };
   if (page.photo || page.sound.startsWith('thing:')) {
     const op = { instrument: page.photo || page.sound.slice(6) };
     return { photo: root.S88ModelPictures.photo(op), svg: (/** @type {number} */ w, /** @type {number} */ high) =>
       S.svg(S.model(op, null, w, high || Math.round(w * .625)), { label }) };
   }
   const face = page.sound.startsWith('racks:') && (root.S88Wholes?.classicDefs || {})[page.sound.slice(6).replace(/-/g, '')];
-  if (face?.controls?.length) return { svg: w => S.svg(S.panel(face, Math.min(w, face.w), share), { label }) };
-  if (drawn || page.sound.startsWith('racks:') || /^kits:/.test(page.sound)) return { moves: true, svg: (w, _h, now, small) => S.svg(S.blocks(small ? [['wave', 0.7]] : [['wave', 0.7], ['filter', 0.6, 0.3], ['curve', 0.1, 0.5]], w, share, now), { label }) };
+  if (face?.controls?.length) return { svg: (/** @type {number} */ w) => S.svg(S.panel(face, Math.min(w, face.w), share), { label }) };
+  if (drawn || page.sound.startsWith('racks:') || /^kits:/.test(page.sound)) return { moves: true, svg: (/** @type {number} */ w, /** @type {number} */ _h, /** @type {number} */ now, /** @type {boolean} */ small) => S.svg(S.blocks(small ? [['wave', 0.7]] : [['wave', 0.7], ['filter', 0.6, 0.3], ['curve', 0.1, 0.5]], w, share, now), { label }) };
   const patch = (await Play().song(page, { set: turned, notes: [] })).tracks[0].patch, op = shaped(patch);
   const id = Play().body?.(page.sound), source = id ? {instrument:id} : op || patch.ops?.[0];
   const photo = page.section !== 'voices' && root.S88ModelPictures.photo(source, patch);
@@ -77,14 +77,14 @@ async function drawer(page, turned = {}, share = () => null) {
     S.svg(S.model(source, patch, w, high), { label, cls:'is-model' }) };
   // Without a portrait, draw the signal chain from the sounding layers.
   const list = S.chain(patch);
-  return { moves: true, svg: (w, _h, now, small) => S.svg(S.blocks(small ? list.slice(0, 1) : list, w, () => null, now), { label }) };
+  return { moves: true, svg: (/** @type {number} */ w, /** @type {number} */ _h, /** @type {number} */ now, /** @type {boolean} */ small) => S.svg(S.blocks(small ? list.slice(0, 1) : list, w, () => null, now), { label }) };
 }
 const keyOf = page => (page.play?.keys ? Play().keyOf(page.play.keys[1]) : 60);
 /** a small one, for the contents */
 async function picture(page, w = 220, high = 124) { const d = await drawer(page); return d.svg(d.moves ? 300 : w, high, null, true); }
 
 /** the drawing's height: a long thin instrument has a low one */
-function tall(op, w) { const { w: across, d: deep } = root.S88ModelShapes.of(op), most = Math.min(400, w * 0.62); return Math.round(clamp(deep > across ? most : w * deep / across + 40, 170, most)); }
+function tall(op, /** @type {number} */ w) { const { w: across, d: deep } = root.S88ModelShapes.of(op), most = Math.min(400, w * 0.62); return Math.round(clamp(deep > across ? most : w * deep / across + 40, 170, most)); }
 async function draw() {
   const l = leaf, D = Desk(); if (!l || !D.page) return;
   const mine = ++l.drawn, made = await drawer(D.page, D.turned, D.share);
@@ -95,7 +95,7 @@ async function draw() {
     l.sketch.replaceChildren(root.S88ModelPictures.portrait(made.photo, D.page.title, bars));
   } else paint(null);
 }
-function paint(now) {
+function paint(/** @type {number} */ now) {
   const l = leaf, box = l.sketch, w = box.clientWidth; if (!l.art || l.art.photo || !w) return;
   box.classList.toggle('is-sheet', !!l.art.sheet);
   box.innerHTML = l.art.svg(l.art.sheet ? w : Math.min(w, 980), l.art.op ? tall(l.art.op, Math.min(w, 980)) : 0, now);
@@ -107,7 +107,7 @@ const hzAt = u => 40 * 400 ** u;
 function bandsOf(bins, rate = 48000) { return Array.from({ length: BANDS }, (_, i) => { const at = u => hzAt(u) / rate * 2048, a = at(i / BANDS), b = Math.max(a + 0.01, at((i + 1) / BANDS)); if (b - a < 1) { const k = Math.floor(a), t = a - k; return ((bins[k] || 0) * (1 - t) + (bins[k + 1] || 0) * t) / 255; } let top = 0; for (let k = Math.ceil(a); k <= b; ++k) top = Math.max(top, bins[k] || 0); return top / 255; }); }
 const fresh = () => ({ spec: new Float32Array(BANDS), env: new Float32Array(SLOTS), n: 0 });
 /** what one frame adds to what is remembered of a sound: its spectrum, slowly, and how loud each part of the round is */
-function remember(into, seen, slot) {
+function remember(into, seen, /** @type {number} */ slot) {
   const b = bandsOf(seen.bins, seen.sampleRate), k = Math.max(0.03, 1 / ++into.n); for (let i = 0; i < BANDS; ++i) into.spec[i] += (b[i] - into.spec[i]) * k;
   if (slot >= 0) { let top = 0; for (const v of seen.mono) top = Math.max(top, Math.abs(v)); into.env[slot] = into.env[slot] ? into.env[slot] * 0.4 + top * 0.6 : top; }
 }
@@ -121,8 +121,8 @@ function plot(seen) {
   if (l.see === 'spectrum') {
     const y = v => mid - Math.max(0, v) * (mid - 8), now = l.wet;
     g.fillStyle = 'rgba(102,93,81,.9)'; g.font = '11px system-ui, sans-serif'; g.textAlign = 'center'; for (const hz of [100, 1000, 10000]) { const x = Math.log(hz / 40) / Math.log(400) * w; g.fillText(hz < 1000 ? msg('unit-hz', { value: root.S88Units.number(hz) }) : msg('unit-khz', { value: root.S88Units.number(hz / 1000) }), x, high - 4); g.fillRect(x, mid, 1, 4); }
-    if (now.n) { line(BANDS, i => y(now.spec[i])); g.lineTo(w, mid); g.lineTo(0, mid); g.closePath(); g.fillStyle = 'rgba(179,52,26,.16)'; g.fill(); line(BANDS, i => y(now.spec[i])); g.strokeStyle = RED; g.lineWidth = 2.2; g.stroke(); }
-    if (ghost?.spec) { line(BANDS, i => y(ghost.spec[i])); g.setLineDash([4, 4]); g.strokeStyle = INK; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]); }
+    if (now.n) { line(BANDS, (/** @type {number} */ i) => y(now.spec[i])); g.lineTo(w, mid); g.lineTo(0, mid); g.closePath(); g.fillStyle = 'rgba(179,52,26,.16)'; g.fill(); line(BANDS, (/** @type {number} */ i) => y(now.spec[i])); g.strokeStyle = RED; g.lineWidth = 2.2; g.stroke(); }
+    if (ghost?.spec) { line(BANDS, (/** @type {number} */ i) => y(ghost.spec[i])); g.setLineDash([4, 4]); g.strokeStyle = INK; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]); }
   } else if (fx) {
     // (one round, from left to right, and over again: what went in stands behind it)
     const top = Math.max(0.05, ...(ghost?.env || [0]), ...l.wet.env), bars = (env, colour, wide) => { g.fillStyle = colour; const s = w / SLOTS; for (let i = 0; i < SLOTS; ++i) { const v = env[i] / top * (high / 2 - 6); if (v > 0.5) g.fillRect(i * s, mid - v, s * wide, 2 * v); } };
@@ -130,7 +130,7 @@ function plot(seen) {
     if (l.slot >= 0) { g.fillStyle = INK; g.fillRect(l.slot / SLOTS * w, 0, 1.5, high); }
   } else if (seen) {
     const m = seen.mono; let from = 0, top = 0.02; for (let i = 1; i < 1000; ++i) if (m[i - 1] <= 0 && m[i] > 0) { from = i; break; } for (let i = 0; i < 1024; ++i) top = Math.max(top, Math.abs(m[from + i] || 0));
-    line(256, i => mid - (m[from + i * 4] || 0) / top * (high / 2 - 8)); g.strokeStyle = RED; g.lineWidth = 2.2; g.stroke();
+    line(256, (/** @type {number} */ i) => mid - (m[from + i * 4] || 0) / top * (high / 2 - 8)); g.strokeStyle = RED; g.lineWidth = 2.2; g.stroke();
   }
 }
 const ghostOf = () => leaf.heard[Desk().input] || dry?.[Desk().input] || null;
@@ -156,7 +156,7 @@ function frame(ts) {
 const wake = () => { if (leaf && !leaf.raf) { leaf.until = performance.now() + 2500; leaf.raf = root.requestAnimationFrame(frame); } };
 
 // ------------------------------------------------------------------------------------------------- the page
-const button = (cls, name, act, more = {}) => h('button', { type: 'button', class: cls, onclick: act, ...more }, name);
+const button = (cls, /** @type {string} */ name, act, more = {}) => h('button', { type: 'button', class: cls, onclick: act, ...more }, name);
 const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1).replace(/-/g, ' ');
 function sliderOf(q) {
   const D = Desk(), many = q.choices || q.list, whole = many || q.flag, lo = q.choices ? 0 : q.lo, hi = q.choices ? q.choices.length - 1 : q.hi, span = hi - lo;
@@ -186,18 +186,18 @@ function keysOf(page) {
   bed.addEventListener('click', e => { if (!e.detail) tapped(e.target.closest('button')); });
   return bed;
 }
-const seg = (name, list) => h('div', { class: 'lf-seg', role: 'group', 'aria-label': name }, list.map(([id, text, act]) => button('', text, act, { 'data-seg': id, 'aria-pressed': 'false' })));
+const seg = (/** @type {string} */ name, list) => h('div', { class: 'lf-seg', role: 'group', 'aria-label': name }, list.map(([id, text, act]) => button('', text, act, { 'data-seg': id, 'aria-pressed': 'false' })));
 async function show(box, host) {
   stop();
   const D = Desk(), page = D.page, list = await D.sections(), all = list.flatMap(s => s.pages.map(p => ({ id: s.id + '/' + p[0], name: p[1] }))), at = all.findIndex(p => p.id === page.id), sec = list.find(s => s.id === page.section);
   if (D.page !== page) return;
   if (page.effect && !dry) { dry = {}; root.S88L.fetchText('synthbook/pages/dry.json').then(t => { if (t) dry = JSON.parse(t); if (leaf) plot(null); }, () => {}); }
-  const drawing = Play().pageOf(page.sound), open = id => () => { host.moved(); run('page', { value: id, stay: true }); }, turn = (p, way) => (p ? h('button', { type: 'button', class: 'bk-turn is-' + way, onclick: open(p.id) }, h('small', null, msg(way === 'before' ? 'synthbook-before' : 'synthbook-after')), p.name) : h('span'));
+  const drawing = Play().pageOf(page.sound), open = (/** @type {string} */ id) => () => { host.moved(); run('page', { value: id, stay: true }); }, turn = (p, way) => (p ? h('button', { type: 'button', class: 'bk-turn is-' + way, onclick: open(p.id) }, h('small', null, msg(way === 'before' ? 'synthbook-before' : 'synthbook-after')), p.name) : h('span'));
   const play = h('button', { type: 'button', class: 'bk-play', 'aria-pressed': 'false', 'data-lf-play': true, onclick: () => run(D.on ? 'hush' : 'hear'), html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="is-go" d="M7 4l13 8-13 8z"/><path class="is-stop" d="M6 5h12v14H6z"/></svg><span></span>' });
   const sketch = h('div', { class: 'lf-sketch' }), canvas = h('canvas', { class: 'lf-out', role: 'img', 'aria-label': msg('synthbook-out') }), say = h('p', { class: 'lf-say', 'aria-live': 'polite' });
   const see = page.effect && !/^(echo|rooms|dynamics)$/.test(page.section) || !page.effect && /^(voices|grains)$/.test(page.section) ? 'spectrum' : 'wave';
   const looks = v => () => { leaf.see = v; marks(); plot(D.sees()); };
-  const part = (name, title, ...kids) => h('section', { class: 'lf-part is-' + name, 'aria-label': title }, h('h2', null, title), kids);
+  const part = (/** @type {string} */ name, title, ...kids) => h('section', { class: 'lf-part is-' + name, 'aria-label': title }, h('h2', null, title), kids);
   const el = h('article', { class: 'lf' },
     h('nav', { class: 'bk-top' }, button('', msg('synthbook-how'), () => { host.moved(); host.contents(''); }), button('lf-sec', sec.name, () => { host.moved(); host.contents(sec.id); }), h('span', { class: 'lf-gap' }),
       button('lf-look', msg('synthbook-by-hand'), () => run('sketch'), { 'data-lf-look': true })),
@@ -218,7 +218,7 @@ async function show(box, host) {
   marks(); await draw(); wake();
 }
 function marks() {
-  const l = leaf, D = Desk(), q = s => l.box.querySelector(s), press = (id, on) => q(`[data-seg="${id}"]`)?.setAttribute('aria-pressed', String(!!on)); if (!D.page) return;
+  const l = leaf, D = Desk(), q = s => l.box.querySelector(s), press = (/** @type {string} */ id, /** @type {boolean} */ on) => q(`[data-seg="${id}"]`)?.setAttribute('aria-pressed', String(!!on)); if (!D.page) return;
   const clean = D.sketchOff(); root.S88Sketch.plain = clean; l.box.classList.toggle('is-clean', clean); q('[data-lf-look]').setAttribute('aria-pressed', String(!clean));
   const play = q('[data-lf-play]'); play.setAttribute('aria-pressed', String(D.on)); play.querySelector('span').textContent = msg(D.on ? 'synthbook-stop' : 'synthbook-hear');
   for (const f of FEEDS) press(f, D.input === f); press('dry', D.past); press('wet', !D.past); press('wave', l.see === 'wave'); press('spectrum', l.see === 'spectrum');

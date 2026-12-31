@@ -17,7 +17,7 @@ async function meant(/** @type {string} */ word) {
 }
 /** the page that a word means: "rooms/plate", "plate", its title, or a sound or an effect that it is of */
 async function pageOf(/** @type {string} */ word) {
-  const w = String(word).trim().toLowerCase(), all = (await Desk.sections()).flatMap((/** @type {any} */ s) => s.pages.map((/** @type {any} */ p) => ({ id: s.id + '/' + p[0], name: p[1], sound: p[2], names: Desk.names(p) })));
+  const w = String(word).trim().toLowerCase(), all = (await Desk.sections()).flatMap((/** @type {any} */ s) => s.pages.map((/** @type {[string, string, string, ...unknown[]]} */ p) => ({ id: s.id + '/' + p[0], name: p[1], sound: p[2], names: Desk.names(p) })));
   const is = (/** @type {(r: any) => boolean} */ fn) => all.find(fn);
   if (!Desk.foldName(w)) return null;
   return is(p => p.id === w) || is(p => p.id.endsWith('/' + w)) || is(p => p.name.toLowerCase() === w) || is(p => p.sound.toLowerCase() === w || p.sound.toLowerCase().replace(/^\w+:/, '') === w)

@@ -5,35 +5,44 @@ import { readFileSync } from 'node:fs';
 import { seen, apart as bandDistance } from '../../tests/synthbook-kit.mjs';
 import { ready, render, RATE } from './bench.mjs';
 
-const read = id => JSON.parse(readFileSync(new URL('../../ui/synthbook/pages/' + id + '.json', import.meta.url), 'utf8'));
+const read = (/** @type {string} */ id) => JSON.parse(readFileSync(new URL('../../ui/synthbook/pages/' + id + '.json', import.meta.url), 'utf8'));
 const { Play } = await ready();
 const word = process.argv[2] || '';
+/** @type {string[]} */
 const failures = [];
-function features(x) {
+function features(/** @type {Float32Array} */ x) {
   let peak = 0, energy = 0, slope = 0, start = 0;
-  for (let i = 1; i < x.length; ++i) {
-    peak = Math.max(peak, Math.abs(x[i]));
-    energy += x[i] ** 2;
-    slope += (x[i] - x[i - 1]) ** 2;
-    if (i < RATE / 10) start += x[i] ** 2;
+  let last = x[0] ?? 0;
+  for (const [i, v] of x.subarray(1).entries()) {
+    peak = Math.max(peak, Math.abs(v));
+    energy += v ** 2;
+    slope += (v - last) ** 2;
+    if (i + 1 < RATE / 10) start += v ** 2;
+    last = v;
   }
   return { peak, rms: Math.sqrt(energy / x.length), bright: RATE / (2 * Math.PI) * Math.sqrt(slope / energy), start: start / energy };
 }
-function distance(x, y) {
+function distance(/** @type {Float32Array} */ x, /** @type {Float32Array} */ y) {
   let change = 0, signal = 0;
-  for (let i = 0; i < x.length; ++i) {
-    change += Math.abs(x[i] - y[i]);
-    signal += Math.abs(x[i]);
+  for (const [i, v] of x.entries()) {
+    change += Math.abs(v - (y[i] ?? 0));
+    signal += Math.abs(v);
   }
   return change / signal;
 }
-const db = ratio => 20 * Math.log10(ratio);
+const db = (/** @type {number} */ ratio) => 20 * Math.log10(ratio);
 // Timbre is comparable only at similar levels. A faint residue can have
 // a very high slope even when the instrument itself has stopped speaking.
+/**
+ * @param {{ dials: Record<string, string>, sound: string, input?: string }} p
+ * @param {string} name @param {number} from @param {number} value @param {string} words
+ * @param {{ ratio: number, level: number, onset: number, rms: number }} measured
+ */
 function truthful(p, name, from, value, words, { ratio, level, onset, rms }) {
   const faint = db(rms) <= -48 || level <= -16;
   if (faint || words === 'Almost silent') return faint && words === 'Almost silent';
   const up = value > from;
+  /** @type {Record<string, string[]>} */
   const actions = {
     decay: up ? ['Longer ring'] : ['Shorter ring'],
     tremolo: up ? ['More pulse', 'Faster bows'] : ['One long bow', 'Slower tremble'],
@@ -43,7 +52,7 @@ function truthful(p, name, from, value, words, { ratio, level, onset, rms }) {
     singers: value === 0 ? ['Solo per part', 'Solo voice'] : up ? ['More singers'] : ['Fewer singers'],
     body: up ? ['More body'] : ['Less body']
   };
-  if (Object.hasOwn(actions, name)) return actions[name].includes(words);
+  if (Object.hasOwn(actions, name)) return !!actions[name]?.includes(words);
   if (p.dials[name] === 'Cymbal pitch') return words === 'Retune cymbals';
   if (p.dials[name] === 'Drive') return words === (up ? 'More drive' : 'Less drive');
   if (name === 'mix' && p.sound.startsWith('op:SPLICE.')) return words === (up ? 'More recording' : 'Less recording');
@@ -57,9 +66,9 @@ function truthful(p, name, from, value, words, { ratio, level, onset, rms }) {
     default: return true; // Other labels describe a control action, not a measured feature.
   }
 }
-function peakOf({ l, r }) {
+function peakOf(/** @type {{ l: Float32Array, r: Float32Array }} */ { l, r }) {
   let peak = 0;
-  for (let i = 0; i < l.length; ++i) peak = Math.max(peak, Math.abs(l[i]), Math.abs(r[i]));
+  for (const side of [l, r]) for (const v of side) peak = Math.max(peak, Math.abs(v));
   return peak;
 }
 console.log('page\tsound\tdial\tfrom\tto\tcomparison\tL1/base\tbrightness Hz\tthen Hz\tdB RMS change\tfirst 100ms share change dB\tband distance dB\tbase dBFS\tthen dBFS\tbase peak\tthen peak');
@@ -68,7 +77,7 @@ for (const section of read('index')) for (const [key, p] of Object.entries(read(
   if (!p.pins || !word.split(",").some(w => id.includes(w))) continue;
   const fx = Play.works(p.sound), knobs = await Play.settings(p.sound, p.set);
   const tune = fx ? null : { ...Play.notesOf(p.riff), bpm: p.bpm };
-  async function take(set, on = true) {
+  async function take(/** @type {Record<string, number>} */ set, on = true) {
     const song = fx ? await Play.through(p, { set, on }) : await Play.song(p, { ...tune, set });
     const seconds = fx ? 2.5 : 2;
     const sound = await render(song, Math.max(seconds, song.tracks[0].patterns[0].len * 15 / song.bpm));
@@ -84,11 +93,11 @@ for (const section of read('index')) for (const [key, p] of Object.entries(read(
     const dry = name === 'bypass', [value, words] = dry ? [0, 'Dry'] : p.pins[name];
     let from = 1;
     if (!dry) {
-      let knob = knobs.find(q => q.name === name);
+      let knob = knobs.find((/** @type {{ name: string }} */ q) => q.name === name);
       if (!knob) {
         const song = await Play.bare(p.sound);
         const q = Play.placesOf(song, name)[0];
-        knob = { ...q, now: p.set?.[name] ?? q.path.reduce((o, k) => o[k], song.tracks[0].patch) };
+        knob = { ...q, now: p.set?.[name] ?? q.path.reduce((/** @type {Record<string, object | number | string>} */ o, /** @type {string} */ k) => o[k], song.tracks[0].patch) };
       }
       from = knob.now;
       if (!(value >= knob.lo && value <= knob.hi && from !== value)) failures.push(id + ' invalid ' + name);

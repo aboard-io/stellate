@@ -8,7 +8,7 @@ export function readingOrder(pages, manual, labels) {
   const pending = new Map([...pages.values()].filter(page => page.group === 'Engineering' || page.group === 'Manual')
     .map(page => [page.source, page]));
   const order = [];
-  function take(source, part, title) {
+  function take(/** @type {string} */ source, /** @type {string | undefined} */ part, /** @type {string} */ title) {
     const chapter = pending.get(source);
     if (!chapter || !part || !title) throw new Error('Missing or duplicate chapter in contents: ' + source);
     pending.delete(source);

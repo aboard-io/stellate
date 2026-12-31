@@ -10,7 +10,7 @@ import { readKern } from '../tools/kern.mjs';
 import { readScore } from '../tools/import_midi.mjs';
 import { notesOf, scoresOf } from '../tools/lily_notes.mjs';
 
-const need = createRequire(import.meta.url), json = f => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
+const need = createRequire(import.meta.url), json = (/** @type {string} */ f) => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 const index = json('ui/spl/scores/index.json'), credits = fs.readFileSync(new URL('../ui/CREDITS.txt', import.meta.url), 'utf8');
 const H = need('./headless.js').boot(); await H.ready;
 for (const f of ['lib/l10n', 'music-labels', 'library-families', 'kit/genre-picks', 'kit/shelf']) need('../ui/' + f);
@@ -24,13 +24,10 @@ for (const raw of index) {
   families.get(at.head).items.unshift({ id: it.uid, name: raw.title, says: raw.composer, icon: Shelf.icon(it), shelf: 'songs', src: it, set: at.set, no: raw.no });
 }
 const lib = source.create({ l10n, folders: globalThis.S88LibraryFamilies, browse: { shelves: [{ id: 'songs', icon: 'pSong', families: [...families.values()] }], get: () => null } });
-const inside = async (...names) => { let c = await lib.chunk('lib'); for (const n of names) { const i = c.names.indexOf(n, 1); assert(i > 0, n + ' is not in ' + c.names.slice(1).join(', ')); c = await lib.chunk(c.ids[i]); } return c.names.slice(1); };
+const inside = async (/** @type {string[]} */ ...names) => { let c = await lib.chunk('lib'); for (const n of names) { const i = c.names.indexOf(n, 1); assert(i > 0, n + ' is not in ' + c.names.slice(1).join(', ')); c = await lib.chunk(c.ids[i]); } return c.names.slice(1); };
 
 const WTC = 'The Well-Tempered Clavier, Book I';
-/** a prelude or a fugue of each: [number, key, BWV] */
-const pairs = list => list.map(([kind, n, key, bwv]) => `${{ P: 'Prelude', F: 'Fugue' }[kind]} ${n} in ${key}, BWV ${bwv}`);
-const both = (n, key, bwv, minor) => [['P', n, key, bwv], ['F', n, minor || key, bwv]], sonata = (op, ...mv) => mv.map(m => `Sonata in ${op}: ${m}`);
-const KEYS = 'C major,C minor,C sharp major,C sharp minor,D major,D minor,E flat major,E flat minor,E major,E minor,F major,F minor,F sharp major,F sharp minor,G major,G minor,A flat major,G sharp minor,A major,A minor,B flat major,B flat minor,B major,B minor'.split(',');
+const sonata = (/** @type {string} */ op, /** @type {string[]} */ ...mv) => mv.map(m => `Sonata in ${op}: ${m}`);
 const SETS = {
   'Bach, Johann Sebastian': {
     [WTC]: ['Prelude 1 in C major, BWV 846', 'Fugue 1 in C major, BWV 846', 'Prelude 2 in C minor, BWV 847', 'Prelude 3 in C sharp major, BWV 848', 'Fugue 3 in C sharp major, BWV 848', 'Prelude 4 in C sharp minor, BWV 849', 'Fugue 4 in C sharp minor, BWV 849', 'Prelude 5 in D major, BWV 850', 'Prelude 6 in D minor, BWV 851', 'Fugue 6 in D minor, BWV 851', 'Prelude 8 in E flat minor, BWV 853', 'Fugue 8 in D sharp minor, BWV 853', 'Prelude 9 in E major, BWV 854', 'Prelude 10 in E minor, BWV 855', 'Fugue 10 in E minor, BWV 855', 'Prelude 11 in F major, BWV 856', 'Fugue 11 in F major, BWV 856', 'Prelude 15 in G major, BWV 860', 'Fugue 15 in G major, BWV 860', 'Fugue 16 in G minor, BWV 861', 'Prelude 17 in A flat major, BWV 862', 'Fugue 17 in A flat major, BWV 862', 'Prelude 20 in A minor, BWV 865', 'Fugue 20 in A minor, BWV 865', 'Fugue 24 in B minor, BWV 869'],

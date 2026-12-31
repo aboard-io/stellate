@@ -13,14 +13,14 @@ import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const ROOT = join(import.meta.dirname, '..'), SPL = process.env.S88_CONTENT_SPL || join(ROOT, 'ui/spl'); // (the test makes from a copy)
-const read = f => readFileSync(join(ROOT, f), 'utf8'), isMap = v => v && typeof v === 'object' && !Array.isArray(v);
+const read = (/** @type {string} */ f) => readFileSync(join(ROOT, f), 'utf8'), isMap = (/** @type {unknown} */ v) => v && typeof v === 'object' && !Array.isArray(v);
 export const PRINTS = join(ROOT, 'tests/golden/content.txt');
 
 // ---------------------------------------------------------------- SPL, headless
 const page = vm.createContext({ window: {}, console });
 vm.runInContext(read('ui/os/core/spl.js'), page);
 const Spl = page.window.S88Spl, HOST = { song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => '',
-  lib: n => { const f = join(ROOT, 'ui/spl/libraries', n + '.spl'); return existsSync(f) ? readFileSync(f, 'utf8') : null; } };
+  lib: (/** @type {string} */ n) => { const f = join(ROOT, 'ui/spl/libraries', n + '.spl'); return existsSync(f) ? readFileSync(f, 'utf8') : null; } };
 /** a script run: what it leaves in NAME, as plain data @param {string} file under ui/spl @param {string} name */
 async function left(file, name) {
   const s = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, r = await Spl.run(readFileSync(join(SPL, file), 'utf8'), HOST, s);
@@ -29,16 +29,16 @@ async function left(file, name) {
   return JSON.parse(JSON.stringify(s.vars.get(name)));
 }
 /** the scripts of a folder, by name */
-const scripts = folder => readdirSync(join(SPL, folder)).filter(f => f.endsWith('.spl')).map(f => f.slice(0, -4)).sort();
+const scripts = (/** @type {string} */ folder) => readdirSync(join(SPL, folder)).filter(f => f.endsWith('.spl')).map(f => f.slice(0, -4)).sort();
 /** the line of a script where TEXT first stands, for an error */
-const lineOf = (file, text) => { const n = readFileSync(join(SPL, file), 'utf8').split('\n').findIndex(l => l.includes(text)); return 'ui/spl/' + file + (n < 0 ? '' : ':' + (n + 1)); };
+const lineOf = (/** @type {string} */ file, /** @type {string} */ text) => { const n = readFileSync(join(SPL, file), 'utf8').split('\n').findIndex(l => l.includes(text)); return 'ui/spl/' + file + (n < 0 ? '' : ':' + (n + 1)); };
 
 /** a generator, to ask it what a style may say: loaded without the styles, which may not be written yet */
 const generator = id => { const W = page.window; W.S88Styles ??= new Proxy({}, { get: () => ({ none: {} }) });
   for (const f of ['core', id]) vm.runInContext(read('ui/generators/' + f + '.js'), page); return W['S88' + id[0].toUpperCase() + id.slice(1)]; };
 
 // ---------------------------------------------------------------- data as JavaScript
-const word = k => /^[A-Za-z_$][\w$]*$/.test(k) ? k : quoted(k), quoted = s => "'" + s.replace(/[\\']/g, '\\$&').replace(/\n/g, '\\n') + "'";
+const word = (/** @type {string} */ k) => /^[A-Za-z_$][\w$]*$/.test(k) ? k : quoted(k), quoted = (/** @type {string} */ s) => "'" + s.replace(/[\\']/g, '\\$&').replace(/\n/g, '\\n') + "'";
 /** a value in one line */
 export const js = v => Array.isArray(v) ? '[' + v.map(js).join(', ') + ']' : isMap(v) ? '{ ' + Object.entries(v).map(([k, x]) => word(k) + ': ' + js(x)).join(', ') + ' }' : typeof v === 'string' ? quoted(v) : JSON.stringify(v);
 /** a value as JSON a person can read: a line to each key of a thing and to each row of a table, and a row on one line (tools/spl_strings.mjs says which line a word is on) */

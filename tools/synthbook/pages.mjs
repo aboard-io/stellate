@@ -7,8 +7,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { ready } from './bench.mjs';
 
-const ui = new URL('../../ui/', import.meta.url), json = f => JSON.parse(readFileSync(new URL(f, ui), 'utf8'));
-const by = o => new Map(Object.entries(o).flatMap(([s, l]) => l.split('|').map(x => [x, s])));
+const ui = new URL('../../ui/', import.meta.url), json = (/** @type {string} */ f) => JSON.parse(readFileSync(new URL(f, ui), 'utf8'));
+const by = (/** @type {Record<string, string>} */ o) => new Map(Object.entries(o).flatMap(([s, l]) => l.split('|').map(x => [x, s])));
 // where a thing that lacks a page would stand: this only sorts the printed list
 const MODEL = by({ struck: 'PHYS.BELL|PHYS.BAR|PHYS.MALLET|PHYS.DISC|PIANO|STRUCK', plucked: 'PLUCK|GUITAR|PHYS.PIZZ VIOLINS|PHYS.PIZZ VIOLAS|PHYS.PIZZ CELLOS|PHYS.PIZZ BASSES', bowed: 'PHYS.BOWED|PHYS.VIOLIN|PHYS.VIOLA|PHYS.CELLO|PHYS.ARCO BASS|PHYS.VIOLINS|PHYS.VIOLAS|PHYS.CELLOS|PHYS.BASSES|PHYS.VIOL|PHYS.SARANGI|PHYS.JINGHU|PHYS.ERHU|NET',
   blown: 'BRASS|PHYS.JET|PHYS.TUBE|WIND.FLUTE|WIND.PICCOLO|WIND.RECORDER|WIND.PAN PIPES|WIND.SHAKUHACHI|WIND.OCARINA|WIND.BOTTLE|WIND.WHISTLE|WIND.NEY|WIND.KAVAL|WIND.QUENA|WIND.TIN WHISTLE', reeds: 'WIND|PHYS.REED|PHYS.ACCORDION|PHYS.HARMONICA|PHYS.REED ORGAN|PHYS.MELODICA|PHYS.TONEWHEEL|PHYS.PIPE ORGAN|PHYS.SHO|PHYS.KHAEN',
@@ -16,22 +16,22 @@ const MODEL = by({ struck: 'PHYS.BELL|PHYS.BAR|PHYS.MALLET|PHYS.DISC|PIANO|STRUC
 const EFFECT = { filter: 'filters', drive: 'distortion', wear: 'distortion', echo: 'echo', space: 'rooms', modulation: 'modulation', rhythm: 'modulation', pitch: 'pitch', dynamics: 'dynamics', time: 'echo',
   delay: 'echo', spectral: 'pitch', string: 'filters' };
 const RACK = by({ skins: 'boom|club|mayfly|sideboard|jacquard|glass|cascade|triphammer', digital: 'sextant|fm6|phase|wavetable|vector|additive|wavecube|eightyfive', grains: 'tapekeys|sampler', reeds: 'tonewheel', plucked: 'machinebuilder' });
-const modelSection = k => (MODEL.get(k) || MODEL.get(k.split('.')[0]) || 'struck');
+const modelSection = (/** @type {string} */ k) => (MODEL.get(k) || MODEL.get(k.split('.')[0]) || 'struck');
 // Some fitted instruments have a wave outside the operator picker
 // (the upright piano is wave 2). Count each such voice once.
-const fittedKey = (type, wave) => 'model:' + type + '.' + wave;
+const fittedKey = (/** @type {string} */ type, /** @type {number} */ wave) => 'model:' + type + '.' + wave;
 
 // Picker position is independent of the underlying engine solver number.
 export function filterChoices(M) {
   const source = readFileSync(new URL('spl/libraries/labs/filters.spl', ui), 'utf8');
-  const rows = name => JSON.parse(source.split('def ' + name + '()')[1].match(/\[[^\]]+\]/)[0]);
+  const rows = (/** @type {string} */ name) => JSON.parse(source.split('def ' + name + '()')[1].match(/\[[^\]]+\]/)[0]);
   const names = rows('types'), solvers = rows('solvers');
   return solvers.map((solver, i) => M.FILTERS[solver] ? 'filter:' + M.FILTERS[solver] : 'lab:' + names[i]);
 }
 
 export async function things() {
-  const { M } = await ready(), out = [], add = (key, name, section) => out.push({ key, name, section });
-  const nice = s => String(s).toLowerCase().replace(/^\w/, c => c.toUpperCase());
+  const { M } = await ready(), out = [], add = (/** @type {string} */ key, /** @type {string} */ name, /** @type {string} */ section) => out.push({ key, name, section });
+  const nice = (/** @type {string} */ s) => String(s).toLowerCase().replace(/^\w/, c => c.toUpperCase());
   for (const type of M.OPTYPES) {
     if (type === 'OFF' || type === 'DRUM') continue;
     const models = (M.KINDS[type] || {}).models;
