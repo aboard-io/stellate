@@ -283,8 +283,9 @@ void Engine::clearLive() {
 }
 
 // ---------------------------------------------------------------------- the screen's keys and MIDI
-// The note to write on step k of a track (counted from its start), off hundredths of a step beside it, for a key to be heard there: the other way of buildBar's follow, by
-// the chord that will be under it. The key itself where nothing moves it, or where no note would sound as it (CHORD TONES off the chord)
+// The note to write on step k of a track (counted from its start), off hundredths of a step beside it, for a key to be
+// heard there: the other way of buildBar's follow, by the chord that will be under it. The key itself where nothing moves it, or where no
+// note would sound as it (CHORD TONES off the chord)
 int Engine::writtenKey(int t, long k, int off, int n) const {
     const Song& S = cur->song;
     const Track& tr = S.tracks[size_t(t)];
@@ -299,7 +300,7 @@ int Engine::writtenKey(int t, long k, int off, int n) const {
     if (const int w = unfollowTrack(S, &tr, n, ch, home, tr.follow); w >= 0) return w;
     // (no key is moved to just this one: a note outside the scale, or off the chord for CHORD TONES. The key that comes nearest)
     int best = n, far = 128;
-    for (int w = std::max(0, n - 24); w <= std::min(127, n + 24); ++w) if (const int off = std::abs(followTrack(S, &tr, w, ch, home, tr.follow) - n); off < far) { best = w; far = off; }
+    for (int w = std::max(0, n - 24); w <= std::min(127, n + 24); ++w) if (const int by = std::abs(followTrack(S, &tr, w, ch, home, tr.follow) - n); by < far) { best = w; far = by; }
     return best;
 }
 

@@ -107,7 +107,7 @@ struct MangleCtx {
     int layer = -1;     // a MANGLE operator's chain (its lifted operator, 0..3): its own dice; -1 the pattern's
 };
 
-// The chord track for a bar of a scene: c.chord, c.next and c.beat from the scene's sequence (sceneBar bars into it)
+// The chord track for a bar of a scene: c.chord, c.next and c.under from the scene's sequence (sceneBar bars into it)
 void chordsForBar(const Song& s, int scene, long sceneBar, MangleCtx& c); // (sets c.scene and c.sceneBar too)
 // the chord at a note's time in the bar (track steps)
 const Chord& chordAtStep(const MangleCtx& c, float t);
