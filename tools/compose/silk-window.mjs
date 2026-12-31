@@ -19,9 +19,9 @@ const shape = form([
   {name:'Home',repeat:1}
 ]);
 const seats=[
-  ['Qanun, model','Qanun',79,0,16],
-  ['Oud, model','Oud',62,-22,7],
-  ['Violin, model','Violin',55,17,14],
+  ['Qanun, model','Qanun',79,0,4],
+  ['Oud, model','Oud',62,-22,4],
+  ['Violin, model','Violin',55,17,4],
   ['Ney, model','Ney',58,28,14],
   ['Cello, model','Cello',46,-10,7],
   ['World kit, model','Darbuka and riq',51,0,5],
