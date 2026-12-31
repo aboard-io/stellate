@@ -174,7 +174,7 @@ function plan(now, song, K, amount, rep, heard, more) {
   // the desk's tools for a part: what the song had of them goes as the console comes in, and the console's come in as it goes on.
   // Then how loud the part is with them on, and at a compressor (`dry`)
   const chain = x => {
-    const { tr, p } = x, had = (tr.inserts || []).filter(q => q && q.type !== 'OFF'), keep = K.bare ? had : had.filter(q => !OWNS.includes(q.type) || (q.key != null && q.key >= 0)), said = [];
+    const { tr, p } = x, had = (tr.inserts || []).filter(q => q && q.type !== 'OFF'), keep = K.bare ? had : had.filter(q => !OWNS.includes(q.type) || q.band === 'air' || (q.key != null && q.key >= 0)), said = [];
     x.keep = keep; x.olds = had.filter(q => !keep.includes(q)); x.room = Math.max(0, 3 - keep.length); x.mine = []; x.tools = said;
     // (a kit: the loudest drum it plays stays where the kit was asked for, and the others come down)
     const kit = tr.mode === 3 && tr.kit, its = kit && K.pads ? [...hits(tr).keys()].map(i => K.pads[padIs((kit[i] || {}).name)]).filter(Boolean) : [];

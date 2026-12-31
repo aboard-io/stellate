@@ -65,6 +65,36 @@ const stepsOf = g => band().pulse(g?.meter).steps;
 const fit = (s, n) => (String(s || '') + '.'.repeat(n)).slice(0, n);
 // Count against the original meter before resizing a theme.
 const barsOf = (/** @type {string | undefined} */ s, n = stepsOf(draft())) => Math.max(1, Math.min(4, Math.ceil(String(s || '').length / n)));   // (a line runs up to four bars)
+/** @param {string} t @param {number} old @param {number} n */
+const fitBars = (t,old,n) => Array.from({ length: barsOf(t, old) }, (_, i) => fit(t.slice(i * old, (i + 1) * old), n)).join('');
+/** @param {BandGenre} g @param {number} old */
+function refitParts(g,old) {
+  const n = stepsOf(g), refit = (/** @type {string} */ t) => fitBars(t,old,n);
+  // Keep every bar aligned with its old boundary, including secondary parts.
+  for (const bank of Object.values(g.choose?.themes || {})) bank.forEach((t,i) => { bank[i] = refit(t); });
+  for (const part of g.extras || []) {
+    if (part.theme) part.theme = refit(part.theme);
+    for (const [lane,hits] of Object.entries(part.lanes || {}))
+      if (part.lanes) part.lanes[lane] = hits.filter(h => h.at % old < n).map(h => ({...h,at: Math.floor(h.at / old) * n + h.at % old}));
+  }
+  for (const lanes of [...(g.then || []), g.always, g.never,
+    ...(g.sections || []).map(q => !q.own?.meter && q.own?.groove), ...(g.choose?.drums || []).map(x => x.lanes)]) {
+    if (!lanes) continue;
+    for (const hits of Object.values(lanes)) for (let j = hits.length-1; j >= 0; --j) {
+      const h = hits[j]; if ((typeof h === 'number' ? h : h.at) >= n) hits.splice(j,1);
+    }
+  }
+  for (const chance of Object.values(g.chance || {}))
+    for (const step of Object.keys(chance)) if (+step >= n) delete chance[+step];
+}
+// Older drafts refitted only the four main parts. Repair the secondary
+// patterns only when the original bar width is known and a line overflows.
+/** @param {BandGenre} g */
+function repairParts(g) {
+  if (!g.as || !g.extras?.some(x => !x.written && (x.theme?.length || 0) > 4 * stepsOf(g))) return;
+  const original = factory(g.as);
+  if (original && stepsOf(original) > stepsOf(g)) refitParts(g,stepsOf(original));
+}
 /** a theme fitted to its bars at the genre's steps @param {BandGenre} g @param {string | undefined} s */
 const fitT = (g, s) => fit(s || '', stepsOf(g) * barsOf(s, stepsOf(g)));
 /** the steps of chair t's theme @param {number} t */
@@ -114,11 +144,12 @@ const BLANK = () => /** @type {BandGenre} */ ({ name: 'MY GENRE', family: 'YOURS
   glue: 4, trim: [0, 0, 0, 0], tone: [0, 0, 0, 0], colour: [], x: 0.5, y: 0.5, placed: 'map', order: 0, parent: null, kin: [], year: new Date().getFullYear(), place: '', yearSource: 'common' });
 /** @param {BandGenre} g */
 const open = g => { const d = /** @type {BandGenre} */ (clone(g)); const n = stepsOf(d), fitN = (/** @type {string} */ t) => fit(t, n * barsOf(t, n)); d.themes = [0, 1, 2].map(i => fitN((d.themes || [])[i])); d.drums = Object.assign({}, d.drums || {}); d.cycles = (d.cycles || [[0, 0, 0, 0]]).slice(0, 3).map(c => c.slice()); while (d.cycles.length < 3) d.cycles.push(d.cycles[0].slice());
+  repairParts(d);
   if (d.tunes) d.tunes.forEach(l => l.forEach(x => { x.text = fitN(x.text); }));
   if (d.progs) delete d.changes;   // (its progressions say their own chords. Without them the changes stay as the catalog has them until a chord is edited: pinProgression)
   if (d.progs || d.tunes || d.beats) settle(d, null);
   if (draft()) remember();
-  D().g = d; D().gdirty = 0; D().gv = 0; if (!(D().gt >= 0 && D().gt < 3)) D().gt = 0; D().gsec = 0; D().gredo = []; D().gsi = -1; D().gprog = D().gtune = D().gbeat = 0; D().gdref = null; };
+  D().g = d; D().gbase = JSON.stringify(d); D().gdirty = 0; D().gv = 0; if (!(D().gt >= 0 && D().gt < 3)) D().gt = 0; D().gsec = 0; D().gredo = []; D().gsi = -1; D().gprog = D().gtune = D().gbeat = 0; D().gdref = null; };
 // ---- a genre's named parts (section 49): any number of progressions, themes a chair and drum bars, and what each of
 // its sections plays. The draft keeps them (g.progs, g.tunes, g.beats) only where it has more than its cycles, themes
 // and drums say; the first three progressions, each chair's first theme and the first drum bar are kept in those too
@@ -169,15 +200,15 @@ const settle = (g, was) => {
     }
   }
   if (g.progs) delete g.changes;
-  if (g.tunes && g.tunes.every(l => l.length === 1 && l[0].name === 'A')) delete g.tunes;
+  if (g.tunes && g.tunes.every(l => l.length === 1 && l[0].name === 'A' && !l[0].accent && !l[0].slide)) delete g.tunes;
   if (g.beats && g.beats.length === 1 && g.beats[0].name === 'A') delete g.beats;
   for (const q of g.sections || []) { if (q.prog != null && q.prog === -1) delete q.prog; if (q.beat != null && q.beat === -1) delete q.beat; if (q.tunes && q.tunes.every(x => x === -1)) delete q.tunes; }
 };
-// A draft and its selection travel together, including across Open, Blank and From Song.
+// A draft and its selection travel together, including across Open, Blank, From Song and another take.
 const snapshot = (key = '') => {
-  const { g, gsel, gdirty, gview, gt, gv, gsec, gsi, gprog, gtune, gbeat, gdref } = D();
+  const { g, gsel, gdirty, gview, gt, gv, gsec, gsi, gprog, gtune, gbeat, gdref, gbase, gseed } = D();
   return { key, g: JSON.stringify({ g, gsel, gdirty, gview, gt, gv, gsec, gsi: gsi ?? -1,
-    gprog: gprog ?? 0, gtune: gtune ?? 0, gbeat: gbeat ?? 0, gdref: gdref ?? null }) };
+    gprog: gprog ?? 0, gtune: gtune ?? 0, gbeat: gbeat ?? 0, gdref: gdref ?? null, gbase, gseed }) };
 };
 const remember = (key = '') => {
   const u = D().gundo ??= [];
@@ -560,7 +591,7 @@ C.defs('design', [
   { id: 'design.genre.open', args: { name: 'str' }, label: 'OPEN A GENRE', icon: 'pBand', when: (c, a) => !!factory(String(a.name)) || isOwn(String(a.name)),
     tip: (c, a) => isOwn(String(a.name)) ? 'Open ' + a.name : 'Copy ' + (a.name || 'a genre') + ' as yours',
     gen: (c, r) => { const l = band().genres(); return l.length ? { name: l[rnd(r, l.length)].name } : null; },
-    run: (c, a) => { const n = String(a.name), o = own().find(g => g.name === n), f = o || factory(n); if (!f) return; open(f); const d = /** @type {BandGenre} */ (draft()); if (!o) { d.name = mine(n); d.parent = n; d.own = 1; d.as = n; } D().gsel = n; } },
+    run: (c, a) => { const n = String(a.name), o = own().find(g => g.name === n), f = o || factory(n); if (!f) return; open(f); const d = /** @type {BandGenre} */ (draft()); if (!o) { d.name = mine(n); d.parent = n; d.own = 1; d.as = n; } D().gbase = JSON.stringify(d); D().gsel = n; } },
   { id: 'design.genre.blank', args: {}, label: 'A NEW GENRE', icon: 'plus', tip: 'Blank genre', gen: () => ({}), run: () => { open(BLANK()); D().gsel = ''; } },
   { id: 'design.genre.search', args: { value: 'str' }, label: 'FIND A GENRE', noIcon: 'text', tip: 'Find a genre',
     gen: (c, r) => ({ value: ['HOUSE', 'DUB', 'JAZZ', ''][rnd(r, 4)] }), run: (c, a) => { D().gq = String(a.value || '').toUpperCase().slice(0, 24); } },
@@ -626,9 +657,15 @@ C.defs('design', [
       const v = q.list[clamp(idx, 0, q.list.length - 1)] || '', G = /** @type {Record<string, any>} */ (g);
       const old = stepsOf(g);
       if (q.f === 'key') g.key = KEYS.indexOf(v); else if (q.f === 'secbars') g.secbars = +v; else { if (G[q.f] !== v) { if (q.f === 'plan') delete g.form; if (q.f === 'mode') delete g.scale; } G[q.f] = v; }
-      if (q.f === 'meter') { const n = stepsOf(g), refit = (/** @type {string} */ t) => Array.from({ length: barsOf(t, old) }, (_, i) => fit(t.slice(i * old, (i + 1) * old), n)).join('');
+      if (q.f === 'meter') { const n = stepsOf(g), refit = (/** @type {string} */ t) => fitBars(t,old,n);
         g.themes = g.themes.map(refit); for (const l of Object.keys(g.drums)) g.drums[l] = fit(g.drums[l], n); [0, 1, 2].forEach(t => refitVars(g, t));
-        (g.tunes || []).forEach(l => l.forEach(x => { x.text = refit(x.text); })); for (const b of g.beats || []) for (const l of Object.keys(b.lanes)) b.lanes[l] = fit(b.lanes[l], n); } }) },
+        refitParts(g,old);
+        (g.tunes || []).forEach(l => l.forEach(x => {
+          x.text = refit(x.text);
+          if (x.slide) x.slide = refit(x.slide);
+          if (x.accent) x.accent = refit(x.accent);
+        }));
+        for (const b of g.beats || []) for (const l of Object.keys(b.lanes)) b.lanes[l] = fit(b.lanes[l], n); } }) },
   { id: 'design.genre.num', args: { f: 'str', value: 'num' }, label: (c, a) => (/** @type {Record<string, { label: string }>} */ (NUMS)[String(a.f)] || { label: 'TEMPO AND SWING' }).label, noIcon: 'a number',
     when: (c, a) => has() && String(a.f) in NUMS, tip: (c, a) => (/** @type {Record<string, { tip: string }>} */ (NUMS)[String(a.f)] || { tip: 'Tempo, swing' }).tip,
     get: (c, a) => { const g = /** @type {Record<string, any> | null} */ (draft()); return g ? +g[String(a.f)] || 0 : 0; },
@@ -694,6 +731,28 @@ C.defs('design', [
   { id: 'design.genre.idiom', args: { value: 'str' }, label: 'WHOSE IDIOMS IT KEEPS', noIcon: 'typed', when: (c, a) => has() && (a.value === undefined || isFactory(String(a.value))), whyNot: () => 'Open a genre first, and name one of the factory\'s',
     tip: 'Keep another genre\'s kind of drummer, singer, form and mix', gen: () => has() ? { value: 'HOUSE' } : null,
     run: (c, a) => edit(g => { const f = /** @type {Record<string, any>} */ (factory(String(a.value))), G = /** @type {Record<string, any>} */ (g); for (const k of IDIOM) if (f[k] === undefined) delete G[k]; else G[k] = clone(f[k]); G.as = f.name; }) },
+  { id: 'design.genre.lyrics', args: { part: 'str', value: 'str' }, label: 'EDIT LYRICS', noIcon: 'text',
+    when: (c,a) => has() && ['verse','chorus','bridge'].includes(a.part) && !!String(a.value ?? 'x').trim(),
+    whyNot: () => 'Write at least one line', tip: 'One line per phrase. Separate syllables with hyphens.',
+    gen: () => has() ? {part:'verse', value:'one more sun-rise'} : null,
+    run: (c,a) => edit(g => {
+      const {lang,text} = band().lyricBankOf(g);
+      const lines = String(a.value).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      g.words = {lang,text:{...clone(text), [a.part]:lines}};
+    }) },
+  { id: 'design.genre.parameter', args: { path: 'str', slot: 'str?', value: 'any' }, label: 'EDIT GENRE RULE', noIcon: 'typed',
+    when: (c,a) => has() && !!window.S88GenreSpl?.FIELD(String(a.path)),
+    tip: (c,a) => window.S88GenreSpl?.FIELD(String(a.path))?.about || 'Change a rule while keeping the pattern bank',
+    gen: () => has() ? { path:'feel.loose', value:true } : null,
+    run: (c,a) => {
+      const g = clone(/** @type {BandGenre} */ (draft()));
+      repairParts(g);
+      window.S88GenreSpl.revise(g, fieldsOf(g), a.path, a.slot, a.value, { tuning: (/** @type {string} */ n) => window.S88D.tuningNamed(n) });
+      edit(target => {
+        for (const key of Object.keys(target)) if (!Object.hasOwn(g,key)) delete target[key];
+        Object.assign(target,g);
+      });
+    } },
   { id: 'design.genre.field', args: { path: 'str', value: 'any' }, label: 'ANY FIELD OF ITS SCRIPT', noIcon: 'typed', when: (c, a) => has() && !!window.S88GenreSpl && (a.path === undefined || !!window.S88GenreSpl.FIELD(String(a.path))), whyNot: () => 'Open a genre first, and name a field such as lead.chop',
     tip: (c, a) => (a.path && window.S88GenreSpl?.FIELD(String(a.path)) || { about: 'Any field a genre\'s script has, by its path: lead.chop, bass.mute, form.sections. No value puts it back' }).about,
     gen: (c, r) => has() ? [{ path: 'lead.chop', value: 'often' }, { path: 'bass.loop', value: 6 }, { path: 'chords.opens', value: 8 }, { path: 'lead.mute', value: true }][rnd(r, 4)] : null,
@@ -747,7 +806,7 @@ C.defs('design', [
     tip: 'A member\'s colour: its insert, sends, LFO and place left to right',
     gen: (c, r) => has() ? { m: rnd(r, 4), insert: COL_INSERTS[rnd(r, COL_INSERTS.length)], amount: rnd(r, 90), mix: 100, chorus: rnd(r, 40), delay: rnd(r, 40), reverb: rnd(r, 60), lfo: COL_LFOS[rnd(r, COL_LFOS.length)], depth: rnd(r, 30), sync: 'FREE', pan: rnd(r, 30) - 15 } : null,
     run: (c, a) => edit(g => { const rows = [0, 1, 2, 3].map(i => (g.colour || [])[i] || /** @type {BandColour} */ (COL_NONE.slice()));
-      rows[a.m | 0] = /** @type {BandColour} */ ([String(a.insert), clamp(a.amount | 0, 0, 100), clamp(a.mix | 0, 0, 100), clamp(a.chorus | 0, 0, 127), clamp(a.delay | 0, 0, 127), clamp(a.reverb | 0, 0, 127), String(a.lfo), clamp(a.depth | 0, 0, 100), String(a.sync), clamp(a.pan | 0, -64, 64)]); g.colour = rows; }) },
+      rows[a.m | 0] = /** @type {BandColour} */ ([String(a.insert), clamp(a.amount | 0, 0, 100), clamp(a.mix | 0, 0, 100), clamp(a.chorus | 0, 0, 127), clamp(a.delay | 0, 0, 127), clamp(a.reverb | 0, 0, 127), String(a.lfo), clamp(a.depth | 0, 0, 100), String(a.sync), clamp(a.pan | 0, -100, 100)]); g.colour = rows; }) },
   { id: 'design.genre.rule', args: { f: 'str', value: 'int' }, label: (c, a) => (/** @type {Record<string, { label: string }>} */ (RULES)[String(a.f)] || { label: 'A RULE OF THE BAND' }).label, noIcon: 'a number', when: (c, a) => has() && String(a.f) in RULES,
     tip: (c, a) => (/** @type {Record<string, { tip: string }>} */ (RULES)[String(a.f)] || { tip: 'A rule the band plays by: hold, anchor, walk or glue' }).tip,
     get: (c, a) => { const g = /** @type {Record<string, any> | null} */ (draft()); return g ? g[String(a.f)] | 0 : 0; },
@@ -799,7 +858,7 @@ C.defs('design', [
       g.vars = [0, 1, 2, 3].map(i => varsOf(g, i).slice()); g.vars[t].push(q); if (q.text != null) refitVars(g, t);
       D().gt = t; D().gv = g.vars[t].length;
       if (a.sec != null) {
-        pinPlayer(g, t);
+        pinPlayer(g, t, a.sec);
         const u = secsOf(g)[a.sec].use;
         while (u.length < 4) u.push(-1);
         u[t] = g.vars[t].length;
@@ -860,6 +919,43 @@ C.defs('design', [
     gen: (c, r) => { const g = draft(), n = g ? secsOf(g).length : 0; return n ? { i: rnd(r, n), value: rnd(r, SEC_KEEP.length) } : null; },
     run: (c, a) => edit(g => { secsOf(g)[a.i | 0].keep = SEC_KEEP[clamp(a.value | 0, 0, SEC_KEEP.length - 1)]; }) },
   // (what a theme plays in a section: 0 ANY, 1 THE THEME, k + 1 its variation k)
+  { id: 'design.genre.mute', args: { seat: 'str' }, label: 'MUTE PLAYER', noIcon: 'a player',
+    when: (c,a) => !!draft() && playersOf(/** @type {BandGenre} */ (draft())).includes(a.seat),
+    tip: 'Silence this player across the arrangement without changing any section',
+    gen: () => ({seat:'bass'}), run: (c,a) => edit(g => {
+      const list = g.silent || [];
+      g.silent = list.includes(a.seat) ? list.filter(x => x !== a.seat) : list.concat(a.seat);
+      if (!g.silent.length) delete g.silent;
+    }) },
+  { id: 'design.genre.sweep', args: { i: 'int', seat: 'str', bars: 'int' }, label: 'OPEN FILTER', noIcon: 'a filter rule',
+    when: (c,a) => inSecs(a.i) && a.seat !== 'drums' && playersOf(/** @type {BandGenre} */ (draft())).includes(a.seat),
+    tip: 'Off, rise over the whole section, or repeat the rise every few bars',
+    gen: () => inSecs(0) ? {i:0,seat:'bass',bars:0} : null, run: (c,a) => edit(g => {
+      const q = secsOf(g)[a.i], local = q.own ||= {}, seat = a.seat;
+      const players = (local.opens || []).filter(x => x !== seat);
+      if (a.bars >= 0) players.push(seat);
+      if (players.length) local.opens = players; else delete local.opens;
+      if (a.bars === -1) (local.sweepBars ||= {})[seat] = -1;
+      else if (a.bars > 0) (local.sweepBars ||= {})[seat] = clamp(a.bars,1,64);
+      else if (local.sweepBars) { delete local.sweepBars[seat]; if (!Object.keys(local.sweepBars).length) delete local.sweepBars; }
+      if (!Object.keys(local).length) delete q.own;
+    }) },
+  { id: 'design.genre.playerStyle', args: { t:'int', style:'str' }, label: 'PLAYING STYLE', noIcon: 'a player rule',
+    when: (c,a) => {
+      const g = draft();
+      return !!g && !![g.bassline,g.comping,g.melody,g.beat][a.t] && band().playerStyles(a.t).some(p => p.value === a.style);
+    }, tip: 'Choose the rules for this player. Keep the instrument and explicit settings.',
+    gen: () => null, run: (c,a) => edit(g => {
+      const spec = [g.bassline,g.comping,g.melody,g.beat][a.t];
+      if (spec) spec.style = a.style;
+    }) },
+  { id: 'design.genre.perform', args: { t:'int', field:'str', value:'int' }, label: 'PLAYER RULE', noIcon: 'a generator parameter',
+    when: (c,a) => has() && band().playerControls(/** @type {BandGenre} */ (draft()),a.t).some(p => p.field === a.field),
+    tip: 'Change how this player improvises on every take',
+    gen: () => null, run: (c,a) => edit(g => {
+      const spec = [g.bassline,g.comping,g.melody,g.beat][a.t];
+      if (spec) Object.assign(spec, { [a.field]:clamp(a.value,0,100) });
+    }) },
   { id: 'design.genre.sec.player', args: { i: 'int', seat: 'str' }, label: 'PLAY IN SECTION', noIcon: 'a player',
     when: (_c, a) => inSecs(a.i) && (['bass', 'chords', 'lead', 'drums'].includes(a.seat) || !!draft()?.extras?.some(x => x.name.toLowerCase() === a.seat)),
     whyNot: () => 'Pick a section and player', tip: 'Let this player join or sit out this section',
@@ -873,7 +969,7 @@ C.defs('design', [
     get: (c, a) => { const g = draft(), q = g ? secsOf(g)[a.i | 0] : null; return q ? clamp((q.use[a.t | 0] == null ? -1 : q.use[a.t | 0] | 0) + 1, 0, varsOf(/** @type {BandGenre} */ (g), a.t | 0).length + 1) : 0; },
     opts: (c, a) => { const g = draft(); return ['ANY', 'THEME'].concat(g ? varsOf(g, a.t | 0).map((_, k) => seqName(g, a.t | 0, k + 1)) : []).map(l => ({ label: l })); },
     gen: (c, r) => { const g = draft(), n = g ? secsOf(g).length : 0; return n ? { i: rnd(r, n), t: rnd(r, 4), value: rnd(r, 2) } : null; },
-    run: (c, a) => edit(g => { const t = a.t | 0, u = secsOf(g)[a.i | 0].use; while (u.length < 4) u.push(-1); u[t] = clamp((a.value | 0) - 1, -1, varsOf(g, t).length); }) },
+    run: (c, a) => edit(g => { const t = a.t | 0, u = secsOf(g)[a.i | 0].use; if (a.value > 1) pinPlayer(g, t, a.i); while (u.length < 4) u.push(-1); u[t] = clamp((a.value | 0) - 1, -1, varsOf(g, t).length); }) },
   // ---- the rules a song keeps (RULES): variations each bar or so, its length, the sections it must have, none twice
   // running, the energy curve, the key change
   { id: 'design.genre.each', args: { value: 'int' }, label: 'CHANGE', noIcon: 'a choice', when: has, whyNot: () => 'Open a genre first', tip: 'How often variations change',
@@ -928,6 +1024,16 @@ C.defs('design', [
       if (tr < 0) tr = U.track; A.hearPattern(tr, { len: p.len, notes: p.notes }); } },
   { id: 'design.genre.seed', args: { value: 'int' }, label: 'SEED', noIcon: 'a number', when: has, whyNot: () => 'Open a genre first', tip: 'Same seed, same song',
     get: () => D().gseed, gen: (_c, r) => has() ? { value: 1 + rnd(r, 9999) } : null, run: (_c, a) => { D().gseed = clamp(a.value | 0, 1, 9999); refreshHear(); } },
+  { id: 'design.genre.fresh', args: {}, label: 'TRY ANOTHER TAKE', icon: 'dice', when: () => has() && !!D().gbase,
+    tip: 'Reset the genre to how it opened and play a fresh take. Undo brings your edits back.',
+    gen: () => ({}), run: () => {
+      if (!D().gbase) return null;
+      remember();
+      D().g = JSON.parse(D().gbase);
+      D().gdirty = 0; D().gsi = -1; D().gbeat = D().gtune = D().gprog = D().gv = 0;
+      D().gseed = D().gseed % 9999 + 1;
+      return cue(null, pending?.keep);
+    } },
   { id: 'design.genre.reseed', args: {}, label: 'NEW SEED', icon: 'dice', when: has, whyNot: () => 'Open a genre first', tip: 'Another seed, heard',
     gen: () => ({}), run: () => { D().gseed = D().gseed % 9999 + 1; return cue((pending || HEARD)?.i ?? null, pending?.keep); } },
   { id: 'design.genre.notes', args: { value: 'str' }, label: 'NOTES', noIcon: 'typed', when: has, whyNot: () => 'Open a genre first', tip: 'Notes', get: () => (draft() || { notes: '' }).notes || '',
@@ -971,7 +1077,7 @@ C.defs('design', [
 // back: your song as it was (deep-equal), its redo list, the track, the section and the place. MAKE THE SONG is
 // the one that keeps it: a new song of the genre, behind REPLACE as every new song is.
 const Doc = window.S88Doc, M = window.S88;
-/** @type {{ entry: any, future: any[], song: any, track: number, pad: number, sel: any, at: number, bar: number, where: string, i: number | null, ran: boolean, merge: string, still?: number } | null} */
+/** @type {{ entry: any, future: any[], song: any, track: number, pad: number, sel: any, at: number, bar: number, where: string, i: number | null, ran: boolean, merge: string, still?: number, changingUntil?: number } | null} */
 let HEARD = null;
 let hearGen = 0, hearEnding = false;
 /** what is being built: KEEP, it is the song to keep and not a preview @type {{ i: number | null, keep: boolean } | null} */
@@ -1025,7 +1131,8 @@ function hearStart(song, name, i, keep) {
   if (!Doc.load(song, { opening: keep && !running, undoable: true, label, merge })) throw Error('Could not play it');
   const entry = Doc.history.at(-1); if (!entry) throw Error('Could not play it');
   if (keep) { entry.label = label; entry.merge = null; HEARD = null; }
-  else HEARD = Object.assign(was, { entry: h?.entry || entry, where: whereHear(), i, ran: running, merge, still: 0 });
+  else HEARD = Object.assign(was, { entry: h?.entry || entry, where: whereHear(), i, ran: running, merge, still: 0,
+    changingUntil: running ? performance.now() + 240000 / Math.max(40, T?.bpm || song.bpm || 120) : 0 });
   U.track = Math.min(U.track, M.song.tracks.length - 1);
   if (!h) { A.selectPad(0); U.roll.sel = []; U.arrange.at = 0; }
   if (running) M.replaceSoon?.();
@@ -1074,9 +1181,12 @@ A.designGenreHearing = () => HEARD ? { i: HEARD.i } : null;
 // sketch or another page ends it)
 A.auditions.push({ stop: hearEnd, on: () => !!HEARD, watch() { const h = HEARD; if (!h) return;
     if (!Doc.history.includes(h.entry)) { preview?.cancel(); pending = null; HEARD = null; const k = Doc.future.indexOf(h.entry); if (k >= 0) Doc.future.splice(k, 1); return; }
-    // (the end of the sketch: stopped for a few frames running, since the engine may say STOPPED once as it starts)
+    // The engine can report a stale STOPPED snapshot across a whole-song
+    // handoff. Give the queued edit one bar. Explicit Stop still calls hearEnd.
+    if (whereHear() !== h.where) { hearEnd(); return; }
+    if (pending || performance.now() < (h.changingUntil || 0)) return;
     const playing = A.chart().state !== 'STOPPED'; if (playing) { h.ran = true; h.still = 0; } else if (h.ran) h.still = (h.still | 0) + 1;
-    if (whereHear() !== h.where || (h.still | 0) > 8) hearEnd(); } });
+    if ((h.still | 0) > 8) hearEnd(); } });
 
 // ======================================================================= NEW GENRE FROM THIS SONG
 // The open song read as a sketch: its arrangement's sections (a built song's units, VERSE 1/1 VERSE 1/2, one section
@@ -1255,13 +1365,20 @@ const refOf = (s, l) => { const x = String(s == null ? '' : s).trim().toUpperCas
   const k = l.findIndex(p => p.name.toUpperCase() === x); return k >= 0 ? k : /^\d+$/.test(x) && +x < l.length ? +x : NaN; };
 const PROG_GEN = ['I V VI IV', 'I IV:MAJ7*8 V:7', 'II:M7 V:7 I:MAJ7*8', 'VI IV I V'];
 const TUNE_GEN = ['1-3-5-3-1-3-5-3-', '5...3...1...2...', '1.1.5.5.6.6.5---'];
+const chairs = ['bass','chords','lead','drums'];
+/** @param {BandGenre} g */
+const playersOf = g => [...chairs,...(g.extras || []).map(x => x.name.toLowerCase())];
+/** @param {BandGenreSection} q @param {number} t */
+function joinPlayer(q,t) {
+  if (q.with && !q.with.includes(chairs[t])) q.with.push(chairs[t]);
+}
 /** the selected section's index, or none @returns {number} */
 const selSec = () => { const g = draft(), i = D().gsi; return g && Number.isInteger(i) && i >= 0 && i < secsOf(g).length ? /** @type {number} */ (i) : -1; };
 // Roll only for display. Commit the seed's motif on the first explicit edit,
 // leaving all other instruments free to improvise on the next seed.
 /** @param {BandGenre} g @param {number} t */
 function releasePlayer(g, t) {
-  if (t === 3) { delete g.beat; if (g.choose) delete g.choose.drums; }
+  if (t === 3) { if (g.beat) delete g.then; delete g.beat; if (g.choose) delete g.choose.drums; }
   else {
     if (t === 0) delete g.bassline;
     else if (t === 1) delete g.comping;
@@ -1270,10 +1387,10 @@ function releasePlayer(g, t) {
   }
 }
 /** @param {BandGenre} g @param {number} t */
-function pinPlayer(g, t) {
+function pinPlayer(g, t, i = selSec()) {
   const rolled = band().rollGenre(g, D().gseed);
   if (t === 3) {
-    ownParts(g).beats[0].lanes = clone(rolled.drums || {});
+    ownParts(g).beats[0].lanes = clone(band().beatSketch(rolled, D().gseed, secsOf(g)[i]?.role));
   } else {
     ownParts(g).tunes[t][0].text = fitT(g, partsOf(rolled).tunes[t][0].text);
   }
@@ -1290,6 +1407,7 @@ function pinProgression(g, p) {
   if (g.choose?.cycles) delete g.choose.cycles[p];
 }
 A.designGenreParts = {
+  fieldsOf,
   current: () => ({ genre: draft(), seed: D().gseed, dirty: !!D().gdirty }), others: othersGenre,
   lanes: LANES.split('').map((lane, i) => ({lane, name: LANE_NAMES[i]})),
   kindsOf, ranges: VAR_N, dialOf, PROG_NAMES, CHAIRS, PART_MAX, chordsOf, chordsText, partsOf, selSec, formSecs,
@@ -1343,8 +1461,8 @@ C.defs('design', [
     whyNot: () => has() ? 'Sixteen at most' : 'Open a genre first', tip: (c, a) => 'A copy of this ' + (CHAIRS[a.c | 0] || 'chair') + ' theme, ready to change',
     gen: (c, r) => has() ? { c: rnd(r, 3) } : null,
     run: (_c, a) => edit(g0 => { pinPlayer(g0, a.c | 0); const g = ownParts(g0), t = a.c | 0, l = g.tunes[t], i = a.sec != null ? a.sec | 0 : selSec(), src = a.from != null ? a.from | 0 : i >= 0 ? Math.max(0, band().sectionParts(g, secsOf(g)[i]).tunes[t]) : l.length - 1;
-      l.push({ name: freeName(l.map(x => x.name), a.name ? String(a.name) : nextLetter(l.map(x => x.name))), text: a.value != null ? tuneText(g, String(a.value)) : (l[src] || l[0]).text });
-      if (a.sec != null) { const q = secsOf(g)[a.sec | 0]; q.tunes = (q.tunes || [-1, -1, -1]).slice(); q.tunes[t] = l.length - 1; } D().gtune = l.length - 1; D().gt = t; }) },
+      l.push({ ...(a.value == null ? l[src] : {}), name: freeName(l.map(x => x.name), a.name ? String(a.name) : nextLetter(l.map(x => x.name))), text: a.value != null ? tuneText(g, String(a.value)) : (l[src] || l[0]).text });
+      if (a.sec != null) { const q = secsOf(g)[a.sec | 0]; q.tunes = (q.tunes || [-1, -1, -1]).slice(); q.tunes[t] = l.length - 1; joinPlayer(q,t); } D().gtune = l.length - 1; D().gt = t; }) },
   { id: 'design.genre.tune.set', args: { c: 'int', k: 'int', value: 'str', name: 'str?' }, label: 'TYPE A THEME', noIcon: 'typed',
     prompt: { title: 'TYPE A THEME', text: 'A step a character: 1-9, a-c, . or -', value: (c, a) => { const g = draft(), l = g ? partsOf(g).tunes[a.c | 0] : null; return l && l[a.k | 0] ? l[a.k | 0].text : ''; }, max: 48 },
     when: (c, a) => has() && a.c >= 0 && a.c < 3 && a.k >= 0 && a.k <= Math.min(nTunes(a.c | 0), PART_MAX - 1), whyNot: () => 'Pick a theme',
@@ -1359,6 +1477,20 @@ C.defs('design', [
     when: (c, a) => has() && nTunes(a.c | 0) > 1 && a.k >= 0 && a.k < nTunes(a.c | 0), whyNot: () => 'A chair keeps one theme at least', tip: 'Sections playing it go back to the first',
     gen: (c, r) => { const t = rnd(r, 3); return nTunes(t) > 1 ? { c: t, k: rnd(r, nTunes(t)) } : null; },
     run: (c, a) => edit(g0 => { const g = ownParts(g0), t = a.c | 0, k = a.k | 0; g.tunes[t].splice(k, 1); for (const q of secsOf(g)) if (q.tunes) q.tunes[t] = /** @type {number} */ (shifted(q.tunes[t], k)); D().gtune = 0; }) },
+  { id: 'design.genre.tune.mark', args: { c:'int', k:'int', step:'int', mark:'str' }, label: 'NOTE ARTICULATION', noIcon: 'a step',
+    when: (c,a) => has() && a.c >= 0 && a.c < 3 && a.k >= 0 && a.k < nTunes(a.c) &&
+      ['slide','accent'].includes(a.mark) && a.step >= -1 && a.step < stepsOf(/** @type {BandGenre} */ (draft())) * 4,
+    tip: 'Write accents or slides into notes. Reset a row to let the player choose again.',
+    gen: () => has() ? {c:0,k:0,step:0,mark:'accent'} : null,
+    run: (c,a) => edit(g => {
+      pinPlayer(g,a.c);
+      const line = ownParts(g).tunes[a.c][a.k], mark = /** @type {'accent'|'slide'} */ (a.mark);
+      if (a.step < 0) { delete line[mark]; return; }
+      if (!/[1-9a-i]/.test(line.text[a.step] || '')) return;
+      const cells = [...fit(line[mark] || '',line.text.length)];
+      cells[a.step] = cells[a.step] === 'x' ? '.' : 'x';
+      line[mark] = cells.join('');
+    }) },
   { id: 'design.genre.tune.note', args: { c: 'int', k: 'int', step: 'int', s: 'int?', n: 'int?', l: 'int?', erase: 'bool?' },
     label: 'EDIT A THEME NOTE', noIcon: 'a note in the theme',
     tip: 'Move a note, set its scale degree or change its duration in steps. Degree zero is home.',
@@ -1378,7 +1510,12 @@ C.defs('design', [
       const cells = [...text];
       if (old) cells.fill('.', step, step + old.l);
       if (!a.erase) { cells[start] = 'ihgfedcba123456789'[degree + 9]; cells.fill('-', start + 1, start + len); }
-      edit(d => { pinPlayer(d, t); ownParts(d).tunes[t][k].text = cells.join(''); });
+      edit(d => { pinPlayer(d, t); const line = ownParts(d).tunes[t][k]; line.text = cells.join('');
+        for (const key of /** @type {const} */ (['accent','slide'])) if (old && line[key]) {
+          const row = [...line[key]], was = row[step]; row[step] = '.';
+          if (!a.erase) row[start] = was;
+          line[key] = row.join('');
+        } });
     } },
   { id: 'design.genre.tune.cell', args: { c: 'int', k: 'int', step: 'int', value: 'str', drag: 'str?' }, label: 'A STEP', noIcon: 'a grid cell',
     when: (c, a) => { const g = draft(), l = g ? partsOf(g).tunes[a.c | 0] : null; return !!l && a.c >= 0 && a.k >= 0 && a.k < l.length && a.step >= 0 && a.step < l[a.k | 0].text.length && NOTE_CHARS.has(String(a.value)); },
@@ -1392,14 +1529,15 @@ C.defs('design', [
     run: (_c, a) => edit(g0 => { pinPlayer(g0, a.c | 0);
       const g = ownParts(g0), x = g.tunes[a.c | 0][a.k | 0], n = stepsOf(g), s = fitT(g, x.text);
       const bars = a.bars == null ? (barsOf(s) > 1 ? 1 : 2) : clamp(a.bars | 0, 1, 4);
-      x.text = s.repeat(bars).slice(0, n * bars); }) },
+      x.text = s.repeat(bars).slice(0, n * bars);
+      for (const key of /** @type {const} */ (['accent','slide'])) if (x[key]) x[key] = x[key].repeat(bars).slice(0,n*bars); }) },
   // ---- drum bars
   { id: 'design.genre.beat.add', args: { from: 'int?', name: 'str?', value: 'str?', sec: 'int?' }, label: 'NEW DRUM BAR', icon: 'plus',
     when: (c, a) => has() && nBeats() < PART_MAX && (a.from == null || (a.from >= 0 && a.from < nBeats())) && (a.sec == null || inSecs(a.sec)),
     whyNot: () => has() ? 'Sixteen at most' : 'Open a genre first', tip: 'A copy of this bar, ready to change', gen: (c, r) => has() ? { from: rnd(r, nBeats()) } : null,
-    run: (_c, a) => edit(g0 => { pinPlayer(g0, 3); const g = ownParts(g0), l = g.beats, i = a.sec != null ? a.sec | 0 : selSec(), src = a.from != null ? a.from | 0 : i >= 0 ? Math.max(0, band().sectionParts(g, secsOf(g)[i]).beat) : l.length - 1;
+    run: (_c, a) => edit(g0 => { pinPlayer(g0, 3, a.sec); const g = ownParts(g0), l = g.beats, i = a.sec != null ? a.sec | 0 : selSec(), src = a.from != null ? a.from | 0 : i >= 0 ? Math.max(0, band().sectionParts(g, secsOf(g)[i]).beat) : l.length - 1;
       l.push({ name: freeName(l.map(x => x.name), a.name ? String(a.name) : nextLetter(l.map(x => x.name))), lanes: a.value != null ? beatLanes(g, String(a.value)) : clone((l[src] || l[0]).lanes) });
-      if (a.sec != null) secsOf(g)[a.sec | 0].beat = l.length - 1; D().gbeat = l.length - 1; }) },
+      if (a.sec != null) { const q = secsOf(g)[a.sec]; q.beat = l.length - 1; joinPlayer(q,3); } D().gbeat = l.length - 1; }) },
   { id: 'design.genre.beat.set', args: { k: 'int', value: 'str', name: 'str?' }, label: 'TYPE A DRUM BAR', noIcon: 'typed',
     prompt: { title: 'TYPE A DRUM BAR', text: 'Lane letters, each its steps', value: (c, a) => { const g = draft(), b = g ? partsOf(g).beats[a.k | 0] : null; return b ? Object.keys(b.lanes).map(k => k + b.lanes[k]).join(' ') : ''; }, max: 200 },
     when: (c, a) => has() && a.k >= 0 && a.k <= Math.min(nBeats(), PART_MAX - 1), whyNot: () => 'Pick a drum bar',
@@ -1414,12 +1552,12 @@ C.defs('design', [
     when: (c, a) => has() && nBeats() > 1 && a.k >= 0 && a.k < nBeats(), whyNot: () => 'A genre keeps one drum bar at least', tip: 'Sections playing it go back to the first',
     gen: (c, r) => nBeats() > 1 ? { k: rnd(r, nBeats()) } : null,
     run: (c, a) => edit(g0 => { const g = ownParts(g0), k = a.k | 0; g.beats.splice(k, 1); for (const q of secsOf(g)) q.beat = shifted(q.beat, k); D().gbeat = 0; }) },
-  { id: 'design.genre.beat.hit', args: { k: 'int', lane: 'str', step: 'int', value: 'str', drag: 'str?' }, label: 'A DRUM STEP', noIcon: 'a grid cell',
+  { id: 'design.genre.beat.hit', args: { k: 'int', lane: 'str', step: 'int', value: 'str', drag: 'str?', sec: 'int?' }, label: 'A DRUM STEP', noIcon: 'a grid cell',
     when: (c, a) => { const g = draft(); return !!g && a.k >= 0 && a.k < nBeats() && LANES.includes(String(a.lane)) && String(a.lane).length === 1 && a.step >= 0 && a.step < stepsOf(g) && ['.', 'x', 'X'].includes(String(a.value)); },
     whyNot: () => has() ? 'Not a step of that drum bar' : 'Open a genre first',
     tip: (c, a) => a.lane === undefined ? 'Hit, accent, nothing' : (LANE_NAMES[LANES.indexOf(String(a.lane))] || 'LANE') + ', step ' + ((a.step | 0) + 1),
     gen: (c, r) => { const g = draft(); return g ? { k: rnd(r, nBeats()), lane: LANES[rnd(r, 8)], step: rnd(r, stepsOf(g)), value: ['.', 'x', 'X'][rnd(r, 3)] } : null; },
-    run: (_c, a) => edit(g0 => { pinPlayer(g0, 3); const g = ownParts(g0), b = g.beats[a.k | 0], n = stepsOf(g), l = String(a.lane), x = [...fit(b.lanes[l] || '', n)]; x[a.step | 0] = String(a.value);
+    run: (_c, a) => edit(g0 => { pinPlayer(g0, 3, a.sec); const g = ownParts(g0), b = g.beats[a.k | 0], n = stepsOf(g), l = String(a.lane), x = [...fit(b.lanes[l] || '', n)]; x[a.step | 0] = String(a.value);
       const s = x.join(''); if (/[xX]/.test(s)) b.lanes[l] = s; else delete b.lanes[l]; }, a.drag ? 'hit:' + a.drag : '') },
   // ---- what a section plays: -1 its default (the progression its role plays, theme A, bar A), -2 ANY (the dice), else a part
   { id: 'design.genre.sec.prog', needs: needSecs(1), args: { i: 'int', value: 'int' }, label: 'PROGRESSION', noIcon: 'a palette item',
@@ -1431,12 +1569,12 @@ C.defs('design', [
     when: (c, a) => inSecs(a.i) && a.c >= 0 && a.c < 3 && a.value >= -2 && a.value < nTunes(a.c | 0), whyNot: () => 'Pick a section',
     tip: (c, a) => a.value === -2 ? 'A theme the dice choose' : a.value === -1 ? 'The first theme' : 'This section plays it',
     gen: (c, r) => { const g = draft(), n = g ? secsOf(g).length : 0, t = rnd(r, 3); return n ? { i: rnd(r, n), c: t, value: rnd(r, nTunes(t) + 2) - 2 } : null; },
-    run: (c, a) => edit(g => { const q = secsOf(g)[a.i | 0]; q.tunes = (q.tunes || [-1, -1, -1]).slice(); q.tunes[a.c | 0] = a.value | 0; }) },
+    run: (c, a) => edit(g => { const q = secsOf(g)[a.i | 0]; q.tunes = (q.tunes || [-1, -1, -1]).slice(); q.tunes[a.c | 0] = a.value | 0; if (a.value >= 0) joinPlayer(q,a.c); }) },
   { id: 'design.genre.sec.beat', needs: needSecs(1), args: { i: 'int', value: 'int' }, label: 'DRUM BAR', noIcon: 'a palette item',
     when: (c, a) => inSecs(a.i) && a.value >= -2 && a.value < nBeats(), whyNot: () => 'Pick a section',
     tip: (c, a) => a.value === -2 ? 'A drum bar the dice choose' : a.value === -1 ? 'The first drum bar' : 'This section plays it',
     gen: (c, r) => { const g = draft(), n = g ? secsOf(g).length : 0; return n ? { i: rnd(r, n), value: rnd(r, nBeats() + 2) - 2 } : null; },
-    run: (c, a) => edit(g => { secsOf(g)[a.i | 0].beat = a.value | 0; }) },
+    run: (c, a) => edit(g => { const q = secsOf(g)[a.i]; q.beat = a.value | 0; if (a.value >= 0) joinPlayer(q,3); }) },
   // (a script's: the parts a section plays, by name; the last section when i is not given)
   { id: 'design.genre.sec.parts', needs: needSecs(1), args: { i: 'int?', prog: 'str?', bass: 'str?', keys: 'str?', lead: 'str?', drums: 'str?' }, label: 'WHAT IT PLAYS', noIcon: 'a script',
     when: (c, a) => { const g = draft(); if (!g || !secsOf(g).length || (a.i != null && !inSecs(a.i))) return false; const P = partsOf(g);
@@ -1448,7 +1586,10 @@ C.defs('design', [
       [a.bass, a.keys, a.lead].forEach((s, t) => { if (s == null) return; q.tunes = (q.tunes || [-1, -1, -1]).slice(); q.tunes[t] = refOf(s, P.tunes[t]); }); }) },
   // ---- the timeline: a section picked, moved to a place, its bars (a drag one undo step: drag, the gesture's key)
   { id: 'design.genre.sec.pick', needs: needSecs(1), args: { i: 'int' }, label: 'PICK A SECTION', noIcon: 'a bar', when: (c, a) => a.i === -1 || inSecs(a.i), whyNot: () => 'No such section',
-    tip: 'Show what it plays', gen: (c, r) => { const g = draft(), n = g ? secsOf(g).length : 0; return n ? { i: rnd(r, n) } : null; }, run: (c, a) => { D().gsi = a.i | 0; } },
+    tip: 'Show what it plays', gen: (c, r) => { const g = draft(), n = g ? secsOf(g).length : 0; return n ? { i: rnd(r, n) } : null; }, run: (c, a) => { D().gsi = a.i | 0;
+      const loop = pending || HEARD;
+      if (loop?.i != null && a.i >= 0 && loop.i !== a.i) return cue(a.i);
+    } },
   { id: 'design.genre.sec.to', needs: needSecs(2), args: { i: 'int', to: 'int', drag: 'str?' }, label: 'MOVE THE SECTION', noIcon: 'a drag',
     when: (c, a) => inSecs(a.i) && inSecs(a.to), whyNot: () => 'No such section', tip: 'Drag it along the form',
     gen: (c, r) => { const g = draft(), n = g ? secsOf(g).length : 0; return n > 1 ? { i: rnd(r, n), to: rnd(r, n) } : null; },
