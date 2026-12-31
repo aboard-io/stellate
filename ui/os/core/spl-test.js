@@ -22,21 +22,27 @@
   const NOTHING = 'The test expects nothing. Say what must hold with expect';
   const show = P.show,
     isList = Array.isArray;
-  /** @param {any} x */ const isMap = x => x != null && typeof x === 'object' && !isList(x);
-  /** @param {any} x */ const isNum = x => typeof x === 'number';
+  /** @param {unknown} x @returns {x is object} */ const isMap = x => x != null && typeof x === 'object' && !isList(x);
+  /** @param {unknown} x @returns {x is number} */ const isNum = x => typeof x === 'number';
+  /** @typedef {[number, number, ...unknown[]]} NoteRow */
+  /** @typedef {{ how: string, o?: string, not?: boolean, act?: unknown }} ExpectNode */
+  /** @typedef {{ song(): unknown, past?: { mark(): number, back(m: number): void, forward(n: number): void }, expected?(): void }} JudgeHost */
+  /** @typedef {{ h: JudgeHost, N?: Record<string, number>, F?: Record<string, (R: SplRuntime, l: number, ...a: unknown[]) => unknown> }} SplRuntime */
+  /** @typedef {{ song: unknown, mark: number }} ChangeMark */
+  /** @typedef {object} InputMap */
 
   // ---------------------------------------------------------------- the judge
-  /** a value short enough to read in a report @param {any} v @param {number} [most] */
+  /** a value short enough to read in a report @param {unknown} v @param {number} [most] */
   const brief = (v, most = 300) => {
     const s = ops.said(v);
     return s.length > most ? s.slice(0, most) + ' ... (' + s.length + ' letters)' : s;
   };
   /**
    * The first place two values differ, or null. close: how far apart two numbers may be.
-   * @param {any} want @param {any} got @param {number} [close] @param {string} [at]
+   * @param {unknown} want @param {unknown} got @param {number} [close] @param {string} [at]
    * Partial maps in HAS may omit fields. Lists always match in full.
    * @param {number} [depth] @param {boolean} [partial]
-   * @returns {{ at: string, want: any, got: any } | null}
+   * @returns {{ at: string, want: unknown, got: unknown } | null}
    */
   function differ(want, got, close = 0, at = '', depth = 0, partial = false) {
     ops.work(0, 1);
@@ -59,7 +65,7 @@
       const keys = ops.names(want);
       const fields = partial ? keys : new Set([...keys, ...ops.names(got)]);
       for (const k of fields) {
-        const d = differ(want[k], got[k], close, at + '.' + k, depth + 1, partial);
+        const d = differ(Reflect.get(want, k), Reflect.get(got, k), close, at + '.' + k, depth + 1, partial);
         if (d) return d;
       }
       return null;
@@ -68,38 +74,50 @@
   }
   /**
    * a map that has at least these fields, all the way down
-   * @param {any} part @param {any} whole @returns {boolean}
+   * @param {unknown} part @param {unknown} whole @returns {boolean}
    */
   const within = (part, whole) => !differ(part, whole, 0, '', 0, true);
 
-  const LETTERS = /** @type {Record<string, number>} */ ({ c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 });
+  /** @type {Record<string, number>} */
+  const LETTERS = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
   const NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-  /** a pitch as a number: 60, or "C4" (null: neither) @param {any} x */
+  /** a pitch as a number: 60, or "C4" (null: neither) @param {unknown} x @returns {number | null} */
   const pitchOf = x => {
     if (isNum(x)) return x;
     const m = /^([a-g])([#b]*)(-?\d+)$/i.exec(show(x));
-    if (!m) return null;
+    if (!m || !m[1] || m[2] == null || m[3] == null) return null;
+    const base = LETTERS[m[1].toLowerCase()];
+    if (base == null) return null;
     const bend = [...m[2]].reduce((n, c) => n + (c === '#' ? 1 : -1), 0);
-    return LETTERS[m[1].toLowerCase()] + bend + 12 * (Number(m[3]) + 1);
+    return base + bend + 12 * (Number(m[3]) + 1);
   };
-  /** @param {number | null} n */
+  /** @param {unknown} n */
   const pitchName = n =>
-    n != null && Number.isInteger(n) && n >= 0 && n < 128
-      ? NAMES[n % 12] + (Math.floor(n / 12) - 1)
+    isNum(n) && Number.isInteger(n) && n >= 0 && n < 128
+      ? (NAMES[n % 12] || '') + (Math.floor(n / 12) - 1)
       : String(n);
   /** notes as rows of [step, pitch, length, loudness], first to last and low to high; null: not notes
-   * @param {any} xs @returns {number[][] | null} */
+   * @param {unknown} xs @returns {NoteRow[] | null} */
   const rowsOf = xs => {
     if (!isList(xs)) return null;
     ops.work(0, xs.length);
     for (const x of xs) if (isList(x)) ops.work(0, x.length);
-    const rows = xs.map(x =>
-      isMap(x) ? [x.s, pitchOf(x.n), x.l, x.v] : isList(x) ? [x[0], pitchOf(x[1]), ...x.slice(2)] : null,
-    );
-    if (rows.some(r => !r || !isNum(r[0]) || !isNum(r[1]))) return null;
-    return /** @type {number[][]} */ (rows).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    /** @type {NoteRow[]} */
+    const rows = [];
+    for (const x of xs) {
+      if (isMap(x)) {
+        const s = Reflect.get(x, 's'), p = pitchOf(Reflect.get(x, 'n'));
+        if (!isNum(s) || !isNum(p)) return null;
+        rows.push([s, p, Reflect.get(x, 'l'), Reflect.get(x, 'v')]);
+      } else if (isList(x)) {
+        const s = x[0], p = pitchOf(x[1]);
+        if (!isNum(s) || !isNum(p)) return null;
+        rows.push([s, p, ...x.slice(2)]);
+      } else return null;
+    }
+    return rows.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   };
-  /** @param {number[][]} rows @param {number} wide */
+  /** @param {NoteRow[]} rows @param {number} wide */
   const rowsText = (rows, wide) => {
     const text = rows.map(r => {
       const row = r.slice(0, wide).map((x, i) => (i === 1 ? pitchName(x) : brief(x)));
@@ -109,7 +127,7 @@
   };
 
   /** the parts of a song two of its states differ in, as they are written in a script: tracks[2].level
-   * @param {any} a @param {any} b @param {string} at @param {string[]} out */
+   * @param {unknown} a @param {unknown} b @param {string} at @param {string[]} out */
   function changes(a, b, at, out) {
     if (out.length > 40 || !differ(a, b)) return out;
     const deep = (isList(a) && isList(b)) || (isMap(a) && isMap(b));
@@ -117,7 +135,7 @@
       out.push(at);
       return out;
     }
-    if (isList(a)) {
+    if (isList(a) && isList(b)) {
       if (a.length !== b.length) {
         out.push(at);
         return out;
@@ -125,19 +143,21 @@
       a.forEach((x, i) => changes(x, b[i], at + '[' + i + ']', out));
       return out;
     }
-    for (const k of new Set([...ops.names(a), ...ops.names(b)]))
-      changes(a[k], b[k], at ? at + '.' + k : k, out);
+    if (isMap(a) && isMap(b)) {
+      for (const k of new Set([...ops.names(a), ...ops.names(b)]))
+        changes(Reflect.get(a, k), Reflect.get(b, k), at ? at + '.' + k : k, out);
+    }
     return out;
   }
   /** @param {string} part @param {string} path */
   const under = (part, path) =>
     path === part || (path.startsWith(part) && /^[.[]/.test(path.slice(part.length)));
 
-  /** @param {any} v */ const clone = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
+  /** @param {unknown} v @returns {unknown} */ const clone = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
   /**
    * What is wrong, or null. want, got: what was expected and what came, in SPL's own words; note: what helps
    * to see why.
-   * @param {any} m the EXPECT as read @param {any[]} v what its parts came to @param {any} error what it
+   * @param {ExpectNode} m the EXPECT as read @param {unknown[]} v what its parts came to @param {unknown} error what it
    * failed with
    * @returns {{ want: string, got: string, note?: string } | null}
    */
@@ -150,28 +170,27 @@
           want: 'it fails, saying ' + brief(words),
           got: m.act ? 'the command ran' : 'it gave ' + brief(got),
         };
-      const said = show(error.message || error);
+      const errMsg = error && typeof error === 'object' && 'message' in error ? Reflect.get(error, 'message') : null;
+      const said = show(errMsg || error);
       return ops.has(ops.lower(said), ops.lower(words))
         ? null
         : { want: 'it fails, saying ' + brief(words), got: 'it failed, saying ' + brief(said) };
     }
     if (m.how === 'true') return got ? null : { want: 'something that holds', got: brief(got) };
-    if (m.how === 'cmp') return compares(m.o, got, want);
+    if (m.how === 'cmp') return compares(m.o || '', got, want);
     if (m.how === 'is') {
       const d = differ(want, got);
       if (m.not) return d ? null : { want: 'anything but ' + brief(want), got: 'just that' };
       if (!d) return null;
       const close = isNum(d.want) && isNum(d.got) && Math.abs(d.want - d.got) < 1e-6;
-      return {
-        want: brief(want),
-        got: brief(got),
-        note: [place(d), close ? 'for numbers this close, say near' : ''].filter(Boolean).join('; '),
-      };
+      const note = [place(d), close ? 'for numbers this close, say near' : ''].filter(Boolean).join('; ');
+      return { want: brief(want), got: brief(got), ...(note ? { note } : {}) };
     }
     if (m.how === 'near') {
       const far = v[2] == null ? 0.001 : ops.number(v[2]),
         d = differ(want, got, far);
-      return d ? { want: brief(want) + ', within ' + far, got: brief(got), note: place(d) } : null;
+      const note = d ? place(d) : '';
+      return d ? { want: brief(want) + ', within ' + far, got: brief(got), ...(note ? { note } : {}) } : null;
     }
     if (m.how === 'between') {
       if (!isNum(got)) return { want: 'a number', got: brief(got) };
@@ -183,46 +202,46 @@
       if (has(got, want)) return null;
       if (!isMap(got) || !isMap(want)) return { want: 'it has ' + brief(want), got: brief(got) };
       // (of a big map, only the fields asked about that are not so)
-      const off = ops.names(want).filter(k => !within(want[k], got[k]));
-      const only = (/** @type {any} */ x) => Object.fromEntries(off.map(k => [k, x[k] ?? null]));
+      const off = ops.names(want).filter(k => !within(Reflect.get(want, k), Reflect.get(got, k)));
+      const only = (/** @type {object} */ x) => Object.fromEntries(off.map(k => [k, Reflect.get(x, k) ?? null]));
       return { want: 'it has ' + brief(only(want)), got: brief(only(got)) };
     }
     if (m.how === 'plays') return plays(got, want);
     if (m.how === 'repeats') return repeats(got, want);
     return null;
   }
-  /** @param {{ at: string, want: any, got: any }} d */
+  /** @param {{ at: string, want: unknown, got: unknown }} d */
   const place = d =>
     d.at
       ? 'at ' + d.at.replace(/^\./, '') + ': wanted ' + brief(d.want, 80) + ', got ' + brief(d.got, 80)
       : '';
-  /** @param {string} o @param {any} a @param {any} b */
+  /** @param {string} o @param {unknown} a @param {unknown} b @returns {{ want: string, got: string, note?: string } | null} */
   function compares(o, a, b) {
     if (o === '==' || o === '!=') {
       const same = ops.eq(a, b);
       if (same === (o === '==')) return null;
       // (== asks whether two lists are one list; IS looks inside them)
       const note =
-        o === '==' && !differ(a, b) ? 'they hold the same, but are not one and the same: say is' : undefined;
-      return { want: o === '==' ? brief(b) : 'anything but ' + brief(b), got: brief(a), note };
+        o === '==' && !differ(a, b) ? 'they hold the same, but are not one and the same: say is' : '';
+      return { want: o === '==' ? brief(b) : 'anything but ' + brief(b), got: brief(a), ...(note ? { note } : {}) };
     }
-    const alike = (isNum(a) && isNum(b)) || (typeof a === 'string' && typeof b === 'string');
-    if (!alike) return { want: 'two numbers or two texts', got: brief(a) + ' and ' + brief(b) };
-    const holds = ops.order(o, a, b);
+    const holds =
+      isNum(a) && isNum(b) ? ops.order(o, a, b) : typeof a === 'string' && typeof b === 'string' ? ops.order(o, a, b) : null;
+    if (holds === null) return { want: 'two numbers or two texts', got: brief(a) + ' and ' + brief(b) };
     return holds ? null : { want: o + ' ' + brief(b), got: brief(a) };
   }
-  /** @param {any} xs @param {any} x */
+  /** @param {unknown} xs @param {unknown} x */
   const has = (xs, x) => {
     if (isList(xs)) return xs.some(y => within(x, y));
     if (isMap(xs) && isMap(x)) return within(x, xs);
     return (typeof xs === 'string' || isMap(xs)) && ops.has(xs, x);
   };
-  /** @param {any} got @param {any} want */
+  /** @param {unknown} got @param {unknown} want */
   function plays(got, want) {
     if (typeof want === 'string') {
       const names = show(want).split(/[\s|,]+/).filter(Boolean),
         wanted = names.map(pitchOf);
-      const odd = names[wanted.indexOf(null)];
+      const badIdx = wanted.indexOf(null), odd = badIdx >= 0 ? names[badIdx] : undefined;
       if (odd) return { want: 'the names of pitches, as C4', got: brief(odd) };
       if (isList(got)) ops.work(0, got.length);
       const flat = isList(got) && got.every(x => pitchOf(x) != null),
@@ -245,7 +264,7 @@
     const d = differ(wanted, cut, 1e-6);
     return d ? { want: rowsText(wanted, wide), got: rowsText(rows, wide) } : null;
   }
-  /** @param {any} xs @param {any} n */
+  /** @param {unknown} xs @param {unknown} n */
   function repeats(xs, n) {
     if (!isNum(n) || !(n > 0)) return { want: 'a number of steps over 0', got: brief(n) };
     const notes = isList(xs) && xs.length > 0 && xs.every(isMap) ? rowsOf(xs) : null;
@@ -287,15 +306,16 @@
   }
 
   /** the song before, after, undone and done again: only the parts named may differ, and each of them must
-   * @param {any} R @param {any} m @param {any[]} v @param {any} was */
-  function changed(R, m, v, was) {
+   * @param {SplRuntime} R @param {ExpectNode} _m @param {unknown[]} v @param {ChangeMark | null} was */
+  function changed(R, _m, v, was) {
+    if (!was) return null;
     const h = R.h,
       now = clone(h.song()),
       moved = changes(was.song, now, '', []),
       parts = v.slice(1).map(x => show(x));
     const wanted = parts.length ? ops.join(parts, ', ') : 'nothing';
     const extra = moved.filter(p => !parts.some(q => under(q, p))),
-      missed = parts.filter(q => !moved.some(p => under(q, p)));
+      missed = parts.filter(q => !moved.some(p => under(p, q)));
     if (extra.length)
       return {
         want: 'only ' + wanted + ' changes',
@@ -334,7 +354,16 @@
   // rest A maker is a plain map ({any: "int", from: 0, to: 127}), so a script can hold one, print one and
   // put one in another. What is drawn is kept as a tree beside its value, so that a failure can be made
   // simpler step by step: nearer to nought, fewer in the list, earlier among the choices.
-  /** @typedef {{ g: any, raw: any, value: any }} Drawn */
+  /** @typedef {{ any: 'int' | 'number', from: number, to: number, home?: number }} NumMaker */
+  /** @typedef {{ any: 'of', of: unknown[] }} OfMaker */
+  /** @typedef {{ any: 'text', most: number }} TextMaker */
+  /** @typedef {{ any: 'list', of: unknown, most: number }} ListMaker */
+  /** @typedef {{ any: 'map', of: object }} MapMaker */
+  /** @typedef {{ any: 'row', of: unknown[] }} RowMaker */
+  /** @typedef {{ any: 'made', of: unknown, by: unknown }} MadeMaker */
+  /** @typedef {ListMaker | MapMaker | RowMaker | MadeMaker} WholeMaker */
+  /** @typedef {NumMaker | OfMaker | TextMaker | WholeMaker} PlainMaker */
+  /** @typedef {{ kind: 'num', g: NumMaker, raw: number, value: number } | { kind: 'of', g: OfMaker, raw: number, value: unknown } | { kind: 'text', g: TextMaker, raw: number[], value: string } | { kind: 'whole', g: WholeMaker, raw: Drawn[], value: unknown } | { kind: 'none', g: null, raw: unknown, value: unknown }} Drawn */
   const KINDS = new Set([
     'int',
     'number',
@@ -348,7 +377,7 @@
     'map',
     'row',
   ]);
-  /** @param {any} g */ const isMaker = g => isMap(g) && KINDS.has(g.any);
+  /** @param {unknown} g */ const isMaker = g => isMap(g) && typeof Reflect.get(g, 'any') === 'string' && KINDS.has(String(Reflect.get(g, 'any')));
   /** a source of chance of a test's own, the same for the same seed (mulberry32) @param {number} seed */
   const chance = seed => {
     let s = seed | 0;
@@ -374,29 +403,36 @@
       v: { any: 'int', from: 1, to: 127 },
     },
   };
-  /** the maker a shorthand stands for @param {any} g */
-  const plain = g =>
-    isList(g) && g.some(isMaker)
-      ? { any: 'row', of: g }
-      : !isMap(g)
-        ? g
-        : g.any === 'pitch'
-          ? { any: 'int', from: 0, to: 127, home: 60 }
-          : g.any === 'flag'
-            ? { any: 'of', of: [false, true] }
-            : g.any === 'notes'
-              ? { any: 'list', of: NOTE, most: g.most }
-              : g;
-  /** where a number is at its simplest: nought, or the end of its reach nearest to it @param {any} g */
+  /** the maker a shorthand stands for, or null when not a maker @param {unknown} g @returns {PlainMaker | null} */
+  function plain(g) {
+    if (isList(g) && g.some(isMaker)) return { any: 'row', of: g };
+    if (!isMap(g)) return null;
+    const kind = Reflect.get(g, 'any');
+    if (kind === 'pitch') return { any: 'int', from: 0, to: 127, home: 60 };
+    if (kind === 'flag') return { any: 'of', of: [false, true] };
+    if (kind === 'notes') { const m = Reflect.get(g, 'most'); return isNum(m) ? { any: 'list', of: NOTE, most: m } : null; }
+    if (kind === 'int' || kind === 'number') {
+      const from = Reflect.get(g, 'from'), to = Reflect.get(g, 'to'), home = Reflect.get(g, 'home');
+      return isNum(from) && isNum(to) ? { any: kind, from, to, ...(isNum(home) ? { home } : {}) } : null;
+    }
+    if (kind === 'of') { const of = Reflect.get(g, 'of'); return isList(of) ? { any: 'of', of } : null; }
+    if (kind === 'text') { const m = Reflect.get(g, 'most'); return isNum(m) ? { any: 'text', most: m } : null; }
+    if (kind === 'list') { const m = Reflect.get(g, 'most'); return isNum(m) ? { any: 'list', of: Reflect.get(g, 'of'), most: m } : null; }
+    if (kind === 'map') { const of = Reflect.get(g, 'of'); return isMap(of) ? { any: 'map', of } : null; }
+    if (kind === 'row') { const of = Reflect.get(g, 'of'); return isList(of) ? { any: 'row', of } : null; }
+    if (kind === 'made') return { any: 'made', of: Reflect.get(g, 'of'), by: Reflect.get(g, 'by') };
+    return null;
+  }
+  /** where a number is at its simplest: nought, or the end of its reach nearest to it @param {NumMaker} g */
   const homeOf = g => Math.min(g.to, Math.max(g.from, g.home || 0));
 
   /**
-   * @param {any} asked
-   * @param {() => number} rnd @param {(f: any, a: any[]) => any} call @returns {Drawn}
+   * @param {unknown} asked
+   * @param {() => number} rnd @param {(f: unknown, a: unknown[]) => unknown} call @returns {Drawn}
    */
   function draw(asked, rnd, call) {
     const g = plain(asked);
-    if (!isMaker(g)) return { g: null, raw: g, value: P.copy(g) };
+    if (!g) return { kind: 'none', g: null, raw: asked, value: P.copy(asked) };
     if (g.any === 'int' || g.any === 'number') {
       // (one in five stands at an edge or at home: where mistakes are)
       const edge = rnd() < 0.2 ? [g.from, g.to, homeOf(g)][Math.floor(rnd() * 3)] : null;
@@ -404,14 +440,16 @@
         g.any === 'int'
           ? g.from + Math.floor(rnd() * (g.to - g.from + 1))
           : g.from + rnd() * (g.to - g.from);
-      return leaf(g, edge ?? x);
+      return { kind: 'num', g, raw: edge ?? x, value: edge ?? x };
     }
-    if (g.any === 'of') return leaf(g, Math.floor(rnd() * g.of.length));
-    if (g.any === 'text')
-      return leaf(
-        g,
-        Array.from({ length: Math.floor(rnd() * (g.most + 1)) }, () => 32 + Math.floor(rnd() * 95)),
-      );
+    if (g.any === 'of') {
+      const idx = Math.floor(rnd() * g.of.length);
+      return { kind: 'of', g, raw: idx, value: P.copy(g.of[idx]) };
+    }
+    if (g.any === 'text') {
+      const raw = Array.from({ length: Math.floor(rnd() * (g.most + 1)) }, () => 32 + Math.floor(rnd() * 95));
+      return { kind: 'text', g, raw, value: String.fromCharCode(...raw) };
+    }
     if (g.any === 'list')
       return whole(
         g,
@@ -421,27 +459,22 @@
     if (g.any === 'map')
       return whole(
         g,
-        Object.keys(g.of).map(k => draw(g.of[k], rnd, call)),
+        Object.keys(g.of).map(k => draw(Reflect.get(g.of, k), rnd, call)),
         call,
       );
     // (a list with makers in it: a row, each of its places drawn)
     if (g.any === 'row')
       return whole(
         g,
-        g.of.map((/** @type {any} */ x) => draw(x, rnd, call)),
+        g.of.map(x => draw(x, rnd, call)),
         call,
       );
-    return whole(g, [draw(g.of, rnd, call)], call);
+    if (g.any === 'made') return whole(g, [draw(g.of, rnd, call)], call);
+    return { kind: 'none', g: null, raw: asked, value: P.copy(asked) };
   }
-  /** @param {any} g @param {any} raw @returns {Drawn} */
-  const leaf = (g, raw) => ({
-    g,
-    raw,
-    value: g.any === 'of' ? P.copy(g.of[raw]) : g.any === 'text' ? String.fromCharCode(...raw) : raw,
-  });
   /**
    * a value made of others
-   * @param {any} g @param {Drawn[]} raw @param {(f: any, a: any[]) => any} call @returns {Drawn}
+   * @param {WholeMaker} g @param {Drawn[]} raw @param {(f: unknown, a: unknown[]) => unknown} call @returns {Drawn}
    */
   const whole = (g, raw, call) => {
     const values = raw.map(d => P.copy(d.value));
@@ -451,50 +484,56 @@
         : g.any === 'map'
           ? Object.fromEntries(Object.keys(g.of).map((k, i) => [k, values[i]]))
           : call(g.by, values);
-    return { g, raw, value };
+    return { kind: 'whole', g, raw, value };
   };
   /**
    * the same thing, simpler: the simplest first
-   * @param {Drawn} d @param {(f: any, a: any[]) => any} call @returns {Drawn[]}
+   * @param {Drawn} d @param {(f: unknown, a: unknown[]) => unknown} call @returns {Drawn[]}
    */
   function simpler(d, call) {
-    const { g, raw } = d;
-    if (!g) return [];
-    if (g.any === 'int' || g.any === 'number') {
-      const home = homeOf(g),
-        out = [home];
+    if (d.kind === 'none') return [];
+    if (d.kind === 'num') {
+      const g = d.g, raw = d.raw, home = homeOf(g), out = [home];
       if (g.any === 'number' && raw !== Math.trunc(raw)) out.push(Math.trunc(raw));
       for (let gap = (raw - home) / 2; Math.abs(gap) >= (g.any === 'int' ? 1 : 1e-3); gap /= 2)
         out.push(g.any === 'int' ? raw - Math.trunc(gap) : raw - gap);
       if (g.any === 'int') out.push(raw - Math.sign(raw - home));
       return [...new Set(out)]
         .filter(x => x !== raw && x >= g.from && x <= g.to && Math.abs(x - home) < Math.abs(raw - home))
-        .map(x => leaf(g, x));
+        .map(x => ({ kind: 'num', g, raw: x, value: x }));
     }
-    if (g.any === 'of')
+    if (d.kind === 'of') {
+      const g = d.g, raw = d.raw;
       return [0, raw >> 1, raw - 1]
         .filter((x, i, all) => x >= 0 && x < raw && all.indexOf(x) === i)
-        .map(x => leaf(g, x));
-    const text = g.any === 'text',
-      put = (/** @type {any[]} */ r) => (text ? leaf(g, r) : whole(g, r, call)),
-      out = [];
-    if (text || g.any === 'list')
+        .map(x => ({ kind: 'of', g, raw: x, value: P.copy(g.of[x]) }));
+    }
+    if (d.kind === 'text') {
+      const g = d.g, raw = d.raw;
+      /** @type {Drawn[]} */ const out = [];
+      for (let n = raw.length; n > 0; n = Math.floor(n / 2))
+        for (let at = 0; at < raw.length; at += n) {
+          const r = raw.filter((_x, i) => i < at || i >= at + n);
+          out.push({ kind: 'text', g, raw: r, value: String.fromCharCode(...r) });
+        }
+      return out;
+    }
+    const g = d.g, raw = d.raw;
+    /** @type {Drawn[]} */ const out = [];
+    if (g.any === 'list')
       for (let n = raw.length; n > 0; n = Math.floor(n / 2))
         for (let at = 0; at < raw.length; at += n)
-          out.push(
-            put(raw.filter((/** @type {any} */ _x, /** @type {number} */ i) => i < at || i >= at + n)),
-          );
-    if (!text)
-      raw.forEach((/** @type {Drawn} */ x, /** @type {number} */ i) => {
-        for (const y of simpler(x, call))
-          out.push(put(raw.map((/** @type {Drawn} */ z, /** @type {number} */ j) => (j === i ? y : z))));
-      });
+          out.push(whole(g, raw.filter((_x, i) => i < at || i >= at + n), call));
+    raw.forEach((x, i) => {
+      for (const y of simpler(x, call))
+        out.push(whole(g, raw.map((z, j) => (j === i ? y : z)), call));
+    });
     return out;
   }
 
   /**
    * a function of the tests' own, as a script calls it
-   * @param {string} names @param {(line: number, ...a: any[]) => any} f @param {boolean} [waits]
+   * @param {string} names @param {(line: number, ...a: unknown[]) => unknown} f @param {boolean} [waits]
    * @returns {SplNative} names: "a b=" (b may be left out, and is then none) */
   const native = (names, f, waits) => ({
     params: names
@@ -505,20 +544,20 @@
         type: null,
         default: n.endsWith('=') ? { k: 'lit', v: null } : null,
       })),
-    run: (/** @type {any} */ _R, /** @type {number} */ line, /** @type {any[]} */ ...a) =>
-      f(line, ...a.map(x => (x && x.absent === true ? null : x))),
+    run: (/** @type {unknown} */ _R, /** @type {number} */ line, /** @type {unknown[]} */ ...a) =>
+      f(line, ...a.map(x => (x && typeof x === 'object' && Reflect.get(x, 'absent') === true ? null : x))),
     waits: !!waits,
   });
   /** @param {number} line @param {string} why @returns {never} */
   const stop = (line, why) => {
     throw Object.assign(new Error(why), { line, explicit: true });
   };
-  /** @param {number} l @param {any} from @param {any} to @param {string} any */
+  /** @param {number} l @param {unknown} from @param {unknown} to @param {string} any */
   const reach = (l, from, to, any) =>
     isNum(from) && isNum(to) && from <= to
       ? { any, from, to }
       : stop(l, 'any_' + any + ' wants two numbers, the smaller first');
-  /** @param {number} l @param {any} n @param {number} most */
+  /** @param {number} l @param {unknown} n @param {number} most */
   const upTo = (l, n, most) =>
     n == null
       ? most
@@ -527,7 +566,7 @@
         : stop(l, 'at most how many? 0 to 4096');
   /** @type {Record<string, SplNative>} */
   const MAKERS = {
-    any_int: native('from to', (l, a, b) => reach(l, Math.ceil(a), Math.floor(b), 'int')),
+    any_int: native('from to', (l, a, b) => reach(l, isNum(a) ? Math.ceil(a) : a, isNum(b) ? Math.floor(b) : b, 'int')),
     any_number: native('from to', (l, a, b) => reach(l, a, b, 'number')),
     any_pitch: native('', () => ({ any: 'pitch' })),
     any_flag: native('', () => ({ any: 'flag' })),
@@ -540,15 +579,15 @@
     any_map: native('of', (l, of) =>
       isMap(of) ? { any: 'map', of } : stop(l, 'any_map wants a map of makers'),
     ),
-    any_made: native('of by', (l, of, by) => ({ any: 'made', of, by })),
+    any_made: native('of by', (_l, of, by) => ({ any: 'made', of, by })),
     // a function given its values as a list, for what holds for functions that take one, two or nine
     call_with: {
       ...native('f values', () => null),
       run: (
-        /** @type {any} */ R,
+        /** @type {SplRuntime} */ R,
         /** @type {number} */ l,
-        /** @type {any} */ f,
-        /** @type {any} */ values,
+        /** @type {unknown} */ f,
+        /** @type {unknown} */ values,
       ) =>
         isList(values) ? P.callValue(R, l, f, values) : stop(l, 'call_with wants a function and a list'),
     },
@@ -556,15 +595,16 @@
     run_with: {
       ...native('name values', () => null, true),
       run: async (
-        /** @type {any} */ R,
+        /** @type {SplRuntime} */ R,
         /** @type {number} */ l,
-        /** @type {any} */ f,
-        /** @type {any} */ values,
+        /** @type {unknown} */ f,
+        /** @type {unknown} */ values,
       ) => {
-        if (!isList(values)) return stop(l, 'run_with wants a name and a list');
-        if (R.N[f] === undefined) return stop(l, 'No function ' + f);
-        if (values.length !== R.N[f]) return stop(l, f + ' takes ' + R.N[f]);
-        return R.F[f](R, l, ...values);
+        if (!isList(values) || typeof f !== 'string') return stop(l, 'run_with wants a name and a list');
+        const arity = R.N?.[f], fn = R.F?.[f];
+        if (arity === undefined || !fn) return stop(l, 'No function ' + f);
+        if (values.length !== arity) return stop(l, f + ' takes ' + arity);
+        return fn(R, l, ...values);
       },
     },
   };
@@ -616,22 +656,22 @@
       known = top.defs || {},
       body = P.parse('\n'.repeat(test.from - 1) + test.text, undefined, known);
     if (!top.ok) {
-      bad({ line: top.line, error: top.error });
+      bad({ ...(top.line !== undefined ? { line: top.line } : {}), ...(top.error !== undefined ? { error: top.error } : {}) });
       return done();
     }
     if (!body.ok) {
-      bad({ line: body.line, error: body.error, source: lineOf(file.src, body.line || 0) });
+      bad({ ...(body.line !== undefined ? { line: body.line } : {}), ...(body.error !== undefined ? { error: body.error } : {}), source: lineOf(file.src, body.line || 0) });
       return done();
     }
     /** @type {SplGiven | null} */ let given;
     try {
       given = P.given(test, known);
     } catch (e) {
-      bad({ error: /** @type {Error} */ (e).message, source: lineOf(file.src, test.line) });
+      bad({ error: e instanceof Error ? e.message : String(e), source: lineOf(file.src, test.line) });
       return done();
     }
     const natives = { ...MAKERS, ...env.natives };
-    /** the file's lines, then some more @param {any[]} more @param {any} extra @returns {SplProgram} */
+    /** the file's lines, then some more @param {unknown[]} more @param {{ defs?: object, uses?: string[], imports?: unknown[] }} extra @returns {SplProgram} */
     const program = (more, extra) => ({
       ok: true,
       src: file.src,
@@ -640,13 +680,13 @@
       uses: [...(top.uses || []), ...(extra.uses || [])],
       imports: [...(top.imports || []), ...(extra.imports || [])],
     });
-    /** @param {any[]} more @param {any} extra @param {SplSession} sess */
+    /** @param {unknown[]} more @param {{ defs?: object, uses?: string[], imports?: unknown[] }} extra @param {SplSession} sess */
     const go = async (more, extra, sess) => {
       env.begin();
       const host = {
         ...env.host,
         natives,
-        file: opts.file,
+        ...(opts.file !== undefined ? { file: opts.file } : {}),
         steps: STEPS,
         touch: (/** @type {string} */ f) => env.touch?.(f),
         expected: () => {
@@ -657,15 +697,17 @@
     };
     const fresh = () => ({ ...session(opts.sess), strict: !opts.sess });
 
-    /** @type {(targets: any, values: any[]) => { lets: any[], inputs: Record<string, any> }} */
+    /** @param {(string | string[])[]} targets @param {unknown[]} values @returns {{ lets: unknown[], inputs: InputMap }} */
     const named = (targets, values) => {
-      /** @type {Record<string, any>} */ const inputs = {};
-      targets.forEach((/** @type {string | string[]} */ to, /** @type {number} */ i) => {
+      /** @type {InputMap} */
+      const inputs = {};
+      targets.forEach((to, i) => {
+        const val = values[i];
         if (isList(to))
           to.forEach((n, j) => {
-            inputs[n] = isList(values[i]) ? (values[i][j] ?? null) : null;
+            Reflect.set(inputs, n, isList(val) ? (val[j] ?? null) : null);
           });
-        else inputs[to] = values[i];
+        else Reflect.set(inputs, to, val);
       });
       const lets = Object.entries(inputs).map(([n, v]) => ({
         k: 'let',
@@ -677,7 +719,7 @@
       return { lets, inputs };
     };
     let loose = false;
-    /** one case: what went wrong, or null @param {any[]} lets @returns {Promise<SplTestFailure | null>} */
+    /** one case: what went wrong, or null @param {unknown[]} lets @returns {Promise<SplTestFailure | null>} */
     const one = async lets => {
       const before = res.expects,
         r = await go([...lets, ...(body.prog || [])], body, fresh());
@@ -687,8 +729,7 @@
       if (r.ok) return { line: test.line, error: NOTHING, source: '', out: r.out };
       // (a mistake in a library is told at the line of the test that led to it: the stack says the rest)
       const mine = (r.frames || []).find(
-        (/** @type {any} */ f) =>
-          !f.file || f.file === '<script>' || f.file === env.host.file || f.file === opts.file,
+        f => !f.file || f.file === '<script>' || f.file === env.host.file || f.file === opts.file,
       );
       const line = mine?.line || r.line || test.line,
         late = /more than \d+ steps/.test(r.error || '');
@@ -697,8 +738,8 @@
         error: late ? 'It did not end: ' + r.error : r.error || '',
         source: lineOf(file.src, line),
         out: r.out,
-        expect: r.expect,
-        stack: (r.frames || []).length > 1 ? r.stack : undefined,
+        ...(r.expect !== undefined ? { expect: r.expect } : {}),
+        ...((r.frames || []).length > 1 && r.stack !== undefined ? { stack: r.stack } : {}),
       };
     };
 
@@ -710,28 +751,31 @@
     }
     // what the cases are given: worked out once, after the file's own lines
     const sess = fresh(),
-      lists = await go(given.prog, given, sess);
+      lists = await go(given.prog, {}, sess);
     if (!lists.ok) {
       bad({
-        line: lists.line,
-        error: lists.error,
+        ...(lists.line !== undefined ? { line: lists.line } : {}),
+        ...(lists.error !== undefined ? { error: lists.error } : {}),
         source: lineOf(file.src, lists.line || test.line),
         out: lists.out,
       });
       return done();
     }
-    const sources = sess.vars.get('(given)'),
-      call = lists.call || (() => null);
+    const rawSources = sess.vars.get('(given)');
+    /** @type {unknown[]} */
+    const sources = isList(rawSources) ? rawSources : [];
+    const call = lists.call || (() => null);
     if (!sources.some(isMaker)) {
-      if (sources.some((/** @type {any} */ xs) => !isList(xs))) {
+      if (sources.some(xs => !isList(xs))) {
         bad({ error: 'for wants a list, or one of the any_ makers', source: lineOf(file.src, test.line) });
         return done();
       }
       // (every row of the first list with every row of the next)
-      /** @type {any[][]} */ const rows = sources.reduce(
-        (/** @type {any[][]} */ all, /** @type {any[]} */ xs) => all.flatMap(a => xs.map(x => [...a, x])),
-        [[]],
-      );
+      /** @type {unknown[][]} */
+      let rows = [[]];
+      for (const xs of sources) {
+        if (isList(xs)) rows = rows.flatMap(a => xs.map(x => [...a, x]));
+      }
       res.of = rows.length;
       if (!rows.length)
         bad({
@@ -741,7 +785,9 @@
       const from = opts.from || 0,
         to = Math.min(rows.length, opts.to ?? rows.length);
       for (let i = from; i < to; ++i) {
-        const { lets, inputs } = named(given.targets, rows[i]),
+        const row = rows[i];
+        if (!row) continue;
+        const { lets, inputs } = named(given.targets, row),
           f = await one(lets);
         res.cases++;
         opts.onCase?.(inputs);
@@ -756,10 +802,11 @@
     }
     const tries = (res.of = opts.tries || TRIES);
     loose = true;
-    const makers = sources.map((/** @type {any} */ g) => (isMaker(g) ? g : { any: 'of', of: g }));
+    const makers = sources.map(g => (isMaker(g) ? g : isList(g) ? { any: 'of', of: g } : g));
     for (let i = 0; i < tries; ++i) {
       const rnd = chance(seed + Math.imul(i, 0x9e3779b1));
-      let drawn = /** @type {Drawn[]} */ (makers.map((/** @type {any} */ g) => draw(g, rnd, call))),
+      /** @type {Drawn[]} */
+      let drawn = makers.map(g => draw(g, rnd, call)),
         f = await one(
           named(
             given.targets,
@@ -775,8 +822,10 @@
       // simpler, as long as it still fails
       for (let left = SIMPLER, found = true; found && left > 0; ) {
         found = false;
-        for (let k = 0; k < drawn.length && !found; ++k)
-          for (const s of simpler(drawn[k], call)) {
+        for (let k = 0; k < drawn.length && !found; ++k) {
+          const dk = drawn[k];
+          if (!dk) continue;
+          for (const s of simpler(dk, call)) {
             if (--left < 0) break;
             const next = drawn.map((d, j) => (j === k ? s : d)),
               g = await one(
@@ -792,12 +841,13 @@
               break;
             }
           }
+        }
       }
       const { inputs } = named(
         given.targets,
         drawn.map(d => d.value),
       );
-      bad({ ...f, inputs, first: differ(first, inputs) ? first : undefined, seed, at: i });
+      bad({ ...f, inputs, ...(differ(first, inputs) ? { first } : {}), seed, at: i });
       break;
     }
     if (!res.failures.length && !res.expects) bad({ error: NOTHING, source: lineOf(file.src, test.line) });
@@ -817,15 +867,17 @@
   // ---------------------------------------------------------------- what is said of it
   /**
    * a test's name with what its case was given put in: "{name} is a third"
-   * @param {string} name @param {Record<string, any>} inputs
+   * @param {string} name @param {object} inputs
    */
   const caseName = (name, inputs) => {
-    const said = name.replace(/\{(\w+)\}/g, (all, k) =>
-      Object.hasOwn(inputs, k) ? (typeof inputs[k] === 'string' ? inputs[k] : brief(inputs[k], 60)) : all,
-    );
+    const said = name.replace(/\{(\w+)\}/g, (all, k) => {
+      if (!Object.hasOwn(inputs, k)) return all;
+      const v = Reflect.get(inputs, k);
+      return typeof v === 'string' ? v : brief(v, 60);
+    });
     return said !== name ? said : name + ' (' + givenText(inputs) + ')';
   };
-  /** @param {Record<string, any>} inputs */
+  /** @param {object} inputs */
   const givenText = inputs =>
     Object.entries(inputs)
       .map(([k, v]) => k + ': ' + brief(v, 120))
@@ -860,22 +912,22 @@
   /**
    * an environment with a song of nothing, where no other has been given: the language and the libraries
    * alone
+   * @param {SplHost} host @returns {SplTestEnv}
    */
-  const bare = (/** @type {SplHost} */ host) =>
-    /** @type {SplTestEnv} */ ({
-      begin() {},
-      natives: {},
-      now: () => Date.now(),
-      host: {
-        song: () => ({}),
-        here: () => ({}),
-        has: () => false,
-        check: () => [],
-        exec: () => false,
-        whyNot: () => '',
-        lib: host.lib,
-      },
-    });
+  const bare = host => ({
+    begin() {},
+    natives: {},
+    now: () => Date.now(),
+    host: {
+      song: () => ({}),
+      here: () => ({}),
+      has: () => false,
+      check: () => [],
+      exec: () => false,
+      whyNot: () => '',
+      ...(host.lib ? { lib: host.lib } : {}),
+    },
+  });
   /** @type {((host: SplHost) => Promise<SplTestEnv>) | null} */ let making = null;
   /**
    * where tests typed in a session run: ui/os/app/spl-test.js gives the machine's own
@@ -894,20 +946,22 @@
     // (what was typed around the test has been run already, and what it made is in the session)
     file.parsed = { ...file.parsed, prog: [], defs: {}, uses: [], imports: [] };
     sess.tests = sess.tests || new Map();
+    /** @type {string[]} */
     const said = [];
+    /** @type {SplTestFailure | null} */
     let failed = null;
     try {
       for (const t of file.tests) {
         sess.tests.set(t.name, src);
         const one = await run(file, t, env, { sess });
         said.push(...say(one, '-'));
-        if (!one.ok) failed = failed || one.failures[0];
+        if (!one.ok) failed = failed || one.failures[0] || null;
       }
     } finally {
       env.end?.();
     }
     if (!failed) return { ...r, out: r.out.concat(said) };
-    return { ...r, ok: false, error: said.join('\n'), line: failed.line };
+    return { ...r, ok: false, error: said.join('\n'), ...(failed.line !== undefined ? { line: failed.line } : {}) };
   }
 
   /**
@@ -917,7 +971,8 @@
   async function again(words, host, sess) {
     const want = ops.lower(words || '');
     const mine = [...(sess.tests || [])].filter(([name]) => name.toLowerCase().includes(want));
-    const out = /** @type {string[]} */ ([]);
+    /** @type {string[]} */
+    const out = [];
     let bad = 0;
     if (!mine.length) return { count: 0, bad, out };
     const env = making ? await making(host) : bare(host);
@@ -957,8 +1012,8 @@
         for (; j & bit; bit >>= 1) j ^= bit;
         j ^= bit;
         if (i < j) {
-          const t = re[i];
-          re[i] = re[j];
+          const t = re[i] ?? 0;
+          re[i] = re[j] ?? 0;
           re[j] = t;
         }
       }
@@ -971,18 +1026,25 @@
           for (let k = 0, cr = 1, ci = 0; k < h; ++k) {
             const p = i + k,
               q = p + h,
-              tr = re[q] * cr - im[q] * ci,
-              ti = re[q] * ci + im[q] * cr;
-            re[q] = re[p] - tr;
-            im[q] = im[p] - ti;
-            re[p] += tr;
-            im[p] += ti;
+              rq = re[q] ?? 0,
+              iq = im[q] ?? 0,
+              rp = re[p] ?? 0,
+              ip = im[p] ?? 0,
+              tr = rq * cr - iq * ci,
+              ti = rq * ci + iq * cr;
+            re[q] = rp - tr;
+            im[q] = ip - ti;
+            re[p] = rp + tr;
+            im[p] = ip + ti;
             const nr = cr * wr - ci * wi;
             ci = cr * wi + ci * wr;
             cr = nr;
           }
       }
-      for (let i = 1; i < half; ++i) power[i] += re[i] * re[i] + im[i] * im[i];
+      for (let i = 1; i < half; ++i) {
+        const ri = re[i] ?? 0, ii = im[i] ?? 0;
+        power[i] = (power[i] ?? 0) + ri * ri + ii * ii;
+      }
     }
     const hz = rate / N;
     let all = 0,
@@ -991,11 +1053,12 @@
       low = 0,
       high = 0;
     for (let i = 1; i < half; ++i) {
-      all += power[i];
-      sum += power[i] * i * hz;
-      if (power[i] > power[top]) top = i;
-      if (i * hz < 250) low += power[i];
-      if (i * hz > 4000) high += power[i];
+      const pi = power[i] ?? 0;
+      all += pi;
+      sum += pi * i * hz;
+      if (pi > (power[top] ?? 0)) top = i;
+      if (i * hz < 250) low += pi;
+      if (i * hz > 4000) high += pi;
     }
     return {
       centre: all ? sum / all : 0,
@@ -1025,8 +1088,8 @@
       loud = 0,
       away = 0;
     for (let i = 0; i < n; ++i) {
-      const l = L[i],
-        r = R[i];
+      const l = L[i] ?? 0,
+        r = R[i] ?? 0;
       if (!Number.isFinite(l) || !Number.isFinite(r)) {
         ++broken;
         continue;
@@ -1038,16 +1101,19 @@
         if (first < 0) first = i;
         last = i;
       }
-      mono[i] = (l + r) / 2;
-      mid += mono[i] * mono[i];
+      const m = (l + r) / 2;
+      mono[i] = m;
+      mid += m * m;
       side += ((l - r) * (l - r)) / 4;
-      away += mono[i];
+      away += m;
     }
     // the level over the parts that sound, so a short sound with silence after it is not called quiet
     for (let at = 0; at < n; at += block) {
       let e = 0;
-      for (let i = at; i < Math.min(n, at + block); ++i)
-        if (Number.isFinite(L[i]) && Number.isFinite(R[i])) e += (L[i] * L[i] + R[i] * R[i]) / 2;
+      for (let i = at; i < Math.min(n, at + block); ++i) {
+        const l = L[i] ?? 0, r = R[i] ?? 0;
+        if (Number.isFinite(l) && Number.isFinite(r)) e += (l * l + r * r) / 2;
+      }
       e /= Math.min(block, n - at);
       if (e > QUIET * QUIET) {
         sum += e;

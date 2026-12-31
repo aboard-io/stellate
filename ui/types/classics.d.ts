@@ -794,7 +794,7 @@ interface S88SextantFaceApi {
 }
 
 interface S88S85Api {
-  TRACKS: Array<{ name: string }>;
+  TRACKS: S85TrackInfo[];
   letter(i: number): string;
 }
 

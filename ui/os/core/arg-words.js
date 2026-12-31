@@ -94,7 +94,7 @@ const long = (/** @type {string} */ k) => k.length > 1 && !(k in ANY) || k === '
 /** the arguments of a command, the program's name to the script's @param {string} id @returns {Map<string, string>} */
 const wordsOf = id => {
   let m = words.get(id); if (m) return m;
-  const c = /** @type {any} */ (C.get(id)), at = id.split('.'), keys = Object.keys(c?.args || {}); m = new Map();
+  const c = C.get(id), at = id.split('.'), keys = Object.keys(c?.args || {}); m = new Map();
   if ((c?.value || c?.prompt) && !keys.includes('value')) keys.push('value');
   for (const k of keys) {
     let w; for (let i = at.length; i > 0 && !w; i--) w = OWN[at.slice(0, i).concat(k).join('.')];
@@ -110,34 +110,42 @@ C.keyOfWord = (id, word) => { for (const [k, w] of wordsOf(id)) if (w === word) 
 /** a script's arguments as the program takes them; a word it does not know is left as it is, with a mark, for the check to
  * refuse: the short name of the program's own is not one @type {S88CApi['argsIn']} */
 C.argsIn = (id, args) => {
-  /** @type {Record<string, any>} */ const out = {}, m = wordsOf(id);
+  /** @type {CommandArgs} */
+  const out = {};
+  const m = wordsOf(id);
   for (const w in args) out[C.keyOfWord(id, w) ?? (m.has(w) ? w + '=' : w)] = args[w];
   return out;
 };
 /** the program's arguments as a script says them @type {S88CApi['argsOut']} */
-C.argsOut = (id, args) => { /** @type {Record<string, any>} */ const out = {}; for (const k in args) out[C.wordOf(id, k)] = args[k]; return out; };
+C.argsOut = (id, args) => {
+  /** @type {CommandArgs} */
+  const out = {};
+  for (const k in args) out[C.wordOf(id, k)] = args[k];
+  return out;
+};
 
 // ======================================================================= what an argument may be, said to a person
-const M = window.S88, W = /** @type {any} */ (window);
 /** the names of the things an index counts, in order: a track, a pad, a section may be said by its name
- * @type {Record<string, (c: CommandCtx, a: CommandArgs) => any[]>} */
+ * @type {Record<string, (c: CommandCtx, a: CommandArgs) => (string | undefined)[]>} */
 const NAMES = {
   tracks: c => c.s.tracks.map(t => t.name), scenes: c => c.s.scenes.map(x => x.name), progs: c => c.s.progs.map(x => x.name),
-  sections: c => c.s.sections.map((/** @type {any} */ x) => x.name || (c.s.scenes.find(y => y.id === x.scene) || {}).name),
+  sections: c => c.s.sections.map(x => ('name' in x && typeof x.name === 'string' && x.name) || c.s.scenes.find(y => y.id === x.scene)?.name),
   buses: c => (c.s.buses || []).map(x => x.name), patterns: (c, a) => (c.s.tracks[a.t ?? c.t]?.patterns || []).map(x => x.name),
   pads: (c, a) => (c.s.tracks[a.t ?? c.t]?.kit || []).map(x => x.name), operators: () => ['A', 'B', 'C', 'D'],
 };
-const same = (/** @type {any} */ a, /** @type {any} */ b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
-/** the first of a long list, and how many more @param {any[]} l @param {number} [n] */
+const same = (/** @type {unknown} */ a, /** @type {unknown} */ b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
+/** the first of a long list, and how many more @param {unknown[]} l @param {number} [n] */
 const some = (l, n = 8) => { const all = l.filter(x => x != null && x !== ''); return all.slice(0, n).join(', ') + (all.length > n ? ' and ' + (all.length - n) + ' more' : ''); };
-const KIND = /** @type {Record<string, string>} */ ({ int: 'a whole number', num: 'a number', str: 'text', bool: 'true or false', list: 'a list', obj: 'a map', null: 'none', any: 'anything', fn: 'a function' });
-const near = (/** @type {string} */ w, /** @type {any[]} */ l) => W.S88Spl?.nearby(w, l.filter(Boolean).map(String)) || '';
-const called = (/** @type {any} */ v, /** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { try { return typeof v === 'function' ? v(c, a) : v; } catch { return undefined; } };
+/** @type {Record<string, string>} */
+const KIND = { int: 'a whole number', num: 'a number', str: 'text', bool: 'true or false', list: 'a list', obj: 'a map', null: 'none', any: 'anything', fn: 'a function' };
+const near = (/** @type {string} */ w, /** @type {unknown[]} */ l) => window.S88Spl?.nearby(w, l.filter(Boolean).map(String)) || '';
+/** @param {unknown} v @param {CommandCtx} c @param {CommandArgs} a @returns {unknown} */
+const called = (v, c, a) => { try { return typeof v === 'function' ? v(c, a) : v; } catch { return undefined; } };
 
 /** a script's arguments made ready: its words the program's names, a thing said by name its place, a choice its value.
  * error: what is wrong and what would do, in words @type {S88CApi['given']} */
 C.given = (id, args) => {
-  const c = /** @type {CommandSpec} */ (C.get(id)), a = C.argsIn(id, args), decl = c.args || {};
+  const c = C.get(id), a = C.argsIn(id, args), decl = c?.args || {};
   /** @type {CommandCtx | undefined} */ let ctx;
   // (a track first: the names of its patterns and pads are its own)
   for (const k of Object.keys(a).sort((x, y) => +(y === 't') - +(x === 't'))) {
@@ -146,12 +154,14 @@ C.given = (id, args) => {
     const about = C.aboutArg(id, k), word = C.wordOf(id, k); ctx ||= C.ctx();
     const names = about && NAMES[about.of || '']?.(ctx, a), choices = !names && about && called(about.choices, ctx, a);
     if (names) {
-      const at = names.flatMap((/** @type {any} */ n, /** @type {number} */ i) => same(n, v) ? [i] : []);
+      const at = names.flatMap((n, i) => same(n, v) ? [i] : []);
       if (at.length > 1) return { args: a, error: `${id}: ${word}s ${at.join(' and ')} are both called ${v}. Use the number` };
       if (!at.length) { const hint = near(v, names); return { args: a, error: `${id}: there is no ${word} ${JSON.stringify(v)}. ` + (hint ? `Did you mean ${JSON.stringify(hint)}?` : names.some(Boolean) ? 'It is one of ' + some(names) : 'There are none yet') }; }
       a[k] = at[0];
     } else if (Array.isArray(choices)) {
-      const label = (/** @type {any} */ o) => o && typeof o === 'object' ? o.label : o, i = choices.findIndex(o => same(label(o), v));
+      /** @param {unknown} o @returns {unknown} */
+      const label = o => o && typeof o === 'object' && 'label' in o ? o.label : o;
+      const i = choices.findIndex(o => same(label(o), v));
       if (i < 0) { const hint = near(v, choices.map(label)); return { args: a, error: `${id}: ${word} is ${JSON.stringify(v)}. ` + (hint ? `Did you mean ${JSON.stringify(hint)}?` : 'It is one of ' + some(choices.map(label), 12)) }; }
       const o = choices[i]; a[k] = o && typeof o === 'object' && 'value' in o ? o.value : i;
     }
@@ -162,12 +172,12 @@ C.given = (id, args) => {
 C.sayArgs = (id, args) => C.checkArgs(id, args).map(text => {
   const takes = [...wordsOf(id).values()], list = takes.length ? '. It takes ' + takes.join(', ') : '';
   let m = /: takes no (.+)$/.exec(text);
-  if (m) {
+  if (m && m[1] !== undefined) {
     const own = m[1].endsWith('='), k = own ? m[1].slice(0, -1) : m[1], hint = own ? C.wordOf(id, k) : near(k, takes);
     return `${id} takes no ${k}` + (hint ? `. Did you mean ${hint}=?` : list || '. It takes nothing');
   }
-  if ((m = /: needs (\w+)$/.exec(text))) { const about = C.aboutArg(id, m[1]); return `${id} needs ${C.wordOf(id, m[1])}=` + (typeof about?.tip === 'string' ? ': ' + about.tip.charAt(0).toLowerCase() + about.tip.slice(1) : ''); }
-  if ((m = /: (\w+) is ([\s\S]*), not (\S+)$/.exec(text))) {
+  if ((m = /: needs (\w+)$/.exec(text)) && m[1] !== undefined) { const about = C.aboutArg(id, m[1]); return `${id} needs ${C.wordOf(id, m[1])}=` + (typeof about?.tip === 'string' ? ': ' + about.tip.charAt(0).toLowerCase() + about.tip.slice(1) : ''); }
+  if ((m = /: (\w+) is ([\s\S]*), not (\S+)$/.exec(text)) && m[1] !== undefined && m[2] !== undefined && m[3] !== undefined) {
     const v = m[2] === 'undefined' ? 'a function' : m[2].length > 60 ? m[2].slice(0, 57) + '...' : m[2];
     return `${id}: ${C.wordOf(id, m[1])} is ${v}, not ` + m[3].replace(/\?$/, '').split('|').map(t => KIND[t] || t).join(' or ');
   }
@@ -182,15 +192,15 @@ C.outOfReach = (id, a) => {
     if (typeof max === 'number' && v > max || typeof min === 'number' && v < min) {
       if (!about.of) return `${id}: ${word} is ${v}. It goes from ${min ?? 'anywhere'}` + (max == null ? ' up' : ' to ' + max);
       const names = NAMES[about.of]?.(ctx, a) || [], n = names.length || (typeof max === 'number' ? max + 1 : 0);
-      return `${id}: there is no ${word} ${v}. ` + (names.some(Boolean) ? `It is one of ` + some(names.map((/** @type {any} */ x, /** @type {number} */ i) => `${i} ${x || ''}`.trim())) : n > 0 ? `They go from ${min ?? 0} to ${max}` : 'There are none yet');
+      return `${id}: there is no ${word} ${v}. ` + (names.some(Boolean) ? `It is one of ` + some(names.map((x, i) => `${i} ${x || ''}`.trim())) : n > 0 ? `They go from ${min ?? 0} to ${max}` : 'There are none yet');
     }
   }
   return '';
 };
 /** a value past its control's range: the program would hold it at the end, and a script be told nothing @type {S88CApi['pastRange']} */
 C.pastRange = (id, a) => {
-  const c = /** @type {CommandSpec} */ (C.get(id));
-  if (c.value && !c.value.map && !c.value.choices && typeof a.value === 'number') {
+  const c = C.get(id);
+  if (c?.value && !c.value.map && !c.value.choices && typeof a.value === 'number') {
     let r; try { r = C.range(id, a); } catch { return ''; }
     if (r.min != null && a.value < r.min || r.max != null && a.value > r.max) return `${id}: value is ${a.value}. It goes from ${r.min} to ${r.max}`;
   }

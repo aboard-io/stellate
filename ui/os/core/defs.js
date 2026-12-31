@@ -18,9 +18,10 @@ for (const [k, v] of Object.entries(M.KINDS || {})) Object.defineProperty(D.OPTY
 // an OSC's waves as a picker shows them, and the number each is in the song (8..10 were version 1's tables)
 // (section 31: by family, M.WAVE_FAMILIES)
 D.WAVE_VALS = pref('OSC_WAVES', [0, 1, 2, 3, 4, 5, 6, 7, 11, 12]).slice();
-D.WAVES = D.WAVE_VALS.map(w => (M.WAVES || [])[w] || ['SINE', 'TRIANGLE', 'SAW', 'PULSE', 'TRI&SAW', 'PULSE&SAW', 'WHITE NOISE', 'METAL', '', '', '', 'PULSE&TRI', 'PULSE&TRI&SAW'][w]);
+const WAVE_FALLBACK = ['SINE', 'TRIANGLE', 'SAW', 'PULSE', 'TRI&SAW', 'PULSE&SAW', 'WHITE NOISE', 'METAL', '', '', '', 'PULSE&TRI', 'PULSE&TRI&SAW'];
+D.WAVES = D.WAVE_VALS.map(w => (M.WAVES || [])[w] || WAVE_FALLBACK[w] || '');
 D.waveIndex = v => Math.max(0, D.WAVE_VALS.indexOf(v | 0));
-D.waveName = w => (M.WAVES || [])[w] || D.WAVES[D.waveIndex(w)];
+D.waveName = w => (M.WAVES || [])[w] || D.WAVES[D.waveIndex(w)] || '';
 // what each wave is, in plain words (by the song's number)
 D.WAVE_TIP = { 0: 'A pure tone', 1: 'Soft and hollow, odd harmonics', 2: 'Bright, every harmonic', 3: 'Hollow, its width set by PW', 4: "The STELLATE 84's triangle and saw ANDed",
   5: "The STELLATE 84's pulse and saw ANDed", 6: 'White noise. TONE darkens it', 7: 'A short noise loop, metallic', 11: "The STELLATE 84's pulse and triangle ANDed",
@@ -96,16 +97,27 @@ const builtTunings = () => {
 // ...and the theory shelf's (ui/spl/theory: each a record with its place, its maker and its sources), after them: its tunings, and
 // its scales whose notes stand between the keys. The same steps are listed once, and found by either name
 const tuningPresets = () => {
-  const list = builtTunings().map(b => ({ ...b, also: /** @type {string[]} */ ([]) })), W = window.S88World, shelf = W && /** @type {any} */ (window).S88TheoryShelf?.list || [];
-  const PLACE = /** @type {Record<string, string>} */ ({ arab: 'MAQAM / DASTGAH', iran: 'MAQAM / DASTGAH', turkey: 'MAQAM / DASTGAH', java: 'GAMELAN', bali: 'GAMELAN', new: 'EDO / XEN', europe: 'HISTORICAL / JUST', greece: 'HISTORICAL / JUST' });
-  const group = (/** @type {any} */ x, /** @type {any} */ t) => Math.abs(t.scale.at(-1) - 1200) > 5 ? 'EDO / XEN' : PLACE[x.id.split('/')[1]] || 'AROUND THE WORLD';
-  const near = (/** @type {any} */ a, /** @type {any} */ b) => !!a && a.scale.length === b.scale.length && !a.map === !b.map && a.keyed === b.keyed && a.scale.every((/** @type {number} */ c, /** @type {number} */ i) => Math.abs(c - b.scale[i]) < 0.06);
+  /** @type {(TuningPreset & { also: string[] })[]} */
+  const list = builtTunings().map(b => ({ ...b, also: [] }));
+  const W = window.S88World, shelf = W && window.S88TheoryShelf?.list || [];
+  /** @type {Record<string, string>} */
+  const PLACE = { arab: 'MAQAM / DASTGAH', iran: 'MAQAM / DASTGAH', turkey: 'MAQAM / DASTGAH', java: 'GAMELAN', bali: 'GAMELAN', new: 'EDO / XEN', europe: 'HISTORICAL / JUST', greece: 'HISTORICAL / JUST' };
+  /** @param {Partial<WorldThing>} x @param {Tuning} t */
+  const group = (x, t) => Math.abs((t.scale.at(-1) ?? 0) - 1200) > 5 ? 'EDO / XEN' : PLACE[(x.id || '').split('/')[1] || ''] || 'AROUND THE WORLD';
+  /** @param {Tuning | null} a @param {Tuning} b */
+  const near = (a, b) => !!a && a.scale.length === b.scale.length && !a.map === !b.map && a.keyed === b.keyed && a.scale.every((c, i) => Math.abs(c - (b.scale[i] ?? 0)) < 0.06);
   for (const kind of ['tuning', 'scale']) for (const x of shelf) {
-    if (W.sort(x) !== kind || !x.steps) continue; const t = W.tuning(x); if (!t) { if (x.id === 'tuning/europe/equal') list[0].also.push('TWELVE EQUAL'); continue; }
-    const name = String(x.name).toUpperCase(), even = !t.keyed && t.scale.at(-1) === 1200 && t.scale.every((/** @type {number} */ c, /** @type {number} */ i) => Math.abs(c - 1200 * (i + 1) / t.scale.length) < 0.06), same = list.find(b => near(b.t, t));
+    if (!W || W.sort(x) !== kind || !x.steps) continue;
+    const t = W.tuning(x);
+    const xid = x.id || '';
+    if (!t) { if (xid === 'tuning/europe/equal' && list[0]) list[0].also.push('TWELVE EQUAL'); continue; }
+    const name = String(x.name || '').toUpperCase();
+    const even = !t.keyed && t.scale.at(-1) === 1200 && t.scale.every((c, i) => Math.abs(c - 1200 * (i + 1) / t.scale.length) < 0.06);
+    const same = list.find(b => near(b.t, t));
     if (same) { if (!list.some(b => b.name === name)) same.also.push(name); continue; }
-    if (even) { const n = t.scale.length, eq = n + ' EQUAL'; list.push({ name: eq, also: [name], group: 'EDO / XEN', tip: '', t: { name: eq, scale: equal(n, 1200), root: 60 }, id: x.id }); continue; }
-    const taken = list.some(b => b.name === name), place = x.id.split('/')[1].toUpperCase().replace(/-/g, ' '); list.push({ name: taken ? (name + ', ' + place).slice(0, 24) : name, also: taken ? [name] : [], group: group(x, t), tip: '', t: { ...t, name: taken ? (x.name + ', ' + place[0] + place.slice(1).toLowerCase()).slice(0, 24) : t.name }, id: x.id });
+    if (even) { const n = t.scale.length, eq = n + ' EQUAL'; list.push({ name: eq, also: [name], group: 'EDO / XEN', tip: '', t: { name: eq, scale: equal(n, 1200), root: 60 }, id: xid }); continue; }
+    const taken = list.some(b => b.name === name), place = (xid.split('/')[1] || '').toUpperCase().replace(/-/g, ' ');
+    list.push({ name: taken ? (name + ', ' + place).slice(0, 24) : name, also: taken ? [name] : [], group: group(x, t), tip: '', t: { ...t, name: taken ? (String(x.name || '') + ', ' + (place[0] || '') + place.slice(1).toLowerCase()).slice(0, 24) : t.name }, id: xid });
   }
   return list;
 };
@@ -124,8 +136,9 @@ Object.defineProperty(D, 'TUNINGS', {
 D.tuningNamed = name => { const r = window.S88TuningLine.read(String(name || '')); return r.error ? undefined : r.t; };
 // which built-in a tuning is, -1: an imported one, 0: none (equal). By its name; or by the notes, where the theory shelf
 // writes the name in its own way (its Shur is SHUR, but its Slendro is another measured gamelan)
-const sameNotes = (/** @type {any} */ a, /** @type {any} */ b) =>
-  ['scale', 'map', 'root', 'keyed'].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
+/** @param {Tuning | null} a @param {object} b */
+const sameNotes = (a, b) => !!a &&
+  (['scale', 'map', 'root', 'keyed']).every(k => JSON.stringify(Reflect.get(a, k)) === JSON.stringify(Reflect.get(b, k)));
 D.tuningIndex = t => { if (!t) return 0; const own = D.TUNINGS.findIndex((b, i) => i > 0 && b.name === t.name); return own > 0 ? own : D.TUNINGS.findIndex((b, i) => i > 0 &&
   [b.name, ...(b.also || [])].includes(String(t.name).toUpperCase()) && sameNotes(b.t, t)); };
 D.trackDac = (s, tr) => (tr && tr.dac && tr.dac !== 'SONG') ? tr.dac : ((s && s.machine) || {}).dac || 'CLEAN'; // the converter a track is heard through
@@ -136,9 +149,9 @@ D.VOICE_TYPES = ['BASS', 'TENOR', 'ALTO', 'SOPRANO', 'ROBOT', 'WHISPER', 'CHILD'
 D.FILTERS = pref('FILTERS', ['OFF', 'LOW 12', 'LOW 24', 'BAND', 'HIGH', 'NOTCH', 'ACID 24']);
 // the filter library (section 50; model.js's M.FILTER_LIB): each type's group, what its SHAPE does, its tip; the pickers' options
 /** @type {[string, string, number, string, string][]} */
-D.FILTER_LIB = M.FILTER_LIB && M.FILTER_LIB.length === D.FILTERS.length ? M.FILTER_LIB : D.FILTERS.map(n => /** @type {[string, string, number, string, string]} */ ([n, '', 1, '', n]));
+D.FILTER_LIB = M.FILTER_LIB && M.FILTER_LIB.length === D.FILTERS.length ? M.FILTER_LIB : D.FILTERS.map(n => [n, '', 1, '', n]);
 D.filterOpts = () => D.FILTER_LIB.map(([label, group, , , tip], i) => ({ label, group, tip, art: i ? D.filterArt(i) : undefined })); // (each with its curve: docs/HIG.md 9)
-D.filterShape = (/** @type {number | undefined} */ f) => (D.FILTER_LIB[(f || 0) | 0] || D.FILTER_LIB[0])[3]; // ('' none)
+D.filterShape = (/** @type {number | undefined} */ f) => (D.FILTER_LIB[(f || 0) | 0] || D.FILTER_LIB[0])?.[3] || ''; // ('' none)
 D.FX_TYPES = M.FX_TYPES;
 D.FX_PARAMS = {...M.FX_PARAMS};
 for (const t of D.FX_TYPES) if (!D.FX_PARAMS[t]) D.FX_PARAMS[t] = ['P1', 'P2', 'P3', 'P4'];
@@ -147,7 +160,7 @@ D.SYNCED_FX = [];
 // inserts: the engine's table is objects {name, params: [{id, label, min, max, def, list}], help, modes}
 D.INSERT_DEFS = M.INSERT_TYPES;
 D.INSERTS = D.INSERT_DEFS.map(t => t.name);
-D.insertDef = name => D.INSERT_DEFS.find(t => t.name === name) || D.INSERT_DEFS[0];
+D.insertDef = name => D.INSERT_DEFS.find(t => t.name === name) || D.INSERT_DEFS[0] || { name: 'OFF', params: [] };
 /** what an insert declares of itself: its settings, picture, presets (S88Effect.sheet). Null where it has no SPL file.
  * One whose sound is the engine's own has a file that says the rest (MC.NATIVE_FACES)
  * @param {{ type?: string, prog?: number } | null | undefined} x @param {Song} s @returns {EffectSheet | null} */
@@ -155,21 +168,27 @@ D.effectSheet = (x, s) => {
   if (!x || !x.type || x.type === 'OFF' || !window.S88Effect) return null;
   const own = x.type === 'USER' ? (s.micro || [])[x.prog ?? -1]
     : (window.S88Micro?.PORTED || {})[x.type] || (window.S88Micro?.NATIVE_FACES || {})[x.type];
-  return window.S88Effect.sheet(/** @type {any} */ (own));
+  return own ? window.S88Effect.sheet(own) : null;
 };
 /** an insert's settings as its card shows them: its type's, and a USER insert's knobs 5 to 16 past them where its design
  * has them (spec 72), each 0..100 with its name and initial value from the design @param {{ type?: string, prog?: number } | null | undefined} x @param {Song} s */
 D.insertParams = (x, s) => {
-  let ps = x ? (D.insertDef(String(x.type)).params || []) : [];
+  const ps = x ? (D.insertDef(String(x.type)).params || []) : [];
   if (!x || x.type !== 'USER') return ps;
-  const p = (/** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || []))[x.prog == null ? -1 : x.prog], kn = (p && p.knobs) || [];
-  if (!kn.length) return ps;
+  const p = (s.micro || [])[x.prog == null ? -1 : x.prog], kn = (p && p.knobs) || [];
+  if (!p || !kn.length) return ps;
   const list = D.effectSheet(x, s)?.params; // (its own words, tip and group, where its text declares them)
-  return Array.from({length: Math.max(ps.length, kn.length)}, (_, k) => ({
-    ...(ps[k] || { id: 'p' + (k + 1), min: 0, max: 100 }),
-    label: kn[k] || ps[k]?.label || 'P' + (k + 1), def: p.defaults?.[k] ?? ps[k]?.def ?? 50,
-    ...(list?.[k] && { help: list[k].tip || undefined, group: list[k].group })
-  }));
+  return Array.from({length: Math.max(ps.length, kn.length)}, (_, k) => {
+    const base = ps[k] || { id: 'p' + (k + 1), label: 'P' + (k + 1), min: 0, max: 100, def: 50 };
+    const info = list?.[k];
+    return {
+      ...base,
+      label: kn[k] || base.label || 'P' + (k + 1),
+      def: p.defaults?.[k] ?? base.def ?? 50,
+      ...(info?.tip ? { help: info.tip } : {}),
+      ...(info?.group ? { group: info.group } : {}),
+    };
+  });
 };
 D.INSERT_PARAMS = {}; for (const t of D.INSERT_DEFS) D.INSERT_PARAMS[t.name] = (t.params || []).map(q => q.label);
 D.RATE_SYNC = M.RATE_SYNC || ['4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32'];
@@ -196,7 +215,9 @@ D.envFn = e => {
 };
 // how a sound looks: a few cycles of the wave of the operator you hear, inside its envelope. A thumbnail of a patch.
 D.soundArt = (patch, cycles = 5) => {
-  const ops = M.layers(patch), op = ops.find((/** @type {any} */ o) => o && o.type && o.type !== 'OFF' && (o.level == null || o.level > 0)) || ops[0] || {};
+  /** @type {Partial<Operator>} */
+  const emptyOp = {};
+  const ops = M.layers(patch), op = ops.find(o => o && o.type && o.type !== 'OFF' && (o.level == null || o.level > 0)) || ops[0] || emptyOp;
   const t = op.type || 'OSC', TAU = 2 * Math.PI, sin = Math.sin;
   const env = t === 'PIANO' || t === 'GUITAR' || t === 'STRUCK' ? (/** @type {number} */ p) => Math.exp(-p * 3.4) * (p < 0.04 ? p / 0.04 : 1) : D.envFn(op.env || { a: 0, d: 200, s: 80, r: 200 });
   const noise = (/** @type {number} */ p) => { const x = sin((Math.floor(p * 97) + 1) * 12.9898) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
@@ -255,14 +276,21 @@ const Q = 28, STOCK = /** @type {Record<number, number[][]>} */ ({ 0: [[0, 0, -Q
 D.lfoPoints = L => {
   const shape = (L.shape || 0) | 0, stair = (/** @type {number[]} */ v) => v.flatMap((y, i) => [[Math.round(i * 1000 / v.length), y, 0], [Math.round((i + 1) * 1000 / v.length), y, 0]]);
   if (shape !== 11) return STOCK[shape]?.map(q => q.slice()) || (shape === 8 ? stair([-100, 33, -33, 100, 0, -66, 66, -20]) : null);
-  if (L.pts?.length) return L.pts.map(q => [q[0], q[1], q[2] || 0]);
+  if (L.pts?.length) return L.pts.map(q => [q[0] ?? 0, q[1] ?? 0, q[2] ?? 0]);
   // (steps: each one level, where there are few enough of them; else a line from one to the next)
-  const s = (L.steps || []).filter((y, i, l) => l.length <= 8 || i % (l.length / 16) === 0);
-  return s.length && s.length <= 8 ? stair(s) : Array.from({ length: 16 }, (_, i) => [Math.round((i + 0.5) * 1000 / 16), Math.round(s.length ? s[Math.floor(i * s.length / 16)] : M.lfoShapeAt(11, (i + 0.5) / 16, { steps: [] }) * 100), 0]);
+  const s = (L.steps || []).filter((_y, i, l) => l.length <= 8 || i % (l.length / 16) === 0);
+  return s.length && s.length <= 8 ? stair(s) : Array.from({ length: 16 }, (_, i) => [Math.round((i + 0.5) * 1000 / 16), Math.round(s.length ? (s[Math.floor(i * s.length / 16)] ?? 0) : M.lfoShapeAt(11, (i + 0.5) / 16, { steps: [] }) * 100), 0]);
 };
 
 // an LFO's shape, one cycle, as a wave picture's function
-D.lfoArt = (shape, L) => { let vs = /** @type {number[]} */ ([]); try { vs = M.lfoPicture ? M.lfoPicture(Object.assign(M.lfo ? M.lfo() : {}, L ? { steps: L.steps, pts: L.pts, skew: L.skew, glide: L.glide, table: L.table, pos: L.pos, posY: L.posY, posZ: L.posZ } : {}, { shape }), 1, 40) : []; } catch (e) { vs = []; } return (/** @type {number} */ p) => vs.length ? Math.max(-1, Math.min(1, vs[Math.min(vs.length - 1, Math.floor(p * vs.length))])) : 0; };
+D.lfoArt = (shape, L) => {
+  /** @type {number[]} */
+  let vs = [];
+  try {
+    vs = M.lfoPicture ? M.lfoPicture(Object.assign(M.lfo ? M.lfo() : {}, L, { shape }), 1, 40) : [];
+  } catch { vs = []; }
+  return (/** @type {number} */ p) => vs.length ? Math.max(-1, Math.min(1, vs[Math.min(vs.length - 1, Math.floor(p * vs.length))] ?? 0)) : 0;
+};
 
 // a wave's picture (a thumbnail: the shape, not the band-limited cycle the engine plays), by the song's number, at SHAPE
 // (0..1) and, for ADDITIVE, its partials
@@ -295,14 +323,27 @@ D.waveFn = (w, shape = 0, partials) => {
     case 19: return steps(4);
     case 20: return steps(8);
     case 21: return steps(16);
-    case 22: { const regs = ['008000000', '888000000', '838000000', '008888000', '888888888'], reg = regs[Math.round(sh * 4)], H = [0.5, 1.5, 1, 2, 3, 4, 5, 6, 8];
-      return p => { let y = 0, t = 0; for (let d = 0; d < 9; ++d) { const lv = +reg[d]; if (lv) { const a = 10 ** (-3 * (8 - lv) / 20); y += a * sin(TAU * H[d] * p); t += a; } } return y / Math.max(1, t * 0.6); }; }
-    case 23: { const F = [[730, 1090], [530, 1840], [270, 2290], [570, 840], [300, 870]][Math.round(sh * 4)];
-      return p => { let y = 0; for (let h = 1; h < 24; ++h) { const f = 130 * h, a = Math.exp(-(((f - F[0]) / 90) ** 2)) + 0.5 * Math.exp(-(((f - F[1]) / 130) ** 2)); y += a * Math.cos(TAU * h * p); } return y / 2; }; }
-    case 24: { const i = Math.round(sh * 5), f = /** @type {((p: number) => number)[]} */ ([p => u8(p) ^ u8(tri(p) / 2 + 0.5), p => u8(p) & ((u8(p) * 3) & 255), p => u8(p) ^ (u8(p) >> 1), p => (u8(sin(TAU * p) / 2 + 0.5) & 0xF0) | (u8(p) & 15), p => (u8(p) * (u8(p) >> 3)) & 255, p => u8(tri(p) / 2 + 0.5) ^ u8(sin(TAU * p) / 2 + 0.5)])[i]; return byte(f); }
-    case 25: { const i = Math.round(sh * 5), s8 = /** @param {number} p */ p => u8(sin(TAU * p) / 2 + 0.5), t8 = /** @param {number} p */ p => u8(tri(p) / 2 + 0.5),
-      f = /** @type {((p: number) => number)[]} */ ([p => (s8(p) + u8(p)) & 255, p => (s8(p) * 2) & 255, p => (t8(p) * 3) & 255, p => (s8(p) - u8(p)) & 255, p => (u8(p) + (u8(p) >> 1) + (s8(p) >> 2)) & 255, p => (s8(p) * 3 + t8(p)) & 255])[i]; return byte(f); }
-    case 26: { const g = [1, 1.5, 2.2, 3, 4.5, 6][Math.round(sh * 5)]; return p => fold(g * sin(TAU * p)); }
+    case 22: { const regs = ['008000000', '888000000', '838000000', '008888000', '888888888'], reg = regs[Math.round(sh * 4)] || '008000000', H = [0.5, 1.5, 1, 2, 3, 4, 5, 6, 8];
+      return p => { let y = 0, t = 0; for (let d = 0; d < 9; ++d) { const lv = +(reg[d] || 0); if (lv) { const a = 10 ** (-3 * (8 - lv) / 20); y += a * sin(TAU * (H[d] ?? 1) * p); t += a; } } return y / Math.max(1, t * 0.6); }; }
+    case 23: {
+      /** @type {[number, number][]} */
+      const forms = [[730, 1090], [530, 1840], [270, 2290], [570, 840], [300, 870]];
+      const F = forms[Math.round(sh * 4)] || [730, 1090];
+      return p => { let y = 0; for (let h = 1; h < 24; ++h) { const f = 130 * h, a = Math.exp(-(((f - F[0]) / 90) ** 2)) + 0.5 * Math.exp(-(((f - F[1]) / 130) ** 2)); y += a * Math.cos(TAU * h * p); } return y / 2; };
+    }
+    case 24: {
+      const i = Math.round(sh * 5);
+      /** @type {((p: number) => number)[]} */
+      const fns = [p => u8(p) ^ u8(tri(p) / 2 + 0.5), p => u8(p) & ((u8(p) * 3) & 255), p => u8(p) ^ (u8(p) >> 1), p => (u8(sin(TAU * p) / 2 + 0.5) & 0xF0) | (u8(p) & 15), p => (u8(p) * (u8(p) >> 3)) & 255, p => u8(tri(p) / 2 + 0.5) ^ u8(sin(TAU * p) / 2 + 0.5)];
+      return byte(fns[i] || (p => u8(p)));
+    }
+    case 25: {
+      const i = Math.round(sh * 5), s8 = /** @param {number} p */ p => u8(sin(TAU * p) / 2 + 0.5), t8 = /** @param {number} p */ p => u8(tri(p) / 2 + 0.5);
+      /** @type {((p: number) => number)[]} */
+      const fns = [p => (s8(p) + u8(p)) & 255, p => (s8(p) * 2) & 255, p => (t8(p) * 3) & 255, p => (s8(p) - u8(p)) & 255, p => (u8(p) + (u8(p) >> 1) + (s8(p) >> 2)) & 255, p => (s8(p) * 3 + t8(p)) & 255];
+      return byte(fns[i] || s8);
+    }
+    case 26: { const g = [1, 1.5, 2.2, 3, 4.5, 6][Math.round(sh * 5)] ?? 1; return p => fold(g * sin(TAU * p)); }
     case 27: { const d = 0.05 + 0.95 * sh * sh; return p => { let y = 0; for (const o of [-0.11, -0.063, -0.02, 0, 0.02, 0.062, 0.107]) { const q = (p * (1 + o * d * 6) + o * 3) % 1; y += 1 - 2 * q; } return y / 3.5; }; }
     case 28: { const a = partials || [100], t = Math.max(100, a.reduce((x, y) => x + y, 0)); return p => a.reduce((y, v, h) => y + v * sin(TAU * (h + 1) * p), 0) / t; }
     case 29: case 33: return p => rnd(p, 60) * 0.5 + rnd(p, 15) * 0.5;
@@ -384,12 +425,24 @@ D.mangleDef = type => D.MANGLE_DEFS.find(d => d.type === type);
 D.mangleParams = (s, m) => {
   const d = D.mangleDef(m.type); if (!d) return [];
   if (m.type !== 'USER') return d.p;
-  const p = (/** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || []))[m.prog == null ? -1 : m.prog], kn = (p && p.knobs) || [];
-  return d.p.map((q, j) => { const r = /** @type {MangleParam} */ (q.slice()); r[1] = String(kn[j] || q[1]).slice(0, 10); return r; });
+  const p = (s.micro || [])[m.prog == null ? -1 : m.prog], kn = (p && p.knobs) || [];
+  return d.p.map((q, j) => {
+    const lb = String(kn[j] || q[1]).slice(0, 10);
+    return q[2] === 'n' ? [q[0], lb, 'n', q[3], q[4], q[5]] : q[2] === 'o' ? [q[0], lb, 'o', q[3], q[4], q[5]] : [q[0], lb, 't', q[3], q[4], q[5]];
+  });
 };
 D.manglesFor = mode => D.MANGLE_DEFS.filter(d => d.type !== 'USER' && d.modes.includes(mode)); // (USER: one of your designs, put on from DESIGN)
 D.optsOf = a => a === 'DIVS' ? D.DIVS : a === 'CHORDS' ? (M.CHORDS || ['NOTE', 'TRIAD', 'SEVENTH']) : a;
-D.newMangle = (type, drums) => { if (M.mangle) { const m = M.mangle(type, null, drums); if (m) return m; } const d = /** @type {MangleUiDef} */ (D.mangleDef(type)), /** @type {Record<string, number | string>} */ p = {}; for (const [k, , , , , def] of d.p) p[k] = def; if (drums && d.textDrums) p[d.p[0][0]] = d.textDrums; return { type, on: 1, p }; };
+D.newMangle = (type, drums) => {
+  if (M.mangle) { const m = M.mangle(type, null, drums); if (m) return m; }
+  const d = D.mangleDef(type);
+  /** @type {Record<string, number | string>} */
+  const p = {};
+  if (!d) return { type, on: 1, p };
+  for (const [k, , , , , def] of d.p) p[k] = def;
+  if (drums && d.textDrums && d.p[0]) p[d.p[0][0]] = d.textDrums;
+  return { type, on: 1, p };
+};
 
 // ======================================================================= the sample library, by instrument
 // A SAMPLE operator names its instrument (op.sample is the group's name; old songs keep a number).
@@ -400,26 +453,28 @@ let groupsCache = [];
 D.sampleGroups = () => {
   const S = M.samples || [];
   if (groupsAt === S.length && groupsCache.length) return groupsCache;
+  /** @type {Map<string, SampleGroup>} */
   const by = new Map();
   S.forEach((s, i) => { if (!s) return; const k = s.user ? s.name : (s.group || s.name); let g = by.get(k);
     if (!g) { g = { group: k, cat: s.user ? 'USER' : (s.cat || 'FOUND'), zones: 0, lo: 127, hi: 0, first: i, best: i, user: !!s.user, idx: [] }; by.set(k, g); }
-    g.zones++; g.idx.push(i); if (s.lo != null) { g.lo = Math.min(g.lo, s.lo); g.hi = Math.max(g.hi, s.hi); } else { g.lo = Math.min(g.lo, s.root || 60); g.hi = Math.max(g.hi, s.root || 60); }
-    if (Math.abs((S[i].root || 60) - 60) < Math.abs((S[g.best].root || 60) - 60) && (S[i].rr || 1) === 1) g.best = i; });
+    g.zones++; g.idx.push(i); if (s.lo != null && s.hi != null) { g.lo = Math.min(g.lo, s.lo); g.hi = Math.max(g.hi, s.hi); } else { g.lo = Math.min(g.lo, s.root || 60); g.hi = Math.max(g.hi, s.root || 60); }
+    const best = S[g.best];
+    if (Math.abs((s.root || 60) - 60) < Math.abs(((best?.root) || 60) - 60) && (s.rr || 1) === 1) g.best = i; });
   groupsCache = [...by.values()]; groupsAt = S.length; return groupsCache;
 };
 D.sampleCats = () => { const have = new Set(D.sampleGroups().map(g => g.cat)); return CAT_ORDER.filter(c => have.has(c)).concat([...have].filter(c => !CAT_ORDER.includes(c) && c !== 'USER').sort(), ['USER']); };
 D.groupOf = op => { const gs = D.sampleGroups(); if (op == null) return null; const v = typeof op === 'object' ? op.sample : op;
   if (typeof v === 'string') return gs.find(g => g.group === v) || gs.find(g => (M.samples[g.first] || {}).name === v) || null;
-  const i = /** @type {number} */ (v) | 0; // (none: 0)
+  const i = typeof v === 'number' ? v | 0 : 0; // (none: 0)
   const s = M.samples[i]; if (!s) return null; return gs.find(g => g.idx.includes(i)) || null; };
-D.sampleLabel = op => { const g = D.groupOf(op); return g ? g.group : (typeof (op && op.sample) === 'string' && /** @type {{ sample: string }} */ (op).sample ? /** @type {{ sample: string }} */ (op).sample : 'NONE'); }; // (none chosen is "": NONE, never a blank)
+D.sampleLabel = op => { const g = D.groupOf(op); return g ? g.group : (op && typeof op.sample === 'string' && op.sample ? op.sample : 'NONE'); }; // (none chosen is "": NONE, never a blank)
 D.sampleValue = g => g.user ? g.first : g.group; // what a SAMPLE operator stores: the group's name (a user sample: its index)
 D.keyRange = g => g.lo <= 0 && g.hi >= 127 ? 'EVERY KEY' : g.zones > 1 || g.lo !== g.hi ? M.noteName(g.lo) + '–' + M.noteName(g.hi) : M.noteName(g.lo);
 
 // ======================================================================= op / patch helpers
 D.opDefaults = { table: 'SAW', morph: null, damp: 50, snap: 50, choir: 1, harmony: 0, voiceType: 1, cons: 100, breath: 10 };
 D.newMorph = () => ({ on: 0, from: 0, stages: [{ to: 2, time: 400, sync: 0 }], loop: 0 });
-D.initOp = () => M.op ? M.op({}) : /** @type {Operator} */ (/** @type {unknown} */ ({ type: 'OFF', wave: 0, pos: 0, ratio: 3, fine: 0, fixed: 0, hz: 440, level: 100, fb: 0, unison: 1, detune: 12, pan: 0, pw: 50, bend: 0, sample: 0, rrMode: 1, slice: -1, start: 0, rev: 0, keytrack: 1, vel: 50, env: { a: 2, d: 400, s: 80, r: 300 } })); // (a model without M.op: the operator's first fields)
+D.initOp = () => M.op ? M.op({}) : { type: 'OFF', wave: 0, pos: 0, ratio: 3, fine: 0, fixed: 0, hz: 440, level: 100, fb: 0, unison: 1, detune: 12, pan: 0, pw: 50, bend: 0, sample: 0, rrMode: 1, slice: -1, start: 0, rev: 0, keytrack: 1, vel: 50, cons: 100, breath: 10, table: 'SAW', posY: 64, posZ: 64, morph: D.newMorph(), damp: 50, snap: 50, choir: 1, harmony: 0, voiceType: 1, sub: 0, dens: 50, pmod: 0, partials: [], env: { a: 2, d: 400, s: 80, r: 300 } }; // (a model without M.op: the operator's first fields)
 // the algorithm as a patch with MANGLE chains plays it (section 30): each lifted operator a carrier of its own, out of the
 // modulation (it neither modulates nor is modulated); and with the patch (pt), a VOICE always
 // heard, wherever it sits (the engine's algoOf, Model.cpp)
@@ -429,10 +484,10 @@ D.algoPlayed = (A, layers, pt) => {
   const lifted = layers.map(l => l.op);
   return Object.assign({}, A, { mods: A.mods.map((m, i) => lifted.includes(i) ? [] : (m || []).filter(j => !lifted.includes(j))), out: [0, 1, 2, 3].filter(i => lifted.includes(i) || A.out.includes(i)) });
 };
-D.initPatch = () => { const p = /** @type {OperatorPatch} */ (M.patch({})); p.ops[0].type = 'OSC'; p.ops[0].wave = 2; if (p.algo === 7 && !(M.ALGOS && M.ALGOS.length >= 12)) p.algo = 11; return p; };
+D.initPatch = () => { const p = M.patch({}); const op0 = p.ops?.[0]; if (op0) { op0.type = 'OSC'; op0.wave = 2; } if (p.algo === 7 && !(M.ALGOS && M.ALGOS.length >= 12)) p.algo = 11; return p; };
 
 // ======================================================================= wave cube frames: 256 int8, stored as base64
-D.frameToB64 = f => { const u = new Uint8Array(256); for (let i = 0; i < 256; ++i) u[i] = (Math.max(-127, Math.min(127, Math.round(f[i] * 127))) + 256) & 255; let s = ''; for (const b of u) s += String.fromCharCode(b); return btoa(s); };
+D.frameToB64 = f => { const u = new Uint8Array(256); for (let i = 0; i < 256; ++i) u[i] = (Math.max(-127, Math.min(127, Math.round((f[i] ?? 0) * 127))) + 256) & 255; let s = ''; for (const b of u) s += String.fromCharCode(b); return btoa(s); };
 D.b64ToFrame = b => { const out = new Float32Array(256); try { const s = atob(b); for (let i = 0; i < 256 && i < s.length; ++i) { let v = s.charCodeAt(i); if (v > 127) v -= 256; out[i] = v / 127; } } catch (e) { /* empty */ } return out; };
 D.romTables = () => {
   const sets = (M.TABLE_ROM && M.TABLE_ROM.length > 3 ? M.TABLE_ROM : null) || D._rom; // (model.js loads the ROM into M.TABLE_ROM)
@@ -445,7 +500,7 @@ D.romTables = () => {
 // Keep bank order for commands that use an index. Listing cubes must not decode their waves.
 M.songCube = name => D.tableSets(M.song).find(s => s.name === name);
 D.tableSets = song => [
-  ...D.romTables().map(s => ({ name: s.name, cat: s.cat, dims: s.dims, rom: true, get frames() { return s.frames; } })),
+  ...D.romTables().map(s => ({ name: s.name, ...(s.cat !== undefined ? { cat: s.cat } : {}), ...(s.dims !== undefined ? { dims: s.dims } : {}), rom: true, get frames() { return s.frames; } })),
   ...(song.tables || []).map(s => {
     /** @type {Float32Array[] | undefined} */
     let frames;

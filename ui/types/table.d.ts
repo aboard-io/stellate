@@ -1745,18 +1745,33 @@ interface TapeSolvedPath {
   rubs?: Array<{ at: number; on: number }>;
 }
 
+interface TapeBody {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  r: number;
+  off: number;
+  z: number;
+  lo: number;
+  hi: number;
+}
+
 interface S88TapePathApi {
   readonly LOGS: readonly string[];
   readonly MID: number;
   free(x: TapeHeadItem | TapeThingItem): boolean;
   hangs(x: { kind: string }): boolean;
-  wraps?(x: TapeThingItem): boolean;
+  wraps(x: TapeHeadItem | TapeThingItem): boolean;
   pull?(things: TapeThingItem[]): number;
   height(x: TapeHeadItem | TapeThingItem): number;
   radius(x: TapeThingItem): number;
+  body(p: TapeSolvedPath, t: TapeHeadItem | TapeThingItem, s: number): TapeBody;
+  round(t: TapeHeadItem | TapeThingItem): TapeBody;
+  between(a: TapeBody, b: TapeBody): number;
   solve(tape: TapeTableState): TapeSolvedPath;
   point(p: TapeSolvedPath, s: number): { x: number; y: number; z: number; ux?: number; uy?: number; climb?: number };
-  nearest(p: TapeSolvedPath, x: number, y: number): { s: number; d: number };
+  nearest(p: TapeSolvedPath, x: number, y: number, z?: number, range?: number): { s: number; d: number };
 }
 
 interface S88TapeTimeApi {
@@ -1765,14 +1780,55 @@ interface S88TapeTimeApi {
   say(steps: number): string;
   near(part: number, grid: number): number;
   gap(a: number, b: number, n: number): number;
-  item(t: TapeTableState, id: string): TapeHeadItem | TapeThingItem;
-  stops(t: TapeTableState, ids: string[]): string[];
+  item(t: TapeTableState, id: string): TapeHeadItem | TapeThingItem | undefined;
+  placed(x: TapeHeadItem | TapeThingItem | null | undefined): boolean;
+  ids(t: TapeTableState): string[];
+  stops(t: TapeTableState, ids?: string[]): string[];
+  free(t: TapeTableState, id: string, s: number, path?: TapeSolvedPath): boolean;
+  keep(t: TapeTableState, steps: number, path?: TapeSolvedPath): { table: TapeTableState; off: string[] };
+  one(s: number): number;
 }
 
+interface TapeHeadSet {
+  worn: number;
+  dirt: number;
+  cakes: number;
+  tilt: number;
+  magnet: number;
+  loose: number;
+  crack: number;
+  left: number;
+  right: number;
+  hum: number;
+  mains: number;
+  cross: number;
+  bias: number;
+  dc: number;
+  unsteady: number;
+  drive: number;
+}
+
+interface TapeHeadNow {
+  light?: TableRgb;
+  lamp?: number;
+  caked?: readonly number[];
+  off?: number;
+  valve?: number;
+  secs?: number;
+  floor?: number;
+}
+
+type TapeHeadSolidRow = [string, Float32Array, number, TableRgb, number];
+type TapeHeadSpot = [number, number, number, number, number, number, number, number];
+
 interface S88TapeHeadsApi {
-  GOOD: Record<string, number>;
+  GOOD: Readonly<Record<string, number>>;
+  RANGES: Readonly<Record<keyof TapeHeadSet, readonly [number, number]>>;
   PRESETS: Record<string, Record<string, Record<string, number>>>;
   shapes(): Record<string, RoomMeshData>;
+  solids(head: { kind: string; set?: Partial<TapeHeadSet> | Record<string, number> | null }, now: TapeHeadNow | null | undefined, frame: Float32Array): TapeHeadSolidRow[];
+  shine(head: { kind: string; set?: Partial<TapeHeadSet> | Record<string, number> | null }, now: TapeHeadNow | null | undefined, frame: Float32Array): TapeHeadSpot | null;
+  faults(set?: Partial<TapeHeadSet> | Record<string, number> | null, kind?: string): string[];
 }
 
 interface TapeRoomView {

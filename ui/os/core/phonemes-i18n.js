@@ -1,27 +1,31 @@
 // Deterministic multilingual singing G2P targeting Stellate's PhonemeStream.h inventory.
 // Languages: EN, LA, JA (Hiragana/Katakana/Romaji), ES, KO (Hangul Jamo), FR, DE, IT, PT, IPA.
 // Zero dependencies. Works in browser (window.S88PhonemesI18n) and Node (module.exports).
-(function (root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
 
 const LANGS = ['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'];
 const LANG_NAMES = ['ENGLISH', 'CHURCH LATIN', 'JAPANESE', 'SPANISH', 'KOREAN', 'FRENCH', 'GERMAN', 'ITALIAN', 'PORTUGUESE', 'IPA'];
 const VOWELS = new Set(['AA', 'AE', 'AH', 'AO', 'AW', 'AY', 'EH', 'ER', 'EY', 'IH', 'IY', 'OW', 'OY', 'UH', 'UW', 'E', 'O', 'AX']);
 
+/** @param {string} ph */
 const isVowelPh = ph => VOWELS.has(ph.replace(/[012]$/, ''));
+/** @param {string[]} arr @param {number} stressIdx @returns {string[]} */
 const addStress = (arr, stressIdx) => {
+  /** @type {number[]} */
   const syls = [];
-  for (let i = 0; i < arr.length; i++) if (isVowelPh(arr[i])) syls.push(i);
+  for (let i = 0; i < arr.length; i++) { const p = arr[i]; if (p && isVowelPh(p)) syls.push(i); }
   if (!syls.length) return arr.slice();
   const pick = Math.max(0, Math.min(syls.length - 1, stressIdx));
   const out = arr.slice();
   syls.forEach((pos, idx) => {
-    const base = out[pos].replace(/[012]$/, '');
+    const base = (out[pos] || '').replace(/[012]$/, '');
     out[pos] = base === 'AX' ? 'AX' : base + (idx === pick ? '1' : '0');
   });
   return out;
 };
 
+/** @param {unknown} s */
 const stripAccents = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 // ---- Japanese: kana -> romaji -> moras -> phonemes
@@ -31,20 +35,25 @@ const KANA_MAP = [
   'na', 'ni', 'nu', 'ne', 'no', 'ha', 'ba', 'pa', 'hi', 'bi', 'pi', 'fu', 'bu', 'pu', 'he', 'be', 'pe', 'ho', 'bo', 'po',
   'ma', 'mi', 'mu', 'me', 'mo', 'ya', 'ya', 'yu', 'yu', 'yo', 'yo', 'ra', 'ri', 'ru', 're', 'ro', 'wa', 'wa', 'i', 'e', 'wo', 'n', 'vu',
 ];
+/** @type {Record<number, [string, boolean]>} */
 const SMALL_KANA = { 0x3083: ['a', true], 0x3085: ['u', true], 0x3087: ['o', true], 0x3041: ['a', false], 0x3043: ['i', false], 0x3045: ['u', false], 0x3047: ['e', false], 0x3049: ['o', false] };
+/** @type {Record<string, string>} */
 const MACRONS = { ā: 'aa', ī: 'ii', ū: 'uu', ē: 'ee', ō: 'oo', Ā: 'aa', Ī: 'ii', Ū: 'uu', Ē: 'ee', Ō: 'oo' };
 
+/** @param {unknown} input @returns {string} */
 function kanaToRomaji(input) {
   let out = '';
   for (const ch of String(input || '')) {
-    if (MACRONS[ch]) { out += MACRONS[ch]; continue; }
+    const mac = MACRONS[ch];
+    if (mac) { out += mac; continue; }
     let cp = ch.codePointAt(0);
+    if (cp === undefined) continue;
     if (cp >= 0x30A1 && cp <= 0x30F6) cp -= 0x60;
     const sk = SMALL_KANA[cp];
     if (sk) {
       const [v, yo] = sk;
       if (out && /[a-z]$/.test(out)) {
-        const last = out[out.length - 1];
+        const last = out[out.length - 1] || '';
         if (yo) {
           if (last === 'i') {
             out = out.slice(0, -1);
@@ -61,7 +70,7 @@ function kanaToRomaji(input) {
     if (cp === 0x30FC) { if (out) out += out[out.length - 1]; continue; }
     if (cp === 0x3063) { out += 'Q'; continue; }
     if (cp >= 0x3041 && cp <= 0x3094) {
-      const k = KANA_MAP[cp - 0x3041];
+      const k = KANA_MAP[cp - 0x3041] || '';
       out += k === 'Q' ? 'Q' : k;
       continue;
     }
@@ -70,15 +79,17 @@ function kanaToRomaji(input) {
   let r = '';
   for (let i = 0; i < out.length; i++) {
     if (out[i] === 'Q') {
-      if (i + 1 < out.length) r += out[i + 1] === 'c' ? 't' : out[i + 1];
+      if (i + 1 < out.length) r += out[i + 1] === 'c' ? 't' : (out[i + 1] || '');
       continue;
     }
-    r += out[i];
+    r += out[i] || '';
   }
   return r;
 }
 
+/** @type {Record<string, string>} */
 const JA_VOWEL = { a: 'AA', i: 'IY', u: 'UW', e: 'E', o: 'O' };
+/** @type {[string, string[]][]} */
 const JA_ONSETS = [
   ['sh', ['SH']], ['ch', ['CH']], ['ts', ['T', 'S']], ['ky', ['K', 'Y']], ['gy', ['G', 'Y']], ['ny', ['N', 'Y']],
   ['hy', ['HH', 'Y']], ['by', ['B', 'Y']], ['py', ['P', 'Y']], ['my', ['M', 'Y']], ['ry', ['DX', 'Y']], ['jy', ['JH']],
@@ -87,47 +98,56 @@ const JA_ONSETS = [
   ['w', ['W']], ['v', ['V']], ['c', ['K']],
 ];
 
+/** @param {unknown} word @returns {{ text: string, ph: string[], gem: boolean }[]} */
 function jaMoras(word) {
   const s = kanaToRomaji(word);
+  /** @type {{ text: string, ph: string[], gem: boolean }[]} */
   const out = [];
   let i = 0;
   while (i < s.length) {
     const c = s[i];
-    if (c === "'" || c === '-' || c === ' ') { i++; continue; }
-    if (JA_VOWEL[c]) {
-      if (out.length && out[out.length - 1].ph.length && isVowelPh(out[out.length - 1].ph[out[out.length - 1].ph.length - 1]) && !out[out.length - 1].gem) {
-        const pv = out[out.length - 1].text.slice(-1);
+    if (!c || c === "'" || c === '-' || c === ' ') { i++; continue; }
+    const jv = JA_VOWEL[c];
+    if (jv) {
+      const prev = out[out.length - 1];
+      const prevLast = prev?.ph[prev.ph.length - 1];
+      if (prev && prevLast && isVowelPh(prevLast) && !prev.gem) {
+        const pv = prev.text.slice(-1);
         if (c === pv || (pv === 'o' && c === 'u') || (pv === 'e' && c === 'i')) {
-          out.push({ text: '-', ph: [out[out.length - 1].ph[out[out.length - 1].ph.length - 1]], gem: false });
+          out.push({ text: '-', ph: [prevLast], gem: false });
           i++;
           continue;
         }
       }
-      out.push({ text: c, ph: [JA_VOWEL[c] + '2'], gem: false });
+      out.push({ text: c, ph: [jv + '2'], gem: false });
       i++;
       continue;
     }
-    if (c === 'n' && (i + 1 >= s.length || (!JA_VOWEL[s[i + 1]] && s[i + 1] !== 'y') || s[i + 1] === "'")) {
-      const nx = s[i + 1] === "'" ? s[i + 2] : s[i + 1];
+    const nextCh = s[i + 1] || '';
+    if (c === 'n' && (i + 1 >= s.length || (!JA_VOWEL[nextCh] && nextCh !== 'y') || nextCh === "'")) {
+      const nx = nextCh === "'" ? (s[i + 2] || '') : nextCh;
       const ph = (nx === 'p' || nx === 'b' || nx === 'm') ? 'M' : (nx === 'k' || nx === 'g') ? 'NG' : 'N';
       out.push({ text: 'n', ph: [ph], gem: false });
-      i += s[i + 1] === "'" ? 2 : 1;
+      i += nextCh === "'" ? 2 : 1;
       continue;
     }
-    if (i + 1 < s.length && s[i + 1] === c && c !== 'n') {
-      if (out.length) { out[out.length - 1].gem = true; out[out.length - 1].text += c; }
+    if (i + 1 < s.length && nextCh === c && c !== 'n') {
+      const prev = out[out.length - 1];
+      if (prev) { prev.gem = true; prev.text += c; }
       i++;
       continue;
     }
     if (c === 't' && s.slice(i, i + 3) === 'tch') {
-      if (out.length) { out[out.length - 1].gem = true; out[out.length - 1].text += 't'; }
+      const prev = out[out.length - 1];
+      if (prev) { prev.gem = true; prev.text += 't'; }
       i++;
       continue;
     }
     let matched = false;
-    for (const [k, phs] of /** @type {[string, string[]][]} */ (JA_ONSETS)) {
-      if (s.startsWith(k, i) && i + k.length < s.length && JA_VOWEL[s[i + k.length]]) {
-        out.push({ text: s.slice(i, i + k.length + 1), ph: phs.concat(JA_VOWEL[s[i + k.length]] + '2'), gem: false });
+    for (const [k, phs] of JA_ONSETS) {
+      const vowCh = s[i + k.length] || '', vowPh = JA_VOWEL[vowCh];
+      if (s.startsWith(k, i) && i + k.length < s.length && vowPh) {
+        out.push({ text: s.slice(i, i + k.length + 1), ph: phs.concat(vowPh + '2'), gem: false });
         i += k.length + 1;
         matched = true;
         break;
@@ -136,9 +156,8 @@ function jaMoras(word) {
     if (!matched) i++;
   }
   for (let k = 0; k < out.length - 1; k++) {
-    if (out[k].gem && out[k + 1].ph.length && !isVowelPh(out[k + 1].ph[0])) {
-      out[k].ph.push(out[k + 1].ph[0]);
-    }
+    const cur = out[k], nxt = out[k + 1], firstPh = nxt?.ph[0];
+    if (cur && cur.gem && firstPh && !isVowelPh(firstPh)) cur.ph.push(firstPh);
   }
   return out;
 }
@@ -155,17 +174,20 @@ const KO_JONG = [
   ['P'], ['L'], ['M'], ['P'], ['P'], ['T'], ['T'], ['NG'], ['T'], ['T'], ['K'], ['T'], ['P'], ['T'],
 ];
 
+/** @param {string | number} ch */
 function decomposeHangul(ch) {
   const cp = typeof ch === 'number' ? ch : String(ch).codePointAt(0);
-  if (cp < 0xAC00 || cp > 0xD7A3) return null;
+  if (cp === undefined || cp < 0xAC00 || cp > 0xD7A3) return null;
   const s = cp - 0xAC00;
   const cho = Math.floor(s / 588);
   const jung = Math.floor((s % 588) / 28);
   const jong = s % 28;
-  return { cho, jung, jong, ph: KO_CHO[cho].concat(KO_JUNG[jung], KO_JONG[jong]) };
+  return { cho, jung, jong, ph: (KO_CHO[cho] || []).concat(KO_JUNG[jung] || [], KO_JONG[jong] || []) };
 }
 
+/** @param {unknown} word @returns {{ ph: string[], syls?: string[], src: string }} */
 function g2pKo(word) {
+  /** @type {{ text: string, ph: string[] }[]} */
   const syls = [];
   const raw = String(word || '');
   let hasHangul = false;
@@ -184,16 +206,21 @@ function g2pKo(word) {
 
 // ---- Spanish
 const ES_ACUTE = new Set(['á', 'é', 'í', 'ó', 'ú']);
+/** @type {Record<string, string>} */
+const ES_VOW = { a: 'AA', e: 'E', i: 'IY', y: 'IY', o: 'O', u: 'UW' };
+/** @param {unknown} word */
 function g2pEs(word) {
   const raw = String(word || '').toLowerCase();
   const base = stripAccents(raw);
+  /** @type {string[]} */
   const ph = [];
   let explicitStress = -1;
   let sylCount = 0;
+  /** @param {string} c */
   const isV = c => 'aeiouy'.includes(c);
   const chars = Array.from(raw);
   for (let i = 0; i < chars.length;) {
-    const c = chars[i];
+    const c = chars[i] || '';
     const b = stripAccents(c);
     const n = i + 1 < chars.length ? stripAccents(chars[i + 1]) : '';
     const n2 = i + 2 < chars.length ? stripAccents(chars[i + 2]) : '';
@@ -208,7 +235,7 @@ function g2pEs(word) {
     if (isV(b) && !(b === 'y' && (isV(n) || i === 0))) {
       if (ES_ACUTE.has(c)) explicitStress = sylCount;
       sylCount++;
-      ph.push({ a: 'AA', e: 'E', i: 'IY', y: 'IY', o: 'O', u: 'UW' }[b]);
+      ph.push(ES_VOW[b] || 'AA');
       i++;
       continue;
     }
@@ -230,14 +257,19 @@ function g2pEs(word) {
 }
 
 // ---- French
+/** @type {Record<string, string>} */
+const FR_VOW = { a: 'AA', e: 'AX', i: 'IY', y: 'IY', o: 'O', u: 'UW' };
+/** @param {unknown} word */
 function g2pFr(word) {
   const raw = String(word || '').toLowerCase();
   const base = stripAccents(raw);
+  /** @type {string[]} */
   const ph = [];
+  /** @param {string} c */
   const isV = c => 'aeiouyœæ'.includes(stripAccents(c));
   const chars = Array.from(raw);
   for (let i = 0; i < chars.length;) {
-    const c = chars[i];
+    const c = chars[i] || '';
     const b = stripAccents(c);
     const n = i + 1 < chars.length ? stripAccents(chars[i + 1]) : '';
     const n2 = i + 2 < chars.length ? stripAccents(chars[i + 2]) : '';
@@ -268,7 +300,7 @@ function g2pFr(word) {
     if (b === 'e' && end && ph.some(isVowelPh)) { i++; continue; } // silent final e
     if (end && 'stdpxz'.includes(b) && base.length > 1) { i++; continue; } // silent final consonant
     if (b === 'h') { i++; continue; }
-    if (isV(b)) { ph.push({ a: 'AA', e: 'AX', i: 'IY', y: 'IY', o: 'O', u: 'UW' }[b] || 'AX'); }
+    if (isV(b)) { ph.push(FR_VOW[b] || 'AX'); }
     else if (b === 'c') ph.push(n === 'e' || n === 'i' || n === 'y' ? 'S' : 'K');
     else if (b === 'g') ph.push(n === 'e' || n === 'i' || n === 'y' ? 'ZH' : 'G');
     else if (b === 'j') ph.push('ZH');
@@ -283,17 +315,20 @@ function g2pFr(word) {
 }
 
 // ---- German
+/** @param {unknown} word */
 function g2pDe(word) {
   const raw = String(word || '').toLowerCase().replace(/ß/g, 'ss');
+  /** @type {string[]} */
   const ph = [];
+  /** @param {string} c */
   const isV = c => 'aeiouäöüy'.includes(c);
   const chars = Array.from(raw);
   const startsUnstressed = /^(be|ge|er|ver|zer|ent|emp).{2,}/.test(raw);
   for (let i = 0; i < chars.length;) {
-    const c = chars[i];
-    const n = i + 1 < chars.length ? chars[i + 1] : '';
-    const n2 = i + 2 < chars.length ? chars[i + 2] : '';
-    const prev = i > 0 ? chars[i - 1] : '';
+    const c = chars[i] || '';
+    const n = i + 1 < chars.length ? (chars[i + 1] || '') : '';
+    const n2 = i + 2 < chars.length ? (chars[i + 2] || '') : '';
+    const prev = i > 0 ? (chars[i - 1] || '') : '';
     const end = i + 1 >= chars.length;
     if (c === 's' && n === 'c' && n2 === 'h') { ph.push('SH'); i += 3; continue; }
     if (c === 'c' && n === 'h') { ph.push(prev === 'a' || prev === 'o' || prev === 'u' ? 'HH' : 'SH'); i += 2; continue; }
@@ -337,16 +372,22 @@ function g2pDe(word) {
 }
 
 // ---- Italian
+/** @type {Record<string, string>} */
+const IT_VOW = { a: 'AA', e: 'E', i: 'IY', o: 'O', u: 'UW' };
+/** @param {unknown} word */
 function g2pIt(word) {
   const raw = String(word || '').toLowerCase();
+  /** @type {string[]} */
   const ph = [];
+  /** @param {string} c */
   const isV = c => 'aeiou'.includes(stripAccents(c));
+  /** @param {string} c */
   const soft = c => 'ei'.includes(stripAccents(c));
   let explicitStress = -1;
   let sylCount = 0;
   const chars = Array.from(raw);
   for (let i = 0; i < chars.length;) {
-    const c = chars[i];
+    const c = chars[i] || '';
     const b = stripAccents(c);
     const n = i + 1 < chars.length ? stripAccents(chars[i + 1]) : '';
     const n2 = i + 2 < chars.length ? stripAccents(chars[i + 2]) : '';
@@ -364,7 +405,7 @@ function g2pIt(word) {
     if (isV(b)) {
       if ('àèéìòóù'.includes(c)) explicitStress = sylCount;
       sylCount++;
-      ph.push(c === 'è' ? 'EH' : c === 'ò' ? 'AO' : { a: 'AA', e: 'E', i: 'IY', o: 'O', u: 'UW' }[b]);
+      ph.push(c === 'è' ? 'EH' : c === 'ò' ? 'AO' : (IT_VOW[b] || 'AA'));
     } else if (b === 'c') ph.push(soft(n) ? 'CH' : 'K');
     else if (b === 'g') ph.push(soft(n) ? 'JH' : 'G');
     else if (b === 'z') ph.push('T', 'S');
@@ -378,16 +419,19 @@ function g2pIt(word) {
 }
 
 // ---- Portuguese
+/** @param {unknown} word */
 function g2pPt(word) {
   const raw = String(word || '').toLowerCase();
   const base = stripAccents(raw);
+  /** @type {string[]} */
   const ph = [];
+  /** @param {string} c */
   const isV = c => 'aeiou'.includes(stripAccents(c));
   let explicitStress = -1;
   let sylCount = 0;
   const chars = Array.from(raw);
   for (let i = 0; i < chars.length;) {
-    const c = chars[i];
+    const c = chars[i] || '';
     const b = stripAccents(c);
     const n = i + 1 < chars.length ? stripAccents(chars[i + 1]) : '';
     const n2 = i + 2 < chars.length ? stripAccents(chars[i + 2]) : '';
@@ -410,7 +454,7 @@ function g2pPt(word) {
     if (isV(b) && (n === 'm' || n === 'n') && (end2 || !isV(n2))) {
       if ('áâéêíóôú'.includes(c)) explicitStress = sylCount;
       sylCount++;
-      ph.push({ a: 'AA', e: 'E', i: 'IY', o: 'O', u: 'UW' }[b], 'NG');
+      ph.push(IT_VOW[b] || 'AA', 'NG');
       i += 2;
       continue;
     }
@@ -419,7 +463,7 @@ function g2pPt(word) {
       sylCount++;
       if (end && !'áâéêíóôú'.includes(c) && sylCount > 1 && b === 'e') ph.push('IY');
       else if (end && !'áâéêíóôú'.includes(c) && sylCount > 1 && b === 'o') ph.push('UW');
-      else ph.push(c === 'é' ? 'EH' : c === 'ó' ? 'AO' : { a: 'AA', e: 'E', i: 'IY', o: 'O', u: 'UW' }[b]);
+      else ph.push(c === 'é' ? 'EH' : c === 'ó' ? 'AO' : (IT_VOW[b] || 'AA'));
     } else if (b === 'c') ph.push(n === 'e' || n === 'i' ? 'S' : 'K');
     else if (b === 'g') ph.push(n === 'e' || n === 'i' ? 'ZH' : 'G');
     else if (b === 'j') ph.push('ZH');
@@ -435,15 +479,18 @@ function g2pPt(word) {
   return { ph: addStress(ph, pick), src: 'P' };
 }
 
+/** @param {string} word @param {string} src */
 function g2pSimpleRomance(word, src) {
   const r = g2pEs(word);
   return { ph: r.ph, src };
 }
 
 // ---- Raw IPA parser -> Stellate phoneme inventory
+/** @type {[string, string][]} */
 const IPA_TWO = [
   ['tʃ', 'CH'], ['dʒ', 'JH'], ['aɪ', 'AY'], ['aʊ', 'AW'], ['ɔɪ', 'OY'], ['eɪ', 'EY'], ['oʊ', 'OW'],
 ];
+/** @type {Record<string, string>} */
 const IPA_ONE = {
   i: 'IY', ɪ: 'IH', y: 'IY', e: 'E', ɛ: 'EH', æ: 'AE', a: 'AA', ɑ: 'AA', ɒ: 'AO', ɐ: 'AH',
   ʌ: 'AH', ɔ: 'AO', o: 'O', ʊ: 'UH', u: 'UW', ə: 'AX', ɜ: 'ER', ɝ: 'ER', ɚ: 'ER', ø: 'ER', œ: 'ER',
@@ -452,18 +499,20 @@ const IPA_ONE = {
   ŋ: 'NG', ɲ: 'N Y', l: 'L', ɫ: 'L', ʎ: 'L Y', ɹ: 'R', r: 'R', ʁ: 'R', ɾ: 'DX', j: 'Y', w: 'W',
 };
 
+/** @param {unknown} input @returns {string[]} */
 function parseIpa(input) {
   const s = String(input || '').replace(/^[\s/\[]+|[\s/\]]+$/g, '').replace(/\u0361|\u035c|\./g, '');
+  /** @type {string[]} */
   const ph = [];
   let nextStress = 0;
   let stressIdx = -1;
   const chars = Array.from(s);
   for (let i = 0; i < chars.length;) {
-    const ch = chars[i];
+    const ch = chars[i] || '';
     if (ch === 'ˈ') { nextStress = 1; i++; continue; }
     if (ch === 'ˌ') { nextStress = 2; i++; continue; }
     if (ch === 'ː' || ch === ':' || /\s/.test(ch)) { i++; continue; }
-    const two = i + 1 < chars.length ? ch + chars[i + 1] : '';
+    const two = i + 1 < chars.length ? ch + (chars[i + 1] || '') : '';
     const m2 = IPA_TWO.find(([k]) => k === two);
     if (m2) {
       const p = m2[1];
@@ -486,23 +535,28 @@ function parseIpa(input) {
   // If no explicit primary stress was marked, promote the sole/first vowel to primary stress
   if (stressIdx < 0) {
     for (let i = 0; i < ph.length; i++) {
-      if (isVowelPh(ph[i])) { ph[i] = ph[i].replace(/[012]$/, '') + '1'; break; }
+      const p = ph[i];
+      if (p && isVowelPh(p)) { ph[i] = p.replace(/[012]$/, '') + '1'; break; }
     }
   }
   return ph;
 }
 
 // ---- Latin (matches Words.cpp church Latin behavior)
+/** @param {unknown} word */
 function g2pLa(word) {
   const w = stripAccents(String(word || '').toLowerCase());
+  /** @type {string[]} */
   const ph = [];
+  /** @param {string} c */
   const isV = c => 'aeiouy'.includes(c);
+  /** @param {number} i */
   const soft = i => {
     const c = w[i];
     return c === 'e' || c === 'i' || c === 'y' || (c === 'a' && w[i + 1] === 'e') || (c === 'o' && w[i + 1] === 'e');
   };
   for (let i = 0; i < w.length;) {
-    const c = w[i], n = w[i + 1] || '', n2 = w[i + 2] || '', prev = w[i - 1] || '';
+    const c = w[i] || '', n = w[i + 1] || '', n2 = w[i + 2] || '', prev = w[i - 1] || '';
     if ((c === 'a' || c === 'o') && n === 'e') { ph.push('E'); i += 2; continue; }
     if (c === 'a' && n === 'u') { ph.push('AW'); i += 2; continue; }
     if (c === 'i' && isV(n) && (i === 0 || isV(prev))) { ph.push('Y'); i++; continue; }
@@ -541,6 +595,7 @@ function g2pLa(word) {
   return { ph: addStress(ph, Math.max(0, syls - 2)), src: 'L' };
 }
 
+/** @param {unknown} text */
 function detectLang(text) {
   const s = String(text || '');
   if (/[\uac00-\ud7af\u1100-\u11ff]/.test(s)) return 'KO';
@@ -553,6 +608,7 @@ function detectLang(text) {
   return 'EN';
 }
 
+/** @param {unknown} word @param {unknown} [lang] */
 function g2p(word, lang) {
   const code = LANGS.includes(String(lang || '').toUpperCase()) ? String(lang).toUpperCase() : 'EN';
   if (code === 'JA') {
@@ -574,9 +630,11 @@ function g2p(word, lang) {
 /**
  * Splits typed lyrics into note syllables ({ w, ph, src, word }).
  * Handles /ARPAbet/, IPA, Japanese moras, Korean Hangul syllables, and hyphenated Latin/Romance/Germanic text.
+ * @param {unknown} text @param {unknown} [lang]
  */
 function splitLyric(text, lang) {
   const code = LANGS.includes(String(lang || '').toUpperCase()) ? String(lang).toUpperCase() : 'EN';
+  /** @type {{ w: string, ph: string, src: string, word: string }[]} */
   const out = [];
   const rawTokens = String(text || '').match(/\/[^/]*\/?|[^\s/]+/g) || [];
   for (const m of rawTokens) {
@@ -640,6 +698,6 @@ const api = {
   stripAccents,
 };
 
-root.S88PhonemesI18n = api;
+Reflect.set(root, 'S88PhonemesI18n', api);
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

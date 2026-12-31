@@ -15,24 +15,35 @@ const units = call('net.units').map(u => [u.name, u.tip, u.life, u.heard ? 1 : 0
 const text = `// Made by tools/net_units.mjs from the engine's net.units and net.library: change a unit in src/stellate88 and run it again.
 (function () {
 'use strict';
-const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
-/** every input there is: [name, unit, lo, hi, def, audio, log, tip] */
+const root = typeof window !== 'undefined' ? window : globalThis;
+/** every input there is: [name, unit, lo, hi, def, audio, log, tip] @type {[string, string, number, number, number, number, number, string][]} */
 const IN = [
 ${ins.map(x => '  ' + x).join(',\n')}
 ];
-/** every output: [name, tip] */
+/** every output: [name, tip] @type {[string, string][]} */
 const OUT = [${outs.join(', ')}];
-/** [name, tip, life, heard, slots, its inputs, its outputs, its ports: [name, domain, role, tip]] */
+/** [name, tip, life, heard, slots, its inputs, its outputs, its ports: [name, domain, role, tip]] @type {[string, string, string, number, number, number[], number[], [string, string, string, string][]][]} */
 const LIST = [
 ${units.map(x => '  ' + JSON.stringify(x)).join(',\n')}
 ];
-/** the shipped patches */
+/** the shipped patches @type {NetLibraryPatch[]} */
 const LIBRARY = [
 ${call('net.library').map(x => '  ' + JSON.stringify(x)).join(',\n')}
 ];
-const input = (/** @type {number} */ i) => { const [name, unit, lo, hi, def, audio, log, tip] = /** @type {any[]} */ (IN[i]); return { name, unit, lo, hi, def, audio: !!audio, log: !!log, tip }; };
-const by = new Map(LIST.map(q => { const [name, tip, life, heard, slots, i, o, p] = /** @type {any[]} */ (q);
-  return [name, { name, tip, life, heard: !!heard, slots, in: i.map(input), out: o.map((/** @type {number} */ k) => ({ name: OUT[k][0], tip: OUT[k][1] })), port: p.map((/** @type {any[]} */ x) => ({ name: x[0], domain: x[1], role: x[2], tip: x[3] })) }]; }));
+/** @param {number} i @returns {NetUnitInput} */
+const input = i => {
+  const row = IN[i];
+  if (!row) throw new Error('bad net input ' + i);
+  const [name, unit, lo, hi, def, audio, log, tip] = row;
+  return { name, unit, lo, hi, def, audio: !!audio, log: !!log, tip };
+};
+/** @param {number} k */
+const output = k => { const row = OUT[k]; return { name: row ? row[0] : '', tip: row ? row[1] : '' }; };
+/** @type {Map<string, NetUnit>} */
+const by = new Map(LIST.map(([name, tip, life, heard, slots, i, o, p]) => [
+  name,
+  { name, tip, life, heard: !!heard, slots, in: i.map(input), out: o.map(output), port: p.map(([pn, domain, role, ptip]) => ({ name: pn, domain, role, tip: ptip })) },
+]));
 root.S88NetUnits = { get: (/** @type {string} */ name) => by.get(name) || null, all: () => [...by.values()], library: LIBRARY };
 })();
 `;

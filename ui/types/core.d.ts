@@ -432,7 +432,7 @@ interface SfzInputFile { name: string; size: number; webkitRelativePath?: string
 /** decoded or probed metadata for an SFZ audio asset */
 interface InstAssetMeta { rate?: number; frames?: number; count?: number; root?: number; peak?: number | null; loop: number[] | null; data?: Float32Array; channels?: Float32Array[] | null }
 /** cached audio asset shared across regions */
-interface InstAsset { wav?: Uint8Array; meta?: InstAssetMeta | null; peak?: number | null; path?: string; bad?: boolean; name?: string; size?: number; bytes?: Uint8Array; read?(): Promise<Uint8Array> }
+interface InstAsset { wav?: Uint8Array | undefined; meta?: InstAssetMeta | null | undefined; peak?: number | null | undefined; path?: string | undefined; bad?: boolean | undefined; name?: string | undefined; size?: number | undefined; bytes?: Uint8Array | undefined; read?(): Promise<Uint8Array> }
 /** an SFZ region before sample index resolution */
 interface SfzRawRegion { sample?: string; [field: string]: string | number | undefined }
 /** one resolved SFZ region paired with its source file */
@@ -964,7 +964,11 @@ declare var S88World: S88WorldApi;
 /** ui/os/core/ending.js: window.S88Ending, how long what was made in a lesson is heard before the next step */
 interface EndingAt { pos?: number | null; loop?: number; bar?: number; bpm?: number; read?: number; heard?: boolean }
 interface EndingWait { left: number; all: number; part: number; go: boolean; spent: number; held: boolean; now: number; key: string }
-declare var S88Ending: { long(o: EndingAt): number; next(w: EndingWait | null, o: EndingAt & { now: number; playing?: boolean; held?: boolean; edits?: any }): EndingWait; read(s: string): number };
+declare var S88Ending: { long(o: EndingAt): number; next(w: EndingWait | null, o: EndingAt & { now: number; playing?: boolean; held?: boolean; edits?: string | number | undefined }): EndingWait; read(s: string): number };
+/** ui/os/core/lab-takes.js: window.S88LabTakes, takes shared between labs in this window */
+interface S88LabTake { name: string; data: Float32Array; loop: boolean }
+interface S88LabTakesApi { list: S88LabTake[]; keep(title: string, data: Float32Array, loop?: boolean): S88LabTake; named(name: string): S88LabTake | null }
+declare var S88LabTakes: S88LabTakesApi;
 /** any scale, by name or by its notes (ui/os/music/scales.js) */
 interface S88ScaleRead { steps: number[]; name: string; period?: number; key?: number; id?: string; error?: undefined; word?: undefined }
 interface S88KnownScale { name: string; group: string; steps: number[]; id?: string }
@@ -1021,18 +1025,18 @@ interface RackCube { corners: Record<string, number>[]; cords?: MicroWire[][]; a
 interface RackMove { slot: number; node: string; param: string; lo: number; hi: number; curve?: number | boolean }
 interface MicroGraph { controls?: Record<number, FaceControl>; name?: string; knobs?: string[]; defaults?: number[]; /** (a picture design) its palette, 0..8 */ pal?: number; black?: boolean; /** (THE RACKS, 49.12) the colourways its SPL declared, and the one worn */ looks?: Record<string, string>[]; look?: string; nodes: MicroNode[]; wires: MicroWire[]; matrix?: RackMatrix; case?: RackCase; cube?: RackCube; /** its instrument's own knobs, RACK 1 to 12 */ moves?: RackMove[] }
 /** a program as the engine reads it (src/stellate88/MicroProg.h), and what DESIGN keeps with it */
-interface MicroProg { mc: number; /** what a `drawing` of its SPL holds, a table each */ tables?: { frames: number; data: number[] }[]; automation?: number | 'step'; name: string; about?: string; knobs?: string[]; lines: number[]; init: number[]; code: (string | number)[][]; graph?: MicroGraph; cost?: number; error?: string; tool?: string; /** the SPL block it was written as, comments too (kept until it is edited) */ spl?: string;
-  natives?: string[]; /** (spec 69) the delay it declares: ms, or lo..hi ms along knob k (0: P1) */ late?: number | { k?: number, lo?: number, hi?: number, samples?: number }; /** (49.6) its spectra's sizes, its impulses [name, secs] */ frames?: number[]; irs?: [string, number][]; defaults?: number[]; ported?: string; /** (a voice design, 52) the print's gain, for LIVE */ gain?: number;
+interface MicroProg { mc: number; /** what a `drawing` of its SPL holds, a table each */ tables?: ({ frames: number; data: number[] } | number[])[]; automation?: number | 'step'; name: string; about?: string; knobs?: string[]; lines: number[]; init: number[]; code: (string | number)[][]; graph?: MicroGraph; cost?: number; error?: string; tool?: string; /** the SPL block it was written as, comments too (kept until it is edited) */ spl?: string;
+  natives?: string[]; /** (spec 69) the delay it declares: ms, or lo..hi ms along knob k (0: P1) */ late?: number | { k?: number, lo?: number, hi?: number, samples?: number }; /** (49.6) its spectra's sizes, its impulses [name, secs] */ frames?: number[]; irs?: [string, number][]; defaults?: number[]; ported?: string; /** (a voice design, 52) the print's gain, for LIVE */ gain?: number; wide?: number;
   /** (43.20) a picture design's program: its kind (GEN, FX, WIPE), palette and steps */
   pix?: number; kind?: string; pal?: number; black?: boolean; px?: number[][];
   /** (49) a mangle design's program: its steps (its kind REW or GEN) */
   nm?: number[][];
   /** (49, VOICE DESIGN) a voice design's DSP-88 program, run over a cycle to print its wave (code stays empty) */
-  wave?: { mc: number; name: string; lines: number[]; init: number[]; code: (string | number)[][] };
+  wave?: { mc: number; name: string; lines: number[]; init: number[]; code: (string | number)[][]; wide?: number };
   /** live tap registers (src/stellate88/MicroProg.h): gain reduction and trigger hit variables */
   live?: { gainK?: number; gainB?: number; hitK?: number; hitB?: number } }
 /** a node type: its sockets, its params [name, default, min, max], its group, a line about it */
-interface MicroNodeType { group: string; ins: [string, 'a' | 'c' | 's' | 'v'][]; outs: [string, 'a' | 'c' | 's' | 'v'][]; params: [string, number, number, number][]; about: string }
+interface MicroNodeType { group: string; ins: [string, 'a' | 'c' | 's' | 'v' | 'j'][]; outs: [string, 'a' | 'c' | 's' | 'v' | 'j'][]; params: [string, number, number, number][]; about: string }
 /** (spec 74) a filter's sections: each a pole pair at w0, Q and a zero at wz (0: none), and a real pole when odd */
 interface MicroFilterDesign { secs: { w0: number; Q: number; wz: number }[]; real: number; gain: number }
 interface BandPreview {
@@ -1040,33 +1044,33 @@ interface BandPreview {
   lanes:{hz:number; left:Float32Array; right:Float32Array}[];
 }
 interface S88MicroApi {
-  patch(args:Record<string,unknown>,trace?:{list:string;index:number}):MicroGraph;
+  patch(args:object,trace?:{list:string;index:number}):MicroGraph;
   halfBand:readonly number[];
   knobRange(n:MicroNode):{k:number;lo:number;hi:number;exp:boolean};
   VERSION: number; CHUNK: number; NBUF: number; NK: number; NK1: number; NK3: number; nkOf(version: number): number; KIN: number; KP5: number; NKNOB: number; isInput(k: number): boolean; kName(k: number): string; linePrice(secs: number): number; blockAccess(ins: number[]): { rd: number[]; wr: number[] }; MAXLIVE: number; REGION_STEP: number; LINE_FREE: number; NBQ: number; NLINE: number; LINE_SECS: number; NTAB: number; TAB_POINTS: number; MAXCODE: number; CAPACITY: number;
-  OPS: (string | number)[][]; INPUTS: string[]; NODES: Record<string, MicroNodeType>; NNAT: number;
+  OPS: [string, string, string, string, number, number, number, number?, number?, number?][]; INPUTS: string[]; NODES: Record<string, MicroNodeType>; NNAT: number;
   NATIVES: [string, number][]; PORTED?: Record<string, MicroProg>; NATIVE_FACES?: Record<string, { name: string; knobs: string[]; defaults: number[]; about: string; spl: string }>; OWN?: Record<string, MicroProg>; OWN_KINDS?: Record<string, string>; NVEC: number; NLANE: number; nativeCost(name: string): number;
   verify(p: Partial<MicroProg>, capacity?: number): { ok: boolean; cost: number; error: string; latency?: number };
   /** (spec 69) a program's declared delay, read as the engine reads it, and counted in samples at a rate */
-  lateOf(p: Partial<MicroProg> | null | undefined): { k: number; lo: number; hi: number; bad: boolean }; lateSamples(p: Partial<MicroProg> | null | undefined, knobs: number[] | null, sr: number): number; LATE_MS: number;
+  lateOf(p: Partial<MicroProg> | null | undefined): { k: number; lo: number; hi: number; bad: boolean; samples: number }; lateSamples(p: Partial<MicroProg> | null | undefined, knobs: number[] | null, sr: number): number; LATE_MS: number;
   instructionRows(p: Partial<MicroProg>): { address: string; op: string; args: string[]; nested: boolean; sources: number[] }[];
   listing(p: Partial<MicroProg>): string[];
-  AUX_OUTS: number; auxPairs(g: any): any[]; auxWide(g: any): boolean;
-  compile(g: MicroGraph, name?: string, share?: boolean, voice?: boolean): { ok: boolean; error: string; prog: MicroProg | null; cost: number };
+  AUX_OUTS: number; auxPairs(g: MicroGraph): { n: number; L: { from: string; out: string | number; amt: number }[]; R: { from: string; out: string | number; amt: number }[] }[]; auxWide(g: MicroGraph): boolean;
+  compile(g: MicroGraph, name?: string, share?: boolean, voice?: boolean, looks?: { node: string; port?: string | number; in?: number }[]): { ok: boolean; error: string; prog: MicroProg | null; cost: number; places?: ({ after: number; op: number; reg: number; block: boolean } | null)[] };
   /** a program loaded at a rate, run as the engine's mc::Machine runs it (p: its four knobs, 0..100) */
-  machine(p: Partial<MicroProg>, sr: number, opt?: { bandMeter?: [number[],number[]]; bandPreview?: BandPreview; scale?: number; key?: number; voice?: number; gate?: number; vel?: number; side?: ArrayLike<number> | null; note?: number; running?: boolean; impulse?: (name: string) => ({ data: ArrayLike<number>; rate: number } | null | undefined) }): { ok: boolean; latency: number; run(inL: ArrayLike<number>, inR: ArrayLike<number>, p: number[], bpm?: number, pos16?: number, inc16?: number): { L: Float32Array; R: Float32Array }; /** (THE RACKS) the voice's key from here on: gate, velocity */ note(g: number, v: number): void; /** (49.4) the KEY for the next run, the track's note and whether the song plays */ setSide(s: ArrayLike<number> | null): void; setTrack(note: number, running: boolean): void };
+  machine(p: Partial<MicroProg>, sr: number, opt?: { bandMeter?: [number[],number[]]; bandPreview?: BandPreview; scale?: number; key?: number; voice?: number; gate?: number; vel?: number; side?: ArrayLike<number> | null; note?: number; running?: boolean; floor?: number; impulse?: (name: string) => ({ data: ArrayLike<number>; rate: number } | null | undefined) }): { ok: boolean; latency: number; run(inL: ArrayLike<number>, inR: ArrayLike<number>, p: number[], bpm?: number, pos16?: number, inc16?: number): { L: Float32Array; R: Float32Array }; /** (THE RACKS) the voice's key from here on: gate, velocity */ note(g: number, v: number): void; /** (49.4) the KEY for the next run, the track's note and whether the song plays */ setSide(s: ArrayLike<number> | null): void; setTrack(note: number, running: boolean): void };
   /** (VOICE DESIGN) the machine's own waves as voice designs */
   VOICES: Record<string, { about: string; graph: MicroGraph }>;
   VOICE_PTS: number; VOICE_FRAMES: number;
   /** a voice design's frames: 256 points each, -1..1 (16 along SHAPE when it reads KNOB 1, else one) */
-  voiceFrames(p: Partial<MicroProg>, shape: boolean, knobs?: number[], raw?: boolean): Float32Array[];
+  voiceFrames(p: Partial<MicroProg>, shape: boolean, knobs?: number[], raw?: boolean, side?: string, rack?: boolean): Float32Array[];
   /** (52, LIVE) the gain a print scales the design by */
   voiceGain(p: Partial<MicroProg>, shape: boolean, knobs?: number[], rack?: boolean): number;
   /** THE BLOCKS: a sound block's own small patch round the test sound (none for NATIVE), and its sound */
   /** a graph with its BLOCKs opened into the nodes inside them, or what is wrong */
   flatten(graph: MicroGraph): MicroGraph | string;
   /** a FORMULA node's text read (roadmap 5): its tree, or what is wrong */
-  formula(src: string, lang?: { name: (n: string) => boolean, fns: Record<string, number[]>, hint?: string }): { e?: unknown, error?: string };
+  formula(src: string, lang?: { name: (n: string) => boolean, fns: Record<string, number[]>, hint?: string }): { e?: MicroFormulaExpr, error?: string };
   FORMULA_FNS: Record<string, [string, string[], string[]]>;
   demo(type: string): MicroGraph | null;
   /** four plucked notes, what a block is heard on */ testSound(sr: number): Float32Array;
@@ -1078,42 +1082,63 @@ interface S88MicroApi {
   butterOf(order: number): MicroFilterDesign; ellipticOf(order: number, ripple: number, stop: number): MicroFilterDesign; RATES: string[]; ratePrice(code: number): number;
 }
 declare var S88Micro: S88MicroApi;
+type MicroFormulaExpr =
+  | { k: 'num', v: number }
+  | { k: 'var', n: string }
+  | { k: 'neg', a: MicroFormulaExpr }
+  | { k: 'bin', op: string, a: MicroFormulaExpr, b: MicroFormulaExpr }
+  | { k: 'fn', f: string, args: MicroFormulaExpr[] };
 /** the DSP-88's frame instructions in the core (ui/os/core/micro-frame.js, docs 49.6): spectra, convolution, impulses */
+interface MicroFft { n: number; run(re: Float64Array, im: Float64Array, inverse: boolean): void }
+interface MicroConvolver { tick(x: number[], y: number[]): void; reset(): void; setDecay(perSample: number): void; length: number }
+interface MicroFrameBuf {
+  N: number; bins: number; re: Float64Array; im: Float64Array; st: Float64Array[];
+  ring: Float64Array; ola: Float64Array; cnt: number; T: number; oPos: number; rp: number; fresh: boolean; sv: number[];
+}
+interface MicroFrames {
+  F: MicroFrameBuf[]; ffts: (MicroFft | undefined)[]; win: (Float64Array | undefined)[];
+  conv: (MicroConvolver | null)[]; imp: Float32Array[]; wr: Float64Array; wi: Float64Array; s1: Float64Array; s2: Float64Array;
+}
 interface S88MicroFrameApi {
   NF: number; NIR: number; IR_SECS: number; CONV_HEAD: number; SIZES: number[]; OPS: string[]; IMPULSE_NAMES: string[]; IMPULSE_SECS: number[];
   isFrameOp(name: string): boolean; impulseIndex(name: string): number; convPrice(secs: number): number;
   factoryImpulse(which: number, channel: number, sr: number, maxSecs: number): Float32Array;
   sampleImpulse(x: ArrayLike<number>, rate: number, sr: number, maxSecs: number): Float32Array;
   sincos2pi(k: number, n: number): [number, number];
-  makeFft(n: number): { n: number; run(re: Float64Array, im: Float64Array, inverse: boolean): void };
-  makeConvolver(ir: Float32Array[], channels: number, sizes: number[], until: number[]): { tick(x: number[], y: number[]): void; reset(): void; setDecay(perSample: number): void; length: number };
+  makeFft(n: number): MicroFft;
+  makeConvolver(ir: Float32Array[], channels: number, sizes: number[], until: number[]): MicroConvolver;
   verifyFrames(p: Partial<MicroProg>): string;
   frameCost(p: Partial<MicroProg>, code: (string | number)[][], at: number): { cost?: number; error?: string };
   frameLatency(p: Partial<MicroProg>, code: (string | number)[][]): number;
-  makeFrames(p: any, code: any[][], sr: number, impulse?: (name: string) => ({ data: ArrayLike<number>; rate: number } | null | undefined)): any;
-  reset(fm: any): void; chunk(fm: any): void;
-  run(fm: any, at: number, op: string, di: number, ai: number, bi: number, imm: number, B: Float64Array[], K: Float64Array, m: number): void;
+  makeFrames(p: Partial<MicroProg>, code: (string | number)[][], sr: number, impulse?: (name: string) => ({ data: ArrayLike<number>; rate: number } | null | undefined)): MicroFrames | null;
+  reset(fm: MicroFrames): void; chunk(fm: MicroFrames): void;
+  run(fm: MicroFrames, at: number, op: string, di: number, ai: number, bi: number, imm: number, B: Float64Array[], K: Float64Array, m: number): void;
 }
 declare var S88MicroFrame: S88MicroFrameApi;
 /** the VSE-88's pixel microcode in the core (ui/os/core/micro-pix.js, docs 43.20) */
+interface PixelTrace { node: string; row: number; steps: string[]; hints?: Map<number, string> | undefined }
+interface PixProg { pix: number; name: string; kind: string; pal: number; black?: boolean; px: number[][] }
+interface PixCtx { t?: number; note?: number; speed?: number; seed?: number; k?: number[]; w?: number; h?: number; src?: (x: number, y: number) => number; wipe?: (id: number, x: number, y: number) => number }
+type PixLitValue = string | number | boolean | null | undefined | PixLitValue[] | { [key: string]: PixLitValue };
+type PixLitMap = { [key: string]: PixLitValue };
 interface S88PixApi {
   inspectPictures(parsed:ReturnType<S88SplApi['parse']>,hints?:Map<number,string>):{line:number;error:string}|null;
   starts(p:MicroProg):Record<number,number>;
   backdropScript(d:{name:string;about?:string;gen:string;speed:number;knobs:number[];seed?:number}):string;
-  wipeScripts(w:{title:string;about:string;family?:string;name:string;tiles?:string[];variants?:Record<string,number[]>;nodes:any[][]}):string[];
+  wipeScripts(w:{title:string;about:string;family?:string;name:string;tiles?:string[];variants?:Record<string,number[]>;nodes:unknown[][]}):string[];
   schedule(p:Partial<MicroProg>,detail?:boolean):{cost:number;steps:{scope:string;sources:number[]}[]};
-  patch(args:Record<string,any>):MicroGraph;
-  registerError(args:Record<string,any>):string;
-  backdropError(args:Record<string,any>):string;
+  patch(args:object,trace?:PixelTrace):MicroGraph;
+  registerError(args:object):string;
+  backdropError(args:object):string;
   literalArgs(args:Record<string,any>):Record<string,any>;
   loadPalettes(rows:string[][]):void;
   palette(id:number,seed:number):number[][];
   OPS: [string, string][]; INS: string[]; KINDS: string[]; REGS: number; MAX: number; PALETTES: string[]; NODES: Record<string, MicroNodeType>;
   verify(p: Partial<MicroProg>, wipes?: number): { ok: boolean; cost: number; error: string };
   cost(p: Partial<MicroProg>): number; encode(p: Partial<MicroProg>): number[];
-  run(p: Partial<MicroProg>, ctx: { t?: number; note?: number; speed?: number; seed?: number; k?: number[]; w?: number; h?: number; src?: (x: number, y: number) => number; wipe?: (id: number, x: number, y: number) => number }, x: number, y: number): number;
+  run(p: Partial<MicroProg>, ctx: PixCtx, x: number, y: number): number;
   listing(p: Partial<MicroProg>): string[];
-  compile(g: MicroGraph, name?: string, kind?: string): { ok: boolean; error: string; prog: (MicroProg & { kind: string; px: number[][] }) | null; cost: number };
+  compile(g: MicroGraph, name?: string, kind?: string, trace?: PixelTrace): { ok: boolean; error: string; prog: PixProg | null; cost: number };
   WIPE_OWN: Record<string, { graph: MicroGraph; about: string }>;
   FX_OWN: Record<string, { graph: MicroGraph; about: string }>; GEN_OWN: Record<string, { graph: MicroGraph; about: string }>;
 }
@@ -1137,11 +1162,11 @@ interface S88RackPassesApi {
 declare var S88RackPasses: S88RackPassesApi;
 /** a rack's eight corners (os/core/rack-cube.js) */
 interface S88RackCubeApi {
-  at(k: number): number[]; start(g: MicroGraph): void;
+  at(k: number): [number, number, number]; start(g: MicroGraph): void;
   /** the patch at corner k, a graph with no cube in it; an edit of it taken back */
   view(g: MicroGraph, k: number): MicroGraph; put(g: MicroGraph, seen: MicroGraph, k: number): MicroGraph;
   copy(g: MicroGraph, a: number, b: number): void;
-  vary(g: MicroGraph, k: number, amount: number, reach: (n: MicroNode, param: string) => { lo: number; hi: number; log?: boolean } | null, rnd?: () => number): void;
+  vary(g: MicroGraph, k: number, amount: number, reach: (n: MicroNode, param: string) => { lo: number; hi: number; log?: boolean } | null, rnd?: () => number): MicroGraph;
   flat(g: MicroGraph, k: number): MicroGraph; differs(g: MicroGraph): { knobs: number; cords: number };
   /** what design.cube says, checked */
   read(g: MicroGraph, v: unknown): boolean;
@@ -1167,6 +1192,7 @@ interface S88RackNetApi {
   norm(i: NetUnitInput, v: number): number;
   sides(u: NetUnit, p: NetUnit['port'][number]): string[];
   own(n: MicroNode, k: string): number;
+  slotName(mod: string): string;
   /** the unit a MODEL node is */
   unitOf(n: any): any;
 }
@@ -1200,7 +1226,7 @@ interface RackFx {
 /** every effect as a module of a rack */
 interface S88RackFxApi {
   front(m: any): any; labSlot(g: any, mod: string, edit?: any): any;
-  KINDS: [string, string][]; HEAVY: number; MOST: number; FULL: string; CROWDED: string; isFx(unit: any): boolean;
+  KINDS: [string, string][]; HEAVY: number; MOST: number; FULL: string; CROWDED: string; isFx(unit: unknown): boolean; once(unit: unknown): boolean;
   of(name: string): RackFx | null; ofNode(n: any): RackFx | null; all(song?: any): RackFx[];
   add(g: MicroGraph, a: any): string; unit(n: any): any; slot(n: any, o?: any): any;
   heavy(g: MicroGraph): number; isHeavy(g: MicroGraph, n: any): boolean;
@@ -1210,8 +1236,15 @@ interface S88RackFxApi {
 declare var S88RackFx: S88RackFxApi;
 /** the engine's units (os/core/net-units.js, made from the engine) */
 interface NetUnitInput { name: string; unit: string; lo: number; hi: number; def: number; audio: boolean; log: boolean; tip: string }
-interface NetUnit { name: string; tip: string; life: string; heard: boolean; slots: any; in: NetUnitInput[]; out: { name: string; tip: string }[]; port: { name: string; domain: string; role: string; tip: string }[] }
-declare var S88NetUnits: { get(name: string): NetUnit | null; all(): NetUnit[]; library: { v: number; name: string; slots: any[]; [more: string]: any }[] };
+interface NetUnit { name: string; tip: string; life: string; heard: boolean; slots: number; in: NetUnitInput[]; out: { name: string; tip: string }[]; port: { name: string; domain: string; role: string; tip: string }[] }
+interface NetLibrarySlot { name?: string; unit: string; level?: number; set?: Record<string, number> }
+interface NetLibraryCorner { slots: NetLibrarySlot[]; cables?: (string | number)[][]; joints?: (string | Record<string, number>)[][] }
+interface NetLibraryPatch {
+  v: number; name: string;
+  slots?: NetLibrarySlot[]; cables?: (string | number)[][]; joints?: (string | Record<string, number>)[][];
+  cube?: NetLibraryCorner[]; place?: number[]; paths?: (string | number)[][];
+}
+declare var S88NetUnits: { get(name: string): NetUnit | null; all(): NetUnit[]; library: NetLibraryPatch[] };
 interface S88SongSplApi {
   reserved: string[] | null;
   write(song: Song | SongData | RawSong, o?: { about?: string }): string;
@@ -1455,7 +1488,7 @@ interface S88NoteApi {
   fade(a: number, b: number): number;
   listing(p: Partial<MicroProg>): string[];
   hash32(a: number, b?: number, c?: number, d?: number): number;
-  compile(g: MicroGraph, name?: string): { ok: boolean; error: string; prog: (MicroProg & { kind: string; nm: number[][] }) | null };
+  compile(g: MicroGraph, name?: string): { ok: boolean; error: string; prog: { name: string; kind: string; nm: number[][] } | null };
   OWN: Record<string, { graph: MicroGraph; about: string; defaults: number[] }>;
   /** the machine's own written in SPL (55): CHORD, HARMONY, ROLL, ECHO, SPLIT */
   PORTS: Record<string, { graph: MicroGraph; about: string; defaults: number[]; spl?: string }>;
@@ -1565,9 +1598,53 @@ declare var S88SplTest: S88SplTestApi;
 /** SPL laid out: one way to indent and space it (ui/os/core/spl-fmt.js) */
 declare var S88SplFmt: { format(src: string): string };
 /** what is wrong or left over in a script, said without running it (ui/os/core/spl-lint.js) */
-declare var S88SplLint: { lint(src: string, host: SplHost): { line: number, rule: string, bad: boolean, text: string }[] };
+interface SplLintFinding { line: number; rule: string; bad: boolean; text: string }
+interface SplLintParam { name: string; rest?: boolean; spread?: boolean; default?: SplLintExpr }
+interface SplLintDef { params?: SplLintParam[] | null; ps?: string[] | null; body?: SplLintStmt[]; line?: number; exported?: boolean; from?: string }
+interface SplLintExpr {
+  k: string; line?: number; v?: unknown; n?: string; f?: unknown; args?: SplLintExpr[]; kw?: [string, SplLintExpr][];
+  ps?: string[]; params?: SplLintParam[]; body?: SplLintExpr; iter?: SplLintExpr; as?: string; e?: SplLintExpr; cond?: SplLintExpr;
+  a?: SplLintExpr; path?: unknown[]; items?: SplLintExpr[]; kv?: [string, SplLintExpr][];
+}
+interface SplLintStmt {
+  k: string; line: number; n?: string; e?: SplLintExpr; names?: string[]; rest?: string; fields?: { name: string }[];
+  a?: SplLintExpr; path?: SplLintExpr; yes?: SplLintStmt[]; no?: SplLintStmt[]; v?: string; as?: string; body?: SplLintStmt[];
+  f?: string; params?: SplLintParam[]; ps?: string[]; id?: string; args?: Record<string, SplLintExpr>;
+  xs?: SplLintExpr[]; act?: SplLintStmt; how?: string;
+}
+interface SplLintImport { path: string; alias: string | null; line: number }
+interface SplLintTest { name: string; line: number; head: { t: string; v: string }[]; from: number; text: string }
+interface SplLintParseResult {
+  ok: boolean; line: number; error: string;
+  imports?: SplLintImport[]; defs?: Record<string, SplLintDef>; hasExport?: boolean;
+  prog?: SplLintStmt[]; tests?: SplLintTest[];
+}
+interface SplLintCommandArg { name: string; word?: string; type?: string; of?: string; choices?: unknown[] }
+interface SplLintCommandSpec { args?: SplLintCommandArg[]; kind?: string; asks?: unknown }
+interface SplLintHost {
+  parse(src: string): SplLintParseResult;
+  command?(id: string): SplLintCommandSpec | null | undefined;
+  commands?(): string[];
+  lib?(name: string): string | null;
+  gives?(name: string): Map<string, SplLintDef> | null;
+  natives?: string[];
+  builtins?: string[];
+  near?(word: string, from: string[]): string | undefined;
+}
+declare var S88SplLint: { lint(src: string, host: SplLintHost): SplLintFinding[] };
 /** an effect's program compiled to WebAssembly (ui/os/core/micro-wasm.js) */
-declare var S88MicroWasm: { canCompile(prog: Partial<MicroProg>): boolean; emit(prog: Partial<MicroProg>, o?: { srate?: number, simd?: boolean }): Uint8Array; compile(prog: Partial<MicroProg>, o?: { srate?: number, simd?: boolean }): unknown; SUPPORTED_OPS: string[] };
+interface MicroWasmInstance {
+  run(inL: ArrayLike<number> | null | undefined, inR: ArrayLike<number> | null | undefined, outL: Float32Array | number[] | null | undefined, outR: Float32Array | number[] | null | undefined, n: number, knobs?: ArrayLike<number> | null, bpm?: number, pos16?: number, inc16?: number): void;
+  reset(): void;
+  wasmBytes: Uint8Array;
+  simdUsed: boolean;
+}
+declare var S88MicroWasm: {
+  canCompile(prog: Partial<MicroProg>): boolean;
+  emit(prog: Partial<MicroProg>, o?: { srate?: number, simd?: boolean }): Uint8Array;
+  compile(prog: Partial<MicroProg>, sr?: number, o?: { simd?: boolean }): MicroWasmInstance;
+  SUPPORTED_OPS: string[];
+};
 /** a picture program as a GPU shader (ui/os/video/pix-shader.js) */
 declare var S88PixShader: Record<string, any>;
 /** an MP4's tables (ui/os/video/mp4.js) */
@@ -1658,10 +1735,11 @@ interface PathGraph { boxes: PathBox[]; wires: PathWire[]; groups: PathGroup[] }
 interface PathSpot { x: number; y: number; w: number; h: number }
 interface PathLayout { h: number; wires: { from: number; to: number; back: boolean; points: [number, number][] }[]; boxes: (PathBox & PathSpot)[]; groups: (PathGroup & PathSpot)[] }
 interface S88PathApi { graph(read: S88EffectRead): PathGraph; layout(g: PathGraph, width: number, most?: number): PathLayout }
-interface S88EffectRead { tree: { body: any[]; defs: Record<string, any>; at: number[]; fast: Record<number, number> }; owns: boolean; parts: any[]; registers:{used:number,capacity:number}; sourceLines:number[]; knobLines:number[]; knobUses:number[][]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
-interface S88EffectApi { /** the effect compiler's clean-up of its code: constants, copies, what a sample need not work out again, what nothing reads */ ssaOptimize(pre: (string|number)[][], preLines: number[], body: (string|number)[][], bodyLines: number[], post: (string|number)[][], olds: Set<number>, moved: {r:number,value:unknown}[]): { before: number, after: number, folded: number, propagated: number, lifted: number, eliminated: number }; /** what finds a library an effect USEs */ setLibResolver(fn: ((name: string) => string | null) | null): void; signatures:Record<string,string[]>; panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; sheet(prog: { spl?: string } | null | undefined): EffectSheet | null; DRAWN: PictureKind[]; FAMILIES: string[]; LIVE: string[]; from(src: string, alone?:boolean, opts?: { lib?: (name: string) => string | null }): S88EffectRead;
+interface S88EffectRead { tree: { body: any[]; defs: Record<string, any>; at: number[]; fast: Record<number, number> }; owns: boolean; parts: any[]; registers:{used:number,capacity:number}; sourceLines:number[]; knobLines:number[]; knobUses:number[][]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; drawings: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
+interface S88EffectApi { /** the effect compiler's clean-up of its code: constants, copies, what a sample need not work out again, what nothing reads */ ssaOptimize(pre: (string|number)[][], preLines: number[], body: (string|number)[][], bodyLines: number[], post: (string|number)[][], olds: Set<number>, moved: {r:number,value:unknown}[]): { before: number, after: number, folded: number, propagated: number, lifted: number, eliminated: number }; /** what finds a library an effect USEs */ setLibResolver(fn: ((name: string) => string | null) | null): void; signatures:Record<string,string[]>; panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string, opts?: { lib?: (name: string) => string | null, imports?: { path: string, alias: string | null, line: number }[] }): S88EffectRead; sheet(prog: { spl?: string } | null | undefined): EffectSheet | null; DRAWN: PictureKind[]; FAMILIES: string[]; LIVE: string[]; from(src: string, alone?:boolean, opts?: { lib?: (name: string) => string | null }): S88EffectRead;
   reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }): string;
   /** the effect's own program run offline on its picture's test signal (docs/PICTURES.md); cached by the knobs */
+  probe(r: S88EffectRead | MicroProg, knobs: ArrayLike<number> | null | undefined, kind: PictureKind, o: { bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean, peek: true, mix?: number }): PictureData | null;
   probe(r: S88EffectRead | MicroProg, knobs: ArrayLike<number> | null | undefined, kind: PictureKind, o?: { bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean, peek?: boolean, mix?: number }): PictureData;
   PICTURES: PictureKind[]; ROLES: PictureRole[] }
 declare var S88Effect: S88EffectApi;

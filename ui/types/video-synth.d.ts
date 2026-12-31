@@ -124,10 +124,11 @@ interface VideoDeskState {
 
 interface S88VideoScoreApi {
   modules: ReadonlyArray<readonly [string, ReadonlyArray<readonly [string, string, number, (readonly string[])?]>]>;
+  caps?: readonly string[];
   tube: ReadonlyArray<readonly [string, string, number, (readonly string[])?]>;
   sockets: Record<string, string>;
   words: Record<string, string>;
-  pictures: ReadonlyArray<readonly [string, string]>;
+  pictures: ReadonlyArray<readonly [string, string, Record<string, number>?, Record<string, VideoMoveSpec>?]>;
   axes: readonly [string, string];
   vary: Record<string, number>;
 }
@@ -259,10 +260,32 @@ interface S88NewSchoolClock {
   read(track: number): Array<{ pitch?: number }>;
 }
 
+interface VisualMover {
+  by: string;
+  deep?: number;
+  rate?: number;
+  phase?: number;
+  track?: number;
+  shape?: string;
+}
+
 interface S88NewSchoolApi {
   clock(song: Song, bar: number): S88NewSchoolClock;
   sense(move: Record<string, unknown>, cv: S88NewSchoolClock, fallback: number): number;
+  movers?(o: unknown): Record<string, VisualMover>;
+  mover?(o: unknown): VisualMover | null;
+  WAYS?: string[];
 }
+
+interface S88MovingPicturesApi {
+  PICTURES: { id: string; name: string }[];
+  PALETTES: Record<string, object>;
+  SETTINGS: [string, number, number, number][];
+  timeAt(o: unknown, sec: number): number;
+  draw(g: CanvasRenderingContext2D, w: number, h: number, v: unknown): void;
+  paint(g: CanvasRenderingContext2D, w: number, h: number, o: unknown, sec: number): void;
+}
+declare var S88MovingPictures: S88MovingPicturesApi | undefined;
 
 interface CameraFrame {
   reserve?: boolean;
