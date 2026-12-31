@@ -50,12 +50,15 @@ struct OrganConsole {
     std::vector<Frame> input;
     std::vector<float> air;
     float delay[2048] = {};
-    wind::Biquad cab, bass, treble, low;
+    wind::Biquad cab, bass, treble, coupling;
+    std::vector<float> reflections;
+    int returnTap[4] = {}, returnLength[4] = {};
+    float previous = 0, shaped = 0, loadPower = 0, supplyRate = 0;
     int w = 0, tail = 0, echo = 0, tap[4] = {};
-    float shade[2] = {}, wall[4] = {};
+    float wall[4] = {};
     double sr = 0, scanner = 0;
     float drive = 0, chorus = 0, turn = 0, brake = 0, target = -1;
-    float driveTo = 0, chorusTo = 0, slew = 0, dull = 0;
+    float driveTo = 0, chorusTo = 0, slew = 0;
     bool rock = false, fed = false;
     // Chained notes have their own voice pool, outside the hand's
     // 32 slots. Count all sounding pallets when a rank is lifted.
@@ -72,6 +75,7 @@ struct OrganConsole {
                 double outside, float& mod);
     bool mix(float* left, float* right, int from, int to);
     void speaker(float in, float& l, float& r);
+    void silenceSpeaker();
     void church(float in, float& l, float& r);
 };
 }

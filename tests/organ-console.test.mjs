@@ -255,3 +255,94 @@ for (const id of ['percussion-organ', 'pipe-organ', 'harmonium']) {
     assert(peak(e.play(.1)) < 1e-6);
   });
 }
+
+// Follow one drawbar with an 80 ms Hann window. Phase advance in excess
+// of the wheel's own rotation gives the pitch error, even with tremolo.
+/** @param {Float32Array} audio @param {number} hz */
+function motion(audio, hz) {
+  const size = .08 * SR, hop = .005 * SR;
+  const omega = 2 * Math.PI * hz / SR;
+  const window = Float64Array.from({ length: size }, (_, i) => 1 - Math.cos(2 * Math.PI * i / size));
+  const c = window.map((v, i) => v * Math.cos(omega * i));
+  const s = window.map((v, i) => v * Math.sin(omega * i));
+  let min = Infinity, max = 0, cents = 0, last = 0;
+  for (let j = 0; j + size <= audio.length; j += hop) {
+    let re = 0, im = 0;
+    for (let i = 0; i < size; i++) {
+      const x = audio[j + i] ?? NaN;
+      re += x * (c[i] ?? NaN);
+      im -= x * (s[i] ?? NaN);
+    }
+    const amp = Math.hypot(re, im);
+    min = Math.min(min, amp);
+    max = Math.max(max, amp);
+    const phase = Math.atan2(im, re);
+    const d = phase - last - omega * hop;
+    const error = Math.atan2(Math.sin(d), Math.cos(d)) / (omega * hop);
+    if (j) cents = Math.max(cents, Math.abs(1200 * Math.log2(1 + error)));
+    last = phase;
+  }
+  return { cents, depth: 20 * Math.log10(max / min) };
+}
+
+for (const id of ['drawbar-organ', 'rock-organ']) {
+  for (const fast of [false, true]) {
+    test(id + (fast ? ' fast' : ' slow') + ' holds pitch and moves in both bands', async () => {
+      const rotor = id === 'rock-organ' ? (fast ? 100 : 0) : (fast ? 127 : 38);
+      const e = await engine(song(preset(id, { rotor })));
+      e.midi(144, 57, 100);
+      e.play(.4);
+      const a = e.stereo(1.8);
+      for (const side of [a.l, a.r]) {
+        for (const hz of [220, 880]) {
+          const { cents, depth } = motion(side, hz);
+          const where = hz + ' Hz, ' + cents + ' cents, ' + depth + ' dB';
+          assert(cents < (hz === 220 ? 6 : 13), where);
+          assert(depth > .25 && depth < (hz === 220 ? 2 : 4), where);
+        }
+      }
+    });
+  }
+
+  test(id + ' cabinet decays through the gap between chords', async () => {
+    const e = await engine(song(preset(id)));
+    e.midi(144, 57, 100);
+    const held = rms(e.play(.8));
+    e.midi(128, 57, 0);
+    e.play(.045);
+    const decay = rms(e.play(.03)) / held;
+    assert(decay > .015 && decay < .1, 'cabinet return ' + decay);
+    e.play(.5);
+    assert(peak(e.play(.05)) < 1e-6);
+  });
+
+  test(id + ' drive sets chord distortion', async () => {
+    // Identical rotor, scanner and wheel phases. Null the held chord
+    // against the separately played keys, removing constant gain loss.
+    /** @param {object} controls */
+    async function residue(controls) {
+      const patch = preset(id, controls);
+      /** @param {number[]} keys */
+      async function take(keys) {
+        const e = await engine(song(patch));
+        for (const k of keys) e.midi(144, k, 100);
+        e.play(.35);
+        return e.play(.5);
+      }
+      const keys = [57, 61, 64], chord = await take(keys);
+      const sum = new Float32Array(chord.length);
+      for (const key of keys) {
+        const solo = await take([key]);
+        solo.forEach((x, i) => { sum[i] = (sum[i] ?? NaN) + x; });
+      }
+      const gain = chord.reduce((v, x, i) => v + x * (sum[i] ?? NaN), 0) /
+        sum.reduce((v, x) => v + x * x, 0);
+      return 20 * Math.log10(difference(chord, sum.map(x => x * gain)) / rms(chord));
+    }
+    const clean = await residue({ drive: 0 }), factory = await residue({});
+    const pushed = await residue({ drive: 85 });
+    const levels = [clean, factory, pushed].join(' / ') + ' dB';
+    assert(clean < -40 && pushed > -20, levels);
+    assert(id === 'rock-organ' ? factory > -36 && factory < -25 : factory < -35, levels);
+  });
+}

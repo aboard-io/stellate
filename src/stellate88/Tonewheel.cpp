@@ -155,7 +155,14 @@ void OrganConsole::prepare(double rate, int block) {
     horn.rate = 1 - s88m::exp(-1 / (.45 * sr));
     drum.rate = 1 - s88m::exp(-1 / (1.8 * sr));
     slew = float(1 - s88m::exp(-1 / (.008 * sr)));
-    dull = float(1 - s88m::exp(-2 * PI * 2600 / sr));
+    supplyRate = float(1 - s88m::exp(-1 / (.045 * sr)));
+    constexpr double times[] = {.0113, .0157, .0199, .0233};
+    int total = 0;
+    for (int i = 0; i < 4; ++i) {
+        returnLength[i] = int(times[i] * sr);
+        total += returnLength[i];
+    }
+    reflections.resize(size_t(total));
     clear();
 }
 
@@ -164,17 +171,18 @@ void OrganConsole::clear() {
     loss = 0;
     tail = echo = w = 0;
     target = -1;
-    std::fill_n(delay, 2048, 0.f);
+    silenceSpeaker();
     std::fill(air.begin(), air.end(), 0.f);
     for (int i = 0; i < 4; ++i) { wall[i] = 0; tap[i] = 0; }
-    shade[0] = shade[1] = 0;
-    cab = bass = low = treble = {};
     cab.lowpass(5200, .6, sr);
-    bass.lowpass(800, .7071, sr);
-    low.lowpass(3000, .5, sr);
-    const double w0 = 2 * PI * 800 / sr;
-    const double c = s88m::cos(w0), a = s88m::sin(w0) / 1.4142;
-    treble.set((1+c)/2, -1-c, (1+c)/2, 1+a, -2*c, 1-a);
+    bass.lowpass(800, .5, sr);
+    auto highpass = [&](wind::Biquad& filter, double hz, double q) {
+        const double w0 = 2 * PI * hz / sr;
+        const double c = s88m::cos(w0), a = s88m::sin(w0) / (2 * q);
+        filter.set((1+c)/2, -1-c, (1+c)/2, 1+a, -2*c, 1-a);
+    };
+    highpass(treble, 800, .5);
+    highpass(coupling, 58, .7071);
 }
 
 // Sum the geometric series of speeds. A locate crosses a whole interval
@@ -196,7 +204,8 @@ float OrganConsole::Motor::step() {
 void OrganConsole::speed(float z) {
     z = std::clamp(z, 0.f, 1.f);
     if (target == z) return;
-    const double hz = z < .06f ? 0 : .8 * s88m::pow(8.4, std::max(0., (z - .3) / .7));
+    const double pedal = std::max(0., (z - .3) / .7);
+    const double hz = z < .06f ? 0 : .7 + 6 * pedal * pedal * pedal;
     horn.target = hz / sr;
     drum.target = -.86 * horn.target;
     brake = std::min(1.f, z * 40);
@@ -297,12 +306,20 @@ void OrganConsole::settings(const Patch& p, const Op& o, float mod, float lane) 
     speed((rock ? .3f + .7f * z : z) + mod + (lane < 0 ? 0.f : (lane - 64) / 127));
 }
 
-// Smooth asymmetric knee. Quiet excursions stay on the linear part.
-static float valve(float x) {
-    const float over = std::max(0.f, std::abs(x) - .52f);
-    const float bend = over * (x < 0 ? 1.45f : 1.9f);
-    const float loss = over - over / std::sqrt(1 + bend * bend);
-    return x - std::copysign(loss, x);
+// The dial sets grid voltage, independently of output level. Rock's
+// input stage has more gain. Leave room for several simultaneous keys.
+static float valve(float x, float push) {
+    const float u = push * x;
+    return x / std::sqrt(1 + u * u);
+}
+
+void OrganConsole::silenceSpeaker() {
+    for (auto* filter : {&cab, &bass, &coupling, &treble})
+        filter->z1 = filter->z2 = 0;
+    previous = shaped = loadPower = 0;
+    std::fill_n(delay, 2048, 0.f);
+    std::fill_n(returnTap, 4, 0);
+    std::fill(reflections.begin(), reflections.end(), 0.f);
 }
 
 void OrganConsole::speaker(float x, float& l, float& r) {
@@ -310,44 +327,74 @@ void OrganConsole::speaker(float x, float& l, float& r) {
     const float rate = float(sr);
     drive += slew * (driveTo - drive);
     chorus += slew * (chorusTo - chorus);
+    // Scanner vibrato, then chorus. Centre the straight tap in the
+    // sweep so the mixed setting doesn't comb out the upper manual.
     wr(delay, scanLine, w, x);
-    const float tri = 1 - std::abs(2 * float(scanner) - 1);
+    const float centre = 3 + rate * .00009f;
+    const float sweep = s88m::sin(2 * float(PI) * float(scanner));
     const float depth = std::min(1.f, 2 * chorus);
-    const float wet = lagrange(delay, scanLine, w, 3 + rate * .00076f * depth * tri);
-    const float blend = std::max(0.f, 2 * chorus - 1);
-    x += std::min(1.f, 8 * chorus) * (wet + blend * (.7f * x - .3f * wet) - x);
-    const float push = (rock ? .85f : .5f) + 3.5f * drive * drive;
-    // Compensate the sustained high-drive registrations as the
-    // amplifier saturates, without taking the attack out of the knee.
-    const float trim = 1 / (1 + .9f * std::max(0.f, drive - .25f));
-    x = cab.run(trim * valve(push * x) / (.35f + .65f * push));
-    const float hi = treble.run(x), lo = low.run(bass.run(x));
-    wr(delay, hornLine, w, hi);
-    wr(delay, drumLine, w, lo);
+    const float wet = lagrange(delay, scanLine, w, centre + (centre - 3) * depth * sweep);
+    const float dry = lagrange(delay, scanLine, w, centre);
+    x = wet + std::max(0.f, chorus - .5f) * (dry - wet);
+    scanner = wrap(scanner + 6.9 / sr);
+
+    // Block DC and sub-bass before the shared nonlinearity. Evaluate
+    // the valve at twice the rate and low-pass before decimation.
+    x = coupling.run(x);
+    const float push = drive * ((rock ? 1.9f : .4f) + drive);
+    const float mid = valve(.5f * (previous + x), push);
+    const float end = valve(x, push);
+    previous = x;
+    // A heavily loaded supply sags over tens of milliseconds. This
+    // lets the first contacts through and avoids clipping each crest.
+    loadPower += supplyRate * (x * x - loadPower);
+    const float sag = 1 / (1 + .135f * loadPower);
+    const float makeup = 1 + .52f * std::max(0.f, chorus - .5f);
+    const float gain = ((rock ? .68f : .605f) + drive * (.18f - .22f * drive))
+                     * makeup * sag;
+    x = cab.run(.25f * gain * (shaped + 2 * mid + end));
+    shaped = end;
+
+    // Second-order Linkwitz-Riley. Invert the horn to sum flat
+    // through 800 Hz, with equal mean propagation times.
+    wr(delay, hornLine, w, -treble.run(x));
+    wr(delay, drumLine, w, bass.run(x));
     const float h = 2 * float(PI) * horn.step();
     const float d = 2 * float(PI) * drum.step();
-    scanner = wrap(scanner + 6.9 / sr);
     const float ch = s88m::cos(h), sh = s88m::sin(h);
     const float cd = s88m::cos(d), sd = s88m::sin(d);
-    const float direct = hi + lo;
     const float step = 100 / rate;
     turn += std::clamp(brake - turn, -step, step);
-    auto mic = [&](int ear, float side) {
-        const float a = .8660254f * ch + side * .5f * sh;
-        const float b = .939693f * cd + side * .34202f * sd;
-        const float radius = rate * (.19f / 345);
-        const float near = lagrange(delay, hornLine, w, 4 + radius * (1 - a));
-        const float back = lagrange(delay, hornLine, w, 4 + radius * (3.6f + a + .5f * sh));
-        const float bottom = lagrange(delay, drumLine, w, 4 + rate * (.16f / 345) * (1 - b));
-        float& z = shade[ear];
-        z = kind::snap0(z + (near - z) * dull);
-        const float front = z + (near - z) * (.625f + .375f * a);
-        float y = 1.25f * (front * (.67f + .33f * a) + back * (.21f - .09f * a));
-        y += bottom * (.72f + .28f * b);
-        return direct + turn * (y - direct);
+    // Two microphones at +/-45 degrees. Approximate the centroid of
+    // the direct and scattered arrivals, with a quarter of the horn's
+    // 20 cm travel. The bass driver is fixed behind a turning baffle.
+    const float samplesPerMetre = rate / 343;
+    // Fade in the mean path from the stationary tap at the brake.
+    const float mean = 3 + .05f * samplesPerMetre * turn;
+    const float bottom = lagrange(delay, drumLine, w, mean);
+    auto mic = [&](float side) {
+        const float a = .70710678f * turn * (ch + side * sh);
+        const float b = .70710678f * turn * (cd + side * sd);
+        const float top = lagrange(delay, hornLine, w, mean - .05f * samplesPerMetre * a);
+        return top * (1 + .20f * a) + bottom * (1 + .07f * b);
     };
-    l += .27f * mic(0, -1);
-    r += .27f * mic(1, 1);
+    const float left = mic(-1), right = mic(1);
+
+    // Short room return. Scatter the four arrivals with an orthogonal
+    // reflection and lose about 5 dB on each trip.
+    float* path[4];
+    float sum = 0;
+    int base = 0;
+    for (int i = 0; i < 4; ++i) {
+        path[i] = &reflections[size_t(base + returnTap[i])];
+        if (++returnTap[i] >= returnLength[i]) returnTap[i] = 0;
+        base += returnLength[i];
+        sum += *path[i];
+    }
+    l += .27f * (left + .07f * (*path[0] + *path[2]));
+    r += .27f * (right + .07f * (*path[1] + *path[3]));
+    for (int i = 0; i < 4; ++i)
+        *path[i] = (i & 1 ? right : left) + .56f * (*path[i] - .5f * sum);
     w = (w + 1) & 511;
 }
 
@@ -375,7 +422,7 @@ bool OrganConsole::mix(float* left, float* right, int from, int to) {
     bool ringing = tail || echo;
     for (int i = from; i < to; ++i) {
         auto& f = input[size_t(i)];
-        if (f.keys != 0) tail = int(.03 * sr);
+        if (f.keys != 0) tail = int(.52 * sr);
         if (f.room != 0) echo = int(1.65 * sr);
         if (echo) {
             church(f.room, left[i], right[i]);
@@ -386,14 +433,7 @@ bool OrganConsole::mix(float* left, float* right, int from, int to) {
         }
         if (tail) {
             speaker(f.keys / .27f, left[i], right[i]);
-            if (--tail == 0) {
-                // No residual filter state at the next entrance. The
-                // motors and scanner keep running through the rest.
-                for (auto* filter : {&cab, &bass, &low, &treble})
-                    filter->z1 = filter->z2 = 0;
-                shade[0] = shade[1] = 0;
-                std::fill_n(delay, 2048, 0.f);
-            }
+            if (--tail == 0) silenceSpeaker();
         } else if (target >= 0) {
             horn.step();
             drum.step();
