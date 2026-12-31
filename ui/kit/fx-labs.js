@@ -2348,7 +2348,7 @@ function shape(face) {
         const d=[glyphs.clean,glyphs['loop-digital'],glyphs.tape,glyphs.room,glyphs['loop-film'],glyphs['loop-disc']][machine];
         if(d) out.push('<path d="'+d+'" transform="translate('+(cx-8)+' '+(cy-8)+')" stroke="var(--f)" stroke-width="1.5" stroke-linecap="round"/>');
         const end=w-8;
-        out.push('<text x="'+end+'" y="16" text-anchor="end">'+steps+(reverse?' ←':' →')+'</text>');
+        out.push('<text x="'+end+'" y="16" text-anchor="end">'+loopTime(steps,4*(face.bar?.()||4))+(reverse?' ←':' →')+'</text>');
         if(freeze) path('M60 8v12m-5-9 10 6m-10 0 10-6',1,1.7);
         if(pass) out.push('<text x="'+end+'" y="'+(h-56)+'" text-anchor="end">×'+pass+'</text>');
         if(!state) {

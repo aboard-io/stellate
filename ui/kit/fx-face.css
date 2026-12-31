@@ -466,7 +466,7 @@
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px }
 .loop-pair:is([data-deck="1"],[data-deck="3"]) { left:calc(50% + 6px) }
 .loop-pair:is([data-deck="2"],[data-deck="3"]) { bottom:6px }
-.ff-lab .loop-pair .rg { --c:var(--ink); min-width:0; padding-inline:3px; font-size:12px; height:max(44px,var(--unit)) }
+.ff-lab .loop-pair .rg { --c:var(--ink); min-width:0; padding-inline:9px; font-size:12px; height:max(44px,var(--unit)) }
 .ff-lab .loop-pair .rg .rg-pic { display:none }
 .ff-lab .loop-pair .rg :is(b,output) { display:block; font-size:12px; padding:0; margin:0 }
 @container lab-slider (width < 84px) {
