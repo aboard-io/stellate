@@ -240,7 +240,12 @@ int main() {
     // ---------------------------------------------------------------- however far the swing, no note ends before it starts
     {
         bool ends = true, any = true;
-        for (const double swing : { 0.0, 50.0, 60.0, 75.0, 100.0 }) for (const int div : { 8, 16 }) for (const std::string& curve : { std::string(), RIT }) for (const double len : { 1.0, 0.01 }) {
+        // fcceae298: outside the writable range the document is rejected.
+        Studio invalid;
+        invalid.prepare(SR, 128);
+        for (double swing : { 0.0, 100.0 })
+            check(!invalid.setSong(lone(n4(0, 60, 1), "", swing, 16, 16)), "out-of-range swing refused");
+        for (const double swing : { 50.0, 60.0, 66.0, 75.0 }) for (const int div : { 8, 16 }) for (const std::string& curve : { std::string(), RIT }) for (const double len : { 1.0, 0.01 }) {
             std::string all;
             for (int s = 0; s < 16; ++s) all += (s ? "," : "") + n4(s, 48 + s, len);
             const auto h = heard(lone(all, "", swing, div, 16, 120, curve), 14, { 64, 1000 });

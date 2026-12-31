@@ -29,6 +29,95 @@ std::string lj, lw, tj, tw;
 
 std::string q(const std::string& s) { return "\"" + s + "\""; }
 
+struct LabInfo { int type; const char* name; int stride, count, sources, matrix; };
+const LabInfo LABS[] = {
+    { INS_FUZZLAB, "FUZZLAB", 7, 4, 37, 60 },
+    { INS_FILTERLAB, "FILTERLAB", 7, 2, 23, 46 },
+    { INS_LIMITLAB, "LIMITLAB", 7, 3, 30, 53 },
+    { INS_FREQLAB, "FREQLAB", 10, 8, 89, 112 },
+    { INS_DELAYLAB, "DELAYLAB", 5, 16, 89, 112 },
+    { INS_VERBLAB, "VERBLAB", 5, 8, 54, 77 },
+    { INS_MODLAB, "MODLAB", 10, 8, 89, 112 },
+    { INS_PITCHLAB, "PITCHLAB", 9, 8, 81, 104 },
+    { INS_BEATLAB, "BEATLAB", 7, 8, 65, 88 },
+};
+bool labContinuousAnywhere(int q) {
+    for (const auto& L : LABS) if (q < insertKnobs(L.type) && !lab::steps(L.type, q)) return true;
+    return false;
+}
+std::string labInsertFor(int q) {
+    const LabInfo* pick = nullptr;
+    int kind = 0; // 1 = matrix depth, 2 = source, 3 = part, 4 = extra
+    for (const auto& L : LABS) if (q >= L.matrix && q < L.matrix + 96 && (q - L.matrix) % 3 == 2 && !lab::steps(L.type, q)) { pick = &L; kind = 1; break; }
+    if (!pick) for (const auto& L : LABS) if (q >= L.sources && q < L.matrix && q - L.sources != 13 && q - L.sources != 15 && !lab::steps(L.type, q)) { pick = &L; kind = 2; break; }
+    if (!pick) for (const auto& L : LABS) if (q < L.sources && !lab::steps(L.type, q)) { pick = &L; kind = 3; break; }
+    if (!pick) for (const auto& L : LABS) if (q >= 185 && L.type == INS_BEATLAB && q < insertKnobs(L.type) && !lab::steps(L.type, q)) { pick = &L; kind = 4; break; }
+    if (!pick) for (const auto& L : LABS) if (q < insertKnobs(L.type) && !lab::steps(L.type, q)) { pick = &L; kind = 4; break; }
+    if (!pick) return "{\"type\":\"FUZZLAB\",\"p\":[50,50,50,50],\"mix\":80}";
+    const int n = insertKnobs(pick->type);
+    std::vector<float> p(static_cast<size_t>(n));
+    for (int i = 0; i < n; ++i) p[size_t(i)] = lab::start(pick->type, i);
+    std::string extraJson;
+    if (kind == 1) {
+        p[size_t(q - 2)] = 1; p[size_t(q - 1)] = 0; p[size_t(q)] = 75;
+        if (pick->type == INS_FREQLAB) { p[9] = 8; p[12] = 75; }
+    } else if (kind == 2) {
+        const int off = q - pick->sources;
+        if (off < 18) {
+            const int src = off < 12 ? 1 + off / 3 : off < 16 ? 5 + (off - 12) / 2 : 7;
+            p[size_t(pick->matrix)] = float(src);
+            p[size_t(pick->matrix + 1)] = 0;
+            p[size_t(pick->matrix + 2)] = 100;
+            if (pick->type == INS_FREQLAB) { p[9] = 8; p[12] = 75; }
+        }
+    } else if (kind == 3) {
+        if (pick->type == INS_FUZZLAB) {
+            for (int i = 0; i < 4; ++i) { const int b = 9 + 7 * i; p[size_t(b)] = 10; p[size_t(b + 2)] = 60; p[size_t(b + 3)] = 60; p[size_t(b + 4)] = 60; p[size_t(b + 5)] = 50; p[size_t(b + 6)] = 80; }
+        } else if (pick->type == INS_FREQLAB) {
+            for (int i = 0; i < 8; ++i) { const int b = 9 + 10 * i; p[size_t(b)] = 8; p[size_t(b + 2)] = 20.f + 9.f * i; p[size_t(b + 3)] = 75; p[size_t(b + 4)] = 40; p[size_t(b + 5)] = 20; p[size_t(b + 6)] = 80; p[size_t(b + 7)] = 40; p[size_t(b + 8)] = 50; }
+        } else if (pick->type == INS_DELAYLAB) {
+            const int tap = (q - 9) / 5;
+            if (tap >= 0 && tap < 16) { const int b = 9 + 5 * tap; p[size_t(b)] = 100; p[size_t(b + 1)] = 70; p[size_t(b + 2)] = 25; p[size_t(b + 3)] = 80; }
+        } else if (pick->type == INS_MODLAB) {
+            const int st = (q - 9) / 10;
+            if (st >= 0 && st < 8) { const int b = 9 + 10 * st; p[size_t(b)] = 10; p[size_t(b + 9)] = 100; }
+        } else if (pick->type == INS_PITCHLAB) {
+            const int st = (q - 9) / 9;
+            if (st >= 0 && st < 8) { const int b = 9 + 9 * st; p[size_t(b)] = 12; p[size_t(b + 8)] = 100; }
+        }
+    } else if (kind == 4) {
+        if (pick->type == INS_FUZZLAB) { p[157] = 50; p[158] = 50; }
+        else if (pick->type == INS_LIMITLAB) { p[150] = 100; p[151] = 40; }
+        else if (pick->type == INS_DELAYLAB) { p[211] = 50; p[212] = 50; }
+        else if (pick->type == INS_PITCHLAB) { p[9] = 12; p[213] = 50; p[215] = 50; p[216] = 50; }
+        else if (pick->type == INS_BEATLAB) {
+            p[4] = 25; p[5] = 100; // mode 1 (always), 32 slices
+            if (q >= 185 && q < 217) {
+                const int seam = q - 185;
+                p[9] = 100.f / 12.f; p[10] = float(seam) * 100.f / 31.f;
+                p[16] = 200.f / 12.f;
+            } else if (q >= 217 && q < 224) {
+                static const int IDS[7] = { 3, 8, 7, 6, 10, 11, 12 };
+                const int lane = q - 217;
+                p[9] = float(IDS[lane]) * 100.f / 12.f; p[10] = 80;
+                p[size_t(q)] = 40;
+                std::string rows = "[";
+                for (int r = 0; r < 7; ++r) rows += std::string(r ? "," : "") + "\"100 0 80 10 90 20 70 30 60 40 50 90 10 80 20 70\"";
+                rows += ",\"\"]";
+                extraJson = ",\"rows\":" + rows;
+            }
+        }
+    }
+    std::string out = std::string("{\"type\":\"") + pick->name + "\",\"p\":[";
+    for (int i = 0; i < n; ++i) {
+        if (i) out += ',';
+        char b[32]; std::snprintf(b, sizeof b, "%.4g", double(p[size_t(i)]));
+        out += b;
+    }
+    out += "],\"mix\":80" + extraJson + "}";
+    return out;
+}
+
 // a song in which d can be heard; route: the test's route ("" none); lane: a lane on d ("" none)
 std::string songFor(const DestDef& d, const std::string& route, const std::string& lane) {
     // (TRACK WIDTH is heard on a stereo part: a unison spread across the field)
@@ -41,9 +130,9 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     if (need == "TABLE") op = "{\"type\":\"TABLE\",\"table\":\"BASIC SHAPES\",\"pos\":40,\"level\":70}";
     if (need == "CUBE") op = "{\"type\":\"TABLE\",\"table\":\"ANALOG CUBE\",\"pos\":40,\"posY\":40,\"posZ\":40,\"level\":70}";
     if (need == "SAMPLE") op = "{\"type\":\"SAMPLE\",\"sample\":\"GRAND PIANO\",\"level\":70,\"keytrack\":1}";
-    if (need == "VOICE" || need == "SING") op = "{\"type\":\"VOICE\",\"level\":90}";
-    if (need == "CHOIR") op = "{\"type\":\"VOICE\",\"level\":90,\"choir\":4,\"harmony\":3,\"just\":40}"; // (a choir in a triad)
-    if (need == "WHISTLE") op = "{\"type\":\"VOICE\",\"level\":90,\"whistle\":80}";
+    if (need == "VOICE" || need == "SING") op = "{\"type\":\"VOICE\",\"engine\":0,\"level\":90}";
+    if (need == "CHOIR") op = "{\"type\":\"VOICE\",\"engine\":0,\"level\":90,\"choir\":4,\"harmony\":3,\"just\":40}"; // (a choir in a triad)
+    if (need == "WHISTLE") op = "{\"type\":\"VOICE\",\"engine\":0,\"level\":90,\"whistle\":80}";
     if (need == "PLUCK") op = "{\"type\":\"PLUCK\",\"level\":90,\"damp\":40}";
     if (need == "DRUM" || need == "DRUMS") op = "{\"type\":\"DRUM\",\"level\":90,\"snap\":40}";
     if (need == "NOISE") op = "{\"type\":\"OSC\",\"wave\":34,\"dens\":30,\"level\":70}"; // (section 31: VELVET's DENSITY)
@@ -54,10 +143,11 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     if (need == "MENV") routes += "{\"src\":1,\"dst\":\"CUTOFF\",\"amt\":70},";
     if (need.rfind("LFO", 0) == 0) { const int k = need[3] - '1'; const int src[4] = { 2, 3, 12, 13 }; routes += "{\"src\":" + std::to_string(src[k]) + ",\"dst\":\"PITCH\",\"amt\":15},"; }
     if (need == "PMOD") routes += "{\"src\":2,\"dst\":\"PITCH\",\"amt\":15},"; // (an operator's PITCH MOD scales the voice's pitch routes)
-    // an LFO's GLIDE: that LFO a GLIDE S&H (section 31)
+    // an LFO's GLIDE: that LFO a GLIDE S&H (section 31); Y/Z: a cube LFO (shape 13)
     const int glideLfo = need.size() == 5 && need.rfind("LFO", 0) == 0 && need[4] == 'G' ? need[3] - '1' : -1;
+    const int cubeLfo = d.field == F_LFO_Y || d.field == F_LFO_Z ? d.op : -1;
     std::string lfos;
-    for (int k = 0; k < 4; ++k) lfos += std::string(k ? "," : "") + (k == glideLfo ? "{\"shape\":12,\"rate\":90,\"glide\":50}" : "{\"shape\":0,\"rate\":70}");
+    for (int k = 0; k < 4; ++k) lfos += std::string(k ? "," : "") + (k == glideLfo ? "{\"shape\":12,\"rate\":90,\"glide\":50}" : k == cubeLfo ? "{\"shape\":13,\"table\":\"ANALOG CUBE\",\"pos\":40,\"posY\":40,\"posZ\":40,\"rate\":70}" : "{\"shape\":0,\"rate\":70}");
     routes += route.empty() ? "{\"src\":0,\"dst\":\"OFF\",\"amt\":0}" : route;
     routes += "]";
     const bool mono = need == "GLIDE";
@@ -82,7 +172,7 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
         for (int k = 0; k < 16; ++k) lanes += std::string(k ? "," : "") + std::to_string(k < 8 ? 10 : 120);
         lanes += "],\"play\":\"LOOP\",\"on\":1}]";
     }
-    if (need == "KEY") ins0 = ",\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[20,90,5,30],\"mix\":100,\"keyHp\":40},{\"type\":\"COMPRESSOR\",\"p\":[20,90,5,30],\"mix\":100,\"keyHp\":40},{\"type\":\"COMPRESSOR\",\"p\":[20,90,5,30],\"mix\":100,\"keyHp\":40}]";
+    if (need == "KEY") ins0 = ",\"inserts\":[{\"type\":\"LIMITLAB\",\"p\":[15,90,5,30],\"mix\":100,\"keyHp\":40},{\"type\":\"LIMITLAB\",\"p\":[15,90,5,30],\"mix\":100,\"keyHp\":40},{\"type\":\"LIMITLAB\",\"p\":[15,90,5,30],\"mix\":100,\"keyHp\":40}]";
     std::string kit;
     if (drums) { kit = ",\"kit\":["; for (int k = 0; k < 16; ++k) kit += std::string(k ? "," : "") + patch; kit += "]"; }
     // (PLACE's three, section 67: heard with the track placed, PHONES, a few metres off)
@@ -109,13 +199,14 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     // every bus the song can have, each with an effect on it that is heard. (An echo's TIME, its P1, is heard free, not synced)
     std::string buses = "[", sends = "[";
     for (int k = 0; k < numBuses; ++k) {
-        static const char* const FX[3] = { "HALL", "PING-PONG", "ENSEMBLE" };
+        static const char* const FX[3] = { "VERBLAB", "DELAYLAB", "MODLAB" };
         const bool timed = d.field == F_T_BUSPLACE || d.id == std::string("FX ") + char('A' + k) + " P1";
         buses += std::string(k ? "," : "") + "{\"level\":80" + (d.field == F_T_BUSPLACE ? ",\"depth\":30" : "") + ",\"inserts\":[{\"type\":" + q(FX[k % 3]) + ",\"mix\":100" + (timed ? ",\"sync\":0" : "") + "}]}";
         sends += k ? ",30" : "30";
     }
     buses += "]"; sends += "]";
-    std::string ins = !ins0.empty() ? ins0 : !kit.empty() ? kit : need == "INSERT" ? ",\"inserts\":[{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80}]" : "";
+    std::string oneIns = d.field == F_T_INS && d.sub >= 16 ? labInsertFor(d.sub) : "{\"type\":\"FUZZLAB\",\"p\":[50,50,50,50],\"mix\":80}";
+    std::string ins = !ins0.empty() ? ins0 : !kit.empty() ? kit : need == "INSERT" ? ",\"inserts\":[" + oneIns + "," + oneIns + "," + oneIns + "]" : "";
     return "{\"v\":5,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80" + micro + tables + stage + ",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::string(drums ? "3" : mono ? "1" : "0") +
            ",\"level\":80,\"pan\":0,\"sends\":" + sends + ",\"eq\":{\"on\":1,\"mid\":96},\"follow\":\"OFF\",\"lyric\":\"sa ta ka fa\",\"patch\":" + patch + ins + vec + depth +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"lanes\":" + lanes + "}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
@@ -154,6 +245,13 @@ int main(int argc, char** argv) {
     for (const char* d : { "ui", "../ui", "../../ui" }) if (std::ifstream(std::string(d) + "/tables.json")) { ui = d; break; }
     lj = readFile(ui + "/samples.json"); lw = readFile(ui + "/samples.wav"); tj = readFile(ui + "/tables.json"); tw = readFile(ui + "/tables.wav");
     const auto& D = dests();
+    // Do not let a change to lab::steps silently remove a destination
+    // from both audio tests. Only these zero-based choices are discrete
+    // in every Lab that has them (P10 is also tested on USER).
+    std::vector<int> choices;
+    for (int q = 0; q < insertCapacity; ++q) if (!labContinuousAnywhere(q)) choices.push_back(q);
+    check(choices == std::vector<int>{9,161,164,167,170,173,176,179,182,224,225,226,227,228},
+          "all 215 continuous Lab positions retain route and lane coverage");
     // ---------------------------------------------------------------- every destination: a route and a lane move the sound
     {
         int routed = 0, laned = 0, pads = 0, mineN = 0, minePads = 0;
@@ -161,6 +259,7 @@ int main(int argc, char** argv) {
         for (size_t i = 1; i < D.size(); ++i) {
             const DestDef& d = D[i];
             if (d.field == F_T_PADMUTE) { ++pads; minePads += mine(i); continue; } // (a drum pad's mute: a lane on a DRUMS track, tests/s88padmute.cpp)
+            if (d.field == F_T_INS && d.sub >= 16 && !labContinuousAnywhere(d.sub)) continue; // (discrete Lab choices are not modulated: Process.cpp)
             if (!mine(i)) continue;
             ++mineN;
             const auto none = render(songFor(d, "", ""));
@@ -217,7 +316,7 @@ int main(int argc, char** argv) {
         // a sine at 1500 Hz (32 samples a period), the filter open, no effects; a 0.5 Hz LFO on the destination. A
         // destination stepped every control block puts sidebands 3 kHz from every harmonic: the energy more than 300 Hz
         // from any harmonic, against the whole (dB), moving and still
-        std::string insert = "{\"type\":\"DRIVE\",\"p\":[20,90,0,60],\"mix\":60}";
+        std::string insert = "{\"type\":\"FUZZLAB\",\"p\":[20,90,0,60],\"mix\":60}";
         auto far = [&](const std::string& id, int amt) {
             const std::string op = "{\"type\":\"OSC\",\"wave\":0,\"fixed\":1,\"hz\":1500,\"level\":90,\"fb\":10,\"env\":{\"a\":5,\"d\":300,\"s\":90,\"r\":120}}";
             const std::string s = "{\"v\":5,\"name\":\"Z\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"follow\":\"OFF\","
@@ -258,8 +357,8 @@ int main(int argc, char** argv) {
         // the inserts glide their parameters inside the block. A gate or an autopan modulates by itself: moving its depth
         // or shape adds sidebands of its own (within 6 dB of it standing still)
         struct IP { const char* type; const char* p; std::vector<int> qs; };
-        const IP ins[] = { { "DRIVE", "[20,90,0,60]", { 0, 1, 2, 3 } }, { "FILTER", "[40,30,30,2]", { 0, 1, 2 } }, { "CRUSHER", "[90,0,10,80]", { 3 } },
-                           { "TRANCE GATE", "[0,60,50,0]", { 1, 2, 3 } }, { "AUTOPAN", "[2,50,30,0]", { 1, 2, 3 } } };
+        const IP ins[] = { { "FUZZLAB", "[20,90,0,60]", { 0, 1, 2, 3 } }, { "FILTERLAB", "[70,20,20,50]", { 0, 1, 2 } }, { "LIMITLAB", "[40,40,30,30]", { 0, 1, 2, 3 } },
+                           { "FREQLAB", "[50,50,50,50]", { 0, 1, 2, 3 } }, { "MODLAB", "[30,60,30,50]", { 1, 2, 3 } } };
         bool iok = true;
         for (const IP& x : ins) {
             insert = std::string("{\"type\":\"") + x.type + "\",\"p\":" + x.p + ",\"mix\":70}";
@@ -272,7 +371,7 @@ int main(int argc, char** argv) {
             }
             std::printf("%s dB\n", line.c_str());
         }
-        insert = "{\"type\":\"DRIVE\",\"p\":[20,90,0,60],\"mix\":60}";
+        insert = "{\"type\":\"FUZZLAB\",\"p\":[20,90,0,60],\"mix\":60}";
         check(iok, "every insert's continuous parameters under a 0.5 Hz LFO: under -100 dB away from the harmonics (a gate or an autopan, which modulate by themselves: within 6 dB of standing still)");
     }
     // ---------------------------------------------------------------- cost: a patch without general destinations

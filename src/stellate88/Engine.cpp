@@ -32,11 +32,8 @@ void OrganConsole::load(int keys, uint64_t now) {
     pallets = keys;
 }
 
-void OrganConsole::prepare(double rate, int block) {
+void OrganConsole::prepare(double rate) {
     sr = rate;
-    input.assign(size_t(block), {});
-    air.resize(size_t(sr * .25));
-
     clear();
 }
 
@@ -44,16 +41,16 @@ void OrganConsole::clear() {
     pallets = -1;
     changed = 0;
     loss = 0;
-    if (fed) std::fill(input.begin(), input.end(), 0.f);
+    if (room) room->clear();
     fed = false;
     echo = 0;
-    std::fill(air.begin(), air.end(), 0.f);
     for (int i = 0; i < 4; ++i) { wall[i] = 0; tap[i] = 0; }
 }
 
 // Four unequal paths, mixed by a lossless reflection before wall losses.
 // Only pipes enter this return. Their direct sound keeps the normal strip.
 void OrganConsole::church(float in, float& l, float& r) {
+    if (!room || room->air.empty()) return;
     constexpr double distance[] = {.0317, .0431, .0533, .0619};
     int pos[4], base = 0;
     float sum = 0;
@@ -62,25 +59,26 @@ void OrganConsole::church(float in, float& l, float& r) {
         pos[i] = base + tap[i];
         if (++tap[i] >= length) tap[i] = 0;
         base += length;
-        wall[i] += .48f * (air[size_t(pos[i])] - wall[i]);
+        wall[i] += .48f * (room->air[size_t(pos[i])] - wall[i]);
         sum += wall[i];
     }
     for (int i = 0; i < 4; ++i)
-        air[size_t(pos[i])] = in + .72f * (wall[i] - .5f * sum);
+        room->air[size_t(pos[i])] = in + .72f * (wall[i] - .5f * sum);
     l += .105f * (wall[0] + wall[2]);
     r += .105f * (wall[1] + wall[3]);
 }
 
 bool OrganConsole::mix(float* left, float* right, int from, int to) {
+    if (!room || room->input.empty()) { fed = false; echo = 0; return false; }
     bool ringing = echo;
     for (int i = from; i < to; ++i) {
-        auto& f = input[size_t(i)];
+        auto& f = room->input[size_t(i)];
         if (f != 0) echo = int(1.65 * sr);
         if (echo) {
             church(f, left[i], right[i]);
             if (--echo == 0) {
                 for (float& v : wall) v = 0;
-                std::fill(air.begin(), air.end(), 0.f);
+                std::fill(room->air.begin(), room->air.end(), 0.f);
             }
         }
         f = {};
@@ -160,7 +158,12 @@ Engine::~Engine() {
     delete pending.exchange(nullptr);
     delete waiting;
     delete cur;
-    collectGarbage();
+    // Only drain ownership queues. Idle maintenance would touch the oscillator
+    // and singer caches, which may already be gone at native module shutdown.
+    Snapshot* old = nullptr;
+    while (retired.pop(old)) delete old;
+    Spent part;
+    while (spent.pop(part)) part.end(part.part);
 }
 
 void Engine::setParallelTracks(bool on, int extraWorkers) {
@@ -402,7 +405,11 @@ void Engine::resetLoops() {
 void Engine::prepare(double rate, int block) {
     sr = rate;
     maxBlock = std::max(16, block);
-    for (auto& rt : trk) rt.organ.prepare(sr, maxBlock);
+    for (auto& rt : trk) {
+        // Even a retired snapshot can still own the cached room.
+        if (auto space = rt.organRoom.lock()) space->prepare(sr, maxBlock);
+        rt.organ.prepare(sr);
+    }
     bridgeBuf.assign(size_t(numTracks * maxBlock), 0.f);
     woodBuf.assign(size_t(numTracks * numOps * maxBlock), 0.f);
     for (int m = 0; m < kind::BOWED_ALL; ++m) wood::make(*woods[size_t(m)], m, sr);
@@ -533,6 +540,24 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         Song& S = s->song;
         const auto named = [&](int t) { return t >= 0 && t < S.nTracks ? S.tracks[size_t(t)].name : std::string(); };
         for (const auto* silent : { &builtPools.silent, &netPools.silent }) for (int t : *silent) leave({ "instrument", "", named(t) }, Need(heap::MB, heap::MB / 4));
+        for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
+            const Track& tr = S.tracks[size_t(t)];
+            const auto hasPipes = [](const Patch& p) { return std::any_of(p.ops.begin(), p.ops.end(), pipes); };
+            const auto sound = [&](const auto& g) {
+                return hasPipes(g.patch) || std::any_of(g.kit.begin(), g.kit.end(), hasPipes)
+                    || std::any_of(g.layers.begin(), g.layers.end(), [&](const OpLayer& l) { return hasPipes(l.patch); });
+            };
+            if (!sound(tr) && !std::any_of(tr.sounds.begin(), tr.sounds.end(), sound)
+                && !std::any_of(tr.plucks.made.begin(), tr.plucks.made.end(), hasPipes)) continue;
+            auto& space = s->organRooms[t];
+            auto& cache = trk[size_t(t)].organRoom;
+            space = cache.lock();
+            if (!space) {
+                space = std::make_shared<OrganConsole::Room>();
+                space->prepare(sr, maxBlock);
+                cache = space;
+            }
+        }
         roomNow = roomFor(S); // (what its voices will borrow: Room.cpp)
         const size_t asks = roomNeed(roomNow).bytes;
         if (fitRoom(roomNow) || builtPools.fewer || netPools.fewer) leave({ "notes", "", "" }, Need(heap::MB, heap::MB / 4));
@@ -803,6 +828,14 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     // retired only now: the message thread may delete it at once, so nothing above may read it after this
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
+    for (int t = 0; t < numTracks; ++t) {
+        auto& organ = trk[size_t(t)].organ;
+        auto* space = p->organRooms[t].get();
+        if (organ.room != space) {
+            organ.room = space;
+            organ.clear();
+        }
+    }
     takeParts(); // (Parts.cpp)
     // The first snapshot has no previous performance to compare with.
     if (!held || another || reseed) seedStreams(cur->song.seed);
@@ -1285,12 +1318,22 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         if (!seat(t * numVoices + vi)) return -1;
     } else if (tr.mode == MODE_POLY) {
         double best = 1e300;
+        bool full = false;
         for (int i = 0; i < numVoices; ++i) {
             const Voice& v = vs[i];
-            if (!v.on) { if (!seat(t * numVoices + i)) continue; vi = i; best = 0; break; } // (no more voices to be had: one of the track's own)
+            if (!v.on) {
+                const int place = t * numVoices + i;
+                // A whole four may have been returned while a later one
+                // still has a free seat. Only skip further pool searches.
+                if (full) {
+                    if (!voices.seated(place / VoicePool<Voice>::four)) continue;
+                } else if (!seat(place, false)) { full = true; continue; }
+                vi = i; full = false; best = 0; break;
+            } // (no more voices to be had: one of the track's own)
             const double s = (v.held ? 4 : 0) + (v.fadeStep > 0 ? -8 : 0) + double(audibility(v)) + double(v.age) * 1e-12;
             if (s < best) { best = s; vi = i; }
         }
+        if (full) ++rtp.stolen;
         if (best > 1e299) return -1; // (it has none, and there is none for it)
     }
     // a circuit kept running (KEEP) is struck again as it stands. One of several players is another matter: only one who has just let

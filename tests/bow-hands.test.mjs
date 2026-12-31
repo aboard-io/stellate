@@ -110,7 +110,10 @@ for (const [sound, n] of /** @type {[string, number][]} */ ([['Violin, model', 5
   say('an edit plucks a note, and changes what is plucked');
 }
 { // only a score's pizz. rings past its written end: a plucked sound of one's own is stopped as the key is let go, however long its RELEASE
-  const own = r => { const p = JSON.parse(JSON.stringify(named('Pizzicato strings, model'))); for (const o of p.ops) if (o.env) o.env.r = r; return p; };
+  const own = r => ({
+    name: 'Pizzicato strings, raw', algo: 11, filter: 0, level: 90, slop: 0, player: 100, handling: 50, gain: 4.2,
+    ops: [39, 40, 41, 42].map((wave, i) => ({ type: 'PHYS', wave, pos: 64, posY: 60, posZ: 110, level: 100, pan: [-22, 10, 24, -14][i], vel: 85, cons: 0, damp: 50, dens: 50, env: { a: 0, d: 300, s: 100, r } })),
+  });
   const ends = async r => { const s = song([[[0, 55, 1]]]); s.tracks[0].patch = own(r); const x = await play(s, 2); return level(x, 0.05, 0.1) - level(x, 0.7, 0.1); };
   const short = await ends(260), long = await ends(1500);
   assert.ok(short > 65 && long > 65, `stopped with the key, ${short} and ${long} dB down`);

@@ -73,7 +73,7 @@ int main() {
         const std::string click = std::string("{\"name\":\"C\",\"algo\":11,\"filter\":0,\"level\":100,\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"fixed\":1,\"hz\":2000,\"keytrack\":0,") + ENV + "}]}";
         const std::string pat = "{\"name\":\"Q\",\"len\":16,\"notes\":[{\"s\":0,\"n\":0,\"l\":1,\"v\":110,\"p\":100},{\"s\":4,\"n\":0,\"l\":1,\"v\":110,\"p\":100},"
                                 "{\"s\":8,\"n\":0,\"l\":1,\"v\":110,\"p\":100},{\"s\":12,\"n\":0,\"l\":1,\"v\":110,\"p\":100}]}";
-        const std::string song = "{\"v\":5,\"bpm\":120,\"swing\":0,\"tracks\":[{\"name\":\"D\",\"mode\":3,\"level\":100,\"kit\":[" + click + "],\"patterns\":[" + pat + "]}]," + DRY + "}";
+        const std::string song = "{\"v\":5,\"bpm\":120,\"swing\":50,\"tracks\":[{\"name\":\"D\",\"mode\":3,\"level\":100,\"kit\":[" + click + "],\"patterns\":[" + pat + "]}]," + DRY + "}";
         if (!st.setSong(song)) { std::printf("bad song\n"); return 1; }
         e.allOff();
         { std::vector<float> sl(256), sr(256); for (int b = 0; b < int(SR / 256); ++b) e.process(sl.data(), sr.data(), nullptr, 256); } // (a second: the last test's note gone)

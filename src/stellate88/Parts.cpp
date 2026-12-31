@@ -259,7 +259,10 @@ template <class F> void Engine::eachPart(Song& S, F f) {
             for (const auto& s : tr.sounds) sounds(s.patch);
             for (const Patch& p : tr.plucks.made) sounds(p);
             const Track& in = tr.into >= 0 && tr.into < S.nTracks ? S.tracks[size_t(tr.into)] : tr; // (PLAYS INTO: the instrument's)
-            for (int s = 0; s <= int(in.sounds.size()); ++s) layers = std::max(layers, std::min(int(in.layersOf(s).size()), maxLayers));
+            for (int s = 0; s <= int(in.sounds.size()); ++s) {
+                layers = std::max(layers, std::min(int(in.layersOf(s).size()), maxLayers));
+                for (const OpLayer& l : in.layersOf(s)) sounds(l.patch);
+            }
         }
         TrackRt& rt = trk[size_t(t)];
         f(rt.more, here ? tr.moreDests : 0, [&] { return made<TrackRt::Moves>(size_t(tr.moreDests)); });

@@ -12,6 +12,7 @@ extern "C" {
 void s88_init(double sampleRate, int block);
 int s88_load_library(const char* json, const unsigned char* bytes, int size);
 int s88_load_tables(const char* json, const unsigned char* bytes, int size);
+int s88_load_card(const char* name, const char* json, const unsigned char* bytes, int size);
 const char* s88_call(const char* cmd, const char* argsJson);
 void s88_process(int n);
 float* s88_out_left();
@@ -34,6 +35,10 @@ int main(int argc, char** argv) {
     const std::string lj = slurp(ui + "/samples.json"), lw = slurp(ui + "/samples.wav"), tj = slurp(ui + "/tables.json"), tw = slurp(ui + "/tables.wav");
     s88_load_library(lj.c_str(), reinterpret_cast<const unsigned char*>(lw.data()), int(lw.size()));
     s88_load_tables(tj.c_str(), reinterpret_cast<const unsigned char*>(tw.data()), int(tw.size()));
+    for (const char* card : { "singer-soprano.bin", "singer-mezzo-soprano.bin", "singer-contralto.bin", "singer-tenor.bin", "singer-baritone.bin", "singer-bass.bin" }) {
+        const std::string data = slurp(ui + "/cards/" + card);
+        if (!data.empty()) s88_load_card((std::string("cards/") + card).c_str(), "", reinterpret_cast<const unsigned char*>(data.data()), int(data.size()));
+    }
     const std::string song = slurp(argv[2]);
     s88_call("setSong", ("[" + quote(song) + "]").c_str());
     s88_call("transport", "[{\"mode\":\"PATTERN\"}]");

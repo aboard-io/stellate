@@ -8,12 +8,13 @@
 //                                   written in SPL (docs/SPL-TESTS.md) and what no test touches; a few minutes
 //   node tools/test.mjs gate        before a release: the fast suite, the type and copy checks, ctest (less the CPU-time
 //                                   tests, which want a quiet machine: zsh tools/check.sh full)
+//   node tools/test.mjs --stale     every native, node and command check that no runner runs (tools/checks.tsv)
 //
 // Prints what failed and the time taken; exits 1 on a failure.
 import { spawn } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,6 +42,93 @@ const splSays = out => {
   }
   return says.join('\n');
 };
+
+if (arg === '--stale') {
+  const cm = readFileSync(join(ROOT, 'CMakeLists.txt'), 'utf8');
+  const execs = new Map();
+  for (const m of cm.matchAll(/add_executable\(\s*([^\s)]+)\s+(?:EXCLUDE_FROM_ALL\s+)?([^\s)]+)/g)) execs.set(m[1], m[2]);
+  const ctests = [], ctestFiles = new Set(['tests/s88test.cpp', 'tests/s88rawrender.cpp']);
+  let loopVar = null, loopVals = null, inPlugins = false;
+  for (const raw of cm.split('\n')) {
+    const l = raw.trim();
+    if (/^if\(S88_PLUGINS\)/.test(l)) inPlugins = true;
+    else if (/^endif\(\)\s*#\s*S88_PLUGINS/.test(l)) inPlugins = false;
+    const fm = l.match(/^foreach\(\s*(\w+)\s+([^)]+)\)/);
+    if (fm) {
+      loopVar = fm[1]; const parts = fm[2].trim().split(/\s+/);
+      loopVals = parts[0] === 'RANGE' ? Array.from({ length: (parts.length === 2 ? +parts[1] : +parts[2] - +parts[1]) + 1 }, (_, k) => String((parts.length === 2 ? 0 : +parts[1]) + k)) : parts;
+      continue;
+    }
+    if (/^endforeach\(/.test(l)) { loopVar = null; loopVals = null; continue; }
+    const tm = l.match(/^add_test\(\s*NAME\s+([^\s)]+)\s+COMMAND\s+([^)#]+)/);
+    if (!tm) continue;
+    for (const v of loopVar ? loopVals : [null]) {
+      const name = v === null ? tm[1] : tm[1].replace('${' + loopVar + '}', v);
+      const cmd = tm[2].trim().split(/\s+/);
+      if (name === 's88test' && cmd[0] === 's88test') continue;
+      let file = cmd[0] === '${NODE_EXECUTABLE}' ? (cmd.find(a => a.includes('${CMAKE_SOURCE_DIR}/')) || '').replace(/^.*\$\{CMAKE_SOURCE_DIR\}\//, '') : (execs.get(cmd[0]) || cmd[0]);
+      const runner = inPlugins ? 'ctest-plugins' : new RegExp(TIMED).test(name) ? 'ctest-timed' : 'ctest';
+      ctests.push({ kind: 'native', name, file, runner });
+      if (file) ctestFiles.add(file);
+    }
+  }
+  const walk = (/** @type {string} */ dir, /** @type {string[]} */ out = []) => {
+    for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+      const p = posix.join(dir, e.name);
+      if (e.isDirectory()) { if (!(dir === 'tests' && /^(browser|fixtures|fuzz|golden|commands)$/.test(e.name))) walk(p, out); }
+      else out.push(p);
+    }
+    return out;
+  };
+  const allTests = walk('tests').sort(), unitSet = new Set(UNIT), imported = new Set();
+  const walkAll = (/** @type {string} */ dir, /** @type {string[]} */ out = []) => {
+    for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+      const p = posix.join(dir, e.name);
+      if (e.isDirectory()) { if (!/^(fixtures|fuzz|golden|node_modules)$/.test(e.name)) walkAll(p, out); }
+      else if (/\.(m?js|ts)$/.test(e.name)) out.push(p);
+    }
+    return out;
+  };
+  for (const dir of ['tests', 'tools']) {
+    for (const f of walkAll(dir)) for (const m of readFileSync(join(ROOT, f), 'utf8').matchAll(/(?:from|import\(?|require\()\s*['"](\.[^'"]+)['"]/g))
+      imported.add(posix.normalize(posix.join(posix.dirname(f), m[1])));
+  }
+  const live = [...ctests];
+  for (const f of allTests) {
+    if (f.endsWith('.cpp') && !ctestFiles.has(f)) live.push({ kind: 'native', name: f.replace(/^tests\/|\.cpp$/g, ''), file: f, runner: 'none' });
+    else if (f.endsWith('.test.mjs')) {
+      const runner = unitSet.has(f) ? 'test.mjs' : ctestFiles.has(f) ? 'ctest' : f.startsWith('tests/together/') ? 'together' : f.startsWith('tests/daw/') ? 'vitest' : 'none';
+      live.push({ kind: 'node', name: f, file: f, runner });
+    } else if (f.endsWith('.mjs') && !ctestFiles.has(f) && !imported.has(f)) {
+      live.push({ kind: 'node', name: f, file: f, runner: 'none' });
+    }
+  }
+  for (const f of readdirSync(join(ROOT, 'tests/commands')).filter(x => x.endsWith('.js') && x !== 'run.js').sort())
+    live.push({ kind: 'command', name: f.slice(0, -3), file: `tests/commands/${f}`, runner: 'commands' });
+  const tsvPath = join(ROOT, 'tools/checks.tsv'), secs = new Map(), listed = new Map(), drift = [];
+  if (existsSync(tsvPath)) for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
+    if (!line || line.startsWith('#')) continue;
+    const [kind, name, file, runner, s] = line.split('\t');
+    const k = `${kind}\t${name}`;
+    if (listed.has(k)) drift.push('duplicate ' + k);
+    listed.set(k, file + '\t' + runner);
+    secs.set(k, s || '-');
+  }
+  const liveKeys = new Set(live.map(c => `${c.kind}\t${c.name}`));
+  const unrun = live.filter(c => c.runner === 'none');
+  const special = live.filter(c => /^(ctest-timed|ctest-plugins|together|vitest)$/.test(c.runner));
+  for (const c of unrun) console.log(`none\t${c.kind}\t${c.name}\t${secs.get(`${c.kind}\t${c.name}`) || '-'}\t${c.file}`);
+  for (const c of live) {
+    const k = c.kind + '\t' + c.name, actual = c.file + '\t' + c.runner;
+    if (listed.has(k) && listed.get(k) !== actual) drift.push(k + '\t' + actual);
+  }
+  const missing = [...liveKeys].filter(k => !listed.has(k)), gone = [...listed.keys()].filter(k => !liveKeys.has(k));
+  if (drift.length) console.log('changed file or runner, or duplicate entry in tools/checks.tsv:\n  ' + drift.join('\n  '));
+  if (missing.length) console.log(`\nmissing from tools/checks.tsv (${missing.length}):\n  ${missing.slice(0, 20).join('\n  ')}`);
+  if (gone.length) console.log(`\ngone from disk (${gone.length}):\n  ${gone.slice(0, 20).join('\n  ')}`);
+  console.log(`\nstale: ${unrun.length} checks run by no runner (${unrun.filter(c => c.kind === 'native').length} native, ${unrun.filter(c => c.kind === 'node').length} node, ${unrun.filter(c => c.kind === 'command').length} command); ${special.length} special-suite only; ${live.length} total`);
+  process.exit(missing.length || gone.length || drift.length ? 1 : 0);
+}
 
 const { map, files, home } = await import('./products.mjs');
 if (map.products[arg] || arg === 'together') { // one product's tests, or the products with each other

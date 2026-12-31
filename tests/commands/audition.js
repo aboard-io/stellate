@@ -1,7 +1,7 @@
 'use strict';
 // What a room tries on a pattern is heard and nowhere else: not in a file, a saved song, a mix or a recording.
 module.exports = (H,assert) => {
-  const { S88:M, S88Doc:doc, S88App:A, S88Host:host, S88Ops:O } = window;
+  const { S88:M, S88Doc:doc, S88App:A, S88Ops:O } = window;
   const room = 'audition';
   const t = 5, p = 0;
   const notes = s => s.tracks[t].patterns[p].notes;
@@ -29,15 +29,19 @@ module.exports = (H,assert) => {
     assert.deepEqual(notes(song),notes(original));
   }
   // Run the real job builders in a private window. Stop before encoding.
-  function exporter() {
+  function exporter(film) {
     const root = {
       ...Object.fromEntries(['S88TuningLine','S88Octave','S88Lock','S88Heard'].map(name=>[name,Reflect.get(window,name)])),
+      S88App:{ audition:A.audition }, S88Doc:doc, S88Host:{ say() {} },
+      S88C:{ exec(id,o) { assert.equal(id,'song.export'); return root.S88App.exporter.run(o); } },
       S88:{ ...M },S88L10n:window.S88L10n,
       S88Web:{ engineTag:'?v=test', exportRoms:async () => ({}) },
     };
     class Worker {
       constructor(/** @type {string} */ url) { assert.equal(url,'export-worker.js?v=test'); }
-      postMessage({ smart }) { this.onmessage({ data:{ done:smart.song } }); }
+      postMessage({ smart,job }) {
+        if (job) { film.audio=job.song; this.onmessage({ data:{ stopped:true } }); return; }
+        this.onmessage({ data:{ done:smart.song } }); }
       terminate() {}
     }
     for (const file of ['export-core','export-page']) {
@@ -61,33 +65,41 @@ module.exports = (H,assert) => {
       } finally { listen(); }
     };
   }
-  tests[room+': film gets the written song and the video cannot bake preview notes'] = async () => {
-    const s = H.clone(M.song);
-    for (const tr of s.tracks) if (tr.mode === 4) tr.clips = [];
+  tests[room+': film cuts the written score and sends only that score to the audio worker'] = async () => {
+    const s=H.clone(M.song);
+    for (const tr of s.tracks) if (tr.mode===4) tr.clips=[];
     doc.load(s);
-    const prior = M.offline, last = A.render.last;
-    const was = host.use({ encoder:async () => ({}) });
-    let film;
-    M.offline = () => ({
-      call(k,json) {
-        if (k === 'setSong') film = JSON.parse(json);
-        return false; // stop at the offline engine boundary
-      },
-    });
+    const original=H.clone(M.song), film={};
+    let go;
+    // Drive the video-only export button. Stop at the worker, before decoding or drawing.
+    const h=(_,a) => {
+      if (a?.['data-k']==='exgo') go=a.onclick;
+      return { append(){}, addEventListener(){}, replaceChildren(){}, setAttribute(){},
+        classList:{ toggle(){} }, firstChild:{ style:{} } };
+    };
     try {
       start();
-      await A.render.start();
-      assert(film,A.render.last);
-      clean(film);
-      H.replyOverride = k => k === 'render' ? notes(M.previewPattern(M.song)) : undefined;
+      assert.notDeepEqual(notes(M.previewPattern(M.song)),notes(original));
+      const root={
+        S88:M, S88ExportPage:exporter(film), S88Web:{ exportRoms(){} },
+        S88L10n:window.S88L10n, S88Units:{ bytes:String,percent:String }, S88Plain:{ h, choice:h },
+        S88Rooms:{ made:{}, need(){}, title(){} }, S88VideoEngine:{}, S88NewSchool:{},
+        S88Video:{ project:()=>({ scenes:[{}] }) },
+        S88App:{ eras:()=>[], eraNow:()=>null, film:{ cut(song){ film.picture=song; } } },
+      };
+      const src=require('node:fs').readFileSync(require.resolve('../../ui/room-export.js'),'utf8');
+      new Function('window','localStorage','innerWidth',src)(root,{ getItem:()=>JSON.stringify({ video:true,mix:false }) },800);
+      const page=await root.S88Rooms.made.export(h(),{
+        keep:f=>f(), bars:()=>original.sections.length, secName:()=>'', secStart:k=>k, secBars:()=>1,
+        X:{ videoMods(){} },
+      });
+      page.paint();
+      await go();
+      clean(film.picture,original);
+      clean(film.audio,original);
+      H.replyOverride=k=>k==='render'?notes(M.previewPattern(M.song)):undefined;
       assert.notDeepEqual(await M.call('render',t,p),notes(M.previewPattern(M.song)));
-    } finally {
-      M.offline = prior;
-      A.render.last = last;
-      host.use(was);
-      H.replyOverride = null;
-      listen();
-    }
+    } finally { H.replyOverride=undefined; listen(); }
   };
   tests[room+': Smart Mix by ear sends the written song to its worker'] = async () => {
     const s = H.clone(M.song);
