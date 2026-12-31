@@ -62,10 +62,8 @@ module.exports = H => {
     s.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ k) => (sc.pats || []).forEach((/** @type {number} */ p, /** @type {number} */ t) => { if (p >= 0) say(`scenes.${k}.pats.${t}`, 'pattern', s.tracks[t]?.patterns[p]); }));
     (s.zones || []).forEach((/** @type {any} */ z, /** @type {number} */ k) => track(`zones.${k}.t`, z.t));
     (s.loops || []).forEach((/** @type {any} */ z, /** @type {number} */ k) => track(`loops.${k}.track`, z.track));
-    track('remix.target', s.remix?.target); track('tapeTable.from', s.tapeTable?.from); track('video.kara.t', s.video?.kara?.t);
-    (s.video?.motion || []).forEach((/** @type {any} */ m, /** @type {number} */ k) => m && track(`video.motion.${k}.track`, m.track));
-    (s.video?.channels || []).forEach((/** @type {any} */ c, /** @type {number} */ k) => { if (c) for (const f of ['prog', 'fx', 'wprog']) design(`video.channels.${k}.${f}`, c[f]); });
-    (s.video?.generators || []).forEach((/** @type {any} */ c, /** @type {number} */ k) => c && design(`video.generators.${k}.prog`, c.prog));
+    track('remix.target', s.remix?.target); track('tapeTable.from', s.tapeTable?.from);
+    (s.drawings?.motion || []).forEach((/** @type {any} */ m, /** @type {number} */ k) => m && track(`drawings.motion.${k}.track`, m.track));
     (s.tables || []).forEach((/** @type {any} */ t, /** @type {number} */ k) => design(`tables.${k}.design`, t.design));
     Object.entries(s.midiKnobs || {}).forEach(([cc, p]) => place(`midiKnobs.${cc}`, s, /** @type {any} */ (p)));
     (s.automation || []).forEach((/** @type {any} */ l) => { const q = l.target || {}, at = `automation.${l.id}`;

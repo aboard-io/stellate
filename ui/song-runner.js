@@ -35,7 +35,7 @@ function release() {
   if (busy) return;
   clearTimeout(idle);
   machine?.close();
-  machine = drawing = null;
+  machine = null;
 }
 function rest() {
   if (busy) return;
@@ -83,7 +83,6 @@ async function play(/** @type {string} */ src) {
 }
 /** @param {any} w @param {() => Promise<any>} job */
 async function apart(w, job) {
-  drawing = null;
   const clear = () => w.S88C.exec('song.init', {}, { confirmed: true });
   await clear();
   w.S88Doc.clearHistory();
@@ -156,25 +155,18 @@ async function runCell(w, src, from) {
   const media = await recorded(w);
   return { ok: true, song: copy(w.S88.song), media, at: { track: U.track, section: U.arrange.at | 0 }, vars: new Map([...sess.vars].map(([k, v]) => [k, copy(v)])), defs: sess.defs, out: [...(r.out || [])], cmds };
 }
-/** the song whose picture the machine's video chip is drawing @type {any} */
-let drawing = null;
-/** the picture a song shows at a step: { w, h, px }, from the VSE-88 in the hidden machine; status: the engine's, so that
- *  what moves with the sound moves (null: at rest). null where it is busy or has none @param {any} song @param {number} step @param {any} [status] */
-const picture = (song, step, status) => queue(async () => {
-  const w = await ready(), vid = w.S88App.vid, M = w.S88;
-  if (!vid.ready()) await vid.load(); if (!vid.ready()) return null;
-  if (drawing !== song) { w.S88C.exec('song.load', { song: JSON.parse(JSON.stringify(song)), fresh: true }); vid.restart(); drawing = song; }
-  const was = [M.status, M.vidMod], t = { ...((status || M.status || {}).transport || {}), playing: true, mode: 'SONG', posSteps: step };
-  try { M.status = { ...(status || M.status || {}), transport: t }; M.vidMod = Array.isArray(M.status.vidMod) ? M.status.vidMod : null; vid.exportStep = step; vid.step(1); }
-  finally { delete vid.exportStep; [M.status, M.vidMod] = was; }
-  const px = vid.rgba(), wide = vid.of(M.song).wide ? 1 : 0;
-  return px ? { px, w: px.length === 320 * 200 * 4 ? 320 : px.length / 4 / 200, h: 200, wide } : null;
+
+// Script previews and clips read the same drawing at the song cursor.
+/** @param {Song} song @param {number} step */
+const picture = (song,step) => queue(async () => {
+  const w=await ready(), app=w.S88App;
+  const slot=app.motion.pictureSlots(song)[0];
+  return slot==null ? null : app.drawings.picture(song,slot,step);
 });
 
 /** the tests in a script's text, run in the hidden page: what each came to, a line at a time @param {string} src */
 const test = src => queue(async () => {
   const w = await ready();
-  drawing = null;
   return w.S88App.splTestLines(src);
 });
 

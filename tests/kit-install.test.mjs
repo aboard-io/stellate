@@ -352,23 +352,6 @@ const KIT_CASES = [
     `,
   },
   {
-    id: 'video-kit',
-    pkg: '@stellate/video-kit',
-    js: `
-      import { createVideoEngine, VIDEO_MODES, VIDEO_SPEC } from '@stellate/video-kit';
-      if (VIDEO_SPEC.chip !== 'VSE-88' || VIDEO_MODES.length === 0) throw Error('bad spec');
-      const v = createVideoEngine({ call: (cmd, ...args) => cmd + ':' + args.length });
-      if (v.renderFrame(0.5) !== 'renderFrame:1') throw Error('bad renderFrame');
-      v.dispose();
-    `,
-    tsExtra: `
-      // @ts-expect-error Video host requires call().
-      createVideoEngine({});
-      // @ts-expect-error VIDEO_SPEC is readonly.
-      VIDEO_SPEC.maxInstructions = 128;
-    `,
-  },
-  {
     id: 'atlas-kit',
     pkg: '@stellate/atlas-kit',
     js: `

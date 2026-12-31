@@ -26,7 +26,8 @@ const rackOf = (g, NTs = MC().NODES, voice = true) => {
   /** a module's jack for a node's socket: the one there, or made (named as the socket, or as the faceplate names it) */
   const jack = (/** @type {MicroNode} */ n, /** @type {'in' | 'out'} */ dir, /** @type {number} */ port, as = '') => {
     const m = /** @type {RackModule} */ (at.get(n.id)), have = m.jacks.find(j => j.node === n.id && j.dir === dir && j.port === port); if (have) return have;
-    const T = NTs[n.type], q = (dir === 'in' ? T.ins : T.outs)[port]; let name = as || (voice && n.type === 'IN' && port === 0 ? 'PHASE' : up(q[0])), k = 1;
+    const T = NTs[n.type]; if (!T) throw Error(n.type);
+    const q = (dir === 'in' ? T.ins : T.outs)[port]; let name = as || (voice && n.type === 'IN' && port === 0 ? 'PHASE' : up(q[0])), k = 1;
     const base = name; while (m.jacks.some(j => j.name === name && j.dir === dir)) name = base + ' ' + (++k);
     /** @type {RackJack} */ const j = { name, dir, node: n.id, port, kind: String(q[1]), wired: false }; m.jacks.push(j); return j;
   };
@@ -529,7 +530,7 @@ function referenced(song, old, replacing) {
     return Object.values(value).some(uses);
   }
   return song.tracks.some((tr,i) => uses(i === replacing ? { ...tr, patch:null } : tr)) ||
-    uses(song.buses) || uses(song.mix) || uses(song.video) || uses(song.tapeTable) ||
+    uses(song.buses) || uses(song.mix) || uses(song.tapeTable) ||
     !!song.micro?.some((program,i) => i !== old.design && uses(program.graph));
 }
 

@@ -465,6 +465,13 @@ const pictured = {
     const bars = g.bars(), look = { size: 'note', weight: 'leaf', ink: 'dark' };
     pen.rect(0, 0, pen.w, pen.h, { fill: 'lane', corner: Math.min(4, pen.h / 5) });
     let at = 0;
+    const tracks=S().videoLab?.tracks;
+    if (tracks?.length) {
+      const high=pen.h/tracks.length;
+      tracks.forEach((t,i)=>t.clips.forEach(c=>
+        pen.rect(c.at*pen.w/(bars*4),i*high,c.len*pen.w/(bars*4),high-1,{fill:'part',corner:2})));
+      return;
+    }
     const l = g.X.scenes(), say = pen.h >= 13 && l.every(q => pen.measure(q.name, look) <= q.bars / bars * pen.w - 8);
     for (const q of l) {
       const x = at / bars * pen.w, w = Math.min(pen.w - x, q.bars / bars * pen.w);

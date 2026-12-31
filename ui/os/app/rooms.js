@@ -586,7 +586,7 @@ const bandSong = async label => {
 A.roomTiles = () => {
   const meta = (/** @type {string} */ id) => A.splMetadata['studios/' + id] || {};
   /** @type {RoomTile[]} */ const out = [
-    { id: 'daw', kind: 'page', page: 'notes', title: 'STELLATE DAW', about: 'The flagship 8-track workstation: notes, synth, mixer, VSE-88 video, and SPL rack.', icon: 'pPattern', tag: 'DAW' },
+    { id: 'daw', kind: 'page', page: 'notes', title: 'STELLATE DAW', about: 'The flagship 8-track workstation: notes, synth, mixer, VideoLab, and SPL rack.', icon: 'pPattern', tag: 'DAW' },
   ];
   for (const c of /** @type {any} */ (A).playStudios || []) {
     out.push({ id: c.id, kind: 'play', title: String(c.title).toUpperCase(), about: String(c.about || ''), icon: String(c.icon || 'piano'), tag: 'PLAY' });

@@ -68,10 +68,6 @@
       "types": "./kits/mod-kit/index.d.ts",
       "import": "./kits/mod-kit/index.mjs"
     },
-    "./video-kit": {
-      "types": "./kits/video-kit/index.d.ts",
-      "import": "./kits/video-kit/index.mjs"
-    },
     "./atlas-kit": {
       "types": "./kits/atlas-kit/index.d.ts",
       "import": "./kits/atlas-kit/index.mjs"

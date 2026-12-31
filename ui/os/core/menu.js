@@ -24,13 +24,13 @@ const PLACES = {
   mix: 'Mix', 'mix.inserts': 'Mix > Effect', 'mix.eq': 'Mix > Tone', buses: 'Mix > Bus', 'buses.#.inserts': 'Mix > Bus > Effect', 'buses.#.eq': 'Mix > Bus > Tone', console: 'Mix > Console',
   progs: 'Chords', scenes: 'Arrange > Scene', sections: 'Arrange > Section', automation: 'Arrange > Automation', perform: 'Song > Ramps and stutter', remix: 'Arrange > Remix', prog: 'Chords > Old chords',
   loops: 'Loop', loss: 'Loss', 'loss.#.inserts': 'Loss > Effect', tapeTable: 'Room > Tape', zones: 'Keyboards > Zone', tempo: 'Song > Tempo change',
-  tables: 'Library > Wave cubes', cubes: 'Library > Wave cubes', paths: 'Library > Path', micro: 'Library > Microcode', transforms: 'Library > Transforms', video: 'Picture', labs: 'Labs',
+  tables: 'Library > Wave cubes', cubes: 'Library > Wave cubes', paths: 'Library > Path', micro: 'Library > Microcode', transforms: 'Library > Transforms', videoLab: 'Picture', drawings: 'Picture', labs: 'Labs',
 };
 /** a setting that is at home elsewhere than in what holds it @type {Record<string, string>} */
 const AWAY = { master: 'Mix', lossDry: 'Loss', mixWas: 'Mix', curScene: 'Arrange > Scene', 'tracks.#.cur': 'Track > Pattern', sampleLoops: 'Library', importEra: 'Library', film: 'Picture > Film', band: 'Band' };
 /** parts of a song that are no place of their own, and why @type {Record<string, string>} */
 const LEFT = {
-  loops: 'the loops as they stand, written down by the looper: a loop\'s commands set them', v: 'the version of the format', 'video.v': 'the version of the format', id: 'a name for the machine', s85: 'kept from an old song', fold: 'kept from an old song', 'tracks.#.insert': 'the first of inserts, as it was once', 'tracks.#.sounds': 'the track\'s other sounds, each as its Sound is when chosen', transformLinks: 'live transform links managed by transform.* commands',
+  loops: 'the loops as they stand, written down by the looper: a loop\'s commands set them', v: 'the version of the format', id: 'a name for the machine', s85: 'kept from an old song', fold: 'kept from an old song', 'tracks.#.insert': 'the first of inserts, as it was once', 'tracks.#.sounds': 'the track\'s other sounds, each as its Sound is when chosen', transformLinks: 'live transform links managed by transform.* commands',
 };
 // ======================================================================= where the commands are: a family, or a command by its name
 /** @type {Record<string, string>} */
@@ -54,7 +54,7 @@ const HOMES = {
   Chords: 'prog', 'Chords > Chord': 'chord chords', Arrange: 'arrange form', 'Arrange > Scene': 'scene live session', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Remix': 'remix',
   Loop: 'loop', Loss: 'loss', 'Tape > Loop': 'tape',
   'Keyboards > Zone': 'zone', 'Keyboards > MIDI': 'midi', 'Song > Inputs and outputs': 'io', Band: 'band', 'Library > Wave cubes': 'cube', 'Library > Path': 'paths', 'Library > Kept': 'library',
-  Picture: 'vid', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', 'Picture > Solid': 'solid', Design: 'design',
+  Picture: 'video', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', Design: 'design',
   Room: 'room stand scope optics seq', 'Picture > Video synth': 'videosynth', 'Studios > Studio': 'studio', 'Studios > Lesson': 'lesson', 'Studios > Acoustics': 'acoustics', 'Studios > Production': 'prod', 'Studios > Play': 'play', 'Studios > Decks': 'dj', 'Studios > Course': 'course',
   'Studios > Rhythm lesson': 'beat', 'Labs > The Yard': 'yard', 'Labs > Frogs': 'frogs', 'Labs > Tide': 'tide', 'Labs > Purl': 'purl', 'Labs > Proof': 'proof', 'Labs > Stoats': 'stoats game', 'Labs > Drones': 'drone', 'Labs > Machine Builder': 'builder', 'Labs > West': 'west', 'Labs > Life': 'life', 'Labs > Radiophonic': 'radiophonic', 'Labs > Chord harp': 'chordHarp', 'Labs > Synth book': 'synthbook', 'Labs > New school': 'newSchool', 'Labs > Visual lab': 'visualLab', 'Program > Script': 'spl macro', 'Program > Kit': 'sdk',
   'Page > Go': 'go', 'Page > Menus': 'menu list dialog', 'Page > View': 'view text icon', 'Page > Help': 'help', 'Page > Feedback': 'feedback faults glitches', 'Page > Controls': 'controls', 'Page > Pointer': 'pointer',
@@ -62,14 +62,13 @@ const HOMES = {
 /** a command that is elsewhere than its family @type {Record<string, string>} */
 const APART = { 'pad.whole': 'Track > Sound', 'patch.value': 'Track > Sound', 'scene.newProg': 'Chords', 'scene.prog': 'Chords', 'audio.input': 'Keyboards', 'machine.dac': 'Song > Machine' };
 /** a big family by the start of what its commands are called @type {[RegExp, string][]} */
-const PARTS = [[/^optics\.(cable|power|flashes|set|preset|move)$/, 'Picture > Glitch'], [/^room\.tape\./, 'Room > Tape'], [/^room\.air\./, 'Room > Air'], [/^io\.bus/, 'Song > Inputs and outputs > Bus'], [/^io\.hwInsert/, 'Song > Inputs and outputs > Hardware effect'], [/^vid\.cue/, 'Picture > Cue'], [/^vid\.box/, 'Picture > Boxes'], [/^vid\.clip/, 'Picture > Clip'], [/^vid\.lib/, 'Picture > Library'], [/^vid\.kara/, 'Picture > Sing along'], [/^vid\.photo/, 'Picture > Photos'], [/^vid\.art/, 'Picture > Art'], [/^vid\.wipe/, 'Picture > Wipes'], [/^vid\.title/, 'Picture > Titles']];
-const partOf = (/** @type {string} */ id, /** @type {Any} */ args) => /^vid\./.test(id) && args && args.ch ? 'Picture > Channel' : null; // (of one channel of the picture)
+const PARTS = [[/^optics\.(cable|power|flashes|set|preset|move)$/, 'Picture > Glitch'], [/^room\.tape\./, 'Room > Tape'], [/^room\.air\./, 'Room > Air'], [/^io\.bus/, 'Song > Inputs and outputs > Bus'], [/^io\.hwInsert/, 'Song > Inputs and outputs > Hardware effect']];
 /** a package's own families: { lab: 'Labs' } @param {Record<string, string>} table */
 const home = table => { for (const f in table) OWN[f] = table[f]; tree = null; };
 /** @type {Record<string, string>} */ const OWN = {};
 const FAMILY = Object.fromEntries(Object.entries(HOMES).flatMap(([p, l]) => l.split(' ').map(f => [f, p])));
 /** @param {string} id */
-const homeOf = id => { const w = id.split('.'), p = PARTS.find(x => x[0].test(id)); if (APART[id]) return APART[id]; if (p) return p[1]; const c = partOf(id, (/** @type {Any} */ (C.get(id)) || {}).args); if (c) return c; const at = OWN[w[0]] || FAMILY[w[0]]; return at && [at, ...w.slice(1, -1).map(T.word)].join(JOIN); };
+const homeOf = id => { const w = id.split('.'), p = PARTS.find(x => x[0].test(id)); if (APART[id]) return APART[id]; if (p) return p[1]; const at = OWN[w[0]] || FAMILY[w[0]]; return at && [at, ...w.slice(1, -1).map(T.word)].join(JOIN); };
 // ======================================================================= what comes first
 // (at a place with much under it: the settings that matter most from below it, before its own. Each is still at home where it is)
 /** @type {Record<string, string>} */
@@ -89,14 +88,15 @@ const FIRST = {
   Mix: 'master mix.gain mix.glue mix.width mix.tape mix.ceiling mix.limiter',
   'Mix > Bus': 'buses.#.level buses.#.pan buses.#.out buses.#.mute buses.#.solo',
   Song: 'bpm swing key scale swell edit.undo edit.redo', 'Arrange > Scene': 'scene.launch scenes.#.name', 'Arrange > Section': 'sections.#.bars sections.#.repeat sections.#.scene',
-  Loop: 'loop.rec loop.play loop.stop loop.dub loop.level loop.fade loop.reverse loop.undo', 'Picture > Channel': 'video.channels.#.fader video.channels.#.speed video.channels.#.zoom video.channels.#.x video.channels.#.y video.channels.#.gen video.channels.#.blend video.channels.#.mute', Picture: 'video.channels.#.fader video.channels.#.speed video.channels.#.zoom video.channels.#.x video.channels.#.y',
+  Loop: 'loop.rec loop.play loop.stop loop.dub loop.level loop.fade loop.reverse loop.undo', Picture: 'videoLab.tracks.#.opacity videoLab.tracks.#.x videoLab.tracks.#.y videoLab.tracks.#.size videoLab.tracks.#.turn',
 };
 // ======================================================================= kinds of control
 // turned, chosen, switched, typed, steps, drawn (S88Settings.how), and pressed, played, pad (a place in two directions)
 const KNOBS = new Set(['turned', 'chosen', 'switched']), PADS = new Set(['pressed', 'played', 'steps', 'pad']);
 const PLAYED = new Set(['keys.play']), ROW = new Set(['drum.hit', 'insert.gate', 'step.accent', 'step.slide', 'step.tie', 'design.genre.hit']);
 /** two settings that are one place, by what holds them */
-const PAIRS = /** @type {[RegExp, string, string, string][]} */ ([[/\.ops\.#$/, 'pos', 'posY', 'Place'], [/\.lfo\.#$/, 'pos', 'posY', 'Place'], [/\.places\.#$/, 'x', 'y', 'Point'], [/\.patch$/, 'micLX', 'micLY', 'Left mic'], [/\.patch$/, 'micRX', 'micRY', 'Right mic'], [/^video\.channels\.#$/, 'x', 'y', 'Point']]);
+/** @type {[RegExp, string, string, string][]} */
+const PAIRS = [[/\.ops\.#$/, 'pos', 'posY', 'Place'], [/\.lfo\.#$/, 'pos', 'posY', 'Place'], [/\.places\.#$/, 'x', 'y', 'Point'], [/\.patch$/, 'micLX', 'micLY', 'Left mic'], [/\.patch$/, 'micRX', 'micRY', 'Right mic']];
 const KIND = /** @type {Record<string, string>} */ ({ action: 'pressed', ask: 'typed', text: 'typed', toggle: 'switched', number: 'turned', choice: 'chosen' });
 
 // ======================================================================= short names
@@ -126,7 +126,7 @@ const PHRASE = {
   'section.copy': 'Duplicate section', 'section.own': 'Make section own', 'section.unlink': 'Unlink section',
   'band.another': 'Another take', 'band.undo': 'Undo band', 'follow.adopt': 'Adopt chords', 'aud.kind': 'Hear kind',
   'op.resynth': 'Analyse sound', 'audio.record': 'Record audio', 'audio.cube': 'Make wave cube',
-  'cube.wander': 'Wander cube', 'vid.random': 'Random video', 'paint.invertMask': 'Invert mask',
+  'cube.wander': 'Wander cube', 'paint.invertMask': 'Invert mask',
   'rack.cube': 'Rack as cube', 'rack.vary': 'Vary cube', 'loss.phase': 'Restart tape',
 };
 /** words made to fit: the words cut to share the room, their later vowels first @param {string} s @param {number} [n] */
@@ -401,7 +401,7 @@ const untold = (l, at) => { if (l.control !== 'pressed' || !l.id) return false; 
 const RISKY = /(?:^|\.)(?:remove|delete|clear|reset|init|empty|forget|wipe|erase|clean|del|delFrame|cueDel|keyDel|removeAll|clearTrack|clearLane|gardenClear|subwayClear|duetClear|pathClear)$|Remove$|Delete$|Clear$|Reset$/i;
 const NO_PAD = new Set([
   'track.select', 'sound.pad', 'sound.audition', 'pattern.queue', 'song.meter', 'song.modulate', 'song.import',
-  'transport.from', 'jam.name', 'jam.accept', 'insert.copy', 'insert.move', 'rack.module', 'solid.add',
+  'transport.from', 'jam.name', 'jam.accept', 'insert.copy', 'insert.move', 'rack.module',
   'paint.spread', 'paint.swap', 'paint.copyColour',
 ]);
 /** an action that cannot safely run from a one-touch pad @param {Leaf} l @param {Any} at */

@@ -54,17 +54,12 @@ s88_musl_math (MIT, third_party/musl-math/)
   └── s88_dsp_core (Json, Eq, Filter, FilterLib, Bbd, Reverb, Antialias, Converter, Glottis, FmVoice)
         └── s88_micro (Micro.cpp, MicroFrame.cpp — SPL DSP-88 VM)
               └── s88_engine (full DAW/synthesis/speech engine)
-
-vse88 / alias s88_vse (src/vse88/ — standalone fantasy video chip)
 ```
 
 ### Example downstream CMake usage
 
 ```cmake
 add_subdirectory(stellate88)
-
-# Just the fantasy video chip:
-target_link_libraries(my_visual_app PRIVATE s88_vse)
 
 # Just filters, EQ, reverb, BBD, JSON, Glottis, FM voice:
 target_link_libraries(my_dsp_app PRIVATE s88_dsp_core)

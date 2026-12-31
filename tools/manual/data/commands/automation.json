@@ -21,8 +21,7 @@
    "example": "lane.automate track=2 target=\"CUTOFF\"",
    "see": [
     "lane.add",
-    "auto.add",
-    "automation"
+    "auto.add"
    ]
   },
   "lane.add": {
@@ -203,7 +202,7 @@
    "about": "Adds a song lane for a setting. It starts with a rise over the whole song. If the song has a lane for the same setting, no second one is added.",
    "args": {
     "track": "The track, counted from 0. Without it, the lane is for the selected track. The settings of the whole song do not use it.",
-    "param": "The setting. For a track: `\"cutoff\"`, `\"res\"`, `\"drive\"`, `\"fenv\"`, `\"glide\"`, `\"width\"`, `\"level\"`, `\"pan\"` or `\"send\"`. For the song: `\"bpm\"`, `\"swing\"`, `\"master\"`, `\"vid.hue\"` or `\"vid.bright\"`. Without it, the setting is `\"cutoff\"`.",
+    "param": "The setting. For a track: `\"cutoff\"`, `\"res\"`, `\"drive\"`, `\"fenv\"`, `\"glide\"`, `\"width\"`, `\"level\"`, `\"pan\"` or `\"send\"`. For the song: `\"bpm\"`, `\"swing\"`, `\"master\"`. Without it, the setting is `\"cutoff\"`.",
     "label": "A name for the lane, up to 24 characters. Without it, the name is the track and the setting.",
     "module": "The part of the song the lane is in when it is no track: `\"master\"`, a bus or a send.",
     "lo": "The value of the setting where the lane is at 0. Without it, the lane covers the range the setting has.",
@@ -256,8 +255,7 @@
    "changes": "the recorder, not the song",
    "example": "auto.rec on=1",
    "see": [
-    "auto.add",
-    "live"
+    "auto.add"
    ]
   },
   "auto.point": {

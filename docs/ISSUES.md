@@ -4,7 +4,11 @@ What is known to be wrong, and what has not been checked. To close one, show it 
 
 ## Seen in this version
 
-Check each report against the build you intend to ship. No open defects are listed for this version.
+Check each report against the build you intend to ship. The
+[VideoLab](VIDEOLAB.md) data in six bundled songs has no player yet.
+Open Channel 88 and compare its picture to its saved Forecast clips.
+The test in `tests/video-lab.test.mjs` checks the edit and media, while
+the playback check still needs the track renderer.
 
 A lesson's place, its undo and the edits since the last save are kept only while the page is open. [Study recovery](#study-recovery) says what survives.
 

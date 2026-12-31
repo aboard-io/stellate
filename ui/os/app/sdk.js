@@ -29,7 +29,7 @@ const COMPONENTS = [
   { kind: 'jam_bar', about: 'Multiuser OST Jam Room bar: Start/Leave, Sync Song, Sync Play, P2P, and Relay', props: {} },
   { kind: 'keyboard', about: 'Scale-locked playable touch/mouse keys with live Jam Room broadcast', props: { track: 'int?', oct: 'int?', keys: 'int?' } },
   { kind: 'xy_pad', about: 'Expressive 2D XY performance surface mapped to any two parameters', props: { label: 'str?', x: 'ParamTarget', y: 'ParamTarget' } },
-  { kind: 'video', about: 'Live VSE-88 video chip preview monitor with social crop and title card', props: {} },
+  { kind: 'video', about: 'Live VideoLab preview monitor with social crop and title card', props: {} },
   { kind: 'solar_orbits', about: 'Orbital Euclidean rhythm planets generating live multi-track grooves', props: {} },
   { kind: 'subway_map', about: 'Harmonic Subway transit map for building chord progressions across lines', props: {} },
   { kind: 'call_response', about: 'Interactive melodic duet composer with live call-and-response replies', props: {} },
@@ -41,7 +41,7 @@ const COMPONENTS = [
   { kind: 'text', about: 'Styled text/status block with live {song}, {bpm}, {key}, {scale}, {track}, {chord} tokens', props: { lines: 'str[]' } },
 ];
 
-/** Canonical typed ParamTarget catalog bridging track, patch, chip, song, and VSE-88 video params */
+/** Canonical typed ParamTarget catalog bridging track, patch, chip, song, and VideoLab params */
 const PARAM_CATALOG = [
   { param: 'cutoff', scope: 'track', label: 'FILTER', min: 0, max: 100, unit: '%' },
   { param: 'res', scope: 'track', label: 'RES', min: 0, max: 100, unit: '%' },
@@ -55,8 +55,6 @@ const PARAM_CATALOG = [
   { param: 'bpm', scope: 'song', label: 'BPM', min: 60, max: 180, unit: ' BPM' },
   { param: 'swing', scope: 'song', label: 'SWING', min: 50, max: 75, unit: '%' },
   { param: 'master', scope: 'song', label: 'MAIN', min: 0, max: 100, unit: '%' },
-  { param: 'vid.hue', scope: 'video', label: 'VID HUE', min: 0, max: 360, unit: '°' },
-  { param: 'vid.bright', scope: 'video', label: 'VID BRIGHT', min: 0, max: 100, unit: '%' },
 ];
 
 const LAYOUTS = [
@@ -178,10 +176,19 @@ function resolveText(raw) {
     });
 }
 
+ /** @param {string} param */
+function videoControl(param) {
+  if (!String(param).startsWith('vid.lab.')) return null;
+  return window.S88VideoLab.setting(M.song,param);
+}
 /** Read a normalized 0..1 parameter value for SDK knobs, XY pads, and arrangement automation
  * @param {any} target @returns {{ value: number, display: string, label: string }} */
 function paramGet(target) {
   if (!target || typeof target !== 'object') return { value: 0.5, display: '50%', label: 'PARAM' };
+  const control=videoControl(target.param);
+  if (control) {
+    return {value:control.norm,display:String(control.value),label:target.label || control.label};
+  }
   const glitch = /^vid\.glitch\.(\w+)$/i.exec(target.param);
   if (glitch) {
     const r = /** @type {any} */ (window).S88PictureBus, key = glitch[1].toUpperCase();
@@ -219,12 +226,6 @@ function paramGet(target) {
     const v = +(M.song.master == null ? 85 : M.song.master);
     return { value: clamp(v / 100, 0, 1), display: Math.round(v) + '%', label: String(target.label || 'MAIN').toUpperCase() };
   }
-  if (p === 'vid.hue' || p === 'vid.bright') {
-    const ch = /** @type {any} */ (M.song.video && M.song.video.channels && M.song.video.channels[0]);
-    const raw = p === 'vid.hue' ? +((ch && ch.hue) || 0) : +((ch && ch.bright) ?? 50);
-    const maxV = p === 'vid.hue' ? 360 : 100;
-    return { value: clamp(raw / maxV, 0, 1), display: Math.round(raw) + (p === 'vid.hue' ? '°' : '%'), label: String(target.label || p.toUpperCase()) };
-  }
   if (!tr) return { value: 0.5, display: '—', label: String(target.label || p).toUpperCase() };
   if (p === 'pan') {
     const v = +(tr.pan || 0);
@@ -258,7 +259,7 @@ const PLAYED = { label: 'AUTOMATION', history: false, played: true };
 function paramApply(target, norm, how = PLAYED) {
   if (!target || typeof target !== 'object' || !M.song) return;
   if (AA.sheets?.knob(target)) return; // (read when a sheet is printed: ui/os/app/sheets.js)
-  if (/^vid\.(synth|glitch)\./i.test(target.param)) return;
+  if (/^vid\.(synth|glitch|lab)\./i.test(target.param)) return;
   const u = clamp(Number(norm) || 0, 0, 1);
   const p = String(target.param || 'level').toLowerCase();
   const ti = target.track != null ? clamp(target.track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1)) : (U.track | 0);
@@ -277,14 +278,6 @@ function paramApply(target, norm, how = PLAYED) {
   }
   if (p === 'master') {
     return put(['master'], Math.round(u * 100));
-  }
-  if (p === 'vid.hue' || p === 'vid.bright') {
-    const ch = /** @type {any} */ (M.song.video && M.song.video.channels && M.song.video.channels[0]);
-    if (ch) {
-      const k = p === 'vid.hue' ? 'hue' : 'bright';
-      put(['video', 'channels', 0, k], Math.round(u * (k === 'hue' ? 360 : 100)));
-    }
-    return;
   }
   if (!tr) return;
   if (p === 'pan') return put(['tracks', ti, 'pan'], Math.round(u * 200 - 100));
@@ -311,6 +304,10 @@ function paramSet(target, norm, merge) {
   if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
   const u = clamp(Number(norm) || 0, 0, 1);
   if (AA.auto && AA.auto.state.rec && A.playing && A.playing()) AA.auto.recordPoint(target, u);
+  const control=videoControl(target.param);
+  if (control) {
+    return C.exec('video.set',{address:target.param,value:control.read(u)},{merge:merge||null});
+  }
   const opt = merge ? { merge } : undefined, byHand = { label: 'EDIT', merge: merge || null };
   if (target.module && target.knob && A.roomKnob) {
     const k = A.roomKnob(String(target.module), String(target.knob));
@@ -330,7 +327,7 @@ function paramSet(target, norm, merge) {
   } else if (p === 'master') {
     if (C.get('mix.master')) C.exec('mix.master', { value: Math.round(u * 100) }, opt);
     else paramApply(target, u, byHand);
-  } else if (p === 'vid.hue' || p === 'vid.bright' || p === 'fenv' || p === 'glide' || p === 'width') {
+  } else if (p === 'fenv' || p === 'glide' || p === 'width') {
     paramApply(target, u, byHand);
   } else if (p === 'pan') {
     C.exec('track.pan', { t: ti, value: Math.round(u * 200 - 100) }, opt);

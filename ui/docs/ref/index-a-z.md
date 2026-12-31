@@ -19,6 +19,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A bar of seven](../rhythm.md#a-bar-of-seven), Rhythm from numbers
 - [A bar that you draw](../rhythm.md#a-bar-that-you-draw), Rhythm from numbers
 - [A bass from the chords](../spl-cookbook.md#a-bass-from-the-chords), Recipes
+- [A camera clip](../video.md#a-camera-clip), Video
 - [A canon](../spl-cookbook.md#a-canon), Recipes
 - [A choir](../voices.md#a-choir), Voices and lyrics
 - [A chord from one voice](../chips.md#a-chord-from-one-voice), Chip sounds and the music driver
@@ -30,11 +31,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A drum that plays a melody](../drum-kits.md#a-drum-that-plays-a-melody), Drum kits
 - [A Euclidean rhythm](../spl-cookbook.md#a-euclidean-rhythm), Recipes
 - [A file that does not open](../troubleshooting.md#a-file-that-does-not-open), Troubleshooting
-- [A film of three shots](../video.md#a-film-of-three-shots), Video
 - [A filter on a whole track](../filters.md#a-filter-on-a-whole-track), Filters
 - [A first song](../first-song.md)
 - [A first song](../spl.md#a-first-song), SPL, a tour
-- [A formula for each pixel](../spl-pictures.md#a-formula-for-each-pixel), Picture programs
 - [A fugue from two bars](../counterpoint.md#a-fugue-from-two-bars), Counterpoint
 - [A function that calls itself](../spl.md#a-function-that-calls-itself), SPL, a tour
 - [A larger function](../libraries.md#a-larger-function), Writing a library
@@ -62,6 +61,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A script and its parts](../spl-grammar.md#a-script-and-its-parts), Grammar
 - [A script for a song](../spl-style.md#a-script-for-a-song), Script style
 - [A script that is refused](../troubleshooting.md#a-script-that-is-refused), Troubleshooting
+- [A second layer](../video.md#a-second-layer), Video
 - [A setting or a knob](ref-keys.md#a-setting-or-a-knob), Keyboard shortcuts
 - [A shape on the beat](../spl-cookbook.md#a-shape-on-the-beat), Recipes
 - [A singer](../grand-tour.md#a-singer), The grand tour
@@ -85,7 +85,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A wave drawn in steps](../modulation.md#a-wave-drawn-in-steps), Modulation
 - [A wave from numbers](../sound.md#a-wave-from-numbers), The sound of a track
 - [A whole script](../spl.md#a-whole-script), SPL, a tour
-- [A wipe](../spl-pictures.md#a-wipe), Picture programs
 - [ABC](../spl-notation.md#abc), Notation in strings
 - [About this manual](../about-manual.md)
 - [ACID](ref-mangles.md#acid), Mangles
@@ -153,7 +152,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## B
 
-- [Backdrops](../spl-pictures.md#backdrops), Picture programs
 - [Backwards](../studios.md#backwards), Studios and rooms
 - [Band and composer commands](cmd-band.md)
 - [Bands](../effects.md#bands), The effect block
@@ -219,7 +217,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Changing the key](../chords.md#changing-the-key), Chords and voices
 - [Changing the length of a pattern](../notes.md#changing-the-length-of-a-pattern), Notes and the note editor
 - [Changing the order](../mangles.md#changing-the-order), Mangles and transform lanes
-- [Changing the picture that is there](../spl-pictures.md#changing-the-picture-that-is-there), Picture programs
 - [Changing the singer](../voices.md#changing-the-singer), Voices and lyrics
 - [Changing the song as text](../spl-tools.md#changing-the-song-as-text), Tools
 - [Changing the tempo and the swing of the whole song](../timeline.md#changing-the-tempo-and-the-swing-of-the-whole-song), Arranging a song
@@ -274,7 +271,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Chords from symbols](../spl-cookbook.md#chords-from-symbols), Recipes
 - [Chords that move little](../spl-cookbook.md#chords-that-move-little), Recipes
 - [Classic](ref-filters.md#classic), Filters
-- [Clip](../song-format.md#clip), The song format
 - [Clips](ref-keys.md#clips), Keyboard shortcuts
 - [Colors of a script](../spl-tools.md#colors-of-a-script), Tools
 - [Comb/reson](ref-filters.md#comb-reson), Filters
@@ -317,7 +313,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Controls in a document](../panels.md#controls-in-a-document), Panels and controls
 - [Controls on a design](../panels.md#controls-on-a-design), Panels and controls
 - [Controls on a picture](../panels.md#controls-on-a-picture), Panels and controls
-- [Controls on a picture](../spl-pictures.md#controls-on-a-picture), Picture programs
 - [Controls that change notes](../panels.md#controls-that-change-notes), Panels and controls
 - [Controls that depend on a choice](../panels.md#controls-that-depend-on-a-choice), Panels and controls
 - [Conventions](../about-manual.md#conventions), About this manual
@@ -328,8 +323,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Count a wave](../scope.md#count-a-wave), Oscilloscope
 - [Count the notes of each pitch](../spl-cookbook.md#count-the-notes-of-each-pitch), Recipes
 - [Counterpoint](../counterpoint.md)
-- [Cue](../song-format.md#cue), The song format
-- [Cues](../video.md#cues), Video
 - [Cut the beat](../beatlab.md#cut-the-beat), Beatlab
 - [Cutting a sample into slices](../samples.md#cutting-a-sample-into-slices), Samples
 
@@ -358,11 +351,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Draw the window](../night-train.md#draw-the-window), Night train
 - [Drawing a beat](../rhythm.md#drawing-a-beat), Rhythm from numbers
 - [Drawing a change over the bars](../mangles.md#drawing-a-change-over-the-bars), Mangles and transform lanes
+- [Drawing frames](../song-format.md#drawing-frames), The song format
 - [Drawing one](../envelopes.md#drawing-one), Envelopes
 - [Drawing shapes that move](../pictures.md#drawing-shapes-that-move), Pictures
 - [Drawing the notes of a song](../pictures.md#drawing-the-notes-of-a-song), Pictures
 - [Drawing the shape](../modulation.md#drawing-the-shape), Modulation
-- [Drawing with a formula](../pictures.md#drawing-with-a-formula), Pictures
 - [DRIVER](ref-destinations.md#driver), Modulation destinations
 - [Drone Lab](../racks.md#drone-lab), Modular racks
 - [Drone Lab](../studios.md#drone-lab), Studios and rooms
@@ -401,7 +394,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Errors](../libraries.md#errors), Writing a library
 - [Errors](../panels.md#errors), Panels and controls
 - [Errors](../spl-mangles.md#errors), The mangle block
-- [Errors](../spl-pictures.md#errors), Picture programs
 - [Errors in a block](../spl-blocks.md#errors-in-a-block), Blocks and other programs
 - [Errors of a faster block](../effects.md#errors-of-a-faster-block), The effect block
 - [Errors of a tutorial file](../spl-errors.md#errors-of-a-tutorial-file), Error messages
@@ -615,7 +607,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Lanes](../spl-time.md#lanes), Time in a script
 - [Late and early](../spl-time.md#late-and-early), Time in a script
 - [LAUGH TRACK](ref-inserts.md#laugh-track), Insert effects
-- [Layer](../song-format.md#layer), The song format
 - [Layers, as a looper makes them](../live.md#layers-as-a-looper-makes-them), Playing live
 - [Layout](../spl-style.md#layout), Script style
 - [Learning with Write my first song](../first-song.md#learning-with-write-my-first-song), A first song
@@ -647,7 +638,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Limits](../spl-errors.md#limits), Error messages
 - [Limits](../spl-evaluation.md#limits), How a script runs
 - [Limits](../spl-mangles.md#limits), The mangle block
-- [Limits](../spl-pictures.md#limits), Picture programs
 - [Limits of the song](../song-format.md#limits-of-the-song), The song format
 - [Limits of the verifier](../spl-tools.md#limits-of-the-verifier), Tools
 - [Limits on the song](ref-controls.md#limits-on-the-song), Controls
@@ -839,7 +829,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [OCTAVE](ref-mangles.md#octave), Mangles
 - [OFF](ref-destinations.md#off), Modulation destinations
 - [One control for several settings](../panels.md#one-control-for-several-settings), Panels and controls
-- [One layer](../video.md#one-layer), Video
 - [One note at a time on each key](../notes.md#one-note-at-a-time-on-each-key), Notes and the note editor
 - [One note at a time, and glide](../tracks.md#one-note-at-a-time-and-glide), Tracks
 - [One pattern in several parts](../notes.md#one-pattern-in-several-parts), Notes and the note editor
@@ -910,8 +899,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [PIANO](ref-operators.md#piano), Operators
 - [Piano](ref-wavetables.md#piano), Wave cubes
 - [pickup](ref-articulations.md#pickup), Articulations
-- [Picture effects](../song-format.md#picture-effects), The song format
-- [Picture program nodes](words-pixel.md)
 - [Picture programs](../spl-pictures.md)
 - [Pictures](../pictures.md)
 - [Pitch and tuning](../theory.md#pitch-and-tuning), Music of the world
@@ -1092,6 +1079,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sharing an effect between tracks](../mixing.md#sharing-an-effect-between-tracks), Mixing
 - [Short forms in SPL](../song-format.md#short-forms-in-spl), The song format
 - [Shouts, birds and machines](../models.md#shouts-birds-and-machines), Models of instruments
+- [Signals and motion](../video.md#signals-and-motion), Video
 - [Silence in a part](../timeline.md#silence-in-a-part), Arranging a song
 - [Simple expressions](../spl-expressions.md#simple-expressions), Expressions
 - [Sing the words](../night-train.md#sing-the-words), Night train
@@ -1101,8 +1089,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Slicing](../spl-expressions.md#slicing), Expressions
 - [SLIDE](ref-mangles.md#slide), Mangles
 - [Slowing the harmony](../scores.md#slowing-the-harmony), Taking scores apart
-- [Solid shapes](../spl-pictures.md#solid-shapes), Picture programs
-- [Solid shapes](../video.md#solid-shapes), Video
 - [Something clean](../aging.md#something-clean), Aging and loss
 - [Song](../limits.md#song), Limits
 - [Song](../song-format.md#song), The song format
@@ -1350,7 +1336,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The music library](lib-music.md)
 - [The neon library](lib-neon.md)
 - [The NEURON room](ref-controls.md#the-neuron-room), Controls
-- [The nodes](../spl-pictures.md#the-nodes), Picture programs
 - [The note editor window](../notes.md#the-note-editor-window), Notes and the note editor
 - [The notebook](../synth-book.md#the-notebook), Synth Book
 - [The notes library](lib-notes.md)
@@ -1503,7 +1488,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Two consoles](../commands.md#two-consoles), Commands and the console
 - [Two decks on two buses](../live.md#two-decks-on-two-buses), Playing live
 - [Two kinds of command](../commands.md#two-kinds-of-command), Commands and the console
-- [Two layers](../video.md#two-layers), Video
 - [Two lengths at once](../spl-cookbook.md#two-lengths-at-once), Recipes
 - [Two paths to one room](../effects-rack.md#two-paths-to-one-room), The effects rack
 - [Two players who move apart](../generative.md#two-players-who-move-apart), Generative music
@@ -1541,7 +1525,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Values](../spl.md#values), SPL, a tour
 - [Values and ranges](../spl-commands.md#values-and-ranges), Commands in a script
 - [Values at the edges](../effects.md#values-at-the-edges), The effect block
-- [Variation](../song-format.md#variation), The song format
 - [VECTOR](ref-operators.md#vector), Operators
 - [VELOCITY](ref-mangles.md#velocity), Mangles
 - [Velocity and chance](../modulation.md#velocity-and-chance), Modulation
@@ -1552,9 +1535,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Video](../song-format.md#video), The song format
 - [Video](../video.md)
 - [Video](ref-controls.md#video), Controls
-- [VIDEO](ref-destinations.md#video), Modulation destinations
 - [Video commands](cmd-video.md)
 - [Video synth](../video-synth.md)
+- [VideoLab](../video.md#videolab), Video
 - [View](ref-repl.md#view), REPL commands
 - [View and page commands](cmd-view.md)
 - [Vocal](ref-filters.md#vocal), Filters
@@ -1635,7 +1618,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Word and sign commands](cmd-lesson-words.md)
 - [Words](../limits.md#words), Limits
 - [Words](../spl-grammar.md#words), Grammar
-- [Words](../video.md#words), Video
 - [Words and brackets](../spl-errors.md#words-and-brackets), Error messages
 - [Words and notes in a script](../voices.md#words-and-notes-in-a-script), Voices and lyrics
 - [Words and pictures](../spl-cookbook.md#words-and-pictures), Recipes
@@ -1645,6 +1627,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Words in a mangle block](words-mangle.md)
 - [Words in an effect block](words-effect.md)
 - [Words to sing](../spl-notation.md#words-to-sing), Notation in strings
+- [Words, Lyrics, Paint and Motion](../video.md#words-lyrics-paint-and-motion), Video
 - [Work through a lesson](../lessons.md#work-through-a-lesson), Lessons and listening
 - [Write a rhythm](../beatlab.md#write-a-rhythm), Beatlab
 - [Write a turn of twelve steps](../play-minuet.md#write-a-turn-of-twelve-steps), Follow along: Minuet

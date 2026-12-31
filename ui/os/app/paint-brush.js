@@ -5,7 +5,7 @@
 // CUT OUT leaves the box filled with the background colour (one undo step); without it nothing in the song changes.
 // The brush changes work on the brush picked up, each a new brush (the old one never written to): flipped either way,
 // turned a quarter, doubled, halved, all in the colour, outlined, and held by its middle or a corner. They are the
-// screen's, as the brush is: never in the song, never an undo step. PICK takes the colour under the pointer to draw
+// screen's, as the brush is: with a separate brush undo history. PICK takes the colour under the pointer to draw
 // in.
 (function () {
 'use strict';
@@ -71,11 +71,32 @@ PT.brushOps = {
 /** @type {{ br: RasterBrush | null, at: number }} */
 let held = { br: null, at: 0 };
 PT.hold = () => (PT.custom && held.br === PT.custom ? held.at : 0);
+// The brush is shared by tools but lives outside the song. Its history
+// holds the immutable originals, bounded even for animated pickups.
+/** @type {{frames:RasterBrush[],at:number,bytes:number}[]} */
+const changes=[];
+// Restoring a brush bypasses history. Only the public setter records.
+/** @type {PaintApi['setCustom']} */
+const setCustom=(br,frames)=>{
+  PT.brushFrames=frames||(br?[br]:[]);
+  PT.custom=br;
+  PT.ui().brush=br?-1:1;
+};
+PT.setCustom=(br,frames)=>{
+  const before=PT.brushFrames;
+  const bytes=before.reduce((n,f)=>n+f.px.byteLength,0);
+  changes.push({frames:before,at:PT.hold(),bytes});
+  let total=changes.reduce((n,c)=>n+c.bytes,0);
+  while(changes.length>1 && (changes.length>32 || total>32*1024*1024))
+    total-=changes.shift()?.bytes||0;
+  setCustom(br,frames);
+  held={br,at:0};
+};
 // the brush picked up, changed: held where it was, and the brush drawn with
 /** @param {(br: RasterBrush) => RasterBrush} transform @param {number} [at] */
 const keep = (transform, at = PT.hold()) => {
   const frames = PT.brushFrames.map(br => PT.holdAt(transform(br), at));
-  held = { br: frames[0], at }; PT.setCustom(frames[0], frames);
+  PT.setCustom(frames[0]??null, frames); held.at=at;
 };
 // ======================================================================= picking up, the colour, the view
 // the box from corner to corner, cut to the picture: [x0, y0, x1, y1], or null when none of it is on the picture
@@ -120,6 +141,12 @@ const CHANGES = /** @type {CommandSpec[]} */ ([
   { id: 'paint.brushHandle', label: 'HANDLE', short: 'HANDLE', tip: 'Where you hold your brush: the middle, then each corner in turn', run: () => keep(br => br, (PT.hold() + 1) % PT.HOLDS.length) },
 ]).map(d => /** @type {CommandSpec} */ (Object.assign({ args: {}, noIcon: 'a word on the BRUSH panel', when: mine, whyNot: NO_BRUSH, gen: () => (PT.custom ? {} : null), needs: grabNeed }, d)));
 C.defs('vid', CHANGES.concat([
+  { id:'paint.brushUndo',args:{},writes:[],label:'UNDO BRUSH',icon:'undo',
+    tip:'Restore the previous brush and its handle',when:()=>changes.length>0,whyNot:'No earlier brush',
+    run:()=>{const prior=changes.pop();if(!prior) return;
+      const br=prior.frames[0]??null;
+      setCustom(br,prior.frames);held={br,at:prior.at};
+    } },
   { id: 'paint.grab', args: { pts: 'list' }, label: 'PICK UP A BRUSH', noIcon: 'a box dragged over the picture', tip: 'The box from corner to corner picked up as your brush',
     when: c => !!frameNow(c), whyNot: 'The slot is empty. Draw something to pick up first',
     gen: (c, r) => { if (!frameNow(c)) return null; const x = rnd(r, W), y = rnd(r, H); return { pts: [[x, y], [x + rnd(r, 64) - 32, y + rnd(r, 48) - 24]] }; },
@@ -139,7 +166,7 @@ C.defs('vid', CHANGES.concat([
         }
       }
       if (!frames.length) return;
-      held = { br: frames[0], at: 0 }; PT.setCustom(frames[0], frames);
+      PT.setCustom(frames[0]??null, frames);
       u.mode = 1; if (u.tool === 'BRUSH') u.tool = 'DRAW';
       if (opt.cut) return frames.length === 1 ? PT.putOps(c.s, u.slot, u.frame, cuts[u.frame]) : PT.putManyOps(c.s, u.slot, cuts);
     } },

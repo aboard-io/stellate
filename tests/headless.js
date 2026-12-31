@@ -234,7 +234,6 @@ function boot(opts = {}) {
   require(R + 'model.js');
   require(R + 'song-automation.js');
   require(R + 'bridge.js');
-  global.VSE88 = require(R + 'vse88.js'); // (the video chip's module, as a page's script would give it)
   const run = opts.around ? (/** @type {string} */ f) => opts.around(f, () => require(R + f)) : (/** @type {string} */ f) => require(R + f); // (around: tools/later.mjs looks at what each file does)
   // (S88_LATER=1, or later: as the page has it, the files that wait (ui/later.js) run when something in them is first used)
   if (opts.later ?? process.env.S88_LATER) { require(R + 'later-index.js'); const L = require(R + 'later.js'); L.trace = opts.later === 'trace'; L.open({ files: OS, run: (/** @type {string} */ f) => { require(R + f); } }); }
@@ -301,7 +300,7 @@ function boot(opts = {}) {
     if (M.cards) for (const k of Object.keys(M.cards)) delete M.cards[k];
     Doc.load(O.clone(BOOT)); Doc.errors.length = 0; Doc.log = null; H.frames(1);
   };
-  H.ready = (async () => { await engReady; await A.ready(); await A.vid.load(); await H.tick(5); H.frames(3); await H.tick(3); BOOT = O.clone(H.M.song); T0 = H.M.transport; return H; })();
+  H.ready = (async () => { await engReady; await A.ready(); await H.tick(5); H.frames(3); await H.tick(3); BOOT = O.clone(H.M.song); T0 = H.M.transport; return H; })();
   return H;
 }
 module.exports = { boot };

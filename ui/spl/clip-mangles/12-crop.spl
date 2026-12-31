@@ -1,9 +1,0 @@
-# @title Close up
-# @section Picture
-# @icon magnifier
-# @about Fill the screen with the middle of the picture.
-
-use "controls"
-let crop = slider("crop", "Zoom %", 100, 400, 200)
-let panel = [crop]
-vid.mangle crop=crop.value

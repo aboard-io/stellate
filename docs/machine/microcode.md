@@ -97,7 +97,6 @@ Where a song sets `limits.effects`, all its sends and inserts share those cycles
 | an insert | type `USER`, with `prog` the design's place in `song.micro`. A track, a group, a drum pad and a loop of the Loss Studio can each hold one |
 | a voice | a TABLE operator plays the design's print, or the design itself LIVE ([section 52](#52-live-a-voice-design-run-as-the-note-sounds)) |
 | a mangle | type `USER` in a pattern's or an operator's chain. It is a program of its own kind, for notes |
-| a picture | the video designs have their own instructions and are told in [section 43](video.md#43-the-video-chip) |
 
 The three sends do not take a program. Put one on a group, or on a track of its own.
 

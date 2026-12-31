@@ -4,7 +4,7 @@ import { parseSync } from 'rolldown/utils';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const excluded = /^(?:video|vse88|atlas|vendor\/|lib\/(?:atlas|excalibur|rapier|glitch|l10n|command-graph)\/|spl\/|os\/|library-kinds\/|room\/hud\/demo\.(?:html|js)$|table\/things\.js$|sticky-data\.js$|house-ear\.js$|synthbook\/(?:record|ear)\.js$|later-index\.js$|s88engine\.js|s88fit(?:-drums)?\.js)/;
+const excluded = /^(?:video|atlas|vendor\/|lib\/(?:atlas|excalibur|rapier|glitch|l10n|command-graph)\/|spl\/|os\/|library-kinds\/|room\/hud\/demo\.(?:html|js)$|table\/things\.js$|sticky-data\.js$|house-ear\.js$|synthbook\/(?:record|ear)\.js$|later-index\.js$|s88engine\.js|s88fit(?:-drums)?\.js)/;
 const kit = /^kit\/(?!plain\.js$|spl-builder\.js$|controls\.js$|cube\.js$|fx-measure\.js$|model-pictures\.js$)/;
 const builderUI = 'kit/spl-builder.js';
 const builderSDK = 'kits/spl-kit/builder.mjs';

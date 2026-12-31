@@ -33,7 +33,7 @@ A song stores instructions for a performance. Follow the data from notes and pat
 - [MIDI, recording and looping](../machine/recording.md)
 - [The language inside the workstation](../machine/spl.md)
 - [Programs on the DSP-88 chip](../machine/microcode.md)
-- [The video chip and its programs](../machine/video.md)
+- [Picture tracks and drawing slots](../machine/video.md)
 - [Host and engine responsibilities](../machine/screens.md)
 - [What survives an export](../machine/export.md)
 
@@ -150,6 +150,7 @@ Place a player, a microphone and a listener. Moving any one of the three can cha
 A picture can follow a performance or become a control. Start with a static frame, change one parameter and then decide how to drive it over time.
 
 - [Follow a picture through the song](../VIDEO.md)
+- [Build a VideoLab signal chain](../VIDEOLAB.md)
 - [Make pictures with the video synth](../VIDEO-SYNTH.md)
 - [Combine glitches and wipes](../GLITCH.md)
 - [Build a film from a study](../video-studies/WORKSHOP.md)

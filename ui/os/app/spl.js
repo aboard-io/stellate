@@ -138,7 +138,7 @@ const host = {
     get comp() { return C.front().comp || ''; },
     get clip() {
       const f = C.front();
-      return U.page !== 'vid' && M.song.tracks[f.track]?.mode === 4 && f.clip != null ? f.clip : A.vid.clipValues(M.song);
+      return M.song.tracks[f.track]?.mode === 4 && f.clip != null ? f.clip : null;
     },
     section: U.arrange.at | 0, track: U.track, pattern: A.patternIndex(U.track), pad: U.pad | 0, page: U.page, op: U.op }; },
   libs: async () => Object.keys(JSON.parse(await window.S88L.fetchText('docs/libraries.json') || '{}')),
@@ -782,36 +782,6 @@ async function previewVoice(/** @type {CommandArgs} */ a) {
 
 // A shortcut belongs to one successful save and its exact editor state.
 // Undo, another document, or a fresh draft cannot target a reused scene index.
-let destination=/** @type {{ch:number;bar:number;clip?:boolean}|null} */ (null);
-let savedVideo=/** @type {{song:Song;src:string;scene:VidPreviewScene}|null} */ (null);
-/** @param {VidPreviewScene} scene */
-function rememberVideo(scene) {
-  savedVideo={song:M.song,src:U.spl.src,scene};
-}
-A.hasSavedVideo=()=>savedVideo?.song===M.song && savedVideo?.src===U.spl.src;
-async function showVideo() {
-  const saved=savedVideo, vid=A.vid, page=U.page;
-  if (!saved || !A.hasSavedVideo()) return;
-  if (!vid.ready()) await vid.load();
-  if (page!==U.page || !A.hasSavedVideo() || saved!==savedVideo || vid.playing() || vid.override || A.render?.job) return;
-  if (!vid.ready()) return Host.say('The video chip is unavailable.');
-  C.exec('go.vid',{});
-  if (U.page!=='vid') return;
-  const ui=vid.ui(), {generator,slot}=saved.scene;
-  const links=vid.appearances(M.song,slot??-1,generator);
-  const clip=links.find(l=>l.k===ui.cue) || links.find(l=>l.ch===destination?.ch && l.bar===destination?.bar) || links[0];
-  if (clip) {
-    C.exec('vid.findClip',{ch:clip.ch,k:clip.k});
-    return;
-  }
-  // A new scene has no entrance. Show it privately at the original ruler
-  // position and let Place or Replace make the first change to the sequence.
-  if (destination) {
-    ui.sel=destination.ch; ui.cue=-1;
-    C.exec('vid.scrub',{step:destination.bar*16});
-  }
-  C.exec('vid.previewLoop',saved.scene);
-}
 
 // One vocabulary for Script completion, source checks and the evaluated
 // studio. Keep source positions in the parser, never in user data.
@@ -1130,19 +1100,16 @@ A.runHere = async (src, values, label) => {
 // a run: what it ran, as one undo step labelled RUN
 /** @param {string} src */
 A.splRun = async src => {
-  const parsedTools=src.includes('loss.set') || [...A.durationWords.keys()].some(id=>src.includes(id)) || src.includes('studios') || src.includes('design.pixel') || src.includes('design.dsp') || src.includes('section.transition') ? P.parse(src) : null;
+  const parsedTools=src.includes('loss.set') || [...A.durationWords.keys()].some(id=>src.includes(id)) || src.includes('studios') || src.includes('design.dsp') || src.includes('section.transition') ? P.parse(src) : null;
   const issue=parsedTools && (P.transitionIssue(parsedTools,M.TX_OPS,M.TRANSITIONS) ||
     A.studioToolIssue(parsedTools) ||
-    (src.includes('design.dsp') && A.designPatchIssue?.(parsedTools)) ||
-    (src.includes('design.pixel') && window.S88Pix.inspectPictures(parsedTools)));
+    (src.includes('design.dsp') && A.designPatchIssue?.(parsedTools)));
   if (issue) {
     Object.assign(U.spl,{err:issue.error,ran:0,out:[]});
     return {ok:false,...issue,out:[],cmds:0,steps:0};
   }
-  built = null; savedVideo=null;
+  built = null;
   A.closePanel();
-  const targetScene=sceneTarget();
-  if (targetScene && src===U.spl.src) return updateBackdrop(targetScene,src);
   const draftEffect=A.effectDraft(), fx=draftEffect?.src===src ? draftEffect : null;
   if (fx) {
     const checked=checkedEffect(fx);
@@ -1162,8 +1129,6 @@ A.splRun = async src => {
     Object.assign(U.spl,{ran:result.cmds,err:'',out:result.out.slice(-200)});
     return result;
   }
-  const targetPixel=pixelTarget();
-  if (targetPixel && src===U.spl.src) return updatePixel(targetPixel,src);
   const parsed=parsedTools || P.parse(src);
   if (parsed.uses?.includes('studio')) {
     try {
@@ -1198,9 +1163,6 @@ A.splRun = async src => {
     if (active && why === 'user' && step.length) recorded.push(step[0]);
     if (!active || why==='load' || why==='undo' || why==='redo') interrupted=true;
   };
-  const draft=A.pixelDraft();
-  const overrides=draft && !draft.error && draft.src===src ? {...draft.knobs} : null;
-  const firstScene=src===U.spl.src && A.pixelPlan(src)?.backdrop ? A.vid.of(M.song).generators?.length || 0 : -1;
   const transition = A.transitionScript(parsed);
   let applied = false;
   const target = { ...host, song: () => { A.designFlush(); return M.song; }, exec: (/** @type {string} */ id, /** @type {CommandArgs} */ args) => {
@@ -1213,7 +1175,6 @@ A.splRun = async src => {
     }
     if (id==='song.init') replaced=true;
     if (id==='design.use') applied=true;
-    if (overrides && id==='vid.knob') args={...args,value:overrides[args.j]};
     if (transition && id==='section.transition') args={...args,source:src};
     active=true;
     try {A.designFlush(id); return host.exec(id,args);}
@@ -1247,15 +1208,6 @@ A.splRun = async src => {
     // A genre's script leaves a genre: open it on GENRE DESIGN.
     const kind=session.vars.get('genre');
     if (r.ok && kind && typeof kind==='object') { const why=A.designGenreMap(kind); if (why) r={...r,ok:false,error:why}; }
-    // A source can expose a start without a separate channel assignment.
-    // Apply only settings that changed during the private preview.
-    if (r.ok && applied && draft && overrides) {
-      const ch=draft.ch, live=A.vid.knobs(M.song,ch);
-      for (const [key,value] of Object.entries(overrides)) {
-        const j=Number(key);
-        if (live[j]!==value) target.exec('vid.knob',{ch,j,value});
-      }
-    }
   } finally {
     active=true; try {A.designHold(false);} finally {active=false;}
     if (from>=0) {
@@ -1282,10 +1234,6 @@ A.splRun = async src => {
     // steps separate and let collapse enforce the normal history limit.
     Doc.collapse(interrupted && (!r.ok || otherCommand) ? Doc.history.length : from,'RUN');
   }
-  if (r.ok && firstScene>=0 && src===U.spl.src && A.vid.of(M.song).generators?.length===firstScene+1) {
-    if (draft) draft.base=M.song;
-    rememberVideo({generator:firstScene});
-  }
   if (r.ok && fx && fx===effect) { U.spl.src=src; effect=null; }
   const program = M.song.micro?.[firstNew];
   if (r.ok && !applied && program && !program.error && M.song.micro?.length === firstNew + 1 &&
@@ -1293,135 +1241,6 @@ A.splRun = async src => {
   U.spl.out = r.out.slice(-200); U.spl.err = r.ok ? '' : r.error || ''; U.spl.ran = r.cmds;
   return r;
 };
-
-// Saved scenes open from the song, including pictures with no clips left.
-// The script itself is portable. Only this editor session can update the link.
-/** @param {string} path */
-function backdropAt(path) {
-  const m=/^scenes\/([1-9]\d*)$/.exec(path);
-  if (!m) return null;
-  const index=Number(m[1])-1, scene=A.vid.of(M.song).generators?.[index];
-  if (!scene || scene.gen==='CLIP') return null;
-  if (scene.gen!=='USER') return {path,index,scene,picture:null};
-  const prog=scene.prog??-1, program=M.song.micro?.[prog];
-  if (!program?.px?.length || program.kind!=='GEN' || !program.graph || program.error) return null;
-  // Layer one is only the destination when this script is copied out of the scene.
-  const picture={path,ch:0,slot:pixelSlots[0],index:prog,program,settings:scene.k};
-  return {path,index,scene,picture};
-}
-/** @param {string} path */
-function savedBackdrop(path) {
-  const target=backdropAt(path);
-  if (!target) return null;
-  const links=A.vid.appearances(M.song,-1,target.index).map(({ch,bar})=>({ch,bar}));
-  return {...target,links};
-}
-/** @param {string} name */
-const iconLine=name=>['#','@icon',name].join(' ');
-/** @param {VidGenerator} scene */
-function backdropSource(scene) {
-  const {name,gen,seed,speed,k}=scene;
-  let count=A.vid.KNOBS[gen]?.length || 0;
-  k.forEach((v,i)=>{ if (v) count=Math.max(count,i+1); });
-  const knobs=Array.from({length:count},(_,j)=>k[j]??0);
-  if (gen==='WORDS') return iconLine('shText')+'\nvid.title text='+JSON.stringify(scene.text)+
-    ' font='+JSON.stringify(scene.font)+' look='+JSON.stringify(scene.look)+
-    ' seed='+seed+' speed='+speed+' knobs=['+knobs.join(', ')+']\n';
-  const icon=A.vid.backdrops.find(p=>p.hint===gen)?.icon || 'pVid';
-  return iconLine(icon)+'\nvid.backdrop name='+JSON.stringify(name)+' generator="'+gen+'" seed='+seed+
-    ' speed='+speed+' knobs=['+knobs.join(', ')+']\n';
-}
-/** @type {ReturnType<typeof savedBackdrop>} */
-let recalledBackdrop=null;
-function sceneTarget() {
-  return recalledBackdrop?.path===U.spl.name ? recalledBackdrop : null;
-}
-A.backdropEdit=sceneTarget;
-// Match the entrance, never the scrub position inside the clip or an old
-// cue index. Other layers can insert cues ahead of it during an edit.
-A.backdropClip=()=>{
-  const target=sceneTarget();
-  if (!destination?.clip || !target || target.links.length<2) return null;
-  const {ch,bar}=destination;
-  return target.links.find(link=>link.ch===ch && link.bar===bar) || null;
-};
-// Allocate a program only when the picture itself changed. Knobs live on each scene.
-/** @param {Op[]} ops @param {MicroProg} program */
-function sceneProgram(ops,program) {
-  const list=M.song.micro || [], O=window.S88Ops;
-  const index=list.findIndex(p=>O.equal(p,program));
-  if (index>=0) return index;
-  if (list.length>=64) return -1;
-  ops.push(O.set(['micro'],[...list,program]));
-  return list.length;
-}
-// Keep the draft open on its new scene, so the next Update cannot change the original.
-/** @param {VidGenerator} scene @param {string} src @param {MicroProg} [program] @param {number} [clip] @returns {SplResult} */
-function copyScene(scene,src,program,clip) {
-  const vid=A.vid, list=vid.of(M.song).generators || [], draft=A.pixelDraft(), ops=[];
-  const fail=(/** @type {string} */ error)=>({ok:false,error,out:[],cmds:0,steps:0});
-  if (!draft?.frame) return fail('Preview this scene first.');
-  const name=vid.generatorName(M.song,scene.name);
-  if (program) {
-    const prog=sceneProgram(ops,program);
-    if (prog<0) return fail('Free a design slot to save this picture.');
-    scene={...scene,prog};
-  }
-  if (scene.gen!=='USER' && scene.gen!=='WORDS' && name!==scene.name) {
-    src=src.replace(/#[^\n]*|"(?:\\.|[^"\\])*"|(\bname\s*=\s*)"(?:\\.|[^"\\])*"/g,
-      (token,prefix)=>prefix ? prefix+JSON.stringify(name) : token);
-    if (readPixel(src)?.program.name!==name) return fail('Set name directly on the vid.backdrop line.');
-  }
-  ops.push(...vid.setOps(M.song,['generators'],[...list,{...scene,name}]));
-  if (clip!=null) ops.push(window.S88Ops.set(['video','cues',clip,'generator'],list.length));
-  Doc.seal();
-  if (!Doc.dispatch(ops,{label:clip==null?'COPY VIDEO SCENE':'EDIT ONE CLIP'})) return fail('Check the scene settings.');
-  if (draft.backdrop && draft.title==null) draft.program={...draft.program,name};
-  U.spl.name='scenes/'+(list.length+1);
-  U.spl.src=src;
-  recalledBackdrop=savedBackdrop(U.spl.name);
-  Object.assign(draft,{base:M.song,src,original:undefined,originalText:draft.backdrop?src:undefined});
-  rememberVideo({generator:list.length});
-  U.spl.out=[]; U.spl.err=''; U.spl.ran=ops.length;
-  return {ok:true,out:[],cmds:ops.length,steps:0};
-}
-/** @param {NonNullable<ReturnType<typeof savedBackdrop>>} target @param {string} src @param {boolean} [asCopy] @param {boolean} [only] @returns {SplResult} */
-function updateBackdrop(target,src,asCopy=false,only=false) {
-  const fail=(/** @type {string} */ error)=>{
-    U.spl.err=error; U.spl.ran=0;
-    return {ok:false,error,out:[],cmds:0,steps:0};
-  };
-  const live=savedBackdrop(target.path), plan=A.pixelPlan(src), draft=A.pixelDraft();
-  if (!live || live.scene!==target.scene || !window.S88Ops.equal(live.links,target.links))
-    return fail('The scene or its clips changed. Reopen it in Video.');
-  const spot=only && A.backdropClip();
-  const clip=spot ? A.vid.appearances(M.song,-1,target.index).find(l=>l.ch===spot.ch && l.bar===spot.bar)?.k : undefined;
-  if (only && (clip==null || !asCopy)) return fail('Reopen this clip in Sequence.');
-  if (target.picture) {
-    if (live.picture?.program!==target.picture.program) return fail('The picture changed. Reopen it in Video.');
-    return updatePixel(target.picture,src,target.index,asCopy,clip);
-  }
-  if (!plan || plan.backdrop===undefined) return fail(target.scene.gen==='WORDS'?'Keep one vid.title command with literal settings.':'Keep one vid.backdrop command with literal settings.');
-  if (draft?.busy || draft?.error) return fail(draft.error || 'Wait for Preview to finish.');
-  const next={...target.scene,name:plan.program.name.trim().toUpperCase(),gen:plan.backdrop,
-    seed:plan.seed,speed:plan.knobs[8],k:Array.from({length:8},(_,j)=>plan.knobs[j]??0)};
-  if (target.scene.gen==='WORDS' || plan.backdrop==='WORDS') {
-    if (target.scene.gen!=='WORDS' || plan.title==null) return fail('Keep the same kind of scene.');
-    next.name=target.scene.name;
-    next.text=plan.title;
-    next.font=A.vid.FONTS[plan.knobs[9]];
-    next.look=A.vid.LOOKS[plan.knobs[10]];
-  }
-  if (asCopy) return copyScene(next,src,undefined,clip);
-  const ops=A.vid.setOps(M.song,['generators',target.index],next);
-  Doc.seal();
-  if (ops.length && !Doc.dispatch(ops,{label:'UPDATE VIDEO SCENE'})) return fail('Check the scene settings.');
-  recalledBackdrop=savedBackdrop(target.path);
-  rememberVideo({generator:target.index});
-  if (draft) { draft.base=M.song; draft.originalText=src; }
-  U.spl.out=[]; U.spl.err=''; U.spl.ran=ops.length;
-  return {ok:true,out:[],cmds:ops.length,steps:0};
-}
 
 // ============================================================ the machine's own scripts (ui/spl/**), opened by name
 // The file lists, study order and panel menus come from ui/spl (npm run spl:index).
@@ -1435,25 +1254,16 @@ const SHIPPED = [
   { kind: 'studios', name: 'STUDIOS', about: 'Playable studios and their studies', files: A.splFiles.studios },
   { kind: 'voices', name: 'VOICES', about: 'Build a playable waveform from the chip’s instructions', files: A.splFiles.voices },
   { kind: 'racks', name: 'RACKS', about: 'Patches on DESIGN, a module at a time', files: A.splFiles.racks },
-  { kind: 'pictures', name: 'PICTURES', about: 'MOTION and SOLID scenes on the VSE-88', files: A.splFiles.pictures },
-  { kind:'backdrops', name:'BACKDROPS', about:'Save a moving picture for Video Scenes', files:A.splFiles.backdrops },
+  { kind: 'pictures', name: 'PICTURES', about: 'Animated shapes, titles and pictures', files: A.splFiles.pictures },
   { kind:'loss', name:'LOSS STUDIO', about:'Control panels for the loop machines', files:A.splFiles.loss },
-  { kind:'clip-mangles', name:'CLIP MANGLES', about:'Change one appearance of a video scene', files:A.splFiles['clip-mangles'] },
   { kind: 'mangles', name: 'MANGLES', about: 'The machine\'s mangles, written in SPL', files: A.splFiles.mangles },
   { kind: 'effects', name: 'EFFECTS', about: 'Insert effects written in SPL, a sample at a time', files: A.splFiles.effects },
   { kind: 'instruments', name: 'INSTRUMENTS', about: 'Universal BUILT v2 instruments: GM-128, GM drums and surreal hybrids', files: A.splFiles.instruments || [] },
   { kind: 'transitions', name: 'TRANSITIONS', about: 'Change how the selected section leads into the next', files: A.splFiles.transitions },
   { kind: 'libraries', name: 'LIBRARIES', about: 'The words the scripts use (use "NAME")', files: A.splFiles.libraries },
-  { kind: 'wipes', name: 'WIPES', about: 'Edit the shapes that reveal a picture', files: A.splFiles.wipes },
 ];
 A.SPL_SHIPPED = SHIPPED;
 const pathOf = (/** @type {string} */ kind, /** @type {string} */ file) => kind + '/' + file;
-// One file per family, one address per cue. A variant opens as ordinary,
-// editable SPL so Run and Copy need no family-specific handling.
-A.wipePath = id => {
-  const file=A.splWipes[id];
-  return file ? 'wipes/'+file.replace(/^\d+/,String(id).padStart(2,'0')) : '';
-};
 /** a name as a script's path in ui/spl, or '' (a genre's: genres/NAME, its being there seen when it is fetched)
  * @param {string} name */
 const macroKey = (/** @type {string} */ name) => {
@@ -1468,8 +1278,6 @@ A.splFind = name => {
   }
   if (!/^[a-z0-9_-]+(\/[a-z0-9_-]+)?$/.test(n)) return '';
   const [kind, b] = n.includes('/') ? n.split('/') : ['', n], a = kind === 'lib' ? 'libraries' : kind;
-  if (a==='wipes' && A.wipePath(parseInt(b,10))===n) return n;
-  if (installedPixel(n) || backdropAt(n)) return n;
   if (n === 'pictures/current' && A.motion.scene(M.song)?.panel?.src) return n;
   if (n === 'transitions/current' && M.song.sections[U.arrange.at]?.transition?.steps) return n;
   if (a === 'genres') return n;
@@ -1496,9 +1304,9 @@ A.openScriptAddress=async(path,wanted)=>{
 A.factoryPanelOpen = () => !!factoryPanel && U.spl.src===factoryPanel && U.spl.name.startsWith('panels/');
 /** the machine's transitions, backdrops and Loss Studio panels: data (ui/transitions, ui/backdrops, ui/loss), not
  * scripts; Script shows each as the script that does it (the song's own transition is a script) */
-const dataKind = (/** @type {string} */ p) => (p.startsWith('transitions/') && p !== 'transitions/current') || /^(backdrops|loss)\//.test(p);
+const dataKind = (/** @type {string} */ p) => (p.startsWith('transitions/') && p !== 'transitions/current') || /^(loss)\//.test(p);
 /** @param {string} p @param {any} d */
-const dataScript = (p,d) => p.startsWith('transitions/') ? P.transitionScript(d) : p.startsWith('backdrops/') ? window.S88Pix.backdropScript(d) :
+const dataScript = (p,d) => p.startsWith('transitions/') ? P.transitionScript(d) :
   P.lossScript(d);
 /** one of the machine's scripts, into SCRIPT (U.spl.src) to read and RUN @param {string} name
  * @param {()=>boolean} [stillWanted]
@@ -1508,28 +1316,23 @@ A.splOpen = (name,stillWanted) => { const p = A.splFind(name); if (!p) return Pr
   const tr = p === 'transitions/current' ? M.song.sections[U.arrange.at].transition : null;
   const scene = p === 'pictures/current' ? A.motion.scene(M.song) : null;
   const saved = scene?.panel;
-  const id=p.startsWith('wipes/') ? parseInt(p.slice(6),10) : -1;
-  const family=A.splWipes[id];
-  const installed=installedPixel(p), backdrop=savedBackdrop(p), patch=installed || backdrop?.picture;
-  const source = p.startsWith('macros/') ? A.macroSource(macroKey(p.slice(7))) : patch ? channelSource(patch) : backdrop ? backdropSource(backdrop.scene) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition section=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
-    tr.steps.map(s => '  {op: ' + JSON.stringify(s.op) + ', parts: ' + Number(s.parts) + '}').join(',\n') + '\n]\n' : family ? window.S88L.fetchText('wipes/'+family+'.json') : dataKind(p) ? window.S88L.fetchText(p + '.json') : window.S88L.fetchText('spl/' + p + '.spl')); // (a ROM wipe, a transition, a backdrop is data, ui/wipes and the rest: Script shows it as the script that does it)
+  const source = p.startsWith('macros/') ? A.macroSource(macroKey(p.slice(7))) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition section=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
+    tr.steps.map(s => '  {op: ' + JSON.stringify(s.op) + ', parts: ' + Number(s.parts) + '}').join(',\n') + '\n]\n' : dataKind(p) ? window.S88L.fetchText(p + '.json') : window.S88L.fetchText('spl/' + p + '.spl')); // (a ROM wipe, a transition, a backdrop is data, ui/wipes and the rest: Script shows it as the script that does it)
   return Promise.resolve(source).then(src => {
-    if (family && src!=null) src=window.S88Pix.wipeScripts(JSON.parse(src))[id-parseInt(family,10)];
-    else if (src!=null && dataKind(p)) src=dataScript(p,JSON.parse(src));
-    if ((stillWanted && !stillWanted()) || src == null || (patch && !src)) return { ok: false, path: p, src: '' };
-    A.closePanel(); revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.name = p; if (U.design) U.design.tool = SCRIPT;
+    if (src!=null && dataKind(p)) src=dataScript(p,JSON.parse(src));
+    if ((stillWanted && !stillWanted()) || src == null) return { ok: false, path: p, src: '' };
+    A.closePanel(); revision++; picture=null;  voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.name = p; if (U.design) U.design.tool = SCRIPT;
     if (test.voice || test.draft) test.stop();
     openedSource=U.spl.src;
     factoryPanel=p.startsWith('panels/') ? U.spl.src : '';
-    savedVideo=null; destination=null;
-    recalledScene=scene; recalledPixel=installed; recalledBackdrop=backdrop;
+    recalledScene=scene;
     return { ok: true, path: p, src: U.spl.src }; }); };
 const SCRIPT = 6; // (DESIGN's SCRIPT tool: A.DESIGN_TOOLS)
 /** a script of the player's own into the editor, on DESIGN's SCRIPT tool (a studio's copy: MAKE YOUR OWN) @param {string} src @param {string} name */
 A.splEdit = (src, name) => {
-  A.closePanel(); revision++; picture=null; pixel=null; voice=null; effect=null; pending=null;
+  A.closePanel(); revision++; picture=null;  voice=null; effect=null; pending=null;
   Object.assign(U.spl, { out: [], ran: 0, src: String(src).slice(0, 20000), err: '', name });
-  openedSource=U.spl.src; factoryPanel=''; savedVideo=null; destination=null; recalledScene=null; recalledPixel=null; recalledBackdrop=null;
+  openedSource=U.spl.src; factoryPanel='';   recalledScene=null;
   if (U.design) U.design.tool = SCRIPT; C.exec('go.design');
 };
 /** a studio's script (use "room", let room = ...): RUN opens it as a studio */
@@ -1537,18 +1340,10 @@ const roomScript = (/** @type {string} */ src) => /^\s*use\s+"room"/m.test(src) 
 A.splOpenHint = (path, src) => {
   if (P.parse(src).uses?.includes('studio')) return 'Run to open this studio in a separate preview. Your song stays here.';
   if (path.startsWith('macros/')) return 'Edit the function, then Run to apply the call at the bottom.';
-  const installed=installedPixel(path);
-  if (installed) return 'Preview the '+installed.slot.label+' on channel '+(installed.ch+1)+'. Update keeps your changes.';
   if (P.parse(src).uses?.includes('panels')) return 'Run to preview the changes before applying them.';
   if (!/^\s*song\.init\b/m.test(src) && /^\s*design\.dsp\b/m.test(src)) return 'Run opens the patch in Music Effect Design. Follow the cables or change a connection.';
   if (path.startsWith('lessons/')) return 'Run replaces your piece with the whole study. Save first.';
   if (/^(songs|studios)\//.test(path) || /^\s*song\.init\b/m.test(src)) return 'Run replaces the current piece. Save first.';
-  if (backdropAt(path)) return 'Update changes the scene everywhere it appears.';
-  if (A.pixelPlan(src)?.title!=null) return 'Preview the lettering. Save keeps the title in Scenes.';
-  if (A.pixelPlan(src)?.backdrop) return 'Preview the picture. Run saves a new scene in Video.';
-  if (A.pixelPlan(src)?.program.kind==='WIPE') return 'Preview a wipe on this channel. Run sets its own wipe for cues.';
-  if (A.pixelPlan(src)?.program.kind==='FX') return 'Preview the effect on the channel. Run replaces its pixel effect.';
-  if (A.pixelPlan(src)) return 'Preview and save a scene, or run to replace the picture on a layer.';
   if (A.pictureScript(src)) return 'Preview draws a private scene. Run builds it in the selected empty scene.';
   if (path.startsWith('voices/')) return 'Preview the wave. Run saves the voice. Use puts it on this track.';
   if (path.startsWith('transitions/')) return 'Compare Song and Draft. Run keeps the draft on this section.';
@@ -1568,23 +1363,21 @@ const topics = [
   ['Sample','pSample','sample zone tape audio'],
   ['Mix','pMix','mix fx insert mod lfo lane morph'],
   ['Playing','pPerform','transport band aud midi'],
-  ['Video','pVid','vid'],
-  ['Motion','cube16','motion solid'],
+  ['Video','pVid','video film'],
+  ['Motion','cube16','motion'],
   ['Paint','pencil','paint'],
   ['Design','bt:dsp','design studio prog chip'],
   ['Files','folder','file files disk library memory'],
   ['System','gear','']
 ];
-const names = /** @type {Record<string,string>} */ ({
-  vid:'Channel', 'vid.box':'Blocks', 'vid.clip':'Clips', 'vid.cue':'Cues',
-  'vid.kara':'Lyrics', 'vid.lib':'Library', 'vid.photo':'Photos', 'vid.wipe':'Wipes',
+/** @type {Record<string,string>} */ const names = {
   paint:'Canvas', 'paint.brush':'Brush', 'paint.cycle':'Colour cycle', 'paint.move':'Move',
   'paint.photo':'Photos','paint.text':'Text', 'design.genre.sec':'Genre sections',
   'design.genre.var':'Genre variations','design.genre':'Genre','design.block':'Blocks',
   'voice.own':'Custom voice', sel:'Selection', env:'Envelope', op:'Operator', mod:'Modulation',
   drv:'Driver', 'drv.row':'Driver rows',
   aud:'Audition', fx:'Effects', sub:'Sub', lfo:'LFO', fm:'FM', midi:'MIDI'
-});
+};
 const commandTopics = /** @type {Map<string,ScriptTopic>} */ (new Map());
 let commandCount=-1;
 A.splTopics=()=>{
@@ -1642,7 +1435,7 @@ A.loopStill=async(name,libraries)=>{
   if (!A.pictureLoops().includes(name)) return null;
   const src=await window.S88L.fetchText('spl/'+name+'.spl');
   if (!src) return null;
-  const base={...M.song,video:A.vid.defVideo()};
+  const base={...M.song,drawings:null};
   const built=await A.motion.draft(src,base,0,{},libraries);
   if (!built.result.ok) return null;
   const sc=A.motion.scene(built.song,0), pal=A.motion.palOf(built.song,sc);
@@ -1655,22 +1448,9 @@ A.splOpenItems = (browse, kind) => {
   const folder = SHIPPED.find(k => k.kind === kind);
   if (folder) {
     const result=/** @type {MenuItem[]} */ ([{label:'All folders',icon:'studyBack',act:()=>browse()}]);
-    if (kind==='pictures') {
-      for (let ch=1;ch<=4;ch++) {
-        let heading=false;
-        for (const slot of pixelSlots) {
-          const name='pictures/channel-'+ch+'-'+slot.label, target=installedPixel(name);
-          if (!target || !channelSource(target)) continue;
-          if (!heading) result.push({sep:true,label:'CHANNEL '+ch});
-          heading=true;
-          result.push({cmd:'spl.open',args:{name},label:target.program.name,icon:'studyCode',
-            hint:slot.label.toUpperCase(),tip:'Edit the '+slot.label+' on channel '+ch});
-        }
-      }
-    }
     const files=folder.files.map(file => {
       const name = pathOf(folder.kind,file), info = A.splMetadata[name];
-      return { cmd:'spl.open', args:galleryOf(name)||kind==='backdrops'?{name,preview:true}:{name}, label:(info?.title || file.replace(/-/g,' ')).toUpperCase(),
+      return { cmd:'spl.open', args:galleryOf(name)?{name,preview:true}:{name}, label:(info?.title || file.replace(/-/g,' ')).toUpperCase(),
         icon:info?.icon || 'studyCode', tip:info?.about || 'Open ' + name, hint:info?.author };
     }).sort((a,b)=>byGallery(a.args.name,b.args.name) || a.label.localeCompare(b.label));
     let heading='';
@@ -1693,308 +1473,6 @@ A.splOpenItems = (browse, kind) => {
   ];
 };
 
-// Reopen the actual program and channel settings, even after a song reload.
-// Only the editor that opened this path can update it. Pasting its source
-// into an ordinary script keeps the usual Run behaviour.
-const pixelSlots=[
-  {key:'prog',kind:'GEN',label:'source'},
-  {key:'fx',kind:'FX',label:'effect'},
-  {key:'wprog',kind:'WIPE',label:'wipe'}
-];
-A.pixelLink=(ch,key)=>{
-  const slot=pixelSlots.find(o=>o.key===key);
-  if (!slot) return null;
-  const name='pictures/channel-'+(ch+1)+'-'+slot.label;
-  return installedPixel(name) ? {name,label:slot.label} : null;
-};
-/** @param {string} path */
-function installedPixel(path) {
-  const match=/^pictures\/channel-([1-4])-(source|effect|wipe)$/.exec(path);
-  if (!match) return null;
-  const ch=Number(match[1])-1, slot=pixelSlots.find(o=>o.label===match[2]);
-  const channel=A.vid.chan(M.song,ch);
-  if (!slot || (slot.key==='prog' && channel.gen!=='USER')) return null;
-  const index=Number(channel[slot.key] ?? -1), program=M.song.micro?.[index];
-  if (!program?.px?.length || program.kind!==slot.kind || !program.graph || program.error) return null;
-  return {path,ch,slot,index,program,settings:A.vid.knobs(M.song,ch)};
-}
-/** @typedef {NonNullable<ReturnType<typeof installedPixel>>} InstalledPixel */
-/** @type {InstalledPixel|null} */
-let recalledPixel=null;
-/** @param {InstalledPixel} target */
-function channelSource(target) {
-  const {program,ch,settings}=target;
-  const graph=A.designText(program).replace(/^design\.rename .*\n/m,'');
-  const used=new Set((program.px||[]).filter(q=>q[0]===1 && q[4]>=8 && q[4]<16).map(q=>q[4]-8));
-  const knobs=[...used].sort((a,b)=>a-b).map(j=>'vid.knob layer='+ch+' knob='+j+' value='+settings[j]);
-  const src=graph+'vid.sel layer='+ch+'\ndesign.use\n'+knobs.join('\n')+'\n';
-  return src.length<=20000 && readPixel(src) ? src : '';
-}
-/** @param {InstalledPixel} target @param {number} [sceneIndex] */
-function sharedPixel(target,sceneIndex) {
-  if (target.slot.key==='prog' && A.vid.of(M.song).generators?.some((sc,i)=>i!==sceneIndex && sc.gen==='USER' && sc.prog===target.index)) return true;
-  for (let i=0;i<4;i++) {
-    if ((sceneIndex!=null || i!==target.ch) && A.vid.chan(M.song,i)[target.slot.key]===target.index) return true;
-  }
-  return false;
-}
-function pixelTarget() {
-  return recalledPixel && recalledPixel.path===U.spl.name ? recalledPixel : null;
-}
-/** @param {InstalledPixel} target @param {PixelPlan} candidate */
-function changedGraph(target,candidate) {
-  return !('mc' in candidate.program) || A.designText(target.program)!==A.designText(candidate.program);
-}
-A.pixelEdit=()=>{
-  const target=pixelTarget();
-  if (!target) return null;
-  const p=A.pixelPlan(U.spl.src);
-  return {ch:target.ch,copy:!!p && sharedPixel(target) && changedGraph(target,p)};
-};
-/** @param {InstalledPixel} target @param {string} src @param {number} [sceneIndex] @param {boolean} [asCopy] @param {number} [clip] @returns {SplResult} */
-function updatePixel(target,src,sceneIndex,asCopy=false,clip) {
-  const fail=(/** @type {string} */ error)=>{
-    U.spl.err=error; U.spl.ran=0;
-    return {ok:false,error,out:[],cmds:0,steps:0};
-  };
-  const p=A.pixelPlan(src);
-  if (!p) return fail('Keep one pixel patch with literal settings. Check the nodes and connections.');
-  const {ch,slot,index}=target;
-  if (!('mc' in p.program) || p.ch!==ch || p.program.kind!==slot.kind) return fail('Keep the '+slot.label+' on channel '+(ch+1)+'.');
-  const scene=sceneIndex==null ? null : A.vid.of(M.song).generators?.[sceneIndex];
-  if (sceneIndex!=null && !scene) return fail('Reopen the scene in Video.');
-  const live=scene ? target : installedPixel(target.path);
-  if (!live || live.index!==index || live.program!==target.program ||
-      Object.keys(p.knobs).some(j=>live.settings[+j]!==target.settings[+j]))
-    return fail('The channel changed. Reopen its '+slot.label+' in Pictures.');
-  const draft=A.pixelDraft();
-  if (draft?.busy || draft?.error) return fail(draft.error || 'Wait for Preview to finish.');
-  const changed=changedGraph(target,p), copy=changed && sharedPixel(target,sceneIndex);
-  const list=M.song.micro||[], dest=copy ? list.length : index;
-  if (!asCopy && dest>=64) return fail('This design is shared. Free a design slot to keep the other copies unchanged.');
-  const O=window.S88Ops, ops=[];
-  const values=draft?.knobs || p.knobs;
-  const k=Object.assign(live.settings.slice(),values);
-  // Rewrite only changed literals, leaving hand-written comments and spacing intact.
-  let text=src;
-  if (!O.equal(values,p.knobs)) {
-    text=text.replace(/^[ \t]*vid\.knob\b[^#\r\n]*/gm,line=>{
-      const j=Number(line.match(/\bj\s*=\s*(\d+)/)?.[1]);
-      return values[j]===p.knobs[j] ? line :
-        line.replace(/(\bvalue\s*=\s*)-?\d+(?:\.\d+)?/,(_,prefix)=>prefix+values[j]);
-    });
-    if (!O.equal(readPixel(text)?.knobs,values))
-      return fail('Set the knob value directly on its vid.knob line.');
-  }
-  const program={...p.program};
-  if (target.program.about && !program.about) program.about=target.program.about;
-  if (asCopy && scene) return copyScene({...scene,k},text,changed ? program : undefined,clip);
-  if (changed) {
-    if (copy) {
-      if (!scene && program.name===target.program.name) {
-        const suffix=' CH '+(ch+1);
-        const name=program.name.slice(0,24-suffix.length)+suffix;
-        const renamed=text.replace(/^(\s*design\.pixel\s+name=)"(?:[^"\\]|\\.)*"/m,
-          (_,prefix)=>prefix+JSON.stringify(name));
-        if (readPixel(renamed)?.program.name===name) { text=renamed; program.name=name; }
-      }
-      ops.push(O.set(['micro'],[...list,program]));
-    } else ops.push(O.set(['micro',index],program));
-  }
-  if (scene && sceneIndex!=null) {
-    ops.push(...A.vid.setOps(M.song,['generators',sceneIndex],{...scene,prog:dest,k}));
-  } else if (copy || !O.equal(k,live.settings)) {
-    const channel={...A.vid.chan(M.song,ch),[slot.key]:dest,k};
-    ops.push(...A.vid.setOps(M.song,['channels',ch],channel));
-  }
-  Doc.seal();
-  if (ops.length && !Doc.dispatch(ops,{label:scene?'UPDATE VIDEO SCENE':copy?'COPY VIDEO DESIGN':'UPDATE VIDEO DESIGN'}))
-    return fail('Check the channel settings.');
-  if (scene) recalledBackdrop=savedBackdrop(target.path);
-  else recalledPixel=installedPixel(target.path);
-  U.spl.src=text;
-  if (sceneIndex!=null) rememberVideo({generator:sceneIndex});
-  if (draft) { draft.base=M.song; draft.src=U.spl.src; draft.original=undefined; }
-  U.spl.out=[]; U.spl.err=''; U.spl.ran=ops.length;
-  return {ok:true,out:[],cmds:ops.length,steps:0};
-}
-
-// A pixel preview reads a single source or effect with literal settings.
-// Never execute a script to discover what it might do to the current song.
-/** @param {string} src @returns {PixelPlan|null} */
-function readPixel(src) {
-  if (!/^[ \t]*(?:design\.(open|pixel)|vid\.(backdrop|title))\b/m.test(src)) return null;
-  const parsed=P.parse(src), list=parsed.prog;
-  if (!parsed.ok || !list || parsed.uses?.length || Object.keys(parsed.defs||{}).length) return null;
-  if (list.length===1 && list[0].id==='vid.title') {
-    try {
-      const a=C.argsIn('vid.title',window.S88Pix.literalArgs(list[0].args)), card=A.vid.titleCard(M.song,a);
-      if (typeof card==='string') return null;
-      return {ch:0,backdrop:'WORDS',title:card.text,seed:card.seed,program:{kind:'BACKDROP',name:'TITLE'},
-        knobs:{...a.knobs,8:card.speed,9:A.vid.FONTS.indexOf(card.font),10:A.vid.LOOKS.indexOf(card.look)}};
-    } catch { return null; }
-  }
-  if (list.length===1 && list[0].id==='vid.backdrop') {
-    const X=window.S88Pix;
-    try {
-      const a=C.argsIn('vid.backdrop',X.literalArgs(list[0].args));
-      if (X.backdropError(a)) return null;
-      return {ch:0,backdrop:a.gen,seed:a.seed??1,program:{kind:'BACKDROP',name:a.name},knobs:{...a.knobs,8:a.speed}};
-    } catch { return null; }
-  }
-  const ids=list.map(s=>s.id).join(' ');
-  if (!/^design[.]tool design[.](open|pixel) (design[.]rename )?(design[.]control )*vid[.]sel design[.]use( vid[.]knob)*$/.test(ids)) return null;
-  const args=[];
-  for (const s of list) {
-    let a;
-    try { a=C.argsIn(s.id,window.S88Pix.literalArgs(s.args)); } catch { return null; }
-    if (host.check(s.id,a).length) return null;
-    args.push(a);
-  }
-  const wipe=list[1].id==='design.pixel' && args[1].wipe===true;
-  if (args[0].value!==(wipe?4:1) || (args[1].tool??1)!==1) return null;
-  const at=list.findIndex(s=>s.id==='vid.sel'), ch=args[at].ch;
-  if (!Number.isInteger(ch) || ch<0 || ch>3) return null;
-  let graph,name,about;
-  if (list[1].id==='design.pixel') {
-    try { graph=window.S88Pix.patch(args[1]); } catch { return null; }
-    name=args[1].name;
-  } else {
-    const factory=A.DESIGN_PIC_OWN[args[1].value];
-    if (!factory) return null;
-    graph=JSON.parse(JSON.stringify(factory.own.graph));
-    name=factory.name; about=factory.own.about;
-  }
-  if (list[2].id==='design.rename') {
-    name=String(args[2].value).toUpperCase().slice(0,24);
-    if (args[2].about!=null) about=String(args[2].about).toUpperCase().slice(0,160);
-  }
-  const program=A.designEntry(graph,name,about,wipe?'WIPE':'VIDEO EFFECT');
-  if (program.error || !program.px?.length) return null;
-  const face=A.designDraft(program,src,list);
-  if (face.error) return null;
-  graph.controls={...graph.controls,...face.controls};
-  const knobs=/** @type {Record<number,number>} */ ({});
-  for (const a of args.slice(at+2)) {
-    const j=a.j;
-    if (a.ch!==ch || !Number.isInteger(j) || j<0 || j>7 || j in knobs ||
-        !program.px.some(q=>q[0]===1 && q[4]===8+j)) return null;
-    knobs[j]=Host.clamp(Math.round(a.value),0,255);
-  }
-  return {program,ch,knobs:{...window.S88Pix.starts(program),...knobs}};
-}
-// Keep the private chip's source settings. A second take with different
-// knobs shares the program, but has its own name and settings in Scenes.
-function savePicture() {
-  const d=A.pixelDraft();
-  if (!d?.frame || d.busy || d.error || d.backdrop!==undefined || d.program.kind!=='GEN' || A.pixelEdit() || A.backdropEdit()) return;
-  const s=M.song, vid=A.vid, ops=[];
-  const prog=sceneProgram(ops,d.program);
-  if (prog<0) return Host.say('Free a design slot to save this picture.');
-  const {seed,speed,font,look}=vid.chan(s,d.ch);
-  const name=vid.generatorName(s,d.program.name.trim().toUpperCase().slice(0,24) || 'PICTURE');
-  const k=Object.assign(vid.knobs(s,d.ch),d.knobs);
-  const scene={name,gen:'USER',prog,seed,speed,font,look,text:'',k};
-  ops.push(...vid.setOps(s,['generators'],[...(vid.of(s).generators || []),scene]));
-  Doc.seal();
-  if (!Doc.dispatch(ops,{label:'SAVE VIDEO SCENE'})) return Host.say('Check the picture settings.');
-  d.base=M.song;
-  rememberVideo({generator:(vid.of(M.song).generators || []).length-1});
-  Host.say(name+' saved in Video Scenes.');
-}
-let pixelSrc='', plan=/** @type {PixelPlan|null} */ (null);
-let pixel=/** @type {PixelDraft|null} */ (null);
-A.pixelPlan=src=>{
-  if (src!==pixelSrc) { pixelSrc=src; plan=readPixel(src); }
-  return plan;
-};
-A.pixelDraft=()=>pixel && pixel.base===M.song && pixel.src===U.spl.src ? pixel : null;
-// Already checked as one literal command. Skip comments and strings, even
-// when the name contains a number or a register name. Preserve the layout.
-/** @param {string} src @param {number} j @param {number} value */
-function backdropText(src,j,value) {
-  let at=-1;
-  return src.replace(/"(?:\\.|[^"\\])*"|#[^\n]*|\b(?:knobs|speed|seed)\b|-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi,token=>{
-    if (token==='knobs') at=0;
-    else if (token==='seed') at=-1;
-    else if (token==='speed') at=8;
-    else if (at>=0 && token[0]!=='"' && token[0]!=='#' && at++===j) return String(value);
-    return token;
-  });
-}
-async function previewPixel(/** @type {PixelPlan} */ p, /** @type {CommandArgs} */ a) {
-  const prior=A.pixelDraft();
-  if (a.ch!=null) {
-    if (p.backdrop || pixelTarget() || A.backdropEdit() || !Number.isInteger(a.ch) || a.ch<0 || a.ch>3) return;
-    // Only change channel literals in the already verified, straight-line script.
-    const src=U.spl.src.replace(/^([ \t]*vid\.(?:sel|knob)\b[^#\r\n]*?\bch[ \t]*=[ \t]*)[0-3]\b/gm,
-      (_,prefix)=>prefix+a.ch);
-    const next=readPixel(src);
-    if (!next || next.ch!==a.ch) { Host.say('Set ch on the vid.sel and vid.knob lines in Script.'); return; }
-    C.exec('spl.text',{value:src});
-    p=next;
-  }
-  if (a.bypass!=null) {
-    if (prior?.frame?.compare && !prior.busy) {
-      try { prior.frame=prior.frame.compare(a.bypass); prior.bypass=a.bypass; }
-      catch (e) { prior.error=/** @type {Error} */ (e).message; }
-    }
-    return;
-  }
-  if (prior && a.playing!=null) { prior.playing=a.playing; return; }
-  if (prior && a.source!=null) { prior.source=a.source; return; }
-  savedVideo=null;
-  const knobs={...p.knobs,...(a.ch!=null ? prior?.knobs : null)};
-  const sliders=p.program.graph?.nodes.filter(n=>n.slider) || [];
-  const original=prior?.original || sliders.map(n=>Number(n.p?.v));
-  const originalText=p.backdrop ? prior?.originalText ?? U.spl.src : undefined;
-  if (p.backdrop && prior && originalText) {
-    if (a.j!=null && (!(a.j in knobs) || !Number.isInteger(a.value) || a.value<0 || a.value>255)) return;
-    let src;
-    if (p.title!=null && (a.words!=null || a.j===9 || a.j===10)) {
-      const key=a.words!=null?'text':a.j===9?'font':'look';
-      const value=a.words??(a.j===9?A.vid.FONTS:A.vid.LOOKS)[a.value];
-      if (typeof value!=='string') return;
-      // Skip quoted phrases and comments containing e.g. font="NEWS".
-      src=U.spl.src.replace(/#[^\n]*|(\b(text|font|look)\s*=\s*)?"(?:\\.|[^"\\])*"/g,
-        (token,prefix,k)=>k===key ? prefix+JSON.stringify(value) : token);
-    } else src=a.j==null ? originalText : backdropText(U.spl.src,a.j,a.value);
-    const next=src.length<=20000 && readPixel(src);
-    if (!next || next.backdrop!==p.backdrop || next.seed!==p.seed || next.program.name!==p.program.name ||
-        (a.words!=null && next.title!==a.words) ||
-        (a.j!=null && !window.S88Ops.equal(next.knobs,{...knobs,[a.j]:a.value}))) {
-      Host.say(p.title!=null?'Check the title settings in Script.':'Check the speed and knob numbers in Script.'); return;
-    }
-    if (src!==U.spl.src) C.exec('spl.text',{value:src});
-    Object.assign(knobs,next.knobs);
-    p=next;
-  } else if (sliders.length && a.ch==null && prior) {
-    // Constants compile into the wipe. Edit only the named literal and
-    // validate the new graph before replacing any text in the editor.
-    if (a.j!=null && (!sliders[a.j] || !Number.isInteger(a.value))) return;
-    const values=sliders.map((n,j)=>a.j==null ? original[j] : j===a.j ? a.value : n.p?.v);
-    const src=U.spl.src.replace(/^(\s*\[\s*"([A-Za-z]\w*)"\s*,\s*"NUMBER"\s*,\s*-?\d+\s*,\s*-?\d+\s*,\s*\{\s*(?:"v"|v)\s*:\s*)-?\d+\b/gm,
-      (row,prefix,id)=>{
-        const j=sliders.findIndex(n=>n.id===id);
-        return j<0 || values[j]===sliders[j].p?.v ? row : prefix+values[j];
-      });
-    const next=src.length<=20000 && readPixel(src);
-    if (!next || !window.S88Ops.equal(next.program.graph?.nodes.filter(n=>n.slider).map(n=>n.p?.v),values)) {
-      Host.say('Check the NUMBER row and its slider range in Script.'); return;
-    }
-    if (src!==U.spl.src) C.exec('spl.text',{value:src});
-    p=next;
-  } else if (a.j!=null) {
-    if (!prior || !(a.j in knobs) || !Number.isInteger(a.value) || a.value<0 || a.value>255) return;
-    Object.assign(knobs,prior.knobs,{[a.j]:a.value});
-  }
-  const d=/** @type {PixelDraft} */ ({...p,knobs,original,originalText,scroll:prior?.scroll,src:U.spl.src,base:M.song,source:prior?.source??false,
-    frame:a.ch!=null ? undefined : prior?.frame,playing:prior?.playing??true,error:'',busy:true});
-  pixel=d;
-  try { d.frame=await A.vid.pixelFrame(d.base,d,a.j!=null ? prior?.frame?.position : 0,A.backdropEdit()?.scene); }
-  catch(e) { d.error=/** @type {Error} */ (e).message; }
-  finally { d.busy=false; }
-}
 // A song can contain a film as well. Only present a scene player when
 // the first command builds the scene. Leave the song's save warning intact.
 let checkedSource='', isPicture=false;
@@ -2013,7 +1491,6 @@ A.pictureDraft = () => picture && picture.src===U.spl.src && picture.base===M.so
 let revision=0;
 let pending=/** @type {Promise<void>|null} */ (null);
 async function buildPicture(/** @type {PictureDraft|null} */ prior, /** @type {number | undefined} */ copyTo=undefined) {
-  savedVideo=null;
   const id=++revision, base=M.song, src=U.spl.src, original=A.motion.ui().scene|0;
   const k=copyTo ?? original;
   const built=await preparePicture(base,k,src,prior,A.motion.scene(base,k)===recalledScene,copyTo!=null);
@@ -2137,7 +1614,6 @@ async function runPicture(/** @type {string} */ src) {
       A.motion.ui().sel=built.selection.sel;
       A.motion.ui().at=built.selection.at;
       const scene=A.motion.scene(M.song,k);
-      if (src===editor && scene?.slot!=null && scene.slot>=0) rememberVideo({slot:scene.slot});
       if (edit && d) {
         recalledScene=A.motion.scene(M.song,k);
         d.base=M.song;
@@ -2186,30 +1662,11 @@ C.defs('global', [
   { id:'spl.voice',args:{k:'int?',value:'int?',source:'bool?',hear:'bool?'},label:'PREVIEW',icon:'pSound',
     tip:'Print a cycle on the DSP-88 without changing the song.',when:()=>A.voiceScript(U.spl.src),
     whyNot:'Open a voice script first',gen:()=>({}),run:(c,a)=>previewVoice(a) },
-  { id:'spl.video',args:{},label:'IN VIDEO',icon:'pVid',
-    tip:'See the saved scene in Sequence. Choose where to place a new scene.',
-    when:()=>A.hasSavedVideo() && !A.vid.playing() && !A.vid.override && !A.render?.job,
-    whyNot:'Save a scene and stop playback first',gen:()=>({}),run:showVideo },
-  { id:'spl.savePicture',args:{copy:'bool?',only:'bool?'},label:(c,a)=>a.only?'THIS CLIP':a.copy?'SAVE COPY':'SAVE SCENE',icon:'filmMotion',
-    tip:(c,a)=>a.only?'Give this clip its own scene. Keep its timing, wipe and Mangles.':'Keep this preview in Video Scenes. Leave the layers and cuts alone.',
-    when:(c,a)=>{
-      const d=A.pixelDraft();
-      if (!d?.frame || d.busy || d.error || A.pixelEdit()) return false;
-      if (a.only) return !!A.backdropClip();
-      return a.copy ? !!sceneTarget() : d.program.kind==='GEN' && !sceneTarget();
-    },whyNot:'Preview a picture from Script first',gen:()=>({}),run:(c,a)=>{
-      if (!a.copy && !a.only) return savePicture();
-      const target=sceneTarget();
-      if (!target) return;
-      const result=updateBackdrop(target,U.spl.src,true,!!a.only);
-      Host.say(result.ok ? 'Saved '+sceneTarget()?.scene.name : result.error);
-    } },
   { id:'spl.picture',args:{ch:'int?',words:'str?',bypass:'bool?',scene:'str?',copy:'bool?',at:'int?',source:'bool?',playing:'bool?',j:'int?',value:'int?'},label:'PREVIEW',icon:'pVid',
     tip:'Preview a scene, source, effect or wipe without changing the song.',
-    when:(c,a)=>a?.scene ? !!A.motion.scene(M.song)?.panel?.src : A.pictureScript(U.spl.src)||!!A.pixelPlan(U.spl.src),whyNot:'Open a scene, source, effect or wipe',
+    when:(c,a)=>a?.scene ? !!A.motion.scene(M.song)?.panel?.src : A.pictureScript(U.spl.src),whyNot:'Open a scene, source, effect or wipe',
     gen:()=>({}),run:async(c,a)=>{
       if (a.scene) return sceneControl(a.scene,a.at);
-      const p=A.pixelPlan(U.spl.src);
       if (a.copy) {
         if (pending) await pending;
         const d=A.pictureDraft();
@@ -2218,7 +1675,6 @@ C.defs('global', [
         pending=buildPicture(d,k);
         return pending;
       }
-      if (p) return previewPixel(p,a);
       const d = A.pictureDraft();
       if (d && !d.error) {
         if (a.source!=null) { d.source=a.source; return; }
@@ -2228,8 +1684,8 @@ C.defs('global', [
       await pending;
     } },
   { id: 'spl.text', args: { value: 'str' }, label: 'SCRIPT', noIcon: 'typed', tip: 'The script',
-    gen: () => ({ value: U.spl.src }), run: (c, a) => { A.closePanel(); savedVideo=null; recalledScene=null; if (!String(a.value).trim()) { recalledPixel=null; recalledBackdrop=null; }
-      revision++; picture=null; pixel=null; voice=null; pending=null;
+    gen: () => ({ value: U.spl.src }), run: (c, a) => { A.closePanel();  recalledScene=null; if (!String(a.value).trim()) {   }
+      revision++; picture=null;  voice=null; pending=null;
       effect=test.loop && typing?.src===a.value && A.effectDraft() ? typing : null;
       typing=null;
       U.spl.out = []; U.spl.ran = 0; U.spl.src = String(a.value).slice(0, 20000); U.spl.err = ''; } },
@@ -2244,11 +1700,6 @@ C.defs('global', [
       (/** @type {any} */ e) => { U.spl.err = String(e.message || e); Host.say(e.line ? 'LINE ' + e.line + ': ' + e.message : String(e.message || e)); }) : A.splRun(U.spl.src).then(r => {
       if (!r.ok) return Host.say(r.line ? 'LINE ' + r.line + ': ' + r.error : r.error);
       if (r.studio) return;
-      const updated=A.backdropEdit();
-      if (updated) return Host.say('Updated '+updated.scene.name);
-      if (A.pixelPlan(U.spl.src)?.backdrop) return Host.say('Saved in Video Scenes');
-      const edit=A.pixelEdit();
-      if (edit) return Host.say('Updated channel '+(edit.ch+1));
       const program = A.splBuilt();
       if (program) return Host.say(program.name + '   ' + (C.can('design.use', {}) ? C.tipOf('design.use', {}) : C.whyNot('design.use', {})));
       Host.say(A.scriptPanel() ? 'PREVIEW' : 'RAN ' + r.cmds + (r.cmds === 1 ? ' COMMAND' : ' COMMANDS'));
@@ -2264,7 +1715,6 @@ C.defs('global', [
         return null;
       }
       return A.splOpen(name).then(async o => {
-        if (o.ok && a.layer>=0 && a.layer<4 && a.bar>=0 && a.bar<=999) destination={ch:a.layer,bar:a.bar,clip:!!a.clip};
         if (o.ok && (a.preview || o.path.startsWith('effects/')) && A.effectPlan(o.src)) {
           // The touch editor has its own inline Preview hint. A toast here
           // would cover the very controls it asks the player to try.
@@ -2272,8 +1722,8 @@ C.defs('global', [
           return null;
         }
         if (o.ok && A.voiceScript(o.src) && (a.preview || (o.path.startsWith('voices/')))) { await C.exec('spl.voice',{}); return null; }
-        if (o.ok && (A.backdropEdit() || pixelTarget() || ((a.preview || o.path.startsWith('backdrops/')) && (A.pictureScript(o.src) || A.pixelPlan(o.src))))) {
-          await C.exec('spl.picture',a.ch!=null && !pixelTarget() ? {ch:a.ch} : {});
+        if(o.ok && a.preview && A.pictureScript(o.src)) {
+          await C.exec('spl.picture',{});
           return null;
         }
         Host.say(o.ok ? A.splOpenHint(o.path, o.src) : 'No script called ' + a.name);

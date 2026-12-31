@@ -36,10 +36,6 @@
    "os/app/paint-shapes.js"
   ],
   [
-   "os/core/micro-pix.js",
-   "os/core/micro-pictures.js"
-  ],
-  [
    "os/app/spl.js",
    "os/app/spl-test.js"
   ],
@@ -87,8 +83,6 @@
   "S88App.consoleParts.*": "its own list, or its group's",
   "S88App.paint.tool*": "its own list, or its group's",
   "S88App.tool": "its own list, or its group's",
-  "S88App.vid.PRESETS.*": "its own list, or its group's",
-  "S88App.vid.defVideo": "its own list, or its group's",
   "S88App.studioGraph": "its own list, or its group's",
   "S88App.sheets.settings": "makes a list",
   "S88D.MANGLE_DEFS.push": "its own list, or its group's",
@@ -96,9 +90,6 @@
   "S88Spl.judge": "its own list, or its group's",
   "S88Spl.session": "makes one",
   "S88SplTest.native": "its own list, or its group's",
-  "S88Pix.loadPalettes": "its own list, or its group's",
-  "S88Pix.PALETTES.*": "its own list, or its group's",
-  "S88App.vid.typeset": "its own list, or its group's",
   "S88.onStatus": "it asks the one before it",
   "S88App.setSong": "it asks the one before it",
   "S88Host.go": "it asks the one before it",

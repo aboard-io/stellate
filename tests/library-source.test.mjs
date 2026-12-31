@@ -38,8 +38,6 @@ const patchOf = e => patches.get(e.name.toUpperCase());
 const songs = json('songs/index'), docs = json('docs/index'), book = json('docs/book');
 const photos = json('photos/index'), films = json('clips/index');
 // Supply the same indexes the video commands consult in their when clauses.
-H.V.vid.setLibrary(films);
-H.V.art.setPhotos(photos);
 globalThis.S88App.nav = { view() {} };
 let engine, reads = 0, classified = 0;
 function searchDocs(q, index) {
@@ -99,8 +97,6 @@ function checkCommands(id, kind) {
     if (cmd === 'disk.open') {
       assert(songs.some(d => d.file === args.file && d.name === args.name));
     }
-    if (cmd === 'vid.libPick') assert.equal(id, 'lib/pictures/clips/' + films[args.k].id);
-    if (cmd === 'vid.photoPick') assert.equal(id, 'lib/pictures/photos/' + photos[args.k].id);
     if (cmd.startsWith('library.') && kind !== 'command') {
       const e = browse.get(args.id);
       assert(e?.[cmd.split('.')[1]], id);

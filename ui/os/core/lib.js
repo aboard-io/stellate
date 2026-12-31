@@ -26,7 +26,8 @@ const setJ = (k, v) => { try { store.setItem(k, JSON.stringify(v)); return true;
 /** @type {LocalStandIns} */
 const local = {
   listSongs: () => getJ('s88.songs', /** @type {SongMark[]} */ ([])).map(n => ({ name: n.name, modified: n.modified, png: store.getItem('s88.song.' + n.name) || '' })),
-  saveSong: (name, b64) => { const l = getJ('s88.songs', /** @type {SongMark[]} */ ([])).filter(s => s.name !== name); l.unshift({ name, modified: Date.now() }); store.setItem('s88.song.' + name, b64); return setJ('s88.songs', l); },
+  saveSong: (name, b64) => { const l = getJ('s88.songs', /** @type {SongMark[]} */ ([])).filter(s => s.name !== name); l.unshift({ name, modified: Date.now() }); try { store.setItem('s88.song.' + name, b64); } catch { return false; }
+    return setJ('s88.songs', l); },
   loadSong: name => store.getItem('s88.song.' + name),
   deleteSong: name => { setJ('s88.songs', getJ('s88.songs', /** @type {SongMark[]} */ ([])).filter(s => s.name !== name)); store.removeItem('s88.song.' + name); return true; },
   exportFile: (name, b64, mime) => L.download(name, P.fromB64(b64), mime) ? name : '',
@@ -338,7 +339,8 @@ L.songPNG = async (name) => {
   if (M.refusedSong !== undefined) throw new Error('Choose Save original in Songs.');
   const song = window.S88Doc.own(), us = L.userSamples();
   const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data || [], v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
-  const {song:file,media} = await L.songWithMedia(JSON.stringify(song));
+  const packed=await P.packFrames(song);
+  const {song:file,media} = await L.songWithMedia(JSON.stringify(packed));
   if (media.length) file.media = media;
   if (name && name !== song.name) file.name = name;
   // an instrument's zone (ui/os/core/instrument.js) keeps its group, keys, layer, tuning and loop (zone: absent for a lone sample)

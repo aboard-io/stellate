@@ -3829,10 +3829,6 @@
       "errors": 74,
       "any": 0
     },
-    "tests/vse88.test.mjs": {
-      "errors": 224,
-      "any": 0
-    },
     "tests/walnut-face.test.mjs": {
       "errors": 22,
       "any": 0

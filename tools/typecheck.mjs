@@ -42,8 +42,7 @@ function isExcludedUi(rel) {
     || rel === 'ui/os/core/command-graph.js'
     || rel === 'ui/s88engine.js'
     || rel === 'ui/s88fit.js'
-    || rel === 'ui/s88fit-drums.js'
-    || rel === 'ui/vse88.js';
+    || rel === 'ui/s88fit-drums.js';
 }
 
 /** @param {string} rel @returns {'kits' | 'worklet' | 'workers' | 'ui' | 'tools' | 'tests' | 'kitJS' | 'web' | 'apps' | null} */

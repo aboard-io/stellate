@@ -24,4 +24,3 @@ motion.add kind="OVAL" x=160 y=100 width=dot.value height=dot.value colour=3
 motion.add kind="POLY" count=4 x=97 y=37 width=24 height=24 colour=4
 motion.path points=[[97, 37], [223, 37], [223, 163], [97, 163], [97, 37]]
 motion.set key="follow" value=1
-motion.air layer=0

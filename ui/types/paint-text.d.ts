@@ -13,7 +13,7 @@ interface PaintTextApi {
   /** the faces there are (the cartridge's while it is in) */
   faces(): string[];
   font(face: number): number;
-  /** the words kept to printable ASCII, MAX letters */
+  /** the words MAX letters */
   clean(s: unknown): string;
   get(): PaintTextValues;
   put(v: Partial<PaintTextValues>): void;
@@ -27,6 +27,8 @@ interface PaintTextApi {
   why(v?: PaintTextValues): string;
 }
 interface PaintApi {
+  font(name:string,size:number):string;
+  letter(ctx:CanvasRenderingContext2D,name:string,text:string,x:number,y:number,size:number):void;
   text: PaintTextApi;
   /** the hook the screen fills from the chip: one line in a face at a cap height, as a coverage mask */
   typeset(font: number, size: number, s: string): { w: number; h: number; mask: Uint8Array; width: number } | null;

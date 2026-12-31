@@ -99,10 +99,8 @@ A number in the comments puts a file in one of the machine's fixed lists. Songs 
 | `@factory 15` | The effects you can open and change | `@title`, `@icon`, `@about` |
 | `@insert NAME` | The machine's own effect of that name, written in SPL | The same four controls in the same order as before |
 | `@voice 15` | The waves, in that order | One voice in the file |
-| `@pixel 12` | The pixel pictures, effects and wipes | `design.tool` first, and plain values, not names |
 | `@patch 18` | The effect patches | `design.dsp` |
 | `@gallery Optical Toys` | A collection in the pictures | `@title`, `@icon`, `@about` |
-| `@section Picture` | A group in the clip changes | One `vid.mangle` at the end |
 
 Without a number the file is still in the Library.
 
@@ -152,12 +150,8 @@ the engine's builder read from them, in `ui/wipes`, `ui/transitions`, `ui/backdr
 
 | Script | One entry is | To add one |
 | --- | --- | --- |
-| [wipes-classic](film/wipes-classic.spl), [wipes-shapes](film/wipes-shapes.spl), [wipes-patterns](film/wipes-patterns.spl) | A family of wipes: a graph, and lists of `variants` for its numbers | `slot` is its first slot. All 372 slots are taken, so a new wipe goes in [pictures](../docs/spl-pictures.md) |
 | [transitions](film/transitions.spl) | [A lead into a section](../docs/spl-blocks.md) | Take the next free `slot`, then rebuild the engine with `sh wasm/build.sh` |
-| [backdrops](film/backdrops.spl) | A moving picture's settings: `gen`, `speed` and up to eight `knobs` from 0 to 255 | Give it a name of 24 letters at most, an icon and an `about` |
 | [loss](film/loss.spl) | One loop machine's controls | The controls belong to the engine. Change words and order only |
-
-After changing a wipe, or a palette in [palettes](libraries/palettes.spl), rebuild the video chip with `sh wasm/build_vse88.sh` and run `node tests/vse88.test.mjs`. Both builds need Emscripten. They were not run for this guide.
 
 ## Words and translation
 

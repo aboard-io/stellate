@@ -171,24 +171,6 @@ test('only active lanes count toward the engine limit',async()=>{
   run('track.duplicate',{t:0});
   assert.equal(JSON.parse(M.songForEngine()).autos.length,64);
 });
-test('video sends the synchronized performance to the offline engine',async()=>{
-  await bass();draw(0,K.stroke(0,[[2,6200,90]]));
-  const tr=M.song.tracks[0], host=window.S88Host, vid=A.vid, {ready,playing}=vid;
-  const {encoder}=host, {offline}=M;
-  let input;
-  A.audition.hold('chalk',{t:0,p:0,pat:tr.patterns[0],stays:true,play:K.played});
-  try {
-    vid.ready=()=>true;vid.playing=()=>false;
-    host.encoder=async()=>({});
-    // Stop after the song handoff, before the first frame or download.
-    M.offline=()=>({call(cmd,s){if(cmd==='setSong')input=JSON.parse(s);return false;}});
-    await A.render.start();
-    assert(input,A.render.last);
-    assert.deepEqual(input.tracks[0].patterns,JSON.parse(M.songForEngine(K.played(M.song))).tracks[0].patterns);
-  } finally {
-    A.audition.hold('chalk');Object.assign(vid,{ready,playing});host.encoder=encoder;M.offline=offline;
-  }
-});
 
 for(const id of ['pump','tremolo'])test(id+' reaches full depth on an offset lane',async()=>{
   await init();

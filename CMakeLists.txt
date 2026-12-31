@@ -17,7 +17,7 @@ set(S88_LTO_FLAGS $<$<BOOL:${S88_LTO}>:juce::juce_recommended_lto_flags>)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# Composable JUCE-free static libraries (downstream projects can link s88_dsp_core, s88_micro, s88_vse, or all of s88_engine)
+# Composable JUCE-free static libraries (downstream projects can link s88_dsp_core, s88_micro, or all of s88_engine)
 set(S88_DSP_CORE_SOURCES
   src/stellate88/Json.cpp src/stellate88/Eq.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp
   src/stellate88/Reverb.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp
@@ -131,7 +131,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
   return()
 endif()
 
-# S88_PLUGINS=OFF: the engine, the VSE-88 and their tests alone, with no JUCE and nothing fetched (a Linux box or a
+# S88_PLUGINS=OFF: the engine and its tests alone, with no JUCE and nothing fetched (a Linux box or a
 # cloud session without the plugins' GUI libraries): cmake -B build -G Ninja -DS88_PLUGINS=OFF
 option(S88_MAC_VSTS "Build individual Mac plug-ins" OFF)
 option(S88_NATIVE_PLUGINS "Use the native plug-in shell" ON)
@@ -204,8 +204,8 @@ else()
   elseif(S88_SSE41 AND "x86_64" IN_LIST CMAKE_OSX_ARCHITECTURES)
     target_compile_options(s88_engine PRIVATE "SHELL:-Xarch_x86_64 -msse4.1") # (a universal build on an Apple Silicon Mac)
   endif()
-  # S88_WERROR=ON (tools/check.sh full builds the engine and the VSE-88 so): any warning stops the build
-  option(S88_WERROR "the engine and the VSE-88 built with -Werror" OFF)
+  # S88_WERROR=ON (tools/check.sh full builds the engine so): any warning stops the build
+  option(S88_WERROR "the engine built with -Werror" OFF)
   if(S88_WERROR)
     target_compile_options(s88_engine PRIVATE -Werror)
   endif()
@@ -901,27 +901,6 @@ target_link_libraries(s88dac PRIVATE s88_engine)
 target_compile_definitions(s88dac PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
 add_test(NAME s88dac COMMAND s88dac WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
-# The VSE-88, the video chip (spec section 43): its own library, never linked by the audio engine. The test: blends, the
-# envelope, KEY-OVER, the budget dropping the frame rate (not the frame), determinism and a frame checksum as a golden
-add_library(vse88 STATIC src/vse88/Vse88.cpp src/vse88/Wipes.cpp src/vse88/Type.cpp src/vse88/Pix.cpp src/vse88/Motion.cpp)
-add_library(s88_vse ALIAS vse88)
-target_include_directories(vse88 PUBLIC ${CMAKE_SOURCE_DIR}/src/vse88)
-target_compile_features(vse88 PUBLIC cxx_std_17)
-if(MSVC)
-  target_compile_options(vse88 PRIVATE /W4)
-else()
-  target_compile_options(vse88 PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion -O2)
-  if(S88_WERROR)
-    target_compile_options(vse88 PRIVATE -Werror)
-  endif()
-endif()
-add_executable(vse88test tests/vse88.cpp)
-target_link_libraries(vse88test PRIVATE vse88)
-add_test(NAME vse88 COMMAND vse88test WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
-# the VSE-88's wasm module (wasm/build_vse88.sh) in node: the native chip's API scenario, bit for bit; the picture; the budget
-if(NODE_EXECUTABLE)
-  add_test(NAME vse88wasm COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/vse88.test.mjs)
-endif()
 add_executable(s88fm tests/s88fm.cpp)
 target_link_libraries(s88fm PRIVATE s88_engine)
 add_test(NAME s88fm COMMAND s88fm WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (section 70: FM6 and FM4)

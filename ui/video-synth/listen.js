@@ -11,7 +11,7 @@ let active=null;
 let printing=null;
 /** @param {number | number[]} track @param {Map<number, VideoSoundSample>} frames */
 function measurements(track,frames) {
-  let index=0;
+  let index=0,low=0,mid=0;
   /** @type {VideoSoundSample} */
   let block={level:0};
   /** @param {Float32Array} l @param {Float32Array} r */
@@ -19,12 +19,21 @@ function measurements(track,frames) {
     for (let i=0;i<l.length;i++,index++) {
       const k=index%1920;
       if (!k) {
-        block={level:0};
+        block={level:0,bands:new Float32Array(3)};
         if (track===-2 || Array.isArray(track)) block.trace=[new Float32Array(480),new Float32Array(480)];
         if (track===-1) { block.line=new Float32Array(240); block.left=new Float32Array(240); block.right=new Float32Array(240); }
       }
       const li=l[i]??0, ri=r[i]??0;
       block.level=Math.max(block.level,Math.abs(li),Math.abs(ri));
+      // Two one-pole crossovers, 180 Hz and 3 kHz at the printer's 48 kHz.
+      const mono=(li+ri)*.5;
+      low+=.02329*(mono-low);mid+=.32477*(mono-mid);
+      const bands=block.bands;
+      if(bands) {
+        bands[0]=Math.max(bands[0]||0,Math.abs(low));
+        bands[1]=Math.max(bands[1]||0,Math.abs(mid-low));
+        bands[2]=Math.max(bands[2]||0,Math.abs(mono-mid));
+      }
       if(block.trace) {
         block.trace[0][k>>2]=(block.trace[0][k>>2]??0)+li/4;
         block.trace[1][k>>2]=(block.trace[1][k>>2]??0)+ri/4;
@@ -85,12 +94,13 @@ function sameSound(a,b) {
   const bRec=/** @type {Record<string, unknown>} */ (/** @type {unknown} */ (b));
   let cur=aRec;
   // Picture settings do not change the recorded sound of the song.
+  if (cur && cur['videoLab']!==bRec['videoLab']) cur={...cur,videoLab:bRec['videoLab']};
   if (cur && cur['optics']!==bRec['optics']) cur={...cur,optics:bRec['optics']};
   if (cur && cur['automation']!==bRec['automation']) {
     /** @param {Record<string, unknown>} s */
     const audio=s=>{
       const lanes=Array.isArray(s['automation'])?s['automation']:[];
-      return lanes.filter(l=>!/^vid\.(synth|glitch)\./.test(String(/** @type {{ target?: { param?: string } }} */ (l).target?.param??'')));
+      return lanes.filter(l=>!/^vid\.(synth|glitch|lab)\./.test(String(/** @type {{ target?: { param?: string } }} */ (l).target?.param??'')));
     };
     if (JSON.stringify(audio(cur))!==JSON.stringify(audio(bRec))) return false;
     cur={...cur,automation:bRec['automation']};

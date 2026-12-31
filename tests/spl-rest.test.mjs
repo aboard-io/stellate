@@ -13,7 +13,7 @@ import vm from 'node:vm';
 const root = resolve(new URL('..', import.meta.url).pathname), base = resolve(process.env.S88_ENGINE_DIR || join(root, 'ui'), 's88engine');
 const page = vm.createContext({ console });
 page.window = page;
-for (const mod of ['micro', 'micro-frame', 'micro-pix', 'micro-note', 'spl', 'spl-mangle', 'spl-game', 'spl-bands', 'spl-effect'])
+for (const mod of ['micro', 'micro-frame', 'literal-args', 'micro-note', 'spl', 'spl-mangle', 'spl-game', 'spl-bands', 'spl-effect'])
   vm.runInContext(readFileSync(join(root, 'ui/os/core', mod + '.js'), 'utf8'), page);
 const plain = x => JSON.parse(JSON.stringify(x));
 const spl = text => { const r = page.S88Effect.from(text); assert(r && r.prog, r && r.error); return plain(r.prog); };
@@ -21,7 +21,7 @@ const small = body => spl('effect SMALL\n  about "A test."\n  knob AMOUNT = 50\n
 const factory = name => {
   if (!name.startsWith('patch-')) return spl(program(name).spl);
   page.text = patchSource(name);
-  return plain(vm.runInContext(`(() => { const a = S88Pix.literalArgs(S88Spl.parse(text).prog.find(x => x.id === 'design.dsp').args); return S88Micro.compile(S88Micro.patch(a), a.name).prog; })()`, page));
+  return plain(vm.runInContext(`(() => { const a = S88Literal.literalArgs(S88Spl.parse(text).prog.find(x => x.id === 'design.dsp').args); return S88Micro.compile(S88Micro.patch(a), a.name).prog; })()`, page));
 };
 
 const make = createRequire(import.meta.url)(base + '.js'), wasmBinary = readFileSync(base + '.wasm'), BLOCK = 128;

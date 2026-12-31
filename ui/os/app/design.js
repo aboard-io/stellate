@@ -6,31 +6,29 @@
 (function () {
 'use strict';
 const Host = window.S88Host;
-const M = window.S88, A = window.S88App, U = window.S88State.U, C = window.S88C, O = window.S88Ops, E = window.S88Edits, MC = window.S88Micro, PX = window.S88Pix, R88 = window.S88Racks, NOTE = window.S88Note, D = window.S88D, L = window.S88L;
+const M = window.S88, A = window.S88App, U = window.S88State.U, C = window.S88C, O = window.S88Ops, E = window.S88Edits, MC = window.S88Micro, R88 = window.S88Racks, NOTE = window.S88Note, D = window.S88D, L = window.S88L;
 const clamp = Host.clamp;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 
 // the tools (the roadmap's six), and what each will make; MUSIC EFFECT and GENRE (design-genre.js) are made so far
 const TOOLS = [
   { name: 'GENRE DESIGN', icon: 'pBand', ready: true, about: 'GENRES' },
-  { name: 'VIDEO EFFECT DESIGN', icon: 'pMix', ready: true, about: 'VIDEO SOURCES AND EFFECTS' },
+  { name: '', icon: '', ready: false, about: '' },
   { name: 'MUSIC EFFECT DESIGN', icon: 'link', ready: true, about: 'INSERT EFFECTS' },
   { name: 'MANGLER DESIGN', icon: 'pMangle', ready: true, about: 'NOTE MANGLES' },
-  { name: 'WIPE DESIGN', icon: 'vidSplice', ready: true, about: 'VIDEO WIPES' },
+  { name: '', icon: '', ready: false, about: '' },
   { name: 'VOICE DESIGN', icon: 'pSound', ready: true, about: 'Wave cubes' },
   { name: 'SCRIPT', icon: 'shText', ready: true, about: 'SCRIPTS' }, // (53: os/app/spl.js)
 ];
 A.DESIGN_TOOLS = TOOLS;
 // the tools that make microcode, by what their designs say they are (song.micro's `tool`): MUSIC EFFECT DESIGN's for
-// the DSP-88 (S88Micro), VIDEO EFFECT and WIPE DESIGN's for the VSE-88 (S88Pix, 43.20)
-const TOOL_OF = /** @type {Record<number, string>} */ ({ 1: 'VIDEO EFFECT', 2: 'MUSIC EFFECT', 3: 'MANGLER', 4: 'WIPE', 5: 'VOICE' });
-const TOOL_AT = /** @type {Record<string, number>} */ ({ 'VIDEO EFFECT': 1, 'MUSIC EFFECT': 2, MANGLER: 3, WIPE: 4, VOICE: 5 });
+/** @type {Record<number, string>} */ const TOOL_OF = { 2: 'MUSIC EFFECT', 3: 'MANGLER', 5: 'VOICE' };
+/** @type {Record<string, number>} */ const TOOL_AT = { 'MUSIC EFFECT': 2, MANGLER: 3, VOICE: 5 };
 const toolNow = () => TOOL_OF[U.design.tool] || 'MUSIC EFFECT';
 const toolOfProg = (/** @type {MicroProg | null | undefined} */ p) => (p && p.tool) || 'MUSIC EFFECT';
 /** @type {(tool?: string) => { NODES: Record<string, MicroNodeType>, listing: (p: Partial<MicroProg>) => string[] }} */
-const kitOf = tool => { const t = tool || toolNow(); return t === 'MUSIC EFFECT' || t === 'VOICE' ? MC : t === 'MANGLER' ? NOTE : PX; };
+const kitOf = tool => { const t = tool || toolNow(); return t === 'MUSIC EFFECT' || t === 'VOICE' ? MC : t === 'MANGLER' ? NOTE : MC; };
 A.designTool = toolNow;
-const K8 = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8'];
 const VOICE_KNOBS = ['SHAPE', 'K2', 'K3', 'K4'];
 
 // ---- the song's designs
@@ -61,15 +59,6 @@ A.designEntry = (g, name, about, tool) => {
     return e;
   }
   if (tool === 'VOICE') return R88.entry(g, name, about); // a wave (section 49, VOICE DESIGN)
-  if (tool && tool !== 'MUSIC EFFECT') { // a picture design (43.20): its pixel program beside the graph; no DSP program (code empty: an insert pointed at it plays dry)
-    const r = PX.compile(g, name, tool === 'WIPE' ? 'WIPE' : undefined);
-    /** @type {MicroProg} */
-    const e = { mc: MC.VERSION, name: String(name).toUpperCase().slice(0, 24), knobs: (g.knobs || K8).slice(0, 8), tool, graph: g, cost: r.cost, lines: [], init: [], code: [],
-      pix: 1, kind: r.prog ? r.prog.kind : tool === 'WIPE' ? 'WIPE' : 'GEN', pal: g.pal || 0, ...(g.black ? {black:true} : {}), px: r.ok && r.prog ? r.prog.px : [] };
-    if (about) e.about = about;
-    if (!r.ok) { e.error = r.error; e.cost = 0; }
-    return e;
-  }
   return A.effectEntry(g,name,about);
 };
 /** the knobs the open design has: a MUSIC EFFECT's four to sixteen, a mangle's and a voice's four, a picture's eight @param {CommandCtx} c */
@@ -92,7 +81,7 @@ A.designDraft = (p, source, statements) => {
     }
     catch { return { controls, error: 'Check the effect block.' }; }
   }
-  const count = p.tool === 'VOICE' ? 4 : p.tool === 'VIDEO EFFECT' ? 8 : MC.NKNOB;
+  const count = p.tool === 'VOICE' ? 4 : MC.NKNOB;
   for (const s of statements) {
     if (s.k !== 'cmd' || s.id !== 'design.control') continue;
     /** @type {CommandArgs} */ const a = {};
@@ -102,9 +91,10 @@ A.designDraft = (p, source, statements) => {
       else if (expr.k === 'neg' && expr.a.k === 'lit' && typeof expr.a.v === 'number') a[key] = -expr.a.v;
       else return { controls, line: s.line, error: 'Apply to evaluate calculated controls.' };
     }
-    const control=panelControl(a,count,p);
+    const args = C.argsIn(s.id, a);
+    const control = panelControl(args, count, p);
     if (!control) return { controls, line: s.line, error: 'Check the knob number, label, group and scale.' };
-    controls[a.k] = { ...control, order: controls[a.k]?.order ?? Object.keys(controls).length };
+    controls[args.k] = { ...control, order: controls[args.k]?.order ?? Object.keys(controls).length };
   }
   return { controls };
 };
@@ -167,7 +157,7 @@ A.designPatchIssue=(parsed,hints)=>{
   for (const cmd of parsed.prog || []) {
     if (cmd.id!=='design.dsp') continue;
     let args;
-    try { args=PX.literalArgs(cmd.args); } catch { continue; }
+    try { args=window.S88Literal.literalArgs(cmd.args); } catch { continue; }
     const trace={list:'',index:-1};
     let graph;
     try { graph=MC.patch(args,trace); }
@@ -224,27 +214,6 @@ const machineEntry = i => {
   return A.designEntry(g, m.name, m.about);
 };
 
-// the VSE-88's own (43.20): its sources and the clip's effects as patches (S88Pix.GEN_OWN, FX_OWN, held to the chip's
-// C++), and for WIPE DESIGN the wipe ROM's families, each opened at its first wipe (the WIPE node's number moves on)
-const PIC_OWN = Object.keys(PX.GEN_OWN).map(name => ({ name, kind: 'SOURCE', own: PX.GEN_OWN[name] })).concat(Object.keys(PX.FX_OWN).map(name => ({ name, kind: 'EFFECT', own: PX.FX_OWN[name] })));
-A.DESIGN_PIC_OWN = PIC_OWN;
-const wipePatches = Object.entries(PX.WIPE_OWN);
-const vidApi = () => /** @type {VidApi & Record<string, any>} */ (A.vid);
-/** the wipe ROM's families: [name, first wipe, how many] (17 with the chip in; CLASSIC alone until it is) */
-A.designWipeFamilies = () => {
-  const v = vidApi(), n = v && v.wipeFamilies ? v.wipeFamilies() : 1, out = /** @type {[string, number, number][]} */ ([]);
-  for (let f = 0; f < n; ++f) { const l = v && v.familyOf ? v.familyOf(f) : []; out.push([v && v.familyName ? v.familyName(f) : 'CLASSIC', l.length ? l[0] : 0, l.length || 32]); }
-  return out;
-};
-const wipeName = (/** @type {number} */ i) => { const v = vidApi(); return v && v.wipeName ? v.wipeName(i) : (v && v.WIPES[i]) || 'WIPE ' + (i + 1); };
-/** a ROM wipe as a design: its WIPE node into OUT */
-const wipeGraph = (/** @type {number} */ w) => /** @type {MicroGraph} */ ({ knobs: K8.slice(), nodes: [{ id: 'w', type: 'WIPE', x: 40, y: 60, p: { wipe: w } }, { id: 'out', type: 'OUT', x: 220, y: 60 }], wires: [{ from: 'w', out: 'v', to: 'out', in: 'v' }] });
-/** a new picture design: a source of X XOR Y, or a wipe from the left (X x 255 / WIDTH) */
-const picNew = (/** @type {string} */ tool) => /** @type {MicroGraph} */ (tool === 'WIPE'
-  ? { knobs: K8.slice(), nodes: [{ id: 'x', type: 'X', x: 30, y: 30 }, { id: 'k', type: 'NUMBER', x: 30, y: 90, p: { v: 255 } }, { id: 'm', type: 'MULT', x: 150, y: 50 }, { id: 'w', type: 'WIDTH', x: 150, y: 130 }, { id: 'd', type: 'DIV', x: 270, y: 80 }, { id: 'out', type: 'OUT', x: 390, y: 80 }],
-    wires: [{ from: 'x', out: 'v', to: 'm', in: 'a' }, { from: 'k', out: 'v', to: 'm', in: 'b' }, { from: 'm', out: 'v', to: 'd', in: 'a' }, { from: 'w', out: 'v', to: 'd', in: 'b' }, { from: 'd', out: 'v', to: 'out', in: 'v' }] }
-  : { knobs: K8.slice(), nodes: [{ id: 'x', type: 'X', x: 30, y: 30 }, { id: 'y', type: 'Y', x: 30, y: 90 }, { id: 'xo', type: 'XOR', x: 160, y: 60 }, { id: 'out', type: 'OUT', x: 290, y: 60 }],
-    wires: [{ from: 'x', out: 'v', to: 'xo', in: 'a' }, { from: 'y', out: 'v', to: 'xo', in: 'b' }, { from: 'xo', out: 'v', to: 'out', in: 'v' }] });
 /** a new mangle: one that changes each note going past (as it came, to start), or makes one on each step (none, to start) */
 const mangleNew = (/** @type {boolean} */ makes) => /** @type {MicroGraph} */ ({ knobs: ['K1', 'K2', 'K3', 'K4'], defaults: [64, 64, 64, 64], nodes: makes
   ? [{ id: 'nt', type: 'NUMBER', x: 30, y: 40, p: { v: 60 } }, { id: 'i', type: 'INDEX', x: 30, y: 100 }, { id: 'm', type: 'MOD', x: 150, y: 100, p: { b: 4 } }, { id: 'on', type: 'SAME', x: 270, y: 100, p: { b: 0 } },
@@ -290,13 +259,6 @@ A.removeDesignOps = (song, i) => {
   const ops = [O.remove(['micro'], i)];
   const re = (/** @type {number | undefined} */ k) => k == null || k < i ? k : k === i ? -1 : k - 1;
   ops.push(...A.remapInserts(song, x => x.type === 'USER' && x.prog >= i ? { ...x, prog: re(x.prog) } : x));
-  const v = vidApi();
-  if (v && song.video) {
-    for (const ch of [0, 1, 2, 3]) for (const key of ['prog', 'fx', 'wprog']) {
-      const k = v.get(song, ch, key);
-      if (typeof k === 'number' && k >= i) ops.push(...v.ops(song, ch, key, re(k)));
-    }
-  }
   // and every USER mangle, in the patterns' chains and the operators' (section 49, MANGLER DESIGN)
   /** @param {unknown} o @param {Path} path @param {number} depth */
   function walk(o, path, depth) {
@@ -321,8 +283,6 @@ A.removeDesignOps = (song, i) => {
 /** what OPEN THE MACHINE'S offers, by tool: its effects (MUSIC), its sources and the clip's effects (VIDEO), the wipe ROM's families (WIPE) */
 const openOpts = () => toolNow() === 'VOICE' ? Object.keys(MC.VOICES).map(k => ({ label: k, hint: MC.readsShape(MC.VOICES[k].graph) ? '16 FRAMES' : 'A WAVE', tip: D_(MC.VOICES[k]) }))
   : toolNow() === 'MANGLER' ? MANGLE_OWN.map(k => ({ label: k, hint: MANGLE_FACTORY[k].graph.nodes.some(n => n.type === 'MAKE') ? 'MAKES' : 'CHANGES', tip: D_(MANGLE_FACTORY[k]) }))
-  : toolNow() === 'WIPE' ? A.designWipeFamilies().map(([name, , n]) => ({ label: name, hint: String(n), tip: name + ', ' + n })).concat(wipePatches.map(([label,o])=>({label,hint:'SPL',tip:o.about})))
-  : toolNow() === 'VIDEO EFFECT' ? PIC_OWN.map(o => ({ label: o.name, hint: o.kind, tip: D_(o.own) }))
   : MACHINE.map(m => ({ label: m.name, hint: m.ported ? 'SPL' : 'NATIVE', tip: D_(m) }));
 // a design with a patch to edit (a ported program is hand-written microcode: its listing, no patch)
 const patchOf = (/** @type {CommandCtx} */ c) => c.voiceGraph || graphOf(c.s, U.design.prog);
@@ -513,14 +473,6 @@ C.defs('design', [
     get: () => U.design.prog, opts: c => progs(c.s).map(p => ({ label: p.name, tip: p.error ? 'Error' : A.designCost(p) + ' cycles' })),
     gen: (c, r) => progs(c.s).length ? { value: rnd(r, progs(c.s).length) } : null,
     run: (c, a) => { U.design.prog = clamp(a.value | 0, 0, progs(c.s).length - 1); U.design.tool = TOOL_AT[toolOfProg(progs(c.s)[U.design.prog])]; U.design.sel = ''; U.design.wire = null; } }, // (its tool with it)
-  { id: 'design.palette', args: { value: 'int' }, label: 'PALETTE', icon: 'pVid',
-    tip: 'Change the colours of this picture design',
-    when: (c,a) => !c.voiceGraph && okPatch(c) && A.designProg(c.s)?.kind === 'GEN' &&
-      (a.value == null || !!window.S88Pix.PALETTES[a.value]),
-    whyNot: 'Choose a picture generator and one of its palettes',
-    opts: () => window.S88Pix.PALETTES, get: c => A.designProg(c.s)?.pal || 0,
-    gen: (c,r) => ({value:rnd(r,window.S88Pix.PALETTES.length)}),
-    run: (c,a) => editGraph(c,g => { g.pal=a.value; }) },
   { id: 'design.instrument', args: { inst: 'obj', k: 'int?' }, label: 'INSTRUMENT', icon: 'T_BUILT',
     tip: 'Give the selected operator the instrument a script built',
     gen: () => null,
@@ -561,12 +513,6 @@ C.defs('design', [
     gen:()=>({name:'THRU',knobs:['P1','P2','P3','P4'],nodes:[['in','IN',30,150],['out','OUT',240,150]],wires:[['in','L','out','L'],['in','R','out','R']]}),
     when:(c,a)=>!patchIssue(c,a), whyNot:patchIssue,
     run:(c,a)=>addDesign(c,A.designEntry(MC.patch(a),a.name,a.about),a.name.toUpperCase()) },
-  { id: 'design.pixel', args: { name:'str', nodes:'list', palette:'int|str?', black:'bool?', knobs:'list?', wipe:'bool?' }, label:'PIXEL PATCH', icon:'pVid',
-    tip:'Build a VSE pixel program from named nodes and sockets',
-    gen:()=>({name:'STRIPES',nodes:[['x','X',30,30],['out','OUT',160,30,{v:'x'}]]}),
-    when:(c,a)=>{ if (progs(c.s).length>=64) return false; try { PX.patch(a); return true; } catch { return false; } },
-    whyNot:(c,a)=>{ if (progs(c.s).length>=64) return '64 designs at most'; try { PX.patch(a); return ''; } catch (e) { return String(/** @type {Error} */ (e).message); } },
-    run:(c,a)=>addDesign(c,A.designEntry(PX.patch(a),a.name,undefined,a.wipe?'WIPE':'VIDEO EFFECT'),a.name.toUpperCase()) },
   { id: 'design.new', args: { factory: 'int?' }, label: 'NEW DESIGN', icon: 'plus', when: c => progs(c.s).length < 64, whyNot: () => '64 designs at most',
     tip: (c, a) => toolNow() === 'MANGLER' ? (a.factory === 1 ? 'New maker' : 'New changer') : a.factory != null && FACTORY[a.factory] ? 'New ' + FACTORY[a.factory].name : 'New design',
     gen: (c, r) => toolNow() === 'MANGLER' ? { factory: rnd(r, 2) } : r() < 0.5 || toolNow() !== 'MUSIC EFFECT' ? {} : { factory: rnd(r, FACTORY.length) },
@@ -574,7 +520,6 @@ C.defs('design', [
       if (toolNow() === 'MANGLER') return addDesign(c, A.designEntry(mangleNew(a.factory === 1), 'X', undefined, 'MANGLER'), a.factory === 1 ? 'MAKER 1' : 'MANGLE 1');
       if (toolNow() === 'VOICE' && a.factory == null) return addDesign(c, A.designEntry(voiceNew(), 'X', undefined, 'VOICE'), 'VOICE 1');
       const tool = a.factory != null ? 'MUSIC EFFECT' : toolNow();
-      if (tool !== 'MUSIC EFFECT') return addDesign(c, A.designEntry(picNew(tool), 'X', undefined, tool), tool === 'WIPE' ? 'WIPE 1' : 'PICTURE 1');
       const f = a.factory != null ? FACTORY[clamp(a.factory | 0, 0, FACTORY.length - 1)] : null;
       return addDesign(c, A.designEntry(f ? MC.patch(f) : Object.assign(IO(), { knobs: ['P1', 'P2', 'P3', 'P4'] }), 'X', f ? f.about : undefined), f ? f.name : 'EFFECT 1');
     } },
@@ -587,12 +532,6 @@ C.defs('design', [
       const tool = toolNow(), i = Math.max(0, a.value | 0);
       if (tool === 'VOICE') { const k = VOICE_OWN[Math.min(i, VOICE_OWN.length - 1)], o = MC.VOICES[k]; return addDesign(c, {...A.designEntry(JSON.parse(JSON.stringify(o.graph)), 'X', o.about, 'VOICE'),ported:k}, k); }
       if (tool === 'MANGLER') { const k = MANGLE_OWN[Math.min(i, MANGLE_OWN.length - 1)], o = MANGLE_FACTORY[k], g = JSON.parse(JSON.stringify(o.graph)); g.defaults = o.defaults.slice(); const e = A.designEntry(g, 'X', o.about, 'MANGLER'); if (o.spl) e.spl = o.spl; return addDesign(c, e, k); } // (one written in SPL: its script, comments and all)
-      if (tool === 'WIPE') {
-        const families=A.designWipeFamilies(), patch=wipePatches[i-families.length];
-        if (patch) return addDesign(c,A.designEntry(JSON.parse(JSON.stringify(patch[1].graph)),'X',patch[1].about,'WIPE'),patch[0]);
-        const f=families[Math.min(i,families.length-1)];
-        return addDesign(c, A.designEntry(wipeGraph(f[1]), 'X', 'THE WIPE ROM\'S ' + f[0] + ': ITS WIPE NUMBER PICKS ONE OF ' + f[2], 'WIPE'), wipeName(f[1])); }
-      if (tool === 'VIDEO EFFECT') { const o = PIC_OWN[Math.min(i, PIC_OWN.length - 1)]; return addDesign(c, A.designEntry(JSON.parse(JSON.stringify(o.own.graph)), 'X', o.own.about, 'VIDEO EFFECT'), o.name); }
       const k = clamp(i, 0, MACHINE.length - 1); return addDesign(c, machineEntry(k), MACHINE[k].name);
     } },
   // (a block's script: the SPL a design was written as, kept on it as its SPL view; any edit of the design drops it)
@@ -706,9 +645,9 @@ C.defs('design', [
   // Display metadata lives beside the graph. Changing it never recompiles the signal or prints a table.
   { id: 'design.control', args: { k: 'int', start: 'int?', label: 'str', group: 'str?', scale: 'str?', low: 'num?', high: 'num?', unit: 'str?', tip: 'str?' },
     label: 'PANEL CONTROL', noIcon: 'script declaration', tip: 'Describe a knob on the playing surface',
-    when: (c, a) => okPatch(c) && (c.voiceGraph || ['VOICE', 'VIDEO EFFECT', 'MUSIC EFFECT'].includes(toolNow())) &&
+    when: (c, a) => okPatch(c) && (c.voiceGraph || ['VOICE', 'MUSIC EFFECT'].includes(toolNow())) &&
       !!panelControl(a,knobsHere(c),c.voiceGraph ? null : A.designProg(c.s)),
-    whyNot: 'Choose a voice, insert or video knob. Use a short label and a rising range. Exponential ranges start above zero. Switches take no range or unit.',
+    whyNot: 'Choose a voice or insert knob. Use a short label and a rising range. Exponential ranges start above zero. Switches take no range or unit.',
     gen: () => ({ k: 0, label: 'Shape', unit: '%' }),
     run: (c, a) => {
       const controls = patchOf(c)?.controls || {};
@@ -734,13 +673,13 @@ C.defs('design', [
   { id: 'design.use', args: {live:'bool?'}, label: 'USE', icon: 'link',
     when: (c,a) => { const p = A.designProg(c.s); if (!p) return false; const t = toolOfProg(p);
       if (t === 'VOICE') return !p.error && !!p.wave && !printIssue(a) && !A.voiceTargetError(c,U.design.prog);
-      return t === 'MUSIC EFFECT' ? !!c.tr : t === 'MANGLER' ? !!c.pat && !p.error && !!p.nm && p.nm.length > 0 && (c.pat.mangles || []).length < 16 : !!p.px && p.px.length > 0 && !p.error; },
+      return t === 'MUSIC EFFECT' ? !!c.tr : t === 'MANGLER' ? !!c.pat && !p.error && !!p.nm && p.nm.length > 0 && (c.pat.mangles || []).length < 16 : false; },
     whyNot: (c,a) => { const p = A.designProg(c.s); return !p ? 'No design to put on' : p.error ? 'It does not compile' : toolOfProg(p) === 'VOICE' ? (A.voiceTargetError(c,U.design.prog) || printIssue(a) || 'No compiled voice') : toolOfProg(p) === 'MANGLER' ? (c.pat ? 'The pattern has sixteen mangles' : 'No pattern to put it on') : toolOfProg(p) !== 'MUSIC EFFECT' ? 'It does not compile' : 'No track to put it on'; },
-    tip: c => { const p = A.designProg(c.s), ch = (vidApi() ? vidApi().ui().sel : 0) + 1;
+    tip: c => { const p = A.designProg(c.s);
       if (p && toolOfProg(p) === 'VOICE') return 'Use on operator ' + 'ABCD'[U.op];
       if (p && toolOfProg(p) === 'MANGLER') return 'Use on ' + (c.pat ? 'pattern ' + c.pat.name : 'the pattern');
       if (!p || toolOfProg(p) === 'MUSIC EFFECT') return 'Use on ' + (c.tr ? c.tr.name : 'the track');
-      return 'Use on channel ' + ch; },
+      return ''; },
     gen: () => ({}),
     run: (c,a) => {
       const p = /** @type {MicroProg} */ (A.designProg(c.s)), i = U.design.prog;
@@ -760,20 +699,6 @@ C.defs('design', [
         Host.say(p.name + ' on ' + c.pat.name + ', mangle ' + ((c.pat.mangles || []).length + 1));
         return E.addMangle(c.s, c.t, c.p, m);
       }
-      if (toolOfProg(p) !== 'MUSIC EFFECT') { // (43.20) on VID's channel picked
-        const v = vidApi(), ch = v.ui().sel | 0;
-        Host.say(p.name + (p.kind === 'WIPE' ? ': channel ' + (ch + 1) + '\'s own wipe' : p.kind === 'FX' ? ' over channel ' + (ch + 1) : ' on channel ' + (ch + 1)));
-        if (p.kind === 'WIPE') { if (v.tryWipe) v.tryWipe(-2, ch, Host.now()); return v.ops(c.s, ch, 'wprog', i); }
-        if (p.kind === 'FX') return v.ops(c.s, ch, 'fx', i);
-        const channel=v.chan(c.s,ch);
-        // The eight settings are shared with the channel effect. Leave unused
-        // addresses alone and keep the player's edits on a second Use.
-        if (channel.gen!=='USER' || channel.prog!==i) {
-          const starts=PX.starts(p);
-          if (Object.keys(starts).length) channel.k=Object.assign(v.knobs(c.s,ch),starts);
-        }
-        return v.setOps(c.s,['channels',ch],{...channel,gen:'USER',prog:i,fader:channel.fader || 255});
-      }
       showInsert(c,p);
       return effectInsert(c,p,i); } },
   { id: 'design.edit', args: { value: 'int' }, label: 'EDIT', icon: 'pencil', when: (c, a) => !!progs(c.s)[a.value], whyNot: () => 'No design chosen', tip: 'Edit design', gen: (c, r) => progs(c.s).length ? { value: rnd(r, progs(c.s).length) } : null,
@@ -790,24 +715,6 @@ A.rackOf = (g, tool = toolNow()) => R88.rackOf(g, kitOf(tool).NODES, tool === 'V
 A.rackLook = R88.lookOf;
 /** the rack read aloud, a line a cable: "VCO 1 SAW INTO MIXER IN 1" @type {(g: MicroGraph | null | undefined, tool?: string) => string[]} */
 A.rackSay = (g, tool) => A.rackOf(g, tool).cables.map(c => c.a + ' ' + c.from.name + ' INTO ' + c.b + ' ' + c.to.name);
-/** @param {MicroGraph} g @param {string} name @param {boolean} wipe */
-function pixelText(g,name,wipe) {
-  const rows=[];
-  for (const n of g.nodes) {
-    // Keep the full cable script for modules and disconnected experiments.
-    if (n.mod || n.jin || n.jout || n.knobs) return '';
-    const settings=/** @type {Record<string,string|number>} */ ({...n.p});
-    for (const w of g.wires) if (w.to===n.id) {
-      const key=typeof w.in==='number' ? PX.NODES[n.type].ins[w.in]?.[0] : w.in;
-      if (!key || key in settings) return '';
-      settings[key]=w.from;
-    }
-    rows.push([n.id,n.type,n.x||0,n.y||0,...(Object.keys(settings).length?[settings]:[]),...(n.slider?[n.slider]:[])]);
-  }
-  try { PX.patch({name,nodes:rows,palette:g.pal,black:g.black,knobs:g.knobs,wipe}); } catch { return ''; }
-  return 'design.pixel name='+JSON.stringify(name)+(wipe?' wipe=true':'')+(g.pal?' palette='+JSON.stringify(PX.PALETTES[g.pal]):'')+(g.black?' black=true':'')+' knobs='+JSON.stringify(g.knobs||[])+' nodes=[\n  '+
-    rows.map(row=>JSON.stringify(row)).join(',\n  ')+'\n]';
-}
 // Keep the board's wire order and knob defaults. Racks with named jacks,
 // nested blocks and formulas still need their individual editing commands.
 /** @param {MicroGraph} g @param {MicroProg} p */
@@ -835,21 +742,19 @@ A.rackScript = p => {
   const tool = toolOfProg(p), NTs = kitOf(tool).NODES, q = (/** @type {unknown} */ x) => JSON.stringify(String(x)), num = (/** @type {number} */ v) => String(+v);
   const face = (/** @type {Record<string, string> | undefined} */ m) => m ? '{' + Object.keys(m).map(k => k + ': ' + q(m[k])).join(', ') + '}' : '';
   const rem = (/** @type {string} */ t) => ['#', t].join(' '); // (an SPL comment: the script's, not the screen's copy)
-  const pixel=tool==='VIDEO EFFECT' || tool==='WIPE' ? pixelText(g,p.name,tool==='WIPE') : '';
   const dsp=tool==='MUSIC EFFECT' ? dspText(g,p) : '';
-  const heading=dsp ? p.name+' · DSP patch' : pixel ? p.name+' · '+(p.kind==='GEN'?'Picture':p.kind==='WIPE'?'Wipe':'Picture effect') :
+  const heading=dsp ? p.name+' · DSP patch' :
     p.name + ': a ' + (tool === 'VOICE' ? 'rack (a voice design)' : tool.toLowerCase() + ' design') + ', written back as the script that makes it.';
-  const out = [rem(heading), 'design.tool value=' + TOOL_AT[tool], pixel || dsp || 'design.new'];
+  const out = [rem(heading), 'design.tool value=' + TOOL_AT[tool], dsp || 'design.new'];
   if (tool === 'VOICE') out.push('design.removeNode id="s"');
   if (!dsp && tool === 'MUSIC EFFECT') out.push('design.unwire to="out" in=0', 'design.unwire to="out" in=1');
-  if (!pixel && (tool === 'VIDEO EFFECT' || tool === 'WIPE')) out.push('for n in song.micro[len(song.micro) - 1].graph.nodes', '  if n.type != "OUT"', '    design.removeNode id=n.id', '  end', 'end');
   if (!dsp) out.push('design.rename value=' + q(p.name));
-  if (!pixel && !dsp) (g.knobs || []).forEach((k, i) => { if (k !== (tool === 'VOICE' ? VOICE_KNOBS : ['P1', 'P2', 'P3', 'P4'])[i]) out.push('design.knob knob=' + i + ' value=' + q(k)); });
+  if (!dsp) (g.knobs || []).forEach((k, i) => { if (k !== (tool === 'VOICE' ? VOICE_KNOBS : ['P1', 'P2', 'P3', 'P4'])[i]) out.push('design.knob knob=' + i + ' value=' + q(k)); });
   for (const [k, c] of Object.entries(g.controls || {}).sort((a,b) => (a[1].order ?? +a[0]) - (b[1].order ?? +b[0]))) {
     const range = c.scale === 'switch' ? '' : ' low=' + num(c.low) + ' high=' + num(c.high) + ' unit=' + q(c.unit);
     out.push('design.control knob=' + k + ' label=' + q(c.label) + (c.group ? ' group=' + q(c.group) : '') + ' scale=' + q(c.scale) + range + (c.start==null?'':' start='+c.start) + ' tip=' + q(c.tip));
   }
-  if (pixel || dsp) return out.join('\n')+'\n';
+  if (dsp) return out.join('\n')+'\n';
   if (tool === 'VOICE') (g.defaults || []).forEach((v, i) => { if (v !== (i ? 50 : 0)) out.push('design.setting setting=' + i + ' value=' + v); });
   for (const l of g.looks || []) out.push('design.look name=' + q(l.name) + ' style=' + q(l.style) + ' value=' + face(Object.fromEntries(Object.entries(l).filter(([k]) => k !== 'name' && k !== 'style'))) + (g.look === l.name ? ' wear=true' : ''));
   const juice = /** @type {any} */ (g).juice; if (juice != null) out.push('design.juice amount=' + num(juice));
@@ -1007,10 +912,6 @@ A.designFromText = async (src, only=false) => {
     const issue=A.designPatchIssue(window.S88Spl.parse(src));
     if (issue) return {ok:false,...issue};
   }
-  if (src.includes('design.pixel')) {
-    const issue=PX.inspectPictures(window.S88Spl.parse(src));
-    if (issue) return {ok:false,...issue};
-  }
   const keep = { tool: U.design.tool, view: U.design.view }, before = progs(M.song).length, h0 = Doc.history.length;
   Doc.seal(); Doc.begin();
   let r; try { r = await window.S88Spl.run(src, A.splHost); } finally { Doc.end(); }
@@ -1060,5 +961,5 @@ function D_(/** @type {{ about: string }} */ t) { const s = t.about.toLowerCase(
 
 // the program's listing for the page (S88Micro.listing), and what each node of the graph is
 // Saved programs may carry a price from an earlier chip revision.
-A.designCost = p => p.px?.length ? PX.cost(p) : p.cost || 0;
+A.designCost = p => p.cost || 0;
 })();

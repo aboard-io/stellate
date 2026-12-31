@@ -213,7 +213,7 @@ const screens = {
   "tunings.md": screen("tree-.*", "tuning-.*"),
   "verblab.md": screen("labgrid-.*", "labs-.*", "tree-.*"),
   "video-synth.md": screen("tablething-.*"),
-  "video.md": screen("rows-.*", "sound-.*", "tablething-.*", "video-.*", "visual-.*", "app-more", "app-room", "room-kind-machines", "shelves-studios"),
+  "video.md": screen("picture-.*", "track-add", "app-play", "rows-.*", "sound-.*", "tablething-.*", "video-.*", "visual-.*", "app-more", "app-room", "room-kind-machines", "shelves-studios"),
   "voices.md": screen("daw-.*", "voice-.*", "app-hear", "app-play", "dock-devices", "labs-pitch-style-0", "track-clip", "tx-param-style", "vocal-singer", "vocal-spoken"),
   "walnut.md": screen("app-preset", "rack-make-open"),
 };
@@ -302,7 +302,7 @@ test('all control names, including tables, continuations, links and bullets', ()
 test('Arrange chapters reject controls that exist only on other screens', () => {
   for (const [page, wrong] of Object.entries({
     tracks: 'FX', mixing: 'Pencil', files: 'Console', phone: 'Each drum',
-    'first-song': 'Clips', timeline: 'Controls',
+    'first-song': 'Clips', timeline: 'Controls', video: 'Render SFZ',
   })) {
     const step = '1. Tap **' + wrong + '**.';
     assert.deepEqual(missing(step), []);

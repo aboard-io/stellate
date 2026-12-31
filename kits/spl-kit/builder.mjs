@@ -951,7 +951,6 @@ const kitDescriptions = {
   'model-kit': 'spl-builder-kit-model-kit',
   'effect-kit': 'spl-builder-kit-effect-kit',
   'mod-kit': 'spl-builder-kit-mod-kit',
-  'video-kit': 'spl-builder-kit-video-kit',
   'atlas-kit': 'spl-builder-kit-atlas-kit',
   'control-kit': 'spl-builder-kit-control-kit',
   'room-kit': 'spl-builder-kit-room-kit',
