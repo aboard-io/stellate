@@ -256,6 +256,8 @@ interface S88PluginHostApi {
   saveStateBlob?(b64: string): Promise<string>;
   markStateUntrusted?(refs: string[]): Promise<S88PluginHostResult>;
   approveStates?(refs: string[], allow: boolean): Promise<S88PluginHostResult>;
+  /** the states from opened files that wait for a yes, and those refused: they stay so when the app is opened again */
+  heldStates(): Promise<{ untrusted?: string[]; declined?: string[] }>;
 }
 interface S88PluginFreezeItem {
   slot?: number | undefined;
@@ -280,6 +282,15 @@ interface S88Model {
   declinedStateRefs?: Set<string>;
   approveOpenedStates?(allow: boolean, refs?: string[]): Promise<string[]>;
   capturePluginStates?(): Promise<boolean>;
+  newPluginUid(): string;
+  /** where a hosted plug-in is in the song now, by its uid (os/core/lib.js) */
+  findPlugin(uid: string | undefined): { t: number; p: ExtPlugin; isInst: boolean; slot: number } | null;
+  /** the states the host has saved, told to the song with no step of undo */
+  stampPluginStates(cap: S88CaptureStatesResult): boolean;
+  /** a change of the song, before it is made: the plug-ins that leave with it are asked for their state */
+  pluginsLeave?(before: Song, after: Song): void;
+  /** a song that is put back, with its plug-ins as they last were */
+  pluginsBack?(now: Song, song: Song): Song;
   pluginFreezeHash?(song: Song | null | undefined, t: number, item: S88PluginFreezeItem | null | undefined): string;
   isFreezeStale?(song: Song | null | undefined, t: number, item: S88PluginFreezeItem | null | undefined): boolean;
   sampleHost?: Pick<S88WebApi, 'native' | 'memoryMiB' | 'offline'>;

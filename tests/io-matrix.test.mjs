@@ -245,7 +245,7 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   };
   /** @type {{ on: number; ext: { pluginId: string; name: string; format: string; state: string; frozenMediaId?: number; preferFreeze?: number; frozenHash?: string } }[]} */
   const initInserts = [{ on: 1, ext: { pluginId: 'clap://test', name: 'TestFX', format: 'CLAP', state: 'Live' } }];
-  /** @type {{ slot: number; isInstrument?: number; pluginId: string; state?: string }[]} */
+  /** @type {{ slot: number; uid?: string; isInstrument?: number; pluginId: string; state?: string }[]} */
   const initExtPlugins = [];
   const fakeM = {
     pluginAddress: M.pluginAddress,
@@ -392,16 +392,57 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   fire({ type: 'crashed', slotId: 'uid-card-1', state: 'Crashed' });
   assert.deepEqual(JSON.parse(JSON.stringify(execCalls)), [['plugin.state', { t: 0, slot: 0, isInstrument: true, state: 'Crashed' }]], 'MUST 3: parseSlot resolves uid');
 
-  // 3) Remove button captures live state before calling plugin.remove
+  // 3) Remove needs no capture of its own and does not wait for one (M.pluginsLeave: tests/commands/plugins.js)
   /** @type {string[]} */ const removeSeq = [];
-  Reflect.set(fakeM, 'capturePluginStates', async () => { removeSeq.push('capture'); return true; });
   const removeG = { U: { t: 0 }, act: (/** @type {string} */ id) => removeSeq.push(id), say() {} };
   const rmTree = reg[1](removeG)[0]?.sections[0]?.body();
   assert.ok(rmTree);
   const rmBtn = findAll(rmTree, n => n.tag === 'button' && n.kids.includes('app-remove'))[0];
   assert.ok(rmBtn, 'Remove button present');
-  await Reflect.get(rmBtn.props, 'onclick')();
-  assert.deepEqual(removeSeq, ['capture', 'plugin.remove'], 'MUST 3: Remove button captures live state before committing plugin.remove');
+  Reflect.get(rmBtn.props, 'onclick')();
+  assert.deepEqual(removeSeq, ['plugin.remove'], 'Remove takes the plug-in out at once, before its place can change');
+
+  // 4) A freeze that ends finds its plug-in by uid: moved meanwhile, gone meanwhile, or edited meanwhile
+  {
+    const ref0 = 'sha256:' + '4'.repeat(64), ref1 = 'sha256:' + '5'.repeat(64);
+    const synth = (/** @type {string} */ uid) => ({ slot: 0, uid, isInstrument: 1, pluginId: 'clap://keys', state: 'Live', stateRef: ref0 });
+    const track = (/** @type {string} */ uid, notes = 0) => ({ name: uid, mode: 0, patterns: [{ len: 16, notes: Array.from({ length: notes }, (_, s) => ({ s, n: 60, l: 1, v: 100 })) }], extPlugins: [synth(uid)], inserts: [] });
+    const was = fakeM.song.tracks;
+    /** @type {((r: object) => void)[]} */ const waiting = [];
+    /** @type {unknown[]} */ const stamps = [];
+    Reflect.set(fakeM.host, 'freezeSlot', () => new Promise(resolve => { waiting.push(resolve); }));
+    Reflect.set(fakeM, 'pluginFreezeHash', Reflect.get(M, 'pluginFreezeHash'));
+    Reflect.set(fakeM, 'stampPluginStates', (/** @type {unknown} */ cap) => { stamps.push(cap); return true; });
+    Reflect.set(fakeM, 'findPlugin', (/** @type {string} */ uid) => {
+      for (const [t, tr] of fakeM.song.tracks.entries()) for (const p of Reflect.get(tr, 'extPlugins') || []) if (p.uid === uid) return { t, p, isInst: true, slot: p.slot };
+      return null;
+    });
+    const put = (/** @type {object[]} */ tracks) => { Reflect.set(fakeM, 'song', { ...fakeM.song, tracks }); };
+    /** freeze track 0's plug-in, and put TRACKS in the song before the stem is ready @param {object[]} tracks */
+    const freezeWhile = async tracks => {
+      put([track('uid-a'), track('uid-b')]);
+      /** @type {[string, { t?: number, slot?: number, frozenMediaId?: number, frozenHash?: string }][]} */ const acts = [];
+      const face = reg[1]({ U: { t: 0 }, act: (/** @type {string} */ id, /** @type {{ t?: number, slot?: number, frozenMediaId?: number, frozenHash?: string }} */ a) => acts.push([id, a]), say() {} })[0]?.sections[0]?.body();
+      assert.ok(face);
+      const press = findAll(face, n => Reflect.get(n.props, 'data-k') === 'hp-freeze-0')[0];
+      assert.ok(press);
+      const done = Reflect.get(press.props, 'onclick')();
+      put(tracks);
+      waiting.shift()?.({ ok: true, frozenMediaId: 77, frozenHash: 'sha256:pcm', stateRef: ref1 });
+      await done;
+      return acts;
+    };
+    const atStart = Reflect.get(M, 'pluginFreezeHash')({ ...fakeM.song, tracks: [track('uid-a'), track('uid-b')] }, 0, { ...synth('uid-a'), stateRef: ref1 });
+    const moved = await freezeWhile([track('uid-b'), track('uid-a')]);
+    assert.deepEqual(moved.map(([id, a]) => [id, a.t, a.slot, a.frozenMediaId]), [['plugin.freeze', 1, 0, 77]], 'the stem follows its plug-in to track 1');
+    assert.equal(moved[0]?.[1].frozenHash, atStart, 'the hash is of the song the freeze began with');
+    assert.deepEqual(JSON.parse(JSON.stringify(stamps.pop())), { refs: { 'uid-a': ref1 }, plugins: { 'uid-a': 'clap://keys' } });
+    assert.deepEqual(await freezeWhile([track('uid-b')]), [], 'the stem of a plug-in that has gone is dropped');
+    const edited = await freezeWhile([track('uid-a', 3), track('uid-b')]);
+    assert.equal(edited[0]?.[1].frozenHash, atStart);
+    assert.notEqual(Reflect.get(M, 'pluginFreezeHash')(fakeM.song, 0, { ...synth('uid-a'), stateRef: ref1 }), atStart, 'notes written meanwhile leave the stem out of date');
+    put(was);
+  }
 
   // Imported sessions can contain both an instrument and insert zero.
   const both = Schema.readSong(M.initSong(1));

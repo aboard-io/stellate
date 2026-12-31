@@ -5,7 +5,7 @@ module.exports = (H, assert) => {
   /** @param {string} k */
   const win = k => Reflect.get(globalThis.window, k);
   /** @typedef {{ uid?: string; pluginId?: string; isInstrument?: number; stateRef?: string; params?: Record<string, number>; macroMap?: ({ paramId: number } | null)[]; macros?: number[]; bypass?: number; preferFreeze?: number; frozenMediaId?: number; frozenHash?: string; state?: string }} PluginItem */
-  /** @typedef {{ extPlugins: PluginItem[]; inserts: { ext: { pluginId?: string; format?: string } }[] }} PluginTrack */
+  /** @typedef {{ extPlugins: PluginItem[]; inserts: { ext: PluginItem & { format?: string } }[] }} PluginTrack */
   /** @typedef {{ name: string; tracks: PluginTrack[] }} PluginSong */
   /** @type {{ song: PluginSong; hosting: boolean; initSong(n: number): PluginSong; host: { listPlugins(): Promise<{ pluginId?: string }[]>; freezeSlot(t: number, s: number): Promise<{ ok?: boolean; frozenMediaId?: number; frozenHash?: string }> } }} */ const M = Object(win('S88'));
   /** @type {{ exec(id: string, args: object, opts?: object): unknown }} */ const C = Object(win('S88C'));
@@ -577,6 +577,95 @@ module.exports = (H, assert) => {
         Reflect.set(globalThis, 'indexedDB', origIdb);
         L.clearExtStateMemory();
       }
+    },
+
+    'plugin: whatever takes a hosted plug-in out, undo gives it back as it last was; undo of a knob leaves its state alone': async () => {
+      const origHost = Reflect.get(M, 'host'), origHosting = M.hosting;
+      const old = 'sha256:' + '1'.repeat(64), live = 'sha256:' + '2'.repeat(64);
+      const uidOf = (/** @type {PluginItem | undefined} */ p) => { assert.ok(p?.uid); return p.uid; };
+      const load = (/** @type {string} */ role) => {
+        loadBlank();
+        assert.notEqual(C.exec('plugin.load', { t: 0, slot: 0, role, plugin: { pluginId: 'mock://a', name: 'A', format: 'VST3', stateRef: old } }), false);
+      };
+      const fx = () => M.song.tracks[0]?.inserts[0]?.ext, inst = () => M.song.tracks[0]?.extPlugins?.[0];
+      let uid = '', asked = 0, inSong = false;
+      const settle = async () => { for (let i = 0; i < 4; ++i) await Promise.resolve(); };
+      try {
+        M.hosting = true;
+        Reflect.set(M, 'host', { ...origHost, captureStates: async () => {
+          ++asked;
+          inSong = [inst(), fx()].some(p => p?.uid === uid);
+          return { refs: { [uid]: live }, plugins: { [uid]: 'mock://a' }, errors: [] };
+        } });
+        /** @type {[string, string, object][]} */ const ways = [
+          ['effect', 'insert.remove', { t: 0, slot: 0 }], ['effect', 'track.remove', { t: 0 }], ['effect', 'plugin.remove', { t: 0, slot: 0 }],
+          ['instrument', 'track.remove', { t: 0 }], ['instrument', 'plugin.remove', { t: 0, slot: 0 }], ['instrument', 'sound.put', { sound: { patch: Reflect.get(M, 'patch')({}) } }],
+        ];
+        for (const [role, id, args] of ways) {
+          load(role); uid = uidOf(role === 'effect' ? fx() : inst()); asked = 0;
+          const n = doc.history.length;
+          assert.notEqual(C.exec(id, args, { at: { track: 0 } }), false, id);
+          assert.equal(asked, 1, id + ' asks the host for the state');
+          assert.ok(inSong, id + ' asks before the song has changed');
+          assert.equal(doc.history.length, n + 1, id + ' is one step');
+          await settle();
+          doc.undo();
+          const back = role === 'effect' ? fx() : inst();
+          assert.equal(back?.uid, uid, id);
+          assert.equal(back?.stateRef, live, id + ': undo gives back the live state');
+          doc.redo(); await settle(); doc.undo();
+          assert.equal((role === 'effect' ? fx() : inst())?.stateRef, live, id + ': and again');
+          await settle();
+        }
+        // undone before the host has answered
+        load('effect'); uid = uidOf(fx());
+        C.exec('insert.remove', { t: 0, slot: 0 }); doc.undo();
+        assert.equal(fx()?.stateRef, old);
+        await settle();
+        assert.equal(fx()?.stateRef, live, 'the state that comes late is still told to the song');
+
+        // a knob, then a capture for another reason, then undo of the knob
+        load('instrument'); uid = uidOf(inst());
+        C.exec('plugin.param', { t: 0, slot: 0, paramId: 1, value: 0.3 });
+        await Reflect.get(M, 'capturePluginStates')();
+        assert.equal(inst()?.stateRef, live);
+        doc.undo();
+        assert.equal(inst()?.params, undefined, 'the knob is undone');
+        assert.equal(inst()?.stateRef, live, 'and the captured state is not');
+        doc.redo();
+        assert.equal(inst()?.stateRef, live);
+        // a state put there by hand is an edit: undo takes it back
+        C.exec('plugin.state', { t: 0, slot: 0, stateRef: old });
+        doc.undo();
+        assert.equal(inst()?.stateRef, live);
+      } finally { Reflect.set(M, 'host', origHost); M.hosting = origHosting; }
+    },
+
+    'plugin: a copied hosted plug-in has a uid of its own, and no two of a song share one': () => {
+      const uids = () => M.song.tracks.flatMap(tr => [...(tr.extPlugins || []).map(p => p.uid), ...(tr.inserts || []).map(x => Reflect.get(x.ext || {}, 'uid'))]).filter(Boolean);
+      const apart = (/** @type {number} */ n, /** @type {string} */ what) => { assert.equal(uids().length, n, what); assert.equal(new Set(uids()).size, n, what); };
+      loadBlank();
+      C.exec('plugin.load', { t: 0, slot: 0, role: 'effect', plugin: { pluginId: 'mock://fx', name: 'FX', format: 'AU' } });
+      const first = uids()[0];
+      for (const args of [{ t: 0, slot: 0 }, { t: 0, slot: 0, toT: 1 }]) assert.notEqual(C.exec('insert.copy', args), false);
+      apart(3, 'insert.copy');
+      assert.notEqual(C.exec('insert.copy', { t: 0, slot: 0, to: 0 }), false);
+      apart(4, 'insert.copy before the original');
+      assert.equal(Reflect.get(M.song.tracks[0]?.inserts[1]?.ext || {}, 'uid'), first, 'the original keeps its worker');
+      // a whole sound put on another track
+      loadBlank();
+      C.exec('plugin.load', { t: 1, slot: 0, role: 'instrument', plugin: { pluginId: 'mock://synth', name: 'S', format: 'AU' } });
+      const own = uids()[0];
+      assert.notEqual(C.exec('sound.put', { sound: { mode: 0, extPlugins: JSON.parse(JSON.stringify(M.song.tracks[1]?.extPlugins)) } }, { at: { track: 0 } }), false);
+      apart(2, 'sound.put');
+      assert.equal(M.song.tracks[1]?.extPlugins[0]?.uid, own, 'the one that was there keeps its worker');
+      // a file with two of one uid
+      const raw = JSON.parse(JSON.stringify(M.song));
+      raw.tracks[0].extPlugins[0].uid = own;
+      raw.tracks[2].inserts = [{ type: 'EXT HW', ext: { uid: own, pluginId: 'mock://fx' } }];
+      doc.load(raw);
+      apart(3, 'readSong');
+      assert.equal(uids()[0], own);
     },
   };
 };
