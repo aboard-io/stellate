@@ -1,3 +1,3 @@
 # @title Samba
-# @about Five guitar strokes in sixteen, seven on the bell.
-song.line name="Samba" text="G 104 AaAA <G Am D Em>; guitar:[2,4,6]x(5,16); up:04xB; samba:k8 hF b(7,16) %4s000F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g"
+# @about Syncopated samba guitar, bass, bells, and flute dialogue across AaBA form.
+song.line name="Samba" text="G 104 AaBA <G Am D Em>; guitar:[2,4,6]x(5,16) room15..50 / [0,2,4]x(7,16); up:04xB %4[0454] / 05xB; samba:k8 hF b(7,16) %4s000F / k8 hA b(5,16) %4c0F0F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g / b5 a g f# | e d b4 d5 echo0..55..15 stay"

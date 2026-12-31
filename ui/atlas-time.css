@@ -1,6 +1,6 @@
 /* Events in time (atlas-time.html). The bar and its buttons are the map's own (atlas-page.css).
  * --u is the person's size of type. */
-:root { --u: 1; --axis: calc(104px * var(--u)); --foot: calc(44px + env(safe-area-inset-bottom)) }
+:root { --u: 1; --axis: calc(104px * var(--u)); --foot: calc(42px + env(safe-area-inset-bottom)) }
 #time {
   position: fixed; inset: calc(var(--bar) + var(--row)) 0 var(--foot); overflow: hidden;
   touch-action: none; outline: none; user-select: none; -webkit-user-select: none; cursor: grab;
@@ -9,15 +9,15 @@
 #time.held { cursor: grabbing }
 .tk {
   position: fixed; z-index: 4; inset: var(--bar) 0 auto; height: var(--row); box-sizing: border-box;
-  display: flex; align-items: center; gap: 4px; padding: 0 12px; background: var(--surf);
+  display: flex; align-items: center; gap: 6px; padding: 0 12px; background: var(--surf);
   border-bottom: var(--za-shape-edge) solid var(--line); overflow-x: auto; scrollbar-width: none;
 }
 .tk button {
-  flex: none; height: 44px; padding: 0 10px; border: 0; border-radius: var(--r); background: none; cursor: pointer; white-space: nowrap;
-  font: var(--za-type-weight-leaf) 14px/20px var(--sans);
+  flex: none; height: 42px; padding: 0 12px; border: 0; border-radius: var(--r); background: none; cursor: pointer; white-space: nowrap;
+  font: var(--za-type-weight-leaf) 14px/18px var(--sans);
 }
 .tk select {
-  display: none; flex: 1 1 0; min-width: 0; height: 40px; padding: 0 8px; border: var(--za-shape-edge) solid var(--line);
+  display: none; flex: 1 1 0; min-width: 0; height: 36px; padding: 0 6px; border: var(--za-shape-edge) solid var(--line);
   border-radius: var(--r); background: var(--surf); font: inherit; color: inherit;
 }
 @media (hover: hover) { .tk button:hover { background: var(--rec) } }
@@ -36,39 +36,39 @@
 /* the axis: its line, and labels that are always at one size */
 .tx { position: absolute; left: 0; top: 0; width: var(--axis); z-index: 3; pointer-events: none }
 .tx span {
-  position: absolute; left: 0; right: 0; padding: 4px 8px 0 12px; box-sizing: border-box;
-  border-top: var(--za-shape-edge) solid var(--za-color-edge); font: var(--bold) calc(13px * var(--u))/calc(16px * var(--u)) var(--sans);
+  position: absolute; left: 0; right: 0; padding: 3px 6px 0 12px; box-sizing: border-box;
+  border-top: var(--za-shape-edge) solid var(--za-color-edge); font: var(--bold) calc(14px * var(--u))/calc(18px * var(--u)) var(--sans);
   font-variant-numeric: tabular-nums;
 }
-.tx span.held { border-top-color: transparent; background: var(--bg); padding-bottom: 4px; z-index: 1 }
+.tx span.held { border-top-color: transparent; background: var(--bg); padding-bottom: 3px; z-index: 1 }
 .tx span.now { border-top: var(--za-shape-edge-strong) solid var(--za-color-bad); color: var(--za-color-bad); width: 100vw; right: auto }
 /* the subjects, over their columns: held at the top, and again where there come to be more of them */
 .th { position: absolute; left: var(--axis); right: 8px; top: 0; z-index: 4 }
-.ths { position: absolute; left: 0; right: 0; display: flex; background: var(--bg); border-bottom: 2px solid var(--ink); box-sizing: border-box; height: calc(32px * var(--u)) }
+.ths { position: absolute; left: 0; right: 0; display: flex; background: var(--bg); border-bottom: 2px solid var(--ink); box-sizing: border-box; height: calc(30px * var(--u)) }
 .ths button, .tn {
-  display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 6px 0 10px; border: 0; background: none; color: inherit;
-  text-align: left; cursor: pointer; font: var(--za-type-weight-heading) calc(13px * var(--u))/calc(16px * var(--u)) var(--sans);
+  display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 6px 0 12px; border: 0; background: none; color: inherit;
+  text-align: left; cursor: pointer; font: var(--za-type-weight-heading) calc(14px * var(--u))/calc(18px * var(--u)) var(--sans);
 }
 .ths i, .tn i { flex: none; width: 12px; height: 12px; border-radius: 3px }
 .ths span, .tn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .ths [aria-pressed=true] { background: var(--ink); color: var(--surf) }
-.tn { position: absolute; left: 0; top: 0; height: calc(22px * var(--u)) }
+.tn { position: absolute; left: 0; top: 0; height: calc(24px * var(--u)) }
 /* a step of the calendar */
 .tb {
   position: absolute; left: var(--axis); right: 8px; box-sizing: border-box; border-radius: 6px;
   background: var(--surf); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden;
 }
 .tb.one { background: none; box-shadow: none }
-.tb > h2 { position: absolute; left: 1px; right: 1px; top: 0; z-index: 2; margin: 0; background: var(--surf); border-radius: 5px }
+.tb > h2 { position: absolute; left: 1px; right: 1px; top: 0; z-index: 2; margin: 0; background: var(--surf); border-radius: 6px }
 .tb > h2 button {
-  width: 100%; height: calc(28px * var(--u)); padding: 0 10px; border: 0; background: none; color: var(--mut);
-  text-align: left; font: var(--bold) calc(13px * var(--u))/calc(20px * var(--u)) var(--sans); white-space: nowrap;
+  width: 100%; height: calc(30px * var(--u)); padding: 0 12px; border: 0; background: none; color: var(--mut);
+  text-align: left; font: var(--bold) calc(14px * var(--u))/calc(18px * var(--u)) var(--sans); white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; cursor: pointer;
 }
 .te {
-  position: absolute; left: 0; top: 0; box-sizing: border-box; padding: calc(3px * var(--u)) 10px; border: 0; border-radius: 4px;
+  position: absolute; left: 0; top: 0; box-sizing: border-box; padding: calc(3px * var(--u)) 12px; border: 0; border-radius: 3px;
   background: none; color: var(--ink); text-align: left; overflow: hidden; cursor: pointer;
-  font: var(--za-type-weight-leaf) calc(13px * var(--u))/calc(17px * var(--u)) var(--sans);
+  font: var(--za-type-weight-leaf) calc(14px * var(--u))/calc(18px * var(--u)) var(--sans);
 }
 .te span { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere }
 .te time { margin-right: 6px; color: var(--mut); font-variant-numeric: tabular-nums }
@@ -78,12 +78,12 @@
 @media (hover: hover) { .te:not(.on):hover, .tb > h2 button:hover, .ths button:not([aria-pressed=true]):hover { background: var(--rec) } }
 /* what is known only to its year, or its century, beside the days of it: in the foot, so that it covers nothing */
 .tl {
-  position: relative; flex: 0 0 auto; max-width: 70%; height: 44px; display: flex; align-items: center;
+  position: relative; flex: 0 0 auto; max-width: 70%; height: 42px; display: flex; align-items: center;
   gap: 2px;
 }
 .tl > button {
-  flex: 0 1 auto; min-width: 0; height: 44px; padding: 0 8px; border: 0; border-radius: var(--r);
-  background: none; color: var(--ink); font: var(--bold) 13px/20px var(--sans); cursor: pointer;
+  flex: 0 1 auto; min-width: 0; height: 42px; padding: 0 6px; border: 0; border-radius: var(--r);
+  background: none; color: var(--ink); font: var(--bold) 14px/18px var(--sans); cursor: pointer;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .tl > button[aria-expanded=true] { background: var(--rec) }
@@ -94,10 +94,10 @@
   box-shadow: 0 0 0 1px var(--line), var(--za-shape-lift);
 }
 .tl li button {
-  color: var(--ink); position: static; width: 100%; height: auto; min-height: 40px; white-space: normal;
-  align-items: baseline; padding: 8px 10px;
+  color: var(--ink); position: static; width: 100%; height: auto; min-height: 42px; white-space: normal;
+  align-items: baseline; padding: 6px 12px;
 }
-.tl li button { display: flex; gap: 8px }
+.tl li button { display: flex; gap: 6px }
 .tl li button i { flex: none; align-self: center; width: 12px; height: 12px; border-radius: 3px }
 .ab .hits { max-height: 60vh }
 .ab .hits button { min-width: 0 }
@@ -105,7 +105,7 @@
 .ab .hits small { flex: none; min-width: 120px }
 @media (max-width: 700px) {
   :root { --axis: calc(76px * var(--u)) }
-  .tx span { padding: 3px 4px 0 8px; font-size: calc(12px * var(--u)) }
+  .tx span { padding: 3px 6px 0 6px; font-size: calc(12px * var(--u)) }
   .tb { right: 4px }
   .ab .where button:not(:last-of-type), .ab .where i { display: none }
   .ab .where button:last-of-type { max-width: 100% }
@@ -114,5 +114,5 @@
   .tk select { display: block }
   .th { right: 4px }
   .tf #credit b { display: none }
-  .tf { font-size: 11px }
+  .tf { font-size: 12px }
 }

@@ -4,7 +4,7 @@
 // Set STELLATE_SCORES_PUBLIC=1 to hide all ineligible (living=1) scores from summary, shelves and open.
 // Queries execute on a read-only worker thread so SQLite and gzip never block the HTTP event loop.
 //   GET /scores                       counts, shelves, biggest composers, genres, instruments
-//   GET /scores/find?shelf=NAME&group=0&from=N
+//   GET /scores/find?shelf=NAME&group=1&from=N&composer=...&instrument=...&tag=...&level=...&key=...&meter=...&q=...&work=...
 //   GET /scores/ID.spl                the score's SPL text (gzipped when accepted with q > 0)
 import { Worker } from 'node:worker_threads';
 import { SHELVES } from './clean-rules.mjs';
@@ -78,23 +78,87 @@ export function openScores(dbFile, o = {}) {
     return cachedSummary;
   };
 
-  // One stable order for page boundaries. The room builds and sorts folders.
-  const page = db.prepare(`
-    SELECT id, title, subtitle, composer, composer_raw AS composerRaw, arranger, encoder,
+  const workCol = publicOnly ? 'work_best_pub' : 'work_best';
+  const versionsCol = publicOnly ? 'work_versions_pub' : 'work_versions';
+  const columns = `id, title, subtitle, composer, composer_raw AS composerRaw, arranger, encoder,
       licence, licence_url AS licenceUrl, key_sig AS key, seconds, instruments, shelf, catalogue,
-      ${current ? 'movement' : '0 AS movement'}
-    FROM scores
-    WHERE shelf = ? AND status = 'ok' AND licence_conflict = 0 AND duplicate_of IS NULL
-      AND hidden = 0${publicOnly ? ' AND living = 0' : ''}
-    ORDER BY rating DESC, views DESC, rowid
-    LIMIT ? OFFSET ?
-  `);
+      ${current ? 'movement' : '0 AS movement'},
+      work, ${versionsCol} AS workVersions, ${workCol} AS workBest,
+      genres, tags, ${current ? 'level' : "'' AS level"},
+      metre AS meter, tempo AS bpm, bars, parts AS tracks`;
 
-  /** @param {{ shelf: string, from?: number | string }} params */
-  function find({ shelf, from = 0 }) {
-    const offset = Number(from);
-    const items = SHELVES.includes(shelf) && Number.isSafeInteger(offset) && offset >= 0
-      ? page.all(shelf, PAGE + 1, offset) : [];
+  /** @param {{
+   *   shelf?: string, group?: string | number, from?: number | string, work?: string,
+   *   composer?: string, instrument?: string, tag?: string, level?: string, key?: string, meter?: string, q?: string
+   * }} params */
+  function find(params = {}) {
+    const shelf = String(params.shelf || '');
+    const work = String(params.work || '').trim();
+    const composer = String(params.composer || '').trim();
+    const instrument = String(params.instrument || '').trim();
+    const tag = String(params.tag || '').trim();
+    const level = String(params.level || '').trim();
+    const key = String(params.key || '').trim();
+    const meter = String(params.meter || '').trim();
+    const q = String(params.q || '').trim();
+    const hasFilter = !!(work || composer || instrument || tag || level || key || meter || q);
+    const offset = Number(params.from ?? 0);
+    if (!Number.isSafeInteger(offset) || offset < 0) {
+      return { from: 0, page: PAGE, more: false, items: [] };
+    }
+    if (shelf && shelf !== 'all' && !SHELVES.includes(shelf)) {
+      return { from: offset, page: PAGE, more: false, items: [] };
+    }
+    if (!shelf && !hasFilter) {
+      return { from: offset, page: PAGE, more: false, items: [] };
+    }
+
+    const where = ["status = 'ok'", 'licence_conflict = 0', 'duplicate_of IS NULL', 'hidden = 0'];
+    /** @type {(string | number)[]} */
+    const args = [];
+    if (publicOnly) where.push('living = 0');
+    if (shelf && shelf !== 'all') { where.push('shelf = ?'); args.push(shelf); }
+    if (work) {
+      where.push('work = ?');
+      args.push(work);
+    } else if (String(params.group ?? '1') !== '0') {
+      where.push(`${workCol} = 1`);
+    }
+    if (composer) {
+      where.push('(LOWER(composer) = LOWER(?) OR LOWER(composer) LIKE ?)');
+      args.push(composer, '%' + composer.toLowerCase() + '%');
+    }
+    if (instrument) {
+      where.push('LOWER(instruments) LIKE ?');
+      args.push('%' + instrument.toLowerCase() + '%');
+    }
+    if (tag) {
+      where.push('(LOWER(tags) LIKE ? OR LOWER(genres) LIKE ?)');
+      const pat = '%' + tag.toLowerCase() + '%';
+      args.push(pat, pat);
+    }
+    if (level) {
+      where.push('LOWER(level) = LOWER(?)');
+      args.push(level);
+    }
+    if (key) {
+      where.push('LOWER(key_sig) LIKE ?');
+      args.push('%' + key.toLowerCase() + '%');
+    }
+    if (meter) {
+      where.push('metre = ?');
+      args.push(meter);
+    }
+    if (q) {
+      where.push('(LOWER(title) LIKE ? OR LOWER(subtitle) LIKE ? OR LOWER(composer) LIKE ? OR LOWER(instruments) LIKE ? OR LOWER(genres) LIKE ? OR LOWER(tags) LIKE ? OR LOWER(catalogue) LIKE ?)');
+      const pat = '%' + q.toLowerCase() + '%';
+      args.push(pat, pat, pat, pat, pat, pat, pat);
+    }
+    const order = work
+      ? `ORDER BY ${workCol} DESC, rating DESC, views DESC, rowid`
+      : 'ORDER BY rating DESC, views DESC, rowid';
+    const sql = `SELECT ${columns} FROM scores WHERE ${where.join(' AND ')} ${order} LIMIT ? OFFSET ?`;
+    const items = db.prepare(sql).all(...args, PAGE + 1, offset);
     const more = items.length > PAGE;
     if (more) items.pop();
     return { from: offset, page: PAGE, more, items };
@@ -223,7 +287,19 @@ export function scoreKeeper(o = {}) {
       }
       if (url.pathname === '/scores/find') {
         const sp = url.searchParams;
-        return say(200, await pool.ask('find', { shelf: sp.get('shelf') || '', from: sp.get('from') || '0' }));
+        return say(200, await pool.ask('find', {
+          shelf: sp.get('shelf') || '',
+          group: sp.get('group') ?? '1',
+          from: sp.get('from') || '0',
+          work: sp.get('work') || '',
+          composer: sp.get('composer') || '',
+          instrument: sp.get('instrument') || '',
+          tag: sp.get('tag') || '',
+          level: sp.get('level') || '',
+          key: sp.get('key') || '',
+          meter: sp.get('meter') || '',
+          q: sp.get('q') || '',
+        }));
       }
       const m = ID_SPL.exec(url.pathname);
       if (m) {

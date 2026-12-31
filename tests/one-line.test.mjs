@@ -5,33 +5,33 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), H = require('./headless').boot(); await H.ready;
 const w = globalThis.window, A = w.S88App, M = w.S88, C = w.S88C, One = A.oneLine; await One.ready();
-/** the songs as they were heard and marked good, in digits: written in names they may not change by a note */
+/** the songs as they were heard and marked good, in digits: written in names they may not change by a note @type {Record<string, string>} */
 const DIGITS = {
-  acid: 'Am 126 AAaA;acid:0702041 xDB !9 ^2 %4[97642023467] %8+-2 cut20..85;drums:k8 c08 h2 %8s000F',
-  blues: 'Amix 96 <000033004304> swing66 AA;up:0245 %4[7654];comp:[2b,6]x2;sax:4[67]2b0|. %4[[54]2b0_];jazz:k8 b(3,8)',
-  drone: 'Dhij 60 AA;drone:[0,4];tanpura:4770;flute:<0 1 2 1> %4[5_42] %8+-2',
-  dub: 'Am 144 AaAA <0030>;bass:04742xA38 %4[0]x(3,8);skank:[0,2,4]x2 echo60;drums:k08 r02 hA %8s000B;clarinet:.|.|4764x(2,16)',
-  fugue: 'C 92 AAB;oboe,flute,cello:7453|[43][21]0_|[76]5_4|48_[76]|7675|4[56][56]5|7[87]_[65]|46_[78] / 7 &2+4 &4-7',
-  gamelan: 'Cpel 100 AA;saron:1312|4310|5453|4120;kenong:_|...4;vibes:t*4%5xA %4_;gamelan:k(1,64)',
-  jungle: 'Fm 168 AAaA <0053>;breaks:kA030 s0949 hA %4s094F in1.75;reese:0 %2[0_7_];pad:[0,2,4]',
-  lofi: 'Dm 82 AA <0364>;keys:[0,2,4,6];up:0.4 0x9 %4[0246]x8;lofi:k90 s08 hA %4k9A;vibes:t*4%7x(5,16) %2_',
-  maths: 'Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))',
-  minuet: 'G 120 3/4 AABB;harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|53#1|4_.|864|7[67]4|[54][32]1|0_.;harp:0|&-1*6|-3 / -3|-4#|-7-6_|-3|-4|-5|-4-6-3|-7',
-  phases: 'Edor 144 AA;marimba:0145610541652xF &.0625*2;up:0|5|3|4',
-  round: 'C 112;music:0120|&|234_|&|[45][43]20|&|0-30_|& &2*3',
-  samba: 'G 104 AaAA <0145>;guitar:[2,4,6]x(5,16);up:04xB;samba:k8 hF b(7,16) %4s000F;flute:4.67|8_64 %4[5_42]',
-  techno: 'Fm 132 AbBA;stab:[0,2,4]x(3,16) %4+-1 cut30..90 / [5,7,9][4,6,8]x(5,16) %4x(7,16);bass:0x2 / 5x2 %2+-1;drums:k8 c08 h2 %8s000F',
-  waltz: 'F 168 3/4 AABA <05140540>;up:0;comp:.[2,4][2,4];violin:424|7_6 %4[4__] %8[7__] / 9_7|5[67]8',
+  acid: 'Am 126 AAaB <0 5 3 4>; acid:0702041 xDB !9 ^2 %4[97642023467] %8+-2 cut20..85 res60 stay / -2 5 -3 6 0 2 -3 xDB; pad:[0,2,4]x8 room15..55; stab:.|[0,2,4]x(3,16) echo0..60..15 / [0,2,4]x(5,16); drums:k8 c08 h2 %8s000F / k8 c08 hA %4s000B',
+  blues: 'Amix 96 <000033004304> swing66 AABA; up:0245 %4[7654] / 0457; comp:[2b,6]x2 echo0..40..10 / [2b,6]x(3,8); sax:4[67]2b0|. %4[[54]2b0_] / [76][54]2b0|4_2b0; organ:.[0,2b,4]x(2,8) room15..45 / [0,2,4]x2; jazz:k8 b(3,8) %4s000B / k8 hA s08',
+  drone: 'Dhij 60 AAaB; drone:[0,4] room20..65..25; tanpura:4770 / 7420; flute:<0 1 2 1> %4[5_42] %8+-2 / 2102|3210; sitar:.|7 8 9 (11) %4[5421] echo0..55..15 &2+0; hands:k(3,8) h(5,16) %4t000F / k(5,16) s08 %4t000F',
+  dub: 'Am 144 AaBA <0034>; bass:04742xA38 %4[0]x(3,8) / 0742x8 %2+-1; skank:[0,2,4]x2 echo0..60..15 / [0,2,4]x(3,8); drums:k08 r02 hA %8s000B / k8 r08 hF %4s000F; clarinet:.|.|4764x(2,16) room20..60 / 7642x(3,8) %4_; pad:[0,4]x8 cut30..75 / [0,2,4]x4',
+  fugue: 'C 92 AABACA; oboe,flute,cello:7453|[43][21]0_|[76]5_4|48_[76]|7675|4[56][56]5|7[87]_[65]|46_[78] / 7[87]65|4321 / 9876|5432 &2+4 &4-7; strings:0_4_ / 5_2_ / 3_4_ room20..50',
+  gamelan: 'Cpel 100 AAaB; saron:1312|4310|5453|4120 / 5431|2104|3120|4531 %4+-1; kenong:_|...4 / .|..4.; vibes:t*4%5xA %4_ echo0..50..15 / t*3%5x(5,16); flute:.|4310|5_4_ / 5431 %4[5_42] room15..55; gamelan:k(1,64) h(5,16) / k(1,32) s08 %4hF; gong:0...|.... / 0_..',
+  jungle: 'Fm 168 AAaB <0053>; breaks:kA030 s0949 hA %4s094F in1.75 / kA20 s094F hF %4s0F0F; reese:0 %2[0_7_] cut25..85 / 0420 %4+-1; pad:[0,2,4] room15..60 / [0,2,4,6] echo0..55..15; pluck:.|0474x(5,16) / 7642x(3,8) %4[0247]; sub:0 _ . _ / 0 . 4 .',
+  lofi: 'Dm 82 AAaB <0364>; keys:[0,2,4,6] room20..55 / [0,2,4]x(3,8); up:0.4 0x9 %4[0246]x8 / 0420x8; lofi:k90 s08 hA %4k9A / k82 s08 h2 %4s000F; vibes:t*4%7x(5,16) %2_ echo0..55..15 / 420. x(3,8); guitar:.|420. %4[5420] cut35..80 / 0246 %4_ .',
+  maths: 'Dpen 120 AABA; kalimba:t*5%12x(bits(t)%2) %4x(t%3<1) pan-45..45 / t*3%10x(bits(t+1)%2); marimba:t%7*2x(prime(t)) %8r echo0..50..15 / t%5*3x(t%4<2); bass:t%4x(t%8<1) cut25..80 / 0240x8; drums:k(3,8) h(fib(t%32)) %4s000F / k8 s08 h(bits(t)%2)',
+  minuet: 'G 120 3/4 AABB; harpsi:479|864|752|[32]1_|[34]57|427|531|21_ / 468|[98]85|53#1|4_.|864|7[67]4|[54][32]1|0_.; harp:0|&-1*6|-3 / -3|-4#|-7-6_|-3|-4|-5|-4-6-3|-7',
+  phases: 'Edor 144 AABA; marimba:0145610541652xF &.0625*2 echo0..50..15 / 64310134xF; up:0|5|3|4 / 0|2|3|4 %4+-1; flute:.|.|(-3) (-1) 0 1 %4_ room15..55 / 0 -1 -3 -4; drums:k8 hA %8s000B / k8 c08 h2 .',
+  round: 'C 112 AABA; music:0120|&|234_|&|[45][43]20|&|0-30_|& / -3 -2 -1 4|234_|3210|-3 _ 0 _ &2*3 room20..60..20; cello:7_|4_|7_|4_ / 9_|8|7|4_ echo0..45..10; brushes:k800 h2 %4s000B / k8 s08 hA',
+  samba: 'G 104 AaBA <0145>; guitar:[2,4,6]x(5,16) room15..50 / [0,2,4]x(7,16); up:04xB %4[0454] / 05xB; samba:k8 hF b(7,16) %4s000F / k8 hA b(5,16) %4c0F0F; flute:4.67|9_75|8. (10) (11)|(10)_97 / 9876|5424 echo0..55..15 stay',
+  techno: 'Fm 132 AbBA; stab:[0,2,4]x(3,16) %4+-1 cut20..85 / [5,7,9][4,6,8]x(5,16) %4x(7,16) echo0..60..15; acid:-7 0 -1 -3 xA %4+-2 / -2 -1 0 -3 xF cut30..90 res65 room10..40; bass:0x2 / 5x2 %2+-1; drums:k8 c08 h2 %8s000F / k8 c08 hA %4s0F0F',
+  waltz: 'F 168 3/4 AABACA <05140540>; up:0 / 3|4|0|2 / 5|2|4|0; comp:.[2,4][2,4] room15..50 / .[0,2][2,4]; violin:424|(12) _ (11)|535|8__|424|(12) _ (11)|868|7__ / 9_7|(10) [(11) (12)] (13)|(10)_8|8__ / (12) (11) (10)|987|896|7__ echo0..45..15 stay',
 };
-/** the notes outside the scale that are meant: the raised fourth that turns the minuet to D, the blue third */
+/** the notes outside the scale that are meant: the raised fourth that turns the minuet to D, the blue third @type {Record<string, number[]>} */
 const OUTSIDE = { minuet: [1], blues: [0, 5, 7] };
 let n = 0; const test = async (/** @type {string} */ name, /** @type {() => any} */ fn) => { await fn(); ++n; console.log('ok   ' + name); };
-const dir = new URL('../ui/spl/lines/', import.meta.url), lineOf = (/** @type {string} */ id) => (/^song\.line .*?text="([^"]+)"/m.exec(readFileSync(new URL(id + '.spl', dir), 'utf8')) || [])[1];
+const dir = new URL('../ui/spl/lines/', import.meta.url), lineOf = (/** @type {string} */ id) => (/^song\.line .*?text="([^"]+)"/m.exec(readFileSync(new URL(id + '.spl', dir), 'utf8')) || [])[1] || '';
 const ids = readdirSync(dir).map(f => f.replace('.spl', '')); assert.deepEqual(ids, Object.keys(DIGITS));
 const engine = await require('../tools/spl-engine.js')(44100);
 
 for (const id of ids) await test(id, async () => {
-  const text = lineOf(id), music = (/** @type {string} */ t) => { const r = One.read(t); assert(r.ok, r.error); return r.tracks.map((/** @type {any} */ x) => ({ name: x.name, role: x.role, ride: x.ride, sets: x.sets, secs: x.secs.map((/** @type {any} */ s) => s.notes) })); }; assert.deepEqual(music(text), music(DIGITS[id]), 'the same music as in digits'); assert.equal(One.read(text).hint, '');
+  const text = lineOf(id), music = (/** @type {string} */ t) => { const r = One.read(t); assert(r.ok, r.error); return r.tracks.map((/** @type {any} */ x) => ({ name: x.name, role: x.role, ride: x.ride, sets: x.sets, secs: x.secs.map((/** @type {any} */ s) => s.notes) })); }; assert.ok(text.length >= 240 && text.length <= 300, `${id} length ${text.length} should be a full 240..300 char post`); assert.deepEqual(music(text), music(DIGITS[id] || ''), 'the same music as in digits'); assert.equal(One.read(text).hint, '');
   const r = await A.splRun(readFileSync(new URL(id + '.spl', dir), 'utf8')); assert(r.ok, r.error); H.frames(1);
   const s = M.song, sounding = s.tracks.filter(t => t.patterns.some(p => p.notes.length)); assert(sounding.length > 1, 'more than one part');
   const pcs = M.scaleSteps(s.scale).map(x => (x + s.key) % 12).concat(OUTSIDE[id] || []); for (const t of s.tracks) if (t.mode !== 3) for (const p of t.patterns) for (const x of p.notes) assert(pcs.includes(x.n % 12), t.name + ' has ' + x.n);

@@ -197,8 +197,9 @@ const put = async (text, name) => {
 const is = (/** @type {string} */ text) => { const ps = OL.pieces(String(text).trim()); if (!ps.length) return false; if (OL.partOf(ps[0])) return true; if (ps.length > 1 && OL.partOf(ps[1])) return true; try { const h = OL.head(ps[0], M.SCALE_NAMES); return !!h && h.n > 1 && h.scale !== undefined; } catch (e) { return false; } };
 A.oneLine = { SOUNDS, sound, read, build, put, is, ready, made };
 C.defs('files', [
-  { id: 'song.line', words: ['one line', 'short song', 'acid', 'minuet'], args: { text: 'str', name: 'str?' }, label: 'SONG IN ONE LINE', short: 'ONE LINE', icon: 'newdoc', tip: 'A whole song written in one line, or a part of this one: Am 126; bass: a c d x8; drums: k8 h2',
+  { id: 'song.line', words: ['one line', 'short song', 'acid', 'minuet'], args: { text: 'str', name: 'str?' }, label: 'SONG IN ONE LINE', short: 'ONE LINE', icon: 'newdoc', tip: 'A whole song written in one line (~240–300 chars) or a quick part for the open song: Am 126 AAaB <a f d e>; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] cut20..85 stay / f1 f2 e1 g2 a1 c2 e1 xDB; pad:[0,2,4]x8 room15..55; stab:.|[0,2,4]x(3,16) echo0..60..15; drums:k8 c08 h2 %8s000F / k8 c08 hA',
     whyNot: (c, a) => a.text && is(a.text) ? '' : 'Write a key and a tempo, then parts: Am 126; bass: a c d x8; drums: k8 h2', when: (c, a) => !!a.text && is(a.text),
-    gen: () => ({ text: 'Am 126; bass: a c d x8; drums: k8 h2' }), run: (c, a) => put(a.text, a.name) },
+    next: () => [{ command: 'transport.play', args: {}, why: 'Hear the one-line song' }, { command: 'mix.smart', args: {}, why: 'Balance levels and EQ across the generated parts' }],
+    gen: () => ({ text: 'Am 126 AAaB <a f d e>; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] cut20..85 stay / f1 f2 e1 g2 a1 c2 e1 xDB; pad:[0,2,4]x8 room15..55; stab:.|[0,2,4]x(3,16) echo0..60..15 / [0,2,4]x(5,16); drums:k8 c08 h2 %8s000F / k8 c08 hA %4s000B' }), run: (c, a) => put(a.text, a.name) },
 ]);
 })();

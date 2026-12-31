@@ -1,3 +1,3 @@
 # @title Drone
-# @about Two notes that stay, four that go round, and one that walks.
-song.line name="Drone" text="Dhij 60 AA; drone:[d,a]; tanpura:a d4 d d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2"
+# @about Two notes that stay, a Hijaz flute line, a sitar round, and hand drums in AAaB form.
+song.line name="Drone" text="Dhij 60 AAaB; drone:[d,a] room20..65..25; tanpura:a d4 d d3 / d4 a3 f#3 d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2 / f# eb d f# | g f# eb d; sitar:.|d4 eb f# a %4[bb a f# eb] echo0..55..15 &2+0; hands:k(3,8) h(5,16) %4t000F / k(5,16) s08 %4t000F"

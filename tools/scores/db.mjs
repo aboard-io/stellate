@@ -131,6 +131,10 @@ export function ensureIndexes(db) {
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_scores_shelf_rating ON scores(shelf, rating DESC, views DESC, rowid)
       WHERE status='ok' AND hidden=0 AND duplicate_of IS NULL AND licence_conflict=0;
+    CREATE INDEX IF NOT EXISTS idx_scores_work_best ON scores(shelf, work_best, rating DESC, views DESC, rowid)
+      WHERE status='ok' AND hidden=0 AND duplicate_of IS NULL AND licence_conflict=0;
+    CREATE INDEX IF NOT EXISTS idx_scores_work ON scores(work)
+      WHERE status='ok' AND hidden=0 AND duplicate_of IS NULL AND licence_conflict=0;
     CREATE INDEX IF NOT EXISTS idx_scores_dup ON scores(duplicate_of) WHERE duplicate_of IS NOT NULL;
   `);
 }
@@ -357,10 +361,10 @@ export function buildSummary(db, o = {}) {
     LIMIT 40
   `).all());
 
-  const gMap = new Map(), iMap = new Map();
+  const gMap = new Map(), iMap = new Map(), kMap = new Map(), mMap = new Map(), lMap = new Map();
   const rows = db.prepare(`
-    SELECT genres, instruments FROM scores
-    WHERE status = 'ok' AND licence_conflict = 0 AND duplicate_of IS NULL AND hidden = 0${pubCond}
+    SELECT genres, instruments, key_sig, metre, level FROM scores
+    WHERE status = 'ok' AND licence_conflict = 0 AND duplicate_of IS NULL AND hidden = 0 AND ${workCol} = 1${pubCond}
   `).all();
   for (const r of /** @type {any[]} */ (rows)) {
     if (r.genres) for (const g of String(r.genres).split(',')) {
@@ -369,6 +373,9 @@ export function buildSummary(db, o = {}) {
     if (r.instruments) for (const x of String(r.instruments).split(',')) {
       const k = x.trim(); if (k) iMap.set(k, (iMap.get(k) || 0) + 1);
     }
+    if (r.key_sig) { const k = String(r.key_sig).trim(); if (k) kMap.set(k, (kMap.get(k) || 0) + 1); }
+    if (r.metre) { const k = String(r.metre).trim(); if (k) mMap.set(k, (mMap.get(k) || 0) + 1); }
+    if (r.level) { const k = String(r.level).trim(); if (k) lMap.set(k, (lMap.get(k) || 0) + 1); }
   }
   const top = (/** @type {Map<string, number>} */ m, n) =>
     [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n)
@@ -395,5 +402,8 @@ export function buildSummary(db, o = {}) {
     composers: composers.map(c => ({ name: c.name, count: Number(c.count) })),
     genres: top(gMap, 30),
     instruments: top(iMap, 40),
+    keys: top(kMap, 24),
+    meters: top(mMap, 16),
+    levels: top(lMap, 8),
   };
 }

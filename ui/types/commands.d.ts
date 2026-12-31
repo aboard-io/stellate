@@ -193,7 +193,7 @@ interface S88CApi {
   info(id: string, args?: CommandArgs, o?: { now?: boolean | undefined }): CommandInfo;
   /** every command whole, or those that match; screen: false leaves out those that need a page */
   graph(o?: { match?: string; family?: string; page?: string; now?: boolean | undefined; screen?: boolean }): CommandInfo[];
-  keyOf(e: KeyboardEvent | { key?: string; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; shiftKey?: boolean }): string;
+  keyOf(e: KeyboardEvent | { key?: string; code?: string; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; shiftKey?: boolean }): string;
   forKey(key: string, page?: string): CommandSpec | null;
   key(e: KeyboardEvent): boolean;
   collisions(): string[];

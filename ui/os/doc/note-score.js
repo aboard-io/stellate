@@ -621,13 +621,13 @@ X.toSong = (score, o) => {
   for (const t of tracks) if ('sends' in t) t.sends = Q.sent(t.sends, [-1, -1, hall], (into.buses || []).length);
   const song = clone(into), added = root.S88SongSpl.build({ name: 'x', buses: [], tracks }).tracks, T0 = song.tracks.length, free = () => { let n = song.scenes.length + 1; while (song.scenes.some((/** @type {any} */ x) => x.id === 's' + n)) ++n; return 's' + n; }, taken = new Map(), old = song.sections, sections = /** @type {any[]} */ ([]);
   for (const t of added) if (t.playsInto != null && t.playsInto >= 0) t.playsInto += T0;
-  song.scenes.forEach((/** @type {any} */ x) => { x.pats = Array.from({ length: T0 }, (_, t) => x.pats[t] ?? -1).concat(added.map(() => -1)); });
-  const fresh = new Set(song.scenes.map((/** @type {any} */ x) => x.id));
+  song.scenes.forEach((/** @type {Scene} */ x) => { x.pats = Array.from({ length: T0 }, (_, t) => x.pats[t] ?? -1).concat(added.map(() => -1)); });
+  const fresh = new Set(song.scenes.map((/** @type {Scene} */ x) => x.id));
   win.forEach((w, k) => {
     const row = grid[k] || [];
     const from = w.k >= 0 ? old[w.k] : null, base = from ? from.scene : '', id = base + '/' + row.join(); let to = taken.get(id);
-    if (!to) { if (from && fresh.has(base)) { to = base; fresh.delete(base); song.scenes.find((/** @type {any} */ x) => x.id === base).pats.splice(T0, added.length, ...row); }
-      else { to = free(); const src = from ? clone(song.scenes.find((/** @type {any} */ x) => x.id === base)) : { name: w.name, color: COLORS[song.scenes.length % 8], pats: Array(T0).fill(-1), ...(song.progs && song.progs[0] ? { prog: song.progs[0].id } : {}) }; song.scenes.push({ ...src, id: to, pats: src.pats.slice(0, T0).concat(row) }); }
+    if (!to) { if (from && fresh.has(base)) { to = base; fresh.delete(base); song.scenes.find((/** @type {Scene} */ x) => x.id === base).pats.splice(T0, added.length, ...row); }
+      else { to = free(); const src = from ? clone(song.scenes.find((/** @type {Scene} */ x) => x.id === base)) : { name: w.name, color: COLORS[song.scenes.length % 8], pats: Array(T0).fill(-1), ...(song.progs && song.progs[0] ? { prog: song.progs[0].id } : {}) }; song.scenes.push({ ...src, id: to, pats: src.pats.slice(0, T0).concat(row) }); }
       taken.set(id, to); }
     sections.push({ ...from, scene: to, bars: (w.b - w.a) / 16, repeat: 1 });
   });
@@ -661,6 +661,7 @@ X.balanceEnsemble = (song, opts = {}) => {
   }
   if (!sounding.length) return song;
 
+  /** @type {Map<string, Scene>} */
   const sceneMap = new Map();
   for (const sc of song.scenes || []) if (sc && sc.id != null) sceneMap.set(sc.id, sc);
   /** @type {{ sc: Scene, steps: number }[]} */
@@ -673,7 +674,10 @@ X.balanceEnsemble = (song, opts = {}) => {
       const st = Math.max(0, Number(sec.bars) || 0) * 16;
       if (st > (maxSteps.get(sec.scene) ?? -1)) maxSteps.set(sec.scene, st);
     }
-    for (const [id, steps] of maxSteps) scan.push({ sc: sceneMap.get(id), steps });
+    for (const [id, steps] of maxSteps) {
+      const sc = sceneMap.get(id);
+      if (sc) scan.push({ sc, steps });
+    }
   } else {
     for (const sc of song.scenes || []) if (sc) scan.push({ sc, steps: 0 });
   }
@@ -863,7 +867,7 @@ X.balanceEnsemble = (song, opts = {}) => {
         while (song.scenes.some((x) => x && x.id === tailId)) tailId = 's_tail' + (n++);
         const tailBars = clamp(Math.ceil((song.bpm || 120) / 30), 2, 4);
         song.scenes.push({ id: tailId, name: 'REVERB TAIL', color: 'PURPLE', pats: tracks.map(() => -1), prog: song.progs?.[0]?.id || 'p1' });
-        song.sections.push({ scene: tailId, bars: tailBars });
+        song.sections.push({ scene: tailId, bars: tailBars, repeat: 1 });
       }
     }
   }
@@ -1564,7 +1568,7 @@ X.fromSong = (song, o = {}) => {
       const long = barsIn(sec) * 16, sc = secRanges[k].sc, pi = sc && sc.pats ? sc.pats[t] : -1, p = pi != null && pi >= 0 ? (tr.patterns || [])[pi] : null, quiet = sc && sc.padMute && sc.padMute[t] || 0;
       if (p) {
         const steps = Math.round(long / D), first = tr.clock === 'FREE' ? Math.round(secAt / D) : 0;
-        timeline.strikes(t,k,sliceFrom,sliceTo,(x,anchor,noteIdx,s,q,pitch)=>{
+        timeline.strikes(t,k,sliceFrom,sliceTo,(x,anchor,noteIdx,s,/** @type {number} */ q,/** @type {number} */ pitch)=>{
           if (keys && ((quiet | (tr.padMute || 0)) >> (x.n % keys.length) & 1)) return;
           const reps = Math.max(1, x.r || 1);
           const l = (reps > 1 ? Math.max(0.9 / reps, q + 1 < reps ? 0 : (x.l || 1) - q / reps) : x.l || 1) * D;
@@ -1708,7 +1712,7 @@ X.fromSong = (song, o = {}) => {
   const marks = /** @type {any[]} */ ([]);
   if (useCompactScore) {
     let was = '';
-    docBars.forEach((b, w) => {
+    docBars.forEach((b, _w) => {
       const sec = (song.sections || [])[b.sectionIdx ?? -1], sc = sec && (song.scenes || []).find((/** @type {any} */ x) => x.id === sec.scene), text = b.rehearsal || (sc && sc.name) || '';
       if (text && text + (sec?.scene || '') !== was) marks.push({ t: b.t, text });
       was = text + (sec?.scene || '');

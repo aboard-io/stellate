@@ -2154,6 +2154,8 @@ interface TractBoxOptions {
   onAimPoint: (x: number, y: number) => void;
   onPathToggle: () => void;
   onPathClear: () => void;
+  speech?: () => (Partial<SpeechNow> & { f1: number }) | SpeechNow | undefined;
+  playing?: () => boolean;
   done: () => void;
 }
 interface VibratoBoxOptions {
@@ -2212,6 +2214,7 @@ interface SpaceCubeOptions {
   setAspect: (value: number, merge: string) => void;
   readEar: () => number;
   readWalls: () => number;
+  clock?: () => { playing: boolean; bpm: number; pos16: number };
   meter: (strip: StageStrip) => number;
   place: (strip: StageStrip, to: { x?: number; height?: number; depth?: number }, merge: string) => void;
   enter: (strip: StageStrip) => void;
@@ -2241,6 +2244,8 @@ interface SpaceCubeStageMount {
   put: (a: StageStrip, to: { x?: number; depth?: number; height?: number }, merge?: string) => void;
   once: () => string;
   side?: HTMLElement;
+  clock?: () => { playing: boolean; bpm: number; pos16: number };
+  meter?: (strip: StageStrip) => number;
 }
 interface S88SpaceCubeApi {
   create(o: SpaceCubeOptions): HTMLElement;

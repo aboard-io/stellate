@@ -3712,7 +3712,7 @@
  {
   "name": "one-line",
   "title": "A song in one line",
-  "about": "At the prompt a whole song fits in one line. This one is an acid track of a minute: a bass line, drums, a break, and a filter that opens.",
+  "about": "At the prompt a whole multi-section song fits in one line — roughly the length of a post (240–300 characters), while a short phrase still works to add a single part. This acid track has a bass line, a pad, syncopated stabs, a quiet break (a), a B section (/), and sweeping filter and echo automation:",
   "part": "spl",
   "group": "Learning SPL",
   "number": "6.3",
@@ -3765,6 +3765,10 @@
    {
     "id": "arithmetic",
     "text": "Arithmetic"
+   },
+   {
+    "id": "full-post-length-compositions",
+    "text": "Full post-length compositions"
    },
    {
     "id": "sounds",

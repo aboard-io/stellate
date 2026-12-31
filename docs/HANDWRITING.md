@@ -1,6 +1,8 @@
 # Handwriting Canvas
 
-Choose a track in Arrange and open **Canvas**. When you go back to Arrange, the track in hand stays selected. Draw across the notes to change the tune. Tap the colored chalk at the bottom to switch tracks, add a layer, change the sound, set the scale and pull, or clear music. **Clear bars** starts with the bars in view. Edit the first and last bar numbers to change the range. Tap the rhythm and **Snap** beside the chalk to change timing. **Board** has paper, zoom, Fit and Loop. The corner **+** opens chords, transitions and effects.
+Choose a track in Arrange and open **Canvas**. When you go back to Arrange, the track in hand stays selected. An active badge in the top-right corner of the board shows the track, sound, drawing mode, pitch lock, and snap grid, while the ruler corner and pitch lines label the scale and beat subdivisions. As you draw, a live preview on the chalk lane shows the quantized rhythmic dots, pitch, and bar/beat position before you lift.
+
+Tap the colored chalk at the bottom to switch tracks, add a layer, open the **Layers**, **Style & Sound**, **Clear**, and **More** submenus, or clear the active track. **Clear bars** starts with the bars in view; edit the first and last bar numbers to change the range. Tap the rhythm and **Snap** beside the chalk to change timing. **Board** has paper, zoom, Fit and Loop. The corner **+** opens chords, transitions and effects.
 
 ## Layers
 
@@ -73,7 +75,7 @@ Effect and movement notes use temporary automation and inserts for playback and 
 
 Tap a card with any tool to open it. Drag its title to move it or use its duplicate icon to copy the writing and settings. Undoing a duplicate returns you to the open original. Close the sheet to return to the chalkboard. Canceling a gesture discards the interrupted mark or erase.
 
-Choose pencil on paper, chalk on slate or marker on glass. Pressure and speed shape the sound of contact. A steep angle makes rhythmic dots. The song clock plays the writing in a loop, and a miniature playhead follows it on the card. The writing makes a physical sound and stays separate from melodic chalk notes.
+Choose pencil on paper, chalk on slate or marker on glass. Pressure and speed shape the sound of contact, and faint vertical lines mark each beat of the loop. When **Angle** is tilted past 50°, the tip chatters and skips into rhythmic staccato dots; **Dots (>50°)** picks the skip cadence (`By hand` free chatter, `1/8`, `1/8 triplets`, `1/16`, `1/16 triplets`, or `1/32` roll) and shows whether skipping is active. The song clock plays the writing in a loop, and a miniature playhead follows it on the card. The writing makes a physical sound and stays separate from melodic chalk notes.
 
 ## Keyboard
 
@@ -124,7 +126,7 @@ chalk.draw strokes=[{k:0, m:[0,5500,90,256,6000,90]}]
 chalk.remove from=128 to=256
 ```
 
-Use `chalk.layer layer=1 mute=true` or `hide=true` independently. In a command’s `list`, drawn strokes come first, then arranged attacks in clip order. Read the indices again after an edit.
+Use `chalk.layer layer=1 mute=true` or `hide=true` independently, `chalk.straighten` to pull pitch curves toward scale degrees, `chalk.slice` to split strokes on a grid, `chalk.change` to shift/transpose strokes, and `chalk.set` to switch between `slide` and `keys` modes. In a command’s `list`, drawn strokes come first, then arranged attacks in clip order. Read the indices again after an edit.
 
 ## Implementation and tests
 

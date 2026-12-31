@@ -4,12 +4,13 @@
 const { S88: M, S88C: C, S88App: A } = window;
 const msg = /** @type {any} */ (window).S88L10n.t;
 const type = 'WEATHER';
-const presets = {
+let cachedPresets = null;
+const presets = () => (cachedPresets ||= {
   pier: M.insert({ type }),
   drizzle: M.insert({ type, p: [8, 82, 16, 0, 0, 1], mix: 76 }),
   channel: M.insert({ type, p: [64, 12, 85, 0, 1, 1], mix: 52 }),
   storm: M.insert({ type, p: [48, 70, 60, 88, 1, 1], mix: 78 }),
-};
+});
 const keys = ['wind', 'rain', 'fog', 'thunder', 'distance', 'step', 'mix'];
 const steps = [4, 8, 16];
 const sides = ['auto', 'left', 'right'];
@@ -26,7 +27,7 @@ function locate(c, a) {
 
 function addError(c, a) {
   const { track, list, slot } = locate(c, a);
-  if (!track || !Object.hasOwn(presets, a.preset ?? 'pier')) return msg('weather-invalid');
+  if (!track || !Object.hasOwn(presets(), a.preset ?? 'pier')) return msg('weather-invalid');
   if (slot < 0 && A.insertFree(list) >= 15) return 'The grid holds 15 effects.';
   return '';
 }
@@ -55,7 +56,7 @@ C.defs('weather', [
         if (slot >= 0 && a.preset == null) list[slot].on = 1;
         else {
           const target = slot < 0 ? A.insertFree(list) : slot;
-          const x = presets[a.preset ?? 'pier'];
+          const x = presets()[a.preset ?? 'pier'];
           list[target] = { ...x, p: x.p.slice(), cell: list[target]?.cell };
         }
         return list;

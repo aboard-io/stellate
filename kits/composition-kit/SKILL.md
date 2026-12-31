@@ -43,8 +43,7 @@ each passage. The combined tuning lets ringing notes cross the pivot.
 Conflicting tunings of one MIDI key require a separate retuning and throw.
 
 The default stays on the shelf. Optional profiles follow the direction of
-Sami Abu Shumays' descriptions of [Bayati 2](https://tuning.ableton.com/arabic-maqam/bayati-2/),
-[Egyptian Rast](https://tuning.ableton.com/arabic-maqam/rast-1-egypt-mid-20th/)
-and [Syrian Rast](https://tuning.ableton.com/arabic-maqam/rast-3-syrian-mid-20th/).
+Sami Abu Shumays' published microtonal maqam intonation analyses for Bayati 2,
+Egyptian Rast (mid-20th century), and Syrian Rast (mid-20th century).
 The offsets are adjustable approximations. Pass a fourth argument from 0 to 1
 to interpolate from the shelf to the full adjustment, rounded to whole cents.

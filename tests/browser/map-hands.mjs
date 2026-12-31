@@ -4,33 +4,45 @@
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
-const browser = await chromium.launch(), errors = [];
-const near = (p, id) => p.evaluate(async id => { await window.map().go(id, { share: .8 }); }, id);
+const browser = await chromium.launch();
+/** @type {string[]} */
+const errors = [];
+/** @param {PlugBrowserPage} p @param {string} id */
+const near = (p, id) => p.evaluate(async id => { /** @type {{ run(id: string, o: object): Promise<void> }} */ const m = Reflect.get(window, 'map')(); await m.go(id, { share: .8 }); }, id);
+/** @type {<T>(p: PlugBrowserPage, of: () => T) => Promise<T>} */
 const song = (p, of) => p.evaluate(of);
-const undo = async p => { await p.evaluate(() => S88C.exec('edit.undo')); await p.waitForTimeout(120); };
+/** @param {PlugBrowserPage} p */
+const undo = async p => { await p.evaluate(() => Reflect.get(window, 'S88C').exec('edit.undo')); await p.waitForTimeout(120); };
+/** @param {object} [more] */
 async function open(more) {
-  const p = await (await browser.newContext(more)).newPage();
+  const b = browser;
+  const ctx = await Reflect.apply(Reflect.get(b, 'newContext'), b, [more]);
+  /** @type {PlugBrowserPage} */
+  const p = await ctx.newPage();
   p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
   await p.goto(home('#map'));
-  await p.waitForFunction(() => window.S88Surface?.whole);
-  await p.evaluate(() => { window.map = () => [...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map; });
+  await p.waitForFunction(() => Reflect.get(window, 'S88Surface')?.whole);
+  await p.evaluate(() => { const surf = Reflect.get(window, 'S88Surface'); Reflect.set(window, 'map', () => [...surf.app.stage.frames.values()].find(f => f.view === 'map').body.map); });
   await p.waitForTimeout(2500);
   return p;
 }
-/** a control that is on the map, once it stays where it is: its middle, and how wide it is */
+/** a control that is on the map, once it stays where it is: its middle, and how wide it is
+ * @param {PlugBrowserPage} p @param {string} name */
 async function control(p, name) {
   const e = p.locator(`.atlas-uses [data-k="${name}"]`);
   await e.waitFor({ timeout: 5000 });
   await p.waitForTimeout(500);
   const q = await e.boundingBox();
+  assert.ok(q);
   return { e, ...q, cx: q.x + q.width / 2, cy: q.y + q.height / 2 };
 }
-const names = p => p.evaluate(() => [...document.querySelectorAll('.atlas-uses [data-k]')].map(e => e.dataset.k));
+/** @param {PlugBrowserPage} p */
+const names = p => p.evaluate(() => [...document.querySelectorAll('.atlas-uses [data-k]')].map(e => e instanceof HTMLElement ? e.dataset.k : ''));
 
 try {
   { // ---- with a mouse
     const p = await open({ viewport: { width: 1440, height: 900 } });
-    assert.deepEqual(await names(p), [], 'from far off nothing can be turned by mistake');
+    assert.deepEqual((await names(p)).filter(k => !k.startsWith('map.')), [], 'from far off no near controls can be turned by mistake');
     // (a send that is used is a row of the channel)
     await p.evaluate(() => S88App.editBy([S88Ops.set(['tracks', 1, 'sends', 0], 20)], 'a send'));
     await near(p, 't1.strip');
@@ -55,6 +67,8 @@ try {
       assert.equal(await song(p, value), before, name + ': the whole drag is one step');
     }
     await near(p, 't0.effects');
+    await p.evaluate(() => { const q = window.map().scene.of('t0.effects'); window.map().run('eye.zoom', { factor: 1.9, x: q.x + q.w * .12, y: q.y + q.h * .18 }); });
+    await p.waitForTimeout(300);
     const fx = (await p.locator('.near-card.fx').first().locator('[role=slider]').all());
     assert.equal(fx.length, 2, 'an effect has its two chief settings');
     const settings = () => JSON.stringify(S88.song.tracks[0].inserts), before = await song(p, settings);

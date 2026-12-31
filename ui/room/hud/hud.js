@@ -2750,6 +2750,7 @@ function make(rawOpts) {
       if (ev.key === 'Escape') { cancelPlacement(); return true; }
     }
     if (ev.key === 'Escape') {
+      if (txOverlay) { closeTransformSheet(); return true; }
       dispatch('back');
       return true;
     }

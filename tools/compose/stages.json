@@ -2,7 +2,7 @@
   "stages": {
     "layali": {
       "jobs": "Compose a Lebanese dance song in both D Hijaz and D Bayati with modeled hand drums and a sidechained drop",
-      "play": ["tools/compose/layali.cjs", "tools/compose/layali-bayati.cjs", "tools/compose/layali-strings.cjs", "tools/compose/bayati-solo.cjs", "tools/compose/bayati-courtyard.cjs"]
+      "play": ["tools/compose/layali.cjs", "tools/compose/layali-bayati.cjs", "tools/compose/layali-strings.cjs", "tools/compose/bayati-solo.cjs", "tools/compose/bayati-courtyard.cjs", "tools/compose/rehearse-arabic-pop.mjs"]
     },
     "notes": {
       "jobs": "Write a tune, grow it into a two-handed piece, lay a base and change your mind",
@@ -12,7 +12,7 @@
     },
     "room": {
       "jobs": "String a loop and play a trombone on to it; have a machine turn a knob; find what makes the rattle; set three players in stone and send one farther off",
-      "play": ["tests/room/room-jobs.mjs"]
+      "play": ["tests/room/room-jobs.mjs", "tools/compose/rehearse-room.mjs"]
     },
     "chords": {
       "jobs": "Write a progression by hand and by typing, then change one chord, split one, swap two; move the changes, with the rest on their bars",
@@ -117,6 +117,42 @@
     "racks": {
       "jobs": "Put a synth on a track, turn it, keep it, use it again; open its case, add a module, patch it, keep that",
       "play": ["tools/compose/racks.cjs"]
+    },
+    "counterpoint": {
+      "jobs": "Take the Counterpoint course, diagnose species voice-leading marks, change your mind on voice 2, and apply counterpoint cleanly over a cantus",
+      "play": ["tools/compose/rehearse-counterpoint.mjs"]
+    },
+    "minimal-fugue": {
+      "jobs": "Write a 3-voice tonal fugue with as few notes as possible via sparse phrase.put subjects, stretto offsets, and bar truncation",
+      "play": ["tools/compose/rehearse-minimal-fugue.mjs"]
+    },
+    "notation-song": {
+      "jobs": "Compose a 2-voice song in Score notation with rests, chords, ties, slurs, dynamics, and volta endings",
+      "play": ["tools/compose/rehearse-notation-song.mjs"]
+    },
+    "tiny-app": {
+      "jobs": "Design, refine, and live-test a playable tiny music app in Studio Builder with SPLKit round-trip compilation",
+      "play": ["tools/compose/rehearse-tiny-app.mjs"]
+    },
+    "one-line": {
+      "jobs": "Compose and revise 3+ contrasting post-length (~240-300 char) one-line songs with forms and FX automation",
+      "play": ["tools/compose/rehearse-one-line.mjs"]
+    },
+    "orchestration": {
+      "jobs": "Arrange a 4-family ensemble across registers and stereo stage depth with a Concert Hall reverb bus and balanced levels",
+      "play": ["tools/compose/rehearse-orchestration.mjs"]
+    },
+    "post-rock": {
+      "jobs": "Build a shimmering post-rock mix with VERBLAB, DELAYLAB, Lab Main Mix, reorderable FX, and Final Mix -> Reverb -> Delay chain",
+      "play": ["tools/compose/rehearse-post-rock.mjs"]
+    },
+    "maqam-canvas": {
+      "jobs": "Explore microtonal maqam intervals and compose expressive Chalk/Dots gestures with straighten and pitch/timing edits",
+      "play": ["tools/compose/rehearse-maqam-canvas.mjs"]
+    },
+    "custom-genre-master": {
+      "jobs": "Craft a custom genre in Genre Design Studio, generate a song, and finish with a Final Mix -> Reverb -> Delay mastering chain",
+      "play": ["tools/compose/rehearse-custom-genre-master.mjs"]
     }
   },
   "wanted": {}

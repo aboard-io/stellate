@@ -118,7 +118,7 @@ const SETS = ['The Well-Tempered Clavier, Book I', 'The Well-Tempered Clavier, B
   'First pieces', 'Czerny: Exercises, Op. 821', 'Notebook for Anna Magdalena Bach', 'Burgmüller: 25 Studies, Op. 100', 'Schumann: Album for the Young', 'Tchaikovsky: Album for the Young', 'Handel: Aylesford pieces', 'Clementi: Lessons, Op. 42', 'Sonatinas', 'Songs of Japan'];
 // ... but one for beginners is in a folder of theirs, by what it is
 const BEGINNER = ['Folk songs', 'Nursery rhymes', 'Christmas carols', 'Easy pieces'];
-const surname = who => SURNAME[who] || (/^Anonymous/.test(who) ? 'Traditional' : String(who || '').replace(/^(.+) (\S+)$/, '$2, $1'));
+const surname = who => SURNAME[who] || (!who || /^(Anonymous|Traditional|Unknown)/i.test(String(who).trim()) ? 'Traditional' : String(who || '').replace(/^(.+) (\S+)$/, '$2, $1'));
 const TRADITION = new Map(SHELVES.flatMap(([name, list]) => list.split(',').map(t => /** @type {[string, string]} */ ([t, name]))));
 
 /** the racks that are one instrument each, with its own face (os/core/rack-whole.js) */
@@ -213,7 +213,7 @@ function detail(it) {
   const r = it.raw || {};
   if (it.kind === 'sound_page') return it.section;
   if (it.kind === 'song') return [r.bpm ? r.bpm + ' BPM' : '', r.length].filter(Boolean).join(', ');
-  if (it.kind === 'repertoire') return [r.composer, r.year].filter(Boolean).join(', ');
+  if (it.kind === 'repertoire') return [r.composer, r.year, r.instruments].filter(Boolean).join(', ');
   if (it.kind === 'genre' || it.kind === 'custom_genre') return Math.round(r.bpm || 120) + ' BPM' + (r.year ? ', ' + (r.year < 0 ? -r.year + ' BC' : r.year) : '');
   if (it.kind === 'doc') return it.cells ? it.cells + (it.cells === 1 ? ' cell' : ' cells') : '';
   return '';
@@ -232,11 +232,11 @@ function take(catalog) {
     if (TWIN.has(it.uid) || byUid.has(it.uid)) continue;
     const at = place(it);
     byUid.set(it.uid, Object.assign({}, it, { at, top: at.node === 'more' ? 'all' : NODES.get(at.node).top, label: title(it), note: detail(it), n: byUid.size,
-      hay: [title(it), it.id, /^wave-cube(?:-|$)/.test(it.id) ? 'wavetable' : '', it.sub, it.about, it.group, (NODES.get(at.node) || MORE).name, it.raw && it.raw.composer, it.raw && it.raw.tradition, it.raw && it.raw.place].join(' ').toLowerCase() }));
+      hay: [title(it), it.id, /^wave-cube(?:-|$)/.test(it.id) ? 'wavetable' : '', it.sub, it.about, it.group, (NODES.get(at.node) || MORE).name, it.raw && it.raw.composer, it.raw && it.raw.tradition, it.raw && it.raw.place, it.raw && it.raw.instruments, it.raw && it.raw.tags, it.raw && it.raw.level, it.raw && it.raw.key, it.raw && it.raw.meter].join(' ').toLowerCase() }));
   }
   shelf = [...byUid.values()].sort((a, b) => order.get(a.at.node) - order.get(b.at.node) || (/^songs\.(scores|beginner)$/.test(a.at.node) ? byComposer(a, b) : 0) || rank(a) - rank(b) || a.n - b.n);
   return true;
 }
-root.S88Shelf = { TREE, effectLabs, LEARN_ORDER, PART_ICON, part, has: id => NODES.has(id), SETS, BEGINNER, place, rank, icon, plays, pictured, thumb, title, nice, detail, twin: uid => TWIN.has(uid), take, items: () => shelf };
+root.S88Shelf = { TREE, effectLabs, LEARN_ORDER, PART_ICON, part, has: id => NODES.has(id), SETS, BEGINNER, surname, place, rank, icon, plays, pictured, thumb, title, nice, detail, twin: uid => TWIN.has(uid), take, items: () => shelf };
 if (typeof module !== 'undefined') module.exports = root.S88Shelf;
 })(typeof window !== 'undefined' ? window : globalThis);

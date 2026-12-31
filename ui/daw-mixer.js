@@ -8,13 +8,13 @@
 (function () {
 'use strict';
 const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, P = W.S88Plain, SI = W.S88SynthIcons, { h, icon, menu, fader, range } = P;
-const S = () => M.song, busy = x => !!x && x.type !== 'OFF';
+const S = () => M.song, busy = (/** @type {{ type?: string } | null | undefined} */ x) => !!x && x.type !== 'OFF';
 const T = W.S88DawTracks, { INK, toLevel, toUp, dbText } = T;
 /** the rows of a strip that a hand may put away */
 const KEPT = 's88_mixer';
 /** @type {{ ins?: boolean; snd?: boolean }} */
 let rows = {};
-try { rows = JSON.parse(localStorage.getItem(KEPT)) || {}; } catch { /* (none kept) */ }
+try { rows = JSON.parse(localStorage.getItem(KEPT) || '{}') || {}; } catch { /* (none kept) */ }
 /** px: a row of an effect or a send, what is always there, and the least a fader has */
 const ROW = 24, SEND = 30, TALL = 45, REST = 183, LEAST = 72;
 /** where a fader's numbers are */
@@ -31,9 +31,10 @@ const tall = () => row === TALL ? TALL + 6 : SEND;
 /** and how high the sends of a strip are, with the + under the last of them */
 let wayDeep = ROW;
 
-/** a channel's own name in the page: a track, one drum of its kit, a bus or the master */
+/** a channel's own name in the page: a track, one drum of its kit, a bus or the master @param {{ g?: number, t?: number, pad?: number }} at */
 const idOf = at => at.g === -1 ? 'master' : at.t == null ? 'bus' + at.g : 't' + at.t + (at.pad != null ? '.' + at.pad : '');
-/** one effect of a strip: its light, and its name, which opens it and which is a bar for how much of it is heard, as a send is */
+/** one effect of a strip: its light, and its name, which opens it and which is a bar for how much of it is heard, as a send is
+ * @param {Insert} x @param {number} slot @param {{ g?: number, t?: number, pad?: number }} at @param {string} name */
 function insert(x, slot, at, name) {
   const on = x.on !== 0, id = idOf(at), text = g.fxName(x), place = pathOf(at);
   const open = () => {
@@ -207,7 +208,20 @@ const buses = () => (S().buses || []).map((q, i) => {
     pan: () => pan(id, name, ['buses', i, 'pan'], q.pan, at), keys: [key('m', 'mute', msg('daw-mute-short'), msg('daw-mute-button', { name }), q.mute), key('s', 'solo', msg('daw-solo-short'), msg('daw-solo-button', { name }), q.solo)],
     path: ['buses', i, 'level'], value: q.level, def: 100, at: id });
 });
-const master = () => through('master', { name: msg('daw-master'), more: el => menu(el, [W.S88Bench.item({g:-1})]), c: INK, sign: 'audio', out: () => h('div', { class: 'mxr out' }, h('span', null, msg('mixer-output'))), ins: () => inserts(S().mix?.inserts, { g: -1 }, msg('daw-master')), path: ['master'], value: S().master, def: 85, at: 'master' });
+const master = () => {
+  const mixIns = S().mix?.inserts || [], hasChain = mixIns.some(x => x?.type === 'VERBLAB') && mixIns.some(x => x?.type === 'DELAYLAB');
+  return through('master', {
+    name: msg('daw-master'),
+    more: el => menu(el, [W.S88Bench.item({g:-1}), { label: 'Final Mix → Reverb → Delay', go: () => W.S88DawEffects?.ensureMasterChain?.(g) }]),
+    c: INK,
+    sign: 'audio',
+    out: () => h('button', { type: 'button', class: 'mxr out', 'data-k': 'mxmaster.chain', title: 'Final Mix → Reverb → Delay',
+      onclick: () => { if (!hasChain) W.S88DawEffects?.ensureMasterChain?.(g); else { TR.openBus('master'); paint(); } } },
+      h('em', null, msg('mixer-output')), whole(hasChain ? 'Verb → Delay' : 'Mix → Verb → Delay')),
+    ins: () => inserts(S().mix?.inserts, { g: -1 }, msg('daw-master')),
+    path: ['master'], value: S().master, def: 85, at: 'master'
+  });
+};
 /** the same of the buses and the master, for the strips that are kept */
 const keptBuses = () => buses().map((o, i) => ({ id: o.id, from: [TR.restOf(S()), TR.moved(), S().stage, o.on, waysOf({ g: i })], make: () => o }));
 const keptMaster = () => ({ id: 'master', from: [TR.restOf(S()), TR.moved(), U.bus === 'master'], make: master });
@@ -296,7 +310,7 @@ const stageKey = (k, ic, lbl, tip, m) => { const on = !!U.stage && (U.stageMode 
 const toStage = () => stageKey('stage', 'stage', 'stage-title', 'stage-show', 'floor'), toCube = () => stageKey('cube', 'cube3d', 'cube-title', 'cube-show', 'cube');
 /** what is done to the whole mix */
 const more = () => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.menu', 'aria-haspopup': 'menu', 'aria-label': msg('mixer-more'), title: msg('mixer-more'), onclick: ({ currentTarget: el }) => menu(el, [
-  W.S88Bench.item({g:-1}), { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-compare-here'), go: () => { act('mix.abForget'); paint(); } },
+  W.S88Bench.item({g:-1}), { label: 'Final Mix → Reverb → Delay', go: () => W.S88DawEffects?.ensureMasterChain?.(g) }, { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-compare-here'), go: () => { act('mix.abForget'); paint(); } },
   { label: msg('mixer-add-bus'), off: (S().buses || []).length >= M.MAX_BUSES, go: addBus }, { label: msg('mixing-new-effect-bus'), off: (S().buses || []).length >= M.MAX_BUSES, go: () => R.effectBus(el, () => { U.bus = 'bus' + (S().buses.length - 1); }) }], { label: msg('mixer-more') }) }, icon('more', 18));
 /** what the head of the dock has for the mixer: which rows the strips show, and the console */
 /** @type {{ ins: boolean; snd: boolean } | null} */

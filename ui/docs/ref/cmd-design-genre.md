@@ -1205,7 +1205,7 @@ See also: [`design.genre.year`](cmd-design-genre.md#design-genre-year), [`design
 ## design.genre.pick
 
 ```text
-design.genre.pick field=TEXT value=WHOLE
+design.genre.pick field=TEXT value=WHOLE|TEXT
 ```
 
 Sets one of the choices that describe a genre, such as its meter or its scale.
@@ -1215,7 +1215,7 @@ Table: Arguments of design.genre.pick
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `field` | string | Yes |  |  | The choice: "meter", "key", "mode" the scale of the chords, "subj" the scale of the themes, "follow", "chord", "plan" the form, "secbars", "keys", "sent" the phrasing of the lead, "kit" or "amp". |
-| `value` | whole number | Yes |  |  | The place in the list of that choice, counted from 0. |
+| `value` | whole number or string | Yes |  |  | The place in the list of that choice, counted from 0. |
 
 > **Note:** "meter" counts through 4/4, 3/4, 12/8, 2/4, 6/8, 5/4, 5/8, 7/8, 9/8 and 3/8 from 0. "key" counts semitones from C.
 

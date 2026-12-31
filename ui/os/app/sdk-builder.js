@@ -216,6 +216,71 @@ const TEMPLATES = {
       ],
     }),
   },
+  BEATPAD: {
+    title: 'BEAT PAD + BASS',
+    tree: () => ({
+      kind: 'split_v', weights: [1, 12], items: [
+        { kind: 'jam_bar' },
+        { kind: 'split_h', weights: [3, 2], items: [
+          { kind: 'panel', title: 'DRUM GARDEN', color: 'mG', body: { kind: 'rhythm_garden' } },
+          { kind: 'split_v', weights: [3, 2], items: [
+            { kind: 'panel', title: 'BASS LINE', color: 'mB', body: { kind: 'note_editor', track: 1 } },
+            { kind: 'panel', title: 'BASS TONE', color: 'mO', body: { kind: 'knobs', items: [
+              { track: 1, param: 'cutoff', label: 'CUTOFF' },
+              { track: 1, param: 'res', label: 'RES' },
+              { track: 1, param: 'drive', label: 'DRIVE' },
+            ] } },
+          ] },
+        ] },
+      ],
+    }),
+  },
+  SYNTHLAB: {
+    title: 'SYNTH LAB',
+    tree: () => ({
+      kind: 'split_v', weights: [1, 12], items: [
+        { kind: 'jam_bar' },
+        { kind: 'split_h', weights: [3, 2], items: [
+          { kind: 'panel', title: 'MODULAR SYNTH', color: 'mP', body: { kind: 'rack', track: 1 } },
+          { kind: 'split_v', weights: [2, 2, 2], items: [
+            { kind: 'panel', title: 'SYNTH FACE', color: 'mO', body: { kind: 'synth_face', track: 1 } },
+            { kind: 'panel', title: 'FILTER SWEEP', color: 'amber', body: { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: 'FILTER' } } },
+            { kind: 'panel', title: 'PLAY KEYS', color: 'play', body: { kind: 'keyboard', track: 1, oct: 4 } },
+          ] },
+        ] },
+      ],
+    }),
+  },
+  MIXERSTRIP: {
+    title: 'LIVE MIXER STRIP',
+    tree: () => ({
+      kind: 'split_v', weights: [1, 1, 10], items: [
+        { kind: 'jam_bar' },
+        { kind: 'song_form' },
+        { kind: 'split_h', weights: [3, 2], items: [
+          { kind: 'panel', title: 'CONSOLE MIXER', color: 'mG', body: { kind: 'mixer', tracks: [0, 1, 2, 3] } },
+          { kind: 'panel', title: 'SOUND STAGE', color: 'mB', body: { kind: 'sound_stage' } },
+        ] },
+      ],
+    }),
+  },
+  XYSURFACE: {
+    title: 'XY PERFORMANCE',
+    tree: () => ({
+      kind: 'split_v', weights: [1, 12], items: [
+        { kind: 'jam_bar' },
+        { kind: 'split_h', weights: [3, 2], items: [
+          { kind: 'panel', title: 'XY EXPRESSION', color: 'amber', body: {
+            kind: 'xy_pad', x: { track: 1, param: 'cutoff', label: 'FILTER' }, y: { track: 1, param: 'send', label: 'SPACE' },
+          } },
+          { kind: 'split_v', weights: [2, 3], items: [
+            { kind: 'panel', title: 'POCKET PLAY', color: 'mO', body: { kind: 'pocket_play' } },
+            { kind: 'panel', title: 'PLAY KEYS', color: 'play', body: { kind: 'keyboard', track: 1, oct: 4 } },
+          ] },
+        ] },
+      ],
+    }),
+  },
   BLANK: {
     title: 'MY STUDIO',
     tree: () => ({
@@ -1572,7 +1637,7 @@ C.defs('studios', [
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
     run: () => { closeBuilder(); } },
   { id: 'sdk.builder.mode', args: { mode: 'str?' }, label: 'MODE', icon: 'play', tip: 'Switch between DESIGN, CODE + LIVE Playground, and FULL LIVE modes',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ mode: 'live' }),
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', needs: () => state.active ? null : ['sdk.builder', {}], gen: () => ({ mode: 'live' }),
     run: (c, a) => {
       const next = (a.mode === 'live' || a.mode === 'design' || a.mode === 'code')
         ? a.mode
@@ -1624,7 +1689,7 @@ C.defs('studios', [
       Host.say(cur.endpoint ? 'LLM SETUP: ' + cur.model : 'LLM SETUP: OFFLINE COMPOSER (PICK OLLAMA / OPENAI / GEMINI)');
     } },
   { id: 'sdk.builder.codeApply', args: { src: 'str?' }, label: 'APPLY SPL', icon: 'play', tip: 'Live-compile the SPL playground buffer into the studio preview',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', needs: () => state.active ? null : ['sdk.builder', { mode: 'code' }], gen: () => ({}),
     run: async (c, a) => {
       const r = await applyCode(a.src != null ? String(a.src) : undefined);
       if (r.ok) Host.say('LIVE PREVIEW UPDATED: ' + state.title);
@@ -1642,7 +1707,7 @@ C.defs('studios', [
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
     run: async (c, a) => { await pasteCode(a.src != null ? String(a.src) : undefined); return null; } },
   { id: 'sdk.builder.template', args: { name: 'str' }, label: 'TEMPLATE', icon: 'newdoc', tip: 'Load a starter Studio layout template',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ name: 'CHIP' }),
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', needs: () => state.active ? null : ['sdk.builder', {}], gen: () => ({ name: 'CHIP' }),
     run: (c, a) => {
       const tpl = TEMPLATES[String(a.name || 'HARMONY').toUpperCase()];
       if (!tpl) return;
@@ -1657,7 +1722,7 @@ C.defs('studios', [
     } },
   { id: 'sdk.builder.add', args: { kind: 'str', side: 'str?' }, label: 'ADD WIDGET', icon: 'plus',
     tip: 'Add a typed SDK widget to the studio layout',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ kind: 'xy_pad', side: 'right' }),
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', needs: () => state.active ? null : ['sdk.builder', {}], gen: () => ({ kind: 'xy_pad', side: 'right' }),
     run: (c, a) => {
       const pal = paletteOf(String(a.kind || 'note_editor'));
       const side = /** @type {'left'|'right'|'top'|'bottom'|'tab'|'replace'} */ (
@@ -1686,7 +1751,7 @@ C.defs('studios', [
       Host.say('GENERATED SPL STUDIO SCRIPT · PRESS RUN TO LAUNCH');
     } },
   { id: 'sdk.builder.save', args: {}, label: 'SAVE & RUN', icon: 'play', tip: 'Save as SPL Studio on your shelf and launch it live',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', needs: () => state.active ? null : ['sdk.builder', {}], gen: () => ({}),
     run: async () => {
       const src = state.mode === 'code' && state.codeSrc ? state.codeSrc : toSPL();
       closeBuilder();
@@ -1697,4 +1762,13 @@ C.defs('studios', [
       return null;
     } },
 ]);
+C.hints('studios', () => {
+  if (!state.active) return [];
+  const out = [
+    { command: 'sdk.builder.add', args: { kind: 'xy_pad', side: 'right' }, why: 'Add an interactive musical control or visual stage' },
+    { command: 'sdk.builder.mode', args: { mode: state.mode === 'code' ? 'live' : 'code' }, why: state.mode === 'code' ? 'Test the tiny app live' : 'Inspect and edit the generated SPL code' },
+    { command: 'sdk.builder.save', args: {}, why: 'Save and launch the studio app' },
+  ];
+  return out;
+});
 })();

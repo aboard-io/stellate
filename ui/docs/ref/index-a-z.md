@@ -473,6 +473,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Freezing a track](../tracks.md#freezing-a-track), Tracks
 - [Freqlab](../freqlab.md)
 - [FREQLAB](ref-inserts.md#freqlab), Insert effects
+- [Full post-length compositions](../one-line.md#full-post-length-compositions), A song in one line
 - [Functions](../spl-functions.md)
 - [Functions](../spl-mangles.md#functions), The mangle block
 - [Functions](../spl.md#functions), SPL, a tour

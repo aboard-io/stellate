@@ -1,3 +1,3 @@
 # @title Gamelan
-# @about The gong once in four bars, the kenong on two and four, and one tune at two speeds.
-song.line name="Gamelan" text="Cpel 100 AA;saron:1312|4310|5453|4120;kenong:_|...4;vibes:t*4%5xA %4_;gamelan:k(1,64)"
+# @about Interlocking saron, kenong, flute, gong, and vibraphone across AAaB form with shifting echo.
+song.line name="Gamelan" text="Cpel 100 AAaB; saron:1312|4310|5453|4120 / 5431|2104|3120|4531 %4+-1; kenong:_|...4 / .|..4.; vibes:t*4%5xA %4_ echo0..50..15 / t*3%5x(5,16); flute:.|4310|5_4_ / 5431 %4[5_42] room15..55; gamelan:k(1,64) h(5,16) / k(1,32) s08 %4hF; gong:0...|.... / 0_.."

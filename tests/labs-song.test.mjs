@@ -136,7 +136,7 @@ for (const type of Object.keys(M.LABS)) {
   const at={t:0,slot:0}, get=()=>M.song.tracks[0].inserts[0];
   assert.notEqual(C.exec('insert.add',{...at,type}),false);
   const x=get(), sheet=defs.sheetOf(x,M.song);
-  const output=sheet.params.findIndex(q=>q.id==='OUTPUT');
+  const output=sheet.params.findIndex((/** @type {{id:string}} */ q)=>q.id==='OUTPUT');
   const trim=window.S88FxShapes.reduction(sheet,x.p,1.6);
   assert.ok(output>=0 && trim,type);
   assert.ok(Math.abs(x.p[output]-trim.values[output]-10)<1e-6);
@@ -212,9 +212,19 @@ for (const type of Object.keys(M.LABS)) {
   B.board=args=>{ctx=args.ctx;return board=make(args);};
   const face=defs.face(host,{inline:true});
   B.board=make;
+  const mixStrip=face.querySelector('.lab-main-mix');
+  assert.ok(mixStrip, type+' has a Main Mix');
+  const mixSlider=mixStrip.querySelector('[role=slider]');
+  const oldMix=get().mix;
+  const wet=oldMix===37?62:37;
+  mixSlider.put(wet,'testMix');
+  assert.equal(get().mix,wet);
+  assert.equal(mixStrip.querySelector('.lab-mix-io').textContent,'Wet '+wet+'% · Dry '+(100-wet)+'%');
+  D.undo();
+  assert.equal(get().mix,oldMix);
   const buttons=()=>board.querySelectorAll('button');
-  const pick=label=>buttons().find(e=>e.getAttribute('aria-label')===label);
-  const controls=()=>board.querySelectorAll('*').map(e=>e.dataset.labSetting);
+  const pick=(/** @type {string} */ label)=>buttons().find((/** @type {Node} */ e)=>e.getAttribute('aria-label')===label);
+  const controls=()=>board.querySelectorAll('*').map((/** @type {Node} */ e)=>e.dataset.labSetting);
   const check=(root=face)=>{
     const addresses=controls().filter(k=>k!=null);
     assert.equal(new Set(addresses).size,addresses.length,type+' duplicate control');

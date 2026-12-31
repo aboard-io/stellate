@@ -546,12 +546,31 @@ C.defs('design', [
     get: (c, a) => { const g = draft(); return g ? [2, 4, 8].indexOf(g.cycles[a.c | 0].length) : 1; }, opts: () => [2, 4, 8].map(n => ({ label: n + ' BARS', tip: n + ' chords' })),
     gen: (c, r) => has() ? { c: rnd(r, 3), value: rnd(r, 3) } : null,
     run: (c, a) => edit(g => { const n = [2, 4, 8][clamp(a.value | 0, 0, 2)], cy = g.cycles[a.c | 0]; g.cycles[a.c | 0] = Array.from({ length: n }, (_, i) => cy[i % cy.length]); }) },
-  { id: 'design.genre.pick', args: { f: 'str', value: 'int' }, label: (c, a) => (choiceOf(String(a.f)) || { label: 'A SETTING' }).label, noIcon: 'a choice', when: (c, a) => has() && !!choiceOf(String(a.f)),
-    tip: (c, a) => (choiceOf(String(a.f)) || { tip: 'A setting' }).tip,
-    get: (c, a) => { const q = choiceOf(String(a.f)), g = /** @type {Record<string, any> | null} */ (draft()); if (!q || !g) return 0; const v = q.f === 'key' ? KEYS[g.key | 0] : String(g[q.f]); return Math.max(0, q.list.indexOf(v)); },
-    opts: (c, a) => { const q = choiceOf(String(a.f)); return q ? q.list.map((v, i) => ({ label: q.names ? q.names[i] : v, tip: q.tip })) : []; },
-    gen: (c, r) => { const q = CHOICES[rnd(r, CHOICES.length)]; return has() ? { f: q.f, value: rnd(r, q.list.length) } : null; },
-    run: (c, a) => edit(g => { const q = /** @type {NonNullable<ReturnType<typeof choiceOf>>} */ (choiceOf(String(a.f))), v = q.list[clamp(a.value | 0, 0, q.list.length - 1)], G = /** @type {Record<string, any>} */ (g);
+  { id: 'design.genre.pick', args: { f: 'str', value: 'int|str' }, label: (_c, a) => (choiceOf(String(a.f)) || { label: 'A SETTING' }).label, noIcon: 'a choice', when: (_c, a) => {
+      if (!has()) return false;
+      const q = choiceOf(String(a.f));
+      if (!q) return false;
+      if (a.value == null || typeof a.value === 'number') return true;
+      const v = String(a.value).trim().toUpperCase();
+      return q.list.some((x, i) => x.toUpperCase() === v || (q.names && q.names[i] && q.names[i].toUpperCase() === v));
+    },
+    whyNot: (_c, a) => {
+      if (!has()) return 'Open a genre first';
+      const q = choiceOf(String(a.f));
+      return q ? `Choose one of: ${q.list.join(', ')}` : 'Name a setting such as mode, meter, key, or plan';
+    },
+    tip: (_c, a) => (choiceOf(String(a.f)) || { tip: 'A setting' }).tip,
+    get: (_c, a) => { const q = choiceOf(String(a.f)), g = /** @type {Record<string, any> | null} */ (draft()); if (!q || !g) return 0; const v = q.f === 'key' ? KEYS[g.key | 0] : String(g[q.f]); return Math.max(0, q.list.indexOf(v || '')); },
+    opts: (_c, a) => { const q = choiceOf(String(a.f)); return q ? q.list.map((v, i) => ({ label: (q.names && q.names[i]) || v, tip: q.tip })) : []; },
+    gen: (_c, r) => { const q = CHOICES[rnd(r, CHOICES.length)]; return has() && q ? { f: q.f, value: rnd(r, q.list.length) } : null; },
+    run: (_c, a) => edit(g => {
+      const q = /** @type {NonNullable<ReturnType<typeof choiceOf>>} */ (choiceOf(String(a.f)));
+      let idx = typeof a.value === 'number' ? a.value | 0 : -1;
+      if (typeof a.value === 'string') {
+        const wanted = a.value.trim().toUpperCase();
+        idx = q.list.findIndex((x, i) => x.toUpperCase() === wanted || (q.names && q.names[i] && q.names[i].toUpperCase() === wanted));
+      }
+      const v = q.list[clamp(idx, 0, q.list.length - 1)] || '', G = /** @type {Record<string, any>} */ (g);
       const old = stepsOf(g);
       if (q.f === 'key') g.key = KEYS.indexOf(v); else if (q.f === 'secbars') g.secbars = +v; else { if (G[q.f] !== v) { if (q.f === 'plan') delete g.form; if (q.f === 'mode') delete g.scale; } G[q.f] = v; }
       if (q.f === 'meter') { const n = stepsOf(g), refit = (/** @type {string} */ t) => Array.from({ length: barsOf(t, old) }, (_, i) => fit(t.slice(i * old, (i + 1) * old), n)).join('');
@@ -1254,4 +1273,15 @@ C.defs('design', [
   { id: 'design.genre.redo', args: {}, label: 'REDO', icon: 'redo', when: () => has() && (D().gredo || []).length > 0, whyNot: () => 'Nothing to redo', tip: 'The change undone, again',
     gen: () => ({}), run: () => { const r = D().gredo || [], x = r.pop(); if (!x) return; (D().gundo = D().gundo || []).push({ key: '', g: JSON.stringify(draft()) }); D().g = JSON.parse(x.g); D().gdirty = 1; } },
 ]);
+C.hints('design', () => {
+  const g = draft();
+  if (!g) return [];
+  /** @type {{ command: string, args: object, ask?: string[], why: string }[]} */
+  const out = [
+    { command: 'design.genre.prog.add', args: { value: 'I VI IV V' }, why: 'Add a chord progression to the custom genre' },
+    { command: 'design.genre.save', args: {}, ask: ['value'], why: 'Save the customized genre under Yours' },
+  ];
+  if (C.get('band.newSong')) out.push({ command: 'design.genre.make', args: {}, why: 'Generate a full song from this custom genre' });
+  return out;
+});
 })();

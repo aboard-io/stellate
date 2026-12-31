@@ -569,10 +569,10 @@ C.defs('notation', [
   // 2. Insert note / chord / rest
   {
     id: 'notation.note.put',
-    args: { heard: 'bool?', t: 'int?', bar: 'int?', step: 'num?', s: 'num?', n: 'int?', notes: 'list?', l: 'num?', v: 'int?', vc: 'int?', sp: 'int?', tup: 'list?', fi: 'int?', rest: 'bool?', staff: 'int?' },
+    args: { heard: 'bool?', t: 'int?', bar: 'int?', step: 'num?', s: 'num?', n: 'int?', notes: 'list?', l: 'num?', v: 'int?', vc: 'int?', sp: 'int?', tup: 'list?', fi: 'int?', rest: 'bool?', staff: 'int?', tie: 'str?', slur: 'str?', art: 'str?', orn: 'str?', dy: 'str?', wedge: 'str?', w: 'str?' },
     label: 'PUT NOTE IN SCORE',
     icon: 'pencil',
-    tip: 'Insert a note, chord, or rest at a bar and step in the score. Use heard for sounding keys',
+    tip: 'Insert a note, chord, or rest (with optional tie, slur, articulation, dynamic, or lyric) at a bar and step in the score. Use heard for sounding keys',
     writes: WRITES_NOTES,
     when: (c, a) => {
       const t = a.t ?? c.t, tr = c.s.tracks[t];
@@ -583,6 +583,10 @@ C.defs('notation', [
       return true;
     },
     whyNot: () => 'Choose a non-audio track and valid pitch/bar position',
+    next: (c, a) => [
+      { command: 'notation.vary', args: { t: a.t ?? c.t, kind: 'sequence', fromBar: a.bar ?? 0, toBar: a.bar ?? 0, mode: 'after' }, why: 'Repeat and vary the phrase into the next bars' },
+      { command: 'notation.attr.set', args: { t: a.t ?? c.t }, why: 'Adjust clef, key signature, or tempo' },
+    ],
     gen: (c, r) => ({ t: c.drum ? 1 : c.t, bar: 0, step: rnd(r, 4) * 4, n: 60 + rnd(r, 12), l: 4 }),
     run: (c, a) => {
       const t = a.t ?? c.t, bar0 = Math.max(0, a.bar ?? 0);
@@ -621,7 +625,14 @@ C.defs('notation', [
           const key=loc.p+'/'+r2(loc.localStep);
           if (seen.has(key)) continue;
           seen.add(key);
-          const nt=buildNote(loc.localStep,item.n,{...a,...item});
+          const merged = { ...a, ...item };
+          if (merged.dy != null && ScoreMarks?.LEVEL?.[merged.dy]) merged.v = clamp(ScoreMarks.LEVEL[merged.dy], 1, 127);
+          if (merged.tie === 'start' || merged.tie === 'extend') merged.l = clamp(r2((merged.l ?? 4) + 4 * f), 0.01, 256);
+          if (merged.slur != null && merged.slur !== 'none') merged.j = ((merged.j || 0) & ~3) | 1;
+          if (merged.art === 'staccato' || merged.art === 'staccatissimo') merged.j = ((merged.j || 0) & ~3) | 3;
+          else if (merged.art === 'pizz') merged.j = (merged.j || 0) | 4;
+          else if (merged.art === 'accent' || merged.art === 'strong-accent' || merged.art === 'marcato') merged.a = 1;
+          const nt=buildNote(loc.localStep,item.n,merged);
           const anchor=point+(nt.s-loc.localStep)/f;
           if (a.heard) {
             const key=storePitch(d.s,t,anchor,nt,nt.n);
@@ -631,6 +642,18 @@ C.defs('notation', [
           d.add(E.addNotes(d.s,t,loc.p,[nt]));
           if (point===points[0]) createdKeys.push({
             t,p:loc.p,s:nt.s,o:nt.o||0,n:nt.n,vc:nt.vc||1,bar:w,step:anchor
+          });
+        }
+      }
+      if (a.art != null || a.orn != null || a.dy != null || a.wedge != null || a.slur != null) {
+        for (const ck of createdKeys) {
+          setScoreMeta(d, sc => {
+            if (a.art != null) upsertMark(sc, { kind: 'art', t: ck.t, bar: ck.bar, step: ck.s, n: ck.n, value: a.art }, a.art === 'none');
+            if (a.orn != null) upsertMark(sc, { kind: 'orn', t: ck.t, bar: ck.bar, step: ck.s, n: ck.n, value: a.orn }, a.orn === 'none');
+            if (a.dy != null) upsertMark(sc, { kind: 'dy', t: ck.t, bar: ck.bar, step: ck.s, value: a.dy }, a.dy === 'none');
+            if (a.wedge != null) upsertMark(sc, { kind: 'wedge', t: ck.t, bar: ck.bar, step: ck.s, value: a.wedge }, a.wedge === 'none');
+            if (a.slur != null) upsertMark(sc, { kind: 'slur', t: ck.t, bar: ck.bar, step: ck.s, n: ck.n, value: a.slur }, a.slur === 'none');
+            return sc;
           });
         }
       }
@@ -690,6 +713,7 @@ C.defs('notation', [
       return useRoll.length > 0 && useRoll.every((/** @type {number} */ idx) => idx >= 0 && idx < pat.notes.length);
     },
     whyNot: () => 'Select or specify at least one valid note to edit',
+    needs: c => c.pat.notes.length ? null : ['notation.note.put', { t: c.t, bar: 0, step: 0, n: 60, l: 4 }],
     gen: (c, r) => c.pat.notes.length ? { t: c.t, p: c.p, i: rnd(r, c.pat.notes.length), dn: r() < 0.5 ? 1 : -1 } : null,
     run: (c, a) => {
       const t = a.t ?? (selection.notes[0]?.t ?? c.t);
@@ -1334,6 +1358,14 @@ const api = {
   timeline,
 };
 const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
+C.hints('notation', c => {
+  const n = c.pat?.notes?.length || 0;
+  if (!n) return [{ command: 'notation.note.put', args: { t: c.t, bar: 0, step: 0, n: 60, l: 4 }, why: 'Place a first note on the staff' }];
+  return [
+    { command: 'notation.vary', args: { t: c.t, kind: 'sequence', fromBar: 0, toBar: 0, mode: 'after' }, why: 'Develop the written phrase across the next bars' },
+    { command: 'notation.repeat.set', args: { fromBar: 0, toBar: 1, times: 2 }, why: 'Set a repeat sign over the phrase' },
+  ];
+});
 root.S88Notation = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

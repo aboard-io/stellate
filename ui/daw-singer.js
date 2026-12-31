@@ -56,31 +56,39 @@ const VOCAL_CHARS = [
 ];
 const ENGINE_KEYS = ['vocal-chip', 'vocal-tube', 'vocal-grains', 'vocal-cube', 'vocal-neural', 'vocal-sung', 'vocal-singer'];
 const word = (/** @type {string} */ name) => msg(VOCAL_WORDS[name.toLowerCase().replaceAll(' ', '-')] || 'vocal-voice');
-const settings = (tr, /** @type {number} */ k) => {
-  const p = tr.patch, o = M.layers(p)[k], singer = M.singerOf(p) === o, group = o.choir > 1;
-  const C = W.S88C, rows = [];
-  const add = (/** @type {string} */ section, /** @type {string} */ label, /** @type {string} */ id, /** @type {CommandArgs} */ args, extra = {}) => {
+/** @typedef {{ section: string, label: string, id: string, args: { k?: number, where?: string, key?: string, src?: number, which?: number, dst?: string, clear?: boolean, lfo?: Record<string, never> }, song?: string | undefined, value: number, min: number, max: number, def?: number, step?: number, opts?: [number, string][], help?: string, choices?: [number, string][], field?: string, format?: (v: number) => string, curve?: { from: (f: number) => number, to: (f: number) => number } }} VocalRow */
+/** @param {Track} tr @param {number} k */
+const settings = (tr, k) => {
+  const p = tr.patch, o = M.layers(p)[k], singer = M.singerOf(p) === o, group = (o?.choir || 0) > 1;
+  const C = W.S88C;
+  /** @type {VocalRow[]} */
+  const rows = [];
+  /** @param {string} section @param {string} label @param {string} id @param {VocalRow['args']} args @param {Partial<VocalRow>} [extra] */
+  const add = (section, label, id, args, extra = {}) => {
     const d = C.describe(id, args), range = C.range(id, args);
     const path = C.get(id)?.value?.path?.(C.ctx(), args);
     const song = path?.join('.');
-    const row = { section, label, id, args, song, value: d.value, ...range, ...extra };
-    const hk = VOCAL_HELP[(args.key || id.split('.')[1]).toLowerCase()];
-    row.help = hk ? msg(hk) : '';
+    const hk = VOCAL_HELP[(args.key || id.split('.')[1] || '').toLowerCase()];
+    /** @type {VocalRow} */
+    const row = { section, label, id, args, song, value: d.value, ...range, help: hk ? msg(hk) : '', ...extra };
     if (!row.choices) row.value = clamp(row.value, Number(row.min), Number(row.max));
     rows.push(row);
   };
-  const rest = singer ? M.singerRest(o.singer) : null;
+  const rest = singer && o ? M.singerRest(o.singer) : null;
+  /** @type {Record<string, number>} */
   const defaults = rest ? { cons: rest.cons, breath: rest.breath, ring: rest.singRing,
     vib: 0, vibDelay: rest.vibDelay } : {};
-  const voice = (/** @type {string} */ section, /** @type {string} */ label, /** @type {string} */ key, /** @type {object} */ extra = {}) => add(section, label, 'voice.' + key, { k }, {
+  /** @param {string} section @param {string} label @param {string} key @param {Partial<VocalRow>} [extra] */
+  const voice = (section, label, key, extra) => add(section, label, 'voice.' + key, { k }, {
     ...(key in defaults ? { def: defaults[key] } : {}),
     ...(singer && key === 'cons' ? { max: 100 } : {}), ...extra
   });
-  const options = (/** @type {string[]} */ ids) => ids.map((id, i) => [i, msg(id)]);
+  /** @param {string[]} ids @returns {[number, string][]} */
+  const options = ids => ids.map((id, i) => [i, msg(id)]);
   const who = msg('vocal-singer'), how = msg('vocal-delivery'), tone = msg('vocal-tone'), level = msg('vocal-level');
   voice(who, msg('vocal-sound'), 'engine', { choices: options(ENGINE_KEYS) });
   if (singer) voice(who, msg('vocal-voice'), 'singer', { choices: M.SINGERS.map((s, i) => [i, word(s.name)]) });
-  else voice(who, msg('vocal-voice'), 'type', { choices: M.VOICE_TYPES.flatMap((_, i) => i < 5 || i === o.voiceType
+  else voice(who, msg('vocal-voice'), 'type', { choices: M.VOICE_TYPES.flatMap((_, i) => i < 5 || i === o?.voiceType
     ? [[i, msg(VOCAL_CHARS[i] || 'vocal-character-0')]] : []) });
   if (tr.manyVoices?.how !== 'DOUBLE') voice(who, msg('vocal-singers'), 'singers', { max: singer ? 8 : 4 });
   if (group) {
@@ -288,6 +296,7 @@ const choiceIcon = (q, value) => {
 };
 
 const openStrips = new Set();
+/** @type {Record<string, string>} */
 const ICON_MAP = {
   a: 'attack', d: 'decay', s: 'hold', r: 'release', res: 'edge', cut: 'sweep',
   pan: 'sides', vel: 'touch', level: 'level', ring: 'breath', breath: 'breath', stage: 'wide',
@@ -321,25 +330,32 @@ const panel = (g, /** @type {number} */ t, besidePrimary = false) => {
     if (g.U) { g.U.shut = false; g.U.bus = ''; g.U.tab = 'mix'; g.U.stage = true; g.U.stageMode = 'cube'; }
     paint();
   };
-  const button = (/** @type {string} */ id, /** @type {unknown} */ text, /** @type {string} */ help, /** @type {()=>void} */ go, /** @type {object} */ extra = {}) => {
+  /** @param {string} id @param {string | Node | (string | Node)[]} text @param {string} help @param {(ev: MouseEvent) => void} go @param {Record<string, string>} [extra] */
+  const button = (id, text, help, go, extra) => {
     const b = h('button', { type: 'button', 'data-k': id, class: 'pl-b', title: help, onclick: go, ...extra }, text);
     attachHint(b, help);
     return b;
   };
+  /** @param {VocalRow} q */
   const rowId = q => 'vocal.' + q.id + '.' + (q.args.where || '') + (q.args.key ?? q.args.src ?? k);
-  const by = (/** @type {string} */ id, key = '', where = '') => rows.find(q => q.id === id && (!key || q.args.key === key) && (!where || q.args.where === where));
-  const bySection = (/** @type {string} */ sec) => rows.filter(q => q.section === sec);
+  /** @param {string} id @param {string} [key] @param {string} [where] */
+  const by = (id, key, where) => rows.find(q => q.id === id && (!key || q.args.key === key) && (!where || q.args.where === where));
+  /** @param {string} sec */
+  const bySection = sec => rows.filter(q => q.section === sec);
 
+  /** @param {VocalRow | undefined} q */
   const barOf = q => {
-    if (!q) return null;
-    const id = rowId(q), ctlKey = q.args.key || q.id.split('.')[1];
-    const set = (/** @type {number} */ v, /** @type {boolean} */ drag) => { act(q.id, argsFor(q, v), drag); hear(); };
+    if (!q || !W.S88Controls?.control) return null;
+    const id = rowId(q), ctlKey = q.args.key || q.id.split('.')[1] || '';
+    /** @param {number} v @param {boolean} [drag] */
+    const set = (v, drag) => { act(q.id, argsFor(q, v), drag); hear(); };
     const el = W.S88Controls.control({ ...q, label: q.label, id, k: ctlKey,
       icon: ICON_MAP[ctlKey] || (q.id === 'mod.wire' ? 'wave' : 'person'),
       up: false, mid: q.min < 0, about: q.help, set, done: paint });
     attachHint(el, q.help);
     return el;
   };
+  /** @param {VocalRow | undefined} q */
   const pickOf = q => {
     if (!q || !q.choices) return null;
     const id = rowId(q), set = (/** @type {number} */ v) => { act(q.id, argsFor(q, v)); hear(); paint(); };
@@ -347,14 +363,15 @@ const panel = (g, /** @type {number} */ t, besidePrimary = false) => {
       h('b', null, q.label),
       q.choices.map(([value, text]) => {
         const pic = choiceIcon(q, value);
-        return button(id + '.' + value, pic ? [pic, h('span', null, text)] : text, q.help, () => {
+        return button(id + '.' + value, pic ? [pic, h('span', null, text)] : text, q.help || '', () => {
           if (value !== q.value) set(value);
         }, { 'aria-pressed': String(value === q.value) });
       }));
     attachHint(group, q.help);
     return group;
   };
-  const pairGrid = (/** @type {unknown[]} */ items) => {
+  /** @param {(HTMLElement | null)[]} items */
+  const pairGrid = items => {
     const list = items.filter(Boolean);
     return list.length ? h('div', { class: 'vl-pair' }, list) : null;
   };
@@ -412,6 +429,8 @@ const panel = (g, /** @type {number} */ t, besidePrimary = false) => {
       onAimPoint: (x, y) => { act('voice.aimPoint', { x, y }); hear(); paint(); },
       onPathToggle: () => { act('voice.pathOn', {}); paint(); },
       onPathClear: () => { act('voice.pathClear', {}); paint(); },
+      speech: () => M.speechNow,
+      playing: () => !!W.S88App?.playing?.(),
       done: paint,
     }) : null;
 

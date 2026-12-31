@@ -252,6 +252,12 @@ interface S88TrueApi {
 interface S88ControlsApi {
   setWaveGroup?(fn: (name: string) => string): void;
 }
+interface S88SongsApi {
+  run(src: string): Promise<{ ok: boolean; song?: SongData; error?: string; line?: number; out?: unknown[] }>;
+  cell(...args: unknown[]): Promise<{ ok: boolean; song?: SongData; error?: string; line?: number; out?: unknown[]; cmds?: string[]; shot?: unknown }>;
+  picture(song: unknown, step: number, status?: unknown): Promise<{ w: number; h: number; data?: Uint8ClampedArray } | null>;
+  release?(): void;
+}
 interface Window {
   S88DawPicture: typeof import('../daw-picture.js');
   S88Tabletop?: S88TabletopApi;
@@ -264,6 +270,7 @@ interface Window {
     anchored(first:number,x0:number,x:number,before:number,after:number):number;
   };
   S88Performance: S88PerformanceApi;
+  S88Songs: S88SongsApi;
   S88Plain?: S88PlainApi;
   S88HwControls?: S88HwControlsApi;
   S88True?: S88TrueApi;

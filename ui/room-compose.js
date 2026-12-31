@@ -160,14 +160,17 @@ const ENERGY = window.S88L10n.table(() => ([
 }));
 
 // what is on the bench stays when the room is left: the idea, and how it was grown
-const kept = { tab: 'genre', idea: [{ s: 0, l: 2, d: 0 }, { s: 3, l: 1, d: 2 }, { s: 4, l: 4, d: 4 }, { s: 10, l: 2, d: 3 }, { s: 12, l: 4, d: 2 }], len: 16, how: ['same', 'vary', 'same', 'answer'], block: 1, oct: 1, seed: 1, family: '', words: '' };
+const kept = { tab: 'genre', edTab: 'beat', chordSec: 0, themeIdx: 0, addLane: 'T', idea: [{ s: 0, l: 2, d: 0 }, { s: 3, l: 1, d: 2 }, { s: 4, l: 4, d: 4 }, { s: 10, l: 2, d: 3 }, { s: 12, l: 4, d: 2 }], len: 16, how: ['same', 'vary', 'same', 'answer'], block: 1, oct: 1, seed: 1, family: '', words: '' };
 
 window.S88Rooms.made.compose = async (el, g, id) => {
   await window.S88Rooms.need('room-compose.css', 'genre-dials.js');
   await Promise.all([g.browse.ready(), M.band.ready, L.refreshUser('genres').catch(() => {})]);
-  const st = kept, Au = window.S88Audition.page, U = window.S88State.U, D = () => U.design || {}, draft = () => D().g || null, run = (c, a, o) => { const r = C.exec(c, a, o); return r; };
+  const st = kept, Au = window.S88Audition.page, U = window.S88State.U, D = () => U.design || {}, draft = () => D().g || null, run = (/** @type {string} */ c, /** @type {CommandArgs} */ a, /** @type {{ confirmed?: boolean; history?: boolean }} */ o) => { const r = C.exec(c, a, o); return r; };
   let on = '', busy = '', made = null, madeKey = '', timer = 0, gone = false, more = false, sure = ''; const T = () => { const t = clamp(g.U.t | 0, 0, S().tracks.length - 1), l = S().tracks; return l[t] && l[t].mode === 4 ? Math.max(0, l.findIndex(x => x.mode !== 4)) : t; }, K = () => clamp(g.U.k | 0, 0, S().sections.length - 1);
-  const say = t => g.say(t), nameOf = x => g.nice(String(x || '')).replace(/ mine$/i, ', mine');
+  const gPaint = () => { if (typeof g.paint === 'function') g.paint(); };
+  const gNice = (/** @type {unknown} */ v) => typeof g.nice === 'function' ? String(g.nice(v)) : String(v ?? '');
+  const drumName = (/** @type {string} */ k) => Object.entries(DRUM).find(([x]) => x === k)?.[1] || k;
+  const say = (/** @type {string} */ t) => typeof g.say === 'function' && g.say(t), nameOf = (/** @type {unknown} */ x) => gNice(x).replace(/ mine$/i, ', mine');
 
   // ---- the genres there are
   const own = () => (L.user.genres || []).map(x => x.name), families = () => { const f = g.browse.shelves.find(x => x.id === 'genres').families.map(x => [x.name, x.items.filter(e => e.src && e.src.raw).map(e => e.src.raw)]).filter(x => x[1].length && x[0] !== 'Yours'); return own().length ? [['Yours', own().map(n => M.band.genre(n) || { name: n })], ...f] : f; };
@@ -175,7 +178,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   const base = () => { const d = draft(); return d ? (own().includes(d.name) ? d.name : d.as || d.parent || d.name) : ''; }, changed = () => !!D().gdirty;
   /** the song the genre writes now, made once for each setting of it */
   const write = async () => { const d = draft(); if (!d) return null; const key = JSON.stringify([d, st.seed, A.band.bandMembers(), A.band.bandLength()]); if (key === madeKey && made) return made; madeKey = key; const name = changed() ? d.name : base();
-    if (changed()) { const o = (L.user.genres || []).map(x => { try { return typeof x.json === 'string' ? JSON.parse(x.json) : x.json; } catch (e) { return null; } }).filter(x => x && x.name !== d.name); M.band.setOwnGenres(o.concat([clone(d)])); if (A.genreParts) A.genreParts.GS.G0 = null; } // (the band reads the draft as one of yours)
+    if (changed() || !M.band.genre(name)) { const o = (L.user.genres || []).map(x => { try { return typeof x.json === 'string' ? JSON.parse(x.json) : x.json; } catch (e) { return null; } }).filter(x => x && x.name !== d.name); M.band.setOwnGenres(o.concat([clone(d)])); if (A.genreParts) A.genreParts.GS.G0 = null; } // (the band reads the draft as one of yours)
     const p = A.bandMake(name, st.seed).then(x => { x = clone(x); if (x.band && !own().includes(x.band.genre)) x.band.genre = base(); return x; }); made = p; p.catch(() => { if (made === p) { made = null; madeKey = ''; } }); return p; };
   let shape = null; const soon = () => { clearTimeout(timer); timer = setTimeout(async () => { try { const x = await write(); if (gone) return; shape = x; const e = el.querySelector('.w-shape'); if (e) e.replaceWith(shapeEl()); if (on && !on.startsWith('world/')) hear(on, true); } catch (e) { shape = null; } }, 350); };
 
@@ -211,7 +214,8 @@ window.S88Rooms.made.compose = async (el, g, id) => {
       else { const r = rewrite(S(), x, what === 'part' ? { k: K() } : { t: T() }); if (!r.touched.length) say(msg('compose-this-genre-has-nothing-to-put')); else if (g.edit(O.diff(S(), r.song), what === 'part' ? 'PART FROM ' + base() : 'SOUND FROM ' + base())) say(msg('compose-rewritten', { name: (what === 'part' ? g.secName(K()) : g.nice(S().tracks[T()].name)) })); } } catch (e) { say(msg('compose-that-could-not-be-written')); } finally { busy = ''; if (!gone) g.paint(); } };
 
   // ---- parts of the page
-  const select = (label, k, items, at, set) => { const e = h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': k, onchange: () => set(e.value) }, items.map(([v, t]) => h('option', { value: v, selected: String(v) === String(at) }, t))); return e; };
+  /** @param {string} label @param {string} k @param {[string | number, string][]} items @param {string | number} at @param {(v: string) => void} set */
+  const select = (label, k, items, at, set) => { const e = h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': k, onchange: () => { if (e instanceof HTMLSelectElement) set(e.value); } }, items.map(([v, t]) => h('option', { value: v, selected: String(v) === String(at) }, t))); return e; };
   const partPick = () => { const n = {}; return select(msg('compose-part'), 'w-part', S().sections.map((_, k) => { const t = g.secName(k); n[t] = (n[t] || 0) + 1; return [k, t + (n[t] > 1 ? ' ' + n[t] : '')]; }), K(), v => { g.U.k = +v; if (on && !on.startsWith('world/')) hear(on, true); g.paint(); }); }, soundPick = drums => select(msg('compose-sound'), 'w-sound', S().tracks.map((t, i) => (t.mode === 4 || (!drums && t.mode === 3) ? null : [i, g.nice(t.name)])).filter(Boolean), T(), v => { g.U.t = +v; if (on && !on.startsWith('world/')) hear(on, true); g.paint(); });
   const hearBut = (/** @type {string} */ what, /** @type {string} */ label) => h('button', { type: 'button', class: 'pl-b w-hear', 'data-k': 'hear-' + what, 'aria-pressed': String(on === what), 'aria-label': on === what ? msg('compose-stop-hearing', { name: label }) : msg('compose-hear-this', { name: label }), onclick: () => hear(what) }, h('span', { html: on === what ? STOP : PLAY }), on === what ? (busy === what ? msg('compose-writing') : msg('compose-stop')) : msg('compose-hear'));
   let opening = 0;
@@ -269,7 +273,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
       F.find(f => f[1].some(x => x.name === now)) || F[0];
     st.family = fam[0];
     const list = q ? F.flatMap(f => f[1]).filter(x =>
-      [x.name, x.place, x.tradition].join(' ').toLowerCase().includes(q)
+      [x.name, x.place, x.tradition, x.family, ...(Array.isArray(x.tags) ? x.tags : [])].join(' ').toLowerCase().includes(q)
     ).slice(0, 60) : fam[1];
     const find = h('input', {
       class: 'pl-in', type: 'search', placeholder: msg('compose-find-a-genre'),
@@ -287,24 +291,236 @@ window.S88Rooms.made.compose = async (el, g, id) => {
       type: 'button', class: 'pl-b' + (x.name === now ? ' on' : ' pl-q'),
       'data-k': 'g' + x.name, 'aria-pressed': String(x.name === now),
       onclick: () => selectGenre(x.name),
-    }, h('span', null, g.nice(x.name)), h('small', null, x.year ? Units.year(x.year) : ''));
-    return h('section', { class: 'rcard w-pick', 'aria-label': msg('compose-genres') }, find,
+    }, h('span', null, g.nice(x.name)), h('small', null, x.year ? Units.year(x.year) : (x.tradition ? g.nice(x.tradition) : '')));
+    return h('section', { class: 'rcard w-pick', 'aria-label': msg('compose-genres') },
+      selectGenre === pick && h('div', { class: 'w-pick-new' },
+        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'g-blank', onclick: () => { hush(); run('design.genre.blank', {}, {}); st.seed = 1 + Math.floor(Math.random() * 900); sure = ''; soon(); gPaint(); } }, '+ Blank'),
+        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'g-from-song', disabled: !(S().tracks && S().tracks.length), onclick: () => { hush(); run('design.genre.fromSong', {}, {}); st.seed = 1 + Math.floor(Math.random() * 900); sure = ''; soon(); gPaint(); } }, 'From song')),
+      find,
       !q && select(msg('compose-family'), 'family',
-        F.map(f => [f[0], window.S88LibraryFamilies.title(f[0])]), fam[0],
+        F.map(f => [f[0], (window.S88LibraryFamilies?.title(f[0]) || gNice(f[0])) + ' (' + f[1].length + ')']), fam[0],
         v => { st.family = v; paint(); }),
       h('div', { class: 'w-list' }, list.length ? list.map(item)
         : h('p', { class: 'w-say' }, msg('compose-nothing-by-that-name'))));
   };
   const beatPic = d => { const rows = Object.keys(DRUM).filter(k => /[^.]/.test((d.drums || {})[k] || '')), n = Math.max(1, ...rows.map(k => d.drums[k].length)), W = 300, X = 62, w = (W - X) / n; if (!rows.length) return h('p', { class: 'w-say' }, msg('compose-no-drums')); return s('svg', { viewBox: `0 0 ${W} ${rows.length * 19}`, class: 'w-bars', role: 'img', 'aria-label': msg('compose-a-bar-of-its-drums') }, rows.flatMap((k, y) => [s('text', { x: 0, y: y * 19 + 13, 'font-size': 12 }, DRUM[k]), ...Array.from({ length: n }, (_, i) => { const c = d.drums[k][i] || '.', hit = c !== '.'; return s('rect', { x: X + i * w + 1, y: y * 19 + 2, width: w - 2, height: 15, rx: 3, class: 'w-' + (hit ? 'hit' : i % 4 ? 'off' : 'beat'), opacity: hit && c === c.toLowerCase() && c !== 'x' ? 0.5 : 1 }); })])); };
-  const shapeEl = () => { const secs = shape && shape.band && shape.band.form, total = secs ? secs.reduce((a, x) => a + x.bars, 0) : 1; return h('div', { class: 'w-shape', role: 'img', 'aria-label': secs ? msg('compose-its-parts-list', { parts: window.S88L10n.list(secs.map(x => msg('compose-bars', { name: g.nice(x.role), count: x.bars }))) }) : msg('compose-its-parts') }, secs ? secs.map(x => h('span', { style: { flex: x.bars, '--l': clamp(x.level || 40, 12, 100) + '%' }, title: msg('compose-bars', { name: g.nice(x.role), count: x.bars }) }, h('i'), x.bars / total > 0.06 && h('small', null, g.nice(x.role)))) : h('small', { class: 'w-say' }, msg('compose-writing'))); };
-  const dialKnob = d => window.S88Controls.control({ id: 'dial' + d.name, k: d.name, label: g.nice(d.label), min: 0, max: 100, def: d.rest, value: (draft().dials || {})[d.name] ?? d.rest, format: v => Math.round(v) + '', set: v => { run('design.genre.dial', { name: d.name, value: Math.round(v) }); soon(); }, done: () => g.paint() });
-  const knob = (idk, label, min, max, value, def, set, format) => window.S88Controls.control({ id: idk, k: idk, label, min, max, def, value, format, shape: 'slider', set: v => { set(Math.round(v)); soon(); }, done: () => g.paint() });
-  const factory = () => M.band.genre(base()) || {};
-  const pickOf = (f, label) => { const c = C.get('design.genre.pick'), opts = c.opts({ s: S() }, { f }), at = c.get({ s: S() }, { f }), word = { mode: v => cap((MODE[v] || v).split(',')[0]), chord: v => ({ PLAIN: msg('compose-chords-plain'), SEVENS: msg('compose-chords-sevenths'), NINE: msg('compose-chords-ninths'), DOM7: msg('compose-chords-bluesy'), JAZZ: msg('compose-chords-jazz') })[v] || v, plan: v => cap(FORMS[v] || v) }[f] || (v => g.nice(v)); return h('label', null, h('b', null, label), select(label, 'p' + f, opts.map((o, i) => [i, word(o.label)]), at, v => { run('design.genre.pick', { f, value: +v }); soon(); g.paint(); })); };
+  const shapeEl = () => { const secs = shape && shape.band && shape.band.form, total = secs ? secs.reduce((a, x) => a + x.bars, 0) : 1; return h('div', { class: 'w-shape', role: 'img', 'aria-label': secs ? msg('compose-its-parts-list', { parts: window.S88L10n.list(secs.map(x => msg('compose-bars', { name: gNice(x.role), count: x.bars }))) }) : msg('compose-its-parts') }, secs ? secs.map(x => h('span', { style: { flex: x.bars, '--l': clamp(x.level || 40, 12, 100) + '%' }, title: msg('compose-bars', { name: gNice(x.role), count: x.bars }) }, h('i'), x.bars / total > 0.06 && h('small', null, gNice(x.role)))) : h('small', { class: 'w-say' }, msg('compose-writing'))); };
+  const dialKnob = d => window.S88Controls?.control ? window.S88Controls.control({ id: 'dial' + d.name, k: d.name, label: gNice(d.label), min: 0, max: 100, def: d.rest, value: (draft()?.dials || {})[d.name] ?? d.rest, format: v => Math.round(Number(v)) + '', set: v => { run('design.genre.dial', { name: d.name, value: Math.round(Number(v)) }, {}); soon(); }, done: gPaint }) : h('span', null, '');
+  /** @param {string} idk @param {string} label @param {number} min @param {number} max @param {number} value @param {number} def @param {(v: number) => void} set @param {(v: number) => string} format */
+  const knob = (idk, label, min, max, value, def, set, format) => window.S88Controls?.control ? window.S88Controls.control({ id: idk, k: idk, label, min, max, def, value, format, shape: 'slider', set: v => { set(Math.round(Number(v))); soon(); }, done: gPaint }) : h('span', null, '');
+  /** @returns {BandGenre | null} */
+  const factory = () => M.band?.genre(base()) || null;
+  /** @param {string} f @param {string} label */
+  const pickOf = (f, label) => {
+    const c = C.get('design.genre.pick');
+    if (!c?.opts || !c?.get) return null;
+    const opts = c.opts(C.ctx(), { f }) || [], at = c.get(C.ctx(), { f });
+    const modeLabel = (/** @type {string} */ v) => cap((Object.entries(MODE).find(([k]) => k === v)?.[1] || v).split(',')[0] || v);
+    const chordMap = { PLAIN: msg('compose-chords-plain'), SEVENS: msg('compose-chords-sevenths'), NINE: msg('compose-chords-ninths'), DOM7: msg('compose-chords-bluesy'), JAZZ: msg('compose-chords-jazz') };
+    const chordLabel = (/** @type {string} */ v) => Object.entries(chordMap).find(([k]) => k === v)?.[1] || v;
+    const planLabel = (/** @type {string} */ v) => cap(Object.entries(FORMS).find(([k]) => k === v)?.[1] || v);
+    const word = (/** @type {string} */ v) => f === 'mode' ? modeLabel(v) : f === 'chord' ? chordLabel(v) : f === 'plan' ? planLabel(v) : gNice(v);
+    return h('label', null, h('b', null, label), select(label, 'p' + f, opts.map((o, i) => [i, word(String(o && typeof o === 'object' && 'label' in o ? o.label : o))]), typeof at === 'number' || typeof at === 'string' ? at : 0, v => { run('design.genre.pick', { f, value: +v }, {}); soon(); gPaint(); }));
+  };
+  /** @param {number} m @param {string} label */
+  const soundOf = (m, label) => {
+    const c = C.get('design.genre.sound');
+    if (!c?.opts || !c?.get) return null;
+    const opts = c.opts(C.ctx(), { m }) || [], at = c.get(C.ctx(), { m });
+    return opts.length ? h('label', null, h('b', null, label), select(label, 'snd' + m, opts.map((o, i) => [i, gNice(String(o && typeof o === 'object' && 'label' in o ? o.label : o || '').split(':').pop())]), typeof at === 'number' || typeof at === 'string' ? at : 0, v => { run('design.genre.sound', { m, value: +v }, {}); soon(); gPaint(); })) : null;
+  };
+
+  /** @param {BandGenre} d */
+  const drumEditorEl = d => {
+    const steps = M.band?.pulse(d.meter).steps || 16;
+    const active = Object.keys(DRUM).filter(k => /[^.]/.test((d.drums || {})[k] || ''));
+    const shown = active.length ? active : ['K', 'S', 'H'];
+    const unused = Object.keys(DRUM).filter(k => !shown.includes(k));
+    const gridRows = shown.map(lane => {
+      const pat = String((d.drums || {})[lane] || '').padEnd(steps, '.').slice(0, steps);
+      const lname = drumName(lane);
+      return h('div', { class: 'w-drum-row', style: { '--steps': steps } },
+        h('span', { class: 'w-drum-name' }, lname),
+        h('div', { class: 'w-drum-steps' },
+          Array.from({ length: steps }, (_, i) => {
+            const ch = pat[i] || '.';
+            const state = ch === 'X' ? 'accent' : ch === 'x' ? 'hit' : 'off';
+            return h('button', {
+              type: 'button',
+              class: 'pl-b w-dstep ' + state + (i % 4 === 0 ? ' beat' : ''),
+              'data-k': 'gdrum-' + lane + '-' + i,
+              'aria-pressed': String(state !== 'off'),
+              'aria-label': lname + ' ' + (i + 1) + (state === 'accent' ? ' accent' : state === 'hit' ? ' hit' : ''),
+              onclick: () => { run('design.genre.drum', { lane, step: i }, {}); soon(); gPaint(); },
+            }, ch === 'X' ? '!' : ch === 'x' ? '•' : '');
+          })));
+    });
+    return h('div', { class: 'w-ed-pane' },
+      h('p', { class: 'w-say' }, 'Click steps to toggle hit, accent (!), or rest.'),
+      h('div', { class: 'w-drum-grid' }, gridRows),
+      h('div', { class: 'w-ed-row' },
+        unused.length > 0 && h('div', { class: 'w-inline-ctl' },
+          select('Add drum lane', 'add-lane', unused.map(k => [k, '+ ' + drumName(k)]), st.addLane && unused.includes(st.addLane) ? st.addLane : (unused[0] || 'T'), v => {
+            st.addLane = v;
+            run('design.genre.drum', { lane: v, step: 0 }, {});
+            soon();
+            gPaint();
+          })),
+        pickOf('kit', 'Kit'),
+        soundOf(0, msg('compose-drums'))));
+  };
+
+  /** @param {BandGenre} d */
+  const chordsEditorEl = d => {
+    const secIdx = clamp(st.chordSec | 0, 0, 2);
+    const cycle = (d.cycles && d.cycles[secIdx]) || [0, 5, 3, 4];
+    const barLens = [2, 4, 8];
+    const lenIdx = Math.max(0, barLens.indexOf(cycle.length));
+    const degs = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+    return h('div', { class: 'w-ed-pane' },
+      h('div', { class: 'w-ed-row' },
+        choice('Chord section', [[0, 'Verse'], [1, 'Chorus'], [2, 'Bridge']], secIdx, (/** @type {number | string} */ v) => { st.chordSec = +v; paint(); }),
+        choice('Bars', barLens.map((n, i) => [i, n + ' bars']), lenIdx, (/** @type {number | string} */ v) => { run('design.genre.bars', { c: secIdx, value: +v }, {}); soon(); gPaint(); })),
+      h('div', { class: 'w-chord-bars' },
+        cycle.map((deg, bar) => h('div', { class: 'w-chord-bar' },
+          h('small', null, 'Bar ' + (bar + 1)),
+          select('Bar ' + (bar + 1) + ' chord', 'gchord-' + secIdx + '-' + bar, degs.map((lbl, di) => [di, lbl]), deg | 0, v => {
+            run('design.genre.cycle', { c: secIdx, bar, value: +v }, {});
+            soon();
+            gPaint();
+          })))),
+      h('div', { class: 'rg-lines fill w-fields' },
+        pickOf('key', 'Key'),
+        pickOf('mode', msg('compose-scale')),
+        pickOf('chord', msg('compose-chords')),
+        pickOf('follow', 'Follow chords')));
+  };
+
+  /** @param {BandGenre} d */
+  const themesEditorEl = d => {
+    const t = clamp(st.themeIdx | 0, 0, 2);
+    const steps = M.band?.pulse(d.meter).steps || 16;
+    const raw = String((d.themes && d.themes[t]) || '').padEnd(steps, '.');
+    const twoBars = raw.length > steps;
+    const rows = ['9', '7', '6', '5', '4', '3', '2', '1', 'a', '-'];
+    const rowLabel = (/** @type {string} */ r) => r === '-' ? 'Hold' : r === 'a' ? '-1' : r;
+    const shownSteps = Math.min(steps * (twoBars ? 2 : 1), 32);
+    const themeInput = h('input', {
+      class: 'pl-in',
+      'data-k': 'gtheme-text',
+      'aria-label': 'Theme pattern',
+      value: raw.slice(0, shownSteps),
+      onchange: (/** @type {Event} */ ev) => {
+        const inp = ev.currentTarget;
+        if (inp instanceof HTMLInputElement) {
+          run('design.genre.type', { t, value: inp.value }, {});
+          soon();
+          gPaint();
+        }
+      },
+    });
+    return h('div', { class: 'w-ed-pane' },
+      h('div', { class: 'w-ed-row' },
+        choice('Instrument theme', [[0, msg('compose-bass')], [1, msg('compose-chords')], [2, msg('compose-tune')]], t, (/** @type {number | string} */ v) => { st.themeIdx = +v; paint(); }),
+        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gtheme-len', onclick: () => { run('design.genre.length', { t }, {}); soon(); gPaint(); } }, twoBars ? '2 bars → 1 bar' : '1 bar → 2 bars')),
+      h('div', { class: 'w-theme-bar' },
+        h('span', { class: 'w-say' }, 'Pattern (1-9 scale, a-c below, - hold, . rest):'),
+        themeInput),
+      h('div', { class: 'w-scroll' },
+        h('div', { class: 'w-theme-grid', style: { '--steps': shownSteps } },
+          rows.flatMap(r => [
+            h('span', { class: 'w-rowname' + (r === '1' ? ' home' : '') }, rowLabel(r)),
+            ...Array.from({ length: shownSteps }, (_, i) => {
+              const onCell = raw[i] === r;
+              return h('button', {
+                type: 'button',
+                class: 'w-cell' + (i % 4 ? '' : ' beat') + (r === '1' ? ' home' : '') + (onCell ? ' on' : ''),
+                'data-k': 'gnote-' + t + '-' + r + '-' + i,
+                'aria-pressed': String(onCell),
+                'aria-label': 'Step ' + (i + 1) + ' ' + rowLabel(r),
+                onclick: () => { run('design.genre.note', { t, step: i, value: r }, {}); soon(); gPaint(); },
+              });
+            })]))),
+      h('div', { class: 'rg-lines fill w-fields' },
+        soundOf(t + 1, [msg('compose-bass'), msg('compose-chords'), msg('compose-tune')][t] || ''),
+        t === 1 && pickOf('keys', 'Keys style'),
+        t === 2 && pickOf('sent', 'Lead phrasing'),
+        t === 2 && pickOf('amp', 'Lead amp')));
+  };
+
+  /** @param {BandGenre} d */
+  const sectionsEditorEl = d => {
+    const secs = d.sections || [];
+    const roles = ['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'BUILD', 'DROP', 'BREAK', 'HEAD', 'SOLO', 'TAG', 'OUTRO'];
+    const barChoices = [0, 1, 2, 4, 8, 12, 16, 24, 32];
+    return h('div', { class: 'w-ed-pane' },
+      h('div', { class: 'rg-lines fill w-fields' },
+        pickOf('plan', msg('compose-shape')),
+        pickOf('secbars', 'Default section bars')),
+      h('div', { class: 'w-ed-row' },
+        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gsec-fill', onclick: () => { run('design.genre.sec.fill', {}, {}); soon(); gPaint(); } }, 'Customize sections from form'),
+        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gsec-add', onclick: () => { run('design.genre.sec.add', { role: 'VERSE' }, {}); soon(); gPaint(); } }, '+ Add section'),
+        secs.length > 0 && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gsec-clear', onclick: () => { run('design.genre.sec.clear', {}, {}); soon(); gPaint(); } }, 'Reset to default form')),
+      secs.length ? h('div', { class: 'w-sec-list' },
+        secs.map((sec, idx) => h('div', { class: 'w-sec-row' },
+          h('span', { class: 'w-say' }, '#' + (idx + 1)),
+          select('Section ' + (idx + 1) + ' role', 'gsec-role-' + idx, roles.map((r, ri) => [ri, gNice(r)]), Math.max(0, roles.indexOf(sec.role)), v => {
+            run('design.genre.sec.role', { i: idx, value: +v }, {}); soon(); gPaint();
+          }),
+          select('Section ' + (idx + 1) + ' bars', 'gsec-bars-' + idx, barChoices.map((b, bi) => [bi, b ? b + ' bars' : 'Auto']), Math.max(0, barChoices.indexOf(sec.bars)), v => {
+            run('design.genre.sec.bars', { i: idx, value: +v }, {}); soon(); gPaint();
+          }),
+          h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gsec-del-' + idx, 'aria-label': 'Remove section ' + (idx + 1), onclick: () => { run('design.genre.sec.remove', { i: idx }, {}); soon(); gPaint(); } }, '×'))))
+        : h('p', { class: 'w-say' }, 'Using the standard ' + gNice(d.plan || 'SONG') + ' arrangement. Click "Customize sections from form" to reorder or edit bars.'));
+  };
+
+  /** @param {BandGenre} d */
+  const feelEditorEl = d => {
+    const f = factory();
+    const pr = C.get('design.genre.practice');
+    const prOpts = pr?.opts ? pr.opts(C.ctx(), {}) || [] : [];
+    const prAt = pr?.get ? pr.get(C.ctx(), {}) : 0;
+    return h('div', { class: 'w-ed-pane' },
+      h('div', { class: 'rg-lines fill w-fields' },
+        knob('w-swing', 'Swing', 0, 90, d.swing || 0, f?.swing || 0, v => run('design.genre.num', { f: 'swing', value: v }, {}), v => Math.round(v) + '%'),
+        knob('w-glue', 'Mix glue', 0, 9, d.glue ?? 4, f?.glue ?? 4, v => run('design.genre.rule', { f: 'glue', value: v }, {}), v => Math.round(v) + ''),
+        pickOf('meter', 'Meter'),
+        prOpts.length ? h('label', null, h('b', null, 'Ensemble'), select('Ensemble', 'g-practice', prOpts.map((o, i) => [i, gNice(o && typeof o === 'object' && 'label' in o ? o.label : o)]), typeof prAt === 'number' || typeof prAt === 'string' ? prAt : 0, v => { run('design.genre.practice', { value: +v }, {}); soon(); gPaint(); })) : null),
+      h('div', { class: 'w-ed-row' },
+        [['hold', 'Hold chords 2 bars'], ['anchor', 'Anchor long notes'], ['walk', 'Walking bass solos']].map(([rk, rlbl]) => {
+          const onR = Boolean(rk === 'hold' ? d.hold : rk === 'anchor' ? d.anchor : d.walk);
+          return h('button', { type: 'button', class: 'pl-b' + (onR ? ' on' : ' pl-q'), 'data-k': 'grule-' + rk, 'aria-pressed': String(onR), onclick: () => { if (rk) { run('design.genre.rule', { f: rk, value: onR ? 0 : 1 }, {}); soon(); gPaint(); } } }, rlbl || '');
+        })));
+  };
+
   const middle = () => { const d = draft(); if (!d) return h('section', { class: 'rcard w-what' }, h('p', { class: 'rnone' }, msg('compose-choose-a-genre-to-begin'))); const f = factory(), mem = A.band.bandMembers(), names = (d.sounds || []).map(x => String(x).split(':').pop().split(',')[0]), dd = C.get('design.genre.density');
-    return h('section', { class: 'rcard w-what', 'aria-label': msg('compose-the-genre') }, h('div', { class: 'w-head' }, h('h3', null, nameOf(own().includes(d.name) ? d.name : base())), h('span', { class: 'w-say' }, [d.place, d.year && Units.year(d.year)].filter(Boolean).join(', '))),
+    const isOwn = own().includes(d.name);
+    const edTabs = [['beat', 'Drums'], ['chords', 'Chords & Key'], ['themes', 'Bass / Keys / Lead'], ['sections', 'Sections'], ['feel', 'Mix & Feel']];
+    const hasUndo = (D().gundo?.length || 0) > 0, hasRedo = (D().gredo?.length || 0) > 0;
+    const ddVal = Number(dd?.get ? dd.get(C.ctx(), {}) : 20);
+    return h('section', { class: 'rcard w-what', 'aria-label': msg('compose-the-genre') },
+      h('div', { class: 'w-guide' },
+        h('span', null, '1. Pick a genre or Blank'),
+        h('span', null, '2. Edit Drums, Chords, Themes & Feel'),
+        h('span', null, '3. Hear'),
+        h('span', null, '4. Keep under Yours & write into song')),
+      h('div', { class: 'w-head' },
+        h('h3', null, nameOf(isOwn ? d.name : base())),
+        h('span', { class: 'w-say' }, [d.place, d.year && Units.year(d.year)].filter(Boolean).join(', ')),
+        h('span', { class: 'sp' }),
+        hasUndo && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'g-undo', onclick: () => { run('design.genre.undo', {}, {}); soon(); gPaint(); } }, 'Undo'),
+        hasRedo && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'g-redo', onclick: () => { run('design.genre.redo', {}, {}); soon(); gPaint(); } }, 'Redo')),
       h('div', { class: 'w-about' }, h('dl', null, says(d).map(([a, b]) => [h('dt', null, a), h('dd', null, b)])), h('div', { class: 'w-pic' }, beatPic(d))),
-      h('div', { class: 'rg-lines fill w-dials' }, knob('w-bpm', msg('compose-speed'), 40, 220, d.bpm, f.bpm || d.bpm, v => run('design.genre.num', { f: 'bpm', value: v }), v => Units.bpm(v)), knob('w-density', msg('compose-drum-hits'), 0, 64, dd.get({ s: S() }, {}), 20, v => run('design.genre.density', { value: v }), v => msg('compose-hits-a-bar', { count: Math.round(v) }))),
+      h('div', { class: 'rg-lines fill w-dials' }, knob('w-bpm', msg('compose-speed'), 40, 220, d.bpm, f?.bpm || d.bpm, v => run('design.genre.num', { f: 'bpm', value: v }, {}), v => Units.bpm(v)), knob('w-density', msg('compose-drum-hits'), 0, 64, ddVal, 20, v => run('design.genre.density', { value: v }, {}), v => msg('compose-hits-a-bar', { count: Math.round(v) }))),
+      h('div', { class: 'w-ed' },
+        h('div', { class: 'w-ed-head' },
+          h('h4', null, 'Author & edit genre'),
+          choice('Edit section', edTabs, st.edTab, (/** @type {string} */ v) => { st.edTab = v; paint(); })),
+        st.edTab === 'beat' ? drumEditorEl(d)
+          : st.edTab === 'chords' ? chordsEditorEl(d)
+            : st.edTab === 'themes' ? themesEditorEl(d)
+              : st.edTab === 'sections' ? sectionsEditorEl(d)
+                : feelEditorEl(d)),
       h('div', { class: 'w-two' }, h('div', null, h('h4', null, msg('compose-energy')), h('div', { class: 'w-curves', role: 'group', 'aria-label': msg('compose-energy') }, ENERGY.map((t, v) => { const at = C.get('design.genre.curve').get({ s: S() }, {}) === v; return h('button', { type: 'button', class: 'pl-b' + (at ? ' on' : ''), 'data-k': 'curve' + v, 'aria-pressed': String(at), 'aria-label': t, title: t, onclick: () => { run('design.genre.curve', { value: v }); soon(); g.paint(); } }, curve(v)); }))),
         h('div', null, h('h4', null, msg('compose-length')), choice(msg('compose-length'), [['LOOP', msg('compose-one-part')], ['SHORT', msg('compose-32-bars')], ['FULL', msg('compose-whole-song')]], A.band.bandLength(), v => { run('band.length', { value: v }); soon(); g.paint(); }))),
       h('h4', null, msg('compose-who-plays')), h('div', { class: 'w-who' }, [msg('compose-drums'), msg('compose-bass'), msg('compose-chords'), msg('compose-tune')].map((t, m) => h('button', { type: 'button', class: 'pl-b' + (mem[m] ? ' on' : ''), 'data-k': 'm' + m, 'aria-pressed': String(!!mem[m]), onclick: () => { run('band.member', { m }); soon(); g.paint(); } }, h('b', null, t), h('small', null, names[m] ? g.nice(names[m]) : '')))),

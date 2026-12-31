@@ -30,7 +30,16 @@ const PRESETS = {
     'view.zoomIn': '=',
     'view.zoomOut': '-',
     'view.back': 'esc',
-    'view.toggleMap': '',
+    'view.toggleMap': 'tab',
+    'view.arrange': 'alt+1',
+    'view.notation': 'alt+2',
+    'view.room': 'alt+3',
+    'view.canvas': 'alt+4',
+    'view.map': 'alt+5',
+    'track.add': 'alt+t',
+    'bus.add': 'alt+b',
+    'track.prev': 'alt+k',
+    'track.next': 'alt+j',
     'drawer.toggle': '',
     'drawer.notes': '',
   },
@@ -57,7 +66,16 @@ const PRESETS = {
     'view.zoomIn': 'cmd+=',
     'view.zoomOut': 'cmd+-',
     'view.back': 'esc',
-    'view.toggleMap': '',
+    'view.toggleMap': 'tab',
+    'view.arrange': 'alt+1',
+    'view.notation': 'alt+2',
+    'view.room': 'alt+3',
+    'view.canvas': 'alt+4',
+    'view.map': 'alt+5',
+    'track.add': 'alt+t',
+    'bus.add': 'alt+b',
+    'track.prev': 'alt+k',
+    'track.next': 'alt+j',
     'drawer.toggle': '',
     'drawer.notes': 'p',
   },
@@ -85,6 +103,15 @@ const PRESETS = {
     'view.zoomOut': '-',
     'view.back': 'esc',
     'view.toggleMap': 'tab',
+    'view.arrange': 'alt+1',
+    'view.notation': 'alt+2',
+    'view.room': 'alt+3',
+    'view.canvas': 'alt+4',
+    'view.map': 'alt+5',
+    'track.add': 'alt+t',
+    'bus.add': 'alt+b',
+    'track.prev': 'alt+k',
+    'track.next': 'alt+j',
     'drawer.toggle': 'shift+tab',
     'drawer.notes': 'e',
   },
@@ -93,16 +120,18 @@ const PRESETS = {
 const PRESET_NAMES = Object.keys(PRESETS);
 const listeners = new Set();
 
+/** @param {string} k */
 function readStorage(k) {
   try { return root.localStorage ? root.localStorage.getItem(k) : null; } catch { return null; }
 }
+/** @param {string} k @param {string} v */
 function writeStorage(k, v) {
   try { if (root.localStorage) root.localStorage.setItem(k, v); } catch { /* ignore */ }
 }
 
 let curPreset = (() => {
   const saved = String(readStorage(KEY_PRESET) || '').toLowerCase();
-  return PRESETS[saved] ? saved : 'stellate';
+  return Object.hasOwn(PRESETS, saved) ? saved : 'stellate';
 })();
 
 let userOverrides = (() => {
@@ -112,9 +141,11 @@ let userOverrides = (() => {
   } catch { return {}; }
 })();
 
+/** @param {string} str */
 function normCombo(str) {
   if (!str) return '';
   const parts = String(str).toLowerCase().trim().split('+').filter(Boolean);
+  /** @type {string[]} */
   const mods = [];
   let key = '';
   for (const p of parts) {
@@ -136,13 +167,17 @@ function normCombo(str) {
 
 function eventCombo(e) {
   if (!e || !e.key) return '';
-  const raw = e.key === ' ' ? 'space'
+  let raw = e.key === ' ' ? 'space'
     : e.key === 'Escape' ? 'esc'
       : e.key === 'Enter' ? 'enter'
         : e.key === 'Tab' ? 'tab'
           : e.key === 'Home' ? 'home'
             : e.key === '+' ? '='
               : e.key.toLowerCase();
+  if (e.altKey && e.code) {
+    const m = /^(?:Digit([0-9])|Key([A-Z]))$/.exec(e.code);
+    if (m) raw = (m[1] || m[2]).toLowerCase();
+  }
   const mods = [];
   if (e.metaKey || e.ctrlKey) mods.push('cmd');
   if (e.altKey) mods.push('alt');

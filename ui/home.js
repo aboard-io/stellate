@@ -27,7 +27,7 @@ function question(q, yes, line) {
 }
 let frame = 0;
 /** where each place a command can name (ui/os/app/pages.js) is on this page: a tab of the editor @type {Record<string, string>} */
-const TABS = { notes: 'notes', chords: 'chords', sound: 'sound', design: 'sound', table: 'sound', mod: 'mods', mix: 'mix', fx: 'effects', vid: 'video', video: 'video' };
+const TABS = { notes: 'notes', chords: 'chords', sound: 'sound', design: 'sound', table: 'sound', mod: 'sound', mix: 'mix', fx: 'effects', vid: 'video', video: 'video' };
 // (what the commands ask of the page showing them: ui/os/host/host.js)
 window.S88Host.use({
   pictures: () => /** @type {any} */ (window).S88Vision,
@@ -91,7 +91,8 @@ function prepare(g) {
   if (resume) {
     if (Number.isInteger(last.t) && root.S88.song.tracks[last.t]) u.t = last.t;
     if (Number.isInteger(last.k) && root.S88.song.sections[last.k]) u.k = last.k;
-    if (['sound','mods','notes','effects','chords','mix','video','lines'].includes(last.tab)) u.tab = last.tab;
+    if (last.tab === 'mods') u.tab = 'sound';
+    else if (['sound','notes','effects','chords','mix','video','lines'].includes(last.tab)) u.tab = last.tab;
     if (last.small === (innerWidth < 700)) u.shut = !!last.shut;
     if (address) history.replaceState(null, '', '#' + address);
   }

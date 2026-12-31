@@ -142,25 +142,24 @@ function markerMenu(el, atSec, paint) {
 }
 
 // ======================================================================= Mix plug: the VCAs of the buses, and which of them the track follows
-if (window.S88Daw && window.S88Daw.plug) {
-  window.S88Daw.plug('mix', g => {
-    const { t } = g.U, tr = S().tracks[t], names = (S().buses || []).map((_, k) => g.busName('bus' + k)), mods = [];
-    if (names.length) {
-      mods.push({
-        id: 'ff-vca',
-        name: msg('mixing-vca'),
-        sections: [{ list: [...S().buses.map((q, k) => knob({ id: 'busvca' + k, song: `buses.${k}.vca`, label: names[k], min: 0, max: 200, def: 100, value: q.vca ?? 100, color: g.busColor(k),
-          shape: 'cap', format: v => Units.percent(v), set: (v, id) => g.act('bus.vca', { g: k, value: v }, id), done: g.paint })),
-        tr && h('label', { class: 'ff-inline' }, msg('freeform-track-vca'),
-          h('select', { class: 'pl-pick', 'aria-label': msg('freeform-track-vca-bus'), onchange: e => g.act('track.vca', { t, value: +e.target.value }) },
-            [msg('freeform-none'), ...names].map((name, k) => h('option', { value: String(k), selected: (tr.vca | 0) === k }, name))))].filter(Boolean) }],
-      });
-    }
-    return mods;
-  });
+function mixModules(g) {
+  const { t } = g.U, tr = S().tracks[t], names = (S().buses || []).map((_, k) => g.busName('bus' + k)), mods = [];
+  if (names.length) {
+    mods.push({
+      id: 'ff-vca',
+      name: msg('mixing-vca'),
+      sections: [{ list: [...S().buses.map((q, k) => knob({ id: 'busvca' + k, song: `buses.${k}.vca`, label: names[k], min: 0, max: 200, def: 100, value: q.vca ?? 100, color: g.busColor(k),
+        shape: 'cap', format: v => Units.percent(v), set: (v, id) => g.act('bus.vca', { g: k, value: v }, id), done: g.paint })),
+      tr && h('label', { class: 'ff-inline' }, msg('freeform-track-vca'),
+        h('select', { class: 'pl-pick', 'aria-label': msg('freeform-track-vca-bus'), onchange: e => g.act('track.vca', { t, value: +e.target.value }) },
+          [msg('freeform-none'), ...names].map((name, k) => h('option', { value: String(k), selected: (tr.vca | 0) === k }, name))))].filter(Boolean) }],
+    });
+  }
+  return mods;
+}
 
-  // ======================================================================= Sound plug: Free-Form Linear Editor
-  window.S88Daw.plug('sound', g => {
+// ======================================================================= Sound plug: Free-Form Linear Editor
+function soundModules(g) {
     const t = g.U.t, tr = S().tracks[t];
     if (!tr || !tr.free) return [];
     const s = S(), c = g.color(t), tb = tr.timeBase || 'SECONDS', fps = tr.fps || 30;
@@ -443,11 +442,12 @@ if (window.S88Daw && window.S88Daw.plug) {
       }
     }
 
-    return mods;
-  });
+  return mods;
 }
 
 window.S88DawFreeForm = {
+  mixModules,
+  soundModules,
   timeBaseBadge,
   clipPicture,
   rulerMode,

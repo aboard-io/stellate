@@ -15,7 +15,7 @@ body.pl { background: var(--pl-ground) }
 .head2::before { content: ""; position: absolute; left: -5px; top: 0; border: 6px solid transparent; border-top: 9px solid var(--pl-hot); border-bottom: 0 }
 
 .grid { display: grid; gap: 6px; min-width: min-content; padding: 12px; width: max-content; min-width: 100% }
-.grid .stick { position: sticky; left: 12px; z-index: 2; background: #eceeee; box-shadow: -6px 0 0 6px #eceeee, 0 0 0 6px #eceeee }
+.grid .stick { position: sticky; left: 12px; z-index: 2; background: var(--pl-ground); box-shadow: -6px 0 0 6px var(--pl-ground), 0 0 0 6px var(--pl-ground) }
 .pl .grid .part { height: var(--ch); border-radius: 6px; background: linear-gradient(#fff, #eceeee); box-shadow: var(--pl-lift); font-weight: 600; font-size: 14px; padding: 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .pl .grid .part.on { background: var(--pl-ink); color: #fff } .pl .grid .part.next, .pl .clip.next { animation: wait .5s infinite alternate }
 .pl .clip { height: var(--ch); border-radius: 6px; background: var(--c); opacity: .5; position: relative; overflow: hidden; padding: 0 }
@@ -28,9 +28,9 @@ body.pl { background: var(--pl-ground) }
 .pl .rec[aria-pressed=true] { background: var(--pl-hot); color: #fff }
 .rec .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--pl-hot) } .rec[aria-pressed=true] .dot { background: #fff }
 
-.draw { flex: none; height: clamp(372px, 46vh, 540px); background: #f6f7f7; border-radius: 12px 12px 0 0; box-shadow: 0 -5px 22px rgba(24,30,34,.19), 0 1px 0 #fff inset; display: flex; flex-direction: column; z-index: 6 }
+.draw { flex: none; height: clamp(372px, 46vh, 540px); background: var(--pl-face); border-radius: 12px 12px 0 0; box-shadow: 0 -5px 22px rgba(24,30,34,.19), 0 1px 0 #fff inset; display: flex; flex-direction: column; z-index: 6 }
 .body > .pl-b { flex: none } .body { flex: 1 1 0; min-height: 0; overflow: auto; padding: 3px 18px 18px; display: flex; gap: 12px }
-.card { flex: none; background: #fff; border-radius: 12px; box-shadow: 0 1px 2px rgba(24,30,34,.14), 0 3px 10px rgba(24,30,34,.08); padding: 12px 12px 12px; display: flex; flex-direction: column; min-width: 0 }
+.card { flex: none; background: var(--pl-up); border-radius: 12px; box-shadow: 0 1px 2px rgba(24,30,34,.14), 0 3px 10px rgba(24,30,34,.08); padding: 12px 12px 12px; display: flex; flex-direction: column; min-width: 0 }
 .card h3 { margin: 0 0 12px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px }
 .card h3 .pl-b { min-height: 30px; min-width: 30px; padding: 0 6px !important }
 .kn.pk { flex-wrap: nowrap; align-items: stretch; gap: 3px 6px !important } .card:has(> .pk) { min-width: max-content } .kn .col { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; flex: none }
@@ -135,9 +135,9 @@ body.pl { background: var(--pl-ground) }
 .nelh { top: auto; bottom: 0; background: #f7f8f8; border-top: 1px solid #d0d5d5; padding: 6px 12px; font-size: 12px; line-height: 1.3; overflow: hidden } .pl button.nelh { display: block; text-align: start; min-width: 0; min-height: 0; border-radius: 0 0 0 12px; position: sticky; background: #f7f8f8; color: inherit } .pl button.nelh:hover { background: #e4e8e8 } .nelv { display: flex; align-items: center; gap: 3px; min-height: 18px } .nelv .chev { margin: 0 0 0 1px; flex: none } .pl .roll.ne .nelv small { color: var(--pl-ink); font-size: 14px; font-variant-numeric: tabular-nums } .nelh b, .nelh small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .nelh small { color: var(--pl-soft) } .roll.ne[style*="54px"] .nelh { padding: 6px 3px; font-size: 12px }
 /* the words under the notes (ui/daw-words.js): over the loudness, whichever of the rows is seen */
 .new { position: sticky; bottom: var(--low); z-index: 2; cursor: text; touch-action: pan-x pan-y } .newh { top: auto; bottom: var(--low); background: #fff; border-top: 1px solid #c3c9c9; display: flex }
-.pl .newh .pl-b { flex: 1; min-width: 0; min-height: 0; height: 100%; padding: 0 6px !important; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; font-size: 13px; line-height: 1.1; overflow: hidden }
+.pl .newh .pl-b { flex: 1; min-width: 0; min-height: 0; height: 100%; padding: 0 6px !important; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; font-size: 14px; line-height: 1.1; overflow: hidden }
 .newh .pl-b b { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis }
-.newh .pl-b small { font-size: 11px; font-weight: 700; color: var(--pl-soft); line-height: 1.1 }
+.newh .pl-b small { font-size: 12px; font-weight: 700; color: var(--pl-soft); line-height: 1.1 }
 .pl .nword { position: absolute; top: 0; height: 100%; box-sizing: border-box; border: 0; border-radius: 3px; padding: 0 6px; font-weight: 600; background: #fff; box-shadow: inset 0 0 0 2px var(--pl-ink); outline: none } @media (pointer: coarse) { .pl .nword { font-size: 18px } }
 .nwords-hold { position: absolute; z-index: 1; top: 2px; bottom: 2px; display: flex; gap: 3px } .pl .nwords-hold .pl-b { min-height: 0; height: 100%; min-width: 30px; padding: 0 6px } @media (pointer: coarse) { .pl .nwords-hold .pl-b { min-width: 45px } }
 .neh { position: sticky; left: 0; z-index: 3; background: #fff; border-inline-end: 1px solid #c3c9c9 } .nerow { height: var(--rh); display: flex; align-items: center; border-bottom: 1px solid #eceeee; box-sizing: border-box } .nerow.on { background: color-mix(in srgb, var(--c) 18%, #fff) }
@@ -175,9 +175,9 @@ body.pl { background: var(--pl-ground) }
 }
 @media (max-width: 400px) {
   .pl .nebar .negroup.nemenus { gap: 2px }
-  .pl .nebar .negroup.nemenus > .pl-b:not([data-k=length]) { min-width: 0; font-size: 10.5px; padding: 0 3px !important; flex: 1 1 auto }
-  .pl .nebar .negroup.nemenus > .pl-b[data-k="notes:transforms"] { flex: 1.5 1 auto; padding: 0 4px !important }
-  .pl .nebar .negrid [data-k=length] { padding: 0 5px !important; font-size: 12px }
+  .pl .nebar .negroup.nemenus > .pl-b:not([data-k=length]) { min-width: 0; font-size: 12px; padding: 0 3px !important; flex: 1 1 auto }
+  .pl .nebar .negroup.nemenus > .pl-b[data-k="notes:transforms"] { flex: 1.5 1 auto; padding: 0 3px !important }
+  .pl .nebar .negrid [data-k=length] { padding: 0 6px !important; font-size: 12px }
 }
 /* Keep the roll playable on short landscape screens. */
 @media (max-height: 470px) and (orientation: landscape) {
@@ -241,7 +241,7 @@ body.pl { background: var(--pl-ground) }
 
 /* Microtonal piano roll key labels */
 .pl .nekey.micro { font-size: 12px; padding-block: 0; padding-inline: 2px 3px; background: #f8fafa; color: var(--pl-ink); overflow: hidden; text-overflow: ellipsis }
-.pl .nepitch { background:#eceeee; min-width:0; display:flex; align-items:center; justify-content:center; gap:4px; border-radius:0; padding:0 4px; font-size:11px; font-weight:700; color:var(--pl-ink) }
+.pl .nepitch { background:#eceeee; min-width:0; display:flex; align-items:center; justify-content:center; gap:3px; border-radius:0; padding:0 6px; font-size:12px; font-weight:700; color:var(--pl-ink) }
 .pl .nepitch span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .pl .nepitch[aria-pressed=true] { background:var(--pl-ink); color:white }
 .pl .nekey[data-in-key=false] { color:#677279; background:#e5e9ed }
@@ -348,8 +348,8 @@ body.pl { background: var(--pl-ground) }
   .sung-head { grid-column: 1 / -1 }
 }
 @media (pointer: coarse) {
-  .sung-set { position: relative; padding-inline-end: 64px; padding-bottom: 8px }
-  .sung-set input.pl-in { position: absolute; inset-inline-end: 0; top: 8px; height: var(--tap); font-size: 18px }
+  .sung-set { position: relative; padding-inline-end: calc(var(--unit) + 24px); padding-bottom: 6px }
+  .sung-set input.pl-in { position: absolute; inset-inline-end: 0; top: 6px; height: var(--tap); font-size: 18px }
 }
 .g-two { display: flex; flex-direction: column; gap: 6px; height: 100% } .g-two > .g-add { flex: 1; min-height: 48px }
 .pl .nekey.lit { background: var(--c); color: #fff }

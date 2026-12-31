@@ -545,7 +545,7 @@ function pull(e, t, el) {
 /** a track chosen. What is open under the song follows it, and nothing opens by itself */
 function choose(t) {
   U.bus = null;
-  if (U.t !== t) { U.t = t; U.pad = 0; U.sel = []; }
+  if (U.t !== t) { U.t = t; U.pad = 0; U.sel = []; U.modOpen = null; }
   if (U.mark?.t !== t) U.mark = null;
   A.U.track = t;
   if (['chords', 'video'].includes(U.tab)) U.tab = 'sound';
@@ -588,9 +588,15 @@ function chooseCell(k, t) {
 function openAt(tab, t) {
   // (its effects, its tone and its channel are in FX)
   if (tab === 'sound' && /^(fx|padfx|labs|eq|channel)/.test(U.seek || '')) tab = 'effects';
-  if (tab === 'sound' && /^(lfos|routes)/.test(U.seek || '')) tab = 'mods';
+  if (tab === 'mods') {
+    tab = 'sound';
+    if (t != null) U.modOpen = { t, pad: U.pad, src: 2 };
+  }
   U.bus = null;
-  if (t != null) { if (U.t !== t) U.sel = []; A.U.track = U.t = t; }
+  if (t != null) {
+    if (U.t !== t) { U.sel = []; if (U.modOpen && U.modOpen.t !== t) U.modOpen = null; }
+    A.U.track = U.t = t;
+  }
   U.tab = tab;
   U.shut = false;
   paint();

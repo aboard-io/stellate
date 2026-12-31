@@ -208,7 +208,11 @@ function draw(small) {
   if (U.stageMode === 'cube' && W.S88SpaceCube) {
     W.S88Rooms?.need('kit/space-cube.css').catch(error => W.S88Host.say(error.message));
     view = null;
-    return W.S88SpaceCube.mountStage({ small, each, song: S(), act, paint, St, keyOf, nameOf, signOf, hueOf, chosen, choose, isMute, put, once, side: sideways(each, true) });
+    return W.S88SpaceCube.mountStage({
+      small, each, song: S(), act, paint, St, keyOf, nameOf, signOf, hueOf, chosen, choose, isMute, put, once, side: sideways(each, true),
+      clock: () => ({ playing: !!W.S88App?.playing?.(), bpm: S()?.bpm || 120, pos16: M.status?.pos16 ?? 0 }),
+      meter: a => { const st = M.status; if (!st) return 0; return a.g != null ? Number(st.mix?.busPeak?.[a.g] ?? 0) : Number(st.meters?.[a.t ?? 0] ?? 0); },
+    });
   }
   const marks = here.map(a => mark(a, whereIs(a)));
   const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lines.setAttribute('aria-hidden', 'true');

@@ -390,16 +390,22 @@ declare module 'node:assert/strict' {
 
 declare module 'node:test' {
   export function after(fn: () => void | Promise<unknown>): void;
+  export interface TestOptions {
+    skip?: boolean | string;
+    timeout?: number;
+  }
   export interface TestContext {
     after(fn: () => void | Promise<unknown>): void;
     diagnostic(message: string): void;
     skip(message?: string): void;
+    test(name: string, fn: (t: TestContext) => void | Promise<void>): Promise<void>;
+    test(name: string, options: TestOptions, fn: (t: TestContext) => void | Promise<void>): Promise<void>;
     readonly mock: {
       timers: { enable(o?: object): void; tick(ms: number): void; reset(): void };
       method(obj: object, name: string, fn: (...args: unknown[]) => unknown): void;
     };
   }
-  export function test(name: string, options:{skip:boolean|string}, fn: (t: TestContext) => void | Promise<void>): void;
+  export function test(name: string, options: TestOptions, fn: (t: TestContext) => void | Promise<void>): void;
   export function test(name: string, fn: (t: TestContext) => void | Promise<void>): void;
   export default test;
 }

@@ -6,11 +6,10 @@
 'use strict';
 const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, Doc = W.S88Doc, P = W.S88Plain, Places = W.S88SurfacePlaces, Where = W.S88SurfaceWhere;
 A.pictureLanes = bars => W.S88PictureView.lanes(bars);
-const Labels = W.S88MusicLabels, Chapter = W.S88Chapter;
+const Chapter = W.S88Chapter;
 const { h, icon, closeMenu } = P;
-const $ = q => document.querySelector(q), S = () => M.song, KM = () => W.S88Keymaps;
-/** @param {string} id @param {CommandArgs} [args] */
-const exec = (id, args) => W.S88C.exec(id, args);
+const $ = (/** @type {string} */ q) => document.querySelector(q), S = () => M.song, KM = () => W.S88Keymaps;
+const exec = (/** @type {string} */ id, /** @type {CommandArgs} */ args = {}) => W.S88C.exec(id, args);
 const phone = () => innerWidth / type() < 821;
 
 let inView = ''; // (the track that was last brought into view: chosenInView)
@@ -28,12 +27,12 @@ const ROOM_ICONS = { remix: 'grid16', decks: 'clipSpin', compose: 'pencil', harm
 const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons && !r.gone?.()).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
 /** all there is to go to. Studios, racks and lessons are there once the library is read, and chapters once the manual is */
 function everything() {
-  const shelf = (/** @type {string} */ id) => B.shelves.find((/** @type {{ id: string }} */ s) => s.id === id)?.families || [], F = W.S88LibraryFamilies;
+  const shelf = (/** @type {string} */ id) => B.shelves.find((/** @type {{ id: string, families?: unknown[] }} */ s) => s.id === id)?.families || [], F = W.S88LibraryFamilies;
   const { video, world, experiments } = F.studios(shelf('studios'), roomList());
   const racks = F.rackGroups(shelf('racks'));
   g.photographed = new Set(shelf('racks').map(f => f.items[0]?.id));
   const films = shelf('room').filter(f => f.id === 'room.film');
-  const group = (id, name, items, families) => ({ id, name: msg(name), items, families });
+  const group = (/** @type {string} */ id, /** @type {string} */ name, /** @type {unknown[]} */ items, /** @type {unknown[]} */ families) => ({ id, name: msg(name), items, families });
   const groups = [
     group('racks', 'shelves-racks', [], racks),
     group('video', 'tabs-video', video, films),
@@ -58,17 +57,19 @@ function plant() {
   data.set(next);
 }
 /** a place that there is now, seen or not */
-const has = id => shape.includes(JSON.stringify({ id }).slice(1, -1));
-const opened = () => app ? app.state.open.map(p => p.id) : [];
+const has = (/** @type {string} */ id) => shape.includes(JSON.stringify({ id }).slice(1, -1));
+const opened = () => app ? app.state.open.map((/** @type {{ id: string }} */ p) => p.id) : [];
 /** the editor that is open, or null */
 const editing = () => opened().findLast(id => Places.meaning(id)) || null;
 /** a place opened, instead of another of its sort */
+/** @param {string} id @param {string|null} [instead] */
 function open(id, instead) {
   if (instead === id) instead = null;
   const r = app.run('place.open', instead ? { id, instead } : { id });
   if (!r.ok) W.S88Faults.warn(id + ': ' + r.why);
   return r.ok;
 }
+/** @param {string} id */
 function close(id) {
   if (!opened().includes(id)) return false;
   const held = !mapped() && partOf(document.activeElement) === 'dock', over = id === 'library' && windowed(), { ok } = app.run('place.close', { id });
@@ -144,6 +145,7 @@ const STOPS = 'a[href], button, input, select, textarea, summary, iframe, [tabin
 const firstIn = el => [...el.querySelectorAll(STOPS)].find(q => q.tabIndex >= 0 && !q.disabled && q.getClientRects().length && !q.closest('[inert], [aria-hidden=true]') && getComputedStyle(q).visibility !== 'hidden');
 addEventListener('keydown', e => {
   if (e.key !== 'Tab' || e.altKey || e.metaKey || e.ctrlKey || !e.isTrusted || !e.target.matches?.('.za-in, .nroom, .ff') || e.target.tabIndex >= 0) return;
+  if (!e.shiftKey && KM()?.match(e) === 'view.toggleMap' && canCycleView(e)) return;
   const to = /** @type {HTMLElement | undefined} */ (firstIn(e.target));
   if (!to) return;
   e.preventDefault();
@@ -155,7 +157,7 @@ let busy = false, told = null; // (told: the editor that both sides know of)
 /** the room that is open, or the library's map: what is over the editors */
 const covered = () => opened().find(id => !Places.meaning(id) && !Places.ROWS[id] && id !== 'library' && id !== 'song');
 /** beside the song, a bus and the master have their devices as a track has: each is an editor of its own */
-const busOf = id => !mapped() && /^(?:bus\d+|master)$/.test(id || '') ? id : '';
+const busOf = (/** @type {string|null|undefined} */ id) => !mapped() && /^(?:bus\d+|master)$/.test(id || '') ? id : '';
 /** the editor that is asked for */
 const wanted = () => !mapped() && g.U.bus && g.U.tab === 'sound' ? g.U.bus : Places.editor(g.U.tab, g.U.t);
 /** what the editors ask for (U) is opened. A room or the library stays where it is, over it */
@@ -186,6 +188,7 @@ function toNotes(tries = 20) {
   if (tries) requestAnimationFrame(() => toNotes(tries - 1));
 }
 /** whether an editor is the one that is asked for, or the part of it that belongs to one channel */
+/** @param {string} id */
 function shows(id) {
   if (busOf(id) || busOf(wanted())) return id === wanted();
   const q = Places.meaning(id);
@@ -317,10 +320,12 @@ function song(region) {
 /** two fingers that come together make the bars narrower, and leave the place only when they are at their narrowest */
 const edgeOf = box => way => way !== 'zoom' ? 'both' : g.U.zoom > bars.whole(box) + 1e-6 && !W.S88Pinch.over ? 'middle' : 'start';
 
+/** @param {HTMLElement} region @param {{ id: string }} thing */
 function work(region, thing) {
   const { tab, card } = Places.meaning(thing.id);
   if (tab === 'lines') return lines(region, thing);
   const box = pane(region, 'draw'), over = h('div', { class: 'over-draw' }), view = tab === 'notes' ? g.notesView() : Where.cards(g, box, () => g.paint());
+  const mapHead = mapped() && tab === 'sound' && g.movers?.bar ? h('div', { class: 'dockhead dkbars', style: 'height:44px;padding:0 12px;display:flex;align-items:center;border-bottom:1px solid #d5dde2;background:#fff' }, g.movers.bar()) : null;
   region.append(over);
   function releaseAudio() {
     if (!box.querySelector('.wave-editor, .rec-wave')) return false;
@@ -331,16 +336,19 @@ function work(region, thing) {
     // (while it closes, or another takes its place, it is not the one that is chosen)
     if (!shows(thing.id)) return;
     // (on a phone, whose they are is over them. At a desk the head of the dock says it)
+    const { t } = Places.meaning(thing.id);
+    const { TR, movers, U, DV } = g;
+    const showMapMovers = !!(mapHead && t != null && S().tracks[t]?.mode !== 4 && TR.midiInto(t) < 0);
     const said = !mapped() && dock?.said();
-    over.replaceChildren(...(said ? [said] : []));
-    region.classList.toggle('named', !!said);
+    over.replaceChildren(...(showMapMovers ? [mapHead] : said ? [said] : []));
+    region.classList.toggle('named', !!(showMapMovers || said));
+    if (showMapMovers) movers.paint();
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
     // (a phone has one mixer, on the Map as in the song)
     // (a track that plays another's instrument has neither a sound, nor effects, nor a channel: only where its notes go)
-    const { t } = Places.meaning(thing.id);
-    if (g.U.bouncing && tab === 'sound' && g.U.bouncing.t === t) return W.S88Performance.drawBounce(g,box);
+    if (U.bouncing && tab === 'sound' && U.bouncing.t === t) return W.S88Performance.drawBounce(g,box);
     if (box.querySelector('.bounce-form')) box.replaceChildren();
-    if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box, null, tab);
+    if (t != null && tab !== 'notes' && TR.midiInto(t) >= 0) return DV.draw(box, null, tab);
     // (a bus is a chain of devices, on the Map as in the song)
     if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id, 'effects');
     if (tab === 'sound' && t != null && S().tracks[t]?.patch?.instrument)
@@ -355,7 +363,7 @@ function work(region, thing) {
       (box.querySelector('.body')||box).prepend(back);
       return;
     }
-    if (!/^(sound|mods|effects|mix)$/.test(tab)) return g.work(tab, box, card);
+    if (!/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box, null, tab);
     // (which rows have room is known when the strips are drawn, and the head of the dock says it)
     const was = g.MX.says();
@@ -370,7 +378,7 @@ function work(region, thing) {
 /** an effect opens in the place it is in, over its neighbours there, and nowhere else */
 W.S88FxFace.inside = () => [...bodies].find(q => q.region?.isConnected && q.region.clientWidth && shows(q.id) && !q.region.closest('.za-f.rest'))?.region || null;
 
-/** the lines that move the controls of a track, on the bars of the song */
+/** the lines that move the controls of a track, on the bars of the song @param {HTMLElement} box @param {{ id: string }} thing */
 function lines(box, thing) {
   const { t } = Places.meaning(thing.id), grown = g.moves.grown(box);
   let from = 0, wide = 0;
@@ -383,10 +391,11 @@ function lines(box, thing) {
     grown.show(item, 1,
       { top: 0, x: grown.HEAD - from, U: wide, y: 0, h: 1, ny: 0, nh: 1, quiet: true, regions: notes });
   };
+  /** @param {CanvasRenderingContext2D} c @param {number} y @param {number} height */
   function notes(c, y, height) {
     const tr = S().tracks[t], w = box.clientWidth;
     let start = 0;
-    S().sections.forEach((q, k) => {
+    S().sections.forEach((/** @type {Section} */ q, /** @type {number} */ k) => {
       const x = grown.HEAD - from + start * wide;
       start += g.secBars(q);
       const long = g.secBars(q) * wide, p = g.patAt(k, t);
@@ -395,12 +404,13 @@ function lines(box, thing) {
       c.beginPath();
       c.roundRect(x, y, Math.max(1, long - 1), height, 6);
       c.fill();
-      if (p >= 0) g.drawNotes(c, tr, tr.patterns[p], x, long, y + 8, height - 16, g.secBars(q) * g.perBar(tr), '#fff');
+      if (p >= 0 && tr) g.drawNotes(c, tr, tr.patterns[p], x, long, y + 8, height - 16, g.secBars(q) * g.perBar(tr), '#fff');
     });
   }
   const mine = { box, draw, view: () => box.querySelector('.mv'), down: grown.scroll }, stop = bars.show(mine);
-  /** another bar is the first in view, here and in the song */
+  /** another bar is the first in view, here and in the song @param {number} bar */
   const move = bar => { g.U.from = Math.max(0, Math.min(bars.last(box), bar)); bars.moved(null, g.U.from); };
+  /** @param {WheelEvent} e */
   const wheel = e => {
     if (e.ctrlKey || e.metaKey || !e.deltaX || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
     const to = Math.max(0, Math.min(bars.last(box), g.U.from + e.deltaX / wide));
@@ -413,7 +423,7 @@ function lines(box, thing) {
   const seen = () => (box.clientWidth - grown.HEAD) / wide;
   const view = {
     read: () => g.U.zoom !== 1 || from > 2 ? Where.range(from / wide, Math.min(g.bars(), from / wide + seen())) : '',
-    go(text) {
+    go(/** @type {string} */ text) {
       const r = Where.ranged(text);
       if (!r) return;
       g.U.zoom = g.zoomFor(box, r.to - r.from);
@@ -424,6 +434,7 @@ function lines(box, thing) {
     close() { stop(); box.removeEventListener('wheel', wheel); grown.hide(); } });
 }
 
+/** @param {HTMLElement} box */
 function library(box) {
   box.append(finder.el);
   requestAnimationFrame(() => finder.fit());
@@ -1263,6 +1274,43 @@ function mixer(whole) {
   if (!(on && !all) || !all) shell(on && all ? 'classic' : 'tall');
 }
 const CONTROL = 'button, a, summary, [role=button], [role=slider], [role=tab], [role=treeitem], [role=option], [role=switch], [role=checkbox], [role=radio]';
+/** @type {Record<string, string>} */
+const VIEW_CYCLE = { classic: 'notation', notation: 'room', room: 'canvas', canvas: 'map', map: 'classic' };
+/** @type {Record<string, string>} */
+const VIEW_SHORTCUTS = { 'view.arrange': 'classic', 'view.notation': 'notation', 'view.room': 'room', 'view.canvas': 'canvas', 'view.map': 'map' };
+const FOCUS_STOP = 'button, a[href], input, select, textarea, [contenteditable], [role=slider], [role=tab], [role=menuitem], [role=option], [role=treeitem], [role=switch], [role=checkbox], [role=radio], .dktabs, .dkbody, .draw, .finder, .near-card, .pl-pop, dialog, [role=dialog], .s88-start';
+const bareRoom = () => !room || !!VIEW_OF[room.id];
+/** @param {KeyboardEvent} e */
+function canCycleView(e, doc = document) {
+  if (e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return false;
+  if (doc.querySelector('dialog[open], .pl-pop, .s88-start[open], .raw-modal, .raw-deep-menu, .popover-backdrop')) return false;
+  if (!bareRoom() || (mapped() && mapFront())) return false;
+  const t = e.target;
+  if (!t || !('closest' in t) || typeof t.closest !== 'function') return true;
+  if (t.closest('.bar .pl-seg, .bar [role="radiogroup"], .bar [data-k^="view."], .bar [data-k="view"]')) return true;
+  if (t.closest(FOCUS_STOP)) return false;
+  const ti = t.closest('[tabindex]');
+  if (ti && !ti.matches('.za-map, .za-in, .nroom') && Number(ti.getAttribute('tabindex')) >= 0) return false;
+  return true;
+}
+const keepShellFocus = () => requestAnimationFrame(() => {
+  if (!room && !mapped() && document.activeElement?.closest?.('.finder')) atSong();
+});
+const cycleView = () => { const r = exec('go.shell', { name: VIEW_CYCLE[viewNow()] }); keepShellFocus(); return r; };
+/** @param {string} name */
+const goView = name => { const r = exec('go.shell', { name }); keepShellFocus(); return r; };
+let mapZoomUntil = 0;
+const mapFront = () => !!app?.state?.front;
+const mapNearNow = () => mapFront() || performance.now() >= mapZoomUntil;
+const bareMap = (/** @type {Event} */ e) => ready && mapped() && !mapFront() && e.target instanceof Element && !!e.target.closest('.za-map');
+const bumpMapZoom = (/** @type {Event} */ e) => { if (bareMap(e)) mapZoomUntil = performance.now() + 800; };
+addEventListener('wheel', bumpMapZoom, { capture: true, passive: true });
+addEventListener('touchstart', e => { if (e.touches.length >= 2) bumpMapZoom(e); }, { capture: true, passive: true });
+addEventListener('touchmove', e => { if (e.touches.length >= 2) bumpMapZoom(e); }, { capture: true, passive: true });
+addEventListener('keydown', e => { if (['+', '=', '-'].includes(e.key)) bumpMapZoom(e); }, true);
+addEventListener('pointerup', e => {
+  if (e.isPrimary && bareMap(e) && !(Reflect.get(W, 'S88Hold')?.several) && e.target instanceof Element && !e.target.closest('.atlas-uses')) mapZoomUntil = 0;
+}, true);
 // (over a view that fills the window Escape is the library's first: the view has a use of its own for it)
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || !ready || !fills() || !sideOpen()) return;
@@ -1291,8 +1339,12 @@ document.addEventListener('keydown', e => {
   }
   const act = KM()?.match(e);
   if (act === 'view.find' || e.key === '/' && !e.metaKey && !e.ctrlKey) return stop(() => finder.open('', ''));
-  const views = { classic: 'notation', notation: 'room', room: 'canvas', canvas: 'map', map: 'classic' };
-  if (act === 'view.toggleMap' && (!room || VIEW_OF[room.id])) return stop(() => exec('go.shell', { name: views[viewNow()] }));
+  if (act === 'view.toggleMap' && bareRoom()) {
+    if (canCycleView(e)) return stop(cycleView);
+    return;
+  }
+  const shortView = act ? VIEW_SHORTCUTS[act] : '';
+  if (shortView && bareRoom()) return stop(() => goView(shortView));
   if (room) {
     if (VIEW_OF[room.id]) { if (act === 'view.browser') stop(browser); }
     else if (act === 'view.back') stop(leave);
@@ -1306,15 +1358,29 @@ document.addEventListener('keydown', e => {
   else if (act === 'transport.rewind' || e.key === 'Home' && !e.target.closest?.('[role=slider], [role=tab], [role=treeitem], [role=option]')) say(() => g.goBar(0), 'app-back-to-start');
   else if (act === 'transport.record') stop(() => g.record());
   else if (act === 'track.mute' || act === 'track.solo') stop(() => pressHead(act.slice(6)));
+  else if (act === 'track.prev' || act === 'track.next') {
+    const trs = S().tracks, n = trs.length;
+    if (n > 1) stop(() => {
+      const ui = g.U, next = (ui.t + (act === 'track.next' ? 1 : -1) + n) % n;
+      if (mapped()) { ui.t = next; A.U.track = next; g.paint(); } else g.TR.choose(next);
+      KM().announce(g.nice(trs[next].name));
+    });
+  }
+  else if (act === 'track.add') stop(() => g.addTrack(0));
+  else if (act === 'bus.add') stop(() => g.act('bus.add', {}));
+  else if (act === 'view.fit') stop(() => exec(mapped() ? 'go.all' : 'song.zoom', mapped() ? {} : { by: 0 }));
+  else if (act === 'view.zoomIn') stop(() => exec(mapped() ? 'go.zoom' : 'song.zoom', { by: 1.6 }));
+  else if (act === 'view.zoomOut') stop(() => exec(mapped() ? 'go.zoom' : 'song.zoom', { by: 1 / 1.6 }));
+  else if (act === 'view.focus') stop(() => mapped() ? app.go('t' + g.U.t) : g.TR.openAt(g.U.shut ? 'sound' : g.U.tab, g.U.t));
   else if (act === 'view.browser') stop(browser);
   else if (act === 'song.keep') stop(() => W.S88DawFiles.keepIt(g));
   else if (act === 'song.saveAs') stop(() => W.S88DawFiles.saveAs(g, $('.bar [data-k=song]')));
-  else if (act === 'view.mixer' || act === 'view.mixerWhole') { if (!mapped()) stop(() => mixer(act === 'view.mixerWhole' && !small())); }
+  else if (act === 'view.mixer' || act === 'view.mixerWhole') { if (!mapped()) stop(() => mixer(act === 'view.mixerWhole' && !small())); else stop(() => open('mix')); }
   else if (act === 'track.lanes') { if (!mapped() && !g.U.bus) stop(() => g.TR.lanes()); }
   else if (act === 'clip.split') { const c = !mapped() && g.TR.hand.chosen(); if (c) stop(() => g.TR.hand.split(c)); }
   else if (act === 'view.back') stop(back);
   else if (own) return;
-  else if (act === 'drawer.toggle') stop(() => { g.U.shut = !g.U.shut; g.paint(); });
+  else if (act === 'drawer.toggle' && !e.target.closest?.(FOCUS_STOP)) stop(() => { g.U.shut = !g.U.shut; g.paint(); });
   else if (act === 'drawer.notes') stop(() => { g.U.tab = 'notes'; g.U.shut = false; g.paint(); });
 });
 
@@ -1470,14 +1536,18 @@ function plugin(same = false) {
   return made = { ...made, shells: Places.shells({ turned: document.documentElement.dir === 'rtl', type: type(), grown: grown() }) };
 }
 function newPlugin() {
-  const kind = (name, color, sign, mount, open = {}) => ({ name, color, sign, is: 'thing',
-    ...(mount ? { open: { width: 1000, height: 640, scroll: 'both', least: [280, 120], ...open, mount } } : {}) });
+  const kind = (/** @type {string} */ name, /** @type {string} */ color, /** @type {string} */ sign, /** @type {((region: HTMLElement, thing: { id: string }) => unknown) | undefined} */ mount, /** @type {{ width?: number, height?: number, scroll?: string, least?: number[], near?: boolean }} */ open = {}) => {
+    if (!mount) return { name, color, sign, is: 'thing' };
+    const cfg = { width: 1000, height: 640, scroll: 'both', least: [280, 120], ...open, mount };
+    if (!('near' in open)) Object.defineProperty(cfg, 'near', { enumerable: true, configurable: true, get: mapNearNow });
+    return { name, color, sign, is: 'thing', open: cfg };
+  };
   const editors = Object.fromEntries(Object.entries({ ...Places.OF_TRACK, ...Places.OF_SONG })
     .map(([tab, q]) => [tab, kind(q.name(), q.color, q.sign, work, { height: 404 })]));
   for (const [name, q] of Object.entries(Places.ROWS)) editors[name] = kind(q.name(), q.color, q.sign, row);
   for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
   // (on the map a stage is only what is drawn on it)
-  for (const name of ['notes', 'lines', 'sound', 'mods', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
+  for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
     { draw: { glance: draw }, bare: true });
   return {
@@ -1503,12 +1573,12 @@ function newPlugin() {
     },
     // (the song and its tracks are laid out by the plan, at every size)
     rules: [
-      { kind: 'whole', set: { opensAt: 80, layout: 'stellate/studio:song', edgeWidth: 0, rule: 'none' } },
-      { kind: 'track', set: { opensAt: 80, layout: 'stellate/studio:track', fill: 'ground', edgeWidth: 0, rule: 'none' } },
+      { kind: 'whole', set: { layout: 'stellate/studio:song', edgeWidth: 0, rule: 'none' } },
+      { kind: 'track', set: { layout: 'stellate/studio:track', fill: 'ground', edgeWidth: 0, rule: 'none' } },
       // (each of these has a picture of its own)
       { kind: ['shelf', 'folder', 'entry', 'studios', 'studio', 'work', 'chapter'], set: { sign: null } },
-      { kind: ['band', 'library'], set: { opensAt: 80, layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
-      { kind: ['notes', 'lines', 'sound', 'mods', 'effects', 'strip', 'bus', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
+      { kind: ['band', 'library'], set: { layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
+      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
         set: { edgeWidth: 0, rule: 'none' } },
     ],
     views: { bar: { name: msg('studio-bar'), mount: box => top.view(box) }, dock: { name: msg('dock-name'), mount: box => dock.view(box) } },
@@ -1762,7 +1832,7 @@ const S88Surface = W.S88Surface = {
   get finder() { return finder; },
   known: id => !!Places.address(id),
   /** for a room in it (ui/room-host.js) */
-  page: { get g() { return g; }, get drawn() { return drawn; }, get touching() { return touching; }, enter, leave, outOfRoom },
+  page: { get g() { return g; }, get drawn() { return drawn; }, get touching() { return touching; }, enter, leave, outOfRoom, canCycleView, cycleView, goView },
 };
 Reflect.set(W.S88App, 'onPage', true);
 if (W.S88Rooms) {
@@ -1772,7 +1842,7 @@ if (W.S88Rooms) {
   W.S88Rooms.visit = id => S88Surface.visit(id);
   W.S88App.reference.open = () => W.S88Rooms.enter?.('room:reference');
   W.S88App.openModel = () => W.S88Rooms.enter?.('room:model');
-  W.S88Rooms.scoresMissing = () => !!W.S88App.scores?.missing();
+  W.S88Rooms.scoresMissing = () => !A.scores?.builtIn && !!A.scores?.missing();
   if (W.S88.hosting) W.S88Rooms.addIO();
   W.S88Rooms.roomId = () => S88Surface.room?.id || '';
   if (W.S88Faults) W.S88Faults.roomId = W.S88Rooms.roomId;

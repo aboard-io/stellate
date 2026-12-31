@@ -2,19 +2,21 @@
 // belong to the ordinary face. This file holds only layout, selection and the preset bank.
 (function (W) {
 'use strict';
+/** @param {string} key @param {Record<string, string|number>} [args] */
 const msg = (key, args) => W.S88L10n.t('labs-' + key, args);
 /** @param {number} x */
 const clamp = (x,lo=0,hi=100) => Math.max(lo, Math.min(hi, x));
 /** @param {number} n */
 const wave = n => n === 7 ? msg('follower') : n > 4 ? msg('envelope', { n: n - 4 }) : msg('wave', { n });
-const multiplier=p=>.0625*64**(p[0]/100)/.75;
+const multiplier=(/** @type {number[]} */ p)=>.0625*64**((p[0]??0)/100)/.75;
 // Delay Lab's four tap choices. The earlier Reverse value (50) rounds up to
 // Reverse, just as the DSP does. Nearest-mark lookup would tie it with Grain.
-const tapMode=value=>Math.round(value*3/100);
-const grainStart=matrix=>matrix+98;
-const tapColourStart=matrix=>grainStart(matrix)+3;
-const grainFields=matrix=>sequence(3).map(i=>grainStart(matrix)+i);
-const sequence = n => Array.from({ length: n }, (_, i) => i);
+const tapMode=(/** @type {number} */ value)=>Math.round(value*3/100);
+const grainStart=(/** @type {number} */ matrix)=>matrix+98;
+const tapColourStart=(/** @type {number} */ matrix)=>grainStart(matrix)+3;
+const grainFields=(/** @type {number} */ matrix)=>sequence(3).map(i=>grainStart(matrix)+i);
+const sequence = (/** @type {number} */ n) => Array.from({ length: n }, (_, i) => i);
+/** @param {number} n @param {number} code */
 function order(n, code) {
   const a = sequence(n);
   for (let i = 0; i < n; ++i) {
@@ -48,7 +50,7 @@ function groups(kind, pick) {
 
 // Local axes follow the part. Band, channel and blend have fixed addresses.
 const gain = (/** @type {number} */ db) => 10**(db/20);
-const knee = x => x / Math.sqrt(1 + x * x), fold = x => { const t = (x + 1) / 4, u = t - Math.floor(t); return u < 0.5 ? 4 * u - 1 : 3 - 4 * u; };
+const knee = (/** @type {number} */ x) => x / Math.sqrt(1 + x * x), fold = (/** @type {number} */ x) => { const t = (x + 1) / 4, u = t - Math.floor(t); return u < 0.5 ? 4 * u - 1 : 3 - 4 * u; };
 const WIDE = 4, N = 1024;
 let broken = null;
 function pane() {
@@ -68,8 +70,9 @@ function pane() {
 }
 const glass = x => { const y = pane(), p = clamp((x + WIDE) * N / (2 * WIDE), 0, N), i = Math.min(Math.floor(p), N - 1); return y[i] + (y[i + 1] - y[i]) * (p - i); };
 /** a curve as an amount sets it: the gain into it, the bend, and how much noise follows it */
+/** @param {number} kind @param {number} db @returns {{g:number, f:(x:number)=>number, noise:number}} */
 function made(kind, db) {
-  const far = db / 48, full = Math.min(1, db / 18), all = f => ({ g: gain(db), f, noise: 0 });
+  const far = db / 48, full = Math.min(1, db / 18), all = (/** @type {(x:number)=>number} */ f) => ({ g: gain(db), f, noise: 0 });
   switch (kind) {
     case 1: return all(Math.tanh);
     case 2: return all(x => { x += 0.25; const u = x > 0 ? x : x / 0.55; return x / Math.sqrt(1 + u * u); });
@@ -83,7 +86,7 @@ function made(kind, db) {
     case 11: { const r = Math.min(1, db / 30); return { g: gain(db * 0.7), f: x => (1 - r) * knee(x) + r * glass(x), noise: 0 }; }
     case 12: { const r = Math.min(1, db / 30); return { g: gain(db * 0.7), f: x => { let y = knee(x), k = 3, h = 0.5; for (let i = 0; i < 4; ++i, k *= 3, h /= 2) y += r * h * fold(k * x); return y; }, noise: 0 }; }
   }
-  const soft = x => { x = clamp(x, -3, 3); return x * (27 + x * x) / (27 + 9 * x * x); };
+  const soft = (/** @type {number} */ x) => { x = clamp(x, -3, 3); return x * (27 + x * x) / (27 + 9 * x * x); };
   return kind === 10 ? { g: gain(db * 0.5), f: soft, noise: far * 1.2 } : all(soft);
 }
 const LEANS = 0.8;
@@ -94,7 +97,7 @@ function driveCurve(kind, db, lean, x) { const c = made(kind, db), b = leaning(k
 
 const motionAxes=[[],[2,3,5,4,8],[2,3,4],[2,3,4,8],[2,3,5,4],
   [2],[2],[2,3],[2,3],[2,3,4],[2],[2],[2,3,8]];
-const motionStart=id=>[[0,20,50,20,50,0,0,26,40,51,80,0,62][id],id===7?16:50];
+const motionStart=(/** @type {number} */ id)=>[[0,20,50,20,50,0,0,26,40,51,80,0,62][id],id===7?16:50];
 const beatNames=[[],['source'],[null,null,null,null,'kind-33','drop'],
   ['depth','soft','open'],[],['position','size-label','density','kind-50','spread-label','return-label'],
   ['kind-50'],['amount-label'],['cut'],['kind-75','period','duration','fade-label',null,'duck'],
@@ -658,10 +661,10 @@ function choices(label,items,read,go,id,keys=true) {
     className:'lab-row', buttonClass:'lab-btn',
     read, choose:go,
     items:items.map(([v,s,key,art])=>({
-      value:v, label:s, ariaLabel:label+' · '+s, key,
+      value:v, label:s, ariaLabel:label+' · '+s,
       content:art!==undefined?art:icon(key)
     })),
-    decorate:(btn,item)=>{ help(btn,label+' · '+item.label,item.key||''); }
+    decorate:(btn,item,i)=>{ help(btn,label+' · '+item.label,items[i]?.[2]||''); }
   });
 }
 // The recording a room is made from: a name between two arrows, like the
@@ -1096,7 +1099,39 @@ function loopControls(ctx,el,flow,block,column,control) {
       W.setTimeout(()=>{if(el.isConnected) update();},2610);
     }
   });
+  function mainMixControl() {
+    const mixReadout=h('span',{class:'lab-mix-io'});
+    const mixSlider=help(W.S88Plain.range({
+      id:host.id+'.mainmix',
+      label:W.S88L10n.t('fxface-amount'),
+      value:ctx.x().mix??100,
+      def:100,
+      min:0,
+      max:100,
+      step:1,
+      color:'#22875a',
+      format:(/** @type {number} */ v)=>Math.round(v)+'%',
+      set:(/** @type {number} */ v,/** @type {string} */ m)=>{
+        ctx.put('mix',v,m);
+      },
+      done:host.paint,
+    }),W.S88L10n.t('fxface-amount'),'mix');
+    const head=h('div',{class:'lab-mix-head'},
+      h('span',{class:'lab-mix-title'},'Main Mix'),
+      mixReadout);
+    const syncMix=()=>{
+      const x=ctx.x(), mixVal=Math.round(x?.mix??100), active=x?.on!==0;
+      mixSlider.sees(mixVal);
+      mixReadout.textContent=active?`Wet ${mixVal}% · Dry ${100-mixVal}%`:'Bypassed';
+      mixReadout.dataset.off=active?'0':'1';
+    };
+    syncMix();
+    return { head, mixSlider, syncMix };
+  }
   const output=block('output',row(together,stop));
+  output.classList.add('lab-main-mix');
+  const loopMix=mainMixControl();
+  output.prepend(loopMix.head,loopMix.mixSlider);
   function update() {
     const loops=read(), running=W.S88App.playing(), off=ctx.x()?.on===0;
     const confirm=pending>performance.now();
@@ -1151,8 +1186,9 @@ function loopControls(ctx,el,flow,block,column,control) {
       machine.dataset.section=loopText('machine');
       output.dataset.section=msg('output-label');
       for(const b of [bank,machine]) tint(b,selected);
-      flow.replaceChildren(column(bank),column(machine,output));
+      flow.replaceChildren(column(bank),column(machine),output);
     }
+    loopMix.syncMix();
     update();
     return fields;
   };
@@ -2164,6 +2200,31 @@ function board({ctx,sheet,control,shown,status}) {
       const add=k=>setting(k,controls);
       const input=block('input',add(matrix-5),add(matrix+96));
       const output=block('output');
+      output.classList.add('lab-main-mix');
+      const mixReadout=h('span',{class:'lab-mix-io'});
+      const mixSlider=help(W.S88Plain.range({
+        id:host.id+'.mainmix',
+        label:W.S88L10n.t('fxface-amount'),
+        value:ctx.x().mix??100,
+        def:100,
+        min:0,
+        max:100,
+        step:1,
+        color:'#22875a',
+        format:(/** @type {number} */ v)=>Math.round(v)+'%',
+        set:(/** @type {number} */ v,/** @type {string} */ m)=>{
+          ctx.put('mix',v,m);
+        },
+        done:host.paint,
+      }),W.S88L10n.t('fxface-amount'),'mix');
+      mixSlider.show=()=>{
+        const x=ctx.x(), mixVal=Math.round(x?.mix??100), active=x?.on!==0;
+        mixSlider.sees(mixVal);
+        mixReadout.textContent=active?`Wet ${mixVal}% · Dry ${100-mixVal}%`:'Bypassed';
+        mixReadout.dataset.off=active?'0':'1';
+      };
+      output.append(h('div',{class:'lab-mix-head'},h('span',{class:'lab-mix-title'},'Main Mix'),mixReadout),mixSlider);
+      controls.push(mixSlider);
       appendSpec(output,spec?.output(),add);
       if(taps) appendSpec(input,spec?.input?.(p),add);
       const seq=order(taps?4:count,Math.round(p[matrix-1]*last/100));
@@ -2177,7 +2238,7 @@ function board({ctx,sheet,control,shown,status}) {
       const before=taps?[column(input),column(first,...wires),column(middle)]:
         [column(input,first),column(middle,...wires)];
       const scroll=[...flow.children].map(c=>c.scrollTop);
-      flow.replaceChildren(...before,...(taps?[column(output,whole)]:[column(whole,output)]));
+      flow.replaceChildren(...before,column(whole),output);
       [...flow.children].forEach((c,i)=>{c.scrollTop=scroll[i]||0;});
     }
     if (canSend) {
