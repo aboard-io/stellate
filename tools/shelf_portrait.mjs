@@ -165,7 +165,7 @@ export async function portrait(plan) {
       const [x] = surface[Math.floor(n*surface.length)] || [];
       if (x === undefined) throw Error(address + ' has no surface');
       const column = surface.filter(([a=0]) => Math.abs(a-x) <= 4).sort(([,a=0],[,b=0]) => a-b);
-      return /** @type {number[]} */ (column[column.length >> 1]);
+      return column[column.length >> 1] || [x,200];
     };
     const courses = play?.strings;
     const string = courses?.[Math.floor(courses.length/2)];
