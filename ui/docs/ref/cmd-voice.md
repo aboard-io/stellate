@@ -28,14 +28,15 @@ Table: Commands on this page
 | [`voice.fry`](#voice-fry) | Adds the slow creak that a voice has on its lowest notes. |
 | [`voice.glottis`](#voice-glottis) | Chooses what sounds in the throat before the mouth shapes it. |
 | [`voice.growl`](#voice-growl) | Adds a rough growl an octave below the note. |
-| [`voice.harmony`](#voice-harmony) | Sets what the singers sing together. |
 | [`voice.inhale`](#voice-inhale) | Makes the singers breathe in together before each phrase. |
 | [`voice.just`](#voice-just) | Tunes the singers of a chord pure against its root, so that the chord does not beat. |
 | [`voice.keep`](#voice-keep) | Saves the values of the voice in the library as a voice preset of your own. |
 | [`voice.leg`](#voice-leg) | Makes one leg of the path longer or shorter, in steps. |
 | [`voice.legato`](#voice-legato) | Sets how slowly the pitch moves from one note to the next. |
 | [`voice.length`](#voice-length) | Sets the length of the singer's throat. |
-| [`voice.mixed`](#voice-mixed) | Puts men and women in a group of the engine SINGER. |
+| [`voice.member`](#voice-member) | Changes what one of a choir sings, and with whose voice. |
+| [`voice.member.add`](#voice-member-add) | Adds one to the choir: up to eight with the engine SINGER, up to four with the others. |
+| [`voice.member.remove`](#voice-member-remove) | Takes one out of the choir. |
 | [`voice.nasal`](#voice-nasal) | Sets how much of the voice goes through the nose. |
 | [`voice.open`](#voice-open) | Opens or closes the jaw on every vowel. |
 | [`voice.overshoot`](#voice-overshoot) | Sets how far the pitch goes past a new note before it settles. |
@@ -473,36 +474,6 @@ song.tracks[6].patch.ops[0].growl: was 0, now 40
 
 See also: [`voice.fry`](cmd-voice.md#voice-fry), [`voice.own.growl`](cmd-voice.md#voice-own-growl).
 
-## voice.harmony
-
-```text
-voice.harmony [operator=WHOLE] value=NUMBER
-```
-
-Sets what the singers sing together.
-
-Table: Arguments of voice.harmony
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
-| `value` | number | Yes | 0 to 4 |  | 0 UNISON, 1 OCTAVES, 2 FIFTHS, 3 TRIAD, 4 SPREAD. |
-
-Needs: a VOICE operator.
-
-```spl alone
-track.select track=6
-sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
-voice.singers value=3
-voice.harmony value=3
-```
-
-```result
-song.tracks[6].patch.ops[0].harmony: was 0, now 3
-```
-
-See also: [`voice.singers`](cmd-voice.md#voice-singers), [`voice.just`](cmd-voice.md#voice-just).
-
 ## voice.inhale
 
 ```text
@@ -552,8 +523,8 @@ Needs: a VOICE operator.
 ```spl alone
 track.select track=6
 sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
-voice.singers value=3
-voice.harmony value=3
+voice.member.add sings=3
+voice.member.add sings=5
 voice.just value=100
 ```
 
@@ -561,7 +532,7 @@ voice.just value=100
 song.tracks[6].patch.ops[0].just: was 0, now 100
 ```
 
-See also: [`voice.harmony`](cmd-voice.md#voice-harmony), [Tunings and scales](../tunings.md).
+See also: [`voice.member`](cmd-voice.md#voice-member), [Tunings and scales](../tunings.md).
 
 ## voice.keep
 
@@ -678,36 +649,100 @@ song.tracks[6].patch.ops[0].len: was 0, now 14.5
 
 See also: [`voice.own.length`](cmd-voice.md#voice-own-length), [`voice.type`](cmd-voice.md#voice-type).
 
-## voice.mixed
+## voice.member
 
 ```text
-voice.mixed [operator=WHOLE] value=NUMBER
+voice.member i=WHOLE [sings=WHOLE] [voice=WHOLE] [operator=WHOLE]
 ```
 
-Puts men and women in a group of the engine SINGER. The men sing an octave under the women.
+Changes what one of a choir sings, and with whose voice. A single note is sung in the parts of all of them, in the key of the song. The notes of a chord are shared out instead.
 
-Table: Arguments of voice.mixed
+Table: Arguments of voice.member
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The member, counted from 0. The first leads. |
+| `sings` | whole number | No |  |  | The part: 1 is the tune, 3 a third over it, 5 a fifth over it, 8 an octave over it. A minus sign is under the tune: -8 is an octave under it. |
+| `voice` | whole number | No |  |  | Whose voice, with the engine SINGER: 0 Soprano, 1 Mezzo-soprano, 2 Contralto, 3 Tenor, 4 Baritone, 5 Bass. |
 | `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
-| `value` | number | Yes | 0 to 1 |  | 0 all alike, 1 men and women. |
+
+Needs: a VOICE operator with more than one singer.
+
+```spl alone
+track.select track=6
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
+voice.singers value=2
+voice.member i=1 sings=-8 voice=4
+```
+
+```result
+song.tracks[6].patch.ops[0].members: added [{"sings":1,"voice":4},{"sings":-8,"voice":4}]
+```
+
+See also: [`voice.member.add`](cmd-voice.md#voice-member-add), [`voice.member.remove`](cmd-voice.md#voice-member-remove), [`voice.just`](cmd-voice.md#voice-just).
+
+## voice.member.add
+
+```text
+voice.member.add [sings=WHOLE] [voice=WHOLE] [operator=WHOLE]
+```
+
+Adds one to the choir: up to eight with the engine SINGER, up to four with the others.
+
+Table: Arguments of voice.member.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `sings` | whole number | No |  |  | The part: 1 is the tune, 3 a third over it, 5 a fifth over it, 8 an octave over it. A minus sign is under the tune: -8 is an octave under it. Without it, a part that nobody has yet. |
+| `voice` | whole number | No |  |  | Whose voice, with the engine SINGER: 0 Soprano, 1 Mezzo-soprano, 2 Contralto, 3 Tenor, 4 Baritone, 5 Bass. Without it, the leader's voice, or a lower one for a part under the tune. |
+| `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
 
 Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
 sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
-voice.engine value=6
-voice.singers value=8
-voice.mixed value=1
+voice.member.add sings=3
+voice.member.add sings=5
 ```
 
 ```result
-song.tracks[6].patch.ops[0].mixed: added 1
+song.tracks[6].patch.ops[0].choir: was 2, now 3
+song.tracks[6].patch.ops[0].members length: was 2, now 3
 ```
 
-See also: [`voice.singers`](cmd-voice.md#voice-singers), [`voice.engine`](cmd-voice.md#voice-engine).
+See also: [`voice.member`](cmd-voice.md#voice-member), [`voice.singers`](cmd-voice.md#voice-singers).
+
+## voice.member.remove
+
+```text
+voice.member.remove i=WHOLE [operator=WHOLE]
+```
+
+Takes one out of the choir. The others keep their parts.
+
+Table: Arguments of voice.member.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The member, counted from 0. |
+| `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
+
+Needs: a VOICE operator with more than one singer.
+
+```spl alone
+track.select track=6
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
+voice.singers value=3
+voice.member.remove i=2
+```
+
+```result
+song.tracks[6].patch.ops[0].choir: was 3, now 2
+song.tracks[6].patch.ops[0].members: added [{"sings":1,"voice":4},{"sings":1,"voice":4}]
+```
+
+See also: [`voice.member.add`](cmd-voice.md#voice-member-add).
 
 ## voice.nasal
 
@@ -2057,7 +2092,7 @@ song.tracks[6].patch.width: was 30, now 70
 song.tracks[6].patch.ops[0].choir: was 1, now 3
 ```
 
-See also: [`voice.harmony`](cmd-voice.md#voice-harmony), [`voice.spread`](cmd-voice.md#voice-spread), [`voice.stage`](cmd-voice.md#voice-stage), [Voices and lyrics](../voices.md#a-choir).
+See also: [`voice.member`](cmd-voice.md#voice-member), [`voice.spread`](cmd-voice.md#voice-spread), [`voice.stage`](cmd-voice.md#voice-stage), [Voices and lyrics](../voices.md#a-choir).
 
 ## voice.spread
 

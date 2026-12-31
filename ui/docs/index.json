@@ -23615,7 +23615,7 @@
   "group": "Commands",
   "number": "7.173",
   "path": "ref/cmd-voice",
-  "cells": 84,
+  "cells": 85,
   "heads": [
    {
     "id": "voice-aim",
@@ -23670,10 +23670,6 @@
     "text": "voice.growl"
    },
    {
-    "id": "voice-harmony",
-    "text": "voice.harmony"
-   },
-   {
     "id": "voice-inhale",
     "text": "voice.inhale"
    },
@@ -23698,8 +23694,16 @@
     "text": "voice.length"
    },
    {
-    "id": "voice-mixed",
-    "text": "voice.mixed"
+    "id": "voice-member",
+    "text": "voice.member"
+   },
+   {
+    "id": "voice-member-add",
+    "text": "voice.member.add"
+   },
+   {
+    "id": "voice-member-remove",
+    "text": "voice.member.remove"
    },
    {
     "id": "voice-nasal",
@@ -23967,7 +23971,7 @@
   "group": "Commands",
   "number": "7.174",
   "path": "ref/cmd-words",
-  "cells": 11,
+  "cells": 10,
   "heads": [
    {
     "id": "words-edit",
@@ -24008,10 +24012,6 @@
    {
     "id": "words-unpron",
     "text": "words.unpron"
-   },
-   {
-    "id": "words-voices",
-    "text": "words.voices"
    },
    {
     "id": "related-topics",
@@ -26380,11 +26380,6 @@
     "sub": 1
    },
    {
-    "id": "more-than-one-voice",
-    "text": "More than one voice",
-    "sub": 1
-   },
-   {
     "id": "audio-clip",
     "text": "Audio clip",
     "sub": 1
@@ -26479,6 +26474,11 @@
    {
     "id": "morph",
     "text": "Morph",
+    "sub": 1
+   },
+   {
+    "id": "choir",
+    "text": "Choir",
     "sub": 1
    },
    {

@@ -9964,7 +9964,12 @@
     "stage.bus": [
       "value"
     ],
-    "stage.canon": [],
+    "stage.canon": [
+      "track",
+      "pad",
+      "g",
+      "velocity"
+    ],
     "stage.depth": [
       "track",
       "pad",
@@ -11248,10 +11253,6 @@
       "operator",
       "value"
     ],
-    "voice.harmony": [
-      "operator",
-      "value"
-    ],
     "voice.inhale": [
       "operator",
       "value"
@@ -11275,9 +11276,20 @@
       "operator",
       "value"
     ],
-    "voice.mixed": [
-      "operator",
-      "value"
+    "voice.member": [
+      "i",
+      "sings",
+      "voice",
+      "operator"
+    ],
+    "voice.member.add": [
+      "sings",
+      "voice",
+      "operator"
+    ],
+    "voice.member.remove": [
+      "i",
+      "operator"
     ],
     "voice.nasal": [
       "operator",
@@ -11601,13 +11613,6 @@
     ],
     "words.unpron": [
       "word"
-    ],
-    "words.voices": [
-      "how",
-      "beats",
-      "apart",
-      "under",
-      "third"
     ],
     "yard.add": [
       "kind",

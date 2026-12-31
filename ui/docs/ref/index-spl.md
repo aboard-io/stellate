@@ -3859,14 +3859,15 @@ This index lists every function, library function, command and block word of SPL
 - [voice.fry](cmd-voice.md#voice-fry), Voice commands
 - [voice.glottis](cmd-voice.md#voice-glottis), Voice commands
 - [voice.growl](cmd-voice.md#voice-growl), Voice commands
-- [voice.harmony](cmd-voice.md#voice-harmony), Voice commands
 - [voice.inhale](cmd-voice.md#voice-inhale), Voice commands
 - [voice.just](cmd-voice.md#voice-just), Voice commands
 - [voice.keep](cmd-voice.md#voice-keep), Voice commands
 - [voice.leg](cmd-voice.md#voice-leg), Voice commands
 - [voice.legato](cmd-voice.md#voice-legato), Voice commands
 - [voice.length](cmd-voice.md#voice-length), Voice commands
-- [voice.mixed](cmd-voice.md#voice-mixed), Voice commands
+- [voice.member](cmd-voice.md#voice-member), Voice commands
+- [voice.member.add](cmd-voice.md#voice-member-add), Voice commands
+- [voice.member.remove](cmd-voice.md#voice-member-remove), Voice commands
 - [voice.nasal](cmd-voice.md#voice-nasal), Voice commands
 - [voice.open](cmd-voice.md#voice-open), Voice commands
 - [voice.overshoot](cmd-voice.md#voice-overshoot), Voice commands
@@ -4010,7 +4011,6 @@ This index lists every function, library function, command and block word of SPL
 - [words.track](cmd-words.md#words-track), Lyric commands
 - [words.tune](cmd-words.md#words-tune), Lyric commands
 - [words.unpron](cmd-words.md#words-unpron), Lyric commands
-- [words.voices](cmd-words.md#words-voices), Lyric commands
 - [worn](lib-room.md#worn), The room library
 - [wrap](lib-cube.md#wrap), The cube library
 - [wrap_at](lib-lists.md#wrap-at), The lists library

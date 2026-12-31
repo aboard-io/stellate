@@ -236,6 +236,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Chip and driver commands](cmd-chip.md)
 - [Chip sounds and the music driver](../chips.md)
 - [Chips](ref-filters.md#chips), Filters
+- [Choir](../song-format.md#choir), The song format
 - [CHOIR](ref-destinations.md#choir), Modulation destinations
 - [Choose a machine](../room.md#choose-a-machine), Machines in the Room
 - [Choose a sound by a slider](../spl-cookbook.md#choose-a-sound-by-a-slider), Recipes
@@ -758,7 +759,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Modules](../spl-modules.md)
 - [More and Less](../making-changes.md#more-and-less), Making changes
 - [More SPL commands](cmd-additional.md)
-- [More than one voice](../song-format.md#more-than-one-voice), The song format
 - [More than one voice](../voices.md#more-than-one-voice), Voices and lyrics
 - [Morph](../song-format.md#morph), The song format
 - [Motion commands](cmd-motion.md)
