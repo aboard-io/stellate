@@ -19,6 +19,8 @@ function isControl(v){
 }
 /** @type {(() => void) | null} */
 let close=null;
+/** the open genre's own undo and redo: a key pressed anywhere in the lab goes there (ui/room-host.js) @type {StudioHistory | null} */
+let history=null;
 function stop(){ close?.(); close=null; }
 
 const rowHeight=22;
@@ -270,11 +272,12 @@ function editor(box,map,back,host){
    * @returns {Promise<boolean | undefined>} */
   async function send(i,values,group){
     if(busy||!i.enabled){status.textContent=i.why;return undefined;}
-    if(i.meta.confirm&&!W.confirm(i.meta.confirm)) return undefined;
+    const ask=i.meta.confirm||W.S88GenreStudio.replaces?.(i,values);
+    if(ask&&!W.confirm(ask)) return undefined;
     try{
       busy=true;
       /** @type {StudioHow} */
-      const how={...group!==undefined&&{group},confirmed:!!i.meta.confirm};
+      const how={...group!==undefined&&{group},confirmed:!!ask};
       const result=await map.run(i.key,values,how);
       if(result.ok&&i.meta.target) target=i.meta.target;
       if(result.ok&&i.meta.kind==='move') moved={group:i.group,...values};
@@ -341,7 +344,7 @@ async function mount(container,host,createAtlas){
   /** @type {{ destroy(): void } | null} */
   let atlas=null;
   function leave(){
-    atlas?.destroy(); atlas=null;
+    atlas?.destroy(); atlas=null; history=null;
     if(C.when('design.genre.hearStop')) C.exec('design.genre.hearStop');
   }
   close=()=>{disposed=true;leave();container.replaceChildren();};
@@ -379,12 +382,13 @@ async function mount(container,host,createAtlas){
       /** @type {StudioAtlasOptions['renderers']} */
       const renderers={genre:{draw:{glance},mount:(box,map)=>editor(box,map,back,host)}};
       container.replaceChildren(canvas);
+      history=studio.history;
       atlas=build(canvas,studio,{renderers,open:['studio']});
     }
     /** @param {string} name */
     function show(name){
       const g=sure(band.genre(name),'genre '+name);
-      detail.replaceChildren(h('p',{},[g.tradition,g.place,band.pulse(g.meter).name,g.mode,g.bpm+' BPM'].filter(Boolean).join(' · ')),
+      detail.replaceChildren(h('p',{},[g.tradition,g.place,band.pulse(g.meter).name,G.modeName?.(g.mode),g.bpm+' BPM'].filter(Boolean).join(' · ')),
         h('p',{},g.who?.filter(Boolean).join(' · ')));
     }
     container.replaceChildren(h('section',{class:'pl gs-landing'},h('div',{},
@@ -397,5 +401,5 @@ async function mount(container,host,createAtlas){
   }
   await back();
 }
-W.S88GenreStudioLab={mount,stop};
+W.S88GenreStudioLab={mount,stop,history:()=>history};
 })(window);

@@ -322,7 +322,7 @@ root.S88VideoScore = {
     ],
     [
      "BLEED",
-     "Colour bleed",
+     "Color bleed",
      0
     ],
     [

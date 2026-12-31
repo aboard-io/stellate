@@ -146,3 +146,4 @@ gs-save-failed = Choose a different name for your genre.
 gs-any = Let the band decide
 gs-per-take = Varies by take
 gs-original = Original
+gs-overwrite = You already have a genre called { $name }. Replace it?

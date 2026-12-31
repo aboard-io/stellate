@@ -156,7 +156,7 @@ interface S88GenreIntelApi {
 }
 declare var S88GenreIntel: S88GenreIntelApi;
 /** a progression's chord: a degree of the mode (0..6), a quality ('' the genre's CHORDS; B.QUALITIES), its beats (a bar by default, B.barBeats) */
-interface BandGenreChord { deg: number; q?: string; beats?: number }
+interface BandGenreChord { deg: number; q?: string; beats?: number; /** a root outside the scale: half steps from its degree */ alt?: number }
 interface BandGenreProg { name: string; chords: BandGenreChord[] }
 /** a named theme of a chair: a step a character, as themes are */
 interface BandGenreTune { name: string; text: string }

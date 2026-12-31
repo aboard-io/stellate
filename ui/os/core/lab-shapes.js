@@ -71,6 +71,8 @@ Store.define({
   }
 });
 let track=-1, pulse=-1;
+/** the track it began on, whatever its place is now (Doc.whos) @type {number|undefined} */ let who;
+const place=()=>root.S88Doc.whos().findIndex((/** @type {{id:number}} */ w)=>w.id===who);
 /** @param {Song} [song] @param {unknown} [state] @param {number} [t] @returns {ShapesScore} */
 function snapshot(song=root.S88.song,state=Store.prop(song.labs,'shapes'),t=track) {
   const s=read(state);
@@ -120,7 +122,8 @@ const ringing=new Map();
 function release(n){
   clearTimeout(ringing.get(n));
   ringing.delete(n);
-  root.S88.noteOff(track,n);
+  const t=place();
+  if(t>=0) root.S88.noteOff(t,n);
 }
 function stop(){
   clearTimeout(timer);
@@ -135,7 +138,8 @@ function later(fn,delay){
 }
 function tick(){
   const M=root.S88, song=M.song;
-  if(root.S88App.labTrack(track)<0) return stop();
+  // (a track before it was deleted or moved: the one at its place is another instrument)
+  if(place()!==track || root.S88App.labTrack(track)<0) return stop();
   pulse=step>>1;
   const ms=15000*(M._internal.DIV_STEPS[song.tracks[track]?.div??1]||1)/(song.bpm||120);
   for(const q of snapshot(song).notes) if(q.s===step){
@@ -152,7 +156,7 @@ function tick(){
 function play(t){
   stop();
   root.S88.start?.();
-  track=t; step=0; due=root.performance.now();
+  track=t; who=root.S88Doc.whos()[t]?.id; step=0; due=root.performance.now();
   tick();
 }
 const on=(/** @type {number} */ shape, /** @type {number} */ index)=>!!(Store.state('shapes').mask&bit(shape,index));

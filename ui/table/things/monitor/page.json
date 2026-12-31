@@ -1,6 +1,7 @@
 {
   "id": "table/monitor",
   "plain": true,
+  "shelf": "film",
   "sentence": "A picture tube with a rolling hold. Choose a clip or the film.",
   "near": {
     "at": [

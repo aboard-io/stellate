@@ -966,7 +966,7 @@ B.genreParts = g => {
   const bpb = barBeats(g.meter), mine = (/** @type {unknown} */ x) => Array.isArray(x) && x.length > 0;
   /** @type {BandGenreParts['progs']} */
   const progs = mine(g.progs) ? /** @type {BandGenreProg[]} */ (g.progs).map((p, i) => ({ name: String(p && p.name || PROG_NAMES[i] || 'P' + (i + 1)),
-    chords: (p && mine(p.chords) ? p.chords : [{ deg: 0 }]).map(c => ({ deg: clamp(Number(c.deg) | 0, 0, 6), q: c.q && chordSteps(c.q) ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb })) }))
+    chords: (p && mine(p.chords) ? p.chords : [{ deg: 0 }]).map(c => ({ deg: clamp(Number(c.deg) | 0, 0, 6), q: c.q && chordSteps(c.q) ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb, ...(c.alt ? { alt: Number(c.alt) } : {}) })) }))
     : (mine(g.cycles) ? /** @type {number[][]} */ (g.cycles) : [[0]]).map((c, i) => ({ name: (g.cycleNames || [])[i] || PROG_NAMES[i] || 'P' + (i + 1), chords: changesOf(g.changes?.[i] || (c && c.length ? c : [0]), bpb) }));
   const T = /** @type {(BandGenreTune[] | undefined)[]} */ (g.tunes || []);
   const tunes = [0, 1, 2].map(c => { const l = T[c]; return mine(l) ? /** @type {BandGenreTune[]} */ (l).map((x, k) => ({ name: String(x && x.name || String.fromCharCode(65 + k)), text: String(x && x.text || '') })) : [{ name: 'A', text: String((g.themes || [])[c] || '') }]; });

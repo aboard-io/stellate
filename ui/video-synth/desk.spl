@@ -26,7 +26,7 @@ let modules = [
   ["PINCH","Squeeze",50], ["SWING","Signal to X",50], ["HEAVE","Signal to Y",50]]],
  ["Out", [
   ["SYNCLOSS","Lost sync",0], ["TEAR","Tearing",0], ["GHOST","Ghost",0],
-  ["HUM","Hum bar",0], ["DROP","Dropout",0], ["BLEED","Colour bleed",0],
+  ["HUM","Hum bar",0], ["DROP","Dropout",0], ["BLEED","Color bleed",0],
   ["SLOW","Slow wave 1",22], ["SECOND","Slow wave 2",39]]]
 ]
 let sockets = {Shape:"In", Mix:"In", Colour:"Mix", Feedback:"Colour", Scan:"Feedback", Out:"Scan", Key:"Shape", Deflect:"Shape"}

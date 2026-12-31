@@ -153,6 +153,12 @@ type StudioElement = <K extends keyof HTMLElementTagNameMap>(tag: K, props?: Par
   ...children: unknown[]) => HTMLElementTagNameMap[K];
 
 interface Window {
+  /** ui/studio-labs.js: the labs, one at a time. history: the undo of one that edits something other than the song, or null */
+  S88StudioLabs: {
+    APPS: { id: string; title: string; about: string; cat: string; col: string }[];
+    SUBWAY_STATIONS: object[]; RACKS_CATALOG: object[]; LOSS_PRESETS: object[]; runtime: { activeApp: string };
+    stopAll(): void; mountStudioStage(el: HTMLElement | null, id: string, host: object): void; history(): StudioHistory | null;
+  };
   S88StudioMusic: {
     compile(song: Song, all: StudioClip[], time: StudioClock, available: (id: string) => boolean): StudioGoal[];
     advice(song: Song, all: StudioClip[], goal: StudioGoal, bar: number): StudioAdvice | undefined;
@@ -166,9 +172,15 @@ interface Window {
     surface(plan: StudioPlan, o?: { whole?: boolean }): StudioSurface;
     trackOf(song: Song, panel: Pick<StudioMember, 'seat' | 'extra'>): number;
     recipe?(): StudioRecipeMap;
+    /** what running this would replace, as a question ('' nothing) */
+    replaces?(item: StudioRecipeItem, values?: StudioJson): string;
+    /** a mode as the app's scale menus name it */
+    modeName?(mode: string): string;
   };
   S88GenreStudioLab: {
     mount(container: HTMLElement, host?: { openArrange?(): void } | null, createAtlas?: StudioAtlasMaker): Promise<void>;
     stop(): void;
+    /** the open genre's own undo, or null: ui/room-host.js gives it the keys */
+    history(): StudioHistory | null;
   };
 }
