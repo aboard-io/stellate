@@ -42,6 +42,10 @@ function compile(g,s,available=id=>!!C.get(id)){
     const opens=sections.some(x=>x.own?.opens?.includes(role));
     if(opens) weigh('sections.own.opens',12);
     const panel={...member,sound:seat>=0?g.sounds?.[seat]:tr.patch?.name,evidence,controls:[]};
+    capability(panel,'pattern','cell.set');
+    capability(panel,'new','cell.newNotes');
+    capability(panel,'copy','cell.copyNotes');
+    capability(panel,'steps','pattern.length');
     if(tr.mode===3){
       const rows=seat===0?pads.flatMap((token,pad)=>g.drums?.[token]?[pad]:[]):
         [...new Set(tr.patterns.flatMap(p=>p.notes.map(n=>n.n)))];
@@ -68,6 +72,8 @@ function compile(g,s,available=id=>!!C.get(id)){
         capability(panel,'remove','note.remove');
       }
       capability(panel,'length','note.edit');
+      capability(panel,'move','note.edit');
+      capability(panel,'draw','note.add');
       const params=['cut','res'];
       if(sequenced) params.push('fenv','glide');
       if(d.dirt) params.push('drive');
@@ -85,6 +91,8 @@ function compile(g,s,available=id=>!!C.get(id)){
   panels.sort((a,b)=>b.weight-a.weight);
   const header={key:'form',controls:[]};
   for(const [kind,id] of Object.entries({clip:'section.select',play:'transport.from',stop:'transport.stop',unsolo:'track.solo',
+    progression:'scene.prog',fork:'scene.newProg',write:'prog.write',chord:'chord.select',
+    transpose:'chord.semitone',insert:'chord.add',delete:'chord.remove',
     loop:'transport.loopBars',unloop:'transport.loopOff',tempo:'song.bpm',undo:'edit.undo',redo:'edit.redo'}))
     capability(header,kind,id);
   const plan={version:3,goal:'compose',genre:g.name,tempo:[g.bpmLo,g.bpmHi],meter:g.meter,time,
@@ -166,7 +174,7 @@ function keyboard(song,tr,from){
       const offset=cents==null?0:Math.round(cents-100*n);
       const label=M.noteName(n,tr)+(offset?' '+(offset>0?'+':'')+offset+'¢':'');
       const inside=scale?W.S88World.say(scale,n-song.key).in:M.inScale(n,song,tr);
-      cache.set(n,{label,offset,inside});
+      cache.set(n,{midi:n,label,offset,inside});
     }
     return cache.get(n);
   }
@@ -177,17 +185,21 @@ function keyboard(song,tr,from){
 function cells(part,context,add){
   const {panel,tr,pat,first,count}=part;
   const {song,clip,page,steps,time}=context;
-  const from=clip.bar*16+page*steps-first*rate(tr);
+  const from=clip.bar*16+page*steps-context.anchor*rate(tr);
   const keys=tr.mode===3?null:keyboard(song,tr,from);
   const example=panel.example?.clip===clip.k?panel.example.notes:[];
-  const notes=pat.notes.map((note,i)=>({note,i}));
+  const at=new Map();
+  pat.notes.forEach((note,i)=>{
+    if(!at.has(note.s)) at.set(note.s,[]);
+    at.get(note.s).push({note,i});
+  });
   const controls=Object.fromEntries(panel.controls.map(c=>[c.kind,c]));
   const pads=controls.pads?[...new Set([...controls.pads.rows,...pat.notes.map(n=>n.n)])].sort((a,b)=>a-b):[];
   for(let column=0;column<count;column++){
     const s=(first+column)%pat.len;
-    const here=notes.filter(x=>x.note.s===s);
+    const here=at.get(s)||[];
     const hint=example.find(q=>q.s===s);
-    const base={column,step:s,beat:time.starts.includes(column*rate(tr)),count};
+    const base={column,step:s,beat:time.starts.includes(column*rate(tr)%steps),count};
     if(controls.pads){
       for(const pad of pads){
         const row=A.drumFace(tr,pad).label||msg('gs-pad',{number:pad+1});
@@ -197,6 +209,23 @@ function cells(part,context,add){
       continue;
     }
     if(!keys) continue;
+    // A vertical coordinate is a sounding key. Store its written key too,
+    // since two adjacent columns can follow different chords.
+    if(controls.draw && (!here.length || tr.mode===0)){
+      const lo=controls.gate?24:0,hi=controls.gate?84:127;
+      const pitches=[];
+      for(let n=lo;n<=hi;n++){
+        const k=keys.sounding(s,n);
+        if(!here.some(x=>keys.sounding(s,x.note.n,x.note.o).midi===k.midi))
+          pitches.push({...k,n});
+      }
+      if(pitches.length){
+        const note={s,n:pitches[0].n,l:1,v:88};
+        add(controls.draw,'draw-'+s+'-'+here.length,{},msg('gs-add')+' '+(s+1),
+          {...base,pitches,maxLength:pat.len-s},
+          [{name:'notes',kind:'json',value:[note],required:true,label:msg('gs-add')}]);
+      }
+    }
     if(controls.add && (!here.length || tr.mode===0)){
       const n=hint?.n??pat.notes[0]?.n??60+song.key;
       // Stack another chord tone without doubling a key already there.
@@ -227,11 +256,20 @@ function cells(part,context,add){
         const lo=single?24:Math.max(0,note.n-18), hi=single?84:Math.min(127,note.n+18);
         for(let n=lo;n<=hi;n++){
           const k=keys.sounding(s,n,note.o);
-          choices.push({value:n,label:k.label+(k.inside?'':' ·')});
+          choices.push({value:n,midi:k.midi,label:k.label+(k.inside?'':' ·')});
         }
         add(controls.pitch,'pitch-'+id,single?{s}:{i},row+' '+(s+1),
-          {...extra,row,mark:shown.label,offset:shown.offset},
+          {...extra,row,mark:shown.label,offset:shown.offset,midi:shown.midi,inside:shown.inside},
           [{name:'n',kind:'choice',label:row,value:note.n,choices,required:true}]);
+      }
+      if(controls.move){
+        const positions=Array.from({length:count},(_,j)=>(first+j)%pat.len)
+          .filter(step=>step===s || (step+note.l<=pat.len && (tr.mode===0 || !at.has(step))));
+        add(controls.move,'move-'+id,{i},msg('gs-move')+' '+(s+1),
+          {...base,layer,offset:note.o||0,positions},[
+            {name:'s',kind:'choice',value:s,label:msg('gs-steps'),choices:positions.map(value=>({value,label:String(value+1)}))},
+            {name:'n',kind:'number',min:controls.gate?24:0,max:controls.gate?84:127,value:note.n,label:msg('gs-pitch')}
+          ]);
       }
       if(controls.length){
         const row=rowLabel('length');
@@ -251,7 +289,31 @@ function cells(part,context,add){
   }
 }
 
-function surface(plan){
+function harmony(song,clip,all,controls,head){
+  const progs=song.progs||[];
+  if(!progs.length) return;
+  const scene=E.sceneOf(song,clip.k),k=song.scenes.indexOf(scene);
+  const which=sc=>Math.max(0,progs.findIndex(q=>q.id===sc.prog));
+  const p=which(scene),prog=progs[p],H=W.S88ChordWhy;
+  const uses=all.filter(c=>which(E.sceneOf(song,c.k))===p).length;
+  function offer(kind,id,bind,label,extra={},fields=[]){
+    const c=controls.find(c=>c.kind===kind);
+    if(c) head(c,'harmony-'+k+'-'+p+'-'+id,bind,label,{harmony:true,...extra},fields);
+  }
+  progs.forEach((q,j)=>offer('progression','prog-'+j,{k,p:j},q.name||String(j+1),{on:p===j,uses}));
+  offer('fork','fork',{k,open:false},msg('gs-copy-chords'));
+  offer('write','write',{p},msg('gs-write-chords'),{},[
+    {name:'text',label:msg('gs-chord-text'),kind:'text',required:true,value:'I'}]);
+  prog.chords.forEach((ch,i)=>{
+    const title=H.name(ch,song);
+    offer('chord','chord-'+i,{p,i},msg('gs-chord-time',{chord:title,beats:ch.beats||4}),{title,beats:ch.beats||4});
+    for(const d of [-1,1]) offer('transpose','transpose-'+i+'-'+d,{p,i,d},msg(d>0?'gs-higher':'gs-lower'));
+    offer('insert','insert-'+i,{p,i},msg('gs-more-chord'));
+    if(prog.chords.length>1) offer('delete','delete-'+i,{p,i},msg('gs-drop-chord'));
+  });
+}
+
+function surface(plan,{whole=false}={}){
   const current=()=>M.song.band?.genre===plan.genre && !!M.song.band.members;
   const history=C.surface({placements:[]}).history;
   const listeners=new Set();
@@ -273,8 +335,10 @@ function surface(plan){
     for(const part of parts){
       if(!part.pat) continue;
       const size=rate(part.tr);
-      part.first=Math.round(from/size)%part.pat.len;
-      part.count=Math.min(part.pat.len,Math.round(Math.min(steps,clip.bars*16-from)/size));
+      part.anchor=Math.round(from/size)%part.pat.len;
+      part.first=whole?0:part.anchor;
+      part.rate=size;
+      part.count=whole?part.pat.len:Math.min(part.pat.len,Math.round(Math.min(steps,clip.bars*16-from)/size));
       part.repeats=part.pat.len*size<clip.bars*16;
       part.uses=all.filter(c=>c.pats[part.track]===part.pattern).length;
     }
@@ -297,10 +361,20 @@ function surface(plan){
       };
     }
     const head=group(plan.header);
+    harmony(song,clip,all,plan.header.controls,head);
     for(const c of plan.header.controls){
+      if(['progression','fork','write','chord','transpose','insert','delete'].includes(c.kind)) continue;
       const {kind}=c;
       if(kind==='clip'){
-        for(const x of all) head(c,'clip-'+x.k,{k:x.k},(Math.floor(x.bar*16/steps)+1)+' · '+x.name,{on:x.k===clip.k});
+        for(const x of all){
+          const first=Math.floor(x.bar*16/steps)+1;
+          head(c,'clip-'+x.k,{k:x.k},first+' · '+x.name,{on:x.k===clip.k});
+          for(let j=0;j*steps<x.bars*16;j++){
+            const start=x.bar*16+j*steps, size=Math.min(steps,x.bars*16-j*steps);
+            head({...c,kind:'bar'},'bar-'+x.k+'-'+j,{k:x.k},
+              msg('gs-bar',{number:first+j,clip:x.name}),{start,size,page:j,on:x.k===clip.k&&page===j});
+          }
+        }
       }else if(kind==='unsolo'){
         // A solo can outlive its player's clip. Always leave a way back.
         song.tracks.forEach((tr,t)=>{
@@ -334,13 +408,25 @@ function surface(plan){
           move.args,msg('gs-try'),meta);
       }
     }
-    for(const {panel,track:t,tr,pattern,pat,first,count} of parts){
-      if(!pat) continue; // A rest in this section has no editing target.
+    for(const {panel,track:t,tr,pattern,pat,first,count,anchor} of parts){
+      if(!tr) continue;
+      const choose=group(panel),k=clip.k,alone=E.sceneSections(song,k).length>1;
+      for(const c of panel.controls){
+        const put=(id,bind,label,meta={})=>choose(c,'section-'+k+'-'+id,bind,label,{bank:true,...meta});
+        if(c.kind==='pattern'){
+          put('rest',{k,t,p:-1,alone},msg('gs-no-pattern'),{on:!pat});
+          tr.patterns.forEach((q,p)=>put('pattern-'+p,{k,t,p,alone},q.name||String(p+1),{on:p===pattern,len:q.len}));
+        }else if(c.kind==='new') put('new',{k,t,alone,open:false,len:Math.max(1,Math.min(256,Math.round(clip.bars*16/rate(tr))))},msg('gs-new-pattern'));
+        else if(c.kind==='copy'&&pat) put('copy-'+pattern,{k,t,open:false},msg('gs-own-pattern'));
+      }
+      if(!pat) continue;
       const add=group(panel,{track:t,pattern});
       for(const c of panel.controls){
         const {kind,param}=c;
         if(kind==='send' && !song.buses?.[c.bus]) continue;
-        if(['level','send','mute','solo'].includes(kind)){
+        if(kind==='steps'){
+          add(c,kind,{},msg('gs-steps'),{},null);
+        }else if(['level','send','mute','solo'].includes(kind)){
           const send=kind==='send';
           add(c,kind,send?{t,k:c.bus}:{t},send?song.buses[c.bus]?.name:msg('gs-'+kind),{},['mute','solo'].includes(kind)?[]:null);
         }else if(kind==='tone'){
@@ -350,7 +436,7 @@ function surface(plan){
           add(c,kind,{dst:c.dst,vals},msg('gs-rise'),{on:pat.lanes.some(l=>l.dst===c.dst)});
         }
       }
-      cells({panel,tr,pat,first,count},{song,clip,page,steps,time:plan.time},add);
+      cells({panel,tr,pat,first,count},{song,clip,page,steps,anchor,time:plan.time},add);
     }
     return list;
   }
@@ -365,6 +451,21 @@ function surface(plan){
       const place=placements.find(p=>p.key===key);
       if(!place) continue;
       if(place.meta.rest) return {ok:false,why:msg('gs-rest')};
+      if(place.meta.kind==='draw'){
+        const q=values?.notes?.[0];
+        if(values?.notes?.length!==1 || !q || q.s!==place.meta.step ||
+            !place.meta.pitches.some(k=>k.n===q.n) || !Number.isInteger(q.l) || q.l<1 || q.l>place.meta.maxLength)
+          return {ok:false,why:msg('gs-stale')};
+        values={notes:[{s:q.s,n:q.n,l:q.l,v:88}]};
+      }
+      if(place.meta.kind==='move'){
+        const {track,pattern}=position().parts.find(x=>x.panel.key===place.group);
+        const pat=M.song.tracks[track].patterns[pattern];
+        if(!Number.isInteger(values?.n) || values.n<place.fields[1].min || values.n>place.fields[1].max ||
+           !place.meta.positions.includes(values.s) ||
+           pat.notes.some((q,i)=>i!==place.bind.i && q.s===values.s && q.n===values.n))
+          return {ok:false,why:msg('gs-stale')};
+      }
       // Stop rewinds transport. Keep the editor on the phrase being compared.
       const section=C.front().section,was=page;
       const result=map.run(key,values,how);
@@ -374,9 +475,9 @@ function surface(plan){
         page=was;
         for(const fn of listeners) fn();
       }
-      if(result.ok && place.meta.kind==='phrase'){
+      if(result.ok && (place.meta.kind==='phrase'||place.meta.kind==='bar')){
         position(); // Reset the old page before revealing the changed bar.
-        page=place.meta.evidence.page;
+        page=place.meta.page??place.meta.evidence.page;
         for(const fn of listeners) fn();
       }
       return result;
@@ -392,7 +493,7 @@ function surface(plan){
   // One optional change at a time. Observe the written music again after
   // every edit, including when a player does something else or undoes it.
   function guide(items){
-    const primary=plan.panels.find(p=>items.some(i=>i.group===p.key))?.key;
+    const primary=plan.panels.find(p=>items.some(i=>i.group===p.key&&!i.meta.bank))?.key;
     const inPart=items.filter(i=>i.meta.panel===primary);
     const of=kind=>inPart.filter(i=>i.meta.kind===kind);
     const gates=of('gate'), notes=gates.filter(i=>i.pressed);
