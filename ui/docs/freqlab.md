@@ -36,17 +36,17 @@ Choose **Three handles** or switch on **Isolator** in **Path**. Low, Middle and 
 
 ## Preset folders
 
-Open the preset name to browse 40 presets. Use the arrows to step through sounds while the same phrase plays.
+Open the preset name to browse 37 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Freqlab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Repair | Bus rumble guard | Trim subsonic motion and pull the low sides inward. |
-| Warm | Piano soundboard | Bring the lower middle forward under a softer top octave. |
-| Move | Swaying presence | A narrow lift travels between the throat and the edge of a vowel. |
-| Break | Hollow drum shell | Two sharp notches remove the low middle and the snare ring. |
-| Space | Split treble | Two different cuts pull a bright chord apart across the speakers. |
+| Repair | Bass cabinet notch | Listen for less boom around 100 Hz on bass. |
+| Warm | Eight windows | Four pairs of alternating boosts and cuts outline the spectrum. The input controls the motion of the top pair. |
+| Move | Moving hollow | Notch at 966 Hz. |
+| Break | Two radios | A square wave alternates between two bandwidths. A bell moves slowly inside the passband. Up to 5.2 LU quieter on drums. |
+| Space | Split treble | Highs sweep between speakers above a steady backing track. |
 
 ## In SPL
 

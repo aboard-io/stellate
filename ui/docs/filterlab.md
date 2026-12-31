@@ -39,17 +39,17 @@ With the point selected, the left and right arrow keys move the cutoff. Up and d
 
 ## Preset folders
 
-Open the preset name to browse 48 presets. Use the arrows to step through sounds while the same phrase plays.
+Open the preset name to browse 45 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Filterlab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Repair | Quiet pickup hum | Cut the low buzz and let a second notch follow the picking hand. |
+| Repair | Flat | Both filters are off. Turn either one on to compare it with the dry signal. |
 | Warm | Soft hands | Hear the Single stage on its own. |
-| Move | Two speed notch | The slow hollow wanders farther on strong bass notes. |
-| Break | Shaved hats | Chipped highs ride over intact kick and bass. |
-| Space | Sideband tunnel | Only the sides narrow into a distant band as the note settles. |
+| Move | Sweep in time | Hear the Low stage on its own. |
+| Break | Shaved hats | Take the bright spray off a busy hi-hat pattern. |
+| Space | Notch on the right | One side of a held chord swirls past the other. |
 
 ## In SPL
 

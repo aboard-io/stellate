@@ -62,17 +62,17 @@ Open the preset menu and choose **Save as**. **Share .spl** writes a copy you ca
 
 ## Preset folders
 
-Open the preset name to browse 42 presets. Use the arrows to step through sounds while the same phrase plays.
+Open the preset name to browse 41 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Delaylab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Repair | Bus edge double | Double only the stereo edges and keep the center beat clear. |
-| Warm | Bass shadow | A short low copy follows the bass. The brighter strokes have less shadow. |
-| Move | Turnaround | A backward tap leads into a dry repeat on the next downbeat. |
-| Break | Reverse bass skid | The bass slides backward to the right and drops an octave. |
-| Space | Late octave rain | Three high grains fall at uneven intervals around the dry vocal. |
+| Repair | Echo under the vocal | The input follower lowers the first two taps during loud words. A dark, diffuse reply trails behind. Up to 2.8 LU quieter on chords. |
+| Warm | Bass shadow | A dark lower echo follows the bass riff. |
+| Move | Turnaround | A backward swell leads the mix into the next downbeat. |
+| Break | Reverse bass skid | A backward bass note slides down and to the right. |
+| Space | Late octave rain | High, scattered echoes sparkle around the singer. |
 
 ## In SPL
 

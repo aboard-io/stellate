@@ -14,6 +14,7 @@ const colors = {
   LIMITLAB:'#ffc24f', DELAYLAB:'#58e3ef', VERBLAB:'#c7a0ff',
   MODLAB:'#62e3ac', PITCHLAB:'#ff87c8', BEATLAB:'#c1e65f'
 };
+let presetRevision=0;
 const modes = ['none','all','lows','highs','loud','quiet','removed','listens'];
 const glyphs = ['○','→','◣','◥','▰','▱','⊖','◉'];
 /** @type {Record<string, string>} */
@@ -251,7 +252,19 @@ function moduleFace(p,w,s,action) {
       {legend:short(label),span:9.1,format:(/** @type {number} */ v)=>value(k,v),step:.0001});
   }
   if (!page.n) {
-    const bank=W.S88Labs.presetItems(sheet);
+    // The factory bank normally materializes on first read through Later.
+    // A host may still be showing the short native sheet while inserts load.
+    let bank=W.S88Labs.presetItems(sheet);
+    /** @type {(()=>void)|undefined} */
+    let refill;
+    if(bank.length<sheet.lab.mixes.length) W.S88L?.presetsReady?.('inserts')?.then(()=>{
+      const fresh=F.sheetOf(fx,s);
+      if(fresh.presets.length<=bank.length) return;
+      bank=W.S88Labs.presetItems(fresh);
+      w.dirty=true;
+      presetRevision++;
+      refill?.();
+    });
     const current=()=>bank.findIndex(item=>item.mix===fx.mix && item.p.every((v,k)=>v===fx.p[k]) &&
       (fx.labClock||[]).every((/** @type {number} */ v,/** @type {number} */ k)=>v===(item.labClock?.[k]||0)) &&
       (kind!=='beat' || M.rowsOf(fx).every((v,k)=>v===(item.rows?.[k]||''))));
@@ -274,7 +287,7 @@ function moduleFace(p,w,s,action) {
       {key:'presets.next',legend:msg('desk-next'),span:9.1});
     action(x,-6.3,name,(run,_id,e)=>{
       const shelf=W.S88Plain.h('div',{class:'lab-shelf'});
-      W.S88Labs.presetShelf({sheet,shelf,bank,nice:String,bpm:()=>s.bpm,
+      const fill=()=>W.S88Labs.presetShelf({sheet,shelf,bank,nice:String,bpm:()=>s.bpm,
         recall(item) { W.S88Plain.closeMenu(); apply(item,run); },
         showPreset() {
           const match=current();
@@ -284,6 +297,8 @@ function moduleFace(p,w,s,action) {
           });
         }
       });
+      fill();
+      refill=()=>{ if(shelf.isConnected) fill(); };
       W.S88Plain.menu(anchorAt(e),[shelf],{cls:'ff-lab desk-presets',label:msg('desk-all-presets')});
     },{key:'presets.all',legend:recallName(name),span:9.1});
   }
@@ -508,5 +523,5 @@ function draw(w,P,print,block,pad,updates) {
     row[4]=w.dim?0:.35+.75*(w.signal||0);
   });
 }
-W.S88RoomMachine={wing,visible,modes};
+W.S88RoomMachine={wing,visible,modes,get presetRevision(){return presetRevision;}};
 })(window);

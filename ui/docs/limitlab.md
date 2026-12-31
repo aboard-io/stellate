@@ -28,17 +28,17 @@ voice as its key. The track still plays its own notes.
 
 ## Preset folders
 
-Open the preset name to browse 28 presets. Use the arrows to step through sounds while the same phrase plays.
+Open the preset name to browse 20 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Limitlab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Repair | Main peak net | The wet ceiling catches only the strongest hits. Listen for an even bass release. |
-| Warm | Drum body | Bring close compression up behind the dry snare and kick. |
-| Move | Swelling cymbals | A long rising envelope adds more swell to the high band. |
-| Break | Short circuit drums | Fast ducking into a closing gate leaves little bursts between the hits. Expect quieter sustained notes. |
-| Space | Left room swell | The left room microphone rises later than the right. |
+| Repair | Low end stays put | A steady bass compressor anchors two moving upper bands. Loud notes widen the middle threshold sweep. |
+| Warm | Three jobs | Compress the low band, sharpen the middle and de-ess the top. A slow wave moves the upper threshold. Up to 2.2 LU quieter on chords. |
+| Move | Alternating attack | Hard hits alternate with softer swells on a steady beat. Up to 3.5 LU quieter on bass. |
+| Break | Short circuit drums | Break a drum loop into short uneven bursts. Up to 3.1 LU quieter on drums. |
+| Space | Parallel drum room | The dry attack passes through a gate and punch stage. Mix in the more heavily squeezed branch. |
 
 ## Related topics
 

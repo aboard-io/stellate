@@ -80,17 +80,17 @@ Use Keys for a played part that needs no lookahead.
 
 ## Preset folders
 
-Open the preset name to browse 36 presets. Use the arrows to step through sounds while the same phrase plays.
+Open the preset name to browse 29 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Pitchlab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Repair | Tight center vocal | A fast chromatic correction holds the center and leaves the sides alone. |
-| Warm | Guitar low choir | A soft choir doubles the guitar below the melody. |
-| Move | Pulse of air | Breath and pitch trade places on a regular pulse. |
-| Break | Falling tape voice | The shifted voice sags as a long syllable settles. |
-| Space | Crossed detune | A sharp left copy and a flat right copy widen the dry chord. |
+| Repair | Gentle tune | Tune. The pitch guide is set to Song. |
+| Warm | Guitar low choir | A low cluster of voices hums under a guitar chord. |
+| Move | Hold the third | A fast gate envelope brings the lead into tune. Sustain the note and the harmony rises over ringing strings. Up to 4.0 LU quieter on bass. |
+| Break | Small metal voice | A thin metallic whisper follows the shape of each word. |
+| Space | Crossed detune | Two wavering doubles pull the singer in opposite directions. |
 
 ## Related topics
 

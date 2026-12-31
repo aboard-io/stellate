@@ -38,17 +38,17 @@ To bring out the upper notes of a bass:
 
 ## Preset folders
 
-Open the preset name to browse 48 presets. Use the arrows to step through sounds while the same phrase plays.
+Open the preset name to browse 44 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Fuzzlab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Repair | Bass drum point | Bring the initial strike through the soft knee and clamp the body. |
+| Repair | Bass drum point | Give a soft kick a sharp knock above its thump. |
 | Warm | Transient glass | A fast envelope catches the bright edge. A slower one shifts weight toward the oxide after the punch. |
-| Move | Square switch | Alternate between the folded and unfolded pick on a steady guitar figure. |
-| Break | Broken bass cone | A lopsided half wave hits a small speaker. Loud notes shift the bias. |
-| Space | Wide tape grain | The side signal develops a grainy edge as the piano dies away. |
+| Move | Square switch | A repeating change of grit puts accents on steady strums. |
+| Break | Bass to brass | Turn a plain bass riff into a brassy octave buzz. |
+| Space | Guitar left wall | A gritty left channel pulls a clean guitar off center. |
 
 ## In SPL
 

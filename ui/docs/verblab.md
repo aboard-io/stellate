@@ -44,17 +44,17 @@ To use a recorded room, set **Space** to **Impulse**. Under **Recording**, choos
 
 ## Preset folders
 
-Open the preset name to browse 52 presets. Use the arrows to step through sounds while the same phrase plays.
+Open the preset name to browse 49 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Verblab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Repair | Bass cabinet wall | A large closed cabinet adds body just behind the direct bass. |
-| Warm | Gold snare wash | A plate gives the snare a soft bright rim between hits. |
-| Move | Glass string shimmer | The high glass strings drift into focus as the piano settles. |
-| Break | Side spring rattle | Only the stereo edges clatter against a spring behind the beat. |
-| Space | Atrium crossing | A tall glass room spreads out behind the bus without crowding the bass. |
+| Repair | Close booth | Early → Diffuser → Room. Adjust Decay to change the length of the tail. Up to 2.5 LU quieter on chords. |
+| Warm | Gold snare wash | A bright wash blooms behind the snare and clears for the next hit. |
+| Move | Glass string shimmer | A glassy high ring floats above the ends of chords. |
+| Break | Silo clang | Turn a snare hit into a hollow metal clang. |
+| Space | Forest clearing | Soft, widely spaced reflections carry a voice outdoors. |
 
 ## In SPL
 

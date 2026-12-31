@@ -2500,6 +2500,7 @@ interface S88RoomSafeApi {
 }
 declare var S88RoomSafe: S88RoomSafeApi;
 interface S88RoomMachineApi {
+  readonly presetRevision: number;
   wing(panel: unknown, song: Song, page: number): void;
   visible(P: unknown, x: number): boolean;
   modes: readonly string[];

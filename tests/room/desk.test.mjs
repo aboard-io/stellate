@@ -22,6 +22,68 @@ const dense = { ...song, tracks: Array.from({ length:32 }, (_,i) =>
   ({ name:'Track ' + i, inserts:types[i] ? [M.insert({ type:types[i] })] : [] })),
   buses:Array.from({ length:16 }, (_,i) => ({ name:'Bus ' + i })) };
 
+/** @param {unknown} w
+ * @returns {asserts w is {S88Later?:{ran:(file:string)=>boolean}, S88L:{presetsReady:(kind:string)=>Promise<unknown>},
+ * S88RoomMachine:{presetRevision:number}}} */
+function checkRoomHost(w) {
+  assert(w && typeof w==='object' && 'S88RoomMachine' in w && 'S88L' in w);
+}
+test('Going straight to the Room loads the factory bank and redraws a late preset page', async ()=>{
+  /** @type {unknown} */
+  const host=window;
+  checkRoomHost(host);
+  const file='os/app/lab-bank.js', later=host.S88Later;
+  const L=host.S88L, ready=L.presetsReady;
+  const look=desk.look('desk'), t={...cabinet('desk'),keep:{},px:20};
+  const draw=()=>look.draw({ in(/** @type {unknown} */ _o,/** @type {()=>void} */ f){ f(); }, part(){} },t);
+  C.exec('bus.select',{g:0});
+  // With S88_LATER=1 the real loader runs on the first sheet read.
+  if(later) assert(!later.ran(file));
+  draw();
+  if(later) assert(later.ran(file));
+  const full=M.labBank, type=t.keep.panel.wing.active.type;
+  assert(full && full[type].length===M.LABS[type].mixes.length);
+  const last=full[type].at(-1);
+  const lab=M.LABS[type];
+  const params= (/** @type {number} */ index)=>lab.fields.map(
+    (/** @type {[string,string,number]} */ field,/** @type {number} */ k)=>full[type].at(index).values[k]??field[2]);
+  assert(C.exec('insert.lab',{g:0,slot:0,type,p:params(-1),mix:lab.mixes.at(-1)}));
+  draw();
+  const wing=t.keep.panel.wing, revision=host.S88RoomMachine.presetRevision;
+  let requested='';
+  let finish=()=>{};
+  const pending=new Promise(resolve=>{finish=()=>resolve(true);});
+  try {
+    M.labBank=undefined;
+    L.presetsReady=kind=>{ requested=kind; return pending; };
+    wing.page=wing.pages.length-1;
+    wing.dirty=true;
+    draw();
+    const short=t.keep.panel.wing;
+    assert.equal(requested,'inserts');
+    assert.notEqual(short.pageName,last.name);
+    M.labBank=full;
+    finish();
+    await pending;
+    assert(short.dirty);
+    assert.equal(host.S88RoomMachine.presetRevision,revision+1);
+    draw();
+    assert.notEqual(t.keep.panel.wing,short);
+    assert.equal(t.keep.panel.wing.pageName,last.name);
+    let next;
+    t.keep.panel.wing.controls.find((/** @type {{key:string}} */ q)=>q.key==='wing.presets.prev').perform((/** @type {string} */ id,/** @type {{p:number[]}} */ args)=>{
+      assert.equal(id,'insert.lab');
+      next=args.p;
+    });
+    assert.deepEqual(next,params(-2));
+  } finally {
+    L.presetsReady=ready;
+    M.labBank=full;
+    Doc.load(song);
+    C.exec('track.select',{t:0});
+  }
+});
+
 test('Desk has a labelled control for each mixer action or a documented exception', () => {
   const page = readFileSync('ui/daw-mixer.js','utf8'), notes = readFileSync('docs/ROOM-DESK.md','utf8');
   const ids = new Set(desk.panel(song).controls.map(q => q.command));

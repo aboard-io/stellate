@@ -3,6 +3,8 @@
 #
 # Short starts can end in [mix, folder, level note]. A mix of -1 uses the Lab default.
 # New rows hold [title, folder, listening note, wet %, parts, settings, routes].
+# Append the listening source for an addition. The offline audit checks it
+# on both songs. This metadata never enters the processor settings.
 # A route is [source, field, signed depth %, optional multiplier]. Waves are
 # bipolar. Env1 and Env2 follow the gate. Level follows the input amplitude.
 # Targeting Depth1 moves the first route's depth. Mix moves the wet return.
@@ -65,7 +67,7 @@ export def expand(fields, recipes)
     let mix = -1
     let folder = "basics"
     let about = ""
-    if len(row) == 7
+    if len(row) == 7 or len(row) == 8
       folder = row[1]
       about = row[2]
       mix = row[3]
@@ -110,7 +112,11 @@ export def expand(fields, recipes)
         fail f"Check the range of {key}"
       end
     end
-    push(bank, [row[0], changes, mix, folder, about])
+    let item = [row[0], changes, mix, folder, about]
+    if len(row) == 8
+      push(item, row[7])
+    end
+    push(bank, item)
   end
   return bank
 end
