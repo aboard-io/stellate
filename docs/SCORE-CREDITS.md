@@ -295,6 +295,39 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Song Without Words in B minor, Op. 30 No. 4](https://archive.org/details/schirmerslibrary00unse_omr) | Felix Mendelssohn | Martin R. Lucas, Public Resource |
 | [Song Without Words in D major, Op. 30 No. 5](https://archive.org/details/schirmerslibrary00unse_omr) | Felix Mendelssohn | Martin R. Lucas, Public Resource |
 
+## MIT (Stellate)
+
+| Score | Composer | Credit or edition |
+|---|---|---|
+| [Twinkle, Twinkle, Little Star (Ah! vous dirai-je, maman)](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/twinkle-twinkle.ly) | Traditional | Stellate |
+| [Ode to Joy, theme](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/ode-to-joy.ly) | Ludwig van Beethoven | Stellate |
+| [Mary Had a Little Lamb](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/mary-had-a-little-lamb.ly) | Traditional | Stellate |
+| [Frère Jacques](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/frere-jacques.ly) | Traditional | Stellate |
+| [Au clair de la lune](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/au-clair-de-la-lune.ly) | Traditional | Stellate |
+| [Alouette, refrain](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/alouette.ly) | Traditional | Stellate |
+| [London Bridge Is Falling Down](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/london-bridge.ly) | Traditional | Stellate |
+| [Row, Row, Row Your Boat](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/row-your-boat.ly) | Traditional | Stellate |
+| [Hot Cross Buns](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/hot-cross-buns.ly) | Traditional | Stellate |
+| [Yankee Doodle](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/yankee-doodle.ly) | Traditional | Stellate |
+| [Oh! Susanna](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/oh-susanna.ly) | Stephen Foster | Stellate |
+| [Amazing Grace (New Britain)](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/amazing-grace.ly) | Traditional | Stellate |
+| [Greensleeves, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-greensleeves.ly) | Traditional | Stellate |
+| [Auld Lang Syne](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/auld-lang-syne.ly) | Traditional | Stellate |
+| [Silent Night, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-silent-night.ly) | Franz Xaver Gruber | Stellate |
+| [Jingle Bells, chorus](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/jingle-bells.ly) | James Lord Pierpont | Stellate |
+| [Joy to the World, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-joy-to-the-world.ly) | Lowell Mason | Stellate |
+| [Good King Wenceslas, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-good-king-wenceslas.ly) | Traditional | Stellate |
+| [O Come, All Ye Faithful, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-o-come-all-ye-faithful.ly) | John Francis Wade | Stellate |
+| [Deck the Halls (Nos Galan)](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/deck-the-halls.ly) | Traditional | Stellate |
+| [Lullaby, easy (Wiegenlied, Op. 49 No. 4)](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-brahms-lullaby.ly) | Johannes Brahms | Stellate |
+| [Minuet in G major, first half](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-minuet-in-g.ly) | Christian Petzold | Stellate |
+| [Für Elise, opening](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-fur-elise.ly) | Ludwig van Beethoven | Stellate |
+| [Canon in D major, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-pachelbel-canon.ly) | Johann Pachelbel | Stellate |
+| [Surprise Symphony, theme](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-surprise-symphony.ly) | Joseph Haydn | Stellate |
+| [Largo from the New World Symphony, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-largo-new-world.ly) | Antonín Dvořák | Stellate |
+| [Little Hans (Hänschen klein)](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/lightly-row.ly) | Traditional | Stellate |
+| [Clementine](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/clementine.ly) | Percy Montrose | Stellate |
+
 ## Public domain, transcribed from the edition
 
 | Score | Composer | Credit or edition |

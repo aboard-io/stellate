@@ -1,0 +1,148 @@
+# Frère Jacques
+# Traditional (unknown), 1780
+# Score: https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/frere-jacques.ly
+# Licence: MIT (Stellate). Encoded by Stellate.
+# A setting of our own, written from the tune itself.
+# Dynamics: as printed in the score.
+#
+# FRERE JACQUES: 116 BPM, C MAJOR, 2 tracks, 19 bars
+# Brother John, a French round. The second time, the left hand sings the same tune two bars behind.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "FRERE JACQUES", bpm: 116, scale: "MAJOR", prog: {text: "C", bars: 8},
+  buses: [
+    {
+      name: "Verblab", color: "TEAL", level: 62,
+      inserts: [
+        {
+          "type": "VERBLAB", mix: 100,
+          p: [
+            50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 75, 0, 0,
+          ],
+          sync: 0, cell: 0,
+        },
+      ],
+      joins: [],
+    },
+  ],
+  id: "score-frere-jacques", meter: {"num": 4, den: 4},
+  play: {
+    amount: 50, phrases: [0, 40, 64, 82, 128, 194, 224, 242, 288, 288], tune: [[0, 0], [224, 1]],
+    loud: [[0, 54, 128, 54, 128, 78, 272, 78, 280, 54], [0, 54, 128, 54, 128, 78, 272, 78, 280, 54]],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {id: "p1", name: "BARS 1-8", chords: [{root: "C", q: "MAJ", inv: 0, beats: 32}]},
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "C", q: "MAJ", inv: 0, beats: 16}, {root: "C", q: "MAJ", inv: 1, beats: 8},
+      {root: "C", q: "MAJ", inv: 2, beats: 8},
+    ],
+  },
+  {id: "p3", name: "BARS 17-18", chords: [{root: "C", q: "MAJ", inv: 0, beats: 12}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1, 1], prog: "p2"},
+  {id: "s3", name: "BARS 17-18", color: "YELLOW", pats: [2, 2], prog: "p3"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 8}, # BARS 9-16
+  {scene: "s3", bars: 3}, # BARS 17-18
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "C4", 4, 54, {fi: 1, w: "Frè-"}], [4, "D4", 4, 54, {w: "re"}], [8, "E4", 4, 54, {w: "Jac-"}],
+    [12, "C4", 4, 54, {w: "ques,"}],
+    [16, "C4", 4, 54, {w: "Frè-"}], [20, "D4", 4, 54, {w: "re"}], [24, "E4", 4, 54, {w: "Jac-"}],
+    [28, "C4", 4, 54, {w: "ques,"}],
+    [32, "E4", 4, 54, {fi: 3, w: "Dor-"}], [36, "F4", 4, 54, {w: "mez"}], [40, "G4", 8, 54, {w: "vous?"}],
+    [48, "E4", 4, 54, {w: "Dor-"}], [52, "F4", 4, 54, {w: "mez"}], [56, "G4", 8, 54, {w: "vous?"}],
+    [64, "G4", 2, 54, {fi: 4, w: "Son-"}], [66, "A4", 2, 54, {fi: 5, w: "nez"}], [68, "G4", 2, 54, {w: "les"}],
+    [70, "F4", 2, 54, {w: "ma-"}], [72, "E4", 4, 54, {w: "ti-"}], [76, "C4", 4, 54, {w: "nes,"}],
+    [80, "G4", 2, 54, {w: "Son-"}], [82, "A4", 2, 54, {w: "nez"}], [84, "G4", 2, 54, {w: "les"}],
+    [86, "F4", 2, 54, {w: "ma-"}], [88, "E4", 4, 54, {w: "ti-"}], [92, "C4", 4, 54, {w: "nes,"}],
+    [96, "C4", 4, 54, {fi: 4, w: "Din,"}], [100, "G3", 4, 54, {fi: 1, w: "din,"}],
+    [104, "C4", 8, 54, {w: "don."}],
+    [112, "C4", 4, 54, {w: "Din,"}], [116, "G3", 4, 54, {w: "din,"}], [120, "C4", 8, 54, {w: "don."}],
+  ]},
+  {name: "9-16", "len": 128, notes: [
+    [0, "C5", 4, 78, {fi: 1, w: "Frè-"}], [4, "D5", 4, 78, {w: "re"}], [8, "E5", 4, 78, {w: "Jac-"}],
+    [12, "C5", 4, 78, {w: "ques,"}],
+    [16, "C5", 4, 78, {w: "Frè-"}], [20, "D5", 4, 78, {w: "re"}], [24, "E5", 4, 78, {w: "Jac-"}],
+    [28, "C5", 4, 78, {w: "ques,"}],
+    [32, "E5", 4, 78, {fi: 3, w: "Dor-"}], [36, "F5", 4, 78, {w: "mez"}], [40, "G5", 8, 78, {w: "vous?"}],
+    [48, "E5", 4, 78, {w: "Dor-"}], [52, "F5", 4, 78, {w: "mez"}], [56, "G5", 8, 78, {w: "vous?"}],
+    [64, "G5", 2, 78, {fi: 4, w: "Son-"}], [66, "A5", 2, 78, {fi: 5, w: "nez"}], [68, "G5", 2, 78, {w: "les"}],
+    [70, "F5", 2, 78, {w: "ma-"}], [72, "E5", 4, 78, {w: "ti-"}], [76, "C5", 4, 78, {w: "nes,"}],
+    [80, "G5", 2, 78, {w: "Son-"}], [82, "A5", 2, 78, {w: "nez"}], [84, "G5", 2, 78, {w: "les"}],
+    [86, "F5", 2, 78, {w: "ma-"}], [88, "E5", 4, 78, {w: "ti-"}], [92, "C5", 4, 78, {w: "nes,"}],
+    [96, "C5", 4, 78, {fi: 4, w: "Din,"}], [100, "G4", 4, 78, {fi: 1, w: "din,"}],
+    [104, "C5", 8, 78, {w: "don."}],
+    [112, "C5", 4, 78, {w: "Din,"}], [116, "G4", 4, 78, {w: "din,"}], [120, "C5", 8, 78, {w: "don."}],
+  ]},
+  {name: "17-18", "len": 48, notes: [
+    [0, "E5", 4, 78, {fi: 3}], [4, "F5", 4, 78], [8, "G5", 8, 78],
+    [16, "E5", 4, 78], [20, "D5", 4, 66], [24, "C5", 8, 54],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
+left_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "C3", 4, 50, {fi: 1}], [4, "G2", 4, 50, {fi: 4}], [8, "C3", 8, 50],
+    [16, "C3", 4, 50], [20, "G2", 4, 50], [24, "C3", 8, 50],
+    [32, "C3", 4, 50], [36, "G2", 4, 50], [40, "C3", 8, 50],
+    [48, "C3", 4, 50], [52, "G2", 4, 50], [56, "C3", 8, 50],
+    [64, "C3", 4, 50], [68, "G2", 4, 50], [72, "C3", 8, 50],
+    [80, "C3", 4, 50], [84, "G2", 4, 50], [88, "C3", 8, 50],
+    [96, "C3", 4, 50, {fi: 5}], [100, "E3", 4, 50], [104, "C3", 8, 50],
+    [112, "C3", 4, 50], [116, "E3", 4, 50], [120, "C3", 8, 50],
+  ]},
+  {name: "9-16", "len": 128, notes: [
+    [0, "C3", 16, 74],
+    [16, "C3", 16, 74],
+    [32, "C3", 4, 74, {fi: 5}], [36, "D3", 4, 74], [40, "E3", 4, 74], [44, "C3", 4, 74],
+    [48, "C3", 4, 74], [52, "D3", 4, 74], [56, "E3", 4, 74], [60, "C3", 4, 74],
+    [64, "E3", 4, 74, {fi: 3}], [68, "F3", 4, 74], [72, "G3", 8, 74],
+    [80, "E3", 4, 74], [84, "F3", 4, 74], [88, "G3", 8, 74],
+    [96, "G3", 2, 74, {fi: 2}], [98, "A3", 2, 74, {fi: 1}], [100, "G3", 2, 74], [102, "F3", 2, 74],
+    [104, "E3", 4, 74], [108, "C3", 4, 74],
+    [112, "G3", 2, 74], [114, "A3", 2, 74], [116, "G3", 2, 74], [118, "F3", 2, 74], [120, "E3", 4, 74],
+    [124, "C3", 4, 74],
+  ]},
+  {name: "17-18", "len": 48, notes: [
+    [0, "C3", 4, 74, {fi: 1}], [4, "G2", 4, 74, {fi: 4}], [8, "C3", 8, 74],
+    [16, "C3", 4, 74], [20, "G2", 4, 62], [24, "C3", 8, 50],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  instrument: {
+    family: "model", id: "concert-grand",
+    controls: {hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50},
+  },
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

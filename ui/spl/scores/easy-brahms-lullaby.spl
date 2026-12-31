@@ -1,0 +1,134 @@
+# Lullaby, easy (Wiegenlied, Op. 49 No. 4)
+# Johannes Brahms (1833-1897), 1868
+# Score: https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-brahms-lullaby.ly
+# Licence: MIT (Stellate). Encoded by Stellate.
+# A setting of our own, written from the tune itself.
+# Dynamics: as printed in the score.
+#
+# BRAHMS LULLABY, EASY: 84 BPM, D MAJOR, 2 tracks, 13 bars
+# The tune of the song, moved to D. Rock the left hand gently and keep it under the right.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "BRAHMS LULLABY, EASY", bpm: 84, key: 2, scale: "MAJOR", prog: {text: "D A/D Bm7 A Em/A A7", bars: 2},
+  buses: [
+    {
+      name: "Verblab", color: "TEAL", level: 62,
+      inserts: [
+        {
+          "type": "VERBLAB", mix: 100,
+          p: [
+            50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 75, 0, 0,
+          ],
+          sync: 0, cell: 0,
+        },
+      ],
+      joins: [],
+    },
+  ],
+  id: "score-easy-brahms-lullaby", meter: {"num": 3, den: 4},
+  play: {
+    amount: 50, phrases: [8, 36, 56, 92, 104, 140, 152, 164, 200, 200], tune: [[8, 0]],
+    loud: [[8, 54, 180, 54, 192, 42], [8, 54, 180, 54, 192, 42]],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 0-7",
+    chords: [
+      {root: "D", q: "MAJ", inv: 0, beats: 9}, {root: "A", q: "MAJ", inv: 0, beats: 3, bass: "D"},
+      {root: "B", q: "M7", inv: 1, beats: 2}, {root: "A", q: "MAJ", inv: 0, beats: 1},
+      {root: "E", q: "MIN", inv: 0, beats: 3, bass: "A"}, {root: "A", q: "7", inv: 0, beats: 6},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 8-16",
+    chords: [
+      {root: "D", q: "MAJ", inv: 0, beats: 3}, {root: "G", q: "MAJ", inv: 0, beats: 3},
+      {root: "D", q: "MAJ", inv: 0, beats: 3}, {root: "G", q: "MAJ", inv: 1, beats: 3},
+      {root: "D", q: "MAJ", inv: 0, beats: 3}, {root: "G", q: "MAJ", inv: 0, beats: 3},
+      {root: "D", q: "MAJ", inv: 0, beats: 3}, {root: "E", q: "MIN", inv: 0, beats: 1},
+      {root: "F#", q: "MIN", inv: 1, beats: 2}, {root: "D", q: "MAJ", inv: 0, beats: 4},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 0-7", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 8-16", color: "SKY", pats: [1, 1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 6}, # BARS 0-7
+  {scene: "s2", bars: 7}, # BARS 8-16
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "0-7", "len": 96, notes: [
+    [8, "F#4", 2, 54, {fi: 2}], [10, "F#4", 2, 54], [12, "A4", 6, 54, {fi: 4}],
+    [18, "F#4", 2, 54], [20, "F#4", 4, 54], [24, "A4", 8, 54],
+    [32, "F#4", 2, 54, {fi: 2}], [34, "A4", 2, 54], [36, "D5", 4, 54, {fi: 5}], [40, "C#5", 6, 54],
+    [46, "B4", 2, 54],
+    [48, "B4", 4, 54, {fi: 4}], [52, "A4", 4, 54], [56, "E4", 2, 54, {fi: 1}], [58, "F#4", 2, 54],
+    [60, "G4", 4, 54, {fi: 3}],
+    [64, "E4", 4, 54], [68, "E4", 2, 54, {fi: 1}], [70, "F#4", 2, 54], [72, "G4", 8, 54],
+    [80, "E4", 2, 54, {fi: 1}], [82, "G4", 2, 54], [84, "C#5", 2, 54, {fi: 5}], [86, "B4", 2, 54],
+    [88, "A4", 4, 54], [92, "C#5", 4, 54, {fi: 4}],
+  ]},
+  {name: "8-16", "len": 112, notes: [
+    [0, "D5", 8, 54, {fi: 5}], [8, "D4", 2, 54, {fi: 1}], [10, "D4", 2, 54], [12, "D5", 8, 54, {fi: 5}],
+    [20, "B4", 2, 54], [22, "G4", 2, 54], [24, "A4", 8, 54, {fi: 4}],
+    [32, "F#4", 2, 54], [34, "D4", 2, 54, {fi: 1}], [36, "G4", 4, 54, {fi: 3}], [40, "A4", 4, 54],
+    [44, "B4", 4, 54],
+    [48, "A4", 8, 54, {fi: 4}], [56, "D4", 2, 54, {fi: 1}], [58, "D4", 2, 54], [60, "D5", 8, 54, {fi: 5}],
+    [68, "B4", 2, 54], [70, "G4", 2, 54], [72, "A4", 8, 54, {fi: 4}],
+    [80, "F#4", 2, 54], [82, "D4", 2, 54, {fi: 1}], [84, "G4", 4, 54, {fi: 4}], [88, "F#4", 4, 50],
+    [92, "E4", 4, 46],
+    [96, "D4", 8, 42],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
+left_hand.patterns = [
+  {name: "0-7", "len": 96, notes: [
+    [12, "D3", 4, 50, {fi: 5}],
+    [16, "A3", 4, 50, {fi: 1}], [20, "F#3", 4, 50], [24, "D3", 4, 50], [28, "A3", 4, 50],
+    [32, "F#3", 4, 50], [36, "D3", 4, 50], [40, "A3", 4, 50], [44, "A2", 4, 50],
+    [48, "D3", 4, 50], [52, "F#3", 4, 50], [56, "A3", 4, 50], [60, "A2", 4, 50, {fi: 5}],
+    [64, "E3", 4, 50], [68, "G3", 4, 50, {fi: 1}], [72, "A2", 4, 50], [76, "C#3", 4, 50],
+    [80, "E3", 4, 50], [84, "A2", 4, 50], [88, "E3", 4, 50], [92, "G3", 4, 50],
+  ]},
+  {name: "8-16", "len": 112, notes: [
+    [0, "D3", 4, 50, {fi: 5}], [4, "F#3", 4, 50], [8, "A3", 4, 50], [12, "G3", 4, 50, {fi: 5}],
+    [16, "B3", 4, 50], [20, "D4", 4, 50, {fi: 1}], [24, "D3", 4, 50], [28, "A3", 4, 50],
+    [32, "F#3", 4, 50], [36, "B2", 4, 50, {fi: 3}], [40, "A2", 4, 50], [44, "G2", 4, 50],
+    [48, "D3", 4, 50, {fi: 5}], [52, "A3", 4, 50], [56, "F#3", 4, 50], [60, "G3", 4, 50, {fi: 5}],
+    [64, "B3", 4, 50], [68, "D4", 4, 50, {fi: 1}], [72, "D3", 4, 50], [76, "A3", 4, 50],
+    [80, "F#3", 4, 50], [84, "E3", 4, 50], [88, "A3", 4, 46], [92, "A2", 4, 42],
+    [96, "D3", 8, 38], [96, "A3", 8, 38],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  instrument: {
+    family: "model", id: "concert-grand",
+    controls: {hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50},
+  },
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

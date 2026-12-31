@@ -1,0 +1,115 @@
+# Hot Cross Buns
+# Traditional (unknown), 1798
+# Score: https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/hot-cross-buns.ly
+# Licence: MIT (Stellate). Encoded by Stellate.
+# A setting of our own, written from the tune itself.
+# Dynamics: as printed in the score.
+#
+# HOT CROSS BUNS: 100 BPM, G MAJOR, 2 tracks, 9 bars
+# A street seller's call on three notes. A good first piece for two hands.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "HOT CROSS BUNS", bpm: 100, key: 7, scale: "MAJOR", prog: {text: "Em G A G Em G C D", bars: 1},
+  buses: [
+    {
+      name: "Verblab", color: "TEAL", level: 62,
+      inserts: [
+        {
+          "type": "VERBLAB", mix: 100,
+          p: [
+            50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 75, 0, 0,
+          ],
+          sync: 0, cell: 0,
+        },
+      ],
+      joins: [],
+    },
+  ],
+  id: "score-hot-cross-buns", meter: {"num": 4, den: 4},
+  play: {
+    amount: 50, phrases: [0, 16, 64, 80, 128, 128], tune: [[0, 0]],
+    loud: [[0, 66, 64, 66, 64, 78], [0, 66, 64, 66, 64, 78]],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-7",
+    chords: [
+      {root: "E", q: "MIN", inv: 1, beats: 4}, {root: "G", q: "MAJ", inv: 2, beats: 4},
+      {root: "A", q: "0 5 7 10", inv: 2, beats: 4}, {root: "G", q: "MAJ", inv: 0, beats: 4},
+      {root: "E", q: "MIN", inv: 1, beats: 4}, {root: "G", q: "MAJ", inv: 2, beats: 4},
+      {root: "C", q: "MAJ", inv: 1, beats: 2}, {root: "D", q: "MAJ", inv: 0, beats: 2},
+    ],
+  },
+  {id: "p2", name: "BARS 8", chords: [{root: "G", q: "MAJ", inv: 0, beats: 8}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-7", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 8", color: "SKY", pats: [1, 1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 7}, # BARS 1-7
+  {scene: "s2", bars: 2}, # BARS 8
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-7", "len": 112, notes: [
+    [0, "B4", 4, 66, {fi: 3, w: "Hot"}], [4, "A4", 4, 66, {w: "cross"}], [8, "G4", 8, 66, {w: "buns!"}],
+    [16, "B4", 4, 66, {w: "Hot"}], [20, "A4", 4, 66, {w: "cross"}], [24, "G4", 8, 66, {w: "buns!"}],
+    [32, "G4", 2, 66, {fi: 1, w: "One"}], [34, "G4", 2, 66, {w: "a"}], [36, "G4", 2, 66, {w: "pen-"}],
+    [38, "G4", 2, 66, {w: "ny,"}], [40, "A4", 2, 66, {w: "two"}], [42, "A4", 2, 66, {w: "a"}],
+    [44, "A4", 2, 66, {w: "pen-"}], [46, "A4", 2, 66, {w: "ny,"}],
+    [48, "B4", 4, 66, {w: "Hot"}], [52, "A4", 4, 66, {w: "cross"}], [56, "G4", 8, 66, {w: "buns!"}],
+    [64, "B4", 4, 78, {w: "Hot"}], [68, "A4", 4, 78, {w: "cross"}], [72, "G4", 8, 78, {w: "buns!"}],
+    [80, "B4", 4, 78, {w: "Hot"}], [84, "A4", 4, 78, {w: "cross"}], [88, "G4", 8, 78, {w: "buns!"}],
+    [96, "G4", 2, 78, {w: "One"}], [98, "G4", 2, 78, {w: "a"}], [100, "G4", 2, 78, {w: "pen-"}],
+    [102, "G4", 2, 78, {w: "ny,"}], [104, "A4", 2, 78, {w: "two"}], [106, "A4", 2, 78, {w: "a"}],
+    [108, "A4", 2, 78, {w: "pen-"}], [110, "A4", 2, 78, {w: "ny,"}],
+  ]},
+  {name: "8", "len": 32, notes: [
+    [0, "B4", 4, 78, {w: "Hot"}], [4, "A4", 4, 78, {w: "cross"}], [8, "G4", 8, 78, {w: "buns!"}],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
+left_hand.patterns = [
+  {name: "1-7", "len": 112, notes: [
+    [0, "G3", 4, 62, {fi: 1}], [4, "F#3", 4, 62], [8, "E3", 8, 62],
+    [16, "D3", 4, 62, {fi: 1}], [20, "D3", 4, 62], [24, "G2", 8, 62, {fi: 5}],
+    [32, "E3", 8, 62, {fi: 1}], [40, "D3", 8, 62],
+    [48, "G3", 4, 62, {fi: 1}], [52, "D3", 4, 62], [56, "G2", 8, 62],
+    [64, "G3", 4, 74, {fi: 1}], [68, "F#3", 4, 74], [72, "E3", 4, 74], [76, "B2", 4, 74],
+    [80, "D3", 4, 74], [84, "D3", 4, 74], [88, "G2", 8, 74],
+    [96, "E3", 4, 74, {fi: 3}], [100, "C3", 4, 74, {fi: 5}], [104, "D3", 4, 74], [108, "F#3", 4, 74],
+  ]},
+  {name: "8", "len": 32, notes: [
+    [0, "G3", 4, 74], [4, "D3", 4, 74], [8, "G2", 8, 74], [8, "D3", 8, 74],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  instrument: {
+    family: "model", id: "concert-grand",
+    controls: {hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50},
+  },
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data
