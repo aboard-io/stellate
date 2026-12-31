@@ -84,64 +84,67 @@ async function runApart(g, src, values, closed) {
 }
 const controls = vars => [...vars.values()].flatMap(v => root.S88DocCells.controls(v)).filter((c, i, a) => a.findIndex(x => x.key === c.key) === i);
 
-// ---- the editor: a text box that shows nothing but its caret, over the same words in colour
+// ---- the editor: CodeMirror 6 (ui/vendor/codemirror.js + ui/kit/spl-cm.js)
 function editor({ src, changed, run }) {
-  const Ide = root.S88Ide, ta = h('textarea', { spellcheck: false, autocapitalize: 'off', autocomplete: 'off', wrap: 'off', 'aria-label': msg('script-script'), 'data-k': 'script-text' }), code = h('pre', { 'aria-hidden': 'true' }), gut = h('div', { class: 'gut', 'aria-hidden': 'true' }), pop = h('div', { class: 'comp', role: 'listbox', id: 'spl-words', hidden: true, 'aria-label': msg('script-what-can-come-here') });
-  const says = h('button', { type: 'button', class: 'errs', 'aria-live': 'polite', hidden: true, onclick: () => goLine((bad || note).line) }), page = h('div', { class: 'page' }, code, ta, pop), el = h('div', { class: 'ed', 'data-scroll': 'script' }, gut, page); let bad = null, note = null, timer = 0, items = [], at = 0, rep = 0;
-  const narrow = matchMedia('(max-width: 820px)');
-  const syncScroll = () => {
-    if (ta.scrollTop) { el.scrollTop += ta.scrollTop; ta.scrollTop = 0; }
-    if (ta.scrollLeft) { if (!narrow.matches) el.scrollLeft += ta.scrollLeft; ta.scrollLeft = 0; }
+  const Ide = root.S88Ide, CM = root.S88SplCodeMirror;
+  const says = h('button', { type: 'button', class: 'errs', 'aria-live': 'polite', hidden: true, onclick: () => goLine((bad || note).line) });
+  const el = h('div', { class: 'ed', 'data-scroll': 'script', 'data-k': 'script-text' });
+  let bad = null, note = null, timer = 0;
+  const cm = CM.mount(el, {
+    doc: src,
+    ariaLabel: msg('script-script'),
+    complete(text, pos, explicit) {
+      const r = Ide.getCompletions(text, pos, text, '', 'SCRIPT', 'spl');
+      if (!explicit && !r.word) return null;
+      const items = (r.items || []).filter(x => x.insert).slice(0, 24);
+      if (!items.length) return null;
+      return {
+        from: pos - (r.word ? r.word.length : 0),
+        options: items.map(x => ({
+          label: x.label,
+          apply: x.insert,
+          detail: x.sig !== x.label ? plain(x.sig || '') : '',
+          info: plain(x.doc || ''),
+        })),
+      };
+    },
+    onChange(text) { bad = null; changed(text); clearTimeout(timer); timer = setTimeout(check, 320); },
+    onRun: run,
+    onFormat: () => tidy(),
+    onEscape: () => { const b = el.closest('.nroom')?.querySelector('[data-k=script-run]'); if (b instanceof HTMLElement) b.focus(); },
+  });
+  const syncDiag = () => {
+    const items = [];
+    if (bad) items.push({ line: bad.line || 1, message: plain(bad.error), severity: 'error' });
+    else if (note) items.push({ line: note.line || 1, message: note.text, severity: 'warning' });
+    cm.setDiagnostics(items);
   };
-  const wrap = () => {
-    ta.wrap = narrow.matches ? 'soft' : 'off';
-    if (narrow.matches) el.scrollLeft = ta.scrollLeft = 0;
-    syncScroll();
-    pop.hidden = true;
+  const show = (b, n) => {
+    bad = b && b.line >= 0 ? b : null;
+    note = !bad && n || null;
+    says.hidden = !bad && !note;
+    says.classList.toggle('note', !!note);
+    if (note) says.textContent = msg('script-error-at-line', { line: note.line, error: note.text });
+    if (bad) says.textContent = bad.line ? msg('script-error-at-line', { line: bad.line, error: plain(bad.error) }) : plain(bad.error);
+    syncDiag();
   };
-  wrap();
-  narrow.addEventListener('change', wrap);
-  // The caret is in a transparent textarea. Measure its place in the matching
-  // highlighted line, where a long word may have wrapped several times.
-  function caret(row, column) {
-    const line = code.children[row];
-    if (!line) return { x: 0, y: 0 };
-    const nodes = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
-    for (let n = nodes.nextNode(); n; n = nodes.nextNode()) {
-      if (column > n.length) { column -= n.length; continue; }
-      const r = document.createRange();
-      r.setStart(n, column);
-      r.collapse(true);
-      const box = r.getBoundingClientRect(), origin = page.getBoundingClientRect();
-      if (box.height) return { x: box.left - origin.left, y: box.bottom - origin.top };
-    }
-    return { x: 0, y: line.offsetTop + line.offsetHeight };
-  }
-  const draw = () => { const r = Ide.renderHighlightedHtml(ta.value, 'spl', 1, bad ? bad.line : 0, 0); code.innerHTML = r.codeHtml; gut.innerHTML = r.gutterHtml; syncScroll(); };
-  const show = (b, n) => { bad = b && b.line >= 0 ? b : null; note = !bad && n || null; says.hidden = !bad && !note; says.classList.toggle('note', !!note); if (note) says.textContent = msg('script-error-at-line', { line: note.line, error: note.text }); if (bad) says.textContent = bad.line ? msg('script-error-at-line', { line: bad.line, error: plain(bad.error) }) : plain(bad.error); draw(); };
-  const check = () => { const r = Ide.analyze(ta.value, ta.value, 'full', null, 'SCRIPT', {}); show(r.ok ? null : { line: r.editorLine || r.line || 0, error: r.error }, Ide.notes(r.ok ? ta.value : '')[0]); };
-  // (laid out one way, as the library's are; one undo takes it back)
+  const check = () => {
+    const val = cm.value;
+    const r = Ide.analyze(val, val, 'full', null, 'SCRIPT', {});
+    show(r.ok ? null : { line: r.editorLine || r.line || 0, error: r.error }, Ide.notes(r.ok ? val : '')[0]);
+  };
   const tidy = () => {
-    const now = root.S88SplFmt.format(ta.value), line = ta.value.slice(0, ta.selectionStart).split('\n').length;
-    if (now !== ta.value) { ta.focus(); ta.select(); put(now); goLine(Math.min(line, now.split('\n').length)); hide(); }
+    const cur = cm.value, now = root.S88SplFmt.format(cur);
+    if (now !== cur) {
+      const line = cm.view.state.doc.lineAt(cm.view.state.selection.main.head).number;
+      cm.setValue(now);
+      cm.goLine(Math.min(line, now.split('\n').length));
+    }
   };
-  const goLine = n => { const lines = ta.value.split('\n'), i = lines.slice(0, Math.max(0, n - 1)).reduce((a, l) => a + l.length + 1, 0); ta.focus(); ta.setSelectionRange(i, i + (lines[n - 1] || '').length); el.scrollTop = Math.max(0, (code.children[n - 1]?.offsetTop ?? (n - 1) * lineH()) - 3 * lineH()); syncScroll(); };
-  const lineH = () => parseFloat(getComputedStyle(code).lineHeight) || 24, hide = () => { pop.hidden = true; items = []; ta.removeAttribute('aria-activedescendant'); };
-  const put = (text, back = 0) => { if (back) ta.setSelectionRange(ta.selectionStart - back, ta.selectionEnd); if (!document.execCommand('insertText', false, text)) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } };
-  const take = i => { const x = items[i]; hide(); if (x) { ta.focus(); put(x.insert, x.replace || 0); hide(); } };
-  function suggest(force) { const pos = ta.selectionStart; if (pos !== ta.selectionEnd) return hide(); const r = Ide.getCompletions(ta.value, pos, ta.value, '', 'SCRIPT', 'spl'); if (!force && !r.word) return hide(); items = r.items.filter(x => x.insert).slice(0, 8); if (!items.length) return hide(); at = 0; rep = r.word.length;
-    const line = ta.value.slice(0, pos).split('\n'), px = parseFloat(getComputedStyle(code).fontSize) * 0.602; pop.replaceChildren(...items.map((x, i) => h('div', { role: 'option', id: 'spl-w' + i, 'aria-selected': String(!i), onpointerdown: e => { e.preventDefault(); take(i); } }, h('b', null, x.label), h('small', null, plain(x.doc || (x.sig !== x.label ? x.sig : '') || '')))));
-    const column = line.at(-1).length, point = caret(line.length - 1, column);
-    pop.hidden = false; const y = point ? point.y : line.length * lineH() + 12, left = Math.max(0, (point ? point.x : column * px) - rep * px); pop.style.top = (y + pop.offsetHeight > Math.max(page.clientHeight, el.scrollTop + el.clientHeight) && y > pop.offsetHeight + lineH() ? y - pop.offsetHeight - lineH() - 4 : y) + 'px'; pop.style.left = Math.min(left, Math.max(0, el.clientWidth + el.scrollLeft - pop.offsetWidth - 60)) + 'px'; ta.setAttribute('aria-activedescendant', 'spl-w0'); }
-  ta.addEventListener('scroll', syncScroll);
-  ta.addEventListener('input', e => { bad = null; draw(); changed(ta.value); clearTimeout(timer); timer = setTimeout(check, 350); if (e.inputType && /^insertText|^delete/.test(e.inputType)) suggest(); else hide(); });
-  ta.addEventListener('blur', () => setTimeout(hide, 120)); ta.addEventListener('click', () => { syncScroll(); hide(); });
-  ta.addEventListener('keydown', e => { const cmd = e.metaKey || e.ctrlKey; e.stopPropagation(); // (the page's own keys play notes and leave the room: not while a script is being typed)
-    if (!pop.hidden) { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); at = (at + d + items.length) % items.length; [...pop.children].forEach((c, i) => { c.setAttribute('aria-selected', String(i === at)); if (i === at) c.scrollIntoView({ block: 'nearest' }); }); ta.setAttribute('aria-activedescendant', 'spl-w' + at); return; } if ((e.key === 'Enter' || e.key === 'Tab') && !cmd) { e.preventDefault(); take(at); return; } if (e.key === 'Escape') { hide(); return; } if (/^Arrow|Home|End/.test(e.key)) hide(); }
-    if (e.shiftKey && e.altKey && e.code === 'KeyF') { e.preventDefault(); tidy(); }
-    else if (cmd && e.key === 'Enter') { e.preventDefault(); run(); } else if (e.ctrlKey && e.key === ' ') { e.preventDefault(); suggest(true); } else if (e.key === 'Escape') { const b = el.closest('.nroom').querySelector('[data-k=script-run]'); if (b) b.focus(); }
-    else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); put('  '); } else if (e.key === 'Enter' && !cmd) { const line = ta.value.slice(0, ta.selectionStart).split('\n').pop(), ind = /^ */.exec(line)[0], deep = /^\s*(for|if|else|while|repeat|def|effect|mangle|voice|chain|fused|per_block)\b/.test(line) && !/\bend\s*$/.test(line) ? '  ' : ''; if (ind || deep) { e.preventDefault(); put('\n' + ind + deep); } } });
-  const set = text => { ta.value = text; check(); hide(); }; set(src); return { el, says, ta, set, show, check, tidy, close() { narrow.removeEventListener('change', wrap); clearTimeout(timer); }, get value() { return ta.value; } };
+  const goLine = n => cm.goLine(n);
+  const set = text => { cm.setValue(text); check(); };
+  check();
+  return { el, says, ta: cm.dom, set, show, check, tidy, close() { clearTimeout(timer); cm.destroy(); }, get value() { return cm.value; } };
 }
 
 // ---- the console: one line at a time, on the open song
@@ -161,16 +164,112 @@ function consoleHost(g) {
 let repl = null; const lines = [];
 function consoleBox(g) {
   if (!repl) repl = root.S88Repl.create(consoleHost(g));
-  const log = h('div', { class: 'log', role: 'log', 'aria-label': msg('script-console'), 'data-scroll': 'console' }), sug = h('div', { class: 'sug' }), at = h('label', { for: 'spl-line' }), inp = h('input', { class: 'pl-in', id: 'spl-line', 'data-k': 'console', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: msg('script-one-line-try-bpm-120') });
-  const take = t => { inp.value = t; inp.focus(); look(); }, line = x => h('div', { class: 'l-' + x.kind }, x.line ? h('button', { type: 'button', class: 'link', onclick: () => take(x.line) }, x.text) : x.text, x.made ? root.S88ReplLine.picture(x.made, take) : null), push = (kind, text) => { const x = { kind, text: typeof text === 'string' ? text : String(text && text.text || text || ''), made: text && text.made, line: text && text.line }; lines.push(x); if (lines.length > 400) lines.shift(); log.append(line(x)); log.scrollTop = 1e6; };
+  const log = h('div', { class: 'log', role: 'log', 'aria-live': 'polite', 'aria-relevant': 'additions', 'aria-label': msg('script-console'), 'data-scroll': 'console' });
+  const live = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+  const sug = h('div', { class: 'sug', id: 'spl-line-help', 'aria-label': 'Suggestions' }), at = h('label', { for: 'spl-line' });
+  const inpHost = h('div', { class: 'cm-repl-host', 'data-k': 'console' });
+  const CM = root.S88SplCodeMirror;
+  let prompt = null;
+  let fallback = null;
+  const getVal = () => (prompt ? prompt.value : fallback ? fallback.value : '');
+  const setVal = v => { if (prompt) prompt.setValue(v); else if (fallback) { fallback.value = v; fallback.setSelectionRange(1e4, 1e4); } };
+  const focusVal = () => { if (prompt) prompt.focus(); else if (fallback) fallback.focus(); };
+  const clearDiag = () => { if (prompt) prompt.setDiagnostics([]); };
+  const take = t => { setVal(t); clearDiag(); focusVal(); look(); };
+  const linkRe = /(#\/docs\/[a-z0-9_/-]+|#room:[a-z0-9_:/-]+|#lab:[a-z0-9_:/-]+)/gi;
+  const renderText = text => {
+    const s = String(text || '');
+    if (!linkRe.test(s)) return s;
+    linkRe.lastIndex = 0;
+    const out = [];
+    let last = 0, m;
+    while ((m = linkRe.exec(s))) {
+      if (m.index > last) out.push(s.slice(last, m.index));
+      const href = m[1];
+      out.push(h('a', { class: 'link', href, onclick: e => { e.preventDefault(); if (href.startsWith('#/docs/')) root.location.hash = href; else g.enter(href.slice(1)); } }, href));
+      last = m.index + href.length;
+    }
+    if (last < s.length) out.push(s.slice(last));
+    return out;
+  };
+  const line = x => h('div', { class: 'l-' + x.kind }, x.line ? h('button', { type: 'button', class: 'link', onclick: () => take(x.line) }, x.text) : renderText(x.text), x.made ? root.S88ReplLine.picture(x.lineText ? { ...x.made, lineText: x.lineText } : x.made, take) : null);
+  const push = (kind, text) => {
+    const s = typeof text === 'string' ? text : String(text && text.text || text || '');
+    const x = { kind, text: s, made: text && text.made, line: text && text.line, lineText: text && text.lineText };
+    lines.push(x); if (lines.length > 400) lines.shift(); log.append(line(x)); log.scrollTop = 1e6;
+    if (kind === 'err' || kind === 'out') live.textContent = s.slice(0, 320);
+  };
   const previousList = A.consoleList;
-  const list = A.consoleList = text => log.isConnected && (push('out', text), true); // (a command that lists something, such as faults.list)
-  const look = () => { const v = inp.value, r = v.trim() ? repl.suggest(v) : null, items = r ? r.items.slice(0, 6) : root.S88ReplLine.starts().concat([['help', msg('script-try-help')], ['show', msg('script-try-show')], ['= c4 e g', msg('script-try-notes')], ['bpm 120', msg('script-try-tempo')]].map(([l, d]) => ({ label: l, insert: l, desc: d }))); sug.replaceChildren(...items.map(i => h('button', { type: 'button', class: 'pl-b pl-q', title: i.desc || null, onclick: () => { inp.value = i.insert; inp.focus(); look(); } }, i.label)), h('small', null, r && r.help ? plain(typeof r.help === 'string' ? r.help : [r.help.syntax, r.help.desc].filter(Boolean).join('. ')) : '')); };
-  let busy = false; const go = async () => { const v = inp.value.trim(); if (!v || busy) return; busy = true; inp.value = ''; if (/^clear$/i.test(v)) { lines.length = 0; log.replaceChildren(); } else try { A.U.track = g.U.t; A.U.arrange.at = g.U.k; const r = await repl.run(v, push); if (r && r.prefill) inp.value = r.prefill; } catch (e) { push('err', e.message); } busy = false; look(); where(); inp.focus(); };
-  inp.addEventListener('input', look); inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); inp.value = e.key === 'ArrowUp' ? repl.histUp() : repl.histDown(); inp.setSelectionRange(1e4, 1e4); look(); } else if (e.key === 'Tab' && !e.shiftKey && inp.value.trim()) { const i = repl.suggest(inp.value).items[0]; if (i && i.insert !== inp.value) { e.preventDefault(); inp.value = i.insert; look(); } } else if (e.key === 'Escape') { if (inp.value) { inp.value = ''; look(); } else inp.blur(); } });
+  const list = A.consoleList = text => log.isConnected && (push('out', text), true);
+  const look = () => {
+    const v = getVal(), r = v.trim() ? repl.suggest(v) : null;
+    const items = r ? r.items.slice(0, 6) : root.S88ReplLine.starts().concat([
+      ['help', msg('script-try-help')],
+      ['labs', 'List all 10 Effect Labs, Voice Lab, and Canvas'],
+      ['intel', 'Read full song intelligence summary'],
+      ['genres', 'Browse & search genres'],
+      ['= c4 e g', msg('script-try-notes')],
+      ['bpm 120', msg('script-try-tempo')],
+    ].map(([l, d]) => ({ label: l, insert: l, desc: d })));
+    sug.replaceChildren(...items.map(i => h('button', { type: 'button', class: 'pl-b pl-q', title: i.desc || null, onclick: () => take(i.insert) }, i.label)), h('small', null, r && r.help ? plain(typeof r.help === 'string' ? r.help : [r.help.syntax, r.help.desc].filter(Boolean).join('. ')) : 'Tab: complete · Shift+Enter: newline · ↑/↓: history'));
+  };
+  let busy = false;
+  const go = async () => {
+    const v = getVal().trim(); if (!v || busy) return;
+    busy = true; setVal(''); clearDiag();
+    if (/^clear$/i.test(v)) { lines.length = 0; log.replaceChildren(); live.textContent = 'Console cleared.'; }
+    else try {
+      A.U.track = g.U.t; A.U.arrange.at = g.U.k;
+      const r = await repl.run(v, push);
+      if (r && r.prefill) { setVal(r.prefill); if (prompt) prompt.setDiagnostics([{ line: 1, message: live.textContent || 'Check command', severity: 'error' }]); }
+    } catch (e) {
+      push('err', e.message);
+      if (prompt) prompt.setDiagnostics([{ line: 1, message: e.message, severity: 'error' }]);
+    }
+    busy = false; look(); where(); focusVal();
+  };
+  if (CM && typeof CM.mountRepl === 'function') {
+    prompt = CM.mountRepl(inpHost, {
+      id: 'spl-line',
+      ariaLabel: msg('script-console'),
+      ariaDescribedBy: 'spl-line-help',
+      placeholder: msg('script-one-line-try-bpm-120'),
+      complete(text, pos) {
+        const r = repl.suggest(text.slice(0, pos));
+        const items = (r && r.items || []).slice(0, 20);
+        if (!items.length) return null;
+        return {
+          from: 0,
+          filter: false,
+          options: items.map(it => ({
+            label: it.label || it.insert,
+            apply: it.insert,
+            detail: it.cat || '',
+            info: it.desc || '',
+          })),
+        };
+      },
+      onChange() { clearDiag(); look(); },
+      onSubmit: go,
+      onHistUp: () => repl.histUp(),
+      onHistDown: () => repl.histDown(),
+    });
+  } else {
+    fallback = h('input', { class: 'pl-in', id: 'spl-line', 'aria-describedby': 'spl-line-help', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: msg('script-one-line-try-bpm-120') });
+    fallback.addEventListener('input', look);
+    fallback.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); go(); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setVal(e.key === 'ArrowUp' ? repl.histUp() : repl.histDown()); look(); }
+      else if (e.key === 'Tab' && !e.shiftKey && getVal().trim()) { const i = repl.suggest(getVal()).items[0]; if (i && i.insert !== getVal()) { e.preventDefault(); setVal(i.insert); look(); } }
+      else if (e.key === 'Escape') { if (getVal()) { setVal(''); look(); } else fallback.blur(); }
+    });
+    inpHost.append(fallback);
+  }
   const where = () => { at.textContent = (M.song.tracks[g.U.t] ? g.nice(M.song.tracks[g.U.t].name) : '') + ', ' + g.secName(g.U.k); };
-  for (const x of lines) log.append(line(x)); look(); root.S88ReplLine.library().then(() => { if (!inp.value) look(); }); where(); setTimeout(() => { log.scrollTop = 1e6; });
-  return { el: h('section', { class: 'con rcard', 'aria-label': msg('script-console') }, log, sug, h('div', { class: 'ask' }, at, inp, h('button', { type: 'button', class: 'pl-b', onclick: go }, msg('script-do-it')))), where, close() {
+  for (const x of lines) log.append(line(x)); look(); root.S88ReplLine.library().then(() => { if (!getVal()) look(); }); where(); setTimeout(() => { log.scrollTop = 1e6; });
+  return { el: h('section', { class: 'con rcard', 'aria-label': msg('script-console') }, live, log, sug, h('div', { class: 'ask' }, at, inpHost, h('button', { type: 'button', class: 'pl-b', onclick: go }, msg('script-do-it')))), where, close() {
+    if (prompt) prompt.destroy();
     if (A.consoleList !== list) return;
     if (previousList) A.consoleList = previousList;
     else delete A.consoleList;
@@ -185,7 +284,7 @@ function notesPicture(view) {
 }
 
 root.S88Rooms.made.script = async (el, g, id) => {
-  await root.S88Rooms.need(CSS, 'spl-bridge.js', 'spl-next.js', 'wb-ide.js', 'repl-line.js', 'repl-engine.js', 'kernel.js', 'song-runner.js', 'doc-cells.js'); await root.S88SplBridge.ensureReady().catch(() => {});
+  await root.S88Rooms.need(CSS, 'vendor/codemirror.js', 'kit/spl-cm.js', 'spl-bridge.js', 'spl-next.js', 'wb-ide.js', 'repl-line.js', 'repl-engine.js', 'kernel.js', 'song-runner.js', 'doc-cells.js'); await root.S88SplBridge.ensureReady().catch(() => {});
   const player = root.S88Audition.player();
   const rawMine = /^(?:spl:mine|macros)\//.test(id) ? id.replace(/^(?:spl:mine|macros)\//, '') : null;
   const mine = rawMine ? (own.find ? own.find(rawMine) || rawMine : rawMine) : null;
@@ -232,7 +331,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
       return typeof fn === 'function' ? Reflect.apply(fn, g, args) : undefined;
     };
     try {
-      await rooms.need('kit/spl-builder.css', 'kit/spl-builder.js');
+      await rooms.need('vendor/codemirror.js', 'kit/spl-cm.js', 'kit/spl-builder.css', 'kit/spl-builder.js');
       const splKit = await import('./kits/spl-kit/builder.mjs');
       const { loadWorkshop } = await import('./kits/instrument-kit/workshop.mjs');
       const [palette, workshop] = await Promise.all([splKit.loadSdkPalette(), loadWorkshop()]);

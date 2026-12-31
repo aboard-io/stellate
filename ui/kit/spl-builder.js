@@ -384,6 +384,8 @@
     /** @type {Map<string, number>} */
     const activeTabs = new Map();
     let codeDraft = opts.initialSpl ?? kit.blueprintToSpl(bp);
+    /** @type {{ destroy(): void } | null} */
+    let cmInst = null;
     let codeError = initialError;
     if (initialError) mode = 'code';
     let statusText = t('spl-builder-ready');
@@ -1757,19 +1759,64 @@
         ) : null,
       ) : null;
 
-      const codeTextarea = el('textarea', {
-        class: 's88-ab-code-area',
-        'aria-label': t('spl-builder-code-label'),
-        spellcheck: 'false',
-        onInput(e) { if (e.target instanceof HTMLTextAreaElement) codeDraft = e.target.value; },
-        onKeydown(e) {
-          if (e instanceof KeyboardEvent && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-            e.preventDefault();
-            applyCode(codeDraft);
-          }
-        },
-      });
-      if (codeTextarea instanceof HTMLTextAreaElement) codeTextarea.value = codeDraft;
+      /** @type {HTMLElement} */
+      let codeEditorEl;
+      const cmMod = Reflect.get(root, 'S88SplCodeMirror');
+      const cmGlobal = Reflect.get(root, 'CodeMirror');
+      if (typeof cmMod === 'object' && cmMod !== null && cmGlobal) {
+        cmInst?.destroy();
+        const cmHost = el('div', { class: 's88-ab-cm-host' });
+        const mountFn = Reflect.get(cmMod, 'mount');
+        const cmKw = Reflect.get(cmMod, 'KEYWORDS');
+        const cmBuiltins = Reflect.get(cmMod, 'BUILTINS');
+        const cmApi = typeof mountFn === 'function' ? mountFn(cmHost, {
+          doc: codeDraft,
+          ariaLabel: t('spl-builder-code-label'),
+          /** @param {string} src @param {number} pos @param {boolean} explicit */
+          complete(src, pos, explicit) {
+            const before = src.slice(0, pos);
+            const m = /([A-Za-z0-9_."'-]+)$/.exec(before);
+            const word = m && m[1] ? m[1] : '';
+            if (!explicit && !word) return null;
+            const appFns = ['app_def', 'voice', 'fx', 'state', 'rule', 'panel', 'row', 'col', 'tabs', 'slider', 'choice', 'picker', 'toggle', 'keys', 'pads', 'xy', 'meter', 'scope'];
+            /** @type {string[]} */
+            const extras = [];
+            if (cmKw instanceof Set) for (const k of cmKw) extras.push(String(k));
+            if (cmBuiltins instanceof Set) for (const b of cmBuiltins) extras.push(String(b));
+            const all = [...new Set([...appFns, ...extras])];
+            const hits = word ? all.filter(k => k.toLowerCase().startsWith(word.toLowerCase())) : all.slice(0, 20);
+            if (!hits.length) return null;
+            return { from: pos - word.length, options: hits.map(label => ({ label, type: appFns.includes(label) ? 'function' : 'keyword' })) };
+          },
+          /** @param {string} text */
+          onChange(text) { codeDraft = text; },
+          onRun() { applyCode(codeDraft); },
+        }) : null;
+        const errs = codeError ? [codeError] : (validation.ok ? [] : validation.errors);
+        if (cmApi && errs.length) cmApi.setDiagnostics(errs.map(message => {
+          const lm = /line\s+(\d+)/i.exec(String(message));
+          return { line: lm ? Number(lm[1]) : 1, message: String(message), severity: 'error' };
+        }));
+        codeEditorEl = cmHost;
+        cmInst = cmApi;
+      } else {
+        cmInst?.destroy();
+        cmInst = null;
+        const codeTextarea = el('textarea', {
+          class: 's88-ab-code-area',
+          'aria-label': t('spl-builder-code-label'),
+          spellcheck: 'false',
+          onInput(e) { if (e.target instanceof HTMLTextAreaElement) codeDraft = e.target.value; },
+          onKeydown(e) {
+            if (e instanceof KeyboardEvent && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+              e.preventDefault();
+              applyCode(codeDraft);
+            }
+          },
+        });
+        if (codeTextarea instanceof HTMLTextAreaElement) codeTextarea.value = codeDraft;
+        codeEditorEl = codeTextarea;
+      }
 
       const codePane = el('div', { class: 's88-ab-code-wrap' },
         el('div', { class: 's88-ab-inline-row' },
@@ -1795,7 +1842,7 @@
           el('button', { type: 'button', class: 'pl-b pl-primary', onClick() { applyCode(codeDraft); } }, t('spl-builder-apply-spl')),
         ),
         codeError ? el('div', { class: 's88-ab-err', role: 'alert' }, codeError) : el('div', { class: 's88-ab-ok' }, validation.ok ? t('spl-builder-valid-spl-app-blueprint-ctrl-enter-to-apply') : validation.errors.join(' · ')),
-        codeTextarea,
+        codeEditorEl,
       );
 
       /** @type {HTMLElement[]} */
@@ -1863,6 +1910,8 @@
       dispose: () => {
         if (disposed) return;
         disposed = true;
+        cmInst?.destroy();
+        cmInst = null;
         unsubscribe?.();
         window.removeEventListener('keydown', onGlobalKey);
         wrapper.remove();

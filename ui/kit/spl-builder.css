@@ -607,6 +607,8 @@
 }
 
 /* Code editor */
+.s88-ab-cm-host { flex: 1 1 auto; min-height: 220px; border: 1px solid #cbd3d8; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column }
+.s88-ab-cm-host > .cm-editor { flex: 1 1 auto; min-height: 0; height: 100% }
 .s88-ab-code-area {
   flex: 1 1 auto;
   min-height: 222px;
@@ -710,7 +712,9 @@
 .s88-ab .pl-seg { flex-shrink: 0 }
 .s88-ab .s88-ab-impact { flex-direction: column; width: 100% }
 .s88-ab :is(textarea, pre) { white-space: pre-wrap; overflow-wrap: anywhere }
-.s88-ab .s88-ab-code-area { height: auto; white-space: pre-wrap }
+.s88-ab .s88-ab-cm-host { flex: 1 1 auto; min-height: 220px; border: 1px solid #cbd3d8; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column }
+.s88-ab-cm-host > .cm-editor { flex: 1 1 auto; min-height: 0; height: 100% }
+.s88-ab-code-area { height: auto; white-space: pre-wrap }
 .s88-ab :is(.s88-ab-left, .s88-ab-right, .s88-ab-center) { overflow: auto }
 .s88-ab .s88-ab-scroll { min-height: 162px }
 

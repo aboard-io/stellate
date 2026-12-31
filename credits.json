@@ -313,6 +313,22 @@
       "group": "page"
     },
     {
+      "id": "codemirror",
+      "name": "CodeMirror",
+      "does": "Edits SPL in the script room, the app builder and the console.",
+      "author": "Marijn Haverbeke and others",
+      "license": "MIT",
+      "home": "https://codemirror.net/",
+      "files": [
+        "ui/vendor/codemirror.js"
+      ],
+      "text": "ui/vendor/licenses/codemirror.LICENSE",
+      "in": [
+        "app"
+      ],
+      "group": "page"
+    },
+    {
       "id": "marked",
       "name": "Marked",
       "does": "Parses Markdown for manual chapters and playable documents.",

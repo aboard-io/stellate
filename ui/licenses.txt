@@ -286,7 +286,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ===============================================================================
-yyjson, Surge Tuning Library, Box3D, Verstable, qsort.h, mp4-muxer, TinyLittleOffice, command-graph (MIT)
+yyjson, Surge Tuning Library, Box3D, Verstable, qsort.h, CodeMirror, mp4-muxer, TinyLittleOffice, command-graph (MIT)
 ===============================================================================
 
 yyjson:
@@ -299,6 +299,8 @@ Verstable:
   Copyright (c) 2023-2025 Jackson L. Allan
 qsort.h:
   Copyright (c) 2013, 2017 Alexey Tourbin
+CodeMirror:
+  Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 mp4-muxer:
   Copyright (c) 2023 Vanilagy
 TinyLittleOffice:
