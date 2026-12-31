@@ -1,5 +1,9 @@
 {
   "stages": {
+    "genre-studios": {
+      "jobs": "Write a part, hear it alone and edit the entire ensemble in five different genres",
+      "play": ["tools/compose/rehearse-genre-range.mjs"]
+    },
     "acid-house": {
       "jobs": "Compile a genre studio, write a bass line, switch clips and hear the band",
       "play": ["tools/compose/rehearse-genre-studio.mjs"]

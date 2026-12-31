@@ -5,39 +5,71 @@
 const {S88C:C,S88:M,S88App:A,S88Edits:E}=W, msg=W.S88L10n.t;
 const roles=['drums','bass','chords','lead'];
 const pads=['K','S','C','H','O','T','R','B'];
-const steps=16; // A page is always 16 steps, independent of clip length.
-
+const rate=tr=>M._internal.DIV_STEPS[tr.div]||1;
+function clock(g,s){
+  const pulse=M.band.pulse(s.band.meter||g.meter);
+  if(!s.meter) return {label:pulse.name,bar:pulse.transport,beat:pulse.beat,starts:pulse.starts};
+  const {num,den,bar,beat}=W.S88Piece.metre(s);
+  let start=0;
+  const starts=s.meter.groups?.map(n=>{ const at=start; start+=16*n/den; return at; });
+  return {label:num+'/'+den,bar,beat,starts:starts||Array.from({length:bar/beat},(_,i)=>i*beat)};
+}
+function trackOf(song,panel){
+  return panel.seat>=0?song.band.members[panel.seat]:song.band.added?.[panel.extra]?.track;
+}
 function compile(g,s,available=id=>!!C.get(id)){
-  const sections=g.sections||[], d=g.dials||{};
+  const sections=g.sections||[], d=g.dials||{}, time=clock(g,s);
   const panels=[], omitted=[];
   function capability(panel,kind,command,props={}){
     if(available(command)) panel.controls.push({kind,command,...props});
     else omitted.push({panel:panel.key,kind,command});
   }
-  for(const [seat,key] of roles.entries()){
-    const t=s.band.members[seat], tr=s.tracks[t];
-    if(!tr) continue;
+  // The first four seats are only the core band. The arrangement may add
+  // several players at the same seat (e.g. two separate counter-melodies).
+  const cast=roles.map((key,seat)=>({key,seat,role:key}));
+  for(const [extra,player] of (s.band.added||[]).entries()){
+    cast.push({key:'part-'+extra,seat:-1,extra,role:player.seat||player.role});
+  }
+  const used=new Set();
+  for(const member of cast){
+    const {key,seat,role}=member,t=trackOf(s,member),tr=s.tracks[t];
+    if(!tr || used.has(t) || !s.sections.some((_,k)=>E.sceneOf(s,k).pats[t]>=0)) continue;
+    used.add(t);
     const evidence=[];
     const weigh=(source,weight)=>{ if(weight) evidence.push({source,weight}); };
-    weigh('sections.with',sections.filter(x=>!x.with || x.with.includes(key)).length);
-    const opens=sections.some(x=>x.own?.opens?.includes(key));
+    weigh('sections.with',sections.filter(x=>!x.with || x.with.includes(role)).length);
+    weigh('dials.'+role,Math.ceil((d[role]||0)/5));
+    const opens=sections.some(x=>x.own?.opens?.includes(role));
     if(opens) weigh('sections.own.opens',12);
-    const panel={key,seat,sound:g.sounds?.[seat],evidence,controls:[]};
+    const panel={...member,sound:seat>=0?g.sounds?.[seat]:tr.patch?.name,evidence,controls:[]};
     if(tr.mode===3){
-      const rows=pads.flatMap((token,pad)=>g.drums?.[token]?[pad]:[]);
-      weigh('drums',rows.length*2);
+      const rows=seat===0?pads.flatMap((token,pad)=>g.drums?.[token]?[pad]:[]):
+        [...new Set(tr.patterns.flatMap(p=>p.notes.map(n=>n.n)))];
+      if(seat===0) weigh('drums',rows.length*2);
       capability(panel,'pads','drum.hit',{rows});
-    }else if(tr.mode===1 || tr.mode===2){
-      const line=seat===1?g.bassline:g.melody;
-      const slides=line?.style==='acid' || (seat===1 && (d.acid>0 || g.flags?.includes('ACID')));
+    }else{
+      const line=seat===1?g.bassline:seat===3?g.melody:null;
       if(line?.style) weigh((seat===1?'bassline':'melody')+'.style.'+line.style,4);
-      if(slides && seat===1) weigh('dials.acid',Math.ceil((d.acid||0)/5));
-      capability(panel,'gate','step.gate');
-      capability(panel,'pitch','step.pitch');
-      capability(panel,'accent','step.accent');
-      if(slides) capability(panel,'slide','step.slide');
+      if(seat===3 && g.melody?.notes) weigh('melody.notes',5);
+      const slides=seat===1?W.S88GenreSpl.read(g).bass.slides:tr.patch?.glide>0;
+      if(seat===1 && slides) weigh('bass.slides',15);
+      // The step commands address just the first note at a step. A nominally
+      // mono player can still have grace notes or a simultaneous attack.
+      const stacked=tr.patterns.some(p=>new Set(p.notes.map(n=>n.s)).size!==p.notes.length);
+      const sequenced=(tr.mode===1||tr.mode===2) && !stacked && slides;
+      if(sequenced){
+        capability(panel,'gate','step.gate');
+        capability(panel,'pitch','step.pitch');
+        capability(panel,'accent','step.accent');
+        capability(panel,'slide','step.slide');
+      }else{
+        capability(panel,'add','note.add');
+        capability(panel,'pitch','note.edit');
+        capability(panel,'remove','note.remove');
+      }
+      capability(panel,'length','note.edit');
       const params=['cut','res'];
-      if(slides) params.push('fenv','glide');
+      if(sequenced) params.push('fenv','glide');
       if(d.dirt) params.push('drive');
       for(const param of params) if(typeof tr.patch?.[param]==='number')
         capability(panel,'tone','patch.value',{param});
@@ -45,22 +77,42 @@ function compile(g,s,available=id=>!!C.get(id)){
     }
     capability(panel,'level','track.level');
     capability(panel,'mute','track.mute');
+    capability(panel,'solo','track.solo');
     if(d.echo && s.buses?.length) capability(panel,'send','track.send',{bus:0});
     panel.weight=evidence.reduce((sum,e)=>sum+e.weight,0);
     panels.push(panel);
   }
-  panels.sort((a,b)=>b.weight-a.weight || a.seat-b.seat);
+  panels.sort((a,b)=>b.weight-a.weight);
   const header={key:'form',controls:[]};
-  for(const [kind,id] of Object.entries({clip:'section.select',play:'transport.from',stop:'transport.stop',
+  for(const [kind,id] of Object.entries({clip:'section.select',play:'transport.from',stop:'transport.stop',unsolo:'track.solo',
     loop:'transport.loopBars',unloop:'transport.loopOff',tempo:'song.bpm',undo:'edit.undo',redo:'edit.redo'}))
     capability(header,kind,id);
-  return {version:1,goal:'compose',genre:g.name,tempo:[g.bpmLo,g.bpmHi],meter:g.meter,
-    form:sections.map(({name,bars,with:parts})=>({name,bars,parts:parts||roles})),
+  const plan={version:2,goal:'compose',genre:g.name,tempo:[g.bpmLo,g.bpmHi],meter:g.meter,time,
+    form:s.band.form.map(({label,bars,with:parts})=>({name:label,bars,parts:parts||panels.map(p=>p.role)})),
     header,panels,omitted};
+  // Preserve a few attacks from the band's own performance for optional
+  // suggestions when the player clears a part. Never insert a phrase on load.
+  const clip=clips(s)[entry(plan,s)];
+  for(const panel of panels){
+    const t=trackOf(s,panel),tr=s.tracks[t],p=tr.patterns[clip.pats[t]];
+    if(!p) continue;
+    const attacks=new Map();
+    for(const q of p.notes){
+      if(q.s*rate(tr)>=time.bar) continue;
+      const old=attacks.get(q.s);
+      if(!old || (q.l||1)>(old.l||1)) attacks.set(q.s,q);
+    }
+    const hits=[...attacks.values()].sort((a,b)=>a.s-b.s);
+    const anchors=time.starts.map((start,j)=>hits.find(q=>q.s*rate(tr)>=start &&
+      q.s*rate(tr)<(time.starts[j+1]??time.bar))).filter(Boolean);
+    panel.example={clip:clip.k,notes:anchors.slice(0,4).map(({s,n,l,v})=>({s,n,l,v}))};
+  }
+  return plan;
 }
 function clips(song){
   let start=0;
-  return song.sections.map(({bars},k)=>{
+  return song.sections.map(({bars,repeat},k)=>{
+    bars*=repeat||1;
     const scene=E.sceneOf(song,k), bar=start;
     start+=bars;
     return {k,bar,bars,name:scene.name,pats:scene.pats};
@@ -70,7 +122,7 @@ function entry(plan,s){
   // Prefer the earliest clip with both of the most important parts.
   const all=clips(s), top=plan.panels.slice(0,2);
   for(let n=top.length;n>0;n--){
-    const first=all.find(c=>top.slice(0,n).every(p=>c.pats[s.band.members[p.seat]]>=0));
+    const first=all.find(c=>top.slice(0,n).every(p=>c.pats[trackOf(s,p)]>=0));
     if(first) return first.k;
   }
   return 0;
@@ -80,18 +132,122 @@ async function prepare(name,seed=88){
   await M.band.ready;
   await W.S88Drawers.ready('genres');
   const song=await A.bandMake(name,seed,true);
-  const plan=compile(M.band.genre(name),song);
+  const g=M.band.genre(name);
+  // Preserve the written metre on export too. A transport bar stays 16
+  // sixteenths. A cyclic meter supplied by the score takes precedence.
+  const pulse=M.band.pulse(song.band.meter||g.meter);
+  const signature=/^(\d+)\/(\d+)$/.exec(pulse.name);
+  if(!song.meter && signature && pulse.transport!==16)
+    song.meter={num:+signature[1],den:+signature[2]};
+  const plan=compile(g,song);
   return {plan,song,seed};
 }
 function start({plan,song},blank=false){
   if(blank){
     song=W.S88Ops.clone(song);
-    const t=song.band.members[plan.panels[0].seat];
+    const t=trackOf(song,plan.panels[0]);
     const pat=song.tracks[t].patterns[E.sceneOf(song,entry(plan,song)).pats[t]];
     pat.notes=[]; pat.lanes=[]; pat.mangles=[];
   }
   if(!A.setSong(song,null,{label:plan.genre,quiet:true})) throw Error(A.songNo);
   C.exec('section.select',{k:entry(plan,M.song)});
+}
+
+// Project the pattern through the same chord and tuning readers as Notes.
+// The command edits the written key. The player sees what that key sounds like.
+function keyboard(song,tr,from){
+  const view=W.S88Heard.view(song,tr,from);
+  const scale=W.S88World.now(song).scale;
+  const cache=new Map();
+  function key(n){
+    if(!cache.has(n)){
+      const cents=W.S88Lock.tuned(song,tr,n);
+      const offset=cents==null?0:Math.round(cents-100*n);
+      const label=M.noteName(n,tr)+(offset?' '+(offset>0?'+':'')+offset+'¢':'');
+      const inside=scale?W.S88World.say(scale,n-song.key).in:M.inScale(n,song,tr);
+      cache.set(n,{label,offset,inside});
+    }
+    return cache.get(n);
+  }
+  const sounding=(s,n,o=0)=>key(view.heard(s,n,o));
+  return {sounding};
+}
+
+function cells(part,context,add){
+  const {panel,tr,pat,first,count}=part;
+  const {song,clip,page,steps,time}=context;
+  const from=clip.bar*16+page*steps-first*rate(tr);
+  const keys=tr.mode===3?null:keyboard(song,tr,from);
+  const example=panel.example?.clip===clip.k?panel.example.notes:[];
+  const notes=pat.notes.map((note,i)=>({note,i}));
+  const controls=Object.fromEntries(panel.controls.map(c=>[c.kind,c]));
+  const pads=controls.pads?[...new Set([...controls.pads.rows,...pat.notes.map(n=>n.n)])].sort((a,b)=>a-b):[];
+  for(let column=0;column<count;column++){
+    const s=(first+column)%pat.len;
+    const here=notes.filter(x=>x.note.s===s);
+    const hint=example.find(q=>q.s===s);
+    const base={column,step:s,beat:time.starts.includes(column*rate(tr)),count};
+    if(controls.pads){
+      for(const pad of pads){
+        const row=A.drumFace(tr,pad).label||msg('gs-pad',{number:pad+1});
+        add(controls.pads,'pads-'+pad+'-'+s,{pad,s},row+' '+(s+1),
+          {...base,row,on:here.some(x=>x.note.n===pad),suggest:hint?.n===pad});
+      }
+      continue;
+    }
+    if(!keys) continue;
+    if(controls.add && (!here.length || tr.mode===0)){
+      const n=hint?.n??pat.notes[0]?.n??60+song.key;
+      // Stack another chord tone without doubling a key already there.
+      const candidates=[n,...Array.from({length:24},(_,i)=>n+(i%2?-1:1)*(1+(i>>1)))];
+      const pitch=candidates.find(v=>v>=0 && v<=127 && !here.some(x=>x.note.n===v) &&
+        (v===hint?.n || keys.sounding(s,v).inside));
+      if(pitch!=null){
+        const note={s,n:pitch,l:hint?.l||1,v:hint?.v||88};
+        const row=msg('gs-add'), label=keys.sounding(s,pitch).label;
+        add(controls.add,'add-'+s+'-'+here.length,{notes:[note]},row+' '+label+' · '+(s+1),
+          {...base,row,mark:'+',suggest:!!hint&&!here.length,pitch:label});
+      }
+    }
+    for(const kind of ['gate','accent','slide']){
+      if(!controls[kind]) continue;
+      const note=here[0]?.note, row=msg('gs-'+kind);
+      const on=kind==='slide'?!!note?.g:kind==='accent'?!!note?.a:!!note;
+      add(controls[kind],kind+'-'+s,{s},row+' '+(s+1),{...base,row,on,rest:!note && kind!=='gate'});
+    }
+    for(const [layer,{note,i}] of here.entries()){
+      const id=[s,i,note.n,note.o||0].join('-'), number=layer+1;
+      const extra={...base,layer,mark:String(note.l),on:true};
+      const rowLabel=kind=>msg('gs-'+kind)+(layer?' '+number:'');
+      if(controls.pitch){
+        const single=controls.pitch.command==='step.pitch', row=rowLabel('pitch');
+        const shown=keys.sounding(s,note.n,note.o);
+        const choices=[];
+        const lo=single?24:Math.max(0,note.n-18), hi=single?84:Math.min(127,note.n+18);
+        for(let n=lo;n<=hi;n++){
+          const k=keys.sounding(s,n,note.o);
+          choices.push({value:n,label:k.label+(k.inside?'':' ·')});
+        }
+        add(controls.pitch,'pitch-'+id,single?{s}:{i},row+' '+(s+1),
+          {...extra,row,mark:shown.label,offset:shown.offset},
+          [{name:'n',kind:'choice',label:row,value:note.n,choices,required:true}]);
+      }
+      if(controls.length){
+        const row=rowLabel('length');
+        // Preserve performed durations between grid lines, even shorter
+        // than one step. Changing a pitch must never round the release.
+        const durations=new Set([note.l,.25,.5,.75]);
+        for(let l=1;l<=pat.len-s;l++) durations.add(l);
+        const choices=[...durations].sort((a,b)=>a-b).map(value=>({value,label:String(value)}));
+        add(controls.length,'length-'+id,{i},row+' '+(s+1),{...extra,row},
+          [{name:'l',kind:'choice',label:row,value:note.l,choices,required:true}]);
+      }
+      if(controls.remove){
+        const row=rowLabel('remove');
+        add(controls.remove,'remove-'+id,{i},row+' '+(s+1),{...base,layer,row,mark:'×'});
+      }
+    }
+  }
 }
 
 function surface(plan){
@@ -105,25 +261,35 @@ function surface(plan){
     if(!clip) return null;
     if(lastClip!==clip.k){ page=0; lastClip=clip.k; }
     const parts=plan.panels.map(panel=>{
-      const track=song.band.members[panel.seat], tr=song.tracks[track];
+      const track=trackOf(song,panel), tr=song.tracks[track];
       const pattern=clip.pats[track], pat=tr?.patterns[pattern];
       return {panel,track,tr,pattern,pat};
     });
-    const pages=Math.max(1,...parts.map(x=>Math.ceil((x.pat?.len||0)/steps)));
+    const steps=plan.time.bar;
+    const pages=Math.ceil(clip.bars*16/steps);
     page=Math.min(page,pages-1);
+    const from=page*steps;
+    for(const part of parts){
+      if(!part.pat) continue;
+      const size=rate(part.tr);
+      part.first=Math.round(from/size)%part.pat.len;
+      part.count=Math.min(part.pat.len,Math.round(Math.min(steps,clip.bars*16-from)/size));
+      part.repeats=part.pat.len*size<clip.bars*16;
+      part.uses=all.filter(c=>c.pats[part.track]===part.pattern).length;
+    }
     return {song,all,clip,parts,pages,page,steps};
   }
   function groups(){
     const pos=position();
     if(!pos) return [];
-    const {all,clip,parts,song,page}=pos, list=[];
+    const {all,clip,parts,song,page,steps}=pos, list=[];
     function group(panel,at){
       const placements=[];
       const map=C.surface({placements,at});
       list.push({placements,map});
       return (control,id,bind,label,extra={},fields=[])=>{
         const {kind,command}=control;
-        const key=panel.key+'-'+(at?[clip.k,at.track,at.pattern].join('-')+'-':'')+id;
+        const key=panel.key+'-'+(at?[clip.k,page,at.track,at.pattern].join('-')+'-':'')+id;
         const tip=command.startsWith('track.') || kind==='play'?C.tipOf(command,bind):label;
         placements.push({key,command,bind,label,tip,group:panel.key,
           meta:{panel:panel.key,kind,...extra},fields:fields===null?undefined:fields});
@@ -133,8 +299,13 @@ function surface(plan){
     for(const c of plan.header.controls){
       const {kind}=c;
       if(kind==='clip'){
-        for(const x of all) head(c,'clip-'+x.k,{k:x.k},(x.bar+1)+' · '+x.name,{on:x.k===clip.k});
-      }else if(kind==='play') head(c,'play',{bar:clip.bar},msg('gs-play'));
+        for(const x of all) head(c,'clip-'+x.k,{k:x.k},(Math.floor(x.bar*16/steps)+1)+' · '+x.name,{on:x.k===clip.k});
+      }else if(kind==='unsolo'){
+        // A solo can outlive its player's clip. Always leave a way back.
+        song.tracks.forEach((tr,t)=>{
+          if(tr.solo) head(c,'unsolo-'+t,{t},msg('gs-unsolo',{part:tr.name}));
+        });
+      }else if(kind==='play') head(c,'play',{bar:clip.bar+page*steps/16},msg('gs-play'));
       else if(kind==='loop' || kind==='unloop'){
         if(A.barLoop){
           const range=A.barLoop.on() && A.barLoop.range(), on=!!range && range.from===clip.bar && range.to===clip.bar+clip.bars;
@@ -143,35 +314,23 @@ function surface(plan){
         }
       }else head(c,kind,{},msg('gs-'+kind),{},kind==='tempo'?null:[]);
     }
-    for(const {panel,track:t,tr,pattern,pat} of parts){
+    for(const {panel,track:t,tr,pattern,pat,first,count} of parts){
       if(!pat) continue; // A rest in this section has no editing target.
-      const add=group(panel,{track:t,pattern}), first=page*steps;
+      const add=group(panel,{track:t,pattern});
       for(const c of panel.controls){
         const {kind,param}=c;
         if(kind==='send' && !song.buses?.[c.bus]) continue;
-        if(kind==='level'||kind==='send'||kind==='mute'){
+        if(['level','send','mute','solo'].includes(kind)){
           const send=kind==='send';
-          add(c,kind,send?{t,k:c.bus}:{t},send?song.buses[c.bus]?.name:msg('gs-'+kind),{},kind==='mute'?[]:null);
+          add(c,kind,send?{t,k:c.bus}:{t},send?song.buses[c.bus]?.name:msg('gs-'+kind),{},['mute','solo'].includes(kind)?[]:null);
         }else if(kind==='tone'){
           add(c,param,{key:param},msg('gs-'+param),{param},null);
         }else if(kind==='rise'){
           const vals=Array.from({length:pat.len},(_,i)=>Math.round(22+90*i/Math.max(1,pat.len-1)));
           add(c,kind,{dst:c.dst,vals},msg('gs-rise'),{on:pat.lanes.some(l=>l.dst===c.dst)});
-        }else{
-          const rows=kind==='pads'?[...new Set([...c.rows,...pat.notes.map(n=>n.n)])].sort((a,b)=>a-b):[null];
-          for(const pad of rows){
-            const row=pad===null?msg('gs-'+kind):A.drumFace(tr,pad).label||msg('gs-pad',{number:pad+1});
-            for(let s=first;s<Math.min(first+steps,pat.len);s++){
-              const note=pat.notes.find(n=>n.s===s && (pad===null || n.n===pad));
-              const on=kind==='slide'?!!note?.g:kind==='accent'?!!note?.a:!!note;
-              const label=row+' '+(s+1), cell={row,on,column:s-first,rest:!note && ['pitch','accent','slide'].includes(kind)};
-              if(kind==='pitch') cell.note=note?M.noteName(note.n,tr):'–';
-              add(c,[kind,pad,s].join('-'),pad===null?{s}:{pad,s},label,cell,kind==='pitch'?
-                [{name:'n',kind:'number',label,value:note?.n??36,min:24,max:84,step:1,required:true}]:[]);
-            }
-          }
         }
       }
+      cells({panel,tr,pat,first,count},{song,clip,page,steps,time:plan.time},add);
     }
     return list;
   }
@@ -190,18 +349,31 @@ function surface(plan){
   }
   function views(){
     return [{key:'studio',label:plan.genre},...plan.panels.map(p=>({
-      key:p.key,label:M.song.tracks[M.song.band.members[p.seat]]?.name||p.key,
+      key:p.key,label:M.song.tracks[trackOf(M.song,p)]?.name||p.key,
       select:i=>i.meta.panel===p.key || i.meta.panel==='form'
     }))];
   }
   // One optional change at a time. Observe the written music again after
   // every edit, including when a player does something else or undoes it.
   function guide(items){
-    const primary=plan.panels[0]?.key;
+    const primary=plan.panels.find(p=>items.some(i=>i.group===p.key))?.key;
     const inPart=items.filter(i=>i.meta.panel===primary);
     const of=kind=>inPart.filter(i=>i.meta.kind===kind);
     const gates=of('gate'), notes=gates.filter(i=>i.pressed);
-    if(gates.length<2) return null;
+    if(gates.length<2){
+      // A musician can pick different pitches. A note at the suggested
+      // time is enough, and Undo naturally brings the suggestion back.
+      const examples=inPart.filter(i=>i.meta.suggest&&i.enabled&&!i.pressed);
+      if(!examples.length) return null;
+      const actions=examples.map((i,j)=>({id:i.key,command:i.command,args:i.bind,
+        requires:j?['attack-'+(j-1)]:[],gives:['attack-'+j]}));
+      const advice=C.goals.recommend({target:actions.at(-1).gives,actions},()=>false,()=>true);
+      const item=examples.find(i=>i.key===advice.next?.id);
+      if(!item) return null;
+      const n=item.bind.notes?.[0];
+      return {item,values:{},path:advice.path,why:msg(!n?'gs-try-pad':n.l===1?'gs-try-short':'gs-try-note',
+        {step:item.meta.step+1,note:item.meta.pitch||item.meta.row,length:n?.l||1})};
+    }
     const actions=[], known=[], target=[];
     function aim(fact,holds,item,requires=[],values={}){
       if(!item) return;
@@ -243,5 +415,5 @@ function surface(plan){
     }
   };
 }
-W.S88GenreStudio={compile,entry,prepare,start,surface};
+W.S88GenreStudio={compile,entry,prepare,start,surface,trackOf};
 })(window);
