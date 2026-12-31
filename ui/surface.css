@@ -328,10 +328,12 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 .near-card.master .lvl { width: 6px; margin-inline-start: 6px }
 .near-card.master { display: flex; justify-content: center; padding: 18px 0; background: var(--pl-face); border-radius: 6px }
 @media (pointer: coarse) {
-  .near-row { min-height: var(--tap) }
-  .near.pl .hb { width: var(--tap); height: 42px; font-size: 14px; border-radius: 6px }
-  .near .rg.thin { height: 30px }
-  .near.pl .midito { height: 42px; font-size: 14px }
+  .near-row { min-height: 44px }
+  .near.pl .hb, .near.pl .midito, .near.pl .both .hb, .near .rg.thin, .near-card.actions .pl-b {
+    min-width: 44px; min-height: 44px; height: 44px;
+  }
+  .near.pl .hb, .near.pl .midito { font-size: 14px; border-radius: 6px }
+  .near.pl .hb { width: 44px }
 }
 
 /* WHAT IS STILL COMING after the start (ui/kit/loading.js): the string of ui/index.html, small, under the name of the song, or of the room that

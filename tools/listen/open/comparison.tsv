@@ -159,18 +159,18 @@ guitar	firm	110 ms	0.4131						no match	0		GestureFit.h	retain previous
 guitar	firm	170 ms	0.3992						no match	0		GestureFit.h	retain previous
 guitar	firm	250 ms	0.3833						no match	0		GestureFit.h	retain previous
 guitar	firm	350 ms	0.3454						no match	0		GestureFit.h	retain previous
-upright piano	stroke	level dB	1.3576822	0.4609784	0.0760828	2.0003708	0.3325468	0.5928521	too little evidence	37	vsco	engine.tsv#2	unchanged
-upright piano	stroke	0–40 ms dB	2.3429984	2.9364984	1.1362094	8.7204541	2.4226645	3.5094374	too little evidence	37	vsco	engine.tsv#2	unchanged
-upright piano	stroke	40–300 ms dB	2.8741636	3.1203201	0.8109066	7.0298781	2.5828462	3.6886159	too little evidence	37	vsco	engine.tsv#2	unchanged
+upright piano	stroke	level dB	1.0387158	0.4609784	0.0760828	2.0003708	0.3325468	0.5928521	too little evidence	37	vsco	engine.tsv#2	unchanged
+upright piano	stroke	0–40 ms dB	1.4984641	2.9364984	1.1362094	8.7204541	2.4226645	3.5094374	too little evidence	37	vsco	engine.tsv#2	unchanged
+upright piano	stroke	40–300 ms dB	1.7250771	3.1203201	0.8109066	7.0298781	2.5828462	3.6886159	too little evidence	37	vsco	engine.tsv#2	unchanged
 grand piano	stroke	level dB	1.0426719						no match	0		engine.tsv#3	unchanged
 grand piano	stroke	0–40 ms dB	1.8074941						no match	0		engine.tsv#3	unchanged
 grand piano	stroke	40–300 ms dB	1.8891958						no match	0		engine.tsv#3	unchanged
-electric guitar	stroke	level dB	1.3959533						no match	0		engine.tsv#4	unchanged
-electric guitar	stroke	0–40 ms dB	2.8392058						no match	0		engine.tsv#4	unchanged
-electric guitar	stroke	40–300 ms dB	4.2842882						no match	0		engine.tsv#4	unchanged
-finger bass	stroke	level dB	1.0730338	0.8237494	0.0935902	2.6992695	0.7524086	0.8872597	too little evidence	336	growlybass	engine.tsv#5	unchanged
-finger bass	stroke	0–40 ms dB	2.4287007	2.2720613	1.0778884	5.9177522	2.1917041	2.3768228	too little evidence	336	growlybass	engine.tsv#5	unchanged
-finger bass	stroke	40–300 ms dB	2.7779535	2.6383979	1.0066648	7.3336638	2.4206971	2.8171173	too little evidence	336	growlybass	engine.tsv#5	unchanged
+electric guitar	stroke	level dB	1.3018874						no match	0		engine.tsv#4	unchanged
+electric guitar	stroke	0–40 ms dB	2.7898789						no match	0		engine.tsv#4	unchanged
+electric guitar	stroke	40–300 ms dB	4.2470957						no match	0		engine.tsv#4	unchanged
+finger bass	stroke	level dB	0.9890387	0.8237494	0.0935902	2.6992695	0.7524086	0.8872597	too little evidence	336	growlybass	engine.tsv#5	unchanged
+finger bass	stroke	0–40 ms dB	2.4339632	2.2720613	1.0778884	5.9177522	2.1917041	2.3768228	too little evidence	336	growlybass	engine.tsv#5	unchanged
+finger bass	stroke	40–300 ms dB	2.7604825	2.6383979	1.0066648	7.3336638	2.4206971	2.8171173	too little evidence	336	growlybass	engine.tsv#5	unchanged
 steel pan	stroke	level dB	1.0941743						no match	0		engine.tsv#6	unchanged
 steel pan	stroke	0–40 ms dB	1.3557251						no match	0		engine.tsv#6	unchanged
 steel pan	stroke	40–300 ms dB	1.7632495						no match	0		engine.tsv#6	unchanged
@@ -193,12 +193,12 @@ saxophone	held	level dB	1.4136059	2.1070794	0.4775477	5.996739	1.9697189	2.24822
 saxophone	held	colour dB	4.4945429	3.3256594	0.6193511	12.8690566	3.119925	3.7138009	inside	239	iowa,tiny	engine.tsv#14	unchanged
 bassoon	held	level dB	2.7922215	0.9956558	0.3184167	3.0745303	0.8026401	1.5141129	inside	20	tiny,vsco	engine.tsv#15	unchanged
 bassoon	held	colour dB	1.2943166	2.4442403	0.3933086	7.3318402	1.5739485	4.256694	inside	20	tiny,vsco	engine.tsv#15	unchanged
-accordion	held	level dB	2.7832477	0.8547783	0.2389526	2.5695052	0.8190608	0.9082545	too little evidence	619	tiny	engine.tsv#16	unchanged
-accordion	held	colour dB	2.3714654	0.7429707	0.1755895	3.4026196	0.6924638	0.8125242	too little evidence	619	tiny	engine.tsv#16	unchanged
-bandoneon	held	level dB	2.202327						no match	0		engine.tsv#17	unchanged
-bandoneon	held	colour dB	0.5264415						no match	0		engine.tsv#17	unchanged
-harmonica	held	level dB	1.6909336						no match	0		engine.tsv#18	unchanged
-harmonica	held	colour dB	1.1895285						no match	0		engine.tsv#18	unchanged
+accordion	held	level dB	1.8879646	0.8547783	0.2389526	2.5695052	0.8190608	0.9082545	too little evidence	619	tiny	engine.tsv#16	unchanged
+accordion	held	colour dB	1.9468853	0.7429707	0.1755895	3.4026196	0.6924638	0.8125242	too little evidence	619	tiny	engine.tsv#16	unchanged
+bandoneon	held	level dB	2.2569428						no match	0		engine.tsv#17	unchanged
+bandoneon	held	colour dB	0.6828964						no match	0		engine.tsv#17	unchanged
+harmonica	held	level dB	1.3239469						no match	0		engine.tsv#18	unchanged
+harmonica	held	colour dB	0.8292075						no match	0		engine.tsv#18	unchanged
 trumpet	tremble	brightness dB 0.7–3 Hz	0.4671239	0.1911147	0.0553829	0.7258226	0.1742423	0.2156298	inside	262	iowa,tiny	engine.tsv#19	unchanged
 trumpet	tremble	brightness dB 3–8 Hz	0.3933812	0.1645713	0.0330814	0.6529606	0.1384899	0.1825865	inside	262	iowa,tiny	engine.tsv#19	unchanged
 trumpet	tremble	brightness dB 8–18 Hz	0.1382295	0.0851795	0.0259625	0.2416151	0.0775697	0.0919986	inside	262	iowa,tiny	engine.tsv#19	unchanged

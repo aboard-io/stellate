@@ -23,14 +23,14 @@
   background: var(--pl-up);
   min-width: 0;
   width: 100%;
-  min-height: calc(7 * var(--mod));
+  min-height: calc(8 * var(--mod));
   border: 1px solid var(--rule);
   padding: var(--mod) calc(2 * var(--mod));
   border-radius: var(--pl-r);
   box-shadow: var(--pl-sunk);
 }
 .filters output, .filters button { font-size: 15px; color: var(--pl-soft) }
-.filters button { min-height: calc(7 * var(--mod)); font-weight: 600; color: var(--pl-active-ink) }
+.filters button { min-height: calc(8 * var(--mod)); font-weight: 600; color: var(--pl-active-ink) }
 
 .results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(3 * var(--mod)); margin-top: calc(4 * var(--mod)) }
 .result {
@@ -46,7 +46,7 @@
   transition: box-shadow .18s, transform .18s, border-color .18s;
 }
 .result:hover { box-shadow: var(--pl-lift); border-color: color-mix(in srgb, var(--pl-active-ink) 35%, var(--rule)); transform: translateY(-2px) }
-.result small { display: block; color: var(--pl-active-ink); font-size: 13px; font-weight: 600; margin-bottom: var(--mod) }
+.result small { display: block; color: var(--pl-active-ink); font-size: 14px; font-weight: 600; margin-bottom: var(--mod) }
 .result h3 { font-size: clamp(19px, 1.55vw, 24px); letter-spacing: -0.03em; line-height: 1.15; margin-bottom: var(--mod) }
 .result h3::after { content: " ↗"; font-size: .75em; color: var(--hot) }
 .result:hover h3 { color: var(--pl-active-ink); text-decoration: underline }
@@ -64,7 +64,7 @@
 .result img.inst-shot { object-fit: cover; background: #4a5562 }
 .beat, .fx-art { padding: calc(2 * var(--mod)); background: linear-gradient(165deg, #222931, #191f26) }
 .genre-art { aspect-ratio: 16 / 5; padding: calc(1.5 * var(--mod)) calc(2 * var(--mod)); background: linear-gradient(165deg, #222931, #1a2128) }
-.facts { margin-top: auto; padding-top: calc(1.5 * var(--mod)); color: var(--pl-soft); font-size: 13px; font-variant-numeric: tabular-nums }
+.facts { margin-top: auto; padding-top: calc(1.5 * var(--mod)); color: var(--pl-soft); font-size: 14px; font-variant-numeric: tabular-nums }
 
 @media (max-width: 940px) {
   .results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(2 * var(--mod)) }
@@ -77,7 +77,7 @@
   .lead p { font-size: 16px }
   .results { grid-template-columns: 1fr; gap: calc(2 * var(--mod)) }
   .filters:not([hidden]) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--mod) calc(2 * var(--mod)); padding: calc(2 * var(--mod)) 0 }
-  .filters input, .filters select { grid-column: auto; padding: var(--mod) calc(1.5 * var(--mod)); font-size: 16px; min-height: calc(7 * var(--mod)); margin: 0 }
+  .filters input, .filters select { grid-column: auto; padding: var(--mod) calc(1.5 * var(--mod)); font-size: 16px; min-height: calc(8 * var(--mod)); margin: 0 }
   .filters button { justify-self: end }
   .result { padding: calc(2 * var(--mod)); scroll-margin-top: calc(18 * var(--mod)) }
 }

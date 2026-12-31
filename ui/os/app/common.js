@@ -92,11 +92,12 @@ A.songNo = '';
  * @param {string} label
  * @param {boolean} [quiet]
  * @param {string | null} [name]
+ * @param {boolean} [opening]
  */
-function songIn(s, label, quiet, name) {
+function songIn(s, label, quiet, name, opening) {
   const n = Doc.errors.length;
   A.songNo = '';
-  if (Doc.load(s, { undoable: true, label, name, quiet: true, reportVideo: !quiet })) return true;
+  if (Doc.load(s, { undoable: true, opening, label, name, quiet: true, reportVideo: !quiet })) return true;
   A.songNo = (Doc.errors[n] || '').replace(/^.*? refused: [^:]*: /, '') || 'it was refused';
   const title = name || (typeof s === 'object' && s?.name) || 'That song';
   if (!quiet)
@@ -105,15 +106,15 @@ function songIn(s, label, quiet, name) {
 }
 // replace the whole song (new, open, build): one undo step brings the old one back (o.label: the step's name). False when it was refused
 A.setSong = (json, name, o = {}) => {
-  if (!songIn(json, o.label || 'NEW SONG', o.quiet, name)) return false;
+  if (!songIn(json, o.label || 'NEW SONG', o.quiet, name, o.opening)) return false;
   if (A.playing() && M.stop) M.stop();
   if (o.label === 'NEW SONG' || o.label === 'OPEN') M.acceptSong();
   U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = []; return true;
 };
 // replace the whole song without stopping (COMPOSE's MIX IN): playing, the engine takes it at the next bar, the
 // arrangement's place kept (replaceSong, docs/STELLATE88.md 34); one undo step, undone the same way
-A.replaceSong = (json, label) => {
-  if (!songIn(json, label || 'SONG', true)) return false;
+A.replaceSong = (json, label, opening) => {
+  if (!songIn(json, label || 'SONG', true, null, opening)) return false;
   if (M.replaceSoon) M.replaceSoon(); // (it is sent a moment from now, not by the edit itself)
   U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = [];
   return true;

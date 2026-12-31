@@ -6,7 +6,7 @@
 'use strict';
 const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, Doc = W.S88Doc, P = W.S88Plain, Places = W.S88SurfacePlaces, Where = W.S88SurfaceWhere;
 A.pictureLanes = bars => W.S88PictureView.lanes(bars);
-const Labels = W.S88MusicLabels, Chapter = W.S88Chapter;
+const Chapter = W.S88Chapter;
 const { h, icon, closeMenu } = P;
 const $ = (/** @type {string} */ q) => document.querySelector(q), S = () => M.song, KM = () => W.S88Keymaps;
 const exec = (/** @type {string} */ id, /** @type {CommandArgs} */ args = {}) => W.S88C.exec(id, args);
@@ -57,17 +57,19 @@ function plant() {
   data.set(next);
 }
 /** a place that there is now, seen or not */
-const has = id => shape.includes(JSON.stringify({ id }).slice(1, -1));
-const opened = () => app ? app.state.open.map(p => p.id) : [];
+const has = (/** @type {string} */ id) => shape.includes(JSON.stringify({ id }).slice(1, -1));
+const opened = () => app ? app.state.open.map((/** @type {{ id: string }} */ p) => p.id) : [];
 /** the editor that is open, or null */
 const editing = () => opened().findLast(id => Places.meaning(id)) || null;
 /** a place opened, instead of another of its sort */
+/** @param {string} id @param {string|null} [instead] */
 function open(id, instead) {
   if (instead === id) instead = null;
   const r = app.run('place.open', instead ? { id, instead } : { id });
   if (!r.ok) W.S88Faults.warn(id + ': ' + r.why);
   return r.ok;
 }
+/** @param {string} id */
 function close(id) {
   if (!opened().includes(id)) return false;
   const held = !mapped() && partOf(document.activeElement) === 'dock', over = id === 'library' && windowed(), { ok } = app.run('place.close', { id });
@@ -155,7 +157,7 @@ let busy = false, told = null; // (told: the editor that both sides know of)
 /** the room that is open, or the library's map: what is over the editors */
 const covered = () => opened().find(id => !Places.meaning(id) && !Places.ROWS[id] && id !== 'library' && id !== 'song');
 /** beside the song, a bus and the master have their devices as a track has: each is an editor of its own */
-const busOf = id => !mapped() && /^(?:bus\d+|master)$/.test(id || '') ? id : '';
+const busOf = (/** @type {string|null|undefined} */ id) => !mapped() && /^(?:bus\d+|master)$/.test(id || '') ? id : '';
 /** the editor that is asked for */
 const wanted = () => !mapped() && g.U.bus && g.U.tab === 'sound' ? g.U.bus : Places.editor(g.U.tab, g.U.t);
 /** what the editors ask for (U) is opened. A room or the library stays where it is, over it */
@@ -186,6 +188,7 @@ function toNotes(tries = 20) {
   if (tries) requestAnimationFrame(() => toNotes(tries - 1));
 }
 /** whether an editor is the one that is asked for, or the part of it that belongs to one channel */
+/** @param {string} id */
 function shows(id) {
   if (busOf(id) || busOf(wanted())) return id === wanted();
   const q = Places.meaning(id);
@@ -324,6 +327,11 @@ function work(region, thing) {
   const box = pane(region, 'draw'), over = h('div', { class: 'over-draw' }), view = tab === 'notes' ? g.notesView() : Where.cards(g, box, () => g.paint());
   const mapHead = mapped() && tab === 'sound' && g.movers?.bar ? h('div', { class: 'dockhead dkbars', style: 'height:44px;padding:0 12px;display:flex;align-items:center;border-bottom:1px solid #d5dde2;background:#fff' }, g.movers.bar()) : null;
   region.append(over);
+  function releaseAudio() {
+    if (!box.querySelector('.wave-editor, .rec-wave')) return false;
+    W.S88DawClips.closeEditors(box);
+    return true;
+  }
   return body(box, () => {
     // (while it closes, or another takes its place, it is not the one that is chosen)
     if (!shows(thing.id)) return;
@@ -361,7 +369,10 @@ function work(region, thing) {
     const was = g.MX.says();
     g.MX.draw(box);
     if (g.MX.says() !== was) dock?.paint();
-  }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
+  }, { id: thing.id, view, region, close() {
+    releaseAudio();
+    if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close();
+  } }, releaseAudio);
 }
 
 /** an effect opens in the place it is in, over its neighbours there, and nowhere else */
@@ -1267,7 +1278,13 @@ const CONTROL = 'button, a, summary, [role=button], [role=slider], [role=tab], [
 const VIEW_CYCLE = { classic: 'notation', notation: 'room', room: 'canvas', canvas: 'map', map: 'classic' };
 /** @type {Record<string, string>} */
 const VIEW_SHORTCUTS = { 'view.arrange': 'classic', 'view.notation': 'notation', 'view.room': 'room', 'view.canvas': 'canvas', 'view.map': 'map' };
-const FOCUS_STOP = 'button, a[href], input, select, textarea, [contenteditable], [role=slider], [role=tab], [role=menuitem], [role=option], [role=treeitem], [role=switch], [role=checkbox], [role=radio], .dktabs, .dkbody, .draw, .finder, .near-card, .pl-pop, dialog, [role=dialog], .s88-start';
+const FOCUS_STOP = [
+  'button', 'a[href]', 'input', 'select', 'textarea',
+  '[contenteditable]', '[role=slider]', '[role=tab]', '[role=menuitem]', '[role=option]',
+  '[role=treeitem]', '[role=switch]', '[role=checkbox]', '[role=radio]', '.dktabs',
+  '.dkbody', '.draw', '.finder', '.near-card', '.pl-pop',
+  'dialog', '[role=dialog]', '.s88-start'
+].join(', ');
 const bareRoom = () => !room || !!VIEW_OF[room.id];
 /** @param {KeyboardEvent} e */
 function canCycleView(e, doc = document) {
@@ -1288,18 +1305,9 @@ const keepShellFocus = () => requestAnimationFrame(() => {
 const cycleView = () => { const r = exec('go.shell', { name: VIEW_CYCLE[viewNow()] }); keepShellFocus(); return r; };
 /** @param {string} name */
 const goView = name => { const r = exec('go.shell', { name }); keepShellFocus(); return r; };
-let mapZoomUntil = 0;
 const mapFront = () => !!app?.state?.front;
-const mapNearNow = () => mapFront() || performance.now() >= mapZoomUntil;
-const bareMap = (/** @type {Event} */ e) => ready && mapped() && !mapFront() && e.target instanceof Element && !!e.target.closest('.za-map');
-const bumpMapZoom = (/** @type {Event} */ e) => { if (bareMap(e)) mapZoomUntil = performance.now() + 800; };
-addEventListener('wheel', bumpMapZoom, { capture: true, passive: true });
-addEventListener('touchstart', e => { if (e.touches.length >= 2) bumpMapZoom(e); }, { capture: true, passive: true });
-addEventListener('touchmove', e => { if (e.touches.length >= 2) bumpMapZoom(e); }, { capture: true, passive: true });
-addEventListener('keydown', e => { if (['+', '=', '-'].includes(e.key)) bumpMapZoom(e); }, true);
-addEventListener('pointerup', e => {
-  if (e.isPrimary && bareMap(e) && !(Reflect.get(W, 'S88Hold')?.several) && e.target instanceof Element && !e.target.closest('.atlas-uses')) mapZoomUntil = 0;
-}, true);
+const mapPress = Places.mapPress();
+const mapNearNow = () => mapFront() || mapPress() || (!!app && theMap()?.lock.state === 'locking');
 // (over a view that fills the window Escape is the library's first: the view has a use of its own for it)
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || !ready || !fills() || !sideOpen()) return;
@@ -1831,7 +1839,7 @@ if (W.S88Rooms) {
   W.S88Rooms.visit = id => S88Surface.visit(id);
   W.S88App.reference.open = () => W.S88Rooms.enter?.('room:reference');
   W.S88App.openModel = () => W.S88Rooms.enter?.('room:model');
-  W.S88Rooms.scoresMissing = () => !!W.S88App.scores?.missing();
+  W.S88Rooms.scoresMissing = () => !A.scores?.builtIn && !!A.scores?.missing();
   if (W.S88.hosting) W.S88Rooms.addIO();
   W.S88Rooms.roomId = () => S88Surface.room?.id || '';
   if (W.S88Faults) W.S88Faults.roomId = W.S88Rooms.roomId;

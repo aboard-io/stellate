@@ -51,7 +51,7 @@ const Json* byName(const Json& list, const std::string& name) {
 
 struct Render { std::vector<float> L, R; size_t stopAt = 0; Status st; };
 Render render(Studio& s, const Json& song, double playSecs, double tailSecs) {
-    s.setSong(song);
+    s.setSong(song, true);
     Render r;
     std::vector<float> L(BLOCK), R(BLOCK);
     s.engine().process(L.data(), R.data(), nullptr, BLOCK);

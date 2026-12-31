@@ -264,7 +264,7 @@ const has = (/** @type {Awaited<ReturnType<typeof build>>} */ b, /** @type {stri
 // ---- 905 reverb: the chirp in the rack, the springs' tail on the track
 {
   const b = await build('let o = vco921(r, "921 VCO", 1)\nlet v = reverb905(r, "905 REVERB")\npatch(o.saw, v.input)\npatch(v.out, r.out)');
-  ok(M.song.tracks[1].inserts.some(i => i.type === 'SPRING'), '905: the SPRING insert on the rack\'s track');
+  ok(M.song.tracks[1].inserts.some(i => i.type === 'VERBLAB' && i.p?.[4] !== undefined && Math.round(i.p[4]) === 55), '905: the VERBLAB spring insert on the rack\'s track');
   ok(rms(await hear(b.song), 0.2, 1) > 0.05, '905: heard');
 }
 

@@ -1,16 +1,16 @@
 /* SCORES, as a room (ui/room-scores.js): explorer bar + composer folders side by side on the 6px grid */
 .nroom.sc { --sc: #8a5a12; display: flex; flex-direction: column; gap: 12px; overflow: hidden }
-.sc-explore { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--pl-card, #fcfcfa); border-radius: 12px; box-shadow: inset 0 0 0 1px #d8dddd }
-.sc-explore-top { display: flex; align-items: center; gap: 12px }
-.sc .sc-search { flex: 1; min-width: 0; height: 36px }
+.sc-explore { flex: none; max-height: 45%; overflow: hidden auto; display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--pl-card, #fcfcfa); border-radius: 12px; box-shadow: inset 0 0 0 1px #d8dddd }
+.sc-explore-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px }
+.sc .sc-search { flex: 1 1 210px; min-width: 0; height: 45px }
 .sc-count { flex: none; font-size: 14px; font-weight: 600; color: var(--pl-soft); font-variant-numeric: tabular-nums }
 .sc-clear-host { display: contents }
 .sc-clear-host:empty { display: none }
-.sc .sc-clear { flex: none; min-height: 36px; padding: 0 12px }
-.sc-chips { display: flex; align-items: center; gap: 6px; overflow: auto hidden; scrollbar-width: thin; padding: 3px 0 }
+.sc .sc-clear { flex: none; min-height: 45px; padding: 0 12px }
+.sc-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 3px 0 }
 .sc-chips[hidden] { display: none }
-.sc-chips-label { flex: none; font-size: 12px; font-weight: 700; color: var(--pl-soft); min-width: 72px }
-.sc .sc-chip { flex: none; min-height: 30px; padding: 0 12px; border-radius: 6px; background: #eef1f1; color: var(--pl-ink); font-size: 12px; font-weight: 600; white-space: nowrap }
+.sc-chips-label { flex: none; font-size: 14px; font-weight: 700; color: var(--pl-soft); min-width: 72px }
+.sc .sc-chip { flex: none; min-height: 45px; min-width: 45px; padding: 0 12px; border-radius: 6px; background: #eef1f1; color: var(--pl-ink); font-size: 14px; font-weight: 600; max-width: 100%; white-space: normal; overflow-wrap: anywhere }
 .sc .sc-chip:hover { background: #e1e6e6 }
 .sc .sc-chip.on, .sc .sc-chip[aria-pressed=true] { background: var(--sc); color: #fff }
 .sc-empty { margin: 12px; font-size: 14px; color: var(--pl-soft) }

@@ -10,29 +10,44 @@ const str = x => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.strin
 const call = cmd => JSON.parse(m.UTF8ToString(m._s88_call(str(cmd), str('[]'))));
 const num = x => +(+x).toPrecision(6), ins = [], outs = [], at = (list, x) => { const t = JSON.stringify(x); let i = list.findIndex(q => q === t); if (i < 0) i = list.push(t) - 1; return i; };
 // (a model that names an input twice is heard by the first of them)
-const units = call('net.units').map(u => [u.name, u.tip, u.life, u.heard ? 1 : 0, u.slots, u.in.filter((i, k) => u.in.findIndex(q => q.name === i.name) === k).map(i => at(ins, [i.name, i.unit, num(i.lo), num(i.hi), num(i.def), i.rate === 'audio' ? 1 : 0, i.curve === 'log' ? 1 : 0, i.tip])),
+// Older engine builds interleave the physical models with the named instruments.
+// Keep the library's order across builds, before assigning the shared input indices.
+const models = new Set('string body tube open_strings cello hammer bow reed lips fold jet osc noise envelope lfo filter drive gain delay wood'.split(' '));
+const group = (/** @type {{name:string}} */ u) => u.name.includes(':') ? 2 : models.has(u.name) ? 1 : 0;
+const units = call('net.units').sort((/** @type {{name:string}} */ a, /** @type {{name:string}} */ b) => group(a) - group(b)).map(u => [u.name, u.tip, u.life, u.heard ? 1 : 0, u.slots, u.in.filter((i, k) => u.in.findIndex(q => q.name === i.name) === k).map(i => at(ins, [i.name, i.unit, num(i.lo), num(i.hi), num(i.def), i.rate === 'audio' ? 1 : 0, i.curve === 'log' ? 1 : 0, i.tip])),
   u.out.map(o => at(outs, [o.name, o.tip])), u.port.map(p => [p.name, p.domain, p.role, p.tip])]);
 const text = `// Made by tools/net_units.mjs from the engine's net.units and net.library: change a unit in src/stellate88 and run it again.
 (function () {
 'use strict';
-const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
-/** every input there is: [name, unit, lo, hi, def, audio, log, tip] */
+const root = typeof window !== 'undefined' ? window : globalThis;
+/** every input there is: [name, unit, lo, hi, def, audio, log, tip] @type {[string, string, number, number, number, number, number, string][]} */
 const IN = [
 ${ins.map(x => '  ' + x).join(',\n')}
 ];
-/** every output: [name, tip] */
+/** every output: [name, tip] @type {[string, string][]} */
 const OUT = [${outs.join(', ')}];
-/** [name, tip, life, heard, slots, its inputs, its outputs, its ports: [name, domain, role, tip]] */
+/** [name, tip, life, heard, slots, its inputs, its outputs, its ports: [name, domain, role, tip]] @type {[string, string, string, number, number, number[], number[], [string, string, string, string][]][]} */
 const LIST = [
 ${units.map(x => '  ' + JSON.stringify(x)).join(',\n')}
 ];
-/** the shipped patches */
+/** the shipped patches @type {NetLibraryPatch[]} */
 const LIBRARY = [
 ${call('net.library').map(x => '  ' + JSON.stringify(x)).join(',\n')}
 ];
-const input = (/** @type {number} */ i) => { const [name, unit, lo, hi, def, audio, log, tip] = /** @type {any[]} */ (IN[i]); return { name, unit, lo, hi, def, audio: !!audio, log: !!log, tip }; };
-const by = new Map(LIST.map(q => { const [name, tip, life, heard, slots, i, o, p] = /** @type {any[]} */ (q);
-  return [name, { name, tip, life, heard: !!heard, slots, in: i.map(input), out: o.map((/** @type {number} */ k) => ({ name: OUT[k][0], tip: OUT[k][1] })), port: p.map((/** @type {any[]} */ x) => ({ name: x[0], domain: x[1], role: x[2], tip: x[3] })) }]; }));
+/** @param {number} i @returns {NetUnitInput} */
+const input = i => {
+  const row = IN[i];
+  if (!row) throw new Error('bad net input ' + i);
+  const [name, unit, lo, hi, def, audio, log, tip] = row;
+  return { name, unit, lo, hi, def, audio: !!audio, log: !!log, tip };
+};
+/** @param {number} k */
+const output = k => { const row = OUT[k]; return { name: row ? row[0] : '', tip: row ? row[1] : '' }; };
+/** @type {Map<string, NetUnit>} */
+const by = new Map(LIST.map(([name, tip, life, heard, slots, i, o, p]) => [
+  name,
+  { name, tip, life, heard: !!heard, slots, in: i.map(input), out: o.map(output), port: p.map(([pn, domain, role, ptip]) => ({ name: pn, domain, role, tip: ptip })) },
+]));
 root.S88NetUnits = { get: (/** @type {string} */ name) => by.get(name) || null, all: () => [...by.values()], library: LIBRARY };
 })();
 `;

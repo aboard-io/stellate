@@ -4,6 +4,7 @@
 //   node tools/import_midi.mjs --fetch [ID ...]    fetch the sources that build/repertoire-src/files does not have yet
 //   node tools/import_midi.mjs [ID ...]            import them all, or these, each checked by a round trip
 //   node tools/import_midi.mjs --chords [ID ...]   read the chords from the scripts themselves, including the printed editions
+//   node tools/import_midi.mjs --index             rebuild the index with the curated search terms in tools/scores/repertoire-search.json
 //   node tools/import_midi.mjs --metadata          refresh titles, credits and index without fetching editions
 //   node tools/import_midi.mjs --sounds [ID ...]   give the scripts the sounds and levels in the list, from what is written; needs no source
 //   node tools/import_midi.mjs --marks DIR     read the loudness marks of the LilyPond sources in DIR (ID.ly, or a folder ID) into tools/repertoire-dynamics.json
@@ -436,8 +437,19 @@ function writeCredits(all) {
 }
 /** the list a page reads. (Those transcribed by hand from a printed edition, not imported, keep their places at the end) */
 function writeIndex(all) {
+  const search = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/scores/repertoire-search.json'), 'utf8'));
   const kept = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')).filter(e => e.edition);
-  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify([...all.filter(e => e.events).map(e => ({ id: e.id, title: scoreTitle(e), composer: e.composer, year: e.year, family: e.family, key: e.key, meter: e.meter, bpm: e.bpm, bars: e.events.bars, tracks: e.parts.length, length: clock(e.events.seconds), about: e.about, licence: e.licence, credit: e.encoder.replace(/, Mutopia-.*/, '') + (e.vocalCredit ? '. ' + e.vocalCredit : ''), source: e.source, ...(e.beginner ? { beginner: e.beginner } : {}), ...(e.set ? { set: e.set } : {}), ...(e.no ? { no: e.no } : {}) })), ...kept], null, 1) + '\n');
+  const entries = [...all.filter(e => e.events).map(e => ({ id: e.id, title: scoreTitle(e), composer: e.composer, year: e.year, family: e.family, key: e.key, meter: e.meter, bpm: e.bpm, bars: e.events.bars, tracks: e.parts.length, length: clock(e.events.seconds), about: e.about, licence: e.licence, credit: e.encoder.replace(/, Mutopia-.*/, '') + (e.vocalCredit ? '. ' + e.vocalCredit : ''), source: e.source, ...(e.beginner ? { beginner: e.beginner } : {}), ...(e.set ? { set: e.set } : {}), ...(e.no ? { no: e.no } : {}) })), ...kept].map(entry => {
+    if (!entry.licence || !entry.source) throw Error('Missing score credits for ' + entry.id);
+    const terms = search[entry.id];
+    if (!terms) throw Error('Missing search terms for ' + entry.id);
+    // Keep the catalogue and its credits intact even for works excluded from discovery.
+    const composer = (entry.composer || '').trim();
+    const hidden = entry.living || !composer || /^(?:unknown|anonymous|anon)\b/i.test(composer);
+    delete entry.hidden;
+    return { ...entry, instruments: terms.instruments, level: terms.level, tags: terms.tags, ...(hidden ? { hidden: true } : {}) };
+  });
+  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(entries, null, 1) + '\n');
 }
 async function main() {
   const argv = process.argv.slice(2), ids = argv.filter(a => !a.startsWith('--'));
@@ -449,6 +461,7 @@ async function main() {
   }
   const all = JSON.parse(fs.readFileSync(LIST, 'utf8')), todo = all.filter(e => !ids.length || ids.includes(e.id));
   fs.mkdirSync(SRC, { recursive: true }); fs.mkdirSync(OUT, { recursive: true });
+  if (argv.includes('--index')) return writeIndex(all);
   if (argv.includes('--metadata')) {
     for (const e of todo) {
       const f = path.join(OUT, e.id + '.spl'), was = fs.readFileSync(f, 'utf8');

@@ -351,6 +351,9 @@ function moveInsert(c, a, copy) {
   return A.sayOnEdit(ops, (copy ? 'Copied ' : 'Moved ') + x.type + ' to ' + c.s.tracks[to].name + ', slot ' + (at + 1) + (msg ? ': ' + msg : ''));
 }
 // Cells address the seams. Moving a tile keeps its slot, lanes and processor.
+/** @param {CommandCtx} c @param {CommandArgs} a */
+const insertOwner = (c, a) => a.loss != null ? { loss: a.loss } : a.g != null ? { g: a.g } :
+  { t: a.t ?? c.t, ...(a.pad != null ? { pad: a.pad } : {}) };
 const ownerArgs = { t:'int?', g:'int?', pad:'int?' };
 /** @param {CommandCtx} c @param {CommandArgs} a @param {string} action */
 function gridEdit(c,a,action) {
@@ -505,9 +508,10 @@ C.defs('mix', [
     words:['add','effect','place','insert'],
     args:{...ownerArgs,cell:'int',type:'str',prog:'int|obj?'},
     next: (c, a) => {
-      if (a.g === -1 && a.type === 'VERBLAB') return [{ command: 'grid.put', args: { g: -1, cell: (a.cell ?? 0) + 1, type: 'DELAYLAB' }, why: 'Chain Delaylab after Verblab on Final Mix' }];
-      if (a.g === -1 && a.type === 'DELAYLAB') return [{ command: 'insert.mix', args: { g: -1, slot: 0, value: 24 }, why: 'Set Final Mix Reverb wet/dry balance' }];
-      return [{ command: 'insert.mix', args: { ...(a.g != null ? { g: a.g } : { t: a.t ?? c.t }), slot: 0, value: 40 }, why: 'Dial in the Lab Main Mix wet/dry balance' }];
+      if (a.g === -1 && a.type === 'VERBLAB' && a.cell % 5 !== 4) return [{ command: 'grid.put', args: { g: -1, cell: (a.cell ?? 0) + 1, type: 'DELAYLAB' }, why: 'Chain Delaylab after Verblab on Final Mix' }];
+      const slot = A.insList(c.s, a).findIndex(x => x?.cell === a.cell && x.type === a.type);
+      if (slot < 0) return [];
+      return [{ command: 'insert.mix', args: { ...insertOwner(c, a), slot, value: 40 }, why: 'Adjust the wet and dry mix of the new effect' }];
     },
     gen:(c,r)=>{ const t=tg(c,r), used=new Set(M.gridOf(c.s.tracks[t]).inserts.filter(x=>x.type!=='OFF').map(x=>x.cell)), free=Array.from({length:15},(_,k)=>k).filter(k=>!used.has(k)); return free.length?{t,cell:free[rnd(r,free.length)],type:D.INSERTS[1+rnd(r,D.INSERTS.length-1)]}:null; },
     tip:'Place an effect in cell 0 to 14. Five cells make a row. The effect on its left feeds it.' },
@@ -539,8 +543,8 @@ C.defs('mix', [
   { id: 'insert.add', args: { t: 'int?', type: 'str', slot: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, whyNot: (c, a) => M.LABS[a.type] && !labFits(c.s, { type: a.type }) ? labWhy() : a.type && !D.INSERTS.includes(a.type) ? 'No insert called ' + a.type : !A.insOwner(c, a) ? 'Say which track: track=2' : placeFor(c, a) >= 0 ? 'There is an insert in that place' : gridFull(c, a) ? GRID_FULL : 'That place is too far after the last insert', label: 'ADD AN INSERT', icon: 'plus',
     when: (c, a) => (a.type !== 'LOOPLAB' || trackOnly(a)) && A.insOwner(c, a) && (!a.type || (D.INSERTS.includes(a.type) && a.type !== 'OFF')) && placeFor(c, a) >= 0 && isEmpty(A.insList(c.s, a)[placeFor(c, a)]) && labFits(c.s, { type: a.type }), tip: 'Add an insert, in the first empty place or the one named (slot). g: -1 is the master',
     next: (c, a) => {
-      const slot = Math.max(0, A.insList(c.s, a).length - 1);
-      return [{ command: 'insert.mix', args: { ...(a.g != null ? { g: a.g } : { t: a.t ?? c.t }), slot, value: 45 }, why: 'Adjust the Lab Main Mix wet/dry balance' }];
+      const slot = U.mix.slot;
+      return [{ command: 'insert.mix', args: { ...insertOwner(c, a), slot, value: 45 }, why: 'Adjust the Lab Main Mix wet/dry balance' }];
     },
     gen: (c, r) => ({ t: tg(c, r), type: D.INSERTS[1 + rnd(r, D.INSERTS.length - 1)] }),
     run: (c, a) => { const n = placeFor(c, a), first = !A.insList(c.s, a).length; if (trackOnly(a)) { A.selectTrack(a.t); U.mix.sel = null; } U.mix.slot = n;
@@ -646,7 +650,7 @@ C.defs('mix', [
     whyNot: (c, a) => M.LABS[typeName(a.value)] && ins(c, a) ? labWhy() : a.value != null && !D.INSERTS.includes(typeName(a.value)) ? 'No insert called ' + a.value : gridFull(c, a) ? GRID_FULL : 'No such place for an insert', tip: 'The kind of insert in this place. One goes into an empty place too, and OFF empties it', get: (c, a) => Math.max(0, D.INSERTS.indexOf(/** @type {string} */ ((ins(c, a) || {}).type))), opts: () => D.INSERTS.slice(), gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, D.INSERTS.length) }) : null; },
     run: (c, a) => { const x = ins(c, a), type = typeName(a.value); return x && x.type === type ? [] : putInsert(c, a, placeFor(c, a), asType(c.s, x, type)); } },
   { id: 'insert.mix', place: ['tracks.$t.inserts.$slot.mix', 'buses.$g.inserts.$slot.mix', 'tracks.$t.kit.$pad.strip.inserts.$slot.mix', 'loss.$loss.inserts.$slot.mix'], args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'INSERT MIX', short: 'MIX', noIcon: 'a slider', when: (c, a) => !!ins(c, a),
-    needs: (c, a) => a && !ins(c, a) && A.insOwner(c, a) ? ['insert.add', { ...(a.g != null ? { g: a.g } : { t: a.t ?? c.t }), type: 'VERBLAB' }] : null,
+    needs: (c, a) => a && !ins(c, a) && A.insOwner(c, a) ? ['insert.add', { ...insertOwner(c, a), ...(a.slot != null ? { slot: a.slot } : {}), type: 'VERBLAB' }] : null,
     whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), drum pad, or loop' : 'No insert in that slot',
     words: ['wet', 'dry', 'blend', 'amount', 'parallel', 'mix'],
     tip: 'Blend the original sound with the effect (0 dry, 100 wet)', get: (c,a) => ins(c,a)?.mix ?? 100, gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, run: (c, a) => editSlot(a, x => Object.assign(x, { mix: clamp(a.value, 0, 100) })) },

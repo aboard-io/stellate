@@ -2,7 +2,7 @@
 // pan and sends in it, an effect the two settings that one reaches for first, a place without an effect a button that adds one, and
 // the master its fader. Where the channel is out of
 // sight, a track has its mute, solo and volume under its name. They are the controls of the rest of the page, and what they change
-// goes the same way. Nearer still, or by a press beside them, the thing itself opens. Defines window.S88SurfaceNear(g).
+// goes the same way. By a press beside them, the thing itself opens. Defines window.S88SurfaceNear(g).
 (function (W) {
 'use strict';
 const M = W.S88, P = W.S88Plain, msg = W.S88L10n.t, { h } = P, S = () => M.song, busy = (/** @type {{ type?: string } | null | undefined} */ x) => !!x && x.type !== 'OFF';
@@ -37,7 +37,7 @@ const footOf = (/** @type {number} */ w, /** @type {number} */ h) => w >= KNOBS.
 /** Where the name of a bus is on its card, and each of its N effects under it: one has all of the room, more stand beside each other
  * @param {{ x: number, y: number, w: number, h: number }} box @param {number} n */
 function busBox({ x, y, w, h }, n) {
-  const bar = h >= 120 && w >= 160 ? rowOf() + 4 : 0;
+  const bar = h >= 120 && w >= (coarse.matches ? 204 : 160) ? rowOf() + 6 : 0;
   const top = h >= 34 ? 17 + bar : 0, gap = Math.min(4, w * .02), each = (w - gap * (n - 1)) / Math.max(1, n);
   return { top, slots: h - top < 8 || each < 8 ? [] : Array.from({ length: n }, (_, i) => ({ x: x + i * (each + gap), y: y + top, w: each, h: h - top })) };
 }
@@ -53,15 +53,15 @@ const row = (name, control, cls = '') => h('div', { class: 'near-row' + cls }, n
 /** A channel: as many rows as there is room for, with unused sends too when they fit. narrow: the volume has a row of its own, as on a
  * phone, where a channel is higher than it is wide */
 function strip(t, n, narrow) {
-  const tr = S().tracks[t], name = nameOf(t), path = ['tracks', t], sends = n === S().buses.length + 2 ? S().buses.map((_, k) => k) : sendsOf(t);
+  const tr = S().tracks[t], name = nameOf(t), path = ['tracks', t], sends = n >= S().buses.length + 2 ? S().buses.map((_, k) => k) : sendsOf(t);
   const keys = [mute(t, name, tr), solo(t, name, tr)];
   if (midiInto(t) >= 0) return [h('div', { class: 'near-row' + (narrow ? ' both' : '') }, keys, !narrow && midiTo(t, 'near' + t)), narrow && row('', midiTo(t, 'near' + t))];
   const loud = volume('near.lv' + t, name, [...path, 'level'], tr.level, g.color(t));
-  const used = n > 2 ? sends.length : 0, extra = n - 2 - used - Number(narrow);
-  const outBtn = extra > 0 && row(msg('mixer-output'), h('button', { type: 'button', class: 'midito', 'data-k': 'near.out' + t, 'aria-haspopup': 'menu',
+  const extra = n - 2 - sends.length, needsSend = S().buses.length > sends.length;
+  const outBtn = extra > Number(needsSend) && row(msg('mixer-output'), h('button', { type: 'button', class: 'midito', 'data-k': 'near.out' + t, 'aria-haspopup': 'menu',
     'aria-label': msg('mixer-out-of', { name, to: g.ways().goesTo({ t }) }), title: msg('mixer-goes-to-short', { to: g.ways().goesTo({ t }) }),
     onclick: e => g.ways().outMenu(e.currentTarget, { t }, name) }, h('span', null, g.ways().goesTo({ t })), P.icon('down', 12)));
-  const addSend = n > 2 && S().buses.length > sends.length && row('', h('button', { type: 'button', class: 'hb', 'data-k': 'near.sendmenu' + t,
+  const addSend = extra > 0 && needsSend && row('', h('button', { type: 'button', class: 'hb', 'data-k': 'near.sendmenu' + t,
     'aria-haspopup': 'menu', 'aria-label': msg('mixer-add-send-to', { name }), title: msg('mixer-add-send-to', { name }),
     style: { width: 'auto', paddingInline: '6px', gap: '4px', fontSize: '12px' },
     onclick: e => g.ways().sendMenu(e.currentTarget, { t }) }, P.icon('plus', 13), h('span', null, msg('mixer-send'))));
@@ -79,12 +79,12 @@ const sendsOf = t => g.ways().sentTo({ t });
 const narrow = (w, high) => high > w && w < 2 * rowOf() + 76;
 function rowsIn(t, w, high) {
   const R = rowOf(), slim = narrow(w, high);
-  if (w < (slim ? (coarse.matches ? 92 : 66) : 2 * R + 76)) return 0;
+  if (w < (slim ? (coarse.matches ? 104 : 66) : 2 * R + 76)) return 0;
   const n = Math.floor((high - 6) / R) - Number(slim);
   if (n < 3 || w < 128) return Math.max(0, Math.min(n, 2));
   // A track with no sends yet must still be able to reach its first bus.
   const all = 2 + S().buses.length, active = 2 + sendsOf(t).length;
-  return n >= all ? all : n >= active ? active : 2;
+  return n >= active ? Math.min(n, all + 1) : 2;
 }
 const head = t => {
   const tr = S().tracks[t], name = nameOf(t);
@@ -125,7 +125,7 @@ function busControls(i, w, high, full) {
       meter('bus' + i),
     ];
   }
-  return [h('div', { class: 'near-row' }, muteBtn, soloBtn, loud, w >= 240 && outBtn, fxBtn)];
+  return [h('div', { class: 'near-row' }, muteBtn, soloBtn, loud, w >= (coarse.matches ? 270 : 240) && outBtn, fxBtn)];
 }
 
 /** the cards that are near enough now: [name, the box, what is in it, whether it stands with the names at the left] */
@@ -139,7 +139,7 @@ function cards(at, edge) {
     }
     // (its name stands in the middle of what is seen of it, and they stand under that)
     const lane = at.of('t' + t), R = rowOf(), top = lane && Math.max(0, lane.y), high = lane ? Math.min(at.h, lane.y + lane.h) - top : 0, middle = top + high / 2;
-    if (!n && edge >= 2 * R + 16 && high / 2 >= 2 * R + 16) out.push(['head' + t,
+    if (!n && edge >= 2 * R + 26 && high / 2 >= 2 * R + 16) out.push(['head' + t,
       { x: Math.max(0, lane.x) + 14, y: middle + 12, w: edge - 22, h: 2 * R }, () => head(t), true]);
     const chain = at.of(`t${t}.effects`);
     // (one that plays another's instrument goes through that one's effects)
@@ -150,7 +150,7 @@ function cards(at, edge) {
     if (free >= 0) {
       const b = boxes[free], size = Math.min(R, b.w, b.h);
       const q = { x:chain.x + b.x + (b.w-size)/2, y:chain.y + b.y + (b.h-size)/2, w:size, h:size };
-      if (size >= 24 && seen(q)) out.push([`add${t}.${free}`, q, () => [add(t)]]);
+      if (size >= (coarse.matches ? 44 : 24) && seen(q)) out.push([`add${t}.${free}`, q, () => [add(t)]]);
     }
     grid.inserts.forEach((x,slot) => {
       if (!busy(x) || !boxes[x.cell]) return;
@@ -163,10 +163,10 @@ function cards(at, edge) {
     const q = at.of('bus' + i), l = (b.inserts || []).map((x, slot) => ({ x, slot })).filter(e => busy(e.x));
     if (!seen(q)) return;
     const R = rowOf(), head = q.h >= 34 ? 17 : 0;
-    if (!l.length && q.w >= 112 && q.h >= head + R + 6) {
+    if (!l.length && q.w >= (coarse.matches ? 172 : 112) && q.h >= head + (coarse.matches ? 2 * R + 12 : R + 6)) {
       out.push([`busstrip${i}`, { x: q.x, y: q.y + head, w: q.w, h: q.h - head }, () => busControls(i, q.w, q.h - head, true)]);
-    } else if (l.length && q.w >= 160 && q.h >= 120) {
-      out.push([`bushead${i}`, { x: q.x, y: q.y + head, w: q.w, h: R + 4 }, () => busControls(i, q.w, R + 4, false)]);
+    } else if (l.length && q.w >= (coarse.matches ? 204 : 160) && q.h >= 120) {
+      out.push([`bushead${i}`, { x: q.x, y: q.y + head, w: q.w, h: R + 6 }, () => busControls(i, q.w, R + 6, false)]);
     }
     busBox(q, l.length).slots.forEach((box, j) => {
       const foot = footOf(box.w, box.h), entry = l[j];
@@ -184,7 +184,7 @@ function cards(at, edge) {
     const w = whole.x + whole.w - x, maxH = video ? video.y - y - 6 : whole.y - y - 6;
     const height = Math.min(coarse.matches ? 44 : 40, maxH);
     const rect = { x, y, w, h: height };
-    if (w >= 156 && height >= 26 && seen(rect)) out.push(['actions', rect, () => {
+    if (w >= 156 && height >= (coarse.matches ? 44 : 26) && seen(rect)) out.push(['actions', rect, () => {
       const button = (id, label, run, disabled = false) => h('button', {
         type: 'button', class: 'pl-b', 'data-k': id, title: label, 'aria-label': label, disabled, onclick: run,
       }, P.icon(id === 'map.mix' ? 'pMix' : 'plus', 15), h('span', null, label));

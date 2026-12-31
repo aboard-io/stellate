@@ -32,7 +32,7 @@ int main(int argc, char** argv) {
         st.loadLibrary(lj, reinterpret_cast<const uint8_t*>(lw.data()), lw.size());
         st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
         st.prepare(SR, B);
-        st.setSong(song);
+        st.setSong(song, true);
         st.setTransport(1, 0, 0, 100);
         const Song s = songFromJson(song);
         const double secs = std::min(60.0, double(s.loop[1]) * 4 * 60 / s.bpm);

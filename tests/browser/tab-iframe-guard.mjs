@@ -24,7 +24,7 @@ try {
       });
       if (!(el instanceof HTMLElement)) return false;
       el.focus();
-      return true;
+      return document.activeElement === el;
     });
     assert.ok(hasFocus, `expected visible focusable control inside ${targetView} iframe`);
 

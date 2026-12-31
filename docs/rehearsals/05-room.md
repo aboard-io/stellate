@@ -96,4 +96,3 @@ Columns show `steps / refused / silent / unsaid / motions (travel)`.
 | 4 | `room.size` | `{"w":1000,"d":800,"h":480,"walls":"CURTAIN","mix":42}` | ok | `library.use`, `room.bring`, `chalk.new` [unsaid] |
 | 5 | `room.move` | `{"slot":"clarinet","x":240,"y":-160}` | ok | `library.use`, `room.bring`, `chalk.new` [unsaid] |
 | 6 | `room.tape.bars` | `{"value":2}` | ok | `library.use`, `room.bring`, `chalk.new` [unsaid] |
-

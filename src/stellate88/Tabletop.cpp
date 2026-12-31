@@ -1512,7 +1512,10 @@ static Need thingNeed(const Kind& k, double sr) {
     static constexpr struct { const char* id; int kb; } LARGE[] = { { "piano", 1240 }, { "automaton", 420 }, { "harp", 320 }, { "geneva", 260 } };
     size_t own = 40;
     for (const auto& l : LARGE) if (!std::strcmp(l.id, k.id)) own = size_t(l.kb);
-    return Need(sizeof(Unit::State::Entry) + size_t(double((own + k.graphKB) * heap::KB) * std::max(1., sr / 48000)), 0);
+    // The generated player and its provisioned voices are fixed-size.
+    // Only the time-based buffers grow with the sample rate.
+    return Need(sizeof(Unit::State::Entry) + size_t(k.graphKB) * heap::KB
+                + size_t(double(own * heap::KB) * std::max(1., sr / 48000)), 0);
 }
 // Shared room buffers plus only the occupied slots.
 Need roomNeed(const Spec& s, double sr) {

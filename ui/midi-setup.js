@@ -5,13 +5,24 @@
 const {S88:M,S88App:A,S88C:C,S88Plain:P,S88MidiKnobs:knobs} = W;
 const {h} = P, msg = W.S88L10n.t;
 
+// Keep the manufacturer's prefix and the port number at the end.
+/** @param {string} name */
+function device(name) {
+  const chars = Array.from(name);
+  return chars.length <= 18 ? name : chars.slice(0,9).join('')+'…'+chars.slice(-8).join('');
+}
+
 function open(g,anchor) {
   const dialog = h('dialog',{class:'pl midi-setup','aria-label':msg('msetup-title')});
   let tab = 0, port = 0, t = g.U.t, field = 0, waiting = '', failed = false;
   const button = (label,fn,props) => h('button',{
     type:'button',class:'pl-b',onclick:fn,...props
   },label);
+  /** @param {...unknown} items */
+  const group = (...items) => items.some(Boolean) && h('section',null,...items.filter(Boolean));
+  /** @param {string} text */
   const note = text => h('p',null,text);
+  /** @param {string} title @param {HTMLElement} control */
   const row = (title,control) => h('div',{class:'ms-row'},h('b',null,title),control);
   const done = button(msg('app-done'),()=>dialog.close());
   const body = h('div',{class:'ms-body'});
@@ -27,18 +38,46 @@ function open(g,anchor) {
     if (waiting && knobs.waiting===waiting) knobs.stop();
     waiting = '';
   };
-  function choose(label,list,value,pick) {
-    if (list.length<6) return P.choice(label,list.map((s,i)=>[i,s]),value,pick);
-    const select = h('select',{'data-k':label,'aria-label':label,onchange:()=>pick(select.selectedIndex)},
-      list.map((s,i)=>h('option',{value:i,selected:i===value},s)));
+  /** @param {string} label @param {string[]} list @param {number} value @param {(i:number)=>void} pick */
+  function choose(label,list,value,pick,devices=false,missing=-1) {
+    if (list.length<6) {
+      const shown = devices ? list.map((s,i)=>i===missing ? s : device(s)) : list;
+      const choices = P.choice(label,shown.map((s,i)=>[i,s]),value,pick);
+      if (devices) choices.querySelectorAll('button').forEach((b,i)=>{
+        if (i===missing) b.disabled = true;
+        b.setAttribute('title',list[i]);
+        b.setAttribute('aria-label',list[i]);
+      });
+      return choices;
+    }
+    const select = h('select',{'data-k':label,'aria-label':label,title:list[value],onchange:()=>pick(select.selectedIndex)},
+      list.map((s,i)=>h('option',{value:i,selected:i===value,disabled:i===missing,title:s,'aria-label':s},s)));
     return select;
   }
-  function options(key,id,list,args={}) {
-    const d = read(id,args), label = msg(key);
+  /** @param {string} key @param {string} id @param {string[]} [list] */
+  function options(key,id,list) {
+    const d = read(id), label = msg(key);
     return row(label,choose(label,list || d.opts,d.value,value=>{
-      C.exec('midi.'+id,{...args,value});
+      C.exec('midi.'+id,{value});
       paint();
     }));
+  }
+  /** @param {'inputs'|'outputs'} kind @param {{id:string}[]} devices */
+  function routing(kind,devices) {
+    const input = kind==='inputs', args = input ? {} : {p:port};
+    const key = input ? 'msetup-in' : 'msetup-device', id = input ? 'clockIn' : 'port';
+    const d = read(id,args), label = msg(key), ids = devices.map(device=>device.id);
+    const list = [msg(input?'msetup-any':'msetup-off'),...d.opts.slice(1)];
+    const missing = d.value>devices.length ? d.value : -1;
+    const control = choose(label,list,d.value,i=>{
+      // The native menu can outlive a port change. Resolve the displayed device by ID.
+      const value = i ? ports()[kind].findIndex(p=>p.id===ids[i-1])+1 : 0;
+      if (!i || value) C.exec('midi.'+id,{...args,value});
+      paint();
+    },true,missing);
+    const line = row(label,control);
+    if (missing>=0 && list.length>=6) line.append(note(list[missing]));
+    return line;
   }
   function toggle(key,id,args={}) {
     const d = read(id,args);
@@ -67,34 +106,42 @@ function open(g,anchor) {
     const names = trackNames();
     return [
       inputs.length && h('section',null,h('b',null,msg('msetup-inputs')),
-        inputs.map(d=>note(d.name))),
-      !M.plugin && toggle('msetup-by','byChannel'),
-      A.zones().length && note(msg('msetup-zones')),
-      !channels && row(msg('msetup-target'),choose(msg('msetup-target'),names,g.U.t,i=>{
-        C.exec('track.select',{t:i});
-        g.U.t = t = i;
-        g.U.sel = [];
-        g.paint();
-        paint();
-      })),
-      options('msetup-mpe','mpe',['msetup-off','msetup-lower','msetup-upper','msetup-two'].map(k=>msg(k))),
-      options('msetup-bend','mpeBend'),
-      mpe && note(msg('msetup-mpe-track')),
+        inputs.map(d=>h('p',{title:d.name},d.name))),
+      group(
+        !M.plugin && toggle('msetup-by','byChannel'),
+        A.zones().length && note(msg('msetup-zones')),
+        !channels && row(msg('msetup-target'),choose(msg('msetup-target'),names,g.U.t,i=>{
+          C.exec('track.select',{t:i});
+          g.U.t = t = i;
+          g.U.sel = [];
+          g.paint();
+          paint();
+        }))
+      ),
+      group(
+        options('msetup-mpe','mpe',['msetup-off','msetup-lower','msetup-upper','msetup-two'].map(k=>msg(k))),
+        options('msetup-bend','mpeBend'),
+        mpe && note(msg('msetup-mpe-track'))
+      ),
       channels && h('section',null,h('b',null,msg('msetup-channels')),
-        names.map((label,t)=>number(label,'track.midiCh',{t},v=>v ? String(v) : msg('msetup-off'))))
+        names.map((track,t)=>number(msg('msetup-channel',{track}),'track.midiCh',{t},v=>v ? String(v) : msg('msetup-off'))))
     ];
   }
   function clock({inputs,outputs}) {
     const args = {p:port};
     return [
-      options('msetup-source','source',[msg('msetup-internal'),msg(M.plugin?'msetup-host-clock':'msetup-midi')]),
-      enabled() && !inputs.length && note(msg('msetup-empty')),
-      inputs.length && options('msetup-in','clockIn',[msg('msetup-any'),...inputs.map(d=>d.name)]),
-      row(msg('msetup-port'),choose(msg('msetup-port'),['A','B','C','D'],port,i=>{port=i; paint();})),
-      outputs.length && options('msetup-device','port',[msg('msetup-off'),...outputs.map(d=>d.name)],args),
-      enabled() && !outputs.length && note(msg('msetup-none')),
-      toggle('msetup-out','clock',args),
-      number(msg('msetup-offset'),'midi.offset',args,n=>msg('msetup-ms',{n}))
+      group(
+        options('msetup-source','source',[msg('msetup-internal'),msg(M.plugin?'msetup-host-clock':'msetup-midi')]),
+        enabled() && !inputs.length && note(msg('msetup-empty')),
+        enabled() && (inputs.length || A.U.midi.clockIn) && routing('inputs',inputs)
+      ),
+      group(
+        row(msg('msetup-port'),choose(msg('msetup-port'),['A','B','C','D'],port,i=>{port=i; paint();})),
+        outputs.length && routing('outputs',outputs),
+        enabled() && !outputs.length && note(msg('msetup-none')),
+        toggle('msetup-out','clock',args),
+        number(msg('msetup-offset'),'midi.offset',args,n=>msg('msetup-ms',{n}))
+      )
     ];
   }
   function controllers(connected) {
@@ -115,29 +162,31 @@ function open(g,anchor) {
       },{'data-k':'forget-'+cc,'aria-label':msg('msetup-forget-cc',{cc})}));
     };
     return [
-      row(msg('msetup-track'),choose(msg('msetup-track'),names,t,i=>{cancel(); t=i; paint();})),
-      row(msg('msetup-setting'),choose(msg('msetup-setting'),[msg('msetup-level'),msg('msetup-pan')],field,
-        i=>{cancel(); field=i; paint();})),
-      button(msg(waiting?'msetup-cancel':'msetup-start'),()=>{
-        if (waiting) cancel();
-        else { waiting = at; knobs.ask(at); }
-        paint();
-      },{'data-k':'learn',disabled:!connected}),
-      button(msg(knobs.teaching?'msetup-stop':'msetup-teach'),()=>{
-        cancel();
-        knobs.teach(!knobs.teaching);
-        if (knobs.teaching) dialog.close();
-        else paint();
-      },{'data-k':'teach',disabled:!connected && !knobs.teaching}),
-      note(msg('msetup-help')),
+      group(
+        row(msg('msetup-track'),choose(msg('msetup-track'),names,t,i=>{cancel(); t=i; paint();})),
+        row(msg('msetup-setting'),choose(msg('msetup-setting'),[msg('msetup-level'),msg('msetup-pan')],field,
+          i=>{cancel(); field=i; paint();})),
+        button(msg(waiting?'msetup-cancel':'msetup-start'),()=>{
+          if (waiting) cancel();
+          else { waiting = at; knobs.ask(at); }
+          paint();
+        },{'data-k':'learn',disabled:!connected}),
+        button(msg(knobs.teaching?'msetup-stop':'msetup-teach'),()=>{
+          cancel();
+          knobs.teach(!knobs.teaching);
+          if (knobs.teaching) dialog.close();
+          else paint();
+        },{'data-k':'teach',disabled:!connected && !knobs.teaching}),
+        note(msg('msetup-help'))
+      ),
       h('section',null,h('b',null,msg('msetup-learned')),
         learned.length ? learned.map(forget) : note(msg('msetup-nothing')))
     ];
   }
   let seen;
-  const revision = () => JSON.stringify([ports(),enabled(),A.mpe,knobs.teaching,knobs.waiting,A.knobsLearned()]);
+  const revision = () => JSON.stringify([ports(),enabled(),A.U.midi.clockIn,trackNames(),A.mpe,knobs.teaching,knobs.waiting,A.knobsLearned()]);
   function paint() {
-    const controls = () => [...body.querySelectorAll('button,select,[role=slider]')];
+    const controls = () => [...body.querySelectorAll('button,select,[role=slider]')].filter(e=>!e.disabled);
     const focused = document.activeElement, index = controls().indexOf(focused);
     const key = focused?.dataset?.k;
     if (waiting!==knobs.waiting) waiting = '';
@@ -156,7 +205,10 @@ function open(g,anchor) {
     content.replaceChildren(...section.filter(Boolean));
     if (index>=0) {
       const next = controls(), same = key && next.find(e=>e.dataset.k===key);
-      (same || next[index] || done).focus();
+      // Plain choices use label:index, native selects use just label.
+      const alternate = key && next.find(e=>e.dataset.k===key.replace(/:\d+$/,'') ||
+        (e.dataset.k?.startsWith(key+':') && e.getAttribute('aria-pressed')==='true'));
+      (same || alternate || next[index] || next.at(-1) || done).focus();
     }
   }
   dialog.append(h('header',null,h('h2',null,msg('msetup-title')),done),body);
@@ -173,7 +225,7 @@ function open(g,anchor) {
   document.body.append(dialog);
   dialog.showModal();
   const timer = setInterval(()=>{
-    if (!P.dragging && !P.typing && revision()!==seen) paint();
+    if (!P.dragging && !P.typing && document.activeElement?.tagName!=='SELECT' && revision()!==seen) paint();
   },350);
 }
 W.S88MidiSetup = {open};

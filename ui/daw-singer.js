@@ -71,7 +71,7 @@ const settings = (tr, k) => {
     const hk = VOCAL_HELP[(args.key || id.split('.')[1] || '').toLowerCase()];
     /** @type {VocalRow} */
     const row = { section, label, id, args, song, value: d.value, ...range, help: hk ? msg(hk) : '', ...extra };
-    if (!row.choices) row.value = clamp(row.value, row.min, row.max);
+    if (!row.choices) row.value = clamp(row.value, Number(row.min), Number(row.max));
     rows.push(row);
   };
   const rest = singer && o ? M.singerRest(o.singer) : null;
@@ -172,7 +172,7 @@ const argsFor = (row, /** @type {number} */ v) => ({ ...row.args, [row.field || 
 let audition = 0;
 function phrase(g, /** @type {number} */ t) {
   const tr = (M.txPlayed?.(S()) || S()).tracks[t], sample = W.S88Audition.sung(), solo = sample.tracks[0];
-  if (!tr) throw new RangeError('Missing singer track');
+  if (!tr) throw new RangeError(msg('singer-track-missing'));
   const section = W.S88DawLyrics.section(t) ?? g.U.k;
   const selected = tr.patterns[g.patAt(section, t)], pattern = selected?.notes.length ? selected : tr.patterns.find(p => p.notes.length);
   Object.assign(solo, { patch: tr.patch, lang: tr.lang, vowel: M.vowelAt(S(), t, section), mode: tr.mode });

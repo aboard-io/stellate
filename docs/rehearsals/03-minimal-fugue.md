@@ -141,4 +141,3 @@ Columns show `steps / refused / silent / unsaid / motions (travel)`.
 | 15 | `track.remove` | `{"t":0}` | ok (Removed TEXTURE) | `chalk.new`, `notation.note.put` [unsaid] |
 | 16 | `phrase.put` | `{"t":0,"bar":1,"bars":1,"text":"d5@4 c#5@4 d5@8"}` | ok | `phrase.fugue`, `phrase.move`, `chalk.change` [unsaid] |
 | 17 | `phrase.fugue` | `{"t":0,"bar":1,"voices":2,"stage":2}` | ok | `transport.play`, `chalk.change`, `chalk.set` [unsaid] |
-

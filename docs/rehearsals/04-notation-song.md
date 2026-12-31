@@ -105,4 +105,3 @@ Columns show `steps / refused / silent / unsaid / motions (travel)`.
 | 5 | `notation.note.put` | `{"t":0,"bar":1,"step":0,"n":71,"l":8,"art":"tenuto"}` | ok | `notation.vary`, `notation.attr.set`, `notation.vary` [unsaid] |
 | 6 | `notation.note.put` | `{"t":0,"bar":1,"step":8,"n":67,"l":8}` | ok | `notation.vary`, `notation.attr.set`, `notation.vary` [unsaid] |
 | 7 | `notation.vary` | `{"t":0,"kind":"transpose","semitones":2,"fromBar":0,"toBar":1,"mode":"ending"}` | ok | `notation.vary`, `notation.repeat.set`, `chalk.change` [unsaid] |
-

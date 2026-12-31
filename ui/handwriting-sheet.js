@@ -39,7 +39,7 @@ function mount(el, host) {
   let followPlay = true, sliceGrid = 'song', sliceCut = null;
   let paperOverlay = null, paperCtrl = null, paperPreviewFn = null;
   let chordRects = [], txRects = [], stickyBtnRect = null, stickyHover = -1, chordDrag = null;
-  const playable = t => { const tr = M.song.tracks[t]; return !!tr && tr.mode !== 4 && tr.host?.id !== 'tabletop'; };
+  const playable = (/** @type {number} */ t) => { const tr = M.song.tracks[t]; return !!tr && tr.mode !== 4 && tr.host?.id !== 'tabletop'; };
   const allSongTracks = () => M.song.tracks.flatMap((tr, t) => (playable(t) ? [t] : []));
 
   let madeOf = null;
@@ -55,9 +55,9 @@ function mount(el, host) {
   const track = () => song().tracks[T()] || song().tracks[0];
   const drums = () => track()?.mode === 3;
   const ink = () => ({...A.chalk.inkOf(track()),strokes:K.board(song(),T()).strokes});
-  const nice = n => (n === n.toUpperCase() ? n.charAt(0) + n.slice(1).toLowerCase() : n);
-  const nameOf = t => nice(song().tracks[t]?.name ?? '');
-  const colorOf = t => art.color(t, paperKind);
+  const nice = (/** @type {string} */ n) => (n === n.toUpperCase() ? n.charAt(0) + n.slice(1).toLowerCase() : n);
+  const nameOf = (/** @type {number} */ t) => nice(song().tracks[t]?.name ?? '');
+  const colorOf = (/** @type {number} */ t) => art.color(t, paperKind);
 
   // ================================================================ single audition hold (chalk + pending paper)
   let heardOf = null;
@@ -344,9 +344,9 @@ function mount(el, host) {
         action('add-layer',[P.icon('plus',16),msg('sheet-add-layer')],()=>setLayer({add:true})),
         ...(!drums()?[scale]:[]),
       ]),
-      {label:msg('sheet-layer',{n:active+1})+' · Layers',k:'menu-layers',items:layerItems},
+      {label:msg('sheet-layers-menu',{n:active+1}),k:'menu-layers',items:layerItems},
       !hand.fresh && {label:msg('sheet-sound')+' · '+(drums()?nameOf(t):tr.patch?.name||tr.name),go:()=>changeSound(at,t)},
-      {label:'Style & Track',k:'menu-style',items:styleItems},
+      {label:msg('sheet-menu-style-track'),k:'menu-style',items:styleItems},
       !hand.fresh && {label:msg('sheet-dup-chalk'),go:()=>duplicateChalk(t)},
       '-',
       {label:msg('sheet-clear-track',{name:nameOf(t)}),bad:true,off:!c.strokes.length && !tr.patterns.some(p=>p.notes.length),go:()=>{sel=[];run('chalk.remove');}},
@@ -970,11 +970,8 @@ function mount(el, host) {
     g.fillStyle = tone(.82);
     g.font = '700 10px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
     g.textAlign = 'right';
-    const keyTag = drums() ? 'DRUMS' : (k.to === 'free' ? 'FREE' : k.to === 'chord' ? 'CHORD' : k.to === 'semi' ? '12-TONE' : 'SCALE');
     const gridTag = k.rhythm ? (k.rhythm.name || 'RHYTHM').slice(0, 8) : (k.grid === 4 ? '1/4' : k.grid === 2 ? '1/8' : k.grid === 1 ? '1/16' : k.grid === 0.5 ? '1/32' : String(k.grid));
-    g.fillText(keyTag, left - 6, 15, left - 8);
-    g.fillStyle = tone(.58);
-    g.fillText(gridTag, left - 6, 31, left - 8);
+    if (left >= 60) g.fillText(gridTag, left - 6, 31, left - 36); // (beside the + in the corner; the label at the right says it too)
     g.restore();
 
     chordRects = [];

@@ -386,7 +386,7 @@ int main() {
             // Use the same edit/open flag as Commands.cpp. Opening even the
             // identical document explicitly starts a new performance.
             const auto text = song(p, "", 1, "", i == 1 ? "K" : "H");
-            check(i == 0 ? s.st.setSong(text, false, false) : s.st.setSong(text), "edit or open accepted", i);
+            check(s.st.setSong(text, i != 0), "edit or open accepted", i);
             s.run(.05); s.on(62); s.run(64 / SR); from[i] = std::fabs(s.e().pitchNow(0, 62) - 62);
         }
         check(from[1] < .01, "a new song's first note is not slid to from the old one's last, semitones off", from[1]);
@@ -405,11 +405,13 @@ int main() {
             Rig u(tired, "", 4, seed), n(tired, "", 4, seed);
             for (Rig* x : { &u, &n }) { x->play(); x->run(.05); x->on(69); x->run(6.3); }
             before = std::max(before, apart(u.out, n.out, 0)); least = std::min(least, loud(u.out, 6.2, .1));
-            u.stop(); n.off(69); u.run(.3); n.run(.3);
-            for (int i = 0; i < 25; ++i) off = std::max(off, std::fabs(loud(u.out, 6.35 + i * .01, .01) - loud(n.out, 6.35 + i * .01, .01)));
+            // Stop leaves the player's note sounding. Both hands then lift together.
+            u.stop(); u.run(.15); n.run(.15);
+            u.off(69); n.off(69); u.run(.3); n.run(.3);
+            for (int i = 0; i < 40; ++i) off = std::max(off, std::fabs(loud(u.out, 6.35 + i * .01, .01) - loud(n.out, 6.35 + i * .01, .01)));
         }
         check(before == -300 && least > -60, "two rigs play one note alike, and it sounds, dB", least);
-        check(off < 1, "a note let go by STOP dies away as one let go by hand, dB apart in any 10 ms over ten seeds", off);
+        check(off < 1, "Stop preserves a held note and its later release, dB apart in any 10 ms over ten seeds", off);
         // a key held down as PLAY is pressed is still held, by the same player
         Rig k(tired, note(8, 40, 1)), j(tired, note(8, 40, 1)); for (Rig* x : { &k, &j }) { x->on(69); x->run(6.3); if (x == &k) x->play(); x->run(.4); }
         check(std::fabs(loud(k.out, 6.4, .2) - loud(j.out, 6.4, .2)) < .5, "a key held as PLAY is pressed sounds on as it did, dB apart", loud(k.out, 6.4, .2) - loud(j.out, 6.4, .2));

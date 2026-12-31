@@ -21,7 +21,7 @@ const m = await room();
 /** @param {StereoAudio} a @param {StereoAudio} b */
 const same = (a,b) => EARS.every(ear => Buffer.from(a[ear].buffer).equals(Buffer.from(b[ear].buffer)));
 /** @param {PlayingEngine} e @param {SongData} s */
-const set = (e,s) => assert.equal(e.call('setSong',JSON.stringify(m.w.S88Hosts.expand(s,false))),true);
+const set = (e,s,opening=0) => assert.equal(e.call('setSong',JSON.stringify(m.w.S88Hosts.expand(s,false)),opening),true);
 /** @param {string} id @param {object} [args] @returns {Promise<SongData>} */
 const edit = async (id,args) => {
   const r = await m.did(id,args);
@@ -233,7 +233,7 @@ test('after River all six voices, choir and grand sound in the initial heap and 
     const e = await engine(128,['samples','tables','gm']);
     e.wasm._s88_heap_top(cap*1048576);
     for (const s of [river.arrange,plain,song]) {
-      set(e,s);
+      set(e,s,1);
       e.call('play');
       assert(e.render(.22).rms>.001);
       assert(!e.status().left?.length,JSON.stringify(e.status().left));

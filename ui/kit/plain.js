@@ -24,7 +24,7 @@ const styles=Array.from({length:32},(_,i)=>{
 /** @param {number} index */
 function part(index) {
   const paint=styles[index%styles.length];
-  if(!paint) throw new RangeError('Invalid part position');
+  if(!paint) throw new RangeError(msg('plain-invalid-position'));
   return paint;
 }
 /** @param {HTMLElement | SVGElement} el @param {number} index */
@@ -390,7 +390,11 @@ function strip(o) {
       path.setAttribute('d',curve);
       shade.setAttribute('d',curve+'L100 '+foot+'L0 '+foot+'Z');
     }
-    line.setAttribute('d', t); area.setAttribute('d', t + 'L' + n(p.at(-1)[0] * 100) + ' ' + foot + 'L' + n(p[0][0] * 100) + ' ' + foot + 'Z');
+    // (a frame in which nothing moved writes nothing)
+    if (line.getAttribute('d') !== t) {
+      line.setAttribute('d', t);
+      area.setAttribute('d', t + 'L' + n(p.at(-1)[0] * 100) + ' ' + foot + 'L' + n(p[0][0] * 100) + ' ' + foot + 'Z');
+    }
     for(const [d,q,point] of dots) { point.at(...q.at(f)); if(!frame) d.told(); }
   }
   // (what a song line, a controller or another page sets is seen here too)
@@ -466,13 +470,13 @@ const closeMenu = () => { if (shut) shut(); };
 /** a menu under an element. items: {label, go, on, bad, off} | {head} | '-' | an element. A row is its name and nothing beside it, but for
  *  keys, the keys that do the same, and sub, which is a sign that another menu follows (tests/menus.test.mjs) */
 /** o: label, its name; closed, what is done when it has gone, however that was */
-function menu(at, items, o = {}) {
+function menu(at, items, /** @type {Parameters<S88PlainApi["menu"]>[2]} */ o = {}) {
   closeMenu();
   // A slider can have several sources at once. Its handle may have
   // no actions before the sources, so separate only populated groups.
   const slider = at.matches?.('[role=slider]');
   const rootLabel = o.label || msg('control-menu');
-  const box = h('div', { class: 'pl-pop' + (o.cls ? ' ' + o.cls : ''), role: 'menu', 'aria-label': rootLabel });
+  const box = h('div', { class: 'pl-pop' + (o.cls ? ' ' + o.cls : ''), role: o.role || 'menu', 'aria-label': rootLabel });
   const narrow = () => innerWidth < 720;
   /** @type {{ panel: HTMLElement, rows: unknown[], label: string, trigger?: HTMLButtonElement, depth: number, hoverOut?: number }[]} */
   const stack = [];
@@ -603,7 +607,7 @@ function menu(at, items, o = {}) {
   placeRoot();
   const away = (/** @type {Event} */ ev) => { const t = ev.target; if (isElem(t) && !box.contains(t) && !t.closest?.('.fb, .fb-layer')) { dismissed.add(ev); closeMenu(); } }; // (a comment can be about what is in the menu: ui/feedback.js)
   // (what it was asked from may have been drawn again meanwhile)
-  const back = () => { const b = at.isConnected === false ? at.dataset?.k && document.querySelector(`[data-k="${CSS.escape(at.dataset.k)}"]`) : at; if (isHtml(b)) b.focus({ preventScroll: true }); };
+  const back = () => { if (o.returnFocus) { o.returnFocus(); return; } const b = at.isConnected === false ? at.dataset?.k && document.querySelector(`[data-k="${CSS.escape(at.dataset.k)}"]`) : at; if (isHtml(b)) b.focus({ preventScroll: true }); };
   const key = (/** @type {KeyboardEvent} */ ev) => {
     if (ev.key === 'Escape') {
       ev.preventDefault(); ev.stopPropagation();

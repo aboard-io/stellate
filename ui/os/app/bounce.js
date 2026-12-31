@@ -48,7 +48,14 @@ function plan(c,a,part=false) {
   if(single && sends && (tap==='postFx'||raw)) throw Error('Choose After fader or Master to include sends');
   if(freeze && (what!=='track'||from||end!==total||tap!=='postFx'||sends)) throw Error('Freeze the whole track after effects without sends');
   if(a.comp!=null && !comp) throw Error('Choose a comp first');
-  if(comp) { from=comp.at; end=from+comp.len; }
+  if(comp) {
+    if(!comp.parts.length || comp.parts.some(p=>{
+      const lane=comp.lanes[p.lane];
+      return !lane || takes.len(lane.media)<=lane.from;
+    }))
+      throw Error('The recording is missing');
+    from=comp.at; end=from+comp.len;
+  }
   else if(what==='clip') {
     if(tr.mode!==4 || !clip) throw Error('Choose an audio clip first');
     if(clip.comp) throw Error('Flatten the comp first');
@@ -75,7 +82,7 @@ function plan(c,a,part=false) {
     const rules=A.printRules, n=s.automation.filter(l=>rules.belongs(l,t)&&rules.mixer(l)).length;
     if(s.automation.length+n>64) throw Error('Make room for the mixer automation');
   }
-  if(mute && ids.some(i=>s.tracks[i]?.bounce)) throw Error('Unbounce the source first');
+  if(mute && !(comp && tr.bounce?.comps) && ids.some(i=>s.tracks[i]?.bounce)) throw Error('Unbounce the source first');
   if(busy.has(t)) throw Error('This track is already bouncing');
   const name=String(a.name || comp?.name || (song?s.name:group?s.buses[bus]?.name:what==='clip'&&clip?.name||tr.name.slice(0,17)+' audio') || 'Audio').slice(0,24);
   return {s,t,tr,k,comp,what,to,tap,raw,master,sends,freeze,file,sampler,tail,seconds,from,end,
@@ -162,7 +169,9 @@ function install(p,media,delay=0) {
     });
     clips.push(clip);
     if(clips.length>256) throw Error('A track holds 256 clips');
-    ops.push(O.set(['tracks',t,'bounce'],{media,clips:tr.clips,...(comp?{comps:tr.comps}:{})}),
+    // Consecutive comp prints share one Unbounce back to the original lanes.
+    const original=comp && tr.bounce?.comps ? tr.bounce : tr;
+    ops.push(O.set(['tracks',t,'bounce'],{media,clips:original.clips,...(comp?{comps:original.comps}:{})}),
       O.set(['tracks',t,'clips'],clips.sort((a,b)=>a.at-b.at)));
     if(comp) ops.push(O.set(['tracks',t,'comps'],tr.comps?.filter(x=>x!==comp)));
     return ops;

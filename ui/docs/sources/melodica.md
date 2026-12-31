@@ -2,24 +2,38 @@
 
 [All instrument sources](index.md) · Instrument ID: `melodica`
 
-- **Verdict:** `unknown`
-- **What was learned:** Free reed with a fitted radiation table. The ledger documents a listening comparison, but does not establish the origin of the fit.
-- **Tool / pipeline:** `SPL instrument definition`
+- **Verdict:** `clean`
+- **What was learned:** Estimate from the accordion fit. FREE row 3 interpolates REST, SIZE, MASS and EVEN over MIDI 53–89 within 28–108. All six radiation bands match row 0. Gain 5.957, hiss and kick are separate voicing settings. The toy melodica was a listening comparison. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).
+- **Tool / pipeline:** `Accordion fit adapted to PHYS 32`
+- **Inherited from:** `accordion`
 - **Definition:** `ui/spl/instruments/melodica.spl`
 
 ## Sources and licenses
 
-The recording source is undocumented.
+| ID | Source | Maker | License | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `tiny` | [TinySOL](https://zenodo.org/records/3685367) (DOI: `10.5281/zenodo.3685367`) | Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz | CC BY 4.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
 
 ## Outputs
 
 - `ui/spl/instruments/melodica.spl`
+- `tools/fit/fitted/FREE.json`
+- `tools/fit/radiation.json`
+- `src/stellate88/FitTables.h`
+- `src/stellate88/RadiationTables.h`
+- `src/stellate88/FreeReed.cpp`
 
 ## Evidence
 
 - `ui/spl/instruments/melodica.spl:1`
-- `tools/model_lab/tonefit.py:41`
+- `d9c0a571f`
+- `tools/model_lab/windkit.py:250`
+- `tools/model_lab/tonefit.py:132`
+- `tools/fit/fitted/FREE.json:5`
+- `tools/fit/radiation.json:996`
+- `src/stellate88/FreeReed.cpp:64`
 - `tools/fit/radiation.json:1122`
+- `tools/model-lab-voices.json:16304`
 - `docs/LISTENING-TESTS.md:156`
 
 ## Shared layer note

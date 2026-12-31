@@ -39,7 +39,7 @@ nav a:hover, footer a:hover, summary:hover, .picker button:hover { color: var(--
   letter-spacing: -0.02em;
   transition: background .2s;
 }
-.small { color: #fff; background: var(--ink); min-height: max(42px, var(--unit)); border-radius: var(--pl-r); font-size: 15px; padding: 0 calc(3 * var(--mod)); gap: calc(2 * var(--mod)); font-weight: 650 }
+.small { color: #fff; background: var(--ink); min-height: max(45px, var(--unit)); border-radius: var(--pl-r); font-size: 15px; padding: 0 calc(3 * var(--mod)); gap: calc(2 * var(--mod)); font-weight: 650 }
 .small:hover { background: #393f45 }
 .hot { background: var(--hot); color: #fff }
 .hot:hover { background: #b82909 }
@@ -55,20 +55,19 @@ nav a:hover, footer a:hover, summary:hover, .picker button:hover { color: var(--
   box-shadow: 0 1px 0 var(--pl-line), 0 3px 12px rgba(20, 37, 43, 0.06);
 }
 .mast header { min-height: calc(9 * var(--mod)); border: 0; gap: var(--mod) }
-.mast .small { min-height: max(42px, var(--unit)); border-radius: var(--pl-r); font-weight: 650 }
-.mast .menu { min-width: 42px }
+.mast .small { min-height: max(45px, var(--unit)); border-radius: var(--pl-r); font-weight: 650 }
+.mast .menu { min-width: 45px }
 .mast .find-toggle { display: none }
 
 .shortcuts {
   display: flex;
   align-items: center;
   gap: var(--mod);
-  overflow-x: auto;
+  flex-wrap: wrap;
   padding: 3px;
-  height: calc(9 * var(--mod));
-  scrollbar-width: thin;
+  min-height: calc(9 * var(--mod));
 }
-.shortcuts a { flex: 1 0 auto; min-height: max(42px, var(--unit)); font-weight: 600 }
+.shortcuts a { flex: 1 1 auto; min-width: 45px; white-space: normal; overflow-wrap: anywhere; min-height: max(45px, var(--unit)); font-weight: 600 }
 .shortcuts svg { width: 16px; height: 16px; stroke: var(--pl-active-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none }
 .shortcuts a[aria-current] { background: var(--pl-active); color: var(--pl-active-ink); box-shadow: var(--pl-sunk) }
 
@@ -98,7 +97,7 @@ h1 span, h2 span, .poster strong span { color: var(--hot) }
 .listen { max-width: 564px; margin: 0 auto calc(3 * var(--mod)); padding: calc(2 * var(--mod)); background: var(--pl-face); border-radius: calc(2 * var(--pl-r)); box-shadow: var(--pl-button-edge) }
 .listen .eyebrow { margin: 0 var(--mod) calc(1.5 * var(--mod)); color: var(--pl-soft) }
 .sounds { display: flex; gap: var(--mod) }
-.sounds .pl-b { flex: 1 0 auto; gap: var(--mod); min-height: calc(7 * var(--mod)); padding: 0 calc(2 * var(--mod)); font-weight: 600 }
+.sounds .pl-b { flex: 1 0 auto; gap: var(--mod); min-height: calc(8 * var(--mod)); padding: 0 calc(2 * var(--mod)); font-weight: 600 }
 .sounds svg { width: 14px; height: 14px; color: var(--pl-active-ink) }
 .sounds [aria-pressed=true] svg { color: var(--hot) }
 .listen [role=status]:not(:empty) { display: block; margin-top: calc(2 * var(--mod)) }
@@ -115,7 +114,7 @@ video { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain }
 
 .cues:not([hidden]), .chapters, .cues label { display: flex; align-items: center; gap: var(--mod); flex-wrap: wrap }
 .cues:not([hidden]) { justify-content: space-between; margin: calc(3 * var(--mod)) 0; gap: calc(3 * var(--mod)) }
-.chapters .pl-b { min-height: max(42px, var(--unit)); padding: 0 calc(2 * var(--mod)); font-size: 15px; font-weight: 600; border: 0 }
+.chapters .pl-b { min-height: max(45px, var(--unit)); padding: 0 calc(2 * var(--mod)); font-size: 15px; font-weight: 600; border: 0 }
 .chapters .pl-b[aria-current] { background: var(--ink); color: #fff }
 .cues label { font-size: 15px; font-weight: 600 }
 .cues select { padding: var(--mod) calc(2 * var(--mod)); border-radius: var(--pl-r); border: 1px solid var(--rule); background: var(--pl-face); font: inherit; font-weight: 500; max-width: 100% }
@@ -123,7 +122,7 @@ video { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain }
 .cues .try:hover { color: var(--hot) }
 
 details { margin-top: calc(3 * var(--mod)); color: var(--pl-soft); font-size: 15px; line-height: 1.6; max-width: 76ch }
-summary { cursor: pointer; min-height: calc(7 * var(--mod)) }
+summary { cursor: pointer; min-height: calc(8 * var(--mod)) }
 details p { margin-top: calc(2 * var(--mod)) }
 details a { text-decoration: underline; color: var(--pl-active-ink) }
 
@@ -137,7 +136,7 @@ h3 { color: var(--ink); font-size: 24px; letter-spacing: -0.04em; margin: var(--
 /* Tour gallery */
 .gallery { display: grid; grid-template-columns: 24% 72%; gap: 4%; align-items: start }
 .picker { display: flex; flex-direction: column; gap: var(--mod); padding: var(--mod); background: var(--pl-face); border-radius: calc(2 * var(--pl-r)); box-shadow: var(--pl-button-edge) }
-.picker .pl-b { text-align: start; display: block; font-weight: 650; font-size: 16px; padding: var(--mod) calc(2 * var(--mod)) !important; width: 100%; min-height: calc(7 * var(--mod)); white-space: normal }
+.picker .pl-b { text-align: start; display: block; font-weight: 650; font-size: 16px; padding: var(--mod) calc(2 * var(--mod)) !important; width: 100%; min-height: calc(8 * var(--mod)); white-space: normal }
 .picker button span { display: none }
 .picker [aria-pressed=true]::before { content: ""; width: 8px; height: 8px; display: inline-block; background: var(--pl-active-ink); border-radius: 50%; vertical-align: 2px; margin-inline-end: calc(1.5 * var(--mod)) }
 
@@ -156,7 +155,7 @@ dialog form button { top: calc(2 * var(--mod)); bottom: auto; z-index: 1 }
 .zoom-pane { overflow: auto; max-width: 96vw; max-height: 90svh; cursor: zoom-in; overscroll-behavior: contain }
 .zoomed { cursor: zoom-out }
 .zoomed img { width: max(150vw, 1100px); max-width: none; max-height: none }
-.magnify { position: absolute; bottom: calc(2 * var(--mod)); right: calc(2 * var(--mod)); border-radius: calc(3 * var(--mod)); min-height: calc(7 * var(--mod)); padding: var(--mod) calc(3 * var(--mod)); font-size: 15px; font-weight: 600; color: #fff; background: var(--pl-dark) }
+.magnify { position: absolute; bottom: calc(2 * var(--mod)); right: calc(2 * var(--mod)); border-radius: calc(3 * var(--mod)); min-height: calc(8 * var(--mod)); padding: var(--mod) calc(3 * var(--mod)); font-size: 15px; font-weight: 600; color: #fff; background: var(--pl-dark) }
 .magnify[aria-pressed=true] { background: var(--pl-active-ink) }
 body:has(dialog[open]) { overflow: hidden }
 
@@ -230,9 +229,9 @@ body:has(dialog[open]) { overflow: hidden }
 
 /* Racks */
 .rack-tools { display: flex; align-items: center; flex-wrap: wrap; gap: calc(2 * var(--mod)); margin-bottom: calc(4 * var(--mod)) }
-.rack-tools input { width: min(100%, 444px); min-height: calc(7 * var(--mod)); padding: calc(2 * var(--mod)); font: inherit; background: var(--pl-up); border: 1px solid var(--rule); border-radius: var(--pl-r); box-shadow: var(--pl-sunk) }
+.rack-tools input { width: min(100%, 444px); min-height: calc(8 * var(--mod)); padding: calc(2 * var(--mod)); font: inherit; background: var(--pl-up); border: 1px solid var(--rule); border-radius: var(--pl-r); box-shadow: var(--pl-sunk) }
 .rack-tools button, .rack-note a { text-decoration: underline; text-underline-offset: 4px }
-.rack-tools button { margin-left: auto; min-height: calc(7 * var(--mod)) }
+.rack-tools button { margin-left: auto; min-height: calc(8 * var(--mod)) }
 .rack-tools output, .rack-note { color: var(--pl-soft); font-size: 15px }
 .rack-note { margin-top: calc(4 * var(--mod)); line-height: 1.6 }
 .rack-note a { color: var(--pl-active-ink) }
@@ -266,7 +265,7 @@ body:has(dialog[open]) { overflow: hidden }
 .plugin-head .button { text-align: center; padding-block: calc(2 * var(--mod)) }
 .plugin-head .button + p { text-align: center; font-size: 14px }
 .plugin-links { justify-content: flex-start; gap: 0 calc(4 * var(--mod)); margin: calc(2 * var(--mod)) 0 calc(4 * var(--mod)) }
-.plugin-links a { display: inline-flex; align-items: center; min-height: calc(7 * var(--mod)); font-weight: 650; color: var(--pl-active-ink); text-decoration: underline; text-underline-offset: 4px }
+.plugin-links a { display: inline-flex; align-items: center; min-height: calc(8 * var(--mod)); font-weight: 650; color: var(--pl-active-ink); text-decoration: underline; text-underline-offset: 4px }
 .plugin-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 312px), 1fr)); gap: calc(2 * var(--mod)) }
 .plugin-list li { display: grid; grid-template-columns: 32% minmax(0, 1fr); align-items: center; gap: calc(3 * var(--mod)); padding: calc(3 * var(--mod)); background: var(--pl-face); box-shadow: var(--pl-button-edge); border-radius: calc(2 * var(--pl-r)) }
 .plugin-list li:target { outline: 3px solid var(--pl-active-ink) }
@@ -283,13 +282,13 @@ body:has(dialog[open]) { overflow: hidden }
 .platforms > * { padding: calc(4 * var(--mod)); background: var(--pl-face); border-radius: calc(2 * var(--pl-r)); box-shadow: var(--pl-button-edge); font-size: 24px; font-weight: 600; letter-spacing: -0.03em }
 .platforms a { background: var(--pl-dark); color: #fff }
 .platforms a:hover { background: var(--pl-active-ink) }
-.platforms small { margin-top: calc(7 * var(--mod)); gap: var(--mod); letter-spacing: .5px; font-size: 11px }
+.platforms small { margin-top: calc(7 * var(--mod)); gap: var(--mod); letter-spacing: .5px; font-size: 14px }
 
 footer { min-height: calc(18 * var(--mod)); font-size: 15px; gap: calc(3 * var(--mod)); flex-wrap: wrap; padding-block: calc(4 * var(--mod)) }
 footer .brand { font-size: 22px; margin-inline-end: auto }
 
 header .brand, nav a, footer a, .tour-open, .try:not([hidden]), .rack-note a, .lead p a, #film details a {
-  display: inline-flex; align-items: center; min-height: calc(7 * var(--mod)); min-width: calc(7 * var(--mod));
+  display: inline-flex; align-items: center; min-height: calc(8 * var(--mod)); min-width: calc(7 * var(--mod));
 }
 [hidden] { display: none !important }
 .zoom-pane:focus-visible, .poster:focus-visible { outline: 3px solid #fff; outline-offset: -5px }
@@ -310,8 +309,10 @@ header .brand, nav a, footer a, .tour-open, .try:not([hidden]), .rack-note a, .l
 @media (max-width: 1020px) {
   .sounds { display: grid; grid-template-columns: repeat(2, 1fr) }
   .directory { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 1240px) {
   .mast:has(.find-toggle:not([hidden])) .shortcuts { display: none }
-  .mast .find-toggle:not([hidden]) { display: inline-flex; margin-inline-start: auto; gap: var(--mod); min-height: calc(7 * var(--mod)) }
+  .mast .find-toggle:not([hidden]) { display: inline-flex; margin-inline-start: auto; gap: var(--mod); min-height: calc(8 * var(--mod)) }
   .mast .find-toggle::after { content: '⌄'; position: relative; top: -2px }
   .mast:has(.find-toggle[aria-expanded=true]) .shortcuts {
     display: grid;
@@ -327,7 +328,7 @@ header .brand, nav a, footer a, .tour-open, .try:not([hidden]), .rack-note a, .l
     background: var(--pl-face);
     box-shadow: var(--pl-lift);
   }
-  .shortcuts a { white-space: normal; min-height: calc(7 * var(--mod)) }
+  .shortcuts a { white-space: normal; min-height: calc(8 * var(--mod)) }
   .mast header { min-height: calc(10 * var(--mod)) }
   .mast header .small { margin-left: 0 }
   :root { --mast: calc(10 * var(--mod)) }
@@ -366,7 +367,7 @@ header .brand, nav a, footer a, .tour-open, .try:not([hidden]), .rack-note a, .l
   .gallery { grid-template-columns: 1fr; gap: calc(3 * var(--mod)) }
   .gallery .picker { display: none }
   .switcher { display: flex; gap: var(--mod) }
-  .switcher .pl-b { font-size: 24px; width: calc(8 * var(--mod)); min-height: calc(7 * var(--mod)) }
+  .switcher .pl-b { font-size: 24px; width: calc(8 * var(--mod)); min-height: calc(8 * var(--mod)) }
   .switcher select { min-width: 0; flex: 1; font: inherit; font-weight: 600; color: var(--ink); border: 1px solid var(--rule); border-radius: var(--pl-r); background: var(--pl-face); padding: var(--mod) calc(2 * var(--mod)) }
   .tour-detail { display: grid; gap: var(--mod) }
   .hero .actions { flex-wrap: wrap }
@@ -381,21 +382,21 @@ header .brand, nav a, footer a, .tour-open, .try:not([hidden]), .rack-note a, .l
   .wrap { width: 90% }
   header { min-height: calc(11 * var(--mod)) }
   .brand { font-size: 21px; gap: var(--mod) }
-  .small { font-size: 13px; padding: 0 calc(2 * var(--mod)); gap: var(--mod); min-height: calc(7 * var(--mod)) }
+  .small { font-size: 14px; padding: 0 calc(2 * var(--mod)); gap: var(--mod); min-height: calc(8 * var(--mod)) }
   .hero { display: block; padding: calc(4 * var(--mod)) 0 }
   .hero h1 { font-size: clamp(42px, 12.7vw, 77px); margin: calc(2 * var(--mod)) 0; line-height: 1 }
   .hero h1 br { display: none }
   .turntable { max-height: calc(40 * var(--mod)); margin: auto }
   .listen { margin-bottom: 0 }
   .intro p { font-size: 16px }
-  .eyebrow { font-size: 10px }
+  .eyebrow { font-size: 14px }
   .machine { margin: 0; width: 100% }
   .actions { margin-top: calc(3 * var(--mod)); gap: var(--mod); flex-wrap: wrap }
   .actions .button { flex: auto }
   .screen { border-radius: var(--pl-r) }
   .poster strong { font-size: 8vw; margin-top: calc(2 * var(--mod)) }
   .circle { width: 15%; left: 83% }
-  .poster .eyebrow { font-size: 8px }
+  .poster .eyebrow { font-size: 14px }
   h2 { margin: calc(3 * var(--mod)) 0 calc(5 * var(--mod)) }
   .section h2 { font-size: clamp(34px, 9.8vw, 52px); text-wrap: balance }
   .features { grid-template-columns: 1fr; gap: calc(3 * var(--mod)) }
@@ -407,14 +408,14 @@ header .brand, nav a, footer a, .tour-open, .try:not([hidden]), .rack-note a, .l
   .cues .try { padding: var(--mod) 0 }
   .mast .brand { gap: var(--mod) }
   .mast .brand img { width: calc(5 * var(--mod)) }
-  .mast header .small { min-height: calc(7 * var(--mod)) }
+  .mast header .small { min-height: calc(8 * var(--mod)) }
   .mast .find-toggle:not([hidden]) { font-size: 14px; padding: 0 calc(2 * var(--mod)) }
   .menu { margin: 0 }
   .mast:has(.find-toggle[aria-expanded=true]) .shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .shortcuts a { justify-content: start; padding-inline: calc(2 * var(--mod)) }
   .platforms { grid-template-columns: 1fr; gap: var(--mod) }
   .platforms > * { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--mod); font-size: 20px; padding: calc(2 * var(--mod)) }
-  .platforms small { margin: 0; text-align: right; font-size: 10px }
+  .platforms small { margin: 0; text-align: right; font-size: 14px }
   .plugin-head > div { width: 100% }
   footer .brand { width: 100% }
   #rack-list details[open] { max-height: none }
@@ -423,7 +424,7 @@ header .brand, nav a, footer a, .tour-open, .try:not([hidden]), .rack-note a, .l
   .directory { grid-template-columns: 1fr }
   .directory a { padding: calc(2.5 * var(--mod)) calc(3 * var(--mod)) }
   .actions .pl-b { font-size: 14px; padding-inline: calc(2 * var(--mod)) }
-  .shortcuts { scrollbar-width: none }
+  .shortcuts a { min-height: 45px }
 }
 @media (max-width: 620px) {
   .examples { grid-template-columns: 1fr }
@@ -437,8 +438,8 @@ header .brand, nav a, footer a, .tour-open, .try:not([hidden]), .rack-note a, .l
 @media (max-width: 370px) {
   .mast header { gap: 3px; width: 96% }
   .mast .brand { font-size: 16px }
-  .small { padding: 0 var(--mod); font-size: 12px }
-  .actions .button { font-size: 13px; padding: 0 var(--mod); gap: var(--mod) }
+  .small { padding: 0 var(--mod); font-size: 14px }
+  .actions .button { font-size: 14px; padding: 0 var(--mod); gap: var(--mod) }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .screen { max-width: none }

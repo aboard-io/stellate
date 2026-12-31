@@ -220,7 +220,7 @@ function renderModel(wasm, mdl, vec) {
     tracks: [tr]
   };
   wasm.call('allOff');
-  if(!wasm.call('setSong', [JSON.stringify(song)]))throw Error('Song rejected');
+  if(!wasm.call('setSong', [JSON.stringify(song), 1]))throw Error('Song rejected');
   for(let i=0;i<16;i++)wasm.m._s88_process(BLOCK);
   wasm.call('noteOn', [0, mdl.isDrum ? 0 : mdl.midi, mdl.vel]);
   const nTotal = Math.floor(mdl.dur * SAMPLE_RATE);

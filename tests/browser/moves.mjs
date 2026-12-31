@@ -32,13 +32,15 @@ try {
   /** @param {string} sel */
   const text = sel => page.evaluate(s => document.querySelector(s)?.textContent ?? '', sel);
   /** @param {string} sel */
-  const width = sel => page.evaluate(s => { const e = document.querySelector(s); if (!(e instanceof HTMLElement)) return [0, 0]; const was = e.getBoundingClientRect().width, own = e.style.width, held = e.classList.contains('held'); e.classList.remove('held'); e.style.width = ''; const free = e.getBoundingClientRect().width; e.style.width = own; if (held) e.classList.add('held'); return [was, free]; }, sel);
+  const width = sel => page.evaluate(s => { const e = document.querySelector(s); if (!(e instanceof HTMLElement)) throw Error('Missing '+s); const was = e.getBoundingClientRect().width, own = e.style.width, held = e.classList.contains('held'); e.classList.remove('held'); e.style.width = ''; const free = e.getBoundingClientRect().width; e.style.width = own; if (held) e.classList.add('held'); return [was, free]; }, sel);
   /** @param {string} why */
-  const same = async why => { for (const c of ['.pos', '.clock']) { const [is = 0, free = 0] = await width(c); assert.ok(Math.abs(is - free) < 0.5, `${why}, ${c} is ${is} wide, and would be ${free}`); } };
+  const same = async (why, all = ['.pos', '.clock']) => { for (const c of all) { const [is = 0, free = 0] = await width(c); assert.ok(is > 0 && Math.abs(is - free) < 0.5, `${why}, ${c} is ${is} wide, and would be ${free}`); } };
 
   await check('a clock is as wide as its words when the window is another, though the words are the same', async () => {
     try {
-      await same('at first'); await page.setViewportSize({ width: 1260, height: 900 }); await wait(1300); await same('in a narrower window'); await page.setViewportSize({ width: 1440, height: 900 }); await wait(1300); await same('back');
+      await same('at first'); await page.setViewportSize({ width: 1280, height: 900 }); await wait(1300); await same('in a narrower window');
+      // (under 1,240 the bar keeps the place and leaves the time out)
+      await page.setViewportSize({ width: 1100, height: 900 }); await wait(1300); await same('in a small window', ['.pos']); assert.equal(await page.evaluate(() => document.querySelector('.clock')), null); await page.setViewportSize({ width: 1440, height: 900 }); await wait(1300); await same('back');
       await page.addStyleTag({ content: '.lcd .pos, .lcd .clock { letter-spacing: 6px }' }); await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone'))); await wait(1300); await same('with other letters');
     } finally {
       await page.setViewportSize({ width: 1440, height: 900 });

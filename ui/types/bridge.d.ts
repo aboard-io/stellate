@@ -50,7 +50,7 @@ interface AudioRec { state: number; track: number; in: number; frames: number; i
  * (-1 the master), REVERSE, UNDO and REDO there to take, its buffers made */
 interface LoopState { armBar?:boolean; firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; passFull?:boolean; generation?:number; lfoPhase?:number; lfoValue?:number; copyPeak?:number; inputPeak?:number; state: string; pend: string | null; frames: number; steps: number; pos: number; level: number; fade: number; peak: number; track: number; rev: boolean; undo: boolean; redo: boolean; ready: boolean; layers?: number; at?: number; media?: number }
 /** THE LOOPER: the loop the footswitch works, its MIDI CC (-1 none), LEARN waiting, the four loops */
-interface LooperState { inputMissing?: boolean; sel: number; cc: number; learn: boolean; loops: LoopState[]; monitor?: boolean; io?: number; trim?: number; late?: number }
+interface LooperState { outgoing?: boolean; inputMissing?: boolean; sel: number; cc: number; learn: boolean; loops: LoopState[]; monitor?: boolean; io?: number; trim?: number; late?: number }
 /** RESAMPLE TO CUBE's job (section 46) */
 interface CubeJob { state: number; done: number; id: number }
 /** a take in the engine's media store */
@@ -113,6 +113,7 @@ interface S88Model {
   previewPattern?: (song: Song) => Song;
   monitorSong?: () => Song | null;
   replaceAtBar: boolean;
+  openPerformance(): void;
   replaceSoon(): void;
   /** the whole song sent again, as to an engine that has nothing (after a revive) */
   resendSong(): void;

@@ -22,6 +22,14 @@
     "recipes": "Preset recipes"
    },
    "example": "use \"frame\"\nlet k = [\"PUSH\",\"Push\",50,\"linear\",0,100,\"%\"]\nsay assemble(\"filter\", [k,k,k,k,k,k,k,k,k], [[k,k,k,k,k,k,k]], [\"One\"], [])"
+  },
+  "extend": {
+   "about": "Updates the layout in place and returns it. The original bank stays in nativeBank. Matching titles keep their slots and new titles go last.",
+   "params": {
+    "lab": "A layout returned by make or assemble",
+    "recipes": "An array of additional preset recipes"
+   },
+   "example": "use \"frame\"\nlet k = [\"PUSH\",\"Push\",50,\"linear\",0,100,\"%\"]\nlet panel = make(\"filter\", [k,k,k,k], [[k,k,k,k,k,k,k]], [\"One\"], [])\nsay extend(panel, [[\"Soft pick\", {PUSH: 30}, 50, \"warm\"]]).bank"
   }
  }
 }

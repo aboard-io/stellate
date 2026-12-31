@@ -94,4 +94,3 @@ Columns show `steps / refused / silent / unsaid / motions (travel)`.
 | 3 | `sdk.builder.mode` | `{"mode":"live"}` | ok (LIVE TEST MODE: PLAY AND TWEAK WIDGETS DIRECTLY) | `library.use`, `chalk.new`, `drum.fill` [unsaid] |
 | 4 | `go.studios` | `{}` | ok | `library.use`, `chalk.new`, `drum.fill` [unsaid] |
 | 5 | `sdk.builder.save` | `{}` | ok (SAVED & LAUNCHED STUDIO: TONNETZ PROTO (my-tonne) | `library.use`, `chalk.new`, `drum.fill` [unsaid] |
-

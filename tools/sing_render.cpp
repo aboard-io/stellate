@@ -65,7 +65,7 @@ int main(int argc, char** argv) {
             double best = 1e9;
             std::vector<float> l(BLOCK), r(BLOCK);
             for (int rep = 0; rep < 3; ++rep) {
-                st.setSong(song);
+                st.setSong(song, true);
                 st.command({ Command::Play });
                 for (int b = 0; b < int(0.3 * SR / BLOCK); ++b) st.engine().process(l.data(), r.data(), nullptr, BLOCK);
                 const auto t0 = std::chrono::steady_clock::now();
@@ -83,7 +83,7 @@ int main(int argc, char** argv) {
         const std::string name = argv[a++];
         secs = std::atof(argv[a++]);
         out = argv[a++];
-        if (!st.setSong(readFile(ui + "/songs/" + name + ".json"))) { std::fprintf(stderr, "no song %s\n", name.c_str()); return 1; }
+        if (!st.setSong(readFile(ui + "/songs/" + name + ".json"), true)) { std::fprintf(stderr, "no song %s\n", name.c_str()); return 1; }
     } else {
         const int eng = engineOf(argv[a++]);
         int vt = 1, base = 57;
@@ -109,7 +109,7 @@ int main(int argc, char** argv) {
         const std::string song = "{\"v\":5,\"name\":\"SING\",\"bpm\":" + std::string(fast ? "100" : "72") + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":85,\"tracks\":[{\"name\":\"V\",\"mode\":1,\"level\":90,\"pan\":0,\"sends\":[25],"
                                  "\"lyric\":\"" + std::string(what != "phrase" ? "listen to the rhythm of the river in the night" : "ave maria gratia plena") + "\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"glide\":0,\"speech\":{\"rate\":100,\"size\":100,\"vib\":" + std::string(growl ? "0" : "40") + ",\"glide\":35},\"ops\":[" +
                                  std::string(op) + "]},\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[" + notes + "]}]}],\"buses\":[{\"level\":60,\"inserts\":[{\"type\":\"VERBLAB\",\"mix\":100}]}]}";
-        if (!st.setSong(song)) { std::fprintf(stderr, "bad song\n"); return 1; }
+        if (!st.setSong(song, true)) { std::fprintf(stderr, "bad song\n"); return 1; }
         secs = 60.0 / (fast ? 100 : 72) / 4 * (s + 4) + 1.5;
     }
     st.setTransport(1, 0, 0, -1);

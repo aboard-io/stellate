@@ -4424,7 +4424,8 @@
   "no": 3,
   "instruments": "Harpsichord",
   "level": "Easy",
-  "tags": "harpsichord, baroque, duet, keyboard, major, fast, medium, beginner"
+  "tags": "harpsichord, baroque, duet, keyboard, major, fast, medium, beginner",
+  "hidden": true
  },
  {
   "id": "anna-magdalena-115",
@@ -4447,7 +4448,8 @@
   "no": 5,
   "instruments": "Harpsichord",
   "level": "Easy",
-  "tags": "harpsichord, baroque, duet, keyboard, minor, fast, medium, beginner"
+  "tags": "harpsichord, baroque, duet, keyboard, minor, fast, medium, beginner",
+  "hidden": true
  },
  {
   "id": "anna-magdalena-116",
@@ -4470,7 +4472,8 @@
   "no": 7,
   "instruments": "Harpsichord",
   "level": "Easy",
-  "tags": "harpsichord, baroque, duet, keyboard, major, fast, medium, beginner"
+  "tags": "harpsichord, baroque, duet, keyboard, major, fast, medium, beginner",
+  "hidden": true
  },
  {
   "id": "anna-magdalena-515",
@@ -4493,7 +4496,8 @@
   "no": 20,
   "instruments": "Harpsichord",
   "level": "Easy",
-  "tags": "harpsichord, baroque, duet, keyboard, minor, moderate, short, beginner"
+  "tags": "harpsichord, baroque, duet, keyboard, minor, moderate, short, beginner",
+  "hidden": true
  },
  {
   "id": "anna-magdalena-121",
@@ -4516,7 +4520,8 @@
   "no": 21,
   "instruments": "Harpsichord",
   "level": "Easy",
-  "tags": "harpsichord, baroque, duet, keyboard, minor, moderate, medium, beginner"
+  "tags": "harpsichord, baroque, duet, keyboard, minor, moderate, medium, beginner",
+  "hidden": true
  },
  {
   "id": "burgmuller-op100-03",
@@ -5160,7 +5165,8 @@
   "no": 2,
   "instruments": "Grand piano",
   "level": "Easy",
-  "tags": "piano classical, classical, duet, keyboard, piano, major, moderate, medium, beginner"
+  "tags": "piano classical, classical, duet, keyboard, piano, major, moderate, medium, beginner",
+  "hidden": true
  },
  {
   "id": "clementi-op42-03",
@@ -5436,7 +5442,8 @@
   "no": 31,
   "instruments": "Grand piano",
   "level": "Easy",
-  "tags": "piano classical, classical, duet, keyboard, piano, major, moderate, medium, beginner"
+  "tags": "piano classical, classical, duet, keyboard, piano, major, moderate, medium, beginner",
+  "hidden": true
  },
  {
   "id": "clementi-op42-32",
@@ -10314,7 +10321,8 @@
   "no": 22,
   "instruments": "Harpsichord",
   "level": "Easy",
-  "tags": "baroque dance, romantic, dance, solo, keyboard, harpsichord, major, moderate, medium, beginner"
+  "tags": "baroque dance, romantic, dance, solo, keyboard, harpsichord, major, moderate, medium, beginner",
+  "hidden": true
  },
  {
   "id": "anon-polonaise-in-g-minor",
@@ -10338,7 +10346,8 @@
   "no": 10,
   "instruments": "Harpsichord",
   "level": "Easy",
-  "tags": "baroque dance, romantic, dance, solo, keyboard, harpsichord, minor, moderate, short, beginner"
+  "tags": "baroque dance, romantic, dance, solo, keyboard, harpsichord, minor, moderate, short, beginner",
+  "hidden": true
  },
  {
   "id": "bach-sarabande-english-suite-no-2",

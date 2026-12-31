@@ -113,7 +113,7 @@ int main(int argc,char **argv) {
         std::string head;
         std::getline(initial,head);
         first=Json::parse(head)["song"];
-        CHECK(ref->setSong(first));
+        CHECK(ref->setSong(first, true));
         ref->prepare(hz,n);
         ref->idle();
         if(clock) ref->engine().strikeOut=[](void*,int,int,float){};
@@ -142,8 +142,8 @@ int main(int argc,char **argv) {
             clean=std::make_unique<Studio>();
             if(id=="voice") resources(*clean,ref.get());
             else clean->bankForRestore()=ref->bank();
-            CHECK(clean->setSong(first));
-            if(count) CHECK(clean->setSong(song));
+            CHECK(clean->setSong(first, true));
+            if(count) CHECK(clean->setSong(song, true));
             clean->engine().live(clock);
             clean->prepare(hz,n);
             if(id=="model" || id=="voice") clean->command({Command::Mpe,15,0,48,2});
@@ -172,7 +172,7 @@ int main(int argc,char **argv) {
                 west->setParam(WestDistributor::paramAt(m["path"]),float(t[0].num()+x*(t[t.size()-1].num()-t[0].num())));
             }
         } else {
-            CHECK(ref->setSong(song));
+            CHECK(ref->setSong(song, true));
             ref->idle();
         }
         const int note=song["tracks"][0]["mode"].integer()==3?36:60;

@@ -131,4 +131,3 @@ Columns show `steps / refused / silent / unsaid / motions (travel)`.
 | 8 | `grid.join` | `{"g":-1,"from":-1,"to":0,"kind":"all","level":100}` | ok | `insert.makeRoom`, `chalk.rhythm`, `design.genre.prog.add` [unsaid] |
 | 9 | `grid.join` | `{"g":-1,"from":0,"to":1,"kind":"all","level":100}` | ok | `insert.makeRoom`, `chalk.rhythm`, `design.genre.prog.add` [unsaid] |
 | 10 | `mix.limiter` | `{}` | ok | `insert.makeRoom`, `chalk.rhythm`, `design.genre.prog.add` [unsaid] |
-

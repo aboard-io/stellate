@@ -384,7 +384,7 @@ const DO = {
   restore: () => {
     const l = L; if (!l) return noLesson();
     C.exec('transport.stop', {});
-    A.setSong(l.original, null, { label: 'RESTORE BEFORE STUDY' });
+    A.setSong(l.original, null, { opening: false, label: 'RESTORE BEFORE STUDY' });
     L = null;
     K.out('Restored ' + M.song.name + '. Type undo to bring back the study.');
   },

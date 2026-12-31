@@ -14,6 +14,7 @@ const colors = {
   LIMITLAB:'#ffc24f', DELAYLAB:'#58e3ef', VERBLAB:'#c7a0ff',
   MODLAB:'#62e3ac', PITCHLAB:'#ff87c8', BEATLAB:'#c1e65f'
 };
+let presetRevision=0;
 const modes = ['none','all','lows','highs','loud','quiet','removed','listens'];
 const glyphs = ['○','→','◣','◥','▰','▱','⊖','◉'];
 /** @type {Record<string, string>} */
@@ -48,12 +49,16 @@ const short = label => legends[label] || label.replace(/^Interval \d+$/,'Interva
 /** @param {string} name */
 const recallName = name => name.length<=10 ? name :
   name.replace(/ the | a | for /g,' ').replace(/^(.{1,10}) .{1,}$/,'$1').slice(0,10);
-/** @param {PointerEvent} e @param {(PlainMenuItem & {labIcon?:string,glyph?:string})[]} items */
-const menu = (e,items) => {
+/** @param {PointerEvent} e */
+const anchorAt = e => {
   const anchor = W.document.createElement('span');
   anchor.getBoundingClientRect = () =>
     new DOMRect(e?.clientX ?? W.innerWidth/2,e?.clientY ?? W.innerHeight/2,1,1);
-  const box = W.S88Plain.menu(anchor,items);
+  return anchor;
+};
+/** @param {PointerEvent} e @param {(PlainMenuItem & {labIcon?:string,glyph?:string})[]} items */
+const menu = (e,items) => {
+  const box = W.S88Plain.menu(anchorAt(e),items);
   if (!box) return;
   const actionItems = items.filter(it => it && typeof it === 'object' && !it.head);
   const buttons = box.querySelectorAll('button');
@@ -219,12 +224,13 @@ function wing(p,s,page) {
   wing.draw = (P,print,block,pad,updates)=>draw(wing,P,print,block,pad,updates);
 }
 
+/** @param {(x:number,z:number,label:string,perform:Press,options?:object)=>void} action */
 function moduleFace(p,w,s,action) {
   const {active,at,module:x} = w, {type,slot} = active, args={...at,slot};
   let fx = channel(s,at).inserts[slot];
   const F=W.S88FxFace, sheet=F.sheetOf(fx,s), cap=colors[type];
   const {count,stride,sources,mix,kind}=sheet.lab;
-  const values=sheet.params.map((f,k)=>fx.p[k]??f.def);
+  const values=sheet.params.map((/** @type {{def:number}} */ f,/** @type {number} */ k)=>fx.p[k]??f.def);
   const ctx={sheet,x:()=>fx,full:()=>values,host:{song:()=>s}};
   const field=(/** @type {number} */ k)=>W.S88Labs.field(ctx,k);
   /** @param {number} k @param {number} [v] */
@@ -243,54 +249,99 @@ function moduleFace(p,w,s,action) {
     const k=page.k+i, f=field(k), label=f.label||f.id;
     const cx=i===9 ? x+10 : x+10*(i%3-1), z=i===9 ? 19.8 : -13.6+7.3*(i/3|0);
     p.knob(cx,z,1.93,cap,label,'insert.param',{...args,k},values[k],f.def,
-      {legend:short(label),span:9.1,format:v=>value(k,v),step:.0001});
+      {legend:short(label),span:9.1,format:(/** @type {number} */ v)=>value(k,v),step:.0001});
   }
   if (!page.n) {
-    const allPresets = sheet.presets.slice(0,100);
-    const per = 6, banks = Math.max(1,Math.ceil(allPresets.length/per));
-    const curBank = ((p.presetPage || 0)%banks+banks)%banks;
-    w.presetPage = curBank;
-    w.presetBanks = banks;
-    const bank = msg('desk-bank-count',{current:curBank+1,total:banks});
-    if (banks>1) w.pageName = msg('desk-preset-bank',{bank});
-    /** @param {{ values: number[], mix: number, labClock?: number[], rows?: string[] }} preset */
-    const recallOf = preset => ({...args,type,p:sheet.params.map((/** @type {{ k: number, def: number }} */ q)=>preset.values[q.k]??q.def),
-      mix:preset.mix,labClock:preset.labClock||[0,0,0,0],
-      ...(kind==='beat' && {rows:preset.rows||[]})});
-    /** @param {{ mix: number, p: number[], labClock: number[], rows?: string[] }} recall */
-    const isCurrent = recall => fx.mix===recall.mix && recall.p.every((v,k)=>v===fx.p[k]) &&
-      recall.labClock.every((v,k)=>v===(fx.labClock?.[k]||0)) &&
-      (!recall.rows || M.rowsOf(fx).every((/** @type {string} */ v, /** @type {number} */ k)=>v===(recall.rows?.[k]||'')));
-    allPresets.slice(curBank*per,(curBank+1)*per).forEach((/** @type {{ name: string, values: number[], mix: number, labClock?: number[], rows?: string[] }} */ preset, /** @type {number} */ i)=>{
-      const recall = recallOf(preset);
-      const read = () => isCurrent(recall);
-      p.button(x+10*(i%3-1),-13.6+7.3*(i/3|0),1.72,cap,preset.name,'insert.lab',recall,read(),
-        {span:9.1,legend:recallName(preset.name),read,action:true});
+    // The shelf can outlive the panel that opened it. Follow immutable song
+    // edits, but never recall into a different Lab or wake a discarded page.
+    const live=s===M.song;
+    const song=()=>live?M.song:s;
+    const insert=()=>channel(song(),at)?.inserts?.[slot];
+    const inserts=W.S88L?.presets?.inserts;
+    const selected=A.U.mix.slot, owner=A.U.mix.sel, track=A.U.track;
+    let bank=W.S88Labs.presetBank(type,sheet);
+    /** @type {(()=>void)|undefined} */
+    let refill;
+    W.S88L?.presetsReady?.('inserts')?.then(()=>{
+      if(insert()!==fx || w.retired || w.page!==pages.length-1) return;
+      if(live && (selected!==A.U.mix.slot || owner!==A.U.mix.sel || track!==A.U.track)) return;
+      const fresh=F.sheetOf(fx,song());
+      if(fresh.presets.length===sheet.presets.length && inserts===W.S88L?.presets?.inserts) return;
+      bank=W.S88Labs.presetBank(type,fresh);
+      w.dirty=true;
+      presetRevision++;
+      refill?.();
     });
-    if (banks>1) {
-      action(x-10,1.0,msg('desk-prev-presets'),()=>{w.presetPage=(curBank+banks-1)%banks;w.dirty=true;},
-        {key:'presets.prev',legend:msg('desk-prev'),span:9.1});
-      action(x+10,1.0,msg('desk-next-presets'),()=>{w.presetPage=(curBank+1)%banks;w.dirty=true;},
-        {key:'presets.next',legend:msg('desk-next'),span:9.1});
+    /** @param {LabShelfItem} item */
+    const clocks=item=>(item.labClock||[0,0,0,0]).map(v=>at.g==null && at.pad==null?v:v&~56);
+    function current() {
+      const x=insert();
+      if(x?.type!==type) return -1;
+      return bank.findIndex(item=>item.mix===x.mix && (item.on==null || item.on===x.on) &&
+        item.p.every((v,k)=>v===x.p[k]) && clocks(item).every((v,k)=>v===(x.labClock?.[k]||0)) &&
+        (kind!=='space' || (x.ir||'')===(item.ir||'')) &&
+        (kind!=='beat' || M.rowsOf(x).every((v,k)=>v===(item.rows?.[k]||''))));
     }
-    if (allPresets.length) {
-      action(x,1.0,msg('desk-all-presets'),(/** @type {TableRunFn} */ run, /** @type {string} */ _id, /** @type {PointerEvent} */ e)=>{
-        /** @type {PlainMenuItem[]} */
-        const list = [];
-        let lastFolder = '';
-        for (const preset of allPresets) {
-          const folder = preset.folder || '';
-          if (folder && folder!==lastFolder) {
-            lastFolder = folder;
-            const folderKey = 'labs-folder-'+folder;
-            list.push({head:W.S88L10n?.has?.(folderKey) ? W.S88L10n.fromKey(folderKey) : folder});
-          }
-          const recall = recallOf(preset);
-          list.push({label:preset.name,on:isCurrent(recall),go:()=>{if (!isCurrent(recall)) run('insert.lab',recall);}});
+    const name=bank[current()]?.label || page.name;
+    w.pageName=name;
+    /** @param {LabShelfItem} item @param {TableRunFn} run */
+    function apply(item,run) {
+      if(insert()?.type!==type || bank[current()]===item) return;
+      run('insert.lab',{...args,type,p:item.p,mix:item.mix,labClock:clocks(item),
+        ...(item.on!=null && {on:item.on}), ...(kind==='space' && {ir:item.ir||''}),
+        ...(kind==='beat' && {rows:item.rows||[]})});
+    }
+    /** @param {TableRunFn} run @param {number} d */
+    const step=(run,d)=>{
+      const item=W.S88Labs.stepPreset(bank,current(),d);
+      if(item) apply(item,run);
+    };
+    action(x-10,-6.3,msg('labs-prev-preset'),run=>step(run,-1),
+      {key:'presets.prev',legend:msg('desk-prev'),span:9.1});
+    action(x+10,-6.3,msg('labs-next-preset'),run=>step(run,1),
+      {key:'presets.next',legend:msg('desk-next'),span:9.1});
+    action(x,-6.3,msg('labs-preset')+' · '+name,(run,_id,e)=>{
+      const opener=W.document.activeElement;
+      const proxy=opener?.getAttribute?.('data-rh-id');
+      let folder='all';
+      const shelf=W.S88Plain.h('div',{class:'lab-shelf'});
+      const fill=()=>W.S88Labs.presetShelf({sheet,shelf,bank,folder,select:key=>{folder=key;},nice:String,bpm:()=>song().bpm,
+        recall(item) { W.S88Plain.closeMenu(); apply(item,run); },
+        showPreset() {
+          const match=current();
+          bank.forEach((item,i)=>{
+            item.card?.classList.toggle('active',i===match);
+            item.card?.setAttribute('aria-pressed',String(i===match));
+          });
         }
-        menu(e,list);
-      },{key:'presets.all',legend:banks>1 ? bank : page.name,span:9.1});
-    }
+      });
+      fill();
+      const box=W.S88Plain.menu(anchorAt(e),[shelf],{
+        cls:'ff-lab desk-presets',label:msg('desk-all-presets'),role:'dialog',
+        closed:()=>{refill=undefined;},
+        returnFocus() {
+          const target=proxy?W.document.querySelector('[data-rh-id="'+CSS.escape(proxy)+'"]'):opener;
+          if(target && 'focus' in target && typeof target.focus==='function') target.focus({preventScroll:true});
+        }
+      });
+      refill=()=>{
+        if(!box || !shelf.isConnected) return;
+        const held=W.document.activeElement;
+        const focused=held && shelf.contains(held);
+        const card=held?.classList.contains('lab-pick-btn') && held.getAttribute('aria-label');
+        const tab=held?.getAttribute('aria-pressed')!=null && held.getAttribute('data-folder');
+        const scroll=shelf.scrollTop;
+        fill();
+        shelf.scrollTop=scroll;
+        const rect=box.getBoundingClientRect();
+        box.style.top=Math.max(8,Math.min(rect.top,W.innerHeight-rect.height-8))+'px';
+        if(focused) {
+          const target=card?bank.find(item=>item.label===card)?.card:
+            [...shelf.querySelectorAll('button')].find(b=>b.dataset.folder===tab);
+          (target || shelf.querySelector('button[aria-pressed=true]') || shelf.querySelector('button'))?.focus();
+        }
+      };
+    },{key:'presets.all',legend:recallName(name),span:9.1});
   }
   p.button(x-10,8.5,1.7,cap,msg('desk-power'),'insert.bypass',args,fx.on!==0,{icon:'power',bare:true});
   const power=p.controls.at(-1);
@@ -323,6 +374,7 @@ function moduleFace(p,w,s,action) {
     if (changed) {
       const next=channel(song,at)?.inserts?.[slot];
       if (!next || next.type!==type) return;
+      if (!page.n && fx!==next) w.dirty=true;
       if (fx!==next || s.bpm!==song.bpm) w.screen.dirty=true;
       fx=next; s=song;
     }
@@ -512,5 +564,5 @@ function draw(w,P,print,block,pad,updates) {
     row[4]=w.dim?0:.35+.75*(w.signal||0);
   });
 }
-W.S88RoomMachine={wing,visible,modes};
+W.S88RoomMachine={wing,visible,modes,get presetRevision(){return presetRevision;}};
 })(window);

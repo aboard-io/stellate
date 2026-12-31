@@ -23,7 +23,7 @@ Synthesis / physical model alone — no external recording identified in this ro
 - `src/stellate88/ModelVoices.inc:729`
 - `ui/spl/instruments/kettle.spl:6`
 - `src/stellate88/PortNet.h:610`
-- `src/stellate88/KindVoice.cpp:579`
+- `src/stellate88/KindVoice.cpp:681`
 
 ## Shared layer note
 

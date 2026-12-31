@@ -436,7 +436,7 @@ async function putOn(e, t, at) {
 async function make() {
   const ids = new Map();
   const [idx, scripts, scores, genres, menus, sounds] = await Promise.all([getJson('library-index.json'), getJson('spl/scripts.json'), getJson('spl/scores/index.json'), root.S88Drawers.labels('genres'), getJson('os/menus.json'), getJson('synthbook/pages/index.json'), Lib.ready(), need('kit/genre-picks.js', 'kit/shelf.js', 'sys-modules.js', 'studio-labs.js')]);
-  const Sh = root.S88Shelf, NODE = new Map(Sh.TREE.flatMap(t => t.kids.map(k => [k.id, k]))), all = []; idx.repertoire = (scores || []).map(x => ({ name: x.title, path: 'spl/scores/' + x.id + '.spl', ...x })); idx.films = scripts.films || []; idx.micro = []; idx.loss = []; idx.soundPages = sounds || [];
+  const Sh = root.S88Shelf, NODE = new Map(Sh.TREE.flatMap(t => t.kids.map(k => [k.id, k]))), all = []; idx.repertoire = (scores || []).filter((/** @type {{hidden?: boolean}} */ x) => !x.hidden).map(x => ({ name: x.title, path: 'spl/scores/' + x.id + '.spl', ...x })); idx.films = scripts.films || []; idx.micro = []; idx.loss = []; idx.soundPages = sounds || [];
   for (const k of ['studios', 'racks', 'pictures']) idx[k] = idx[k].map(x => ({ ...x, ...(scripts[k] || []).find(y => y.id === x.id) }));
   const add = (shelf, family, o) => { const e = { hear: false, use: false, open: false, about: '', says: '', ...o, shelf, family }; if (/^aging:/.test(e.id)) e.hear = e.use = true; if (!ids.has(e.id)) { ids.set(e.id, e); all.push(e); } return e; };
   await mine(add);

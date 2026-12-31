@@ -142,7 +142,7 @@ export async function renderStereo(key, vel, seconds, { patchEdit = null, pedal 
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
   const found = named(JSON.parse(read('presets/patches.json')), 'Grand piano, model');
   const patch = patchEdit ? { ...found.patch, ...patchEdit } : found.patch;
-  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, sends: [0, 0, 0] }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, sends: [0, 0, 0] }] }), 1);
   for (let i = 0; i < 20; ++i) m._s88_process(block);
   if (pedal) m._s88_midi(0, 176, 64, 127);
   const n = Math.ceil(seconds * rate / block) * block, L = new Float64Array(n), R = new Float64Array(n);

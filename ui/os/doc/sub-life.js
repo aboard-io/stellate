@@ -84,7 +84,7 @@ function cellsFrom(s, drum, u, notes, joined, tr) {
   return [...out].sort((a, b) => a - b);
 }
 /** the drawn cells of a box that is now another box: each stays at its step and its key
- * @param {SongData} s @param {boolean} drum @param {Sub} u @param {Partial<Sub>} to @param {Track} [tr] @returns {SubLifeData | undefined} */
+ * @param {SongData} s @param {boolean} drum @param {Sub} u @param {Partial<Sub>} to @param {Track} [tr] @returns {SubLifeData | null | undefined} */
 function rebase(s, drum, u, to, tr) {
   const l = u.life; if (!l || !l.cells) return l;
   const a = grid(s, drum, u, tr), b = grid(s, drum, Object.assign({}, to, { life: l }), tr);

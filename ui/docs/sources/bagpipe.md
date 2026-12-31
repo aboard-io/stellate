@@ -3,7 +3,7 @@
 [All instrument sources](index.md) · Instrument ID: `bagpipe`
 
 - **Verdict:** `unknown`
-- **What was learned:** Fitted bands, level and player. Training folder unlogged. Extra WAV reader accepts any source.
+- **What was learned:** WIND row 10 (bagpipe). The chanter parameters and radiation appear in e43b748c0, with further changes in 0082741b6. The drones use synthesized pulses. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument.
 - **Tool / pipeline:** `tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration`
 - **Inherited from:** `bagpipe`
 - **Definition:** `ui/spl/instruments/bagpipe.spl`
@@ -12,7 +12,7 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `extra` | Additional wind targets | unknown | unknown | `unknown` | No source manifest found. No inference from a similar folder name. |
+| `extra` | Additional wind targets | unknown | unknown | `unknown` | The historical reader accepted S88_REF_EXTRA/<instrument>/<key>_<pp&#124;mf&#124;ff>.wav. Recover build/work/refs.pkl file fields or the staging log, then map exported WAVs to original takes, owners, terms and hashes. The current reader rejects that variable. Listening-library entries do not establish training inputs. |
 
 ## Outputs
 
@@ -26,10 +26,12 @@
 
 - `ui/spl/instruments/bagpipe.spl:1`
 - `0082741b6`
-- `src/stellate88/Reed.cpp:771`
-- `tools/model_lab/windkit.py:251`
-- `docs/LISTENING-TESTS.md:155`
+- `tools/model_lab/tonefit.py:45`
 - `tools/model_lab/tonefit.py:132`
+- `tools/fit/radiation.json:424`
+- `e43b748c0`
+- `docs/WIND.md:1324`
+- `src/stellate88/Drones.cpp:1`
 
 ## Shared layer note
 

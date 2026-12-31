@@ -104,4 +104,3 @@ Columns show `steps / refused / silent / unsaid / motions (travel)`.
 | 4 | `chalk.draw` | `{"t":8,"strokes":[{"k":0,"m":[0,6200,92,192,6400,88,384,6500,96,576,6200,84]},{"k":0,"m...` | ok | `chalk.straighten`, `chalk.slice`, `chalk.change` [unsaid] |
 | 5 | `chalk.layer` | `{"t":8,"add":true}` | ok | `chalk.change`, `chalk.set`, `notation.note.put` [unsaid] |
 | 6 | `chalk.draw` | `{"t":8,"strokes":[{"k":0,"layer":1,"m":[192,6900,88,576,6700,84]}]}` | ok | `chalk.straighten`, `chalk.slice`, `chalk.change` [unsaid] |
-

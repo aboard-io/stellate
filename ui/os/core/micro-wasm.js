@@ -6,7 +6,12 @@
 'use strict';
 (function () {
   const MC = window.S88Micro;
+  /** @type {Record<string, number>} */
   const IDX = Object.fromEntries((MC ? MC.OPS : []).map((o, i) => [o[0], i]));
+  /** @typedef {[string, number, number, number, number, number]} NormIns */
+  /** @typedef {{ KNOB_OFF: number, INL_OFF: number, INR_OFF: number, OUTL_OFF: number, OUTR_OFF: number, IO_CAP: number, simd: boolean }} WasmLayout */
+  /** @type {WeakMap<Uint8Array, WasmLayout>} */
+  const layouts = new WeakMap();
   const CHUNK = MC ? MC.CHUNK : 64;
   const NBUF = MC ? MC.NBUF : 16;
   const NK = MC ? MC.NK : 256;
@@ -32,22 +37,28 @@
     'SAMPLE', 'END',
   ]);
 
+  /** @param {readonly (string | number)[]} c @returns {string} */
   const opNameOf = c => {
-    if (typeof c[0] === 'string') return c[0];
-    return MC && MC.OPS[c[0]] ? MC.OPS[c[0]][0] : '';
+    const c0 = c[0];
+    if (typeof c0 === 'string') return c0;
+    const op = typeof c0 === 'number' && MC ? MC.OPS[c0] : undefined;
+    return op && typeof op[0] === 'string' ? op[0] : '';
   };
 
+  /** @param {Partial<MicroProg>} prog @returns {{ prog: Partial<MicroProg>, code: NormIns[] } | null} */
   function normProg(prog) {
     if (!prog || !MC) return null;
     const v = MC.verify(prog);
     if (!v.ok) return null;
+    /** @type {NormIns[]} */
     const code = (prog.code || []).map(c => {
       const nm = opNameOf(c);
-      return [nm, c[1] || 0, c[2] || 0, c[3] || 0, c[4] == null ? 0 : +c[4], c[5] ? 1 : 0];
+      return [nm, Number(c[1]) || 0, Number(c[2]) || 0, Number(c[3]) || 0, c[4] == null ? 0 : +c[4], c[5] ? 1 : 0];
     });
     return { prog, code };
   }
 
+  /** @param {Partial<MicroProg>} prog @returns {boolean} */
   function canCompile(prog) {
     const np = normProg(prog);
     if (!np) return false;
@@ -96,10 +107,12 @@
   const _f64Buf = new ArrayBuffer(8), _f64View = new DataView(_f64Buf), _u8View = new Uint8Array(_f64Buf);
   const _f32Buf = new ArrayBuffer(4), _f32View = new DataView(_f32Buf), _f32Bytes = new Uint8Array(_f32Buf);
 
+  /** @param {number[]} out @param {number} v */
   function uleb(out, v) {
     let x = v >>> 0;
     do { let b = x & 0x7f; x >>>= 7; if (x) b |= 0x80; out.push(b); } while (x);
   }
+  /** @param {number[]} out @param {number} v */
   function sleb(out, v) {
     let x = v | 0;
     for (;;) {
@@ -109,77 +122,91 @@
       out.push(b | 0x80);
     }
   }
+  /** @param {string} s @returns {number[]} */
   function strBytes(s) {
+    /** @type {number[]} */
     const out = [];
     for (let i = 0; i < s.length; ++i) out.push(s.charCodeAt(i) & 0x7f);
     return out;
   }
+  /** @param {number[]} out @param {string} s */
   function emitStr(out, s) {
     const b = strBytes(s);
     uleb(out, b.length);
-    for (let i = 0; i < b.length; ++i) out.push(b[i]);
+    for (const byte of b) out.push(byte);
   }
+  /** @param {number} id @param {number[]} body @returns {number[]} */
   function section(id, body) {
     const s = [id];
     uleb(s, body.length);
-    for (let i = 0; i < body.length; ++i) s.push(body[i]);
+    for (const byte of body) s.push(byte);
     return s;
   }
 
   class CodeBuf {
-    constructor(simd) { this.b = []; this.simd = !!simd; }
-    u8(x) { this.b.push(x & 0xff); }
-    u(x) { uleb(this.b, x); }
-    s(x) { sleb(this.b, x); }
-    i32c(x) { this.u8(OP.I32_CONST); this.s(x); }
+    /** @param {boolean} simd */
+    constructor(simd) {
+      /** @type {number[]} */
+      this.b = [];
+      this.simd = !!simd;
+    }
+    /** @param {number} x */ u8(x) { this.b.push(x & 0xff); }
+    /** @param {number} x */ u(x) { uleb(this.b, x); }
+    /** @param {number} x */ s(x) { sleb(this.b, x); }
+    /** @param {number} x */ i32c(x) { this.u8(OP.I32_CONST); this.s(x); }
+    /** @param {number} x */
     f32c(x) {
       this.u8(OP.F32_CONST);
       _f32View.setFloat32(0, x, true);
-      for (let i = 0; i < 4; ++i) this.b.push(_f32Bytes[i]);
+      for (let i = 0; i < 4; ++i) this.b.push(_f32Bytes[i] ?? 0);
     }
+    /** @param {number} x */
     f64c(x) {
       this.u8(OP.F64_CONST);
       _f64View.setFloat64(0, x, true);
-      for (let i = 0; i < 8; ++i) this.b.push(_u8View[i]);
+      for (let i = 0; i < 8; ++i) this.b.push(_u8View[i] ?? 0);
     }
-    lget(i) { this.u8(OP.LOCAL_GET); this.u(i); }
-    lset(i) { this.u8(OP.LOCAL_SET); this.u(i); }
-    ltee(i) { this.u8(OP.LOCAL_TEE); this.u(i); }
-    gget(i) { this.u8(OP.GLOBAL_GET); this.u(i); }
-    gset(i) { this.u8(OP.GLOBAL_SET); this.u(i); }
+    /** @param {number} i */ lget(i) { this.u8(OP.LOCAL_GET); this.u(i); }
+    /** @param {number} i */ lset(i) { this.u8(OP.LOCAL_SET); this.u(i); }
+    /** @param {number} i */ ltee(i) { this.u8(OP.LOCAL_TEE); this.u(i); }
+    /** @param {number} i */ gget(i) { this.u8(OP.GLOBAL_GET); this.u(i); }
+    /** @param {number} i */ gset(i) { this.u8(OP.GLOBAL_SET); this.u(i); }
     loadI32(off = 0) { this.u8(OP.I32_LOAD); this.u(2); this.u(off); }
     storeI32(off = 0) { this.u8(OP.I32_STORE); this.u(2); this.u(off); }
     loadF32(off = 0) { this.u8(OP.F32_LOAD); this.u(2); this.u(off); }
     storeF32(off = 0) { this.u8(OP.F32_STORE); this.u(2); this.u(off); }
     loadF64(off = 0) { this.u8(OP.F64_LOAD); this.u(3); this.u(off); }
     storeF64(off = 0) { this.u8(OP.F64_STORE); this.u(3); this.u(off); }
-    simdOp(code) { this.u8(OP.SIMD); this.u(code); }
+    /** @param {number} code */ simdOp(code) { this.u8(OP.SIMD); this.u(code); }
     vload(off = 0) { this.simdOp(SIMD.LOAD); this.u(3); this.u(off); }
     vstore(off = 0) { this.simdOp(SIMD.STORE); this.u(3); this.u(off); }
     memFill() { this.u8(OP.MISC); this.u(11); this.u8(0); }
     memCopy() { this.u8(OP.MISC); this.u(10); this.u8(0); this.u8(0); }
-    call(fnIdx) { this.u8(OP.CALL); this.u(fnIdx); }
+    /** @param {number} fnIdx */ call(fnIdx) { this.u8(OP.CALL); this.u(fnIdx); }
     block(bt = T_VOID) { this.u8(OP.BLOCK); this.u8(bt); }
     loop(bt = T_VOID) { this.u8(OP.LOOP); this.u8(bt); }
     if_(bt = T_VOID) { this.u8(OP.IF); this.u8(bt); }
     else_() { this.u8(OP.ELSE); }
     end() { this.u8(OP.END); }
-    br(d) { this.u8(OP.BR); this.u(d); }
-    brIf(d) { this.u8(OP.BR_IF); this.u(d); }
+    /** @param {number} d */ br(d) { this.u8(OP.BR); this.u(d); }
+    /** @param {number} d */ brIf(d) { this.u8(OP.BR_IF); this.u(d); }
     drop() { this.u8(OP.DROP); }
     select() { this.u8(OP.SELECT); }
+    /** @param {() => void} aFn @param {() => void} bFn @param {number} tmpA @param {number} tmpB */
     emitF64Min(aFn, bFn, tmpA, tmpB) {
       aFn(); this.lset(tmpA); bFn(); this.lset(tmpB);
       this.lget(tmpB); this.lget(tmpA);
       this.lget(tmpB); this.lget(tmpA); this.u8(OP.F64_LT);
       this.select();
     }
+    /** @param {() => void} aFn @param {() => void} bFn @param {number} tmpA @param {number} tmpB */
     emitF64Max(aFn, bFn, tmpA, tmpB) {
       aFn(); this.lset(tmpA); bFn(); this.lset(tmpB);
       this.lget(tmpB); this.lget(tmpA);
       this.lget(tmpA); this.lget(tmpB); this.u8(OP.F64_LT);
       this.select();
     }
+    /** @param {() => void} vFn @param {() => void} loFn @param {() => void} hiFn @param {number} tmpV @param {number} tmpLo @param {number} tmpHi */
     emitF64Clamp(vFn, loFn, hiFn, tmpV, tmpLo, tmpHi) {
       vFn(); this.lset(tmpV); loFn(); this.lset(tmpLo); hiFn(); this.lset(tmpHi);
       this.lget(tmpLo);
@@ -191,27 +218,29 @@
     }
   }
 
-  function makeImports(srate) {
+  /** @returns {WebAssembly.Imports} */
+  function makeImports() {
     return {
       env: {
-        pow: (a, b) => Math.pow(a, b),
-        log2: x => Math.log2(Math.max(x, 1e-30)),
-        exp2: x => Math.pow(2, Math.min(1000, Math.max(-1000, x))),
-        log10: x => Math.log10(Math.max(x, 1e-30)),
-        pow10: x => Math.pow(10, Math.min(300, Math.max(-300, x))),
-        sin2pi: x => Math.sin(2 * RPI * x),
-        cos2pi: x => Math.cos(2 * RPI * x),
-        tanpi: x => Math.tan(RPI * x),
-        sin: x => Math.sin(x),
-        cos: x => Math.cos(x),
+        pow: (/** @type {number} */ a, /** @type {number} */ b) => Math.pow(a, b),
+        log2: (/** @type {number} */ x) => Math.log2(Math.max(x, 1e-30)),
+        exp2: (/** @type {number} */ x) => Math.pow(2, Math.min(1000, Math.max(-1000, x))),
+        log10: (/** @type {number} */ x) => Math.log10(Math.max(x, 1e-30)),
+        pow10: (/** @type {number} */ x) => Math.pow(10, Math.min(300, Math.max(-300, x))),
+        sin2pi: (/** @type {number} */ x) => Math.sin(2 * RPI * x),
+        cos2pi: (/** @type {number} */ x) => Math.cos(2 * RPI * x),
+        tanpi: (/** @type {number} */ x) => Math.tan(RPI * x),
+        sin: (/** @type {number} */ x) => Math.sin(x),
+        cos: (/** @type {number} */ x) => Math.cos(x),
       },
-      _srate: srate,
     };
   }
 
+  /** @param {Partial<MicroProg>} prog @param {{ srate?: number, simd?: boolean }} [opts] @returns {Uint8Array} */
   function emit(prog, opts) {
     const np = normProg(prog);
-    if (!np) throw new Error('S88MicroWasm: program failed verify');
+    if (!np || !MC) throw new Error('S88MicroWasm: program failed verify');
+    const mc = MC;
     const code = np.code;
     for (const c of code) {
       if (!SUPPORTED_OPS.has(c[0])) throw new Error('S88MicroWasm: unsupported opcode ' + c[0]);
@@ -231,12 +260,12 @@
     const cacheAt = new Int32Array(code.length).fill(-1);
     let nCache = 0;
     for (let i = 0; i < code.length; ++i) {
-      if (code[i][0] === 'BSVF') { cacheAt[i] = nCache * CACHE_STRIDE; ++nCache; }
+      if (code[i]?.[0] === 'BSVF') { cacheAt[i] = nCache * CACHE_STRIDE; ++nCache; }
     }
     const CACHE_OFF = Q_OFF + NBQ * 72;                // 11520
     const CACHE_BYTES = nCache * CACHE_STRIDE;
     const STATE_ZERO_END = CACHE_OFF + CACHE_BYTES;
-    const align16 = x => (x + 15) & ~15;
+    const align16 = (/** @type {number} */ x) => (x + 15) & ~15;
     const K_INIT_OFF = align16(STATE_ZERO_END);
     const KNOB_OFF = K_INIT_OFF + NK * 8;
     const INL_OFF = KNOB_OFF + NKNOB * 4;
@@ -245,9 +274,10 @@
     const OUTR_OFF = OUTL_OFF + IO_CAP * 4;
     const LMETA_OFF = OUTR_OFF + IO_CAP * 4;           // 12 bytes per line: w, len, byteOff
     let lineDataCur = align16(LMETA_OFF + nLines * 12);
+    /** @type {{ len: number, byteOff: number }[]} */
     const lineInfo = [];
     for (let i = 0; i < nLines; ++i) {
-      const len = Math.max(Math.floor(linesSec[i] * srate), CHUNK) + 4;
+      const len = Math.max(Math.floor((linesSec[i] ?? 0) * srate), CHUNK) + 4;
       const byteOff = lineDataCur;
       lineInfo.push({ len, byteOff });
       lineDataCur = align16(lineDataCur + len * 4);
@@ -272,9 +302,13 @@
     let hasRegion = false;
     const qused = new Uint8Array(NBQ);
     const kWritten = new Uint8Array(NK);
+    /** @type {({ end: number, in: number[], out: number[] } | undefined)[]} */
     const regions = [];
     for (let i = 0; i < code.length; ++i) {
-      const c = code[i], nm = c[0], o = MC.OPS[IDX[nm]];
+      const c = code[i];
+      if (!c) continue;
+      const nm = c[0], opIdx = IDX[nm], o = opIdx !== undefined ? mc.OPS[opIdx] : undefined;
+      if (!o) continue;
       if (o[1] === 'W') kWritten[c[1]] = 1;
       if (nm === 'BPHASE' || nm === 'BGLIDE' || nm === 'BNOISE' || nm === 'BSLIDE') kWritten[c[2]] = 1;
       if (nm === 'BLAG' || nm === 'BENV') kWritten[c[3]] = 1;
@@ -286,9 +320,14 @@
       if (nm === 'SAMPLE') {
         hasRegion = true;
         let e = i + 1;
-        const rd = new Set(), wr = new Set();
-        for (; e < code.length && code[e][0] !== 'END'; ++e) {
-          const x = MC.blockAccess([IDX[code[e][0]], code[e][1], code[e][2], code[e][3], code[e][4], code[e][5]]);
+        /** @type {Set<number>} */
+        const rd = new Set();
+        /** @type {Set<number>} */
+        const wr = new Set();
+        for (; e < code.length; ++e) {
+          const ce = code[e];
+          if (!ce || ce[0] === 'END') break;
+          const x = mc.blockAccess([IDX[ce[0]] ?? 0, ce[1], ce[2], ce[3], ce[4], ce[5]]);
           for (const r of x.rd) rd.add(r);
           for (const r of x.wr) wr.add(r);
         }
@@ -301,6 +340,7 @@
     }
 
     // ---- Types ----
+    /** @type {[number[], number[]][]} */
     const types = [
       [[T_F64, T_F64], [T_F64]],                     // 0: (f64,f64)->f64
       [[T_F64], [T_F64]],                            // 1: (f64)->f64
@@ -312,6 +352,7 @@
       [[T_F32], [T_F32]],                            // 7: (f32)->f32
       [[T_I32, T_F64], [T_F64]],                     // 8: bfn(k, x)->f64
     ];
+    /** @type {number[]} */
     const typeBody = [];
     uleb(typeBody, types.length);
     for (const [ps, rs] of types) {
@@ -322,17 +363,19 @@
 
     // ---- Imports ----
     const impNames = ['pow', 'log2', 'exp2', 'log10', 'pow10', 'sin2pi', 'cos2pi', 'tanpi', 'sin', 'cos'];
+    /** @type {number[]} */
     const impBody = [];
     uleb(impBody, impNames.length);
     for (let i = 0; i < impNames.length; ++i) {
       emitStr(impBody, 'env');
-      emitStr(impBody, impNames[i]);
+      emitStr(impBody, impNames[i] ?? '');
       impBody.push(0x00); // func
       uleb(impBody, i === 0 ? 0 : 1);
     }
 
     // ---- Function types ----
     const fnTypeIds = [2, 3, 4, 5, 6, 6, 7, 7, 1, 1, 8, 1];
+    /** @type {number[]} */
     const fnBody = [];
     uleb(fnBody, fnTypeIds.length);
     for (const tid of fnTypeIds) uleb(fnBody, tid);
@@ -342,8 +385,10 @@
     uleb(memBody, PAGES);
 
     // ---- Globals ----
+    /** @type {number[]} */
     const globBody = [];
     uleb(globBody, 7);
+    /** @param {number} type @param {number} mut @param {(c: CodeBuf) => void} initFn */
     const addGlob = (type, mut, initFn) => {
       globBody.push(type, mut);
       const cb = new CodeBuf(false); initFn(cb); cb.end();
@@ -358,7 +403,9 @@
     addGlob(T_I32, 1, c => c.i32c(1));
 
     // ---- Exports ----
+    /** @type {number[]} */
     const expBody = [];
+    /** @type {[string, number, number][]} */
     const exps = [['memory', 2, 0], ['run', 0, FN_RUN], ['reset', 0, FN_RESET]];
     uleb(expBody, exps.length);
     for (const [nm, kind, idx] of exps) { emitStr(expBody, nm); expBody.push(kind); uleb(expBody, idx); }
@@ -367,16 +414,19 @@
     const kInitBytes = new Uint8Array(NK * 8);
     const kInitView = new DataView(kInitBytes.buffer);
     const pInit = prog.init || [];
-    for (let i = 0; i < Math.min(NK, pInit.length); ++i) kInitView.setFloat64(i * 8, +pInit[i] || 0, true);
+    for (let i = 0; i < Math.min(NK, pInit.length); ++i) kInitView.setFloat64(i * 8, +(pInit[i] ?? 0) || 0, true);
     const metaBytes = new Uint8Array(nLines * 12);
     const metaView = new DataView(metaBytes.buffer);
     for (let i = 0; i < nLines; ++i) {
+      const li = lineInfo[i];
+      if (!li) continue;
       metaView.setInt32(i * 12, 0, true);
-      metaView.setInt32(i * 12 + 4, lineInfo[i].len, true);
-      metaView.setInt32(i * 12 + 8, lineInfo[i].byteOff, true);
+      metaView.setInt32(i * 12 + 4, li.len, true);
+      metaView.setInt32(i * 12 + 8, li.byteOff, true);
     }
     const segs = [{ off: K_INIT_OFF, data: kInitBytes }];
     if (nLines > 0) segs.push({ off: LMETA_OFF, data: metaBytes });
+    /** @type {number[]} */
     const dataBody = [];
     uleb(dataBody, segs.length);
     for (const sg of segs) {
@@ -384,21 +434,24 @@
       const cb = new CodeBuf(false); cb.i32c(sg.off); cb.end();
       for (const x of cb.b) dataBody.push(x);
       uleb(dataBody, sg.data.length);
-      for (let i = 0; i < sg.data.length; ++i) dataBody.push(sg.data[i]);
+      for (const byte of sg.data) dataBody.push(byte);
     }
 
     // ---- Helper function bodies ----
+    /** @param {[number, number][]} localGroups @param {(c: CodeBuf) => void} emitBody @returns {number[]} */
     const encodeFunc = (localGroups, emitBody) => {
       const cb = new CodeBuf(useSimd);
       emitBody(cb);
       cb.end();
+      /** @type {number[]} */
       const out = [];
       uleb(out, localGroups.length);
       for (const [cnt, ty] of localGroups) { uleb(out, cnt); out.push(ty); }
-      for (let i = 0; i < cb.b.length; ++i) out.push(cb.b[i]);
+      for (const byte of cb.b) out.push(byte);
+      /** @type {number[]} */
       const wrapped = [];
       uleb(wrapped, out.length);
-      for (let i = 0; i < out.length; ++i) wrapped.push(out[i]);
+      for (const byte of out) wrapped.push(byte);
       return wrapped;
     };
 
@@ -526,7 +579,7 @@
       c.lget(8); c.lget(5); c.u8(OP.I32_GE_S); c.if_(); c.lget(8); c.lget(5); c.u8(OP.I32_SUB); c.lset(8); c.end();
       c.lget(8); c.lget(5); c.u8(OP.I32_GE_S); c.if_(); c.lget(8); c.lget(5); c.u8(OP.I32_SUB); c.lset(8); c.end();
       // load a = r[i?i-1:n-1], b = r[i], cc = r[(i+1)%n], ee = r[(i+2)%n]
-      const loadAt = idxEmit => { c.lget(6); idxEmit(); c.i32c(2); c.u8(OP.I32_SHL); c.u8(OP.I32_ADD); c.loadF32(0); };
+      const loadAt = (/** @type {() => void} */ idxEmit) => { c.lget(6); idxEmit(); c.i32c(2); c.u8(OP.I32_SHL); c.u8(OP.I32_ADD); c.loadF32(0); };
       loadAt(() => { c.lget(8); c.if_(T_I32); c.lget(8); c.i32c(1); c.u8(OP.I32_SUB); c.else_(); c.lget(5); c.i32c(1); c.u8(OP.I32_SUB); c.end(); }); c.lset(10);
       loadAt(() => c.lget(8)); c.lset(11);
       // i1 = i+1 >= n ? i+1-n : i+1
@@ -639,7 +692,7 @@
         },
       ];
       for (let k = 0; k < cases.length; ++k) {
-        c.lget(0); c.i32c(k); c.u8(OP.I32_EQ); c.if_(T_F64); cases[k](); c.else_();
+        c.lget(0); c.i32c(k); c.u8(OP.I32_EQ); c.if_(T_F64); cases[k]?.(); c.else_();
       }
       c.f64c(0);
       for (let k = 0; k < cases.length; ++k) c.end();
@@ -663,8 +716,10 @@
         c.i32c(Q_OFF + q * 72); c.f64c(1); c.storeF64(0);
       }
       for (let l = 0; l < nLines; ++l) {
+        const li = lineInfo[l];
+        if (!li) continue;
         c.i32c(LMETA_OFF + l * 12); c.i32c(0); c.storeI32(0);
-        c.i32c(lineInfo[l].byteOff); c.i32c(0); c.i32c(lineInfo[l].len * 4); c.memFill();
+        c.i32c(li.byteOff); c.i32c(0); c.i32c(li.len * 4); c.memFill();
       }
       c.i32c(0); c.gset(G_TICK);
       c.i32c(0); c.gset(G_SINCE);
@@ -676,22 +731,22 @@
     // f64: 11..19 = t0..t8
     // v128: 20=v0, 21=v1, 22=v2 (only when useSimd)
     const L_N = 0, L_BPM = 1, L_POS = 2, L_INC = 3;
-    const L_I0 = 4, L_M = 5, L_I = 6, L_Q = 7, L_SEED = 8, L_TMPI = 9, L_COFF = 10;
+    const L_I0 = 4, L_M = 5, L_I = 6, L_SEED = 8, L_TMPI = 9, L_COFF = 10;
     const L_T0 = 11, L_T1 = 12, L_T2 = 13, L_T3 = 14, L_T4 = 15, L_T5 = 16, L_T6 = 17, L_T7 = 18, L_T8 = 19;
     const L_V0 = 20, L_V1 = 21, L_V2 = 22;
 
-    const kOff = r => K_OFF + r * 8;
-    const bOff = (r, inReg) => inReg ? S_OFF + r * 8 : B_OFF + r * CHUNK * 8;
-    const emitLoadK = (c, r) => { c.i32c(kOff(r)); c.loadF64(0); };
-    const emitStoreK = (c, r, valFn) => { c.i32c(kOff(r)); valFn(); c.storeF64(0); };
-    const emitBAddr = (c, r, inReg, idxLocal) => {
+    const kOff = (/** @type {number} */ r) => K_OFF + r * 8;
+    const bOff = (/** @type {number} */ r, /** @type {boolean} */ inReg) => inReg ? S_OFF + r * 8 : B_OFF + r * CHUNK * 8;
+    const emitLoadK = (/** @type {CodeBuf} */ c, /** @type {number} */ r) => { c.i32c(kOff(r)); c.loadF64(0); };
+    const emitStoreK = (/** @type {CodeBuf} */ c, /** @type {number} */ r, /** @type {() => void} */ valFn) => { c.i32c(kOff(r)); valFn(); c.storeF64(0); };
+    const emitBAddr = (/** @type {CodeBuf} */ c, /** @type {number} */ r, /** @type {boolean} */ inReg, /** @type {number} */ idxLocal) => {
       if (inReg) { c.i32c(S_OFF + r * 8); }
       else { c.i32c(B_OFF + r * CHUNK * 8); c.lget(idxLocal); c.i32c(3); c.u8(OP.I32_SHL); c.u8(OP.I32_ADD); }
     };
-    const emitLoadB = (c, r, inReg, idxLocal) => { emitBAddr(c, r, inReg, idxLocal); c.loadF64(0); };
-    const emitStoreB = (c, r, inReg, idxLocal, valFn) => { emitBAddr(c, r, inReg, idxLocal); valFn(); c.storeF64(0); };
+    const emitLoadB = (/** @type {CodeBuf} */ c, /** @type {number} */ r, /** @type {boolean} */ inReg, /** @type {number} */ idxLocal) => { emitBAddr(c, r, inReg, idxLocal); c.loadF64(0); };
+    const emitStoreB = (/** @type {CodeBuf} */ c, /** @type {number} */ r, /** @type {boolean} */ inReg, /** @type {number} */ idxLocal, /** @type {() => void} */ valFn) => { emitBAddr(c, r, inReg, idxLocal); valFn(); c.storeF64(0); };
 
-    const emitLoop = (c, inReg, bodyFn, idxLocal = L_I) => {
+    const emitLoop = (/** @type {CodeBuf} */ c, /** @type {boolean} */ inReg, /** @type {() => void} */ bodyFn, idxLocal = L_I) => {
       if (inReg) { bodyFn(); return; }
       c.i32c(0); c.lset(idxLocal);
       c.block(); c.loop();
@@ -702,7 +757,7 @@
     };
 
     // Vector loop helper for f64x2 (2 lanes per step, scalar tail for remainder)
-    const emitSimdLoop = (c, vecBodyFn, scalarBodyFn) => {
+    const emitSimdLoop = (/** @type {CodeBuf} */ c, /** @type {() => void} */ vecBodyFn, /** @type {() => void} */ scalarBodyFn) => {
       c.i32c(0); c.lset(L_I);
       c.block(); c.loop();
       c.lget(L_I); c.i32c(2); c.u8(OP.I32_ADD); c.lget(L_M); c.u8(OP.I32_GT_S); c.brIf(1);
@@ -716,9 +771,10 @@
       c.br(0); c.end(); c.end();
     };
 
-    const emitRoundF = (c, nm, di, fl, inReg) => {
+    const emitRoundF = (/** @type {CodeBuf} */ c, /** @type {string} */ nm, /** @type {number} */ di, /** @type {number} */ fl, /** @type {boolean} */ inReg) => {
       if (!fl) return;
-      const o = MC.OPS[IDX[nm]];
+      const opIdx = IDX[nm], o = opIdx !== undefined ? mc.OPS[opIdx] : undefined;
+      if (!o) return;
       if (o[5]) {
         if (o[1] === 'W') {
           emitStoreK(c, di, () => { emitLoadK(c, di); c.u8(OP.F32_DEMOTE_F64); c.u8(OP.F64_PROMOTE_F32); });
@@ -730,9 +786,10 @@
       }
     };
 
-    const emitIns = (c, idx, inReg) => {
-      const [nm, di, ai, bi, im, fl] = code[idx];
-      const o = MC.OPS[IDX[nm]];
+    const emitIns = (/** @type {CodeBuf} */ c, /** @type {number} */ idx, /** @type {boolean} */ inReg) => {
+      const ins = code[idx];
+      if (!ins) return;
+      const [nm, di, ai, bi, im, fl] = ins;
       const s = !inReg && useSimd;
       switch (nm) {
         case 'NOP': case 'END': break;
@@ -1152,7 +1209,7 @@
         }
         case 'BSVF': {
           const hzReg = im & 15, rsReg = (im >> 4) & 15, mode = (im >> 8) & 7, clean = (im >> 11) & 1;
-          const co = CACHE_OFF + cacheAt[idx];
+          const co = CACHE_OFF + (cacheAt[idx] ?? 0);
           c.i32c(co); c.lset(L_COFF);
           emitLoadK(c, bi); c.lset(L_T0); // s0
           emitLoadK(c, bi + 1); c.lset(L_T1); // s1
@@ -1273,6 +1330,7 @@
       emitRoundF(c, nm, di, fl, inReg);
     };
 
+    /** @type {[number, number][]} */
     const runLocals = useSimd ? [[7, T_I32], [9, T_F64], [3, T_V128]] : [[7, T_I32], [9, T_F64]];
     const fnRun = encodeFunc(runLocals, c => {
       // for (i0 = 0; i0 < n; i0 += CHUNK)
@@ -1306,8 +1364,9 @@
       });
       // Execute instructions
       for (let ci = 0; ci < code.length; ++ci) {
-        if (code[ci][0] === 'SAMPLE') {
+        if (code[ci]?.[0] === 'SAMPLE') {
           const rg = regions[ci];
+          if (!rg) continue;
           c.i32c(0); c.lset(L_I);
           c.block(); c.loop();
           c.lget(L_I); c.lget(L_M); c.u8(OP.I32_GE_S); c.brIf(1);
@@ -1337,7 +1396,7 @@
       c.gget(G_SINCE); c.lget(L_N); c.u8(OP.I32_ADD); c.ltee(L_TMPI); c.gset(G_SINCE);
       c.lget(L_TMPI); c.i32c(CHUNK); c.u8(OP.I32_GE_S); c.if_();
       c.i32c(0); c.gset(G_SINCE);
-      const isInput = MC.isInput;
+      const isInput = mc.isInput;
       for (let r = KIN; r < NK; ++r) {
         if (!kWritten[r] || isInput(r)) continue;
         emitLoadK(c, r); c.ltee(L_T0); c.lget(L_T0); c.u8(OP.F64_SUB); c.f64c(0); c.u8(OP.F64_NE);
@@ -1368,12 +1427,13 @@
     });
 
     const bodies = [fnRun, fnReset, fnDesign, fnLineWrite, fnTap, fnCubic, fnTanhF32, fnSat3F32, fnSin2pi, fnRoundAway, fnBfn, fnTanP];
+    /** @type {number[]} */
     const codeBody = [];
     uleb(codeBody, bodies.length);
-    for (const bd of bodies) for (let i = 0; i < bd.length; ++i) codeBody.push(bd[i]);
+    for (const bd of bodies) for (const byte of bd) codeBody.push(byte);
 
     const wasm = [0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00];
-    const pushSec = s => { for (let i = 0; i < s.length; ++i) wasm.push(s[i]); };
+    const pushSec = (/** @type {number[]} */ s) => { for (const byte of s) wasm.push(byte); };
     pushSec(section(1, typeBody));
     pushSec(section(2, impBody));
     pushSec(section(3, fnBody));
@@ -1384,13 +1444,17 @@
     pushSec(section(11, dataBody));
 
     const bytes = new Uint8Array(wasm);
+    /** @type {WasmLayout} */
+    const layout = { KNOB_OFF, INL_OFF, INR_OFF, OUTL_OFF, OUTR_OFF, IO_CAP, simd: useSimd };
+    layouts.set(bytes, layout);
     // Attach layout metadata on non-enumerable prop for compile()
-    Object.defineProperty(bytes, '_layout', { value: { KNOB_OFF, INL_OFF, INR_OFF, OUTL_OFF, OUTR_OFF, IO_CAP, simd: useSimd }, enumerable: false });
+    Object.defineProperty(bytes, '_layout', { value: layout, enumerable: false });
     return bytes;
   }
 
+  /** @param {Partial<MicroProg>} prog @param {number} [sr] @param {{ simd?: boolean }} [opts] @returns {MicroWasmInstance} */
   function compile(prog, sr, opts) {
-    const srate = sr > 0 ? +sr : 48000;
+    const srate = sr != null && sr > 0 ? +sr : 48000;
     const reqSimd = !!(opts && opts.simd);
     let useSimd = reqSimd;
     let wasmBytes = emit(prog, { srate, simd: useSimd });
@@ -1399,16 +1463,23 @@
       wasmBytes = emit(prog, { srate, simd: false });
     }
     const mod = new WebAssembly.Module(wasmBytes);
-    const inst = new WebAssembly.Instance(mod, makeImports(srate));
-    const ex = /** @type {any} */ (inst.exports);
-    const lay = /** @type {any} */ (wasmBytes)._layout;
-    let memBuf = ex.memory.buffer;
+    const inst = new WebAssembly.Instance(mod, makeImports());
+    const exMem = Reflect.get(inst.exports, 'memory');
+    const exRun = Reflect.get(inst.exports, 'run');
+    const exReset = Reflect.get(inst.exports, 'reset');
+    if (!(exMem instanceof WebAssembly.Memory) || typeof exRun !== 'function' || typeof exReset !== 'function') {
+      throw new Error('S88MicroWasm: missing exports');
+    }
+    const lay = layouts.get(wasmBytes);
+    if (!lay) throw new Error('S88MicroWasm: missing layout');
+    let memBuf = exMem.buffer;
     let f32 = new Float32Array(memBuf);
-    const syncMem = () => { if (ex.memory.buffer !== memBuf) { memBuf = ex.memory.buffer; f32 = new Float32Array(memBuf); } };
-    ex.reset();
+    const syncMem = () => { if (exMem.buffer !== memBuf) { memBuf = exMem.buffer; f32 = new Float32Array(memBuf); } };
+    exReset();
     const knobBase = lay.KNOB_OFF >> 2;
     const inLBase = lay.INL_OFF >> 2, inRBase = lay.INR_OFF >> 2;
     const outLBase = lay.OUTL_OFF >> 2, outRBase = lay.OUTR_OFF >> 2;
+    /** @type {MicroWasmInstance['run']} */
     const run = (inL, inR, outL, outR, n, knobs, bpm, pos16, inc16) => {
       syncMem();
       const total = n | 0;
@@ -1417,22 +1488,23 @@
       const p0 = pos16 == null ? 0 : +pos16;
       const inc = inc16 == null ? 0 : +inc16;
       for (let q = 0; q < NKNOB; ++q) {
-        const kv = knobs && knobs[q] != null ? +knobs[q] : (q >= 4 ? 50 : 0);
+        const raw = knobs ? knobs[q] : undefined;
+        const kv = raw != null ? +raw : (q >= 4 ? 50 : 0);
         f32[knobBase + q] = Math.fround(Number.isFinite(kv) ? kv : 0);
       }
       // Handle arbitrary n (including n > IO_CAP) and in-place buffers safely
       for (let off = 0; off < total; off += IO_CAP) {
         const len = Math.min(IO_CAP, total - off);
         for (let i = 0; i < len; ++i) {
-          f32[inLBase + i] = inL ? Math.fround(+inL[off + i] || 0) : 0;
-          f32[inRBase + i] = inR ? Math.fround(+inR[off + i] || 0) : 0;
+          f32[inLBase + i] = inL ? Math.fround(Number(inL[off + i]) || 0) : 0;
+          f32[inRBase + i] = inR ? Math.fround(Number(inR[off + i]) || 0) : 0;
         }
-        ex.run(len, tempo, p0 + inc * off, inc);
-        if (outL) for (let i = 0; i < len; ++i) outL[off + i] = f32[outLBase + i];
-        if (outR) for (let i = 0; i < len; ++i) outR[off + i] = f32[outRBase + i];
+        exRun(len, tempo, p0 + inc * off, inc);
+        if (outL) for (let i = 0; i < len; ++i) outL[off + i] = f32[outLBase + i] ?? 0;
+        if (outR) for (let i = 0; i < len; ++i) outR[off + i] = f32[outRBase + i] ?? 0;
       }
     };
-    return { run, reset: () => ex.reset(), wasmBytes, simdUsed: useSimd };
+    return { run, reset: () => { exReset(); }, wasmBytes, simdUsed: useSimd };
   }
 
   window.S88MicroWasm = { canCompile, emit, compile, SUPPORTED_OPS: [...SUPPORTED_OPS] };

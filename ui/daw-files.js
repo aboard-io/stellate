@@ -19,6 +19,7 @@ const language = window.S88L10n;
 const M = window.S88, L = window.S88L, O = window.S88Ops;
 const KM = () => window.S88Keymaps;
 
+/** @param {...string} f */
 const need = (...f) => window.S88Rooms.need(...f);
 /** another song, which is then seen: a room that was open over the last one is closed */
 const opened = (g, ...song) => {

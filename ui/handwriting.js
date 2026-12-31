@@ -265,7 +265,8 @@ function mount(el, host, opts = {}) {
     return h('label', null, h('b', null, label), box);
   }
   const DOT_NOTES = ['free chatter', '· · 2/beat', '· · · 3/beat', '···· 4/beat', '······ 6/beat', '········ 8/beat'];
-  const DOTS = [0, 1, 2, 3, 4, 5].map(i => `${msg('hand-dots-' + i)} (${DOT_NOTES[i]})`);
+  const dotNames = [msg('hand-dots-0'), msg('hand-dots-1'), msg('hand-dots-2'), msg('hand-dots-3'), msg('hand-dots-4'), msg('hand-dots-5')];
+  const DOTS = dotNames.map((name,i) => `${name} (${DOT_NOTES[i]})`);
   const angle = slider('angle', msg('hand-angle'), msg('hand-angle-help'), v => U.degrees(v));
   const dotsInfo = h('div', {
     class: 'hw-dots-info', 'data-k': 'dots-info',
@@ -413,7 +414,7 @@ function mount(el, host, opts = {}) {
       : `Smooth stroke (${Math.round(set.angle)}°) — raise Angle > 50° for ${dotLabel}`);
     paperBadge.style.background = set.board === 1 ? 'rgba(255,252,243,.88)' : 'rgba(18,22,20,.72)';
     paperBadge.style.color = set.board === 1 ? '#2c2f36' : '#f3efe2';
-    write(paperBadge, `${TOOLS[set.tool] || TOOLS[0]} on ${SURFACES[set.board] || SURFACES[0]} · ${msg('hand-beats-value', { beats: set.beats })}${skipOn ? ' · Dots: ' + msg('hand-dots-' + set.dots) : ''}`);
+    write(paperBadge, `${TOOLS[set.tool] || TOOLS[0]} on ${SURFACES[set.board] || SURFACES[0]} · ${msg('hand-beats-value', { beats: set.beats })}${skipOn ? ' · Dots: ' + dotNames[set.dots] : ''}`);
     board.setAttribute('aria-label', msg('hand-board', { strokes: strokes.length, beats: set.beats }));
     send.disabled = !strokes.length;
   }

@@ -63,7 +63,9 @@ Table: Choose a Lab by ear
 
 ## Preset folders
 
-Open the preset name. Choose Basics for one sound or Layers for a chain. In Motion, hold a note to hear the sound change over time. In Touch, try a quiet phrase and a loud one. In Interplay, listen for one movement changing another. Looplab has Overdubs for building up a recording.
+Open the preset name and choose **Repair** to control a problem, **Warm** to round off the sound, **Move** for a changing rhythm or tone, **Break** to cut or distort the signal, or **Space** for width and distance. On the Room console, turn to the Presets page. The arrows step through the bank. Press the name to browse the same folders.
+
+Looplab has its own folders for working with recordings, including **Overdubs** for building a new layer.
 
 All shows the whole list. Inserts shows matching Library presets when available. Look in Saved for your own sounds. See [Insert effects](ref/ref-inserts.md) for the controls.
 

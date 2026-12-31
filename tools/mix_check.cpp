@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
         bool ok = false;
         const Json song = Json::parse(readFile(argv[a]), &ok);
         if (!ok) { std::printf("%s: not JSON\n", argv[a]); continue; }
-        st.setSong(song);
+        st.setSong(song, true);
         st.setTransport(1, 0, 0, 100);
         const Song s = songFromJson(song);
         const int nt = s.nTracks;

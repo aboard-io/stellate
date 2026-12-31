@@ -377,8 +377,10 @@ int main(int argc, char** argv) {
             InsertProc p[3];
             for (int k : order) {
                 auto& slot = s.tracks[0].inserts[k];
-                p[k].prepare(SR);
+                p[k].prepare(SR, true, true, true);
+                p[k].atOnce();
                 p[k].provisionPack(slot.type);
+                p[k].provisionLib(slot.type);
                 p[k].provisionMicro(slot, s);
                 p[k].provisionSteps(slot);
             }
@@ -386,10 +388,11 @@ int main(int argc, char** argv) {
                 std::vector<float> zl(512, 0.f), zr(512, 0.f);
                 Clock clk;
                 clk.inc16 = 1 / (SR * 60 / 120 / 4);
-                clk.pos16 = (b + 2) * 512 * clk.inc16;
+                clk.pos16 = 0;
                 clk.bpm = 120; clk.sr = SR; clk.running = false;
                 for (int k : order) p[k].process(s.tracks[0].inserts[size_t(k)], zl.data(), zr.data(), 512, clk, k == 0 ? hash32(s.seed, 0, 0x1A5u) : hash32(s.seed, 0, 0x1A5u + uint32_t(k)));
             }
+            for (int k : order) p[k].restart();
             for (int b = 0; b < 200; ++b) {
                 Clock clk;
                 clk.inc16 = 1 / (SR * 60 / 120 / 4);

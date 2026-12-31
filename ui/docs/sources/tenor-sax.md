@@ -13,7 +13,7 @@
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `cd` | Solo strings, winds, brass, guitars and bass sample CDs | unknown | unknown, excluded commercial or bundled library | `not open` | 318 WAVs reported for pass one, plus pass two. STR_Vc Arco Solo is a folder label. Disc titles, maker, license and file list unknown. See 08a561187. |
-| `vcsl` | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | `open` | Recording attribution according to the local family README. No external license verification. |
+| `vcsl` | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | `open` | Versilian Studios dedicates the recordings under CC0 in the collection README and at https://versilian-studios.com/vcsl/. |
 
 ## Rebuild / replacement status
 

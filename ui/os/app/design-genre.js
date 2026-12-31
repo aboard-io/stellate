@@ -115,7 +115,8 @@ const open = g => { const d = /** @type {BandGenre} */ (clone(g)); const n = ste
   if (d.tunes) d.tunes.forEach(l => l.forEach(x => { x.text = fitN(x.text); }));
   if (d.changes) { if (!d.progs) d.progs = band().genreParts(d).progs.map(p => ({ name: p.name, chords: p.chords.map(c => keptChord(c, bpbOf(d))) })); delete d.changes; }   // (a chord's quality and a bar's second chord are a progression's)
   if (d.progs || d.tunes || d.beats) settle(d, null);
-  D().g = d; D().gdirty = 0; D().gv = 0; if (!(D().gt >= 0 && D().gt < 3)) D().gt = 0; D().gsec = 0; D().gundo = []; D().gredo = []; D().gsi = -1; };
+  if (draft()) remember();
+  D().g = d; D().gdirty = 0; D().gv = 0; if (!(D().gt >= 0 && D().gt < 3)) D().gt = 0; D().gsec = 0; D().gredo = []; D().gsi = -1; D().gprog = D().gtune = D().gbeat = 0; D().gdref = null; };
 // ---- a genre's named parts (section 49): any number of progressions, themes a chair and drum bars, and what each of
 // its sections plays. The draft keeps them (g.progs, g.tunes, g.beats) only where it has more than its cycles, themes
 // and drums say; the first three progressions, each chair's first theme and the first drum bar are kept in those too
@@ -158,10 +159,25 @@ const settle = (g, was) => {
   if (g.beats && g.beats.length === 1 && g.beats[0].name === 'A') delete g.beats;
   for (const q of g.sections || []) { if (q.prog != null && q.prog === -1) delete q.prog; if (q.beat != null && q.beat === -1) delete q.beat; if (q.tunes && q.tunes.every(x => x === -1)) delete q.tunes; }
 };
-/** change the genre being designed: one step of its own undo, or of the drag that made the last (key) @param {(g: BandGenre) => void} f @param {string} [key] */
-const edit = (f, key) => { const g = draft(); if (!g) return; const u = D().gundo = D().gundo || [], last = u[u.length - 1];
-  if (!key || !last || last.key !== key) { u.push({ key: key || '', g: JSON.stringify(g) }); if (u.length > 100) u.shift(); }
+// A draft and its selection travel together, including across Open, Blank and From Song.
+const snapshot = (key = '') => {
+  const { g, gsel, gdirty, gview, gt, gv, gsec, gsi, gprog, gtune, gbeat, gdref } = D();
+  return { key, g: JSON.stringify({ g, gsel, gdirty, gview, gt, gv, gsec, gsi: gsi ?? -1,
+    gprog: gprog ?? 0, gtune: gtune ?? 0, gbeat: gbeat ?? 0, gdref: gdref ?? null }) };
+};
+const remember = (key = '') => {
+  const u = D().gundo ??= [];
+  if (!key || u.at(-1)?.key !== key) { u.push(snapshot(key)); if (u.length > 100) u.shift(); }
   D().gredo = [];
+};
+const restore = (redo = false) => {
+  const entry = (redo ? D().gredo : D().gundo)?.pop();
+  if (!entry) return;
+  (redo ? (D().gundo ??= []) : (D().gredo ??= [])).push(snapshot());
+  Object.assign(D(), JSON.parse(entry.g));
+};
+/** change the genre being designed: one step of its own undo, or of the drag that made the last (key) @param {(g: BandGenre) => void} f @param {string} [key] */
+const edit = (f, key) => { const g = draft(); if (!g) return; remember(key);
   const was = g.progs || g.tunes || g.beats ? oldOf(g) : null; f(g);
   if (g.progs || g.tunes || g.beats || (g.sections || []).some(q => q.prog != null || q.tunes != null || q.beat != null)) settle(g, was);
   D().gdirty = 1; };
@@ -905,7 +921,7 @@ const hearEnd = () => {
     if (A.chart && A.chart().state !== 'STOPPED') A.transport('STOP');
     const k = Doc.history.indexOf(h.entry);
     if (k >= 0) while (Doc.history.length > k) Doc.undo();
-    else if (!Doc.future.includes(h.entry)) Doc.load(h.song);
+    else if (!Doc.future.includes(h.entry)) Doc.load(h.song, { opening: false });
     Doc.future.splice(0, Doc.future.length, ...h.future);
     const n = M.song.tracks.length; U.track = Math.min(h.track, n - 1); U.pad = h.pad; U.roll.sel = h.sel; U.arrange.at = h.at;
     if (M.flush) M.flush(); if (M.locate) M.locate({ bar: h.bar });
@@ -920,7 +936,7 @@ const hearStart = (song, label, i) => {
   const T = /** @type {any} */ (M.transport) || {}, was = { future: Doc.future.slice(), song: M.song, track: U.track, pad: U.pad | 0, sel: U.roll.sel, at: U.arrange.at | 0, bar: Math.floor((T.posSteps || 0) / 16) };
   hearEnding = true;
   try { if (A.chart().state !== 'STOPPED') A.transport('STOP'); } finally { hearEnding = false; }
-  if (!Doc.load(song, { undoable: true, label })) { Host.say('Could not play it'); return false; }
+  if (!Doc.load(song, { opening: false, undoable: true, label })) { Host.say('Could not play it'); return false; }
   HEARD = Object.assign(was, { entry: Doc.history[Doc.history.length - 1], where: whereHear(), i, ran: false });
   U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = []; U.arrange.at = 0;
   if (M.flush) M.flush(); if (M.locate) M.locate({ bar: 0 }); A.transport('PLAY');
@@ -1269,9 +1285,9 @@ C.defs('design', [
     run: (c, a) => edit(g => { const l = secsOf(g).slice(), i = a.i | 0; l.splice(i + 1, 0, clone(l[i])); g.sections = l; D().gsi = i + 1; }) },
   // ---- the draft's own undo (a genre is not the song)
   { id: 'design.genre.undo', args: {}, label: 'UNDO', icon: 'undo', when: () => has() && (D().gundo || []).length > 0, whyNot: () => 'Nothing to undo', tip: 'The genre as it was before',
-    gen: () => ({}), run: () => { const u = D().gundo || [], x = u.pop(); if (!x) return; (D().gredo = D().gredo || []).push({ key: '', g: JSON.stringify(draft()) }); D().g = JSON.parse(x.g); D().gdirty = 1; } },
+    gen: () => ({}), run: () => { restore(); } },
   { id: 'design.genre.redo', args: {}, label: 'REDO', icon: 'redo', when: () => has() && (D().gredo || []).length > 0, whyNot: () => 'Nothing to redo', tip: 'The change undone, again',
-    gen: () => ({}), run: () => { const r = D().gredo || [], x = r.pop(); if (!x) return; (D().gundo = D().gundo || []).push({ key: '', g: JSON.stringify(draft()) }); D().g = JSON.parse(x.g); D().gdirty = 1; } },
+    gen: () => ({}), run: () => { restore(true); } },
 ]);
 C.hints('design', () => {
   const g = draft();

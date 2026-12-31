@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import '../synth-look-data.mjs';
-import {M,C,A,H,Doc,init,clone,engine,peak,Hosts} from '../hosts-kit.mjs';
+import {M,C,A,H,Doc,init,clone,engine,peak,Hosts,O} from '../hosts-kit.mjs';
 import {take} from '../banks.mjs';
 
 const need = createRequire(import.meta.url);
@@ -765,6 +765,8 @@ test('R4 a refused whole song stays fresh on retry',async()=>{
   M.flush();
   await H.tick(4);
   const sent = [];
+  M.looper.inputMissing = true;
+  M.looper.monitor = true;
   H.replyOverride = (cmd,args)=>{
     if (cmd==='setSong') { sent.push(args[1]); return sent.length>1; }
   };
@@ -772,10 +774,40 @@ test('R4 a refused whole song stays fresh on retry',async()=>{
     Doc.load({...M.song,bpm:87});
     M.flush();
     await H.tick(4);
+    assert(M.looper.inputMissing && M.looper.monitor);
     M.resendSong();
     M.flush();
     await H.tick(4);
     assert.deepEqual(sent,[1,1]);
+    assert(!M.looper.inputMissing && !M.looper.monitor);
+  } finally { H.replyOverride=undefined; }
+});
+
+test('a memory refusal keeps edits off the old song and retries at the bar',async()=>{
+  await init(1);
+  M.flush();
+  await H.tick(4);
+  /** @type {unknown[][]} */
+  const writes = [];
+  let song = '';
+  H.replyOverride = (/** @type {string} */ cmd, /** @type {unknown[]} */ args)=>{
+    if (!['setSong','replaceSong','editSong','setValues'].includes(cmd)) return;
+    writes.push([cmd,args[1]]);
+    song = String(args[0]);
+    return writes.length===1 ? {error:'No memory'} : true;
+  };
+  try {
+    assert(A.replaceSong({...M.song,bpm:87},'OPEN'));
+    M.flush();
+    A.dispatch([O.set(['bpm'],93)],'TEMPO');
+    M.flush();
+    await H.tick(4);
+    assert.deepEqual(writes,[['replaceSong',1]]);
+    M.resendSong();
+    M.flush();
+    await H.tick(4);
+    assert.deepEqual(writes,[['replaceSong',1],['replaceSong',1]]);
+    assert.equal(JSON.parse(song).bpm,93);
   } finally { H.replyOverride=undefined; }
 });
 
@@ -828,6 +860,10 @@ test('R4 saved loops change at the bar, even after a pending edit',async()=>{
   assert(e.call('replaceSong',JSON.stringify(s),1));
   assert(e.call('setSong',JSON.stringify({...s,name:'Edited'})));
   const before = e.stereo(.5);
+  const live = e.status();
+  assert.equal(live.transport.bpm,120);
+  assert.equal(live.looper.loops[0].state,'PLAY');
+  assert.equal(live.looper.loops[1].state,'EMPTY');
   assert(peak(before.l)>.01);
   assert(peak(before.l.map((x,i)=>x-before.r[i]))<.0001);
   e.play(1.3);
@@ -847,9 +883,36 @@ test('R4 ONE LINE and MIX IN send a new document at the bar',async()=>{
     await C.exec(cmd,args);
     M.flush();
     await H.tick(4);
-    const sent = H.calls.slice(start).find(c=>c[0]==='replaceSong');
+    const sent = H.calls.slice(start).find((/** @type {unknown[]} */ c)=>c[0]==='replaceSong');
     assert.equal(sent?.[2],1,cmd);
   }
+});
+
+test('tempo edits to a waiting song take effect with its first bar',async()=>{
+  await init(1);
+  const s = clone(M.song), e = await engine(s);
+  s.bpm=120;
+  assert(e.call('setSong',JSON.stringify(s),1));
+  e.call('play');
+  e.play(.3);
+  assert(e.call('replaceSong',JSON.stringify({...s,bpm:88}),1));
+  assert(e.call('setValues',[[['bpm'],92]]));
+  e.play(1.6);
+  assert.equal(e.status().transport.bpm,120);
+  e.play(.2);
+  assert.equal(e.status().transport.bpm,92);
+});
+
+test('a ONE LINE tempo edit keeps the performance at the bar',async()=>{
+  await init(1);
+  M.flush();
+  await H.tick(4);
+  const start = H.calls.length;
+  await C.exec('song.line',{text:'Am 126'});
+  M.flush();
+  await H.tick(4);
+  const sent = H.calls.slice(start).find((/** @type {unknown[]} */ c)=>c[0]==='replaceSong');
+  assert.equal(sent?.[2],0);
 });
 
 test('R2 Loss input monitoring is independent of playback level',async()=>{

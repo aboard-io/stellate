@@ -108,11 +108,12 @@ const Looks = { toLevel: x => x, toUp: x => x, dbText: String, INK: '#000' };
 // ---- 6: on the Map
 {
   // Map asks the mixer which sends have a row. This fixture has no buses.
-  const g = { TR, ways: () => ({sentTo: () => []}), U: { t: 0 }, tick: 1, nice: x => x, color: () => '#123456', set: () => () => {}, paint() {}, playing: () => false, bars: () => 1 };
+  const g = { TR, ways: () => ({sentTo: () => [], goesTo: () => 'Master'}), U: { t: 0 }, tick: 1, nice: x => x, color: () => '#123456', set: () => () => {}, paint() {}, playing: () => false, bars: () => 1 };
+  const plan = page('S88SurfacePlan', 'surface-plan.js', {});
   const seen = () => { // every channel and row of effects, near enough for all that they have
-    const things = page('S88SurfaceNear', 'surface-near.js', { S88DawTracks: Looks, S88SurfacePlan: { slots: () => ({ w: 200, gap: 4 }) } })(g), box = el('div');
+    const things = page('S88SurfaceNear', 'surface-near.js', { S88DawTracks: Looks, S88SurfacePlan: plan })(g), box = el('div');
     ++g.tick;
-    things.put(box, { w: 9000, h: 9000, of: id => { const m = /^t(\d+)\.(strip|effects)$/.exec(id); return m && { x: m[2] === 'strip' ? 3000 : 100, y: 100 + m[1] * 400, w: 500, h: 300 }; } }, 0);
+    things.put(box, { w: 9000, h: 9000, of: id => { const m = /^t(\d+)\.(strip|effects)$/.exec(id); return m && { x: m[2] === 'strip' ? 3000 : 100, y: 100 + m[1] * 600, w: 1000, h: 500 }; } }, 0);
     return said(box);
   };
   fresh(); assert.ok(seen().includes('volume near.lv' + PAD) && seen().includes('pan near.pn' + PAD));

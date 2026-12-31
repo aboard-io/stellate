@@ -20,6 +20,21 @@ int main() {
         assert(!shape.reaches(5,1));
         assert(s88::onsetProfile(2,.4f,0)<s88::onsetProfile(2,.4f,.2f));
         assert(s88::onsetProfile(2,.4f,.5f)==1);
+        // Two registrations can share the chest. An old note-off cannot
+        // lift a replacement in the same slot.
+        s88::Performer reeds;
+        s88::Throw air;
+        air.reed = true;
+        reeds.press(0,sr,0,0,40,.5f,false,false,air);
+        const float lowLoad = reeds.reeds.demand;
+        reeds.press(sr/5,sr,1,1,72,.5f,false,false,air);
+        assert(reeds.held == 3 && reeds.reeds.demand > lowLoad && reeds.reeds.start == 0);
+        reeds.lift(sr/4,sr,0,0);
+        assert(reeds.held == 2 && reeds.reeds.demand == reeds.reeds.slotLoad[1]);
+        reeds.lift(sr/3,sr,0,1);
+        assert(reeds.held == 2);
+        reeds.lift(sr/2,sr,1,1);
+        assert(!reeds.held && reeds.reeds.demand == 0);
         s88::Performer pool;
         for(int i=0;i<32;++i)pool.press(0,sr,1,i,40+i,.5f,false,true);
         assert(pool.held==0xffffffffu);

@@ -738,7 +738,21 @@ Op opFrom(const Json& j, const std::string& patchName = {}) {
     if (o.type == OP_NET && j["net"].isObject()) o.net = std::make_shared<const std::string>(j["net"].dump());
     else if (o.type == OP_NET && !j["net"].str("").empty()) o.net = std::make_shared<const std::string>(j["net"].str("")); // (NET: its patch or its cube)
     if (o.type == OP_NET && o.net && j["turn"].isObject()) { o.netTurn = turnedNets(*o.net, j["turn"]["moves"]); o.netTurnAt = std::clamp(float(j["turn"]["at"].num(0)), 0.f, 1.f); }
-    if (o.type == OP_NET) { const graph::Checked c = graph::check(graph::textOf(o)); o.netSlots = c.ok ? c.prog->cost : 1; }
+    if (o.type == OP_NET) {
+        const graph::Checked c = graph::check(graph::textOf(o));
+        o.netSlots = c.ok ? c.prog->cost : 1;
+        if (c.ok) for (const auto& slot : c.prog->slots) {
+            if (std::string_view(slot.d->name) != "PHYS:TONEWHEEL") continue;
+            o.rotaryKnob = 0;
+            const int input = slot.d->findIn("rotary");
+            for (const auto& cable : c.prog->cables) {
+                if (cable.from >= 0 || &c.prog->slots[size_t(cable.to)] != &slot ||
+                    cable.in != input || cable.out < graph::S_1 || cable.out >= graph::S_BEAT) continue;
+                o.rotaryKnob = int8_t(1 + cable.out - graph::S_1);
+            }
+            break;
+        }
+    }
     if (o.type == OP_BUILT) o.builtSlots = built::check(built::descOf(o.inst, o.wave)).slots;
     o.out = std::clamp(inum(j, "out", 0), 0, numBuses);
     return o;
@@ -3017,9 +3031,9 @@ void applyDecayValue(Track& t, float decay) {
             // FM6 and FM4 run their own envelopes: DECAY moves their TIME instead (a doubling about 20 of TIME, the
             // chip's rates a doubling about 6 apart: as the other operators' decay, twice as long every 25 of DECAY)
             if (op.type == OP_FM6 || op.type == OP_FM4) op.posY = clampf(b.py[o] - (clampf(decay, 0, 100) - 50) * 0.78f, 0, 127);
-            // a plucked string rings by its own losses, not by an envelope: DECAY moves its ring, from a palm on the
-            // strings to one that sings; at 50 it is as the sound was made
-            if (op.type == OP_GUITAR) op.damp = clampf(b.damp[o] + clampf(decay, 0, 100) - 50, 0, 100);
+            // a plucked string, piano, or struck key rings by its own losses, not by an envelope: DECAY moves its ring;
+            // at 50 it is as the sound was made
+            if (op.type == OP_GUITAR || op.type == OP_PIANO || op.type == OP_STRUCK) op.damp = clampf(b.damp[o] + clampf(decay, 0, 100) - 50, 0, 100);
         }
         P.menv.d = b.md * mul;
         P.menv.r = b.mr * mul;

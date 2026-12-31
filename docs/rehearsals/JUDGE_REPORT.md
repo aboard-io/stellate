@@ -1,7 +1,7 @@
 # Independent Agent-as-Judge Evaluation Report (`JUDGE_REPORT.md`)
 
 - **Evaluator Role**: Independent Agent-as-Judge (`teamwork_reviewer`, Gate 2 Shard A)
-- **Repository**: `/Users/ford/dev/stellate` (`next` at `9714fe464` + working tree overhaul)
+- Review baseline was `9714fe464` with the overhaul applied.
 - **Evaluation Basis**: Direct repository & CSS/JS/C++ inspection, read-only automated verification suites, and live headless Chromium inspection (`1440×900` desktop and `390×844` mobile touch) across the Stellate 88 web studio and `site/` promo website.
 - **Verdict**: **PASS** — **6 / 6 rubric criteria >= 4 (mean 4.67 / 5), 0 blockers**.
 
@@ -9,7 +9,7 @@
 
 ## 1. Quantitative Rubric Scorecard
 
-Scale: `1` = broken/unacceptable · `3` = uneven · `4` = production-quality · `5` = exemplary  
+Scale: `1` = broken/unacceptable · `3` = uneven · `4` = production-quality · `5` = exemplary
 Pass threshold: **`>= 4` on every criterion, `0` blockers**.
 
 | # | Criterion | Score | Status | Key Evidence Summary |
@@ -35,7 +35,7 @@ Pass threshold: **`>= 4` on every criterion, `0` blockers**.
 | `node tests/doc-links.test.mjs` | **PASS** | `doc links: 22139 in 769 files, all lead somewhere`. |
 | `node tools/genres.js --check` & `node --test tests/drawers.test.mjs` | **PASS** | `540 genres and 7 studies from their scripts equal ui/genres.json`; packed drawers (`540 genres, 7 studies, 549 patches, 108 kits, 177 ops`) match. |
 | `node --test tests/one-line.test.mjs` | **PASS** | `32 passed` across all 15 compositions (`acid`..`waltz`) and parser semantics. |
-| `node --test tests/m2-overhaul.test.mjs` | **PASS** | PDMX `work_best=1` deduplication & multi-attribute filters, offline `ui/room-scores.js` (478 works), Lab `.lab-main-mix`, and `Final Mix -> Reverb -> Delay` serial `S.mix.inserts` chain with undo. |
+| `node --test tests/m2-overhaul.test.mjs` | **PASS** | PDMX `work_best=1` deduplication & multi-attribute filters, offline `ui/room-scores.js` (478 editions), Lab `.lab-main-mix`, and `Final Mix -> Reverb -> Delay` serial `S.mix.inserts` chain with undo. |
 | `node --test tests/wave1-acceptance.test.mjs` | **PASS** | Headless Chromium black-box suite (`6/6` passed): `songMenu`/`trackMenu` submenus & keyboard nav, offline Scores room, Lab Main Mix & Master `Final Mix -> Reverb -> Delay`, non-modal Map zoom + `+ Bus`, `Tab` 5-view cycling, `mods` tab removal & direct LFO click. |
 | `node --test tests/table/{room,radiation,piano-air,hearing,made,plate}.test.mjs` | **PASS** | `62 passed`, `0 failed` across room acoustics, wall finishes, radiation, piano-air coupling, and physics plates. |
 | `node tests/score-engrave.test.mjs` & `tests/notation-regressions.test.mjs` | **PASS** | All engraving & notation regression tests passed (`0` failures). |
@@ -109,4 +109,4 @@ Pass threshold: **`>= 4` on every criterion, `0` blockers**.
 
 1. **Pre-existing stale count in `tests/instrument-tree.test.mjs:222`**: `assert.equal(instKitCount, 77)` fails against the `81` InstrumentKit entries present in `ui/presets/patches.json` (which `tests/browser/model-lab.mjs:55` already checks as `81`). Recommend updating `77 → 81` in a quick test-sync commit.
 2. **Compact track-header badge width**: `[data-k="tr*.kit"]`, `tr*.lanes`, and `tr*.menu` measure `16×24px` (`24px` height on grid, `16px` width slightly narrower than `24px` desktop minimum in [`docs/HIG.md`](../HIG.md)).
-3. **Playwright fallback in shared browser helper**: `tests/wave1-acceptance.test.mjs` includes a `FALLBACK_CHROME` path when Playwright's default cache version (`1260`) is absent and `1248` is installed, whereas `tests/browser/site.mjs` calls `chromium.launch` directly without fallback.
+3. The Wave 1 test used a machine-specific browser path during this review. That path has since been removed.

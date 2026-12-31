@@ -3,7 +3,8 @@
 module.exports = (H, assert) => {
   const { M } = H, C = window.S88C, D = window.S88D, A = window.S88App, T = {};
   const at = { at: { track: 1, pad: null } }, l = (k = 0) => M.song.tracks[1].patch.lfo[k], run = (id, args) => C.exec(id, args, at);
-  const start = f => () => { const was = JSON.stringify(M.song); try { window.S88Doc.dispatch([window.S88Ops.set(['tracks', 1, 'patch'], M.patch({ lfo: [M.lfo()] }))]); f(); } finally { M.song = JSON.parse(was); } };
+  // Since 92ed9bcfe an ordinary edit must keep the instrument family. Only reset the LFOs.
+  const start = f => () => { const was = JSON.stringify(M.song); try { assert(window.S88Doc.dispatch([window.S88Ops.set(['tracks', 1, 'patch', 'lfo'], M.patch({ lfo: [M.lfo()] }).lfo)])); f(); } finally { M.song = JSON.parse(was); } };
   T['lfo: a point of a stock shape moved makes it a drawn one, a point can be added and taken off, and each is one Undo'] = start(() => {
     run('lfo.point', { k: 0, i: 1, level: 40, bend: 50 });
     assert(l().shape === 11 && l().pts.length === 4 && l().pts[1][1] === 40 && l().pts[1][2] === 50, JSON.stringify(l().pts));

@@ -16,7 +16,10 @@ module.exports = (H, assert) => {
   T['wave cube: add a row in either direction, read the corners and undo'] = async () => {
     await fresh();
     await C.exec('track.select', { t: 2 });
-    await C.exec('op.shape', { k: 0, table: 'SAW' });
+    // Start with a single row. The factory track is already a three-dimensional cube.
+    const patch = D.initPatch();
+    Object.assign(patch.ops[0], { type: 'TABLE', table: 'SAW' });
+    assert((await C.run('sound.put', { sound: { patch } })).ok);
     const current = () => M.song.tracks[2].patch.ops[0].table;
     const start = JSON.stringify(M.song);
     for (const axis of ['Y', 'Z']) {

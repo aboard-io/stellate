@@ -5,7 +5,7 @@ const load = createRequire(import.meta.url);
 /**
  * @typedef {{nodes:{id:string,p:{v:number}}[]}} Graph
  * @typedef {{name:string,graph:Graph,tool:string,error?:string,cost:number,wave:{code:number[],init:number[]}}} Design
- * @typedef {{patch:{ops:[{live:number,pos:number},{type:string,live:number}]},inserts:{type:string}[]}} Track
+ * @typedef {{patch:{ops:[{live:number,pos:number},{type:string,live:number}]},inserts:{type:string,p?:number[]}[]}} Track
  * @typedef {{micro:Design[],tracks:[Track,Track,Track,...Track[]]}} RackSong
  * @typedef {{name:string,face?:string,knobs:{name:string,value:number}[],jacks:{name:string}[]}} Module
  * @typedef {{boot(): {ready:Promise<void>,M:{song:RackSong},frames(n:number):void,clone(s:RackSong):RackSong,V:{selectTrack(n:number):void}}}} Harness

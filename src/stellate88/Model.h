@@ -306,6 +306,7 @@ struct Op {
     // Derived from the instrument ID. Existing oscillator numbers stay stable.
     enum class Construction : uint8_t { Standard, Gayageum, Santur, Haegeum, Gyil };
     Construction construction = Construction::Standard;
+    int8_t rotaryKnob = -1; // -1 absent, 0 unpatched, 1..12 rack knob to ROTARY
     bool tinkleBell = false; // GM 112 uses a different crotales mallet
     float pos = 0;
     int ratio = 3;
@@ -1043,6 +1044,7 @@ struct Track {
     float fps = 30.0f;
     int autoMode = AUTO_READ;
     std::vector<FreeClip> freeClips;
+    std::vector<std::pair<double, float>> rotorMoves; // CC1 in playback order, for locating
     int auxOut[auxOuts] = {}; // a rack's AUX OUTs (RackOuts.h): the bus each goes to, 1..numBuses; 0 the rack's main output
     // ---- Neural9 4-Corner Vector XY Pad across INST 1–4 (0=off, 1=on; X/Y 0..100; Orbit 0=off,1=circ,2=fig8,3=sweep)
     int vecOn = 0, vecOrbit = 0;

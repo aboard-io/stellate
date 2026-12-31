@@ -870,3 +870,74 @@ compose-world-gyil-mode = B♭ Gyil
 compose-world-bati-title = After the Rain
 compose-world-bati-mode = C Bati
 compose-world-action = { $action } · { $title }
+
+genre-accent = { $name } { $n } accent
+genre-hit = { $name } { $n } hit
+genre-rest = { $name } { $n }
+genre-bar-count = { $n ->
+    [one] { $n } bar
+   *[other] { $n } bars
+    }
+# Chord for the numbered measure.
+genre-bar-chord = Bar { $n } chord
+# Measure number in the chord progression.
+genre-bar = Bar { $n }
+genre-step-range = Steps { $start }–{ $end } / { $count }
+genre-step = Step { $n } { $name }
+# Number of measures in the section.
+genre-section-bars = Section { $n } bars
+genre-section-role = Section { $n } role
+genre-remove-section = Remove section { $n }
+genre-standard = Using the standard { $name } arrangement. Click "Customize sections from form" to reorder or edit bars.
+genre-editor-add-section = + Add section
+genre-editor-blank = + Blank
+genre-editor-1-bar-2-bars = 1 bar → 2 bars
+genre-editor-1-pick-a-genre-or-blank = 1. Pick a genre or Blank
+genre-editor-2-bars-1-bar = 2 bars → 1 bar
+genre-editor-2-edit-drums-chords-themes-feel = 2. Edit Drums, Chords, Themes & Feel
+genre-editor-3-hear = 3. Hear
+genre-editor-4-keep-under-yours-write-into = 4. Keep under Yours & write into song
+genre-editor-add-drum-lane = Add drum lane
+genre-editor-anchor-long-notes = Anchor long notes
+genre-editor-author-edit-genre = Author & edit genre
+genre-editor-auto = Auto
+# Musical meter or harmony in the genre editor.
+genre-editor-bars = Bars
+genre-editor-bass-keys-lead = Bass / Keys / Lead
+genre-editor-bridge = Bridge
+genre-editor-chord-section = Chord section
+# Musical meter or harmony in the genre editor.
+genre-editor-chords-key = Chords & Key
+genre-editor-chorus = Chorus
+genre-editor-click-steps-to-toggle-hit-accent = Click steps to toggle hit, accent (!), or rest.
+genre-editor-customize-sections-from-form = Customize sections from form
+genre-editor-default-section-bars = Default section bars
+genre-editor-drums = Drums
+genre-editor-edit-section = Edit section
+genre-editor-ensemble = Ensemble
+genre-editor-follow-chords = Follow chords
+genre-editor-from-song = From song
+genre-editor-hold-chords-2-bars = Hold chords 2 bars
+genre-editor-hold = Hold
+genre-editor-instrument-theme = Instrument theme
+# Musical meter or harmony in the genre editor.
+genre-editor-key = Key
+# Musical meter or harmony in the genre editor.
+genre-editor-keys-style = Keys style
+genre-editor-kit = Kit
+genre-editor-lead-amp = Lead amp
+genre-editor-lead-phrasing = Lead phrasing
+genre-editor-meter = Meter
+genre-editor-mix-feel = Mix & Feel
+genre-editor-mix-glue = Mix glue
+genre-editor-next-steps = Next steps
+genre-editor-pattern-1-9-scale-a-c = Pattern (1-9 scale, a-c below, - hold, . rest):
+genre-editor-previous-steps = Previous steps
+genre-editor-redo = Redo
+genre-editor-reset-to-default-form = Reset to default form
+genre-editor-sections = Sections
+genre-editor-swing = Swing
+genre-editor-theme-pattern = Theme pattern
+genre-editor-undo = Undo
+genre-editor-verse = Verse
+genre-editor-walking-bass-solos = Walking bass solos

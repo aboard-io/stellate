@@ -91,7 +91,7 @@ const P = {
         l: new Float32Array(4096), r: new Float32Array(4096), mono: new Float32Array(4096),
       };
       runRef = run;
-      if ((await engine.call('setSong', JSON.stringify(song))) !== true) throw new Error('song');
+      if ((await engine.call('setSong', JSON.stringify(song), 1)) !== true) throw new Error('song');
       if (P.busy !== job) { engine.dispose(); return false; }
       engine.call('transport', { mode: 'PATTERN' }); engine.call('play'); // (the clock, for the inserts and LFOs that keep time)
       engine.call('noteOn', 0, run.note, 100);
@@ -144,6 +144,10 @@ function send() {
   r.engine.call('setValues', values); const t = s.travel; if (t && P.told !== t.n) setTimeout(() => { P.told = t.n; }, 150); // (what the engine says is of the move before for a moment)
   if (n !== r.note) { r.engine.call('noteOn', 0, n, 100); if (r.note >= 0) r.engine.call('noteOff', 0, r.note, 64); r.note = n; } // (the new key first: the note glides)
 }
-if (root.S88Doc) { /** @type {unknown} */ let was = null; root.S88Doc.listeners.push(() => { if (P.source) return; const r = Store.raw('drone'), b = bpm(); if (P.run && (r !== was || P.run.bpm !== b)) P.push(); was = r; }); }
+if (root.S88Doc) {
+  /** @type {unknown} */
+  let was = null;
+  root.S88Doc.listeners.push(() => { if (P.source) return; const r = Store.raw('drone'), b = bpm(); if (P.run && (r !== was || P.run.bpm !== b)) P.push(); was = r; });
+}
 root.S88DronePlayer = P;
 })(typeof window !== 'undefined' ? window : globalThis);

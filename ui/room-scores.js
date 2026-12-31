@@ -8,7 +8,6 @@ const rooms = window.S88Rooms;
 if (!rooms) return;
 const msg = window.S88L10n.t, { h, icon } = window.S88Plain, A = window.S88App;
 const COLUMN = 276;
-const BUILTIN_SHELF = 'Built-in repertoire';
 const BY_NAME = new Set(['Hymns', 'Carols', 'Dance tunes', "Beginner's pieces", 'Pop and jazz']);
 const order = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 const length = (/** @type {number} */ s) => Math.floor(Math.round(s) / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
@@ -18,7 +17,7 @@ const titleKey = (/** @type {string} */ name) => label(name).normalize().toLower
 const isAnon = (/** @type {string} */ name) => !name || /^(anonymous|traditional|unknown(\s+composer)?)\b/i.test(name.trim());
 const composerName = (/** @type {string | undefined} */ raw) => {
   const c = label(raw || '');
-  return isAnon(c) ? 'Traditional' : c;
+  return isAnon(c) ? '' : c;
 };
 const coreTitle = (/** @type {string} */ title) => label(title)
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -64,14 +63,14 @@ function deduplicateWorks(pieces, isBuiltIn = false) {
     list.push(p);
   }
   for (const list of byWork.values()) {
-    const first = list[0];
-    if (!first) continue;
-    if (list.length === 1) { out.push(first); continue; }
+    if (list.length === 1 && list[0]) { out.push(list[0]); continue; }
     list.sort((a, b) => ((b.workBest ? 1 : 0) - (a.workBest ? 1 : 0))
       || ((a.edition ? 1 : 0) - (b.edition ? 1 : 0))
       || ((/\beasy\b/i.test(a.title) ? 1 : 0) - (/\beasy\b/i.test(b.title) ? 1 : 0))
       || ((b.workVersions || 0) - (a.workVersions || 0))
       || order.compare(a.title || '', b.title || ''));
+    const first = list[0];
+    if (!first) continue;
     const primary = { ...first, versions: list, workVersions: Math.max(first.workVersions || 0, list.length) };
     out.push(primary);
   }
@@ -93,10 +92,11 @@ function sets(pieces) {
 function kind(name, pieces) {
   if (BY_NAME.has(name)) return sets(pieces);
   return [...together(pieces, it => composerName(it.composer))]
-    .map(([who, group]) => ({ name: who === 'Traditional' && group.every(x => !x.composer) ? msg('scores-unknown') : who, count: group.length, pieces: group }))
-    .sort((a, b) => ((isAnon(a.name) ? 1 : 0) - (isAnon(b.name) ? 1 : 0))
-      || order.compare(surname(a.name), surname(b.name))
-      || order.compare(a.name, b.name));
+    .sort(([a], [b]) => Number(!a) - Number(!b) || order.compare(surname(a), surname(b)) || order.compare(a,b))
+    .map(([who, group]) => ({
+      name: who || (group.every(x => !x.composer) ? msg('scores-unknown') : msg('scores-traditional')),
+      count: group.length, pieces: group
+    }));
 }
 
 /** @param {ScorePiece[]} pieces */
@@ -140,6 +140,7 @@ rooms.made.scores = async (el, g) => {
     try { builtInList = await builtInFn(); } catch { builtInList = []; }
     if (!el.isConnected) return;
   }
+  const BUILTIN_SHELF = msg('scores-built-in');
   const builtInWorks = deduplicateWorks(builtInList.map(e => ({ ...e, shelf: BUILTIN_SHELF, builtIn: true })), true);
   const serverSummary = A.scores.summary();
   const serverShelves = (serverSummary?.shelves || []).filter(s => s.count);
@@ -162,10 +163,12 @@ rooms.made.scores = async (el, g) => {
   const hasActiveFilter = () => !!(filter.q || filter.instrument || filter.tag || filter.level || filter.key || filter.meter);
 
   const visiblePieces = () => {
-    const src = filteredRemote ?? pieces;
+    // The server also searches fields such as catalogue and genres.
+    if (filteredRemote) return filteredRemote;
+    const src = pieces;
     if (!src) return null;
     if (!hasActiveFilter()) return src;
-    return src.filter(it => matchesFilter(it, filter));
+    return src.filter(it => (it.versions || [it]).some(version => matchesFilter(version, filter)));
   };
 
   // Keep a requested address while loading. Once we know the folders, retain
@@ -196,42 +199,30 @@ rooms.made.scores = async (el, g) => {
     return out;
   }
 
-  async function refreshFilteredRemote() {
-    const shelf = path[0];
-    const findFn = A.scores.find;
-    if (!shelf || shelf === BUILTIN_SHELF || !findFn) {
-      filteredRemote = null;
-      return;
-    }
-    if (!hasActiveFilter()) {
-      filteredRemote = null;
-      return;
-    }
-    const mine = ++turn;
+  let filterTurn = 0, more = false, loading = false, offset = 0, total = 0;
+  function resetSearch() {
+    ++filterTurn;
+    filteredRemote = null;
+    more = loading = false;
+    total = offset = 0;
+  }
+  async function refreshFilteredRemote(append = false) {
+    if (!append) resetSearch();
+    const mine = filterTurn, shelf = path[0], find = A.scores.find;
+    if (!shelf || shelf === BUILTIN_SHELF || !find || !hasActiveFilter() || loading) return;
+    loading = true;
     try {
-      /** @type {ScorePiece[]} */
-      const items = [];
-      for (let pageIndex = 0; pageIndex < 10; pageIndex++) {
-        /** @type {{ items?: ScorePiece[], more?: boolean }} */
-        const res = await findFn({
-          shelf,
-          group: '1',
-          ...(filter.q ? { q: filter.q } : {}),
-          ...(filter.instrument ? { instrument: filter.instrument } : {}),
-          ...(filter.tag ? { tag: filter.tag } : {}),
-          ...(filter.level ? { level: filter.level } : {}),
-          ...(filter.key ? { key: filter.key } : {}),
-          ...(filter.meter ? { meter: filter.meter } : {}),
-          from: items.length,
-        });
-        if (shut || mine !== turn) return;
-        items.push(...(res.items || []));
-        if (!res.more || !res.items?.length) break;
-      }
-      filteredRemote = deduplicateWorks(items, false);
+      const page = await find({ shelf, group: '1', ...filter, from: offset });
+      if (shut || mine !== filterTurn) return;
+      if (!page.items || (page.more && !page.items.length)) throw Error(msg('scores-failed'));
+      offset += page.items.length;
+      filteredRemote = deduplicateWorks([...(filteredRemote || []), ...page.items]);
+      more = !!page.more;
+      total = page.total ?? 0;
     } catch {
-      if (shut || mine !== turn) return;
-      filteredRemote = null;
+      if (!shut && mine === filterTurn && typeof g.say === 'function') g.say(msg('scores-failed'));
+    } finally {
+      if (mine === filterTurn) loading = false;
     }
   }
 
@@ -240,7 +231,7 @@ rooms.made.scores = async (el, g) => {
     const mine = ++turn, shelf = to[0];
     if (shelf !== path[0]) {
       pieces = shelf === BUILTIN_SHELF ? builtInWorks : null;
-      filteredRemote = null;
+      resetSearch();
       pickedWork = null;
     }
     path = to;
@@ -260,28 +251,31 @@ rooms.made.scores = async (el, g) => {
   }
 
   /** @param {ScorePiece} it */
-  async function open(it) {
+  async function open(it, choosingVersion = false) {
     if (busy) return;
     // If this work has multiple arrangements and we are not already inside its arrangement picker, open the picker
     const versionCount = it.versions?.length || it.workVersions || 1;
-    if (versionCount > 1 && (!pickedWork || pickedWork.work.id !== it.id)) {
+    if (versionCount > 1 && !choosingVersion) {
       if (it.versions && it.versions.length > 1) {
         pickedWork = { work: it, items: it.versions };
         draw('first');
         return;
       }
       if (it.work && typeof A.scores.arrangements === 'function') {
+        const mine = turn;
         busy = it.id; draw();
         try {
           const all = await A.scores.arrangements(it.work);
-          if (!shut && all.length > 1) {
+          if (!shut && mine === turn && all.length > 1) {
             pickedWork = { work: it, items: all };
             busy = '';
             draw('first');
             return;
           }
-        } catch { /* fall through to opening primary */ }
+        } catch { /* Never open an edition when the picker failed. */ }
         busy = '';
+        if (!shut && mine === turn) { if (typeof g.say === 'function') g.say(msg('scores-failed')); draw(); }
+        return;
       }
     }
     busy = it.id; draw();
@@ -300,14 +294,14 @@ rooms.made.scores = async (el, g) => {
   }
 
   const box = h('div', { class: 'sc-columns' });
-  const explore = hasBuiltInApi ? h('div', { class: 'sc-explore', role: 'search', 'aria-label': 'Explore scores' }) : null;
+  const explore = hasBuiltInApi ? h('div', { class: 'sc-explore', role: 'search', 'aria-label': msg('scores-filter-explore-scores') }) : null;
   const searchInput = explore ? h('input', {
     type: 'search',
     class: 'pl-in sc-search',
     'data-k': 'sc.search',
     value: filter.q,
-    placeholder: 'Search composer, work, instrument, key, meter, tag…',
-    'aria-label': 'Search scores',
+    placeholder: msg('scores-filter-search-composer-work-instrument-key-meter'),
+    'aria-label': msg('scores-filter-search-scores'),
     oninput: async (/** @type {Event} */ ev) => {
       const tgt = ev.target;
       filter.q = tgt && typeof tgt === 'object' && 'value' in tgt ? String(tgt.value) : '';
@@ -316,7 +310,7 @@ rooms.made.scores = async (el, g) => {
       draw();
     },
   }) : null;
-  const countLabel = explore ? h('span', { class: 'sc-count' }) : null;
+  const countLabel = explore ? h('span', { class: 'sc-count', role: 'status' }) : null;
   const clearHost = explore ? h('span', { class: 'sc-clear-host' }) : null;
   const clearBtn = explore ? h('button', {
     type: 'button',
@@ -324,15 +318,15 @@ rooms.made.scores = async (el, g) => {
     'data-k': 'sc.clear',
     onclick: async () => {
       Object.assign(filter, { q: '', instrument: '', tag: '', level: '', key: '', meter: '' });
-      filteredRemote = null;
+      resetSearch();
       pickedWork = null;
       draw();
     },
-  }, 'Clear') : null;
+  }, msg('scores-filter-clear')) : null;
   const topRow = explore && searchInput && countLabel && clearHost
     ? h('div', { class: 'sc-explore-top' }, searchInput, countLabel, clearHost) : null;
-  const instRowEl = explore ? h('div', { class: 'sc-chips', role: 'group', 'aria-label': 'Instruments' }) : null;
-  const attrRowEl = explore ? h('div', { class: 'sc-chips', role: 'group', 'aria-label': 'Tags and level' }) : null;
+  const instRowEl = explore ? h('div', { class: 'sc-chips', role: 'group', 'aria-label': msg('scores-filter-instruments') }) : null;
+  const attrRowEl = explore ? h('div', { class: 'sc-chips', role: 'group', 'aria-label': msg('scores-filter-tags-and-level') }) : null;
   if (explore && topRow && instRowEl && attrRowEl) explore.replaceChildren(topRow, instRowEl, attrRowEl);
   const back = (/** @type {number} */ at) => {
     if (pickedWork && at >= path.length) {
@@ -353,14 +347,14 @@ rooms.made.scores = async (el, g) => {
   function pieceRow(it, level) {
     const more = (it.subtitle || '').replace(/[[\]]/g, '');
     const versionNote = !level.versions && ((it.versions && it.versions.length > 1) || (it.workVersions && it.workVersions > 1))
-      ? (it.versions?.length || it.workVersions) + ' versions'
+      ? msg('scores-versions', {count:it.versions?.length || it.workVersions || 0})
       : level.versions && it.arranger ? 'arr. ' + it.arranger : level.versions && it.edition ? it.edition : '';
     const said = [more && !it.title.includes(more) ? more : '', BY_NAME.has(path[0] || '') ? it.composer : '',
       it.instruments, / (major|minor)\b/i.test(it.title + ' ' + (it.subtitle || '')) ? '' : it.key, it.meter, versionNote];
     const name = level.versions ? (it.title + (it.level && it.level !== 'Standard' ? ' (' + it.level + ')' : ''))
       : level.set ? said.shift() || it.catalogue || it.title : it.title;
     return h('button', { type: 'button', class: 'sc-row' + ([busy, on].includes(it.id) ? ' on' : ''), 'data-k': 's' + it.id,
-      'aria-busy': String(busy === it.id), 'aria-current': on === it.id ? 'true' : null, onclick: () => open(it) },
+      'aria-busy': String(busy === it.id), 'aria-current': on === it.id ? 'true' : null, onclick: () => open(it, !!level.versions) },
       icon('play', 18), h('b', null, name, h('span', null, said.filter(Boolean).join(' · '))), h('small', null, length(it.seconds || 0)));
   }
 
@@ -369,7 +363,7 @@ rooms.made.scores = async (el, g) => {
     const rows = failed && at ? [h('p', { role: 'alert' }, msg('scores-failed')),
       h('button', { type: 'button', class: 'pl-b', 'data-k': 'retry', onclick: () => go(path, 'first') }, msg('scores-again'))]
       : level.items ? (level.items.length ? level.items.map(it => ('id' in it ? pieceRow(it, level) : folderRow(it, at)))
-        : [h('p', { class: 'sc-empty' }, 'No scores match these tags.')])
+        : [h('p', { class: 'sc-empty' }, msg('scores-filter-no-scores-match-these-tags'))])
         : [h('p', { role: 'status', tabindex: -1, 'data-k': 'loading' }, msg('scores-looking'))];
     const head = !at ? (path.length && !standaloneOffline ? h('div', { class: 'sc-head' }) : '') : parent
       ? h('button', { type: 'button', class: 'sc-head', 'data-k': 'back', 'aria-label': msg('scores-back', { name: parent }),
@@ -409,16 +403,25 @@ rooms.made.scores = async (el, g) => {
     }, text);
 
     if ('value' in searchInput && searchInput.value !== filter.q) searchInput.value = filter.q;
-    countLabel.textContent = window.S88Units.number(shownCount) + ' works';
-    clearHost.replaceChildren(...(hasActiveFilter() ? [clearBtn] : []));
+    const number = window.S88Units.number;
+    countLabel.textContent = total ? msg('scores-partial', {count:number(shownCount), total:number(total)}) : msg('scores-works', {count:number(shownCount)});
+    const next = more && h('button', {
+      type: 'button', class: 'pl-b sc-clear', 'data-k': 'sc.more',
+      onclick: async () => {
+        await refreshFilteredRemote(true);
+        if (!shut) draw();
+      },
+    }, msg('scores-filter-show-more'));
+    clearHost.replaceChildren(...(next ? [next] : []), ...(hasActiveFilter() ? [clearBtn] : []));
 
     instRowEl.hidden = !topInst.length;
     instRowEl.replaceChildren(...(topInst.length
-      ? [h('span', { class: 'sc-chips-label' }, 'Instruments'), ...topInst.map(name => chip('instrument', name, name, filter.instrument === name))]
+      ? [h('span', { class: 'sc-chips-label' }, msg('scores-filter-instruments')), ...topInst.map(name => chip('instrument', name, name, filter.instrument === name))]
       : []));
     attrRowEl.replaceChildren(
-      h('span', { class: 'sc-chips-label' }, 'Tags'),
-      ...['Beginner', 'Easy'].filter(lv => levelCounts.has(lv)).map(lv => chip('level', lv, lv, filter.level === lv)),
+      h('span', { class: 'sc-chips-label' }, msg('scores-filter-tags')),
+      ...Object.entries({Beginner:msg('scores-beginner'), Easy:msg('scores-easy')})
+        .filter(([lv]) => levelCounts.has(lv)).map(([lv,text]) => chip('level', lv, text, filter.level === lv)),
       ...wantedTags.slice(0, 8).map(tg => chip('tag', tg, (tg[0] || '').toUpperCase() + tg.slice(1), filter.tag === tg)),
       ...['4/4', '3/4', '2/4', '6/8'].map(m => chip('meter', m, m, filter.meter === m)));
   }

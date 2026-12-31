@@ -58,9 +58,9 @@ const items = (g, t, el) => {
 /** a track whose sound sings: its panel is ui/daw-singer.js, which loads when one is looked at */
 const singing = (t) => { const tr = S().tracks[t]; return !!tr && tr.mode < 3 && A.W.sings(tr) && !window.S88Hosts?.at(S(), t); };
 const MONITORS = ['OFF', 'AUTO', 'IN'];
-/** @typedef {{ id?: string, lane?: number, k?: number, t?: number, value?: string | number | boolean, set?: { gain?: number, pitch?: number } }} RecArgs */
-/** @typedef {{ class?: string, title?: string }} BtnAttrs */
-/** @typedef {{ TR: { hand: { clips(t: number): object[] }, openClip(c: object): void }, say(s: string): void, U: { t: number, tuneClip?: number, tab: string, shut: boolean, docked?: boolean, bus?: string | null, toSounds?: (t: number) => void }, G?: { pick?: (label: string, choices: string[], value: number, on: (v: number) => void) => HTMLElement }, nice: (s: string) => string, color: (t: number) => string, act: (id: string, args: RecArgs, merge?: string) => unknown, paint: () => void, enter?: (where: string) => void }} RecGlue */
+/** @typedef {{ id?: string, lane?: number, k?: number, t?: number, value?: string | number | boolean, set?: { gain?: number, pitch?: number, formantKeep?: number } }} RecArgs */
+/** @typedef {{ class?: string, title?: string, 'aria-pressed'?: string }} BtnAttrs */
+/** @typedef {{ record?(t:number):Promise<void>, recording?():boolean, TR: { hand: { clips(t: number): object[] }, openClip(c: object): void }, say(s: string): void, U: { t: number, tuneClip?: number, tab: string, shut: boolean, docked?: boolean, bus?: string | null, toSounds?: (t: number) => void }, G?: { pick?: (label: string, choices: string[], value: number, on: (v: number) => void) => HTMLElement }, nice: (s: string) => string, color: (t: number) => string, act: (id: string, args: RecArgs, merge?: string) => unknown, paint: () => void, enter?: (where: string) => void }} RecGlue */
 /** the Devices / Voice cards of a track that holds only recordings (mode === 4)
  * @param {RecGlue} g
  * @param {number} t */
@@ -83,20 +83,27 @@ function recordings(g, t) {
     g.TR.openClip(clip);
   };
   /** @param {{ name?: string, at?: number, rev?: number, mute?: number, gain?: number, pitch?: number, comp?: string }} cl @param {number} i */
-  const clipName = (cl, i) => cl.name || msg('recording-clip') + ' ' + Units.number(i + 1);
+  const clipName = (cl, i) => (cl.comp && tr.comps?.find(x=>x.id===cl.comp)?.name) || cl.name || msg('recording-clip') + ' ' + Units.number(i + 1);
   const body = () => {
+    const input = window.S88DawClips?.inputMeter?.(t);
+    const record = g.record && !tr.freeze && btn(msg(g.recording?.() ? 'recording-stop' : 'recording-record'), 'rec.go', () => g.record?.(t));
+    const tune = () => { openClip(sel); g.U.tuneClip = t; g.paint(); };
+    const top = h('div', { class: 'rec-acts' }, record, input,
+      !tr.freeze && cur && !cur.comp && btn(msg('clip-editor-tune-notes'), 'rec.tune', tune));
     if (!clips.length) {
       return h('div', { class: 'ly rec-empty' },
-        h('p', { class: 'ly-say' }, msg('daw-this-row-plays-recordings')),
+        top,
         h('p', { class: 'ly-say' }, msg('recording-press-record-or-drop-a-sound')),
         h('div', { class: 'rec-acts' },
           g.enter && btn(msg('daw-record-and-edit'), 'rec.room', () => g.enter?.('room:recording')),
           g.U.toSounds && btn(msg('daw-change-the-sound'), 'rec.replace', () => g.U.toSounds?.(t), { class: 'pl-b pl-q' })));
     }
     const list = h('ol', { class: 'ly-list rec-list', 'data-scroll': 'recs' + t }, clips.map((cl, i) => {
+      if (cl.comp && clips.findIndex(x => x.comp === cl.comp) !== i) return null;
       const bar = Math.floor((cl.at || 0) / 16) + 1;
-      return h('li', { class: i === sel ? 'on' : '' },
-        h('button', { type: 'button', class: 'rec-row', 'data-k': 'rec.clip.' + i, 'aria-current': i === sel ? 'true' : null, onclick: () => openClip(i) },
+      const current = i === sel || cl.comp && cl.comp === cur?.comp;
+      return h('li', { class: current ? 'on' : '' },
+        h('button', { type: 'button', class: 'rec-row', 'data-k': 'rec.clip.' + i, 'aria-current': current ? 'true' : null, onclick: () => openClip(i) },
           h('span', { class: 'ly-name' }, h('b', null, clipName(cl, i)), h('small', null, msg('voice-bar', { bar }))),
           !!cl.comp && h('span', { class: 'ly-vtag' }, msg('recording-takes')),
           !!cl.rev && h('span', { class: 'ly-vtag' }, msg('clips-backwards')),
@@ -104,7 +111,7 @@ function recordings(g, t) {
           icon('fwd', 12)));
     }));
     const comp = cur?.comp ? (tr.comps || []).find(x => x.id === cur.comp) : null;
-    const compBox = comp && h('div', { class: 'rec-comp', 'data-comp': comp.id },
+    const compBox = !tr.freeze && comp && h('div', { class: 'rec-comp', 'data-comp': comp.id },
       h('p', { class: 'ly-say' }, `${comp.name || msg('recording-takes')} · ${comp.lanes.length}`),
       h('p', { class: 'ly-say' }, msg('sung-of-a-comp')),
       h('div', { class: 'rec-comp-lanes' }, comp.lanes.map((lane, i) => h('button', {
@@ -127,16 +134,16 @@ function recordings(g, t) {
           window.S88C.exec('comp.remove', { id: comp.id }, { at: { track: t } });
           g.paint();
         }, { class: 'pl-b pl-q' })));
-    return h('div', { class: 'ly' },
-      h('p', { class: 'ly-say' }, msg('track-clips-of', { name }) + ' · ' + Units.number(clips.length)),
-      list,
-      compBox,
-      h('div', { class: 'rec-acts' },
-        btn(msg('track-open-clip'), 'rec.open', () => openClip(sel))));
+    const wave = document.createElement('canvas');
+    wave.ariaHidden='true';
+    if (cur) window.S88DawClips?.preview?.(wave, cur, g.color(t), comp);
+    return h('div', { class: 'ly' }, top,
+      h('button', { type: 'button', class: 'rec-wave', 'data-k': 'rec.open', 'aria-label': msg('track-open-clip'), onclick: () => openClip(sel) }, wave),
+      compBox, list);
   };
   const controls = [];
-  if (cur && !cur.comp && window.S88Controls?.control) {
-    /** @param {'gain' | 'pitch'} key @param {string} label */
+  if (!tr.freeze && cur && !cur.comp && window.S88Controls?.control) {
+    /** @param {'gain' | 'pitch' | 'formant'} key @param {string} label */
     const slider = (key, label) => {
       const range = A.CLIP_SETTINGS[key];
       if (!Array.isArray(range)) throw new TypeError(key);
@@ -153,8 +160,14 @@ function recordings(g, t) {
       fld(h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!cur.rev), 'aria-label': msg('clips-backwards'), 'data-k': 'rec.rev', onclick: () => { act('clip.reverse', { k: sel }); g.paint(); } }, h('i')), msg('clips-backwards')),
       fld(h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!cur.mute), 'aria-label': msg('clips-silent'), 'data-k': 'rec.mute', onclick: () => { act('clip.mute', { k: sel }); g.paint(); } }, h('i')), msg('clips-silent'))
     );
+    if (!cur.mode || cur.mode === 'FULL') {
+      controls.splice(2, 0, slider('formant', msg('clip-editor-formant')));
+      if (cur.pitch) controls.push(btn(msg('clip-editor-keep-formants'), 'rec.keep', () => {
+        act('clip.set', { k: sel, set: { formantKeep: +!cur.formantKeep } }); g.paint();
+      }, { 'aria-pressed': String(!!cur.formantKeep) }));
+    }
   }
-  controls.push(fld(h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!tr.arm), 'aria-label': msg('track-arm', { name }), 'data-k': 'rec.arm', onclick: () => { window.S88DawTracks.arm(t); g.paint(); } }, h('i')), msg('recording-record')));
+  if (!tr.freeze) controls.unshift(fld(h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!tr.arm), 'aria-label': msg('track-arm', { name }), 'data-k': 'rec.arm', onclick: () => { window.S88DawTracks.arm(t); g.paint(); } }, h('i')), msg('tree-arm')));
   if (g.G?.pick) {
     const mon = MONITORS.indexOf(String(tr.monitor || 'AUTO').toUpperCase());
     const warning = msg('recording-input-plays-the-input-back-to-you-wear-headphones');
@@ -181,7 +194,7 @@ function recordings(g, t) {
       select.title = warning;
       if (closed) select.querySelectorAll('option')[3]?.setAttribute('disabled', '');
     }
-    controls.push(field);
+    controls.unshift(field);
   }
   const acts = !clips.length ? [] : [
     g.enter && btn(msg('daw-record-and-edit'), 'recs', () => g.enter?.('room:recording')),

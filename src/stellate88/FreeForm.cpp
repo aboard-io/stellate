@@ -1,4 +1,5 @@
 #include "FreeForm.h"
+#include "OrganConsole.h"
 #include "Model.h"
 #include "Maths.h"
 #include <algorithm>
@@ -55,6 +56,26 @@ double mapPoints(const std::vector<FreeWarpPt>& pts, double x) {
     return getB(pts.back());
 }
 
+// Playback and controller chase must place each repetition at the same time.
+struct MidiTiming {
+    const FreeClip& clip;
+    double rate, period = 0;
+    int repeats = 1;
+
+    explicit MidiTiming(const FreeClip& c) : clip(c), rate(safeRate(c.rate)) {
+        if (!c.loop) return;
+        for (const auto& n : c.notes) period = std::max(period, n.t + n.dur);
+        for (const auto& k : c.cc) period = std::max(period, k.t);
+        if (period <= .001) period = c.dur * rate;
+        if (period > .001)
+            repeats = int(std::clamp(std::ceil((c.dur * rate + c.offset) / period) + 1, 1., 256.));
+    }
+    double destination(double src) const {
+        const double scaled = (src - clip.offset) / rate;
+        return clip.warpPts.empty() ? scaled : FreeFormEngine::warpSrcToDst(clip.warpPts, scaled);
+    }
+};
+
 } // namespace
 
 int freeKindFrom(const Json& j) {
@@ -100,6 +121,10 @@ int fadeCurveFrom(const Json& j) {
 
 void freeClipsFromJson(Track& tr, const Json& j) {
     tr.freeClips.clear();
+    tr.rotorMoves.clear();
+    bool rotary = false;
+    for (int pg = 0; pg <= int(tr.sounds.size()); ++pg)
+        if (manual(tr, pg)) { rotary = true; break; }
     if (!j.isArray()) return;
     for (const auto& cj : j.items()) {
         if (!cj.isObject() || tr.freeClips.size() >= 512) continue;
@@ -151,8 +176,21 @@ void freeClipsFromJson(Track& tr, const Json& j) {
                 c.cc.push_back(e);
             }
         }
+        if (rotary && !c.mute && tr.free && tr.freeKind == FREE_MIDI) {
+            const MidiTiming timing(c);
+            for (int rep = 0; rep < timing.repeats; ++rep) {
+                for (const auto& k : c.cc) {
+                    if (k.cc != 1 && k.cc != 121) continue;
+                    const double dst = timing.destination(rep * timing.period + k.t);
+                    if (dst >= 0 && dst < c.dur)
+                        tr.rotorMoves.emplace_back(c.start + dst, k.cc == 121 ? 0.f : float(k.val) / 127);
+                }
+            }
+        }
         tr.freeClips.push_back(std::move(c));
     }
+    std::stable_sort(tr.rotorMoves.begin(), tr.rotorMoves.end(),
+        [](auto a, auto b) { return a.first < b.first; });
 }
 
 void markersFromJson(Song& s, const Json& j) {
@@ -292,6 +330,31 @@ void FreeFormEngine::seek(double sec, double beats) {
     playBeats = std::max(0.0, beats);
 }
 
+// Chase only the controller, without replaying notes or filling the event buffer.
+// A value holds past the clip end. Events on the boundary play in the next block.
+int16_t FreeFormEngine::expressionAt(const Track& tr) const {
+    const double until = tr.timeBase == TB_BEATS ? playBeats : playSec;
+    if (!tr.free || tr.freeKind != FREE_MIDI || until <= 0) return 0;
+    int16_t value = 0;
+    double latest = -1;
+    for (const auto& clip : tr.freeClips) {
+        if (clip.mute || clip.start >= until || clip.cc.empty()) continue;
+        const MidiTiming timing(clip);
+        for (const auto& k : clip.cc) {
+            if (k.cc != 11 && k.cc != 121) continue;
+            for (int rep = 0; rep < timing.repeats; ++rep) {
+                const double dst = timing.destination(rep * timing.period + k.t);
+                if (dst < 0 || dst >= clip.dur) continue;
+                const double at = clip.start + dst;
+                if (at < latest || !inSpan(at, 0, until)) continue;
+                latest = at;
+                value = k.cc == 11 ? int16_t(k.val + 1) : 0;
+            }
+        }
+    }
+    return value;
+}
+
 FreeFormEngine::ActiveNote* FreeFormEngine::freeNote() {
     for (auto& a : active) if (!a.active) return &a;
     return nullptr;
@@ -338,29 +401,13 @@ int FreeFormEngine::collectMidi(const Song& s, double sec0, double sec1, double 
             const double cEnd = clip.start + clip.dur;
             if (cEnd <= t0 - 1e-9 || cStart >= t1 + 1e-9) continue;
 
-            const double rate = safeRate(clip.rate);
-            const auto toClipDst = [&](double srcLocal) -> double {
-                const double scaled = (srcLocal - clip.offset) / rate;
-                return clip.warpPts.empty() ? scaled : warpSrcToDst(clip.warpPts, scaled);
-            };
-
-            // Determine loop cycle length in source time if looping
-            double srcLoopLen = 0.0;
-            if (clip.loop) {
-                for (const FreeNote& n : clip.notes) srcLoopLen = std::max(srcLoopLen, n.t + n.dur);
-                for (const FreeCc& k : clip.cc) srcLoopLen = std::max(srcLoopLen, k.t);
-                if (srcLoopLen <= 0.001) srcLoopLen = clip.dur * rate;
-            }
-            const int maxLoops = clip.loop && srcLoopLen > 0.001
-                ? std::clamp(int(std::ceil((clip.dur * rate + clip.offset) / srcLoopLen)) + 1, 1, 256)
-                : 1;
-
-            for (int rep = 0; rep < maxLoops; ++rep) {
-                const double repShift = double(rep) * srcLoopLen;
+            const MidiTiming timing(clip);
+            for (int rep = 0; rep < timing.repeats; ++rep) {
+                const double repShift = double(rep) * timing.period;
 
                 for (const FreeNote& n : clip.notes) {
-                    const double dst0 = toClipDst(repShift + n.t);
-                    const double dst1 = toClipDst(repShift + n.t + n.dur);
+                    const double dst0 = timing.destination(repShift + n.t);
+                    const double dst1 = timing.destination(repShift + n.t + n.dur);
                     if (dst1 <= 0.0 || dst0 >= clip.dur) continue;
 
                     const double onT = cStart + std::max(0.0, dst0);
@@ -399,7 +446,7 @@ int FreeFormEngine::collectMidi(const Song& s, double sec0, double sec1, double 
                 }
 
                 for (const FreeCc& k : clip.cc) {
-                    const double dst = toClipDst(repShift + k.t);
+                    const double dst = timing.destination(repShift + k.t);
                     if (dst < 0.0 || dst >= clip.dur) continue;
                     const double atT = cStart + dst;
                     if (inSpan(atT, t0, t1) && count < maxOut) {

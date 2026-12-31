@@ -15,7 +15,7 @@ function cut(song) {
   song.tracks.forEach((t, i) => { t.midiCh = i + 1; }); return song;
 }
 async function play(song, secs, each) {
-  const e = await offline(RATE); e.call('setSong', JSON.stringify(song)); e.call('transport', { mode: 'SONG' }); e.call('play');
+  const e = await offline(RATE); e.call('setSong', JSON.stringify(song), 1); e.call('transport', { mode: 'SONG' }); e.call('play');
   for (let i = 0; i < Math.floor(secs * RATE / BLOCK); ++i) { const [l, r] = e.process(BLOCK); each(l, r); } e.free();
 }
 function cast(B, name) {

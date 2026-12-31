@@ -8,7 +8,7 @@ interface StudyPattern {name:string; len:number; notes:StudyNote[]}
 interface StudyPatch {name:string; note:number; ops:{type:string;wave:number;pos:number}[]; instrument?:{id:string}}
 interface StudyTrack {name:string; mode:number; patch:StudyPatch; kit:StudyPatch[]; patterns:StudyPattern[]; inserts:{keyPad:number}[]; sends:number[]}
 interface StudySong {
-  tempo?:unknown[]; key:number; play?:unknown; v:number; name:string; bpm:number; tracks:StudyTrack[]; buses:{name:string}[]; mix:object;
+  tempo?:unknown[]; key:number; play?:unknown; v:number; name:string; bpm:number; tracks:StudyTrack[]; buses:{name:string;mute?:boolean|number}[]; mix:object;
   scenes:{id:string;name:string;pats:number[]}[]; sections:{scene:string;bars:number;transition?:{mode:string}}[];
   tuning:{name:string;scale:number[]}; meter:unknown; theory?:{scale?:string};
 }

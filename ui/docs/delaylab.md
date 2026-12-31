@@ -62,17 +62,17 @@ Open the preset menu and choose **Save as**. **Share .spl** writes a copy you ca
 
 ## Preset folders
 
-Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+Open the preset name to browse 41 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Delaylab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Basics | One answer | A single repeat after the phrase |
-| Layers | Wide triplet | Three taps crossing the stereo field |
-| Motion | Rolling heads | The pitch bending as the delay time moves |
-| Touch | Echo under the vocal | Two echoes getting quieter under loud words |
-| Interplay | Cloud in the loop | Grains returning after the other taps stop |
+| Repair | Echo under the vocal | The input follower lowers the first two taps during loud words. A dark, diffuse reply trails behind. Up to 2.8 LU quieter on chords. |
+| Warm | Bass shadow | A dark lower echo follows the bass riff. |
+| Move | Turnaround | A backward swell leads the mix into the next downbeat. |
+| Break | Reverse bass skid | A backward bass note slides down and to the right. |
+| Space | Late octave rain | High, scattered echoes sparkle around the singer. |
 
 ## In SPL
 

@@ -31,7 +31,7 @@ export async function boot() {
   const call = (/** @type {string} */ cmd, /** @type {any[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = JSON.parse(m.UTF8ToString(m._s88_call(a, b))); m._free(a); m._free(b); return r; };
   /** notes: [start, seconds, key, velocity]. Two ears back, and the price in % of real time. */
   const play = (/** @type {any} */ patch, /** @type {number[][]} */ notes, /** @type {number} */ secs) => {
-    call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+    call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }), 1);
     for (let i = 0; i < 4; i++) m._s88_process(BLOCK);
     const blocks = Math.ceil(secs * SR / BLOCK), L = new Float32Array(blocks * BLOCK), R = new Float32Array(blocks * BLOCK);
     const ev = notes.flatMap(([at, d, k, v]) => [[at, 0x90, k, v], [at + d, 0x80, k, 0]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
