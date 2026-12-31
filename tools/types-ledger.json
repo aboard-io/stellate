@@ -5230,7 +5230,7 @@
       "any": 2
     },
     "ui/browse.js": {
-      "errors": 342,
+      "errors": 341,
       "any": 2
     },
     "ui/chapter.js": {
@@ -5387,7 +5387,7 @@
       "any": 0
     },
     "ui/daw-plugins.js": {
-      "errors": 4,
+      "errors": 1,
       "any": 0
     },
     "ui/daw-racks.js": {
@@ -6357,7 +6357,7 @@
       "any": 0
     },
     "ui/os/app/design-genre.js": {
-      "errors": 600,
+      "errors": 590,
       "any": 82
     },
     "ui/os/app/design.js": {
@@ -7137,7 +7137,7 @@
       "any": 1
     },
     "ui/room-host.js": {
-      "errors": 103,
+      "errors": 102,
       "any": 0
     },
     "ui/room-house.js": {

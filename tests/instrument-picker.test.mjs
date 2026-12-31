@@ -379,7 +379,7 @@ test('sequencer cards never steal the name and drum machines get exactly one', (
 
 test('hosted instrument names open the picker, insert effects remain labels', () => {
   const {win} = glass(['ui/kit/plain.js','ui/instrument-name.js','ui/daw-plugins.js'], {
-    S88: { song:{tracks:[{mode:0}]},
+    S88: { hosting:true, song:{tracks:[{mode:0}]},
       pluginAddress: (/** @type {number} */ t, /** @type {{isInstrument:boolean,slot:number}} */ p) =>
         't'+t+(p.isInstrument ? '.inst' : '.p'+p.slot) }, S88Instruments:catalog(), S88L10n: {t:String},
   });
