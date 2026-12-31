@@ -245,6 +245,13 @@ int main(int argc, char** argv) {
     for (const char* d : { "ui", "../ui", "../../ui" }) if (std::ifstream(std::string(d) + "/tables.json")) { ui = d; break; }
     lj = readFile(ui + "/samples.json"); lw = readFile(ui + "/samples.wav"); tj = readFile(ui + "/tables.json"); tw = readFile(ui + "/tables.wav");
     const auto& D = dests();
+    // Do not let a change to lab::steps silently remove a destination
+    // from both audio tests. Only these zero-based choices are discrete
+    // in every Lab that has them (P10 is also tested on USER).
+    std::vector<int> choices;
+    for (int q = 0; q < insertCapacity; ++q) if (!labContinuousAnywhere(q)) choices.push_back(q);
+    check(choices == std::vector<int>{9,161,164,167,170,173,176,179,182,224,225,226,227,228},
+          "all 215 continuous Lab positions retain route and lane coverage");
     // ---------------------------------------------------------------- every destination: a route and a lane move the sound
     {
         int routed = 0, laned = 0, pads = 0, mineN = 0, minePads = 0;

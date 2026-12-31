@@ -146,7 +146,7 @@ int main(int argc, char** argv) {
         check(progs > 0 && pcs >= 2, "a track that rests where another plays folds onto it as a sound, with sound changes");
         // a song of 8 comes back as it is
         const Json eight = parsed(readFile(ui + "/songs/new-river.json"));
-        check(foldTracks(eight, 8).dump() == eight.dump(), "a song of eight tracks is not folded");
+        check(eight["tracks"].items().size() == 8 && foldTracks(eight, 8).dump() == eight.dump(), "a song of eight tracks is not folded");
     }
 
     // ---- sound change: track 0 plays a saw in section 1 (bars 0-1) and sound 1 (silent) in section 2 (bars 2-3)

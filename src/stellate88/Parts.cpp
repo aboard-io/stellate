@@ -247,11 +247,11 @@ template <class F> void Engine::eachPart(Song& S, F f) {
             });
         }
         f(places[t], here && tr.place.render != PLACE_OFF ? 1 : 0, [&] { auto p = made<Spatial>(); p->prepare(sr); return p; });
-        // what its sounds have beside their voices: MANGLE operators' layers, a grand's other strings, a sounding board, a pipe organ's room
+        // what its sounds have beside their voices: MANGLE operators' layers, a grand's other strings, a sounding board
         int layers = 0;
-        bool grand = false, board = false, pipe = false;
+        bool grand = false, board = false;
         const auto sounds = [&](const Patch& P) {
-            for (const Op& o : P.ops) { grand = grand || o.type == OP_PIANO; pipe = pipe || pipes(o); }
+            for (const Op& o : P.ops) grand = grand || o.type == OP_PIANO;
             board = board || P.board > 0 || P.sympathy > 0;
         };
         if (here && tr.mode != MODE_DRUMS) {
@@ -269,7 +269,6 @@ template <class F> void Engine::eachPart(Song& S, F f) {
         f(rt.layers, layers, [&] { return made<Layers>(layers); });
         f(rt.piano, grand ? 1 : 0, [&] { auto p = made<PianoField>(); p->prepare(sr); return p; });
         f(rt.board, board ? 1 : 0, [&] { auto b = made<Soundboard>(); b->prepare(sr); return b; });
-        f(rt.organRoom, pipe && maxBlock > 0 ? 1 : 0, [&] { auto r = made<OrganConsole::Room>(); r->prepare(sr, maxBlock); return r; });
         f(rackOuts[t], here && maxBlock > 0 && S.auxOn(tr) != 0 ? 1 : 0, [&] { auto a = made<RackOuts>(); readyOuts(*a, t); return a; });
     }
     eachInsert(S, [&](InsertRow& r, int whose) { if (whose < 0) for (InsertSlot& s : r) insert(s.at->proc, slotKind(s)); });
@@ -503,7 +502,6 @@ void Engine::lendLines() {
         auto& pa = trk[size_t(t)].para;
         float* const combs = paraLines[t] ? paraLines[t]->data() : nullptr;
         if (pa.flt.xf.line != combs) { pa.flt.xf.lend(combs); pa.flt2.xf.lend(combs ? combs + 2 * isd::XFilter::LINE : nullptr); }
-        trk[size_t(t)].organ.room = trk[size_t(t)].organRoom.get();
     }
     table.lend(tableSplice ? tableSplice->data() : nullptr, tableAir ? tableAir->data() : nullptr);
     if (!remixRing) remixer.lend(nullptr);
@@ -551,7 +549,6 @@ void Engine::takeParts() {
         });
         all &= take(trk[size_t(t)].piano);
         all &= take(trk[size_t(t)].board);
-        all &= take(trk[size_t(t)].organRoom);
     }
     eachInsert(S, [&](InsertRow& r, int whose) { takeRow(r,whose > ON_LOOP); });
     for (auto& r : busRuns) all &= take(r);
@@ -612,7 +609,6 @@ void Engine::readyParts() {
         stageVoices[t].each([&](StageVoices& p) { p.prepare(sr, maxBlock, int(p.at.size())); });
         trk[size_t(t)].piano.each([&](PianoField& p) { p.prepare(sr); });
         trk[size_t(t)].board.each([&](Soundboard& b) { b.prepare(sr); });
-        trk[size_t(t)].organRoom.each([&](OrganConsole::Room& r) { r.prepare(sr, maxBlock); });
         for (auto& p : pdcAux[t]) clear(p);
         for (auto& p : pdcOp[t]) clear(p);
         for (auto& p : pdcPad[t]) clear(p);

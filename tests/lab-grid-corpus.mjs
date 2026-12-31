@@ -134,9 +134,14 @@ for (const f of readdirSync('ui/songs').filter(f=>f.endsWith('.json'))) {
     if(path[0]==='loss'||!list.length) return;
     const owner=ownerAt(row,path), orig=ownerAt(s,path);
     assert.equal(M.gridError(owner),'',f);
-    // Custom 2D/parallel grids (e.g. band-river-road.json) keep their layout; plain serial chains round-trip without cell/joins.
-    const serial=list.every((x,i)=>x.cell==null||x.cell===i) && (!owner.joins || (owner.joins.length===Math.max(0,list.length-1) && owner.joins.every((j,i)=>j.from===i&&j.to===i+1&&j.kind==='all')));
-    if (!serial) return;
+    // These pairs play in parallel. Removing their explicit empty joins
+    // would wire them in series. Pin both cells and topology instead.
+    if (f==='band-river-road.json' && path[0]==='tracks' && path.length===3 && (path[1]===4 || path[1]===6)) {
+      assert.deepEqual(list.map(x=>x.cell),[path[1]===4 ? 1 : 2,0]);
+      assert.deepEqual(owner.joins,[]);
+      assert.deepEqual(M.gridOf(owner),{inserts:list,joins:[]});
+      return;
+    }
     delete owner.joins;
     for(const x of list) delete x.cell;
     assert.deepEqual(M.gridOf(owner),M.gridOf(orig),f);

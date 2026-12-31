@@ -9,13 +9,13 @@ import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { banks } from './banks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ui = f => join(root, 'ui', f);
-const eng = f => join(process.env.S88_ENGINE_DIR ? join(root, process.env.S88_ENGINE_DIR) : join(root, 'ui'), f);
+const eng = f => join(process.env.S88_ENGINE_DIR ? resolve(process.env.S88_ENGINE_DIR) : join(root, 'ui'), f);
 const require = createRequire(import.meta.url);
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
@@ -46,6 +46,15 @@ const songs = readdirSync(join(root, 'ui', 'songs')).filter(f => f.endsWith('.js
     songs.push([['strings in wood', 'units one to four', 'units five to eight, and the cello in wood'][n], path]);
   });
 }
+// These racks store silent placeholder tables. Compile the MODEL graphs as the
+// host does and give both engines exactly the same playable document (1f0330b9a).
+const { M } = await import('./hosts-kit.mjs');
+for (const entry of songs) {
+  if (!['glass-house.json', 'canon-at-the-well.json'].includes(entry[0])) continue;
+  const compiled = M.songForEngine(JSON.parse(readFileSync(entry[1], 'utf8')));
+  entry[1] = join(mkdtempSync(join(tmpdir(), 's88rack-')), entry[0]);
+  writeFileSync(entry[1], compiled);
+}
 let acid = null;
 for (const [song, path] of songs) {
   const nat = new Float32Array(execFileSync(native, [join(root, 'ui'), path, String(secs)], { maxBuffer: 1 << 28 }).buffer.slice(0));
@@ -71,9 +80,7 @@ for (const [song, path] of songs) {
     }
   }
   const db = worst > 0 ? 20 * Math.log10(worst) : -Infinity;
-  // init.json has no notes; glass-house.json and canon-at-the-well.json store MODEL rack graphs compiled by the UI host (1f0330b9a).
-  const silentOk = song === 'init.json' || song === 'glass-house.json' || song === 'canon-at-the-well.json';
-  check((peak > 0.01 || silentOk) && k === nat.length, `${song}: native and wasm both rendered ${secs} s (peak ${peak.toFixed(2)})`);
+  check((peak > 0.01 || song === 'init.json') && k === nat.length, `${song}: native and wasm both rendered ${secs} s (peak ${peak.toFixed(2)})`);
   check(first < 0, `${song}: the browser's engine bit for bit with the plugin's` + (first < 0 ? '' : ` (first apart at sample ${first}, at worst ${db.toFixed(1)} dBFS)`));
 }
 process.exit(failures ? 1 : 0);

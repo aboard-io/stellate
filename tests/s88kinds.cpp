@@ -252,7 +252,7 @@ int main(int argc, char** argv) {
             }
             const double hard = rms(at(m, 84, 127, mid), 0.02, 0.1), soft = rms(at(m, 84, 25, mid), 0.02, 0.1);
             if (!(soft > hard * 0.003)) mute += name + " " + num(soft / hard); // (50 dB)
-            if (m != 4 && m != 13 && !(soft < hard * 0.7)) flat += name + " " + num(soft / hard); // (4, 13: harpsichord quill and music box comb pluck at fixed displacement)
+            if ((m == 4 || m == 13) ? !(soft > hard * 0.7 && hard > soft * 0.7) : !(soft < hard * 0.7)) flat += name + " " + num(soft / hard); // (4, 13: harpsichord quill and music box comb pluck at fixed displacement)
         }
         check(wild.empty(), "STRUCK: every model stays finite and in range at both ends of the keyboard and of its knobs" + wild);
         check(mute.empty(), "a soft high note is quiet, not gone" + mute);

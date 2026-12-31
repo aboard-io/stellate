@@ -74,8 +74,18 @@ ok('Greensleeves breathes at 60 sixteenths; every echo is where it is in a stead
   for (const type of ['Filter', 'Plain', 'Glide']) { const [a, b] = await Promise.all([send(type)(false), send(type)(true)]); assert.ok(most(a) > 0.02); assert.ok(apart(a, b) < 1e-4, type + ' on a bus'); }
   ok('the echoes on a bus too'); }
 { // Stop as the player is at the end of a breath: what rings on does not glide home with the clock
-  const l = []; for (const breathes of [false, true]) { const e = await start(song([effect('Plain')], { breathes }), 0.2); e.run(7.45); e.call('stop'); e.call('noteOff', 1, KEY); e.run(0.1); e.call('noteOn', 1, KEY, 100); l.push(cents(e.run(3)).slice(120)); }
-  assert.ok(most(l[1]) < 5, 'after Stop ' + most(l[1])); ok('Stop in the middle of a breath: the echo stands, ' + most(l[1]).toFixed(1) + ' cents at most'); }
+  // a664391b7 keeps live keys across Stop. Test the ringing key itself as well as a fresh strike.
+  for (const held of [true, false]) {
+    const e = await start(song([effect('Plain')]), 0.2);
+    e.run(7.45); e.call('stop');
+    if (!held) { e.call('noteOff', 1, KEY); e.run(0.1); e.call('noteOn', 1, KEY, 100); }
+    const tail = e.run(3).slice(Math.round(.6 * RATE));
+    assert.ok(most(tail) > .01, 'audible after Stop');
+    const drift = most(cents(tail));
+    assert.ok(drift < 5, 'after Stop ' + drift);
+    ok('Stop in the middle of a breath: ' + (held ? 'held key' : 'fresh strike') + ', ' + drift.toFixed(1) + ' cents at most');
+  }
+}
 
 // ---- a tempo that is written, or turned: the echo goes to the new time, and keeps its pitch
 const LANES = { step: [[{ bar: 0, bpm: 120 }, { bar: 2, bpm: 90 }], 1], line: [[{ bar: 0, bpm: 120, to: 'LINE' }, { bar: 4, bpm: 150, to: 'LINE' }], 9], dial: [null, 13] };

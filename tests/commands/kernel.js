@@ -116,7 +116,12 @@ module.exports = (H, assert) => {
     for (const f of SONGS) {
       const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8'));
       const n = raw.tracks.filter(t => t.mode === 4).length + 8;
-      if (f === 'spem-in-alium.json') { assert.strictEqual(Fold.fold(raw, n).tracks.length, n, f + ': 16-part showcase folds to eight'); continue; }
+      if (f === 'spem-in-alium.json') {
+        assert.strictEqual(raw.tracks.length, 16);
+        assert.strictEqual(Fold.fold(raw, 16), raw, f + ': already fits sixteen');
+        assert.strictEqual(Fold.fold(raw, n).tracks.length, 8, f + ': 16-part showcase folds to eight');
+        continue;
+      }
       assert(raw.tracks.length <= n, f + ': eight tracks at most, and its recordings');
       assert.strictEqual(Fold.fold(raw, n), raw, f + ': not folded');
     }

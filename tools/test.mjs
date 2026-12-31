@@ -105,21 +105,29 @@ if (arg === '--stale') {
   }
   for (const f of readdirSync(join(ROOT, 'tests/commands')).filter(x => x.endsWith('.js') && x !== 'run.js').sort())
     live.push({ kind: 'command', name: f.slice(0, -3), file: `tests/commands/${f}`, runner: 'commands' });
-  const tsvPath = join(ROOT, 'tools/checks.tsv'), secs = new Map(), listed = new Set();
+  const tsvPath = join(ROOT, 'tools/checks.tsv'), secs = new Map(), listed = new Map(), drift = [];
   if (existsSync(tsvPath)) for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
     if (!line || line.startsWith('#')) continue;
-    const [kind, name, , , s] = line.split('\t');
-    const k = `${kind}\t${name}`; listed.add(k); secs.set(k, s || '-');
+    const [kind, name, file, runner, s] = line.split('\t');
+    const k = `${kind}\t${name}`;
+    if (listed.has(k)) drift.push('duplicate ' + k);
+    listed.set(k, file + '\t' + runner);
+    secs.set(k, s || '-');
   }
   const liveKeys = new Set(live.map(c => `${c.kind}\t${c.name}`));
   const unrun = live.filter(c => c.runner === 'none');
   const special = live.filter(c => /^(ctest-timed|ctest-plugins|together|vitest)$/.test(c.runner));
   for (const c of unrun) console.log(`none\t${c.kind}\t${c.name}\t${secs.get(`${c.kind}\t${c.name}`) || '-'}\t${c.file}`);
-  const missing = [...liveKeys].filter(k => !listed.has(k)), gone = [...listed].filter(k => !liveKeys.has(k));
+  for (const c of live) {
+    const k = c.kind + '\t' + c.name, actual = c.file + '\t' + c.runner;
+    if (listed.has(k) && listed.get(k) !== actual) drift.push(k + '\t' + actual);
+  }
+  const missing = [...liveKeys].filter(k => !listed.has(k)), gone = [...listed.keys()].filter(k => !liveKeys.has(k));
+  if (drift.length) console.log('changed file or runner, or duplicate entry in tools/checks.tsv:\n  ' + drift.join('\n  '));
   if (missing.length) console.log(`\nmissing from tools/checks.tsv (${missing.length}):\n  ${missing.slice(0, 20).join('\n  ')}`);
   if (gone.length) console.log(`\ngone from disk (${gone.length}):\n  ${gone.slice(0, 20).join('\n  ')}`);
   console.log(`\nstale: ${unrun.length} checks run by no runner (${unrun.filter(c => c.kind === 'native').length} native, ${unrun.filter(c => c.kind === 'node').length} node, ${unrun.filter(c => c.kind === 'command').length} command); ${special.length} special-suite only; ${live.length} total`);
-  process.exit(missing.length || gone.length ? 1 : 0);
+  process.exit(missing.length || gone.length || drift.length ? 1 : 0);
 }
 
 const { map, files, home } = await import('./products.mjs');

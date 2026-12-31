@@ -69,7 +69,11 @@ int main() {
         const Sample& t = bk.samples[size_t(bk.addSample(top.data(), top.size(), 96000, "TOP"))];
         check(std::fabs(20 * std::log10(at(t.data->floats(), 18000, 48000, 4000, 9600) / at(t.data->floats(), 1000, 48000, 4000, 9600))) < 0.1, "and 18 kHz is still there, as loud as 1");
         const size_t beforeBad = bk.samples.size();
-        bk.addSample(x.data(), x.size(), 0, "ZERO"); bk.addSample(x.data(), x.size(), std::nan(""), "NAN");
+        const int zero = bk.addSample(x.data(), x.size(), 0, "ZERO");
+        const int nan = bk.addSample(x.data(), x.size(), std::nan(""), "NAN");
+        for (const int i : {zero, nan})
+            check(i >= 0 && size_t(i) < bk.samples.size() && bk.samples[size_t(i)].rate == 32000 &&
+                  bk.samples[size_t(i)].length() == x.size(), "a nonsense rate keeps every frame at the library rate");
         const int noneIdx = bk.addSample(x.data(), 0, 96000, "NONE");
         check(noneIdx < 0 && bk.samples.size() == beforeBad + 2, "a rate that makes no sense, or no sound, does no harm");
     }

@@ -69,7 +69,7 @@ for (const [program, id] of /** @type {const} */ ([[6, 'harpsichord'], [10, 'mus
     const levels = [];
     for (const v of [30, 60, 90, 115]) levels.push(db(rms((await start(bare, note, v)).render(.25))));
     const first = levels[0], last = levels.at(-1);
-    assert(first !== undefined && last !== undefined && first > -80 && last - first < 4, id + ' bare ' + note);
+    assert(first !== undefined && last !== undefined && first > -80 && Math.max(...levels) - Math.min(...levels) < 4, id + ' bare ' + note);
   }
   // GM mechanical tweak (c357348b2) adds post-pluck dynamic range (~9 dB) via velocity routes.
   const patch = gm.patch(program, { patches });

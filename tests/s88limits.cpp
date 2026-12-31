@@ -35,9 +35,9 @@ struct Rig {
 int stolen(const Status& s) { int n = 0; for (auto x : s.stolen) n += int(x); return n; }
 // many notes on every track: the most that sounded, the slots, the notes taken
 struct Heavy { int voices = 0, slots = 0, stolen = 0; std::vector<float> out; };
-Heavy heavy(const std::string& extra, int tracks = 8, int notes = 24) {
+Heavy heavy(const std::string& extra, int tracks = 8, int notes = 24, const char* patch = SAW) {
     Rig r;
-    r.st.setSong(song(tracks, SAW, extra));
+    r.st.setSong(song(tracks, patch, extra));
     r.run(2);
     Heavy h;
     for (int k = 0; k < notes; ++k) {
@@ -76,9 +76,40 @@ int main(int argc, char** argv) {
         check(open.voices == 8 * 20 && open.slots == 8 * 20 * 2 && open.stolen == 0, "no limits: every note in the pool sounds, none taken");
         check(open.out == empty.out, "and limits {} is the same, bit for bit");
         check(sixteen.voices == 16 * 16 && sixteen.stolen == 0, "and on sixteen tracks");
+        // Keep the original 24-note workload, including the notes beyond the shared pool.
+        for (int tracks : {8, 16}) {
+            const int seats = tracks == 8 ? 160 : 256;
+            const Heavy over = heavy("", tracks);
+            check(over.voices == seats && over.slots == seats * 2 && over.stolen == tracks * 24 - seats,
+                  "24 keys per track: one steal per excess key, no repeated searches counted");
+            check(over.out == heavy(",\"limits\":{}", tracks).out, "empty limits also agree under overload");
+        }
+        std::string longTail = SAW;
+        longTail.replace(longTail.find("\"r\":200"), 7, "\"r\":4000");
+        const Heavy ringing = heavy("", 8, 24, longTail.c_str());
+        check(ringing.voices == 192 && ringing.stolen == 0, "eight long-release tracks keep all 24 keys");
+        const Heavy capped = heavy("", 16, 24, longTail.c_str());
+        check(capped.voices == 256 && capped.stolen == 128, "sixteen long-release tracks share the same cap");
         const Heavy few = heavy(",\"limits\":{\"voices\":5}"), one = heavy(",\"limits\":{\"voices\":1}"), ops = heavy(",\"limits\":{\"operators\":7}");
         check(few.voices == 5 && one.voices == 1 && few.stolen > 0, "voices 5, and 1: never more sound at once");
         check(ops.slots <= 7 && ops.slots >= 6, "operators 7: three notes of two");
+    }
+    { // An unseated four before a partly occupied four on the same track.
+        Rig r;
+        r.st.setSong(song(8, SINE, ""));
+        r.run(2);
+        auto& e = r.st.engine();
+        for (int t = 0; t < 8; ++t)
+            for (int k = 0; k < (t == 0 ? 6 : t == 1 ? 32 : 20); ++k) e.noteOn(t, 40 + k, 90);
+        r.run(4);
+        for (int k = 0; k < 4; ++k) e.noteOff(0, 40 + k);
+        r.run(80);
+        e.noteOn(2, 70, 90); // borrows track zero's first four
+        r.run(2);
+        e.noteOn(0, 72, 90); // still two places in its second four
+        r.run(2);
+        const Status s = e.status();
+        check(s.voices == 156 && stolen(s) == 0, "a hole before a free seat costs no note");
     }
     { // ---- tracks
         Rig r;

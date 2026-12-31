@@ -42,7 +42,7 @@ std::string kit(const std::vector<Pad>& pads) {
     return s + "]";
 }
 struct Key { double at; int note, vel; }; // (seconds; vel 0: let go)
-std::vector<float> play(const std::string& s, const std::vector<Key>& keys, double secs, int block = 128, bool runs = false) {
+std::vector<float> play(const std::string& s, const std::vector<Key>& keys, double secs, int block = 128, bool runs = false, bool expectSteal = false) {
     Studio st; st.prepare(SR, 512);
     if (!st.setSong(s)) { check(false, "the song loads"); return std::vector<float>(size_t(secs * SR)); }
     std::vector<float> L(512), R(512), out;
@@ -54,6 +54,7 @@ std::vector<float> play(const std::string& s, const std::vector<Key>& keys, doub
         st.engine().process(L.data(), R.data(), nullptr, block, ev.data(), int(ev.size())); st.idle();
         out.insert(out.end(), L.begin(), L.begin() + block);
     }
+    if (expectSteal) check(st.engine().status().stolen[0] == 1, "one stroke actually faded for the third");
     out.resize(size_t(secs * SR));
     return out;
 }
@@ -96,10 +97,18 @@ void taken() {
         const double a = db(with(TE), .5, .7), b = db(with(TIRAKITA), .5, .7);
         check(std::fabs(a - b) < 1, "a stroke choked before its last blows takes nothing from the other drum (" + num(b) + " dB left, and " + num(a) + " without them)");
     }
-    { // and by a full house: the released voice makes room
-        const auto with = [&](int first) { return play(song(poly(patch(op(kind::HAND_TABLA))), "", "[{\"scene\":\"s1\",\"bars\":4}]", ",\"limits\":{\"voices\":2}"), { { .02, first, 100 }, { .03, GE, 100 }, { .04, first, 0 }, { .1555, NA, 100 } }, 1); };
+    // fe0ee0b75: quietest first among held notes. Force the first to
+    // yield in both cases, with and without an intervening key-up.
+    for (bool release : {false, true}) {
+        const auto with = [&](int first) {
+            std::vector<Key> keys{{.02, first, release ? 100 : 40}, {.03, GE, 100}};
+            if (release) keys.push_back({.04, first, 0});
+            keys.push_back({.1555, NA, 100});
+            return play(song(poly(patch(op(kind::HAND_TABLA))), "", R"([{"scene":"s1","bars":4}])",
+                             R"(,"limits":{"voices":2})"), keys, 1, 128, false, true);
+        };
         const double a = db(with(TE), .5, .7), b = db(with(TIRAKITA), .5, .7);
-        check(std::fabs(a - b) < 1, "nor does one that fades to make room (" + num(b) + " dB left, and " + num(a) + ")");
+        check(a > -100 && std::fabs(a - b) < 1, "nor does one that fades to make room (" + num(b) + " dB left, and " + num(a) + ")");
     }
 }
 

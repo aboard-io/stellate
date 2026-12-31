@@ -23,12 +23,14 @@ static bool ringsOn(const Patch& p) {
 Engine::Room Engine::roomFor(const Song& s) const {
     Room r;
     r.voices = 8;
+    int extraFours = 0;
     for (int t = 0; t < std::min(numTracks, s.nTracks); ++t) {
         const Track& tr = s.tracks[size_t(t)];
         if (tr.mode == MODE_AUDIO) continue;
         const bool drums = tr.mode == MODE_DRUMS;
         const bool longTail = !drums && tr.mode == MODE_POLY && std::any_of(tr.patch.ops.begin(), tr.patch.ops.end(), [](const Op& o) { return o.type != OP_OFF && o.env.r >= 4000.f; });
-        r.voices += drums ? (tr.pads() + 3) / 4 : tr.mode == MODE_MONO ? 1 : longTail ? 7 : 4;
+        r.voices += drums ? (tr.pads() + 3) / 4 : tr.mode == MODE_MONO ? 1 : 4;
+        if (longTail) extraFours += 3;
         // what the most demanding of its sounds asks for, of the notes it is likely to hold at once
         Room most;
         const auto ask = [&](const Patch& p, int notes, Room& at) {
@@ -81,6 +83,11 @@ Engine::Room Engine::roomFor(const Song& s) const {
     r.racks = std::min(r.racks, 24);
     r.choirs = std::min(r.choirs, 48); r.words = std::min(r.words, 48);
     r.voxes = std::min(r.voxes, 8); r.throats = std::min(r.throats, 24);
+    // Extra release tails must not cause fitRoom to cut the original
+    // voice budget or an unrelated instrument's strings and singers.
+    const int base = r.voices;
+    r.voices = std::min(base + extraFours, VoicePool<Voice>::MOST);
+    while (r.voices > base && !roomNeed(r).fits()) --r.voices;
     return r;
 }
 
@@ -205,7 +212,7 @@ size_t Engine::placeOf(const Voice& v) {
     return size_t(((layers ? numTracks : 0) + v.t) * numVoices + (layers ? v.slot - numVoices : v.slot));
 }
 
-bool Engine::seat(int place) {
+bool Engine::seat(int place, bool countMiss) {
     const auto fresh = [](Voice& v, int at) {
         const int run = at / numVoices;
         v.t = run % numTracks; v.slot = at % numVoices + (run < numTracks ? 0 : numVoices);
@@ -214,7 +221,7 @@ bool Engine::seat(int place) {
     if (voices.seat(place, fresh)) return true;
     voicesUp(true); // (fours whose voices all rest go to where one is needed)
     if (voices.seat(place, fresh)) return true;
-    ++trk[size_t(place / numVoices % numTracks)].stolen;
+    if (countMiss) ++trk[size_t(place / numVoices % numTracks)].stolen;
     return false;
 }
 

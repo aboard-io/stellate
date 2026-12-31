@@ -27,6 +27,7 @@
 #include "Tabletop.h"
 #include "FourthHand.h"
 #include "Part.h"
+#include "OrganConsole.h"
 #include "Reckon.h"
 #include "LossInserts.h"
 #include "Master.h"
@@ -66,6 +67,9 @@ struct Snapshot {
     std::function<void()> applyControls;
     Song song;
     Bank bank;
+    // Pinned until this exact snapshot retires, even when a later edit
+    // removes the pipes while this one waits for the bar.
+    std::shared_ptr<OrganConsole::Room> organRooms[numTracks];
     // a song that replaces the one playing (Studio::replaceSong, COMPOSE's MIX IN and its UNDO): playing, it takes over
     // at the next bar, the arrangement's place kept (docs/STELLATE88.md 34); stopped, at once
     bool atBar = false;
@@ -994,7 +998,7 @@ private:
     size_t leftSum_ = 0, leftBrief_ = 0;
     static void needWaves(const Song& s);
     void reclaim(const Room& r); // and no more, but for those in use
-    bool seat(int place);        // a voice at this place, made ready if there is none (false: there are no more)
+    bool seat(int place, bool countMiss = true);        // a voice at this place, made ready if there is none (false: there are no more)
     void letGo(Voice& v);        // everything it has borrowed, back
     void voicesUp(bool any);     // fours of voices at rest go back to the pool: those of the song before, or any
     void tidy();

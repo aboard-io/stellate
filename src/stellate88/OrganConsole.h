@@ -59,7 +59,7 @@ struct OrganConsole {
     float loss = 0;
     float pressure(uint64_t now) const;
     void load(int keys, uint64_t now);
-    void prepare(double rate, int block);
+    void prepare(double rate);
     void clear();
     bool mix(float* left, float* right, int from, int to);
     void church(float in, float& l, float& r);
