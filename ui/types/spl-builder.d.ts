@@ -30,6 +30,8 @@ export interface S88SplBuilderOptions {
   readonly initialMode?: 'design' | 'split' | 'code' | 'run';
   readonly workshop?: S88SplBuilderWorkshopApi | null;
   readonly t?: (key: string, vars?: Readonly<Record<string, string | number | boolean>>) => string;
+  /** what is typed in the code editor, at each key, before it is applied and whether or not it reads */
+  readonly onDraft?: (source: string) => void;
   readonly onSplChange?: (spl: string, bp: AppBlueprint) => void;
   readonly onPlay?: (bp: AppBlueprint, state: Readonly<Record<string, Json>>) => void;
   readonly onStop?: () => void;

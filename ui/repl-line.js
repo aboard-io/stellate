@@ -3,6 +3,7 @@
 // changed by the command song.line. window.S88ReplLine:
 //   is(raw)               for here?                       run(raw, push)    done, with { prefill } when it was refused
 //   suggest(raw)          { help, items }                 starts()          what an empty prompt offers
+//   place(said)           where an address that an answer prints goes: { id, text }, or null when there is no such place
 //   picture(made, take)   the parts as small drawings; take(text) is given a part's own line when its name is pressed
 (function (root) {
 'use strict';
@@ -12,17 +13,22 @@ const nice = (/** @type {string} */ s) => s[0].toUpperCase() + s.slice(1).toLowe
 /** the library's lines, asked for once */
 const library = () => wait ||= (root.S88L ? root.S88L.fetchJSON('spl/scripts.json') : Promise.resolve(null)).then((/** @type {any} */ d) => { songs = (d && d.lines || []).filter((/** @type {any} */ x) => x.line).map((/** @type {any} */ x) => ({ ...x, name: nice(x.name) })); if (!songs || !songs.length) wait = null; return songs || []; }, () => { wait = null; return []; });
 const one = () => A() && A().oneLine;
-const is = (/** @type {string} */ raw) => /^lines?(\s+\w+)?$/i.test(raw.trim()) || /^explain\s+.+/i.test(raw.trim()) || (/[:\s<]/.test(raw) && !!one() && one().is(raw));
+/** (a command of the graph given a line, song.line text="Am 126; ...", is SPL's) */
+const COMMAND = /^\s*[a-z]\w*\.\w+(?:\s|$)/i;
+const is = (/** @type {string} */ raw) => /^lines?(\s+\w+)?$/i.test(raw.trim()) || /^explain\s+.+/i.test(raw.trim()) || (/[:\s<]/.test(raw) && !COMMAND.test(raw) && !!one() && one().is(raw));
 
-/** @param {{ ok: boolean, error?: string, header: { token: string, meaning: string }[], parts: { name: string, sound: string, role: string, tokens: { token: string, meaning: string }[] }[], notes: string[] } | null | undefined} ex */
-const formatExplain = ex => {
-  if (!ex || !ex.ok) return ex?.error || 'Could not explain that line.';
-  const lines = [
-    ...(ex.header.length ? ['HEADER', ...ex.header.map(h => '  ' + h.token + '  —  ' + h.meaning)] : []),
-    ...ex.parts.flatMap(p => ['', p.name.toUpperCase() + '  [' + p.sound + ', role: ' + p.role + ']', ...p.tokens.map(tk => '  ' + tk.token + '  —  ' + tk.meaning)]),
-    ...ex.notes.flatMap(n => ['', n]),
-  ];
-  return lines.join('\n');
+/** Older names of chapters, which some answers still print, and the chapters that say it now. @type {Readonly<Record<string, string>>} */
+const MOVED = { labs: 'effects-rack', tuning: 'tunings', notation: 'score', voice: 'voices', canvas: 'studios', world: 'tunings', shortcuts: 'access' };
+/** every address in a text: #manual.repl, #/docs/repl, #room:score, #lab:handwriting/in */
+const ADDRESS = /#(?:manual\.|\/docs\/|room:|lab:)[a-z0-9]+(?:[/_-][a-z0-9]+)*/gi;
+/** @param {string} said @returns {{ id: string, text: string } | null} */
+const place = said => {
+  const m = /^#(manual\.|\/docs\/|room:|lab:)([a-z0-9/_-]+)$/i.exec(said);
+  if (!m || !m[1] || !m[2]) return null;
+  const chapter = m[1] === 'manual.' || m[1] === '/docs/', name = m[2].toLowerCase().replace(/\/in$/, '');
+  if (!chapter && m[1] + name === 'room:voice') return null; // (the voice is on its track's own panel: `lab voice`)
+  const id = chapter ? 'manual.' + (MOVED[name] || name) : m[1].toLowerCase() + name;
+  return { id, text: '#' + id };
 };
 
 let refused = ''; // the line that the log has just said is wrong: it is not said twice
@@ -37,7 +43,7 @@ const run = async (raw, push) => {
     const target = found ? found.line : q;
     const ex = one().explain(target);
     if (!ex.ok) { push('err', ex.error); return { prefill: raw, adjust: null }; }
-    push('out', (found ? found.name + ': ' + target + '\n\n' : '') + formatExplain(ex));
+    push('out', (found ? found.name + ': ' + target + '\n\n' : '') + one().explained(ex));
     return { prefill: null, adjust: null };
   }
   const list = /^lines?(?:\s+(\w+))?$/i.exec(raw.trim());
@@ -76,13 +82,13 @@ const picture = (made, take) => {
   const srcLine = made.lineText || last;
   if (srcLine && one()?.explain) {
     const detail = el('pre', { class: 'lnp-explain', hidden: '' });
-    const btn = el('button', { type: 'button', class: 'lnp-exp-btn', 'aria-expanded': 'false' }, 'Explain');
+    const btn = el('button', { type: 'button', class: 'lnp-exp-btn', 'aria-expanded': 'false' }, msg('line-explain'));
     btn.addEventListener('click', () => {
       const open = detail.hidden;
-      if (open && !detail.textContent) detail.textContent = formatExplain(one().explain(srcLine));
+      if (open && !detail.textContent) detail.textContent = one().explained(one().explain(srcLine));
       detail.hidden = !open;
       btn.setAttribute('aria-expanded', String(open));
-      btn.textContent = open ? 'Hide explanation' : 'Explain';
+      btn.textContent = msg(open ? 'line-explain-hide' : 'line-explain');
     });
     box.append(el('span', {}), btn, el('span', {}), detail);
   }
@@ -111,5 +117,5 @@ const suggest = raw => {
 };
 /** for an empty prompt: play what the last line made, the last line to change, the library's */
 const starts = () => { library(); return [...(last ? [{ label: 'play', insert: 'play', desc: msg('repl-cmd-play') }, { label: msg('line-last'), insert: last, desc: last }] : []), ...['acid', 'minuet', 'dub', 'fugue', 'maths'].map(id => (songs || []).find(x => x.id === id)).filter(Boolean).map((/** @type {any} */ x) => ({ label: x.name, insert: x.line, desc: x.about })), { label: 'lines', insert: 'lines', desc: msg('repl-cmd-lines') }]; };
-root.S88ReplLine = { is, run, suggest, starts, picture, library };
+root.S88ReplLine = { is, run, suggest, starts, picture, library, place, ADDRESS };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -456,7 +456,12 @@ const explain = (/** @type {string} */ text, /** @type {{ scales?: string[], sou
       return rh.long ? rh.long + ' steps' : 'formula rhythm';
     } catch { return 'rhythm'; }
   };
-  const explainToken = (/** @type {string} */ w, /** @type {boolean} */ drums) => {
+  const nth = (/** @type {number} */ n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  /** a move by steps, as it was written: 2, -3, +-3 @param {string} v */
+  const steps = v => { const n = Number(v.replace(/^\+/, '')); return Math.abs(n) + ' scale step' + (Math.abs(n) === 1 ? '' : 's') + (n < 0 ? ' down' : ' up'); };
+  const MOVE = /^\+?-?\d+$/;
+  /** @param {string} w @param {boolean} drums @returns {string} */
+  const explainToken = (w, drums) => {
     let m;
     if (w === '|') return 'bar line (next bar)';
     if (w === '/') return 'next section (B, C, ...)';
@@ -468,9 +473,9 @@ const explain = (/** @type {string} */ text, /** @type {{ scales?: string[], sou
         : body === '.' ? 'rest for the bar'
         : body === 'i' ? 'invert pitches upside down'
         : body === 'r' ? 'play backwards (retrograde)'
-        : /^[+-]?\d/.test(body) ? 'transpose by ' + body.replace(/\+-/, '-') + ' scale steps'
-        : body;
-      return 'every ' + m[1] + 'th bar: ' + extra;
+        : body[0] === '+' && MOVE.test(body) ? 'move ' + steps(body)
+        : body === '(next word)' ? body : explainToken(body, drums);
+      return 'every ' + nth(Number(m[1])) + ' bar: ' + extra;
     }
     if ((m = /^([a-z]+?)(-?\d+(?:\.\d+)?(?:\.\.-?\d+(?:\.\d+)?)*)$/.exec(w)) && m[1] && m[2] && Object.hasOwn(SETS, m[1])) {
       const vals = m[2].split('..');
@@ -486,7 +491,7 @@ const explain = (/** @type {string} */ text, /** @type {{ scales?: string[], sou
     if (w[0] === '+' && !drums) {
       const v = w.slice(1);
       if (/^<.*>$/.test(v)) return 'bar-by-bar transposition: ' + v.slice(1, -1);
-      if (/^-?\d+$/.test(v)) return 'transpose ' + v + ' scale steps';
+      if (MOVE.test(v)) return 'move ' + steps(v);
       return 'formula transposition: ' + v;
     }
     if (w[0] === '&') {
@@ -512,8 +517,10 @@ const explain = (/** @type {string} */ text, /** @type {{ scales?: string[], sou
     if (w === '.') return 'rest';
     if (/^\[.*\]$/.test(w)) return 'group/chord inside one beat: ' + w.slice(1, -1);
     if (/^<.*>$/.test(w)) return 'alternating bar values: ' + w.slice(1, -1);
-    if (/^[0-9_.\-#b]+$/.test(w)) return 'scale steps (relative to key/chord): ' + w.split('').join(' ');
-    return 'notes: ' + w;
+    // (a t in it: ui/os/music/formula.js)
+    if (/(?:^|[^a-z])t(?:[^a-z]|$)/.test(w)) return 'arithmetic, t is the sixteenth, counted from 0: ' + w;
+    if (/^[-\d(_.]/.test(w) && /^[-\d#b()_.]+$/.test(w)) return 'scale steps (relative to key/chord): ' + (w.match(/\(-?\d+[#b]*\)|-?\d[#b]*|[_.]/g) || [w]).join(' ');
+    return 'notes by name: ' + w;
   };
   const hd = r.head;
   const header = hd && !firstPart ? words(ps[0] || '').map(w => {
@@ -563,6 +570,13 @@ const explain = (/** @type {string} */ text, /** @type {{ scales?: string[], sou
   ];
   return { ok: true, header, parts, notes };
 };
+/** the explanation as lines of text @param {ReturnType<typeof explain>} ex */
+const explained = ex => ex.ok ? [
+  ...(ex.header.length ? ['HEADER', ...ex.header.map(h => '  ' + h.token + '  \u2014  ' + h.meaning)] : []),
+  ...ex.parts.flatMap((/** @type {{ name: string, sound: string, role: string, tokens: { token: string, meaning: string }[] }} */ p) => ['', p.name.toUpperCase() + '  [' + p.sound + ', role: ' + p.role + ']', ...p.tokens.map(tk => '  ' + tk.token + '  \u2014  ' + tk.meaning)]),
+  ...ex.notes.flatMap(n => ['', n]),
+].join('\n').trim() : ex.error || '';
 root.S88OneLine = /** @type {any} */ ({ harmonyText, chordOn, read, head, partOf, pieces, words, loop, CHORDS, PADS, PAD_NAMES, SETS, HEAD_SETS });
 Reflect.set(root.S88OneLine, 'explain', explain);
+Reflect.set(root.S88OneLine, 'explained', explained);
 })(typeof window !== 'undefined' ? window : globalThis);

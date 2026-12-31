@@ -10,7 +10,7 @@ try {
   await page.goto(home('')); await page.waitForFunction(() => window.S88Surface && window.S88Surface.whole, null, { timeout: 60000 });
   const enter = id => page.evaluate(i => window.S88Surface.page.g.enter(i), id), run = async () => { await page.click('[data-k=script-run]'); await page.waitForFunction(() => { const b = document.querySelector('[data-k=script-run]'); return b && !b.disabled && document.querySelector('.r-script [role=status]'); }); }, side = () => page.locator('.r-script .beside').innerText();
   const state = () => page.evaluate(() => ({ bpm: window.S88.song.bpm, steps: window.S88Doc.history.length, fx: window.S88.song.tracks[4].inserts.length }));
-  await page.evaluate(() => { window.S88Surface.page.g.U.t = 4; }); await enter('spl:effects/echo'); await page.waitForSelector('.r-script textarea');
+  await page.evaluate(() => { window.S88Surface.page.g.U.t = 4; }); await enter('spl:effects/echo'); await page.waitForSelector('.r-script [data-k=script-text] .cm-content');
 
   const was = await state(); await run(); let now = await state(); assert.equal(now.fx, was.fx + 1, 'the effect is on the chosen sound'); assert.equal(now.steps, was.steps + 1, 'one step of undo'); assert.match(await side(), /an effect put on it/);
   await page.keyboard.press('Meta+z'); if ((await state()).fx !== was.fx) await page.evaluate(() => window.S88C.exec('edit.undo', {})); assert.deepEqual(await state(), was, 'undone');
@@ -18,7 +18,9 @@ try {
   await page.click('[data-k=script-hear]'); await page.waitForFunction(() => /Playing a copy/.test(document.querySelector('.r-script .beside').textContent), null, { timeout: 40000 }); assert.deepEqual(await state(), was, 'the song is as it was'); await page.click('[data-k=script-hear]');
 
   await page.evaluate(() => window.S88Surface.page.g.enter('room:script')); await page.waitForFunction(() => document.querySelectorAll('.room').length === 1 && document.querySelector('.r-script h2').textContent === 'New script');
-  const write = async text => { await page.click('.r-script textarea'); await page.keyboard.press('ControlOrMeta+a'); await page.evaluate(t => document.execCommand('insertText', false, t), text); };
+  const write = async text => { await page.fill('.r-script [data-k=script-text] .cm-content', text); };
+  // (a short script: every line of it is drawn)
+  const written = () => page.evaluate(() => [...document.querySelectorAll('.r-script [data-k=script-text] .cm-line')].map(l => l.textContent).join('\n'));
   await write('use "controls"\nlet speed = slider("speed", "Speed", 60, 180, 99)\nsong.bpm value=speed.value\n'); await run(); assert.equal((await state()).bpm, 99);
   await page.focus('.r-script .beside [role=slider]'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => window.S88.song.bpm > 99); assert.equal((await state()).steps, was.steps + 1, 'the slider\u2019s run takes the place of the last');
   await write('song.bpm value=70\nsong.bpm value=nowhere\n'); const before = await state(); await run(); assert.match(await side(), /stopped at line 2/); assert.deepEqual(await state(), before, 'a script that stops changes nothing');
@@ -46,7 +48,7 @@ try {
   // what is left over is said under the script before it runs, and Shift+Alt+F lays it out in one undo
   await write('use "euclid"\nlet  spare=[1,2]\nif true\nsay "hello"\nend\n');
   await page.waitForFunction(() => /is used|never used/.test(document.querySelector('.r-script .errs.note')?.textContent || ''));
-  await page.focus('.r-script textarea'); await page.keyboard.press('Shift+Alt+KeyF');
-  assert.equal(await page.inputValue('.r-script textarea'), 'use "euclid"\nlet spare = [1, 2]\nif true\n  say "hello"\nend\n');
+  await page.focus('.r-script [data-k=script-text] .cm-content'); await page.keyboard.press('Shift+Alt+KeyF');
+  assert.equal(await written(), 'use "euclid"\nlet spare = [1, 2]\nif true\n  say "hello"\nend\n');
   assert.deepEqual(errors, []); console.log('room-script: ok');
 } finally { await browser.close(); }

@@ -32,9 +32,10 @@ Table: The keys of the line
 | Key | Function |
 | --- | --- |
 | Return | Runs the line. |
-| Tab | Completes the word with the first one that fits. |
-| Up, Down | Goes through the lines that you typed before. |
-| Escape | Empties the line. |
+| Tab | Completes the word, or shows the ones that fit. The arrow keys choose one, and Return takes it. With nothing to complete, Tab moves on. |
+| Shift+Return | Starts a new line. Each line runs in its turn. |
+| Up, Down | Goes through the lines that you typed before, and back to the one you had begun. |
+| Escape | Lets the next Tab or Shift+Tab leave the line. Pressed twice, it empties the line. |
 
 ## Running a command
 

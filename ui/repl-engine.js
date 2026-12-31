@@ -5,7 +5,9 @@
 'use strict';
 const L10n = root.S88L10n || require('./lib/l10n/index.js'), msg = L10n.t;
 
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/** @typedef {(kind: string, text: unknown) => void} Push */
+/** @typedef {{ prefill: string | null, adjust: { kind: string, track?: number } | null }} ReplAnswer */
+const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const KEY_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const FLAT_MAP = { DB: 'C#', EB: 'D#', GB: 'F#', AB: 'G#', BB: 'A#' };
 const SCALE_NAMES = ['MAJOR', 'MINOR', 'DORIAN', 'PHRYGIAN', 'LYDIAN', 'MIXOLYDIAN', 'LOCRIAN', 'HARMONIC MINOR', 'MELODIC MINOR'];
@@ -65,12 +67,12 @@ const CMD_SPECS = [
   { cmd: 'len', cat: 'COMPOSE', syntax: 'len [1..256]', get desc() { return msg('repl-cmd-len'); }, example: 'len 19', takesArgs: true },
   { cmd: 'euclid', cat: 'COMPOSE', syntax: 'euclid <hits> [steps=16] [pitch]', get desc() { return msg('repl-cmd-euclid'); }, example: 'euclid 5 16', takesArgs: true },
   { cmd: 'genre', cat: 'COMPOSE', syntax: 'genre <name> | list [q] | intel | <field> [value] | hear | edit | differs | new <name> | back', get desc() { return msg('repl-cmd-genre'); }, example: 'genre list jazz', takesArgs: true },
-  { cmd: 'genres', cat: 'COMPOSE', syntax: 'genres [query]', desc: 'Search and browse genres with BPM, scale, IR, era, and room template', example: 'genres maqam', takesArgs: true },
-  { cmd: 'intel', cat: 'MIX', syntax: 'intel', desc: 'Read the active song’s full intelligence profile: room, era, console, VERBLAB IR, 3D stage/LFOs, mics, performer, notation, canvas, voice, and active labs', example: 'intel', takesArgs: false },
-  { cmd: 'labs', cat: 'MIX', syntax: 'labs [ir | <LAB>]', desc: 'List all 10 Effect Labs, Voice Lab, and Handwriting Canvas, or list all 25 VERBLAB convolution IRs (labs ir)', example: 'labs ir', takesArgs: true },
-  { cmd: 'lab', cat: 'MIX', syntax: 'lab <LAB|voice|canvas> [ir=<slug>] [mix=<0..100>] [main]', desc: 'Add or configure any Effect Lab on the current track or Main mix (e.g. lab verblab ir=jazz-club mix=35), or open Voice Lab / Canvas', example: 'lab verblab ir=jazz-club mix=35', takesArgs: true },
-  { cmd: 'docs', cat: 'SESSION', syntax: 'docs [topic]', desc: 'Get direct links to manual guides (genres, labs, mixing, microtonal, notation, canvas, room, voice, transforms, shortcuts, repl)', example: 'docs labs', takesArgs: true },
-  { cmd: 'explain', cat: 'COMPOSE', syntax: 'explain <line-or-id>', desc: 'Expand and explain every piece of a one-line song (e.g. explain acid)', example: 'explain acid', takesArgs: true },
+  { cmd: 'genres', cat: 'COMPOSE', syntax: 'genres [query]', get desc() { return msg('repl-cmd-genres'); }, example: 'genres maqam', takesArgs: true },
+  { cmd: 'intel', cat: 'MIX', syntax: 'intel', get desc() { return msg('repl-cmd-intel'); }, example: 'intel', takesArgs: false },
+  { cmd: 'labs', cat: 'MIX', syntax: 'labs [ir | <LAB>]', get desc() { return msg('repl-cmd-labs'); }, example: 'labs ir', takesArgs: true },
+  { cmd: 'lab', cat: 'MIX', syntax: 'lab <LAB|voice|canvas> [ir=<slug>] [mix=<0..100>] [main]', get desc() { return msg('repl-cmd-lab'); }, example: 'lab verblab ir=jazz-club mix=35', takesArgs: true },
+  { cmd: 'docs', cat: 'SESSION', syntax: 'docs [topic]', get desc() { return msg('repl-cmd-docs'); }, example: 'docs labs', takesArgs: true },
+  { cmd: 'explain', cat: 'COMPOSE', syntax: 'explain <line-or-id>', get desc() { return msg('repl-cmd-explain'); }, example: 'explain acid', takesArgs: true },
   { cmd: 'cloud', cat: 'COMPOSE', syntax: 'cloud [low-high ...] [hits n ...] [vel n ...] [hold n ...] [low|mid|high|even] [bars n] [seed n] [chromatic] | cloud again', get desc() { return msg('repl-cmd-cloud'); }, example: 'cloud c3-c4 c5-c6 hits 4 12 vel 40 110 low', takesArgs: true },
   { cmd: 'vel', cat: 'COMPOSE', syntax: 'vel [1..127 ...] [slow|fast]', get desc() { return msg('repl-cmd-vel'); }, example: 'vel 40 110', takesArgs: true },
   { cmd: 'pitch', cat: 'COMPOSE', syntax: 'pitch [note ...] [slow|fast] [chromatic]', get desc() { return msg('repl-cmd-pitch'); }, example: 'pitch c3 c5', takesArgs: true },
@@ -153,9 +155,13 @@ function create(host) {
   let gate = 100; // how much of its place a written note sounds, in percent
   let clipboard = null;
   let lastCloud = null; // { args, seed }: what `cloud again` draws anew
-  let links = []; // [{ label, line }]
-  let hist = [];
+  /** @type {{ label: string, line: string }[]} */
+  let links = [];
+  /** @type {string[]} */
+  const hist = [];
   let histIdx = 0;
+  /** what was typed at a place in the history @type {Map<number, string>} */
+  const edited = new Map();
   let splSess = null;
   let ownAliases = {};
   try { ownAliases = JSON.parse(localStorage.getItem(ALIAS_KEY) || '{}') || {}; } catch (e) {}
@@ -169,15 +175,18 @@ function create(host) {
 
   const ED = () => root.S88Edits;
 
+  /** @param {string} kind */
   function entryOf(kind) {
     for (let i = ctxPath.length - 1; i >= 0; i--) if (ctxPath[i].kind === kind) return ctxPath[i];
     return null;
   }
 
+  /** @param {string} kind */
   function hasCtx(kind) {
     return !!entryOf(kind);
   }
 
+  /** @param {string} kind */
   function atOf(kind) {
     const e = entryOf(kind);
     return e && typeof e.i === 'number' ? e.i : -1;
@@ -814,13 +823,14 @@ function create(host) {
     return ph.write(ns, Object.assign({}, opts, unit ? { unit } : {}, style === 'intervals' ? { mode: 'interval' } : {}));
   }
 
+  /** @param {[string, string][]} list @param {Push} push */
   function setLinks(list, push) {
     links = list.map(([label, line]) => ({ label, line }));
     if (links.length) push('out', links.map((l, i) => '[' + (i + 1) + '] ' + l.label).join('  '));
   }
 
   // (an export takes a while: it says how it ended when it has)
-  const startExport = (o, tell) => { host.exportPage.ask(o).then(r => tell(r.line)); };
+  const startExport = (/** @type {object} */ o, /** @type {(line: string) => void} */ tell) => { host.exportPage.ask(o).then(r => tell(r.line)); };
 
   function ensureSpl() {
     if (splSess) return splSess;
@@ -1541,6 +1551,103 @@ function create(host) {
     ctxPath.unshift({ kind: 'track', i: ti });
     host.setActiveTrack(ti);
   }
+  /** a change to the song, with the reason when it says no @param {object[]} ops @param {string} label @returns {{ why: string }} */
+  function dispatchSaying(ops, label) {
+    const D = root.S88Doc, before = D?.onRefused, seen = D?.errors?.length || 0;
+    let why = '';
+    if (D) D.onRefused = (/** @type {string} */ no) => { why = String(no); };
+    try { host.dispatch(ops, label); } finally { if (D) D.onRefused = before; }
+    return { why: why || ((D?.errors?.length || 0) > seen ? String(D.errors.at(-1)) : '') };
+  }
+  /** the effects of two songs that differ, by the name of where they are @param {Song} was @param {Song} now @returns {string[]} */
+  const fxPlaces = (was, now) => {
+    const same = (/** @type {unknown} */ a, /** @type {unknown} */ b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+    return [
+      ...now.tracks.flatMap((t, i) => same(t.inserts, was.tracks[i]?.inserts) ? [] : [t.name || 'T' + (i + 1)]),
+      ...(now.buses || []).flatMap((b, i) => same(b, was.buses?.[i]) ? [] : [msg('repl-lab-bus', { name: b.name || String(i + 1) })]),
+      ...(same(now.mix?.inserts, was.mix?.inserts) ? [] : [msg('repl-lab-main')]),
+    ];
+  };
+  /** lab: an effect put on, or a place opened. What is said is read from the song after the change
+   * @param {string[]} args @param {string} line @param {Push} push @returns {ReplAnswer} */
+  function labCmd(args, line, push) {
+    const no = (/** @type {string} */ why) => { push('err', why); return { prefill: line, adjust: null }; };
+    const target = String(args[0] || '').toLowerCase(), type = target.toUpperCase();
+    if (!target) return { ...no('Usage: ' + CMD_SPECS.find(c => c.cmd === 'lab')?.syntax), prefill: null };
+    if (target === 'voice') return voicePanel(push);
+    if (target === 'canvas' || target === 'handwriting') {
+      if (!host.go) return no(msg('repl-lab-no-canvas'));
+      host.go('lab:handwriting');
+      push('out', msg('repl-lab-canvas'));
+      return { prefill: null, adjust: null };
+    }
+    const gi = root.S88App && root.S88App.genreIntel;
+    const I = root.S88GenreIntel || (typeof require === 'function' ? require('./genre-intel.js') : null);
+    if (!gi || !gi.EFFECT_LAB_IDS.has(type)) return no(msg('repl-lab-unknown', { name: args[0] || '' }));
+    let main = false, ir = '';
+    /** @type {number | null} */
+    let mix = null;
+    for (const a of args.slice(1)) {
+      const [, key = '', value = ''] = /^(main|mix|ir)(?:=(.*))?$/i.exec(a) || [], k = key.toLowerCase();
+      if (k === 'main' && a.length === 4) main = true;
+      else if (k === 'mix') {
+        if (!value || !Number.isFinite(Number(value))) return no(msg('repl-lab-mix', { value }));
+        mix = clamp(Number(value), 0, 100);
+      } else if (k === 'ir') {
+        if (type !== 'VERBLAB') return no(msg('repl-lab-ir-only', { name: type }));
+        ir = gi.findIrKey(value);
+        if (!I || !Object.hasOwn(I.VERBLAB_IRS, ir)) return no(msg('repl-lab-ir', { name: value }));
+      } else return no(msg('repl-lab-word', { word: a }));
+    }
+    const s = song(), ti = main ? undefined : trackIdx(), pathBase = main ? ['mix', 'inserts'] : ['tracks', ti, 'inserts'];
+    const list = (main ? s.mix?.inserts : s.tracks[ti ?? 0]?.inserts) || [];
+    let ops;
+    if (ir) {
+      // (a song with no band has nowhere to write the space of its genre down: the effect goes on all the same)
+      ops = gi.verblabIrOps(s, ir, mix ?? undefined, ti).filter((/** @type {{ path: (string | number)[] }} */ op) => s.band || op.path[0] !== 'band');
+    } else {
+      const slot = M().insert({ type });
+      slot.on = 1;
+      if (mix != null) slot.mix = mix;
+      ops = [O().set(pathBase, [...list, slot])];
+    }
+    const had = Boolean(ir) && fxHas(s, type, ti);
+    const taken = dispatchSaying(ops, 'LAB ' + type + (ir ? ' ' + ir.toUpperCase() : '')), now = song();
+    const places = fxPlaces(s, now);
+    if (!places.length) {
+      if (taken.why || !had) return no(taken.why || msg('repl-lab-refused'));
+      push('out', msg('repl-lab-same', { place: main ? msg('repl-lab-main') : s.tracks[ti ?? 0]?.name || msg('repl-lab-track') }));
+      return { prefill: null, adjust: null };
+    }
+    const what = ir ? type + ', ' + I.VERBLAB_IRS[ir].name : type, place = places.join(', ');
+    push('out', mix == null ? msg('repl-lab-set', { what, place }) : msg('repl-lab-set-mix', { what, place, mix }));
+    push('out', 'Docs: #manual.' + type.toLowerCase());
+    setLinks([['INTEL', 'intel'], ['UNDO', 'undo']], push);
+    return { prefill: null, adjust: { kind: 'mix', track: ti ?? -1 } };
+  }
+  /** is this effect there already? On the main mix, a bus's counts too: that is where its room is
+   * @param {Song} s @param {string} type @param {number | undefined} ti */
+  const fxHas = (s, type, ti) => {
+    const all = ti == null ? [...(s.mix?.inserts || []), ...(s.buses || []).flatMap(b => [b, ...(b.inserts || [])])] : s.tracks[ti]?.inserts || [];
+    return all.some(x => x.type === type);
+  };
+  /** the panel of the track that sings: the one in front, or the first that does @param {Push} push @returns {ReplAnswer} */
+  function voicePanel(push) {
+    /** @type {Track[]} */
+    const tracks = song().tracks;
+    const sings = (/** @type {Track | undefined} */ t) => !!t && t.mode < 3 && !!root.S88App?.W?.sings?.(t);
+    const at = sings(tracks[trackIdx()]) ? trackIdx() : tracks.findIndex(sings);
+    if (at < 0) {
+      push('err', msg('repl-lab-no-voice'));
+      setLinks([['VOICE', 'kind voice']], push);
+      return { prefill: null, adjust: null };
+    }
+    host.setActiveTrack(at);
+    push('out', msg('repl-lab-voice', { name: tracks[at]?.name || String(at + 1) }));
+    host.setTab('sound');
+    return { prefill: null, adjust: { kind: 'track', track: at } };
+  }
+  /** @param {string} word @param {Push} push */
   async function kindCmd(word, push) {
     const K = host.kinds && host.kinds(), w = where(), id = String(word || '').trim().toUpperCase();
     if (!w || !K) { push('err', 'No active track.'); return; }
@@ -1596,22 +1703,23 @@ function create(host) {
     setLinks([['UNDO', 'undo']], push);
   }
 
+  /** @param {string} topic @param {Push} push */
   function help(topic, push) {
     if (topic === 'genres') {
       push('out', 'GENRES: genres [query] · genre <name> · genre intel · genre list <q> · genre hear · genre differs · genre edit · genre new <name>');
       push('out', 'SET FIELDS: genre tempo [112, 118] · genre space.ir "jazz-club" · genre space.stage "quartet" · genre era "LP, 1975" · genre room "house"');
       push('out', 'PERFORMER & VIEW: genre performer.profile "egypt" · genre performer.ornament "roll" · genre notation.font "petaluma" · genre canvas.paper "parchment"');
       push('out', '3D & VOICE: genre lead.mic "Ribbon" · genre lead.space_lfo {shape: "orbit", rate: 25, size: 18} · genre lead.vocal {style: "folk", breath: 25}');
-      push('out', 'Docs: #/docs/genres · #/docs/mixing · #/docs/tuning');
+      push('out', 'Docs: #manual.genres · #manual.mixing · #manual.tunings');
       setLinks([['LIST JAZZ', 'genres jazz'], ['TARAB INTEL', 'genre tarab'], ['SONG INTEL', 'intel']], push);
       return;
     }
     if (topic === 'labs') {
-      push('out', 'LABS: labs (all 10 Effect Labs + Voice Lab + Canvas) · labs ir (all 25 VERBLAB convolution IRs)');
+      push('out', 'LABS: labs (all 10 Effect Labs, the voice and Canvas) · labs ir (all 25 VERBLAB convolution IRs)');
       push('out', 'ADD / SET: lab verblab ir=concert-hall mix=30 · lab delaylab mix=20 main · lab limitlab main · lab fuzzlab mix=45');
-      push('out', 'ROOMS: lab voice (Voice Lab) · lab canvas (Handwriting Canvas)');
+      push('out', 'OPEN: lab voice (the panel of the track that sings) · lab canvas (Handwriting Canvas)');
       push('out', 'SPL: lab.list · lab.put type="DELAYLAB" main=true mix=20 · intel.ir value="spring-tank" mix=35');
-      push('out', 'Docs: #/docs/labs · #/docs/mixing · #/docs/voice · #/docs/canvas');
+      push('out', 'Docs: #manual.effects-rack · #manual.mixing · #manual.voices · #manual.studios');
       setLinks([['ALL LABS', 'labs'], ['ALL 25 IRS', 'labs ir'], ['JAZZ CLUB IR', 'lab verblab ir=jazz-club mix=30']], push);
       return;
     }
@@ -1619,7 +1727,7 @@ function create(host) {
       push('out', 'MICROTONAL: tuning list · tuning 19 equal · tuning A=415 · tuning 9/8 5/4 3/2 · intel.performer profile="egypt" amount=100');
       push('out', 'PROFILES: shelf (default) · levant-folk (Bayati 6th -20 cents) · egypt (Rast 3rd -12 cents) · syria (Rast 3rd +12 cents)');
       push('out', 'ORNAMENTS: plain · roll · octave · turn (intel.performer ornament="roll")');
-      push('out', 'Docs: #/docs/tuning · #/docs/genres · #/docs/world');
+      push('out', 'Docs: #manual.tunings · #manual.genres');
       setLinks([['TUNING LIST', 'tuning list'], ['TARAB', 'genre tarab'], ['SONG INTEL', 'intel']], push);
       return;
     }
@@ -1627,14 +1735,14 @@ function create(host) {
       push('out', 'NOTATION: view score · intel.notation font="petaluma" accidentals="quarter" repeats="barline"');
       push('out', 'FONTS: bravura (classical) · petaluma (jazz) · leland (clean) · sebastian (microtonal/historical) · leipzig (baroque)');
       push('out', 'ACCIDENTALS: standard · quarter · arrow · cents · REPEATS: expand · barline');
-      push('out', 'Docs: #/docs/notation · #/docs/scores');
+      push('out', 'Docs: #manual.score · #manual.scores');
       setLinks([['OPEN SCORE', 'view score'], ['JAZZ FONT', 'intel.notation font="petaluma"']], push);
       return;
     }
     if (topic === 'canvas' || topic === 'handwriting') {
       push('out', 'CANVAS: lab canvas · intel.canvas paper="parchment" density="medium"');
       push('out', 'PAPERS: slate · parchment · graph · staff · chalk · DENSITY: sparse · medium · dense');
-      push('out', 'Docs: #/docs/canvas · #lab:handwriting/in');
+      push('out', 'Docs: #manual.studios · #lab:handwriting');
       setLinks([['OPEN CANVAS', 'lab canvas']], push);
       return;
     }
@@ -1642,43 +1750,43 @@ function create(host) {
       push('out', '3D ROOM & SPACE: intel.room value="house" · intel.ir value="stone-cathedral" · stage.on · stage.depth · stage.height · stage.lfo');
       push('out', 'ROOM TEMPLATES: classical-orchestra · drone-cathedral · house · string-quartet · tape-lab · techno');
       push('out', '3D LFO SHAPES: orbit · fig8 · helix · pendulum · bounce · drift');
-      push('out', 'Docs: #/docs/mixing · #/docs/room');
+      push('out', 'Docs: #manual.mixing · #manual.room');
       setLinks([['SONG INTEL', 'intel'], ['ALL 25 IRS', 'labs ir']], push);
       return;
     }
     if (topic === 'voice') {
       push('out', 'VOICE LAB: lab voice · intel.vocal style="folk" breath=25 vibrato=40 register="mix"');
       push('out', 'STYLES: plain · chest · operatic · folk · whisper · nasal · bright · dark · gravel · REGISTERS: chest · mix · head · falsetto');
-      push('out', 'Docs: #/docs/voice · #room:voice');
+      push('out', 'Docs: #manual.voices · #manual.singers');
       setLinks([['OPEN VOICE LAB', 'lab voice']], push);
       return;
     }
     if (topic === 'transforms' || topic === 'transform') {
       push('out', 'TRANSFORMS: transform.open · transform.tile.add · transform.apply · up/down/oct/step/inv/rev/harm · cloud · mangle');
       push('out', '46 visual tiles across pitch, time, shape, voices, choice, and flow — all accessible from SPL and REPL.');
-      push('out', 'Docs: #/docs/transforms · #/docs/spl');
+      push('out', 'Docs: #manual.transforms · #manual.spl');
       setLinks([['SONG INTEL', 'intel'], ['ALL LABS', 'labs'], ['UNDO', 'undo']], push);
       return;
     }
     if (topic === 'shortcuts' || topic === 'keys') {
-      push('out', 'REPL KEYS: Enter run · Shift+Enter newline (multi-line SPL) · Tab autocomplete popup · Up/Down history · Escape clear/blur');
+      push('out', 'REPL KEYS: Enter run · Shift+Enter newline (multi-line SPL) · Tab completes · Up/Down the lines before · Escape, then Tab or Shift+Tab, leaves the prompt · Escape twice empties it');
       push('out', 'NUMBER LINKS: When an answer offers numbered choices, type 1, 2, 3 and press Enter.');
       push('out', 'SCREEN READER: Console output and errors announce politely via aria-live. Type "intel" or "where" anytime for full context.');
-      push('out', 'Docs: #/docs/repl · #/docs/shortcuts');
+      push('out', 'Docs: #manual.repl · #manual.access');
       return;
     }
     if (topic === 'docs' || topic === 'mixing') {
       push('out', 'DOCS & GUIDES:');
-      push('out', '  #/docs/repl — Command line & SPL prompt');
-      push('out', '  #/docs/genres — 540 genres, dials, reading & intelligence');
-      push('out', '  #/docs/labs — All 10 Effect Labs & 25 convolution IRs');
-      push('out', '  #/docs/mixing — Consoles, 3D Space Cube, microphones & era masters');
-      push('out', '  #/docs/tuning — Microtonal tunings, maqam & ragas');
-      push('out', '  #/docs/notation — Direct score engraving, SMuFL fonts & MusicXML');
-      push('out', '  #/docs/voice — Voice Lab & singing synthesis');
-      push('out', '  #/docs/canvas — Handwriting Canvas');
-      push('out', '  #/docs/transforms — 46-tile musical transformation system');
-      push('out', '  #/docs/spl — Full SPL programming manual');
+      push('out', '  #manual.repl — Command line & SPL prompt');
+      push('out', '  #manual.genres — 540 genres, dials, reading & intelligence');
+      push('out', '  #manual.effects-rack — All 10 Effect Labs & 25 convolution IRs');
+      push('out', '  #manual.mixing — Consoles, 3D Space Cube, microphones & era masters');
+      push('out', '  #manual.tunings — Microtonal tunings, maqam & ragas');
+      push('out', '  #manual.score — Direct score engraving, SMuFL fonts & MusicXML');
+      push('out', '  #manual.voices — Voices, words & singing');
+      push('out', '  #manual.studios — Handwriting Canvas');
+      push('out', '  #manual.transforms — 46-tile musical transformation system');
+      push('out', '  #manual.spl — Full SPL programming manual');
       return;
     }
     if (topic === 'compose') {
@@ -1772,6 +1880,32 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
     return best;
   }
 
+  /** What was typed, a line at a time. Lines of SPL that follow each other are one program, a block goes down to its end, and any
+   * other line is a command of its own: none is taken for the words of the line before it.
+   * @param {string} raw @param {Record<string, string>} aliases @returns {{ text: string, at: number, spl: boolean }[]} */
+  function typedLines(raw, aliases) {
+    if (!raw.includes('\n') || /^abc\b/i.test(raw)) return [{ text: raw, at: 0, spl: false }];
+    /** @type {{ text: string, at: number, spl: boolean }[]} */
+    const out = [];
+    let depth = 0, open = 0;
+    raw.split(/\r?\n/).forEach((row, at) => {
+      const line = row.trim(), last = out.at(-1), bare = line.replace(/"(?:\\.|[^"\\])*"/g, '""').replace(/#.*$/, '').trim();
+      const inside = depth > 0 || open > 0, first = (line.split(/\s+/)[0] || '').toLowerCase();
+      if (!inside && !bare) return; // (an empty line, or a remark)
+      const own = first.startsWith('=') || Object.hasOwn(aliases, first) || CMD_SPECS.some(c => c.cat !== 'SPL' && c.cmd === first) && !/^\w+\s*=(?!=)/.test(bare);
+      const spl = inside || !own && /^(?:(?:let|def|if|for|while|repeat|use|say|test|expect|fail|oversample|end|return)\b|\w+\.\w+(?:\s|$)|\w+\s*=(?!=)|\w+\()/.test(bare);
+      if (spl) {
+        if (/^(?:(?:def|if|for|while|repeat|oversample)\b|test\s+")/.test(bare) && !/\bend$/.test(bare)) ++depth;
+        else if (/^end\b/.test(bare)) depth = Math.max(0, depth - 1);
+        for (const ch of bare) open = Math.max(0, open + ('([{'.includes(ch) ? 1 : ')]}'.includes(ch) ? -1 : 0));
+      }
+      if (spl && last?.spl) last.text += '\n'.repeat(at - last.at - (last.text.split('\n').length - 1)) + row;
+      else out.push({ text: spl ? row : line, at, spl });
+    });
+    return out;
+  }
+
+  /** @param {string} raw */
   function splitChainedCommands(raw) {
     const s = String(raw || '').trim();
     if (!s.includes(';') || s.startsWith('=')) return [s];
@@ -1835,6 +1969,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
     else if (v === 'tempo') run('clip.fit', { bpm: need(M().BPM_MIN, M().BPM_MAX) }); else if (v === 'straighten') run('clip.straighten', { hits: (await heard()).hits }); else throw new Error('Usage: ' + usage);
     return 'Clip ' + a + ': ' + v + (to ? ' ' + to : '') + '.';
   }
+  /** @param {string} line @param {Push} push @param {Record<string, string>} allAliases */
   async function runSingle(line, push, allAliases) {
     if (!line) return { prefill: null, adjust: null };
 
@@ -1892,7 +2027,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
           for (let i = 0; i < keys.length; i += 5) {
             push('out', '  ' + keys.slice(i, i + 5).join(', '));
           }
-          push('out', 'Docs: #/docs/labs');
+          push('out', 'Docs: #manual.effects-rack');
           setLinks([['CONCERT HALL', 'lab verblab ir=concert-hall mix=30'], ['JAZZ CLUB', 'lab verblab ir=jazz-club mix=28'], ['SPRING TANK', 'lab verblab ir=spring-tank mix=35'], ['REVERSE BLOOM', 'lab verblab ir=reverse-bloom mix=40']], push);
           return { prefill: null, adjust: null };
         }
@@ -1909,51 +2044,11 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         push('out', 'Stellate Labs (10 Effect Labs + Voice Lab + Handwriting Canvas):');
         labs.forEach(l => push('out', '  ' + l.id + ' — ' + l.about + ' [' + l.controls + ']'));
         push('out', 'Try: labs ir · lab verblab ir=concert-hall mix=30 · lab delaylab main · lab voice · lab canvas');
-        push('out', 'Docs: #/docs/labs · #/docs/voice · #/docs/canvas');
+        push('out', 'Docs: #manual.effects-rack · #manual.voices · #manual.studios');
         setLinks([['25 IRS', 'labs ir'], ['VOICE LAB', 'lab voice'], ['CANVAS', 'lab canvas'], ['ADD VERBLAB', 'lab verblab ir=jazz-club mix=30']], push);
         return { prefill: null, adjust: null };
       }
-      if (cmd === 'lab') {
-        const target = String(args[0] || '').toLowerCase();
-        if (!target) { push('err', 'Usage: lab <VERBLAB|DELAYLAB|FILTERLAB|FUZZLAB|LIMITLAB|MODLAB|FREQLAB|PITCHLAB|BEATLAB|LOOPLAB|voice|canvas> [ir=<slug>] [mix=<0..100>] [main]'); return { prefill: null, adjust: null }; }
-        if (target === 'voice') { host.go && host.go('room:voice'); push('out', 'Opened Voice Lab. Help: #/docs/voice'); return { prefill: null, adjust: null }; }
-        if (target === 'canvas' || target === 'handwriting') { host.go && host.go('lab:handwriting/in'); push('out', 'Opened Handwriting Canvas. Help: #/docs/canvas'); return { prefill: null, adjust: null }; }
-        const type = target.toUpperCase();
-        const gi = root.S88App && root.S88App.genreIntel;
-        const I = root.S88GenreIntel || (typeof require === 'function' ? require('./genre-intel.js') : null);
-        if (!gi || !gi.EFFECT_LAB_IDS.has(type)) {
-          push('err', 'Unknown lab "' + args[0] + '". Type "labs" to list all 10 Effect Labs, Voice Lab, and Canvas.');
-          return { prefill: line, adjust: null };
-        }
-        let main = false, mix = null, ir = null;
-        for (const a of args.slice(1)) {
-          if (/^main$/i.test(a)) main = true;
-          else if (/^mix=/i.test(a)) mix = clamp(Number(a.slice(4)), 0, 100);
-          else if (/^ir=/i.test(a)) ir = gi.findIrKey(a.slice(3));
-        }
-        const s = song(), ti = main ? undefined : trackIdx();
-        if (type === 'VERBLAB' && ir) {
-          if (!I || !Object.hasOwn(I.VERBLAB_IRS, ir)) {
-            push('err', 'Unknown IR "' + ir + '". Type "labs ir" to list all 25.');
-            return { prefill: line, adjust: null };
-          }
-          const ops = gi.verblabIrOps(s, ir, mix != null ? mix : undefined, ti);
-          host.dispatch(ops, 'LAB VERBLAB ' + ir.toUpperCase());
-          push('out', 'VERBLAB set with ' + I.VERBLAB_IRS[ir].name + ' IR' + (mix != null ? ' (mix ' + mix + '%)' : '') + (main ? ' on Main mix.' : ' on ' + ((s.tracks[ti] && s.tracks[ti].name) || 'track') + '.'));
-          setLinks([['INTEL', 'intel'], ['ALL 25 IRS', 'labs ir']], push);
-          return { prefill: null, adjust: { kind: 'mix', track: ti ?? -1 } };
-        }
-        const M0 = M();
-        const pathBase = main ? ['mix', 'inserts'] : ['tracks', ti, 'inserts'];
-        const list = (main ? (s.mix && s.mix.inserts) : (s.tracks[ti] && s.tracks[ti].inserts)) || [];
-        const slot = M0.insert ? M0.insert({ type }) : { type, on: 1, mix: 35, p: [] };
-        slot.on = 1;
-        if (mix != null) slot.mix = mix;
-        host.dispatch([O().set(pathBase, [...list, slot])], 'LAB ' + type);
-        push('out', 'Added ' + type + ' to ' + (main ? 'Main mix' : ((s.tracks[ti] && s.tracks[ti].name) || 'track')) + (slot.mix != null ? ' (mix ' + slot.mix + '%)' : '') + '. Help: #/docs/labs');
-        setLinks([['INTEL', 'intel'], ['UNDO', 'undo']], push);
-        return { prefill: null, adjust: { kind: 'mix', track: ti ?? -1 } };
-      }
+      if (cmd === 'lab') return labCmd(args, line, push);
       if (cmd === 'genre') { // (genre-book.js)
         if (!host.genres) push('err', 'Genres are not loaded.'); else await host.genres(restStr, push, setLinks);
         return { prefill: null, adjust: null };
@@ -2123,7 +2218,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       }
       if (cmd === 'bpm') {
         const b = M().bpmIn(Number(args[0]));
-        if (!Number.isFinite(b)) { push('err', 'Usage: bpm <1..1000>'); return { prefill: null, adjust: { kind: 'tempo' } }; }
+        if (!Number.isFinite(Number(args[0])) || !Number.isFinite(b)) { push('err', 'Usage: bpm <1..1000>'); return { prefill: null, adjust: { kind: 'tempo' } }; }
         host.dispatch([O().set(['bpm'], b)], 'REPL BPM ' + b);
         push('out', 'Tempo set to ' + b + ' BPM.');
         return { prefill: null, adjust: { kind: 'tempo' } };
@@ -2561,15 +2656,21 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
     push('in', raw);
     hist.push(raw);
     histIdx = hist.length;
-    if (root.S88ReplLine?.is(raw)) return root.S88ReplLine.run(raw, push); // (a song in one line: ui/repl-line.js)
+    edited.clear();
+    const oneLine = (/** @type {string} */ text) => root.S88ReplLine?.is(text); // (a song in one line: ui/repl-line.js)
+    if (oneLine(raw) && oneLine(raw.split('\n', 1)[0] || '')) return root.S88ReplLine.run(raw, push);
     const allAliases = Object.assign({}, defaultAliases, ownAliases);
-    const cmds = splitChainedCommands(raw);
-    const hasUndoRedo = cmds.some(c => /^(?:undo|redo|u|r)$/i.test(c.split(/\s+/)[0] || ''));
+    const lines = typedLines(raw, allAliases), many = lines.length > 1;
+    const cmds = lines.flatMap(l => (l.spl || many && oneLine(l.text) ? [l.text] : splitChainedCommands(l.text)).map(text => ({ ...l, text })));
+    const hasUndoRedo = cmds.some(c => /^(?:undo|redo|u|r)$/i.test(c.text.split(/\s+/)[0] || ''));
     const fromHist = (cmds.length > 1 && !hasUndoRedo && host.historyLen) ? host.historyLen() : -1;
     let lastPrefill = null;
     let lastAdjust = null;
     for (const part of cmds) {
-      const r = await runSingle(part, push, allAliases);
+      // (of several lines, a fault says which)
+      const say = !many ? push : (/** @type {string} */ kind, /** @type {unknown} */ x) => push(kind, kind !== 'err' ? x
+        : part.spl ? String(x).replace(/^Line (\d+)/, (_, n) => 'Line ' + (Number(n) + part.at)) : part.text + ': ' + x);
+      const r = await (many && !part.spl && oneLine(part.text) ? root.S88ReplLine.run(part.text, say) : runSingle(part.text, say, allAliases));
       if (r && r.prefill) lastPrefill = r.prefill;
       if (r && r.adjust) lastAdjust = r.adjust;
     }
@@ -3039,9 +3140,18 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
     return { help: baseHelp, items: spec && spec.cat !== 'SPL' ? [] : nextInSpl(raw) };
   }
   // a line of SPL: what tends to come next in the SPL here (ui/spl-next.js), a name, a number or a text
+  /** @param {string} raw */
   function nextInSpl(raw) {
     const N = root.S88SplNext; if (!N) return [];
     return N.next(hist.slice(-40).filter(l => !CMD_SPECS.some(c => c.cat !== 'SPL' && c.cmd === l.trim().split(/\s+/)[0])).concat(raw).join('\n'), { most: 24 }).filter(x => /^[\w"]/.test(x.word)).slice(0, 8).map(x => ({ label: x.word, insert: raw.slice(0, raw.length - x.typed.length) + x.word, cat: 'NEXT', desc: msg('repl-often-here',{share:L10n.number(Math.max(0.01, Math.round(x.sure * 100) / 100), { style: 'percent' })}), match: x.word }));
+  }
+
+  /** the lines before, and back to the one that was being written: what is typed over any of them is there again
+   * @param {-1 | 1} by @param {string} [now] */
+  function recall(by, now) {
+    if (now !== undefined) edited.set(histIdx, now);
+    histIdx = clamp(histIdx + by, 0, hist.length);
+    return edited.get(histIdx) ?? hist[histIdx] ?? '';
   }
 
   return {
@@ -3051,10 +3161,10 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
     style: () => style,
     links: () => links,
     hist: () => hist,
-    histUp: () => { if (!hist.length) return ''; histIdx = Math.max(0, histIdx - 1); return hist[histIdx] || ''; },
-    histDown: () => { if (!hist.length) return ''; histIdx = Math.min(hist.length, histIdx + 1); return hist[histIdx] || ''; },
+    histUp: (/** @type {string | undefined} */ now) => recall(-1, now),
+    histDown: (/** @type {string | undefined} */ now) => recall(1, now),
     suggest,
-    complete: prefix => suggest(prefix).items.map(i => i.label),
+    complete: (/** @type {string} */ prefix) => suggest(prefix).items.map(i => i.label),
   };
 }
 
