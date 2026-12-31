@@ -22,6 +22,16 @@ const CSS = `@layer zoom-atlas {
 .za-b[aria-disabled=true]{color:var(--za-color-soft);cursor:default}
 @media(hover:hover){.za-b:not([aria-disabled=true],.main):hover{background:var(--za-color-well)}}
 
+.za-command-view{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(270*var(--u))),1fr));align-content:start;gap:calc(12*var(--u));padding:calc(12*var(--u))}
+.za-command-view .za-command{align-content:start;border:var(--za-shape-edge) solid var(--za-color-edge);border-radius:calc(8*var(--u))}
+.za-command,.za-command>div,.za-command label{display:grid;gap:calc(8*var(--u));min-width:0;overflow-wrap:anywhere}
+.za-command{gap:calc(14*var(--u));padding:calc(16*var(--u))}
+.za-command label:has([type=checkbox]){grid-template-columns:1fr auto;align-items:center;min-height:var(--hit)}
+.za-command :is(input,select,textarea){min-width:0;min-height:var(--hit);padding:0 calc(8*var(--u));border:var(--za-shape-edge) solid var(--za-color-edge);border-radius:var(--za-shape-corner);background:var(--za-color-ground)}
+.za-command input[type=checkbox]{width:calc(20*var(--u));accent-color:var(--za-color-accent)}
+.za-command textarea{min-height:calc(90*var(--u));padding-block:calc(8*var(--u));resize:vertical}
+.za-command button[aria-disabled=true],.za-command button[aria-pressed=true]{background:var(--za-color-well);color:var(--za-color-ink)}
+.za-command [role=status]{color:var(--za-color-soft)}
 .za-f{position:absolute;left:0;top:0;display:flex;flex-direction:column;background:var(--za-color-surface);overflow:hidden;contain:layout paint}
 .za-f.rest{visibility:hidden;pointer-events:none}
 .za-f[data-from=place]{touch-action:pan-x pan-y}

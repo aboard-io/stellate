@@ -593,3 +593,43 @@ export function agree<T>(things: readonly T[], relations: Record<string, Relatio
   };
 /** Positions chosen in A B, then B A. null means neither. */
 export function verdict(ab: 1 | 2 | null, ba: 1 | 2 | null): 'A' | 'B' | 'no difference';
+
+// ---- A portable view of public commands
+export interface MapField {
+  name: string; label: string; kind: 'choice' | 'number' | 'text' | 'boolean' | 'json';
+  value?: Json; choices?: readonly { value: Json; label: string }[];
+  min?: number; max?: number; step?: number; required?: boolean;
+}
+export interface MapPlacement {
+  key: string; command: string; bind?: JsonObject; group?: string; label?: string; tip?: string;
+  meta?: Json; fields?: readonly MapField[];
+}
+export interface MapItem extends MapPlacement {
+  group: string; bind: JsonObject; label: string; tip: string; fields: readonly MapField[];
+  enabled: boolean; why: string; pressed?: boolean;
+}
+export interface CommandMapOptions {
+  placements?: readonly MapPlacement[] | (() => readonly MapPlacement[]);
+}
+export interface CommandMapSource {
+  readonly history?: History;
+  registry: { commands: Pick<ReadonlyMap<string, {
+    id: string; owner: string; command: Pick<Command, 'doc' | 'label' | 'input' | 'touch'>;
+  }>, 'get' | 'values'> };
+  can(command: string, args?: Json): true | string;
+  run(command: string, args?: Json, options?: { group?: string }): Ran | Promise<Ran>;
+  /** Recompute fields whose choices or bounds depend on the binding. Placements can override them. */
+  fields?(command: string, bind: JsonObject): readonly MapField[] | undefined;
+  pressed?(command: string, bind: JsonObject): boolean | null;
+  on?(fn: () => void): () => void;
+  heard?(fn: (q: Asked) => void): () => void;
+}
+export interface CommandMap {
+  readonly history?: History;
+  read(): MapItem[];
+  run(key: string, values?: JsonObject, options?: { group?: string }): Ran | Promise<Ran>;
+  subscribe(fn: () => void): () => void;
+}
+export function createCommandMap(source: CommandMapSource, options?: CommandMapOptions): CommandMap;
+/** A live view in map order. Selection controls presentation. The host enforces permissions. */
+export function selectCommands(map: CommandMap, select: readonly string[] | ((item: MapItem) => boolean)): CommandMap;

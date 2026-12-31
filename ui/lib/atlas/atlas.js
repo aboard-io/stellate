@@ -226,7 +226,7 @@ function pointers(el, m, run, address) {
   /** @type {Map<number, { x: number, y: number }>} */ const fingers = new Map();
   /** two fingers: where they began, where they were last, how large the map was then, and how far apart they are now by then @type {{ a: Point, b: Point, prevA: Point, prevB: Point, z: number, f: number } | null} */ let two = null;
   /** one, and where the eye was. far: it has moved, and is no tap @type {{ p: Point, v: View, far: boolean, going?: boolean } | null} */ let one = null;
-  let wheelT = 0, wheelF = 1, edge = /** @type {boolean | null} */ (null);
+  let wheelT = 0, wheelF = 1, zooming = false, edge = /** @type {boolean | null} */ (null);
   /** when one was where, for a moment back @type {Array<[t: number, x: number, y: number]>} */ let trail = [];
   /** the wheel turns, or did a moment ago */ let wheeling = false;
   /** Where the map is on the page. To ask has the browser lay the page out, so it is asked once for a gesture
@@ -297,12 +297,21 @@ function pointers(el, m, run, address) {
     if (pulled) zoomed(1, true);
     address();
   };
+  // A trackpad may finish a pinch with unmodified pan samples. Reset
+  // the cumulative factor and release the lock before replacing its timer.
+  function endZoom(cancel = false) {
+    if (!zooming) return;
+    zooming = false;
+    const g = wheelF;
+    wheelF = 1;
+    zoomed(cancel ? 1 : g, true);
+  }
   /** Command and scroll, outwards, leaves what is open. The rest of that same scroll does nothing on the map */ let out = 0, spent = 0;
   const wheel = (/** @type {WheelEvent} */ e) => { const inn = m.isLocked(); if (e.defaultPrevented || inn && !e.ctrlKey && !e.metaKey) return; /* (what is open may take any scroll for itself: preventDefault) */ e.preventDefault(); if (spent) { clearTimeout(spent); spent = +setTimeout(() => { spent = 0; }, REST); return; } if (m.going()) return;
-    if (inn && e.metaKey && !e.ctrlKey) { if (m.L && !m.edge) return; out = e.deltaY > 0 ? out + e.deltaY * (e.deltaMode === 1 ? 16 : 1) : 0; clearTimeout(wheelT); wheeling = false; wheelT = +setTimeout(() => { out = 0; }, REST); if (out > 24) { out = 0; spent = +setTimeout(() => { spent = 0; }, REST); run('lock.close'); } return; }
+    if (inn && e.metaKey && !e.ctrlKey) { endZoom(true); if (m.L && !m.edge) return; out = e.deltaY > 0 ? out + e.deltaY * (e.deltaMode === 1 ? 16 : 1) : 0; clearTimeout(wheelT); wheeling = false; wheelT = +setTimeout(() => { out = 0; }, REST); if (out > 24) { out = 0; spent = +setTimeout(() => { spent = 0; }, REST); run('lock.close'); } return; }
      const p = at(e), k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1, mouse = !e.ctrlKey && classify.isMouseWheel(e);
-    if (!e.ctrlKey && !mouse && !e.metaKey) { run('eye.pan', { dx: e.deltaX * k, dy: e.deltaY * k }); clearTimeout(wheelT); wheeling = true; wheelT = +setTimeout(() => { wheeling = false; address(); }, REST); return; }
-    const f = mouse && !e.ctrlKey ? A.notch(-Math.sign(e.deltaY)) : A.wheelFactor(e.deltaY * k); wheelF *= f; clearTimeout(wheelT); wheeling = true; wheelT = +setTimeout(() => { wheeling = false; const g = wheelF; wheelF = 1; zoomed(g, true); address(); }, REST);
+    if (!e.ctrlKey && !mouse && !e.metaKey) { endZoom(true); run('eye.pan', { dx: e.deltaX * k, dy: e.deltaY * k }); clearTimeout(wheelT); wheeling = true; wheelT = +setTimeout(() => { wheeling = false; address(); }, REST); return; }
+    const f = mouse && !e.ctrlKey ? A.notch(-Math.sign(e.deltaY)) : A.wheelFactor(e.deltaY * k); wheelF *= f; clearTimeout(wheelT); zooming = wheeling = true; wheelT = +setTimeout(() => { wheeling = false; endZoom(); address(); }, REST);
     if (!inn) { if (mouse) run('eye.notch', { n: -Math.sign(e.deltaY), ...p }); else run('eye.zoom', { factor: f, ...p }); } zoomed(wheelF, false); };
   const classify = createWheelClassifier();
   return {

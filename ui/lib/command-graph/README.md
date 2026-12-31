@@ -238,3 +238,56 @@ and `npm test` runs the tests. `node test/page.browser.js` tests the page rules,
 Zoom Atlas has this as a git submodule in `ui/lib/command-graph`, for its pages are served with no build.
 
 The key check with reasons and the walk over a real page are ideas of TinyLittleOffice. The engine comes from Zoom Atlas. MIT
+
+## Give a command map to an interface
+
+`createCommandMap(engine)` describes the public commands as JSON for a zoomable interface, a hand in Node or a custom view. With the cart above:
+
+```js
+import { createCommandMap } from 'command-graph';
+
+const map = createCommandMap(e);
+const item = map.read().find(x => x.key === 'cart:put');
+console.log(item.fields, item.why);
+const stop = map.subscribe(() => console.log(map.read()));
+await map.run(item.key, { n: 3 });
+stop();
+```
+
+An entry's `enabled` and `why` describe running it with the values shown. Leave fields editable when an input is missing. A command's help comes from `doc`. Input properties become fields, and an entire scalar argument is edited as `value`. Choices keep their original JSON values. An engine with its own renderer can also use `createHelp(engine)` to suggest paths.
+
+Supply `{placements}` to choose which controls appear. An array or a function returning one can give the same command several stable keys, translated labels, current field values, group and presentation data. For example:
+
+```js
+const presets = createCommandMap(e, { placements: () => [
+  { key: 'one', command: 'cart:put', bind: { n: 1 }, label: 'One cup', group: 'Tea' },
+  { key: 'count', command: 'cart:put', group: 'Tea', meta: { icon: 'cup' },
+    fields: [{ name: 'n', label: 'Cups', kind: 'number', value: e.slices.cart.tea, min: 0, max: 9, step: 1 }] }
+] });
+await presets.run('one');
+```
+
+`read()` gives detached, frozen items. `run(key, fields, {group})` looks up the placement again, accepts only its editable fields, checks availability with the host and calls the public command. Send one group per drag to undo a gesture in one step. Bindings are fixed, and an explicit `fields: []` hides any remaining inputs. The host owns validation and permissions. An adapter can supply a registry, `can`, synchronous or async `run`, optional `pressed(id, bind)` and `heard` for subscriptions. See [the contract](index.d.ts) and [portable tests](test/map.test.js).
+
+Hosts that compute choices or limits from a bound argument can implement `fields(id, bind)`. The map asks again on submit, even if another view edited the data in the meantime. Return `undefined` for ordinary schema inference.
+
+The default graphical interface lives in Zoom Atlas. With both packages installed:
+
+```js
+import { createCommandAtlas } from 'zoom-atlas';
+const app = createCommandAtlas('#workspace', e); // or pass presets
+// When the host closes:
+app.destroy();
+```
+
+Atlas groups public commands, shows their help and builds a form from the fields. Opening a command only inspects it. A custom view and Atlas can share one map and one undo history. The engine and rehearsals work without Atlas.
+
+### Use the same commands in several views
+
+```js
+import { selectCommands } from 'command-graph';
+const quick = selectCommands(presets, ['one']);
+const editable = selectCommands(presets, item => item.fields.length > 0);
+```
+
+Pass placement keys or a predicate over current items. Each view keeps map order, subscriptions, gesture groups and shared history. If a placement disappears or leaves the selection, an old control gets a refusal when it tries to run. Selection governs presentation only. Other views can still reach the same command, and permissions belong in the host.

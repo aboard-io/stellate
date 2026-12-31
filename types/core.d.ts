@@ -4,7 +4,7 @@ import type { Pen } from './pen.js';
 import type { Layout } from './plugin.js';
 import type { Mode, Rule, Theme } from './theme.js';
 
-export { AtlasError, definePlugin, defineShell, defineTheme, fromPages, fromRows, fromServer, fromTree } from './index.js';
+export { AtlasError, definePlugin, defineShell, defineTheme, fromCommands, fromPages, fromRows, fromServer, fromTree } from './index.js';
 export { check } from './check.js';
 
 /** the themes that come with it */
@@ -50,3 +50,5 @@ export function read(source: Source, o?: { keep?: number; name?: string }): Data
 export function laid(source: Source, o?: { layouts?: Record<string, Layout>; aspect?: number; name?: string }): {
   readonly root: string; chunk(id: string, signal?: AbortSignal): Promise<unknown>; close(): void };
 export type { Asked, Item };
+
+export type { CommandRows, CommandSource, CommandView, CommandViews, Mappable } from './command-map.js';

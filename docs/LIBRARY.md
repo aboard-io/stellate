@@ -79,6 +79,87 @@ Use Tab, arrow keys and Enter, or tap the names. Map has a List button.
 
 ## Recipes
 
+### Show a command graph
+
+Call `createCommandAtlas(element, engine)` with a command graph engine or an
+existing command map. Each public command gets a place in its owner's group.
+Zoom to see its help and edit its arguments. Numbers, choices, switches,
+text and structured JSON come from the input schema. Only a submit runs the
+command. It checks the live arguments and reports the result or refusal.
+An engine or prebuilt map can supply its own Undo and Redo. An explicit
+`history` takes precedence. Call `app.destroy()` when the interface goes away.
+
+With an engine, pass `placements` as a list or a function returning a list
+to select, order, group, rename or pre-bind controls. A placement such as
+`{ key: 'twice', command: 'beat:repeat', group: 'Rhythm', bind: { value: 2 } }`
+offers one action with no field to edit. The key is its address. With a
+prebuilt map, define placements when creating the map. For a custom drawing
+or editor, pass your plug-in in `use` and return its kind from `kind(item)`
+for just those placements. The plug-in gets the map item as `thing.data`.
+Call `app.commandMap.run(key, values)` for the same checks as the built-in editor.
+
+For a rehearsal without a page, import `fromCommands` and `laid` from
+`zoom-atlas/core`. Use `const data = fromCommands(engine)`, inspect
+`data.commandMap.read()` and check the layout with `laid(data, { aspect })`.
+Exercise the chosen keys through `data.commandMap.run` and verify the new
+state. Close the layout and call `data.close()` to stop following the engine.
+
+### Give a map more than one view
+
+A view is a named way of working on the current app state. Declare the
+views alongside the app's command bindings. Give each one a stable key, a
+translated label and optionally a selection of placement keys or a predicate.
+Selections may overlap. Zoom Atlas gives each view a place, creates its editor
+when entered, and handles focus, navigation, suspension and cleanup. A view
+never owns a copy of the song. The command graph owns the rules and history.
+
+For the beat example in the README, replace the call to `createCommandAtlas`
+with the following. The first view generates the whole editor. The second
+one draws the current pattern and edits it via the very same command.
+
+```js
+const views = [
+  { key: 'controls', label: 'Rhythm', select: ['beat:repeat'] },
+  {
+    key: 'dots', label: 'Pattern', select: ['beat:repeat'],
+    observe: () => ({ count: engine.slices.beat.n }),
+    mount(box, commands, host, { thing }) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      box.append(button)
+      function update(t) {
+        const n = t.data.state.count
+        button.textContent = '● '.repeat(n)
+        button.setAttribute('aria-label', n + ' beats. Add a beat')
+        button.disabled = n >= 16
+        button.onclick = () => commands.run('beat:repeat', { value: n + 1 })
+      }
+      update(thing)
+      return { update, close() { button.remove() } }
+    }
+  }
+]
+const app = createCommandAtlas('#studio', engine, { views, open: ['dots'] })
+```
+
+In the map shell, approach a view to snap into its editor. A pinch outward
+or Ctrl/Cmd-wheel reveals the map at the previous camera. A short pull
+springs back. Set `near: false` for explicit opening only. An editor with its
+own scale, such as notation, sets `zoom: 'both'`, handles its own zoom and
+returns `'start'` from `atEdge('zoom')` at its minimum. Atlas can then take
+the rest of the gesture. Use `keep()` and `was.kept` for local scroll or scale,
+`rest()` and `wake()` for drawing, and `close()` for cleanup. Keep the selected
+measure in the app if the note grid and notation should follow one another.
+
+Use `draw` for a custom preview and `mount` for an editor. Each is optional.
+The preview and `update` see `thing.data.items` and the optional, JSON-valued
+`thing.data.state` from `observe`. Read only the relevant state there. Use
+`fromCommands(engine, { views })` to rehearse without mounting anything.
+Both it and the live app expose `commandView(key)` for reading and running
+that subset. A stale control loses access when its selection changes.
+These views are places in the map. The separate `Plugin.views` API adds
+regions to the shell itself, such as the bar and list.
+
 ### Show an invoice without writing a window
 
 Pass this plug-in in `use`. Give an item `kind: 'invoice'` and
