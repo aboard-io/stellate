@@ -11,6 +11,24 @@ const musicLabels = window.S88MusicLabels;
 const M = window.S88, A = window.S88App, P = window.S88Plain, L = window.S88Limits, { h, icon } = P, clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
 const noteText = (/** @type {number} */ n) => musicLabels ? musicLabels.noteName(n) : M.noteName(n);
 const fld = (/** @type {Node} */ b, /** @type {string | null | undefined} */ label) => h('div', { class: 'fld' }, b, label && h('b', null, label));
+/** Shared by the instrument header and its menu. */
+const face = (g, t) => {
+  const tr = S().tracks[t], plugin = tr.extPlugins?.find(p => p.isInstrument);
+  if (plugin) return { label: msg('plugins-open-window'), go: () => window.S88Plugins.openEditor(g, t, plugin) };
+  const host = window.S88Hosts?.at(S(), t);
+  if (host?.id === 'stand') return { room: true, label: msg('stand-open'), go: () => g.enter('room') };
+  if (!host && !g.Z.shapeOf?.(tr)) return null;
+  return { room: true, label: host ? msg('voice-open-face', { kind: host.kind }) : msg('voice-open-the-instrument'), go: () => {
+    A.U.track = g.U.t = t;
+    if (window.S88Hosts?.face(S(), t)) g.U.rackDetail = t;
+    g.enter('room:face');
+  } };
+};
+const editSound = (g, pad) => ({ room: true, label: pad ? msg('voice-shape-drum') : msg('dev-edit-sound'), go: () => g.enter('room:neuron') });
+const expand = (g, t) => {
+  const tr = S().tracks[t];
+  return face(g, t) || (!tr.patch?.instrument && !singing(t) && editSound(g, tr.mode === 3 && tr.kit?.[g.U.pad]));
+};
 /** what can be done with an instrument, as the items of its menu: its page, its face, its preset and its tuning */
 const items = (g, t, el) => {
   const tr = S().tracks[t];
@@ -23,8 +41,8 @@ const items = (g, t, el) => {
   ];
   const own = window.S88DawRacks?.(g).items(t, el) || []; // (a rack, a drawn synth, a drum machine: its presets, and its case)
   return [{ label: msg('dev-replace-instrument') + '…', go: () => g.U.toSounds(t) },
-    (host || pic) && { room: true, label: isStand ? msg('stand-open') : host ? msg('voice-open-face', { kind: host.kind }) : msg('voice-open-the-instrument'), go: () => { if (isStand) return g.enter('room'); if (window.S88Hosts?.face(S(), t)) g.U.rackDetail = t; g.enter('room:face'); } },
-    !rack && !tr.patch?.instrument && { room: true, label: pad ? msg('voice-shape-drum') : msg('dev-edit-sound'), go: () => g.enter('room:neuron') },
+    face(g, t),
+    !rack && !tr.patch?.instrument && editSound(g, pad),
     pic && { label: msg(tr.patch.micPair ? 'parts-take-the-microphones-down' : 'parts-put-up-two-microphones'), go: () => { g.Z.mountPictures(); window.S88ModelPictures.mics(t); } },
     ...(own.length ? ['-', ...own] : []),
     '-', !rack && !own.length && { label: msg('dev-save-preset') + '…', go: () => g.ask(el, msg('voice-keep-it-as'), name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) })) },
@@ -172,7 +190,7 @@ function recordings(g, t) {
     sections: [{ w: [4, 5, 6], fits: true, body, list: controls }]
   }];
 }
-window.S88DawVoice = { ...window.S88DawVoice, items, singing, recordings };
+window.S88DawVoice = { ...window.S88DawVoice, expand, items, singing, recordings };
 
 window.S88Daw.plug('sound', g => {
   const t = g.U.t, tr = S().tracks[t]; if (!tr || singing(t)) return []; const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words), act = (id, args, merge) => { A.U.track = t; if (tr.mode === 3) A.U.pad = g.U.pad; return g.act(id, args || {}, merge); }, host = window.S88Hosts && window.S88Hosts.at(S(), t), isStand = host?.id === 'stand', rack = host && host.kind !== 'drums' && !isStand;
