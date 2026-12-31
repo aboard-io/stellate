@@ -371,6 +371,10 @@ static void pluckedTouch(kind::Ctl& c, const Gesture& g, bool oud) {
 }
 static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& wind,const Gesture& g,
                     const Patch& patch,const float* lanes) {
+    if (pipes(o) && g.slot >= 0 && !c.drum) {
+        c.supply = 1 - .5f * p.chest(p.seconds(c.now, c.sr));
+        return;
+    }
     if (o.type==OP_BUILT) c.lanes=lanes;
     if (sharedReed(o) && g.slot >= 0 && !c.drum) {
         const float touch = std::min(1.5f, patch.player * .02f);
@@ -632,6 +636,21 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
         const uint32_t which = uint32_t(&s - v.ops) + 4 * uint32_t(v.pad + 1);
         const auto& track = trk[size_t(v.t)];
         const uint32_t salt = 0x6E57u + uint32_t(note) + 128 * which;
+        if (wheel(o) || pipes(o)) {
+            const double place = scorePlace(c.beat * 4);
+            if (playing) {
+                const double time = FreeFormEngine::beatsToSeconds(cur->song, place / 4, outsideBpm());
+                c.clock = std::round(time * sr) / sr;
+                c.seed = hash32(cur->song.seed, uint32_t(v.t), touch::tick(place), salt);
+            } else c.seed = diceAt(v.t, track.starts, salt);
+            if (wheel(o)) {
+                for (int i = 0; i < 2 * numVoices; ++i) {
+                    const Voice& other = voiceAt(v.t, i);
+                    if (&v == &other || !other.on || !other.held || other.fadeStep > 0) continue;
+                    if (manual(patchOf(other))) { c.firstContact = false; break; }
+                }
+            }
+        }
         if (sharedReed(o) && track.nextPos >= 0) {
             const uint32_t place = touch::tick(scorePlace(track.nextPos));
             c.who = hash32(cur->song.seed, uint32_t(v.t), place, salt) | 1u;
@@ -720,6 +739,8 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
             c.lean=std::clamp(leaning(v.t,scorePlace(4*c.beat))-v.gesture.lean,-limit,limit);
         }
         perform(c,o,v.over ? rt.before : rt.performer,hasBellows(o)&&patchOf(v).player>0&&v.gesture.slot>=0?windOf(v.t,now):Chest{},v.gesture,patchOf(v),rt.lane);
+        if (pipes(o) && rt.organ.pallets >= 0)
+            c.supply = 1 - .5f * rt.organ.pressure(now);
         articulate(c,o,rt.lane);
         // Clear a neighbouring course to resolve a microtonal step.
         // Ordinary tuning keeps the instrument's own release.

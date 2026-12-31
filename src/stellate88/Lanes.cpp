@@ -1,5 +1,6 @@
 // The song's automation (Lanes.h).
 #include "Lanes.h"
+#include "OrganConsole.h"
 #include "Engine.h"
 #include "Json.h"
 #include "Model.h"
@@ -12,6 +13,11 @@ namespace s88 {
 bool parseMixEdit(const Json& path, const Json& val, Command& outCmd); // (Studio.cpp)
 
 namespace {
+bool onManual(const Song& s, const LanePlace& p) {
+    return p.kind == LK_SOUND && p.b < 0 && p.a >= 0 && p.a < s.nTracks &&
+           manual(s.tracks[size_t(p.a)], 0);
+}
+
 Patch* soundOf(Song& s, const LanePlace& p) {
     if (p.a < 0 || p.a >= s.nTracks) return nullptr;
     Track& t = s.tracks[size_t(p.a)];
@@ -222,7 +228,9 @@ void readLanes(Song& s, const Json& j) {
             // address once here, just as for a hand on the same control.
             const Json bound = modelPath(j, w["p"], &way.control);
             way.to = lanePlace(bound.isArray() ? bound : w["p"]);
-            if (bound.isArray()) s.labLane = true;
+            // Raw and lifted wheels follow the same 16-frame interval
+            // as their named panel, including during silent spin-up.
+            if (bound.isArray() || onManual(s, way.to)) s.labLane = true;
             float v = 0;
             if (int(x.ways.size()) >= LANE_PLACES || !laneRead(s, way.to, v)) continue;
             for (const Json& m : w["m"].items()) if (way.map.size() < 256) way.map.push_back(float(m.num(0)));
@@ -276,11 +284,14 @@ void LaneRun::adopt(Song& s, const std::vector<LanePlace>& hands, bool another) 
     std::copy_n(runs, had, was);
     many = std::min(int(s.autos.size()), LANES_MOST);
     uint64_t going = 0;
+    manuals = 0;
     for (int i = 0; i < many; ++i) {
         const SongLane& l = s.autos[size_t(i)];
         Run& r = runs[i];
         r = {};
         r.id = l.id;
+        for (const auto& w : l.ways)
+            if (onManual(s, w.to)) manuals |= uint64_t(1) << i;
         for (size_t k = 0; k < l.ways.size(); ++k) { laneRead(s, l.ways[k].to, r.rest[k]); r.now[k] = r.rest[k]; }
         if (!another && !l.ways.empty()) for (int o = 0; o < had; ++o) if (was[o].id == l.id) { r.taken = was[o].taken; if (on >> o & 1) going |= 1ull << i; }
     }
@@ -303,7 +314,8 @@ void LaneRun::hand(Song& s, const LanePlace& p, float v) {
     }
 }
 
-void LaneRun::step(Song& s, bool playing, double bar, int n, double sr, bool turned) {
+void LaneRun::step(Song& s, bool playing, double bar, int n, double sr, bool turned,
+                   double manualBar) {
     begins = false;
     if (many == 0) return;
     const bool here = playing && bar >= 0;
@@ -319,7 +331,12 @@ void LaneRun::step(Song& s, bool playing, double bar, int n, double sr, bool tur
             const SongLane& l = s.autos[size_t(i)];
             Run& r = runs[i];
             if (r.taken || l.ways.empty()) continue;
-            const float h = l.height(bar), range = l.hi - l.lo;
+            // The cabinet integrates the speed between moves. A bar
+            // reached by adding control blocks can miss an exact step
+            // by a few ulps, unlike the same bar reached by a locate.
+            const double laneBar = (manuals >> i & 1) && manualBar >= 0
+                ? manualBar + 1e-10 : bar;
+            const float h = l.height(laneBar), range = l.hi - l.lo;
             const float base = l.based ? l.base : r.rest[0] - l.ways[0].control.offset;
             const float x = l.adds ? std::clamp(base + (h - 0.5f) * range, std::min(l.lo, l.hi), std::max(l.lo, l.hi)) : l.lo + h * range;
             const bool first = !(on >> i & 1);

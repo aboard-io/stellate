@@ -385,6 +385,11 @@ void Engine::relocate(double pos) {
             const int sec = S.sectionAt(long(std::floor(pos / 16 + 1e-9)), into);
             rt.snd = sec >= 0 && sec < int(S.secSound.size()) ? S.secSound[size_t(sec)][size_t(t)] : 0;
         }
+        // The speed controller can move while no keys are down.
+        const int pg = tr.soundOk(rt.snd);
+        if (manual(tr, pg)) {
+            rt.organ.locate(cur->song, t, pg, scorePlace(pos) / 4, outsideBpm(), rt.modWheel);
+        } else if (rt.organ.target >= 0 || rt.organ.echo) rt.organ.clear();
     }
     if (sceneModeAt >= 0) sceneModeAt = nextBar;
     barNext = std::ceil(pos / 4 - 1e-9);

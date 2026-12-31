@@ -566,6 +566,7 @@ void Engine::handleMidi(const MidiEvent& e) {
             case 67: rt.soft = float(e.d2) / 127.f; break;
             case 74: rt.slide = clampf((float(e.d2) - SLIDE_REST) / 63, -1, 1); break;
             case 120: case 123: { // all sound off (now), all notes off (released)
+                if (e.d1 == 120) rt.organ.clear();
                 if (shared(t) && (playsOn[t] != t || e.d1 == 123)) letGo(t); // (its own keys: another track may hold others on the same instrument)
                 else { releaseTrack(t, e.d1 == 120); std::memset(rt.keys, 0, sizeof rt.keys); }
                 trk[size_t(playsOn[t])].struck.removeIf([&](auto a) { return a.track == t; });

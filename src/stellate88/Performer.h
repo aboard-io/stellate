@@ -184,9 +184,12 @@ struct Performer {
     float chest(float dt) const {
         unsigned keys = 0;
         for (unsigned m=held;m;m &= m-1) ++keys;
+        return chestDrop(keys, drop, dt);
+    }
+    static float chestDrop(unsigned keys, float previous, float dt) {
         const float target = .018f*float(std::min(keys,6u));
-        const float x = dt / (held ? .065f : .13f);
-        return target+(drop-target)/(1+x*(1+.5f*x));
+        const float x = dt / (keys ? .065f : .13f);
+        return target+(previous-target)/(1+x*(1+.5f*x));
     }
     void advance(uint64_t now,double sr) {
         const float dt=seconds(now,sr);

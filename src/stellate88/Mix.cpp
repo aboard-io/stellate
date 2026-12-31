@@ -1,3 +1,4 @@
+#include "OrganConsole.h"
 #include "Mix.h"
 #include "Kinds.h"
 #include "FilterLib.h"
@@ -137,7 +138,8 @@ bool stringPatch(const Patch& p) {
 void TrackTrim::process(const Song& S, float* const* L, float* const* R, const float* gain, const float* drive, const float* res, int n, MixStatus& st,
                         const int* snd) {
     const int nt = std::clamp(S.nTracks, 0, numTracks);
-    bool continuous[numTracks] = {}, reeds[numTracks] = {};
+    st.organ = false;
+    bool continuous[numTracks] = {}, settleSilent[numTracks] = {}, organ[numTracks] = {};
     float settle[numTracks] = {};
     // the tracks' roles, their compensation and whether they sound at all this block
     for (int t = 0; t < nt; ++t) {
@@ -148,8 +150,12 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
         float cdb = 0;
         const int pg = snd != nullptr ? snd[t] : 0;
         const auto& patch = tr.sound(pg);
-        reeds[t] = tr.mode != MODE_DRUMS && sharedReedPatch(patch);
-        continuous[t] = reeds[t] || (tr.mode != MODE_DRUMS && stringPatch(patch));
+        if (tr.mode != MODE_DRUMS) {
+            organ[t] = organPatch(tr, pg);
+            st.organ |= organ[t];
+            settleSilent[t] = organ[t] || sharedReedPatch(patch);
+            continuous[t] = settleSilent[t] || stringPatch(patch);
+        }
         if (tr.mode == MODE_DRUMS) {
             const auto& kit = tr.kitOf(pg);
             for (const Patch& P : kit) cdb += P.gain + (S.mix.comp ? loudnessCompDb(P.filter, P.drive, P.res, P.filter2, P.res2) : 0.f);
@@ -219,7 +225,7 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
                 for (int i = i0; i < i0 + m; ++i) {
                     // Settle a reed's trim during silent pre-roll, even when
                     // the attack falls in the same callback as the silence.
-                    if (reeds[t] && L[t][i] == 0 && R[t][i] == 0) {
+                    if (settleSilent[t] && L[t][i] == 0 && R[t][i] == 0) {
                         s.comp = s.compTarget;
                         continue;
                     }
@@ -228,6 +234,17 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
                     s.comp = next == s.comp ? s.compTarget : next;
                     L[t][i] *= s.comp;
                     R[t][i] *= s.comp;
+                    // Reserve headroom above the single-key range, after
+                    // the GM trim. Link the channels to keep the image.
+                    if (organ[t]) {
+                        const float p = std::max(std::abs(L[t][i]), std::abs(R[t][i]));
+                        if (p > .45f) {
+                            const float over = p - .45f;
+                            const float k = (.45f + over / (1 + 3 * over)) / p;
+                            L[t][i] *= k;
+                            R[t][i] *= k;
+                        }
+                    }
                 }
                 continue;
             }

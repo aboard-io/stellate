@@ -19,6 +19,7 @@
 #include "SlideHand.h"
 #include "Soundboard.h"
 #include "PianoField.h"
+#include "OrganConsole.h"
 #include "Path.h"
 #include "Kinds.h"
 #include "OneBreath.h"
@@ -372,6 +373,7 @@ struct Engine::TrackRt : LiveRt {
     kind::Laid laid[8];             // the pairs of drums in use (HandKind.cpp; Engine::drumsOf)
     Part<Soundboard> board; // (a patch with a BOARD or SYMPATHY)
     strings::Body stringBody;
+    OrganConsole organ;
     Part<PianoField> piano; // (a PIANO patch's other strings, its pedal's sound and its near field: docs/PIANO.md 9.9)
     int cur = 0, songCur = -1, queued = -1;
     int snd = 0;     // the sound a note without one plays (live, MIDI): the last a scheduled note or a scene set

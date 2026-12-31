@@ -1,4 +1,5 @@
 #include "FreeForm.h"
+#include "OrganConsole.h"
 #include "Model.h"
 #include "Maths.h"
 #include <algorithm>
@@ -120,6 +121,10 @@ int fadeCurveFrom(const Json& j) {
 
 void freeClipsFromJson(Track& tr, const Json& j) {
     tr.freeClips.clear();
+    tr.rotorMoves.clear();
+    bool rotary = false;
+    for (int pg = 0; pg <= int(tr.sounds.size()); ++pg)
+        if (manual(tr, pg)) { rotary = true; break; }
     if (!j.isArray()) return;
     for (const auto& cj : j.items()) {
         if (!cj.isObject() || tr.freeClips.size() >= 512) continue;
@@ -171,8 +176,21 @@ void freeClipsFromJson(Track& tr, const Json& j) {
                 c.cc.push_back(e);
             }
         }
+        if (rotary && !c.mute && tr.free && tr.freeKind == FREE_MIDI) {
+            const MidiTiming timing(c);
+            for (int rep = 0; rep < timing.repeats; ++rep) {
+                for (const auto& k : c.cc) {
+                    if (k.cc != 1) continue;
+                    const double dst = timing.destination(rep * timing.period + k.t);
+                    if (dst >= 0 && dst < c.dur)
+                        tr.rotorMoves.emplace_back(c.start + dst, float(k.val) / 127);
+                }
+            }
+        }
         tr.freeClips.push_back(std::move(c));
     }
+    std::stable_sort(tr.rotorMoves.begin(), tr.rotorMoves.end(),
+        [](auto a, auto b) { return a.first < b.first; });
 }
 
 void markersFromJson(Song& s, const Json& j) {

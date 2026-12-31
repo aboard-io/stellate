@@ -306,6 +306,7 @@ void Engine::resetLoops() {
 void Engine::prepare(double rate, int block) {
     sr = rate;
     maxBlock = std::max(16, block);
+    for (auto& rt : trk) rt.organ.prepare(sr, maxBlock);
     bridgeBuf.assign(size_t(numTracks * maxBlock), 0.f);
     woodBuf.assign(size_t(numTracks * numOps * maxBlock), 0.f);
     for (int m = 0; m < kind::BOWED_ALL; ++m) wood::make(*woods[size_t(m)], m, sr);
@@ -595,6 +596,15 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     // (an edit is the same song still, and a note played while it is made goes on. Another song is another take)
     const bool opening = held && cur->performance != p->performance;
     const bool another = opening || (held && (cur->song.name != p->song.name || cur->song.seed != p->song.seed));
+    // A bare song replacement has no matching key-ups for the old
+    // manual. Remember its tracks before retiring the old snapshot.
+    unsigned manuals = 0;
+    if (another && !opening) for (int t = 0; t < cur->song.nTracks; ++t) {
+        const Track& tr = cur->song.tracks[size_t(t)];
+        const auto& rt = trk[size_t(t)];
+        if (rt.organ.target >= 0 || rt.organ.echo || organPatch(tr, tr.soundOk(rt.snd)))
+            manuals |= 1u << t;
+    }
     uint64_t sang[numTracks] = {}; // (what each of a singer's tracks had to sing)
     if (held) for (int t = 0; t < numTracks; ++t) sang[t] = cur->song.tracks[size_t(t)].herNotes;
     // (a sound's settings under a hand: where they are now, in the song going out)
@@ -604,6 +614,21 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     // retired only now: the message thread may delete it at once, so nothing above may read it after this
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
+    if (manuals) for (int t = 0; t < numTracks; ++t) {
+        if (!(manuals & (1u << t))) continue;
+        auto& rt = trk[size_t(t)];
+        releaseTrack(t, true);
+        rt.organ.clear();
+        rt.struck.none();
+        std::memset(rt.keys, 0, sizeof rt.keys);
+        std::fill_n(rt.sustained, 128, 0u);
+        std::fill_n(rt.sostCaught, 128, false);
+        rt.sustain = rt.sostenuto = false;
+        rt.pedal = rt.modWheel = 0;
+        rt.nheld = rt.keysDown = 0;
+        rt.latched = false;
+        clearLayersLive(t);
+    }
     takeParts(); // (Parts.cpp)
     // The first snapshot has no previous performance to compare with.
     if (!held || opening || (!playing && another)) seedStreams(cur->song.seed);
@@ -1544,6 +1569,7 @@ void Engine::allOff() {
         rt.lastVoice = -1;
         std::memset(rt.keys, 0, sizeof rt.keys), rt.struck.none();
         if (rt.board) rt.board->silence();
+        rt.organ.clear();
         if (rt.piano) rt.piano->reset();
         for (auto& h : rt.bowHand) h = {};
         for (auto& body : rt.wood) if (body.ringing()) body.rest();
@@ -1795,6 +1821,21 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
     // a POLY track's voices share a patch: four at a time in SIMD lanes when its operators allow
     // (VoiceSimd.cpp), in the voices' order, so the sum comes out as the reference's
     const Track& tr = cur->song.tracks[size_t(t)];
+    auto& strip = trk[size_t(t)];
+    const auto& layers = tr.layersOf(tr.soundOk(strip.snd));
+    const bool lifted = std::any_of(layers.begin(), layers.end(), [](const OpLayer& l) {
+        return pipes(l.patch.ops[size_t(l.op)]);
+    });
+    if (lifted) {
+        int keys = 0;
+        for (int i = 0; i < 2 * numVoices; ++i) {
+            const auto& v = voiceAt(t, i);
+            if (!v.on || !v.held) continue;
+            const auto& ops = patchOf(v).ops;
+            if (std::any_of(ops.begin(), ops.end(), pipes)) ++keys;
+        }
+        strip.organ.load(keys, sampleClock + uint64_t(i0));
+    } else strip.organ.pallets = -1;
     const bool para = paraOn(tr); // PARAPHONIC (section 65): the voices one at a time, then the shared filter and VCA
     if (para) {
         auto& pa = trk[size_t(t)].para;
@@ -1897,6 +1938,30 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         plate.start=begin;
         renderSpan(begin,end);
         plate.finish(end-begin);
+    }
+    auto& organ = strip.organ;
+    const auto& patch = tr.sound(tr.soundOk(strip.snd));
+    if (const auto* o = manual(tr, tr.soundOk(strip.snd)))
+        organ.settings(patch, *o, std::max(strip.modWheel, modWheelUi), strip.lane[LD_TABLEZ]);
+    if (organ.target >= 0 || organ.echo || organ.tail || organ.fed) {
+        float* l = trackBuf.data() + t * 2 * maxBlock;
+        int begin = i0;
+        if (playing && mode == 1 && organ.target >= 0 && !tr.free) {
+            const auto& loop = cur->song.loop;
+            const double length = 16. * (loop[1] - loop[0]);
+            const double start = 4 * beatAt(sampleClock + uint64_t(i0));
+            const double pass = std::ceil((start - 1e-8) / length);
+            const double gap = (pass * length - start) * s16();
+            if (pass > 0 && gap < i1 - i0 - .5) {
+                begin += std::max(0, int(std::round(gap)));
+                any |= organ.mix(l, l + maxBlock, i0, begin);
+                // Rewind the shaft, leaving the room and delay lines ringing.
+                const float z = organ.target;
+                organ.target = -1;
+                organ.speed(z);
+            }
+        }
+        any |= organ.mix(l, l + maxBlock, begin, i1);
     }
     any |= renderWood(t, i0, i1);
     // During a handover keep the original sound beside the placed sum.
@@ -2038,7 +2103,7 @@ void Engine::trackTail(int t, int i0, int i1, bool any) {
     const Track& track = cur->song.tracks[size_t(t)];
     const auto& sound = track.sound(track.soundOk(rt.snd));
     const bool continuous = track.mode != MODE_DRUMS &&
-        (sharedReedPatch(sound) || stringPatch(sound));
+        (sharedReedPatch(sound) || stringPatch(sound) || organPatch(track, track.soundOk(rt.snd)));
     const float R = 1 - float(2 * PI * 5 / sr);
     for (int c = 0; c < 2; ++c) {
         float* b = &trackBuf[size_t((t * 2 + c) * maxBlock)];

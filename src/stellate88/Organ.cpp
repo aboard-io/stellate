@@ -30,7 +30,8 @@ const float DRAWN[5][RANKS] = { { 0, 0, 1, 0, 0, 0 }, { .5f, .35f, .8f, .25f, 0,
 
 struct Pipes {
     struct Rank { AirJet a; Biquad eddy, eddy2; float vol, g, gT, foot, env, grow, chiff, chiffK, off, nj, nd, mixE, hp, lean; double jd; bool on; } r[RANKS];
-    float wind, windT, trem, tremD, tremK, out, dcX, dcY, dcR, o0, o1, kOff, kMouth, hpK, rel, sag, kSag, load;
+    float wind, windT, tremD, tremTo, out, dcX, dcY, dcR, o0, o1, kOff, kMouth, hpK;
+    double trem, tremK;
     int w, K, sub, first;
     bool held;
     double sr;
@@ -45,15 +46,16 @@ void control(Mem m, const Ctl& c, bool first) {
     if (first) {
         S.K = c.sr > 60000 ? 2 : 1;
         if (c.note < 36) S.K *= 2; // (under the keyboard: the longer pipes at half the rate)
-        S.sr = c.sr / S.K; S.sub = 0; S.rel = 1;
+        S.sr = c.sr / S.K; S.sub = 0;
     }
     const double sr = S.sr;
     const auto rate = [sr](double secs) { return float(1 - s88m::exp(-1 / (secs * sr))); };
     const auto fit = [&](const fitted::Line (&t)[2], int row, double key) { return fitted::at(t[row], (key - 36) / 72); };
     S.held = c.held;
     const float stops = clip(c.pos, 0, 1) * 4; const int s0 = std::min(3, int(stops)); const float sf = stops - float(s0);
-    S.windT = (.86f + .28f * clip(c.posY, 0, 1)) * (.985f + .015f * clip(c.vel, 0, 1));
-    S.tremD = .10f * clip(c.posZ, 0, 1); S.tremK = float(5.2 / sr);
+    S.windT = c.supply * (.86f + .28f * clip(c.posY, 0, 1)) * (.985f + .015f * clip(c.vel, 0, 1));
+    S.tremTo = .10f * clip(c.posZ, 0, 1);
+    S.tremK = 5.2 / sr;
     const float chip = clip(o.cons / 50, 0, 2), air = clip(o.breath / 30, 0, 3);
     for (int i = 0; i < RANKS; ++i) {
         const RankDef& D = RANK[i];
@@ -65,7 +67,8 @@ void control(Mem m, const Ctl& c, bool first) {
         const bool can = hz < sr * .24 && hz > 14;
         const double only = FITP("only", -1.); // (the fitter hears one rank, or, from 10, the open ones)
         R.gT = only >= 0 ? (int(only) == i && can ? 1.f : only > 9 && D.row && can ? DRAWN[s0][i] + (DRAWN[s0 + 1][i] - DRAWN[s0][i]) * sf : 0.f) : can ? DRAWN[s0][i] + (DRAWN[s0 + 1][i] - DRAWN[s0][i]) * sf : 0;
-        if (first) { R.on = R.gT > .01f; R.g = R.gT; }
+        const bool opening = !R.on && R.gT > .01f;
+        if (first) { R.on = opening; R.g = R.gT; }
         if (!R.on && R.gT > .01f && !first) { R.on = true; R.g = 0; }
         if (!R.on) continue;
         const int row = D.row;
@@ -86,35 +89,39 @@ void control(Mem m, const Ctl& c, bool first) {
         R.mixE = float(FITP(row ? "mixe1" : "mixe0", fit(fitted::ORGAN_MIXE, row, key)));
         R.eddy.bandpass(std::min(2.5 * hz, 7000.), .5, 1, sr);
         R.eddy2.lowpass(std::min(4 * hz, 8000.), .6, sr);
-        if (first) {
+        if (opening) {
             R.grow = rate(std::min(.09, 5 / hz)); // (the pallet opens at once, the foot of a long pipe fills slowly)
-            R.chiff = chip * float(FITP(row ? "chiff1" : "chiff0", fit(fitted::ORGAN_CHIFF, row, key)));
+            R.chiff = 1.9f * chip * float(FITP(row ? "chiff1" : "chiff0", fit(fitted::ORGAN_CHIFF, row, key)));
             R.chiffK = float(s88m::exp(-1 / (std::min(.05, 9 / hz) * sr)));
         }
     }
-    S.kOff = rate(.012); S.kMouth = rate(.004); S.kSag = rate(.05); S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
+    S.kOff = rate(.012); S.kMouth = rate(.004); S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
     S.dcR = float(s88m::exp(-2 * PI * 10 / sr));
     S.out = 1.5f;
-    if (first) { for (int i = 0; i < 2; ++i) S.radi[i].set(radiation::ORGAN_RAD[i], sr); S.wind = S.windT; S.trem = S.rng.uni(); }
+    if (first) {
+        for (int i = 0; i < 2; ++i) S.radi[i].set(radiation::ORGAN_RAD[i], sr);
+        S.wind = S.windT;
+        S.tremD = S.tremTo;
+        S.trem = 5.2 * c.clock - std::floor(5.2 * c.clock);
+    }
 }
 void start(Mem m, const Ctl& c) { state<Pipes>(m).rng.s = c.seed | 1; control(m, c, true); }
 void block(Mem m, const Ctl& c) { control(m, c, false); }
 
 float core(Pipes& S, float* b) {
     S.trem += S.tremK; if (S.trem >= 1) S.trem -= 1;
-    const float shake = S.tremD > 0 ? 1 + S.tremD * s88m::sin(2 * float(PI) * S.trem) : 1;
+    S.tremD += (S.tremTo - S.tremD) * .002f;
+    const float shake = 1 + S.tremD * s88m::sin(2 * float(PI) * float(S.trem));
     S.wind += (S.windT - S.wind) * .002f;
-    S.sag += (S.load - S.sag) * S.kSag; // (the wind a chord of pipes takes as they fill)
-    const float wind = S.wind * shake * (1 - .02f * S.sag);
+    const float wind = S.wind * shake;
     const float n = S.rng.bi();
-    float row[2] = { 0, 0 }; S.load = 0;
+    float row[2] = { 0, 0 };
     for (int i = 0; i < RANKS; ++i) {
         auto& R = S.r[i];
         if (!R.on) continue;
         R.g += (R.gT - R.g) * .001f;
         R.foot += ((S.held ? 1.f : 0.f) - R.foot) * (S.held ? R.grow : S.kOff); // (the wind in the foot, then at the mouth)
         R.env += (R.foot - R.env) * (S.held ? S.kMouth : S.kMouth * .6f);
-        S.load += R.g * (1 - R.env);
         const float u = R.env * wind;
         const float eddy = R.eddy2.run(R.eddy.run(n)), burst = R.chiff * R.env;
         R.chiff *= R.chiffK;

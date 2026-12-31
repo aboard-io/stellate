@@ -612,6 +612,8 @@ std::shared_ptr<const std::vector<std::shared_ptr<const std::string>>> turnedNet
 
 std::string builtDescription(const Json& inst);
 
+bool stockOrgan(const Json& net);
+
 Op opFrom(const Json& j, const std::string& patchName = {}) {
     Op o;
     if (!j.isObject()) return o;
@@ -735,6 +737,14 @@ Op opFrom(const Json& j, const std::string& patchName = {}) {
             for (size_t i = 0; i < o.fmWave.size(); ++i) o.fmWave[i] = uint8_t(std::clamp(j["fmWave"][i].num(0), 0.0, 8.0));
     }
     if (o.type == OP_BUILT && j["inst"].isObject()) o.inst = builtDescription(j["inst"]); // (BUILT: the user's own instrument, carried in the song)
+    // Both the named preset and its unwrapped operator have the same
+    // rack. Lower just the unchanged factory graph to console contacts.
+    if (o.type == OP_NET && !j.has("turn") && stockOrgan(j["net"])) {
+        o.type = OP_PHYS;
+        o.wave = kind::PHYS_TONEWHEEL;
+        o.construction = Op::Construction::Rock;
+        o.cons = 0;
+    }
     if (o.type == OP_NET && j["net"].isObject()) o.net = std::make_shared<const std::string>(j["net"].dump());
     else if (o.type == OP_NET && !j["net"].str("").empty()) o.net = std::make_shared<const std::string>(j["net"].str("")); // (NET: its patch or its cube)
     if (o.type == OP_NET && o.net && j["turn"].isObject()) { o.netTurn = turnedNets(*o.net, j["turn"]["moves"]); o.netTurnAt = std::clamp(float(j["turn"]["at"].num(0)), 0.f, 1.f); }
@@ -1533,6 +1543,16 @@ bool sameDescription(const Json& a, const Json& b) {
         return true;
     }
     return a.dump() == b.dump();
+}
+
+bool stockOrgan(const Json& net) {
+    if (net["slots"][0]["unit"].str() != "PHYS:TONEWHEEL") return false;
+    static const Json factory = [] {
+        for (const auto& m : modelVoices) if (std::string_view(m.id) == "rock-organ")
+            return Json::parse(m.voice)["net"];
+        return Json{};
+    }();
+    return sameDescription(net, factory);
 }
 
 std::string builtDescription(const Json& inst) {

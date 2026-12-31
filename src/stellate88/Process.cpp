@@ -1863,8 +1863,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     if (own.type == INS_LOOPLAB && q >= 48)
                         is.p[q] = 2 * tmove(t, dest, (is.p[q]+100)*.5f) - 100;
                     else if (own.type == INS_LOOPLAB && q < 48 && q%12 == 5) {
-                        const float level = is.p[q]/1.5f, moved = tmove(t,dest,level);
-                        if (moved != level) is.p[q] = moved*1.5f;
+                        const float sendLevel = is.p[q] / 1.5f;
+                        const float moved = tmove(t, dest, sendLevel);
+                        if (moved != sendLevel) is.p[q] = moved*1.5f;
                     } else is.p[q] = tmove(t, dest, is.p[q]);
                 }
                 is.mix = tmove(t, insertDest(k, DI_MIX), is.mix);
@@ -2649,6 +2650,10 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         return sr * 60.0 / std::max(BPM_MIN, outside > 0 ? outside : own);
     };
     const int regular = most;
+    // A short callback may have ended inside a scanner control interval.
+    // Split at its end before reading the next speed from the dial.
+    if (playing && lanes.manuals)
+        most = std::min(most, 16 - int((sampleClock - cardOrigin) & 15));
     if (cur && ar.state == 1 && !playing && ar.countLeft > 0) {
         const double left = std::round(ar.countLeft * countBeat()) - ar.countPos;
         if (left > 0 && left < most) most = int(left);
@@ -2857,7 +2862,16 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     outClock(p0, p1, sps, n); // ---- MIDI out (section 60): the clock; the tracks' controllers where they moved
     for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].midiPort > 0) outControls(t);
     spanP0 = p0; spanSps = sps;
-    lanes.step(cur->song, playing, playing ? laneBar(p1) : -1, n, sr, turned);
+    double manualBar = -1;
+    if (playing && lanes.manuals) {
+        const int frames = 16 - int((sampleClock - cardOrigin) & 15);
+        // All pieces of one interval read the same endpoint, the one
+        // integrated by OrganConsole::locate, including through a ramp.
+        double at = p0 * sps;
+        if (std::abs(at - std::round(at)) < 1e-5) at = std::round(at);
+        manualBar = laneBar(warpOn ? warp.pos(warpX + frames) : (at + frames) / sps);
+    }
+    lanes.step(cur->song, playing, playing ? laneBar(p1) : -1, n, sr, turned, manualBar);
     if (lanes.begins) lanesBegin();
     runRamps(n);
     runMotions(n);
