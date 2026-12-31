@@ -375,6 +375,7 @@ interface S88Model {
   migrateInserts<T extends { insert?: any; inserts?: any[] } | null | undefined>(t: T): T;
 
   // mangles (section 4)
+  mangleLabel(label: string): string;
   MANGLES: MangleDef[]; DEVELOP_WORDS: string[];
   mangle(type: string, o?: { p?: Record<string, any> } | null, drums?: boolean): { type: string; on: number; p: Record<string, any> } | null;
   SMOOTH: string[]; STUTTER_LENS: string[];

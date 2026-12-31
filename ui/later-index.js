@@ -101,7 +101,7 @@ late: [
 ["room-sampler.js","1r2qd54dz8a"],
 ["room-score.js","1jccmh74x0"],
 ["room-scores.js","oa6p8flhqh"],
-["room-script.js","j6qbfz4tk0"],
+["room-script.js","26bzs7h37xm"],
 ["room-theory.js","102853uydwr"],
 ["room-tuning.js","1yk5vhuel9w"],
 ["room-video.js","fsi8f9wo0x"],

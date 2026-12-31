@@ -307,3 +307,52 @@ console.log('l10n: English patterns, web view, language changes, Intl and source
   assert.equal(wholeIn(['E7', 'C#m7', 'A7'], room(10)), 'E7   C#m7');
   assert.equal(wholeIn(['C#m7'], room(3)), '');
 }
+
+for (const file of ['kit/controls.js', 'kit/spl-builder.js', 'kits/spl-kit/builder.mjs', 'model.js']) {
+  assert.deepEqual(scan(file, "const x = {label:'New label'}; el('p', null, 'New text')").found.map(x => x.text), ['New label', 'New text']);
+}
+assert.equal(scan('kit/controls.js', "if (!M) throw Error('Missing filter plot')").found.length, 0);
+assert.equal(scan('kit/controls.js', "say('Missing filter plot')").found.length, 1);
+assert.equal(scan('kit/spl-builder.js', "t('spl-builder-issues', { n: 1 })").uses[0]?.id, 'spl-builder-issues');
+assert.equal(scan('kits/spl-kit/builder.mjs', "throw new Error('Unknown name')").found.length, 1);
+assert.deepEqual(scan('model.js', `
+  const mangleLabels = { STEPS: 'tx-param-steps' };
+  msg(mangleLabels[key]);
+  M.MANGLES = [{params: [{label: 'STEPS'}, {label: 'NEW'}]}];
+  const control = {label: 'STEPS'};
+`).found.map(x => x.text), ['STEPS', 'NEW']);
+assert.deepEqual(scan('kits/spl-kit/builder.mjs', `
+  const node = { kind: 'text', value: 'Try it' };
+  const issues = [{ message: 'Invalid kit' }];
+  const meta = { title: 'My new app' };
+`).found.map(x => x.text), ['Try it', 'Invalid kit', 'My new app']);
+assert.equal(L.t('spl-builder-counts', { voices: 1, labs: 2, rules: 0, kits: 1 }), '1 voice · 2 effects · 0 rules · 1 kit');
+assert.equal(L.t('spl-builder-score-bars', { clef: 'Bass', bars: 1 }), 'Bass · 1 bar');
+assert.equal(L.t('spl-builder-issues', { n: 2 }), '2 issues');
+{
+  const ctx = vm.createContext({ window: { S88L10n: L } });
+  vm.runInContext(read('model.js'), ctx);
+  vm.runInContext(read('os/core/defs.js'), ctx);
+  const engine = vm.runInContext('JSON.stringify(window.S88.MANGLES)', ctx);
+  const labels = () => [
+    'window.S88D.OPTYPE_TIP.PHYS',
+    'window.S88.TRANSITIONS[0].tip',
+    "window.S88D.mangleDef('EUCLID').p[0][1]",
+  ].map(expr => vm.runInContext(expr, ctx));
+  const original = labels();
+  try {
+    L.setLang('en-XA', false);
+    for (const [i, label] of labels().entries()) assert.notEqual(label, original[i]);
+    assert.equal(vm.runInContext('JSON.stringify(window.S88.MANGLES)', ctx), engine);
+  } finally {
+    L.setLang('en', false);
+  }
+}
+
+const captions = scan('kit/spl-builder.js', `
+  const captions = { Warm: 'spl-caption-warm', Dark: 'spl-caption-dark' };
+  t(captions[value]);
+`).mapped;
+assert.deepEqual(scan('kits/spl-kit/builder.mjs', `
+  const node = { options: ['Warm', 'Cool', 'other'], label: 'Warm' };
+`, captions).found.map(x => x.text), ['Cool', 'other', 'Warm']);

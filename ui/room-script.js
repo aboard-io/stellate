@@ -239,9 +239,9 @@ root.S88Rooms.made.script = async (el, g, id) => {
         onPlayNote(_vid, midi, vel) { const state = g.U;
           if (state && typeof state === 'object' && 't' in state) call('heard', state.t, midi, vel, 320); },
       });
-    } catch (err) {
+    } catch {
       if (gone) return;
-      call('say', err instanceof Error ? err.message : String(err));
+      call('say', msg('browse-did-not-load', { name: msg('spl-builder-title') }));
       abMode = false;
       desk.hidden = false;
       abHost.hidden = true;

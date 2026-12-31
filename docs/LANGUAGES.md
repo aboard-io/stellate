@@ -89,6 +89,13 @@ both fail, its id remains visible. With no words at all the page still starts, a
 as words.
 Inspect `S88L10n.missing` for counts by language, id and optional attribute.
 
+## App Builder
+
+The palette and starter tables refresh when the language changes. Opening a starter copies
+its current labels into editable SPL. Existing drafts keep their text. Translate choice captions
+in the builder and keep the underlying option values and preset names stable. The generated
+brief includes SPL syntax in backticks. Keep that syntax intact.
+
 ## Layout review
 
 Run `node tools/l10n.mjs pseudo` to write two FTL previews in `build/l10n/`. Open the page with
@@ -121,9 +128,9 @@ lessons, canvas strings and text inside data files can escape the scan. A zero m
 
 In the page's own files (`daw*`, `surface*`, `room*`, the finder and the start page) every text is read,
 wherever it stands. What there is not to be translated, such as names, keys and pieces of style, is in
-`tools/l10n-data.txt`. What is still to move is in `tools/l10n-known.txt`.
+`tools/l10n-data.txt`. `tools/l10n-known.txt` documents the developer pages, internal errors, and engine data the scanner recognizes.
 
-Delete the corresponding occurrence from `tools/l10n-known.txt` as you move a string. The checker
+The raw text allowance in `tools/l10n-known.txt` is zero. The checker
 compares occurrences per file, ignoring line numbers. It rejects new text, stale exceptions,
 missing or unused English entries, argument mismatches and stale generated files. Where a committed
 list exists it also rejects additions to that list. In a translation it checks the ids, arguments and
@@ -131,7 +138,7 @@ attributes against English, and that every plural of the language is there. Keep
 
 Excluded from this pass are `ui/video*`, `ui/vse88*`, `ui/atlas*`, `ui/lib/atlas/`, `ui/spl/`,
 `tests/spl*` and the older pixel interface in `ui/os/` and `ui/kit/`. The scan skips all of
-`ui/os/` and reads only plain, controls, cube, fx-measure and model-pictures in `ui/kit/`. A message
+`ui/os/` and reads plain, controls, cube, fx-measure, model-pictures, and spl-builder in `ui/kit/`. It also reads the standalone App Builder page and `kits/spl-kit/builder.mjs`. A message
 that one of the skipped files names counts as used.
 Vendor code, the generated engine and the localization runtime are skipped. The Studio's
 `ui/daw-video.js` and the video editor `ui/room-video.js` are in the pass. What their lists show from

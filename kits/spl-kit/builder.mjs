@@ -29,6 +29,18 @@ import { assertNonEmptyString, isRecord, readFields, readOptionalFields } from '
  * @typedef {import('./builder.d.ts').BuildLlmPromptOptions} BuildLlmPromptOptions
  */
 
+// The Script room and standalone app already have Fluent. A bare SDK host
+// loads the same runtime from the checkout before reading the starter tables.
+if (!Reflect.get(globalThis, 'S88L10n')) {
+  const base = new URL('../../ui/lib/l10n/', import.meta.url);
+  for (const file of ['fluent', 'catalog', 'catalog-en', 'index']) {
+    await import(new URL(file + '.js', base).href);
+  }
+}
+/** @type {{t: (id: string, args?: Record<string, string | number>) => string, table: <T extends object>(make: () => T) => T}} */
+const words = Reflect.get(globalThis, 'S88L10n');
+const msg = words.t;
+
 const MANIFEST_URL = new URL('../manifest.json', import.meta.url);
 
 /** @type {readonly EffectLabId[]} */
@@ -46,347 +58,347 @@ export const EFFECT_LAB_IDS = Object.freeze([
 ]);
 
 /** @type {readonly SdkComponentDescriptor[]} */
-export const SDK_COMPONENTS = Object.freeze([
+export const SDK_COMPONENTS = words.table(/** @returns {SdkComponentDescriptor[]} */ () => [
   // Controls (ControlKit / Plain UI)
   {
     id: 'slider',
-    label: 'Slider',
+    label: msg('spl-builder-component-slider'),
     category: 'controls',
     kit: 'control-kit',
     splFn: 'ui_slider',
-    summary: 'Accessible range slider bound to an app state key.',
+    summary: msg('spl-app-doc-ui-slider'),
     icon: 'sliders',
     accent: '#2a7fff',
-    defaultNode: { kind: 'slider', key: 'amount', label: 'Amount', min: 0, max: 100, step: 1, value: 50 },
+    defaultNode: { kind: 'slider', key: 'amount', label: msg('tx-param-amount'), min: 0, max: 100, step: 1, value: 50 },
   },
   {
     id: 'choice',
-    label: 'Segmented Choice',
+    label: msg('spl-builder-component-choice'),
     category: 'controls',
     kit: 'control-kit',
     splFn: 'ui_choice',
-    summary: 'Horizontal radio choice strip for modes and presets.',
+    summary: msg('spl-app-doc-ui-choice'),
     icon: 'list',
     accent: '#2a7fff',
-    defaultNode: { kind: 'choice', key: 'mode', label: 'Mode', options: ['Warm', 'Bright', 'Dark'], value: 'Warm' },
+    defaultNode: { kind: 'choice', key: 'mode', label: msg('tx-param-mode'), options: ['Warm', 'Bright', 'Dark'], value: 'Warm' },
   },
   {
     id: 'picker',
-    label: 'Picker Menu',
+    label: msg('spl-builder-component-picker'),
     category: 'controls',
     kit: 'control-kit',
     splFn: 'ui_picker',
-    summary: 'Compact dropdown selector for voices, resonators, or scales.',
+    summary: msg('spl-app-doc-ui-picker'),
     icon: 'chevron',
     accent: '#2a7fff',
-    defaultNode: { kind: 'picker', key: 'resonator', label: 'Resonator', options: ['Native', 'Bell', 'Tube', 'Bar', 'Plate', 'Room'], value: 'Bell' },
+    defaultNode: { kind: 'picker', key: 'resonator', label: msg('tree-resonator'), options: ['Native', 'Bell', 'Tube', 'Bar', 'Plate', 'Room'], value: 'Bell' },
   },
   {
     id: 'toggle',
-    label: 'Toggle Switch',
+    label: msg('spl-builder-component-toggle'),
     category: 'controls',
     kit: 'control-kit',
     splFn: 'ui_toggle',
-    summary: 'Boolean on/off toggle for bypass, mute, or latch.',
+    summary: msg('spl-app-doc-ui-toggle'),
     icon: 'toggle',
     accent: '#2a7fff',
-    defaultNode: { kind: 'toggle', key: 'active', label: 'Active', value: true },
+    defaultNode: { kind: 'toggle', key: 'active', label: msg('io-active'), value: true },
   },
   {
     id: 'field',
-    label: 'Text Field',
+    label: msg('spl-builder-component-field'),
     category: 'controls',
     kit: 'control-kit',
     splFn: 'ui_field',
-    summary: 'Single-line input for titles, lyrics, or prompts.',
+    summary: msg('spl-app-doc-ui-field'),
     icon: 'text',
     accent: '#2a7fff',
-    defaultNode: { kind: 'field', key: 'lyrics', label: 'Lyrics', value: 'la', placeholder: 'Type words…' },
+    defaultNode: { kind: 'field', key: 'lyrics', label: msg('voice-lyrics'), value: msg('spl-default-syllable'), placeholder: msg('spl-default-type-words') },
   },
   {
     id: 'steps',
-    label: 'Step Strip',
+    label: msg('spl-builder-component-steps'),
     category: 'controls',
     kit: 'control-kit',
     splFn: 'ui_steps',
-    summary: '16-step clickable pattern bar for rhythms and melodies.',
+    summary: msg('spl-app-doc-ui-steps'),
     icon: 'grid',
     accent: '#2a7fff',
-    defaultNode: { kind: 'steps', key: 'steps', label: 'Pattern', count: 16, value: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0] },
+    defaultNode: { kind: 'steps', key: 'steps', label: msg('tx-param-pattern'), count: 16, value: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0] },
   },
   {
     id: 'keyboard',
-    label: 'Piano Keys',
+    label: msg('spl-builder-component-keyboard'),
     category: 'controls',
     kit: 'control-kit',
     splFn: 'ui_keyboard',
-    summary: 'Playable touch/pointer keyboard sending MIDI notes.',
+    summary: msg('spl-app-doc-ui-keyboard'),
     icon: 'keys',
     accent: '#2a7fff',
-    defaultNode: { kind: 'keyboard', key: 'notes', label: 'Keys', low: 48, octaves: 2 },
+    defaultNode: { kind: 'keyboard', key: 'notes', label: msg('spl-builder-keys'), low: 48, octaves: 2 },
   },
   {
     id: 'xy',
-    label: 'XY Pad',
+    label: msg('spl-builder-component-xy'),
     category: 'controls',
     kit: 'control-kit',
     splFn: 'ui_xy',
-    summary: 'Two-axis tactile surface controlling two state keys at once.',
+    summary: msg('spl-app-doc-ui-xy'),
     icon: 'target',
     accent: '#2a7fff',
-    defaultNode: { kind: 'xy', x: 'cutoff', y: 'res', label: 'Filter XY' },
+    defaultNode: { kind: 'xy', x: 'cutoff', y: 'res', label: msg('spl-default-filter-xy') },
   },
   {
     id: 'button',
-    label: 'Action Button',
+    label: msg('spl-builder-component-button'),
     category: 'controls',
     kit: 'command-kit',
     splFn: 'ui_button',
-    summary: 'Button that fires an action (play, stop, note, export, command).',
+    summary: msg('spl-app-doc-ui-button'),
     icon: 'play',
     accent: '#2a7fff',
-    defaultNode: { kind: 'button', label: 'Play Phrase', action: { do: 'play', bpm: 112 } },
+    defaultNode: { kind: 'button', label: msg('spl-default-play-phrase'), action: { do: 'play', bpm: 112 } },
   },
   {
     id: 'text',
-    label: 'Caption Text',
+    label: msg('spl-builder-component-text'),
     category: 'controls',
     kit: 'control-kit',
     splFn: 'ui_text',
-    summary: 'Inline heading or instruction note inside your form.',
+    summary: msg('spl-app-doc-ui-text'),
     icon: 'note',
     accent: '#2a7fff',
-    defaultNode: { kind: 'text', value: 'Drag controls from the left palette or edit SPL directly.' },
+    defaultNode: { kind: 'text', value: msg('spl-builder-drop-hint') },
   },
   // Instruments (InstrumentKit / ModelKit / Rack / Synth)
   {
     id: 'view_factory',
-    label: 'Instrument Factory',
+    label: msg('spl-builder-component-view-factory'),
     category: 'instruments',
     kit: 'instrument-kit',
     splFn: 'view_factory',
-    summary: '12-family dual-voice instrument blender with shared resonator.',
+    summary: msg('spl-app-doc-view-factory'),
     icon: 'spark',
     accent: '#ff633c',
-    defaultNode: { kind: 'view_factory', title: 'Instrument Factory', voiceId: 'lead' },
+    defaultNode: { kind: 'view_factory', title: msg('spl-builder-instrument-factory'), voiceId: 'lead' },
   },
   {
     id: 'view_model',
-    label: 'Physical Model',
+    label: msg('spl-builder-component-view-model'),
     category: 'instruments',
     kit: 'model-kit',
     splFn: 'view_model',
-    summary: 'Exciter, resonator body, and radiator physical workbench.',
+    summary: msg('spl-app-doc-view-model'),
     icon: 'wave',
     accent: '#ff633c',
-    defaultNode: { kind: 'view_model', title: 'Physical Voice', voiceId: 'body' },
+    defaultNode: { kind: 'view_model', title: msg('spl-default-physical-voice'), voiceId: 'body' },
   },
   {
     id: 'view_rack',
-    label: 'Modular Rack',
+    label: msg('spl-builder-component-view-rack'),
     category: 'instruments',
     kit: 'studio-kit',
     splFn: 'view_rack',
-    summary: 'Patchable Eurorack modules and cable routing view.',
+    summary: msg('spl-app-doc-view-rack'),
     icon: 'cable',
     accent: '#ff633c',
-    defaultNode: { kind: 'view_rack', title: 'Modular Rack', voiceId: 'rack' },
+    defaultNode: { kind: 'view_rack', title: msg('spl-builder-modular-rack'), voiceId: 'rack' },
   },
   {
     id: 'view_sampler',
-    label: 'Live Sampler',
+    label: msg('spl-builder-component-view-sampler'),
     category: 'instruments',
     kit: 'sampling-kit',
     splFn: 'view_sampler',
-    summary: 'Capture bounded takes, trim start/end, and pitch across keys.',
+    summary: msg('spl-app-doc-view-sampler'),
     icon: 'mic',
     accent: '#ff633c',
-    defaultNode: { kind: 'view_sampler', title: 'Sampler', maxSeconds: 4 },
+    defaultNode: { kind: 'view_sampler', title: msg('spl-builder-sampler'), maxSeconds: 4 },
   },
   // Effects (EffectKit 10 Labs)
   {
     id: 'view_lab',
-    label: 'Effect Lab Display',
+    label: msg('spl-builder-component-view-lab'),
     category: 'effects',
     kit: 'effect-kit',
     splFn: 'view_lab',
-    summary: 'Scientific display face for any of the 10 EffectKit Labs.',
+    summary: msg('spl-app-doc-view-lab'),
     icon: 'dial',
     accent: '#00a37a',
-    defaultNode: { kind: 'view_lab', title: 'Reverb Lab', lab: 'VERBLAB' },
+    defaultNode: { kind: 'view_lab', title: msg('spl-default-reverb-lab'), lab: 'VERBLAB' },
   },
   // Visuals & Music Views (NotationKit / PhysicsKit / MusicKit / AnalysisKit / RoomKit / PublishKit)
   {
     id: 'view_score',
-    label: 'SMuFL Score',
+    label: msg('spl-builder-component-view-score'),
     category: 'visuals',
     kit: 'notation-kit',
     splFn: 'view_score',
-    summary: 'Engraved musical notation view with live playhead tracking.',
+    summary: msg('spl-app-doc-view-score'),
     icon: 'score',
     accent: '#7c5cff',
-    defaultNode: { kind: 'view_score', title: 'Score', clef: 'treble', bars: 4 },
+    defaultNode: { kind: 'view_score', title: msg('spl-builder-smufl-score'), clef: 'treble', bars: 4 },
   },
   {
     id: 'view_physics',
-    label: 'Physics Stage',
+    label: msg('spl-builder-component-view-physics'),
     category: 'visuals',
     kit: 'physics-kit',
     splFn: 'view_physics',
-    summary: 'Motion and collision stage turning impacts into timed audio.',
+    summary: msg('spl-app-doc-view-physics'),
     icon: 'orbit',
     accent: '#7c5cff',
-    defaultNode: { kind: 'view_physics', title: 'Physics Stage', scene: 'drop' },
+    defaultNode: { kind: 'view_physics', title: msg('spl-builder-physics-stage-label'), scene: 'drop' },
   },
   {
     id: 'view_scope',
-    label: 'Scope / Spectrum',
+    label: msg('spl-builder-component-view-scope'),
     category: 'visuals',
     kit: 'analysis-kit',
     splFn: 'view_scope',
-    summary: 'Waveform, spectrum, and pitch monitor driven by AudioKit.',
+    summary: msg('spl-app-doc-view-scope'),
     icon: 'scope',
     accent: '#7c5cff',
-    defaultNode: { kind: 'view_scope', title: 'Oscilloscope', mode: 'wave' },
+    defaultNode: { kind: 'view_scope', title: msg('spl-default-oscilloscope'), mode: 'wave' },
   },
   {
     id: 'view_fifths',
-    label: 'Circle of Fifths',
+    label: msg('spl-builder-component-view-fifths'),
     category: 'visuals',
     kit: 'music-kit',
     splFn: 'view_fifths',
-    summary: 'Interactive key ring for modulation and chord proximity.',
+    summary: msg('spl-app-doc-view-fifths'),
     icon: 'ring',
     accent: '#7c5cff',
-    defaultNode: { kind: 'view_fifths', title: 'Circle of Fifths', key: 'C' },
+    defaultNode: { kind: 'view_fifths', title: msg('spl-builder-circle-of-fifths-label'), key: 'C' },
   },
   {
     id: 'view_chords',
-    label: 'Chord Progression',
+    label: msg('spl-builder-component-view-chords'),
     category: 'visuals',
     kit: 'composition-kit',
     splFn: 'view_chords',
-    summary: 'Editable harmonic strip driving accompaniment and voices.',
+    summary: msg('spl-app-doc-view-chords'),
     icon: 'chords',
     accent: '#7c5cff',
-    defaultNode: { kind: 'view_chords', title: 'Progression', prog: 'I - vi - IV - V' },
+    defaultNode: { kind: 'view_chords', title: msg('spl-builder-progression'), prog: 'I - vi - IV - V' },
   },
   {
     id: 'view_mixer',
-    label: 'Mixer Console',
+    label: msg('spl-builder-component-view-mixer'),
     category: 'visuals',
     kit: 'room-kit',
     splFn: 'view_mixer',
-    summary: 'Track levels, pan, mute/solo, and master headroom strip.',
+    summary: msg('spl-app-doc-view-mixer'),
     icon: 'fader',
     accent: '#7c5cff',
-    defaultNode: { kind: 'view_mixer', title: 'Mixer' },
+    defaultNode: { kind: 'view_mixer', title: msg('spl-builder-mixer') },
   },
   {
     id: 'view_stage',
-    label: 'Acoustic Room',
+    label: msg('spl-builder-component-view-stage'),
     category: 'visuals',
     kit: 'room-kit',
     splFn: 'view_stage',
-    summary: 'Spatial room placement for instruments and microphones.',
+    summary: msg('spl-app-doc-view-stage'),
     icon: 'room',
     accent: '#7c5cff',
-    defaultNode: { kind: 'view_stage', title: 'Acoustic Stage' },
+    defaultNode: { kind: 'view_stage', title: msg('spl-builder-acoustic-stage') },
   },
   {
     id: 'view_transport',
-    label: 'Transport Bar',
+    label: msg('spl-builder-component-view-transport'),
     category: 'visuals',
     kit: 'audio-kit',
     splFn: 'view_transport',
-    summary: 'Play/Stop, tempo BPM readout, and beat phase indicator.',
+    summary: msg('spl-app-doc-view-transport'),
     icon: 'transport',
     accent: '#7c5cff',
-    defaultNode: { kind: 'view_transport', title: 'Transport', bpm: 112 },
+    defaultNode: { kind: 'view_transport', title: msg('spl-default-transport'), bpm: 112 },
   },
   {
     id: 'view_export',
-    label: 'Export & Share',
+    label: msg('spl-builder-component-view-export'),
     category: 'visuals',
     kit: 'publish-kit',
     splFn: 'view_export',
-    summary: 'One-click WAV, MIDI, SPL source, and standalone app export.',
+    summary: msg('spl-app-doc-view-export'),
     icon: 'export',
     accent: '#7c5cff',
-    defaultNode: { kind: 'view_export', title: 'Export', formats: ['wav', 'midi', 'spl', 'app'] },
+    defaultNode: { kind: 'view_export', title: msg('spl-builder-button-export'), formats: ['wav', 'midi', 'spl', 'app'] },
   },
   // Layout Containers
   {
     id: 'row',
-    label: 'Row Split',
+    label: msg('spl-builder-component-row'),
     category: 'layout',
     kit: 'atlas-kit',
     splFn: 'row',
-    summary: 'Horizontal container arranging child widgets side by side.',
+    summary: msg('spl-app-doc-row'),
     icon: 'row',
     accent: '#8c96a4',
     defaultNode: { kind: 'row', items: [] },
   },
   {
     id: 'col',
-    label: 'Column Stack',
+    label: msg('spl-builder-component-col'),
     category: 'layout',
     kit: 'atlas-kit',
     splFn: 'col',
-    summary: 'Vertical container stacking child widgets top to bottom.',
+    summary: msg('spl-app-doc-col'),
     icon: 'col',
     accent: '#8c96a4',
     defaultNode: { kind: 'col', items: [] },
   },
   {
     id: 'card',
-    label: 'Section Card',
+    label: msg('spl-builder-component-card'),
     category: 'layout',
     kit: 'atlas-kit',
     splFn: 'card',
-    summary: 'Titled frame grouping related controls or instruments.',
+    summary: msg('spl-app-doc-card'),
     icon: 'card',
     accent: '#8c96a4',
-    defaultNode: { kind: 'card', title: 'Section', body: { kind: 'col', items: [] } },
+    defaultNode: { kind: 'card', title: msg('spl-builder-section'), body: { kind: 'col', items: [] } },
   },
   {
     id: 'grid',
-    label: 'Grid Layout',
+    label: msg('spl-builder-component-grid'),
     category: 'layout',
     kit: 'atlas-kit',
     splFn: 'grid_view',
-    summary: 'Responsive multi-column grid for knobs, pads, or cards.',
+    summary: msg('spl-app-doc-grid-view'),
     icon: 'grid',
     accent: '#8c96a4',
     defaultNode: { kind: 'grid', cols: 2, items: [] },
   },
   {
     id: 'tabs',
-    label: 'Tabs Container',
+    label: msg('spl-builder-component-tabs'),
     category: 'layout',
     kit: 'atlas-kit',
     splFn: 'tabs_view',
-    summary: 'Tabbed workspace switching cleanly between pages of your app.',
+    summary: msg('spl-app-doc-tabs-view'),
     icon: 'tabs',
     accent: '#8c96a4',
-    defaultNode: { kind: 'tabs', tabs: [{ label: 'Main', body: { kind: 'col', items: [] } }] },
+    defaultNode: { kind: 'tabs', tabs: [{ label: msg('spl-builder-main'), body: { kind: 'col', items: [] } }] },
   },
 ]);
 
 /** @type {readonly AppTemplateDescriptor[]} */
-export const APP_TEMPLATES = Object.freeze([
+export const APP_TEMPLATES = words.table(/** @returns {AppTemplateDescriptor[]} */ () => [
   {
     id: 'instrument-factory-mini',
-    name: 'Instrument Factory Mini',
-    about: 'Blend two instruments from the 12-family bank through a shared resonator and reverb lab.',
+    name: msg('spl-app-starter-instrument-factory-mini-name'),
+    about: msg('spl-app-starter-instrument-factory-mini-about'),
     color: '#ff633c',
     tags: ['instrument-kit', 'effect-kit', 'control-kit'],
     blueprint: {
       kind: 'app',
       meta: {
         id: 'instrument-factory-mini',
-        title: 'Instrument Factory Mini',
-        about: 'Blend two instruments through a shared resonator and EffectKit lab.',
+        title: msg('spl-app-starter-instrument-factory-mini-name'),
+        about: msg('spl-app-starter-instrument-factory-mini-about'),
         shell: 'instrument',
         color: '#ff633c',
         kits: ['app-kit', 'instrument-kit', 'model-kit', 'effect-kit', 'control-kit', 'spl-kit', 'audio-kit'],
@@ -396,7 +408,7 @@ export const APP_TEMPLATES = Object.freeze([
         {
           kind: 'factory',
           id: 'lead',
-          name: 'Lead Blend',
+          name: msg('spl-default-lead-blend'),
           voiceA: 'Grand piano, model',
           voiceB: 'Bowed glass, sampled',
           blend: 42,
@@ -407,17 +419,17 @@ export const APP_TEMPLATES = Object.freeze([
       layout: {
         kind: 'col',
         items: [
-          { kind: 'view_transport', title: 'Transport', bpm: 108 },
+          { kind: 'view_transport', title: msg('spl-default-transport'), bpm: 108 },
           {
             kind: 'row',
             items: [
-              { kind: 'view_factory', title: 'Dual Voice Blender', voiceId: 'lead' },
-              { kind: 'view_lab', title: 'Reverb Lab', lab: 'VERBLAB' },
+              { kind: 'view_factory', title: msg('spl-default-dual-voice-blender'), voiceId: 'lead' },
+              { kind: 'view_lab', title: msg('spl-default-reverb-lab'), lab: 'VERBLAB' },
             ],
           },
           {
             kind: 'card',
-            title: 'Performance',
+            title: msg('spl-default-performance'),
             body: {
               kind: 'col',
               items: [
@@ -425,16 +437,16 @@ export const APP_TEMPLATES = Object.freeze([
                   kind: 'grid',
                   cols: 2,
                   items: [
-                    { kind: 'slider', key: 'blend', label: 'A / B Blend', min: 0, max: 100, step: 1, value: 42 },
-                    { kind: 'slider', key: 'verbMix', label: 'Space Mix', min: 0, max: 100, step: 1, value: 34 },
+                    { kind: 'slider', key: 'blend', label: msg('spl-default-a-b-blend'), min: 0, max: 100, step: 1, value: 42 },
+                    { kind: 'slider', key: 'verbMix', label: msg('spl-default-space-mix'), min: 0, max: 100, step: 1, value: 34 },
                   ],
                 },
-                { kind: 'steps', key: 'steps', label: 'Phrase Steps', count: 16, value: [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0] },
-                { kind: 'keyboard', key: 'notes', label: 'Audition Keys', low: 48, octaves: 2 },
+                { kind: 'steps', key: 'steps', label: msg('spl-default-phrase-steps'), count: 16, value: [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0] },
+                { kind: 'keyboard', key: 'notes', label: msg('spl-default-audition-keys'), low: 48, octaves: 2 },
               ],
             },
           },
-          { kind: 'view_export', title: 'Export', formats: ['wav', 'midi', 'spl', 'app'] },
+          { kind: 'view_export', title: msg('spl-builder-button-export'), formats: ['wav', 'midi', 'spl', 'app'] },
         ],
       },
       rules: [{ on: 'beat', every: 1, action: { do: 'note', voiceId: 'lead', midi: 60, vel: 96 } }],
@@ -443,23 +455,23 @@ export const APP_TEMPLATES = Object.freeze([
   },
   {
     id: 'modular-rack-synth',
-    name: 'Modular Rack Synth',
-    about: 'Patchable VCO, SVF, LFO, and delay rack with XY filter control and live oscilloscope.',
+    name: msg('spl-app-starter-modular-rack-synth-name'),
+    about: msg('spl-app-starter-modular-rack-synth-about'),
     color: '#00a37a',
     tags: ['studio-kit', 'effect-kit', 'analysis-kit'],
     blueprint: {
       kind: 'app',
       meta: {
         id: 'modular-rack-synth',
-        title: 'Modular Rack Synth',
-        about: 'Patchable modular synth rack with XY filter sweep and delay lab.',
+        title: msg('spl-app-starter-modular-rack-synth-name'),
+        about: msg('spl-app-starter-modular-rack-synth-about'),
         shell: 'instrument',
         color: '#00a37a',
         kits: ['app-kit', 'studio-kit', 'effect-kit', 'analysis-kit', 'control-kit', 'spl-kit', 'audio-kit'],
       },
       state: { bpm: 124, cutoff: 64, res: 38, drive: 22, delayMix: 28 },
       voices: [
-        { kind: 'rack', id: 'rack', name: 'West Coast Skiff', modules: ['VCO', 'FOLD', 'SVF', 'LFO', 'VCA'], cables: ['VCO>FOLD', 'FOLD>SVF', 'LFO>SVF', 'SVF>VCA'] },
+        { kind: 'rack', id: 'rack', name: msg('spl-default-west-coast-skiff'), modules: ['VCO', 'FOLD', 'SVF', 'LFO', 'VCA'], cables: ['VCO>FOLD', 'FOLD>SVF', 'LFO>SVF', 'SVF>VCA'] },
       ],
       fx: [
         { kind: 'lab', id: 'filt', lab: 'FILTERLAB', mix: 100, params: { cutoff: 64, res: 38 } },
@@ -468,22 +480,22 @@ export const APP_TEMPLATES = Object.freeze([
       layout: {
         kind: 'col',
         items: [
-          { kind: 'view_transport', title: 'Clock', bpm: 124 },
+          { kind: 'view_transport', title: msg('tree-clock'), bpm: 124 },
           {
             kind: 'row',
             items: [
-              { kind: 'view_rack', title: 'Patch Bay', voiceId: 'rack' },
-              { kind: 'view_scope', title: 'Live Scope', mode: 'wave' },
+              { kind: 'view_rack', title: msg('spl-default-patch-bay'), voiceId: 'rack' },
+              { kind: 'view_scope', title: msg('spl-default-live-scope'), mode: 'wave' },
             ],
           },
           {
             kind: 'row',
             items: [
-              { kind: 'xy', x: 'cutoff', y: 'res', label: 'Filter XY' },
-              { kind: 'view_lab', title: 'Delay Lab', lab: 'DELAYLAB' },
+              { kind: 'xy', x: 'cutoff', y: 'res', label: msg('spl-default-filter-xy') },
+              { kind: 'view_lab', title: msg('spl-default-delay-lab'), lab: 'DELAYLAB' },
             ],
           },
-          { kind: 'keyboard', key: 'notes', label: 'Play Rack', low: 36, octaves: 2 },
+          { kind: 'keyboard', key: 'notes', label: msg('spl-default-play-rack'), low: 36, octaves: 2 },
         ],
       },
       rules: [{ on: 'change', key: 'cutoff', action: { do: 'cmd', cmd: 'track.cutoff', args: { value: 64 } } }],
@@ -492,39 +504,39 @@ export const APP_TEMPLATES = Object.freeze([
   },
   {
     id: 'score-harmony-coach',
-    name: 'Score & Harmony Coach',
-    about: 'Pair SMuFL engraved notation with the circle of fifths and chord progression builder.',
+    name: msg('spl-app-starter-score-harmony-coach-name'),
+    about: msg('spl-app-starter-score-harmony-coach-about'),
     color: '#7c5cff',
     tags: ['notation-kit', 'composition-kit', 'music-kit'],
     blueprint: {
       kind: 'app',
       meta: {
         id: 'score-harmony-coach',
-        title: 'Score & Harmony Coach',
-        about: 'Interactive theory studio pairing SMuFL scores, fifths, and chords.',
+        title: msg('spl-app-starter-score-harmony-coach-name'),
+        about: msg('spl-app-starter-score-harmony-coach-about'),
         shell: 'instrument',
         color: '#7c5cff',
         kits: ['app-kit', 'notation-kit', 'composition-kit', 'music-kit', 'control-kit', 'spl-kit'],
       },
       state: { bpm: 92, key: 'C', prog: 'I - vi - IV - V', clef: 'treble' },
       voices: [
-        { kind: 'synth', id: 'piano', name: 'Study Piano', preset: 'Grand piano, model', cutoff: 82, res: 12, drive: 8 },
+        { kind: 'synth', id: 'piano', name: msg('spl-default-study-piano'), preset: 'Grand piano, model', cutoff: 82, res: 12, drive: 8 },
       ],
       fx: [{ kind: 'lab', id: 'hall', lab: 'VERBLAB', mix: 22, params: { decay: 44, size: 52 } }],
       layout: {
         kind: 'col',
         items: [
-          { kind: 'view_transport', title: 'Study Tempo', bpm: 92 },
-          { kind: 'view_score', title: 'SMuFL Score', clef: 'treble', bars: 4 },
+          { kind: 'view_transport', title: msg('spl-default-study-tempo'), bpm: 92 },
+          { kind: 'view_score', title: msg('spl-builder-smufl-score'), clef: 'treble', bars: 4 },
           {
             kind: 'row',
             items: [
-              { kind: 'view_fifths', title: 'Circle of Fifths', key: 'C' },
-              { kind: 'view_chords', title: 'Progression', prog: 'I - vi - IV - V' },
+              { kind: 'view_fifths', title: msg('spl-builder-circle-of-fifths-label'), key: 'C' },
+              { kind: 'view_chords', title: msg('spl-builder-progression'), prog: 'I - vi - IV - V' },
             ],
           },
-          { kind: 'choice', key: 'clef', label: 'Clef', options: ['treble', 'bass', 'grand'], value: 'treble' },
-          { kind: 'keyboard', key: 'notes', label: 'Answer Keys', low: 48, octaves: 2 },
+          { kind: 'choice', key: 'clef', label: msg('score-clef'), options: ['treble', 'bass', 'grand'], value: 'treble' },
+          { kind: 'keyboard', key: 'notes', label: msg('spl-default-answer-keys'), low: 48, octaves: 2 },
         ],
       },
       rules: [{ on: 'beat', every: 4, action: { do: 'chord', voiceId: 'piano', notes: [60, 64, 67], vel: 88 } }],
@@ -533,23 +545,23 @@ export const APP_TEMPLATES = Object.freeze([
   },
   {
     id: 'foley-physics-stage',
-    name: 'Foley Physics Stage',
-    about: 'Drop physical mallets onto resonant bars and plates inside an acoustic room.',
+    name: msg('spl-app-starter-foley-physics-stage-name'),
+    about: msg('spl-app-starter-foley-physics-stage-about'),
     color: '#d97706',
     tags: ['physics-kit', 'model-kit', 'room-kit'],
     blueprint: {
       kind: 'app',
       meta: {
         id: 'foley-physics-stage',
-        title: 'Foley Physics Stage',
-        about: 'Collision-driven acoustic foley stage powered by PhysicsKit and ModelKit.',
+        title: msg('spl-app-starter-foley-physics-stage-name'),
+        about: msg('spl-app-starter-foley-physics-stage-about'),
         shell: 'instrument',
         color: '#d97706',
         kits: ['app-kit', 'physics-kit', 'model-kit', 'room-kit', 'effect-kit', 'spl-kit', 'audio-kit'],
       },
       state: { bpm: 96, gravity: 65, ring: 58, touch: 50 },
       voices: [
-        { kind: 'model', id: 'prop', name: 'Wooden Bar', exciter: 'mallet', body: 'bar', radiator: 'air', touch: 50, ring: 58 },
+        { kind: 'model', id: 'prop', name: msg('spl-default-wooden-bar'), exciter: 'mallet', body: 'bar', radiator: 'air', touch: 50, ring: 58 },
       ],
       fx: [{ kind: 'lab', id: 'room', lab: 'VERBLAB', mix: 38, params: { decay: 48, size: 64 } }],
       layout: {
@@ -558,20 +570,20 @@ export const APP_TEMPLATES = Object.freeze([
           {
             kind: 'row',
             items: [
-              { kind: 'view_physics', title: 'Collision Stage', scene: 'drop' },
-              { kind: 'view_model', title: 'Prop Material', voiceId: 'prop' },
+              { kind: 'view_physics', title: msg('spl-default-collision-stage'), scene: 'drop' },
+              { kind: 'view_model', title: msg('spl-default-prop-material'), voiceId: 'prop' },
             ],
           },
           {
             kind: 'grid',
             cols: 2,
             items: [
-              { kind: 'slider', key: 'gravity', label: 'Gravity', min: 10, max: 100, step: 1, value: 65 },
-              { kind: 'slider', key: 'ring', label: 'Resonance', min: 0, max: 100, step: 1, value: 58 },
+              { kind: 'slider', key: 'gravity', label: msg('yard-gravity'), min: 10, max: 100, step: 1, value: 65 },
+              { kind: 'slider', key: 'ring', label: msg('panel-resonance'), min: 0, max: 100, step: 1, value: 58 },
             ],
           },
-          { kind: 'view_stage', title: 'Room Mic Placement' },
-          { kind: 'button', label: 'Drop Prop', action: { do: 'note', voiceId: 'prop', midi: 62, vel: 112 } },
+          { kind: 'view_stage', title: msg('spl-default-room-mic-placement') },
+          { kind: 'button', label: msg('spl-default-drop-prop'), action: { do: 'note', voiceId: 'prop', midi: 62, vel: 112 } },
         ],
       },
       rules: [{ on: 'impact', source: 'prop', action: { do: 'note', voiceId: 'prop', midi: 62, vel: 105 } }],
@@ -580,23 +592,23 @@ export const APP_TEMPLATES = Object.freeze([
   },
   {
     id: 'beat-fx-workbench',
-    name: 'Beat & FX Workbench',
-    about: '16-step beat maker wired through BEATLAB, FUZZLAB, and LIMITLAB with live scope.',
+    name: msg('spl-app-starter-beat-fx-workbench-name'),
+    about: msg('spl-app-starter-beat-fx-workbench-about'),
     color: '#e11d48',
     tags: ['effect-kit', 'sampling-kit', 'publish-kit'],
     blueprint: {
       kind: 'app',
       meta: {
         id: 'beat-fx-workbench',
-        title: 'Beat & FX Workbench',
-        about: 'Step sequencer and scientific mastering/effect rack in SPL.',
+        title: msg('spl-app-starter-beat-fx-workbench-name'),
+        about: msg('spl-app-starter-beat-fx-workbench-about'),
         shell: 'instrument',
         color: '#e11d48',
         kits: ['app-kit', 'effect-kit', 'sampling-kit', 'analysis-kit', 'publish-kit', 'control-kit', 'spl-kit'],
       },
       state: { bpm: 128, drive: 40, crush: 18, steps: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0] },
       voices: [
-        { kind: 'model', id: 'kick', name: 'Drum Head', exciter: 'mallet', body: 'drum', radiator: 'air', touch: 72, ring: 36 },
+        { kind: 'model', id: 'kick', name: msg('spl-default-drum-head'), exciter: 'mallet', body: 'drum', radiator: 'air', touch: 72, ring: 36 },
       ],
       fx: [
         { kind: 'lab', id: 'beat', lab: 'BEATLAB', mix: 55, params: { swing: 18, punch: 72 } },
@@ -606,18 +618,18 @@ export const APP_TEMPLATES = Object.freeze([
       layout: {
         kind: 'col',
         items: [
-          { kind: 'view_transport', title: 'Beat Clock', bpm: 128 },
-          { kind: 'steps', key: 'steps', label: '16-Step Pattern', count: 16, value: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0] },
+          { kind: 'view_transport', title: msg('spl-default-beat-clock'), bpm: 128 },
+          { kind: 'steps', key: 'steps', label: msg('spl-default-16-step-pattern'), count: 16, value: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0] },
           {
             kind: 'row',
             items: [
-              { kind: 'view_lab', title: 'Beat Lab', lab: 'BEATLAB' },
-              { kind: 'view_lab', title: 'Fuzz Lab', lab: 'FUZZLAB' },
-              { kind: 'view_lab', title: 'Limit Lab', lab: 'LIMITLAB' },
+              { kind: 'view_lab', title: msg('spl-default-beat-lab'), lab: 'BEATLAB' },
+              { kind: 'view_lab', title: msg('spl-default-fuzz-lab'), lab: 'FUZZLAB' },
+              { kind: 'view_lab', title: msg('spl-default-limit-lab'), lab: 'LIMITLAB' },
             ],
           },
-          { kind: 'view_sampler', title: 'One-Shot Capture', maxSeconds: 2 },
-          { kind: 'view_export', title: 'Bounce', formats: ['wav', 'midi', 'spl'] },
+          { kind: 'view_sampler', title: msg('spl-default-one-shot-capture'), maxSeconds: 2 },
+          { kind: 'view_export', title: msg('spl-default-bounce'), formats: ['wav', 'midi', 'spl'] },
         ],
       },
       rules: [{ on: 'beat', every: 0.25, action: { do: 'note', voiceId: 'kick', midi: 48, vel: 110 } }],
@@ -626,31 +638,31 @@ export const APP_TEMPLATES = Object.freeze([
   },
   {
     id: 'blank-app',
-    name: 'Blank App Canvas',
-    about: 'Start clean and drag controls, instruments, labs, and SDK views onto your form.',
+    name: msg('spl-app-starter-blank-app-name'),
+    about: msg('spl-app-starter-blank-app-about'),
     color: '#2a7fff',
     tags: ['starter'],
     blueprint: {
       kind: 'app',
       meta: {
         id: 'my-spl-app',
-        title: 'My SPL App',
-        about: 'Built visually in Stellate App Builder with SPL and the SDK.',
+        title: msg('spl-app-starter-blank-app-name'),
+        about: msg('spl-app-starter-blank-app-about'),
         shell: 'instrument',
         color: '#2a7fff',
         kits: ['app-kit', 'control-kit', 'spl-kit', 'audio-kit'],
       },
       state: { bpm: 110, amount: 50 },
       voices: [
-        { kind: 'synth', id: 'main', name: 'Main Voice', preset: 'Tine piano, FM', cutoff: 72, res: 24, drive: 12 },
+        { kind: 'synth', id: 'main', name: msg('spl-default-main-voice'), preset: 'Tine piano, FM', cutoff: 72, res: 24, drive: 12 },
       ],
       fx: [],
       layout: {
         kind: 'col',
         items: [
-          { kind: 'text', value: 'Drag controls, instruments, or Effect Labs here to build your app.' },
-          { kind: 'slider', key: 'amount', label: 'Amount', min: 0, max: 100, step: 1, value: 50 },
-          { kind: 'button', label: 'Play Note', action: { do: 'note', voiceId: 'main', midi: 60, vel: 96 } },
+          { kind: 'text', value: msg('spl-builder-drop-hint') },
+          { kind: 'slider', key: 'amount', label: msg('tx-param-amount'), min: 0, max: 100, step: 1, value: 50 },
+          { kind: 'button', label: msg('spl-default-play-note'), action: { do: 'note', voiceId: 'main', midi: 60, vel: 96 } },
         ],
       },
       rules: [],
@@ -659,25 +671,25 @@ export const APP_TEMPLATES = Object.freeze([
   },
   {
     id: 'orbital-choir-cathedral',
-    name: 'Orbital Choir Cathedral',
-    about: '3-tab cathedral blending sung soprano, bowed glass, and a physical plate through four Effect Labs.',
+    name: msg('spl-app-starter-orbital-choir-cathedral-name'),
+    about: msg('spl-app-starter-orbital-choir-cathedral-about'),
     color: '#7c5cff',
     tags: ['instrument-kit', 'notation-kit', 'physics-kit', 'effect-kit'],
     blueprint: {
       kind: 'app',
       meta: {
         id: 'orbital-choir-cathedral',
-        title: 'Orbital Choir Cathedral',
-        about: 'Sung soprano, bowed glass, and resonant plate suspended in a four-lab cathedral.',
+        title: msg('spl-app-starter-orbital-choir-cathedral-name'),
+        about: msg('spl-app-starter-orbital-choir-cathedral-about'),
         shell: 'instrument',
         color: '#7c5cff',
         kits: ['app-kit', 'instrument-kit', 'model-kit', 'notation-kit', 'physics-kit', 'effect-kit', 'room-kit', 'spl-kit', 'audio-kit'],
       },
-      state: { bpm: 74, blend: 62, shimmer: 48, plateRing: 88, prog: 'i - VI - III - VII', key: 'A', lyrics: 'lux aeterna' },
+      state: { bpm: 74, blend: 62, shimmer: 48, plateRing: 88, prog: 'i - VI - III - VII', key: 'A', lyrics: msg('spl-default-chant') },
       voices: [
-        { kind: 'factory', id: 'choir', name: 'Glass Choir', voiceA: 'Soprano, sung', voiceB: 'Bowed glass, sampled', blend: 62, resonator: 'Bell' },
-        { kind: 'model', id: 'plate', name: 'Cathedral Plate', exciter: 'bow', body: 'plate.free', radiator: 'room', touch: 44, ring: 88 },
-        { kind: 'rack', id: 'drone', name: 'Sub Halo', modules: ['VCO', 'CHORUS', 'SVF', 'VCA'], cables: ['VCO>CHORUS', 'CHORUS>SVF', 'SVF>VCA'] },
+        { kind: 'factory', id: 'choir', name: msg('spl-default-glass-choir'), voiceA: 'Soprano, sung', voiceB: 'Bowed glass, sampled', blend: 62, resonator: 'Bell' },
+        { kind: 'model', id: 'plate', name: msg('spl-default-cathedral-plate'), exciter: 'bow', body: 'plate.free', radiator: 'room', touch: 44, ring: 88 },
+        { kind: 'rack', id: 'drone', name: msg('spl-default-sub-halo'), modules: ['VCO', 'CHORUS', 'SVF', 'VCA'], cables: ['VCO>CHORUS', 'CHORUS>SVF', 'SVF>VCA'] },
       ],
       fx: [
         { kind: 'lab', id: 'verb', lab: 'VERBLAB', mix: 48, params: { decay: 88, size: 94, damp: 22 } },
@@ -689,64 +701,64 @@ export const APP_TEMPLATES = Object.freeze([
         kind: 'tabs',
         tabs: [
           {
-            label: 'Stage',
+            label: msg('tree-stage'),
             body: {
               kind: 'col',
               items: [
-                { kind: 'view_transport', title: 'Cathedral Clock', bpm: 74 },
+                { kind: 'view_transport', title: msg('spl-default-cathedral-clock'), bpm: 74 },
                 {
                   kind: 'row',
                   items: [
-                    { kind: 'view_physics', title: 'Orbital Pendulum', scene: 'orbit' },
-                    { kind: 'view_stage', title: 'Cathedral Mics' },
+                    { kind: 'view_physics', title: msg('spl-default-orbital-pendulum'), scene: 'orbit' },
+                    { kind: 'view_stage', title: msg('spl-default-cathedral-mics') },
                   ],
                 },
                 {
                   kind: 'row',
                   items: [
-                    { kind: 'view_factory', title: 'Glass Choir', voiceId: 'choir' },
-                    { kind: 'view_scope', title: 'Halo Scope', mode: 'spectrum' },
+                    { kind: 'view_factory', title: msg('spl-default-glass-choir'), voiceId: 'choir' },
+                    { kind: 'view_scope', title: msg('spl-default-halo-scope'), mode: 'spectrum' },
                   ],
                 },
               ],
             },
           },
           {
-            label: 'Choir',
+            label: msg('tree-choir'),
             body: {
               kind: 'col',
               items: [
-                { kind: 'view_score', title: 'Cantus Firmus', clef: 'treble', bars: 8 },
+                { kind: 'view_score', title: msg('spl-default-cantus-firmus'), clef: 'treble', bars: 8 },
                 {
                   kind: 'row',
                   items: [
-                    { kind: 'view_fifths', title: 'Modal Ring', key: 'A' },
-                    { kind: 'view_chords', title: 'Progression', prog: 'i - VI - III - VII' },
+                    { kind: 'view_fifths', title: msg('spl-default-modal-ring'), key: 'A' },
+                    { kind: 'view_chords', title: msg('spl-builder-progression'), prog: 'i - VI - III - VII' },
                   ],
                 },
-                { kind: 'field', key: 'lyrics', label: 'Choir Lyrics', value: 'lux aeterna', placeholder: 'Latin syllables…' },
-                { kind: 'keyboard', key: 'notes', label: 'Choir Manuals', low: 48, octaves: 2 },
+                { kind: 'field', key: 'lyrics', label: msg('spl-default-choir-lyrics'), value: msg('spl-default-chant'), placeholder: msg('spl-default-latin-syllables') },
+                { kind: 'keyboard', key: 'notes', label: msg('spl-default-choir-manuals'), low: 48, octaves: 2 },
               ],
             },
           },
           {
-            label: 'Labs',
+            label: msg('spl-default-labs'),
             body: {
               kind: 'col',
               items: [
-                { kind: 'view_rack', title: 'Sub Halo Skiff', voiceId: 'drone' },
+                { kind: 'view_rack', title: msg('spl-default-sub-halo-skiff'), voiceId: 'drone' },
                 {
                   kind: 'grid',
                   cols: 2,
                   items: [
-                    { kind: 'view_lab', title: 'Verb Lab', lab: 'VERBLAB' },
-                    { kind: 'view_lab', title: 'Pitch Lab', lab: 'PITCHLAB' },
-                    { kind: 'view_lab', title: 'Delay Lab', lab: 'DELAYLAB' },
-                    { kind: 'view_lab', title: 'Mod Lab', lab: 'MODLAB' },
+                    { kind: 'view_lab', title: msg('spl-default-reverb-lab'), lab: 'VERBLAB' },
+                    { kind: 'view_lab', title: msg('spl-default-pitch-lab'), lab: 'PITCHLAB' },
+                    { kind: 'view_lab', title: msg('spl-default-delay-lab'), lab: 'DELAYLAB' },
+                    { kind: 'view_lab', title: msg('spl-default-mod-lab'), lab: 'MODLAB' },
                   ],
                 },
-                { kind: 'view_mixer', title: 'Choir Bus' },
-                { kind: 'view_export', title: 'Bounce', formats: ['wav', 'midi', 'spl', 'app'] },
+                { kind: 'view_mixer', title: msg('spl-default-choir-bus') },
+                { kind: 'view_export', title: msg('spl-default-bounce'), formats: ['wav', 'midi', 'spl', 'app'] },
               ],
             },
           },
@@ -765,25 +777,25 @@ export const APP_TEMPLATES = Object.freeze([
   },
   {
     id: 'euclidean-acid-machine',
-    name: 'Euclidean Acid Machine',
-    about: 'Combine an acid bass line, drums and four effects.',
+    name: msg('spl-app-starter-euclidean-acid-machine-name'),
+    about: msg('spl-app-starter-euclidean-acid-machine-about'),
     color: '#059669',
     tags: ['studio-kit', 'effect-kit', 'analysis-kit', 'model-kit'],
     blueprint: {
       kind: 'app',
       meta: {
         id: 'euclidean-acid-machine',
-        title: 'Euclidean Acid Machine',
-        about: 'Acid rack, drumhead, and sub bass through BEATLAB, FILTERLAB, FUZZLAB, and LIMITLAB.',
+        title: msg('spl-app-starter-euclidean-acid-machine-name'),
+        about: msg('spl-app-starter-euclidean-acid-machine-about'),
         shell: 'instrument',
         color: '#059669',
         kits: ['app-kit', 'studio-kit', 'model-kit', 'effect-kit', 'analysis-kit', 'room-kit', 'control-kit', 'spl-kit', 'audio-kit'],
       },
       state: { bpm: 138, cutoff: 58, res: 76, drive: 48, mode: 'Euclid 5/16', accent: true, steps: [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0] },
       voices: [
-        { kind: 'rack', id: 'acid', name: 'Acid Skiff', modules: ['VCO', 'LADDER', 'FOLD', 'ENV', 'VCA'], cables: ['VCO>LADDER', 'LADDER>FOLD', 'ENV>LADDER', 'FOLD>VCA'] },
-        { kind: 'model', id: 'kick', name: 'Punch Drum', exciter: 'mallet', body: 'drum', radiator: 'air', touch: 82, ring: 30 },
-        { kind: 'synth', id: 'sub', name: 'FM Sub', preset: 'Slow FM drone', cutoff: 38, res: 18, drive: 24 },
+        { kind: 'rack', id: 'acid', name: msg('spl-default-acid-skiff'), modules: ['VCO', 'LADDER', 'FOLD', 'ENV', 'VCA'], cables: ['VCO>LADDER', 'LADDER>FOLD', 'ENV>LADDER', 'FOLD>VCA'] },
+        { kind: 'model', id: 'kick', name: msg('spl-default-punch-drum'), exciter: 'mallet', body: 'drum', radiator: 'air', touch: 82, ring: 30 },
+        { kind: 'synth', id: 'sub', name: msg('spl-default-fm-sub'), preset: 'Slow FM drone', cutoff: 38, res: 18, drive: 24 },
       ],
       fx: [
         { kind: 'lab', id: 'beat', lab: 'BEATLAB', mix: 62, params: { swing: 16, punch: 78 } },
@@ -794,33 +806,33 @@ export const APP_TEMPLATES = Object.freeze([
       layout: {
         kind: 'col',
         items: [
-          { kind: 'view_transport', title: 'Acid Clock', bpm: 138 },
+          { kind: 'view_transport', title: msg('spl-default-acid-clock'), bpm: 138 },
           {
             kind: 'row',
             items: [
-              { kind: 'choice', key: 'mode', label: 'Pattern', options: ['Euclid 5/16', 'Euclid 7/16', 'Acid Slide'], value: 'Euclid 5/16' },
-              { kind: 'toggle', key: 'accent', label: 'Accent Drive', value: true },
+              { kind: 'choice', key: 'mode', label: msg('tx-param-pattern'), options: ['Euclid 5/16', 'Euclid 7/16', 'Acid Slide'], value: 'Euclid 5/16' },
+              { kind: 'toggle', key: 'accent', label: msg('spl-default-accent-drive'), value: true },
             ],
           },
-          { kind: 'steps', key: 'steps', label: 'Euclidean Acid Grid', count: 16, value: [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0] },
+          { kind: 'steps', key: 'steps', label: msg('spl-default-euclidean-acid-grid'), count: 16, value: [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0] },
           {
             kind: 'row',
             items: [
-              { kind: 'xy', x: 'cutoff', y: 'res', label: 'Squeltch XY' },
-              { kind: 'view_scope', title: 'Acid Scope', mode: 'wave' },
+              { kind: 'xy', x: 'cutoff', y: 'res', label: msg('spl-default-filter-xy') },
+              { kind: 'view_scope', title: msg('spl-default-acid-scope'), mode: 'wave' },
             ],
           },
           {
             kind: 'grid',
             cols: 2,
             items: [
-              { kind: 'view_lab', title: 'Beat Lab', lab: 'BEATLAB' },
-              { kind: 'view_lab', title: 'Filter Lab', lab: 'FILTERLAB' },
-              { kind: 'view_lab', title: 'Fuzz Lab', lab: 'FUZZLAB' },
-              { kind: 'view_lab', title: 'Limit Lab', lab: 'LIMITLAB' },
+              { kind: 'view_lab', title: msg('spl-default-beat-lab'), lab: 'BEATLAB' },
+              { kind: 'view_lab', title: msg('spl-default-filter-lab'), lab: 'FILTERLAB' },
+              { kind: 'view_lab', title: msg('spl-default-fuzz-lab'), lab: 'FUZZLAB' },
+              { kind: 'view_lab', title: msg('spl-default-limit-lab'), lab: 'LIMITLAB' },
             ],
           },
-          { kind: 'view_mixer', title: 'Acid Mixer' },
+          { kind: 'view_mixer', title: msg('spl-default-acid-mixer') },
         ],
       },
       rules: [
@@ -837,24 +849,24 @@ export const APP_TEMPLATES = Object.freeze([
   },
   {
     id: 'glass-physics-poly-opera',
-    name: 'Glass Physics Poly-Opera',
-    about: 'Collision-driven acoustic opera combining physics impacts, live sampler capture, SMuFL score, and looper.',
+    name: msg('spl-app-starter-glass-physics-poly-opera-name'),
+    about: msg('spl-app-starter-glass-physics-poly-opera-about'),
     color: '#e11d48',
     tags: ['physics-kit', 'sampling-kit', 'notation-kit', 'effect-kit'],
     blueprint: {
       kind: 'app',
       meta: {
         id: 'glass-physics-poly-opera',
-        title: 'Glass Physics Poly-Opera',
-        about: 'Drop glass props into a resonant theater scored by cascading physics impacts and loops.',
+        title: msg('spl-app-starter-glass-physics-poly-opera-name'),
+        about: msg('spl-app-starter-glass-physics-poly-opera-about'),
         shell: 'instrument',
         color: '#e11d48',
         kits: ['app-kit', 'physics-kit', 'sampling-kit', 'notation-kit', 'instrument-kit', 'model-kit', 'effect-kit', 'publish-kit', 'spl-kit', 'audio-kit'],
       },
-      state: { bpm: 98, gravity: 72, loopMix: 54, libretto: 'o glass heart' },
+      state: { bpm: 98, gravity: 72, loopMix: 54, libretto: msg('spl-default-verse') },
       voices: [
-        { kind: 'factory', id: 'aria', name: 'Glass Aria', voiceA: 'Bowed glass, sampled', voiceB: 'Harp, model', blend: 50, resonator: 'Bell' },
-        { kind: 'model', id: 'chime', name: 'Marimba Bar', exciter: 'mallet', body: 'bar', radiator: 'body', touch: 66, ring: 74 },
+        { kind: 'factory', id: 'aria', name: msg('spl-default-glass-aria'), voiceA: 'Bowed glass, sampled', voiceB: 'Harp, model', blend: 50, resonator: 'Bell' },
+        { kind: 'model', id: 'chime', name: msg('spl-default-marimba-bar'), exciter: 'mallet', body: 'bar', radiator: 'body', touch: 66, ring: 74 },
       ],
       fx: [
         { kind: 'lab', id: 'loop', lab: 'LOOPLAB', mix: 54, params: { length: 4, feedback: 70 } },
@@ -866,45 +878,45 @@ export const APP_TEMPLATES = Object.freeze([
         kind: 'tabs',
         tabs: [
           {
-            label: 'Theater',
+            label: msg('spl-default-theater'),
             body: {
               kind: 'col',
               items: [
                 {
                   kind: 'row',
                   items: [
-                    { kind: 'view_physics', title: 'Drop Stage', scene: 'pendulum' },
-                    { kind: 'view_sampler', title: 'Voice Capture', maxSeconds: 4 },
+                    { kind: 'view_physics', title: msg('spl-default-drop-stage'), scene: 'pendulum' },
+                    { kind: 'view_sampler', title: msg('spl-default-voice-capture'), maxSeconds: 4 },
                   ],
                 },
                 {
                   kind: 'grid',
                   cols: 2,
                   items: [
-                    { kind: 'slider', key: 'gravity', label: 'Gravity', min: 10, max: 100, step: 1, value: 72 },
-                    { kind: 'slider', key: 'loopMix', label: 'Loop Feedback', min: 0, max: 100, step: 1, value: 54 },
+                    { kind: 'slider', key: 'gravity', label: msg('yard-gravity'), min: 10, max: 100, step: 1, value: 72 },
+                    { kind: 'slider', key: 'loopMix', label: msg('spl-default-loop-feedback'), min: 0, max: 100, step: 1, value: 54 },
                   ],
                 },
-                { kind: 'field', key: 'libretto', label: 'Libretto', value: 'o glass heart', placeholder: 'Enter sung words…' },
-                { kind: 'button', label: 'Trigger Glass Drop', action: { do: 'chord', voiceId: 'aria', notes: [60, 67, 72, 76], vel: 112 } },
+                { kind: 'field', key: 'libretto', label: msg('spl-default-libretto'), value: msg('spl-default-verse'), placeholder: msg('spl-default-enter-sung-words') },
+                { kind: 'button', label: msg('spl-default-trigger-glass-drop'), action: { do: 'chord', voiceId: 'aria', notes: [60, 67, 72, 76], vel: 112 } },
               ],
             },
           },
           {
-            label: 'Score & Mix',
+            label: msg('spl-default-score-mix'),
             body: {
               kind: 'col',
               items: [
-                { kind: 'view_score', title: 'Opera Score', clef: 'grand', bars: 6 },
+                { kind: 'view_score', title: msg('spl-default-opera-score'), clef: 'grand', bars: 6 },
                 {
                   kind: 'row',
                   items: [
-                    { kind: 'view_lab', title: 'Loop Lab', lab: 'LOOPLAB' },
-                    { kind: 'view_lab', title: 'Freq Lab', lab: 'FREQLAB' },
+                    { kind: 'view_lab', title: msg('spl-default-loop-lab'), lab: 'LOOPLAB' },
+                    { kind: 'view_lab', title: msg('spl-default-freq-lab'), lab: 'FREQLAB' },
                   ],
                 },
-                { kind: 'view_mixer', title: 'Pit Orchestra' },
-                { kind: 'view_export', title: 'Archive', formats: ['wav', 'midi', 'spl', 'app'] },
+                { kind: 'view_mixer', title: msg('spl-default-pit-orchestra') },
+                { kind: 'view_export', title: msg('spl-default-archive'), formats: ['wav', 'midi', 'spl', 'app'] },
               ],
             },
           },
@@ -922,18 +934,47 @@ export const APP_TEMPLATES = Object.freeze([
   },
 ]);
 
+/** @type {Readonly<Record<string, string>>} */
+const kitDescriptions = {
+  'locale-kit': 'spl-builder-kit-locale-kit',
+  'command-kit': 'spl-builder-kit-command-kit',
+  'music-kit': 'spl-builder-kit-music-kit',
+  'song-kit': 'spl-builder-kit-song-kit',
+  'audio-kit': 'spl-builder-kit-audio-kit',
+  'spl-kit': 'spl-builder-kit-spl-kit',
+  'instrument-kit': 'spl-builder-kit-instrument-kit',
+  'model-kit': 'spl-builder-kit-model-kit',
+  'effect-kit': 'spl-builder-kit-effect-kit',
+  'mod-kit': 'spl-builder-kit-mod-kit',
+  'video-kit': 'spl-builder-kit-video-kit',
+  'atlas-kit': 'spl-builder-kit-atlas-kit',
+  'control-kit': 'spl-builder-kit-control-kit',
+  'room-kit': 'spl-builder-kit-room-kit',
+  'studio-kit': 'spl-builder-kit-studio-kit',
+  'doc-kit': 'spl-builder-kit-doc-kit',
+  'verify-kit': 'spl-builder-kit-verify-kit',
+  'composition-kit': 'spl-builder-kit-composition-kit',
+  'performance-kit': 'spl-builder-kit-performance-kit',
+  'analysis-kit': 'spl-builder-kit-analysis-kit',
+  'sampling-kit': 'spl-builder-kit-sampling-kit',
+  'notation-kit': 'spl-builder-kit-notation-kit',
+  'physics-kit': 'spl-builder-kit-physics-kit',
+  'publish-kit': 'spl-builder-kit-publish-kit',
+  'app-kit': 'spl-builder-kit-app-kit',
+};
+
 /**
  * Fallback kit summaries when manifest.json is unreachable.
  * @returns {SdkKitSummary[]}
  */
 function fallbackKits() {
   return [
-    { id: 'app-kit', name: 'AppKit', layer: 3, about: 'Mount a standalone app with history, persistence and cleanup.', env: ['node', 'browser'], uses: ['studio-kit', 'command-kit', 'control-kit', 'publish-kit'], entry: './kits/app-kit/index.mjs', skill: './kits/app-kit/SKILL.md' },
-    { id: 'spl-kit', name: 'SPLKit', layer: 1, about: 'Connect SPL to commands, studios, and the visual App Builder.', env: ['node', 'browser'], uses: ['command-kit', 'music-kit', 'audio-kit'], entry: './kits/spl-kit/index.mjs', skill: './kits/spl-kit/SKILL.md' },
-    { id: 'instrument-kit', name: 'InstrumentKit', layer: 1, about: 'Read an SPL instrument, edit its controls and blend voices.', env: ['node', 'browser'], uses: ['spl-kit'], entry: './kits/instrument-kit/index.mjs', skill: './kits/instrument-kit/SKILL.md' },
-    { id: 'model-kit', name: 'ModelKit', layer: 1, about: 'Assemble physical instruments from exciters, resonators and radiators.', env: ['node', 'browser', 'cpp'], uses: ['command-kit', 'audio-kit', 'spl-kit'], entry: './kits/model-kit/index.mjs', skill: './kits/model-kit/SKILL.md' },
-    { id: 'effect-kit', name: 'EffectKit', layer: 1, about: 'Build an effects panel across the 10 scientific Labs.', env: ['node', 'browser', 'cpp'], uses: ['locale-kit', 'command-kit', 'audio-kit', 'spl-kit'], entry: './kits/effect-kit/index.mjs', skill: './kits/effect-kit/SKILL.md' },
-    { id: 'control-kit', name: 'ControlKit', layer: 2, about: 'Bind accessible knobs, sliders and plain controls to commands.', env: ['browser', 'node'], uses: ['locale-kit', 'command-kit', 'atlas-kit'], entry: './kits/control-kit/index.mjs', skill: './kits/control-kit/SKILL.md' },
+    { id: 'app-kit', name: 'AppKit', layer: 3, about: '', env: ['node', 'browser'], uses: ['studio-kit', 'command-kit', 'control-kit', 'publish-kit'], entry: './kits/app-kit/index.mjs', skill: './kits/app-kit/SKILL.md' },
+    { id: 'spl-kit', name: 'SPLKit', layer: 1, about: '', env: ['node', 'browser'], uses: ['command-kit', 'music-kit', 'audio-kit'], entry: './kits/spl-kit/index.mjs', skill: './kits/spl-kit/SKILL.md' },
+    { id: 'instrument-kit', name: 'InstrumentKit', layer: 1, about: '', env: ['node', 'browser'], uses: ['spl-kit'], entry: './kits/instrument-kit/index.mjs', skill: './kits/instrument-kit/SKILL.md' },
+    { id: 'model-kit', name: 'ModelKit', layer: 1, about: '', env: ['node', 'browser', 'cpp'], uses: ['command-kit', 'audio-kit', 'spl-kit'], entry: './kits/model-kit/index.mjs', skill: './kits/model-kit/SKILL.md' },
+    { id: 'effect-kit', name: 'EffectKit', layer: 1, about: '', env: ['node', 'browser', 'cpp'], uses: ['locale-kit', 'command-kit', 'audio-kit', 'spl-kit'], entry: './kits/effect-kit/index.mjs', skill: './kits/effect-kit/SKILL.md' },
+    { id: 'control-kit', name: 'ControlKit', layer: 2, about: '', env: ['browser', 'node'], uses: ['locale-kit', 'command-kit', 'atlas-kit'], entry: './kits/control-kit/index.mjs', skill: './kits/control-kit/SKILL.md' },
   ];
 }
 
@@ -971,7 +1012,10 @@ export async function loadSdkPalette() {
   }
   if (!kits.length) kits = fallbackKits();
   return {
-    kits,
+    kits: words.table(() => kits.map(k => {
+      const key = kitDescriptions[k.id];
+      return key ? { ...k, about: msg(key) } : k;
+    })),
     components: SDK_COMPONENTS,
     labs: EFFECT_LAB_IDS,
     templates: APP_TEMPLATES,
@@ -1065,7 +1109,7 @@ function normalizeVoice(raw, index) {
   const f = readOptionalFields(raw, `voices[${index}]`, 'Voice');
   const kind = typeof f.get('kind') === 'string' ? String(f.get('kind')) : 'synth';
   const id = typeof f.get('id') === 'string' && String(f.get('id')).trim() ? String(f.get('id')).trim() : `voice_${index + 1}`;
-  const name = typeof f.get('name') === 'string' && String(f.get('name')).trim() ? String(f.get('name')).trim() : `Voice ${index + 1}`;
+  const name = typeof f.get('name') === 'string' && String(f.get('name')).trim() ? String(f.get('name')).trim() : msg('spl-builder-factory', { n: index + 1 });
   if (kind === 'factory') {
     return {
       kind: 'factory',
@@ -1174,10 +1218,10 @@ function normalizeLayout(raw) {
   if (kind === 'tabs') {
     const src = Array.isArray(tabsRaw) ? tabsRaw : Array.isArray(items) ? items : [];
     tabs = src.map((entry, idx) => {
-      if (!isRecord(entry)) return { label: `Tab ${idx + 1}`, body: { kind: 'col', items: [] } };
+      if (!isRecord(entry)) return { label: msg('spl-builder-tab-number', { n: idx + 1 }), body: { kind: 'col', items: [] } };
       const tf = readFields(entry, `tabs[${idx}]`, 'Tab item');
       return {
-        label: typeof tf.get('label') === 'string' ? String(tf.get('label')) : `Tab ${idx + 1}`,
+        label: typeof tf.get('label') === 'string' ? String(tf.get('label')) : msg('spl-builder-tab-number', { n: idx + 1 }),
         body: normalizeLayout(tf.get('body')),
       };
     });
@@ -1286,8 +1330,8 @@ export function normalizeBlueprint(raw) {
     kind: 'app',
     meta: {
       id: safeId,
-      title: typeof metaF.get('title') === 'string' && String(metaF.get('title')).trim() ? String(metaF.get('title')) : 'Untitled App',
-      about: typeof metaF.get('about') === 'string' ? String(metaF.get('about')) : 'Built with Stellate SPL App Builder.',
+      title: typeof metaF.get('title') === 'string' && String(metaF.get('title')).trim() ? String(metaF.get('title')) : msg('spl-default-untitled-app'),
+      about: typeof metaF.get('about') === 'string' ? String(metaF.get('about')) : msg('spl-builder-default-about'),
       shell,
       color: typeof metaF.get('color') === 'string' && /^#[0-9a-fA-F]{6}$/.test(String(metaF.get('color'))) ? String(metaF.get('color')) : '#2a7fff',
       kits,
@@ -1310,32 +1354,32 @@ export function validateBlueprint(blueprint) {
   /** @type {BlueprintIssue[]} */
   const issues = [];
   if (!isRecord(blueprint) || blueprint.kind !== 'app') {
-    issues.push({ severity: 'error', path: 'kind', message: 'Blueprint must be an object with kind "app".' });
+    issues.push({ severity: 'error', path: 'kind', message: msg('spl-builder-kind') });
     return { ok: false, errors: issues.map(i => i.message), warnings: [], issues };
   }
   const meta = blueprint.meta;
   if (!meta.id || !/^[a-z0-9][a-z0-9-]*$/.test(meta.id)) {
-    issues.push({ severity: 'error', path: 'meta.id', message: 'meta.id must be lowercase kebab-case (letters, digits, hyphens).' });
+    issues.push({ severity: 'error', path: 'meta.id', message: msg('spl-builder-id') });
   }
   if (!meta.title.trim()) {
-    issues.push({ severity: 'error', path: 'meta.title', message: 'meta.title must not be empty.' });
+    issues.push({ severity: 'error', path: 'meta.title', message: msg('spl-builder-title-required') });
   }
   if (!['instrument', 'daw', 'minimal'].includes(meta.shell)) {
-    issues.push({ severity: 'error', path: 'meta.shell', message: `Unsupported shell "${meta.shell}".` });
+    issues.push({ severity: 'error', path: 'meta.shell', message: msg('spl-builder-unknown-shell', { name: meta.shell }) });
   }
   if (!meta.kits.length) {
-    issues.push({ severity: 'warn', path: 'meta.kits', message: 'meta.kits is empty; include at least "app-kit" and "spl-kit".' });
+    issues.push({ severity: 'warn', path: 'meta.kits', message: msg('spl-builder-kits') });
   }
 
   /** @type {Set<string>} */
   const voiceIds = new Set();
   blueprint.voices.forEach((v, i) => {
     if (voiceIds.has(v.id)) {
-      issues.push({ severity: 'error', path: `voices[${i}].id`, message: `Duplicate voice id "${v.id}".` });
+      issues.push({ severity: 'error', path: `voices[${i}].id`, message: msg('spl-builder-duplicate-voice', { name: v.id }) });
     }
     voiceIds.add(v.id);
     if (v.kind === 'factory' && (v.blend < 0 || v.blend > 100)) {
-      issues.push({ severity: 'warn', path: `voices[${i}].blend`, message: `Voice "${v.id}" blend should stay between 0 and 100.` });
+      issues.push({ severity: 'warn', path: `voices[${i}].blend`, message: msg('spl-builder-blend', { name: v.id }) });
     }
   });
 
@@ -1344,24 +1388,24 @@ export function validateBlueprint(blueprint) {
   const fxIds = new Set();
   blueprint.fx.forEach((fx, i) => {
     if (fxIds.has(fx.id)) {
-      issues.push({ severity: 'error', path: `fx[${i}].id`, message: `Duplicate effect id "${fx.id}".` });
+      issues.push({ severity: 'error', path: `fx[${i}].id`, message: msg('spl-builder-duplicate-effect', { name: fx.id }) });
     }
     fxIds.add(fx.id);
     if (!labSet.has(fx.lab)) {
-      issues.push({ severity: 'error', path: `fx[${i}].lab`, message: `Unknown Effect Lab "${fx.lab}". Expected one of ${EFFECT_LAB_IDS.join(', ')}.` });
+      issues.push({ severity: 'error', path: `fx[${i}].lab`, message: msg('spl-builder-lab-list', { name: fx.lab, labs: EFFECT_LAB_IDS.join(', ') }) });
     }
   });
 
   /** @param {AppLayoutNode} node @param {string} path */
   const checkNode = (node, path) => {
     if (node.voiceId && !voiceIds.has(node.voiceId)) {
-      issues.push({ severity: 'error', path: `${path}.voiceId`, message: `Unknown voiceId "${node.voiceId}".` });
+      issues.push({ severity: 'error', path: `${path}.voiceId`, message: msg('spl-builder-voice', { name: node.voiceId }) });
     }
     if (node.kind === 'view_lab' && node.lab && !labSet.has(node.lab)) {
-      issues.push({ severity: 'error', path: `${path}.lab`, message: `Unknown Effect Lab "${node.lab}".` });
+      issues.push({ severity: 'error', path: `${path}.lab`, message: msg('spl-builder-lab', { name: node.lab }) });
     }
     if (node.action?.voiceId && !voiceIds.has(node.action.voiceId)) {
-      issues.push({ severity: 'error', path: `${path}.action.voiceId`, message: `Action references unknown voiceId "${node.action.voiceId}".` });
+      issues.push({ severity: 'error', path: `${path}.action.voiceId`, message: msg('spl-builder-action-voice', { name: node.action.voiceId }) });
     }
     if (node.body) checkNode(node.body, `${path}.body`);
     if (node.items) node.items.forEach((child, i) => checkNode(child, `${path}.items[${i}]`));
@@ -1371,12 +1415,12 @@ export function validateBlueprint(blueprint) {
 
   blueprint.rules.forEach((rule, i) => {
     if (rule.action.voiceId && !voiceIds.has(rule.action.voiceId)) {
-      issues.push({ severity: 'error', path: `rules[${i}].action.voiceId`, message: `Rule references unknown voiceId "${rule.action.voiceId}".` });
+      issues.push({ severity: 'error', path: `rules[${i}].action.voiceId`, message: msg('spl-builder-rule-voice', { name: rule.action.voiceId }) });
     }
   });
   blueprint.keys.forEach(({ action }, i) => {
     if (action.voiceId && !voiceIds.has(action.voiceId)) {
-      issues.push({ severity: 'error', path: `keys[${i}].action.voiceId`, message: `Key references unknown voiceId "${action.voiceId}".` });
+      issues.push({ severity: 'error', path: `keys[${i}].action.voiceId`, message: msg('spl-builder-key-voice', { name: action.voiceId }) });
     }
   });
 
@@ -1490,7 +1534,7 @@ function splNode(node, depth) {
   }
   if (node.kind === 'card') {
     const body = node.body ?? { kind: 'col', items: [] };
-    return `card(${splStr(node.title ?? 'Section')}, ${splNode(body, depth)})`;
+    return `card(${splStr(node.title ?? msg('spl-builder-section'))}, ${splNode(body, depth)})`;
   }
   if (node.kind === 'tabs') {
     const tabs = node.tabs ?? [];
@@ -1499,49 +1543,49 @@ function splNode(node, depth) {
     return `tabs_view([\n${body}\n${pad}])`;
   }
   if (node.kind === 'slider') {
-    return `ui_slider(${splStr(node.key ?? 'amount')}, ${splStr(node.label ?? 'Amount')}, ${node.min ?? 0}, ${node.max ?? 100}, ${node.step ?? 1}, ${typeof node.value === 'number' ? node.value : 50})`;
+    return `ui_slider(${splStr(node.key ?? 'amount')}, ${splStr(node.label ?? msg('tx-param-amount'))}, ${node.min ?? 0}, ${node.max ?? 100}, ${node.step ?? 1}, ${typeof node.value === 'number' ? node.value : 50})`;
   }
   if (node.kind === 'choice') {
-    return `ui_choice(${splStr(node.key ?? 'mode')}, ${splStr(node.label ?? 'Mode')}, ${splVal([...(node.options ?? [])])}, ${splVal(node.value === undefined ? node.options?.[0] ?? '' : node.value)})`;
+    return `ui_choice(${splStr(node.key ?? 'mode')}, ${splStr(node.label ?? msg('tx-param-mode'))}, ${splVal([...(node.options ?? [])])}, ${splVal(node.value === undefined ? node.options?.[0] ?? '' : node.value)})`;
   }
   if (node.kind === 'picker') {
-    return `ui_picker(${splStr(node.key ?? 'pick')}, ${splStr(node.label ?? 'Choice')}, ${splVal([...(node.options ?? [])])}, ${splVal(node.value === undefined ? node.options?.[0] ?? '' : node.value)})`;
+    return `ui_picker(${splStr(node.key ?? 'pick')}, ${splStr(node.label ?? msg('tx-fam-choice'))}, ${splVal([...(node.options ?? [])])}, ${splVal(node.value === undefined ? node.options?.[0] ?? '' : node.value)})`;
   }
   if (node.kind === 'toggle') {
-    return `ui_toggle(${splStr(node.key ?? 'active')}, ${splStr(node.label ?? 'Active')}, ${node.value === true ? 'true' : 'false'})`;
+    return `ui_toggle(${splStr(node.key ?? 'active')}, ${splStr(node.label ?? msg('io-active'))}, ${node.value === true ? 'true' : 'false'})`;
   }
   if (node.kind === 'field') {
-    return `ui_field(${splStr(node.key ?? 'text')}, ${splStr(node.label ?? 'Text')}, ${splStr(String(node.value ?? ''))}, ${splStr(node.placeholder ?? '')})`;
+    return `ui_field(${splStr(node.key ?? 'text')}, ${splStr(node.label ?? msg('spl-builder-text'))}, ${splStr(String(node.value ?? ''))}, ${splStr(node.placeholder ?? '')})`;
   }
   if (node.kind === 'steps') {
-    return `ui_steps(${splStr(node.key ?? 'steps')}, ${splStr(node.label ?? 'Steps')}, ${node.count ?? 16}, ${splVal(Array.isArray(node.value) ? node.value : [])})`;
+    return `ui_steps(${splStr(node.key ?? 'steps')}, ${splStr(node.label ?? msg('spl-builder-steps'))}, ${node.count ?? 16}, ${splVal(Array.isArray(node.value) ? node.value : [])})`;
   }
   if (node.kind === 'keyboard') {
-    return `ui_keyboard(${splStr(node.key ?? 'notes')}, ${splStr(node.label ?? 'Keys')}, ${node.low ?? 48}, ${node.octaves ?? 2})`;
+    return `ui_keyboard(${splStr(node.key ?? 'notes')}, ${splStr(node.label ?? msg('spl-builder-keys'))}, ${node.low ?? 48}, ${node.octaves ?? 2})`;
   }
   if (node.kind === 'xy') {
-    return `ui_xy(${splStr(node.x ?? 'cutoff')}, ${splStr(node.y ?? 'res')}, ${splStr(node.label ?? 'XY Pad')})`;
+    return `ui_xy(${splStr(node.x ?? 'cutoff')}, ${splStr(node.y ?? 'res')}, ${splStr(node.label ?? msg('spl-builder-xy-pad'))})`;
   }
   if (node.kind === 'button') {
-    return `ui_button(${splStr(node.label ?? 'Action')}, ${splAction(node.action ?? { do: 'play', bpm: 112 })})`;
+    return `ui_button(${splStr(node.label ?? msg('spl-builder-action-label'))}, ${splAction(node.action ?? { do: 'play', bpm: 112 })})`;
   }
   if (node.kind === 'text') {
     return `ui_text(${splStr(String(node.value ?? node.label ?? ''))})`;
   }
-  if (node.kind === 'view_factory') return `view_factory(${splStr(node.title ?? 'Instrument Factory')}, ${splStr(node.voiceId ?? 'lead')})`;
-  if (node.kind === 'view_model') return `view_model(${splStr(node.title ?? 'Physical Model')}, ${splStr(node.voiceId ?? 'body')})`;
-  if (node.kind === 'view_rack') return `view_rack(${splStr(node.title ?? 'Modular Rack')}, ${splStr(node.voiceId ?? 'rack')})`;
-  if (node.kind === 'view_lab') return `view_lab(${splStr(node.title ?? 'Effect Lab')}, ${splStr(node.lab ?? 'VERBLAB')})`;
-  if (node.kind === 'view_score') return `view_score(${splStr(node.title ?? 'Score')}, ${splStr(node.clef ?? 'treble')}, ${node.bars ?? 4})`;
-  if (node.kind === 'view_physics') return `view_physics(${splStr(node.title ?? 'Physics Stage')}, ${splStr(node.scene ?? 'drop')})`;
-  if (node.kind === 'view_scope') return `view_scope(${splStr(node.title ?? 'Scope')}, ${splStr(node.mode ?? 'wave')})`;
-  if (node.kind === 'view_sampler') return `view_sampler(${splStr(node.title ?? 'Sampler')}, ${node.maxSeconds ?? 4})`;
-  if (node.kind === 'view_fifths') return `view_fifths(${splStr(node.title ?? 'Circle of Fifths')}, ${splStr(node.key ?? 'C')})`;
-  if (node.kind === 'view_chords') return `view_chords(${splStr(node.title ?? 'Progression')}, ${splStr(node.prog ?? 'I - vi - IV - V')})`;
-  if (node.kind === 'view_mixer') return `view_mixer(${splStr(node.title ?? 'Mixer')})`;
-  if (node.kind === 'view_stage') return `view_stage(${splStr(node.title ?? 'Acoustic Stage')})`;
-  if (node.kind === 'view_transport') return `view_transport(${splStr(node.title ?? 'Transport')}, ${node.bpm ?? 112})`;
-  if (node.kind === 'view_export') return `view_export(${splStr(node.title ?? 'Export')}, ${splVal([...(node.formats ?? ['wav', 'midi', 'spl'])])})`;
+  if (node.kind === 'view_factory') return `view_factory(${splStr(node.title ?? msg('spl-builder-instrument-factory'))}, ${splStr(node.voiceId ?? 'lead')})`;
+  if (node.kind === 'view_model') return `view_model(${splStr(node.title ?? msg('spl-builder-physical-model'))}, ${splStr(node.voiceId ?? 'body')})`;
+  if (node.kind === 'view_rack') return `view_rack(${splStr(node.title ?? msg('spl-builder-modular-rack'))}, ${splStr(node.voiceId ?? 'rack')})`;
+  if (node.kind === 'view_lab') return `view_lab(${splStr(node.title ?? msg('spl-builder-effect-lab'))}, ${splStr(node.lab ?? 'VERBLAB')})`;
+  if (node.kind === 'view_score') return `view_score(${splStr(node.title ?? msg('spl-builder-smufl-score'))}, ${splStr(node.clef ?? 'treble')}, ${node.bars ?? 4})`;
+  if (node.kind === 'view_physics') return `view_physics(${splStr(node.title ?? msg('spl-builder-physics-stage-label'))}, ${splStr(node.scene ?? 'drop')})`;
+  if (node.kind === 'view_scope') return `view_scope(${splStr(node.title ?? msg('spl-builder-scope'))}, ${splStr(node.mode ?? 'wave')})`;
+  if (node.kind === 'view_sampler') return `view_sampler(${splStr(node.title ?? msg('spl-builder-sampler'))}, ${node.maxSeconds ?? 4})`;
+  if (node.kind === 'view_fifths') return `view_fifths(${splStr(node.title ?? msg('spl-builder-circle-of-fifths-label'))}, ${splStr(node.key ?? 'C')})`;
+  if (node.kind === 'view_chords') return `view_chords(${splStr(node.title ?? msg('spl-builder-progression'))}, ${splStr(node.prog ?? 'I - vi - IV - V')})`;
+  if (node.kind === 'view_mixer') return `view_mixer(${splStr(node.title ?? msg('spl-builder-mixer'))})`;
+  if (node.kind === 'view_stage') return `view_stage(${splStr(node.title ?? msg('spl-builder-acoustic-stage'))})`;
+  if (node.kind === 'view_transport') return `view_transport(${splStr(node.title ?? msg('spl-default-transport'))}, ${node.bpm ?? 112})`;
+  if (node.kind === 'view_export') return `view_export(${splStr(node.title ?? msg('spl-builder-button-export'))}, ${splVal([...(node.formats ?? ['wav', 'midi', 'spl'])])})`;
   return splVal(cloneJsonRecord(node));
 }
 
@@ -1592,6 +1636,9 @@ export function blueprintToSpl(blueprint) {
 
 // ---- Pure-JS recursive-descent parser for `use "app"` SPL scripts
 
+// Only diagnostics written for the editor can cross the parser boundary.
+class BuilderError extends Error {}
+
 /** @param {string} name @param {readonly Json[]} args @returns {Json} */
 function callAppBuiltin(name, args) {
   /** @param {number} i */
@@ -1610,7 +1657,7 @@ function callAppBuiltin(name, args) {
 
   switch (name) {
     case 'app_meta':
-      return { id: s(0, 'my-spl-app'), title: s(1, 'Untitled App'), about: s(2, ''), shell: s(3, 'instrument'), color: s(4, '#2a7fff'), kits: arr(5) };
+      return { id: s(0, 'my-spl-app'), title: s(1, msg('spl-default-untitled-app')), about: s(2, ''), shell: s(3, 'instrument'), color: s(4, '#2a7fff'), kits: arr(5) };
     case 'app_def': {
       const fxArg = a(3);
       const fxVal = Array.isArray(fxArg)
@@ -1622,40 +1669,40 @@ function callAppBuiltin(name, args) {
     }
     case 'row': return { kind: 'row', items: arr(0) };
     case 'col': return { kind: 'col', items: arr(0) };
-    case 'card': return { kind: 'card', title: s(0, 'Section'), body: rec(1) };
-    case 'tab_item': return { label: s(0, 'Tab'), body: rec(1) };
+    case 'card': return { kind: 'card', title: s(0, msg('spl-builder-section')), body: rec(1) };
+    case 'tab_item': return { label: s(0, msg('spl-default-tab')), body: rec(1) };
     case 'tabs_view': return { kind: 'tabs', items: arr(0) };
     case 'grid_view': return { kind: 'grid', cols: n(0, 2), items: arr(1) };
-    case 'ui_slider': return { kind: 'slider', key: s(0, 'amount'), label: s(1, 'Amount'), min: n(2, 0), max: n(3, 100), step: n(4, 1), value: n(5, 50) };
-    case 'ui_choice': return { kind: 'choice', key: s(0, 'mode'), label: s(1, 'Mode'), options: arr(2), value: args.length > 3 ? args[3] ?? null : '' };
-    case 'ui_picker': return { kind: 'picker', key: s(0, 'pick'), label: s(1, 'Choice'), options: arr(2), value: args.length > 3 ? args[3] ?? null : '' };
-    case 'ui_toggle': return { kind: 'toggle', key: s(0, 'active'), label: s(1, 'Active'), value: Boolean(a(2)) };
-    case 'ui_field': return { kind: 'field', key: s(0, 'text'), label: s(1, 'Text'), value: s(2, ''), placeholder: s(3, '') };
-    case 'ui_steps': return { kind: 'steps', key: s(0, 'steps'), label: s(1, 'Steps'), count: n(2, 16), value: arr(3) };
-    case 'ui_keyboard': return { kind: 'keyboard', key: s(0, 'notes'), label: s(1, 'Keys'), low: n(2, 48), octaves: n(3, 2) };
-    case 'ui_xy': return { kind: 'xy', x: s(0, 'cutoff'), y: s(1, 'res'), label: s(2, 'XY Pad') };
-    case 'ui_button': return { kind: 'button', label: s(0, 'Action'), action: rec(1) };
+    case 'ui_slider': return { kind: 'slider', key: s(0, 'amount'), label: s(1, msg('tx-param-amount')), min: n(2, 0), max: n(3, 100), step: n(4, 1), value: n(5, 50) };
+    case 'ui_choice': return { kind: 'choice', key: s(0, 'mode'), label: s(1, msg('tx-param-mode')), options: arr(2), value: args.length > 3 ? args[3] ?? null : '' };
+    case 'ui_picker': return { kind: 'picker', key: s(0, 'pick'), label: s(1, msg('tx-fam-choice')), options: arr(2), value: args.length > 3 ? args[3] ?? null : '' };
+    case 'ui_toggle': return { kind: 'toggle', key: s(0, 'active'), label: s(1, msg('io-active')), value: Boolean(a(2)) };
+    case 'ui_field': return { kind: 'field', key: s(0, 'text'), label: s(1, msg('spl-builder-text')), value: s(2, ''), placeholder: s(3, '') };
+    case 'ui_steps': return { kind: 'steps', key: s(0, 'steps'), label: s(1, msg('spl-builder-steps')), count: n(2, 16), value: arr(3) };
+    case 'ui_keyboard': return { kind: 'keyboard', key: s(0, 'notes'), label: s(1, msg('spl-builder-keys')), low: n(2, 48), octaves: n(3, 2) };
+    case 'ui_xy': return { kind: 'xy', x: s(0, 'cutoff'), y: s(1, 'res'), label: s(2, msg('spl-builder-xy-pad')) };
+    case 'ui_button': return { kind: 'button', label: s(0, msg('spl-builder-action-label')), action: rec(1) };
     case 'ui_text': return { kind: 'text', value: s(0, '') };
-    case 'factory_voice': return { kind: 'factory', id: s(0, 'lead'), name: s(1, 'Factory Voice'), voiceA: s(2, 'Grand piano, model'), voiceB: s(3, 'None'), blend: n(4, 40), resonator: s(5, 'Native') };
-    case 'model_voice': return { kind: 'model', id: s(0, 'body'), name: s(1, 'Physical Voice'), exciter: s(2, 'mallet'), body: s(3, 'bar'), radiator: s(4, 'air'), touch: n(5, 50), ring: n(6, 55) };
-    case 'rack_voice': return { kind: 'rack', id: s(0, 'rack'), name: s(1, 'Modular Rack'), modules: arr(2), cables: arr(3) };
-    case 'synth_voice': return { kind: 'synth', id: s(0, 'synth'), name: s(1, 'Synth'), preset: s(2, 'Tine piano, FM'), cutoff: n(3, 72), res: n(4, 24), drive: n(5, 12) };
+    case 'factory_voice': return { kind: 'factory', id: s(0, 'lead'), name: s(1, msg('spl-default-factory-voice')), voiceA: s(2, 'Grand piano, model'), voiceB: s(3, 'None'), blend: n(4, 40), resonator: s(5, 'Native') };
+    case 'model_voice': return { kind: 'model', id: s(0, 'body'), name: s(1, msg('spl-default-physical-voice')), exciter: s(2, 'mallet'), body: s(3, 'bar'), radiator: s(4, 'air'), touch: n(5, 50), ring: n(6, 55) };
+    case 'rack_voice': return { kind: 'rack', id: s(0, 'rack'), name: s(1, msg('spl-builder-modular-rack')), modules: arr(2), cables: arr(3) };
+    case 'synth_voice': return { kind: 'synth', id: s(0, 'synth'), name: s(1, msg('folder-synth')), preset: s(2, 'Tine piano, FM'), cutoff: n(3, 72), res: n(4, 24), drive: n(5, 12) };
     case 'fx_lab': return { kind: 'lab', id: s(0, 'fx'), lab: s(1, 'VERBLAB'), mix: n(2, 35), params: rec(3) };
     case 'fx_chain': return { kind: 'fx_chain', items: arr(0) };
-    case 'view_factory': return { kind: 'view_factory', title: s(0, 'Instrument Factory'), voiceId: s(1, 'lead') };
-    case 'view_model': return { kind: 'view_model', title: s(0, 'Physical Model'), voiceId: s(1, 'body') };
-    case 'view_rack': return { kind: 'view_rack', title: s(0, 'Modular Rack'), voiceId: s(1, 'rack') };
-    case 'view_lab': return { kind: 'view_lab', title: s(0, 'Effect Lab'), lab: s(1, 'VERBLAB') };
-    case 'view_score': return { kind: 'view_score', title: s(0, 'Score'), clef: s(1, 'treble'), bars: n(2, 4) };
-    case 'view_physics': return { kind: 'view_physics', title: s(0, 'Physics Stage'), scene: s(1, 'drop') };
-    case 'view_scope': return { kind: 'view_scope', title: s(0, 'Scope'), mode: s(1, 'wave') };
-    case 'view_sampler': return { kind: 'view_sampler', title: s(0, 'Sampler'), maxSeconds: n(1, 4) };
-    case 'view_fifths': return { kind: 'view_fifths', title: s(0, 'Circle of Fifths'), key: s(1, 'C') };
-    case 'view_chords': return { kind: 'view_chords', title: s(0, 'Progression'), prog: s(1, 'I - vi - IV - V') };
-    case 'view_mixer': return { kind: 'view_mixer', title: s(0, 'Mixer') };
-    case 'view_stage': return { kind: 'view_stage', title: s(0, 'Acoustic Stage') };
-    case 'view_transport': return { kind: 'view_transport', title: s(0, 'Transport'), bpm: n(1, 112) };
-    case 'view_export': return { kind: 'view_export', title: s(0, 'Export'), formats: arr(1) };
+    case 'view_factory': return { kind: 'view_factory', title: s(0, msg('spl-builder-instrument-factory')), voiceId: s(1, 'lead') };
+    case 'view_model': return { kind: 'view_model', title: s(0, msg('spl-builder-physical-model')), voiceId: s(1, 'body') };
+    case 'view_rack': return { kind: 'view_rack', title: s(0, msg('spl-builder-modular-rack')), voiceId: s(1, 'rack') };
+    case 'view_lab': return { kind: 'view_lab', title: s(0, msg('spl-builder-effect-lab')), lab: s(1, 'VERBLAB') };
+    case 'view_score': return { kind: 'view_score', title: s(0, msg('spl-builder-smufl-score')), clef: s(1, 'treble'), bars: n(2, 4) };
+    case 'view_physics': return { kind: 'view_physics', title: s(0, msg('spl-builder-physics-stage-label')), scene: s(1, 'drop') };
+    case 'view_scope': return { kind: 'view_scope', title: s(0, msg('spl-builder-scope')), mode: s(1, 'wave') };
+    case 'view_sampler': return { kind: 'view_sampler', title: s(0, msg('spl-builder-sampler')), maxSeconds: n(1, 4) };
+    case 'view_fifths': return { kind: 'view_fifths', title: s(0, msg('spl-builder-circle-of-fifths-label')), key: s(1, 'C') };
+    case 'view_chords': return { kind: 'view_chords', title: s(0, msg('spl-builder-progression')), prog: s(1, 'I - vi - IV - V') };
+    case 'view_mixer': return { kind: 'view_mixer', title: s(0, msg('spl-builder-mixer')) };
+    case 'view_stage': return { kind: 'view_stage', title: s(0, msg('spl-builder-acoustic-stage')) };
+    case 'view_transport': return { kind: 'view_transport', title: s(0, msg('spl-default-transport')), bpm: n(1, 112) };
+    case 'view_export': return { kind: 'view_export', title: s(0, msg('spl-builder-button-export')), formats: arr(1) };
     case 'act_play': return { do: 'play', bpm: n(0, 112) };
     case 'act_stop': return { do: 'stop' };
     case 'act_note': return { do: 'note', voiceId: s(0, 'main'), midi: n(1, 60), vel: n(2, 96) };
@@ -1670,7 +1717,7 @@ function callAppBuiltin(name, args) {
     case 'on_key': return { on: 'key', key: s(0, 'space'), action: rec(1) };
     case 'on_impact': return { on: 'impact', source: s(0, 'prop'), action: rec(1) };
     default:
-      throw new Error(`Unknown app builder call "${name}"`);
+      throw new BuilderError(msg('spl-builder-unknown-call', { name }));
   }
 }
 
@@ -1705,7 +1752,7 @@ function tokenizeSpl(src) {
           j++;
         }
       }
-      if (j >= src.length) throw new Error('Unterminated string literal.');
+      if (j >= src.length) throw new BuilderError(msg('spl-builder-string'));
       tokens.push({ t: 'str', v: buf });
       i = j + 1;
       continue;
@@ -1746,7 +1793,7 @@ function tokenizeSpl(src) {
       i++;
       continue;
     }
-    throw new Error(`Unexpected character "${ch}" in SPL app source.`);
+    throw new BuilderError(msg('spl-builder-character', { name: ch }));
   }
   return tokens;
 }
@@ -1808,7 +1855,7 @@ function callSplStdlib(name, args) {
       const xs = args[0];
       const val = args[1] ?? null;
       if (!Array.isArray(xs)) return { matched: true, value: [val] };
-      if (xs.length >= 2048) throw new Error('List exceeds maximum builder size (2048).');
+      if (xs.length >= 2048) throw new BuilderError(msg('spl-builder-list-limit', { limit: '2048' }));
       const next = [...xs, structuredClone(val)];
       // Mutate in place only if runtime created it as a mutable array inside evaluator.
       Reflect.set(xs, xs.length, structuredClone(val));
@@ -1835,7 +1882,7 @@ function isSplTruthy(v) {
  */
 export function parseSplApp(source, opts = {}) {
   if (typeof source !== 'string' || !source.trim()) {
-    return { ok: false, blueprint: null, errors: ['SPL source is empty.'], engine: 'parser' };
+    return { ok: false, blueprint: null, errors: [msg('spl-builder-empty-source')], engine: 'parser' };
   }
   const safeOpts = readOptionalFields(opts, 'opts', 'parseSplApp options');
   const evaluate = safeOpts.get('evaluate');
@@ -1849,8 +1896,8 @@ export function parseSplApp(source, opts = {}) {
         return { ok: val.ok, blueprint: bp, errors: val.errors, engine: 'evaluator' };
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return { ok: false, blueprint: null, errors: [msg], engine: 'evaluator' };
+      const detail = err instanceof Error ? err.message : String(err);
+      return { ok: false, blueprint: null, errors: [detail], engine: 'evaluator' };
     }
   }
   try {
@@ -1861,7 +1908,7 @@ export function parseSplApp(source, opts = {}) {
     const MAX_STEPS = 50000;
     const MAX_DEPTH = 32;
     const tick = () => {
-      if (++steps > MAX_STEPS) throw new Error('SPL app script exceeded maximum evaluation steps.');
+      if (++steps > MAX_STEPS) throw new BuilderError(msg('spl-builder-steps-limit'));
     };
     const peek = (offset = 0) => tokens[pos + offset];
     const next = () => tokens[pos++];
@@ -1875,14 +1922,14 @@ export function parseSplApp(source, opts = {}) {
     const expectSym = v => {
       const tok = next();
       if (!tok || tok.t !== 'sym' || tok.v !== v) {
-        throw new Error(`Expected "${v}" but found ${tok ? JSON.stringify(tok.v) : 'end of input'}.`);
+        throw new BuilderError(msg('spl-builder-expected', { expected: v, found: tok ? JSON.stringify(tok.v) : msg('spl-builder-end') }));
       }
     };
     /** @param {string} v */
     const expectKw = v => {
       const tok = next();
       if (!tok || tok.t !== 'id' || tok.v !== v) {
-        throw new Error(`Expected "${v}" but found ${tok ? JSON.stringify(tok.v) : 'end of input'}.`);
+        throw new BuilderError(msg('spl-builder-expected', { expected: v, found: tok ? JSON.stringify(tok.v) : msg('spl-builder-end') }));
       }
     };
 
@@ -1909,7 +1956,7 @@ export function parseSplApp(source, opts = {}) {
     /** @returns {SplExpr} */
     const parsePrimary = () => {
       const tok = peek();
-      if (!tok) throw new Error('Unexpected end of input.');
+      if (!tok) throw new BuilderError(msg('spl-builder-unexpected-end'));
       if (tok.t === 'str') { next(); return { kind: 'lit', value: tok.v }; }
       if (tok.t === 'num') { next(); return { kind: 'lit', value: Number(tok.v) }; }
       if (tok.t === 'sym' && tok.v === '(') {
@@ -1936,7 +1983,7 @@ export function parseSplApp(source, opts = {}) {
         const entries = [];
         while (peek() && !isSym('}')) {
           const kt = next();
-          if (!kt || (kt.t !== 'id' && kt.t !== 'str')) throw new Error('Expected map key.');
+          if (!kt || (kt.t !== 'id' && kt.t !== 'str')) throw new BuilderError(msg('spl-builder-map-key'));
           expectSym(':');
           entries.push({ key: kt.v, expr: parseOr() });
           if (isSym(',')) next();
@@ -1964,7 +2011,7 @@ export function parseSplApp(source, opts = {}) {
         }
         return { kind: 'var', name: tok.v };
       }
-      throw new Error(`Unexpected token ${JSON.stringify(tok.v)}.`);
+      throw new BuilderError(msg('spl-builder-token', { name: JSON.stringify(tok.v) }));
     };
 
     /** @returns {SplExpr} */
@@ -1974,7 +2021,7 @@ export function parseSplApp(source, opts = {}) {
         if (isSym('.')) {
           next();
           const prop = next();
-          if (!prop || prop.t !== 'id') throw new Error('Expected property name after ".".');
+          if (!prop || prop.t !== 'id') throw new BuilderError(msg('spl-builder-property'));
           expr = { kind: 'prop', target: expr, prop: prop.v };
         } else if (isSym('[')) {
           next();
@@ -2066,13 +2113,13 @@ export function parseSplApp(source, opts = {}) {
       if (isKw('use')) {
         next();
         const mod = next();
-        if (!mod || mod.t !== 'str') throw new Error('Expected library name string after "use".');
+        if (!mod || mod.t !== 'str') throw new BuilderError(msg('spl-builder-use'));
         return { kind: 'use' };
       }
       if (isKw('let')) {
         next();
         const nameTok = next();
-        if (!nameTok || nameTok.t !== 'id') throw new Error('Expected variable name after "let".');
+        if (!nameTok || nameTok.t !== 'id') throw new BuilderError(msg('spl-builder-let'));
         expectSym('=');
         return { kind: 'let', name: nameTok.v, expr: parseOr() };
       }
@@ -2083,13 +2130,13 @@ export function parseSplApp(source, opts = {}) {
       if (isKw('def')) {
         next();
         const nameTok = next();
-        if (!nameTok || nameTok.t !== 'id') throw new Error('Expected function name after "def".');
+        if (!nameTok || nameTok.t !== 'id') throw new BuilderError(msg('spl-builder-def'));
         expectSym('(');
         /** @type {string[]} */
         const params = [];
         while (peek() && !isSym(')')) {
           const p = next();
-          if (!p || p.t !== 'id') throw new Error('Expected parameter name.');
+          if (!p || p.t !== 'id') throw new BuilderError(msg('spl-builder-param'));
           params.push(p.v);
           if (isSym(',')) next();
           else break;
@@ -2119,7 +2166,7 @@ export function parseSplApp(source, opts = {}) {
       if (isKw('for')) {
         next();
         const nameTok = next();
-        if (!nameTok || nameTok.t !== 'id') throw new Error('Expected loop variable name after "for".');
+        if (!nameTok || nameTok.t !== 'id') throw new BuilderError(msg('spl-builder-for'));
         expectKw('in');
         const iter = parseOr();
         const body = parseBlock(new Set(['end']));
@@ -2163,7 +2210,7 @@ export function parseSplApp(source, opts = {}) {
       if (expr.kind === 'lit') return structuredClone(expr.value);
       if (expr.kind === 'var') {
         const v = lookupVar(scopes, expr.name);
-        if (v === undefined) throw new Error(`Unknown identifier "${expr.name}".`);
+        if (v === undefined) throw new BuilderError(msg('spl-builder-unknown-name', { name: expr.name }));
         return v;
       }
       if (expr.kind === 'list') return expr.items.map(item => evalExpr(item, scopes));
@@ -2214,12 +2261,12 @@ export function parseSplApp(source, opts = {}) {
           case '+': {
             if (typeof l === 'number' && typeof r === 'number') return l + r;
             if (Array.isArray(l) && Array.isArray(r)) {
-              if (l.length + r.length > 2048) throw new Error('List exceeds maximum builder size (2048).');
+              if (l.length + r.length > 2048) throw new BuilderError(msg('spl-builder-list-limit', { limit: '2048' }));
               return l.concat(r);
             }
             const left = l === null ? 'none' : String(l);
             const right = r === null ? 'none' : String(r);
-            if (left.length + right.length > 65536) throw new Error('Text exceeds maximum builder size (65536).');
+            if (left.length + right.length > 65536) throw new BuilderError(msg('spl-builder-text-limit', { limit: '65536' }));
             return left + right;
           }
           case '-': return Number(l) - Number(r);
@@ -2227,7 +2274,7 @@ export function parseSplApp(source, opts = {}) {
           case '/':
           case '%': {
             const d = Number(r);
-            if (d === 0) throw new Error('Division by zero in SPL app source.');
+            if (d === 0) throw new BuilderError(msg('spl-builder-zero'));
             return expr.op === '/' ? Number(l) / d : Number(l) % d;
           }
           case '==': return JSON.stringify(l) === JSON.stringify(r);
@@ -2249,7 +2296,7 @@ export function parseSplApp(source, opts = {}) {
       const args = expr.args.map(a => evalExpr(a, scopes));
       const fn = funcs.get(expr.name);
       if (fn) {
-        if (++depth > MAX_DEPTH) throw new Error('SPL app function recursion exceeded maximum depth.');
+        if (++depth > MAX_DEPTH) throw new BuilderError(msg('spl-builder-depth'));
         try {
           /** @type {Map<string, Json>} */
           const local = new Map();
@@ -2320,7 +2367,7 @@ export function parseSplApp(source, opts = {}) {
               : typeof seq === 'object' && seq !== null
                 ? Object.keys(seq)
                 : [];
-          if (items.length > 2048) throw new Error('SPL app loop exceeded maximum iteration count (2048).');
+          if (items.length > 2048) throw new BuilderError(msg('spl-builder-loop-limit', { limit: '2048' }));
           for (const entry of items) {
             if (top) top.set(stmt.name, entry);
             const out = evalBlock(stmt.body, scopes);
@@ -2339,13 +2386,13 @@ export function parseSplApp(source, opts = {}) {
     const result = evalBlock(program, [rootScope]).value;
 
     if (typeof result !== 'object' || result === null || Array.isArray(result) || Reflect.get(result, 'kind') !== 'app') {
-      return { ok: false, blueprint: null, errors: ['SPL app source must return app_def(...).'], engine: 'parser' };
+      return { ok: false, blueprint: null, errors: [msg('spl-builder-return-app')], engine: 'parser' };
     }
     const bp = normalizeBlueprint(cloneJsonRecord(result));
     const val = validateBlueprint(bp);
     return { ok: val.ok, blueprint: bp, errors: val.errors, engine: 'parser' };
   } catch (err) {
-    return { ok: false, blueprint: null, errors: [err instanceof Error ? err.message : String(err)], engine: 'parser' };
+    return { ok: false, blueprint: null, errors: [err instanceof BuilderError ? err.message : msg('spl-builder-invalid-spl-app-code')], engine: 'parser' };
   }
 }
 
@@ -2446,45 +2493,35 @@ export function buildLlmPrompt(blueprint, palette, opts = {}) {
   const goalRaw = safeOpts.get('goal');
   const goal = typeof goalRaw === 'string' && goalRaw.trim()
     ? goalRaw.trim()
-    : 'Enhance this Stellate app with richer controls, expressive sound routing, and cohesive layout.';
+    : msg('spl-brief-default');
   const includeCatalog = safeOpts.get('includeCatalog') !== false;
-  const spl = blueprintToSpl(bp);
-
+  const voices = bp.voices.map(v => v.id).join(', ');
   const lines = [
-    `# Stellate SPL App Builder Brief — ${bp.meta.title}`,
+    '# ' + msg('spl-brief-title', { name: bp.meta.title }),
     '',
-    `## Goal`,
+    '## ' + msg('spl-brief-goal'),
     goal,
     '',
-    `## Rules`,
-    `- Return ONLY a complete, valid \`use "app"\` SPL program with \`return app_def(meta, state, voices, fx, layout, rules, bindings)\` inside \`def build_app() ... end\`. Finish with \`let app = build_app()\`.`,
-    `- You may use \`let\`, \`def ... end\` helpers, \`for x in 0..n ... end\`, \`if / elif / else / end\`, arithmetic, and string concatenation.`,
-    `- Keep \`meta.id\` lowercase kebab-case (\`${bp.meta.id}\`).`,
-    `- Only use these Effect Lab IDs: ${EFFECT_LAB_IDS.join(', ')}.`,
-    `- Reference only voice IDs declared inside \`voices\` (currently: ${bp.voices.map(v => v.id).join(', ') || 'none'}).`,
+    '## ' + msg('spl-builder-ins-rules'),
+    '- ' + msg('spl-brief-program'),
+    '- ' + msg('spl-brief-syntax'),
+    '- ' + msg('spl-brief-id', { id: bp.meta.id }),
+    '- ' + msg('spl-brief-labs', { labs: EFFECT_LAB_IDS.join(', ') }),
+    '- ' + (voices ? msg('spl-brief-voices', { voices }) : msg('spl-brief-no-voices')),
     '',
   ];
-
   if (includeCatalog) {
-    lines.push('## Available SPL App Builder Helpers');
+    lines.push('## ' + msg('spl-brief-helpers'));
     for (const c of palette.components) {
-      lines.push(`- \`${c.splFn}(...)\` (${c.kit}): ${c.summary}`);
+      lines.push('- ' + msg('spl-brief-helper', { fn: c.splFn, kit: c.kit, summary: c.summary }));
     }
-    lines.push('', `## Available SDK Kits (${palette.kits.length})`);
+    lines.push('', '## ' + msg('spl-brief-kits', { count: palette.kits.length }));
     for (const k of palette.kits) {
-      lines.push(`- **${k.name}** (\`${k.id}\`, Layer ${k.layer}): ${k.about}`);
+      lines.push('- ' + msg('spl-brief-kit', { name: k.name, id: k.id, layer: k.layer, about: k.about }));
     }
     lines.push('');
   }
-
-  lines.push(
-    '## Current SPL Source',
-    '```spl',
-    spl.trimEnd(),
-    '```',
-    '',
-    'Reply with the updated SPL source block so it can be pasted directly into Apply.',
-  );
+  lines.push('## ' + msg('spl-brief-source'), '```spl', blueprintToSpl(bp).trimEnd(), '```', '', msg('spl-brief-reply'));
   // Keep assertNonEmptyString referenced for boundary validation consistency when needed
   void assertNonEmptyString(bp.meta.id, 'meta.id', 'App id');
   return lines.join('\n');

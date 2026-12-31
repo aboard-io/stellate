@@ -365,3 +365,30 @@ test('a nonnumeric BPM schedules sixteenths at the default tempo', () => {
     await preview(null,broken).onExport?.(kind,SPLKit.blueprintToAppBundle(starter),starter,starter.state);
   });
 }
+
+test('changing languages refreshes starters, controls, diagnostics and the brief without editing a draft', async () => {
+  const { default: words } = await import('../ui/lib/l10n/index.js');
+  const palette = await SPLKit.loadSdkPalette();
+  const draft = structuredClone(starter);
+  const en = words.lang();
+  try {
+    words.setLang('en-XA', false);
+    const first = palette.templates[0];
+    assert.ok(first);
+    assert.notEqual(first.blueprint.meta.title, draft.meta.title);
+    assert.notEqual(first.blueprint.voices[0]?.name, draft.voices[0]?.name);
+    assert.notEqual(first.blueprint.layout.items?.[0]?.title, draft.layout.items?.[0]?.title);
+    assert.equal(first.blueprint.meta.id, draft.meta.id);
+    assert.deepEqual(first.blueprint.state, draft.state);
+    assert.equal(palette.components[0]?.label, words.t('spl-builder-component-slider'));
+    assert.deepEqual(SPLKit.parseSplApp(SPLKit.blueprintToSpl(draft)).blueprint, draft);
+    const bad = SPLKit.parseSplApp('return no_such_call()');
+    assert.deepEqual(bad.errors, [words.t('spl-builder-unknown-call', { name: 'no_such_call' })]);
+    const dup = SPLKit.validateBlueprint({ ...draft, voices: [...draft.voices, ...draft.voices] });
+    assert.equal(dup.errors[0], words.t('spl-builder-duplicate-voice', { name: 'lead' }));
+    assert.ok(SPLKit.buildLlmPrompt(draft, palette).includes(words.t('spl-brief-goal')));
+  } finally {
+    words.setLang(en, false);
+  }
+  assert.deepEqual(palette.templates[0]?.blueprint, draft);
+});

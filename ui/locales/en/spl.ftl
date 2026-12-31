@@ -2346,23 +2346,23 @@ browse-sdk-app-builder = App Builder
 browse-sdk-starter = Starter app
 
 spl-app-starter-instrument-factory-mini-name = Instrument Factory Mini
-spl-app-starter-instrument-factory-mini-about = Blend two instruments from the 12-family bank through a shared resonator and reverb lab.
+spl-app-starter-instrument-factory-mini-about = Blend two instruments with a shared resonator and reverb.
 spl-app-starter-modular-rack-synth-name = Modular Rack Synth
-spl-app-starter-modular-rack-synth-about = Patchable VCO, SVF, LFO, and delay rack with XY filter control and live oscilloscope.
+spl-app-starter-modular-rack-synth-about = Patch a synth, sweep the filter, and watch the waveform.
 spl-app-starter-score-harmony-coach-name = Score & Harmony Coach
-spl-app-starter-score-harmony-coach-about = Pair SMuFL engraved notation with the circle of fifths and chord progression builder.
+spl-app-starter-score-harmony-coach-about = Explore a score, the circle of fifths, and chord progressions.
 spl-app-starter-foley-physics-stage-name = Foley Physics Stage
-spl-app-starter-foley-physics-stage-about = Drop physical mallets onto resonant bars and plates inside an acoustic room.
+spl-app-starter-foley-physics-stage-about = Drop mallets onto bars and plates in a room.
 spl-app-starter-beat-fx-workbench-name = Beat & FX Workbench
-spl-app-starter-beat-fx-workbench-about = 16-step beat maker wired through BEATLAB, FUZZLAB, and LIMITLAB with live scope.
+spl-app-starter-beat-fx-workbench-about = Make a 16-step beat with three effects and a scope.
 spl-app-starter-blank-app-name = Blank App Canvas
-spl-app-starter-blank-app-about = Start clean and drag controls, instruments, labs, and SDK views onto your form.
+spl-app-starter-blank-app-about = Drag controls, instruments, and effects onto a blank canvas.
 spl-app-starter-orbital-choir-cathedral-name = Orbital Choir Cathedral
-spl-app-starter-orbital-choir-cathedral-about = 3-tab cathedral blending sung soprano, bowed glass, and a physical plate through four Effect Labs.
+spl-app-starter-orbital-choir-cathedral-about = Blend a soprano, bowed glass, and a plate with four effects.
 spl-app-starter-euclidean-acid-machine-name = Euclidean Acid Machine
 spl-app-starter-euclidean-acid-machine-about = Combine an acid bass line, drums and four effects.
 spl-app-starter-glass-physics-poly-opera-name = Glass Physics Poly-Opera
-spl-app-starter-glass-physics-poly-opera-about = Collision-driven acoustic opera combining physics impacts, live sampler capture, SMuFL score, and looper.
+spl-app-starter-glass-physics-poly-opera-about = Turn collisions into music with a sampler, score, and looper.
 
 spl-app-doc-app-meta = Declare metadata and SDK kit dependencies for an SPL app.
 spl-app-doc-app-def = Return a complete declarative SPL app blueprint.
@@ -2372,7 +2372,7 @@ spl-app-doc-card = Titled section card framing controls or views.
 spl-app-doc-tab-item = Single page inside tabs_view().
 spl-app-doc-tabs-view = Tabbed workspace switching between app pages.
 spl-app-doc-grid-view = Multi-column responsive grid layout.
-spl-app-doc-ui-slider = Accessible Plain UI slider bound to a state key.
+spl-app-doc-ui-slider = Link a slider to a state key.
 spl-app-doc-ui-choice = Segmented choice control bound to a state key.
 spl-app-doc-ui-picker = Dropdown picker menu bound to a state key.
 spl-app-doc-ui-toggle = Boolean on/off toggle switch.
@@ -2383,43 +2383,43 @@ spl-app-doc-ui-xy = Two-axis tactile XY pad.
 spl-app-doc-ui-button = Button firing an action on click.
 spl-app-doc-ui-text = Inline caption text block.
 spl-app-doc-factory-voice = Dual-voice Instrument Factory blend (12 families).
-spl-app-doc-model-voice = Physical model instrument built with ModelKit.
+spl-app-doc-model-voice = Build a voice from a physical model.
 spl-app-doc-rack-voice = Modular synth rack patch.
 spl-app-doc-synth-voice = Classic synth voice preset.
-spl-app-doc-fx-lab = Insert one of the 10 scientific EffectKit Labs.
+spl-app-doc-fx-lab = Add an effect.
 spl-app-doc-fx-chain = Series chain of Effect Lab inserts.
 spl-app-doc-view-factory = Embed the Instrument Factory dual-voice view.
 spl-app-doc-view-model = Embed the Physical Model workbench view.
 spl-app-doc-view-rack = Embed the Modular Rack patch view.
-spl-app-doc-view-lab = Embed one of the 10 scientific Effect Lab displays.
+spl-app-doc-view-lab = Show an effect panel.
 spl-app-doc-view-score = Show a score preview.
-spl-app-doc-view-physics = Embed a PhysicsKit collision stage.
+spl-app-doc-view-physics = Show collisions on a stage.
 spl-app-doc-view-scope = Show a scope preview.
 spl-app-doc-view-sampler = Show a sampler preview.
 spl-app-doc-view-fifths = Embed an interactive Circle of Fifths ring.
 spl-app-doc-view-chords = Embed an editable chord progression strip.
-spl-app-doc-view-mixer = Embed a RoomKit mixer console.
-spl-app-doc-view-stage = Embed a RoomKit acoustic room stage.
+spl-app-doc-view-mixer = Show a mixer.
+spl-app-doc-view-stage = Place instruments and microphones in a room.
 spl-app-doc-view-transport = Embed play/stop/BPM transport controls.
-spl-app-doc-view-export = Embed PublishKit WAV/MIDI/SPL/Bundle export buttons.
+spl-app-doc-view-export = Add buttons to export audio, MIDI, SPL, or a bundle.
 spl-app-doc-act-play = Start transport playback at BPM.
 spl-app-doc-act-stop = Stop transport playback.
 spl-app-doc-act-note = Trigger a single note on a voice.
 spl-app-doc-act-chord = Trigger a chord on a voice.
 spl-app-doc-act-set = Set an app state value.
 spl-app-doc-act-toggle = Toggle a boolean state value.
-spl-app-doc-act-cmd = Run a CommandKit command.
+spl-app-doc-act-cmd = Run a command.
 spl-app-doc-act-export = Export wav, midi, spl, json, or bundle.
-spl-app-doc-act-open-daw = Open a Stellate DAW room.
+spl-app-doc-act-open-daw = Open a studio room.
 spl-app-doc-on-change = Run action when a state key changes.
 spl-app-doc-on-beat = Run action on a beat interval.
 spl-app-doc-on-key = Bind a keyboard shortcut to an action.
-spl-app-doc-on-impact = Trigger action on a PhysicsKit collision.
+spl-app-doc-on-impact = Run an action when objects collide.
 spl-app-doc-factory-view = SDK view for Instrument Factory.
 spl-app-doc-model-view = SDK view for Physical Model.
-spl-app-doc-score-view = SDK view for SMuFL notation.
+spl-app-doc-score-view = Show a score.
 spl-app-doc-lab-view = SDK view for an Effect Lab display.
-spl-app-doc-physics-view = SDK view for a PhysicsKit stage.
+spl-app-doc-physics-view = Show a physics stage.
 spl-app-doc-scope-view = SDK view for an oscilloscope.
 spl-app-doc-sampler-view = SDK view for live sampling.
 spl-app-doc-transport-bar = SDK transport control strip.
@@ -2432,13 +2432,16 @@ spl-lib-doc = SPL library
 spl-builder-tab-layout = Layout
 spl-builder-no-audio-export = Open the standalone builder to export audio.
 spl-builder-pad-keys = Arrow keys adjust { $x } and { $y }.
-spl-builder-score = { $clef } score
+spl-builder-score = Score · { $clef }
 # Bars are measures of music.
-spl-builder-score-bars = { $clef } · { $bars } bars
+spl-builder-score-bars = { $clef } · { $bars ->
+    [one] { $bars } bar
+   *[other] { $bars } bars
+    }
 spl-builder-component-slider = Slider
-spl-builder-component-choice = Segmented Choice
-spl-builder-component-picker = Picker Menu
-spl-builder-component-toggle = Toggle Switch
+spl-builder-component-choice = Choice buttons
+spl-builder-component-picker = Menu
+spl-builder-component-toggle = Switch
 spl-builder-component-field = Text Field
 spl-builder-component-steps = Step Strip
 # Piano keys on screen.
@@ -2446,44 +2449,44 @@ spl-builder-component-keyboard = Piano Keys
 # Two axes of one control.
 spl-builder-component-xy = XY Pad
 spl-builder-component-button = Action Button
-spl-builder-component-text = Caption Text
+spl-builder-component-text = Caption
 spl-builder-component-view-factory = Instrument Factory
 spl-builder-component-view-model = Physical Model
 spl-builder-component-view-rack = Modular Rack
 spl-builder-component-view-sampler = Live Sampler
 spl-builder-component-view-lab = Effect Lab Display
-spl-builder-component-view-score = SMuFL Score
+spl-builder-component-view-score = Score
 spl-builder-component-view-physics = Physics Stage
 spl-builder-component-view-scope = Scope / Spectrum
 spl-builder-component-view-fifths = Circle of Fifths
 spl-builder-component-view-chords = Chord Progression
-spl-builder-component-view-mixer = Mixer Console
+spl-builder-component-view-mixer = Mixer
 spl-builder-component-view-stage = Acoustic Room
 # Controls to play and stop a song.
-spl-builder-component-view-transport = Transport Bar
-spl-builder-component-view-export = Export & Share
-spl-builder-component-row = Row Split
-spl-builder-component-col = Column Stack
-spl-builder-component-card = Section Card
-spl-builder-component-grid = Grid Layout
-spl-builder-component-tabs = Tabs Container
+spl-builder-component-view-transport = Playback controls
+spl-builder-component-view-export = Export
+spl-builder-component-row = Row
+spl-builder-component-col = Column
+spl-builder-component-card = Section
+spl-builder-component-grid = Grid
+spl-builder-component-tabs = Tabs
 spl-builder-kit-locale-kit = Translate labels, format units and choose how to spell a note.
 spl-builder-kit-command-kit = Define commands, undo edits and explain why an action is unavailable.
 spl-builder-kit-music-kit = Spell pitches, transpose notes and build chords or rhythms.
 spl-builder-kit-song-kit = Mix four instruments or find a score by composer.
 spl-builder-kit-audio-kit = Run an audio host, render blocks and measure the signal.
-spl-builder-kit-spl-kit = Connect SPL to app commands or turn a studio definition into an Atlas view.
-spl-builder-kit-instrument-kit = Read an SPL instrument, edit its controls and save a playable setting.
+spl-builder-kit-spl-kit = Connect SPL to commands or create a studio view.
+spl-builder-kit-instrument-kit = Edit an instrument and save its settings.
 spl-builder-kit-model-kit = Assemble a physical instrument from exciters, resonators and radiators.
 spl-builder-kit-effect-kit = Build an effects panel and plot its response.
 spl-builder-kit-mod-kit = Evaluate envelopes, oscillators and automation lanes.
-spl-builder-kit-video-kit = Drive the VSE-88 video chip and check its resource limits.
+spl-builder-kit-video-kit = Control video playback and check resource limits.
 spl-builder-kit-atlas-kit = Arrange views, register plugins and check a theme’s contrast.
 spl-builder-kit-control-kit = Bind accessible knobs and sliders to commands.
 spl-builder-kit-room-kit = Place instruments and microphones in a room or open a Studio Template.
 spl-builder-kit-studio-kit = Choose music views and validate an app manifest.
 spl-builder-kit-doc-kit = Extract SPL examples from Markdown and offer help for a command.
-spl-builder-kit-verify-kit = Check command behavior, theme contrast and rendered audio in Node.
+spl-builder-kit-verify-kit = Check commands, theme contrast, and rendered audio.
 spl-builder-kit-composition-kit = Arrange phrases and turn tracks into an editable studio song.
 spl-builder-kit-performance-kit = Listen to MIDI and grade a live performance against a phrase.
 spl-builder-kit-analysis-kit = Measure pitch, note boundaries and spectra in a recording.
@@ -2492,9 +2495,21 @@ spl-builder-kit-notation-kit = Engrave a phrase and locate the notes under a mov
 spl-builder-kit-physics-kit = Turn motion into timed impacts in an acoustic room.
 spl-builder-kit-publish-kit = Exchange playable documents, studio links, WAV recordings and MIDI files.
 spl-builder-kit-app-kit = Mount a standalone app with history, persistence and resource cleanup.
-spl-builder-counts = Voices { $voices } · Effects { $labs } · Rules { $rules } · Kits { $kits }
+spl-builder-counts = { $voices ->
+    [one] { $voices } voice
+   *[other] { $voices } voices
+    } · { $labs ->
+    [one] { $labs } effect
+   *[other] { $labs } effects
+    } · { $rules ->
+    [one] { $rules } rule
+   *[other] { $rules } rules
+    } · { $kits ->
+    [one] { $kits } kit
+   *[other] { $kits } kits
+    }
 spl-builder-beat = Beat { $n }
-spl-builder-play-bpm = Play at { $bpm } BPM
+spl-builder-play-bpm = Play at { $bpm } { -bpm }
 spl-builder-note = Note { $vid } · MIDI { $midi }
 spl-builder-chord = Chord { $vid } · { $notes }
 spl-builder-action = Action { $name }
@@ -2514,8 +2529,14 @@ spl-builder-add = Add { $name }
 spl-builder-node = Component { $name }
 # A voice is an instrument sound.
 spl-builder-factory = Voice { $n }
-spl-builder-issues = Issues { $n }
-spl-builder-kit-count = Kits { $n } · { $shell }
+spl-builder-issues = { $n ->
+    [one] { $n } issue
+   *[other] { $n } issues
+    }
+spl-builder-kit-count = { $n ->
+    [one] { $n } kit
+   *[other] { $n } kits
+    } · { $shell }
 spl-builder-circle-of-fifths = Circle of fifths
 spl-builder-physics-stage = Physics stage
 spl-builder-ready = Ready
@@ -2539,7 +2560,7 @@ spl-builder-keys = Keys
 spl-builder-xy-pad = XY Pad
 spl-builder-action-label = Action
 spl-builder-effect-lab = Effect Lab
-spl-builder-smufl-score = SMuFL Score
+spl-builder-smufl-score = Score
 spl-builder-circle-of-fifths-label = Circle of Fifths
 spl-builder-click-to-trigger-physics-impact-rules = Trigger impact
 spl-builder-physics-stage-label = Physics Stage
@@ -2573,7 +2594,7 @@ spl-builder-app-properties = App settings
 spl-builder-field-title = Title
 spl-builder-app-id-kebab-case = App ID (lowercase with hyphens)
 spl-builder-about = About
-spl-builder-shell = Shell
+spl-builder-shell = Layout
 spl-builder-accent-color = Accent Color
 spl-builder-app-props = App settings
 spl-builder-label = Label
@@ -2617,3 +2638,194 @@ spl-builder-cannot-format-invalid-spl = Cannot format invalid SPL.
 spl-builder-format = Format
 spl-builder-valid-spl-app-blueprint-ctrl-enter-to-apply = Press Ctrl+Enter or ⌘+Enter to apply.
 spl-builder-ok = OK
+
+## App Builder defaults and diagnostics
+
+spl-default-type-words = Type words…
+spl-default-filter-xy = Filter XY
+spl-default-play-phrase = Play Phrase
+# Initial label in a starter app.
+spl-default-physical-voice = Physical Voice
+spl-default-reverb-lab = Reverb Lab
+spl-default-oscilloscope = Oscilloscope
+spl-default-transport = Transport
+spl-default-lead-blend = Lead Blend
+spl-default-dual-voice-blender = Dual Voice Blender
+spl-default-performance = Performance
+spl-default-a-b-blend = A / B Blend
+spl-default-space-mix = Space Mix
+spl-default-phrase-steps = Phrase Steps
+# Initial label in a starter app.
+spl-default-audition-keys = Audition Keys
+spl-default-west-coast-skiff = West Coast rack
+spl-default-patch-bay = Patch Bay
+spl-default-live-scope = Live Scope
+spl-default-delay-lab = Delay Lab
+spl-default-play-rack = Play Rack
+spl-default-study-piano = Study Piano
+spl-default-study-tempo = Study Tempo
+# Initial label in a starter app.
+spl-default-answer-keys = Answer Keys
+# Initial label in a starter app.
+spl-default-wooden-bar = Wooden Bar
+spl-default-collision-stage = Collision Stage
+spl-default-prop-material = Prop Material
+spl-default-room-mic-placement = Room Mic Placement
+spl-default-drop-prop = Drop Prop
+# Initial label in a starter app.
+spl-default-drum-head = Drum Head
+spl-default-beat-clock = Beat Clock
+spl-default-16-step-pattern = 16-Step Pattern
+spl-default-beat-lab = Beat Lab
+spl-default-fuzz-lab = Fuzz Lab
+spl-default-limit-lab = Limit Lab
+spl-default-one-shot-capture = One-Shot Capture
+spl-default-bounce = Bounce
+# Initial label in a starter app.
+spl-default-main-voice = Main Voice
+# Initial label in a starter app.
+spl-default-play-note = Play Note
+spl-default-glass-choir = Glass Choir
+spl-default-cathedral-plate = Cathedral Plate
+spl-default-sub-halo = Sub Halo
+spl-default-cathedral-clock = Cathedral Clock
+spl-default-orbital-pendulum = Orbital Pendulum
+spl-default-cathedral-mics = Cathedral Mics
+spl-default-halo-scope = Halo Scope
+spl-default-cantus-firmus = Main melody
+spl-default-modal-ring = Modal Ring
+spl-default-choir-lyrics = Choir Lyrics
+spl-default-latin-syllables = Latin syllables…
+spl-default-choir-manuals = Choir keyboard
+spl-default-labs = Labs
+spl-default-sub-halo-skiff = Sub Halo rack
+spl-default-pitch-lab = Pitch Lab
+spl-default-mod-lab = Mod Lab
+spl-default-choir-bus = Choir Bus
+spl-default-acid-skiff = Acid rack
+spl-default-punch-drum = Punch Drum
+spl-default-fm-sub = FM Sub
+spl-default-acid-clock = Acid Clock
+spl-default-accent-drive = Accent Drive
+spl-default-euclidean-acid-grid = Euclidean Acid Grid
+spl-default-acid-scope = Acid Scope
+spl-default-filter-lab = Filter Lab
+spl-default-acid-mixer = Acid Mixer
+spl-default-glass-aria = Glass Aria
+# Initial label in a starter app.
+spl-default-marimba-bar = Marimba Bar
+spl-default-theater = Theater
+spl-default-drop-stage = Drop Stage
+# Initial label in a starter app.
+spl-default-voice-capture = Voice Capture
+spl-default-loop-feedback = Loop Feedback
+spl-default-libretto = Libretto
+spl-default-enter-sung-words = Enter sung words…
+spl-default-trigger-glass-drop = Trigger Glass Drop
+spl-default-score-mix = Score & Mix
+spl-default-opera-score = Opera Score
+spl-default-loop-lab = Loop Lab
+spl-default-freq-lab = Freq Lab
+spl-default-pit-orchestra = Pit Orchestra
+spl-default-archive = Save
+spl-default-untitled-app = Untitled App
+spl-default-tab = Tab
+# Initial label in a starter app.
+spl-default-factory-voice = Factory Voice
+spl-builder-kind = Use an app blueprint with kind “app”.
+spl-builder-id = Use lowercase letters, numbers, and hyphens in the app ID.
+spl-builder-title-required = Enter an app title.
+spl-builder-unknown-shell = Unknown layout “{ $name }”.
+spl-builder-kits = Include app-kit and spl-kit.
+spl-builder-duplicate-voice = Duplicate voice ID “{ $name }”.
+spl-builder-blend = Set the blend for “{ $name }” between 0 and 100.
+spl-builder-duplicate-effect = Duplicate effect ID “{ $name }”.
+spl-builder-lab-list = Unknown effect “{ $name }”. Choose from { $labs }.
+spl-builder-voice = Unknown voice “{ $name }”.
+spl-builder-lab = Unknown effect “{ $name }”.
+spl-builder-action-voice = The action uses an unknown voice “{ $name }”.
+spl-builder-rule-voice = The rule uses an unknown voice “{ $name }”.
+spl-builder-key-voice = The key uses an unknown voice “{ $name }”.
+spl-builder-empty-source = Enter SPL code.
+spl-builder-return-app = Return app_def(...) from your SPL code.
+spl-builder-end = the end of the code
+spl-builder-unknown-call = Unknown function “{ $name }”.
+spl-builder-string = Close the quoted text.
+spl-builder-character = Unexpected character “{ $name }”.
+spl-builder-list-limit = A list can have up to { $limit } items.
+spl-builder-steps-limit = The script took too many steps.
+spl-builder-expected = Expected { $expected } but found { $found }.
+spl-builder-unexpected-end = The code ended too soon.
+spl-builder-map-key = Enter a map key.
+spl-builder-token = Unexpected token { $name }.
+spl-builder-property = Enter a property name after the dot.
+spl-builder-use = Put the library name in quotes after use.
+spl-builder-let = Enter a variable name after let.
+spl-builder-def = Enter a function name after def.
+spl-builder-param = Enter a parameter name.
+spl-builder-for = Enter a loop variable after for.
+spl-builder-unknown-name = Unknown name “{ $name }”.
+spl-builder-text-limit = Text can have up to { $limit } characters.
+spl-builder-zero = Cannot divide by zero.
+spl-builder-depth = Too many nested function calls.
+spl-builder-loop-limit = A loop can run up to { $limit } times.
+spl-builder-new-app = My SPL App
+spl-builder-default-about = Made in App Builder.
+spl-builder-tab-number = Tab { $n }
+spl-builder-code-label = SPL app code
+spl-builder-toggle = { $name } · { $state ->
+    [on] { spl-builder-on }
+   *[off] { spl-builder-off }
+    }
+spl-builder-axes = { $name } ({ $x } / { $y })
+spl-builder-layer = { $name } · Layer { $layer }
+spl-builder-voice-detail = { $name } ({ $detail })
+spl-builder-voice-id = ID { $id }
+spl-builder-lab-mix = { $name } mix
+spl-builder-mix-detail = { $name } { $value }%
+spl-builder-blend-detail = { $a } + { $b } · { $resonator }
+spl-builder-model-detail = { $exciter } → { $body } → { $radiator }
+spl-caption-grand = Grand staff
+spl-caption-daw = Workstation
+spl-caption-minimal = Minimal
+spl-caption-warm = Warm
+spl-caption-dark = Dark
+spl-caption-native = Original
+# A vibrating bar in a physical instrument.
+spl-caption-bar = Bar
+spl-caption-plate = Plate
+spl-caption-five = Euclidean 5/16
+spl-caption-seven = Euclidean 7/16
+spl-caption-slide = Acid slide
+spl-caption-drop = Drop
+spl-caption-orbit = Orbit
+spl-caption-pendulum = Pendulum
+
+## Copyable brief. Keep the SPL code in backticks unchanged.
+
+spl-brief-title = SPL app brief for { $name }
+spl-brief-goal = Goal
+spl-brief-default = Improve the controls, sound routing, and layout.
+spl-brief-program = Return only a complete SPL program. Start with `use "app"`. Inside `def build_app() ... end`, use `return app_def(meta, state, voices, fx, layout, rules, bindings)`. Finish with `let app = build_app()`.
+spl-brief-syntax = You can use `let`, `def ... end`, `for x in 0..n ... end`, `if / elif / else / end`, arithmetic, and joined strings.
+spl-brief-id = Keep `meta.id` lowercase with hyphens (`{ $id }`).
+spl-brief-labs = Use only these effect IDs — { $labs }.
+spl-brief-voices = Use only IDs declared in `voices`. Current IDs include { $voices }.
+spl-brief-no-voices = Declare each voice ID in `voices` before using it.
+spl-brief-helpers = SPL helpers
+spl-brief-helper = `{ $fn }(...)` ({ $kit }) — { $summary }
+spl-brief-kits = { $count ->
+    [one] { $count } available kit
+   *[other] { $count } available kits
+    }
+spl-brief-kit = **{ $name }** (`{ $id }`, layer { $layer }) — { $about }
+spl-brief-source = Current SPL code
+spl-brief-reply = Return the updated SPL code so I can paste it into the editor.
+
+# Editable lyrics supplied with the starters.
+spl-default-chant = Eternal light
+spl-default-verse = O glass heart
+spl-default-syllable = la
+# Keep state and on_ in SPL syntax.
+spl-builder-state = state.{ $key } = { $value }
+spl-builder-event = on_{ $name }

@@ -14,7 +14,7 @@ D.OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRU
 if (M.OPTYPES && M.OPTYPES.length >= 9) D.OPTYPES = M.OPTYPES.slice();
 D.OPTYPE_TIP = { OFF: 'Silent', OSC: 'Oscillator', FM: 'Sine with feedback, for FM', TABLE: 'Wave cube',
   PD: 'Phase distortion', PLUCK: 'Plucked string', SAMPLE: 'Sample from the library', VOICE: 'Formant singer, 1 to 4 voices', DRUM: 'Analog drum' };
-for (const [k, v] of Object.entries(M.KINDS || {})) D.OPTYPE_TIP[k] = v.tip; // (spec 57: the kinds past DRUM, from the engine's table)
+for (const [k, v] of Object.entries(M.KINDS || {})) Object.defineProperty(D.OPTYPE_TIP, k, { enumerable: true, get: () => v.tip }); // (spec 57: the kinds past DRUM, from the engine's table)
 // an OSC's waves as a picker shows them, and the number each is in the song (8..10 were version 1's tables)
 // (section 31: by family, M.WAVE_FAMILIES)
 D.WAVE_VALS = pref('OSC_WAVES', [0, 1, 2, 3, 4, 5, 6, 7, 11, 12]).slice();
@@ -367,6 +367,11 @@ D.MANGLE_DEFS = [
     if (Array.isArray(ps) && ps.length && Array.isArray(ps[0])) d.p = /** @type {MangleParam[]} */ (ps);
     else if (Array.isArray(ps) && ps.length && typeof ps[0] === 'object')
       d.p = ps.map(q0 => { const q = /** @type {{ id?: string, key?: string, k?: string, list?: string[], opts?: string[], label?: string, text?: unknown, min?: number, max?: number, def?: number | string }} */ (q0), k = /** @type {string} */ (q.id || q.key || q.k), opts = q.list || q.opts; return /** @type {MangleParam} */ ([k, (q.label || k).toUpperCase(), opts ? 'o' : q.text ? 't' : 'n', opts || q.min || 0, opts ? 0 : (q.max || 0), q.def != null ? q.def : 0]); });
+    // Keep the engine data intact and resolve the label in the current language.
+    if (M.mangleLabel) for (const param of d.p) {
+      const label = param[1];
+      Object.defineProperty(param, 1, { enumerable: true, get: () => M.mangleLabel(label) });
+    }
     // the engine's table: a mangle's text (a progression, a theme, a genre) is p.text (GROOVE keeps p.genre)
     if (e.text && typeof e.text === 'object') {
       const tk = type === 'GROOVE' ? 'genre' : 'text';

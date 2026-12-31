@@ -8138,3 +8138,67 @@ files-original-failed = Original not saved
 files-save-original = Save original
 files-open-refused = Couldn't open this song. Choose Save original in Songs.
 files-read-failed = Couldn't read this song.
+
+## Sound source tips
+
+model-kind-phys-tip = Blow, bow, or strike a physical model.
+model-kind-add-tip = Give each partial its own envelope.
+model-kind-spectra-tip = Stretch, hold, blend, or scatter grains of sound.
+model-kind-vector-tip = Mix four waves with a joystick or a sequence.
+model-kind-splice-tip = Start with a sample and sustain it with a synth.
+model-kind-shaper-tip = Shape a wave or fold a complex oscillator.
+model-kind-formant-tip = Create formants with FOF, VOSIM, or LPC.
+model-kind-chaos-tip = Use chaotic oscillators and maps.
+model-kind-fm6-tip = Use six FM operators and 32 algorithms.
+model-kind-fm4-tip = Use four FM operators and eight waveforms.
+model-kind-piano-tip = Model a grand piano’s hammers, strings, and soundboard.
+model-kind-wind-tip = Model a wind player, reed, and tapered tube.
+model-kind-brass-tip = Model lips, a mouthpiece, a bore, and a bell.
+model-kind-built-tip = Build an instrument from parts, like a struck string.
+model-kind-guitar-tip = Model guitar strings, a pluck, and a body or pickup.
+model-kind-struck-tip = Model electric pianos, harpsichords, mallets, and bells.
+model-kind-net-tip = Connect sound sources so they can drive each other.
+model-kind-wild-tip = Synthesize shouts, birds, and machines.
+
+## Listening tips for section transitions
+
+model-transition-stutter = Repeat a slice faster and faster as the next bar approaches.
+model-transition-slowdown = Listen for the pitch dropping as the tape slows to a stop.
+model-transition-speed-up = Hear the pitch climb as the tape comes up to speed.
+model-transition-half-time = Count the beat while the sound moves at half speed.
+model-transition-double-time = Keep tapping the original pulse as the sound doubles in speed.
+model-transition-reverse = Listen for the swell before each drum hit when the bar plays backward.
+model-transition-shuffle = Pick out a drum hit. Where does it land when the slices change places?
+model-transition-scratch = Listen for the same sound moving forward and backward.
+model-transition-gate = Listen for the downbeat through a shifting pattern of gaps.
+model-transition-build = Listen for the roll tightening as the bass disappears.
+model-transition-echo-out = Follow the last sound as its echoes fade into the next section.
+model-transition-filter-drop = Follow the high notes as they fade. They come back on beat one.
+model-transition-pickup = Echoes the last 1/16 of the bar, then plays on.
+model-transition-auto = Listen for a different move each bar. Which one changes the pulse?
+model-transition-chopper = Listen for short repeats, gaps and changes of pitch on the beat.
+model-transition-splicer = Listen for pieces of the previous bar returning in a different order.
+model-transition-brake = Slow the tape for three parts, then leave the last part silent.
+model-transition-bounce = Answer half speed with double speed, twice.
+model-transition-backspin = Listen for a short scratch before the sound runs backward.
+model-transition-vapour = Close the filter and let a dotted echo hang in the air.
+model-transition-tripwire = Listen for the gate, then a burst of short repeats and a sudden silence.
+model-transition-ratchet = Go from half speed to a tightening drum roll.
+model-transition-takeoff = Hear the tape speed up, jump to double time and end in an echo.
+model-transition-breath = Listen for a gap after halfway, then a pickup into the next bar.
+model-transition-dropify = Roll the last slice faster, then stop just before the downbeat.
+
+## Note pattern controls
+
+mangle-label-accent-every = Accent every
+mangle-label-inversion = Inversion
+mangle-label-keep-beats = Keep beats
+# A pitch or measure in the pattern.
+mangle-label-low-note = Low note
+# A pitch or measure in the pattern.
+mangle-label-octave-note = Octave note
+# A pitch or measure in the pattern.
+mangle-label-on-bar = On bar
+mangle-label-repeats = Repeats
+mangle-label-time-ms = Time (ms)
+mangle-label-velocity-percent = Velocity (%)
