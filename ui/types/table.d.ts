@@ -829,6 +829,7 @@ interface S88TableRobotApi {
 }
 
 interface StandThingArg {
+  posed?: TableThing | undefined;
   flight?: boolean;
   bare?: boolean;
   v(id: string): number;

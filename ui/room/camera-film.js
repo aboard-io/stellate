@@ -41,7 +41,7 @@ function set() {
   const song = root.S88.song; if (!here() || !song) return null; clearTimeout(idle); idle = setTimeout(() => { stage?.end(); stage = null; }, IDLE);
   if (stage?.room.gl.isContextLost()) { stage.end(); stage = null; }
   const S = stage ||= make(), is = [song.tracks, song.optics, song.bpm, song.tapeTable]; if (is.every((v, i) => v === S.of[i])) return S;
-  S.of = is; S.liveFrame=null; S.live=null; S.on = C.at(song); S.last = ''; S.shown.clear(); S.rolls.clear(); if (!S.on) return S;
+  S.of = is; S.liveFrame=null; S.live=null; S.on = C.live?.()?.on ?? C.at(song); S.last = ''; S.shown.clear(); S.rolls.clear(); if (!S.on) return S;
   const s = S.on.state, tape = root.S88App?.tabletopTape?.(s)?.tape;
   const base = tape || { things: [], heads: [], way: [] };
   S.room.table({ ...base, light:s.light, room:s.room, style:s.style });

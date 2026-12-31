@@ -1040,9 +1040,9 @@ function face(options) {
       const now = live?.still && bar.querySelector('.mv-now');
       if (now) now.style.transform = 'translateX(' + (hi * 100).toFixed(1) + '%)';
     };
-    bar.sees = v => {
+    bar.sees = (v, live) => {
       const next = valid(key, v);
-      show(next);
+      show(next, live);
       const changed = values[key] !== next;
       values[key] = next;
       bar.recenter?.();

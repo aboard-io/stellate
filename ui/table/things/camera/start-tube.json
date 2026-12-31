@@ -7,5 +7,5 @@
     {"slot":5,"kind":"pegwheel","x":-14.9,"y":18.3,"turn":180,"set":{"COUNT":44.8,"WORN":25,"STRIKES":83.3,"LEVEL":72},"pins":[[0,34],[1,20],[2,66],[3,22],[4,36],[5,20],[6,70],[7,28],[8,34],[9,20],[10,64],[11,24],[12,36],[13,22],[14,72],[15,38]]},
     {"slot":6,"kind":"pegwheel","x":14.9,"y":16,"turn":0,"set":{"COUNT":31,"WORN":12,"STRIKES":50,"LEVEL":70},"pins":[[0,70],[5,56],[7,40]]},
     {"slot":7,"kind":"kaleidoscope","x":0,"y":62,"turn":0,"set":{"MIRRORS":50,"BITS":31.25,"LENGTH":69.2}},
-    {"slot":8,"kind":"camera","x":0,"y":128,"turn":-90,"set":{"AIM":12.5,"THROUGH":100,"LENS":33.4,"OPEN":0}}],
+    {"slot":8,"kind":"camera","x":0,"y":108,"turn":-90,"set":{"AIM":12.5,"THROUGH":100,"LENS":33.4,"OPEN":0}}],
   "strings": [[0,0,7,0,0,1]], "mics": [[-20,-44,50],[20,-44,50]], "bars": 4, "level": 66, "light": 74 }

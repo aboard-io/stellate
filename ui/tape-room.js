@@ -786,6 +786,7 @@ function make(canvas) {
   // stop the dolly, so fit the lens to the final, safe eye position.
   /** @param {CameraFrame} frame */
   const craneView = ({pts,yaw,pitch,reserve}) => {
+    if (!S.w || !S.h || !pts.length) return S.view;
     const mid=(/** @type {0|1|2} */ i)=>{
       let lo=Infinity,hi=-Infinity;
       for(const p of pts) {lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i]);}

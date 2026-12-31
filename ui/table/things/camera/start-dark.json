@@ -7,5 +7,5 @@
     {"slot":5,"kind":"pegwheel","x":-14.9,"y":18.3,"turn":180,"set":{"COUNT":44.8,"WORN":25,"STRIKES":83.3,"LEVEL":72},"pins":[[0,34],[1,20],[2,66],[3,22],[4,36],[5,20],[6,70],[7,28],[8,34],[9,20],[10,64],[11,24],[12,36],[13,22],[14,72],[15,38]]},
     {"slot":6,"kind":"pegwheel","x":14.9,"y":16,"turn":0,"set":{"COUNT":31,"WORN":12,"STRIKES":50,"LEVEL":70},"pins":[[0,70],[5,56],[7,40]]},
     {"slot":7,"kind":"prism","x":0,"y":46,"turn":0,"set":{"SPREAD":100}},
-    {"slot":8,"kind":"camera","x":10,"y":92,"turn":-95,"set":{"AIM":1.56,"HIGH":9.5,"LENS":39.5,"LIGHT":75}}],
+    {"slot":8,"kind":"camera","x":10,"y":92,"turn":-95,"set":{"AIM":1.56,"HIGH":8.5,"LENS":39.5,"LIGHT":75}}],
   "strings": [], "mics": [[-20,-44,50],[20,-44,50]], "bars": 4, "level": 66, "light": 12 }
