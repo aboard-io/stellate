@@ -24,10 +24,10 @@ thing camera v1
   control AIM "Points at" choice 0 64 "" "Which thing it keeps in its picture. 0: straight on, as it stands."
   control THROUGH "At its eyepiece" choice 0 1 "" "1: pointed at a kaleidoscope, it looks into it."
   control LENS "Lens" exp 14 200 "mm" "Short sees much of the room, long sees little of it and near."
-  control HIGH "Height" linear 8 220 "cm" "How high the camera is."
-  control BOOM "Arm" linear 0 160 "cm" "How far out on its arm it is, from the foot."
+  control HIGH "Height" linear 8 220 "cm" "Height of the level head. The support and anything under the arm set a lower limit."
+  control BOOM "Arm" linear 0 160 "cm" "Total reach with both sections straight and level."
   control ROUND "Arm round" linear -180 180 "°" "Where the arm points."
-  control GEARED "Geared down" choice 1 32 "" "How often its wheel goes round for the arm to go round once."
+  control GEARED "Geared down" choice 1 32 "" "Turns of the input shaft for one turn at a ratio of 1."
   control PAN "Turn aside" linear -60 60 "°" "Looks past what it points at."
   control TILT "Tilt" linear -45 45 "°" "Looks over it or under it."
   control LAZY "Lazy" linear 0 4 "beats" "How long it takes to follow what it points at."
@@ -35,9 +35,62 @@ thing camera v1
   control OPEN "Opening" linear 0 100 "%" "Wide open, only what is in focus is sharp."
   control LIGHT "Exposure" linear -2 2 "stops" "How light the film is."
   main LENS
-  group "Aim" AIM THROUGH PAN TILT LAZY
-  group "Arm" HIGH BOOM ROUND GEARED
+  group "Aim" AIM THROUGH PATH PAN TILT ROLL LAZY
+  group "Arm" HIGH BOOM EXTEND ROUND SHOULDER ELBOW GEARED
   group "Lens" LENS FOCUS OPEN LIGHT
+  visual
+  knob EXTEND = 0
+  control EXTEND "Extension" linear 0 2600 "cm" "Adds reach to both telescopic arms. The walls limit their travel."
+  knob PATH = 0
+  switch PATH "Follow the path" "Look along the direction of travel instead of at a fixed point."
+  knob ROUNDFROM = 0
+  control ROUNDFROM "Round shaft" choice 0 64 "" "0 takes the foot wheel. Choose a wheel by its slot plus one to take its shaft directly."
+  knob ROUNDRATE = 55
+  control ROUNDRATE "Round ratio" choice -10 10 "×" "Zero holds the axle. Negative reverses it. Geared down divides this ratio."
+  knob ROUNDARC = 0
+  control ROUNDARC "Round swing" linear 0 180 "°" "Degrees either side of the hand setting. Zero lets the wheel turn freely within its travel."
+  group "Round drive" ROUNDFROM ROUNDRATE ROUNDARC
+  knob SHOULDER = 50
+  control SHOULDER "Shoulder" linear -55 55 "°" "Raise or lower the first arm."
+  knob SHOULDERFROM = 0
+  control SHOULDERFROM "Shoulder shaft" choice 0 64 "" "0 takes the foot wheel. Choose a wheel by its slot plus one to take its shaft directly."
+  knob SHOULDERRATE = 50
+  control SHOULDERRATE "Shoulder ratio" choice -10 10 "×" "Zero holds the axle. Negative reverses it. Geared down divides this ratio."
+  knob SHOULDERARC = 0
+  control SHOULDERARC "Shoulder swing" linear 0 55 "°" "Degrees either side of the hand setting. Zero uses the full swing."
+  group "Shoulder drive" SHOULDERFROM SHOULDERRATE SHOULDERARC
+  knob ELBOW = 50
+  control ELBOW "Elbow" linear -180 180 "°" "Fold the outer arm back towards the post."
+  knob ELBOWFROM = 0
+  control ELBOWFROM "Elbow shaft" choice 0 64 "" "0 takes the foot wheel. Choose a wheel by its slot plus one to take its shaft directly."
+  knob ELBOWRATE = 50
+  control ELBOWRATE "Elbow ratio" choice -10 10 "×" "Zero holds the axle. Negative reverses it. Geared down divides this ratio."
+  knob ELBOWARC = 0
+  control ELBOWARC "Elbow swing" linear 0 180 "°" "Degrees either side of the hand setting. Zero lets the wheel turn freely within its travel."
+  group "Elbow drive" ELBOWFROM ELBOWRATE ELBOWARC
+  knob PANFROM = 0
+  control PANFROM "Pan shaft" choice 0 64 "" "0 takes the foot wheel. Choose a wheel by its slot plus one to take its shaft directly."
+  knob PANRATE = 50
+  control PANRATE "Pan ratio" choice -10 10 "×" "Zero holds the axle. Negative reverses it. Geared down divides this ratio."
+  knob PANARC = 0
+  control PANARC "Pan swing" linear 0 180 "°" "Degrees either side of the hand setting. Zero lets the wheel turn freely within its travel."
+  group "Pan drive" PANFROM PANRATE PANARC
+  knob TILTFROM = 0
+  control TILTFROM "Tilt shaft" choice 0 64 "" "0 takes the foot wheel. Choose a wheel by its slot plus one to take its shaft directly."
+  knob TILTRATE = 50
+  control TILTRATE "Tilt ratio" choice -10 10 "×" "Zero holds the axle. Negative reverses it. Geared down divides this ratio."
+  knob TILTARC = 0
+  control TILTARC "Tilt swing" linear 0 85 "°" "Degrees either side of the hand setting. Zero uses the full swing."
+  group "Tilt drive" TILTFROM TILTRATE TILTARC
+  knob ROLL = 50
+  control ROLL "Roll" linear -180 180 "°" "Turn the picture around the lens."
+  knob ROLLFROM = 0
+  control ROLLFROM "Roll shaft" choice 0 64 "" "0 takes the foot wheel. Choose a wheel by its slot plus one to take its shaft directly."
+  knob ROLLRATE = 50
+  control ROLLRATE "Roll ratio" choice -10 10 "×" "Zero holds the axle. Negative reverses it. Geared down divides this ratio."
+  knob ROLLARC = 0
+  control ROLLARC "Roll swing" linear 0 180 "°" "Degrees either side of the hand setting. Zero lets the wheel turn freely within its travel."
+  group "Roll drive" ROLLFROM ROLLRATE ROLLARC
   belt 0 0 11 1.6
   handle HIGH up
   handle ROUND across

@@ -20,13 +20,14 @@ const set = (/** @type {any} */ c, /** @type {any} */ q, /** @type {any} */ t, /
 const round = (/** @type {number} */ v) => Math.round(v * 1e4) / 1e4;
 
 /** what each does: { ops } or { why } */
-const DOES = /** @type {Record<string, (c: any, a: any) => any>} */ ({
+/** @type {Record<string, (c: any, a: any) => any>} */
+const DOES = {
   /** a camera at a thing. at: none, and it looks straight on. through: into it, where that is a kaleidoscope */
   aim(c, a) {
     const q = read(c.s); if (!q) return { why: msg('tabletop-why-no-table') }; const t = find(q, a.slot); if (!t || !camera(t)) return { why: msg('optics-why-no-camera') };
     const to = a.at == null ? null : find(q, a.at); if (a.at != null && !to) return { why: msg('tabletop-why-no-thing') }; if (to && to.slot === t.slot) return { why: msg('optics-why-itself') };
     if (a.through && to?.kind !== 'kaleidoscope') return { why: msg('optics-why-no-eyepiece') };
-    return set(c, q, t, { AIM: points(t, 'AIM', to ? to.slot : -1), THROUGH: a.through ? 100 : 0 });
+    return set(c, q, t, { AIM: points(t, 'AIM', to ? to.slot : -1), THROUGH: a.through ? 100 : 0, PATH: 0 });
   },
   /** a dial of any thing moved by an LFO of the Table's track, so far each way, in hundredths of the dial. amount 0: no more */
   sway(c, a) {
@@ -48,7 +49,7 @@ const DOES = /** @type {Record<string, (c: any, a: any) => any>} */ ({
     });
     return { ops };
   },
-});
+};
 const NEED = (/** @type {any} */ like, /** @type {string} */ kind) => (/** @type {any} */ c) => { const q = read(c.s); return !q ? ['room.use', { preset: 'drums' }] : q.things.some(like) ? null : ['room.add', { kind }]; };
 const first = (/** @type {any} */ c, /** @type {any} */ like) => read(c.s)?.things.find(like);
 const act = (/** @type {string} */ name, /** @type {any} */ args, /** @type {any} */ more) => ({

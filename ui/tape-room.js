@@ -1205,9 +1205,9 @@ function make(canvas) {
   }
   /** WHAT THE CAMERAS ASK FOR: all that stands here as a snapshot says it stood (ui/room/camera.js), seen from anywhere, with that eye's own
    *  culling and no marks of choosing. eye: { eye, to: [x, y, how high], lens: how far it sees up and down, in radians }. target: { fb, width, height } */
-  function render(snapshot, { eye, to, lens = 0.6 }, target) {
+  function render(snapshot, { eye, to, lens = 0.6, up = [0, 1, 0] }, target) {
     if (!S.table || gl.isContextLost()) return null; S.guests?.take?.(snapshot); string(); if (!S.bows) bend(0);
-    const was = { ...S }, kept = { lvp, sun }, w = target.width, h = target.height, from = [eye[0] - to[0], eye[2], eye[1] - to[1]], at = [0, to[2], 0], up = [0, 1, 0], dir = unit(sub(from, at)), right = unit(cross(up, dir)), far = Math.max(1, Math.hypot(...sub(from, at)));
+    const was = { ...S }, kept = { lvp, sun }, w = target.width, h = target.height, from = [eye[0] - to[0], eye[2], eye[1] - to[1]], at = [0, to[2], 0], dir = unit(sub(from, at)), right = unit(cross(up, dir)), far = Math.max(1, Math.hypot(...sub(from, at)));
     const near = Math.max(0.5, far * 0.02), end = far * 30 + 900, vp = mul(persp(lens, w / h, near, end), lookAt(from, at, up));
     try {
       Object.assign(S, { shot: { eye: from, dir, right, up: cross(dir, right), fov: lens, vp }, view: { x: to[0], y: to[1], h: 0, d: clamp(far * 1.3, 90, 1200), yaw: 0, pitch: 0.4 }, w, h, at: snapshot.secs, sel: '', over: '', sunYaw: 0 });

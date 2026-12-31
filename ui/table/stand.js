@@ -1438,7 +1438,7 @@ function make(room, T, units = () => []) {
         if (!row && waiting(t.slot)) continue;
         if (room.isHidden?.('g' + t.slot)) continue;
         const k = kindOf(t), g = given(t, step), z = T.sizeOf(t);
-        if (!row && small(t.x, t.y, Math.max(...z) * 0.6, z[2] / 2)) continue;
+        if (!row && t.kind !== 'camera' && small(t.x, t.y, Math.max(...z) * 0.6, z[2] / 2)) continue;
         if (!LOOKS[t.kind] && root.S88RoomParts?.load) {
           waits = true;
           if (!coming.has(t.kind)) {

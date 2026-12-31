@@ -2,10 +2,31 @@
 // Cameras on the Table: what they are pointed at, what moves the dials, and the film (ui/os/app/optics.js, docs/ROOM-PLAN.md)
 module.exports = (H, assert) => {
   const { S88C: C, S88App: A, S88: M, S88Doc: doc, S88Tabletop: T } = window;
-  const run = (id, a = {}) => C.exec(id, a), now = () => A.tabletop(), song = () => JSON.stringify(M.song), valid = () => assert.deepEqual(window.S88Schema.validate(M.song), []);
-  const set = (...kinds) => { run('room.use', { t: 1, preset: 'drums' }); return kinds.map(kind => { run('room.add', { kind }); return now().things.at(-1).slot; }); };
-  const real = (slot, key) => { const t = T.at(now(), slot); return T.meant(T.dial(T.kind(t.kind), key), T.value(t, key)); };
+  const run = (/** @type {string} */ id, a = {}) => C.exec(id, a), now = () => A.tabletop(), song = () => JSON.stringify(M.song), valid = () => assert.deepEqual(window.S88Schema.validate(M.song), []);
+  const set = (/** @type {string[]} */ ...kinds) => { run('room.use', { t: 1, preset: 'drums' }); return kinds.map(kind => { run('room.add', { kind }); return now().things.at(-1).slot; }); };
+  const real = (/** @type {number} */ slot, /** @type {string} */ key) => { const t = T.at(now(), slot); return T.meant(T.dial(T.kind(t.kind), key), T.value(t, key)); };
   return {
+    async 'optics: the six crane starts and all their joints open from SPL'() {
+      const ids=['once','rose','fall','piano','against','pendulum'];
+      for(const id of ids) {
+        const r=await window.S88Spl.run('room.use track=0 preset="crane-'+id+'"',A.splHost);
+        assert(r.ok,r.error?.message);
+        const s=now(), trains=T.trains(s);
+        const cams=s.things.filter((/** @type {{kind:string}} */ t)=>t.kind==='camera');
+        assert.equal(cams.length,id==='against'?2:1,id);
+        for(const t of cams) assert(trains[t.slot].belt && !trains[t.slot].jam,id);
+        valid();
+      }
+      const r=await window.S88Spl.run('room.set slot=7 key="ELBOWRATE" value=65\nroom.gesture slot=7 key="ROLL" list=[0,25,1,75]',A.splHost);
+      assert(r.ok,r.error?.message); assert.equal(real(7,'ELBOWRATE'),3);
+      assert.equal(now().gestures[0][1],'ROLL');
+    },
+    'optics: a single source edit connects a monitor and undoes'() {
+      const [cam,slot]=set('camera','monitor'), was=song();
+      run('videosynth.source',{slot,key:'clip',value:'camera:'+cam});
+      assert.equal(T.at(now(),slot).video.clip,'camera:'+cam); valid();
+      doc.undo(); assert.equal(song(),was);
+    },
     'optics: a camera is pointed at a thing by its name, one undo, and straight on again'() {
       const [cam] = set('camera'), drum = now().things.find(t => !/camera|spring/.test(t.kind)).slot, was = song();
       run('optics.aim', { slot: cam, at: T.called(now(), T.at(now(), drum)) }); assert.equal(real(cam, 'AIM'), drum + 1); valid();

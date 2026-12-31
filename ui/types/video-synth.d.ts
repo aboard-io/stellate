@@ -264,7 +264,18 @@ interface S88NewSchoolApi {
   sense(move: Record<string, unknown>, cv: S88NewSchoolClock, fallback: number): number;
 }
 
+interface CameraStandPose {
+  feet: number[]; shoulder: TableVec3; hinge: TableVec3; elbow: TableVec3; wrist: TableVec3;
+  eye: TableVec3; tail: TableVec3; trim: TableVec3; viewer: TableVec3 | null;
+  round: number; pitch: number; bend: number; yaw: number; tilt: number; roll: number;
+  turns: number; compact: boolean; filming: boolean;
+}
+
 interface S88RoomCameraApi {
+  FPS: number;
+  frameAt(beat: number, bpm: number): number;
+  stands(t: StandThingArg): CameraStandPose;
+  live(): { on: { thing(slot: number): TableThing | undefined }; pos: number } | null;
   taking?: { pos: number; on: { bpm: number }; still?: boolean } | null;
   lfo(f: unknown, beat: number, bpm: number): number;
 }

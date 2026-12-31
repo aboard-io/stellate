@@ -11,35 +11,62 @@ The object definition lives in `ui/table/things/camera`. The clip provider is `u
 | `optics.sway {slot, key, lfo, amount}` | an LFO of the Table's track moves a dial of any thing |
 | `room.set`, `room.gesture` | its dials, and the lanes that move them |
 
+## Set up a crane
+
+In the Room open **Film**, add a camera and select it. The monitor on its bracket turns to the viewer. Selection enlarges the picture and adds frame lines and a centre cross. For another display, add a monitor, select the camera and press the monitor's name under **Adjust → Screen**. The display takes the same clip as a video track. The command is `videosynth.source slot=8 key="clip" value="camera:7"` for monitor 8 and camera 7.
+
+Move the blue controls on the machine or use Adjust. The two sections share the reach set by Arm and Extension. The shoulder raises the first section. The elbow swings the second around its own vertical axle. At zero reach the head sits in a fork above the post. Height sets the level position before the shoulder lifts it. The two sliding weights run at two fifths of their respective horizontal reaches. The outer stage carries the head and the inner stage carries that balanced assembly.
+
+| Dial addresses | Use |
+|---|---|
+| `HIGH BOOM EXTEND` | Set the column and telescopes in cm. Extension covers long journeys. |
+| `ROUND SHOULDER ELBOW` | Turn the foot, raise the arm, fold the arm. |
+| `AIM THROUGH PATH LAZY` | Choose a subject or free aim, dock at an eyepiece, follow travel, soften changes in aim. |
+| `PAN TILT ROLL` | Offset the line of sight and turn the image about it. Centre Pan and Tilt to keep the subject centred. |
+| `LENS FOCUS OPEN LIGHT` | Set the focal length from 14 to 200 mm, focus distance relative to the subject, aperture and exposure. |
+| `GEARED` | Divide all six drive ratios by this number of turns. |
+
+Each of the six angles has three more addresses. Substitute its name for `ELBOW` below.
+
+- `ELBOWFROM` picks the input shaft. Zero uses the camera's own ring gear, driven by meshing teeth or a belt. Another wheel takes its signed turns from its own train. The dial number is the wheel's slot plus one.
+- `ELBOWRATE` runs from −10 to 10. Zero holds the hand setting. A negative ratio reverses the drive.
+- `ELBOWARC` sets the swing either side of the hand setting in degrees. Zero allows continuous rotation. Shoulder and tilt have physical stops and use their full crank travel at zero.
+
+SPL writes dial positions from 0 to 100. For a shaft use `100 × (slot + 1) / 64`. For a ratio use `50 + 5 × ratio`. This turns the base twice while the elbow goes round three times, points the camera at the drive and rocks the picture a little.
+
+```spl
+room.use track=0 preset="crane-rose"
+room.set slot=7 key="ROUNDRATE" value=60
+room.set slot=7 key="ELBOWRATE" value=65
+optics.aim slot=7 at=0
+room.gesture slot=7 key="ROLL" list=[0,50,1,51,2,52,3,51,4,50]
+optics.sway slot=7 key="FOCUS" lfo=1 amount=6
+```
+
+For free aim use `optics.aim slot=7`. To look along the path use `room.set slot=7 key="PATH" value=100`. The tangent comes from neighbouring film times. At rest it falls back to the selected subject or the forward direction. An explicit aim command clears Follow the path.
+
+The other starts are `crane-once`, `crane-fall`, `crane-piano`, `crane-against` and `crane-pendulum`. The piano uses camera 2. The pair uses 7 and 8. All others use 7.
+
 ## The seams
 
 1. **Locate the scene.** `S88RoomCamera.at(song).snapshot(frame)` in `ui/room/camera.js` computes positions at 25 frames per second from the song's first beat. It applies automation and LFOs to dial values independently of the display clock.
-2. **Render a viewpoint.** `room.render(snapshot, { eye, to, lens }, { fb, width, height })` in `ui/tape-room.js` uses the camera's visibility rules. It hides selection marks and draws glass through the same path as the main Room view.
+2. **Render a viewpoint.** `room.render(snapshot, { eye, to, lens, up }, { fb, width, height })` in `ui/tape-room.js` uses the camera's visibility rules. It hides selection marks and draws glass through the same path as the main Room view.
 3. **Read a clip.** `S88RoomFilm.film('camera:3').shot(beat, w, h, playing)` in `ui/room/camera-film.js` returns a picture on a dedicated canvas even when the Room is closed.
 
-A monitor requests `S88Footage.film(clip).shot(beat)` from its drawing code. Set its clip to `S88App.optics.filmOf(camera)` to follow the optics selection. When a camera films the monitor, the monitor shows the previous frame. This one-frame delay allows feedback. After a seek or during export, the system rebuilds the last eight frames, rendering every camera before exchanging the targets.
+The Room samples the same pose at the audible song frame. The look converts the world joints to local parts. A separate up vector preserves roll even looking straight down. The optical centre is the wrist pivot. Every orientation of the head fits inside a 7 cm radius. The arm decks stay below this volume, including when fully folded. Service cables hang on standoffs beside the beams.
 
-## What is not in it
+The solver retracts both sections together at room boundaries. It tests the two rail segments and the wrist against circles enclosing nearby things and raises the column as needed. These tests use placed dimensions. Moving parts, other sweeping arms and thrown objects can still cross the path. The kaleidoscope uses a fixed optical dock. The flywheel samples recorded pulls, inertia, beat lock and braking at 100 Hz. A live pull has to be recorded to replay its coast on film.
 
-- What only the engine knows stands still on film: a hammer on its way down, a marble that rolls, a pendulum, the tape. Wheels turn, being the song's.
-- The lamp stands still on film. In the room's own view it goes a little with the eye, so a pool of colour may lie elsewhere there.
-- A camera is not in its own film, and so not in a mirror in it.
-- Glass that breaks waits for the physics engine: `S88RoomOptics.shards`.
+The camera omits its own housing and crane from the shot. Its small monitor stays visible. Selection marks stay out of the film. A hammer in flight, a loose marble and other engine-only motion stand still on film. The lamp is fixed on film and follows the eye a little in the Room.
 
 ## Glass on film
 
 Each pane has one of eight surface patterns keyed to its hue, so you can tell panes apart without relying on color. Above 2.4 panes per second the renderer shows the average color to prevent flashing. A belt keeps the source wheel's speed. Use gear teeth to slow it down.
 
-## What it costs
+## Monitor cost and feedback
 
-Milliseconds a picture with no graphics card, so only their proportion says anything (`node tools/camera-look.mjs --cost`):
+The optics pass clips screens before asking `S88RoomFilm.preview(slot)` for a picture. Visible finders share a 384 × 216 render per camera and song frame. The flat screen needs no reflection pass. A hidden document makes no live requests. A larger live picture already in the cache can supply the small one.
 
-| On the table, beside a drum machine of 7 | 390 px | 1440 px | film, 640 px |
-|---|---|---|---|
-| nothing (before this: 700, 2073) | 721 | 2068 | |
-| three panes | 816 | 3196 | |
-| a camera | 771 | 2049 | 671 |
-| a camera, a kaleidoscope, three panes | 1221 | 4022 | 1436 |
+A camera filming a monitor reads the previous field. Cross-connected cameras all read the old map before the new pictures are published. Playback skips missed frames. A still or export rebuilds up to eight prior fields for repeatable feedback after a seek.
 
-A film is drawn only when something shows it. A camera that sees itself costs one small picture more while playing, and up to nine for a still or
-each picture of an export.
+Run `node tests/table/camera.test.mjs` for clearance, transmission, timing and preview checks. `node tests/camera.test.mjs` covers the original shots and automation.

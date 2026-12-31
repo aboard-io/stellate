@@ -369,6 +369,7 @@ interface S88BenchDial {
 }
 
 interface S88BenchKind {
+  nativeCount?: number;
   id: string;
   about?: string;
   dials: S88BenchDial[];
@@ -1806,6 +1807,7 @@ interface TapeRoomGuest {
 }
 
 interface TapeRoomState {
+  sel?: string;
   w: number;
   h: number;
   unit: number;

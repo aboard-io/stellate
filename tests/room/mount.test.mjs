@@ -240,6 +240,7 @@ const LOAD_ORDER = [
   'ui/tape-room.js',
   'ui/table/tape.js',
   'ui/table/play-map.js',
+  'ui/room/camera.js',
   'ui/table/stand.js',
   'ui/table/piano-roll.js',
   'ui/table/piano-hand.js',
@@ -1945,8 +1946,8 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   }
   assert.equal(checkedSpots, T.START.length * 6, 'must test every shipped room at desk & phone x 3 kinds');
 
-  assert.equal(checkedSpots, 570);
-  assert.deepEqual(failedRooms, [], 'all 570 placements must fit');
+  assert.equal(checkedSpots, 606);
+  assert.deepEqual(failedRooms, [], 'all 606 placements must fit');
 
   // (a2) Round 12 #5 direct proof: a thin piano leg in front of the middle of a synth case is NOT "open"!
   {
