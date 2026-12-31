@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 11395,
+ "count": 11397,
  "strings": [
   {
    "id": "001698d357",
@@ -1190,6 +1190,13 @@
     "effects/limitlab:7 about"
    ],
    "max": 180
+  },
+  {
+   "id": "0383a11743",
+   "text": "Fuller pulses",
+   "at": [
+    "sounds/voices:37 map:pins"
+   ]
   },
   {
    "id": "038806e2ea",
@@ -6086,13 +6093,6 @@
    ]
   },
   {
-   "id": "122de25deb",
-   "text": "High bell notes tumble down in pairs. A soft mallet changes the first instant of each one.",
-   "at": [
-    "sounds/struck:60 map:say"
-   ]
-  },
-  {
    "id": "123a6aef7f",
    "text": "Move by one scale step, a tone or a semitone, to make the single leap stand out. Stepping back one row after the leap lets you hear the tune change direction without another big jump.",
    "at": [
@@ -7290,6 +7290,13 @@
     "instruments/trombone:10 map:label",
     "instruments/trumpet:10 map:label",
     "instruments/tuba:10 map:label"
+   ]
+  },
+  {
+   "id": "15849a7bc6",
+   "text": "A small hand drum, struck hard and soft. Which hit has the clearest pitch?",
+   "at": [
+    "sounds/skins:24 map:say"
    ]
   },
   {
@@ -8749,6 +8756,13 @@
    ]
   },
   {
+   "id": "1a1d0adc27",
+   "text": "Flute and piano share a key here. Shorten the path of the breath first, then cut the treble. Which change hides the whistle more?",
+   "at": [
+    "sounds/blown:22 map:say"
+   ]
+  },
+  {
    "id": "1a1e82cd39",
    "text": "Quintet Growl",
    "at": [
@@ -8777,13 +8791,6 @@
    "text": "Pluck over the neck",
    "at": [
     "studios/acoustics-strings:16 ac_range(goal)"
-   ]
-  },
-  {
-   "id": "1a480fa0be",
-   "text": "Wait longer",
-   "at": [
-    "sounds/table:37 map:pins"
    ]
   },
   {
@@ -10439,13 +10446,6 @@
    ]
   },
   {
-   "id": "1ecd4993a4",
-   "text": "No nut",
-   "at": [
-    "sounds/struck:103 map:pins"
-   ]
-  },
-  {
    "id": "1eea63138b",
    "text": "A random walk",
    "at": [
@@ -11149,13 +11149,6 @@
    "text": "A verse, then the chorus",
    "at": [
     "studios/form:15 formstep(goal)"
-   ]
-  },
-  {
-   "id": "20efdf0cfc",
-   "text": "Less air",
-   "at": [
-    "sounds/blown:24 map:pins"
    ]
   },
   {
@@ -13632,6 +13625,13 @@
    "max": 40
   },
   {
+   "id": "281f31e80a",
+   "text": "A piano with loose pieces among its strings. Tighten the nut, then lighten the screw. Which one quiets the rattle on the low D?",
+   "at": [
+    "sounds/struck:101 map:say"
+   ]
+  },
+  {
    "id": "2825504536",
    "text": "A hand resting on the strings soaks up their energy. That is palm muting.",
    "at": [
@@ -13877,6 +13877,13 @@
    "text": "Small round bells on a strap. C is one stroke of the strap, C sharp shakes it while the key is held.",
    "at": [
     "presets/hands:49 held(about)"
+   ]
+  },
+  {
+   "id": "2915488e46",
+   "text": "Fewer partials",
+   "at": [
+    "sounds/plucked:14 map:pins"
    ]
   },
   {
@@ -14551,6 +14558,13 @@
     "pictures/80-vector:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "2ac06fb930",
+   "text": "One filter sweeps from low pass through a notch to high pass. Travel across with Shape and find where the middle drops out.",
+   "at": [
+    "sounds/filters:178 map:say"
+   ]
   },
   {
    "id": "2ac09529e1",
@@ -18869,6 +18883,13 @@
    ]
   },
   {
+   "id": "369335e052",
+   "text": "Drop the weight",
+   "at": [
+    "sounds/table:150 map:pins"
+   ]
+  },
+  {
    "id": "36a3414385",
    "text": "West Cabinet",
    "at": [
@@ -19132,6 +19153,18 @@
    "text": "The trumpet's notes on a wide cone, dark and round.",
    "at": [
     "presets/brass:61 map:about"
+   ]
+  },
+  {
+   "id": "37a0d1e0cf",
+   "text": "Choke by hand",
+   "at": [
+    "sounds/skins:15 map:pins",
+    "sounds/skins:36 map:pins",
+    "sounds/skins:46 map:pins",
+    "sounds/skins:68 map:pins",
+    "sounds/skins:184 map:pins",
+    "sounds/skins:195 map:pins"
    ]
   },
   {
@@ -20289,6 +20322,13 @@
    "text": "Let the drum play in every piece except the taqsim.",
    "at": [
     "studios/form-wasla:13 layering(ask)"
+   ]
+  },
+  {
+   "id": "3a410ee1f0",
+   "text": "Wait for a knock",
+   "at": [
+    "sounds/table:37 map:pins"
    ]
   },
   {
@@ -22501,14 +22541,6 @@
    ]
   },
   {
-   "id": "40be06f826",
-   "text": "Softer edge",
-   "at": [
-    "sounds/blown:24 map:pins",
-    "sounds/voices:37 map:pins"
-   ]
-  },
-  {
    "id": "40c1dcb033",
    "text": "Waveshaping",
    "at": [
@@ -22527,6 +22559,13 @@
    "text": "Make a short loop",
    "at": [
     "studios/tape:48 tapestep(goal)"
+   ]
+  },
+  {
+   "id": "40cb01ef7f",
+   "text": "Tight nut",
+   "at": [
+    "sounds/struck:103 map:pins"
    ]
   },
   {
@@ -24913,13 +24952,6 @@
    ]
   },
   {
-   "id": "477a94dbc5",
-   "text": "Closer tuning",
-   "at": [
-    "sounds/plucked:14 map:pins"
-   ]
-  },
-  {
    "id": "477e6709b6",
    "text": "If you lose it, listen for the low drum in the middle: that is the long step.",
    "at": [
@@ -24980,6 +25012,13 @@
    "max": 40
   },
   {
+   "id": "47b0b13b73",
+   "text": "Breathier edge",
+   "at": [
+    "sounds/blown:24 map:pins"
+   ]
+  },
+  {
    "id": "47b17e9b38",
    "text": "STAIRCASE: {song.micro[-1].cost} cycles",
    "at": [
@@ -25034,13 +25073,6 @@
    "text": "Tuned down a fourth and left with the dust sheets on.",
    "at": [
     "presets/more-machines:84 machine(about)"
-   ]
-  },
-  {
-   "id": "47c60e9d55",
-   "text": "No screw",
-   "at": [
-    "sounds/struck:103 map:pins"
    ]
   },
   {
@@ -26898,13 +26930,6 @@
    "text": "An 8-bit studio combining a chip voice, four-operator FM, speech and drums in one box. Step through Voice for classic chip and FM timbres, lift Bright for sharper harmonics, and shorten Decay for crisp arcade hits.",
    "at": [
     "sounds/digital:106 map:say"
-   ]
-  },
-  {
-   "id": "4e46d1c49c",
-   "text": "Two small drums in one voice. Which hit has the clearest pitch?",
-   "at": [
-    "sounds/skins:24 map:say"
    ]
   },
   {
@@ -34091,6 +34116,13 @@
    "max": 180
   },
   {
+   "id": "62ff56ba98",
+   "text": "Softer foam",
+   "at": [
+    "sounds/struck:135 map:pins"
+   ]
+  },
+  {
    "id": "6303500d8c",
    "text": "Change the chords",
    "at": [
@@ -36457,13 +36489,6 @@
     "instruments/trumpet:24 map:label",
     "instruments/tuba:24 map:label",
     "instruments/uilleann-pipes:26 map:label"
-   ]
-  },
-  {
-   "id": "6a08e185a4",
-   "text": "A piano with loose pieces among its strings. Try taking out the nut and the screw in turn. Which one rattles on the low D?",
-   "at": [
-    "sounds/struck:101 map:say"
    ]
   },
   {
@@ -44036,6 +44061,13 @@
    ]
   },
   {
+   "id": "80850659ce",
+   "text": "Swing pattern",
+   "at": [
+    "sounds/table:68 map:pins"
+   ]
+  },
+  {
    "id": "80887f60ec",
    "text": "Matrix Duet",
    "at": [
@@ -47099,6 +47131,13 @@
    ]
   },
   {
+   "id": "8a7fc0c04f",
+   "text": "Follow keys",
+   "at": [
+    "sounds/table:77 map:pins"
+   ]
+  },
+  {
    "id": "8a96381cc2",
    "text": "Air across an edge, or through a player's lips, into a tube.",
    "at": [
@@ -50096,6 +50135,13 @@
    "max": 180
   },
   {
+   "id": "9329b6585c",
+   "text": "Shorter jet",
+   "at": [
+    "sounds/blown:24 map:pins"
+   ]
+  },
+  {
    "id": "933558c474",
    "text": "Let a second player follow",
    "at": [
@@ -51192,17 +51238,11 @@
    "id": "960e16c3b9",
    "text": "More tension",
    "at": [
-    "sounds/skins:15 map:pins",
     "sounds/skins:26 map:pins",
-    "sounds/skins:36 map:pins",
-    "sounds/skins:46 map:pins",
-    "sounds/skins:68 map:pins",
     "sounds/skins:78 map:pins",
     "sounds/skins:99 map:pins",
     "sounds/skins:163 map:pins",
-    "sounds/skins:174 map:pins",
-    "sounds/skins:184 map:pins",
-    "sounds/skins:195 map:pins"
+    "sounds/skins:174 map:pins"
    ]
   },
   {
@@ -53533,6 +53573,13 @@
    ]
   },
   {
+   "id": "9c98696d0e",
+   "text": "Bridge pickup",
+   "at": [
+    "sounds/plucked:47 map:pins"
+   ]
+  },
+  {
    "id": "9c988e7046",
    "text": "Slow glassy bowed harmonic swell from FM and resonant filter for GM 93.",
    "at": [
@@ -54168,13 +54215,6 @@
    "text": "In Kartli and Kakheti two singers turn and decorate over a long bass. In Guria, in the west, three free lines may go at once, one of them yodelled.",
    "at": [
     "studios/voices-georgia:19 choosing(recap)"
-   ]
-  },
-  {
-   "id": "9ec26da7e6",
-   "text": "A reed blows into a cello. Back off the breath. Can you hear the buzz give way to a low hum?",
-   "at": [
-    "sounds/digital:44 map:say"
    ]
   },
   {
@@ -58029,6 +58069,13 @@
    ]
   },
   {
+   "id": "a9aaa42910",
+   "text": "A reed blows into a cello. Push the breath up and hear the buzz thin out.",
+   "at": [
+    "sounds/digital:44 map:say"
+   ]
+  },
+  {
    "id": "a9af4fff21",
    "text": "goes back to the first. Two or three rows into it and a 960's STAGE 1 into SHIFT chain eight stages into 24.",
    "at": [
@@ -60603,13 +60650,6 @@
    ]
   },
   {
-   "id": "b17ac2ce4c",
-   "text": "No foam",
-   "at": [
-    "sounds/struck:135 map:pins"
-   ]
-  },
-  {
    "id": "b17c0058d2",
    "text": "Follow C, E, F, G in the bass as the chords move through I, I6, IV and V before returning home.",
    "at": [
@@ -62008,8 +62048,6 @@
    "id": "b6012b48ee",
    "text": "Tighter lips",
    "at": [
-    "sounds/blown:66 map:pins",
-    "sounds/blown:77 map:pins",
     "sounds/blown:110 map:pins",
     "sounds/reeds:47 map:pins"
    ]
@@ -62717,13 +62755,6 @@
     "loss/machines:2 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "b7fd75eb4f",
-   "text": "Plug the pipes",
-   "at": [
-    "sounds/table:14 map:pins"
-   ]
   },
   {
    "id": "b7fd92d8da",
@@ -66019,13 +66050,6 @@
    ]
   },
   {
-   "id": "c10f1f5920",
-   "text": "Flute and piano share a key here. Try taking the air away, then cutting the treble. Which change does more to hide the whistle?",
-   "at": [
-    "sounds/blown:22 map:say"
-   ]
-  },
-  {
    "id": "c111cf2d6b",
    "text": "Choose SHOW and change the rhythm. Keep your idea to one bar.",
    "at": [
@@ -69100,13 +69124,6 @@
    ]
   },
   {
-   "id": "c9beb7fd30",
-   "text": "Tune up",
-   "at": [
-    "sounds/table:68 map:pins"
-   ]
-  },
-  {
    "id": "c9c0b6fec2",
    "text": "The other way about",
    "at": [
@@ -70261,13 +70278,6 @@
     "sounds/bowed:46 map:dials",
     "sounds/bowed:67 map:dials",
     "sounds/struck:113 map:dials"
-   ]
-  },
-  {
-   "id": "cd4414135a",
-   "text": "Change drop",
-   "at": [
-    "sounds/table:150 map:pins"
    ]
   },
   {
@@ -74107,6 +74117,7 @@
    "id": "d8b5067c7c",
    "text": "Up the neck",
    "at": [
+    "sounds/plucked:47 map:pins",
     "sounds/plucked:80 map:pins",
     "sounds/plucked:91 map:pins",
     "sounds/plucked:155 map:pins",
@@ -78515,6 +78526,13 @@
    ]
   },
   {
+   "id": "e603f1f8f4",
+   "text": "Light screw",
+   "at": [
+    "sounds/struck:103 map:pins"
+   ]
+  },
+  {
    "id": "e6061da1e9",
    "text": "A band of a saw driven hard, then closed down again, so it growls low in the throat.",
    "at": [
@@ -78962,6 +78980,13 @@
    "text": "Tap VERSE, then CHORUS. The verse tells the story, the chorus says the big thing.",
    "at": [
     "studios/form:15 formstep(ask)"
+   ]
+  },
+  {
+   "id": "e743af27d2",
+   "text": "Pull the plug",
+   "at": [
+    "sounds/table:14 map:pins"
    ]
   },
   {
@@ -80810,6 +80835,14 @@
    ]
   },
   {
+   "id": "eb9f9b37ad",
+   "text": "Aim off the edge",
+   "at": [
+    "sounds/blown:66 map:pins",
+    "sounds/blown:77 map:pins"
+   ]
+  },
+  {
    "id": "eba809b068",
    "text": "Play at least six notes, and come home at the end.",
    "at": [
@@ -81875,13 +81908,6 @@
    "text": "Loop Fill",
    "at": [
     "libraries/transform-lanes:110 map:title"
-   ]
-  },
-  {
-   "id": "eeda60b976",
-   "text": "One filter can pass the bottom, middle or top of a chord. Travel between them with Shape and find the thinnest sound.",
-   "at": [
-    "sounds/filters:178 map:say"
    ]
   },
   {
@@ -83667,13 +83693,6 @@
    "text": "F C7 Gm F Gm F C7 F",
    "at": [
     "scores/czerny-op821-09:13 map:text"
-   ]
-  },
-  {
-   "id": "f3ed384501",
-   "text": "Move up a fret",
-   "at": [
-    "sounds/plucked:47 map:pins"
    ]
   },
   {
@@ -85469,13 +85488,6 @@
    ]
   },
   {
-   "id": "f9abd51a38",
-   "text": "More keys",
-   "at": [
-    "sounds/table:77 map:pins"
-   ]
-  },
-  {
    "id": "f9ae58aa35",
    "text": "Strike",
    "at": [
@@ -85689,13 +85701,6 @@
    "text": "Chance 50%",
    "at": [
     "libraries/transform-lanes:99 map:title"
-   ]
-  },
-  {
-   "id": "fa1f4daec1",
-   "text": "Switch coil",
-   "at": [
-    "sounds/plucked:47 map:pins"
    ]
   },
   {
@@ -86113,6 +86118,13 @@
     "racks/walnut-stairs:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "fb69421ba0",
+   "text": "High bell notes drop to a pair of E's, then leap to a high C. A soft mallet changes the first instant of each one.",
+   "at": [
+    "sounds/struck:60 map:say"
+   ]
   },
   {
    "id": "fb6ef9d400",

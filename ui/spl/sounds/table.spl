@@ -11,7 +11,7 @@ let section = {
       bpm: 100,
       say: "A pump feeds a chorus of pipes. Open a leak and try to pick out the gulp of air under the note.",
       dials: {"PLUG": "Plug", "TAUT": "Taut", "LEAK": "Leak"},
-      pins: {"PLUG": [100, "Plug the pipes"], "TAUT": [0, "Less tension"], "LEAK": [100, "More leak"]},
+      pins: {"PLUG": [100, "Pull the plug"], "TAUT": [0, "Less tension"], "LEAK": [100, "More leak"]},
     },
     "bass-drum-on-the-table": {
       title: "Bass drum",
@@ -34,7 +34,7 @@ let section = {
       trim: -4,
       say: "A boot stamps out a beat. Bring the toe down harder and compare the two parts of a step.",
       dials: {"NOISE": "Noise", "WAITS": "Waits", "TOE": "Toe"},
-      pins: {"NOISE": [25, "Less noise"], "WAITS": [100, "Wait longer"], "TOE": [100, "More toe"]},
+      pins: {"NOISE": [25, "Less noise"], "WAITS": [100, "Wait for a knock"], "TOE": [100, "More toe"]},
     },
     "bouncing-ball": {
       title: "Bouncing ball",
@@ -65,7 +65,7 @@ let section = {
       bpm: 100,
       say: "A pair of sticks beats in time. How does the sound of the hit change when the sticks fall farther?",
       dials: {"HEIGHT": "Height", "TUNE": "Tune", "PLACE": "Place"},
-      pins: {"HEIGHT": [100, "Higher sticks"], "TUNE": [100, "Tune up"], "PLACE": [100, "Move the hit"]},
+      pins: {"HEIGHT": [100, "Higher sticks"], "TUNE": [100, "Swing pattern"], "PLACE": [100, "Move the hit"]},
     },
     "fan-blades": {
       title: "Fan blades",
@@ -74,7 +74,7 @@ let section = {
       bpm: 100,
       say: "A tone sent through a turning fan. Count the dips in the sound.",
       dials: {"SPEED": "Speed", "NEAR": "Near", "KEYS": "Keys"},
-      pins: {"SPEED": [0, "Stop the fan"], "NEAR": [0, "Farther away"], "KEYS": [100, "More keys"]},
+      pins: {"SPEED": [0, "Stop the fan"], "NEAR": [0, "Farther away"], "KEYS": [100, "Follow keys"]},
     },
     "ringing-glass": {
       title: "Ringing glass",
@@ -147,7 +147,7 @@ let section = {
       bpm: 100,
       say: "A weight falls above a set of strings. Turn down the direct sound to hear the strings answer.",
       dials: {"DRY": "Dry", "STRINGS": "Strings", "DROP": "Drop"},
-      pins: {"DRY": [25, "Less direct"], "STRINGS": [100, "More strings"], "DROP": [100, "Change drop"]},
+      pins: {"DRY": [25, "Less direct"], "STRINGS": [100, "More strings"], "DROP": [100, "Drop the weight"]},
     },
   },
 }

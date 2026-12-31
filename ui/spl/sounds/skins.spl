@@ -12,7 +12,7 @@ let section = {
       bpm: 100,
       say: "Bright metal taps mark the beat. Can you hear a bell still ringing when the next tap lands?",
       dials: {"strike": "Strike", "press": "Press", "roll": "Roll"},
-      pins: {"strike": [0, "Lighter hit"], "press": [127, "More tension"], "roll": [100, "More strokes"]},
+      pins: {"strike": [0, "Lighter hit"], "press": [127, "Choke by hand"], "roll": [100, "More strokes"]},
       photo: "agogo",
     },
     "bongos": {
@@ -21,7 +21,7 @@ let section = {
       of: ["thing:bongo"],
       riff: "C3!, C3?, C3; C3?; C3, _ C3!, C3,",
       bpm: 100,
-      say: "Two small drums in one voice. Which hit has the clearest pitch?",
+      say: "A small hand drum, struck hard and soft. Which hit has the clearest pitch?",
       dials: {"damp": "Damping", "press": "Press", "place": "Place"},
       pins: {"damp": [70, "More damping"], "press": [127, "More tension"], "place": [127, "Move the stroke"]},
       photo: "bongo",
@@ -33,7 +33,7 @@ let section = {
       bpm: 100,
       say: "A slap on a wooden box. Which part sounds like a drum and which sounds like a door?",
       dials: {"strike": "Strike", "press": "Press", "place": "Place"},
-      pins: {"strike": [0, "Lighter hit"], "press": [127, "More tension"], "place": [127, "Move the stroke"]},
+      pins: {"strike": [0, "Lighter hit"], "press": [127, "Choke by hand"], "place": [127, "Move the stroke"]},
       photo: "cajon",
     },
     "claves": {
@@ -43,7 +43,7 @@ let section = {
       bpm: 100,
       say: "Two sticks strike together in an uneven rhythm. Count the clicks, then turn each stroke into a roll.",
       dials: {"press": "Press", "strike": "Strike", "roll": "Roll"},
-      pins: {"press": [127, "More tension"], "strike": [0, "Lighter hit"], "roll": [100, "More strokes"]},
+      pins: {"press": [127, "Choke by hand"], "strike": [0, "Lighter hit"], "roll": [100, "More strokes"]},
       photo: "claves",
     },
     "conga": {
@@ -65,7 +65,7 @@ let section = {
       bpm: 100,
       say: "A stick on a metal bell. How many pitches can you hear in the clang?",
       dials: {"strike": "Strike", "press": "Press", "place": "Place"},
-      pins: {"strike": [0, "Lighter hit"], "press": [127, "More tension"], "place": [127, "Move the stroke"]},
+      pins: {"strike": [0, "Lighter hit"], "press": [127, "Choke by hand"], "place": [127, "Move the stroke"]},
       photo: "cowbell",
     },
     "darbuka": {
@@ -181,7 +181,7 @@ let section = {
       bpm: 100,
       say: "A small high ring with a tick at the front. Play the quick pair and listen for the first ring under the second.",
       dials: {"strike": "Strike", "press": "Press", "roll": "Roll"},
-      pins: {"strike": [25, "Lighter hit"], "press": [127, "More tension"], "roll": [100, "More strokes"]},
+      pins: {"strike": [25, "Lighter hit"], "press": [127, "Choke by hand"], "roll": [100, "More strokes"]},
       photo: "triangle",
     },
     "woodblock": {
@@ -192,7 +192,7 @@ let section = {
       bpm: 100,
       say: "A block with a hollow knock. How much of the sound lives past the first beat?",
       dials: {"strike": "Strike", "press": "Press", "roll": "Roll"},
-      pins: {"strike": [0, "Lighter hit"], "press": [127, "More tension"], "roll": [100, "More strokes"]},
+      pins: {"strike": [0, "Lighter hit"], "press": [127, "Choke by hand"], "roll": [100, "More strokes"]},
       photo: "woodblock",
     },
     gong: {

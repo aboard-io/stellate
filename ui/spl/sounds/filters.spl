@@ -175,7 +175,7 @@ let section = {
       of: ["filter:SVF MORPH", "filter:SVF 24", "filter:MULTI 12", "lab:State B", "lab:State", "filter:DUAL 12", "filter:CHIP 12", "lab:Inverter", "lab:Logic"],
       input: "chord",
       set: {"kind1": 12, "kind2": 0, "cutoff": 51, "resonance": 47, "drive": 20},
-      say: "One filter can pass the bottom, middle or top of a chord. Travel between them with Shape and find the thinnest sound.",
+      say: "One filter sweeps from low pass through a notch to high pass. Travel across with Shape and find where the middle drops out.",
       dials: {"shape1": "Shape", "drive": "Drive", "cutoff": "Cutoff"},
       pins: {"shape1": [100, "Change mode"], "drive": [100, "More drive"], "cutoff": [27, "Lower cutoff"]},
       draw: [["filter", "cutoff", "shape1"], ["bend", "drive"]],

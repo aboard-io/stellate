@@ -41,7 +41,7 @@ let section = {
       sound: "op:NET.REED CELLO",
       riff: "C3- Eb3, G3, Bb3- G3-",
       bpm: 100,
-      say: "A reed blows into a cello. Back off the breath. Can you hear the buzz give way to a low hum?",
+      say: "A reed blows into a cello. Push the breath up and hear the buzz thin out.",
       dials: {"x": "Breath", "y": "Grip", "z": "Opening"},
       pins: {"x": [127, "More breath"], "y": [127, "Firmer grip"], "z": [127, "Wider opening"]},
       draw: [["noise", "x"], ["wave", "z"]],

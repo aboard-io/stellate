@@ -34,7 +34,7 @@ let section = {
       set: {"formant": 74},
       say: "Runs of pulses give a note a vowel sound. Cut the run to one pulse and follow the pitch underneath.",
       dials: {"formant": "Formant", "pulses": "Pulses", "edge": "Edge"},
-      pins: {"formant": [0, "Lower peak"], "pulses": [0, "One pulse"], "edge": [0, "Softer edge"]},
+      pins: {"formant": [0, "Lower peak"], "pulses": [0, "One pulse"], "edge": [0, "Fuller pulses"]},
       draw: [["wave", "edge"], ["peaks", "formant", "pulses"]],
     },
     "choir-singing-ah": {

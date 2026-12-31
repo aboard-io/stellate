@@ -11,7 +11,7 @@ let section = {
       bpm: 100,
       say: "Gusts of air set the strings in motion. Narrow the spread and see how many notes you can pick out.",
       dials: {"spread": "Spread", "wind": "Wind", "room": "Room"},
-      pins: {"spread": [0, "Closer tuning"], "wind": [0, "Less wind"], "room": [100, "More room"]},
+      pins: {"spread": [0, "Fewer partials"], "wind": [0, "Less wind"], "room": [100, "More room"]},
       draw: [["noise", "wind"], ["sway", "spread", "room"]],
     },
     "a-bare-string": {
@@ -44,7 +44,7 @@ let section = {
       trim: -13,
       say: "The buzz of a distorted guitar fills the gaps between the low notes. Rest a palm on the strings to shorten it.",
       dials: {"patch.rack.3": "Palm", "patch.rack.4": "Fret", "patch.rack.1": "Coil"},
-      pins: {"patch.rack.3": [100, "Palm mute"], "patch.rack.4": [100, "Move up a fret"], "patch.rack.1": [0, "Switch coil"]},
+      pins: {"patch.rack.3": [100, "Palm mute"], "patch.rack.4": [100, "Up the neck"], "patch.rack.1": [0, "Bridge pickup"]},
       photo: "distortion-guitar",
     },
     "dulcimer": {

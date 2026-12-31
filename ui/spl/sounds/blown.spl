@@ -19,9 +19,9 @@ let section = {
       sound: "op:BUILT.FLUTEPIANO",
       riff: "A4- C5, B4, A4 E4-",
       bpm: 100,
-      say: "Flute and piano share a key here. Try taking the air away, then cutting the treble. Which change does more to hide the whistle?",
+      say: "Flute and piano share a key here. Shorten the path of the breath first, then cut the treble. Which change hides the whistle more?",
       dials: {"air": "Air", "edge": "Edge", "patch.cut": "Cutoff"},
-      pins: {"air": [0, "Less air"], "edge": [0, "Softer edge"], "patch.cut": [90, "Lower cutoff"]},
+      pins: {"air": [0, "Shorter jet"], "edge": [0, "Breathier edge"], "patch.cut": [90, "Lower cutoff"]},
     },
     "blown-bottle": {
       title: "Blown bottle",
@@ -63,7 +63,7 @@ let section = {
       bpm: 100,
       say: "The ocarina holds a high G in the middle of the phrase. Add flutter there to hear a ripple pass through the whistle.",
       dials: {"lip": "Lip", "breath": "Breath", "flutter": "Flutter"},
-      pins: {"lip": [70, "Tighter lips"], "breath": [45, "Less breath"], "flutter": [100, "More flutter"]},
+      pins: {"lip": [70, "Aim off the edge"], "breath": [45, "Less breath"], "flutter": [100, "More flutter"]},
       photo: "ocarina",
     },
     "pan-pipes": {
@@ -74,7 +74,7 @@ let section = {
       bpm: 100,
       say: "Each pipe gets a fresh breath. Bring the tongue forward and compare the starts of the first two notes.",
       dials: {"tongue": "Tongue", "lip": "Lip", "flutter": "Flutter"},
-      pins: {"tongue": [127, "Harder start"], "lip": [70, "Tighter lips"], "flutter": [100, "More flutter"]},
+      pins: {"tongue": [127, "Harder start"], "lip": [70, "Aim off the edge"], "flutter": [100, "More flutter"]},
       photo: "pan-pipes",
     },
     "piccolo": {
