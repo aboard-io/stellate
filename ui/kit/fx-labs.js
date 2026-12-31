@@ -12,6 +12,7 @@ const multiplier=p=>.0625*64**(p[0]/100)/.75;
 // Reverse, just as the DSP does. Nearest-mark lookup would tie it with Grain.
 const tapMode=value=>Math.round(value*3/100);
 const grainStart=matrix=>matrix+98;
+const tapColourStart=matrix=>grainStart(matrix)+3;
 const grainFields=matrix=>sequence(3).map(i=>grainStart(matrix)+i);
 const sequence = n => Array.from({ length: n }, (_, i) => i);
 function order(n, code) {
@@ -191,7 +192,7 @@ function field(ctx, k) {
 function position(sheet,row,k) {
   if (sheet.lab.kind==='loop') return;
   if (!row || row.length!==sheet.params.length+19 || (sheet.lab.kind!=='beat' && row.at(-1)!==sheet.lab.count)) return;
-  if (sheet.lab.kind==='delay' && k>=grainStart(sheet.lab.matrix) && k<sheet.params.length) return row[k+3];
+  if (sheet.lab.kind==='delay' && k>=grainStart(sheet.lab.matrix) && k<tapColourStart(sheet.lab.matrix)) return row[k+3];
   if (sheet.lab.count>4) return k<sheet.lab.matrix && !sheet.lab.fields[k]?.[3] ? row[k+3] : undefined;
   if (k>=0 && k<4) return row.at(k-16);
   if (k>=11 && k<sheet.lab.sources && (k-11)%7<2)
@@ -202,6 +203,11 @@ function position(sheet,row,k) {
 // value, even if it is drawn beside others that do the same job.
 const h = (...args) => W.S88Plain.h(...args);
 const glyphs = {
+  'send-always':'M8 8C6 5 5 4 3.8 4a4 4 0 0 0 0 8C7 12 9 4 12.2 4a4 4 0 0 1 0 8C11 12 10 11 8 8Z',
+  'send-notes':'M1 13h3l4-10 4 10h3M1 7h2m10 0h2',
+  'send-trigger':'M9 1 2.5 9H8l-1 6 6.5-8H8Z',
+  'send-hold':'M4 3h2v10H4zM10 3h2v10h-2z',
+  'send-pattern':'M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM10 10h4v4h-4z',
   'loop-browse':'M1 5h14v9H1zM3 2h10M4 10q2-5 4 0t4 0',
   'loop-digital':'M1 13h4V9h4V5h4V2h2',
   'loop-film':'M1 2h14v12H1zM1 5h14M1 11h14M4 2v3m4-3v3m4-3v3M4 11v3m4-3v3m4-3v3',
@@ -506,22 +512,22 @@ const glyphs = {
 
   input:'M2 8h9M7 4l4 4-4 4M12 2h2v12h-2', output:'M4 2H2v12h2M5 8h9m-4-4 4 4-4 4',
   mix:'M6 3a5 5 0 1 0 0 10 5 5 0 1 0 0-10M10 3a5 5 0 1 0 0 10 5 5 0 1 0 0-10',
-  time:'M8 2a6 6 0 1 0 .01 0M8 5v3l3 2', feedback:'M2 7a6 6 0 1 1 2 6M2 3v5h5',
+  time:'M8 2a6 6 0 1 0 .01 0M8 5v3l3 2', feedback:'M2 8a6 6 0 1 1 2 4.5M1 4l1 4 4-1',
   damp:'M2 4h5q3 0 4 4l3 5M3 10h4M3 13h2', duck:'M1 5h3l2 7h4l2-7h3M8 1v7m-2-2 2 2 2-2',
   cross:'M2 3c7 0 5 10 12 10M2 13C9 13 7 3 14 3', slide:'M1 12h3c5 0 3-8 8-8h3M8 2l2 2-2 2',
-  off:'M3 13 13 3', filter:'M2 3h6l6 10M2 8h6M2 12h3', tape:'M5 3a3.5 3.5 0 1 0 .01 0M12 5a2.5 2.5 0 1 0 .01 0M4 10l2 3h5l3-4',
-  bucket:'M1 3l2 10h10l2-10M3 7h10M6 7v5m4-5v5', bounce:'M2 4v8m12-8v8M5 10l6-4m-3-1 3 1-1 3',
+  off:'M3 13 13 3', filter:'M1 4h5q3 0 4 4t5 4', tape:'M1 5.5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M9 5.5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M1.5 7l3 6h7l3-6',
+  bucket:'M1 3h4v3h4v4h4v3h2M2 13h6', bounce:'M2 5h12m-3-3 3 3-3 3M14 11H2m3-3-3 3 3 3',
   shuffle:'M1 4h3c4 0 4 8 8 8h2m-2-2 2 2-2 2M1 12h3l2-2m4-5 2-1h2m-2-2 2 2-2 2',
-  diffuser:'M1 8h3m2-3v6m3-9v4m0 4v4m3-10v8m3-5v2',
+  diffuser:'M1 8h4m1-2 6-4M7 8h8M6 10l6 4',
   mirror:'M8 2v12M2 4l4 4-4 4zM14 4l-4 4 4 4z', thin:'M2 3v10m6-10v10m6-10v10M4 8h2m4 0h2',
   fill:'M2 3v10m12-10v10M8 5v6M5 8h6', straight:'M2 4v8m4-8v8m4-8v8m4-8v8',
   dotted:'M2 3v8m6-8v8m6-8v8M5 13h.1m6 0h.1', triplet:'M2 10v4m6-4v4m6-4v4M2 6V3h12v3',
   swing:'M2 4v8m7-8v8m5-8v8M4 6l2 2-2 2',
-  pan:'M1 9a7 7 0 0 1 14 0M8 13l3-7M6 13h4', pos:'M2 12h12M4 10V7m7 3V3l2 2-2 2', vol:'M2 13V9m4 4V6m4 7V3m4 10V8',
+  pan:'M1 11a7 7 0 0 1 14 0M8 11l3-4M7 12h2', pos:'M1 13h14M5 10V2l6 2.5L5 7', vol:'M2 13V9m4 4V6m4 7V3m4 10V8',
   pitch:'M5 12a2 2 0 1 1-2-2h2V4l8-2v8a2 2 0 1 1-2-2h2',
-  repeat:'M5 5h6a4 4 0 0 1 0 8H7M7 2 4 5l3 3M2 11v3',
-  left:'M7 3a5 5 0 1 0 0 10zM11 8h3', right:'M9 3a5 5 0 1 1 0 10zM2 8h3',
-  stereo:'M6 3a5 5 0 1 0 0 10M10 3a5 5 0 1 1 0 10M5 6v4m6-4v4',
+  repeat:'M2 7V6q0-2 2-2h10m-3-3 3 3-3 3M14 9v1q0 2-2 2H2m3-3-3 3 3 3',
+  left:'M6 3a5 5 0 0 0 0 10ZM10 5v6', right:'M10 3a5 5 0 0 1 0 10ZM6 5v6',
+  stereo:'M6 3a5 5 0 0 0 0 10ZM10 3a5 5 0 0 1 0 10Z',
   mid:'M1 8h5L4 6m2 2-2 2M15 8h-5l2-2m-2 2 2 2M8 2v12', side:'M6 8H1l2-2M1 8l2 2M10 8h5l-2-2m2 2-2 2M8 5v6',
   forward:'M4 3l9 5-9 5z', reverse:'M12 3 3 8l9 5z',
   rate:'M1 8q2-10 4 0t4 0 3 0 3 0', phase:'M8 2a6 6 0 1 0 .01 0M8 2v6h6M8 8l4-4',
@@ -568,7 +574,7 @@ function icon(key) {
   const d = glyphs[key==='grainsize'?'beat-size':key] || glyphs[key.split('-').at(-1)];
   if (!d) return W.S88Plain.icon(key,18);
   return h('span',{class:'lab-sign','aria-hidden':'true',html:
-    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'});
+    '<svg viewBox="-1 -1 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'});
 }
 function help(e,label,key) {
   const line=msg('hear-'+key);
@@ -731,7 +737,7 @@ function parameter(ctx,q,id,pick,read,choose) {
     return b;
   }
   if(pick) {
-    let icons=options[key]?.split(' ');
+    let icons=options[key==='tapcolour'?'colour':key]?.split(' ');
     if(key==='join' && ctx.sheet.lab.kind==='dynamics') icons=['series','parallel','split3'];
     if(key==='band' && ctx.sheet.lab.kind==='modulation') icons=['allband','above','below'];
     if(key==='band' && ctx.sheet.lab.kind==='filter') icons=['bassband','topband'];
@@ -757,7 +763,7 @@ function parameter(ctx,q,id,pick,read,choose) {
       const art=typeof solver==='number' && W.S88D?.filterIconSvg
         ? h('span',{class:'lab-sign fb-ico','aria-hidden':'true',html:W.S88D.filterIconSvg(solver,20,16)})
         : symbol==='disable'?h('span',{class:'lab-disabled'},icon(key)):icon(symbol);
-      return [v,s,ear,art];
+      return [v,s,key==='tapcolour'?'tap-'+symbol:ear,art];
     });
     const list=key.endsWith('-kind')?groups(ctx.sheet.lab.kind,items).flatMap(([,group])=>group):items;
     const box=choices(q.label,list,key==='delay-kind'?()=>tapMode(read())*100/3:read,choose,id);
@@ -1353,10 +1359,11 @@ function board({ctx,sheet,control,shown,status}) {
     const k=9+5*selected, feedback=Math.round(p[209]*.15);
     for(const i of sequence(16)) {
       const at=9+5*i, on=p[at]>0, feeds=i===feedback;
+      const shade=Math.round(p[tapColourStart(matrix)+i]*.06);
       const bar=h('i'), b=button('', 'tap',()=>{
         if(i===selected) change(v=>{v[at]=v[at]?0:100;});
         else ctx.choose(i);
-      },[h('span',null,i+1),feeds&&icon('repeat'),h('em',null,bar)]);
+      },[h('span',null,i+1),shade>0 && icon(options.colour.split(' ')[shade]),feeds&&icon('repeat'),h('em',null,bar)]);
       b.dataset.k=host.id+'.part.'+i;
       b.setAttribute('aria-pressed',String(on));
       b.setAttribute('aria-current',String(i===selected));
@@ -1367,13 +1374,18 @@ function board({ctx,sheet,control,shown,status}) {
         bar.style.left=q[at+2]+'%';
         bar.style.height=q[at+3]+'%';
         b.setAttribute('aria-label',msg('tap-state',{n:i+1,state:W.S88FxShapes.markAt(sheet.params[at],tapMode(q[at])*100/3),
-          level:Math.round(q[at+3]),time:+(q[at+2]*multiplier(q)/25).toFixed(3)})+(feeds?' · '+msg('repeat-label'):''));
+          level:Math.round(q[at+3]),time:+(q[at+2]*multiplier(q)/25).toFixed(3)})+(shade?' · '+msg('colour-'+Math.round(shade*100/6)):'')+(feeds?' · '+msg('repeat-label'):''));
       }});
       taps.append(b);
     }
     const send=button(msg('repeat-label')+' · '+(selected+1),'repeat',()=>change(v=>{v[209]=selected*100/15;}));
     send.setAttribute('aria-pressed',String(selected===feedback));
-    const bank=block('bank',taps,h('div',{class:'lab-send'},add(k),send),h('div',{class:'lab-pair'},[2,3,1,4].map(j=>add(k+j))));
+    const colourIndex=tapColourStart(matrix)+selected;
+    const paint=add(colourIndex);
+    const caption=h('div',{class:'lab-colour-title'},sheet.params[colourIndex].label,
+      h('strong',null,W.S88FxShapes.markAt(sheet.params[colourIndex],p[colourIndex])));
+    paint.classList.add('lab-tap-colour');
+    const bank=block('bank',taps,h('div',{class:'lab-send'},add(k),send),caption,paint,h('div',{class:'lab-pair'},[2,3,1,4].map(j=>add(k+j))));
     const loop=block('loop',add(1),add(2));
     const slots=h('div',{class:'lab-slots'});
     seq.forEach((id,j)=>{
@@ -1384,7 +1396,7 @@ function board({ctx,sheet,control,shown,status}) {
       sortable(box,seq,j);
       slots.append(box);
     });
-    loop.append(slots);
+    loop.append(h('div',{class:'lab-colour-title'},msg('feedback-colors')),slots);
     const pattern=(key,fn)=>button(msg(key),key,()=>change(v=>fn(v,active.slice())));
     const actions=row(pattern('mirror',(v,ids)=>{
       const times=ids.map(i=>v[11+5*i]),sum=Math.min(...times)+Math.max(...times);
@@ -1710,7 +1722,7 @@ function board({ctx,sheet,control,shown,status}) {
     const panel=h('div',{class:'lg-send',role:'group','aria-label':word('send')},
       h('b',null,word('send')));
     const modes=['always','notes','trigger','hold'].map((id,send)=>{
-      const b=key(id,['∞','◢','⚡','Ⅱ'][send],send===mode,()=>put({send}));
+      const b=key(id,icon('send-'+id),send===mode,()=>put({send}));
       if (send===3) {
         b.setAttribute('aria-keyshortcuts','H');
         b.title=word('hold')+' (H)';
@@ -1724,7 +1736,7 @@ function board({ctx,sheet,control,shown,status}) {
     if (mode!==1 && mode!==2) return panel;
     const trigger=mode===2;
     panel.append(h('div',{class:'lg-source'},
-      key(trigger?'pattern':'input',trigger?'▦':'→',!x.hears,()=>put({hears:0})),
+      key(trigger?'pattern':'input',icon(trigger?'send-pattern':'input'),!x.hears,()=>put({hears:0})),
       key('hears',icon('key'),x.hears,()=>put({hears:1}))));
     if (x.hears && !listener(ctx.full())) panel.append(keyInput(keySources()));
     const steps=trigger && !x.hears;
@@ -2057,6 +2069,11 @@ function decode(type, text) {
   }
   const spec=W.S88.LABS[type];
   const rows=type==='BEATLAB' && Array.isArray(a?.at(-1))?a.pop():[];
+  // Version 2 before per-tap color ended at Scatter, optionally followed by four clocks.
+  if(type==='DELAYLAB') {
+    const end=2+tapColourStart(spec.matrix);
+    if(a.length===end || a.length===end+4) a.splice(end,0,...Array(spec.count).fill(0));
+  }
   if(rows.length>8 || !rows.every(s=>typeof s==='string' && s.length<=480)) throw Error(type);
   const ir=type==='VERBLAB' && Array.isArray(a) && typeof a.at(-1)==='string' ? a.pop() : '';
   if(ir.length>64) throw Error(type);
@@ -2091,7 +2108,10 @@ function library(ctx, status, refresh=()=>{}) {
     catch { status(msg('failed')); }
   };
   const factory = type==='LOOPLAB'?[]:(W.S88L?.presets?.inserts || [])
-    .filter(({insert})=>insert?.type===type && insert.p.length===ctx.sheet.params.length)
+    .filter(({insert})=>insert?.type===type)
+    .map(entry=>type==='DELAYLAB' && entry.insert.p.length===tapColourStart(ctx.sheet.lab.matrix)
+      ? {...entry,insert:W.S88.insert(entry.insert)} : entry)
+    .filter(({insert})=>insert.p.length===ctx.sheet.params.length)
     .map(({name,about,insert})=>({
       ...insert,about,folder:'library',label:name,go:()=>ctx.recall(insert.p.slice(),insert)
     }));
@@ -2249,12 +2269,17 @@ function shape(face) {
     const shapes={
       dot:'M-4.8 0a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0-9.6 0M-.9 0a.9 .9 0 1 0 1.8 0a.9 .9 0 1 0-1.8 0',
       peak:'M-5.5 4L0-5 5.5 4Z', foot:'M-5.5-4L0 5 5.5-4Z',
-      edge:'M-2.5-7.5H2.5V7.5H-2.5Z', flat:'M-8.5-2.5H8.5V2.5H-8.5Z',
-      diamond:'M-5.5 0L0-5.5 5.5 0 0 5.5Z', cap:'M-7 2.5V-2.5H7V2.5Z',
+      edge:'M-3-5a3 3 0 0 1 6 0V5a3 3 0 0 1-6 0Z', flat:'M-5-3H5a3 3 0 0 1 0 6H-5a3 3 0 0 1 0-6Z',
+      diamond:'M-5.5 0L0-5.5 5.5 0 0 5.5Z', cap:'M-4-3H4a3 3 0 0 1 0 6H-4a3 3 0 0 1 0-6Z',
       left:'M4-5L-4.5 0 4 5Z',right:'M-4-5L4.5 0-4 5Z',
       seam:'M-4.5-7H4.5L1.6-2V7H-1.6V-2Z', square:'M-4.5-4.5H4.5V4.5H-4.5Z'
     };
-    marks.push('<path data-fields="'+k+(axis==='xy'?' '+(k+1):'')+'" transform="translate('+localX+' '+localY+')" class="lab-grip" d="'+shapes[form]+'Z"/>');
+    // A common thumb and centre pin for free movement, short ribs for constrained axes.
+    const thumb=axis==='xy'?'M-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0':shapes[form];
+    const detail=axis==='xy'?'M-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0':
+      form==='edge'?'M0-3v6':form==='flat'||form==='cap'?'M-3 0h6':'';
+    marks.push('<g transform="translate('+localX+' '+localY+')"><path data-fields="'+k+(axis==='xy'?' '+(k+1):'')+'" class="lab-grip" d="'+thumb+'Z"/>'+
+      (detail?'<path class="lab-pin" d="'+detail+'"/>':'')+'</g>');
   }
   /** @type {Array<{ key: string; lines: string[] }>} */
   const contours=[];
@@ -2786,7 +2811,8 @@ function shape(face) {
         for(const k of parts) piece(k,()=>{
           const mode=val(k),t=beat(k),pan=norm(k+1)*2-1,v=norm(k+3),dir=mode===2?-1:1;
           const up=pan<=0,lean=dir*(small?2:8)/w;
-          let a=v,brightness=.24+.76*norm(2),flip=false;
+          const local=val(tapColourStart(matrix)+(k-9)/5);
+          let a=v,brightness=.24+.76*norm(2),flip=local===4;
           for(let j=0;j<=24 && t+j*step<=span;j++) {
             const x=(t+j*step)/span;
             const left=.5*a*Math.min(1,1-pan),right=.5*a*Math.min(1,1+pan);
@@ -2825,7 +2851,7 @@ function shape(face) {
             a*=p[1]*.0095;
             if(bounce && flip) brightness=Math.max(.3,brightness);
           }
-          const sign=up?1:-1;
+          const sign=up!==(local===4)?1:-1;
           grip(k+2,'x',t/span,.5+sign*v*.5,'xy',(x,y)=>[x*span*100/scale,sign*(y-.5)*200],dir<0?'left':'right');
           liveTasks.push((lv,lo,cur,mv)=>{
             if(mv(0,k+2,k+3)) blueAt(lo,Math.min(limit,cur(k+2)*.04*multiplier([cur(0)]))/span,.5+sign*cur(k+3)/200);

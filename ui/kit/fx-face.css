@@ -196,6 +196,10 @@
 .lab-view { position:relative; min-width:0; background:#f7f9fa; border-radius:6px; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px #ccd5da }
 .ff-lab .lab-view > *, .ff-lab .ff-pic > .fs { position:absolute; inset:0; min-width:0; height:auto }
 .ff-lab .fs-grip { --tap:45px }
+.ff-lab .ff-pic .fs-grip:is(:hover,:focus-visible,:active)::after {
+  content:""; width:24px; height:24px; border-radius:50%; pointer-events:none;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--f) 18%,transparent);
+}
 .lab-motion,.lab-shelf { overflow:auto; padding:6px; display:grid; gap:6px; align-content:start; grid-template-columns:minmax(0,1fr) }
 .lab-motion { --ink:var(--move); --c:var(--move) }
 .lab-motion .lf-pic { display:block; padding:24px; height:150px; box-sizing:border-box; background:#edf6fb; border-radius:6px }
@@ -228,6 +232,7 @@
 .lab-output { --ink:#22875a }
 .lab-whole:has(+ .lab-output) { flex:0 1 auto; overflow:auto; scrollbar-width:thin }
 .lab-sign { display:grid; place-items:center; flex:none; width:18px; height:18px }
+.lab-row .lab-btn > .lab-sign { width:min(20px,100%); height:20px }
 .lab-sign svg { width:100%; height:100% }
 .lab-row,.lab-tabs,.lab-scale,.lab-cells { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--box),var(--cell-w,0px))),1fr)); gap:var(--gap); min-width:0 }
 .lab-tabs { --cell-w:39px }
@@ -309,7 +314,7 @@
 .lab-slots::after { content:""; position:absolute; left:-5px; top:46%; border:4px solid transparent; border-bottom:7px solid var(--ink); background:white }
 .lab-slot { touch-action:none; display:grid; grid-template-columns:var(--box) minmax(0,1fr); align-items:center; gap:3px }
 .lab-slot .lab-row { gap:2px }
-.lab-slot .lab-sort { display:grid; place-items:center; height:var(--button); color:var(--ink); font-weight:700 }
+.lab-slot .lab-sort { display:flex; align-items:center; justify-content:center; gap:3px; font-size:12px; height:var(--button); color:var(--ink); font-weight:700 }
 .lab-wire { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:3px; --ink:var(--move); padding:3px }
 .lab-wire .lab-row:first-child { display:flex; align-items:center }
 .lab-wire .lab-row:last-of-type { grid-column:1/3 }
@@ -453,13 +458,13 @@
 .ff-lab .ff-pic .fs text.lab-tag { font-size:8.5px; font-weight:600; letter-spacing:.05em; fill:#697883 }
 .ff-lab .ff-pic .fs text.lab-tag-hot { font-size:8.5px; font-weight:700; letter-spacing:.05em; fill:#b84218 }
 .ff-lab .ff-pic .fs text.lab-micro { font-size:8px; font-weight:600; letter-spacing:.04em; fill:#75848f }
-.fs .lab-grip { fill:#ffffff; stroke:var(--f); stroke-width:1.85; stroke-linejoin:miter; filter:drop-shadow(0 1px 2px rgba(20,32,40,.22)) }
+.fs .lab-grip { fill:#ffffff; stroke:var(--f); stroke-width:1.6; stroke-linejoin:round; filter:drop-shadow(0 1px 1px rgba(20,32,40,.18)) }
 .fs .lab-live { stroke:var(--move); stroke-width:1.35 }
 .fs .lab-wall { stroke:#b56c08; stroke-width:1.8 }
 .ff-lab .ff-pic .lab-piece { pointer-events:visiblePainted; cursor:pointer }
 .ff-lab .ff-pic .lab-piece.chosen { filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--f) 25%,transparent)) }
 .ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) { --f:#d04d0c; filter:drop-shadow(0 0 2px #e49c53) }
-.ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) .lab-grip { fill:#fff7f2 }
+.ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) .lab-grip { fill:var(--f); stroke:white; stroke-width:1.75 }
 .ff-lab .ff-pic .lab-lit .lab-wall { stroke:#d04d0c }
 .ff-lab .lab-bank:has(.lab-tabs [aria-pressed=true],.lab-taps [aria-current=true]) [data-lab-setting].lab-chosen {
   outline:1.5px solid var(--f); outline-offset:-1.5px; border-radius:6px
@@ -508,6 +513,7 @@
 .lg-send > div.lg-source:not(.rg) { grid-template-columns:repeat(2,1fr) }
 .lg-send > div:not(.lab-keys) > button { font:17px system-ui; min-height:32px; background:#edf1f4; border:0; border-radius:6px }
 .lg-send > div:not(.lab-keys) > button[aria-pressed=true] { background:#254f62; color:white }
+.lg-send button[data-send],.lg-send .lg-source button { display:flex; align-items:center; justify-content:center; gap:4px }
 .lg-send .rg { height:36px }
 .lg-send .lg-steps { touch-action:none }
 @media(max-width:820px) { .lg-send > div:not(.lab-keys) > button { min-height:44px } }
@@ -528,4 +534,21 @@
 @media(prefers-contrast:more) {
   .lg-send button { outline:2px solid #132633 }
   .lg-send > div:not(.lab-keys) > button[aria-pressed=true] { background:black }
+}
+/* Keep the tap's treatment separate from the four return slots. */
+.lab-path-delay .lab-bank .lab-tap-colour {
+  grid-column:1/-1; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px;
+}
+.lab-slot .lab-sort::before {
+  content:""; width:8px; height:14px;
+  background:radial-gradient(circle,currentColor 1px,transparent 1.3px) 0 0/4px 5px;
+  opacity:.55;
+}
+.lab-slot:hover .lab-sort { color:var(--move) }
+.lab-colour-title { display:flex; justify-content:space-between; align-items:center; grid-column:1/-1; gap:3px; font-size:12px; line-height:18px; font-weight:600; color:var(--ink) }
+.lab-taps .lab-sign { width:13px; height:13px; flex-shrink:1; min-width:0 }
+.fs .lab-pin { pointer-events:none; stroke:var(--f); stroke-width:1.4; stroke-linecap:round; fill:var(--f) }
+.ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) .lab-pin { stroke:white; fill:white }
+@container board (width < 960px) {
+  .lab-path-delay .lab-bank .lab-tap-colour { grid-template-columns:repeat(4,minmax(0,1fr)) }
 }

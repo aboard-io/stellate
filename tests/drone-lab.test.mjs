@@ -233,3 +233,24 @@ test('as many effects as there is room for: the engine takes the memory, new and
     const n = await start(s); n.render(1); assert.ok(look(n.render(0.5)).peak > 0.001, type + ': silent as a new song');
   }
 });
+
+test('Drone Lab passes the last DelayLab tap color through to playback', async () => {
+  const levels = [];
+  for (const TAPCOLOUR16 of [0, 17]) {
+    const s = plain(), x = D.addInsert(s, 'DELAYLAB', 2, { mix: 100 });
+    D.through(s, x);
+    const fields = M.LABS.DELAYLAB.fields;
+    for (const [id, value] of Object.entries({ KIND1: 0, KIND16: 100, POS16: 10, VOL16: 100, TAPCOLOUR16 })) {
+      const k = fields.findIndex(f => f[0] === id);
+      assert.ok(k >= 0, id);
+      x.p[k] = value;
+    }
+    assert.equal(JSON.parse(D.spec(s)).inserts[0].p.at(-1), TAPCOLOUR16);
+    const e = await start(s);
+    e.render(1);
+    const audio = e.render(1);
+    assert.equal(look(audio).bad, 0);
+    levels.push(loud(audio));
+  }
+  assert.ok(levels[0] > levels[1], String(levels));
+});

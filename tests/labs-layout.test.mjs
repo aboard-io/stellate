@@ -115,7 +115,8 @@ for (const [type, model] of Object.entries(M.LABS)) {
 
 const delay = await layout('use "delaylab"');
 assert.deepEqual(delay.fields[9][3], ['Off', 'Grain', 'Reverse', 'On']);
-assert.deepEqual(delay.fields.slice(209).map(([id]) => id), ['REPEAT', 'GRAINSIZE', 'DENSITY', 'SCATTER']);
+assert.deepEqual(delay.fields.slice(209,213).map(([id]) => id), ['REPEAT', 'GRAINSIZE', 'DENSITY', 'SCATTER']);
+assert.deepEqual(delay.fields.slice(213).map(([id]) => id), Array.from({length:16},(_,i)=>'TAPCOLOUR'+(i+1)));
 const routes = new Set(delay.bank.flatMap(([,values]) =>
   Object.entries(values).filter(([id]) => id.startsWith('DST')).map(([,code]) => code)));
 for (const code of [48.25, 49.25, 50.25]) assert(routes.has(code), 'Missing grain destination ' + code);

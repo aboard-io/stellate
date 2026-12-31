@@ -66,3 +66,17 @@ test('all three grain parameters respond to direct and routed changes', async ()
     assert.ok(difference(base, await render({}, matrix - 64 + i + .25)) > .0001, 'LFO → ' + key);
   }
 });
+
+test('each local color changes the first echo without feedback', async () => {
+  const settings = { KIND1: 100, PITCH1: 50, PAN1: 20, FEEDBACK: 0 };
+  const plain = await render(settings);
+  for (const TAPCOLOUR1 of [17, 33, 50, 67, 83, 100])
+    assert.ok(difference(plain, await render({ ...settings, TAPCOLOUR1 })) > .00001, String(TAPCOLOUR1));
+});
+
+test('coloring one tap leaves its sibling and shared return alone', async () => {
+  const split = { KIND1: 100, PAN1: 100, KIND16: 100, POS16: 18.75, VOL16: 100, PAN16: 0, FEEDBACK: 50 };
+  const left = await render(split);
+  assert.equal(difference(left, await render({ ...split, TAPCOLOUR1: 33 })), 0);
+  assert.ok(difference(left, await render({ ...split, TAPCOLOUR16: 50 })) > .00001);
+});

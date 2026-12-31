@@ -4297,6 +4297,21 @@ tree-insert-1-p223 = Insert 1 P223
 tree-insert-1-p224 = Insert 1 P224
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p225 = Insert 1 P225
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p226 = Insert 1 P226
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p227 = Insert 1 P227
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p228 = Insert 1 P228
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p229 = Insert 1 P229
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p23 = Insert 1 P23
 
 # Choice for tracks.#.patch.mod.#.dst
@@ -4975,6 +4990,21 @@ tree-insert-2-p223 = Insert 2 P223
 tree-insert-2-p224 = Insert 2 P224
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p225 = Insert 2 P225
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p226 = Insert 2 P226
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p227 = Insert 2 P227
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p228 = Insert 2 P228
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p229 = Insert 2 P229
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p23 = Insert 2 P23
 
 # Choice for tracks.#.patch.mod.#.dst
@@ -5651,6 +5681,21 @@ tree-insert-3-p223 = Insert 3 P223
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p224 = Insert 3 P224
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p225 = Insert 3 P225
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p226 = Insert 3 P226
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p227 = Insert 3 P227
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p228 = Insert 3 P228
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p229 = Insert 3 P229
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p23 = Insert 3 P23
@@ -11402,6 +11447,54 @@ tree-tangent = Tangent
 
 # Studios > Rhythm lesson
 tree-tap = Tap
+
+# The effect Delaylab
+tree-tap-1-color = Tap 1 color
+
+# The effect Delaylab
+tree-tap-10-color = Tap 10 color
+
+# The effect Delaylab
+tree-tap-11-color = Tap 11 color
+
+# The effect Delaylab
+tree-tap-12-color = Tap 12 color
+
+# The effect Delaylab
+tree-tap-13-color = Tap 13 color
+
+# The effect Delaylab
+tree-tap-14-color = Tap 14 color
+
+# The effect Delaylab
+tree-tap-15-color = Tap 15 color
+
+# The effect Delaylab
+tree-tap-16-color = Tap 16 color
+
+# The effect Delaylab
+tree-tap-2-color = Tap 2 color
+
+# The effect Delaylab
+tree-tap-3-color = Tap 3 color
+
+# The effect Delaylab
+tree-tap-4-color = Tap 4 color
+
+# The effect Delaylab
+tree-tap-5-color = Tap 5 color
+
+# The effect Delaylab
+tree-tap-6-color = Tap 6 color
+
+# The effect Delaylab
+tree-tap-7-color = Tap 7 color
+
+# The effect Delaylab
+tree-tap-8-color = Tap 8 color
+
+# The effect Delaylab
+tree-tap-9-color = Tap 9 color
 
 # Choice for Hand model
 tree-tap-shoes = Tap shoes

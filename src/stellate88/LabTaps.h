@@ -93,7 +93,7 @@ struct TapBank {
             }
             return x;
         }
-    } colour[4];
+    } colour[4], tapColour[16];
     int writer=0,tail=0,valid=0;
     double sr=48000,tone=1,feedback=0,duck=0,env=0;
     TempoStand tempo;
@@ -107,6 +107,7 @@ struct TapBank {
     }
     void reset(bool keep) {
         for(auto& c:colour) c={};
+        for(auto& c:tapColour) c={};
         if(keep) return;
         tempo.reset();
         for(auto& t:tap) t={};
@@ -136,12 +137,21 @@ struct TapBank {
         if(!valid) bounce=target;
         for(int i=0;i<16;i++) {
             auto& t=tap[i];
+            auto& local=tapColour[i];
             auto q=v+9+5*i;
             t.want=std::clamp(sr*60/bpm*time*q[2]/18.75,1.,6*sr);
             if(t.now == 0 || (t.a == 0 && t.b == 0 && t.send == 0 && t.fade==1)) t.now=t.want;
             double pan=(q[1]-50)*.02;
             const int mode=int(norm(q[0])*3+.5);
+            // Clear a muted tap's old filter/diffuser history once it fades out.
+            const bool silent=t.a==0 && t.b==0 && t.send==0;
             t.level=mode?norm(q[3]):0;
+            if(silent && !t.level) {
+                if(local.id || local.target) local={};
+            } else {
+                local.target=int(norm(extra[5+i])*6+.5);
+                if(silent || !valid) local.id=local.target;
+            }
             t.cloud.enabled=mode==1;
             if(!valid) {
                 t.cloud.dice.s=0x9e3779b9u*unsigned(i+1);
@@ -166,7 +176,7 @@ struct TapBank {
         const double age=std::min(d,double(valid));
         return Stereo{line.dl[0].tap(age),line.dl[1].tap(age)}*std::min(1.,valid+1-d);
     }
-    void add(int i) {
+    void add(int i,double beat) {
         auto& t=tap[i];
         if((t.level == 0 && t.a == 0 && t.b == 0 && t.send == 0)) return;
         auto move=[&](double& x,double goal){x+=std::clamp(goal-x,-100/sr,100/sr);};
@@ -197,6 +207,10 @@ struct TapBank {
         // Each trip through Swap mirrors this tap about the centre.
         Stereo out{y.l*t.a,y.r*t.b};
         if(bounce != 0) out=blend(out,{out.l+y.r*t.b,y.r*t.a+y.l*t.b},bounce);
+        // Only the audible branch is coloured. The writer still feeds the
+        // shared loop before pan, so changing one tap never colours a sibling.
+        auto& local=tapColour[i];
+        if(local.id || local.target) out=local.run(out,beat,sr);
         answer=answer+out;
     }
     Stereo finish(Stereo x,double key,double beat) {

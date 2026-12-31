@@ -21,9 +21,9 @@ Try **One answer** on a short phrase. The first reply lands three quarters of a 
 
 Touch an empty place on the ruler to add a tap. Drag it sideways to change its time and up or down for level. Use the arrow keys for steps and Shift for smaller steps. Escape cancels a drag. A double tap, Delete or **−** removes the tap.
 
-Choose a letter in **Parts** to reach a tap hidden behind another. Set **Pan** to place it between the speakers or **Pitch** to move it up or down by as much as an octave. Choose **Reverse** under **Tap** for short backward slices. The letter stays with the tap when it crosses another.
+Choose a numbered tap to reach a tap hidden behind another. Set **Pan** to place it between the speakers or **Pitch** to move it up or down by as much as an octave. Choose **Reverse** under **Tap** for short backward slices. The number stays with the tap when it crosses another.
 
-In **Output**, **Mirror** reverses the spacing, **Thin** removes alternate taps and **Fill** adds the missing letters. Snap taps moves the pattern to straight sixteenths, dotted sixteenths, eighth-note triplets or swung eighths. After snapping you can move each tap freely again.
+In **Output**, **Mirror** reverses the spacing, **Thin** removes alternate taps and **Fill** adds the missing taps. Snap taps moves the pattern to straight sixteenths, dotted sixteenths, eighth-note triplets or swung eighths. After snapping you can move each tap freely again.
 
 **Time** stretches the whole pattern. At the starting time, **Position** reads in quarter notes. Choose **Crossfade** in **Output** to keep the pitch steady while changing time. **Tape** lets the pitch bend on the way. The longest delay is six seconds. Leave enough tail when exporting a slow pattern.
 
@@ -35,11 +35,17 @@ Choose **Grain** on any tap. **Size** sets the window length from 10 to 200 mill
 
 All grain taps share these three settings. Each keeps its own position, pitch, pan and level. In **Glass and dust**, wave 2 changes grain size and wave 3 trades level between B and C. Set the depth of wave 3 to zero on both taps to hear the size change on its own.
 
+## Giving a tap its own sound
+
+Choose tap 1 and set **Tap 1 color** to **Tape**. Add a later tap and leave its color **Off**. With **Feedback** at zero, you can hear the first echo soften while the second stays clean.
+
+Try **Filter** for a darker echo, **Bucket** for a grainier edge, **Shuffle** for a rhythmic pulse or **Diffuser** to spread the attack. **Bounce** swaps left and right. Pan the tap to one side first to hear it move.
+
 ## Making one tap repeat
 
-Choose the letter under **Feedback tap**. The arrow on the ruler marks the one that goes round again. The tap sends after its level and before its pan. Turning it off stops the return. **Feedback** reaches 95 percent. **Tone** takes highs off the first reply and each trip.
+Select a tap and press the repeat arrows next to its playback controls. The arrow on the ruler marks the one that goes round again. The tap sends after its level and before its pan. Turning it off stops the return. **Feedback** reaches 95 percent. **Tone** takes highs off the first reply and each trip.
 
-In **Output**, try **Tape** followed by **Filter**, then use the arrows to swap them. The four color positions work on the repeats.
+Raise **Feedback** and try **Tape** followed by **Filter** in **Feedback colors**. Drag the numbered handles to change the order. These four slots process the shared signal on each trip around the loop. Each tap applies its own color only to the sound you hear, keeping it out of the loop.
 
 ## Saving a pattern
 
