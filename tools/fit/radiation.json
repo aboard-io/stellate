@@ -772,14 +772,7 @@
   {
    "name": "recorder",
    "gain": 2.47,
-   "bands": [
-    [
-     2,
-     3200,
-     -2,
-     0.7
-    ]
-   ]
+   "bands": []
   },
   {
    "name": "panpipes",

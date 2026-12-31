@@ -87,10 +87,13 @@ function build(meta,makeGraph){
   });
   const sustained={a:24,d:300,s:100,r:165};
   // Pressure, contact point and signed bow speed from the sustained arco fits.
-  const bows=[[48,54,88],[98,54,105],[114,18,88],[48,72,118]];
-  ['Violin','Viola','Cello','Double bass'].forEach((name,i)=>
-    register(['violin','viola','cello','arcoBass'][i],name+' · Arco','bowed',
-      ()=>({...physical(9+i,...bows[i],18,64,sustained),vel:85,dens:50,breath:40})));
+  const bows=[[48,54,88],[98,54,105],[114,16,88],[48,72,118]];
+  bows.forEach(([pressure,point,speed],i)=>
+    register(['violin','viola','cello','arcoBass'][i],['Violin','Viola','Cello','Double bass'][i]+' · Arco','bowed',()=>{
+      // Fade the cello bow separately so the wood carries the release.
+      const cello=i===2, env=cello?{...sustained,r:100,ring:1}:sustained;
+      return {...physical(9+i,pressure,point,speed,18,cello?50:64,env),vel:85,dens:cello?58:50,breath:cello?29:40};
+    }));
   // Breath, reed stiffness and tract. Keep the oboe's stable upper register.
   const reeds=[[105,50,36],[105,50,36],[105,75,70],[115,75,36]];
   ['Oboe','English horn','Bassoon','Contrabassoon'].forEach((name,i)=>

@@ -1,4 +1,5 @@
-// Stereo hashes captured before the round 4 compiler and Room changes.
+// Stereo references include the revised bow (6f2022361), reeds (c1975bef6),
+// tom (363d576ca) and measured player onsets (25ecfed83).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -7,13 +8,13 @@ import { engine } from '../table/harness.mjs';
 
 const golden = {
   'celesta': 'c1873dd1d94a8ec5867335207a0d3a9e4314f3793506743421d191421785f77a',
-  'clarinet': '7c13d4cc456f5c2d01e05975b6952bf06893ad0200d3f8ef540e9bd908227cd2',
-  'flute': '90eb8bb57b9675f1ad6d65e22a9abde041a36fcda2e64a67ced3169b648c2ea5',
+  'clarinet': 'f54c99877dd2ed9917fff5d4da68782ed56a7cade64b31ff50d709c4ea8d92a4',
+  'flute': 'a38e8f851097949f0fa3b9113e2954b436abf73b688634391686c78234d85278',
   'marimba': '4507ddad882c6e28cb6c76d341162c835480f20aa14b27be44a92e1e7a37cbdf',
-  'melodic-tom': '7d5af48f5860179e7c013cc50eeb3dc3dcc230d63a85e61f3229fbabe1027f06',
-  'oboe': 'bc8721066773b2588add29e68917e1f4a595a08c803d864ca0c286ad76f00f2a',
+  'melodic-tom': 'ad512893965c0fb59009383703563a9f347c92cf499f35f71b43471234f2ece3',
+  'oboe': 'b2075d4ab3618a6f02adb3fe2c64b28dbaaaa3e7e3404af4ef71b3ff2a8005b0',
   'steel-guitar': '366f6fed5af40cb0c1c442f7ca2d3b6fee001426dfc8732b8fe4b6c9c02df157',
-  'violin': '1a60219eee47a15f3fe37c3e324771e2203c2b4d59b25b1b29451fbad699d444',
+  'violin': 'eb2b9a1ddae11f735a920f374581c2f2d1f636291313c44874b01d5c3822783f',
 };
 
 for (const [id, hash] of Object.entries(golden)) {

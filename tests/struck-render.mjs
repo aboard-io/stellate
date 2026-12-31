@@ -6,7 +6,13 @@ import patches from '../ui/presets/patches.json' with { type: 'json' };
 import models from '../tools/model-lab-voices.json' with { type: 'json' };
 import gm from '../ui/os/doc/gm-table.js';
 
-const preset = id => structuredClone(patches.find(x => x.patch.instrument?.id === id).patch);
+function preset(/** @type {string} */ id) {
+  const entry = patches.find(x => x.patch.instrument?.id === id || x.patch.name === id);
+  assert(entry, id);
+  return structuredClone(entry.patch);
+}
+const bytes = (/** @type {Float32Array} */ a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+/** @param {object} patch */
 async function start(patch, note = 60, velocity = 90) {
   const e = await engine();
   assert(e.call('setSong', JSON.stringify({ v: 5, seed: 37, tracks: [{ midiCh: 1, patch, sends: [] }],
@@ -20,9 +26,10 @@ async function vibes() {
   const hash = createHash('sha256');
   for (const pitch of [53, 92]) {
     const patch = preset('vibraphone');
+    assert(patch.instrument && 'motor' in patch.instrument.controls);
     patch.instrument.controls.motor = 65;
     const e = await start(patch, pitch);
-    const take = seconds => { const a = e.render(seconds); hash.update(a.L).update(a.R); };
+    const take = (/** @type {number} */ seconds) => { const a = e.render(seconds); hash.update(bytes(a.L)).update(bytes(a.R)); };
     take(.31);
     assert(e.call('setValues', [[['tracks', 0, 'patch', 'instrument', 'controls', 'motor'], 0]]));
     take(.12);
@@ -45,40 +52,45 @@ for (const [id, expected] of Object.entries({
   'Prepared piano, built': 'e47dda5db3f5f263d8e54e68e6ae2a15819a06875fa556996e861a9e7c3b36ff',
 })) {
   const e = await engine();
-  const patch = patches.find(x => x.patch.instrument?.id === id || x.patch.name === id).patch;
+  const patch = preset(id);
   assert(e.call('setSong', JSON.stringify({ v: 5, tracks: [{ midiCh: 1, patch, sends: [0, 0, 0] }],
     mix: { dither: 0, comp: 0, tape: 0, limiter: 0, glue: 0 } })));
   e.midi(144, 60, 94);
   const a = e.render(.27);
   e.midi(128, 60, 0);
   const b = e.render(.15);
-  assert.equal(createHash('sha256').update(a.L).update(a.R).update(b.L).update(b.R).digest('hex'), expected, id);
+  assert.equal(createHash('sha256').update(bytes(a.L)).update(bytes(a.R)).update(bytes(b.L)).update(bytes(b.R)).digest('hex'), expected, id);
 }
 
 for (const program of [6, 10]) {
   const patch = gm.patch(program, { patches });
-  assert(!patch.mod.some(m => m.src === 5 && m.dst === 'LEVEL' && m.amt < 0));
+  assert(!patch.mod.some((/** @type {{src:number,dst:string,amt:number}} */ m) => m.src === 5 && m.dst === 'LEVEL' && m.amt < 0));
   for (const note of [60, 84]) {
     const levels = [];
     for (const v of [30, 60, 90, 115]) levels.push(db(rms((await start(patch, note, v)).render(.25))));
 
-    assert(levels[0] > -80 && levels.at(-1) - levels[0] < 4);
+    const first = levels[0], last = levels.at(-1);
+    assert(first !== undefined && last !== undefined && first > -80 && last - first < 4);
     assert.deepEqual(levels, [...levels].sort((a, b) => a - b));
   }
 }
 
+/** @type {['L', 'R']} */
+const channels = ['L', 'R'];
 // Compare each ear to its own dry pickup over the same 4.2 Hz half turns.
 // A dry side added around the microphones won't follow their phase.
 for (const route of [{}, { micPair: 1, micLX: 23, micLY: 84, micRX: 76, micRY: 34 }, { n9Mat: [[0, 1, 2, 25]] }]) {
+  /** @type {{L:Float32Array,R:Float32Array}[]} */
   const pair = [];
   for (const cons of [0, 100]) {
     const op = { type: 'STRUCK', wave: 0, vel: 0, cons, pos: 64, posY: 64, posZ: 64, snap: 50, damp: 50, level: 100 };
     pair.push((await start({ ...route, ops: [op], filter: 0, algo: 11, player: 0 })).render(.75));
   }
-  for (const c of ['L', 'R']) {
-    const gain = time => {
+  for (const c of channels) {
+    const gain = (/** @type {number} */ time) => {
       const a = Math.round(time * 48000);
       const [dry, wet] = pair.map(b => Math.hypot(...b[c].subarray(a - 600, a + 600)));
+      assert(wet !== undefined && dry !== undefined);
       return wet / dry;
     };
     const first = gain(.25 / 4.2), second = gain(.75 / 4.2);
@@ -91,24 +103,33 @@ for (const route of [{}, { micPair: 1, micLX: 23, micLY: 84, micRX: 76, micRY: 3
 // A click adds an isolated step to the natural slope. Subtract the
 // slope interpolated from either side and compare that excess with the
 // largest normal slope within 10 ms. Start a fresh note for each knob.
+function at(/** @type {number[]} */ samples, /** @type {number} */ i) {
+  const x = samples[i];
+  assert(x !== undefined);
+  return x;
+}
 let worst = 0, where = '';
 for (const [id, model] of Object.entries(models)) {
   if (model.type !== 'STRUCK' || id === 'clav-keys') continue;
   const patch = preset(id);
+  assert(patch.instrument);
+  const controls = Object.entries(patch.instrument.controls);
   for (const [key, bounds] of Object.entries(model.limits)) {
     const e = await start(patch, id === 'music-box' ? 60 : 48, 100);
     let prev = e.render(.27);
-    for (const value of [...bounds, patch.instrument.controls[key]]) {
+    const original = controls.find(([k]) => k === key);
+    assert(original, id + key);
+    for (const value of [...bounds, original[1]]) {
       assert(e.call('setValues', [[['tracks', 0, 'patch', 'instrument', 'controls', key], value]]), id + key);
       const next = e.render(.065);
-      for (const channel of ['L', 'R']) {
+      for (const channel of channels) {
         const samples = [...prev[channel].slice(-480), ...next[channel]];
-        const delta = samples.slice(1).map((x, i) => x - samples[i]);
+        const delta = samples.slice(1).map((x, i) => x - at(samples, i));
         const slopes = delta.map(Math.abs);
         for (let i = 479; i < slopes.length - 480; ++i) {
-          if (slopes[i] <= slopes[i - 1] || slopes[i] <= slopes[i + 1]) continue;
+          if (at(slopes, i) <= at(slopes, i - 1) || at(slopes, i) <= at(slopes, i + 1)) continue;
           const adjacent = Math.max(.00001, ...slopes.slice(i - 479, i), ...slopes.slice(i + 1, i + 481));
-          const ratio = Math.abs(delta[i] - (delta[i - 1] + delta[i + 1]) * .5) / adjacent;
+          const ratio = Math.abs(at(delta, i) - (at(delta, i - 1) + at(delta, i + 1)) * .5) / adjacent;
           if (ratio > worst) { worst = ratio; where = id + ' ' + key + ' ' + value; }
         }
       }

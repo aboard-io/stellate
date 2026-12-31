@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { drawing, maxDelta, part, playNote } from '../../tests/instruments/fixture.mjs';
+import { drawing, solidBody, maxDelta, part, playNote } from '../../tests/instruments/fixture.mjs';
 import { assemble, performance, readParts } from '../../tools/instrument.mjs';
 import { peak, rms } from '../../tests/table/harness.mjs';
 
 test('electric guitar has contoured solid body (no raw box), 22 frets, 3 pickups, blue moving pick', () => {
   const spec = assemble(readParts('electric-guitar'));
   assert(spec.grams > 2800 && spec.grams < 4500, 'weight ' + spec.grams + ' g');
-  assert(drawing(spec).some(q => q.arch && q.of === 'walnut'), 'contoured arch body');
+  solidBody(spec, 'walnut', 4.4);
   assert(drawing(spec).some(q => q.colour === 'blue' && q.motion), 'blue moving pick');
   assert.equal(drawing(spec).filter(q => q.of === 'nickelSilver' && q.size?.[0] === 0.14).length, 22);
   assert.equal(drawing(spec).filter(q => q.of === 'blackLacquer' && q.size?.[0] === 1.8).length, 3);
