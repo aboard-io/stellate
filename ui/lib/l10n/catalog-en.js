@@ -703,6 +703,7 @@ compose-world-lead = New lead
 compose-world-empty = Start empty
 compose-world-error = This study couldn’t load. Try again.
 compose-world-rai = Leave the last beat of the tenor’s line open for an accordion or trumpet reply.
+compose-world-hijaz = Play the leap from E-flat to F-sharp on the qanun. Let the violin answer over the oud.
 compose-world-arab = Let the oud lead. Hold a violin note while the qanun circles it.
 compose-world-turkey = Count 2 + 2 + 2 + 3. Give the saz a pickup in the last three.
 compose-world-iran = Repeat a short santur figure, then let the ney stretch the ending.

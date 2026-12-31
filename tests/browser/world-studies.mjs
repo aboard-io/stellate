@@ -13,11 +13,21 @@ const visit = async () => {
   await page.waitForSelector('.w-world');
 };
 await visit();
-assert.equal(await page.locator('.w-world section').count(), 15);
+assert.equal(await page.locator('.w-world section').count(), 16);
 for (const key of await page.locator('.w-world [data-k^="open-"]').evaluateAll(es => es.map(e => e.dataset.k.slice(5)))) {
   const study = await ev(async key => (await fetch('songs/tunings/' + key + '.json')).json(), key);
   assert.deepEqual(await ev(s => S88Schema.validate(s), study), [], key);
 }
+await page.locator('[data-k=open-hijaz]').click();
+await page.waitForFunction(() => S88.song.name === 'Lanterns at the Port');
+const dance = JSON.parse(await song());
+// The built-in Hijaz scale uses semitone steps, so no tuning override is needed.
+assert.equal(dance.key, 2);
+assert.equal(dance.scale, '0 1 4 5 7 8 10');
+assert.deepEqual(dance.tracks.map(t => t.name), ['Qanun','Oud','Violin','World kit']);
+await undo();
+assert.equal(await song(), first);
+await visit();
 await page.locator('[data-k="hear-world/rai"]').click();
 await page.waitForFunction(() => S88Audition.page.on && S88Audition.page.peak() > 0.01, null, { timeout: 30000 });
 assert.equal(await song(), first);

@@ -238,6 +238,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   };
   const worldEl = () => h('div', null, h('p', null, msg('compose-world-help')), h('div', { class: 'w-world' }, [
     ['rai', 'Night Bus to Oran', 'Raï · D Bayati', msg('compose-world-rai')],
+    ['hijaz', 'Lanterns at the Port', 'D Hijaz', msg('compose-world-hijaz')],
     ['arab', 'Last Courtyard', 'D Saba', msg('compose-world-arab')],
     ['turkey', 'Ferry to Kadikoy', 'A Uşşak · 9/8', msg('compose-world-turkey')],
     ['iran', 'Threads of Copper', 'C Chahargah', msg('compose-world-iran')],

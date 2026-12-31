@@ -17,7 +17,7 @@ async function act(id,args={}){
   assert(res.ok,id+' '+res.why);
 }
 mkdirSync('build/world',{recursive:true});
-for(const group of groups.length?groups:['rai','west','india','bronze','east','africa','more']){
+for(const group of groups.length?groups:['rai','hijaz','west','india','bronze','east','africa','more']){
   const {default:studies}=await import('./world/'+group+'.mjs');
   for(const study of studies){
     const {id,title,tonic,bpm,bars,parts}=study;
