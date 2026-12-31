@@ -17,12 +17,12 @@ In the Room open **Film**, add a camera and select it. The monitor on its bracke
 
 For a close look at **Once round**, run `room.use track=0 preset="crane-once"`, then `room.look slot=7 at="near"`. The second command selects the camera. You can also use **Look** beside the camera in **Film**. With playback stopped, the Room frames the current head, lens and finder. Press Play to see the whole reach from one fixed viewpoint. Stop to inspect the head again.
 
-Move the blue controls on the machine or use Adjust. The two sections share the reach set by Arm and Extension. The shoulder raises the first section. The elbow swings the second around its own vertical axle. At zero reach the head sits in a fork above the post. Height sets the level position before the shoulder lifts it. The two sliding stacks of steel discs run at two fifths of their respective horizontal reaches. The outer stage carries the head and the inner stage carries that balanced assembly.
+Move the blue controls on the machine or use Adjust. The two sections share the reach set by Arm and Extension. The shoulder raises the first section. The elbow swings the second around its own vertical axle. The fork hangs below the outer arm, open underneath. The fixed jib positions the shoulder ahead of the post. When the arm folds, the jib slides out enough to keep the head clear. Height sets the level position before the shoulder lifts it. The two sliding stacks of steel discs run at two fifths of their respective horizontal reaches. The outer stage carries the head and the inner stage carries that balanced assembly.
 
 | Dial addresses | Use |
 |---|---|
 | `HEAD` | Scale the fork, camera and monitor from 1× to 4×. The arm leaves clearance for the larger head. |
-| `HIGH BOOM EXTEND` | Set the column and telescopes in cm. Extension covers long journeys. |
+| `HIGH JIB BOOM EXTEND` | Set the column and telescopes in cm. Extension covers long journeys. |
 | `ROUND SHOULDER ELBOW` | Turn the foot, raise the arm, fold the arm. |
 | `AIM THROUGH PATH LAZY` | Choose a subject or free aim, dock at an eyepiece, follow travel, soften changes in aim. |
 | `PAN TILT ROLL` | Offset the line of sight and turn the image about it. Centre Pan and Tilt to keep the subject centred. |
@@ -45,6 +45,8 @@ optics.aim slot=7 at=0
 room.gesture slot=7 key="ROLL" list=[0,50,1,51,2,52,3,51,4,50]
 optics.sway slot=7 key="FOCUS" lfo=1 amount=6
 ```
+
+Pan and tilt stop before any part of the stand enters the widest 16:9 picture, even at full roll. If a target is beyond a stop, turn the stand towards it or move the foot back and increase **Fixed jib**. The stops apply to hand settings, target tracking and driven axles. On an open grand, aim follows the strings just behind the hammer line.
 
 For free aim use `optics.aim slot=7`. To look along the path use `room.set slot=7 key="PATH" value=100`. The tangent comes from neighbouring film times. At rest it falls back to the selected subject or the forward direction. An explicit aim command clears Follow the path.
 

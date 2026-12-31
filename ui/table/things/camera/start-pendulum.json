@@ -7,6 +7,6 @@
     {"slot":4,"kind":"pegwheel","x":14.9,"y":-18.3,"turn":0,"set":{"COUNT":44.8,"WORN":34,"STRIKES":58.3,"LEVEL":68},"pins":[[3,56],[10,76],[14,34]]},
     {"slot":5,"kind":"pegwheel","x":-14.9,"y":18.3,"turn":180,"set":{"COUNT":44.8,"WORN":25,"STRIKES":83.3,"LEVEL":72},"pins":[[0,34],[1,20],[2,66],[3,22],[4,36],[5,20],[6,70],[7,28],[8,34],[9,20],[10,64],[11,24],[12,36],[13,22],[14,72],[15,38]]},
     {"slot":6,"kind":"pegwheel","x":14.9,"y":16,"turn":0,"set":{"COUNT":31,"WORN":12,"STRIKES":50,"LEVEL":70},"pins":[[0,70],[5,56],[7,40]]},
-    {"slot":7,"kind":"camera","x":-15.8,"y":82.9,"turn":-74,"set":{"AIM":1.5625,"BOOM":39,"HIGH":55,"LENS":19,"OPEN":6,"GEARED":9.68,"ROUNDARC":31,"ROLLRATE":55,"ROLLARC":6,"HEAD":64}}
+    {"slot":7,"kind":"camera","x":-34.6,"y":181.7,"turn":-79,"set":{"AIM":1.5625,"BOOM":36,"HIGH":41,"LENS":19,"OPEN":6,"GEARED":9.68,"ROUNDARC":31,"ROLLRATE":55,"ROLLARC":6,"HEAD":64,"JIB":36.5}}
   ]
 }

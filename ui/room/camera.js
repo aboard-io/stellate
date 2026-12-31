@@ -49,62 +49,111 @@ const gap = (a,b,p) => {
   const x=b[0]-a[0], y=b[1]-a[1], u=clamp(((p.x-a[0])*x+(p.y-a[1])*y)/(x*x+y*y||1),0,1);
   return Math.hypot(a[0]+x*u-p.x,a[1]+y*u-p.y);
 };
+// The corner of a 16:9 frame at 14 mm is 60.24 degrees off axis.
+// Two supporting planes of a 61 degree cone clear every roll. In the
+// vertical section along pan, bound each rail (including its service
+// loop) by its two end boxes. The lower plane clears even a 24 cm leg.
+/** @param {{eye:TableVec3,crown:TableVec3,nodes:TableVec3[]}} rig */
+function travel(rig,yaw) {
+  const {eye,crown}=rig, c=Math.cos(yaw), s=Math.sin(yaw);
+  /** @param {TableVec3} p */
+  const forward=p=>(p[0]-eye[0])*c+(p[1]-eye[1])*s;
+  let high=9*RAD;
+  for(const p of rig.nodes) if(p!==eye) {
+    high=Math.min(high,Math.atan2(p[2]-eye[2]-5.5,forward(p)+5.5)-61*RAD);
+  }
+  // The pads are at most 26 cm from the column and lower than 4 cm.
+  // Use their upper edge when ahead of the eye, lower edge otherwise.
+  const back=-forward(crown), floor=eye[2]-(back<26?4:0);
+  let low=Math.max(-90*RAD,-29*RAD-Math.atan2(back-26,floor));
+  // Broadside, a level ray misses a 26 cm radius at 60 cm distance
+  // (asin(26/60) < 29 degrees). Limit downward tilt at the column too.
+  if(Math.hypot(eye[0]-crown[0],eye[1]-crown[1])>60 && back>=-1e-6) low=Math.min(low,0);
+  if(back<6) low=Math.max(low,-14*RAD);
+  return {low,high,ok:low<=high && back>=-1e-6};
+}
+/** @param {ReturnType<typeof mount>} rig */
+function stopped(rig,yaw,tilt) {
+  const radial=Math.atan2(rig.eye[1]-rig.crown[1],rig.eye[0]-rig.crown[0]);
+  const delta=clamp(Math.atan2(Math.sin(yaw-radial),Math.cos(yaw-radial)),-Math.PI/2,Math.PI/2);
+  yaw=radial+delta;
+  let limits=travel(rig,yaw);
+  if(!limits.ok) {
+    let a=0,b=1;
+    for(let i=0;i<12;i++) {
+      const m=(a+b)/2;
+      if(travel(rig,radial+delta*m).ok) a=m; else b=m;
+    }
+    yaw=radial+delta*a;
+    limits=travel(rig,yaw);
+  }
+  return {yaw,tilt:clamp(tilt,limits.low,limits.high)};
+}
 /** @param {{x:number,y:number,turn:number,slot?:number}} t
  * @param {(id:string)=>number} v @param {(id:string)=>number} angle
  * @param {{slot:number,x:number,y:number,h:number,r:number}[]} obstacles
  * @param {{w:number,h:number,d:number}} [room] @param {TableVec3} [dock] */
-function mount(t, v, angle, obstacles, room, dock) {
-  // A foot can be closer to a wall than the swinging fork. Offset the
-  // column on its shoe there, leaving the meshing ring where it was put.
+function mount(t, v, angle, obstacles, room, dock, heading=t.turn*RAD) {
   const head=dock ? 1 : v('HEAD') || 1;
   const clearance=12*head;
   const edgeX=(room?.w||4000)/2-clearance, edgeY=(room?.d||4000)/2-clearance;
-  const x=clamp(t.x,-edgeX,edgeX), y=clamp(t.y,-edgeY,edgeY);
+  const {x,y}=t;
   const face=t.turn*RAD, dx=(dock?.[0]??0)-x, dy=(dock?.[1]??0)-y;
   const yaw=dock ? Math.atan2(dy,dx) : face+angle('ROUND'), bend=dock ? 0 : angle('ELBOW');
   const pitch=dock ? 0 : clamp(angle('SHOULDER'),-55*RAD,55*RAD);
   const length=dock ? Math.hypot(dx,dy) : v('BOOM')+v('EXTEND');
-  const ceiling=(room?.h || 1800)-(dock ? 12 : 22*head);
+  const ceiling=(room?.h || 1800)-6;
   // Both weights slide with their loads. Outer load 2 kg, weight 5 kg;
   // the balanced assembly and elbow weigh 8 kg, shoulder stack 20 kg.
   // The telescopes retract together against a wall, including on the return side.
   /** @param {number} scale */
   function build(scale) {
     const r=length*scale/2, first=r*Math.cos(pitch), rise=r*Math.sin(pitch);
-    const compact=r<.001, deck=compact ? 0 : dock ? 6 : 10;
-    const base=dock ? 14 : 16;
-    const lift=12*head+(compact || dock ? 0 : 4);
-    // When the second link folds over the first the levelling column
-    // extends to keep its underside above the shoulder casting.
-    const step=deck+Math.max(0,-rise);
-    const H=dock ? dock[2] : v('HIGH')+rise;
-    const h=Math.max(base,base-rise,Math.min(H,ceiling)-rise-step-lift);
+    // A fixed jib carries the upper deck. On folding, slide the deck
+    // out just far enough that the hanging head cannot meet the column.
+    const compact=r<.001, step=(compact ? 0 : 10)+Math.max(0,rise);
+    const drop=16*head, reach=dock ? 0 : v('JIB');
+    let u=reach*Math.cos(face), w=reach*Math.sin(face);
+    const dx=u+first*Math.cos(yaw)+r*Math.cos(yaw+bend);
+    const dy=w+first*Math.sin(yaw)+r*Math.sin(yaw+bend);
+    const radius=Math.hypot(dx,dy), minimum=14*head+14, extra=Math.max(0,minimum-radius);
+    const out=radius>.001 ? Math.atan2(dy,dx) : heading;
+    u+=extra*Math.cos(out); w+=extra*Math.sin(out);
+    // At a wall put the short jib on the inboard side of the shoe.
+    if(compact && (Math.abs(x+u)>edgeX || Math.abs(y+w)>edgeY)) {
+      u=(x>0?-1:1)*minimum*Math.SQRT1_2;
+      w=(y>0?-1:1)*minimum*Math.SQRT1_2;
+    }
+    const high=Math.min(ceiling+6-30*head,ceiling-Math.max(0,-rise)-step-drop-6);
+    const level=Math.max(12,8*head+4,Math.min(high,dock ? dock[2] : v('HIGH')+rise));
+    const h=level+drop+step-rise;
     /** @type {TableVec3} */
-    const shoulder=[x,y,h];
+    const shoulder=[x+u,y+w,h], crown=[x,y,h+6];
     const hinge=along(shoulder,yaw,first,h+rise);
     /** @type {TableVec3} */
-    const elbow=[hinge[0],hinge[1],hinge[2]+step];
+    const elbow=[hinge[0],hinge[1],hinge[2]-step];
     const wrist=along(elbow,yaw+bend,r,elbow[2]);
     /** @type {TableVec3} */
-    const eye=[wrist[0],wrist[1],wrist[2]+lift];
+    const eye=[wrist[0],wrist[1],level];
     const tail=along(shoulder,yaw,-.4*first,h), trim=along(elbow,yaw+bend,-.4*r,elbow[2]);
-    const nodes=[shoulder,hinge,elbow,wrist,eye,tail,trim];
+    const nodes=[shoulder,hinge,elbow,wrist,eye,tail,trim,crown];
     let up=0;
     if (!dock) for (const o of obstacles) {
       if(o.slot===t.slot) continue;
       if(gap(tail,hinge,o)<o.r+5) up=Math.max(up,o.h+6-Math.min(h,hinge[2]));
       if(gap(trim,wrist,o)<o.r+5) up=Math.max(up,o.h+6-elbow[2]);
-      if(gap(eye,eye,o)<o.r+clearance) up=Math.max(up,o.h+2-wrist[2]);
+      if(gap(eye,eye,o)<o.r+clearance) up=Math.max(up,o.h+8*head+2-eye[2]);
     }
     // A wall-height neighbour cannot be overflown. Retract instead.
-    if(compact) up=Math.min(up,ceiling-eye[2]);
+    if(compact) up=Math.min(up,high-level);
     if(up) for(const p of nodes) p[2]+=up;
-    return {shoulder,hinge,elbow,wrist,eye,tail,trim,yaw,bend,pitch,compact,nodes};
+    return {crown,shoulder,hinge,elbow,wrist,eye,tail,trim,yaw,bend,pitch,compact,nodes};
   }
   let q=build(1);
   /** @param {ReturnType<typeof build>} q */
-  const fits = q => q.eye[2]<=ceiling && q.nodes.every(([x,y]) =>
-    Math.abs(x)<=edgeX && Math.abs(y)<=edgeY);
+  const fits = q => q.crown[2]<=ceiling && q.hinge[2]<=ceiling && q.eye[2]+30*head<=ceiling+6 &&
+    travel(q,Math.atan2(q.eye[1]-y,q.eye[0]-x)).ok &&
+    q.nodes.every(p => p===q.crown || Math.abs(p[0])<=edgeX && Math.abs(p[1])<=edgeY);
   if(!fits(q)) {
     let lo=0, hi=1;
     q=build(0);
@@ -203,7 +252,8 @@ function from(s, { bpm = 120, lfos = [], sways = [], routes = [] } = {}) {
   const turned = (slot, pos) => { const q = trains[slot], t = thing(slot); return q && t ? drive(thing(q.root), pos)[0] * q.sign * q.ratio / X.steps(t) : 0; };
   /** a place on a thing, [along, how high, across], as [x, y, how high] in the room */
   const spot = (t, p) => { const a = t.turn * RAD, c = Math.cos(a), z = Math.sin(a); return [t.x + p[0] * c - p[2] * z, t.y + p[0] * z + p[2] * c, p[1]]; };
-  const middle = (t,pos=null) => (['screen','cloth'].includes(t.kind) ? [t.x,t.y,Math.max(value(t,'RISE',pos),value(t,'SIZE',pos)*9/32+5)] : t.kind === 'camera' ? [t.x, t.y, value(t, 'HIGH', null)] : [t.x, t.y, kind(t).size[2] * 0.55]);
+  // The grand opens on its treble side. Aim just aft of the hammer line.
+  const middle = (t,pos=null) => (t.kind==='piano' && value(t,'LID',pos)>=2 ? spot(t,[-67,90,-14]) : ['screen','cloth'].includes(t.kind) ? [t.x,t.y,Math.max(value(t,'RISE',pos),value(t,'SIZE',pos)*9/32+5)] : t.kind === 'camera' ? [t.x, t.y, value(t, 'HIGH', null)] : [t.x, t.y, kind(t).size[2] * 0.55]);
   const aimed = (t, pos) => { const n = Math.round(value(t, 'AIM', pos)) - 1; return n >= 0 && n !== t.slot ? thing(n) : null; };
   /** its lens at the eyepiece of a kaleidoscope (where that is: ui/table/things/kaleidoscope/look.js) */
   const NEARLY = 17, PITCH = 0.306, eyepiece = o => ({ eye: spot(o, [0, 27 + Math.sin(PITCH) * NEARLY, 14 + Math.cos(PITCH) * NEARLY]), to: spot(o, [0, 27 - Math.sin(PITCH) * 25, 14 - Math.cos(PITCH) * 25]) });
@@ -226,7 +276,8 @@ function from(s, { bpm = 120, lfos = [], sways = [], routes = [] } = {}) {
   function place(t,pos) {
     const o=aimed(t,pos), v=(/** @type {string} */ id)=>value(t,id,pos);
     const dock=o?.kind==='kaleidoscope' && v('THROUGH') ? eyepiece(o) : null;
-    const rig=mount(t,v,id=>joint(t,id,pos),obstacles,s.room,dock?.eye);
+    const heading=o ? Math.atan2(o.y-t.y,o.x-t.x) : t.turn*RAD;
+    const rig=mount(t,v,id=>joint(t,id,pos),obstacles,s.room,dock?.eye,heading);
     return {rig,eye:rig.eye,dock,on:o};
   }
   /** @param {TableThing} t @param {number|null} pos */
@@ -258,8 +309,9 @@ function from(s, { bpm = 120, lfos = [], sways = [], routes = [] } = {}) {
       to=[to[0]/sum,to[1]/sum,to[2]/sum];
     }
     const d=sub(to,q.eye), far=Math.max(1,Math.hypot(...d));
-    const yaw=Math.atan2(d[1],d[0])+(q.dock?0:joint(t,'PAN',pos));
-    const tilt=clamp(Math.atan2(d[2],Math.hypot(d[0],d[1]))+(q.dock?0:joint(t,'TILT',pos)),-Math.PI/2,Math.PI/2);
+    const pan=Math.atan2(d[1],d[0])+(q.dock?0:joint(t,'PAN',pos));
+    const pitch=clamp(Math.atan2(d[2],Math.hypot(d[0],d[1]))+(q.dock?0:joint(t,'TILT',pos)),-Math.PI/2,Math.PI/2);
+    const {yaw,tilt}=stopped(q.rig,pan,pitch);
     const roll=joint(t,'ROLL',pos), c=Math.cos(yaw), z=Math.sin(yaw);
     // Up in renderer order (x,height,y), defined even looking straight down.
     const a=-Math.sin(tilt)*Math.cos(roll), b=Math.sin(roll);
@@ -320,16 +372,18 @@ function from(s, { bpm = 120, lfos = [], sways = [], routes = [] } = {}) {
 // are renderer order (x, height, y), in the head's or the Room's axes.
 /** @param {TableVec3} eye @param {TableVec3} viewer @param {number} head
  * @param {TapeRoomInstance|null} room @param {boolean} big */
-function finder(eye,viewer,head,room,big,face=0) {
+function finder(eye,viewer,head,room,big,face=0,yaw=0,tilt=0) {
   const d=sub(viewer,eye), range=Math.hypot(...d), flat=Math.hypot(d[0],d[2])||1;
   const pixels=Math.min(400,(room?.state.w||800)*.62);
-  const scale=big ? Math.max(head*1.35,pixels*range/(16*(room?.state.unit||1000))) : head;
+  let scale=big ? Math.max(head*1.35,pixels*range/(16*(room?.state.unit||1000))) : head;
   // Raise the screen in the viewer's plane. Even looking straight down,
   // neither the head nor the weights can stand in front of its glass.
-  const rise=8*head+5.4*scale, a=Math.atan2(d[1],flat);
-  const back=rise*Math.sin(a)/flat;
+  const rise=18*head+5.4*scale, a=Math.atan2(d[1],flat);
+  // The screen sits on the operator's side of the overhead rails.
+  const offset=big ? 0 : Math.min(8*head,range*.2)/(range||1);
+  const back=rise*Math.sin(a)/flat-offset;
   /** @type {TableVec3} */
-  const centre=[eye[0]-back*d[0],eye[1]+rise*Math.cos(a),eye[2]-back*d[2]];
+  const centre=[eye[0]-back*d[0],eye[1]+rise*Math.cos(a)+offset*d[1],eye[2]-back*d[2]];
   // A long arm can carry the selected finder past an edge. Swing its
   // bracket inboard at the same depth, beside the fork if space is short.
   if(big && room?.ray && room.state.unit>0) {
@@ -343,12 +397,23 @@ function finder(eye,viewer,head,room,big,face=0) {
       const offset=half+head*px*10;
       const u=side ? x+(x+offset+half>w?-offset:offset) : x;
       const ray=room.ray(clamp(u,half,w-half),clamp(side?y:high,top,h-half*.6));
-      const dx=ray.dir[0]*depth, dz=ray.dir[2]*depth;
+      // Extend the bracket towards the operator, in front of the two
+      // rails. Keep the same apparent size as the screen moves in.
+      const front=depth-Math.min(depth*.2,12*head);
+      scale*=front/depth;
+      const dx=ray.dir[0]*front, dz=ray.dir[2]*front;
       centre[0]=viewer[0]+c*dx+s*dz;
-      centre[1]=viewer[1]+ray.dir[1]*depth;
+      centre[1]=viewer[1]+ray.dir[1]*front;
       centre[2]=viewer[2]+c*dz-s*dx;
     }
   }
+  // Put even the corners of the swivelling bezel on the far side of
+  // the upper tangent plane. Its stalk starts on that same side.
+  const angle=Math.max(-Math.PI/2,tilt-29*RAD), f=Math.cos(angle);
+  const nx=f*Math.cos(yaw), ny=Math.sin(angle), nz=f*Math.sin(yaw);
+  const [x,y,z]=sub(centre,eye);
+  const shift=Math.max(0,x*nx+y*ny+z*nz+10.1*scale);
+  centre[0]-=shift*nx; centre[1]-=shift*ny; centre[2]-=shift*nz;
   const normal=sub(viewer,centre);
   const turn=Math.atan2(-normal[0],normal[2]), roll=-Math.atan2(normal[1],Math.hypot(normal[0],normal[2]));
   return {centre,scale,turn,roll};
@@ -364,9 +429,9 @@ function feet(t,rig) {
 /** @param {TableState} s @param {TableThing} t @param {TapeRoomInstance} room */
 function guest(s,t,room) {
   const live=Camera.live(), on=live?.on.thing(t.slot)?.kind==='camera'?live.on:from(s);
-  const {rig,yaw}=on.pose(t,live?.pos??0);
-  const {eye,shoulder,hinge,elbow,wrist,tail,trim,head}=rig;
-  const mid=swap(eye), screen=finder(mid,room.eye(),head,room,room.state.sel==='g'+t.slot);
+  const {rig,yaw,tilt}=on.pose(t,live?.pos??0);
+  const {eye,crown,shoulder,hinge,elbow,wrist,tail,trim,head}=rig;
+  const mid=swap(eye), screen=finder(mid,room.eye(),head,room,room.state.sel==='g'+t.slot,0,yaw,tilt);
   /** @type {TableVec3[]} */
   const hull=[...rig.nodes,...feet(t,rig),[t.x,t.y,0]];
   /** @type {number[][]} */
@@ -379,14 +444,16 @@ function guest(s,t,room) {
   for(const pad of feet(t,rig)) rail([t.x,t.y,1],pad,2);
   for(const side of [-1,1]) {
     const axis=yaw+side*Math.PI/2;
-    rail(along(eye,axis,8*head,eye[2]),along(eye,axis,8*head,eye[2]-9*head),1.6*head);
+    rail(along(eye,axis,8*head,eye[2]),along(eye,axis,8*head,eye[2]+9*head),1.6*head);
   }
   rail([t.x,t.y,1],[t.x,t.y,6],6);
-  rail([t.x,t.y,6],shoulder,2);
+  const top=along(shoulder,0,0,crown[2]);
+  hull.push(top);
+  rail([t.x,t.y,6],crown,2); rail(crown,top,2); rail(top,shoulder,2);
   rail(tail,shoulder,2.5); rail(shoulder,hinge,2.5);
   rail(hinge,elbow,2.5); rail(trim,wrist,2.5); rail(wrist,eye,2.5*head);
   picks.push([...mid,7*head]);
-  for(const i of [-1,1]) for(const j of [-1,1]) for(const k of [-11,7])
+  for(const i of [-1,1]) for(const j of [-1,1]) for(const k of [-7,11])
     hull.push([eye[0]+10*i*head,eye[1]+10*j*head,eye[2]+k*head]);
   const {turn,roll,centre,scale}=screen;
   for(let i=-3;i<=3;i++) for(let j=-2;j<=2;j++) {
@@ -423,7 +490,7 @@ function frame(s,tall,slot,playing=false) {
     const h=p.rig.head;
     /** @type {TableVec3[]} */
     const pts=[];
-    for(const x of [-13,13]) for(const y of [-14,24]) {
+    for(const x of [-13,13]) for(const y of [-18,40]) {
       pts.push([p.eye[0]+x*h*Math.cos(yaw),p.eye[1]-x*h*Math.sin(yaw),p.eye[2]+y*h]);
     }
     return {pts,yaw,pitch:.17};
@@ -437,8 +504,8 @@ function frame(s,tall,slot,playing=false) {
     pts.push(...feet(t,rigs[0]),[t.x,t.y,0]);
     for(const rig of rigs) {
       const {eye,head}=rig;
-      pts.push(...rig.nodes);
-      for(const i of [-1,1]) for(const j of [-1,1]) for(const k of [-12,20])
+      pts.push(...rig.nodes,along(rig.shoulder,0,0,rig.crown[2]));
+      for(const i of [-1,1]) for(const j of [-1,1]) for(const k of [-9,30])
         pts.push([eye[0]+i*11*head,eye[1]+j*11*head,eye[2]+k*head]);
     }
   }
@@ -470,10 +537,11 @@ const Camera = root.S88RoomCamera = { guest, frame, finder, FPS, frameAt, beatOf
       const u=x-(live?o.x:0), w=y-(live?o.y:0);
       return [u*c+w*z,h,w*c-u*z];
     };
-    return {face:a,head:rig.head,feet:rig.feet,shoulder:own(rig.shoulder),hinge:own(rig.hinge),elbow:own(rig.elbow),
+    const aim=p || stopped(rig,t.v('PAN')*RAD,t.v('TILT')*RAD);
+    return {face:a,head:rig.head,feet:rig.feet,crown:own(rig.crown),shoulder:own(rig.shoulder),hinge:own(rig.hinge),elbow:own(rig.elbow),
       wrist:own(rig.wrist),eye:own(rig.eye),tail:own(rig.tail),trim:own(rig.trim),compact:rig.compact,round:rig.yaw-a,
-      pitch:rig.pitch,bend:rig.bend,yaw:p ? p.yaw-a : t.v('PAN')*RAD,
-      tilt:p?.tilt ?? t.v('TILT')*RAD,roll:p?.roll ?? t.v('ROLL')*RAD,
+      pitch:rig.pitch,bend:rig.bend,yaw:aim.yaw-a,
+      tilt:aim.tilt,roll:p?.roll ?? t.v('ROLL')*RAD,
       viewer:q?.eyes ? own(q.eyes[q.by].eye) : null,
       turns:live ? q.on.turned(o.slot,q.pos) : 0, filming:q?.by===t.slot && q?.by!=null};
   } };

@@ -936,13 +936,13 @@ if (process.argv.includes('--camera')) {
             const a=t.turn*Math.PI/180+2*Math.PI*k/3;
             check(project([t.x+r*Math.cos(a),t.y+r*Math.sin(a),0]));
           });
-          const {centre,turn,roll,scale}=camera.finder([x,z,y],room.eye(),h,room,selected);
+          const {centre,turn,roll,scale}=camera.finder([x,z,y],room.eye(),h,room,selected,0,p.yaw,p.tilt);
           for(const u of [-8.63,8.63]) for(const v of [-5.13,5.13]) {
             const a=u*scale,b=v*scale;
             check(room.at([centre[0]+a*Math.cos(turn)-b*Math.sin(roll)*Math.sin(turn),centre[1]+b*Math.cos(roll),centre[2]+a*Math.sin(turn)+b*Math.sin(roll)*Math.cos(turn)]));
           }
           // Pan gear to case or lens rim, excluding the screen, post and bracket.
-          const ys=[project([x,y,z-10.35*h])[1]];
+          const ys=[project([x,y,z+10.35*h])[1]];
           for(const u of [-4.5,6.15]) for(const v of [-2.4,2.4]) {
             const f=h*(u*Math.cos(p.tilt)-v*Math.sin(p.tilt));
             const q=project([x+f*Math.cos(p.yaw),y+f*Math.sin(p.yaw),z+h*(u*Math.sin(p.tilt)+v*Math.cos(p.tilt))]);
@@ -980,7 +980,11 @@ if (process.argv.includes('--camera')) {
         assert.equal(room.pick(cx,cy)?.id,'g'+t.slot);
         for(const u of [-optic.w,optic.w]) for(const v of [-optic.h,optic.h]) check(point(u,v));
         assert(point(optic.w,0)[0]-point(-optic.w,0)[0]>=Math.min(width*.6,380));
-        for(const weight of [p.rig.tail,p.rig.trim]) assert(project(weight)[1]>point(0,-optic.h)[1]);
+        for(const weight of [p.rig.tail,p.rig.trim]) {
+          const [wx,wy,wz]=project(weight);
+          assert(wz>point(0,0)[2]+4 || wy>point(0,-optic.h)[1]+4 || wy<point(0,optic.h)[1]-4 ||
+            wx<point(-optic.w,0)[0]-4 || wx>point(optic.w,0)[0]+4,preset.id+' weight '+[wx,wy,wz]+' screen '+point(0,0));
+        }
         playing=true;
         settle();
         sweep(t,true);

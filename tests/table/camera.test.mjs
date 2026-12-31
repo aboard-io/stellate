@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {display,drawn} from './drawn.mjs';
+import {display,drawn,Stand,RoomCamera} from './drawn.mjs';
 
 const ctx=vm.createContext({console});
 ctx.window=ctx;
@@ -13,7 +13,7 @@ for(const f of ['table/things.js','table/solid.js','os/core/tabletop.js','room/c
 /** @typedef {{slot:number,kind:string,x:number,y:number,turn:number,set:Record<string,number>}} Thing */
 /** @typedef {{id:string,things:Thing[],strings?:number[][]}} Start */
 /** @typedef {{things:Thing[],strings:number[][]}} Table */
-/** @typedef {{eye:Point,up:Point,to:Point,yaw:number,tilt:number,roll:number,rig:{shoulder:Point,hinge:Point,elbow:Point,wrist:Point,tail:Point,trim:Point,nodes:Point[],bend:number,yaw:number}}} Pose */
+/** @typedef {{eye:Point,up:Point,to:Point,yaw:number,tilt:number,roll:number,lens:number,rig:{head:number,crown:Point,shoulder:Point,hinge:Point,elbow:Point,wrist:Point,tail:Point,trim:Point,nodes:Point[],bend:number,yaw:number}}} Pose */
 /** @typedef {{snapshot(n:number):{pos:number,cameras:Record<number,Pose>},cameras():Thing[],thing(n:number):Thing,spot(t:Thing,p:Point):Point,pose(t:Thing,n:number):Pose,turned(k:number,n:number):number,value(t:Thing,k:string,n:number):number,joint(t:Thing,k:string,n:number):number}} On */
 /** @typedef {{from(s:Table):On,stands(t:Thing|{v:(key:string)=>number}):{eye:Point,shoulder:Point,elbow:Point,round:number,bend:number,yaw:number,tilt:number,roll:number},gl:()=>object}} Cameras */
 /** @typedef {{START:Start[],state(t:object):Table,spec(t:Table):string,kind(k:string):object,dial(k:object,id:string):object,meant(d:object,v:number):number,value(t:Thing,id:string):number,steps(t:Thing):number,trains(s:Table):Record<number,{ratio:number,sign:number,by:number,jam:boolean,belt:boolean}>}} Tables */
@@ -31,16 +31,17 @@ const camera=set=>({slot:0,kind:'camera',x:0,y:0,turn:0,set});
 /** @typedef {[number,number,number]} Point */
 /** @param {Point} a @param {Point} b */
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-/** @param {{eye:Point,up:Point,to:Point,rig:{shoulder:Point,hinge:Point,elbow:Point,wrist:Point,tail:Point,trim:Point,nodes:Point[]}}} p */
+/** @param {{eye:Point,up:Point,to:Point,rig:{head:number,crown:Point,shoulder:Point,hinge:Point,elbow:Point,wrist:Point,tail:Point,trim:Point,nodes:Point[]}}} p */
 function clearance(p,w=3600,d=3600,h=1800) {
   const {shoulder,hinge,elbow,wrist,tail,trim,nodes}=p.rig;
-  for(const [x,y,z] of nodes) {
-    assert(Math.abs(x)<=w/2-12+1e-6 && Math.abs(y)<=d/2-12+1e-6);
-    assert(z>=12 && z<=h-12+1e-6);
+  for(const point of nodes) {
+    const [x,y,z]=point, margin=point===p.rig.crown ? 6 : 12*p.rig.head;
+    assert(Math.abs(x)<=w/2-margin+1e-6 && Math.abs(y)<=d/2-margin+1e-6);
+    assert(z>=12 && z<=h-6+1e-6);
   }
   // A 7 cm ball encloses the head at every pan, tilt and roll.
   // A linear rail reaches its maximum height at one of its endpoints.
-  for(const a of [shoulder,hinge,elbow,wrist,tail,trim]) assert(p.eye[2]-7>a[2]+4.2);
+  for(const a of [shoulder,hinge,elbow,wrist,tail,trim]) assert(p.eye[2]+7*p.rig.head<a[2]-4.2);
   near(distance(shoulder,tail)*20,Math.hypot(hinge[0]-shoulder[0],hinge[1]-shoulder[1])*8);
   near(distance(elbow,trim)*5,distance(elbow,wrist)*2);
   near(Math.hypot(...p.up),1);
@@ -76,9 +77,9 @@ test('camera: measured mesh envelope, fork, cable and floor clearance',()=>{
       if(part.name==='fork') assert(distance([x,y,z],q.eye)>7.4);
       if(part.name==='cable') {
         assert(distance([x,y,z],q.eye)>7);
-        assert(y>q.shoulder[1]+3 || Math.hypot(x,z)>3.6);
+        assert(Math.hypot(x,z)>1.32);
         // In its link's frame the harness runs beside the beam and both posts.
-        const outer=y>q.elbow[1]-.2;
+        const outer=y<q.elbow[1]+2;
         const a=outer?q.elbow:q.shoulder, angle=q.round+(outer?q.bend:0);
         assert(Math.abs((z-a[2])*Math.cos(angle)-(x-a[0])*Math.sin(angle))>4);
       }
@@ -138,9 +139,14 @@ test('camera: follow a tangent, lock to a subject, and keep the new lanes off th
   }
   cam.set.PATH=0;
   cam.set.AIM=3.125;
+  // Put the orbit on the subject side of the column.
+  cam.set.BOOM=12;
+  cam.set.JIB=42;
+  cam.turn=-90;
+  on.thing(1).y=-230;
   for(const step of [0,4,8,13]) {
     const p=on.pose(cam,step);
-    near(p.to[0],0); near(p.to[1],-90);
+    near(p.to[0],0); near(p.to[1],-230);
   }
 });
 
@@ -237,4 +243,187 @@ test('camera: one small live render for two viewers and a one-frame feedback del
   }
   doc.hidden=true;
   assert.equal(F.preview(0),null); assert.equal(draws,6);
+});
+
+// Renderer coordinates in the machine's local frame. Test whole triangles:
+// clip against the sides if no single plane separates them. This also
+// catches a bar across the picture with both ends outside the frame.
+/** @typedef {{v:number[],i:number[]}} Mesh */
+/** @param {Thing} t @param {Pose} p @param {number} phase */
+function clearFrame(t,p,phase) {
+  const a=t.turn*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+  /** @param {Point} q @returns {Point} */
+  const local=([x,y,z])=>[x*c+z*s,y,z*c-x*s];
+  const eye=local([p.eye[0]-t.x,p.eye[2],p.eye[1]-t.y]);
+  const d=distance(p.eye,p.to);
+  const f=local([(p.to[0]-p.eye[0])/d,(p.to[2]-p.eye[2])/d,(p.to[1]-p.eye[1])/d]);
+  const up=local(p.up);
+  /** @type {Point} */
+  const right=[f[1]*up[2]-f[2]*up[1],f[2]*up[0]-f[0]*up[2],f[0]*up[1]-f[1]*up[0]];
+  const v=12/14, h=v*16/9;
+  const planes=[f];
+  for(const sign of [-1,1]) {
+    planes.push([v*f[0]+sign*up[0],v*f[1]+sign*up[1],v*f[2]+sign*up[2]]);
+    planes.push([h*f[0]+sign*right[0],h*f[1]+sign*right[1],h*f[2]+sign*right[2]]);
+  }
+  /** @param {Point} a @param {Point} b @param {Point} c */
+  function intersects(a,b,c) {
+    let polygon=[a,b,c];
+    for(const normal of planes) {
+      let prev=polygon.at(-1);
+      if(!prev) return false;
+      let from=dot(normal,prev);
+      const next=[];
+      for(const point of polygon) {
+        const to=dot(normal,point);
+        if((from<0)!==(to<0)) {
+          const r=from/(from-to);
+          /** @type {Point} */
+          const cut=[prev[0]+r*(point[0]-prev[0]),prev[1]+r*(point[1]-prev[1]),prev[2]+r*(point[2]-prev[2])];
+          next.push(cut);
+        }
+        if(to>=0) next.push(point);
+        prev=point; from=to;
+      }
+      polygon=next;
+    }
+    return !!polygon.length;
+  }
+  let screen=false;
+  /** @param {string} name @param {Mesh} mesh @param {[number,number,number,number,number,number,number,number,number,number,number,number,number,number,number,number]} m */
+  function inspect(name,mesh,m) {
+    if(name==='bezel') screen=true;
+    // The objective itself ends at the lip. Check its entire assembly
+    // behind that plane, all other parts from the optical centre.
+    const lens=['body','barrel','focus','glass'].includes(name);
+    const {v,i}=mesh;
+    const mask=new Uint8Array(v.length/8);
+    /** @param {number} j @returns {Point} */
+    function vertex(j) {
+      const x=Number(v[j]), y=Number(v[j+1]), z=Number(v[j+2]);
+      return [m[0]*x+m[4]*y+m[8]*z+m[12]-eye[0],
+        m[1]*x+m[5]*y+m[9]*z+m[13]-eye[1],
+        m[2]*x+m[6]*y+m[10]*z+m[14]-eye[2]];
+    }
+    let common=31;
+    for(let j=0;j<v.length;j+=8) {
+      const [u,b,w]=vertex(j);
+      if(lens) {
+        assert(u*f[0]+b*f[1]+w*f[2]<6.151*p.rig.head,name);
+        continue;
+      }
+      let bits=0;
+      for(const [nx,ny,nz] of planes) bits=bits*2+Number(nx*u+ny*b+nz*w<0);
+      mask[j/8]=bits; common&=bits;
+    }
+    if(common) return;
+    for(let j=0;j<i.length;j+=3) {
+      const a=Number(i[j]),b=Number(i[j+1]),c=Number(i[j+2]);
+      if(!(Number(mask[a])&Number(mask[b])&Number(mask[c])) && intersects(vertex(8*a),vertex(8*b),vertex(8*c)))
+        assert.fail(name+' in widest frame at '+[phase,p.yaw,p.tilt,p.roll]);
+    }
+  }
+  const angle=phase*.37;
+  const view={inspect,slot:t.slot,eye:[300*Math.cos(angle),150+300*Math.sin(angle*.31),300*Math.sin(angle)],
+    room:{state:{unit:800,w:1200,sel:phase%2?'g'+t.slot:''}}};
+  RoomCamera.live=()=>({on:{thing:()=>t,pose:()=>p,turned:()=>0},pos:0});
+  const options={set:t.set,view};
+  drawn('camera',options);
+  assert(screen);
+}
+
+test('camera: the full 14 mm frustum clears the drawn crane through the stops and six geared turns',()=>{
+  const live=RoomCamera.live;
+  try {
+    let n=0;
+    for(const start of T.START.filter(s=>s.id.startsWith('crane-'))) {
+      const on=C.from(T.state(start));
+      for(const t of on.cameras()) {
+        const period=2*on.value(t,'GEARED',0)/Math.abs(on.turned(t.slot,2)-on.turned(t.slot,0));
+        for(let i=0;i<=360;i++) clearFrame(t,on.pose(t,period*i/360),n++);
+      }
+    }
+    assert.equal(n,7*361);
+    // At full reach the fork must actually allow a vertical shot. A
+    // reverse command hits the pan stop instead of seeing the column.
+    for(const ROUND of [50,100]) {
+      const t=camera({ROUND,EXTEND:20,HIGH:100,TILT:0,LENS:0});
+      const on=C.from(T.state({things:[t],room:{w:2000,d:2000,h:500}}));
+      const p=on.pose(on.thing(0),0);
+      if(ROUND===50) near(p.tilt,-Math.PI/2);
+      else near(Math.abs(p.yaw),Math.PI/2);
+      clearFrame(t,p,n++);
+    }
+    for(const BOOM of [0,25,100]) for(const PAN of [0,25,50,75,100])
+      for(const TILT of [0,25,50,75,100]) for(let ROLL=0;ROLL<=100;ROLL+=10) {
+        const t=camera({BOOM,PAN,TILT,ROLL,ROUND:ROLL,ELBOW:PAN,SHOULDER:TILT,
+          EXTEND:n%4===0?100:0,HIGH:n%2*100,HEAD:n%3*50,LENS:0});
+        const on=C.from(T.state({things:[t],room:{w:600,d:500,h:300}}));
+        clearFrame(t,on.pose(on.thing(0),0),n++);
+      }
+  } finally { RoomCamera.live=live; }
+});
+
+/** @param {Point} a @param {Point} b */
+function dot(a,b) { return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+/** @param {Point} a @param {Point} b @returns {Point} */
+function sub(a,b) { return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]; }
+/** @param {Point} a @param {Point} b @returns {Point} */
+function cross(a,b) { return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]; }
+
+test('camera: eight strings span half the piano shot and every sight line misses the open lid',()=>{
+  const start=T.START.find(s=>s.id==='crane-piano'); assert(start);
+  const on=C.from(T.state(start)),t=on.thing(2),piano=on.thing(0);
+  const L=Stand.LOOKS.piano;
+  // Walk around the string bed, including the strike line, in key order on each side.
+  const points=/** @type {const} */ ([[28,-100],[44,-98],[63,-86],[73,-81.3],[69,-52],[62,-39],[48,-39],[23,-39]]);
+  const strings=points.map(([k,x])=>{
+    const {x0,x1}=L.STRINGS[k-L.LOW], f=(x-x0)/(x1-x0);
+    assert(f>0 && f<1,'point on key '+k);
+    return on.spot(piano,L.place(k,f));
+  });
+  const options={set:piano.set,include:(/** @type {string} */ n)=>['lid','leaf','prop'].includes(n)};
+  const lid=drawn('piano',options);
+  assert.equal(lid.length,3);
+  /** @type {{a:Point,e:Point,f:Point}[]} */
+  const triangles=[];
+  for(const {points,faces} of lid) {
+    const pts=points.map((/** @type {Point} */ q)=>on.spot(piano,q));
+    for(let j=0;j<faces.length;j+=3) {
+      const a=pts[faces[j]];
+      triangles.push({a,e:sub(pts[faces[j+1]],a),f:sub(pts[faces[j+2]],a)});
+    }
+  }
+  const period=2*on.value(t,'GEARED',0)/Math.abs(on.turned(t.slot,2)-on.turned(t.slot,0));
+  let min=1;
+  for(let i=0;i<=360;i++) {
+    const {eye,to,up,lens}=on.pose(t,period*i/360);
+    assert(eye[2]>200 && eye[0]>78);
+    const forward=sub(to,eye), d=distance(to,eye);
+    /** @type {Point} */
+    const vertical=[up[0],up[2],up[1]], right=cross(vertical,forward);
+    const frame=strings.map(q=>{
+      const ray=sub(q,eye);
+      // Two-sided Moller-Trumbore, restricted to the segment before the string.
+      for(const {a,e,f} of triangles) {
+        const p=cross(ray,f), det=dot(e,p);
+        if(Math.abs(det)<1e-9) continue;
+        const s=sub(eye,a), u=dot(s,p)/det;
+        if(u<0 || u>1) continue;
+        const b=cross(s,e), v=dot(ray,b)/det;
+        if(v<0 || u+v>1) continue;
+        const hit=dot(f,b)/det;
+        assert(hit<0 || hit>1,'lid between lens and '+q);
+      }
+      const h=dot(ray,forward)/d*Math.tan(lens/2);
+      const x=dot(ray,right)/d*9/16/h, y=dot(ray,vertical)/h;
+      assert(h>0 && Math.max(Math.abs(x),Math.abs(y))<1,'outside '+[i,x,y,...q]);
+      return {x,y};
+    });
+    let area=0, prev=frame.at(-1); assert(prev);
+    for(const p of frame) { area+=p.x*prev.y-prev.x*p.y; prev=p; }
+    min=Math.min(min,Math.abs(area)/8); // twice signed area, frame [-1,1]²
+  }
+  console.log('Minimum projected string area',min);
+  assert(min>=.5);
 });

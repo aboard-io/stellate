@@ -23,12 +23,12 @@ function grips(t) {
   /** @type {TableVec3} */
   const up=[0,30,0];
   return [
-    {dial:'HIGH',at:offset(q.shoulder,0,0,-3,0),by:up},
+    {dial:'HIGH',at:offset(q.crown,0,0,-3,0),by:up},
     {dial:'ROUND',at:[0,5,0],by:across},
     {dial:'SHOULDER',at:offset(q.shoulder,q.round,0,0,4),by:up},
-    {dial:'ELBOW',at:offset(q.elbow,0,0,-3,0),by:across},
+    {dial:'ELBOW',at:offset(q.elbow,0,0,3,0),by:across},
     {dial:'BOOM',at:q.wrist,by:up},
-    {dial:'PAN',at:offset(q.eye,0,0,-10*h,0),by:across},
+    {dial:'PAN',at:offset(q.eye,0,0,10*h,0),by:across},
     {dial:'TILT',at:offset(q.eye,q.yaw,0,0,9*h),by:up},
     {dial:'ROLL',at:offset(q.eye,q.yaw,-5*h*Math.cos(q.tilt),-5*h*Math.sin(q.tilt),0),by:across},
     {dial:'LENS',at:offset(q.eye,q.yaw,4*h*Math.cos(q.tilt),4*h*Math.sin(q.tilt),0),by:up}
@@ -55,8 +55,8 @@ S88TableLook('camera',{
       pinion:join([K.gear(7,2.5,-.45,.45)],[ring(1.25,-.7,.7)],[box(.38,.26,1.4,.06),at(0,.74,1.62)]),
       weight:join(...[-1,0,1].map(i=>[ring(2.45,i*.85-.365,i*.85+.365)])),
       cable:lathe([[.115,0],[.115,1]],9),
-      fork:join([box(2.4,1.1,17,.3),at(0,-9.2,0)],
-        ...[-8,8].map(z=>[box(2.5,9.6,1,.32),at(0,-4.4,z)])),
+      fork:join([box(2.4,1.1,17,.3),at(0,9.2,0)],
+        ...[-8,8].map(z=>[box(2.5,9.6,1,.32),at(0,4.4,z)])),
       body:join([box(6.2,5.3,5,.6),at(-2,0,0)],
         ...Array.from({length:7},(_,i)=>[box(.22,5.55,5.12,.09),at(-4.5+i*.42,0,0)])),
       barrel:join([lathe([[.1,.85],[2.2,.85],[2.2,1.5],[1.95,1.8],[1.95,4.6],[2.5,5.7],[2.5,6.15],[2.2,6.15],[2,5.4],[.01,5.4]],44),tip(-half)]),
@@ -66,7 +66,7 @@ S88TableLook('camera',{
     };
   },
   draw(P,t) {
-    const q=poses(t), h=q.head, {shoulder,hinge,elbow,wrist,eye,round,yaw,tilt,roll}=q;
+    const q=poses(t), h=q.head, {crown,shoulder,hinge,elbow,wrist,eye,round,yaw,tilt,roll}=q;
     /** @param {string} id */
     const blue=id=>t.taken===id?'white':'blue';
     /** @param {string} id @param {TableVec3} p @param {number} angle */
@@ -110,22 +110,23 @@ S88TableLook('camera',{
       });
       P.part('great','enamel',blue('ROUND'),{turn:(t.rim?.teeth||0)+q.turns*PI*2});
       P.part('wheel','brass',null,{turn:q.turns*PI*2});
-      const shoe=offset(shoulder,0,0,12-shoulder[1],0);
-      link([0,12,0],shoe,2.5);
-      post(shoe,shoulder[1]-12,1.32);
-      P.part('collar','enamel',blue('HIGH'),at(offset(shoulder,0,0,-3,0)));
+      post([0,12,0],crown[1]-12,1.32);
+      P.part('collar','enamel',blue('HIGH'),at(offset(crown,0,0,-3,0)));
+      const top=offset(shoulder,0,0,6,0);
+      link(crown,top,3.4,'enamel','black');
+      post(shoulder,6,1.5);
       if(!q.compact) {
         arm(shoulder,hinge,q.tail,round,false);
-        post(hinge,elbow[1]-hinge[1],1.5);
-        gear('ELBOW',offset(elbow,0,0,-2.6,0),round+q.bend);
+        post(elbow,hinge[1]-elbow[1],1.5);
+        gear('ELBOW',offset(elbow,0,0,2.6,0),round+q.bend);
         arm(elbow,wrist,q.trim,round+q.bend,true);
       }
       P.in({...at(shoulder),turn:round},()=>{
         P.part('pivot','brass',null,{roll:half,size:[1.45,3.5,1.45]});
         P.in({z:3.85,roll:half},()=>gear('SHOULDER',[0,0,0],-q.pitch));
       });
-      post(wrist,eye[1]-wrist[1]-9*h,1.22*Math.sqrt(h));
-      gear('PAN',offset(eye,0,0,-10.35*h,0),yaw,h);
+      post(offset(eye,0,0,9*h,0),wrist[1]-eye[1]-9*h,1.22*Math.sqrt(h));
+      gear('PAN',offset(eye,0,0,10.35*h,0),yaw,h);
       P.in({...at(eye),turn:yaw},()=>{
         P.part('fork','springSteel',null,{size:h});
         P.in({z:9*h,roll:half},()=>gear('TILT',[0,0,0],-tilt,h));
@@ -144,7 +145,7 @@ S88TableLook('camera',{
     if(!P.optic || !(t.slot>=0)) return;
     if(!S88RoomCamera) return;
     const big=P.room?.state.sel==='g'+t.slot && !S88RoomCamera.taking;
-    const {centre,turn,roll:lean,scale}=S88RoomCamera.finder(eye,q.viewer||t.eye,h,P.room,big,q.face);
+    const {centre,turn,roll:lean,scale}=S88RoomCamera.finder(eye,q.viewer||t.eye,h,P.room,big,q.face,yaw,tilt);
     if(!q.filming) {
       const shoe=offset(eye,yaw,0,0,-8*h), stud=offset(shoe,0,0,8*h,0);
       link(shoe,stud,.72*h); link(stud,centre,.72*h);
