@@ -967,7 +967,7 @@ B.genreParts = g => {
     chords: (p && mine(p.chords) ? p.chords : [{ deg: 0 }]).map(c => ({ deg: clamp(Number(c.deg) | 0, 0, 6), q: c.q && chordSteps(c.q) ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb })) }))
     : (mine(g.cycles) ? /** @type {number[][]} */ (g.cycles) : [[0]]).map((c, i) => ({ name: (g.cycleNames || [])[i] || PROG_NAMES[i] || 'P' + (i + 1), chords: changesOf(g.changes?.[i] || (c && c.length ? c : [0]), bpb) }));
   const T = /** @type {(BandGenreTune[] | undefined)[]} */ (g.tunes || []);
-  const tunes = [0, 1, 2].map(c => { const l = T[c]; return mine(l) ? /** @type {BandGenreTune[]} */ (l).map((x, k) => ({ name: String(x && x.name || String.fromCharCode(65 + k)), text: String(x && x.text || '') })) : [{ name: 'A', text: String((g.themes || [])[c] || '') }]; });
+  const tunes = [0, 1, 2].map(c => { const l = T[c]; return mine(l) ? /** @type {BandGenreTune[]} */ (l).map((x, k) => ({ ...(x?.accent && {accent:x.accent}), ...(x?.slide && {slide:x.slide}), name: String(x && x.name || String.fromCharCode(65 + k)), text: String(x && x.text || '') })) : [{ name: 'A', text: String((g.themes || [])[c] || '') }]; });
   const beats = mine(g.beats) ? /** @type {BandGenreBeat[]} */ (g.beats).map((x, k) => ({ name: String(x && x.name || String.fromCharCode(65 + k)), lanes: Object.assign({}, x && x.lanes || {}) }))
     : [{ name: 'A', lanes: Object.assign({}, g.drums || {}) }];
   return { progs, tunes, beats };
@@ -1716,14 +1716,13 @@ function composer(K, form, H, seed) {
   /** @param {string} key @param {() => any[]} make @returns {any[]} */
   const once = (key, make) => { let l = rowsMade.get(key); if (!l) rowsMade.set(key, l = make()); return l; };
   /** @param {BandSection} s */
-  const kindOf = s => s.role === 'CHORUS' || s.role === 'DROP' ? 'chorus' : s.role === 'BRIDGE' ? 'bridge' : s.role === 'SOLO' ? 'solo' : 'verse';
+  const kindOf = s => phraseKind(s.role);
   /** @param {BandGx} gx @param {BandSection} s @param {number} inn */
   const rapped = (gx, s, inn) => once('flow/' + (gx.key || gx.name) + s.role + s.nth, () => generators().flow.compose(gx.g.flow || {}, { seed: gx.g.flow?.seed ?? seed, nth: s.nth + (s.role === 'BRIDGE' ? 9 : 0), N: BN, BT }))[inn % 8];
   /** @param {BandGx} gx @param {BandDrumMask} t @param {BandSection} s @param {number} inn @returns {{ hit: number[], soft: number[] }} */
   function grooved(gx, t, s, inn) {
     const key = 'beat/' + (gx.key || gx.name) + '/' + kindOf(s) + '/' + t.hit.join(), rows = once(key, () => {
-      const bars = (t.bars || [t]).map(b => Object.fromEntries(LANES.split('').map((ln, k) => [ln, b.hit.flatMap((x, i) => i < BN && x & (1 << k) ? [i] : [])]).filter(x => x[1].length)));
-      return generators().beat.compose(gx.beat, { seed: gx.beat?.seed ?? seed, kind: kindOf(s), N: BN, BT, bars }).map((/** @type {any} */ b) => { const hit = Array(BN).fill(0); for (const ln in b) if (ln !== 'soft') for (const i of b[ln]) hit[i] |= 1 << LANES.indexOf(ln); return { hit, soft: b.soft }; }); });
+      return beatPhrase(gx.beat, t, seed, kindOf(s), BN, BT).map((/** @type {any} */ b) => { const hit = Array(BN).fill(0); for (const ln in b) if (ln !== 'soft') for (const i of b[ln]) hit[i] |= 1 << LANES.indexOf(ln); return { hit, soft: b.soft }; }); });
     return rows[inn % 4];
   }
   /** a degree over a chord's root, as a note: the chord's own third, fifth and seventh where it has them @param {BandGx} gx @param {BandPitched} m @param {number} deg @param {number} r @param {number[] | null} pp */
@@ -3908,6 +3907,37 @@ function muffle(patch) {
   if (!patch.filter) { patch.filter = 1; patch.res = Math.min(patch.res || 0, 10); }
   patch.cut = Math.min(patch.cut == null ? 110 : patch.cut, 80);
 }
+// A written articulation row replaces the automatic gestures for that
+// pattern only. Follow note attacks through the rhythmic transformations.
+/** @param {BandGenre} g @param {BandForm} form @param {BandNote[][][]} bars @param {number} N */
+function applyMarks(g, form, bars, N) {
+  for (const s of form.secs) for (const m of [1,2,3]) {
+    const t = m - 1, line = g.tunes?.[t]?.[s.gx.pt?.[m] || 0];
+    if (!line?.accent && !line?.slide) continue;
+    const L = line.text.length;
+    for (let b = 0; b < s.bars; b++) {
+      const v = g.vars?.[t]?.[(s.vb?.[t]?.[b] ?? s.vars?.[t] ?? 0) - 1];
+      if (v?.kind === 'EDIT') continue;
+      const notes = bars[m]?.[s.start + b] || [];
+      for (const x of notes) {
+        let step = (b * N + x.s) % L;
+        if (v?.kind === 'SHIFT') step = mod(step - (v.n || 0), L);
+        if (v?.kind === 'REV') {
+          step = L - 1 - step;
+          while (step > 0 && line.text[step] === '-') --step;
+        }
+        if (line.accent) { if (line.accent[step] === 'x') x.a = 1; else delete x.a; }
+        if (line.slide) {
+          if (line.slide[step] === 'x') {
+            x.g = 1;
+            const prev = notes.filter(n => n.s < x.s).pop();
+            if (prev) prev.l = Math.max(prev.l, x.s - prev.s);
+          } else delete x.g;
+        }
+      }
+    }
+  }
+}
 /** a player's filter opening over so many bars, again and again, or over each section that says so
  * @param {BandBuiltSong} out @param {BandUnits} units @param {number} t @param {string} who @param {number | undefined} bars @param {number} BN @param {BandForm} form */
 function openFilter(out, units, t, who, bars, BN, form) {
@@ -3915,8 +3945,8 @@ function openFilter(out, units, t, who, bars, BN, form) {
   if (!patch.filter) patch.filter = 1;
   const top = clamp((patch.cut == null ? 110 : patch.cut) + 14, 70, 127), low = clamp(top - 74, 14, 60);
   units.secs.forEach((u, i) => {
-    const s = form.secs[u.si], own = s.own?.opens?.includes(who); if (!own && !bars) return;
-    const round = (own ? s.bars : /** @type {number} */ (bars)) * BN, from = (u.start - s.start) * BN, pat = ownPattern(out, i, t); if (!pat) return;
+    const s = form.secs[u.si], own = s.own?.opens?.includes(who); if (s.own?.sweepBars?.[who] === -1 || (!own && !bars)) return;
+    const round = (own ? s.own?.sweepBars?.[who] || s.bars : /** @type {number} */ (bars)) * BN, from = (u.start - s.start) * BN, pat = ownPattern(out, i, t); if (!pat) return;
     setLane(pat, 'CUTOFF', Array.from({ length: pat.len }, (_, k) => Math.round(low + (top - low) * (((from + k) % round) / round) ** 1.3)));
   });
 }
@@ -4047,6 +4077,7 @@ B.build = (song, o) => {
     const mine = E.handed(tunes, form.secs, SEATED4[m], B.castRange(g, m));
     form.secs.forEach(s => { for (let b = s.start; b < s.start + s.bars; ++b) if (mine?.[b]) res.bars[m][b] = mine[b]; else if (m === 3 && s.own?.lead) res.bars[3][b] = []; });
   }
+  if (g.tunes) applyMarks(g, form, res.bars, K.BN);
   if (lift) applyLift(res.bars, lift, [1, 2, 3], m => B.castRange(g, m));
   /** the sections in another key @param {BandNote[][]} bars @param {number[]} range */
   const inKeys = (bars, range) => { for (const s of form.secs) if (s.own?.key) E.moved(bars, s, s.own.key, range); };
@@ -4253,6 +4284,10 @@ B.build = (song, o) => {
   }
   if (!ch) arrangeSong(out, g, gx, units, lanesAt);   // (the arrangement on the machine, section 28: lanes, throws, mangles)
   if (!ch) { for (const [who, [t = -1, bars]] of tracks) if (t >= 0 && opening(who, bars)) openFilter(out, units, t, who, bars, K.BN, form); if (form.secs.some(s => s.own?.riser)) raise(out, units, form); }
+  for (const seat of g.silent || []) {
+    const track = tracks.get(seat)?.[0];
+    if (track != null && track >= 0) out.tracks[track].mute = 1;
+  }
   layerSong(out, g);
   oneKeyboard(out);
   fxPackSong(out, g);  // (the effects pack, section 37)
@@ -5012,6 +5047,47 @@ const PARTS = [['bassline', 0], ['comping', 1]];
 const partSketch = (g, k, seed) => { const p = B.pulse(g.meter); return generators()[k].sketch(g[k], seed >>> 0, { N: p.steps, BT: p.beat, starts: p.starts }); };
 /** its three lines as lists show them: what is written, or a first one from its generators @param {BandGenre} g @returns {string[]} */
 function sketched(g) { const l = (g.themes || []).slice(); if (g.melody) l[2] = tuneSketch(g, 1); for (const [k, i] of PARTS) if (g[k]) l[i] = partSketch(g, k, 1); return l; }
+/** @param {string} role */
+function phraseKind(role) {
+  return role === 'CHORUS' || role === 'DROP' ? 'chorus' : role === 'BRIDGE' ? 'bridge' : role === 'SOLO' ? 'solo' : 'verse';
+}
+/** @param {BandGx['beat']} beat @param {BandDrumMask} t @param {number} seed @param {string} kind @param {number} BN @param {number} BT */
+function beatPhrase(beat, t, seed, kind, BN, BT) {
+  const bars = (t.bars || [t]).map(b => Object.fromEntries(LANES.split('').map((ln, k) => [ln, b.hit.flatMap((x, i) => i < BN && x & (1 << k) ? [i] : [])]).filter(x => x[1].length)));
+  return generators().beat.compose(beat, { seed: beat?.seed ?? seed, kind, N: BN, BT, bars });
+}
+// A generated drum motif is the first bar of the actual phrase. The other
+// bars remain the drummer's to vary until a musician writes a pattern.
+B.beatSketch = (g, seed, role = 'VERSE') => {
+  if (!g.beat || g.flags?.includes('CYCLE') || !['VERSE','CHORUS','HEAD','DROP','SOLO','BRIDGE'].includes(role)) return g.drums || {};
+  const {steps,beat} = B.pulse(g.meter);
+  const t = themesOf(g, [lanesText(g.drums), ...g.themes], steps).TH[0];
+  const kind = phraseKind(role);
+  const first = beatPhrase(g.beat, t, seed, kind, steps, beat)[0];
+  return Object.fromEntries(Object.keys(first).filter(lane => lane !== 'soft').map(lane => [lane,
+    Array.from({length:steps}, (_, i) => first[lane].includes(i) ? (g.drums?.[lane]?.[i] === 'X' ? 'X' : 'x') : '.').join('')]));
+};
+// Project controls from the same field definitions used by the generators.
+/** @param {number} t */
+function playerModel(t) {
+  const models = generators();
+  return [models.bassline, models.comping, melody88(), models.beat][t];
+}
+B.playerStyles = t => {
+  const styles = playerModel(t)?.STYLES || {};
+  return Object.keys(styles).map(value => ({value,label:value+' · '+styles[value].about}));
+};
+B.playerControls = (g, t) => {
+  const spec = [g.bassline, g.comping, g.melody, g.beat][t];
+  if (!spec) return [];
+  const model = playerModel(t);
+  const params = model.params(spec, B.pulse(g.meter).steps);
+  return Object.keys(model.FIELDS).flatMap(field => {
+    const [type, label] = model.FIELDS[field];
+    const value = params[field];
+    return type === 'percent' && Number.isFinite(value) ? [{field, label, value}] : [];
+  });
+};
 B.rollGenre = (g, seed, takes) => {
   const source = g;
   g = chosen(g, seed, takes);
@@ -5135,6 +5211,8 @@ function arrangeSong(out, g, gx, units, lanesAt) {
       if (t < 0) return;
       // A local swell would split a pattern the score explicitly links.
       if (units.secs[i].parts?.[PART_NAMES[m]]) return;
+      // An explicit off also overrides the automatic BUILD cutoff and high pass.
+      if (units.secs[i].own?.sweepBars?.[SEATED4[m]] === -1) return;
       const tr = out.tracks[t], pat = ownPattern(out, i, t); if (!pat) return;
       const L = pat.len, a = k / n, b = (k + 1) / n;
       if (m > 0 && tr.patch && tr.patch.filter > 0) {

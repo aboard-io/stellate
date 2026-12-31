@@ -327,7 +327,7 @@ interface UiState {
     /** DENSITY's sweep: the bar it is swept from, and the drums it last made (drums made otherwise start a new sweep); the set list FEEL edits (a library path's name) */
     gdref?: { key: string, n: number, drums: Record<string, string> } | null; gset?: string;
     /** GENRE DESIGN's parts (section 49): the section picked (-1 none); the progression, theme and drum bar showing; the draft's own undo and redo */
-    gsi?: number; gprog?: number; gtune?: number; gbeat?: number; gundo?: { key: string, g: string }[]; gredo?: { key: string, g: string }[] };
+    gsi?: number; gprog?: number; gtune?: number; gbeat?: number; gbase?: string; gundo?: GenreUndo[]; gredo?: GenreUndo[] };
   /** SPL (53): the script, its last run's output, any error, the commands it ran */
   spl: { src: string; out: string[]; err: string; ran: number; name: string };
   console: { open: number; log: { k: 'in' | 'out' | 'err' | 'say', s: string }[]; hist: string[]; at: { kind: 'section' | 'scene' | 'track' | 'pattern', i: number }[]; more: string[]; draft: string; hi: number; focus: number; n: number; cur: { at: number, unit: string, sel: number[] | null, style: string } | null; links: { label: string, line: string }[] | null; clip: { steps: number, notes: { s: number, n: number, l: number }[] } | null; tab: { stem: string | null, i: number, at: string } | null };
@@ -1646,3 +1646,5 @@ interface S88AppApi { pictureLanes?:(bars:number)=>HTMLElement; }
 
 type LiteralValue = number | string | boolean | null | LiteralValue[] | LiteralMap;
 interface LiteralMap { [key:string]: LiteralValue }
+
+interface GenreUndo { key:string; g:string; seed?:number; section?:number; dirty?:number }

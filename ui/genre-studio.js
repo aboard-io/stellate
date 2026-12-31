@@ -102,8 +102,8 @@ function grid(items,send){
   const rows=new Map();
   for(const i of items){
     const {row,kind,column,mark,count,beat}=i.meta;
-    if(!['add','pads','gate'].includes(kind)) continue;
-    const key=i.bind.lane??'notes';
+    if(!['add','pads','gate','mark'].includes(kind)) continue;
+    const key=i.bind.lane??i.bind.mark??'notes';
     if(!rows.has(key)) rows.set(key,h('div',{class:'gs-row'},h('b',{},row)));
     rows.get(key).append(h('button',{type:'button','aria-label':i.label,'data-key':i.key,
       'data-step':column,'data-count':count,'data-beat':beat,style:{'grid-column':String(column+2)},
@@ -112,7 +112,7 @@ function grid(items,send){
   }
   const melodic=items.some(i=>i.meta.kind==='pitch'||i.meta.kind==='draw');
   return h('div',{class:'gs-grid'},h('div',{class:'gs-pattern',style:{'--steps':items[0].meta.count}},
-    melodic&&roll(items,send),[...rows.values()]));
+    melodic&&roll(items,send),[...rows.values()],h('i',{class:'gs-cursor','aria-hidden':'true',hidden:true})));
 }
 // The zoomed-out instruments show the same active step rows as the editor.
 function glance(p,thing){
@@ -183,7 +183,7 @@ function panel(items,send){
       return h('form',{onsubmit:e=>{e.preventDefault();input.blur?.();return send(item,{[f.name]:input.value});}},
         input,P.action(item.label,{type:'submit',disabled:!item.enabled}));
     }
-    if(f.kind==='number') return h('div',{},P.mapControl(item,send));
+    if(f.kind==='number') return h('div',{title:item.meta.description},P.mapControl(item,send));
     return h('label',{class:'gs-field'},h('b',{},item.label),
       f.choices.length>8?h('select',{'data-key':item.key,disabled:!item.enabled,
         onchange:e=>send(item,{[f.name]:f.choices[e.target.value].value})},
@@ -197,6 +197,11 @@ function panel(items,send){
   return h('article',{'data-part':items[0].group,'data-accent':accent},
     !items[0].meta.saved&&h('h3',{},title),!items[0].meta.saved&&about&&h('small',{},about),tiles('jump','gs-bank gs-jumps'),tiles('tile','gs-bank'),tiles('chord','gs-chords'),
     row('tools'),row('write'),row('setting','gs-settings'),
+    !!controls('sweep').length&&h('div',{class:'gs-sweeps'},h('b',{},msg('gs-automation')),
+      h('small',{},msg('gs-sweep-help')),row('sweep','gs-settings')),
+    !!controls('tone').length&&h('div',{class:'gs-motion'},h('b',{},msg('gs-cycle')),
+      h('small',{},msg('gs-cycle-help')),row('tone','gs-settings')),
+    !!controls('player').length&&h('details',{},h('summary',{},msg('gs-player')),row('player','gs-settings')),
     !!sheet&&h('div',{class:'gs-tools'},arrows(sheet),h('small',{},
       cells.some(i=>i.meta.kind==='pitch'||i.meta.kind==='draw')?msg('gs-gesture')+' '+msg('gs-draw'):msg('gs-drumming'))),
     !!sheet&&sheet,!!controls('variation').length&&h('b',{},controls('variation')[0].meta.rule),
@@ -206,6 +211,7 @@ function panel(items,send){
 function editor(box,map,back,host){
   const body=h('div',{}), status=h('div',{role:'status'}), root=h('section',{class:'pl gs-editor'},body,status);
   box.replaceChildren(root);
+  let update=()=>{};
   let dirty=true,frame,moved,target,busy=false;
   const refresh=()=>{dirty=true;};
   async function send(i,values,group){
@@ -226,6 +232,7 @@ function editor(box,map,back,host){
     const focus=/** @type {HTMLElement|null} */ (document.activeElement)?.dataset;
     const nodes=()=>Array.from(body.querySelectorAll('.gs-grid,.gs-bank,.gs-chords'));
     const scroll=nodes().map(e=>e.scrollLeft),top=root.scrollTop;
+    const opened=Array.from(body.querySelectorAll('article')).filter(el=>el.querySelector('details')?.open).map(el=>el.dataset.part);
     const groups=new Map();
     for(const item of map.read()){
       if(!groups.has(item.group)) groups.set(item.group,[]);
@@ -235,7 +242,54 @@ function editor(box,map,back,host){
     const home=P.action(msg('gs-title'),{onclick:back},{symbol:'left'});
     const head=h('header',{},home,h('div',{},h('strong',{},tools[0].meta.title),h('br'),h('small',{},tools[0].meta.about)),
       tools.filter(i=>i.meta.kind==='tools').map(i=>P.mapControl(i,send)));
-    body.replaceChildren(head,panel(tools.filter(i=>i.meta.kind!=='tools'),send),...[...groups.values()].map(list=>panel(list,send)));
+    const position=h('strong',{class:'gs-position'}), meters=new Map();
+    const monitor=h('div',{class:'gs-monitor'},position,tools.filter(i=>i.meta.kind==='monitor').map(i=>{
+      const info=h('small',{}),name=msg(i.pressed?'gs-unmute-player':'gs-mute-player',{player:i.label});
+      const button=h('button',{type:'button','data-key':i.key,'data-accent':i.meta.accent,
+        'aria-label':name,title:name,'aria-pressed':String(i.pressed),onclick:()=>send(i)},
+        h('b',{},name),info);
+      meters.set(i.bind.seat,{info,button,muted:i.pressed});
+      return button;
+    }));
+    const articles=[...groups.values()].map(list=>panel(list,send));
+    body.replaceChildren(head,monitor,panel(tools.filter(i=>!['tools','monitor'].includes(i.meta.kind)),send),...articles);
+    const sections=new Map(),lines=[];
+    for(const el of articles){
+      const group=el.dataset.part,list=groups.get(group);
+      const details=el.querySelector('details');
+      if(details&&opened.includes(group)) details.open=true;
+      const line=el.querySelector('.gs-cursor'),cell=list.find(i=>i.meta.column!=null);
+      if(line&&cell) lines.push({group,line,count:cell.meta.count,k:cell.bind.k});
+      const tiles=list.filter(i=>i.meta.index!=null);
+      if(tiles.length){
+        const lookup=new Map(tiles.map(i=>[i.key,i.meta.index]));
+        for(const button of el.querySelectorAll('button')) if(lookup.has(button.dataset.key)) sections.set(lookup.get(button.dataset.key),button);
+      }
+    }
+    let previous,lastParts;
+    update=()=>{
+      const now=map.now?.(),stamp=now?[now.absolute,now.beat,now.index].join('/'):'';
+      if(stamp!==previous||lastParts!==now?.playing){
+        lastParts=now?.playing;
+        previous=stamp;
+        position.textContent=now?msg('gs-now',{section:(now.index+1)+' · '+now.section,bar:now.bar,bars:now.length,beat:now.beat}):msg('gs-ready');
+        for(const [index,button] of sections) button.classList.toggle('gs-playing',index===now?.index);
+        for(const [seat,{info,button,muted}] of meters){
+          const part=now?.playing[seat];
+          button.classList.toggle('gs-playing',!!part);
+          info.textContent=muted?msg('gs-muted'):!now?'':part?[part.name,part.change,part.sweeping&&'↗'].filter(Boolean).join(' · '):msg('gs-resting');
+        }
+      }
+      position.style.setProperty('--progress',now?100*(now.bar-1+now.step/now.steps)/now.length+'%':'0%');
+      for(const {group,line,count,k} of lines){
+        const part=now?.playing[group];
+        line.hidden=!part||part.k!==k;
+        if(!line.hidden){
+          const fraction=(((now.bar-1)*now.steps+now.step)%count)/count;
+          line.style.left='calc(var(--gutter) + (100% - var(--gutter)) * '+fraction+')';
+        }
+      }
+    };
     nodes().forEach((e,j)=>{e.scrollLeft=scroll[j]||0;});
     root.scrollTop=top;
     if(target){
@@ -251,6 +305,7 @@ function editor(box,map,back,host){
   }
   function paint(){
     if(dirty&&!busy&&!P.dragging&&!P.typing&&document.activeElement?.tagName!=='INPUT'){dirty=false;draw();}
+    update();
     frame=requestAnimationFrame(paint);
   }
   const off=map.subscribe(refresh), language=W.S88L10n.onChange(refresh);

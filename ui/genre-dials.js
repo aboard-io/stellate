@@ -79,14 +79,35 @@ D('unison', 'BAND', 'Bars where the middle player plays the tune too, each in th
 D('drone', 'BAND', 'Phrases where the low part holds the home note', { play(c, v) { const home = (() => { const [lo, hi] = c.range(BASS); let n = lo + mod(c.key - lo, 12); if (n + 12 <= (lo + hi) / 2) n += 12; return n; })(); for (const p of some(c, v, phrases(c), phraseKey)) for (const b of inBars(p)) c.bars[BASS][b] = [Object.assign({ s: 0, n: home, l: c.BN, v: 78, o: 0 }, c.sung ? { tok: 'ah' } : {})]; } });
 D('locked', 'BAND', 'Bars where the bass strikes with the kick and nowhere else', { play(c, v) { for (const b of some(c, v, barsOf(c, BASS).filter(b => (c.bars[DRUMS][b] || []).some(x => x.n === KICK)), b => place(c, b))) { const was = sorted(c.bars[BASS][b]), hits = [...new Set(c.bars[DRUMS][b].filter(x => x.n === KICK).map(x => x.s))].sort((x, y) => x - y); c.bars[BASS][b] = hits.map((s, i) => copy([...was].reverse().find(x => x.s <= s) || was[0], { s, l: Math.max(1, Math.min(3, (hits[i + 1] ?? c.BN) - s)) })); } } });
 D('layers', 'BAND', 'Players who come in one after another at the start', { play(c, v) { const who = [0, 1, 2, 3].filter(m => barsOf(c, m).length), order = who.slice().sort((a, b) => (a === LEAD ? 9 : hash(c.seed + ' in ' + a) % 8) - (b === LEAD ? 9 : hash(c.seed + ' in ' + b) % 8)); order.forEach((m, i) => { const till = Math.min(Math.round(i * 8 * v / 100 / 2) * 2 || (i ? 1 : 0), Math.floor(c.total / 2)); if (i) for (let b = 0; b < till; ++b) if ([0, 1, 2, 3].some(q => q !== m && heard(c, q, b))) c.bars[m][b] = []; }); } });
-D('dropouts', 'BAND', 'Two bars at a time without the drums, the bass or the chords', { play(c, v) { const l = []; for (const m of [DRUMS, BASS, CHORDS]) for (let b = 2; b + 1 < c.total; b += 2) if (heard(c, m, b)) l.push([m, b]); for (const [m, b] of some(c, v * 0.6, l, x => x.join(' '))) if ([0, 1, 2, 3].some(q => q !== m && heard(c, q, b))) { c.bars[m][b] = []; c.bars[m][b + 1] = []; } } });
+D('dropouts', 'BAND', 'Two bars at a time without the drums, the bass or the chords', { play(c, v) {
+  const l = [];
+  for (const m of [DRUMS, BASS, CHORDS]) for (let b = 2; b + 1 < c.total; b += 2) if (heard(c, m, b)) l.push([m, b]);
+  for (const [m, b] of some(c, v * 0.6, l, x => x.join(' '))) {
+    // A player explicitly opening its filter must still have notes to play.
+    const opening = i => at(c, i).s.own?.opens?.includes(['drums', 'bass', 'chords'][m]);
+    if (opening(b) || opening(b+1)) continue;
+    if ([0, 1, 2, 3].some(q => q !== m && heard(c, q, b))) { c.bars[m][b] = []; c.bars[m][b + 1] = []; }
+  }
+} });
 D('stops', 'BAND', 'Phrases that end with the band silent and the tune alone', { play(c, v) { for (const p of some(c, v, phrases(c).filter(p => p.n > 1), p => p.s.role + ' ' + p.i)) { const b = p.from + p.n - 1, H = c.BN / 2; for (const m of [DRUMS, BASS, CHORDS]) c.bars[m][b] = (c.bars[m][b] || []).filter(x => x.s < H).map(x => m === DRUMS ? x : copy(x, { l: Math.min(x.l, H - x.s) })); } } });
 D('fours', 'BAND', 'Phrases where the tune rests and the drummer answers', { play(c, v) { for (const p of some(c, v * 0.5, phrases(c).filter((p, i) => i > 1 && p.i % 2 === 1), phraseKey)) for (const b of inBars(p)) { c.bars[LEAD][b] = []; const row = []; for (let s = 0; s < c.BN; ++s) { const h = hash(c.seed + ' four ' + b % 4 + ' ' + s) % 100; if (s % c.BT === 0 || h < 55) row.push({ s, n: s % c.BT === 0 && h % 3 === 0 ? KICK : h % 5 === 0 ? TOM : SNARE, l: 1, v: s % c.BT === 0 ? 96 : 60 + h % 30, o: 0 }); } c.bars[DRUMS][b] = row; } } });
 
 // ======================================================================= the low part
 D('walking', 'LOW', 'Bars where the bass walks, a note to a beat', { play(c, v) { for (const b of some(c, v, barsOf(c, BASS), b => place(c, b))) { const [lo, hi] = c.range(BASS), like = c.bars[BASS][b][0], B = beats(c), n0 = rootOf(c, b, 0, BASS), next = c.H[b + 1] ? rootOf(c, b + 1, 0, BASS) : n0, row = B.map((s, i) => { let n = i === 0 ? n0 : i === B.length - 1 ? step(c, next, next > n0 ? -1 : 1) : onto(c, n0 + [0, 4, 7, 9, 7][i % 5], b, s); while (n > hi) n -= 12; while (n < lo) n += 12; return copy(like, { s, n, l: c.BT, v: i % 2 ? 84 : 92, o: 0 }); }); c.bars[BASS][b] = row; } } });
 D('octaves', 'LOW', 'Beats where the bass jumps up an octave on the off-beat', { play(c, v) { const l = barsOf(c, BASS).flatMap(b => beats(c).map(s => ({ b, x: { s } }))), half = c.BT >> 1 || 1, hi = c.range(BASS)[1]; for (const e of some(c, v, l, spot(c))) { const row = c.bars[BASS][e.b], from = [...sorted(row)].reverse().find(x => x.s <= e.x.s) || row[0], s = e.x.s + half; let low = from.n; while (low + 12 > hi) low -= 12; c.bars[BASS][e.b] = sorted([...row.filter(x => x.s < e.x.s || x.s >= e.x.s + c.BT).map(x => x.s < e.x.s ? copy(x, { l: Math.min(x.l, e.x.s - x.s) }) : x), copy(from, { s: e.x.s, n: low, l: half, o: 0 }), copy(from, { s, n: low + 12, l: 1, v: clamp(from.v - 6, 1, 126), o: 0 })]); } } });
-D('acid', 'LOW', 'Bass notes that slide into the next and lean', { play(c, v) { for (const e of some(c, v, notes(c, BASS), spot(c))) { const row = sorted(c.bars[BASS][e.b]), n = row[row.indexOf(e.x) + 1]; if (hash(c.seed + ' lean ' + e.x.s) % 2) { e.x.a = 1; e.x.v = clamp(e.x.v + 14, 1, 126); } else if (n) { e.x.l = Math.max(e.x.l, n.s - e.x.s + 1); n.g = 1; } else e.x.a = 1; } } });
+D('acid', 'LOW', 'Bass notes that slide into the next and lean', { play(c, v) {
+  for (const e of some(c, v, notes(c, BASS), spot(c))) {
+    const row = sorted(c.bars[BASS][e.b]), n = row[row.indexOf(e.x) + 1];
+    const gx = at(c, e.b).s.gx, line = gx?.g?.tunes?.[0]?.[gx.pt?.[1] || 0];
+    if (hash(c.seed + ' lean ' + e.x.s) % 2) {
+      if (line?.accent) continue;
+      e.x.a = 1; e.x.v = clamp(e.x.v + 14, 1, 126);
+    } else if (n) {
+      if (line?.slide) continue;
+      e.x.l = Math.max(e.x.l, n.s - e.x.s + 1); n.g = 1;
+    } else if (!line?.accent) e.x.a = 1;
+  }
+} });
 
 // ======================================================================= the chords
 D('broken', 'CHORDS', 'Bars where the chords are played a note at a time', { play(c, v) { for (const b of some(c, v, barsOf(c, CHORDS), b => place(c, b))) { const hits = chordHits(c, b), like = c.bars[CHORDS][b][0], every = Math.max(1, c.BT >> 1), row = []; for (let s = 0, i = 0; s < c.BN; s += every, ++i) { const at = [...hits.keys()].filter(k => k <= s).sort((x, y) => y - x)[0], own = at == null ? [] : hits.get(at).map(x => x.n).sort((x, y) => x - y), t = own.length > 2 ? own : triad(c, b, s); if (t.length) row.push(copy(like, { s, n: t[[0, t.length - 1, 1, t.length - 1][i % 4]], l: every, v: clamp(like.v - (i % 2 ? 12 : 4), 1, 126), o: 0 })); } if (row.length) c.bars[CHORDS][b] = row; } } });
