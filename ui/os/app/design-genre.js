@@ -71,7 +71,21 @@ const fitBars = (t,old,n) => Array.from({ length: barsOf(t, old) }, (_, i) => fi
 function refitParts(g,old) {
   const n = stepsOf(g), refit = (/** @type {string} */ t) => fitBars(t,old,n);
   // Keep every bar aligned with its old boundary, including secondary parts.
-  for (const bank of Object.values(g.choose?.themes || {})) bank.forEach((t,i) => { bank[i] = refit(t); });
+  const banks = g.choose?.themes || {};
+  for (const [k,bank] of Object.entries(banks)) {
+    bank.forEach((t,i) => { bank[i] = refit(t); });
+    // (a bank whose every line rests now has nothing left to choose)
+    if (!bank.some(t => /[1-9a-i]/.test(t))) Reflect.deleteProperty(banks, k);
+  }
+  // A player's own rhythms run over two bars.
+  for (const spec of [g.bassline, g.comping, g.melody]) {
+    if (!spec || !Array.isArray(spec.rhythms)) continue;
+    /** @type {number[][]} */
+    const rhythms = spec.rhythms;
+    if (!rhythms.flat().some(x => x >= 2 * n)) continue;
+    const kept = rhythms.map(l => l.filter(x => x % old < n).map(x => Math.floor(x / old) * n + x % old)).filter(l => l.length);
+    if (kept.length) spec.rhythms = kept; else delete spec.rhythms;
+  }
   for (const part of g.extras || []) {
     if (part.theme) part.theme = refit(part.theme);
     for (const [lane,hits] of Object.entries(part.lanes || {}))
@@ -86,6 +100,27 @@ function refitParts(g,old) {
   }
   for (const chance of Object.values(g.chance || {}))
     for (const step of Object.keys(chance)) if (+step >= n) delete chance[+step];
+}
+/** another meter, with everything written in bars cut or filled out to it @param {BandGenre} g @param {string} id */
+function setMeter(g,id) {
+  const old = stepsOf(g); Object.assign(g, { meter: id });
+  const n = stepsOf(g), refit = (/** @type {string} */ t) => fitBars(t,old,n);
+  g.themes = g.themes.map(refit);
+  for (const [l,hits] of Object.entries(g.drums)) g.drums[l] = fit(hits, n);
+  [0, 1, 2].forEach(t => refitVars(g, t));
+  refitParts(g,old);
+  for (const x of (g.tunes || []).flat()) {
+    x.text = refit(x.text);
+    if (x.slide) x.slide = refit(x.slide);
+    if (x.accent) x.accent = refit(x.accent);
+  }
+  for (const b of g.beats || []) for (const [l,hits] of Object.entries(b.lanes)) b.lanes[l] = fit(hits, n);
+}
+/** the meter a script's field says, set as a choice of it is: what does not fit the bar is refitted, not refused.
+ * (No beat at all is written in bars of sixteen.) @param {BandGenre} g @param {unknown} value */
+function typedMeter(g,value) {
+  const S = window.S88GenreSpl;
+  if (typeof value === 'string' && !S.FIELD('meter')?.ok(value)) setMeter(g, value === 'none' ? '44' : S.meterId(value));
 }
 // Older drafts refitted only the four main parts. Repair the secondary
 // patterns only when the original bar width is known and a line overflows.
@@ -525,6 +560,7 @@ const withField = (g, path, value) => {
   const S = window.S88GenreSpl, f = S.FIELD(path); if (!f) return [null, 'No field is called ' + path];
   const whole = fieldsOf(g); S.set(whole, path, value === null ? S.get(S.PLAIN, path) : value);
   const made = S.make(whole, { tuning: (/** @type {string} */ n) => window.S88D.tuningNamed(n) || undefined });
+  if (path === 'meter') { g = clone(g); typedMeter(g, value ?? S.PLAIN.meter); }
   return made.genre ? [made.genre, ''] : [null, (made.errors || []).map((/** @type {{ path: string, say: string }} */ e) => e.say || e.path).join('. ')];
 };
 /** a genre a script made as a map, opened as a draft; what is wrong with it, or '' @param {any} map */
@@ -658,17 +694,8 @@ C.defs('design', [
         idx = q.list.findIndex((x, i) => x.toUpperCase() === wanted || (q.names && q.names[i] && q.names[i].toUpperCase() === wanted));
       }
       const v = q.list[clamp(idx, 0, q.list.length - 1)] || '', G = /** @type {Record<string, any>} */ (g);
-      const old = stepsOf(g);
-      if (q.f === 'key') g.key = KEYS.indexOf(v); else if (q.f === 'secbars') g.secbars = +v; else { if (G[q.f] !== v) { if (q.f === 'plan') delete g.form; if (q.f === 'mode') delete g.scale; } G[q.f] = v; }
-      if (q.f === 'meter') { const n = stepsOf(g), refit = (/** @type {string} */ t) => fitBars(t,old,n);
-        g.themes = g.themes.map(refit); for (const l of Object.keys(g.drums)) g.drums[l] = fit(g.drums[l], n); [0, 1, 2].forEach(t => refitVars(g, t));
-        refitParts(g,old);
-        (g.tunes || []).forEach(l => l.forEach(x => {
-          x.text = refit(x.text);
-          if (x.slide) x.slide = refit(x.slide);
-          if (x.accent) x.accent = refit(x.accent);
-        }));
-        for (const b of g.beats || []) for (const l of Object.keys(b.lanes)) b.lanes[l] = fit(b.lanes[l] || '', n); } }) },
+      if (q.f === 'meter') setMeter(g, v); else if (q.f === 'key') g.key = KEYS.indexOf(v); else if (q.f === 'secbars') g.secbars = +v; else { if (G[q.f] !== v) { if (q.f === 'plan') delete g.form; if (q.f === 'mode') delete g.scale; } G[q.f] = v; }
+    }) },
   { id: 'design.genre.num', args: { f: 'str', value: 'num' }, label: (c, a) => (/** @type {Record<string, { label: string }>} */ (NUMS)[String(a.f)] || { label: 'TEMPO AND SWING' }).label, noIcon: 'a number',
     when: (c, a) => has() && String(a.f) in NUMS, tip: (c, a) => (/** @type {Record<string, { tip: string }>} */ (NUMS)[String(a.f)] || { tip: 'Tempo, swing' }).tip,
     get: (c, a) => { const g = /** @type {Record<string, any> | null} */ (draft()); return g ? +g[String(a.f)] || 0 : 0; },
@@ -753,6 +780,7 @@ C.defs('design', [
       repairParts(g);
       window.S88GenreSpl.revise(g, fieldsOf(g), a.path, a.slot, a.value, { tuning: (/** @type {string} */ n) => window.S88D.tuningNamed(n) });
       edit(target => {
+      if (a.path === 'meter') typedMeter(g, a.value);
         for (const key of Object.keys(target)) if (!Object.hasOwn(g,key)) Reflect.deleteProperty(target,key);
         Object.assign(target,g);
       });
