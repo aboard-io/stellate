@@ -51,56 +51,57 @@ document.head.append(h('style', null, `
 .hp-empty { margin: 0; font-size: 12px; color: var(--pl-soft) }
 `));
 
-if (M.host && typeof M.host.onEvent === 'function') {
-  M.host.onEvent((/** @type {{ type?: string; slotId?: string; paramId?: number; name?: string; value?: number } | null | undefined} */ ev) => {
-    if (!ev) return;
-    const parseSlot = (/** @type {string | undefined} */ slotId) => {
-      if (typeof slotId !== 'string') return null;
-      const tracks = S()?.tracks || [];
-      for (let t = 0; t < tracks.length; ++t) {
-        const tr = tracks[t];
-        if (!tr) continue;
-        const inst = (tr.extPlugins || []).find((/** @type {HostedPlugin} */ p) => p && p.uid === slotId);
-        if (inst) return { t, slot: inst.slot ?? 0, isInstrument: !!inst.isInstrument };
-        for (let k = 0; k < (tr.inserts || []).length; ++k) {
-          const ins = tr.inserts?.[k];
-          if (ins?.ext && Reflect.get(ins.ext, 'uid') === slotId) return { t, slot: k, isInstrument: false };
-        }
-      }
-      const m = /^t(\d+)\.(?:inst|p(\d+))$/.exec(slotId);
-      if (!m?.[1]) return null;
-      const t = +m[1];
-      const isInstrument = m[2] == null;
+/** What a hosted plug-in tells: it crashed, a value was let go, or one was touched that a macro is learning.
+ * (ui/daw-mixing.js brings it here: this file waits until there is a plug-in)
+ * @param {{ type?: string; slotId?: string; paramId?: number; name?: string; value?: number } | null | undefined} ev */
+function heard(ev) {
+  if (!ev) return;
+  const parseSlot = (/** @type {string | undefined} */ slotId) => {
+    if (typeof slotId !== 'string') return null;
+    const tracks = S()?.tracks || [];
+    for (let t = 0; t < tracks.length; ++t) {
       const tr = tracks[t];
-      const slot = m[2] == null ? tr?.extPlugins?.find((/** @type {HostedPlugin} */ p) => p.isInstrument)?.slot : +m[2];
-      return slot != null ? { t, slot, isInstrument } : null;
-    };
-    if (ev.type === 'crashed') {
-      const target = parseSlot(ev.slotId);
-      if (target) window.S88C?.exec('plugin.state', { ...target, state: 'Crashed' });
-      return;
-    }
-    if (ev.type === 'paramCommit' && typeof ev.paramId === 'number' && typeof ev.value === 'number') {
-      const target = parseSlot(ev.slotId);
-      if (target) {
-        window.S88C?.exec('plugin.param', {
-          ...target,
-          paramId: ev.paramId,
-          value: ev.value,
-          ...(ev.name ? { name: ev.name } : {}),
-        });
+      if (!tr) continue;
+      const inst = (tr.extPlugins || []).find((/** @type {HostedPlugin} */ p) => p && p.uid === slotId);
+      if (inst) return { t, slot: inst.slot ?? 0, isInstrument: !!inst.isInstrument };
+      for (let k = 0; k < (tr.inserts || []).length; ++k) {
+        const ins = tr.inserts?.[k];
+        if (ins?.ext && Reflect.get(ins.ext, 'uid') === slotId) return { t, slot: k, isInstrument: false };
       }
-      return;
     }
-    if (learning && ev.type === 'paramTouched' && ev.slotId === learning.slotId) {
-      const target = learning;
-      learning = null;
-      window.S88C?.exec('plugin.macroMap', {
-        t: target.t, slot: target.slot, isInstrument: target.isInstrument, index: target.index,
-        paramId: ev.paramId ?? 0, name: ev.name || msg('plugins-param-n', { id: ev.paramId ?? 0 }),
+    const m = /^t(\d+)\.(?:inst|p(\d+))$/.exec(slotId);
+    if (!m?.[1]) return null;
+    const t = +m[1];
+    const isInstrument = m[2] == null;
+    const tr = tracks[t];
+    const slot = m[2] == null ? tr?.extPlugins?.find((/** @type {HostedPlugin} */ p) => p.isInstrument)?.slot : +m[2];
+    return slot != null ? { t, slot, isInstrument } : null;
+  };
+  if (ev.type === 'crashed') {
+    const target = parseSlot(ev.slotId);
+    if (target) window.S88C?.exec('plugin.state', { ...target, state: 'Crashed' });
+    return;
+  }
+  if (ev.type === 'paramCommit' && typeof ev.paramId === 'number' && typeof ev.value === 'number') {
+    const target = parseSlot(ev.slotId);
+    if (target) {
+      window.S88C?.exec('plugin.param', {
+        ...target,
+        paramId: ev.paramId,
+        value: ev.value,
+        ...(ev.name ? { name: ev.name } : {}),
       });
     }
-  });
+    return;
+  }
+  if (learning && ev.type === 'paramTouched' && ev.slotId === learning.slotId) {
+    const target = learning;
+    learning = null;
+    window.S88C?.exec('plugin.macroMap', {
+      t: target.t, slot: target.slot, isInstrument: target.isInstrument, index: target.index,
+      paramId: ev.paramId ?? 0, name: ev.name || msg('plugins-param-n', { id: ev.paramId ?? 0 }),
+    });
+  }
 }
 
 /** @param {HostedPlugin} p */
@@ -429,9 +430,5 @@ const buildModule = g => {
   }];
 };
 
-if (window.S88Daw && window.S88Daw.plug) {
-  window.S88Daw.plug('effects', buildModule);
-}
-
-window.S88Plugins = { statusText, isStaleFreeze, renderCard, openPicker, openEditor };
+window.S88Plugins = { statusText, isStaleFreeze, renderCard, openPicker, openEditor, buildModule, heard };
 })();

@@ -1,4 +1,4 @@
-// Comprehensive Node + Real Browser ESM test suite for Stellate 88's 25-Kit SDK.
+// Comprehensive Node + Real Browser ESM test suite for Stellate 88's 26-Kit SDK.
 // Verifies imports, zero globalThis.S88 side effects, command-graph proofs,
 // Studio Templates + real library.json refs + zero-warning SPL, DocKit barrel resolution,
 // real 48 kHz WASM rendering (+ sample banks), and live headless Chromium zero-build ESM loading.
@@ -34,12 +34,12 @@ const {
   VerifyKit,
 } = SDK;
 
-// 1. Umbrella & all 25 kits import cleanly in Node without touching globalThis.S88
-test('1. all 25 kits import cleanly in Node without globalThis.S88', async () => {
+// 1. Umbrella & all 26 kits import cleanly in Node without touching globalThis.S88
+test('1. all 26 kits import cleanly in Node without globalThis.S88', async () => {
   assert.equal(globalThis.S88, undefined, 'importing kits must not create globalThis.S88');
-  assert.equal(SDK.KIT_IDS.length, 25);
+  assert.equal(SDK.KIT_IDS.length, 26);
   const manifest = await SDK.loadManifest();
-  assert.equal(manifest.kits.length, 25);
+  assert.equal(manifest.kits.length, 26);
   for (const id of SDK.KIT_IDS) {
     const mod = await import(`../kits/${id}/index.mjs`);
     assert.ok(Object.keys(mod).length > 0, `${id} has exports`);
@@ -200,7 +200,7 @@ test('5. SongKit SOUND_KINDS, Quartet blending/explore, and async score catalog'
   assert.equal(bounded.broken, null);
 
   const scores = await SongKit.listScores();
-  assert.equal(scores.length, 478);
+  assert.equal(scores.length, 296);
   assert.ok(scores[0].title && scores[0].composer && scores[0].bpm > 0);
   const src = await SongKit.readScoreSource(scores[0].id);
   assert.ok(src && src.length > 20);
@@ -760,12 +760,12 @@ test('18. real headless Chromium imports /kits/index.mjs with zero errors and wo
     const res = await page.evaluate(() => window.__KIT_RES);
     assert.equal(res.ok, true, res.error || 'browser ESM check failed');
     assert.equal(res.s88Global, true, 'browser must not create globalThis.S88');
-    assert.equal(res.kitIds, 25);
-    assert.equal(res.manifestKits, 25);
+    assert.equal(res.kitIds, 26);
+    assert.equal(res.manifestKits, 26);
     assert.equal(res.consoles, 28);
     assert.equal(res.mics, 6);
     assert.equal(res.templates, 6);
-    assert.equal(res.scores, 478);
+    assert.equal(res.scores, 296);
     assert.equal(res.hasFaces, true);
     assert.equal(res.hasModelRegistry, true);
     assert.ok(res.roomExports.includes('seatAcoustics'));

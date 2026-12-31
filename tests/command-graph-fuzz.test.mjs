@@ -136,6 +136,12 @@ const startMs = Date.now();
 
 // 1. Fuzz EVERY REPL command in CMD_SPECS (valid & edge-case inputs) across 3 seeds (~750 steps)
 const REPL_SAMPLES = {
+  intel: () => 'intel',
+  labs: () => pick(['labs', 'labs ir', 'labs verblab', 'labs nosuch'], curRng),
+  lab: () => pick(['lab verblab mix=35', 'lab verblab ir=jazz-club mix=35', 'lab verblab ir=nosuch', 'lab voice', 'lab nosuch', 'lab'], curRng),
+  docs: () => pick(['docs', 'docs labs', 'docs nosuch'], curRng),
+  explain: () => pick(['explain acid', 'explain nosuch', 'explain'], curRng),
+  genres: () => 'genres' + pick(['', ' maqam', ' house', ' nothing like it'], curRng),
   'lines': () => pick(['lines', 'lines acid', 'lines nosuch'], curRng),
   '=': () => pick(['= c4 e g c5', '= c4~ d4 e4 | f4 g4 a4 b4', '= [c4 e4 g4] [f4 a4 c5]', '= ~', '= invalid???'], curRng),
   'clips': () => pick(['clips', 'clips list', 'clips open 1', 'clips open 99'], curRng),

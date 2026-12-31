@@ -4,6 +4,15 @@ Optional SDK kit for retro tracker macros, chip voices (`PULSE`, `TRI`, `WAVE`, 
 
 Use `ChipKit` when building an app that opts into retro/chiptune sound engines without cluttering the core Studio composer workflow.
 
+```js
+import { CHIP_VOICES, createChip, createMacro } from './kits/chip-kit/index.mjs';
+
+// An arpeggio of a minor chord that starts over from its first step.
+const chip = createChip();
+chip.arp = createMacro([0, 3, 7], 0);
+console.log(CHIP_VOICES[1], chip.arp.v); // PULSE [ 0, 3, 7 ]
+```
+
 ## Exports
 - `CHIP_VOICES`, `CHIP_MACROS`, `DEFAULT_WRAM`, `CHIP_STARTS`
 - `createMacro(values?, loop?, rel?, mode?)`

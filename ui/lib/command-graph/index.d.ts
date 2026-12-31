@@ -595,22 +595,27 @@ export function agree<T>(things: readonly T[], relations: Record<string, Relatio
 export function verdict(ab: 1 | 2 | null, ba: 1 | 2 | null): 'A' | 'B' | 'no difference';
 
 // ---- A portable view of public commands
+/** One argument that a view can show as a control. */
 export interface MapField {
   name: string; label: string; kind: 'choice' | 'number' | 'text' | 'boolean' | 'json';
   value?: Json; choices?: readonly { value: Json; label: string }[];
   min?: number; max?: number; step?: number; required?: boolean;
 }
+/** A command at a place in the map, with the arguments that are fixed there. */
 export interface MapPlacement {
   key: string; command: string; bind?: JsonObject; group?: string; label?: string; tip?: string;
   meta?: Json; fields?: readonly MapField[];
 }
+/** A placement as it stands now: whether it can run, why not, and the fields it takes. */
 export interface MapItem extends MapPlacement {
   group: string; bind: JsonObject; label: string; tip: string; fields: readonly MapField[];
   enabled: boolean; why: string; pressed?: boolean;
 }
+/** Where the commands stand. Without placements every public command has one. */
 export interface CommandMapOptions {
   placements?: readonly MapPlacement[] | (() => readonly MapPlacement[]);
 }
+/** What a map reads: a registry, what can run now, and how to run it. An engine is one. */
 export interface CommandMapSource {
   readonly history?: History;
   registry: { commands: Pick<ReadonlyMap<string, {
@@ -624,17 +629,20 @@ export interface CommandMapSource {
   on?(fn: () => void): () => void;
   heard?(fn: (q: Asked) => void): () => void;
 }
+/** A live projection of the commands: read it, run an item by its key, hear when it changes. */
 export interface CommandMap {
   readonly history?: History;
   read(): MapItem[];
   run(key: string, values?: JsonObject, options?: { group?: string }): Ran | Promise<Ran>;
   subscribe(fn: () => void): () => void;
 }
+/** Make a map of a source's public commands, or of the placements given. */
 export function createCommandMap(source: CommandMapSource, options?: CommandMapOptions): CommandMap;
 /** A live view in map order. Selection controls presentation. The host enforces permissions. */
 export function selectCommands(map: CommandMap, select: readonly string[] | ((item: MapItem) => boolean)): CommandMap;
 
 // ---- Host compiler hooks. Plans contain data only. Renderers attach outside the map.
+/** One view of a map: its name and the groups it shows. */
 export interface MapViewPlan {
   readonly key: string;
   readonly label: string;
@@ -644,20 +652,25 @@ export interface MapViewPlan {
   /** Optional host-defined renderer name, independent of the view's identity. */
   readonly role?: string;
 }
+/** What a host gives the compiler: where commands stand now, and its views. */
 export interface MapCompiler {
   /** Pure projection of current source evidence. Never run a command here. */
   project(): readonly MapPlacement[];
   /** Stable for this mount. By default, one view for each initial public group. */
   views?: readonly MapViewPlan[];
 }
+/** A map with the plan of its views. */
 export interface CompiledMap extends CommandMap { readonly viewPlan: readonly MapViewPlan[] }
+/** Project a source into a map and plan its views. Nothing runs while it compiles. */
 export function compileMap(source: CommandMapSource | ((options: CommandMapOptions) => CommandMap), spec: MapCompiler): CompiledMap;
+/** Requests to build something, of which only the newest is published. */
 export interface Preview<Input> {
   request(input: Input): Promise<void>;
   cancel(): void;
   /** Completion of all requests made so far, including skipped ones. */
   settled(): Promise<void>;
 }
+/** Build in the background and publish the newest result. A request made meanwhile replaces the one before it. */
 export function createPreview<Input, Output>(hooks: {
   build(input: Input): Output | Promise<Output>;
   publish(output: Output, input: Input): void;

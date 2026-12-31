@@ -374,6 +374,22 @@ const KIT_CASES = [
     `,
   },
   {
+    id: 'chip-kit',
+    pkg: '@stellate/chip-kit',
+    js: `
+      import { CHIP_VOICES, applyChipStart, createChip, createMacro } from '@stellate/chip-kit';
+      if (CHIP_VOICES[1] !== 'PULSE') throw Error('bad voices');
+      const chip = createChip();
+      chip.arp = createMacro([0, 3, 7], 0);
+      if (chip.arp.v.length !== 3 || chip.arp.loop !== 0) throw Error('bad macro');
+      if (applyChipStart('no such start') !== null) throw Error('a start that is not there');
+    `,
+    tsExtra: `
+      // @ts-expect-error CHIP_VOICES is readonly.
+      CHIP_VOICES[1] = 'TRI';
+    `,
+  },
+  {
     id: 'control-kit',
     pkg: '@stellate/control-kit',
     js: `

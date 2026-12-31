@@ -272,7 +272,11 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   };
   sandbox.window = sandbox;
   vm.runInNewContext(read('ui/daw-plugins.js'), sandbox, { filename: 'ui/daw-plugins.js' });
-  assert.ok(plugged, 'daw-plugins registers S88Daw.plug even when M.hosting is false at boot');
+  // The cards wait. The mixing page tells the grid of them, and calls them only where there is a plug-in.
+  const mixing = read('ui/daw-mixing.js').split("// the track's hosted plug-ins")[1]?.split('\n\n')[0];
+  assert.ok(mixing?.includes('S88Plugins.buildModule'), 'daw-mixing.js brings the hosted plug-ins');
+  vm.runInNewContext('{ const M = S88, S = () => M.song; //' + mixing + '\n}', sandbox, { filename: 'ui/daw-mixing.js' });
+  assert.ok(plugged, 'the mixing page registers the cards even when M.hosting is false at boot');
   /** @type {[string, (g: object) => MockPluginMod[]]} */
   const reg = plugged;
   assert.equal(reg[0], 'effects');
@@ -281,7 +285,11 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   assert.ok(tr0);
   const origInserts = tr0.inserts;
   tr0.inserts = [];
-  assert.equal(reg[1](g).length, 0, 'buildModule returns empty list while M.hosting is false and track has no plugins');
+  const cards = Reflect.get(sandbox, 'S88Plugins');
+  Reflect.set(sandbox, 'S88Plugins', null);
+  assert.equal(reg[1](g).length, 0, 'no plug-in and no hosting: the cards are not even asked for');
+  Reflect.set(sandbox, 'S88Plugins', cards);
+  assert.equal(cards.buildModule(g).length, 0, 'buildModule returns empty list while M.hosting is false and track has no plugins');
   // Song with hosted plugins opened while M.hosting is false shows Frozen/Missing pills and hides hosting buttons.
   tr0.inserts = [
     { on: 1, ext: { pluginId: 'clap://test', name: 'TestFX', format: 'CLAP', state: 'Live' } },
@@ -325,7 +333,7 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   assert.ok(secWithTouch);
   const treeWithTouch = secWithTouch.body();
   assert.equal(findAll(treeWithTouch, n => n.tag === 'button' && n.kids.includes('plugins-learn')).length, 8, 'Learn appears when host supports paramTouched');
-  assert.ok(typeof hostListener === 'function', 'daw-plugins subscribes to M.host.onEvent');
+  assert.ok(typeof hostListener === 'function', 'the mixing page listens to M.host.onEvent');
   /** @type {(ev: MockHostEvent) => void} */
   const fire = hostListener;
   fire({ type: 'crashed', slotId: 't0.p0', state: 'Crashed' });
