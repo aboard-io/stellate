@@ -32,8 +32,8 @@ function bandOf(rec) {
 function aboutOf(rec) {
   if (!rec) return '';
   const band = bandApi(); let scale = '';
-  try { scale = band.scaleOfGenre && !band.stub ? band.scaleOfGenre(rec.name) || '' : ''; } catch (e) { scale = ''; }
-  return (rec.bpm || '?') + ' BPM · ' + (M.NOTE_NAMES[rec.key || 0] || '') + ' ' + (scale || rec.scale || rec.mode || '') + (rec.swing ? ' · SWUNG' : '');
+  try { scale = rec.mode?.startsWith('=') && band.scaleLabel?.(rec.mode) || (band.scaleOfGenre && !band.stub ? band.scaleOfGenre(rec.name) || '' : ''); } catch (e) { scale = ''; }
+  return (rec.bpm || '?') + ' BPM · ' + (M.NOTE_NAMES[rec.key || 0] || '') + ' ' + (rec.scale || scale || rec.mode || '') + (rec.swing ? ' · SWUNG' : '');
 }
 function select(/** @type {string} */ name) {
   U.band.genre = name;

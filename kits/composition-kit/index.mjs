@@ -79,3 +79,6 @@ export const genre = async function (name) {
     .map(([id, pattern]) => [id, assertNonEmptyString(pattern, 'drums', 'Drum pattern')]));
   return { name: key, bpm, family, who, drums };
 };
+export { ensemble } from './ensemble.mjs';
+export * from './cycles.mjs';
+export * from './maqam.mjs';

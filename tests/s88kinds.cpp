@@ -5,6 +5,7 @@
 //   not harmonics, the freeze holds a spectrum, a partial has its own envelope, a formant stays put across the keys ...
 //   build/s88kinds --js prints the screen's table; --time each kind's cost a sample
 #include "../src/stellate88/Kinds.h"
+#include "../src/stellate88/Hand.h"
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Samples.h"
 #include <chrono>
@@ -118,7 +119,7 @@ std::string num(double v) { char b[32]; std::snprintf(b, sizeof b, "%.3g", v); r
 // Exercise the public instrument schema and the scalar playback branch
 // independently of the editor or its four-operator patch builder.
 void modelVoices() {
-    const Json direct = Json::parse(R"({"instrument":{"family":"model","id":"concert-grand","controls":{"hardness":64}}})");
+    const Json direct = Json::parse(R"({"instrument":{"family":"model","id":"concert-grand","controls":{"hardness":64,"strike":64,"stiffness":64,"spread":12,"decay":50,"body":50,"lid":0,"stretch":50}}})");
     const Json factory = Json::parse(R"({
         "name":"Grand piano, model","algo":11,"filter":0,"gain":17.81,"level":90,
         "menv":{"a":0,"d":950,"s":0,"r":300},"panMode":3,"width":40,
@@ -146,7 +147,7 @@ void modelVoices() {
     stale.set("ops", Json::parse(R"([{"type":"OSC","mangles":[{}]}])"));
     stale.set("n9Mat", Json::parse("[[1,0,2,100]]"));
     stale.set("algo", 0);
-    check(strike(stale) == piano, "Model voices: stray routing cannot replace a direct instrument");
+    check(!Studio{}.setSong(document(stale)), "Model voices: stray routing cannot replace a direct instrument");
 
     Studio st;
     st.prepare(SR, 256);
@@ -220,7 +221,7 @@ int main(int argc, char** argv) {
                 const std::string name = std::string(" ") + d->name + ":" + d->models[m].name;
                 const double r = rms(a, 0.2, 1.5), p = peak(a);
                 const bool brief = name == " BUILT:SLAP TUBE" || name == " STRUCK:XYLOPHONE" || name == " WILD:TUTTI" || name == " GUITAR:MUTED"; // (a slapped pipe, a short bar of hard wood, an orchestra cut short, a string under the palm: over by 0.2 s, they are heard before that)
-                const bool blow = t == OP_HAND && m <= 12; // (claps, scrapes and shut strokes: a tenth of a second and done)
+                const bool blow = t == OP_HAND && (m <= kind::HAND_KENDANG || m == kind::HAND_JANGGU); // (claps, scrapes and shut strokes: a tenth of a second and done)
                 if (!((blow ? rms(a, 0, 0.2) : brief ? rms(a, 0.02, 0.2) : r) > (blow ? 2e-3 : brief ? 1e-2 : 2e-3)) || !finite(a)) silent += name + " " + num(r);
                 if (!(p < 1.2) || !(r < 0.35)) loud += name + " " + num(p) + "/" + num(r);
                 if (a != b) twice += name;
@@ -531,7 +532,7 @@ int main(int argc, char** argv) {
         for (size_t i = size_t(1.5 * SR); i < size_t(2.5 * SR); ++i) diffLate = std::max(diffLate, double(std::fabs(la[i] - dry[i])));
         check(diffEarly > 0.01 && diffLate < 1e-6, "SPLICE: the sampled attack is the note's first moments only");
         check(rms(la, 2.0, 2.5) > 0.02 && std::fabs(cents(pitch(la, 2.0, 2.5), hzOf(n))) < 5 && at(la, hzOf(n) * 2, 2.0, 2.5) > 0.3 * at(la, hzOf(n), 2.0, 2.5), "and a synthesised saw sustains after it, at the key's pitch");
-        check(render(song(op("LA", 0, att + ",\"snap\":100"), note(n, 28)), 3.0) == la, "an older song's kind LA (SPLICE's name before) plays as SPLICE");
+        check(render(song(op("LA", 0, att + ",\"snap\":100"), note(n, 28)), 3.0) != la, "version 5 does not translate LA to SPLICE");
     }
 
     // ---------------------------------------------------------------- SHAPER

@@ -11,7 +11,7 @@
   background: var(--pl-ground);
   color: var(--pl-ink);
   overflow: auto;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 .s88-ab * {
@@ -33,8 +33,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 6px;
+  padding: 6px 12px;
   background: var(--pl-face);
   border-bottom: 1px solid var(--pl-line);
 }
@@ -43,9 +43,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   padding-right: 6px;
 }
 
@@ -96,8 +96,8 @@
 }
 
 .s88-ab-search {
-  margin: 8px 8px 0;
-  padding: 6px 8px;
+  margin: 6px 6px 0;
+  padding: 6px 6px;
   border-radius: 6px;
   border: 1px solid var(--pl-line);
   background: var(--pl-up);
@@ -108,7 +108,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  padding: 8px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -118,11 +118,11 @@
 .s88-ab-item {
   display: grid;
   grid-template-columns: 6px minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
-  padding: 7px 8px;
+  padding: 6px 6px;
   border: 1px solid var(--pl-line);
-  border-radius: 7px;
+  border-radius: 6px;
   background: var(--pl-up);
   cursor: grab;
   transition: border-color 120ms ease, transform 120ms ease;
@@ -140,7 +140,7 @@
 .s88-ab-swatch {
   width: 6px;
   height: 100%;
-  min-height: 28px;
+  min-height: 30px;
   border-radius: 3px;
 }
 
@@ -160,8 +160,8 @@
 
 .s88-ab-tag {
   display: inline-block;
-  padding: 1px 5px;
-  border-radius: 4px;
+  padding: 1px 6px;
+  border-radius: 3px;
   background: var(--pl-well);
   color: var(--pl-soft);
   font: 12px/1.3 var(--ab-mono);
@@ -183,7 +183,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
+  padding: 6px 12px;
   background: color-mix(in srgb, var(--pl-face) 88%, var(--pl-ground));
   border-bottom: 1px solid var(--pl-line);
 }
@@ -193,7 +193,7 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--pl-soft);
-  margin-right: 4px;
+  margin-right: 3px;
 }
 
 .s88-ab-stage {
@@ -220,7 +220,7 @@
 .s88-ab-code-wrap {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   background: var(--pl-face);
   border-left: 1px solid var(--pl-line);
 }
@@ -231,7 +231,7 @@
   background: var(--pl-face);
   border: 1px solid var(--pl-line);
   border-radius: 12px;
-  padding: 14px;
+  padding: 12px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
 }
 
@@ -240,7 +240,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   padding-bottom: 12px;
   margin-bottom: 12px;
   border-bottom: 1px solid var(--pl-line);
@@ -261,7 +261,7 @@
 .s88-ab-node {
   position: relative;
   border: 1px solid var(--pl-line);
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 12px;
   background: var(--pl-up);
   transition: border-color 110ms ease, box-shadow 110ms ease;
@@ -300,32 +300,32 @@
 .s88-ab-container-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 214px), 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 
 .s88-ab-container-col {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .s88-ab-container-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(200px, (100% + 8px) / var(--columns) - 8px)), 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(200px, (100% + 6px) / var(--columns) - 6px)), 1fr));
+  gap: 6px;
 }
 
 .s88-ab-dropzone {
-  min-height: 44px;
+  min-height: var(--tap, 45px);
   border: 1px dashed var(--pl-line);
-  border-radius: 7px;
+  border-radius: 6px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   font-size: 12px;
   color: var(--pl-soft);
-  padding: 8px;
+  padding: 6px;
   background: color-mix(in srgb, var(--pl-well) 50%, transparent);
 }
 
@@ -338,8 +338,8 @@
 /* Widget previews */
 .s88-ab-preview-title {
   font-weight: 700;
-  font-size: 13px;
-  margin-bottom: 4px;
+  font-size: 14px;
+  margin-bottom: 3px;
 }
 
 .s88-ab-preview-meta {
@@ -350,7 +350,7 @@
 .s88-ab-slider-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 }
 
@@ -363,14 +363,14 @@
 
 .s88-ab-steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
   gap: 3px;
 }
 
 .s88-ab .s88-ab-steps button {
-  height: 44px;
+  height: var(--tap, 45px);
   border: 1px solid var(--pl-line);
-  border-radius: 4px;
+  border-radius: 3px;
   background: var(--pl-well);
   cursor: pointer;
   padding: 0;
@@ -389,10 +389,10 @@
 }
 
 .s88-ab .s88-ab-keys button {
-  flex: 1 1 44px;
-  height: 54px;
+  flex: 1 1 45px;
+  height: 60px;
   border: 1px solid var(--pl-line);
-  border-radius: 0 0 5px 5px;
+  border-radius: 0 0 6px 6px;
   background: var(--pl-up);
   color: var(--pl-ink);
   font-size: 12px;
@@ -407,14 +407,14 @@
 .s88-ab .s88-ab-keys button.is-sharp {
   background: var(--pl-dark);
   color: var(--pl-face);
-  height: 44px;
+  height: var(--tap, 45px);
   flex: 0.72 1 0;
 }
 
 .s88-ab-xy {
   position: relative;
-  height: 92px;
-  border-radius: 7px;
+  height: 96px;
+  border-radius: 6px;
   background: var(--pl-well);
   border: 1px solid var(--pl-line);
   cursor: crosshair;
@@ -423,8 +423,8 @@
 
 .s88-ab-xy-puck {
   position: absolute;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--ab-accent);
   border: 2px solid var(--pl-up);
@@ -435,7 +435,7 @@
 
 .s88-ab-svg-box {
   width: 100%;
-  height: 68px;
+  height: 72px;
   border-radius: 6px;
   background: var(--pl-dark);
   display: block;
@@ -444,12 +444,12 @@
 .s88-ab-tabs-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 3px;
   padding: 3px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   background: var(--pl-well);
   border: 1px solid var(--pl-line);
-  border-radius: 7px;
+  border-radius: 6px;
 }
 
 .s88-ab-mixer {
@@ -462,8 +462,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 6px 4px;
+  gap: 3px;
+  padding: 6px 3px;
   border: 1px solid var(--pl-line);
   border-radius: 6px;
   background: var(--pl-well);
@@ -477,8 +477,8 @@
 
 .s88-ab-pulse {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--pl-line);
   transition: transform 90ms ease, background-color 90ms ease;
@@ -492,10 +492,10 @@
 /* Code editor */
 .s88-ab-code-area {
   flex: 1 1 auto;
-  min-height: 220px;
+  min-height: 222px;
   width: 100%;
   border: 1px solid var(--pl-line);
-  border-radius: 7px;
+  border-radius: 6px;
   padding: 12px;
   resize: none;
   font: 12px/1.55 var(--ab-mono);
@@ -537,14 +537,14 @@
 
 .s88-ab-field textarea {
   font-family: var(--ab-mono);
-  min-height: 92px;
+  min-height: 96px;
   resize: vertical;
 }
 
 .s88-ab-card {
   border: 1px solid var(--pl-line);
-  border-radius: 7px;
-  padding: 8px;
+  border-radius: 6px;
+  padding: 6px;
   background: var(--pl-up);
   display: flex;
   flex-direction: column;
@@ -557,7 +557,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 5px 12px;
+  padding: 6px 12px;
   border-top: 1px solid var(--pl-line);
   background: var(--pl-face);
   font: 12px/1.3 var(--ab-mono);
@@ -567,8 +567,8 @@
 
 .s88-ab :is(button, input, select, textarea),
 .s88-ab .pl-seg button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--tap, 45px);
+  min-height: var(--tap, 45px);
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -580,7 +580,7 @@
 .s88-ab .s88-ab-field textarea { height: auto }
 .s88-ab .s88-ab-code-area { height: auto; white-space: pre-wrap }
 .s88-ab :is(.s88-ab-left, .s88-ab-right, .s88-ab-center) { overflow: auto }
-.s88-ab :is(.s88-ab-scroll, .s88-ab-stage) { min-height: 160px }
+.s88-ab :is(.s88-ab-scroll, .s88-ab-stage) { min-height: 162px }
 .s88-ab .s88-ab-rack { flex-shrink: 0 }
 
 @container (max-width: 1060px) {

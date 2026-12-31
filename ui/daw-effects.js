@@ -760,8 +760,16 @@ function card(g,at,label) {
       moved=false;
       /** @type {[string, number, number][]} */
       const dirs=[['←',-1,0],['→',1,0],['↑',0,-1],['↓',0,1]];
-      P.menu(open,[
+      /** @type {('-' | { label: string; bad?: boolean; go: () => void })[]} */
+      const menuItems=[
         {label:msg('fxface-open',{name:name(cell)}),go:()=>open.click()},
+        {label:msg(item.on===0?'mixer-turn-on':'mixer-turn-off'),go:()=>run('insert.bypass',{slot:k})}
+      ];
+      if (W.S88C.can('insert.copy',{...at,slot:k}))
+        menuItems.push({label:msg('kit-copy',{name:name(cell)}),go:()=>run('insert.copy',{slot:k})});
+      if (W.S88C.can('insert.reset',{...at,slot:k}))
+        menuItems.push({label:msg('fxface-back-to-start'),go:()=>run('insert.reset',{slot:k})});
+      menuItems.push('-',
         ...dirs
           .filter(([,dx,dy])=>x+dx>=0 && x+dx<width && y+dy>=0 && y+dy<height)
           .map(([arrow,dx,dy])=>{
@@ -769,8 +777,10 @@ function card(g,at,label) {
             return {label:msg('fxface-move-key',{label:title('move'),arrow}),
               go:()=>move(to)};
           }),
-        {label:msg('fxface-remove-key',{label:msg('fxface-remove',{name:name(cell)})}),go:()=>run('insert.remove',{slot:k})}
-      ],{label:name(cell)});
+        '-',
+        {label:msg('fxface-remove-key',{label:msg('fxface-remove',{name:name(cell)})}),bad:true,go:()=>run('insert.remove',{slot:k})}
+      );
+      P.menu(open,menuItems,{label:name(cell)});
     });
     /** @param {number} to */
     const move=to=>{
@@ -817,8 +827,10 @@ function card(g,at,label) {
     const power=button(msg(item.on===0?'fxface-on':'fxface-off'),()=>run('insert.bypass',{slot:k}),icon('power',15));
     power.className='lg-power';
     power.setAttribute('aria-pressed',String(item.on!==0));
+    const mixVal=Math.round(item.mix??100);
+    const mixTag=h('span',{class:'lg-mix','aria-hidden':'true',...(mixVal===0?{'data-dry':''}:{})},W.S88Units.percent(mixVal));
     tile.classList.toggle('off',item.on===0);
-    tile.append(open,power);
+    tile.append(open,mixTag,power);
   }
   for (const j of joins) if (j.from>=0) line(mid(j.from),mid(j.to),j.from,j.level);
   for (const [id,pairs] of seams) {

@@ -254,7 +254,7 @@ Heard play(const std::string& s, double secs = 1.5, const std::string& then = ""
     Heard o; std::vector<float> L(B), R(B);
     bool turned = then.empty();
     for (int b = 0; b < int(secs * SR / B); ++b) {
-        if (!turned && b * B >= at * SR) { st.setSong(then); turned = true; }
+        if (!turned && b * B >= at * SR) { st.setSong(then, false, false); turned = true; }
         st.engine().process(L.data(), R.data(), nullptr, B); st.idle();
         o.l.insert(o.l.end(), L.begin(), L.end()); o.r.insert(o.r.end(), R.begin(), R.end());
     }

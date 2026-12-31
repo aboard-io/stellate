@@ -47,3 +47,6 @@ export interface Genre {
 }
 /** Case-insensitive lookup. Null means the genre is absent. */
 export function genre(name: string): Promise<Genre | null>;
+export * from './ensemble.js';
+export * from './cycles.js';
+export * from './maqam.js';

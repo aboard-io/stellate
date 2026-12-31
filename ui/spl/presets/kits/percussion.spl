@@ -175,3 +175,8 @@ push(presets, hands("Clap and tap kit, model", "Claps, snaps, tap shoes and a st
 push(presets, hands("Washboard kit, model", "A washboard, its cowbell and block, and a foot on the floor.",
   [stroke("STAMP", TAPS, 3, {}), stroke("DOWN", WASHBOARD, 3, {}), stroke("CLAPS", CLAPS, 1, {dens: 40, posZ: 34}), stroke("UP", WASHBOARD, 4, {}),
     stroke("LONG", WASHBOARD, 1, {}), stroke("TAP", WASHBOARD, 5, {}), struck("WOODBLOCK", 29, 60, 64, 0), struck("COWBELL", 30, 60, 127, 0)]))
+
+let JANGGU = 18
+push(presets, hands("Janggu kit, model", "Play the low head with a round mallet and the high head with bamboo. Deong strikes both together.",
+  [stroke("GUNG", JANGGU, 1, {}), stroke("TTAK", JANGGU, 2, {}), stroke("DEONG", JANGGU, 3, {}), stroke("TIP", JANGGU, 4, {}),
+    stroke("LOW MUTE", JANGGU, 5, {}), stroke("HIGH OPEN", JANGGU, 6, {}), stroke("DOUBLE", JANGGU, 7, {}), stroke("REBOUND", JANGGU, 8, {})]))

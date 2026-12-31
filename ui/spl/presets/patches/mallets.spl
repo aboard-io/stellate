@@ -496,3 +496,9 @@ push(presets, entry({
   flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("kalimba"),
 }))
+
+push(presets, entry({
+  name: "Gyil, model", cat: "Mallets", group: "Mallets", home: 60, tags: ["mallet"],
+  about: "A rubber mallet strikes a wooden bar. Play harder to wake the buzzing membrane on its gourd.",
+  patch: model_voice("gyil"),
+}))

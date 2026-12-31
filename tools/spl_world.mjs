@@ -85,7 +85,7 @@ export async function gather() {
   return { list, errors, text: '[\n' + list.map(x => JSON.stringify(x)).join(',\n') + '\n]\n' };
 }
 // ---- the composer's part of it: a script, since a genre is composed at once, in the page and in node, with nothing to wait for
-const NEEDS = { rhythm: ['name', 'kind', 'pulses', 'groups', 'step', 'triple', 'ends', 'tempo', 'hands', 'strokes', 'hits', 'lines', 'late', 'kit'], scale: ['name', 'kind', 'steps', 'keys', 'period'], tuning: ['name', 'kind', 'steps', 'period'] };
+const NEEDS = { rhythm: ['name', 'kind', 'pulses', 'groups', 'step', 'triple', 'ends', 'tempo', 'hands', 'strokes', 'hits', 'lines', 'late', 'kit'], scale: ['name', 'kind', 'steps', 'keys', 'period', 'king', 'rests', 'phrases'], tuning: ['name', 'kind', 'steps', 'period'] };
 export function shelf(list) {
   const line = x => { const o = { id: x.id }; for (const k of NEEDS[W.sort(x)]) if (x[k] !== undefined) o[k] = x[k];
     if (o.hits) { const used = new Set(W.pulsesOf(o.strokes).flat()); o.hits = Object.fromEntries(Object.entries(o.hits).filter(([w]) => used.has(w))); } return JSON.stringify(o); };

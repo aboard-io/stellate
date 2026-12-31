@@ -145,8 +145,8 @@ const doc={
   /** @type {() => { closest: () => Element }} */
   elementFromPoint:()=>({closest:()=>new Element('div')}),
 };
-Object.assign(global,{document:doc,innerHeight:844});
-for (const file of ['kit/icons','kit/iconsvg','kit/plain','kit/fx-shapes','kit/fx-labs','kit/fx-face','daw-effects'])
+Object.assign(global,{document:doc,Node:Element,innerHeight:844});
+for (const file of ['kit/icons','kit/iconsvg','kit/plain','kit/fx-shapes','kit/widgets','kit/fx-labs','kit/fx-face','daw-effects'])
   require('../ui/'+file+'.js');
 Object.assign(window,{
   S88Frames:{alone:(/** @type {unknown} */ e)=>e},
@@ -163,6 +163,7 @@ Object.assign(window,{
 });
 require('../ui/music-labels.js');
 require('../ui/kit/lfo-shape.js');
+require('../ui/surface-kit.js');
 /** @type {unknown} */
 const win=window;
 assertDrawWindow(win);
@@ -326,7 +327,9 @@ for (const phone of [false,true]) {
     const [r=0,c=0]=tile.style['grid-area'].split(' / ').map(Number);
     assert.ok(r<=rows && c<=cols);
     positions.add(r*10+c);
-    const [open,power]=tile.children.filter(isEl).filter(e=>e.className!=="lg-start");
+    const open=tile.children.filter(isEl).find(e=>e.className==='lg-open');
+    const power=tile.children.filter(isEl).find(e=>e.className==='lg-power');
+    assert.equal(!!open,!!power);
     const layer=power?front:items;
     layer.push(`<g transform="translate(${(c-1)*pitch+6},${(r-1)*106+6})">
       <rect rx="11" width="${pitch-12}" height="94" fill="${power?'white':'url(#cut)'}" stroke="#687985"/>`);

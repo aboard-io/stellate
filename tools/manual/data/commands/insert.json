@@ -30,6 +30,14 @@
     "effects-rack"
    ]
   },
+  "insert.reset": {
+   "about": "Restores the effect’s starting settings. It keeps its place, routing and bypass state.",
+   "example": "insert.add track=2 type=\"DELAYLAB\"\ninsert.mix track=2 slot=0 value=45\ninsert.reset track=2 slot=0",
+   "see": [
+    "insert.mix",
+    "insert.bypass"
+   ]
+  },
   "insert.remove": {
    "about": "Takes out the effect and its joins. The other effects keep their cells.",
    "args": {

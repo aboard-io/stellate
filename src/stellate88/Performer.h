@@ -63,6 +63,9 @@ struct Gesture {
     touch::Stroke hit; // (what this stroke is like: Touch.h)
     int hand=-1, finger=-1;
     float phrase=0, reach=0;
+    // Time to the previous distinct attack. Chord notes share the first
+    // stroke's spacing and picking direction, regardless of their order.
+    float interval=0, side=0;
     float bowPath(float time) const {return travel+time*speed;}
     float bowPosition(float time) const {
         const float x=bowPath(time);
@@ -151,6 +154,7 @@ struct Performer {
     bool slurred = false; float tied = 0; // (the stroke under way: it goes on from the last, and how closely)
     uint64_t changed = 0, attack = 0;
     unsigned held = 0, count = 0;
+    float interval = 0;
     float spent = 0, drop = 0, effort = 0, stroke = 1, travel = 0;
     float speed() const { return .29f+.22f*effort; }
 
@@ -211,7 +215,12 @@ struct Performer {
             else if (slur) { g.hit.weak=false; g.hit.turn=0; g.hit.carry=arm.sounding.on && now>arm.since ? touch::pushAt(arm.sounding,float(double(now-arm.since)/sr)) : 0.f; }
             arm.sounding=g.hit; arm.since=now;
         }
-        if (!chord) ++count;
+        if (!chord) {
+            interval = fresh ? 0.f : float(double(now-attack)/sr);
+            ++count;
+        }
+        g.interval = interval;
+        g.side = interval > 0 ? (count%2 ? 1.f : -1.f) : 0.f;
         const uint32_t h=(count*2654435761u+unsigned(key)*2246822519u);
         g.touch=g.hit.on ? touch::Dice(g.hit.dice^0x7F4Au).bi() : float(h>>24)/127.5f-1;
         if (!chord) {

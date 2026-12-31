@@ -455,3 +455,9 @@ push(presets, patch({
   },
   flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
+
+push(presets, entry({
+  name: "Haegeum, model", cat: "Strings", group: "Fiddles", home: 69, tags: ["arco"],
+  about: "A bow runs between two silk strings. Lean into a held note to hear the wooden face sing.",
+  patch: model_voice("haegeum"),
+}))

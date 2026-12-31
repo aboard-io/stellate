@@ -6,6 +6,7 @@
 #include "Deeds.h"
 #include "Kinds.h"
 #include "StringContact.h"
+#include "StringTuning.h"
 #include "BridgeMute.h"
 #include "Model.h"
 #include "Radiation.h"
@@ -136,29 +137,39 @@ struct Rosin {
 
 // The player's ear for pitch. High up, a string of a few dozen samples settles a few cents off from key to key and touch to
 // touch, by how the slip falls in its period; no table holds that. So the note is followed by a wave of the pitch asked
-// for, and what the angle between them turns in a hundredth of a second is put right, a quarter at a time.
+// for. Compare phases in successive windows to correct the sustained pitch without flattening deliberate bends.
 struct Tuner {
     static constexpr double FROM = 1000; // (lower than this the table is within three cents)
     static constexpr int WINDOW = 512;
     float re, im, wasRe, wasIm, c, s, dc, ds, mend; // the sum and the last one, the wave and its step; cents put right
-    int n;
+    int n, span;
     bool on, known;
     void begin() { known = false; mend = 0; n = 0; re = im = 0; c = 1; s = 0; }
     void hear(float x) {
+        // Taper the longer bass windows to reject the upper partials.
+        if (span > WINDOW) {
+            const float u = std::min(1.f, float(n) / float(span));
+            x *= u*u*(1-u)*(1-u)*16;
+        }
         re += x * c; im -= x * s;
         const float t = c * dc - s * ds; s = c * ds + s * dc; c = t;
         ++n;
     }
     void set(double hz, double sr, bool bowed) {
-        on = bowed && hz > FROM;
+        on = bowed;
+        // Below 1 kHz the fitted table alone can leave a sustained
+        // note several cents out. Integrate over at least eight cycles.
+        if (!n) span = hz > FROM ? WINDOW : std::max(WINDOW+1, int(sr*std::max(.035,8./hz)));
         if (!on) { known = false; n = 0; re = im = 0; return; }
         const double w = 6.283185307179586 * hz / sr;
         if (n == 0 && c == 0 && s == 0) c = 1;
         dc = float(s88m::cos(w)); ds = float(s88m::sin(w));
-        if (n < WINDOW) return;
+        if (n < span) return;
         if (known) {
             const double turned = s88m::atan2(double(im * wasRe - re * wasIm), double(re * wasRe + im * wasIm));
-            mend = clip(mend + .25f * clip(float(1731.234 * turned / (w * n)), -40, 40), -45, 45);
+            const float error = float(1731.234 * turned / (w * n));
+            mend = span > WINDOW ? clip(mend + .32f * clip(error,-5,5), -8,8)
+                                 : clip(mend + .25f * clip(error,-40,40), -45,45);
         }
         wasRe = re; wasIm = im; known = true;
         const float k = 1 / std::sqrt(c * c + s * s);
@@ -213,6 +224,7 @@ struct String {
     Walls walls;
     int shook;
     float soft_, hollow, holed, holeK, away;
+    wind::Biquad lowerPlate, upperPlate, bridgeHill;
     wind::Biquad airWas, airIs;       // the air in the body, as it was made and as it is now
 };
 static_assert(sizeof(String) <= size_t(stateBytes));
@@ -297,7 +309,9 @@ void set(Mem m, const Ctl& c) {
     if (moved || c.vel != s.lastVel) study(s, c);
     if (moved) s.tuner.begin();
     const double pitch = safeHz(c.hz);
-    s.tuner.set(pitch, c.sr, c.held);
+    // Retain the recorded offsets of ordinary concert tuning. A mapped
+    // microtonal scale needs the same pitch tracking in the lower register.
+    s.tuner.set(pitch, c.sr, c.held && (pitch > Tuner::FROM || stringTuning::alteredIntervals(c.keys)));
     s.connected = clip(2 * c.connection, 0, 1);
     if (c.loose > 0 && c.dice != s.thrown && bowedOf(c.wave) < 3) grips(s, c);
     s.envT = c.held ? 1.f : 0.f;
@@ -313,7 +327,10 @@ void set(Mem m, const Ctl& c) {
     const float period = float(1 / std::max(30., pitch));
     const bool open = c.note == b.open[s.course];
     if (s.airTime > (open ? .65f : .28f)) s.ringing = false;
-    const float finger = open ? .5f : 4.5f + 13 * c.damping;
+    // A released neighbour is touched lightly as the next bow speaks.
+    // The loop loses energy over time, without cutting the bow or body.
+    const float stop = c.nextString ? 32.f * clip(2 * c.player, 0, 1) : 0.f;
+    const float finger = (open ? .5f : 4.5f + 13 * c.damping) + stop;
     s.coupling = .015f + free * (std::min(.015f, 2 * period) - .015f);
     s.gain = s.fitted + free * (1 - 1.6f * period - s.fitted);
     s.pole = s.dull * (1 - free * (1 - s.dull));
@@ -338,6 +355,8 @@ void set(Mem m, const Ctl& c) {
     const float hands = (.25f + 1.3f * c.handling) * (one ? float(s88m::exp2(.7 * double(bow::restless(c.dice ^ 0x4a13u, 2.6 * c.clock)))) : 1.f);
     s.deep = one && bowedOf(c.wave) == 0 ? .9f : 0.f;
     s.bites = one ? 2 * (1 - s.connected) : 2.f;
+    // More hair catches on the initial pull, less on a connected bow.
+    if (bowedOf(c.wave) == 0) s.bites += 1.4f * (1 - s.connected);
     s.rough = s.grit * hands;
     s.soft = s.hiss * hands;
     // A stroke's corner is round until the bow has settled, so the top of the tone comes with its body or after it, 1 to 4 dB over its
@@ -399,11 +418,15 @@ void set(Mem m, const Ctl& c) {
     }
     s.neckTarget = base;
     if (s.deeds) { const double L = std::min(1., s88m::exp2(-double(c.note - b.open[s.course]) / 12)); s.walls.set(*s.deeds, base * (1 - s.target), s.target * L, L, 1, c.sr); }
-    if (c.hand != nullptr && c.held && c.n > 0 && s.caught) { const float stop = c.hand->stop; *c.hand = { bowedOf(c.wave), c.now, s.vel, s.envS, s.most > 0 ? s.pressure / s.most : 0, s.heat, c.env, false }; c.hand->stop = stop; }
+    if (c.hand != nullptr && c.held && c.n > 0 && s.caught) { const float handStop = c.hand->stop; *c.hand = { bowedOf(c.wave), c.now, s.vel, s.envS, s.most > 0 ? s.pressure / s.most : 0, s.heat, c.env, false }; c.hand->stop = handStop; }
 }
 void start(Mem m, const Ctl& c) {
     String& s = state<String>(m);
-    s.build = &builds[std::max(0, bowedOf(c.wave))];
+    // Two silk strings under a bow threaded between them. Use the
+    // two-string solver with a lighter grip and a wooden radiating face.
+    static constexpr Build haegeumBuild = {{60, 67}, 2, 36, .42f, .48f, .51f};
+    const bool haegeum = c.op->construction == Op::Construction::Haegeum;
+    s.build = haegeum ? &haegeumBuild : &builds[std::max(0, bowedOf(c.wave))];
     s.rosin.s = c.seed | 1u;
     s.lastNote = -1;
     s.smoothing = float(1 / (.004 * c.sr));
@@ -417,7 +440,20 @@ void start(Mem m, const Ctl& c) {
     grips(s, c);
     s.ear.lean = (1.5f - .5f * s.connected) * s.digs; // (a fresh stroke bites, then eases)
     const int which = std::max(0, bowedOf(c.wave));
-    s.body.set(which < 4 ? radiation::BOWED_RAD[which] : FIDDLE_RAD[which - 4], c.sr);
+    if (which == 0) {
+        // Relative radiation of the violin plates and bridge. These follow
+        // the body, not the finger, even when the note bends across strings.
+        s.lowerPlate.bandpass(730, 2., -.43, c.sr);
+        s.upperPlate.bandpass(1420, 1.65, .92, c.sr);
+        s.bridgeHill.bandpass(2870, 1.3, -.52, c.sr);
+    }
+    // Keep the wooden face broad below 1 kHz. The short bridge carries
+    // the bow's edge above it, even with little of the shared fiddle body.
+    static constexpr radiation::Table wood = {6, .20f, {
+        {1, 265.f, -12.f, .7f}, {2, 6200.f, -9.f, .7f}, {0, 438.f, 6.f, .95f},
+        {0, 930.f, 8.f, 1.1f}, {0, 2080.f, 9.f, .95f}, {0, 3550.f, 4.f, 1.1f}
+    }};
+    s.body.set(haegeum ? wood : which < 4 ? radiation::BOWED_RAD[which] : FIDDLE_RAD[which - 4], c.sr);
     study(s, c);
     set(m, c);
     s.mute.set(c.muted, bowedLike(bowedOf(c.wave)), c.sr, true);
@@ -543,6 +579,8 @@ float tick(Mem m, float pm) {
     s.dcX = drive;
     s.dcY = snap0(dc);
     float y = s.body.run(s.mute.run(dc));
+    if (s.build == &builds[0])
+        y += s.lowerPlate.run(y) + s.upperPlate.run(y) + s.bridgeHill.run(y);
     if (s.deeds) {
         y += s.hollow * ((1.2f - s.hollow) * s.airIs.run(y) - .8f * s.airWas.run(y)); y *= 1 - .55f * s.hollow * s.hollow; // (what fills it lies against the wood)
         s.away = snap0(s.away + s.holeK * (y - s.away)); y = s.soft_ * (y - s.holed * s.away);

@@ -895,6 +895,74 @@
       "group": "build"
     },
     {
+      "id": "safetensors",
+      "name": "Safetensors 0.8.0",
+      "does": "Stores the local experimental oud and violin checkpoints.",
+      "author": "Hugging Face contributors",
+      "license": "Apache-2.0",
+      "home": "https://github.com/huggingface/safetensors",
+      "files": ["tools/performer/taqsim.py", "tools/performer/forecast_strings.py"],
+      "text": "",
+      "python": ["safetensors"],
+      "in": ["training"],
+      "group": "build"
+    },
+    {
+      "id": "timestral",
+      "name": "Timestral",
+      "does": "Runs a local time series forecast for the offline piano comparison.",
+      "author": "Mistral AI",
+      "license": "Apache-2.0",
+      "home": "https://github.com/mistralai/timestral/tree/a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff",
+      "files": [
+        "tools/performer/concert.py"
+      ],
+      "text": "",
+      "python": [
+        "timestral"
+      ],
+      "group": "build",
+      "in": [
+        "training"
+      ]
+    },
+    {
+      "id": "sheet2midi",
+      "name": "sheet2midi",
+      "does": "Maps piano score features to expressive curves for PerformerKit.",
+      "author": "sheet2midi contributors",
+      "license": "MIT",
+      "home": "https://github.com/GabrielRw/sheet2midi/tree/71c86e064e990b33dd9957be3db601e24afeb6c9",
+      "files": [
+        "tools/performer/concert.py"
+      ],
+      "text": "",
+      "python": [
+        "sheet2midi"
+      ],
+      "group": "build",
+      "in": [
+        "training"
+      ]
+    },
+    {
+      "id": "timestral-musicality",
+      "name": "Timestral Musicality",
+      "does": "The offline example uses the piano-concert checkpoint locally. We do not ship weights.",
+      "author": "Timestral Musicality contributors",
+      "license": "MIT (repository code)",
+      "home": "https://github.com/GabrielRw/timestral-musicality/tree/639e61f4905ce6ca857b6643d96d37779e12c794",
+      "files": [
+        "tools/performer/concert.py"
+      ],
+      "text": "",
+      "python": [],
+      "group": "build",
+      "in": [
+        "training"
+      ]
+    },
+    {
       "id": "pytorch",
       "name": "PyTorch",
       "does": "Trains neural singing and speech cards and fits plucked strings offline.",

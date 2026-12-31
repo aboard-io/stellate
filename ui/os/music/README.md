@@ -176,6 +176,7 @@ The chords of the harmony lessons, and what a chord does where it stands.
 - `rhythm.js`
 - `abc.js`
 - `automata.js`
+- `../../generators/shelf.js` exports `S88TheoryShelf`, the compact rhythm, scale and tuning records available before the full shelf opens.
 - `world.js`
 - `line.js` (`S88Line`): a melody in the notes of a scale: reading it, its bends and ornaments, its shape, a scale's phrases
 - `tuning-line.js` (`S88TuningLine`): a tuning typed as a line (`read(text, {key, now})` gives `{t, ref, name}` or `{error, word, at}`; `write(t)` gives a line that reads back), and

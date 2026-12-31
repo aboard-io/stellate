@@ -45,10 +45,10 @@ test('instrument edits reject mixed graphs, missing settings and invalid ranges'
 });
 
 test('undo releases just the edited lane during playback', async () => {
-  const { init, H, C, Doc, O } = await import('./hosts-kit.mjs');
+  const { init, H, C, Doc, Hosts, O } = await import('./hosts-kit.mjs');
   await init(1);
   const patch = M.patch(models.find(p => p.instrument.id === 'concert-grand'));
-  Doc.dispatch([O.set(['tracks', 0, 'mode'], 0), O.set(['tracks', 0, 'patch'], patch)], { label: 'Grand' });
+  assert.ok(Doc.dispatch(Hosts.soundOps(M.song, 0, { patch }), { label: 'Grand' }));
   for (const key of ['hardness', 'strike']) await C.exec('auto.add', { track: 0, param: 'model:' + key,
     points: [{ bar: 0, val: .8 }, { bar: 1, val: .8 }] });
   M.flush();

@@ -106,7 +106,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `midiKnobs` | object, open | none | The settings of the song that follow a MIDI controller: the number of the controller, and the place of the setting. See [MIDI](midi.md) |
 | `machine` | object | none | The cards, the converter and the effects processor: see [Machine](#machine) |
 | `limits` | object, or `null` | none | What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song) |
-| `stage` | object, or `null` | none | The stage settings for the whole mix (`bus` 0) or a single bus (counted from 1). The settings include size, walls, listener position, mix and level |
+| `stage` | object, or `null` | none | The stage settings for the whole mix (`bus` 0) or a single bus (counted from 1). The settings include size, walls, listener position, mix, level and width (`aspect`, 0 to 100, with 50 for normal width) |
 | `mixWas` | object, open, or `null` | none | What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it |
 | `console` | object, or `null` | none | The console the song is mixed through, by name, and how far, 0 to 100: the Mix page chooses it |
 | `mix` | object | none | The master strip: see [Master strip](#master-strip) |
@@ -357,6 +357,9 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `level` | number, 0 to 100 | 80 | The level of the fader |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
+| `height` | number, -100 to 100 | 0 | Vertical position in the Space Cube, from below the listener to above |
+| `spaceLfo` | object, or `null` | none | Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase |
+| `voicePlaces` | list, 2 to 8 objects, or `null` | none | Separate positions for individual voices, each with its own `x`, `depth`, `height` and optional `lfo` |
 | `width` | number, 0 to 200 | 100 | The stereo width, in percent |
 | `sends` | list, 0 to 16 of 0 to 100 | empty | The amounts to the buses, in their order |
 | `mute` | 0 or 1 | 0 | Silences the track |
@@ -801,6 +804,8 @@ A path is a line through the three axes of a cube, which a sound walks in time.
 | `inserts` | list, 0 to 10,000,000 objects | empty | The effects in the grid. See [Insert](#insert) |
 | `eq` | object, or `null` | none | The equalizer: see [Equalizer](#equalizer) |
 | `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
+| `height` | number, -100 to 100 | 0 | Vertical position in the Space Cube, from below the listener to above |
+| `spaceLfo` | object, or `null` | none | Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase |
 
 ### Music driver
 
@@ -1334,6 +1339,8 @@ A bus is a strip of the mixer that takes other strips. A track plays into it wit
 | `vca` | number, 0 to 200 | 100 | The VCA fader of the bus, in percent. 100 leaves the tracks that follow it as they are |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
+| `height` | number, -100 to 100 | 0 | Vertical position in the Space Cube, from below the listener to above |
+| `spaceLfo` | object, or `null` | none | Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase |
 | `out` | whole number, 0 to 16 | 0 | Where the bus goes: 0 the master, otherwise another bus, counted from 1 |
 | `fbLoop` | whole number, 0 to 100 | 0 | How much of the bus returns to its own input |
 | `sends` | list, 0 to 16 of 0 to 100 | empty | The amounts to the buses, in their order |

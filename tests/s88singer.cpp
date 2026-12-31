@@ -11,6 +11,7 @@
 #include "../src/stellate88/Json.h"
 #include "../src/stellate88/Maths.h"
 #include "../src/stellate88/SingerLine.h"
+#include "../src/stellate88/Stage.h"
 #include "../src/stellate88/Studio.h"
 #include <chrono>
 #include <cmath>
@@ -544,7 +545,46 @@ std::vector<float> asInASong(const std::string& name, double rate, int block, do
     if (right) *right = other; else check(out == other, name + ": one singer is the same on both sides");
     return out;
 }
+// At 96 kHz a voice frame spans 480 samples. Its room sends belong to the
+// same output blocks as the dry voice, even across a short callback.
+void splitSingers() {
+    constexpr int rate = 96000, block = 31;
+    static Line line;
+    line.reset();
+    const Studio studio(rate);
+    StageSpace space;
+    space.set(60, 55, 30, 100, 50, rate);
+    StagePads stage;
+    stage.at.resize(2);
+    for (auto& at : stage.at) at.prepare(rate);
+    VoicePlace places[2];
+    places[0].x = -60; places[1].x = 60;
+    places[0].depth = places[1].depth = 70;
+    places[0].height = 80; places[1].height = -80;
+    float left[block], right[block], roomL[512], roomR[512];
+    VoiceSpatial spatial { &space, &stage, places, 2, 0, 0, roomL, roomR };
+    Manners m;
+    m.singers = 2;
+    m.spatial = &spatial;
+    const Notes notes = notesOf("fast");
+    const int key = int(notes.said.front().midi);
+    line.press(key, float(key), 1, notes.kind.front(), notes.said.front());
+    double wet = 0;
+    bool bounded = true;
+    for (int pos = 0; pos < rate; pos += block) {
+        std::fill_n(roomL, 512, 0.f);
+        std::fill_n(roomR, 512, 0.f);
+        std::fill_n(left, block, 0.f);
+        std::fill_n(right, block, 0.f);
+        line.add(*card(SOPRANO), studio, m, left, right, block, size_t(pos));
+        for (int i = 0; i < block; ++i) wet += std::fabs(roomL[i]) + std::fabs(roomR[i]);
+        for (int i = block; i < 512; ++i) if (roomL[i] != 0 || roomR[i] != 0) bounded = false;
+    }
+    check(bounded, "split singers write only within the requested block");
+    check(std::isfinite(wet) && wet > 0, "split singers reach the room at 96 kHz");
+}
 void lines() {
+    splitSingers();
     const Studio s(48000);
     for (const char* name : { "clementine", "fast" }) {
         const std::vector<float> a = asInASong(name, 48000, 128);
@@ -669,8 +709,8 @@ void goes() {
     int kept = 0;
     const std::vector<float> whole = played([](s88::Studio&) {}, kept);
     check(kept == 22 && power(whole) > 1e-5, "goes: two sing, and both stay");
-    check(played([](s88::Studio& st) { st.setSong(songOf(2)); }, kept) == whole && kept == 22, "goes: the same song again is the same sound");
-    const std::vector<float> none = played([](s88::Studio& st) { st.setSong(songOf(0)); }, kept);
+    check(played([](s88::Studio& st) { st.setSong(songOf(2), false, false); }, kept) == whole && kept == 22, "goes: the same song again is the same sound");
+    const std::vector<float> none = played([](s88::Studio& st) { st.setSong(songOf(0), false, false); }, kept);
     std::printf("goes      lines there a block after the song changed, and at the end: %d, %d\n", kept / 10, kept % 10);
     check(kept == 20, "goes: a line stays until it is silent, and then goes");
     // (she fades: the song's change does not cut her off)
@@ -680,11 +720,11 @@ void goes() {
     for (size_t i = at; i < at + 4800; ++i) step = std::max(step, std::fabs(none[i] - none[i - 1]));
     for (size_t i = at + 24000; i < none.size(); ++i) last = std::max(last, std::fabs(none[i]));
     check(step < 1.5f * usual && last < 1e-3f, "goes: she fades");
-    played([](s88::Studio& st) { st.setSong(songOf(1)); }, kept);
+    played([](s88::Studio& st) { st.setSong(songOf(1), false, false); }, kept);
     check(kept == 21, "goes: the one who still sings stays");
-    played([](s88::Studio& st) { st.setSong(songOf(0, 1)); }, kept);
+    played([](s88::Studio& st) { st.setSong(songOf(0, 1), false, false); }, kept);
     check(kept % 10 == 0, "goes: with the track itself");
-    played([](s88::Studio& st) { st.setSong(songOf(0)); st.setSong(songOf(2)); }, kept);
+    played([](s88::Studio& st) { st.setSong(songOf(0), false, false); st.setSong(songOf(2), false, false); }, kept);
     check(kept == 22, "goes: gone and back before it was heard");
 }
 void eviction() {

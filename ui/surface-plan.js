@@ -95,11 +95,13 @@ function track(box, across, moved = false) {
   };
 }
 
-/** the places of the effects of a track, in a box so wide: three, and where a track has as many or more, one after them all */
-function slots(width, has = 0) {
-  const most = Math.max(3, has + 1);
-  const gap = Math.min(4, width * .02);
-  return { gap, w: (width - gap * (most - 1)) / most };
+// Match the device editor's five columns and three rows at every zoom.
+// Paint and live controls share this geometry, including empty cells.
+/** @param {number} width @param {number} height */
+function slots(width, height) {
+  const gap = Math.min(5, width / 42, height / 18);
+  const w = (width - 4 * gap) / 5, h = (height - 2 * gap) / 3;
+  return Array.from({length:15}, (_, i) => ({ x: (i % 5) * (w + gap), y: Math.floor(i / 5) * (h + gap), w, h }));
 }
 
 root.S88SurfacePlan = { STAGES, OWN, BANDS, LANES, LEAST_ROWS, bands, windows, song, track, slots, grid, along, shapeOf };

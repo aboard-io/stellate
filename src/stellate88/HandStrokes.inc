@@ -3,7 +3,7 @@
 // A stroke: { its name, its blows, how far the hand then bends the skin (semitones) and how fast (ms) }
 
 enum Skins { DAYAN_ = 2, BAYAN_ = 3, COWBELL_ = 25, TABLA_TUN = 30, TABLA_TE, GUIRO_ = 33, SLEIGH_, KETTLE_, SURDO_ = 39,
-    TIMBALE_, DAGGA_, TILLI_, PAKHAWAJ_R, PAKHAWAJ_L, MRIDANGAM_R, MRIDANGAM_L, KENDANG_BIG, KENDANG_SMALL, WASHBOARD_, SARON_, GONG_, TABLA_RE, TABLA_NA, TABLA_TIN, TABLA_TA, TABLA_GE, TABLA_KE };
+    TIMBALE_, DAGGA_, TILLI_, PAKHAWAJ_R, PAKHAWAJ_L, MRIDANGAM_R, MRIDANGAM_L, KENDANG_BIG, KENDANG_SMALL, WASHBOARD_, SARON_, GONG_, TABLA_RE, TABLA_NA, TABLA_TIN, TABLA_TA, TABLA_GE, TABLA_KE, JANGGU_LOW, JANGGU_HIGH };
 
 // (a scrape's place is its way: 0 away from the player, 1 back; its ms are how long the stick is on the ridges, 0: while held)
 const Stroke GUIRO_STROKES[] = {
@@ -111,6 +111,21 @@ const Stroke GONG_STROKES[] = { { "struck", { { GONG_, 1 } } } };
 
 // home: the note the instrument is at rest; sa: a drum with a note of its own, that can follow the song's key; pitched: the key is
 // its pitch and never a stroke; mutes: let go, a hand takes hold of it
+// The last four keys give variations without requiring another track.
+const Stroke JANGGU_STROKES[] = {
+    { "gung", { { JANGGU_LOW, .95f } } },
+    { "ttak", { { JANGGU_HIGH, .39f } } },
+    { "deong", { { JANGGU_LOW, .94f, -1 }, { JANGGU_HIGH, .42f, -2, 2 } } },
+    { "tip", { { JANGGU_HIGH, .16f, -3, 0, .17f } } },
+    { "low mute", { { JANGGU_LOW, .64f, -2, 0, .37f } } },
+    { "high open", { { JANGGU_HIGH, .92f, 0, 0, -.09f } } },
+    { "double", { { JANGGU_HIGH, .36f, -5 }, { JANGGU_HIGH, .45f, 0, 49 } } },
+    { "rebound", { { JANGGU_HIGH, .4f }, { JANGGU_HIGH, .3f, -3, 43 }, { JANGGU_HIGH, .22f, -6, 77 }, { JANGGU_HIGH, .16f, -9, 104 } } },
+    { "low rim", { { JANGGU_LOW, .09f } } },
+    { "high mute", { { JANGGU_HIGH, .72f, -3, 0, .38f } } },
+    { "low press", { { JANGGU_LOW, .84f, -1 } }, 2, 86 },
+    { "flam", { { JANGGU_HIGH, .37f, -6 }, { JANGGU_LOW, .92f, 0, 28 } } },
+};
 struct Kit { const Stroke* strokes; int count; int home; bool sa, pitched, mutes; };
 #define S88_KIT(list, ...) { list, int(sizeof list / sizeof list[0]), __VA_ARGS__ }
 const Kit KITS[] = {
@@ -120,5 +135,8 @@ const Kit KITS[] = {
     S88_KIT(TABLA_STROKES, 61, true, false, false), S88_KIT(PAKHAWAJ_STROKES, 50, true, false, false), S88_KIT(MRIDANGAM_STROKES, 52, true, false, false),
     S88_KIT(KENDANG_STROKES, 50, false, false, false),
     S88_KIT(SARON_STROKES, 60, false, true, true), S88_KIT(KENONG_STROKES, 60, false, true, true), S88_KIT(GONG_STROKES, 43, false, true, false),
+    {}, {}, // cuica and jaw harp use separate solvers
+    S88_KIT(JANGGU_STROKES, 48, false, false, false),
 };
 #undef S88_KIT
+static_assert(sizeof KITS / sizeof KITS[0] == HAND_COUNT);
