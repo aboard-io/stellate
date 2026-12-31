@@ -774,11 +774,4 @@ interface GenreSliderApi {
 }
 interface Window {
   S88GenreSlider: GenreSliderApi;
-  S88StudioMusic: { compile: Function; advice: Function };
-  S88GenreStudio: {
-    priority(g: BandGenre, role: string, seat: number): { weight: number, evidence: {source:string,weight:number}[] };
-    compile: Function; entry: Function; prepare: Function; start: Function; surface: Function; trackOf: Function;
-    recipe?(): import('../lib/command-graph/index.js').CompiledMap;
-  };
-  S88GenreStudioLab: { mount(container: HTMLElement, host: object, createAtlas?: Function): Promise<void>; stop(): void };
 }
