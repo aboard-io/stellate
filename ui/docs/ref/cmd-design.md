@@ -601,7 +601,7 @@ Table: Arguments of design.look
 | `name` | string | Yes |  |  | The name of the set, up to 12 letters, digits and spaces. |
 | `style` | string | Yes |  |  | The style of drawing, in up to 8 small letters, such as "east". |
 | `value` | map or string | Yes |  |  | A map of colors, such as `{plate: "#223", ink: "#fff"}`. |
-| `wear` | true or false | No |  |  | `true` puts the colors on at once. Left out, `design.rackLook` does it later. |
+| `wear` | true or false | No |  |  | Set this to `true` to apply the colors now. |
 
 Needs: an open design with a board.
 

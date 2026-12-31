@@ -54,7 +54,7 @@ The classic kinds, briefly:
 | FM | A sine with feedback. The feedback loop runs at twice the rate and is filtered back down |
 | PD | Phase distortion: SAW, SQUARE, PULSE, DOUBLE SINE, SAW-PULSE and three resonant shapes. POS is the amount |
 | PLUCK | A string as a delay line of up to 4096 samples, started by NOISE, SOFT, PICK or BOWED. DAMP sets how fast it dies |
-| DRUM | Twelve drum models: two kicks, two snares, tom, conga, rim, clap, two hats, cymbal, cowbell |
+| DRUM | [65 drum models](../../ui/docs/ref/ref-drums.md), including kicks, snares and cymbals |
 
 An operator can also play up to 8 unison voices, hard-sync to another operator, or ring with one.
 

@@ -97,11 +97,24 @@ if (window.S88Rooms) window.S88Rooms.made.export = async (el, g) => {
     const tell = (p, w) => { mine.p = p; if (w) mine.words = w; if (mine.tell) mine.tell(); }, r0 = { ...range(), format: o.format, rate: o.rate, tail: o.tail, bext: o.bext, stemsThroughMaster: o.stemsThroughMaster }, hasAudio = o.mix || o.stems || o.midi, other = async what => { const r = await X.ask({ ...r0, ...what, devices:o.devices, pluginFormat:o.pluginFormat }); if (r.error) throw new Error(r.error); mine.out.push(r); }, both = hasAudio && o.video ? 0.4 : 1;
     try {
       if (hasAudio && !web && nativeAudio && (o.mix || o.stems)) {
-        tell(0.2, msg('export-stage-making-the-sound'));
-        const nr = await M.host.exportAudio({ ...r0, mix: o.mix, stems: o.stems });
-        if (!nr || !nr.ok) throw new Error((nr && nr.error) || msg('export-the-export-stopped', { error: 'native export failed' }));
-        mine.out.push({ name: nr.name || (nr.files && nr.files[0]) || 'export.wav', blob: { size: (nr.frames || 0) * 2 * (BYTES[o.format] || 3) } });
-        if (o.midi) { const mr = await X.ask({ ...r0, mix: false, stems: false, midi: o.as === 'xml' ? '' : o.midi, musicxml: o.as === 'midi' ? '' : o.midi, split: o.as !== 'xml' && o.split }); if (mr.error) throw new Error(mr.error); if (mr.name) mine.out.push(mr); }
+        tell(0.02, msg('export-stage-making-the-sound'));
+        const offProg = M.host?.onEvent ? M.host.onEvent(ev => {
+          if (ev && ev.type === 'exportProgress' && typeof ev.progress === 'number') {
+            tell(ev.progress * both, msg('export-stage-making-the-sound'));
+          }
+        }) : null;
+        let nr;
+        try {
+          nr = await M.host.exportAudio({ ...r0, mix: o.mix, stems: o.stems });
+        } finally {
+          if (offProg) offProg();
+        }
+        if (nr && nr.cancelled) { mine.stop = true; }
+        else {
+          if (!nr || !nr.ok) throw new Error((nr && nr.error) || msg('export-the-export-stopped', { error: 'native export failed' }));
+          mine.out.push({ name: nr.name || (nr.files && nr.files[0]) || 'export.wav', blob: { size: (nr.frames || 0) * 2 * (BYTES[o.format] || 3) } });
+          if (o.midi && !mine.stop) { const mr = await X.ask({ ...r0, mix: false, stems: false, midi: o.as === 'xml' ? '' : o.midi, musicxml: o.as === 'midi' ? '' : o.midi, split: o.as !== 'xml' && o.split }); if (mr.error) throw new Error(mr.error); if (mr.name) mine.out.push(mr); }
+        }
       } else if (hasAudio) { const r = await X.ask({ ...r0, mix: o.mix, stems: o.stems, midi: o.as === 'xml' ? '' : o.midi, musicxml: o.as === 'midi' ? '' : o.midi, split: o.as !== 'xml' && o.split }, { progress: p => tell(p * both, msg('export-stage-making-the-sound')) }); if (r.error) throw new Error(r.error); if (r.name) mine.out.push(r); else mine.stop = true; }
       if (o.video && !mine.stop) { const r = await film(mine, r0, (p, w) => tell(both === 1 ? p : 0.4 + p * 0.6, w)); if (r) mine.out.push(r); else mine.stop = true; }
       if (o.als && !mine.stop) { tell(0.85, msg('export-stage-building-als-set')); await other({ als: true }); }
@@ -110,7 +123,7 @@ if (window.S88Rooms) window.S88Rooms.made.export = async (el, g) => {
     } catch (e) { mine.error = String(e && e.message || e); }
     mine.busy = false; if (mine.tell) mine.tell(true); else g.say(mine.error ? msg('export-the-export-stopped', { error: mine.error }) : mine.out.length ? msg('export-saved', { name: window.S88L10n.list(mine.out.map(x => x.name)) }) : msg('export-the-export-was-stopped'));
   }
-  const stop = () => { if (!job) return; job.stop = true; job.off.abort(); if (C.when('song.exportStop')) C.exec('song.exportStop'); };
+  const stop = () => { if (!job) return; job.stop = true; job.off.abort(); if (M.host?.cancelExport) void M.host.cancelExport(); if (C.when('song.exportStop')) C.exec('song.exportStop'); };
   /** the song's video with its sound: every frame drawn at the bar the sound is at, as fast as it can be */
   async function film(mine, r0, tell) {
     tell(0, msg('export-stage-loading-the-video')); const rooms=window.S88Rooms; if(!rooms) throw Error(msg('export-the-video-did-not-load')); await rooms.need('os/host/mkv.js'); await rooms.need('os/host/encoder.js'); g.X.videoMods(); for (let i = 0; i < 200 && !ready(); ++i) { if (mine.stop) return null; await wait(100); } if (mine.stop) return null; if (!ready()) throw new Error(msg('export-the-video-did-not-load'));

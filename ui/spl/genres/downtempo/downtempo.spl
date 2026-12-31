@@ -32,7 +32,7 @@ let genre = {
     sound: "Nylon guitar, model", player: "GUITAR", level: 4, pan: -16, echo: 0, reverb: 22,
     moves: none,
   },
-  lead: {sings: "LATIN", level: 0, echo: 35, reverb: 35},
+  lead: {sings: "LATIN", level: 0, space_lfo: {shape: "drift", rate: 12, size: 22, sync: false}, echo: 35, reverb: 35},
   comping: {style: "bossa"},
   melody: {style: "lounge", notes: [3, 7]},
   percussion: {
@@ -48,6 +48,16 @@ let genre = {
   },
   texture: {sound: "Warm pad, sampled", plays: "held", player: "PAD", level: -12},
   counter: {sound: "Sitar, model", plays: "own", player: "SITAR", level: -11},
+  room: "tape-lab",
+  era: "Cassette",
+  space: {
+    ir: "tape-chamber", stage: "quartet", size: 38, walls: 46, ear: 26, aspect: 66,
+  },
+  performer: {timing: "pocket", articulation: "legato"},
+  qualities: {energy: 40, groove: 68, space: 76, warmth: 84},
+  notation: {font: "petaluma", accidentals: "standard", repeats: "barline"},
+  canvas: {paper: "chalk", density: "sparse"},
+  performance: {mode: "wide", fours: false},
 }
 
 let reading = {

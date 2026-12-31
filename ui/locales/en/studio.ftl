@@ -2145,6 +2145,12 @@ plugins-external-clap = External CLAP
 plugins-external-plugin = External Plugin
 plugins-floating-plugin-windows-run-in-the = Floating plugin windows run in the native app
 plugins-freeze-for-web = Freeze for Web
+plugins-freeze-cancelled = Freeze canceled
+plugins-freeze-stale = Out of date
+plugins-freeze-stale-detail = Notes or settings changed since freeze.
+plugins-freezing = Freezing…
+plugins-cancel = Cancel
+plugins-refreeze = Re-freeze
 plugins-frozen-stem-active-for-web-playback = Frozen stem active for Web playback
 plugins-host-native-clap-au-or-vst3 = Host native CLAP, AU, or VST3 plugins in an isolated sandbox
     worker, or freeze them for Web.
@@ -2180,8 +2186,16 @@ plugins-scan-clap-au-vst3-folders = Scan CLAP / AU / VST3 folders…
 # Placeholder in the parameter search input of a hosted plug-in card.
 plugins-search-parameters = Search parameters…
 plugins-state-crashed = Crashed — Reload
+plugins-state-declined = Silent — State declined
+plugins-state-declined-note = Saved plug-in state from the opened file was declined.
 # The plug-in is not running. A recording of its sound plays instead.
 plugins-state-frozen = Frozen
+plugins-state-held-detail = Saved plug-in state from an opened file is held until you approve it.
+plugins-state-held-frozen = Frozen — State held
+plugins-state-held-silent = Silent — State held
+plugins-state-allow = Load saved state
+plugins-state-approved = Saved plug-in state loaded
+plugins-state-decline = Keep silent
 # The plug-in is running.
 plugins-state-live = Live
 plugins-state-missing = Missing

@@ -10,7 +10,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Minuet, first", bars: 8, times: 2, with: ["bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Second strain", bars: 8, times: 2, with: ["bass", "chords", "lead", "texture"]}, {role: "bridge", name: "Trio", bars: 16, with: ["voice", "counter", "rhythm"]}, {role: "verse", name: "Minuet again", bars: 8, with: ["bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Second strain", bars: 8, tempo: [98, 86], with: ["bass", "chords", "lead", "texture"]}],
+    sections: [{role: "verse", name: "Minuet, first", bars: 8, times: 2, with: ["bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Second strain", bars: 8, times: 2, with: ["bass", "chords", "lead", "texture"]}, {role: "bridge", name: "Trio", bars: 16, with: ["voice", "counter", "rhythm"]}, {again: "Minuet, first", name: "Minuet again", times: none}, {again: "Second strain", times: none, tempo: [98, 86]}],
     key_change: -1,
   },
   dials: {
@@ -38,6 +38,16 @@ let genre = {
   counter: {sound: "Oboe, model", plays: "thirds", player: "OBOE 2", level: 1},
   voice: {sound: "Oboe, model", plays: "unison", player: "OBOE 1", level: 3},
   style: {sound: "classical", mix: "CLASSICAL", glue: 1},
+  room: "string-quartet",
+  era: "LP, 1975",
+  space: {
+    ir: "wood-studio", stage: "quartet", size: 30, walls: 45, ear: 25, aspect: 55,
+  },
+  performer: {timing: "rubato", articulation: "detached"},
+  qualities: {energy: 45, complexity: 60, groove: 55, warmth: 70},
+  notation: {font: "leipzig", accidentals: "standard", repeats: "barline"},
+  canvas: {paper: "parchment", density: "medium"},
+  performance: {mode: "close", fours: false},
 }
 
 let reading = {

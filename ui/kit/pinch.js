@@ -186,10 +186,12 @@ function through(frame) {
     page.addEventListener('touchstart', (/** @type {TouchEvent} */ e) => { far = e.touches.length === 2 ? apart(e.touches) : 0; });
     page.addEventListener('touchmove', (/** @type {TouchEvent} */ e) => {
       if (!far || e.touches.length !== 2) return;
+      // Update even while the editor owns the gesture. Only movement past its edge belongs outside.
+      const previous = far;
+      far = apart(e.touches);
+      if (e.defaultPrevented && !page.S88Pinch?.over) return;
       if (e.cancelable) e.preventDefault();
-      const now = apart(e.touches);
-      if (now !== far) tell(-Math.log(now / far) * 100, e.touches[0].clientX, e.touches[0].clientY);
-      far = now;
+      if (far !== previous) tell(-Math.log(far / previous) * 100, e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: false });
   });
 }

@@ -290,21 +290,17 @@ test('AC4: a repeated run must fit the cumulative clock on both passes', async (
   assert.deepEqual(fit(long), long);
 });
 
-test('AC4: all 120 ui/spl/scores/*.spl tempo arrays are smooth, preserve abrupt HOLDs, and validate', async () => {
+test('AC4: all remaining ui/spl/scores/*.spl tempo arrays are smooth, preserve abrupt HOLDs, and validate', async () => {
   // Original approach, low point and release from the review, plus the repeat at 19.
   /** @type {Record<string, [number, number, number][]>} */
   const pauses = {
-    'bach-wtc2-fugue-15': [[22.5, 22.875, 23.063]],
-    'bach-wtc2-prelude-12': [[13.5, 13.75, 14], [27.5, 27.75, 28]],
-    'bach-wtc2-prelude-20': [[15.75, 15.875, 16], [31.75, 31.875, 32]],
     'beach-years-at-the-spring': [[6.75, 7, 7.25], [18.75, 19, 19.25]],
-    'chopin-nocturne-c-sharp-minor': [[57, 57.501, 57.751]],
     'chopin-prelude-4': [[16.125, 16.25, 16.375], [22, 22.125, 22.25]],
     'schumann-traumerei': [[24.875, 25, 25.063]],
   };
   let checked = 0;
   const tempoScores = walkFiles('ui/spl/scores', f => f.endsWith('.spl')).filter(rel => /\btempo:\s*\[/m.test(readText(rel)));
-  assert.equal(tempoScores.length, 120, 'expected 120 scores with tempo arrays');
+  assert.equal(tempoScores.length, 33, 'expected 33 remaining scores with tempo arrays');
 
   let smoothCurveCount = 0;
   for (const rel of tempoScores) {
@@ -334,7 +330,7 @@ test('AC4: all 120 ui/spl/scores/*.spl tempo arrays are smooth, preserve abrupt 
       checked++;
     }
   }
-  assert.equal(checked, 11);
+  assert.equal(checked, 5);
   assert.ok(smoothCurveCount > 0, 'timing-safe runs should still become curves');
 });
 

@@ -14,7 +14,7 @@ Stellate 88 is a music workstation for browsers, plugins and standalone apps. Yo
 | Part | What it does |
 | --- | --- |
 | Sound engine | plays the voices. A voice has up to four operators and a filter |
-| Effects processor | runs inserts on tracks, pads, buses and the Main strip, including the [nine effect labs](machine/mix.md#37-the-inserts) |
+| Effects processor | runs inserts on tracks, pads, buses and the Main strip, including [ten effect labs](machine/mix.md#37-the-inserts) |
 | Mixer | mixes the tracks and masters the result |
 | VideoLab | draws picture tracks, text and effects in time with the song |
 | Composer | turns a genre into a song |

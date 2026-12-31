@@ -1,6 +1,6 @@
 # NEURON model kit
 
-Use [ModelKit](../kits/model-kit/SKILL.md) to construct an instrument graph in JavaScript and export it to SPL. This page covers how NEURON groups voices by physical mechanism, how fitted models are calibrated and how the voices interact.
+Use [ModelKit](../kits/model-kit/SKILL.md) to construct an instrument graph in JavaScript and export it to SPL. NEURON is the older name for the voice system. Use Model Lab to edit a model.
 
 For playing technique, see [Modeling the player](PLAYER.md). For measurements, compare the generated [fit report](MODELING_REPORT.md) with the [General MIDI audit](GM-MODELS.md). Each describes the particular models and engine build tested at the time.
 
@@ -53,18 +53,18 @@ The horizontal and vertical axes use NEURON's smoothed equal-power weights. The 
 
 The original fitting experiment used isolated recordings with known pitches and velocities. It reserved check notes before model selection, level estimation and parameter search.
 
-For each note it measured normalised energy and autocorrelation in several windows over the strongest channel, starting at onset and covering about half a second. A 128 × 128 WebGL 2 grid predicted a blend across training notes. A CPU fallback evaluated the same quadratic estimate. NEURON rendered candidates again and refined a subset of body parameters in WASM. The fit used the supplied velocities without learning a new velocity curve.
+For each note it measured normalized energy and autocorrelation in several windows over the strongest channel, starting at onset and covering about half a second. A 128 × 128 WebGL 2 grid predicted a blend across training notes. A CPU fallback evaluated the same quadratic estimate. NEURON rendered candidates again and refined a subset of body parameters in WASM. The fit used the supplied velocities without learning a new velocity curve.
 
 The comparison used loudness-matched excerpts of the reference, corner A alone and the fitted blend. A lower root mean square feature error on check notes indicates a closer match under that measure. A listening test may give a different result.
 
 ### Material · Strings
 
-In **SND → Load sound**, choose **Material · Strings** on a melodic track. Grand piano, nylon guitar, cello and electric guitar supply the four profiles. On a phone use **Cube** to move between them and **Material** to set up the string. **Mix string contacts** opens the same setup on an existing Material patch and switches it to Fuse. **Follow cube** restores the corner weights for the excitation, resonator and output.
+Saved Material patches blend four string profiles. The corners represent grand piano, nylon guitar, cello and electric guitar. Contact settings can override the blend.
 
 - Blend **Hammer**, **Pluck** and **Bow** independently. The first two act at the attack. Press a fresh key to compare changes. Bowing continues while the key is held.
 - Drag above the string to move the contact point and below it to move the pickup. **Pickup** blends the soundboard and magnetic readouts. Pickup position is audible when the magnetic readout is present.
 - **Sympathy** and **Coupling** exchange motion with a second, slightly detuned course. Width changes its detuning. The manual contacts and pickup remain pinned as the cube moves or a corner changes.
-- In **LNE**, raise **Hammer** or **Pluck** from zero to retrigger the contact on a ringing note. Return to zero to rearm. Use **Step** for distinct attacks. **Hardness** changes felt compression and pick release. **Damping** absorbs string motion. Set **Bow pressure** above zero before varying **Bow speed**. The middle stops the bow.
+- In a pattern lane, raise **Hammer** or **Pluck** from zero to retrigger the contact on a ringing note. Return to zero to rearm. Use **Step** for distinct attacks. **Hardness** changes felt compression and pick release. **Damping** absorbs string motion. Set **Bow pressure** above zero before varying **Bow speed**. The middle stops the bow.
 - On native piano and guitar, gestures act on existing partials alongside the fitted attack. On bowed strings they enter the traveling waves at the bow. Use Fuse for an isolated combination without the native attack. A lane takes precedence over its matching default and applies to all compatible notes on the track.
 
 `StringContact.h` shares a contact law across the different solvers. Piano and guitar apply secondary contacts to at most 32 modes every 16 samples. Bowed strings and Fuse step the contacts at audio rate. Fuse uses twelve mode pairs per key and approximates the soundboard and pickup. The second course models sympathy within that key. It does not simulate every string of a grand piano. Existing piano pedals and guitar legato remain native features.
@@ -93,7 +93,7 @@ This is a measurement tool. It prints settings for review and leaves engine sour
 
 Several gains and decay times reached the search bounds. These are effective parameters for the current resonator. The measure excludes attack, release, room, absolute loudness and subjective realism. The split comes from one recording library. Other techniques still need separate calibration.
 
-In **LNE**, draw **Bow pressure** to change grip and release the bow at zero. **Bow speed** reverses at the center, where the bow stops. **Contact point** moves both string delays in opposite directions. **Damping** changes energy lost at the bridge. **Vibrato** changes the string period. The changes apply during a held note. The new bow defaults apply when loading the model. Saved patches keep their control positions.
+In a pattern lane, draw **Bow pressure** to change grip and release the bow at zero. **Bow speed** reverses at the center, where the bow stops. **Contact point** moves both string delays in opposite directions. **Damping** changes energy lost at the bridge. **Vibrato** changes the string period. The changes apply during a held note. The new bow defaults apply when loading the model. Saved patches keep their control positions.
 
 ## Double reeds and brass
 
@@ -133,7 +133,7 @@ This inventory counts a dedicated playing mechanism and an instrument-specific s
 
 ## Drawing articulations
 
-Choose **LNE** on a modeled track, select the pattern and use **Add lane**. Drag across the graph. The short marks along its top show note spans. Step holds each value and Glide connects steps. Click the lane name to bypass it. The pattern stores the gesture, so all occurrences share it.
+Select the track and a part with notes. In **Clip**, press **Rules**. Choose a control under **A setting, step by step**. Drag across the [lane](../ui/docs/automation.md#pattern-lanes) below the notes. The pattern stores the gesture.
 
 - Native sax and brass use breath, embouchure, tongue and vibrato. Sax adds growl. Brass adds flutter and mute. Trombone adds a slide with a centered resting position and about six semitones of travel either way, subject to bore limits.
 - On a polyphonic piano track, press sustain before releasing a key. Press sostenuto after the desired notes have begun to catch only those voices. Soft pedal affects new attacks. All operators sharing a piano voice share its release.
@@ -143,7 +143,7 @@ Run `node tests/articulation.test.mjs` for isolated playback checks of the gestu
 
 ### Playing the new models
 
-Choose a model in **SND**, then draw gestures in **LNE**. For all eight hand instruments on one drum track, load **Acoustic · Hands**. A lane affects every compatible voice on that track, including kit pads. For independent parts use separate tracks.
+A lane affects every compatible voice on the track, including kit pads. Use separate tracks for independent parts.
 
 | Model | Gesture to try | Physical path |
 |---|---|---|

@@ -15,7 +15,7 @@
 //     path, A.editBy, finds the command by it), toggles?: true (it turns that place over, and takes no value),
 //     placeArg?: 'v' (the argument that is the value, when it is not value),
 //     screen?: 'why' (it needs a page: what cannot run in tests/headless.js says so) }
-// The registry is the graph of what STELLATE can do. C.graph() and C.info(id, args) read it whole, for an interface to be made
+// The registry is the map of what STELLATE can do. C.map() and C.info(id, args) read it whole, for an interface to be made
 // from; C.about says what arguments are (ui/os/app/args.js); C.front and C.exec's o.at say what a command acts on: docs/GRAPH.md
 // Widgets name a command (a button by {cmd, args}, C.bind(cmd, args) for a value); their label, icon and
 // tooltip come from here. A key goes to the command of the page first, then the everywhere ones. Commands are pages'
@@ -191,11 +191,11 @@ C.ctx = () => {
 // Many commands act on what is in front: the track, its pattern, the pad, the operator, the section, the notes chosen. A surface
 // says what that is on its own screen (C.front({track, pattern, pad, op, section, notes}): only what it gives is changed), or
 // for one command alone (C.exec's o.at: put back after). With nothing given it tells what is in front now.
-/** @param {FrontPlace} [to] @returns {FrontState} */
-C.front = to => {
+/** @param {FrontPlace} [to] @param {boolean} [select] whether the engine is told of the track @returns {FrontState} */
+const front = (to, select = true) => {
   const s = M.song, last = (/** @type {readonly unknown[] | undefined} */ a) => Math.max(0, (a || []).length - 1), fit = (/** @type {number} */ v, /** @type {number} */ hi) => Math.max(0, Math.min(hi, v | 0));
   if (to) {
-    if (to.track != null) { const t = fit(to.track, last(s.tracks)); if (t !== U.track) { U.track = t; if (M.select) M.select(t); } }
+    if (to.track != null) { const t = fit(to.track, last(s.tracks)); if (t !== U.track) { U.track = t; if (select && M.select) M.select(t); } }
     const t = U.track, tr = s.tracks[t];
     if (to.pattern !== undefined) U.roll.pat = to.pattern == null || !tr?.patterns[to.pattern] ? null : { t, p: to.pattern | 0 };
     if (to.pad != null) U.pad = Math.max(0, to.pad | 0);
@@ -222,17 +222,20 @@ C.front = to => {
     ...(compId ? { comp: compId } : {}),
   };
 };
+C.front = front;
 /** a thing done with something else in front, and the front put back @template T @param {FrontPlace | undefined | null} place @param {() => T} f @returns {T} */
 const withFront = (place, f) => {
   if (!place) return f();
   const was = { track: U.track, pat: U.roll.pat, pad: U.pad, op: U.op, at: U.arrange.at, sel: U.roll.sel, key: U.roll.selKey, clip: U.audio?.clip };
-  C.front(place);
+  // Temporary command targets must not redirect the keyboard or MIDI input.
+  front(place, false);
   try { return f(); } finally {
     U.track = was.track; U.roll.pat = was.pat; U.pad = was.pad; U.op = was.op; U.arrange.at = was.at;
-    if (place.notes) { U.roll.sel = was.sel; U.roll.selKey = was.key; }
+    if (place.notes || place.track != null || place.pattern != null) { U.roll.sel = was.sel; U.roll.selKey = was.key; }
     if ((place.clip !== undefined || place.comp !== undefined) && U.audio && was.clip !== undefined) U.audio.clip = was.clip;
   }
 };
+C.withFront = withFront;
 /** @template T, D
  * @overload
  * @param {Lazy<T> | undefined} f @param {CommandCtx} ctx @param {CommandArgs | undefined} args @param {D} d @returns {T | D} */
@@ -272,7 +275,7 @@ C.can = (id, args) => {
 };
 // does a command's when look at the value it is given (a choice from a list: pattern.queue, mod.dst)? A control that
 // offers a choice cannot be judged by the one it shows: any of the others may be one it can make (a route's
-// destination shows none). Such a control is not a ghost by the graph; a value command (value: a place in the song)
+// destination shows none). Such a control is not a ghost by the map; a value command (value: a place in the song)
 // is asked with its value, C.bind
 /** @type {Map<string, boolean>} */
 const readsV = new Map();
@@ -568,6 +571,8 @@ C.describe = (id, args = {}, at) => {
   /** @type {Omit<ControlDesc, 'kind' | 'enabled'> & Partial<Pick<ControlDesc, 'kind' | 'enabled'>>} */
   const d = { id, args, label: safe(() => call(c.label, ctx, args, ''), id), short: c.short != null ? safe(() => call(c.short, ctx, args), undefined) : undefined,
     icon: safe(() => call(c.icon, ctx, args), undefined), tip: safe(() => C.tipOf(id, args), ''), keys: c.keys || [], page: c.scope ?? 'global' };
+  /** the value itself, where the surface is told only its place @type {unknown} */
+  let choice;
   if (cv) {
     const r = safe(() => C.range(id, args), emptyRange), v = safe(() => C.getValue(id, args), r.def), shown = cv.show ? cv.show(v) : v;
     const opts = cv.choices ? safe(() => cv.choices?.(ctx, args), null) : r.opts;
@@ -582,11 +587,12 @@ C.describe = (id, args = {}, at) => {
     const v = safe(() => c.get?.(ctx, args), ''), opts = c.opts ? safe(() => c.opts?.(ctx, args), null) : null;
     if (opts && opts.length) {
       const at = opts.findIndex((o) => o && typeof o === 'object' && 'value' in o ? o.value === v : false), k = at >= 0 ? at : Number(v) | 0;
+      if (at >= 0) choice = v; // The surface wants the position, but the command's guard takes the item's underlying value.
       Object.assign(d, { kind: 'choice', value: k, opts: opts.map((o) => o && typeof o === 'object' ? Reflect.get(o, 'label') : String(o)), text: (opts[k] && typeof opts[k] === 'object' ? Reflect.get(opts[k], 'label') : opts[k]) || String(v) });
     } else Object.assign(d, { kind: /^str/.test(c.args.value) ? 'text' : 'number', value: v, text: String(v) }, c.range || {});
   } else if (c.on) Object.assign(d, { kind: 'toggle', on: !!safe(() => c.on?.(ctx, args), false) });
   else Object.assign(d, { kind: c.prompt ? 'ask' : 'action' });
-  const cur = d.value === undefined ? args : Object.assign({}, args, { value: d.value });
+  const cur = d.value === undefined ? args : Object.assign({}, args, { value: choice ?? d.value });
   d.enabled = C.when(id, cur, ctx);
   if (!complete(d)) throw new Error(id);
   if (!d.enabled) d.why = C.whyNot(id, cur) || C.needsOf(id).join(', ');
@@ -635,12 +641,15 @@ C.info = (id, given, o = {}) => {
   for (const k in x) if (Reflect.get(x, k) === undefined) Reflect.deleteProperty(x, k);
   return x;
 };
-/** the graph: every command, or those of a page, a family or whose id, name or words match @type {S88CApi['graph']} */
-C.graph = (o = {}) => {
+/** the map: every command, or those of a page, a family or whose id, name or words match @type {S88CApi['map']} */
+C.map = (o = {}) => {
+  if (o.goal) return o.goal.actions.map(a=>C.goals.describe(a));
   const q = String(o.match || '').toLowerCase().trim();
   return C.all().filter(c => (!o.family || c.id.split('.')[0] === o.family) && (!o.page || c.scope === o.page) && (o.screen !== false || !(c).screen))
     .map(c => C.info(c.id, undefined, { now: o.now })).filter(x => !q || (x.id + ' ' + x.label + ' ' + x.tip).toLowerCase().includes(q));
 };
+// Compatibility for existing SDK clients.
+C.graph = C.map;
 // and to act on it: run it, with a value for a value control (what a surface's control gives back)
 C.act = (id, args = {}, value, o) => {
   const c = cmd(id); if (value === undefined) return C.exec(id, args, o);

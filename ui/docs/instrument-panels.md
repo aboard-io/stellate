@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Open a model preset on a track and look for its instrument panel on the instrument tab. Press the instrument name to [choose another instrument](choosing-an-instrument.md). Use **Play** for all controls, **Edit** for one part or **SPL** for text.
+Open a model preset on a track, open the instrument tab, and press **All settings** to open Model Lab. Press the instrument name to [choose another instrument](choosing-an-instrument.md). Use **Play** for all controls, **Edit** for one part or **SPL** for text.
 
 ## Purpose
 
@@ -12,8 +12,8 @@ Use the same note to compare two changes. A harder hammer changes the start of a
 
 To bring a piano forward in a mix:
 
-1. Choose the *Concert grand* model and open **Play**.
-2. Press **Hear C4**.
+1. Choose the *Concert grand* model, open the instrument tab, and press **All settings**.
+2. In **Play**, press **Hear C4**.
    Listen to the click at the start and the tone behind it.
 3. Choose **Edit** and select **Hammers**. Move **Hardness** toward **Hard felt**.
 4. Play the note again at the same strength.

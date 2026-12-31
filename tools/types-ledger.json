@@ -490,7 +490,7 @@
       "any": 0
     },
     "tests/browser/lessons-walk.mjs": {
-      "errors": 178,
+      "errors": 140,
       "any": 0
     },
     "tests/browser/lessons.mjs": {
@@ -978,7 +978,7 @@
       "any": 0
     },
     "tests/browser/room-script.mjs": {
-      "errors": 31,
+      "errors": 30,
       "any": 0
     },
     "tests/browser/room-sound.mjs": {
@@ -2166,7 +2166,7 @@
       "any": 0
     },
     "tests/handbook-native.test.mjs": {
-      "errors": 30,
+      "errors": 29,
       "any": 0
     },
     "tests/handbook/browser.test.mjs": {
@@ -2174,11 +2174,11 @@
       "any": 0
     },
     "tests/handbook/reader.test.mjs": {
-      "errors": 10,
+      "errors": 8,
       "any": 0
     },
     "tests/handbook/steps.test.mjs": {
-      "errors": 11,
+      "errors": 3,
       "any": 0
     },
     "tests/handwriting.test.mjs": {
@@ -2982,7 +2982,7 @@
       "any": 0
     },
     "tests/scores-sets.test.mjs": {
-      "errors": 80,
+      "errors": 66,
       "any": 0
     },
     "tests/scores-solid.test.mjs": {
@@ -3190,7 +3190,7 @@
       "any": 0
     },
     "tests/synthbook-facts.test.mjs": {
-      "errors": 12,
+      "errors": 4,
       "any": 0
     },
     "tests/synthbook-kit.mjs": {
@@ -3202,7 +3202,7 @@
       "any": 0
     },
     "tests/synthbook-pages.test.mjs": {
-      "errors": 12,
+      "errors": 9,
       "any": 0
     },
     "tests/synthbook-real.test.mjs": {
@@ -4010,7 +4010,7 @@
       "any": 0
     },
     "tools/content.mjs": {
-      "errors": 153,
+      "errors": 150,
       "any": 0
     },
     "tools/credits.mjs": {
@@ -4214,11 +4214,11 @@
       "any": 0
     },
     "tools/handbook/contents.mjs": {
-      "errors": 9,
+      "errors": 7,
       "any": 0
     },
     "tools/handbook/excerpts.mjs": {
-      "errors": 9,
+      "errors": 8,
       "any": 0
     },
     "tools/handbook/generate.mjs": {
@@ -4226,7 +4226,7 @@
       "any": 0
     },
     "tools/handbook/locale.mjs": {
-      "errors": 18,
+      "errors": 16,
       "any": 0
     },
     "tools/handbook/manual.mjs": {
@@ -4234,7 +4234,7 @@
       "any": 0
     },
     "tools/handbook/markdown.mjs": {
-      "errors": 24,
+      "errors": 21,
       "any": 0
     },
     "tools/handbook/native.mjs": {
@@ -4549,10 +4549,6 @@
       "errors": 18,
       "any": 0
     },
-    "tools/manual/labels.mjs": {
-      "errors": 26,
-      "any": 0
-    },
     "tools/manual/machine.mjs": {
       "errors": 27,
       "any": 0
@@ -4830,7 +4826,7 @@
       "any": 0
     },
     "tools/shelf_thumbs.mjs": {
-      "errors": 17,
+      "errors": 14,
       "any": 0
     },
     "tools/sing_cpu.mjs": {
@@ -5058,7 +5054,7 @@
       "any": 0
     },
     "tools/synthbook/pages.mjs": {
-      "errors": 27,
+      "errors": 25,
       "any": 0
     },
     "tools/synthbook/shapes.mjs": {
@@ -5234,7 +5230,7 @@
       "any": 2
     },
     "ui/browse.js": {
-      "errors": 347,
+      "errors": 341,
       "any": 2
     },
     "ui/chapter.js": {
@@ -5391,7 +5387,7 @@
       "any": 0
     },
     "ui/daw-plugins.js": {
-      "errors": 4,
+      "errors": 1,
       "any": 0
     },
     "ui/daw-racks.js": {
@@ -5419,7 +5415,7 @@
       "any": 1
     },
     "ui/daw-tracks.js": {
-      "errors": 324,
+      "errors": 323,
       "any": 1
     },
     "ui/daw-video.js": {
@@ -5568,7 +5564,7 @@
       "any": 126
     },
     "ui/genre-spl.js": {
-      "errors": 831,
+      "errors": 824,
       "any": 0
     },
     "ui/glitches.js": {
@@ -6361,8 +6357,8 @@
       "any": 0
     },
     "ui/os/app/design-genre.js": {
-      "errors": 604,
-      "any": 83
+      "errors": 590,
+      "any": 82
     },
     "ui/os/app/design.js": {
       "errors": 118,
@@ -6433,7 +6429,7 @@
       "any": 1
     },
     "ui/os/app/genres.js": {
-      "errors": 30,
+      "errors": 29,
       "any": 1
     },
     "ui/os/app/gm.js": {
@@ -7101,7 +7097,7 @@
       "any": 22
     },
     "ui/repl-engine.js": {
-      "errors": 606,
+      "errors": 582,
       "any": 0
     },
     "ui/repl-line.js": {
@@ -7141,7 +7137,7 @@
       "any": 1
     },
     "ui/room-host.js": {
-      "errors": 103,
+      "errors": 102,
       "any": 0
     },
     "ui/room-house.js": {
@@ -7201,7 +7197,7 @@
       "any": 0
     },
     "ui/room-script.js": {
-      "errors": 292,
+      "errors": 260,
       "any": 0
     },
     "ui/room-sight.js": {
@@ -7377,7 +7373,7 @@
       "any": 0
     },
     "ui/stellate.js": {
-      "errors": 1377,
+      "errors": 1373,
       "any": 82
     },
     "ui/sticky-data.js": {
@@ -7445,7 +7441,7 @@
       "any": 0
     },
     "ui/surface-map.js": {
-      "errors": 324,
+      "errors": 323,
       "any": 4
     },
     "ui/surface-near.js": {
@@ -7497,7 +7493,7 @@
       "any": 0
     },
     "ui/synthbook/desk.js": {
-      "errors": 114,
+      "errors": 104,
       "any": 1
     },
     "ui/synthbook/ear.js": {
@@ -7505,15 +7501,15 @@
       "any": 0
     },
     "ui/synthbook/leaf.js": {
-      "errors": 126,
+      "errors": 104,
       "any": 0
     },
     "ui/synthbook/page.js": {
-      "errors": 129,
+      "errors": 108,
       "any": 0
     },
     "ui/synthbook/play.js": {
-      "errors": 101,
+      "errors": 90,
       "any": 0
     },
     "ui/synthbook/record.js": {
@@ -7909,7 +7905,7 @@
       "any": 0
     },
     "ui/tutorials/card.js": {
-      "errors": 413,
+      "errors": 347,
       "any": 2
     },
     "ui/types/app-a.d.ts": {

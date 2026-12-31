@@ -277,6 +277,94 @@ instrument.step by=WHOLE [track=WHOLE]
 
 Step through the presets of this instrument, yours after the ones that came with it.
 
+## intel.canvas
+
+```text
+intel.canvas [paper=TEXT] [density=TEXT]
+```
+
+Keep a paper and a density for the Handwriting Canvas with the song. Nothing uses it yet.
+
+## intel.era
+
+```text
+intel.era value=TEXT
+```
+
+Finish the song the way records of a time were finished (as MASTER does).
+
+## intel.ir
+
+```text
+intel.ir value=TEXT [mix=NUMBER] [track=WHOLE]
+```
+
+Put a recorded room in VERBLAB by its name (concert-hall, jazz-club, spring-tank): in the song’s own room, or on a track.
+
+## intel.notation
+
+```text
+intel.notation [font=TEXT] [accidentals=TEXT] [repeats=TEXT]
+```
+
+Keep a music font, a way to write quarter tones and a way to write repeats with the song. Nothing uses it yet.
+
+## intel.performance
+
+```text
+intel.performance [mode=TEXT] [fours=TRUE] [tap_bars=WHOLE]
+```
+
+Keep how closely playing is judged, and whether to trade fours with the song. Nothing uses it yet.
+
+## intel.performer
+
+```text
+intel.performer [profile=TEXT] [amount=NUMBER] [ornament=TEXT] [timing=TEXT] [articulation=TEXT]
+```
+
+Tune Rast or Bayati a region’s way: a profile, and how much of it. Ornament, timing and articulation are kept, and nothing uses them yet.
+
+## intel.room
+
+```text
+intel.room value=TEXT
+```
+
+Keep the name of a Studio Template with the song. Nothing uses it yet.
+
+## intel.show
+
+```text
+intel.show
+```
+
+Read the song’s mix, stage, microphones, tuning and labs, and what its genre keeps with it.
+
+## intel.vocal
+
+```text
+intel.vocal [style=TEXT] [breath=NUMBER] [vibrato=NUMBER] [register=TEXT]
+```
+
+Keep a way of singing with the song. Nothing uses it yet.
+
+## lab.list
+
+```text
+lab.list
+```
+
+List all 10 Effect Labs, Voice Lab, and Handwriting Canvas with controls and help links.
+
+## lab.put
+
+```text
+lab.put type=TEXT [track=WHOLE] [ir=TEXT] [mix=NUMBER] [main=TRUE]
+```
+
+Put an Effect Lab on the track in front, on track t, or on the main mix (main=true). An IR goes in the VERBLAB that is there, or in a new one.
+
 ## live.clip
 
 ```text
@@ -1404,6 +1492,78 @@ session.switch track=WHOLE progression=WHOLE [k=WHOLE]
 ```
 
 Switch this player's loop on the bar.
+
+## shapes.choose
+
+```text
+shapes.choose control=TEXT [value=TEXT]
+```
+
+Choose one of a control's kinds by name.
+
+## shapes.clear
+
+```text
+shapes.clear
+```
+
+Take Shapes out of the song. It starts afresh next time.
+
+## shapes.keep
+
+```text
+shapes.keep [track=WHOLE]
+```
+
+Save four turns as an editable pattern. Place it in the current section if the cell is empty.
+
+## shapes.play
+
+```text
+shapes.play [track=WHOLE]
+```
+
+Hear the two shapes on the selected instrument. Their starting corners meet every twelve pulses.
+
+## shapes.put
+
+```text
+shapes.put value=MAP
+```
+
+Everything Shapes is set to, at once.
+
+## shapes.set
+
+```text
+shapes.set control=TEXT value=NUMBER
+```
+
+Set one of its controls by name, to a number or to what its readout says.
+
+## shapes.stop
+
+```text
+shapes.stop
+```
+
+Release the notes and reset both shapes to the start.
+
+## shapes.vary
+
+```text
+shapes.vary
+```
+
+Choose different passing notes on later turns. Keep the opening twelve pulses.
+
+## shapes.vertex
+
+```text
+shapes.vertex shape=WHOLE index=WHOLE [on=TRUE]
+```
+
+Turn one note into a rest, or bring it back. Triangle is shape 0 and square is 1. Corners count from 0.
 
 ## stage.aspect
 

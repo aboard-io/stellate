@@ -229,7 +229,7 @@ say third(60, true)
 
 A function sees the values that it is given and the names made inside it. It does not see other names of the script. It can read the song.
 
-The name of a function without brackets is the function as a value. `map`, `filter`, `find`, `any` and `all` take one, and `call` runs one.
+The name of a function without brackets is the function as a value. `map`, `filter`, `find`, `any` and `all` take one, and `f(x)` runs one.
 
 ```spl
 def twice(x)

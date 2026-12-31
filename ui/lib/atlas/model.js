@@ -94,7 +94,10 @@ function create(o) {
     if (!same(set, n)) apply(n);
     if (was.tries !== now1.tries) space.retry();
     const sent = was.eye.n !== now1.eye.n && now1.eye, at = v, went = !!(way || slide || goal || after);
-    if (sent && !L) order(sent);
+    if (sent && !L) {
+      if (o.hosted) sample = sent.zoom || sent.look && sent.look.z !== at.z ? at : null;
+      order(sent);
+    }
     // (it was only sent to where it is)
     if (sent && !went && at === v && !way && !slide && !goal && onlyEye(was, now1)) return;
     if (was.lock !== now1.lock) turned(was.lock, now1.lock, sent && sent.fly);
@@ -103,7 +106,18 @@ function create(o) {
   }
   /** nothing but where the eye was sent is another @param {Slice} a @param {Slice} b */
   const onlyEye = (a, b) => same(set, shown()) && /** @type {(keyof Slice)[]} */ (Object.keys(b)).every(k => k === 'eye' || a[k] === b[k]);
-  const deaf = engine().on(() => follow());
+  // A hosted editor returns to the camera before this whole gesture, even
+  // when the last few samples were deep inside its tile. Each sample is an
+  // eye order followed by lock.gesture. Ignore unrelated camera movements.
+  /** @type {View | null} */ let sample = null;
+  /** @type {View | null} */ let gesture = null;
+  const deaf = engine().on(({ command, args }) => {
+    follow();
+    if (o.hosted && command === 'map:lock.gesture') {
+      if (args && typeof args === 'object' && 'ended' in args && args['ended']) sample = gesture = null;
+      else gesture ||= sample;
+    }
+  });
   /** the eye is sent somewhere (commands.js) @param {Slice['eye']} e */
   function order(e) {
     if (e.go !== undefined) { go(e.go, e); return; }
@@ -205,10 +219,30 @@ function create(o) {
     else if (l.state === 'locked') { const l1 = /** @type {Opened} */ (L); l1.going = ''; hook.arrive?.(l1); say(t`${l1.n.name}, open`); }
     else if (l.state === 'free' && !Lock.open(was)) land();
   }
-  function enter(/** @type {string} */ id) { const n = known(id); if (!n) { tell('map:lost'); return; } const w = worldOf(n), panel = !!see.traits(id)?.panel, from = before || (panel || lock.by === 'press' ? { ...v } : null); stop(); L = { id, panel, n: { ...n }, w, from, t0: now, a: { x: n.x, y: n.y, w: n.w, h: n.h }, view: { ...v }, going: 'in', p: 0 }; hook.begin?.(L); }
+  function enter(/** @type {string} */ id) {
+    const n = known(id);
+    if (!n) { tell('map:lost'); return; }
+    const w = worldOf(n), panel = !!see.traits(id)?.panel;
+    const from = before || (panel || lock.by === 'press' ? { ...v } : gesture || sample);
+    stop();
+    L = { id, panel, n: { ...n }, w, from, t0: now, a: { x: n.x, y: n.y, w: n.w, h: n.h }, view: { ...v }, going: 'in', p: 0 };
+    hook.begin?.(L);
+  }
+  // The main stage covers a hosted map. Keep the map behind it at the
+  // return eye. If the editor moved in a reflow, keep its screen position.
+  /** @param {Opened} opened @returns {View} */
+  function behind({ from, id, w }) {
+    if (!from) return frameOf(w, BACK);
+    const target = placeOf(id);
+    if (!target) return from;
+    const a = w.at?.(from.z) || w, b = target.at?.(from.z) || target;
+    if (a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h || a.w <= 0 || a.h <= 0 || b.w <= 0 || b.h <= 0) return from;
+    const x = (from.x + size.w / (2 * from.z) - a.x) / a.w, y = (from.y + size.h / (2 * from.z) - a.y) / a.h;
+    return within(eyeOn(target, [x, y, a.w * from.z]));
+  }
   /** another is open in place of what was */
-  function trade() { const n = known(lock.id || ''), w = n && placeOf(n.id); if (!w) { tell('map:lost'); return; } L = { .../** @type {Opened} */ (L), id: n.id, w, from: null, n: { ...n } }; v = frameOf(w, 1); hook.swap?.(L); }
-  function leave(/** @type {View | false | undefined} */ sent) { if (!L) return; const p = L.going === 'in' ? L.p : 1, to = sent || (L.panel ? v : L.from) || frameOf(L.w, BACK), l = /** @type {Leaving} */ ({ ...L, going: 'out', t0: now, p, p0: p, to, start: { ...v } }); L = l; hook.leave?.(l); }
+  function trade() { const n = known(lock.id || ''), w = n && placeOf(n.id); if (!w) { tell('map:lost'); return; } L = { .../** @type {Opened} */ (L), id: n.id, w, from: o.hosted && L ? L.from : null, n: { ...n } }; v = frameOf(w, 1); hook.swap?.(L); }
+  function leave(/** @type {View | false | undefined} */ sent) { if (!L) return; const p = L.going === 'in' ? L.p : 1, to = sent || (L.panel ? v : o.hosted ? behind(L) : L.from) || frameOf(L.w, BACK), l = /** @type {Leaving} */ ({ ...L, going: 'out', t0: now, p, p0: p, to, start: { ...v } }); L = l; hook.leave?.(l); }
   function land() { const was = L; L = null; hook.land?.(); if (upend() && next && was) next.aim = was.id; }
   function lockTick() {
     if (!L || !L.going) return; const b = box();
@@ -248,7 +282,10 @@ function create(o) {
     }
     /** @type {import('./index.js').Op[] | null} */
     let list = null; const covered = L && !L.going && !L.panel, { chosen } = is();
-    if (!covered) {
+    // While covered, the host suspends frames. Waking the map for the
+    // pull-out needs a real draw even after the renderer released its cache.
+    if (o.hosted && covered && L) v = behind(L);
+    if (!covered || o.hosted) {
       if (goal && goal.path) for (const k of goal.path) wants.add(k); const s0 = space, s = scene.build(v, size, dt, { layer: set.layer, chosen, found: found || lit && lit.ids, under: found ? foundUnder : lit ? lit.under : null, calm: set.calm, still: still(), end: way ? way.to : null, unit: (o.unit || 1) * set.type, ground: set.ground, look: set.ground === 'paper' ? wears : undefined, soon: wants, like: set.like, from: turning && turning.from, turn: turning ? (turning.t0 < 0 ? 0 : (now - turning.t0) / TURN_MS) : 1 }); if (turning && s0.peek(rootId())) { if (turning.t0 < 0) turning.t0 = now; else if (now - turning.t0 >= TURN_MS) turning = null; more = true; } wants.clear(); list = s.list; if (chosen && chosen.includes(' more ') && !scene.of(chosen)) came(null); more = more || s.busy || going() || !!goal; if (ready && s.holes) ++holes;
       if (after && !way && !goal) { if (known(after.id)) { const id = after.id; before = after.from; after = null; tell('map:opens', { id }); before = null; more = true; } else if (++after.n > 120) { after = null; say(t`It cannot be seen here to be opened`); } else more = true; }
     }

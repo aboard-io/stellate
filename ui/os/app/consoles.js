@@ -42,8 +42,8 @@ A.consoleAim = async (/** @type {any} */ s = M.song) => {
   const target = (A.eraNow(s)?.master || {}).loudness ?? K.master?.loudness;
   return { ...(target == null ? {} : { target }), places, near: 2, eq: 0, inserts: 0 };
 };
-/** a song through a console, for a song not on the screen yet (BUILD) */
-A.throughConsole = async (/** @type {any} */ song, /** @type {string} */ name, amount = 100) => { await ready(); const K = A.consoleNamed(name); if (!K) return song; const rep = await reportOn(song); return window.S88Ops.applyAll(song, P.plan(song, song, K, amount, rep, heard, more(song, { habit: A.habit() })).ops); };
+/** a song through a console, for a song not on the screen yet (BUILD); with no console, its era and its microphones alone */
+A.throughConsole = async (/** @type {any} */ song, /** @type {string} */ name, amount = 100) => { await ready(); const K = A.consoleNamed(name) || (A.eraNow(song) || song.tracks.some((/** @type {Track} */ t) => t.mic) ? P.BARE : null); if (!K) return song; const rep = await reportOn(song); return window.S88Ops.applyAll(song, P.plan(song, song, K, amount, rep, heard, more(song, { habit: A.habit() })).ops); };
 /** the song's console at another amount, at once, by the last report @returns {Op[]} */
 A.consoleAt = (/** @type {number} */ amount) => { const K = A.consoleNow(); return K ? P.plan(M.song, P.before(M.song), K, amount, last.rep, heard, more(M.song)).ops : []; };
 /** ready to turn: the report on the song as it was */
@@ -55,6 +55,8 @@ const put = async (/** @type {any} */ K, /** @type {number} */ amount, /** @type
 /** the song's console, put on what has come since (a part added) @returns {Promise<Op[]>} */
 A.consoleAgain = async () => (A.consoleNow() ? put(A.consoleNow(), amountNow()) : []);
 const amountNow = () => (/** @type {any} */ (M.song).console || {}).amount ?? 100, any = (/** @type {any[]} */ l, /** @type {() => number} */ r) => l.length ? { value: l[Math.floor(r() * l.length)].name } : null;
+/** the song finished as records of a time were, or not (OFF) */
+A.eraOps = (/** @type {string} */ name) => put(A.consoleNow(), amountNow(), { era: named('masters', name) });
 /** what the song is being heard on (never part of the song, or of what is exported) */
 A.listening = '';
 C.defs('mix', [
@@ -64,7 +66,7 @@ C.defs('mix', [
     gen: (c, r) => ({ value: 1 + Math.floor(r() * 100) }), run: (c, a) => { const v = Host.clamp(+a.value || 0, 1, 100); return put(A.consoleNow(), v); } },
   { id: 'mix.consoleOff', args: {}, label: 'NO CONSOLE', short: 'NONE', noIcon: 'a choice', tip: 'Take the console off. What you changed since stays, and so do the microphones and the master you chose', when: c => !!A.consoleNow(c.s), whyNot: 'The song has no console', needs: c => (A.consoleNow(c.s) || !A.consoles().length ? null : ['mix.console', { value: A.consoles()[0].name }]), gen: () => ({}), run: () => put(null, 100) },
   { id: 'mix.era', args: { value: 'str' }, label: (c, a) => 'MASTER: ' + a.value, short: 'MASTER', noIcon: 'a choice', tip: (c, a) => (named('masters', a.value) || {}).about || 'Finish the song the way records of a time were finished. OFF leaves it to the console', on: (c, a) => { const e = A.eraNow(c.s); return !!e && e.name === a.value; },
-    when: (c, a) => /^off$/i.test(String(a.value)) || !!named('masters', a.value), whyNot: 'No master has that name', gen: (c, r) => any(A.eras(), r), run: (c, a) => put(A.consoleNow(), amountNow(), { era: named('masters', a.value) }) },
+    when: (c, a) => /^off$/i.test(String(a.value)) || !!named('masters', a.value), whyNot: 'No master has that name', gen: (c, r) => any(A.eras(), r), run: (c, a) => A.eraOps(a.value) },
   { id: 'mix.learn', args: {}, gen: () => ({}), label: 'LEARN MY CHANGES', short: 'LEARN', noIcon: 'words', tip: 'Remember what you changed after the console, for the next song. It stays on this machine', when: () => !!A.mixChanges(), whyNot: 'Choose a console, then change some levels', run: async () => { const c = P.changes(M.song, roles()); if (c) { await L.saveUser('habits', String(M.song.name || 'SONG').slice(0, 40), c); Host.say('Learnt from ' + A.habitSongs() + (A.habitSongs() === 1 ? ' song' : ' songs')); } return null; } },
   { id: 'mix.forget', args: {}, gen: () => ({}), label: 'FORGET MY CHANGES', short: 'FORGET', noIcon: 'words', tip: 'Forget everything learnt from your mixes', when: () => A.habitSongs() > 0, whyNot: 'Nothing has been learnt', run: async () => { for (const u of (L.user.habits || []).slice()) await L.api('deletePreset', 'habits', u.name); await L.refreshUser('habits'); Host.say('Forgotten'); return null; } },
   { id: 'mix.listen', args: { value: 'str' }, label: (c, a) => 'LISTEN ON: ' + a.value, short: 'LISTEN', noIcon: 'a choice', tip: (c, a) => (named('speakers', a.value) || {}).about || 'Hear the song as it would sound somewhere else. OFF is your own speakers. What you export is not changed', on: (c, a) => A.listening === a.value,

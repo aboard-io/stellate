@@ -39,7 +39,6 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Twelve Duets, K. 487: No. 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=390) | Wolfgang Amadeus Mozart | Han-Wen Nienhuys |
 | [Eine kleine Nachtmusik, K. 525: Allegro](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900) | Wolfgang Amadeus Mozart | Anonymous |
 | [Für Elise, WoO 59](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931) | Ludwig van Beethoven | Stelios Samelis |
-| [Sonata in C minor, Op. 13: Adagio cantabile](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=295) | Ludwig van Beethoven | Chris Sawer |
 | [Moment musical No. 3 in F minor, D. 780](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1023) | Franz Schubert | Claude Chaudron |
 | [Impromptu in G flat major, D. 899 No. 3](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1193) | Franz Schubert | Ph. Raynaud |
 | [Venetian Gondola Song, Op. 30 No. 6](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1741) | Felix Mendelssohn | Ryan Prince |
@@ -81,7 +80,6 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Hard Times Come Again No More](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=371) | Stephen Foster | Stan Sanderson |
 | [The Trout (Die Forelle), D. 550](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=502) | Franz Schubert | Maurizio Tomasi |
 | [Gretchen at the Spinning Wheel (Gretchen am Spinnrade), D. 118](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=503) | Franz Schubert | Maurizio Tomasi |
-| [Ave Maria (Ellens dritter Gesang), D. 839](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1054) | Franz Schubert | Ph. Raynaud |
 | [Lullaby (Wiegenlied), Op. 49 No. 4](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1037) | Johannes Brahms | Shogo Mori |
 | [Fugue 16 in G minor, BWV 861](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=805) | Johann Sebastian Bach | Stelios Samelis |
 | [Prelude 20 in A minor, BWV 865](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=670) | Johann Sebastian Bach | Stelios Samelis |
@@ -188,7 +186,6 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Fugue 11 in F major, BWV 856](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=964) | Johann Sebastian Bach | Stelios Samelis |
 | [Prelude 15 in G major, BWV 860](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=604) | Johann Sebastian Bach | Stelios Samelis |
 | [Fugue 15 in G major, BWV 860](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=605) | Johann Sebastian Bach | Stelios Samelis |
-| [Prelude 16 in G minor, BWV 861](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=806) | Johann Sebastian Bach | Stelios Samelis |
 | [Prelude 17 in A flat major, BWV 862](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1045) | Johann Sebastian Bach | Andrew Hawryluk |
 | [Fugue 17 in A flat major, BWV 862](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1375) | Johann Sebastian Bach | Andrew Hawryluk |
 | [Fugue 20 in A minor, BWV 865](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=807) | Johann Sebastian Bach | Stelios Samelis |
@@ -207,7 +204,6 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Sonata in F minor, Op. 2 No. 1: Allegro](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1211) | Ludwig van Beethoven | Stelios Samelis |
 | [Sonata in F minor, Op. 2 No. 1: Menuetto](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1276) | Ludwig van Beethoven | Stelios Samelis |
 | [Sonata in F minor, Op. 2 No. 1: Prestissimo](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1277) | Ludwig van Beethoven | Stelios Samelis |
-| [Sonata in C minor, Op. 13: Grave, Allegro di molto e con brio](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=299) | Ludwig van Beethoven | Chris Sawer |
 | [Sonata in D minor, Op. 31 No. 2: Largo, Allegro](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1509) | Ludwig van Beethoven | Stelios Samelis |
 | [Sonata in D minor, Op. 31 No. 2: Adagio](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1510) | Ludwig van Beethoven | Stelios Samelis |
 | [Sonata in G minor, Op. 49 No. 1: Andante](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=912) | Ludwig van Beethoven | Stelios Samelis |
@@ -261,134 +257,7 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [String Quartet in C minor, Op. 18 No. 4: Menuetto](https://github.com/OpenScore/StringQuartets/tree/main/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.4%2C_Op.18_No.4) | Ludwig van Beethoven | OpenScore contributors |
 | [String Quartet in C major, Op. 1 No. 1: Rondeau](https://github.com/OpenScore/StringQuartets/tree/main/scores/Saint-Georges%2C_Joseph_Bologne/String_Quartet_in_C_major%2C_Op.1_No.1) | Joseph Bologne, Chevalier de Saint-Georges | OpenScore contributors |
 | [String Quartet in G minor, Op. 14: Scherzo](https://github.com/OpenScore/StringQuartets/tree/main/scores/Mayer%2C_Emilie/String_Quartet_in_G_minor%2C_Op.14) | Emilie Mayer | OpenScore contributors |
-| [String Quartet No. 2 in D major: Notturno](https://github.com/OpenScore/StringQuartets/tree/main/scores/Borodin%2C_Alexander/String_Quartet_No.2) | Alexander Borodin | OpenScore contributors |
 | [String Quartet No. 1, Op. 11: Andante cantabile](https://github.com/OpenScore/StringQuartets/tree/main/scores/Tchaikovsky%2C_Pyotr_Ilyich/String_Quartet_No.1%2C_Op.11) | Pyotr Ilyich Tchaikovsky | OpenScore contributors |
-| [String Quartet No. 12, Op. 96 "American": Lento](https://github.com/OpenScore/StringQuartets/tree/main/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/String_Quartet_No.12%2C_Op.96_%28%E2%80%9CAmerican%E2%80%9D%29) | Antonín Dvořák | OpenScore contributors |
-
-## CC BY-SA 4.0 (Mutopia Project)
-
-| Score | Composer | Credit or edition |
-|---|---|---|
-| [Prelude 24 in B minor, BWV 869](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2049) | Johann Sebastian Bach | Heikki Junes |
-| [Nocturne in B major, Op. 9 No. 3](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1955) | Frédéric Chopin | Glen Larsen |
-| [Lesson 1: Away with Melancholy](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Wolfgang Amadeus Mozart | Javier Ruiz-Alma |
-| [Lesson 2: Aria](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Anonymous | Javier Ruiz-Alma |
-| [Lesson 3: Air from Atalanta](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | George Frideric Handel | Javier Ruiz-Alma |
-| [Lesson 7: Gavotte in C major (Gavotta in C major)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Arcangelo Corelli | Javier Ruiz-Alma |
-| [Lesson 8: Air from Judas Maccabaeus](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | George Frideric Handel | Javier Ruiz-Alma |
-| [Lesson 9: March from Judas Maccabaeus](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | George Frideric Handel | Javier Ruiz-Alma |
-| [Lesson 10: Sarabande in F major (Sarabanda in F major)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Arcangelo Corelli | Javier Ruiz-Alma |
-| [Lesson 12: Arietta](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Wolfgang Amadeus Mozart | Javier Ruiz-Alma |
-| [Lesson 13: Minuet in F major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Wolfgang Amadeus Mozart | Javier Ruiz-Alma |
-| [Lesson 18: Ah, Mother, Shall I Tell You? (Ah! vous dirai-je, maman)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Traditional | Javier Ruiz-Alma |
-| [Lesson 19: Sad Reason (Triste raison)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Traditional | Javier Ruiz-Alma |
-| [Lesson 20: Fal, lal, la](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Stephen Storace | Javier Ruiz-Alma |
-| [Lesson 27: God Save the Emperor](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Joseph Haydn | Javier Ruiz-Alma |
-| [Lesson 31: Lindor](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Anonymous | Javier Ruiz-Alma |
-| [Lesson 32: Minuet in B flat major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Wolfgang Amadeus Mozart | Javier Ruiz-Alma |
-| [Lesson 36: Gavotte in D major (Gavotta in D major)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Arcangelo Corelli | Javier Ruiz-Alma |
-| [Lesson 48: Minuet in E major](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938) | Johann Sebastian Bach | Javier Ruiz-Alma |
-| [Fugue 2 in C minor, BWV 847](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1941) | Johann Sebastian Bach | Urs Metzger |
-| [Fugue 5 in D major, BWV 850](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2233) | Johann Sebastian Bach | Sven Reichard |
-| [Prelude 12 in F minor, BWV 857](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2226) | Johann Sebastian Bach | Sven Reichard |
-| [Fugue 12 in F minor, BWV 857](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2225) | Johann Sebastian Bach | Sven Reichard |
-| [Prelude in C major, Op. 28 No. 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=411) | Frédéric Chopin | Donald Axel |
-| [Prelude in G major, Op. 28 No. 3](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2159) | Frédéric Chopin | Knute Snortum |
-| [Prelude in D major, Op. 28 No. 5](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2160) | Frédéric Chopin | Knute Snortum |
-| [Prelude in F sharp minor, Op. 28 No. 8](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2166) | Frédéric Chopin | Knute Snortum |
-| [Prelude in E major, Op. 28 No. 9](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2168) | Frédéric Chopin | Knute Snortum |
-| [Prelude in C sharp minor, Op. 28 No. 10](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2171) | Frédéric Chopin | Knute Snortum |
-| [Prelude in B major, Op. 28 No. 11](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2172) | Frédéric Chopin | Knute Snortum |
-| [Prelude in G sharp minor, Op. 28 No. 12](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2173) | Frédéric Chopin | Knute Snortum |
-| [Prelude in F sharp major, Op. 28 No. 13](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2174) | Frédéric Chopin | Knute Snortum |
-| [Prelude in E flat minor, Op. 28 No. 14](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2175) | Frédéric Chopin | Knute Snortum |
-| [Prelude in B flat minor, Op. 28 No. 16](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2176) | Frédéric Chopin | Knute Snortum |
-| [Prelude in A flat major, Op. 28 No. 17](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2190) | Frédéric Chopin | Knute Snortum |
-| [Prelude in F minor, Op. 28 No. 18](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2191) | Frédéric Chopin | Knute Snortum |
-| [Prelude in E flat major, Op. 28 No. 19](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2192) | Frédéric Chopin | Knute Snortum |
-| [Prelude in B flat major, Op. 28 No. 21](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2195) | Frédéric Chopin | Knute Snortum |
-| [Prelude in G minor, Op. 28 No. 22](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2214) | Frédéric Chopin | Knute Snortum |
-| [Prelude in F major, Op. 28 No. 23](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2220) | Frédéric Chopin | Knute Snortum |
-| [Prelude in D minor, Op. 28 No. 24](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2221) | Frédéric Chopin | Knute Snortum |
-| [Nocturne in E minor, Op. 72 No. 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=509) | Frédéric Chopin | Benjamin D. Esham |
-| [Sonata in F minor, Op. 2 No. 1: Adagio](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2070) | Ludwig van Beethoven | Javier Ruiz-Alma |
-| [Air from the Orchestral Suite No. 3, BWV 1068 ("Air, with bricks")](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=242) | Johann Sebastian Bach | Jeff Covey, Mutopia-2008/10/28-242 |
-
-## CC BY-SA 3.0 (Mutopia Project)
-
-| Score | Composer | Credit or edition |
-|---|---|---|
-| [Goldberg Variations: Aria, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=979) | Johann Sebastian Bach | JD Erickson |
-| [Goldberg Variation 5, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1406) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 8, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1408) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 10, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1387) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 11, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1409) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 13, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1411) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 17, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1414) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 18, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1076) | Johann Sebastian Bach | Benjamin D. Esham |
-| [Goldberg Variation 20, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1416) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 22, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1417) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 23, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1418) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 29, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1421) | Johann Sebastian Bach | Hajo Dezelski |
-| [Nocturne in D flat major, Op. 27 No. 2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=486) | Frédéric Chopin | Scott Horne and Keith OHara |
-| [Prelude in A minor, Op. 28 No. 2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=494) | Frédéric Chopin | Donald Axel |
-| [Norwegian Halling](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1889) | Traditional | Helge Hafting |
-| [Norwegian Bridal Tune (Norwegian Bruralaat)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1890) | Traditional | Helge Hafting |
-| [Goldberg Variation 1, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=980) | Johann Sebastian Bach | JD Erickson |
-| [Goldberg Variation 2, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=981) | Johann Sebastian Bach | JD Erickson |
-| [Goldberg Variation 3, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1384) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 4, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1405) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 6, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1385) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 7, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1407) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 9, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1386) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 12, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1388) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 14, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1412) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 15, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1389) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 16, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1413) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 19, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1415) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 21, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1403) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 24, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1404) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 25, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1419) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 26, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1446) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 27, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1390) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 28, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1420) | Johann Sebastian Bach | Hajo Dezelski |
-| [Goldberg Variation 30, BWV 988](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1422) | Johann Sebastian Bach | Hajo Dezelski |
-| [Nocturne in E flat major, Op. 9 No. 2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1590) | Frédéric Chopin | Renato Biolcati Rinaldi |
-| [Album for the Young: Humming Song](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=651) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Hunting Song](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=691) | Robert Schumann | Philippe Hézaine |
-
-## CC BY-SA 4.0 (Learn To Play)
-
-| Score | Composer | Credit or edition |
-|---|---|---|
-| [Au clair de la lune](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/au-clair-de-la-lune-whole.musicxml) | Traditional | Learn To Play contributors |
-| [Frère Jacques](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/frere-jacques-repeats.musicxml) | Traditional | Learn To Play contributors |
-| [Happy Birthday](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/happy-birthday.musicxml) | Mildred J. Hill | Learn To Play contributors |
-| [Here We Go Round the Mulberry Bush](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/here-we-go-round-the-mulberry-bush-beginner.musicxml) | Traditional | Learn To Play contributors |
-| [Hickory Dickory Dock](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/hickory-dickory-dock-beginner.musicxml) | James William Elliott | Learn To Play contributors |
-| [Humpty Dumpty](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/humpty-dumpty-beginner.musicxml) | James William Elliott | Learn To Play contributors |
-| [Lightly Row](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/lightly-row.musicxml) | Traditional | Learn To Play contributors |
-| [London Bridge Is Falling Down](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/london-bridge-beginner.musicxml) | Traditional | Learn To Play contributors |
-| [Mary Had a Little Lamb](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/mary-had-a-little-lamb-easy.musicxml) | Traditional | Learn To Play contributors |
-| [Polly Put the Kettle On](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/polly-put-the-kettle-on-beginner.musicxml) | Traditional | Learn To Play contributors |
-| [Row, Row, Row Your Boat](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/row-row-row-your-boat-beginner.musicxml) | Traditional | Learn To Play contributors |
-| [The Cuckoo](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/the-cuckoo.musicxml) | Traditional | Learn To Play contributors |
-| [Twinkle, Twinkle, Little Star](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/twinkle-twinkle.musicxml) | Traditional | Learn To Play contributors |
-| [Alouette](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/alouette-beginner.musicxml) | Traditional | Learn To Play contributors |
-| [Amazing Grace](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/amazing-grace.musicxml) | Traditional | Learn To Play contributors |
-| [Oh! Susanna](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/oh-susanna.musicxml) | Stephen Foster | Learn To Play contributors |
-| [When the Saints Go Marching In](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/when-the-saints.musicxml) | Traditional | Learn To Play contributors |
-| [Yankee Doodle](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/yankee-doodle-beginner.musicxml) | Traditional | Learn To Play contributors |
-| [Deck the Halls](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/deck-the-halls-whole.musicxml) | Traditional | Learn To Play contributors |
-| [Jingle Bells](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/jingle-bells.musicxml) | James Lord Pierpont | Learn To Play contributors |
-| [Ode to Joy, easy](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/ode-to-joy-theme.musicxml) | Ludwig van Beethoven | Learn To Play contributors |
-| [Surprise Symphony theme, easy](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/surprise-symphony-beginner.musicxml) | Joseph Haydn | Learn To Play contributors |
-| [Largo from the New World, easy](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/largo-new-world-dotted-rhythm.musicxml) | Antonín Dvořák | Learn To Play contributors |
-| [Lullaby, easy](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/brahms-lullaby-beginner.musicxml) | Johannes Brahms | Learn To Play contributors |
-| [Spring from The Four Seasons, easy](https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/spring.musicxml) | Antonio Vivaldi | Learn To Play contributors |
-| [Minuet BWV Anh. 114, easy](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/minuet-in-g-easy.musicxml) | Christian Petzold | Learn To Play contributors |
-| [Für Elise, easy](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/fur-elise-easy.musicxml) | Ludwig van Beethoven | Learn To Play contributors |
-| [The Entertainer, easy](https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/the-entertainer-easy.musicxml) | Scott Joplin | Learn To Play contributors |
 
 ## CC BY 4.0 (Mutopia Project)
 
@@ -402,130 +271,20 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [From Heaven Above to Earth I Come (Vom Himmel hoch, da komm ich her)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=630) | Martin Luther | Klaus Rettinghaus |
 | [The Shepherds' Lullaby (Wiegenlied der Hirten)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=632) | Traditional | Klaus Rettinghaus |
 
-## CC BY-SA 2.5 (Mutopia Project)
-
-| Score | Composer | Credit or edition |
-|---|---|---|
-| [Nocturne in B flat minor, Op. 9 No. 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=582) | Frédéric Chopin | Benjamin D. Esham |
-| [Sonata in C sharp minor, Op. 27 No. 2: Adagio sostenuto](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276) | Ludwig van Beethoven | Stewart Holmes |
-| [Sonata in C sharp minor, Op. 27 No. 2: Allegretto](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276) | Ludwig van Beethoven | Stewart Holmes |
-| [Sonata in C sharp minor, Op. 27 No. 2: Presto agitato](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276) | Ludwig van Beethoven | Stewart Holmes |
-| [Album for the Young: Melody](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=647) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Soldiers' March](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=650) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Chorale](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=782) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Little Piece](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=653) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Poor Orphan](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=687) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: The Wild Horseman](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=655) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Folk Song](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=675) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: The Merry Farmer](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=659) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Siciliana](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=783) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Knecht Ruprecht](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=784) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: May, Sweet May](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=662) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Little Study](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=786) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: First Loss](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=676) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: The Reaper's Song](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=663) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Echoes from the Theatre](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=787) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Three stars](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=788) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Scheherazade](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=692) | Robert Schumann | Philippe Hézaine |
-| [Album for the Young: Italian Sailors' Song](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=688) | Robert Schumann | Philippe Hézaine |
-
 ## CC BY 3.0 (Mutopia Project)
 
 | Score | Composer | Credit or edition |
 |---|---|---|
 | [Venetian Gondola Song, Op. 19 No. 6](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1679) | Felix Mendelssohn | Ryan Prince |
 
-## CC BY-SA 4.0 (Snortum Editions)
-
-| Score | Composer | Credit or edition |
-|---|---|---|
-| [Prelude 7 in E flat major, BWV 852](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 7 in E flat major, BWV 852](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 9 in E major, BWV 854](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 13 in F sharp major, BWV 858](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 13 in F sharp major, BWV 858](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 14 in F sharp minor, BWV 859](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 14 in F sharp minor, BWV 859](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 18 in G sharp minor, BWV 863](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 18 in G sharp minor, BWV 863](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 19 in A major, BWV 864](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 19 in A major, BWV 864](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 21 in B flat major, BWV 866](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 21 in B flat major, BWV 866](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 22 in B flat minor, BWV 867](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 22 in B flat minor, BWV 867](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 23 in B major, BWV 868](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 23 in B major, BWV 868](https://github.com/ksnortum/bach-well-tempered-1/tree/cfddd9b9a8f507cf662fe7d2880ca97e0694ca4e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 3 in C sharp major, BWV 872](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 3 in C sharp major, BWV 872](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 4 in C sharp minor, BWV 873](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 4 in C sharp minor, BWV 873](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 5 in D major, BWV 874](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 5 in D major, BWV 874](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 6 in D minor, BWV 875](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 7 in E flat major, BWV 876](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 7 in E flat major, BWV 876](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 8 in D sharp minor, BWV 877](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 8 in D sharp minor, BWV 877](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 9 in E major, BWV 878](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 9 in E major, BWV 878](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 10 in E minor, BWV 879](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 10 in E minor, BWV 879](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 11 in F major, BWV 880](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 11 in F major, BWV 880](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 12 in F minor, BWV 881](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 12 in F minor, BWV 881](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 13 in F sharp major, BWV 882](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 13 in F sharp major, BWV 882](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 14 in F sharp minor, BWV 883](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 14 in F sharp minor, BWV 883](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 15 in G major, BWV 884](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 15 in G major, BWV 884](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 16 in G minor, BWV 885](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 16 in G minor, BWV 885](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 17 in A flat major, BWV 886](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 17 in A flat major, BWV 886](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 18 in G sharp minor, BWV 887](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 18 in G sharp minor, BWV 887](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 19 in A major, BWV 888](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 19 in A major, BWV 888](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 20 in A minor, BWV 889](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 20 in A minor, BWV 889](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 21 in B flat major, BWV 890](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 21 in B flat major, BWV 890](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 22 in B flat minor, BWV 891](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 22 in B flat minor, BWV 891](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 23 in B major, BWV 892](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 23 in B major, BWV 892](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Prelude 24 in B minor, BWV 893](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Fugue 24 in B minor, BWV 893](https://github.com/ksnortum/bach-well-tempered-2/tree/27f5de11ef2458d93238217b10f2e98a1782aa7e) | Johann Sebastian Bach | Knute Snortum |
-| [Nocturne in C sharp minor, Op. 27 No. 1](https://github.com/ksnortum/chopin-opus-27/tree/63a56fb1b4927d23afc8b23fc1e1558c3815955e) | Frédéric Chopin | Knute Snortum |
-| [Nocturne in G minor, Op. 37 No. 1](https://github.com/ksnortum/chopin-opus-37/tree/6c2f75e740238ab4cbaa929624ab6bcf83379bc8) | Frédéric Chopin | Knute Snortum |
-| [Nocturne in G major, Op. 37 No. 2](https://github.com/ksnortum/chopin-opus-37/tree/6c2f75e740238ab4cbaa929624ab6bcf83379bc8) | Frédéric Chopin | Knute Snortum |
-| [Nocturne in C minor, Op. 48 No. 1](https://github.com/ksnortum/chopin-opus-48/tree/3aac119d7e051864b767cd892445906170a7fcc9) | Frédéric Chopin | Knute Snortum |
-| [Nocturne in F sharp minor, Op. 48 No. 2](https://github.com/ksnortum/chopin-opus-48/tree/3aac119d7e051864b767cd892445906170a7fcc9) | Frédéric Chopin | Knute Snortum |
-| [Nocturne in F minor, Op. 55 No. 1](https://github.com/ksnortum/chopin-opus-55/tree/a4c1c531c3394507cdfb676527264296b34b3ecf) | Frédéric Chopin | Knute Snortum |
-| [Nocturne in E flat major, Op. 55 No. 2](https://github.com/ksnortum/chopin-opus-55/tree/a4c1c531c3394507cdfb676527264296b34b3ecf) | Frédéric Chopin | Knute Snortum |
-| [Nocturne in B major, Op. 62 No. 1](https://github.com/ksnortum/chopin-opus-62/tree/eba7cba20127ec68d09bf80698041375b7b16136) | Frédéric Chopin | Knute Snortum |
-| [Nocturne in E major, Op. 62 No. 2](https://github.com/ksnortum/chopin-opus-62/tree/eba7cba20127ec68d09bf80698041375b7b16136) | Frédéric Chopin | Knute Snortum |
-
 ## CC BY 4.0 (The Fryderyk Chopin Institute)
 
 | Score | Composer | Credit or edition |
 |---|---|---|
 | [Nocturne in F major, Op. 15 No. 1](https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/015-1b-Sm-001.krn) | Frédéric Chopin | Jędrzej Mróz and Mateusz Mrugas |
-| [Nocturne in F sharp major, Op. 15 No. 2](https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/015-1a-BH-002.krn) | Frédéric Chopin | Jędrzej Mróz, Tomasz Sierawski and Wojciech Jakubiak-Danek |
 | [Nocturne in G minor, Op. 15 No. 3](https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/015-1a-BH-003.krn) | Frédéric Chopin | Jędrzej Mróz, Emilia Ziętek and Zofia Niedbalska |
 | [Nocturne in B major, Op. 32 No. 1](https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/032-1-W-001.krn) | Frédéric Chopin | Andrzej Kubiczek |
 | [Nocturne in A flat major, Op. 32 No. 2](https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/032-1-W-002.krn) | Frédéric Chopin | Andrzej Kubiczek |
-
-## CC0 1.0 (PDMX)
-
-| Score | Composer | Credit or edition |
-|---|---|---|
-| [Nocturne in C sharp minor, B. 49](https://musescore.com/user/3797871/scores/3705541) | Frédéric Chopin | Y.Murakami |
-| [Hunting Song, Op. 19 No. 3](https://musescore.com/user/24069/scores/5361920) | Felix Mendelssohn | hmscomp |
-| [Song Without Words in E flat major, Op. 30 No. 1](https://musescore.com/user/1704671/scores/5911734) | Felix Mendelssohn | fhm22672 |
 
 ## Public Domain (Internet Archive)
 
@@ -536,14 +295,53 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Song Without Words in B minor, Op. 30 No. 4](https://archive.org/details/schirmerslibrary00unse_omr) | Felix Mendelssohn | Martin R. Lucas, Public Resource |
 | [Song Without Words in D major, Op. 30 No. 5](https://archive.org/details/schirmerslibrary00unse_omr) | Felix Mendelssohn | Martin R. Lucas, Public Resource |
 
+## MIT (Stellate)
+
+| Score | Composer | Credit or edition |
+|---|---|---|
+| [Twinkle, Twinkle, Little Star (Ah! vous dirai-je, maman)](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/twinkle-twinkle.ly) | Traditional | Stellate |
+| [Ode to Joy, theme](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/ode-to-joy.ly) | Ludwig van Beethoven | Stellate |
+| [Mary Had a Little Lamb](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/mary-had-a-little-lamb.ly) | Traditional | Stellate |
+| [Frère Jacques](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/frere-jacques.ly) | Traditional | Stellate |
+| [Au clair de la lune](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/au-clair-de-la-lune.ly) | Traditional | Stellate |
+| [Alouette, refrain](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/alouette.ly) | Traditional | Stellate |
+| [London Bridge Is Falling Down](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/london-bridge.ly) | Traditional | Stellate |
+| [Row, Row, Row Your Boat](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/row-your-boat.ly) | Traditional | Stellate |
+| [Hot Cross Buns](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/hot-cross-buns.ly) | Traditional | Stellate |
+| [Yankee Doodle](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/yankee-doodle.ly) | Traditional | Stellate |
+| [Oh! Susanna](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/oh-susanna.ly) | Stephen Foster | Stellate |
+| [Amazing Grace (New Britain)](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/amazing-grace.ly) | Traditional | Stellate |
+| [Greensleeves, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-greensleeves.ly) | Traditional | Stellate |
+| [Auld Lang Syne](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/auld-lang-syne.ly) | Traditional | Stellate |
+| [Silent Night, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-silent-night.ly) | Franz Xaver Gruber | Stellate |
+| [Jingle Bells, chorus](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/jingle-bells.ly) | James Lord Pierpont | Stellate |
+| [Joy to the World, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-joy-to-the-world.ly) | Lowell Mason | Stellate |
+| [Good King Wenceslas, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-good-king-wenceslas.ly) | Traditional | Stellate |
+| [O Come, All Ye Faithful, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-o-come-all-ye-faithful.ly) | John Francis Wade | Stellate |
+| [Deck the Halls (Nos Galan)](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/deck-the-halls.ly) | Traditional | Stellate |
+| [Lullaby, easy (Wiegenlied, Op. 49 No. 4)](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-brahms-lullaby.ly) | Johannes Brahms | Stellate |
+| [Minuet in G major, first half](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-minuet-in-g.ly) | Christian Petzold | Stellate |
+| [Für Elise, opening](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-fur-elise.ly) | Ludwig van Beethoven | Stellate |
+| [Canon in D major, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-pachelbel-canon.ly) | Johann Pachelbel | Stellate |
+| [Surprise Symphony, theme](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-surprise-symphony.ly) | Joseph Haydn | Stellate |
+| [Largo from the New World Symphony, easy](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-largo-new-world.ly) | Antonín Dvořák | Stellate |
+| [Little Hans (Hänschen klein)](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/lightly-row.ly) | Traditional | Stellate |
+| [Clementine](https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/clementine.ly) | Percy Montrose | Stellate |
+
 ## Public domain, transcribed from the edition
 
 | Score | Composer | Credit or edition |
 |---|---|---|
-| [Maple Leaf Rag](https://blogs.loc.gov/loc/2024/11/scott-joplin-the-magical-maple-leaf-rag/) | Scott Joplin | John Stark & Son, Sedalia, 1899 |
-| [Mazurka in D minor](https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP1052567-PMLP19418-ChildrensAlbum_F.pdf#page=21) | Pyotr Ilyich Tchaikovsky | Children's Album, Op. 39 No. 10, P. Jurgenson, Moscow 1878, plate 3347, pp. 15–16 |
-| [Musette in D](https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=30) | Anonymous · BWV Anh. 126 | Waldersee, Bach-Gesellschaft 43.2, Leipzig 1894, p. 35, XXII |
-| [Polonaise in G minor](https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=25) | Anonymous · BWV Anh. 119 | Waldersee, Bach-Gesellschaft 43.2, Leipzig 1894, p. 30, X |
-| [Sarabande, English Suite No. 2](https://imslp.org/wiki/English_Suite_No.2,_BWV_807_%28Bach,_Johann_Sebastian%29) | Johann Sebastian Bach | BWV 807, Bach-Gesellschaft 45.1, ed. Naumann, Leipzig 1895, pp. 16–29 |
-| [Teetotal](https://s9.imslp.org/files/imglnks/usimg/a/a6/IMSLP893209-PMLP1405808-ryans-mammoth-collection.pdf#page=136) | A. Gunn | Ryan's Mammoth Collection, Elias Howe, Boston 1883, p. 136 |
-| [The Wild Rider](https://imslp.org/wiki/Album_f%C3%BCr_die_Jugend_Op.68_%28Schumann,_Robert%29) | Robert Schumann | Album for the Young, Op. 68 No. 8, Schuberth, Hamburg, plate 1232, c. 1848 |
+| [Maple Leaf Rag](https://blogs.loc.gov/loc/2024/11/scott-joplin-the-magical-maple-leaf-rag/) | Scott Joplin | John Stark & Son, Sedalia (1899) |
+| [Mazurka in D minor](https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP1052567-PMLP19418-ChildrensAlbum_F.pdf#page=21) | Pyotr Ilyich Tchaikovsky | P. Jurgenson, Moscow (1878) |
+| [Musette in D](https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=30) | Anonymous · BWV Anh. 126 | Bach-Gesellschaft 43.2, Leipzig (1894) |
+| [Polonaise in G minor](https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=25) | Anonymous · BWV Anh. 119 | Bach-Gesellschaft 43.2, Leipzig (1894) |
+| [Sarabande, English Suite No. 2](https://imslp.org/wiki/English_Suite_No.2,_BWV_807_%28Bach,_Johann_Sebastian%29) | Johann Sebastian Bach | Bach-Gesellschaft 45.1, Leipzig (1895) |
+| [Teetotal](https://s9.imslp.org/files/imglnks/usimg/a/a6/IMSLP893209-PMLP1405808-ryans-mammoth-collection.pdf#page=136) | A. Gunn | Ryan’s Mammoth Collection, Elias Howe, Boston (1883) |
+| [The Wild Rider](https://imslp.org/wiki/Album_f%C3%BCr_die_Jugend_Op.68_%28Schumann,_Robert%29) | Robert Schumann | Schuberth, Hamburg (c. 1848) |
+
+## CC BY-SA 4.0 (Mutopia Project)
+
+| Score | Composer | Credit or edition |
+|---|---|---|
+| [Air from the Orchestral Suite No. 3, BWV 1068 ("Air, with bricks")](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=242) | Johann Sebastian Bach | Jeff Covey, Mutopia-2008/10/28-242 |

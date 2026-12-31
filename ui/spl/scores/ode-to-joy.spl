@@ -1,0 +1,146 @@
+# Ode to Joy, theme
+# Ludwig van Beethoven (1770-1827), 1824
+# Score: https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/ode-to-joy.ly
+# Licence: MIT (Stellate). Encoded by Stellate.
+# A setting of our own, written from the tune itself.
+# Dynamics: as printed in the score.
+#
+# ODE TO JOY: 116 BPM, C MAJOR, 2 tracks, 17 bars
+# The tune of the Ninth Symphony, moved to C. Near the end one note comes a beat early. Hold it over the bar
+# line.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "ODE TO JOY", bpm: 116, scale: "MAJOR", prog: {text: "C G7 C Am7 Em G Em C Am7 G", bars: 1},
+  buses: [
+    {
+      name: "Verblab", color: "TEAL", level: 62,
+      inserts: [
+        {
+          "type": "VERBLAB", mix: 100,
+          p: [
+            50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 75, 0, 0,
+          ],
+          sync: 0, cell: 0,
+        },
+      ],
+      joins: [],
+    },
+  ],
+  id: "score-ode-to-joy", meter: {"num": 4, den: 4},
+  play: {
+    amount: 50, phrases: [0, 16, 64, 80, 128, 150, 192, 208, 256, 256], tune: [[0, 0]],
+    loud: [[0, 54, 128, 54, 128, 78, 240, 78, 248, 54], [0, 54, 128, 54, 128, 78, 240, 78, 248, 54]],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "C", q: "MAJ", inv: 0, beats: 2}, {root: "G", q: "7", inv: 1, beats: 2},
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "A", q: "M7", inv: 0, beats: 4},
+      {root: "E", q: "MIN", inv: 1, beats: 2}, {root: "G", q: "MAJ", inv: 0, beats: 2},
+      {root: "E", q: "MIN", inv: 0, beats: 4}, {root: "C", q: "MAJ", inv: 0, beats: 4},
+      {root: "A", q: "M7", inv: 0, beats: 4}, {root: "G", q: "SUS4", inv: 0, beats: 4},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-15",
+    chords: [
+      {root: "B", q: "MIN", inv: 0, beats: 2}, {root: "C", q: "MAJ", inv: 0, beats: 2},
+      {root: "B", q: "MIN", inv: 0, beats: 2}, {root: "C", q: "MAJ", inv: 0, beats: 2},
+      {root: "E", q: "7", inv: 2, beats: 4}, {root: "D", q: "7", inv: 2, beats: 2},
+      {root: "E", q: "MIN", inv: 1, beats: 2}, {root: "C", q: "MAJ", inv: 0, beats: 2},
+      {root: "G", q: "7", inv: 1, beats: 2}, {root: "C", q: "MAJ", inv: 0, beats: 4},
+      {root: "A", q: "MIN", inv: 0, beats: 2}, {root: "D", q: "MIN", inv: 0, beats: 2},
+    ],
+  },
+  {id: "p3", name: "BARS 16", chords: [{root: "G", q: "SUS4", inv: 0, beats: 8}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-15", color: "SKY", pats: [1, 1], prog: "p2"},
+  {id: "s3", name: "BARS 16", color: "YELLOW", pats: [2, 2], prog: "p3"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 7}, # BARS 9-15
+  {scene: "s3", bars: 2}, # BARS 16
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "E4", 4, 54, {fi: 3}], [4, "E4", 4, 54], [8, "F4", 4, 54], [12, "G4", 4, 54],
+    [16, "G4", 4, 54], [20, "F4", 4, 54], [24, "E4", 4, 54], [28, "D4", 4, 54],
+    [32, "C4", 4, 54], [36, "C4", 4, 54], [40, "D4", 4, 54], [44, "E4", 4, 54],
+    [48, "E4", 6, 54], [54, "D4", 2, 54], [56, "D4", 8, 54],
+    [64, "E4", 4, 54], [68, "E4", 4, 54], [72, "F4", 4, 54], [76, "G4", 4, 54],
+    [80, "G4", 4, 54], [84, "F4", 4, 54], [88, "E4", 4, 54], [92, "D4", 4, 54],
+    [96, "C4", 4, 54], [100, "C4", 4, 54], [104, "D4", 4, 54], [108, "E4", 4, 54],
+    [112, "D4", 6, 54], [118, "C4", 2, 54], [120, "C4", 8, 54],
+  ]},
+  {name: "9-15", "len": 112, notes: [
+    [0, "D4", 4, 78, {fi: 2}], [4, "D4", 4, 78], [8, "E4", 4, 78], [12, "C4", 4, 78],
+    [16, "D4", 4, 78], [20, "E4", 2, 78], [22, "F4", 2, 78], [24, "E4", 4, 78], [28, "C4", 4, 78],
+    [32, "D4", 4, 78], [36, "E4", 2, 78], [38, "F4", 2, 78], [40, "E4", 4, 78], [44, "D4", 4, 78],
+    [48, "C4", 4, 78], [52, "D4", 4, 78], [56, "G3", 4, 78, {fi: 1}], [60, "E4", 8, 78, {fi: 3}],
+    [68, "E4", 4, 78], [72, "F4", 4, 78], [76, "G4", 4, 78],
+    [80, "G4", 4, 78], [84, "F4", 4, 78], [88, "E4", 4, 78], [92, "D4", 4, 78],
+    [96, "C4", 4, 78], [100, "C4", 4, 78], [104, "D4", 4, 78], [108, "E4", 4, 78],
+  ]},
+  {name: "16", "len": 32, notes: [
+    [0, "D4", 6, 78], [6, "C4", 2, 60], [8, "C4", 8, 54],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
+left_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "C3", 8, 50, {fi: 1}], [8, "B2", 8, 50],
+    [16, "C3", 8, 50], [24, "G2", 8, 50],
+    [32, "A2", 8, 50], [40, "G2", 8, 50],
+    [48, "G2", 8, 50], [56, "G3", 4, 50, {fi: 1}], [60, "F3", 4, 50],
+    [64, "E3", 8, 50], [72, "D3", 8, 50],
+    [80, "C3", 8, 50], [88, "G2", 8, 50],
+    [96, "A2", 8, 50], [104, "G2", 8, 50],
+    [112, "G2", 8, 50], [120, "C3", 8, 50],
+  ]},
+  {name: "9-15", "len": 112, notes: [
+    [0, "B2", 8, 74, {fi: 2}], [8, "C3", 8, 74],
+    [16, "B2", 8, 74], [24, "C3", 8, 74],
+    [32, "B2", 8, 74], [40, "G#2", 8, 74, {fi: 4}],
+    [48, "A2", 4, 74, {fi: 3}], [52, "F#2", 4, 74, {fi: 5}], [56, "G2", 8, 74, {fi: 4}],
+    [64, "C3", 8, 74, {fi: 1}], [72, "B2", 8, 74],
+    [80, "C3", 8, 74], [88, "G2", 8, 74],
+    [96, "A2", 8, 74], [104, "D3", 8, 74, {fi: 1}],
+  ]},
+  {name: "16", "len": 32, notes: [
+    [0, "G2", 8, 74], [8, "C3", 8, 50], [8, "G3", 8, 50],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  instrument: {
+    family: "model", id: "concert-grand",
+    controls: {hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50},
+  },
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

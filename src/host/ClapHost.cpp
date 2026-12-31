@@ -150,6 +150,7 @@ public:
             latencyExt = static_cast<const clap_plugin_latency_t*>(plugin->get_extension(plugin, "clap.latency"));
             stateExt = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, "clap.state"));
             audioPortsExt = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin, "clap.audio-ports"));
+            renderExt = static_cast<const clap_plugin_render_t*>(plugin->get_extension(plugin, CLAP_EXT_RENDER));
         }
         if (paramsExt && paramsExt->count && paramsExt->get_info) {
             const uint32_t cnt = std::min<uint32_t>(paramsExt->count(plugin), 128u);
@@ -212,6 +213,12 @@ public:
 
     void reset() override {
         if (plugin && plugin->reset) plugin->reset(plugin);
+    }
+
+    void setNonRealtime(bool offline) override {
+        if (plugin && renderExt && renderExt->set) {
+            renderExt->set(plugin, offline ? CLAP_RENDER_OFFLINE : CLAP_RENDER_REALTIME);
+        }
     }
 
     void processWithContext(float* const* in, int ni, float* const* out, int no, int n,
@@ -402,6 +409,7 @@ private:
     const clap_plugin_latency_t* latencyExt = nullptr;
     const clap_plugin_state_t* stateExt = nullptr;
     const clap_plugin_audio_ports_t* audioPortsExt = nullptr;
+    const clap_plugin_render_t* renderExt = nullptr;
     PluginSlotSpec info;
     std::vector<PluginParamDesc> paramCache;
     std::atomic<uint64_t> touch { 0 };

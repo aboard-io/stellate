@@ -84,7 +84,7 @@ expect     = "expect" expr
              [ "is" [ "not" ] expr | "has" expr
              | "between" expr "and" expr ]
 
-block      = ( "effect" | "mangle" ) ( name | string )
+block      = ( "effect" | "mangle" | "game" ) ( name | string )
              newline { line newline } "end"
 ```
 

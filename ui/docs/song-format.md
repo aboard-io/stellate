@@ -59,7 +59,7 @@ The arrangement does not hold notes. It joins these objects by their places and 
 
 Two sections can name one scene, and two scenes can name one pattern. A change to the pattern is then heard in all of them.
 
-A sound is a patch. A patch holds up to four operators, one filter, the envelopes, and the routes that move them. A drum track has a kit, which is a list of patches with one for each pad.
+A sound is a patch. A patch holds a declared `instrument`, a `sampler` map, or up to four operators, along with filters, envelopes, and routes. A drum track has a kit, which is a list of patches with one for each pad.
 
 ## Song
 
@@ -352,7 +352,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `color` | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK | `RED` | The color of the track |
 | `mode` | 0, 1, 3, 4 | required | How the track plays: 0 POLY, 1 MONO, 3 DRUMS, 4 AUDIO |
 | `patch` | object, or `null` | none | The sound of the track: see [Patch](#patch) |
-| `kit` | list, 1 to 16 objects, or `null` | none | The pads of a drum track, one patch for each. Pads 0 to 7 play |
+| `kit` | list, 1 to 16 objects, or `null` | none | The pads of a drum track, one patch for each (8 to 16 pads) |
 | `lyric` | text, up to 2000 characters | empty | The words that the track sings |
 | `word` | whole number, 0 to 99999 | 0 | The word in hand |
 | `level` | number, 0 to 100 | 80 | The level of the fader |
@@ -393,7 +393,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `place` | object | none | The place of the track around the listener: see [Place](#place) |
 | `role` | AUTO, DRUMS, BASS, LEAD, VOICE, PAD, KEYS, OTHER | `AUTO` | What the automatic mixer takes the track for |
 | `sounds` | list, 0 to 15 objects | empty | More sounds that a section can choose: see [Track sound](#track-sound) |
-| `lang` | EN, LA, JA, ES, KO, FR, DE, IT, PT, IPA | `EN` | The language of the words: English, Latin or Japanese |
+| `lang` | EN, LA, JA, ES, KO, FR, DE, IT, PT, IPA | `EN` | The language of the words (or IPA for direct phonetic input) |
 | `vowel` | WORDS, AH, EH, EE, OH, OO | `WORDS` | Sing on a vowel instead of the written words (`WORDS` sings the words, or `AH`, `EH`, `EE`, `OH`, `OO`). Written words are kept |
 | `wordsFrom` | whole number, -1 to 31 | -1 | The track whose words this track sings. -1 is its own |
 | `manyVoices` | object, or `null` | none | What the track makes of more than one note at a time, when it sings: see [More than one voice](#more-than-one-voice) |
@@ -618,7 +618,7 @@ A part plays one lane until the next part begins.
 
 ## Patch
 
-A patch is a sound: up to four operators, an algorithm that joins them, a filter, envelopes, low-frequency oscillators and routes. The chapter [Sound](sound.md) describes them.
+A patch is a sound: a declared `instrument`, a `sampler` map, or up to four operators with an algorithm, filters, envelopes, low-frequency oscillators, and routes. The chapter [Sound](sound.md) describes them.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |

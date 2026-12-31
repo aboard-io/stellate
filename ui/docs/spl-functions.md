@@ -296,7 +296,7 @@ say any(notes, loud)
 true
 ```
 
-All but `call` take a list first and a function second. The function is given the item. When it has a second parameter, it is given the place of the item too.
+All five take a list first and a function second. The function is given the item. When it has a second parameter, it is given the place of the item too.
 
 ```spl alone
 def ramp(note, i)
@@ -309,7 +309,7 @@ say map([{n: 60}, {n: 62}], ramp)
 [{n: 60, v: 60}, {n: 62, v: 70}]
 ```
 
-`map`, `filter`, `find`, `any` and `all` accept a built-in function also, as in `map(words, upper)`. `call` accepts only a function made with `def`, in the script or in a library.
+All five accept a built-in function also, as in `map(words, upper)`.
 
 ```spl alone
 say map(["kick", "snare"], upper)
@@ -365,7 +365,7 @@ say f"{song.tracks[1].name} {song.tracks[2].name}"
 LOW HIGH
 ```
 
-Such a function is called by its name. It can be called inside an expression, and the work is done at that point. The six functions of the table above refuse it, since they work out a value without waiting for a command.
+Such a function is called by its name. It can be called inside an expression, and the work is done at that point. The five functions of the table above refuse it, since they work out a value without waiting for a command.
 
 ```text wrong
 def quiet(t)

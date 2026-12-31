@@ -95,7 +95,8 @@
   background: var(--pl-well);
 }
 
-.s88-ab-search {
+.s88-ab .s88-ab-search {
+  width: calc(100% - 12px);
   margin: 6px 6px 0;
   padding: 6px;
   border-radius: 6px;
@@ -607,6 +608,8 @@
 }
 
 /* Code editor */
+.s88-ab-cm-host { flex: 1 1 auto; min-height: 220px; border: 1px solid #cbd3d8; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column }
+.s88-ab-cm-host > .cm-editor { flex: 1 1 auto; min-height: 0; height: 100% }
 .s88-ab-code-area {
   flex: 1 1 auto;
   min-height: 222px;
@@ -710,7 +713,9 @@
 .s88-ab .pl-seg { flex-shrink: 0 }
 .s88-ab .s88-ab-impact { flex-direction: column; width: 100% }
 .s88-ab :is(textarea, pre) { white-space: pre-wrap; overflow-wrap: anywhere }
-.s88-ab .s88-ab-code-area { height: auto; white-space: pre-wrap }
+.s88-ab .s88-ab-cm-host { flex: 1 1 auto; min-height: 220px; border: 1px solid #cbd3d8; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column }
+.s88-ab-cm-host > .cm-editor { flex: 1 1 auto; min-height: 0; height: 100% }
+.s88-ab-code-area { height: auto; white-space: pre-wrap }
 .s88-ab :is(.s88-ab-left, .s88-ab-right, .s88-ab-center) { overflow: auto }
 .s88-ab .s88-ab-scroll { min-height: 162px }
 
@@ -727,4 +732,11 @@
 }
 @media (max-width: 1060px), (max-height: 620px) {
   .s88-ab { display: block }
+}
+/* what is only read out: how to leave the code by keyboard */
+.s88-ab-said { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+/* code wraps, never sideways */
+.s88-ab .s88-ab-cm-host .cm-content { white-space: break-spaces; overflow-wrap: anywhere; word-break: normal; flex-shrink: 1; min-width: 0 }
+@media (max-width: 820px) {
+  .s88-ab .s88-ab-cm-host > .cm-editor { font-size: 16px }
 }

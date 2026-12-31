@@ -168,7 +168,7 @@ P.picture = (song, M, opts = {}) => {
 P.PAL = PAL;
 
 // ======================================================================= PNG encode (indexed, 4 bits) and decode
-P.encode = async (r, extra, meta) => {
+P.encode = async (r, extra, meta, extraChunks) => {
   const rowB = Math.ceil(r.w / 2), raw = new Uint8Array((rowB + 1) * r.h);
   for (let y = 0; y < r.h; ++y) { raw[y * (rowB + 1)] = 0; for (let x = 0; x < r.w; x += 2) raw[y * (rowB + 1) + 1 + x / 2] = ((r.px[y * r.w + x] ?? 0) << 4) | (x + 1 < r.w ? (r.px[y * r.w + x + 1] ?? 0) : 0); }
   const ihdr = new Uint8Array([...u32(r.w), ...u32(r.h), 4, 3, 0, 0, 0]);
@@ -177,6 +177,7 @@ P.encode = async (r, extra, meta) => {
   for (const [k, v] of Object.entries(meta || {})) { const t = String(v).replace(/[^\x20-\x7e]/g, '?'); parts.push(chunk('tEXt', cat([te.encode(k), new Uint8Array([0]), te.encode(t)]))); }
   if (meta && meta.Title && /[^\x20-\x7e]/.test(meta.Title)) parts.push(chunk('iTXt', cat([te.encode('Title'), new Uint8Array([0, 0, 0, 0, 0]), te.encode(String(meta.Title))])));
   if (extra) parts.push(chunk('stLa', extra));
+  for (const c of extraChunks || []) if (c && c.type && c.data) parts.push(chunk(c.type, c.data));
   parts.push(chunk('IDAT', await P.deflate(raw)), chunk('IEND', new Uint8Array(0)));
   return cat(parts);
 };
@@ -238,14 +239,92 @@ async function unpackFrames(json){
   }
   return JSON.stringify(song);
 }
-// samples: [{name, rate, root, pcm: Int16Array}] (the user's own); returns the PNG bytes
-P.exportSong = async (song, M, samples = []) => {
+const SHA256_K = [
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2,
+];
+/** Pure synchronous SHA-256 of raw bytes as 64 lowercase hex digits.
+ * @param {Uint8Array} bytes @returns {string} */
+function sha256Bytes(bytes) {
+  const len = bytes.length;
+  const total = ((len + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(total);
+  buf.set(bytes);
+  buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(total - 8, Math.floor(len / 0x20000000), false);
+  dv.setUint32(total - 4, (len << 3) >>> 0, false);
+  const h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const w = new Uint32Array(64);
+  const rotr = (/** @type {number} */ x, /** @type {number} */ n) => (x >>> n) | (x << (32 - n));
+  for (let off = 0; off < total; off += 64) {
+    for (let i = 0; i < 16; ++i) w[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; ++i) {
+      const s0 = rotr(w[i - 15] ?? 0, 7) ^ rotr(w[i - 15] ?? 0, 18) ^ ((w[i - 15] ?? 0) >>> 3);
+      const s1 = rotr(w[i - 2] ?? 0, 17) ^ rotr(w[i - 2] ?? 0, 19) ^ ((w[i - 2] ?? 0) >>> 10);
+      w[i] = ((w[i - 16] ?? 0) + s0 + (w[i - 7] ?? 0) + s1) >>> 0;
+    }
+    let a = h[0] ?? 0, b = h[1] ?? 0, c = h[2] ?? 0, d = h[3] ?? 0;
+    let e = h[4] ?? 0, f = h[5] ?? 0, g = h[6] ?? 0, hh = h[7] ?? 0;
+    for (let i = 0; i < 64; ++i) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (hh + S1 + ch + (SHA256_K[i] ?? 0) + (w[i] ?? 0)) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h[0] = ((h[0] ?? 0) + a) >>> 0; h[1] = ((h[1] ?? 0) + b) >>> 0;
+    h[2] = ((h[2] ?? 0) + c) >>> 0; h[3] = ((h[3] ?? 0) + d) >>> 0;
+    h[4] = ((h[4] ?? 0) + e) >>> 0; h[5] = ((h[5] ?? 0) + f) >>> 0;
+    h[6] = ((h[6] ?? 0) + g) >>> 0; h[7] = ((h[7] ?? 0) + hh) >>> 0;
+  }
+  return h.map(v => v.toString(16).padStart(8, '0')).join('');
+}
+P.sha256Bytes = sha256Bytes;
+P.MAX_EXT_STATE_BLOB = 64 * 1024 * 1024;
+P.MAX_EXT_STATE_TOTAL = 128 * 1024 * 1024;
+
+// samples: [{name, rate, root, pcm: Int16Array}] (the user's own); extStates: {ref: Uint8Array}; returns the PNG bytes
+P.exportSong = async (song, M, samples = [], extStates = null) => {
   const json = te.encode(typeof song === 'string' ? song : JSON.stringify(song));
   const dj = await P.deflate(json);
   const parts = [new Uint8Array([83, 56, 56, 1]), new Uint8Array(u32(dj.length)), dj, new Uint8Array([(samples.length >> 8) & 255, samples.length & 255])];
   for (const s of samples) {
     const nb = te.encode(s.name || 'SAMPLE'), pcm = new Uint8Array(s.pcm.buffer, s.pcm.byteOffset, s.pcm.byteLength), dp = await P.deflate(pcm);
     parts.push(new Uint8Array([(nb.length >> 8) & 255, nb.length & 255]), nb, new Uint8Array(u32(s.rate || 44100)), new Uint8Array([s.root || 60]), new Uint8Array(u32(dp.length)), dp);
+  }
+  /** @type {{ type: string; data: Uint8Array }[]} */
+  const extraChunks = [];
+  const stateEntries = extStates ? Object.entries(extStates).filter(([k, v]) => !!k && v instanceof Uint8Array && v.length > 0) : [];
+  if (stateEntries.length) {
+    const maxBlob = P.MAX_EXT_STATE_BLOB || 64 * 1024 * 1024;
+    const maxTotal = P.MAX_EXT_STATE_TOTAL || 128 * 1024 * 1024;
+    let totalStateBytes = 0;
+    for (const [ref, bytes] of stateEntries) {
+      if (bytes.length > maxBlob) {
+        throw new Error('Plug-in state blob ' + ref + ' exceeds the ' + Math.max(1, Math.round(maxBlob / 1048576)) + ' MiB limit.');
+      }
+      totalStateBytes += bytes.length;
+      if (totalStateBytes > maxTotal) {
+        throw new Error('Total plug-in state exceeds the ' + Math.max(1, Math.round(maxTotal / 1048576)) + ' MiB song limit.');
+      }
+    }
+    /** @type {Uint8Array[]} */
+    const sp = [new Uint8Array([(stateEntries.length >> 8) & 255, stateEntries.length & 255])];
+    for (const [ref, bytes] of stateEntries) {
+      const rb = te.encode(ref);
+      const db = await P.deflate(bytes);
+      sp.push(new Uint8Array([(rb.length >> 8) & 255, rb.length & 255]), rb, new Uint8Array(u32(db.length)), db);
+    }
+    extraChunks.push({ type: 'stEs', data: cat(sp) });
   }
   /** @type {RawSong} */
   const data = typeof song === 'string' ? JSON.parse(song) : song;
@@ -260,7 +339,7 @@ P.exportSong = async (song, M, samples = []) => {
     bar += len;
   }
   const songObj = { ...data, band: data.band ?? null, clips, loop: [0, Math.max(1, bar)] };
-  return P.encode(P.picture(songObj, M), cat(parts), P.meta(songObj, M));
+  return P.encode(P.picture(songObj, M), cat(parts), P.meta(songObj, M), extraChunks);
 };
 // the readable metadata: standard tEXt keys, and the song's own
 P.meta = (song, M) => {
@@ -269,9 +348,10 @@ P.meta = (song, M) => {
   return { Title: song.name || 'UNTITLED', Software: 'STELLATE', 'Creation Time': new Date().toUTCString(), Comment: 'A STELLATE song. Open this picture in STELLATE to load it.',
     bpm: song.bpm, key: keyName, scale: song.scale || '', tracks: (song.tracks || []).length, genre: (song.band && song.band.genre) || '', length: bars + ' bars' };
 };
-// returns {json, samples: [{name, rate, root, pcm}]} or null when the PNG carries no song
+// returns {json, samples: [{name, rate, root, pcm}], extStates?} or null when the PNG carries no song
 P.importSong = async png => {
-  const c = P.chunks(png).find(k => k.type === 'stLa'); if (!c) return null;
+  const all = P.chunks(png);
+  const c = all.find(k => k.type === 'stLa'); if (!c) return null;
   const d = c.data; if (d.length < 8 || d[0] !== 83 || d[1] !== 56 || d[2] !== 56) return null;
   const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
   let o = 4; const n = dv.getUint32(o); o += 4;
@@ -292,7 +372,62 @@ P.importSong = async png => {
       samples.push({ name, rate, root, pcm: new Int16Array(raw.buffer, raw.byteOffset, raw.byteLength >> 1) });
     }
   }
-  return { json:await unpackFrames(json), samples };
+  /** @type {Record<string, Uint8Array>} */
+  const extStates = {};
+  /** @type {string[]} */
+  const extStateErrors = [];
+  const maxBlob = P.MAX_EXT_STATE_BLOB || 64 * 1024 * 1024;
+  const maxTotal = P.MAX_EXT_STATE_TOTAL || 128 * 1024 * 1024;
+  let totalStateBytes = 0;
+  const es = all.find(k => k.type === 'stEs');
+  if (es && es.data.length >= 2) {
+    try {
+      const ed = es.data;
+      const edv = new DataView(ed.buffer, ed.byteOffset, ed.byteLength);
+      let eo = 0;
+      const count = edv.getUint16(eo); eo += 2;
+      for (let i = 0; i < count; ++i) {
+        if (eo + 2 > ed.length) { extStateErrors.push('Truncated plug-in state table in PNG.'); break; }
+        const rl = edv.getUint16(eo); eo += 2;
+        if (eo + rl + 4 > ed.length) { extStateErrors.push('Truncated plug-in state header in PNG.'); break; }
+        const ref = td.decode(ed.subarray(eo, eo + rl)); eo += rl;
+        const bl = edv.getUint32(eo); eo += 4;
+        if (eo + bl > ed.length) { extStateErrors.push('Truncated plug-in state chunk for ' + ref + '.'); break; }
+        const compressed = ed.subarray(eo, eo + bl);
+        eo += bl;
+        try {
+          const blob = await P.inflate(compressed);
+          if (blob.length > maxBlob) {
+            extStateErrors.push('Plug-in state blob ' + ref + ' exceeds size limit.');
+            continue;
+          }
+          if (totalStateBytes + blob.length > maxTotal) {
+            extStateErrors.push('Total plug-in state in song exceeds size limit.');
+            continue;
+          }
+          if (ref.startsWith('sha256:')) {
+            const actual = 'sha256:' + sha256Bytes(blob);
+            if (actual !== ref) {
+              extStateErrors.push('Plug-in state blob hash mismatch for ' + ref + '.');
+              continue;
+            }
+          }
+          totalStateBytes += blob.length;
+          extStates[ref] = blob;
+        } catch {
+          extStateErrors.push('Corrupt plug-in state chunk for ' + ref + '; skipped.');
+        }
+      }
+    } catch {
+      extStateErrors.push('Corrupt plug-in state section in PNG; skipped.');
+    }
+  }
+  return {
+    json: await unpackFrames(json),
+    samples,
+    ...(Object.keys(extStates).length ? { extStates } : {}),
+    ...(extStateErrors.length ? { extStateErrors } : {}),
+  };
 };
 // The final shorts are counted once. While importing one file the engine
 // borrows its base64 JSON and decodes into 8192-frame blocks. Publishing

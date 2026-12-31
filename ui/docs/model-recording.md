@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Choose a track, open **Sound**, then choose **Model a recording**. The page changes a modeled instrument until it sounds like the one you recorded. Its address is `#room:model/in`.
+Choose a track, open the instrument tab (**Sound** on a phone), press **All settings**, and choose **Model a recording** (or open it from **Studios** under **Experiments** · **Build sounds**). The page changes a modeled instrument until it sounds like the one you recorded. Its address is `#room:model/in`.
 
 ## Purpose
 

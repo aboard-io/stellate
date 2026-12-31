@@ -12,6 +12,7 @@ import { compile } from './look/compile.js';
 import { sheetOf } from './look/css.js';
 import { defineTheme } from './look/theme.js';
 import { layouts } from './plugins/layouts.js';
+import { fromCommands } from './sources/commands.js';
 import { fromPages } from './sources/pages.js';
 import { fromRows, fromTree } from './sources/rows.js';
 import { fromServer } from './sources/server.js';
@@ -25,6 +26,6 @@ import { default as storybook } from './themes/storybook.js';
 const themes = Object.freeze({ paper, white, black, newspaper, circuit, storybook });
 
 export {
-  AtlasError, check, compile as look, definePlugin, defineShell, defineTheme, drawing as pen, fromPages, fromRows, fromServer, fromTree, laid,
+  AtlasError, check, compile as look, definePlugin, defineShell, defineTheme, drawing as pen, fromCommands, fromPages, fromRows, fromServer, fromTree, laid,
   layouts, read, sheetOf as css, svg, themes,
 };

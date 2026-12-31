@@ -63,7 +63,8 @@ const differences = (parent, whole) => (parent ? G.FIELDS : []).filter(f => !G.O
 /** the names a script may use, for completion */
 function words() {
   const B = band(), P = B ? B.presets() : { patches: [], kits: [] }, all = [...book.factory.values()], pick = f => [...new Set(all.map(f).filter(Boolean))].sort();
-  return { genres: ids().map(k => record(k).name), sounds: P.patches.map(p => p.name), kits: P.kits.map(k => k.name), styles: pick(g => g.style), mixes: pick(g => g.tag), voices: pick(g => g.voice), inserts: (root.S88 && root.S88.INSERT_TYPES || []).map(t => t.name), tunings: (root.S88D && root.S88D.TUNINGS || []).map(t => t.name) };
+  const consoles = (root.S88App && root.S88App.consoles ? root.S88App.consoles() : []).map(c => c.name);
+  return { genres: ids().map(k => record(k).name), sounds: P.patches.map(p => p.name), kits: P.kits.map(k => k.name), styles: pick(g => g.style), mixes: pick(g => g.tag), voices: pick(g => g.voice), inserts: (root.S88 && root.S88.INSERT_TYPES || []).map(t => t.name), tunings: (root.S88D && root.S88D.TUNINGS || []).map(t => t.name), consoles };
 }
 
 /** a script typed somewhere: kept if it runs. {id, name, differs} or {error, line} */
@@ -82,12 +83,69 @@ function offer(text, caret) {
   return { word: text.slice(got.from, caret), replace: caret - got.from, items: got.list.slice(0, 14).map(w => ({ label: w.text, kind: w.about ? 'FIELD' : 'WORD', sig: w.about || '', insert: w.text, replace: caret - got.from, doc: w.about || '' })) };
 }
 
-// ---- the REPL's word: genre house, genre tempo [120, 126], genre hear
-const VERBS = { hear: 'Open a song of it and play', edit: 'Open its page', differs: 'What it does not take from its parent', new: 'A genre of your own from this one: genre new NAME', back: 'As it came, or gone if it is yours' };
+// ---- the REPL's word: genre house, genre tempo [120, 126], genre hear, genre intel, genre list
+const VERBS = { hear: 'Open a song of it and play', intel: 'Read its room, stage, era, microphones and tuning, and what else it keeps', list: 'Search and list genres: genre list [query]', edit: 'Open its page', differs: 'What it does not take from its parent', new: 'A genre of your own from this one: genre new NAME', back: 'As it came, or gone if it is yours' };
+/** @type {GenreRole[]} */
+const ROLES = ['drums', 'bass', 'chords', 'lead', 'percussion', 'drone', 'texture', 'counter', 'voice'];
+/** what a new song of a genre gets from it @param {GenreSaidPlace} m */
+const intelLines = m => {
+  /** @type {string[]} */
+  const parts = [];
+  if (m.console) parts.push('console ' + m.console);
+  if (m.era) parts.push('era ' + m.era);
+  if (m.space?.ir) parts.push('VERBLAB IR ' + m.space.ir);
+  if (m.space?.stage) parts.push('stage ' + m.space.stage + (m.space.size != null ? ' (size ' + m.space.size + ')' : ''));
+  if (m.performer?.profile && m.performer.profile !== 'shelf') parts.push('tuned the way of ' + m.performer.profile);
+  for (const k of ROLES) { const x = m[k]; if (x?.mic) parts.push(k + ' mic ' + x.mic); if (x?.space_lfo?.shape) parts.push(k + ' 3D LFO ' + x.space_lfo.shape); }
+  if (m.transform?.steps?.length) parts.push('transform ' + m.transform.steps.map(s => s.tile).join('->'));
+  return parts;
+};
+/** what it keeps, and nothing uses yet @param {GenreSaidPlace} m */
+const keptLines = m => {
+  /** @type {string[]} */
+  const parts = [];
+  const play = [m.performer?.ornament, m.performer?.timing, m.performer?.articulation].filter(Boolean).join('/');
+  if (m.room) parts.push('room template ' + m.room);
+  if (play) parts.push('performer ' + play);
+  if (m.notation) parts.push('notation ' + Object.values(m.notation).join('/'));
+  if (m.canvas) parts.push('canvas ' + Object.values(m.canvas).join('/'));
+  if (m.performance) parts.push('performance ' + (m.performance.mode || 'normal') + (m.performance.fours ? ', trading fours' : ''));
+  if (m.lead?.vocal?.style) parts.push('voice ' + m.lead.vocal.style);
+  return parts;
+};
 async function repl(text, push, links, host) {
   await host.ready(); const said = text.trim(), first = (said.match(/^[\w.]+/) || [''])[0].toLowerCase(), rest = said.slice(first.length).replace(/^\s*[:=]?\s*/, ''), id = book.at && record(book.at) ? book.at : 'house', name = record(id).name;
-  const show = k => { book.at = k; const m = of(record(k).name); push('out', m.name + (m.from ? ' from ' + m.from : '') + ' · ' + [].concat(m.tempo).join(' to ') + ' BPM · ' + G.say(m.scale).slice(1, -1) + ' · ' + [m.drums.kit, m.bass.sound, m.chords.sound, m.lead.sound].map(x => typeof x === 'string' ? x : Object.keys(x).join(' or ')).join(', ')); links([['HEAR', 'genre hear'], ['EDIT', 'genre edit'], ['DIFFERS', 'genre differs']], push); };
+  const show = k => { book.at = k; const m = of(record(k).name), extra = intelLines(m); push('out', m.name + (m.from ? ' from ' + m.from : '') + ' · ' + [].concat(m.tempo).join(' to ') + ' BPM · ' + G.say(m.scale).slice(1, -1) + ' · ' + [m.drums.kit, m.bass.sound, m.chords.sound, m.lead.sound].map(x => typeof x === 'string' ? x : Object.keys(x).join(' or ')).join(', ')); if (extra.length) push('out', '  ' + extra.join(' · ')); links([['HEAR', 'genre hear'], ['INTEL', 'genre intel'], ['DIFFERS', 'genre differs'], ['EDIT', 'genre edit']], push); };
   if (!said) return show(id);
+  if (first === 'list') {
+    const q = rest.toLowerCase();
+    const matches = ids().map(k => ({ k, r: record(k) })).filter(({ r }) => !q || (r.name + ' ' + (r.tradition || '') + ' ' + (r.space?.ir || '') + ' ' + (r.era || '') + ' ' + (r.room || '') + ' ' + (r.place || '') + ' ' + (r.tags || []).join(' ')).toLowerCase().includes(q))
+      .sort((a, b) => {
+        const ae = a.r.name.toLowerCase() === q ? 0 : 1, be = b.r.name.toLowerCase() === q ? 0 : 1;
+        if (ae !== be) return ae - be;
+        const ai = a.r.space ? 0 : 1, bi = b.r.space ? 0 : 1;
+        return ai - bi;
+      });
+    if (!matches.length) { push('err', 'No genres match "' + rest + '". Try: genre list jazz, genre list maqam, genre list house, genre list cathedral.'); return; }
+    push('out', matches.length + ' genre' + (matches.length === 1 ? '' : 's') + (q ? ' matching "' + rest + '"' : '') + (matches.length > 15 ? ' (showing first 15)' : '') + ':');
+    const slice = matches.slice(0, 15);
+    slice.forEach(({ r }) => {
+      const m = of(r.name), ex = intelLines(m);
+      push('out', '  ' + r.name + ' · ' + [].concat(m.tempo).join('-') + ' BPM' + (m.scale ? ' · ' + G.say(m.scale).slice(1, -1) : '') + (ex.length ? ' · ' + ex.slice(0, 3).join(', ') : ''));
+    });
+    links(slice.slice(0, 5).map(({ r }) => [r.name, 'genre ' + r.name]), push);
+    return;
+  }
+  if (first === 'intel') {
+    const m = of(name), ex = intelLines(m), kept = keptLines(m);
+    push('out', name + ' intelligence profile:');
+    if (ex.length) ex.forEach(line => push('out', '  ' + line));
+    else push('out', '  It sets no room, era or microphone. Set one with genre space.ir "jazz-club" or genre era "LP, 1975".');
+    if (kept.length) push('out', '  Kept with the genre, and used by nothing yet: ' + kept.join(' · '));
+    push('out', '  Help: #/docs/genres · #/docs/labs · #/docs/mixing');
+    links([['HEAR', 'genre hear'], ['DIFFERS', 'genre differs']], push);
+    return;
+  }
   if (first === 'hear') { host.openComposed(await host.composeGenre(name, 1 + Math.floor(Math.random() * 99999)), name, true); push('out', 'A song of ' + name + '. UNDO brings yours back'); return; }
   if (first === 'edit') { host.openGenre(id); return; }
   if (first === 'differs') { const r = await run(await source(id)), P = r.map && parentOf(r.map); if (!P) { push('out', name + ' has no parent'); return; } for (const [p, a, b] of differences(P, r.whole)) push('out', spoken(p) + ': ' + (b === undefined ? 'none' : G.say(b)) + (a === undefined ? '' : '   (' + r.map.from + ': ' + G.say(a) + ')')); return; }

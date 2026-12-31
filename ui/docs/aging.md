@@ -192,7 +192,7 @@ Table: Settings of the machine Disc
 | --- | --- | --- | --- |
 | **Speed** | 33 1/3, 45 rpm, 78 rpm | 33 1/3 | Sets the time of one turn. |
 | **Wear** | Off to 100% | 20% | Softens fast changes. |
-| **Off centre** | Off to 100% | 10% | Changes the pitch once in each turn. |
+| **Off center** | Off to 100% | 10% | Changes the pitch once in each turn. |
 | **Pre-echo** | Off to 100% | Off | Adds a little of the sound one turn ahead. |
 | **Scratch** | Off to 100% | Off | Adds a click once in each turn. |
 | **Crackle** | Off to 100% | 10% | Adds small clicks at new places on each pass. |

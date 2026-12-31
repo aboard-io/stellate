@@ -143,11 +143,11 @@ end
 note.add notes=speech words=words
 ```
 
-Listen for the fall of the pitch at the end of each phrase. To change a voice of the open song to speech, choose **Spoken** beside **Style** in the box **Voice**.
+Listen for the fall of the pitch at the end of each phrase. To change a voice of the open song to speech, load *Speech synth, spoken*, or switch **Sound** away from **Singer** and choose **Spoken** beside **Style**.
 
 ## A choir
 
-A choir sound has several singers on every note, and it sings chords. A word can be a single vowel, such as `ooh` or `ah`. The next cell holds four chords, each on another vowel.
+A choir can sing a chord on one vowel. This cell uses a different vowel for each chord.
 
 ```spl
 song.init
@@ -170,7 +170,7 @@ Table: The commands of a choir
 
 | Command | Range | Function |
 | --- | --- | --- |
-| [`voice.singers`](ref/cmd-voice.md#voice-singers) | 1 to 4 | Sets how many singers each note has. |
+| [`voice.singers`](ref/cmd-voice.md#voice-singers) | 1 to 8 in SINGER, 1 to 4 otherwise | Singers per note. |
 | [`voice.harmony`](ref/cmd-voice.md#voice-harmony) | | Puts the singers in unison, octaves, fifths or triads. |
 | [`voice.scatter`](ref/cmd-voice.md#voice-scatter) | 0 to 100 | Spreads the moments at which they start. |
 | [`voice.spread`](ref/cmd-voice.md#voice-spread) | 0 to 100 | Spreads their pitch. |
@@ -215,10 +215,10 @@ Table: Commands for one voice
 | [`voice.type`](ref/cmd-voice.md#voice-type) | | Chooses the singer. |
 | [`voice.engine`](ref/cmd-voice.md#voice-engine) | 0 to 6 | Chooses the engine: 0 KLATT, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG, 6 SINGER. |
 | [`voice.style`](ref/cmd-voice.md#voice-style) | | Chooses the way of singing, or speech. |
-| [`voice.phrasing`](ref/cmd-voice.md#voice-phrasing) | 0 to 100 | Sets how much SINGER phrases as a person does. At 0 she keeps to the notes. |
+| [`voice.phrasing`](ref/cmd-voice.md#voice-phrasing) | 0 to 100 | Sets how much SINGER phrases as a person does. At 0 the singer keeps strictly to the notes. |
 | [`voice.vib`](ref/cmd-voice.md#voice-vib) | 0 to 100 | Sets the depth of the vibrato. |
 | [`voice.breath`](ref/cmd-voice.md#voice-breath) | 0 to 100 | Adds air to the tone. |
-| Sing | Words, Ah, Eh, Ee, Oh, Oo | Sing the written syllables or hold one vowel across them. The words stay in the song. |
+| [`track.vowel`](ref/cmd-track.md#track-vowel) | WORDS, AH, EH, EE, OH, OO | Sing the written syllables or hold one vowel across them. The words stay in the song. |
 | [`voice.diction`](ref/cmd-voice.md#voice-diction) | 0 to 100 | Sets how clear the consonants are. |
 
 `note.add` takes words too, in its argument `words`, as the cells above show. [The voice commands](ref/cmd-voice.md) lists every command.

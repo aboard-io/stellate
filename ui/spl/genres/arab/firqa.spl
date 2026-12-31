@@ -41,6 +41,10 @@ let genre = {
     sound: "Accordion, model", plays: "answers", player: "ACCORDION", level: 4,
   },
   voice: {sound: "Alto trio, sung", plays: "unison", player: "CHORUS", octave: -1},
+  space: {
+    ir: "concert-hall", stage: "orchestra", size: 62, walls: 48, ear: 30, aspect: 70,
+  },
+  performer: {profile: "shelf"},
 }
 
 let reading = {

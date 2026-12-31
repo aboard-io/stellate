@@ -55,7 +55,7 @@ Use it when you want a song to start from, or a part that you can change. You ma
 To open the Composer:
 
 1. Open the song menu at the left of the bar.
-2. Choose **Compose…**.
+2. Choose **New > Compose…**.
    The Compose room opens.
 3. Choose a genre, or start from an idea of your own.
 4. Move the dials, and listen to what they do.
@@ -74,15 +74,15 @@ The Studio is where a song is put together. It shows time from left to right and
 
 Use it for every song that you want to finish. The other products lead here.
 
-The Studio is what you see when STELLATE opens: the song, with the editor of what you choose under it. To come back to it from another place, click the cross of that place, or **Song** in the bar.
+The Studio is what you see when STELLATE opens: the song, with the editor of what you choose under it. To come back to it from another place, click the cross of that place, or **Arrange** in the bar.
 
-It gives the others a song to work on. It takes sounds from the Modeler, the Rack and the Voice, and songs from the Composer and Play. **Export…** in the menu of the song makes files for other programs.
+It gives the others a song to work on. It takes sounds from the Modeler, the Rack and the Voice, and songs from the Composer and Play. **Export > Export…** in the song menu makes files for other programs.
 
 Read next: [The window](studio-window.md), [Arranging a song](timeline.md) and [Mixing](mixing.md).
 
 ## Modeler
 
-The Modeler makes the sound of a track. A sound can be a wave, a cube of waves, a recording, or a model that works out how a string, a pipe or a drum moves. NEURON joins up to four models and moves between them.
+The Modeler makes the sound of a track. A sound can be a wave, a cube of waves, a recording, or a model that works out how a string, a pipe or a drum moves.
 
 Use it when a preset is close to what you want, or when you want an instrument that does not exist. You make instruments and kits.
 
@@ -90,10 +90,9 @@ To open the Modeler on a track:
 
 1. Click the name of a track.
 2. Open the instrument tab. It shows the instrument name or, on a phone, **Sound**.
-   The instrument appears, with its effects and its channel.
-3. Click the three dots of the instrument, and choose **Edit sound…**.
-   The NEURON room opens with this sound. It shows the voices and what moves them.
-4. Click the cross at the top right to go back to the song.
+   The instrument controls appear.
+3. On a model track, press **All settings** to open [Model Lab](instrument-panels.md).
+4. Press **Close** to return to the compact view.
 
 It gives the others an instrument. The sound belongs to the track, so the Composer's notes play it, and the Rack can stand in its place. In a script, the `instrument` libraries build one from parts.
 

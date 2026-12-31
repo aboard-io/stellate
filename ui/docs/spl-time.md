@@ -163,7 +163,7 @@ Table: How a lane goes on
 | --- | --- |
 | 0 | LOOP: starts again |
 | 1 | ONCE: plays once, and keeps its last value |
-| 2 | PINGPONG: goes forwards, and then backwards |
+| 2 | PINGPONG: goes forward, and then backward |
 
 ## Sections
 

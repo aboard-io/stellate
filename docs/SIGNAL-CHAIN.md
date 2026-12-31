@@ -37,7 +37,7 @@ Costs are for a stereo sample, native; a sample at 48 kHz lasts 20,833 ns. Wasm 
 | 2 | Track converter colour | device | 0 | small | by choice (CLEAN: none) | - | - |
 | 3 | Pads of a kit: insert, wait, EQ, strip | device | the insert's | as those | as the insert | as those | as those |
 | 4 | Polarity | device | 0 | - | no | step | 0 |
-| 5 | Up to 3 inserts | DRIVE, FUZZ, EXCITER, MULTIMODE, AMP, DIODE CLIP: 4x (2x over 50 kHz) | DRIVE, EXCITER, MULTIMODE, AMP, DIODE CLIP 4, FUZZ 7, LIMITER its lookahead + 15; most 0 | each its own | the drives, by choice | glide inside each | 8 to 170 ns |
+| 5 | Effects grid | Depends on the Lab | The mixer aligns parallel paths | Per effect | Per effect | Per control | Depends on the grid |
 | 6 | Strip EQ: cut, low shelf, bell, high shelf | device, state in 64 bits | 0 | 2 numbers a band | no | glide | 12 ns |
 | 7 | The wait that lines tracks up (PDC) | device | up to 16384 | a ring | no | - | small |
 | 8 | Sidechain tap, trim, REMIX, PLACE, WIDTH | device | 0 | small | no | glide | small |

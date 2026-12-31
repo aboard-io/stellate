@@ -39,8 +39,13 @@ const put = song => {
     }
   }
   if (window.S88_FROZEN) freeze(song);
+  // (asked of the plug-ins that leave with this change, before the engine hears of it)
+  if (M.hosting && known) M.pluginsLeave?.(known, song);
   M.song = known = song;
 };
+/** SONG is one that was here before. Its hosted plug-ins come back as they last were: what one of them was asked for is no edit,
+ * and is not undone with one @param {Song} song */
+const putBack = song => put(M.hosting && M.pluginsBack ? M.pluginsBack(M.song, song) : song);
 // A patch edit can pass back the document's own immutable list. Only lists
 // already admitted here can be shared. Clone all caller-owned input.
 /** @template T @param {T} value @returns {T} */
@@ -233,7 +238,7 @@ Doc.checkpoint = () => {
   const undo = history.splice(0), redo = future.splice(0), others = shared;
   ++away;
   return () => {
-    put(song);
+    putBack(song);
     look = null; trial = null;
     ++songs;
     // Switching songs releases controls and seals the last gesture.
@@ -285,7 +290,7 @@ Doc.load = (song, o = {}) => {
     // (a song written by hand may leave a sound out: it is the plain one)
     const plain = (/** @type {Track} */ t) => t.patch || t.kit || t.mode === 3 ? t : { ...t, patch: M.patch({}) };
     s = { ...s, name: o.name || s.name, tracks: s.tracks.map(plain) };
-    const forget = S.openSounds(s, true), opened = Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
+    const forget = S.openSounds(s, true), opened = Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN', merge: o.merge || null });
     if (!opened) forget();
     else if (opening) M.openPerformance?.();
     return opened;
@@ -484,7 +489,7 @@ function lift() {
     for (const fn of trial.again.values()) if (fn) again.push(fn);
   }
   trial = null;
-  put(base);
+  putBack(base);
   return { ops, back, base, again, who: whos };
 }
 /** what is off for as long as a command takes that has to wait for something @type {{ back: Op[], dropped?: boolean } | null} */
@@ -589,7 +594,7 @@ function drop() {
   look = null; ++looks;
   if (top) top.merge = merge ?? null;
   if (!ops.length) return;
-  put(song);
+  putBack(song);
   changed('undo', inv, [], { look: true, others: [] });
 }
 /** what is only looked at leaves the song. False: there is nothing, or it is kept */
@@ -792,7 +797,7 @@ Doc.sync = label => {
 };
 
 /** @param {Op[]} ops */
-const replay = ops => { if (ops.some(whole)) ++songs; put(O.applyAll(M.song, ops)); };
+const replay = ops => { if (ops.some(whole)) ++songs; putBack(O.applyAll(M.song, ops)); };
 // Rewind a failed run before collapse can evict the oldest undo entry.
 // Replay the same inverses and notify the same listeners as a grouped undo,
 // but keep the redo branch that existed before the first command.

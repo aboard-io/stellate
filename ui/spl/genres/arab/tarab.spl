@@ -25,10 +25,15 @@ let genre = {
   bass: {sound: "Double bass, model", player: "CONTRABASS", reverb: 17},
   chords: {
     sound: "Oud, model", player: "OUD", plays: "line", level: 4, pan: -25, reverb: 24,
+    mic: "Large condenser",
+    mic_near: 0.6,
   },
   lead: {
     sound: "Contralto, sung", player: "SINGER", sings: "MAQAM", level: 3, pan: 1, echo: 6,
+    mic: "Ribbon",
+    mic_near: 0.4,
     reverb: 36,
+    vocal: {style: "folk", breath: 25, vibrato: 45, register: "mix"},
   },
   bassline: {style: "drone and pulse"},
   comping: {style: "heterophony"},
@@ -40,6 +45,19 @@ let genre = {
   counter: {sound: "Violin, model", plays: "varied", player: "KAMANJA", level: -4},
   voice: {sound: "Tenor duet, sung", plays: "refrain", player: "CHORUS", level: 0},
   style: {sound: "world", mix: "ARABIC", glue: 2},
+  era: "Single, 1965",
+  space: {
+    ir: "wood-studio", stage: "quartet", size: 42, walls: 48, ear: 22, aspect: 60,
+  },
+  performer: {
+    profile: "egypt", amount: 100, ornament: "roll", timing: "rubato", articulation: "legato",
+  },
+  qualities: {
+    energy: [30, 50, 75, 90], complexity: 75, tension: [25, 60, 80, 35], warmth: 75,
+  },
+  notation: {font: "sebastian", accidentals: "quarter", repeats: "expand"},
+  canvas: {paper: "parchment", density: "medium"},
+  performance: {mode: "wide", fours: false},
 }
 
 let reading = {

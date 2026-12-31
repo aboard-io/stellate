@@ -20,7 +20,7 @@ Table: Programs written in SPL
 | Studio | A script that makes a `room` | When the studio opens | [The `room` library](ref/lib-room.md) |
 | Tutorial | A map called `tutorial` | As the person works | [Tutorials](#tutorials) |
 
-Only the first two are blocks of the language. Each of them is a small program that goes into the song and keeps working after the script has ended. The others are ordinary scripts of a given shape.
+The first three are blocks of the language. Each of them is a small program that goes into the song and keeps working after the script has ended. The others are ordinary scripts of a given shape.
 
 `panel "NAME"`, `rack "NAME"` and similar lines are not blocks. The language does not know them.
 
@@ -41,7 +41,7 @@ block = WORD ( NAME | STRING ) [ extra ] newline
         "end"
 ```
 
-The word is `effect` or `mangle`. The name is a plain name, or a string when it has a space or another sign in it. A `mangle` can have the word `makes` after its name.
+The word is `effect`, `mangle`, or `game`. The name is a plain name, or a string when it has a space or another sign in it. A `mangle` can have the word `makes` after its name.
 
 ```spl alone
 effect "SOFT CUT"

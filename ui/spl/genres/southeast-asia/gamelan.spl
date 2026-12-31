@@ -53,6 +53,15 @@ let genre = {
   },
   counter: {sound: "Saron, model", plays: "running", player: "PEKING", octave: 1, level: -2},
   style: {sound: "world", mix: "GAMELAN", glue: 2},
+  era: "LP, 1975",
+  space: {
+    ir: "wood-studio", stage: "around", size: 55, walls: 50, ear: 20, aspect: 75,
+  },
+  performer: {timing: "elastic", articulation: "accented"},
+  qualities: {energy: [45, 60, 75, 55], complexity: 85, groove: 70, space: 65},
+  notation: {font: "leland", accidentals: "cents", repeats: "barline"},
+  canvas: {paper: "graph", density: "dense"},
+  performance: {mode: "normal", fours: false},
 }
 
 let reading = {

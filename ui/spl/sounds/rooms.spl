@@ -6,6 +6,7 @@ let section = {
   pages: {
     verblab: {
       title: "Verblab", sound: "effect:VERBLAB", input: "drums",
+      set: {mix: 70, decay: 72},
       say: "Listen for the gap after the stick hits. Pre-delay moves the walls away. Size spreads their echoes apart. Turn down Tone and let the cymbals fade before the drum.",
       dials: {decay: "Decay", size: "Size", pre: "Pre-delay", tone: "Tone", mix: "Mix"},
       draw: [["plate", "decay", "tone"]],

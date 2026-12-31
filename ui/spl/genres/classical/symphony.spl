@@ -33,6 +33,18 @@ let genre = {
     sound: "French horn, model", plays: "counter", player: "HORNS", level: -15,
   },
   voice: {sound: "Oboe, model", plays: "answers", player: "OBOE", level: 5},
+  room: "classical-orchestra",
+  era: "LP, 1975",
+  space: {
+    ir: "concert-hall", stage: "orchestra", size: 75, walls: 58, ear: 35, aspect: 70,
+  },
+  performer: {timing: "rubato", articulation: "legato"},
+  qualities: {
+    energy: [35, 55, 85, 60, 95], complexity: 80, tension: [30, 50, 85, 40], warmth: 65,
+  },
+  notation: {font: "bravura", accidentals: "standard", repeats: "barline"},
+  canvas: {paper: "parchment", density: "dense"},
+  performance: {mode: "normal", fours: false},
 }
 
 let reading = {

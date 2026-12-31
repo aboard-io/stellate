@@ -62,6 +62,8 @@ function boot(opts = {}) {
     { id: 104, name: 'Slot', min: 0, max: 1, default: 0.0, value: 0.0, unit: '', steps: 4, automatable: false, displayText: slotId },
   ];
   const mockSlots = new Map();
+  /** @type {Map<string, string>} */
+  const mockStateBlobs = new Map();
   let mockTakeId = 900;
   const meta = JSON.parse(fs.readFileSync(R + 'samples.json'));
   // the words (spec 21.x) come from the real engine, as WebAssembly: the dictionary, the rules, the syllables, on the
@@ -120,6 +122,22 @@ function boot(opts = {}) {
         return { ok: true, track: t, frozenMediaId: id, frozenHash: 'sha256:' + String(id).padStart(64, '0'), frames: 48000, sampleRate: 48000 };
       }
       case 'host.exportAudio': return { ok: true, name: 'MOCK.wav', files: ['MOCK.wav'], frames: 48000, sampleRate: 48000 };
+      case 'host.cancelExport': case 'host.cancelBounce': return true;
+      case 'host.captureStates': return { refs: {}, plugins: {}, errors: [] };
+      case 'host.markStateUntrusted': return { ok: true };
+      case 'host.heldStates': return { untrusted: [], declined: [] };
+      case 'host.approveStates': return { ok: true, allow: !!(args[0] && args[0].allow) };
+      case 'host.loadStateBlob': return mockStateBlobs.get(String(args[0] || '')) || '';
+      case 'host.saveStateBlob': {
+        const b64 = String(args[0] || '');
+        if (!b64) return '';
+        const raw = Buffer.from(b64, 'base64');
+        const pngApi = Object(Reflect.get(window, 'S88PNG'));
+        const hex = pngApi.sha256Bytes(new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength));
+        const ref = 'sha256:' + hex;
+        mockStateBlobs.set(ref, b64);
+        return ref;
+      }
       case 'getPageSong': return 'null'; // (the host kept no song of the page's)
       case 'getSong': return fs.readFileSync(R + 'songs/river.json', 'utf8');
       case 'getSamples': return eng && engCall(cmd,[]).some((/** @type {{ user?: boolean }} */ s)=>s.user) ? engCall(cmd,[]) : meta.map((m, i) => ({ index: i, name: m.name, group: m.group, cat: m.cat, vel: m.vel, rr: m.rr, rate: m.rate, root: m.root, loop: m.loop, len: m.len, user: false, slices: null }));
@@ -235,13 +253,15 @@ function boot(opts = {}) {
   require(R + 'song-automation.js');
   require(R + 'bridge.js');
   const run = opts.around ? (/** @type {string} */ f) => opts.around(f, () => require(R + f)) : (/** @type {string} */ f) => require(R + f); // (around: tools/later.mjs looks at what each file does)
+  // Node's band module needs the drawers explicitly, even when loaded on
+  // demand. The browser installs them itself in stellate.js.
+  const load = (/** @type {string} */ f) => {
+    const B = run(f);
+    if (f === 'stellate.js' && B.genreBook) { B.setGenres(B.genreBook()); B.usePresets(B.fromDrawers()); }
+  };
   // (S88_LATER=1, or later: as the page has it, the files that wait (ui/later.js) run when something in them is first used)
-  if (opts.later ?? process.env.S88_LATER) { require(R + 'later-index.js'); const L = require(R + 'later.js'); L.trace = opts.later === 'trace'; L.open({ files: OS, run: (/** @type {string} */ f) => { require(R + f); } }); }
-  for (const f of OS) {
-    if (window.S88Later?.waits(f)) continue;
-    if (f === 'stellate.js') { const B = run(f); if (B.genreBook) { B.setGenres(B.genreBook()); B.usePresets(B.fromDrawers()); } continue; }
-    run(f);
-  }
+  if (opts.later ?? process.env.S88_LATER) { require(R + 'later-index.js'); const L = require(R + 'later.js'); L.trace = opts.later === 'trace'; L.open({ files: OS, run: load }); }
+  for (const f of OS) if (!window.S88Later?.waits(f)) load(f);
   const A = window.S88App, O = window.S88Ops, Doc = window.S88Doc, St = window.S88State, X = window.S88Transport;
   if (!opts.around) {
     require(R+'clip-analysis.js');

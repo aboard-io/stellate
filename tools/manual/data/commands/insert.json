@@ -1,6 +1,6 @@
 {
  "about": "Place effects on a track, pad, bus or the Main strip. Join two that touch to send sound from one to the other.",
- "intro": "A track, a drum pad, a bus and a loop each have places for inserts, `slot` 0, 1 and so on. The slot follows the controls. The cell says where the effect sits. Count cells from 0 across five columns, then down to the next row. A loop keeps its effects in series.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `t=2` | a track |\n| `t=0 pad=3` | one pad of a drum track |\n| `g=0` | a bus, or the Main strip with `g=-1` |\n| `loss=0` | one of the 4 loops |\n\nFor `insert.` commands other than `insert.add`, give the `slot` too. The weather commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.",
+ "intro": "A track, a drum pad, a bus and a loop each have places for inserts, `slot` 0, 1 and so on. The slot follows the controls. The cell says where the effect sits. Count cells from 0 across five columns, then down to the next row. A loop keeps its effects in series.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `track=2` | a track |\n| `track=0 pad=3` | one pad of a drum track |\n| `bus=0` | a bus, or the Main strip with `bus=-1` |\n| `loss=0` | one of the 4 loops |\n\nFor `insert.` commands other than `insert.add`, give the `slot` too. The weather commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.",
  "guide": [
   "effects-rack",
   "mixing",
@@ -9,7 +9,7 @@
  "args": {
   "t": "The track, counted from 0.",
   "slot": "The position of the insert, counted from 0.",
-  "pad": "A pad of the drum track `t`, counted from 0, for an insert on that pad alone.",
+  "pad": "The pad on the drum track, counted from 0.",
   "g": "A bus, counted from 0, in place of a track. -1 is the Main strip.",
   "loss": "A loop, counted from 0, in place of a track.",
   "cell": "A place in the grid, from 0 to 14."
@@ -21,7 +21,6 @@
     "type": "The kind of insert, such as `\"LIMITLAB\"` or `\"DELAYLAB\"`."
    },
    "errors": "Choose a strip with an empty place.",
-   "notes": "A pad cannot have a CHOPPER.",
    "example": "insert.add track=2 type=\"DELAYLAB\"\ninsert.mix track=2 slot=0 value=45",
    "see": [
     "insert.type",
@@ -181,7 +180,7 @@
   "insert.duration": {
    "about": "Sets the length of the loop in a TAPE LOOP insert to a note length.",
    "args": {
-    "slot": "The insert, counted from 0: 0, 1 or 2.",
+    "slot": "The insert, counted from 0.",
     "value": "The length: a name such as `\"1/8\"`, `\"1 beat\"` or `\"1 bar\"`, or a number of steps from 1 to 16, where 4 steps are a beat. The value 0 sets the length in milliseconds with the LENGTH knob."
    },
    "needs": "a TAPE LOOP insert, from `studio.put`",
@@ -240,7 +239,7 @@
    },
    "needs": "a design that is a working music effect",
    "changes": "the inserts, and the programs of the song when `prog` is a map",
-   "errors": "`insert.program REFUSED` when no track, bus or loop is named, the program is not a music effect, all 3 places are full, or the song holds 64 programs.",
+   "errors": "`insert.program REFUSED` when no track, bus or loop is named, the program is not a music effect, or the song holds 64 programs.",
    "example": "design.new factory=0\ninsert.program track=2 program=0 knobs=[40, 50, 60, 70]\nsay song.tracks[2].inserts[0].type",
    "see": [
     "insert.add",
@@ -382,7 +381,7 @@
     "key": "The track that needs the room, by its number.",
     "keyPad": "One drum of that track, by its number, when it is a drum track. Without it, the lowest sounds of the whole kit set the dip."
    },
-   "errors": "The two tracks are the same. The message is Choose another track to make room for. All 3 places are full.",
+   "errors": "The two tracks are the same. The message is Choose another track to make room for.",
    "example": "insert.makeRoom track=2 key=0",
    "see": [
     "insert.add",

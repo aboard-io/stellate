@@ -47,7 +47,6 @@ let sounds = {
   tanpura: {preset: "Tanpura, synth", low: 48, level: 76, room: 25},
   sitar: {preset: "Sitar, model", low: 48, level: 76, room: 20},
   koto: {preset: "Koto, model", low: 55, level: 78, room: 25},
-  chip: {preset: "Chip octave lead", low: 60, gate: 70, mono: 1, level: 62},
   breaks: {kit: "Acoustic kit, sampled", level: 84},
   jazz: {kit: "Jazz kit, sampled", swing: 62},
   brushes: {kit: "Brush kit, sampled", swing: 62},

@@ -40,7 +40,9 @@ Table: Compose commands
 | `chord` | `chord <C Am / F G@3 / vi / %>` | Sets the chords of the current section, one bar of four beats each. | `chord C Am F G` |
 | `len` | `len [1..256]` | Sets the length of the pattern in steps. A length that differs from the bar makes the pattern move against it. | `len 19` |
 | `euclid` | `euclid <hits> [steps=16] [pitch]` | Writes hits spread evenly over the steps. Without a pitch it plays the key note, or the kick on a drum track. | `euclid 5 16` |
-| `genre` | `genre <name> / <field> [value] / hear / edit / differs / new <name> / back` | Chooses a genre, changes one field of its script, or plays a song in it. `genre minuet` chooses, `genre dials.trills 60` changes, and `genre hear` plays. | `genre tempo [120, 126]` |
+| `genre` | `genre <name> / list [q] / intel / <field> [value] / hear / edit / differs / new <name> / back` | Chooses a genre, changes one field of its script, or plays a song in it. `genre minuet` chooses, `genre dials.trills 60` changes, and `genre hear` plays. | `genre list jazz` |
+| `genres` | `genres [query]` | Finds genres by a word of their name, and lists each with its tempo, its scale and its room. | `genres maqam` |
+| `explain` | `explain <line-or-id>` | Says what each piece of a one-line song does. Give it a line of your own, or the name of one from `lines`. | `explain acid` |
 | `cloud` | `cloud [low-high ...] [hits n ...] [vel n ...] [hold n ...] [low/mid/high/even] [bars n] [seed n] [chromatic] / cloud again` | Writes random notes in the key inside the bounds you give. Two values for a setting go from the first to the last, and `again` draws new notes. | `cloud c3-c4 c5-c6 hits 4 12 vel 40 110 low` |
 | `vel` | `vel [1..127 ...] [slow/fast]` | Sets how hard the notes are played, on a slope from the first value to the last. | `vel 40 110` |
 | `pitch` | `pitch [note ...] [slow/fast] [chromatic]` | Gives the notes new pitches in the key, from the first to the last you name, and keeps the rhythm. | `pitch c3 c5` |
@@ -75,6 +77,7 @@ Table: Session commands
 | `swing` | `swing <50..75>` | Delays every other step. 50 is straight and 75 is the most. | `swing 58` |
 | `bars` | `bars <1..32>` | Sets the length of the current section in bars. | `bars 8` |
 | `meter` | `meter [num/den]` | Sets the time signature, or prints it when you type the word alone. | `meter 7/8` |
+| `docs` | `docs [topic]` | Prints the chapters of the manual about a subject, as links. | `docs labs` |
 | `section` | `section [add [bars]/copy/repeat/remove/move <n>]` | Lists the sections of the song, or adds, copies, repeats, moves or removes one. | `section copy` |
 | `key` | `key <C..B> [scale]` | Sets the key of the song, and the scale if you name one. The notes that are there do not move. | `key A MINOR` |
 | `scale` | `scale <SCALE>` | Sets the scale of the song, which the commands that work in the key follow. | `scale DORIAN` |
@@ -103,6 +106,9 @@ Table: Mix commands
 | Command | Write | What it does | Example |
 | --- | --- | --- | --- |
 | `master` | `master <0..100>` | Sets the level of the whole mix. | `master 85` |
+| `intel` | `intel` | Prints what the open song is made of: its console, its microphones, its room, its tuning and its Labs, and what its genre keeps with it. | `intel` |
+| `labs` | `labs [ir / <LAB>]` | Lists the effects, the voice and Canvas. `labs ir` lists the 25 recorded rooms of VERBLAB. | `labs ir` |
+| `lab` | `lab <LAB/voice/canvas> [ir=<slug>] [mix=<0..100>] [main]` | Puts one of the ten Labs on the current track, or on the main mix with `main`. `lab voice` opens the sound of the track that sings, and `lab canvas` opens Canvas. | `lab verblab ir=jazz-club mix=35` |
 | `track` | `track <n/name> / track add <poly/mono/drums> [name] / track rename <name> / track remove` | Selects a track by its number or its name, and also adds, renames or removes one. Tracks are counted from 1. | `track bass` |
 | `mute` | `mute [track]` | Silences a track, or lets it sound again if it is silent. | `mute 1` |
 | `solo` | `solo [track]` | Plays a track alone, or ends that if it is on. | `solo lead` |

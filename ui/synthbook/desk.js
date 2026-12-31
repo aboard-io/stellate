@@ -29,7 +29,12 @@ const D = {
   /** WHAT: nothing, or 'turned', a dial, and 'struck', a key: the page is not drawn again for those. @param {string} [what] */
   told(what) { for (const f of [...D.listeners]) f(D, what); }
 };
-let contents = null, all = [], player = null, songs = null, turn = 0, plays = 0;
+/** @typedef {{ id: string, title: string, sentence: string, sounds: string[] }} BookRecord */
+/** @type {Promise<{ records: BookRecord[], without: Record<string, string> }> | null} */
+let contents = null;
+/** @type {BookRecord[]} */
+let all = [];
+let player = null, songs = null, turn = 0, plays = 0;
 
 D.index = () => contents || (contents = Promise.all([read('index.json'), root.S88Library.ready().catch(() => null)]).then(([i]) => {
   if (!i) contents = null;
@@ -63,9 +68,15 @@ D.close = () => {
 
 // ---- the pages
 let sections = null; const pagesOf = new Map();
-/** the sections and what is in each: [{ id, name, kind, about, pages: [[key, title, sound]] }] */
+/** @param {string} name */
+D.foldName = name => name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** @param {[string, string, string, string[], string[]]} row */
+D.names = ([key, title, sound, of = [], aliases = []]) => [
+  key, title, ...aliases, ...[sound, ...of].flatMap(id => [id, id.replace(/^\w+:/, ''), id.replace(/^.*[:.]/, '').replace(/-model$/, '')])
+];
+/** Chapters in reading order, with rows of key, title, sound, related sources and former titles. */
 D.sections = () => sections || (sections = read('pages/index.json').then(l => { if (!l) sections = null; return l || []; }));
-const NUM = n => (typeof n === 'number' ? n : 0);
+const NUM = (/** @type {unknown} */ n) => (typeof n === 'number' ? n : 0);
 /** the dials of a page: those it names, and, where a record names too few, the first others that its sound has */
 async function dialsOf(page) {
   const book = Play(), sound = page.sound;
@@ -81,6 +92,8 @@ async function dialsOf(page) {
   const all = await book.settings(sound,page.set || {});
   const out = Object.keys(page.dials || {}).map(name =>
     all.find((/** @type {{name:string}} */ q) => q.name === name) || placed(name)).filter(Boolean);
+  // A pinned lesson compares exactly the settings heard by its writer.
+  if (page.pins) return out.map(q => ({ ...q, title: page.dials[q.name] || said(q.label || q.name) }));
   // Retain the lesson's named dials, then the remaining layer settings.
   // The book plays an expanded resonator, so use its own writable paths.
   const model = page.section !== 'voices' && (Play().body?.(page.sound) || page.record?.startsWith('model/') ||
@@ -103,7 +116,7 @@ async function dialsOf(page) {
 }
 const said = s => { const t = String(s).replace(/^patch\./, '').replace(/[-_.]+/g, ' ').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
 /** a page as it is written, without opening it; pageOf: which one goes with a record */
-D.peek = async id => {
+D.peek = async (/** @type {string} */ id) => {
   const [sec, key] = String(id).split('/');
   if (!pagesOf.has(sec)) pagesOf.set(sec, (await D.sections()).some(s => s.id === sec) ? await read(`pages/${sec}.json`) : null);
   const found = pagesOf.get(sec)?.[key];
@@ -131,10 +144,10 @@ D.openPage = async id => {
 /** where a dial stands: in the source's own numbers, or one of its choices */
 D.stands = q => (q.name in D.turned ? D.turned[q.name] : q.now);
 /** the same from 0 to 1, for a drawing */
-D.share = name => { const q = D.dials.find(x => x.name === name); if (!q) return null; const v = D.stands(q); return q.choices ? q.choices.indexOf(v) / Math.max(1, q.choices.length - 1) : (NUM(v) - q.lo) / (q.hi - q.lo || 1); };
-D.turn = (name, v) => { if (D.stands(D.dials.find(q => q.name === name)) === v) return; D.turned = { ...D.turned, [name]: v }; ++moves; D.told('turned'); if (D.on) bring(); };
-D.feed = input => { D.input = input; ++moves; D.told(); if (D.on) bring(); };
-D.before = on => { D.past = !!on; ++moves; D.told(); if (D.on) bring(); };
+D.share = (/** @type {string} */ name) => { const q = D.dials.find(x => x.name === name); if (!q) return null; const v = D.stands(q); return q.choices ? q.choices.indexOf(v) / Math.max(1, q.choices.length - 1) : (NUM(v) - q.lo) / (q.hi - q.lo || 1); };
+D.turn = (/** @type {string} */ name, v) => { if (D.stands(D.dials.find(q => q.name === name)) === v) return; D.turned = { ...D.turned, [name]: v }; ++moves; D.told('turned'); if (D.on) bring(); };
+D.feed = (/** @type {string} */ input) => { D.input = input; ++moves; D.told(); if (D.on) bring(); };
+D.before = (/** @type {boolean} */ on) => { D.past = !!on; ++moves; D.told(); if (D.on) bring(); };
 let moves = 0;
 const RIFF = 'C3 D#3 G3 A#3 C4- G3- ';
 async function pageSong(notes = true) {
@@ -253,7 +266,7 @@ D.preview = async sound => {
     setTimeout(() => { if (mine === plays) D.stop(); }, 3500);
   } catch (e) { if (mine === plays) silent(e); }
 };
-D.hold = (kind, i) => {
+D.hold = (/** @type {string} */ kind, /** @type {number} */ i) => {
   const list = D.record && D.record[kind];
   if (!list || !list[i]) return false;
   D.held = { kind, i };

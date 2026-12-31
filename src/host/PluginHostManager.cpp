@@ -13,6 +13,10 @@
 #include <csignal>
 #include <sys/select.h>
 #include <sys/wait.h>
+#if defined(__APPLE__)
+#include <spawn.h>
+extern char** environ;
+#endif
 #endif
 
 #if defined(S88_HAS_JUCE) && S88_HAS_JUCE
@@ -60,6 +64,27 @@ bool writeFile(const std::string& path, const std::string& content) {
     }
 }
 
+// Whole or not at all: a file that says what may not be loaded is never half written.
+bool replaceFile(const std::string& path, const std::string& content) {
+    const std::string next = path + ".new";
+    if (!writeFile(next, content)) return false;
+    std::error_code ec;
+    fs::rename(next, path, ec);
+    return !ec;
+}
+
+std::string heldReason(const ExternalHostSlot& s) {
+    if (s.stateDeclined.load(std::memory_order_acquire))
+        return "its saved state came from an opened file and was declined";
+    if (s.stateAwaitingApproval.load(std::memory_order_acquire))
+        return "its saved state came from an opened file and waits for your approval";
+    return {};
+}
+
+std::string slotName(const ExternalHostSlot& s) {
+    return s.spec.name.empty() ? s.spec.pluginId : s.spec.name;
+}
+
 int64_t bundleMtime(const std::string& path) {
     std::error_code ec;
     const auto ft = fs::last_write_time(path, ec);
@@ -71,10 +96,14 @@ int64_t bundleMtime(const std::string& path) {
 
 Json specToJson(const PluginSlotSpec& s) {
     Json o = Json::object();
+    if (!s.uid.empty()) o.set("uid", s.uid);
     o.set("pluginId", s.pluginId);
     o.set("name", s.name);
     o.set("vendor", s.vendor);
     o.set("bundlePath", s.bundlePath);
+    if (!s.fileOrIdentifier.empty()) o.set("fileOrIdentifier", s.fileOrIdentifier);
+    if (s.uniqueId != 0) o.set("uniqueId", s.uniqueId);
+    if (s.deprecatedUid != 0) o.set("deprecatedUid", s.deprecatedUid);
     o.set("format", std::string(pluginFormatName(s.format)));
     o.set("isInstrument", s.isInstrument);
     o.set("bypass", s.bypass);
@@ -92,15 +121,20 @@ Json specToJson(const PluginSlotSpec& s) {
 PluginSlotSpec specFromJson(const Json& j) {
     PluginSlotSpec s;
     if (!j.isObject()) return s;
+    s.uid = j["uid"].str("");
     s.pluginId = j["pluginId"].str("");
     s.name = j["name"].str(s.pluginId);
     s.vendor = j["vendor"].str("");
     s.bundlePath = j["bundlePath"].str("");
+    s.fileOrIdentifier = j["fileOrIdentifier"].str("");
+    s.uniqueId = j["uniqueId"].integer(0);
+    s.deprecatedUid = j["deprecatedUid"].integer(0);
     s.format = pluginFormatFrom(j["format"].str("CLAP"));
     s.isInstrument = j["isInstrument"].num(0) != 0;
     s.bypass = j["bypass"].num(0) != 0;
     s.reportedLatencySamples = j["latencySamples"].integer(0);
     s.stateRef = j["stateRef"].str("");
+    s.untrustedState = j["untrustedState"].num(0) != 0;
     s.frozenMediaId = j["frozenMediaId"].integer(0);
     s.frozenName = j["frozenName"].str("");
     s.frozenHash = j["frozenHash"].str("");
@@ -128,29 +162,75 @@ Json paramsToJson(const std::vector<PluginParamDesc>& list) {
 }
 
 #if S88_HAS_POSIX_IPC
+// Spawns child without leaking unintended open file descriptors (POSIX_SPAWN_CLOEXEC_DEFAULT on macOS).
+pid_t spawnIsolated(const std::string& exe, const std::vector<std::string>& args,
+                    const std::vector<int>& inheritFds, int stdoutDupFd = -1) {
+    std::vector<char*> argv;
+    argv.reserve(args.size() + 2);
+    argv.push_back(const_cast<char*>(exe.c_str()));
+    for (const auto& a : args) argv.push_back(const_cast<char*>(a.c_str()));
+    argv.push_back(nullptr);
+
+#if defined(__APPLE__)
+    posix_spawnattr_t attr;
+    posix_spawn_file_actions_t actions;
+    if (posix_spawnattr_init(&attr) != 0) return -1;
+    if (posix_spawn_file_actions_init(&actions) != 0) {
+        posix_spawnattr_destroy(&attr);
+        return -1;
+    }
+    short flags = POSIX_SPAWN_CLOEXEC_DEFAULT;
+    posix_spawnattr_setflags(&attr, flags);
+    posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0);
+    if (stdoutDupFd >= 0) {
+        posix_spawn_file_actions_adddup2(&actions, stdoutDupFd, STDOUT_FILENO);
+    } else {
+        posix_spawn_file_actions_addopen(&actions, STDOUT_FILENO, "/dev/null", O_WRONLY, 0);
+    }
+    posix_spawn_file_actions_addinherit_np(&actions, STDERR_FILENO);
+    for (int fd : inheritFds) {
+        if (fd >= 0) posix_spawn_file_actions_addinherit_np(&actions, fd);
+    }
+    pid_t child = -1;
+    const int rc = ::posix_spawn(&child, exe.c_str(), &actions, &attr, argv.data(), environ);
+    posix_spawn_file_actions_destroy(&actions);
+    posix_spawnattr_destroy(&attr);
+    return rc == 0 ? child : -1;
+#else
+    const pid_t child = ::fork();
+    if (child < 0) return -1;
+    if (child == 0) {
+        if (stdoutDupFd >= 0) ::dup2(stdoutDupFd, STDOUT_FILENO);
+        for (int fd : inheritFds) if (fd >= 0) ::fcntl(fd, F_SETFD, 0);
+        const long maxFd = std::min<long>(std::max<long>(256, ::sysconf(_SC_OPEN_MAX)), 65536);
+        for (int fd = 3; fd < int(maxFd); ++fd) {
+            if (std::find(inheritFds.begin(), inheritFds.end(), fd) == inheritFds.end()) ::close(fd);
+        }
+        ::execv(exe.c_str(), argv.data());
+        ::_exit(127);
+    }
+    return child;
+#endif
+}
+
 // Runs `<workerExe> --scan <bundlePath>` in a short-lived child with a 15 s timeout.
 bool runOutOfProcessScan(const std::string& workerExe, const std::string& bundlePath,
-                         std::vector<PluginRegistryEntry>& out, bool& crashed, std::string& reason) {
+                         std::vector<PluginRegistryEntry>& out, bool& crashed, std::string& reason,
+                         const std::atomic<bool>* cancel) {
     crashed = false;
     int pfd[2] = { -1, -1 };
     if (::pipe(pfd) != 0) {
         reason = "pipe() failed";
         return false;
     }
-    const pid_t child = ::fork();
+    ::fcntl(pfd[0], F_SETFD, FD_CLOEXEC);
+    ::fcntl(pfd[1], F_SETFD, FD_CLOEXEC);
+    const pid_t child = spawnIsolated(workerExe, { "--scan", bundlePath }, {}, pfd[1]);
     if (child < 0) {
         ::close(pfd[0]);
         ::close(pfd[1]);
-        reason = "fork() failed";
+        reason = "posix_spawn() failed";
         return false;
-    }
-    if (child == 0) {
-        ::close(pfd[0]);
-        ::dup2(pfd[1], STDOUT_FILENO);
-        ::close(pfd[1]);
-        const char* argv[] = { workerExe.c_str(), "--scan", bundlePath.c_str(), nullptr };
-        ::execv(workerExe.c_str(), const_cast<char* const*>(argv));
-        ::_exit(127);
     }
     ::close(pfd[1]);
     setNonBlocking(pfd[0]);
@@ -159,9 +239,10 @@ bool runOutOfProcessScan(const std::string& workerExe, const std::string& bundle
     const int64_t deadlineNs = monotonicNowNs() + 15000000000LL;
     bool timedOut = false;
     for (;;) {
+        const bool cancelled = cancel && cancel->load(std::memory_order_acquire);
         char chunk[4096];
         const ssize_t r = ::read(pfd[0], chunk, sizeof(chunk));
-        if (r > 0) { stdoutBuf.append(chunk, size_t(r)); continue; }
+        if (r > 0 && !cancelled) { stdoutBuf.append(chunk, size_t(r)); continue; }
         int st = 0;
         const pid_t w = ::waitpid(child, &st, WNOHANG);
         if (w == child) {
@@ -179,11 +260,14 @@ bool runOutOfProcessScan(const std::string& workerExe, const std::string& bundle
             }
             break;
         }
-        if (monotonicNowNs() >= deadlineNs) {
-            timedOut = true;
-            ::kill(child, SIGKILL);
-            ::waitpid(child, &st, 0);
+        if (cancelled || monotonicNowNs() >= deadlineNs) {
+            timedOut = !cancelled;
+            if (child > 0 && ::waitpid(child, &st, WNOHANG) == 0) {
+                ::kill(child, SIGKILL);
+                while (::waitpid(child, &st, 0) < 0 && errno == EINTR) {}
+            }
             ::close(pfd[0]);
+            if (cancelled) { reason = "Scan cancelled"; return false; }
             break;
         }
         struct pollfd pf {};
@@ -230,14 +314,30 @@ SandboxClientInstance::~SandboxClientInstance() {
     teardown();
 }
 
+void SandboxClientInstance::reapOrKillUnlocked(bool forceKill) {
+    const int child = pid.load(std::memory_order_acquire);
+    if (child <= 0) return;
+    int st = 0;
+    const pid_t w = ::waitpid(pid_t(child), &st, WNOHANG);
+    if (w == pid_t(child) || (w < 0 && errno == ECHILD)) {
+        pid.store(-1, std::memory_order_release);
+        return;
+    }
+    if (!forceKill || w != 0) return;
+    ::kill(pid_t(child), SIGKILL);
+    while (::waitpid(pid_t(child), &st, 0) < 0 && errno == EINTR) {}
+    pid.store(-1, std::memory_order_release);
+}
+
+void SandboxClientInstance::notifyWake(double graceMs) {
+    const int64_t until = monotonicNowNs() + int64_t(std::max(0.0, graceMs) * 1e6);
+    int64_t cur = wakeGraceUntilNs.load(std::memory_order_acquire);
+    while (cur < until && !wakeGraceUntilNs.compare_exchange_weak(cur, until, std::memory_order_acq_rel)) {}
+}
+
 void SandboxClientInstance::killHungWorker() {
     std::lock_guard<std::mutex> lock(ipcMu);
-    if (pid > 0) {
-        ::kill(pid, SIGKILL);
-        int st = 0;
-        ::waitpid(pid, &st, 0);
-        pid = -1;
-    }
+    reapOrKillUnlocked(true);
     if (clientFd >= 0) { ::close(clientFd); clientFd = -1; }
     // The render in flight still owns the doorbells. Close them at teardown.
     killRequested.store(false, std::memory_order_release);
@@ -249,6 +349,10 @@ void SandboxClientInstance::killHungWorker() {
 
 void SandboxClientInstance::teardown() {
     std::lock_guard<std::mutex> lock(ipcMu);
+    teardownUnlocked();
+}
+
+void SandboxClientInstance::teardownUnlocked() {
     if (shm) {
         shm->cmd = 3u;
         if (reqWriteFd >= 0) doorbellSignal(reqWriteFd);
@@ -263,25 +367,27 @@ void SandboxClientInstance::teardown() {
     }
     if (reqWriteFd >= 0) { ::close(reqWriteFd); reqWriteFd = -1; }
     if (doneReadFd >= 0) { ::close(doneReadFd); doneReadFd = -1; }
-    if (pid > 0) {
+    if (const int child = pid.load(std::memory_order_acquire); child > 0) {
         int status = 0;
         for (int tries = 0; tries < 20; ++tries) {
-            const pid_t r = ::waitpid(pid, &status, WNOHANG);
-            if (r == pid || r < 0) { pid = -1; break; }
+            const pid_t r = ::waitpid(pid_t(child), &status, WNOHANG);
+            if (r == pid_t(child) || (r < 0 && errno == ECHILD)) {
+                pid.store(-1, std::memory_order_release);
+                break;
+            }
             ::usleep(5000);
         }
-        if (pid > 0) {
-            ::kill(pid, SIGKILL);
-            ::waitpid(pid, &status, 0);
-            pid = -1;
-        }
+        reapOrKillUnlocked(true);
     }
     closeShm(shm, shmFd, true);
     shm = nullptr;
     shmFd = -1;
     lastSentJob.store(0, std::memory_order_release);
     missCount.store(0, std::memory_order_release);
+    lastCallbackNs.store(0, std::memory_order_release);
+    wakeGraceUntilNs.store(0, std::memory_order_release);
     killRequested.store(false, std::memory_order_release);
+    hostGestureRd = 0;
 }
 
 void SandboxClientInstance::markCrashed(const std::string& reason) {
@@ -291,20 +397,18 @@ void SandboxClientInstance::markCrashed(const std::string& reason) {
     info.lastError = reason;
     if (clientFd >= 0) { ::close(clientFd); clientFd = -1; }
     // The render in flight still owns the doorbells. Close them at teardown.
-    if (pid > 0) {
-        int st = 0;
-        const pid_t r = ::waitpid(pid, &st, WNOHANG);
-        if (r == pid) pid = -1;
-    }
+    // Kill a hung worker immediately on control-thread failure so no orphan remains.
+    reapOrKillUnlocked(true);
 }
 
 bool SandboxClientInstance::sendAndWait(SandboxMsgType type, const void* payload, uint32_t bytes,
                                         SandboxHeader& ackHdr, std::vector<uint8_t>& ackPayload) {
-    if (clientFd < 0) return false;
-    const uint64_t seq = seqCounter.fetch_add(1);
-    if (!sendMsg(clientFd, type, seq, payload, bytes)) return false;
-    if (!recvMsg(clientFd, ackHdr, ackPayload)) return false;
-    return ackHdr.seq == seq;
+    bool connectionLost = false;
+    const bool ok = sendAndWaitControl(clientFd, seqCounter, type, payload, bytes, ackHdr, ackPayload, connectionLost);
+    if (!ok && connectionLost) {
+        markCrashed("Worker control connection lost");
+    }
+    return ok;
 }
 
 bool SandboxClientInstance::sendAndWait(SandboxMsgType type, const std::string& payload,
@@ -355,32 +459,20 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
 
     for (int fd : {clientFd, control[1], reqPipe[0], reqPipe[1], donePipe[0], donePipe[1]})
         ::fcntl(fd, F_SETFD, FD_CLOEXEC);
-    const pid_t child = ::fork();
+    const pid_t child = spawnIsolated(
+        workerPath,
+        { "--control-fd", controlArg, "--req-fd", reqArg, "--done-fd", doneArg },
+        { control[1], reqPipe[0], donePipe[1], shmFd });
     if (child < 0) {
         ::close(control[1]);
         ::close(reqPipe[0]); ::close(reqPipe[1]);
         ::close(donePipe[0]); ::close(donePipe[1]);
-        info.lastError = "fork() failed for plugin worker";
+        info.lastError = "posix_spawn() failed for plugin worker";
         state.store(PluginState::Crashed, std::memory_order_release);
         if (errorOut) *errorOut = info.lastError;
         return false;
     }
-    if (child == 0) {
-        for (int fd : {control[1], reqPipe[0], donePipe[1], shmFd})
-            ::fcntl(fd, F_SETFD, 0);
-        ::close(reqPipe[1]);
-        ::close(donePipe[0]);
-        const char* argv[] = {
-            workerPath.c_str(),
-            "--control-fd", controlArg.c_str(),
-            "--req-fd", reqArg.c_str(),
-            "--done-fd", doneArg.c_str(),
-            nullptr
-        };
-        ::execv(workerPath.c_str(), const_cast<char* const*>(argv));
-        ::_exit(127);
-    }
-    pid = int(child);
+    pid.store(int(child), std::memory_order_release);
     ::close(control[1]);
     ::close(reqPipe[0]);
     ::close(donePipe[1]);
@@ -389,7 +481,7 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
     setNonBlocking(reqWriteFd);
     setNonBlocking(doneReadFd);
 
-    const timeval timeout {3, 0};
+    const timeval timeout {15, 0};
     ::setsockopt(clientFd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
     ::setsockopt(clientFd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
     SandboxHeader ack {};
@@ -408,6 +500,9 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
     loadReq.set("name", info.name);
     loadReq.set("vendor", info.vendor);
     loadReq.set("bundlePath", info.bundlePath);
+    if (!info.fileOrIdentifier.empty()) loadReq.set("fileOrIdentifier", info.fileOrIdentifier);
+    if (info.uniqueId != 0) loadReq.set("uniqueId", info.uniqueId);
+    if (info.deprecatedUid != 0) loadReq.set("deprecatedUid", info.deprecatedUid);
     loadReq.set("format", std::string(pluginFormatName(info.format)));
     loadReq.set("isInstrument", info.isInstrument);
     if (!sendAndWait(SandboxMsgType::Load, loadReq.dump(), ack, resp) || ack.type != uint32_t(SandboxMsgType::LoadAck)) {
@@ -420,6 +515,7 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
     if (!ok || loadAck["ok"].num(0) == 0) {
         info.lastError = ok ? loadAck["error"].str("Plugin load refused") : "Bad LoadAck";
         state.store(PluginState::Missing, std::memory_order_release);
+        teardownUnlocked();
         if (errorOut) *errorOut = info.lastError;
         return false;
     }
@@ -427,13 +523,14 @@ bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
     if (loadAck["vendor"].isString()) info.vendor = loadAck["vendor"].str(info.vendor);
     if (loadAck["isInstrument"].isNumber()) info.isInstrument = loadAck["isInstrument"].num(0) != 0;
     editorAvailable.store(loadAck["hasEditor"].num(0) != 0, std::memory_order_release);
-    latency.store(std::max(0, loadAck["latency"].integer(0)), std::memory_order_release);
+    latency.store(std::clamp(loadAck["latency"].integer(0), 0, kMaxPluginLatencySamples), std::memory_order_release);
     info.reportedLatencySamples = latency.load(std::memory_order_relaxed);
     info.state = PluginState::Live;
     info.lastError.clear();
     lastSentJob.store(0, std::memory_order_release);
     missCount.store(0, std::memory_order_release);
     killRequested.store(false, std::memory_order_release);
+    hostGestureRd = 0;
     state.store(PluginState::Live, std::memory_order_release);
     return true;
 }
@@ -455,7 +552,7 @@ void SandboxClientInstance::prepare(double sampleRate, int maxBlock) {
     bool ok = false;
     const Json j = Json::parse(std::string(resp.begin(), resp.end()), &ok);
     if (ok && j["latency"].isNumber()) {
-        const int lat = std::max(0, j["latency"].integer(0));
+        const int lat = std::clamp(j["latency"].integer(0), 0, kMaxPluginLatencySamples);
         latency.store(lat, std::memory_order_release);
         info.reportedLatencySamples = lat;
     }
@@ -517,11 +614,56 @@ void SandboxClientInstance::processWithContext(float* const* inCh, int numIn,
     const bool offline = nonRealtime.load(std::memory_order_acquire);
     const double sr = preparedSr.load(std::memory_order_acquire);
     const double deadlineMs = rtDeadlineMs(numSamples, sr, offline);
+    const int64_t nowNs = monotonicNowNs();
+    const int64_t prevNs = lastCallbackNs.exchange(nowNs, std::memory_order_relaxed);
+    // A long gap between callbacks (> 250 ms) indicates system sleep/wake or device stall.
+    // Grant a 2 s wake grace window so healthy normal-priority workers are not killed on wake.
+    if (!offline && prevNs > 0 && (nowNs - prevNs) > 250000000LL) {
+        const int64_t graceEnd = nowNs + 2000000000LL;
+        int64_t curGrace = wakeGraceUntilNs.load(std::memory_order_acquire);
+        while (curGrace < graceEnd && !wakeGraceUntilNs.compare_exchange_weak(curGrace, graceEnd, std::memory_order_acq_rel)) {}
+    }
+    const auto inWakeGrace = [&]() {
+        return !offline && monotonicNowNs() < wakeGraceUntilNs.load(std::memory_order_acquire);
+    };
+
+    // Waits until blk->doneSeq >= targetSeq or deadlineMs elapses, ignoring stale doorbell bytes.
+    auto waitDoneUntil = [&](uint64_t targetSeq, double maxWaitMs) -> int {
+        if (blk->doneSeq.load(std::memory_order_acquire) >= targetSeq) return 1;
+        if (maxWaitMs <= 0.0) {
+            doorbellDrain(rFd);
+            return blk->doneSeq.load(std::memory_order_acquire) >= targetSeq ? 1 : 0;
+        }
+        const int64_t waitEndNs = monotonicNowNs() + int64_t(maxWaitMs * 1e6);
+        for (;;) {
+            if (blk->doneSeq.load(std::memory_order_acquire) >= targetSeq) return 1;
+            const int64_t remNs = waitEndNs - monotonicNowNs();
+            if (remNs <= 0) return 0;
+            int w = 0;
+#if !defined(__APPLE__)
+            if (blk->usePosixSem) {
+                struct timespec ts {};
+                ::clock_gettime(CLOCK_REALTIME, &ts);
+                ts.tv_sec += remNs / 1000000000LL;
+                ts.tv_nsec += remNs % 1000000000LL;
+                if (ts.tv_nsec >= 1000000000L) { ts.tv_sec += 1; ts.tv_nsec -= 1000000000L; }
+                w = (::sem_timedwait(&blk->doneSem, &ts) == 0) ? 1 : (errno == ETIMEDOUT ? 0 : -1);
+            } else
+#endif
+            w = doorbellWait(rFd, double(remNs) / 1e6);
+            if (w < 0) return -1;
+            if (blk->doneSeq.load(std::memory_order_acquire) >= targetSeq) return 1;
+            if (w == 0) return 0;
+            // Stale doorbell byte consumed; continue waiting until deadline for targetSeq.
+        }
+    };
 
     // If a previous job is still running (hung/slow worker), do not overwrite ShmAudioBlock.
+    // During wake grace, check non-blockingly so a waking worker cannot starve the audio thread.
     const uint64_t prevJob = lastSentJob.load(std::memory_order_acquire);
     if (blk->doneSeq.load(std::memory_order_acquire) < prevJob) {
-        const int waitRes = doorbellWait(rFd, deadlineMs);
+        const double prevWaitMs = inWakeGrace() ? 0.0 : deadlineMs;
+        const int waitRes = waitDoneUntil(prevJob, prevWaitMs);
         if (waitRes < 0) {
             state.store(PluginState::Crashed, std::memory_order_release);
             latency.store(0, std::memory_order_release);
@@ -530,16 +672,19 @@ void SandboxClientInstance::processWithContext(float* const* inCh, int numIn,
             return;
         }
         if (blk->doneSeq.load(std::memory_order_acquire) < prevJob) {
-            const uint32_t misses = missCount.fetch_add(1, std::memory_order_acq_rel) + 1;
-            if (misses >= kMaxConsecutiveMisses) {
-                state.store(PluginState::Crashed, std::memory_order_release);
-                latency.store(0, std::memory_order_release);
-                killRequested.store(true, std::memory_order_release);
+            if (!inWakeGrace()) {
+                const uint32_t misses = missCount.fetch_add(1, std::memory_order_acq_rel) + 1;
+                if (misses >= kMaxConsecutiveMisses) {
+                    state.store(PluginState::Crashed, std::memory_order_release);
+                    latency.store(0, std::memory_order_release);
+                    killRequested.store(true, std::memory_order_release);
+                }
             }
             silence();
             return;
         }
         missCount.store(0, std::memory_order_release);
+        wakeGraceUntilNs.store(0, std::memory_order_release);
     }
 
     doorbellDrain(rFd);
@@ -555,7 +700,7 @@ void SandboxClientInstance::processWithContext(float* const* inCh, int numIn,
     blk->hasSidechain = hasSide ? 1u : 0u;
     blk->nonRealtime = offline ? 1u : 0u;
     blk->transport = ctx.transport;
-    blk->cmd = 1u;
+    blk->cmd.store(1u, std::memory_order_release);
 
     int mc = 0;
     if (ctx.midi) for (int i = 0; i < ctx.numMidi; ++i) queueExternal(blk->midi, mc, ctx.midi[i]);
@@ -593,19 +738,8 @@ void SandboxClientInstance::processWithContext(float* const* inCh, int numIn,
         return;
     }
 
-    int waitRes = 0;
-#if !defined(__APPLE__)
-    if (blk->usePosixSem) {
-        struct timespec ts {};
-        ::clock_gettime(CLOCK_REALTIME, &ts);
-        const int64_t ns = int64_t(deadlineMs * 1e6);
-        ts.tv_sec += ns / 1000000000LL;
-        ts.tv_nsec += ns % 1000000000LL;
-        if (ts.tv_nsec >= 1000000000L) { ts.tv_sec += 1; ts.tv_nsec -= 1000000000L; }
-        waitRes = (::sem_timedwait(&blk->doneSem, &ts) == 0) ? 1 : (errno == ETIMEDOUT ? 0 : -1);
-    } else
-#endif
-    waitRes = doorbellWait(rFd, deadlineMs);
+    const double jobWaitMs = inWakeGrace() ? std::min(deadlineMs, 0.5) : deadlineMs;
+    const int waitRes = waitDoneUntil(nextJob, jobWaitMs);
 
     if (waitRes < 0) {
         state.store(PluginState::Crashed, std::memory_order_release);
@@ -615,23 +749,28 @@ void SandboxClientInstance::processWithContext(float* const* inCh, int numIn,
         return;
     }
     if (waitRes == 0 || blk->doneSeq.load(std::memory_order_acquire) < nextJob) {
-        bool died = false;
-        if (pid > 0) {
-            int wst = 0;
-            if (::waitpid(pid, &wst, WNOHANG) == pid) died = true;
-        }
-        const uint32_t misses = missCount.fetch_add(1, std::memory_order_acq_rel) + 1;
-        if (died || misses >= kMaxConsecutiveMisses) {
+        // Never call waitpid on the audio thread: worker death closes doneReadFd (waitRes < 0)
+        // and hung workers are reaped/killed off the audio thread via reapHungWorkers().
+        if (offline) {
             state.store(PluginState::Crashed, std::memory_order_release);
             latency.store(0, std::memory_order_release);
-            killRequested.store(!died, std::memory_order_release);
+            killRequested.store(true, std::memory_order_release);
+        } else if (!inWakeGrace()) {
+            const uint32_t misses = missCount.fetch_add(1, std::memory_order_acq_rel) + 1;
+            if (misses >= kMaxConsecutiveMisses) {
+                state.store(PluginState::Crashed, std::memory_order_release);
+                latency.store(0, std::memory_order_release);
+                killRequested.store(true, std::memory_order_release);
+            }
         }
         silence();
         return;
     }
 
     missCount.store(0, std::memory_order_release);
-    latency.store(int(blk->latencySamples.load(std::memory_order_acquire)), std::memory_order_release);
+    wakeGraceUntilNs.store(0, std::memory_order_release);
+    const uint32_t rawLat = blk->latencySamples.load(std::memory_order_acquire);
+    latency.store(int(std::min<uint32_t>(rawLat, uint32_t(kMaxPluginLatencySamples))), std::memory_order_release);
     for (int c = 0; c < nOut; ++c) {
         if (outCh && outCh[c]) std::memcpy(outCh[c], blk->out[c], size_t(n) * sizeof(float));
     }
@@ -712,32 +851,96 @@ bool SandboxClientInstance::getState(std::vector<uint8_t>& out) const {
         out = cachedState;
         return !cachedState.empty();
     }
-    SandboxHeader ack {};
-    if (!const_cast<SandboxClientInstance*>(this)->sendAndWait(SandboxMsgType::GetState, "", ack, out)) {
-        out = cachedState;
-        return false;
-    }
-    const_cast<SandboxClientInstance*>(this)->cachedState = out;
-    return true;
+    auto* self = const_cast<SandboxClientInstance*>(this);
+    return readChunkedStateControl(
+        [&](SandboxMsgType type, const void* payload, uint32_t bytes,
+            SandboxHeader& ack, std::vector<uint8_t>& resp) {
+            return self->sendAndWait(type, payload, bytes, ack, resp);
+        },
+        out, self->cachedState, self->info.lastError);
 }
 
 bool SandboxClientInstance::setState(const std::vector<uint8_t>& data) {
     std::lock_guard<std::mutex> lock(ipcMu);
-    cachedState = data;
-    if (state.load(std::memory_order_acquire) != PluginState::Live) return false;
-    SandboxHeader ack {};
-    std::vector<uint8_t> resp;
-    if (!sendAndWait(SandboxMsgType::SetState, data.data(), uint32_t(data.size()), ack, resp)) {
-        markCrashed("Worker died during setState");
+    if (data.size() > kSandboxMaxStateBytes) {
+        info.lastError = "Plug-in state too large (" + std::to_string(data.size()) +
+            " bytes; limit is 64 MiB); keeping previous state";
         return false;
     }
-    return !resp.empty() && resp[0] != 0;
+    if (data.empty()) {
+        cachedState.clear();
+        return true;
+    }
+    if (state.load(std::memory_order_acquire) != PluginState::Live) {
+        cachedState = data;
+        return false;
+    }
+    if (data.size() <= kSandboxStateChunkBytes) {
+        SandboxHeader ack {};
+        std::vector<uint8_t> resp;
+        if (!sendAndWait(SandboxMsgType::SetState, data.data(), uint32_t(data.size()), ack, resp)) {
+            markCrashed("Worker died during setState");
+            return false;
+        }
+        const bool ok = !resp.empty() && resp[0] == 1u;
+        if (ok) cachedState = data;
+        else info.lastError = "Plug-in refused state; keeping previous state";
+        return ok;
+    }
+    // Send large states in 1 MiB chunks so payloads > 16 MiB never exceed kSandboxMaxMsgBytes.
+    const uint32_t total = uint32_t(data.size());
+    std::vector<uint8_t> packet;
+    for (uint32_t off = 0; off < total; off += kSandboxStateChunkBytes) {
+        const uint32_t len = std::min<uint32_t>(kSandboxStateChunkBytes, total - off);
+        const uint32_t flags = (off + len >= total) ? 1u : 0u;
+        packet.resize(12 + len);
+        std::memcpy(packet.data(), &total, 4);
+        std::memcpy(packet.data() + 4, &off, 4);
+        std::memcpy(packet.data() + 8, &flags, 4);
+        std::memcpy(packet.data() + 12, data.data() + off, len);
+        SandboxHeader ack {};
+        std::vector<uint8_t> resp;
+        if (!sendAndWait(SandboxMsgType::SetStateChunk, packet.data(), uint32_t(packet.size()), ack, resp)) {
+            markCrashed("Worker died during chunked setState");
+            return false;
+        }
+        const uint8_t st = resp.empty() ? 0u : resp[0];
+        if (st == 2u) {
+            info.lastError = "Plug-in state exceeds 64 MiB limit; keeping previous state";
+            return false;
+        }
+        if (st != 1u) {
+            info.lastError = "Plug-in refused state chunk; keeping previous state";
+            return false;
+        }
+    }
+    cachedState = data;
+    return true;
 }
 
 bool SandboxClientInstance::popTouch(uint32_t& id) {
     const uint64_t event = shm ? shm->touch.exchange(0) : 0;
     id = uint32_t(event);
     return event != 0;
+}
+
+bool SandboxClientInstance::popGestureEnd(uint32_t& id, float& value, float& startValue) {
+    if (!shm) return false;
+    const uint32_t r = hostGestureRd;
+    const uint32_t w = shm->gestureWr.load(std::memory_order_acquire);
+    if (r >= kShmMaxGestures || w >= kShmMaxGestures || r == w) return false;
+    const ExternalGestureEvent ev = shm->gestures[r];
+    id = ev.paramId;
+    value = std::isfinite(ev.value) ? std::clamp(ev.value, 0.f, 1.f) : 0.f;
+    startValue = (std::isfinite(ev.startValue) && ev.startValue >= 0.f) ? std::clamp(ev.startValue, 0.f, 1.f) : -1.f;
+    hostGestureRd = (r + 1u) % kShmMaxGestures;
+    shm->gestureRd.store(hostGestureRd, std::memory_order_release);
+    return true;
+}
+
+bool SandboxClientInstance::popGestureEnd(uint32_t& id, float& value) {
+    float ignoredStart = -1.f;
+    return popGestureEnd(id, value, ignoredStart);
 }
 
 bool SandboxClientInstance::openEditor() {
@@ -836,8 +1039,43 @@ std::vector<std::string> PluginHostManager::defaultPluginDirectories() {
     return dirs;
 }
 
+// Beside the registry, and not in it: a rescan or a lost registry approves nothing.
+std::string PluginHostManager::trustPath() const {
+    return regPath.empty() ? std::string() : (fs::path(regPath).parent_path() / "plugin-states.json").string();
+}
+
+void PluginHostManager::loadTrustUnlocked() {
+    const std::string path = trustPath();
+    if (path.empty()) return;
+    const std::string txt = slurpFile(path);
+    if (txt.empty()) return;
+    bool ok = false;
+    const Json root = Json::parse(txt, &ok);
+    if (!ok || !root.isObject()) return;
+    auto read = [&](const char* key, std::set<std::string>& into) {
+        for (const auto& r : root[key].items())
+            if (r.isString() && !trustedStateRefs.count(r.str(""))) into.insert(r.str(""));
+    };
+    read("untrusted", untrustedStateRefs);
+    read("declined", untrustedStateRefs);
+    read("declined", declinedStateRefs);
+}
+
+bool PluginHostManager::saveTrustUnlocked() const {
+    const std::string path = trustPath();
+    if (path.empty()) return false;
+    Json root = Json::object();
+    Json waiting = Json::array(), declined = Json::array();
+    for (const auto& r : untrustedStateRefs) if (!declinedStateRefs.count(r)) waiting.push(r);
+    for (const auto& r : declinedStateRefs) declined.push(r);
+    root.set("untrusted", waiting);
+    root.set("declined", declined);
+    return replaceFile(path, root.dump());
+}
+
 bool PluginHostManager::loadRegistry() {
     std::lock_guard<std::mutex> lock(mu);
+    loadTrustUnlocked();
     if (regPath.empty()) return false;
     const std::string txt = slurpFile(regPath);
     if (txt.empty()) return false;
@@ -906,7 +1144,220 @@ bool PluginHostManager::isBlacklisted(const std::string& pluginId) const {
     return false;
 }
 
-std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::vector<std::string>& dirs) {
+void PluginHostManager::copyRegistryFrom(const PluginHostManager& other) {
+    std::vector<PluginRegistryEntry> copy;
+    std::set<std::string> untrustedCopy;
+    std::set<std::string> trustedCopy;
+    std::set<std::string> declinedCopy;
+    {
+        std::lock_guard<std::mutex> lock(other.mu);
+        copy = other.registry;
+        untrustedCopy = other.untrustedStateRefs;
+        trustedCopy = other.trustedStateRefs;
+        declinedCopy = other.declinedStateRefs;
+    }
+    std::lock_guard<std::mutex> lock(mu);
+    registry = std::move(copy);
+    untrustedStateRefs = std::move(untrustedCopy);
+    trustedStateRefs = std::move(trustedCopy);
+    declinedStateRefs = std::move(declinedCopy);
+}
+
+void PluginHostManager::markStateUntrusted(const std::string& stateRef) {
+    markStatesUntrusted({ stateRef });
+}
+
+void PluginHostManager::markStatesUntrusted(const std::vector<std::string>& stateRefs) {
+    std::lock_guard<std::mutex> lock(mu);
+    bool more = false;
+    for (const auto& r : stateRefs) {
+        if (r.empty() || trustedStateRefs.count(r)) continue;
+        more = untrustedStateRefs.insert(r).second || more;
+    }
+    if (!more) return;
+    loadTrustUnlocked(); // (another window of the app may have written since)
+    saveTrustUnlocked();
+}
+
+bool PluginHostManager::isStateUntrusted(const std::string& stateRef) const {
+    if (stateRef.empty()) return false;
+    std::lock_guard<std::mutex> lock(mu);
+    return untrustedStateRefs.count(stateRef) > 0 && trustedStateRefs.count(stateRef) == 0;
+}
+
+bool PluginHostManager::isStateDeclined(const std::string& stateRef) const {
+    std::lock_guard<std::mutex> lock(mu);
+    return declinedStateRefs.count(stateRef) > 0 && trustedStateRefs.count(stateRef) == 0;
+}
+
+void PluginHostManager::approveStateRefs(const std::vector<std::string>& refs, bool allow) {
+    std::vector<std::shared_ptr<ExternalHostSlot>> toActivate;
+    {
+        std::lock_guard<std::mutex> lock(mu);
+        std::set<std::string> answered(refs.begin(), refs.end());
+        if (refs.empty()) // (all that wait)
+            for (const auto& kv : slots)
+                if (kv.second && kv.second->stateAwaitingApproval.load(std::memory_order_acquire)) answered.insert(kv.second->spec.stateRef);
+        loadTrustUnlocked();
+        for (const auto& r : answered) {
+            if (r.empty()) continue;
+            if (allow) {
+                untrustedStateRefs.erase(r);
+                declinedStateRefs.erase(r);
+                trustedStateRefs.insert(r);
+            } else {
+                trustedStateRefs.erase(r);
+                untrustedStateRefs.insert(r);
+                declinedStateRefs.insert(r);
+            }
+        }
+        saveTrustUnlocked();
+        for (auto& kv : slots) {
+            auto& s = kv.second;
+            if (!s || !answered.count(s->spec.stateRef)) continue;
+            const bool waits = s->stateAwaitingApproval.load(std::memory_order_acquire);
+            if (!waits && !s->stateDeclined.load(std::memory_order_acquire)) continue;
+            if (allow) {
+                toActivate.push_back(s);
+            } else if (waits) {
+                s->stateDeclined.store(true, std::memory_order_release);
+                s->stateAwaitingApproval.store(false, std::memory_order_release);
+                s->spec.lastError = "Plug-in state from opened file was declined";
+            }
+        }
+    }
+    for (auto& s : toActivate) {
+        bool ok = true;
+        if (s->live && !s->spec.stateBlob.empty()) {
+            ok = s->live->setState(s->spec.stateBlob);
+        }
+        s->spec.untrustedState = false;
+        s->stateAwaitingApproval.store(false, std::memory_order_release);
+        s->stateDeclined.store(false, std::memory_order_release);
+        if (ok && s->live && s->live->health() == PluginState::Live) {
+            s->spec.state = PluginState::Live;
+            s->spec.lastError.clear();
+            s->reportedLatency.store(std::clamp(s->live->latencySamples(), 0, kMaxPluginLatencySamples),
+                                     std::memory_order_release);
+        } else if (!ok) {
+            s->spec.lastError = s->live ? s->live->spec().lastError : "Plug-in refused state";
+        }
+    }
+}
+
+void PluginHostManager::noteCaptured(const std::string& slotId, const std::string& ref) const {
+    std::lock_guard<std::mutex> lock(mu);
+    auto& list = capturedRefs[slotId];
+    list.erase(std::remove(list.begin(), list.end(), ref), list.end());
+    list.push_back(ref);
+    if (list.size() > 16) list.erase(list.begin());
+}
+
+Json PluginHostManager::captureSlotStates(const SaveBlob& saveBlob) const {
+    Json refs = Json::object();
+    Json plugins = Json::object();
+    Json errs = Json::array();
+    for (const auto& kv : allSlots()) {
+        std::vector<uint8_t> bytes;
+        auto& slot = *kv.second;
+        if (!slot.live) continue;
+        if (slot.stateAwaitingApproval.load(std::memory_order_acquire) ||
+            slot.stateDeclined.load(std::memory_order_acquire)) {
+            continue;
+        }
+        if (slot.live->getState(bytes)) {
+            if (!bytes.empty()) {
+                const auto ref = saveBlob ? saveBlob(bytes) : std::string();
+                if (!ref.empty()) {
+                    refs.set(kv.first, ref);
+                    noteCaptured(kv.first, ref);
+                    plugins.set(kv.first, slot.spec.pluginId);
+                } else {
+                    Json e = Json::object();
+                    e.set("slotId", kv.first);
+                    e.set("name", slotName(slot));
+                    e.set("error", "Could not save plug-in state blob to disk");
+                    errs.push(e);
+                }
+            }
+        } else {
+            bool saveFailed = false;
+            if (!bytes.empty()) {
+                const auto ref = saveBlob ? saveBlob(bytes) : std::string();
+                if (!ref.empty()) {
+                    refs.set(kv.first, ref);
+                    noteCaptured(kv.first, ref);
+                    plugins.set(kv.first, slot.spec.pluginId);
+                } else {
+                    saveFailed = true;
+                }
+            }
+            Json e = Json::object();
+            e.set("slotId", kv.first);
+            e.set("name", slotName(slot));
+            const std::string why = slot.live->spec().lastError;
+            std::string msg = why.empty() ? "Could not read plug-in state" : why;
+            if (saveFailed) msg += "; also could not save cached state blob to disk";
+            e.set("error", msg);
+            errs.push(e);
+        }
+    }
+    Json out = Json::object();
+    out.set("refs", refs);
+    out.set("plugins", plugins);
+    out.set("errors", errs);
+    return out;
+}
+
+OfflineStates PluginHostManager::offlineStates(const SaveBlob& saveBlob) const {
+    OfflineStates out;
+    for (const auto& kv : allSlots()) {
+        const auto& slot = *kv.second;
+        if (const auto why = heldReason(slot); !why.empty()) {
+            out.held[kv.first] = "\"" + slotName(slot) + "\": " + why;
+            continue;
+        }
+        if (!slot.live) continue;
+        std::vector<uint8_t> blob;
+        if (!slot.live->getState(blob) || blob.empty()) continue;
+        if (const auto ref = saveBlob ? saveBlob(blob) : std::string(); !ref.empty()) {
+            out.refs[kv.first] = ref;
+            noteCaptured(kv.first, ref);
+        }
+        out.live[kv.first] = { slot.spec.pluginId, std::move(blob) };
+    }
+    return out;
+}
+
+bool PluginHostManager::offlineReady(std::string& failedSlot, std::string& failedPlugin, std::string& failedError) const {
+    std::string heldSlot, heldNames, heldWhy;
+    for (const auto& kv : allSlots()) {
+        const auto& slot = *kv.second;
+        if (slot.spec.bypass || slot.usingFreeze()) continue;
+        if (const auto why = heldReason(slot); !why.empty()) {
+            if (heldSlot.empty()) { heldSlot = kv.first; heldWhy = why; }
+            heldNames += (heldNames.empty() ? "" : ", ") + slotName(slot);
+            continue;
+        }
+        if (slot.crashed.load(std::memory_order_acquire) || !slot.live || slot.live->health() != PluginState::Live) {
+            failedSlot = kv.first;
+            failedPlugin = slotName(slot);
+            if (slot.live && !slot.live->spec().lastError.empty()) failedError = slot.live->spec().lastError;
+            else if (!slot.spec.lastError.empty()) failedError = slot.spec.lastError;
+            else failedError = "Plug-in crashed or stopped responding";
+            return false;
+        }
+    }
+    if (heldSlot.empty()) return true;
+    failedSlot = heldSlot;
+    failedPlugin = heldNames;
+    failedError = heldWhy;
+    return false;
+}
+
+std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::vector<std::string>& dirs,
+                                                                    const std::atomic<bool>* cancel) {
+    const auto stopped = [cancel] { return cancel && cancel->load(std::memory_order_acquire); };
     std::vector<PluginRegistryEntry> found;
     auto scanList = dirs.empty() ? defaultPluginDirectories() : dirs;
     std::string wpath;
@@ -928,13 +1379,33 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
         return res;
     };
 
+    std::vector<std::string> seenBundles;
+    std::set<std::string> goodBundles;
+    auto isUnderRoot = [](const std::string& file, const std::string& root) -> bool {
+        if (file.empty() || root.empty()) return false;
+        std::error_code ec;
+        const fs::path fp = fs::weakly_canonical(file, ec);
+        const fs::path rp = fs::weakly_canonical(root, ec);
+        if (ec) return file.rfind(root, 0) == 0;
+        const std::string fsStr = fp.string();
+        const std::string rsStr = rp.string();
+        if (fsStr == rsStr) return true;
+        return fsStr.size() > rsStr.size() && fsStr.rfind(rsStr, 0) == 0 && fsStr[rsStr.size()] == '/';
+    };
+
     for (const auto& dir : scanList) {
         std::error_code ec;
         if (!fs::exists(dir, ec) || !fs::is_directory(dir, ec)) continue;
-        for (const auto& entry : fs::directory_iterator(dir, ec)) {
+        fs::recursive_directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec);
+        fs::recursive_directory_iterator end;
+        for (; !ec && it != end && !stopped(); it.increment(ec)) {
+            const auto& entry = *it;
             const std::string ext = entry.path().extension().string();
-            if (ext != ".clap" && ext != ".vst3" && ext != ".component") continue;
+            const bool isBundle = (ext == ".clap" || ext == ".vst3" || ext == ".component");
+            if (isBundle || ext == ".app") it.disable_recursion_pending();
+            if (!isBundle) continue;
             const std::string p = entry.path().string();
+            seenBundles.push_back(p);
             const int64_t mt = bundleMtime(p);
             bool hitBl = false;
             auto prev = findCached(p, mt, hitBl);
@@ -947,7 +1418,8 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
                 std::vector<PluginRegistryEntry> scanned;
                 bool crashed = false;
                 std::string reason;
-                if (runOutOfProcessScan(wpath, p, scanned, crashed, reason)) {
+                if (runOutOfProcessScan(wpath, p, scanned, crashed, reason, cancel)) {
+                    if (!scanned.empty()) goodBundles.insert(p);
                     for (auto& e : scanned) found.push_back(std::move(e));
                 } else if (crashed) {
                     PluginRegistryEntry bl;
@@ -967,6 +1439,7 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
             if (ext == ".clap") {
                 std::string err;
                 const auto descs = clap::scanClapBundle(p, &err);
+                if (!descs.empty()) goodBundles.insert(p);
                 for (const auto& d : descs) {
                     PluginRegistryEntry re;
                     re.spec = d;
@@ -976,15 +1449,41 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
             }
         }
     }
+    if (stopped()) return listPlugins(); // (what was not looked at is not gone)
     {
         std::lock_guard<std::mutex> lock(mu);
+        // Clear stale blacklist rows for any bundle that scanned cleanly on this pass.
+        registry.erase(std::remove_if(registry.begin(), registry.end(), [&](const PluginRegistryEntry& e) {
+            if (!e.blacklisted) return false;
+            return goodBundles.count(e.spec.bundlePath) > 0 || goodBundles.count(e.spec.pluginId) > 0;
+        }), registry.end());
+
+        // Prune removed bundles within scanned directories (or gone from disk on full scan).
+        registry.erase(std::remove_if(registry.begin(), registry.end(), [&](const PluginRegistryEntry& e) {
+            if (e.spec.bundlePath.empty()) return false;
+            const bool seen = std::find(seenBundles.begin(), seenBundles.end(), e.spec.bundlePath) != seenBundles.end();
+            if (seen) return false;
+            for (const auto& root : scanList) {
+                if (isUnderRoot(e.spec.bundlePath, root)) return true;
+            }
+            if (dirs.empty()) {
+                std::error_code ec;
+                return !fs::exists(e.spec.bundlePath, ec);
+            }
+            return false;
+        }), registry.end());
+
         for (auto& nf : found) {
             bool merged = false;
             for (auto& existing : registry) {
-                if (existing.spec.pluginId == nf.spec.pluginId && existing.spec.format == nf.spec.format) {
+                const bool sameId = existing.spec.pluginId == nf.spec.pluginId &&
+                    existing.spec.format == nf.spec.format &&
+                    existing.spec.uniqueId == nf.spec.uniqueId;
+                if (sameId) {
                     existing.spec = nf.spec;
                     existing.mtime = nf.mtime;
-                    if (nf.blacklisted) { existing.blacklisted = true; existing.reason = nf.reason; }
+                    existing.blacklisted = nf.blacklisted;
+                    existing.reason = nf.reason;
                     merged = true;
                     break;
                 }
@@ -994,6 +1493,18 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
     }
     saveRegistry();
     return listPlugins();
+}
+
+Json PluginHostManager::scanDirectoriesJson(const std::vector<std::string>& dirs, const std::atomic<bool>* cancel) {
+    const auto list = scanDirectories(dirs, cancel);
+    Json out = Json::array();
+    for (const auto& e : list) {
+        Json o = specToJson(e.spec);
+        o.set("blacklisted", e.blacklisted);
+        if (!e.reason.empty()) o.set("reason", e.reason);
+        out.push(o);
+    }
+    return out;
 }
 
 std::vector<PluginRegistryEntry> PluginHostManager::listPlugins() const {
@@ -1007,15 +1518,80 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
                                                               std::string* errorOut) {
     auto s = std::make_shared<ExternalHostSlot>();
     s->spec = spec;
-    if (isBlacklisted(spec.pluginId)) {
-        s->spec.state = PluginState::Crashed;
-        s->spec.lastError = "Plugin is blacklisted";
-        s->crashed.store(true, std::memory_order_release);
-        if (errorOut) *errorOut = s->spec.lastError;
-        std::lock_guard<std::mutex> lock(mu);
-        slots[slotId] = s;
-        return s;
+    const bool isBuiltin = spec.pluginId.rfind("builtin://", 0) == 0;
+    PluginSlotSpec launchSpec = spec;
+    if (isBuiltin) {
+        launchSpec.bundlePath.clear();
+        launchSpec.fileOrIdentifier.clear();
+        if (isBlacklisted(spec.pluginId)) {
+            s->spec.state = PluginState::Crashed;
+            s->spec.lastError = "Plugin is blacklisted";
+            s->crashed.store(true, std::memory_order_release);
+            if (errorOut) *errorOut = s->spec.lastError;
+            std::lock_guard<std::mutex> lock(mu);
+            slotBaselines.erase(slotId);
+            capturedRefs.erase(slotId);
+            slots[slotId] = s;
+            return s;
+        }
+    } else {
+        // Security: never start arbitrary paths from a song file. Require a matching
+        // scanned registry entry (pluginId + format + uniqueId) and take paths from it.
+        bool foundEntry = false;
+        bool entryBlacklisted = false;
+        PluginRegistryEntry matched;
+        {
+            std::lock_guard<std::mutex> lock(mu);
+            for (const auto& e : registry) {
+                if (e.spec.pluginId == spec.pluginId &&
+                    e.spec.format == spec.format &&
+                    e.spec.uniqueId == spec.uniqueId) {
+                    if (e.blacklisted) { entryBlacklisted = true; continue; }
+                    matched = e;
+                    foundEntry = true;
+                    break;
+                }
+            }
+            if (!foundEntry && !entryBlacklisted) {
+                for (const auto& e : registry) {
+                    if (e.spec.pluginId == spec.pluginId && e.blacklisted) {
+                        entryBlacklisted = true;
+                        break;
+                    }
+                }
+            }
+        }
+        if (entryBlacklisted && !foundEntry) {
+            s->spec.state = PluginState::Crashed;
+            s->spec.lastError = "Plugin is blacklisted";
+            s->crashed.store(true, std::memory_order_release);
+            if (errorOut) *errorOut = s->spec.lastError;
+            std::lock_guard<std::mutex> lock(mu);
+            slotBaselines.erase(slotId);
+            capturedRefs.erase(slotId);
+            slots[slotId] = s;
+            return s;
+        }
+        if (!foundEntry) {
+            s->spec.state = PluginState::Missing;
+            s->spec.lastError = "Plug-in not found in scanned registry; scan your plug-in folders first";
+            if (errorOut) *errorOut = s->spec.lastError;
+            std::lock_guard<std::mutex> lock(mu);
+            slotBaselines.erase(slotId);
+            capturedRefs.erase(slotId);
+            slots[slotId] = s;
+            return s;
+        }
+        launchSpec.bundlePath = matched.spec.bundlePath;
+        launchSpec.fileOrIdentifier = matched.spec.fileOrIdentifier;
+        launchSpec.deprecatedUid = matched.spec.deprecatedUid;
+        s->spec.bundlePath = matched.spec.bundlePath;
+        s->spec.fileOrIdentifier = matched.spec.fileOrIdentifier;
     }
+
+    const bool awaitingTrust = (!launchSpec.stateBlob.empty() || !launchSpec.stateRef.empty()) &&
+        (launchSpec.untrustedState || isStateUntrusted(launchSpec.stateRef));
+    const bool declined = awaitingTrust && isStateDeclined(launchSpec.stateRef);
 
 #if S88_HAS_POSIX_IPC
     std::string wpath;
@@ -1024,16 +1600,25 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
         wpath = workerExe;
     }
     if (!wpath.empty()) {
-        auto client = std::make_shared<SandboxClientInstance>(wpath, spec);
+        auto client = std::make_shared<SandboxClientInstance>(wpath, launchSpec);
         if (!client->startAndLoad(errorOut)) {
             s->spec.state = client->health();
             s->spec.lastError = client->spec().lastError;
             s->crashed.store(client->health() == PluginState::Crashed, std::memory_order_release);
         } else {
             client->prepare(sampleRate, maxBlock);
-            if (!spec.stateBlob.empty()) client->setState(spec.stateBlob);
+            if (awaitingTrust) {
+                // Hold the untrusted state blob back until the person approves once;
+                // keep the slot silent (or frozen) and say so.
+                (declined ? s->stateDeclined : s->stateAwaitingApproval).store(true, std::memory_order_release);
+            } else if (!launchSpec.stateBlob.empty()) {
+                client->setState(launchSpec.stateBlob);
+            }
             s->spec = client->spec();
+            s->spec.uid = spec.uid;
             s->spec.stateRef = spec.stateRef;
+            s->spec.stateBlob = awaitingTrust ? launchSpec.stateBlob : std::vector<uint8_t>{};
+            s->spec.untrustedState = awaitingTrust;
             s->spec.frozenMediaId = spec.frozenMediaId;
             s->spec.frozenName = spec.frozenName;
             s->spec.frozenHash = spec.frozenHash;
@@ -1041,8 +1626,18 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
             s->spec.macros = spec.macros;
             s->spec.macroNames = spec.macroNames;
             s->spec.macroMap = spec.macroMap;
-            s->spec.state = PluginState::Live;
-            s->reportedLatency.store(client->latencySamples(), std::memory_order_release);
+            s->spec.params = spec.params;
+            s->spec.state = awaitingTrust
+                ? (spec.frozenMediaId > 0 ? PluginState::Frozen : PluginState::Missing)
+                : PluginState::Live;
+            if (awaitingTrust) {
+                s->spec.lastError = declined ? "Plug-in state from opened file was declined"
+                                             : "Plug-in state from opened file awaiting approval";
+                s->reportedLatency.store(0, std::memory_order_release);
+            } else {
+                s->reportedLatency.store(std::clamp(client->latencySamples(), 0, kMaxPluginLatencySamples),
+                                         std::memory_order_release);
+            }
             s->live = client;
         }
     } else {
@@ -1059,16 +1654,46 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
 
     {
         std::lock_guard<std::mutex> lock(mu);
+        slotBaselines.erase(slotId);
+        capturedRefs.erase(slotId);
         slots[slotId] = s;
     }
     return s;
 }
 
 namespace {
-void controls(ExternalPluginInstance& live, const PluginSlotSpec& spec, const PluginSlotSpec* old) {
-    for (const auto& kv : spec.params)
+void controls(ExternalPluginInstance& live, const PluginSlotSpec& spec, const PluginSlotSpec* old,
+              std::map<uint32_t, float>& baselines) {
+    // When undoing back to an empty/absent param entry, restore the live baseline value
+    // recorded before the parameter first entered spec.params (falling back to default).
+    if (old) {
+        std::vector<PluginParamDesc> descs;
+        bool loadedDescs = false;
+        for (const auto& prevKv : old->params) {
+            const bool stillSet = std::any_of(spec.params.begin(), spec.params.end(),
+                [&](const auto& cur) { return cur.first == prevKv.first; });
+            if (stillSet) continue;
+            if (const auto bit = baselines.find(prevKv.first); bit != baselines.end()) {
+                live.setParam(prevKv.first, bit->second);
+                baselines.erase(bit);
+                continue;
+            }
+            if (!loadedDescs) { descs = live.parameters(); loadedDescs = true; }
+            for (const auto& d : descs) {
+                if (d.id == prevKv.first) { live.setParam(d.id, d.defVal); break; }
+            }
+        }
+    }
+    for (const auto& kv : spec.params) {
+        const bool existedBefore = old && std::any_of(old->params.begin(), old->params.end(),
+            [&](const auto& prev) { return prev.first == kv.first; });
+        if (!existedBefore && baselines.find(kv.first) == baselines.end()) {
+            // Preserve the live value right before this parameter first enters spec.params.
+            baselines[kv.first] = live.getParam(kv.first);
+        }
         if (!old || std::find(old->params.begin(), old->params.end(), kv) == old->params.end())
             live.setParam(kv.first, kv.second);
+    }
     for (size_t i = 0; i < spec.macros.size(); ++i) {
         const auto& binding = spec.macroMap[i];
         if (!binding.bound) continue;
@@ -1085,19 +1710,54 @@ void controls(ExternalPluginInstance& live, const PluginSlotSpec& spec, const Pl
 std::shared_ptr<ExternalHostSlot> PluginHostManager::resolve(const std::string& id,
         const PluginSlotSpec& spec, double sr, int block) {
     auto old = slot(id);
+    // A state the worker itself gave (saved with the song, or before an edit) is the one it has, or had
+    // and went on from: it runs on. So it does when an old descriptor comes back without that state.
+    const bool sameState = old && (old->spec.stateRef == spec.stateRef || [&] {
+        std::lock_guard<std::mutex> lock(mu);
+        const auto it = capturedRefs.find(id);
+        if (it == capturedRefs.end()) return false;
+        const auto& ref = spec.stateRef.empty() ? old->spec.stateRef : spec.stateRef;
+        return std::find(it->second.begin(), it->second.end(), ref) != it->second.end();
+    }());
     if (!old || old->spec.pluginId != spec.pluginId || old->spec.format != spec.format ||
-        old->spec.bundlePath != spec.bundlePath || old->spec.stateRef != spec.stateRef) {
+        old->spec.uniqueId != spec.uniqueId || !sameState) {
         auto next = loadSlot(id, spec, sr, block);
-        if (next->live && spec.stateBlob.empty()) controls(*next->live, spec, nullptr);
+        if (next->live && !next->stateAwaitingApproval.load(std::memory_order_acquire) &&
+            !next->stateDeclined.load(std::memory_order_acquire) &&
+            spec.stateBlob.empty()) {
+            std::map<uint32_t, float> bl;
+            controls(*next->live, spec, nullptr, bl);
+            std::lock_guard<std::mutex> lock(mu);
+            slotBaselines[id] = std::move(bl);
+        }
         return next;
     }
     auto next = std::make_shared<ExternalHostSlot>();
     next->spec = spec;
+    // Keep registry-resolved paths and error metadata from the active slot.
+    next->spec.bundlePath = old->spec.bundlePath;
+    next->spec.fileOrIdentifier = old->spec.fileOrIdentifier;
+    if (spec.stateRef.empty()) next->spec.stateRef = old->spec.stateRef;
+    if (spec.stateRef.empty() || spec.stateRef == old->spec.stateRef) next->spec.stateBlob = old->spec.stateBlob;
+    next->spec.lastError = old->spec.lastError;
     next->live = old->live;
-    next->crashed.store(old->crashed.load());
-    next->reportedLatency.store(old->reportedLatency.load());
-    if (next->live && next->live->health() == PluginState::Live)
-        controls(*next->live, spec, &old->spec);
+    next->crashed.store(old->crashed.load(std::memory_order_acquire), std::memory_order_release);
+    next->stateAwaitingApproval.store(old->stateAwaitingApproval.load(std::memory_order_acquire), std::memory_order_release);
+    next->stateDeclined.store(old->stateDeclined.load(std::memory_order_acquire), std::memory_order_release);
+    next->reportedLatency.store(old->reportedLatency.load(std::memory_order_acquire), std::memory_order_release);
+    if (old->spec.bypass && !spec.bypass) next->needsMidiSilence = true;
+    if (next->live && next->live->health() == PluginState::Live &&
+        !next->stateAwaitingApproval.load(std::memory_order_acquire) &&
+        !next->stateDeclined.load(std::memory_order_acquire)) {
+        std::map<uint32_t, float> bl;
+        {
+            std::lock_guard<std::mutex> lock(mu);
+            bl = slotBaselines[id];
+        }
+        controls(*next->live, spec, &old->spec, bl);
+        std::lock_guard<std::mutex> lock(mu);
+        slotBaselines[id] = std::move(bl);
+    }
     std::lock_guard<std::mutex> lock(mu);
     slots[id] = next;
     return next;
@@ -1108,25 +1768,51 @@ std::vector<Json> PluginHostManager::events() {
     std::vector<Json> out;
     for (const auto& kv : allSlots()) {
         const auto& s = *kv.second;
-        Json ev = Json::object();
         if (s.crashed.load() || (s.live && s.live->health() == PluginState::Crashed)) {
             auto it = notified.find(kv.first);
             if (it != notified.end() && it->second.lock() == s.live) continue;
             notified[kv.first] = s.live;
+            Json ev = Json::object();
             ev.set("type", "crashed");
             ev.set("state", "Crashed");
             ev.set("error", s.live ? s.live->spec().lastError : s.spec.lastError);
-        } else {
-            notified.erase(kv.first);
-            uint32_t id;
-            if (!s.live || !s.live->popTouch(id)) continue;
+            ev.set("slotId", kv.first);
+            out.push_back(std::move(ev));
+            continue;
+        }
+        notified.erase(kv.first);
+        if (!s.live) continue;
+        std::vector<PluginParamDesc> cachedParams;
+        auto paramName = [&](uint32_t id) -> std::string {
+            if (cachedParams.empty()) cachedParams = s.live->parameters();
+            for (const auto& p : cachedParams) if (p.id == id) return p.name;
+            return {};
+        };
+        uint32_t id = 0;
+        if (s.live->popTouch(id)) {
+            Json ev = Json::object();
             ev.set("type", "paramTouched");
             ev.set("paramId", double(id));
-            for (const auto& param : s.live->parameters())
-                if (param.id == id) { ev.set("name", param.name); break; }
+            if (const auto nm = paramName(id); !nm.empty()) ev.set("name", nm);
+            ev.set("slotId", kv.first);
+            out.push_back(std::move(ev));
         }
-        ev.set("slotId", kv.first);
-        out.push_back(std::move(ev));
+        float val = 0.f;
+        float startVal = -1.f;
+        for (uint32_t popped = 0; popped < kShmMaxGestures && s.live->popGestureEnd(id, val, startVal); ++popped) {
+            if (startVal >= 0.f) {
+                std::lock_guard<std::mutex> lock(mu);
+                slotBaselines[kv.first].try_emplace(id, startVal);
+            }
+            Json ev = Json::object();
+            ev.set("type", "paramCommit");
+            ev.set("paramId", double(id));
+            ev.set("value", double(val));
+            if (startVal >= 0.f) ev.set("startValue", double(startVal));
+            if (const auto nm = paramName(id); !nm.empty()) ev.set("name", nm);
+            ev.set("slotId", kv.first);
+            out.push_back(std::move(ev));
+        }
     }
     return out;
 }
@@ -1134,6 +1820,8 @@ std::vector<Json> PluginHostManager::events() {
 void PluginHostManager::removeSlot(const std::string& slotId) {
     std::lock_guard<std::mutex> lock(mu);
     notified.erase(slotId);
+    slotBaselines.erase(slotId);
+    capturedRefs.erase(slotId);
     slots.erase(slotId);
 }
 
@@ -1164,6 +1852,19 @@ void PluginHostManager::reapHungWorkers() {
 #endif
 }
 
+void PluginHostManager::notifySystemWake(double graceMs) {
+#if S88_HAS_POSIX_IPC
+    for (auto& kv : allSlots()) {
+        if (!kv.second || !kv.second->live) continue;
+        if (auto* sc = dynamic_cast<SandboxClientInstance*>(kv.second->live.get())) {
+            sc->notifyWake(graceMs);
+        }
+    }
+#else
+    (void)graceMs;
+#endif
+}
+
 bool PluginHostManager::reloadSlot(const std::string& slotId, std::string* errorOut) {
     auto s = slot(slotId);
     if (!s) {
@@ -1173,11 +1874,24 @@ bool PluginHostManager::reloadSlot(const std::string& slotId, std::string* error
     // getState also returns the last successful capture after a crash. Do not
     // overwrite that editor state with the older blob from the song.
     std::vector<uint8_t> latest;
+    if (!heldReason(*s).empty()) {
+        // A held state stays held: the worker starts again without it, and the slot goes on saying so.
+        const auto keep = s->spec;
+        s->spec.stateBlob.clear();
+        const bool started = s->reload();
+        s->spec = keep;
+        notified.erase(slotId);
+        if (!started && errorOut) *errorOut = "Reload failed";
+        return started;
+    }
     if (s->live && s->live->getState(latest) && !latest.empty()) s->spec.stateBlob = std::move(latest);
     const bool ok = s->reload();
     if (ok) {
+        std::map<uint32_t, float> bl;
         notified.erase(slotId);
-        if (s->spec.stateBlob.empty()) controls(*s->live, s->spec, nullptr);
+        if (s->spec.stateBlob.empty()) controls(*s->live, s->spec, nullptr, bl);
+        std::lock_guard<std::mutex> lock(mu);
+        slotBaselines[slotId] = std::move(bl);
     }
     if (!ok && errorOut) *errorOut = s->spec.lastError.empty() ? "Reload failed" : s->spec.lastError;
     return ok;
@@ -1205,14 +1919,7 @@ Json PluginHostManager::callBridge(const std::string& cmd, const Json& args, boo
         if (args[0].isObject() && args[0]["dirs"].isArray()) {
             for (const auto& d : args[0]["dirs"].items()) if (d.isString()) dirs.push_back(d.str(""));
         }
-        const auto list = scanDirectories(dirs);
-        Json out = Json::array();
-        for (const auto& e : list) {
-            Json o = specToJson(e.spec);
-            o.set("blacklisted", e.blacklisted);
-            out.push(o);
-        }
-        return out;
+        return scanDirectoriesJson(dirs);
     }
     if (cmd == "host.listPlugins") {
         const auto list = listPlugins();
@@ -1270,6 +1977,43 @@ Json PluginHostManager::callBridge(const std::string& cmd, const Json& args, boo
         Json out = Json::object();
         out.set("ok", ok);
         if (!err.empty()) out.set("error", err);
+        return out;
+    }
+    if (cmd == "host.markStateUntrusted") {
+        if (args[0].isObject() && args[0]["refs"].isArray()) {
+            std::vector<std::string> refs;
+            for (const auto& r : args[0]["refs"].items()) if (r.isString()) refs.push_back(r.str(""));
+            markStatesUntrusted(refs);
+        } else if (args[0].isString()) {
+            markStateUntrusted(args[0].str(""));
+        }
+        Json out = Json::object();
+        out.set("ok", true);
+        return out;
+    }
+    if (cmd == "host.heldStates") {
+        std::lock_guard<std::mutex> lock(mu);
+        Json waiting = Json::array(), declined = Json::array();
+        for (const auto& r : untrustedStateRefs) if (!declinedStateRefs.count(r)) waiting.push(r);
+        for (const auto& r : declinedStateRefs) declined.push(r);
+        Json out = Json::object();
+        out.set("untrusted", waiting);
+        out.set("declined", declined);
+        return out;
+    }
+    if (cmd == "host.approveStates") {
+        std::vector<std::string> refs;
+        bool allow = false;
+        if (args[0].isObject()) {
+            allow = args[0]["allow"].num(0) != 0;
+            if (args[0]["refs"].isArray()) {
+                for (const auto& r : args[0]["refs"].items()) if (r.isString()) refs.push_back(r.str(""));
+            }
+        }
+        approveStateRefs(refs, allow);
+        Json out = Json::object();
+        out.set("ok", true);
+        out.set("allow", allow);
         return out;
     }
     if (cmd == "host.freezeTrack") {

@@ -81,6 +81,6 @@ Table: Functions: words in a mangle block
 
 ## Related topics
 
-- [Mangles and transform lanes](../mangles.md)
+- [Mangles](../mangles.md)
 - [Generative music](../generative.md)
 - [SPL, a tour](../spl.md)

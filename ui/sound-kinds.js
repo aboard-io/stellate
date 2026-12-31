@@ -170,8 +170,48 @@ const can = (tr, kind) => !isDrums(tr) || !!get(kind).drums;
 async function pick(t, kind) {
   const tr = song().tracks[t], k = get(kind); if (!tr || !k || kindOf(song(), t) === kind) return false;
   if (!can(tr, kind)) { studio.say(msg('sound-kinds-no-drum-kits',{kind})); return false; }
-  const drums = isDrums(tr), was = tr.kindWas && tr.kindWas[kind];
+  if (kindOf(song(), t) === 'PLUGIN' && M().hosting) {
+    const capFn = Reflect.get(M(), 'capturePluginStates');
+    if (typeof capFn === 'function') await capFn();
+  }
+  const curTr = song().tracks[t] || tr;
+  const drums = isDrums(curTr), was = curTr.kindWas && curTr.kindWas[kind];
   const ok = await run(t, kind, async () => {
+    if (kind === 'PLUGIN') {
+      if (was && Array.isArray(was.extPlugins) && was.extPlugins.some((/** @type {{ isInstrument?: boolean | number } | null | undefined} */ p) => p && p.isInstrument)) {
+        return (/** @type {Song} */ s) => ({ sound: clone(was), kept: keeping(s, t, kind), ...(was.name ? { name: was.name } : {}) });
+      }
+      const listed = M().host && typeof M().host.listPlugins === 'function' ? await M().host.listPlugins().catch(() => []) : [];
+      const firstInst = Array.isArray(listed) ? listed.find((/** @type {S88PluginDescriptor | null | undefined} */ p) => p && !p.blacklisted && p.isInstrument) : null;
+      if (!firstInst) throw new Error(msg('plugins-no-scanned-plugins-yet'));
+      return (/** @type {Song} */ s) => ({
+        sound: {
+          mode: 0,
+          extPlugins: [{
+            slot: 0,
+            uid: 'p' + (typeof Reflect.get(M(), 'newId') === 'function' ? Reflect.get(M(), 'newId')() : Math.random().toString(36).slice(2, 10)),
+            pluginId: String(firstInst.pluginId || ''),
+            name: String(firstInst.name || firstInst.pluginId || 'Plugin').slice(0, 64),
+            vendor: String(firstInst.vendor || '').slice(0, 64),
+            bundlePath: String(firstInst.bundlePath || '').slice(0, 256),
+            ...(firstInst.fileOrIdentifier ? { fileOrIdentifier: String(firstInst.fileOrIdentifier).slice(0, 256) } : {}),
+            ...(Number.isInteger(firstInst.uniqueId) && firstInst.uniqueId !== 0 ? { uniqueId: firstInst.uniqueId } : {}),
+            ...(Number.isInteger(firstInst.deprecatedUid) && firstInst.deprecatedUid !== 0 ? { deprecatedUid: firstInst.deprecatedUid } : {}),
+            format: String(firstInst.format || 'CLAP').toUpperCase(),
+            isInstrument: 1,
+            bypass: 0,
+            latencySamples: firstInst.latencySamples || 0,
+            macros: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+            macroNames: ['Macro 1', 'Macro 2', 'Macro 3', 'Macro 4', 'Macro 5', 'Macro 6', 'Macro 7', 'Macro 8'],
+            frozenMediaId: 0,
+            frozenName: '',
+            preferFreeze: 0,
+            state: 'Live',
+          }],
+        },
+        kept: keeping(s, t, kind),
+      });
+    }
     if (was) return s => ({ sound: clone(was), kept: keeping(s, t, kind), ...(was.name ? { name: was.name } : {}) });
     if (!loaded()) await studio.ready(); const i = find(drums ? k.drums : k.first), put = await itemPut(t, i);
     return s => ({ ...put(s), kept: keeping(s, t, kind), ...(i.kind === 'kits' ? { name: titled(i) } : {}) }); // (a kit's name is its track's: it has no other)

@@ -10,6 +10,7 @@ Stellate is distributed under the [MIT license](../../LICENSE). Each dependency 
 | Component | Author | License | What it does |
 | --- | --- | --- | --- |
 | [abc2svg](https://chiselapp.com/user/moinejf/repository/abc2svg) | Jean-François Moine | LGPL-3.0-or-later ([abc2svg.LICENSE](../../ui/vendor/licenses/abc2svg.LICENSE), [gpl-3.0.txt](../../ui/vendor/licenses/gpl-3.0.txt)) | Engraves ABC music notation as SVG with its music glyph font. |
+| [CodeMirror](https://codemirror.net/) | Marijn Haverbeke and others | [MIT](../../ui/vendor/licenses/codemirror.LICENSE) | Edits SPL in the script room, the app builder and the console. |
 | [Marked](https://marked.js.org/) | MarkedJS, Christopher Jeffrey, and John Gruber | [MIT AND BSD-3-Clause](../../ui/vendor/licenses/marked.LICENSE) | Parses Markdown for manual chapters and playable documents. |
 | [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) | Vanilagy | [MIT](../../ui/vendor/licenses/mp4-muxer.LICENSE) | Packages exported video and audio streams into MP4 files in the browser. |
 | [TinyLittleOffice](https://github.com/aboard-io/tinylittleoffice) | Paul Ford | [MIT](../../ui/vendor/tlo/LICENSE) | Displays and edits rich text documents and notes on the map. |

@@ -8,7 +8,7 @@
 'use strict';
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
-const M = window.S88, A = window.S88App, E = window.S88Edits, P = window.S88Plain, { h, icon, menu } = P, knob = window.S88Controls.control;
+const M = window.S88, A = window.S88App, E = window.S88Edits, P = window.S88Plain, { h, menu } = P, knob = window.S88Controls.control;
 const S = () => M.song, clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), DUCK = '#c02a45';
 const buses = () => S().buses || [], MOST = M.MAX_BUSES, busy = (/** @type {{ type?: string } | null | undefined} */ x) => !!x && x.type !== 'OFF';
 /** what a new send starts at */
@@ -180,6 +180,14 @@ function chain(g, o) {
     box.append(e); if (x.key) { x.key.style.gridColumn = i + 2; box.append(x.key); } });
   box.append(h('span', { class: 'mx-end', style: { 'grid-column': n + 2 } }, o.to)); return box;
 }
+
+// the track's hosted plug-ins, and what they tell (daw-plugins.js, which waits until there is one)
+window.S88Daw.plug('effects', (/** @type {{ U: { t: number } }} */ g) => {
+  const tr = S().tracks[g.U.t];
+  const any = M.hosting || tr?.extPlugins?.length || tr?.inserts?.some((/** @type {{ ext?: unknown }} */ x) => x.ext);
+  return any ? window.S88Plugins.buildModule(g) : [];
+});
+M.host?.onEvent?.((/** @type {S88PluginHostEvent} */ ev) => window.S88Plugins.heard(ev));
 
 window.S88Daw.plug('effects', g => {
   const { U, nice, color, act } = g, t = U.t, tr = S().tracks[t], list = (tr.inserts || []).map((x, at) => ({ x, at })).filter(q => busy(q.x)); if (!list.length) return [];

@@ -132,7 +132,7 @@ To do a lesson on bass:
 
 To make a drone and put it in a song:
 
-1. Open **Racks**. Under **Experimental**, choose the second **Drone Lab** entry.
+1. Open **Racks**. Under **Experimental**, choose **Drone Lab**.
    You can also [open the studio here](#lab:drone/in).
    The lab opens, silent.
 2. Click the program, and click one of the pictures, such as *Glass cathedral*.
@@ -140,7 +140,7 @@ To make a drone and put it in a song:
 4. Click a key under **Note**.
    All four voices slide to the new note. **Glide** sets how long this takes.
 5. Drag LFO **6** onto **Ratio** of a voice.
-   Every control that takes an LFO has a dashed line round it while you drag.
+   Every control that takes an LFO has a dashed line around it while you drag.
 6. Click **Keep in song**.
    One track is added to the open song, with the Drone Lab as its instrument.
 
@@ -198,7 +198,7 @@ The number of the LFO now stands beside the name of its wheel.
 
 ### Orbits
 
-A voice can go round your head. Click its number under **Orbits**, or **All in orbit**. The picture shows you from above, with your nose at the top. Each voice follows its own ellipse, fast when it is near you and slow when it is far. The part of the ellipse that is below your ears has a dashed line.
+A voice can go around your head. Click its number under **Orbits**, or **All in orbit**. The picture shows you from above, with your nose at the top. Each voice follows its own ellipse, fast when it is near you and slow when it is far. The part of the ellipse that is below your ears has a dashed line.
 
 Drag the number of a voice to move it along its ellipse. Drag the square at the far end to change the size and the direction. Drag the other square to make the ellipse rounder or narrower. The arrow keys do the same. An LFO can move all the controls.
 
@@ -206,7 +206,7 @@ Use headphones. For speakers, click **Speakers**. The program *Planets* is a goo
 
 ### Feedback
 
-The four voices and eight modules stand in a circle. A line takes the sound of one into another. Drag from one to another, or click one and then the other. Click the same one two times to feed it into itself.
+The four voices and eight module slots stand in a circle. Each slot holds one of seven module kinds. A line takes the sound of one into another. Drag from one to another, or click one and then the other. Click the same one two times to feed it into itself.
 
 A line into a voice bends the wave of the voice. A line into a module sends the sound through it. When lines make a loop, the sound goes round and starts to ring by itself. It cannot become too loud: each module gives back no more than it takes. **Feedback** turns all the lines up or down together.
 
@@ -286,9 +286,9 @@ Table: The controls of the orbits
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **In orbit**, **Still** | Two states | The program | Sends the voice round your head, or leaves it where **Pan** puts it. |
-| **↻**, **↺** | Two directions | The program | Sets which way round the voice goes. |
-| **One turn** | 0.5 s to 5 minutes | The program | Sets how long the voice takes to go round. |
+| **In orbit**, **Still** | Two states | The program | Sends the voice around your head, or leaves it where **Pan** puts it. |
+| **↻**, **↺** | Two directions | The program | Sets which way around the voice goes. |
+| **One turn** | 0.5 s to 5 minutes | The program | Sets how long the voice takes to go around. |
 | **Size** | 0.5 to 6 m | The program | Sets how large the ellipse is. |
 | **Stretch** | 0 to 95% | The program | Sets how long and narrow the ellipse is. At 0% it is a circle. |
 | **Far end** | 0 to 360° | The program | Sets where the far end is. 0° is in front of you and 90° is to the right. |
@@ -355,7 +355,7 @@ The Tape Table is a loop of tape in a studio. It runs over bark, stone and rust,
 
 To make a first loop:
 
-1. Open **Room** and choose **Start from**, **Tape loops**.
+1. In the browser, open **Room** and choose **Tape loops**.
 2. Choose one, such as **Bark**.
 3. Press the tape, and choose a chord under **Add a sound**.
    The tape turns, and the chord comes round again and again.
@@ -398,7 +398,7 @@ Choose **Backwards** to turn the tape about. It slows, stops and comes up to spe
 
 Hold the tape itself to stop it. Drag it to rock it to and fro by hand.
 
-A new loop is always recorded forwards, then turns about if **Backwards** is on.
+A new loop is always recorded forward, then turns about if **Backwards** is on.
 
 ### Broken heads
 
@@ -469,7 +469,7 @@ Drums have a line each. A tick is a hit, a longer tick a louder hit. Scribble fo
 
 Tap the rhythm and **Snap** on the ledge to set the timing. Under **Yours**, turn a Euclidean rhythm or capture starts from a track or clip. Enter a name before choosing a rhythm to save it with the song. A little **Snap** keeps the feel of your playing. At 100% the timing is exact.
 
-With **Select**, tap a mark or draw round several. Move them, stretch them by the handle or choose **Copy**, **Invert**, **Reverse** or **Rub out**. Choose how much to **Straighten** them. They ease toward the lines and grid, keeping their loudness and vibrato.
+With **Select**, tap a mark or draw around several. Move them, stretch them by the handle or choose **Copy**, **Invert**, **Reverse** or **Rub out**. Choose how much to **Straighten** them. They ease toward the lines and grid, keeping their loudness and vibrato.
 
 Drawing writes notes, loudness and bends directly into clips. Other notes stay in place.
 
@@ -522,7 +522,7 @@ The rest is under **The machine**. **Low toner** wears the marks thin. **Dirty d
 Copy that copy with a clean drum and the whistle is still there. **Jam** pleats the paper, so a moment goes round again.
 **Demonstration model** changes nothing, which is how you know the rest is the machine.
 
-Copying is worked out before you hear it and costs the song nothing afterwards. A script uses [the lab commands](ref/cmd-labs.md).
+Copying is worked out before you hear it and costs the song nothing afterward. A script uses [the lab commands](ref/cmd-labs.md).
 
 ## Advance Notice
 

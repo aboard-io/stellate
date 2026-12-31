@@ -383,6 +383,19 @@
       "sources": [
         "kits/app-kit/"
       ]
+    },
+    {
+      "id": "chip-kit",
+      "name": "ChipKit",
+      "layer": 1,
+      "optional": true,
+      "env": ["node", "browser"],
+      "uses": [],
+      "about": "Optional retro sound-chip macros, tracker voices, and 8-bit presets.",
+      "entry": "./kits/chip-kit/index.mjs",
+      "types": "./kits/chip-kit/index.d.ts",
+      "skill": "./kits/chip-kit/SKILL.md",
+      "sources": ["kits/chip-kit/", "ui/os/app/chip.js", "ui/spl/starts/chips.spl", "ui/spl/presets/patches/chip.spl", "ui/spl/presets/kits/chip.spl", "ui/stellate-85-voices.js"]
     }
   ],
   "contentPacks": [

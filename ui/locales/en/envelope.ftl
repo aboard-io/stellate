@@ -78,7 +78,7 @@ envelope-grid-off = Off
 envelope-upside-down = Upside down
 envelope-loop = Loop
 envelope-loop-none = None
-envelope-loop-repeat = Forwards
+envelope-loop-repeat = Forward
 envelope-loop-alternate = Back and forth
 # It runs through all its points, passes the one where it would wait, and stays at the last
 envelope-loop-hold = Once, to the end

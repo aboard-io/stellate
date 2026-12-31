@@ -274,7 +274,7 @@ end
 
 Each case starts again from the same place. The lines of the file outside its tests run first, then those of the test. The names, the song, the random numbers and the sound of one test never reach another.
 
-Afterwards the open song is as it was, with its history of Undo.
+Afterward, the open song is as it was, with its history of Undo.
 
 A case may take 20 million steps. A loop without an end stops there and fails.
 

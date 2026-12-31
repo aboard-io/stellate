@@ -121,12 +121,16 @@ interface ExtPluginMacroMapEntry {
 }
 interface ExtPlugin {
   slot: number;
+  uid?: string;
   id?: string;
   pluginId?: string;
   name?: string;
   format?: string;
   vendor?: string;
   bundlePath?: string;
+  fileOrIdentifier?: string;
+  uniqueId?: number;
+  deprecatedUid?: number;
   isInstrument?: number | boolean;
   bypass?: number;
   latencySamples?: number;
@@ -353,7 +357,7 @@ interface S88DocApi {
   listeners: ((why: string, applied: Op[], recorded: Op[], more?: DocNews) => void)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
   readSong(input: unknown, quiet?: boolean, reportVideo?: boolean): Song | null;
-  load(song: SongData | RawSong | string, o?: { name?: string | null | undefined; beforeLoad?: () => void; opening?: boolean | undefined; reportVideo?: boolean; undoable?: boolean; label?: string; keepHistory?: boolean; quiet?: boolean; source?: 'remote' }): boolean;
+  load(song: SongData | RawSong | string, o?: { name?: string | null | undefined; beforeLoad?: () => void; opening?: boolean | undefined; reportVideo?: boolean; undoable?: boolean; merge?: string | undefined; label?: string; keepHistory?: boolean; quiet?: boolean; source?: 'remote' }): boolean;
   ensure(): void;
   dispatch(ops: Op[], o?: DispatchOpts): boolean;
   receive(ops: Op[], label?: string): boolean;

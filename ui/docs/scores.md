@@ -8,7 +8,7 @@ A score in the Library is a song made from a printed piece. A script can read it
 
 Use these methods to study a piece, or to make new music from an old one. Check the source and license in the score before sharing your version. Some editions require credit or the same license for adaptations.
 
-To read a piece on staves, use [the Score room](score.md). For the rules of writing a second voice, use [Counterpoint](counterpoint.md).
+To read a piece on staves, open [**Notation**](score.md) in the bar. For the rules of writing a second voice, use [Counterpoint](counterpoint.md).
 
 Table: The methods on this page
 

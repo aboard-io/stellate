@@ -384,6 +384,12 @@
     /** @type {Map<string, number>} */
     const activeTabs = new Map();
     let codeDraft = opts.initialSpl ?? kit.blueprintToSpl(bp);
+    /** the code editor: one, made the first time its pane is looked at, and moved from drawing to drawing
+     * @type {{ value: string, setValue(text: string): void, setDiagnostics(items: { line: number, message: string, severity: 'error' }[]): void, focus(): void, destroy(): void } | null} */
+    let cmInst = null;
+    const cmHost = el('div', { class: 's88-ab-cm-host' });
+    /** what is typed is the host's to keep, applied or not @param {string} text */
+    const draft = text => { codeDraft = text; opts.onDraft?.(text); };
     let codeError = initialError;
     if (initialError) mode = 'code';
     let statusText = t('spl-builder-ready');
@@ -1756,19 +1762,64 @@
         ) : null,
       ) : null;
 
-      const codeTextarea = el('textarea', {
-        class: 's88-ab-code-area',
-        'aria-label': t('spl-builder-code-label'),
-        spellcheck: 'false',
-        onInput(e) { if (e.target instanceof HTMLTextAreaElement) codeDraft = e.target.value; },
-        onKeydown(e) {
-          if (e instanceof KeyboardEvent && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-            e.preventDefault();
-            applyCode(codeDraft);
-          }
-        },
-      });
-      if (codeTextarea instanceof HTMLTextAreaElement) codeTextarea.value = codeDraft;
+      const codeShown = mode === 'code' || mode === 'split';
+      /** @type {HTMLElement | null} */
+      let codeEditorEl = null;
+      const cmMod = Reflect.get(root, 'S88SplCodeMirror');
+      const cmGlobal = Reflect.get(root, 'CodeMirror');
+      if (!codeShown) {
+        // (not looked at: nothing is made)
+      } else if (typeof cmMod === 'object' && cmMod !== null && cmGlobal) {
+        const mountFn = Reflect.get(cmMod, 'mount');
+        const cmKw = Reflect.get(cmMod, 'KEYWORDS');
+        const cmBuiltins = Reflect.get(cmMod, 'BUILTINS');
+        if (!cmInst && typeof mountFn === 'function') cmInst = mountFn(cmHost, {
+          doc: codeDraft,
+          ariaLabel: t('spl-builder-code-label'),
+          ariaDescribedBy: 's88-ab-code-keys',
+          /** @param {string} src @param {number} pos @param {boolean} explicit */
+          complete(src, pos, explicit) {
+            const before = src.slice(0, pos);
+            const m = /([A-Za-z0-9_."'-]+)$/.exec(before);
+            const word = m && m[1] ? m[1] : '';
+            if (!explicit && !word) return null;
+            const appFns = ['app_def', 'voice', 'fx', 'state', 'rule', 'panel', 'row', 'col', 'tabs', 'slider', 'choice', 'picker', 'toggle', 'keys', 'pads', 'xy', 'meter', 'scope'];
+            /** @type {string[]} */
+            const extras = [];
+            if (cmKw instanceof Set) for (const k of cmKw) extras.push(String(k));
+            if (cmBuiltins instanceof Set) for (const b of cmBuiltins) extras.push(String(b));
+            const all = [...new Set([...appFns, ...extras])];
+            const hits = word ? all.filter(k => k.toLowerCase().startsWith(word.toLowerCase())) : all.slice(0, 20);
+            if (!hits.length) return null;
+            return { from: pos - word.length, options: hits.map(label => ({ label, type: appFns.includes(label) ? 'function' : 'keyword' })) };
+          },
+          /** @param {string} text */
+          onChange: draft,
+          onRun() { applyCode(codeDraft); },
+        });
+        if (cmInst && cmInst.value !== codeDraft) cmInst.setValue(codeDraft);
+        const errs = codeError ? [codeError] : (validation.ok ? [] : validation.errors);
+        cmInst?.setDiagnostics(errs.map(message => {
+          const lm = /line\s+(\d+)/i.exec(String(message));
+          return { line: lm ? Number(lm[1]) : 1, message: String(message), severity: 'error' };
+        }));
+        codeEditorEl = cmHost;
+      } else {
+        const codeTextarea = el('textarea', {
+          class: 's88-ab-code-area',
+          'aria-label': t('spl-builder-code-label'),
+          spellcheck: 'false',
+          onInput(e) { if (e.target instanceof HTMLTextAreaElement) draft(e.target.value); },
+          onKeydown(e) {
+            if (e instanceof KeyboardEvent && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+              e.preventDefault();
+              applyCode(codeDraft);
+            }
+          },
+        });
+        if (codeTextarea instanceof HTMLTextAreaElement) codeTextarea.value = codeDraft;
+        codeEditorEl = codeTextarea;
+      }
 
       const codePane = el('div', { class: 's88-ab-code-wrap' },
         el('div', { class: 's88-ab-inline-row' },
@@ -1795,7 +1846,8 @@
           el('button', { type: 'button', class: 'pl-b pl-primary', onClick() { applyCode(codeDraft); } }, t('spl-builder-apply-spl')),
         ),
         codeError ? el('div', { class: 's88-ab-err', role: 'alert' }, codeError) : el('div', { class: 's88-ab-ok' }, validation.ok ? t('spl-builder-valid-spl-app-blueprint-ctrl-enter-to-apply') : validation.errors.join(' · ')),
-        codeTextarea,
+        codeEditorEl,
+        el('p', { class: 's88-ab-said', id: 's88-ab-code-keys' }, t('script-editor-keys')),
       );
 
       /** @type {HTMLElement[]} */
@@ -1826,6 +1878,7 @@
 
       // Restore the current control and scroll position across a redraw.
       const active = document.activeElement;
+      const inCode = Boolean(active && cmHost.contains(active)), codeTop = cmHost.querySelector('.cm-scroller')?.scrollTop ?? 0;
       const controls = 'button,input,textarea,select,[tabindex]';
       const index = active && wrapper.contains(active) ? [...wrapper.querySelectorAll(controls)].indexOf(active) : -1;
       const caret = active instanceof HTMLInputElement ? active.selectionStart : null;
@@ -1833,6 +1886,9 @@
       const offsets = [...wrapper.querySelectorAll(panes)].map(pane => pane.scrollTop);
       wrapper.replaceChildren(topBar, body, status);
       wrapper.querySelectorAll(panes).forEach((pane, i) => { pane.scrollTop = offsets[i] ?? 0; });
+      const scroller = cmHost.querySelector('.cm-scroller');
+      if (scroller) scroller.scrollTop = codeTop;
+      if (inCode && codeShown) { cmInst?.focus(); return; }
       const next = wrapper.querySelectorAll(controls)[index];
       if (next instanceof HTMLElement && next.tagName === active?.tagName) {
         next.focus({ preventScroll: true });
@@ -1844,6 +1900,8 @@
     const unsubscribe = window.S88L10n?.onChange?.(() => {
       wrapper.setAttribute('aria-label', t('spl-builder-title'));
       if (codeError) codeError = kit.parseSplApp(codeDraft).errors.join(' · ');
+      cmInst?.destroy(); // (its label is in the language it was made in)
+      cmInst = null;
       statusText = t('spl-builder-ready');
       render();
     });
@@ -1863,6 +1921,8 @@
       dispose: () => {
         if (disposed) return;
         disposed = true;
+        cmInst?.destroy();
+        cmInst = null;
         unsubscribe?.();
         window.removeEventListener('keydown', onGlobalKey);
         wrapper.remove();

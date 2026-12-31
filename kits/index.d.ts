@@ -22,6 +22,7 @@ import * as NotationKit from './notation-kit/index.js';
 import * as PhysicsKit from './physics-kit/index.js';
 import * as PublishKit from './publish-kit/index.js';
 import * as AppKit from './app-kit/index.js';
+import * as ChipKit from './chip-kit/index.js';
 import * as VerifyKit from './verify-kit/index.js';
 
 export {
@@ -50,6 +51,7 @@ export {
   PhysicsKit,
   PublishKit,
   AppKit,
+  ChipKit,
 };
 
 export {
@@ -135,6 +137,7 @@ export declare const KIT_IDS: readonly [
   'physics-kit',
   'publish-kit',
   'app-kit',
+  'chip-kit',
 ];
 /** Absolute URL of the catalog, resolved from the SDK module. */
 export declare const manifestUrl: URL;

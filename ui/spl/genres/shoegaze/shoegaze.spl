@@ -25,12 +25,14 @@ let genre = {
   },
   chords: {
     sound: "Guitar wall", player: "GUITARS", amp: none, level: 4, pan: 0, reverb: 31,
+    space_lfo: {shape: "fig8", rate: 14, size: 35, sync: true},
     moves: {shape: "vibrato", depth: 3, every: "1 bar"},
     grows: {type: "MODLAB", part: "bbd", low: 12, high: 30},
   },
   lead: {
     phrases: "long", sings: "AIRY", level: -6, dark: 1, pan: 0, chorus: 30, echo: 10,
     reverb: 60, effect: none, moves: {shape: "wobble", depth: 10, every: "2 bars"}, grows: none,
+    vocal: {style: "whisper", breath: 70, vibrato: 25, register: "head"},
   },
   bassline: {style: "rock eighths"},
   comping: {style: "wash"},
@@ -48,6 +50,15 @@ let genre = {
     sound: "Contralto, sung", plays: "unison", player: "SECOND VOICE", level: -14,
   },
   style: {sound: "shoegaze", mix: "SHOEGAZE"},
+  era: "CD, 1985",
+  space: {
+    ir: "reverse-bloom", stage: "around", size: 68, walls: 74, ear: 38, aspect: 88,
+  },
+  performer: {timing: "pocket", articulation: "legato"},
+  qualities: {energy: [50, 78, 92, 60], space: 92, tension: 55, warmth: 68},
+  notation: {font: "leland", accidentals: "standard", repeats: "barline"},
+  canvas: {paper: "chalk", density: "dense"},
+  performance: {mode: "wide", fours: false},
 }
 
 let reading = {

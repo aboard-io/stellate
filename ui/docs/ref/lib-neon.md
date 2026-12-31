@@ -9,7 +9,7 @@ The neon library draws and moves flat shapes on a motion scene in short calls. E
 use "neon"
 ```
 
-The stage is 320 pixels wide and 200 pixels high. A position is the center of a shape, with `x` from the left edge and `y` from the top. A color is an entry of the palette, from 0 to 255.
+A shape sits at its center. Measure `x` from the left and `y` from the top. Colors run from 0 to 255.
 
 A new shape has one key, at time 0. Time is counted in sixteenths of a bar: bar 2 starts at 16, and a scene of four bars ends at 64. A time past the end of the scene is moved to its end. `motion.new` makes a scene, and must run before the first shape. The functions that set keys act on the selected shape, and a new shape becomes the selected one.
 
@@ -50,7 +50,7 @@ Errors: `motion.add REFUSED` when there is no scene, or when the scene holds 16 
 use "neon"
 motion.new
 box(160, 100, 120, 60, 7)
-let shape = song.video.motion[0].shapes[0]
+let shape = song.drawings.motion[0].shapes[0]
 say f"{shape.kind} {shape.w} x {shape.h}"
 ```
 
@@ -82,7 +82,7 @@ Table: Parameters of disc
 use "neon"
 motion.new
 disc(160, 90, 80, 80, 6)
-let shape = song.video.motion[0].shapes[0]
+let shape = song.drawings.motion[0].shapes[0]
 say f"{shape.kind} {shape.w} x {shape.h}"
 ```
 
@@ -114,7 +114,7 @@ Table: Parameters of caption
 use "neon"
 motion.new
 caption("TONIGHT", 160, 100, 30, 8)
-let shape = song.video.motion[0].shapes[0]
+let shape = song.drawings.motion[0].shapes[0]
 say f"{shape.text} {shape.h}"
 ```
 
@@ -145,7 +145,7 @@ Table: Parameters of paper
 use "neon"
 motion.new
 paper(160, 100, [[0, -40], [40, 30], [-40, 30]], 5)
-say song.video.motion[0].shapes[0].pts
+say song.drawings.motion[0].shapes[0].pts
 ```
 
 ```result
@@ -169,7 +169,7 @@ use "neon"
 motion.new
 box(160, 100, 120, 60, 7)
 outline()
-say song.video.motion[0].shapes[0].fill
+say song.drawings.motion[0].shapes[0].fill
 ```
 
 ```result
@@ -201,7 +201,7 @@ use "neon"
 motion.new
 disc(40, 100, 30, 30, 6)
 pose(32, 280, 60, 150, 90)
-for k in song.video.motion[0].shapes[0].keys
+for k in song.drawings.motion[0].shapes[0].keys
   say f"{k.t}: {k.x}, {k.y}, {k.s}%"
 end
 ```
@@ -234,7 +234,7 @@ use "neon"
 motion.new
 box(-60, 100, 100, 40, 7)
 glide(16, 160, 100)
-for k in song.video.motion[0].shapes[0].keys
+for k in song.drawings.motion[0].shapes[0].keys
   say f"{k.t}: {k.x}"
 end
 ```
@@ -266,7 +266,7 @@ use "neon"
 motion.new bars=4
 box(160, 100, 80, 80, 7)
 turn(64, 360)
-for k in song.video.motion[0].shapes[0].keys
+for k in song.drawings.motion[0].shapes[0].keys
   say f"{k.t}: {k.r} degrees"
 end
 ```

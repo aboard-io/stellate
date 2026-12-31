@@ -2,11 +2,11 @@
 
 <!-- start -->
 
-In **Arrange**, the bar runs across the top. The browser stands beside the tracks. The dock below them has five tabs.
+In **Arrange**, the bar runs across the top. The browser stands beside the tracks. The dock below them has four tabs.
 
 The instrument tab shows the instrument name, or the track name for drums and audio. On a phone it says **Sound**. Use **Tracks** and **Browser** to switch back to the song or Library.
 
-A second view, the map, shows all of it on one surface that you zoom. Choose **Map** in the view selector. Choose **Arrange** to return.
+The view selector at the right of the bar switches among **Arrange**, **Notation**, **Room**, **Canvas**, and **Map**. Choose **Arrange** to return to the tracks.
 
 ![The window: 1 the bar, 2 the browser, 3 the parts of the song, 4 the chords, 5 the heads of the tracks, 6 a clip, 7 the instrument of the chosen track, 8 the tabs of the editor, 9 closes the editor](img/studio-window-parts.png)
 
@@ -19,7 +19,7 @@ Table: The bar, from left to right
 | Control | Function |
 | --- | --- |
 | The button at the left | Shows and hides [the browser](#the-browser). B does the same. |
-| The name of the song | Opens the menu of the song: [open, keep, rename, export](files.md), and **Chords** and **Video**. |
+| The name of the song | Opens the song menu: [open, keep, rename, export](files.md), and **Settings > Chords** and **Settings > Video**. |
 | **Back to start** | Puts the play line at the first bar. Return does the same. |
 | **Stop**, **Play** | Stop and start the song. Space does both. |
 | **Record** | Records on the armed track or, if none is armed, the selected track. R does the same. |
@@ -27,7 +27,7 @@ Table: The bar, from left to right
 | **Metronome** | Gives a click on each beat. |
 | The dark display | Shows the bar and the beat, the time, the tempo, the time signature and the key. A click on the tempo, the time signature or the key opens [its menu](timeline.md#changing-the-tempo-and-the-swing-of-the-whole-song). |
 | **Undo**, **Redo** | Take back the last change, and make it again. |
-| **Arrange**, **Map** | Show the song as tracks, or the map. |
+| **Arrange**, **Notation**, **Room**, **Canvas**, **Map** | Switch between tracks, sheet music, the 3D Room, Handwriting Canvas, and the zooming map. |
 
 On a narrow screen, look in the song menu for **Key and scale…**, **Back to start** and **Metronome** when they do not fit in the bar.
 
@@ -65,7 +65,7 @@ Table: What a hand does in the song
 
 ## The editor
 
-The editor is the pane under the tracks. It keeps the height that you give it.
+The editor sits under the tracks. The bar beside its tabs holds the [LFOs](modulation.md).
 
 Table: The tabs of the editor
 
@@ -93,7 +93,7 @@ To open [the track menu](tracks.md#the-menu-of-a-track), click the three dots on
 
 A room takes the place of the song and the editor for one kind of work. The bar and the browser stay, so the song can play on. The cross at the right of the heading, or Escape, leads back to where you were.
 
-To open a room, choose **Studios** in the browser. Scroll to its name and select it. Many rooms also have a button at the place where you need them.
+Find rooms in **Studios** or use the links below. The **Room** view has its own shelf of instruments and machines.
 
 Table: The rooms
 
@@ -103,15 +103,15 @@ Table: The rooms
 | **Model a recording** | [An instrument](model-recording.md) made from a recording of single notes. | **Model a recording**, among **All settings** in the instrument tab |
 | **Remix**, **Decks** | [Playing live](live.md), with one song or two. | [Remix](#room:remix/in) and [Decks](#room:decks/in) under **Experiments** · **Play and record** |
 | **Video** | [Cutting the video](video.md). | **Edit** in **Video** |
-| **Export** | [Sound, notes and video](exporting.md) as files. | **Export…** in the menu of the song |
-| **Score** | [The notes on staves](score.md). | Open **Clip**, then **View**. Choose **Show score**. |
-| **Neuron** | [The voices of a sound](models.md) and what moves them. | **Edit sound…** in the menu of the instrument, in the instrument tab |
+| **Export** | [Sound, notes and video](exporting.md) as files. | **Export > Export…** in the song menu |
+| **Notation** | [The notes on staves](score.md). | **Notation** in the bar, or open **Clip**, then **View** and **Show score** |
+| **Model Lab** | Edit [a model](instrument-panels.md). | **All settings** on a model track's instrument tab |
 | **Instrument** | [A modeled instrument](models.md), drawn as it is. | |
 | **Recording** | [A recording](recording.md), at full size. | **Record and edit** on a clip |
-| **Chords** | [Chords](chords.md) for a whole part. | Choose **Chords** in the song menu. Open the three dots in the chord editor and choose **Fill the window**. |
-| **Compose** | [A new song](genres.md) from a genre or an idea. | **Compose…** in the menu of the song |
+| **Chords** | [Chords](chords.md) for a whole part. | Choose **Settings > Chords** in the song menu. Open the three dots in the chord editor and choose **Fill the window**. |
+| **Compose** | [A new song](genres.md) from a genre or an idea. | **New > Compose…** in the song menu |
 | **World music** | Rhythms, scales and tunings from many places, with lessons. | **More scales…** in the menu of the key |
-| **Tuning** | [Scales and tunings](tunings.md). | **Tuning** in the menu of the instrument, in the instrument tab |
+| **Tuning** | [Scales and tunings](tunings.md). | **Tuning…** in the menu of the instrument, in the instrument tab |
 | **Inputs and outputs** | [The connections](recording.md) of the computer. | |
 | **Script** | [A script](spl.md), and the command line. | A script in the Library |
 

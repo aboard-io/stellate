@@ -313,6 +313,8 @@ const agingOf = (/** @type {CommandArgs} */ a) => A.AGING.find(x => x.id === a.i
 const agingFit = (c, a) => { const x = agingOf(a); return x ? x.units.slice() : []; };
 /** the controllers of a bus's inserts, or the master's, go where the inserts go @param {Song} s @param {InsWhere} a @param {(i: number) => number} map */
 const followed = (s, a, map) => a.g == null ? [] : E.followKnobs(['midiKnobs'], /** @type {any} */ (s).midiKnobs, a.g === -1 ? 'mix.inserts' : `buses.${a.g}.inserts`, map);
+/** a copied plug-in runs in a worker of its own @param {Insert} x */
+const ownWorker = x => { if (x.ext) x.ext = { ...x.ext, uid: M.newPluginUid() }; };
 // an insert from one track (or slot) to another: moved (or copied); the references follow
 /** @param {CommandCtx} c @param {CommandArgs} a @param {boolean} copy */
 function moveInsert(c, a, copy) {
@@ -321,7 +323,7 @@ function moveInsert(c, a, copy) {
     const list = A.insList(c.s, a);
     if (copy) {
       const x = Object.assign({}, list[a.slot]);
-      delete x.cell; delete x.rack;
+      delete x.cell; delete x.rack; ownWorker(x);
       const at = clamp(a.to != null ? a.to : list.length, 0, list.length);
       U.mix.slot = at;
       return A.insOps(c.s, a, l => { l.splice(at, 0, x); return l; });
@@ -335,6 +337,7 @@ function moveInsert(c, a, copy) {
     U.mix.slot = a.to; return A.insertOps(from, l => order.map((i,k) => ({...(l[i] || M.insert()),cell:l[k]?.cell}))).concat(remapRefs(c.s, from, n => order.indexOf(n - 1) + 1).ops);
   }
   delete x.cell; delete x.rack; // (on another track, or twice, it is the song's own)
+  if (copy) ownWorker(x);
   const at = clamp(a.to != null ? a.to : A.inserts(c.s.tracks[to]).length, 0, A.inserts(c.s.tracks[to]).length);
   // (first out of the one track, then a place made in the other, then what came with it put there: each on the song the last one left)
   let s = c.s, msg = '';

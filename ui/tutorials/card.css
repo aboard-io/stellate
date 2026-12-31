@@ -35,3 +35,7 @@
 .tcard.won [data-k=tnext] { position: relative; overflow: hidden; isolation: isolate; background: #2c8a57 }
 .tcard.won [data-k=tnext]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #17633f; transform-origin: left; transform: scaleX(var(--part, 0)); transition: transform .18s linear }
 @media (prefers-reduced-motion: reduce) { .tcard.won [data-k=tnext]::before, .tcard.won .tfar i { transition: none } .tcard.won [data-k=tnext]::before { display: none } }
+.tcard.guided .tdos { margin: 10px 0; align-items: center }
+.tcard.guided .tdos .pl-b { min-height: 36px; white-space: normal }
+.tcard.guided footer { flex-wrap: wrap }
+.tcard.guided footer:not(:has(button)) { display: none }

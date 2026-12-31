@@ -8,7 +8,7 @@ MIDI is a standard way to send and to write down notes, controls and tempo, so t
 
 Connect a MIDI keyboard to play the sounds and to record notes by hand. Use a MIDI file to take the notes of a song to another music program, or to bring notes from one.
 
-A browser must allow MIDI. Where it does not, the page has no button for a MIDI keyboard, and [the letters of the computer](#playing-from-the-keys) play the notes.
+If the browser blocks MIDI, use [the computer keyboard](#playing-from-the-keys). See [MIDI setup](midi-setup.md) for inputs, controllers and clock settings.
 
 ## Playing from the keys
 
@@ -89,7 +89,7 @@ To teach several, open **MIDI setup…** and choose **Controllers**, then **Lear
 
 To save a MIDI file:
 
-1. Choose **Export…** in the menu of the song.
+1. Choose **Export > Export…** in the song menu.
    The [Export room](#room:export/in) opens.
 2. Choose **The notes**.
 3. Choose **MIDI** beside **Written as**.

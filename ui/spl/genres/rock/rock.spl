@@ -20,6 +20,8 @@ let genre = {
     kick: [0, {at: 2, chance: 20}, {at: 6, chance: 30}, 8, {at: 10, chance: 60}, {at: 14, chance: 15}],
     then: [{kick: [0, 2, 7, 8, 10], snare: [4, 12]}],
     with_bass: true, kit: "Power kit, sampled", reverb: 15,
+    mic: "Large condenser",
+    mic_near: 2.2,
     effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
@@ -32,6 +34,8 @@ let genre = {
   },
   lead: {
     level: 0, dark: 0, pan: 0, echo: 20, reverb: 30,
+    mic: "Stage dynamic",
+    mic_near: 0.15,
     effect: {type: "warm", amount: 35, mix: 60},
   },
   bassline: {style: "rock riff"},
@@ -41,6 +45,15 @@ let genre = {
     sound: "Driven guitar, sampled", plays: "rock chords", player: "SECOND GTR", level: -10,
   },
   style: {glue: 6},
+  era: "LP, 1975",
+  space: {
+    ir: "hollow-room", stage: "quartet", size: 38, walls: 52, ear: 20, aspect: 64,
+  },
+  performer: {timing: "pocket", articulation: "accented"},
+  qualities: {energy: [55, 78, 92, 65], groove: 76, warmth: 62},
+  notation: {font: "leland", accidentals: "standard", repeats: "barline"},
+  canvas: {paper: "graph", density: "medium"},
+  performance: {mode: "normal", fours: true, tap_bars: 4},
 }
 
 let reading = {

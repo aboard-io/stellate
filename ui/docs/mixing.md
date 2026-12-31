@@ -134,8 +134,8 @@ To put two tracks in one room:
 2. Click **Send** in the strip of the first track.
    If you do not see it, click **Sends** at the top.
 3. Choose **New bus with an effect**.
-4. Choose **Hall**.
-   A bus with the hall appears, and the track has a slider with its name.
+4. Under **Labs**, choose **Verblab**.
+   A bus with Verblab appears, and the track has a slider with its name.
 5. Drag the slider to the right.
 6. Click **Send** in the strip of the second track.
 7. Choose the bus.
@@ -201,14 +201,11 @@ To make the drums push a pad down:
 
 1. Click the name of the pad track.
 2. Open the tab **FX**.
-3. Press the search button (**Open the library**) beside **Add effect**.
-4. Choose **Compressor** in the list, under **Dynamics**.
-   Its box appears, with its picture and **Threshold**.
-5. Click the picture.
-   The compressor opens, with all its settings.
-6. Choose the drums in the menu **Sidechain**, under the settings.
-   You can choose the whole kit or one drum.
-7. Raise **Ratio** and lower **Threshold**.
+3. Click an empty place in the grid and choose **Limitlab**.
+   Its tile appears on the grid.
+4. Click **Limitlab** to open its settings.
+5. Choose the drums (or one drum pad) in the **Opened by** menu.
+6. Lower **Threshold** or raise **Ratio**.
    The pad drops each time the drums play.
 
 The box **Where it goes** of the **Console** shows the link as a dotted line from the drums to the pad.
@@ -385,7 +382,7 @@ end
 - **S** on a bus plays only what goes into it. **S** on a track plays the track with its sends.
 - A song has up to thirty-two tracks and sixteen buses. [The limits of the song](limits.md#what-a-song-may-use) can also set a budget for its effects.
 - In a script, a track whose output is a bus that does not exist plays to the Main strip. Add the bus before you choose it.
-- [Commands for inserts](ref/cmd-insert.md) and [`mix.smartUndo`](ref/cmd-mix.md#mix-smartundo) work in scripts only.
+- [Commands for inserts](ref/cmd-insert.md) and [`mix.smartUndo`](ref/cmd-mix.md#mix-smartundo) work in scripts and at the command line.
 
 ## Related topics
 

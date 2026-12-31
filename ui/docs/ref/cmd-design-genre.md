@@ -85,6 +85,7 @@ Table: Commands on this page
 | [`design.genre.sec.move`](#design-genre-sec-move) | Moves a section one place earlier or later. |
 | [`design.genre.sec.parts`](#design-genre-sec-parts) | Chooses by name everything that a section plays: its chords, its themes and its drums. |
 | [`design.genre.sec.pick`](#design-genre-sec-pick) | Selects a section, so that the page shows what it plays. |
+| [`design.genre.sec.player`](#design-genre-sec-player) | Lets a player join or sit out a section. |
 | [`design.genre.sec.prog`](#design-genre-sec-prog) | Chooses the chord progression that a section plays. |
 | [`design.genre.sec.remove`](#design-genre-sec-remove) | Deletes a section from the form. |
 | [`design.genre.sec.reps`](#design-genre-sec-reps) | Sets how many times a section plays in a row. |
@@ -103,6 +104,7 @@ Table: Commands on this page
 | [`design.genre.tune.add`](#design-genre-tune-add) | Adds a theme for the bass, the keys or the lead. |
 | [`design.genre.tune.cell`](#design-genre-tune-cell) | Sets one step of a theme. |
 | [`design.genre.tune.length`](#design-genre-tune-length) | Changes a theme from one bar to two, or back to one. |
+| [`design.genre.tune.note`](#design-genre-tune-note) | Moves, adds, lengthens or erases one note of a theme. |
 | [`design.genre.tune.remove`](#design-genre-tune-remove) | Deletes a theme. |
 | [`design.genre.tune.rename`](#design-genre-tune-rename) | Renames a theme. |
 | [`design.genre.tune.set`](#design-genre-tune-set) | Writes a theme of the bass, the keys or the lead as text. |
@@ -960,7 +962,7 @@ See also: [`design.genre.kin`](cmd-design-genre.md#design-genre-kin), [`design.g
 ## design.genre.member
 
 ```text
-design.genre.member member=WHOLE [sound=TEXT] [who=TEXT] [look=TEXT] [trim=WHOLE] [tone=WHOLE]
+design.genre.member member=WHOLE [sound=TEXT] [pin=TRUE] [who=TEXT] [look=TEXT] [trim=WHOLE] [tone=WHOLE]
 ```
 
 Describes a player of the band: the sound, the part, the look on the stage, the level and the tone.
@@ -971,6 +973,7 @@ Table: Arguments of design.genre.member
 | --- | --- | --- | --- | --- | --- |
 | `member` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
 | `sound` | string | No |  |  | The sound, as an engine and a preset such as "FM6:ORGAN", or as "PATCH:" and the name of a patch. Left out, it stays. |
+| `pin` | true or false | No |  |  | Keeps the sound whatever the seed. Off, a new seed may choose another. Left out, it stays. |
 | `who` | string | No |  |  | The name of the part, such as "BASS". The drummer has none. Left out, it stays. |
 | `look` | string | No |  |  | The instrument the player is drawn with, for the keys and the lead. Left out, it stays. |
 | `trim` | whole number | No | -60 to 60 |  | A change to the level in half decibels, so -8 is 4 dB softer. Left out, it stays. |
@@ -1956,6 +1959,31 @@ The song does not change.
 
 See also: [`design.genre.sec.parts`](cmd-design-genre.md#design-genre-sec-parts), [`design.genre.prog.add`](cmd-design-genre.md#design-genre-prog-add).
 
+## design.genre.sec.player
+
+```text
+design.genre.sec.player section=WHOLE seat=TEXT
+```
+
+Lets a player join or sit out a section. Run it again to change it back.
+
+Table: Arguments of design.genre.sec.player
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
+| `seat` | string | Yes |  |  | The player: "drums", "bass", "chords", "lead" or the name of an extra player. |
+
+```spl alone
+design.genre.blank
+design.genre.sec.add role="INTRO" bars=4
+design.genre.sec.player section=0 seat="bass"
+```
+
+The song does not change.
+
+See also: [`design.genre.sec.fill`](cmd-design-genre.md#design-genre-sec-fill), [`design.genre.sec.parts`](cmd-design-genre.md#design-genre-sec-parts), [`design.genre.member`](cmd-design-genre.md#design-genre-member).
+
 ## design.genre.sec.prog
 
 ```text
@@ -2387,7 +2415,7 @@ See also: [`design.genre.tune.set`](cmd-design-genre.md#design-genre-tune-set), 
 ## design.genre.tune.length
 
 ```text
-design.genre.tune.length part=WHOLE theme=WHOLE
+design.genre.tune.length part=WHOLE theme=WHOLE [bars=WHOLE]
 ```
 
 Changes a theme from one bar to two, or back to one. Two bars start as the same bar twice.
@@ -2398,6 +2426,7 @@ Table: Arguments of design.genre.tune.length
 | --- | --- | --- | --- | --- | --- |
 | `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
 | `theme` | whole number | Yes |  |  | The theme, counted from 0. |
+| `bars` | whole number | No |  |  | How many bars. |
 
 ```spl alone
 design.genre.blank
@@ -2407,6 +2436,34 @@ design.genre.tune.length part=2 theme=0
 The song does not change.
 
 See also: [`design.genre.tune.set`](cmd-design-genre.md#design-genre-tune-set), [`design.genre.length`](cmd-design-genre.md#design-genre-length).
+
+## design.genre.tune.note
+
+```text
+design.genre.tune.note part=WHOLE theme=WHOLE [step=WHOLE] [pitch=WHOLE] [length=WHOLE] [erase=TRUE]
+```
+
+Moves, adds, lengthens or erases one note of a theme.
+
+Table: Arguments of design.genre.tune.note
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `theme` | whole number | Yes |  |  | The theme of that part, counted from 0. |
+| `step` | whole number | No |  |  | The step the note is on, counted from 0. |
+| `pitch` | whole number | No |  |  | The scale degree, from -9 to 8. Degree 0 is home. Left out, it stays. |
+| `length` | whole number | No |  |  | The length in steps. Left out, it stays. |
+| `erase` | true or false | No |  |  | Takes the note away. |
+
+```spl alone
+design.genre.blank
+design.genre.tune.note part=2 theme=0 step=0 pitch=4
+```
+
+The song does not change.
+
+See also: [`design.genre.tune.add`](cmd-design-genre.md#design-genre-tune-add), [`design.genre.tune.set`](cmd-design-genre.md#design-genre-tune-set).
 
 ## design.genre.tune.remove
 
@@ -2556,7 +2613,7 @@ See also: [`design.genre.redo`](cmd-design-genre.md#design-genre-redo), [`edit.u
 ## design.genre.var.add
 
 ```text
-design.genre.var.add track=WHOLE kind=TEXT [amount=WHOLE] [weight=WHOLE] [text=TEXT] [name=TEXT]
+design.genre.var.add track=WHOLE kind=TEXT [amount=WHOLE] [weight=WHOLE] [text=TEXT] [name=TEXT] [section=WHOLE]
 ```
 
 Adds a variation of a theme or of the drums. The band plays it in place of the original from time to time.
@@ -2571,6 +2628,7 @@ Table: Arguments of design.genre.var.add
 | `weight` | whole number | No |  |  | How often it is chosen beside the others, from 0 for never to 9. Left out, 1. |
 | `text` | string | No |  |  | The steps of an "EDIT". Left out, a copy of the open pattern. |
 | `name` | string | No |  |  | The name of an "EDIT", up to 12 characters. Left out, "EDIT". |
+| `section` | whole number | No |  |  | The section that plays it from now on, counted from 0. Left out, none. |
 
 Needs: fewer than six variations of the part.
 

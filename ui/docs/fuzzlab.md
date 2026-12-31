@@ -17,7 +17,7 @@ Table: The main settings of Fuzzlab
 | Control | Function |
 | --- | --- |
 | **Drive** | Pushes the sound into a bend. **Drive weight** sets how much a part takes. |
-| **Tone** | Changes the balance of low and high notes before the parts. Fuzzlab takes most of the change back out afterwards. |
+| **Tone** | Changes the balance of low and high notes before the parts. Fuzzlab takes most of the change back out afterward. |
 | **Bite** | Bends one side of the wave more than the other. |
 | **Touch** | Changes the drive as you play louder or softer. |
 | **Mix** | Blends the result with the original. |
@@ -27,7 +27,7 @@ Table: The main settings of Fuzzlab
 To bring out the upper notes of a bass:
 
 1. Select the bass track and open **FX**.
-2. Under **Add effect**, choose **Fuzzlab**.
+2. Click an empty place in the grid and choose **Fuzzlab**.
 3. Click the picture to open the effect.
 4. Open the preset menu and choose **Keep the bottom**.
    The low band passes through. The upper band goes through **Tube** and **Low**.

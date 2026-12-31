@@ -147,7 +147,7 @@ Use the part menu to rename Verse 2 if you prefer Chorus.
 
 The browser keeps the song after each change. Choose **Save** in the song menu to add it to [your songs](files.md).
 
-For a WAV file, choose **Export…** in the song menu. Leave **The song** on and turn the other outputs off. Choose **The whole song**, then **Export**. See [Exporting](exporting.md).
+For a WAV file, choose **Export > Export…** in the song menu. Leave **The song** on and turn the other outputs off. Choose **The whole song**, then **Export**. See [Exporting](exporting.md).
 
 ## Making a beat in SPL
 

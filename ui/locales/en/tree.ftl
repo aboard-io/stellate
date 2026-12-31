@@ -501,6 +501,9 @@ tree-add-free-note = Add free note
 # Track
 tree-add-free-track = Add free track
 
+# Labs
+tree-add-lab-effect = Add lab effect
+
 # Room > Air
 tree-add-loudspeaker = Add loudspeaker
 
@@ -1269,6 +1272,9 @@ tree-cancel-recording = Cancel recording
 # Mix > Stage
 tree-canon = Canon
 
+# Band
+tree-canvas-style = Canvas style
+
 # Studios > Play
 tree-capture-loop = Capture loop
 
@@ -1686,6 +1692,9 @@ tree-controls = Controls
 # Song > Limits
 tree-converter = Converter
 
+# Band
+tree-convolution-ir = Convolution ir
+
 # Labs
 tree-copier = Copier
 
@@ -1752,7 +1761,7 @@ tree-copy-wave-cube = Copy wave cube
 # Labs > Drones
 tree-cord = Cord
 
-# The effect Verblab
+# Labs > Shapes
 tree-corner = Corner
 
 # Design
@@ -2027,6 +2036,9 @@ tree-den = Den
 
 # Track > Sound > Layer
 tree-density = Density
+
+# Track > Sound > Pad strip > Effect > Ext
+tree-deprecated-uid = Deprecated uid
 
 # Track
 tree-depth = Depth
@@ -2394,6 +2406,9 @@ tree-edge = Edge
 # Song
 tree-edit = Edit
 
+# Design > Genre > Tune
+tree-edit-a-theme-note = Edit a theme note
+
 # Studios > Play
 tree-edit-caption = Edit caption
 
@@ -2529,6 +2544,9 @@ tree-equal = Equal
 # Mix
 tree-era = Era
 
+# Band
+tree-era-master = Era master
+
 # Room > Tape
 tree-erase = Erase
 
@@ -2564,6 +2582,9 @@ tree-example = Example
 
 # Choice for tracks.#.freeClips.#.fadeCurve
 tree-exp = Exp
+
+# Song
+tree-explain-one-line-song = Explain one-line song
 
 # Choice for oscillator waveform
 tree-expo = Expo
@@ -6546,6 +6567,9 @@ tree-lip = Lip
 # A layer of the kind Wild
 tree-lips = Lips
 
+# Labs
+tree-list-all-labs = List all labs
+
 # Page > Go
 tree-list-of-places = List of places
 
@@ -7365,6 +7389,9 @@ tree-new-song = New song
 # Track > Pattern > Sub
 tree-new-sub = New sub
 
+# Labs > Shapes
+tree-new-take = New take
+
 # Tape > Loop
 tree-new-tape = New tape
 
@@ -7442,6 +7469,9 @@ tree-not-a-note = Not a note
 
 # Track > Pattern
 tree-notation = Notation
+
+# Band
+tree-notation-style = Notation style
 
 # Choice for Filter
 tree-notch = Notch
@@ -8883,6 +8913,12 @@ tree-perc = Perc
 # Choice for tracks.#.patch.instrument.id
 tree-percussion-organ = percussion-organ
 
+# Band
+tree-performance-mode = Performance mode
+
+# Band
+tree-performer-profile = Performer profile
+
 # Loss
 tree-period = Period
 
@@ -9080,6 +9116,9 @@ tree-play-from-here = Play from here
 
 # Labs > Life
 tree-play-grid = Play grid
+
+# Design > Genre > Sec
+tree-play-in-section = Play in section
 
 # Studios > Lesson > Ear
 tree-play-it = Play it
@@ -10374,6 +10413,9 @@ tree-shaped = Shaped
 # Choice for tracks.#.patch.ops.#.type
 tree-shaper = Shaper
 
+# Labs
+tree-shapes = Shapes
+
 # Track > Sound > LFO > Starts
 tree-share = Share
 
@@ -10616,6 +10658,9 @@ tree-song = Song
 
 # Song
 tree-song-in-one-line = Song in one line
+
+# Band
+tree-song-intelligence = Song intelligence
 
 # A layer of the kind Hand
 tree-song-key = Song key
@@ -11051,6 +11096,9 @@ tree-studio-buses = Studio buses
 
 # Design
 tree-studio-piece = Studio piece
+
+# Band
+tree-studio-template = Studio template
 
 # The top of the tree
 tree-studios = Studios
@@ -11916,6 +11964,9 @@ tree-unfreeze-track = Unfreeze track
 # Track > Pattern > Sub
 tree-ungroup = Ungroup
 
+# Track > Sound > Pad strip > Effect > Ext
+tree-unique-id = Unique id
+
 # Choice for layer Harmony
 tree-unison = Unison
 
@@ -12176,6 +12227,9 @@ tree-vlo = Vlo
 
 # Track > Sound > Layer
 tree-voice = Voice
+
+# Band
+tree-voice-lab-profile = Voice lab profile
 
 # Track > Sound > Layer > Model
 tree-voice-model = Voice model

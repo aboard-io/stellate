@@ -233,7 +233,7 @@ See also: [`band.mixAmount`](cmd-band.md#band-mixamount), [`band.undo`](cmd-band
 ## band.newSong
 
 ```text
-band.newSong genre=TEXT
+band.newSong genre=TEXT [whole=TRUE]
 ```
 
 Makes a new song in a genre, with the seed, players and length that are set, and plays it.
@@ -243,6 +243,7 @@ Table: Arguments of band.newSong
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `genre` | string | Yes |  |  | The name of the genre, as [the Library](../library.md) has it, such as `"HOUSE"`. |
+| `whole` | true or false | No |  |  | Uses the genre's own players and length, and not those set on the band. |
 
 Changes: the whole song. The old one comes back with undo.
 

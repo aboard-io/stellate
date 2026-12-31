@@ -15,6 +15,8 @@ interface Tuning {
   /** a .kbm's key map (-1 unmapped), its size, its formal octave's degree, its reference key and frequency */
   first?: number; last?: number;
   map?: number[]; size?: number; octave?: number; ref?: number; hz?: number;
+  /** a region's own way with it (genre-intel.js): whose, how much of it, and the step it moved, by how many cents, to go back */
+  profile?: string; profileAmount?: number; profileIndex?: number; profileOffset?: number;
 }
 /** a built-in tuning: t null for equal temperament */
 interface TuningPreset { name: string; tip: string; group: string; t: Tuning | null; also?: string[]; id?: string }
@@ -234,6 +236,7 @@ interface S88LibApi {
   linkSong(song: Song): Song & { recordings?: { index: number; name: string; rate: number; pcm: string }[] };
   songFromLink(song: RawSong): Promise<RawSong>;
   songPNG(name?: string): Promise<Uint8Array>;
+  clearExtStateMemory?(): void;
   /** a song with its own films put in, and with them taken out (ui/os/video/footage.js) */
   filmsIn?(song: any): Promise<any>;
   filmsOut?(song: any): Promise<any>;
@@ -529,14 +532,17 @@ interface S88PNGApi {
   diskLook(f: { genre?: string; family?: string; bpm?: number | string }): { shell: number; band: number };
   picture(song: PictureSong, M: S88Model, opts?: { colour?: number; date?: string }): Raster;
   PAL: string[];
-  /** the PNG: the picture, a private chunk (extra), text chunks (meta) */
-  encode(r: Raster, extra?: Uint8Array | null, meta?: PngMeta | null): Promise<Uint8Array>;
+  /** the PNG: the picture, a private chunk (extra), text chunks (meta), optional extra ancillary chunks */
+  encode(r: Raster, extra?: Uint8Array | null, meta?: PngMeta | null, extraChunks?: { type: string; data: Uint8Array }[] | null): Promise<Uint8Array>;
   chunks(png: Uint8Array): { type: string; data: Uint8Array }[];
   packFrames(song:Song):Promise<Song>;
-  exportSong(song: string | RawSong, M: S88Model, samples?: PngSample[]): Promise<Uint8Array>;
+  sha256Bytes(bytes: Uint8Array): string;
+  MAX_EXT_STATE_BLOB: number;
+  MAX_EXT_STATE_TOTAL: number;
+  exportSong(song: string | RawSong, M: S88Model, samples?: PngSample[], extStates?: Record<string, Uint8Array> | null): Promise<Uint8Array>;
   meta(song: PictureSong, M: S88Model | null | undefined): PngMeta;
-  /** the song's JSON and samples, or null when the PNG carries no song */
-  importSong(png: Uint8Array): Promise<{ json: string; samples: PngSample[] } | null>;
+  /** the song's JSON, samples, and optional hosted plugin state blobs, or null when the PNG carries no song */
+  importSong(png: Uint8Array): Promise<{ json: string; samples: PngSample[]; extStates?: Record<string, Uint8Array>; extStateErrors?: string[] } | null>;
   /** a WAV file from 16-bit PCM */
   sampleFits(bytes:number,largest:number,rows?:number):Promise<boolean>;
   wav(pcm: Int16Array, rate: number): Uint8Array;
@@ -792,7 +798,7 @@ interface S88HarmonyApi {
   split(notes: CPNote[], k: number): CPNote[][];
   fromTracks(tracks: CPNote[][]): { voices: CPNote[][], track: number[] };
   chords(voices: CPNote[][], key?: number, scale?: string): HChordRead[];
-  cadenceOf(a: HChordRead, b: HChordRead, key?: number): string;
+  cadenceOf(a: Pick<HChordRead, 'root' | 'q'>, b: Pick<HChordRead, 'root' | 'q'>, key?: number): string;
   course: CourseReader;
 }
 declare var S88Harmony: S88HarmonyApi;

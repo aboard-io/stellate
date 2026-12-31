@@ -402,7 +402,7 @@ let starters;
 // The declarations, display text and SPL reader can wait for the editor.
 /** @param {unknown} value @returns {value is { v?: unknown; bpm?: unknown; swing?: unknown; master?: unknown; pan?: unknown; level?: unknown; width?: unknown; tracks?: unknown; labs?: unknown; patterns?: unknown; notes?: unknown; subs?: unknown; vars?: unknown; mode?: unknown; host?: unknown; id?: unknown; state?: unknown; things?: unknown; patch?: unknown; ops?: unknown; type?: unknown; wave?: unknown; fmWave?: unknown; fmDb?: unknown; units?: unknown; inserts?: unknown; p?: unknown; mix?: unknown; buses?: unknown; loss?: unknown; sample?: unknown }} */
 const isObj = value => !!value && typeof value === 'object' && !Array.isArray(value);
-M.pluginAddress = (t,p) => 't'+t+(p.isInstrument?'.inst':'.p'+p.slot);
+M.pluginAddress = (t,p) => (p && typeof p.uid === 'string' && p.uid) ? p.uid : ('t'+t+(p.isInstrument?'.inst':'.p'+p.slot));
 // A fader move shares the same frozen knobs with the previous song.
 // Recheck a new array, a different Lab, or any mutable input.
 /** @type {WeakMap<number[], string>} */
@@ -2317,6 +2317,8 @@ M.vowelPlayed = (song, checkOnly = false) => {
   return { ...song, tracks, ...(scenes ? { scenes } : {}), sections: cleanSections };
 };
 M.newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+/** a hosted plug-in's own name: its worker is found by it, so no two of a song share one */
+M.newPluginUid = () => 'p' + M.newId();
 // Song defaults (sections 1 and 11 of docs/STELLATE88.md); the screen's NEW SONG starts from M.initSong(): version 5, a scene
 // of every track's first pattern placed once for four bars, a chord sequence of the key's tonic under it
 M.SONG_DEFAULTS = () => ({ v: 5, progs: [], sections: [], perform: { smooth: 'STEP', stutter: 0, stutterLen: 2 }, tables: [], seed: 1,

@@ -1,0 +1,12 @@
+# Hear a triangle and square drift apart, then land together every twelve pulses.
+# Mirror sends the square backwards. Change it to Forward to hear the difference.
+song.init
+song.name value="THREE AGAINST FOUR"
+song.bpm value=108
+shapes.choose control="motion" value="Mirror"
+shapes.set control="variation" value=56
+# Leave the second corner of the triangle silent. The other notes stay in place.
+shapes.vertex shape=0 index=1 on=false
+shapes.vary
+shapes.keep track=2
+section.bars section=0 bars=6

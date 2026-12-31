@@ -1,6 +1,6 @@
 {
- "about": "A drum track plays a kit of eight pads. These commands write the hits of its pattern, step by step, and mix each pad on a strip of its own.",
- "intro": "The commands that start with `drum` act on the selected track, which has to be in DRUMS, and on its current pattern. Steps are counted from 0, and a step is a sixteenth note while the track's division is 1/16. The commands that start with `pad` take a track and a pad, and they work in every section.\n\nPads are counted from 0: 0 is PAD 1. A new pad strip changes nothing. It has a level of 100, the center of the stereo field, no sends and an EQ that is off.\n\nThe commands that start with `dnb` belong to the DRUM AND BASS lesson. They need its room, which `studio.open` opens.",
+ "about": "A drum track has 8 to 16 pads. Write hits by step and mix each pad separately.",
+ "intro": "Select a drum track and pattern for `drum` commands. At a division of 1/16, each step lasts a sixteenth note. For `pad` commands, give the track and pad. Changes apply to all sections. Count steps and pads from 0.\n\nA new pad starts at level 100, panned to the center, with no sends and EQ off.\n\nUse `studio.open` to open the DRUM AND BASS lesson before running `dnb` commands.",
  "guide": [
   "drum-kits",
   "rhythm",
@@ -9,7 +9,7 @@
  ],
  "args": {
   "t": "The drum track, counted from 0.",
-  "pad": "The pad, 0 to 7.",
+  "pad": "The pad, counted from 0.",
   "s": "The step, counted from 0."
  },
  "commands": {

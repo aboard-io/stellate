@@ -100,9 +100,63 @@ interface BandGenre {
   /** its named parts (section 49), where it has more than the cycles, themes and drums say: progressions, themes a
    * chair (bass, keys, lead), drum bars. B.genreParts gives the whole view of any genre */
   progs?: BandGenreProg[]; tunes?: BandGenreTune[][]; beats?: BandGenreBeat[];
+  /** where a new song of it stands and how it is finished (ui/genre-intel.js) */
+  era?: string; space?: GenreSpace; stage3d?: Record<string, GenreSeat>; performer?: GenrePerformer; transform?: { steps?: GenreTransformStep[] };
+  /** kept with the genre and shown; nothing plays or draws by them yet */
+  room?: string; qualities?: Record<string, number | number[]>; notation?: GenreNotation; canvas?: GenreCanvas; performance?: GenrePerformance; vocal?: GenreVocal;
 }
+/** what a genre's script may say of a field */
+type GenreValue = string | number | boolean | null | undefined | GenreValue[] | GenreSaid;
+interface GenreSaid { [key: string]: GenreValue }
+type GenreRole = 'drums' | 'bass' | 'chords' | 'lead' | 'percussion' | 'drone' | 'texture' | 'counter' | 'voice';
+/** what a script says of the room and the players, as genre-book.js reads it back */
+interface GenreSaidPlace extends Partial<Record<GenreRole, GenreSeat & { vocal?: GenreVocal }>> {
+  console?: string; era?: string; room?: string; space?: GenreSpace; performer?: GenrePerformer; transform?: { steps?: GenreTransformStep[] };
+  notation?: GenreNotation; canvas?: GenreCanvas; performance?: GenrePerformance;
+}
+/** the room of a genre's new songs: a VERBLAB recording by its slug, a stage by its name, and the stage's own settings */
+interface GenreSpace { ir?: string; stage?: string; size?: number; walls?: number; ear?: number; aspect?: number }
+/** a slow path round the room, as a script says it (toSpaceLfo makes it the stage's) */
+interface GenreSpaceLfo { shape?: string; rate?: number; size?: number; sync?: boolean; phase?: number; tilt?: number }
+/** where a player stands and what hears them: by chair ('0' to '3') or by the name of an extra player */
+interface GenreSeat { depth?: number; height?: number; mic?: string; mic_near?: number; space_lfo?: GenreSpaceLfo }
+/** profile and amount tune a maqam; the rest is kept and not played */
+interface GenrePerformer { profile?: string; amount?: number; ornament?: string; timing?: string; articulation?: string }
+interface GenreTransformStep { tile: string; params?: TransformParams }
+interface GenreNotation { font?: string; accidentals?: string; repeats?: string }
+interface GenreCanvas { paper?: string; density?: string }
+interface GenrePerformance { mode?: string; fours?: boolean; tap_bars?: number }
+interface GenreVocal { style?: string; breath?: number; vibrato?: number; register?: string }
+interface GenreIr { index: number; p53: number; name: string }
+interface GenreRegion { about: string; mode?: RegExp; index?: number; cents?: number }
+/** a song that a genre can be put on: a new one, on its way to the screen */
+interface GenreIntelSong extends SongData {
+  stage?: Song['stage']; band?: BandRecord | null; tuning?: Tuning | null; console?: { name?: string; amount?: number; era?: string; habit?: object | null } | null;
+  /** what the console set, to know its own by (ui/consoles.js) */ mixWas?: { set?: { buses?: Bus[] } } | null;
+}
+/** ui/genre-intel.js: window.S88GenreIntel */
+interface S88GenreIntelApi {
+  VERBLAB_IRS: Readonly<Record<string, GenreIr>>; VERBLAB_CONVOLVE_P4: number; STUDIO_TEMPLATES: Readonly<Record<string, string>>;
+  STAGE_PRESETS: Readonly<Record<string, { size: number; walls: number; ear: number }>>; SPACE_LFO_SHAPES: Readonly<Record<string, number>>;
+  MICS: Readonly<Record<string, number>>; ERAS: Readonly<Record<string, number>>; NOTATION_FONTS: Readonly<Record<string, number>>; ACCIDENTALS: Readonly<Record<string, number>>;
+  REPEATS_MODES: Readonly<Record<string, number>>; CANVAS_PAPERS: Readonly<Record<string, number>>; DENSITIES: Readonly<Record<string, number>>; PRACTICE_MODES: Readonly<Record<string, number>>;
+  PERFORMER_PROFILES: Readonly<Record<string, GenreRegion>>; PERFORMER_ORNAMENTS: Readonly<Record<string, number>>; PERFORMER_TIMINGS: Readonly<Record<string, number>>;
+  PERFORMER_ARTICULATIONS: Readonly<Record<string, number>>; VOCAL_STYLES: Readonly<Record<string, number>>; VOCAL_REGISTERS: Readonly<Record<string, number>>; QUALITY_AXES: readonly string[];
+  /** what is said of a thing that is kept and not used */ KEPT: string;
+  toSpaceLfo(spec: GenreSpaceLfo | null | undefined): SpaceLfo | null;
+  trackIndexFor(song: GenreIntelSong, key: string): number;
+  /** an effect slot's dials with a recording in it */ irDials(p: readonly number[] | undefined, ir: string): number[];
+  applyVerblabIr(song: GenreIntelSong, ir: string): boolean;
+  /** the song's tuning a region's way; the one it had before is taken off first. True when the tuning changed */
+  applyRegionalProfile(song: GenreIntelSong, performer: GenrePerformer | null | undefined): boolean;
+  /** what the console's planning reads: the era and the microphones. Before the console */ finish<S extends GenreIntelSong>(song: S, genre: BandGenre | null | undefined): S;
+  /** and the rest: stage, recording, tuning, transform. After it. Both only on a song just made */
+  apply<S extends GenreIntelSong>(song: S, genre: BandGenre | null | undefined, deps?: { transforms?: S88TransformsApi | undefined }): S;
+  coverage(genres: readonly BandGenre[]): Record<string, number>;
+}
+declare var S88GenreIntel: S88GenreIntelApi;
 /** a progression's chord: a degree of the mode (0..6), a quality ('' the genre's CHORDS; B.QUALITIES), its beats (a bar by default, B.barBeats) */
-interface BandGenreChord { deg: number; q?: string; beats?: number }
+interface BandGenreChord { deg: number; q?: string; beats?: number; /** a root outside the scale: half steps from its degree */ alt?: number }
 interface BandGenreProg { name: string; chords: BandGenreChord[] }
 /** a named theme of a chair: a step a character, as themes are */
 interface BandGenreTune { name: string; text: string }
@@ -328,6 +382,9 @@ interface BandRecord extends Partial<BandKept> {
   produced?: { density: number; reverbScale: number }; mixProfile?: string;
   /** the slots one shared space emptied, and each track's sends to them (spaceSong; B.addMember puts them back) */
   space?: { fx: BandFx[]; was: [number, number][] };
+  /** what its genre said of the room and the players, when it was made (genre-intel.js): not `space`, which is the band's own */
+  place?: GenreSpace; era?: string; performer?: GenrePerformer; transform?: { steps?: GenreTransformStep[] }; transformApplied?: boolean;
+  room?: string; qualities?: Record<string, number | number[]>; notation?: GenreNotation; canvas?: GenreCanvas; performance?: GenrePerformance; vocal?: GenreVocal;
   layers?: { track: number; of: number }[]; pack?: { t: number; type: string }[];
   budget?: { peak: number; pool: number; thinned: string[] };
   arranged?: { lanes: number; throws: number; mangles: number; hp: number };

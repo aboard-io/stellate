@@ -477,6 +477,7 @@ Generated from `credits.json`. Full license texts and media notices live in [Ope
 | [MTS-ESP](https://github.com/ODDSound/MTS-ESP) | 0BSD | build | Provides optional dynamic tuning declarations. |
 | [JUCE](https://github.com/juce-framework/JUCE) | AGPL-3.0-only | build | Supports the optional studio apps and legacy comparison build. |
 | [abc2svg](https://chiselapp.com/user/moinejf/repository/abc2svg) | LGPL-3.0-or-later | app | Engraves ABC music notation as SVG with its music glyph font. |
+| [CodeMirror](https://codemirror.net/) | MIT | app | Edits SPL in the script room, the app builder and the console. |
 | [Marked](https://marked.js.org/) | MIT AND BSD-3-Clause | app | Parses Markdown for manual chapters and playable documents. |
 | [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) | MIT | app | Packages exported video and audio streams into MP4 files in the browser. |
 | [TinyLittleOffice](https://github.com/aboard-io/tinylittleoffice) | MIT | app | Displays and edits rich text documents and notes on the map. |

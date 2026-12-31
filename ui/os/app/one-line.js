@@ -51,7 +51,6 @@ const SOUNDS = {
   tanpura: { preset: 'Tanpura, synth', low: 48, level: 76, room: 25 },
   sitar: { preset: 'Sitar, model', low: 48, level: 76, room: 20 },
   koto: { preset: 'Koto, model', low: 55, level: 78, room: 25 },
-  chip: { preset: 'Chip octave lead', low: 60, gate: 70, mono: 1, level: 62 },
   breaks: { kit: 'Acoustic kit, sampled', level: 84 },
   jazz: { kit: 'Jazz kit, sampled', swing: 62 },
   brushes: { kit: 'Brush kit, sampled', swing: 62 },
@@ -114,6 +113,7 @@ const open = song => {
 };
 /** a line read against the library, and against the open song where it is parts alone @param {string} text */
 const read = text => OL.read(text, { scales: M.SCALE_NAMES, sound, get song() { return open(M.song); } });
+const explain = (/** @type {string} */ text) => OL.explain(text, { scales: M.SCALE_NAMES, sound, get song() { return open(M.song); } });
 const ready = () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k)));
 
 const PARAM = /** @type {Record<string, { param: string, k?: number }>} */ ({ cut: { param: 'cutoff' }, res: { param: 'res' }, drive: { param: 'drive' }, vol: { param: 'level' }, pan: { param: 'pan' }, echo: { param: 'send' }, room: { param: 'send' } });
@@ -195,8 +195,18 @@ const put = async (text, name) => {
 };
 /** is this for here: a part or two, or a song's words and then its parts? */
 const is = (/** @type {string} */ text) => { const ps = OL.pieces(String(text).trim()); if (!ps.length) return false; if (OL.partOf(ps[0])) return true; if (ps.length > 1 && OL.partOf(ps[1])) return true; try { const h = OL.head(ps[0], M.SCALE_NAMES); return !!h && h.n > 1 && h.scale !== undefined; } catch (e) { return false; } };
-A.oneLine = { SOUNDS, sound, read, build, put, is, ready, made };
+A.oneLine = { SOUNDS, sound, read, explain, explained: OL.explained, build, put, is, ready, made };
 C.defs('files', [
+  { id: 'song.lineExplain', words: ['explain line', 'one line explain'], args: { text: 'str' }, label: 'EXPLAIN ONE-LINE SONG', short: 'EXPLAIN LINE', icon: 'help', tip: 'Expand every piece of a one-line song and explain what each token does',
+    whyNot: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => typeof a.text === 'string' && is(a.text) ? '' : 'Write a one-line song to explain',
+    when: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => typeof a.text === 'string' && is(a.text),
+    run: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => {
+      const ex = explain(String(a.text || '')), text = OL.explained(ex);
+      // (the whole of it where there is a console to read it in, and else its first lines)
+      if (!A.consoleList?.(text)) window.S88Host.say(text);
+      return ex;
+    },
+    gen: () => ({ text: 'Am 126; bass: a c d x8; drums: k8 h2' }) },
   { id: 'song.line', words: ['one line', 'short song', 'acid', 'minuet'], args: { text: 'str', name: 'str?' }, label: 'SONG IN ONE LINE', short: 'ONE LINE', icon: 'newdoc', tip: 'A whole song written in one line (~240–300 chars) or a quick part for the open song: Am 126 AAaB <a f d e>; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] cut20..85 stay / f1 f2 e1 g2 a1 c2 e1 xDB; pad:[0,2,4]x8 room15..55; stab:.|[0,2,4]x(3,16) echo0..60..15; drums:k8 c08 h2 %8s000F / k8 c08 hA',
     whyNot: (c, a) => a.text && is(a.text) ? '' : 'Write a key and a tempo, then parts: Am 126; bass: a c d x8; drums: k8 h2', when: (c, a) => !!a.text && is(a.text),
     next: () => [{ command: 'transport.play', args: {}, why: 'Hear the one-line song' }, { command: 'mix.smart', args: {}, why: 'Balance levels and EQ across the generated parts' }],

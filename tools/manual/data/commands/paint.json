@@ -1,10 +1,10 @@
 {
  "commands": {
   "paint.beats": {
-   "about": "Sets how long the picture takes to play all of its frames.",
+   "about": "Sets the length of the animation.",
    "args": {
     "value": "The length in beats. 0 is FREE: the frames follow the video speed and not the song.",
-    "slot": "The slot of the picture, counted from 0. Left out, the selected slot."
+    "slot": "The picture slot, from 0. Defaults to the selected slot."
    },
    "needs": "a picture in the slot.",
    "example": "paint.slot value=0\npaint.stroke points=[[40, 100], [280, 100]] tool=\"LINE\" colour=1\npaint.addFrame\npaint.beats value=2",
@@ -868,7 +868,7 @@
   }
  },
  "about": "The `paint` commands edit brushes, palettes and animation frames in the drawing library.",
- "intro": "Add a picture track and use `drawing:0` as the clip source to show slot 0. For strokes at the full size of the picture use `video.paint`.",
+ "intro": "Use `drawing:0` on a picture track for slot 0. Use `video.paint` for full-size strokes.",
  "guide": [
   "pictures",
   "video"

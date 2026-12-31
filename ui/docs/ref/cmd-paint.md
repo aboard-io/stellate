@@ -5,14 +5,14 @@
 
 The `paint` commands edit brushes, palettes and animation frames in the drawing library.
 
-Add a picture track and use `drawing:0` as the clip source to show slot 0. For strokes at the full size of the picture use `video.paint`.
+Use `drawing:0` on a picture track for slot 0. Use `video.paint` for full-size strokes.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
 | [`paint.addFrame`](#paint-addframe) | Adds a copy of the shown frame after it, and shows the copy. |
-| [`paint.beats`](#paint-beats) | Sets how long the picture takes to play all of its frames. |
+| [`paint.beats`](#paint-beats) | Sets the length of the animation. |
 | [`paint.bg`](#paint-bg) | Sets the background color. |
 | [`paint.brush`](#paint-brush) | Chooses the brush that the tools draw with. |
 | [`paint.brushColour`](#paint-brushcolour) | Turns every pixel of the picked-up brush to the drawing color, except its background. |
@@ -102,8 +102,8 @@ paint.addFrame
 ```
 
 ```result
-song.video.clips[0].n: was 1, now 2
-song.video.clips[0].fd length: was 1, now 2
+song.drawings.clips[0].n: was 1, now 2
+song.drawings.clips[0].fd length: was 1, now 2
 ```
 
 See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.removeFrame`](cmd-paint.md#paint-removeframe), [`paint.beats`](cmd-paint.md#paint-beats).
@@ -114,14 +114,14 @@ See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.removeFrame`](cmd-p
 paint.beats value=WHOLE [slot=WHOLE]
 ```
 
-Sets how long the picture takes to play all of its frames.
+Sets the length of the animation.
 
 Table: Arguments of paint.beats
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes | 1 to 16 |  | The length in beats. 0 is FREE: the frames follow the video speed and not the song. |
-| `slot` | whole number | No |  |  | The slot of the picture, counted from 0. Left out, the selected slot. |
+| `slot` | whole number | No |  |  | The picture slot, from 0. Defaults to the selected slot. |
 
 Needs: a picture in the slot.
 
@@ -133,7 +133,7 @@ paint.beats value=2
 ```
 
 ```result
-song.video.clips[0].beats: added 2
+song.drawings.clips[0].beats: added 2
 ```
 
 See also: [`paint.addFrame`](cmd-paint.md#paint-addframe).
@@ -400,7 +400,7 @@ paint.clear
 ```
 
 ```result
-song.video: added a map
+song.drawings: added a map
 ```
 
 See also: [`paint.bg`](cmd-paint.md#paint-bg), [`paint.protect`](cmd-paint.md#paint-protect).
@@ -426,7 +426,7 @@ paint.colour colour=6 value=15 * 256 + 8 * 16 + 2
 ```
 
 ```result
-song.video: added a map
+song.drawings: added a map
 ```
 
 See also: [`paint.gun`](cmd-paint.md#paint-gun), [`paint.spread`](cmd-paint.md#paint-spread), [`paint.palette`](cmd-paint.md#paint-palette).
@@ -454,7 +454,7 @@ paint.copyColour from=1 to=20
 ```
 
 ```result
-song.video: added a map
+song.drawings: added a map
 ```
 
 See also: [`paint.swap`](cmd-paint.md#paint-swap), [`paint.colour`](cmd-paint.md#paint-colour).
@@ -479,7 +479,7 @@ paint.cycleAdd
 ```
 
 ```result
-song.video: added a map
+song.drawings: added a map
 ```
 
 See also: [`paint.cycleSet`](cmd-paint.md#paint-cycleset), [`paint.cycleFrom`](cmd-paint.md#paint-cyclefrom), [`paint.cycleRemove`](cmd-paint.md#paint-cycleremove), [`paint.spread`](cmd-paint.md#paint-spread).
@@ -561,7 +561,7 @@ paint.cycleRemove cycle=0
 ```
 
 ```result
-song.video.clips[0].cycle length: was 1, now 0
+song.drawings.clips[0].cycle length: was 1, now 0
 ```
 
 See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd).
@@ -591,7 +591,7 @@ paint.cycleSet cycle=0 key="rate" value=4
 ```
 
 ```result
-song.video.clips[0].cycle[0].rate: was 8, now 4
+song.drawings.clips[0].cycle[0].rate: was 8, now 4
 ```
 
 See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd).
@@ -713,7 +713,7 @@ paint.gun channel=0 value=15
 ```
 
 ```result
-song.video: added a map
+song.drawings: added a map
 ```
 
 See also: [`paint.colour`](cmd-paint.md#paint-colour), [`paint.fg`](cmd-paint.md#paint-fg).
@@ -752,7 +752,7 @@ paint.makeSafe
 ```
 
 ```result
-song.video: added a map
+song.drawings: added a map
 ```
 
 See also: [`paint.palette`](cmd-paint.md#paint-palette).
@@ -823,8 +823,8 @@ paint.move.draw
 ```
 
 ```result
-song.video.clips[0].n: was 1, now 8
-song.video.clips[0].fd length: was 1, now 8
+song.drawings.clips[0].n: was 1, now 8
+song.drawings.clips[0].fd length: was 1, now 8
 ```
 
 See also: [`paint.move.preset`](cmd-paint.md#paint-move-preset), [`paint.grab`](cmd-paint.md#paint-grab).
@@ -1254,7 +1254,7 @@ paint.new
 ```
 
 ```result
-song.video: added a map
+song.drawings: added a map
 ```
 
 See also: [`paint.slot`](cmd-paint.md#paint-slot).
@@ -1321,7 +1321,7 @@ paint.palette value=1
 ```
 
 ```result
-song.video: added a map
+song.drawings: added a map
 ```
 
 See also: [`paint.colour`](cmd-paint.md#paint-colour), [`paint.makeSafe`](cmd-paint.md#paint-makesafe).
@@ -1404,9 +1404,9 @@ paint.photo.keep
 ```
 
 ```result
-song.video.clips[0].pal[1]: was 4095, now 0
-song.video.clips[0].pal[2]: was 3840, now 3328
-song.video.clips[0].fd[0]: was "wgJ+AMUCewDIAngAygJ2AM0CcwDPAnEA0QJvANMCbQDWAmoA2AJo..., now "wgJ+AcUCewHIAngBygJ2Ac0CcwHPAnEB0QJvAdMCbQHWAmoB2AJo...
+song.drawings.clips[0].pal[1]: was 4095, now 0
+song.drawings.clips[0].pal[2]: was 3840, now 3328
+song.drawings.clips[0].fd[0]: was "wgL/AP8A/wD/AP8A/wDEAMUC/wD/AP8A/wD/AP8AwQDIAv8A/wD/..., now "wgL/Af8B/wH/Af8B/wHEAcUC/wH/Af8B/wH/Af8BwQHIAv8B/wH/...
 ```
 
 See also: [`paint.photo.set`](cmd-paint.md#paint-photo-set), [`paint.photo.drop`](cmd-paint.md#paint-photo-drop).
@@ -1520,8 +1520,8 @@ paint.removeFrame
 ```
 
 ```result
-song.video.clips[0].n: was 2, now 1
-song.video.clips[0].fd length: was 2, now 1
+song.drawings.clips[0].n: was 2, now 1
+song.drawings.clips[0].fd length: was 2, now 1
 ```
 
 See also: [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.clear`](cmd-paint.md#paint-clear).
@@ -1576,10 +1576,10 @@ paint.spread from=32 to=47
 ```
 
 ```result
-song.video.clips[0].pal[33]: was 768, now 272
-song.video.clips[0].pal[34]: was 1280, now 544
-song.video.clips[0].pal[35]: was 1536, now 800
-song.video.clips[0].pal[36]: was 2048, now 1072
+song.drawings.clips[0].pal[33]: was 768, now 272
+song.drawings.clips[0].pal[34]: was 1280, now 544
+song.drawings.clips[0].pal[35]: was 1536, now 800
+song.drawings.clips[0].pal[36]: was 2048, now 1072
 and 10 more changes
 ```
 
@@ -1611,7 +1611,7 @@ paint.stroke points=[[20, 150], [80, 90], [150, 130], [300, 40]] tool="DRAW" col
 ```
 
 ```result
-song.video: added a map
+song.drawings: added a map
 ```
 
 See also: [`paint.tool`](cmd-paint.md#paint-tool), [`paint.fg`](cmd-paint.md#paint-fg), [`paint.clear`](cmd-paint.md#paint-clear), [`paint.addFrame`](cmd-paint.md#paint-addframe).
@@ -1640,9 +1640,9 @@ paint.swap from=2 to=33
 ```
 
 ```result
-song.video.clips[0].pal[2]: was 3840, now 768
-song.video.clips[0].pal[33]: was 768, now 3840
-song.video.clips[0].fd[0]: was "/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/..., now "/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/...
+song.drawings.clips[0].pal[2]: was 3840, now 768
+song.drawings.clips[0].pal[33]: was 768, now 3840
+song.drawings.clips[0].fd[0]: was "/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/..., now "/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/...
 ```
 
 See also: [`paint.copyColour`](cmd-paint.md#paint-copycolour).

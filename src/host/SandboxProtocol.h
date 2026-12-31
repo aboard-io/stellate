@@ -3,13 +3,17 @@
 #pragma once
 #include "../stellate88/ExternalNode.h"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cerrno>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <time.h>
+#include <type_traits>
 #include <vector>
 
 #if defined(__unix__) || defined(__APPLE__)
@@ -42,7 +46,157 @@ constexpr uint32_t kShmMaxChannels = 4u;
 constexpr uint32_t kShmMaxFrames = 4096u;
 constexpr uint32_t kShmMaxMidi = 256u;
 constexpr uint32_t kShmMaxParams = 64u;
+constexpr uint32_t kShmMaxGestures = 32u;
 constexpr uint32_t kMaxConsecutiveMisses = 3u;
+constexpr uint32_t kSandboxMaxMsgBytes = 16u * 1024u * 1024u;
+constexpr uint32_t kSandboxStateChunkBytes = 1024u * 1024u;
+constexpr uint32_t kSandboxMaxStateBytes = 64u * 1024u * 1024u;
+
+struct ExternalGestureEvent {
+    uint32_t paramId = 0;
+    float value = 0.f;
+    float startValue = -1.f;
+};
+
+// Dekker-style mutual exclusion between the worker's control thread and its audio thread.
+// Both sides MUST use seq_cst on their entry store and peer-flag load to prevent store-load reordering.
+struct AudioQuiesceGuard {
+    std::atomic<bool>& req;
+    std::atomic<bool>& active;
+    AudioQuiesceGuard(std::atomic<bool>& r, std::atomic<bool>& a) : req(r), active(a) {
+        req.store(true, std::memory_order_seq_cst);
+        while (active.load(std::memory_order_seq_cst)) std::this_thread::yield();
+    }
+    ~AudioQuiesceGuard() {
+        req.store(false, std::memory_order_release);
+    }
+};
+
+inline bool audioQuiesceTryEnter(std::atomic<bool>& active, const std::atomic<bool>& req) {
+    active.store(true, std::memory_order_seq_cst);
+    if (req.load(std::memory_order_seq_cst)) {
+        active.store(false, std::memory_order_release);
+        return false;
+    }
+    return true;
+}
+
+inline void audioQuiesceLeave(std::atomic<bool>& active) {
+    active.store(false, std::memory_order_release);
+}
+
+// Coalesces gesture-less parameter changes into one commit after the knob rests.
+// Parameters with real begin/end gestures commit immediately on gesture end with no duplicate.
+// Keeps the value at gesture start so undoing the first turn restores the pre-gesture value.
+class GestureDebouncer {
+public:
+    static constexpr size_t kCap = 32;
+    static constexpr int64_t kDefaultRestNs = 300000000LL; // 300 ms
+
+    explicit GestureDebouncer(int64_t restDurationNs = kDefaultRestNs)
+        : restNs(std::max<int64_t>(1, restDurationNs)) {}
+
+    void onGestureBegin(uint32_t paramId, float startValue = -1.f) {
+        std::lock_guard<std::mutex> lock(mu);
+        if (auto* s = findOrAlloc(paramId)) {
+            if (!s->inGesture && !s->pending) s->startValue = startValue;
+            s->inGesture = true;
+            s->pending = false;
+        }
+    }
+
+    template<class Emit>
+    void onGestureEnd(uint32_t paramId, float value, Emit&& emit) {
+        float startVal = -1.f;
+        {
+            std::lock_guard<std::mutex> lock(mu);
+            for (auto& s : slots) {
+                if (s.used && s.paramId == paramId) {
+                    startVal = s.startValue;
+                    s = Slot {};
+                    break;
+                }
+            }
+        }
+        invokeEmit(emit, paramId, value, startVal);
+    }
+
+    // Returns true if this is a gesture-less change (pending debounce).
+    bool onValueChanged(uint32_t paramId, float value, int64_t nowNs, float prevValue = -1.f) {
+        std::lock_guard<std::mutex> lock(mu);
+        auto* s = findOrAlloc(paramId);
+        if (!s || s->inGesture) return false;
+        if (!s->pending) s->startValue = prevValue;
+        s->pending = true;
+        s->value = value;
+        s->lastChangeNs = nowNs;
+        return true;
+    }
+
+    template<class Emit>
+    int flush(int64_t nowNs, Emit&& emit, bool forceAll = false) {
+        std::array<ExternalGestureEvent, kCap> ready {};
+        size_t count = 0;
+        {
+            std::lock_guard<std::mutex> lock(mu);
+            for (auto& s : slots) {
+                if (!s.used || !s.pending || s.inGesture) continue;
+                if (!forceAll && (nowNs - s.lastChangeNs) < restNs) continue;
+                ready[count++] = { s.paramId, s.value, s.startValue };
+                s = Slot {};
+            }
+        }
+        for (size_t i = 0; i < count; ++i) invokeEmit(emit, ready[i].paramId, ready[i].value, ready[i].startValue);
+        return int(count);
+    }
+
+    void clear() {
+        std::lock_guard<std::mutex> lock(mu);
+        for (auto& s : slots) s = Slot {};
+    }
+
+private:
+    template<class Emit>
+    static void invokeEmit(Emit&& emit, uint32_t paramId, float value, float startValue) {
+        if constexpr (std::is_invocable_v<Emit, uint32_t, float, float>) {
+            emit(paramId, value, startValue);
+        } else {
+            emit(paramId, value);
+        }
+    }
+
+    struct Slot {
+        bool used = false;
+        bool inGesture = false;
+        bool pending = false;
+        uint32_t paramId = 0;
+        float value = 0.f;
+        float startValue = -1.f;
+        int64_t lastChangeNs = 0;
+    };
+
+    Slot* findOrAlloc(uint32_t paramId) {
+        Slot* empty = nullptr;
+        Slot* oldestPending = nullptr;
+        for (auto& s : slots) {
+            if (s.used && s.paramId == paramId) return &s;
+            if (!s.used && !empty) empty = &s;
+            if (s.used && s.pending && !s.inGesture) {
+                if (!oldestPending || s.lastChangeNs < oldestPending->lastChangeNs) oldestPending = &s;
+            }
+        }
+        Slot* dst = empty ? empty : oldestPending;
+        if (!dst) return nullptr;
+        *dst = Slot {};
+        dst->used = true;
+        dst->paramId = paramId;
+        return dst;
+    }
+
+    int64_t restNs;
+    std::mutex mu;
+    std::array<Slot, kCap> slots {};
+};
 
 enum class SandboxMsgType : uint32_t {
     Hello = 1,
@@ -74,6 +228,9 @@ enum class SandboxMsgType : uint32_t {
     ParamTextAck = 42,
     SetNonRealtime = 43,
     SetNonRealtimeAck = 44,
+    SetStateChunk = 45,
+    GetStateChunk = 46,
+    StateChunkAck = 47,
     Shutdown = 50,
     Event = 60,
     Error = 99,
@@ -102,6 +259,9 @@ struct ShmAudioBlock {
     uint32_t nonRealtime = 0;
     std::atomic<uint32_t> cmd { 0 }; // 0=Idle, 1=Process, 2=Reset, 3=Shutdown
     std::atomic<uint64_t> touch { 0 }; // high bit present, low 32 bits stable parameter ID
+    std::atomic<uint32_t> gestureWr { 0 };
+    std::atomic<uint32_t> gestureRd { 0 };
+    ExternalGestureEvent gestures[kShmMaxGestures] {};
     std::atomic<uint32_t> latencySamples { 0 };
     std::atomic<uint32_t> state { 0 }; // 0=Idle, 1=HostReady, 2=WorkerDone, 3=Error
     std::atomic<uint64_t> jobSeq { 0 };
@@ -125,6 +285,31 @@ struct ShmAudioBlock {
         float f = 48000.f;
         std::memcpy(&f, &sampleRateBits, sizeof(float));
         return double(f);
+    }
+    bool pushGesture(uint32_t paramId, float value, float startValue = -1.f) {
+        const uint32_t w = gestureWr.load(std::memory_order_relaxed);
+        const uint32_t r = gestureRd.load(std::memory_order_acquire);
+        if (w >= kShmMaxGestures || r >= kShmMaxGestures) return false;
+        const uint32_t next = (w + 1u) % kShmMaxGestures;
+        if (next == r) return false;
+        gestures[w] = { paramId, value, startValue };
+        gestureWr.store(next, std::memory_order_release);
+        return true;
+    }
+    bool popGesture(uint32_t& paramId, float& value, float& startValue) {
+        const uint32_t r = gestureRd.load(std::memory_order_relaxed);
+        const uint32_t w = gestureWr.load(std::memory_order_acquire);
+        if (r >= kShmMaxGestures || w >= kShmMaxGestures || r == w) return false;
+        const ExternalGestureEvent ev = gestures[r];
+        paramId = ev.paramId;
+        value = std::isfinite(ev.value) ? std::clamp(ev.value, 0.f, 1.f) : 0.f;
+        startValue = (std::isfinite(ev.startValue) && ev.startValue >= 0.f) ? std::clamp(ev.startValue, 0.f, 1.f) : -1.f;
+        gestureRd.store((r + 1u) % kShmMaxGestures, std::memory_order_release);
+        return true;
+    }
+    bool popGesture(uint32_t& paramId, float& value) {
+        float ignoredStart = -1.f;
+        return popGesture(paramId, value, ignoredStart);
     }
 };
 
@@ -257,16 +442,29 @@ inline bool sendAll(int fd, const void* data, size_t bytes) {
     return true;
 }
 
-inline bool recvAll(int fd, void* data, size_t bytes) {
+enum class RecvStatus {
+    Ok,
+    TimeoutIdle,
+    Broken,
+};
+
+inline RecvStatus recvAllStatus(int fd, void* data, size_t bytes, bool allowIdleTimeout) {
     auto* p = static_cast<uint8_t*>(data);
     size_t got = 0;
     while (got < bytes) {
         const ssize_t r = ::recv(fd, p + got, bytes - got, 0);
         if (r > 0) { got += size_t(r); continue; }
         if (r < 0 && errno == EINTR) continue;
-        return false;
+        if (r < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+            return (got == 0 && allowIdleTimeout) ? RecvStatus::TimeoutIdle : RecvStatus::Broken;
+        }
+        return RecvStatus::Broken;
     }
-    return true;
+    return RecvStatus::Ok;
+}
+
+inline bool recvAll(int fd, void* data, size_t bytes) {
+    return recvAllStatus(fd, data, bytes, false) == RecvStatus::Ok;
 }
 
 inline bool sendMsg(int fd, SandboxMsgType type, uint64_t seq, const void* payload, uint32_t payloadBytes) {
@@ -285,14 +483,122 @@ inline bool sendMsg(int fd, SandboxMsgType type, uint64_t seq, const std::string
     return sendMsg(fd, type, seq, payload.data(), uint32_t(payload.size()));
 }
 
-inline bool recvMsg(int fd, SandboxHeader& outHeader, std::vector<uint8_t>& outPayload, uint32_t maxPayload = 16u * 1024u * 1024u) {
-    if (!recvAll(fd, &outHeader, sizeof(outHeader))) return false;
-    if (outHeader.magic != kSandboxMagic || outHeader.version != kSandboxVersion) return false;
-    if (outHeader.payloadBytes > maxPayload) return false;
+inline RecvStatus recvMsgStatus(int fd, SandboxHeader& outHeader, std::vector<uint8_t>& outPayload,
+                                uint32_t maxPayload = kSandboxMaxMsgBytes) {
+    const RecvStatus hs = recvAllStatus(fd, &outHeader, sizeof(outHeader), true);
+    if (hs != RecvStatus::Ok) return hs;
+    if (outHeader.magic != kSandboxMagic || outHeader.version != kSandboxVersion) return RecvStatus::Broken;
+    if (outHeader.payloadBytes > maxPayload) return RecvStatus::Broken;
     outPayload.resize(outHeader.payloadBytes);
     if (outHeader.payloadBytes > 0) {
-        if (!recvAll(fd, outPayload.data(), outHeader.payloadBytes)) return false;
+        if (recvAllStatus(fd, outPayload.data(), outHeader.payloadBytes, false) != RecvStatus::Ok) {
+            return RecvStatus::Broken;
+        }
     }
+    return RecvStatus::Ok;
+}
+
+inline bool recvMsg(int fd, SandboxHeader& outHeader, std::vector<uint8_t>& outPayload, uint32_t maxPayload = 16u * 1024u * 1024u) {
+    return recvMsgStatus(fd, outHeader, outPayload, maxPayload) == RecvStatus::Ok;
+}
+
+// Sends one control request and waits for the reply with matching seq.
+// Late replies from an earlier idle timeout (ackHdr.seq < seq) are dropped cleanly.
+// A timeout mid-message or framing error sets connectionLost = true so the caller tears down the link.
+inline bool sendAndWaitControl(int fd, std::atomic<uint64_t>& seqCounter,
+                               SandboxMsgType type, const void* payload, uint32_t bytes,
+                               SandboxHeader& ackHdr, std::vector<uint8_t>& ackPayload,
+                               bool& connectionLost, int maxDrops = 64) {
+    connectionLost = false;
+    if (fd < 0) { connectionLost = true; return false; }
+    const uint64_t seq = seqCounter.fetch_add(1);
+    if (!sendMsg(fd, type, seq, payload, bytes)) {
+        connectionLost = true;
+        return false;
+    }
+    for (int drops = 0; drops <= maxDrops; ++drops) {
+        const RecvStatus st = recvMsgStatus(fd, ackHdr, ackPayload);
+        if (st == RecvStatus::Broken) {
+            connectionLost = true;
+            return false;
+        }
+        if (st == RecvStatus::TimeoutIdle) {
+            return false;
+        }
+        if (ackHdr.seq < seq) continue; // drop stale answer from an earlier timed-out request
+        if (ackHdr.seq == seq) return true;
+        connectionLost = true;
+        return false;
+    }
+    connectionLost = true;
+    return false;
+}
+
+// Reads chunked plug-in state over the control channel. Refuses truncated reads (zero-length chunk before total),
+// changing totals, or oversized replies, leaving cachedOut untouched on any failure.
+template<class SendFn>
+inline bool readChunkedStateControl(SendFn&& sendReq, std::vector<uint8_t>& out,
+                                    std::vector<uint8_t>& cachedState, std::string& errorOut) {
+    std::vector<uint8_t> assembled;
+    uint32_t offset = 0;
+    bool haveTotal = false;
+    uint32_t expectedTotal = 0;
+    for (;;) {
+        uint32_t req[2] = { offset, kSandboxStateChunkBytes };
+        SandboxHeader ack {};
+        std::vector<uint8_t> resp;
+        if (!sendReq(SandboxMsgType::GetStateChunk, req, uint32_t(sizeof(req)), ack, resp) ||
+            ack.type != uint32_t(SandboxMsgType::StateChunkAck) || resp.size() < 12) {
+            errorOut = "Could not read plug-in state; keeping last known state";
+            out = cachedState;
+            return false;
+        }
+        uint32_t total = 0, gotOff = 0, status = 0;
+        std::memcpy(&total, resp.data(), 4);
+        std::memcpy(&gotOff, resp.data() + 4, 4);
+        std::memcpy(&status, resp.data() + 8, 4);
+        if (status == 1u) {
+            errorOut = "Plug-in state exceeds 64 MiB limit (" + std::to_string(total) + " bytes); keeping last known state";
+            out = cachedState;
+            return false;
+        }
+        if (status != 0u || total > kSandboxMaxStateBytes || gotOff != offset) {
+            errorOut = "Plug-in refused state read; keeping last known state";
+            out = cachedState;
+            return false;
+        }
+        if (!haveTotal) {
+            expectedTotal = total;
+            haveTotal = true;
+            assembled.reserve(expectedTotal);
+        } else if (total != expectedTotal) {
+            errorOut = "Plug-in state size changed during read; keeping last known state";
+            out = cachedState;
+            return false;
+        }
+        const size_t chunkLen = resp.size() - 12;
+        if (uint64_t(offset) + uint64_t(chunkLen) > uint64_t(expectedTotal)) {
+            errorOut = "Plug-in state chunk exceeded declared total; keeping last known state";
+            out = cachedState;
+            return false;
+        }
+        if (chunkLen == 0) {
+            if (expectedTotal == 0 && offset == 0) break;
+            errorOut = "Plug-in state read ended early (truncated); keeping last known state";
+            out = cachedState;
+            return false;
+        }
+        assembled.insert(assembled.end(), resp.begin() + 12, resp.end());
+        offset += uint32_t(chunkLen);
+        if (offset == expectedTotal) break;
+    }
+    if (assembled.size() != expectedTotal) {
+        errorOut = "Plug-in state length mismatch; keeping last known state";
+        out = cachedState;
+        return false;
+    }
+    out = std::move(assembled);
+    cachedState = out;
     return true;
 }
 

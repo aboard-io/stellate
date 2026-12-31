@@ -260,7 +260,7 @@ A take that is still being recorded is whole in the engine until it is kept. The
 
 ## Kinds of sound
 
-A track is NEURON, CUBE, SAMPLE, AUDIO, STUDIO or VOICE. [sound-kinds.js](../ui/sound-kinds.js) has the rule that says which, for a track and for each sound in the library, and what a press of a kind's button does. The song does not store the kind: it is read from what the track plays. Each track keeps the last sound it had of the other kinds in `kindWas`, which the engine is not sent.
+[sound-kinds.js](../ui/sound-kinds.js) reads MODEL, CUBE, SAMPLE, AUDIO, STUDIO or VOICE from what a track plays. A hosted instrument can also select PLUGIN. The page keeps the previous sounds in `kindWas`. The engine does not need them.
 
 ### Effect labs
 

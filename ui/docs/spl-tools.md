@@ -2,7 +2,7 @@
 
 <!-- language -->
 
-The tools for SPL are the Script room, and two programs that are run from a terminal. The Script room has an editor that writes and runs a script, and a line that runs one command at a time. There is no formatter: the layout of a script is [a matter of style](spl-style.md#layout).
+The Script room writes and runs scripts; the terminal tools format, lint, test, and verify them. The Script room has an editor that writes and runs a script, and a line that runs one command at a time.
 
 ## Choosing a tool
 
@@ -115,7 +115,7 @@ Table: Kinds of word
 | Number and text | `96`, `"BASS"` |
 | Comment | `# a remark` |
 
-A command or function that keeps the color of plain text is probably misspelt.
+A command or function that keeps the color of plain text is probably misspelled.
 
 ## Running a script from a terminal
 

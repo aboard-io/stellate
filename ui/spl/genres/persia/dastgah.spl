@@ -26,6 +26,9 @@ let genre = {
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "MAQAM", level: 4,
     pan: 4, reverb: 42,
+    mic: "Ribbon",
+    mic_near: 0.4,
+    vocal: {style: "folk", breath: 30, vibrato: 55, register: "head"},
   },
   bassline: {style: "drone", notes: [1, 1]},
   comping: {style: "heterophony"},
@@ -33,6 +36,15 @@ let genre = {
   texture: {sound: "Dulcimer, model", plays: "skeleton", player: "SANTUR", level: 1},
   counter: {sound: "Violin, model", plays: "answers", player: "KAMANCHEH"},
   style: {sound: "world", mix: "PERSIAN", air: true, glue: 1},
+  era: "LP, 1975",
+  space: {
+    ir: "wood-studio", stage: "duo", size: 35, walls: 50, ear: 22, aspect: 52,
+  },
+  performer: {timing: "free", articulation: "legato"},
+  qualities: {energy: [25, 45, 70, 35], complexity: 85, space: 60, warmth: 70},
+  notation: {font: "sebastian", accidentals: "quarter", repeats: "expand"},
+  canvas: {paper: "parchment", density: "sparse"},
+  performance: {mode: "wide", fours: false},
 }
 
 let reading = {

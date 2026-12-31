@@ -49,6 +49,10 @@ let genre = {
   },
   counter: {sound: "Flute, model", plays: "answers", player: "FLUTE", level: -1},
   style: {sound: "chill", glue: 4},
+  space: {
+    ir: "tape-chamber", stage: "quartet", size: 38, walls: 46, ear: 26, aspect: 66,
+  },
+  performer: {timing: "pocket", articulation: "legato"},
 }
 
 let reading = {

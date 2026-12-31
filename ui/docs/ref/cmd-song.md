@@ -7,7 +7,7 @@ These commands set what every track shares: the tempo, the key, the scale and th
 
 A song starts at 120 beats per minute in C minor. `song.key` and `song.scale` change what the chords and the scale tools follow. The notes in the patterns stay where they are. `song.modulate` and `song.mode` move the notes and the chords too.
 
-Each command in a script is one step of **UNDO**. `song.init`, `song.put` and `disk.open` replace the whole song, and `edit.undo` brings the old one back.
+One **Undo** takes back the whole script. `song.init`, `song.put` and `disk.open` replace the whole song, and `edit.undo` brings the old one back.
 
 The commands that start with `disk` work on the disk box, which holds the demos and songs that were saved by name.
 
@@ -45,6 +45,7 @@ Table: Commands on this page
 | [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
 | [`song.key`](#song-key) | Sets the note that the scale and the chords start from. |
 | [`song.line`](#song-line) | Makes a whole song from one line of text, or adds one part to the song that is open. |
+| [`song.lineExplain`](#song-lineexplain) | Says what each piece of a song in one line does. |
 | [`song.load`](#song-load) | Puts a whole song in the place of this one. |
 | [`song.master`](#song-master) | Sets the level of the whole song. |
 | [`song.meter`](#song-meter) | Sets the time signature: how many beats a bar has, and which note is one beat. |
@@ -900,6 +901,28 @@ and 7 more changes
 
 See also: [A song in one line](../one-line.md), [`song.bpm`](cmd-song.md#song-bpm).
 
+## song.lineExplain
+
+```text
+song.lineExplain text=TEXT
+```
+
+Says what each piece of a song in one line does. The song does not change.
+
+Table: Arguments of song.lineExplain
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `text` | string | Yes |  |  | The line. [A song in one line](../one-line.md) tells how it is written. |
+
+```spl alone
+song.lineExplain text="Am 126; acid:a2 a1 c2 xDB"
+```
+
+The song does not change.
+
+See also: [A song in one line](../one-line.md), [`song.line`](cmd-song.md#song-line).
+
 ## song.load
 
 ```text
@@ -1391,7 +1414,7 @@ Table: Arguments of tempo.pointRemove
 
 Needs: a point on the curve. Changes: the field `tempo` of the song.
 
-Errors: `tempo.pointDel REFUSED` when there is no such point.
+Errors: `tempo.pointRemove REFUSED` when there is no such point.
 
 ```spl alone
 tempo.point bar=0 bpm=100

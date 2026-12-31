@@ -2089,8 +2089,10 @@ interface PlainMenuItem {
 }
 
 interface PlainButtonProps {
+  type?: 'button' | 'submit';
   class?: string; title?: string; disabled?: boolean; onclick?: (event: MouseEvent) => void;
   'data-k'?: string; 'aria-label'?: string; 'aria-pressed'?: string | null;
+  /** its place on a command map */ 'data-key'?: string; 'aria-disabled'?: string;
 }
 interface PlainActionOptions {
   variant?: 'standard' | 'primary' | 'quiet' | 'toggle' | 'danger';

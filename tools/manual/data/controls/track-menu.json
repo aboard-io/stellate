@@ -11,7 +11,7 @@
   {
    "name": "Edit sound…",
    "range": "Button",
-   "about": "Opens the layers of the sound in the NEURON room."
+   "about": "Shows the editor for this track."
   },
   {
    "name": "Replace instrument…",

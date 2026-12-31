@@ -133,7 +133,9 @@ function before(song) {
   const kept = song.mixWas && 'buses' in song.mixWas.set && !same(song.buses, song.mixWas.set.buses);
   const undo = (now, was, keys) => { for (const k of keys) if (k in was.set && !(kept && /^(sends|strips)$/.test(k)) && same(get(now, k), was.set[k])) put(now, k, was.was[k]); };
   if (song.mixWas) undo(s, song.mixWas, SONG);
-  s.tracks.forEach((t, i) => { const w = song.tracks[i].mixWas; delete t.mixWas; if (w) undo(t, w, TRACK); });
+  s.tracks.forEach((t, i) => { const w = song.tracks[i].mixWas; delete t.mixWas; if (!w) return; undo(t, w, TRACK);
+    // (what a new song had was written down before its effects had places in the grid)
+    if (t.inserts?.length) Object.assign(t, M.gridOf(t)); });
   return s;
 }
 

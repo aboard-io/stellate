@@ -36,6 +36,7 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 ## What draws the page
 
 - [abc2svg](https://chiselapp.com/user/moinejf/repository/abc2svg) by Jean-François Moine (LGPL-3.0-or-later). Engraves ABC music notation as SVG with its music glyph font.
+- [CodeMirror](https://codemirror.net/) by Marijn Haverbeke and others (MIT). Edits SPL in the script room, the app builder and the console.
 - [Marked](https://marked.js.org/) by MarkedJS, Christopher Jeffrey, and John Gruber (MIT AND BSD-3-Clause). Parses Markdown for manual chapters and playable documents.
 - [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) by Vanilagy (MIT). Packages exported video and audio streams into MP4 files in the browser.
 - [TinyLittleOffice](https://github.com/aboard-io/tinylittleoffice) by Paul Ford (MIT). Displays and edits rich text documents and notes on the map.

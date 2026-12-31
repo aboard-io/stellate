@@ -25,12 +25,18 @@
 .bk-notebook { min-height: 44px; margin-top: 14px !important; font: 600 15px/1.3 var(--sans) !important; text-decoration: underline; text-underline-offset: 4px; }
 .bk-contents section { border-top: 1px solid var(--bk-ink); padding: 14px 0 34px; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px 28px; }
 .bk-contents h2 { font: 400 22px/1.2 var(--serif); color: var(--bk-ink); }
-.bk-contents section ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 26px 28px; }
-.bk-card { display: grid; gap: 4px; width: 100%; align-content: start; }
+.bk-contents section ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 28px; }
+.bk-contents [hidden] { display: none; }
+.bk-contents input { width: min(100%, 32em); min-height: 44px; margin-top: 16px; font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--soft); padding: 6px 12px; }
+.bk-contents section ul.bk-names { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 18px; border-top: 1px solid var(--edge); }
+.bk-contents li, .bk-contents button { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.bk-names button { min-height: 44px; }
+.bk-names button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.bk-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; width: 100%; align-content: start; }
 .bk-card b { font: 600 19px/1.25 var(--serif); }
 .bk-card > span:last-child { font-size: 15px; line-height: 1.4; color: var(--soft); }
 .bk-card:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.bk-thumb { height: 128px; display: grid; place-items: center; overflow: hidden; margin-bottom: 6px; }
+.bk-thumb { height: 128px; display: grid; align-items: center; justify-items: start; overflow: hidden; margin-bottom: 6px; }
 .bk-thumb svg { max-width: 100%; height: 128px; }
 .bk-thumb .sb-svg { width: auto; }
 .bk-mark, .bk-glyph { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

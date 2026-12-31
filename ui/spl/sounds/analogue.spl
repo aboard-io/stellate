@@ -1,9 +1,42 @@
-# @title Analogue
-# @about The Synth Book's pages: analogue. How to add one is in docs/SYNTH-BOOK.md, "A page".
+# @title Analog
+# @about The Synth Book's pages: analog. How to add one is in docs/SYNTH-BOOK.md, "A page".
 let section = {
-  name: "Analogue", kind: "sound",
+  name: "Analog", kind: "sound",
   about: "A rich wave, a filter that takes some of it away, and a curve that says when.",
   pages: {
+    "a-folded-wave": {
+      title: "Wave folding",
+      sound: "op:SHAPER.COMPLEX",
+      riff: "A2! A2, E3, A3- A2",
+      bpm: 100,
+      say: "A wave bends back on itself. Unfold it on the low note, then try the same change an octave up.",
+      dials: {"fold": "Fold", "timbre": "Timbre", "fm": "Wave bend"},
+      pins: {"fold": [0, "Unfold"], "timbre": [100, "Change tone"], "fm": [100, "More FM"]},
+      draw: [["wave", "fold"], ["sway", "timbre", "fm"]],
+    },
+    "a-wave-through-a-curve": {
+      title: "Waveshaping",
+      sound: "op:SHAPER.CURVE",
+      of: ["op:SHAPER.HARMONIC"],
+      riff: "G2- D3, F3, G3- G2",
+      bpm: 100,
+      say: "A curve changes the shape of each wave. Back off the drive and check which high tones go with it.",
+      dials: {"env": "Envelope", "drive": "Drive", "bias": "Bias"},
+      pins: {"env": [127, "More envelope"], "drive": [0, "Less drive"], "bias": [127, "Shift the curve"]},
+      draw: [["wave", "env"], ["sway", "drive", "bias"]],
+    },
+    "one-oscillator": {
+      title: "One oscillator",
+      sound: "op:OSC",
+      of: ["op:NET.PLAIN"],
+      riff: "C3 C4- F3 G3 C3-",
+      bpm: 100,
+      set: {"pos": 93},
+      say: "One wave plays the whole tune. Can you find the round note hiding under that buzz?",
+      dials: {"pos": "Wave position", "patch.ops.0.env.a": "Time to rise", "patch.cut": "Cutoff"},
+      pins: {"pos": [0, "Change wave"], "patch.ops.0.env.a": [260, "Slower start"], "patch.cut": [43, "Lower cutoff"]},
+      draw: [["wave", "pos"], ["curve", "patch.ops.0.env.a", 0.25]],
+    },
     "acid-bass": {
       title: "Acid bass", sound: "page:acid", record: "synth/analog/acid-bass-line",
       say: "One oscillator, one filter that is about to whistle, and a line of steps that slides. It was made in the early eighties to stand in for a bass player. Lift the cutoff while it runs: that one hand is the whole style.",

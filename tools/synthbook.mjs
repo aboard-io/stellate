@@ -127,7 +127,6 @@ async function pages({ write, short }) {
   const row = (id, name) => { const l = lacking.filter(t => t.section === id), n = things.filter(t => t.section === id).length;
     console.log(name.padEnd(28) + String(got.filter(p => p.section === id).length).padStart(4) + ' pages, ' + String(l.length).padStart(3) + ' of ' + n + ' things lack one' + (short || !l.length ? '' : ':\n    ' + l.map(t => t.key).join(', '))); };
   for (const s of sections) row(s.id, s.name);
-  row('things', 'On the Table');
   const was = existsSync(LACKING) ? readFileSync(LACKING, 'utf8').trim().split('\n') : lacking.map(t => t.key), now = new Set(lacking.map(t => t.key));
   console.log(`\n${got.length} pages. ${things.length} things, ${things.length - lacking.length} with a page, ${lacking.length} without`);
   for (const k of now) if (!was.includes(k)) faults.push(k + ' has no page. Write one in ui/spl/sounds, or name it in the "of" of a page that speaks for it');

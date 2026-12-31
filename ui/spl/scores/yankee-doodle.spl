@@ -1,84 +1,121 @@
 # Yankee Doodle
-# Traditional (unknown), 1909
-# Score: https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/yankee-doodle-beginner.musicxml
-# Licence: CC BY-SA 4.0 (Learn To Play). Encoded by Learn To Play contributors.
-# https://creativecommons.org/licenses/by-sa/4.0/ Its notes are written here as steps, under the same licence.
-# From a print of 1909.
-# The edition prints no dynamics: the phrasing here is ours.
+# Traditional (unknown), 1782
+# Score: https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/yankee-doodle.ly
+# Licence: MIT (Stellate). Encoded by Stellate.
+# A setting of our own, written from the tune itself.
+# Dynamics: as printed in the score.
 #
-# YANKEE DOODLE: 160 BPM, C MAJOR, 2 tracks, 9 bars
-# The verse, in even steps shared between the hands.
+# YANKEE DOODLE: 104 BPM, G MAJOR, 2 tracks, 9 bars
+# A verse and a chorus. The left hand marches in even quarter notes.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "YANKEE DOODLE", bpm: 160, scale: "MAJOR", prog: {text: "C Dm G", bars: 5},
-  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
-  id: "score-yankee-doodle", meter: {"num": 4, den: 4},
-  play: {amount: 50, phrases: [0, 48, 64, 80, 128, 128], tune: [[0, 1], [64, 0]]},
+  name: "YANKEE DOODLE", bpm: 104, key: 7, scale: "MAJOR", prog: {text: "G Em D G Am D7 G", bars: 2},
+  buses: [
+    {
+      name: "Verblab", color: "TEAL", level: 62,
+      inserts: [
+        {
+          "type": "VERBLAB", mix: 100,
+          p: [
+            50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 75, 0, 0,
+          ],
+          sync: 0, cell: 0,
+        },
+      ],
+      joins: [],
+    },
+  ],
+  id: "score-yankee-doodle", meter: {"num": 2, den: 4},
+  play: {
+    amount: 50, phrases: [0, 40, 64, 108, 128, 128], tune: [[0, 0]],
+    loud: [[0, 78, 64, 78, 64, 92], [0, 78, 64, 78, 64, 92]],
+  },
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats
 data.progs = [
   {
-    id: "p1", name: "BARS 1-7",
+    id: "p1", name: "BARS 1-8",
     chords: [
-      {root: "C", q: "MAJ", inv: 0, beats: 20}, {root: "D", q: "MIN", inv: 0, beats: 4},
-      {root: "G", q: "MAJ", inv: 0, beats: 4},
+      {root: "G", q: "MAJ", inv: 0, beats: 6}, {root: "E", q: "MIN", inv: 0, beats: 1},
+      {root: "D", q: "MAJ", inv: 0, beats: 1}, {root: "G", q: "MAJ", inv: 0, beats: 2},
+      {root: "A", q: "MIN", inv: 2, beats: 2}, {root: "D", q: "7", inv: 0, beats: 2},
+      {root: "G", q: "MAJ", inv: 1, beats: 2},
     ],
   },
-  {id: "p2", name: "BARS 8", chords: [{root: "G", q: "MAJ", inv: 0, beats: 8}]},
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "G", q: "MAJ", inv: 0, beats: 4},
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "D", q: "MAJ", inv: 0, beats: 2},
+      {root: "G", q: "MAJ", inv: 0, beats: 6},
+    ],
+  },
 ]
 
 # ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
 data.scenes = [
-  {id: "s1", name: "BARS 1-7", color: "ORANGE", pats: [0, 0], prog: "p1"},
-  {id: "s2", name: "BARS 8", color: "SKY", pats: [-1, 1], prog: "p2"},
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1, 1], prog: "p2"},
 ]
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 7}, # BARS 1-7
-  {scene: "s2", bars: 2}, # BARS 8
+  {scene: "s1", bars: 4}, # BARS 1-8
+  {scene: "s2", bars: 5}, # BARS 9-16
 ]
 
 # ---- 1 RIGHT HAND
 let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
 right_hand.patterns = [
-  {name: "1-7", "len": 112, notes: [
-    [0, "C4", 4, 78, {fi: 1, w: "Yan-"}], [4, "C4", 4, 78, {fi: 1, w: "kee"}],
-    [8, "D4", 4, 78, {fi: 2, w: "Doo-"}], [12, "E4", 4, 78, {fi: 3, w: "dle"}],
-    [16, "C4", 4, 78, {fi: 1, w: "went"}], [20, "E4", 4, 78, {fi: 3, w: "to"}],
-    [24, "D4", 4, 78, {fi: 2, w: "town"}],
-    [32, "C4", 4, 78, {fi: 1, w: "rid-"}], [36, "C4", 4, 78, {fi: 1, w: "ing"}],
-    [40, "D4", 4, 78, {fi: 2, w: "on"}], [44, "E4", 4, 78, {fi: 3, w: "a"}],
-    [64, "C4", 4, 78, {fi: 1, w: "Stuck"}], [68, "C4", 4, 78, {fi: 1, w: "a"}],
-    [72, "D4", 4, 78, {fi: 2, w: "feath-"}], [76, "E4", 4, 78, {fi: 3, w: "er"}],
-    [80, "F4", 4, 78, {fi: 4, w: "in"}], [84, "E4", 4, 78, {fi: 3, w: "his"}],
-    [88, "D4", 4, 78, {fi: 2, w: "cap"}],
+  {name: "1-8", "len": 64, notes: [
+    [0, "G4", 2, 78, {fi: 1, w: "Yan-"}], [2, "G4", 2, 78, {w: "kee"}], [4, "A4", 2, 78, {w: "Doo-"}],
+    [6, "B4", 2, 78, {w: "dle"}], [8, "G4", 2, 78, {w: "went"}], [10, "B4", 2, 78, {w: "to"}],
+    [12, "A4", 2, 78, {w: "town,"}], [14, "D4", 2, 78, {fi: 1, w: "a-"}],
+    [16, "G4", 2, 78, {fi: 2, w: "rid-"}], [18, "G4", 2, 78, {w: "ing"}], [20, "A4", 2, 78, {w: "on"}],
+    [22, "B4", 2, 78, {w: "a"}], [24, "G4", 4, 78, {w: "po-"}], [28, "F#4", 4, 78, {w: "ny,"}],
+    [32, "G4", 2, 78, {fi: 1, w: "Stuck"}], [34, "G4", 2, 78, {w: "a"}], [36, "A4", 2, 78, {w: "feath-"}],
+    [38, "B4", 2, 78, {w: "er"}], [40, "C5", 2, 78, {fi: 5, w: "in"}], [42, "B4", 2, 78, {w: "his"}],
+    [44, "A4", 2, 78, {w: "cap"}], [46, "G4", 2, 78, {w: "and"}],
+    [48, "F#4", 2, 78, {fi: 3, w: "called"}], [50, "D4", 2, 78, {fi: 1, w: "it"}],
+    [52, "E4", 2, 78, {w: "mac-"}], [54, "F#4", 2, 78, {w: "a-"}], [56, "G4", 4, 78, {w: "ro-"}],
+    [60, "G4", 4, 78, {w: "ni."}],
+  ]},
+  {name: "9-16", "len": 80, notes: [
+    [0, "E4", 3, 92, {fi: 2, w: "Yan-"}], [3, "F#4", 1, 92, {w: "kee"}], [4, "E4", 2, 92, {w: "Doo-"}],
+    [6, "D4", 2, 92, {w: "dle,"}], [8, "E4", 2, 92, {w: "keep"}], [10, "F#4", 2, 92, {w: "it"}],
+    [12, "G4", 4, 92, {w: "up,"}],
+    [16, "D4", 3, 92, {fi: 3, w: "Yan-"}], [19, "E4", 1, 92, {w: "kee"}], [20, "D4", 2, 92, {w: "Doo-"}],
+    [22, "C4", 2, 92, {w: "dle"}], [24, "B3", 4, 92, {fi: 1, w: "dan-"}], [28, "D4", 4, 92, {w: "dy,"}],
+    [32, "E4", 3, 92, {fi: 2, w: "Mind"}], [35, "F#4", 1, 92, {w: "the"}], [36, "E4", 2, 92, {w: "mu-"}],
+    [38, "D4", 2, 92, {w: "sic"}], [40, "E4", 2, 92, {w: "and"}], [42, "F#4", 2, 92, {w: "the"}],
+    [44, "G4", 2, 92, {w: "step,"}], [46, "E4", 2, 92, {w: "and"}],
+    [48, "D4", 2, 92, {fi: 1, w: "with"}], [50, "G4", 2, 92, {fi: 4, w: "the"}],
+    [52, "F#4", 2, 92, {w: "girls"}], [54, "A4", 2, 92, {w: "be"}], [56, "G4", 4, 92, {w: "han-"}],
+    [60, "G4", 4, 92, {w: "dy."}],
   ]},
 ]
 
 # ---- 2 LEFT HAND
-let left_hand = {
-  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
-}
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
 left_hand.patterns = [
-  {name: "1-7", "len": 112, notes: [
-    [28, "G3", 4, 69, {fi: 4, w: "A-"}],
-    [48, "C4", 8, 69, {fi: 1, w: "po-"}], [56, "B3", 8, 69, {fi: 2, w: "ny,"}],
-    [92, "C4", 4, 69, {fi: 1, w: "And"}],
-    [96, "B3", 4, 69, {fi: 2, w: "called"}], [100, "G3", 4, 69, {fi: 4, w: "it"}],
-    [104, "A3", 4, 69, {fi: 3, w: "mac-"}], [108, "B3", 4, 69, {fi: 2, w: "a-"}],
+  {name: "1-8", "len": 64, notes: [
+    [0, "G3", 4, 74, {fi: 1}], [4, "D3", 4, 74], [8, "G3", 4, 74], [12, "D3", 4, 74],
+    [16, "G3", 4, 74], [20, "D3", 4, 74], [24, "E3", 4, 74], [28, "D3", 4, 74],
+    [32, "G3", 4, 74], [36, "F#3", 4, 74], [40, "E3", 4, 74], [44, "C3", 4, 74],
+    [48, "D3", 4, 74], [52, "C3", 4, 74], [56, "B2", 2, 74, {fi: 3}], [58, "D3", 2, 74], [60, "G3", 4, 74],
   ]},
-  {name: "8", "len": 32, notes: [
-    [0, "C4", 8, 69, {fi: 1, w: "ro-"}], [8, "C4", 8, 69, {fi: 1, w: "ni."}],
+  {name: "9-16", "len": 80, notes: [
+    [0, "C3", 4, 88, {fi: 3}], [4, "E3", 4, 88, {fi: 1}], [8, "C3", 4, 88, {fi: 2}], [12, "G2", 4, 88, {fi: 5}],
+    [16, "G3", 4, 88, {fi: 1}], [20, "D3", 4, 88], [24, "G3", 4, 88], [28, "B2", 4, 88, {fi: 4}],
+    [32, "C3", 4, 88, {fi: 3}], [36, "E3", 4, 88, {fi: 1}], [40, "C3", 4, 88, {fi: 3}],
+    [44, "C#3", 4, 88, {fi: 2}],
+    [48, "D3", 4, 88, {fi: 1}], [52, "D3", 4, 88], [56, "G2", 2, 88, {fi: 5}], [58, "D3", 2, 88],
+    [60, "G3", 4, 88],
   ]},
 ]
 
@@ -87,9 +124,10 @@ left_hand.patterns = [
 right_hand.patch = {
   name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
   player: 50, handling: 20, sympathy: 30,
-  instrument: {family: "model", id: "concert-grand", controls: {
-    hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50,
-  }},
+  instrument: {
+    family: "model", id: "concert-grand",
+    controls: {hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50},
+  },
 }
 
 data.tracks = [right_hand, left_hand]

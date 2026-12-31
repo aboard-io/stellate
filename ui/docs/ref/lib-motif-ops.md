@@ -356,4 +356,4 @@ say _with_defaults({op: "echo", v: 4})
 
 - [Notes and the note editor](../notes.md)
 - [Generative music](../generative.md)
-- [Mangles and transform lanes](../mangles.md)
+- [Mangles](../mangles.md)

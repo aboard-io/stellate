@@ -167,7 +167,7 @@ const morphEnvNeeds = c => { const ops = /** @type {Operator[]} */ ((c.tr && c.t
 /** a sound that goes on the pad in front, not on the track @param {CommandCtx} c @param {any} w */
 const onPad = (c, w) => c.drum && w.mode == null && !!w.patch && !w.patch.instrument && !w.host && !w.rack;
 /** why a sound cannot be put on the track, or '' @param {CommandCtx} c @param {CommandArgs} a */
-const putIssue = (c, a) => { const w = a.sound; if (!w || !(w.patch || w.kit || w.clips || w.host || w.built)) return 'There is no sound to put there';
+const putIssue = (c, a) => { const w = a.sound; if (!w || !(w.patch || w.kit || w.clips || w.host || w.built || (Array.isArray(w.extPlugins) && w.extPlugins.length))) return 'There is no sound to put there';
   if (window.S88Hosts.overwritesRecording(c.tr,w)) return window.S88L10n.t('cmd-track-instrument-clips');
   const issue = M.soundIssue(w);
   if (issue) return issue;

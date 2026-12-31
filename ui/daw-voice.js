@@ -18,7 +18,7 @@ const face = (g, t) => {
   const tr = S().tracks[t];
   if (!tr) return null;
   const plugin = tr.extPlugins?.find(p => p.isInstrument);
-  if (plugin) return { label: msg('plugins-open-window'), go: () => window.S88Plugins.openEditor(g, t, plugin) };
+  if (plugin) return M.hosting ? { label: msg('plugins-open-window'), go: () => window.S88Plugins.openEditor(g, t, plugin) } : null;
   const host = window.S88Hosts?.at(S(), t);
   if (host?.id === 'stand') return { room: true, label: msg('stand-open'), go: () => g.enter('room') };
   if (!host && !g.Z.shapeOf?.(tr)) return null;
