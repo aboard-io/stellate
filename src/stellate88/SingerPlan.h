@@ -164,7 +164,7 @@ public:
     int placeOf(double t, int from) const;  // the phone t is in, looking from phone `from` on
     // `alive`: the vibrato as it is now, in place of a machine's. who: which singer of a group, and `leans`, how much of the
     // phrasing's own slides that one makes. (MIDI. t may not go back by more than the last few seconds)
-    double pitchAt(double t, const Swing* alive = nullptr, int who = 0, double leans = 1);
+    double pitchAt(double t, const Swing* alive = nullptr, int who = 0, double leans = 1, bool precise = false);
 
     // ---- what phrasing adds, at any moment. Nothing where nothing is phrased
     bool phrased(double t) const { return t >= phrasedFrom; }

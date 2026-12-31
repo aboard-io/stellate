@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10794,
+ "count": 10813,
  "strings": [
   {
    "id": "001698d357",
@@ -352,6 +352,7 @@
    "text": "fitted-lab-pair-touch",
    "at": [
     "instruments/cello:13 map:label",
+    "instruments/haegeum:13 map:label",
     "instruments/nylon-guitar:13 map:label",
     "instruments/steel-guitar:13 map:label",
     "instruments/violin:13 map:label"
@@ -2551,6 +2552,13 @@
    ]
   },
   {
+   "id": "08ced4fe71",
+   "text": "Play the low head with a round mallet and the high head with bamboo. Deong strikes both together.",
+   "at": [
+    "presets/percussion:180 hands(about)"
+   ]
+  },
+  {
    "id": "08d1513146",
    "text": "Phase Distortion Organ",
    "at": [
@@ -4171,6 +4179,7 @@
    "text": "fitted-lab-pair-bow-body-about",
    "at": [
     "instruments/cello:12 map:about",
+    "instruments/haegeum:12 map:about",
     "instruments/violin:12 map:about"
    ]
   },
@@ -4872,6 +4881,7 @@
    "text": "fitted-lab-level",
    "at": [
     "instruments/celesta:32 map:label",
+    "instruments/gyil:32 map:label",
     "instruments/marimba:32 map:label",
     "instruments/melodic-tom:36 map:label"
    ]
@@ -5632,6 +5642,13 @@
     "theory/pelog-ninths:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "128c0569e8",
+   "text": "Check len(fields) <= 229",
+   "at": [
+    "libraries/frame:93 fail"
+   ]
   },
   {
    "id": "128ce23124",
@@ -9041,6 +9058,14 @@
    ]
   },
   {
+   "id": "1dad754831",
+   "text": "Haegeum",
+   "at": [
+    "instruments/haegeum:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1daf03c1cf",
    "text": "Learn I, IV, V and vi, the four chords of pop, then write your own",
    "at": [
@@ -11266,6 +11291,13 @@
    "max": 180
   },
   {
+   "id": "24980a7821",
+   "text": "fitted-lab-name-santur",
+   "at": [
+    "instruments/santur:7 map:title"
+   ]
+  },
+  {
    "id": "249d3fd7ce",
    "text": "Cabinet 35",
    "at": [
@@ -11888,6 +11920,7 @@
    "text": "fitted-lab-pair-bow-point-about",
    "at": [
     "instruments/cello:11 map:about",
+    "instruments/haegeum:11 map:about",
     "instruments/violin:11 map:about"
    ]
   },
@@ -13017,6 +13050,7 @@
     "instruments/electric-guitar:24 map:label",
     "instruments/finger-bass:24 map:label",
     "instruments/fretless-bass:24 map:label",
+    "instruments/gayageum:24 map:label",
     "instruments/guitar-harmonics:24 map:label",
     "instruments/harpsichord:24 map:label",
     "instruments/koto:24 map:label",
@@ -14455,6 +14489,7 @@
     "instruments/english-horn:39 map:label",
     "instruments/finger-bass:39 map:label",
     "instruments/fretless-bass:39 map:label",
+    "instruments/gayageum:39 map:label",
     "instruments/glockenspiel:39 map:label",
     "instruments/guitar-harmonics:39 map:label",
     "instruments/harmonica:36 map:label",
@@ -14475,6 +14510,7 @@
     "instruments/popped-bass:39 map:label",
     "instruments/recorder:39 map:label",
     "instruments/rock-organ:39 map:label",
+    "instruments/santur:39 map:label",
     "instruments/shakuhachi:39 map:label",
     "instruments/shamisen:39 map:label",
     "instruments/shehnai:39 map:label",
@@ -14548,6 +14584,13 @@
    "text": "A stadium: everybody shouting what they like.",
    "at": [
     "presets/wild:94 sound(about)"
+   ]
+  },
+  {
+   "id": "2e94c515b0",
+   "text": "fitted-lab-gourd",
+   "at": [
+    "instruments/gyil:24 map:label"
    ]
   },
   {
@@ -14840,6 +14883,7 @@
     "instruments/electric-grand:24 map:label",
     "instruments/glockenspiel:24 map:label",
     "instruments/honky-tonk-piano:24 map:label",
+    "instruments/santur:24 map:label",
     "instruments/steel-pan:24 map:label",
     "instruments/taiko:24 map:label",
     "instruments/tine-piano:24 map:label",
@@ -15027,6 +15071,7 @@
    "text": "fitted-lab-pair-bow-point",
    "at": [
     "instruments/cello:11 map:label",
+    "instruments/haegeum:11 map:label",
     "instruments/violin:11 map:label"
    ]
   },
@@ -15354,6 +15399,15 @@
    "max": 40
   },
   {
+   "id": "3077cd2fd1",
+   "text": "A finger plucks silk strings over movable bridges. Play near the bridge for a sharper attack.",
+   "at": [
+    "instruments/gayageum:2 @about",
+    "presets/guitar:677 map:about"
+   ],
+   "max": 180
+  },
+  {
    "id": "307c0aa0a5",
    "text": "INVERT",
    "at": [
@@ -15672,6 +15726,7 @@
    "text": "fitted-lab-pair-tube-about",
    "at": [
     "instruments/celesta:11 map:about",
+    "instruments/gyil:11 map:about",
     "instruments/marimba:11 map:about",
     "instruments/vibraphone:11 map:about"
    ]
@@ -17703,6 +17758,7 @@
    "text": "fitted-lab-strike",
    "at": [
     "instruments/celesta:20 map:label",
+    "instruments/gyil:20 map:label",
     "instruments/marimba:20 map:label",
     "instruments/vibraphone:20 map:label"
    ]
@@ -18253,7 +18309,8 @@
    "id": "3954af9ec4",
    "text": "fitted-lab-pair-panel-courses",
    "at": [
-    "instruments/dulcimer:12 map:label"
+    "instruments/dulcimer:12 map:label",
+    "instruments/santur:12 map:label"
    ]
   },
   {
@@ -18478,12 +18535,22 @@
    "at": [
     "instruments/banjo:33 map:label",
     "instruments/dulcimer:33 map:label",
+    "instruments/gayageum:33 map:label",
     "instruments/guitar-harmonics:33 map:label",
     "instruments/koto:33 map:label",
+    "instruments/santur:33 map:label",
     "instruments/shamisen:33 map:label",
     "instruments/sitar:33 map:label",
     "instruments/upright-bass:33 map:label"
    ]
+  },
+  {
+   "id": "39fbb88da1",
+   "text": "Gayageum",
+   "at": [
+    "instruments/gayageum:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3a02edd980",
@@ -20184,6 +20251,7 @@
    "text": "fitted-lab-pair-bow",
    "at": [
     "instruments/cello:10 map:label",
+    "instruments/haegeum:10 map:label",
     "instruments/violin:10 map:label"
    ]
   },
@@ -21553,6 +21621,7 @@
     "instruments/electric-guitar:27 map:label",
     "instruments/finger-bass:27 map:label",
     "instruments/fretless-bass:27 map:label",
+    "instruments/gayageum:27 map:label",
     "instruments/glockenspiel:27 map:label",
     "instruments/guitar-harmonics:27 map:label",
     "instruments/harpsichord:30 map:label",
@@ -21564,6 +21633,7 @@
     "instruments/muted-guitar:27 map:label",
     "instruments/picked-bass:27 map:label",
     "instruments/popped-bass:27 map:label",
+    "instruments/santur:27 map:label",
     "instruments/shamisen:27 map:label",
     "instruments/sitar:27 map:label",
     "instruments/slap-bass:27 map:label",
@@ -22137,10 +22207,12 @@
     "instruments/electric-guitar:30 map:label",
     "instruments/finger-bass:30 map:label",
     "instruments/fretless-bass:30 map:label",
+    "instruments/gayageum:30 map:label",
     "instruments/guitar-harmonics:30 map:label",
     "instruments/koto:30 map:label",
     "instruments/picked-bass:30 map:label",
     "instruments/popped-bass:30 map:label",
+    "instruments/santur:36 map:label",
     "instruments/shamisen:30 map:label",
     "instruments/sitar:30 map:label",
     "instruments/slap-bass:30 map:label",
@@ -22518,6 +22590,7 @@
    "text": "fitted-lab-place",
    "at": [
     "instruments/cello:24 map:label",
+    "instruments/haegeum:24 map:label",
     "instruments/violin:24 map:label"
    ]
   },
@@ -23299,6 +23372,7 @@
    "text": "fitted-lab-pair-touch-about",
    "at": [
     "instruments/cello:13 map:about",
+    "instruments/haegeum:13 map:about",
     "instruments/nylon-guitar:13 map:about",
     "instruments/steel-guitar:13 map:about",
     "instruments/violin:13 map:about"
@@ -25003,6 +25077,13 @@
     "racks/cabinet-55:9 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "4f4e7c5c43",
+   "text": "fitted-lab-finger-pluck-about",
+   "at": [
+    "instruments/gayageum:11 map:about"
+   ]
   },
   {
    "id": "4f5512576e",
@@ -27477,6 +27558,7 @@
    "at": [
     "instruments/banjo:10 map:label",
     "instruments/electric-guitar:10 map:label",
+    "instruments/gayageum:10 map:label",
     "instruments/guitar-harmonics:10 map:label",
     "instruments/koto:10 map:label",
     "instruments/muted-guitar:10 map:label",
@@ -29304,7 +29386,8 @@
    "id": "5c778a8242",
    "text": "fitted-lab-pair-panel-courses-about",
    "at": [
-    "instruments/dulcimer:13 map:about"
+    "instruments/dulcimer:13 map:about",
+    "instruments/santur:13 map:about"
    ]
   },
   {
@@ -29380,13 +29463,6 @@
    "text": "A jet of air on a tube.",
    "at": [
     "presets/kinds:69 map:about"
-   ]
-  },
-  {
-   "id": "5cb89fb18c",
-   "text": "Check len(fields) <= 224",
-   "at": [
-    "libraries/frame:89 fail"
    ]
   },
   {
@@ -30446,6 +30522,7 @@
     "instruments/electric-guitar:36 map:label",
     "instruments/finger-bass:36 map:label",
     "instruments/fretless-bass:36 map:label",
+    "instruments/gayageum:36 map:label",
     "instruments/glockenspiel:33 map:label",
     "instruments/guitar-harmonics:36 map:label",
     "instruments/harmonica:39 map:label",
@@ -30458,6 +30535,7 @@
     "instruments/muted-guitar:36 map:label",
     "instruments/picked-bass:36 map:label",
     "instruments/popped-bass:36 map:label",
+    "instruments/santur:30 map:label",
     "instruments/shamisen:36 map:label",
     "instruments/sitar:36 map:label",
     "instruments/slap-bass:36 map:label",
@@ -30702,6 +30780,7 @@
    "id": "60a93c20de",
    "text": "fitted-lab-mallet",
    "at": [
+    "instruments/gyil:18 map:label",
     "instruments/marimba:18 map:label",
     "instruments/vibraphone:18 map:label"
    ]
@@ -34167,6 +34246,13 @@
    ]
   },
   {
+   "id": "6ae7e1c24d",
+   "text": "fitted-lab-finger-pluck",
+   "at": [
+    "instruments/gayageum:21 map:label"
+   ]
+  },
+  {
    "id": "6aeb916e12",
    "text": "Tonewheel Organ Full",
    "at": [
@@ -35579,6 +35665,13 @@
    "max": 180
   },
   {
+   "id": "6f8669a41b",
+   "text": "Korean hourglass drum. C low, C sharp high, D both heads. F sharp doubles the hit and G bounces the stick.",
+   "at": [
+    "presets/hands:87 drum(about)"
+   ]
+  },
+  {
    "id": "6f8db05f9b",
    "text": "Drone Lab",
    "at": [
@@ -35804,6 +35897,7 @@
    "text": "fitted-lab-pair-tube",
    "at": [
     "instruments/celesta:11 map:label",
+    "instruments/gyil:11 map:label",
     "instruments/marimba:11 map:label",
     "instruments/vibraphone:11 map:label"
    ]
@@ -36132,6 +36226,7 @@
    "text": "fitted-lab-pair-panel-resonance",
    "at": [
     "instruments/banjo:14 map:label",
+    "instruments/gayageum:14 map:label",
     "instruments/guitar-harmonics:14 map:label",
     "instruments/koto:14 map:label",
     "instruments/shamisen:14 map:label",
@@ -36199,6 +36294,7 @@
     "instruments/electric-guitar:13 map:about",
     "instruments/finger-bass:13 map:about",
     "instruments/fretless-bass:13 map:about",
+    "instruments/gayageum:13 map:about",
     "instruments/guitar-harmonics:13 map:about",
     "instruments/koto:13 map:about",
     "instruments/picked-bass:13 map:about",
@@ -36635,6 +36731,13 @@
     "instruments/voice:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7291378493",
+   "text": "fitted-lab-pair-gyil",
+   "at": [
+    "instruments/gyil:12 map:label"
+   ]
   },
   {
    "id": "7294c948ab",
@@ -38790,7 +38893,8 @@
    "id": "79a4abea8c",
    "text": "fitted-lab-pair-panel-board-about",
    "at": [
-    "instruments/dulcimer:15 map:about"
+    "instruments/dulcimer:15 map:about",
+    "instruments/santur:15 map:about"
    ]
   },
   {
@@ -40353,6 +40457,7 @@
    "text": "fitted-lab-pair-panel-resonance-about",
    "at": [
     "instruments/banjo:15 map:about",
+    "instruments/gayageum:15 map:about",
     "instruments/koto:15 map:about",
     "instruments/shamisen:15 map:about",
     "instruments/sitar:15 map:about",
@@ -40751,6 +40856,7 @@
     "instruments/electric-guitar:12 map:label",
     "instruments/finger-bass:12 map:label",
     "instruments/fretless-bass:12 map:label",
+    "instruments/gayageum:12 map:label",
     "instruments/guitar-harmonics:12 map:label",
     "instruments/koto:12 map:label",
     "instruments/picked-bass:12 map:label",
@@ -47068,6 +47174,7 @@
     "songs/chant-beat:7 map:text",
     "songs/first-light:8 map:text",
     "songs/night-shift:8 map:text",
+    "songs/spem-in-alium:10 map:text",
     "songs/turnstile:8 map:text"
    ]
   },
@@ -47751,7 +47858,8 @@
    "id": "9653328d8f",
    "text": "fitted-lab-pair-panel-hammers-about",
    "at": [
-    "instruments/dulcimer:11 map:about"
+    "instruments/dulcimer:11 map:about",
+    "instruments/santur:11 map:about"
    ]
   },
   {
@@ -48045,6 +48153,7 @@
    "text": "fitted-lab-decay",
    "at": [
     "instruments/celesta:26 map:label",
+    "instruments/gyil:26 map:label",
     "instruments/marimba:26 map:label",
     "instruments/nylon-guitar:26 map:label",
     "instruments/steel-guitar:26 map:label",
@@ -52841,6 +52950,7 @@
     "instruments/english-horn:17 map:about",
     "instruments/finger-bass:17 map:about",
     "instruments/fretless-bass:17 map:about",
+    "instruments/gayageum:17 map:about",
     "instruments/glockenspiel:17 map:about",
     "instruments/guitar-harmonics:17 map:about",
     "instruments/kalimba:17 map:about",
@@ -52859,6 +52969,7 @@
     "instruments/popped-bass:17 map:about",
     "instruments/recorder:17 map:about",
     "instruments/rock-organ:17 map:about",
+    "instruments/santur:17 map:about",
     "instruments/shakuhachi:17 map:about",
     "instruments/shamisen:17 map:about",
     "instruments/shehnai:17 map:about",
@@ -52922,6 +53033,15 @@
     "theory/kurd:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "a68ec01d3f",
+   "text": "A bow runs between two silk strings. Lean into a held note to hear the wooden face sing.",
+   "at": [
+    "instruments/haegeum:2 @about",
+    "presets/strings:461 map:about"
+   ],
+   "max": 180
   },
   {
    "id": "a6907b2631",
@@ -53541,6 +53661,13 @@
    "max": 40
   },
   {
+   "id": "a861014630",
+   "text": "fitted-lab-name-gayageum",
+   "at": [
+    "instruments/gayageum:7 map:title"
+   ]
+  },
+  {
    "id": "a862b76d02",
    "text": "Your own eight",
    "at": [
@@ -53647,6 +53774,7 @@
     "instruments/dulcimer:21 map:label",
     "instruments/glockenspiel:21 map:label",
     "instruments/kettle-drum:21 map:label",
+    "instruments/santur:21 map:label",
     "instruments/steel-pan:21 map:label",
     "instruments/tubular-bells:21 map:label",
     "instruments/xylophone:21 map:label"
@@ -55158,6 +55286,7 @@
    "text": "fitted-lab-open",
    "at": [
     "instruments/cello:32 map:label",
+    "instruments/haegeum:32 map:label",
     "instruments/violin:32 map:label"
    ]
   },
@@ -55527,6 +55656,14 @@
    "max": 12
   },
   {
+   "id": "aeefefdca0",
+   "text": "Santur",
+   "at": [
+    "instruments/santur:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "aef36502d6",
    "text": "In",
    "at": [
@@ -55805,6 +55942,13 @@
    ]
   },
   {
+   "id": "afaa8b7240",
+   "text": "fitted-lab-name-haegeum",
+   "at": [
+    "instruments/haegeum:7 map:title"
+   ]
+  },
+  {
    "id": "afaaa80771",
    "text": "Segah: home is on a koron.",
    "at": [
@@ -55921,6 +56065,7 @@
    "id": "b005fd77a8",
    "text": "fitted-lab-pair-mallet",
    "at": [
+    "instruments/gyil:10 map:label",
     "instruments/marimba:10 map:label",
     "instruments/vibraphone:10 map:label"
    ]
@@ -57694,7 +57839,7 @@
    "id": "b620becac1",
    "text": "Unknown model instrument",
    "at": [
-    "libraries/model-bank:237 fail"
+    "libraries/model-bank:249 fail"
    ]
   },
   {
@@ -58320,6 +58465,7 @@
    "text": "fitted-lab-pair-touch-tuning",
    "at": [
     "instruments/celesta:13 map:label",
+    "instruments/gyil:13 map:label",
     "instruments/marimba:13 map:label",
     "instruments/melodic-tom:12 map:label"
    ]
@@ -59449,6 +59595,7 @@
     "instruments/english-horn:42 map:label",
     "instruments/finger-bass:42 map:label",
     "instruments/fretless-bass:42 map:label",
+    "instruments/gayageum:42 map:label",
     "instruments/glockenspiel:42 map:label",
     "instruments/guitar-harmonics:42 map:label",
     "instruments/harmonica:42 map:label",
@@ -59471,6 +59618,7 @@
     "instruments/popped-bass:42 map:label",
     "instruments/recorder:42 map:label",
     "instruments/rock-organ:42 map:label",
+    "instruments/santur:42 map:label",
     "instruments/shakuhachi:42 map:label",
     "instruments/shamisen:42 map:label",
     "instruments/shehnai:42 map:label",
@@ -59964,6 +60112,8 @@
     "instruments/cello:36 map:label",
     "instruments/clarinet:38 map:label",
     "instruments/flute:38 map:label",
+    "instruments/gyil:36 map:label",
+    "instruments/haegeum:36 map:label",
     "instruments/marimba:36 map:label",
     "instruments/melodic-tom:30 map:label",
     "instruments/nylon-guitar:36 map:label",
@@ -60637,6 +60787,7 @@
    "text": "fitted-lab-pair-bow-about",
    "at": [
     "instruments/cello:10 map:about",
+    "instruments/haegeum:10 map:about",
     "instruments/violin:10 map:about"
    ]
   },
@@ -61966,6 +62117,7 @@
    "id": "c3a49d8f0a",
    "text": "Gyil",
    "at": [
+    "instruments/gyil:1 @title",
     "theory/gyil:1 @title"
    ],
    "max": 40
@@ -62734,6 +62886,7 @@
    "text": "fitted-lab-pair-bow-body",
    "at": [
     "instruments/cello:12 map:label",
+    "instruments/haegeum:12 map:label",
     "instruments/violin:12 map:label"
    ]
   },
@@ -63025,6 +63178,15 @@
    "at": [
     "presets/tree:15 map:about"
    ]
+  },
+  {
+   "id": "c6b6301b9f",
+   "text": "A rubber mallet strikes a wooden bar. Play harder to wake the buzzing membrane on its gourd.",
+   "at": [
+    "instruments/gyil:2 @about",
+    "presets/mallets:502 map:about"
+   ],
+   "max": 180
   },
   {
    "id": "c6d2ba9244",
@@ -63482,6 +63644,13 @@
    "text": "Press Show me to open Video, then press Add beside Copy. Keep the existing scenes.",
    "at": [
     "tutorials/mirror:13 map:ask"
+   ]
+  },
+  {
+   "id": "c8414ee946",
+   "text": "fitted-lab-pair-gyil-about",
+   "at": [
+    "instruments/gyil:12 map:about"
    ]
   },
   {
@@ -64476,6 +64645,15 @@
    ]
   },
   {
+   "id": "caf12707a5",
+   "text": "Light beaters roll across four metal strings at a time. Let the notes ring together.",
+   "at": [
+    "instruments/santur:2 @about",
+    "presets/guitar:671 map:about"
+   ],
+   "max": 180
+  },
+  {
    "id": "caf8da93e2",
    "text": "Radiophonic Bench Beacon",
    "at": [
@@ -64659,6 +64837,7 @@
    "text": "fitted-lab-speed",
    "at": [
     "instruments/cello:20 map:label",
+    "instruments/haegeum:20 map:label",
     "instruments/violin:20 map:label"
    ]
   },
@@ -66380,6 +66559,13 @@
    ]
   },
   {
+   "id": "d0d806a303",
+   "text": "fitted-lab-buzz-gyil",
+   "at": [
+    "instruments/gyil:30 map:label"
+   ]
+  },
+  {
    "id": "d0d859fe08",
    "text": "Each short melody like these is a gusheh, a corner. The first one is the daramad, the way in.",
    "at": [
@@ -66959,6 +67145,13 @@
    "text": "Four fifths up",
    "at": [
     "studios/pitch-comma:11 stacking(goal)"
+   ]
+  },
+  {
+   "id": "d2ff8a38b5",
+   "text": "fitted-lab-name-gyil",
+   "at": [
+    "instruments/gyil:7 map:title"
    ]
   },
   {
@@ -69563,6 +69756,7 @@
    "id": "db4ffece3a",
    "text": "fitted-lab-pair-mallet-about",
    "at": [
+    "instruments/gyil:10 map:about",
     "instruments/marimba:10 map:about",
     "instruments/vibraphone:10 map:about"
    ]
@@ -71188,6 +71382,7 @@
    "text": "fitted-lab-handling",
    "at": [
     "instruments/cello:38 map:label",
+    "instruments/haegeum:38 map:label",
     "instruments/nylon-guitar:38 map:label",
     "instruments/steel-guitar:38 map:label",
     "instruments/violin:38 map:label"
@@ -71443,6 +71638,7 @@
    "text": "fitted-lab-pair-touch-tuning-about",
    "at": [
     "instruments/celesta:13 map:about",
+    "instruments/gyil:13 map:about",
     "instruments/marimba:13 map:about",
     "instruments/melodic-tom:12 map:about"
    ]
@@ -71789,7 +71985,8 @@
    "id": "e26ec889a0",
    "text": "fitted-lab-pair-panel-hammers",
    "at": [
-    "instruments/dulcimer:10 map:label"
+    "instruments/dulcimer:10 map:label",
+    "instruments/santur:10 map:label"
    ]
   },
   {
@@ -72320,6 +72517,7 @@
    "text": "fitted-lab-pressure",
    "at": [
     "instruments/cello:18 map:label",
+    "instruments/haegeum:18 map:label",
     "instruments/violin:18 map:label"
    ]
   },
@@ -74435,6 +74633,7 @@
     "instruments/english-horn:16 map:label",
     "instruments/finger-bass:16 map:label",
     "instruments/fretless-bass:16 map:label",
+    "instruments/gayageum:16 map:label",
     "instruments/glockenspiel:16 map:label",
     "instruments/guitar-harmonics:16 map:label",
     "instruments/kalimba:16 map:label",
@@ -74453,6 +74652,7 @@
     "instruments/popped-bass:16 map:label",
     "instruments/recorder:16 map:label",
     "instruments/rock-organ:16 map:label",
+    "instruments/santur:16 map:label",
     "instruments/shakuhachi:16 map:label",
     "instruments/shamisen:16 map:label",
     "instruments/shehnai:16 map:label",
@@ -80458,6 +80658,7 @@
    "text": "fitted-lab-body",
    "at": [
     "instruments/cello:30 map:label",
+    "instruments/haegeum:30 map:label",
     "instruments/nylon-guitar:30 map:label",
     "instruments/steel-guitar:30 map:label",
     "instruments/violin:30 map:label"
@@ -80890,6 +81091,7 @@
    "text": "fitted-lab-tuning",
    "at": [
     "instruments/celesta:38 map:label",
+    "instruments/gyil:38 map:label",
     "instruments/marimba:38 map:label",
     "instruments/melodic-tom:32 map:label",
     "instruments/vibraphone:36 map:label"
@@ -80906,7 +81108,8 @@
    "id": "fe56fc1dfa",
    "text": "fitted-lab-pair-panel-board",
    "at": [
-    "instruments/dulcimer:14 map:label"
+    "instruments/dulcimer:14 map:label",
+    "instruments/santur:14 map:label"
    ]
   },
   {
@@ -81066,6 +81269,7 @@
    "text": "fitted-lab-damping",
    "at": [
     "instruments/cello:26 map:label",
+    "instruments/haegeum:26 map:label",
     "instruments/violin:26 map:label"
    ]
   },

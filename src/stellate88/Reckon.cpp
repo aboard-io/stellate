@@ -6,6 +6,7 @@
 #include "Drone.h"
 #include "FxLib.h"
 #include "Insert.h"
+#include "LabImpulses.h"
 #include "Json.h"
 #include "Looplab.h"
 #include "MicroFrame.h"
@@ -53,9 +54,9 @@ Need packNeed(int type, double sr) {
     default: return kb(32, 16, sr);
     }
 }
-Need convolverNeed(const InsertSlot& s, double sr) {
-    const bool own = s.mode >= CONV_SAMPLE;
-    double secs = own ? s.irData && s.irRate > 0 ? double(s.irData->size()) / s.irRate : 0 : mc::impulseSecs(s.mode);
+Need convolverNeed(const InsertSlot& s, double sr, bool verblab = false) {
+    const bool own = s.mode >= (verblab ? lab::VERBLAB_IR_SAMPLE : CONV_SAMPLE);
+    double secs = own ? s.irData && s.irRate > 0 ? double(s.irData->size()) / s.irRate : 0 : (verblab ? lab::verblabIrSecs(s.mode) : mc::impulseSecs(s.mode));
     secs = std::min(secs, mc::CONVOLVER_SECS);
     size_t piece = 0;
     const size_t bytes = mc::insertConvolverBytes(long(secs * sr) + 1, own ? 1 : 2, 2, piece);
@@ -133,8 +134,8 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
         case 11: n+=kb(212,0,sr); break;
         case 10: {
             auto ir=s;
-            ir.mode=int(lab::norm(s.p[53])*5+.5);
-            n+=convolverNeed(ir,sr);
+            ir.mode=int(lab::norm(s.p[53])*lab::VERBLAB_IR_SAMPLE+.5);
+            n+=convolverNeed(ir,sr,true);
             break;
         }
         }

@@ -665,3 +665,15 @@ push(presets, plucked("Plucked cello, model", {
   cat: "Strings", group: "Cello", home: 43, tags: ["finger"],
   about: "A cello played with the flesh of a finger: round, woody and soon gone, as in keroncong.",
 }, 31, 40, "the model shapes its own decay: flesh on an ebony board stops the string"))
+
+push(presets, entry({
+  name: "Santur, model", cat: "Guitar", group: "Harps and zithers", home: 64, tags: ["hammer"],
+  about: "Light beaters roll across four metal strings at a time. Let the notes ring together.",
+  patch: model_voice("santur"),
+}))
+
+push(presets, entry({
+  name: "Gayageum, model", cat: "Guitar", group: "Harps and zithers", home: 60, tags: ["finger"],
+  about: "A finger plucks silk strings over movable bridges. Play near the bridge for a sharper attack.",
+  patch: model_voice("gayageum"),
+}))

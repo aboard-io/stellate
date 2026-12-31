@@ -16,6 +16,7 @@ import * as StudioKit from './studio-kit/index.js';
 import * as DocKit from './doc-kit/index.js';
 import * as CompositionKit from './composition-kit/index.js';
 import * as PerformanceKit from './performance-kit/index.js';
+import * as PerformerKit from './performer-kit/index.js';
 import * as AnalysisKit from './analysis-kit/index.js';
 import * as SamplingKit from './sampling-kit/index.js';
 import * as NotationKit from './notation-kit/index.js';
@@ -44,6 +45,7 @@ export {
   VerifyKit,
   CompositionKit,
   PerformanceKit,
+  PerformerKit,
   AnalysisKit,
   SamplingKit,
   NotationKit,
@@ -129,6 +131,7 @@ export declare const KIT_IDS: readonly [
   'verify-kit',
   'composition-kit',
   'performance-kit',
+  'performer-kit',
   'analysis-kit',
   'sampling-kit',
   'notation-kit',

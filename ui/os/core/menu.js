@@ -19,9 +19,9 @@ const TOP = ['Play', 'Track', 'Mix', 'Song', 'Chords', 'Arrange', 'Loop', 'Loss'
 const PLACES = {
   '': 'Song', tracks: 'Track', 'tracks.#.patch': 'Track > Sound', 'tracks.#.patch.ops': 'Track > Sound > Layer', 'tracks.#.patch.ops.#.env': 'Track > Sound > Layer > Envelope',
   'tracks.#.patch.menv': 'Track > Sound > Filter > Envelope', 'tracks.#.patch.lfo': 'Track > Sound > LFO', 'tracks.#.patch.mod': 'Track > Sound > Route', 'tracks.#.patch.drv': 'Track > Sound > Driver',
-  'tracks.#.patch.strip': 'Track > Sound > Pad strip', 'tracks.#.patch.strip.inserts.#': 'Track > Sound > Pad strip > Effect', 'tracks.#.patch.strip.eq': 'Track > Sound > Pad strip > Tone',
+  'tracks.#.patch.strip': 'Track > Sound > Pad strip', 'tracks.#.patch.strip.inserts': 'Track > Sound > Pad strip > Effect', 'tracks.#.patch.strip.eq': 'Track > Sound > Pad strip > Tone',
   'tracks.#.inserts': 'Track > Effect', 'tracks.#.eq': 'Track > Tone', 'tracks.#.place': 'Track > Place in the room', 'tracks.#.patterns': 'Track > Pattern', 'tracks.#.comps': 'Track > Clip > Takes', 'tracks.#.mic': 'Track > Mic',
-  mix: 'Mix', 'mix.eq': 'Mix > Tone', buses: 'Mix > Bus', 'buses.#.inserts': 'Mix > Bus > Effect', 'buses.#.eq': 'Mix > Bus > Tone', console: 'Mix > Console',
+  mix: 'Mix', 'mix.inserts': 'Mix > Effect', 'mix.eq': 'Mix > Tone', buses: 'Mix > Bus', 'buses.#.inserts': 'Mix > Bus > Effect', 'buses.#.eq': 'Mix > Bus > Tone', console: 'Mix > Console',
   progs: 'Chords', scenes: 'Arrange > Scene', sections: 'Arrange > Section', automation: 'Arrange > Automation', perform: 'Song > Ramps and stutter', remix: 'Arrange > Remix', prog: 'Chords > Old chords',
   loops: 'Loop', loss: 'Loss', 'loss.#.inserts': 'Loss > Effect', tapeTable: 'Room > Tape', zones: 'Keyboards > Zone', tempo: 'Song > Tempo change',
   tables: 'Library > Wave cubes', cubes: 'Library > Wave cubes', paths: 'Library > Path', micro: 'Library > Microcode', transforms: 'Library > Transforms', video: 'Picture', labs: 'Labs',
@@ -81,6 +81,10 @@ const FIRST = {
   'Track > Sound > Layer': 'patch.ops.#.level patch.ops.#.type patch.ops.#.wave patch.ops.#.ratio patch.ops.#.fine patch.ops.#.pan patch.ops.#.pos patch.ops.#.posY',
   'Track > Sound > LFO': 'patch.lfo.#.rate patch.lfo.#.depth patch.lfo.#.shape patch.lfo.#.div', 'Track > Sound > Route': 'patch.mod.#.amt patch.mod.#.src patch.mod.#.dst patch.mod.#.via',
   'Track > Effect': 'tracks.#.inserts.#.type tracks.#.inserts.#.on tracks.#.inserts.#.mix tracks.#.inserts.#.p.0 tracks.#.inserts.#.p.1 tracks.#.inserts.#.p.2 tracks.#.inserts.#.p.3',
+  'Track > Sound > Pad strip > Effect': 'tracks.#.patch.strip.inserts.#.type tracks.#.patch.strip.inserts.#.on tracks.#.patch.strip.inserts.#.mix tracks.#.patch.strip.inserts.#.p.0 tracks.#.patch.strip.inserts.#.p.1 tracks.#.patch.strip.inserts.#.p.2 tracks.#.patch.strip.inserts.#.p.3',
+  'Mix > Effect': 'mix.inserts.#.type mix.inserts.#.on mix.inserts.#.mix mix.inserts.#.p.0 mix.inserts.#.p.1 mix.inserts.#.p.2 mix.inserts.#.p.3',
+  'Mix > Bus > Effect': 'buses.#.inserts.#.type buses.#.inserts.#.on buses.#.inserts.#.mix buses.#.inserts.#.p.0 buses.#.inserts.#.p.1 buses.#.inserts.#.p.2 buses.#.inserts.#.p.3',
+  'Loss > Effect': 'loss.#.inserts.#.type loss.#.inserts.#.on loss.#.inserts.#.mix loss.#.inserts.#.p.0 loss.#.inserts.#.p.1 loss.#.inserts.#.p.2 loss.#.inserts.#.p.3',
   'Track > Pattern': 'drum.hit tracks.#.patterns.#.len',
   Mix: 'master mix.gain mix.glue mix.width mix.tape mix.ceiling mix.limiter',
   'Mix > Bus': 'buses.#.level buses.#.pan buses.#.out buses.#.mute buses.#.solo',
@@ -108,7 +112,7 @@ const SHORT = {
 /** whole plain phrases for actions whose short button label or command id would be bare on a pad @type {Record<string, string>} */
 const PHRASE = {
   'track.add': 'Add track', 'track.addFree': 'Add free track', 'pattern.double': 'Double pattern',
-  'insert.wander': 'Wander effect', 'mix.smart': 'Smart mix', 'prog.wander': 'Wander chords',
+  'insert.wander': 'Wander effect', 'insert.reset': 'Reset effect', 'mix.smart': 'Smart mix', 'prog.wander': 'Wander chords',
   'prog.reverse': 'Reverse chords', 'form.wander': 'Wander arrangement', 'loop.half': 'Halve loop', 'loop.double': 'Double loop',
   'sample.resample': 'Resample sound', 'sample.chop': 'Chop sample', 'sample.use': 'Use sample', 'weather.use': 'Use weather',
   'copier.use': 'Use copier settings', 'notice.use': 'Use shadow settings',

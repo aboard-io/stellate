@@ -159,7 +159,7 @@ function centre(p, s) {
       ['Bass','Match','Limit','Dither','Sum','Comp'][j],'mix.'+key,{},q[field] ?? rest[field]);
   });
   p.fader(0, 24, red, 'song.master', {}, s.master, 85);
-  p.word('MASTER', 0, 33, .7, 4);
+  p.word('MAIN', 0, 33, .7, 4);
   for (const v of [0,1]) {
     const read = () => (W.S88App?.U.mix.ab?.cur ?? 1) === v;
     p.button(7.45,v ? 4.6 : 1.2,.82,gold,'AB'[v],'mix.ab',{ v },read(),{ action:true,read });

@@ -163,18 +163,13 @@ const phone = {
 };
 /** what has a screen to itself on the map, without the places beside it as tabs: there are hundreds of racks beside a rack */
 const ALONE = ['room', 'studio', 'chapter', 'shelf', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
-// A local edit leaves the rest of the arrangement in view.
-const PANELS = { trans: [920, 232], tempo: [920, 232], feel: [920, 232],
-  strip: [560, 404], bus: [760, 436], master: [640, 404], mix: [900, 500],
-  lines: [940, 408], chords: [900, 460], effects: [950, 446], sound: [960, 488] };
 const map = {
   name: 'map',
   about: msg('surface-shell-map'),
   area: ['bar', 'main'], columns: ['*'], rows: [HIGH, '*'],
   regions: { bar: BAR, main: { shows: 'all', view: 'map' } },
-  layers: { panel: { over: 'main', size: 'body', from: 'place', shade: true, outside: 'close', tabs: 'siblings' },
-    lock: { over: 'main', size: 'all', from: 'place', tabs: 'siblings' }, room: { over: 'main', size: 'all', from: 'place' } },
-  routes: [...ALONE, ...Object.keys(PANELS).map(kind => ({ kind, to: 'panel' })), { to: 'lock' }],
+  layers: { lock: { over: 'main', size: 'all', from: 'place', tabs: 'siblings' }, room: { over: 'main', size: 'all', from: 'place' } },
+  routes: [...ALONE, { to: 'lock' }],
   narrow: [],
 };
 
@@ -187,5 +182,5 @@ function shells({ turned = false, type = 1, grown = 1 } = {}) {
     rows: s.rows.map(q => q === '*' ? q : Math.round(q * grown / type)) }]));
 }
 
-root.S88SurfacePlaces = { PANELS, FIRST, OF_TRACK, OF_SONG, ROWS, OF_MIX, mixPart, editor, meaning, tree, address, shells };
+root.S88SurfacePlaces = { FIRST, OF_TRACK, OF_SONG, ROWS, OF_MIX, mixPart, editor, meaning, tree, address, shells };
 })(window);

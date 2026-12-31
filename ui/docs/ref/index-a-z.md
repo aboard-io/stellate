@@ -502,6 +502,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Give the tutorial its steps](../spl-errors.md#give-the-tutorial-its-steps), Error messages
 - [Give the tutorial its X](../spl-errors.md#give-the-tutorial-its-x), Error messages
 - [Giving a part of a rack its own bus](../mixing.md#giving-a-part-of-a-rack-its-own-bus), Mixing
+- [Giving a tap its own sound](../delaylab.md#giving-a-tap-its-own-sound), Delaylab
 - [Giving an effect a picture](../pictures.md#giving-an-effect-a-picture), Pictures
 - [Giving the parts to other instruments](../scores.md#giving-the-parts-to-other-instruments), Taking scores apart
 - [Glossary](../glossary.md)

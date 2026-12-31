@@ -72,3 +72,12 @@
   .pl .w-cell { height: 30px }
   .pl .w-list .pl-b { min-height: var(--tap) }
 }
+
+.w-world { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 375px), 1fr)); gap: 12px }
+.w-world .rcard { display: flex; flex-direction: column; align-items: start; min-width: 0 }
+.w-world h4 { margin: 0 0 6px; color: var(--wc) }
+.w-world p { flex: 1; margin: 8px 0 16px; line-height: 1.4 }
+.w-world-actions, .w-from > .pl-seg { display: flex; gap: 4px; flex-wrap: wrap }
+@media (max-width: 540px) {
+  .w-from > .pl-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}

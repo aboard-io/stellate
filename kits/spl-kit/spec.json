@@ -3398,6 +3398,7 @@
       "alone",
       "section",
       "length",
+      "notes",
       "open",
       "track"
     ],
@@ -5969,6 +5970,13 @@
       "slot",
       "track",
       "keep",
+      "pad",
+      "bus",
+      "loss"
+    ],
+    "insert.reset": [
+      "slot",
+      "track",
       "pad",
       "bus",
       "loss"
@@ -9863,25 +9871,50 @@
       "voice",
       "settings"
     ],
+    "stage.aspect": [
+      "value"
+    ],
     "stage.bus": [
       "value"
     ],
+    "stage.canon": [],
     "stage.depth": [
       "track",
       "pad",
       "g",
+      "velocity",
       "value"
     ],
     "stage.ear": [
       "value"
     ],
+    "stage.height": [
+      "track",
+      "pad",
+      "g",
+      "velocity",
+      "value"
+    ],
     "stage.leave": [
       "track",
       "pad",
-      "g"
+      "g",
+      "velocity"
     ],
     "stage.level": [
       "value"
+    ],
+    "stage.lfo": [
+      "track",
+      "pad",
+      "g",
+      "velocity",
+      "shape",
+      "rate",
+      "sync",
+      "size",
+      "tilt",
+      "phase"
     ],
     "stage.mix": [
       "value"
@@ -9891,14 +9924,20 @@
       "track",
       "pad",
       "g",
+      "velocity",
       "x",
-      "depth"
+      "depth",
+      "height"
     ],
     "stage.preset": [
       "id"
     ],
     "stage.size": [
       "value"
+    ],
+    "stage.split": [
+      "track",
+      "count"
     ],
     "stage.walls": [
       "value"

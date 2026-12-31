@@ -68,8 +68,18 @@ void make(Voicing& v, int model, double sr) {
         const float x = m.hz / knee[model];
         const float low = 1 / (1 + x * x);
         const float sustain = 1 + .42f * low;
-        const float level = (.77f + (chest[model] - .77f) * low) / sustain;
-        const float r = float(s88m::exp(PI * m.hz / (m.q * sr) * (1 - 1 / sustain)));
+        float level = (.77f + (chest[model] - .77f) * low) / sustain;
+        double rate = PI * m.hz / (m.q * sr) * (1 - 1 / sustain);
+        if (model == 2) {
+            // Cello: the low plate modes outlast a change of bow by
+            // several notes. Load them more heavily below the bridge
+            // band. Preserve integrated modal energy as the peaks widen.
+            const double ratio = m.hz / 360.;
+            const double extra = 42. / (1. + ratio * ratio * ratio * ratio);
+            rate -= extra / sr;
+            level *= float(std::sqrt(1. + extra * sustain * m.q / (PI * m.hz)));
+        }
+        const float r = float(s88m::exp(rate));
         v.cr[i] *= r;
         v.ci[i] *= r;
         v.gl[i] *= level;

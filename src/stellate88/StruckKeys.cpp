@@ -37,6 +37,7 @@ struct Voice {
     float cr[MAXM], ci[MAXM]; // its turn and fall in a sample
     float hr[MAXM], hi[MAXM]; // in a step of the blow
     float phi[MAXM];          // how far the bar yields at the place struck, for its displacement
+    float membrane, buzz, buzzRate;
     float push[MAXM];         // what a newton second there gives it
     float swing[MAXM];        // its displacement at the pickup
     float out[MAXM];          // its share of the sound
@@ -339,6 +340,10 @@ void start(Mem m, const Ctl& c, int model) {
         if (more != 0) v.sharp = float(s88m::pow(2., 9 * (touch * touch - clav::USUAL * clav::USUAL) / 1200)); // (cents: pressed onto the anvil, it is stretched)
         if (touch < clav::GHOST) for (int i = 0; i < v.n; ++i) v.loss[i] += (clav::GHOST - touch) / clav::GHOST * (12 + 0.003f * v.w[i]);
     }
+    if (o.construction == Op::Construction::Gyil) {
+        // Extra energy leaves the suspended bar through the tied supports.
+        for (int i = 0; i < v.n; ++i) v.loss[i] += 2.4f;
+    }
     v.count = (v.n + LANES - 1) / LANES * LANES;
     const double h = v.dt;
     for (int i = 0; i < v.n; ++i) {
@@ -347,10 +352,25 @@ void start(Mem m, const Ctl& c, int model) {
         v.hi[i] = float(r * s88m::sin(v.w[i] * h));
     }
     // the tube under the lowest mode
-    v.tOut = v.shape == BAR ? L(TUBEG) * (zed > 0 ? 1 + 1.2f * zed : 1 + zed) / float(alone) : 0;
+    const float opening = zed > 0 ? 1 + 1.2f * zed : 1 + zed;
+    v.tOut = v.shape == BAR ? L(TUBEG) * opening / float(alone) : 0;
+    float radiation = 1;
     v.tIn = float(2 * PI * f0 * L(TUBER));
     if (c.deeds && c.deeds->shorter > 0) v.tIn *= float(1 / std::max(.08, 1 - double(c.deeds->shorter) * f0 / 8575)); // (water stands in it: a quarter of a wave, in cm, less so much)
     v.dry = 6.9078f / std::max(0.02f, L(TUBET));
+    v.membrane = v.buzz = 0;
+    if (o.construction == Op::Construction::Gyil) {
+        // Each gourd is matched by ear. The bar keeps the requested pitch.
+        v.tIn = float(2 * PI * f0 * (1 + .022 * scatter(model, nk, 810)));
+        v.dry = v.tIn / 14;
+        // The fitted marimba loses its tubes in the treble. Every gyil
+        // bar has a gourd, so keep coupling and rebalance radiation below.
+        const float fitted = .44f * L(TUBEG), gourd = std::max(.85f, fitted);
+        v.tOut = gourd * opening / float(alone);
+        radiation = (1 + fitted) / (1 + gourd);
+        v.membrane = .38f * noise;
+        v.buzzRate = float(1 - s88m::exp(-2 * PI * 3800 / c.sr));
+    }
     v.fanDepth = std::clamp(float(o.cons) / 100, 0.f, 1.f);
     v.fan = 0.25f;
     if (model == VIBRAPHONE && v.fanDepth > 0) {
@@ -392,7 +412,7 @@ void start(Mem m, const Ctl& c, int model) {
         const double w = s88m::exp(-2 * PI * 28 / c.sr);
         v.hA1 = float(w);
     }
-    v.level = float(db(L(LOUD)));
+    v.level = float(db(L(LOUD))) * radiation;
     if (leant > 0) v.level *= float(s88m::pow(straight / leant, more > 0 ? 0.35 : 0.5)); // (a hard one keeps some of what it gained)
     if (v.shape == REED && key > s.hi) v.level *= float(db(1.4 * (key - s.hi))); // (past the last reed the plate is set closer, so the top still speaks)
     if (hard != 0) { // (a harder mallet is brighter, and not so much louder: what it adds up the spectrum is mostly taken back)
@@ -568,6 +588,15 @@ float tick(Mem m, float pm) {
         if (v.mouthFor > 0) { --v.mouthFor; v.mouth += v.mouthBy; }
         if (v.mouth != 1) g *= v.mouth;
         y += g * v.tr;
+        if (v.membrane > 0) {
+            // Both cavity pressure and the nearby bar move the membrane.
+            // Unequal travel on the two sides adds even partials on impact.
+            const float x = g * v.tr + .12f * std::min(1.f, g) * (y - g * v.tr);
+            const float u = 4 * x * v.level * float(v.tIn / v.sr);
+            const float excess = x * ((u * u + .32f * u) / (1 + u * u));
+            v.buzz += v.buzzRate * (excess - v.buzz);
+            y -= v.membrane * v.buzz;
+        }
     }
     if (v.shape == STRING) y += x;
     if (v.shape == BAR) { const float was = v.was; v.was = y; y -= was; } // (what a small thing throws into the air: nothing of the push itself, all of its edge)

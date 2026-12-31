@@ -26,6 +26,9 @@
 .ff-head.shuts { cursor: pointer }
 .ff-head { flex: none; display: flex; align-items: center; gap: 6px; padding: 12px 12px 6px 18px; min-height: 60px }
 .ff-head h2 { margin: 0 6px 0 3px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap }
+.ff-mix { flex: 0 1 196px; min-width: 148px }
+.ff-mix .ff-c { min-width: 0 }
+.ff-mix .rg { --c: var(--f) }
 .ff-icon { color: var(--f); --accent: var(--f); flex: none }
 .ff-gap { flex: 1 }
 /* the head of a menu about one effect */
@@ -126,6 +129,7 @@
   .ff:not(.inline, .inside), .ff[data-more]:not(.inline, .inside) { left: 0; bottom: 0; transform: none; width: 100vw; max-height: 100dvh; border-radius: 12px 12px 0 0 }
   .ff-head { flex-wrap: wrap; padding: 6px 6px 3px 18px; gap: 0 2px } .ff-gap { flex: 1 1 0 }
   .ff-head h2 { font-size: 18px }
+  .ff-mix { order: 6; flex: 1 1 100%; min-width: 0; padding: 3px 6px 3px 0 }
   .ff-preset { order: 8; flex: 0 1 auto; margin-inline-start: -12px; padding-inline-start: 12px !important } .ff-ab { order: 9 } .ff-listen { order: 10; margin-inline-start: auto } .ff-wider { order: 11 }
   .ff-head::after { content: ""; order: 7; flex: 0 0 100% }
   .ff-body { flex-direction: column }
@@ -171,15 +175,18 @@
 .ff-lab:not(.inside,.inline) { width:min(1188px,100vw) }
 .ff-lab .ff-head { min-height:42px; padding:6px 12px; gap:6px; flex-wrap:wrap }
 .ff-lab .ff-head::after { display:none }
+.ff-lab .ff-mix { flex:0 0 138px; min-width:124px; --ink:var(--f) }
+.ff-lab .ff-mix .rg { height:var(--line-h); min-height:var(--line-h) }
+.ff-lab .ff-mix .rg b { display:block; padding-inline:3px; font-weight:700 }
 .pl .ff-lab:not(.model-lab) .ff-head button:not(.mvchip) { min-width:var(--line-h); min-height:var(--line-h); padding:0 !important; display:grid; place-items:center }
 .ff-lab .ff-on[aria-pressed=true] { color:#147649; background:#dcf3e5 }
-.lab-waves { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; flex:0 1 430px; min-width:366px; margin-inline:6px }
+.lab-waves { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; flex:0 1 420px; min-width:294px; margin-inline:3px }
 .pl .lab-waves .mvchip { touch-action:none !important; padding:0 3px; gap:3px; height:var(--line-h); min-height:var(--line-h) }
 .pl .lab-waves .mvchip.chosen { background:#e3f1fa; box-shadow:inset 0 0 0 2px var(--move) }
 .lab-waves .mvchip.chosen svg { stroke:var(--move) }
 .pl .lab-waves .mvchip { overflow:clip }
 .lab-waves .mvchip small { top:0; inset-inline-end:0 }
-.lab-presets { --ink:var(--f); display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px; flex:1 1 234px; max-width:300px; min-width:168px }
+.lab-presets { --ink:var(--f); display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px; flex:1 1 190px; max-width:264px; min-width:142px }
 .lab-presets span { display:block; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .lab-presets .edited span::after { content:" •" }
 .ff-lab .ff-body { container:board / inline-size; display:block; flex:1 1 auto }
@@ -239,7 +246,7 @@
 @container column (width < 354px) {
   .lab-tabs:has(:nth-child(8)) { grid-template-columns:repeat(4,minmax(0,1fr)) }
 }
-.lab-divisions { --cell-w:49px }
+.lab-divisions { --cell-w:42px }
 .lab-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap) }
 .lab-pair > :only-child { grid-column:1/-1 }
 .pl .ff-lab .lab-btn { display:flex; gap:2px; align-items:center; justify-content:center; min-width:0; height:var(--button); padding:0 2px; border-radius:6px; color:#465157; background:white; box-shadow:inset 0 0 0 1px #cdd5d6; font-size:14px; font-weight:600 }
@@ -339,6 +346,7 @@
 .lab-disabled { position:relative; opacity:.78 }
 .lab-disabled::after { content:""; position:absolute; width:24px; height:2px; background:currentColor; top:8px; left:-2px; transform:rotate(-45deg); box-shadow:0 1px var(--ink) }
 @container board (min-width:960px) {
+  .lab-path-modulation .lab-input .lab-divisions { --box:24px; --gap:2px; --button:var(--compact,24px); grid-template-columns:repeat(3,minmax(0,1fr)) }
   .lab-reference .lab-keys { --button:var(--compact,24px) }
   .lab-path-beat .lab-cells { --box:24px }
   .lab-path-beat .lab-whole .lab-cells { grid-template-columns:repeat(8,minmax(0,1fr)) }
@@ -362,12 +370,13 @@
   .ff-lab .lab { --button:42px; --line-h:45px; --compact:36px; --gap:6px }
 }
 @container face (max-width:1020px) {
-  .lab-waves { margin:0; flex:1 1 366px; min-width:318px; gap:3px }
-  .lab-waves .mvchip svg:not(.mvdot) { width:30px }
+  .lab-waves { margin:0; flex:1 1 300px; min-width:264px; gap:3px }
+  .lab-waves .mvchip svg:not(.mvdot) { width:26px }
 }
 @container face (max-width:800px) {
   .ff-lab .ff-head { --line-h:45px; --button:45px; gap:3px; padding:3px 6px }
   .ff-lab .ff-head h2 { font-size:18px }
+  .ff-lab .ff-mix { order:11; flex:1 1 100%; min-width:0; padding:0 }
   .lab-waves,.lab-presets { order:12; flex:1 1 100%; max-width:none; min-width:0 }
   .lab-presets { order:13 }
   .pl .ff-head .lab-waves .mvchip { padding:0; gap:2px; font-size:14px }
@@ -442,12 +451,12 @@
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-live { stroke:var(--move); stroke-width:1.35 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs-small .fs-out { stroke-width:1.8 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs-small .fs-out.thin { stroke-width:1.1 }
-.ff-lab .ff-pic .fs text { font:500 10px ui-monospace,"SF Mono",Menlo,Consolas,monospace; fill:#55646f; letter-spacing:.01em; paint-order:stroke; stroke:#f7f9fa; stroke-width:2.5px; stroke-linejoin:round }
-.ff-lab .ff-pic .fs text.lab-hdr { font-size:9.5px; font-weight:700; letter-spacing:.08em; fill:#374650 }
-.ff-lab .ff-pic .fs text.lab-read { font-size:9.5px; font-weight:600; fill:var(--f) }
-.ff-lab .ff-pic .fs text.lab-tag { font-size:8.5px; font-weight:600; letter-spacing:.05em; fill:#697883 }
-.ff-lab .ff-pic .fs text.lab-tag-hot { font-size:8.5px; font-weight:700; letter-spacing:.05em; fill:#b84218 }
-.ff-lab .ff-pic .fs text.lab-micro { font-size:8px; font-weight:600; letter-spacing:.04em; fill:#75848f }
+.ff-lab .ff-pic .fs text { font:500 .715em ui-monospace,"SF Mono",Menlo,Consolas,monospace; fill:#55646f; letter-spacing:.01em; paint-order:stroke; stroke:#f7f9fa; stroke-width:2.5px; stroke-linejoin:round }
+.ff-lab .ff-pic .fs text.lab-hdr { font-size:.68em; font-weight:700; letter-spacing:.08em; fill:#374650 }
+.ff-lab .ff-pic .fs text.lab-read { font-size:.68em; font-weight:600; fill:var(--f) }
+.ff-lab .ff-pic .fs text.lab-tag { font-size:.61em; font-weight:600; letter-spacing:.05em; fill:#697883 }
+.ff-lab .ff-pic .fs text.lab-tag-hot { font-size:.61em; font-weight:700; letter-spacing:.05em; fill:#b84218 }
+.ff-lab .ff-pic .fs text.lab-micro { font-size:.57em; font-weight:600; letter-spacing:.04em; fill:#75848f }
 .fs .lab-grip { fill:#ffffff; stroke:var(--f); stroke-width:1.6; stroke-linejoin:round; filter:drop-shadow(0 1px 1px rgba(20,32,40,.18)) }
 .fs .lab-live { stroke:var(--move); stroke-width:1.35 }
 .fs .lab-wall { stroke:#b56c08; stroke-width:1.8 }
@@ -473,7 +482,7 @@
 .loop-length { display:grid; gap:var(--gap); min-width:0 }
 .loop-steps { grid-template-columns:repeat(16,minmax(0,1fr)); gap:2px; touch-action:none; user-select:none; -webkit-user-select:none }
 .pl .ff-lab .loop-steps button { padding:0; font-size:12px; font-variant-numeric:tabular-nums }
-.pl .ff-lab .loop-steps button:nth-child(4n) { font-weight:700; box-shadow:inset -2px 0 var(--ink) }
+.pl .ff-lab .loop-steps button:nth-child(4n) { font-weight:700; box-shadow:inset 0 0 0 1px #b6c2c9 }
 .pl .ff-lab .loop-steps button.filled:not([aria-pressed=true]) { background:color-mix(in srgb,var(--ink) 17%,white); color:var(--ink) }
 .pl .lab-path-loop .lab-btn[aria-disabled=true] { opacity:.5; cursor:default }
 .loop-deck { position:absolute; left:6px; top:6px; display:grid; gap:3px }
@@ -498,23 +507,24 @@
   .loop-steps { grid-template-columns:repeat(6,minmax(0,1fr)) }
 }
 
-.lg-send { background:white; border-radius:9px; padding:6px; font-size:12px }
-.lg-send > div:not(.rg,.lab-keys) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; margin-top:4px }
+.lg-send { background:white; border-radius:6px; padding:6px; font-size:12px }
+.lg-send > div:not(.rg,.lab-keys) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; margin-top:3px }
 .lg-send > div.lg-source:not(.rg) { grid-template-columns:repeat(2,1fr) }
-.lg-send > div:not(.lab-keys) > button { font:17px system-ui; min-height:32px; background:#edf1f4; border:0; border-radius:6px }
+.lg-send > div:not(.lab-keys) > button { font:18px system-ui; min-height:30px; background:#edf1f4; border:0; border-radius:6px }
 .lg-send > div:not(.lab-keys) > button[aria-pressed=true] { background:#254f62; color:white }
 .lg-send button[data-send],.lg-send .lg-source button { display:flex; align-items:center; justify-content:center; gap:4px }
 .lg-send .rg { height:36px }
-.lg-send .lg-steps { touch-action:none }
-@media(max-width:820px) { .lg-send > div:not(.lab-keys) > button { min-height:44px } }
+@media(max-width:820px) { .lg-send > div:not(.lab-keys) > button { min-height:var(--tap,45px) } }
 .ff-lab .lg-send .rg b,.ff-lab .lg-send .rg output { display:block; color:#15374a }
 .lg-send > div:not(.lab-keys) > button { box-shadow:inset 0 0 0 1px #607381; color:#15374a }
-.lg-send .lg-steps button:disabled { opacity:1; background:#d8dfe4; color:#364752; border:1px dashed #364752 }
-.lg-send .lg-steps button:nth-child(4n+1) { border-left:3px solid #315970 }
+.lg-send .lg-steps button { font:600 12px var(--sans,system-ui); font-variant-numeric:tabular-nums }
+.lg-send .lg-steps button:nth-child(4n+1) { font-weight:800; background:#e1e8ee }
+.lg-send .lg-steps button[aria-pressed=true] { background:#254f62; color:white; box-shadow:inset 0 0 0 1px #1d3f4f }
+.lg-send .lg-steps button:disabled { opacity:.55; background:#d8dfe4; color:#364752; box-shadow:inset 0 0 0 1px #8c9ca6 }
 @container board (min-width:960px) {
   .ff-lab .lab:has(> .lg-send) { grid-template-rows:minmax(0,1fr) auto }
   .lab:has(> .lg-send) .lab-flow { grid-row:1/3; grid-column:2 }
-  .lab > .lg-send { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:5px }
+  .lab > .lg-send { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:6px }
   .lab > .lg-send:has(.lg-source) { grid-template-columns:auto 1fr 26% }
   .lg-send > div:not(.rg,.lab-keys) { margin:0 }
   .lg-send > :is(.rg,.lab-keys,.lg-steps) { grid-column:1/-1 }

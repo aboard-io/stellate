@@ -263,6 +263,7 @@ void Engine::freshTake() {
     cardOrigin = sampleClock;
     for (int g = 0; g < cur->song.nBuses; ++g) for (const InsertSlot& s : cur->song.buses[size_t(g)].inserts) if (!isLab(s.type)) if (InsertProc* p = procOf(s)) p->restart(); // (the buses' effects' oscillators too)
     if (stageRoom) stageRoom->restart(); // (and the stage's room)
+    stageSec = 0.0;
     for (bool& h : insHush) h = false; // (the designs heard again)
     busHush = false;
     for (auto& v : voices) if (!v.on) v.age = 0; // (and its notes find the voices in the same order as the first time)

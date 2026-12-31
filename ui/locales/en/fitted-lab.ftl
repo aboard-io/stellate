@@ -778,3 +778,21 @@ fitted-lab-pair-panel-tuba = Bell
 fitted-lab-pair-panel-tuba-about = Press a valve partway to narrow the sound. Compare the open bell with a muted bell.
 fitted-lab-panel-muted-end = Muted
 fitted-lab-pair-panel-harmonics-about = Raise the body resonance under the harmonics. Add player variation to repeated plucks.
+
+fitted-lab-name-santur = Santur
+
+fitted-lab-name-gayageum = Gayageum
+
+fitted-lab-name-haegeum = Haegeum
+
+fitted-lab-name-gyil = Gyil
+fitted-lab-gourd = Gourd resonance
+fitted-lab-gourd-low = Closed
+fitted-lab-gourd-high = Open
+fitted-lab-buzz-gyil = Strike and buzz
+fitted-lab-buzz-gyil-low = Clean
+fitted-lab-buzz-gyil-high = Raspy
+fitted-lab-pair-gyil = Membrane and level
+fitted-lab-pair-gyil-about = Raise the buzz and alternate soft and loud strokes. The gourd rattles most at the start of a strong note.
+fitted-lab-finger-pluck = Finger contact
+fitted-lab-finger-pluck-about = Try a soft fingertip near the middle of the string. Move toward the bridge for a brighter attack.

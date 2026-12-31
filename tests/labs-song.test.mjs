@@ -115,15 +115,17 @@ const drag={
   /** @param {{ open?: unknown; drag?: unknown }} el @param {unknown} n @param {unknown} open @param {unknown} local */
   grab(el,n,open,local){void n;el.open=open;el.drag=local;}
 };
+/** @type {{move:(e:object)=>void,end:()=>void}|null} the drag that S88Hold follows */
+let stroke=null;
 Object.assign(global,{
   ResizeObserver:class { observe(){} },
-  document:doc,
+  Node,document:doc,
   S88Hold:{rests(){},over(){}},
   S88Frames:{alone:(/** @type {unknown} */ e)=>e,pen:()=>()=>{}},
   S88ModLive:{each(){}},
   S88Surface:{page:{g:{movers:{drag},color:(/** @type {number} */ i)=>['#333','#b70','#079'][i]}}},
 });
-for(const f of ['music-labels','kit/plain','kit/drum-icons','kit/synth-icons','kit/lfo-shape','mod-bar']) require('../ui/'+f+'.js');
+for(const f of ['music-labels','kit/plain','kit/widgets','kit/drum-icons','kit/synth-icons','kit/lfo-shape','mod-bar']) require('../ui/'+f+'.js');
 for (const file of ['fx-shapes','fx-labs','fx-face']) require('../ui/kit/'+file+'.js');
 require('../ui/mod-table.js');
 const {S88:M,S88Doc:D,S88C:C,S88Labs:B,S88FxFace:defs} = window;
@@ -233,12 +235,12 @@ for (const type of Object.keys(M.LABS)) {
     assert.equal(steps.children.length,16);
     const [,first,last]=steps.children;
     first.closest=()=>first;
-    first.setPointerCapture=()=>{};
     last.closest=()=>last;
     document.elementFromPoint=()=>last;
+    window.S88Hold.start=(/** @type {unknown} */ _e,/** @type {typeof stroke} */ hold)=>{stroke=hold;};
     steps.onpointerdown({target:first});
-    first.onpointermove({clientX:120,clientY:32});
-    first.onlostpointercapture();
+    stroke?.move({clientX:120,clientY:32});
+    stroke?.end();
     delete document.elementFromPoint;
     assert.equal(get().pattern,4369|6);
     D.undo();

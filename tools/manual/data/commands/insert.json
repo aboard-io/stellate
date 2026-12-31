@@ -435,6 +435,14 @@
     "sendSteps": "Up to 16 Send choices, one per sixteenth note."
    },
    "example": "grid.put track=2 cell=0 type=\"DELAYLAB\"\ninsert.send track=2 slot=0 send=2 pattern=17 length=8"
+  },
+  "insert.reset": {
+   "about": "Restores the effect’s starting settings. It keeps its place, routing and bypass state.",
+   "example": "insert.add track=2 type=\"DELAYLAB\"\ninsert.mix track=2 slot=0 value=45\ninsert.reset track=2 slot=0",
+   "see": [
+    "insert.mix",
+    "insert.bypass"
+   ]
   }
  }
 }

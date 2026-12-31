@@ -1360,7 +1360,7 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | `length` | whole number, 1 to 16 | 16 | How many steps of the pattern repeat |
 | `sendSteps` | list, 0 to 16 of 0 to 3 | empty | Send choices that repeat, one per sixteenth note |
 | `type` | a name: see [Inserts](ref/ref-inserts.md) | `OFF` | Which effect it is |
-| `p` | list, 0 to 224 of 0 to 100 | empty | The controls of the effect, in order |
+| `p` | list, 0 to 229 of 0 to 100 | empty | The controls of the effect, in order |
 | `mix` | number, 0 to 100 | 100 | How much of the effect you hear, in percent |
 | `mode` | whole number, 0 to 39 | 0 | The mode of the effect |
 | `on` | 0 or 1 | 1 | Runs the effect |

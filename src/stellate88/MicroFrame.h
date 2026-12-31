@@ -94,7 +94,8 @@ public:
     // one sample of each channel in, one out (the wet alone)
     void tick(const double* x, double* y);
     // the decay trim: a gain for each partition by its start (in samples), 1 for none; cheap, so each block may set it
-    void setDecay(double perSample); // gain e^(-perSample x t), computed as a power of 2 a partition
+    void setDecay(double perSample, double end = 0); // gain e^(-perSample x t), computed as a power of 2 a partition
+    // (an impulse that runs backwards is loudest at its end: given that, in samples, it fades with the distance to it)
     int length() const { return len; }
     double macsPerSample() const;     // its work, for its price
 private:

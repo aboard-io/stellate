@@ -87,10 +87,10 @@ Use `ui/surface-plan.js` as the single source of Map positions.
   an effect, the master's fader. One finger on a control is the control's; with a second one it is a pinch.
 - The four parts of a track are tabs beside each other when one is open. A studio, a rack or a chapter has the window to itself, with
   its name and its cross: what is beside it is on the map (`ALONE` in `ui/surface-places.js`).
-- Add track, Mix and Add bus sit above the signal chain. The mixer and individual channels, buses, master, sound, effects,
-  automation and chords open over the arrangement. Transitions, Feel and Tempo share a panel with the Song controls and a bar ruler.
-- The panel grows from its place without moving the camera. Press outside it, use the close button or press Escape to return.
-  Pinching out of an editor gradually reveals the Map. A short pull springs back. Reduced motion skips the animation.
+- Add track, Mix and Add bus sit above the signal chain. Notes, automation, sound, the effects grid and the mixer
+  open in the same full-window editor layer. Opening a channel selects it in the mixer.
+- Pinching or scrolling to zoom out reveals the Map at its previous position. A short pull springs back.
+  Escape and the close button also return. Reduced motion skips the animation.
 - On a phone the order is the same, across and down. The columns are narrower, and Studios, Library and Manual wrap.
 - While the song plays the map draws the line of time, the clips that sound and the levels, and makes nothing again. A map that is
   not seen draws nothing.

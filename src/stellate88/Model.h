@@ -117,11 +117,25 @@ enum ParaTrig { PT_ANY, PT_FIRST };
 // degrees (-180..180, 0 ahead, 90 right), el degrees (-90..90), dist metres (0.5..50); doppler: distance delays it, so a
 // moving source bends its pitch; air: the highs fall away with distance
 enum PlaceRender { PLACE_OFF, PLACE_PHONES, PLACE_SPEAKERS, PLACE_COUNT };
-struct StageSettings { // THE STAGE (Stage.h): the song's, 0..100 each
+struct SpaceLfo { // Per-voice 3D Spatial LFO for the Space Cube (Stage.h)
+    int shape = 0;   // 0=OFF, 1=ORBIT, 2=FIG8, 3=HELIX, 4=PENDULUM, 5=BOUNCE, 6=DRIFT
+    float rate = 32; // 0..100 (tempo-synced musical cycle or free 0.03..4 Hz)
+    int sync = 1;    // 1=tempo synced, 0=free Hz
+    float size = 40; // 0..100 (3D excursion radius)
+    float tilt = 20; // -90..90 degrees (orbital plane tilt)
+    float phase = 0; // 0..360 degrees (starting phase)
+    bool on() const { return shape > 0 && size > 0.f; }
+};
+static constexpr int maxVoicePlaces = 8;
+struct VoicePlace { // Individual voice 3D placement inside the Space Cube (choir singer or poly synth voice)
+    float x = 0, height = 0, depth = 25;
+    SpaceLfo lfo;
+};
+struct StageSettings { // THE STAGE / SPACE CUBE (Stage.h): the song's, 0..100 each
     bool here = false, on = false;
     int bus = 0;       // where it stands: 0 the whole song, 1.. a bus. Whoever plays straight into it can stand there
-    float size = 40, walls = 40, ear = 30, mix = 100, level = 50; // (level: 50 as it comes, 12 dB each way)
-    float value(int k) const { return k == 0 ? size : k == 1 ? walls : k == 2 ? ear : k == 3 ? mix : level; }
+    float size = 40, walls = 40, ear = 30, mix = 100, level = 50, aspect = 50; // (level: 50 = 0 dB; aspect: 50 = 1x width, 0..100 = 0.5x..2x)
+    float value(int k) const { return k == 0 ? size : k == 1 ? walls : k == 2 ? ear : k == 3 ? mix : k == 4 ? level : aspect; }
 };
 struct PlaceSettings { int render = PLACE_OFF; float az = 0, el = 0, dist = 2; int doppler = 0, air = 1; };
 // Internal algorithms shared with the stage, Verblab and Beatlab.
@@ -284,6 +298,9 @@ struct Name {
 };
 struct Op {
     int type = OP_OFF, wave = 0;
+    // Derived from the instrument ID. Existing oscillator numbers stay stable.
+    enum class Construction : uint8_t { Standard, Gayageum, Santur, Haegeum, Gyil };
+    Construction construction = Construction::Standard;
     bool tinkleBell = false; // GM 112 uses a different crotales mallet
     float pos = 0;
     int ratio = 3;
@@ -636,6 +653,8 @@ inline int insertKnobs(int type) { switch(type) {
 struct PadStrip {
     float level = 100, pan = 0;
     float depth = -1; // how far back it stands on the stage, 0..100 (Stage.h); -1: with its kit
+    float height = 0; // elevation in the 3D Space Cube, -100..100 (0 = ear level)
+    SpaceLfo spaceLfo;
     float sends[numBuses] = {};
     int sendPre = 0;
     InsertRow inserts;
@@ -644,7 +663,7 @@ struct PadStrip {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: knob values as stored, against their resting values
 #endif
-    bool pass() const { return level == 100 && pan == 0 && depth < 0 && std::all_of(std::begin(sends), std::end(sends), [](float v) { return v == 0; }) && !inserts.working() && eq.flat(); }
+    bool pass() const { return level == 100 && pan == 0 && depth < 0 && height == 0 && !spaceLfo.on() && std::all_of(std::begin(sends), std::end(sends), [](float v) { return v == 0; }) && !inserts.working() && eq.flat(); }
 #ifdef __clang__
 #pragma clang diagnostic pop
 #endif
@@ -968,6 +987,10 @@ struct Clip {
 };
 
 constexpr int auxOuts = 4; // a rack's AUX OUTs, each a stereo pair (RackOuts.h)
+// A reference change (e.g. A432) shifts every key equally. Only intervals
+// off the semitone grid call for tighter vocal intonation.
+bool microtonalIntervals(const std::array<float, 128>& keys);
+
 struct Track {
     bool skipStem = false; // private offline copy, keep sequencing but omit DSP
     double printedFrom = 0, printedEnd = 0; // post-insert interval replaced by a bounce
@@ -1048,11 +1071,15 @@ struct Track {
     int dac = -1; // the track's own converter (DAC_*), or -1: the song's (machine.dac)
     int para = PARA_OFF, paraTrig = PT_ANY; // PARAPHONIC (section 65): a POLY track's voicing, its trigger
     float depth = -1;                       // how far back it stands on the stage, 0..100 (Stage.h); -1: it is not on it
+    float height = 0;                       // elevation in the 3D Space Cube, -100..100 (0 = ear level)
+    SpaceLfo spaceLfo;
+    std::array<VoicePlace, maxVoicePlaces> voicePlaces {};
+    int nVoicePlaces = 0;                   // 0: whole track stands together; 2..8: individual voices placed in 3D Cube
     PlaceSettings place;                    // PLACE (section 67): where it sits around the listener
     // ---- alternate tunings (2b.4): each key's pitch as a fractional note (69.0 is A 440), from the track's own tuning
     // or the song's (song.tuning, track.tuning); equal temperament is n itself, and a DRUMS track is never retuned
     std::array<float, 128> tune {};
-    bool retuned = false;
+    bool retuned = false, microtonal = false;
     std::shared_ptr<const KeyOctave> oct; // its keys to the octave, where they are not twelve
     float tuned(double n) const { // (a key, or a fractional one between two: a glide's path)
         if (!retuned) return float(n);
@@ -1290,6 +1317,8 @@ struct RemixSettings { int mode = 0, length = 2, quant = 4, target = -1, slice =
 struct MixBus {
     std::string name;
     float depth = -1; // how far back it stands on the stage, 0..100 (Stage.h); -1: it is not on it
+    float height = 0; // elevation in the 3D Space Cube, -100..100 (0 = ear level)
+    SpaceLfo spaceLfo;
     float level = 100, pan = 0, vca = 100; // vca: 0..200% Track Stack / VCA gain
     int out = 0; // 0 the master, 1..numBuses another bus
     int fbLoop = 0; // 0..100: DC-blocked + tanh soft-limited feedback tap drive for cybernetic Neural9 loops

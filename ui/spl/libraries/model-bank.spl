@@ -234,5 +234,17 @@ def model_voice(id)
   if id == "gm-kit"
     return {"name":"GM drums, built","filter":1,"cut":110,"res":10,"drive":0,"grit":0,"keytrack":30,"fenv":0,"filter2":0,"cut2":127,"res2":0,"fenv2":0,"fshape2":64,"push":0,"menv":{"a":5,"d":300,"s":0,"r":300},"glide":0,"glideMode":0,"keep":0,"priority":0,"again":0,"voices":0,"accent":50,"panMode":0,"width":30,"bits":16,"rate":0,"law":0,"crush":0,"age":0,"level":90,"note":60,"choke":0,"slop":15,"player":0,"handling":50,"micPair":0,"micLX":27,"micLY":62,"micRX":73,"micRY":62,"micHeight":32,"micPattern":1,"fshape":64,"board":0,"sympathy":0,"hammerNoise":0,"speech":{"rate":100,"size":100,"vib":30,"glide":35},"lfo":[{"shape":0,"rate":50,"div":0,"delay":0,"retrig":1,"uni":0,"depth":100,"glide":0,"steps":[],"table":"LFO SHAPES","pos":0,"posY":0,"posZ":0},{"shape":7,"rate":30,"div":0,"delay":0,"retrig":1,"uni":0,"depth":100,"glide":0,"steps":[],"table":"LFO SHAPES","pos":0,"posY":0,"posZ":0},{"shape":0,"rate":50,"div":0,"delay":0,"retrig":1,"uni":0,"depth":100,"glide":0,"steps":[],"table":"LFO SHAPES","pos":0,"posY":0,"posZ":0},{"shape":0,"rate":50,"div":0,"delay":0,"retrig":1,"uni":0,"depth":100,"glide":0,"steps":[],"table":"LFO SHAPES","pos":0,"posY":0,"posZ":0}],"mod":[{"src":0,"dst":"OFF","amt":0,"via":0},{"src":0,"dst":"OFF","amt":0,"via":0},{"src":0,"dst":"OFF","amt":0,"via":0},{"src":0,"dst":"OFF","amt":0,"via":0},{"src":0,"dst":"OFF","amt":0,"via":0},{"src":0,"dst":"OFF","amt":0,"via":0}],"rack":[50,50,50,50,50,50,50,50],"instrument":{"family":"drums","id":"gm-kit","controls":{"skinslevel":50,"skinspitch":50,"metallevel":50,"metalpitch":50,"handslevel":50,"handspitch":50,"smalllevel":50,"smallpitch":50}}}
   end
+  if id == "santur"
+    return fill(base,{"name":"Santur, model","slop":0,"player":50,"handling":20,"instrument":{"family":"model","id":"santur","controls":{"mallet":64,"strike":64,"ring":50,"touch":50,"body":50,"strings":60,"level":90,"tune":0}}})
+  end
+  if id == "gayageum"
+    return fill(base,{"name":"Gayageum, model","slop":0,"player":50,"handling":20,"instrument":{"family":"model","id":"gayageum","controls":{"pick":64,"pluck":64,"ring":50,"strings":40,"body":50,"touch":50,"level":90,"tune":0}}})
+  end
+  if id == "haegeum"
+    return fill(base,{"name":"Haegeum, model","glide":22,"glideMode":1,"slop":0,"player":100,"handling":70,"instrument":{"family":"model","id":"haegeum","controls":{"pressure":40,"speed":94,"place":66,"damping":18,"body":62,"open":40,"expression":100,"handling":70}}})
+  end
+  if id == "gyil"
+    return fill(base,{"name":"Gyil, model","slop":0,"player":50,"handling":20,"instrument":{"family":"model","id":"gyil","controls":{"mallet":45,"strike":64,"tube":64,"decay":50,"noise":50,"level":90,"expression":50,"tuning":0}}})
+  end
   fail "Unknown model instrument"
 end

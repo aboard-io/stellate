@@ -556,6 +556,7 @@ interface SubWant { want: SubRect; r: SubRect | null }
 interface GhostState { key: string; notes: Note[] | null; pending: boolean }
 /** NOTES's parts the drawing reads (A.notesParts) */
 interface NotesParts {
+  writtenNote(n: Note): Note;
   BLACK: number[];
   audition(n: number, v?: number): void;
   rnd(r: () => number, n: number): number;
@@ -879,7 +880,9 @@ interface TransitionChoice {cmd:string;args:CommandArgs;label:string;icon:string
 /** a rhythm cube choice (os/app/notes.js A.rhythmItems): a caption, or a command */
 type RhythmItem = { head: string } | { label: string; hint: string; cmd: string; args: CommandArgs };
 /** (os/app/stage.js) who stands where on the stage of the mix: docs/BANDSTAND.md */
-interface StageStrip { t?: number; pad?: number; g?: number }
-interface StageSettings { on: number; bus: number; size: number; walls: number; ear: number; mix: number }
-interface S88AppApi { stage: { DEFAULTS: StageSettings; KEYS: string[]; PRESETS: Record<string, Partial<StageSettings>>; FRONT: number; of(s?: Song): StageSettings; on(s?: Song): boolean; at(a: StageStrip, s?: Song): { x: number; depth: number } | null;
+interface StageStrip { t?: number; pad?: number; g?: number; v?: number }
+interface SpaceLfo { shape: number; rate: number; sync: number; size: number; tilt: number; phase: number }
+interface VoicePlace { x: number; height: number; depth: number; lfo?: SpaceLfo }
+interface StageSettings { on: number; bus: number; size: number; walls: number; ear: number; mix: number; level?: number; aspect?: number }
+interface S88AppApi { stage: { DEFAULTS: StageSettings; KEYS: string[]; PRESETS: Record<string, Partial<StageSettings>>; FRONT: number; LFO_DEF: SpaceLfo; lfoOf(q?: unknown): SpaceLfo; of(s?: Song): StageSettings; on(s?: Song): boolean; at(a: StageStrip, s?: Song): { x: number; depth: number } | null; at3d(a: StageStrip, s?: Song): { x: number; depth: number; height: number; lfo: SpaceLfo } | null;
   stands(a: StageStrip, s?: Song): boolean; strips(s?: Song): StageStrip[]; drums(s: Song, t: number): StageStrip[]; standing(s?: Song): StageStrip[]; whyNot(s: Song, a: StageStrip): string; pathOf(a: StageStrip): (string | number)[]; nameOf(s: Song, a: StageStrip): string } }
