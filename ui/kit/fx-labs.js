@@ -392,6 +392,26 @@ const glyphs = {
   impulse:'M1 8h2l1-7 2 14 2-10 2 6 2-4 2 1h1',
   four:'M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM10 10h4v4h-4z',
   hollow:'M2 8a6 6 0 1 0 .1-1M6 8h5',
+  studio:'M2 4h12v9H2zM5 4v9m6-9v9',
+  'concert-hall':'M2 14V7a6 6 0 0 1 12 0v7M2 14h12M6 14v-3h4v3',
+  cathedral:'M8 1L4 7v7h8V7zM8 1v3m-2 10v-3a2 2 0 0 1 4 0v3',
+  club:'M2 12h12M4 12V7a4 4 0 0 1 8 0v5M8 3V1',
+  tile:'M2 2h12v12H2zM2 6h12M2 10h12M6 2v12M10 2v12',
+  garage:'M2 13V4h12v9M5 4v9m3-9v9m3-9v9',
+  stairwell:'M2 14h3v-3h3V8h3V5h3V2',
+  darkplate:'M3 2h10v12H3zM5 5h6M5 8h6M5 11h6',
+  tapechamber:'M2 4h12v8H2zM5.5 8a1.5 1.5 0 1 0 .01 0M10.5 8a1.5 1.5 0 1 0 .01 0',
+  cistern:'M3 4c0-1.5 10-1.5 10 0v8c0 1.5-10 1.5-10 0zM3 4c0 1.5 10 1.5 10 0',
+  subway:'M2 13V9a6 6 0 0 1 12 0v4M5 13v-3a3 3 0 0 1 6 0v3',
+  forest:'M5 13V9M5 3L2 9h6zM11 13V9M11 4l-3 5h6z',
+  silo:'M4 14V5a4 4 0 0 1 8 0v9M4 9h8M4 12h8',
+  atrium:'M2 14L8 2l6 12zM8 2v12M4.5 9h7',
+  canyon:'M2 3l4 10 2-3 2 3 4-10',
+  pianoharp:'M2 13V4l12 3v6zM5 5v8m3-7v7m3-6v6',
+  gong:'M4 12h8l-1.5-4a2.5 2.5 0 0 0-5 0zM8 4V2m-1 10a1 1 0 0 0 2 0',
+  revbloom:'M13 3L3 8l10 5zM13 13V3',
+  radio:'M2 5h12v9H2zM4 5l6-3M5 9.5a1.5 1.5 0 1 0 .01 0M10 8h2m-2 3h2',
+  glassharp:'M5 2h6l-1 6a2 2 0 0 1-4 0zM8 10v4m-3 0h6',
   sheet:'M2 4l12-2v10L2 14z',
   coil:'M2 10Q2 2 8 3t5 9Q6 16 6 8t5 1',
   small:'M4 4h8v8H4z',
@@ -544,7 +564,7 @@ const options = {
   'pitch-kind':'off tunevoice harmony shift formant string vocoder shufflevoice morph whisper',
   'beat-kind':'off slice now gate reverse grain pitch crush low level pan echo room',
   space:'room plate hall gated shimmer reverse spring shoebox hall16 tank impulse four',
-  ir:'hollow sheet coil small large sample',
+  ir:'hollow studio concert-hall cathedral club tile garage stairwell plate darkplate spring small large tapechamber cistern subway forest silo atrium canyon pianoharp gong revbloom radio glassharp sample',
   join:'series parallel split2 split3 split4', band:'bassband midband highband topband',
   plane:'stereo mid side',side:'stereo mid side left right',trigger:'local key',polarity:'normal inverted',
   style:'clean bucket', notes:'song chord chromatic choose', when:'twobars each last lane hand',
@@ -755,7 +775,7 @@ function parameter(ctx,q,id,pick,read,choose) {
     const list=key.endsWith('-kind')?groups(ctx.sheet.lab.kind,items).flatMap(([,group])=>group):items;
     const box=choices(q.label,list,key==='delay-kind'?()=>tapMode(read())*100/3:read,choose,id);
     if(key==='wait'||key==='lockstep') box.classList.add('lab-divisions');
-    if(key.endsWith('-kind')) box.classList.add('lab-models');
+    if(key.endsWith('-kind') || key==='ir') box.classList.add('lab-models');
     return box;
   }
   const {host,sheet}=ctx, k=q.k;
@@ -1639,7 +1659,7 @@ function board({ctx,sheet,control,shown,status}) {
         const out=[];
         if(model===10) {
           out.push(53);
-          if(pv(p,53)>=90 && !host.rack) {
+          if(Math.round(pv(p,53)*25/100)===25 && !host.rack) {
             out.push(recording.nav);
             controls.push(recording);
           }
@@ -2719,10 +2739,15 @@ function shape(face) {
               const r=20*1000**y/val(k+2);
               a*=1-norm(k+4)*(1-r/Math.hypot(1,r));
             }
-            const span=stop-x;
-            const density=model===1?1:model===3?.97:.46+.38*norm(49)+.14*diffuse;
-            const depth=(model===5?f:1-f)*norm(50);
-            const seed=(j*37+model*13+(model===10?p[53]:0))%47/47;
+            const irIdx=model===10?Math.round(p[53]*25/100):-1;
+            const isRev=model===5 || irIdx===22;
+            const isShort=irIdx===11 || irIdx===12 || irIdx===23;
+            const isCanyon=irIdx===19;
+            const isLong=irIdx===3 || irIdx===14;
+            const span=isShort?Math.min(stop-x,.09):isLong?Math.min(1-x,(stop-x)*1.25):stop-x;
+            const density=model===1?1:model===3?.97:isLong?.85:.46+.38*norm(49)+.14*diffuse;
+            const depth=(isRev?f:1-f)*norm(50);
+            const seed=(j*37+model*13+(model===10?irIdx*17:0))%47/47;
             const dy=Math.abs(hi-lo)/n;
             let ink='M'+point(x,y);
             const waves=2+norm(1)*5;
@@ -2731,14 +2756,15 @@ function shape(face) {
               ink+='L'+point(x+t*span,unit(y+.007*depth*Math.sin(t*tau*waves+j)));
             }
             box(x,y-dy/2,span,dy,a*.13);
-            if(model===6) {
-              for(let i=0;i<4;i++) {
-                const t=(i+(1-f)*(.38+.28*norm(1)))/4;
-                line(x+t*span,y,x+(t+.06)*span,y,'fs-out thin',a*(1-i*.23));
+            if(model===6 || isCanyon) {
+              const count=isCanyon?5:4;
+              for(let i=0;i<count;i++) {
+                const t=isCanyon?(.08+i*.19+(j&1?.04:0)):(i+(1-f)*(.38+.28*norm(1)))/4;
+                line(x+t*span,y,x+(t+.06)*span,y,'fs-out thin',a*(1-i*(isCanyon?.16:.23)));
               }
             } else {
               const fade=model===3 || freeze ? 1 : .18+.82*seed;
-              const from=model===5?1-fade:0;
+              const from=isRev?1-fade:0;
               out.push('<path d="'+ink+'" stroke="var(--f)" stroke-dasharray="0 '+span*w*from+' '+span*w*fade+' '+width+'" stroke-width="'+Math.max(.6,dy*h*density)+'" opacity="'+a*(.35+.55*seed)+'"/>');
             }
           }

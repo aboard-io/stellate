@@ -1,5 +1,6 @@
 // Render each choice through the actual insert host, including the last short block.
 #include "../src/stellate88/FxLib.h"
+#include "../src/stellate88/LabImpulses.h"
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -399,11 +400,29 @@ int main() {
         }
         if(sr==48000) {
             p[4]=91;
-            for(int i=0;i<=5;i++) {
-                p[53]=i*20;
-                if(i==5) {
+            for(int i=0;i<=lab::VERBLAB_IR_SAMPLE;i++) {
+                p[53]=float(i*4);
+                if(i==lab::VERBLAB_IR_SAMPLE) {
                     slot.irData=std::make_shared<std::vector<float>>(std::initializer_list<float>{1,0,.4f});
                     slot.irRate=48000;
+                } else {
+                    auto ir=lab::verblabMakeIr(i,48000);
+                    assert(ir.size()==2 && !ir[0].empty() && ir[0].size()==ir[1].size());
+                    double eL=0, eR=0, diff=0;
+                    for(size_t k=0;k<ir[0].size();k++) {
+                        assert(std::isfinite(ir[0][k]) && std::isfinite(ir[1][k]));
+                        eL+=double(ir[0][k])*ir[0][k];
+                        eR+=double(ir[1][k])*ir[1][k];
+                        diff+=std::fabs(double(ir[0][k])-double(ir[1][k]));
+                    }
+                    assert(std::fabs(eL-1.0)<1e-2 && std::fabs(eR-1.0)<1e-2 && diff>0.0);
+                    if(i==22) { // Reverse bloom rises toward the end
+                        const size_t half=ir[0].size()/2;
+                        double first=0, second=0;
+                        for(size_t k=0;k<half;k++) first+=double(ir[0][k])*ir[0][k];
+                        for(size_t k=half;k<ir[0].size();k++) second+=double(ir[0][k])*ir[0][k];
+                        assert(second>first);
+                    }
                 }
                 assert(run(p,length,0)==0);
                 assert(run(p,length,length)>1e-8);

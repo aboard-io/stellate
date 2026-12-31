@@ -32,7 +32,7 @@ export def assemble(block, fields, parts, joins, recipes)
                        ["DRIFT","Drift",8,"linear",0,100,"%"],
                        ["WIDTH","Width",90,"linear",0,100,"%"],
                        ["LOWCUT","Low cut",39,"exp",20,1000,"Hz"],
-                       ["IR","Impulse",0,["Hollow","Sheet","Coil","Small","Large","Sample"]]]
+                       ["IR","Impulse",0,["Hollow","Studio","Hall","Cathedrl","JazzClub","TileBath","Garage","Stairwel","GoldPlat","DarkPlat","Spring","Box1x12","Box4x12","TapeCham","Cistern","Subway","Forest","Silo","Atrium","Canyon","PianoHrp","Bell","Reverse","Radio","GlassHrp","Sample"]]]
   end
   let sources = len(fields)
   fields = fields + M.movement()

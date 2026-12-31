@@ -1,4 +1,5 @@
 #include "Samples.h"
+#include "LabImpulses.h"
 #include "SampleImport.h"
 #include "Json.h"
 #include "Model.h"
@@ -282,7 +283,7 @@ void resolveSamples(Song& s, const Bank& b) {
     for (auto& tr : s.tracks) refreshLayers(tr);
     // (49.6) impulses by name: a CONVOLVER's sample, a program's (CONV); the factory's ("@...") are made, not found
     auto impulse = [&](const std::string& name, std::shared_ptr<const std::vector<float>>& data, int& rate) { impulseOf(b, name, data, rate); };
-    auto slot = [&](InsertSlot& is) { if ((is.type==INS_VERBLAB && is.p[53]>=90)) impulse(is.ir, is.irData, is.irRate); };
+    auto slot = [&](InsertSlot& is) { if (is.type == INS_VERBLAB && int(std::clamp(double(is.p[53]), 0.0, 100.0) * 0.01 * lab::VERBLAB_IR_SAMPLE + 0.5) == lab::VERBLAB_IR_SAMPLE) impulse(is.ir, is.irData, is.irRate); };
     for (auto& tr : s.tracks) {
         for (auto& is : tr.inserts) slot(is);
         for (int g = 0; g <= int(tr.sounds.size()); ++g) for (auto& p : tr.kitOf(g)) for (auto& is : p.strip.inserts) slot(is);
