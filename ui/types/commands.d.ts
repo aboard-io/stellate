@@ -367,7 +367,7 @@ interface CreativeGoal { prefer?:string[]; priority?:Record<string,number>; acti
 interface GoalControl extends CommandInfo {
   requires:string[]; gives:string[]; removes:string[];
   action: string; group: string; widget: string; title: string;
-  instruction: string; recap: string; messages?: Record<string,string>;
+  instruction: string; recap: string; messages?: Record<string,string>|undefined;
 }
 type GoalKit<T> = Record<string,{min:number;draw:(info:GoalControl,action:GoalAction)=>T}>;
 interface GoalSpec {
@@ -386,19 +386,19 @@ interface GoalEngine {
   };
   compose(parts:GoalSpec[],actions:GoalAction[]):CompiledGoal;
   assess(goal:CompiledGoal,observe:(fact:string)=>boolean|undefined,available?:(a:GoalAction)=>boolean): {
-    status:string;ranked?:RankedSuggestion[];next?:GoalAction;path?:string[];missing:string[];pending:string[];
+    status:string;ranked?:RankedSuggestion[];next?:GoalAction|undefined;path?:string[]|undefined;missing:string[];pending:string[];
     unknown:string[];preferences:string[];evidence:Record<string,boolean|undefined>;
   };
   explore(goal:CreativeGoal,known:string[],limit?:number): {
-    status:string; next?:GoalAction; path?:string[]; truncated:boolean;
+    status:string; next?:GoalAction|undefined; path?:string[]|undefined; truncated:boolean;
     states:{facts:Set<string>;path:string[]}[]; edges:{from:number;to:number;action:GoalAction}[];
     used:Set<string>;finishes:Set<number>;
   };
   recommend(goal:CreativeGoal,holds:(fact:string)=>boolean,available?:(a:GoalAction)=>boolean): {
-    status:string;ranked:RankedSuggestion[];next?:GoalAction;path?:string[];known:string[];unavailable:string[];truncated:boolean;
+    status:string;ranked:RankedSuggestion[];next?:GoalAction|undefined;path?:string[]|undefined;known:string[];unavailable:string[];truncated:boolean;
   };
   measure(goal:CreativeGoal,known?:string[],limit?:number): {
-    states:number;edges:number;truncated:boolean;shortest?:number;deadEnds?:string[][];
+    states:number;edges:number;truncated:boolean;shortest?:number|undefined;deadEnds?:string[][];
     stuck?:string[][];unused?:string[];bridges?:string[];
   };
   describe(action:GoalAction,translate?:(key:string)=>string):GoalControl;

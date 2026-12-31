@@ -939,3 +939,58 @@ interface S88MachinePlateApi {
   over(n: number, d: number): PlateRate;
   mod(v: number, m: number): number;
 }
+
+/** ui/os/core/lab-shapes.js: two figures over one scale, and the score they play */
+interface ShapesState { mask: number; motion: string; variation: number; seed: number }
+interface LabStates { shapes: ShapesState }
+interface ShapesVertex { index: number; x: number; y: number; on: boolean; n: number }
+interface ShapesFigure { name: string; index: number; vertices: ShapesVertex[]; /** the corner sounding, or -1 */ current: number }
+interface ShapesScore extends ShapesState {
+  len: number;
+  pulse: number;
+  playing: boolean;
+  track: number;
+  shapes: ShapesFigure[];
+  notes: SeqNote[];
+}
+interface S88ShapesApi {
+  snapshot(song?: Song, state?: unknown, t?: number): ShapesScore;
+  play(t: number): void;
+  stop(): void;
+  on(shape: number, index: number): boolean;
+  /** the eighth being played, or -1 */
+  pulse(): number;
+}
+declare var S88Shapes: S88ShapesApi;
+
+/** a command of a lab (A.labCommands): any command, or one of the lab's own acts */
+interface LabCommandSpec extends Partial<CommandSpec> {
+  id: string;
+  act?: string;
+  choices?(state: object, args: CommandArgs): unknown[];
+}
+interface S88AppApi {
+  labCommands(id: string, o: { what: string; icon?: string; track?: boolean; writes?: string[] }, list: LabCommandSpec[]): void;
+  /** the track a lab's sound or notes go to, -1 for none */
+  labTrack(t: number | null | undefined, prefer?: number): number;
+  /** a lab's notes as a new pattern on track t, as ops */
+  labNotes(t: number, name: string, notes: SeqNote[], len: number, more?: object): Op[];
+}
+
+/** ui/shapes-map.js and ui/shapes-lab.js: the same commands for Atlas, the instrument and a rehearsal */
+type ShapesView = import('../../types/command-map.js').CommandView;
+interface ShapesMap extends CommandGraphMap {
+  score(): ShapesScore;
+  views(): ShapesView[];
+}
+type CommandGraphMap = import('../lib/command-graph/index.js').CommandMap;
+interface ShapesHost { getSong(): Song; selectedTrack(): number }
+declare var S88ShapesMap: (track: () => number) => ShapesMap;
+interface Window {
+  S88ShapesLab: {
+    mount(container: HTMLElement, host: ShapesHost,
+      createAtlas?: (box: HTMLElement, map: ShapesMap,
+        options: import('../../types/command-map.js').CommandAtlasOptions) => { destroy(): void }): Promise<void>;
+    stop(): void;
+  };
+}

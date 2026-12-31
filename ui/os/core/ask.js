@@ -27,6 +27,7 @@ const watching = new Set();
 const latest = () => Doc.history.at(-1)?.ops.at(-1);
 
 /** @typedef {{ type?: string | string[], description?: string, minimum?: number, maximum?: number }} ArgProp */
+/** @typedef {NonNullable<ReturnType<import('../../lib/command-graph/index.js').CommandMapSource['registry']['commands']['get']>>} MapEntry */
 /** what a command takes, as JSON Schema @param {string} id */
 function input(id) {
   /** @type {Record<string, ArgProp>} */
@@ -164,12 +165,23 @@ C.heard = (f, withFront) => {
   ears.add(f);
   return () => { ears.delete(f); watching.delete(f); };
 };
+/** What a map gives a command: always by name @param {unknown} v @returns {v is CommandArgs} */
+const named = v => typeof v === 'object' && v !== null && !Array.isArray(v);
+const ownArgs = (/** @type {unknown} */ v) => named(v) ? v : {};
+/** The commands as a map reads them: their words. Their fields are C.surface's own.
+ * @param {S88HelpEntry} e @returns {MapEntry} */
+const mapEntry = ({ id, owner, command }) => ({ id, owner, command: {
+  get doc() { return command.doc; }, get label() { return command.label; }, input: { type: 'object' } } });
+/** @type {import('../../lib/command-graph/index.js').CommandMapSource['registry']} */
+const mapped = { commands: {
+  get(id) { const e = commands.get(id); return e && mapEntry(e); },
+  values: () => commands.values().map(mapEntry).values() } };
 // A live command map for any renderer. Keep C.exec's normal confirmation and
 // prompt handling. C.run is for a caller that has already answered both.
 C.surface = options => {
   const at = options && 'at' in options ? options.at : undefined;
   return G.createCommandMap({
-    registry: /** @type {any} */ (source.registry),
+    registry: mapped,
     on: refresh => C.heard(refresh),
     history: {
       get canUndo() { return C.when('edit.undo'); }, get canRedo() { return C.when('edit.redo'); },
@@ -194,11 +206,15 @@ C.surface = options => {
       });
     },
     can: (id, args) => at && !M.song.tracks[at.track]?.patterns[at.pattern] ?
-      'Pattern unavailable' : C.withFront(at, () => can(id, /** @type {CommandArgs} */ (args))),
-    pressed: (id, args) => C.withFront(at, () => C.describe(id, /** @type {CommandArgs} */ (args)).on ?? null),
+      'Pattern unavailable' : C.withFront(at, () => can(id, ownArgs(args))),
+    pressed: (id, args) => C.withFront(at, () => C.describe(id, args).on ?? null),
     run(id, args, how) {
-      const input = /** @type {CommandArgs} */ (args);
-      const r = C.exec(id, input, { at, merge: how?.group });
+      const input = ownArgs(args);
+      /** @type {ExecOpts} */
+      const o = {};
+      if (at) o.at = at;
+      if (how?.group !== undefined) o.merge = how.group;
+      const r = C.exec(id, input, o);
       /** @param {unknown} result @returns {import('../../lib/command-graph/index.js').Ran} */
       const done = result => result !== false ? { ok: true } :
         { ok: false, why: C.withFront(at, () => C.whyNot(id, input) || C.labelOf(id, input)) };
