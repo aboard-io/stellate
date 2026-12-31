@@ -382,3 +382,38 @@ test('a reset retires pending shelf pages and their credits without evicting the
   const opened = await C.exec('scores.open', { id: piece.id });
   assert.match(opened.note, /^New — Traditional/);
 });
+
+test('a library part keeps its mix and articulation across a change of factory trim', async () => {
+  const song = M.initSong(1);
+  const lead = song.tracks[0];
+  const mix = { level: 72, pan: -19, sends: [11, 17], joins: [1, 3] };
+  Object.assign(lead, mix, { mode: 0, name: 'Solo', patch: { name: 'Trumpet, model', gain: 0.14 } });
+  song.tracks.push({ ...lead, playsInto: 0, name: 'Staff 2' });
+  await W.S88L.presetsReady('patches');
+  const current = W.S88L.presets.patches.find((/** @type {{name:string}} */ p) => p.name === lead.patch.name);
+  const patch = { ...current.patch, gain: 5 };
+  W.S88Score.scoreSounds(song, [{ name: patch.name, patch }]);
+  assert.equal(lead.patch.instrument.id, 'trumpet');
+  assert.equal(lead.patch.gain, 3);
+  assert.equal(patch.gain, 5);
+  for (const [key, value] of Object.entries(mix)) assert.deepEqual(lead[key], value);
+  assert.deepEqual(song.tracks[1].patch, lead.patch);
+  assert.notEqual(song.tracks[1].patch, lead.patch);
+});
+
+test('staff names recover pitched models from piano and drum sample defaults', async () => {
+  for (const [id, names] of Object.entries({
+    trumpet: ['1st B♭ Trumpet', '2nd Bb Tpt.', 'b flat trumpets', 'Trompeten 1/2', 'Tromba in Si bemolle', 'Trompettes en si bémol'],
+    'french-horn': ['Horns in F', 'Cors en Fa', 'Hörner', 'Corni I, II'],
+    'kettle-drum': ['Timpani', 'Pauken', 'Timbales'],
+    'bass-clarinet': ['Clarinette basse', 'Bassklarinette'],
+    viola: ['Violas', 'Bratsche 2'], cello: ['Violoncelli', 'Violoncelle'],
+  })) for (const name of names) {
+    const song = M.initSong(1), part = song.tracks[0];
+    Object.assign(part, { name, mode: 0, patch: { name: id === 'kettle-drum' ? 'Kick, sampled' : 'Grand piano, model' } });
+    await W.S88Scores.refresh(song);
+    assert.equal(part.patch.instrument.id, id, name);
+  }
+  for (const [name, program] of Object.entries({ 'Electric guitar': 27, 'Bass guitar': 33, 'Timpani': 47, '1st Bb Trumpet': 56 }))
+    assert.equal(W.S88Score.guess(name), program);
+});

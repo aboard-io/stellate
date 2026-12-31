@@ -68,6 +68,7 @@ async function play(/** @type {string} */ src) {
       song: () => song || root.S88.song || {}, here: () => ({}), has: (/** @type {string} */ id) => id === 'song.put', check: () => [], lib: () => null, whyNot: () => why,
       exec: (/** @type {string} */ id, /** @type {any} */ a) => { try { song = X.build(a.value); return true; } catch (e) { why = /** @type {Error} */ (e).message; return false; } },
     });
+    if (r.ok && song?.id?.startsWith('score-')) await root.S88Scores?.refresh(song);
     return r.ok ? { ok: true, song, out: r.out || [] } : { ok: false, error: why || r.error, line: r.line || 0 };
   }
   let w; try { w = await ready(); } catch (e) { return { ok: false, error: /** @type {Error} */ (e).message, line: 0 }; }

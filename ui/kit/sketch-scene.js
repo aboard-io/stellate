@@ -3,7 +3,6 @@
 // It touches no page: text in, text out. Defines S88SketchScene. A SCENE is { w, h, parts }, in px:
 //   model(op, patch, w, h, key)   the shape of a model (ui/kit/model-pictures.js)
 //   panel(spec, w)                the face of an instrument, as it is told to ui/kit/classic-panel.js
-//   fit(scene, w, h)              a scene at another size, as those of the Table's things (ui/synthbook/shapes, from tools/synthbook/shapes.mjs)
 //   chain(patch)                  a synthesizer's patch as BLOCKS: what makes the sound, the filter, the envelope
 //   blocks(list, w, value, now)   small drawings in a row. LIST is [[block, setting, ...], ...]; a setting is a name, or a number 0 to 1;
 //                                 value(name) is 0 to 1; NOW is { t: seconds, on, vu: 0 to 1 } or null at rest. BLOCKS has their names
@@ -105,6 +104,7 @@ function svg(scene, { label = '', cls = '' } = {}) {
   const K = SK(), plain = K.plain, esc = K.esc, w = Math.round(scene.w), h = Math.round(scene.h);
   const art = scene.parts.map((p, i) => {
     const seed = i * 7 + 3, live = p.live ? ` data-live="${p.live}"` : '', ink = p.ink || INK;
+    if (p.image != null) return `<image href="${esc(p.image)}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
     if (p.text != null) return K.handWrite(p.text, p.x, p.y, { size: p.size, align: p.align, rotate: p.turn || 0, stroke: ink, opacity: p.faint ? 0.6 : 0.95, seed, classPrefix: 'sk' });
     const long = lengthOf(p.line), weight = p.weight ?? 1.6, d = plain ? straight(p.line, p.closed) : stray(p.line, p.closed, seed, clamp(long / 90, 0.3, 1.7)), op = p.faint ? 0.5 : 0.92;
     // (a shape hides what is behind it: paper first, then its wash)
@@ -116,14 +116,9 @@ function svg(scene, { label = '', cls = '' } = {}) {
 }
 
 // ------------------------------------------------------------------------------------------------- the models
-const WASH = { w: '#b98a4e', W: '#5d3b1c', m: '#7d8c98', b: '#c0912c', k: '#221e19', s: '#e9e1cc', d: '#221e19', red: RED, hot: RED, stop: RED, hit: RED, cy: '#3fa0bd', press: RED, pickup: '#221e19', lid: '', bg: '' };
-const THIN = { t: 0.7, g: 0.8, gr: 0.9, fret: 0.8, l: 0.9, s: 0.9 }, THICK = { bow: 3.2, stick: 2.4, rod: 3, bridge: 2.4, stay: 2, play: 2.6 };
-function model(op, patch, w, h, key = 60) {
-  const P = root.S88ModelPictures, look = a => {
-    const c = (/(?:^| )mp-(\w+)(?: |$)/.exec(a.class || '') || [])[1] || 'l'; if (c === 'air') return { weight: 1.4, ink: BLUE, live: 'air' };
-    return { fill: WASH[c] || '', wash: { k: 0.72, d: 0.72, W: 0.4, s: 0.5 }[c], weight: c === 'd' ? 0 : THICK[c] || THIN[c] || 1.6, faint: 't g'.includes(c), ...(/^(play|hit|hot|press|stop)$/.test(c) ? { ink: RED, live: 'sound' } : {}) };
-  };
-  return { w, h, parts: fromSvg(P.draw(op, patch || {}, w, h, { key, bare: true, dry: true, still: true }), look) };
+function model(op, patch, w, h) {
+  const picture = root.S88ModelPictures.photo(op, patch);
+  return { w, h, parts: picture ? [{ image: picture.src }] : [] };
 }
 
 // ------------------------------------------------------------------------------------------------- the faces
@@ -151,13 +146,6 @@ function panel(spec, w, value = () => 0.5) {
     .filter(p => p.text == null || (p.size = Math.max(p.size, 8)) && p.text.length * p.size * 0.62 < w); // (a word as small as a panel's cannot be read by hand)
   const taken = [], clear = parts.filter(p => { if (p.text == null) return true; const l = p.text.length * p.size * 0.62, x = p.align === 'middle' ? p.x - l / 2 : p.x, b = [x, p.y - p.size, x + l, p.y]; if (taken.some(q => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3])) return false; taken.push(b); return true; });
   return { w, h: spec.h * k, parts: clear };
-}
-
-/** a scene made as large as it can be in W by H. Its lines are thinner where it is small */
-function fit({ parts }, w, h, pad = 14) {
-  const all = parts.flatMap(p => p.line || [[p.x, p.y]]), xs = all.map(p => p[0]), ys = all.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), wide = Math.max(...xs) - x0 || 1, high = Math.max(...ys) - y0 || 1, k = Math.min((w - 2 * pad) / wide, (h - 2 * pad) / high);
-  const put = ([x, y]) => [(x - x0) * k + (w - wide * k) / 2, (y - y0) * k + (h - high * k) / 2];
-  return { w, h, parts: parts.map(p => (p.line ? { ...p, line: p.line.map(put), weight: (p.weight ?? 1.6) * clamp(k, 0.3, 1.3) } : p)) };
 }
 
 // ------------------------------------------------------------------------------------------------- the blocks
@@ -209,6 +197,6 @@ function chain(patch) {
   out.push(['curve', clamp((o.a ?? 0) / 100, 0, 1), clamp((o.r ?? 30) / 100, 0, 1)]);
   return out;
 }
-root.S88SketchScene = { fromSvg, model, panel, blocks, chain, svg, fit, BLOCKS };
+root.S88SketchScene = { fromSvg, model, panel, blocks, chain, svg, BLOCKS };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88SketchScene;
 })(typeof window !== 'undefined' ? window : globalThis);

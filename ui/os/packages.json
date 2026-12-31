@@ -474,7 +474,7 @@
     "S88Solid",
     "S88SolidLib",
     "S88Notation",
-    "S88InstrumentPhotos", "S88Instruments"
+    "S88InstrumentPhotos", "S88InstrumentPoints", "S88Instruments"
    ],
    "uses": [
     "engine",

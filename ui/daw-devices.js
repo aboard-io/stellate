@@ -17,7 +17,7 @@ const dots = (k, name, go) => button(k, icon('more', 16), e => go(e.currentTarge
 // ======================================================================= the instrument
 /** its most used settings, out of its own cards: of its model, its filter and its shape */
 function main(cards) {
-  const of = (id, n) => (cards.find(q => String(q.id).startsWith(id))?.sections[0].list || []).filter(Boolean).slice(0, n);
+  const of = (/** @type {string} */ id, /** @type {number} */ n) => (cards.find(q => String(q.id).startsWith(id))?.sections[0].list || []).filter(Boolean).slice(0, n);
   const shape = of('shape', 9), model = of('model', 4);
   // (attack and release become one line, so there are six: a block as high as it is wide)
   // (bright and edge are one line too)
@@ -86,7 +86,13 @@ function primary(t) {
       }});
   });
   const name = nameOf(t);
-  return [{id:'primary'+t,name,title:W.S88InstrumentName?.button(t, name, SI?.of(tr).id),most:8,cls:'inst',sections:[{list}],...headActs(t,name,false)}];
+  const picture = !drum && patch.instrument && W.S88ModelPictures?.photo(undefined, patch);
+  const sections = picture ? [{ w: [2, 3, 5], fits: true, body: () =>
+    h('img', { src: picture.src, alt: name, loading: 'lazy', draggable: 'false',
+      style: { width: '100%', height: '100%', objectFit: 'contain' },
+      onerror: (/** @type {Event} */ e) => { if (e.currentTarget instanceof HTMLImageElement) e.currentTarget.hidden = true; } }) },
+    { list }] : [{ list }];
+  return [{id:'primary'+t,name,title:W.S88InstrumentName?.button(t, name, SI?.of(tr).id),most:8,cls:'inst',sections,...headActs(t,name,false)}];
 }
 /** @param {number} t */
 function instrument(t) {
@@ -198,7 +204,7 @@ function modelLab(box) {
   const label = spec.title ? W.S88L10n.fromKey(spec.title) : msg('model-lab-grand');
   const view = W.S88ModelLab.face({
     spec, track: t, values: controls, state: views.get(id), t: msg, path: path.join('.'),
-    art: { piano: 'art/instruments/concert-grand.svg', hammer: 'art/instruments/hammer.svg', model: 'art/instruments/' + id + '.svg' },
+    art: { hammer: 'art/instruments/hammer.svg' },
     change(key, value, gesture) {
       g.edit([W.S88Ops.set([...path, key], value)], label, gesture && [identity, id, gesture].join('/'));
     },

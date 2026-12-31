@@ -216,6 +216,7 @@ async function songOf(e) {
   await need('kernel.js', 'song-runner.js');
   const r = await root.S88Songs.run(await (await fetch(e.src.path)).text());
   if (!r.ok) throw new Error(r.error);
+  if (e.src.kind === 'repertoire' && r.song && !r.song.id?.startsWith('score-')) await root.S88Scores?.refresh(r.song);
   const credit = e.src?.kind === 'repertoire' && root.S88Scores?.creditForBuiltIn?.(e.src.raw);
   if (credit && r.song && !r.song.note) r.song.note = credit;
   return r;

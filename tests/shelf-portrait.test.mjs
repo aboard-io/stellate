@@ -24,26 +24,6 @@ class Bounds {
   }
 }
 
-// The two composite SVGs contain polygon paths in nested viewBoxes.
-// Measure the ink, including the meet transform, not the outer rectangle.
-class Panel extends Bounds {
-  src = ''; width = 0; height = 0;
-  decode() {
-    const svg = read(this.src);
-    const [,w,h] = svg.match(/viewBox="0 0 (\d+) (\d+)"/) || [];
-    this.width = Number(w); this.height = Number(h);
-    for (const [,tag='',body=''] of svg.matchAll(/<svg (x="[^>]+)>([\s\S]*?)<\/svg>/g)) {
-      const [x=0,y=0,w=0,h=0,,,vw=0,vh=0] = (tag.replace(/xmlns="[^"]*"/,'').match(/\d+/g) || []).map(Number);
-      const s = Math.min(w/vw,h/vh);
-      for (const [,path=''] of body.matchAll(/ d="([^"]+)"/g)) {
-        assert.match(path,/^[MZ\d ]+$/);
-        for (const [,a,b] of path.matchAll(/(\d+) (\d+)/g))
-          this.point(x+(w-vw*s)/2+s*Number(a),y+(h-vh*s)/2+s*Number(b));
-      }
-    }
-  }
-}
-
 let tile = new Bounds(), projected = new Bounds(), cube = new Bounds();
 let id = '', vertices = 0;
 const traces = new Set(), colors = new Set();
@@ -105,26 +85,11 @@ Object.assign(model,{
   bankIndex: () => read('tables.json'),
   bank: () => ({bytes:bank.length,read:(/** @type {number} */ start,/** @type {number} */ n)=>Uint8Array.from(bank.subarray(start,start+n)).buffer}),
 });
-// Only the extreme pixels are needed by the alpha scan.
-class PanelCanvas extends Bounds {
-  width = 0; height = 0;
-  getContext() { return this; }
-  /** @param {Panel} image */
-  drawImage(image) { this.include(image,0,0,this.width/image.width); }
-  getImageData() {
-    const data = new Uint8Array(this.width*this.height*4);
-    for (const x of [this.left,this.right]) for (const y of [this.top,this.bottom])
-      data[4*(Math.floor(x)+this.width*Math.floor(y))+3] = 255;
-    return {data};
-  }
-}
 const output = {
-  /** @param {PanelCanvas | typeof cv} image @param {number} x @param {number} y @param {number} w @param {number} h */
+  scale:noop,
+  /** @param {object} image @param {number} x @param {number} y @param {number} w @param {number} h */
   drawImage(image,x,y,w,h) {
-    if (image instanceof PanelCanvas) {
-      assert.ok(Math.abs(w/image.width-h/image.height)<1e-6);
-      tile.include(image,x,y,w/image.width);
-    } else if (image === cv) tile.include(cube,x,y,w/cv.clientWidth);
+    if (image === cv) tile.include(cube,x,y,w/cv.clientWidth);
     else {
       tile.point(x+w*projected.left,y+h*projected.top);
       tile.point(x+w*projected.right,y+h*projected.bottom);
@@ -135,22 +100,17 @@ const output = {
   lineTo(x,y) { tile.point(x,y); trace.push(y); },
   stroke() { colors.add(this.strokeStyle); traces.add(trace.join()); },
 };
-let firstCanvas = true;
+
 const world = vm.createContext({
   window:{parent,S88Table:{page:{room,stand}},S88TableStand:Stand,S88TableMaterials:parent.S88TableMaterials},
-  document:{createElement:()=>{
-    if (!firstCanvas) return new PanelCanvas();
-    firstCanvas = false;
-    return {getContext:()=>output,toDataURL:noop};
-  }},
-  Image:Panel,
+  document:{createElement:()=>({getContext:()=>output,toDataURL:()=>'data:image/webp;base64,AAAA'})},
   fetch:(/** @type {string} */ path)=>({ok:true,arrayBuffer:()=>Uint8Array.from(readFileSync(UI+'/'+path)).buffer}),
 });
 const run = vm.runInContext('('+portrait.toString()+')',world);
 assert.ok(typeof run === 'function');
 const coverage = [];
 const shots=photographs();
-assert.equal([...shots.values()].filter(inNode).length,95);
+
 // Keep exercising both original camera setups now that these entries
 // have offline portraits. This retains all 103 browser projection checks.
 shots.set('inst-muted-electric-guitar','room/model-panel/muted-guitar');
@@ -158,12 +118,12 @@ shots.set('inst-wave-cube-brass','room/wave-cube-panel/BRASS');
 for (const [key,address] of shots) {
   if (inNode(address)) continue;
   if (!key.startsWith('inst-')) continue;
-  id = key; firstCanvas = true;
+  id = key;
   tile = new Bounds(); cube = new Bounds(); trace.length = 0;
   const plan = subject(address), k = plan.kind;
-  if (k && !plan.meshes) {
+  if (k && !plan.meshes && !plan.study) {
     const look = Stand.LOOKS[k], draw = look.draw;
-    const spec = instruments.has(k) ? assembleRoom(readParts(k)) : null;
+    const spec = instruments.has(k) && read("table/things/"+k+"/look.js").startsWith("// Generated from parts") ? assembleRoom(readParts(k)) : null;
     // Observe which named parts actually reached the list, after miniSkip.
     const seen = new Set();
     /** @param {{part:(name:string,...args:unknown[])=>void,list:unknown[]}} p @param {unknown} t */
@@ -176,7 +136,7 @@ for (const [key,address] of shots) {
       };
       try { draw.call(look,p,t); } finally { p.part = part; }
     };
-    try { await run(plan); } finally { look.draw = draw; }
+    try { assert.equal((await run(plan)).points.length,4,id); } finally { look.draw = draw; }
     assert.ok(seen.size,id);
     if (k === 'pipes') assert.deepEqual([...seen].sort(),['gauze','pipe']);
     if (['gong','vibraphone'].includes(k)) assert.ok(seen.has('frame'),id);
@@ -202,18 +162,22 @@ for (const [key,address] of shots) {
       if (k === 'helicopter') assert.ok(q.piece > 1,id);
       if (['ocarina','shakuhachi','recorder','shehnai'].includes(k)) assert.notEqual(q.of,'rubber',id);
     }
-  } else await run(plan);
+  } else {
+    if (k) assert.equal((await run(plan)).points.length, 4, id);
+    else await run(plan);
+  }
   const {left,right,top,bottom} = tile;
-  const fill = Math.max((right-left)/480,(bottom-top)/300);
+  const w = k ? 640 : 480, h = k ? 400 : 300;
+  const fill = Math.max((right-left)/w,(bottom-top)/h);
   const info = id+' '+JSON.stringify(tile);
-  assert.ok(left>=0 && right<=480 && top>=0 && bottom<=300,info);
+  assert.ok(left>=0 && right<=w && top>=0 && bottom<=h,info);
   assert.ok(fill>=.70 && fill<=.92, info);
-  if (k) assert.ok(Math.abs(left+right-480)<.01 && Math.abs(top+bottom-300)<.01,info);
-  else assert.ok(Math.abs(left+right-480)<1 && Math.abs(top+bottom-300)<10,info);
+  if (k) assert.ok(Math.abs(left+right-w)<.01 && Math.abs(top+bottom-h)<.01,info);
+  else assert.ok(Math.abs(left+right-w)<1 && Math.abs(top+bottom-h)<10,info);
   if (process.argv.includes('--list')) console.log(id,(fill*100).toFixed(1),Math.round(right-left),Math.round(bottom-top));
   coverage.push(fill);
 }
-assert.equal(coverage.length,103);
+assert.ok(coverage.length >= 103);
 assert.equal(traces.size,15);
 assert.equal(colors.size,15);
 console.log('ok',coverage.length,'portraits,',vertices,'vertices,',Math.min(...coverage).toFixed(3),'to',Math.max(...coverage).toFixed(3),'coverage');

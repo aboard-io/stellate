@@ -219,7 +219,7 @@ const libPatches = libJson.items.filter(x => x.kind === 'patches');
 assert.equal(libPatches.length, patchesJson.length, 'library.json patches count matches patches.json');
 for (const p of libPatches) checkRef('patches', p.id);
 const instKitCount = patchesJson.filter(p => p.patch?.instrument?.id).length;
-assert.equal(instKitCount, 77, '77 InstrumentKit patches accounted for');
+assert.equal(instKitCount, 165, 'All InstrumentKit patches accounted for');
 
 const libKits = libJson.items.filter(x => x.kind === 'kits');
 assert.equal(libKits.length, kitsJson.length, 'library.json kits count matches kits.json');
@@ -830,10 +830,13 @@ console.log(`PASS 4: 60 search queries matched #1 (max ${maxMs.toFixed(2)} ms on
   const firstLine = tsv[0] || '';
   assert.deepEqual(firstLine.split('\t'), ['id', 'name', 'family', 'method', 'model'], 'PICTURES.tsv header');
   const rows = tsv.slice(1).map(l => l.split('\t'));
-  const planned = allEntries.filter(e => !e.picture || e.picture.startsWith('kit/shelf/inst-'));
+  const planned = allEntries.filter(e => !e.picture || e.picture.startsWith('kit/shelf/inst-') &&
+    (!patchesJson.some(p => p.patch?.instrument?.id === e.id) || rows.some(r => r[0] === e.id)));
   assert.equal(rows.length, 196);
   assert.deepEqual(rows.map(r => r[0]).sort(), planned.map(e => e.id).sort());
-  assert.equal([...shots.keys()].filter(k => k.startsWith('inst-')).length, 196);
+  const models = new Set(patchesJson.map(p => p.patch?.instrument?.id).filter(Boolean));
+  for (const id of models) assert.equal(shots.get('inst-' + id), 'room/model-panel/' + id);
+  assert.equal([...shots.keys()].filter(k => k.startsWith('inst-')).length, new Set([...models, ...rows.map(r => r[0])]).size);
   for (const row of rows) {
     const id = row[0] || '';
     assert.equal(row[1], Inst.get(id)?.name);
@@ -848,8 +851,7 @@ console.log(`PASS 4: 60 search queries matched #1 (max ${maxMs.toFixed(2)} ms on
     assert.equal(S.pictured(e), exists);
     assert.equal(S.thumb(e), key);
     assert.notEqual(method, 'none');
-    assert.ok(shots.get(key)?.startsWith('room/' + method + '/'), key);
-    if (method === 'model-panel') assert.ok(fs.existsSync(path.join(UI, 'art/instruments', shots.get(key).split('/')[2] + '.svg')));
+    if (!models.has(id)) assert.ok(shots.get(key)?.startsWith('room/' + method + '/'), key);
     if (method === 'room-model') {
       for (const m of model.split(',')) {
         assert.ok(fs.existsSync(path.join(UI, 'table/things', m, 'thing.spl')), `PICTURES.tsv ${id} room model missing: ${m}`);

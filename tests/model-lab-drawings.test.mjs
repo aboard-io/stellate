@@ -30,6 +30,7 @@ await import('../ui/kit/model-lab.js');
 const specs = Object.values(window.S88InstrumentSpecs);
 const find = (el, cls) => el?.attrs?.class === cls ? [el] :
   (el?.children || []).flat(Infinity).flatMap(child => find(child, cls));
+/** @type {{move(e:{clientX:number,clientY:number}):void,cancel():void,end():void}} */
 let drag;
 window.S88Hold = { start(e, options) { return drag = options; } };
 window.S88Plain = { h: node, choice: (label, items, value, choose) =>
@@ -73,7 +74,7 @@ test('whole-instrument image is always first in .ml-view across all modes', () =
 });
 
 test('every section has two named, movable handles synchronized with its own sliders', () => {
-  assert.equal(specs.length, 77);
+  assert.equal(specs.length, 165);
   for (const spec of specs) for (let section = 0; section < 4; section++) {
     const { view, svg, grips } = panel(spec, section);
     assert.equal(grips.length, 2, spec.id);
@@ -193,7 +194,7 @@ test('both views use engine units and center the same controls', () => {
         assert.ok(Number.isNaN(parse('invalid')));
       }
     }
-    assert.equal(signed, 74);
+    assert.equal(signed, specs.reduce((n,s) => n + s.controls.filter((/** @type {{min:number}} */ c) => c.min < 0).length, 0));
   }
 });
 
@@ -432,4 +433,29 @@ test('the pad picker leaves model instruments on playable tracks', async () => {
   assert.ok(pads.length);
   assert.ok(pads.every(p => !p.rec.patch.instrument));
   assert.ok(picks('patch').some(p => p.rec.patch.instrument?.id === 'gm-kit'));
+});
+
+test('the portrait uses projected coordinates and edits the same controls as the cutaway', () => {
+  const photos = Object.getOwnPropertyDescriptor(window, 'S88InstrumentPhotos');
+  const points = Object.getOwnPropertyDescriptor(window, 'S88InstrumentPoints');
+  try {
+    Object.assign(window, { S88InstrumentPhotos: ['trumpet'],
+      S88InstrumentPoints: { trumpet: [[202,151],[110,100],[150,120],[400,320]] } });
+    const { view, grips, values } = panel(specs.find(s => s.id === 'trumpet'), 0);
+    const [overlay] = find(view, 'ml-pointer');
+    assert.match(String(overlay), /M202 151L/);
+    const [handle] = find(overlay, 'ml-grip');
+    const before = values.breath;
+    handle.fire('pointerdown', { isPrimary: true, button: 0, clientX: 0, clientY: 0 });
+    drag.move({ clientX: 12, clientY: 0 });
+    assert.ok(values.breath > before);
+    assert.equal(Number(grips[0].attrs['aria-valuenow']), values.breath);
+    drag.cancel();
+    assert.equal(values.breath, before);
+  } finally {
+    if (photos) Object.defineProperty(window, 'S88InstrumentPhotos', photos);
+    else Reflect.deleteProperty(window, 'S88InstrumentPhotos');
+    if (points) Object.defineProperty(window, 'S88InstrumentPoints', points);
+    else Reflect.deleteProperty(window, 'S88InstrumentPoints');
+  }
 });

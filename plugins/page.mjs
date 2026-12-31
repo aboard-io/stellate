@@ -54,8 +54,8 @@ const PAGES = {
       'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'],
     files: parts('drone-lab') }),
   track: () => ({ files:['samples.json','samples.wav','tables.json','tables.wav',
-    ...['soprano','mezzo-soprano','contralto','tenor','baritone','bass'].map(name=>'cards/singer-'+name+'.bin')], css: ['kit/model-pictures.css'], js: [...SONG, 'os/core/defs.js', 'os/core/filter-curves.js', 'kit/instrument-specs.js', 'kit/cube.js', 'kit/model-shapes.js', 'kit/model-pictures.js', '@track.js'], after:['surface-pictures.js'] }),
-  model: () => ({ css: ['kit/model-pictures.css'], js: [...SONG, 'kit/model-shapes.js', 'kit/model-pictures.js', '@model.js'] }),
+    ...['soprano','mezzo-soprano','contralto','tenor','baritone','bass'].map(name=>'cards/singer-'+name+'.bin')], css: ['kit/model-pictures.css'], js: [...SONG, 'os/core/defs.js', 'os/core/filter-curves.js', 'kit/instrument-specs.js', 'kit/cube.js', 'instrument-photos.js', 'kit/model-shapes.js', 'kit/model-pictures.js', '@track.js'], after:['surface-pictures.js'] }),
+  model: () => ({ css: ['kit/model-pictures.css'], js: [...SONG, 'instrument-photos.js', 'kit/model-shapes.js', 'kit/model-pictures.js', '@model.js'] }),
   rack, drums: (/** @type {PageEntry} */ e) => ({ ...rack({ ...e, racks: [], rackPrefix: '-' }), js: rack(e).js.filter((/** @type {string} */ f) => !/classics\//.test(f)).flatMap((/** @type {string} */ f) => (f === 'kit/classic-drums.js' ? [f, 'kit/classics/' + e.id.replace('-machine', '') + '.js'] : [f])) }),
 };
 
@@ -137,6 +137,10 @@ for (const e of catalog.plugins) {
   const tags = modules.map((/** @type {string} */ f) => `<script src="${flat(f)}"></script>`).join('');
   files.set('plugin.html', read('@plugin.html').replace('<script src="page.js">', '<script src="words.js"></script><script src="page.js">').replace('</body>', tags + '</body>').replace('<!--css-->', css.map((/** @type {string} */ f) => `<link rel="stylesheet" href="${f.replace('@', 'plug__')}">`).join('')).replaceAll('{{kind}}', e.kind).replaceAll('{{name}}', e.name));
   const photos=new Set(JSON.parse(about).info.map((/** @type {{picture:string}} */ x)=>x.picture).filter(Boolean));
+  if (modules.includes('instrument-photos.js')) {
+    for (const f of fs.readdirSync(path.join(UI, 'kit/shelf')))
+      if (/^inst-[a-z0-9-]+\.webp$/.test(f)) photos.add('kit/shelf/' + f);
+  }
   for (const f of [...(p.files || []),...photos]) {
     dependencies.add(path.join(UI, f));
     files.set(flat(f), fs.readFileSync(path.join(UI, f)));

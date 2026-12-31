@@ -247,6 +247,57 @@ export function study(name) {
     rod('ebony',[-29,-14,3],[-25,-14,3],1.4);
     rod('bone',[4,21,3],[6,19,3],.55);
     elevation=.61;angle=-.21;
+  } else if (name==='guiro') {
+    // The carved grooves and hollow ends follow the gourd's long axis.
+    /** @type {Pair[]} */
+    const profile=[[.1,-19],[2,-18],[4,-16],[5,-13]];
+    for(let i=0;i<28;i++) profile.push([5,-12+i*.7],[4.65,-11.65+i*.7]);
+    profile.push([5,8],[4,11],[2.4,14],[2,18],[1.4,18],[1.4,14]);
+    add('maple',lathe(profile,40),tip(quarter));
+    rod('rosewood',[-11,-8,1],[15,-6,1],.38);
+    rod('walnut',[10,-6.4,1],[16,-5.9,1],.84);
+    elevation=.22;angle=.32;
+  } else if (name==='washboard') {
+    for(const x of [-16,16]) block('walnut',x,0,0,3,54,3);
+    for(const y of [-18,13,24]) block('maple',0,y,0,30,3,3);
+    block('maple',0,18,0,29,10,1.6);
+    block('aluminium',0,-2,0,29,29,.6);
+    for(let i=0;i<22;i++) {
+      const y=-15.6+i*1.25;
+      rod('aluminium',[-14.5,y,.28],[14.5,y,.28],.6);
+    }
+    elevation=.14;side=.32;angle=-.62;
+  } else if (name==='sleigh-bells') {
+    rod('rosewood',[-21,0,0],[-6,0,0],1.65);
+    block('walnut',5,0,0,23,2.6,3);
+    for(let i=0;i<5;i++) for(const s of [-1,1]) {
+      const x=-4+i*4.6;
+      rod('brass',[x,s,0],[x,2.6*s,0],.47);
+      const place=mul(at(x,4.3*s,0),roll(quarter));
+      add('brass',lathe([[.15,-2],[1.45,-1.4],[2,0],[1.45,1.4],[.7,1.85],[.5,1.85]],26),place);
+      add('ebony',K.box(2.8,.15,.14,.04),at(x,4.3*s,1.79));
+    }
+    elevation=.22;angle=.28;
+  } else if (name==='jaw-harp') {
+    const a=Array.from({length:33},(_,i)=>.64+i*(2*Math.PI-1.28)/32);
+    add('nickelSilver',K.tube(a.map(t=>[2.7*Math.cos(t),2.7*Math.sin(t),0]),.36,12),at());
+    for(const s of [-1,1]) {
+      rod('nickelSilver',[2.16,s*1.62,0],[4,s*.48,0],.36);
+      rod('nickelSilver',[4,s*.48,0],[9,s*.48,0],.36);
+    }
+    block('brass',3.7,0,0,12.6,.22,.1);
+    rod('brass',[10,0,0],[10,0,1.65],.13);
+    elevation=.32;angle=-.22;
+  } else if (name==='cuica') {
+    add('aluminium',lathe([[13,-16],[13,16],[12.5,16],[12.5,-16],[13,-16]],52),at());
+    disk('calfskin',0,16,0,13,.36);
+    rod('maple',[0,15.9,0],[0,-21,0],.48);
+    for(const y of [-15,15])add('chrome',lathe([[13,y],[14,y],[14,y+1.3],[13,y+1.3]],52),at());
+    for(let i=0;i<8;i++) {
+      const a=i*quarter/2,x=13.7*Math.cos(a),z=13.7*Math.sin(a);
+      rod('chrome',[x,-15,z],[x,16,z],.34);
+    }
+    elevation=-.62;angle=-1.18;
   } else if(name==='timpani') {
     add('copper',lathe([[.1,-29],[8,-28],[21,-23],[30,-13],[32,0]],72),at());
     disk('calfskin',0,0,0,32,1);

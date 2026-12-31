@@ -847,6 +847,7 @@ interface S88ScoreCreditInput {
   note?: string;
 }
 interface S88ScoresApi {
+  refresh(song: Song, title?: string): Promise<Song>;
   available(): boolean;
   missing(): boolean;
   check(): Promise<boolean>;

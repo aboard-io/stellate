@@ -2,11 +2,12 @@
 // copy of them in the Room. Mesh names use the draw index, even after a split.
 import { assembleRoom, instruments, readParts } from './instrument.mjs';
 import { readFileSync } from 'node:fs';
+import { study } from './shelf_parts.mjs';
 import { tinWhistle } from './model-lab-parts.mjs';
 
 const voices = JSON.parse(readFileSync(new URL('model-lab-voices.json', import.meta.url), 'utf8'));
 
-/** @typedef {{address:string, method:string, entry:string, source:string, kind:string, skip:string[], meshes?:{material:string,mesh:{v:number[],i:number[]}}[]}} Subject */
+/** @typedef {{address:string, method:string, entry:string, source:string, kind:string, skip:string[], study?:{mesh:{v:number[],i:number[]},matrix:number[],material:number,colour:number[]}[], meshes?:{material:string,mesh:{v:number[],i:number[]}}[]}} Subject */
 /** @param {string} address @returns {Subject} */
 export function subject(address) {
   const [, method, encoded, entry = ''] = address.split('/');
@@ -16,9 +17,21 @@ export function subject(address) {
   // techniques. Take the whole body from the same side as the other strings.
   const voice = voices[source];
   const kind = method === 'room-model' ? source :
-    method === 'model-panel' && voice?.type === 'GUITAR' ? String(voice.thing) : '';
-  const skip = ['pull', 'mark'];
+    method === 'model-panel' && voice?.thing ? String(voice.thing) : '';
+  const skip = ['pull', 'mark', 'hand', 'stand', 'mic', 'upright', 'stem', 'socket'];
   const plan = { address, method, entry, source, kind, skip };
+  // These unmounted bodies live in the shelf workshop. Preserve their
+  // material and camera transforms when handing them to the Room.
+  if (method === 'model-panel') {
+    /** @type {Record<string,string>} */
+    const variants = { biwa:'pipa', saz:'bouzouki', tumbi:'bouzouki', 'resonator-guitar':'resonator',
+      kaval:'ney', quena:'ney', khaen:'sho' };
+    const body = variants[source] || source;
+    if (['pipa','bouzouki','tres','theorbo','resonator','guqin','qanun','pedal-steel','melodica','ney','sho',
+         'guiro','washboard','sleigh-bells','jaw-harp','cuica'].includes(body))
+      return { ...plan, study: study(body).map(([mesh, matrix, material, colour]) =>
+        ({ mesh, matrix: Array.from(matrix), material, colour })) };
+  }
   if (!instruments.has(kind)) return plan;
   /** @type {Record<string, {type:string,of:string,after?:string,height:number,width:number}>} */
   const parts = readParts(kind);

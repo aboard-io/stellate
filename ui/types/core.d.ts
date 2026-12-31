@@ -1323,6 +1323,8 @@ interface S88ZipApi {
 declare var S88Zip: S88ZipApi;
 
 interface S88ScoreApi {
+  staffProgram(name: string): number | undefined;
+  scoreSounds(song: Song, patches: PresetRec[], title?: string): Song;
   GM: { name?: string; [k: string]: unknown }[];
   guess(name: string): number;
   linkHands(parts: ScorePart[], midi?: boolean): void;

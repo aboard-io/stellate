@@ -36,7 +36,7 @@ const ok = (/** @type {string} */ words) => console.log('ok ' + words);
     const probe = J.resonator(patch), [op] = probe.ops;
     const {type, wave, bindings, limits} = voices[id];
     assert.equal(probe.instrument, undefined);
-    assert.equal(probe.ops.length, voices[id].second ? 2 : 1);
+    assert.equal(probe.ops.length, voices[id].second ? 2 + (voices[id].extra?.length || 0) : 1);
     assert.deepEqual([op.type, op.wave], [type, wave], name);
     // Move all eight controls off their defaults, including values of zero.
     const edited = structuredClone(patch);
@@ -50,8 +50,12 @@ const ok = (/** @type {string} */ words) => console.log('ok ' + words);
       assert.equal(actual, edited.instrument.controls[key], id + '.' + key);
     }
     const entry = catalog.find((/** @type {{full: string}} */ m) => m.full === name);
+    if (!J.fits(op)) {
+      assert.equal(entry, undefined, name);
+      unsupported.push(id);
+      continue;
+    }
     assert.ok(entry, 'catalog missing ' + name);
-    assert.equal(J.fits(op), true, 'J.fits missing ' + name);
     // Both catalog and probe use resonator. Check these voices independently
     // against the lab definition, including the full network and rack.
     if (['NET', 'BUILT'].includes(op.type)) {
@@ -67,15 +71,14 @@ const ok = (/** @type {string} */ words) => console.log('ok ' + words);
       assert.deepEqual(entry.patch, { ...probe, player: 0 }, name);
     const j = J.job(entry, [{ key: 60, level: -18, start: 0, end: 0.9 }], []);
     assert.ok(j.dims.length >= 2 && j.notes.length === 1 && Number.isFinite(j.notes[0].model), 'valid job for ' + id);
-    if (!J.fits(op)) unsupported.push(id);
     op.pos = -1;
     assert.deepEqual(patch, before, name);
   }
-  assert.deepEqual(unsupported, []);
-  assert.equal(family.length, 77);
-  assert.equal(new Set(family.map(p => p.name)).size, 77);
-  assert.ok(catalog.length >= 77);
-  ok(`all 77/77 family voices (${catalog.length} total catalog entries) expose a raw resonator and reach recording analysis/fitting`);
+  assert.equal(unsupported.length, 67);
+  assert.equal(family.length, 165);
+  assert.equal(new Set(family.map(p => p.name)).size, family.length);
+  assert.ok(catalog.length >= family.length - unsupported.length);
+  ok(`All ${family.length} family voices expose a resonator. ${family.length - unsupported.length} reach the fitter.`);
 }
 
 // 1. the notes

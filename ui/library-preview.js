@@ -198,7 +198,7 @@ function instrument(op, patch, pictures) {
   const pic = pictures.modelPic(op, patch);
   if (pic) {
     pic.setAttribute('role', 'img');
-    pic.setAttribute('aria-label', root.S88ModelShapes.of(op).name);
+    pic.setAttribute('aria-label', root.S88ModelShapes.of(op)?.name || patch.name);
   }
   return pic;
 }

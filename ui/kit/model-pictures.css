@@ -3,40 +3,16 @@
   --mp-lit: #E0400A; --mp-move: #0F56D9; display: block; background: var(--screen-bg); border: var(--b1); box-sizing: border-box; user-select: none; }
 .mp * { vector-effect: non-scaling-stroke; }
 .mp [class^="mp-"] { stroke: var(--mp-line); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; fill: none; }
-.mp .mp-w { fill: var(--mp-wood); } .mp .mp-W { fill: var(--mp-dark); } .mp .mp-m { fill: var(--mp-metal); } .mp .mp-b { fill: var(--mp-brass); } .mp .mp-k { fill: var(--mp-black); } .mp .mp-s { fill: var(--mp-skin); } .mp .mp-d { fill: #17120E; stroke: none; } .mp .mp-red { fill: var(--mp-red); } .mp .mp-cy { fill: #3FB6D9; } .mp .mp-bg { fill: var(--screen-bg); }
-.mp .mp-t { stroke-width: .6; opacity: .6; } .mp .mp-g { stroke-width: .6; opacity: .75; } .mp .mp-gr { stroke: var(--red); stroke-width: .8; } .mp .mp-fret { stroke: #E4E0D4; stroke-width: 1; } .mp .mp-stay { stroke: var(--mp-brass); stroke-width: 3; } .mp .mp-sand { stroke: #FFF6DA; stroke-width: 2.5; }
-/* the string, bar or pipe that sounds: lit, and never the blue of what can be moved */
-.mp .mp-play { stroke: var(--mp-lit); stroke-width: 2.5; filter: drop-shadow(0 0 .7px #fff); }
-.mp :is(.mp-hot, .mp-stop) { fill: var(--mp-lit); }
-.mp .mp-bridge { stroke: var(--mp-dark); stroke-width: 3; }
-.mp .mp-fh { stroke-width: 2.5; }
-.mp .mp-cord { stroke-width: 2.5; stroke: var(--ink); }
-.mp .mp-lid { stroke: var(--ink); stroke-dasharray: 6 4; stroke-width: 1.5; fill: color-mix(in srgb, var(--mp-black) 10%, transparent); }
-.mp .mp-press { fill: var(--mp-red); opacity: .7; }
-.mp .mp-rod { stroke-width: 6; stroke: #8C97A3; }
-.mp .mp-pickup { fill: var(--mp-black); }
-.mp .mp-air { stroke: #5C6B78; stroke-width: 2; }
-/* what plays it */
-.mp .mp-bow { stroke: var(--ink); stroke-width: 4; }
-.mp .mp-stick { stroke: var(--ink); stroke-width: 2.5; }
-.mp .mp-hit { fill: #fff; stroke-width: 1.5; }
-
-/* WHAT MOVES: one blue, and a grip. The part itself, its rail with a stop at each end, and its capsule */
-.mp .mp-tool:not(.mp-stays) :is(.mp-bow, .mp-stick) { stroke: var(--mp-move); }
-.mp .mp-tool:not(.mp-stays) .mp-hit { fill: var(--mp-move); stroke: #fff; }
-.mp .mp-has-lid .mp-lid { stroke: var(--mp-move); stroke-width: 1.75; }
-.mp .mp-has-pickup .mp-pickup { fill: var(--mp-move); stroke: #fff; }
+.mp .mp-w { fill: var(--mp-wood); } .mp .mp-k { fill: var(--mp-black); }
 .mp .mp-rail-edge { stroke: #fff; stroke-width: 6; opacity: .85; }
 .mp .mp-rail { stroke: var(--mp-move); stroke-width: 3; }
 .mp .mp-stem { stroke: var(--mp-move); stroke-width: 1.5; }
 .mp .mp-dot { fill: var(--mp-move); stroke: #fff; stroke-width: 1.5; }
 .mp .mp-rail-hit { stroke: transparent; stroke-width: 26; }
 /* what moves is taken by its grip, its rail or itself */
-.mp-grab, .mp [data-of], .mp .mp-has-lid .mp-lid, .mp .mp-has-pickup .mp-pickup { cursor: grab; touch-action: none; }
+.mp-grab, .mp [data-of] { cursor: grab; touch-action: none; }
 /* (ui/kit/hold.js says when a finger has it, and until then the page scrolls) */
-.mp-over :is(.mp-grab, [data-of], .mp-lid, .mp-pickup) { touch-action: pan-x pan-y !important; }
-.mp .mp-lid { pointer-events: none; }
-.mp .mp-has-lid .mp-lid { pointer-events: stroke; }
+.mp-over :is(.mp-grab, [data-of]) { touch-action: pan-x pan-y !important; }
 .mp-grab:focus { outline: none; }
 .mp .mp-ring { fill: transparent; stroke: none; }
 .mp .mp-cap { fill: var(--mp-move); stroke: #fff; stroke-width: 2; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
@@ -48,7 +24,7 @@
 .mp.mp-moving .mp-grab:not(.mp-held) { opacity: .45; }
 .mp.mp-moving .mp-say { font-weight: 700; }
 /* what stays was pressed: what moves shows itself */
-.mp.mp-look :is(.mp-body, .mp-tool) { opacity: .45; }
+.mp.mp-look image { opacity: .45; }
 .mp.mp-look .mp-cap { animation: mp-look .5s ease-in-out 3 alternate; }
 @keyframes mp-look { to { stroke-width: 7; stroke: color-mix(in srgb, var(--mp-move) 45%, #fff); } }
 @media (prefers-reduced-motion: reduce) { .mp.mp-look .mp-cap { animation: none; stroke-width: 6; } }

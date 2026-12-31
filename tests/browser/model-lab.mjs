@@ -45,12 +45,11 @@ async function allSizes(page, phone) {
     dock.style.cssText = 'position:fixed;left:0;top:0;z-index:9999';
     document.body.append(dock);
     const specs = Object.values(S88InstrumentSpecs);
-    if (specs.length !== 77) throw Error('Expected 77 panels');
+    if (specs.length !== 165) throw Error('Expected 165 panels');
     try {
       for (const spec of specs) {
-        const url = 'art/instruments/' + spec.id + '.svg';
         const panel = S88ModelLab.face({
-          spec, t: S88L10n.t, art: { piano: url, model: url, hammer: 'art/instruments/hammer.svg' },
+          spec, t: S88L10n.t, art: { hammer: 'art/instruments/hammer.svg' },
           source: values => S88InstrumentKit.instrumentToSpl({ id: spec.id, family: spec.family, controls: values }, spec),
         });
         dock.replaceChildren(panel);
@@ -66,10 +65,10 @@ async function allSizes(page, phone) {
               const body = get('.ff-body');
               if (body.scrollWidth > body.clientWidth + 1) fail('horizontal scroll');
               if (width >= 960 && body.scrollHeight > body.clientHeight + 1) fail('vertical scroll');
-              const picture = get('.ml-figure img').getBoundingClientRect();
+              const picture = get('.ml-figure').getBoundingClientRect();
               if (!picture.width || !picture.height) fail('hidden illustration');
               if (get('.ml-view').firstElementChild !== get('.ml-picture')) fail('reading order');
-              if (mode === 'edit' && panel.querySelectorAll('.ml-grip[role=slider]').length !== 2) fail('handles');
+              if (mode === 'edit' && panel.querySelectorAll('.ml-section .ml-grip[role=slider]').length !== 2) fail('handles');
               for (const target of panel.querySelectorAll('button,select,.rg,.ml-grip,textarea')) {
                 const r = target.getBoundingClientRect();
                 if (Math.min(r.width, r.height) < 43.99) fail('target ' + target.outerHTML.slice(0,100));
@@ -133,7 +132,7 @@ async function exercise(viewport) {
     }, name);
     await page.locator('.model-lab[data-instrument="' + id + '"]:visible').waitFor();
     assert.equal((await state()).id, id);
-    await lab.locator('.ml-figure img').evaluate(img => img.decode());
+    if (await lab.locator('.ml-figure img').count()) await lab.locator('.ml-figure img').evaluate(img => img.decode());
     assert.equal((await lab.locator('.ml-hear').innerText()).trim(), 'Hear ' + note);
     await mode('edit');
     assert.deepEqual(await lab.evaluate(measure), [], name + ' Edit');
@@ -152,7 +151,7 @@ async function exercise(viewport) {
     }
     if (id === 'concert-grand' || id === 'violin') {
       const [one,two] = Object.keys((await state()).controls);
-      const grip = lab.locator('.ml-grip').first();
+      const grip = lab.locator('.ml-section .ml-grip').first();
       const prior = await state();
       await pull(page, grip, viewport.width === 390);
       for (const k of [one,two]) assert.notEqual((await state()).controls[k], prior.controls[k], k);
@@ -170,9 +169,10 @@ async function exercise(viewport) {
     }
     for (let section = 0; section < 4; section++) {
       await lab.locator('[data-part="' + section + '"]').click();
-      assert.equal(await lab.getByRole('slider').count(), 4);
+      const projected = await lab.locator('.ml-pointer').count() ? 2 : 0;
+      assert.equal(await lab.getByRole('slider').count(), 4 + projected);
       assert.equal(await lab.locator('.rg[role=slider]').count(), 2);
-      assert.equal(await lab.locator('.ml-grip[role=slider][tabindex="0"]').count(), 2);
+      assert.equal(await lab.locator('.ml-grip[role=slider][tabindex="0"]').count(), 2 + projected);
       assert.deepEqual(await lab.evaluate(measure), [], name + ' section ' + section);
     }
     await mode('play');

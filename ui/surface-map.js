@@ -240,7 +240,14 @@ function soundPicture(t) {
   // (one that plays another's instrument: where its notes go)
   const into = g.TR.midiInto(t);
   if (into >= 0) return { id: 'midi', name: msg('midi-to') + ' ' + g.nice(S().tracks[into].name), wide: 1, src: wide => signOf('midi', wide), sign: signOf('midi')[0] };
-  const tr = S().tracks[t], key = tr.mode === 3 ? tr.kit : tr.patch || tr, is = W.S88SynthIcons.of(tr), had = key && sounds.get(key);
+  const tr = S().tracks[t];
+  if (!tr) return;
+  const is = W.S88SynthIcons.of(tr);
+  const photo = tr.mode < 3 && W.S88ModelPictures?.photo(M.layers(tr.patch)[0], tr.patch);
+  if (photo) {
+    return { id: is.id, name: is.name, wide: 1.6, src: () => [photo.src], sign: signOf(is.id)[0] };
+  }
+  const key = tr.mode === 3 ? tr.kit : tr.patch || tr, had = key && sounds.get(key);
   if (had?.id === is.id) {
     const [sign] = signOf(is.id);
     const src = wide => (had.drawn ? sharp(had.at, [360, 720, 1440], wide * FINE, size => had.drawn(size / 360)) : signOf(is.id, wide));
