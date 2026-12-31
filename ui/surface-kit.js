@@ -5,10 +5,6 @@ const P = W.S88Plain;
 if (!P) return;
 const song = () => W.S88.song;
 P._undo = W.S88Doc;
-P.meters = {
-  get source() { return W.S88; },
-  said: (...a) => W.S88RackLabs.said(...a)
-};
 P.onEdit = heard => {
   const list = W.S88Doc?.listeners;
   list?.push(heard);
@@ -16,11 +12,6 @@ P.onEdit = heard => {
     const i = list?.indexOf(heard) ?? -1;
     if (i >= 0) list.splice(i, 1);
   };
-};
-P.filterPlot = {
-  get types() { return W.S88.FILTERS; },
-  uses: (...a) => W.S88.filterUses(...a),
-  curve: (...a) => W.S88D.filterCurve(...a)
 };
 P.commandIcon = id => W.S88C?.get?.(id)?.icon;
 P.tableSets = () => W.S88D.tableSets(song());

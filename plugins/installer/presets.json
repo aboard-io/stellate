@@ -1,14 +1,14 @@
 {
-  "model": 381,
+  "model": 411,
   "rack": 573,
-  "analog": 161,
+  "analog": 140,
   "cubic": 125,
   "fm": 44,
   "sampler": 353,
-  "voice": 48,
-  "drums": 108,
+  "voice": 44,
+  "drums": 109,
   "clockwork": 9,
   "drone-lab": 41,
-  "effects-grid": 313,
+  "effects-grid": 321,
   "loop-lab": 18
 }

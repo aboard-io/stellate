@@ -27,7 +27,8 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_D
   "${CMAKE_SOURCE_DIR}/plugins/drone-presets.json" "${CMAKE_SOURCE_DIR}/kits/instrument-kit/spec.mjs"
   "${CMAKE_SOURCE_DIR}/ui/spl/racks.json" "${CMAKE_SOURCE_DIR}/ui/presets/patches.json" "${CMAKE_SOURCE_DIR}/ui/presets/kits.json"
   "${CMAKE_SOURCE_DIR}/plugins/settings.mjs" "${CMAKE_SOURCE_DIR}/plugins/resources.mjs"
-  "${CMAKE_SOURCE_DIR}/plugins/page.mjs" "${CMAKE_SOURCE_DIR}/plugins/shared.mjs"
+  "${CMAKE_SOURCE_DIR}/plugins/page.mjs" "${CMAKE_SOURCE_DIR}/plugins/page-parts.mjs" "${CMAKE_SOURCE_DIR}/plugins/shared.mjs"
+  "${CMAKE_SOURCE_DIR}/tools/later.mjs"
   "${CMAKE_SOURCE_DIR}/plugins/ui/plugin.html" "${CMAKE_SOURCE_DIR}/plugins/ui/shell.css"
   "${CMAKE_SOURCE_DIR}/plugins/ui/shell.js")
 string(JSON S88_PLUGIN_VERSION GET "${S88_CATALOG}" version)

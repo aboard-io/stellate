@@ -205,7 +205,13 @@ for (const {id,name,kind,size} of catalog.plugins) {
     const strip=face.querySelector('.strip');
     if(kind==='track'||grid) {
       assert(strip && face.querySelector('.sound-art'),id);
-      if(id==='model' && !i) assert(face.querySelector('.mpic')?.innerHTML.includes('<path'));
+      if(id==='model') {
+        // The whole instrument stands in the panel: a picture that is in this bundle.
+        const image=face.querySelector('.sound-art')?.querySelector('img');
+        const src=String(image?.getAttribute('src') || Reflect.get(image||{},'src') || '');
+        assert(src && fs.existsSync(`${base}/${id}/page/${src.replaceAll('/','__')}`),
+          `${meta.presets[i]} has no picture: ${src || 'none'}`);
+      }
       const compact=strip.querySelectorAll('.rg');
       const ranges=face.querySelectorAll('input').filter(e=>Reflect.get(e,'type')==='range');
       if(grid) {

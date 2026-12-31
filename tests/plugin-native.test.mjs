@@ -4,12 +4,27 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { distribution, payloads } from '../tools/package_mac_vsts.mjs';
+import { hosts, missingParts } from '../plugins/page-parts.mjs';
 import { downloadPage } from '../plugins/installer/page.mjs';
 
 const read = (/** @type {string} */ f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 /** @type {{plugins:(PluginEntry & {target:string})[]}} */
 const {plugins} = JSON.parse(read('plugins/catalog.json'));
 const wrapper = (/** @type {string} */ name) => read('third_party/clap-wrapper/src/' + name);
+
+test('page declarations require actual providers, including the math behind a plot', () => {
+  const track = ['kit/plain.js', 'kit/controls.js', 'model.js', 'os/core/defs.js', '@track.js'];
+  const filter = hosts('analog', track);
+  assert.deepEqual(missingParts('analog', [...track, ...filter]), []);
+  assert.match(missingParts('analog', track).join(), /@track.js needs S88Plain.filterPlot/);
+  assert.match(missingParts('analog', [...track, 'surface-filter-plot.js']).join(), /needs S88D.filterCurve/);
+  assert.deepEqual(hosts('effects-grid', ['@track.js']), []);
+  assert.deepEqual(missingParts('fm', track), []);
+  assert.match(missingParts('loop-lab', ['kit/lfo-shape.js']).join(), /needs S88Plain.lfo/);
+  const drone = ['kit/plain.js', 'surface-meters.js', '@drone.js'];
+  assert.match(missingParts('drone-lab', drone).join(), /needs S88.watch/);
+  assert.deepEqual(missingParts('drone-lab', [...drone, '@shell.js']), []);
+});
 
 test('one installer, three suite bundles and one self-contained app for the collection', () => {
   assert.deepEqual(plugins.map(p=>p.id),['model','rack','analog','cubic','fm','sampler','voice','drums',
