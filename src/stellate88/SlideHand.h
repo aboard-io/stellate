@@ -27,13 +27,14 @@ struct Manner {
     float still;          // how often it does not
     float slow = 1;       // how long it takes over a way, against the bar
     bool pedals = false;  // some moves are a pedal's: the bar stays, and the string is pulled up to a stop
+    bool scoop = false;   // approach the end of a slide from below
 };
 
 // the patch's sliding player, or null: its glide is then the plain curve it always was. `open`: the note is an open string
 inline const Manner* mannerOf(const Patch& P, int note, bool& open) {
     static constexpr Manner BAR { 24, .30f, 16, 5.2f, .25f }, STEEL { 20, .22f, 18, 4.6f, .2f, 1, true };
     static constexpr Manner THUMB { 24, .22f, 15, 3.6f, .35f, 1.7f }, FINGER { 18, 0, 0, 5, 1 };
-    static constexpr Manner BASS { 12, .23f, 10, 4.6f, .24f, 1.2f };
+    static constexpr Manner BASS { 12, 0, 0, 4.6f, 1, 1.2f, false, true };
     enum { FRETLESS = 16, GUQIN = 22, RESONATOR = 32, PEDAL_STEEL = 33 }; // (GUITAR's models)
     open = false;
     if (const int k = soloPlucked(P); k >= 0) {
@@ -117,6 +118,7 @@ inline Move slide(const Manner& m, const Asked& a, uint32_t seed) {
         // a quick hand is the likelier to go past; one in three stops short and creeps up
         const float speed = far_ / std::max(v.run, .02f);
         v.past = m.past / 100 * end * (end > 0 ? std::min(1.f, speed / 25) : .8f);
+        if (m.scoop) v.past = std::copysign(std::fabs(v.past), a.from - a.to);
         v.settle = .05f + .1f * slow;
     }
     if (a.since > 0) v.run = std::min(v.run, .6f * a.since);         // (a hand in a hurry is in a hurry all the way)

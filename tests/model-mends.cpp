@@ -606,14 +606,22 @@ void plucked() {
         const auto op = factory(id).ops[0];
         check(guitar::profOf(op.wave).buzz[1] == 1 &&
               bright(op,112) > 1.5*bright(op,80), "hard stroke strikes frets");
+        Player zero(op, 40, 48000, 0), soft(op, 40, 48000, 1.f/127);
+        check(zero.energy(2400) > .8*soft.energy(2400), "continuous soft stroke");
+        Player high(op, 127, 44100);
+        check(high.energy(512) > 0, "keep the highest fundamental");
     }
     const auto fretless = factory("fretless-bass");
     const auto& op = fretless.ops[0];
     bool open = false;
     const auto* manner = hand::mannerOf(fretless,31,open);
-    check(manner && !open && manner->shake > 0 && manner->under > 0, "sliding finger");
-    check(guitar::profOf(op.wave).buzz[1] == 2 &&
-          bright(op,100,11040) > 2*bright(op,100), "board contact blooms");
+    check(manner && !open && !manner->under && !manner->shake, "plain fretless attack");
+    if (!manner) return;
+    const auto slide = hand::slide(*manner, {47,50,.15f,1,0,false,false}, 7);
+    check(slide.past < 0 && slide.at(1,50) == 50, "slide scoops up to pitch");
+    const double soft = bright(op,80,17000), hard = bright(op,115,17000);
+    check(guitar::profOf(op.wave).buzz[1] == 2 && hard > 1.5*soft &&
+          hard < 3*soft && bright(op,115,4800) < 1.2*soft, "subtle late board contact");
 }
 
 void saved() {

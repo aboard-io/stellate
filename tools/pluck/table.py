@@ -52,16 +52,23 @@ def profile(g):
     # Playing setup over the measured response. Swing, obstacle, gap,
     # reach, loss and softness (Guitar.h).
     if g == 'upright':
-        p['open'] = [28, 33, 38, 43]
-        # Balance the same register across the new string breaks.
-        for i, trim in enumerate([-1.8, -.65, 0, .5]):
-            p['gain'][i] += trim
+        opens = [28, 33, 38, 43]
+        # Keep the bridge losses and stiffness at a given pitch
+        # when the measured strings move to their new open pitches.
+        for i, key in enumerate(opens):
+            ratio = 2 ** ((key - p['open'][i]) / 12)
+            p['w'][i] *= ratio
+            p['B0'][i] *= ratio ** 2
+        p['open'] = opens
+        p['gain'] = [6.02, .78, 1.45, 1.48]
+        p['gainUp'][0] = -1.55
     if g == 'slap':
-        p['buzz'] = [.84, 1, 1.7, 0, .14, .07]
+        p['buzz'] = [.76, 1, 1.7, 0, .04, .07]
         # Allow for the energy lost to the frets on hard strokes.
         p['lev'][2] += 1.0
+        for i in range(int(p['strings'])): p['gain'][i] += .48
     if g == 'pop': p['buzz'] = [.75, 1, 1.7, 0, .03, .15]
-    if g == 'fretless': p['buzz'] = [.84, 2, 1.7, .06, .02, .85]
+    if g == 'fretless': p['buzz'] = [.84, 2, 1.7, .06, .01, 4.5]
     if g in ('slap', 'pop'): p['fc'][2] *= 1.12
     if g == 'dulcimer': p['fc'][2] = 2200
     return p, note
