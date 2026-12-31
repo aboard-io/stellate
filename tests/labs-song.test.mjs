@@ -131,6 +131,13 @@ for (const type of Object.keys(M.LABS)) {
   const at={t:0,slot:0}, get=()=>M.song.tracks[0].inserts[0];
   assert.notEqual(C.exec('insert.add',{...at,type}),false);
   const x=get(), sheet=defs.sheetOf(x,M.song);
+  const output=sheet.params.findIndex(q=>q.id==='OUTPUT');
+  const trim=window.S88FxShapes.reduction(sheet,x.p,1.6);
+  assert.ok(output>=0 && trim,type);
+  assert.ok(Math.abs(x.p[output]-trim.values[output]-10)<1e-6);
+  const floor=x.p.slice();
+  floor[output]=0;
+  assert.equal(window.S88FxShapes.reduction(sheet,floor,1.6),undefined);
   assert.equal(sheet.presets.length,M.LABS[type].presets.length);
   assert.equal(M.INS_COST[type],M.labCost(type,x.p));
   assert.equal(M.dspLoad({mix:{inserts:[x]}}).load,M.INS_COST[type]);
@@ -637,10 +644,21 @@ assert.notEqual(M.song.tracks[0].inserts[0].prog,original.prog);
   assert.ok(D.load(song()));
   const at={t:0,slot:0},get=()=>M.song.tracks[0].inserts[0];
   assert.notEqual(C.exec('insert.add',{...at,type:'LOOPLAB'}),false);
+  const ran=await window.S88Spl.run('insert.param track=0 slot=0 setting=48 value=-37',window.S88App.splHost);
+  assert.ok(ran.ok,ran.error);
+  assert.equal(get().p[48],-37);
   const host={at,id:'tracks.0.inserts.0',get,song:()=>M.song,nice:s=>s,
     paint(){},run:(id,args)=>C.exec(id,{...at,...args})};
   global.S88Frames.on=()=>{};
+  const shapes=Reflect.get(window,'S88FxShapes'),view=shapes.view;
+  /** @type {((word:string,text:string,side:string,alerts:string[],over:number)=>void)[]} */
+  const readings=[];
+  shapes.view=(/** @type {{say:(typeof readings)[number]}} */ spec)=>{
+    readings.push(spec.say);
+    return view(spec);
+  };
   const face=defs.face(host,{inline:true});
+  shapes.view=view;
   const buttons=()=>face.querySelectorAll('button');
   const click=key=>buttons().find(e=>e.dataset.k?.endsWith(key)).onclick();
   for(const e of face.querySelectorAll('button,[role=slider]')) {
@@ -653,7 +671,7 @@ assert.notEqual(M.song.tracks[0].inserts[0].prog,original.prog);
   for(const i of [1,2,3,0]) {
     click('.part.'+i);
     const k=i*12;
-    assert.equal(face.querySelector('.loop-steps').children.length,64);
+    assert.equal(face.querySelectorAll('.loop-pair').length,4);
     for(const [j,v] of [[1,8],[2,2],[3,72],[4,37],[5,100],[6,1],[7,1],[9,65],[10,7]]) {
       const before=shape.look(470,272);
       if(j===1||j===2) click('.p.'+(k+j)+':'+v);
@@ -663,17 +681,47 @@ assert.notEqual(M.song.tracks[0].inserts[0].prog,original.prog);
       assert.equal(get().p[k+j],v);
       const after=shape.look(470,272);
       assert.doesNotMatch(after.html,/NaN|Infinity|undefined/);
-      assert.notEqual(before.html,after.html);
+      if([1,2,6,7].includes(j)) assert.notEqual(before.html,after.html);
+      else assert.equal(before.html,after.html);
       assert.equal(Object.keys(after.at).length,4);
     }
   }
   click('.preset');
   face.querySelector('.lab-pick-btn').onclick();
-  assert.deepEqual(get().p.filter((_,k)=>k%12===2),[2,4,3,5]);
-  assert.deepEqual(get().p.filter((_,k)=>k%12===5),[100,100,100,100]);
+  assert.deepEqual(get().p.slice(0,48).filter((_,k)=>k%12===2),[2,4,3,5]);
+  assert.deepEqual(get().p.slice(0,48).filter((_,k)=>k%12===5),[100,100,100,100]);
+  const pans=[-100,-40,40,100];
+  for(const [i,value] of pans.entries()) {
+    const k=48+i;
+    const pan=face.querySelectorAll('.rg').find(e=>e.dataset.k.endsWith('.p.'+k));
+    pan.put(value,'key');
+    assert.equal(get().p[k],value);
+    pan.back();
+    assert.equal(get().p[k],0);
+    pan.put(value,'key');
+  }
   const safe=B.encode(get());
   const decoded=B.decode('LOOPLAB',safe);
-  assert.equal(Object.keys(decoded.values).length,32);
+  const old=B.decode('LOOPLAB',safe.replace(',-100,-40,40,100]',']'));
+  assert.equal(old.values[48],0);
+  assert.equal(old.values[51],0);
+  assert.equal(Object.keys(decoded.values).length,36);
+  assert.equal(decoded.values[48],-100);
+  const cut=window.S88FxShapes.reduction(sheet,get().p,4);
+  assert.match(cut.text,/6 dB/);
+  const beforeCut=get().p.slice();
+  const lower=face.querySelector('.ff-lower');
+  assert.ok(readings[0]);
+  readings[0]('live','','',['Clipping'],4);
+  assert.equal(lower.hidden,false);
+  lower.onclick();
+  assert.ok(lower.hidden);
+  assert.match(face.querySelector('.ff-lowered').textContent,/6 dB/);
+  assert.deepEqual(get().p,cut.values);
+  assert.ok(Math.abs(get().p[5]-50.1187)<.001);
+  assert.deepEqual(get().p.slice(48),pans);
+  D.undo();
+  assert.deepEqual(get().p,beforeCut);
   for(const i of [0,1,8,11]) assert.equal(decoded.values[i],undefined);
   assert.throws(()=>B.decode('LOOPLAB',safe.replace('[2,','[6,')));
   click('.preset');
@@ -681,8 +729,8 @@ assert.notEqual(M.song.tracks[0].inserts[0].prog,original.prog);
   face.querySelector('.lab-folders').children.find(b=>b.dataset.folder==='interplay').onclick();
   assert.equal(face.querySelectorAll('.lab-pick-btn').length,4);
   face.querySelector('.lab-pick-btn').onclick();
-  assert.deepEqual(get().p.filter((_,k)=>k%12===6),[0,1,0,1]);
-  assert.deepEqual(get().p.filter((_,k)=>k%12===1),[8,8,8,8]);
+  assert.deepEqual(get().p.slice(0,48).filter((_,k)=>k%12===6),[0,1,0,1]);
+  assert.deepEqual(get().p.slice(0,48).filter((_,k)=>k%12===1),[8,8,8,8]);
   click('.part.1');
   click('.p.18'); // Every state at the same direction and position.
   const row=[0,0,50,...get().p,...Array(16).fill(0)];
@@ -692,9 +740,12 @@ assert.notEqual(M.song.tracks[0].inserts[0].prog,original.prog);
   M.transport={playing:true};
   const pictures=new Set(),icons=new Set();
   for(const [code,mode] of [[0,1],[5,0],[1,2],[2,3],[3,2],[4,2]]) {
-    row[55]=code;
-    row[56]=320;
+    row[59]=code;
+    row[60]=320;
     face.show();
+    const length=face.querySelector('.loop-length');
+    assert.equal(length.getAttribute('aria-disabled'),String(!!code));
+    if(code) assert.match(length.querySelector('.loop-note').textContent,/Clear/);
     const take=buttons().find(e=>e.dataset.k?.endsWith('.take.1'));
     icons.add(take.firstChild.innerHTML);
     pictures.add(shape.look(470,272).html);

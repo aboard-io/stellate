@@ -2,6 +2,7 @@
 // The impulse response is circular so reflections crossing the splice wrap
 // into the start of the next recording. No per-block history or allocation.
 #pragma once
+#include "CopyWord.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -42,9 +43,10 @@ public:
         for (int i = 0; i < count; ++i) taps[i].weight *= amount / total;
     }
 
-    int16_t sample(const int16_t* data, long len, long frame, int ch, double colour = 0) const {
+    template<class T = int16_t, class Source>
+    T sample(const Source& data, long len, long frame, int ch, double colour = 0) const {
         const double input = data[2*frame+ch];
-        if (direct == 1) return int16_t(input);
+        if (direct == 1) return T(input);
         double out = direct * input;
         for (int i = 0; i < count; ++i) {
             const auto& tap = taps[i];
@@ -59,7 +61,7 @@ public:
             out += tap.weight * (x + tap.fraction * (y-x));
         }
         out += colour * (input - out);
-        return int16_t(std::clamp(std::lround(out), -32768L, 32767L));
+        return copyWord<T>(out);
     }
 private:
     struct Tap { long delay; double fraction, blur, weight; };

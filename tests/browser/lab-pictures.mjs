@@ -69,6 +69,12 @@ async function exercise(p,type,width) {
         const g=pic.locator('.fs-grip[data-k="'+key+'"]');
         seen.add(key);
         const [x,y]=await g.evaluate(center),axis=await g.getAttribute('data-axis');
+        if(type==='LOOPLAB') {
+          const n=Number(await g.getAttribute('aria-valuenow'));
+          await g.press('Shift+ArrowRight');
+          assert.equal(Number(await g.getAttribute('aria-valuenow')),n+1);
+          continue;
+        }
         const bounds=await pic.boundingBox();
         const sign=(v,a,n)=>v<a+n/2?1:-1;
         const dx=axis.includes('x')?sign(x,bounds.x,bounds.width)*5:0;
@@ -116,6 +122,7 @@ async function exercise(p,type,width) {
       for(const k of keys) {
         const e=query(k);
         if(!e || (!first && !e.closest('.lab-bank') && type!=='LOOPLAB')) continue;
+        if(type==='LOOPLAB' && [3,4,9,10].includes(Number(k)%12)) continue;
         const before=plot(),v=e.stands?.();
         const settings=S88.song.tracks[t].inserts[0].p.slice();
         if(v!=null) e.put(v>70?v-27:v+27,'picture'+k,true);

@@ -203,7 +203,11 @@
     "restore4": "Recalls the first recording.",
     "dip4": "Sets the depth of a periodic drop in level during copying.",
     "period4": "Sets the time between dips in sixteenth notes.",
-    "undo4": "Returns to the copy saved before overdubbing."
+    "undo4": "Returns to the copy saved before overdubbing.",
+    "pan1": "Moves A left or right. Zero is center.",
+    "pan2": "Moves B left or right. Zero is center.",
+    "pan3": "Moves C left or right. Zero is center.",
+    "pan4": "Moves D left or right. Zero is center."
    },
    "see": [
     "looplab"

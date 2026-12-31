@@ -390,7 +390,7 @@ function plan(source,opts) {
               t:scope==='fine'?range.map(x=>x+(track.patch.tuningCents || 0)):range});
           }
           value=(inst.controls[control]-Number(range[0]))/(Number(range[1])-Number(range[0]));
-        } else if (x) value=Number(k>=0 ? x.p?.[k]:x[key]);
+        } else if (x) value=Number(k>=0 ? x.p?.[k]??(x.type==='LOOPLAB' && k>=48?0:undefined) : x[key]);
         else value=Number(key==='decay'?track.decay:track.patch?.[key==='cutoff'?'cut':key==='env'?'fenv':key]);
         if (!Number.isFinite(value)) continue;
         if (!key.startsWith('model:')) value=position(table,value);

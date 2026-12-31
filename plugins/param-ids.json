@@ -2870,7 +2870,11 @@
   "control-restore4": {"is":"control.restore4, 0 to 1, 2 choices, 0 to 1 in the song","since":1},
   "control-dip4": {"is":"control.dip4, 0 to 100, 0 to 100 in the song","since":1},
   "control-period4": {"is":"control.period4, 1 to 64, 1 to 64 in the song","since":1},
-  "control-undo4": {"is":"control.undo4, 0 to 1, 2 choices, 0 to 1 in the song","since":1}
+  "control-undo4": {"is":"control.undo4, 0 to 1, 2 choices, 0 to 1 in the song","since":1},
+  "control-pan1": {"is":"control.pan1, -100 to 100, -100 to 100 in the song","since":2},
+  "control-pan2": {"is":"control.pan2, -100 to 100, -100 to 100 in the song","since":2},
+  "control-pan3": {"is":"control.pan3, -100 to 100, -100 to 100 in the song","since":2},
+  "control-pan4": {"is":"control.pan4, -100 to 100, -100 to 100 in the song","since":2}
  },
  "mod-lab": {
   "control-speed": {"is":"control.speed, 0.02 to 20 log, 0 to 100 in the song","since":1},

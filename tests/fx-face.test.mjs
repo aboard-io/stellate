@@ -86,13 +86,14 @@ assert.deepEqual(ctx.x(), { ...source, p: [43, ...before.p.slice(1)], mix: 25, k
 ctx.drafts.on = 'a'; assert.deepEqual(ctx.x(), before); assert.deepEqual(source, before);
 ok('both versions own their controls, Mix, bypass and trigger without touching the song');
 
-const callbacks = new Map(), view = { place: { t: 0, slot: 0 }, sheet: pitch };
+const callbacks = new Map(), view = { place: { t: 0, slot: 0 }, sheet: {...pitch,lab:{kind:"pitch"}}, p:()=>Array(pitch.params.length).fill(50) };
 globalThis.S88.watch = (_, kind, fn) => { callbacks.set(kind, fn); return () => callbacks.delete(kind); };
 const watched = S.taps(view, ['level', 'gain'], () => {});
 assert.equal(watched.word(), '');
 callbacks.get('level')({ live: true, in: [-6], out: [1] }); assert.equal(watched.word(), '');
 callbacks.get('gain')({ live: true, gr: [-1] }); assert.equal(watched.word(), 'live');
 assert.ok(watched.alerts(false).some(s => /clipping/i.test(s)));
+assert.equal(S.reduction({params:[]},[],1),undefined);
 globalThis.S88.watch.fake = true; assert.equal(watched.word(), 'test');
 callbacks.get('level')({ live: false }); assert.equal(watched.word(), '');
 watched.stop(); assert.equal(callbacks.size, 0);

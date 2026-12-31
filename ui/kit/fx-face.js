@@ -28,8 +28,8 @@ function sheetOf(x, s) {
   if (x.type === 'LOOPLAB') {
     const fields = ['take','length','machine','wear','return','level','reverse','frozen','reset','breathe','period','undo'];
     const params = defs.map((q,k) => {
-      const key = fields[k % 12], label = root.S88L10n ? msg('looplab-'+key) : q.label;
-      return plain(q,k,{ label: key === 'level' ? 'ABCD'[Math.floor(k/12)]+' · '+label : label,
+      const key = k>=48 ? 'pan' : fields[k % 12], label = root.S88L10n ? msg('looplab-'+key) : q.label;
+      return plain(q,k,{ label, low:q.min, high:q.max,
         unit: key === 'length' || key === 'period' ? 'steps' : q.list ? '' : '%',
         movable: !q.list, ear:'loop-'+key });
     });
@@ -125,7 +125,9 @@ function movers(host) {
   const go = (id, args, merge) => root.S88C.exec(id, args, { at: { track: at.t, pad: tr && tr.mode === 3 ? root.S88State.U.pad : null }, ...(merge && { merge }) });
   /** where the routes can take it, low and high. A wave goes both ways, the rest one way */
   const reach = (k, v) => { const l = routes(k); if (!l.length) return null; let lo = v, hi = v; const patch = tr.mode === 3 ? tr.kit[root.S88State.U.pad] : tr.patch;
-    const far = A().reachOf(patch, dest(k).id); lo += far.lo * 100; hi += far.hi * 100; return [clamp(lo, 0, 100), clamp(hi, 0, 100)]; };
+    const far = A().reachOf(patch, dest(k).id); const pan=host.get().type==='LOOPLAB' && k>=48;
+    const span=pan?200:100, min=pan?-100:0;
+    return [clamp(lo+far.lo*span,min,100),clamp(hi+far.hi*span,min,100)]; };
   return { why, dest, routes, reach,
     add: (k, src) => MV().wire({ id: dest(k).id, t: at.t, pad: tr.mode === 3 ? root.S88State.U.pad : -1 }, src),
     via: (k, value) => go('mod.via', { k, value }), amount: (i, value, merge) => go('mod.amt', { k: i, value }, merge), off: i => go('mod.remove', { k: i }) };
@@ -252,7 +254,9 @@ function context(host) {
       }
       ctx.refresh();
     },
-    many(p, merge) { p.forEach((v, k) => { if (k !== sheet.listen && v !== (ctx.x().p[k] ?? sheet.params[k].def)) ctx.change('insert.param', { k, value: v }, merge); }); },
+    many(p, merge) {
+      if (sheet.lab?.kind==='loop') return ctx.recall(p,{recall:0});
+      p.forEach((v, k) => { if (k !== sheet.listen && v !== (ctx.x().p[k] ?? sheet.params[k].def)) ctx.change('insert.param', { k, value: v }, merge); }); },
     /** the lanes of steps, for an effect that has them */
     lanes(rows, merge) { const was = M().rowsOf(ctx.x()); rows.forEach((value, k) => { if (value !== was[k]) ctx.change('insert.row', { k, value }, merge); }); },
     full() {
@@ -535,14 +539,32 @@ function face(host, o = {}) {
     solo = b;
     listenTo(host.at, b < 0 ? 0 : b + 2);
   };
-  pic = picture(ctx, false, (w, t, other, alerts = []) => {
+  let excess=0,quietUntil=0;
+  const lower=h('button',{class:'pl-b ff-lower',type:'button',hidden:true,onclick:()=>{
+    const edit=X().reduction(sheet,ctx.full(),excess);
+    if(!edit || ctx.drafts) return;
+    quietUntil=performance.now()+1300;
+    lower.hidden=true;
+    ctx.recall(edit.values,{recall:0});
+    notice(result,edit.text);
+    root.setTimeout(()=>notice(result,''),3500);
+  }},msg('fxface-clipping'));
+  const result=h('span',{class:'ff-lowered',role:'status',hidden:true});
+  if(parts) {
+    own.help(lower,msg('fxface-clipping'),'lower');
+    head.insertBefore(lower,listen||lamp||null);
+  }
+  pic = picture(ctx, false, (w, t, other, alerts = [],over=0) => {
     const row = w === 'live' && X().insertRow(meterPlace(host));
     for (const e of shown) e.position?.(row);
     side.hidden = !other;
     const caption = { transfer: 'fxface-transfer', harmonics: 'fxface-harmonics', contour: 'fxface-contour' }[sheet.beside?.kind];
     const label = other ? msg(caption || 'fxface-side') + ' · ' + msg('fxface-' + other) : '';
     if (side.textContent !== label) side.textContent = label;
-    const note = alerts.join(' · ');
+    excess=over;
+    const clip=msg('fxface-clipping');
+    lower.hidden=!!ctx.drafts || performance.now()<quietUntil || !alerts.includes(clip);
+    const note = alerts.filter(a=>a!==clip).join(' · ');
     notice(warning,note);
     if(parts) {
       const latency=sheet.lab.kind==='pitch' && M().pitchDelay(ctx.full())?'55 ms':'';
@@ -583,7 +605,7 @@ function face(host, o = {}) {
       note.setAttribute('role','status');
       root.S88Hold.rests(note,()=>root.S88Hint.show(note));
     }
-    main.prepend(info,hush);
+    main.prepend(info,hush,result);
   }
   // ---- the value over the finger, while anything is dragged
   el.addEventListener('pointerdown', e => { const s = e.target.closest('[role=slider]'); if (!s) return; let moved = false;

@@ -5,23 +5,53 @@
 
 namespace s88 {
 class Looplab {
-    static constexpr int capacity = 384000; // eight seconds at 48 kHz
+    // Grow by 32768 stereo frames without relocating a page under a reader.
+    static constexpr int chunk = 32768;
+    std::atomic<int> ready{0};
+    struct Page {
+        std::unique_ptr<float[]> blocks[192]; // 16 seconds even at 384 kHz
+        float& operator[](int i) const { return blocks[i/(2*chunk)][i%(2*chunk)]; }
+        LoopPicture::Ring ring{};
+        void trace(int i, int len) {
+            const int bin = int(int64_t(i)*ring.size()/len);
+            const auto code = [](float v) {
+                // Square-root amplitude gives quiet tails room. Both sides
+                // retain peaks up to +12 dBFS.
+                return int(std::min(255.f, std::sqrt(std::abs(v)*.5f)));
+            };
+            const int old = ring[bin];
+            ring[bin] = uint16_t(std::max(old&255,code((*this)[2*i])) |
+                                 (std::max(old>>8,code((*this)[2*i+1]))<<8));
+        }
+    } pages[16];
     struct Deck {
         // Pages never alias. Keep the pre-dub page by swapping pointers at the seam.
-        int16_t *original, *current, *next, *previous;
+        Page *original, *current, *next, *previous;
         LossMemory::Converter converter;
         int state = 0, requested = -1, len = 0, head = 0, generation = 0;
         int restore = 0, undo = 0, undoGeneration = 0;
         bool added = false, fresh = true, canUndo = false, aging = false;
-        float peak = 0;
+        float peak = 0, panL = 1, panR = 1;
+        int capacity = 0;
+        void balance(float pan) {
+            if (!pan) { panL = panR = 1; return; }
+            const double angle = (std::clamp(pan,-100.f,100.f)+100.) * .007853981633974483;
+            panL = pan >= 100 ? 0 : float(1.4142135623730951*s88m::cos(angle));
+            panR = float(1.4142135623730951*s88m::sin(angle));
+        }
         void controls(const float* p) {
             const int mode = std::clamp(int(std::round(p[0])), 0, 4);
             if (requested != mode) {
                 requested = mode;
-                if (!mode) { head = len = generation = 0; state = 0; added = canUndo = false; peak = 0; }
+                if (!mode) { original->ring = {}; head = len = generation = 0; state = 0; added = canUndo = false; peak = 0; }
                 else if (mode == 1 && !len) state = 5; // armed
                 else if (len) {
                     if (state == 1) { // Finish early, without reading past the recording.
+                        // Reproject the captured prefix. The first traversal
+                        // replaces these estimates with exact peaks.
+                        const auto before = original->ring;
+                        for (size_t i=0;i<before.size();++i) original->ring[i]=before[i*head/len];
+                        retrace = true;
                         len = head; head = 0;
                         if (len < 64) len = 0;
                     }
@@ -56,33 +86,45 @@ class Looplab {
             s.disc.groove = wear; s.disc.scratch = wear / 4; s.disc.eccentric = wear / 2;
             converter.prepare(s, len, sr, generation);
         }
-        static int16_t store(float x) {
-            return int16_t(std::lround(std::clamp(x, -1.f, 1.f) * 32767.f));
+        bool retrace = false;
+        static float store(float x) {
+            return std::round(x * 32767.f);
         }
         void tick(const float* p, const Clock& clk, double pos, float a, float b, float& left, float& right) {
             if (!state || state == 4 || !clk.running) return;
             if (state == 5) {
                 const double bar = std::max(1., clk.grid.bar), at = clk.grid.place(pos);
                 if (at - bar * std::floor(at/bar) >= clk.inc16 + 1e-8) return;
-                len = std::clamp(int(std::round(std::clamp(p[1], 1.f, 64.f) * 15. * clk.sr / std::max(1.,clk.bpm))), 64, capacity);
+                const int frames = int(std::round(std::round(std::clamp(p[1], 1.f, 64.f)) * 15. * clk.sr / std::max(1.,clk.bpm)));
+                if (frames > capacity) return; // wait for provisioning or a faster clock
+                len = std::max(64,frames);
+                original->ring = {};
+                retrace = false;
                 head = 0; state = 1;
             }
             peak *= .9998f;
             if (state == 1) {
-                original[2*head] = store(a); original[2*head+1] = store(b);
+                (*original)[2*head] = store(a); (*original)[2*head+1] = store(b);
+                original->trace(head,len);
                 peak = std::max({peak,std::abs(a),std::abs(b)});
                 if (++head == len) { state = 2; head = 0; }
                 return;
             }
             if (!len) return;
-            if (!head) begin(p,clk.sr);
+            if (!head) { begin(p,clk.sr); next->ring = {}; }
+            if (retrace) {
+                const auto bin = head*192LL/len;
+                if (!head || (head-1)*192LL/len != bin) original->ring[bin] = 0;
+                original->trace(head,len);
+                if (head+1 == len) retrace = false;
+            }
             const auto* src = generation ? current : original;
             const int i = p[6] >= .5f ? len-1-head : head;
             const float gain = std::clamp(p[5],0.f,150.f) * .01f;
             // A short ramp on playback only. Never multiply the edge into the next copy.
             const float edge = std::min(1.f, float(std::min(head,len-1-head)) / float(std::min(96,len/4)));
-            const float x = src[2*i] / 32768.f, y = src[2*i+1] / 32768.f;
-            left += x*gain*edge; right += y*gain*edge;
+            const float x = (*src)[2*i] / 32768.f, y = (*src)[2*i+1] / 32768.f;
+            left += x*gain*edge*panL; right += y*gain*edge*panR;
             peak = std::max({peak,std::abs(x),std::abs(y)});
             const bool dub = state == 3;
             LossMotion::Frame mod;
@@ -93,9 +135,10 @@ class Looplab {
             for (int ch=0; ch<2; ++ch) {
                 const int j = 2*head+ch;
 
-                const auto v = aging ? converter.render(src,len,head,ch,mod) : src[j];
-                next[j] = dub ? store(v / 32768.f * std::clamp(p[4],0.f,100.f)*.01f + (ch ? b : a)) : v;
+                const auto v = aging ? converter.render<float>(*src,len,head,ch,mod) : (*src)[j];
+                (*next)[j] = dub ? store(v / 32768.f * std::clamp(p[4],0.f,100.f)*.01f + (ch ? b : a)) : v;
             }
+            next->trace(head,len);
             added |= dub;
             if (++head == len) {
                 head = 0;
@@ -112,16 +155,58 @@ class Looplab {
             }
         }
     };
-    std::vector<int16_t> pages[16];
     Deck decks[4];
+    float hot = 0;
+    int hold = 0;
+    // A dry overload alone cannot be fixed with deck faders. Measure the
+    // wet contribution relative to the room left by the dry signal.
+    void watch(float out, float loops, double sr) {
+        if (std::abs(out)<1 || out*loops<=0) return;
+        const float room=1-std::copysign(1.f,out)*(out-loops);
+        if (room<=0) return;
+        const float ratio=std::abs(loops)/room;
+        if (ratio>=hot) { hot=ratio; hold=int(1.2*sr); }
+    }
+    static constexpr float knee = .89125094f;
+    static float ceiling(float x) {
+        const float excess = std::abs(x)-knee;
+        if (excess <= 0) return x;
+        return std::copysign(1.f - (1-knee)*(1-knee)/(excess+1-knee), x);
+    }
 public:
-    Looplab() {
-        for (auto& page : pages) page.resize(2*capacity);
+    static int chunks(double sr, const Song& song) {
+        // A continuous tempo curve can fall between its written marks.
+        double bpm = song.curve.on() || song.lilt.on() ? 60. : song.bpm;
+        for (auto& change : song.tempo) bpm = std::min(bpm,change.second);
+        return std::clamp(int(std::ceil(sr*960./std::max(60.,bpm)/chunk)),1,192);
+    }
+    static constexpr size_t pageBlock = 2*chunk*sizeof(float);
+    int allocated() const { return ready.load(); }
+    void provision(int n) {
+        const int old = allocated();
+        if (n <= old) return;
+        for (auto& page : pages) for (int i=old;i<n;++i)
+            page.blocks[i] = std::make_unique<float[]>(2*chunk);
+        ready.store(n);
+    }
+    explicit Looplab(int n) {
+        provision(n);
         auto* page = pages;
         for (auto& d : decks) {
-            d.original = page[0].data(); d.current = page[1].data();
-            d.next = page[2].data(); d.previous = page[3].data();
+            d.original = page; d.current = page+1;
+            d.next = page+2; d.previous = page+3;
             page += 4;
+        }
+    }
+    void picture(LoopPicture& out) const {
+        out.hot = hot;
+        for (int i=0;i<4;++i) {
+            const auto& d = decks[i];
+            const auto& ring = (d.generation ? d.current : d.original)->ring;
+            if (out.rings[i] != ring) {
+                out.rings[i] = ring;
+                ++out.version[i];
+            }
         }
     }
     void meters(float* out) const {
@@ -134,18 +219,34 @@ public:
     void process(const InsertSlot& s, const Clock& clk, float* left, float* right, int n, float& wet) {
         const float target = std::clamp(s.mix*.01f,0.f,1.f);
         const float slide = float(1 - s88m::exp(-1./(.01*clk.sr)));
-        for (int k=0;k<4;k++) decks[k].controls(s.p + 12*k);
+        const int capacity = allocated()*chunk;
+        for (int k=0;k<4;k++) {
+            decks[k].controls(s.p + 12*k);
+            decks[k].capacity = capacity;
+            decks[k].balance(s.p[48+k]);
+        }
+        hold = std::max(0,hold-n);
+        if (!clk.running || !hold) hot = 0;
         for (int i=0;i<n;i++) {
             float l=0,r=0;
-            bool playing = false;
+            bool playing = false, recording = false;
             for (int k=0;k<4;k++) {
                 auto& d = decks[k];
                 playing |= d.state == 2 || d.state == 3;
+                const bool taking = d.state == 1;
                 d.tick(s.p + 12*k, clk, clk.pos16 + i*clk.inc16, left[i],right[i],l,r);
+                recording |= taking || d.state == 1;
             }
             wet += slide*(target-wet);
             if (playing && clk.running) {
                 left[i] += wet*(l-left[i]); right[i] += wet*(r-right[i]);
+                if (wet > 0) {
+                    watch(left[i],l*wet,clk.sr);
+                    watch(right[i],r*wet,clk.sr);
+                }
+            }
+            if (clk.running && (recording || playing) && wet>0) {
+                left[i] = ceiling(left[i]); right[i] = ceiling(right[i]);
             }
         }
     }

@@ -18,6 +18,11 @@ struct Lab {
     s88::TapBank taps;
     s88::TapGrSink sink;
     std::vector<float> scratch;
+    // The editor reads only a completed snapshot, including on reopen.
+    s88::LoopPicture trace, pictures[3];
+    int writing=2, reading=0;
+    std::atomic<int> pending{1};
+    std::atomic<float> hot{0};
     std::atomic<int> listen{0};
     std::atomic<float> readings[s88::insertCapacity + 17]{};
     std::atomic<double> tempo{120}, position{0}, bar{16};
@@ -38,7 +43,7 @@ struct Lab {
         // A palette must never clear, arm or resize an existing deck.
         if (type != s88::INS_LOOPLAB) return false;
         const int index = product.knobs[k].slot;
-        return index < 0 || index%12 < 2 || index%12 == 8 || index%12 == 11;
+        return index < 0 || (index < 48 && (index%12 < 2 || index%12 == 8 || index%12 == 11));
     }
     template<class Params> void apply(Snapshot &state, const Params &params) const {
         auto &s = state.slot;
@@ -114,6 +119,8 @@ struct Lab {
         proc = std::make_unique<s88::InsertProc>();
         proc->prepare(rate,true,true,true);
         proc->provisionPack(type);
+        // A host can change tempo without calling prepare again.
+        if (type==s88::INS_LOOPLAB) context->bpm=60;
         proc->provisionMicro(s,*context);
         proc->provisionSteps(s);
         proc->atOnce();
@@ -137,6 +144,15 @@ struct Lab {
         proc->routed(scratch.data(),delay,s,l,r,n,clock,1,nullptr,key,watch?&sink:nullptr);
         if (watch) taps.capturePost(place,l,r,n,key,&sink);
         taps.endBlock();
+        if (type==s88::INS_LOOPLAB) {
+            const auto before=std::array<unsigned,4>{trace.version[0],trace.version[1],trace.version[2],trace.version[3]};
+            proc->loopPicture(trace);
+            hot.store(trace.hot);
+            if (!std::equal(before.begin(),before.end(),trace.version)) {
+                pictures[writing]=trace;
+                writing=pending.exchange(writing|dirty)&~dirty;
+            }
+        }
         ++blocks;
         float data[s88::insertCapacity+16]{};
         std::copy_n(s.p,count,data);
@@ -158,7 +174,21 @@ struct Lab {
                 if (std::lround(p[i]*.09)==6 && p[i+1]>=50) return true;
         return false;
     }
-    void look(Json &out) const {
+    void look(Json &out, unsigned* seen=nullptr) {
+        if (type==s88::INS_LOOPLAB) {
+            if (pending.load()&dirty) reading=pending.exchange(reading)&~dirty;
+            const auto& pic=pictures[reading];
+            out.set("hot",double(hot.load()));
+            Json changes=Json::array();
+            for(int i=0;i<4;++i) if (!seen || seen[i]!=pic.version[i]) {
+                if (seen) seen[i]=pic.version[i];
+                Json line=Json::array();
+                line.push(i); line.push(double(pic.version[i]));
+                for(auto bin:pic.rings[i]) line.push(int(bin));
+                changes.push(std::move(line));
+            }
+            if(changes.size()) out.set("rings",std::move(changes));
+        }
         Json row=Json::array();
         row.push(0); row.push(0);
         for (int i=0;i<count+17;++i) row.push(double(readings[i].load()));

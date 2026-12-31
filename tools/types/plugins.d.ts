@@ -104,7 +104,7 @@ interface PlugMeta {
 interface PlugParam {choices?:number}
 interface PlugLook {
   p:number[];program:number;changes:number;hold:boolean;loud:number
-  blocks?:number;rate?:number;row?:number[];playing:boolean;pos:number;bpm:number;bar?:number;hears?:boolean
+  hot?:number;rings?:number[][];blocks?:number;rate?:number;row?:number[];playing:boolean;pos:number;bpm:number;bar?:number;hears?:boolean
 }
 interface PlugFace {
   mount?(el:HTMLElement,p:PlugOpenPage):void|Promise<void>

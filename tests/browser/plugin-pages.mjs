@@ -107,14 +107,14 @@ for (const plug of list) {
       assert(names.length && names.every(Boolean),'hidden or unnamed Lab slider');
       if (plug.id==='beat-lab' || plug.id==='delay-lab' || plug.id==='loop-lab') {
         const selector = plug.id==='beat-lab' ? '.lab-row[data-n="16"]' :
-          plug.id==='delay-lab' ? '.lab-input .lab-row[data-n="5"]' : '.loop-steps';
+          plug.id==='delay-lab' ? '.lab-input .lab-row[data-n="5"]' : '.loop-length .lab-row';
         const widths = await p.locator(selector).first().evaluate(row => {
           const first=row.firstElementChild;
           if (!(first instanceof HTMLElement)) throw Error('Missing first control');
           const y=first.offsetTop;
           return [...row.children].filter(e=>e instanceof HTMLElement && e.offsetTop===y).map(e=>e.clientWidth);
         });
-        if (plug.id==='loop-lab') assert([8,16].includes(widths.length) && Math.min(...widths)>=19);
+        if (plug.id==='loop-lab') assert(widths.length===5 && Math.min(...widths)>=44);
         else assert.equal(widths.length,plug.id==='beat-lab'?8:5);
       }
       assert(a.height > h * .70 && a.y+a.height <= h+1);

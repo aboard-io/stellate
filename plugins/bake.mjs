@@ -88,7 +88,7 @@ const KINDS = {
     /** @type {PlugParam[]} */
     const params = defs.map((d,k) => {
       const q = sheet.params[k]; if (!q) throw Error(d.id); const min = d.min ?? 0, max = d.max ?? 100;
-      const group = loop ? 'Deck ' + 'ABCD'[Math.floor(k/12)] : q.out ? first : q.group || first;
+      const group = loop ? 'Deck ' + 'ABCD'[k>=48?k-48:Math.floor(k/12)] : q.out ? first : q.group || first;
       let name = loop ? group + ' ' + q.label.replace(/^.[ ]· /, '') : q.label;
       if (/^Part /.test(group) && name !== group) name = name==='Part' ? group : group + ' ' + name.replace(/ \d+$/, '');
       const n = d.id.match(/\d+$/)?.[0];
@@ -98,7 +98,7 @@ const KINDS = {
       used.add(name);
       const scaled = ['linear','exp'].includes(q.scale) && q.high > q.low && !loop;
       const marks = q.scale==='switch' ? {0:'Off',100:'On'} : q.marks;
-      return { name, group, key:'control.' + d.id, slot:k, ...(marks ? {marks} : {}),
+      return { name, group:loop && k>=48?'Pan':group, key:'control.' + d.id, slot:k, ...(marks ? {marks} : {}),
         min:scaled?q.low:min, max:scaled?q.high:max, unit:scaled?q.unit:loop?q.unit:q.list?'':'%',
         ...(scaled && q.scale==='exp' && q.low>0 ? {curve:'log'} : {}),
         ...(q.list ? {names:q.list} : {}), sets:[{path:[...path,'p',k],t:[min,max]}] };

@@ -1,6 +1,7 @@
 // Loss Studio. One sweep builds the next stereo generation in spare memory.
 // Source, completed pass and write head never alias. No allocation on playback.
 #pragma once
+#include "CopyWord.h"
 #include "TapeCopy.h"
 #include "RoomCopy.h"
 #include "SurfaceCopy.h"
@@ -231,29 +232,31 @@ private:
             bits = std::clamp(choice.bits, 2, 16);
             linear = choice.linear;
         }
-        int16_t render(const int16_t* data, long len, long frame, int ch, const LossMotion::Frame& m) const {
-            double v = sample(data, len, frame, ch, m.colour);
+        template<class T = int16_t, class Source>
+        T render(const Source& data, long len, long frame, int ch, const LossMotion::Frame& m) const {
+            double v = sample<T>(data, len, frame, ch, m.colour);
             if (m.shift != 0) {
                 const double pos = double(frame) + m.shift;
                 const long i = long(std::floor(pos));
                 const long a = (i + len) % len;
-                v = sample(data, len, a, ch, 0);
-                v += (pos - double(i)) * (sample(data, len, (a+1)%len, ch, 0) - v);
+                v = sample<T>(data, len, a, ch, 0);
+                v += (pos - double(i)) * (sample<T>(data, len, (a+1)%len, ch, 0) - v);
             } else if (m.filter > 0) {
-                const double neighbors = sample(data,len,(frame+len-1)%len,ch,0) + sample(data,len,(frame+1)%len,ch,0);
+                const double neighbors = sample<T>(data,len,(frame+len-1)%len,ch,0) + sample<T>(data,len,(frame+1)%len,ch,0);
                 v += .25 * m.filter * (neighbors - 2*v);
             } else if (m.colour > 0 && medium == 0) {
                 v += m.colour * (std::min(7., std::round(v / 4096.)) * 4096. - v);
-            } else if (m.gain == 1) return int16_t(v);
-            return int16_t(std::clamp(std::lround(v * m.gain), -32768L, 32767L));
+            } else if (m.gain == 1) return T(v);
+            return copyWord<T>(v * m.gain);
         }
         // A circular box filter integrates the input over each converter cell.
         // Quantize before reconstruction. Hold and linear share the same clock.
-        int16_t sample(const int16_t* data, long len, long frame, int ch, double colour) const {
-            if (medium == 4) return disc.sample(data, len, frame, ch, colour);
-            if (medium == 3) return film.sample(data, len, frame, ch, colour);
-            if (medium == 2) return room.sample(data, len, frame, ch, colour);
-            if (medium == 1) return tape.sample(data, len, frame, ch, colour);
+        template<class T = int16_t, class Source>
+        T sample(const Source& data, long len, long frame, int ch, double colour) const {
+            if (medium == 4) return disc.sample<T>(data, len, frame, ch, colour);
+            if (medium == 3) return film.sample<T>(data, len, frame, ch, colour);
+            if (medium == 2) return room.sample<T>(data, len, frame, ch, colour);
+            if (medium == 1) return tape.sample<T>(data, len, frame, ch, colour);
             if (cells == len && bits == 16) return data[2 * frame + ch];
             const double pos = double(frame) * double(cells) / double(len);
             const long cell = long(pos);
@@ -261,16 +264,18 @@ private:
                 if (k >= cells) k = 0;
                 const long lo = long(k * int64_t(len) / cells);
                 const long hi = long((k + 1) * int64_t(len) / cells);
-                long sum = 0;
+                double sum = 0;
                 for (long j = lo; j < hi; ++j) sum += data[2 * j + ch];
                 const double mean = double(sum) / (double(hi - lo));
                 if (bits == 16) return mean;
                 const int quantum = 1 << (16 - bits);
-                return std::min(std::round(mean / quantum) * quantum, 32768. - quantum);
+                const double value = std::round(mean / quantum) * quantum;
+                if constexpr (std::is_same_v<T,float>) return value;
+                else return std::min(value, 32768. - quantum);
             };
             const double a = value(cell);
             const double v = linear && cells < len ? a + (value(cell + 1) - a) * (pos - double(cell)) : a;
-            return int16_t(std::clamp(std::lround(v), -32768L, 32767L));
+            return copyWord<T>(v);
         }
     } converter;
     void seam(const int16_t* dry, long len) {

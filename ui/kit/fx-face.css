@@ -182,6 +182,9 @@
 .ff-lab .ff-head .ff-say { min-height:0; margin:0; font-size:14px }
 /* Meter availability changes during a draw. Keep its status in the header
    so opening the sound shelf never shifts the controls below it. */
+.pl .ff-lab .ff-head button.ff-lower { width:auto; padding-inline:6px; color:#aa4100; font-size:12px }
+.pl .ff-lab .ff-head button.ff-lower[hidden] { display:none !important }
+.ff-lab .ff-lowered { font-size:14px; line-height:24px; text-align:center }
 .ff-lab .ff-head .ff-gap { min-width:24px; text-align:end }
 .ff-lab :is(.ff-info,.ff-warn) { margin:0; align-self:flex-end; color:#aa4100; font-size:0; cursor:help }
 .ff-lab :is(.ff-info,.ff-warn)::before { content:"⚠"; font-size:18px }
@@ -453,10 +456,29 @@
 .lab-path-loop { grid-template-columns:56fr 44fr }
 .lab-path-loop .lab-block > * { grid-column:1/-1 }
 .loop-length { display:grid; gap:var(--gap); min-width:0 }
-.loop-steps { grid-template-columns:repeat(16,minmax(0,1fr)); gap:2px; touch-action:none; user-select:none; -webkit-user-select:none }
-.pl .ff-lab .loop-steps button { padding:0; font-size:12px; font-variant-numeric:tabular-nums }
-.pl .ff-lab .loop-steps button:nth-child(4n) { font-weight:700; box-shadow:inset -2px 0 var(--ink) }
-.pl .ff-lab .loop-steps button.filled:not([aria-pressed=true]) { background:color-mix(in srgb,var(--ink) 17%,white); color:var(--ink) }
+.loop-length[aria-disabled=true] .rg { opacity:.55 }
+.loop-length .lab-row[hidden] { display:none }
+.loop-length .lab-row { grid-auto-flow:column; grid-template-columns:none; grid-auto-columns:minmax(0,1fr) }
+.pl .ff-lab .loop-length .lab-btn { white-space:nowrap; padding:0; font-size:12px }
+.loop-note { font-size:12px }
+.ff-lab .lab-view:has(.fs-loop) { min-height:312px }
+.loop-pair { position:absolute; left:6px; bottom:calc(50% + 6px); width:calc(50% - 12px);
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px }
+.loop-pair:is([data-deck="1"],[data-deck="3"]) { left:calc(50% + 6px) }
+.loop-pair:is([data-deck="2"],[data-deck="3"]) { bottom:6px }
+.ff-lab .loop-pair .rg { --c:var(--ink); min-width:0; padding-inline:3px; font-size:12px; height:max(44px,var(--unit)) }
+.ff-lab .loop-pair .rg .rg-pic { display:none }
+.ff-lab .loop-pair .rg :is(b,output) { display:block; font-size:12px; padding:0; margin:0 }
+@container lab-slider (width < 84px) {
+  .ff-lab .loop-pair .rg b { flex:none }
+}
+@container board (width < 600px) {
+  .ff-lab .loop-pair .rg { flex-direction:column; justify-content:center; gap:2px }
+  .ff-lab .loop-pair .rg b { flex:none }
+}
+@container board (width >= 960px) {
+  .ff-lab .loop-length { --line-h:var(--pl-compact); --button:var(--pl-compact) }
+}
 .pl .lab-path-loop .lab-btn[aria-disabled=true] { opacity:.5; cursor:default }
 .loop-deck { position:absolute; left:6px; top:6px; display:grid; gap:3px }
 .loop-deck:is([data-deck="1"],[data-deck="3"]) { left:calc(50% + 6px) }
@@ -467,19 +489,10 @@
 .loop-deck[data-state=playing] button:last-child { box-shadow:inset 0 0 0 2px var(--ink) }
 .loop-deck[data-state=wait] button:last-child { outline:2px dashed var(--ink); outline-offset:-3px }
 @container board (width < 960px) {
-  .ff-lab .lab-view:has(.fs-loop) { min-height:240px }
   .lab-path-loop { grid-template-columns:minmax(0,1fr) }
   .lab-path-loop .lab-bank { padding-inline:6px }
-  .loop-steps { grid-template-columns:repeat(8,minmax(0,1fr)); gap:1px; touch-action:pan-y }
   .lab-path-loop .lab-reference > .rg { grid-column:auto }
 }
-@container board (width < 408px) {
-  .loop-length .lab-row:first-child { grid-template-columns:repeat(4,minmax(0,1fr)) }
-}
-@container board (width < 387px) {
-  .loop-steps { grid-template-columns:repeat(6,minmax(0,1fr)) }
-}
-
 .lg-send { background:white; border-radius:9px; padding:6px; font-size:12px }
 .lg-send > div:not(.rg,.lab-keys) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; margin-top:4px }
 .lg-send > div.lg-source:not(.rg) { grid-template-columns:repeat(2,1fr) }

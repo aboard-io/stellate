@@ -79,6 +79,10 @@ api.opened = () => {
   page.p.forEach((_,i) => update(i));
   dirty = true;
 };
+/** @type {(number|number[])[]} */
+const picture=[0,0,0];
+/** @type {number[]} */
+let previous=[];
 api.measured = o => {
   if (o.blocks && o.blocks !== blocks) {
     blocks = o.blocks;
@@ -86,12 +90,25 @@ api.measured = o => {
   }
   rate = o.rate || rate;
   if (o.row) {
-    M.status = {mix:{insertNow:[o.row]}};
+    const idle=page.about.insert==='LOOPLAB' && !o.playing;
+    if(idle && M.transport?.playing===false && !o.rings?.length &&
+        o.bpm===page.song.bpm && o.bar===page.song.meter?.num &&
+        o.row.every((v,i)=>previous[i]===v)) return;
+    previous=o.row;
+    for(const line of o.rings || []) {
+      const [i,version,...bins]=line;
+      if(i==null || version==null) continue;
+      picture[3+2*i]=version;
+      picture[4+2*i]=bins;
+    }
+    picture[2]=o.hot||0;
+    M.status = {mix:{insertNow:[o.row],loopPictures:[picture]}};
     M.transport = {playing:o.playing,pos16:o.pos};
     page.song.bpm = o.bpm;
     if (o.bar) page.song.meter = {num:o.bar,den:16};
     get().key = o.hears ? 0 : -1;
-    W.S88Frames.stir();
+    if(idle) dirty=true;
+    else W.S88Frames.stir();
   }
 };
 api.tick = () => { if (dirty) { dirty = false; panel.show(); } };
@@ -122,7 +139,10 @@ api.mount = (el,p) => {
     say:(/** @type {string} */ text)=>{ const info=el.querySelector('.ff-info'); if(info) info.textContent = text; }};
   W.S88Surface = {page:{g:{...g,movers:{drag:W.S88ModDrag(g)}}}};
   W.S88ModLive = {each(node,draw) {
-    W.S88Frames.on(node,now=>{ draw(now); return true; });
+    W.S88Frames.on(node,now=>{
+      if(p.about.insert==='LOOPLAB' && !M.transport?.playing) return false;
+      draw(now); return true;
+    });
   }};
   // The single insert uses the shell's preset menu. Only the studio has
   // a second preview engine, a song recording shelf or a track budget.

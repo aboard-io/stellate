@@ -150,10 +150,14 @@ function build(M) {
       frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), preferFreeze: bit(0),
       state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
     }, { open: true });
+  const loopPan = num(-100,100,0), loopLevel = num(0,150,75);
+  const insertValue=num(0,100,50);
+  const loopField = (/** @type {number} */ k) =>
+    k>=48 && k<52 ? loopPan : k<48 && k%12===5 ? loopLevel : insertValue;
   const insert = obj({ ext:plugin, cell: int(0, 14, 0), rack: bit(0), // (rack: it came with the track's rack, and goes with it)
     send: int(0, 3, 0), threshold: num(-60, 0, -24), hears: bit(),
     pattern: int(0, 65535, 4369), length: int(1, 16, 16), sendSteps: arr(int(0,3,0),0,16),
-    type: oneOf(M.INSERT_TYPES.map((/** @type {any} */ t) => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, M.INSERT_CAPACITY), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
+    type: oneOf(M.INSERT_TYPES.map((/** @type {{name:string}} */ t) => t.name), 'OFF'), p: arr(insertValue, 0, M.INSERT_CAPACITY), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
     gain: num(-40, 40, 0), sync: int(-1, 1, -1), div: int(0, 12, 0), // (gain: dB on what it adds, a preset's trim or a send's; sync, div: an echo's TIME free at 0, a chorus's RATE a division at 1; -1 as the effect has it)
     key: int(-1, maxT - 1, -1), keyPad: int(-1, 15, -1), keyHp: num(0, 127, 0),
     prog: int(-1, 63, -1), // (section 49: a USER insert's program, song.micro[prog]; -1 none)
@@ -655,7 +659,11 @@ function build(M) {
     if (n.t === 'obj') {
       if (typeof v !== 'object' || Array.isArray(v)) { errs.push(path.join('.') + ': not an object'); return errs; }
       for (const k of n.req || []) if (v[k] === undefined) errs.push(path.concat(k).join('.') + ': missing');
-      for (const [k, f] of Object.entries(n.fields)) S.check(f, v[k], path.concat(k), errs);
+      for (const [k, f] of Object.entries(n.fields)) {
+        if (n===insert && v.type==='LOOPLAB' && k==='p' && Array.isArray(v.p) && v.p.length<=52 && f.t==='arr') {
+          v.p.forEach((/** @type {number} */ x, /** @type {number} */ i)=>S.check(loopField(i),x,path.concat(k,i),errs));
+        } else S.check(f, v[k], path.concat(k), errs);
+      }
       if (n.each) for (const k in v) if (!n.fields[k]) S.check(n.each, v[k], path.concat(k), errs);
       return errs;
     }
@@ -931,7 +939,16 @@ function build(M) {
   S.checkOp = (doc, op) => {
     const errs = /** @type {string[]} */ ([]);
     if (!op || !Array.isArray(op.path)) return ['not an op'];
-    const n = S.at(op.path);
+    let n = S.at(op.path);
+    const [tracks,t,inserts,slot,field,k]=op.path;
+    if (tracks==='tracks' && inserts==='inserts' && field==='p' &&
+        doc.tracks[Number(t)]?.inserts?.[Number(slot)]?.type==='LOOPLAB') {
+      if(n===insertValue) n=loopField(Number(k));
+      if(op.op==='set' && op.path.length===5 && Array.isArray(op.value) && op.value.length<=52) {
+        op.value.forEach((v,i)=>S.check(loopField(i),v,op.path.concat(i),errs));
+        return errs;
+      }
+    }
     if (!n) return [op.path.join('.') + ': no such place in a song'];
     if (op.op === 'set') { if (op.value === undefined) { const parent = S.at(op.path.slice(0, -1)); if (parent && parent.t === 'obj' && parent.req && parent.req.includes(String(op.path[op.path.length - 1]))) errs.push(op.path.join('.') + ': required'); } else S.check(n, op.value, op.path, errs); }
     else if (op.op === 'splice') {

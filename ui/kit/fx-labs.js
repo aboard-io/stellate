@@ -205,14 +205,14 @@ const glyphs = {
   'loop-film':'M1 2h14v12H1zM1 5h14M1 11h14M4 2v3m4-3v3m4-3v3M4 11v3m4-3v3m4-3v3',
   'loop-disc':'M8 1a7 7 0 1 0 .01 0M8 6a2 2 0 1 0 .01 0M4 8q0-3 3-4m5 4q0 3-3 4',
   'loop-wear':'M1 8q2-10 4 0t4 0l1-4 1 7 1-9 1 11 2-5',
-  'loop-return':'M5 5H3a3 3 0 0 0 0 6h6M7 9l2 2-2 2M8 5h6m-3-3v6',
+  'loop-return':'M5 5H4a3 3 0 0 0 0 6h5M7 9l2 2-2 2M8 5h6m-3-3v6',
   'loop-breathe':'M1 4h3c2 0 2 9 4 9s2-9 4-9h3M8 1v7M6 6l2 2 2-2',
   'loop-period':'M1 6q2-8 4 0t4 0 4 0l2 3M2 13h11m-11-2v4m11-4v4',
   'loop-empty':'M8 2a6 6 0 1 0 .01 0',
   'loop-wait':'M8 1a7 7 0 1 0 .01 0M8 4v4l3 2',
   'loop-recording':'M8 1a7 7 0 1 0 .01 0M5.5 5.5h5v5h-5z',
   'loop-playing':'M3 2l9 6-9 6zM13 2v4m-2-2h4',
-  'loop-dubbing':'M5 2a5 5 0 1 0 .01 10M10 4a5 5 0 1 0 .01 0M8 9h4m-2-2v4',
+  'loop-dubbing':'M6 2a5 5 0 0 0 0 10M10 4a5 5 0 1 0 .01 0M8 9h4m-2-2v4',
   'loop-stopped':'M5 3l9 5-9 5zM2 3v10',
   'loop-stop-one':'M3 3h10v10H3z',
   'loop-stop':'M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z',
@@ -395,7 +395,7 @@ const glyphs = {
   small:'M4 4h8v8H4z',
   large:'M1 1h14v14H1z',
   sample:'M1 9h2l2-7 3 12 2-10 2 7 2-2',
-  chorus:'M1 5q3-6 7 0t7 0M1 9q3-6 7 0t7 0M1 13q3-6 7 0t7 0',
+  chorus:'M1 5q3-6 7 0t7 0M1 9q3-6 7 0t7 0M1 12q3-6 7 0t7 0',
   double:'M2 2h8v8H2zM6 10v4h8V6h-4',
   flange:'M1 3l3 10 3-10 3 10 3-10h2',
   allpass:'M1 8q3-10 7 0t7 0M1 8q3 10 7 0t7 0',
@@ -438,7 +438,7 @@ const glyphs = {
   vowel:'M1 12Q5-6 8 12Q12-2 15 12',
   throat:'M3 2q5 6 0 12M13 2q-5 6 0 12M6 8h4',
   pluck:'M1 13l3-11 2 10 3-6 2 6 2-3 2 4',
-  combup:'M1 13V6h4v7h4V6h4v7M9 2h6m-3-2v4',
+  combup:'M1 13V6h4v7h4V6h4v7M9 3h6m-3-2v4',
   combdown:'M1 5v8h4V5h4v8h4V5M9 2h6',
   single:'M1 4q8 0 14 9',
   low12:'M1 12l8-8h6',
@@ -822,19 +822,19 @@ const loopStates=[
   ['empty','take',1],['recording','close',2],['playing','dub',3],
   ['dubbing','close',2],['stopped','play',2],['wait','cancel',0]
 ];
-// Looplab.h appends four readings per loop after the 48 settings.
+// Looplab.h appends four readings per loop after the 52 settings.
 // The request in p[0] can still say Record long after the take has closed.
 function loopReadings(place) {
-  const row=W.S88FxShapes.insertRow(place,67);
-  const r=row?.length===67?row:null;
+  const row=W.S88FxShapes.insertRow(place,71);
+  const r=row?.length===71?row:null;
   return decks.map(i=>{
-    const j=51+4*i, code=r?.[j]||0;
+    const j=55+4*i, code=r?.[j]||0;
     return {state:code%10,undo:code>=10,head:(r?.[j+1]||0)/1000,pass:r?.[j+2]||0,peak:(r?.[j+3]||0)/100};
   });
 }
 // A loop sound never carries transport, record length, reset or undo. A recall
 // always applies to the live decks, even if playback began with the shelf open.
-const loopFields=decks.flatMap(i=>[2,3,4,5,6,7,9,10].map(j=>i*12+j));
+const loopFields=decks.flatMap(i=>[2,3,4,5,6,7,9,10].map(j=>i*12+j)).concat([48,49,50,51]);
 function loopItem(ctx,values) {
   return {
     p:Object.assign(ctx.full(),values),
@@ -885,60 +885,54 @@ function loopPresets(ctx) {
 }
 
 
-// Keep the 64 cells mounted during a sweep. A press, including a keyboard
-// press, chooses one length. A drag across cells makes a single edit.
-function loopLength(ctx,k) {
-  const read=()=>ctx.x().p[k], label=loopText('length');
-  const items=lengths=>lengths.map(n=>[n,loopText('steps',{n}),'loop-length',String(n)]);
-  const put=n=>{if(!box.locked) ctx.put(k,n,'length'+(++gesture));};
-  const common=choices(label,items([4,8,12,16,24,32,48,64]),read,put);
-  const grid=choices(label,items(sequence(64).map(i=>i+1)),read,put,ctx.host.id+'.p.'+k);
-  grid.classList.add('loop-steps');
-  const cells=[...grid.children];
-  grid.addEventListener('keydown',e=>{
-    const n=read(), next={ArrowLeft:n-1,ArrowRight:n+1,Home:1,End:64}[e.key];
-    if(next==null) return;
-    e.stopPropagation();e.preventDefault();
-    const cell=cells[clamp(next,1,64)-1];
-    cell.focus();cell.click();
-  });
-  grid.addEventListener('pointerdown',e=>{
-    if(e.button||box.locked) return;
-    const start=read(), id='length'+(++gesture);
-    W.S88Hold.start(e,{
-      move(q) {
-        const cell=document.elementFromPoint(q.clientX,q.clientY)?.closest('button');
-        const n=cells.indexOf(cell)+1;
-        if(n && !box.locked && n!==read()) ctx.put(k,n,id);
-      },
-      cancel(){ctx.put(k,start,id);ctx.host.paint();},end:ctx.host.paint
-    });
-  });
-  const box=h('div',{class:'loop-length'},common,grid);
+/** @param {{t:number,slot:number}} place */
+function loopPicture(place) {
+  return place && W.S88.status?.mix?.loopPictures?.find(r=>r[0]===place.t && r[1]===place.slot);
+}
+function loopLimit(/** @type {number} */ bpm) {
+  return clamp(Math.floor((bpm||120)*16/15),1,64);
+}
+function loopTime(/** @type {number} */ n,/** @type {number} */ bar) {
+  if(n%4 || bar%4) return loopText('steps',{n});
+  const bars=Math.floor(n/bar),beats=n%bar/4;
+  return [bars && loopText('bars',{n:bars}),beats && loopText('beats',{n:beats})].filter(Boolean).join(' ');
+}
+function loopLength(ctx,/** @type {number} */ k) {
+  const read=()=>Math.min(ctx.full()[k],max), label=loopText('length'),id=ctx.host.id+'.p.'+k;
+  const meter=ctx.host.song().meter;
+  const bar=meter?.num && meter.den && !meter.unmetered ? 16*meter.num/meter.den : 16;
+  const max=loopLimit(ctx.host.song().bpm);
+  const times=[...new Set([4,8,bar,2*bar,4*bar])].filter(n=>Number.isInteger(n)&&n<=max);
+  const items=times.map(n=>[n,loopTime(n,bar),'loop-length',loopTime(n,bar)]);
+  const common=choices(label,items,read,n=>{if(!box.locked) ctx.put(k,n,'length'+(++gesture));},id);
+  const slider=help(W.S88Plain.range({id,label,min:1,max,step:1,arrow:4,fine:1,def:Math.min(16,max),
+    value:read(),format:n=>loopTime(n,bar),set:(v,m)=>{
+      if(!box.locked) ctx.put(k,v,m);
+      else slider.sees(read());
+    },done:ctx.host.paint}),label,'loop-length');
+  if(ctx.host.single) slider.title=label+' · '+slider.title;
+  const note=h('span',{class:'loop-note'});
+  const box=h('div',{class:'loop-length'},slider,common,note);
   box.lock=locked=>{
     if(box.locked===locked) return;
     box.locked=locked;
+    slider.inert=common.inert=locked;
     box.setAttribute('aria-disabled',String(locked));
-    for(const b of box.querySelectorAll('button')) b.setAttribute('aria-disabled',String(locked));
+    slider.setAttribute('aria-disabled',String(locked));
+    note.textContent=locked?loopText('lock'):max<64?loopText('limit',{n:max}):'';
+    note.hidden=!note.textContent;
+    common.hidden=locked;
   };
-  let previous;
   box.show=()=>{
-    const n=read();
-    if(n===previous) return;
-    previous=n;
-    for(const b of common.children) b.setAttribute('aria-pressed',String(+b.textContent===n));
-    cells.forEach((b,i)=>{
-      b.setAttribute('aria-pressed',String(i+1===n));
-      b.classList.toggle('filled',i<n);
-      b.tabIndex=i+1===n?0:-1;
-    });
+    slider.sees(read());
+    [...common.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(times[i]===read())));
   };
   return box;
 }
 
 function loopControls(ctx,el,flow,block,column,control) {
   const {host}=ctx;
-  let selected=-1, fields=[], pending=0, length, last='';
+  let timing='', selected=-1, fields=[], pending=0, length, last='';
   const start=()=>{
     W.S88.start();
     if(!W.S88App.playing()) W.S88C.exec('transport.play',{on:true});
@@ -956,12 +950,18 @@ function loopControls(ctx,el,flow,block,column,control) {
     b.dataset.k='looplab-'+key;
     return b;
   };
+  function arm(p,i) {
+    const k=12*i;
+    p[k+1]=Math.min(p[k+1],loopLimit(host.song().bpm));
+    p[k]=1;
+  }
   function take(i) {
     if(ctx.x().on===0) return;
     ctx.choose(i);
     const {state}=read()[i];
     if(state===2 && !W.S88App.playing()) return start();
-    put(0,loopStates[state][2]);
+    if(!state) change(p=>arm(p,i));
+    else put(0,loopStates[state][2]);
     if(state!==5) start();
   }
   const tiles=decks.map(i=>{
@@ -971,10 +971,17 @@ function loopControls(ctx,el,flow,block,column,control) {
     const press=button(loopText('take'),'loop-take',()=>take(i),icon('loop-empty'));
     press.dataset.k=host.id+'.take.'+i;
     const tile=h('div',{class:'loop-deck','data-deck':i,style:{'--ink':inks[i]}},choose,press);
-    return {tile,choose,press,letter};
+    const bars=[12*i+5,48+i].map(k=>{
+      const c=control(k);
+      c.dataset.labSetting=k;
+      c.setAttribute('aria-label',letter+' · '+ctx.sheet.params[k].label);
+      return c;
+    });
+    const pair=h('div',{class:'loop-pair','data-deck':i,style:{'--ink':inks[i]}},bars);
+    return {tile,choose,press,letter,bars,pair};
   });
   const together=action('together',()=>{
-    change(p=>read().forEach(({state},i)=>{if(!state) p[12*i]=1;}));
+    change(p=>read().forEach(({state},i)=>{if(!state) arm(p,i);}));
     start();
   });
   const stop=action('stop',()=>change(p=>read().forEach(({state},i)=>{
@@ -1023,13 +1030,20 @@ function loopControls(ctx,el,flow,block,column,control) {
     stop.setAttribute('aria-disabled',String(off||loops.every(l=>!l.state||l.state===4)));
     length.lock(!!l.state);
   }
-  W.S88Frames.on(el,()=>{update();return W.S88App.playing();});
+  let running=false;
+  W.S88Frames.on(el,()=>{
+    const on=W.S88App.playing();
+    if(on || running) update();
+    running=on;
+    return on;
+  });
   return ()=>{
-    if(selected!==ctx.selected) {
-      selected=ctx.selected;pending=0;
+    const song=host.song(), clock=[loopLimit(song.bpm),song.meter?.num,song.meter?.den].join();
+    if(selected!==ctx.selected || timing!==clock) {
+      selected=ctx.selected;pending=0;timing=clock;last='';
       tiles.forEach(({choose},i)=>choose.setAttribute('aria-pressed',String(i===selected)));
-      if(!fields.length) el.picture.append(...tiles.map(t=>t.tile));
-      fields=[mix];
+      if(!fields.length) el.picture.append(...tiles.flatMap(t=>[t.tile,t.pair]));
+      fields=[mix,...tiles.flatMap(t=>t.bars)];
       const add=j=>{
         const k=12*selected+j;
         const c=j===1?loopLength(ctx,k):control(k);
@@ -2043,7 +2057,7 @@ function board({ctx,sheet,control,shown,status}) {
 
 // A bounded SPL data literal, with an optional recording name for Impulse.
 function encode(x) {
-  const sound=x.type==='LOOPLAB'?loopFields.map(k=>x.p[k]):
+  const sound=x.type==='LOOPLAB'?loopFields.map(k=>x.p[k]??0):
     [x.mix,x.on,...x.p,...(x.labClock || []),...(x.ir?[x.ir]:[]),...(x.type==='BEATLAB'?[x.rows||[]]:[])];
   // A distinct header prevents clock values being mistaken for grain controls.
   return '# ' + x.type + (x.type==='DELAYLAB'?' 2':' 1') + '\nlet sound = ' + JSON.stringify(sound) + '\n';
@@ -2055,6 +2069,7 @@ function decode(type, text) {
   if(!Array.isArray(a)) throw Error(type);
   if(type==='LOOPLAB') {
     const {params}=W.S88.INSERT_TYPES.find(d=>d.name===type);
+    if(a.length===32) a.push(0,0,0,0);
     if(a.length!==loopFields.length) throw Error(type);
     const values={};
     loopFields.forEach((k,i)=>{
@@ -2198,7 +2213,7 @@ function shape(face) {
     }});
   }
   switch(kind) {
-    case 'loop': for(const i of decks) handle(i*12+5,'level',i); break;
+    case 'loop': for(const i of decks) handles.push(loopHandle(i)); break;
     case 'space': for(const k of [2,0,5,6,3,52]) handle(k,'edge'); break;
     case 'dynamics': handle(0,'threshold');handle(1,'ratio');break;
     case 'drive': handle(0,'drive');handle(2,'bite');break;
@@ -2249,98 +2264,125 @@ function shape(face) {
     };
     marks.push('<path data-fields="'+k+(axis==='xy'?' '+(k+1):'')+'" transform="translate('+localX+' '+localY+')" class="lab-grip" d="'+shapes[form]+'Z"/>');
   }
-  const contours=[], quiet=kind==='loop' && W.matchMedia?.('(prefers-reduced-motion: reduce)');
-  // A take's outer strands show the next copy, the inner strands show
-  // how much of the previous layer will survive. Keep the level rail
-  // independent of the head and signal so it never moves under a finger.
-  function loops(width,height) {
-    const p=face.p(), selected=face.selected?.()??0, mix=(face.mix?.()??100)/100;
-    const live=loopReadings(face.place), running=!!W.S88.transport?.playing;
-    const still=quiet?.matches;
-    const w=width/(small?4:2), h=(height-(small?0:6))/(small?1:2);
-    const out=[],at={};
+  /** @type {{key:string,ring:number[],d:string}[]} */
+  const contours=[];
+  const quiet=kind==='loop'?W.matchMedia?.('(prefers-reduced-motion: reduce)'):undefined;
+  function loopHandle(/** @type {number} */ i) {
+    const k=12*i+1,name='length'+k;
+    return {k,role:'length',part:i,bind(e,el) {
+      e.tabIndex=0;
+      e.setAttribute('role','slider');
+      e.setAttribute('aria-label','ABCD'[i]+' · '+loopText('length'));
+      e.setAttribute('aria-valuemin','1');
+      const max=()=>loopLimit(face.bpm?.());
+      const locked=()=>!!loopReadings(face.place)[i]?.state;
+      e.sees=()=>{
+        e.setAttribute('aria-valuemax',String(max()));
+        const n=Math.min(max(),face.p()[k]);
+        e.setAttribute('aria-valuenow',String(n));
+        e.setAttribute('aria-valuetext',loopTime(n,4*(face.bar?.()||4)));
+      };
+      const put=(/** @type {number} */ n,/** @type {string} */ id)=>{
+        const steps=clamp(n,1,max());
+        if(!locked() && steps!==face.p()[k]) face.put(k,steps,id);
+      };
+      e.addEventListener('keydown',ev=>{
+        const step=ev.shiftKey||ev.altKey?1:4, n=Math.min(max(),face.p()[k]);
+        const next={ArrowLeft:n-step,ArrowDown:n-step,ArrowRight:n+step,ArrowUp:n+step,Home:1,End:max()}[ev.key];
+        if(next==null || locked()) return;
+        ev.preventDefault();ev.stopPropagation();
+        put(next,'dial'+(++gesture));face.done();
+      });
+      e.addEventListener('dblclick',()=>{put(16,'dial'+(++gesture));face.done();});
+      e.addEventListener('pointerdown',ev=>{
+        const c=maps.get(name);
+        if(ev.button || !c || locked()) return;
+        ev.preventDefault();ev.stopPropagation();e.focus({preventScroll:true});
+        const rect=el.getBoundingClientRect(),z=rect.width/el.offsetWidth||1;
+        const angle=q=>Math.atan2(q.clientX-rect.left-z*c.x,rect.top+z*c.y-q.clientY);
+        const start=Math.min(max(),face.p()[k]), id='dial'+(++gesture);
+        let raw=start,last=angle(ev),time=ev.timeStamp;
+        W.S88Hold.start(ev,{
+          move(q) {
+            const a=angle(q), delta=Math.atan2(Math.sin(a-last),Math.cos(a-last))*64/tau;
+            const fine=q.shiftKey || q.altKey || Math.abs(delta)<.018*(q.timeStamp-time);
+            raw=clamp(raw+delta,1,max());
+            last=a;time=q.timeStamp;
+            put(fine?Math.round(raw):4*Math.round(raw/4),id);
+          },
+          end:face.done,cancel(){put(start,id);face.done();}
+        });
+      });
+    }};
+  }
+  function loops(/** @type {number} */ width,/** @type {number} */ height) {
+    const p=face.p(), selected=face.selected?.()??0, live=loopReadings(face.place);
+    const running=!!W.S88.transport?.playing, picture=loopPicture(face.place);
+    const w=width/(small?4:2), h=height/(small?1:2),out=[];
+    /** @type {Record<string,number[]>} */
+    const at={};
     maps.clear();
     for(const i of decks) {
-      const k=i*12, x=small?w*i:w*(i%2), y=small?0:h*Math.floor(i/2);
-      const [,steps,machine,wear,feedback,level,reverse,freeze,,dip,period]=p.slice(k,k+12);
-      const {state,pass}=live[i], head=still?0:live[i].head, peak=still?0:live[i].peak;
-      const active=running && state>=1 && state<=3;
-      const age=Math.log2(1+pass), grit=wear/100, old=feedback/100;
-      const damage=grit*.16+age*(.015+grit*.045);
-      const left=small?0:48, cx=(w+left)/2, cy=small?h/2:(h-34)/2;
-      const r=Math.max(1,Math.min(w-left-8,cy*2-6)*.46);
-      const {sin,cos}=Math;
-      function point(t,b) {
-        const a=t*tau, drift=(damage+.012*machine)*sin((machine+3)*a+2*b);
-        const u=a+b*.27+drift;
-        const pulse=(1-.005*dip*(1-cos(a*steps/period)))**(1+age*.35);
-        const scale=(.86+.12*b)*(.64+.36*pulse)*(b<0?.6+.4*old**(1+age*.2):1);
-        let X,Y;
-        switch(i) {
-          case 0: X=.74*cos(u)+.24*cos(3*a+b);Y=.73*sin(2*u)+.22*b*cos(a);break;
-          case 1: X=.72*cos(u)+.23*sin(7*a+b);Y=.72*sin(u)+.23*cos(7*a+b);break;
-          case 2: X=.86*sin(2*a+b*.64)+.1*drift;Y=.76*cos(3*u)+.16*b;break;
-          default: {
-            const radius=.65+.27*cos(5*u)+.07*b;
-            X=radius*cos(a);Y=radius*sin(a);
-          }
-        }
-        return [round(cx+r*scale*X),round(cy+r*scale*Y)];
-      }
-      const fields=sequence(12).map(j=>k+j).join(' ');
+      const k=12*i,x=small?w*i:w*(i%2),y=small?0:h*Math.floor(i/2);
+      const [,length,machine,,,,reverse,freeze]=p.slice(k,k+8);
+      const {state,pass,head,peak}=live[i];
+      const steps=state?length:Math.min(length,loopLimit(face.bpm?.()));
+      const cx=small?w/2:(w+48)/2,cy=small?h/2:(h-48)/2;
+      const r=Math.max(2,Math.min(w-(small?2:60),cy*2-(small?2:10))*.39);
+      /** @param {number} t @returns {[number,number]} */
+      const point=(t,d=r)=>[round(cx+d*Math.sin(t*tau)),round(cy-d*Math.cos(t*tau))];
+      const fields=[...sequence(12).map(j=>k+j),48+i].join(' ');
       out.push('<g data-piece="'+i+'" data-fields="'+fields+'" class="lab-piece'+(!small&&i===selected?' chosen':'')+
         '" style="--f:'+inks[i]+'" transform="translate('+round(x)+' '+round(y)+')">');
       if(!small) out.push('<rect x="2" y="2" width="'+(w-4)+'" height="'+(h-4)+'" rx="8" fill="var(--f)" fill-opacity="'+
         (i===selected?.07:.015)+'" stroke="var(--f)" stroke-opacity="'+(i===selected?1:.2)+'"/>');
-      const path=(d,opacity=1,weight=1,more='')=>out.push('<path class="fs-out" d="'+d+'" opacity="'+round(opacity)+
-        '" style="stroke-width:'+weight+'" '+more+'/>');
-      // A meter tick only moves the head. Rebuild the strands when
-      // parameters or generation change, without throttling a drag.
-      const n=small?1:5, samples=small?52:112;
-      const key=[w,h,pass,steps,machine,wear,feedback,dip,period].join();
-      if(contours[i]?.key!==key) {
-        const lines=sequence(2*n+1).map(j=>sequence(samples+1).map(m=>
-          (m?'L':'M')+point(m/samples,j/n-1).join(' ')).join(''));
-        contours[i]={key,lines};
+      const path=(/** @type {string} */ d,opacity=1,weight=1)=>out.push('<path class="fs-out" d="'+d+'" opacity="'+opacity+
+        '" style="stroke-width:'+weight+'"/>');
+      const circle='M'+point(0).join(' ')+'a'+r+' '+r+' 0 1 1 0 '+2*r+'a'+r+' '+r+' 0 1 1 0 '+(-2*r);
+      path(circle,state===5?.3:.65);
+      if(!small) {
+        path(sequence(Math.round(steps)).map(j=>{
+          const t=j/steps;
+          return 'M'+point(t,r+1).join(' ')+'L'+point(t,r+(j%4?3:6)).join(' ');
+        }).join(''),.55);
+        const d=[glyphs.clean,glyphs['loop-digital'],glyphs.tape,glyphs.room,glyphs['loop-film'],glyphs['loop-disc']][machine];
+        if(d) out.push('<path d="'+d+'" transform="translate('+(cx-8)+' '+(cy-8)+')" stroke="var(--f)" stroke-width="1.5" stroke-linecap="round"/>');
+        const end=w-8;
+        out.push('<text x="'+end+'" y="16" text-anchor="end">'+steps+(reverse?' ←':' →')+'</text>');
+        if(freeze) path('M60 8v12m-5-9 10 6m-10 0 10-6',1,1.7);
+        if(pass) out.push('<text x="'+end+'" y="'+(h-56)+'" text-anchor="end">×'+pass+'</text>');
+        if(!state) {
+          const [a,b]=point(steps/64),name='length'+(k+1);
+          at[name]=[x+a,y+b];maps.set(name,{x:x+cx,y:y+cy});
+          out.push('<circle class="lab-grip" data-fields="'+(k+1)+'" cx="'+a+'" cy="'+b+'" r="6"/>');
+        }
       }
-      for(let j=-n;j<=n;j++) {
-        const b=j/n, line=contours[i].lines[j+n];
-        const fade=(state===4?.3:state===0?.58:state===1?.24:.85)*(b<0?.24+.76*old:1);
-        const gaps=state===5?'5 4':pass && j?round(16/(1+age*.3))+' '+round(age*(.3+grit)):'';
-        path(line,j?fade:1,j?1:1.7,gaps?'stroke-dasharray="'+gaps+'"':'');
-        // One red recording trace, two strands for a new layer.
-        if((state===1 && !j)||(state===3 && Math.abs(j)===n))
-          out.push('<path d="'+line+'" pathLength="1" stroke="#d63619" stroke-width="'+(state===1?4:2)+'" stroke-dasharray="'+head+' 1"/>');
+      // One packed stereo peak per bin. Left extends outward, right inward.
+      const index=3+2*i,ring=picture?.[index+1];
+      if(Array.isArray(ring) && state && state!==5) {
+        const key=[w,h,picture[index]].join();
+        let contour=contours[i];
+        if(contour?.key!==key || contour.ring!==ring) {
+          const d=ring.map((v,j)=>{
+            if(!v) return '';
+            return 'M'+point(j/192,r*(1-(v>>8)/450)).join(' ')+'L'+point(j/192,r*(1+(v&255)/650)).join(' ');
+          }).join('');
+          contours[i]=contour={key,ring,d};
+        }
+        if(contour.d) path(contour.d,state===4?.5:1,Math.max(1,r*tau/192));
       }
-      if(small) {out.push('</g>');continue;}
-      const a=71, span=w-a-24, base=h-21;
-      // The song schema accepts 0..100 for an insert setting.
-      const ratio=level/100;
-      path('M'+a+' '+base+'h'+span,.2,5);
-      path('M'+a+' '+base+'h'+round(span*ratio),1,5);
-      const gx=x+a+span*ratio, gy=y+base;
-      mark(out,at,k+5,'level',gx,gy,'x','edge',dx=>[level+100*dx/span],gx-x,base);
-      // Show the dip interval even at zero depth, and the loop length
-      // independently of the interval. The arrow follows playback direction.
-      const wave=sequence(97).map(j=>{
-        const t=j/96;
-        return (j?'L':'M')+round(a+t*span)+' '+round(base-12-(1+dip*.05)*(1+cos(t*tau*16/period)));
-      }).join('');
-      path(wave,.65);
-      const end=w-14;
-      path('M'+end+' 12v'+round((h-54)*steps/64),.6,3);
-      path('M'+(a-7)+' 14h14m'+(reverse?'-10 -4l-4 4 4 4':'-4 -4l4 4-4 4'),1,1.6);
-      if(freeze) path('M'+(end-14)+' 8v12m-5-9 10 6m-10 0 10-6',1,1.7);
-      if(pass) out.push('<text x="'+end+'" y="'+(base-28)+'" text-anchor="end">×'+pass+'</text>');
-      if(active) {
-        const [px,py]=point(reverse&&state!==1?1-head:head,0);
-        out.push('<circle cx="'+px+'" cy="'+py+'" r="'+round(4+3*unit(peak))+
+      if(running && state>=1 && state<=3) {
+        const t=quiet?.matches?0:head;
+        if(state!==2) out.push('<path d="'+circle+'" pathLength="1" stroke="#d63619" stroke-width="3" stroke-dasharray="'+t+' 1"/>');
+        if(state===3) out.push('<path d="'+circle+'" transform="translate('+cx+' '+cy+') scale(.84) translate('+(-cx)+' '+(-cy)+')" pathLength="1" stroke="#d63619" stroke-width="2" stroke-dasharray="'+t+' 1"/>');
+        const [px,py]=point(reverse&&state!==1?1-t:t);
+        out.push('<circle cx="'+px+'" cy="'+py+'" r="'+(small?2:round(4+3*unit(peak)))+
           '" fill="'+(state===2?'#182829':'#d63619')+'" stroke="white" stroke-width="1.5"/>');
-      } else if(state===4||state===2) path('M'+(cx-3)+' '+(cy-5)+'v10m6-10v10',1,3);
+      } else if(!small && (state===4||state===2)) path('M58 '+(cy-5)+'v10m6-10v10',1,3);
       out.push('</g>');
     }
-    if(!small) out.push('<path class="fs-out" data-fields="mix" d="M4 '+(height-3)+'h'+round((width-8)*mix)+'"/>');
-    return {html:out.join(''),at,word:face.place && W.S88FxShapes.insertRow(face.place,67)?'live':'settings',text:''};
+    if(!small) out.push('<path class="fs-out" data-fields="mix" d="M4 '+(height-3)+'h'+round((width-8)*(face.mix?.()??100)/100)+'"/>');
+    return {html:out.join(''),at,word:W.S88FxShapes.insertRow(face.place,71)?'live':'settings',text:''};
   }
   function look(width,height,word) {
     if(kind==='loop') return loops(width,height);
@@ -3123,8 +3165,9 @@ function shape(face) {
   }
   return {handles,look,mount,hear,kinds:sheet.live, moving:word=>kind!=='loop' && !!word,
     meterRow:kind==='loop'?(_,still)=>{
-      const data=W.S88FxShapes.insertRow(face.place,67)?.slice(51);
-      return [W.S88.transport?.playing,still?data?.filter((v,i)=>i%2===0):data];
+      const data=W.S88FxShapes.insertRow(face.place,71)?.slice(55);
+      const pic=loopPicture(face.place);
+      return [W.S88.transport?.playing,...decks.map(i=>pic?.[3+2*i]),still?data?.filter((v,i)=>i%2===0):data];
     }:undefined,
     reset(){levels=last=spectrum=null;singing=[];}};
 }

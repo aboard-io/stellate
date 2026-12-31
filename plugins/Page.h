@@ -4,6 +4,7 @@ struct Page {
     Core &proc;
     std::vector<float> seen;
     std::vector<uint8_t> tapPackBuf;
+    unsigned ringVersion[4]{};
     Json answer(const Json &a) {
         const auto cmd = a[0].str();
         const auto text = [&](int i) { return a[i].str(); };
@@ -34,7 +35,7 @@ struct Page {
             o.set("loud", double(proc.loud.load()));
             o.set("hold", proc.holding.load());
             if (proc.lab) {
-                proc.lab->look(o);
+                proc.lab->look(o,ringVersion);
                 o.set("rate",proc.getSampleRate());
             }
             return o;

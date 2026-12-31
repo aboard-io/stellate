@@ -379,6 +379,12 @@ void Engine::leaveOut(Song& S) {
         if (s.type <= INS_OFF || s.type >= INS_COUNT) return;
         const InsertProc* i = p.newest();
         if (p.kind() == kind && i != nullptr && i->madeFor(s, S)) return;
+        if (s.type == INS_LOOPLAB && p.kind() == kind && i && i->loopBytes()) {
+            auto need = insertNeed(s,S,sr);
+            need.bytes -= i->loopBytes();
+            asks.push_back({need,&s,false,{"effect","LOOPLAB",where}});
+            return;
+        }
         // (a table that is there already wants what is new on it, and no more)
         const tabletop::Unit* more = p.kind() == kind && i != nullptr && s.type == INS_USER && s.tabletop ? i->tabletopUnit() : nullptr;
         // (a Drone Lab that is there already wants its new effects' memory)

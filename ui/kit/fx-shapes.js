@@ -75,12 +75,41 @@ function compOut(sheet, p, v, mix = 100, duck = false) {
 }
 
 // ================================================================== what the engine says while it plays
+// All nine processors apply OUTPUT after matching (Labs.cpp), ±18 dB.
+// Loop Lab has four linear trims and reports its sum before the ceiling.
+/** @type {Record<string,string|number[]>} */
+const trims = {
+  drive:'OUTPUT',filter:'OUTPUT',dynamics:'OUTPUT',eq:'OUTPUT',delay:'OUTPUT',
+  space:'OUTPUT',modulation:'OUTPUT',pitch:'OUTPUT',beat:'OUTPUT',loop:[5,17,29,41]
+};
+/** @param {{lab?:{kind:string},params:{id:string,k:number,label:string}[]}} sheet
+ * @param {number[]} p @param {number} over */
+function reduction(sheet,p,over) {
+  const trim=trims[sheet.lab?.kind||""];
+  if (!trim || !Number.isFinite(over) || over<0) return;
+  const values=p.slice();
+  let db=Math.ceil((over+2)*10)/10, name;
+  if (Array.isArray(trim)) {
+    if (!trim.some(k=>Number(p[k])>0)) return;
+    for (const k of trim) values[k]=Number(p[k])*10**(-db/20);
+    name=msg('looplab-levels');
+  } else {
+    const q=sheet.params.find(q=>q.id===trim);
+    const value=q && p[q.k];
+    if (!q || !value || value<=0) return;
+    db=Math.min(db,value*.36);
+    values[q.k]=Math.max(0,value-db/.36);
+    name=q.label;
+  }
+  return {values,text:msg('fxface-lowered',{name,db:+db.toFixed(2)})};
+}
 /** the taps a picture asks for. `on` is called with (kind, what came). It says 'live', 'test' (a stand-in) or ''. The
  *  engine measures a few things at a time: `refused` is when it had no room for this one, to ask again later */
+/** @param {string[]} kinds */
 function taps(face, kinds, on) {
-  const M = root.S88 || {}, stops = [], fresh = new Map(), start = performance.now();
-  let refused = 0, active = true, input = -Infinity, key = -Infinity, clip = -Infinity, peak = -120;
-  const stop = () => { active = false; fresh.clear(); for (const f of stops.splice(0)) f(); };
+  const M = root.S88 || {}, stops = new Set(), fresh = new Map(), start = performance.now();
+  let refused = 0, active = true, input = -Infinity, key = -Infinity, clip = -Infinity, over = 0, peak = -120;
+  const stop = () => { active = false; fresh.clear(); for (const f of stops) f(); stops.clear(); };
   // Hits are events, never a clock. A gap between hits is normal. A refused subscription
   // or one missing continuous stream invalidates the whole reading.
   const streams = kinds.filter(k => k !== 'hits');
@@ -95,24 +124,25 @@ function taps(face, kinds, on) {
           peak = Math.max(...d.in);
           if (peak > -90) input = time;
           if (d.key?.some(v => v > -90)) key = time;
-          if (d.out.some(v => v >= 0)) clip = time;
+          const top=Math.max(...d.out);
+          if (top>=0) { over=time-clip<1200?Math.max(top,over):top; clip=time; }
         }
         if ((kind === 'gain' && !d.gr?.length) || (kind === 'pitch' && (!d.heard?.length || d.heard.length !== d.given?.length)) ||
             (kind === 'spectrum' && (!d.in?.length || !d.out?.length))) { fresh.delete(kind); return; }
         fresh.set(kind, time);
         on(kind, d);
       }, { hz: 30 });
-      if (typeof release === 'function') stops.push(release);
+      if (typeof release === 'function') stops.add(release);
       else throw new Error('watch');
     } catch { refused = performance.now() || 1; stop(); break; }
   }
   const word = () => active && streams.length && streams.every(k => performance.now() - (fresh.get(k) ?? -Infinity) < 200)
     ? (M.watch.fake ? 'test' : 'live') : '';
-  function alerts(test) {
+  function alerts(/** @type {boolean} */ test) {
     const time = performance.now(), out = [];
     if (!word()) return refused || time - start > 300 ? [msg(test ? 'fxface-unavailable' : 'fxface-missing')] : [];
     if (!fresh.has('level')) return [];
-    if (time - clip < 1200) out.push(msg('fxface-clipping'));
+    if (!test && time-clip<1200 && face.sheet.lab && face.sheet.lab.kind!=='loop' && reduction(face.sheet,face.p(),over)) out.push(msg('fxface-clipping'));
     if (face.needsKey?.() && M.transport?.playing && time - Math.max(start, key) > 1500) out.push(msg('fxface-no-trigger'));
     if (!face.small && face.sheet.picture.kind === 'loudness') {
       if (time - Math.max(start, input) > 600) out.push(msg('fxface-no-input'));
@@ -120,7 +150,7 @@ function taps(face, kinds, on) {
     }
     return out;
   }
-  return { refused, stop, word, alerts };
+  return { refused, stop, word, alerts, excess:()=>over };
 }
 const RATE = () => { const f = root.S88 && root.S88.sampleRate; return (typeof f === 'function' ? f() : 0) || 48000; };
 /** how long one point of a tap is, in sixteenths */
@@ -183,14 +213,19 @@ function view(face) {
     el.append(e);
     return { ...n, e };
   });
+  let stopped=false;
   function show(force = false) {
     if (ended || !visible || doc.hidden || !el.isConnected || w < 24 || ht < 24) { release(); return; }
+    const loop=face.sheet.lab?.kind==='loop';
+    const idleLoop=loop && !root.S88.transport?.playing;
+    if(!force && idleLoop && stopped && was) return;
+    stopped=idleLoop;
     if (still.matches) {
       const key = JSON.stringify([w, ht, face.p(), face.mix(), face.bpm(), face.key(), face.trigger(), made.meterRow?.('',true)]);
       if (!force && key === frozen) return;
       frozen = key;
     } else frozen = '';
-    const measuring = !!face.place && !still.matches && face.measuring(), route = face.trigger().join('.');
+    const measuring = !idleLoop && !!face.place && !still.matches && face.measuring(), route = face.trigger().join('.');
     if (!measuring || trigger !== route || (tap?.refused && performance.now() - tap.refused > 1000)) release();
     trigger = route;
     if (!tap && measuring) {
@@ -204,11 +239,14 @@ function view(face) {
     // The shared clock still polls stopped faces. Leave a settled picture
     // alone until a reading, a setting or the state of the taps changes.
     const alerts = tap?.alerts(word === 'test') || [];
+    const sum=loop && face.place && root.S88.status?.mix?.loopPictures?.find(r=>r[0]===face.place.t && r[1]===face.place.slot)?.[2];
+    const over=loop ? 20*Math.log10(sum||0) : tap?.excess();
+    if(measuring && loop && reduction(face.sheet,face.p(),over)) alerts.push(msg('fxface-clipping'));
     if (face.sheet.lab || made.kinds.includes('spectrum')) {
       const moving = !face.small && made.moving(word);
       const key = moving ? '' : JSON.stringify([w, ht, word, levels, alerts, face.p(),
         face.mix(), face.bpm(), route, face.selected?.(), face.other?.(), face.cleared?.(),
-        !face.small && made.meterRow?.(word), face.sheet.lab?.kind==='beat' && [face.cut?.(),face.rows?.()]]);
+        made.meterRow?.(word), face.sheet.lab?.kind==='beat' && [face.cut?.(),face.rows?.()]]);
       if (!force && key && key === idle) return;
       idle = key;
     }
@@ -230,7 +268,7 @@ function view(face) {
       const v = face.p()[g.k]; if (g.v !== v) { g.v = v; g.e.sees(v, P.dragging); }
     }
     el.dataset.word = now.word;
-    face.say?.(now.word, now.text, now.side, alerts);
+    face.say?.(now.word, now.text, now.side, alerts,over);
   }
   made.mount?.(el);
   const ro = new ResizeObserver(() => { w = el.clientWidth; ht = el.clientHeight; was = ''; show(); });
@@ -918,7 +956,7 @@ function insertRow(place, length = 0) {
   const id = place.t ?? (bus < 0 ? -1 - root.S88.MAX_BUSES : -1 - bus);
   return root.S88.status?.mix?.insertNow?.find(r => r[0] === id && r[1] === place.slot && r.length >= length);
 }
-const api = { rate: RATE, insertRow, surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
+const api = { reduction, rate: RATE, insertRow, surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
 root.S88FxShapes = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

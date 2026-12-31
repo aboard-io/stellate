@@ -135,10 +135,11 @@ for(const [type,patch] of Object.entries(loaded)) {
   const {count,stride}=sheet.lab;
   let tested=0,maxError=0;
   for(const [width,height] of [[366,224],[602,288]]) for(const live of [false,true]) {
+    assert.ok(width && height);
     const initial=Object.assign(x.p.slice(),patch);
     const row=[0,0,100,...initial,...Array(16).fill(0)];
     if(type==='LOOPLAB') {
-      if(live) for(let i=0;i<4;i++) row.splice(51+4*i,4,2,120,3,75);
+      if(live) for(let i=0;i<4;i++) row.splice(55+4*i,4,2,120,3,75);
     } else row[row.length-1]=count;
     M.status={mix:{insertNow:[row]}};
     let selected=0,p=initial.slice();
@@ -147,13 +148,24 @@ for(const [type,patch] of Object.entries(loaded)) {
     const shape=B.shape(face),draw=()=>shape.look(width,height,live?'live':'');
     if(type==='LOOPLAB' && live) {
       const before=draw();
-      row[53]++;
+      row[57]++;
       assert.notEqual(draw().html,before.html);
       assert.deepEqual(draw().at,before.at);
+      const samples=Array(192).fill(0);
+      M.status.mix.loopPictures=[[0,0,0,1,samples]];
+      assert.deepEqual(before.at,{});
+      const silent=draw().html;
+      samples[2]=32767;
+      M.status.mix.loopPictures[0][3]++;
+      assert.notEqual(draw().html,silent);
+      const heard=draw().html;
+      M.status.mix.loopPictures[0][3]++;
+      samples[4]=127;
+      assert.notEqual(draw().html,heard);
       for(const k of [3,4,9,10]) {
         const was=draw().html;
         p[k]+=3;
-        assert.notEqual(draw().html,was);
+        assert.equal(draw().html,was);
         p[k]-=3;
       }
     }
@@ -165,17 +177,44 @@ for(const [type,patch] of Object.entries(loaded)) {
         const key=handle.role+handle.k,start=draw().at[key];
         if(!start || seen.has(key)) continue;
         seen.add(key);
-        const events={},e={setAttribute(){},focus(){},dataset:{},style:{},addEventListener:(k,f)=>events[k]=f};
-        handle.bind(e,{getBoundingClientRect:()=>({width}),offsetWidth:width});
+        /** @type {Record<string,(event:object)=>void>} */
+        const events={};
+        const e={setAttribute(){},focus(){},sees(){},dataset:{axis:''},style:{},
+          addEventListener:(/** @type {string} */ k,/** @type {(event:object)=>void} */ f)=>events[k]=f};
+        /** @typedef {{move:(q:object)=>void,end:()=>void}} Gesture */
+        const drag=(/** @type {number} */ a,/** @type {number} */ b)=>{
+          const hold=Reflect.get(window,'S88Hold');
+          /** @type {Gesture[]} */
+          const gestures=[];
+          Reflect.set(window,'S88Hold',{start:(/** @type {unknown} */ _ev,/** @type {Gesture} */ g)=>gestures.push(g)});
+          try { events.pointerdown?.({clientX:a,clientY:b,timeStamp:0,preventDefault(){},stopPropagation(){}}); }
+          finally { Reflect.set(window,'S88Hold',hold); }
+          assert.ok(gestures[0]);
+          return gestures[0];
+        };
+        handle.bind(e,{getBoundingClientRect:()=>({width,left:0,top:0}),offsetWidth:width});
         e.sees();
         const [x,y]=start;
+        if (handle.role==='length') {
+          const n=p[handle.k],key=(/** @type {string} */ key)=>events.keydown?.({key,preventDefault(){},stopPropagation(){}});
+          key('End'); assert.equal(p[handle.k],64);
+          key('Home'); assert.equal(p[handle.k],1);
+          key('ArrowRight'); assert.equal(p[handle.k],5);
+          p[handle.k]=16;
+          const [east,cy]=draw().at['length'+handle.k],cx=(width/2+48)/2+(handle.part%2)*width/2;
+          const gesture=drag(east,cy);
+          gesture.move({clientX:cx,clientY:cy+east-cx,timeStamp:20});
+          assert.equal(p[handle.k],32);
+          gesture.move({clientX:cx-3,clientY:cy+east-cx,shiftKey:true,timeStamp:30});
+          assert.equal(p[handle.k],33);
+          gesture.end();
+          p[handle.k]=n;
+          tested++;
+          continue;
+        }
         const dx=e.dataset.axis.includes('x')?(x<width/2?5:-5):0;
         const dy=e.dataset.axis.includes('y')?(y<height/2?5:-5):0;
-        let gesture;
-        const hold=window.S88Hold;
-        window.S88Hold={start:(ev,g)=>gesture=g};
-        events.pointerdown({clientX:x,clientY:y,preventDefault(){},stopPropagation(){}});
-        window.S88Hold=hold;
+        const gesture=drag(x,y);
         for(const scale of [.5,1]) {
           gesture.move({clientX:x+dx*scale,clientY:y+dy*scale});
           const [a,b]=draw().at[key],error=Math.hypot(dx?a-x-dx*scale:0,dy?b-y-dy*scale:0);
