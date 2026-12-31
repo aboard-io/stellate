@@ -2716,7 +2716,12 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             ++readCommands;
             // An immediate restart has no intervening audio block to
             // drain the previous pass from the limiter's lookahead.
-            if (c.type == Command::Stop && playing) stoppedHere = true;
+            if (c.type == Command::Stop && playing) {
+                stoppedHere = true;
+                // A reload before this block adopted the new inserts while
+                // the outgoing song still appeared to be playing.
+                if (cur->performance != 0 && performanceOrigin == sampleClock) hushInserts();
+            }
             if (stoppedHere && c.type == Command::Play) master.reset();
             runCommand(c);
         } else break;

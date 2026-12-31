@@ -27,6 +27,7 @@
 #include <sstream>
 #include <string>
 #include <thread>
+#include <time.h>
 #include <vector>
 
 using namespace s88;
@@ -1207,27 +1208,39 @@ static void testBrush(Suite& t) {
     p.p1 = 58.f/127; p.p2 = 82.f/127; p.p3 = .62f;
     p.p4 = .32f; p.p5 = .52f; p.p6 = .34f;
     acoustic::AcousticDrumVoice old;
-    using Clock = std::chrono::steady_clock;
+    // Exclude time descheduled by other jobs where the OS supports it.
+    const auto seconds = [] {
+#ifdef CLOCK_THREAD_CPUTIME_ID
+        timespec ts{};
+        if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts) == 0) {
+            const std::chrono::duration<double> cpu = std::chrono::seconds{ts.tv_sec}
+                                                    + std::chrono::nanoseconds{ts.tv_nsec};
+            return cpu.count();
+        }
+#endif
+        const std::chrono::duration<double> wall = std::chrono::steady_clock::now().time_since_epoch();
+        return wall.count();
+    };
     double sum = 0;
     for (int rate : {48000, 192000}) {
         p.sr = rate;
         double us = 0;
         checkRender(t, "first brush block", [&] {
-            auto start = Clock::now();
+            auto start = seconds();
             bridge.start(slot,p);
             for (int i=0; i<128; ++i) sum += bridge.tick(slot);
-            us = std::chrono::duration<double,std::micro>(Clock::now()-start).count();
+            us = (seconds()-start)*1e6;
         });
         t.check(us < 128e6/rate, "first strike within one 128-frame block");
         auto measure = [&](bool before) {
-            auto start = Clock::now();
+            auto start = seconds();
             for (int j=0; j<8; ++j) {
                 p.p1 = j%2 ? .85f : .05f;
                 if (before) old.start(p);
                 else bridge.start(slot,p);
                 for (int i=0; i<rate/4; ++i) sum += before ? old.tick() : bridge.tick(slot);
             }
-            return std::chrono::duration<double,std::milli>(Clock::now()-start).count()/8;
+            return (seconds()-start)*1e3/8;
         };
         double a[5], b[5];
         for (int i=0; i<5; ++i) { a[i]=measure(true); b[i]=measure(false); }
@@ -1239,7 +1252,7 @@ static void testBrush(Suite& t) {
         // Charge both tails until the bridge gives the slot back.
         p.p1 = 58.f/127;
         auto complete = [&](bool before) {
-            const auto start = Clock::now();
+            const auto start = seconds();
             if (before) old.start(p);
             else bridge.start(slot,p);
             int n = 0;
@@ -1247,15 +1260,31 @@ static void testBrush(Suite& t) {
                 sum += before ? old.tick() : bridge.tick(slot);
                 ++n;
             }
-            const double ms = std::chrono::duration<double,std::milli>(Clock::now()-start).count();
+            const double ms = (seconds()-start)*1e3;
             t.check(n > rate/4 && n < rate*5, "complete audible brush decay");
             return ms;
         };
-        for (int i=0; i<5; ++i) { a[i]=complete(true); b[i]=complete(false); }
-        std::sort(a,a+5);
-        std::sort(b,b+5);
-        std::printf("complete brush %d Hz old %.3f new %.3f ms\n", rate, a[2], b[2]);
-        t.check(b[2] <= a[2]*4/3 && std::isfinite(sum), "complete strike cost within one third");
+        // Pair adjacent strikes, reversing order to balance warmup and clock
+        // changes. Take the median of ratios measured under the same load.
+        double ratios[9], doubled[9];
+        for (int i=0; i<9; ++i) {
+            const double oldFirst = complete(true);
+            const double bothNew = complete(false) + complete(false);
+            const double bothOld = oldFirst + complete(true);
+            t.check(bothOld > 0 && bothNew > 0, "brush clock advanced");
+            ratios[i] = bothNew / bothOld;
+            // Double the reference work. At 192 kHz even two *new*
+            // strikes can cost less than a single reference strike.
+            doubled[i] = bothOld / complete(true);
+        }
+        const auto withinBudget = [](double (&samples)[9]) {
+            std::sort(samples, samples+9);
+            return samples[4] <= 4. / 3;
+        };
+        t.check(withinBudget(ratios) && std::isfinite(sum), "complete strike cost within one third");
+        t.check(!withinBudget(doubled), "twice the reference cost exceeds budget");
+        std::printf("complete brush %d Hz median new/old %.4f, doubled old %.4f\n",
+                    rate, ratios[4], doubled[4]);
     }
     for (int id : {35,64,65,66,67,68,69,70,71,72,73,74}) {
         p.id = id;

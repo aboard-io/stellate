@@ -608,6 +608,9 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     takeParts(); // (Parts.cpp)
     // The first snapshot has no previous performance to compare with.
     if (!held || opening || (!playing && another)) seedStreams(cur->song.seed);
+    // Stop and open can precede even the first snapshot. An initial
+    // edit (performance zero) still allows a free-running insert.
+    if (!held && p->performance != 0 && !playing) hushInserts();
     if (opening) {
         clearLive();
         allOff();
@@ -1575,9 +1578,9 @@ void Engine::hushInserts(bool mute) {
 // every line in the mix that keeps a past, cleared (Process.cpp: a NaN that got past the stages' own checks). The delays
 // the PDC holds stay as they are, and so do the takes and loops
 void Engine::healAll(bool opening) {
-    // A new song starts like the first one. Its live controls and
-    // delay compensation must work before Play.
-    hushInserts(!opening);
+    // Reopening while stopped must not restart a self-sounding USER
+    // insert. Play or a live key releases the hush as usual.
+    hushInserts(!opening || !playing);
     trim.reset();
     for (int t = 0; t < numTracks; ++t) {
         eqs[t].reset(); strips[t].reset(); if (places[t]) places[t]->reset(); convs[t].reset();

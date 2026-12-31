@@ -191,7 +191,9 @@ push(presets, entry({
   tags: ["breath"],
   about: "Breath across the neck of a bottle: a hollow note and the air around it.",
   flat: {"env":"the model shapes its own tone as it is blown"},
-  patch: fill(model_voice("blown-bottle"), {mod: [{src: 5, dst: "LEVEL", amt: -31}]}),
+  # Keep velocity compensation on each breath. At the default fader of 80,
+  # 31 points of track level are 38.75 percent of the voice.
+  patch: fill(model_voice("blown-bottle"), {mod: [{src: 5, dst: "VOICE VOLUME", amt: -38.75}]}),
 }))
 
 # A person whistling: the mouth is the bottle, the lips its neck, and the tongue tunes it.
