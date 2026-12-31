@@ -55,12 +55,16 @@ const within = (c, m, main, n) => {
 /** a note in place of itself and more: [step from its start, half steps?, pitch, length, louder] */
 const turnInto = (c, e, m, list) => {
   const l = bar(c, m, e.b), i = l.indexOf(e.x), main = e.x.n;
-  if (i < 0) return;
+  if (i < 0) return null;
   const made = list.filter(([s]) => e.x.s + s < c.BN).map(([s, o, n, len, v], k) => copy(e.x, {
     s: e.x.s + s, o: clamp((e.x.o || 0) + o, -48, 48), n: within(c, m, main, n), l: len,
     v: clamp(e.x.v + (v || 0), 1, 126), ...(k ? vowel(e.x) : {}),
   }));
-  l.splice(i, 1, ...made);
+  // (no ornament on a key that is already struck in this step)
+  const struck = (/** @type {{ s: number, n: number }} */ x) => l.some(q => q !== e.x && q.s === x.s && q.n === x.n);
+  const kept = made.filter((x, k) => k === made.length - 1 || !struck(x));
+  l.splice(i, 1, ...kept);
+  return kept[kept.length - 1];
 };
 const beats = c => { const out = []; for (let s = 0; s < c.BN; s += c.BT) out.push(s); return out; };
 const chordHits = (c, b) => { const m = new Map(); for (const x of c.bars[CHORDS][b] || []) { if (!m.has(x.s)) m.set(x.s, []); m.get(x.s).push(x); } return m; };
@@ -78,8 +82,8 @@ D('turns', 'TUNE', 'Over a note, under it and back, at its end', { play(c, v) { 
 D('rolls', 'TUNE', 'A note cut from above and tapped from below', { play(c, v) { for (const e of some(c, v, long(c, LEAD, 2), spot(c))) { const { n, l } = e.x, up = step(c, n, 1), dn = step(c, n, -1); turnInto(c, e, LEAD, l > 2 ? [[0, 0, n, 1, 4], [1, 0, up, 1, -14], [1, 30, n, 1, 0], [2, 0, dn, 1, -14], [2, 30, n, l - 2, 0]] : [[0, 0, up, 1, -14], [0, 30, n, 1, 0], [1, 0, dn, 1, -14], [1, 30, n, 1, 0]]); } } });
 D('melisma', 'TUNE', 'Long notes broken into steps on the way to the next', { play(c, v) { const all = notes(c, LEAD); for (const e of some(c, v, long(c, LEAD, 3), spot(c))) { const i = all.indexOf(all.find(q => q.x === e.x)), to = all[i + 1]?.x.n ?? e.x.n, way = to > e.x.n ? 1 : -1, l = e.x.l; turnInto(c, e, LEAD, [[0, 0, e.x.n, l - 2, 0], [l - 2, 0, step(c, e.x.n, way), 1, -6], [l - 1, 0, step(c, e.x.n, way * (Math.abs(to - e.x.n) > 3 ? 2 : 0) || -way), 1, -6]]); } } });
 D('runs', 'TUNE', 'Quick scales that fill the end of a bar and land on the next', { play(c, v) { const l = barsOf(c, LEAD).filter(b => heard(c, LEAD, b + 1)); for (const b of some(c, v, l, b => place(c, b))) { const to = sorted(c.bars[LEAD][b + 1])[0], row = bar(c, LEAD, b), from = c.BN - Math.min(6, c.BN / 2), last = row.filter(x => x.s < from).pop(), way = last && last.n > to.n ? -1 : 1; if (last) last.l = Math.min(last.l, from - last.s); const n = c.BN - from; c.bars[LEAD][b] = [...row.filter(x => x.s < from), ...Array.from({ length: n }, (_, i) => copy(last || to, Object.assign({ s: from + i, n: step(c, to.n, -way * (n - i)), l: 1, v: clamp(72 + i * 4, 1, 126), o: 0 }, vowel(last || to))))]; } } });
-D('slides', 'TUNE', 'Notes slid into from the one below', { play(c, v) { for (const e of some(c, v, notes(c, LEAD), spot(c))) { const { n, l } = e.x; turnInto(c, e, LEAD, [[0, 0, step(c, n, -1), 1, -8], [0, 36, n, l, 0]]); const row = c.bars[LEAD][e.b], x = row.find(q => q.s === e.x.s && q.n === n); if (x) x.g = 1; } } });
-D('bends', 'TUNE', 'Notes that start flat and are pushed up', { play(c, v) { for (const e of some(c, v, long(c, LEAD, 2).concat(notes(c, LEAD).filter(q => q.x.l < 2 && q.x.s % c.BT === 0)), spot(c))) { const { n, l } = e.x; turnInto(c, e, LEAD, [[0, 0, n - 1, 1, 2], [0, 44, n, l, 0]]); const x = c.bars[LEAD][e.b].find(q => q.s === e.x.s && q.n === n); if (x) x.g = 1; } } });
+D('slides', 'TUNE', 'Notes slid into from the one below', { play(c, v) { for (const e of some(c, v, notes(c, LEAD), spot(c))) { const { n, l } = e.x, from = step(c, n, -1); if (from < c.range(LEAD)[0]) continue; const x = turnInto(c, e, LEAD, [[0, 0, from, 1, -8], [0, 36, n, l, 0]]); if (x) x.g = 1; } } });
+D('bends', 'TUNE', 'Notes that start flat and are pushed up', { play(c, v) { for (const e of some(c, v, long(c, LEAD, 2).concat(notes(c, LEAD).filter(q => q.x.l < 2 && q.x.s % c.BT === 0)), spot(c))) { const { n, l } = e.x; if (n <= c.range(LEAD)[0]) continue; const x = turnInto(c, e, LEAD, [[0, 0, n - 1, 1, 2], [0, 44, n, l, 0]]); if (x) x.g = 1; } } });
 D('tremolo', 'TUNE', 'Long notes struck over and over', { play(c, v) { for (const e of some(c, v, long(c, LEAD, 2), spot(c))) turnInto(c, e, LEAD, Array.from({ length: e.x.l }, (_, i) => [i, 0, e.x.n, 1, i ? -10 - (i % 2) * 4 : 0])); } });
 D('leaps', 'TUNE', 'Notes thrown up an octave and back', { play(c, v) { const [lo, hi] = c.range(LEAD); for (const e of some(c, v, notes(c, LEAD).filter(e => e.x.s), spot(c))) { if (e.x.n + 12 <= hi) e.x.n += 12; else if (e.x.n - 12 >= lo) e.x.n -= 12; } } });
 D('varies', 'TUNE', 'How much a tune changes when it comes back', { play(c, v) { const seen = new Set(); for (const e of some(c, v, notes(c, LEAD).filter(e => { const { s, k } = at(c, e.b); const again = s.nth > 0 || k > 3; return again && e.x.s % (c.BT * 2) !== 0; }), e => e.b + ' ' + e.x.s)) { seen.add(e.b); e.x.n = step(c, e.x.n, hash(c.seed + ' way ' + e.b + ' ' + e.x.s) % 2 ? 1 : -1); } } });

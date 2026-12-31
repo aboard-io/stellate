@@ -13,3 +13,18 @@ assert.deepEqual(heard[39].filter((/** @type {{ s: number }} */ n) => n.s === 0)
 const held = heard[38].at(-1);
 assert.ok(held.s + held.l > 16, 'the note of bar 39 is held to its end');
 console.log('ok   a held note keeps its pitch over the barline');
+
+// where the chord stays, a held note does say the next syllable
+const drone = B.build(null, { genre: 'DRONE', seed: 2 }), lead = drone.tracks[drone.band.members[3]];
+/** @param {{ notes: { w?: string }[] }} p */
+const said = p => p.notes.filter(n => n.w).length;
+assert.ok(lead.patterns.reduce((/** @type {number} */ sum, /** @type {{ notes: { w?: string }[] }} */ p) => sum + said(p), 0) >= 14, 'over one chord every syllable is sung');
+console.log('ok   a held note is said again where the chord stays');
+
+// an instrument that stands in for a singer keeps the singer's octave only where that suits it
+for (const [genre, seat, low] of /** @type {[string, number, number][]} */ ([['ARS NOVA', 1, 36], ['WHISPER RAP', 3, 53]])) {
+  const made = B.build(null, { genre, seed: 1 });
+  const lowest = Math.min(...B.flatten(made, made.band.members[seat]).flat().map((/** @type {{ n: number }} */ n) => n.n));
+  assert.ok(lowest >= low, `${genre}: its stand-in goes down to ${lowest}, and reaches ${low}`);
+}
+console.log('ok   stand-ins for singers play where they can');
