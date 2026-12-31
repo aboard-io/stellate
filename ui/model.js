@@ -2317,6 +2317,8 @@ M.vowelPlayed = (song, checkOnly = false) => {
   return { ...song, tracks, ...(scenes ? { scenes } : {}), sections: cleanSections };
 };
 M.newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+/** a hosted plug-in's own name: its worker is found by it, so no two of a song share one */
+M.newPluginUid = () => 'p' + M.newId();
 // Song defaults (sections 1 and 11 of docs/STELLATE88.md); the screen's NEW SONG starts from M.initSong(): version 5, a scene
 // of every track's first pattern placed once for four bars, a chord sequence of the key's tonic under it
 M.SONG_DEFAULTS = () => ({ v: 5, progs: [], sections: [], perform: { smooth: 'STEP', stutter: 0, stutterLen: 2 }, tables: [], seed: 1,

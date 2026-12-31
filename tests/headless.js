@@ -125,6 +125,7 @@ function boot(opts = {}) {
       case 'host.cancelExport': case 'host.cancelBounce': return true;
       case 'host.captureStates': return { refs: {}, plugins: {}, errors: [] };
       case 'host.markStateUntrusted': return { ok: true };
+      case 'host.heldStates': return { untrusted: [], declined: [] };
       case 'host.approveStates': return { ok: true, allow: !!(args[0] && args[0].allow) };
       case 'host.loadStateBlob': return mockStateBlobs.get(String(args[0] || '')) || '';
       case 'host.saveStateBlob': {

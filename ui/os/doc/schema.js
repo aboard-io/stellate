@@ -1322,6 +1322,17 @@ function build(M) {
         return false;
       });
     }
+    // (two plug-ins of one uid would drive one worker: the later one gets its own)
+    /** @type {Set<string>} */ const uids = new Set();
+    const ownUid = (/** @type {ExtPlugin | null | undefined} */ p) => {
+      if (!p?.uid) return;
+      if (uids.has(p.uid)) p.uid = M.newPluginUid();
+      uids.add(p.uid);
+    };
+    for (const tr of tracks) {
+      (tr.extPlugins || []).forEach(ownUid);
+      for (const x of tr.inserts || []) ownUid(x?.ext);
+    }
     S.forEachInsertChain(s, (path, list) => {
       if (path[0] === 'loss' || !list.length) return;
       const owner = insertOwner(s, path);

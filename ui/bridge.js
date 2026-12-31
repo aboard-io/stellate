@@ -1723,6 +1723,7 @@ M.host = {
   loadStateBlob: (/** @type {string} */ ref) => safeHostCall('host.loadStateBlob', ref, ''),
   saveStateBlob: (/** @type {string} */ b64) => safeHostCall('host.saveStateBlob', b64, ''),
   markStateUntrusted: (/** @type {string[]} */ refs) => safeHostCall('host.markStateUntrusted', { refs }, { ok: true }),
+  heldStates: () => safeHostCall('host.heldStates', null, { untrusted: [], declined: [] }),
   approveStates: (/** @type {string[]} */ refs, /** @type {boolean} */ allow) => safeHostCall('host.approveStates', { refs, allow: +!!allow }, { ok: true, allow: !!allow }),
 };
 M.io = {
@@ -2036,6 +2037,7 @@ M.ready = (async () => {
   }
   const [settings] = await Promise.all([call('settings'), lib]);
   heard(settings);
+  if (M.hosting) await stillHeld();
   if (studio) return M; // The studio supplies its own initial song and requested sound banks.
   // (the window was closed while something was looked at)
   if (juce) await call('backToOwn');
@@ -2043,6 +2045,13 @@ M.ready = (async () => {
   await refreshSamples();
   M.libraryLoaded = true;
   return M;
+  /** the plug-in states that a stranger's file brought before the app was closed are still not let in */
+  async function stillHeld() {
+    const { untrusted = [], declined = [] } = await M.host.heldStates();
+    const pending = M.pendingStateApproval ||= new Set(), no = M.declinedStateRefs ||= new Set();
+    for (const ref of declined) no.add(ref);
+    for (const ref of untrusted) if (!no.has(ref)) pending.add(ref);
+  }
   /** the engine's settings @param {any} settings */
   function heard(settings) {
     if (!settings || typeof settings !== 'object') throw new Error('the engine did not answer');
