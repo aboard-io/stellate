@@ -1,5 +1,5 @@
 // VOICE LAB (ui/daw-singer.js, styled by ui/kit/voice-lab.css): the visual panel for a track that sings or speaks (docs/SINGER.md).
-// Uses Stellate's shared component library on the 6px grid: interactive Pink Trombone tract & vowel square (ui/kit/tract-box.js),
+// Uses Stellate's shared component library on the 6px grid: interactive vocal tract & vowel square (ui/kit/tract-box.js),
 // movable vibrato & ensemble stage curves, shared filter & envelope strips, and a one-click jump into the 3D Space Cube.
 //   S88DawSinger.panel(g, t)       the Voice Lab cards: tract & voice, words, expression & ensemble, filter & envelopes, output
 //   S88DawSinger.settings(tr, k)   what is on them: a command, its range and its help for each control
@@ -367,20 +367,18 @@ const panel = (g, /** @type {number} */ t, besidePrimary = false) => {
       { value: 6, label: msg('voicelab-mode-singer') },
       { value: 1, label: msg('voicelab-mode-tract') },
     ];
-    const modeSwitch = W.S88Widgets?.choiceGroup
-      ? W.S88Widgets.choiceGroup({
-          label: msg('vocal-sound'), className: 'vl-view-tabs', buttonClass: 'pl-b pl-q',
-          items: modeItems, read: () => o.engine, choose: modeSet
-        })
-      : h('div', { class: 'vl-view-tabs', role: 'group', 'aria-label': msg('vocal-sound') },
-          modeItems.map(m => button('vocal.mode.' + m.value, m.label, engineRow?.help || '', () => modeSet(m.value),
-            { 'aria-pressed': String(o.engine === m.value) })));
+    const engine = button('vocal.engine.' + t, [
+      msg('voicelab-engine', { engine: modeItems.find(m => m.value === o.engine)?.label || msg(ENGINE_KEYS[o.engine] || 'vocal-sound') }),
+      icon('down', 12)
+    ], engineRow?.help || '', () => P.menu(engine, modeItems.map(m => ({
+      label: m.label, on: o.engine === m.value, go: () => modeSet(m.value)
+    })), { label: msg('vocal-sound') }), { class: 'pl-b vl-engine', 'aria-haspopup': 'menu' });
     const legacy = isLegacy && h('div', { class: 'vl-legacy' },
       h('span', null, msg('voicelab-legacy-note', { engine: msg(ENGINE_KEYS[o.engine] || 'vocal-sound') })),
       button('vocal.legacy.switch', msg('voicelab-legacy-switch'), engineRow?.help || '', () => modeSet(6)));
 
     const tract = W.S88TractBox?.tract ? W.S88TractBox.tract({
-      track: t,
+      track: t, engine, operator: k, singer: isSinger,
       read: () => {
         const cur = M.layers(patchNow())[k] || {};
         const defLen = M.VOICE_LEN?.[cur.voiceType ?? 1] || 16.5;
@@ -418,7 +416,7 @@ const panel = (g, /** @type {number} */ t, besidePrimary = false) => {
     }) : null;
 
     return h('div', { class: 'vp-stack', 'data-scroll': 'vocal.' + t + '.0' },
-      h('div', { class: 'vl-mode-bar' }, modeSwitch, legacy),
+      !tract && engine, legacy,
       tract,
       pickOf(by('voice.singer') || by('voice.type')),
       pairGrid([

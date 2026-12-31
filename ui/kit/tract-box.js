@@ -1,5 +1,5 @@
 // VOICE LAB VISUAL WIDGETS (ui/kit/tract-box.js, styled by ui/kit/voice-lab.css):
-//   S88TractBox.tract(o)    Interactive Pink Trombone sagittal vocal tract + Vowel Square & morph path
+//   S88TractBox.tract(o)    Interactive sagittal vocal tract + Vowel Square & morph path
 //   S88TractBox.vibrato(o)  Movable vibrato onset-to-wave envelope built on S88Plain.strip
 //   S88TractBox.stage(o)    Movable stereo ensemble stage (Width x Timing) built on S88Plain.strip
 // Lazy-loaded via ui/page.json so startup stays light.
@@ -100,13 +100,13 @@ function wireHint(el, label, help) {
 const viewMode = new Map();
 let dragSeq = 0;
 
-/** Interactive Pink Trombone sagittal vocal tract + Vowel Square & morph path.
+/** Interactive sagittal vocal tract + Vowel Square & morph path.
  * @param {TractBoxOptions} o */
 function tract(o) {
   const t = o.track;
   const msg = root.S88L10n.t;
   const mode = () => viewMode.get(t) || 'tract';
-  let aimMode = false;
+  let aimMode = false, dragging = false;
 
   const box = document.createElement('div');
   box.className = 'vl-tract';
@@ -149,18 +149,19 @@ function tract(o) {
     sync();
   };
 
-  head.append(tabs, liveRead, resetBtn);
+  if (o.engine) head.append(o.engine);
+  head.append(liveRead);
 
-  // Stage container holding both the Sagittal Pink Trombone and the Vowel Square
+  // Stage container holding both the tract and the Vowel Square
   const stage = document.createElement('div');
   stage.className = 'vl-stage';
 
-  // ---- 1. SAGITTAL PINK TROMBONE VIEW (viewBox 0 0 280 180) ----
+  // One coordinate system for the tract, the controls and pointer input. The
+  // outer lanes leave room for the captions even at the ends of travel.
   const tractPane = document.createElement('div');
   tractPane.className = 'vl-pane vl-pane-tract';
-
-  const svg = svgEl('svg', { viewBox: '0 0 280 180', class: 'vl-svg', 'aria-hidden': 'true' });
-  const gBg = svgEl('g', { class: 'vl-bg' });
+  const svg = svgEl('svg', { viewBox: '0 0 280 204', preserveAspectRatio: 'none', class: 'vl-svg', 'aria-hidden': 'true' });
+  const leads = svgEl('path', { class: 'vl-leads', fill: 'none' });
   const gAir = svgEl('path', { class: 'vl-air' });
   const gNose = svgEl('path', { class: 'vl-nose' });
   const gRoof = svgEl('path', { class: 'vl-roof' });
@@ -169,35 +170,37 @@ function tract(o) {
   const gLipBot = svgEl('rect', { class: 'vl-lip', rx: 2 });
   const gGlottis = svgEl('circle', { class: 'vl-glottis', r: 7 });
   const gGlotWave = svgEl('path', { class: 'vl-glot-wave' });
-  const gLandmarks = svgEl('g', { class: 'vl-landmarks' });
-  const gLabels = svgEl('g', { class: 'vl-labels' });
-  svg.append(gBg, gAir, gNose, gRoof, gFloor, gLipTop, gLipBot, gGlottis, gGlotWave, gLandmarks, gLabels);
+  svg.append(leads, gAir, gNose, gRoof, gFloor, gLipTop, gLipBot, gGlottis, gGlotWave);
 
-  // Coordinate mapping from tract units (x: -2.8..11.8, y: -7.1..11.3) into SVG (280 x 180)
-  const R = 2.4;
-  const OX = 66, OY = 76, U = 10.6;
+  const R = 2.4, OX = 121, OY = 80, U = 9.5, X = 12.8;
+
   /** @param {{ x: number; y: number; nx: number; ny: number }} q @param {number} off @param {number} lenScale */
   const pt = (q, off, lenScale) => {
-    const sy = q.y > 0 ? q.y * lenScale : q.y;
-    return [OX + (q.x + q.nx * off) * U, OY + (sy + q.ny * off) * U];
+    const sy = q.y > 0 ? q.y * lenScale * 0.74 : q.y;
+    return [OX + (q.x + q.nx * off) * X, OY + (sy + q.ny * off) * U];
   };
   /** @param {number} a */
   const diam = a => Math.min(2 * R - 0.18, Math.max(0.1, 1.08 * Math.sqrt(Math.max(0, a))));
   /** @param {number[][]} pts @param {boolean} [close] */
   const pathOf = (pts, close = false) => pts.map((p, i) => (i ? 'L' : 'M') + (p[0] ?? 0).toFixed(1) + ' ' + (p[1] ?? 0).toFixed(1)).join('') + (close ? 'Z' : '');
 
-  // Faint anatomy silhouette & labels
-  const lblNose = svgEl('text', { x: 144, y: 18, class: 'vl-anat' });
-  lblNose.textContent = msg('voicelab-nose');
-  const lblLips = svgEl('text', { x: 244, y: 54, class: 'vl-anat' });
-  lblLips.textContent = msg('voicelab-lips');
-  const lblGlot = svgEl('text', { x: 30, y: 170, class: 'vl-anat' });
-  lblGlot.textContent = msg('voicelab-glottis');
-  gLabels.append(lblNose, lblLips, lblGlot);
+  /** @param {HTMLElement} el @param {number} x @param {number} y @param {number} [height] */
+  function position(el, x, y, height = 204) {
+    el.style.left = x / 280 * 100 + '%';
+    el.style.top = y / height * 100 + '%';
+  }
+  /** @param {string} name @param {number} x @param {number} y */
+  function anatomy(name, x, y) {
+    const label = document.createElement('span');
+    label.className = 'vl-anat';
+    label.textContent = name;
+    position(label, x, y);
+    tractPane.append(label);
+  }
+  anatomy(msg('voicelab-lips'), 249, 12);
+  anatomy(msg('voicelab-glottis'), 117, 190);
 
-  // Subtle vowel guides inside the oral cavity (x: 112..216, y: 52..118)
-  const MOUTH_X0 = 112, MOUTH_X1 = 216, MOUTH_Y0 = 52, MOUTH_Y1 = 118;
-  /** @param {number} sx @param {number} sy */
+  const MOUTH_X0 = 176, MOUTH_X1 = 248, MOUTH_Y0 = 106, MOUTH_Y1 = 158;
   /** @param {number} sx @param {number} sy @returns {[number, number]} */
   const sqToMouth = (sx, sy) => [
     MOUTH_X0 + (1 - clamp(sy / 127, 0, 1)) * (MOUTH_X1 - MOUTH_X0),
@@ -208,67 +211,91 @@ function tract(o) {
     x: clamp(Math.round((my - MOUTH_Y0) / (MOUTH_Y1 - MOUTH_Y0) * 127), 0, 127),
     y: clamp(Math.round((1 - (mx - MOUTH_X0) / (MOUTH_X1 - MOUTH_X0)) * 127), 0, 127)
   });
-  for (const code of CARDINAL) {
-    const v = VOWELS.find(q => q.k === code);
-    if (!v) continue;
-    const [vx, vy] = sqToMouth(v.x, v.y);
-    const tx = svgEl('text', { x: vx.toFixed(1), y: vy.toFixed(1), class: 'vl-vmark', 'text-anchor': 'middle' });
-    tx.textContent = v.label;
-    gLandmarks.append(tx);
+  // Keep vowel landmarks as points. Their names are on the square.
+  for (const v of VOWELS.filter(v => CARDINAL.includes(v.k))) {
+    const [cx, cy] = sqToMouth(v.x, v.y);
+    svg.append(svgEl('circle', { cx, cy, r: 2, class: 'vl-sq-dot' }));
   }
 
   // Interactive draggable handles over the SVG
   const handles = document.createElement('div');
   handles.className = 'vl-handles';
 
-  /** @param {string} cls @param {string} k @param {string} label @param {string} help */
-  const makeHandle = (cls, k, label, help) => {
+  const prefix = `tracks.${t}.patch.ops.${o.operator ?? 0}.`;
+  /** @param {string} cls @param {string} k @param {string} label @param {string} help
+   * @param {string} caption @param {string} x @param {string} [y] */
+  const makeHandle = (cls, k, label, help, caption, x, y) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'vl-handle ' + cls;
+    b.className = 'vl-handle fs-grip ' + cls;
     b.setAttribute('role', 'slider');
     b.dataset.k = k;
+    b.dataset.song = prefix + x;
+    if (y) b.dataset.songY = prefix + y;
+    if (caption) {
+      const name = document.createElement('span');
+      name.className = 'vl-caption';
+      name.textContent = caption;
+      b.append(name);
+    }
     wireHint(b, label, help);
     return b;
   };
 
-  const tongueH = makeHandle('vl-h-tongue', `vocal.tract.tongue.${t}`, msg('voicelab-tongue-handle'), msg('voicelab-tongue-help'));
-  const velumH = makeHandle('vl-h-velum', `vocal.tract.velum.${t}`, msg('voicelab-velum-handle'), msg('voicelab-velum-help'));
-  const larynxH = makeHandle('vl-h-larynx', `vocal.tract.larynx.${t}`, msg('voicelab-larynx-handle'), msg('voicelab-larynx-help'));
+  const tongueH = makeHandle('vl-h-tongue', `vocal.tract.tongue.${t}`, msg('voicelab-tongue-handle'), msg('voicelab-tongue-help'), msg('voicelab-tongue'), 'posY', 'pos');
+  const velumH = makeHandle('vl-h-velum', `vocal.tract.velum.${t}`, msg('voicelab-velum-handle'), msg('voicelab-velum-help'), msg('voicelab-nose'), 'nasal');
+  const larynxH = makeHandle('vl-h-larynx', `vocal.tract.larynx.${t}`, msg('voicelab-larynx-handle'), msg('voicelab-larynx-help'), msg('voicelab-throat'), o.singer ? 'breath' : 'rd', 'len');
+  tongueH.setAttribute('aria-valuemax', '127');
+  velumH.setAttribute('aria-orientation', 'vertical');
+  larynxH.setAttribute('aria-valuemin', '13');
+  larynxH.setAttribute('aria-valuemax', '19');
+  larynxH.setAttribute('aria-orientation', 'vertical');
   handles.append(tongueH, velumH, larynxH);
 
-  // Convert pointer client coords to SVG viewBox (0..280, 0..180)
   /** @param {PointerEvent} ev @returns {[number, number]} */
   const svgXY = ev => {
     const r = tractPane.getBoundingClientRect();
-    return [
-      clamp((ev.clientX - r.left) / Math.max(1, r.width) * 280, 0, 280),
-      clamp((ev.clientY - r.top) / Math.max(1, r.height) * 180, 0, 180)
-    ];
+    return [(ev.clientX - r.left) / Math.max(1, r.width) * 280, (ev.clientY - r.top) / Math.max(1, r.height) * 204];
   };
 
-  // Tongue drag: 2D inside oral cavity -> voice.square (pos, posY, vsq=100)
-  tongueH.addEventListener('pointerdown', (/** @type {PointerEvent} */ ev) => {
-    if (ev.button) return;
-    ev.stopPropagation();
-    const id = 'vl-tongue-' + (++dragSeq);
-    const start = o.read();
-    const apply = (/** @type {PointerEvent} */ q) => {
-      const [mx, my] = svgXY(q);
-      const sq = mouthToSq(mx, my);
-      o.setSquare(sq.x, sq.y, id);
-      sync();
-    };
-    root.S88Hold?.start(ev, {
-      move: apply,
-      cancel() { o.setSquare(start.pos, start.posY, id, start.pull); sync(); },
-      end() { o.done(); }
+  // Drag relative to the saved setting. Picking up the edge of a touch
+  // target (or a moving handle) must not jump to a different vowel.
+  /** @param {HTMLButtonElement} handle @param {(s: TractBoxState) => [number, number]} at
+   * @param {(x: number, y: number, id: string) => void} set
+   * @param {(s: TractBoxState, id: string) => void} restore */
+  function drag(handle, at, set, restore) {
+    handle.addEventListener('pointerdown', ev => {
+      if (ev.button) return;
+      ev.stopPropagation();
+      const id = 'vl-drag-' + (++dragSeq), start = o.read();
+      const [x, y] = at(start), [px, py] = svgXY(ev);
+      root.S88Hold?.start(ev, {
+        move(q) {
+          dragging = true;
+          const [mx, my] = svgXY(q);
+          set(x + mx - px, y + my - py, id);
+          sync();
+        },
+        cancel() { dragging = false; restore(start, id); sync(); },
+        end() { dragging = false; o.done(); }
+      });
     });
-    apply(ev);
-  });
+  }
+  /** @param {TractBoxState} s @returns {[number, number]} */
+  const tongueAt = s => sqToMouth(s.pos, s.posY);
+  /** @param {TractBoxState} s @returns {[number, number]} */
+  const noseAt = s => [32, 54 - clamp(s.nasal / 100, 0, 1) * 28];
+  /** @param {TractBoxState} s @returns {[number, number]} */
+  const throatAt = s => [32 + clamp(s.larynxX, 0, 1) * 28, 120 + clamp((s.len - 13) / 6, 0, 1) * 38];
+
+  // Tongue drag: 2D inside oral cavity -> voice.square (pos, posY, vsq=100)
+  drag(tongueH, tongueAt, (x, y, id) => {
+    const sq = mouthToSq(x, y);
+    o.setSquare(sq.x, sq.y, id);
+  }, (s, id) => o.setSquare(s.pos, s.posY, id, s.pull));
   tongueH.addEventListener('dblclick', () => { o.onResetShape(); sync(); });
   tongueH.addEventListener('keydown', (/** @type {KeyboardEvent} */ ev) => {
-    const s = o.read(), step = ev.shiftKey ? 12 : 4;
+    const s = o.read(), step = ev.shiftKey ? 1 : 4;
     const d = ev.key === 'ArrowLeft' ? [0, step] : ev.key === 'ArrowRight' ? [0, -step]
       : ev.key === 'ArrowUp' ? [-step, 0] : ev.key === 'ArrowDown' ? [step, 0] : null;
     if (!d) return;
@@ -300,27 +327,11 @@ function tract(o) {
   });
 
   // Velum handle: vertical drag opens/closes nasal cavity (voice.nasal 0..100)
-  velumH.addEventListener('pointerdown', (/** @type {PointerEvent} */ ev) => {
-    if (ev.button) return;
-    ev.stopPropagation();
-    const id = 'vl-velum-' + (++dragSeq);
-    const start = o.read().nasal;
-    const apply = (/** @type {PointerEvent} */ q) => {
-      const [, my] = svgXY(q);
-      const val = clamp(Math.round((44 - my) / 22 * 100), 0, 100);
-      o.setNasal(val, id);
-      sync();
-    };
-    root.S88Hold?.start(ev, {
-      move: apply,
-      cancel() { o.setNasal(start, id); sync(); },
-      end() { o.done(); }
-    });
-    apply(ev);
-  });
+  drag(velumH, noseAt, (_, y, id) => o.setNasal(clamp(Math.round((54 - y) / 28 * 100), 0, 100), id),
+    (s, id) => o.setNasal(s.nasal, id));
   velumH.addEventListener('dblclick', () => { o.setNasal(0, 'vl-vreset'); o.done(); sync(); });
   velumH.addEventListener('keydown', (/** @type {KeyboardEvent} */ ev) => {
-    const s = o.read().nasal, step = ev.shiftKey ? 15 : 5;
+    const s = o.read().nasal, step = ev.shiftKey ? 1 : 5;
     const d = ev.key === 'ArrowUp' || ev.key === 'ArrowRight' ? step : ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' ? -step : 0;
     if (!d) return;
     ev.preventDefault(); ev.stopPropagation();
@@ -330,30 +341,15 @@ function tract(o) {
   });
 
   // Larynx / Throat handle: Y = throat length (13..19 cm), X = glottis Rd (Tract) or Breath (Singer)
-  larynxH.addEventListener('pointerdown', (/** @type {PointerEvent} */ ev) => {
-    if (ev.button) return;
-    ev.stopPropagation();
-    const id = 'vl-larynx-' + (++dragSeq);
-    const start = o.read();
-    const apply = (/** @type {PointerEvent} */ q) => {
-      const [mx, my] = svgXY(q);
-      const len = clamp(+(13 + (my - 118) / 48 * 6).toFixed(1), 13, 19);
-      const xFrac = clamp((mx - 36) / 68, 0, 1);
-      o.setLarynx(len, xFrac, id);
-      sync();
-    };
-    root.S88Hold?.start(ev, {
-      move: apply,
-      cancel() { o.setLarynx(start.len, start.larynxX, id); sync(); },
-      end() { o.done(); }
-    });
-    apply(ev);
-  });
+  drag(larynxH, throatAt, (x, y, id) => {
+    o.setLarynx(clamp(+(13 + (y - 120) / 38 * 6).toFixed(1), 13, 19), clamp((x - 32) / 28, 0, 1), id);
+  }, (s, id) => o.setLarynx(s.len, s.larynxX, id));
   larynxH.addEventListener('dblclick', () => { o.resetLarynx(); sync(); });
   larynxH.addEventListener('keydown', (/** @type {KeyboardEvent} */ ev) => {
     const s = o.read();
-    const dy = ev.key === 'ArrowDown' ? 0.3 : ev.key === 'ArrowUp' ? -0.3 : 0;
-    const dx = ev.key === 'ArrowRight' ? 0.06 : ev.key === 'ArrowLeft' ? -0.06 : 0;
+    const by = ev.shiftKey ? 0.1 : 0.3, across = ev.shiftKey ? 0.01 : 0.06;
+    const dy = ev.key === 'ArrowDown' ? by : ev.key === 'ArrowUp' ? -by : 0;
+    const dx = ev.key === 'ArrowRight' ? across : ev.key === 'ArrowLeft' ? -across : 0;
     if (!dx && !dy) return;
     ev.preventDefault(); ev.stopPropagation();
     o.setLarynx(clamp(+(s.len + dy).toFixed(1), 13, 19), clamp(s.larynxX + dx, 0, 1), 'vl-lkey');
@@ -367,7 +363,7 @@ function tract(o) {
   const sqPane = document.createElement('div');
   sqPane.className = 'vl-pane vl-pane-square';
 
-  const sqSvg = svgEl('svg', { viewBox: '0 0 280 180', class: 'vl-svg', 'aria-hidden': 'true' });
+  const sqSvg = svgEl('svg', { viewBox: '0 0 280 180', preserveAspectRatio: 'none', class: 'vl-svg', 'aria-hidden': 'true' });
   // Grid lines
   for (let i = 1; i < 4; ++i) {
     sqSvg.append(svgEl('line', { x1: i * 70, y1: 6, x2: i * 70, y2: 174, class: 'vl-grid' }));
@@ -376,17 +372,26 @@ function tract(o) {
   const sqPathG = svgEl('g', { class: 'vl-path' });
   const sqLiveDot = svgEl('circle', { class: 'vl-live-dot', r: 4 });
   sqSvg.append(sqPathG, sqLiveDot);
+  /** @param {number} x @param {number} y @returns {[number, number]} */
+  const square = (x, y) => [28 + clamp(x / 127, 0, 1) * 224, 158 - clamp(y / 127, 0, 1) * 136];
+  // A few vowels share almost the same point. Label them on opposite sides.
+  /** @type {{label: SVGElement, x: number, y: number}[]} */
+  const hints = [];
   for (const v of VOWELS) {
-    const vx = 14 + v.x / 127 * 252, vy = 166 - v.y / 127 * 152;
-    sqSvg.append(svgEl('circle', { cx: vx.toFixed(1), cy: vy.toFixed(1), r: 2, class: 'vl-sq-dot' }));
-    const tx = svgEl('text', { x: (vx + 4).toFixed(1), y: (vy + 3).toFixed(1), class: 'vl-sq-lbl' });
+    const [vx, vy] = square(v.x, v.y);
+    sqSvg.append(svgEl('circle', { cx: vx, cy: vy, r: 2, class: 'vl-sq-dot' }));
+    const x = vx + (['IY','IH','UW','UH','ER'].includes(v.k) ? -14 : 14);
+    const y = vy + (v.k === 'E' ? -9 : 0);
+    const tx = svgEl('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'vl-sq-lbl' });
+    hints.push({ label: tx, x, y });
     tx.textContent = v.k;
     sqSvg.append(tx);
   }
 
   const sqHandles = document.createElement('div');
   sqHandles.className = 'vl-handles';
-  const sqDot = makeHandle('vl-h-sq', `vocal.square.${t}`, msg('voicelab-vowel-square'), msg('voicelab-square-help'));
+  const sqDot = makeHandle('vl-h-sq', `vocal.square.${t}`, msg('voicelab-vowel-square'), msg('voicelab-square-help'), '', 'pos', 'posY');
+  sqDot.setAttribute('aria-valuemax', '127');
   sqHandles.append(sqDot);
 
   const sqTools = document.createElement('div');
@@ -417,13 +422,14 @@ function tract(o) {
   /** @param {PointerEvent} ev */
   const sqCoords = ev => {
     const r = sqPane.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / Math.max(1, r.width) * 280;
     return {
-      x: clamp(Math.round((ev.clientX - r.left) / Math.max(1, r.width) * 127), 0, 127),
-      y: clamp(Math.round((1 - (ev.clientY - r.top) / Math.max(1, r.height)) * 127), 0, 127)
+      x: clamp(Math.round((x - 28) * 127 / 224), 0, 127),
+      y: clamp(Math.round((158 - (ev.clientY - r.top) / Math.max(1, r.height) * 180) * 127 / 136), 0, 127)
     };
   };
   sqPane.addEventListener('pointerdown', (/** @type {PointerEvent} */ ev) => {
-    if (ev.button || (ev.target instanceof Element && ev.target.closest('.vl-sq-tools'))) return;
+    if (ev.button) return;
     if (aimMode) {
       const ptSq = sqCoords(ev);
       o.onAimPoint(ptSq.x, ptSq.y);
@@ -445,7 +451,7 @@ function tract(o) {
     apply(ev);
   });
   sqDot.addEventListener('keydown', (/** @type {KeyboardEvent} */ ev) => {
-    const s = o.read(), step = ev.shiftKey ? 12 : 4;
+    const s = o.read(), step = ev.shiftKey ? 1 : 4;
     const d = ev.key === 'ArrowRight' ? [step, 0] : ev.key === 'ArrowLeft' ? [-step, 0]
       : ev.key === 'ArrowUp' ? [0, step] : ev.key === 'ArrowDown' ? [0, -step] : null;
     if (!d) return;
@@ -455,20 +461,84 @@ function tract(o) {
     sync();
   });
 
-  sqPane.append(sqSvg, sqHandles, sqTools);
+  sqPane.append(sqSvg, sqHandles);
 
   stage.append(tractPane, sqPane);
-  box.append(head, stage);
+  box.append(tabs, stage, head, resetBtn, sqTools);
 
   function syncView() {
     const sq = mode() === 'square';
     tractPane.hidden = sq;
-    sqPane.hidden = !sq;
+    sqPane.hidden = sqTools.hidden = !sq;
     tabs.show();
     sync();
   }
 
-  function sync() {
+  // Subscribe only to routes on this operator. The modulation clock already
+  // knows when the panel is visible and when reduced motion is requested.
+  const mod = root.S88Frames?.modLive;
+  const source = o.singer ? 'breath' : 'rd';
+  const routes = ['pos', 'posY', 'nasal', 'len', source].map(k => mod?.moved(prefix + k));
+  const moving = routes.some(Boolean);
+  const reach = svgEl('path', { class: 'vl-reach', fill: 'none' });
+  const homes = svgEl('g', { class: 'vl-home' });
+  svg.append(reach, homes);
+  const sqReach = svgEl('path', { class: 'vl-reach', fill: 'none' });
+  const sqHome = svgEl('g', { class: 'vl-home' });
+  sqSvg.append(sqReach, sqHome);
+  /** @param {TractBoxState} s @param {number | null} time */
+  function drawHandles(s, time) {
+    // Length 0 in the song means this singer's default. Apply the route's
+    // change to that length, keeping the user's setting and ARIA values intact.
+    const [x, y, nose, len, quality] = routes;
+    /** @param {typeof x} route @param {number} base @param {number} [scale] */
+    const value = (route, base, scale = 1) => {
+      const now = time == null || dragging ? null : route?.now(time);
+      return route && now != null ? base + (now - route.read()) / scale : base;
+    };
+    const current = { ...s, pos: value(x, s.pos), posY: value(y, s.posY), nasal: value(nose, s.nasal),
+      len: value(len, s.len), larynxX: value(quality, s.larynxX, o.singer ? 100 : 2.4) };
+    position(tongueH, ...tongueAt(current));
+    const [nx, ny] = noseAt(current), [lx, ly] = throatAt(current);
+    position(velumH, nx, ny);
+    position(larynxH, lx, ly);
+    leads.setAttribute('d', `M${nx} ${ny}L138 31M${lx} ${ly}L90 ${ly}`);
+    const [sx, sy] = square(current.pos, current.posY);
+    position(sqDot, sx, sy, 180);
+    for (const h of hints) {
+      h.label.setAttribute('visibility', Math.abs(h.x - sx) < 38 && Math.abs(h.y - sy) < 29 ? 'hidden' : 'visible');
+    }
+    if (!moving || time != null) return;
+    homes.replaceChildren();
+    sqHome.replaceChildren();
+    let path = '', sqPath = '';
+    /** @param {typeof tongueAt} at @param {typeof x} a @param {typeof x} b
+     * @param {'pos'|'nasal'|'larynxX'} keyA
+     * @param {'posY'|'len'|'nasal'} keyB @param {number} [scale] */
+    function band(at, a, b, keyA, keyB, scale = 1) {
+      if (!a && !b) return;
+      const [cx, cy] = at(s);
+      homes.append(svgEl('circle', { cx, cy, r: 4 }));
+      for (const [route, key, unit] of /** @type {const} */ ([[a, keyA, scale], [b, keyB, 1]])) {
+        if (!route) continue;
+        const ends = route.far().map(v => ({ ...s, [key]: s[key] + (v - route.read()) / unit }));
+        path += pathOf(ends.map(at));
+        if (at === tongueAt) sqPath += pathOf(ends.map(q => square(q.pos, q.posY)));
+      }
+    }
+    band(tongueAt, x, y, 'pos', 'posY');
+    band(noseAt, nose, null, 'nasal', 'nasal');
+    band(throatAt, quality, len, 'larynxX', 'len', o.singer ? 100 : 2.4);
+    if (sqPath) {
+      const [cx, cy] = square(s.pos, s.posY);
+      sqHome.append(svgEl('circle', { cx, cy, r: 4 }));
+    }
+    reach.setAttribute('d', path);
+    sqReach.setAttribute('d', sqPath);
+  }
+
+  /** @param {number | null} [time] */
+  function sync(time = null) {
     const s = o.read();
     const live = root.S88?.speechNow;
     const playing = !!root.S88App?.playing?.() || (live && live.t === t && (live.voice || 0) > 0.05);
@@ -518,28 +588,19 @@ function tract(o) {
     gGlottis.setAttribute('cy', ((gl[1] ?? 0) + 4).toFixed(1));
     gGlottis.classList.toggle('is-voiced', voiced > 0.08);
     // Mini glottal pulse preview beside larynx
-    const gx = 10, gy = (gl[1] ?? 140) - 6, press = 1 - s.larynxX;
+    const gx = 116, gy = (gl[1] ?? 140) - 6, press = 1 - s.larynxX;
     gGlotWave.setAttribute('d', `M${gx} ${gy} C${gx + 6} ${gy - 12 * (0.5 + press * 0.6)} ${gx + 14} ${gy - 10 * (0.4 + press * 0.5)} ${gx + 18 + s.larynxX * 6} ${gy + 6 * (0.4 + press * 0.6)} L${gx + 26} ${gy}`);
 
     // Position the 3 sagittal handles
-    const [tx, ty] = sqToMouth(s.pos, s.posY);
-    tongueH.style.left = (tx / 280 * 100).toFixed(2) + '%';
-    tongueH.style.top = (ty / 180 * 100).toFixed(2) + '%';
     tongueH.classList.toggle('is-active', s.pull > 0);
     tongueH.setAttribute('aria-valuenow', String(Math.round(s.pos)));
     tongueH.setAttribute('aria-valuetext', s.pull > 0 ? msg('voicelab-tongue-at', { x: Math.round(s.pos), y: Math.round(s.posY), pull: Math.round(s.pull) }) : msg('voicelab-following-words'));
 
-    const vx = (v0[0] ?? 110) + 12, vy = 44 - s.nasal / 100 * 22;
-    velumH.style.left = (vx / 280 * 100).toFixed(2) + '%';
-    velumH.style.top = (vy / 180 * 100).toFixed(2) + '%';
     velumH.classList.toggle('is-active', s.nasal > 0);
     velumH.setAttribute('aria-valuenow', String(Math.round(s.nasal)));
     velumH.setAttribute('aria-valuetext', Math.round(s.nasal) + '%');
 
-    const lx = 36 + s.larynxX * 68, ly = 118 + clamp((s.len - 13) / 6, 0, 1) * 48;
-    larynxH.style.left = (lx / 280 * 100).toFixed(2) + '%';
-    larynxH.style.top = (ly / 180 * 100).toFixed(2) + '%';
-    larynxH.setAttribute('aria-valuenow', String(s.len));
+    larynxH.setAttribute('aria-valuenow', String(clamp(s.len, 13, 19)));
     larynxH.setAttribute('aria-valuetext', msg('voicelab-length-detail', { length: s.len.toFixed(1), source: s.larynxLabel }));
 
     // Readout
@@ -547,17 +608,16 @@ function tract(o) {
     const word = playing && live && live.t === t && live.word ? live.word : '';
     phoneEl.textContent = phone || (s.pull > 0 ? msg('voicelab-shaped') : msg('voicelab-ready'));
     wordEl.textContent = word ? msg('voicelab-word', { word }) : msg('voicelab-length', { length: s.len.toFixed(1) });
+    wordEl.title = word || msg('voicelab-length-help');
     const f1 = playing && live && live.t === t && live.f1 ? Math.round(live.f1) : 0;
     const f2 = playing && live && live.t === t && live.f2 ? Math.round(live.f2) : 0;
     formantEl.textContent = f1 && f2 ? msg('voicelab-formants', { f1, f2 }) : (s.nasal > 0 ? msg('voicelab-nasal-level', { amount: Math.round(s.nasal) }) : '');
 
-    // Show reset button whenever Pink Trombone shaping is active
+    // Show reset button whenever shaping is active
     resetBtn.hidden = !(s.pull > 0 || s.nasal > 0 || s.customLen);
 
     // Vowel Square position & morph path
-    const sx = 14 + s.pos / 127 * 252, sy = 166 - s.posY / 127 * 152;
-    sqDot.style.left = (sx / 280 * 100).toFixed(2) + '%';
-    sqDot.style.top = (sy / 180 * 100).toFixed(2) + '%';
+    drawHandles(s, time);
     sqDot.classList.toggle('is-active', s.pull > 0);
     sqDot.setAttribute('aria-valuenow', String(Math.round(s.pos)));
     sqDot.setAttribute('aria-valuetext', `${Math.round(s.pos)}, ${Math.round(s.posY)}`);
@@ -565,10 +625,9 @@ function tract(o) {
     sqPathG.replaceChildren();
     const stages = s.path?.stages || [];
     if (stages.length) {
-      let ax = 14 + (s.path?.from?.x ?? s.pos) / 127 * 252;
-      let ay = 166 - (s.path?.from?.y ?? s.posY) / 127 * 152;
+      let [ax, ay] = square(s.path?.from?.x ?? s.pos, s.path?.from?.y ?? s.posY);
       for (const st of stages) {
-        const bx = 14 + (st.x || 0) / 127 * 252, by = 166 - (st.y || 0) / 127 * 152;
+        const [bx, by] = square(st.x || 0, st.y || 0);
         sqPathG.append(svgEl('line', { x1: ax.toFixed(1), y1: ay.toFixed(1), x2: bx.toFixed(1), y2: by.toFixed(1), class: s.path?.on ? 'vl-pline on' : 'vl-pline' }));
         sqPathG.append(svgEl('circle', { cx: bx.toFixed(1), cy: by.toFixed(1), r: 3.5, class: 'vl-pnode' }));
         ax = bx; ay = by;
@@ -576,8 +635,8 @@ function tract(o) {
     }
     sqLiveDot.setAttribute('visibility', playing && f1 && f2 ? 'visible' : 'hidden');
     if (playing && f1 && f2) {
-      const fx = clamp((Math.log2(f1 / 200) / 2.2), 0, 1) * 252 + 14;
-      const fy = 166 - clamp((1 - Math.log2(f2 / 700) / 2.0), 0, 1) * 152;
+      const fx = clamp((Math.log2(f1 / 200) / 2.2), 0, 1) * 224 + 28;
+      const fy = 158 - clamp((1 - Math.log2(f2 / 700) / 2.0), 0, 1) * 136;
       sqLiveDot.setAttribute('cx', fx.toFixed(1));
       sqLiveDot.setAttribute('cy', fy.toFixed(1));
     }
@@ -587,11 +646,18 @@ function tract(o) {
     pathClear.hidden = !stages.length;
   }
 
-  root.S88Frames?.on?.(box, () => {
+  const active = () => {
     const live = root.S88?.speechNow;
-    const active = !!root.S88App?.playing?.() || !!(live && live.t === t && (live.voice || 0) > 0.05);
-    if (active) sync();
-    return active;
+    return !!root.S88App?.playing?.() || !!(live && live.t === t && (live.voice || 0) > 0.05);
+  };
+  if (moving) mod?.each(box, time => {
+    if (time != null && active()) sync(time);
+    else drawHandles(o.read(), time);
+  });
+  else root.S88Frames?.on?.(box, () => {
+    if (mod?.still || !active()) return false;
+    sync();
+    return true;
   });
 
   syncView();
@@ -624,12 +690,12 @@ function vibrato(o) {
     },
     handles: [
       ...(o.delay ? [{
-        label: o.delay.getAttribute('aria-label') || 'Delay',
+        label: o.delay.getAttribute('aria-label') || root.S88L10n.t('vocal-delay'),
         at: (/** @type {Record<string, number>} */ f) => [0.08 + (f.delay ?? 0.25) * 0.42, 0.5],
         x: ['delay', 0.42]
       }] : []),
       {
-        label: o.depth.getAttribute('aria-label') || 'Vibrato',
+        label: o.depth.getAttribute('aria-label') || root.S88L10n.t('vocal-vibrato'),
         at: (/** @type {Record<string, number>} */ f) => [
           o.rate ? 0.52 + (f.rate ?? 0.4) * 0.42 : 0.72,
           0.5 + (f.depth ?? 0) * 0.44
