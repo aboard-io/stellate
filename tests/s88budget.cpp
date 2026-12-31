@@ -91,6 +91,28 @@ int main(int argc, char** argv) {
     // ---- thirty-two tracks: the engine's slots, the host's parameters
     check(numTracks == 32 && numLegacyParams == 16 * (TP_COUNT + EP_COUNT) + 6 + numBuses * BP_COUNT + EP_COUNT && numParams == numLegacyParams + 16 * (TP_COUNT + EP_COUNT), "thirty-two tracks: a block of host parameters for each of sixteen, the song's, then the rest");
 
+    // The newest voice of a silent track may have returned its modulated
+    // patch to another track (as in Spem in alium). Status must not use it.
+    {
+        Rig r;
+        auto p = patch(1);
+        p.pop_back();
+        p += R"(,"mod":[{"src":7,"dst":"LFO 1 AMOUNT","amt":100}]})";
+        std::string tracks = track("A", p, "");
+        for (int t = 1; t <= 8; ++t) tracks += "," + track("B", p, "");
+        check(r.studio.setSong(songOf(tracks, "[]", "[]")), "modulated tracks load");
+        r.run(2);
+        r.e().noteOn(0, 60, 100);
+        r.run(4);
+        check(r.e().status().lfoRun[0], "the held voice drives the LFO display");
+        r.e().noteOff(0, 60);
+        r.run(100);
+        for (int t = 1; t <= 8; ++t)
+            for (int n = 48; n < 60; ++n) r.e().noteOn(t, n, 100);
+        r.run(4);
+        const Status& now = r.e().status();
+        check(now.voices == 96 && std::isfinite(now.lfoNow[0][0][0]), "all 96 patches in use: the silent track's display rests on its own patch");
+    }
     // ---- the fold-down, against the fixtures (the JS kernel's ui/os/doc/fold.js is checked against the same)
     if (rest) {
         const bool write = std::getenv("S88_WRITE_FIXTURES") != nullptr;

@@ -989,7 +989,8 @@ uint32_t Engine::rnd(int t) {
 
 // ====================================================================== voices
 const Patch& Engine::patchOf(const Voice& v) const {
-    if (v.gen && v.genStarted) return *v.mp; // (its own copy, moved)
+    // (its own copy, moved; a silent voice's may have been taken back for another: Lender.h, sweep)
+    if (v.gen && v.genStarted && v.mp != nullptr) return *v.mp;
     return basePatchOf(v);
 }
 
