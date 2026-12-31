@@ -739,7 +739,7 @@ class Core {
             else
                 openTrack(now); // (what it does not say is as in a new one)
             doc = s["doc"].str();
-            // Index once. A Grid state has 825 distinct addresses.
+            // Index once. A Grid state has 1065 distinct addresses.
             std::unordered_map<std::string_view,double> values;
             for (const auto &[key,value]:s.members())
                 if (key.starts_with("@")) values.emplace(std::string_view(key).substr(1),value.num());

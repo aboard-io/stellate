@@ -43,10 +43,12 @@ function mover(t) {
 /** @param {number} t @param {string} title @param {boolean} wide */
 const headActs = (t, title, wide) => {
   const small = innerWidth <= 820;
+  const face = W.S88DawVoice?.expand?.(g, t);
   return {
-    actsW: small ? 130 : 190,
+    actsW: (small ? 130 : 190) + (face ? 42 : 0),
     acts: [!small && button('sound', msg('dev-replace'), () => U.toSounds(t), { title: msg('dev-replace-instrument') }),
       button('all', msg('dev-all'), () => { U.wide = !wide; paint(); }, { 'aria-expanded': String(wide), 'aria-label': msg('dev-all-of', { name: title }) }),
+      face && button('preset.big', icon('whole', 18), face.go, { title: face.label, 'aria-label': face.label }),
       dots('instrument.menu', title, el => menu(el, W.S88DawVoice.items(g, t, el), { label: title }))],
   };
 };
@@ -92,7 +94,11 @@ function primary(t) {
       style: { width: '100%', height: '100%', objectFit: 'contain' },
       onerror: (/** @type {Event} */ e) => { if (e.currentTarget instanceof HTMLImageElement) e.currentTarget.hidden = true; } }) },
     { list }] : [{ list }];
-  return [{id:'primary'+t,name,title:W.S88InstrumentName?.button(t, name, SI?.of(tr).id),most:8,cls:'inst',sections,...headActs(t,name,false)}];
+  const title = W.S88InstrumentName?.button(t, name, SI?.of(tr).id);
+  const head = headActs(t, name, false);
+  // The picker may show a longer family label than the patch name (e.g. Init).
+  if (title) head.actsW += 72;
+  return [{id:'primary'+t,name:title?.textContent || name,title,most:8,cls:'inst',sections,...head}];
 }
 /** @param {number} t */
 function instrument(t) {

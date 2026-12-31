@@ -405,6 +405,7 @@ window.S88App.splFiles = {
     "quarterly-results",
     "river",
     "six-in-a-room",
+    "spem-in-alium",
     "to-be-shown",
     "trance-gate",
     "turnstile"

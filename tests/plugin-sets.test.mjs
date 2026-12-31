@@ -67,17 +67,27 @@ test('submix instructions distinguish unnamed tracks and returns',async()=>{
   assert.match(lines[2],/Bus 1.*Submix.*Return B/);
   for(const line of lines) assert.match(line,/Main.*[Aa]udio track.*Monitor.*In/);
 });
-test('sparse Lab choices use native positions, AU steps and normalized VST3',async()=>{
+test('Grid keeps sparse Lab choices in the state and reports unexposed automation',async()=>{
   const s=song(), x=M.insert({type:'FUZZLAB'});
   x.p[60]=9; // the ninth choice, after the gap at 8
   s.tracks[0].inserts=[x];
   s.automation=[lane('src1',{module:'insert',slot:0})];
+  const project=await D.exportProject(s);
+  const back=await reopen(await Z.readAsync(project.bytes));
+  assert.equal(back.tracks[0].inserts[0].p[60],9);
+  assert.match(project.left.join(' '),/no exposed parameter for src1/);
+});
+test('the last Delaylab tap has a normalized Grid address in AU and VST3',async()=>{
+  const s=song(), x=M.insert({type:'DELAYLAB'});
+  x.p[228]=33;
+  s.tracks[0].inserts=[x];
+  s.automation=[lane('tapcolour16',{module:'insert',slot:0})];
   for(const pluginFormat of ['au','vst3']) {
     const {xml}=await A.exportAls(s,{pluginFormat});
-    const p=xml.split('<ParameterName Value="control.src1"')[1]?.split('</PluginFloatParameter>')[0];
-    const max=pluginFormat==='au'?56:1;
+    const p=xml.split('<ParameterName Value="p228"')[1]?.split('</PluginFloatParameter>')[0];
+    const max=1;
     assert(p?.includes('<Max Value="'+max+'"'));
-    assert.equal(Number(/<Manual Value="([^"]+)"/.exec(p)?.[1]),8/56*max);
+    assert.equal(Number(/<Manual Value="([^"]+)"/.exec(p)?.[1]),0.33);
     const id=/<AutomationTarget Id="(\d+)"/.exec(p)?.[1];
     const env=xml.split('<PointeeId Value="'+id+'"')[1]?.split('</AutomationEnvelope>')[0];
     assert(env?.includes('Time="0" Value="'+max/2+'"') && env.includes('Time="4" Value="'+max+'"'));
@@ -141,7 +151,7 @@ test('bundled cards stay editable while inserted cards, recordings and their gro
       built({cubeIdx:tables.length}),built({coreB:11,cubeIdx:tables.length}),built({pcmB:samples.length})])
       assert.equal(editable({patch:{ops:[op]}}).length,1);
     const river=require('../ui/songs/new-river.json');
-    assert.equal(P.prepareSync(river,{}).channels[4]?.devices[0]?.id,'stellate');
+    assert.equal(P.prepareSync(river,{}).channels[4]?.devices[0]?.id,'cubic');
     for(const op of [{type:'SAMPLE',sample:'Card'},{type:'SAMPLE',sample:'Take'},
       {type:'SAMPLE',sample:samples.length},{type:'TABLE',table:'Extra'},built({coreA:11,cubeIdx:tables.length}),
       built({coreB:11,cubeIdx:tables.length,morph:.2}),built({pcmA:samples.length}),
@@ -174,7 +184,7 @@ test('built-in, bypassed and idle impulses stay editable until a control can use
     assert.equal(editable({inserts:[x]}).length,2);
     const s=song();
     s.buses[0].inserts=[x];
-    assert.equal(P.prepareSync(s,{}).channels[1]?.devices[0]?.id,'verb-lab');
+    assert.equal(P.prepareSync(s,{}).channels[1]?.devices[0]?.id,'effects-grid');
   }
   assert.equal(editable({inserts:[idle]},[{...active,on:0},lane('ir',{module:'insert',slot:1})]).length,2);
   const padLane=lane('ir',{module:'insert',slot:0,pad:1});
@@ -267,7 +277,7 @@ test('a custom return impulse prints its wet signal once',async()=>{
     return {track,bytes:new Uint8Array(52),name:'return.wav',frames:1,rate:48000};
   }});
   assert(r.entries.includes('audio/return.wav'));
-  assert(!r.projectXml.includes('Verb Lab') && !r.projectXml.includes('<Send '));
+  assert(!r.projectXml.includes('Effects Grid') && !r.projectXml.includes('<Send '));
   assert.match(r.left.join(' '),/Group bounced to audio/);
 });
 

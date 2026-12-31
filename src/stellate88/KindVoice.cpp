@@ -686,7 +686,13 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
         if (!v.over && v.gesture.slot>=0 && !c.drum && scoring()>0) {
             c.sings=cur->song.play.sings(v.t,scorePlace(4*c.beat)); c.scored=scoring();
         }
-        if (!v.over && v.gesture.slot>=0 && c.held && !c.drum && !(o.type == OP_PHYS && kind::pluckedSection(o.wave))) c.lean=std::clamp(leaning(v.t,scorePlace(4*c.beat))-v.gesture.lean,-9.f,9.f);
+        if (!v.over && v.gesture.slot>=0 && c.held && !c.drum && !(o.type == OP_PHYS && kind::pluckedSection(o.wave))) {
+            // Leave room for a written crescendo on top of the bow's phrase.
+            const auto& loud = cur->song.play.loud;
+            const bool hairpin = size_t(v.t) < loud.size() && loud[size_t(v.t)].size() > 1;
+            const float limit = hairpin && onBow(o) ? 12.f : 9.f;
+            c.lean=std::clamp(leaning(v.t,scorePlace(4*c.beat))-v.gesture.lean,-limit,limit);
+        }
         perform(c,o,v.over ? rt.before : rt.performer,hasBellows(o)&&patchOf(v).player>0&&v.gesture.slot>=0?windOf(v.t,now):Chest{},v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
         // Clear a neighbouring course to resolve a microtonal step.

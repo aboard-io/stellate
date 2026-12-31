@@ -527,3 +527,31 @@ test('cold score open starts the patch drawer while the score is downloading', a
   assert.ok(await C.exec('scores.open',{id:'cold'}));
   assert.ok(overlap);
 });
+
+test('ten shipped scores and a dense choir keep their instruments and mix through refresh and SPL', async () => {
+  await import('../ui/song-runner.js');
+  const ids = ['arbeau-belle-qui','josquin-el-grillo','tallis-if-ye-love-me','milan-pavan',
+    'greensleeves','bach-kommst-du','bach-o-haupt','mozart-nachtmusik','grieg-anitra','adeste-fideles'];
+  for (const id of [...ids,'spem-in-alium']) {
+    const big = id === 'spem-in-alium';
+    const src = fs.readFileSync(new URL('../ui/spl/' + (big ? 'songs/' : 'scores/') + id + '.spl', import.meta.url), 'utf8');
+    const opened = await W.S88Songs.run(src);
+    assert.ok(opened.ok, id + ' ' + opened.error);
+    const s = opened.song;
+    if (big) {
+      assert.equal(s.tracks.length,16);
+      for (const tr of s.tracks) { tr.level=80; tr.pan=0; }
+    }
+    await W.S88Scores.refresh(s);
+    assert.deepEqual(Schema.validate(s), [], id);
+    if (big) assert.ok(s.tracks.some((/** @type {{level:number,pan:number}} */ tr)=>tr.level<60 && tr.pan!==0));
+    const saved = W.S88SongSpl.write(s);
+    const snapshot = structuredClone(s);
+    await W.S88Scores.refresh(s);
+    assert.deepEqual(s,snapshot,id+' second open');
+    const reopened = await W.S88Songs.run(saved);
+    assert.ok(reopened.ok,id+' '+reopened.error);
+    await W.S88Scores.refresh(reopened.song);
+    assert.deepEqual(W.S88SongSpl.plain(reopened.song),W.S88SongSpl.plain(snapshot),id+' SPL round trip');
+  }
+});

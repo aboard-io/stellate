@@ -165,6 +165,7 @@ function build(M) {
     gain: num(-40, 40, 0), sync: int(-1, 1, -1), div: int(0, 12, 0), // (gain: dB on what it adds, a preset's trim or a send's; sync, div: an echo's TIME free at 0, a chorus's RATE a division at 1; -1 as the effect has it)
     key: int(-1, maxT - 1, -1), keyPad: int(-1, 15, -1), keyHp: num(0, 127, 0),
     prog: int(-1, 63, -1), // (section 49: a USER insert's program, song.micro[prog]; -1 none)
+    labClock: arr(int(0,16383,0),4,4), labRecall: int(0,2147483647,0), ir: str(64),
     rows: arr(str(480, ''), 0, 8), // Beatlab lanes and slice order
     extHwSend: int(-1, 15, -1), extHwRet: int(-1, 15, -1), extHwLat: int(0, 65535, 0) }); // (EXT HW: IoMatrix send/return pair & ping latency)
   S.insert = insert;

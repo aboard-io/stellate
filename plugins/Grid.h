@@ -2,20 +2,23 @@
 // fifteen strips. The slot ID is independent of both row order and cell.
 struct Grid {
     static constexpr int width=9, capacity=15, extra=42;
-    static constexpr int pan=width+extra, end=pan+4;
+    static constexpr int pan=width+extra, taps=pan+4, end=taps+16;
     static int id(size_t k) {
+        if(k>=capacity*taps) return (k-capacity*taps)/16;
         if(k>=capacity*pan) return (k-capacity*pan)/4;
         return k<capacity*width?k/width:(k-capacity*width)/extra;
     }
     static int address(int slot,int j) {
+        if(j>=taps) return capacity*taps+slot*16+j-taps;
         if(j>=pan) return capacity*pan+slot*4+j-pan;
         return j<width?slot*width+j:capacity*width+slot*extra+j-width;
     }
     static bool uses(int type,int j) {
         if(j<width) return true;
+        if(j>=taps) return type==s88::INS_DELAYLAB;
         return j==50 ? type==s88::INS_FUZZLAB : type==s88::INS_LOOPLAB;
     }
-    static int field(int j) { return j>=pan?48+j-pan:j==8?8:j==9?6:j==10?7:j==50?157:j-2; }
+    static int field(int j) { return j>=taps?213+j-taps:j>=pan?48+j-pan:j==8?8:j==9?6:j==10?7:j==50?157:j-2; }
     static int number(const Json &x,int i) {return x["slotId"].integer(i);}
     static float normalized(int type,int k,float v) {
         if(type!=s88::INS_LOOPLAB || k<0) return v/100;
@@ -53,7 +56,7 @@ struct Grid {
         auto read=[&](int j){return value(s.type,field(j),raw[j],params[address(id,j)]->get());};
         s.mix=read(0);
         s.on=params[address(id,1)]->get()>=.5f;
-        for(int j=2;j<(s.type==s88::INS_LOOPLAB?end:s.type==s88::INS_FUZZLAB?pan:width);++j)
+        for(int j=2;j<end;++j)
             if(uses(s.type,j)) s.p[field(j)]=read(j);
     }
 

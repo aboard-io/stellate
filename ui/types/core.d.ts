@@ -1324,6 +1324,7 @@ interface S88ZipApi {
 declare var S88Zip: S88ZipApi;
 
 interface S88ScoreApi {
+  balanceEnsemble(song: Song, opts?: { ringOut?: boolean }): Song;
   staffProgram(name: string): number | undefined;
   scoreSounds(song: Song, patches: PresetRec[], title?: string): Song;
   GM: { name?: string; [k: string]: unknown }[];

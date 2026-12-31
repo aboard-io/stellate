@@ -131,6 +131,8 @@ function opened() {
   const strip=h('div',{class:'strip',role:'group','aria-label':about.name},list);
   panel.replaceChildren(picture,strip);
   if(grid) {
+    /** @param {string} type @param {number} k */
+    const detailAddress=(type,k)=>type==='LOOPLAB' && k<52 || type==='FUZZLAB' && k===157 || type==='DELAYLAB' && k>=213 && k<229;
     const select=document.createElement('select');
     select.setAttribute('aria-label',msg('plugin-add-effect'));
     about.presets.forEach((name,i)=>select.add(new Option(name,String(i))));
@@ -153,7 +155,7 @@ function opened() {
           if(q.sets[0]?.path[3]!==id) continue;
           const k=q.slot??-1;
           const d=about.sheet.effects?.[x.type]?.find(v=>v.slot===k) || q;
-          if(k>=6 && k!==8 && x.type!=='LOOPLAB' && !(x.type==='FUZZLAB'&&k===157)) continue;
+          if(k>=6 && k!==8 && !detailAddress(x.type,k)) continue;
           const move=d.sets[0], v=Number(pg.p[i]);
           if(!move) continue;
           if(k<0) {
@@ -215,11 +217,12 @@ function opened() {
     for(const [i,x] of tr.inserts.entries()) {
       const row=strip.children[i*10];
       if(!row) continue;
+      if(x.type==='DELAYLAB' && x.p.length===213) x.p.push(...Array(16).fill(0));
       const more=h('details',null,h('summary',null,msg('plugin-more')));
       for(const q of about.sheet.effects?.[x.type] || []) {
         const k=q.slot, move=q.sets[0];
         if(k==null || k<6 || k===8 || !move || x.p[k]==null) continue;
-        if(x.type==='LOOPLAB' || (x.type==='FUZZLAB' && k===157)) {
+        if(detailAddress(x.type,k)) {
           const index=about.params.findIndex(v=>v.slot===k && v.sets[0]?.path[3]===x.slotId);
           if(index>=0) more.append(slider(index));
           continue;

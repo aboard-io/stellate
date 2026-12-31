@@ -18,6 +18,17 @@ test('every parameter of every plug-in has an id, and the id says what the param
       /** @type {(PlugParam & {id:string,since:number})[]} */
       const params = JSON.parse(fs.readFileSync(path.join(dir, which, 'plugin.json'), 'utf8')).params, ids = params.map(p => p.id);
       assert.equal(new Set(ids).size, ids.length, which + ': an id twice');
+      if (which === 'effects-grid') {
+        // These offsets are Grid::address in the native processor. Sorting
+        // two banks into the same UI group can silently interleave slots.
+        assert.equal(ids.length,1065);
+        for (let slot=0; slot<15; ++slot) {
+          const prefix=slot ? slot+'-' : '';
+          assert.equal(ids[135+42*slot],prefix+'p6');
+          assert.equal(ids[765+4*slot],prefix+'p48');
+          for (let i=0; i<16; ++i) assert.equal(ids[825+16*slot+i],prefix+'p'+(213+i));
+        }
+      }
       for (const p of params) {
         const entry=all[which]?.[p.id];
         assert(entry && Number.isInteger(entry.since), which+' '+p.id);

@@ -267,7 +267,7 @@ function impulse(strip,lanes,track) {
       if (key==='ir') mode=peak(lane,mode/100)*100;
     }
     if (on<.5) return false;
-    return mode>=90 || track?.patterns?.some(p=>p.lanes?.some(l=>l.on!==0 && l.dst===dst && l.vals?.some(v=>v*100/127>=90))) ||
+    return mode>=98 || track?.patterns?.some(p=>p.lanes?.some(l=>l.on!==0 && l.dst===dst && l.vals?.some(v=>v*100/127>=98))) ||
       track?.patch?.mod?.some((/** @type {Route} */ r)=>r.dst===dst && r.amt && r.on!==0);
   });
 }
@@ -456,7 +456,7 @@ function plan(source,opts) {
             const deck=parts.LOOPLAB?.[3].find(q=>q[2]===k);
             if(!deck) continue;
             table=deck[3];
-          } else if(k>=6 && k!==8 && !(cell.type==='FUZZLAB'&&k===157)) continue;
+          } else if(k>=6 && k!==8 && !(cell.type==='FUZZLAB'&&k===157) && !(cell.type==='DELAYLAB'&&k>=213&&k<229)) continue;
           value=Number(k>=0 ? cell.p?.[k]??(cell.type==='LOOPLAB' && k>=48?0:undefined):cell[key.replace(/^\d+\./,'')]);
         }
         else value=Number(key==='decay'?track.decay:track.patch?.[key==='cutoff'?'cut':key==='env'?'fenv':key]);

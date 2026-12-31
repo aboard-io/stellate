@@ -105,5 +105,48 @@ int main() {
                     ok ? "ok  " : "FAIL", double(after250));
         bad += !ok;
     }
+    // Two sub-ceiling samples can already exceed the new ceiling between
+    // them. Their detector window has passed before the block changes.
+    {
+        Master master;
+        master.prepare(48000);
+        MixStatus st{};
+        auto m=plain();
+        std::fill_n(L,256,0.f);
+        std::fill_n(R,256,0.f);
+        L[224]=L[225]=.24f;
+        master.process(L,R,256,m,false,st);
+        m.ceiling=-12;
+        std::fill_n(L,256,0.f);
+        std::fill_n(R,256,0.f);
+        master.process(L,R,256,m,false,st);
+        TruePeak::Line line;
+        float peak=0;
+        for(float x:L) peak=std::max(peak,TruePeak::between(TruePeak::taps(),line.push(x)));
+        std::printf("queued intersample peak %.6f\n",peak);
+        bad+=peak>std::pow(10.f,-.6f)+1e-6f;
+    }
+    for(int rate : {44100,48000,96000,192000}) {
+        Master master;
+        master.prepare(rate);
+        MixStatus st{};
+        auto m=plain();
+        float peak=0, jump=0, prev=0;
+        bool finite=true;
+        for(int b=0;b<rate/128;b++) {
+            for(int i=0;i<256;i++) L[i]=R[i]=b<40?3.f:.1f;
+            if(b==20) m.ceiling=-12;
+            if(b==50) R[30]=NAN;
+            master.process(L,R,256,m,false,st);
+            for(int i=0;i<256;i++) {
+                finite &= std::isfinite(L[i]) && std::isfinite(R[i]);
+                if(b>=20) peak=std::max(peak,std::abs(L[i]));
+                if(b>41) jump=std::max(jump,std::abs(prev-L[i]));
+                prev=L[i];
+            }
+        }
+        std::printf("%d Hz lowered ceiling %.6f release step %.8f finite %d\n",rate,peak,jump,finite);
+        bad+=!finite || peak>std::pow(10.f,-.6f)+1e-6f || jump>.0001f || prev<.095f;
+    }
     return bad ? 1 : 0;
 }

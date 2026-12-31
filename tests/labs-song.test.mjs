@@ -166,6 +166,13 @@ for (const type of Object.keys(M.LABS)) {
     const grain=get().p.slice();
     grain[9]=33;
     grain.splice(row+98,3,21,52,91);
+    const old=grain.slice(0,row+101);
+    const legacy=B.decode(type,B.encode({...get(),p:old}));
+    assert.deepEqual(legacy.labClock,labClock);
+    assert.deepEqual(legacy.p,grain);
+    assert.deepEqual(M.insert({type,p:old}).p,grain);
+    grain[row+101]=33;
+    grain[row+116]=83;
     const file=B.encode({...get(),p:grain});
     assert.deepEqual(B.decode(type,file).labClock,labClock);
     assert.deepEqual(B.decode(type,file).p,grain);

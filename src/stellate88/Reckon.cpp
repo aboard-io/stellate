@@ -33,7 +33,7 @@ Need libNeed(int type, double sr) {
     if(isLab(type)) {
         Need n(96*KB,96*KB);
         if(type==INS_MODLAB) n+=kb(256,48,sr);
-        if(type==INS_BEATLAB) n+=kb(4800,2100,sr);
+        if(type==INS_BEATLAB) n+=kb(4300,1510,sr); // 11.27 stereo seconds in total, largest contiguous ring 4 s + 16 frames
         if(type==INS_VERBLAB) n+=kb(1560,390,sr);
         if(type==INS_DELAYLAB) n+=kb(sr>50000 ? 3840 : 2520,1260,sr); // (its lines are powers of two: over 48 kHz they are half as long again)
         if(type==INS_FREQLAB) n+=Need(2*sizeof(mc::Machine)+48*KB,2*sizeof(mc::Machine)+48*KB);

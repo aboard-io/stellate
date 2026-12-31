@@ -251,7 +251,8 @@ struct Lab {
                 x.set("on",int(params[Grid::address(id,1)]->get()>=.5f));
                 if(auto *p=x.find("p")) for(int j=2;j<Grid::end;++j) {
                     if(!Grid::uses(kind,j)) continue;
-                    if(j>=Grid::pan && p->size()>=48 && p->size()<52) p->push(0);
+                    if(j>=Grid::taps && p->size()>=213 && p->size()<229) p->push(0);
+                    if(kind==s88::INS_LOOPLAB && j>=Grid::pan && p->size()>=48 && p->size()<52) p->push(0);
                     const auto field=size_t(Grid::field(j));
                     if(field<p->size()) p->at(field)=Json(value(j,p->at(field).num()));
                 }

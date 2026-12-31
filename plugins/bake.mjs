@@ -334,9 +334,11 @@ const KINDS = {
       }
       // Append deck addresses after the original 135, keeping their order.
       // Pan is a separate bank so no existing host index moves.
-      for(const bank of [[6,7,...Array.from({length:39},(_,j)=>9+j),157],[48,49,50,51]])
+      for(const bank of [[6,7,...Array.from({length:39},(_,j)=>9+j),157],[48,49,50,51],Array.from({length:16},(_,j)=>213+j)])
       for(let i=0;i<15;++i) for(const k of bank) {
-        const key='p'+k, group='Slot '+(i+1)+' details';
+        // bank() sorts by group. Each appended bank must have its own
+        // groups so that the host order still agrees with Grid::address.
+        const key='p'+k, group='Slot '+(i+1)+(k>=213?' taps':k>=48 && k<=51?' pan':' details');
         params.push({key:i?i+'.'+key:key,name:group+' '+(k+1),group,min:0,max:100,slot:k,unit:'%',
           sets:[{path:['tracks',0,'inserts',i,'p',k],t:[0,100]}]});
       }

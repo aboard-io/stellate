@@ -32,7 +32,7 @@ export def assemble(block, fields, parts, joins, recipes)
                        ["DRIFT","Drift",8,"linear",0,100,"%"],
                        ["WIDTH","Width",90,"linear",0,100,"%"],
                        ["LOWCUT","Low cut",39,"exp",20,1000,"Hz"],
-                       ["IR","Impulse",0,["Hollow","Studio","Hall","Cathedrl","JazzClub","TileBath","Garage","Stairwel","GoldPlat","DarkPlat","Spring","Box1x12","Box4x12","TapeCham","Cistern","Subway","Forest","Silo","Atrium","Canyon","PianoHrp","Bell","Reverse","Radio","GlassHrp","Sample"]]]
+                       ["IR","Impulse",0,["Hollow","Studio","Hall","Cathedrl","JazzClub","GoldPlat","Garage","Stairwel","TileBath","DarkPlat","Spring","Subway","PianoHrp","TapeCham","Cistern","Box1x12","Forest","Silo","Atrium","Canyon","Box4x12","Bell","Reverse","Radio","GlassHrp","Sample"]]]
   end
   let sources = len(fields)
   fields = fields + M.movement()
@@ -74,6 +74,10 @@ export def assemble(block, fields, parts, joins, recipes)
                        ["GRAINSIZE", "Grain size", 50, "exp", 10, 200, "ms"],
                        ["DENSITY", "Density", 50, "linear", 0.5, 4, "x"],
                        ["SCATTER", "Scatter", 30, "linear", 0, 100, "%"]]
+    # Append after the existing fields so saved automation keeps its addresses.
+    for n in 1..17
+      push(fields, [f"TAPCOLOUR{n}", "Tap color", 0, fields[5][3]])
+    end
   end
   if block == "dynamics"
     fields[matrix-3][2] = 0
@@ -85,8 +89,8 @@ export def assemble(block, fields, parts, joins, recipes)
                        ["TUNE", "Tune", 78, "exp", 1, 1000, "Hz"],
                        ["POLARITY", "Polarity", 0, ["Normal", "Inverted"]]]
   end
-  if not (len(fields) <= 224)
-    fail "Check len(fields) <= 224"
+  if not (len(fields) <= 229)
+    fail "Check len(fields) <= 229"
   end
   return {count: len(parts), stride: len(parts[0]), block: block, fields: fields, paths: paths, sources: sources, matrix: matrix, bank: B.expand(fields, recipes)}
 end

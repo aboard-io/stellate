@@ -1367,7 +1367,7 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | `length` | whole number, 1 to 16 | 16 | How many steps of the pattern repeat |
 | `sendSteps` | list, 0 to 16 of 0 to 3 | empty | Send choices that repeat, one per sixteenth note |
 | `type` | a name: see [Inserts](ref/ref-inserts.md) | `OFF` | Which effect it is |
-| `p` | list, 0 to 224 of 0 to 100 | empty | The controls of the effect, in order |
+| `p` | list, 0 to 229 of 0 to 100 | empty | The controls of the effect, in order |
 | `mix` | number, 0 to 100 | 100 | How much of the effect you hear, in percent |
 | `mode` | whole number, 0 to 39 | 0 | The mode of the effect |
 | `on` | 0 or 1 | 1 | Runs the effect |
@@ -1378,6 +1378,9 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | `keyPad` | whole number, -1 to 15 | -1 | The pad of that track. -1 is the whole track |
 | `keyHp` | number, 0 to 127 | 0 | The high-pass filter on what it listens to. 0 is off |
 | `prog` | whole number, -1 to 63 | -1 | The design of a USER insert, as a place in `micro`. -1 is none |
+| `labClock` | list of 4 of 0 to 16383 | 0, 0, 0, 0 | Four packed timing settings for the Lab modulation waves |
+| `labRecall` | whole number, 0 to 2,147,483,647 | 0 | The counter advanced when a Lab preset is recalled |
+| `ir` | text, up to 64 characters | empty | The name of the recording used as a Verblab impulse |
 | `rows` | list, 0 to 8 of texts of up to 480 characters | empty | The seven rhythm lanes and the order of the slices in [Beatlab](beatlab.md) |
 | `extHwSend` | whole number, -1 to 15 | -1 | The output of an effect outside the computer. -1 is none |
 | `extHwRet` | whole number, -1 to 15 | -1 | The input that the effect comes back at. -1 is none |

@@ -9,6 +9,7 @@
 #include "BowedModels.h"
 #include "Tracks.h"
 #include "SongLimits.h"
+#include "InsertCapacity.h"
 #include "ExternalNode.h"
 #include "IoMatrix.h"
 #include "Take.h"
@@ -530,7 +531,6 @@ struct Driver {
 // trade); keyPad -1 the whole track, 0..15 one pad of a DRUMS key (the kick); keyHp the key's high-pass (0 off, 1..127
 // on the LOW CUT's scale, 20..500 Hz), so the bass does not pump the detector. Missing: -1, -1, 0: as ever.
 // prog (section 49): a USER insert's program, an index into song.micro (-1: none, it passes the track dry)
-constexpr int insertCapacity = 224;
 struct InsertPlace; // (InsertPlace.h)
 struct LabSend {
     float mode=0;

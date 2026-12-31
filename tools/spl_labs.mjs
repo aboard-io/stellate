@@ -140,7 +140,7 @@ async function build() {
     const {block,stride,count,fields,paths,sources,matrix,solvers,bank,geometry} = await layout('use "'+slug+'"');
     if(block!==kind) throw Error('Inconsistent block in '+name);
     const ids = fields.map(f=>f[0]), discrete = fields.map(f=>Array.isArray(f[3]) || f[3]==='index');
-    if (new Set(ids).size!==fields.length || fields.length>224 || fields.length<matrix+97) throw Error(name);
+    if (new Set(ids).size!==fields.length || fields.length>229 || fields.length<matrix+97) throw Error(name);
     const orders=[0,0,1,5,23][count] ?? (count===8?40319:23);
     registry+='LAB('+type+','+name+','+fields.length+','+cost+','+matrix+','+kind+')\n';
     const about = strings.match(new RegExp('^'+key+' = (.*)$','m'))[1];

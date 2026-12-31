@@ -112,6 +112,10 @@ for(const type of [...Object.keys(M.LABS),'LOOPLAB']) {
       bars.forEach((/** @type {Node} */ e)=>matches(e,i));
     }
     if(i) chip.onclick();
+    if(kind==='delay') {
+      assert.equal(B.partAt(sheet.lab,213+i),i);
+      matches(face.querySelector('.lab-tap-colour'),i);
+    }
     selected=i;
     const large=shape.look(590,300).html;
     const controls=face.querySelectorAll('.rg').filter((/** @type {Node} */ e)=>{

@@ -171,12 +171,35 @@ async function shoot(type, width, height) {
         }
       }
     }
+    if(type==='FILTERLAB' || type==='FUZZLAB') {
+      const bank=lab.locator('.lab-model-picker');
+      await bank.locator('summary').click();
+      assert.equal(await bank.locator('button').count(),type==='FILTERLAB'?58:29);
+      await audit();
+      const last=bank.locator('button').last(), name=await last.getAttribute('aria-label');
+      await last.click();
+      assert.equal(await bank.locator('summary').getAttribute('aria-label') || await bank.locator('summary').innerText(),name);
+      assert.equal(await bank.getAttribute('open'),null);
+    }
     const second=lab.locator('[data-k$=".part.1"]');
     await second.click();
     if(type==='DELAYLAB') {
       assert.equal(await lab.locator('.lab-taps button').count(),16);
       assert.equal(await lab.locator('.lab-slot').count(),4);
       assert.equal(await second.getAttribute('aria-current'),'true');
+      const tape=lab.locator('.lab-tap-colour [data-k$=".214:33"]');
+      await lab.locator('.lab-bank summary').click();
+      await tape.click();
+      assert.match(await lab.locator('.lab-bank summary').innerText(),/Tape/);
+      const firstSlot=lab.locator('.lab-slot').first();
+      await firstSlot.locator('summary').click();
+      await firstSlot.locator('button').nth(1).click();
+      assert.match(await firstSlot.locator('summary').innerText(),/Filter/);
+      assert.equal(await tape.getAttribute('aria-pressed'),'true');
+      await lab.locator('[data-k$=".part.0"]').click();
+      assert.equal(await lab.locator('.lab-tap-colour [data-k$=".213:0"]').getAttribute('aria-pressed'),'true');
+      await second.click();
+      assert.equal(await tape.getAttribute('aria-pressed'),'true');
       const on=await second.getAttribute('aria-pressed');
       await second.click();
       assert.notEqual(await second.getAttribute('aria-pressed'),on);

@@ -24,6 +24,7 @@
 // LAG samples and is bent the same way. The output is limited, and a number that is not one empties the whole instrument.
 #pragma once
 #include "Tables.h"
+#include "InsertCapacity.h"
 #include <functional>
 #include <array>
 #include <atomic>
@@ -73,7 +74,7 @@ struct Gear {
     }
 };
 struct Lfo { Gear gear; int shape = 0, div = 0; std::string table; const WaveSet* set = nullptr; };
-struct Insert { int type = 0, mode = 0; bool on = true, used = false; int steps = 0, gear = 0; std::array<float, 224> rest {}; }; // (steps: a bit for each knob that is a list; gear: in the first tray, the voice it belongs to, whose place it goes on to. rest: a lab's settings past the first seven, which nothing moves, as it takes them)
+struct Insert { int type = 0, mode = 0; bool on = true, used = false; int steps = 0, gear = 0; std::array<float, insertCapacity> rest {}; }; // (steps: a bit for each knob that is a list; gear: in the first tray, the voice it belongs to, whose place it goes on to. rest: a lab's settings past the first seven, which nothing moves, as it takes them)
 struct Spec {
     std::array<float, COUNT> value {};      // each control, 0..1
     std::array<bool, VOICES> orbit {}, back {}, still {}; // each voice: in orbit, not panned; the other way round; held where it is on its way
