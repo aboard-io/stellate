@@ -16,6 +16,7 @@
 'use strict';
 const doc = root.document, msg = (id, args) => root.S88L10n.t(id, args);
 const X = () => root.S88FxShapes, P = () => root.S88Plain, K = () => root.S88Controls, A = () => root.S88App, M = () => root.S88;
+/** @param {number} v @param {number} a @param {number} b */
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), KEPT = 's88_face_size';
 let count = 0; const once = () => 'face' + (++count) + '.' + Math.round(performance.now());
 
@@ -270,6 +271,9 @@ function meterPlace(host) {
 function picture(ctx, small, say) {
   const { host, sheet } = ctx, x = ctx.x;
   if (!sheet.picture || !sheet.lab && !X().SHAPES[sheet.picture.kind]) return host.picture ? host.picture() : null;
+  /** @param {number|'mix'} k */
+  const path = k => host.id+(k==='mix'?'.mix':'.p.'+k);
+  /** @param {number|'mix'} k */
   const modulated = k => {
     if (host.single || host.at.t == null) return false;
     if (ctx.moves.routes(k).length) return true;
@@ -277,12 +281,22 @@ function picture(ctx, small, say) {
     const id = 'INSERT ' + ((host.at.slot | 0) + 1) + (k === 'mix' ? ' MIX' : ' P' + (k + 1));
     return !!tr?.patterns?.some(pt => pt.lanes?.some(l => l.on !== 0 && l.dst === id));
   };
+  const live=root.S88ModLive;
   return X().view({ id: host.id, sheet, small, level:host.level, measuring: () => (host.measuring?.() ?? true) && !ctx.drafts && !!host.get() && x().on !== 0 && !overBudget(host), trigger: () => [x().key, x().keyPad], needsKey: () => {
-      const on = sheet.params.find(q => q.id === 'ON');
+      const on = sheet.params.find((/** @type {{id:string}} */ q) => q.id === 'ON');
       return !!sheet.input && x().key >= 0 && (!on || X().real(on, x().p[on.k] ?? on.def) > 0);
     }, place: meterPlace(host),
     song:()=>host.song(), track:()=>host.song().tracks?.[host.at.t],
-    p: ctx.full, bpm: () => Number(host.song().bpm) || 120, mix: () => x().mix ?? 100, duck: () => (x().key ?? -1) >= 0, ghost: k => ctx.moves.reach(k, x().p[k] ?? sheet.params[k].def), modulated,
+    waves:ctx.waves, clocks:()=>x().labClock,
+    destinations:()=>{
+      if(host.single || !live?.moved || ctx.drafts) return [];
+      /** @type {(number|'mix')[]} */
+      const keys=sheet.params.map((/** @type {{k:number}} */ q)=>q.k);
+      keys.push('mix');
+      return keys.filter(k=>modulated(k) || M().lanesPlayed?.some(l=>l.at===path(k)));
+    },
+    motion:(/** @type {number|'mix'} */ k)=>live.moved(path(k)),
+    p: ctx.full, bpm: () => Number(host.song().bpm) || 120, mix: () => x().mix ?? 100, duck: () => (x().key ?? -1) >= 0, ghost: (/** @type {number} */ k) => ctx.moves.reach(k, x().p[k] ?? sheet.params[k].def), modulated,
     unit: more => { const p = ctx.full(); if (sheet.listen != null) p[sheet.listen] = 0; return { type: x().type, p, ...((sheet.rows.length || x().type==='BEATLAB') && { rows: M().rowsOf(x()) }), mode: x().mode | 0, mix: x().mix ?? 100, bpm: Number(host.song().bpm) || 120, key: host.song().key || 0, scale: host.song().scale || 'MAJOR', ...(x().type === 'USER' && { micro: host.song().micro[x().prog] }), ...more }; },
     probe: (kind, p) => { const prog = x().type === 'USER' ? host.song().micro[x().prog] : (root.S88Micro.PORTED || {})[x().type]; return prog && root.S88Effect.probe ? root.S88Effect.probe(prog, p, kind, { bpm: Number(host.song().bpm) || 120, mix: x().mix ?? 100 }) : null; },
     key: () => { const s = host.song(), tones = M().scaleSteps(s.scale) || M().SCALES.MAJOR; return { root: s.key || 0, tones: tones.reduce((a, k) => a | 1 << (k % 12), 0) }; },
@@ -536,9 +550,13 @@ function face(host, o = {}) {
     solo = b;
     listenTo(host.at, b < 0 ? 0 : b + 2);
   };
+  let lastRow;
   pic = picture(ctx, false, (w, t, other, alerts = []) => {
     const row = w === 'live' && X().insertRow(meterPlace(host));
-    for (const e of shown) e.position?.(row);
+    if(row!==lastRow) {
+      lastRow=row;
+      for (const e of shown) e.position?.(row);
+    }
     side.hidden = !other;
     const caption = { transfer: 'fxface-transfer', harmonics: 'fxface-harmonics', contour: 'fxface-contour' }[sheet.beside?.kind];
     const label = other ? msg(caption || 'fxface-side') + ' · ' + msg('fxface-' + other) : '';

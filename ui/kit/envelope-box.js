@@ -11,6 +11,7 @@
 (function (root) {
 'use strict';
 const P = root.S88Plain, B = root.S88ShapeBox, CT = root.S88Controls, U = root.S88Units, { h } = P, msg = root.S88L10n.t, NS = 'http://www.w3.org/2000/svg';
+/** @param {number} v @param {number} a @param {number} b */
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), FALL = 77, LONGEST = 30000, FREE = { a: 5, d: 300, s: 0, r: 300 };
 if (!P.envelopeEditor) return;
 const editor = P.envelopeEditor;
@@ -33,7 +34,7 @@ const whose = q => { const l = those(q).map(x => opAt(q, x)); return l.find(D.en
 /** the one that is shown: of all layers, the first */
 const envOf = q => { const x = those(q)[0]; return x ? envAt(q, x) : null; };
 const layerName = (p, k, several, n) => { const name = root.S88SynthIcons.ofOp(M.layers(p)[k]).name; return several ? name + ' ' + (n + 1) : name; };
-const places = (t, pad = null) => {
+const places = (/** @type {number} */ t, /** @type {number|null} */ pad = null) => {
   const p = soundOf({ t, pad }), l = sounding(p);
   return [l.length > 1 && { which: 'layers', name: msg('envelope-all-layers') }, ...l.map((k, n) => ({ which: 'op' + k, name: l.length > 1 ? layerName(p, k, true, n) : msg('envelope-loudness') })), { which: 'menv', name: msg('envelope-free') }].filter(Boolean);
 };
@@ -97,14 +98,15 @@ function lay(e, span) {
  *  a hand took hold, so that the picture does not shrink from it. at: [{ i, stage, x, level, t, lift }], x from 0 to 1 */
 const STEPS = { ADSR: ['attack', 'decay', 'sustain', 'release'], DAHDSR: ['delay', 'attack', 'hold', 'decay', 'sustain', 'release'], AD: ['attack', 'decay'] };
 STEPS.NATURAL = STEPS.CURVE = STEPS.ADSR;
-const long = t => Math.cbrt(Math.max(0, t) / 1000), AT_ONCE = 30;
+const long = (/** @type {number} */ t) => Math.cbrt(Math.max(0, t) / 1000), AT_ONCE = 30;
+/** @param {number} room @param {number} near @param {number} edge */
 function stages(e, kind, room, near, edge, deep = 0) {
   const pts = D.envPoints(e), names = STEPS[kind], w = Math.max(120, room - edge * 2), gap = Math.min(near, w * 0.94 / (names.length - 1)) / w, free = 1 - gap * (names.length - 1);
   let i = 0; const at = names.map(stage => { const release = stage === 'release', sustain = stage === 'sustain', p = pts[sustain ? i - 1 : i]; if (!sustain && !release) ++i; return { i: release ? pts.length : sustain ? i - 1 : i - 1, stage, t: release ? e.r || 0 : sustain ? 0 : p[0], level: release ? 0 : p[1], bend: release ? FALL : sustain ? 0 : p[2] }; });
   const all = at.reduce((n, s) => n + long(s.t), 0), span = Math.max(1.6, deep, all); let x = 0, level = 0;
   at.forEach((s, n) => { s.from = [x, level]; s.flat = n && s.stage !== 'sustain' ? gap * (1 - Math.min(1, s.t / AT_ONCE)) : 0; x += (n ? gap : 0) + free * long(s.t) / span; s.x = x; level = s.level; });
-  const place = v => (edge + v * w) / room;
-  return { at, span, place, unit: Math.max(120, w * free / span) };
+  const place = (/** @type {number} */ v) => (edge + v * w) / room;
+  return { at, span, place, unit: Math.max(1, w * free / span) };
 }
 function stageLine(e, S) {
   const y = v => (e.inv ? 1 - v / 100 : v / 100), out = [[S.place(0), y(0)]];
@@ -134,20 +136,36 @@ function plot(q, o) {
   e.style.setProperty('--c', o.color || CT.HUES.time);
   // (its width, asked once: a wave that moves it draws it each frame)
   let wide = 0, span = 0, dots = [], rule = [];
-  const n = v => v.toFixed(2), now = () => envOf(q), kindNow = () => kindAt(q), grid = () => o.grid?.() || 0, staged = () => STEPS[kindNow()];
-  const layout = (env, kind) => stages(env, kind, (wide ||= way.clientWidth) || (o.big ? 700 : 220), o.big ? 66 : 44, o.big ? 26 : 6, span);
+  const n = (/** @type {number} */ v) => v.toFixed(2), now = () => envOf(q), kindNow = () => kindAt(q), grid = () => o.grid?.() || 0, staged = () => STEPS[kindNow()];
+  const layout = (env, kind) => stages(env, kind, wide || (o.big ? 700 : 220), o.big ? 66 : 44, o.big ? 26 : 6, span);
   const time = (env, i) => { const p = D.envPoints(env); return i < p.length ? p[i][0] : env.r || 0; }, inWords = (env, t, r) => (env.beats && !r ? msg('envelope-beats', { value: U.number(t / 1000, { upTo: 2 }) }) : U.ms(t));
-  const words = i => { const env = now(), p = D.envPoints(env), kind = D.envKind(env); return i >= p.length ? inWords(env, env.r || 0, true) : inWords(env, p[i][0]) + (lifts(kind, i) ? ', ' + U.percent(p[i][1]) : ''); };
-  const nameOf = i => { const env = now(), l = D.envPoints(env), s = STAGES[D.envKind(env)]; return i >= l.length ? msg('envelope-release') : s ? s[i].map(k => msg('envelope-' + k)).join(', ') : msg('envelope-point', { index: i + 1 }); };
-  const bendWords = i => msg('envelope-bend-of', { name: nameOf(i) });
+  const words = (/** @type {number} */ i) => { const env = now(), p = D.envPoints(env), kind = D.envKind(env); return i >= p.length ? inWords(env, env.r || 0, true) : inWords(env, p[i][0]) + (lifts(kind, i) ? ', ' + U.percent(p[i][1]) : ''); };
+  const nameOf = (/** @type {number} */ i) => { const env = now(), l = D.envPoints(env), s = STAGES[D.envKind(env)]; return i >= l.length ? msg('envelope-release') : s ? s[i].map(k => msg('envelope-' + k)).join(', ') : msg('envelope-point', { index: i + 1 }); };
+  const bendWords = (/** @type {number} */ i) => msg('envelope-bend-of', { name: nameOf(i) });
   /** its stages: a handle each, always all of them */
-  function drawStages(env, kind) {
+  const reach=P.reachLine(svg);
+  /** @type {Record<string,number>|null} */ let live=null;
+  /** @type {Record<string,number>|null} */ let hand=null;
+  let lastReach='';
+  function drawStages(env, kind, frame=false) {
     const S = layout(env, kind), pts = stageLine(env, S), d = pts.map(([x, y], i) => (i ? 'L' : 'M') + n(x * 100) + ' ' + n(100 - y * 100)).join(''), y = v => (env.inv ? 1 - v / 100 : v / 100), want = [];
     curve.setAttribute('d', d); area.setAttribute('d', d + 'L' + n(pts.at(-1)[0] * 100) + ' 100L' + n(pts[0][0] * 100) + ' 100Z'); loop.setAttribute('d', '');
     const wait = S.at.find(s => s.stage === 'sustain'); up.setAttribute('d', wait ? 'M' + n(S.place(wait.x) * 100) + ' 0V100' : '');
+    if(frame) {
+      for(const [j,s] of S.at.entries()) {
+        const x=S.place(s.x);
+        dots[j].point.at(x,y(s.level));
+        if(rule[j]) rule[j].style.transform='translateX('+((x-rule[j].start)*wide)+'px)';
+      }
+      for(const {q:w,point} of dots.slice(S.at.length)) {
+        const s=S.at.find(a=>a.i===w.i && a.stage!=='sustain');
+        if(s) point.at(S.place((s.from[0]+s.x-s.flat)/2),w.y);
+      }
+      return;
+    }
     e.classList.toggle('own', kind === 'NATURAL');
     for (const s of S.at) want.push({ i: s.i, stage: s.stage, x: S.place(s.x), y: y(s.level) });
-    if (o.big) { rule.forEach(x => x.remove()); rule = S.at.map(s => h('s', { class: 'stage', 'data-n': msg('envelope-' + s.stage), style: { left: S.place(s.x) * 100 + '%' } })); way.prepend(...rule); }
+    if (o.big) { rule.forEach(x => x.remove()); rule = S.at.map(s => Object.assign(h('s', { class: 'stage', 'data-n': msg('envelope-' + s.stage), style: { left: S.place(s.x) * 100 + '%' } }),{start:S.place(s.x)})); way.prepend(...rule); }
     if (o.big && kind !== 'NATURAL' && kind !== 'ADSR') for (const s of S.at) if (s.i < D.envPoints(env).length && s.stage !== 'sustain' && s.level !== s.from[1]) {
       const end = s.x - s.flat, x = (s.from[0] + end) / 2; if ((end - s.from[0]) * (way.clientWidth || 700) > 40) want.push({ i: s.i, bend: true, x: S.place(x), y: y(s.from[1] + (s.level - s.from[1]) * D.envBend(0.5, s.bend)) });
     }
@@ -157,12 +175,23 @@ function plot(q, o) {
     const env = now(); if (!env) return;
     // (a hand on an instrument's own makes another kind of it)
     const said = e.querySelector('.sb-kind'), word = kindName(kindNow()); if (said && said.firstChild.textContent !== word) { said.firstChild.textContent = word; said.title = msg('envelope-choose', { now: word }); said.setAttribute('aria-label', said.title); }
-    if (staged()) return drawStages(env, kindNow());
+    if (staged()) return drawStages(hand||live||env, kindNow());
     e.classList.remove('own');
+    drawFree(hand||live||env);
+  }
+  function drawFree(env,frame=false) {
     const L = lay(env, span), pts = line(env, L), d = pts.map(([x, y], i) => (i ? 'L' : 'M') + n(x * 100) + ' ' + n(100 - y * 100)).join(''), turning = env.loop === 'REPEAT' || env.loop === 'ALTERNATE';
     curve.setAttribute('d', d); area.setAttribute('d', d + 'L' + n(pts.at(-1)[0] * 100) + ' 100L0 100Z');
     up.setAttribute('d', L.off >= 0 ? 'M' + n(L.off / L.span * 100) + ' 0V100' : '');
     loop.setAttribute('d', turning && env.le > env.ls ? 'M' + n(L.xs[env.ls] / L.span * 100) + ' 0H' + n(L.xs[env.le] / L.span * 100) + 'V100H' + n(L.xs[env.ls] / L.span * 100) + 'Z' : '');
+    if(frame) {
+      // A free drawing can have a routed release. Its points keep their
+      // times as the tail changes the scale of the horizontal axis.
+      for(const {q:w,point} of dots)
+        point.at((w.i===L.pts.length?L.end:w.x)/L.span,w.y);
+      for(const mark of rule) mark.style.transform='translateX('+((mark.time/L.span-mark.start)*wide)+'px)';
+      return;
+    }
     if (o.big) {
       // (a word that would run into the last one is left out)
       const room = 62 / (way.clientWidth || 700); let said = -1; rule.forEach(x => x.remove());
@@ -171,6 +200,10 @@ function plot(q, o) {
       if (L.off >= 0) rule.push(h('s', { class: 'off', 'data-n': msg('envelope-key-up'), style: { left: key * 100 + '%' } }));
       // (which way it goes round)
       if (turning && env.le > env.ls) rule.push(h('u', { class: env.loop === 'ALTERNATE' ? 'both' : null, style: { left: L.xs[env.ls] / L.span * 100 + '%', width: (L.xs[env.le] - L.xs[env.ls]) / L.span * 100 + '%' } }));
+      for(const mark of rule) {
+        mark.start=parseFloat(mark.style.left)/100;
+        mark.time=mark.start*L.span;
+      }
       way.prepend(...rule);
     }
     const want = [], y = v => (env.inv ? 1 - v / 100 : v / 100);
@@ -187,8 +220,8 @@ function plot(q, o) {
     set(want, L.span, L.pts.length);
   }
   function set(want, wide, count) {
-    if (dots.length !== want.length || dots.some((x, i) => !!x.q.bend !== !!want[i].bend || x.q.stage !== want[i].stage)) { const had = dots.findIndex(x => x.el === document.activeElement); dots.forEach(x => x.el.remove()); dots = want.map(w => handle(w)); way.append(...dots.map(x => x.el)); if (had >= 0) dots[Math.min(had, dots.length - 1)].el.focus({ preventScroll: true }); }
-    dots.forEach((x, j) => { x.q = want[j]; const { el, q: w } = x; el.style.left = n(clamp(w.x / wide, 0, 1) * 100) + '%'; el.style.bottom = n(w.y * 100) + '%'; el.classList.toggle('sus', !!w.sus || w.stage === 'sustain'); el.classList.toggle('on', !w.bend && !!o.picked && o.picked() === w.i && w.i < count); tell(x); });
+    if (dots.length !== want.length || dots.some((x, i) => !!x.q.bend !== !!want[i].bend || x.q.stage !== want[i].stage)) { const had = dots.findIndex(x => x.el === document.activeElement); dots.forEach(x => x.point.remove()); dots = want.map(w => handle(w)); if (had >= 0) dots[Math.min(had, dots.length - 1)].el.focus({ preventScroll: true }); }
+    dots.forEach((x, j) => { x.q = want[j]; const { el, q: w } = x; x.point.at(clamp(w.x / wide, 0, 1),w.y); el.classList.toggle('sus', !!w.sus || w.stage === 'sustain'); el.classList.toggle('on', !w.bend && !!o.picked && o.picked() === w.i && w.i < count); tell(x); });
   }
   function tell({ el, q: w }) {
     const env = now(), p = D.envPoints(env), label = w.bend ? bendWords(w.i) : w.stage ? msg('envelope-' + w.stage) : nameOf(w.i);
@@ -199,22 +232,60 @@ function plot(q, o) {
   }
   /** T, snapped: the point lies on the grid, and not only its leg */
   const snapped = (L, i, t, free) => { const step = free ? 0 : grid(); if (!step) return t; const T = i < L.pts.length ? L.starts[i][1] : 0; return Math.max(0, Math.round((T + t) / step) * step - T); };
+  const prefix=['tracks',q.t,...(q.pad==null?['patch']:['kit',q.pad]),...(q.which==='menv'?['menv']:['ops',those(q)[0]?.k,'env'])];
+  const address=(/** @type {string} */ k)=>q.which==='layers'?'tracks.'+q.t+'.env:'+k:prefix.concat(k).join('.');
+  const routes=Object.fromEntries(['a','d','s','r'].map(k=>[k,{dataset:{song:address(k)}}]));
   function handle(w) {
     const el = h('i', { role: 'slider', tabindex: 0, class: w.bend ? 'bend' : null, 'data-point': w.stage === 'sustain' ? 'sustain' : (w.bend ? 'bend' : '') + w.i, 'data-stage': w.stage || null, 'data-k': o.big ? 'env.' + (w.bend ? 'bend' : w.stage === 'sustain' ? w.stage : 'point') + w.i : null }), me = { el, q: w };
     // (what a wave or a controller dropped on it moves: a setting of the song, where it is one)
-    const part = !o.big && w.stage && !now().pts?.length && o.parts?.[w.stage[0]], place = part && (part.dataset.song || part.dataset.k); if (place) { el.dataset.song = place; el.dataset.k = 'shape.' + place; }
+    const part = w.stage && !now().pts?.length && o.parts?.[w.stage[0]];
+    const tail=!w.bend && w.i===D.envPoints(now()).length;
+    if(tail || w.stage && !now().pts?.length) {
+      const place=address(tail?'r':w.stage[0]);
+      el.dataset.song=place;
+      if(!o.big) el.dataset.k='shape.'+place;
+      if(w.stage==='decay') el.dataset.songY=address('s');
+      if(w.stage==='sustain') el.dataset.axis='y';
+    }
     // (its name and its value while a pointer rests on it, or it has the focus)
     const says = on => { if (P.dragging) return; e.classList.toggle('saying', on); say.textContent = on ? tell(me) : ''; };
     el.addEventListener('pointerenter', ev => { if (ev.pointerType !== 'touch') says(true); }); el.addEventListener('pointerleave', () => says(false)); el.addEventListener('blur', () => says(false));
-    const begin = ev => {
+    const begin = (/** @type {PointerEvent} */ ev,ring=false) => {
       if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true });
-      const id = gesture(), stage = me.q.stage, i = me.q.i, was = those(q).map(x => envAt(q, x)), raw = those(q).map(x => rawAt(q, x)), e0 = was[0], L = lay(e0), kind = kindNow(), box = way.getBoundingClientRect(), from = { x: ev.clientX, y: ev.clientY }, p = L.pts[i], tall = Math.max(110, box.height);
-      if (!me.q.bend) o.pick?.(i); const S = STEPS[kind] && layout(e0, kind); span = S ? S.span : L.span * (i >= L.pts.length - 1 || L.gate === i ? 1.25 : 1); let sank = null;
-      const move = to => {
+      const id = gesture(), stage = me.q.stage, i = me.q.i, was = those(q).map(x => envAt(q, x)), raw = those(q).map(x => rawAt(q, x)), e0 = was[0], L = lay(e0), kind = kindNow(), box = way.getBoundingClientRect(), from = { x: ev.clientX, y: ev.clientY }, p = L.pts[i], tall = live?Math.max(1,box.height):Math.max(110, box.height);
+      const start=(!ring && live)||e0;
+      const tailMotion=tail && live;
+      hand=live && (!e0.pts?.length || tail)?{...start}:null;
+      live=null;
+      if (!me.q.bend) o.pick?.(i); const S = STEPS[kind] && layout(start, kind); span = S ? S.span : tailMotion ? lay(start).span : L.span * (i >= L.pts.length - 1 || L.gate === i ? 1.25 : 1); let sank = null;
+      const move = (/** @type {PointerEvent} */ to) => {
         const k = to.shiftKey ? 0.2 : 1, dx = (to.clientX - from.x) / Math.max(40, box.width) * span * k, dy = (from.y - to.clientY) / tall * 100 * k * (e0.inv ? -1 : 1);
-        if (me.q.bend) { const rise = p[1] >= (i ? L.pts[i - 1][1] : 0); put(q, moved(e0, i, { bend: clamp(Math.round(p[2] + dy * 2 * (rise ? 1 : -1)), -100, 100) }), id, was); }
+        if(tailMotion && !stage && hand) {
+          const pos=lay(start,span);
+          const [zero,T]=pos.tail;
+          const t=pos.way.from(Math.max(0,pos.end+dx-zero))-T;
+          const r=clamp(t*(start.beats?60/bpm():1),0,LONGEST);
+          hand.r=r;
+          put(q,{r:Math.round(clamp(e0.r+r-start.r,0,LONGEST))},id,was);
+        }
+        else if (me.q.bend) { const rise = p[1] >= (i ? L.pts[i - 1][1] : 0); put(q, moved(e0, i, { bend: clamp(Math.round(p[2] + dy * 2 * (rise ? 1 : -1)), -100, 100) }), id, was); }
         else if (stage) {
           const by = (to.clientX - from.x) * k, sustain = stage === 'sustain', r = stage === 'release', change = {};
+          if(hand) {
+            const key=stage[0], gap=stage==='release'?LONGEST:10000;
+            if(!sustain) {
+              const distance=by/S.unit;
+              hand[key]=Math.round(1000*clamp(long(start[key])+distance,0,long(gap))**3);
+              change[key]=Math.round(1000*clamp(long(e0[key])+distance,0,long(gap))**3);
+            }
+            if(lifts(kind,i) && !r) {
+              hand.s=clamp(Math.round(start.s+dy),0,100);
+              change.s=clamp(Math.round(e0.s+dy),0,100);
+            }
+            if(by||dy) put(q,change,id,was);
+            else restore(q,raw,id);
+            draw(); say.textContent=tell(me); return;
+          }
           if (!sustain) { const c = long(r ? e0.r || 0 : p[0]) + by / S.unit, t = clamp(c, 0, long(LONGEST)) ** 3 * 1000; Object.assign(change, by ? moved(e0, i, { time: clamp(r ? t : snapped(L, i, t, to.altKey), 0, e0.pts?.length || r ? LONGEST : 10000) }) : {}); }
           // (an instrument with notes of its own is full, and a longer fall is not heard until there is somewhere to fall to: half, for a hand that begins to the side)
           const timed = { ...change };
@@ -234,8 +305,8 @@ function plot(q, o) {
         }
         draw(); say.textContent = tell(me);
       };
-      const end = () => { P.dragging = false; span = 0; e.classList.remove('turning'); say.textContent = ''; draw(); hear(q); o.done?.(); if (!o.big) g.paint(); };
-      if (!root.S88Hold.start(ev, { move, end, cancel: end })) { span = 0; return; }
+      const end = () => { hand=live=null; P.dragging = false; span = 0; e.classList.remove('turning'); say.textContent = ''; draw(); hear(q); o.done?.(); if (!o.big) g.paint(); };
+      if (!root.S88Hold.start(ev, { move, end, cancel: end })) { hand=null; span = 0; return; }
       P.dragging = true; e.classList.add('turning'); draw(); say.textContent = tell(me);
     };
     root.S88Hold.over(el, begin, () => { if (!me.q.bend) { o.pick?.(me.q.i); draw(); o.done?.(); } });
@@ -253,6 +324,7 @@ function plot(q, o) {
       else if (dir[1] && p && lifts(kind, i)) put(q, moved(env, i, { level: clamp(p[1] + dir[1] * far, 0, 100) }), 'key:level' + i);
       draw(); say.textContent = tell(me); hear(q); o.done?.();
     });
+    me.point=P.pin(way,el,begin);
     return me;
   }
   // ---- on the line between the points: a press and a drag bend it, a double click puts a point there, and so does the menu
@@ -263,25 +335,58 @@ function plot(q, o) {
       const [zero, T] = L.starts[i] || L.tail, t = Math.round(snapped(L, Math.min(i, L.pts.length - 1), Math.max(0, L.way.from(Math.max(0, x - zero)) - T), false)), next = L.pts[i];
       put(q, withOne(env, i, [t, v, 0], next && [Math.max(0, next[0] - t), next[1], next[2]]), gesture()); o.pick(i); draw(); hear(q); o.done?.(); return true;
     };
-    way.addEventListener('dblclick', ev => { if (ev.target.closest('i')) return; ev.preventDefault(); e.addAt(ev); });
+    way.addEventListener('dblclick', ev => { if (ev.target.closest('i, .rg-ring')) return; ev.preventDefault(); e.addAt(ev); });
     let last = null; way.addEventListener('pointerdown', ev => { last = ev; }, true);
-    root.S88Hold.rests(way, () => { if (last && !last.target.closest('i')) o.menuAt(way, last); }); way.addEventListener('contextmenu', ev => ev.stopPropagation());
+    root.S88Hold.rests(way, () => { if (last && !last.target.closest('i, .rg-ring')) o.menuAt(way, last); }); way.addEventListener('contextmenu', ev => ev.stopPropagation());
   }
   // (what else moves its settings is seen here too, and so is a wave that moves one: ui/mod-live.js)
   if (o.parts) {
-    let due = 0; for (const p of Object.values(o.parts)) { const was = p.shown; p.shown = live => { was?.(live); if (!due && !e.classList.contains('turning')) due = requestAnimationFrame(() => { due = 0; draw(); }); }; }
-    let ghost = null; e.parts = o.parts;
-    e.ghost = (shares, far) => {
-      if (!shares || !staged() || !o.read) { if (ghost) { ghost.pen.off(); for (const [u] of ghost.dots) u.remove(); } ghost = null; return; }
-      if (!ghost) { ghost = { pen: root.S88Frames.pen(way.querySelector('svg')), dots: dots.filter(x => x.q.stage && far[x.q.stage[0]]).map(x => { const u = root.S88Frames.alone(h('u', { class: 'now fly' })); way.append(u); return [u, x.q.stage]; }) }; }
-      const moved = f => ({ ...now(), ...Object.fromEntries(Object.entries(f).map(([k, v]) => [k, o.read(k, v)])) }), kind = kindNow(), y = v => 100 - v, S = layout(moved(shares), kind), to = (T, stage) => { const s = T.at.find(z => z.stage === stage); return [T.place(s.x) * 100, s.level]; };
-      for (const [u, stage] of ghost.dots) { const [x, v] = to(S, stage); u.style.transform = root.S88Frames.over(x / 100, v / 100); }
-      const ways = ghost.dots.flatMap(([, stage]) => far[stage[0]].map(v => { const [x, up] = to(layout({ ...now(), [stage[0]]: o.read(stage[0], v) }, kind), stage); return [x, y(up)]; }));
-      ghost.pen([{ points: ways, parts: true, color: '#0b7fc4', width: 3, alpha: 0.3, cap: 'round' }, { points: stageLine(moved(shares), S).map(([x, v]) => [x * 100, 100 - v * 100]), color: '#0b7fc4', width: 1.5, alpha: 0.9 }]);
+    let due = 0; for (const p of Object.values(o.parts)) { p.onShape=true; const was = p.shown; p.shown = live => { was?.(live); if (!due && !e.classList.contains('turning')) due = requestAnimationFrame(() => { due = 0; draw(); }); }; }
+  }
+  // A stage is a route destination. Individual points of a drawn envelope
+  // have no such address. The large editor has no underlying range controls.
+  const env=now();
+  if(env && (!env.pts?.length || D.envPoints(env).at(-1)[1]>0)) {
+    e.parts=env.pts?.length?{r:routes.r}:routes;
+    e.ghost=(values,far)=>{
+      if(hand) return;
+      const env=now(), kind=kindNow();
+      if(!env) return;
+      /** @param {string} k @param {number} v */
+      const limited=(k,v)=>clamp(v,0,k==='s'?100:k==='r'?LONGEST:10000);
+      live=values?{...env}:null;
+      if(live) for(const [k,v] of Object.entries(values)) live[k]=limited(k,v);
+      const key=JSON.stringify([env,far,wide]);
+      if(key!==lastReach) {
+        lastReach=key;
+        const lines=[];
+        if(!STEPS[kind]) {
+          const home=lay(env);
+          const ends=far?.r?.map(r=>lay({...env,r:limited('r',r)}));
+          for(const {point,q:w} of dots) {
+            if(!ends || w.i!==home.pts.length) {point.clear();continue;}
+            point.home(home.end/home.span,0);
+            for(const l of ends) lines.push([l.end/l.span,0]);
+          }
+        } else {
+          const base=layout(env,kind);
+          for(const [j,s] of base.at.entries()) {
+            const point=dots[j].point;
+            const axes=(s.stage==='decay'?['d','s']:[s.stage[0]]).filter(k=>far?.[k]);
+            if(!axes.length) {point.clear(); continue;}
+            const at=L=>[L.place(L.at[j].x),env.inv?1-L.at[j].level/100:L.at[j].level/100];
+            point.home(...at(base));
+            for(const k of axes) for(const v of far[k]) lines.push(at(layout({...env,[k]:limited(k,v)},kind)));
+          }
+        }
+        reach(lines);
+      }
+      if(STEPS[kind]) drawStages(live||env,kind,true);
+      else drawFree(live||env,true);
     };
   }
   e.redraw = draw; e.rise = v => { e.style.setProperty('--rise', v); e.classList.toggle('tall', v >= 2); return e; };
-  draw();
+  wide=way.clientWidth; draw();
   // (its words and rings go by its width, which it has once it stands on the page)
   if (root.ResizeObserver) { let stood = false; const ro = new ResizeObserver(() => { if (e.isConnected) { stood = true; wide = way.clientWidth; draw(); } else if (stood) ro.disconnect(); }); ro.observe(way); } // (one that has gone is let go)
   return e;

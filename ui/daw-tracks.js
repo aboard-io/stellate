@@ -1214,7 +1214,7 @@ function follow() {
     let all = showing.get(at);
     if (!all || !all.every(e => e.isConnected)) showing.set(at, all = [...document.querySelectorAll(`[data-k="${at}"], [data-song="${at}"]`)]);
     for (const e of all) {
-      if (!e.sees || gone.get(e) === value) continue;
+      if (!e.sees || e.onShape || gone.get(e) === value) continue;
       gone.set(e, value);
       ++carried;
       e.sees(isLevel(at) ? toUp(value) : value);

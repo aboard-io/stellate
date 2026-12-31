@@ -184,13 +184,13 @@ const equal = (parts, o) => {
 /** what a filter lets through, low notes to the left, and the point where it stops. parts: its cutoff, and its edge where its type has one.
  *  kind(): its type and SHAPE, as the song has them now */
 const FILTER = { cut: ['cut', 'res', 'fshape', 'filter'], cut2: ['cut2', 'res2', 'fshape2', 'filter2'] };
-const HZ = [[100, '100'], [1000, '1k'], [10000, '10k']].map(([hz, name]) => [Math.log(hz / 20) / Math.log(1000), name]);
+const HZ = [[100, '100'], [1000, '1k'], [10000, '10k']].map(([hz, name]) => [Math.log(Number(hz) / 20) / Math.log(1000), name]);
 const response = (parts, o, kind) => {
-  const [cut, res] = o.keys, M = P.filterPlot;
+  const [cut, res, bend] = o.keys, M = P.filterPlot;
   if (!M) throw Error('Missing filter plot');
   const curve = f => {
     const [type, shape] = kind();
-    return M.curve(type, (f[cut] ?? 0.5) * 127, (f[res] ?? 0) * 127, shape);
+    return M.curve(type, (f[cut] ?? 0.5) * 127, (f[res] ?? 0) * 127, f[bend] == null ? shape : f[bend]*127);
   };
   const turns = parts[cut] && kind()[0] > 0 && M.uses(kind()[0], 'cutoff');
   return P.strip({ ...o, parts, lines: o.lines ? HZ : null, path: f => { const c = curve(f); return Array.from({ length: 121 }, (_, i) => [i / 120, c(i / 120)]); },
@@ -211,7 +211,7 @@ function gather(list, id, opened, flip) {
       const kind = () => { const h = held(), t = P.filterPlot?.types.indexOf(h[set[3]]) ?? -1; return [t >= 0 ? t : h[set[3]] | 0, h[set[2]] ?? 64]; };
       for (const q of Object.values(parts)) { used.add(q); q.stand(false); }
       const shape = response(parts, { label: msg('control-filter'), color: HUES.tone, open, flip: () => flip(at), keys: set }, kind), bends = list.find(q => key(q) === set[2] && whose(q) === whose(e));
-      if (bends) { const was = bends.shown; bends.shown = live => { was?.(live); if (!live) shape.redraw(); }; }
+      if (bends) { shape.parts={...parts,[set[2]]:bends}; const was = bends.shown; bends.shown = live => { was?.(live); if (!live) shape.redraw(); }; }
       if (Box?.ready) root.S88ShapeBox.headed(shape, Box.kind(from.map(n => /^\d+$/.test(n) ? +n : n), set[3]));
       // (its name and type have the first line, and the curve the second)
       shape.units = 2; shape.rise(2);

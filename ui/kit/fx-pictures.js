@@ -227,11 +227,12 @@ const watch = () => { const quick = look(); if (!looking) { off?.(); off = null;
 function look() {
   looking = 0;
   const now = root.performance.now();
+  let moving = false;
   for (const v of views) {
-    if (v.el.isConnected) { v.seen = true; v.show(); }
+    if (v.el.isConnected) { v.seen = true; if (v.show() === true) moving = true; }
     else if (v.seen || now - (v.since ??= now) > COMES) v.end();
   }
-  if (!views.size) { next(); return; } const quick = root.S88Plain.dragging || beatNow() >= 0;
+  if (!views.size) { next(); return; } const quick = moving || root.S88Plain.dragging || beatNow() >= 0;
   if (root.S88Frames) { looking = 1; off ??= root.S88Frames.each(watch); return quick; }
   looking = quick ? root.requestAnimationFrame(look) : root.setTimeout(look, 100);
 }

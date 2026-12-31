@@ -4,6 +4,7 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n ? root.S88L10n.t : id => id[8].toUpperCase() + id.slice(9); // (a page with no catalog of words has the English ones, which are in the ids)
+/** @param {number} v @param {number} lo @param {number} hi */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 let drags = 0;
 
@@ -214,6 +215,41 @@ function range(o) {
   e.addEventListener('keydown', ev => { if (ev.target !== e || ev.metaKey || ev.ctrlKey || ev.altKey) return; const digit = /^[0-9.,-]$/.test(ev.key); if (digit || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); if (o.open && !digit) o.open(); else e.typed(digit ? ev.key : null); } });
   return e;
 }
+// A full-size carrier lets the browser translate a point in plot units.
+// Its open ring is a second pointer target, never a second tab stop.
+/** @param {HTMLElement} way @param {HTMLElement} dot @param {(ev:PointerEvent,ring:boolean)=>void} take */
+function pin(way,dot,take) {
+  const carrier=h('span',{class:'rg-pin'},dot);
+  const ring=h('span',{class:'rg-ring',hidden:true,'aria-hidden':'true'});
+  ring.addEventListener('pointerdown',(/** @type {PointerEvent} */ ev)=>take(ev,true));
+  way.append(ring,carrier);
+  // When two touch targets overlap, a press on the ring still takes it.
+  dot.addEventListener('pointerdown',ev=>{
+    if(ring.hidden) return;
+    /** @param {HTMLElement} node */
+    const distance=node=>{
+      const r=node.getBoundingClientRect();
+      return Math.hypot(ev.clientX-r.left-r.width/2,ev.clientY-r.top-r.height/2);
+    };
+    if(distance(ring)<distance(dot)) {ev.stopImmediatePropagation(); take(ev,true);}
+  },true);
+  return {
+    at(x=0,y=0) { carrier.style.transform='translate('+x*100+'%,'+(-y*100)+'%)'; },
+    home(x=0,y=0) {
+      ring.hidden=false;
+      ring.style.left=x*100+'%'; ring.style.bottom=y*100+'%';
+    },
+    clear(){ring.hidden=true;},
+    remove(){carrier.remove();ring.remove();}
+  };
+}
+/** @param {SVGElement} svg */
+function reachLine(svg) {
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('class','rg-reach'); svg.append(path);
+  /** @param {number[][]} [points] */
+  return (points=[])=>path.setAttribute('d',points.map(([x=0,y=0],i)=>(i%2?'L':'M')+x*100+' '+(100-y*100)).join(''));
+}
 /** A SHAPE ONE LINE HIGH, made of the settings it stands for: an envelope, an EQ, a filter. It is drawn in the line, and its corners are
  *  taken hold of there. The settings stay in it unseen, so what moves them moves it; a press on its name lays them out under it.
  *    label, color, open, flip()   its name; whether its settings are laid out, and the press that does it
@@ -229,6 +265,10 @@ function strip(o) {
   const e = h('div', { class: 'rg-strip', role: 'group', 'aria-label': o.label }, h('button', { type: 'button', class: 'rg-name', 'aria-expanded': String(!!o.open), title: o.label, onclick: o.flip }, icon(o.open ? 'up' : 'down', 12), h('span', null, o.label)), way, say, !o.open && h('span', { class: 'rg-in' }, kids));
   if (o.color) e.style.setProperty('--c', o.color); way.append(...(o.lines || []).map(([x, n]) => h('s', { 'data-n': n, style: { left: x * 100 + '%' } })), svg);
   const shares = () => Object.fromEntries(Object.entries(o.parts).map(([k, p]) => [k, p.share]));
+  const reach=reachLine(svg);
+  /** @type {Record<string,number>|null} */ let moving=null;
+  /** @type {Record<string,number>|null} */ let held=null;
+  let ranges=false, previous='';
   const dots = o.handles.map(q => {
     const mine = [q.x && o.parts[q.x[0]], q.y && o.parts[q.y]].filter(Boolean), d = h('i', { role: 'slider', tabindex: 0, 'aria-label': q.label, title: q.label }); d.dataset.song = mine[0].dataset.song || mine[0].dataset.k || '';
     // (up and down it is another setting: what is dropped on it asks which)
@@ -241,52 +281,78 @@ function strip(o) {
       const words = mine.map(p => p.says()).join(', '); d.setAttribute('aria-valuetext', words); return words;
     };
     const tell = () => { say.textContent = d.told(); };
-    const begin = ev => {
+    const begin = (/** @type {PointerEvent} */ ev, ring=false) => {
       if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); d.focus({ preventScroll: true });
-      const id = 'shape' + (++drags), w = Math.max(40, way.getBoundingClientRect().width), f0 = shares(), v0 = Object.fromEntries(Object.entries(o.parts).map(([k, p]) => [k, p.stands()])), at = { x: ev.clientX, y: ev.clientY };
-      const move = to => { const k = to.shiftKey ? 0.2 : 1;
-        if (q.x) o.parts[q.x[0]].turn(f0[q.x[0]] + (to.clientX - at.x) / (w * q.x[1]) * k, id, true, v0[q.x[0]]);
-        // (a line is too low to set a height in: the hand goes further than the corner does)
-        if (q.y) o.parts[q.y].turn(f0[q.y] + (at.y - to.clientY) / 110 * k, id, true, v0[q.y]);
-        draw(); tell(); };
-      const end = () => { root.S88Plain.dragging = false; e.classList.remove('turning'); draw(); mine.forEach(p => p.settle()); };
-      if (!root.S88Hold.start(ev, { move, end, cancel() { for (const [k, v] of Object.entries(v0)) o.parts[k].put(v, id, true, 0); end(); } })) return;
-      root.S88Plain.dragging = true; e.classList.add('turning'); tell();
+      const id='shape'+(++drags), rect=way.getBoundingClientRect(), f0=shares();
+      const start={...f0,...(!ring && moving)}, [x,y]=q.at(start);
+      const v0=Object.fromEntries(Object.entries(o.parts).map(([k,p])=>[k,p.stands()]));
+      const move=(/** @type {PointerEvent} */ to)=>{
+        const scale=to.shiftKey?.2:1, next={...start};
+        // The response at the cutoff is nonlinear. Use the drawing itself
+        // as the scale, including the EQ's logarithmic frequency axes.
+        /** @param {string} key @param {number} axis @param {number} by */
+        const turn=(key,axis,by)=>{
+          if(!key) return;
+          let delta=by/(axis?1:q.x[1]);
+          if(by && ranges) {
+            const target=(axis?y:x)+by;
+            const at=(/** @type {number} */ v)=>q.at({...next,[key]:v})[axis];
+            let lo=0,hi=1;
+            const up=at(hi)>at(lo);
+            if(Math.abs(at(hi)-at(lo))>.001) {
+              for(let j=0;j<15;j++) { const mid=(lo+hi)/2; if((at(mid)<target)===up) lo=mid; else hi=mid; }
+              delta=(lo+hi)/2-start[key];
+            }
+          }
+          next[key]=clamp(start[key]+delta,0,1);
+          o.parts[key].turn(f0[key]+delta,id,true,v0[key]);
+        };
+        turn(q.x?.[0],0,(to.clientX-ev.clientX)*scale/Math.max(1,rect.width));
+        turn(q.y,1,(ev.clientY-to.clientY)*scale/Math.max(1,ranges?rect.height:110));
+        held=ranges?next:null; draw(); tell();
+      };
+      const end=()=>{ held=moving=null; root.S88Plain.dragging=false; e.classList.remove('turning'); draw(); mine.forEach(p=>p.settle()); };
+      if (!root.S88Hold.start(ev,{move,end,cancel(){for(const [k,v] of Object.entries(v0)) o.parts[k].put(v,id,true,0); end();}})) return;
+      held=ranges?start:null;
+      root.S88Plain.dragging=true; e.classList.add('turning'); draw(); tell();
     };
-    d.addEventListener('pointerdown', begin);
+    d.addEventListener('pointerdown',ev=>begin(ev));
     const back = mine.map(p => p.back).filter(Boolean); d.back = back.length ? () => { back.forEach(f => f()); draw(); tell(); } : null; if (d.back) d.addEventListener('dblclick', d.back);
     d.open = o.open || !o.flip ? null : o.flip;
     d.addEventListener('keydown', ev => { const by = { ArrowRight: [q.x && o.parts[q.x[0]], 0.01], ArrowLeft: [q.x && o.parts[q.x[0]], -0.01], ArrowUp: [q.y && o.parts[q.y], 0.01], ArrowDown: [q.y && o.parts[q.y], -0.01] }[ev.key]; if (!by?.[0]) return;
       ev.preventDefault(); ev.stopPropagation(); by[0].turn(by[0].share + by[1] * (ev.shiftKey ? 5 : 1), 'key:' + d.dataset.song, false); draw(); tell(); });
-    way.append(d); tell(); return [d, q];
+    tell(); return [d,q,pin(way,d,begin)];
   });
   say.textContent = '';
   const n = v => v.toFixed(2);
-  function draw() {
-    const f = shares(), p = o.path(f), t = p.map(([x, y], i) => (i ? 'L' : 'M') + n(x * 100) + ' ' + n(100 - y * 100)).join(''), foot = n(100 - (o.fill || 0) * 100);
+  function draw(frame=false) {
+    const f = held || {...shares(),...moving}, p = o.path(f), t = p.map(([x, y], i) => (i ? 'L' : 'M') + n(x * 100) + ' ' + n(100 - y * 100)).join(''), foot = n(100 - (o.fill || 0) * 100);
     line.setAttribute('d', t); area.setAttribute('d', t + 'L' + n(p.at(-1)[0] * 100) + ' ' + foot + 'L' + n(p[0][0] * 100) + ' ' + foot + 'Z');
-    for (const [d, q] of dots) { const [x, y] = q.at(f); d.style.left = n(x * 100) + '%'; d.style.bottom = n(y * 100) + '%'; d.told(); }
+    for(const [d,q,point] of dots) { point.at(...q.at(f)); if(!frame) d.told(); }
   }
   // (what a song line, a controller or another page sets is seen here too)
   let due = 0;
+  for (const p of kids) p.onShape=true;
   for (const p of kids) p.shown = () => {
     if (!due && !e.classList.contains('turning'))
       due = requestAnimationFrame(() => { due = 0; draw(); });
   };
-  /** WHAT MOVES IT, SEEN (ui/mod-live.js). NOW: the shares as they are at this moment, drawn as a second line with a second dot for each
-   *  handle that is moved. FAR: {key: [low, high]}, how far each can be taken, drawn as a line through the handle. No NOW: none of it */
-  let ghost = null;
   e.ghost = (now, far) => {
-    if (!now) { if (ghost) { ghost.pen.off(); for (const [d] of ghost.dots) d.remove(); } ghost = null; return; }
-    if (!ghost) {
-      const own = dots.filter(([, q]) => far[q.x?.[0]] || far[q.y]).map(([, q]) => [root.S88Frames.alone(h('u', { class: 'now fly' })), q]);
-      ghost = { pen: root.S88Frames.pen(svg), dots: own };
-      way.append(...own.map(z => z[0]));
+    if(held) return;
+    moving=now; ranges=!!far;
+    const f=shares(), key=JSON.stringify([f,far]);
+    if(previous!==key) {
+      previous=key;
+      const ways=[];
+      for(const [,q,point] of dots) {
+        const axes=[q.x?.[0],q.y].filter(k=>far?.[k]);
+        if(!axes.length) {point.clear();continue;}
+        point.home(...q.at(f));
+        for(const k of axes) for(const v of far[k]) ways.push(q.at({...f,[k]:v}));
+      }
+      reach(ways);
     }
-    const f = shares(), all = { ...f, ...now }, at = ([x, y]) => [x * 100, 100 - y * 100];
-    for (const [d, q] of ghost.dots) d.style.transform = root.S88Frames.over(...q.at(all));
-    const ways = ghost.dots.flatMap(([, q]) => [q.x?.[0], q.y].filter(k => far[k]).map(k => far[k].map(v => at(q.at({ ...f, [k]: v })))));
-    ghost.pen([{ points: ways.flat(), parts: true, color: '#0b7fc4', width: 3, alpha: 0.3, cap: 'round' }, { points: o.path(all).map(at), color: '#0b7fc4', width: 1.5, alpha: 0.9 }]);
+    draw(true);
   };
   e.parts = o.parts;
   /** so many whole lines high */
@@ -405,5 +471,5 @@ function menu(at, items, o = {}) {
 /** the gradients every knob uses, once a page */
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
-root.S88Plain = { h, grid, fill, icon, sign, action, lfos, number, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
+root.S88Plain = { h, grid, fill, icon, sign, action, lfos, number, ICONS, valued, range, pin, reachLine, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

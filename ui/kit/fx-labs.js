@@ -52,7 +52,7 @@ function groups(kind, pick) {
 }
 
 // Local axes follow the part. Band, channel and blend have fixed addresses.
-const gain = db => 10**(db/20);
+const gain = (/** @type {number} */ db) => 10**(db/20);
 const knee = x => x / Math.sqrt(1 + x * x), fold = x => { const t = (x + 1) / 4, u = t - Math.floor(t); return u < 0.5 ? 4 * u - 1 : 3 - 4 * u; };
 const WIDE = 4, N = 1024;
 let broken = null;
@@ -795,6 +795,7 @@ function parameter(ctx,q,id,pick,read,choose) {
     reach.style.left=span[0]+'%';
     reach.style.width=(span[1]-span[0])+'%';
   };
+  bar.onShape=true;
   bar.position=r=>{
     const v=position(sheet,r,k)??r?.[k==='mix'?2:k+3];
     if(!Number.isFinite(v) || Math.abs(v-read())<.02) {
@@ -803,7 +804,7 @@ function parameter(ctx,q,id,pick,read,choose) {
     }
     if(!dot) way.append(dot=h('s',{class:'ff-position'}));
     dot.hidden=false;
-    dot.style.left=clamp(100*(v-q.min)/(q.max-q.min))+'%';
+    dot.style.transform='translateX('+clamp(100*(v-q.min)/(q.max-q.min))+'%)';
   };
   return bar;
 }
@@ -1056,8 +1057,101 @@ function loopControls(ctx,el,flow,block,column,control) {
   };
 }
 
+/** @typedef {{kind:string, matrix:number, sources:number, fields:unknown[][]}} Lab */
+// The board and its picture use the same addresses, including the second bank.
+/** @param {Lab} lab */
+function addresses(lab) {
+  const {matrix,kind}=lab, loop=kind==='loop', taps=kind==='delay', beat=kind==='beat', vocal=kind==='pitch';
+  // Destination codes 64..95 are depths, 99 is Mix. Keep stored field
+  // numbers and song paths independent of the order on the screen.
+  // Delay Lab places the shared grain settings after the matrix. Their
+  // destination codes follow the last pre-matrix setting in the upper bank.
+  const grains=taps?grainFields(matrix):[];
+  const grainCode=matrix-64+.25;
+  /** @param {number | "mix"} k */
+  const codeOf = k => {
+    if (loop) return -1;
+    if (k === 'mix') return 99;
+    if (!lab.fields[k] || lab.fields[k][3]) return -1;
+    if (k < matrix) return k<64?k:k-64+.25;
+    if (k < matrix+96) return 64+Math.floor((k-matrix)/3);
+    if (grains.includes(k)) return grainCode+grains.indexOf(k);
+    return taps || vocal || beat?-1:matrix+k-(matrix+97);
+  };
+  /** @param {number} to */
+  const targetOf=to=>{
+    if(to===99) return 'mix';
+    if(to%1) return grains[to-grainCode]??Math.floor(to)+64;
+    if(to>=64) return matrix+(to-64)*3+2;
+    return to>=matrix?to+97:to;
+  };
+  const rows = loop?[]:sequence(32).map(i => matrix + 3*i);
+  return {codeOf,targetOf,rows,grains};
+}
+/** @param {Lab} lab @param {()=>number[]} clocks @param {()=>number} bpm @param {number} [track] */
+function waveBank({sources},clocks,bpm,track) {
+  /** @param {number} n */
+  const base=n=>sources+(n<=4?3*(n-1):12+2*(n-5));
+
+  /** @param {number} n @param {number[]} p */
+  function source(n,p) {
+    const k=base(n), code=clocks()[n-1]||0;
+    if(n>4) {
+      const a=(n===7?1000:2000)**((p[k]??0)/100), b=5*1000**((p[k+1]??0)/100);
+      const length=3*(a+b), peak=a/(a+b);
+      const sample=(/** @type {number} */ x)=>{
+        const level=x<peak?1-Math.exp(-x*length/a):(1-Math.exp(-3))*Math.exp(-(x-peak)*length/b);
+        if(n!==7) return level;
+        const t=clamp((level*.251189-.015849)/(.251189-.015849),0,1);
+        return t*t*(3-2*t);
+      };
+      return {hz:1000/length,peak,sample,mode:0,shape:0,phase:0,rate:0,uni:1};
+    }
+    return oscillator(p,k,code,bpm());
+  }
+  const turns=new Map();
+  /** One clock for the chip, source editor and all destinations.
+   * @param {number} n @param {number} now @param {ReturnType<typeof source>} l */
+  function read(n,now,l) {
+    const q=turns.get(n) || {at:now,turn:0};
+    const dt=Math.max(0,now-q.at)*.001;
+    q.at=Math.max(now,q.at);
+    const word=clocks()[n-1]||0, ref=word>>3&7;
+    const linked=l.mode>=2 && ref && track!=null && W.S88ModLive?.clock?.(track,ref-1);
+    const hz=linked || bpm()/60;
+    if(l.mode===4) q.turn=((q.turn+dt*hz)%1);
+    else q.turn=(q.turn+dt*l.hz*(linked?hz*60/bpm():1))%1;
+    turns.set(n,q);
+    const phase=((l.mode===4?q.turn*l.hz/hz:q.turn)+l.phase/360)%1;
+    return {phase,value:l.sample(phase)};
+  }
+  return {base,source,read};
+}
+
+// Compile the 32 rows when their settings change. Depths can have routes
+// of their own. Count their inputs first, as Movement::route does.
+/** @param {Lab} lab @param {number[]} p */
+function matrixPlan(lab,p) {
+  const {rows,targetOf,codeOf}=addresses(lab);
+  const pending=new Map(), ready=[], plan=[];
+  for(const r of rows) {
+    const code=p[r]??0, src=code%8, via=code>>3, to=targetOf(p[r+1]??0);
+    if(!src || via>7 || codeOf(to)<0) continue;
+    const q={r,src,via,to,depth:(p[r+2]??50)*2-100,inputs:0};
+    pending.set(r+2,q);
+  }
+  for(const q of pending.values()) if(pending.has(q.to)) pending.get(q.to).inputs++;
+  for(const q of pending.values()) if(!q.inputs) ready.push(q);
+  for(const q of ready) {
+    plan.push(q);
+    const dest=pending.get(q.to);
+    if(dest && !--dest.inputs) ready.push(dest);
+  }
+  return plan;
+}
+
 function board({ctx,sheet,control,shown,status}) {
-  const { host } = ctx, { sources, matrix } = sheet.lab;
+  const { host } = ctx, { matrix } = sheet.lab;
   const {count,stride,orders:last}=sheet.lab, space=sheet.lab.kind==='space', taps=count===16, eq=sheet.lab.kind==='eq';
   const mod=sheet.lab.kind==='modulation', vocal=sheet.lab.kind==='pitch', beat=sheet.lab.kind==='beat';
   const loop=sheet.lab.kind==='loop';
@@ -1161,28 +1255,7 @@ function board({ctx,sheet,control,shown,status}) {
   };
   for(const type of ['pointerover','focusin']) el.addEventListener(type,e=>point(e.target));
   for(const type of ['pointerleave','focusout']) el.addEventListener(type,()=>point(null));
-  // Destination codes 64..95 are depths, 99 is Mix. Keep stored field
-  // numbers and song paths independent of the order on the screen.
-  // Delay Lab places the shared grain settings after the matrix. Their
-  // destination codes follow the last pre-matrix setting in the upper bank.
-  const grains=taps?grainFields(matrix):[];
-  const grainCode=matrix-64+.25;
-  const codeOf = k => {
-    if (loop) return -1;
-    if (k === 'mix') return 99;
-    if (!sheet.params[k] || sheet.lab.fields[k][3]) return -1;
-    if (k < matrix) return k<64?k:k-64+.25;
-    if (k < matrix+96) return 64+Math.floor((k-matrix)/3);
-    if (grains.includes(k)) return grainCode+grains.indexOf(k);
-    return taps || vocal || beat?-1:matrix+k-(matrix+97);
-  };
-  const targetOf=to=>{
-    if(to===99) return 'mix';
-    if(to%1) return grains[to-grainCode]??Math.floor(to)+64;
-    if(to>=64) return matrix+(to-64)*3+2;
-    return to>=matrix?to+97:to;
-  };
-  const rows = loop?[]:sequence(32).map(i => matrix + 3*i);
+  const {codeOf,targetOf,rows,grains}=addresses(sheet.lab);
   function connect(from,to) {
     const p=ctx.full();
     const k=rows.find(k => p[k]%8===from && p[k+1]===to) ?? rows.find(k=>!p[k]);
@@ -1206,38 +1279,16 @@ function board({ctx,sheet,control,shown,status}) {
   };
   // The engine reports destinations, not local phases. Run the same preview
   // clock for the chip and its editor. Gates use a sample pulse for the preview.
-  const base=n=>sources+(n<=4?3*(n-1):12+2*(n-5));
   const bpm=()=>Number(host.song().bpm)||120;
   const clocks=()=>ctx.x().labClock||[0,0,0,0];
-  function source(n,p) {
-    const k=base(n), code=clocks()[n-1]||0;
-    if(n>4) {
-      const a=(n===7?1000:2000)**(p[k]/100), b=5*1000**(p[k+1]/100);
-      const length=3*(a+b), peak=a/(a+b);
-      const sample=x=>{
-        const level=x<peak?1-Math.exp(-x*length/a):(1-Math.exp(-3))*Math.exp(-(x-peak)*length/b);
-        if(n!==7) return level;
-        const t=clamp((level*.251189-.015849)/(.251189-.015849),0,1);
-        return t*t*(3-2*t);
-      };
-      return {hz:1000/length,peak,sample,shape:0,phase:0,rate:0,uni:1};
-    }
-    return oscillator(p,k,code,bpm());
-  }
+  const {base,source,read}=ctx.waves=waveBank(sheet.lab,clocks,bpm,host.at.t);
   const chips=loop?[]:sequence(7).map(i=>{
     const n=i+1, chip=W.S88ModBar.waveChip(host.id+'.source.'+n);
     const {e,name,count,path,dot,put}=chip;
     name.textContent=String(n);
     help(e,wave(n),n===7?'follower':n>4?'env':'source');
-    let l,at=0,turn=0,drawn='';
-    const live=now=>{
-      const dt=at?Math.min(now-at,200)/1000:0;
-      at=now;
-      turn=(turn+dt*l.hz)%1;
-      if(l.mode===4) turn=((now*bpm()/60000)%1)*60/bpm()*l.hz%1;
-      const phase=(turn+l.phase/360)%1;
-      return {phase,value:l.sample(phase)};
-    };
+    let l,drawn='';
+    const live=now=>read(n,now,l);
     const show=p=>{
       const used=rows.filter(r=>p[r]%8===n || (p[r]>>3)===n).length;
       const key=[...p.slice(base(n),base(n)+(n<=4?3:2)),used,src,clocks()[i],bpm()].join();
@@ -2128,8 +2179,8 @@ function library(ctx, status, refresh=()=>{}) {
 // A grip keeps the inverse of the very scale that placed it. Snapshot that
 // inverse on pointerdown: neither the engine clock nor a repaint can move it.
 let gesture=0;
-const unit=x=>clamp(x,0,1), tau=2*Math.PI;
-const round=x=>Math.round(x*100)/100;
+const unit=(/** @type {number} */ x)=>clamp(x,0,1), tau=2*Math.PI;
+const round=(/** @type {number} */ x)=>Math.round(x*100)/100;
 /** Conservative measured width (px) for SVG text labels across monospace and sans fonts.
  * @param {string | number} str @param {number} [size] @param {number} [tracking] */
 function measureText(str, size = 9.5, tracking = 0) {
@@ -2144,12 +2195,17 @@ function measureText(str, size = 9.5, tracking = 0) {
 }
 function shape(face) {
   const {sheet,small}=face, {kind,count,stride,matrix,orders}=sheet.lab;
-  const handles=[], maps=new Map(), keys=i=>9+stride*i;
+  const handles=[], maps=new Map(), home=new Map(), keys=i=>9+stride*i;
   let addAt, last, when=0, levels, spectrum, singing=[], previous='', pianoBase=48;
-  /** @type {{ key: string; base: string; at: object; liveTasks: Array<(lv: number[] | null, lo: string[], cur: (k: number) => number, mv: (...ks: number[]) => boolean, wd: string) => void> } | null} */
-  let staticCache = null;
+  const bank=face.waves || waveBank(sheet.lab,()=>face.clocks?.()||[],()=>face.bpm?.()||120,face.place?.t);
+  /** @type {number[]|null} */ let held=null;
+  /** @type {number[]|null} */ let shown=null;
+  let staticCache=null, stale=null, prior=null, interval=0;
+  const smooth=new Map();
+  const quiet=W.matchMedia?.('(prefers-reduced-motion: reduce)');
   /** @type {{ key: string; base: string; at: object; deckPoints: Array<{ i: number; x: number; y: number; cx: number; cy: number; n: number; reverse: number; state: number; lines: string[]; point: (t: number, b: number) => number[] }> } | null} */
   let loopCache = null;
+  /** @param {number} k @param {string} role @param {number|null} [part] */
   function handle(k,role,part=null) {
     const name=role+k;
     handles.push({k,role,part,bind(e,el) {
@@ -2166,6 +2222,7 @@ function shape(face) {
         const q=field({sheet,full:face.p,x:()=>({p})},k);
         const pair=m.pair;
         e.dataset.axis=m.axis;
+        if(kind==='modulation') e.dataset.reverse='1';
         if(pair) e.dataset.songY=face.id+'.p.'+(k+1);
         else delete e.dataset.songY;
         e.setAttribute('aria-label',(part==null||kind==='loop'?'':(part+1)+' · ')+q.label+
@@ -2194,20 +2251,35 @@ function shape(face) {
         else edit(sequence(maps.get(name).pair?2:1).map(j=>field({sheet,full:face.p},k+j).def),id);
         face.done();
       });
-      e.addEventListener('pointerdown',ev=>{
-        const m=maps.get(name);
+      const begin=(/** @type {PointerEvent} */ ev,ring=false)=>{
+        const m=(ring?home:maps).get(name);
         if(ev.button || !m) return;
         ev.preventDefault(); ev.stopPropagation(); e.focus({preventScroll:true});
         const zoom=el.getBoundingClientRect().width/el.offsetWidth||1;
         const id='point'+(++gesture), start=face.p().slice(k,k+(m.pair?2:1));
-        W.S88Hold.start(ev,{
+        const frozen=(ring?face.p():shown||face.p()).slice();
+        const origin=m.move(0,0);
+        const end=()=>{held=null;face.done();};
+        if(W.S88Hold.start(ev,{
           move(q) {
             const scale=(q.shiftKey ? .2 : 1)/zoom;
-            edit(m.move((q.clientX-ev.clientX)*scale,(ev.clientY-q.clientY)*scale),id);
+            /** @type {number[]} */
+            const values=m.move((q.clientX-ev.clientX)*scale,(ev.clientY-q.clientY)*scale);
+            // Keep the offset under the finger. Only the distance travelled
+            // changes the song, including on a nonlinear scale.
+            edit(values.map((v,j)=>{
+              const delta=clamp(v)-clamp(origin[j]);
+              frozen[k+j]=clamp(v);
+              return start[j]+delta;
+            }),id);
+            for(let j=0;j<values.length;j++) if(ring || Math.abs(start[j]-origin[j])<.00001)
+              frozen[k+j]=face.p()[k+j];
           },
-          end:face.done,cancel(){edit(start,id);face.done();}
-        });
-      });
+          end,cancel(){edit(start,id);end();}
+        })) held=frozen;
+      };
+      e.addEventListener('pointerdown',(/** @type {PointerEvent} */ ev)=>begin(ev));
+      e.takeRing=(/** @type {PointerEvent} */ ev)=>begin(ev,true);
     }});
   }
   switch(kind) {
@@ -2230,11 +2302,11 @@ function shape(face) {
     let hit=false;
     el.addEventListener('pointerdown',ev=>{
       const piece=ev.target.closest('[data-piece]');
-      hit=!!piece || !!ev.target.closest('.fs-grip');
+      hit=!!piece || !!ev.target.closest('.fs-grip, .fs-home');
       if(piece && !ev.button) face.choose(Number(piece.dataset.piece));
     },true);
     el.addEventListener('click',ev=>{
-      if(hit || ev.detail>1 || ev.target.closest('.fs-grip')) return;
+      if(hit || ev.detail>1 || ev.target.closest('.fs-grip, .fs-home')) return;
       if(!addAt) return;
       const r=el.getBoundingClientRect(),z=r.width/el.offsetWidth||1;
       addAt((ev.clientX-r.left)/z,(ev.clientY-r.top)/z);
@@ -2264,18 +2336,18 @@ function shape(face) {
   }
   /** @type {Array<{ key: string; lines: string[] }>} */
   const contours=[];
-  const quiet=kind==='loop' && W.matchMedia?.('(prefers-reduced-motion: reduce)');
+
   // Concentric generational tape-loop scopes around a calibrated step dial.
   // Outer rings show the next copy; inner rings show feedback retention.
   // Keep the level rail independent of the head and signal during drags.
   /** @param {number} width @param {number} height */
-  function loops(width,height) {
-    const p=face.p(), selected=face.selected?.()??0, mix=(face.mix?.()??100)/100;
+  function loops(width,height,p) {
+    const selected=face.selected?.()??0, mix=(face.mix?.()??100)/100;
     const live=loopReadings(face.place), running=!!W.S88.transport?.playing;
     const still=quiet && quiet.matches;
     const w=width/(small?4:2), h=(height-(small?0:6))/(small?1:2);
     const {sin,cos}=Math;
-    const loopKey=JSON.stringify([width,height,!!small,p,mix,selected,running,!!still,live.map(d=>[d.state,d.pass]),W.S88L10n?.lang?.()||'']);
+    const loopKey=JSON.stringify([width,height,!!small,p.map((v,k)=>k%12===5?0:v),mix,selected,running,!!still,live.map(d=>[d.state,d.pass]),W.S88L10n?.lang?.()||'']);
     let base, at, deckPoints;
     if(loopCache && loopCache.key===loopKey) {
       ({base,at,deckPoints}=loopCache);
@@ -2289,7 +2361,7 @@ function shape(face) {
       maps.clear();
       for(const i of decks) {
         const k=i*12, x=small?w*i:w*(i%2), y=small?0:h*Math.floor(i/2);
-        const [,steps,machine,wear,feedback,level,reverse,freeze,,dip,period]=p.slice(k,k+12);
+        const [,steps,machine,wear,feedback,,reverse,freeze,,dip,period]=p.slice(k,k+12);
         const liveDeck=live[i]||{state:0,pass:0,head:0,peak:0};
         const {state,pass}=liveDeck;
         const age=Math.log2(1+pass), grit=wear/100, old=feedback/100;
@@ -2355,11 +2427,6 @@ function shape(face) {
         deckPoints.push({i,x,y,cx,cy,n,reverse,state,lines:contours[i].lines,point});
         if(small) {out.push('</g>');continue;}
         const a=71, span=Math.max(1,w-a-24), baseY=h-20;
-        const ratio=level/100;
-        out.push('<rect class="fs-grid lab-meter-bg" x="'+a+'" y="'+(baseY-1.5)+'" width="'+span+'" height="3" rx="1"/>');
-        path('M'+a+' '+baseY+'h'+round(span*ratio),1,3);
-        const gx=x+a+span*ratio, gy=y+baseY;
-        mark(out,at,k+5,'level',gx,gy,'x','edge',dx=>[level+100*dx/span],gx-x,baseY);
         const wave=sequence(97).map(j=>{
           const t=j/96;
           return (j?'L':'M')+round(a+t*span)+' '+round(baseY-10-(1+dip*.04)*(1+cos(t*tau*16/period)));
@@ -2385,7 +2452,13 @@ function shape(face) {
       loopCache={key:loopKey,base,at,deckPoints};
     }
     /** @type {string[]} */
-    const liveOut=[];
+    const liveOut=[], rails=[];
+    at={};
+    if(!small) for(const {i,x,y} of deckPoints) {
+      const k=12*i+5, span=Math.max(1,w-95), gx=x+71+span*p[k]/100, gy=y+h-20;
+      rails.push('<path class="fs-out" stroke-width="3" d="M'+(x+71)+' '+gy+'H'+round(gx)+'"/>');
+      mark(rails,at,k,'level',gx,gy,'x','edge',dx=>[p[k]+100*dx/span]);
+    }
     for(const d of deckPoints) {
       const {i,x,y,cx,cy,n,reverse,state,lines,point}=d;
       const liveDeck=live[i];
@@ -2410,39 +2483,153 @@ function shape(face) {
       liveOut.push('</g>');
     }
     const liveHtml=liveOut.join('');
-    return {html:base+liveHtml,base,live:liveHtml,at,word:face.place && W.S88FxShapes.insertRow(face.place,67)?'live':'settings',text:''};
+    return {ink:rails.join(''),base,live:liveHtml,at,word:face.place && W.S88FxShapes.insertRow(face.place,67)?'live':'settings',text:''};
   }
   /** @param {number} width @param {number} height @param {string} word */
   function look(width,height,word) {
-    if(kind==='loop') return loops(width,height);
-    const p=face.p(), chosen=face.selected?.()??0;
-    const settings=JSON.stringify([p,face.mix?.(),face.bpm?.(),face.trigger?.(),face.key?.()]);
-    if(settings!==previous) {spectrum=null;singing=[];previous=settings;}
-    const row=word==='live' && W.S88FxShapes.insertRow(face.place);
-    if(row!==last) { last=row; when=performance.now(); }
-    const live=row && performance.now()-when<250 && row.length===sheet.params.length+19 && (kind==='beat'||row.at(-1)===count)?row:null;
-    const mixVal=(face.mix?.()??100)/100;
+    const set=face.p(), chosen=face.selected?.()??0;
+    const now=performance.now(), still=small||quiet?.matches;
+    const mix=(face.mix?.()??100)/100;
+    const row=!still && word==='live' && W.S88FxShapes.insertRow(face.place);
+    const fresh=row!==last;
+    if(fresh) {
+      interval=now-when;
+      prior=interval>0 && interval<250?last:null;
+      last=row; when=now; stale=null;
+    }
+    const live=row && now-when<250 && row.length===sheet.params.length+19 && (kind==='beat'||kind==='loop'||row.at(-1)===count)?row:null;
     const bpm=face.bpm?.()||120, bar=face.bar?.()||4;
     const rowsVal=kind==='beat'?(face.rows?.()||[]):null;
     const cutVal=kind==='beat'?(face.cut?.()??1):0;
     const seedVal=kind==='beat'?(face.song?.()?.seed||0):0;
     const tuningSong=kind==='pitch'?(face.song?.()||W.S88.song):null;
-    const pitchKey=tuningSong?[face.track?.(),face.key?.(),pianoBase,tuningSong.ref,tuningSong.tuning,tuningSong.key,tuningSong.scale]:null;
-    const staticKey=JSON.stringify([width,height,!!small,p,mixVal,bpm,bar,chosen,cutVal,rowsVal,seedVal,pitchKey,W.S88L10n?.lang?.()||'']);
-    /** @param {number} k */
-    const val=k=>W.S88FxShapes.real(sheet.params[k],p[k]);
-    /** @param {number} k */
-    const norm=k=>p[k]*.01;
-    /** @param {number} k */
-    const current=k=>position(sheet,live,k)??p[k];
-    /** @param {...number} ks */
-    const moved=(...ks)=>!!live && ks.some(k=>Math.abs(current(k)-p[k])>.02);
-    if(!staticCache || staticCache.key!==staticKey) {
-      /** @type {string[]} */ const out=[];
-      /** @type {string[]} */ const marks=[];
-      /** @type {object} */ const at={};
-      /** @type {Array<(lv: number[] | null, lo: string[], cur: (k: number) => number, mv: (...ks: number[]) => boolean, wd: string) => void>} */
-      const liveTasks=[];
+    const pitchKey=tuningSong?[face.track?.(),face.key?.(),tuningSong.ref,tuningSong.tuning,tuningSong.key,tuningSong.scale]:null;
+    const staticKey=JSON.stringify([width,height,!!small,set,mix,bpm,bar,chosen,cutVal,rowsVal,seedVal,pitchKey,face.trigger?.(),face.clocks?.(),W.S88L10n?.lang?.()||'']);
+    const song=face.song?.(), lanes=W.S88.lanesPlayed;
+    if(!staticCache || staticCache.key!==staticKey || staticCache.song!==song || staticCache.lanes!==lanes) {
+      if(previous!==staticKey) {spectrum=null;singing=[];previous=staticKey;}
+      if(staticCache && staticCache.settings!==JSON.stringify(set) && !fresh) {
+        stale=row; prior=null;
+      }
+      const plan=matrixPlan(sheet.lab,set), external=new Map(), spans=new Map();
+      for(const q of plan) {
+        const depth=Math.min(100,Math.abs(q.depth)+(spans.get(q.r+2)||0));
+        spans.set(q.to,(spans.get(q.to)||0)+depth);
+      }
+      for(const k of face.destinations?.()||[]) {
+        const m=face.motion(k);
+        if(m) external.set(k,m);
+      }
+      const ranges=new Map();
+      const routed=new Set([...spans.keys(),...external.keys()]);
+      for(const k of smooth.keys()) if(!routed.has(k)) smooth.delete(k);
+      for(const k of routed) {
+        const v=k==='mix'?mix*100:set[k], span=spans.get(k)||0;
+        const [lo,hi]=external.get(k)?.far(v)||[v,v];
+        ranges.set(k,[clamp(lo-span),clamp(hi+span)]);
+      }
+      const draw=kind==='loop'?(/** @type {number[]} */ p)=>loops(width,height,p):plot(width,height,set,chosen,bpm,bar,rowsVal,cutVal,seedVal);
+      const fixed=draw(set,mix);
+      home.clear();
+      for(const [id,m] of maps) home.set(id,m);
+      /** @type {Record<string,number[]>} */ const rest={};
+      const reach=[];
+      // Project the extremes with the same scales as the actual drawing.
+      for(const [k,limits] of ranges) {
+        if(k==='mix') continue;
+        const axes=handles.filter(h=>h.k===k || h.k+1===k && home.get(h.role+h.k)?.pair);
+        if(!axes.length && ![0,1,2,3].includes(k)) continue;
+        const ends=limits.map((/** @type {number} */ v)=>{const p=set.slice();p[k]=v;return draw(p,mix,true).at;});
+        for(const id of Object.keys(fixed.at)) {
+          const a=ends[0][id], b=ends[1][id];
+          if(!a||!b || a[0]===b[0] && a[1]===b[1] && !axes.some(h=>h.role+h.k===id)) continue;
+          rest[id]=fixed.at[id];
+          reach.push('<path d="M'+a.join(' ')+'L'+b.join(' ')+'"/>');
+        }
+      }
+      if(ranges.size) draw(set,mix);
+      staticCache={key:staticKey,settings:JSON.stringify(set),song,lanes,draw,fixed,plan,external,rest,reach:reach.join(''),last:null};
+    }
+    const cache=staticCache, {plan,external,fixed,draw}=cache;
+    const values=set.slice(), offsets=new Map(), sources=new Map();
+    values.mix=mix*100;
+    if(!still && !held) {
+      for(const [k,m] of external) values[k]=clamp(m.now(now,true)??values[k]);
+      const sample=(/** @type {number} */ n)=>{
+        if(!sources.has(n)) sources.set(n,bank.read(n,now,bank.source(n,values)).value);
+        return sources.get(n);
+      };
+      for(const {r,src,via,to} of plan) {
+        const scale=!via?1:via<=4?(1+sample(via))/2:sample(via);
+        const amount=clamp(2*values[r+2]-100+(offsets.get(r+2)||0),-100,100);
+        offsets.set(to,(offsets.get(to)||0)+sample(src)*scale*amount);
+      }
+      for(const [k,v] of offsets) values[k]=clamp(values[k]+v);
+      if(live && live!==stale) {
+        values.mix=live[2];
+        const fraction=clamp((now-when)/clamp(interval,16,100),0,1);
+        for(let k=0;k<set.length;k++) {
+          const read=(/** @type {number[]} */ r)=>position(sheet,r,k)??(kind==='loop'||external.has(k)?r[k+3]:undefined);
+          const v=read(live), old=prior && read(prior);
+          if(Number.isFinite(v)) values[k]=Number.isFinite(old)?old+(v-old)*fraction:v;
+        }
+        if(kind==='filter'||kind==='drive') values[0]+=live.at(-4)*(values[3]-50)*(kind==='drive'?.5:8/Math.log2(1000));
+        if(kind==='eq' && values[1]) for(let i=0;i<count;i++) values[keys(i)+3]+=live.at(i-12)*5000/36/values[1];
+      }
+      // A report owns the drawing while it is fresh. Cross the clock
+      // boundary at the last painted position, then drop the correction.
+      if(W.S88ModLive?.handoff) for(const k of new Set([...offsets.keys(),...external.keys()])) {
+        if(!smooth.has(k)) smooth.set(k,W.S88ModLive.handoff());
+        values[k]=smooth.get(k)(now,values[k],!!live && live!==stale);
+      }
+    }
+    shown=held||values;
+    const amount=values.mix/100;
+    const changed=amount!==mix||shown.some((v,k)=>v!==set[k]);
+    if(!changed && cache.last) {
+      maps.clear();
+      for(const [id,m] of home) maps.set(id,m);
+    }
+    const scene=kind==='loop'||changed?draw(shown,amount):fixed;
+    cache.last=changed;
+    const rest={...cache.rest}, rings=[];
+    for(const id of Object.keys(scene.at)) {
+      const a=fixed.at[id], b=scene.at[id];
+      if(!a || !rest[id] && (held||a[0]===b[0] && a[1]===b[1])) continue;
+      rest[id]=a;
+      rings.push('<circle cx="'+a[0]+'" cy="'+a[1]+'" r="6"/>');
+      if(!still) rings.push('<path d="M'+a.join(' ')+'L'+b.join(' ')+'"/>');
+    }
+    const base=scene.base+(cache.reach?'<g class="lab-reach">'+cache.reach+'</g>':'');
+    const ink=(rings.length?'<g class="lab-home">'+rings.join('')+'</g>':'')+scene.ink;
+    /** @type {string[]} */ const lo=[];
+    for(const task of scene.tasks||[]) task(live,lo,word);
+    const overlay=scene.live||lo.join('');
+    return {html:base+ink+overlay,base,ink,live:overlay,rest,at:scene.at,word:scene.word||(live?'live':'settings'),text:''};
+  }
+  // The rulers and frame stay mounted. Only the response and the signal
+  // traces change. The same functions draw a hand edit and a moving value.
+  /** @param {number} width @param {number} height @param {number} chosen @param {number} bpm @param {number} bar
+   * @param {string[]|null} rowsVal @param {number} cutVal @param {number} seedVal */
+  function plot(width,height,set,chosen,bpm,bar,rowsVal,cutVal,seedVal) {
+      let p=set, mixVal=1;
+      const val=(/** @type {number} */ k)=>W.S88FxShapes.real(sheet.params[k],p[k]);
+      const norm=(/** @type {number} */ k)=>p[k]*.01;
+      /** @type {string[]} */ let out=[];
+      /** @type {string[]} */ let marks=[];
+      let at={};
+      /** @type {Array<(lv: number[] | null, lo: string[], wd: string) => void>} */
+      let liveTasks=[];
+      let base='';
+      /** @param {()=>void} draw */
+      const grid=draw=>{
+        if(base) return;
+        const layer=out;
+        out=[];
+        draw();
+        base=out.join('');
+        out=layer;
+      };
       const X0=small?2:42;
       let Y0=small?2:24;
       const w=Math.max(1,width-X0-(small?2:28));
@@ -2564,10 +2751,10 @@ function shape(face) {
         out.push('<g data-fields="'+fields.join(' ')+'"'+attr+'>');draw();out.push('</g>');
       };
       const piece=(k,draw)=>group(sequence(stride).map(j=>k+j),draw,(k-9)/stride);
-      const strong=k=>keys(chosen)===k;
-      const pen=k=>strong(k)?'fs-out':'fs-out thin';
+      const strong=(/** @type {number} */ k)=>keys(chosen)===k;
+      const pen=(/** @type {number} */ k)=>strong(k)?'fs-out':'fs-out thin';
       /** @param {string[]} liveOut @param {number} u @param {number} v */
-      const blueAt=(liveOut,u,v)=>liveOut.push('<circle cx="'+X(unit(u))+'" cy="'+Y(unit(v))+'" r="6" fill="none" stroke="var(--move)" stroke-width="1.5"/>');
+      const phaseAt=(liveOut,u,v)=>liveOut.push('<circle cx="'+X(unit(u))+'" cy="'+Y(unit(v))+'" r="6" fill="none" stroke="var(--move)" stroke-width="1.5"/>');
       /** @param {string[]} liveOut @param {string} d @param {string} [cls] @param {number} [opacity] */
       const livePath=(liveOut,d,cls='lab-live',opacity=1)=>liveOut.push('<path class="'+cls+'" opacity="'+opacity+'" d="'+d+'"/>');
       /** @param {string[]} liveOut @param {number} u @param {number} v @param {number} x @param {number} y @param {string} [cls] @param {number} [a] */
@@ -2578,7 +2765,15 @@ function shape(face) {
       function grip(k,role,u,v,axis,invert,form='dot') {
         if(small) return;
         const x=X(unit(u)),y=Y(unit(v));
-        mark(marks,at,k,role,x,y,axis,form,(dx,dy)=>invert(u+dx/w,v+dy/h));
+        const settings=p;
+        mark(marks,at,k,role,x,y,axis,form,(dx,dy)=>{
+          // A ring and its solid handle may have different scales.
+          const current=p;
+          p=settings;
+          const result=invert(u+dx/w,v+dy/h);
+          p=current;
+          return result;
+        });
       }
       const add=(id,values)=>{
         const i=sequence(count).find(i=>!p[keys(i)]);
@@ -2589,8 +2784,8 @@ function shape(face) {
         face.recall(q);face.choose(i);
       };
       const fraction=(x,y)=>[(x-X0)/w,1-(y-Y0)/h];
-      const hzX=hz=>Math.log(hz/20)/Math.log(1000);
-      const db=x=>20*Math.log10(Math.max(.00001,x));
+      const hzX=(/** @type {number} */ hz)=>Math.log(hz/20)/Math.log(1000);
+      const db=(/** @type {number} */ x)=>20*Math.log10(Math.max(.00001,x));
       const bends=n=>sequence(n).map(i=>[5,7,8][i]);
       function boundaries(n) {
         let f=0;
@@ -2617,13 +2812,15 @@ function shape(face) {
         const blur=find(7).reduce((a,k)=>a+norm(k+1)*norm(k+4),0);
         const edge=f=>freeze?1:end+Math.abs(f*2-1)*((f<.5?low:top)-end);
         const pitch=f=>lo+f*(hi-lo);
-        header(msg('disp-decay'),(freeze?msg('disp-freeze'):fmtTime(decay))+' · '+fmtTime(wait)+' · '+fmtHz(val(52))+'–'+fmtHz(val(3)));
-        fieldFrame();
-        for(const s of [.025,.05,.25,.5,2,5,10,20]) minorX(time(s));
-        for(const f of [50,250,500,2500,5000]) minorY(hzX(f));
-        for(const s of [0,.1,1,40]) tick(time(s),s+' s');
-        for(const f of [20,100,1000,10000]) level(hzX(f),f<1000?f:f/1000+'k');
-        label(X0-6,Y0-5,'Hz','end','lab-micro');
+        grid(()=>{
+          header(msg('disp-decay'),(freeze?msg('disp-freeze'):fmtTime(decay))+' · '+fmtTime(wait)+' · '+fmtHz(val(52))+'–'+fmtHz(val(3)));
+          fieldFrame();
+          for(const s of [.025,.05,.25,.5,2,5,10,20]) minorX(time(s));
+          for(const f of [50,250,500,2500,5000]) minorY(hzX(f));
+          for(const s of [0,.1,1,40]) tick(time(s),s+' s');
+          for(const f of [20,100,1000,10000]) level(hzX(f),f<1000?f:f/1000+'k');
+          label(X0-6,Y0-5,'Hz','end','lab-micro');
+        });
         const front=f=>start+blur*.028*(1+Math.sin(f*15));
         function body(shift,alpha) {
           const v=t=>unit(pitch(t)+shift);
@@ -2674,10 +2871,7 @@ function shape(face) {
               line(x,0,x,amplitude,'lab-wall',.95);
               line(x-2/w,amplitude,x+2/w,amplitude,'lab-wall',.95);
             }
-            liveTasks.push((lv,lo,cur,mv)=>{
-              if(mv(1)) for(const [j,t] of walls.entries()) blueAt(lo,time(wait+t*(.55+cur(1)/100)),(1-.09*j)*dose*mix);
-              if(mv(k+1,k+4)) blueAt(lo,time(wait+walls[0]*(.55+norm(1))),cur(k+1)*cur(k+4)*.0001);
-            });
+
           }
           if(id===2 || id===7) {
             const n=small?8:32;
@@ -2732,13 +2926,7 @@ function shape(face) {
         if(!sync) grip(2,'edge',start,mid,'x',x=>[500*seconds(x)],'edge');
         grip(3,'edge',(start+right(1))/2,hi,'y',(_,y)=>[150*y-50],'flat');
         grip(52,'edge',(start+right(0))/2,lo,'y',(_,y)=>[100*y/hzX(1000)],'cap');
-        liveTasks.push((lv,lo,cur,mv)=>{
-          if(mv(2) && !sync) blueAt(lo,time(cur(2)*.002),mid);
-          for(const [k,f] of [[5,0],[0,.5],[6,1]]) if(at['edge'+k] && mv(0,2,k))
-            blueAt(lo,time((sync?wait:cur(2)*.002)+.1*200**(cur(0)/100)*(k?cur(k)/50:1)),pitch(f));
-          if(mv(3)) blueAt(lo,(start+right(1))/2,(cur(3)+50)/150);
-          if(mv(52)) blueAt(lo,(start+right(0))/2,hzX(1000)*cur(52)/100);
-        });
+
       }
       function delay() {
         const scale=4*multiplier(p),limit=bpm/10;
@@ -2763,14 +2951,16 @@ function shape(face) {
             line(start,y,end,y,'fs-out',alpha);
           }
         });
-        header(msg('disp-impulse'),round(span)+' ♩ · '+msg('disp-fb')+' '+Math.round(val(1))+'%'+(bounce?' · P/P':''));
-        fieldFrame();
-        if(!small) rect(X0,Y0,w,h/2,'fs-grid lab-pane',.55);
-        for(let i=1;i<16;i++) if(i%4) minorX(i/16);
-        for(const y of [.25,.75]) minorY(y);
-        for(let i=0;i<=4;i++) tick(i/4,round(i*span/4)+' ♩');
-        level(.5,'0',true);level(1,'L');level(0,'R');
-        line(0,.15,0,.85,'fs-in',.45);
+        grid(()=>{
+          header(msg('disp-impulse'),round(span)+' ♩ · '+msg('disp-fb')+' '+Math.round(val(1))+'%'+(bounce?' · P/P':''));
+          fieldFrame();
+          if(!small) rect(X0,Y0,w,h/2,'fs-grid lab-pane',.55);
+          for(let i=1;i<16;i++) if(i%4) minorX(i/16);
+          for(const y of [.25,.75]) minorY(y);
+          for(let i=0;i<=4;i++) tick(i/4,round(i*span/4)+' ♩');
+          level(.5,'0',true);level(1,'L');level(0,'R');
+          line(0,.15,0,.85,'fs-in',.45);
+        });
         const feedback=val(send) ? .0095*p[1]*norm(send+3) : 0;
         group([0,1,2,3,4,5,6,7,8,209],()=>{
           if(step && feedback) {
@@ -2786,9 +2976,7 @@ function shape(face) {
           path(duck,'fs-limit',.55);
           if(norm(3)>.02) label(X0+6,Y(.06),msg('disp-duck'),'start','lab-tag');
         });
-        liveTasks.push((lv,lo,cur,mv)=>{
-          if(mv(1)) blueAt(lo,2*step/span,.5+.5*norm(send+3)**2*cur(1)*.0095);
-        });
+
         for(const k of parts) piece(k,()=>{
           const mode=val(k),t=beat(k),pan=norm(k+1)*2-1,v=norm(k+3),dir=mode===2?-1:1;
           const up=pan<=0,lean=dir*(small?2:8)/w;
@@ -2833,9 +3021,7 @@ function shape(face) {
           }
           const sign=up?1:-1;
           grip(k+2,'x',t/span,.5+sign*v*.5,'xy',(x,y)=>[x*span*100/scale,sign*(y-.5)*200],dir<0?'left':'right');
-          liveTasks.push((lv,lo,cur,mv)=>{
-            if(mv(0,k+2,k+3)) blueAt(lo,Math.min(limit,cur(k+2)*.04*multiplier([cur(0)]))/span,.5+sign*cur(k+3)/200);
-          });
+
         });
         addAt=(x,y)=>{const [u,v]=fraction(x,y);add(100,[u*span*100/scale,Math.abs(v-.5)*200]);};
       }
@@ -2847,12 +3033,14 @@ function shape(face) {
         const eqRead=selOn
           ? 'B'+(chosen+1)+' '+fmtHz(freq(unit((p[selKey+2]+shift)/100)))+' '+fmtDb((unit(.5+(norm(selKey+3)-.5)*p[1]/50)-.5)*36)
           : val(4)?msg('disp-split')+' '+fmtHz(split)+' / '+fmtHz(split*8):parts.length+'×';
-        header(msg('disp-spectrum'),eqRead);
-        fieldFrame();
-        for(const f of [50,200,500,2000,5000,10000]) minorX(Math.log(f/20)/Math.log(900));
-        for(const d of [-12,-6,6,12]) minorY(.5+d/36);
-        for(const f of [20,100,1000,18000]) tick(Math.log(f/20)/Math.log(900),f<1000?f+' Hz':f/1000+'k');
-        for(const d of [-18,0,18]) level(.5+d/36,d===0?'0 dB':d>0?'+'+d:String(d),d===0);
+        grid(()=>{
+          header(msg('disp-spectrum'),eqRead);
+          fieldFrame();
+          for(const f of [50,200,500,2000,5000,10000]) minorX(Math.log(f/20)/Math.log(900));
+          for(const d of [-12,-6,6,12]) minorY(.5+d/36);
+          for(const f of [20,100,1000,18000]) tick(Math.log(f/20)/Math.log(900),f<1000?f+' Hz':f/1000+'k');
+          for(const d of [-18,0,18]) level(.5+d/36,d===0?'0 dB':d>0?'+'+d:String(d),d===0);
+        });
         for(const k of parts) piece(k,()=>{
           const id=val(k),x=unit((p[k+2]+shift)/100),y=unit(.5+(norm(k+3)-.5)*p[1]/50);
           if(id>=12) {
@@ -2911,10 +3099,7 @@ function shape(face) {
           const shelf=id===2 || id===3, atGain=shelf?.5+(y-.5)/2:y;
           if(id>=4 || strong(k)) line(x,.5,x,atGain,'fs-rule',strong(k)?.65:.4);
           grip(k+2,'x',x,atGain,'xy',(u,v)=>[u*100-shift,50+(v-.5)*(shelf?10000:5000)/Math.max(.01,p[1])],id>=4?'diamond':'dot');
-          liveTasks.push((lv,lo,cur,mv)=>{
-            const move=lv?.at(-12+(k-9)/stride)||0;
-            if(move || mv(0,1,k+2,k+3)) blueAt(lo,(cur(k+2)+(cur(0)-50)*.203795)/100,.5+(cur(k+3)-50)*cur(1)/5000+move/36);
-          });
+
         });
         const read=W.S88FxShapes.surgicalCurve(bands,0,100,sr);
         const response=t=>{
@@ -2942,13 +3127,14 @@ function shape(face) {
       const mode=kind==='dynamics' && val(4)===2?3:val(4);
       const lanes=()=>Array.from({length:mode===1?2:Math.max(mode,1)},()=>[]);
       const lane=k=>mode===1?seq.indexOf((k-9)/stride)%2:clamp(val(k+1),0,Math.max(0,mode-1));
+      /** @param {number} k @param {number} a @param {number} b */
       const blend=(k,a,b)=>a+norm(k+5)*(gain(val(k+6))*b-a);
       function filter() {
         const span=6*Math.log2(1000),sr=W.S88FxShapes.rate(),bands=lanes(),cuts=boundaries(bands.length);
-        const hz=t=>Math.tan(Math.PI*Math.min(.45,20*1000**t/sr));
-        const axis=d=>unit((d+36)/60);
+        const hz=(/** @type {number} */ t)=>Math.tan(Math.PI*Math.min(.45,20*1000**t/sr));
+        const axis=(/** @type {number} */ d)=>unit((d+36)/60);
         const modeTag=mode===2?msg('disp-split'):mode===1?msg('disp-par'):msg('disp-ser');
-        const stageFor=k=>{
+        const stageFor=(/** @type {number} */ k)=>{
           const x=unit(norm(0)+(p[k+2]-50)/span),r=unit(norm(1)+2*norm(k+3)-1);
           const id=val(k),shape=norm(k+4),d=2-1.92*r;
           const response=t=>{
@@ -2977,12 +3163,14 @@ function shape(face) {
           const gainText=mag<=1e-4?'−∞ dB':fmtDb(db(mag));
           return fmtHz(20*1000**st.x)+' · '+gainText+' · '+modeTag;
         })():modeTag;
-        header(msg('disp-bode'),fRead);
-        fieldFrame();
-        for(const f of [50,200,500,2000,5000,10000]) minorX(hzX(f));
-        for(const d of [-24,-12,-6,6,12,18]) minorY(axis(d));
-        for(const f of [20,100,1000,20000]) tick(hzX(f),f<1000?f+' Hz':f/1000+'k');
-        for(const d of [-36,-18,0,24]) level(axis(d),d===0?'0 dB':d>0?'+'+d:String(d),d===0);
+        grid(()=>{
+          header(msg('disp-bode'),fRead);
+          fieldFrame();
+          for(const f of [50,200,500,2000,5000,10000]) minorX(hzX(f));
+          for(const d of [-24,-12,-6,6,12,18]) minorY(axis(d));
+          for(const f of [20,100,1000,20000]) tick(hzX(f),f<1000?f+' Hz':f/1000+'k');
+          for(const d of [-36,-18,0,24]) level(axis(d),d===0?'0 dB':d>0?'+'+d:String(d),d===0);
+        });
         const stageXs=[];
         for(const [k,st] of stages) piece(k,()=>{
           const {x,shape,d,response}=st;
@@ -3007,10 +3195,7 @@ function shape(face) {
           line(unit(x-reach),unit(cy-.016),unit(x-reach),unit(cy+.016),'fs-out thin',.65);
           line(unit(x+reach),unit(cy-.016),unit(x+reach),unit(cy+.016),'fs-out thin',.65);
           grip(k+2,'x',x,y,'xy',(u,v)=>[50+(u-norm(0))*span,50+50*((2-gain(36-60*v))/1.92-norm(1))],'peak');
-          liveTasks.push((lv,lo,cur,mv)=>{
-            const follow=(lv?.at(-4)||0)*(norm(3)-.5)*8/Math.log2(1000);
-            if(follow || mv(0,1,k+2,k+3)) blueAt(lo,cur(0)/100+(cur(k+2)-50)/span+follow,axis(-db(2-1.92*unit((cur(1)+2*cur(k+3)-100)/100))));
-          });
+
         });
         group([0,1,2,3,4,5,6],()=>{
           if(mode===2) {
@@ -3036,40 +3221,42 @@ function shape(face) {
         const signal=t=>Math.sin(t*tau*2)*.56+Math.sin(t*tau*6)*.19*gain(tilt);
         const trace=fn=>curve(t=>.4+.36*fn(2*t/.61-1),140,0,.61);
         const wave=fn=>curve(t=>.4+.33*fn(signal((t-.67)/.33)),112,.67,1);
-        if(!small) {
-          const transferTitle=msg('disp-transfer'), waveTitle=msg('disp-waveform'), gainText=fmtDb(val(0));
-          const leftAvail=.61*w, rightAvail=.33*w-(badgeShift?badgeShift+6:0);
-          const needStack=measureText(transferTitle,9.5,.08)+6+measureText(gainText,9.5,.01)>leftAvail ||
-            measureText(waveTitle,9.5,.08)>rightAvail;
-          if(needStack) {
-            stackHeader();
-            label(X0,12,transferTitle,'start','lab-hdr');
-            label(X(.61),26,gainText,'end','lab-read');
-            label(X(.67),26,waveTitle,'start','lab-hdr');
+        grid(()=>{
+          if(!small) {
+            const transferTitle=msg('disp-transfer'), waveTitle=msg('disp-waveform'), gainText=fmtDb(val(0));
+            const leftAvail=.61*w, rightAvail=.33*w-(badgeShift?badgeShift+6:0);
+            const needStack=measureText(transferTitle,9.5,.08)+6+measureText(gainText,9.5,.01)>leftAvail ||
+              measureText(waveTitle,9.5,.08)>rightAvail;
+            if(needStack) {
+              stackHeader();
+              label(X0,12,transferTitle,'start','lab-hdr');
+              label(X(.61),26,gainText,'end','lab-read');
+              label(X(.67),26,waveTitle,'start','lab-hdr');
+            } else {
+              label(X0,14,transferTitle,'start','lab-hdr');
+              label(X(.61),14,gainText,'end','lab-read');
+              label(X(.67),14,waveTitle,'start','lab-hdr');
+            }
+            // Three framed sub-regions: transfer plot, waveform scope, top stage strip.
+            fieldFrame(0,.04,.61,.76);
+            fieldFrame(.67,.07,1,.76);
+            rect(X(0),Y(.99),w,.19*h,'fs-grid lab-pane',.65);
+            path('M'+point(0,.80)+'L'+point(1,.80),'fs-floor lab-frame');
+            if(mode>=2) for(const c of cuts.slice(1,-1)) line(c,.80,c,.99,'fs-limit',.45);
+            for(const f of [-.5,.5]) {
+              minorX(.305+f*.305,.04,.76);
+              minorY(.4+f*.36,0,.61);
+              minorY(.4+f*.33,.67,1);
+            }
+            line(0,.4,.61,.4,'fs-floor lab-zero');
+            line(.305,.04,.305,.76,'fs-floor lab-zero');
+            line(.67,.4,1,.4,'fs-floor lab-zero');
+            label(X(0),Y(0)+14,'−1');label(X(.305),Y(0)+14,'0');label(X(.61),Y(0)+14,'+1');
+            label(X0-6,Y(.76)+3.5,'+1','end');label(X0-6,Y(.4)+3.5,'0','end');label(X0-6,Y(.04)+3.5,'−1','end');
           } else {
-            label(X0,14,transferTitle,'start','lab-hdr');
-            label(X(.61),14,gainText,'end','lab-read');
-            label(X(.67),14,waveTitle,'start','lab-hdr');
+            line(0,.4,1,.4,'fs-grid');line(.305,.04,.305,.76,'fs-grid');
           }
-          // Three framed sub-regions: transfer plot, waveform scope, top stage strip.
-          fieldFrame(0,.04,.61,.76);
-          fieldFrame(.67,.07,1,.76);
-          rect(X(0),Y(.99),w,.19*h,'fs-grid lab-pane',.65);
-          path('M'+point(0,.80)+'L'+point(1,.80),'fs-floor lab-frame');
-          if(mode>=2) for(const c of cuts.slice(1,-1)) line(c,.80,c,.99,'fs-limit',.45);
-          for(const f of [-.5,.5]) {
-            minorX(.305+f*.305,.04,.76);
-            minorY(.4+f*.36,0,.61);
-            minorY(.4+f*.33,.67,1);
-          }
-          line(0,.4,.61,.4,'fs-floor lab-zero');
-          line(.305,.04,.305,.76,'fs-floor lab-zero');
-          line(.67,.4,1,.4,'fs-floor lab-zero');
-          label(X(0),Y(0)+14,'−1');label(X(.305),Y(0)+14,'0');label(X(.61),Y(0)+14,'+1');
-          label(X0-6,Y(.76)+3.5,'+1','end');label(X0-6,Y(.4)+3.5,'0','end');label(X0-6,Y(.04)+3.5,'−1','end');
-        } else {
-          line(0,.4,1,.4,'fs-grid');line(.305,.04,.305,.76,'fs-grid');
-        }
+        });
         path(trace(x=>x));path(wave(x=>x));
         const apply=(chain,x)=>chain.reduce((v,f)=>f(v),x);
         for(const [j,k] of parts.entries()) piece(k,()=>{
@@ -3115,10 +3302,7 @@ function shape(face) {
           line(.305,.4,bias,.4,'fs-out fat');
           line(.305,.38,.305,.42,'fs-floor lab-tick');
           grip(2,'bite',bias,.4,'x',x=>[50+625*(x-.305)],'edge');
-          liveTasks.push((lv,lo,cur,mv)=>{
-            if(mv(0)||(lv?.at(-4) && p[3]!==50)) blueAt(lo,.58-.0024*(cur(0)+(lv?.at(-4)||0)*(norm(3)-.5)*50),y);
-            if(mv(2)) blueAt(lo,.305+.0016*(cur(2)-50),.4);
-          });
+
         });
         group([157,158,159],()=>{
           const time=1-norm(158),sign=p[159]?-1:1;
@@ -3140,12 +3324,14 @@ function shape(face) {
         const ceiling=p[matrix+97]>=50;
         const dRead=msg('disp-thr')+' '+fmtDb(val(0))+' · '+(Math.round(p[9]*.07)===1?Math.round(p[1]*.8)+' dB':(+val(1).toFixed(1))+':1')+
           (ceiling?' · '+msg('disp-ceil')+' '+fmtDb(val(matrix+98)):'');
-        header(msg('disp-envelope'),dRead);
-        fieldFrame();
-        for(const t of [150,450,750,1050]) minorX(t/1200);
-        for(const d of [-48,-36,-24,-18,-12,-6]) minorY(1+d/60);
-        for(const d of [-60,-30,0]) level(1+d/60,d===0?'0 dB':String(d).replace('-','−'),d===0);
-        for(const t of [0,300,600,900,1200]) tick(t/1200,t+' ms');
+        grid(()=>{
+          header(msg('disp-envelope'),dRead);
+          fieldFrame();
+          for(const t of [150,450,750,1050]) minorX(t/1200);
+          for(const d of [-48,-36,-24,-18,-12,-6]) minorY(1+d/60);
+          for(const d of [-60,-30,0]) level(1+d/60,d===0?'0 dB':String(d).replace('-','−'),d===0);
+          for(const t of [0,300,600,900,1200]) tick(t/1200,t+' ms');
+        });
         const inCurve=plot(input);
         fill(inCurve+'L'+point(1,0)+'L'+point(0,0),.07,'#7c8b96');
         path(inCurve,'fs-in lab-ref');
@@ -3196,28 +3382,27 @@ function shape(face) {
           line(.105,held,.155,held,'fs-out');
           grip(0,'threshold',.94,y,'y',(_,v)=>[100*v],'flat');
           if(y<1) grip(1,'ratio',.13,held,'y',(_,v)=>[100*Math.log((1-y)/Math.max(.0001,v-y))/Math.log(16)],'foot');
-          liveTasks.push((lv,lo,cur,mv)=>{
-            if(mv(0)) blueAt(lo,.94,cur(0)/100);
-            if(mv(0,1)) blueAt(lo,.13,cur(0)/100+(1-cur(0)/100)/16**(cur(1)/100));
-          });
+
         });
       }
       function modulation() {
         const depth=norm(1),width=norm(2),phase=norm(3);
         const sync=val(209),period=sync?60/bpm*16/2**(sync-1):1/val(0);
         const delayAxis=parts.length && parts.every(k=>val(k)<=2);
-        header(delayAxis?msg('disp-delay-sweep'):msg('disp-phase'),
-          (sync?fmtTime(period):(+val(0).toFixed(val(0)>=10?1:2))+' Hz · '+fmtTime(period))+' · '+Math.round(val(1))+'%');
-        fieldFrame();
-        for(const t of [.125,.375,.625,.875]) minorX(t);
-        if(delayAxis) for(const ms of [5,15,35]) minorY(Math.asinh(ms*9/50)/Math.asinh(9));
-        else for(const v of [.25,.75]) minorY(v);
-        for(const t of [0,.25,.5,.75,1]) {
-          if(t===.5 && !small) line(.5,0,.5,1,'fs-floor lab-zero');
-          tick(t,t===1?round(period)+' s':360*t+'°');
-        }
-        if(delayAxis) for(const ms of [0,10,25,50]) level(Math.asinh(ms*9/50)/Math.asinh(9),ms===50?'50 ms':ms);
-        else for(const v of [0,.5,1]) level(v,v*100+'%',v===.5);
+        grid(()=>{
+          header(delayAxis?msg('disp-delay-sweep'):msg('disp-phase'),
+            (sync?fmtTime(period):(+val(0).toFixed(val(0)>=10?1:2))+' Hz · '+fmtTime(period))+' · '+Math.round(val(1))+'%');
+          fieldFrame();
+          for(const t of [.125,.375,.625,.875]) minorX(t);
+          if(delayAxis) for(const ms of [5,15,35]) minorY(Math.asinh(ms*9/50)/Math.asinh(9));
+          else for(const v of [.25,.75]) minorY(v);
+          for(const t of [0,.25,.5,.75,1]) {
+            if(t===.5 && !small) line(.5,0,.5,1,'fs-floor lab-zero');
+            tick(t,t===1?round(period)+' s':360*t+'°');
+          }
+          if(delayAxis) for(const ms of [0,10,25,50]) level(Math.asinh(ms*9/50)/Math.asinh(9),ms===50?'50 ms':ms);
+          else for(const v of [0,.5,1]) level(v,v*100+'%',v===.5);
+        });
         for(const k of parts) piece(k,()=>{
           const id=val(k),x=norm(k+2),y=norm(k+3),fb=norm(k+4)-.5;
           const copies=id===1 || id===4?1+val(k+5):1;
@@ -3257,7 +3442,7 @@ function shape(face) {
             if(fb && motionAxes[id].includes(4)) path(curve(t=>fn(t)+fb*.14),'fs-rule',.55);
           }
           liveTasks.push((lv,lo)=>{
-            if(lv) for(const fn of fns) blueAt(lo,lv.at(-12),fn(lv.at(-12)));
+            if(lv) for(const fn of fns) phaseAt(lo,lv.at(-12),fn(lv.at(-12)));
           });
           if(!strong(k)) return;
           if([5,6,11].includes(id)) {
@@ -3274,9 +3459,7 @@ function shape(face) {
               line(unit(reach-3/w),topY,unit(reach+3/w),topY,'fs-out thin');
             }
             grip(k+2,'x',reach,project(x),pair?'xy':'y',(u,v)=>pair?[100*unproject(v),200*(u-.25)]:[100*v],'square');
-            liveTasks.push((lv,lo,cur,mv)=>{
-              if(mv(k+2,k+3)) blueAt(lo,pair?.25+cur(k+3)/200:.25,project(cur(k+2)/100));
-            });
+
           }
         });
         group([0,1,2,3,4,5,6,7,8,209],()=>{
@@ -3291,9 +3474,8 @@ function shape(face) {
           line(phase,0,phase,.045,'fs-out thin');
           line(unit(phase-3/w),.02,phase,.045,'fs-out thin');
           line(unit(phase+3/w),.02,phase,.045,'fs-out thin');
-          liveTasks.push((lv,lo,cur,mv)=>{
+          liveTasks.push((lv,lo)=>{
             if(lv) liveLine(lo,lv.at(-12),0,lv.at(-12),1,'lab-live');
-            if(mv(0)) blueAt(lo,cur(0)/100,.985);
           });
         });
         addAt=null;
@@ -3303,7 +3485,6 @@ function shape(face) {
         const mode=val(4),song=face.song?.()||W.S88.song,tr=face.track?.(),editor=W.S88App.sung;
         const scale=editor.pitches(song,tr,mode>=2?{to:'semitone'}:{});
         const selected=p[213]+12;
-        if(selected<pianoBase || selected>pianoBase+24) pianoBase=clamp(Math.floor(selected)-12,12,89);
         const base=pianoBase;
         const y=n=>unit((n-base)/24);
         const allowed=mode===3?scale.filter(n=>p[201+Math.round(n)%12]>=50):scale;
@@ -3321,20 +3502,22 @@ function shape(face) {
         group([4,213,214,215,216,...sequence(12).map(i=>201+i)],()=>{
           const tr=Math.round(val(0));
           const pRead=(W.S88.noteName?.(Math.round(selected))||'')+' · '+fmtTime(val(2)/1000)+(tr?' · '+(tr>0?'+':'−')+Math.abs(tr)+' st':'');
-          header(msg('disp-pitch'),pRead);
-          fieldFrame(0,.15,1,1);
-          fieldFrame(0,0,1,.125);
           const semiH=.85/24;
-          for(let i=base;i<=base+24;i++) {
-            const v=.15+.85*y(i),on=allowed.some(n=>Math.abs(n-i)<.5);
-            const semitone=((i%12)+12)%12;
-            const b0=Math.max(.15,v-semiH/2), b1=Math.min(1,v+semiH/2);
-            if(!small && [1,3,6,8,10].includes(semitone)) rect(X0,Y(b1),w,(b1-b0)*h,'fs-grid lab-pane',.85);
-            if(!small && on) rect(X0,Y(b1),w*.022,(b1-b0)*h,'fs-grid',.26);
-            // (a chord takes some of the key's notes, and others at the next)
-            line(0,v,1,v,i%12===0?'fs-floor lab-zero':on?mode===1?'fs-note fs-some':'fs-note':'fs-grid');
-            if(i%12===0) label(X0-6,Y(v)+3.5,'C'+(i/12-1),'end');
-          }
+          grid(()=>{
+            header(msg('disp-pitch'),pRead);
+            fieldFrame(0,.15,1,1);
+            fieldFrame(0,0,1,.125);
+            for(let i=base;i<=base+24;i++) {
+              const v=.15+.85*y(i),on=allowed.some(n=>Math.abs(n-i)<.5);
+              const semitone=((i%12)+12)%12;
+              const b0=Math.max(.15,v-semiH/2), b1=Math.min(1,v+semiH/2);
+              if(!small && [1,3,6,8,10].includes(semitone)) rect(X0,Y(b1),w,(b1-b0)*h,'fs-grid lab-pane',.85);
+              if(!small && on) rect(X0,Y(b1),w*.022,(b1-b0)*h,'fs-grid',.26);
+              // (a chord takes some of the key's notes, and others at the next)
+              line(0,v,1,v,i%12===0?'fs-floor lab-zero':on?mode===1?'fs-note fs-some':'fs-note':'fs-grid');
+              if(i%12===0) label(X0-6,Y(v)+3.5,'C'+(i/12-1),'end');
+            }
+          });
           const v=.15+.85*y(selected);
           const s0=Math.max(.15,v-semiH/2), s1=Math.min(1,v+semiH/2);
           box(0,s0,1,s1-s0,.07);
@@ -3387,9 +3570,7 @@ function shape(face) {
           label(X(0)+2,Y(0)+14,'5 ms','start');
           label(X(.5),Y(0)+14,msg('disp-retune'),'middle','lab-micro');
           label(X(1)-2,Y(0)+14,'1 s','end');
-          liveTasks.push((lv,lo,cur,mv)=>{
-            if(mv(2)) blueAt(lo,cur(2)/100,.045);
-            if(mv(0)) blueAt(lo,.15,.15+.85*y(57+.48*(cur(0)-50)));
+          liveTasks.push((lv,lo)=>{
             if(lv) for(const i of [0,1]) livePath(lo,trace(singing.map(v=>v[i])),'lab-live',i?1:.5);
           });
         });
@@ -3403,14 +3584,16 @@ function shape(face) {
         const n=Math.ceil(1/step),fade=val(3)*.001*bpm/(60*bar);
         const reverse=parts.some(k=>val(k)===4);
         group([0,1,2,3,4,5,6,7,8],()=>{
-          header(msg('disp-slices'),cuts+'× · '+Math.round(val(2))+'%');
-          fieldFrame(0,.64,1,1);
-          fieldFrame(0,.09,1,.60);
-          fieldFrame(0,0,1,.065);
-          if(!small) {
-            for(const i of [0,8]) rect(X(i/16),Y(.60),w*.25,.51*h,'fs-grid lab-pane',.65);
-            for(const i of [4,8,12]) line(i/16,.09,i/16,.60,'fs-grid');
-          }
+          grid(()=>{
+            header(msg('disp-slices'),cuts+'× · '+Math.round(val(2))+'%');
+            fieldFrame(0,.64,1,1);
+            fieldFrame(0,.09,1,.60);
+            fieldFrame(0,0,1,.065);
+            if(!small) {
+              for(const i of [0,8]) rect(X(i/16),Y(.60),w*.25,.51*h,'fs-grid lab-pane',.65);
+              for(const i of [4,8,12]) line(i/16,.09,i/16,.60,'fs-grid');
+            }
+          });
           for(let i=0;i<n;i++) {
             const x=i*step,span=Math.min(1-x,step),r=Math.min(span/2,fade);
             const active=p[6]>=50 || (mode===0?i===n-1:mode===2?x>=1-1/bar:
@@ -3440,13 +3623,11 @@ function shape(face) {
           label(X(0)+2,Y(0)+14,'0%','start');
           label(X(.5),Y(0)+14,msg('disp-chance'),'middle','lab-micro');
           label(X(1)-2,Y(0)+14,'100%','end');
-          liveTasks.push((lv,lo,cur,mv)=>{
+          liveTasks.push((lv,lo)=>{
             if(lv) for(let j=0;j<40;j++) {
               const r=((lv.at(-10+(j>>2))>>((j%4)*6))&63)/400;
               if(r) liveLine(lo,(j+.5)/40,.82-r,(j+.5)/40,.82+r,'lab-live',.6);
             }
-            if(mv(2)) blueAt(lo,cur(2)/100,.025);
-            if(mv(0)) blueAt(lo,.0625*16**(cur(0)/100)/bar,.95);
             if(lv && lv.at(-12)>=0) liveLine(lo,lv.at(-12)/cuts,.64,lv.at(-12)/cuts,1,'lab-live');
           });
         });
@@ -3494,95 +3675,95 @@ function shape(face) {
           }
         });
       }
-      maps.clear();
-      ({space:room,delay,eq:equalizer,filter,drive,dynamics,modulation,pitch:piano,beat:slices})[kind]();
-      // Recessed input/output trim meters, mix rail, and SAFE/EVEN flags.
-      if(!small) {
-        const my=Y0+h+27;
-        group(['mix'],()=>{
-          rect(X0,my,w,3,'fs-grid lab-meter-bg');
-          path('M'+X0+' '+round(my+1.5)+'L'+X(mixVal)+' '+round(my+1.5),'fs-out');
-          label(X0-6,my+4.5,msg('disp-mix'),'end','lab-micro');
-        });
-        liveTasks.push((lv,lo)=>{
-          if(lv && Math.abs(lv[2]/100-mixVal)>.001) livePath(lo,'M'+X(lv[2]/100)+' '+round(my-2)+'v7','lab-live');
-        });
-        const badgeFields=[safeIdx,evenIdx].filter(i=>i>=0);
-        if(badgeFields.length && (safeOn || evenOn)) group(badgeFields,()=>{
-          const badgeY=stacked?12:13, lineY=stacked?16:17;
-          let right=X0+w;
-          if(safeOn) {
-            path('M'+(right-safeW)+' '+lineY+'h'+safeW,'fs-limit',.8);
-            label(right-safeW/2,badgeY,safeText,'middle','lab-tag');
-            right-=safeW+4;
-          }
-          if(evenOn) {
-            path('M'+(right-evenW)+' '+lineY+'h'+evenW,'fs-rule',.85);
-            label(right-evenW/2,badgeY,evenText,'middle','lab-tag');
-          }
-        });
-        const channel=val(matrix+96);
-        for(const j of [0,1]) group([matrix-5+j,matrix+96,...(kind==='space'?[51]:[])],()=>{
-          const baseX=j?X0+w+10:8;
-          const v=norm(matrix-5+j);
-          const xs=[];
-          for(const side of [0,1]) {
-            const sx=baseX+side*(kind==='space'?3+7*norm(51):5);
-            xs.push(sx);
-            const a=channel===0||channel===side+1?1:channel===3?.7:channel===4?.5:.18;
-            rect(sx-1.25,Y0,2.5,h,'fs-grid lab-meter-bg');
-            path('M'+round(sx)+' '+round(Y0+h)+'V'+round(Y0+h*(1-v)),'fs-out thin',round(a*.65));
-          }
-          label(baseX+2.5,Y0+h+14,msg(j?'out':'in'),'middle','lab-micro');
-          liveTasks.push((lv,lo,cur,mv,wd)=>{
-            if(wd==='live' && levels) for(const sx of xs)
-              livePath(lo,'M'+round(sx)+' '+round(Y0+h)+'V'+round(Y0+h*(1-unit(1+levels[j]/60))),'lab-live');
+      return (/** @type {number[]} */ values,/** @type {number} */ mix,project=false)=>{
+        if(kind==='pitch' && !project && !held) {
+          const note=values[213]+12;
+          const bottom=note<48 || note>72 ? clamp(Math.floor(note)-12,12,89) : 48;
+          if(bottom!==pianoBase) { pianoBase=bottom; base=''; }
+        }
+        p=values; mixVal=mix;
+        out=[];marks=[];at={};liveTasks=[];
+        maps.clear();
+        ({space:room,delay,eq:equalizer,filter,drive,dynamics,modulation,pitch:piano,beat:slices})[kind]();
+        // Recessed input/output trim meters, mix rail, and SAFE/EVEN flags.
+        if(!small) {
+          const my=Y0+h+27;
+          group(['mix'],()=>{
+            rect(X0,my,w,3,'fs-grid lab-meter-bg');
+            path('M'+X0+' '+round(my+1.5)+'L'+X(mixVal)+' '+round(my+1.5),'fs-out');
+            label(X0-6,my+4.5,msg('disp-mix'),'end','lab-micro');
           });
-        });
-      }
-      /** @param {ArrayLike<number>} bins @param {number} maxHz */
-      const spectrumPath=(bins,maxHz)=>{
-        const denom=Math.max(1,bins.length-1), logSpan=Math.log(maxHz/20), scale=Math.log(1000)/logSpan;
-        let d='', prevU=0, prevY=0;
-        for(let i=0;i<bins.length;i++) {
-          const u=(i/denom)*scale, y=unit(1+(bins[i]??-90)/90);
-          if(u<=1) {
-            d+=(i?'L':'M')+point(u,y);
-            prevU=u; prevY=y;
-          } else {
-            if(i>0 && prevU<1) {
-              const frac=(1-prevU)/(u-prevU);
-              d+='L'+point(1,prevY+(y-prevY)*frac);
+          const badgeFields=[safeIdx,evenIdx].filter(i=>i>=0);
+          if(badgeFields.length && (safeOn || evenOn)) group(badgeFields,()=>{
+            const badgeY=stacked?12:13, lineY=stacked?16:17;
+            let right=X0+w;
+            if(safeOn) {
+              path('M'+(right-safeW)+' '+lineY+'h'+safeW,'fs-limit',.8);
+              label(right-safeW/2,badgeY,safeText,'middle','lab-tag');
+              right-=safeW+4;
             }
-            break;
+            if(evenOn) {
+              path('M'+(right-evenW)+' '+lineY+'h'+evenW,'fs-rule',.85);
+              label(right-evenW/2,badgeY,evenText,'middle','lab-tag');
+            }
+          });
+          const channel=val(matrix+96);
+          for(const j of [0,1]) group([matrix-5+j,matrix+96,...(kind==='space'?[51]:[])],()=>{
+            const baseX=j?X0+w+10:8;
+            const v=norm(matrix-5+j);
+            const xs=[];
+            for(const side of [0,1]) {
+              const sx=baseX+side*(kind==='space'?3+7*norm(51):5);
+              xs.push(sx);
+              const a=channel===0||channel===side+1?1:channel===3?.7:channel===4?.5:.18;
+              rect(sx-1.25,Y0,2.5,h,'fs-grid lab-meter-bg');
+              path('M'+round(sx)+' '+round(Y0+h)+'V'+round(Y0+h*(1-v)),'fs-out thin',round(a*.65));
+            }
+            label(baseX+2.5,Y0+h+14,msg(j?'out':'in'),'middle','lab-micro');
+            liveTasks.push((lv,lo,wd)=>{
+              if(wd==='live' && levels) for(const sx of xs)
+                livePath(lo,'M'+round(sx)+' '+round(Y0+h)+'V'+round(Y0+h*(1-unit(1+levels[j]/60))),'lab-live');
+            });
+          });
+        }
+        /** @param {ArrayLike<number>} bins @param {number} maxHz */
+        const spectrumPath=(bins,maxHz)=>{
+          const denom=Math.max(1,bins.length-1), logSpan=Math.log(maxHz/20), scale=Math.log(1000)/logSpan;
+          let d='', prevU=0, prevY=0;
+          for(let i=0;i<bins.length;i++) {
+            const u=(i/denom)*scale, y=unit(1+(bins[i]??-90)/90);
+            if(u<=1) {
+              d+=(i?'L':'M')+point(u,y);
+              prevU=u; prevY=y;
+            } else {
+              if(i>0 && prevU<1) {
+                const frac=(1-prevU)/(u-prevU);
+                d+='L'+point(1,prevY+(y-prevY)*frac);
+              }
+              break;
+            }
           }
-        }
-        return d;
+          return d;
+        };
+        liveTasks.unshift((lv,lo)=>{
+          if(!lv || !spectrum) return;
+          const maxHz=kind==='eq'?18000:20000;
+          for(const bins of spectrum) {
+            const sp=spectrumPath(bins,maxHz);
+            if(!sp) continue;
+            if(kind==='eq') liveFill(lo,sp+'L'+point(1,0)+'L'+point(0,0),.09,'var(--move)');
+            livePath(lo,sp,'lab-live',.23);
+          }
+        });
+        return {base,ink:out.join('')+marks.join(''),at,tasks:liveTasks};
       };
-      liveTasks.unshift((lv,lo)=>{
-        if(!lv || !spectrum) return;
-        const maxHz=kind==='eq'?18000:20000;
-        for(const bins of spectrum) {
-          const sp=spectrumPath(bins,maxHz);
-          if(!sp) continue;
-          if(kind==='eq') liveFill(lo,sp+'L'+point(1,0)+'L'+point(0,0),.09,'var(--move)');
-          livePath(lo,sp,'lab-live',.23);
-        }
-      });
-      staticCache={key:staticKey,base:out.join('')+marks.join(''),at,liveTasks};
-    }
-    /** @type {string[]} */
-    const liveOut=[];
-    for(const drawLive of staticCache.liveTasks) drawLive(live,liveOut,current,moved,word);
-    const liveHtml=liveOut.join('');
-    return {html:staticCache.base+liveHtml,base:staticCache.base,live:liveHtml,at:staticCache.at,word:live?'live':'settings',text:''};
   }
-  return {handles,look,mount,hear,kinds:sheet.live, moving:word=>kind!=='loop' && !!word,
+  return {handles,look,mount,hear,kinds:sheet.live, moving:word=>!small && !quiet?.matches && (!!staticCache?.plan.length || !!staticCache?.external.size || kind!=='loop' && !!word),
     meterRow:kind==='loop'?(_,still)=>{
       const data=W.S88FxShapes.insertRow(face.place,67)?.slice(51);
       return [W.S88.transport?.playing,still?data?.filter((v,i)=>i%2===0):data];
     }:undefined,
-    reset(){levels=last=spectrum=null;singing=[];staticCache=loopCache=null;}};
+    reset(){levels=last=spectrum=null;singing=[];staticCache=loopCache=null;smooth.clear();}};
 }
 W.S88Labs = { oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, encode, decode, measureText };
 })(window);

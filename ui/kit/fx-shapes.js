@@ -14,9 +14,10 @@
 (function (root) {
 'use strict';
 const msg = (id, args) => (root.S88L10n ? root.S88L10n.t(id, args) : id);
+/** @param {number} v @param {number} a @param {number} b */
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const db = v => 20 * Math.log10(Math.max(1e-6, v));
-const f1 = v => (Math.round(v * 10) / 10).toString();
+const f1 = (/** @type {number} */ v) => (Math.round(v * 10) / 10).toString();
 
 // ================================================================== a setting's own units
 /** a setting's value as it really is, from where its knob stands (0 to 100) */
@@ -145,14 +146,45 @@ function meters(w, ht, levels) {
   }).join('');
 }
 
+// Keep the paths, their hover state and the touch targets mounted. In a
+// Lab the usual frame changes only path data and handle transforms. A
+// change of structure (a tap appearing, for example) replaces one layer.
+/** @param {Element} layer @param {string} html */
+function paths(layer,html) {
+  const split=(/** @type {string} */ s)=>s.split(/ (d|transform)="([^"]*)"/);
+  let parts=split(html);
+  const bindings=()=>[...layer.querySelectorAll('[d],[transform]')].flatMap(el=>
+    [...el.attributes].filter(a=>a.name==='d'||a.name==='transform'));
+  let attributes=bindings();
+  return (/** @type {string} */ next)=>{
+    const a=split(next);
+    if(a.length===parts.length && a.length===1+3*attributes.length &&
+       a.every((v,i)=>i%3===2 || v===parts[i])) {
+      attributes.forEach((attr,i)=>{
+        const j=3*i+2;
+        if(a[j]!==parts[j]) attr.value=a[j]??'';
+      });
+      parts=a;
+      return false;
+    }
+    layer.innerHTML=next;
+    attributes=bindings(); parts=a;
+    return true;
+  };
+}
+
 /** face: { id, sheet, place, small, p(), bpm(), mix(), ghost(k) the reach of what moves a setting or null, unit(more)
  *  for the test engine, probe(kind, p) its own program run on a test (or null), key() the song's { root, tones }, put(k, value, dragId), done(), value(k, v) in words, say(word, text) } */
 function view(face) {
   const P = root.S88Plain, { h } = P, kind = face.sheet.picture.kind, made = face.sheet.lab ? root.S88Labs.shape(face) : SHAPES[kind](face);
   const art = h('div', { class: 'fs-art', 'aria-hidden': 'true' });
   const el = h('div', { class: 'fs fs-' + kind + ' fam-' + (face.sheet.family || 'none') + (face.small ? ' fs-small' : '') + (made.two ? ' fs-two' : '') }, art);
-  let w = 0, ht = 0, was = '', wasBase = '', wasLive = '', tap = null, visible = !root.IntersectionObserver, ended = false, trigger = '';
-  let levels = null, frozen = '', idle = '';
+  /** @type {ReturnType<typeof taps>|null} */ let tap=null;
+  let w = 0, ht = 0, was = '', wasBase = '', wasLive = '', wasInk = '', visible = !root.IntersectionObserver, ended = false, trigger = '';
+  /** @type {number[]|null} */ let levels=null;
+  let frozen = '', idle = '', song, lanes;
+  /** @type {ReturnType<typeof paths>|undefined} */ let inkPaths;
+  /** @type {ReturnType<typeof paths>|undefined} */ let livePaths;
   const release = () => {
     if (tap) { tap.stop(); made.reset?.(); idle = ''; }
     tap = levels = null;
@@ -180,11 +212,27 @@ function view(face) {
       set: (v, id) => { face.put(n.k, v, id); show(); }, done: face.done,
       at: (ev, from) => { const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1;
         return n.drag((ev.clientX - from.x) / z * (ev.shiftKey ? 0.2 : 1), (ev.clientY - from.y) / z * (ev.shiftKey ? 0.2 : 1), from.v); } }, () => {});
+    const ring = face.sheet.lab && h('div', { class:'fs-home', hidden:true, 'aria-hidden':'true' });
+    if (ring) {
+      e.onShape=true;
+      e.addEventListener('pointerdown',(/** @type {PointerEvent} */ ev)=>{
+        if(ring.hidden) return;
+        const a=ring.getBoundingClientRect(),b=e.getBoundingClientRect();
+        /** @param {DOMRect} r */
+        const distance=r=>Math.hypot(ev.clientX-r.left-r.width/2,ev.clientY-r.top-r.height/2);
+        if(distance(a)<distance(b)) {ev.stopImmediatePropagation(); e.takeRing(ev);}
+      },true);
+      ring.addEventListener('pointerdown', (/** @type {PointerEvent} */ ev) => e.takeRing(ev));
+      el.append(ring);
+    }
     el.append(e);
-    return { ...n, e };
+    return { ...n, e, ring };
   });
   function show(force = false) {
-    if (ended || !visible || doc.hidden || !el.isConnected || w < 24 || ht < 24) { release(); return; }
+    if (ended || !visible || doc.hidden || root.S88Frames?.sees?.(el)===false || !el.isConnected || w < 24 || ht < 24) { release(); return; }
+    if(face.sheet.lab && !face.small && (song!==face.song?.() || lanes!==root.S88.lanesPlayed)) {
+      song=face.song?.(); lanes=root.S88.lanesPlayed; force=true;
+    }
     if (still.matches) {
       const key = JSON.stringify([w, ht, face.p(), face.mix(), face.bpm(), face.key(), face.trigger(), made.meterRow?.('',true)]);
       if (!force && key === frozen) return;
@@ -223,19 +271,25 @@ function view(face) {
       if (face.sheet.lab) el.closest('.lab')?.light?.();
     };
     if (now.base != null) {
-      const liveHtml = (now.live || '') + meterHtml;
+      const liveHtml = (now.live || '') + meterHtml, ink = now.ink || '';
       const baseKey = w + 'x' + ht + '\0' + now.base;
       const svg = art.firstElementChild;
       if (!svg || wasBase !== baseKey) {
         wasBase = baseKey;
         wasLive = liveHtml;
         was = now.html;
-        setSvg(`<g class="fs-base">${now.base}</g><g class="fs-live">${liveHtml}</g>`);
-      } else if (liveHtml !== wasLive) {
+        wasInk = ink;
+        setSvg(`<g class="fs-base">${now.base}</g><g class="fs-ink">${ink}</g><g class="fs-live">${liveHtml}</g>`);
+        const main=art.querySelector('.fs-ink'), signals=art.querySelector('.fs-live');
+        inkPaths=main && paths(main,ink);
+        livePaths=signals && paths(signals,liveHtml);
+      } else if (ink !== wasInk) {
+        wasInk = ink;
+        if(inkPaths?.(ink)) el.closest('.lab')?.light?.();
+      }
+      if (liveHtml !== wasLive) {
         wasLive = liveHtml;
-        was = now.html;
-        const liveGroup = svg.querySelector('.fs-live');
-        if (liveGroup) liveGroup.innerHTML = liveHtml;
+        livePaths?.(liveHtml);
       }
     } else if (now.html !== was) {
       was = now.html;
@@ -244,14 +298,28 @@ function view(face) {
     }
     for (const g of grips) {
       const at = now.at[g.role + g.k];
-      g.e.hidden = !at; if (!at) continue;
+      if (g.e.hidden !== !at) g.e.hidden = !at;
+      if (g.ring) {
+        const home = now.rest?.[g.role + g.k];
+        if (g.ring.hidden !== !home) g.ring.hidden = !home;
+        if (home) g.ring.style.transform = 'translate('+home[0]+'px,'+home[1]+'px)';
+        if (at) {
+          g.e.style.transform = 'translate('+at[0]+'px,'+at[1]+'px)';
+          if (force || !g.ready || g.selected !== face.selected?.() || g.base!==wasBase) {
+            g.base=wasBase; g.ready = true; g.selected = face.selected?.(); g.e.sees();
+          }
+        } else g.ready = false;
+        continue;
+      }
+      if (!at) continue;
       const edge = face.sheet.lab ? 22 : 14;
       g.e.style.left = f1(clamp(at[0], edge, w - edge)) + 'px'; g.e.style.top = f1(clamp(at[1], edge, ht - edge)) + 'px';
       if (g.bind) { g.e.sees(); continue; }
       const v = face.p()[g.k]; if (g.v !== v) { g.v = v; g.e.sees(v, P.dragging); }
     }
-    el.dataset.word = now.word;
+    if (el.dataset.word !== now.word) el.dataset.word = now.word;
     face.say?.(now.word, now.text, now.side, alerts);
+    return !face.small && face.sheet.lab && made.moving(word);
   }
   made.mount?.(el);
   const ro = new ResizeObserver(() => { w = el.clientWidth; ht = el.clientHeight; was = wasBase = wasLive = ''; show(); });

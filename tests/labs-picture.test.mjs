@@ -8,6 +8,14 @@ const H=require('./headless.js').boot();
 await H.ready;
 for (const f of ['fx-shapes','fx-face','fx-labs','fx-measure']) require('../ui/kit/'+f+'.js');
 const {S88:M,S88Labs:B,S88FxFace:F}=window;
+/** @param {{lab:{matrix:number}}} sheet @param {number[]} settings @param {number[]} row @param {string} type */
+function asSet(sheet,settings,row,type) {
+  const p=settings.map((/** @type {number} */ v,/** @type {number} */ k)=>B.position(sheet,row,k)??v);
+  if(type==='FILTERLAB'||type==='FUZZLAB') p[0]=(p[0]??0)+(row.at(-4)??0)*((p[3]??50)-50)*(type==='FUZZLAB'?.5:8/Math.log2(1000));
+  if(type==='FREQLAB' && p[1]) for(let j=0;j<8;j++) p[12+j*10]=(p[12+j*10]??0)+(row.at(j-12)??0)*5000/36/p[1];
+  p.fill(0,sheet.lab.matrix,sheet.lab.matrix+96);
+  return p;
+}
 const X=require('../ui/kit/fx-measure.js');
 {
   const x=M.insert({type:'PITCHLAB'}), s={...M.song,ref:{n:69,hz:440}};
@@ -87,7 +95,7 @@ for (const type of Object.keys(M.LABS)) {
   assert.deepEqual([...sheet.live].sort(),[...shape.kinds].sort());
   const off=sheet.live.map(kind=>engine.watch(face.place,kind,v=>shape.hear(kind,v)));
   engine.call('play');
-  const live=[],fixed=shape.look(310,180).at;
+  const live=[];
   for(let i=0;i<160;i++) {
     engine.process(128);
     if (i%40===39) {
@@ -99,8 +107,10 @@ for (const type of Object.keys(M.LABS)) {
       else assert.equal(B.position(sheet,row,18),row.at(-10));
       assert.equal(d.word,'live');
       assert.doesNotMatch(d.html,/NaN|Infinity/);
-      assert.deepEqual(d.at,fixed,type+' meter moved a setting');
-      assert.match(d.html,/lab-live|var\(--move\)/);
+      const p=asSet(sheet,x.p,row,type);
+      const hand=B.shape({...face,sheet,p:()=>p,mix:()=>row[2]}).look(310,180);
+      assert.deepEqual(d.at,hand.at,type+' follows engine');
+      assert.equal(d.ink.replace(/^<g class="lab-home">.*?<\/g>/,''),hand.ink,type+' response and fill');
       live.push(d.html);
     }
   }
@@ -108,7 +118,7 @@ for (const type of Object.keys(M.LABS)) {
   shape.reset();
   assert.equal(shape.look(310,180,'').word,'settings');
   assert.ok(new Set(live).size>1,type+' live overlay must move');
-  console.log(type,'steady settings with moving engine overlay');
+  console.log(type,'engine positions match hand settings');
 }
 
 // A rack has settings and a test probe, with no live insert address.
@@ -136,12 +146,14 @@ for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB']) for(con
   const pos=shape.look(310,180,'live');
   assert.equal(pos.word,'live');
   assert.notEqual(pos.html,shape.look(310,180,'').html);
-  assert.deepEqual(pos.at,shape.look(310,180,'').at);
+  const p=asSet(sheet,x.p,row,type);
+  const hand=B.shape({sheet,p:()=>p,place}).look(310,180);
+  assert.deepEqual(pos.at,hand.at);
   stop();
 }
 
-// Exercise the very same pointer bindings at both board sizes. With a stale
-// live row the blue reading must diverge, but the dragged point must not.
+// Exercise the pointer bindings at both board sizes. A reading while
+// dragging must not change the grip scale or the edit.
 const {loaded}=await import('./browser/fixtures/lab-patches.mjs');
 for(const [type,patch] of Object.entries(loaded)) {
   const x=M.insert({type}),sheet=F.sheetOf(x,M.song);
@@ -152,7 +164,14 @@ for(const [type,patch] of Object.entries(loaded)) {
     const row=[0,0,100,...initial,...Array(16).fill(0)];
     if(type==='LOOPLAB') {
       if(live) for(let i=0;i<4;i++) row.splice(51+4*i,4,2,120,3,75);
-    } else row[row.length-1]=count;
+    } else {
+      initial.fill(0,sheet.lab.matrix,sheet.lab.matrix+96);
+      row[row.length-1]=count;
+      if(count<=4) {
+        for(let k=0;k<4;k++) row[row.length-16+k]=initial[k];
+        for(let i=0;i<count;i++) for(let j=0;j<2;j++) row[row.length-12+i*2+j]=initial[11+stride*i+j];
+      }
+    }
     M.status={mix:{insertNow:[row]}};
     let selected=0,p=initial.slice();
     const face={sheet,p:()=>p,place:{t:0,slot:0},selected:()=>selected,
@@ -197,7 +216,7 @@ for(const [type,patch] of Object.entries(loaded)) {
         }
         const end=draw().at[key];
         gesture.end();
-        assert.deepEqual(draw().at[key],end);
+        if(!live) assert.deepEqual(draw().at[key],end);
         assert.deepEqual(shape.look(width,height,'').at[key],end);
         tested++;
       }
