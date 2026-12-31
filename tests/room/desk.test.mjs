@@ -22,6 +22,68 @@ const dense = { ...song, tracks: Array.from({ length:32 }, (_,i) =>
   ({ name:'Track ' + i, inserts:types[i] ? [M.insert({ type:types[i] })] : [] })),
   buses:Array.from({ length:16 }, (_,i) => ({ name:'Bus ' + i })) };
 
+/** @param {unknown} w
+ * @returns {asserts w is {S88Later?:{ran:(file:string)=>boolean}, S88L:{presetsReady:(kind:string)=>Promise<unknown>},
+ * S88RoomMachine:{presetRevision:number}}} */
+function checkRoomHost(w) {
+  assert(w && typeof w==='object' && 'S88RoomMachine' in w && 'S88L' in w);
+}
+test('Going straight to the Room loads the factory bank and redraws a late preset page', async ()=>{
+  /** @type {unknown} */
+  const host=window;
+  checkRoomHost(host);
+  const file='os/app/lab-bank.js', later=host.S88Later;
+  const L=host.S88L, ready=L.presetsReady;
+  const look=desk.look('desk'), t={...cabinet('desk'),keep:{},px:20};
+  const draw=()=>look.draw({ in(/** @type {unknown} */ _o,/** @type {()=>void} */ f){ f(); }, part(){} },t);
+  C.exec('bus.select',{g:0});
+  // With S88_LATER=1 the real loader runs on the first sheet read.
+  if(later) assert(!later.ran(file));
+  draw();
+  if(later) assert(later.ran(file));
+  const full=M.labBank, type=t.keep.panel.wing.active.type;
+  assert(full && full[type].length===M.LABS[type].mixes.length);
+  const last=full[type].at(-1);
+  const lab=M.LABS[type];
+  const params= (/** @type {number} */ index)=>lab.fields.map(
+    (/** @type {[string,string,number]} */ field,/** @type {number} */ k)=>full[type].at(index).values[k]??field[2]);
+  assert(C.exec('insert.lab',{g:0,slot:0,type,p:params(-1),mix:lab.mixes.at(-1)}));
+  draw();
+  const wing=t.keep.panel.wing, revision=host.S88RoomMachine.presetRevision;
+  let requested='';
+  let finish=()=>{};
+  const pending=new Promise(resolve=>{finish=()=>resolve(true);});
+  try {
+    M.labBank=undefined;
+    L.presetsReady=kind=>{ requested=kind; return pending; };
+    wing.page=wing.pages.length-1;
+    wing.dirty=true;
+    draw();
+    const short=t.keep.panel.wing;
+    assert.equal(requested,'inserts');
+    assert.notEqual(short.pageName,last.name);
+    M.labBank=full;
+    finish();
+    await pending;
+    assert(short.dirty);
+    assert.equal(host.S88RoomMachine.presetRevision,revision+1);
+    draw();
+    assert.notEqual(t.keep.panel.wing,short);
+    assert.equal(t.keep.panel.wing.pageName,last.name);
+    let next;
+    t.keep.panel.wing.controls.find((/** @type {{key:string}} */ q)=>q.key==='wing.presets.prev').perform((/** @type {string} */ id,/** @type {{p:number[]}} */ args)=>{
+      assert.equal(id,'insert.lab');
+      next=args.p;
+    });
+    assert.deepEqual(next,params(-2));
+  } finally {
+    L.presetsReady=ready;
+    M.labBank=full;
+    Doc.load(song);
+    C.exec('track.select',{t:0});
+  }
+});
+
 test('Desk has a labelled control for each mixer action or a documented exception', () => {
   const page = readFileSync('ui/daw-mixer.js','utf8'), notes = readFileSync('docs/ROOM-DESK.md','utf8');
   const ids = new Set(desk.panel(song).controls.map(q => q.command));
@@ -77,7 +139,7 @@ function handAt(kind,command) {
     k.panel.wing.dirty=true;
     look.draw({ in(o,f) { f(); }, part() {} }, { ...thing, keep:k, px:32 });
   }
-  const l = k.body.lies, p = l.controls.find(q => q.command === command &&
+  const l = k.body.lies, p = l.controls.find(q => command==='insert.lab'?q.key==='wing.presets.next':q.command === command &&
     (!command.startsWith('insert.') || q.wing));
   const c = Math.cos(l.roll), s = Math.sin(l.roll);
   /** @type {string[]} */
@@ -100,7 +162,7 @@ function handAt(kind,command) {
     assert(hand.begin(ev,[0,0],false),command);
     if (d) for (const y of [d/2,d]) hand.move(ev,[0,y]);
     assert(hand.end(ev));
-    assert(said.at(-1).startsWith(p.label+' '));
+    assert(said.at(-1)===p.label || said.at(-1).startsWith(p.label+' '),said.at(-1));
   } };
 }
 test('Desk and lab turns agree with the mixer and undo in one step', () => {
@@ -261,7 +323,7 @@ test('Room focus reaches each control, with the reading the hand uses', () => {
   }
 });
 
-test('The desk keeps A before the first edit and a lit preset adds no undo', () => {
+test('The desk keeps A before the first edit and a preset step adds one undo', () => {
   Doc.load(song);
   A.U.mix.ab = null;
   const level = M.song.tracks[0].level;
@@ -269,10 +331,11 @@ test('The desk keeps A before the first edit and a lit preset adds no undo', () 
   assert.notEqual(M.song.tracks[0].level,level);
   handAt('desk','mix.ab').gesture();
   assert.equal(M.song.tracks[0].level,level);
-  handAt('desk','insert.lab').gesture();
   const count = Doc.history.length;
-  handAt('desk','insert.lab').gesture();
-  assert.equal(Doc.history.length,count);
+  const step=handAt('desk','insert.lab');
+  step.gesture();
+  assert.equal(step.calls.length,1);
+  assert.equal(Doc.history.length,count+1);
 });
 
 test('The seated band uses the song faders up to unity (100 ceiling)',()=>{
@@ -322,23 +385,21 @@ test('Wing keeps all main, part, motion and preset controls on the same knobs',(
       wing.controls.find(q=>q.label==='Page').perform();
       assert.equal(wing.page,(i+1)%wing.pages.length);
       if (i===main.pages.length-1) {
+        const keys=wing.controls.filter((/** @type {{key:string}} */ q)=>q.key.startsWith('wing.presets.'));
+        assert.equal(keys.length,3);
         const seen=new Set();
-        let pw=wing;
-        for (let b=0;b<wing.presetBanks;b++) {
-          assert.equal(pw.presetPage,b);
-          assert.equal(pw.controls.filter((/** @type {{command:string}} */ q)=>q.command==='insert.lab').length,
-            Math.min(6,def.presets.length-6*b));
-          for (const q of pw.controls) assert(q.hit.every(v=>v>=2.6));
-          for (const q of pw.controls.filter(q=>q.command==='insert.lab')) seen.add(q.label);
-          pw.controls.find((/** @type {{key:string}} */ q)=>q.key==='wing.presets.next').perform();
-          assert.equal(pw.presetPage,(b+1)%wing.presetBanks);
-          pw=desk.panel(dense,0,i,pw.presetPage).wing;
+        const songCopy=structuredClone(dense);
+        let page=wing;
+        for(let n=0;n<def.presets.length;n++) {
+          page.controls.find((/** @type {{key:string}} */ q)=>q.key==='wing.presets.next').perform((/** @type {string} */ cmd,/** @type {object} */ args)=>{
+            assert.equal(cmd,'insert.lab');
+            Object.assign(songCopy.tracks[t].inserts[0],args);
+          });
+          page=desk.panel(songCopy,0,i).wing;
+          seen.add(page.pageName);
         }
-        assert.equal(seen.size,Math.min(100,def.presets.length),type+' presets across console banks');
-        if (wing.presetBanks>1) {
-          wing.controls.find(q=>q.label==='Next presets').perform();
-          assert.equal(wing.presetPage,1);
-        }
+        assert.equal(seen.size,def.presets.length,type+' step through bank');
+        assert.equal(keys.find((/** @type {{key:string}} */ q)=>q.key==='wing.presets.all').label,wing.pageName);
       }
     }
     for (let k=0;k<9+def.count*def.stride;k++) assert(found.has(k),type+' '+k);
@@ -394,7 +455,7 @@ test('River wing follows the strip, frames the plate and reuses the glass',()=>{
   assert(stand.canLock(t.slot));
   const presets=desk.panel(M.song,0,wing.pages.length-1).wing.controls.filter(
     (/** @type {{command:string,key:string}} */ q)=>q.command==='insert.lab'||q.key.startsWith('wing.presets.'));
-  assert.equal(presets.length,9);
+  assert.equal(presets.length,3);
   for (const [width,height] of [[390,844],[360,800],[1366,800],[1440,900],[320,568],[375,667]]) {
     state.w=width;
     state.h=height-60;

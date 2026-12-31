@@ -576,29 +576,32 @@ for (const type of Object.keys(M.LABS)) {
   // a different preset. Compare every source, destination and depth exactly.
   nav.children[1].onclick();
   const filter=folder=>board.querySelector('.lab-folders').children.find(b=>b.dataset.folder===folder).onclick();
-  filter('interplay');
+  filter('move');
   const picks=board.querySelectorAll('.lab-pick-btn');
-  const expected=menu().filter(o=>o.folder==='interplay');
+  const expected=menu().filter(o=>o.folder==='move');
   assert.equal(picks.length,expected.length);
   assert.ok(picks.length>=2);
-  assert.ok(picks.every(p=>p.dataset.folder==='interplay' && p.querySelector('small')));
-  picks[0].onclick();
-  assert.deepEqual(get().p,expected[0].p,type);
-  assert.equal(get().mix,expected[0].mix);
+  assert.ok(picks.every(p=>p.dataset.folder==='move'));
+  const routed=expected.findIndex((o,i)=>o.p[m]>0 && picks[i].querySelector('small'));
+  assert.ok(routed>=0,type);
+  picks[routed].onclick();
+  assert.deepEqual(get().p,expected[routed].p,type);
+  assert.equal(get().mix,expected[routed].mix);
   assert.notEqual(C.exec('insert.lab',{...at,type,p:get().p,labClock,recall:0}),false);
   name='Routed';
   nav.children[1].onclick();
   pick('Save as').onclick();
-  filter('interplay');
-  board.querySelectorAll('.lab-pick-btn')[1].onclick();
-  assert.deepEqual(get().p,expected[1].p);
+  filter('move');
+  const next=(routed+1)%picks.length;
+  board.querySelectorAll('.lab-pick-btn')[next].onclick();
+  assert.deepEqual(get().p,expected[next].p);
   assert.deepEqual(get().labClock,[0,0,0,0]);
   nav.children[1].onclick();
   filter('saved');
   pick('Routed').onclick();
-  assert.deepEqual(get().p,expected[0].p);
+  assert.deepEqual(get().p,expected[routed].p);
   assert.deepEqual(get().labClock,labClock);
-  assert.equal(get().mix,expected[0].mix);
+  assert.equal(get().mix,expected[routed].mix);
   console.log('ok  ',type,'matrix, local bank', 'presets, file, one undo, reopen');
 }
 // Search opens a part inside the corresponding lab.

@@ -1,7 +1,7 @@
 // Focused regression tests for the four "After that" UI/UX fixes:
 // A. Voice panel on recording-only tracks (ui/daw-voice.js, ui/daw.js, ui/daw-mixer.css)
 // B. Canvas passive Room drum-grid badges & Gong line (ui/os/app/room-seq.js, ui/handwriting-sheet.js)
-// C. Labs presets up to 100 and Room console preset pagination/menu (ui/os/core/spl-effect.js, ui/kit/fx-face.js, ui/room/machine.js, ui/room/desk.js)
+// C. Labs presets up to 100 and Room console preset folder picker (ui/os/core/spl-effect.js, ui/kit/fx-face.js, ui/room/machine.js, ui/room/desk.js)
 // D. Phone MIDI setup touch targets >= 44px and CSS cascade specificity (ui/midi-setup.css, ui/kit/plain.css)
 import {boot} from './headless.js';
 import test from 'node:test';
@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 
 const need = createRequire(import.meta.url);
 
-/** @typedef {{ tag: string, attrs: Record<string, string>, children: (StubNode | string)[], textContent: string, click: () => void, find: (fn: (n: StubNode) => boolean) => StubNode | undefined, all: (fn: (n: StubNode) => boolean) => StubNode[] }} StubNode */
+/** @typedef {{ tag: string, attrs: Record<string, string>, children: (StubNode | string)[], className:string, dataset:Record<string,string>, classList:{toggle:(name:string,on:boolean)=>void}, setAttribute:(key:string,v:string)=>void, hasAttribute:(key:string)=>boolean, append:(...items:unknown[])=>void, replaceChildren:(...items:unknown[])=>void, textContent: string, click: () => void, find: (fn: (n: StubNode) => boolean) => StubNode | undefined, all: (fn: (n: StubNode) => boolean) => StubNode[] }} StubNode */
 
 /** @param {unknown} value @returns {value is StubNode} */
 function isNode(value){
@@ -42,6 +42,10 @@ function makeNode(tag, attrs, ...kids) {
   const node = {
     tag,
     attrs: cleanAttrs,
+    className:cleanAttrs.class||'',dataset:{},classList:{toggle(){}},
+    setAttribute(k,v){cleanAttrs[k]=v;},hasAttribute(k){return k in cleanAttrs;},
+    append(...items){items.forEach(push);},
+    replaceChildren(...items){children.length=0;items.forEach(push);},
     children,
     get textContent() {
       return children.map(c => typeof c === 'string' ? c : c.textContent).join('');
@@ -76,7 +80,7 @@ await boot().ready;
  *   S88Effect:{ from: (src: string, opts?: object) => { prog: { spl?: string } }, sheet: (prog: { spl?: string } | null | undefined) => { native?: string, presets: Array<{ name: string, values: Record<number, number> }> } | null },
  *   S88D:{ effectSheet: (x: unknown, s: unknown) => { params: Array<{ id: string, k: number, def?: number, label?: string, tip?: string, out?: boolean, group?: string, scale?: string, marks?: Record<string, string> }>, presets: Array<{ name: string, values: Record<number, number> }> } | null },
  *   S88DawVoice:{ recordings: (g: unknown, t: number) => Array<{ id: string, name: string, cls: string, acts: StubNode[], sections: Array<{ body: () => StubNode, list: StubNode[] }> }> },
- *   S88RoomDesk:{ panel: (s: unknown, bank?: number, page?: number, presetPage?: number) => { wing: { pageName:string, page: number, pages: string[], presetPage: number, presetBanks: number, controls: Array<{ key: string, legend:string, label: string, kind: string, command?: string, args?: object, hit: [number, number], perform?: (run?: (cmd: string, args: object) => void, id?: string, ev?: unknown) => void }> } | null } },
+ *   S88RoomDesk:{ panel: (s: unknown, bank?: number, page?: number) => { wing: { pageName:string, page: number, pages: string[], controls: Array<{ key: string, legend:string, label: string, kind: string, command?: string, args?: object, hit: [number, number], perform?: (run?: (cmd: string, args: object) => void, id?: string, ev?: unknown) => void }> } | null } },
  *   S88FxFace:{ sheetOf: (x: unknown, s: unknown) => { presets: Array<{ name: string, values: Record<number, number> }> } },
  * }} TestPage
  */
@@ -91,6 +95,10 @@ checkPage(win);
 const {S88:M,S88App:A,S88C:C,S88Doc:Doc,S88Effect:Effect,S88D:D}=win;
 /** @type {Array<{ head?: string, label?: string, on?: boolean, go?: () => void }>} */
 let lastMenu = [];
+/** @type {StubNode|undefined} */
+let shelf;
+const openShelf=()=>shelf;
+Reflect.set(win,'S88Hold',{rests(){}});
 
 // Minimal stubs to load daw-voice.js + Room desk/machine without a browser.
 if (!win.document) {
@@ -100,9 +108,16 @@ if (!win.document) {
 }
 if (!win.S88Plain) {
   win.S88Plain = {
-    h: makeNode,
+    h: makeNode, part:()=>"#544", closeMenu(){},
     icon: (/** @type {string} */ name) => makeNode('svg', { 'data-icon': name }),
     menu: (/** @type {unknown} */ _at, /** @type {typeof lastMenu} */ list) => {
+      if(isNode(list[0])) {
+        shelf=list[0];
+        lastMenu=shelf.all(n=>n.className==='lab-pick-btn').map(n=>({
+          label:n.attrs['aria-label']||'',on:n.attrs['aria-pressed']==='true',go:n.click
+        }));
+        return;
+      }
       lastMenu = list;
       const btns = list.filter(it => it && !it.head).map(() => ({ style: {} }));
       return {
@@ -303,7 +318,7 @@ test('B. Visiting the Room does not pollute Canvas with passive Drum grid badges
   assert.match(fs.readFileSync('ui/daw-tracks.js','utf8'), /A\.roomFigures\?\.\(s, t\)/);
 });
 
-// ========================================================================= C. Labs presets up to 100 & Room console pagination
+// ========================================================================= C. Labs presets up to 100 & Room console picker
 test('C. Labs support up to 100 presets in SPL and Room console exposes all presets beyond 4', () => {
   /** @param {number} n @param {boolean} isLab */
   const makeEffectSpl = (n, isLab) => {
@@ -342,18 +357,22 @@ test('C. Labs support up to 100 presets in SPL and Room console exposes all pres
     const main = Desk.panel(fakeSong, 0, 0).wing;
     assert.ok(main, `${type} builds a console wing`);
     const presetsPage = main.pages.length - 1;
-    const seen = new Set();
-    let banks = 1;
-    for (let bank = 0; bank < banks; bank++) {
-      const w = Desk.panel(fakeSong, 0, presetsPage, bank).wing;
-      assert.ok(w);
-      banks = w.presetBanks;
-      for (const ctl of w.controls) {
-        assert.ok(ctl.hit[0] >= 2.6 && ctl.hit[1] >= 2.6, `${type} ${ctl.key} keeps >=44px hit pad`);
-        if (ctl.command === 'insert.lab') seen.add(ctl.label);
-      }
-    }
-    assert.equal(seen.size, total, `${type} exposes all ${total} presets across console banks`);
+    shelf=undefined;
+    const w=Desk.panel(fakeSong,0,presetsPage).wing;
+    assert.ok(w);
+    for(const ctl of w.controls) assert(ctl.hit.every(size=>size>=2.6));
+    assert.equal(shelf,undefined,'no automatic open');
+    const all=w.controls.find(c=>c.key==='wing.presets.all');
+    assert.ok(all?.perform);
+    all.perform();
+    assert.equal(lastMenu.length,total);
+    const node=openShelf();
+    assert.ok(node);
+    const tabs=node.all(q=>q.dataset.folder!==undefined && q.className==='lab-btn');
+    assert.deepEqual(tabs.map(q=>q.dataset.folder),['all','repair','warm','move','break','space']);
+    tabs[2]?.click();
+    const warm=node.all(q=>q.className==='lab-pick-btn');
+    assert.ok(warm.length && warm.every(q=>q.dataset.folder==='warm'));
   }
 
   // Now test a 100-preset native Lab end-to-end through Effect.from -> FxFace.sheetOf -> Desk.panel -> console wing + All presets menu
@@ -374,20 +393,9 @@ test('C. Labs support up to 100 presets in SPL and Room console exposes all pres
     const main = Desk.panel(fakeSong, 0, 0).wing;
     assert.ok(main);
     const presetsPage = main.pages.length - 1;
-    const firstWing = Desk.panel(fakeSong, 0, presetsPage, 0).wing;
+    const firstWing = Desk.panel(fakeSong, 0, presetsPage).wing;
     assert.ok(firstWing);
-    assert.equal(firstWing.presetBanks, Math.ceil(100 / 6), '100 presets paginate into 17 banks of 6');
-    const seenLabels = new Set();
-    for (let bank = 0; bank < firstWing.presetBanks; bank++) {
-      const w = Desk.panel(fakeSong, 0, presetsPage, bank).wing;
-      assert.ok(w);
-      for (const ctl of w.controls) {
-        if (ctl.command === 'insert.lab') seenLabels.add(ctl.label);
-      }
-    }
-    assert.equal(seenLabels.size, 100, 'all 100 presets are reachable across console banks');
-
-    const allBtn = firstWing.controls.find(c => c.label === 'All presets');
+    const allBtn = firstWing.controls.find(c => c.key==='wing.presets.all');
     assert.ok(allBtn && typeof allBtn.perform === 'function', 'console wing has All presets menu button');
     lastMenu = [];
     /** @type {Array<{ cmd: string, args: object }>} */

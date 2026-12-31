@@ -1391,7 +1391,7 @@ function mount(el, host) {
     if (!room || !stand) return false;
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
     const loops = M.looper?.loops?.map(l => [l.state, l.pend, l.armBar, l.steps, l.track, l.level, l.fade, l.frames]);
-    const is = [loops, M.looper?.inputMissing, M.looper?.sel, A.U?.track, A.U?.mix?.sel?.g, A.U?.mix?.sel?.pad, A.U?.mix?.slot, A.U?.mix?.ab?.cur, M.monoMonitor, M.pdc, v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
+    const is = [root.S88RoomMachine?.presetRevision, loops, M.looper?.inputMissing, M.looper?.sel, A.U?.track, A.U?.mix?.sel?.g, A.U?.mix?.sel?.pad, A.U?.mix?.slot, A.U?.mix?.ab?.cur, M.monoMonitor, M.pdc, v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
     let moves = is !== last || !!grip || !!tray?.busy() || !!hand || stand.waits || stand.assembling?.() || A.playing() || turns() || hudBusy;
     last = is;
     if (different(lastHeld, M.status?.heldNotes) || different(heard?.attacks, n?.attacks)) moves = true;

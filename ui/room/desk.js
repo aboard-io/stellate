@@ -23,7 +23,7 @@ function board(cabinet, wide, pose) {
     controls.push({ kind, x, z, r, cap, label, key, command, args, min: 0,
       max: 100, step: .01, value: value ?? def, def, ...more });
   }
-  return { cabinet, wide, pose, plates, controls, words, bars, lamps, presetPage: 0,
+  return { cabinet, wide, pose, plates, controls, words, bars, lamps,
     plate: (...q) => plates.push(q), word: (...q) => words.push(q),
     knob: (...q) => add('knob', ...q),
     button(x, z, r, cap, label, command, args, on, more) {
@@ -181,10 +181,9 @@ function centre(p, s) {
     p.word(name, x, 31.5, .7, 1);
   }
 }
-function panel(s,bank = 0,page = 0,presetPage = 0) {
+function panel(s,bank = 0,page = 0) {
   const buses = s.buses || [], wide = stands.deskWidth(s);
   const p = board('desk', wide, { y: 79, z: 0, roll: .15 });
-  p.presetPage = presetPage;
   const all = s.tracks.map((q, t) => ({ q, cmd: 'track', at: { t } }))
     .concat(buses.map((q, g) => ({ q, cmd: 'bus', at: { g } })));
   p.bank = bank*48 < all.length ? bank : 0;
@@ -279,8 +278,7 @@ function refresh(keep,live) {
     if (!keep.body || key !== keep.layout || switched || wing?.dirty) {
       const reset = switched || key !== keep.layout;
       const page = reset ? 0 : wing?.page;
-      const presetPage = reset ? 0 : wing?.presetPage || 0;
-      const p = panel(s,bank,page,presetPage);
+      const p = panel(s,bank,page);
       keep.bank = p.bank;
       keep.panel = p;
       keep.body = W.S88SynthLook.make(p.cabinet,p);

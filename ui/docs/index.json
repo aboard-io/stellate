@@ -8818,7 +8818,7 @@
   "group": "Libraries",
   "number": "7.46",
   "path": "ref/lib-frame",
-  "cells": 2,
+  "cells": 3,
   "heads": [
    {
     "id": "make",
@@ -8827,6 +8827,10 @@
    {
     "id": "assemble",
     "text": "assemble"
+   },
+   {
+    "id": "extend",
+    "text": "extend"
    }
   ]
  },

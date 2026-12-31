@@ -1,7 +1,10 @@
 # Recipes name parts and destinations so moving a control cannot silently
 # rewire a sound. Only the expanded numeric bank reaches the audio engine.
 #
+# Short starts can end in [mix, folder, level note]. A mix of -1 uses the Lab default.
 # New rows hold [title, folder, listening note, wet %, parts, settings, routes].
+# Append the listening source for an addition. The offline audit checks it
+# on both songs. This metadata never enters the processor settings.
 # A route is [source, field, signed depth %, optional multiplier]. Waves are
 # bipolar. Env1 and Env2 follow the gate. Level follows the input amplitude.
 # Targeting Depth1 moves the first route's depth. Mix moves the wet return.
@@ -64,7 +67,7 @@ export def expand(fields, recipes)
     let mix = -1
     let folder = "basics"
     let about = ""
-    if len(row) == 7
+    if len(row) == 7 or len(row) == 8
       folder = row[1]
       about = row[2]
       mix = row[3]
@@ -83,12 +86,22 @@ export def expand(fields, recipes)
         end
         changes[key] = round(100 * part / (len(kinds) - 1))
       end
-    elif len(row) == 3
+    elif len(row) == 4 or len(row) == 5
+      if len(row) == 5
+        about = row[4]
+      end
       mix = row[2]
+      folder = row[3]
+    elif len(row) == 3
+      if type(row[2]) == "str"
+        folder = row[2]
+      else
+        mix = row[2]
+      end
     elif len(row) != 2
       fail "Check the preset row"
     end
-    if len(row) != 2 and not (mix >= 0 and mix <= 100)
+    if mix != -1 and not (mix >= 0 and mix <= 100)
       fail "Check preset mix"
     end
     for key in keys(changes)
@@ -99,7 +112,11 @@ export def expand(fields, recipes)
         fail f"Check the range of {key}"
       end
     end
-    push(bank, [row[0], changes, mix, folder, about])
+    let item = [row[0], changes, mix, folder, about]
+    if len(row) == 8
+      push(item, row[7])
+    end
+    push(bank, item)
   end
   return bank
 end

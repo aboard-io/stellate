@@ -2263,7 +2263,7 @@ interface S88PlainApi {
   slider(o: Record<string, unknown>): HTMLElement;
   fader(o: Record<string, unknown>): HTMLElement;
   tools(o: Record<string, unknown>): HTMLElement;
-  menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { label?: string; closed?: () => void }): HTMLElement | void;
+  menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { cls?: string; label?: string; closed?: () => void }): HTMLElement | void;
   choice(label: string, items: ReadonlyArray<readonly [string, string]>, current: string, onChange: (value: string) => void, signs?: Record<string, string>): HTMLElement;
   closeMenu(): void;
   menuAt?: { x: number; y: number } | null;
@@ -2538,6 +2538,7 @@ interface S88RoomSafeApi {
 }
 declare var S88RoomSafe: S88RoomSafeApi;
 interface S88RoomMachineApi {
+  readonly presetRevision: number;
   wing(panel: unknown, song: Song, page: number): void;
   visible(P: unknown, x: number): boolean;
   modes: readonly string[];

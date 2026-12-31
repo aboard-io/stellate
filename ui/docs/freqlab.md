@@ -36,17 +36,17 @@ Choose **Three handles** or switch on **Isolator** in **Path**. Low, Middle and 
 
 ## Preset folders
 
-Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+Open the preset name to browse 37 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Freqlab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Basics | Clear mud | Less buildup around 280 Hz |
-| Layers | Desk for a quartet | A clearer middle and a moving high shelf |
-| Motion | Crossing bells | Two peaks sweeping past each other |
-| Touch | Syllable space | Space for the voice when you choose the vocal track under Hears |
-| Interplay | Left meets right | Peaks in the left and right channels moving closer together |
+| Repair | Bass cabinet notch | Listen for less boom around 100 Hz on bass. |
+| Warm | Eight windows | Four pairs of alternating boosts and cuts outline the spectrum. The input controls the motion of the top pair. |
+| Move | Moving hollow | Notch at 966 Hz. |
+| Break | Two radios | A square wave alternates between two bandwidths. A bell moves slowly inside the passband. Up to 5.2 LU quieter on drums. |
+| Space | Split treble | Highs sweep between speakers above a steady backing track. |
 
 ## In SPL
 

@@ -2224,8 +2224,7 @@ function board({ctx,sheet,control,shown,status}) {
     const list=visible();
     if(!list.length) return;
     const i=list.findIndex(item=>item.label===current);
-    const start=i<0 && d<0?0:i;
-    recall(list[(start+d+list.length)%list.length]);
+    recall(stepPreset(list,i,d));
   }
   function recall(item) {
     current=item.label;
@@ -2279,53 +2278,69 @@ function board({ctx,sheet,control,shown,status}) {
       const base=item.label;
       let n=1;
       while(bank.some(i=>i.label===item.label)) item.label=base+' '+(++n);
-      bank.push({folder:'basics',...item});
+      bank.push({folder:loop?'basics':'all',...item});
     }
     if(src===-1) drawShelf();
   }
   function drawShelf() {
-    const folders=h('div',{class:'lab-folders',role:'group','aria-label':msg('folders')});
-    const cards=h('div',{class:'lab-pick lab-sounds'});
-    const tools=h('div',{class:'lab-preset-actions',role:'group','aria-label':msg('folder-actions')});
-    const choices=['all','basics','layers','motion','touch','dubs','interplay','library','saved']
-      .filter(key=>key==='all'||bank.some(item=>item.folder===key));
-    if(!choices.includes(folder)) folder='all';
-    for(const key of choices) {
-      const label=msg('folder-'+key);
-      const tab=button(label,'folder-'+key,()=>{
-        folder=key;
-        showFolder();
-      },label);
-      tab.dataset.folder=key;
-      folders.append(tab);
-    }
-    for(const item of actions) {
-      if(item.owner) continue;
-      tools.append(button(item.label,item.action,item.go,[icon(item.action),item.label]));
-    }
-    shelf.replaceChildren(folders,tools);
-    if(loop) shelf.append(h('div',{class:'lab-note'},msg('loop-scope')));
-    shelf.append(cards);
-    function showFolder() {
-      for(const tab of folders.children) tab.setAttribute('aria-pressed',String(folder===tab.dataset.folder));
-      cards.replaceChildren();
-      for(const item of visible()) {
-        item.card ??= presetCard(item);
-        if(item.owner) {
-          const commands=actions.filter(action=>action.owner===item.owner);
-          cards.append(h('div',{class:'lab-saved-sound'},item.card,h('div',{class:'lab-preset-actions'},commands.map(action=>
-            button(action.label,action.action,action.go,[icon(action.action),msg(action.action)])))));
-        } else cards.append(item.card);
-      }
-      shelf.scrollTop=0;
-      showPreset();
-    }
-    showFolder();
+    presetShelf({sheet,shelf,bank,actions,folder,select:key=>{folder=key;},recall,showPreset,bpm,nice:host.nice});
   }
+
+  if(!host.single) {
+    presets();
+    if(!loop) W.S88L?.presetsReady?.('inserts').then(()=>{if(el.isConnected){presets();show();}});
+  }
+  shown.push({show,position:r=>[...controls,...editorControls].forEach(c=>c.position?.(r))});
+  return el;
+}
+
+// One shelf for the effect board and the Room console. Cards are built only
+// for the visible folder and only after an explicit request to browse.
+function presetShelf({sheet,shelf,bank,actions=[],folder='all',select,recall,showPreset,bpm,nice}) {
+  const {matrix,kind}=sheet.lab, loop=kind==='loop';
+  const folders=h('div',{class:'lab-folders',role:'group','aria-label':msg('folders')});
+  const cards=h('div',{class:'lab-pick lab-sounds'});
+  const tools=h('div',{class:'lab-preset-actions',role:'group','aria-label':msg('folder-actions')});
+  const choices=['all','repair','warm','move','break','space','basics','layers','motion','touch','dubs','interplay','library','saved']
+    .filter(key=>key==='all'||bank.some(item=>item.folder===key));
+  if(!choices.includes(folder)) folder='all';
+  for(const key of choices) {
+    const label=msg('folder-'+key);
+    const tab=button(label,'folder-'+key,()=>{
+      folder=key;
+      showFolder();
+    },label);
+    tab.dataset.folder=key;
+    folders.append(tab);
+  }
+  for(const item of actions) {
+    if(item.owner) continue;
+    tools.append(button(item.label,item.action,item.go,[icon(item.action),item.label]));
+  }
+  shelf.replaceChildren(folders);
+  if(actions.length) shelf.append(tools);
+  if(loop) shelf.append(h('div',{class:'lab-note'},msg('loop-scope')));
+  shelf.append(cards);
+  function showFolder() {
+    for(const tab of folders.children) tab.setAttribute('aria-pressed',String(folder===tab.dataset.folder));
+    cards.replaceChildren();
+    for(const item of bank.filter(q=>folder==='all'||q.folder===folder)) {
+      item.card ??= presetCard(item);
+      if(item.owner) {
+        const commands=actions.filter(action=>action.owner===item.owner);
+        cards.append(h('div',{class:'lab-saved-sound'},item.card,h('div',{class:'lab-preset-actions'},commands.map(action=>
+          button(action.label,action.action,action.go,[icon(action.action),msg(action.action)])))));
+      } else cards.append(item.card);
+    }
+    shelf.scrollTop=0;
+    select?.(folder);
+    showPreset();
+  }
+  showFolder();
   function presetCard(item) {
     const {p,mix,rows}=item;
     const preview=shape({sheet,p:()=>p,mix:()=>mix,small:true,selected:()=>0,rows:()=>rows,bpm,
-      value:(k,v)=>W.S88FxFace.valueOf(sheet.params[k],v,host.nice)}).look(128,48);
+      value:(k,v)=>W.S88FxFace.valueOf(sheet.params[k],v,nice)}).look(128,48);
     const count=loop?0:sequence(32).filter(i=>p[matrix+3*i]).length;
     const card=button(item.label,'preset',()=>recall(item),[
       h('span',{class:'fs lab-pick-art','aria-hidden':'true',
@@ -2343,12 +2358,18 @@ function board({ctx,sheet,control,shown,status}) {
     return card;
   }
 
-  if(!host.single) {
-    presets();
-    if(!loop) W.S88L?.presetsReady?.('inserts').then(()=>{if(el.isConnected){presets();show();}});
-  }
-  shown.push({show,position:r=>[...controls,...editorControls].forEach(c=>c.position?.(r))});
-  return el;
+}
+
+function stepPreset(list,i,d) {
+  const start=i<0 && d<0?0:i;
+  return list[(start+d+list.length)%list.length];
+}
+
+function presetItems(sheet,recall) {
+  return sheet.presets.map(q=>{
+    const p=sheet.params.map(f=>q.values[f.k]??f.def);
+    return {...q,p,label:q.name,go:()=>recall?.(p.slice(),q)};
+  });
 }
 
 // A bounded SPL data literal, with an optional recording name for Impulse.
@@ -2434,10 +2455,7 @@ function library(ctx, status, refresh=()=>{}) {
       const file = document.createElement('input'); file.type = 'file'; file.accept = '.spl';
       file.onchange = async () => { const f = file.files[0]; if (f) load(f.size <= 8192 ? await f.text() : ''); };
       file.click();
-    } }, ...(type==='LOOPLAB'?loopPresets(ctx):ctx.sheet.presets.map(q=>{
-      const p=ctx.sheet.params.map(f=>q.values[f.k]??f.def);
-      return {...q,p,label:q.name,go:()=>ctx.recall(p.slice(),q)};
-    })), ...factory, ...entries.flatMap(e => {
+    } }, ...(type==='LOOPLAB'?loopPresets(ctx):presetItems(ctx.sheet,ctx.recall)), ...factory, ...entries.flatMap(e => {
       let value;
       try { value=decode(type,e.value); } catch { return []; }
       const item=type==='LOOPLAB'?loopItem(ctx,value.values):value;
@@ -4059,5 +4077,5 @@ function shape(face) {
     },
     reset(){active=false;levels=last=spectrum=null;singing=[];staticCache=null;smooth.clear();}};
 }
-W.S88Labs = { partAt, oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, encode, decode, measureText };
+W.S88Labs = { presetItems, presetShelf, stepPreset, partAt, oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, encode, decode, measureText };
 })(window);

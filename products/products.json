@@ -86,7 +86,7 @@
    "does": "Arrange, edit notes, record, mix, export",
    "uses": ["song", "engine", "presets", "design", "spl", "composer", "voice", "rack", "modeler", "play", "commands"],
    "files": [ "tests/gestures/pictures.test.mjs", "ui/spl/film/**",
-      "tools/labs-cost.cpp", "tools/labs-*.mjs", "tools/labs-check.sh", "tests/delay-grains.test.mjs", "tests/labs-*", "tests/lab-grid*", "tests/browser/effect-labs.mjs", "tests/looplab*.test.mjs", "tests/lab-icons.test.mjs", "ui/kit/fx-labs.js", "docs/video-studies/**", "tests/fx-pictures.test.mjs", "tests/fx-face.test.mjs", "tools/listen/**", "tests/pump.test.mjs", "tests/filter-types.test.mjs", "tests/echo-time.test.mjs", "tests/envelope-kinds.test.mjs", "tests/sound-kit.mjs", "tests/envelope-heard.test.mjs",
+      "tools/lab_presets_check.mjs", "tools/labs-cost.cpp", "tools/labs-*.mjs", "tools/labs-check.sh", "tests/delay-grains.test.mjs", "tests/labs-*", "tests/lab-grid*", "tests/browser/effect-labs.mjs", "tests/looplab*.test.mjs", "tests/lab-icons.test.mjs", "ui/kit/fx-labs.js", "docs/video-studies/**", "tests/fx-pictures.test.mjs", "tests/fx-face.test.mjs", "tools/listen/**", "tests/pump.test.mjs", "tests/filter-types.test.mjs", "tests/echo-time.test.mjs", "tests/envelope-kinds.test.mjs", "tests/sound-kit.mjs", "tests/envelope-heard.test.mjs",
       "tests/faces-measured.test.mjs", "tests/commands/pump.js", "tests/commands/voice-room.js",
       "tests/browser/fx-face.mjs", "tests/browser/fake-taps.mjs",
       "tools/make_fx_pictures.mjs", "tests/browser/fx-face-more.mjs", "tests/walnut-face.test.mjs",

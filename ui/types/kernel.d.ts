@@ -988,7 +988,23 @@ declare var S88PictureStudio:{
   make(slot:number,moving:boolean,image:HTMLElement,live:HTMLCanvasElement,paint:()=>void):
     {tools:HTMLElement;options:HTMLElement;foot:HTMLElement};
 };
+interface LabShelfItem {
+  label:string;
+  mix:number;
+  p:number[];
+  rows?:string[];
+  labClock?:number[];
+  card?:HTMLElement;
+}
 interface Window {
-  S88Labs:{icon(k:string):HTMLElement};
+  S88Labs:{
+    icon(k:string):HTMLElement;
+    presetItems(sheet:object, recall?:(p:number[],item:LabShelfItem)=>void):LabShelfItem[];
+    stepPreset(list:LabShelfItem[], index:number, direction:number):LabShelfItem|undefined;
+    presetShelf(options:{
+      sheet:object; shelf:HTMLElement; bank:LabShelfItem[]; nice:StringConstructor;
+      bpm:()=>number; recall:(item:LabShelfItem)=>void; showPreset:()=>void;
+    }):void;
+  };
   S88Pictures:typeof S88Pictures;
 }

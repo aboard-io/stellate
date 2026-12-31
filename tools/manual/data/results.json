@@ -2347,6 +2347,7 @@
  "b3c14ee86dbd": "The bell alone",
  "b3c91c4c8512": "",
  "b3d288a959bc": "song.tracks[2].patch.name: was \"INIT\", now \"CABINET\"\nsong.tracks[2].patch.filter: was 1, now 0\nsong.tracks[2].patch.ops[0].wave: was 0, now 2\nsong.tracks[2].patch.ops[0].pos: was 85, now 0\nand 9 more changes",
+ "b3f031aa0b9d": "[[\"Soft pick\", {PUSH: 30}, 50, \"warm\", \"\"]]",
  "b41580e7dc2b": "1004osc1.tune",
  "b41ad2ca3a9f": "[\"reversed\", \"quant beats\"]\n[]",
  "b41c2eb7d644": "",
