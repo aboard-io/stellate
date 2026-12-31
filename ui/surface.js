@@ -829,6 +829,8 @@ const dockPage = {
     if (small() && !finder.shut) finder.close();
     g.TR.openAt(tab, g.U.t);
   },
+  /** away with the face of one effect, which lies over the grid it was opened from */
+  toGrid() { if (W.S88FxFace.now) W.S88FxFace.close(true); },
   close() { if (isWhole()) shell('classic'); g.U.shut = true; g.paint(); },
   whole() { shell(isWhole() ? 'classic' : 'tall'); },
 };
