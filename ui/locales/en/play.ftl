@@ -289,7 +289,7 @@ synthbook-legend-loop-len = Loop len
 # Lettering beside a control or a picture in the drawings of synthesizers, first on LIGHT-PEN SAMPLER.
 synthbook-legend-lpf = LPF
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TONEWHEEL ORGAN.
-synthbook-legend-master = Master
+synthbook-legend-master = Main
 # Lettering beside a control or a picture in the drawings of synthesizers, first on RING AND RIBBON.
 synthbook-legend-metal = Metal
 # Lettering beside a control or a picture in the drawings of synthesizers, first on 3 OSCILLATOR MODULAR.

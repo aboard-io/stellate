@@ -110,7 +110,7 @@ const ip = C.describe('insert.param', Object.assign({ k: 0 }, ia)); C.act('inser
 check(ip.kind === 'number' && A.inserts(M.song.tracks[tm])[0].p[0] === 33, 'an insert setting: a number, set');
 check(C.describe('insert.key', ia).kind === 'choice' && C.describe('insert.key', ia).opts[0] === 'ITSELF', 'Limitlab\'s KEY: ITSELF first');
 Doc.dispatch([{ op: 'set', path: ['buses'], value: [] }]); C.act('bus.add'); const out = C.describe('track.out', { t: tm });
-check(out.kind === 'choice' && out.opts.length === 3 && out.opts[0] === 'MASTER' && out.opts[2] === 'A NEW BUS', 'OUTPUT: the master, the bus and a new one (' + out.opts.join(', ') + ')');
+check(out.kind === 'choice' && out.opts.length === 3 && out.opts[0] === 'MAIN' && out.opts[2] === 'A NEW BUS', 'OUTPUT: the main, the bus and a new one (' + out.opts.join(', ') + ')');
 C.act('track.out', { t: tm }, 1); check(M.song.tracks[tm].out === 1, 'a track sent to the bus');
 C.act('bus.add', { type: 'DELAYLAB' }); const sent = C.describe('track.send', { t: tm, k: 1 }); C.act('track.send', { t: tm, k: 1 }, 40);
 check(M.song.buses[1].inserts[0].type === 'DELAYLAB' && sent.kind === 'number' && M.song.tracks[tm].sends[1] === 40, 'a bus with Delaylab on it, and a send to it: a number, set');

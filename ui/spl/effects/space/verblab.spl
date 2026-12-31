@@ -214,12 +214,32 @@ effect VERBLAB
   knob LOWCUT = 39
   control LOWCUT "Low cut" exp 20 1000 "Hz"
   knob IR = 0
-  control IR "Impulse" choice 0 5 ""
+  control IR "Impulse" choice 0 25 ""
   mark IR 0 "Hollow"
-  mark IR 20 "Sheet"
-  mark IR 40 "Coil"
-  mark IR 60 "Small"
-  mark IR 80 "Large"
+  mark IR 4 "Studio"
+  mark IR 8 "Hall"
+  mark IR 12 "Cathedrl"
+  mark IR 16 "JazzClub"
+  mark IR 20 "TileBath"
+  mark IR 24 "Garage"
+  mark IR 28 "Stairwel"
+  mark IR 32 "GoldPlat"
+  mark IR 36 "DarkPlat"
+  mark IR 40 "Spring"
+  mark IR 44 "Box1x12"
+  mark IR 48 "Box4x12"
+  mark IR 52 "TapeCham"
+  mark IR 56 "Cistern"
+  mark IR 60 "Subway"
+  mark IR 64 "Forest"
+  mark IR 68 "Silo"
+  mark IR 72 "Atrium"
+  mark IR 76 "Canyon"
+  mark IR 80 "PianoHrp"
+  mark IR 84 "Bell"
+  mark IR 88 "Reverse"
+  mark IR 92 "Radio"
+  mark IR 96 "GlassHrp"
   mark IR 100 "Sample"
   knob RATE1 = 46
   control RATE1 "Rate 1" exp 0.02 20 "Hz"
@@ -467,7 +487,15 @@ effect VERBLAB
   preset "Reverse shutters" {DECAY: 42, SPACE: 45, TAIL: 72, KIND1: 22, KIND2: 56, DOSE2: 32, SPAN2: 51, KIND3: 33, CORNER3: 59, RATE4: 45, WAVE4: 100, SRC1: 4, DST1: 17, DEPTH1: 62, SRC2: 1, DST2: 21, DEPTH2: 58.5}
   preset "Room after the line" {DECAY: 67, SPACE: 73, TAIL: 82, KIND1: 11, DOSE1: 34, KIND2: 22, KIND3: 33, KIND4: 89, DOSE4: 58, SPAN4: 62, ATTACK: 6, RELEASE: 58, SRC1: 7, DST1: 8, DEPTH1: 34, SRC2: 7, DST2: 25, DEPTH2: 59}
   preset "Freeze then release" {DECAY: 43, SPACE: 82, TAIL: 62, KIND1: 22, DOSE1: 60, KIND2: 67, DOSE2: 0, KIND3: 78, DOSE3: 51, RISE1: 27, FALL1: 31, RISE2: 64, SRC1: 5, DST1: 15, DEPTH1: 98.5, SRC2: 6, DST2: 20, DEPTH2: 66.5}
-  preset "Snare into concrete" {SPACE: 91, TAIL: 62, KIND1: 11, DOSE1: 36, KIND2: 33, DOSE2: 47, KIND3: 100, DOSE3: 61, IR: 60, RISE1: 12, FALL1: 43, SRC1: 5, DST1: 3, DEPTH1: 58.5, SRC2: 7, DST2: 20, DEPTH2: 59}
+  preset "Snare into concrete" {SPACE: 91, TAIL: 62, KIND1: 11, DOSE1: 36, KIND2: 33, DOSE2: 47, KIND3: 100, DOSE3: 61, IR: 24, RISE1: 12, FALL1: 43, SRC1: 5, DST1: 3, DEPTH1: 58.5, SRC2: 7, DST2: 20, DEPTH2: 59}
+  preset "Stone cathedral" {DECAY: 68, PRE: 22, TONE: 74, SPACE: 91, TAIL: 88, KIND1: 22, KIND2: 33, DOSE2: 34, KIND3: 100, DOSE3: 32, CORNER3: 45, DOSE4: 38, LOWCUT: 48, IR: 12, SRC1: 1, DST1: 3, DEPTH1: 54}
+  preset "Parking garage" {DECAY: 58, PRE: 6, TONE: 68, SPACE: 91, TAIL: 80, KIND1: 11, DOSE1: 28, KIND2: 33, KIND3: 100, DOSE3: 42, CORNER3: 42, DOSE4: 52, LOWCUT: 46, IR: 24, SRC1: 7, DST1: 25, DEPTH1: 57}
+  preset "Oil cistern" {DECAY: 74, PRE: 30, TONE: 62, SPACE: 91, TAIL: 92, KIND1: 22, KIND2: 78, DOSE2: 52, KIND3: 33, DOSE3: 48, DOSE4: 30, CORNER4: 36, LOWCUT: 32, IR: 56, RATE1: 14, SRC1: 1, DST1: 3, DEPTH1: 58, SRC2: 1, DST2: 51, DEPTH2: 56}
+  preset "Canyon echo" {DECAY: 66, PRE: 14, TONE: 72, SPACE: 91, TAIL: 84, KIND1: 11, DOSE1: 20, KIND2: 33, KIND3: 89, DOSE3: 35, CORNER3: 52, DOSE4: 44, LOWCUT: 44, IR: 76, RATE2: 18, SRC1: 2, DST1: 21, DEPTH1: 57}
+  preset "Piano harp" {DECAY: 64, PRE: 4, TONE: 76, SPACE: 91, TAIL: 86, KIND1: 22, KIND2: 89, DOSE2: 30, KIND3: 100, DOSE3: 36, DOSE4: 34, LOWCUT: 40, IR: 80, SRC1: 7, DST1: 8, DEPTH1: 41}
+  preset "Metallic bell" {DECAY: 62, PRE: 2, TONE: 82, SPACE: 91, TAIL: 82, KIND1: 33, KIND2: 89, KIND3: 78, DOSE3: 28, CORNER3: 50, DOSE4: 58, DOSE5: 42, LOWCUT: 52, IR: 84, SRC1: 7, DST1: 25, DEPTH1: 58}
+  preset "Reverse bloom" {DECAY: 52, PRE: 0, TONE: 78, SPACE: 91, TAIL: 94, KIND1: 22, KIND2: 56, DOSE2: 36, KIND3: 33, DOSE3: 24, SPAN3: 58, DOSE4: 28, CORNER4: 42, LOWCUT: 44, IR: 88, SRC1: 5, DST1: 3, DEPTH1: 57}
+  preset "Broken radio" {DECAY: 18, PRE: 0, TONE: 66, SPACE: 91, TAIL: 100, KIND1: 33, KIND2: 100, DOSE3: 35, CORNER3: 54, DOSE4: 48, LOWCUT: 62, IR: 92, SRC1: 1, DST1: 3, DEPTH1: 53}
   preset "Wide on release" {DECAY: 57, SIZE: 73, SPACE: 100, TAIL: 69, KIND1: 11, DOSE1: 41, KIND2: 22, DOSE2: 66, KIND3: 78, KIND4: 89, DOSE4: 71, WIDTH: 74, RATE1: 23, RISE2: 79, SRC1: 49, DST1: 51, DEPTH1: 60.5, SRC2: 5, DST2: 51, DEPTH2: 35, SRC3: 7, DST3: 25, DEPTH3: 57.5}
   preset "Gated bloom" {DECAY: 42, SPACE: 27, TAIL: 73, KIND1: 11, DOSE1: 38, KIND2: 33, DOSE2: 59, CORNER2: 44, KIND3: 56, DOSE3: 29, SPAN3: 63, KIND4: 100, DOSE4: 51, RATE2: 38, SRC1: 2, DST1: 16, DEPTH1: 56, SRC2: 7, DST2: 64, DEPTH2: 61, SRC3: 43, DST3: 22, DEPTH3: 56.5}
   preset "A second ceiling" {DECAY: 51, SIZE: 69, SPACE: 0, TAIL: 83, KIND1: 11, DOSE1: 35, KIND2: 22, DOSE2: 59, KIND3: 44, DOSE3: 79, WET3: 18, KIND4: 78, DOSE4: 36, KIND5: 89, DOSE5: 47, KIND6: 100, DOSE6: 28, RATE4: 29, SRC1: 52, DST1: 23, DEPTH1: 56.5, SRC2: 5, DST2: 25, DEPTH2: 64, SRC3: 7, DST3: 30, DEPTH3: 62}

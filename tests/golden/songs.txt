@@ -27,5 +27,6 @@ night-shift.json	3cf736e25013d8c2
 quarterly-results.json	11ca0952a24db190
 river.json	a6fa50bf3d2e6076
 six-in-a-room.json	099a4d2b122f9503
+spem-in-alium.json	3d2aa311331d9e13
 trance-gate.json	22abeb491c07baa2
 turnstile.json	5934ed2ada479aca

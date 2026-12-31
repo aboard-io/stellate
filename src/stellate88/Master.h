@@ -58,6 +58,8 @@ private:
     float box[MAX_LA] = {};
     int bw = 0;
     double relG = 1, relK = 0; // keep small release increments until the limiter reaches unity
+    double relSlow = 1, slowAtkK = 0, slowRelK = 0; // sustained-overload release floor (auto-release)
+    int limHold = 0, limHoldN = 0;
     float limGr = 0;
     bool limWas = true;        // the limiter was on in the last block
     bool tapHitArmed = true;

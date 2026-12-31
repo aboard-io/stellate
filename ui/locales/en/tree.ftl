@@ -6840,6 +6840,9 @@ tree-made-of = Made of
 # Room > Tape > Head > Set
 tree-magnet = Magnet
 
+# Mix > Main
+tree-main = Main
+
 # Room > Tape > Head > Set
 tree-mains = Mains
 
@@ -6925,7 +6928,7 @@ tree-mark-the-beat = Mark the beat
 tree-marker = Marker
 
 # Picture
-tree-master = Master
+tree-master = Main
 
 # Track > Clip
 tree-match-a-track = Match a track
@@ -9880,7 +9883,7 @@ tree-reset-leads = Reset leads
 tree-reset-slider = Reset slider
 
 # Mix
-tree-reset-the-master = Reset the master
+tree-reset-the-master = Reset the main
 
 # Track > Sound > Pad strip
 tree-reset-the-pad-strip = Reset the pad strip

@@ -145,6 +145,10 @@ await test('bpm / swing / master / bars return adjust contexts & mutate song', a
   assert.equal(song.master, 72);
   assert.equal(r3.res.adjust?.kind, 'master');
 
+  const r3b = await exec('main 64');
+  assert.equal(song.master, 64);
+  assert.equal(r3b.res.adjust?.kind, 'master');
+
   const r4 = await exec('bars 8');
   assert.equal(song.sections[0].bars, 8);
   assert.equal(r4.res.adjust?.kind, 'tempo');

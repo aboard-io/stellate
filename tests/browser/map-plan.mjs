@@ -152,7 +152,7 @@ try {
   const q = await map(390, 844, { hasTouch: true, isMobile: true });
   inOrder(await places(q), tracks);
   const said = await q.evaluate(() => plane().drawn.filter(o => o.op === 'text' && o.role === 'heading').map(o => o.text));
-  for (const name of ['Clips', 'Sound', 'Effects', 'Mix', 'Buses', 'Master', 'Studios']) assert(said.includes(name), name + ' is whole: ' + said);
+  for (const name of ['Clips', 'Sound', 'Effects', 'Mix', 'Buses', 'Main', 'Studios']) assert(said.includes(name), name + ' is whole: ' + said);
   const signs = await q.evaluate(() => plane().drawn.filter(o => o.op === 'drawing' && /\.sound drawing$/.test(o.id)).map(o => o.marks.find(m => m.op === 'image')).map(m => [m.w, m.h]));
   assert(signs.length === tracks && signs.every(([w, h]) => w === h && Math.abs(w - signs[0][0]) < .5), 'the signs of the sounds are of one size: ' + signs);
   const sizes = await q.evaluate(() => {
