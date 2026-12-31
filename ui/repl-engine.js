@@ -1972,11 +1972,11 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         push('out', 'Swing set to ' + sw + '%.');
         return { prefill: null, adjust: { kind: 'tempo' } };
       }
-      if (cmd === 'master') {
+      if (cmd === 'main' || cmd === 'master') {
         const mv = clamp(Math.round(Number(args[0])), 0, 100);
-        if (!Number.isFinite(mv)) { push('err', 'Usage: master <0..100>'); return { prefill: null, adjust: { kind: 'master' } }; }
-        host.dispatch([O().set(['master'], mv)], 'REPL MASTER ' + mv);
-        push('out', 'Master output set to ' + mv + '%.');
+        if (!Number.isFinite(mv)) { push('err', 'Usage: main <0..100>'); return { prefill: null, adjust: { kind: 'master' } }; }
+        host.dispatch([O().set(['master'], mv)], 'REPL MAIN ' + mv);
+        push('out', 'Main output set to ' + mv + '%.');
         return { prefill: null, adjust: { kind: 'master' } };
       }
       if (cmd === 'bars') {

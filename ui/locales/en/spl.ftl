@@ -1638,7 +1638,7 @@ repl-cmd-ls = List tracks, scenes, or available presets
 # What the typed command mangle does.
 repl-cmd-mangle = Add or change what plays on top of the pattern: ACID, ARP, ROLL, ECHO, HUMANIZE ...
 # What the typed command master does.
-repl-cmd-master = Set final mix master output level (0..100)
+repl-cmd-master = Set final mix main output level (0..100)
 # What the typed command meter does.
 repl-cmd-meter = Show or set song time signature (e.g. 4/4, 3/4, 7/8, 11/8, 13/16)
 # What the typed command mono does.

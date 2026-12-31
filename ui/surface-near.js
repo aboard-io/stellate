@@ -78,7 +78,7 @@ const head = t => {
   return [h('div', { class: 'near-row' }, mute(t, name, tr), solo(t, name, tr)), h('div', { class: 'near-row' }, midiInto(t) >= 0 ? midiTo(t, 'near' + t) : volume('near.lv' + t, name, ['tracks', t, 'level'], tr.level, g.color(t)))];
 };
 const master = () => [fader({ id: 'near.master', label: msg('daw-master'), value: toUp(S().master), def: toUp(80), max: 100, color: INK,
-  format: up => dbText(toLevel(up)), set: (up, drag) => g.set(['master'], 'MASTER')(toLevel(up), drag), done: g.paint }), meter('master')];
+  format: up => dbText(toLevel(up)), set: (up, drag) => g.set(['master'], 'MAIN')(toLevel(up), drag), done: g.paint }), meter('master')];
 
 /** another effect, in the first place that is empty */
 const add = t => {

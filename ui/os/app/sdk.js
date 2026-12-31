@@ -54,7 +54,7 @@ const PARAM_CATALOG = [
   { param: 'send', scope: 'track', label: 'SPACE', min: 0, max: 100, unit: '%' },
   { param: 'bpm', scope: 'song', label: 'BPM', min: 60, max: 180, unit: ' BPM' },
   { param: 'swing', scope: 'song', label: 'SWING', min: 50, max: 75, unit: '%' },
-  { param: 'master', scope: 'song', label: 'MASTER', min: 0, max: 100, unit: '%' },
+  { param: 'master', scope: 'song', label: 'MAIN', min: 0, max: 100, unit: '%' },
   { param: 'vid.hue', scope: 'video', label: 'VID HUE', min: 0, max: 360, unit: '°' },
   { param: 'vid.bright', scope: 'video', label: 'VID BRIGHT', min: 0, max: 100, unit: '%' },
 ];
@@ -217,7 +217,7 @@ function paramGet(target) {
   }
   if (p === 'master') {
     const v = +(M.song.master == null ? 85 : M.song.master);
-    return { value: clamp(v / 100, 0, 1), display: Math.round(v) + '%', label: String(target.label || 'MASTER').toUpperCase() };
+    return { value: clamp(v / 100, 0, 1), display: Math.round(v) + '%', label: String(target.label || 'MAIN').toUpperCase() };
   }
   if (p === 'vid.hue' || p === 'vid.bright') {
     const ch = /** @type {any} */ (M.song.video && M.song.video.channels && M.song.video.channels[0]);

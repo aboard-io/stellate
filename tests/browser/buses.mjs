@@ -66,7 +66,7 @@ try {
     await undo();
 
     // a bus's automation, asked for: the lane is drawn, the rows are still the tracks
-    await p.locator('button', { hasText: 'Lanes' }).first().click(); await press(item('Master')); assert(await p.locator('.pl-pop [role^=menuitem]').count() > 0, 'the master\'s settings');
+    await p.locator('button', { hasText: 'Lanes' }).first().click(); await press(item('Main')); assert(await p.locator('.pl-pop [role^=menuitem]').count() > 0, 'the main\'s settings');
     await p.keyboard.press('Escape'); assert.equal(await p.locator('.head').count(), tracks);
     await p.context().close();
   }
