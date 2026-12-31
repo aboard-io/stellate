@@ -95,6 +95,10 @@ async function makeSong(name, seed, options, staff) {
   /** @type {SongData} */
   let song = typeof out === 'string' ? JSON.parse(out) : out;
   song.band = Object.assign({}, song.band || {}, { genre: name, seed });
+  if (!song.meter && !options && band.pulse && song.band.meter) {
+    const pulse = band.pulse(song.band.meter), sig = /^(\d+)\/(\d+)$/.exec(pulse.name);
+    if (sig && pulse.transport !== 16) song.meter = { num: +sig[1], den: +sig[2] };
+  }
   return smartMixBuilt(song, name);
 }
 /** @param {SongData} before @param {SongData} after */
@@ -126,11 +130,11 @@ function seedMessage(before, after) {
 }
 // NEW SONG: the genre's song at the seed replaces this one (one undo step) and plays from the top. o.play false: just
 // made (tools); o.arrange: then ARRANGE (a double-click)
-/** @param {string} name @param {{ play?: boolean, arrange?: boolean, staff?: number }} [o] */
+/** @param {string} name @param {{ play?: boolean, arrange?: boolean, staff?: number, whole?: boolean }} [o] */
 function newSong(name, o = {}) {
   // Snapshot controls at the click. Several ANOTHER requests can be in
   // the queue while the first mix is still loading.
-  const seed = U.band.seed, options = buildOpts();
+  const seed = U.band.seed, options = o.whole ? null : buildOpts();
   return serial(async () => {
     try {
       const song = await makeSong(name, seed, options, o.staff);
@@ -188,9 +192,9 @@ C.defs('band', [
   { id: 'band.play', args: { name: 'str' }, label: (c, a) => 'PLAY A NEW ' + (a.name || '') + ' SONG', icon: 'play', when: (c, a) => known(a.name),
     tip: (c, a) => 'A new ' + (a.name || 'genre') + ' song, from the top, on ARRANGE', gen: pickArgs,
     run: (c, a) => { select(a.name); return newSong(a.name, { arrange: true }).then(() => null); } },
-  { id: 'band.newSong', args: { genre: 'str' }, label: (c, a) => 'NEW ' + (a.genre || '') + ' SONG', icon: 'play', when: (c, a) => known(a.genre),
+  { id: 'band.newSong', args: { genre: 'str', whole: 'bool?' }, label: (c, a) => 'NEW ' + (a.genre || '') + ' SONG', icon: 'play', when: (c, a) => known(a.genre),
     tip: (c, a) => 'A new ' + (a.genre || '') + ' song at the seed, played from the top',
-    gen: (c, r) => { const x = pickArgs(c, r); return x ? { genre: x.name } : null; }, run: (c, a) => newSong(a.genre).then(() => null) },
+    gen: (c, r) => { const x = pickArgs(c, r); return x ? { genre: x.name } : null; }, run: (c, a) => newSong(a.genre, { whole: a.whole }).then(() => null) },
   { id: 'band.another', args: {}, label: 'ANOTHER', icon: 'dice', when: () => known(U.band.genre), tip: () => 'The ' + (U.band.genre || '') + ' song of the next seed, ' + (U.band.seed % 9999 + 1),
     gen: () => ({}), run: () => { U.band.seed = U.band.seed % 9999 + 1; return newSong(/** @type {string} */ (U.band.genre)).then(() => null); } },
   { id: 'band.mixIn', args: { genre: 'str' }, label: (c, a) => 'MIX IN ' + (a.genre || ''), icon: 'star', when: (c, a) => known(a.genre) && !isStudy(a.genre),

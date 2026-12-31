@@ -4,6 +4,10 @@
       "jobs": "Hear a cadence and try an upper jins, then change the score and recheck the evidence",
       "play": ["tools/compose/rehearse-musical-goals.mjs"]
     },
+    "genre-recipe": {
+      "jobs": "Edit a source motif, transform it, hear alternative takes and compile a saved genre to Arrange",
+      "play": ["tools/compose/rehearse-genre-recipe.mjs"]
+    },
     "genre-studios": {
       "jobs": "Write a part, hear it alone and edit the entire ensemble in five different genres",
       "play": ["tools/compose/rehearse-genre-range.mjs"]

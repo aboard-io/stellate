@@ -537,6 +537,7 @@ interface S88AppApi {
   /** your genres read again and handed to the band */
   designGenreSync(): Promise<unknown>;
   /** GENRE DESIGN's HEAR: what is being auditioned (i the section looped, null the whole sketch), or null */
+  designGenreSettled(): Promise<void>;
   designGenreHearing(): { i: number | null } | null;
   /** opens a genre a script made (a map) as a draft: what is wrong with it, or '' */
   designGenreMap(map: GenreMap): string;
@@ -545,6 +546,9 @@ interface S88AppApi {
    * progression typed and said (I VI:MIN IV V:7*2); every genre's parts filled in; the section picked (-1 none); what
    * a section of the draft plays */
   designGenreParts: {
+    current(): { genre: BandGenre | null, seed: number, dirty: boolean };
+    lanes: { lane: string, name: string }[]; kindsOf(t: number): string[];
+    ranges: Record<string, [number, number, number]>; dialOf(name: string): { label: string; rest: number } | null;
     PROG_NAMES: string[]; CHAIRS: string[]; PART_MAX: number; chordsOf(text: string): BandGenreChord[] | null; chordsText(chords: BandGenreChord[], bpb: number): string;
     partsOf(g: BandGenre): BandGenreParts; selSec(): number; playsOf(i: number): BandSectionParts | null;
     /** the sections FROM THE FORM would give the genre (its FORM's, its chances kept) */

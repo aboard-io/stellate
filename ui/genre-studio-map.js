@@ -17,8 +17,25 @@ function clock(g,s){
 function trackOf(song,panel){
   return panel.seat>=0?song.band.members[panel.seat]:song.band.added?.[panel.extra]?.track;
 }
+// Use the same musical evidence to order the source patterns and the
+// resulting tracks. It is all available before the first song is built.
+function priority(g,role,seat){
+  const sections=g.sections||[], evidence=[];
+  const weigh=(source,weight)=>{if(weight) evidence.push({source,weight});};
+  weigh('sections.with',sections.filter(x=>!x.with||x.with.includes(role)).length);
+  weigh('dials.'+role,Math.ceil((g.dials?.[role]||0)/5));
+  const opens=sections.some(x=>x.own?.opens?.includes(role));
+  if(opens) weigh('sections.own.opens',12);
+  if(seat===0) weigh('drums',pads.filter(token=>g.drums?.[token]).length*2);
+  const line=seat===1?g.bassline:seat===3?g.melody:null;
+  if(line?.style) weigh((seat===1?'bassline':'melody')+'.style.'+line.style,4);
+  if(seat===3 && g.melody?.notes) weigh('melody.notes',5);
+  const slides=seat===1&&W.S88GenreSpl.FIELD('bass.slides').read(g);
+  if(slides) weigh('bass.slides',15);
+  return {evidence,opens,slides,weight:evidence.reduce((sum,e)=>sum+e.weight,0)};
+}
 function compile(g,s,available=id=>!!C.get(id)){
-  const sections=g.sections||[], d=g.dials||{}, time=clock(g,s);
+  const d=g.dials||{}, time=clock(g,s);
   const panels=[], omitted=[];
   function capability(panel,kind,command,props={}){
     if(available(command)) panel.controls.push({kind,command,...props});
@@ -26,6 +43,7 @@ function compile(g,s,available=id=>!!C.get(id)){
   }
   // The first four seats are only the core band. The arrangement may add
   // several players at the same seat (e.g. two separate counter-melodies).
+  /** @type {{key:string,seat:number,role:string,extra?:number}[]} */
   const cast=roles.map((key,seat)=>({key,seat,role:key}));
   for(const [extra,player] of (s.band.added||[]).entries()){
     cast.push({key:'part-'+extra,seat:-1,extra,role:player.seat||player.role});
@@ -35,13 +53,8 @@ function compile(g,s,available=id=>!!C.get(id)){
     const {key,seat,role}=member,t=trackOf(s,member),tr=s.tracks[t];
     if(!tr || used.has(t) || !s.sections.some((_,k)=>E.sceneOf(s,k).pats[t]>=0)) continue;
     used.add(t);
-    const evidence=[];
-    const weigh=(source,weight)=>{ if(weight) evidence.push({source,weight}); };
-    weigh('sections.with',sections.filter(x=>!x.with || x.with.includes(role)).length);
-    weigh('dials.'+role,Math.ceil((d[role]||0)/5));
-    const opens=sections.some(x=>x.own?.opens?.includes(role));
-    if(opens) weigh('sections.own.opens',12);
-    const panel={...member,sound:seat>=0?g.sounds?.[seat]:tr.patch?.name,evidence,controls:[]};
+    const {evidence,opens,slides:bassSlides,weight}=priority(g,role,seat);
+    const panel={...member,sound:seat>=0?g.sounds?.[seat]:tr.patch?.name,evidence,weight,controls:[],example:undefined};
     capability(panel,'pattern','cell.set');
     capability(panel,'new','cell.newNotes');
     capability(panel,'copy','cell.copyNotes');
@@ -49,14 +62,9 @@ function compile(g,s,available=id=>!!C.get(id)){
     if(tr.mode===3){
       const rows=seat===0?pads.flatMap((token,pad)=>g.drums?.[token]?[pad]:[]):
         [...new Set(tr.patterns.flatMap(p=>p.notes.map(n=>n.n)))];
-      if(seat===0) weigh('drums',rows.length*2);
       capability(panel,'pads','drum.hit',{rows});
     }else{
-      const line=seat===1?g.bassline:seat===3?g.melody:null;
-      if(line?.style) weigh((seat===1?'bassline':'melody')+'.style.'+line.style,4);
-      if(seat===3 && g.melody?.notes) weigh('melody.notes',5);
-      const slides=seat===1?W.S88GenreSpl.read(g).bass.slides:tr.patch?.glide>0;
-      if(seat===1 && slides) weigh('bass.slides',15);
+      const slides=seat===1?bassSlides:tr.patch?.glide>0;
       // The step commands address just the first note at a step. A nominally
       // mono player can still have grace notes or a simultaneous attack.
       const stacked=tr.patterns.some(p=>new Set(p.notes.map(n=>n.s)).size!==p.notes.length);
@@ -85,7 +93,6 @@ function compile(g,s,available=id=>!!C.get(id)){
     capability(panel,'mute','track.mute');
     capability(panel,'solo','track.solo');
     if(d.echo && s.buses?.length) capability(panel,'send','track.send',{bus:0});
-    panel.weight=evidence.reduce((sum,e)=>sum+e.weight,0);
     panels.push(panel);
   }
   panels.sort((a,b)=>b.weight-a.weight);
@@ -142,12 +149,6 @@ async function prepare(name,seed=88){
   await W.S88Drawers.ready('genres');
   const song=await A.bandMake(name,seed,true);
   const g=M.band.genre(name);
-  // Preserve the written metre on export too. A transport bar stays 16
-  // sixteenths. A cyclic meter supplied by the score takes precedence.
-  const pulse=M.band.pulse(song.band.meter||g.meter);
-  const signature=/^(\d+)\/(\d+)$/.exec(pulse.name);
-  if(!song.meter && signature && pulse.transport!==16)
-    song.meter={num:+signature[1],den:+signature[2]};
   const plan=compile(g,song);
   return {plan,song,seed};
 }
@@ -561,5 +562,5 @@ function surface(plan,{whole=false}={}){
     }
   };
 }
-W.S88GenreStudio={compile,entry,prepare,start,surface,trackOf};
+W.S88GenreStudio={priority,compile,entry,prepare,start,surface,trackOf};
 })(window);

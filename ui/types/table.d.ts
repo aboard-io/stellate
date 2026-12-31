@@ -2051,6 +2051,7 @@ interface PlainMenuItem {
 }
 
 interface PlainButtonProps {
+  type?: 'button' | 'submit';
   class?: string; title?: string; disabled?: boolean; onclick?: (event: MouseEvent) => void;
   'data-k'?: string; 'aria-label'?: string; 'aria-pressed'?: string | null;
 }

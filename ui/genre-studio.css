@@ -18,21 +18,8 @@
 .gs-editor .gs-row [data-step][aria-pressed=true] { background:var(--gs-accent); color:white }
 .gs-editor .gs-row :disabled { opacity:.35; cursor:default }
 .gs-editor .gs-row .gs-now { box-shadow:inset 0 -5px #f2ae39 }
-.gs-editor .gs-settings { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:var(--mod) }
+.gs-editor .gs-settings { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:var(--mod) }
 .gs-landing select { width:100%; font:inherit; font-weight:bold; background:var(--pl-face); color:var(--pl-ink); height:var(--tap); border-radius:var(--pl-r); padding:0 var(--mod) }
-.gs-editor h3 small { font-weight:normal; color:var(--pl-soft) }
-.gs-editor .gs-listen { display:flex; align-items:center; flex-wrap:wrap; gap:var(--mod); margin-bottom:var(--mod) }
-.gs-listen .pl-b[aria-pressed=true] { background:var(--gs-accent); color:white }
-.gs-overview { display:grid; grid-template-columns:clamp(86px,13%,152px) minmax(0,1fr); max-height:48vh; overflow:auto; margin-bottom:var(--mod) }
-.gs-names { display:flex; flex-direction:column; padding-top:67px }
-.gs-editor .gs-names button { flex:none; cursor:pointer; text-align:left; padding:0 var(--mod); background:var(--pl-face); border-bottom:1px solid var(--pl-fine); border-left:5px solid; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:bold }
-.gs-editor .gs-names button:hover { background:var(--pl-well) }
-.gs-timeline { overflow-x:auto; border:1px solid var(--pl-fine); border-radius:var(--pl-r); background:var(--pl-ground) }
-.gs-sheet { position:relative; overflow:hidden; isolation:isolate; user-select:none }
-.gs-editor .gs-bar { position:absolute; inset-block:0; padding:0; border:0; border-radius:0; appearance:none; background:transparent; cursor:pointer; outline-offset:-3px }
-.gs-editor .gs-bar:hover { background:color-mix(in srgb,var(--pl-ink) 7%,transparent) }
-.gs-editor .gs-bar[aria-pressed=true], .gs-editor .gs-bar.gs-preview { box-shadow:inset 0 0 0 2px var(--pl-loop); background:color-mix(in srgb,var(--pl-loop) 15%,transparent) }
-.gs-playhead { position:absolute; inset-block:0; width:2px; background:var(--pl-cut); pointer-events:none }
 .gs-pattern { --gutter:88px; min-width:calc(var(--gutter) + var(--steps) * 42px); isolation:isolate }
 .gs-roll { display:grid; grid-template-columns:var(--gutter) 1fr }
 .gs-keys { position:sticky; left:0; z-index:1; background:var(--pl-face); text-align:right; padding-right:8px; font-size:12px; font-variant-numeric:tabular-nums }
@@ -51,17 +38,16 @@
 .gs-editor .gs-note:is(:hover,:focus-visible,.gs-held) { z-index:1; outline:2px solid var(--pl-ink) }
 .gs-editor .gs-note.gs-held { cursor:grabbing }
 .gs-row b { z-index:1 }
-.gs-editor article, .gs-editor .gs-harmony { scroll-margin-top:calc(2 * var(--cell)) }
+.gs-editor article { scroll-margin-top:calc(2 * var(--cell)) }
 .gs-tools, .gs-tools form { display:flex; align-items:center; gap:var(--mod); flex-wrap:wrap; min-width:0 }
 .gs-tools { margin-block:var(--mod) }
 .gs-tools form { flex:1 1 290px }
 .gs-tools input { min-width:150px; flex:1; padding:var(--mod); border:1px solid var(--pl-fine); border-radius:var(--pl-r); font:inherit }
 
-.gs-harmony { padding:var(--mod) calc(var(--mod) * 2); border-radius:var(--pl-r); background:var(--pl-face); margin:var(--mod) 0 }
 .gs-bank, .gs-chords { display:flex; gap:var(--mod); position:relative; overflow-x:auto; padding:4px; margin:0 0 var(--mod) }
-.gs-editor :is(.gs-grid,.gs-bank,.gs-chords,.gs-timeline) { overscroll-behavior-x:contain; touch-action:pan-x pan-y; scrollbar-width:auto }
-.gs-bank button, .gs-chords button { flex:0 0 110px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:var(--mod); cursor:pointer; border:1px solid var(--pl-line); background:var(--pl-paper); color:var(--pl-ink); border-radius:var(--pl-r); font:inherit }
-.gs-chords button { flex-basis:80px; gap:4px; background:#e8edf4 }
+.gs-editor :is(.gs-grid,.gs-bank,.gs-chords) { overscroll-behavior-x:contain; touch-action:pan-x pan-y; scrollbar-width:auto }
+.gs-bank button, .gs-chords button { flex:0 0 auto; min-width:96px; max-width:220px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:var(--mod); cursor:pointer; border:1px solid var(--pl-line); background:var(--pl-paper); color:var(--pl-ink); border-radius:var(--pl-r); font:inherit }
+.gs-chords button { flex-basis:80px; gap:4px }
 .gs-bank svg { width:100%; color:var(--gs-accent); margin-bottom:4px }
 .gs-bank span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:75%; font-size:12px; font-weight:bold }
 .gs-bank small, .gs-chords small { color:var(--pl-soft) }
@@ -70,5 +56,26 @@
 .gs-editor [role=status]:not(:empty) { position:sticky; bottom:4px; padding:var(--mod); color:var(--pl-cut); background:var(--pl-face) }
 @media (max-width:640px) {
   .gs-editor header { position:static }
-  .gs-editor article, .gs-editor .gs-harmony { scroll-margin-top:4px }
+  .gs-editor article { scroll-margin-top:4px }
 }
+.gs-editor.pl { height:100%; box-sizing:border-box }
+.gs-editor article[data-part=studio] { margin:0; padding:0 var(--mod); box-shadow:none; background:transparent }
+.gs-editor article[data-part=studio] form { flex:0 1 460px }
+.gs-editor [data-accent=bass] { --gs-accent:#15677e }
+.gs-editor [data-accent=drums] { --gs-accent:#a44217 }
+.gs-editor [data-accent=lead] { --gs-accent:#6b449d }
+.gs-editor [data-accent=chords] { --gs-accent:#226947 }
+.gs-editor .gs-settings { align-items:end; margin-block:var(--mod) }
+.gs-field { min-width:0; display:grid; gap:4px; font-size:var(--said); overflow:auto }
+.gs-field select { font:inherit; color:inherit; height:var(--unit); max-width:100%; border-radius:var(--pl-r); background:var(--pl-paper) }
+.gs-editor small { color:var(--pl-soft) }
+.gs-bank { margin-top:var(--mod) }
+.gs-bank button, .gs-chords button { flex-direction:column; align-items:flex-start; gap:4px }
+.gs-bank button:has(svg) { width:120px }
+.gs-bank small { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.gs-editor .gs-tools input { background:var(--pl-paper); color:inherit; min-width:0 }
+.gs-editor .gs-tools [aria-disabled=true] { opacity:.55 }
+.gs-jumps button:has(svg) { flex:1 0 135px; max-width:none; display:grid; grid-template-columns:1fr auto; border-top:3px solid var(--gs-accent) }
+.gs-jumps svg { grid-column:1 / -1; height:34px }
+.gs-editor .gs-field .pl-seg { min-width:max-content }
+.gs-editor .gs-field { overflow-x:auto }

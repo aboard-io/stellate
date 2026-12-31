@@ -85,7 +85,15 @@ Use `C.goals.compose(parts,actions)` to combine requirements, preferences, human
 
 ### What a genre studio can infer
 
-Open `#lab:genre-studio/in` and choose **Open the example** to hear the band. The [studio compiler](../ui/genre-studio-map.js) resolves the players, meter and form. Its [musical goals](../ui/genre-studio-music.js) inspect that score. No lesson steps, note names or per-genre selection rules are needed in the genre file.
+Open `#lab:genre-studio/in` and choose **Edit genre**. The [recipe compiler](../ui/genre-studio-recipe.js) builds a map over the genre draft. It takes the core players, their priorities, meter, scale degrees, chord cycles, variations, form and performance dials from genre data. The shared renderer provides the control types, layout, gestures and picker. No genre needs its own screen.
+
+**Hear arrangement** plays a temporary song. The first edit to a generated pattern keeps that take’s motif for its player. A variation changes how a section uses the pattern. Editing the pattern updates every use. During playback the last good take keeps playing while the next take builds. Only the newest result enters the next-bar queue. Selecting a named patch or kit pins that player’s choice across takes. **Save genre** keeps the reusable source under Yours. **Compile to Arrange** replaces the song with this take after confirmation. Edits in Arrange belong to that song. Compiling again does not merge those edits into the genre.
+
+Run `node tools/rehearse.mjs genre-recipe` to measure what changes in the rendered score, including save and reload. Run `node tools/compose/rehearse-genre-recipe.mjs --catalog` to check placement keys and controls across the catalog as well.
+
+### Studying a compiled score
+
+The [score map](../ui/genre-studio-map.js) and its [musical goals](../ui/genre-studio-music.js) remain available for headless rehearsals on a realized song. These operate on notes and clips after compilation.
 
 - At a section ending, ask the harmony reader to classify the last chord change. Verify the bass on both downbeats in the correct passes of its pattern. Offer a single change to the final melody note to emphasize the root. This is one possible ending. Other chord tones can work too.
 - For a maqam, find a phrase to its resting degree and a way home on the theory shelf. Try lower phrases of other maqamat from that shared note. Require a distinct pitch and the exact sounding cents on existing keys. Rank by the number of changed pitches and then the widest interval. The route is an experiment for a listener to judge. This ranking cannot establish customary melodic practice.

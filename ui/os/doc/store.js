@@ -283,7 +283,7 @@ Doc.load = (song, o = {}) => {
     // (a song written by hand may leave a sound out: it is the plain one)
     const plain = (/** @type {Track} */ t) => t.patch || t.kit || t.mode === 3 ? t : { ...t, patch: M.patch({}) };
     s = { ...s, name: o.name || s.name, tracks: s.tracks.map(plain) };
-    const forget = S.openSounds(s, true), opened = Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
+    const forget = S.openSounds(s, true), opened = Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN', merge: o.merge || null });
     if (!opened) forget();
     return opened;
   }

@@ -5013,7 +5013,17 @@ const partSketch = (g, k, seed) => { const p = B.pulse(g.meter); return generato
 /** its three lines as lists show them: what is written, or a first one from its generators @param {BandGenre} g @returns {string[]} */
 function sketched(g) { const l = (g.themes || []).slice(); if (g.melody) l[2] = tuneSketch(g, 1); for (const [k, i] of PARTS) if (g[k]) l[i] = partSketch(g, k, 1); return l; }
 B.rollGenre = (g, seed, takes) => {
-  g = chosen(g, seed, takes); const T = g.theory, r = T?.rhythm ? shelf88().get(T.rhythm) : null; if (!r) return g;   // (a rhythm of the theory shelf: a timeline all keep to, or a cycle)
+  const source = g;
+  g = chosen(g, seed, takes);
+  // Adding B to one player's palette stores A for every player. The stored
+  // A of an untouched generator is a placeholder. Its actual A is the
+  // sketch at this seed, including when another player has a named part.
+  if (source !== g && g.tunes) {
+    for (const [i, list] of g.tunes.entries()) {
+      if (list.length === 1 && g.themes[i] !== source.themes[i]) list[0].text = g.themes[i];
+    }
+  }
+  const T = g.theory, r = T?.rhythm ? shelf88().get(T.rhythm) : null; if (!r) return g;   // (a rhythm of the theory shelf: a timeline all keep to, or a cycle)
   g = Object.assign({}, g, { cycle: cycleOf(g) || undefined }); if (r.kind !== 'timeline') return g;
   const W = world88(), each = T?.step || r.step || 1; return Object.assign({}, g, { timeline: { follow: 70, ...g.timeline, steps: g.timeline?.steps || W.line(r, W.rows(r)[0]).map((/** @type {number} */ p) => p * each) } });
 };
