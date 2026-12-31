@@ -32,6 +32,8 @@ assert.match(css, /@media \(max-width: 640px\)[^{]*\{[^}]*\.ms-row > :is\(\.pl-s
 /** @param {Record<string,string>} o */
 const pad = o => 2*parseFloat(o.padding || '');
 const margin = Number(/100vw - (\d+)px/.exec(rule('.midi-setup').width)?.[1]);
+assert.equal(rule('.midi-setup')['max-width'],'calc(100vw - 24px)');
+assert.equal(margin,24);
 for (const phone of [320,360,390]) {
   const room = phone-margin-pad(body)-pad(rule('.midi-setup section'))-pad(seg);
   assert(room>=4*w+3*mod,phone+'px must fit A B C D');

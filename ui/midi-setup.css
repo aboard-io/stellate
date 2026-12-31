@@ -1,5 +1,6 @@
 .midi-setup {
   width: min(480px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
   max-height: calc(100dvh - 24px);
   overflow-wrap: anywhere;
   overflow: hidden;
