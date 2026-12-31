@@ -627,14 +627,20 @@ const entryBody = (box, thing) => ({ rest: () => notSeen(box, thing.id), ...W.S8
   g, data, pictures, type, pressed: performance.now() - (pressed?.when || -1e4) < 700,
   open: (n, entry) => enter(entry),
   like: entry => finder.like({ id: entry.id }, () => toWorld('#map/in/' + encodeURIComponent(thing.id))),
-  // (another song is seen whole, and another sound where it is now)
+  // (another song is seen in Arrange, and another sound where it is now)
   done({ whole, track }) {
     close(thing.id);
-    if (whole) return A.nav.all();
+    if (whole) return songChosen();
     if (track != null) g.U.t = track;
     app.go(track == null ? 'all' : `t${track}.sound`);
   },
 }) });
+/** A song was chosen: what it was chosen in goes away, and Arrange shows the song. */
+function songChosen() {
+  if (small()) finder.close(); else finder.finish();
+  leave();
+  if (viewNow() !== 'classic') shell('classic');
+}
 /** to a place of the library's own, by its address */
 function toWorld(hash) {
   const [, way, id] = /^#map\/(?:(at|in)\/)?(.*)$/.exec(hash), q = Where.split(id), at = decodeURIComponent(q.at);
@@ -1514,12 +1520,7 @@ const finderPage = () => ({
     const [name, at] = n.id.slice('lib/manual/'.length).split('#');
     chapterAt(name, at);
   },
-  /** (another song has the place of the room that was over the last one) */
-  done(gone) {
-    if (!gone) return;
-    leave();
-    if (small()) finder.close();
-  },
+  done(gone) { if (gone) songChosen(); },
   drag: held,
 });
 
@@ -1541,7 +1542,7 @@ async function start() {
     openPlace: id => visit(id),
     /** nothing is written in the song yet, and nothing is recorded in it */
     isEmpty: () => S().tracks.every(tr => !tr.clips?.length && tr.patterns.every(p => !p.notes.length)),
-    paint: repaint, tick: 0, trackSaid, enter, leave,
+    paint: repaint, tick: 0, trackSaid, enter, leave, songChosen,
     track: () => S().tracks[g.U.t] || S().tracks[0],
     find: id => finder.open(id, ''), handAt,
     openClip: id => visit(id),
