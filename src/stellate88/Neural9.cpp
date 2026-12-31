@@ -120,18 +120,11 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
         // an operator that goes to a bus by itself (Engine::mixOps)
         aside[k] = o.out > 0 && o.out <= engine.cur->song.nBuses && engine.currentVoiceOut() == nullptr && ((engine.opRoute[v.t] >> (o.out - 1)) & 1);
     }
-    const auto sendOrgan = [&](int k, int j, float& l, float& r) {
-        const auto& o = P.ops[size_t(k)];
-        if (!wheel(o) && !pipes(o)) return;
+    const auto sendRoom = [&](int k, int j, float l, float r) {
+        if (!pipes(P.ops[size_t(k)])) return;
         organ.fed = true;
-        auto& frame = organ.input[size_t(i + j)];
         const float gain = .3f * vlev * (v.fadeStep > 0 ? v.fade : 1.f);
-        const float x = .5f * (l + r) * gain;
-        if (wheel(o)) {
-            if (organ.target < 0) organ.settings(P, o, engine.trk[size_t(v.t)].modWheel, -1);
-            frame.keys += x;
-            l = r = 0;
-        } else frame.room += x;
+        organ.input[size_t(i + j)] += .5f * (l + r) * gain;
     };
     const bool chain = filt || filt2 || P.drive > 0;
     const float gk = (filt || filt2) && hr <= 1 ? 1.4f / std::sqrt(drive) * hr : 1 / std::sqrt(drive) * hr, di = drive / hr; // (a singer's sum in the straight part wants no lift)
@@ -211,7 +204,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
                     : tickModel(0, j, 0, 0, 1, 1, wide);
                 const float level = blk.opLv0[0] + (opLv[0] - blk.opLv0[0]) * at;
                 panSource(0, j, mono, level, wide, false, 1, 1, L, R);
-                sendOrgan(0, j, L, R);
+                sendRoom(0, j, L, R);
             }
         } else for (int slot = 0; slot < nSlots; ++slot) {
             const int k = slots[slot];
@@ -480,7 +473,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
                 }
                 else if constexpr (PLAIN) { ol = outm * (1 - opPan[k]); or_ = outm * (1 + opPan[k]); }
                 else panSource(k, j, mono, lv2, wide, ring, ringIn, rsign, ol, or_);
-                if (!PLAIN && !aside[k]) sendOrgan(k, j, ol, or_);
+                if (!PLAIN && !aside[k]) sendRoom(k, j, ol, or_);
                 if (!PLAIN && woodSend && o.type == OP_PHYS && o.out == 0 && kind::woodOf(o.wave) >= 0) { // (one sound among others: to its own body, Engine::renderWood)
                     engine.woodBuf[size_t((v.t * numOps + k) * engine.maxBlock + i + j)] += .5f * (ol + or_) * vlev * .3f * (v.fadeStep > 0 ? v.fade : 1.f);
                     // (a section's players sit left and right: what differs between the ears stays, past the wood)

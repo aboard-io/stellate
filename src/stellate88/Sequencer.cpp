@@ -270,6 +270,8 @@ void Engine::freshTake() {
     endTake();
     for (auto& rt : trk) { // and what is counted since PLAY
         rt.sampler.reset();
+        rt.manualPass = 0;
+        rt.manualSeed = 0;
         rt.moves = 0; rt.starts = 0; rt.performer.arm = {};
         rt.haveVowel = false; rt.nSung = 0; rt.word = 0; rt.songWord = -1;
         for (double& f : rt.lastFollow) f = -1;
@@ -385,11 +387,19 @@ void Engine::relocate(double pos) {
             const int sec = S.sectionAt(long(std::floor(pos / 16 + 1e-9)), into);
             rt.snd = sec >= 0 && sec < int(S.secSound.size()) ? S.secSound[size_t(sec)][size_t(t)] : 0;
         }
-        // The speed controller can move while no keys are down.
-        const int pg = tr.soundOk(rt.snd);
-        if (manual(tr, pg)) {
-            rt.organ.locate(cur->song, t, pg, scorePlace(pos) / 4, outsideBpm(), rt.modWheel);
-        } else if (rt.organ.target >= 0 || rt.organ.echo) rt.organ.clear();
+        rt.manualOrigin = sampleClock + 1;
+        if (pos == 0 && rt.manualSeed) rt.manualPass = -1;
+        // A speed change can precede the first sounding key.
+        if (manual(tr, tr.soundOk(rt.snd)) && !tr.rotorMoves.empty()) {
+            const double beat = pos / 4;
+            const double at = tr.timeBase == TB_BEATS ? beat
+                : FreeFormEngine::beatsToSeconds(S, beat, outsideBpm());
+            const auto& moves = tr.rotorMoves;
+            const auto next = std::lower_bound(moves.begin(), moves.end(), at,
+                [](const auto& a, double b) { return a.first < b; });
+            rt.modWheel = next == moves.begin() ? 0 : (next - 1)->second;
+        }
+        if (rt.organ.echo) rt.organ.clear();
     }
     if (sceneModeAt >= 0) sceneModeAt = nextBar;
     barNext = std::ceil(pos / 4 - 1e-9);

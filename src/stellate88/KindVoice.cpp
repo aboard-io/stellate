@@ -2,6 +2,9 @@
 // control block. The model's memory is the operator's string (OpState::pl.buf), its state OpState::kind.
 #include "StringTuning.h"
 #include "EngineImpl.h"
+#include "Dests.h"
+#include "Turning.h"
+#include "Rotor.h"
 #include "Tables.h"
 #include "Hand.h"
 #include "RomNeeds.h"
@@ -607,6 +610,114 @@ kind::Laid* Engine::drumsOf(const Voice& v, int op, uint64_t now) {
     return at;
 }
 
+// Advance only the recorded speed changes since the last key. A seek
+// back or an edit reconstructs the same history from the beginning.
+static unit::RotorStart rotorAt(RotorHistory& history, Snapshot& snapshot, int t,
+                                int pg, int slot, int knob, double end, double sr,
+                                double outside) {
+    auto& song = snapshot.song;
+    const auto& track = song.tracks[size_t(t)];
+    const auto& patch = track.sound(pg);
+    if (knob == 0 || end <= 0) return {};
+    const bool rack = knob > 0;
+    const auto* dial = rack ? &patch.rack[knob - 1] : &patch.ops[size_t(slot)].posZ;
+    const SongLane* lane = nullptr;
+    const SongLane::Way* way = nullptr;
+    for (const auto& line : song.autos) for (const auto& w : line.ways) {
+        const auto& d = w.to;
+        if (d.kind == LK_SOUND && turnPlace(song, {d.f, d.a, d.b, d.c}) == dial) {
+            lane = &line;
+            way = &w;
+        }
+    }
+    // CC1 on the stock rack goes to its effect's X control. Only
+    // routes to ROTARY can change the speed of a tonewheel unit.
+    float amount = 0;
+    if (!track.rotorMoves.empty()) for (const auto& r : patch.mod) {
+        if (r.src != 7 || r.via || r.dst <= 0) continue;
+        const auto& d = dests()[size_t(r.dst)];
+        if (rack ? d.field == F_RACK && d.op == knob - 1
+                 : r.code == 22 || (d.field == F_OP_Z && d.op == slot))
+            amount += r.amt / 100;
+    }
+    if (!lane && amount == 0) return {};
+
+    const auto sample = [&](double beat) {
+        return std::round(FreeFormEngine::beatsToSeconds(song, beat, outside) * sr);
+    };
+    const float base = lane ? 0.f : *dial;
+    if (history.serial != snapshot.serial || pg != history.sound || history.at > end ||
+        history.outside != outside || history.base != base || history.sr != sr) {
+        history = {};
+        history.serial = snapshot.serial;
+        history.sound = pg;
+        history.sr = sr;
+        history.outside = outside;
+        history.base = base;
+        history.horn.rate = 1 - s88m::exp(-1 / (.45 * sr));
+        history.drum.rate = 1 - s88m::exp(-1 / (1.8 * sr));
+    }
+    auto& horn = history.horn;
+    auto& drum = history.drum;
+    auto& at = history.at;
+    auto& cc = history.cc;
+    auto& turn = history.turn;
+    const float top = rack ? 100.f : 127.f;
+    while (at < end) {
+        double until = end;
+        while (amount != 0 && cc < track.rotorMoves.size()) {
+            const auto& point = track.rotorMoves[cc];
+            const double frame = track.timeBase == TB_BEATS ? sample(point.first)
+                : std::round(point.first * sr);
+            if (frame > at) { until = std::min(until, frame); break; }
+            history.mod = point.second * amount;
+            ++cc;
+        }
+        float value = *dial;
+        if (lane) {
+            // Same endpoint as LaneRun, even for a split host callback.
+            const double next = 16 * (std::floor(at / 16) + 1);
+            const double beat = FreeFormEngine::secondsToBeats(song, next / sr, outside);
+            const double bar = song.loop[0] + beat * .25 + 1e-10;
+            const float h = lane->height(bar), range = lane->hi - lane->lo;
+            value = way->control.apply(lane->adds ? lane->base + (h - .5f) * range
+                                                  : lane->lo + h * range);
+            const auto& points = lane->points;
+            const auto after = std::upper_bound(points.begin(), points.end(), bar,
+                [](double b, const SongLane::Point& q) { return b < q.bar; });
+            if (after != points.end()) {
+                double edge = next;
+                if (after == points.begin() || (after - 1)->curve == SongLane::STEP) {
+                    const double frame = sample((after->bar - song.loop[0]) * 4);
+                    edge = std::max(next, 16 * (std::ceil(frame / 16) - 1));
+                }
+                until = std::min(until, edge);
+            }
+        }
+        const float z = std::clamp(value / top + history.mod, 0.f, 1.f);
+        const double h = rotorHz(z) / sr;
+        const float on = z < .02f ? 0.f : 1.f;
+        if (at == 0) {
+            history.initial = z;
+            horn.speed = h;
+            drum.speed = h * .86;
+            turn = on;
+        }
+        history.changed |= z != history.initial;
+        const double n = until - at;
+        horn.advance(h, n);
+        drum.advance(h * .86, n);
+        const float step = float(n * 100 / sr);
+        turn += std::clamp(on - turn, -step, step);
+        at = until;
+    }
+    // The unmodified start path preserves the original float rounding.
+    if (!history.changed && history.initial == std::clamp(*dial / top + history.mod, 0.f, 1.f))
+        return {};
+    const auto wrap = [](double x) { return float(x - std::floor(x)); };
+    return {wrap(horn.turns), wrap(-drum.turns), float(horn.speed), float(drum.speed), turn};
+}
+
 void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now) {
     kind::Ctl c;
     c.lfo = kindLfo(s, o, v);
@@ -634,22 +745,28 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     if (v.t >= 0 && v.t < numTracks) {
         // (two operators, or two pads, struck by one note are two players: alike they would add up as one twice as loud)
         const uint32_t which = uint32_t(&s - v.ops) + 4 * uint32_t(v.pad + 1);
-        const auto& track = trk[size_t(v.t)];
+        auto& track = trk[size_t(v.t)];
         const uint32_t salt = 0x6E57u + uint32_t(note) + 128 * which;
-        if (wheel(o) || pipes(o)) {
+        if (playing && rotary(o) && v.pad < 0) {
+            const double beat = mode == 1 ? scorePlace(c.beat * 4) / 4 : c.beat;
+            const double time = FreeFormEngine::beatsToSeconds(cur->song, beat, outsideBpm());
+            const double frame = std::round(time * sr);
+            // The graph owns a local clock. Direct wheels used the engine
+            // clock, including the silence before PLAY on the first pass.
+            if (wheel(o)) c.now = cardOrigin + uint64_t(frame);
+            const auto& tr = cur->song.tracks[size_t(v.t)];
+            if (!tr.rotorMoves.empty() || lanes.manuals)
+                c.rotor = rotorAt(track.rotor[which], *cur, v.t, v.snd, int(which),
+                                  o.rotaryKnob, frame, sr, outsideBpm());
+            if (o.type == OP_NET) c.rotor.origin = track.manualOrigin;
+        }
+        if (pipes(o)) {
             const double place = scorePlace(c.beat * 4);
             if (playing) {
                 const double time = FreeFormEngine::beatsToSeconds(cur->song, place / 4, outsideBpm());
                 c.clock = std::round(time * sr) / sr;
                 c.seed = hash32(cur->song.seed, uint32_t(v.t), touch::tick(place), salt);
             } else c.seed = diceAt(v.t, track.starts, salt);
-            if (wheel(o)) {
-                for (int i = 0; i < 2 * numVoices; ++i) {
-                    const Voice& other = voiceAt(v.t, i);
-                    if (&v == &other || !other.on || !other.held || other.fadeStep > 0) continue;
-                    if (manual(patchOf(other))) { c.firstContact = false; break; }
-                }
-            }
         }
         if (sharedReed(o) && track.nextPos >= 0) {
             const uint32_t place = touch::tick(scorePlace(track.nextPos));

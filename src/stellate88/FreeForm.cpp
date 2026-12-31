@@ -180,10 +180,10 @@ void freeClipsFromJson(Track& tr, const Json& j) {
             const MidiTiming timing(c);
             for (int rep = 0; rep < timing.repeats; ++rep) {
                 for (const auto& k : c.cc) {
-                    if (k.cc != 1) continue;
+                    if (k.cc != 1 && k.cc != 121) continue;
                     const double dst = timing.destination(rep * timing.period + k.t);
                     if (dst >= 0 && dst < c.dur)
-                        tr.rotorMoves.emplace_back(c.start + dst, float(k.val) / 127);
+                        tr.rotorMoves.emplace_back(c.start + dst, k.cc == 121 ? 0.f : float(k.val) / 127);
                 }
             }
         }

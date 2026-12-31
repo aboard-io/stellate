@@ -366,6 +366,29 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     Voice& v = voiceAt(t, vi);
     const Track& tr = cur->song.tracks[size_t(t)];
     TrackRt& rt = trk[size_t(t)];
+    if (playing && mode == 1 && !drum && std::any_of(P0.ops.begin(), P0.ops.end(), rotary)) {
+        // Repeat the original key-contact sequence on each full pass.
+        const double length = 16. * (cur->song.loop[1] - cur->song.loop[0]);
+        const auto now = sampleClock + uint64_t(std::max(0, blockPos));
+        const double pass = std::floor(beatAt(now) * 4 / length + 1e-9);
+        if (!rt.manualSeed) rt.manualSeed = seeds[size_t(t)];
+        if (pass != rt.manualPass) {
+            seeds[size_t(t)] = rt.manualSeed;
+            rt.manualPass = pass;
+            rt.manualOrigin = now + 1;
+            // On a silent join the rack effect must start with the
+            // same input fade as on its first pass. Leave tails alone.
+            for (const auto& o : P0.ops) {
+                if (!o.netUse || !rotary(o)) continue;
+                const int seat = o.netUse->seat;
+                auto* fx = o.netUse->pool->sharedOf(t, seat);
+                if (fx && !fx->were.held && fx->level == 0) {
+                    fx->run.reset();
+                    rt.nets.over[seat] = 1;
+                }
+            }
+        }
+    }
     const bool layer = vi >= numVoices; // (a MANGLE operator's layer: the track's glide and accents are its own voices')
     insHush[t] = false; busHush = false; // (a note: the track's designs heard again, Engine::hushInserts)
     v.on = true;
@@ -389,9 +412,6 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     // Track gestures even at zero depth so a live control can fade in
     // during a held note without inventing a second note-on.
     if (!drum && !layer && (P0.player>0 || std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){
-        // The rock rack takes velocity directly. As before, it leaves
-        // the hand's stroke count alone for the next instrument.
-        if (o.construction == Op::Construction::Rock) return false;
         return o.type==OP_PIANO || o.type==OP_GUITAR || o.type==OP_STRUCK || o.type==OP_PHYS ||
                o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_BUILT || o.type==OP_HAND;
     })))
@@ -1005,7 +1025,10 @@ float Engine::renderVoice(Voice& v, int i0, int i1, float* place) {
     // Keep a split control step until all its samples have sounded.
     // A short host block must not advance a bow or the bellows twice.
     const Patch& patch = patchOf(v);
-    const bool resume = step == CTL && (sharedReedPatch(patch) || stringPatch(patch) || organPatch(patch));
+    const bool ramp = playing && lanes.manuals &&
+        std::any_of(patch.ops.begin(), patch.ops.end(), wheel);
+    const bool resume = step == CTL &&
+        (sharedReedPatch(patch) || stringPatch(patch) || organPatch(patch) || ramp);
     if (!resume) v.bowAt = 0;
     for (int i = i0; i < i1; i += b.n) {
         b.n = std::min(step - v.bowAt, i1 - i);
@@ -1336,7 +1359,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         const Op& o = P.ops[size_t(k)];
         OpState& s = v.ops[k];
         if (s.mem && s.kind.opType == OP_BUILT && o.type != OP_BUILT) kind::dropBuilt(s.kind);
-        if (!rackReady && (s.live || o.type == OP_NET || o.construction == Op::Construction::Rock)) {
+        if (!rackReady && (s.live || o.type == OP_NET)) {
             rackReady = true;
             for (int j = 0; j < 12; ++j) {
                 float& now = v.rackNow[j];

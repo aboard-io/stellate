@@ -2650,7 +2650,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         return sr * 60.0 / std::max(BPM_MIN, outside > 0 ? outside : own);
     };
     const int regular = most;
-    // A short callback may have ended inside a scanner control interval.
+    // A short callback may have ended inside a rotor control interval.
     // Split at its end before reading the next speed from the dial.
     if (playing && lanes.manuals)
         most = std::min(most, 16 - int((sampleClock - cardOrigin) & 15));
@@ -2866,7 +2866,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     if (playing && lanes.manuals) {
         const int frames = 16 - int((sampleClock - cardOrigin) & 15);
         // All pieces of one interval read the same endpoint, the one
-        // integrated by OrganConsole::locate, including through a ramp.
+        // integrated by the rotor, including through a ramp.
         double at = p0 * sps;
         if (std::abs(at - std::round(at)) < 1e-5) at = std::round(at);
         manualBar = laneBar(warpOn ? warp.pos(warpX + frames) : (at + frames) / sps);

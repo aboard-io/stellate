@@ -13,9 +13,19 @@ namespace s88 {
 bool parseMixEdit(const Json& path, const Json& val, Command& outCmd); // (Studio.cpp)
 
 namespace {
-bool onManual(const Song& s, const LanePlace& p) {
-    return p.kind == LK_SOUND && p.b < 0 && p.a >= 0 && p.a < s.nTracks &&
-           manual(s.tracks[size_t(p.a)], 0);
+bool onManual(Song& s, const LanePlace& p) {
+    if (p.kind != LK_SOUND || p.b >= 0 || p.a < 0 || p.a >= s.nTracks) return false;
+    const auto& tr = s.tracks[size_t(p.a)];
+    const auto* dial = turnPlace(s, {p.f, p.a, p.b, p.c});
+    const auto matches = [&](int k, const Op& o) {
+        if (wheel(o)) return dial == &tr.patch.ops[size_t(k)].posZ;
+        return o.type == OP_NET && o.rotaryKnob > 0 && dial == &tr.patch.rack[o.rotaryKnob - 1];
+    };
+    for (int k = 0; k < numOps; ++k)
+        if (matches(k, tr.patch.ops[size_t(k)])) return true;
+    for (const auto& layer : tr.layers)
+        if (matches(layer.op, layer.patch.ops[size_t(layer.op)])) return true;
+    return false;
 }
 
 Patch* soundOf(Song& s, const LanePlace& p) {
@@ -331,7 +341,7 @@ void LaneRun::step(Song& s, bool playing, double bar, int n, double sr, bool tur
             const SongLane& l = s.autos[size_t(i)];
             Run& r = runs[i];
             if (r.taken || l.ways.empty()) continue;
-            // The cabinet integrates the speed between moves. A bar
+            // The rotor integrates the speed between moves. A bar
             // reached by adding control blocks can miss an exact step
             // by a few ulps, unlike the same bar reached by a locate.
             const double laneBar = (manuals >> i & 1) && manualBar >= 0

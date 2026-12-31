@@ -17,6 +17,74 @@ namespace s88 {
 
 using namespace eng;
 
+float OrganConsole::pressure(uint64_t now) const {
+    if (pallets < 0 || now < changed) return 0;
+    const float dt = float(double(now - changed) / sr);
+    if (!pallets && dt > .8f) return 0;
+    return Performer::chestDrop(unsigned(pallets), loss, dt);
+}
+
+void OrganConsole::load(int keys, uint64_t now) {
+    if (keys == pallets) return;
+    loss = pressure(now);
+    changed = now;
+    pallets = keys;
+}
+
+void OrganConsole::prepare(double rate, int block) {
+    sr = rate;
+    input.assign(size_t(block), {});
+    air.resize(size_t(sr * .25));
+
+    clear();
+}
+
+void OrganConsole::clear() {
+    pallets = -1;
+    loss = 0;
+    echo = 0;
+    std::fill(air.begin(), air.end(), 0.f);
+    for (int i = 0; i < 4; ++i) { wall[i] = 0; tap[i] = 0; }
+}
+
+// Four unequal paths, mixed by a lossless reflection before wall losses.
+// Only pipes enter this return. Their direct sound keeps the normal strip.
+void OrganConsole::church(float in, float& l, float& r) {
+    constexpr double distance[] = {.0317, .0431, .0533, .0619};
+    int pos[4], base = 0;
+    float sum = 0;
+    for (int i = 0; i < 4; ++i) {
+        const int length = int(distance[i] * sr);
+        pos[i] = base + tap[i];
+        if (++tap[i] >= length) tap[i] = 0;
+        base += length;
+        wall[i] += .48f * (air[size_t(pos[i])] - wall[i]);
+        sum += wall[i];
+    }
+    for (int i = 0; i < 4; ++i)
+        air[size_t(pos[i])] = in + .72f * (wall[i] - .5f * sum);
+    l += .105f * (wall[0] + wall[2]);
+    r += .105f * (wall[1] + wall[3]);
+}
+
+bool OrganConsole::mix(float* left, float* right, int from, int to) {
+    bool ringing = echo;
+    for (int i = from; i < to; ++i) {
+        auto& f = input[size_t(i)];
+        if (f != 0) echo = int(1.65 * sr);
+        if (echo) {
+            church(f, left[i], right[i]);
+            if (--echo == 0) {
+                for (float& v : wall) v = 0;
+                std::fill(air.begin(), air.end(), 0.f);
+            }
+        }
+        f = {};
+    }
+    fed = false;
+    return ringing || echo;
+}
+
 /** a drum machine's supply: what the pads struck just before this one are still drawing. By the clock, so no block's length is in it */
 template <class V> static void weigh(V& vs, int n, int vi) {
     for (auto& own : vs[vi].ops) {
@@ -602,7 +670,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     if (another && !opening) for (int t = 0; t < cur->song.nTracks; ++t) {
         const Track& tr = cur->song.tracks[size_t(t)];
         const auto& rt = trk[size_t(t)];
-        if (rt.organ.target >= 0 || rt.organ.echo || organPatch(tr, tr.soundOk(rt.snd)))
+        if (rt.organ.echo || organPatch(tr, tr.soundOk(rt.snd)) || manual(tr, tr.soundOk(rt.snd)))
             manuals |= 1u << t;
     }
     uint64_t sang[numTracks] = {}; // (what each of a singer's tracks had to sing)
@@ -1940,28 +2008,9 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         plate.finish(end-begin);
     }
     auto& organ = strip.organ;
-    const auto& patch = tr.sound(tr.soundOk(strip.snd));
-    if (const auto* o = manual(tr, tr.soundOk(strip.snd)))
-        organ.settings(patch, *o, std::max(strip.modWheel, modWheelUi), strip.lane[LD_TABLEZ]);
-    if (organ.target >= 0 || organ.echo || organ.tail || organ.fed) {
+    if (organ.echo || organ.fed) {
         float* l = trackBuf.data() + t * 2 * maxBlock;
-        int begin = i0;
-        if (playing && mode == 1 && organ.target >= 0 && !tr.free) {
-            const auto& loop = cur->song.loop;
-            const double length = 16. * (loop[1] - loop[0]);
-            const double start = 4 * beatAt(sampleClock + uint64_t(i0));
-            const double pass = std::ceil((start - 1e-8) / length);
-            const double gap = (pass * length - start) * s16();
-            if (pass > 0 && gap < i1 - i0 - .5) {
-                begin += std::max(0, int(std::round(gap)));
-                any |= organ.mix(l, l + maxBlock, i0, begin);
-                // Rewind the shaft, leaving the room and delay lines ringing.
-                const float z = organ.target;
-                organ.target = -1;
-                organ.speed(z);
-            }
-        }
-        any |= organ.mix(l, l + maxBlock, begin, i1);
+        any |= organ.mix(l, l + maxBlock, i0, i1);
     }
     any |= renderWood(t, i0, i1);
     // During a handover keep the original sound beside the placed sum.

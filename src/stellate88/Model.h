@@ -304,8 +304,9 @@ struct Name {
 struct Op {
     int type = OP_OFF, wave = 0;
     // Derived from the instrument ID. Existing oscillator numbers stay stable.
-    enum class Construction : uint8_t { Standard, Gayageum, Santur, Haegeum, Gyil, Rock };
+    enum class Construction : uint8_t { Standard, Gayageum, Santur, Haegeum, Gyil };
     Construction construction = Construction::Standard;
+    int8_t rotaryKnob = -1; // -1 absent, 0 unpatched, 1..12 rack knob to ROTARY
     bool tinkleBell = false; // GM 112 uses a different crotales mallet
     float pos = 0;
     int ratio = 3;
