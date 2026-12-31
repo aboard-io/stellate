@@ -1068,7 +1068,9 @@
    "args": {
     "k": "The theme, counted from 0. One place past the last adds a new one.",
     "value": "One character for each step, for one bar or two.",
-    "name": "A new name, up to 16 characters. Left out, the name stays."
+    "name": "A new name, up to 16 characters. Left out, the name stays.",
+    "accent": "The accents: an `x` at each step that is accented and a dot at the others. Left out, the player chooses.",
+    "slide": "The slides: an `x` at each step that is slid into and a dot at the others. Left out, the player chooses."
    },
    "example": "design.genre.blank\ndesign.genre.tune.set part=2 theme=0 value=\"1-3-5-3-1-3-5-8-\"",
    "see": [
@@ -1177,7 +1179,8 @@
    "about": "Sets one step of a bar of drums.",
    "args": {
     "k": "The bar, counted from 0.",
-    "value": "\"x\" for a hit, \"X\" for an accent or \".\" for a rest."
+    "value": "\"x\" for a hit, \"X\" for an accent or \".\" for a rest.",
+    "sec": "Where the drummer improvises, the section whose bar is written down first, counted from 0. Left out, it is the section that is picked."
    },
    "example": "design.genre.blank\ndesign.genre.beat.hit beat=0 lane=\"C\" step=12 value=\"X\"",
    "see": [
@@ -1374,6 +1377,99 @@
    "see": [
     "design.genre.tune.add",
     "design.genre.tune.set"
+   ]
+  },
+  "design.genre.fresh": {
+   "about": "Puts the genre back as it was opened or last saved, takes the next seed, and plays it. Undo brings the changes back.",
+   "example": "design.genre.open name=\"DISCO\"\ndesign.genre.fresh",
+   "see": [
+    "design.genre.reseed",
+    "design.genre.seed",
+    "design.genre.undo"
+   ]
+  },
+  "design.genre.lyrics": {
+   "about": "Writes the words that the singers have for every verse, chorus or bridge.",
+   "args": {
+    "part": "`\"verse\"`, `\"chorus\"` or `\"bridge\"`.",
+    "value": "The words, a line for each phrase, with a hyphen between the syllables of a word."
+   },
+   "example": "design.genre.open name=\"DISCO\"\ndesign.genre.lyrics part=\"chorus\" value=\"one more sun-rise\"",
+   "see": [
+    "design.genre.parameter"
+   ]
+  },
+  "design.genre.mute": {
+   "about": "Silences a player in the whole song, or lets the player be heard again. The sections stay as they are.",
+   "args": {
+    "seat": "`\"bass\"`, `\"chords\"`, `\"lead\"`, `\"drums\"`, or the name of another player of the genre, such as `\"counter\"`."
+   },
+   "example": "design.genre.open name=\"DISCO\"\ndesign.genre.mute seat=\"bass\"",
+   "see": [
+    "design.genre.sec.player"
+   ]
+  },
+  "design.genre.sweep": {
+   "about": "Opens the filter of a player over a section, from closed to open.",
+   "args": {
+    "seat": "`\"bass\"`, `\"chords\"`, `\"lead\"`, or the name of another player of the genre. The drums have no such filter.",
+    "bars": "0 for one rise over the whole section, or the bars of a rise that repeats. -1 turns it off, and -2 leaves it to the genre."
+   },
+   "example": "design.genre.open name=\"ACID HOUSE\"\ndesign.genre.sec.fill\ndesign.genre.sweep section=0 seat=\"bass\" bars=4",
+   "see": [
+    "design.genre.sec.player",
+    "design.genre.motion"
+   ]
+  },
+  "design.genre.playerStyle": {
+   "about": "Gives a player who improvises another style to play in. The sound and the other settings of the player stay.",
+   "args": {
+    "t": "The player: 0 bass, 1 keys, 2 lead or 3 drums.",
+    "style": "The name of a style, as the fields `bassline.style`, `comping.style`, `melody.style` and `beat.style` take it."
+   },
+   "see": [
+    "design.genre.perform",
+    "design.genre.parameter"
+   ],
+   "example": "design.genre.open name=\"ACID HOUSE\"\ndesign.genre.playerStyle track=3 style=\"electro\""
+  },
+  "design.genre.perform": {
+   "about": "Sets how often a player who improvises does one thing, such as resting or leaping.",
+   "args": {
+    "t": "The player: 0 bass, 1 keys, 2 lead or 3 drums.",
+    "field": "The name of the rule, such as `\"rests\"` or `\"leaps\"`. The style of the player decides which there are.",
+    "value": "0 never to 100 always."
+   },
+   "see": [
+    "design.genre.playerStyle",
+    "design.genre.parameter"
+   ],
+   "example": "design.genre.open name=\"ACID HOUSE\"\ndesign.genre.perform track=2 field=\"rests\" value=30"
+  },
+  "design.genre.parameter": {
+   "about": "Changes one field of the script of the genre, and keeps the themes, chords and drum bars written for it. A new meter fits them to the new bar.",
+   "args": {
+    "path": "The field, such as `\"feel.loose\"`, `\"tempo\"` or `\"meter\"`.",
+    "slot": "One place in a field with several: its number counted from 0, or its name. In `\"form.sections\"`, the number of the section and what to change, such as `\"0.tempo\"`.",
+    "value": "What the field takes."
+   },
+   "example": "design.genre.open name=\"DISCO\"\ndesign.genre.parameter path=\"meter\" value=\"3/4\"",
+   "see": [
+    "design.genre.field",
+    "design.genre.pick"
+   ]
+  },
+  "design.genre.tune.mark": {
+   "about": "Marks a note of a theme as accented or slid into, or takes the mark away. With no marks written, the player chooses.",
+   "args": {
+    "k": "The theme, counted from 0.",
+    "step": "The step the note starts on, counted from 0. -1 takes all the marks of the row away.",
+    "mark": "`\"accent\"` or `\"slide\"`."
+   },
+   "example": "design.genre.open name=\"ACID HOUSE\"\ndesign.genre.tune.set part=0 theme=0 value=\"1-3-5---1-3-5---\"\ndesign.genre.tune.mark part=0 theme=0 step=4 mark=\"slide\"",
+   "see": [
+    "design.genre.tune.set",
+    "design.genre.tune.note"
    ]
   }
  },
