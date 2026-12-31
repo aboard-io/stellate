@@ -145,7 +145,10 @@ async function open(id, el, up) {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
       // A lesson has its own history, even for a keyboard shortcut.
       e.preventDefault();
-      root.S88C?.exec(e.shiftKey ? 'edit.redo' : 'edit.undo');
+      // So has a lab that edits something other than the song. With nothing left to undo there, the song stays as it is.
+      /** @type {LabHistory | null} */ const own = kind === 'lab' ? root.S88StudioLabs.history?.() || null : null;
+      if (!own) root.S88C?.exec(e.shiftKey ? 'edit.redo' : 'edit.undo');
+      else if (e.shiftKey ? own.canRedo : own.canUndo) void (e.shiftKey ? own.redo() : own.undo());
       g.paint();
     }
     const kmAct = up.S88Keymaps?.match(e);

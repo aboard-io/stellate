@@ -558,6 +558,7 @@ interface S88AppApi {
    * a section of the draft plays */
   designGenreParts: {
     current(): { genre: BandGenre | null, seed: number, dirty: boolean };
+    /** is this the name of a genre of yours that is not the one open? */ others(name: string): boolean;
     lanes: { lane: string, name: string }[]; kindsOf(t: number): string[];
     ranges: Record<string, [number, number, number]>; dialOf(name: string): { label: string; rest: number } | null;
     PROG_NAMES: string[]; CHAIRS: string[]; PART_MAX: number; chordsOf(text: string): BandGenreChord[] | null; chordsText(chords: BandGenreChord[], bpb: number): string;

@@ -156,7 +156,7 @@ interface S88GenreIntelApi {
 }
 declare var S88GenreIntel: S88GenreIntelApi;
 /** a progression's chord: a degree of the mode (0..6), a quality ('' the genre's CHORDS; B.QUALITIES), its beats (a bar by default, B.barBeats) */
-interface BandGenreChord { deg: number; q?: string; beats?: number }
+interface BandGenreChord { deg: number; q?: string; beats?: number; /** a root outside the scale: half steps from its degree */ alt?: number }
 interface BandGenreProg { name: string; chords: BandGenreChord[] }
 /** a named theme of a chair: a step a character, as themes are */
 interface BandGenreTune { name: string; text: string }
@@ -772,6 +772,8 @@ interface GenreSliderApi {
   remapBarStep(step: number, src: BandPulse, dst: BandPulse): number;
   slide(song: SongData, targetSpec: GenreSliderTargetSpec, opts?: GenreSliderOpts): GenreSliderResult;
 }
+/** the undo of a lab that edits something other than the song: ui/room-host.js gives it the keys */
+interface LabHistory { readonly canUndo: boolean; readonly canRedo: boolean; undo(): unknown; redo(): unknown }
 interface Window {
   S88GenreSlider: GenreSliderApi;
   S88StudioMusic: { compile: Function; advice: Function };
@@ -779,6 +781,7 @@ interface Window {
     priority(g: BandGenre, role: string, seat: number): { weight: number, evidence: {source:string,weight:number}[] };
     compile: Function; entry: Function; prepare: Function; start: Function; surface: Function; trackOf: Function;
     recipe?(): import('../lib/command-graph/index.js').CompiledMap;
+    replaces(item: { meta: Record<string, any> }, values?: Record<string, any>): string; modeName(mode: string): string;
   };
-  S88GenreStudioLab: { mount(container: HTMLElement, host: object, createAtlas?: Function): Promise<void>; stop(): void };
+  S88GenreStudioLab: { mount(container: HTMLElement, host: object, createAtlas?: Function): Promise<void>; stop(): void; history(): LabHistory | null };
 }

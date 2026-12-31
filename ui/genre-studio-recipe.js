@@ -58,6 +58,9 @@ function pattern(put,theme,pulse,t,k){
   }
 }
 
+/** a mode as the app's scale menus name it @param {string} mode */
+const modeName=mode=>W.S88Scale.name(M.band.scaleLabel(mode));
+
 function project(order){
   const D=A.designGenreParts,{genre:g,seed,dirty}=D.current();
   const rolled=M.band.rollGenre(g,seed), pulse=M.band.pulse(g.meter), parts=D.partsOf(rolled);
@@ -75,7 +78,7 @@ function project(order){
         meta:{title,about,accent,kind:'tools',...meta}});
     };
   }
-  const top=panel('studio',g.name+(dirty?' *':''),[pulse.name,M.NOTE_NAMES[rolled.key],rolled.mode,form?.bpm+' BPM',
+  const top=panel('studio',g.name+(dirty?' *':''),[pulse.name,M.NOTE_NAMES[rolled.key],modeName(rolled.mode),form?.bpm+' BPM',
     msg('gs-take',{seed,bars:form?.total||0})].filter(Boolean).join(' · '));
   if(hearing) top('stop','hearStop',{},msg('gs-stop'),{icon:'stop'});
   if(hearing?.i!==null) top('hear','hear',{},msg('gs-audition'),{group:'play',icon:'play'});
@@ -99,7 +102,7 @@ function project(order){
       const seat=player.name.toLowerCase();
       shape('seat-'+seat,'sec.player',{i,seat},player.who||player.name,{kind:'effect',on:!sec.with||sec.with.includes(seat)});
     }
-    for(const by of [-1,1]) shape('move'+by,'sec.move',{i,by},msg(by<0?'gs-earlier':'gs-later'));
+    for(const by of [-1,1]) shape('move'+by,'sec.move',{i,by},msg(by<0?'gs-earlier':'gs-later'),{icon:by<0?'left':'right'});
     shape('copy','sec.copy',{i},msg('gs-duplicate'));
     shape('remove','sec.remove',{i},msg('gs-remove'));
   }
@@ -226,6 +229,12 @@ function recipe(){
     const place=read().find(p=>p.key===key);
     if(!place||place.meta.locked) return {ok:false,why:msg('gs-changed')};
     if(place.meta.confirm&&!how?.confirmed) return {ok:false,why:place.meta.confirm};
+    const name=String(values?.value||'').trim().toUpperCase();
+    if(place.meta.saved&&A.designGenreParts.others(name)){
+      if(!how?.confirmed) return {ok:false,why:replaces(place,values)};
+      await C.exec(place.command,{...place.bind,...values},{confirmed:true});
+      return A.designGenreParts.current().genre?.name===name?{ok:true}:{ok:false,why:msg('gs-save-failed')};
+    }
     const hearing=A.designGenreHearing();
     const audition=place.command==='design.genre.hear'||place.command==='design.genre.reseed';
     const stopping=place.command==='design.genre.hear' && hearing?.i===(place.bind.i??null);
@@ -238,12 +247,18 @@ function recipe(){
     if(result.ok && audition && !stopping && !A.designGenreHearing())
       return {ok:false,why:msg('gs-failed')};
     if(result.ok && place.meta.saved && (A.designGenreParts.current().dirty ||
-      A.designGenreParts.current().genre.name!==String(values?.value||'').trim().toUpperCase()))
+      A.designGenreParts.current().genre.name!==name))
       return {ok:false,why:msg('gs-save-failed')};
     if(result.ok && A.designGenreParts.current().genre?.code) await A.designGenreRules();
     return result;
   }
   return {...map,read,run,history,order};
 }
-W.S88GenreStudio.recipe=recipe;
+/** what a press would replace, to ask before it is done: a genre of yours that is not the one open ('' nothing)
+ * @param {{meta: Record<string, any>}} item @param {Record<string, any>} [values] */
+function replaces(item,values){
+  const name=String(values?.value||'').trim().toUpperCase();
+  return item.meta.saved&&A.designGenreParts.others(name)?msg('gs-overwrite',{name}):'';
+}
+Object.assign(W.S88GenreStudio,{recipe,replaces,modeName});
 })(window);
