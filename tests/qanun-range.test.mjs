@@ -34,3 +34,30 @@ for(let k=45;k<=88;k++){
   console.log(k,f.toFixed(3),span.toFixed(1),phases.length);
   assert(phases.length>=10 && span<30,'Qanun phase or sustain at key '+k);
 }
+
+// A sustained key can be perfectly tuned and still mask the next pitch.
+// Replay the quarter-tone turn in Silk Window with the player enabled.
+assert(patch.player>0);
+for(const [from,to] of [[62,64],[64,65],[65,64],[64,62]]){
+  const hz=k=>440*2**((k-69-(k===64?.5:0))/12);
+  e.call('noteOn',0,from,87);
+  e.render(.22);
+  e.call('noteOff',0,from);
+  e.call('noteOn',0,to,80);
+  const {L,R}=e.render(.2);
+  function amplitude(f){
+    let re=0,im=0;
+    for(let i=0;i<size;i++){
+      const j=i+Math.round(.05*SR);
+      const x=(L[j]+R[j])*(1-Math.cos(2*Math.PI*i/(size-1)))/size;
+      re+=x*Math.cos(2*Math.PI*f*j/SR);
+      im+=x*Math.sin(2*Math.PI*f*j/SR);
+    }
+    return Math.hypot(re,im);
+  }
+  const db=20*Math.log10(amplitude(hz(from))/amplitude(hz(to)));
+  console.log(from,to,'previous course dB',db.toFixed(1));
+  assert(db < -15,'unreleased course masks '+to);
+  e.call('noteOff',0,to);
+  e.render(.5);
+}

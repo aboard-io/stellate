@@ -539,7 +539,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // the bridge takes T Re Y / L a second of a string's energy: its tension's share (w) and more the shorter it is fretted
     const double fMax = std::min(0.44 * c.sr, 18000.0);
     // the finger at note off: its loss rises as sqrt f from relLoss at 100 Hz
-    const auto finger = [&](double f) { return (qanun ? .16 : 1.) * P.relLoss * std::sqrt(std::max(f, 50.0) / 100); };
+    const auto finger = [&](double f) { return P.relLoss * std::sqrt(std::max(f, 50.0) / 100); };
     const double bent = c.deeds && c.deeds->other.is ? double(c.deeds->other.now / c.deeds->other.was) : 1; // (strung with something else, Deeds.h)
     const auto sigmaStr = [&](const Course& q, double f) { return q.la + (q.lb * f + q.lc * f * f) * bent; };
     // the body as its modes: poles b = -d + i wd, each with its residue g b / (b - b*) = g b / (2 i wd), so that the mode
@@ -872,10 +872,14 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     { float y0 = 0; for (int j = 0; j < n.nM; ++j) y0 += n.nHit > 0 && j < n.nStr ? n.zr[j] * n.fed[j] - n.zi[j] * n.top[j] : n.zr[j];
       n.hold = nB ? 0 : y0; n.holdMul = float(s88m::exp(-2 * PI * std::clamp(0.5 * f1, 20.0, 80.0) / c.sr)); }
     n.dcA = float(s88m::exp(-2 * PI * 10 / c.sr));
-    n.landLen = std::max(1, int(P.relMs * 1e-3 * c.sr));
+    // A qanun has a separate course for each pitch. Note-off is the
+    // hand returning to that course, even though it has no fret. Let
+    // the held wire ring freely but stop it before the next ornament.
+    const double landingMs = qanun ? .55 * P.relMs : P.relMs;
+    n.landLen = std::max(1, int(landingMs * 1e-3 * c.sr));
     // A free course can ring behind the next finger. A muted pluck still
     // stops immediately, as does a re-strike of the same string (inherit).
-    const double ring=std::max(0.,decay-.5);
+    const double ring=qanun ? 0. : std::max(0.,decay-.5);
     n.landAt = int((.004+c.player*ring*(pl.fret==0?.46:.13))*c.sr);
     n.prune = 256;
     // an electric's coil: a two-pole low-pass at pickHz with its Q (the pickup's inductance against the cable's capacitance)
