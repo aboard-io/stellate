@@ -283,7 +283,7 @@ function drumRows(t, wide, small, put, music) {
       icon(everyDrum.has(t) ? 'up' : 'down', 14), everyDrum.has(t) ? msg('track-played-drums') : msg('track-more-drums', { count: more }))) });
 }
 /** inline expandable comp take lanes directly beneath an audio track in Arrange */
-function compRows(t, wide, ppb, small, put, papers) {
+function compRows(t, wide, ppb, put, papers) {
   const tr = S().tracks[t], comps = tr?.comps || [];
   if (!comps.length) return;
   const TK = W.S88Takes, K = W.S88Clips, Pic = W.S88DawClips?.picture;
@@ -297,7 +297,7 @@ function compRows(t, wide, ppb, small, put, papers) {
     C.exec('comp.audition', { id: comp.id }, { at: { track: t }, history: false });
   };
   for (const comp of comps) {
-    const headH = small ? 48 : 34, laneH = small ? 48 : 42;
+    const headH = 48, laneH = 51;
     const compLeft = (comp.at || 0) / 16 * ppb, compW = Math.max(24, (comp.len || 16) / 16 * ppb);
     const flatten = async () => {
       quietComp(comp);
@@ -407,6 +407,7 @@ function compRows(t, wide, ppb, small, put, papers) {
           if (!swipe || e.pointerId !== swipe.id) return;
           const startQ = swipe.start * comp.len, endQ = frac(e) * comp.len;
           swipe = null; swipeEl.hidden = true;
+          if (W.S88Hold?.several) return;
           if (Math.abs(endQ - startQ) > 0.02) chooseLane(Math.min(startQ, endQ), Math.max(startQ, endQ));
           else chooseLane();
         },
@@ -437,12 +438,12 @@ function compRows(t, wide, ppb, small, put, papers) {
 /** whether what is played, or what a microphone hears, is written down now */
 const recording = () => !!M.transport?.rec || M.audioRec?.state > 0;
 /** Record, in the bar: on the track that is ready for it, or the chosen one. A sound's notes go into the part that goes round, a recording along the song */
-async function record() {
+async function record(target = -1) {
   if (recording()) {
     if (M.audioRec?.state > 0) { C.exec('audio.recStop'); if (g.playing()) C.exec('transport.stop'); } else await W.S88DawRecord.notes(g);
     return paint();
   }
-  const ready = S().tracks.findIndex(tr => tr.arm), t = ready >= 0 ? ready : U.t, tr = S().tracks[t];
+  const ready = S().tracks.findIndex(tr => tr.arm), t = target >= 0 ? target : ready >= 0 ? ready : U.t, tr = S().tracks[t];
   if (!records(tr)) return g.say(msg('track-cannot-record', { name: nice(tr.name) }));
   if (t !== U.t) choose(t);
   if (tr.mode !== 4) return W.S88DawRecord.notes(g);
@@ -1090,7 +1091,7 @@ function arrange(box, moving = false) {
     heads.push(kept(rows, 'head' + t, headFrom(t, small, rest), () => head(t, small)));
     lanes.push(row);
     if (isKit(t) && kits.has(t)) drumRows(t, wide, small, put, notes);
-    if (hasComps(t) && openComps.has(t)) compRows(t, wide, ppb, small, put, hits);
+    if (hasComps(t) && openComps.has(t)) compRows(t, wide, ppb, put, hits);
     if (!shown.has(t)) return;
     g.X.under(t, wide).forEach(put);
     put(lanesFoot(t, small));

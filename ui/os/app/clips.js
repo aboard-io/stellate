@@ -69,7 +69,7 @@ const settled = (clip, set, real) => {
 const putComp = (c, n, solo) => {
   const l = comps(c).slice(), k = l.findIndex(x => x.id === n.id); if (k < 0) l.push(n); else l[k] = n;
   const list = clips(c).filter(x => x.comp !== n.id).concat(K.compClips(n, T, clock(c.s), solo)), was = clips(c)[st().clip];
-  return put(c, list, was && !was.comp ? was : null, [O.set(['tracks', c.t, 'comps'], l)]);
+  return put(c, list, was && was.comp !== n.id ? was : list.find(x => x.comp === n.id), [O.set(['tracks', c.t, 'comps'], l)]);
 };
 const compWhy = 'There is no comp here. Select a recording made round a loop, and make one', compNeeds = () => /** @type {[string, CommandArgs]} */ (['comp.make', {}]);
 const comped = { writes: ['tracks.*.clips', 'tracks.*.comps', 'scenes', 'sections'], whyNot: compWhy, needs: compNeeds, when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!compAt(c, a), gen: (/** @type {CommandCtx} */ c) => comps(c).length ? { id: comps(c)[0].id } : null };
@@ -170,10 +170,12 @@ const edits = [
   // comps: a recording made round a loop, the best of each pass
   { ...comped, id: 'comp.make', args: { k: 'int?', len: 'num?', name: 'str?' }, label: 'MAKE COMP', icon: 'layers', needs, when: (c, a) => known(c, a) && !!(clipAt(c, a).passes || []).length, whyNot: 'Select a recording made round a loop', walk: 'a loop recorded more than once round, which wants a microphone', gen: () => null, tip: 'Lay the passes of a recording made round a loop one under another, to choose the best of each',
     run: (c, a) => {
-      const x = clipAt(c, a), ck = clock(c.s), len = a.len || x.looped || 16 * Math.max(1, Math.round(K.geo({ ...x, len: x.passes[0] - (x.from || 0), passes: null }, T, ck).steps / 16)), n = K.compOf(x, len, T, ck, a.name || 'Comp ' + (comps(c).length + 1));
-      return put(c, clips(c).filter(y => y !== x).concat(K.compClips(n, T, ck)), null, [O.set(['tracks', c.t, 'comps'], comps(c).concat([n]))]);
+      const x = clipAt(c, a), ck = clock(c.s), len = a.len || x.looped || Math.max(1, Math.round(K.geo({ ...x, len: x.passes[0] - (x.from || 0), passes: null }, T, ck).steps)), n = K.compOf(x, len, T, ck, a.name || 'Comp ' + (comps(c).length + 1));
+      const parts = K.compClips(n, T, ck);
+      return put(c, clips(c).filter(y => y !== x).concat(parts), parts[0], [O.set(['tracks', c.t, 'comps'], comps(c).concat([n]))]);
     } },
   { ...comped, id: 'comp.choose', args: { id: 'str', lane: 'int', from: 'num?', to: 'num?' }, label: 'CHOOSE TAKE', icon: 'check', walk: 'a comp first (comp.make)', gen: () => null, tip: 'Play a part of the comp (sixteenths from its start) from one lane. With no part given, all of it',
+    when: (c,a) => !!compAt(c,a)?.lanes[a.lane],
     run: (c, a) => { const x = compAt(c, a); return putComp(c, a.from == null ? { ...x, parts: [{ lane: a.lane, q: 0 }] } : K.choose(x, a.lane, a.from, a.to == null ? x.len : a.to)); } },
   { ...comped, id: 'comp.set', args: { id: 'str', name: 'str?', fade: 'num?', lane: 'int?', laneName: 'str?', laneCol: 'int?' }, label: 'EDIT COMP', noIcon: 'settings', walk: 'a comp first (comp.make)', gen: () => null, tip: 'A comp\'s name and its crossfade in ms, or the name and the colour of one of its lanes',
     run: (c, a) => { const x = compAt(c, a), n = { ...x }; if (a.name != null) n.name = a.name || 'Comp'; if (a.fade != null) n.fade = clamp(a.fade, 0, 500); if (a.lane != null) n.lanes = x.lanes.map((/** @type {any} */ l, /** @type {number} */ i) => (i === a.lane ? { ...l, ...(a.laneName == null ? {} : { name: a.laneName || 'Take' }), ...(a.laneCol == null ? {} : { col: clamp(a.laneCol | 0, 0, 7) }) } : l)); return putComp(c, n); } },

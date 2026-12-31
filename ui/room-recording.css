@@ -9,10 +9,7 @@
 .rec-io select,.rec-io input { width:100%; min-height:44px }
 .rec-go { flex:1 1 310px }
 .rec-editor { flex:none; height:clamp(350px,52vh,590px); min-width:0 }
-.rec-lanes { flex:none }
-.rec-lanes > div { display:flex; align-items:center; gap:8px; margin-bottom:6px }
-.pl .rec-lanes .lamp { width:18%; min-height:44px }
-.rec-lanes canvas { flex:1; min-width:0; height:52px; touch-action:none }
+.rec-passes { flex: none; min-width: 0 }
 @media(max-width:820px) {
   .rec-editor { height:clamp(520px,68vh,620px) }
   .r-recording .rbar h2 { flex:0 0 auto; white-space:nowrap }
@@ -23,9 +20,7 @@
 .rec-go { display: flex; align-items: center; gap: 12px } .rec-go > div { flex: 1; min-width: 0 } .rec-go b { display: block; font-size: 14px; margin-bottom: 6px; font-variant-numeric: tabular-nums }
 .pl .rec-b { flex: none; width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(#fff, #e4e7e7); box-shadow: 0 1px 0 #fff inset, 0 2px 8px rgba(24, 30, 34, .35); display: grid; place-items: center } .rec-b span { width: 42px; height: 42px; border-radius: 50%; background: #d2330f; box-shadow: 0 1px 3px rgba(24, 30, 34, .4) inset }
 .pl .rec-b[aria-pressed=true] { box-shadow: 0 0 0 4px #ff9d86, 0 0 18px #ff6a55 } .rec-b[aria-pressed=true] span { border-radius: 6px; width: 30px; height: 30px }
-.pl .rec-go .lamp { margin-top: 12px; min-height: var(--unit); padding-inline: 12px } .rec-meter { height: 12px; border-radius: 6px; overflow: hidden; background: #d5dada; box-shadow: var(--pl-sunk) } .rec-meter i { display: block; height: 100%; transform-origin: left; transform: scaleX(0); background: #3aa35c } .rec-meter i.hot { background: #d2330f }
+.pl .rec-go .lamp { margin-top: 12px; min-height: var(--unit); padding-inline: 12px }
 .rec-go label { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:8px }
-/* Eight 44 px tools stay on one row of the narrowest phones: they take the room's side margins. */
-@media (max-width: 380px) {
-  .r-recording .wave-top, .r-recording .wave-modes { margin-inline: -8px; gap: 0; grid-template-columns: repeat(8, minmax(44px, 1fr)) }
-}
+.r-recording .rec-editor:has(.wave-editor) { height: auto }
+.rec-editor .wave-editor canvas[role=application] { flex: none; height: clamp(144px,30vh,360px) }

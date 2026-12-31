@@ -447,15 +447,31 @@ function score(s,q,o) {
   const {track} = o.seq, tr = s.tracks[track], speed = clock(s,q,o);
   let at = 0;
   const cycles = new Map();
-  const sections = s.sections.map((sec,k) => {
+  const cycleOf = (/** @type {Pattern} */ pattern) => {
+    const pass = pattern && !speed.stop && traversal(s,o,pattern,speed.period);
+    const hits = pass ? pass.notes.map((/** @type {Note} */ n) => ({...n, at:n.s + (n.o || 0)/100})) : [];
+    return {cycleSteps:pass?.period || 16,hits};
+  };
+  const sections = s.sections.flatMap((sec,k) => {
     const from = at;
     at += sec.bars * (sec.repeat || 1) * 16;
-    const p = tr?.patterns[E.sceneOf(s,k)?.pats[track]];
-    if (!cycles.has(p)) {
-      const pass = p && !speed.stop && traversal(s,o,p,speed.period);
-      const hits = pass ? pass.notes.map(n => ({...n, at:n.s + (n.o || 0)/100})) : [];
-      cycles.set(p,{ cycleSteps:pass?.period || 16, hits });
+    const index = E.sceneOf(s,k)?.pats[track], p = tr?.patterns[index];
+    // A SUB or a conditional note can leave a rest on later passes. Resolve
+    // those passes before applying the grid direction, just as on the sheet.
+    if (!speed.stop && p && !o.transform && (p.subs?.length ||
+        p.notes.some((/** @type {Note} */ n) => n.c && n.c <= 3))) {
+      const read = S88CellMusic.reader(s,track,p,{plays:E.playsBefore(s,track,k),die:[s.seed??1,track,index,from]});
+      const parts = [];
+      for (let pos=from, start=0; pos<at; start+=p.len) {
+        const notes = read(start,start+p.len).filter(h => !h.quiet).map(({q,x}) => ({...q,s:x-start}));
+        const cycle = cycleOf({...p,notes,padSteps:null});
+        if (!(cycle.cycleSteps>0)) break;
+        parts.push({from:pos,to:Math.min(at,pos+cycle.cycleSteps),...cycle});
+        pos += cycle.cycleSteps;
+      }
+      return parts;
     }
+    if (!cycles.has(p)) cycles.set(p,cycleOf(p));
     return { from,to:at,...cycles.get(p) };
   });
   return { ...(sections.find(q => q.hits.length) || sections[0]), sections };

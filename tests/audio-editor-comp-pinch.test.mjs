@@ -9,14 +9,14 @@ import * as S88DawPicture from '../ui/daw-picture.js';
 import headless from './headless.js';
 
 /** @typedef {{ id: string; lanes: { from: number }[]; parts: { lane: number; q: number }[] }} CompRec */
-/** @typedef {{ name?: string; at: number; from?: number; comp?: string }} ClipRec */
+/** @typedef {{ name?: string; at: number; from?: number; fadeIn?:number; fadeOut?:number; comp?: string }} ClipRec */
 /** @typedef {{ id: string; pats: number[] }} SceneRec */
 /** @typedef {{ mode: number; name: string; clips?: ClipRec[]; comps?: CompRec[] }} TrackRec */
 /** @typedef {{ bpm: number; scenes: SceneRec[]; sections: { scene: string; bars: number; repeat: number }[]; tracks: TrackRec[] }} SongRec */
 /** @typedef {{ ready: Promise<void>; write(fn: (s: SongRec) => void): void }} HarnessHandle */
 /** @typedef {{ song: SongRec; takes: { id: number }[]; call(cmd: string, ...args: unknown[]): Promise<number>; refreshTakes(): Promise<void>; newTrack(i: number, opts: object): TrackRec }} ModelRec */
-/** @typedef {{ U: { audio?: { clip: number; sel: null; fx: number; gain: number; in: number; out: number; count: number } } }} AppRec */
-/** @typedef {{ dispatch(ops: unknown[], opts: { label: string }): unknown }} DocRec */
+/** @typedef {{ U: { audio?: { view?:{span:number;start:number}; clip: number; sel: null; fx: number; gain: number; in: number; out: number; count: number } } }} AppRec */
+/** @typedef {{ undo():boolean; redo():boolean; history:unknown[]; dispatch(ops: unknown[], opts: { label: string }): unknown }} DocRec */
 /** @typedef {{ front(p: object): object; exec(id: string, args: object, opts?: object): unknown }} CmdRec */
 
 /** @type {HarnessHandle} */
@@ -73,17 +73,25 @@ const pinchStub = {
   over: false,
 };
 
+const hour=48000*3600, longId=97001;
+const fit=new Int8Array(4*Math.ceil(hour/4096)).fill(12);
+/** @type {number[]} */
+const sought=[];
 const TK = {
   /** @param {number} id */
   info: id => M.takes.find(t => t.id === id),
   PEAK: 64,
-  picture: () => new Float32Array(Math.ceil((audioLen / 2) / 64) * 2).fill(0.2),
+  picture: (/** @type {number} */ id) => id===longId?fit:new Float32Array(Math.ceil((audioLen / 2) / 64) * 2).fill(0.2),
   read: async () => {},
   outlined: () => {},
   heard: async () => ({ hits: [1200, 12000], tempo: null }),
   /** @param {unknown} _ @param {number[]} hits */
   inside: (_, hits) => hits,
-  part: async () => pcm,
+  part: async (/** @type {number} */ id, /** @type {number} */ k) => {
+    if (id!==longId) return pcm;
+    sought.push(k);
+    return new Float32Array(2*Math.min(65536,hour-k*65536));
+  },
   ready: async () => {},
   sync() {},
   lost: () => [],
@@ -95,6 +103,7 @@ const dawPage = glass([
   'ui/kit/plain.js',
   'ui/kit/hold.js',
   'ui/kit/wave-view.js',
+  'ui/surface-bars.js',
   'ui/daw-clips.js',
   'ui/daw-marks.js',
   'ui/daw-tracks.js',
@@ -272,6 +281,26 @@ dawPage.root.append(detail);
 await dawClips.editor(detail, g, 0, false);
 assert.ok(detail.querySelector('.comp-editor'), 'daw-clips editor renders inline comp summary in Clip drawer');
 assert.ok(detail.querySelector(`[data-k="comp.${comp.id}.flatten"]`), 'comp editor exposes Flatten');
+assert.ok(detail.querySelector('.comp-main'));
+const take1=detail.querySelectorAll('.rec-lanes canvas')[1];
+assert.ok(take1);
+take1.getBoundingClientRect=()=>({left:0,top:0,width:360,height:54,right:360,bottom:54});
+const beforeSwipe=JSON.stringify(M.song), steps=D.history.length;
+const cancelled=dawPage.hand('touch').down(take1,100,20).move(160,20);
+dawPage.hand('touch').down(take1,240,20).up();
+cancelled.up();
+assert.equal(JSON.stringify(M.song),beforeSwipe);
+dawPage.wait(32);
+dawPage.hand('mouse').down(take1,180,20).move(135,20).up();
+assert.equal(D.history.length,steps+1);
+const pieces=M.song.tracks[0]?.comps?.[0]?.parts;
+assert.deepEqual(pieces?.map(p=>[p.lane,p.q]),[[1,0],[0,1],[1,1.5],[0,2],[1,3]]);
+assert.equal(M.song.tracks[0]?.clips?.[1]?.fadeIn,480);
+assert.equal(M.song.tracks[0]?.clips?.[1]?.fadeOut,480);
+assert.ok(D.undo());
+assert.equal(JSON.stringify(M.song),beforeSwipe);
+assert.ok(D.redo());
+assert.deepEqual(M.song.tracks[0]?.comps?.[0]?.parts,pieces);
 const edAud0 = detail.querySelector(`[data-k="comp.${comp.id}.audition.0"]`);
 assert.ok(edAud0);
 edAud0.click();
@@ -347,6 +376,58 @@ assert.equal(wavePinch.opts.can(0.5), false, 'cannot zoom out past full clip');
 waveCv.getBoundingClientRect = () => ({ left: 0, top: 0, width: 360, height: 160, right: 360, bottom: 160 });
 wavePinch.opts.by(4, 180, 80, 180, 80);
 assert.equal(wavePinch.opts.can(0.5), true, 'can zoom back out after zooming in');
+
+const zoomSteps=D.history.length;
+assert.equal(A.U.audio.view?.start,.375);
+assert.equal(A.U.audio.view?.span,.25);
+wavePinch.opts.by(1,90,80,180,80);
+assert.equal(A.U.audio.view?.start,.4375);
+wavePinch.opts.by(2,135,80,90,80);
+assert.equal(A.U.audio.view?.start,.453125);
+assert.equal(A.U.audio.view?.span,.125);
+assert.ok(C.exec('pointer.pinch',{on:'clip.wave',by:.125}));
+assert.equal(wavePinch.opts.can(.5),false,'a replayed zoom reaches the mounted wave');
+assert.equal(D.history.length,zoomSteps,'viewport leaves song history alone');
+
+// Open an hour from the graph. Fit already has its picture and a seek
+// should read only the part beneath the fingers.
+M.takes.push(Object.assign({id:longId},{frames:hour,rate:48000,away:1}));
+assert.ok(C.exec('clip.add',{clip:{media:longId,at:8,lock:0}},{at:{track:0}}));
+assert.ok(C.exec('audio.clip',{k:1},{at:{track:0}}));
+await dawClips.editor(edBody,g,0,false);
+await new Promise(setImmediate);
+assert.deepEqual(sought,[]);
+const longWave=edBody.querySelector('.wave-editor canvas[role="application"]');
+assert.ok(longWave);
+longWave.getBoundingClientRect=()=>({left:0,top:0,width:360,height:160,right:360,bottom:160});
+const seek=pinchHooks.find(h=>h.el===longWave);
+assert.ok(seek);
+seek.opts.by(65536,360,80,360,80);
+await new Promise(setImmediate);
+assert.deepEqual(sought,[Math.ceil(hour/65536)-1]);
+assert.ok(D.undo());
+assert.equal(M.song.tracks[0]?.clips?.length,1);
+
+// Making takes from the second clip must not send the drawer to the first.
+H.write(s=>{
+  s.tracks=[M.newTrack(0,{mode:4,clips:[{media,at:0,lock:0},{media,at:8,lock:0,passes:[24000]}]})];
+  s.scenes.forEach(x=>{x.pats=[0];});
+});
+assert.ok(C.exec('audio.clip',{k:1},{at:{track:0}}));
+await dawClips.editor(edBody,g,0,false);
+const make=edBody.querySelector('[aria-label="Takes"]');
+assert.ok(make);
+make.click();
+await new Promise(setImmediate);
+const second=M.song.tracks[0]?.comps?.[0];
+assert.equal(second?.lanes.length,2);
+assert.equal(A.U.audio.clip,1);
+assert.ok(C.exec('comp.choose',{id:second.id,lane:0,from:1,to:3},{at:{track:0}}));
+assert.equal(A.U.audio.clip,1);
+assert.equal(M.song.tracks[0]?.clips?.[1]?.comp,second.id);
+assert.ok(D.undo());
+assert.ok(D.undo());
+assert.equal(A.U.audio.clip,1);
 
 // Pinch-to-zoom on .rec-lanes (room-recording.js) and detail stays visible on comp clip
 H.write(s => {

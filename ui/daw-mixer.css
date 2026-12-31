@@ -128,6 +128,12 @@
 .ly-about { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0 } .ly-about p { margin: 0 } .ly-about label { display: flex; align-items: center; gap: 6px; font-weight: 600 }
 .ly-two { margin-top: auto; padding-top: 12px; border-top: 1px solid #e6eaea; align-self: stretch; display: flex; flex-direction: column; gap: 6px; align-items: flex-start }
 /* recordings card on a track that holds only recordings (ui/daw-voice.js) */
+.rec-card .rec-acts { align-items: center }
+.rec-card .rec-meter { flex: 1 1 72px }
+.rec-card .ly { overflow: auto; padding-block: var(--mod); box-sizing: border-box }
+.pl .rec-card .rec-wave { width: 100%; flex: none; height: 84px; background: var(--tint); border-radius: 6px; padding: 0 }
+.rec-wave canvas { display: block; width: 100%; height: 100% }
+.rec-card .rec-list { min-height: 48px }
 .rec-list { max-height: 220px }
 .pl .rec-row { box-sizing: border-box; width: 100%; min-height: 45px; padding: 6px 12px; display: flex; align-items: center; gap: 6px; text-align: start }
 .pl .rec-row:hover { background: rgba(28,30,33,.05) } .pl .rec-row:focus-visible { outline-offset: -3px }
@@ -139,6 +145,10 @@
 .pl .rec-card :is(.rec-row, .ly-vtag, .pl-b, .ly-say) { max-width: 100%; overflow-wrap: anywhere; white-space: normal }
 .phone .rec-card .ly { height: auto }
 .phone .rec-list { max-height: none; flex: none }
+/* At phone width put the take list after the controls, under the wave. */
+.phone .rec-card .g-in { flex-direction: column }
+.phone .rec-card .g-body, .phone .rec-card .ly:has(.rec-list) { display: contents }
+.phone .rec-card .rec-list { order: 1 }
 .rec-acts { display: flex; flex-wrap: wrap; gap: 6px }
 .rec-empty { justify-content: center; gap: 12px }
 .phone .ly-list { overflow: visible } .phone .lyr header { flex-wrap: wrap }
@@ -217,30 +227,33 @@
 .pl .mx-grid > button.off { color:#334956; background:#dee4ea }
 
 /* Inline comp lanes in Arrange (ui/daw-tracks.js, ui/daw-marks.js) and comp inspector (ui/daw-clips.js, ui/daw-voice.js) */
-.comp-toggle { position: absolute; top: 2px; z-index: 2; max-width: calc(100% - 6px); height: 18px; padding: 0 6px; border: 0; border-radius: 3px; background: rgba(25, 41, 54, .82); color: #fff; font: 600 12px/18px "Avenir Next", Avenir, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer }
+.comp-toggle { position: absolute; top: 0; min-width: 45px; min-height: 45px; z-index: 2; max-width: calc(100% - 6px); height: 18px; padding: 0 6px; border: 0; border-radius: 3px; background: rgba(25, 41, 54, .82); color: #fff; font: 600 12px/18px "Avenir Next", Avenir, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer }
 .comp-toggle:hover, .comp-toggle[aria-expanded=true] { background: #192936 }
 .clip4.comp-clip { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .65) }
 .comphead { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-inline: 24px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line, #d5dada); font-size: 12px }
 .comphead .comp-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
 .comphead .comp-actions { display: flex; align-items: center; gap: 3px; flex: none }
-.pl .comphead .pl-b { min-height: 24px; padding: 0 6px !important; font-size: 12px }
+.pl .comphead .pl-b { min-height: 45px; min-width: 45px; padding: 0 6px !important; font-size: 12px }
 .lane .compbar { position: relative; background: rgba(28, 30, 33, .03); border-bottom: 1px solid var(--line, #d5dada) }
 .comp-span { position: absolute; inset-block: 4px; display: flex; align-items: center; padding-inline: 6px; border-radius: 3px; background: color-mix(in srgb, var(--c) 18%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); font: 600 12px/1 "Avenir Next", Avenir, system-ui, sans-serif; color: var(--pl-ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .comp-lane-head { display: flex; align-items: center; padding-inline: 24px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line, #d5dada) }
-.pl .comp-lane-head .comp-audition { width: 100%; min-height: 30px; justify-content: flex-start; padding-inline: 6px; font-size: 12px }
+.pl .comp-lane-head .comp-audition { width: 100%; min-height: 45px; justify-content: flex-start; padding-inline: 6px; font-size: 12px }
 .lane .comprow { position: relative; border-bottom: 1px solid var(--line, #d5dada) }
 .comp-seg { position: absolute; inset-block: 3px; border-radius: 3px; overflow: hidden; cursor: crosshair; touch-action: pan-y; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 50%, transparent) }
 .comp-seg canvas { display: block; width: 100%; height: 100%; pointer-events: none }
 .comp-swipe { position: absolute; inset-block: 0; background: color-mix(in srgb, var(--lc) 34%, transparent); border-inline: 2px solid var(--lc); pointer-events: none }
 .arr.small .pl .comphead .pl-b, .arr.small .pl .comp-lane-head .comp-audition { min-height: var(--tap, 45px) }
-.comp-editor { display: flex; flex-direction: column; gap: 6px; padding: 12px }
-.comp-editor .comp-meta { color: var(--pl-soft); font-size: 14px }
-.comp-editor .comp-note { margin: 0; color: var(--pl-soft); font-size: 14px }
-.comp-lanes-summary { display: flex; flex-direction: column; gap: 3px }
-.comp-summary-row { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 6px; background: #f2f5f8 }
-.comp-summary-row.on { background: color-mix(in srgb, var(--lc) 14%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 40%, transparent) }
-.comp-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--lc) }
-.comp-lane-label { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pl .comp-editor { display: flex; flex-direction: column; box-sizing: border-box; height: auto; gap: var(--mod); padding: 12px; min-width: 0 }
+.comp-editor .rec-acts { align-items: center; overflow-wrap: anywhere }
+.pl .comp-editor :is(.lamp, .pl-b), .pl .rec-card :is(button, select) { min-height: 45px; min-width: 45px; white-space: normal; overflow-wrap: anywhere; height: auto }
+.rec-lanes > div { display: flex; align-items: center; gap: var(--mod); margin-top: var(--mod) }
+.pl .rec-lanes .lamp { width: 24%; padding-inline: var(--mod) }
+.comp-strip { flex: 1; min-width: 0; position: relative }
+.pl .comp-editor canvas { display: block; width: 100%; min-height: 0; height: 54px; touch-action: none; border-radius: 6px; background: var(--pl-face) }
+.pl .comp-editor .comp-main { flex: none; height: 84px; margin-inline-start: calc(24% + var(--mod)); width: calc(76% - var(--mod)) }
+.pl .comp-editor .comp-strip canvas { cursor: crosshair }
+.pl .wave-editor .wave-settings { flex-wrap: wrap }
+.pl .wave-editor .wave-settings > * { flex: 1 1 138px }
 .rec-comp { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 6px; background: #f2f5f8 }
 .rec-comp-lanes { display: flex; flex-wrap: wrap; gap: 3px }
 
@@ -258,3 +271,5 @@
 /* A narrow card can sit in a wide window. Wrap the actions as a group. */
 .pl .draw .g-sec > header:has(.instrument-name) .g-acts { max-width: 100%; flex-wrap: wrap; margin-left: auto }
 .sound > .instrument-name { position: relative }
+
+.rec-meter { height: 12px; border-radius: 6px; overflow: hidden; background: #d5dada; box-shadow: var(--pl-sunk) } .rec-meter i { display: block; height: 100%; transform-origin: left; transform: scaleX(0); background: #3aa35c } .rec-meter i.hot { background: #d2330f }

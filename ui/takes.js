@@ -23,6 +23,7 @@ async function read(id, fn) {
     await fn(x.length > n * 2 ? x.subarray(0, n * 2) : x, at);
   }
 }
+/** @param {number} id @param {number} k */
 async function part(id,k) {
   if (info(id)?.away) return localPart(id,k);
   if (web()) return web().takePart(id,k);
@@ -192,18 +193,35 @@ function outlined(x, at, to) {
     to[b * 2] = lo; to[b * 2 + 1] = hi;
   }
 }
+// Stereo min/max at Fit. Keep this small enough to reopen with the take index.
+// The wave view loads finer resolutions only where the hand goes.
+const coarse = (/** @type {number} */ frames) => new Int8Array(4 * Math.ceil(frames / 4096));
+/** @param {Float32Array} pair @param {number} at @param {Int8Array} out */
+function summarize(pair, at, out) {
+  for (let i = 0, j = at / 1024; i < pair.length; j += 4) {
+    let lowL = 0, highL = 0, lowR = 0, highR = 0;
+    for (const end = Math.min(pair.length, i + 8192); i < end; i += 2) {
+      const l=pair[i]??0, r=pair[i+1]??0;
+      lowL = Math.min(lowL,l); highL = Math.max(highL,l);
+      lowR = Math.min(lowR,r); highR = Math.max(highR,r);
+    }
+    out[j] = Math.max(-127, Math.round(lowL*127)); out[j+1] = Math.min(127, Math.round(highL*127));
+    out[j+2] = Math.max(-127, Math.round(lowR*127)); out[j+3] = Math.min(127, Math.round(highR*127));
+  }
+}
 /** a take put in: meta { name, bpm, rate }, its sound a part at a time (part(k) -> Float32Array). id 0: a new one. Its id */
 async function put(id, meta, frames, part) {
   if (!id && web() && frames > LONG) {
     await first;
     id = await M.call('audioReserve');
     if (!(id > 0)) throw Error('Could not reserve a recording');
-    const rec = { ...meta, id, frames, made: Date.now() };
+    const rec = { ...meta, id, frames, made: Date.now(), overview: frames > 64*PART ? coarse(frames) : null };
     try {
       for (let k = 0; k * PART < frames; ++k) {
         const x = await part(k);
         if (x.length < 2 * Math.min(PART, frames - k * PART)) throw Error('Incomplete recording');
         const pair = x.subarray(0, 2 * Math.min(PART, frames - k * PART));
+        if (rec.overview) summarize(pair, k * PART, rec.overview);
         const data = meta.pack ? Int16Array.from(pair, v => Math.max(-32768, Math.min(32767, Math.round(v * 32768)))) : pair;
         await tx('readwrite', (_, parts) => parts.put(data, [id, k]));
       }
@@ -213,6 +231,7 @@ async function put(id, meta, frames, part) {
       await root.S88Takes.forget(id).catch(() => {});
       throw error;
     }
+    if (rec.overview) pictures.set(id, rec.overview);
     kept.add(id);
     known?.set(id, rec);
     await M.refreshTakes();
@@ -245,11 +264,17 @@ const sounding = s => (s && s.tracks || []).flatMap(t => [t, t.kindWas?.AUDIO, t
 /** the Tape Table's recording, and its tape as it was worn when last saved */
 const tapeOf = s => { const t = s && s.tapeTable && s.tapeTable.tape; return t ? [t.media, t.worn].filter(id => id > 0) : []; };
 const idsOf = s => { const out = new Set(); for (const t of sounding(s)) { if (t.freeze) out.add(t.freeze.media); if (t.bounce) out.add(t.bounce.media); for (const c of t.clips || []) if (c.media > 0) out.add(c.media); for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0) out.add(l.media); } for (const id of tapeOf(s)) out.add(id); return out; };
+/** @param {number} id */
 async function keepOne(id) {
   const t = info(id); if (!t || t.kind === 'CUBE') return;
-  await read(id, async (x, at) => { await tx('readwrite', (_, p) => p.put(t.pack ? Int16Array.from(x, v => Math.max(-32768, Math.min(32767, Math.round(v * 32768)))) : x.slice(), [id, at / PART])); });
-  const rec = { id, name: t.name, bpm: t.bpm, rate: t.rate, ...(t.pack ? { pack: 1 } : {}), ...(t.mono ? { mono: 1 } : {}), frames: t.frames, made: Date.now() };
-  await tx('readwrite', k => k.put(rec)); kept.add(id); if (known) known.set(id, rec);
+  const overview = t.frames > 64*PART ? coarse(t.frames) : null;
+  await read(id, async (x, at) => {
+    if (overview) summarize(x, at, overview);
+    await tx('readwrite', (_, p) => p.put(t.pack ? Int16Array.from(x, v => Math.max(-32768, Math.min(32767, Math.round(v * 32768)))) : x.slice(), [id, at / PART])); });
+  const rec = { id, overview, name: t.name, bpm: t.bpm, rate: t.rate, ...(t.pack ? { pack: 1 } : {}), ...(t.mono ? { mono: 1 } : {}), frames: t.frames, made: Date.now() };
+  await tx('readwrite', k => k.put(rec));
+  if (overview) pictures.set(id,overview);
+  kept.add(id); if (known) known.set(id, rec);
   if (await away(rec)) await M.refreshTakes();
 }
 /** a long take that is kept here: the engine is told of it, and asks for the parts it plays (docs/ARCHITECTURE.md, Long recordings) */
@@ -449,6 +474,6 @@ if (M) {
   first = Promise.resolve(M.ready).then(async () => { await listKept(); await M.call('audioNext', 1000000 + Math.floor(Math.random() * 0x3F000000)); await M.refreshTakes(); }).catch(() => {}); // (ids of this visit's own: another tab's takes keep theirs)
   if (root.S88Doc) root.S88Doc.listeners.push(() => { for (const id of idsOf(M.song)) if (!info(id) || !kept.has(id) && !shipped(id)) { sync(); return; } });
 }
-root.S88Takes = { ready: () => first, picture: id => pictures.get(id) || null, PEAK, outlined, read, part, localPart, stored, whole, heard, inside, put, putDecoded, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { pictures.delete(id); await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
+root.S88Takes = { ready: () => first, coarse, summarize, picture: id => pictures.get(id) || known?.get(id)?.overview || null, PEAK, outlined, read, part, localPart, stored, whole, heard, inside, put, putDecoded, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { pictures.delete(id); await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
 if (root.S88Web) root.S88Web.recordings = root.S88Takes;
 })(window);
