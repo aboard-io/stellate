@@ -43,12 +43,12 @@ test('consumed touches update the baseline without zooming the outer map', () =>
   inner.over = true;
   send('touchmove', gap(120), true);
   assert.equal(turns.length, 1);
-  assert.equal(turns[0].deltaY, -Math.log(120 / 150) * 100);
-  assert.deepEqual([turns[0].clientX, turns[0].clientY], [39, 56]);
+  assert.equal(turns[0]?.deltaY, -Math.log(120 / 150) * 100);
+  assert.deepEqual([turns[0]?.clientX, turns[0]?.clientY], [39, 56]);
   inner.over = false;
   assert(send('touchmove', gap(96)).defaultPrevented);
   assert.equal(turns.length, 2);
-  assert.equal(turns[1].deltaY, -Math.log(96 / 120) * 100);
+  assert.equal(turns[1]?.deltaY, -Math.log(96 / 120) * 100);
 });
 
 test('the same handoff applies to modified wheel events and leaves ordinary scroll alone', () => {
@@ -60,6 +60,6 @@ test('the same handoff applies to modified wheel events and leaves ordinary scro
   inner.over = true;
   send('wheel', {...wheel, metaKey: true}, true);
   assert.equal(turns.length, 1);
-  assert.equal(turns[0].deltaY, 9);
-  assert.equal(turns[0].ctrlKey, true);
+  assert.equal(turns[0]?.deltaY, 9);
+  assert.equal(turns[0]?.ctrlKey, true);
 });
