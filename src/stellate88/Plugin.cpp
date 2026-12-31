@@ -768,8 +768,7 @@ public:
         double liveRate = 48000.0;
         std::string workerPath;
         std::shared_ptr<s88::host::PluginHostManager> registrySource;
-        std::map<std::string, std::pair<std::string, std::vector<uint8_t>>> liveStates;
-        std::map<std::string, std::string> liveStateRefs;
+        s88::host::OfflineStates states;
     };
 
     // Snapshot under studioLock so export and freeze render off the message thread.
@@ -783,73 +782,33 @@ public:
         snap.workerPath = hostManager.workerPath();
         snap.registrySource = std::make_shared<s88::host::PluginHostManager>();
         snap.registrySource->copyRegistryFrom(hostManager);
-        for (const auto& kv : hostManager.allSlots()) {
-            auto& slot = *kv.second;
-            if (!slot.live) continue;
-            std::vector<uint8_t> blob;
-            if (slot.live->getState(blob) && !blob.empty()) {
-                const auto ref = saveStateBlob(blob);
-                if (!ref.empty()) snap.liveStateRefs[kv.first] = ref;
-                snap.liveStates[kv.first] = { slot.spec.pluginId, std::move(blob) };
-            }
-        }
+        snap.states = hostManager.offlineStates(saveStateBlob);
         return snap;
-    }
-
-    static bool checkBounceWorkers(const s88::host::PluginHostManager& workers,
-                                   std::string& failedSlot, std::string& failedPlugin, std::string& failedError) {
-        for (const auto& kv : workers.allSlots()) {
-            const auto& slot = *kv.second;
-            if (slot.spec.bypass || slot.usingFreeze()) continue;
-            if (slot.crashed.load(std::memory_order_acquire) || !slot.live ||
-                slot.live->health() != s88::PluginState::Live) {
-                failedSlot = kv.first;
-                failedPlugin = slot.spec.name.empty() ? slot.spec.pluginId : slot.spec.name;
-                if (slot.live && !slot.live->spec().lastError.empty()) failedError = slot.live->spec().lastError;
-                else if (!slot.spec.lastError.empty()) failedError = slot.spec.lastError;
-                else failedError = "Plug-in crashed or stopped responding";
-                return false;
-            }
-        }
-        return true;
     }
 
     // The cloned studio gets its own offline workers even at the device's sample rate.
     static bool openBounceFromSnapshot(const BounceSnapshot& snap, s88::OfflineRender& bounce,
                                        s88::host::PluginHostManager& workers, double rate,
-                                       const std::string& forceLiveSlotId,
+                                       const std::string& forceLiveSlotId, const std::atomic<bool>* cancel,
                                        std::string& failedSlot, std::string& failedPlugin, std::string& failedError) {
         workers.setWorkerPath(snap.workerPath);
         if (snap.registrySource) workers.copyRegistryFrom(*snap.registrySource);
         const bool opened = bounce.openSnapshot(snap.bank, snap.media, snap.readAsset, snap.song, rate,
-            [&](const std::string& id, s88::PluginSlotSpec spec) {
+            [&](const std::string& id, s88::PluginSlotSpec spec) -> std::shared_ptr<s88::ExternalHostSlot> {
+                if (cancel && cancel->load(std::memory_order_acquire)) return nullptr; // (no more workers for a render nobody waits for)
                 if (!forceLiveSlotId.empty() && id == forceLiveSlotId) spec.preferFreeze = false;
-                if (const auto it = snap.liveStates.find(id);
-                    it != snap.liveStates.end() && it->second.first == spec.pluginId) {
+                if (const auto it = snap.states.live.find(id);
+                    it != snap.states.live.end() && it->second.first == spec.pluginId) {
                     spec.stateBlob = it->second.second;
                 }
                 if (spec.stateBlob.empty() && !spec.stateRef.empty()) loadStateBlob(spec.stateRef, spec.stateBlob);
                 auto slot = workers.resolve(id, spec, rate, 256);
-                if (!slot->spec.bypass && !slot->usingFreeze()) {
-                    if (slot->live && slot->live->health() == s88::PluginState::Live) {
-                        slot->live->setNonRealtime(true);
-                    }
-                    if (!slot->live || slot->live->health() != s88::PluginState::Live ||
-                        slot->crashed.load(std::memory_order_acquire)) {
-                        if (failedSlot.empty()) {
-                            failedSlot = id;
-                            failedPlugin = spec.name.empty() ? spec.pluginId : spec.name;
-                            failedError = !slot->spec.lastError.empty() ? slot->spec.lastError
-                                : (slot->live && !slot->live->spec().lastError.empty() ? slot->live->spec().lastError
-                                : "Plug-in failed to load for offline render");
-                        }
-                    }
-                }
+                // (what cannot play is told below, once the slots have their stems)
+                if (slot->live && slot->live->health() == s88::PluginState::Live) slot->live->setNonRealtime(true);
                 return slot;
             });
         if (!opened) return false;
-        if (!failedSlot.empty()) return false;
-        return checkBounceWorkers(workers, failedSlot, failedPlugin, failedError);
+        return workers.offlineReady(failedSlot, failedPlugin, failedError);
     }
 
     struct FreezeWorkResult {
@@ -896,14 +855,24 @@ public:
             }
         }
         const std::string targetId = isInstrument ? instKey : insKey;
-        if (const auto it = snap.liveStateRefs.find(targetId); it != snap.liveStateRefs.end()) {
+        if (const auto it = snap.states.held.find(targetId); it != snap.states.held.end()) {
+            res.failedSlot = targetId;
+            res.error = "Cannot freeze " + it->second;
+            return res;
+        }
+        if (const auto it = snap.states.refs.find(targetId); it != snap.states.refs.end()) {
             res.stateRef = it->second;
         }
 
         s88::host::PluginHostManager workers;
         auto bounce = std::make_unique<s88::OfflineRender>();
         std::string failedSlot, failedPlugin, failedError;
-        if (!openBounceFromSnapshot(snap, *bounce, workers, sr, targetId, failedSlot, failedPlugin, failedError)) {
+        if (!openBounceFromSnapshot(snap, *bounce, workers, sr, targetId, cancel.get(), failedSlot, failedPlugin, failedError)) {
+            if (cancel && cancel->load(std::memory_order_acquire)) {
+                res.cancelled = true;
+                res.error = "Freeze cancelled";
+                return res;
+            }
             res.failedSlot = failedSlot;
             res.failedPlugin = failedPlugin;
             res.error = !failedPlugin.empty()
@@ -938,7 +907,7 @@ public:
             [](int, auto) {},
             [&] {
                 if (cancel && cancel->load(std::memory_order_acquire)) return true;
-                if (!checkBounceWorkers(workers, failedSlot, failedPlugin, failedError)) {
+                if (!workers.offlineReady(failedSlot, failedPlugin, failedError)) {
                     workerDied = true;
                     return true;
                 }
@@ -954,7 +923,7 @@ public:
             res.interleaved.clear();
             return res;
         }
-        if (!done || workerDied || !checkBounceWorkers(workers, failedSlot, failedPlugin, failedError)) {
+        if (!done || workerDied || !workers.offlineReady(failedSlot, failedPlugin, failedError)) {
             res.failedSlot = failedSlot;
             res.failedPlugin = failedPlugin;
             res.error = !failedPlugin.empty()
@@ -982,7 +951,11 @@ public:
         s88::host::PluginHostManager workers;
         auto bounce = std::make_unique<s88::OfflineRender>();
         std::string failedSlot, failedPlugin, failedError;
-        if (!openBounceFromSnapshot(snap, *bounce, workers, sr, "", failedSlot, failedPlugin, failedError)) {
+        if (!openBounceFromSnapshot(snap, *bounce, workers, sr, "", cancel.get(), failedSlot, failedPlugin, failedError)) {
+            if (cancel && cancel->load(std::memory_order_acquire)) {
+                out.set("cancelled", true);
+                return out;
+            }
             if (!failedPlugin.empty()) {
                 out.set("failedPlugin", failedPlugin);
                 out.set("failedSlot", failedSlot);
@@ -1017,7 +990,7 @@ public:
             },
             [&] {
                 if (cancel && cancel->load(std::memory_order_acquire)) return true;
-                if (!checkBounceWorkers(workers, failedSlot, failedPlugin, failedError)) {
+                if (!workers.offlineReady(failedSlot, failedPlugin, failedError)) {
                     workerDied = true;
                     return true;
                 }
@@ -1029,7 +1002,7 @@ public:
             out.set("cancelled", true);
             return out;
         }
-        if (!done || workerDied || !checkBounceWorkers(workers, failedSlot, failedPlugin, failedError)) {
+        if (!done || workerDied || !workers.offlineReady(failedSlot, failedPlugin, failedError)) {
             out.set("failedPlugin", failedPlugin);
             out.set("failedSlot", failedSlot);
             out.set("error", !failedPlugin.empty()
@@ -1192,7 +1165,9 @@ public:
     }
 
     ~Editor() override {
+        // (each ends at its next block, plug-in or 20 ms: none is waited out)
         if (bounceCancel) bounceCancel->store(true, std::memory_order_release);
+        scanCancel->store(true, std::memory_order_release);
         bouncePool.removeAllJobs(true, -1);
         analysis.removeAllJobs(true, -1);
         proc.onPluginEvent = nullptr;
@@ -1328,6 +1303,7 @@ private:
     juce::ThreadPool analysis { 1 };
     juce::ThreadPool bouncePool { 1 };
     std::shared_ptr<std::atomic<bool>> bounceCancel = std::make_shared<std::atomic<bool>>(false);
+    const std::shared_ptr<std::atomic<bool>> scanCancel = std::make_shared<std::atomic<bool>>(false);
     std::shared_ptr<std::atomic<bool>> bounceBusy = std::make_shared<std::atomic<bool>>(false);
     void findNotes(const s88::Json& opts, Done done) {
         s88::Media media;
@@ -1371,8 +1347,8 @@ private:
         // and only inspect `page` inside callAsync on the JUCE message thread.
         auto* hostMgr = &proc.hostManager;
         juce::Component::SafePointer<Editor> page(this);
-        analysis.addJob([page, hostMgr, dirs = std::move(dirs), done = std::move(done)] {
-            const auto out = hostMgr->scanDirectoriesJson(dirs);
+        analysis.addJob([page, hostMgr, cancel = scanCancel, dirs = std::move(dirs), done = std::move(done)] {
+            const auto out = hostMgr->scanDirectoriesJson(dirs, cancel.get());
             juce::MessageManager::callAsync([page, out, done = std::move(done)] {
                 if (!page) return;
                 done(toVar(out));
