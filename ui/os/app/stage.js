@@ -147,6 +147,22 @@ function seat(s, q) {
   return ops;
 }
 
+// ======================================================================= one after another round the same path
+/** who goes round with strip A: the voices of its track where they stand apart, or all that stand @param {Song} s @param {Strip} a @returns {Strip[]} */
+const company = (s, a) => {
+  const apart = a.t != null && a.pad == null ? s.tracks[a.t]?.voicePlaces : null;
+  if (apart?.length) return apart.map((/** @type {unknown} */ _, /** @type {number} */ v) => ({ t: a.t, v }));
+  const all = standing(s);
+  return all.length ? all : strips(s);
+};
+const moves = (/** @type {Song} */ s, /** @type {Strip} */ a) => { const r = read(s, a); return lfoOf(a.v != null ? r?.lfo : r?.spaceLfo); };
+const after = (/** @type {number} */ i, /** @type {number} */ n) => Math.round(i / n * 360) % 360;
+/** do they all make one movement, each the same way behind the one before? @param {Strip} a @param {Song} s */
+const inCanon = (a, s = song()) => {
+  const all = company(s, a).map(x => moves(s, x)), lead = all[0];
+  return all.length > 1 && !!lead?.shape && all.every((x, i) => x.phase === after(i, all.length) && ['shape', 'rate', 'sync', 'size', 'tilt'].every(k => Reflect.get(x, k) === Reflect.get(lead, k)));
+};
+
 // ======================================================================= the commands
 /** turned on; and if nobody stood there, everybody comes on @param {any} s @param {any} [more] */
 const on = (s, more = {}) => { const q = { on: 1, ...more }, come = enter(as(s, q)), ops = [...set(s, q), ...come]; return come.length ? levelled(s, ops) : ops; };
@@ -203,18 +219,14 @@ C.defs('mix', [
       });
       return [...set(c.s, { on: 1 }), ...(tr.depth == null ? put(c.s, { t }, { depth: FRONT }) : []), O.set(['tracks', t, 'voicePlaces'], list)];
     } },
-  { id: 'stage.canon', args: {}, writes, icon: 'wave', label: () => msg('stage-canon'), tip: () => msg('stage-canon-tip'),
-    when: (/** @type {CommandCtx} */ c) => standing(c.s).length > 0 || strips(c.s).length > 0, whyNot: () => msg('stage-not-on'), gen: () => ({}),
-    run: (/** @type {CommandCtx} */ c) => {
-      const base = standing(c.s);
-      const list = (base.length ? base : strips(c.s)).flatMap(a => {
-        const trk = a.t;
-        const vps = trk != null ? c.s.tracks[trk]?.voicePlaces : null;
-        return vps?.length && trk != null ? vps.map((_, v) => ({ t: trk, v })) : [a];
-      });
-      const getL = (/** @type {Strip} */ a) => { const r = read(c.s, a); return lfoOf(a.v != null ? r?.lfo : r?.spaceLfo); };
-      const mv = list.filter(a => getL(a).shape > 0), act = mv.length ? mv : list;
-      return [...set(c.s, { on: 1 }), ...enter(as(c.s, { on: 1 })), ...act.flatMap((a, i) => put(c.s, a, { lfo: { ...getL(a), shape: getL(a).shape || 1, phase: Math.round(i / Math.max(1, act.length) * 360) % 360 } }))];
+  { id: 'stage.canon', toggles: true, args: strip, writes, icon: 'wave', label: () => msg('stage-canon'), tip: () => msg('stage-canon-tip'),
+    on: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => inCanon(mine(c, a), c.s),
+    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => company(c.s, mine(c, a)).length > 1, whyNot: () => msg('stage-canon-alone'),
+    gen: (/** @type {CommandCtx} */ c) => company(c.s, { t: c.t }).length > 1 ? {} : null,
+    run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+      const own = mine(c, a), all = company(c.s, own), off = inCanon(own, c.s), first = moves(c.s, own);
+      const lead = first.shape ? first : all.map(x => moves(c.s, x)).find(x => x.shape) || { ...first, shape: 1 };
+      return [...set(c.s, { on: 1 }), ...enter(as(c.s, { on: 1 })), ...all.flatMap((x, i) => put(c.s, x, { lfo: { ...lead, size: lead.size || LFO_DEF.size, phase: off ? 0 : after(i, all.length) } }))];
     } },
   { id: 'stage.leave', args: strip, writes, icon: 'del', label: () => msg('stage-leave'), tip: () => msg('stage-leave-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => read(c.s, mine(c, a))?.depth != null, whyNot: () => msg('stage-not-on'),
     needs: () => ['stage.place', { t: 0, x: 0, depth: FRONT }], gen: (/** @type {any} */ c) => standing(c.s)[0] || null, run: (/** @type {any} */ c, /** @type {any} */ a) => put(c.s, mine(c, a), null) },
@@ -222,5 +234,5 @@ C.defs('mix', [
     gen: (/** @type {any} */ c, /** @type {() => number} */ r) => ({ id: ids[Math.floor(r() * ids.length)] }),
     run: (/** @type {any} */ c, /** @type {any} */ a) => { const q = /** @type {any} */ (PRESETS)[a.id], room = { on: 1, size: q.size, walls: q.walls, ear: q.ear, mix: q.mix ?? 100 }; return levelled(c.s, [...set(c.s, room), ...seat(as(c.s, room), q)]); } },
 ]);
-A.stage = { DEFAULTS, KEYS, PRESETS, FRONT, LFO_DEF, lfoOf, of, on: (s = song()) => !!s?.stage && of(s).on !== 0, at, at3d, stands, strips, drums, standing, whyNot, pathOf, nameOf };
+A.stage = { DEFAULTS, KEYS, PRESETS, FRONT, LFO_DEF, lfoOf, of, on: (s = song()) => !!s?.stage && of(s).on !== 0, at, at3d, stands, strips, drums, standing, whyNot, pathOf, nameOf, inCanon };
 })();

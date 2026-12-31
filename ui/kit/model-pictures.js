@@ -3,6 +3,8 @@
 //   S88ModelPictures.host({song, command, render})   the page, once: its song and how to change it
 //   S88ModelPictures.tick(now)                       each frame: draws the pictures whose settings changed
 //   S88ModelPictures.mics(track)                     the pair put up, or taken down
+//   S88ModelPictures.ears(track)                     the pair alone, to lie over a photograph beside it (svg[data-mp-mics])
+//   S88ModelPictures.pair(track, set, gesture)       their distance and pattern, from a control elsewhere on the page
 //   S88ModelPictures.draw(op, patch, w, h, more)     one picture as SVG text, anywhere
 //                                                    (more: { key, dry, bare, still }: still, nothing in it can be moved)
 //
@@ -41,7 +43,12 @@ function start(s) {
 /** the patch as drawn: a pair not put up yet, and never moved, waits at its start */
 function ready(op, patch) {
   const s = X.of(op), fresh = s && patch && !mic(patch, 'micPair') && SPOTS.every(k => mic(patch, k) === MIC[k]);
-  return fresh ? { ...patch, ...start(s) } : patch;
+  return fresh ? { ...patch, ...started(op, patch, s) } : patch;
+}
+/** the same, with the left microphone at the left of the photograph also where that was taken from the other side */
+function started(op, patch, s) {
+  const at = start(s), z = scene(op, patch, 640, 400);
+  return z?.v.flip ? { micLX: at.micRX, micLY: at.micRY, micRX: at.micLX, micRY: at.micLY } : at;
 }
 const place = (s, patch, e) => [s.w * mic(patch, 'mic' + e + 'X') / 100, s.d * mic(patch, 'mic' + e + 'Y') / 100];
 
@@ -55,6 +62,55 @@ function lie(s, w, h, foot = 20) {
     to: p => (turn ? [ox + (s.d - p[1]) * k, oy + p[0] * k] : [ox + p[0] * k, oy + p[1] * k]),
     from: q => (turn ? [(q[1] - oy) / k, s.d - (q[0] - ox) / k] : [(q[0] - ox) / k, (q[1] - oy) / k]),
     at: turn ? `matrix(0 ${k} ${-k} 0 ${ox + s.d * k} ${oy})` : `matrix(${k} 0 0 ${k} ${ox} ${oy})` };
+}
+/** Where an instrument is in its photograph, in the photograph's own 640 by 400: the photographs lie on one flat ground, so it is
+ * what differs from the corner. The whole of it until it has been looked at.
+ * @type {Map<string, number[]>} */
+const framed = new Map();
+const WHOLE = [0, 0, 640, 400];
+/** @param {string} src */
+function frameOf(src) {
+  const known = framed.get(src);
+  if (known || !doc || typeof root.Image !== 'function') return known || WHOLE;
+  framed.set(src, WHOLE);
+  const img = new root.Image();
+  img.onload = () => {
+    try {
+      const w = 160, h = 100, c = doc.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0, w, h);
+      const box = bounds(g.getImageData(0, 0, w, h).data, w, h);
+      if (box) { framed.set(src, box); looked = 0; root.S88Frames?.stir(); }
+    } catch { /* a photograph that may not be read: the whole of it */ }
+  };
+  img.src = src;
+  return WHOLE;
+}
+/** what is not the ground, in 640 by 400, with a little air round it, or null
+ * @param {ArrayLike<number>} px @param {number} w @param {number} h */
+function bounds(px, w, h) {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; ++y) for (let x = 0; x < w; ++x) {
+    const i = 4 * (y * w + x), far = Math.abs(px[i] - px[0]) + Math.abs(px[i + 1] - px[1]) + Math.abs(px[i + 2] - px[2]);
+    if (far > 36 || Math.abs(px[i + 3] - px[3]) > 60) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  }
+  if (x1 - x0 < w / 10 || y1 - y0 < h / 10) return null;
+  const kx = 640 / w, ky = 400 / h, air = 14;
+  return [Math.max(0, x0 * kx - air), Math.max(0, y0 * ky - air), Math.min(640, (x1 + 1) * kx + air), Math.min(400, (y1 + 1) * ky + air)];
+}
+/** Where a place on the instrument comes in its photograph, drawn in rect [x, y, w, h]. Some were photographed from the side the
+ * plan is not drawn from: where they are played says which, and then left is right.
+ * @param {any} s @param {any} t @param {{src: string, points?: number[][]}} picture @param {number[]} rect */
+function onPhoto(s, t, picture, rect) {
+  const f = frameOf(picture.src), kx = rect[2] / 640, ky = rect[3] / 400;
+  const x0 = rect[0] + f[0] * kx, y0 = rect[1] + f[1] * ky, W = (f[2] - f[0]) * kx, H = (f[3] - f[1]) * ky;
+  const seen = picture.points?.[1], drawn = t.at(.5)[0] / s.w - .5, there = seen ? (seen[0] - 320) / 640 : 0;
+  const flip = drawn * there < 0 && Math.min(Math.abs(drawn), Math.abs(there)) > .08;
+  const across = (/** @type {number} */ v) => (flip ? 1 - v : v);
+  return { k: W / s.w, turn: false, flip, ox: x0, oy: y0,
+    to: p => [x0 + across(p[0] / s.w) * W, y0 + p[1] / s.d * H],
+    from: q => [across((q[0] - x0) / W) * s.w, (q[1] - y0) / H * s.d] };
 }
 // A raw layer (including a fitted recording) can share the same body.
 const bodies = new Map();
@@ -98,7 +154,7 @@ function photo(op, patch) {
 }
 /**
  * @param {Operator} op @param {Patch} patch @param {number} w @param {number} h
- * @param {{bare?:boolean,key?:number}} more
+ * @param {{bare?:boolean,key?:number,rect?:number[]}} more rect: where its photograph is, when it is drawn by the page
  */
 function scene(op, patch, w, h, more = {}) {
   const s = X.of(op);
@@ -107,7 +163,8 @@ function scene(op, patch, w, h, more = {}) {
   const picture = photo(op, patch), height = h - (more.bare ? 20 : footOf(w));
   const scale = Math.min(w / 640, height / 400);
   const project = (/** @type {number[]} */ [x=0,y=0]) => [w/2+(x-320)*scale,height/2+(y-200)*scale];
-  return { picture, height, project, s, c, t, key, v: lie(s, w, h, more.bare ? 20 : footOf(w)), now: t.field ? c.v(t.field) : .5, on: !!mic(patch, 'micPair') };
+  const rect = more.rect || [w / 2 - 320 * scale, height / 2 - 200 * scale, 640 * scale, 400 * scale];
+  return { picture, height, project, s, c, t, key, v: picture ? onPhoto(s, t, picture, rect) : lie(s, w, h, more.bare ? 20 : footOf(w)), now: t.field ? c.v(t.field) : .5, on: !!mic(patch, 'micPair') };
 }
 const words = (z, patch) => ({ how: z.t.say(z.now),
   mics: z.on ? msg('model-pictures-mics-away', { far: X.cm(far(patch)) }) : msg('model-pictures-no-mics') });
@@ -115,15 +172,16 @@ const words = (z, patch) => ({ how: z.t.say(z.now),
 // Keep the image and the contacts in the same 640 by 400 space. Use the
 // letterbox for the grips, reserving just enough space when the fit is close.
 // Each grip owns a disjoint slot even at the two limits of its travel.
-/** @param {number} w @param {number} h @param {number} count */
-function layout(w, h, count) {
+// corners: 2 where the microphones' switch has one too, at the end of the first bank.
+/** @param {number} w @param {number} h @param {number} count @param {number} [corners] */
+function layout(w, h, count, corners = 1) {
   const n = Math.ceil(count / 2) || 1, edge = count ? 44 : 0;
   const sides = h >= (n + 1) * edge && (w - 2 * edge) / 640 >= (h - 2 * edge) / 400;
   const scale = Math.min((w - (sides ? 2 * edge : 0)) / 640, (h - (sides ? 0 : 2 * edge)) / 400);
   const width = 640 * scale, height = 400 * scale;
   const left = (w - width) / 2, top = (h - height) / 2;
   // Leave the last corner free for the switch.
-  const slot = (/** @type {number} */ i) => ((sides ? h : w) - (i < n ? 0 : edge)) / n;
+  const slot = (/** @type {number} */ i) => ((sides ? h : w) - (i < n && corners < 2 ? 0 : edge)) / n;
   function at(/** @type {number} */ i, /** @type {number} */ value) {
     const along = (i % n + .5) * slot(i) + (value - .5) * Math.min(96, slot(i) - edge) * (sides ? -1 : 1);
     const across = i < n ? edge / 2 : (sides ? w : h) - edge / 2;
@@ -139,11 +197,15 @@ function layout(w, h, count) {
 let gesture = 0;
 const pinned = new Set();
 let lastTouch = '', until = 0;
-/** @param {Portrait} picture @param {string} name @param {PortraitBar[]} bars */
-function portrait(picture, name, bars) {
+/** @param {Portrait} picture @param {string} name @param {PortraitBar[]} bars
+ * @param {{track?: number, mics?: boolean}} [more] track: whose microphones stand over it; mics: with their switch in a corner */
+function portrait(picture, name, bars, more = {}) {
   const { h } = root.S88Plain, points = picture.points;
   const img = h('img', { src: picture.src, loading: 'lazy', decoding: 'async', alt: name, draggable: 'false' });
   const box = h('div', { class: 'mp-portrait', role: 'group', 'aria-label': name }, img);
+  const track = more.track, lamp = track != null && more.mics ? micButton(track) : null;
+  if (track != null) box.append(ears(track));
+  if (lamp) box.append(lamp);
   let timer = 0, closed = false;
   /** @type {ResizeObserver | undefined} */ let observer;
   /** @type {MutationObserver | undefined} */ let life;
@@ -361,7 +423,8 @@ function portrait(picture, name, bars) {
     if (closed || !box.isConnected) return close();
     for (const {contentRect: {width, height}} of entries) {
       if (!width || !height) continue;
-      fit = layout(width, height, grips.length);
+      fit = layout(width, height, grips.length, lamp ? 2 : 1);
+      lamp?.classList.toggle('mp-high', !fit.sides);
       Object.assign(img.style, {width:fit.width+'px',height:fit.height+'px',left:fit.left+'px',top:fit.top+'px'});
       // Keep keyboard order equal to the sliders. Visually place each bank
       // nearest its contacts and in projection order to avoid crossing stems.
@@ -390,12 +453,12 @@ function portrait(picture, name, bars) {
 
 /** Keep all eight in a single section. A prepacked pile bypasses shape
  * folding (including the envelope) and preserves the native binding order.
- * @param {Portrait} picture @param {string} name @param {PortraitBar[]} list */
-function panel(picture, name, list) {
+ * @param {Portrait} picture @param {string} name @param {PortraitBar[]} list @param {number} [track] whose microphones it has */
+function panel(picture, name, list, track) {
   list.forEach(bar => bar.stand?.(false));
   const pile = root.S88Plain.h('div', { class:'rg-pile', style:{'--rows':4} }, list);
   return { cls:'inst mp-card', all:true, sections:[{ w:[1,1,99], fits:true,
-    body:() => portrait(picture,name,list), list:[Object.assign(pile,{across:2,down:99})] }] };
+    body:() => portrait(picture,name,list,{track,mics:true}), list:[Object.assign(pile,{across:2,down:99})] }] };
 }
 
 // ================================================================== a grip
@@ -405,7 +468,9 @@ function arrows(x, y, turn) {
   const one = a => `<path class="mp-arrow" transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)})" d="M-8 0H8M-4.5-3.5L-8 0L-4.5 3.5M4.5-3.5L8 0L4.5 3.5"/>`;
   return turn == null ? one(0) + one(90) : one(turn);
 }
-/** g: {id, name, x, y: the middle of its capsule, turn, say, value, held} */
+/** a microphone, small, in its capsule */
+const micSign = (/** @type {number} */ x, /** @type {number} */ y) => `<path class="mp-arrow" transform="translate(${f1(x)} ${f1(y)})" d="M0-8a3 3 0 0 1 3 3v3a3 3 0 0 1-6 0v-3a3 3 0 0 1 3-3M-6-2a6 6 0 0 0 12 0M0 4v4"/>`;
+/** g: {id, name, x, y: the middle of its capsule, turn, say, value, held, sign: drawn in place of its arrows} */
 function grip(g) {
   const w = wide(g.name), h = TALL, W = Math.max(REACHED, w), left = g.x - w / 2;
   return `<g class="mp-grab${g.held ? ' mp-held' : ''}" data-g="${g.id}" tabindex="0" role="slider" aria-label="${esc(g.label || g.name)}"`
@@ -413,7 +478,7 @@ function grip(g) {
     + (g.stem ? `<path class="mp-stem" d="M${f1(g.stem[0])} ${f1(g.stem[1])}L${f1(g.x)} ${f1(g.y)}"/><circle class="mp-dot" cx="${f1(g.stem[0])}" cy="${f1(g.stem[1])}" r="4"/>` : '')
     + `<rect class="mp-ring" x="${f1(g.x - W / 2)}" y="${f1(g.y - REACHED / 2)}" width="${f1(W)}" height="${REACHED}"/>`
     + `<rect class="mp-cap" x="${f1(left)}" y="${f1(g.y - h / 2)}" width="${f1(w)}" height="${h}" rx="${h / 2}"/>`
-    + arrows(left + 15, g.y, g.turn)
+    + (g.sign || arrows(left + 15, g.y, g.turn))
     + `<text class="mp-name" x="${f1(left + 26)}" y="${f1(g.y + 4.5)}">${esc(g.name)}</text></g>`;
 }
 /** a microphone's second way, for a screen reader: down. It is not a stop of the Tab key, since the arrows go both ways */
@@ -441,10 +506,10 @@ function standOff(at, name, w, h, taken, first = []) {
   return ways.reduce((a, b) => (cost(b) < cost(a) ? b : a));
 }
 /** The microphones' capsules, each on its microphone unless the other's is there or the picture ends: then it stands off, on a stem */
-function pair(z, patch, w, h, offs = {}, taken = []) {
-  if (!z.on) return [];
+function pair(z, patch, w, h, offs = {}, taken = [], always = false) {
+  if (!z.on && !always) return [];
   return ['L', 'R'].map(e => {
-    const at = z.v.to(place(z.s, patch, e)), off = offs[e] = offs[e] || standOff(at, e, w, h - footOf(w), taken, [[0, 0]]), W = wide(e) / 2 + 4;
+    const at = z.v.to(place(z.s, patch, e)), off = offs[e] = offs[e] || standOff(at, e, w, always ? h : h - footOf(w), taken, [[0, 0]]), W = wide(e) / 2 + 4;
     const x = clamp(at[0] + off[0], W, w - W), y = clamp(at[1] + off[1], TALL / 2 + 3, h - TALL / 2 - 2);
     taken.push({ x, y, w: W });
     return { id: e, part: at, x, y, stem: Math.hypot(x - at[0], y - at[1]) > 6 ? at : null };
@@ -489,18 +554,27 @@ function draw(op, patch, w, h, more = {}) {
   const stems = own.map(m => `<g data-of="${m.id}">` + rail(m.line)
     + `<path class="mp-stem" d="M${f1(m.part[0])} ${f1(m.part[1])}L${f1(m.x)} ${f1(m.y)}"/><circle class="mp-dot" cx="${f1(m.part[0])}" cy="${f1(m.part[1])}" r="4"/></g>`).join('');
   // (as it lies in the picture: a piano on its side has its own width going down)
-  const onIt = e => { const m = place(s, patch, e); return v.turn ? [s.d - m[1], m[0]] : m; }, over = v.turn ? [s.d, s.w] : [s.w, s.d];
+  const onIt = e => { const m = place(s, patch, e); return v.turn ? [s.d - m[1], m[0]] : v.flip ? [s.w - m[0], m[1]] : m; }, over = v.turn ? [s.d, s.w] : [s.w, s.d];
   const spotOf = e => { const m = onIt(e); return msg('model-pictures-mic-at', { across: X.cm(m[0]), down: X.cm(m[1]) }); };
   const taken = own.find(m => m.id === held), say = taken ? taken.say : held === 'L' || held === 'R' ? spotOf(held) : t.say(z.now);
   const still = ([x, y], e) => `<circle class="mp-mic" cx="${f1(x)}" cy="${f1(y)}" r="9"/><text class="mp-ltr" x="${f1(x)}" y="${f1(y + 4)}">${e}</text>`;
-  const ears = more.dry || !z.on ? '' : more.still ? ['L', 'R'].map(e => still(v.to(place(s, patch, e)), e)).join('')
-    : pair(z, patch, w, h, more.offs).map(p => {
-      const e = p.id, m = onIt(e), name = msg(e === 'L' ? 'model-pictures-left-mic' : 'model-pictures-right-mic');
-      return down(e, msg('model-pictures-down', { name }), m[1] / over[1] * 100, msg('model-pictures-from-top', { far: X.cm(m[1]) }))
-        + grip({ ...p, name: e, label: msg('model-pictures-across', { name }), value: m[0] / over[0] * 100, say: msg('model-pictures-from-left', { far: X.cm(m[0]) }), held: held === e });
-    }).join('');
+  const ears = more.dry || !z.on ? '' : more.still ? ['L', 'R'].map(e => still(v.to(place(s, patch, e)), e)).join('') : capsules(z, patch, w, h, more, onIt, over);
   return body + stems
     + own.map(m => grip({ ...m, held: held === m.id })).join('') + ears + (more.bare ? '' : foot(z, w, h, say));
+}
+/** the two microphones, each with a slider for either way it goes. always: also while the pair is down, waiting where it would start */
+function capsules(z, patch, w, h, more, onIt, over, always = false) {
+  return pair(z, patch, w, h, more.offs, [], always).map(p => {
+    const e = p.id, m = onIt(e), name = msg(e === 'L' ? 'model-pictures-left-mic' : 'model-pictures-right-mic');
+    return down(e, msg('model-pictures-down', { name }), m[1] / over[1] * 100, msg('model-pictures-from-top', { far: X.cm(m[1]) }))
+      + grip({ ...p, name: e, label: msg('model-pictures-across', { name }), value: m[0] / over[0] * 100, say: msg('model-pictures-from-left', { far: X.cm(m[0]) }), held: more.held === e, sign: micSign(p.x - wide(e) / 2 + 15, p.y) });
+  }).join('');
+}
+/** the pair and nothing else, over a photograph that the page draws: up or down, they are always there to take */
+function drawEars(op, patch, w, h, more) {
+  patch = ready(op, patch);
+  const z = scene(op, patch, w, h, more);
+  return z ? capsules(z, patch, w, h, more, e => { const m = place(z.s, patch, e); return z.v.flip ? [z.s.w - m[0], m[1]] : m; }, [z.s.w, z.s.d], true) : '';
 }
 /** what one microphone hears round itself, r at its most */
 function lobe(kind, x, y, r) {
@@ -564,9 +638,16 @@ function put(t, set, label, quiet) {
   looked = 0;
 }
 const MICS = 'MICROPHONES';
+/** the photograph that the pair lies over: where it is in their own picture, letterboxed as the page has it */
+function under640(svg, w, h) {
+  if (!svg.hasAttribute('data-mp-mics')) return undefined;
+  const img = svg.parentElement?.querySelector('img'), a = img?.getBoundingClientRect(), b = svg.getBoundingClientRect();
+  const [x, y, W, H] = a?.width && a.height ? [a.left - b.left, a.top - b.top, a.width, a.height] : [0, 0, w, h], k = Math.min(W / 640, H / 400);
+  return [x + W / 2 - 320 * k, y + H / 2 - 200 * k, 640 * k, 400 * k];
+}
 /** a picture on the page as it is now: its scene, and what moves in it by its id */
 function now(svg, t) {
-  const op = opOf(t), p = ready(op, patchOf(t)), w = svg.clientWidth, h = svg.clientHeight, z = scene(op, p, w, h, { key: keyOf(t) });
+  const op = opOf(t), p = ready(op, patchOf(t)), w = svg.clientWidth, h = svg.clientHeight, z = scene(op, p, w, h, { key: keyOf(t), rect: under640(svg, w, h) });
   return z && { op, p, w, h, z, part: id => parts(z, p, w, h).find(m => m.id === id) };
 }
 /** where what is held was when it was taken, in the picture's own pixels, and how much slower than the hand it goes: a part with
@@ -604,7 +685,7 @@ function to(svg, t, id, x, y) {
 function back(svg, t, id) {
   const q = now(svg, t);
   if (!q) return;
-  const s0 = start(q.z.s), m = q.part(id);
+  const s0 = started(q.op, q.p, q.z.s), m = q.part(id);
   turn++;
   if (id === 'L' || id === 'R') put(t, { micPair: 1, ['mic' + id + 'X']: s0['mic' + id + 'X'], ['mic' + id + 'Y']: s0['mic' + id + 'Y'] }, MICS);
   else if (id === 'far') put(t, { micPair: 1, micHeight: MIC.micHeight }, MICS);
@@ -616,16 +697,19 @@ function back(svg, t, id) {
 function paint(svg, t) {
   const op = opOf(t), p = patchOf(t), w = svg.clientWidth, h = svg.clientHeight, side = svg.hasAttribute('data-mp-side');
   if (!op || !w || !h) return;
-  const held = drag && drag.t === t && drag.moved ? drag.id : '', offs = held ? drag.offs : {}, key = [stamp(t, op, p), w, h, held].join('|');
+  const alone = svg.hasAttribute('data-mp-mics'), rect = under640(svg, w, h), shot = photo(op, p);
+  const held = drag && drag.t === t && drag.moved ? drag.id : '', offs = held ? drag.offs : {};
+  const key = [stamp(t, op, p), w, h, held, rect?.map(f1), shot && framed.get(shot.src)].join('|');
   if (said.get(svg) === key) return;
   said.set(svg, key);
-  const had = svg.contains(doc.activeElement) && doc.activeElement.getAttribute('data-g'), more = { key: keyOf(t), held, offs };
-  svg.innerHTML = side ? beside(op, p, w, h, more) : draw(op, p, w, h, more);
+  const had = svg.contains(doc.activeElement) && doc.activeElement.getAttribute('data-g'), more = { key: keyOf(t), held, offs, rect };
+  svg.innerHTML = side ? beside(op, p, w, h, more) : alone ? drawEars(op, p, w, h, more) : draw(op, p, w, h, more);
+  if (alone) svg.classList.toggle('mp-down-pair', !mic(p, 'micPair'));
   svg.classList.toggle('mp-moving', !!held);
   if (root.S88Hold?.over) { svg.classList.add('mp-over'); for (const e of svg.querySelectorAll(OWN)) fingers(e); }
   if (!side && !held) stood.set(svg, offs);
   const z = scene(op, p, w, h, more);
-  if (z) { const q = words(z, p); svg.setAttribute('aria-label', side ? msg('model-picture-side', { microphones: q.mics }) : z.s.name + '. ' + q.how + '. ' + q.mics); }
+  if (z) { const q = words(z, p); svg.setAttribute('aria-label', alone ? q.mics : side ? msg('model-picture-side', { microphones: q.mics }) : z.s.name + '. ' + q.how + '. ' + q.mics); }
   const g = had && gripOf(svg, had);
   if (g) g.focus({ preventScroll: true });
 }
@@ -670,7 +754,7 @@ function nudge(q, d, by) {
   if (q.id === 'far') return put(q.t, { micPair: 1, micHeight: pc(Math.round(at('micHeight')) + (d[0] - d[1]) * by) }, MICS);
   if (q.id[0] === 'L' || q.id[0] === 'R') {
     if (q.id[1]) d = [0, d[1] - d[0]]; // (the slider that goes down only: every arrow is up or down)
-    const e = q.id[0], m = here.z.v.turn ? [d[1], -d[0]] : d, x = 'mic' + e + 'X', y = 'mic' + e + 'Y';
+    const e = q.id[0], m = here.z.v.turn ? [d[1], -d[0]] : here.z.v.flip ? [-d[0], d[1]] : d, x = 'mic' + e + 'X', y = 'mic' + e + 'Y';
     return put(q.t, { micPair: 1, [x]: pc(at(x) + m[0] * by), [y]: pc(at(y) + m[1] * by) }, MICS);
   }
   const m = here.part(q.id), a = m.line[0], b = m.line[24], most = X.most(m.field), along = (b[0] - a[0]) * d[0] + (b[1] - a[1]) * d[1];
@@ -731,11 +815,38 @@ function bind() {
     tick(root.performance.now() + 100); host.render();
   }, true);
 }
+/** the pair alone, over the photograph beside it: it lies over all of what holds that, and only the two take a hand
+ * @param {number} t the track */
+function ears(t) {
+  const e = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  e.setAttribute('class', 'mp mp-ears'); e.setAttribute('role', 'group'); e.setAttribute('data-mp', String(t)); e.setAttribute('data-mp-mics', '');
+  return e;
+}
+/** the switch of the pair, for the corner of a photograph @param {number} t */
+function micButton(t) {
+  const on = !!pairOf(t).micPair, name = msg(on ? 'parts-take-the-microphones-down' : 'parts-put-up-two-microphones');
+  const b = root.S88Plain.h('button', { type: 'button', class: 'mp-mics', 'data-k': 'mics', title: name, 'aria-label': msg('parts-microphones'),
+    'aria-pressed': String(on), onclick: () => mics(t) });
+  b.innerHTML = '<svg viewBox="-12 -12 24 24" aria-hidden="true">' + micSign(0, 0) + '</svg>';
+  return b;
+}
+let reached = '';
+/** their distance, or what they hear, from a control elsewhere: it puts them up. One gesture is one step of undo
+ * @param {number} t @param {Record<string, number>} set @param {string} [gesture] */
+function pairSet(t, set, gesture = '') {
+  if (!gesture || gesture !== reached) turn++;
+  reached = gesture;
+  put(t, { micPair: 1, ...set }, MICS);
+}
+/** what the pair of a track is set to, all of it @param {number} t */
+const pairOf = t => { const p = patchOf(t); return Object.fromEntries(Object.keys(MIC).map(k => [k, mic(p, k)])); };
+/** how far off, in words, at a setting from 0 to 100 @param {number} v */
+const away = v => X.cm(far({ micHeight: v }));
 const mics = t => { const p = patchOf(t); if (p) { turn++; put(t, { micPair: mic(p, 'micPair') ? 0 : 1 }, MICS); turn++; host.render(); } };
 
 /** where a point of the instrument, in parts of its own width and depth, comes in a picture W by H */
 const spot = (op, [x, y], w, h, bare = false) => { const s = X.of(op); return s ? lie(s, w, h, bare ? 20 : footOf(w)).to([x * s.w, y * s.d]) : null; };
 /** how it is played at its settings, in words */
 const how = (op, patch, key) => { const z = scene(op, patch, 600, 400, { key }); return z ? words(z, patch).how : ''; };
-root.S88ModelPictures = { photo, layout, portrait, panel, spot, how, host(x) { if (!host && doc) { host = x; bind(); } }, tick, mics, draw, beside };
+root.S88ModelPictures = { photo, bounds, layout, portrait, panel, spot, how, ears, micSign, pair: pairSet, pairOf, away, lobe, host(x) { if (!host && doc) { host = x; bind(); } }, tick, mics, draw, beside };
 })(typeof window !== 'undefined' ? window : globalThis);

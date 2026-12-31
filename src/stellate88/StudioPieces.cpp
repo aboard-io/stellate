@@ -147,9 +147,8 @@ void Studio::lookUp(Snapshot& s) {
             }
             return held;
         };
-        tr.singerId = upperSinger(*o);
-        tr.singerCard = take(tr.singerId);
-        if (o->mixed) tr.partner = take(singer::ranges[tr.singerId].partner);
+        tr.voices = voicesOf(*o, tr.who);
+        for (int p = 0; p < tr.voices; ++p) tr.cards[size_t(p)] = take(tr.who[size_t(p)]);
     }
     // Silence only the dependent operator in this playback snapshot. The
     // document still has the original patch for a retry or a new session.

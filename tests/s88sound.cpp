@@ -473,7 +473,8 @@ int main(int argc, char** argv) {
     // ---------------------------------------------------------------- the choir
     {
         auto voiceOp = [](int choir, int harmony, int type) {
-            return op("\"type\":\"VOICE\",\"choir\":" + std::to_string(choir) + ",\"harmony\":" + std::to_string(harmony) + ",\"voiceType\":" + std::to_string(type) +
+            // (harmony 1: the tune with octaves under and over it)
+            return op("\"type\":\"VOICE\",\"choir\":" + std::to_string(choir) + (harmony ? ",\"members\":[{},{\"sings\":-8},{\"sings\":8},{\"sings\":-8}]" : "") + ",\"voiceType\":" + std::to_string(type) +
                       ",\"detune\":12,\"env\":{\"a\":20,\"d\":500,\"s\":100,\"r\":200}");
         };
         // F0 and formants on a held AH
@@ -510,8 +511,8 @@ int main(int argc, char** argv) {
             { "hello_world_4", "hello world", 4, 0, VT_TENOR, 45, 0.7, false },
             { "lyric_1", "listen to the rhythm of the river in the night", 1, 0, VT_TENOR, 50, 0.5, false },
             { "lyric_4", "listen to the rhythm of the river in the night", 4, 0, VT_TENOR, 50, 0.5, false },
-            { "kyrie_4_unison", "kyrie eleison kyrie eleison", 4, HM_UNISON, VT_BASS, 50, 0.9, false },
-            { "kyrie_4_octaves", "kyrie eleison kyrie eleison", 4, HM_OCTAVES, VT_TENOR, 50, 0.9, false },
+            { "kyrie_4_unison", "kyrie eleison kyrie eleison", 4, 0, VT_BASS, 50, 0.9, false },
+            { "kyrie_4_octaves", "kyrie eleison kyrie eleison", 4, 1, VT_TENOR, 50, 0.9, false },
         };
         for (const auto& s : sung) {
             // chant: one voice, legato from word to word (MONO), long vowels, a touch of breath

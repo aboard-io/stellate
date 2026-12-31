@@ -2226,13 +2226,15 @@ interface SpaceCubeOptions {
   mute?: (strip: StageStrip) => void;
   setLfo: (strip: StageStrip, patch: Partial<SpaceLfo>, merge?: string) => void;
   split?: (t: number, count: number) => void;
-  canon: () => void;
+  canon: (strip: StageStrip) => void;
+  inCanon: (strip: StageStrip) => { can: boolean; on: boolean; tip: string };
   done: () => void;
 }
 interface SpaceCubeStageMount {
   small?: boolean;
   each: StageStrip[];
-  song: Song;
+  /** as it is now: a hand moves one in it many times between two paintings */
+  song: () => Song;
   act: (cmd: string, args?: Record<string, unknown>, merge?: string) => unknown;
   paint: () => void;
   St: S88AppApi['stage'];

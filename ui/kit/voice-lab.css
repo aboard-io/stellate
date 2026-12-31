@@ -339,6 +339,8 @@
 .vl-card .vp-stack {
   gap: 6px;
 }
+/* (more than fits is scrolled to: nothing gives up its height, or a curve runs into its own numbers and a heading into the row above) */
+.vl-card .vp-stack > * { flex: none }
 
 .vl-legacy {
   display: flex;
@@ -381,7 +383,7 @@
   gap: 6px;
 }
 
-.vl-pair > :only-child {
+.vl-pair > :last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 
@@ -392,7 +394,8 @@
 }
 
 .vl-subhead {
-  margin: 6px 0 0;
+  margin: 12px 0 0;
+  line-height: 18px;
   font-size: 12px;
   font-weight: 700;
   color: var(--pl-soft);

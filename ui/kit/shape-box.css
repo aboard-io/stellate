@@ -53,7 +53,7 @@
   .sb-jump { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mod); margin-bottom: calc(var(--mod) * 2) } .pl .sb-jump .pl-b { padding: 0; font-size: 14px }
   .sb { inset: 0; transform: none; width: auto; height: auto; border-radius: 0; --ff-pad: calc(var(--mod) * 2) }
   /* (what is chosen stays in sight while the kinds go by under it) */
-  .sb-body { display: flex; flex-direction: column; gap: calc(var(--mod) * 1.5); overflow: auto; overscroll-behavior: contain; padding: 0 var(--ff-pad) calc(var(--ff-pad) * 2) } .sb-body > * { flex: none }
+  .sb-body { display: flex; flex-direction: column; gap: calc(var(--mod) * 1.5); overflow: auto; padding: 0 var(--ff-pad) calc(var(--ff-pad) * 2) } .sb-body > * { flex: none }
   .sb-side { display: contents } .sb-side > * { flex: none }
   .sb-big { position: sticky; top: 0; z-index: 2; margin: 0 calc(var(--mod) * -1); padding: 0 var(--mod) var(--mod); background: var(--pl-face) } .sb-big > .rg-strip { height: 126px }
   .sb-tiles { overflow: visible; padding: 0; scroll-padding: 0 } .sb-tiles > section { scroll-margin-top: 132px } .sb-tile { scroll-margin-top: 170px }

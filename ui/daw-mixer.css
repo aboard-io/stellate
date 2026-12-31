@@ -2,7 +2,7 @@
 .mxwrap { height: 100%; box-sizing: border-box; display: flex; gap: 6px; padding: 6px 6px 6px; background: #e4e7e6 }
 .mxwrap.small { display: block; overflow: hidden auto }
 .mxwrap > .body { flex: 1; min-width: 0; height: auto }
-.mxall, .mxbuses { display: flex; gap: 3px; overflow: auto hidden; overscroll-behavior: contain }
+.mxall, .mxbuses { display: flex; gap: 3px; overflow: auto hidden }
 .mxall { flex: 0 1000 auto; min-width: 45% } /* (the tracks give way first: they scroll) */
 /* (the tracks, the buses and the master stand apart. The buses give way first, down to one of them and a half) */
 .mxbuses { flex: 0 1 auto; min-width: min(40%, 126px) } .mxbuses, .mxlast { padding-inline-start: 6px; border-inline-start: 1px solid #aeb6b7 }
@@ -18,7 +18,7 @@
 .pl .mxr.out { height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 3px; font-size: 12px; font-weight: 600; color: var(--pl-soft); text-align: start; border-bottom: 1px solid #d5dada }
 .pl button.mxr.out:hover { color: var(--pl-ink) }
 .mxr.out span, .mxs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
-.mxr.ins { padding-top: 2px; border-bottom: 1px solid #d5dada; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none }
+.mxr.ins { padding-top: 2px; border-bottom: 1px solid #d5dada; overflow: hidden auto; scrollbar-width: none }
 .mxi { display: flex; align-items: center; height: 24px; margin-bottom: 1px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px #d5dada inset }
 .pl .mxi .on { flex: none; width: 18px; height: 24px; display: grid; place-items: center }
 .mxi .on u { width: 6px; height: 6px; border-radius: 50%; background: #2f9e5c } .mxi.off .on u { background: #b9c0c1 }
@@ -100,7 +100,7 @@
 .ly { display: flex; flex-direction: column; gap: 6px; height: 100%; min-height: 0 }
 .ly p { margin: 0 } .ly-say { color: var(--pl-soft); font-size: 14px; line-height: 1.35 } .ly-say.left, .ly-tag.left { color: #a3330c }
 .lyr .g-acts { gap: 12px } .pl .lyr .g-acts .pl-b { padding: 0 12px !important }
-.lyr .g-acts > :is(.pl-pick, .pl-b) { height: 36px; min-height: 36px } .ly-list { position: relative; list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: 6px; box-shadow: inset 0 0 0 1px #d8dddd }
+.lyr .g-acts > :is(.pl-pick, .pl-b) { height: 36px; min-height: 36px } .ly-list { position: relative; list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; border-radius: 6px; box-shadow: inset 0 0 0 1px #d8dddd }
 .ly-list > li { border-bottom: 1px solid #e6eaea } .ly-list > li:last-child { border-bottom: 0 } .ly-list > li.on { background: color-mix(in srgb, var(--c) 8%, #fff) }
 .pl .ly-row { box-sizing: border-box; width: 100%; min-height: 36px; padding: 6px 12px; display: grid; grid-template-columns: 12px minmax(108px, 168px) minmax(0, 1fr) auto auto; gap: 0 12px; align-items: center; text-align: start }
 .pl .ly-row:hover { background: rgba(28,30,33,.05) } .pl .ly-row:focus-visible { outline-offset: -3px }
@@ -198,7 +198,7 @@
    beside the control, including when the cards stack on a phone. */
 .pl :is(.vp, .lyr) .g-sec > header { height: auto; min-height: 45px }
 .pl :is(.vp, .lyr) :is(button, select, .rg, .g-acts .pl-b, .g-acts .pl-pick) { min-height: 45px; min-width: 45px }
-.vp-stack, .ly-many { overflow: auto; overscroll-behavior: contain }
+.vp-stack, .ly-many { overflow: auto }
 .vp-stack { display: flex; flex-direction: column; gap: 6px }
 .vp-field { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start }
 .vp-tip { margin: 3px 6px 12px; font-size: 14px; line-height: 1.4; color: var(--pl-soft); grid-column: 1 / -1 }

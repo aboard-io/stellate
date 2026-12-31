@@ -109,6 +109,20 @@ addEventListener('focusin', e => {
 for (const e of ['pointerdown', 'pointerup']) addEventListener(e, v => { pointed = v.clientX; pressed = { x: v.clientX, when: performance.now() }; }, true);
 /** where the hand points across the window, by a press, the wheel or the middle of two fingers */ let pointed = null;
 addEventListener('wheel', e => { pointed = e.clientX; }, { capture: true, passive: true });
+// Panels stand side by side in a row that scrolls across, and each scrolls down. One that has come to its end hands the rest of
+// the turn to the row, so the same movement goes on to the next panel. (What scrolls time or pitch keeps it)
+const ROWS = '.za-in, .mxall, .mxbuses', KEEPS = '.surface, .roll, .room, .finder, dialog, [popover]';
+addEventListener('wheel', e => {
+  const from = e.target;
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY) || !(from instanceof Element) || from.closest(KEEPS)) return;
+  /** @type {Element | null} */ let row = null;
+  for (/** @type {Element | null} */ let x = from; x && x.id !== 'daw'; x = x.parentElement) {
+    if (x.scrollHeight - x.clientHeight > 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)
+      && (e.deltaY > 0 ? x.scrollTop + x.clientHeight < x.scrollHeight - 1 : x.scrollTop > 1)) return;
+    if (!row && x.matches(ROWS) && (e.deltaY > 0 ? x.scrollLeft + x.clientWidth < x.scrollWidth - 1 : x.scrollLeft > 1)) row = x;
+  }
+  if (row) row.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? row.clientWidth : 1);
+}, { passive: true });
 addEventListener('touchmove', e => { if (e.touches.length === 2) pointed = (e.touches[0].clientX + e.touches[1].clientX) / 2; }, { capture: true, passive: true });
 
 /** the editors that lie over the song and the dock, and what the dock was at before */
@@ -581,15 +595,24 @@ async function fill(mine, el, e) {
   if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
   on.paint?.();
 }
+/** A chapter by its name. The pages that say where an instrument's sound was learnt are not in the manual's list, one for each
+ * instrument: they are read by their address, and named after the instrument until they have been
+ * @param {string} name @returns {any} */
+function chapterOf(name) {
+  const own = chapters.get(name), of = !own && /^sources\/([a-z0-9-]+)$/.exec(name)?.[1];
+  if (!of) return own;
+  const spec = W.S88InstrumentSpecs?.[of];
+  return { name, path: name, title: (spec?.title ? W.S88L10n.fromKey(spec.title) : of.replaceAll('-', ' ')) + ' · ' + msg('synthbook-sources'), unlisted: true };
+}
 const ownOf = id => id.startsWith('manual.') ? { key: 'manual' } : W.S88Rooms.of(id);
 
 /** a chapter of the manual, with its headings at the side */
 async function chapter(id, box, at) {
-  const entry = chapters.get(id.slice(7)) || (id.startsWith('manual.sources/') ? { name: id.slice(7), path: id.slice(7), title: id.slice(15) } : null);
+  const entry = chapterOf(id.slice(7));
   if (!entry) return {};
   const [md] = await Promise.all([g.readChapter(entry), Chapter.ready()]);
   if (!box.isConnected) return {};
-  const title = entry.title === id.slice(15) ? (/^#\s+(.+)$/m.exec(md)?.[1]?.trim() || entry.title) : entry.title;
+  const title = entry.unlisted ? (/^#\s+(.+)$/m.exec(md)?.[1]?.trim() || entry.title) : entry.title;
   const c = { ...entry, title, md };
   const text = h('article', { class: 'words page', html: '<h1>' + Chapter.inline(c.title) + '</h1>' + Chapter.prose(c.md) });
   const heads = [...text.querySelectorAll('h2')].map(p =>
@@ -598,7 +621,7 @@ async function chapter(id, box, at) {
   Chapter.follow(box, c.name, (name, to) => {
     if (to == null) enter(name);
     else if (name === c.name) Chapter.show(box, to);
-    else if (chapters.has(name)) enter({ id: 'manual.' + name, at: to });
+    else if (chapterOf(name)) enter({ id: 'manual.' + name, at: to });
   });
   await W.S88Rooms.need('doc-cells-plane.js');
   if (!box.isConnected) return {};
@@ -622,17 +645,17 @@ function enter(e) {
   if (said === 'room:face' && ['tabletop', 'stand'].includes(W.S88.song.tracks[g.U.t]?.host?.id)) return enter({ ...B.get('room'), id: 'room' });
   // (a whole room to begin with is the Room, with that one in it)
   if (e.table) return enter({ ...B.get('room'), id: 'room', view: e.table });
-  if (!whole && !/^room:/.test(said) && !(/^manual\./.test(said) ? chapters.has(said.slice(7)) : B.get(said))) return void once(() => enter(typeof e === 'string' ? e : { ...B.get(said), ...e }));
+  if (!whole && !/^room:/.test(said) && !(/^manual\./.test(said) ? chapterOf(said.slice(7)) : B.get(said))) return void once(() => enter(typeof e === 'string' ? e : { ...B.get(said), ...e }));
   if (room?.id === e.id) {
     if (shown() === e.id) return void W.S88Rooms.go(e.view || '');
     leave(); // (it has moved on to another thing since)
   }
   const own = ownOf(e.id);
   if (!own && !['learn', 'studios', 'racks', 'room'].includes(e.shelf)) return;
-  if (own?.key === 'manual' && !chapters.has(e.id.slice(7))) return;
+  if (own?.key === 'manual' && !chapterOf(e.id.slice(7))) return;
   const before = room?.id || entryOpen();
   asked = e;
-  extra = { id: e.id, name: own?.key === 'manual' ? chapters.get(e.id.slice(7)).title : e.name || own?.name || e.id };
+  extra = { id: e.id, name: own?.key === 'manual' ? chapterOf(e.id.slice(7)).title : e.name || own?.name || e.id };
   plant();
   if (small() && !finder.shut) close('library');
   if (!open(e.id, before)) asked = null;
@@ -1041,8 +1064,8 @@ function seek(address) {
     enter({ ...(B.get(id) || { id }), view: at });
     return opened().includes(id);
   }
-  if (id.startsWith('manual.')) { if (!chapters.has(id.slice(7)) && !/^manual\.sources\/[a-z0-9-]+$/.test(id)) return false; enter(id); return true; }
-  if (id.startsWith('docs:sources/')) { const slug = id.slice(13); if (!/^[a-z0-9-]+$/.test(slug)) return false; enter('manual.sources/' + slug); return true; }
+  if (id.startsWith('manual.')) { if (!chapterOf(id.slice(7))) return false; enter(id); return true; }
+  if (id.startsWith('docs:sources/')) { if (!chapterOf(id.slice(5))) return false; enter('manual.' + id.slice(5)); return true; }
   // (a room has no page of its own in the library: its name is the room)
   if (W.S88Rooms.of(id) && !mapped()) { look(); enter({ id, view: at }); return true; }
   // (only the map has a camera, so that is what an address with one is of)

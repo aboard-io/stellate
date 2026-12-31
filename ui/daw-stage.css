@@ -36,7 +36,10 @@
 .mxtop [data-k="mx.stage"], .mxtop [data-k="mx.cube"] { display: flex; align-items: center; gap: 6px; min-height: var(--tap); font-weight: 600 }
 .pl .sg-pick { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px } .sg-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .sg-side h4 { margin: 6px 0 0; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--c) }
-.sg.sg-cube { flex: 0 0 min(72%, 900px) }
+.sg.sg-cube { flex: 0 1 min(54%, 840px); min-width: 420px }
+/* (the strips beside it always have room for two, and scroll by themselves) */
+.mxwrap:not(.small):has(> .sg) > .mxall { min-width: 234px }
+.mxwrap:not(.small):has(> .sg) > .mxbuses { flex-shrink: 1000; min-width: 120px }
 /* ---- a phone: the floor the width of it, and the room underneath */
 .sg.small { flex-direction: column; min-width: 0; height: auto }
 .small .sg-box { height: 420px; flex: none } .small .sg-house { padding: 24px 24px 18px }

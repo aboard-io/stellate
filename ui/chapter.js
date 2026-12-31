@@ -66,7 +66,7 @@ function prose(md) {
   return makeMarked(lib(), place).parse(src);
 }
 /** a link of a chapter: the chapter it leads to and the place in it, or null */
-function leads(href, name) { const m = /^(?:\.\.?\/|ref\/)*([\w-]+)\.md(?:#([\w.-]+))?$/.exec(href); if (m) return [m[1], m[2] || '']; const h = /^#([\w.-]+)$/.exec(href); return h ? [name, h[1]] : null; }
+function leads(href, name) { const m = /^(?:\.\.?\/|ref\/)*((?:sources\/)?[\w-]+)\.md(?:#([\w.-]+))?$/.exec(href); if (m) return [(/^sources\//.test(name) && /^(?:\.\/)?[\w-]+\.md/.test(href) ? 'sources/' : '') + m[1], m[2] || '']; const h = /^#([\w.-]+)$/.exec(href); return h ? [name, h[1]] : null; }
 function follow(box, name, go) {
   box.addEventListener('click', e => { const a = e.target.closest('a'); if (!a || e.defaultPrevented) return; const u = a.getAttribute('href'), to = leads(u, name); if (/^https?:/.test(u) || /^[\w.-]+\.txt$/i.test(u)) { a.target = '_blank'; a.rel = 'noopener'; return; } e.preventDefault(); if (/^#(room|lab|studio|rack|learn|course|spl):/.test(u)) go(u.slice(1).replace(/\/in$/, ''), null); else if (to) go(to[0], to[1]); });
 }

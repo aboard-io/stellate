@@ -174,7 +174,8 @@ struct Singer {
 };
 
 struct ChoirSetup {
-    int singers = 1, harmony = HM_UNISON, voiceType = VT_TENOR;
+    int singers = 1, voiceType = VT_TENOR;
+    ChoirMembers members {}; // what each sings
     const VoiceTypeInfo* voice = nullptr; // the voice's values (the operator's voiceOf); null: voiceType's from the factory
     int note = 60, key = 0;
     const std::vector<int>* scale = nullptr;

@@ -7160,6 +7160,7 @@ stage-lfo = Motion
 stage-lfo-tip = Move a voice automatically along a 3D trajectory inside the Space Cube
 stage-canon = Canon
 stage-canon-tip = Stagger the motion of the voices so they follow each other.
+stage-canon-alone = Canon needs two or more voices
 # Place each singer or synthesizer voice separately on the stage.
 stage-split = Split voices
 stage-split-tip = Unpack this track into individual voice orbs (choir singers or poly synth voices) so each can be placed and orbited independently in 3D space

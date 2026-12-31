@@ -14,7 +14,8 @@ inline const CaptureShape& captureShape(int type, int wave) {
     return type==OP_PIANO ? captureAt(CAPTURE_PIANO, wave) : type==OP_GUITAR ? captureAt(CAPTURE_GUITAR, wave) :
            type==OP_STRUCK ? captureAt(CAPTURE_STRUCK, wave) : type==OP_BRASS ? captureAt(CAPTURE_BRASS, wave) :
            type==OP_WIND ? captureAt(CAPTURE_WIND, wave) : type==OP_BUILT ? captureAt(CAPTURE_BUILT, wave) :
-           type==OP_HAND ? captureAt(CAPTURE_HAND, wave) :
+           type==OP_HAND ? captureAt(CAPTURE_HAND, wave) : type==OP_NET ? captureAt(CAPTURE_NET, wave) :
+           type==OP_FORMANT ? captureAt(CAPTURE_FORMANT, wave) : type==OP_WILD ? captureAt(CAPTURE_WILD, wave) :
            captureAt(CAPTURE_PHYS, wave);
 }
 struct Capture {
@@ -33,8 +34,11 @@ struct Capture {
 
     static bool supports(int type) {
         return type==OP_PIANO || type==OP_PHYS || type==OP_GUITAR || type==OP_STRUCK ||
-               type==OP_BRASS || type==OP_WIND || type==OP_BUILT || type==OP_HAND;
+               type==OP_BRASS || type==OP_WIND || type==OP_BUILT || type==OP_HAND ||
+               type==OP_NET || type==OP_FORMANT || type==OP_WILD;
     }
+    // A choir, a crowd and an orchestra are many sources side by side: what differs between the ears stays under the pair.
+    static bool wide(int type) { return type==OP_FORMANT || type==OP_WILD; }
     void prepare(const Patch& p, int type, int wave, int key, float sr) {
         const CaptureShape& s = captureShape(type, wave);
         const float t = std::clamp((float(key)-s.lo)/(s.hi-s.lo), 0.f, 1.f);
