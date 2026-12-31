@@ -46,9 +46,9 @@ struct Rig {
     }
 };
 std::string song(const std::string& clips, double bpm, int bars = 16, const std::string& more = "") {
-    return "{\"v\":4,\"name\":\"A\",\"bpm\":" + f2(bpm, 6) + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7," + more +
+    return "{\"v\":5,\"name\":\"A\",\"bpm\":" + f2(bpm, 6) + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7," + more +
            "\"tracks\":[{\"name\":\"VOX\",\"mode\":4,\"level\":100,\"pan\":0,\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}],\"clips\":[" + clips + "]},{\"name\":\"S\",\"mode\":0,\"patch\":{\"cut\":60},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],"
-           "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":" + std::to_string(bars) + "}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+           "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":" + std::to_string(bars) + "}],\"buses\":[]}";
 }
 std::string clip(int media, double at, const std::string& more = "") { return "{\"media\":" + std::to_string(media) + ",\"at\":" + f2(at, 9) + more + "}"; }
 double gainOf(double sr) { // the strip's gain at level 100, by a steady take

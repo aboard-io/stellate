@@ -743,6 +743,10 @@
     "text": "Choose a machine"
    },
    {
+    "id": "aim-a-moving-camera",
+    "text": "Aim a moving camera"
+   },
+   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -1766,8 +1770,8 @@
     "text": "Lowering one track when another plays"
    },
    {
-    "id": "finishing-on-the-master",
-    "text": "Finishing on the master"
+    "id": "finishing-on-the-main-strip",
+    "text": "Finishing on the Main strip"
    },
    {
     "id": "in-spl",
@@ -1786,7 +1790,7 @@
  {
   "name": "effects-rack",
   "title": "The effects rack",
-  "about": "A grid holds the effects on one track, drum pad, bus or the master. Sound travels to the right. On a phone it travels down.",
+  "about": "A grid holds the effects on one track, drum pad, bus or the Main strip. Sound travels to the right. On a phone it travels down.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.24",
@@ -1971,6 +1975,10 @@
    {
     "id": "mixing-grains-with-echoes",
     "text": "Mixing grains with echoes"
+   },
+   {
+    "id": "giving-a-tap-its-own-sound",
+    "text": "Giving a tap its own sound"
    },
    {
     "id": "making-one-tap-repeat",
@@ -2203,6 +2211,14 @@
     "text": "Catch a bar"
    },
    {
+    "id": "set-the-length",
+    "text": "Set the length"
+   },
+   {
+    "id": "read-the-ring",
+    "text": "Read the ring"
+   },
+   {
     "id": "answer-the-first-phrase",
     "text": "Answer the first phrase"
    },
@@ -2283,11 +2299,11 @@
  {
   "name": "pictures",
   "title": "Pictures",
-  "about": "A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the picture of an effect.",
+  "about": "Draw on a full-size sheet in VideoLab, or animate shapes from a script. Each clip sets the time when its picture appears.",
   "part": "studio",
   "group": "Pictures",
   "number": "2.36",
-  "cells": 8,
+  "cells": 4,
   "heads": [
    {
     "id": "purpose",
@@ -2305,10 +2321,6 @@
     "id": "drawing-the-notes-of-a-song",
     "text": "Drawing the notes of a song",
     "sub": 1
-   },
-   {
-    "id": "drawing-with-a-formula",
-    "text": "Drawing with a formula"
    },
    {
     "id": "the-picture-on-an-effect",
@@ -2332,15 +2344,29 @@
  {
   "name": "video",
   "title": "Video",
-  "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.",
+  "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song.",
   "part": "studio",
   "group": "Pictures",
   "number": "2.37",
-  "cells": 11,
+  "cells": 2,
   "heads": [
    {
     "id": "purpose",
     "text": "Purpose"
+   },
+   {
+    "id": "videolab",
+    "text": "VideoLab"
+   },
+   {
+    "id": "signals-and-motion",
+    "text": "Signals and motion",
+    "sub": 1
+   },
+   {
+    "id": "words-lyrics-paint-and-motion",
+    "text": "Words, Lyrics, Paint and Motion",
+    "sub": 1
    },
    {
     "id": "the-editor-video",
@@ -2383,33 +2409,13 @@
     "text": "In SPL"
    },
    {
-    "id": "one-layer",
-    "text": "One layer",
+    "id": "a-camera-clip",
+    "text": "A camera clip",
     "sub": 1
    },
    {
-    "id": "two-layers",
-    "text": "Two layers",
-    "sub": 1
-   },
-   {
-    "id": "words",
-    "text": "Words",
-    "sub": 1
-   },
-   {
-    "id": "cues",
-    "text": "Cues",
-    "sub": 1
-   },
-   {
-    "id": "solid-shapes",
-    "text": "Solid shapes",
-    "sub": 1
-   },
-   {
-    "id": "a-film-of-three-shots",
-    "text": "A film of three shots",
+    "id": "a-second-layer",
+    "text": "A second layer",
     "sub": 1
    },
    {
@@ -2495,7 +2501,7 @@
  {
   "name": "reference",
   "title": "Finish the mix",
-  "about": "Open the Console of the mixer, and choose Finish in the box Main. The page measures the sound after the master. Its address is #room:reference/in.",
+  "about": "Open the Console of the mixer, and choose Finish in the box Main. The page measures the sound after the Main strip. Its address is #room:reference/in.",
   "part": "studio",
   "group": "Finishing",
   "number": "2.40",
@@ -3706,7 +3712,7 @@
  {
   "name": "one-line",
   "title": "A song in one line",
-  "about": "At the prompt a whole multi-section song fits in one line — roughly the length of a post (240–300 characters), while a short phrase still works to add a single part. This acid track has a bass line, a pad, syncopated stabs, a quiet break (a), a B section (/), and sweeping filter and echo automation:",
+  "about": "At the prompt a whole song fits in one line. This one is an acid track of a minute: a bass line, drums, a break, and a filter that opens.",
   "part": "spl",
   "group": "Learning SPL",
   "number": "6.3",
@@ -3759,10 +3765,6 @@
    {
     "id": "arithmetic",
     "text": "Arithmetic"
-   },
-   {
-    "id": "full-post-length-compositions",
-    "text": "Full post-length compositions"
    },
    {
     "id": "sounds",
@@ -5409,7 +5411,7 @@
   "part": "spl",
   "group": "Blocks and Programs",
   "number": "6.31",
-  "cells": 10,
+  "cells": 9,
   "heads": [
    {
     "id": "the-form-of-a-mangle",
@@ -5567,11 +5569,11 @@
  {
   "name": "spl-pictures",
   "title": "Picture programs",
-  "about": "A picture program is a script that draws on the video of a song. It uses one of two methods: shapes that move from place to place, or a formula that gives each pixel its color. The picture runs from the clock of the song, thirty frames a second.",
+  "about": "Use video.track to add layers from back to front. A clip plays for its length in beats. For a moving drawing, use a scene slot as the source. The drawing fills the layer. Change the layer’s size and position to leave space around it.",
   "part": "spl",
   "group": "Blocks and Programs",
   "number": "6.34",
-  "cells": 11,
+  "cells": 3,
   "heads": [
    {
     "id": "the-screen-and-the-layers",
@@ -5587,53 +5589,12 @@
     "sub": 1
    },
    {
-    "id": "solid-shapes",
-    "text": "Solid shapes"
-   },
-   {
     "id": "titles",
     "text": "Titles"
    },
    {
-    "id": "a-formula-for-each-pixel",
-    "text": "A formula for each pixel"
-   },
-   {
-    "id": "the-nodes",
-    "text": "The nodes",
-    "sub": 1
-   },
-   {
-    "id": "changing-the-picture-that-is-there",
-    "text": "Changing the picture that is there"
-   },
-   {
-    "id": "a-wipe",
-    "text": "A wipe"
-   },
-   {
-    "id": "controls-on-a-picture",
-    "text": "Controls on a picture"
-   },
-   {
-    "id": "backdrops",
-    "text": "Backdrops"
-   },
-   {
     "id": "change-one-clip",
     "text": "Change one clip"
-   },
-   {
-    "id": "limits",
-    "text": "Limits"
-   },
-   {
-    "id": "errors",
-    "text": "Errors"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
@@ -10302,12 +10263,44 @@
   ]
  },
  {
+  "name": "lib-model-percussion",
+  "title": "The model-percussion library",
+  "about": "Part of the factory model bank for percussion and built models.",
+  "part": "library",
+  "group": "Libraries",
+  "number": "7.73",
+  "path": "ref/lib-model-percussion",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "model-percussion",
+    "text": "model_percussion"
+   }
+  ]
+ },
+ {
+  "name": "lib-model-strings",
+  "title": "The model-strings library",
+  "about": "Part of the factory model bank for string and physical models.",
+  "part": "library",
+  "group": "Libraries",
+  "number": "7.74",
+  "path": "ref/lib-model-strings",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "model-strings",
+    "text": "model_strings"
+   }
+  ]
+ },
+ {
   "name": "lib-modlab",
   "title": "The modlab library",
   "about": "Read the controls, signal paths and factory presets for Modlab.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.73",
+  "number": "7.75",
   "path": "ref/lib-modlab",
   "cells": 1,
   "heads": [
@@ -10323,7 +10316,7 @@
   "about": "The monosynths library holds six whole instruments for one key or two at a time, each a single module in a rack.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.74",
+  "number": "7.76",
   "path": "ref/lib-monos",
   "cells": 7,
   "heads": [
@@ -10367,7 +10360,7 @@
   "about": "The motif-ops library runs changes on the notes of a bar by a short name. A change is a map, such as {op: \"trans\", v: 1}, so a list of them can be kept, shown and run in order.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.75",
+  "number": "7.77",
   "path": "ref/lib-motif-ops",
   "cells": 9,
   "heads": [
@@ -10419,7 +10412,7 @@
   "about": "The motif-pitch library changes the pitch and the shape of the notes in one bar. Each function takes a list of notes in motif form and returns a new list.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.76",
+  "number": "7.78",
   "path": "ref/lib-motif-pitch",
   "cells": 18,
   "heads": [
@@ -10507,7 +10500,7 @@
   "about": "The motif-scale library turns the notes of a pattern into scale steps and back. The libraries motif-time, motif-pitch, motif-ops and transform-lanes are built on it.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.77",
+  "number": "7.79",
   "path": "ref/lib-motif-scale",
   "cells": 20,
   "heads": [
@@ -10603,7 +10596,7 @@
   "about": "The motif-time library changes the time, the loudness and the order of the notes in one bar. Each function takes a list of notes in motif form and returns a new list.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.78",
+  "number": "7.80",
   "path": "ref/lib-motif-time",
   "cells": 35,
   "heads": [
@@ -10759,7 +10752,7 @@
   "about": "Build modulation sources and routes for a Lab.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.79",
+  "number": "7.81",
   "path": "ref/lib-movement",
   "cells": 2,
   "heads": [
@@ -10779,7 +10772,7 @@
   "about": "The music library makes melodies as values: a pitch and an exact duration for each note. It places them on the steps of a pattern when they are ready.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.80",
+  "number": "7.82",
   "path": "ref/lib-music",
   "cells": 9,
   "heads": [
@@ -10831,7 +10824,7 @@
   "about": "The neon library draws and moves flat shapes on a motion scene in short calls. Each function runs one or two motion commands on the scene that is open.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.81",
+  "number": "7.83",
   "path": "ref/lib-neon",
   "cells": 8,
   "heads": [
@@ -10879,7 +10872,7 @@
   "about": "The notes library makes lists of notes, moves them, and reads them from text. Its results go into the pattern with the command note.add.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.82",
+  "number": "7.84",
   "path": "ref/lib-notes",
   "cells": 7,
   "heads": [
@@ -10920,10 +10913,10 @@
  {
   "name": "lib-palettes",
   "title": "The palettes library",
-  "about": "The palettes library holds the eight color palettes of the video chip. A picture generator chooses one by its name.",
+  "about": "The palettes library holds eight sets of colors for drawings.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.83",
+  "number": "7.85",
   "path": "ref/lib-palettes",
   "cells": 1,
   "heads": [
@@ -10943,7 +10936,7 @@
   "about": "The panels library makes the parts of a note tool: captions, pictures of the notes, buttons and the edits themselves. A panel script sets title, panel and changes, and the program draws the panel beside the notes.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.84",
+  "number": "7.86",
   "path": "ref/lib-panels",
   "cells": 9,
   "heads": [
@@ -10995,7 +10988,7 @@
   "about": "The parts library builds an acoustic instrument from plain words. Name what plays it, what rings and what sends the sound out, and build joins them.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.85",
+  "number": "7.87",
   "path": "ref/lib-parts",
   "cells": 41,
   "heads": [
@@ -11175,7 +11168,7 @@
   "about": "Choose how the parts of a stereo effect feed one another.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.86",
+  "number": "7.88",
   "path": "ref/lib-path",
   "cells": 2,
   "heads": [
@@ -11195,7 +11188,7 @@
   "about": "The pitch library reads the names of notes. It turns a name such as \"F#3\" into a key number and back, and names the interval between two notes.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.87",
+  "number": "7.89",
   "path": "ref/lib-pitch",
   "cells": 4,
   "heads": [
@@ -11227,7 +11220,7 @@
   "about": "Read the controls, signal paths and factory presets for Pitchlab.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.88",
+  "number": "7.90",
   "path": "ref/lib-pitchlab",
   "cells": 1,
   "heads": [
@@ -11243,7 +11236,7 @@
   "about": "The presets library writes presets as SPL: patches, kits, effects, chains, mangle chains and grooves. A preset holds only what differs from a plain one, and the library fills in the rest.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.89",
+  "number": "7.91",
   "path": "ref/lib-presets",
   "cells": 20,
   "heads": [
@@ -11339,7 +11332,7 @@
   "about": "The pro-compose library turns a bar of bass, melody or drums into a section of a song. A recipe names the changes for each bar, and the library runs them over the chords.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.90",
+  "number": "7.92",
   "path": "ref/lib-pro-compose",
   "cells": 7,
   "heads": [
@@ -11383,7 +11376,7 @@
   "about": "Build a mixing lesson around a listening comparison.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.91",
+  "number": "7.93",
   "path": "ref/lib-production",
   "cells": 6,
   "heads": [
@@ -11419,7 +11412,7 @@
   "about": "The racks library builds a modular synthesizer: modules side by side, joined by cables. A rack is a voice design, so every note runs its own copy of it.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.92",
+  "number": "7.94",
   "path": "ref/lib-racks",
   "cells": 27,
   "heads": [
@@ -11543,7 +11536,7 @@
   "about": "The rhythm library reads a drawn rhythm, counts steps aloud, and calculates with exact fractions of a beat.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.93",
+  "number": "7.95",
   "path": "ref/lib-rhythm",
   "cells": 5,
   "heads": [
@@ -11579,7 +11572,7 @@
   "about": "The river-form library is a set of rules for a genre: a form in which the tune waits, and two guests who enter late. The page GENRE DESIGN loads it under CODE.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.94",
+  "number": "7.96",
   "path": "ref/lib-river-form",
   "cells": 2,
   "heads": [
@@ -11603,7 +11596,7 @@
   "about": "The room library describes a room: a screen with one instrument, a few large controls and a lesson in steps. A room script sets room to a map, and the machine draws the screen and runs the lesson from it.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.95",
+  "number": "7.97",
   "path": "ref/lib-room",
   "cells": 108,
   "heads": [
@@ -12051,7 +12044,7 @@
   "about": "The rules library makes the steps of a lesson on rules and chance. Each function returns one step, which says what the learner does and how the lesson checks it.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.96",
+  "number": "7.98",
   "path": "ref/lib-rules",
   "cells": 13,
   "heads": [
@@ -12119,7 +12112,7 @@
   "about": "The s85 library writes a piece for the STELLATE 85, the 8-bit studio in the Library. A piece is a map with four sounds, some patterns, and the order that they play in.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.97",
+  "number": "7.99",
   "path": "ref/lib-s85",
   "cells": 7,
   "heads": [
@@ -12163,7 +12156,7 @@
   "about": "The scoring library makes the steps of a lesson in form or in sound color. Each function returns one step, which says what the learner does and how the lesson checks it.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.98",
+  "number": "7.100",
   "path": "ref/lib-scoring",
   "cells": 28,
   "heads": [
@@ -12291,7 +12284,7 @@
   "about": "The sdk library builds a studio: a page of your own with panels, pads, pictures and rules that play the open song. Every function returns a map, and nothing happens until the studio opens.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.99",
+  "number": "7.101",
   "path": "ref/lib-sdk",
   "cells": 98,
   "heads": [
@@ -12699,7 +12692,7 @@
   "about": "The sideband library holds one function, the inside of a frequency shifter for a module of your own. A frequency shifter moves every part of a sound by the same number of Hz.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.100",
+  "number": "7.102",
   "path": "ref/lib-sideband",
   "cells": 1,
   "heads": [
@@ -12719,7 +12712,7 @@
   "about": "The signs library makes the steps of a lesson on writing music down. Each function returns one step, or changes a step that you give it.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.101",
+  "number": "7.103",
   "path": "ref/lib-signs",
   "cells": 12,
   "heads": [
@@ -12783,9 +12776,9 @@
   "about": "The songs library holds the words that the demo songs are written in: tracks, chord sequences, sections, lanes, and notes from short lists. A script that defines one of these names for itself uses its own.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.102",
+  "number": "7.104",
   "path": "ref/lib-songs",
-  "cells": 32,
+  "cells": 33,
   "heads": [
    {
     "id": "setup",
@@ -12892,8 +12885,12 @@
     "text": "changes"
    },
    {
-    "id": "cue",
-    "text": "cue"
+    "id": "film-title",
+    "text": "film_title"
+   },
+   {
+    "id": "film-lyrics",
+    "text": "film_lyrics"
    },
    {
     "id": "lane-levels",
@@ -12927,7 +12924,7 @@
   "about": "The step-compose library holds the decisions of the guided composer: its steps, the genres near a genre, and the variations it offers at each step. It returns plans and does not change the song.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.103",
+  "number": "7.105",
   "path": "ref/lib-step-compose",
   "cells": 11,
   "heads": [
@@ -12987,7 +12984,7 @@
   "about": "Choose chords, transitions and modulation shapes for the Canvas.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.104",
+  "number": "7.106",
   "path": "ref/lib-sticky",
   "cells": 13,
   "heads": [
@@ -13051,7 +13048,7 @@
   "about": "The studio library describes a loop studio, a screen for a phone with a drum kit and up to two bass lines. A script sets studio to a map, and the lists in it hold the controls made here.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.105",
+  "number": "7.107",
   "path": "ref/lib-studio",
   "cells": 13,
   "heads": [
@@ -13119,7 +13116,7 @@
   "about": "The studios library puts the tape, oscillator and grain tools on tracks, plays a recording from the keys, and writes the short pieces that use them. Its functions change the open song.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.106",
+  "number": "7.108",
   "path": "ref/lib-studios",
   "cells": 9,
   "heads": [
@@ -13171,7 +13168,7 @@
   "about": "The theory library works with scales, degrees, chords and numerals. It uses the same scales and chord qualities as the song.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.107",
+  "number": "7.109",
   "path": "ref/lib-theory",
   "cells": 36,
   "heads": [
@@ -13331,7 +13328,7 @@
   "about": "The theory-tables library holds the scales and the chord qualities of the program as maps and lists. The library theory reads them, and most scripts use the functions there.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.108",
+  "number": "7.110",
   "path": "ref/lib-theory-tables",
   "cells": 4,
   "heads": [
@@ -13363,7 +13360,7 @@
   "about": "The transform-lanes library changes a pattern bar by bar with lanes of values, and leaves the original notes alone. The transform lanes of the Studio run on it.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.109",
+  "number": "7.111",
   "path": "ref/lib-transform-lanes",
   "cells": 10,
   "heads": [
@@ -13419,7 +13416,7 @@
   "about": "Make a grid from rows of tiles. Notes move from left to right.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.110",
+  "number": "7.112",
   "path": "ref/lib-transforms",
   "cells": 3,
   "heads": [
@@ -13447,7 +13444,7 @@
   "about": "The tune library makes the steps of a pitch lesson. Each function returns one step, which says what the learner does and how the lesson checks it.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.111",
+  "number": "7.113",
   "path": "ref/lib-tune",
   "cells": 15,
   "heads": [
@@ -13523,7 +13520,7 @@
   "about": "Neural 9 blends two sounds. Choose from twelve cores, including physical models, learned tones and grains.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.112",
+  "number": "7.114",
   "path": "ref/lib-universal-gm",
   "cells": 16,
   "heads": [
@@ -13603,7 +13600,7 @@
   "about": "Read the controls, signal paths and factory presets for Verblab.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.113",
+  "number": "7.115",
   "path": "ref/lib-verblab",
   "cells": 1,
   "heads": [
@@ -13619,7 +13616,7 @@
   "about": "The verse library makes the steps of a lesson on words and singing. Each function returns one step, or changes a step that you give it.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.114",
+  "number": "7.116",
   "path": "ref/lib-verse",
   "cells": 19,
   "heads": [
@@ -13711,7 +13708,7 @@
   "about": "The voicing library makes the steps of a lesson about voices. Each function returns one step, or changes what a step starts from.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.115",
+  "number": "7.117",
   "path": "ref/lib-voicing",
   "cells": 26,
   "heads": [
@@ -13831,7 +13828,7 @@
   "about": "The west library adds modules for a rack in the West Coast manner. A plain wave gains harmonics by modulation and folding, and a low-pass gate opens its tone and its level together.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.116",
+  "number": "7.118",
   "path": "ref/lib-west",
   "cells": 7,
   "heads": [
@@ -13875,7 +13872,7 @@
   "about": "The west200 library adds the numbered modules of a large West Coast system. This page holds its oscillators, its source of random voltages and its touch keyboard.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.117",
+  "number": "7.119",
   "path": "ref/lib-west200",
   "cells": 7,
   "heads": [
@@ -13919,7 +13916,7 @@
   "about": "The west200-cabinet library builds a whole West Coast system with one call: the full cabinet of 25 modules, or the small suitcase.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.118",
+  "number": "7.120",
   "path": "ref/lib-west200-cabinet",
   "cells": 3,
   "heads": [
@@ -13947,7 +13944,7 @@
   "about": "The west200-control library holds what makes voltages and time in the West Coast system: function generators, envelopes, a pulser, sequencers and voltage mixers.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.119",
+  "number": "7.121",
   "path": "ref/lib-west200-control",
   "cells": 12,
   "heads": [
@@ -14011,7 +14008,7 @@
   "about": "The west200-generators library holds a drawn envelope, a second complex oscillator, envelope detectors, a comb filter, random voltages and a panel of small modules.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.120",
+  "number": "7.122",
   "path": "ref/lib-west200-generators",
   "cells": 12,
   "heads": [
@@ -14075,7 +14072,7 @@
   "about": "The west200-shapers library holds what shapes a sound in the West Coast system: low-pass gates, a filter, a frequency shifter, a bank of bands, a delay and a mixer.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.121",
+  "number": "7.123",
   "path": "ref/lib-west200-shapers",
   "cells": 9,
   "heads": [
@@ -14127,7 +14124,7 @@
   "about": "The widgets library makes the controls of a document cell: knobs, switches, an XY pad, step grids and a wave cube. It brings in the controls library, so sliders, menus and text lines work too.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.122",
+  "number": "7.124",
   "path": "ref/lib-widgets",
   "cells": 5,
   "heads": [
@@ -14163,7 +14160,7 @@
   "about": "The world library has the drums and the spoken strokes that the rhythms of the shelf are written with.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.123",
+  "number": "7.125",
   "path": "ref/lib-world",
   "cells": 18,
   "heads": [
@@ -14251,7 +14248,7 @@
   "about": "The writing library writes parts from short lines of text: chords by name, a bass, a chorale in four voices, and drums. Each function replaces the pattern that a track shows and makes it 64 steps long.",
   "part": "library",
   "group": "Libraries",
-  "number": "7.124",
+  "number": "7.126",
   "path": "ref/lib-writing",
   "cells": 8,
   "heads": [
@@ -14299,7 +14296,7 @@
   "about": "Look up the arguments for a command by name. Brackets mark optional arguments. Some commands need a particular view, instrument or lesson open.",
   "part": "library",
   "group": "Commands",
-  "number": "7.125",
+  "number": "7.127",
   "path": "ref/cmd-additional",
   "cells": 0,
   "heads": [
@@ -15287,7 +15284,7 @@
   "about": "The arrangement is the order of the song. These commands make scenes and sections, move and repeat them, join them with transitions, and place tracks in the space around the listener.",
   "part": "library",
   "group": "Commands",
-  "number": "7.126",
+  "number": "7.128",
   "path": "ref/cmd-arrange",
   "cells": 51,
   "heads": [
@@ -15507,7 +15504,7 @@
   "about": "An AUDIO track plays recordings in place of notes. Each recording is a take, and a clip plays a take, or a part of it, at a place in the song. These commands record, place, cut and edit them.",
   "part": "library",
   "group": "Commands",
-  "number": "7.127",
+  "number": "7.129",
   "path": "ref/cmd-audio",
   "cells": 60,
   "heads": [
@@ -15807,7 +15804,7 @@
   "about": "Automation changes a setting as the music plays. A lane in a pattern holds a value for each step, and a song lane holds a curve over the bars of the song.",
   "part": "library",
   "group": "Commands",
-  "number": "7.128",
+  "number": "7.130",
   "path": "ref/cmd-automation",
   "cells": 30,
   "heads": [
@@ -15943,7 +15940,7 @@
   "about": "The band writes songs. Choose one of its genres and it makes a whole song: a drum part, a bass line, chords and a tune, with sections and a mix. These commands choose the genre and the players, and make the songs.",
   "part": "library",
   "group": "Commands",
-  "number": "7.129",
+  "number": "7.131",
   "path": "ref/cmd-band",
   "cells": 23,
   "heads": [
@@ -16051,7 +16048,7 @@
   "about": "Build a clockwork instrument. Attach parts by their IDs and listen to one turn before adding the machine to the Room.",
   "part": "library",
   "group": "Commands",
-  "number": "7.130",
+  "number": "7.132",
   "path": "ref/cmd-builder",
   "cells": 20,
   "heads": [
@@ -16159,7 +16156,7 @@
   "about": "A lesson on rules and chance has a small machine that makes music from a rule or a die. These commands work the machine.",
   "part": "library",
   "group": "Commands",
-  "number": "7.131",
+  "number": "7.133",
   "path": "ref/cmd-chance",
   "cells": 0,
   "heads": [
@@ -16191,7 +16188,7 @@
   "about": "In chord lessons you can change a progression, move a single voice and play along.",
   "part": "library",
   "group": "Commands",
-  "number": "7.132",
+  "number": "7.134",
   "path": "ref/cmd-changes",
   "cells": 0,
   "heads": [
@@ -16255,7 +16252,7 @@
   "about": "These commands make a sound work as a sound chip does. A chip gives the sound chip voices and macros, and a driver gives it tables. Both change the sound many times a second, a tick at a time.",
   "part": "library",
   "group": "Commands",
-  "number": "7.133",
+  "number": "7.135",
   "path": "ref/cmd-chip",
   "cells": 31,
   "heads": [
@@ -16395,7 +16392,7 @@
   "about": "A chord sequence is a list of chords with a length for each one. These commands write sequences, change their chords, and choose which scenes play them. Tracks that follow the chords change their notes with the sequence.",
   "part": "library",
   "group": "Commands",
-  "number": "7.134",
+  "number": "7.136",
   "path": "ref/cmd-chord",
   "cells": 50,
   "heads": [
@@ -16611,7 +16608,7 @@
   "about": "The lessons in form and sound color use these commands. A lesson plays an example, and you change its order, its parts and its instruments.",
   "part": "library",
   "group": "Commands",
-  "number": "7.135",
+  "number": "7.137",
   "path": "ref/cmd-colour",
   "cells": 13,
   "heads": [
@@ -16676,12 +16673,12 @@
  {
   "name": "cmd-design",
   "title": "Design commands",
-  "about": "The design commands make instruments, sound effects, pictures, wipes and pattern changes from small parts joined by cables. A finished design belongs to the song.",
+  "about": "Design instruments, sound effects and pattern changes from small parts joined by cables. Each design belongs to the song.",
   "part": "library",
   "group": "Commands",
-  "number": "7.136",
+  "number": "7.138",
   "path": "ref/cmd-design",
-  "cells": 51,
+  "cells": 49,
   "heads": [
    {
     "id": "design-add",
@@ -16788,16 +16785,8 @@
     "text": "design.own"
    },
    {
-    "id": "design-palette",
-    "text": "design.palette"
-   },
-   {
     "id": "design-param",
     "text": "design.param"
-   },
-   {
-    "id": "design-pixel",
-    "text": "design.pixel"
    },
    {
     "id": "design-place",
@@ -16911,7 +16900,7 @@
   "about": "The design.genre commands write a genre: a sketch from which the band composes whole songs. It holds a tempo, a beat, three themes, chords, players, a form and rules.",
   "part": "library",
   "group": "Commands",
-  "number": "7.137",
+  "number": "7.139",
   "path": "ref/cmd-design-genre",
   "cells": 108,
   "heads": [
@@ -17359,7 +17348,7 @@
   "about": "A drum track plays a kit of eight pads. These commands write the hits of its pattern, step by step, and mix each pad on a strip of its own.",
   "part": "library",
   "group": "Commands",
-  "number": "7.138",
+  "number": "7.140",
   "path": "ref/cmd-drum",
   "cells": 33,
   "heads": [
@@ -17507,7 +17496,7 @@
   "about": "The sound lessons play a few exact sounds and let you change them. These commands do what the sliders, buttons and pads of a lesson do, and bring the sound you made to your song.",
   "part": "library",
   "group": "Commands",
-  "number": "7.139",
+  "number": "7.141",
   "path": "ref/cmd-hear",
   "cells": 0,
   "heads": [
@@ -17544,10 +17533,10 @@
  {
   "name": "cmd-insert",
   "title": "Insert commands",
-  "about": "Place effects on a track, pad, bus or the master. Join two that touch to send sound from one to the other.",
+  "about": "Place effects on a track, pad, bus or the Main strip. Join two that touch to send sound from one to the other.",
   "part": "library",
   "group": "Commands",
-  "number": "7.140",
+  "number": "7.142",
   "path": "ref/cmd-insert",
   "cells": 32,
   "heads": [
@@ -17703,7 +17692,7 @@
   "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
   "part": "library",
   "group": "Commands",
-  "number": "7.141",
+  "number": "7.143",
   "path": "ref/cmd-labs",
   "cells": 144,
   "heads": [
@@ -18407,7 +18396,7 @@
   "about": "The program teaches with courses. A course teaches a subject in phases, each with an example, a task and a check.",
   "part": "library",
   "group": "Commands",
-  "number": "7.142",
+  "number": "7.144",
   "path": "ref/cmd-lesson",
   "cells": 39,
   "heads": [
@@ -18687,7 +18676,7 @@
   "about": "These commands change the line of words or the page of signs in a lesson on music theory.",
   "part": "library",
   "group": "Commands",
-  "number": "7.143",
+  "number": "7.145",
   "path": "ref/cmd-lesson-words",
   "cells": 0,
   "heads": [
@@ -18811,7 +18800,7 @@
   "about": "These commands work the melody lessons. A line in a scale goes round, and the learner changes it.",
   "part": "library",
   "group": "Commands",
-  "number": "7.144",
+  "number": "7.146",
   "path": "ref/cmd-line",
   "cells": 10,
   "heads": [
@@ -18867,7 +18856,7 @@
   "about": "These commands control the Looper in the Room, its copies, the DJ decks and the tape studio. Looplab is a separate track effect.",
   "part": "library",
   "group": "Commands",
-  "number": "7.145",
+  "number": "7.147",
   "path": "ref/cmd-loop",
   "cells": 45,
   "heads": [
@@ -19139,7 +19128,7 @@
   "about": "A mangle changes the notes of a pattern each time it plays, and leaves the written notes as they are. The commands that start with mangle build a chain of mangles. The commands that start with sdk work the studio builder, a tool for making a studio of your own.",
   "part": "library",
   "group": "Commands",
-  "number": "7.146",
+  "number": "7.148",
   "path": "ref/cmd-mangle",
   "cells": 29,
   "heads": [
@@ -19272,10 +19261,10 @@
  {
   "name": "cmd-mix",
   "title": "Mixer commands",
-  "about": "The mixer joins the tracks into one sound. These commands set the master strip that the whole song goes through. The level, pan and sends of one track, and the buses, are track commands.",
+  "about": "The mixer joins the tracks into one sound. These commands set the Main strip that the whole song goes through. The level, pan and sends of one track, and the buses, are track commands.",
   "part": "library",
   "group": "Commands",
-  "number": "7.147",
+  "number": "7.149",
   "path": "ref/cmd-mix",
   "cells": 38,
   "heads": [
@@ -19451,7 +19440,7 @@
   "about": "Modulation moves a value of the sound while a note plays. These commands set the four LFOs, the envelopes, and the routes that join a source, such as an LFO, to a destination, such as the filter.",
   "part": "library",
   "group": "Commands",
-  "number": "7.148",
+  "number": "7.150",
   "path": "ref/cmd-modulation",
   "cells": 53,
   "heads": [
@@ -19680,20 +19669,16 @@
  {
   "name": "cmd-motion",
   "title": "Motion commands",
-  "about": "The motion commands draw animated scenes for the video layers. A scene is a stage of 320 by 200 pixels with up to 16 shapes, and each shape moves between poses that are saved at keys on a timeline.",
+  "about": "The motion commands edit keyed shapes and paths in the drawing library.",
   "part": "library",
   "group": "Commands",
-  "number": "7.149",
+  "number": "7.151",
   "path": "ref/cmd-motion",
-  "cells": 27,
+  "cells": 24,
   "heads": [
    {
     "id": "motion-add",
     "text": "motion.add"
-   },
-   {
-    "id": "motion-air",
-    "text": "motion.air"
    },
    {
     "id": "motion-at",
@@ -19712,10 +19697,6 @@
     "text": "motion.ease"
    },
    {
-    "id": "motion-home",
-    "text": "motion.home"
-   },
-   {
     "id": "motion-key",
     "text": "motion.key"
    },
@@ -19726,10 +19707,6 @@
    {
     "id": "motion-keyremove",
     "text": "motion.keyRemove"
-   },
-   {
-    "id": "motion-layer",
-    "text": "motion.layer"
    },
    {
     "id": "motion-loop",
@@ -19807,7 +19784,7 @@
   "about": "Edit the written music. Track and bar indices start at zero.",
   "part": "library",
   "group": "Commands",
-  "number": "7.150",
+  "number": "7.152",
   "path": "ref/cmd-notation",
   "cells": 11,
   "heads": [
@@ -19867,7 +19844,7 @@
   "about": "A sound has four operators, A to D. Each one is a source: a wave, a recording, a voice, a modeled instrument, or a whole FM voice. These commands choose what an operator is and set its values.",
   "part": "library",
   "group": "Commands",
-  "number": "7.151",
+  "number": "7.153",
   "path": "ref/cmd-op",
   "cells": 31,
   "heads": [
@@ -20016,20 +19993,16 @@
  {
   "name": "cmd-paint",
   "title": "Paint commands",
-  "about": "The paint commands draw the pictures that the video layers show. A picture is 320 by 200 pixels in 256 colors, and it can hold up to 64 frames for an animation.",
+  "about": "The paint commands edit brushes, palettes and animation frames in the drawing library.",
   "part": "library",
   "group": "Commands",
-  "number": "7.152",
+  "number": "7.154",
   "path": "ref/cmd-paint",
-  "cells": 71,
+  "cells": 72,
   "heads": [
    {
     "id": "paint-addframe",
     "text": "paint.addFrame"
-   },
-   {
-    "id": "paint-air",
-    "text": "paint.air"
    },
    {
     "id": "paint-beats",
@@ -20074,6 +20047,10 @@
    {
     "id": "paint-brushturn",
     "text": "paint.brushTurn"
+   },
+   {
+    "id": "paint-brushundo",
+    "text": "paint.brushUndo"
    },
    {
     "id": "paint-clear",
@@ -20224,12 +20201,20 @@
     "text": "paint.new"
    },
    {
+    "id": "paint-onion",
+    "text": "paint.onion"
+   },
+   {
     "id": "paint-opt",
     "text": "paint.opt"
    },
    {
     "id": "paint-palette",
     "text": "paint.palette"
+   },
+   {
+    "id": "paint-photo-disk",
+    "text": "paint.photo.disk"
    },
    {
     "id": "paint-photo-drop",
@@ -20319,7 +20304,7 @@
   "about": "A path is a list of places that a point visits by itself, with a time for each. It can move an operator through a cube of waves, move the filter, or be the source of any modulation route.",
   "part": "library",
   "group": "Commands",
-  "number": "7.153",
+  "number": "7.155",
   "path": "ref/cmd-paths",
   "cells": 26,
   "heads": [
@@ -20439,7 +20424,7 @@
   "about": "A pattern is a list of notes that a track plays, step by step. These commands make, name and divide patterns, write and change their notes, and choose which pattern plays in each section.",
   "part": "library",
   "group": "Commands",
-  "number": "7.154",
+  "number": "7.156",
   "path": "ref/cmd-pattern",
   "cells": 69,
   "heads": [
@@ -20731,7 +20716,7 @@
   "about": "The Room is a floor for things that act on each other: by strings, belts, wind and knocks. These commands put them there, tie them and play them.",
   "part": "library",
   "group": "Commands",
-  "number": "7.155",
+  "number": "7.157",
   "path": "ref/cmd-room",
   "cells": 59,
   "heads": [
@@ -20983,7 +20968,7 @@
   "about": "A loop of tape stands in the Room. It runs over bark, stone and rust, past four heads, and wears a little every lap. These commands string it, record on it and move what stands along it.",
   "part": "library",
   "group": "Commands",
-  "number": "7.156",
+  "number": "7.158",
   "path": "ref/cmd-room-tape",
   "cells": 66,
   "heads": [
@@ -21295,7 +21280,7 @@
   "about": "A sample is a recorded sound. These commands look through the library of recorded instruments, put one on a sound, cut it into slices, find its loop, and set how it is played back.",
   "part": "library",
   "group": "Commands",
-  "number": "7.157",
+  "number": "7.159",
   "path": "ref/cmd-sample",
   "cells": 18,
   "heads": [
@@ -21387,7 +21372,7 @@
   "about": "These commands choose notes in the pattern shown now and change the chosen notes together. The commands that start with sub divide part of a pattern into versions that take turns.",
   "part": "library",
   "group": "Commands",
-  "number": "7.158",
+  "number": "7.160",
   "path": "ref/cmd-select",
   "cells": 48,
   "heads": [
@@ -21595,7 +21580,7 @@
   "about": "These commands set what every track shares: the tempo, the key, the scale and the tuning. They also start, save, open and export songs, and take back changes.",
   "part": "library",
   "group": "Commands",
-  "number": "7.159",
+  "number": "7.161",
   "path": "ref/cmd-song",
   "cells": 47,
   "heads": [
@@ -21815,9 +21800,9 @@
   "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wave cube along a path.",
   "part": "library",
   "group": "Commands",
-  "number": "7.160",
+  "number": "7.162",
   "path": "ref/cmd-sound",
-  "cells": 40,
+  "cells": 30,
   "heads": [
    {
     "id": "morph-aimpoint",
@@ -21878,50 +21863,6 @@
    {
     "id": "rack-module",
     "text": "rack.module"
-   },
-   {
-    "id": "solid-add",
-    "text": "solid.add"
-   },
-   {
-    "id": "solid-amb",
-    "text": "solid.amb"
-   },
-   {
-    "id": "solid-cam",
-    "text": "solid.cam"
-   },
-   {
-    "id": "solid-camease",
-    "text": "solid.camEase"
-   },
-   {
-    "id": "solid-camkey",
-    "text": "solid.camKey"
-   },
-   {
-    "id": "solid-camkeyremove",
-    "text": "solid.camKeyRemove"
-   },
-   {
-    "id": "solid-data",
-    "text": "solid.data"
-   },
-   {
-    "id": "solid-grow",
-    "text": "solid.grow"
-   },
-   {
-    "id": "solid-import",
-    "text": "solid.import"
-   },
-   {
-    "id": "solid-light",
-    "text": "solid.light"
-   },
-   {
-    "id": "solid-spin",
-    "text": "solid.spin"
    },
    {
     "id": "sound-add",
@@ -21999,7 +21940,7 @@
   "about": "A studio is a small place to play, learn or build one thing, with its own controls and its own song. These commands open studios, work inside them, and bring what you made back to your song. They also set how the program looks and starts.",
   "part": "library",
   "group": "Commands",
-  "number": "7.161",
+  "number": "7.163",
   "path": "ref/cmd-studio",
   "cells": 15,
   "heads": [
@@ -22083,7 +22024,7 @@
   "about": "These commands find the notes in a recording of one voice, and move them, put them in tune and shape them. The recording itself never changes: a clip keeps the notes and what was done to them.",
   "part": "library",
   "group": "Commands",
-  "number": "7.162",
+  "number": "7.164",
   "path": "ref/cmd-sung",
   "cells": 0,
   "heads": [
@@ -22159,7 +22100,7 @@
   "about": "A wave cube holds a row, a plane or a full cube of waves. Each wave is a frame. These commands make, draw, copy and order the frames of a set, and put the set on an operator.",
   "part": "library",
   "group": "Commands",
-  "number": "7.163",
+  "number": "7.165",
   "path": "ref/cmd-table",
   "cells": 31,
   "heads": [
@@ -22299,7 +22240,7 @@
   "about": "The program has a shelf of rhythms, scales, tunings and short examples from many countries. These commands put one in the song, take it out, and name what the song is made of.",
   "part": "library",
   "group": "Commands",
-  "number": "7.164",
+  "number": "7.166",
   "path": "ref/cmd-theory",
   "cells": 5,
   "heads": [
@@ -22335,7 +22276,7 @@
   "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks and the buses, tune them, and connect them to keyboards and other equipment.",
   "part": "library",
   "group": "Commands",
-  "number": "7.165",
+  "number": "7.167",
   "path": "ref/cmd-track",
   "cells": 106,
   "heads": [
@@ -22831,7 +22772,7 @@
   "about": "Build a grid of tiles and apply it to notes in a pattern.",
   "part": "library",
   "group": "Commands",
-  "number": "7.166",
+  "number": "7.168",
   "path": "ref/cmd-transform",
   "cells": 14,
   "heads": [
@@ -22903,7 +22844,7 @@
   "about": "These commands start and stop the music, play notes and record. They also hold the small studios that you play by hand, and the jam room for several players.",
   "part": "library",
   "group": "Commands",
-  "number": "7.167",
+  "number": "7.169",
   "path": "ref/cmd-transport",
   "cells": 49,
   "heads": [
@@ -23131,7 +23072,7 @@
   "about": "The pitch lessons. A step has notes to play, a note to slide, a string to touch or two sounds to tell apart.",
   "part": "library",
   "group": "Commands",
-  "number": "7.168",
+  "number": "7.170",
   "path": "ref/cmd-tune",
   "cells": 0,
   "heads": [
@@ -23204,12 +23145,12 @@
  {
   "name": "cmd-video",
   "title": "Video commands",
-  "about": "The vid commands make the picture that plays with a song. Four layers are drawn one over the other, and cues in the sequence change what a layer shows from bar to bar.",
+  "about": "Picture tracks play timed clips through VideoLab. The film commands edit a sequence of scenes that a clip can show.",
   "part": "library",
   "group": "Commands",
-  "number": "7.169",
+  "number": "7.171",
   "path": "ref/cmd-video",
-  "cells": 146,
+  "cells": 40,
   "heads": [
    {
     "id": "film-add",
@@ -23336,504 +23277,40 @@
     "text": "film.words"
    },
    {
-    "id": "vid-a",
-    "text": "vid.a"
+    "id": "video-art",
+    "text": "video.art"
    },
    {
-    "id": "vid-aa",
-    "text": "vid.aa"
+    "id": "video-clip",
+    "text": "video.clip"
    },
    {
-    "id": "vid-backdrop",
-    "text": "vid.backdrop"
+    "id": "video-paint",
+    "text": "video.paint"
    },
    {
-    "id": "vid-blend",
-    "text": "vid.blend"
+    "id": "video-preset",
+    "text": "video.preset"
    },
    {
-    "id": "vid-boxad",
-    "text": "vid.boxAd"
+    "id": "video-route",
+    "text": "video.route"
    },
    {
-    "id": "vid-boxadd",
-    "text": "vid.boxAdd"
+    "id": "video-set",
+    "text": "video.set"
    },
    {
-    "id": "vid-boxbars",
-    "text": "vid.boxBars"
+    "id": "video-signal",
+    "text": "video.signal"
    },
    {
-    "id": "vid-boxbg",
-    "text": "vid.boxBg"
+    "id": "video-stage",
+    "text": "video.stage"
    },
    {
-    "id": "vid-boxcrawl",
-    "text": "vid.boxCrawl"
-   },
-   {
-    "id": "vid-boxduplicate",
-    "text": "vid.boxDuplicate"
-   },
-   {
-    "id": "vid-boxevery",
-    "text": "vid.boxEvery"
-   },
-   {
-    "id": "vid-boxfont",
-    "text": "vid.boxFont"
-   },
-   {
-    "id": "vid-boxkind",
-    "text": "vid.boxKind"
-   },
-   {
-    "id": "vid-boxlength",
-    "text": "vid.boxLength"
-   },
-   {
-    "id": "vid-boxlook",
-    "text": "vid.boxLook"
-   },
-   {
-    "id": "vid-boxmove",
-    "text": "vid.boxMove"
-   },
-   {
-    "id": "vid-boxmusic",
-    "text": "vid.boxMusic"
-   },
-   {
-    "id": "vid-boxpre",
-    "text": "vid.boxPre"
-   },
-   {
-    "id": "vid-boxrandom",
-    "text": "vid.boxRandom"
-   },
-   {
-    "id": "vid-boxremove",
-    "text": "vid.boxRemove"
-   },
-   {
-    "id": "vid-boxsecs",
-    "text": "vid.boxSecs"
-   },
-   {
-    "id": "vid-boxskip",
-    "text": "vid.boxSkip"
-   },
-   {
-    "id": "vid-boxtext",
-    "text": "vid.boxText"
-   },
-   {
-    "id": "vid-boxwipe",
-    "text": "vid.boxWipe"
-   },
-   {
-    "id": "vid-capture",
-    "text": "vid.capture"
-   },
-   {
-    "id": "vid-cart",
-    "text": "vid.cart"
-   },
-   {
-    "id": "vid-clip",
-    "text": "vid.clip"
-   },
-   {
-    "id": "vid-clipcat",
-    "text": "vid.clipCat"
-   },
-   {
-    "id": "vid-clipimport",
-    "text": "vid.clipImport"
-   },
-   {
-    "id": "vid-cliplength",
-    "text": "vid.clipLength"
-   },
-   {
-    "id": "vid-cliplicence",
-    "text": "vid.clipLicence"
-   },
-   {
-    "id": "vid-clipname",
-    "text": "vid.clipName"
-   },
-   {
-    "id": "vid-clipnote",
-    "text": "vid.clipNote"
-   },
-   {
-    "id": "vid-clippick",
-    "text": "vid.clipPick"
-   },
-   {
-    "id": "vid-clipremove",
-    "text": "vid.clipRemove"
-   },
-   {
-    "id": "vid-cliptest",
-    "text": "vid.clipTest"
-   },
-   {
-    "id": "vid-cliptitle",
-    "text": "vid.clipTitle"
-   },
-   {
-    "id": "vid-clipyear",
-    "text": "vid.clipYear"
-   },
-   {
-    "id": "vid-cueadd",
-    "text": "vid.cueAdd"
-   },
-   {
-    "id": "vid-cuebar",
-    "text": "vid.cueBar"
-   },
-   {
-    "id": "vid-cuebcol",
-    "text": "vid.cueBcol"
-   },
-   {
-    "id": "vid-cuebeats",
-    "text": "vid.cueBeats"
-   },
-   {
-    "id": "vid-cueborder",
-    "text": "vid.cueBorder"
-   },
-   {
-    "id": "vid-cuech",
-    "text": "vid.cueCh"
-   },
-   {
-    "id": "vid-cuedo",
-    "text": "vid.cueDo"
-   },
-   {
-    "id": "vid-cueplay",
-    "text": "vid.cuePlay"
-   },
-   {
-    "id": "vid-cueremove",
-    "text": "vid.cueRemove"
-   },
-   {
-    "id": "vid-cuerev",
-    "text": "vid.cueRev"
-   },
-   {
-    "id": "vid-cuesoft",
-    "text": "vid.cueSoft"
-   },
-   {
-    "id": "vid-cuetext",
-    "text": "vid.cueText"
-   },
-   {
-    "id": "vid-cuewipe",
-    "text": "vid.cueWipe"
-   },
-   {
-    "id": "vid-cuewords",
-    "text": "vid.cueWords"
-   },
-   {
-    "id": "vid-d",
-    "text": "vid.d"
-   },
-   {
-    "id": "vid-depth",
-    "text": "vid.depth"
-   },
-   {
-    "id": "vid-disk",
-    "text": "vid.disk"
-   },
-   {
-    "id": "vid-echo",
-    "text": "vid.echo"
-   },
-   {
-    "id": "vid-echomix",
-    "text": "vid.echoMix"
-   },
-   {
-    "id": "vid-env",
-    "text": "vid.env"
-   },
-   {
-    "id": "vid-eye",
-    "text": "vid.eye"
-   },
-   {
-    "id": "vid-fader",
-    "text": "vid.fader"
-   },
-   {
-    "id": "vid-findclip",
-    "text": "vid.findClip"
-   },
-   {
-    "id": "vid-font",
-    "text": "vid.font"
-   },
-   {
-    "id": "vid-fps",
-    "text": "vid.fps"
-   },
-   {
-    "id": "vid-from",
-    "text": "vid.from"
-   },
-   {
-    "id": "vid-fx",
-    "text": "vid.fx"
-   },
-   {
-    "id": "vid-gen",
-    "text": "vid.gen"
-   },
-   {
-    "id": "vid-generatorname",
-    "text": "vid.generatorName"
-   },
-   {
-    "id": "vid-independent",
-    "text": "vid.independent"
-   },
-   {
-    "id": "vid-join",
-    "text": "vid.join"
-   },
-   {
-    "id": "vid-kara",
-    "text": "vid.kara"
-   },
-   {
-    "id": "vid-karabars",
-    "text": "vid.karaBars"
-   },
-   {
-    "id": "vid-karafrom",
-    "text": "vid.karaFrom"
-   },
-   {
-    "id": "vid-karasing",
-    "text": "vid.karaSing"
-   },
-   {
-    "id": "vid-knob",
-    "text": "vid.knob"
-   },
-   {
-    "id": "vid-layer",
-    "text": "vid.layer"
-   },
-   {
-    "id": "vid-level",
-    "text": "vid.level"
-   },
-   {
-    "id": "vid-libcat",
-    "text": "vid.libCat"
-   },
-   {
-    "id": "vid-liblength",
-    "text": "vid.libLength"
-   },
-   {
-    "id": "vid-liblicence",
-    "text": "vid.libLicence"
-   },
-   {
-    "id": "vid-libname",
-    "text": "vid.libName"
-   },
-   {
-    "id": "vid-libnote",
-    "text": "vid.libNote"
-   },
-   {
-    "id": "vid-libpick",
-    "text": "vid.libPick"
-   },
-   {
-    "id": "vid-libput",
-    "text": "vid.libPut"
-   },
-   {
-    "id": "vid-libslot",
-    "text": "vid.libSlot"
-   },
-   {
-    "id": "vid-libtitle",
-    "text": "vid.libTitle"
-   },
-   {
-    "id": "vid-libyear",
-    "text": "vid.libYear"
-   },
-   {
-    "id": "vid-look",
-    "text": "vid.look"
-   },
-   {
-    "id": "vid-loopa",
-    "text": "vid.loopA"
-   },
-   {
-    "id": "vid-loopb",
-    "text": "vid.loopB"
-   },
-   {
-    "id": "vid-mangle",
-    "text": "vid.mangle"
-   },
-   {
-    "id": "vid-mute",
-    "text": "vid.mute"
-   },
-   {
-    "id": "vid-photopaint",
-    "text": "vid.photoPaint"
-   },
-   {
-    "id": "vid-photopick",
-    "text": "vid.photoPick"
-   },
-   {
-    "id": "vid-photoput",
-    "text": "vid.photoPut"
-   },
-   {
-    "id": "vid-ping",
-    "text": "vid.ping"
-   },
-   {
-    "id": "vid-place",
-    "text": "vid.place"
-   },
-   {
-    "id": "vid-preset",
-    "text": "vid.preset"
-   },
-   {
-    "id": "vid-prog",
-    "text": "vid.prog"
-   },
-   {
-    "id": "vid-pulse",
-    "text": "vid.pulse"
-   },
-   {
-    "id": "vid-r",
-    "text": "vid.r"
-   },
-   {
-    "id": "vid-random",
-    "text": "vid.random"
-   },
-   {
-    "id": "vid-render",
-    "text": "vid.render"
-   },
-   {
-    "id": "vid-rotx",
-    "text": "vid.rotX"
-   },
-   {
-    "id": "vid-roty",
-    "text": "vid.rotY"
-   },
-   {
-    "id": "vid-rotz",
-    "text": "vid.rotZ"
-   },
-   {
-    "id": "vid-s",
-    "text": "vid.s"
-   },
-   {
-    "id": "vid-savevariation",
-    "text": "vid.saveVariation"
-   },
-   {
-    "id": "vid-scan",
-    "text": "vid.scan"
-   },
-   {
-    "id": "vid-screen",
-    "text": "vid.screen"
-   },
-   {
-    "id": "vid-scrub",
-    "text": "vid.scrub"
-   },
-   {
-    "id": "vid-seed",
-    "text": "vid.seed"
-   },
-   {
-    "id": "vid-sel",
-    "text": "vid.sel"
-   },
-   {
-    "id": "vid-solo",
-    "text": "vid.solo"
-   },
-   {
-    "id": "vid-speed",
-    "text": "vid.speed"
-   },
-   {
-    "id": "vid-text",
-    "text": "vid.text"
-   },
-   {
-    "id": "vid-title",
-    "text": "vid.title"
-   },
-   {
-    "id": "vid-trails",
-    "text": "vid.trails"
-   },
-   {
-    "id": "vid-trig",
-    "text": "vid.trig"
-   },
-   {
-    "id": "vid-visible",
-    "text": "vid.visible"
-   },
-   {
-    "id": "vid-wide",
-    "text": "vid.wide"
-   },
-   {
-    "id": "vid-wipetry",
-    "text": "vid.wipeTry"
-   },
-   {
-    "id": "vid-wprog",
-    "text": "vid.wprog"
-   },
-   {
-    "id": "vid-x",
-    "text": "vid.x"
-   },
-   {
-    "id": "vid-y",
-    "text": "vid.y"
-   },
-   {
-    "id": "vid-zoom",
-    "text": "vid.zoom"
+    "id": "video-track",
+    "text": "video.track"
    },
    {
     "id": "related-topics",
@@ -23847,7 +23324,7 @@
   "about": "These commands set the options of the song's machine as a whole.",
   "part": "library",
   "group": "Commands",
-  "number": "7.170",
+  "number": "7.172",
   "path": "ref/cmd-view",
   "cells": 10,
   "heads": [
@@ -23995,7 +23472,7 @@
   "about": "A VOICE operator sings the words of a pattern, with one to four singers. These commands choose who sings and how: the voice, the engine that makes it, the style, the vowels, the vibrato and the way the pitch moves.",
   "part": "library",
   "group": "Commands",
-  "number": "7.171",
+  "number": "7.173",
   "path": "ref/cmd-voice",
   "cells": 84,
   "heads": [
@@ -24347,7 +23824,7 @@
   "about": "Words are syllables on the notes of a pattern, and a VOICE operator sings them. These commands write the words, open the editors for them, and set how a word is pronounced.",
   "part": "library",
   "group": "Commands",
-  "number": "7.172",
+  "number": "7.174",
   "path": "ref/cmd-words",
   "cells": 11,
   "heads": [
@@ -24407,7 +23884,7 @@
   "about": "Lists the nodes of a sound design, the boxes you wire together to make an effect or a voice.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.173",
+  "number": "7.175",
   "path": "ref/words-dsp",
   "cells": 0,
   "heads": [
@@ -24843,7 +24320,7 @@
   "about": "Lists the functions of an effect, the program that runs for every sample of the sound of a track.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.174",
+  "number": "7.176",
   "path": "ref/words-effect",
   "cells": 1,
   "heads": [
@@ -24859,7 +24336,7 @@
   "about": "Lists what a mangle written in SPL can read, set and calculate for each note.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.175",
+  "number": "7.177",
   "path": "ref/words-mangle",
   "cells": 1,
   "heads": [
@@ -24887,7 +24364,7 @@
   "about": "Lists the nodes of a mangle design, the boxes you wire together to rewrite or make notes.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.176",
+  "number": "7.178",
   "path": "ref/words-note",
   "cells": 0,
   "heads": [
@@ -25042,178 +24519,6 @@
    {
     "id": "fade",
     "text": "FADE"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
-   }
-  ]
- },
- {
-  "name": "words-pixel",
-  "title": "Picture program nodes",
-  "about": "Lists the nodes of a picture design, the boxes you wire together to give each pixel its color.",
-  "part": "library",
-  "group": "Words Inside Blocks",
-  "number": "7.177",
-  "path": "ref/words-pixel",
-  "cells": 0,
-  "heads": [
-   {
-    "id": "out",
-    "text": "OUT"
-   },
-   {
-    "id": "x",
-    "text": "X"
-   },
-   {
-    "id": "y",
-    "text": "Y"
-   },
-   {
-    "id": "width",
-    "text": "WIDTH"
-   },
-   {
-    "id": "height",
-    "text": "HEIGHT"
-   },
-   {
-    "id": "time",
-    "text": "TIME"
-   },
-   {
-    "id": "note",
-    "text": "NOTE"
-   },
-   {
-    "id": "speed",
-    "text": "SPEED"
-   },
-   {
-    "id": "seed",
-    "text": "SEED"
-   },
-   {
-    "id": "setting",
-    "text": "SETTING"
-   },
-   {
-    "id": "roll",
-    "text": "ROLL"
-   },
-   {
-    "id": "avg",
-    "text": "AVG"
-   },
-   {
-    "id": "number",
-    "text": "NUMBER"
-   },
-   {
-    "id": "add",
-    "text": "ADD"
-   },
-   {
-    "id": "sub",
-    "text": "SUB"
-   },
-   {
-    "id": "mult",
-    "text": "MULT"
-   },
-   {
-    "id": "scale",
-    "text": "SCALE"
-   },
-   {
-    "id": "div",
-    "text": "DIV"
-   },
-   {
-    "id": "mod",
-    "text": "MOD"
-   },
-   {
-    "id": "min",
-    "text": "MIN"
-   },
-   {
-    "id": "max",
-    "text": "MAX"
-   },
-   {
-    "id": "abs",
-    "text": "ABS"
-   },
-   {
-    "id": "less",
-    "text": "LESS"
-   },
-   {
-    "id": "pick",
-    "text": "PICK"
-   },
-   {
-    "id": "and",
-    "text": "AND"
-   },
-   {
-    "id": "or",
-    "text": "OR"
-   },
-   {
-    "id": "xor",
-    "text": "XOR"
-   },
-   {
-    "id": "shift",
-    "text": "SHIFT"
-   },
-   {
-    "id": "sin",
-    "text": "SIN"
-   },
-   {
-    "id": "dist",
-    "text": "DIST"
-   },
-   {
-    "id": "angle",
-    "text": "ANGLE"
-   },
-   {
-    "id": "ramp",
-    "text": "RAMP"
-   },
-   {
-    "id": "fit",
-    "text": "FIT"
-   },
-   {
-    "id": "hashmod",
-    "text": "HASHMOD"
-   },
-   {
-    "id": "hashlow",
-    "text": "HASHLOW"
-   },
-   {
-    "id": "hash",
-    "text": "HASH"
-   },
-   {
-    "id": "box2",
-    "text": "BOX2"
-   },
-   {
-    "id": "read",
-    "text": "READ"
-   },
-   {
-    "id": "wipe",
-    "text": "WIPE"
    },
    {
     "id": "related-topics",
@@ -26103,10 +25408,6 @@
     "text": "EFFECTS"
    },
    {
-    "id": "video",
-    "text": "VIDEO"
-   },
-   {
     "id": "rack",
     "text": "RACK"
    },
@@ -26187,7 +25488,7 @@
  {
   "name": "ref-inserts",
   "title": "Insert effects",
-  "about": "An insert effect is an effect on one track, one drum pad, one group or the master. The whole sound passes through it before the fader and the sends. There can be as many in a chain as the engine has memory for, and each one works on what the one before it gives out.",
+  "about": "An insert effect is an effect on one track, one drum pad, one group or the Main strip. The whole sound passes through it before the fader and the sends. There can be as many in a chain as the engine has memory for, and each one works on what the one before it gives out.",
   "part": "shared",
   "group": "Reference Tables",
   "number": "9.14",
@@ -26884,8 +26185,8 @@
     "sub": 1
    },
    {
-    "id": "master-strip",
-    "text": "Master strip",
+    "id": "main-strip",
+    "text": "Main strip",
     "sub": 1
    },
    {
@@ -27134,28 +26435,8 @@
     "text": "Video"
    },
    {
-    "id": "layer",
-    "text": "Layer",
-    "sub": 1
-   },
-   {
-    "id": "picture-effects",
-    "text": "Picture effects",
-    "sub": 1
-   },
-   {
-    "id": "cue",
-    "text": "Cue",
-    "sub": 1
-   },
-   {
-    "id": "variation",
-    "text": "Variation",
-    "sub": 1
-   },
-   {
-    "id": "clip",
-    "text": "Clip",
+    "id": "drawing-frames",
+    "text": "Drawing frames",
     "sub": 1
    },
    {

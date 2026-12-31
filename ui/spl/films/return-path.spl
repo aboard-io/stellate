@@ -30,14 +30,14 @@ again(3, 0, 2)
 # ---- the picture: moving patterns, and what plays them
 def moving(name, gen, layer, speed, light, blend, react)
   let at = {x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, rx: 0, ry: 0, opacity: light}
-  return {kind: "VSE", name: name, gen: gen, speed: speed, layer: layer, blend: blend, react: react, ease: "LINEAR", start: at, end: copy(at)}
+  return {kind: "PATTERN", name: name, gen: gen, speed: speed, layer: layer, blend: blend, react: react, ease: "LINEAR", start: at, end: copy(at)}
 end
 
 let grid = moving("Grid", "GRID", 3, 90, 100, "NORMAL", "OFF")
 let noise = moving("Noise", "NOISE", 2, 80, 52, "SCREEN", "OPAC")
 film.link film={master: {trails: 45, bloom: 0, vignette: 0, scan: true, guides: false, showLyrics: false}, scenes: [
   {name: "LOCK", bars: 2, bg: "#04040a", trans: {mode: "CUT", beats: 1}, objects: [grid]},
-  {name: "RELAY", bars: 4, bg: "#04040a", trans: {mode: "CLOCK", beats: 2, soft: 20, border: 0}, objects: [copy(grid), moving("Cube", "CUBE", 2, 70, 94, "SCREEN", "OFF")]},
+  {name: "RELAY", bars: 4, bg: "#04040a", trans: {mode: "CLOCK", beats: 2, soft: 20, border: 0}, objects: [copy(grid), moving("Pulse", "FLARE", 2, 70, 94, "SCREEN", "OFF")]},
   {name: "FAULT", bars: 2, bg: "#04040a", trans: {mode: "BLOCK HOLD", beats: 2, amount: 0.8}, objects: [copy(grid), noise]},
   {name: "LOCK", bars: 2, bg: "#04040a", trans: {mode: "CHECKER", beats: 1, soft: 0, border: 0}, objects: [copy(grid)]},
 ]}

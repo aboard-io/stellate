@@ -105,23 +105,18 @@ void testSimultaneousPlaybackAndVca() {
     constexpr double sr = 48000.0;
     constexpr int block = 128;
 
-    // Build a 20-track song JSON with six sends of version 4 and a tempo ramp 60 -> 180 BPM over 4 bars
+    // Build a 20-track song JSON with two buses and a tempo ramp 60 -> 180 BPM over 4 bars
     std::string j = R"({
-        "v": 4, "name": "FREEFORM TEST", "bpm": 60, "key": 0, "scale": "MAJOR", "master": 90,
+        "v": 5, "name": "FREEFORM TEST", "bpm": 60, "key": 0, "scale": "MAJOR", "master": 90,
         "tempo": [{"bar": 0, "bpm": 60, "to": "LINE"}, {"bar": 4, "bpm": 180, "to": "HOLD"}],
-        "groups": [{"name": "STACK", "level": 100, "pan": 0, "vca": 50, "sends": [0,0,0,0,0,0]}],
-        "fx": [
-            {"type": "OFF", "ret": 0}, {"type": "OFF", "ret": 0}, {"type": "OFF", "ret": 0},
-            {"type": "HALL", "ret": 0}, {"type": "OFF", "ret": 50}, {"type": "OFF", "ret": 50}
-        ],
-        "fxOrder": [0,1,2,3,4,5],
+        "buses": [{"name": "STACK", "level": 100, "pan": 0, "vca": 50, "sends": [0,0]}, {"level":0,"inserts":[{"type":"HALL"}]}],
         "tracks": [)";
 
     for (int t = 0; t < 20; ++t) {
         if (t) j += ",";
         if (t == 0) {
             // Session pattern MIDI track playing on steps 0, 4, 8, 12
-            j += R"({"name":"SESSION","mode":0,"level":80,"follow":"OFF","sends":[0,0,0,20,0,0],"sendPre":[0,0,0,1,0,0],
+            j += R"({"name":"SESSION","mode":0,"level":80,"follow":"OFF","sends":[0,20],"sendPre":[0,1],
                 "patch":{"name":"SINE","algo":11,"filter":0,"ops":[{"type":"OSC","wave":0,"level":100,"env":{"a":2,"d":120,"s":20,"r":50}}]},
                 "patterns":[{"name":"A","len":16,"notes":[{"s":0,"n":60,"l":1,"v":100},{"s":4,"n":64,"l":1,"v":100},{"s":8,"n":67,"l":1,"v":100},{"s":12,"n":72,"l":1,"v":100}]}]})";
         } else if (t == 1) {
@@ -173,7 +168,7 @@ void testSimultaneousPlaybackAndVca() {
     expect(snap->song.markers.size() == 1 && snap->song.markers[0].name == "HIT", "markers parsed");
     expect(snap->song.tracks[1].free && snap->song.tracks[1].freeKind == FREE_MIDI && snap->song.tracks[1].timeBase == TB_SECONDS, "track 1 free SECONDS MIDI");
     expect(snap->song.tracks[2].free && snap->song.tracks[2].freeKind == FREE_AUDIO && snap->song.tracks[2].timeBase == TB_BEATS, "track 2 free BEATS AUDIO");
-    expect(snap->song.nBuses == 2 && snap->song.tracks[0].sends[1] == 20.0f && ((snap->song.tracks[0].sendPre >> 1) & 1), "the group is the first bus and send D the second, with what is sent to it and from where");
+    expect(snap->song.nBuses == 2 && snap->song.tracks[0].sends[1] == 20.0f && ((snap->song.tracks[0].sendPre >> 1) & 1), "the group is the first bus and the hall the second, with what is sent to it and from where");
     expect(snap->song.tracks[18].vca == 1 && snap->song.buses[0].vca == 50.0f, "VCA group assigned");
 
     MediaStore store;
@@ -313,7 +308,7 @@ void testWhoseNote() {
     const std::string tone = R"({"name":"T","algo":11,"filter":0,"ops":[{"type":"OSC","wave":0,"level":100,"env":{"a":1,"d":100,"s":100,"r":20}}]})";
     for (const bool alone : { false, true }) {
         bool ok = false;
-        const Json doc = Json::parse(R"({"v":4,"bpm":120,"tracks":[{"name":"F","mode":0,"free":1,"freeKind":"MIDI","timeBase":"SECONDS","level":80,"follow":"OFF","patch":)" + tone +
+        const Json doc = Json::parse(R"({"v":5,"bpm":120,"tracks":[{"name":"F","mode":0,"free":1,"freeKind":"MIDI","timeBase":"SECONDS","level":80,"follow":"OFF","patch":)" + tone +
             R"(,"patterns":[{"name":"A","len":16,"notes":[]}],"freeClips":[{"id":"c","name":"C","start":0,"dur":4,"rate":1,"notes":[{"t":0.2,"dur":1.0,"pitch":60,"vel":100},{"t":0.4,"dur":0.4,"pitch":60,"vel":100}]}]}],
             "scenes":[{"id":"s1","name":"A","pats":[0]}],"sections":[{"scene":"s1","bars":4}]})", &ok);
         expect(ok, "parse two notes of one key");

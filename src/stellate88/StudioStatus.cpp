@@ -291,7 +291,6 @@ template <class Out> void Studio::tell(Out& o) const {
     truth(",\"stutter\":", s.stutter);
     field(",\"reduction\":", s.reduction);
     field(",\"healed\":", float(s.healed));
-    o.option(s.vidModOn, "vidMod", [&] { list("", s.vidMod, 32); });
     { // ---- MXA-88 hook: the MIX page's bands and master meters; the TRANSITION (`remix`)
         const MixStatus& m = s.mix;
         const auto nth = [&](const char* k, float v, int n) { o += k; o.nth(v, n); };
@@ -316,6 +315,22 @@ template <class Out> void Studio::tell(Out& o) const {
             const auto& now = s.insertNow[i];
             field(i ? ",[" : "[", now.track); more(now.slot); more(now.mix);
             for (int j = 0; j < now.count; ++j) nth(",", now.p[j], 10);
+            o += ']';
+        }
+        // Keep the fixed-size insert row intact. The status packet sends
+        // only changed 16-word spans of the stereo peak envelopes.
+        o += "],\"loopPictures\":[";
+        bool firstPicture = true;
+        for (int i=0;i<s.insertNowCount;++i) {
+            const auto& now = s.insertNow[i];
+            if (!now.loop || now.track < 0) continue;
+            field(firstPicture ? "[" : ",[", now.track); more(now.slot);
+            firstPicture = false;
+            nth(",",now.picture.hot,1000);
+            for (int k=0;k<4;++k) {
+                more(now.picture.version[k]);
+                list(",",now.picture.rings[k].data(),192);
+            }
             o += ']';
         }
         o += "],\"userLevels\":[";

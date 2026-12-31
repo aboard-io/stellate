@@ -1,7 +1,9 @@
+import required from '../compose/required.cjs';
 // A window after rain. Twelve bars in D minor. One voice per hand.
 export const bpm = 76;
-/** @type {{ n: number, s: number, l: number, v: number, hand: number }[]} */
+/** @type {(StudyNote & {hand:number})[]} */
 export const notes = [];
+/** @type {[number[],number[]][]} */
 const bars = [
   [[38,45,53,57,52,57], [69,6, 72,2, 76,4, 74,4]],
   [[34,41,50,57,53,50], [72,2, 69,2, 65,6, 67,2, 69,4]],
@@ -16,14 +18,13 @@ const bars = [
   [[34,41,50,57,53,50], [65,6, 69,2, 72,4, 67,2, 65,2]],
   [[38,45,53,57,62,65], [64,3, 65,1, 74,11]],
 ];
-for (const [bar,[bass = [],line = []]] of bars.entries()) {
+for (const [bar,[bass,line]] of bars.entries()) {
   const start = bar*16;
-  bass.forEach((n,i)=>notes.push({n,s:start+([0,2,4,6,10,12][i] ?? 0),l:[6,4,5,4,3,3][i] ?? 3,v:64,hand:2}));
+  bass.forEach((n,i)=>notes.push({n,s:start+required([0,2,4,6,10,12][i]),l:required([6,4,5,4,3,3][i]),v:64,hand:2}));
   let s=start;
   for(let i=0;i<line.length;i+=2){
-    const n = line[i] ?? 0, l = line[i+1] ?? 1;
-    notes.push({s,n,l,v:64,hand:1});
-    s+=l;
+    notes.push({s,n:required(line[i]),l:required(line[i+1]),v:64,hand:1});
+    s+=required(line[i+1]);
   }
 }
 notes.sort((a,b)=>a.s-b.s || b.n-a.n);

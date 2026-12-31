@@ -84,7 +84,7 @@ async function makeSong(name, seed, options, staff) {
   // a blank song of just the band (drums, bass, keys, lead) for the composer to fill: nothing of the old one stays
   const blank = A.INIT.song(); blank.tracks = [blank.tracks[0], blank.tracks[1], blank.tracks[2], blank.tracks[5]].map((t, i) => Object.assign(t, { name: ROLES[i], midiCh: i + 1 }));
   blank.scenes[0].pats = [0, 0, 0, 0];
-  const fresh = window.S88Schema.toV2(window.S88Schema.migrate(blank));
+  const fresh = window.S88Schema.readSong(blank);
   // Resolve the form before replacing the song. A broken rule must leave the music intact.
   const gr = !band.stub && typeof A.genreRules === 'function' ? await A.genreRules(band.genre(name), seed) : null;
   if (gr?.error) throw new Error((gr.line ? 'Line ' + gr.line + ': ' : '') + gr.error);

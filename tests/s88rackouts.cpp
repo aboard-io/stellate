@@ -57,8 +57,8 @@ S song(const S& micro, const std::vector<S>& tracks, const std::vector<S>& group
     S t, g, pats;
     for (size_t k = 0; k < tracks.size(); ++k) { t += (k ? "," : "") + tracks[k]; pats += k ? ",0" : "0"; }
     for (size_t k = 0; k < groups.size(); ++k) g += (k ? "," : "") + groups[k];
-    return "{\"v\":4,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tables\":[{\"name\":\"R\",\"frames\":[\"" + S(342, 'f') + "==\"],\"design\":0}],\"tracks\":[" + t + "],\"groups\":[" + g + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats +
-           "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"machine\":{\"dac\":\"CLEAN\"},\"micro\":[" + micro + "]}";
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tables\":[{\"name\":\"R\",\"frames\":[\"" + S(342, 'f') + "==\"],\"design\":0}],\"tracks\":[" + t + "],\"buses\":[" + g + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats +
+           "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[],\"machine\":{\"dac\":\"CLEAN\"},\"micro\":[" + micro + "]}";
 }
 struct Late { int t, k, n; };
 struct Opts { int block = 256; bool pdc = true; double secs = 1.5; };
@@ -161,9 +161,9 @@ int main() {
         check(rms(x) > 0.001 && rms(y) > 0.001 && std::fabs(db(rms(x)) - db(rms(y))) < 0.05, "with JUICE, in blocks of 64 and of 256");
     }
     { // ---- a KEY is the whole track: a gate on another opens by an output that has gone to a (muted) GROUP
-        auto gated = [&](double a) { return db(tone(render(song(rack(0, a, 0.000001), { track(ONE, BOTH), track(ONE, ",\"inserts\":[{\"type\":\"NOISE GATE\",\"p\":[40,100,0,0],\"key\":0}],\"auxOut\":[0,0,0,0]") }, { group(OFF), group(OFF) })), A2)); };
+        auto gated = [&](double a) { return db(tone(render(song(rack(0, a, 0.000001), { track(ONE, BOTH), track(ONE, ",\"inserts\":[{\"type\":\"LIMITLAB\",\"p\":[35,100,0,0,0,39,50,50,60,14],\"key\":0}],\"auxOut\":[0,0,0,0]") }, { group(OFF), group(OFF) })), A2)); };
         check(gated(1) > -40, "an output in a GROUP is in the track's KEY (" + num(gated(1)) + " dB)");
-        const auto shut = render(song(rack(0, 1), { track(ONE, BOTH), track(ONE, ",\"inserts\":[{\"type\":\"NOISE GATE\",\"p\":[40,100,0,0],\"key\":2}]"), track("") }, { group(OFF), group(OFF) }));
+        const auto shut = render(song(rack(0, 1), { track(ONE, BOTH), track(ONE, ",\"inserts\":[{\"type\":\"LIMITLAB\",\"p\":[35,100,0,0,0,39,50,50,60,14],\"key\":2}]"), track("") }, { group(OFF), group(OFF) }));
         check(db(tone(shut, A2)) < -80, "and a silent track's KEY keeps the gate shut (" + num(db(tone(shut, A2))) + " dB)");
     }
     // ---- a bad number

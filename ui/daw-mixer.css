@@ -129,7 +129,7 @@
 .ly-two { margin-top: auto; padding-top: 12px; border-top: 1px solid #e6eaea; align-self: stretch; display: flex; flex-direction: column; gap: 6px; align-items: flex-start }
 /* recordings card on a track that holds only recordings (ui/daw-voice.js) */
 .rec-list { max-height: 220px }
-.pl .rec-row { box-sizing: border-box; width: 100%; min-height: var(--tap, 45px); padding: 6px 12px; display: flex; align-items: center; gap: 6px; text-align: start }
+.pl .rec-row { box-sizing: border-box; width: 100%; min-height: 45px; padding: 6px 12px; display: flex; align-items: center; gap: 6px; text-align: start }
 .pl .rec-row:hover { background: rgba(28,30,33,.05) } .pl .rec-row:focus-visible { outline-offset: -3px }
 .rec-row .ly-name { flex: 1 1 96px; min-width: 0 }
 .pl .rec-row, .rec-card .g-acts { flex-wrap: wrap; max-width: 100% }
@@ -251,11 +251,10 @@
   text-align: start; font-size: var(--said); line-height: 18px;
 }
 .instrument-name > :is(img, [aria-hidden]) { flex: none; object-fit: contain }
-.instrument-name .instrument-label { min-width: 0; white-space: normal; overflow-wrap: anywhere }
-.pl .draw .g-sec > header:has(.instrument-name) { height: auto; min-height: 48px }
+.instrument-name .instrument-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pl .draw .g-sec > header:has(.instrument-name) { height: auto; min-height: 48px; flex-wrap: wrap }
 .phone .rp-head .instrument-name { flex: 1 1 0 }
 .model-lab .ml-identity:has(.instrument-name) .ff-icon { display: none }
-@media (max-width: 820px) {
-  .pl .draw .g-sec > header:has(.instrument-name) { flex-wrap: wrap }
-}
+/* A narrow card can sit in a wide window. Wrap the actions as a group. */
+.pl .draw .g-sec > header:has(.instrument-name) .g-acts { max-width: 100%; flex-wrap: wrap; margin-left: auto }
 .sound > .instrument-name { position: relative }

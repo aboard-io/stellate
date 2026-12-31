@@ -32,11 +32,11 @@ for (const { patch } of bank) {
   if (selected.length && !selected.includes(id)) continue;
   const { preview, limits } = voices[id];
   Doc.load(structuredClone(initial));
-  Doc.dispatch([O.set(path, M.patch(patch))], { label: id });
+  assert(Doc.dispatch([O.replaceSound(path, M.patch(patch))], { label: id }));
   const at = [...path, 'instrument', 'controls'];
   const edits = Object.entries(limits).map(([k, [lo, hi]]) =>
     O.set([...at, k], controls[k] === lo ? hi : lo));
-  Doc.dispatch(edits, { label: id });
+  assert(Doc.dispatch(edits, { label: id }));
   const edited = structuredClone(O.get(M.song, at));
   assert.notDeepEqual(edited, controls);
   const reopened = songs.build(songs.plain(M.song));

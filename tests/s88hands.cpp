@@ -73,9 +73,9 @@ std::string track(const char* name, const std::string& patch, const std::string&
            ",\"patterns\":[{\"name\":\"A\",\"len\":32,\"notes\":[" + notes + "],\"lanes\":[" + lanes + "]}]}";
 }
 std::string song(const std::string& tracks) {
-    return "{\"v\":4,\"name\":\"H\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + tracks +
+    return "{\"v\":5,\"name\":\"H\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + tracks +
            "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":2}]," +
-           "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
+           "\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
 }
 const std::string INTO = ",\"playsInto\":0";
 const std::string PEDAL = "{\"dst\":\"SUSTAIN PEDAL\",\"vals\":[127]}";

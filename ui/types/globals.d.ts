@@ -73,7 +73,13 @@ interface S88AutomationApi {
   eval(lane: unknown, bar: number): number | null;
   engineParam(song: SongData, lane: unknown): number;
 }
+interface S88L10nApi {
+  octave?: S88Model['octave'] | undefined;
+}
 interface S88FaultsApi {
+  use(source: Pick<S88Model, 'song' | 'transport' | 'status'>): void;
+  roomId?(): string;
+  onCommand?(id: string): void;
   error(what: unknown, e?: unknown, more?: Record<string, unknown>): void;
   warn(what: unknown, e?: unknown, more?: Record<string, unknown>): void;
   run<T, A extends unknown[]>(f: (...a: A) => T, ...a: A): T | undefined;
@@ -134,10 +140,6 @@ declare var S88Glitches: {
 declare var S88SoundCarry: S88SoundCarryApi;
 declare var S88Rehearsal: S88RehearsalApi;
 declare var S88Web: S88WebApi | undefined;
-/** the VSE-88's calls (ui/os/video/vse.js) */
-declare var S88Vse: S88VseApi;
-/** the VSE-88's module factory, once ui/vse88.js has loaded */
-declare var VSE88: VseFactory | undefined;
 /** the plugin's web view (JUCE), only there */
 declare var __JUCE__: JuceGlobal | undefined;
 /** CPU A's natives, only on the native machine */
@@ -170,7 +172,7 @@ interface S88TakesApi {
   read(id: number, fn: (x: Float32Array, at: number) => void | Promise<void>): Promise<void>;
   part(id: number, k: number): Promise<Float32Array | null>;
   localPart(id: number, k: number): Promise<Float32Array | null>;
-  stored(id: number): Promise<boolean>;
+  stored(id: number, part: number): Promise<Float32Array<ArrayBuffer> | Int16Array<ArrayBuffer>>;
   whole(id: number): Promise<Float32Array>;
   heard(id: number, sensitivity?: number): Promise<{ hits: number[]; tempo?: { bpm: number; down: number; sure: number } }>;
   inside(G: ClipGeo, hits: number[]): number[];

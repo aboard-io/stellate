@@ -101,9 +101,10 @@ int main() {
         for (const auto& item : catalogue.items()) {
             const std::string file = item["file"].str();
             const Json raw = parsed(readFile(ui + "/songs/" + file));
-            check(raw["v"].integer() == songFormat && migrateSong(raw).dump() == raw.dump(),
-                  file + " uses the current format and passes through import unchanged");
+            const auto before = raw.dump();
             const Song song = songFromJson(raw);
+            check(currentSong(raw) && raw.dump() == before,
+                  file + " uses the current format and passes through import unchanged");
             check(!song.scenes.empty() && !song.sections.empty() && song.loop[1] == item["bars"].integer(),
                   file + " plays the number of bars shown in the catalogue");
         }

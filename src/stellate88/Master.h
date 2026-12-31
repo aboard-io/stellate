@@ -61,7 +61,7 @@ private:
     double relSlow = 1, slowAtkK = 0, slowRelK = 0; // sustained-overload release floor (auto-release)
     int limHold = 0, limHoldN = 0;
     float limGr = 0;
-    bool limWas = true;        // the limiter was on in the last block
+    float lastCeil = 0;        // previous linear ceiling, including bypass
     bool tapHitArmed = true;
     // the output's true peak
     TruePeak::Line oHist[2];

@@ -9,7 +9,7 @@ const clamp = Host.clamp;
 
 /** @typedef {{ kind: string, [k: string]: any }} SdkNode */
 
-const PARAM_KINDS = ['cutoff', 'res', 'drive', 'fenv', 'glide', 'width', 'level', 'pan', 'send', 'bpm', 'swing', 'master', 'vid.hue', 'vid.bright'];
+const PARAM_KINDS = ['cutoff', 'res', 'drive', 'fenv', 'glide', 'width', 'level', 'pan', 'send', 'bpm', 'swing', 'master'];
 const PANEL_COLORS = /** @type {Colour[]} */ (['amber', 'mB', 'mO', 'play', 'rec', 'mP', 'mG', 'g8']);
 const TITLE_PRESETS = ['{track}', '{key} {scale}', '{song} · {bpm} BPM', 'HARMONY · {chord}', 'CHIP & SYNTH', 'OST STAGE'];
 const ACTION_PRESETS = [
@@ -92,8 +92,8 @@ const PALETTE = [
     make: () => ({ kind: 'panel', title: 'SOUND STAGE', color: 'mB', body: { kind: 'sound_stage' } }) },
   { kind: 'mixer', label: 'MIXER STRIP', cat: 'JAM', icon: 'pMix', color: 'mG', about: 'Multi-track level, pan & mute faders',
     make: () => ({ kind: 'panel', title: 'MIXER', color: 'mG', body: { kind: 'mixer', tracks: [0, 1, 2, 3] } }) },
-  { kind: 'video', label: 'VIDEO MONITOR', cat: 'JAM', icon: 'pVid', color: 'mP', about: 'Live VSE-88 video preview monitor',
-    make: () => ({ kind: 'panel', title: 'VSE-88 VIDEO', color: 'mP', body: { kind: 'video' } }) },
+  { kind: 'video', label: 'VIDEO MONITOR', cat: 'JAM', icon: 'pVid', color: 'mP', about: 'Live VideoLab preview monitor',
+    make: () => ({ kind: 'panel', title: 'VIDEO', color: 'mP', body: { kind: 'video' } }) },
   { kind: 'actions', label: 'ACTION BAR', cat: 'JAM', icon: 'play', color: 'amber', bar: true, about: 'Command buttons wired to S88C',
     make: () => ({ kind: 'actions', items: [{ cmd: 'chord.add', args: { p: 0 }, label: '+ CHORD' }, { cmd: 'transport.loop', args: {}, label: 'LOOP' }] }) },
   { kind: 'text', label: 'STATUS TEXT', cat: 'JAM', icon: 'studyCode', color: 'g8', about: 'Live {song}, {bpm}, {key}, {chord} text',
@@ -1194,7 +1194,7 @@ function composeStudioFromIdea(rawIdea) {
     rightItems.push({ kind: 'panel', title: 'SYNTH FACE', color: 'mO', body: { kind: 'synth_face', track: 1 } });
   }
   if (has(/video|visual|social|reel/)) {
-    rightItems.push({ kind: 'panel', title: 'VSE-88 VIDEO', color: 'mP', body: { kind: 'video' } });
+    rightItems.push({ kind: 'panel', title: 'VIDEO', color: 'mP', body: { kind: 'video' } });
   }
   if (!rightItems.length) {
     rightItems.push({ kind: 'panel', title: 'FILTER AUTOMATION', color: 'amber', body: { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: 'FILTER' } } });

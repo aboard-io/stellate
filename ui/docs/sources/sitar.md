@@ -12,7 +12,7 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `gb` | GarageBand Sampler Files | Apple | unknown, excluded commercial or bundled library | `not open` | The fitted sets are Turkish Oud Lute, Japanese Koto, Celtic Hammered Dulcimer, Muted Electric Guitar, Acoustic Harmonics, Slapped Electric Bass, Fretless Electric Bass and Indian Sitar. See tools/model_lab/heard.py:95–106. |
+| `gb` | Bundled sampler files | See source register | unknown, excluded commercial or bundled library | `not open` | The fitted sets are Turkish Oud Lute, Japanese Koto, Celtic Hammered Dulcimer, Muted Electric Guitar, Acoustic Harmonics, Slapped Electric Bass, Fretless Electric Bass and Indian Sitar. See tools/model_lab/heard.py:95–106. |
 | `sitar` | [Discord GM 105 Sitar](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank) | Dr. Narayan Bhagawan Raikar | CC0 1.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
 
 ## Rebuild / replacement status

@@ -8,7 +8,6 @@ import { parsePlayableDoc, createContextualHelp, generateKitSummary } from '../k
 import { formatPitchName, NOTE_NAMING_MODES, LTR_MUSICAL_RULES } from '../kits/locale-kit/index.mjs';
 import { validateAppManifest } from '../kits/studio-kit/index.mjs';
 import { verifyAudio } from '../kits/verify-kit/index.mjs';
-import { VIDEO_MODES, VIDEO_SPEC, createVideoEngine } from '../kits/video-kit/index.mjs';
 
 test('AtlasKit and StudioKit share the available shells, including the compact layout', () => {
   const base = { id: 'my-room', title: 'My room', kits: ['room-kit'], entry: './start.js' };
@@ -143,18 +142,6 @@ test('LocaleKit rounds pitches, rejects nonfinite values and protects shared pol
   assert.throws(() => formatPitchName(NaN), RangeError);
   assert.ok(Object.isFrozen(NOTE_NAMING_MODES));
   assert.ok(Object.isFrozen(LTR_MUSICAL_RULES.keepLtr));
-});
-
-test('VideoKit validates dimensions and times before dispatch and supports synchronous hosts', () => {
-  /** @type {unknown[][]} */
-  const calls = [];
-  const video = createVideoEngine({ call: (...args) => calls.push(args) });
-  assert.throws(() => video.setSize(0, 200), RangeError);
-  assert.throws(() => video.renderFrame(Infinity), RangeError);
-  assert.equal(video.setSize(319.9, 199.8), 1);
-  assert.deepEqual(calls, [['setSize', 320, 200]]);
-  assert.ok(Object.isFrozen(VIDEO_MODES[0]));
-  assert.ok(Object.isFrozen(VIDEO_SPEC.presets.classic));
 });
 
 test('VerifyKit checks both passes and compares reused buffers against the original samples', async () => {

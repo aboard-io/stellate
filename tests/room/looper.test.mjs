@@ -437,8 +437,11 @@ test('a minute in DUB at full gain never records the return',async()=>{
   raw.loops = Array.from({length:4},(_,k)=>({
     k,media:1,steps:1,level:200,fade:100,track:k===3?0:-1
   }));
+  // Keep the full 200% strip gain with the track fader at its maximum.
+  raw.buses.push(M.newBus(raw.buses.length,{vca:200}));
   for (const tr of raw.tracks) {
-    tr.level = 200;
+    tr.level = 100;
+    tr.vca = raw.buses.length;
     tr.lossSends = [100,100,100,100];
   }
   // Print a standing player in silence. Even the source for its take
@@ -634,9 +637,9 @@ test('R1 THROUGH follows the output path exactly once',async()=>{
 });
 
 const latent = {type:'PITCHLAB',on:1,mix:100};
-function inputSong(pdc) {
+function inputSong(pdc, mute = 1) {
   const s = clone(M.song);
-  s.tracks[0].mute=1;
+  s.tracks[0].mute=mute;
   if (pdc) s.tracks[0].inserts=[latent];
   H.eng('stop');
   H.engAudio(.02,0);
@@ -655,11 +658,20 @@ test('R2 input monitor has its own gain',async()=>{
   try {
     const ref = peak(input(40).subarray(3000));
     assert(ref>.01);
-    for (const [key,v] of [['level',0],['level',200],['fade',0],['track',0]]) {
+    for (const [key,v] of [['level',0],['level',200],['fade',0]]) {
       H.eng('loopSet',[0,key,v]);
       const got = peak(input(40).subarray(3000));
       assert(Math.abs(got-ref)<.0001,key+' '+v+' '+got+' vs '+ref);
     }
+    // Track 0 is muted. The monitor follows the route, independently
+    // of the loop playback level and fade (recording.md, MONITOR).
+    H.eng('loopSet',[0,'track',0]);
+    assert(peak(input(40).subarray(3000))<1e-5);
+    H.eng('loopSet',[0,'track',-1]);
+    assert(Math.abs(peak(input(40).subarray(3000))-ref)<.0001);
+    inputSong(false, 0);
+    H.eng('loopSet',[0,'track',0]);
+    assert(peak(input(40).subarray(3000))>.01, 'unmuted track 0 monitors the input');
   } finally { H.eng('loopIo',[{monitor:0}]); }
 });
 

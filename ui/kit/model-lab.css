@@ -104,26 +104,16 @@
   container: instrument / size;
   overflow: hidden;
 }
-.model-lab .ml-figure { position: relative; width: min(100cqw, 118cqh); aspect-ratio: 530 / 445 }
-.model-lab .ml-figure::before {
-  content: '';
+.model-lab .ml-figure { position: relative; width: 96%; height: 96%; display: grid; place-items: center }
+.model-lab .ml-figure img, .model-lab .ml-pointer {
   position: absolute;
-  inset: 69% 16% 9% 18%;
-  background: #16223424;
-  transform: skewY(-6deg);
-  border-radius: 50%;
-  filter: blur(12px);
-}
-.model-lab .ml-figure img { position: absolute; left: 6%; top: 5%; width: 88%; height: 90%; object-fit: contain }
-.model-lab .ml-pointer { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 18px; font-weight: bold }
-.ml-fitted .ml-figure::before { content: none }
-.ml-fitted .ml-figure img {
   inset: 0 0 auto;
   width: 100%;
   height: calc(100% - var(--ml-zone-space, 0px));
-  box-sizing: border-box;
-  padding: 6px;
+  object-fit: contain;
 }
+.model-lab .ml-pointer { pointer-events: none }
+.model-lab .ml-pointer .ml-grip { pointer-events: all; cursor: ew-resize }
 .model-lab .ml-heading,
 .model-lab .ml-bounds { justify-content: space-between; color: var(--pl-soft) }
 .model-lab .ml-heading { padding: 0 2px; font-weight: 600 }
@@ -352,3 +342,15 @@
   font: inherit;
 }
 .ml-fitted .ml-figure:has(.ml-zone) { --ml-zone-space: 48px }
+
+.model-lab[data-view=play] .ml-picture:has(.mp-portrait) {
+  background: var(--portrait-ground); grid-template: minmax(0,1fr) / minmax(0,1fr);
+}
+.model-lab[data-view=play] .ml-zone { position: static; grid-row: 2 }
+@container face (width >= 960px) {
+  .model-lab[data-view=play] .ml-view { grid-template-columns: 52% minmax(0,1fr) }
+}
+@container face (width < 960px) {
+  .model-lab[data-view=play] .mp-portrait { height: auto; aspect-ratio: 8 / 5 }
+  .model-lab[data-view=play] .mp-portrait:has(.ml-grip) { height: calc(62.5cqw + 78px) }
+}

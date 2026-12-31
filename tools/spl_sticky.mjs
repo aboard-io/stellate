@@ -15,7 +15,7 @@ const check = process.argv.includes('--check');
 
 const read = p => readFileSync(p, 'utf8');
 const ctx = createContext({ window: {} });
-for (const mod of ['micro', 'micro-frame', 'micro-pix', 'micro-note', 'spl']) {
+for (const mod of ['micro', 'micro-frame', 'literal-args', 'micro-note', 'spl']) {
   const filename = join(ui, 'os/core', mod + '.js');
   runInContext(read(filename), ctx, { filename });
 }

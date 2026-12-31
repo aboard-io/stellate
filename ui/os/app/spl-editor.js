@@ -98,8 +98,8 @@ A.splInspect = (src, mode = 'script') => {
     const extra = inspectExtra(src, parsed, mode);
     if (extra) Object.assign(parsed, { ok: false, ...extra });
   }
-  if (mode!=='genre' && parsed.ok && (src.includes('design.pixel') || src.includes('design.dsp'))) {
-    const hints=new Map(), issue=window.S88Pix.inspectPictures(parsed,hints) || A.designPatchIssue?.(parsed,hints);
+  if (mode!=='genre' && parsed.ok && (src.includes('design.dsp'))) {
+    const hints=new Map(), issue=A.designPatchIssue?.(parsed,hints);
     if (issue) Object.assign(parsed,{ok:false,...issue});
     else patchHints.set(parsed,hints);
   }
@@ -598,31 +598,6 @@ A.splCallHint=(src,caret,mode='script')=>{
   return lastCall.hint;
 };
 
-// Complete only a quoted type, socket or wire on a single literal node row.
-// The whole list is in scope, so a wire can point to a later declaration.
-/** @param {string} src @param {number} start @param {string} head @param {SplEditorMode} mode */
-function pixelChoices(src,start,head,mode) {
-  if (mode==='genre' || !src.includes('design.pixel')) return null;
-  const line=src.slice(0,start).split('\n').length;
-  const X=window.S88Pix;
-  for (const cmd of A.splInspect(src,mode).prog || []) {
-    if (cmd.id!=='design.pixel' || cmd.args.nodes?.k!=='list') continue;
-    const rows=cmd.args.nodes.items, here=rows.filter((/** @type {any} */ row)=>(row.line || cmd.line)===line);
-    if (here.length!==1 || here[0].k!=='list') continue;
-    const [name,type]=here[0].items;
-    if (/^\s*\["\w+"\s*,\s*"$/.test(head)) return Object.keys(X.NODES);
-    const node=X.NODES[type?.v];
-    if (!node || !Object.hasOwn(X.NODES,type?.v)) return null;
-    if (/[{,]\s*"$/.test(head) && head.includes('{')) return [...new Set([...node.ins,...node.params].map(port=>port[0]))];
-    const input=/"(\w+)"\s*:\s*"$/.exec(head)?.[1];
-    if (input && node.ins.some(port=>port[0]===input))
-      return rows.flatMap((/** @type {any} */ row)=>{
-        const [id,op]=row.items || [];
-        return typeof id?.v==='string' && id.v!==name?.v && op?.v!=='OUT' ? [id.v] : [];
-      });
-  }
-  return null;
-}
 
 /** Complete library names inside use "..." and BUILT v2 part kinds inside part(i, "id", "...") @param {string} src @param {number} caret */
 function builtOrUseArgument(src, caret) {
@@ -666,7 +641,7 @@ A.splComplete = (src, caret, mode = 'script') => {
   const head = before.slice(0, -word.length), first = !head.trim();
   if (kind===3 && head.endsWith('"')) {
     const control=mode==='script' && studioArgument(src.slice(0,caret));
-    const choices=control && control.word===word ? control.choices : pixelChoices(src,start,head,mode);
+    const choices=control && control.word===word ? control.choices : null;
     if (choices) {
       const hits=choices.filter((/** @type {string} */ key)=>key.startsWith(word));
       if (hits.length) return {insert:A.splCommonPrefix(hits).slice(word.length),list:hits.length>1?hits:[]};

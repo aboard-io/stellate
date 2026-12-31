@@ -193,7 +193,7 @@ const follow = (was, is, song = root.S88 && root.S88.song) => {
 /** @type {any} */ let bare = null;
 /** a song of the page alone, for a player with an engine of its own: its track as it stands, its tune the only pattern */
 const solo = (song = root.S88 && root.S88.song) => {
-  const t = track(false, song), r = round(); if (t < 0 || !r) return null; if (!bare) { bare = root.S88Schema.migrate(root.S88.initSong(1)); bare.tracks[0].patterns = [root.S88Edits.newPattern('PAGE', 16)]; }
+  const t = track(false, song), r = round(); if (t < 0 || !r) return null; if (!bare) { bare = root.S88Schema.readSong(root.S88.initSong(1)); bare.tracks[0].patterns = [root.S88Edits.newPattern('PAGE', 16)]; }
   const s = Store.clone(bare), tr = Store.clone(song.tracks[t]);
   Object.assign(s, { bpm: r.bpm, micro: song.micro, tables: song.tables, buses: song.buses, master: song.master }); s.tracks[0] = Object.assign(tr, { mute: 0, solo: 0, cur: 0, group: s.tracks[0].group, patterns: [{ ...s.tracks[0].patterns[0], len: r.len, notes: r.notes.map(full) }] }); return s;
 };

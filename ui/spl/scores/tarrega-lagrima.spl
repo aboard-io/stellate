@@ -13,16 +13,13 @@
 let data = {
   name: "LÁGRIMA", bpm: 72, key: 4, scale: "MAJOR", id: "score-tarrega-lagrima", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
+  buses: [{name: "Verblab", color: "TEAL", level: 62, inserts: [{mix: 100, "type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
       0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
       42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
       100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
-  ],
+    ], sync: 0}]}],
   prog: {text: "E B7 E B7 A C#m7 F#m E F# B7 E", bars: 1},
   play: {
     amount: 50,
@@ -75,7 +72,7 @@ data.sections = [
 
 # ---- 1 GUITAR 1
 let guitar_1 = {
-  name: "GUITAR 1", mode: "POLY", color: "ORANGE", level: 70, pan: -16, sends: [0, 0, 24], follow: "OFF",
+  name: "GUITAR 1", mode: "POLY", color: "ORANGE", level: 70, pan: -16, sends: [24], follow: "OFF",
 }
 guitar_1.patterns = [
   {name: "1-8", "len": 96, notes: [
@@ -104,7 +101,7 @@ guitar_1.patterns = [
 
 # ---- 2 GUITAR 2
 let guitar_2 = {
-  name: "GUITAR 2", mode: "POLY", color: "SKY", level: 70, pan: 16, sends: [0, 0, 24], follow: "OFF",
+  name: "GUITAR 2", mode: "POLY", color: "SKY", level: 70, pan: 16, sends: [24], follow: "OFF",
 }
 guitar_2.patterns = [
   {name: "1-8", "len": 96, notes: [

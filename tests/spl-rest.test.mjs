@@ -13,7 +13,7 @@ import vm from 'node:vm';
 const root = resolve(new URL('..', import.meta.url).pathname), base = resolve(process.env.S88_ENGINE_DIR || join(root, 'ui'), 's88engine');
 const page = vm.createContext({ console });
 page.window = page;
-for (const mod of ['micro', 'micro-frame', 'micro-pix', 'micro-note', 'spl', 'spl-mangle', 'spl-game', 'spl-bands', 'spl-effect'])
+for (const mod of ['micro', 'micro-frame', 'literal-args', 'micro-note', 'spl', 'spl-mangle', 'spl-game', 'spl-bands', 'spl-effect'])
   vm.runInContext(readFileSync(join(root, 'ui/os/core', mod + '.js'), 'utf8'), page);
 const plain = x => JSON.parse(JSON.stringify(x));
 const spl = text => { const r = page.S88Effect.from(text); assert(r && r.prog, r && r.error); return plain(r.prog); };
@@ -21,7 +21,7 @@ const small = body => spl('effect SMALL\n  about "A test."\n  knob AMOUNT = 50\n
 const factory = name => {
   if (!name.startsWith('patch-')) return spl(program(name).spl);
   page.text = patchSource(name);
-  return plain(vm.runInContext(`(() => { const a = S88Pix.literalArgs(S88Spl.parse(text).prog.find(x => x.id === 'design.dsp').args); return S88Micro.compile(S88Micro.patch(a), a.name).prog; })()`, page));
+  return plain(vm.runInContext(`(() => { const a = S88Literal.literalArgs(S88Spl.parse(text).prog.find(x => x.id === 'design.dsp').args); return S88Micro.compile(S88Micro.patch(a), a.name).prog; })()`, page));
 };
 
 const make = createRequire(import.meta.url)(base + '.js'), wasmBinary = readFileSync(base + '.wasm'), BLOCK = 128;
@@ -53,7 +53,7 @@ async function engine(rest) {
 const voice = { mode: 0, patch: { ops: [{ type: 'OSC', level: 60 }] } };
 const fifty = Array(16).fill(50);
 async function both(tracks, micro, score, seconds) { // (its largest difference, when it slept, and the blocks it slept)
-  const pair = [await engine(1), await engine(0)], song = JSON.stringify({ v: 4, bpm: 120, micro, tracks });
+  const pair = [await engine(1), await engine(0)], song = JSON.stringify({ v: 5, bpm: 120, micro, tracks });
   for (const e of pair) { e.call('setSong', song); e.call('play'); }
   let far = 0, loud = 0;
   const slept = [], blocks = Math.round(seconds * 375), last = tracks.length - 1;
@@ -76,7 +76,7 @@ for (const name of ['tremolo', 'flanger', 'compressor', 'drive', 'one-cell', 'li
   assert(r.far < 1e-7, `${name}: asleep or never asleep, the same (${r.far})`);
 }
 { // a knob moved while it sleeps
-  const micro = [factory('compressor'), factory('drive')], at = p => JSON.stringify({ v: 4, bpm: 120, micro, tracks: [{ ...voice, inserts: [0, 1].map(prog => ({ type: 'USER', prog, on: 1, mix: 100, p })) }] });
+  const micro = [factory('compressor'), factory('drive')], at = p => JSON.stringify({ v: 5, bpm: 120, micro, tracks: [{ ...voice, inserts: [0, 1].map(prog => ({ type: 'USER', prog, on: 1, mix: 100, p })) }] });
   const moved = [...twice.slice(0, 2), [1.8, 'setSong', at(fifty.map(x => x + 30))], twice[2]];
   const r = await both(JSON.parse(at(fifty)).tracks, micro, moved, 3);
   assert(r.slept.length && r.far < 1e-7, `a knob moved in its sleep (${r.far})`);

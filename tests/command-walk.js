@@ -62,10 +62,8 @@ module.exports = H => {
     s.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ k) => (sc.pats || []).forEach((/** @type {number} */ p, /** @type {number} */ t) => { if (p >= 0) say(`scenes.${k}.pats.${t}`, 'pattern', s.tracks[t]?.patterns[p]); }));
     (s.zones || []).forEach((/** @type {any} */ z, /** @type {number} */ k) => track(`zones.${k}.t`, z.t));
     (s.loops || []).forEach((/** @type {any} */ z, /** @type {number} */ k) => track(`loops.${k}.track`, z.track));
-    track('remix.target', s.remix?.target); track('tapeTable.from', s.tapeTable?.from); track('video.kara.t', s.video?.kara?.t);
-    (s.video?.motion || []).forEach((/** @type {any} */ m, /** @type {number} */ k) => m && track(`video.motion.${k}.track`, m.track));
-    (s.video?.channels || []).forEach((/** @type {any} */ c, /** @type {number} */ k) => { if (c) for (const f of ['prog', 'fx', 'wprog']) design(`video.channels.${k}.${f}`, c[f]); });
-    (s.video?.generators || []).forEach((/** @type {any} */ c, /** @type {number} */ k) => c && design(`video.generators.${k}.prog`, c.prog));
+    track('remix.target', s.remix?.target); track('tapeTable.from', s.tapeTable?.from);
+    (s.drawings?.motion || []).forEach((/** @type {any} */ m, /** @type {number} */ k) => m && track(`drawings.motion.${k}.track`, m.track));
     (s.tables || []).forEach((/** @type {any} */ t, /** @type {number} */ k) => design(`tables.${k}.design`, t.design));
     Object.entries(s.midiKnobs || {}).forEach(([cc, p]) => place(`midiKnobs.${cc}`, s, /** @type {any} */ (p)));
     (s.automation || []).forEach((/** @type {any} */ l) => { const q = l.target || {}, at = `automation.${l.id}`;
@@ -83,9 +81,9 @@ module.exports = H => {
   const steps = (/** @type {string} */ dst, /** @type {number} */ n) => ({ dst, vals: Array.from({ length: n }, (_, k) => k * 7 % 100), play: 'LOOP', on: 1 });
   /** a song with one thing of each sort that names another */
   const wired = () => {
-    const s = S.migrate(file('init')), ins = (/** @type {any} */ o) => M.insert(o);
-    while (s.tracks.length < 6) s.tracks.push(...S.migrate({ v: 4, tracks: [E.addTrack(s, { name: 'T' + s.tracks.length, mode: 0 })[0].items[0]] }).tracks);
-    s.scenes.forEach((/** @type {any} */ sc) => { while (sc.pats.length < s.tracks.length) sc.pats.push(0); });
+    const s = S.readSong(file('init')), ins = M.insert;
+    while (s.tracks.length < 6) s.tracks.push(...S.readSong({ v: 5, tracks: [E.addTrack(s, { name: 'T' + s.tracks.length, mode: 0 })[0].items[0]] }).tracks);
+    s.scenes.forEach((/** @type {{pats:number[]}} */ sc) => { while (sc.pats.length < s.tracks.length) sc.pats.push(0); });
     s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ k) => { t.name = 'T' + k; while (t.patterns.length < 3) t.patterns.push(Object.assign(E.newPattern('P' + t.patterns.length, 16), { notes: [M.note({ s: t.patterns.length, n: 60 + k })] })); });
     // Legacy COMPRESSOR, FILTER, DRIVE and CRUSHER were retired for Labs (LIMITLAB, FILTERLAB, FUZZLAB, BEATLAB).
     s.buses = [0, 1, 2].map(k => ({ name: 'G' + k, level: 80, pan: 0, inserts: [ins({ type: 'LIMITLAB', key: k + 1 })] })); s.buses[0].out = 3;
@@ -98,26 +96,26 @@ module.exports = H => {
     T[1].out = 1; T[2].out = 2; T[3].out = 3; T[2].vca = 2; T[4].wordsFrom = 2; T[5].wordsFrom = 1; T[2].playsInto = 4;
     s.remix = { target: 3 }; s.zones = [{ t: 1, lo: 0, hi: 59 }, { t: 3, lo: 60, hi: 127 }]; s.loops = [{ k: 0, media: 1, track: 2 }, { k: 1, media: 2, track: 4 }];
     s.automation = [lane('a1', { track: 1, param: 'cutoff' }), lane('a2', { track: 3, param: 'level' }), lane('a3', { track: drums, pad: 2, param: 'level' }), lane('a4', { track: 0, module: 'bus', param: 'bus_level', k: 1 }), lane('a5', { track: 0, module: 'bus', param: 'bus_pan', k: 2 }), lane('a6', { track: 0, module: 'master', param: 'master' })];
-    return S.migrate(s);
+    return S.readSong(s);
   };
   /** @type {Record<string, () => any>} */
   const SONGS = {
-    empty: () => S.migrate({ v: 4, name: 'EMPTY', tracks: [M.newTrack(0, { name: 'ONE', mode: 0, patch: M.patch({}) })] }),
+    empty: () => S.readSong({ v: 5, name: 'EMPTY', tracks: [M.newTrack(0, { name: 'ONE', mode: 0, patch: M.patch({}) })] }),
     wired,
     // a kit whose drums have effects of their own, lanes over the song, and routes to the track's effects
-    kit: () => { const s = S.migrate(file('band-jazz')), t = s.tracks.findIndex((/** @type {any} */ x) => x.mode === 3), tr = s.tracks[t];
+    kit: () => { const s = S.readSong(file('band-jazz')), t = s.tracks.findIndex((/** @type {{mode: number}} */ x) => x.mode === 3), tr = s.tracks[t];
       // Legacy DRIVE, FILTER, COMPRESSOR and CRUSHER were retired for Labs.
       tr.kit.forEach((/** @type {any} */ p, /** @type {number} */ k) => { p.strip = Object.assign(M.PAD_STRIP_DEFAULTS(), { level: 90 + k, inserts: [M.insert({ type: ['FUZZLAB', 'FILTERLAB', 'LIMITLAB', 'BEATLAB'][k % 4], key: k % 4 === 2 ? (t + 1) % s.tracks.length : -1 })] }); p.mod = [{ src: 1, dst: 'INSERT ' + (1 + k % 2) + ' P1', amt: 20 }]; });
       tr.inserts = [M.insert({ type: 'FUZZLAB' }), M.insert({ type: 'FILTERLAB' })]; tr.patterns.forEach((/** @type {any} */ p) => { p.lanes = [steps('INSERT 2 P1', p.len), steps('LEVEL', p.len)]; });
-      s.automation = ['level', 'pan', 'cutoff', 'decay', 'sendA'].map((param, k) => lane('a' + (k + 1), { track: t, pad: k, param })); return S.migrate(s); },
+      s.automation = ['level', 'pan', 'cutoff', 'decay', 'sendA'].map((param, k) => lane('a' + (k + 1), { track: t, pad: k, param })); return S.readSong(s); },
     // tracks of audio: clips, a comp, one of them turned and transposed
-    audio: () => { const s = S.migrate(file('init')), clip = (/** @type {any} */ o) => ({ media: 1, at: 0, from: 0, len: 48000, loops: 1, gain: 0, ...o });
+    audio: () => { const s = S.readSong(file('init')), clip = (/** @type {object} */ o) => ({ media: 1, at: 0, from: 0, len: 48000, loops: 1, gain: 0, ...o });
       s.tracks.push(Object.assign(O.clone(s.tracks[1]), { name: 'TAKES', mode: 4, clips: [clip({}), clip({ media: 2, at: 16, fadeIn: 500, fadeOut: 900 }), clip({ at: 32, rev: 1, pitch: 3, loops: 2 })] }), Object.assign(O.clone(s.tracks[1]), { name: 'COMPED', mode: 4, clips: [clip({ comp: 'c1', at: 4 }), clip({ media: 2, at: 40 })],
         comps: [{ id: 'c1', name: 'Comp', at: 4, len: 16, lanes: [{ media: 1, from: 0 }, { media: 2, from: 100 }], parts: [{ lane: 0, q: 0 }, { lane: 1, q: 8 }] }] }));
-      s.scenes.forEach((/** @type {any} */ sc) => { while (sc.pats.length < s.tracks.length) sc.pats.push(0); }); return S.migrate(s); },
-    racks: () => { const s = S.migrate(file('six-in-a-room')); s.automation = [lane('a1', { track: 1, param: 'cutoff' })]; return S.migrate(s); },
+      s.scenes.forEach((/** @type {{pats:number[]}} */ sc) => { while (sc.pats.length < s.tracks.length) sc.pats.push(0); }); return S.readSong(s); },
+    racks: () => { const s = S.readSong(file('six-in-a-room')); s.automation = [lane('a1', { track: 1, param: 'cutoff' })]; return S.readSong(s); },
   };
-  for (const n of names()) if (!SONGS[n]) SONGS[n] = () => S.migrate(file(n));
+  for (const n of names()) if (!SONGS[n]) SONGS[n] = () => S.readSong(file(n));
 
   // ===================================================================== commands whose own gen gives nothing
   const auto = (/** @type {(l: any, r: () => number) => any} */ f) => (/** @type {any} */ c, /** @type {() => number} */ r) => { const l = pick(c.s.automation || [], r); return l ? { id: l.id, ...f(l, r) } : null; };
@@ -192,7 +190,7 @@ module.exports = H => {
     if (bad.length) throw new Fault(id + ' leaves the song invalid', bad.slice(0, 3).join('; '));
     if (was && id !== 'mix.ab') { /* (the other mix has other inserts: what names those of this one waits for it to come back) */ const now = loose(s).filter(x => !was.includes(x) && !(/ insert$/.test(x) && (/^(lane|mod|lfo)\./.test(id) || (!/^(insert|track)\./.test(id) && was.some(y => / insert$/.test(y)))))); /* (a lane may be made for a slot before there is an insert in it, and a sound or a clip with such a one is copied with it) */ if (now.length) throw new Fault(id + ' leaves ' + now[0], [...new Set(now)].slice(0, 4).join('; ')); }
     if (before) carried(id, before, s, args);
-    const again = S.migrate(JSON.parse(text(s)));
+    const again = S.readSong(JSON.parse(text(s)));
     if (!same(again, s)) throw new Fault(id + ' is not saved whole', where(s, again));
   };
   /** what was moved or taken away: every name still names what it did, or is gone. (Only where the step kept the things themselves: they are the same objects)
@@ -247,7 +245,7 @@ module.exports = H => {
       catch (e) {
         note(e, step); if (!o.keep) return { ran, faults, ids };
         // (from a song that is right again)
-        const good = S.migrate(JSON.parse(text(S.validate(M.song).length || loose(M.song).length ? song : M.song))); start(good); done.length = 0; song = good;
+        const good = S.readSong(JSON.parse(text(S.validate(M.song).length || loose(M.song).length ? song : M.song))); start(good); done.length = 0; song = good;
         faults[faults.length - 1].from = faults[faults.length - 1].from || null;
       }
     }
@@ -256,7 +254,7 @@ module.exports = H => {
     for (let turn = 0; turn < 2; ++turn) {
       let u = 0; while (Doc.canUndo()) { Doc.undo(); ++u; }
       if (first && !same(first, M.song)) { note(new Fault('undo of it all', where(first, M.song)), { id: 'UNDO', args: { n } }); break; }
-      if (!turn && n < 200 && !done.some(x => /^(UNDO|REDO)$/.test(x.id)) && !same(S.migrate(O.clone(song)), M.song)) { const d = O.diff(song, M.song).filter((/** @type {any} */ op) => op.path[0] !== 'curScene' && op.path[2] !== 'cur'); if (d.length) note(new Fault('undo of it all is not the first song', where(song, M.song)), { id: 'UNDO', args: { n } }); }
+      if (!turn && n < 200 && !done.some(x => /^(UNDO|REDO)$/.test(x.id)) && !same(S.readSong(O.clone(song)), M.song)) { const d = O.diff(song, M.song).filter((/** @type {{path:(string|number)[]}} */ op) => op.path[0] !== 'curScene' && op.path[2] !== 'cur'); if (d.length) note(new Fault('undo of it all is not the first song', where(song, M.song)), { id: 'UNDO', args: { n } }); }
       first = M.song; while (u--) Doc.redo();
       if (!same(end, M.song) || text(M.song).length !== size) { note(new Fault('redo of it all', where(end, M.song) + ` ${size} > ${text(M.song).length}`), { id: 'REDO', args: { n } }); break; }
     }

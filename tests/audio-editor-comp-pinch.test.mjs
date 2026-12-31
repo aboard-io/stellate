@@ -497,7 +497,7 @@ const wbCtx = {
   S88SoundCarry: { changes: () => false, journal: () => ({ note() {}, again: () => [] }), atWork: () => false, fill: async () => {} },
   S88Boot: { begin() {}, set() {}, done() {}, fail() {}, line: () => null },
   S88Status: { bytes: 64, reader: () => ({}), ring: () => ({ beats: () => 0, playing() {}, read: () => false, T: [0, 0, 0, 0] }) },
-  S88Takes: fakeTakes,
+
   S88Clips: { wavSource: () => null },
 };
 /** @type {object} */
@@ -509,8 +509,9 @@ vm.runInNewContext(readFileSync(new URL('../ui/web-backend.js', import.meta.url)
 const readyTick = setInterval(() => {
   if (fakePort.onmessage) { clearInterval(readyTick); fakePort.onmessage({ data: { type: 'ready' } }); }
 }, 2);
-/** @type {{ ready(): Promise<void>; call(cmd: string, ...args: unknown[]): Promise<unknown> }} */
+/** @type {{ recordings: typeof fakeTakes; ready(): Promise<void>; call(cmd: string, ...args: unknown[]): Promise<unknown> }} */
 const S88WebApi = Object(Reflect.get(wbGlobal, 'S88Web'));
+S88WebApi.recordings = fakeTakes;
 await S88WebApi.ready();
 
 // Safari OverconstrainedError fallback + audioSession play-and-record / playback

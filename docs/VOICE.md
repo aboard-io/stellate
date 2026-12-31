@@ -363,8 +363,8 @@ Neither shipped: the tables are pass two's plain average (4.1).
 
 ### 4.4 A choir
 
-**The limiter.** The master's true-peak limiter (ceiling -1 dBTP) was working on the listening files: 2.6 dB on the
-CUBE passage, 3.1 on the styles, 2.1 on the old four-part choir. The cause was the renders' gain (master 85, a solo's
+**The limiter.** The Main strip's true-peak limiter (ceiling -1 dBTP) was working on the listening files: 2.6 dB on the
+CUBE passage, 3.1 on the styles, 2.1 on the old four-part choir. The cause was the renders' gain (Main level 85, a solo's
 fader 90, four parts summed at 90), not the engine. The solo files now use fader 80 and the choir's parts 66. The
 limiter is idle on the choir at 4, 8 and 16 singers (peaks -2.3, -2.4, -3.3 dBFS) and on the types, vowels and
 syllables. The belt passages in styles.wav and onsets.wav still touch it, by 1.5 and 1.1 dB: the belt is that much

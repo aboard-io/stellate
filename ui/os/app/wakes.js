@@ -20,6 +20,7 @@ Doc.rules.push((was, s) => {
   return null;
 });
 // ---- the tape table (os/app/tape-table.js): nothing on it stands in anything else, and a take kept is in the song
+Doc.onVideoNotice = message => queueMicrotask(()=>Host.say(message));
 Doc.onRefused = (/** @type {string} */ why) => Host.say(why);
 Doc.rules.push((was, is, ops, o) => {
   if (!is.tapeTable) return null;

@@ -156,7 +156,7 @@ let index = []; try { index = J('songs/index.json'); } catch (e) { if (songs.len
 index.forEach(e => { if (!songs.includes(e.file)) err('songs/index.json', 'no file ' + e.file); });
 songs.forEach(f => {
   const s = J('songs/' + f), w = 'song ' + f;
-  if (s.v !== 4 && s.v !== 5) err(w, 'v is not 4 or 5'); // (the song's version, ui/os/doc/schema.js)
+  if (s.v !== 5) err(w, 'v is not 5'); // (the song's version, ui/os/doc/schema.js)
   rng(w, 'bpm', s.bpm, 1, 1000); rng(w, 'swing', s.swing, 50, 75); rng(w, 'key', s.key, 0, 11);
   if (!SCALES.includes(s.scale)) err(w, 'scale ' + s.scale);
   if (!Array.isArray(s.tracks) || s.tracks.length < 1 || s.tracks.length > 8) err(w, 'tracks: 1..8 (docs/STELLATE88.md 22)');
@@ -197,8 +197,8 @@ songs.forEach(f => {
   (s.sections || []).forEach((x, i) => { if (!ids.has(x.scene)) err(w, 'section ' + i + ': no scene ' + x.scene); if (!(x.bars >= 1)) err(w, 'section ' + i + ' bars');
     (x.pc || []).forEach((v, t) => { if (t >= s.tracks.length || v < -1 || v > ((s.tracks[t] || {}).sounds || []).length) err(w, 'section ' + i + ': sound change ' + v + ' on track ' + t); }); });
   (s.progs || []).forEach(q => q.chords.forEach((c, i) => { if (!c.deg && !c.root) err(w, 'sequence ' + q.name + ' chord ' + i + ': no degree or root'); if (!(c.beats > 0)) err(w, 'sequence ' + q.name + ' chord ' + i + ': beats'); }));
-  (s.fx || []).forEach((x, i) => checkFx(w + ' fx ' + i, x));
-  checkOrder(w, s.fxOrder);
+  for (const [i, b] of (s.buses || []).entries())
+    for (const x of b.inserts || []) checkInsert(w + ' bus ' + i, x);
   if (!Array.isArray(s.progs)) err(w, 'progs');
   (s.tempo || []).forEach((x, i) => { rng(w, 'tempo bpm', x.bpm, 1, 1000); if (!(x.bar >= 0) || (i && x.bar < s.tempo[i - 1].bar)) err(w, 'tempo map bars'); });
 });

@@ -582,7 +582,7 @@ await check('Notation opens the written parts and mounts only nearby systems', a
   const open = () => room.made.score(h('div'), g);
   const systems = () => controls.get('sc-roll').children.filter(e => e.class === 'sc-bars');
   const pressed = () => controls.get('staff-all')['aria-pressed'];
-  const load = name => window.S88Schema.migrate(JSON.parse(
+  const load = name => window.S88Schema.readSong(JSON.parse(
     readFileSync(new URL('../ui/songs/' + name + '.json', import.meta.url), 'utf8')));
   Doc.load(load('hymn'));
   const view = await open();

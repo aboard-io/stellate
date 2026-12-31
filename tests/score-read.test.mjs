@@ -149,7 +149,7 @@ test('a new movement begins with the bow and no mute', () => {
 });
 test('a song made of it, and a page made of that, say it too, whatever sound it is on', () => {
   const bars = [attrs() + say('con sord.') + nt('C5', 24) + say('pizz.') + nt('D5', 24), nt('E5', 24) + say('arco') + nt('F5', 12) + say('senza sord.') + nt('G5', 12)];
-  const made = S.toSong(MX.read(score(bars, { name: 'Piano', bars }), 'x.xml'), lib).song; assert.deepEqual(Schema.validate(Schema.migrate(JSON.parse(JSON.stringify(made)))), []);
+  const made = S.toSong(MX.read(score(bars, { name: 'Piano', bars }), 'x.xml'), lib).song; assert.deepEqual(Schema.validate(Schema.readSong(JSON.parse(JSON.stringify(made)))), []);
   const j = made.tracks.map(t => t.patterns.flatMap(p => p.notes.map(x => (x.j || 0) & 12)));
   assert.deepEqual(j, [[8, 12, 12, 8, 0], [8, 12, 12, 8, 0]]);
   assert.ok(made.tracks[1].patterns.every(p => p.notes.every(x => !((x.j || 0) & 3))), 'with no bow there are no strokes to tell');
@@ -183,7 +183,7 @@ const tune = k => (k === 6 ? wedge('crescendo') : k === 8 ? wedge('stop') + mark
 const quartet = () => score(bowed('Violin I', tune), under('Violin II'), under('Viola'), under('Violoncello'));
 test('a quartet opened in the page keeps its strokes, phrases, tune and swells, and through being saved', async () => {
   await C.exec('song.init', {}, { confirmed: true }); await C.exec('song.import', { text: quartet(), name: 'q.musicxml' });
-  const s = Schema.migrate(JSON.parse(JSON.stringify(M.song))); assert.deepEqual(Schema.validate(s), []);
+  const s = Schema.readSong(JSON.parse(JSON.stringify(M.song))); assert.deepEqual(Schema.validate(s), []);
   const all = s.tracks.map(t => t.patterns.flatMap(p => p.notes));
   assert.ok(all[0].some(x => x.j === 1), 'slurred on one key'); assert.ok(all[0].some(x => x.j === 2), 'a stroke of its own'); assert.ok(all[1].some(x => x.j === 3), 'lifted');
   assert.ok(s.play && s.play.amount === 50); const ph = s.play.phrases; assert.ok(ph.length >= 6, 'phrases: ' + ph); assert.equal(ph[ph.length - 1], 256);

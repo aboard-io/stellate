@@ -61,6 +61,8 @@ function hands() {
 function go(tab) {
   if (tab === 'tracks') return page.song();
   if (tab === 'browser') return page.browser(true);
+  // (an effect's own face lies over the grid it was opened from: FX is the way back to it)
+  if (tab === 'fx') page.toGrid();
   if (tab === 'fx' && U.bus) return g.TR.openBus(U.bus);
   page.open(EDITOR[tab]);
 }

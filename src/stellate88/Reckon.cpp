@@ -33,7 +33,7 @@ Need libNeed(int type, double sr) {
     if(isLab(type)) {
         Need n(96*KB,96*KB);
         if(type==INS_MODLAB) n+=kb(256,48,sr);
-        if(type==INS_BEATLAB) n+=kb(4800,2100,sr);
+        if(type==INS_BEATLAB) n+=kb(4300,1510,sr); // 11.27 stereo seconds in total, largest contiguous ring 4 s + 16 frames
         if(type==INS_VERBLAB) n+=kb(1560,390,sr);
         if(type==INS_DELAYLAB) n+=kb(sr>50000 ? 3840 : 2520,1260,sr); // (its lines are powers of two: over 48 kHz they are half as long again)
         if(type==INS_FREQLAB) n+=Need(2*sizeof(mc::Machine)+48*KB,2*sizeof(mc::Machine)+48*KB);
@@ -145,7 +145,7 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     if (insertCanLate(s, song, sr)) n += Need(size_t(PdcLine::room(insertMostLate(s, song, sr))) * 2 * sizeof(float), 256 * KB);
     switch (t) {
     case INS_PITCHLAB: n += kb(2000, 400, sr); break; // (the same whatever it is set to)
-    case INS_LOOPLAB: n += Need(4 * 4 * 2 * sizeof(int16_t) * 384000 + sizeof(Looplab) + 64 * KB, 2 * sizeof(int16_t) * 384000); break;
+    case INS_LOOPLAB: n += Need(16 * Looplab::pageBlock * Looplab::chunks(sr,song) + sizeof(Looplab) + 128 * KB, Looplab::pageBlock); break;
     case INS_NOTICE: n += Need(size_t(2450 * KB) + size_t(notice::lead(s.p[notice::EARLY], song.bpm, sr)) * 160, 520 * KB); break;
     case INS_USER:
         if (s.drone) { n += kb(9400, 1240, sr); n += drone::Unit::insertsNeed(*s.drone, nullptr, sr); } // (both its sides, its echo and its hall; and its own effects)
@@ -247,6 +247,7 @@ std::string say(const LeftOut& l) {
     if (l.kind == "sound") return "There is no memory left for the sound " + l.what + ". It is silent.";
     if (l.kind == "take") return "There is no memory left for the recording " + l.what + ".";
     if (l.kind == "work") return "There is no memory left for " + l.what + ".";
+    if (l.kind == "loopLength") return "Not enough memory for longer loops" + on + ". Your takes are safe. Try a shorter length.";
     if (l.kind == "loop") return "There is no memory left for another loop.";
     if (l.kind == "song") return "This song is too large for the memory there is. The one before it plays on.";
     return "There is no memory left for this change. The song plays on as it was.";

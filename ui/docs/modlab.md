@@ -60,6 +60,7 @@ Press **+** for another part. Use the arrows to swap neighbors.
 Try **Tremolo** before **Rotor**, then after it.
 
 Each letter marks a part. Its modulation routes stay with it when you reorder the parts. Drag a wave to a slider or picture handle.
+The point and its curve follow the wave. The ring marks your setting.
 The lab has four waves of its own. Open the matrix for track sources.
 Choose **Save as** to keep the sound in **Mine**.
 

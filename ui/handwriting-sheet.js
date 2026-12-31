@@ -686,8 +686,12 @@ function mount(el, host) {
   for (const acts of [selectActs,sliceActs]) acts.addEventListener('click',e=>{
     if (e.target.closest?.('[data-k]')?.tagName==='BUTTON') P.closeMenu();
   });
+  const pictures = h('div',{style:{overflow:'hidden','max-height':'25%', 'overflow-y':'auto'}});
+  /** @type {PictureLab|null|undefined} */
+  let pictureDoc;
+  let pictureBars = 0;
   const box = h('section', { class: 'pl hw hs', 'data-paper': 0 }, P.defs(),
-    sheet,
+    pictures,sheet,
     h('div', { class: 'hw-tray hs-foot' }, chalk, grid, tools, undo, boardBtn),
     paperLayer);
   el.replaceChildren(box);
@@ -1235,6 +1239,15 @@ function mount(el, host) {
   function draw() {
     if (!width || !height) return;
     keepIn();
+    if (pictureDoc !== song().videoLab || pictureBars !== bars()) {
+      pictureBars = bars();
+      pictureDoc = song().videoLab;
+      pictures.replaceChildren(...(pictureDoc?.tracks.length && root.S88App.pictureLanes ? [root.S88App.pictureLanes(bars())] : []));
+    }
+    if (pictures.firstChild && pictures.firstChild instanceof HTMLElement) {
+      pictures.firstChild.style.width = long()*view.px+'px';
+      pictures.firstChild.style.marginLeft = X(0)+'px';
+    }
     paintedView={...view};
     for (const c of [ruleEl,backEl,inkEl,targets,rail]) c.style.transform='';
     for (const c of canvases.slice(1)) if (c.width !== Math.round(width * dpr) || c.height !== Math.round(height * dpr)) { c.width = Math.round(width * dpr); c.height = Math.round(height * dpr); }

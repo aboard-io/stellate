@@ -95,7 +95,7 @@ int main() {
         bool handled = false;
         check(st.call("importWav", junk, handled).integer(0) == -1 && handled, "what is not a WAV is refused");
         // in tune: A 440 at its root, 69
-        st.setSong("{\"v\":4,\"bpm\":120,\"tracks\":[{\"mode\":0,\"level\":80,\"patch\":{\"algo\":11,\"filter\":0,\"slop\":0,\"ops\":[{\"type\":\"SAMPLE\",\"sample\":" + std::to_string(i) + ",\"level\":80,\"env\":{\"a\":0,\"d\":4000,\"s\":100,\"r\":50}}]},\"patterns\":[{\"len\":16,\"notes\":[]}]}],\"limits\":{}}");
+        st.setSong("{\"v\":5,\"bpm\":120,\"tracks\":[{\"mode\":0,\"level\":80,\"patch\":{\"algo\":11,\"filter\":0,\"slop\":0,\"ops\":[{\"type\":\"SAMPLE\",\"sample\":" + std::to_string(i) + ",\"level\":80,\"env\":{\"a\":0,\"d\":4000,\"s\":100,\"r\":50}}]},\"patterns\":[{\"len\":16,\"notes\":[]}]}],\"limits\":{}}");
         Json z = Json::parse("[" + std::to_string(i) + ",{\"group\":\"TONE\",\"root\":69,\"lo\":0,\"hi\":127,\"loop\":[4410,8820]}]");
         const bool zoned = st.call("sampleZone", z, handled).integer(0) != 0;
         std::vector<float> L(256), R(256), out;

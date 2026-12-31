@@ -28,9 +28,8 @@ const near = M.tempoMap({ bpm: 120, sections, swell: 10, play: { amount: 100, ph
 let back = 0, least = 9; for (let p = 0; p < 200; p += 0.31) { back = Math.max(back, Math.abs(near.step(near.at(p)) - p)); least = Math.min(least, near.at(p + 0.01) - near.at(p)); }
 check(back < 1e-9 && least > 0.0002, 'phrases close together: time never turns back (' + back + ')');
 check(M.tempoMap({ bpm: 120, sections, play: { amount: 0, phrases: [0, 10, 24, 30, 64, 64] } }) === null, 'at SCORE PLAYER 0 the tempo is one');
-const app = { vid: { of: () => ({}) } }, pc = vm.createContext({ window: { S88Host: {}, S88: {}, S88C: { defs() {} }, S88App: app, S88Edits: {} } });
-vm.runInContext(readFileSync(new URL('../ui/os/app/render.js', import.meta.url), 'utf8'), pc);
-const p = app.render.plan({ bpm: 120, bars: 4, fps: 30, map: m });
+vm.runInContext(readFileSync(new URL('../ui/os/host/mkv.js', import.meta.url), 'utf8'), box);
+const p = box.S88Mkv.plan({ bpm: 120, bars: 4, fps: 30, map: m });
 check(p.stopAt === 443794 && Math.abs(p.stepAt(p.frameOfBar(2)) - 32) < 0.4 && p.stepAt(p.frameOfBar(2)) >= 32 - 1e-6, 'the film ends with the song, and bar 3 is on its frame');
 console.log(failures ? failures + ' FAILED' : 'all passed');
 process.exit(failures ? 1 : 0);

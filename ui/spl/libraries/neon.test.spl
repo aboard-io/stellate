@@ -6,7 +6,7 @@ def scene()
 end
 
 def shape_()
-  let shapes = song.video.motion[0].shapes
+  let shapes = song.drawings.motion[0].shapes
   return shapes[-1]
 end
 

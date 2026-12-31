@@ -43,7 +43,7 @@ await M.host.freezeSlot(0, 2, true);
 M.plugin = false;
 const frozen = freezeCalls[0];
 check(frozen?.track === 0 && frozen.slot === 2 && frozen.isInstrument === 1, 'freeze requests the instrument worker');
-check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v >= 2 && M.song.tracks.length === 9 && M.samples.length > 1, 'bridge on the web backend: ready with the song and the samples');
+check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v === 5 && M.song.tracks.length === 9 && M.samples.length > 1, 'bridge on the web backend: ready with the song and the samples');
 // the song's commands (M.standing among them) can load while the engine's first song is on its way: it is not dropped for that
 {
   let fault=0, sent=0, refused=0;

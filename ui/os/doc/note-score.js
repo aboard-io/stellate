@@ -36,6 +36,176 @@ const Tune = root.S88TuningLine || require('../music/tuning-line.js');
 const GMTable = root.S88GmTable || (typeof require === 'function' ? require('./gm-table.js') : null);
 const GM = GMTable ? GMTable.entries : [];
 X.GM = GM;
+// A printed staff can have a default piano program even when the heading
+// names the player. Match whole words here. The looser MIDI hints below
+// are useful for guessing, but cannot safely replace a written sound.
+/** @type {[RegExp,number,string?][]} */
+const STAFF = [
+  [/\b(?:santur|santoor|santour)\b/,15,'Santur, model'],
+  [/\b(?:gayageum|kayagum|kayageum|gayagum)\b/,107,'Gayageum, model'],
+  [/\b(?:haegeum|haegum)\b/,110,'Haegeum, model'],
+  [/\bgyil\b/,13,'Gyil, model'],
+  [/\b(?:janggu|changgu|janggo|changgo)\b/,116,'Janggu, model'],
+  [/\b(?:qanun|kanun|qanoon|kanoon)\b/,15,'Qanun, model'],
+  [/\b(?:violin bass|bass guitar|electric bass)\b/,33], [/\belectric guitar\b/,27],
+  [/\bpan ?(?:flutes?|pipes?)\b/,75], [/\b(?:brass|horn) section\b/,61],
+  [/\b(?:corno di bassetto|cor de basset)\b/,71],
+  [/\b(?:timp(?:ani|ano|an|s)?|timbales?|pauken?|kettle ?drums?)\b/,47],
+  [/\b(?:cor anglais|english horns?|corno ingles[ea]?|englisch ?horn)\b/,69],
+  [/\b(?:bass ?clar(?:inet|inette)?s?|bass cl|clarinetto basso|clarinette basse|bassklarinette)\b/,71,'Bass clarinet, model'],
+  [/\b(?:contra ?bassoons?|kontrafagott|contrafagotto|contrebasson)\b/,70,'Contrabassoon, model'],
+  [/\b(?:bassoons?|bassons?|fag(?:ott[ioe]?)?|bsn|bn)\b/,70],
+  [/\b(?:flugelhorns?|fluegelhorn|bugle)\b/,56,'Flugelhorn, model'],
+  [/\b(?:muted trumpets?|tromba con sordino)\b/,59],
+  [/\b(?:trumpets?|trump|tru|trpts?|tpts?|tp|trompettes?|trompeten?|tromb[ae]|cornets?|cornett[io])\b/,56],
+  [/\b(?:trombon[ei]s?|posaunen?|tbn|tbon[es]?|trb|trom)\b/,57],
+  [/\b(?:tubas?|euphoniums?|euph|bombardon[ei])\b/,58],
+  [/\b(?:horns?|horner|hoerner|waldhorn|corni|corno|cors?|hns?|french hn)\b/,60],
+  [/\b(?:soprano sax\w*|(?:sax\w*|sassofon[oi]) soprano|sopransax\w*|s sax)\b/,64],
+  [/\b(?:alto sax\w*|(?:sax\w*|sassofon[oi]) (?:alto|contralto)|altsax\w*|a sax)\b/,65],
+  [/\b(?:bari(?:tone)? sax\w*|(?:sax\w*|sassofon[oi]) bar[iy]ton[eo]?|baritonsax\w*)\b/,67],
+  [/\b(?:sax\w*|sassofon[oi]|tenorsax\w*)\b/,66],
+  [/\b(?:clarinet(?:t[ioe])?s?|klarinetten?|klar|clar|cls?)\b/,71],
+  [/\b(?:obo[ei]s?|oboen|hautbois|ob)\b/,68],
+  [/\b(?:piccol[oi]s?|ottavin[oi]|picc|petite flute)\b/,72],
+  [/\b(?:recorders?|blockfloete|blockflote|flauto dolce|flute a bec)\b/,74],
+  [/\btin whistle\b/,78,'Tin whistle, model'],
+  [/\b(?:flutes?|floeten?|floten?|flaut[oi]|fls?)\b/,73],
+  [/\berhu\b/,110,'Erhu, model'], [/\bfiddles?\b/,110],
+  [/\bpizzicato (?:section|strings)\b/,45],
+  [/\b(?:violoncell[oie]s?|cell[oi]s?|vcs?|vlc)\b/,42],
+  [/\b(?:double bass(?:es)?|contrabass(?:[oi]|es)?|contrebasses?|kontrabass|kontrabasse|cb|db)\b/,43],
+  [/\b(?:violon alto|violas?|viole|bratschen?|vlas?|va)\b/,41],
+  [/\b(?:violins?|violon[s]?|violin[io]|geigen?|violinen?|vlns?|vns?|vl)\b/,40],
+  [/\b(?:harps?|harfen?|harpes?|arp[ae])\b/,46],
+  [/\b(?:string[s]?|streicher|archi|cordes)\b/,48],
+  [/\b(?:guitar[s]?|guitarres?|guitares?|gitarren?|chitarr[ae]|gtr)\b/,24],
+  [/\b(?:harpsichord|cembalo|clavecin)\b/,6], [/\b(?:organ[os]?|orgue|orgel)\b/,19],
+  [/\b(?:piano|pianoforte|klavier|pno)\b/,0],
+  [/\b(?:glockenspiel|glock)\b/,9], [/\b(?:xylophone|xylo)\b/,13], [/\bmarimba\b/,12],
+  [/\b(?:vibraphone|vibes)\b/,11], [/\b(?:chimes|tubular bells)\b/,14],
+  [/\baccordion\b/,21], [/\b(?:lute|liuto|laute|luth)\b/,24],
+  [/\bmandolin[oe]?\b/,25,'Mandolin, model'], [/\b(?:oud|ud)\b/,24,'Oud, model'],
+  [/\b(?:saz|baglama)\b/,24,'Saz, model'], [/\btabla\b/,47,'Tabla, model'],
+  [/\bbanjo\b/,105], [/\bukulele\b/,24,'Ukulele, model'], [/\bocarina\b/,79],
+  [/\b(?:choirs?|chorus|voices?|vocal[s]?|sopran[oi]?s?|altos?|altus|contralto|tenor[ei]?s?|bariton[eo]?s?|basso(?! continuo)|cantus|canto|satb|sop)\b/,52],
+];
+const percussion = /\b(?:drum ?(?:set|kit)|percussion|percusi[o\u00f3]n|schlagzeug|batter(?:ie|ia)|bateria|tenor drums?)\b/i;
+const registerInKey = /^(?:alto|tenor|soprano|baritone)\s+(?:in|en)\s+[a-h]/i;
+/** @param {string} name */
+function staff(name) {
+  if (percussion.test(name) || registerInKey.test(String(name).trim())) return;
+  const words = String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/accidental(?:flat|sharp)|[\u266d\u266f#]/g,' ')
+    .replace(/\b(?:8|15)(?:va|vb|ma|mb)\b/g,' ')
+    .replace(/\d+(?:st|nd|rd|th)?/g,' ').replace(/[^a-z]+/g,' ')
+    .replace(/\b(?:(?:in|en) (?:[a-h]b?|si|mi)|(?:[a-h]|si|mi) (?:flat|sharp|bemol)|bb|eb|ab)\b/g,' ')
+    .replace(/\s+/g,' ').trim();
+  const label = /^(?:db|cb|va)$/.test(words) ? words : words.replace(/\b(?:db|cb|va)\b/g,' ');
+  return STAFF.find(([re]) => re.test(label));
+}
+
+/** @param {string} name @param {number} players @param {string} [title] */
+function partHint(name, players, title = '') {
+  return staff(name) || (players === 1 && /^(?:part|staff|track|musicxml part|p)\s*\d*$/i.test(name) ? staff(title) : undefined);
+}
+
+// Factory trims at the time of the operator bank (before named models).
+// The score stores the sum of this and the arranger's adjustment in dB.
+/** @type {Record<string,number>} */
+const ORIGINAL_GAIN = {
+  "Grand piano, model": 17.81, "Electric grand, model": 0.39, "Upright piano, model": -0.77,
+  "Tine piano, model": 1.54, "Reed piano, model": 1.41, "Pluck-reed piano, model": -1.55,
+  "Clav, model": 7.98, "Harpsichord, model": 4.87, "Tonewheel organ, model": -0.87,
+  "Pipe organ, model": -3.46, "Accordion, model": -3.04, "Bandoneon, model": -8.08,
+  "Harmonica, model": -2.82, "Harmonium, model": -4.72, "Melodica, model": -3.01,
+  "Sho, model": 3.51, "Khaen, model": 5.26, "Nylon guitar, model": 17.06,
+  "Steel guitar, model": 8.16, "Twelve-string, model": 7.2, "Electric guitar, model": 9.59,
+  "Muted guitar, model": 13.32, "Guitar harmonics, model": 8, "Overdriven guitar, model": 10.17,
+  "Distortion guitar, model": 10.42, "Ukulele, model": 3.59, "Banjo, model": 7.88,
+  "Sitar, model": 8.96, "Mandolin, model": 7.9, "Shamisen, model": 3.77,
+  "Oud, model": 9.21, "Pipa, model": 8.62, "Biwa, model": 12,
+  "Bouzouki, model": 9.18, "Tres, model": 10.29, "Cavaquinho, model": 11.21,
+  "Charango, model": 11.39, "Saz, model": 13.04, "Theorbo, model": 9.91,
+  "Tumbi, model": 9.6, "Resonator guitar, model": 10.84, "Pedal steel, model": 8.39,
+  "Harp, model": 13.81, "Koto, model": 2.84, "Dulcimer, model": 5.79,
+  "Guqin, model": 8.41, "Guzheng, model": 12.19, "Qanun, model": 12.79,
+  "Plucked cello, model": 5.67, "Upright bass, model": 12.01, "Finger bass, model": 10.24,
+  "Picked bass, model": 11.66, "Fretless bass, model": 11.38, "Slap bass, model": 10.32,
+  "Popped bass, model": 9.11, "Violin, model": -11.75, "Viola, model": -4.69,
+  "Cello, model": -1.24, "Double bass, model": 0.96, "String quartet, model": -8.52,
+  "String ensemble, model": -7.19, "Slow strings, model": -6.26, "Tremolo strings, model": -4.78,
+  "Pizzicato strings, model": 4.2, "Violin section, model": -15.31, "Viola section, model": 0.57,
+  "Cello section, model": -4.3, "Bass section, model": -2.25, "Fiddle, model": -17.27,
+  "Bass viol, model": 4.72, "Sarangi, model": 2.84, "Jinghu, model": -9.95,
+  "Erhu, model": 4.49, "Trumpet, model": 2.14, "Flugelhorn, model": 6,
+  "Muted trumpet, model": 5.48, "Trombone, model": 7.5, "French horn, model": 15.49,
+  "Tuba, model": 9.91, "Brass section, model": 3.25, "Cornett, model": 5.55,
+  "Plunger trumpet, model": 1.8, "Plunger trombone, model": 6.01, "Flute, model": -1.63,
+  "Piccolo, model": -2.13, "Recorder, model": -1.8, "Pan pipes, model": -0.56, "Blown bottle, model": 2.15,
+  "Shakuhachi, model": -0.31, "Ocarina, model": 2.11, "Clarinet, model": -1.38,
+  "Bass clarinet, model": -2.55, "Oboe, model": 2.7, "English horn, model": -0.39,
+  "Bassoon, model": 0.82, "Contrabassoon, model": 0.61, "Soprano sax, model": 1.95,
+  "Alto sax, model": 4.72, "Tenor sax, model": 8.78, "Baritone sax, model": 1.8,
+  "Subtone tenor sax, model": 11.15, "Growl tenor sax, model": 9.09, "Funk alto sax, model": 6.86,
+  "Ney, model": 5.05, "Kaval, model": 4.84, "Quena, model": 2.44,
+  "Tin whistle, model": -3.21, "Uilleann pipes, model": -2.7, "Marimba, model": 3.82,
+  "Vibraphone, model": 4.43, "Xylophone, model": 3.87, "Glockenspiel, model": 6.27,
+  "Steel pan, model": 4.69, "Bell plate, model": -15.67, "Crotales, model": 1.95,
+  "Tubular bells, model": 8.29, "Steel disc, model": -16.92, "Celesta, model": 4.83,
+  "Music box, model": 6.28, "Kalimba, model": 1.39, "Struck string, built": 1.2,
+  "Plucked string, built": 7.9, "Tangent string, built": 2.4, "Bowed bar, built": 7.4,
+  "Reed pipe, built": 4.7, "Flute and strings, built": 3.8, "Struck vowel, built": 4.9,
+  "Lip-blown pipe, built": 6.9, "Reed flute, built": 4.9, "Kettle drum, built": 7.6,
+  "Pickup bass, built": 9.7, "Slap tubes, built": 6.2, "Bowed plate, built": 7.4,
+  "Wind harp, built": 2.6, "Prepared piano, built": 5.9, "Handclaps, model": 20.7,
+  "Finger snaps, model": 23.53, "Tap shoes, model": 15, "Guiro, model": 7.46,
+  "Washboard, model": 7.44, "Sleigh bells, model": 13.47, "Surdo, model": 16.22,
+  "Timbales, model": 10.67, "Dhol, model": 10.46, "Tabla, model": 13.18,
+  "Pakhawaj, model": 10.77, "Mridangam, model": 11.64, "Kendang, model": 15.58,
+  "Cuica, model": 1.49, "Saron, model": 4.92, "Kenong, model": 6.76,
+  "Gong ageng, model": 4.4, "Jaw harp, model": 4.54,
+};
+/** @param {Song} song @param {PresetRec[]} patches @param {string} [title] */
+X.scoreSounds = function scoreSounds(song, patches, title = '') {
+  const bank = new Map(patches.map(rec => [rec.name, rec]));
+  const players = song.tracks.filter(t => !(Number(t.playsInto) >= 0));
+  for (const tr of players) {
+    const old = tr.patch;
+    if (!old || old.instrument || tr.mode === 3 || old.ops?.[0]?.sample === 'GM DRUMS' || percussion.test(tr.name)) continue;
+    const hint = partHint(tr.name, players.length, title);
+    const piano = /^Grand piano, (model|sampled)$/.test(old.name);
+    const sample = /, sampled$/.test(old.name) || old.ops?.[0]?.type === 'SAMPLE';
+    const gm = hint && GM[hint[1]];
+    const replace = hint && (sample || piano && hint[1] !== 0 || hint[2] && gm?.preset === old.name);
+    const name = replace ? hint[2] || gm?.preset : old.name;
+    const preset = bank.get(name)?.patch;
+    if (!preset || !/,\s*(?:model|built)$/.test(name)) continue;
+    const base = ORIGINAL_GAIN[old.name] ?? 0;
+    // GM's velocity and tuning adjustments belong to the performance.
+    const wheel = old.slop === 0 && old.mod?.some((/** @type {{src:number,amt:number}} */ m) => m.src === 7 && m.amt);
+    const program = GM.find(e => e.preset === old.name && e.trim === old.gain)
+      || (wheel ? GM.find(e => e.preset === old.name) : undefined);
+    const arranged = name === old.name ? program : gm;
+    const sound = arranged && arranged.preset === name ? GMTable.patch(arranged.prog, { patches }) : null;
+    const patch = sound || root.S88.patch(structuredClone(preset));
+    const delta = (old.gain ?? base) - base;
+    patch.gain = clamp((preset.gain || 0) + (name === old.name ? delta : 0), -24, 24);
+    // The mechanical velocity routes and their compensating trim belong together,
+    // including when the wheel identified an older GM part by its preset alone.
+    if (sound && arranged && (name !== old.name || old.gain === arranged.trim || arranged.tweak?.mechanical))
+      patch.gain = arranged.trim;
+    tr.patch = patch;
+    if ('sound' in tr && tr.sound === old.name) tr.sound = name;
+  }
+  for (const tr of song.tracks) {
+    const to = tr.playsInto;
+    if (typeof to === 'number' && to >= 0 && song.tracks[to]?.patch)
+      tr.patch = structuredClone(song.tracks[to].patch);
+  }
+  return song;
+};
+
 // what an instrument is called -> its program, the closest names first
 /** @type {[RegExp, number][]} */
 const WORDS = [[/drum ?(set|kit)|percussion|^drums?$|schlagzeug|batter/i, 128], [/harpsi|cembalo|clavecin/i, 6], [/clav(i|\b)/i, 7], [/celest/i, 8], [/glocken/i, 9], [/music box/i, 10], [/vibra(ph|harp)|\bvibes/i, 11], [/marimba/i, 12], [/xylo/i, 13], [/tubular|chimes/i, 14], [/dulcimer|zither|santur/i, 15],
@@ -47,8 +217,13 @@ const WORDS = [[/drum ?(set|kit)|percussion|^drums?$|schlagzeug|batter/i, 128], 
   [/ooh/i, 53], [/choir|chorus|soprano(?! (sax|rec|clar))|\balto$|\balto,|tenor$|tenor,|bariton$|baritone$|voice|vocal|sung|sing|cantor|chant|gesang/i, 52], [/muted trump/i, 59], [/trumpet|cornet|flugel|trompete/i, 56], [/trombone|posaune/i, 57], [/tuba|euphonium/i, 58], [/horn section|horns|brass/i, 61], [/english horn|cor anglais/i, 69], [/\bhorn|corno/i, 60],
   [/soprano sax/i, 64], [/alto sax/i, 65], [/baritone sax|bari sax/i, 67], [/sax/i, 66], [/oboe/i, 68], [/clarinet|klarinette/i, 71], [/piccolo/i, 72], [/pan ?(flute|pipe)/i, 75], [/shakuhachi/i, 77], [/flute|fl(ö|oe)te/i, 73], [/recorder|blockfl/i, 74], [/whistle/i, 78], [/ocarina/i, 79], [/shehnai|shanai/i, 111],
   [/steel (pan|drum)/i, 114], [/agogo/i, 113], [/woodblock|log drum/i, 115], [/taiko/i, 116], [/bell|crotale/i, 112], [/square lead|chip|pulse/i, 80], [/lead/i, 81], [/warm|pad\b/i, 89], [/bass\b/i, 33], [/arp|poly|synth/i, 90]];
-/** the program a name sounds like, 128 for drums, -1 for none @param {string} name */
-X.guess = name => { const g = GM.findIndex(x => x.name.toLowerCase() === String(name).trim().toLowerCase()); if (g >= 0) return g; for (const [re, p] of WORDS) if (re.test(String(name || ''))) return p; return -1; };
+/** A written part label strong enough to correct a default program. @param {string} name */
+X.staffProgram = name => staff(name)?.[1];
+/** @param {string} name */
+X.guess = name => {
+  if (percussion.test(name)) return 128;
+  if (registerInKey.test(String(name).trim())) return -1;
+  const g = GM.findIndex(x => x.name.toLowerCase() === String(name).trim().toLowerCase()); if (g >= 0) return g; const part = staff(name); if (part && (part[2] || ![0, 19, 24, 48].includes(part[1]))) return part[1]; for (const [re, p] of WORDS) if (re.test(String(name || ''))) return p; return part?.[1] ?? -1; };
 // Separate parts of a keyboard score. Keep a written staff link, and never match across
 // programs, drum kits, ports, banks or numbered players. MIDI often just calls both tracks
 // "Piano" (or gives neither a name). Require two complementary registers in the same passage
@@ -293,12 +468,16 @@ X.toSong = (score, o) => {
   // ---- the sound of each, which says too whether a bow heeds how its notes are joined
   const Lib = (/** @type {any[]} */ l, /** @type {string} */ n) => l.find(x => x.name.toLowerCase() === n.toLowerCase()), heavy = parts.length > 7, Marks = root.S88ScoreMarks;
   for (const p of parts) {
-    const known = p.program >= 0 && p.program < 128 ? p.program : X.guess(p.name), prog = known >= 0 && known < 128 ? known : 0;
+    // Resolve the printed name before a GM approximation becomes a named patch.
+    const hint = partHint(p.name, parts.length, scoreSrc.name);
+    const known = p.program >= 0 && p.program < 128 ? p.program : X.guess(p.name);
+    const prog = hint && known <= 0 ? hint[1] : known >= 0 && known < 128 ? known : 0;
+    const named = hint?.[2] && hint[1] === prog && Lib(o.patches, hint[2]);
     const mean = p.notes.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.n, 0) / p.notes.length, sung = !p.drums && p.notes.some((/** @type {any} */ x) => x.w) && [52, 53, 54, 85, 91].includes(prog);
     const sound = sung ? sungBy(mean) : X.soundOf(prog, heavy), rec = Lib(o.patches, sound) || o.patches.find(x => x.patch);
     // (a string player asked to pluck, or to put the mute on, is one who can: the light sounds are recordings of the bow)
     const hands = STRINGS.includes(prog) && p.notes.some((/** @type {any} */ x) => x.how);
-    p.patch = p.drums ? null : sung || !GMTable ? clone(rec.patch) : GMTable.patch(prog, { patches: o.patches, light: heavy && !hands }); p.sound = p.patch && (sung ? rec.name : p.patch.name);
+    p.patch = p.drums ? null : named ? clone(named.patch) : sung || !GMTable ? clone(rec.patch) : GMTable.patch(prog, { patches: o.patches, light: heavy && !hands }); p.sound = p.patch && (sung ? rec.name : p.patch.name);
     if (sung && !/sung$/.test(sound)) left.push(p.name + ' is low, so ' + rec.name.split(',')[0].toLowerCase() + ' plays it. The words are kept: choose "Baritone, sung" to hear them');
     p.joins = Marks ? Marks.asked(p.notes, p.patch) : [];
   }
@@ -405,10 +584,10 @@ X.toSong = (score, o) => {
     win.forEach((w, k) => { const id = grid[k].join() + (marks.has(w.a) ? '/' + marks.get(w.a) : ''); if (!at.has(id)) { at.set(id, 's' + (scenes.length + 1)); scenes.push({ id: at.get(id), name: w.name, color: COLORS[scenes.length % 8], pats: grid[k], prog: 'p1' }); } sections.push({ scene: at.get(id), bars: (w.b - w.a) / 16 }); });
     const play = Marks && scoreSrc.printed ? playOf() : null;
     const song = root.S88SongSpl.build({ name: String(scoreSrc.name || 'Imported').slice(0, 24), bpm, key: own.key, scale: own.scale, meter: { num: clamp(main.num, 1, 32), den: [1, 2, 4, 8, 16].includes(main.den) ? main.den : 4 }, ...(tempo.length > 1 ? { tempo } : {}), ...(play ? { play } : {}), swing: scoreSrc.swing || 50, swingDiv: scoreSrc.swingDiv || 16,
-      fx: [{type: "DELAYLAB",
-    p: [59.749375,40.5,85,0,0,67,0,0,0,100,15,18.75,100,50,0,50,12.5,100,50,0,50,18.75,100,50,0,50,25,100,50,0,50,31.25,100,50,0,50,37.5,100,50,0,50,43.75,100,50,0,50,50,100,50,0,50,56.25,100,50,0,50,62.5,100,50,0,50,68.75,100,50,0,50,75,100,50,0,50,81.25,100,50,0,50,87.5,100,50,0,50,93.75,100,50,0,50,100,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],mix: 100,gain: 1.5,ret: 50}, {type: "MODLAB",
-    p: [57.679282,26,85,50,100,0,50,50,50,8.333333,0,24,52,50,67,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],mix: 100,gain: 14.358,ret: 60}, {type: "VERBLAB",
-    p: [53.899217,41.5,12,100,18.181818,50,30,0,71.428571,0,64,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,88.37209,16,75,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],mix: 100,ret: 65}], progs: [{ id: 'p1', name: 'HOME', chords: [chord], home: chord }], tracks, scenes, sections });
+      buses: [{name:"Delaylab", color:"TEAL", level:50, inserts:[{type: "DELAYLAB",
+    p: [59.749375,40.5,85,0,0,67,0,0,0,100,15,18.75,100,50,0,50,12.5,100,50,0,50,18.75,100,50,0,50,25,100,50,0,50,31.25,100,50,0,50,37.5,100,50,0,50,43.75,100,50,0,50,50,100,50,0,50,56.25,100,50,0,50,62.5,100,50,0,50,68.75,100,50,0,50,75,100,50,0,50,81.25,100,50,0,50,87.5,100,50,0,50,93.75,100,50,0,50,100,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],mix: 100,gain: 1.5}]}, {name:"Modlab", color:"SKY", level:60, inserts:[{type: "MODLAB",
+    p: [57.679282,26,85,50,100,0,50,50,50,8.333333,0,24,52,50,67,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],mix: 100,gain: 14.358}]}, {name:"Verblab", color:"PURPLE", level:65, inserts:[{type: "VERBLAB",
+    p: [53.899217,41.5,12,100,18.181818,50,30,0,71.428571,0,64,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,88.37209,16,75,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],mix: 100}]}], progs: [{ id: 'p1', name: 'HOME', chords: [chord], home: chord }], tracks, scenes, sections });
     const scMeta = /** @type {any} */ ({});
     if (scoreSrc.repeats?.length) scMeta.repeats = clone(scoreSrc.repeats);
     parts.forEach((p, i) => {
@@ -456,7 +635,7 @@ X.toSong = (score, o) => {
   if (sections.length > 512) throw new Error('There is no room: the song would have more than 512 sections');
   song.sections = sections; song.tracks = song.tracks.concat(added);
   if (Math.abs(bpm - (into.bpm || 120)) > 0.5 || tempo.length > 1) left.push('This song’s own tempo is kept. The file’s is ' + bpm + ' BPM' + (tempo.length > 1 ? ', and changes' : ''));
-  const done = S.migrate(song), bad = S.validate(done); if (bad.length) throw new Error('It does not fit in this song: ' + bad[0]);
+  const done = S.readSong(song);
   void M; return { song: done, report: { ...report, name: into.name, added: added.length } };
 };
 
@@ -468,17 +647,17 @@ X.toSong = (score, o) => {
 X.balanceEnsemble = (song, opts = {}) => {
   if (!song || !Array.isArray(song.tracks) || !song.tracks.length) return song;
   const tracks = song.tracks;
-  const isDrum = (/** @type {Track} */ tr) => tr && tr.mode === 3;
-  const isVocal = (/** @type {Track} */ tr) => {
+  const isDrum = (/** @type {Track | undefined} */ tr) => tr && (tr.mode === 3 || String(tr.mode) === 'DRUMS');
+  const isVocal = (/** @type {Track | undefined} */ tr) => {
     if (!tr || isDrum(tr)) return false;
-    if (Array.isArray(tr.patch?.ops) && tr.patch.ops.some((/** @type {{ type?: string; wave?: number }} */ o) => o && (o.type === 'VOICE' || (o.type === 'FORMANT' && o.wave === 4)))) return true;
+    if (Array.isArray(tr.patch?.ops) && tr.patch.ops.some((/** @type {{type?:string,wave?:number}} */ o) => o && (o.type === 'VOICE' || (o.type === 'FORMANT' && o.wave === 4)))) return true;
     return /\b(choir|vocal|voice|soprano|alto|contralto|tenor|baritone)\b/i.test(String(tr.patch?.name || ''));
   };
   /** @type {number[]} */
   const sounding = [];
   for (let i = 0; i < tracks.length; ++i) {
     const tr = tracks[i];
-    if (tr && !((tr.playsInto ?? -1) >= 0) && !tr.mute) sounding.push(i);
+    if (tr && (tr.playsInto ?? -1) < 0 && !tr.mute) sounding.push(i);
   }
   if (!sounding.length) return song;
 
@@ -493,8 +672,7 @@ X.balanceEnsemble = (song, opts = {}) => {
     for (const sec of song.sections) {
       if (!sec || !sceneMap.has(sec.scene)) continue;
       const st = Math.max(0, Number(sec.bars) || 0) * 16;
-      const prevMax = maxSteps.get(sec.scene);
-      if (prevMax === undefined || st > prevMax) maxSteps.set(sec.scene, st);
+      if (st > (maxSteps.get(sec.scene) ?? -1)) maxSteps.set(sec.scene, st);
     }
     for (const [id, steps] of maxSteps) {
       const sc = sceneMap.get(id);
@@ -513,7 +691,7 @@ X.balanceEnsemble = (song, opts = {}) => {
     const tr = tracks[ti];
     if (!tr || !Array.isArray(tr.patterns)) continue;
     for (const pat of tr.patterns) {
-      if (pat && Array.isArray(pat.lanes) && pat.lanes.some(l => l && l.dst === 'PAN')) {
+      if (pat && Array.isArray(pat.lanes) && pat.lanes.some((l) => l && l.dst === 'PAN')) {
         hasPanLane = true;
         break;
       }
@@ -544,7 +722,7 @@ X.balanceEnsemble = (song, opts = {}) => {
     for (let ti = 0; ti < tracks.length; ++ti) {
       const tr = tracks[ti];
       if (!tr) continue;
-      const dst = (tr.playsInto ?? -1) >= 0 ? (tr.playsInto ?? ti) : ti;
+      const dst = tr.playsInto != null && tr.playsInto >= 0 ? tr.playsInto : ti;
       const dstTr = tracks[dst];
       if (!dstTr || dstTr.mute) continue;
       const pi = pats[ti] ?? -1;
@@ -569,8 +747,8 @@ X.balanceEnsemble = (song, opts = {}) => {
           const w = trW * vNorm * vNorm;
           ev.push([t0, w], [t1, -w]);
           if (rep === 0 && !drum && typeof nt.n === 'number') {
-            pitchSum[dst] = (pitchSum[dst] ?? 0) + nt.n;
-            pitchCount[dst] = (pitchCount[dst] ?? 0) + 1;
+            pitchSum[dst] = (pitchSum[dst] || 0) + nt.n;
+            pitchCount[dst] = (pitchCount[dst] || 0) + 1;
           }
         }
       }
@@ -578,8 +756,8 @@ X.balanceEnsemble = (song, opts = {}) => {
     if (!ev.length) continue;
     ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     let cur = 0;
-    for (let i = 0; i < ev.length; ++i) {
-      cur += ev[i]?.[1] ?? 0;
+    for (const [,weight] of ev) {
+      cur += weight;
       if (cur > peakEnergy) peakEnergy = cur;
     }
   }
@@ -608,17 +786,15 @@ X.balanceEnsemble = (song, opts = {}) => {
   }
 
   // Gentle semicircular stereo seating & depth only when every sounding track is dead-center with no PAN automation.
-  const melodic = sounding.filter(ti => { const tr = tracks[ti]; return tr ? !isDrum(tr) : false; });
+  const melodic = sounding.filter(ti => !isDrum(tracks[ti]));
   if (melodic.length >= 3 && !hasPanLane && sounding.every(ti => Math.round(tracks[ti]?.pan || 0) === 0)) {
     const maxPan = Math.min(68, 22 + melodic.length * 4);
-    for (let k = 0; k < melodic.length; ++k) {
-      const ti = melodic[k];
-      const tr = ti !== undefined ? tracks[ti] : undefined;
-      if (!tr || ti === undefined) continue;
+    for (const [k,ti] of melodic.entries()) {
+      const tr=tracks[ti];
+      if (!tr) continue;
       const pos = melodic.length > 1 ? -1 + 2 * k / (melodic.length - 1) : 0;
       let pan = Math.round(pos * maxPan);
-      const cnt = pitchCount[ti] ?? 0, sum = pitchSum[ti] ?? 0;
-      if (cnt > 0 && sum / cnt < 48) {
+      if ((pitchCount[ti] || 0) > 0 && (pitchSum[ti] || 0) / (pitchCount[ti] || 1) < 48) {
         pan = Math.round(pan * 0.45);
       }
       tr.pan = clamp(pan, -100, 100);
@@ -630,24 +806,23 @@ X.balanceEnsemble = (song, opts = {}) => {
 
   // Lush Cathedral VERBLAB staging & depth-graded sends for dense vocal/choral scores.
   const buses = Array.isArray(song.buses) ? song.buses : [];
-  const spaceIdx = buses.findIndex(b => b && Array.isArray(b.inserts) && b.inserts.some(ins => ins && ins.type === 'VERBLAB'));
-  const vb = spaceIdx >= 0 ? buses[spaceIdx]?.inserts?.find(ins => ins && ins.type === 'VERBLAB') : null;
-  const vocalCount = melodic.filter(ti => { const tr = tracks[ti]; return tr ? isVocal(tr) : false; }).length;
-  if (spaceIdx >= 0 && vb && melodic.length >= 4 && vocalCount * 2 >= melodic.length) {
+  const spaceIdx = buses.findIndex((b) => b && Array.isArray(b.inserts) && b.inserts.some((ins) => ins && ins.type === 'VERBLAB'));
+  const bus=buses[spaceIdx];
+  const vb = bus?.inserts?.find((ins) => ins && ins.type === 'VERBLAB');
+  const vocalCount = melodic.filter(ti => isVocal(tracks[ti])).length;
+  if (bus && vb && melodic.length >= 4 && vocalCount * 2 >= melodic.length) {
     if (Array.isArray(vb.p) && vb.p.length >= 53 && (vb.p[1] ?? 0) < 55) {
       vb.p[0] = 65.470899;
       vb.p[1] = 76;
       vb.p[2] = 38;
       vb.p[6] = 36;
       vb.p[52] = 96;
-      const spaceBus = buses[spaceIdx];
-      if (spaceBus) spaceBus.level = Math.max(spaceBus.level ?? 65, 78);
+      bus.level = Math.max(bus.level ?? 65, 78);
     }
-    const flatLowSend = melodic.every(ti => ((tracks[ti]?.sends && tracks[ti]?.sends?.[spaceIdx]) || 0) <= 22);
+    const flatLowSend = melodic.every(ti => (tracks[ti]?.sends?.[spaceIdx] || 0) <= 22);
     if (flatLowSend) {
-      for (let k = 0; k < melodic.length; ++k) {
-        const ti = melodic[k];
-        const tr = ti !== undefined ? tracks[ti] : undefined;
+      for (const [k,ti] of melodic.entries()) {
+        const tr = tracks[ti];
         if (!tr) continue;
         const pos = melodic.length > 1 ? -1 + 2 * k / (melodic.length - 1) : 0;
         const sends = Array.isArray(tr.sends) ? tr.sends.slice() : [];
@@ -689,7 +864,7 @@ X.balanceEnsemble = (song, opts = {}) => {
       if (lastEndStep > 0 && lastSecSteps - lastEndStep < 16) {
         let tailId = 's_tail';
         let n = 2;
-        while (song.scenes.some(x => x && x.id === tailId)) tailId = 's_tail' + (n++);
+        while (song.scenes.some((x) => x && x.id === tailId)) tailId = 's_tail' + (n++);
         const tailBars = clamp(Math.ceil((song.bpm || 120) / 30), 2, 4);
         song.scenes.push({ id: tailId, name: 'REVERB TAIL', color: 'PURPLE', pats: tracks.map(() => -1), prog: song.progs?.[0]?.id || 'p1' });
         song.sections.push({ scene: tailId, bars: tailBars, repeat: 1 });

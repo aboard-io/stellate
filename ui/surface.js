@@ -5,6 +5,7 @@
 (function () {
 'use strict';
 const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, Doc = W.S88Doc, P = W.S88Plain, Places = W.S88SurfacePlaces, Where = W.S88SurfaceWhere;
+A.pictureLanes = bars => W.S88PictureView.lanes(bars);
 const Labels = W.S88MusicLabels, Chapter = W.S88Chapter;
 const { h, icon, closeMenu } = P;
 const $ = (/** @type {string} */ q) => document.querySelector(q), S = () => M.song, KM = () => W.S88Keymaps;
@@ -251,10 +252,14 @@ function body(box, draw, more = {}, release = () => false) {
     },
     // (the first word of its size comes when it has been drawn at that)
     resize() { if (late || size() !== drawn) g.keep(self.paint); },
-    rest() { rests = true; if (release()) late = true; },
+    rest() {
+      if(box.querySelector('.va-editor')) W.S88PictureView.closeMic();
+      rests = true; if (release()) late = true;
+    },
     wake() { rests = false; if (late) g.keep(self.paint); },
     ...more,
     close() {
+      if(box.querySelector('.va-editor')) W.S88PictureView.closeMic();
       bodies.delete(self);
       if (views.get(more.id) === self.view) views.delete(more.id);
       more.close?.();
@@ -324,21 +329,32 @@ function work(region, thing) {
     if (!shows(thing.id)) return;
     // (on a phone, whose they are is over them. At a desk the head of the dock says it)
     const { t } = Places.meaning(thing.id);
-    const showMapMovers = !!(mapHead && t != null && S().tracks[t]?.mode !== 4 && g.TR.midiInto(t) < 0);
+    const { TR, movers, U, DV } = g;
+    const showMapMovers = !!(mapHead && t != null && S().tracks[t]?.mode !== 4 && TR.midiInto(t) < 0);
     const said = !mapped() && dock?.said();
     over.replaceChildren(...(showMapMovers ? [mapHead] : said ? [said] : []));
     region.classList.toggle('named', !!(showMapMovers || said));
-    if (showMapMovers) g.movers.paint();
+    if (showMapMovers) movers.paint();
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
     // (a phone has one mixer, on the Map as in the song)
     // (a track that plays another's instrument has neither a sound, nor effects, nor a channel: only where its notes go)
-    if (g.U.bouncing && tab === 'sound' && g.U.bouncing.t === t) return W.S88Performance.drawBounce(g,box);
+    if (U.bouncing && tab === 'sound' && U.bouncing.t === t) return W.S88Performance.drawBounce(g,box);
     if (box.querySelector('.bounce-form')) box.replaceChildren();
-    if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box, null, tab);
+    if (t != null && tab !== 'notes' && TR.midiInto(t) >= 0) return DV.draw(box, null, tab);
     // (a bus is a chain of devices, on the Map as in the song)
     if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id, 'effects');
     if (tab === 'sound' && t != null && S().tracks[t]?.patch?.instrument)
       return g.DV.draw(box,null,tab);
+    if (tab === 'video' && S().videoLab?.tracks.length) {
+      const pictures = W.S88PictureView;
+      if (pictures.tab !== 'film') return pictures.draw(box,()=>g.paint());
+      g.work(tab,box,card);
+      box.querySelector('.picture-back')?.remove();
+      const back=pictures.pages(()=>g.paint());
+      back.classList.add('picture-back');
+      (box.querySelector('.body')||box).prepend(back);
+      return;
+    }
     if (!/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box, null, tab);
     // (which rows have room is known when the strips are drawn, and the head of the dock says it)
@@ -635,14 +651,20 @@ const entryBody = (box, thing) => ({ rest: () => notSeen(box, thing.id), ...W.S8
   g, data, pictures, type, pressed: performance.now() - (pressed?.when || -1e4) < 700,
   open: (n, entry) => enter(entry),
   like: entry => finder.like({ id: entry.id }, () => toWorld('#map/in/' + encodeURIComponent(thing.id))),
-  // (another song is seen whole, and another sound where it is now)
+  // (another song is seen in Arrange, and another sound where it is now)
   done({ whole, track }) {
     close(thing.id);
-    if (whole) return A.nav.all();
+    if (whole) return songChosen();
     if (track != null) g.U.t = track;
     app.go(track == null ? 'all' : `t${track}.sound`);
   },
 }) });
+/** A song was chosen: what it was chosen in goes away, and Arrange shows the song. */
+function songChosen() {
+  if (small()) finder.close(); else finder.finish();
+  leave();
+  if (viewNow() !== 'classic') shell('classic');
+}
 /** to a place of the library's own, by its address */
 function toWorld(hash) {
   const [, way, id] = /^#map\/(?:(at|in)\/)?(.*)$/.exec(hash), q = Where.split(id), at = decodeURIComponent(q.at);
@@ -837,6 +859,8 @@ const dockPage = {
     if (small() && !finder.shut) finder.close();
     g.TR.openAt(tab, g.U.t);
   },
+  /** away with the face of one effect, which lies over the grid it was opened from */
+  toGrid() { if (W.S88FxFace.now) W.S88FxFace.close(true); },
   close() { if (isWhole()) shell('classic'); g.U.shut = true; g.paint(); },
   whole() { shell(isWhole() ? 'classic' : 'tall'); },
 };
@@ -1239,14 +1263,17 @@ function mixer(whole) {
   if (!(on && !all) || !all) shell(on && all ? 'classic' : 'tall');
 }
 const CONTROL = 'button, a, summary, [role=button], [role=slider], [role=tab], [role=treeitem], [role=option], [role=switch], [role=checkbox], [role=radio]';
+/** @type {Record<string, string>} */
 const VIEW_CYCLE = { classic: 'notation', notation: 'room', room: 'canvas', canvas: 'map', map: 'classic' };
+/** @type {Record<string, string>} */
 const VIEW_SHORTCUTS = { 'view.arrange': 'classic', 'view.notation': 'notation', 'view.room': 'room', 'view.canvas': 'canvas', 'view.map': 'map' };
 const FOCUS_STOP = 'button, a[href], input, select, textarea, [contenteditable], [role=slider], [role=tab], [role=menuitem], [role=option], [role=treeitem], [role=switch], [role=checkbox], [role=radio], .dktabs, .dkbody, .draw, .finder, .near-card, .pl-pop, dialog, [role=dialog], .s88-start';
+const bareRoom = () => !room || !!VIEW_OF[room.id];
+/** @param {KeyboardEvent} e */
 function canCycleView(e, doc = document) {
   if (e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return false;
   if (doc.querySelector('dialog[open], .pl-pop, .s88-start[open], .raw-modal, .raw-deep-menu, .popover-backdrop')) return false;
-  if (room && !VIEW_OF[room.id]) return false;
-  if (mapped() && app?.state?.front) return false;
+  if (!bareRoom() || (mapped() && mapFront())) return false;
   const t = e.target;
   if (!t || !('closest' in t) || typeof t.closest !== 'function') return true;
   if (t.closest('.bar .pl-seg, .bar [role="radiogroup"], .bar [data-k^="view."], .bar [data-k="view"]')) return true;
@@ -1259,22 +1286,19 @@ const keepShellFocus = () => requestAnimationFrame(() => {
   if (!room && !mapped() && document.activeElement?.closest?.('.finder')) atSong();
 });
 const cycleView = () => { const r = exec('go.shell', { name: VIEW_CYCLE[viewNow()] }); keepShellFocus(); return r; };
+/** @param {string} name */
 const goView = name => { const r = exec('go.shell', { name }); keepShellFocus(); return r; };
 let mapZoomUntil = 0;
-addEventListener('wheel', e => {
-  if (ready && mapped() && !app?.state?.front && e.target instanceof Element && e.target.closest('.za-map')) mapZoomUntil = performance.now() + 800;
-}, { capture: true, passive: true });
-addEventListener('touchstart', e => {
-  if (ready && mapped() && !app?.state?.front && e.touches.length >= 2 && e.target instanceof Element && e.target.closest('.za-map')) mapZoomUntil = performance.now() + 800;
-}, { capture: true, passive: true });
-addEventListener('touchmove', e => {
-  if (ready && mapped() && !app?.state?.front && e.touches.length >= 2 && e.target instanceof Element && e.target.closest('.za-map')) mapZoomUntil = performance.now() + 800;
-}, { capture: true, passive: true });
-addEventListener('keydown', e => {
-  if (ready && mapped() && !app?.state?.front && ['+', '=', '-'].includes(e.key) && e.target instanceof Element && e.target.closest('.za-map')) mapZoomUntil = performance.now() + 800;
-}, true);
+const mapFront = () => !!app?.state?.front;
+const mapNearNow = () => mapFront() || performance.now() >= mapZoomUntil;
+const bareMap = (/** @type {Event} */ e) => ready && mapped() && !mapFront() && e.target instanceof Element && !!e.target.closest('.za-map');
+const bumpMapZoom = (/** @type {Event} */ e) => { if (bareMap(e)) mapZoomUntil = performance.now() + 800; };
+addEventListener('wheel', bumpMapZoom, { capture: true, passive: true });
+addEventListener('touchstart', e => { if (e.touches.length >= 2) bumpMapZoom(e); }, { capture: true, passive: true });
+addEventListener('touchmove', e => { if (e.touches.length >= 2) bumpMapZoom(e); }, { capture: true, passive: true });
+addEventListener('keydown', e => { if (['+', '=', '-'].includes(e.key)) bumpMapZoom(e); }, true);
 addEventListener('pointerup', e => {
-  if (e.isPrimary && ready && mapped() && !app?.state?.front && !(W.S88Hold?.several) && e.target instanceof Element && e.target.closest('.za-map') && !e.target.closest('.atlas-uses')) mapZoomUntil = 0;
+  if (e.isPrimary && bareMap(e) && !(Reflect.get(W, 'S88Hold')?.several) && e.target instanceof Element && !e.target.closest('.atlas-uses')) mapZoomUntil = 0;
 }, true);
 // (over a view that fills the window Escape is the library's first: the view has a use of its own for it)
 document.addEventListener('keydown', e => {
@@ -1304,11 +1328,12 @@ document.addEventListener('keydown', e => {
   }
   const act = KM()?.match(e);
   if (act === 'view.find' || e.key === '/' && !e.metaKey && !e.ctrlKey) return stop(() => finder.open('', ''));
-  if (act === 'view.toggleMap' && (!room || VIEW_OF[room.id])) {
+  if (act === 'view.toggleMap' && bareRoom()) {
     if (canCycleView(e)) return stop(cycleView);
     return;
   }
-  if (VIEW_SHORTCUTS[act] && (!room || VIEW_OF[room.id])) return stop(() => goView(VIEW_SHORTCUTS[act]));
+  const shortView = act ? VIEW_SHORTCUTS[act] : '';
+  if (shortView && bareRoom()) return stop(() => goView(shortView));
   if (room) {
     if (VIEW_OF[room.id]) { if (act === 'view.browser') stop(browser); }
     else if (act === 'view.back') stop(leave);
@@ -1323,11 +1348,11 @@ document.addEventListener('keydown', e => {
   else if (act === 'transport.record') stop(() => g.record());
   else if (act === 'track.mute' || act === 'track.solo') stop(() => pressHead(act.slice(6)));
   else if (act === 'track.prev' || act === 'track.next') {
-    const n = S().tracks.length;
+    const trs = S().tracks, n = trs.length;
     if (n > 1) stop(() => {
-      const next = (g.U.t + (act === 'track.next' ? 1 : -1) + n) % n;
-      if (mapped()) { g.U.t = next; A.U.track = next; g.paint(); } else g.TR.choose(next);
-      KM().announce(g.nice(S().tracks[next].name));
+      const ui = g.U, next = (ui.t + (act === 'track.next' ? 1 : -1) + n) % n;
+      if (mapped()) { ui.t = next; A.U.track = next; g.paint(); } else g.TR.choose(next);
+      KM().announce(g.nice(trs[next].name));
     });
   }
   else if (act === 'track.add') stop(() => g.addTrack(0));
@@ -1500,10 +1525,10 @@ function plugin(same = false) {
   return made = { ...made, shells: Places.shells({ turned: document.documentElement.dir === 'rtl', type: type(), grown: grown() }) };
 }
 function newPlugin() {
-  const kind = (name, color, sign, mount, open = {}) => {
+  const kind = (/** @type {string} */ name, /** @type {string} */ color, /** @type {string} */ sign, /** @type {((region: HTMLElement, thing: { id: string }) => unknown) | undefined} */ mount, /** @type {{ width?: number, height?: number, scroll?: string, least?: number[], near?: boolean }} */ open = {}) => {
     if (!mount) return { name, color, sign, is: 'thing' };
     const cfg = { width: 1000, height: 640, scroll: 'both', least: [280, 120], ...open, mount };
-    if (open.near === undefined) Object.defineProperty(cfg, 'near', { enumerable: true, configurable: true, get: () => !!app?.state?.front || performance.now() >= mapZoomUntil });
+    if (!('near' in open)) Object.defineProperty(cfg, 'near', { enumerable: true, configurable: true, get: mapNearNow });
     return { name, color, sign, is: 'thing', open: cfg };
   };
   const editors = Object.fromEntries(Object.entries({ ...Places.OF_TRACK, ...Places.OF_SONG })
@@ -1577,12 +1602,7 @@ const finderPage = () => ({
     const [name, at] = n.id.slice('lib/manual/'.length).split('#');
     chapterAt(name, at);
   },
-  /** (another song has the place of the room that was over the last one) */
-  done(gone) {
-    if (!gone) return;
-    leave();
-    if (small()) finder.close();
-  },
+  done(gone) { if (gone) songChosen(); },
   drag: held,
 });
 
@@ -1591,6 +1611,11 @@ async function start() {
   bars = W.S88SurfaceBars.make(g);
   await W.S88Icons.ready();
   B = g.browse = W.S88Browse(g);
+  g.tutorial = {
+    scenes: () => W.S88Video && W.S88VideoPictures ? W.S88Video.project().scenes : [],
+    scene: () => W.S88Video?.at()[1],
+    visit: (/** @type {string} */ address) => W.S88Surface.visit(address)
+  };
   g.pickerSong = { ops: W.S88Ops, doc: Doc };
   g.pickerBase = () => '#' + Where.join(here());
   W.S88InstrumentName?.connect(g);
@@ -1599,7 +1624,7 @@ async function start() {
     openPlace: id => visit(id),
     /** nothing is written in the song yet, and nothing is recorded in it */
     isEmpty: () => S().tracks.every(tr => !tr.clips?.length && tr.patterns.every(p => !p.notes.length)),
-    paint: repaint, tick: 0, trackSaid, enter, leave,
+    paint: repaint, tick: 0, trackSaid, enter, leave, songChosen,
     track: () => S().tracks[g.U.t] || S().tracks[0],
     find: id => finder.open(id, ''), handAt,
     openClip: id => visit(id),
@@ -1802,7 +1827,14 @@ Reflect.set(W.S88App, 'onPage', true);
 if (W.S88Rooms) {
   W.S88Rooms.page = S88Surface.page;
   W.S88Rooms.enter = id => S88Surface.page.enter(id);
+  W.S88Rooms.known = id => S88Surface.known(id);
+  W.S88Rooms.visit = id => S88Surface.visit(id);
+  W.S88App.reference.open = () => W.S88Rooms.enter?.('room:reference');
+  W.S88App.openModel = () => W.S88Rooms.enter?.('room:model');
+  W.S88Rooms.scoresMissing = () => !!W.S88App.scores?.missing();
+  if (W.S88.hosting) W.S88Rooms.addIO();
   W.S88Rooms.roomId = () => S88Surface.room?.id || '';
+  if (W.S88Faults) W.S88Faults.roomId = W.S88Rooms.roomId;
   W.S88Rooms.inRoom = () => !!S88Surface.room;
   W.S88Rooms.inMap = () => /map/.test(S88Surface.app?.shell?.effective || '');
   const daw = Reflect.get(W, 'S88Daw');

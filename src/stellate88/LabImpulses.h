@@ -17,34 +17,33 @@ namespace s88::lab {
 
 constexpr int VERBLAB_IR_SAMPLE = 25;
 constexpr int VERBLAB_IR_COUNT = 26;
+constexpr int VERBLAB_IR_REVERSED = 22;
 
+// Format 5 stores 0,20,40,60,80,100 for the original five captures and recording.
+// Keep those anchors at indices 0,5,10,15,20,25.
 inline double verblabIrSecs(int mode) {
     static constexpr double kSecs[VERBLAB_IR_SAMPLE] = {
-        // Standard rooms & halls (0..7)
         0.90, // 0: Hollow room (Reverb FX_ROOM capture)
         0.80, // 1: Wood studio
         2.60, // 2: Concert hall
         4.80, // 3: Stone cathedral
         1.15, // 4: Jazz club
-        1.35, // 5: Tiled bathroom
+        2.40, // 5: Gold plate (Reverb FX_PLATE capture)
         3.20, // 6: Parking garage
         2.80, // 7: Stairwell
-        // Classic hardware & cabinets (8..13)
-        2.40, // 8: Gold plate (Reverb FX_PLATE capture)
+        1.35, // 8: Tiled bathroom
         3.00, // 9: Dark plate
         2.00, // 10: Spring tank (Spring capture)
-        0.02, // 11: Small box (1x12 cabinet)
-        0.03, // 12: Large box (4x12 cabinet)
+        3.50, // 11: Subway tunnel
+        3.60, // 12: Piano harp
         1.95, // 13: Tape chamber
-        // Architectural & uncanny spaces (14..19)
         5.60, // 14: Oil cistern
-        3.50, // 15: Subway tunnel
+        0.02, // 15: Small box (1x12 cabinet)
         1.60, // 16: Forest clearing
         3.80, // 17: Empty silo
         2.50, // 18: Glass atrium
         4.40, // 19: Canyon echo
-        // Experimental & creative convolutions (20..24)
-        3.60, // 20: Piano harp
+        0.03, // 20: Large box (4x12 cabinet)
         3.20, // 21: Metallic bell
         2.20, // 22: Reverse bloom
         0.04, // 23: Broken radio
@@ -147,7 +146,7 @@ inline void fadeEnd(std::vector<double>& y, double ms, double sr) {
 inline void normalizeStereo(std::vector<std::vector<float>>& out) {
     for (auto& ch : out) {
         double e = 0.0;
-        for (float v : ch) e += double(v) * double(v);
+        for (float v : ch) e += v * v;
         const float g = float(1.0 / std::sqrt(std::max(e, 1e-12)));
         for (float& v : ch) {
             const float x = v * g;
@@ -157,7 +156,7 @@ inline void normalizeStereo(std::vector<std::vector<float>>& out) {
 }
 
 inline std::vector<std::vector<float>> captureProcessor(int kind, double sr) {
-    const int length = std::max(1, int(verblabIrSecs(kind == 0 ? 0 : kind == 1 ? 8 : 10) * sr));
+    const int length = std::max(1, int(verblabIrSecs(kind == 0 ? 0 : kind == 1 ? 5 : 10) * sr));
     std::vector<std::vector<float>> ir(2, std::vector<float>(size_t(length), 0.0f));
     Reverb body;
     Spring coil;
@@ -187,21 +186,23 @@ inline std::vector<std::vector<float>> verblabMakeIr(int mode, double sr) {
     mode = std::clamp(mode, 0, VERBLAB_IR_SAMPLE - 1);
     // Preserve exact original captures for Hollow room, Gold plate, Spring tank, Small box, Large box.
     if (mode == 0) return ir_detail::captureProcessor(0, sr);
-    if (mode == 8) return ir_detail::captureProcessor(1, sr);
+    if (mode == 5) return ir_detail::captureProcessor(1, sr);
     if (mode == 10) return ir_detail::captureProcessor(2, sr);
-    if (mode == 11 || mode == 12) {
-        const int coreIdx = mode == 11 ? 3 : 4;
+    if (mode == 15 || mode == 20) {
+        const int coreIdx = mode == 15 ? 3 : 4;
         std::vector<std::vector<float>> ir(2);
         ir[0] = mc::factoryImpulse(coreIdx, 0, sr, mc::CONVOLVER_SECS);
         ir[1] = mc::factoryImpulse(coreIdx, 1, sr, mc::CONVOLVER_SECS);
         return ir;
     }
 
+    // Moving three new rooms out of the original capture slots must keep their noise seeds.
+    const int seed = mode == 8 ? 5 : mode == 11 ? 15 : mode == 12 ? 20 : mode;
     const int n = std::max(1, int(verblabIrSecs(mode) * sr));
     std::vector<std::vector<float>> out(2, std::vector<float>(size_t(n), 0.0f));
     for (int c = 0; c < 2; ++c) {
         std::vector<double> y(size_t(n), 0.0);
-        ir_detail::Rng r(0x5B41A0u + uint32_t(mode) * 1999u + uint32_t(c) * 1299709u);
+        ir_detail::Rng r(0x5B41A0u + uint32_t(seed) * 1999u + uint32_t(c) * 1299709u);
         const double sgn = c ? -1.0 : 1.0;
 
         switch (mode) {
@@ -248,7 +249,7 @@ inline std::vector<std::vector<float>> verblabMakeIr(int mode, double sr) {
             ir_detail::lowpassPass(y, 4500.0, sr);
             break;
         }
-        case 5: { // Tiled bathroom: sharp ceramic flutter combs + bright glassy modes
+        case 8: { // Tiled bathroom: sharp ceramic flutter combs + bright glassy modes
             ir_detail::addTap(y, c ? 0.8 : 0.2, 0.85, sr);
             ir_detail::addTap(y, c ? 6.1 : 5.5, 0.65, sr);
             ir_detail::addTap(y, c ? 9.0 : 8.2, -0.58, sr);
@@ -305,7 +306,7 @@ inline std::vector<std::vector<float>> verblabMakeIr(int mode, double sr) {
             ir_detail::addTail(y, r, 40.0, 95.0, 5.55, 2900, 540, 45, 0.42, sr);
             break;
         }
-        case 15: { // Subway tunnel: arched concrete resonances + rolling distant tunnel flutter
+        case 11: { // Subway tunnel: arched concrete resonances + rolling distant tunnel flutter
             ir_detail::addMode(y, 135.0 + sgn * 2.0, 0.68, 0.18, sr);
             ir_detail::addMode(y, 270.0 - sgn * 3.5, 0.52, 0.14, sr);
             ir_detail::addMode(y, 540.0 + sgn * 6.0, 0.36, 0.09, sr);
@@ -367,7 +368,7 @@ inline std::vector<std::vector<float>> verblabMakeIr(int mode, double sr) {
             ir_detail::addTail(y, r, 140.0, 280.0, 3.80, 2800, 800, 150, 0.18, sr);
             break;
         }
-        case 20: { // Piano harp: sympathetic open strings (C2 G2 D3 A3 E4 B4 D5 F#5) + wood body
+        case 12: { // Piano harp: sympathetic open strings (C2 G2 D3 A3 E4 B4 D5 F#5) + wood body
             static constexpr double notes[8] = { 65.41, 98.00, 146.83, 220.00, 329.63, 493.88, 587.33, 739.99 };
             for (int k = 0; k < 8; ++k) {
                 const double pan = double(k) / 7.0; // low left, high right
@@ -394,7 +395,7 @@ inline std::vector<std::vector<float>> verblabMakeIr(int mode, double sr) {
             ir_detail::addTail(y, r, 0.0, 3.0, 1.65, 9200, 2400, 400, 0.12, sr);
             break;
         }
-        case 22: { // Reverse bloom: cathedral tail built forward, reversed in time, 8 ms end taper
+        case VERBLAB_IR_REVERSED: { // Reverse bloom: cathedral tail built forward, reversed in time, 8 ms end taper
             for (int k = 0; k < 12; ++k) {
                 const double ms = 4.0 + double(k) * 5.0 + (r.next() + 1.0) * 2.5 + (c ? 2.0 : 0.0);
                 ir_detail::addTap(y, ms, (0.55 - 0.03 * k) * (k & 1 ? -1.0 : 1.0), sr);
@@ -431,7 +432,7 @@ inline std::vector<std::vector<float>> verblabMakeIr(int mode, double sr) {
             break;
         }
 
-        ir_detail::fadeEnd(y, mode == 11 || mode == 12 || mode == 23 ? 1.5 : 8.0, sr);
+        ir_detail::fadeEnd(y, mode == 23 ? 1.5 : 8.0, sr);
         for (int i = 0; i < n; ++i) out[size_t(c)][size_t(i)] = float(y[size_t(i)]);
     }
     ir_detail::normalizeStereo(out);

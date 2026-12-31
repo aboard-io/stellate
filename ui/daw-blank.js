@@ -4,7 +4,7 @@
 'use strict';
 const TRACKS = [['DRUMS', 3], ['BASS', 1, 'Sub bass'], ['KEYS', 0, 'Grand piano, model'], ['LEAD', 0, 'Vibraphone, model']];
 root.S88DawBlank = () => {
-  const M = root.S88, O = root.S88Ops, s = root.S88Schema.migrate(M.initSong(4));
+  const M = root.S88, O = root.S88Ops, s = root.S88Schema.readSong(M.initSong(4));
   const kept = (kind, name) => {
     const l = root.S88L.loadPresets(kind) || [];
     return O.clone(root.S88Library.named(l, name) || l[1] || l[0]);

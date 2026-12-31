@@ -77,7 +77,7 @@ const groupOfWave = (name, cat) => {
 };
 // Use the bank index for op.table, the name for the row copied into the song.
 function cubeChoices(k, name, nice, act, change = true) {
-  const all = root.S88D.tableSets(root.S88.song), now = all.find(s => s.name === name);
+  const all = P.tableSets?.() || [], now = all.find(s => s.name === name);
   if (!now) return [];
   const choices = (label, axis) => {
     const groups = new Map();
@@ -158,7 +158,13 @@ const SOON = 10000;
 /** called each frame by a page that has cubes: those on it follow the engine */
 const follow = () => { for (const e of cubes) { if (e.isConnected) { e.was = true; e.follow(); } else if (e.was || performance.now() - e.made > SOON) cubes.delete(e); } };
 /** the control for a setting. o as for knob(), with k its key; o.shape, o.size, o.hue and o.icon say otherwise */
-const control = o => tag(make(o), o.k, o.label), make = o => range(o, look(o));
+const control = o => {
+  const l=look(o), i=o.part ?? settingPart(o.k);
+  if(i<0) return tag(range(o,l),o.k,o.label);
+  const el=range(o,{...l,hue:P.part(i).color});
+  P.tint(el,i);
+  return tag(el,o.k,o.label);
+};
 /** what a control is for, so a set can be divided. A list or a switch is told by its page: tag(element, key, label) */
 const tag = (e, k, label) => { if (e) e.pcFor = { k: String(k ?? ''), hue: Object.keys(HUES).find(q => HUES[q] === look({ k, label }).hue) }; return e; };
 /** SETTINGS THAT MAKE ONE SHAPE BECOME IT, one line high: attack, decay, hold and release an envelope; an EQ's bands its curve. list: controls
@@ -173,21 +179,69 @@ const envelope = (parts, o) => {
     has('r') && { label: parts.r.getAttribute('aria-label'), at: f => bend(f).r, x: ['r', w.r] }].filter(Boolean) });
 };
 const EQS = ['low', 'lowF', 'high', 'highF', 'mid', 'midF', 'midQ', 'cut', 'mid2', 'mid2F', 'mid2Q', 'top'];
+// The four gain handles run from low to high. The two cut filters
+// follow them, even when a compact bus omits some of the controls.
+const bands=['low','mid','mid2','high','cut','top'];
+/** @param {string} k */
+const settingPart=k=>/^eq/.test(k)?bands.indexOf(k.slice(2).replace(/[FQ]$/,'')):
+  /^(cut|res|fshape|fenv)2?$/.test(k)?Number(k.endsWith('2')):-1;
+/** @param {Record<string,number|undefined>} settings @param {string} key */
+const soloBand=(settings,key)=>({...settings,low:64,mid:64,mid2:64,high:64,cut:0,top:0,[key]:settings[key]});
+/** @param {Record<string,number|undefined>} settings @param {number} w @param {number} height */
+function eqPicture(settings,w,height) {
+  const M=P.equalizer;
+  if(!M) throw Error('Missing equalizer plot');
+  /** @param {Record<string,number|undefined>} e @param {string} stroke @param {number} width */
+  const draw=(e,stroke,width,dash='none')=>{
+    const gain=M.eqCurve(e);
+    const d=Array.from({length:81},(_,i)=>(i?'L':'M')+(i*w/80).toFixed(1)+' '+
+      (height/2-clamp(gain(20*1000**(i/80)),-18,18)/18*(height/2-3)).toFixed(1)).join('');
+    return '<path fill="'+stroke+'" opacity=".06" d="'+d+'L'+w+' '+height/2+'H0Z"/>'+
+      '<path stroke="'+stroke+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'" fill="none" d="'+d+'"/>';
+  };
+  return bands.map((key,i)=>{
+    const {color,dash}=P.part(i);
+    return draw(soloBand(settings,key),color,1.25,dash);
+  }).join('')+draw(settings,'var(--fx-sum)',2.5);
+}
 const equal = (parts, o) => {
-  const M = root.S88, x = hz => clamp(Math.log(hz / 20) / Math.log(1000), 0, 1), y = d => clamp(0.5 + d / 40, 0.02, 0.98), eq = f => ({ on: 1, ...Object.fromEntries(EQS.map(k => [k, (f['eq' + k] ?? 0.5) * 127])) });
+  const M = P.equalizer;
+  if (!M) throw Error('Missing equalizer plot');
+  const x = (/** @type {number} */ hz) => clamp(Math.log(hz / 20) / Math.log(1000), 0, 1), y = (/** @type {number} */ d) => clamp(0.5 + d / 40, 0.02, 0.98), eq = (/** @type {Record<string,number>} */ f) => ({ on: 1, ...Object.fromEntries(EQS.flatMap(k=>{const v=f['eq'+k];return v==null?[]:[[k,v*127]];})) });
+  /** @param {string} gain @param {string} freq @param {string} hz */
   const at = (gain, freq, hz) => f => [x(M[hz](f['eq' + freq] * 127)), y(M.eqDb(f['eq' + gain] * 127))];
-  return P.strip({ ...o, parts, fill: 0.5, lines: [[x(100), '100'], [x(1000), '1k'], [x(10000), '10k']], path: f => { const g = M.eqCurve(eq(f)); return Array.from({ length: 61 }, (_, i) => [i / 60, y(g(20 * 1000 ** (i / 60)))]); },
-    handles: [['low', 'lowF', 'eqLowHz'], ['mid', 'midF', 'eqMidHz'], ['mid2', 'mid2F', 'eqMidHz'], ['high', 'highF', 'eqHighHz']].filter(q => parts['eq' + q[0]] && parts['eq' + q[1]]).map(([g, f, hz]) => ({ label: parts['eq' + g].getAttribute('aria-label'), at: at(g, f, hz), x: ['eq' + f, 1], y: 'eq' + g })) });
+  /** @param {Record<string,number|undefined>} settings */
+  const points=settings=>{
+    const g=M.eqCurve(settings);
+    return Array.from({length:61},(_,i)=>[i/60,y(g(20*1000**(i/60)))]);
+  };
+  const traces=bands.flatMap((key,i)=>parts['eq'+key]?[{...P.part(i),points:(/** @type {Record<string,number>} */ f)=>points(soloBand(eq(f),key))}]:[]);
+  for(const [k,el] of Object.entries(parts)) {
+    const i=settingPart(k);
+    if(i>=0) P.tint(el,i);
+  }
+  return P.strip({ ...o, parts, traces, color:'var(--fx-sum)', fill:0.5,
+    lines:[[x(100),'100'],[x(1000),'1k'],[x(10000),'10k']],path:(/** @type {Record<string,number>} */ f)=>points(eq(f)),
+    handles:[['low','lowF','eqLowHz'],['mid','midF','eqMidHz'],['mid2','mid2F','eqMidHz'],['high','highF','eqHighHz']]
+      .flatMap(([g,f,hz],i)=>parts['eq'+g]&&parts['eq'+f]?[{label:parts['eq'+g].getAttribute('aria-label'),
+        number:i+1,color:P.part(i).color,at:at(g,f,hz),x:['eq'+f,1],y:'eq'+g}]:[]) });
 };
 /** what a filter lets through, low notes to the left, and the point where it stops. parts: its cutoff, and its edge where its type has one.
  *  kind(): its type and SHAPE, as the song has them now */
 const FILTER = { cut: ['cut', 'res', 'fshape', 'filter'], cut2: ['cut2', 'res2', 'fshape2', 'filter2'] };
-const HZ = [[100, '100'], [1000, '1k'], [10000, '10k']].map(([hz, name]) => [Math.log(hz / 20) / Math.log(1000), name]);
+const HZ = [[100, '100'], [1000, '1k'], [10000, '10k']].map(([hz, name]) => [Math.log(Number(hz) / 20) / Math.log(1000), name]);
 const response = (parts, o, kind) => {
-  const [cut, res] = o.keys, M = root.S88, curve = f => { const [type, shape] = kind(); return root.S88D.filterCurve(type, (f[cut] ?? 0.5) * 127, (f[res] ?? 0) * 127, shape); };
-  const turns = parts[cut] && kind()[0] > 0 && M.filterUses(kind()[0], 'cutoff');
-  return P.strip({ ...o, parts, lines: o.lines ? HZ : null, path: f => { const c = curve(f); return Array.from({ length: 121 }, (_, i) => [i / 120, c(i / 120)]); },
-    handles: turns ? [{ label: parts[cut].getAttribute('aria-label'), at: f => [f[cut], clamp(curve(f)(f[cut]), 0.04, 0.96)], x: [cut, 1], y: parts[res] ? res : null }] : [] });
+  const [cut, res, bend] = o.keys, M = P.filterPlot;
+  if (!M) throw Error('Missing filter plot');
+  const curve = f => {
+    const [type, shape] = kind();
+    return M.curve(type, (f[cut] ?? 0.5) * 127, (f[res] ?? 0) * 127, f[bend] == null ? shape : f[bend]*127);
+  };
+  const turns = parts[cut] && kind()[0] > 0 && M.uses(kind()[0], 'cutoff');
+  const index=o.part??Number(cut==='cut2'), color=P.part(index).color;
+  if(color) for(const field of Object.values(parts)) P.tint(field,index);
+  return P.strip({ ...o, color:color||o.color, parts, lines: o.lines ? HZ : null, path: f => { const c = curve(f); return Array.from({ length: 121 }, (_, i) => [i / 120, c(i / 120)]); },
+    handles: turns ? [{ color,number:index+1,label: parts[cut].getAttribute('aria-label'), at: f => [f[cut], clamp(curve(f)(f[cut]), 0.04, 0.96)], x: [cut, 1], y: parts[res] ? res : null }] : [] });
 };
 /** one turn of a wave that moves a setting. parts: rate (none when it keeps the song's time) and depth; art(place) from -1 to 1 */
 const waved = (parts, o, art) => P.strip({ ...o, parts, fill: 0.5, path: f => Array.from({ length: 81 }, (_, i) => [i / 80, 0.5 + clamp(art(i / 80 * 2 % 1), -1, 1) * 0.46 * f.depth]),
@@ -197,13 +251,14 @@ function gather(list, id, opened, flip) {
   for (const e of list) {
     if (used.has(e)) continue;
     const k = key(e), set = FILTER[k], edge = set && list.find(q => !used.has(q) && key(q) === set[1] && whose(q) === whose(e)), Box = root.S88FilterBox;
-    const from = set && whose(e).split('.'), held = () => from.reduce((v, n) => v?.[n], root.S88.song) || {};
-    if (edge || set && Box?.ready && /\.patch$|\.kit\.\d+$/.test(whose(e))) {
+    const from = set && whose(e).split('.'), held = () => P.setting?.(from) || {};
+    const editable = set && Box?.ready && /\.patch$|\.kit\.\d+$/.test(whose(e));
+    if ((edge || editable) && P.filterPlot) {
       const parts = { [set[0]]: e, ...(edge && { [set[1]]: edge }) }, at = 'shape:' + id + ':' + whose(e) + k, open = opened.has(at);
-      const kind = () => { const h = held(), t = root.S88.FILTERS.indexOf(h[set[3]]); return [t >= 0 ? t : h[set[3]] | 0, h[set[2]] ?? 64]; };
+      const kind = () => { const h = held(), t = P.filterPlot?.types.indexOf(h[set[3]]) ?? -1; return [t >= 0 ? t : h[set[3]] | 0, h[set[2]] ?? 64]; };
       for (const q of Object.values(parts)) { used.add(q); q.stand(false); }
       const shape = response(parts, { label: msg('control-filter'), color: HUES.tone, open, flip: () => flip(at), keys: set }, kind), bends = list.find(q => key(q) === set[2] && whose(q) === whose(e));
-      if (bends) { const was = bends.shown; bends.shown = live => { was?.(live); if (!live) shape.redraw(); }; }
+      if (bends) { shape.parts={...parts,[set[2]]:bends}; const was = bends.shown; bends.shown = live => { was?.(live); if (!live) shape.redraw(); }; }
       if (Box?.ready) root.S88ShapeBox.headed(shape, Box.kind(from.map(n => /^\d+$/.test(n) ? +n : n), set[3]));
       // (its name and type have the first line, and the curve the second)
       shape.units = 2; shape.rise(2);
@@ -217,7 +272,7 @@ function gather(list, id, opened, flip) {
       const at = 'shape:' + id + ':' + whose(e), open = opened.has(at), points = Env.drawn(place); mine.forEach(q => { used.add(q); q.stand(false); });
       out.push(points ? Env.strip(place) : Env.strip(place, { parts, read: e.reads, open, flip: () => flip(at) })); if (open && !points) out.push(...mine); continue;
     }
-    if (env ? !(parts.a && parts.r) : !(parts.eqlow && parts.eqlowF)) { out.push(e); continue; }
+    if (env ? !(parts.a && parts.r) : !(P.equalizer && parts.eqlow && parts.eqlowF)) { out.push(e); continue; }
     mine.forEach(q => { used.add(q); q.stand(false); }); const at = 'shape:' + id + ':' + whose(e), open = opened.has(at), o = { label: msg(env ? 'control-envelope' : 'control-eq-curve'), color: env ? HUES.time : HUES.tone, open, flip: () => flip(at) };
     const shape = env ? envelope(parts, o) : equal(parts, o); shape.wide = !env; out.push(shape); if (open) out.push(...mine);
   }
@@ -241,7 +296,7 @@ function modules(title, kids, map = {}) {
 }
 // One live slot, on the Sound tab, the Map and the instrument's face.
 function instrument(g, t) {
-  return root.S88Hosts.main(root.S88.song, t).map(p => control({
+  return (P.mainControls?.(t) || []).map(p => control({
     id: 'instrument.' + t + '.' + p.slot, song: 'tracks.' + t + '.host:' + p.key,
     k: p.key, label: p.name, color: g.color(t), shape: 'dial', size: 'S',
     value: p.value, def: p.def, step: p.step, min: 0, max: 100,
@@ -250,5 +305,5 @@ function instrument(g, t) {
     done: g.paint
   }));
 }
-root.S88Controls = { cubeChoices, setWaveGroup, instrument, modules, gather, response, waved, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
+root.S88Controls = { eqPicture, cubeChoices, setWaveGroup, instrument, modules, gather, response, waved, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

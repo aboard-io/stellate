@@ -63,14 +63,18 @@ async function open(g, file) {
           (tr.clips ||= []).push({media,at:ref.time*4,lock:0,bpm:r.song.bpm,name:ref.name});
         }
       }
-      put(g,window.S88Schema.migrate(r.song),r.song.name);
+      if (!opened(g,r.song,r.song.name)) return false;
       g.say(msg('files-opened-tracks-notes-undo-brings-the',{name:g.nice(M.song.name),count:r.report.parts.length,count2:r.report.notes}));
       return;
     }
     await need('note-files.js').catch(() => {}); const NF = window.S88NoteFiles; if (NF && NF.is(file)) return await NF.open(g, file); // (MIDI and MusicXML)
     if (/\.(scl|kbm)$/i.test(file.name)) { g.scala = { name: file.name, text: await file.text() }; return g.enter('room:tuning'); }
     if (/^image\/png$/.test(file.type) || /\.png$/i.test(file.name)) { const s = await L.songFromPNG(new Uint8Array(await file.arrayBuffer())); if (!s) throw new Error(msg('files-that-picture-has-no-song-in')); return put(g, typeof s === 'string' ? JSON.parse(s) : s); }
-    if (/\.(json|s88)$/i.test(file.name)) { await need('takes.js').catch(() => {}); let s = JSON.parse(await file.text()); if (window.S88Takes) s = await window.S88Takes.open(s) || s; if (!s || !Array.isArray(s.tracks) || !s.tracks.length) throw new Error(msg('files-that-file-has-no-song-in')); return put(g, window.S88Schema.migrate(s)); }
+    if (/\.(json|s88)$/i.test(file.name)) {
+      const song = window.S88Schema.readSong(await file.text());
+      await need('takes.js').catch(() => {});
+      return put(g, await window.S88Takes?.open(song) || song);
+    }
     if (/\.(spl|txt)$/i.test(file.name)) {
       await need('kernel.js', 'song-runner.js');
       const r = await window.S88Songs.run(await file.text());
@@ -167,8 +171,8 @@ function show(g, e) {
 /** whether what is held is a sound: a page is told a file's kind before it is let go, but not its name */
 const soundHeld = d => [...d.items || []].some(i => i.kind === 'file' && /^(audio\/(?!.*midi?$)|video\/webm$|application\/ogg$)/.test(i.type));
 /** @param {{say:(words:string)=>void}} g */
-const original = async g => {
-  const result = await L.exportFile(msg('files-original-name'), new TextEncoder().encode(M.refusedSong), 'application/json', L.downloadsCapability());
+const original = async (g, text = M.refusedSong) => {
+  const result = await L.exportFile(msg('files-original-name'), new TextEncoder().encode(text), 'application/json', L.downloadsCapability());
   g.say(result.ok ? msg('files-original-saved') : msg('files-original-failed'));
 };
 const save = async g => { if (M.refusedSong !== undefined) return original(g); const cap = L.downloadsCapability(); try { g.say(msg('files-making-the-disk')); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); g.say(r.ok ? msg('files-saved-the-picture-has-the-song', { name: (r.where || name) }) : r.cancelled ? msg('files-not-saved') : msg('files-save-error', { error: (r.error || '') })); } catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); } };
@@ -188,14 +192,14 @@ const share = async g => { await need('n9-pack.js'); try { const r = await windo
 async function link(g, hash) {
   if (!/^#[sp]=/.test(hash || '')) return false; await need('n9-pack.js'); const N = window.S88N9Pack;
   try {
-    if (hash.startsWith('#s=')) { const s = await N.decodeSongHash(hash); if (!s || !Array.isArray(s.tracks)) throw new Error(); put(g, window.S88Schema.migrate(await L.songFromLink(s))); return true; }
+    if (hash.startsWith('#s=')) { const s = await N.decodeSongHash(hash); if (!s || !Array.isArray(s.tracks)) throw new Error(); put(g, await L.songFromLink(s)); return true; }
     const p = N.decodePresetHash(hash); if (!p || !p.patch) throw new Error(); const t = Math.max(0, M.song.tracks[g.U.t].mode < 3 ? g.U.t : M.song.tracks.findIndex(x => x.mode < 3));
     const tr = M.song.tracks[t], ops = [O.replaceSound(['tracks', t, 'patch'], p.patch), ...(tr?.host ? [O.set(['tracks', t, 'host'], null)] : []), O.set(['tracks', t, 'vecOn'], p.vecOn ? 1 : 0), ...['vecX', 'vecY', 'vecOrbit'].map(k => O.set(['tracks', t, k], p[k]))];
     if (g.edit(ops, 'OPEN A SOUND')) g.say(msg('files-is-on', { name: g.nice(p.name), track: g.nice(tr?.name || '') })); return true;
-  } catch (e) { g.say(msg('files-that-link-has-no-song-in')); return true; }
+  } catch (e) { g.say(e instanceof Error && e.message === M.earlySong ? M.earlySong : msg('files-that-link-has-no-song-in')); return true; }
 }
 const items = (g, el) => {
-  const labels = musicLabels, km = KM();
+  const labels = musicLabels, km = KM(), P = window.S88Plain;
   const langItems = () => Object.keys(language.languages).map(code => ({
     label: language.languages[code].name,
     on: language.lang() === code,
@@ -230,8 +234,19 @@ const items = (g, el) => {
     absent('key-menu', 1090) && { label: msg('app-key-and-scale') + '…', go: () => g.keyMenu(el) },
   ].filter(Boolean);
   if (!its && playing.length) playing.push('-');
+  const store = window.S88KeptSong;
+  const originals = async () => {
+    /** @type {string[]} */
+    const texts = await store.getOriginals();
+    if (!texts.length) return g.say(msg('files-original-failed'));
+    if (texts.length === 1) return original(g, texts[0]);
+    const label = msg('files-save-original');
+    P.menu(el, texts.map((text, i) => ({
+      label: label + ' ' + (i + 1), go: () => original(g, text)
+    })), { label });
+  };
   const versionsItems = async () => {
-    const l = await window.S88KeptSong.getSnapshots();
+    const l = await store.getSnapshots();
     if (!l.length) return [{ label: msg('song-menu-earlier-none'), off: true, go: () => {} }];
     // (a version is known by its time. Those of another song are under its name)
     const names = [...new Set(l.map(x => g.nice(x.name)))];
@@ -253,6 +268,7 @@ const items = (g, el) => {
     ...(M.refusedSong !== undefined ? [{ label: msg('files-save-original'), go: () => original(g) }] : [
       { label: msg('song-menu-save'), keys: keys('song.keep'), go: () => keepIt(g) },
       { label: msg('song-menu-save-as'), keys: keys('song.saveAs'), go: () => saveAs(g, el) },
+      ...(store?.hasOriginals ? [{ label: msg('files-save-original'), go: originals }] : []),
     ]),
     { label: msg('song-menu-rename'), go: () => g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG'), 20) },
     { label: msg('song-menu-earlier'), items: versionsItems },

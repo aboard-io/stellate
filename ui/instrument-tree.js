@@ -239,7 +239,7 @@ const META_ROWS = [
     null, 'Europe'],
   ['koto', 'guitars', 'harps-zithers', 'Koto',
     'Thirteen-string Japanese floor zither with movable bridges, plucked with ivory-style finger picks.',
-    'japanese zither,thirteen strings,movable bridges,plucked zither,wood,silk strings',
+    'gayageum,kayagum,korean zither,japanese zither,thirteen strings,movable bridges,plucked zither,wood,silk strings',
     null, 'Japan'],
   ['dulcimer', 'guitars', 'harps-zithers', 'Hammered dulcimer',
     'Trapezoidal wooden zither whose courses of wire strings are struck with light wooden hammers.',
@@ -327,7 +327,7 @@ const META_ROWS = [
     null, 'Europe and North America'],
   ['erhu', 'strings', 'folk-fiddles', 'Erhu and jinghu',
     'Two-string Chinese spike fiddles with a python-skin resonator and vocal, sliding bowed expression.',
-    'erhu,jinghu,chinese fiddle,two string fiddle,spike fiddle,bowed lute',
+    'haegeum,korean fiddle,erhu,jinghu,chinese fiddle,two string fiddle,spike fiddle,bowed lute',
     null, 'China'],
   ['sarangi', 'strings', 'folk-fiddles', 'Sarangi',
     'Short-necked Indian bowed fiddle with dozens of sympathetic strings prized for closely mirroring the human voice.',
@@ -533,7 +533,7 @@ const META_ROWS = [
     null, 'United States'],
   ['xylophone', 'mallets', 'barred-mallets', 'Xylophone',
     'Bright, dry hardwood-bar mallet instrument struck with hard mallets for crisp, cutting melodic runs.',
-    'wooden bars,hard mallets,orchestral xylophone,bright mallets,percussion',
+    'gyil,gourd resonators,wooden bars,hard mallets,orchestral xylophone,bright mallets,percussion',
     null, 'Africa and Asia'],
   ['glockenspiel', 'mallets', 'barred-mallets', 'Glockenspiel',
     'Compact set of tuned steel bars struck with hard mallets for sparkling, high bell-like notes.',
@@ -663,7 +663,7 @@ const META_ROWS = [
     null, 'India'],
   ['taiko-and-kendang', 'drums', 'world-drums', 'Taiko and kendang',
     'Resonant Japanese barrel drums and double-headed Indonesian gamelan drums with deep woody weight.',
-    'taiko,kendang,japanese drum,indonesian drum,barrel drum,gamelan drum,thunder drum',
+    'taiko,kendang,janggu,korean hourglass drum,japanese drum,indonesian drum,barrel drum,gamelan drum,thunder drum',
     null, 'Japan and Indonesia'],
   ['latin-and-brazilian-drums', 'drums', 'world-drums', 'Surdo, timbales, conga, bongo, and cuica',
     'Latin American and Afro-Brazilian drums covering deep carnival surdo, sharp timbales, hand drums, and friction cuica.',
@@ -902,6 +902,8 @@ const INST_ID_TO_PATCH = {
 // Rules map every factory item from library.json, GM, programs, voices, kits, and Room things to its single Entry ID.
 /** @type {Record<string, string>} */
 const PATCH_EXACT = {
+  'santur-model': 'dulcimer', 'gayageum-model': 'koto', 'haegeum-model': 'erhu',
+  'gyil-model': 'xylophone', 'janggu-model': 'taiko-and-kendang',
   // Keyboards
   'grand-piano-model': 'grand-piano', 'grand-piano-sampled': 'grand-piano', 'layered-grand-sampled': 'grand-piano',
   'shout-into-a-piano': 'piano-resonances',
@@ -1197,7 +1199,7 @@ function kitTarget(it) {
   }
   if (it.group === 'Percussion kit') {
     if (/tabla|pakhawaj|mridangam|dhol/.test(slug)) return 'tabla-and-indian-drums';
-    if (/kendang/.test(slug)) return 'taiko-and-kendang';
+    if (/kendang|janggu/.test(slug)) return 'taiko-and-kendang';
     if (/clap|tap/.test(slug)) return 'claps-snaps-and-taps';
     if (/washboard/.test(slug)) return 'scrapers-and-shakers';
     return 'percussion-kits';

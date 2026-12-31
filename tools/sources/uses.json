@@ -1128,7 +1128,7 @@
    "id": "touch",
    "group": "Shared",
    "name": "Player variation",
-   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately. Fresh renders give 110 acoustic results. Against open observations, 60 are inside the middle 90%, 8 outside, 20 have too little evidence and 22 have no match. Only 12 of the 60 also fall in the 90% bootstrap interval for the median. Holds and partials use up to three seconds. Changing-pitch lines cannot test one-pitch runs. These checks cannot identify the hand settings. No eligible steel pan or labelled bowed slurs. All settings unchanged.",
+   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately. Fresh renders give 110 acoustic results. Against open observations, 61 are inside the middle 90%, 7 outside, 20 have too little evidence and 22 have no match. Only 15 of the 61 also fall in the 90% bootstrap interval for the median. Holds and partials use up to three seconds. Changing-pitch lines cannot test one-pitch runs. These checks cannot identify the hand settings. No eligible steel pan or labelled bowed slurs. All settings unchanged.",
    "tool": "tools/listen/spread.py, hand transfer, tools/listen/open/measure.py, engine.py and report.py (cross-check)",
    "output": [
     "src/stellate88/Touch.h",
@@ -6815,24 +6815,20 @@
    "id": "spl-honky-tonk-piano",
    "group": "SPL",
    "name": "honky-tonk-piano",
-   "learned": "Mode ratios, losses and excitation. Knight and Player. Honky-tonk detunes the three strings.",
-   "tool": "tools/fit/struck/fit.py and tables.py",
+   "learned": "Short scale and vertical board from stiff string and plate physics. The credits below come from the shared grand tables. No upright recordings were used. Harder felt and wider unisons.",
+   "tool": "Shared piano solver with a hand-built upright profile",
    "output": [
-    "tools/fit/struck/fitted/upright.json",
-    "src/stellate88/StruckKeysTables.inc"
+    "src/stellate88/Piano.cpp",
+    "src/stellate88/PianoProfiles.h"
    ],
-   "sources": [
-    "vcsl",
-    "vsco"
-   ],
+   "sources": [],
    "evidence": [
     "ui/spl/instruments/honky-tonk-piano.spl:1",
-    "tools/fit/struck/instruments.py:92",
-    "tools/fit/struck/recordings.py:219",
-    "ui/os/doc/gm-table.js:19"
+    "src/stellate88/PianoProfiles.h:102",
+    "docs/PIANO.md:371"
    ],
    "verdict": "clean",
-   "via": "key-upright",
+   "via": "grand",
    "instrument": "ui/spl/instruments/honky-tonk-piano.spl"
   },
   {
@@ -8119,23 +8115,20 @@
    "id": "spl-upright-piano",
    "group": "SPL",
    "name": "upright-piano",
-   "learned": "Mode ratios, losses and excitation. Knight and Player.",
-   "tool": "tools/fit/struck/fit.py and tables.py",
+   "learned": "Short scale and vertical board from stiff string and plate physics. The credits below come from the shared grand tables. No upright recordings were used.",
+   "tool": "Shared piano solver with a hand-built upright profile",
    "output": [
-    "tools/fit/struck/fitted/upright.json",
-    "src/stellate88/StruckKeysTables.inc"
+    "src/stellate88/Piano.cpp",
+    "src/stellate88/PianoProfiles.h"
    ],
-   "sources": [
-    "vcsl",
-    "vsco"
-   ],
+   "sources": [],
    "evidence": [
     "ui/spl/instruments/upright-piano.spl:1",
-    "tools/fit/struck/instruments.py:92",
-    "tools/fit/struck/recordings.py:219"
+    "src/stellate88/PianoProfiles.h:102",
+    "docs/PIANO.md:371"
    ],
    "verdict": "clean",
-   "via": "key-upright",
+   "via": "grand",
    "instrument": "ui/spl/instruments/upright-piano.spl"
   },
   {
@@ -13161,6 +13154,2050 @@
    "evidence": ["ui/spl/instruments/families/voice.spl:1"],
    "verdict": "clean",
    "instrument": "ui/spl/instruments/families/voice.spl"
+  },
+  {
+   "id": "spl-applause",
+   "group": "SPL",
+   "name": "applause",
+   "learned": "Seven optical-film audiences compared for spectrum and kurtosis. Recording identity unresolved.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/applause.spl"
+   ],
+   "sources": [
+    "film"
+   ],
+   "evidence": [
+    "ui/spl/instruments/applause.spl:1",
+    "ui/os/doc/gm-table.js:142"
+   ],
+   "verdict": "unknown",
+   "instrument": "ui/spl/instruments/applause.spl",
+   "via": "gm-126"
+  },
+  {
+   "id": "spl-bass-clarinet",
+   "group": "SPL",
+   "name": "bass-clarinet",
+   "learned": "Uses the bass clarinet model. Current response, breath and radiation.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/bass-clarinet.spl"
+   ],
+   "sources": [
+    "cd",
+    "iowa"
+   ],
+   "evidence": [
+    "ui/spl/instruments/bass-clarinet.spl:1",
+    "tools/model_lab/acoustic_calibration.md:73"
+   ],
+   "verdict": "unknown",
+   "instrument": "ui/spl/instruments/bass-clarinet.spl",
+   "via": "bass-clarinet"
+  },
+  {
+   "id": "spl-bass-section",
+   "group": "SPL",
+   "name": "bass-section",
+   "learned": "Uses the fitted body and bow response of the double bass model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/bass-section.spl"
+   ],
+   "sources": [
+    "iowa",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/bass-section.spl:1",
+    "tools/model_lab/stringkit.py:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/bass-section.spl",
+   "via": "double-bass"
+  },
+  {
+   "id": "spl-bass-viol",
+   "group": "SPL",
+   "name": "bass-viol",
+   "learned": "Bowed string and finger model with a separately calculated body. The string and playing gesture come from the cello model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/bass-viol.spl"
+   ],
+   "sources": [
+    "iowa",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/bass-viol.spl:1",
+    "tools/model_lab/stringkit.py:1",
+    "docs/MORE-INSTRUMENTS.md:49",
+    "src/stellate88/BowedModels.h:10"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/bass-viol.spl",
+   "via": "cello"
+  },
+  {
+   "id": "spl-bell-plate",
+   "group": "SPL",
+   "name": "bell-plate",
+   "learned": "Physical plate model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/bell-plate.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/bell-plate.spl:1",
+    "src/stellate88/Kinds.cpp:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/bell-plate.spl"
+  },
+  {
+   "id": "spl-bird-tweet",
+   "group": "SPL",
+   "name": "bird-tweet",
+   "learned": "Pressure, two sources and difference tones. No recording fit identified.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/bird-tweet.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/bird-tweet.spl:1",
+    "ui/os/doc/gm-table.js:139"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/bird-tweet.spl",
+   "via": "gm-123"
+  },
+  {
+   "id": "spl-biwa",
+   "group": "SPL",
+   "name": "biwa",
+   "learned": "Calculated string stiffness, scaled steel guitar body and nylon guitar string losses.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/biwa.spl"
+   ],
+   "sources": [
+    "iowa",
+    "martin"
+   ],
+   "evidence": [
+    "ui/spl/instruments/biwa.spl:1",
+    "tools/pluck/fitted/biwa.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/biwa.spl",
+   "via": "pluck-biwa"
+  },
+  {
+   "id": "spl-bouzouki",
+   "group": "SPL",
+   "name": "bouzouki",
+   "learned": "Calculated string stiffness, response and losses transferred from steel.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/bouzouki.spl"
+   ],
+   "sources": [
+    "martin"
+   ],
+   "evidence": [
+    "ui/spl/instruments/bouzouki.spl:1",
+    "tools/pluck/fitted/bouzouki.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/bouzouki.spl",
+   "via": "pluck-bouzouki"
+  },
+  {
+   "id": "spl-breath-noise",
+   "group": "SPL",
+   "name": "breath-noise",
+   "learned": "Breath noise, model. Procedural effect, no individual training identified.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/breath-noise.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/breath-noise.spl:1",
+    "ui/os/doc/gm-table.js:137"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/breath-noise.spl",
+   "via": "gm-121"
+  },
+  {
+   "id": "spl-cavaquinho",
+   "group": "SPL",
+   "name": "cavaquinho",
+   "learned": "Calculated string stiffness, ukulele body and steel guitar string losses.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/cavaquinho.spl"
+   ],
+   "sources": [
+    "martin",
+    "uke"
+   ],
+   "evidence": [
+    "ui/spl/instruments/cavaquinho.spl:1",
+    "tools/pluck/fitted/cavaquinho.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/cavaquinho.spl",
+   "via": "pluck-cavaquinho"
+  },
+  {
+   "id": "spl-cello-section",
+   "group": "SPL",
+   "name": "cello-section",
+   "learned": "Uses the fitted body and bow response of the cello model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/cello-section.spl"
+   ],
+   "sources": [
+    "iowa",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/cello-section.spl:1",
+    "tools/model_lab/stringkit.py:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/cello-section.spl",
+   "via": "cello"
+  },
+  {
+   "id": "spl-charango",
+   "group": "SPL",
+   "name": "charango",
+   "learned": "Calculated string stiffness, response and losses transferred from ukulele.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/charango.spl"
+   ],
+   "sources": [
+    "uke"
+   ],
+   "evidence": [
+    "ui/spl/instruments/charango.spl:1",
+    "tools/pluck/fitted/charango.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/charango.spl",
+   "via": "pluck-charango"
+  },
+  {
+   "id": "spl-choir-aahs",
+   "group": "SPL",
+   "name": "choir-aahs",
+   "learned": "Five resonance positions, widths and levels from 20 held-tone singers, adjusted for choir.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/choir-aahs.spl"
+   ],
+   "sources": [
+    "vocal"
+   ],
+   "evidence": [
+    "ui/spl/instruments/choir-aahs.spl:1",
+    "ui/os/doc/gm-table.js:68"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/choir-aahs.spl",
+   "via": "gm-52"
+  },
+  {
+   "id": "spl-choir-oohs",
+   "group": "SPL",
+   "name": "choir-oohs",
+   "learned": "Five resonance positions, widths and levels from 20 held-tone singers, adjusted for choir.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/choir-oohs.spl"
+   ],
+   "sources": [
+    "vocal"
+   ],
+   "evidence": [
+    "ui/spl/instruments/choir-oohs.spl:1",
+    "ui/os/doc/gm-table.js:69"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/choir-oohs.spl",
+   "via": "gm-53"
+  },
+  {
+   "id": "spl-contrabassoon",
+   "group": "SPL",
+   "name": "contrabassoon",
+   "learned": "Uses the contrabassoon model. 4 CD settings remain open work.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/contrabassoon.spl"
+   ],
+   "sources": [
+    "cd",
+    "phil"
+   ],
+   "evidence": [
+    "ui/spl/instruments/contrabassoon.spl:1",
+    "tools/model_lab/wind_round4.md:1"
+   ],
+   "verdict": "must be redone",
+   "instrument": "ui/spl/instruments/contrabassoon.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ],
+   "via": "contrabassoon"
+  },
+  {
+   "id": "spl-cuica",
+   "group": "SPL",
+   "name": "cuica",
+   "learned": "Friction between a wet cloth and the stick driving a drumhead.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/cuica.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/cuica.spl:1",
+    "src/stellate88/Cuica.cpp:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/cuica.spl"
+  },
+  {
+   "id": "spl-dhol",
+   "group": "SPL",
+   "name": "dhol",
+   "learned": "Combines the stroke profiles skin-dagga, skin-tilli.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/dhol.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/dhol.spl:1",
+    "tools/pluck/fitted/dagga.json:1",
+    "tools/pluck/fitted/tilli.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/dhol.spl"
+  },
+  {
+   "id": "spl-double-bass",
+   "group": "SPL",
+   "name": "double-bass",
+   "learned": "Uses the fitted body and bow response of the double bass model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/double-bass.spl"
+   ],
+   "sources": [
+    "iowa",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/double-bass.spl:1",
+    "tools/model_lab/stringkit.py:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/double-bass.spl",
+   "via": "double-bass"
+  },
+  {
+   "id": "spl-erhu",
+   "group": "SPL",
+   "name": "erhu",
+   "learned": "Bowed string and finger model with a separately calculated body. The string and playing gesture come from the violin model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/erhu.spl"
+   ],
+   "sources": [
+    "iowa",
+    "phil",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/erhu.spl:1",
+    "tools/model_lab/stringkit.py:1",
+    "docs/MORE-INSTRUMENTS.md:49",
+    "src/stellate88/BowedModels.h:10"
+   ],
+   "verdict": "own terms",
+   "instrument": "ui/spl/instruments/erhu.spl",
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "violin"
+  },
+  {
+   "id": "spl-fiddle",
+   "group": "SPL",
+   "name": "fiddle",
+   "learned": "Uses the fitted body and bow response of the fiddle model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/fiddle.spl"
+   ],
+   "sources": [
+    "iowa",
+    "phil",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/fiddle.spl:1",
+    "ui/os/doc/gm-table.js:126"
+   ],
+   "verdict": "own terms",
+   "instrument": "ui/spl/instruments/fiddle.spl",
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "fiddle"
+  },
+  {
+   "id": "spl-finger-snaps",
+   "group": "SPL",
+   "name": "finger-snaps",
+   "learned": "Finger impact and palm resonances in the shared hand model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/finger-snaps.spl"
+   ],
+   "sources": [
+    "claps",
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/finger-snaps.spl:1",
+    "docs/HANDS.md:59"
+   ],
+   "verdict": "unknown",
+   "instrument": "ui/spl/instruments/finger-snaps.spl",
+   "via": "HAND"
+  },
+  {
+   "id": "spl-fret-noise",
+   "group": "SPL",
+   "name": "fret-noise",
+   "learned": "Fret noise, model. Procedural effect, no individual training identified.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/fret-noise.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/fret-noise.spl:1",
+    "ui/os/doc/gm-table.js:136"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/fret-noise.spl",
+   "via": "gm-120"
+  },
+  {
+   "id": "spl-funk-alto-sax",
+   "group": "SPL",
+   "name": "funk-alto-sax",
+   "learned": "Uses the alto sax model. 3 CD settings remain open work.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/funk-alto-sax.spl"
+   ],
+   "sources": [
+    "cd",
+    "iowa"
+   ],
+   "evidence": [
+    "ui/spl/instruments/funk-alto-sax.spl:1",
+    "tools/model_lab/wind_round4.md:1"
+   ],
+   "verdict": "must be redone",
+   "instrument": "ui/spl/instruments/funk-alto-sax.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ],
+   "via": "alto-sax"
+  },
+  {
+   "id": "spl-gayageum",
+   "group": "SPL",
+   "name": "gayageum",
+   "learned": "Koto bridge modes adapted for silk strings. The code cites medium plucks from archive item 2518 as a guide.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/gayageum.spl"
+   ],
+   "sources": [
+    "gb"
+   ],
+   "evidence": [
+    "ui/spl/instruments/gayageum.spl:1",
+    "tools/pluck/fitted/koto.json:1",
+    "src/stellate88/Guitar.cpp:411"
+   ],
+   "verdict": "must be redone",
+   "instrument": "ui/spl/instruments/gayageum.spl",
+   "redo": [
+    "Plucked instruments"
+   ],
+   "replacements": [
+    "vcsl",
+    "hungarian-zither"
+   ],
+   "via": "pluck-koto"
+  },
+  {
+   "id": "spl-gong-ageng",
+   "group": "SPL",
+   "name": "gong-ageng",
+   "learned": "Calculated in tools/pluck/handmade.py without a recording.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/gong-ageng.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/gong-ageng.spl:1",
+    "tools/pluck/fitted/gong.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/gong-ageng.spl",
+   "via": "skin-gong"
+  },
+  {
+   "id": "spl-growl-tenor-sax",
+   "group": "SPL",
+   "name": "growl-tenor-sax",
+   "learned": "Uses the tenor sax model. 3 CD settings remain open work.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/growl-tenor-sax.spl"
+   ],
+   "sources": [
+    "cd",
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/growl-tenor-sax.spl:1",
+    "tools/model_lab/wind_round4.md:1"
+   ],
+   "verdict": "must be redone",
+   "instrument": "ui/spl/instruments/growl-tenor-sax.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ],
+   "via": "tenor-sax"
+  },
+  {
+   "id": "spl-guiro",
+   "group": "SPL",
+   "name": "guiro",
+   "learned": "Stroke modes, damping and noise.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/guiro.spl"
+   ],
+   "sources": [
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/guiro.spl:1",
+    "tools/pluck/fitted/guiro.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/guiro.spl",
+   "via": "skin-guiro"
+  },
+  {
+   "id": "spl-gunshot",
+   "group": "SPL",
+   "name": "gunshot",
+   "learned": "Procedural effect, no individual training identified.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/gunshot.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/gunshot.spl:1",
+    "ui/os/doc/gm-table.js:143"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/gunshot.spl",
+   "via": "gm-127"
+  },
+  {
+   "id": "spl-guqin",
+   "group": "SPL",
+   "name": "guqin",
+   "learned": "Calculated string stiffness, response and losses transferred from dantranh.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/guqin.spl"
+   ],
+   "sources": [
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/guqin.spl:1",
+    "tools/pluck/fitted/guqin.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/guqin.spl",
+   "via": "pluck-guqin"
+  },
+  {
+   "id": "spl-guzheng",
+   "group": "SPL",
+   "name": "guzheng",
+   "learned": "Calculated string stiffness, response and losses transferred from dantranh.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/guzheng.spl"
+   ],
+   "sources": [
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/guzheng.spl:1",
+    "tools/pluck/fitted/guzheng.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/guzheng.spl",
+   "via": "pluck-guzheng"
+  },
+  {
+   "id": "spl-gyil",
+   "group": "SPL",
+   "name": "gyil",
+   "learned": "Marimba model with a modified resonator for the gyil.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/gyil.spl"
+   ],
+   "sources": [
+    "iowa"
+   ],
+   "evidence": [
+    "ui/spl/instruments/gyil.spl:1",
+    "tools/fit/struck/instruments.py:94",
+    "src/stellate88/StruckKeys.cpp:348"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/gyil.spl",
+   "via": "key-marimba"
+  },
+  {
+   "id": "spl-haegeum",
+   "group": "SPL",
+   "name": "haegeum",
+   "learned": "Two-string bowed model with its own wood response. The string and playing gesture come from the violin model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/haegeum.spl"
+   ],
+   "sources": [
+    "iowa",
+    "phil",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/haegeum.spl:1",
+    "tools/model_lab/stringkit.py:1",
+    "src/stellate88/Bowed.cpp:427",
+    "src/stellate88/BowedModels.h:10"
+   ],
+   "verdict": "own terms",
+   "instrument": "ui/spl/instruments/haegeum.spl",
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "violin"
+  },
+  {
+   "id": "spl-hall-stab",
+   "group": "SPL",
+   "name": "hall-stab",
+   "learned": "Two internal orchestra renders depend on reed, bow and brass calibration.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/hall-stab.spl"
+   ],
+   "sources": [
+    "cd",
+    "iowa",
+    "phil",
+    "tiny",
+    "vsco"
+   ],
+   "evidence": [
+    "ui/spl/instruments/hall-stab.spl:1",
+    "tools/wild/tutti.mjs:1"
+   ],
+   "verdict": "must be redone",
+   "instrument": "ui/spl/instruments/hall-stab.spl",
+   "redo": [
+    "Orchestra hit"
+   ],
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "TUTTI"
+  },
+  {
+   "id": "spl-handclaps",
+   "group": "SPL",
+   "name": "handclaps",
+   "learned": "The hand model uses a 20 dB decay in 3 ms and a measured group spread of 35 ms.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/handclaps.spl"
+   ],
+   "sources": [
+    "claps",
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/handclaps.spl:1",
+    "docs/HANDS.md:59"
+   ],
+   "verdict": "unknown",
+   "instrument": "ui/spl/instruments/handclaps.spl",
+   "via": "HAND"
+  },
+  {
+   "id": "spl-harp",
+   "group": "SPL",
+   "name": "harp",
+   "learned": "String loss, stiffness, body, contact and noise.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/harp.spl"
+   ],
+   "sources": [
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/harp.spl:1",
+    "tools/pluck/fitted/harp.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/harp.spl",
+   "via": "pluck-harp"
+  },
+  {
+   "id": "spl-helicopter",
+   "group": "SPL",
+   "name": "helicopter",
+   "learned": "Gear mesh, sidebands, brake and steam estimates. No recording fit identified.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/helicopter.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/helicopter.spl:1",
+    "ui/os/doc/gm-table.js:141"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/helicopter.spl",
+   "via": "gm-125"
+  },
+  {
+   "id": "spl-janggu",
+   "group": "SPL",
+   "name": "janggu",
+   "learned": "Two estimated membrane profiles coupled through the air in the waist. No recorded fit.",
+   "tool": "tools/pluck/handmade.py",
+   "output": [
+    "ui/spl/instruments/janggu.spl",
+    "tools/pluck/fitted/janggu_low.json",
+    "tools/pluck/fitted/janggu_high.json"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/janggu.spl:1",
+    "tools/pluck/handmade.py:136",
+    "docs/HANDS.md:36"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/janggu.spl"
+  },
+  {
+   "id": "spl-jaw-harp",
+   "group": "SPL",
+   "name": "jaw-harp",
+   "learned": "Steel tongue coupled to the mouth.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/jaw-harp.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/jaw-harp.spl:1",
+    "src/stellate88/JawHarp.cpp:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/jaw-harp.spl"
+  },
+  {
+   "id": "spl-jinghu",
+   "group": "SPL",
+   "name": "jinghu",
+   "learned": "Bowed string and finger model with a separately calculated body. The string and playing gesture come from the violin model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/jinghu.spl"
+   ],
+   "sources": [
+    "iowa",
+    "phil",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/jinghu.spl:1",
+    "tools/model_lab/stringkit.py:1",
+    "docs/MORE-INSTRUMENTS.md:49",
+    "src/stellate88/BowedModels.h:10"
+   ],
+   "verdict": "own terms",
+   "instrument": "ui/spl/instruments/jinghu.spl",
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "violin"
+  },
+  {
+   "id": "spl-kaval",
+   "group": "SPL",
+   "name": "kaval",
+   "learned": "A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/kaval.spl"
+   ],
+   "sources": [
+    "extra"
+   ],
+   "evidence": [
+    "ui/spl/instruments/kaval.spl:1",
+    "0082741b6",
+    "docs/MORE-INSTRUMENTS.md:66"
+   ],
+   "verdict": "unknown",
+   "instrument": "ui/spl/instruments/kaval.spl",
+   "via": "shakuhachi"
+  },
+  {
+   "id": "spl-kendang",
+   "group": "SPL",
+   "name": "kendang",
+   "learned": "Combines the stroke profiles skin-kendang_big, skin-kendang_small.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/kendang.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/kendang.spl:1",
+    "tools/pluck/fitted/kendang_big.json:1",
+    "tools/pluck/fitted/kendang_small.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/kendang.spl"
+  },
+  {
+   "id": "spl-kenong",
+   "group": "SPL",
+   "name": "kenong",
+   "learned": "Bossed gong profile based on three recorded touches.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/kenong.spl"
+   ],
+   "sources": [
+    "iowa"
+   ],
+   "evidence": [
+    "ui/spl/instruments/kenong.spl:1",
+    "tools/pluck/fitted/kettle.json:1",
+    "tools/pluck/skins.py:54"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/kenong.spl",
+   "via": "skin-kettle"
+  },
+  {
+   "id": "spl-khaen",
+   "group": "SPL",
+   "name": "khaen",
+   "learned": "A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/khaen.spl"
+   ],
+   "sources": [
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/khaen.spl:1",
+    "tools/model_lab/windkit.py:233",
+    "docs/MORE-INSTRUMENTS.md:66"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/khaen.spl",
+   "via": "harmonica"
+  },
+  {
+   "id": "spl-mandolin",
+   "group": "SPL",
+   "name": "mandolin",
+   "learned": "Calculated stiffness and scaled steel body, adjusted against two sample zones.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/mandolin.spl"
+   ],
+   "sources": [
+    "fluid",
+    "martin"
+   ],
+   "evidence": [
+    "ui/spl/instruments/mandolin.spl:1",
+    "tools/pluck/fitted/mandolin.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/mandolin.spl",
+   "via": "pluck-mandolin"
+  },
+  {
+   "id": "spl-melodica",
+   "group": "SPL",
+   "name": "melodica",
+   "learned": "Free reed with a fitted radiation table. The ledger documents a listening comparison, but does not establish the origin of the fit.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/melodica.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/melodica.spl:1",
+    "tools/model_lab/tonefit.py:41",
+    "tools/fit/radiation.json:1122",
+    "docs/LISTENING-TESTS.md:156"
+   ],
+   "verdict": "unknown",
+   "instrument": "ui/spl/instruments/melodica.spl"
+  },
+  {
+   "id": "spl-mridangam",
+   "group": "SPL",
+   "name": "mridangam",
+   "learned": "Combines the stroke profiles skin-mridangam_l, skin-mridangam_r.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/mridangam.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/mridangam.spl:1",
+    "tools/pluck/fitted/mridangam_l.json:1",
+    "tools/pluck/fitted/mridangam_r.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/mridangam.spl"
+  },
+  {
+   "id": "spl-ney",
+   "group": "SPL",
+   "name": "ney",
+   "learned": "A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/ney.spl"
+   ],
+   "sources": [
+    "extra"
+   ],
+   "evidence": [
+    "ui/spl/instruments/ney.spl:1",
+    "0082741b6",
+    "docs/MORE-INSTRUMENTS.md:66"
+   ],
+   "verdict": "unknown",
+   "instrument": "ui/spl/instruments/ney.spl",
+   "via": "shakuhachi"
+  },
+  {
+   "id": "spl-orchestra-hit",
+   "group": "SPL",
+   "name": "orchestra-hit",
+   "learned": "Two internal orchestra renders depend on reed, bow and brass calibration.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/orchestra-hit.spl"
+   ],
+   "sources": [
+    "cd",
+    "iowa",
+    "phil",
+    "tiny",
+    "vsco"
+   ],
+   "evidence": [
+    "ui/spl/instruments/orchestra-hit.spl:1",
+    "ui/os/doc/gm-table.js:71"
+   ],
+   "verdict": "must be redone",
+   "instrument": "ui/spl/instruments/orchestra-hit.spl",
+   "redo": [
+    "Orchestra hit"
+   ],
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "gm-55"
+  },
+  {
+   "id": "spl-oud",
+   "group": "SPL",
+   "name": "oud",
+   "learned": "String loss, stiffness, body, contact and noise.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/oud.spl"
+   ],
+   "sources": [
+    "gb"
+   ],
+   "evidence": [
+    "ui/spl/instruments/oud.spl:1",
+    "tools/pluck/fitted/oud.json:1"
+   ],
+   "verdict": "must be redone",
+   "instrument": "ui/spl/instruments/oud.spl",
+   "redo": [
+    "Plucked instruments"
+   ],
+   "replacements": [
+    "iowa",
+    "pipaset"
+   ],
+   "via": "pluck-oud"
+  },
+  {
+   "id": "spl-pakhawaj",
+   "group": "SPL",
+   "name": "pakhawaj",
+   "learned": "Combines the stroke profiles skin-pakhawaj_l, skin-pakhawaj_r.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/pakhawaj.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/pakhawaj.spl:1",
+    "tools/pluck/fitted/pakhawaj_l.json:1",
+    "tools/pluck/fitted/pakhawaj_r.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/pakhawaj.spl"
+  },
+  {
+   "id": "spl-pedal-steel",
+   "group": "SPL",
+   "name": "pedal-steel",
+   "learned": "Calculated string stiffness, response and losses transferred from electric.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/pedal-steel.spl"
+   ],
+   "sources": [
+    "fsbs"
+   ],
+   "evidence": [
+    "ui/spl/instruments/pedal-steel.spl:1",
+    "tools/pluck/fitted/pedalsteel.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/pedal-steel.spl",
+   "via": "pluck-pedalsteel"
+  },
+  {
+   "id": "spl-pipa",
+   "group": "SPL",
+   "name": "pipa",
+   "learned": "Calculated string stiffness, response and losses transferred from steel.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/pipa.spl"
+   ],
+   "sources": [
+    "martin"
+   ],
+   "evidence": [
+    "ui/spl/instruments/pipa.spl:1",
+    "tools/pluck/fitted/pipa.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/pipa.spl",
+   "via": "pluck-pipa"
+  },
+  {
+   "id": "spl-pizzicato-strings",
+   "group": "SPL",
+   "name": "pizzicato-strings",
+   "learned": "Plucked string loss and timing from 1,418 notes.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/pizzicato-strings.spl"
+   ],
+   "sources": [
+    "iowa"
+   ],
+   "evidence": [
+    "ui/spl/instruments/pizzicato-strings.spl:1",
+    "ui/os/doc/gm-table.js:61"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/pizzicato-strings.spl",
+   "via": "gm-45"
+  },
+  {
+   "id": "spl-pluck-reed-piano",
+   "group": "SPL",
+   "name": "pluck-reed-piano",
+   "learned": "Mode ratios, losses and excitation of the vibrating reed.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/pluck-reed-piano.spl"
+   ],
+   "sources": [
+    "greg"
+   ],
+   "evidence": [
+    "ui/spl/instruments/pluck-reed-piano.spl:1",
+    "tools/fit/struck/instruments.py:86"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/pluck-reed-piano.spl",
+   "via": "key-pluckreed"
+  },
+  {
+   "id": "spl-plucked-cello",
+   "group": "SPL",
+   "name": "plucked-cello",
+   "learned": "Calculated string stiffness, response and losses transferred from upright.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/plucked-cello.spl"
+   ],
+   "sources": [
+    "upright"
+   ],
+   "evidence": [
+    "ui/spl/instruments/plucked-cello.spl:1",
+    "tools/pluck/fitted/cello.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/plucked-cello.spl",
+   "via": "pluck-cello"
+  },
+  {
+   "id": "spl-plunger-trombone",
+   "group": "SPL",
+   "name": "plunger-trombone",
+   "learned": "Uses the trombone model. 3 CD settings remain open work.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/plunger-trombone.spl"
+   ],
+   "sources": [
+    "cd",
+    "iowa"
+   ],
+   "evidence": [
+    "ui/spl/instruments/plunger-trombone.spl:1",
+    "tools/model_lab/wind_round4.md:1"
+   ],
+   "verdict": "must be redone",
+   "instrument": "ui/spl/instruments/plunger-trombone.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ],
+   "via": "trombone"
+  },
+  {
+   "id": "spl-plunger-trumpet",
+   "group": "SPL",
+   "name": "plunger-trumpet",
+   "learned": "Uses the trumpet model. 2 CD settings remain open work.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/plunger-trumpet.spl"
+   ],
+   "sources": [
+    "cd",
+    "iowa"
+   ],
+   "evidence": [
+    "ui/spl/instruments/plunger-trumpet.spl:1",
+    "tools/model_lab/wind_round4.md:1"
+   ],
+   "verdict": "must be redone",
+   "instrument": "ui/spl/instruments/plunger-trumpet.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ],
+   "via": "trumpet"
+  },
+  {
+   "id": "spl-qanun",
+   "group": "SPL",
+   "name": "qanun",
+   "learned": "Calculated string stiffness, response and losses transferred from dantranh.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/qanun.spl"
+   ],
+   "sources": [
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/qanun.spl:1",
+    "tools/pluck/fitted/qanun.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/qanun.spl",
+   "via": "pluck-qanun"
+  },
+  {
+   "id": "spl-quena",
+   "group": "SPL",
+   "name": "quena",
+   "learned": "A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/quena.spl"
+   ],
+   "sources": [
+    "extra"
+   ],
+   "evidence": [
+    "ui/spl/instruments/quena.spl:1",
+    "0082741b6",
+    "docs/MORE-INSTRUMENTS.md:66"
+   ],
+   "verdict": "unknown",
+   "instrument": "ui/spl/instruments/quena.spl",
+   "via": "shakuhachi"
+  },
+  {
+   "id": "spl-reed-piano",
+   "group": "SPL",
+   "name": "reed-piano",
+   "learned": "Mode ratios, losses and excitation of the vibrating reed.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/reed-piano.spl"
+   ],
+   "sources": [
+    "greg"
+   ],
+   "evidence": [
+    "ui/spl/instruments/reed-piano.spl:1",
+    "tools/fit/struck/instruments.py:85"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/reed-piano.spl",
+   "via": "key-reed"
+  },
+  {
+   "id": "spl-resonator-guitar",
+   "group": "SPL",
+   "name": "resonator-guitar",
+   "learned": "Calculated string stiffness, a designed cone and steel guitar losses with other parameters from banjo.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/resonator-guitar.spl"
+   ],
+   "sources": [
+    "ganjo",
+    "martin"
+   ],
+   "evidence": [
+    "ui/spl/instruments/resonator-guitar.spl:1",
+    "tools/pluck/fitted/resonator.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/resonator-guitar.spl",
+   "via": "pluck-resonator"
+  },
+  {
+   "id": "spl-reverse-cymbal",
+   "group": "SPL",
+   "name": "reverse-cymbal",
+   "learned": "Crash mode frequencies and losses run backwards.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/reverse-cymbal.spl"
+   ],
+   "sources": [
+    "iowa"
+   ],
+   "evidence": [
+    "ui/spl/instruments/reverse-cymbal.spl:1",
+    "ui/os/doc/gm-table.js:135"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/reverse-cymbal.spl",
+   "via": "gm-119"
+  },
+  {
+   "id": "spl-santur",
+   "group": "SPL",
+   "name": "santur",
+   "learned": "Four wire strings per course use the fitted dulcimer profile with altered tuning and contact.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/santur.spl"
+   ],
+   "sources": [
+    "gb"
+   ],
+   "evidence": [
+    "ui/spl/instruments/santur.spl:1",
+    "tools/pluck/fitted/dulcimer.json:1",
+    "src/stellate88/Guitar.cpp:441"
+   ],
+   "verdict": "must be redone",
+   "instrument": "ui/spl/instruments/santur.spl",
+   "redo": [
+    "Plucked instruments"
+   ],
+   "replacements": [
+    "dulcimer-fs"
+   ],
+   "via": "pluck-dulcimer"
+  },
+  {
+   "id": "spl-sarangi",
+   "group": "SPL",
+   "name": "sarangi",
+   "learned": "Bowed string and finger model with a separately calculated body. The string and playing gesture come from the viola model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/sarangi.spl"
+   ],
+   "sources": [
+    "iowa",
+    "phil",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/sarangi.spl:1",
+    "tools/model_lab/stringkit.py:1",
+    "docs/MORE-INSTRUMENTS.md:49",
+    "src/stellate88/BowedModels.h:10"
+   ],
+   "verdict": "own terms",
+   "instrument": "ui/spl/instruments/sarangi.spl",
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "viola"
+  },
+  {
+   "id": "spl-saron",
+   "group": "SPL",
+   "name": "saron",
+   "learned": "Calculated in tools/pluck/handmade.py without a recording.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/saron.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/saron.spl:1",
+    "tools/pluck/fitted/saron.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/saron.spl",
+   "via": "skin-saron"
+  },
+  {
+   "id": "spl-saz",
+   "group": "SPL",
+   "name": "saz",
+   "learned": "Calculated string stiffness, response and losses transferred from steel.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/saz.spl"
+   ],
+   "sources": [
+    "martin"
+   ],
+   "evidence": [
+    "ui/spl/instruments/saz.spl:1",
+    "tools/pluck/fitted/saz.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/saz.spl",
+   "via": "pluck-saz"
+  },
+  {
+   "id": "spl-sho",
+   "group": "SPL",
+   "name": "sho",
+   "learned": "A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/sho.spl"
+   ],
+   "sources": [
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/sho.spl:1",
+    "tools/model_lab/windkit.py:233",
+    "docs/MORE-INSTRUMENTS.md:66"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/sho.spl",
+   "via": "harmonica"
+  },
+  {
+   "id": "spl-sleigh-bells",
+   "group": "SPL",
+   "name": "sleigh-bells",
+   "learned": "Stroke modes, damping and noise.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/sleigh-bells.spl"
+   ],
+   "sources": [
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/sleigh-bells.spl:1",
+    "tools/pluck/fitted/sleighbell.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/sleigh-bells.spl",
+   "via": "skin-sleighbell"
+  },
+  {
+   "id": "spl-slow-handclap",
+   "group": "SPL",
+   "name": "slow-handclap",
+   "learned": "The hand model uses a 20 dB decay in 3 ms and a measured group spread of 35 ms.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/slow-handclap.spl"
+   ],
+   "sources": [
+    "claps",
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/slow-handclap.spl:1",
+    "docs/HANDS.md:59"
+   ],
+   "verdict": "unknown",
+   "instrument": "ui/spl/instruments/slow-handclap.spl",
+   "via": "HAND"
+  },
+  {
+   "id": "spl-slow-strings",
+   "group": "SPL",
+   "name": "slow-strings",
+   "learned": "Section, slow strings and tremolo use bowed voices. Iowa and TinySOL body modes, radiation, bow response. Later EQ informed by three sets including Philharmonia.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/slow-strings.spl"
+   ],
+   "sources": [
+    "iowa",
+    "phil",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/slow-strings.spl:1",
+    "ui/os/doc/gm-table.js:65"
+   ],
+   "verdict": "own terms",
+   "instrument": "ui/spl/instruments/slow-strings.spl",
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "gm-49"
+  },
+  {
+   "id": "spl-steel-disc",
+   "group": "SPL",
+   "name": "steel-disc",
+   "learned": "Physical disc model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/steel-disc.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/steel-disc.spl:1",
+    "src/stellate88/Kinds.cpp:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/steel-disc.spl"
+  },
+  {
+   "id": "spl-string-ensemble",
+   "group": "SPL",
+   "name": "string-ensemble",
+   "learned": "Section, slow strings and tremolo use bowed voices. Iowa and TinySOL body modes, radiation, bow response. Later EQ informed by three sets including Philharmonia.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/string-ensemble.spl"
+   ],
+   "sources": [
+    "iowa",
+    "phil",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/string-ensemble.spl:1",
+    "ui/os/doc/gm-table.js:64"
+   ],
+   "verdict": "own terms",
+   "instrument": "ui/spl/instruments/string-ensemble.spl",
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "gm-48"
+  },
+  {
+   "id": "spl-string-quartet",
+   "group": "SPL",
+   "name": "string-quartet",
+   "learned": "Uses the fitted body and bow response of the strings model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/string-quartet.spl"
+   ],
+   "sources": [
+    "iowa",
+    "phil",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/string-quartet.spl:1",
+    "ui/os/doc/gm-table.js:64"
+   ],
+   "verdict": "own terms",
+   "instrument": "ui/spl/instruments/string-quartet.spl",
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "strings"
+  },
+  {
+   "id": "spl-subtone-tenor-sax",
+   "group": "SPL",
+   "name": "subtone-tenor-sax",
+   "learned": "Uses the tenor sax model. 3 CD settings remain open work.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/subtone-tenor-sax.spl"
+   ],
+   "sources": [
+    "cd",
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/subtone-tenor-sax.spl:1",
+    "tools/model_lab/wind_round4.md:1"
+   ],
+   "verdict": "must be redone",
+   "instrument": "ui/spl/instruments/subtone-tenor-sax.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ],
+   "via": "tenor-sax"
+  },
+  {
+   "id": "spl-surdo",
+   "group": "SPL",
+   "name": "surdo",
+   "learned": "Calculated in tools/pluck/handmade.py without a recording.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/surdo.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/surdo.spl:1",
+    "tools/pluck/fitted/surdo.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/surdo.spl",
+   "via": "skin-surdo"
+  },
+  {
+   "id": "spl-tabla",
+   "group": "SPL",
+   "name": "tabla",
+   "learned": "Combines the stroke profiles skin-tabla_na, skin-tabla_tin, skin-tabla_tun, skin-tabla_te, skin-tabla_ta, skin-tabla_re, skin-tabla_ge, skin-tabla_ke.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/tabla.spl"
+   ],
+   "sources": [
+    "tabla"
+   ],
+   "evidence": [
+    "ui/spl/instruments/tabla.spl:1",
+    "tools/pluck/fitted/tabla_na.json:1",
+    "tools/pluck/fitted/tabla_tin.json:1",
+    "tools/pluck/fitted/tabla_tun.json:1",
+    "tools/pluck/fitted/tabla_te.json:1",
+    "tools/pluck/fitted/tabla_ta.json:1",
+    "tools/pluck/fitted/tabla_re.json:1",
+    "tools/pluck/fitted/tabla_ge.json:1",
+    "tools/pluck/fitted/tabla_ke.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/tabla.spl"
+  },
+  {
+   "id": "spl-tap-shoes",
+   "group": "SPL",
+   "name": "tap-shoes",
+   "learned": "The floor sound borrows the cajon response.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/tap-shoes.spl"
+   ],
+   "sources": [
+    "claps",
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/tap-shoes.spl:1",
+    "docs/HANDS.md:59"
+   ],
+   "verdict": "unknown",
+   "instrument": "ui/spl/instruments/tap-shoes.spl",
+   "via": "HAND"
+  },
+  {
+   "id": "spl-telephone",
+   "group": "SPL",
+   "name": "telephone",
+   "learned": "Telephone, model. Procedural effect, no individual training identified.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/telephone.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/telephone.spl:1",
+    "ui/os/doc/gm-table.js:140"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/telephone.spl",
+   "via": "gm-124"
+  },
+  {
+   "id": "spl-theorbo",
+   "group": "SPL",
+   "name": "theorbo",
+   "learned": "Calculated string stiffness, response and losses transferred from nylon.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/theorbo.spl"
+   ],
+   "sources": [
+    "iowa"
+   ],
+   "evidence": [
+    "ui/spl/instruments/theorbo.spl:1",
+    "tools/pluck/fitted/theorbo.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/theorbo.spl",
+   "via": "pluck-theorbo"
+  },
+  {
+   "id": "spl-timbales",
+   "group": "SPL",
+   "name": "timbales",
+   "learned": "Calculated in tools/pluck/handmade.py without a recording.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/timbales.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/timbales.spl:1",
+    "tools/pluck/fitted/timbale.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/timbales.spl",
+   "via": "skin-timbale"
+  },
+  {
+   "id": "spl-tin-whistle",
+   "group": "SPL",
+   "name": "tin-whistle",
+   "learned": "A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/tin-whistle.spl"
+   ],
+   "sources": [
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/spl/instruments/tin-whistle.spl:1",
+    "tools/model_lab/windkit.py:233",
+    "docs/MORE-INSTRUMENTS.md:66"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/tin-whistle.spl",
+   "via": "recorder"
+  },
+  {
+   "id": "spl-tonewheel-organ",
+   "group": "SPL",
+   "name": "tonewheel-organ",
+   "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/tonewheel-organ.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/tonewheel-organ.spl:1",
+    "src/stellate88/Tonewheel.cpp:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/tonewheel-organ.spl",
+   "via": "drawbar-organ"
+  },
+  {
+   "id": "spl-tremolo-strings",
+   "group": "SPL",
+   "name": "tremolo-strings",
+   "learned": "Section, slow strings and tremolo use bowed voices. Iowa and TinySOL body modes, radiation, bow response. Later EQ informed by three sets including Philharmonia.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/tremolo-strings.spl"
+   ],
+   "sources": [
+    "iowa",
+    "phil",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/tremolo-strings.spl:1",
+    "ui/os/doc/gm-table.js:60"
+   ],
+   "verdict": "own terms",
+   "instrument": "ui/spl/instruments/tremolo-strings.spl",
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "gm-44"
+  },
+  {
+   "id": "spl-tres",
+   "group": "SPL",
+   "name": "tres",
+   "learned": "Calculated string stiffness, response and losses transferred from steel.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/tres.spl"
+   ],
+   "sources": [
+    "martin"
+   ],
+   "evidence": [
+    "ui/spl/instruments/tres.spl:1",
+    "tools/pluck/fitted/tres.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/tres.spl",
+   "via": "pluck-tres"
+  },
+  {
+   "id": "spl-tumbi",
+   "group": "SPL",
+   "name": "tumbi",
+   "learned": "Calculated string stiffness, scaled banjo body and losses.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/tumbi.spl"
+   ],
+   "sources": [
+    "ganjo"
+   ],
+   "evidence": [
+    "ui/spl/instruments/tumbi.spl:1",
+    "tools/pluck/fitted/tumbi.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/tumbi.spl",
+   "via": "pluck-tumbi"
+  },
+  {
+   "id": "spl-twelve-string",
+   "group": "SPL",
+   "name": "twelve-string",
+   "learned": "Paired strings use the steel guitar profile.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/twelve-string.spl"
+   ],
+   "sources": [
+    "martin"
+   ],
+   "evidence": [
+    "ui/spl/instruments/twelve-string.spl:1",
+    "tools/pluck/fitted/steel.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/twelve-string.spl",
+   "via": "pluck-steel"
+  },
+  {
+   "id": "spl-uilleann-pipes",
+   "group": "SPL",
+   "name": "uilleann-pipes",
+   "learned": "A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/uilleann-pipes.spl"
+   ],
+   "sources": [
+    "cd",
+    "iowa"
+   ],
+   "evidence": [
+    "ui/spl/instruments/uilleann-pipes.spl:1",
+    "tools/model_lab/wind_round4.md:1",
+    "docs/MORE-INSTRUMENTS.md:66"
+   ],
+   "verdict": "must be redone",
+   "instrument": "ui/spl/instruments/uilleann-pipes.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ],
+   "via": "oboe"
+  },
+  {
+   "id": "spl-ukulele",
+   "group": "SPL",
+   "name": "ukulele",
+   "learned": "String loss, stiffness, body, contact and noise.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/ukulele.spl"
+   ],
+   "sources": [
+    "uke"
+   ],
+   "evidence": [
+    "ui/spl/instruments/ukulele.spl:1",
+    "tools/pluck/fitted/ukulele.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/ukulele.spl",
+   "via": "pluck-ukulele"
+  },
+  {
+   "id": "spl-valley-shot",
+   "group": "SPL",
+   "name": "valley-shot",
+   "learned": "Procedural effect, no individual training identified.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/valley-shot.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/valley-shot.spl:1",
+    "ui/os/doc/gm-table.js:143"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/valley-shot.spl",
+   "via": "gm-127"
+  },
+  {
+   "id": "spl-viola-section",
+   "group": "SPL",
+   "name": "viola-section",
+   "learned": "Uses the fitted body and bow response of the viola model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/viola-section.spl"
+   ],
+   "sources": [
+    "iowa",
+    "phil",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/viola-section.spl:1",
+    "tools/model_lab/stringkit.py:1"
+   ],
+   "verdict": "own terms",
+   "instrument": "ui/spl/instruments/viola-section.spl",
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "viola"
+  },
+  {
+   "id": "spl-viola",
+   "group": "SPL",
+   "name": "viola",
+   "learned": "Uses the fitted body and bow response of the viola model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/viola.spl"
+   ],
+   "sources": [
+    "iowa",
+    "phil",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/viola.spl:1",
+    "tools/model_lab/stringkit.py:1"
+   ],
+   "verdict": "own terms",
+   "instrument": "ui/spl/instruments/viola.spl",
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "viola"
+  },
+  {
+   "id": "spl-violin-section",
+   "group": "SPL",
+   "name": "violin-section",
+   "learned": "Uses the fitted body and bow response of the violin model.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/violin-section.spl"
+   ],
+   "sources": [
+    "iowa",
+    "phil",
+    "tiny"
+   ],
+   "evidence": [
+    "ui/spl/instruments/violin-section.spl:1",
+    "tools/model_lab/stringkit.py:1"
+   ],
+   "verdict": "own terms",
+   "instrument": "ui/spl/instruments/violin-section.spl",
+   "replacements": [
+    "iowa",
+    "tiny"
+   ],
+   "via": "violin"
+  },
+  {
+   "id": "spl-washboard",
+   "group": "SPL",
+   "name": "washboard",
+   "learned": "Calculated in tools/pluck/handmade.py without a recording.",
+   "tool": "SPL instrument definition",
+   "output": [
+    "ui/spl/instruments/washboard.spl"
+   ],
+   "sources": [],
+   "evidence": [
+    "ui/spl/instruments/washboard.spl:1",
+    "tools/pluck/fitted/washboard.json:1"
+   ],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/washboard.spl",
+   "via": "skin-washboard"
   }
  ]
 }

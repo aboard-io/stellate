@@ -28,7 +28,9 @@ const song = () => M.song, of = (s = song()) => ({ ...DEFAULTS, on: s?.stage ? 1
 // ======================================================================= who and where
 /** where a strip is in the song @param {Strip} a @returns {(string | number)[]} */
 const pathOf = a => a.g != null ? ['buses', a.g] : a.v != null ? ['tracks', a.t ?? 0, 'voicePlaces', a.v] : a.pad != null ? ['tracks', a.t ?? 0, 'kit', a.pad, 'strip'] : ['tracks', a.t ?? 0];
-const read = (/** @type {any} */ s, /** @type {Strip} */ a) => a.v != null ? s.tracks[a.t ?? -1]?.voicePlaces?.[a.v] : a.pad != null ? s.tracks[a.t ?? -1]?.kit?.[a.pad] && A.padStrip(s.tracks[a.t ?? 0], a.pad) : a.g != null ? s.buses?.[a.g] : s.tracks[a.t ?? -1];
+/** @typedef {{depth?: number | null, height?: number, pan?: number, x?: number, level?: number, out?: number, spaceLfo?: SpaceLfo | null, lfo?: SpaceLfo}} Position */
+/** @returns {Position | undefined} */
+const read = (/** @type {Song} */ s, /** @type {Strip} */ a) => a.v != null ? s.tracks[a.t ?? -1]?.voicePlaces?.[a.v] : a.pad != null ? s.tracks[a.t ?? -1]?.kit?.[a.pad] && A.padStrip(s.tracks[a.t ?? 0], a.pad) : a.g != null ? s.buses?.[a.g] : s.tracks[a.t ?? -1];
 /** a bus that something plays into. (The others are only sent to: an echo, a reverb) */
 const isGroup = (/** @type {any} */ s, /** @type {number} */ g) => [...s.tracks, ...(s.buses || [])].some(x => (x.out || 0) === g + 1);
 /** why a strip cannot stand on the stage, or '' @param {any} s @param {Strip} a @returns {string} */
@@ -63,21 +65,29 @@ const standing = (s = song()) => strips(s).flatMap(a => [a, ...(a.t != null && s
 
 // ======================================================================= put there
 const round = (/** @type {number} */ v) => Math.round(v * 10) / 10;
-/** the edits that put strip A at a place, or in the wings (null) @param {any} s @param {Strip} a @param {{ x?: number, depth?: number, height?: number, lfo?: any } | null} to @returns {any[]} */
+/** the edits that put strip A at a place, or in the wings (null) @param {Song} s @param {Strip} a @param {{ x?: number, depth?: number, height?: number, lfo?: SpaceLfo } | null} to @returns {Op[]} */
 function put(s, a, to) {
   const x = read(s, a), P = pathOf(a);
+  if (!x) return [];
   if (a.v != null) {
-    if (!x) return [];
     const next = { ...x, ...(to?.x != null ? { x: round(clamp(to.x, -100, 100)) } : {}), ...(to?.depth != null ? { depth: round(clamp(to.depth, 0, 100)) } : {}), ...(to?.height != null ? { height: round(clamp(to.height, -100, 100)) } : {}), ...(to?.lfo != null ? { lfo: to.lfo } : {}) };
     return JSON.stringify(x) === JSON.stringify(next) ? [] : [O.set(P, next)];
   }
-  const next = /** @type {any} */ ({ depth: to ? round(clamp(to.depth ?? x.depth ?? FRONT, 0, 100)) : null });
+  /** @type {Position} */
+  const next = { depth: to ? round(clamp(to.depth ?? x.depth ?? FRONT, 0, 100)) : null };
   if (to?.x != null) next.pan = round(clamp(to.x - home(s, a), -100, 100));
   if (to?.height != null) next.height = round(clamp(to.height, -100, 100));
   if (to?.lfo != null) next.spaceLfo = to.lfo;
-  if (!to) { if (x.height) next.height = 0; if (x.spaceLfo) next.spaceLfo = null; }
-  if (a.pad != null && !s.tracks[a.t ?? 0].kit[a.pad].strip) return to ? [O.set(P, { ...x, ...next })] : [];
-  return Object.entries(next).filter(([k, v]) => JSON.stringify(x[k] ?? null) !== JSON.stringify(v)).map(([k, v]) => O.set([...P, k], v));
+  if (!to) {
+    if (x.height) next.height = 0;
+    if (x.spaceLfo) next.spaceLfo = null;
+  }
+  if (a.pad != null && !s.tracks[a.t ?? 0]?.kit?.[a.pad]?.strip) return to ? [O.set(P, { ...x, ...next })] : [];
+  const before = new Map(Object.entries(x));
+  const ops = Object.entries(next).filter(([k, v]) => JSON.stringify(before.get(k) ?? null) !== JSON.stringify(v))
+    .map(([k, v]) => O.set([...P, k], v));
+  if (!to && a.t != null && a.pad == null && s.tracks[a.t]?.voicePlaces) ops.push(O.set([...P, 'voicePlaces'], null));
+  return ops;
 }
 /** the stage itself: there, and with these settings @param {any} s @param {any} [some] @returns {any[]} */
 const set = (s, some = {}) => s.stage ? Object.entries(some).filter(([k, v]) => of(s)[/** @type {'on'} */ (k)] !== v).map(([k, v]) => O.set(['stage', k], v)) : [O.set(['stage'], { ...DEFAULTS, ...some })];
@@ -99,10 +109,10 @@ function power(s) {
   const q = of(s), gain = q.on ? 10 ** ((q.level - 50) * 0.024 * q.mix / 100) : 1; let sum = 0;
   for (const a of strips(s)) {
     if (whyNot(s, a)) continue;
-    const kit = a.t != null && s.tracks[a.t].mode === 3 ? drums(s, a.t) : [], all = kit.some(b => read(s, b).depth != null) ? kit : [a];
+    const kit = a.t != null && s.tracks[a.t].mode === 3 ? drums(s, a.t) : [], all = kit.some(b => read(s, b)?.depth != null) ? kit : [a];
     for (const b of all) {
-      const x = clamp((read(s, b).pan || 0) + home(s, b), -100, 100), p = q.on && (at(b, s) || at(a, s));
-      sum += ((read(s, a).level ?? 80) / 100) ** 2 / all.length * (p ? strength(q, x, p.depth, a.t != null && s.tracks[a.t].mode === 3) * gain : balance(x));
+      const x = clamp((read(s, b)?.pan || 0) + home(s, b), -100, 100), p = q.on && (at(b, s) || at(a, s));
+      sum += ((read(s, a)?.level ?? 80) / 100) ** 2 / all.length * (p ? strength(q, x, p.depth, a.t != null && s.tracks[a.t].mode === 3) * gain : balance(x));
     }
   }
   return sum;
@@ -132,7 +142,7 @@ function seat(s, q) {
     if (a) { left.delete(a); ops.push(...put(s, a, { x, depth })); }
   }
   const { from, to, depth, bow } = q.rest, row = kit ? [...left, ...all.filter(a => a !== kit)] : [...left];
-  if (!kit) for (const a of all) if (a.t != null && s.tracks[a.t].mode === 3) for (const b of drums(s, a.t)) if (read(s, b).depth != null) ops.push(...put(s, b, null));
+  if (!kit) for (const a of all) if (a.t != null && s.tracks[a.t].mode === 3) for (const b of drums(s, a.t)) if (read(s, b)?.depth != null) ops.push(...put(s, b, null));
   row.forEach((a, i) => { const x = row.length > 1 ? from + (to - from) * i / (row.length - 1) : (from + to) / 2; ops.push(...put(s, a, { x: Math.round(x), depth: Math.round(depth + bow * (1 - (x / 100) ** 2)) })); });
   return ops;
 }
@@ -140,8 +150,10 @@ function seat(s, q) {
 // ======================================================================= the commands
 /** turned on; and if nobody stood there, everybody comes on @param {any} s @param {any} [more] */
 const on = (s, more = {}) => { const q = { on: 1, ...more }, come = enter(as(s, q)), ops = [...set(s, q), ...come]; return come.length ? levelled(s, ops) : ops; };
+/** @type {['depth' | 'height', number, number, number][]} */
+const axes = [['depth', FRONT, 0, 101], ['height', 0, -100, 201]];
 const writes = ['stage', 'tracks.*.pan', 'tracks.*.depth', 'tracks.*.height', 'tracks.*.spaceLfo', 'tracks.*.voicePlaces', 'tracks.*.kit.*.strip', 'buses.*.pan', 'buses.*.depth', 'buses.*.height', 'buses.*.spaceLfo'], icon = 'vidStadium', ids = Object.keys(PRESETS);
-const strip = { t: 'int?', pad: 'int?', g: 'int?', v: 'int?' }, pick = (/** @type {any} */ a) => a.g != null ? { g: a.g } : a.v != null ? { t: a.t, v: a.v } : a.pad != null ? { t: a.t, pad: a.pad } : { t: a.t };
+const strip = { t: 'int?', pad: 'int?', g: 'int?', v: 'int?' }, pick = (/** @type {CommandArgs} */ a) => a.g != null ? { g: a.g } : a.v != null ? { t: a.t, v: a.v } : a.pad != null ? { t: a.t, pad: a.pad } : { t: a.t };
 const mine = (/** @type {any} */ c, /** @type {any} */ a) => pick({ ...a, t: a.t ?? c.t }), some = (/** @type {any} */ c, /** @type {() => number} */ r) => { const l = strips(c.s); return l.length ? { ...l[Math.floor(r() * l.length)] } : null; };
 const nameOf = (/** @type {any} */ s, /** @type {Strip} */ a) => a.g != null ? s.buses?.[a.g]?.name : a.pad != null ? A.padName(s.tracks[a.t ?? 0], a.pad) : s.tracks[a.t ?? 0]?.name;
 const free = (/** @type {any} */ c, /** @type {any} */ a) => whyNot(c.s, mine(c, a));
@@ -153,11 +165,11 @@ C.defs('mix', [
     when: (/** @type {any} */ c, /** @type {any} */ a) => !a.value || a.value > 0 && !!c.s.buses?.[a.value - 1], whyNot: () => msg('stage-no-bus'), gen: () => ({ value: 0 }),
     run: (/** @type {any} */ c, /** @type {any} */ a) => on(c.s, { bus: a.value }) },
   ...[...KEYS, 'aspect'].map(k => ({ id: 'stage.' + k, args: {}, writes, noIcon: 'a bar', label: () => msg('stage-' + k), tip: () => msg(`stage-${k}-tip`),
-    value: { path: () => ['stage', k], def: DEFAULTS[/** @type {'size'} */ (k)], prep: (/** @type {CommandCtx} */ c) => c.s.stage ? [] : on(c.s) }, gen: (/** @type {CommandCtx} */ _c, /** @type {() => number} */ r) => ({ value: Math.floor(r() * 101) }) })),
+    value: { path: () => ['stage', k], def: Object.entries(DEFAULTS).find(([name]) => name === k)?.[1], prep: (/** @type {CommandCtx} */ c) => c.s.stage ? [] : on(c.s) }, gen: (/** @type {CommandCtx} */ _c, /** @type {() => number} */ r) => ({ value: Math.floor(r() * 101) }) })),
   { id: 'stage.place', args: { ...strip, x: 'num?', depth: 'num?', height: 'num?' }, writes, icon: 'hand', label: () => msg('stage-place'), tip: () => msg('stage-place-tip'), when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !free(c, a), whyNot: free,
     gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const a = some(c, r); return a && { ...a, x: Math.floor(r() * 201) - 100, depth: Math.floor(r() * 101), height: Math.floor(r() * 201) - 100 }; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => [...set(c.s, { on: 1 }), ...put(c.s, mine(c, a), { x: a.x, depth: a.depth, height: a.height })] },
-  .../** @type {const} */ ([['depth', FRONT, 0, 101], ['height', 0, -100, 201]]).map(([k, def, lo, span]) => ({
+  ...axes.map(([k, def, lo, span]) => ({
     id: 'stage.' + k, args: { ...strip, value: 'num' }, place: [`tracks.$t.${k}`, `buses.$g.${k}`, `tracks.$t.kit.$pad.strip.${k}`], writes, noIcon: 'a bar',
     label: () => msg('stage-' + k), tip: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => msg(`stage-${k}-tip`, { name: nameOf(c.s, mine(c, a)) || '' }),
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !free(c, a), whyNot: free, get: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => read(c.s, mine(c, a))?.[k] ?? def,

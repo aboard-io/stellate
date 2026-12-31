@@ -300,6 +300,8 @@ const make = (type, choice) => {
 
 // A cell always has its desktop address. Transpose only the drawing.
 const M=W.S88, Face=W.S88FxFace;
+/** @param {string} kind */
+const sideOf=kind=>kind==='lows'||kind==='loud'?0:kind==='highs'||kind==='quiet'?1:-1;
 const modes=['none','all','lows','highs','loud','quiet','removed','listens'];
 const signs=['○','→','◣','◥','▰','▱','⊖','◉'];
 /** @type {Record<string, string>} */
@@ -469,7 +471,7 @@ function card(g,at,label) {
     const labs=[...Object.keys(M.LABS),'LOOPLAB'].map(type=>{
       const b=button(g.nice(type),()=>put(type),pic(type),g.nice(type));
       if (type==='LOOPLAB') {
-        const help=msg('looplab-intro');
+        const help=msg('catalog-card-room-looplab')+' '+msg('looplab-intro');
         b.setAttribute('title',help);
         b.setAttribute('aria-description',help);
       }
@@ -548,6 +550,7 @@ function card(g,at,label) {
         const pick=()=>change(nothing?{kind:'nothing'}:
           {kind,...(input && !j?.level?{level:100}:{})});
         const btn=button(label,pick,h('i',null,signs[i]),label);
+        if(sideOf(kind)>=0) P.tint(btn,sideOf(kind));
         btn.dataset.kind=nothing?'nothing':kind;
         btn.setAttribute('aria-pressed',String(input && !direct && j?.level===0?!i:selected===kind));
         return btn;
@@ -565,9 +568,13 @@ function card(g,at,label) {
       },direction());
       if (way) way.className='lg-way';
       /** @param {'level' | 'split'} k @param {string} label @param {(v: number) => string} format */
-      const slider=(k,label,format)=>P.range({id:'edge.'+a+'.'+b+'.'+k,label,
-        min:0,max:100,value:j?.[k]??100,def:k==='level'?100:50,color,format,
-        set:(/** @type {number} */ v,/** @type {string} */ m)=>change({[k]:v},m),done:g.paint});
+      const slider=(k,label,format)=>{
+        const bar=P.range({id:'edge.'+a+'.'+b+'.'+k,label,
+          min:0,max:100,value:j?.[k]??100,def:k==='level'?100:50,color,format,
+          set:(/** @type {number} */ v,/** @type {string} */ m)=>change({[k]:v},m),done:g.paint});
+        if(sideOf(selected)>=0) P.tint(bar,sideOf(selected));
+        return bar;
+      };
       const band=!!j && ['lows','highs'].includes(j.kind);
       const split=band || (!!j && ['loud','quiet'].includes(j.kind));
       /** @param {'level' | 'split'} field */
@@ -587,13 +594,14 @@ function card(g,at,label) {
         function drawSteps() {
           bars.replaceChildren(...steps().map((v,i)=>P.range({
             id:id+'.'+i,label:msg('labgrid-step',{n:i+1}),value:v,up:true,bare:true,
-            min:0,max:100,step:1,color,def:value()[field],
+            min:0,max:100,step:1,color:P.part(i).color,def:value()[field],
             set:(/** @type {number} */ v,/** @type {string} */ m)=>{
               const next=steps().slice();
               next[i]=v;
               update({[key]:next},m);
             },done:g.paint
           })));
+          [...bars.children].forEach((el,i)=>{if(asHtmlEl(el)) P.tint(el,i);});
           position();
         }
         const length=P.range({id:id+'.length',label:title('steps'),color,
@@ -692,6 +700,7 @@ function card(g,at,label) {
       end.style.top=v/height*100+'%';
       field.append(end);
     }
+    return route;
   };
   /** @param {number} c @returns {[number, number]} */
   const mid=c=>{ const [px,py]=point(c); return [px+.5,py+.5]; };
@@ -716,6 +725,7 @@ function card(g,at,label) {
     if (!item) continue;
     const [u,v]=mid(cell);
     tile.classList.add('occupied');
+    P.tint(tile,cell);
     if (link(-1,cell) || !joins.some(j=>j.to===cell && j.from>=0 && j.kind!=='listens')) {
       const entry=link(-1,cell);
       const label=title('in')+' → '+name(cell);
@@ -723,6 +733,7 @@ function card(g,at,label) {
         h('span',null,entry?.level===0?'○':entry && entry.kind!=='all'?
           signs[modes.indexOf(entry.kind)]:down?'↓':'⇥'));
       start.className='lg-start';
+      if(entry && sideOf(entry.kind)>=0) P.tint(start,sideOf(entry.kind));
       start.dataset.k=host.id+'.input';
       tile.append(start);
     }
@@ -756,6 +767,9 @@ function card(g,at,label) {
       moved=false;
     },pic(item.type,19),h('span',null,name(cell)),Face.small(host));
     open.className='lg-open';
+    const family=open.querySelector('.fs');
+    if(family) for(const cls of family.className.split(' ')) if(cls.startsWith('fam-')) open.classList.add(cls);
+    open.append(h('small',{'aria-hidden':'true'},String(cell+1)));
     open.dataset.k=host.id+'.open';
     open.setAttribute('aria-keyshortcuts','Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown Delete Backspace');
     open.title=name(cell)+' · '+title('keys');
@@ -837,7 +851,13 @@ function card(g,at,label) {
     tile.classList.toggle('off',item.on===0);
     tile.append(open,mixTag,power);
   }
-  for (const j of joins) if (j.from>=0) line(mid(j.from),mid(j.to),j.from,j.level);
+  for (const j of joins) if (j.from>=0) {
+    const route=line(mid(j.from),mid(j.to),j.from,j.level);
+    const side=sideOf(j.kind);
+    const index=side>=0?side:j.from;
+    P.tint(route,index);
+    route.style.strokeDasharray=P.part(index).dash;
+  }
   for (const [id,pairs] of seams) {
     const [sx=0,sy=0]=id.split(',').map(Number);
     const text=pairs.map(([a,b])=>{
@@ -860,6 +880,7 @@ function card(g,at,label) {
       const j=link(a,c);
       if (!j) continue;
       b.dataset.joined='';
+      if(pairs.length===1 && sideOf(j.kind)>=0) P.tint(b,sideOf(j.kind));
       const list=meters.get(j.from)||[];
       if (!meters.has(j.from)) meters.set(j.from,list);
       list.push({ring:b,gain:j.level/100});

@@ -55,16 +55,18 @@ test('still mode suppresses screen-space hatching',()=>{
 });
 test('camera forwards look and releases a lost stage',async()=>{
   const tables=[], ended=[], state={style:'PEN',things:[]};
-  let lost=false;
-  const w={document:{head:{append:s=>s.onload()},createElement:()=>({})},
+  let lost=false,full=false;
+  const w={document:{head:{append:s=>s.onload()},createElement:()=>({getContext:()=>({drawImage(){}})})},
     S88:{song:{tracks:[{host:{id:'tabletop',state}}]}},S88Tabletop:{state:s=>s},
     S88RoomCamera:{at:()=>({state,thing:()=>({kind:'camera'}),snapshot:()=>({cameras:[]})}),
       frameAt:x=>x,gl:()=>({take(){},end(){}})},
-    S88TapeRoom:{make:()=>({gl:{isContextLost:()=>lost},table:t=>tables.push(t),end:()=>ended.push(1)})},
+    S88TapeRoom:{make:()=>full?null:({gl:{isContextLost:()=>lost},table:t=>tables.push(t),end:()=>ended.push(1)})},
     S88TableStand:{make:()=>({})}};
   Function('window','setTimeout','clearTimeout',read('room/camera-film.js'))(w,()=>{},()=>{});
   const f=w.S88RoomFilm.film('camera:1');await f.opened;
-  f.shot(0);lost=true;f.shot(1);
+  assert(f.shot(0));lost=true;assert.equal(f.shot(1),null);
+  lost=false;full=true;assert.equal(f.shot(1),null);
+  full=false;assert(f.shot(1));
   assert.deepEqual([tables[0].style,ended.length],['PEN',1]);
 });
 test('style and choice names follow the current language',()=>{
@@ -117,17 +119,33 @@ test('projector solid follows pan and tilt',async()=>{
 });
 
 test('frame zero includes the other camera',async()=>{
-  let other,seen;
+  /** @type {{opened:Promise<void>,shot(i:number,w?:number,h?:number,playing?:boolean):{w:number}|null}} */
+  let other;
+  let seen;
+  const draws=[0,0,0];
   const state={things:[]},noop=()=>{};
   const w={document:{head:{append:s=>s.onload()},createElement:()=>({getContext:()=>({drawImage:noop})})},
     S88:{song:{tracks:[{host:{id:'tabletop',state}}]}},S88Tabletop:{state:s=>s},
     S88RoomCamera:{at:()=>({state,thing:()=>({kind:'camera'}),snapshot:()=>({cameras:[0,1,2]})}),
-      frameAt:x=>x,gl:()=>({take(room,q,eye){if(eye===1)seen=other.shot(0);},end:noop})},
+      frameAt:x=>x,gl:()=>({take(room,q,/** @type {number} */ eye){
+        draws[eye]=(draws[eye]||0)+1;
+        if(eye===1) seen=other.shot(0);
+      },end:noop})},
     S88TapeRoom:{make:()=>({gl:{isContextLost:()=>false},table:noop,end:noop})},
     S88TableStand:{make:()=>({})}};
   Function('window','setTimeout','clearTimeout',read('room/camera-film.js'))(w,noop,noop);
   const f=w.S88RoomFilm.film('camera:1');other=w.S88RoomFilm.film('camera:2');
   await Promise.all([f.opened,other.opened]);f.shot(0);assert(seen);
+  draws.fill(0);
+  for(let i=1;i<=10;i++){
+    f.shot(i,384,216,true);
+    other.shot(i,720,1280,true);
+    f.shot(i,800,800,true);
+    const view=other.shot(i,384,216,true);
+    if(i>1) assert.equal(view?.w,1280);
+  }
+  assert.deepEqual(draws,[0,10,10]);
+  console.log('Two cameras over 10 fields drew 10 and 10 times.');
 });
 test('drawn prints encode their texture and protect lettering',()=>{
   assert.match(room,/vec4\(tone\(p.rgb \* col\), 0\.\)/);
@@ -148,4 +166,12 @@ test('camera AIM reads a name',()=>{
   const control=Function('root',code+'\n} return controlOf')({S88L10n:{t:id=>id}});
   const q=control({id:'AIM'},3.125,()=> '2',[{slot:1,name:'Snare'}]);
   assert.equal(q.shown,'Snare');
+});
+
+test('framing a camera before the Room has both dimensions keeps the current view',()=>{
+  for(const [w,h] of [[0,0],[0,720],[1280,0]]) {
+    const S={w,h,view:{x:4,y:2,d:70}};
+    const craneView=Function('S',block(room,'const craneView =','const opening=')+'return craneView')(S);
+    assert.equal(craneView({pts:[[1,2,3],[20,40,60]],yaw:0,pitch:0,reserve:true}),S.view);
+  }
 });

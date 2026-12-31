@@ -426,7 +426,15 @@ int main(int argc,char **argv) {
             core.lab->reset();
             CHECK(graph.row().memory && graph.row().memory->tail[0]==0);
         }
-        core.pick(292);
+        // Earlier banks can grow. Keep testing the same two loop palettes.
+        const auto &presets=core.is.presets;
+        const auto decays=std::find(presets.begin(),presets.end(),"Loop · Four decays");
+        const auto clean=std::find(presets.begin(),presets.end(),"Loop · Clean");
+        if(decays==presets.end() || clean==presets.end()) {
+            std::cerr<<"Missing loop palette for the deck checks\n";
+            return 1;
+        }
+        core.pick(int(decays-presets.begin()));
         core.params[2]->setValue(.5f);
         CHECK(read().type==s88::INS_LOOPLAB && read().p[0]==2);
         for(int deck=0;deck<4;++deck) {
@@ -435,10 +443,13 @@ int main(int argc,char **argv) {
                 if(k/12==deck && (k%12==6 || k%12==7))
                     core.params[Grid::address(0,j)]->setValue(1);
             }
+            core.params[Grid::address(0,Grid::pan+deck)]->setValue(.25f);
+            CHECK(read().p[48+deck]==-50);
             CHECK(read().p[deck*12+6]==1 && read().p[deck*12+7]==1);
         }
         auto *deck=core.lab->active[0].get();
-        core.pick(293);
+        core.pick(int(clean-presets.begin()));
+        CHECK(read().type==s88::INS_LOOPLAB);
         CHECK(read().p[0]==2);
         CHECK(core.lab->active[0].get()==deck);
         auto song=Json::parse(core.songText());

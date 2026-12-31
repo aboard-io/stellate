@@ -49,8 +49,8 @@ struct Rig {
     Engine& e() { return studio.engine(); }
     void song(const std::string& op, const std::string& lyric = "ah", int vib = 0, const std::string& notes = "[]", double bpm = 120) {
         const std::string patch = "{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"glide\":0,\"speech\":{\"rate\":100,\"size\":100,\"vib\":" + std::to_string(vib) + ",\"glide\":35},\"ops\":[" + op + "]}";
-        const std::string s = "{\"v\":2,\"name\":\"V\",\"bpm\":" + std::to_string(bpm) + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":80,\"tracks\":[{\"name\":\"V\",\"mode\":1,\"level\":100,\"pan\":0,\"lyric\":\"" + lyric +
-                              "\",\"patch\":" + patch + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":" + notes + "}]}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"machine\":{\"dac\":\"CLEAN\"}}";
+        const std::string s = "{\"v\":5,\"name\":\"V\",\"bpm\":" + std::to_string(bpm) + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":80,\"tracks\":[{\"name\":\"V\",\"mode\":1,\"level\":100,\"pan\":0,\"lyric\":\"" + lyric +
+                              "\",\"patch\":" + patch + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":" + notes + "}]}],\"buses\":[],\"machine\":{\"dac\":\"CLEAN\"}}";
         if (!studio.setSong(s)) std::printf("bad song: %s\n", s.c_str());
         studio.command({ Command::Stop });
         studio.command({ Command::AllOff });

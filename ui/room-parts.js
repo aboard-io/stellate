@@ -10,8 +10,10 @@
 'use strict';
 /** @type {Record<string, string[]>} */
 const GROUPS = {
-  base: ['kernel.js', 'song-runner.js', 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/picker.js', 'kit/cube.js', 'drag-lock.js', 'kit/labs.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/hold.js', 'kit/controls.js',
+  base: ['kernel.js', 'song-runner.js', 'kit/icons.js', 'kit/kit.js', 'kit/picker.js', 'kit/cube.js', 'drag-lock.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'surface-kit.js', 'surface-filter-plot.js', 'surface-meters.js', 'kit/hold.js', 'kit/controls.js',
     'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'room-host.js'],
+  lamps: ['kit/true-lamps.js'],
+  labKit: ['kit/labs.js'],
   studio: ['kit/sdk-panels.js', 'kit/sdk-canvas.js', 'studio-runner.js'],
   steps: ['kit/step-row.js'],
   loop: ['kit/wave-view.js','loop-studio.js'],
@@ -61,8 +63,8 @@ const GROUPS = {
   table: [], // (its things are files of their own: things())
 };
 /** @type {Record<string, string[]>} */
-const NEEDS = { loop: ['steps'], builder: ['steps'], handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], mono3: ['rack', 'sketch'], synthbook: ['mono3'], unruly: ['light'], sextant: ['light'], rack: ['light'],
-  rackDrone: ['rack','drones'], rackBuilder: ['rack','builder'], rackSextant: ['rack','sextant'], rack85: ['rack','eightyfive'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
+const NEEDS = { loop: ['steps', 'labKit'], drones: ['lamps'], light: ['lamps'], builder: ['steps'], handwriting: ['lock'], yard: ['lock'], drone: ['drones', 'labKit'], sketch: ['paper', 'lamps'], mono3: ['rack', 'sketch'], synthbook: ['mono3'], unruly: ['light'], sextant: ['light'], rack: ['light'],
+  rackDrone: ['rack','drones'], rackBuilder: ['rack','builder'], rackSextant: ['rack','sextant'], rack85: ['rack','eightyfive'], lesson: ['previews', 'lamps', 'labKit'], labs: ['previews', 'labKit'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
   track: ['studio'], table: ['tape', 'print', 'previews', 'light'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
 /** @type {Record<string, string[]>} */
 const STYLES = {

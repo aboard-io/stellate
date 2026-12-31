@@ -50,7 +50,7 @@ struct Render { std::vector<float> track, master; };
 Render render(const Json& patch, const std::string& lyric, const std::vector<std::tuple<double, int, double>>& notes, double level, int vel, const std::string& mix, double secs) {
     auto st = fresh();
     bool ok = false;
-    Json song = Json::parse("{\"v\":2,\"name\":\"V\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":1,\"sends\":[0,0,0]}],\"master\":85}", &ok);
+    Json song = Json::parse("{\"v\":5,\"name\":\"V\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":1,\"sends\":[0,0,0]}],\"master\":85}", &ok);
     Json& tr = song.find("tracks")->at(0);
     tr.set("patch", patch);
     tr.set("level", Json(level));

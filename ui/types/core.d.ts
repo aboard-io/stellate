@@ -365,11 +365,6 @@ interface UiState {
   voiceWide?: number; voiceWideT?: number; voiceThroat: number; voiceValues?: number;
   /** FM6 and FM4 (spec 70): the operator edited wide, on which track; MIDI in listened to */
   fmWide?: number; fmWideT?: number; fmListen?: boolean; fmView?: number; fmBank?: FmBank | null;
-  /** the blocks' channel (ui/os/app/blocks.js) and the video page's (ui/os/app/video.js) */
-  channel?: Record<string, any>;
-  vid?: { sel: number; view: number; cue: number; clip: number; lib: number;
-    /** the photos' drawer and photo (43.37) */
-    libN?: number; photoCat: number; photo: number };
   /** PAINT (43.18, ui/os/app/paint.js) */
   paint?: PaintUi;
   /** HELP: the chapter, the command looked up, the page it came from */
@@ -514,7 +509,7 @@ interface Raster {
 interface PngMeta { Title?: string; [k: string]: string | number | undefined }
 /** a user sample carried in a song's PNG */
 interface PngSample { name: string; rate: number; root: number; pcm: Int16Array }
-/** what the picture reads of a song (a version 2 song: its arrangement as clips) */
+/** what the picture reads of a song (its arrangement drawn as rectangles) */
 interface PictureSong {
   name?: string; bpm?: number; key?: number; scale?: string; tracks?: unknown[]; v?: number;
   clips?: { bar: number; len: number; t: number }[]; loop?: number[];
@@ -537,6 +532,7 @@ interface S88PNGApi {
   /** the PNG: the picture, a private chunk (extra), text chunks (meta) */
   encode(r: Raster, extra?: Uint8Array | null, meta?: PngMeta | null): Promise<Uint8Array>;
   chunks(png: Uint8Array): { type: string; data: Uint8Array }[];
+  packFrames(song:Song):Promise<Song>;
   exportSong(song: string | RawSong, M: S88Model, samples?: PngSample[]): Promise<Uint8Array>;
   meta(song: PictureSong, M: S88Model | null | undefined): PngMeta;
   /** the song's JSON and samples, or null when the PNG carries no song */
@@ -929,6 +925,7 @@ interface WorldThing {
 interface WorldHit { s: number; n: number; v: number; o: number; word?: string }
 type WorldWords = (id: string, text: string) => string;
 interface S88WorldApi {
+  compact(r: TheoryShelfRecord): WorldThing;
   follow(subjects: { lessons: { id: string }[] }[], progress: Record<string, { at?: number; finished?: boolean }>): { id: string; action: string } | null;
   matches(x: WorldThing, text: string): boolean;
   regionWords(region: string, say: WorldWords): string;
@@ -1094,29 +1091,6 @@ interface S88MicroFrameApi {
   run(fm: any, at: number, op: string, di: number, ai: number, bi: number, imm: number, B: Float64Array[], K: Float64Array, m: number): void;
 }
 declare var S88MicroFrame: S88MicroFrameApi;
-/** the VSE-88's pixel microcode in the core (ui/os/core/micro-pix.js, docs 43.20) */
-interface S88PixApi {
-  inspectPictures(parsed:ReturnType<S88SplApi['parse']>,hints?:Map<number,string>):{line:number;error:string}|null;
-  starts(p:MicroProg):Record<number,number>;
-  backdropScript(d:{name:string;about?:string;gen:string;speed:number;knobs:number[];seed?:number}):string;
-  wipeScripts(w:{title:string;about:string;family?:string;name:string;tiles?:string[];variants?:Record<string,number[]>;nodes:any[][]}):string[];
-  schedule(p:Partial<MicroProg>,detail?:boolean):{cost:number;steps:{scope:string;sources:number[]}[]};
-  patch(args:Record<string,any>):MicroGraph;
-  registerError(args:Record<string,any>):string;
-  backdropError(args:Record<string,any>):string;
-  literalArgs(args:Record<string,any>):Record<string,any>;
-  loadPalettes(rows:string[][]):void;
-  palette(id:number,seed:number):number[][];
-  OPS: [string, string][]; INS: string[]; KINDS: string[]; REGS: number; MAX: number; PALETTES: string[]; NODES: Record<string, MicroNodeType>;
-  verify(p: Partial<MicroProg>, wipes?: number): { ok: boolean; cost: number; error: string };
-  cost(p: Partial<MicroProg>): number; encode(p: Partial<MicroProg>): number[];
-  run(p: Partial<MicroProg>, ctx: { t?: number; note?: number; speed?: number; seed?: number; k?: number[]; w?: number; h?: number; src?: (x: number, y: number) => number; wipe?: (id: number, x: number, y: number) => number }, x: number, y: number): number;
-  listing(p: Partial<MicroProg>): string[];
-  compile(g: MicroGraph, name?: string, kind?: string): { ok: boolean; error: string; prog: (MicroProg & { kind: string; px: number[][] }) | null; cost: number };
-  WIPE_OWN: Record<string, { graph: MicroGraph; about: string }>;
-  FX_OWN: Record<string, { graph: MicroGraph; about: string }>; GEN_OWN: Record<string, { graph: MicroGraph; about: string }>;
-}
-declare var S88Pix: S88PixApi;
 /** a song as an SPL script, both ways (ui/os/doc/song-spl.js) */
 declare var S88Racks: { [more: string]: any };
 /** what a rack becomes before it is compiled (os/core/rack-passes.js) */
@@ -1223,7 +1197,7 @@ declare var S88SongSpl: S88SongSplApi;
 interface GmTableEntry {
   prog: number; name: string; label: string; family: string; cat: string; group: string;
   source: string; preset: string; sound?: string; light?: string; script?: string;
-  trim: number; lightTrim?: number; tweak?: { velLvl?: number; opVel?: number; fine?: number };
+  trim: number; lightTrim?: number; tweak?: { mechanical?: boolean; velLvl?: number; opVel?: number; fine?: number };
   reason: string; needsHearing: boolean; refit: boolean; hearingKind?: string; playabilityFix?: boolean;
 }
 interface GmPatchShape extends Omit<Partial<PatchSettings>, 'lfo' | 'mod'> {
@@ -1323,6 +1297,9 @@ interface S88ZipApi {
 declare var S88Zip: S88ZipApi;
 
 interface S88ScoreApi {
+  balanceEnsemble(song: Song, opts?: { ringOut?: boolean }): Song;
+  staffProgram(name: string): number | undefined;
+  scoreSounds(song: Song, patches: PresetRec[], title?: string): Song;
   GM: { name?: string; [k: string]: unknown }[];
   guess(name: string): number;
   linkHands(parts: ScorePart[], midi?: boolean): void;
@@ -1564,8 +1541,6 @@ declare var S88SplFmt: { format(src: string): string };
 declare var S88SplLint: { lint(src: string, host: SplHost): { line: number, rule: string, bad: boolean, text: string }[] };
 /** an effect's program compiled to WebAssembly (ui/os/core/micro-wasm.js) */
 declare var S88MicroWasm: { canCompile(prog: Partial<MicroProg>): boolean; emit(prog: Partial<MicroProg>, o?: { srate?: number, simd?: boolean }): Uint8Array; compile(prog: Partial<MicroProg>, o?: { srate?: number, simd?: boolean }): unknown; SUPPORTED_OPS: string[] };
-/** a picture program as a GPU shader (ui/os/video/pix-shader.js) */
-declare var S88PixShader: Record<string, any>;
 /** an MP4's tables (ui/os/video/mp4.js) */
 declare var S88Mp4: any;
 /** films' pictures by their time (ui/os/video/footage.js) */
@@ -1664,3 +1639,10 @@ declare var S88Effect: S88EffectApi;
 declare var S88Path: S88PathApi;
 declare var S88SplBands: typeof splBandCompiler;
 declare var S88Abc: any;
+
+type LiteralNode = {k:'lit';v:LiteralValue}|{k:'neg';a:LiteralNode}|{k:'list';items:LiteralNode[]}|{k:'map';kv:[string,LiteralNode][]};
+declare var S88Literal:{literalArgs(args:Record<string,LiteralNode>):LiteralMap};
+interface S88AppApi { pictureLanes?:(bars:number)=>HTMLElement; }
+
+type LiteralValue = number | string | boolean | null | LiteralValue[] | LiteralMap;
+interface LiteralMap { [key:string]: LiteralValue }

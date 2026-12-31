@@ -128,7 +128,7 @@ interface MangleDef {
   name: string; kind: 'gen' | 'rew'; modes: number[]; text: { def: string; drums: string; help: string } | null; params: ParamDef[]; help: string;
 }
 /** a strip of the desk: a kit pad's (M.PAD_STRIP_DEFAULTS) */
-interface PadStrip { level?: number; pan?: number; depth?: number | null; sends?: number[]; sendPre?: number[]; inserts?: Insert[]; joins?: LabJoin[]; eq?: EqSettings | null }
+interface PadStrip { height?: number; spaceLfo?: SpaceLfo | null; level?: number; pan?: number; depth?: number | null; sends?: number[]; sendPre?: number[]; inserts?: Insert[]; joins?: LabJoin[]; eq?: EqSettings | null }
 /** a strip's EQ, 0..127 each (M.EQ_DEFAULTS) */
 interface EqSettings { on?: number; low?: number; lowF?: number; mid?: number; midF?: number; midQ?: number; high?: number; highF?: number; cut?: number; mid2?: number; mid2F?: number; mid2Q?: number; top?: number }
 /** a host parameter (M.PARAMS): where in the song it lives, from the song, a track or a group */
@@ -231,6 +231,7 @@ interface S88PluginHostApi {
   exportAudio(opts?: unknown): Promise<S88PluginHostResult>;
 }
 interface S88Model {
+  sampleHost?: Pick<S88WebApi, 'native' | 'memoryMiB' | 'offline'>;
   /** the cast, which the page reads before its composer (ui/stellate.js) is used */
   castRead?: any;
   hosts?: typeof S88Hosts;
@@ -250,7 +251,7 @@ interface S88Model {
   isHis(voiceType: number | undefined, notes: number[]): boolean;
   clamp(v: number, a: number, b: number): number;
   bytesText(n: number): string;
-  MEMORY: Record<'rom' | 'ram' | 'vram' | 'vse', { at: number; size: number }> & { readonly sampleRom: number; readonly sampleRam: number };
+  MEMORY: Record<'rom' | 'ram' | 'vram', { at: number; size: number }> & { readonly sampleRom: number; readonly sampleRam: number };
 
   // the ISD-88's operators
   OPTYPES: string[]; WAVES: string[]; WAVE_FAMILIES: { name: string; waves: number[] }[]; OSC_WAVES: number[];
@@ -279,7 +280,6 @@ interface S88Model {
   /** what a patch plays, to be read and not written: its layers, or the one model behind an instrument */
   layers(patch: { ops?: Partial<Operator>[]; instrument?: { id?: string } } | null | undefined): any[];
   opLayers(p: Patch | null | undefined, mode: number): { op: number }[];
-  opChainsV4<P extends { ops?: any } | null | undefined>(p: P, drums: boolean): P;
   BUDGET: { pool: number; effects: number; rom: number; ram: number };
   MAX_SOUNDS: number;
   opCost(o: { type: string; wave?: number; drive?: number; table?: string; morph?: any; inst?: any } | null | undefined): number;
@@ -308,7 +308,7 @@ interface S88Model {
   postNow?: (object | null)[] | null;
   onLibrary?: (() => void) | null;
   pluginAddress(t:number, p: Pick<ExtPlugin,'slot'|'isInstrument'>): string;
-  soundIssue(track:unknown):string;
+  soundIssue(track:unknown, supplied?: ReadonlySet<number>):string;
   operatorFamily(op?:{type?:string;table?:string;live?:number}):string|null;
   INSTRUMENTS: Record<string, {
     family: string; type: string; wave: number; second?: string; slots?: number;
@@ -332,12 +332,12 @@ interface S88Model {
   destOf(id: string): Dest | null;
   destId(dst: string | number | null | undefined): string;
   DEST_GROUPS: string[]; LANE_ONLY: string[]; DEST_GROUP_NAMES: Record<string, string>;
-  destsIn(group: string): Dest[]; furtherDests(tr: any): string[]; padInserts(t: any): any;
+  destsIn(group: string): Dest[]; furtherDests(tr: Pick<Track, "inserts"> | undefined): string[];
   MOD_GROUPS: ModGroup[];
   modGroupOf(dst: string | number): number;
   destShort(id: string): string;
   ARTICULATIONS: { id: string; label: string; family: string; field?: string }[];
-  LANES: { id: string; perform?: string }[]; LANE_PLAY: string[]; LANE_FROM_V2: (string | null)[];
+  LANES: { id: string; perform?: string }[]; LANE_PLAY: string[];
   laneIndex(lane: { vals: number[]; play?: string }, local: number, pass: number, len: number): number;
   laneValue(lane: { vals: number[]; play?: string }, local: number, pass: number, len: number): number;
 
@@ -371,9 +371,9 @@ interface S88Model {
   gridOrder(grid: LabGrid): number[];
   gridError(grid: LabGrid): string;
   insert(o?: Init): Insert;
-  migrateInserts<T extends { insert?: any; inserts?: any[] } | null | undefined>(t: T): T;
 
   // mangles (section 4)
+  mangleLabel(label: string): string;
   MANGLES: MangleDef[]; DEVELOP_WORDS: string[];
   mangle(type: string, o?: { p?: Record<string, any> } | null, drums?: boolean): { type: string; on: number; p: Record<string, any> } | null;
   SMOOTH: string[]; STUTTER_LENS: string[];
@@ -485,7 +485,7 @@ interface S88Model {
 
   // songs
   note(o?: Init): Note & { l: number; v: number; p: number; c: number; r: number; o: number; g: number; a: number };
-  pattern(name: string, len: number, notes: number[][], lanes?: Lane[] | { dst: number; vals: number[] } | null): Pattern;
+  pattern(name: string, len: number, notes: number[][], lanes?: Lane[] | null): Pattern;
   newPattern(name: string, len?: number): Pattern;
   COLORS: string[];
   MIN_PADS: number;
@@ -503,18 +503,21 @@ interface S88Model {
     mix: ReturnType<S88Model['MIX_DEFAULTS']>; remix: ReturnType<S88Model['REMIX_DEFAULTS']>;
   };
   initSong(n?: number): Song;
-  migrateSong<S extends RawSong | null | undefined>(song: S): S;
+  fillInsertGrids<S extends RawSong>(song: S): S;
   /** the song in front (the bridge's load, M.newSong, M.loadSong) */
   song: Song;
   newSong(): Song;
-  SONG_MIN_VERSION: number; SONG_VERSION: number;
-  songInputError(song: unknown): string;
+  earlySong: string; SONG_MIN_VERSION: number; SONG_VERSION: number;
+  songVersionError(v: unknown): string;
+  songInputError(song: unknown, supplied?: ReadonlySet<number>): string;
   retiredWave(wave: unknown): boolean;
   refusedSong?: string;
   refuseSong(original: unknown): void;
   acceptSong(): void;
   openingText?: string;
   songJSON(): string;
+  /** Installed by the document layer after the model starts. */
+  readSong?: (input: unknown) => Song;
   loadSong(json: string | RawSong): boolean;
 
   // LFO shapes

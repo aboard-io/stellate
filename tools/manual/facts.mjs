@@ -23,7 +23,7 @@ export const COMMAND_PAGES = [
   ['select', 'Selection commands', ['sel', 'sub']],
   ['mangle', 'Mangle commands', ['mangle', 'sdk']],
   ['track', 'Track, bus and zone commands', ['track', 'bus', 'zone', 'midi', 'tuning', 'plugin']],
-  ['sound', 'Sound commands', ['sound', 'preset', 'presets', 'solid', 'morph', 'rack.instrument', 'rack.module']],
+  ['sound', 'Sound commands', ['sound', 'preset', 'presets', 'morph', 'rack.instrument', 'rack.module']],
   ['op', 'Operator commands', ['op', 'fm']],
   ['table', 'Wave cube commands', ['cube']],
   ['modulation', 'Envelope, LFO and modulation commands', ['env', 'lfo', 'mod', 'filter']],
@@ -50,7 +50,7 @@ export const COMMAND_PAGES = [
   ['band', 'Band and composer commands', ['band']],
   ['design', 'Design commands', ['design']],
   ['design-genre', 'Genre design commands', ['design.genre']],
-  ['video', 'Video commands', ['vid', 'film']],
+  ['video', 'Video commands', ['film', 'video']],
   ['motion', 'Motion commands', ['motion']],
   ['paint', 'Paint commands', ['paint']],
   ['studio', 'Studio commands', ['studio', 'setup']],
@@ -66,9 +66,9 @@ export const COMMAND_PAGES = [
 export const pageOfCommand = id => { let best = null; for (const [name, , starts] of COMMAND_PAGES) for (const s of starts) if ((id === s || id.startsWith(s + '.')) && (!best || s.length > best[1])) best = [name, s.length]; return best && best[0]; };
 
 /** commands that are still in the program and change only what one of those screens showed. The Studio shows none of it */
-const SHOWN = new Set(('auto.show preset.hear op.morphAxis op.morphDepth paint.exchange paint.pickup paint.step vid.previewLoop vid.previewMix chords.pick '
+const SHOWN = new Set(('auto.show preset.hear op.morphAxis op.morphDepth paint.exchange paint.pickup paint.step chords.pick '
   + 'chord.select design.rackLook op.rack lesson.melody.half '
-  + 'vid.view course.show ').trim().split(' '));
+  + 'course.show ').trim().split(' '));
 /** the manual leaves out what only an old screen showed */
 const WAYS = new Set('go.to go.map go.song go.looplab go.back go.all go.zoom go.places go.where'.split(' ')) /* (the ways round the page. The other go.* open an old screen) */, leaving = id => !WAYS.has(id) && (SHOWN.has(id) || /^go\./.test(id));
 
@@ -111,7 +111,7 @@ async function collect() {
   table('tunings', 'Tunings', 'writing', D.TUNINGS.map(t => ({ name: t.name, tip: t.tip || '', scale: t.t && t.t.scale })), { flat: true });
   table('transitions', 'Section transitions', 'arranging', M.TRANSITIONS.map(t => ({ name: t.name, tip: t.tip || '' })), { flat: true });
   const nodes = (N, name, title) => table(name, title, 'words', Object.entries(N.NODES).map(([n, d]) => ({ name: n, group: cap(d.group || ''), tip: d.about || '', ins: d.ins || [], outs: d.outs || [], params: (d.params || []).map(([id, def, min, max]) => ({ id, label: id, min, max, def, tip: '', plain: true })) })), { words: true });
-  nodes(w.S88Micro, 'dsp', 'Sound program nodes'); nodes(w.S88Pix, 'pixel', 'Picture program nodes'); nodes(w.S88Note, 'note', 'Note program nodes');
+  nodes(w.S88Micro, 'dsp', 'Sound program nodes'); nodes(w.S88Note, 'note', 'Note program nodes');
   table('effect-words', 'Words in an effect block', 'words', Object.entries({ ...w.S88Effect.signatures, ...Object.fromEntries(Object.entries(w.S88Effect.FNS).map(([k, v]) => [k, w.S88Effect.signatures[k] || v])) }).map(([n, s]) => ({ name: n, tip: '', takes: Array.isArray(s) ? s : [] })), { words: true, flat: true });
   table('mangle-words', 'Words in a mangle block', 'words', [...Object.keys(w.S88Mangle.READS).map(n => ({ name: n, group: 'Reads', tip: '' })), ...w.S88Mangle.ENDS.map(n => ({ name: 'set ' + n, group: 'Results', tip: '' })), ...Object.keys(w.S88Mangle.FNS).map(n => ({ name: n + '()', group: 'Functions', tip: '' }))], { words: true, flat: true, grouped: true });
   // the wave sets and the recorded sounds: by family, since a list of names is what a reader looks for

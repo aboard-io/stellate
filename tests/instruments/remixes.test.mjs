@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { solidBody } from './fixture.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assemble, assembleRoom, header, parseParts, performance, readParts } from '../../tools/instrument.mjs';
@@ -11,7 +12,7 @@ const room = async (id, set = {}) =>
 async function track(parts) {
   const { patch } = performance(assemble(parts),60);
   const e = await engine();
-  e.call('setSong', JSON.stringify({ tracks:[{ patch, midiCh:1, sends:[0,0,0], mode:1 }] }));
+  assert.equal(e.call('setSong', JSON.stringify({ v: 5, tracks:[{ patch, midiCh:1, sends:[0,0,0], mode:1 }] })), true);
   e.midi(0x90,60,100);
   return e.render(.45);
 }
@@ -132,7 +133,7 @@ test('bridge and tail meet the crown, changing bridge stiffness reaches BODY', (
 test('a solid guitar, a layered disc and a non-tube piano', () => {
   assert.match(header('Disc',assemble(readParts('paired-disc'))),/model = 7/);
   const g = assemble(readParts('overdriven-guitar'));
-  assert.equal(g.draw.filter(p => p.arch).length,2);
+  solidBody(g,'maple',4.5);
   assert.match(header('Guitar',g),/FUZZLAB/);
   const piano = parseParts(`fit keys grand-piano low=60
 frame base clearance=.25

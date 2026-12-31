@@ -57,10 +57,10 @@ function rig(e, io, clock) {
   };
 }
 const tone = { name: 'T', algo: 11, filter: 0, level: 90, ops: [{ type: 'OSC', wave: 0, level: 100, env: { a: 0, d: 10, s: 100, r: 30 } }] };
-const song = lead => JSON.stringify({ v: 3, name: 'M', bpm: 120, swing: 50, key: 0, scale: 'MINOR', master: 80,
+const song = lead => JSON.stringify({ v: 5, name: 'M', bpm: 120, swing: 50, key: 0, scale: 'MINOR', master: 80,
   tracks: [Object.assign({ name: 'LEAD', mode: 0, midiCh: 1, level: 100, pan: 0, follow: 'OFF', patch: tone,
     patterns: [{ name: 'A', len: 16, notes: [{ s: 0, n: 60, l: 2, v: 100, p: 100 }, { s: 4, n: 67, l: 1, v: 80, p: 100 }] }] }, lead)],
-  scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 4 }], fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] });
+  scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 4 }], buses: [] });
 const STEP = SR * 60 / 120 / 4; // frames a sixteenth: 6000
 
 // ---- the notes and the clock

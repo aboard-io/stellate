@@ -110,7 +110,7 @@ public:
     // Keep the dry path on the song clock until transport stops. A cold, disabled slot costs nothing.
     bool inPath(const InsertSlot& s, bool running) {
         if (!running) coldBypass=false;
-        else if (isLab(s.type) && !s.on && heldType==INS_OFF) coldBypass=true;
+        else if ((isLab(s.type) || s.type == INS_USER) && !s.on && heldType==INS_OFF) coldBypass=true;
         if (isLab(s.type) && !s.on && heldType==s.type && bypass<1) return true;
         if (s.on || !running || s.type != heldType) heldType = s.on ? s.type : INS_OFF;
         return s.on || (heldType != INS_OFF && bypassLine.get());
@@ -122,6 +122,8 @@ public:
     }
     // A watched insert reports its effective settings and up to 16 meters.
     void loopMeters(float* dst) const;
+    void loopPicture(LoopPicture& out) const;
+    size_t loopBytes() const;
     void bandMeters(float* dst,int count=0) const {
         if (type == INS_LOOPLAB) { loopMeters(dst); return; }
         if (fxl::isLib(type)) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) { f->effective(dst-count,count); f->meters(dst); } return; }
@@ -201,6 +203,8 @@ private:
     float tw[2][256] = {};
     int lat = 0;
     PdcSlot testLine, userDry, bypassLine;
+    bool userCold = false;
+    int userFill = 0; // samples of live input still needed by a new lookahead program
     int heldType = INS_OFF, prime = 0;
     bool difference = false;
     float listening = 0, bypass = 0;

@@ -44,7 +44,7 @@ const PATTERN = {
   slides: (c, p) => [notesOf(p).filter(n => n.g).length, c.slides], accents: (c, p) => [notesOf(p).filter(n => n.a).length, c.accents],
   in_key: (c, p, s) => { const keys = SCALE[s.scale] || [...KEYS.keys()], l = notesOf(p); return [l.length && l.every(n => keys.includes((n.n - (s.key | 0) + 120) % 12)) ? 1 : 0, 1]; },
 };
-const film = () => { try { return root.S88Video && root.S88VideoPictures ? root.S88Video.project().scenes : []; } catch { return []; } }; // (the video is loaded when it is first shown)
+const film = () => { try { return g.tutorial?.scenes() || []; } catch { return []; } }; // (the video is loaded when it is first shown)
 const mine = seen => { if (!seen.scenes) { const l = film(); if (l.length) seen.scenes = l.map(x => x.id); return []; } return film().filter(x => !seen.scenes.includes(x.id)); };
 const thingOf = sc => sc && (sc.objects || []).find(o => o.start && o.start.w < 90), across = o => Math.round(o.start.x); // (a pattern that fills the picture is its background)
 const padsOf = kit => (Array.isArray(kit) ? kit : (kit && kit.kit) || []).map(x => canon(x && x.name)).join('|') || 'none', kitCalled = name => { const l = root.S88L && root.S88L.loadPresets('kits') || []; return l.find(k => k.name === name) || l.find(k => canon(k.name) === canon(name)); };
@@ -104,7 +104,7 @@ const PLACES = {
   transforms: () => key('notes:transforms') + '[aria-pressed=false]',
   lane: k => doc.querySelector(key('lane:' + k) + '[aria-pressed=true]') ? key('loud') : key('lane:' + k), // (its button, then the lane it opens)
   console: () => key('mx.menu') + ', ' + key('mx.console'), balance: () => named('button', msg('daw-balance-it-for-me')),
-  'new scene': () => named('button', 'Add'), 'copy scene': () => named('button', 'Copy').slice(0, 1), shapes: () => key('vid.shelf'), circle: () => '[data-k^="vid.picCIRCLE"]', place: () => key('vid.pad'), scene: n => key('vs' + mineAt(n)) + ', ' + key('vid.sc' + mineAt(n)), change: () => named('b, span', 'Comes in by').map(e => e.nextElementSibling).filter(Boolean).slice(0, 1), bars: n => (root.S88Video && root.S88Video.at()[1] - 1 === mineAt(1) ? key('Scene length:' + n) : []),
+  'new scene': () => named('button', 'Add'), 'copy scene': () => named('button', 'Copy').slice(0, 1), shapes: () => key('vid.shelf'), circle: () => '[data-k^="vid.picCIRCLE"]', place: () => key('vid.pad'), scene: n => key('vs' + mineAt(n)) + ', ' + key('vid.sc' + mineAt(n)), change: () => named('b, span', 'Comes in by').map(e => e.nextElementSibling).filter(Boolean).slice(0, 1), bars: n => (g.tutorial?.scene() - 1 === mineAt(1) ? key('Scene length:' + n) : []),
   thing: () => { const o = T && T.p && mine(T.p.seen).map(thingOf).filter(Boolean).pop(); return o ? key('vt' + o.id) : []; },
 };
 const place = f => { const m = /^([^:]+)(?::(.*))?$/.exec(f); return m && PLACES[m[1]] ? [PLACES[m[1]], /^\d+$/.test(m[2]) ? +m[2] : m[2]] : null; };
@@ -132,7 +132,7 @@ const wait = async (yes, ms = 2600) => { const end = root.performance.now() + ms
 /** go to where a step happens: "top", "part 2", "notes 1 3" (part, sound), "sound 2", "mix", "video" */
 async function where() {
   C.el.classList.remove('tells');
-  const st = step(), [what, a, b] = String(st.at || 'top').split(' '), page = root.S88Surface, was = T, { U } = g;
+  const st = step(), [what, a, b] = String(st.at || 'top').split(' '), page = g.tutorial, was = T, { U } = g;
   g.leave();
   if (what === 'top') return;
   const k = Math.min(song().sections.length, what === 'notes' || what === 'part' ? +a : U.k + 1) - 1;

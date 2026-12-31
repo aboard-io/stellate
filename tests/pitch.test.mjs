@@ -28,7 +28,7 @@ async function engine() {
   assert.equal(media, 1);
   return { call, m, str, media };
 }
-const song = notes => ({ v: 2, tracks: [{ mode: 4, clips: [{ media: 1, sung: { v: 1, notes } }] }] });
+const song = notes => ({ v: 5, tracks: [{ mode: 4, clips: [{ media: 1, sung: { v: 1, notes } }] }] });
 const note = { a: 1200, b: 45000, was: 57 };
 
 test('a live edit keeps the previous take until the worker returns its parts', async () => {
@@ -110,7 +110,7 @@ test('played and sung notes in the sample bank', async () => {
 test('the first offline render already plays the new pitch', async () => {
   const { call, m } = await engine();
   const s = song([{ ...note, to: 60 }]);
-  Object.assign(s, { v: 4, bpm: 120, master: 80,
+  Object.assign(s, { v: 5, bpm: 120, master: 80,
     scenes: [{ id: 'a', pats: [0] }], sections: [{ scene: 'a', bars: 2 }] });
   Object.assign(s.tracks[0], { level: 100, patterns: [{ len: 16, notes: [] }] });
   s.tracks[0].clips[0].lock = 0;
@@ -152,7 +152,7 @@ test('trimmed, looped, reversed and warped clips play the fixed take', async () 
   worker.call('sungJobs'); // from here on it leaves the making to others
   const [first, second] = [plain(notes), plain(other)];
   const render = clips => {
-    const s = { v: 4, bpm: 120, master: 80, scenes: [{ id: 'a', pats: [0] }], sections: [{ scene: 'a', bars: 2 }],
+    const s = { v: 5, bpm: 120, master: 80, scenes: [{ id: 'a', pats: [0] }], sections: [{ scene: 'a', bars: 2 }],
       tracks: [{ mode: 4, level: 100, patterns: [{ len: 16, notes: [] }], clips }] };
     assert.equal(call('setSong', s), true);
     call('stop');

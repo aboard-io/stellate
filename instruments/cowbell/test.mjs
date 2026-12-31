@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { maxDelta, part, playPatch } from '../../tests/instruments/fixture.mjs';
 import { assemble, performance, readParts } from '../../tools/instrument.mjs';
-import { engine, peak } from '../../tests/table/harness.mjs';
+import { peak } from '../../tests/table/harness.mjs';
 
 test('cowbell remixes: brass lowers pitch and adds weight/damping, shorter cha-cha bell raises pitch', async () => {
   const stock = assemble(readParts('cowbell'));
@@ -10,8 +11,8 @@ test('cowbell remixes: brass lowers pitch and adds weight/damping, shorter cha-c
 
   // Remix 1: brass mambo bell (slower wave speed -> lower pitch, higher loss -> more damp, denser -> heavier)
   const brass = readParts('cowbell');
-  brass.bell.of = 'brass';
-  brass.beater.of = 'rubber';
+  part(brass, 'bell').of = 'brass';
+  part(brass, 'beater').of = 'rubber';
   const remixed = assemble(brass);
   const op0 = performance(stock, 64).patch.ops[0];
   const op1 = performance(remixed, 64).patch.ops[0];
@@ -23,19 +24,14 @@ test('cowbell remixes: brass lowers pitch and adds weight/damping, shorter cha-c
 
   // Remix 2: shorter 5.5-inch cha-cha bell raises pitch
   const short = readParts('cowbell');
-  short.bell.height = 0.14;
+  part(short, 'bell').height = 0.14;
   const opShort = performance(assemble(short), 64).patch.ops[0];
   assert(opShort.fine > op0.fine + 1000, `expected shorter bell higher pitch, got ${opShort.fine}`);
 
-  const play = async patch => {
-    const e = await engine(64);
-    e.call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: 1 }] }));
-    e.midi(0x90, 64, 100);
-    return e.render(0.25).L;
-  };
+  const play = async (/** @type {object} */ patch) => (await playPatch(patch, 64, 0.25, 64, 100)).L;
   const a = await play(performance(stock, 64).patch);
   const b = await play(performance(remixed, 64).patch);
   assert(peak({ L: b, R: b }) > 0.001);
-  const delta = a.reduce((m, x, i) => Math.max(m, Math.abs(x - b[i])), 0);
+  const delta = maxDelta(a, b);
   assert(delta > 0.005, `expected audible remix difference, got ${delta}`);
 });

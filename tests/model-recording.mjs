@@ -52,7 +52,7 @@ export async function renderEngineNote(patch, key, { vel = 96, dur = 1.2, tail =
   m._s88_init(sr, block);
   /** @param {string} cmd @param {...string} args */
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return r; };
-  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
   for (let n = 0; n < Math.ceil(preRoll * sr / block) * block; n += block) m._s88_process(block);
   const total = Math.ceil((dur + tail) * sr / block) * block, out = new Float32Array(total);
   for (let n = 0; n < total; n += block) {
@@ -75,7 +75,7 @@ export async function recordEngine(patch, keys, { vels = null, dur = 1.2, gap = 
   m._s88_init(sr, block);
   /** @param {string} cmd @param {...string} args */
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return r; };
-  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
   const lead = 0.25, total = Math.ceil((lead + keys.length * gap + 0.5) * sr / block) * block, out = new Float32Array(total);
   /** @type {number[]} */
   const at = [];

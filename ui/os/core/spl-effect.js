@@ -962,7 +962,7 @@
         if (started) throw bad(l.line, 'The knobs, lines and states come first');
         const kind = m[1].toLowerCase(), n = word(m[2], l.line), v = m[3] == null ? NaN : +m[3];
         if (kind === 'knob') {
-          if (knobs.length >= 224) throw bad(l.line, '224 knobs at most');
+          if (knobs.length >= 229) throw bad(l.line, '229 knobs at most');
           const d = m[3] == null ? 50 : v; if (!(d >= 0 && d <= 100)) throw bad(l.line, 'A knob starts at 0 to 100');
           knobs.push(n); defaults.push(Math.round(d)); knobLines.push(l.line);
           face.controls.push({ label: n, scale: 'linear', low: 0, high: 100, unit: '', tip: '' });

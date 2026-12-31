@@ -16,7 +16,9 @@ function page(cut, ranges = true) {
   };
   const w = { S88Web: {}, console, fetch, Response, Blob, DecompressionStream, setTimeout, clearTimeout, performance, atob, btoa, addEventListener() {}, document: undefined, navigator: {}, location: { search: '', hash: '' } };
   w.window = w; vm.createContext(w); vm.runInContext(cut ? src.replace(mark, '(' + JSON.stringify(parts) + ');') : src, w);
-  return { M: w.S88, asked };
+  const M = w.S88;
+  M.sampleHost = w.S88Web;
+  return { M, asked };
 }
 const same = (a, b, why) => assert.ok(Buffer.from(a).equals(Buffer.from(b)), why);
 const wav = { samples: read('samples.wav'), tables: read('tables.wav') }, pictures = {};

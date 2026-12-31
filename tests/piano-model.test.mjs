@@ -27,7 +27,7 @@ const m = await engine({ wasmBinary });
 m._s88_init(rate, block);
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
 const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
-const song = (patch = GRAND, tracks = 1, seed = 0) => call('setSong', JSON.stringify({ ...(seed ? { seed } : {}), tracks: Array.from({ length: tracks }, () => ({ patch, midiCh: 1, sends: [0, 0, 0] })) }));
+const song = (patch = GRAND, tracks = 1, seed = 0) => call('setSong', JSON.stringify({ v: 5, ...(seed ? { seed } : {}), tracks: Array.from({ length: tracks }, () => ({ patch, midiCh: 1, sends: [0, 0, 0] })) }));
 // n blocks, mono; into `out` from `at` when given
 function run(blocks, out = null, at = 0) {
   let peak = 0, sum = 0, finite = true;
@@ -126,7 +126,7 @@ console.log('deterministic');
       }
       return pk;
     };
-    const set = (patch = GRAND, mix = undefined) => c('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }], ...(mix ? { mix } : {}) }));
+    const set = (patch = GRAND, mix = undefined) => c('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }], ...(mix ? { mix } : {}) }));
     const dirty = (patch = GRAND) => {
       inst._s88_midi(0, 176, 64, 127); inst._s88_midi(0, 176, 66, 127); inst._s88_midi(0, 176, 67, 127);
       for (const k of [21, 30, 48, 60, 72, 84, 96, 100]) { c('noteOn', 0, k, 110); r(ms(25)); }

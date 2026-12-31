@@ -111,7 +111,7 @@ const adds = (s, t, l) => {
 const circuitOps = (m, t, p) => s => { const mc = (s.micro || []).slice(); let n = mc.findIndex(x => x && x.name === m.name && x.spl === m.spl); if (n < 0) { if (mc.length >= 64) throw new Error(msg('browse-song-is-full-of-effects', { most: 64 })); n = mc.push(m) - 1; } return [O.set(['micro'], mc), ...adds(s, t, [M.insert({ type: 'USER', prog: n, p: (p && p.length === (m.knobs || []).length ? p : m.defaults || [50, 50, 50, 50]).slice(0, 16) })])]; };
 /** the ops that put a chain's shared effects on buses of the song, and what sound T sends to them */
 const chainSends = (s, t, c, fx) => {
-  const Q = root.S88SendsToBuses, own = Q.toBuses({ fxOrder: c.fxOrder, tracks: [{ sends: c.sends.slice() }], fx: c.fx.map((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? { ret: 70, ...f, feed: (c.feeds || [])[k] || 0 } : { type: 'OFF' }; }) });
+  const Q = root.S88SendsToBuses, own = Q.buildReturns({ fxOrder: c.fxOrder, tracks: [{ sends: c.sends.slice() }], fx: c.fx.map((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? { ret: 70, ...f, feed: (c.feeds || [])[k] || 0 } : { type: 'OFF' }; }) });
   const list = s.buses || [], n = own.buses.length, at = list.length, all = at + n;
   if (n !== c.fx.filter(Boolean).length) throw new Error(msg('browse-did-not-load', { name: c.name }));
   if (all > M.MAX_BUSES) throw new Error(msg('browse-max-buses', { count: M.MAX_BUSES }));
@@ -217,6 +217,7 @@ async function songOf(e) {
   await need('kernel.js', 'song-runner.js');
   const r = await root.S88Songs.run(await (await fetch(e.src.path)).text());
   if (!r.ok) throw new Error(r.error);
+  if (e.src.kind === 'repertoire' && r.song) await root.S88Scores?.refresh(r.song);
   const credit = e.src?.kind === 'repertoire' && root.S88Scores?.creditForBuiltIn?.(e.src.raw);
   if (credit && r.song && !r.song.note) r.song.note = credit;
   return r;
@@ -491,7 +492,7 @@ async function make() {
   for (const i of worn) if (ids.has('aging:' + i.ref)) ids.set(i.id, ids.get('aging:' + i.ref));
   // (the machine's own effects, by name: known without running the file that has them)
   const later = root.S88Later, factory = name => later && !later.ran('os/core/micro-ported.js') ? later.knows('programs', name) : !!root.S88Micro.OWN?.[name];
-  const S = { lines: 'Songs in one line', lessons: 'Lessons', examples: 'Examples', instruments: 'Instruments', voices: 'Voices', panels: 'Panels', effects: 'Effects', mangles: 'Mangles', 'clip-mangles': 'For recordings' };
+  const S = { lines: 'Songs in one line', lessons: 'Lessons', examples: 'Examples', instruments: 'Instruments', voices: 'Voices', panels: 'Panels', effects: 'Effects', mangles: 'Mangles' };
   for (const k of Object.keys(S)) { const seen = new Set(); for (const x of scripts[k] || []) { const again = seen.has(x.id); seen.add(x.id); const name = x.id.toUpperCase(), program = k === 'effects' && factory(name), e = add('scripts', S[k], { hear: program, id: 'spl:' + k + '/' + (again ? x.folder + '/' : '') + x.id, open: true, name: Sh.nice(x.name || x.id) + (again ? ', ' + x.folder : ''), about: sentence(x.about), icon: x.icon || 'studyCode', src: x }); if (program) Object.defineProperty(e, 'program', { get: () => root.S88Micro.OWN[name] }); } } // (the same mangle written twice, as formulas and as a patch: two scripts)
   for (const { id, key } of scripts.apps || []) {
     add('scripts', msg('browse-sdk-app-builder'), { id: 'spl:apps/' + id, open: true, name: root.S88L10n.fromKey(key + '-name'), about: root.S88L10n.fromKey(key + '-about'), says: msg('browse-sdk-starter'), icon: 'studioOsc' });

@@ -69,8 +69,8 @@ std::string track(const std::string& patterns, const std::string& extra = "", in
 std::string song(const std::string& tracks, int nt = 1, const std::string& extra = "") {
     std::string pats = "[";
     for (int t = 0; t < nt; ++t) pats += (t ? ",0" : "0");
-    return "{\"v\":3,\"name\":\"W\",\"bpm\":120,\"key\":0,\"scale\":\"MAJOR\",\"tracks\":[" + tracks + "],\"scenes\":[{\"id\":\"s1\",\"pats\":" + pats +
-           "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":64}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]" + extra + "}";
+    return "{\"v\":5,\"name\":\"W\",\"bpm\":120,\"key\":0,\"scale\":\"MAJOR\",\"tracks\":[" + tracks + "],\"scenes\":[{\"id\":\"s1\",\"pats\":" + pats +
+           "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":64}],\"buses\":[]" + extra + "}";
 }
 // the syllables track t starts, in order, over some bars of the pattern looping
 std::vector<std::string> sing(const std::string& songJson, int t, double seconds) {

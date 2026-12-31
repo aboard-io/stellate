@@ -22,7 +22,7 @@ int main(int argc, char** argv) {
     st->loadLibrary(lib, reinterpret_cast<const uint8_t*>(wav.data()), wav.size()); st->loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
     constexpr int N = 64; st->prepare(48000, N);
     Json list = Json::parse(read(ui + (kit ? "/presets/kits.json" : "/presets/patches.json")), &ok);
-    Json song = Json::parse("{\"v\":2,\"name\":\"L\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":100}],\"master\":" + std::to_string(100.0 / s88::MASTER_GAIN) + ",\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":1}}", &ok);
+    Json song = Json::parse("{\"v\":5,\"name\":\"L\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":100}],\"master\":" + std::to_string(100.0 / s88::MASTER_GAIN) + ",\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":1}}", &ok);
     bool found = false;
     for (auto& i : list.items()) if (presetIs(i, name)) { Json& t = song.find("tracks")->at(0); t.set("mode", Json(kit ? 3 : 0)); t.set(kit ? "kit" : "patch", i[kit ? "kit" : "patch"]); found = true; }
     if (!found) { std::fprintf(stderr, "no %s\n", name.c_str()); return 2; }

@@ -171,7 +171,7 @@
    ]
   },
   "sample.resample": {
-   "about": "Print the master into a stereo sample. With no range, take the first two bars.",
+   "about": "Print the Main strip into a stereo sample. With no range, take the first two bars.",
    "example": "sample.resample",
    "see": [
     "cube.capture",

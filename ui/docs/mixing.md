@@ -18,27 +18,26 @@ The sound of a track goes through these stages in this order:
 - Its equalizer.
 - Its level, its place and its width.
 - Its sends, which copy the sound to buses.
-- Its output: a bus, or the master.
+- Its output: a bus, or the Main strip.
 
-A bus is a channel that adds up what is sent to it. It has the same stages as a track, and it can go to another bus. The master adds the tracks and the buses that come to it. Then the song goes through a desk, an equalizer, a compressor, tape and a limiter to the speakers.
+A bus is a channel that adds up what is sent to it. It has the same stages as a track, and it can go to another bus. The Main strip adds the tracks and the buses that come to it. Then the song goes through a desk, an equalizer, a compressor, tape and a limiter to the speakers.
 
-The mixer follows that path from left to right: the tracks, the buses and the master. The effects and the equalizer of one channel are in the tab **FX**: see [The effects rack](effects-rack.md).
+The mixer follows that path from left to right: the tracks, the buses and the Main strip. The effects and the equalizer of one channel are in the tab **FX**: see [The effects rack](effects-rack.md).
 
 ## The mixer
 
-To open the mixer, click **Mix** under the tracks, or press X. On a phone, press **Mix** at the top. Each track has a strip with its output, its effects, its place, **M** and **S**, and its level. **Effects** and **Sends** at the top show those rows or put them away. The buses stand after the tracks, and the master is always at the right. Double-click a track name to open its instrument tab (**Sound** on a phone). Double-click a bus or the master to open **FX**. Shift-X, or the button **Fill the window**, gives the strips the whole height.
+To open the mixer, click **Mix** under the tracks, or press X. On a phone, press **Mix** at the top. Each track has a strip with its output, its effects, its place, **M** and **S**, and its level. **Effects** and **Sends** at the top show those rows or put them away. The buses stand after the tracks, and the Main strip is always at the right. Double-click a track name to open its instrument tab (**Sound** on a phone). Double-click a bus or the Main strip to open **FX**. Shift-X, or the button **Fill the window**, gives the strips the whole height.
 
 The strip of a drum track has an arrow, which opens the kit. Each drum then has a strip of its own beside it, with its output into the kit, one effect, its sends, its place, **M** and **S**, and its level. The strip of the track is still the whole kit. On a phone, press **Each drum** under the kit.
 
 For the desk and the last stage, open the three dots at the top of **Mix** and choose **Console**. On a phone, return to **All channels** first if you have one strip open.
 
-![The mixer: 1 where a track goes, 2 its effects, 3 its place, 4 mute and solo, 5 its level, 6 its sends, 7 a bus, 8 the master, 9 adds a bus](img/mixing-final.png)
+![The mixer: 1 where a track goes, 2 its effects, 3 its place, 4 mute and solo, 5 its level, 6 its sends, 7 a bus, 8 the Main strip, 9 adds a bus](img/mixing-final.png)
 
 The console has these boxes, and it scrolls to the side:
 
 - **Console** holds the sound of a mixing desk for every channel.
 - **Where it goes** shows which tracks play into which bus. You can drag a track to another one.
-- Final Mix → Reverb → Delay lets you chain `VERBLAB` and `DELAYLAB` in series on the master bus (`g=-1` via `grid.put` / `grid.join` and `insert.mix`), with per-stage bypass and wet/dry Mix sliders.
 - **Main** holds the last stage.
 
 To return to the strips, press **Console** again. On a phone, tap **Mix**.
@@ -123,7 +122,7 @@ To add a bus:
    A strip appears, named **Bus 1**.
 3. Click the plus button at the top of the strip, and choose an effect.
 
-A right-click on the name of the bus opens its menu, with its color, its name, its place among the buses and **Remove**. On a phone, hold the name. What played into a removed bus goes to the master.
+A right-click on the name of the bus opens its menu, with its color, its name, its place among the buses and **Remove**. On a phone, hold the name. What played into a removed bus goes to the Main strip.
 
 ## Sharing an effect between tracks
 
@@ -148,7 +147,7 @@ A right-click on a send opens its menu. **Before the fader** keeps the send as i
 
 ## Playing tracks through a bus
 
-A track can go through a bus on its way to the master. One level, one place, one equalizer and one row of effects then work on all the tracks that go there.
+A track can go through a bus on its way to the Main strip. One level, one place, one equalizer and one row of effects then work on all the tracks that go there.
 
 To send two tracks through a bus:
 
@@ -214,7 +213,7 @@ To make the drums push a pad down:
 
 The box **Where it goes** of the **Console** shows the link as a dotted line from the drums to the pad.
 
-## Finishing on the master
+## Finishing on the Main strip
 
 Choose **Finish** in the box **Main** to [measure loudness and compare a recording](reference.md).
 
@@ -355,7 +354,7 @@ bus.level bus=music value=glue_.value
 say f"{song.buses[music].name} has {len(song.buses[music].inserts)} insert"
 ```
 
-The master comes last. Raise the first control and listen to the attack of the kick drum.
+The Main strip comes last. Raise the first control and listen to the attack of the kick drum.
 
 ```spl
 let loud = slider("loud", "Drive into the limiter, dB", 0, 12, 3)
@@ -385,7 +384,7 @@ end
 - A track that plays into a bus keeps its own sends.
 - **S** on a bus plays only what goes into it. **S** on a track plays the track with its sends.
 - A song has up to thirty-two tracks and sixteen buses. [The limits of the song](limits.md#what-a-song-may-use) can also set a budget for its effects.
-- In a script, a track whose output is a bus that does not exist plays to the master. Add the bus before you choose it.
+- In a script, a track whose output is a bus that does not exist plays to the Main strip. Add the bus before you choose it.
 - [Commands for inserts](ref/cmd-insert.md) and [`mix.smartUndo`](ref/cmd-mix.md#mix-smartundo) work in scripts only.
 
 ## Related topics
@@ -394,4 +393,4 @@ end
 - [Automation](automation.md) moves the controls of the mix while the song plays.
 - [Export](exporting.md) writes the finished mix to a file.
 - [The effect types](ref/ref-inserts.md) lists every setting.
-- [Commands for tracks](ref/cmd-track.md) has the commands of the buses, and [commands for the mix](ref/cmd-mix.md) those of the master.
+- [Commands for tracks](ref/cmd-track.md) has the commands of the buses, and [commands for the mix](ref/cmd-mix.md) those of the Main strip.

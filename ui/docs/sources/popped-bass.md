@@ -12,7 +12,7 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `gb` | GarageBand Sampler Files | Apple | unknown, excluded commercial or bundled library | `not open` | The fitted sets are Turkish Oud Lute, Japanese Koto, Celtic Hammered Dulcimer, Muted Electric Guitar, Acoustic Harmonics, Slapped Electric Bass, Fretless Electric Bass and Indian Sitar. See tools/model_lab/heard.py:95–106. |
+| `gb` | Bundled sampler files | See source register | unknown, excluded commercial or bundled library | `not open` | The fitted sets are Turkish Oud Lute, Japanese Koto, Celtic Hammered Dulcimer, Muted Electric Guitar, Acoustic Harmonics, Slapped Electric Bass, Fretless Electric Bass and Indian Sitar. See tools/model_lab/heard.py:95–106. |
 
 ## Rebuild / replacement status
 

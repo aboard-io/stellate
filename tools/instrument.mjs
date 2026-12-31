@@ -1,7 +1,7 @@
 import { spiralMesh } from '../parts/spiral/part.mjs';
 import * as windbow from '../parts/windbow/part.mjs';
 import * as bowedneck from '../parts/bowedneck/part.mjs';
-import { carved } from '../parts/plucked/carve.mjs';
+import { carved, lapSeat } from '../parts/plucked/carve.mjs';
 import { finishPlucked } from '../parts/plucked/finish.mjs';
 import { pluckedSupport } from '../parts/plucked/shapes.mjs';
 import { resolve } from 'node:path';
@@ -235,7 +235,13 @@ export function assemble(parts, ref = parts[fit], room = false) {
   // Electric bodies, plates and heads replace the measured stock.
   const carved = guitar && parts.top && ['electric-guitar','overdriven-guitar',
     'finger-bass','fretless-bass'].includes(spec.name);
-  if (carved) spec.draw = finishPlucked(spec, parts).draw;
+  if (carved) {
+    spec.draw = finishPlucked(spec, parts).draw;
+    if (shop.support?.type === 'lap') {
+      const tip = shop.support.tip ?? -12;
+      shop.hold('lap', { ...shop.support, tip, seat: lapSeat(spec.draw, tip) });
+    }
+  }
   if (room && !shop.support) spec.masses = shop.boxes.map(b=>Math.max(.001,b.grams));
   const placed = shop.support ? mounted(spec,shop.boxes,shop.support) : spec;
   const out = guitar && !carved ? finishPlucked(placed, parts) : placed;

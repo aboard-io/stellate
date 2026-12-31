@@ -69,10 +69,10 @@ struct Rig {
 const std::string patch = "{\"name\":\"P\",\"algo\":11,\"filter\":1,\"cut\":90,\"level\":90,\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":100,\"env\":{\"a\":1,\"d\":200,\"s\":80,\"r\":40}}]}";
 // a pattern of 16 steps in C MINOR whose keys C4 to C5 are a LIFE SUB (8 rows), and a B pattern with one note
 std::string song(const std::string& life, const std::string& sections, int s = 0, int len = 16) {
-    return "{\"v\":3,\"name\":\"T\",\"seed\":7,\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":100,\"human\":0,\"follow\":\"OFF\",\"patch\":" + patch +
+    return "{\"v\":5,\"name\":\"T\",\"seed\":7,\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":100,\"human\":0,\"follow\":\"OFF\",\"patch\":" + patch +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[],\"subs\":[{\"type\":\"LIFE\",\"s\":" + std::to_string(s) + ",\"len\":" + std::to_string(len) + ",\"lo\":60,\"hi\":72,\"sel\":0,\"vars\":[{\"rep\":1,\"notes\":[]}],\"life\":" + life + "}]},"
            "{\"name\":\"B\",\"len\":16,\"notes\":[{\"s\":0,\"n\":40,\"l\":1,\"v\":100}]}]}],"
-           "\"scenes\":[{\"id\":\"a\",\"name\":\"A\",\"pats\":[0]},{\"id\":\"b\",\"name\":\"B\",\"pats\":[1]}],\"sections\":[" + sections + "],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+           "\"scenes\":[{\"id\":\"a\",\"name\":\"A\",\"pats\":[0]},{\"id\":\"b\",\"name\":\"B\",\"pats\":[1]}],\"sections\":[" + sections + "],\"buses\":[]}";
 }
 // what the machine says picture g is, from step `at` of the song on
 void picture(std::vector<Hit>& o, const LifeSpec& s, const LifeVoice& v, int g, long at, int step = 1) {

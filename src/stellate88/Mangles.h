@@ -20,7 +20,7 @@ enum MangleType {
     MG_FOLLOW, MG_SCALE, MG_CHORD, MG_HARMONY, MG_STRUM, MG_OCTAVE, MG_SLIDE, MG_VELOCITY, MG_HUMANIZE, MG_THIN,
     MG_ROLL, MG_ECHO, MG_DEVELOP, MG_JOIN, MG_SPLIT, MG_USER, MG_COUNT
 };
-// The note microcode (49, MANGLER DESIGN). Ops: as the VSE-88's pixel microcode's arithmetic (32-bit, wrapping; a division by 0 is 0,
+// The note microcode (49, MANGLER DESIGN). Ops: integer arithmetic (32-bit, wrapping; a division by 0 is 0,
 // MOD floored), and the music's: HASH a die 0..99, SNAP into the scale, DEG scale degrees up or down, TONE a chord tone;
 // EMIT a: more than one note of one (R[a] copies: while COPY + 1 < R[a], the note so far is sent and the program runs
 // again for the next copy); DIGIT a table of digits (digit b of a); FADE 1000 softened a% b times over (55), SEMIS key a moved by b half steps.

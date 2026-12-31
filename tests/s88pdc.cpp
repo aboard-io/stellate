@@ -42,11 +42,11 @@ std::string sineTrack(const char* name, int note, const std::string& extra = "",
     return std::string("{\"name\":\"") + name + "\"" + extra + ",\"mode\":0,\"level\":80,\"pan\":0,\"patch\":{\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,\"ops\":[{\"type\":\"OSC\",\"wave\":0" +
            ",\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":0}}]}" + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]}]}";
 }
-std::string song(const std::vector<std::string>& tracks, const std::string& extra = "", const std::string& fx = "[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]") {
+std::string song(const std::vector<std::string>& tracks, const std::string& extra = "") {
     std::string t, pats;
     for (size_t k = 0; k < tracks.size(); ++k) { t += (k ? "," : "") + tracks[k]; pats += (k ? ",0" : "0"); }
-    return "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + t + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats +
-           "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":" + fx + ",\"machine\":{\"dac\":\"CLEAN\"}" + extra + "}";
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + t + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats +
+           "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"machine\":{\"dac\":\"CLEAN\"}" + extra + "}";
 }
 // a bus with no insert, or one (its first slot made the test delay by `late`)
 const char* BUS = ",\"buses\":[{\"name\":\"G1\",\"level\":100,\"pan\":0,\"inserts\":[{\"type\":\"FILTER\",\"on\":0}]}]";
@@ -176,23 +176,24 @@ int main() {
     }
     // ---------------------------------------------------------------- the sends: a late track's, a late bus's tracks'
     {
-        const char* ECHO = "[{\"type\":\"ECHO\",\"ret\":100,\"p\":[40,30,50,100]},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]";
+        const char* ECHO = R"(,"buses":[{"level":100,"inserts":[{"type":"DELAYLAB","mix":50}]}])";
         // (the strips at 0: what is heard is the sends alone, taken before the faders)
         const std::string a = sineTrack("A", 45, ",\"phase\":1,\"level\":0,\"sends\":[80,0,0],\"sendPre\":[1,0,0]"), b = sineTrack("B", 45, ",\"level\":0,\"sends\":[80,0,0],\"sendPre\":[1,0,0]");
         auto fix = [](std::string s) { const size_t k = s.find(",\"level\":80"); return k == std::string::npos ? s : s.erase(k, 11); };
-        const Out on = render(song({ fix(a), fix(b) }, "", ECHO), 2, { { 0, 0, N } });
-        const Out off = render(song({ fix(a), fix(b) }, "", ECHO), 2, { { 0, 0, N } }, false);
+        const Out on = render(song({ fix(a), fix(b) }, ECHO), 2, { { 0, 0, N } });
+        const Out off = render(song({ fix(a), fix(b) }, ECHO), 2, { { 0, 0, N } }, false);
         const double c = db(rms(on.L, size_t(0.5 * SR))), d = db(rms(off.L, size_t(0.5 * SR)));
         check(c < -100 && d > -40, "two sends into an ECHO, one late: they cancel at its return (" + std::to_string(c) + " dB; off: " + std::to_string(d) + " dB)");
-        const std::string ga = fix(sineTrack("A", 45, ",\"phase\":1,\"out\":1,\"level\":0,\"sends\":[80,0,0],\"sendPre\":[1,0,0]"));
-        const Out g = render(song({ ga, fix(b) }, BUS, ECHO), 2, { { -1, 0, N } });
+        const std::string ga = fix(sineTrack("A", 45, ",\"phase\":1,\"out\":2,\"level\":0,\"sends\":[80,0,0],\"sendPre\":[1,0,0]"));
+        const char* both = R"(,"buses":[{"level":100,"inserts":[{"type":"DELAYLAB","mix":50}]},{"level":100,"inserts":[{"type":"FILTER","on":0}]}])";
+        const Out g = render(song({ ga, fix(b) }, both), 2, { { -2, 0, N } });
         const double e = db(rms(g.L, size_t(0.5 * SR)));
         check(e < -100, "a bus late, its track's send held to meet the other track's at the return (" + std::to_string(e) + " dB)");
     }
     // ---------------------------------------------------------------- a KEY: the gate opens as the key is heard
     {
         const std::string K = sineTrack("KEY", 57, "", true);
-        const std::string G = sineTrack("GATED", 45, ",\"inserts\":[{\"type\":\"FILTER\",\"on\":0},{\"type\":\"NOISE GATE\",\"p\":[40,100,0,0],\"key\":0}]");
+        const std::string G = sineTrack("GATED", 45, ",\"inserts\":[{\"type\":\"FILTER\",\"on\":0},{\"type\":\"LIMITLAB\",\"p\":[35,100,0,0,0,39,50,50,60,14],\"key\":0}]");
         const Out on = render(song({ K, G }), 2, { { 1, 0, N } });
         const Out off = render(song({ K, G }), 2, { { 1, 0, N } }, false);
         const size_t from = size_t(0.6 * SR); // (the second burst, half a bar in)

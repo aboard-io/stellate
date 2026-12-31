@@ -173,7 +173,7 @@ try {
     assert.ok(backLh && backLh.notes.some(n => n.n === 48), 'grand-staff LH preserved across .mxl');
 
     const songBack = S.toSong(backMxl, lib).song;
-    assert.deepEqual(Schema.validate(Schema.migrate(clone(songBack))), [], 're-imported orchestral song passes schema validation');
+    assert.deepEqual(Schema.validate(Schema.readSong(clone(songBack))), [], 're-imported orchestral song passes schema validation');
     const lhTrack = songBack.tracks.find(t => t.playsInto >= 0);
     assert.ok(lhTrack && /Piano/i.test(songBack.tracks[lhTrack.playsInto]?.name || ''), 'grand-staff playsInto restored in Song');
     ok('orchestral multi-instrument + grand-staff playsInto + <transpose> .musicxml/.mxl round-trip');
@@ -238,7 +238,7 @@ try {
     Doc.dispatch([window.S88Ops.set(['tracks', 1, 'patterns', patIdx, 'notes'], [{ s: 0, n: 60, l: 8, v: 90, vc: 1 }, { s: 4, n: 64, l: 4, v: 88, vc: 1 }])], { label: 'VC1' });
     Doc.dispatch(E.addNotes(M.song, 1, patIdx, [{ s: 2, n: 60, l: 4, v: 85, vc: 2 }]), { label: 'VC2' });
     const pat = M.song.tracks[1].patterns[patIdx];
-    assert.deepEqual(Schema.validate(Schema.migrate(clone(M.song))), [], 'multi-voice song passes schema validation');
+    assert.deepEqual(Schema.validate(Schema.readSong(clone(M.song))), [], 'multi-voice song passes schema validation');
     const c4s = pat.notes.filter(x => x.n === 60).sort((a, b) => (a.vc || 1) - (b.vc || 1));
     assert.equal(c4s.length, 2, 'both overlapping same-pitch notes in distinct voices kept');
     assert.equal(c4s[0].l, 8, 'vc 1 note was NOT truncated by vc 2');
@@ -269,7 +269,7 @@ try {
     const polyMxl = await MX.writeMxl(polyScore);
     const openedPoly = await MX.open(polyMxl, 'poly.mxl');
     const polyImported = S.toSong(openedPoly, lib);
-    assert.deepEqual(Schema.validate(Schema.migrate(clone(polyImported.song))), [], 'MX.open -> toSong multi-voice song passes schema validation');
+    assert.deepEqual(Schema.validate(Schema.readSong(clone(polyImported.song))), [], 'MX.open -> toSong multi-voice song passes schema validation');
     const impTrack = polyImported.song.tracks.find(tr => tr.patterns.some(pt => pt.notes.some(x => x.n === 60)));
     assert.ok(impTrack, 'imported multi-voice track found');
     const impC4s = impTrack.patterns.flatMap(pt => pt.notes).filter(x => x.n === 60);
@@ -386,7 +386,7 @@ try {
     assert.deepEqual(readBack.parts[0].notes.map(x => x.n), expectedPlaybackNotes, 'MX.read unfolds 3x repeat with 1,2 vs 3 endings');
 
     const { song } = S.toSong(readBack, lib);
-    assert.deepEqual(Schema.validate(Schema.migrate(clone(song))), [], 'repeat song passes schema validation');
+    assert.deepEqual(Schema.validate(Schema.readSong(clone(song))), [], 'repeat song passes schema validation');
     assert.ok(song.score?.repeats?.length >= 1, 'song.score.repeats populated from MusicXML');
     assert.ok(song.score?.playMap?.playOrder, 'song.score.playMap populated');
 
@@ -487,7 +487,7 @@ try {
     for (const r of M.song.score?.repeats || []) assert.ok(r.fromBar >= 0 && r.toBar <= maxB && r.fromBar < r.toBar, 'no stale out-of-range repeat after remove');
     for (const j of M.song.score?.jumps || []) assert.ok(j.bar >= 0 && j.bar < maxB, 'no stale out-of-range jump after remove');
     for (const rst of M.song.score?.rests || []) assert.ok(rst.bar >= 0 && rst.bar < maxB, 'no stale out-of-range rest after remove');
-    assert.deepEqual(Schema.validate(Schema.migrate(clone(M.song))), [], 'song remains schema-valid after section ops on song.score');
+    assert.deepEqual(Schema.validate(Schema.readSong(clone(M.song))), [], 'song remains schema-valid after section ops on song.score');
     ok('S88ScoreFollow updates/invalidates song.score across Arrange section ops');
   }
 

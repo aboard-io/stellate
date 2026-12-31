@@ -406,10 +406,10 @@ int main() {
         Voice6 v; v.op(1)[fmv::OL] = 99; v.op(2)[fmv::OL] = 70; v.op(2)[fmv::FC] = 2; v.op(1)[fmv::R4] = 70;
         for (int i = 0; i < fmv::LEN6; ++i) fm += (i ? "," : "") + std::to_string(v.p[i]);
         fm += "]";
-        const std::string song = "{\"v\":3,\"name\":\"F\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"pan\":0,"
+        const std::string song = "{\"v\":5,\"name\":\"F\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"pan\":0,"
             "\"sends\":[0,0,0],\"follow\":\"OFF\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,\"ops\":[{\"type\":\"FM6\",\"wave\":0,\"level\":100,\"env\":{\"a\":2000,\"d\":10,\"s\":0,\"r\":10},\"fm\":" + fm + "},"
             "{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"lfo\":[{\"shape\":0,\"rate\":70},{\"shape\":7,\"rate\":30}],\"mod\":[]},\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[{\"s\":0,\"n\":60,\"l\":4,\"v\":100}]}]}],"
-            "\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"HALL\",\"ret\":0},{\"type\":\"ECHO\",\"ret\":0},{\"type\":\"ENSEMBLE\",\"ret\":0}]}";
+            "\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[]}";
         Studio st;
         st.prepare(SR, 256);
         std::string ui = "ui";

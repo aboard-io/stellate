@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { maxDelta, part, playPatch } from '../../tests/instruments/fixture.mjs';
 import { assemble, performance, readParts } from '../../tools/instrument.mjs';
-import { engine, peak } from '../../tests/table/harness.mjs';
+import { peak } from '../../tests/table/harness.mjs';
 
 test('mridangam remixes: heavier soru lowers pitch, lighter walnut shell changes damping/weight, strokes route left/right', async () => {
   const stock = assemble(readParts('mridangam'));
@@ -12,9 +13,9 @@ test('mridangam remixes: heavier soru lowers pitch, lighter walnut shell changes
 
   // Remix: thicker black soru loading + walnut shell (higher loss, lighter) + harder hand striker
   const low = readParts('mridangam');
-  low.soru.wall = 0.0044;
-  low.body.of = 'walnut';
-  low.lhand.of = 'maple';
+  part(low, 'soru').wall = 0.0044;
+  part(low, 'body').of = 'walnut';
+  part(low, 'lhand').of = 'maple';
   const remixed = assemble(low);
   const op0 = performance(stock, 60).patch.ops[0];
   const op1 = performance(remixed, 60).patch.ops[0];
@@ -24,15 +25,10 @@ test('mridangam remixes: heavier soru lowers pitch, lighter walnut shell changes
   assert(op1.damp > op0.damp, `expected higher-loss walnut shell to damp faster, got ${op1.damp} vs ${op0.damp}`);
   assert(remixed.grams < stock.grams, `expected walnut (610) lighter than rosewood (835): ${remixed.grams} vs ${stock.grams}`);
 
-  const play = async patch => {
-    const e = await engine(64);
-    e.call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: 1 }] }));
-    e.midi(0x90, 67, 100); // tham
-    return e.render(0.25).L;
-  };
+  const play = async (/** @type {object} */ patch) => (await playPatch(patch, 67, 0.25, 64, 100)).L; // tham
   const a = await play(performance(stock, 67).patch);
   const b = await play(performance(remixed, 67).patch);
   assert(peak({ L: b, R: b }) > 0.001);
-  const delta = a.reduce((m, x, i) => Math.max(m, Math.abs(x - b[i])), 0);
+  const delta = maxDelta(a, b);
   assert(delta > 0.005, `expected audible remix difference, got ${delta}`);
 });

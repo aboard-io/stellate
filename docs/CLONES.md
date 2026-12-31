@@ -55,7 +55,7 @@ Measured by `build/monos` (`tests/monos.cpp`), in the native build:
 | A sample, one voice, on a busy shared machine | 134 to 330 ns. Not a proof of the budget |
 
 The 72 presets are trimmed to the loudness of the others (`tools/rack_levels.mjs`). Played for five seconds each with their own
-patterns, all 72 sound, none has an offset, and four touch the master's limiter (`snapper-kick`, `tandem-picnic`, `tandem-sprint`,
+patterns, all 72 sound, none has an offset, and four touch the Main strip's limiter (`snapper-kick`, `tandem-picnic`, `tandem-sprint`,
 `triphammer-chain`). The pages' 60 controls are each heard, and none
 clicks or drops out under a held note (`tests/synthbook-real.test.mjs`). The 18 claims in the six records pass the book's ear.
 
@@ -156,7 +156,7 @@ we chose to put it, held there by the test. Most are ours.
 | CASCADE tom, a triangle: third harmonic over first | 0.109 | 0.111 |
 | CASCADE tom's noise, two octaves up | 69 dB down; the filter shuts as the drum falls | a four-pole low-pass, published. 48 dB standing still |
 
-Through the whole engine, the examples of 13 seconds: peaks at or under the master's ceiling of -1 dB, -18 to -21 dB on average, silence
+Through the whole engine, the examples of 13 seconds: peaks at or under the Main strip's ceiling of -1 dB, -18 to -21 dB on average, silence
 when nothing plays, 8 to 11% of one core of a shared machine, of which 1% is the engine alone. A voice costs 13 to 360 ns a
 sample (the older drums, 12 to 235). All kits of all five were run: none has an offset, and the largest jump from one sample to the next in a drum
 that rings is under 0.15, which is its stroke.

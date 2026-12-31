@@ -56,7 +56,7 @@ S88_API void s88_init(double sampleRate, int block) {
     if (!studio) {
         auto primer = std::make_unique<s88::Studio>();
         primer->prepare(sampleRate, 128);
-        primer->setSong(std::string(R"({"v":4,"tracks":[{"mode":0,"patch":{"algo":11,"ops":[
+        primer->setSong(std::string(R"({"v":5,"tracks":[{"mode":0,"patch":{"algo":11,"ops":[
             {"type":"BUILT","level":100,"inst":{"instrument":"head","parts":[
                 {"id":"b","kind":"bus"},{"id":"d","kind":"ddsp","set":{"program":163,"morphTarget":163}},
                 {"id":"f","kind":"filter.svf"}],"joins":[{"excite":"d","on":"b"}],

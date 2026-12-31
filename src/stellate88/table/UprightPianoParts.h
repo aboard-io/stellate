@@ -3,7 +3,7 @@
 #include "../Model.h"
 namespace s88::parts {
 struct UprightPianoParts {
-    static constexpr int type = OP_STRUCK, model = 16;
+    static constexpr int type = OP_PIANO, model = 2;
     struct Voice { int note; double ratio, x, y, z, damp, snap, cons, breath, body; };
     static constexpr Voice voices[] = {
         { 21, 1, 64, 64, 64, 50, 50, 0, 0, 50 },

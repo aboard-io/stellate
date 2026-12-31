@@ -3,8 +3,24 @@
 'use strict';
 module.exports = (H, assert) => {
   const T = {}, M = H.M, C = window.S88C, Doc = window.S88Doc, A = window.S88App, eq = assert.deepStrictEqual;
-  const tr = k => M.song.tracks[k];
+  const tr = (/** @type {number} */ k) => M.song.tracks[k];
 
+  T['stage: two independent voices keep their height and motion through save, undo and leave'] = () => {
+    const t = M.song.tracks.findIndex((/** @type {{mode:number}} */ x) => x.mode !== 3);
+    C.exec('stage.split', { t, count: 2 });
+    const first = tr(t).voicePlaces[0], second = { t, v: 1 };
+    C.exec('stage.height', { ...second, value: 63 });
+    C.exec('stage.lfo', { ...second, shape: 3, rate: 78, sync: 1, phase: 145 });
+    const voices = tr(t).voicePlaces;
+    eq(voices[0], first);
+    eq([voices[1].height, voices[1].lfo.shape, voices[1].lfo.phase], [63, 3, 145]);
+    eq(M.readSong(JSON.parse(JSON.stringify(M.song))).tracks[t].voicePlaces, voices);
+    Doc.seal?.();
+    C.exec('stage.leave', { t });
+    assert(!tr(t).voicePlaces);
+    Doc.undo();
+    eq(tr(t).voicePlaces, voices);
+  };
   T['stage: turned on, everyone comes on where their pan is, and off again each plays by its pan'] = () => {
     const pans = M.song.tracks.map(t => t.pan || 0), was = JSON.stringify(M.song); Doc.seal?.();
     C.exec('stage.on');
@@ -48,7 +64,7 @@ module.exports = (H, assert) => {
     const go = target => window.S88Automation.goes(M.song, { target }).path;
     eq(go({ track: t, param: 'depth' }), ['tracks', t, 'depth']); eq(go({ module: 'master', param: 'stage_size' }), ['stage', 'size']); eq(go({ module: 'bus', k: 0, param: 'bus_depth' })?.at(-1), 'depth');
     const S = window.S88Schema; eq(S.validate(M.song), []);
-    const s = S.migrate(JSON.parse(JSON.stringify(M.song))), kept = s.song || s; eq(kept.stage, M.song.stage); eq(kept.tracks[t].depth, A.stage.FRONT);
+    const s = S.readSong(JSON.parse(JSON.stringify(M.song))), kept = s.song || s; eq(kept.stage, M.song.stage); eq(kept.tracks[t].depth, A.stage.FRONT);
     C.exec('mix.ab', { v: 1 }); C.exec('stage.leave', { t }); C.exec('mix.ab', { v: 0 }); eq(tr(t).depth, A.stage.FRONT); // (the other mix has its own places)
   };
   T['stage: a track that is frozen or bounced goes on standing where it stood'] = async () => {

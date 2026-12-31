@@ -1146,7 +1146,7 @@ function mountViews() {
   const w = Object.create(win);
   w.S88Plain = { h, icon: h, range: h, choice: h, ICONS: {} };
   w.S88Icons = null;
-  for (const name of ['kit/transform-grid', 'daw-writing']) {
+  for (const name of ['surface-kit', 'kit/transform-grid', 'daw-writing']) {
     const code = fs.readFileSync('ui/' + name + '.js', 'utf8');
     Function('window', 'document', code)(w, doc);
   }

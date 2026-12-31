@@ -8,7 +8,7 @@ export const band = (state, players, o = {}) => {
   const s = M.initSong(1), bars = o.bars || 8, len = Math.min(256, 16 * bars);
   const track = (name, notes, host, more = {}) => {
     const p = M.newPattern('A', len); p.notes = (notes || []).map(([at, n, l, v]) => M.note({ s: Math.floor(at), o: Math.round((at % 1) * 100), n, l, v: v || 100 }));
-    const tr = M.newTrack(0, { name, mode: 0, patterns: [E.pattern3(p)], out: 0, inserts: [] });
+    const tr = M.newTrack(0, { name, mode: 0, patterns: [E.fillPattern(p)], out: 0, inserts: [] });
     return Object.assign(tr, { level: 80, pan: 0, sends: [], host, ...more });
   };
   s.sections = [Object.assign({}, s.sections[0], { bars: Math.max(bars, 8) })];

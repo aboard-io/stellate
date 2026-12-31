@@ -89,7 +89,7 @@ int main() {
 
     // ---------------------------------------------------------------- every program sounds
     auto play = [&](const Json& patch, int note, int vel, double secs, int mode = 0) {
-        const std::string song = "{\"v\":2,\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":" + std::to_string(mode) + ",\"level\":100,\"patch\":" + patch.dump() + "}]," + DRY + "}";
+        const std::string song = "{\"v\":5,\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":" + std::to_string(mode) + ",\"level\":100,\"patch\":" + patch.dump() + "}]," + DRY + "}";
         if (!st.setSong(song)) std::printf("bad song\n");
         e.allOff();
         std::vector<float> L(BLOCK), R(BLOCK), out;
@@ -147,7 +147,7 @@ int main() {
 
     // ---------------------------------------------------------------- a MIDI program change picks a program
     {
-        const std::string song = "{\"v\":2,\"bpm\":120,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"midiCh\":1,\"level\":100,\"patch\":{\"name\":\"X\",\"ops\":[{\"type\":\"OSC\"}]}},"
+        const std::string song = "{\"v\":5,\"bpm\":120,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"midiCh\":1,\"level\":100,\"patch\":{\"name\":\"X\",\"ops\":[{\"type\":\"OSC\"}]}},"
                                  "{\"name\":\"B\",\"mode\":0,\"midiCh\":10,\"level\":100,\"patch\":{\"name\":\"Y\",\"ops\":[{\"type\":\"OSC\"}]}},"
                                  "{\"name\":\"C\",\"mode\":3,\"midiCh\":3,\"level\":100}]," + std::string(DRY) + "}";
         st.setSong(song);

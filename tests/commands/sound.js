@@ -124,6 +124,12 @@ end`);
         H.eng('stop'); H.eng('allOff');
         const quiet = peak(); assert(quiet < 1e-6, 'panic ' + [master, i, quiet]);
       }
+      // The new document can reach the audio thread before its queued Stop.
+      H.eng('play');
+      assert(peak() > .01);
+      H.eng('stop');
+      assert(H.eng('setSong', [JSON.stringify(s), 1]));
+      assert(peak() < 1e-6, 'Stop and reopen in one block ' + master);
     }
   };
   return T;

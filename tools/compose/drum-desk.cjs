@@ -18,7 +18,7 @@ async function drumDesk() {
   for (const f of ['daw-note-space', 'daw-note-hands', 'daw-note-drums', 'kit/hold']) require(`../../ui/${f}.js`);
   const Kit = window.S88DawNoteDrums, Space = window.S88DawNoteSpace;
   // a new song (ui/daw.js blank): a kit of eight, two empty bars, one part of eight
-  const s = window.S88Schema.migrate(M.initSong(4)), kits = window.S88L.loadPresets('kits'), kit = kits.find(k => k.name === 'Room kit, sampled')?.kit;
+  const s = window.S88Schema.readSong(M.initSong(4)), kits = window.S88L.loadPresets('kits'), kit = kits.find(k => k.name === 'Room kit, sampled')?.kit;
   if (!kit || !s.tracks[0] || !s.scenes[0]) throw Error('Missing drum setup');
   s.name = 'NEW SONG'; s.bpm = 110;
   Object.assign(s.tracks[0], { name: 'DRUMS', mode: 3, follow: 'OFF', kit: kit.slice(0, 8).map((p, k) => M.patch({ note: 36 + k, ...O.clone(p) })) });

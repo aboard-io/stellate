@@ -28,111 +28,13 @@ interface MenuItem {
 interface CubePlace { x: number; y: number; z: number; time?: number; sync?: number; smooth?: number }
 /** a path as a cube shows it: its places, its loop and release points, where the engine has it */
 interface CubePath { places: CubePlace[]; loop?: number; rel?: number; col?: Colour; live?: number[] | null; song?: boolean; axis?: 'x' | 'y' | 'z'; name?: string }
-type VseStats = { layers?: number[]; cost: number; next: number; budget: number; drawn: number; frame: number; vram: number };
-/** the chip's calls (a backend's: the WebAssembly module's, or a port's) */
-interface VseChip {
-  /** the chip anew at 30 or 25 frames a second, WIDE or not: the picture's size */
-  start(fps: number, wide: number): { w: number; h: number };
-  set(ch: number, param: number, v: number): void;
-  master(param: number, v: number): void;
-  text(ch: number, s: string): void;
-  title(l1: string, l2: string, sung: number, frac: number, dots: number): void;
-  crawl(s: string | null, speed: number, bg: number, fg: number): void;
-  cart(on: number | boolean): void;
-  disk(on: number | boolean): void;
-  /** a clip memory slot ({pal: 256 12-bit colours, frames, its colour cycling}, or null to empty it): the frames that fitted */
-  clip(slot: number, c: { pal: ArrayLike<number>; frames: ArrayLike<number>[]; cycle?: VidCycle[] } | null): number;
-  /** a slot's colour cycling alone (43.18): its ranges, in order (a backend without it: the whole clip again) */
-  cycle?(slot: number, ranges: VidCycle[] | undefined): void;
-  /** a channel's pixel microcode (43.20): slot 0 USER source, 1 USER effect, 2 USER wipe; null none. false: refused */
-  prog?(ch: number, slot: number, ints: number[] | null): boolean;
-  /** MOTION and SOLID (43.33): a scene list into a clip slot (null: none). false: refused */
-  scene?(slot: number, ints: ArrayLike<number> | null): boolean;
-  /** the slot's scene's time, in 256ths of a sixteenth */
-  sceneTime?(slot: number, t: number): void;
-  /** the slot's scene drawn now at t (the tests): its frame (320 x 200) and what it cost */
-  sceneDraw?(slot: number, t: number): { px: Uint8Array; cost: number; pixels: number; tris: number } | null;
-  pitch(bars: { start: number; len: number; note: number }[]): void;
-  noteOn(ch: number, n: number, v: number): void;
-  noteOff(ch: number, n: number): void;
-  allOff(): void;
-  /** a frame period: true if it drew a new picture */
-  tick(sample?:boolean): boolean;
-  stats(): VseStats;
-  opacity(ch: number): number;
-  note(ch: number): number;
-  checksum(): number;
-  /** the picture, w x h x 4 (copy false: a view, good until the next call) */
-  rgba(copy: boolean): Uint8Array;
-  wipeCount(): number;
-  wipeFamilies(): number;
-  wipeFamily(i: number): number;
-  wipeName(i: number): string;
-  familyName(f: number): string;
-  wipeIcon(i: number, w: number, h: number): Uint8Array;
-  /** one line of the type ROM's letters (PAINT's TEXT, 43.18): a coverage mask, w x h, left 8 px in, its baseline at size * 5 / 4 + 4; width: what the line takes. A backend without it: none */
-  type?(font: number, size: number, s: string): { w: number; h: number; mask: Uint8Array; width: number } | null;
-}
-/** the module's factory (VSE88): its options to the module */
-type VseFactory = (o: { wasmBinary?: ArrayBuffer | Uint8Array; print(): void; printErr(): void }) => Promise<unknown> | unknown;
-/** window.S88Vse: the calls, to whichever backend is in, and the loading */
-interface S88VseApi extends VseChip {
-  independent(): Promise<VseChip>;
-  /** a channel's parameters by number (src/vse88/VseApi.cpp's VseParam) */
-  P: Record<'GEN' | 'SEED' | 'SPEED' | 'FADER' | 'BLEND' | 'MUTE' | 'SOLO' | 'ENV_ON' | 'A' | 'D' | 'S' | 'R' | 'X' | 'Y' | 'ZOOM' | 'LEVEL' | 'WIPE' | 'WIPE_POS' | 'CLIP' | 'LOOP_A' | 'LOOP_B' | 'PINGPONG' | 'WIPE_SOFT' | 'WIPE_BORDER' | 'WIPE_BCOL' | 'WIPE_REV' | 'FONT' | 'LOOK' | 'K0' | 'ROT_X' | 'ROT_Y' | 'ROT_Z' | 'EYE' | 'CLIP_BEATS' | 'SONG_STEP' | 'CLIP_AGE' | 'CLIP_RATE' | 'CLIP_OFFSET' | 'CLIP_REPEAT' | 'CLIP_REVERSE' | 'CLIP_HOLD' | 'MIRROR' | 'HUE_STEP' | 'JOIN' | 'STRIDE' | 'ALTERNATE' | 'FLIP' | 'CLOCK_TEMPO', number>;
-  /** the master's (VseMaster) */
-  MS: Record<'TRAILS' | 'ECHO' | 'ECHO_MIX' | 'STROBE' | 'SCAN' | 'PULSE' | 'TEMPO' | 'AA' | 'PREVIEW_FRAME', number>;
-  state: 'OFF' | 'LOADING' | 'ON' | 'NONE';
-  /** the reason when NONE */
-  why: string;
-  SCRIPT_MS: number;
-  factory: VseFactory | null;
-  wasmBinary: ArrayBuffer | Uint8Array | null;
-  useFactory(f: VseFactory | null): void;
-  use(b: VseChip | null): void;
-  ready(): boolean;
-  backend(): VseChip | null;
-  load(): Promise<void> | null;
-  /** the backend's type, or null where it has none */
-  type(font: number, size: number, s: string): { w: number; h: number; mask: Uint8Array; width: number } | null;
-  /** the backend's scenes (43.33), or nothing where it has none */
-  scene(slot: number, ints: ArrayLike<number> | null): boolean;
-  sceneTime(slot: number, t: number): void;
-  sceneDraw(slot: number, t: number): { px: Uint8Array; cost: number; pixels: number; tris: number } | null;
-}
-/** the module's colour cycling (43.18; a module built before has none) */
-interface VseModule {
-  _vse_clip_cycle_clear?: (slot: number) => void; _vse_clip_cycle_add(slot: number, lo: number, hi: number, rate: number, beat: number, rev: number, on: number): void;
-  _vse_clip_cycles(slot: number): number;
-  /** MOTION and SOLID (43.33): a module built before has none */
-  _vse_scene_buf?: (n: number) => number; _vse_scene?: (slot: number, n: number) => number; _vse_scene_time?: (slot: number, t: number) => void;
-  _vse_scene_draw?: (slot: number, t: number) => number; _vse_scene_stat(k: number): number; _vse_scene_px(slot: number): number;
-}
-/** emscripten's module for the chip (src/vse88/VseApi.cpp's exports) */
-interface VseModule {
-  HEAPU8: Uint8Array; HEAPU16: Uint16Array;
-  _vse_buf(): number; _vse_ibuf?: () => number; _vse_prog?: (ch: number, slot: number, n: number) => number; HEAP32?: Int32Array; _vse_size?: (wide: number) => void; _vse_w(): number; _vse_h(): number; _vse_init(fps: number): void;
-  _vse_set(ch: number, p: number, v: number): void; _vse_master(p: number, v: number): void; _vse_text(ch: number, n: number): void;
-  _vse_title(n1: number, n2: number, sung: number, frac: number, dots: number): void; _vse_crawl(n: number, speed: number, bg: number, fg: number): void;
-  _vse_cart?: (on: number) => void;
-  _vse_disk?: (on: number) => void;
-  _vse_clip_alloc(slot: number, frames: number): number; _vse_clip_pal(slot: number): number; _vse_clip_frame(slot: number, f: number): number;
-  _vse_pitch_clear(): void; _vse_pitch_add(start: number, len: number, note: number): void;
-  _vse_note_on(ch: number, n: number, v: number): void; _vse_note_off(ch: number, n: number): void; _vse_all_off(): void;
-  _vse_tick(): number;
-  _vse_sample(): number;
-  _vse_layer_cost(layer:number): number;
-  _vse_cost(): number; _vse_next_cost(): number; _vse_budget(): number; _vse_frames_drawn(): number; _vse_frame_no(): number; _vse_vram(): number;
-  _vse_opacity(ch: number): number; _vse_note(ch: number): number; _vse_checksum(): number; _vse_rgba(): number;
-  _vse_wipe_count(): number; _vse_wipe_families(): number; _vse_wipe_family(i: number): number; _vse_wipe_name(i: number): number;
-  _vse_wipe_family_name(f: number): number; _vse_wipe_icon(i: number, w: number, h: number): number;
-  _vse_type?(font: number, size: number, n: number): number; _vse_type_w(): number;
-}
 /** a word over the notes (W.labels): i the note it sits on, e the note it edits, its text, the top of its onset */
 interface WordLabel { i: number; e: number; txt: string; top: boolean; g: number[] }
 /** the page's buffer (ui/sound-buffer.js) */
 interface SoundBuffer { readonly hint: AudioContextLatencyCategory | number; readonly choice: string; readonly told: { gaps: number; lost: number; choice: string; size: number }; choose(choice: string, playing?: boolean): void; ready(hand: boolean): number; look(q: { wall: number; behind: number; dry?: number; heard: boolean; rest: boolean }): void }
 interface S88WebApi {
+  recordings?: Pick<S88TakesApi, 'put' | 'localPart' | 'stored'>;
+  glitches?: Pick<typeof S88Glitches, 'reset' | 'status' | 'stood'>;
   readonly engineTag: string;
   memoryMiB?:number;
   /** whether the status that is read was made after the engine's last answer */

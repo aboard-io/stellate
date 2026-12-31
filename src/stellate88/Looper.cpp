@@ -355,7 +355,9 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
         const bool live = !bus.active && monitor && c.sel == k;
         if (!l.buf && !bus.active && !live && l.live == 0 && l.listen == 0 && l.release == 0) continue;
         const float step = float(200 / c.sr);
-        const auto glide = [step](float& x, float to) {
+        const auto glide = [step, &c](float& x, float to) {
+            // With no separate engine buses, the caller switches routes at the block boundary.
+            if (!c.monitorL && !c.wetL) { x = to; return; }
             x = x < 0 ? to : x + std::clamp(to - x, -step, step);
         };
         const float level = bus.silent ? 0.f : l.level;
@@ -377,8 +379,8 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
             }
             if (l.live != 0) {
                 const float micL = inL ? inL[i] : 0;
-                oL[i] += micL * l.live;
-                oR[i] += (inR ? inR[i] : micL) * l.live;
+                oL[i] += micL * l.live * l.monitorL;
+                oR[i] += (inR ? inR[i] : micL) * l.live * l.monitorR;
             }
             // A disconnected bus fades its last monitored pair without
             // writing it to the take. Playback level never trims the input.

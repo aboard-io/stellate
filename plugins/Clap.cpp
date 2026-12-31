@@ -3,6 +3,8 @@
 #include <clap/clap.h>
 #include <clap/ext/audio-ports-activation.h>
 #include <clap/ext/configurable-audio-ports.h>
+#include "../third_party/clap-wrapper/include/clapwrapper/wrapper_host.h"
+#include <chrono>
 #include <sstream>
 #include <utility>
 #include "Mac.h"
@@ -180,6 +182,24 @@ struct Plugin {
         return i == ids.end() ? -1 : int(i - ids.begin());
     }
     int scale(int i) const { return ids[i] == byps ? 1 : std::max(1, core.is.knobs[i].steps - 1); }
+    void tick() {
+        reporting = true;
+        core.timerCallback();
+        reporting = false;
+    }
+    // AU idle runs every 10 ms. Preserve the editor's 60 Hz gesture clock
+    // without a second timer holding a raw Plugin pointer past worker close.
+    std::chrono::steady_clock::time_point nextTick{};
+    void idleAU(const clap_output_events_t *out) {
+        const auto now = std::chrono::steady_clock::now();
+        if (now >= nextTick) {
+            using namespace std::chrono;
+            const auto period = active || view ? nanoseconds(1000000000 / 60) : 250ms;
+            nextTick = (now - nextTick < period ? nextTick : now) + period;
+            tick();
+        }
+        drain(out);
+    }
     void init() {
         hostTail = static_cast<const clap_host_tail_t *>(host->get_extension(host, CLAP_EXT_TAIL));
         hostLatency = static_cast<const clap_host_latency_t *>(host->get_extension(host, CLAP_EXT_LATENCY));
@@ -202,12 +222,14 @@ struct Plugin {
             if (params)
                 params->request_flush(host);
         };
+        auto *wrapper = static_cast<const clap_wrapper_host_information_t *>(
+            host->get_extension(host, CLAP_WRAPPER_HOST_INFORMATION));
+        if (wrapper && same(wrapper->get_wrapper_flavor(host), CLAP_WRAPPER_HOST_FLAVOR_AUV2))
+            return; // InstrumentAU::drain runs under the wrapper's idle pin.
         timer = native::timer(this, [](void *p) {
             auto &s = *static_cast<Plugin *>(p);
             auto keep = s.lifetime;
-            s.reporting = true;
-            s.core.timerCallback();
-            s.reporting = false;
+            s.tick();
             if (!s.destroyed && s.device) s.latency = s.core.getLatencySamples();
             else if (!s.destroyed && s.vst && s.core.lab) {
                 // The linked VST3 wrapper can invalidate PDC on the main
@@ -246,7 +268,7 @@ struct Plugin {
     void destroy() {
         auto keep = std::move(lifetime);
         destroyed = true;
-        native::stop(timer);
+        if (timer) native::stop(timer);
         close();
     }
     bool set(clap_id id, double value) {
@@ -740,7 +762,7 @@ const void *extension(P p, const char *id) {
     }
     if (same(id, InstrumentAU::id)) {
         static const InstrumentAU bridge{
-            [](P p, const clap_output_events_t *out) { self(p).drain(out); },
+            [](P p, const clap_output_events_t *out) { self(p).idleAU(out); },
             [](P p, clap_id id, double value) { return self(p).set(id, value); },
             params.get_value,
             [](P p) { return unsigned(self(p).core.getLatencySamples()); },
@@ -799,7 +821,11 @@ const clap_plugin_factory_t factory{
                       self(p).init();
                       return true;
                   },
-                  [](P p) { native::onMain(p->plugin_data, [](void *v) { static_cast<Plugin *>(v)->destroy(); }); },
+                  [](P p) {
+                      auto &s = self(p);
+                      if (!s.timer && !s.view) s.destroy();
+                      else native::onMain(&s, [](void *v) { static_cast<Plugin *>(v)->destroy(); });
+                  },
                   [](P p, double rate, uint32_t, uint32_t max) {
                       auto &s = self(p);
                       if (!s.restart || !s.core.lab || rate != s.core.getSampleRate())

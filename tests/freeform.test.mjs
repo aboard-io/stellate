@@ -85,7 +85,7 @@ assert.equal(M.LEGACY_TRACKS, 16);
 assert.deepEqual(['t1_level', 'master', 'b1_level', 'b16_vca', 'masterEqHigh', 't17_level', 't32_sendC'].map(id => M.PARAMS.filter(q => q.id === id).length), [1, 1, 1, 1, 1, 1, 1], 'each host parameter once');
 
 const river = JSON.parse(readFileSync(new URL('../ui/songs/river.json', import.meta.url), 'utf8'));
-const migRiver = Sch.migrate(river);
+const migRiver = Sch.readSong(river);
 assert.deepEqual(Sch.validate(migRiver), [], 'existing 16-track/3-bus song validates cleanly');
 
 // Lifted ceiling song: 32 tracks, 16 buses, sends before and after the fader, a bus's VCA
@@ -200,7 +200,7 @@ console.log('freeform commands & undo/redo: ok (all 15 commands)');
 // a song of 20 tracks opens as it was saved: none folded away; a pad dropped in a scene on track 18 stays dropped; a send to
 // a fifth bus can be taken back, and follows it
 while (M.song.tracks.length < 20) run('track.add', { mode: 0 });
-assert.equal(window.S88Schema.migrate(JSON.parse(JSON.stringify(M.song))).tracks.length, 20, 'twenty tracks open as twenty');
+assert.equal(window.S88Schema.readSong(JSON.parse(JSON.stringify(M.song))).tracks.length, 20, 'twenty tracks open as twenty');
 const had = M.song.buses.length, last = had + 4; for (let i = 0; i < 5; ++i) run('bus.add', { type: 'DELAYLAB' });
 run('track.send', { t: 18, k: last, value: 40 }); assert.equal(M.song.tracks[18].sends[last], 40);
 Doc.undo(); assert(!M.song.tracks[18].sends[last]);

@@ -36,7 +36,7 @@ const near = (a, b, d, what) => assert(Math.abs(a - b) <= d, what + ': ' + a + '
   for (const open of [2, 7]) { const q = D.preset('unison'); q.weight = 0; q.routes = []; q.bank = q.bank.map((_, i) => (i === open ? 100 : 0)); const x = await engine(D.song(q)), w = x.watch(DRONE); x.call('noteOn', 0, D.root(q), 100); x.run(1); x.read(w); x.run(0.2);
     const b = x.read(w).slice(48); assert(b[open] > 1e-4, 'band ' + open + ': ' + b[open]); b.forEach((v, i) => { if (i !== open) assert.equal(v, 0, 'band ' + i + ' is shut'); }); }
 }
-const voice = { mode: 0, patch: { ops: [{ type: 'OSC', level: 60 }] } }, song = { v: 4, bpm: 120, tracks: [voice, voice] };
+const voice = { mode: 0, patch: { ops: [{ type: 'OSC', level: 60 }] } }, song = { v: 5, bpm: 120, tracks: [voice, voice] };
 { // ---- 2. the voices
   const e = await engine(song), id = e.watch(VOICES), slots = () => { e.run(0.1); const x = e.read(id); return Array.from({ length: x.length / 3 }, (_, i) => x.slice(3 * i, 3 * i + 3)); };
   assert(slots().every(s => s[0] === -1)); for (const n of [48, 55, 60]) e.call('noteOn', 0, n, 100);

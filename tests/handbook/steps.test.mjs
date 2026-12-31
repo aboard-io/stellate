@@ -143,7 +143,7 @@ const screens = {
   "library.md": screen("alike-.*", "app-.*", "bar-.*", "finder-.*", "folder-.*", "library-.*", "script-.*", "shelves-.*", "synthbook-.*", "harmony-does-change"),
   "limitlab.md": screen("labs-.*", "dock-mixer"),
   "limits.md": screen("voice-.*", "rack-more"),
-  "looplab.md": screen("labs-.*", "looplab-.*", "dock-fx"),
+  "looplab.md": screen("labs-.*", "looplab-.*", "fxface-clipping", "dock-fx"),
   "making-changes.md": screen("app-.*", "daw-.*", "midi-.*", "song-menu-.*", "fxface-contour", "fxface-less", "rack-more", "track-clip", "track-volume"),
   "mangles.md": screen("writing-.*", "app-remove", "daw-make-this-one-different", "labs-modulation-speed-label", "notes-octaves", "track-clip"),
   "memory.md": screen("app-.*", "voice-.*", "copier-track", "daw-release", "daw-section-playing", "daw-shape", "daw-solo-short", "labs-modulation-copies-label", "rack-more"),
@@ -170,7 +170,7 @@ const screens = {
   "repl.md": screen("script-.*", "app-more", "app-open"),
   "rhythm.md": screen("score-.*", "writing-.*", "track-clip"),
   "river.md": screen("start-.*", "daw-chorus"),
-  "room.md": screen("room-.*", "tree-.*", "folder-clockwork"),
+  "room.md": screen("tablething-camera-.*", "tablething-start-crane-.*", "hud-screen", "room-.*", "tree-.*", "folder-clockwork"),
   "samples.md": screen("daw-.*", "doc-.*", "sampler-.*", "tree-.*", "rack-more"),
   "scope.md": screen("scope-.*", "tablething-.*", "app-play", "recording-monitor-in"),
   "score.md": screen("score-.*", "app-more", "app-notation", "labs-space-wait-100", "notes-all"),
@@ -213,7 +213,7 @@ const screens = {
   "tunings.md": screen("tree-.*", "tuning-.*"),
   "verblab.md": screen("labgrid-.*", "labs-.*", "tree-.*"),
   "video-synth.md": screen("tablething-.*"),
-  "video.md": screen("rows-.*", "sound-.*", "tablething-.*", "video-.*", "visual-.*", "app-more", "app-room", "room-kind-machines", "shelves-studios"),
+  "video.md": screen("picture-.*", "track-add", "app-play", "rows-.*", "sound-.*", "tablething-.*", "video-.*", "visual-.*", "app-more", "app-room", "room-kind-machines", "shelves-studios"),
   "voices.md": screen("daw-.*", "voice-.*", "app-hear", "app-play", "dock-devices", "labs-pitch-style-0", "track-clip", "tx-param-style", "vocal-singer", "vocal-spoken"),
   "walnut.md": screen("app-preset", "rack-make-open"),
 };
@@ -302,7 +302,7 @@ test('all control names, including tables, continuations, links and bullets', ()
 test('Arrange chapters reject controls that exist only on other screens', () => {
   for (const [page, wrong] of Object.entries({
     tracks: 'FX', mixing: 'Pencil', files: 'Console', phone: 'Each drum',
-    'first-song': 'Clips', timeline: 'Controls',
+    'first-song': 'Clips', timeline: 'Controls', video: 'Render SFZ',
   })) {
     const step = '1. Tap **' + wrong + '**.';
     assert.deepEqual(missing(step), []);

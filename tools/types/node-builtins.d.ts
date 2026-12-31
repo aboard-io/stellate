@@ -104,7 +104,7 @@ declare module 'node:fs' {
   export function lstatSync(p: PathLike): Stats;
   export function readFileSync(p: PathLike | number, encoding: 'utf8' | 'utf-8'): string;
   export function readFileSync(p: PathLike | number): Buffer;
-  export function writeFileSync(p: PathLike, data: string | Uint8Array, encoding?: string | {mode?:number; flag?:string}): void;
+  export function writeFileSync(p: PathLike, data: string | Uint8Array, encoding?: string | {mode?:number;flag?:string}): void;
   export function mkdirSync(p: PathLike, opts?: { recursive?: boolean }): string | undefined;
   export function mkdtempSync(prefix: string): string;
   export function rmSync(p: PathLike, opts?: { recursive?: boolean; force?: boolean }): void;
@@ -390,17 +390,22 @@ declare module 'node:assert/strict' {
 
 declare module 'node:test' {
   export function after(fn: () => void | Promise<unknown>): void;
+  export interface TestOptions {
+    skip?: boolean | string;
+    timeout?: number;
+  }
   export interface TestContext {
     after(fn: () => void | Promise<unknown>): void;
     diagnostic(message: string): void;
     skip(message?: string): void;
-    test(name: string, fn: (t: TestContext) => void | Promise<unknown>): Promise<void>;
+    test(name: string, fn: (t: TestContext) => void | Promise<void>): Promise<void>;
+    test(name: string, options: TestOptions, fn: (t: TestContext) => void | Promise<void>): Promise<void>;
     readonly mock: {
       timers: { enable(o?: object): void; tick(ms: number): void; reset(): void };
       method(obj: object, name: string, fn: (...args: unknown[]) => unknown): void;
     };
   }
-  export function test(name: string, options:{skip?:boolean|string; timeout?:number}, fn: (t: TestContext) => void | Promise<void>): void;
+  export function test(name: string, options: TestOptions, fn: (t: TestContext) => void | Promise<void>): void;
   export function test(name: string, fn: (t: TestContext) => void | Promise<void>): void;
   export default test;
 }

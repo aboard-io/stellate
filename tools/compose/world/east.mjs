@@ -1,3 +1,5 @@
+import required from '../required.cjs';
+const { events } = required;
 // Two original studies. The cents are choices for these performances.
 // D Yu is a chain of fifths, F–C–G–D–A, folded around D.
 // The In miniature sets 16/15 and 8/5 against a pure fourth and fifth.
@@ -6,12 +8,11 @@ export default [
     id:'china', title:'Ferry at Dusk', scale:'china/yu', tonic:62, bpm:96, bars:16,
     cents:[0,294,498,702,996],
     parts:[['Guqin',77,-16],['Pipa',62,22],['Erhu',59,-3]],
-    /** @param {{ note: (t: number, s: number, d: number, l: number, v?: number) => void }} w */
-    write({note}){
+    /** @param {StudyWriter} writer */
+  write({note}){
       // A short rising call passes from silk to bow, then fractures into
       // plucked replies. The lower line marks the changing resting places.
-      /** @param {number} part @param {number} bar @param {[number, number, number, number][]} events */
-      const line=(part,bar,events)=>{
+      const line=(/** @type {number} */ part,/** @type {number} */ bar,/** @type {[number,number,number,number][]} */ events)=>{
         for(const [s,d,l,v] of events)note(part,bar*16+s,d,l,v);
       };
       line(0,0,[[0,-5,5,88],[5,-2,2.3,72],[8,0,4,91],[12,1,1.6,78],[14,2,1.7,83]]);
@@ -20,7 +21,7 @@ export default [
       line(1,2,[[4,3,1.4,72],[6,4,.7,61],[7,5,3.4,88],[12,3,2,65]]);
       line(0,3,[[0,-5,8,92],[9,-2,5,68]]);
       line(1,3,[[0,2,2.5,81],[3,1,.8,68],[4,0,5,85],[12,1,1.5,64],[14,2,1,71]]);
-      /** @type {[number, number, number, number][][]} */
+      /** @type {[number,number,number,number][][]} */
       const bow=[
         [[0,3,5.3,92],[5.6,4,.7,67],[6.5,3,1.3,77],[8,1,4,87],[12.5,2,3,78]],
         [[0,0,6.5,89],[8,1,1.6,66],[10,2,1.8,74],[12,3,3.5,82]],
@@ -41,7 +42,7 @@ export default [
         if(i<4)line(1,b,[[5,d+8,1,64],[7,d+7,.8,55],[11,d+6,1.6,70],[13,d+5,2,79]]);
         if(i>=4&&i<8){
           const degrees=[3,5,6,5,4,3,2,1];
-          degrees.forEach((n,j)=>note(1,b*16+2*j,n+(i===6?1:0),1.3,[86,62,73,67][j%4]));
+          degrees.forEach((n,j)=>note(1,b*16+2*j,n+(i===6?1:0),1.3,required([86,62,73,67][j%4])));
         }
       }
       for(let i=0;i<10;i++)note(1,12*16+i*.63,5,.48,83-i*3);
@@ -53,10 +54,11 @@ export default [
     id:'japan', title:'A Door of Paper', scale:'japan/in', tonic:62, bpm:76, bars:12,
     cents:[0,112,498,702,814],
     parts:[['Koto',78,-14],['Shakuhachi',62,10],['Shamisen',59,25]],
-    /** @param {{ note: (t: number, s: number, d: number, l: number, v?: number) => void }} w */
-    write({note}){
+    /** @param {StudyWriter} writer */
+  write({note}){
       // Broken fifths under breaths of unequal length. The first
       // semitone is returned an octave higher in the third phrase.
+      /** @type {[number,number][][]} */
       const koto=[
         [[0,-2],[.4,0],[.81,3],[6,4],[7.5,3],[11,1],[14,0]],
         [[2,-5],[6,-2],[7,0],[12,1]],
@@ -71,10 +73,10 @@ export default [
         [[0,-2],[.4,0],[.81,3],[6,4],[7.5,3],[11,1]],
         [[0,-5],[1,-2],[2,0],[9,5]]
       ];
-      koto.forEach((bar,b)=>bar.forEach(([s = 0, d = 0],i)=>{
-        note(0,16*b+s,d,Math.min(16-s,4.8),([86,69,77,59][i%4] ?? 70)-(b===11?12:0));
+      koto.forEach((bar,b)=>bar.forEach(([s,d],i)=>{
+        note(0,16*b+s,d,Math.min(16-s,4.8),required([86,69,77,59][i%4])-(b===11?12:0));
       }));
-      for(const [s = 0, d = 0, l = 1, v = 80] of [
+      for(const [s,d,l,v] of events([
         [15,3,7.2,86],[22.4,4,1,69],[23.6,3,5,76],
         [31,2,4,72],[35.3,1,2.2,64],[38,0,7.5,83],
         [50,1,2.6,66],[53,2,2.3,76],[56,3,5,86],
@@ -82,7 +84,7 @@ export default [
         [115,6,2.4,79],[118,5,6,91],[124.2,4,1.4,68],[126,3,6,85],
         [135,2,5.5,75],[141,1,3,68],[144.5,0,8,83],
         [158,3,4.2,72],[163,2,2.4,65],[166,1,5.5,72],[173,0,10,66]
-      ])note(1,s,d,l,v);
+      ]))note(1,s,d,l,v);
       for(const b of [3,4,5,6,7,8,9]){
         const root=b===5||b===8?-3:-5;
         note(2,16*b,root,2,92);

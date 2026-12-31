@@ -83,11 +83,12 @@ struct Key {
 };
 
 // the tables (key: 21..108)
-// (PROFILES, docs/PIANO.md 9.14: the sole runtime profile is Grand 3)
+// (PROFILES, docs/PIANO.md 9.14: wave 1 retains the saved soft grand)
 double inharmonicity(double key, int profile = 0);                // B, fitted to the repo's recordings (docs/PIANO.md 3.1)
 double stretchCents(double key, double bScale, int profile = 0);  // the stretch a tuner would set from B (Railsback 1938)
 double hammerSpeed(double vel, double key, int profile = 0);      // the hammer's speed, m/s, from a velocity 0..1 at a key
 double stretchOf(int key, int profile = 0);                       // stretchCents at the table's B, kept for the 88 keys (the track's board)
+constexpr int UprightWave = 2;
 int profileOfModel(int wave);                                     // the profile the kind's MODEL row plays
 Key design(double key, const Settings& s);
 

@@ -54,5 +54,5 @@ export function splitPages(out, ids) {
 
 /** @param {string} type @param {number|undefined} slot */
 export function gridAddress(type,slot) {
-  return slot!=null && (slot<6 || slot===8 || type==='LOOPLAB' || (type==='FUZZLAB' && slot===157));
+  return slot!=null && (slot<6 || slot===8 || (type==='LOOPLAB' && slot<52) || (type==='DELAYLAB' && slot>=213 && slot<229) || (type==='FUZZLAB' && slot===157));
 }

@@ -27,7 +27,7 @@ Table: Commands on this page
 | [`sample.region`](#sample-region) | Changes one region and keeps its other settings. |
 | [`sample.regionFind`](#sample-regionfind) | Finds two rising zero crossings that sound alike and loops the region between them. |
 | [`sample.regionLoop`](#sample-regionloop) | Sets the loop points and fade for one region. |
-| [`sample.resample`](#sample-resample) | Print the master into a stereo sample. |
+| [`sample.resample`](#sample-resample) | Print the Main strip into a stereo sample. |
 | [`sample.sfz`](#sample-sfz) | Saves the instrument as an SFZ file and its recordings in a zip. |
 | [`sample.toKeys`](#sample-tokeys) | Puts the slices on the selected operator, one on each key from C4 up. |
 | [`sample.toKit`](#sample-tokit) | Makes the slices the drum kit of the selected track, one on each pad. |
@@ -407,7 +407,7 @@ See also: [`sample.region`](cmd-sample.md#sample-region), [`sample.regionFind`](
 sample.resample [from=NUMBER] [end=NUMBER]
 ```
 
-Print the master into a stereo sample. With no range, take the first two bars.
+Print the Main strip into a stereo sample. With no range, take the first two bars.
 
 Table: Arguments of sample.resample
 

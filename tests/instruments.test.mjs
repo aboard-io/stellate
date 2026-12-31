@@ -14,7 +14,7 @@ const pads = JSON.parse(readFileSync(new URL('../ui/presets/kits.json', import.m
   .filter(k => k.name.endsWith(', model')).flatMap(k => k.kit);
 async function sound(patch, block) {
   const e = await engine(block);
-  e.call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: 1 }] }));
+  assert.equal(e.call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: 1 }] })), true);
   e.midi(0x90, 64, 96);
   e.render(.12);
   e.midi(0x90, 72, 101);

@@ -94,7 +94,6 @@ const tell = (/** @type {string} */ s) => { Host.say(s); };
 // space), its ops applied here. Without an engine (node, a stub): the song as it is.
 /** @template {SongData} S @param {S} song @param {string} genre @param {(lead: number) => boolean} [wants] is that voice to have room made for it? @returns {Promise<S>} */
 async function smartMixBuilt(song, genre, wants = () => true) {
-  song = window.S88SendsToBuses.asBuses(song);
   if (!M.smartMix || !M.call) return song;
   try {
     // (smartProfile reads a genre's name too)

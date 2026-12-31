@@ -28,7 +28,7 @@ const zero = { mc: 1, name: 'ZERO', code: [
 ] };
 for (const on of [1, 0]) {
   const inserts = [0, 1].map(prog => ({ type: 'USER', prog, on: prog ? on : 1, mix: 100 }));
-  call('setSong', JSON.stringify({ micro: [thru, zero], tracks: [{ mode: 0, patch: { ops: [{ type: 'OSC', level: 80 }] }, inserts }] }));
+  call('setSong', JSON.stringify({ v: 5, micro: [thru, zero], tracks: [{ mode: 0, patch: { ops: [{ type: 'OSC', level: 80 }] }, inserts }] }));
   render(200); // Let the insert wet mix settle before the test pulse.
   call('noteOn', 0, 60, 110);
   const status = render(60);

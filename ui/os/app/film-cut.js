@@ -729,7 +729,7 @@
         for (let i = 0; i < shots(c.s, a).length; ++i) {
           const n = copy(shotAt(s, { i }));
           for (const o of n.objects || []) {
-            if (o.layer !== from.layer || !['CLIP', 'PHOTO', 'VSE', 'SOLID3D'].includes(o.kind)) continue;
+            if (o.layer !== from.layer || !['CLIP', 'PHOTO', 'PATTERN'].includes(o.kind)) continue;
             for (const k of ['grade', 'fx']) if (from[k] && (k !== 'fx' || from.fx.length)) o[k] = copy(from[k]); else delete o[k];
           }
           const l = A.film.putAll({ s }, { i }, n);

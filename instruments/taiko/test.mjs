@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { maxDelta, part, playPatch } from '../../tests/instruments/fixture.mjs';
 import { assemble, performance, readParts } from '../../tools/instrument.mjs';
-import { engine, peak } from '../../tests/table/harness.mjs';
+import { peak } from '../../tests/table/harness.mjs';
 
 test('taiko remixes: larger diameter drops pitch, softer bachi darkens strike, lighter shell reduces weight', async () => {
   const stock = assemble(readParts('taiko'));
@@ -10,10 +11,10 @@ test('taiko remixes: larger diameter drops pitch, softer bachi darkens strike, l
 
   // Remix 1: larger 1.8-shaku barrel + yarn-softened stick (rubber) + cedar shell
   const big = readParts('taiko');
-  big.body.radius = 0.27;
-  big.body.belly = 0.315;
-  big.left.of = 'rubber';
-  big.body.of = 'cedar';
+  part(big, 'body').radius = 0.27;
+  part(big, 'body').belly = 0.315;
+  part(big, 'left').of = 'rubber';
+  part(big, 'body').of = 'cedar';
   const remixed = assemble(big);
   const op0 = performance(stock, 64).patch.ops[0];
   const op1 = performance(remixed, 64).patch.ops[0];
@@ -24,15 +25,10 @@ test('taiko remixes: larger diameter drops pitch, softer bachi darkens strike, l
   assert(remixed.grams < stock.grams, `expected lighter cedar drum, got ${remixed.grams} vs ${stock.grams}`);
 
   // Verify audio differs cleanly in engine
-  const play = async patch => {
-    const e = await engine(64);
-    e.call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: 1 }] }));
-    e.midi(0x90, 64, 100);
-    return e.render(0.25).L;
-  };
+  const play = async (/** @type {object} */ patch) => (await playPatch(patch, 64, 0.25, 64, 100)).L;
   const a = await play(op0 ? performance(stock, 64).patch : null);
   const b = await play(performance(remixed, 64).patch);
   assert(peak({ L: b, R: b }) > 0.001);
-  const delta = a.reduce((m, x, i) => Math.max(m, Math.abs(x - b[i])), 0);
+  const delta = maxDelta(a, b);
   assert(delta > 0.005, `expected audible remix difference, got ${delta}`);
 });

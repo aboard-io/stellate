@@ -52,7 +52,7 @@ const within = (id, name, list, icon = list[0]?.icon) =>
 
 const scriptKinds = {
   lessons: 'lesson', effects: 'effect', instruments: 'instrument', voices: 'voice',
-  panels: 'panel', mangles: 'mangle', 'clip-mangles': 'clip-mangle'
+  panels: 'panel', mangles: 'mangle'
 };
 
 function kindOf(e) {
@@ -372,7 +372,7 @@ const both = press => ({ press, use: press });
 // Commands are values. The page keeps the current song before replacing it.
 // For an SPL picture it supplies the scene and the clip it drew (daw-video.js).
 function actions(node, { t, i, thing } = {}) {
-  const { entry: e, doc, anchor, disk, file, k } = node;
+  const { entry: e, doc, anchor, disk, file } = node;
   if (doc) return { ...both(open('manual.' + doc.name)), anchor };
   if (disk) {
     const { name, file } = disk;
@@ -380,10 +380,8 @@ function actions(node, { t, i, thing } = {}) {
   }
   if (file) {
     const photo = node.kind === 'image';
-    return {
-      press: command(photo ? 'vid.photoPick' : 'vid.libPick', { k }),
-      use: command(photo ? 'vid.photoPut' : 'vid.libPut')
-    };
+    const source = photo ? 'photo:' + file.file : 'clip:' + file.id;
+    return both(command('video.track',{action:'add',name:file.name,source}));
   }
   if (!e) return null;
   const { id, shelf } = e;

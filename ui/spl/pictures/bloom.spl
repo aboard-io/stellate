@@ -32,4 +32,3 @@ for i in 0..14
 end
 
 motion.at value=0
-motion.air layer=0

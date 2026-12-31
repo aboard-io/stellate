@@ -1,7 +1,7 @@
 # Consoles
 
 A console mixes a song the way a kind of record is mixed. It sets each part's level, place, tone, compression and
-rooms, and the master, as one undo step. Everything it sets is an ordinary control you can change afterwards.
+rooms, and the Main strip, as one undo step. Everything it sets is an ordinary control you can change afterwards.
 
 On the [DAW page](DAW.md), open **Mix** and choose one on the **Console** card. **Amount** goes from your mix to the
 console's. **What it does** says what happens to each part and why. **No console** puts back what was there. Anything you
@@ -121,11 +121,11 @@ the pattern also says how much of the room is heard.
 A microphone here is a tone, set on the part's own EQ. Our sampled instruments were recorded through one already, so
 theirs is a second.
 
-## Master, by era
+## Main, by era
 
-**Whole song**, **Master** finishes the song the way records of a time were finished, in place of the console's own.
+**Whole song**, **Main** finishes the song the way records of a time were finished, in place of the console's own.
 
-| Master | What it does | Known or guessed |
+| Main | What it does | Known or guessed |
 |---|---|---|
 | Shellac, 1930s | One channel, about 60 Hz to 6 kHz, on a noisy disc | The range is published. The loudness is a guess |
 | Single, 1965 | One channel, cut loud and bright for radio and jukeboxes | A guess, from how singles were described |

@@ -6,7 +6,7 @@ def scene()
 end
 
 def shapes_()
-  return song.video.motion[0].shapes
+  return song.drawings.motion[0].shapes
 end
 
 test "words, plain and in the headline face"

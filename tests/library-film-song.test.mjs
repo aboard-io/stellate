@@ -52,9 +52,9 @@ test('Open the film song, compile its lanes and play from the first bar',async()
       frames=end;
       const st=e.status();
       if(ticks===5 || ticks===11){
-        const loop=st.mix.insertNow.find((/** @type {number[]} */ r)=>r[0]===3 && r.length===67);
-        assert.equal(loop[51],ticks===5?1:2,'record one bar, then play');
-        assert.ok(loop[54]>0,'non-silent recording');
+        const loop=st.mix.insertNow.find((/** @type {number[]} */ r)=>r[0]===3 && r.length===71);
+        assert.equal(loop[55],ticks===5?1:2,'record one bar, then play');
+        assert.ok(loop[58]>0,'non-silent recording');
         assert.equal(st.transport.autos[2],0,'snare hidden during recording');
       }
       for(let t=0;t<32;t++) peaks[t]=Math.max(peaks[t],st.meters[t]);

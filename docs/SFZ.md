@@ -77,7 +77,7 @@ The [Wasm test](../tests/sfz.test.mjs) includes six commands and a complete ster
 
 The original 20-chord test includes first use of the Wasm paths. With 8,192 rows it measured 0.471 ms mean and 3.611 ms maximum for presses before the change, 0.392 and 3.350 ms afterward. Releases went from 0.210 and 0.576 to 0.135 and 0.429 ms. The first-use run still exceeds a block. A separate fresh Node process with 10,000 rows took 7.310 ms on its first chord. The warmed result does not promise a bound on JIT compilation or host scheduling.
 
-Head overflow went from 25.9 times the preceding waveform's maximum slope to 1.00. A forced voice steal measured 1.01 with either operator sustain setting. The original silent-voice pressure case previously measured 58.1 and now leaves the audible note playing. Hard stop measured 1.10 after preserving the master lookahead through the fade. The head ownership test observed 96, 48 and zero live heads as two owners stopped.
+Head overflow went from 25.9 times the preceding waveform's maximum slope to 1.00. A forced voice steal measured 1.01 with either operator sustain setting. The original silent-voice pressure case previously measured 58.1 and now leaves the audible note playing. Hard stop measured 1.10 after preserving the Main lookahead through the fade. The head ownership test observed 96, 48 and zero live heads as two owners stopped.
 
 The [legacy comparison](../tests/sfz-legacy.test.mjs) matched both channels of Grand Piano, Cello and Kalimba against the shipping engine for 85,760 frames each. The synthetic SFZ round trip differed by 2.68 × 10⁻⁸ RMS. Startup measured 119 scripts, 1,693,871 shipped bytes and 363 deferred scripts, up 448 bytes from 1,693,423.
 

@@ -1,8 +1,8 @@
 // STELLATE 88 song kernel: what a new scene is called (docs/STELLATE88.md section 11, "Scene names"). A scene the
-// machine makes (the v2 migration, + SCENE, + SECTION) is named for what it does in the song: INTRO, VERSE, BUILD,
+// machine makes (+ SCENE, + SECTION) is named for what it does in the song: INTRO, VERSE, BUILD,
 // CHORUS (DROP, PEAK), BREAK, BREAKDOWN, FILL, OUTRO or LOOP, from how many tracks play in it, how full their patterns
 // are, whether the drums play, and where it sits. src/stellate88/Song3.cpp (sceneNames) is the same algorithm, integer
-// arithmetic only, so the screen and the engine name a migrated song alike. Pure; defines window.S88Names (and
+// arithmetic only, so the screen and the engine name a scene alike. Pure; defines window.S88Names (and
 // module.exports in node).
 (function (/** @type {typeof globalThis} */ root) {
 'use strict';

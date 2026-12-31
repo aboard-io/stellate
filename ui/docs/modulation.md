@@ -101,9 +101,11 @@ With the keyboard, move to an LFO and press Enter. Tab goes through the controls
 
 ### What the marks show
 
-A blue line on the edge of a control shows how far it can be taken, and a blue mark shows where it is now. The setting that you made stays where it was. While a note sounds, the marks follow its sound. When nothing sounds the LFOs run on, so that you can see what you set, and they rest after half a minute.
+A thin line shows how far the control can move. The handle and curve follow the sound. With the song stopped, the LFO still runs.
 
-The level of a bus and the master cannot be moved in this way. Use [automation](automation.md) for those.
+The ring marks your setting. Drag the ring or the moving handle to change it. Motion pauses while you hold it. The number and arrow keys use your setting.
+
+The level of a bus and the Main strip cannot be moved in this way. Use [automation](automation.md) for those.
 
 ## LFOs along the song
 
@@ -358,7 +360,7 @@ Table: Commands for modulation
 
 - A setting keeps its own value while a route moves the sound.
 - The marks of a drum pad go by a clock of the page, so they can be ahead of or behind the drum that you hear.
-- If your computer is set to show less movement, nothing runs. Each blue line has a still mark at its far end.
+- With Reduce Motion on, the handle stays at your setting. The line shows its reach.
 - On a drum track, each pad has LFOs and routes of its own.
 - In SPL, **How hard** is `VELOCITY`, and **Chance** is `RANDOM`.
 

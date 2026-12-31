@@ -69,6 +69,13 @@ struct Spec {
 };
 constexpr int SPEC_FLOATS = int(sizeof(Spec) / sizeof(float));
 const Spec& specOf(int model);
+// Per-note output controls. The mixer can put tremolo after a matrix
+// or a microphone pair, so neither discards the moving side.
+struct Output {
+    float pan, gain, swing;
+    bool ready, defer;
+};
+Output& output(float* buf);
 bool carries(const Op& o);
 bool inherit(float* next, const float* ringing);
 // Principal free modes of a prepared bar, without starting a mallet.

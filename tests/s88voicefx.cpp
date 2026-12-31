@@ -52,9 +52,9 @@ struct Rig {
     Rig() { studio.prepare(SR, BLOCK); }
     Engine& e() { return studio.engine(); }
     void load(const std::string& patch, const std::string& track) {
-        const std::string s = "{\"v\":4,\"name\":\"V\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"T\",\"mode\":0,\"midiCh\":1,\"level\":100,\"pan\":0,\"follow\":\"OFF\"" +
+        const std::string s = "{\"v\":5,\"name\":\"V\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"T\",\"mode\":0,\"midiCh\":1,\"level\":100,\"pan\":0,\"follow\":\"OFF\"" +
                               track + ",\"patch\":" + patch + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}]," +
-                              "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0}}";
+                              "\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0}}";
         studio.setSong(s);
         studio.command({ Command::AllOff });
         std::vector<float> l, r;

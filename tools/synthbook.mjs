@@ -146,7 +146,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     bad = await many(records().filter(r => (words.length ? words.some(w => r.id.includes(w)) : rest.includes('--all') || old(r))).map(r => r.id));
   } else if (what === 'try') bad = await (await import('./synthbook/try.mjs')).default(...rest);
   else if (what === 'pages') bad = await pages({ write: !rest.includes('--check'), short: rest.includes('--short') });
-  else if (what === 'shapes') { console.log((await import('./synthbook/shapes.mjs')).shapes(process.argv[3])); bad = 0; }
   else if (what === 'dry') { await (await import('./synthbook/dry.mjs')).dry(); bad = 0; }
   else bad = await build({ write: what !== '--check', short: process.argv.includes('--short') });
   process.exit(bad ? 1 : 0);

@@ -93,23 +93,22 @@ function hears(patch, id) {
 }
 function prodCheck(song, name, seed) {
   const g = band.genre(name), say = x => prodBad.push(name + ' seed ' + seed + ': ' + x);
-  if (!song.fx || song.fx.length !== 3 || song.fx[2].type !== 'VERBLAB') say('no reverb on send C');
+  /** @type {string[]} */
+  const returns = song.buses.map((/** @type {{inserts:[{type:string}]}} */ b) => b.inserts[0].type);
+  if (returns.at(-1) !== 'VERBLAB') say('no reverb on the last return');
+  if (song.fxOrder != null || song.fxPin) say('unexpected fxOrder');
+  returns.forEach((type, i) => {
+    if (type === 'DELAYLAB' && returns[i + 1] === 'VERBLAB' && !(song.buses[i].sends?.[i + 1] > 0))
+      say('the delay does not feed the reverb');
+  });
   if (!song.mix || song.mix.glue == null || song.mix.tape == null) say('no master (song.mix)');
-  { // the DSP-88's chain (docs/STELLATE88.md 3.1): A B C (no order of its own), the reverb in C, an echo with a reverb after it feeds it
-    const o = [0, 1, 2];
-    if (song.fxOrder != null || song.fxPin) say('a chain order of its own (fxOrder): ' + JSON.stringify(song.fxOrder));
-    else {
-      o.forEach((k, i) => { const f = song.fx[k], next = o.slice(i + 1).map(q => song.fx[q]).find(x => x.type !== 'OFF');
-        if (f.type === 'DELAYLAB' && next?.type === 'VERBLAB' && !(f.feed > 0)) say('the ' + f.type + ' does not feed the ' + next.type); });
-    }
-  }
   const members = song.band.members || [];
   // a genre with a mix profile (16.1): its reverb, the drums' own space on send B and the drums sending to it, its master
   const prof = band.mixProfile(g);
   if (prof && !band.isChant(name)) {
     if (song.band.mixProfile !== prof.id) say('the mix profile ' + prof.id + ' was not applied');
-    if (!song.fx[1] || song.fx[1].type !== prof.drums.space) say('send B is not the drums\' ' + prof.drums.space);
-    if (members[0] >= 0 && !(song.tracks[members[0]].sends[1] > 0)) say('the drums do not send to their space');
+    if (returns.at(-2) !== prof.drums.space) say('send B is not the drums\' ' + prof.drums.space);
+    if (members[0] >= 0 && !(song.tracks[members[0]].sends.at(-2) > 0)) say('the drums do not send to their space');
     if (song.mix.glue !== prof.master.glue) say('the master is not the profile\'s');
   }
   members.forEach((t, m) => {
@@ -117,7 +116,7 @@ function prodCheck(song, name, seed) {
     const tr = song.tracks[t], col = (g.colour || [])[m], chant = band.isChant(name);
     const [lo, hi] = ROLE_LEVEL[m];
     if (!(tr.level >= lo && tr.level <= hi)) say(tr.name + ' level ' + tr.level + ' outside ' + lo + '..' + hi);
-    if (!Array.isArray(tr.sends) || tr.sends.length !== 3) say(tr.name + ': no sends');
+    if (!Array.isArray(tr.sends) || tr.sends.length !== returns.length) say(tr.name + ': no sends');
     if (m > 0 && !chant && !tr.eq) say(tr.name + ': no EQ');
     if (col && !chant && ['SOFT', 'HARD', 'FUZZ', 'FOLD', 'CRUSH'].includes(col[0]) && !(tr.inserts || []).some(i => i.type === 'FUZZLAB' && Math.round(i.p[9] * .28) === (col[0] === 'CRUSH' ? 10 : 1))) say(tr.name + ': the colour\'s ' + col[0] + ' insert is missing');
     if (m === 1 && (g.flags || []).includes('ACID') && !(tr.patch && tr.patch.glide > 0)) say('the acid bass does not slide');
@@ -155,7 +154,7 @@ for (const { name, family } of band.genres()) {
     if (r.range) problems.push(name + ' seed ' + seed + ': ' + r.range + ' notes out of range');
     const L = song.band.lift, lifted = (song.progs || []).some(p => p.chords.some(c => c.tr)); // the last-chorus lift is the chords' too
     if (L ? !(song.progs || []).some(p => p.chords.every(c => c.tr === L.by)) : lifted) problems.push(name + ' seed ' + seed + ': the lift is not a lifted chord sequence');
-    if (song.v !== 4 || song.clips || !song.sections.length || !song.scenes.length) problems.push(name + ' seed ' + seed + ': not a version 4 song');
+    if (song.v !== 5 || song.clips || !song.sections.length || !song.scenes.length) problems.push(name + ' seed ' + seed + ': not a version 5 song');
     // the scale: the genre's mode on the machine, every mode named (no fallback), the header's choices hold it
     const want = g.scale || band.SCALE_NAME[g.mode];   // (the arranger's overlay can name the scale: the blues, section 28)
     if (!want) scaleBad.push(name + ': mode ' + g.mode + ' has no scale (SCALE_NAME)');
@@ -221,13 +220,13 @@ console.log('flows (addMember):\n  ' + flows.join('\n  '));
   const rPatches = new Set([].concat(...river.tracks.map(t => [JSON.stringify(t.patch)].concat((t.kit || []).map(k => JSON.stringify(k))))));
   const kept = [];
   s.tracks.forEach(t => { if (rPatches.has(JSON.stringify(t.patch))) kept.push(t.name + "'s patch"); if ((t.lyric || '') && river.tracks.some(r => r.lyric === t.lyric)) kept.push(t.name + "'s lyric"); });
-  if (JSON.stringify(s.fx) === JSON.stringify(river.fx)) kept.push('the effects');
+  if (JSON.stringify(s.buses) === JSON.stringify(river.buses)) kept.push('the effects');
   if (s.bpm === river.bpm && s.key === river.key) kept.push('tempo and key');
   if (s.tracks.length !== s.band.members.filter(m => m >= 0).length) kept.push(s.tracks.length + ' tracks for a band of ' + s.band.members.filter(m => m >= 0).length);
   if (!/^ACID HOUSE/.test(s.name)) kept.push('the name ' + s.name);
   const tAcid = s.tracks.find(t => t.patch && /ACID/.test(t.patch.name));
   if (!tAcid) kept.push('no acid bass');
-  console.log('ACID HOUSE over RIVER: ' + s.name + ', ' + s.tracks.map(t => t.name + '=' + (t.patch ? t.patch.name : '?') + (t.inserts.length ? '+' + t.inserts.map(i => i.type).join('+') : '')).join(', ') + '; fx ' + s.fx.map(f => f.type).join(', ') + (kept.length ? '; KEPT: ' + kept.join(', ') : '; nothing of RIVER kept'));
+  console.log('ACID HOUSE over RIVER: ' + s.name + ', ' + s.tracks.map(t => t.name + '=' + (t.patch ? t.patch.name : '?') + (t.inserts.length ? '+' + t.inserts.map(i => i.type).join('+') : '')).join(', ') + '; fx ' + s.buses.map((/** @type {{inserts:[{type:string}]}} */ b) => b.inserts[0].type).join(', ') + (kept.length ? '; KEPT: ' + kept.join(', ') : '; nothing of RIVER kept'));
   if (kept.length) problems.push('build over RIVER kept: ' + kept.join(', '));
 }
 // Pitch (Paul: "The viola in taqsim is just endless pitch wobble", "the Oud sounds like an angry cat", "the saxophone

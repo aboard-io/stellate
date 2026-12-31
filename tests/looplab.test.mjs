@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {engine,level,M,ui} from './fourth-kit.mjs';
-const source = JSON.parse(readFileSync(ui('songs/river.json')));
-async function run(mix, on = 1, tracks = [3,4]) {
+import {song,held} from '../tools/turns.mjs';
+assert.ok(M && typeof M==='object' && 'insert' in M && typeof M.insert==='function');
+const source = JSON.parse(readFileSync(ui('songs/river.json'),'utf8'));
+async function run(/** @type {number|null} */ mix, on = 1, tracks = [3,4]) {
   const s = structuredClone(source);
   if (mix != null) for (const t of tracks) {
     const x = M.insert({type:'LOOPLAB',mix,on});
@@ -14,13 +16,17 @@ async function run(mix, on = 1, tracks = [3,4]) {
   e.call('play');
   const audio = e.render(4);
   assert(Number.isFinite(level(audio)));
-  const loops = e.status().mix.insertNow.filter(r=>r.length===67);
-  assert.deepEqual(loops.map(r=>r[0]), mix == null || !on ? [] : tracks);
-  for (const row of loops) {
-    assert.equal(row[51],2);
-    assert(row[53]>0 && row[54]>0, 'the insert has a non-silent copy');
+  const loops = e.status().mix.insertNow.filter((/** @type {number[]} */ r)=>r.length===71);
+  assert.deepEqual(loops.map((/** @type {number[]} */ r)=>r[0]), mix == null || !on ? [] : tracks);
+  for (const picture of e.status().mix.loopPictures) {
+    assert.equal(picture[4].length,192);
+    assert.ok(picture[4].some(Boolean));
   }
-  if (loops.length === 2) assert(loops[0][53] > loops[1][53]);
+  for (const row of loops) {
+    assert.equal(row[55],2);
+    assert(row[57]>0 && row[58]>0, 'the insert has a non-silent copy');
+  }
+  if (loops.length === 2) assert(loops[0][57] > loops[1][57]);
   return audio;
 }
 const clean = await run(null);
@@ -44,6 +50,51 @@ for (const t of [3,4]) {
   live.render(.1);
   const status = live.status();
   assert(!status.left?.some(l=>l.what==='LOOPLAB'));
-  assert(status.mix.insertNow.some(r=>r[0]===t && r.length===67));
+  assert(status.mix.insertNow.some(r=>r[0]===t && r.length===71));
   console.log('Live insert',source.tracks[t].name,'engine heap (MB)',status.grown);
+}
+
+// A live tempo edit must reserve the longer pages before arming.
+{
+  const s=structuredClone(source),x=M.insert({type:'LOOPLAB'});
+  x.p[1]=64;
+  s.bpm=120;
+  s.tracks[3].inserts=[x];
+  const e=await engine(s);
+  assert.equal(e.call('setValues',[[['bpm'],60]]),true);
+  const set=(/** @type {number} */ k,/** @type {number} */ v)=>
+    assert.equal(e.call('setValues',[[['tracks',3,'inserts',0,'p',k],v]]),true);
+  set(0,1);
+  set(48,-68);
+  e.call('play');
+  e.render(8);
+  const mid=e.status().mix;
+  assert.equal(mid.insertNow[0][51],-68);
+  assert.deepEqual(mid.insertNow[0].slice(55,57),[1,500]);
+  const ring=mid.loopPictures[0][4];
+  assert.ok(ring.slice(0,96).some(Boolean) && !ring.slice(96).some(Boolean));
+  e.render(8.1);
+  const end=e.status().mix;
+  assert.equal(end.insertNow[0][55],2);
+  assert.ok(end.loopPictures[0][3]>mid.loopPictures[0][3]);
+  e.render(.2);
+  assert.deepEqual(e.status().mix.loopPictures,end.loopPictures);
+  console.log('64 steps at 60 BPM, stable clean copy and signed live pan');
+}
+{
+  const s=song({patch:held('tone',{lfo:[{rate:64,shape:0,depth:100}],mod:[{src:2,dst:'INSERT 1 P50',amt:45}]})}),t=s.tracks[0],x=M.insert({type:'LOOPLAB'});
+  assert.ok(t?.patterns[0]);
+  Object.assign(t,{inserts:[x]});
+  Object.assign(t.patterns[0],{lanes:[{dst:'INSERT 1 P49',vals:Array(128).fill(0)}]});
+  const e=await engine(s);
+  e.call('play');
+  const values=new Set();
+  for(let i=0;i<10;i++) {
+    e.render(.04);
+    const row=e.status().mix.insertNow[0];
+    assert.equal(row[51],-100);
+    values.add(row[52]);
+  }
+  assert.ok(values.size>1);
+  console.log('Pan responds to a pattern lane and LFO');
 }

@@ -1,5 +1,5 @@
 // app-b's members of the app (S88App), for TypeScript's checker. Not loaded by the page.
-// The members its files define: app/words.js, app/mod.js, app/driver.js, app/sound.js, app/vid.js, app/remix.js, app/shell.js, app/voice.js, app/files.js, app/band.js, app/audio.js, app/sample.js, app/genres.js, app/cube.js, app/budget.js, app/gm.js.
+// The members its files define: app/words.js, app/mod.js, app/driver.js, app/sound.js, app/remix.js, app/shell.js, app/voice.js, app/files.js, app/band.js, app/audio.js, app/sample.js, app/genres.js, app/cube.js, app/budget.js, app/gm.js.
 interface EffectTarget {where: InsWhere & {slot:number}; item: Insert; label:string}
 interface ScorePiece {
   id: string; shelf: string; title: string; seconds: number;
@@ -56,18 +56,6 @@ interface S88AppApi {
   opFromSet(k: number, name: string): void; // (sound.js)
   /** the sound in front's path: the track's patch, or on a drum track the selected pad's */
   soundPath(c: CommandCtx): Path; // (sound.js)
-  vidParts: {
-    barField(k:number):{min:number;max:number;pixelsPerStep:number;get:()=>number;set:(v:number)=>void};
-    vid: VidApi; rnd(r: () => number, n: number): number; CH: number[]; NV: number; chGen(c: CommandCtx, r: () => number): CommandArgs; nth(a: CommandArgs): string;
-    flip(id: string, key: string, label: string, icon: string, tip: string): CommandSpec;
-    choice(id: string, key: string, label: string, list: string[], tip: string): CommandSpec;
-    cueGen(f: (c: CommandCtx, r: () => number) => CommandArgs): (c: CommandCtx, r: () => number) => CommandArgs | null;
-    cueChoice(id: string, key: keyof VidCue, label: string, list: string[], tip: string, map?: boolean): CommandSpec;
-    NUMS: VidNumSpec[]; SLOTS: number[];
-    clipText(id: string, key: keyof VidClip, label: string, tip: string): CommandSpec; libText(id: string, key: keyof LibClip, label: string, tip: string): CommandSpec;
-    slotName(s: Song, k: number): string; selects(ds: CommandSpec[]): CommandSpec[];
-    bind<X extends object = {}>(id: string, args: CommandArgs, extra?: X): CommandBinding & X; CHCOL: string[];
-  }; // (vid.js)
   /** the pictures a film is made of, by their words (film-stock.js). A key is c. (a clip), p. (a photo) or g. (a pattern) and its name */
   filmStock: {
     all: { key: string; light: number; words: string[] }[]; of(key: string): { key: string; light: number; words: string[] } | undefined;
@@ -280,8 +268,6 @@ interface DriverSim {
   ticks: { row: number[]; arp: number; wave: number; flags: number; pw: number; cut: number; res: number }[];
   enter: { tick: number; row: number }[][]; loops: { tick: number; from: number; to: number }[][]; end: number[]; cut0: number;
 }
-/** a VID number's command: its range, and how its number reads, for the page's fields (vid.js) */
-type VidNumSpec = CommandSpec & { fmt?: (v: number) => string };
 /** what a note sings, as the engine says (W.notes): its text, kind (0 sings, 1 carries the vowel on, 2 a breath), sounds,
  *  where they came from, the word and its sounds, onset (ms), stress, how early its consonants come, the phones; from:
  *  the note of the track it borrows from */
@@ -418,7 +404,6 @@ interface S88AppApi {
   lossPanels: Record<string, {key:keyof LossRoute; widget?:'bar'|'strip'; tip:string; machines?:ReturnType<typeof window.S88App.lossMachine>[]; label:string; initial:number; values:number[]; options:string[]}[]>;
   splPictureSources:{file:string;cost:number}[];
   splBackdrops:{seed?:number;preset?:number;file:string;name:string;gen:string;speed:number;knobs:number[]}[];
-  clipTools: {name:string; args:CommandArgs; controls?:{key:keyof VidMangle;label:string;min:number;max:number;initial:number|null;options?:string[]}[]}[];
   editorStudios: {id:string;title:string;icon:string;about:string;play?:string;tools?:{name:string;units?:Record<string,string>;knob:string;values:number[];labels:string[];hint:string}[];tabs?:{id:string;label:string;hint:string}[]}[];
   splStudios: string[];
   splFiles: Record<string, string[]>;
@@ -438,13 +423,6 @@ interface S88AppApi {
   splOpenHint(path: string, src: string): string;
   factoryPanelOpen(): boolean;
   splOpen(name: string, stillWanted?: ()=>boolean): Promise<{ ok: boolean, path: string, src: string }>;
-  pixelPlan(src:string):PixelPlan|null;
-  pixelLink(ch:number,key:string):{name:string;label:string}|null;
-  backdropClip():{ch:number;bar:number}|null;
-  backdropEdit():{path:string;index:number;scene:VidGenerator;links:{ch:number;bar:number}[]}|null;
-  pixelEdit():{ch:number;copy:boolean}|null;
-  hasSavedVideo():boolean;
-  pixelDraft():PixelDraft|null;
   pictureScript(src:string):boolean;
   pictureDraft():PictureDraft|null;
   sceneDraft():PictureDraft|null;
@@ -525,13 +503,9 @@ interface S88AppApi {
   designFlush(id?: string): any;
   /** the tool's designs, each with its place in song.micro */
   designsHere(s: Song): [number, MicroProg][];
-  /** the VSE-88's own sources and the clip's effects, as patches */
-  DESIGN_PIC_OWN: { name: string; kind: string; own: { graph: MicroGraph; about: string } }[];
   DESIGN_MANGLE_OWN: string[];
   /** (VOICE DESIGN) a voice design's frames as it prints them (none when it does not compile) */
   designVoiceFrames(p: MicroProg): Float32Array[];
-  /** the wipe ROM's families: [name, first wipe, how many]; a ROM wipe's name */
-  designWipeFamilies(): [string, number, number][];
   /** the design the page is on, or null */
   designProg(s: Song): MicroProg | null;
   /** a graph compiled into what the song keeps: the program with its graph, knobs, price and error */
@@ -745,6 +719,7 @@ interface S88AppApi {
   cubeScripts(): any[];
   cubeGallery(): any[];
   slider: {
+    layers(): GenreSliderLayerId[];
     source(): { name: string; inferred: boolean };
     monitor(): Song | null;
     target(): GenreSliderTarget;
@@ -849,6 +824,7 @@ interface S88ScoreCreditInput {
   note?: string;
 }
 interface S88ScoresApi {
+  refresh(song: Song, title?: string): Promise<Song>;
   available(): boolean;
   missing(): boolean;
   check(): Promise<boolean>;

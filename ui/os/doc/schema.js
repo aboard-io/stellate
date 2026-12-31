@@ -1,11 +1,10 @@
 // STELLATE 88 song kernel: the song's schema, one source for its types, ranges and defaults, read by the screen, the
 // tests and the C++ defaults check (tests/ui/kernel.js compares it with model.js and src/stellate88/Model.cpp's
-// defaults). validate(song) lists what is wrong; checkOp(doc, op) checks one op before the store applies it; migrate(song)
-// brings any version up to the current one, purely (the input is never touched), and is idempotent. Defines
+// defaults). validate(song) lists what is wrong; checkOp(doc, op) checks one op before the store applies it; readSong(song)
+// fills compact song defaults and checks the whole result, purely (the input is never touched), and is idempotent. Defines
 // window.S88Schema (and module.exports in node: build(M) from model.js).
 (function (/** @type {typeof globalThis} */ root) {
 'use strict';
-const NM = () => root.S88Names || require('./names.js'); // (what a new scene is called: names.js)
 const TYPES = root.S88SubTypes || require('./sub-types.js'); // (the types of SUB)
 /** @param {S88Model} M the model (model.js): its lists and limits */
 function build(M) {
@@ -155,6 +154,10 @@ function build(M) {
       frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), frozenHash: str(96, ''), preferFreeze: bit(0),
       state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
     }, { open: true });
+  const loopPan = num(-100,100,0), loopLevel = num(0,150,75);
+  const insertValue=num(0,100,50);
+  const loopField = (/** @type {number} */ k) =>
+    k>=48 && k<52 ? loopPan : k<48 && k%12===5 ? loopLevel : insertValue;
   const insert = obj({ ext:plugin, cell: int(0, 14, 0), rack: bit(0), // (rack: it came with the track's rack, and goes with it)
     send: int(0, 3, 0), threshold: num(-60, 0, -24), hears: bit(),
     pattern: int(0, 65535, 4369), length: int(1, 16, 16), sendSteps: arr(int(0,3,0),0,16),
@@ -162,12 +165,12 @@ function build(M) {
     gain: num(-40, 40, 0), sync: int(-1, 1, -1), div: int(0, 12, 0), // (gain: dB on what it adds, a preset's trim or a send's; sync, div: an echo's TIME free at 0, a chorus's RATE a division at 1; -1 as the effect has it)
     key: int(-1, maxT - 1, -1), keyPad: int(-1, 15, -1), keyHp: num(0, 127, 0),
     prog: int(-1, 63, -1), // (section 49: a USER insert's program, song.micro[prog]; -1 none)
+    labClock: arr(int(0,16383,0),4,4), labRecall: int(0,2147483647,0), ir: str(64),
     rows: arr(str(480, ''), 0, 8), // Beatlab lanes and slice order
     extHwSend: int(-1, 15, -1), extHwRet: int(-1, 15, -1), extHwLat: int(0, 65535, 0) }); // (EXT HW: IoMatrix send/return pair & ping latency)
   S.insert = insert;
   // Looplab.h: each deck's playback gain is a percentage of the recorded signal.
-  const loopParams = arr(num(0,100,50),0,M.INSERT_CAPACITY), loopGain = num(0,150,75);
-  const gains = [5,17,29,41];
+  const loopParams = arr(insertValue,0,M.INSERT_CAPACITY);
 
   // @handbook insert-chains
   // A track, each drum pad, each bus and the master mix can own an effects grid.
@@ -200,7 +203,10 @@ function build(M) {
     return obj({ on: bit(d.on), low: num(0, 127, d.low), lowF: num(0, 127, d.lowF), mid: num(0, 127, d.mid), midF: num(0, 127, d.midF), midQ: num(0, 127, d.midQ), high: num(0, 127, d.high), highF: num(0, 127, d.highF), cut: num(0, 127, 0), mid2: num(0, 127, 64), mid2F: num(0, 127, 93), mid2Q: num(0, 127, 51), top: num(0, 127, 0) }); })(); // (cut: LOW CUT, 0 off; M.eqCutHz)
   // ---- the MXA-88 desk (section 35): a kit pad's strip (in the kit, so a kit preset carries it; missing: as it came,
   // pass-through): level (100 unity), pan, sends to the buses (sendPre: before its fader), its inserts, the EQ
-  S.padStrip = obj({ level: num(0, 127, 100), pan: num(-100, 100, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB), joins, inserts: arr(insert, 0, WIDE), eq: nul(eqS), depth: nul(num(0, 100, 25)) }); // (depth: where it stands on the stage, front to back. None: it is not on it)
+  const spaceMotion = obj({ shape: int(0, 6, 0), rate: num(0, 100, 32), sync: bit(1), size: num(0, 100, 40), tilt: num(-90, 90, 20), phase: num(0, 360, 0) });
+  const placement = { depth: nul(num(0, 100, 25)), height: num(-100, 100, 0), spaceLfo: nul(spaceMotion) };
+  const voicePlace = obj({ x: num(-100, 100, 0), height: num(-100, 100, 0), depth: num(0, 100, 25), lfo: spaceMotion });
+  S.padStrip = obj({ level: num(0, 127, 100), pan: num(-100, 100, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB), joins, inserts: arr(insert, 0, WIDE), eq: nul(eqS), ...placement }); // (depth: where it stands on the stage, front to back. None: it is not on it)
   // THE PATH (docs/CUBE.md part two; M.path): places (x, y, z 0..127; time ms to reach it, or sync a division of
   // SYNC_BEATS; smooth an eased leg), a loop point and a release point (place numbers, -1 none)
   const place = obj({ x: num(0, 127, 0), y: num(0, 127, 0), z: num(0, 127, 0), time: num(0, 600000, 400), sync: int(0, 12, 0), smooth: bit(0) });
@@ -354,7 +360,7 @@ function build(M) {
     bounce: obj({ from:num(0,1e9,0), end:num(0,1e9,0), media:int(1,0x7FFFFFFF,1), added:bit(), moved:bit(), delay:int(0,65535,0), mute:bit(), solo:bit(), clips:arr(obj({}, {open:true}),0,256), comps:arr(obj({}, {open:true}),0,64) }, {req:['media']}),
     freeze: obj({ media: int(1, 0x7FFFFFFF, 1), stale: bit(0) }, { req: ['media'] }),
     name: str(24, 'TRACK'), color: str(12, 'RED'), mode: oneOf([0, 1, 3, 4], 0), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)), lyric: str(2000, ''), word: int(0, 99999, 0),
-    level: num(0, 100, 80), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), width: num(0, 200, 100), sends: arr(num(0, 100, 0), 0, maxB), mute: bit(0), solo: bit(0), padMute: int(0, 0xFFFF, 0), padSolo: int(0, 0xFFFF, 0), patterns: arr(S.pattern, 1, 64), cur: int(0, 63, 0),
+    level: num(0, 100, 80), pan: num(-100, 100, 0), ...placement, voicePlaces: nul(arr(voicePlace, 2, 8)), width: num(0, 200, 100), sends: arr(num(0, 100, 0), 0, maxB), mute: bit(0), solo: bit(0), padMute: int(0, 0xFFFF, 0), padSolo: int(0, 0xFFFF, 0), patterns: arr(S.pattern, 1, 64), cur: int(0, 63, 0),
     div: int(0, 4, 1), groove: num(-100, 100, 0), human: num(0, 100, 0), shuffle: num(0, 100, 0), dynamics: num(0, 200, 100), clock: oneOf(['RESET', 'FREE'], 'RESET'), snap: bit(1), midiCh: int(0, 16, 1), midiPort: int(0, 4, 0), midiOutCh: int(1, 16, 1), midiLocal: bit(1), console: bit(0), follow: oneOf(['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'], 'DEGREE'), still: bit(0), insert, joins, inserts: arr(insert, 0, WIDE), decay: num(0, 100, 50), dac: oneOf(['SONG', 'LADDER', 'CLEAN', '8-BIT'], 'SONG'), tuning: nul(S.tuning),
     // PARAPHONIC (section 65) on a POLY track; PLACE (67): where the track sits around the listener
     para: oneOf(['OFF', 'PARA', 'DIVIDE'], 'OFF'), paraTrig: oneOf(['ANY', 'FIRST'], 'ANY'),
@@ -392,7 +398,6 @@ function build(M) {
     mixWas: nul(obj({}, { open: true })), // what the song's console set here and what was there before it (ui/consoles.js). The engine is not sent it
     kindWas: nul(obj({}, { open: true })), // the sound it last had of each kind it is not on now, by kind (ui/sound-kinds.js). The engine is not sent it
     midiKnobs: obj({}, { open: true }), // the settings of it that follow a MIDI controller, by the controller's number: a place in the track (ui/os/app/midi-knobs.js)
-    vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
     // an AUDIO track's clips (section 44.1): a take (media, by id) placed at a sixteenth, trimmed, looped, faded
     clips: arr(obj({ media: int(1, 0x7FFFFFFF, 1), at: num(0, 1 << 20, 0), from: int(0, 0x7FFFFFFF, 0), len: int(0, 0x7FFFFFFF, 0), loops: int(1, 64, 1),
       fadeIn: int(0, 0x7FFFFFFF, 0), fadeOut: int(0, 0x7FFFFFFF, 0), gain: num(-60, 24, 0), lock: bit(1), bpm: num(M.BPM_MIN, M.BPM_MAX, 120),
@@ -413,7 +418,7 @@ function build(M) {
   }, { req: ['name', 'mode', 'patterns'] });
   { const f = S.track.fields, uNode = f.units; if (uNode && uNode.t === 'obj' && uNode.each && uNode.each.t === 'obj') { const u = uNode.each.fields; for (const k of ['mode', 'patch', 'kit', 'sounds', 'shuffle', 'groove', 'human', 'dynamics', 'padMute', 'padSolo', 'div', 'lyric']) { const fk = f[k]; if (fk) u[k] = fk; } } }
   // ---- a bus (docs/machine/mixer.md): what tracks play into and send to, a strip of its own: effects, EQ, level, pan, sends, mute, solo
-  S.bus = obj({ room: bit(0), name: str(24, 'Bus'), color: str(12, 'TEAL'), level: num(0, 100, 100), vca: num(0, 200, 100), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), out: int(0, maxB, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB),
+  S.bus = obj({ room: bit(0), name: str(24, 'Bus'), color: str(12, 'TEAL'), level: num(0, 100, 100), vca: num(0, 200, 100), pan: num(-100, 100, 0), ...placement, out: int(0, maxB, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB),
     mute: bit(0), solo: bit(0), joins, inserts: arr(insert, 0, WIDE), eq: eqS }, { req: ['name'] });
   // a track's padMute, padSolo: a DRUMS track's pads muted and soloed live (bit n: pad n; a solo plays only its pads)
   // a scene: which pattern each track plays (-1: it rests), and the pads it drops on each drum track (padMute); a section: a scene placed in the song for some bars
@@ -442,71 +447,28 @@ function build(M) {
   S.section = obj({ on: int(1, 256, 1), grown: bit(0), picture: nul(any(null)), entrance: nul(any(null)), scene: str(16, 's1'), bars: int(1, 256, 4), repeat: int(1, 64, 1), pc: arr(int(-1, 15, -1), 0, maxT), vowel: arr(oneOf(['', 'WORDS', 'AH', 'EH', 'EE', 'OH', 'OO'], ''), 0, maxT), transition: nul(S.transition) }, { req: ['scene', 'bars'] });
   const table = obj({ name: str(24, 'USER 1'), frames: arr(str(400, ''), 1, 64), dims: arr(int(1, 64, 1), 3, 3),
     design: int(-1, 63, -1) }); // (section 49, VOICE DESIGN: the voice design it was printed from, song.micro's; -1 none, drawn)
-  // the VSE-88's video (docs/STELLATE88.md 43.5; missing: no picture): four channels, each a voice of the video chip
-  // A saved generator carries its own picture settings. The layer owns the mix and placement.
-  const generatorFields = { gen: oneOf(['BARS', 'PLASMA', 'CYCLE', 'TUNNEL', 'STARS', 'NOISE', 'CUBE', 'WORDS', 'CLIP', 'GRID', 'SWOOP', 'GLOBE', 'FLARE', 'LASER', 'USER'], 'BARS'), seed: int(1, 9999, 1), speed: int(0, 255, 64),
-    text: str(49, ''), font: oneOf(['SANS', 'WIDE', 'SERIF', 'PIXEL', 'NEWS', 'ROUND', 'SCRIPT', 'TECHNO', 'SLAB', 'TERMINAL', 'SPORT', 'STENCIL', 'BLOCK', 'DOTS', 'OUTLINE', 'STRIPES', 'SLANT', 'SHADOW', 'BUBBLE', 'TALL'], 'SANS'), look: oneOf(['CHROME', 'AIRBRUSH', 'NEON', 'SOLID'], 'CHROME'),
-    k: arr(int(0, 255, 0), 0, 8), // (43.15) its source page's settings, 0 each the generator's own
-    prog: int(-1, 63, -1) };
-  S.vidChannel = obj({ ...generatorFields, fader: int(0, 255, 0),
-    blend: oneOf(['ADD', 'MULTIPLY', 'SCREEN', 'DIFFERENCE', 'KEY'], 'ADD'), mute: bit(0), solo: bit(0),
-    env: obj({ on: bit(0), a: int(0, 120, 2), d: int(0, 120, 6), s: int(0, 255, 200), r: int(0, 120, 12) }), x: int(-320, 320, 0), y: int(-200, 200, 0), zoom: int(32, 1024, 256),
-    // (43.8) WORDS: what it says (two lines at a '/'), its font and look (43.10); CLIP: the slot, its loop, back and forth; the followers: what starts the envelope
-    // (the track's notes, or also each syllable it sings), and the track's level on the opacity
-    clip: int(0, 2147483647, 0), loopA: int(0, 63, 0), loopB: int(0, 64, 0), ping: bit(0), trig: oneOf(['NOTES', 'SYLLABLES'], 'NOTES'), level: bit(0),
-    // (43.19) the DVE: the channel turned about X, Y and Z, in degrees (all 0: flat), seen from EYE pixels in front
-    rotX: int(-360, 360, 0), rotY: int(-360, 360, 0), rotZ: int(-360, 360, 0), eye: int(64, 1024, 256),
-    // (43.20) its pixel designs (song.micro's): a USER source's, the effect over it, its own wipe; -1 none
-    fx: int(-1, 63, -1), wprog: int(-1, 63, -1) });
-  // the master's effects (43.8, 43.15): TRAILS (SMEAR), FRAME ECHO (STUTTER: every n frames, mixed back), PULSE (a soft swell on the
-  // beat: 0 off, then 1 BAR, 2 BEATS, 1 BEAT; DEPTH at most a quarter to white), SCANLINES, the SCREEN's look. STROBE: an old song's, read as PULSE
-  S.vidMaster = obj({ trails: int(0, 255, 0), echo: int(0, 60, 0), echoMix: int(0, 255, 128), strobe: int(0, 4, 0), pulse: int(0, 3, 0), depth: int(0, 64, 32), scan: int(0, 255, 0),
-    screen: oneOf(['SHARP', 'SOFT', 'TV'], 'SHARP'), aa: oneOf(['OFF', 'LOW', 'HIGH'], 'LOW') }); // (aa: ANTIALIAS, 43.36: the chip smooths the picture's edges)
-  const clipVariation = obj({ rate:int(25,400,100), offset:int(0,255,0), repeat:int(0,256,0), reverse:bit(0),
-      stride:int(-256,256,0), alternate:bit(0), flip:bit(0), hold:bit(0), mirror:bit(0), crop:int(100,400,100), cycle:int(0,64,0), bypass:bit(0) });
-  // a cue (43.8, the video lane): at a bar, a channel cut or wiped in or out over beats, a wipe from the pattern generator's 372
-  S.vidCue = obj({
-    join: bit(0),
-    generator: int(-1,2147483647,-1), mangle: clipVariation,
-    slot: int(-1, 2147483647, -1), bar: int(0, 999, 0), ch: int(0, 3, 0), do: oneOf(['CUT IN', 'CUT OUT', 'WIPE IN', 'WIPE OUT', 'WORDS'], 'CUT IN'), wipe: int(-2, 371, 0), beats: int(1, 64, 4),
-    // (43.10) the wipe's edge: SOFT, BORDER in one of eight colours, REVERSE
-    soft: int(0, 64, 0), border: int(0, 32, 0), bcol: int(0, 7, 0), rev: bit(0),
-    // (text on a cue) WORDS: from its bar the channel says text, until its next WORDS cue ('' gives it back its own)
-    text: str(49, '') });
-  // a clip (43.8): up to 64 frames at 320 x 200, a palette of 256 (12-bit), the frames run-length coded in base64
-  S.vidClip = obj({ variation: clipVariation, name: str(24, 'CLIP'), n: int(1, 64, 1), pal: arr(int(0, 4095, 0), 256, 256), data: str(4000000, ''),
+  S.vidClip = obj({ name: str(24, 'CLIP'), n: int(1, 64, 1), pal: arr(int(0, 4095, 0), 256, 256), data: str(4000000, ''),
     note: str(200, ''), url: str(200, ''), info: str(200, ''), // (43.16: what the clip is, where it came from; info: the first songs' one line)
     title: str(60, ''), year: str(12, ''), cat: str(24, ''), licence: str(40, ''),
     // (43.18) PAINT's: a string a frame (each the frame's pairs, as data), in place of data; and colour cycling, ranges of
     // the palette turned round as it plays (rate: steps a second, or with beat steps a beat; rev: the other way)
-    beats: int(0, 16, 0), fd: arr(str(180000, ''), 0, 64), cycle: arr(obj({ lo: int(0, 255, 1), hi: int(0, 255, 1), rate: int(0, 255, 0), beat: bit(0), rev: bit(0), on: bit(1) }), 0, 4) });
-  // MOTION and SOLID (43.33, 43.34): a scene of shapes on the stage, each with keys on a timeline in sixteenths (a key
+    beats: int(0, 16, 0), fd: arr(str(1920 * 1080 * 8 / 3, ''), 0, 64), cycle: arr(obj({ lo: int(0, 255, 1), hi: int(0, 255, 1), rate: int(0, 255, 0), beat: bit(0), rev: bit(0), on: bit(1) }), 0, 4) });
+  // Motion (43.33): a scene of shapes on the stage, each with keys on a timeline in sixteenths (a key
   // is a whole pose and the tween that leaves it), drawn each frame into a clip slot a channel's CLIP source plays
   const motPt = arr(int(-999, 999, 0), 2, 2);
-  S.motKey = obj({ t: int(0, 256, 0), x: int(-999, 999, 160), y: int(-999, 999, 100), z: int(-999, 999, 0), s: int(1, 1600, 100), r: int(-3600, 3600, 0), rx: int(-3600, 3600, 0), ry: int(-3600, 3600, 0), p: int(0, 1000, 0), g: int(0, 1000, 1000),
+  S.motKey = obj({ t: int(0, 256, 0), x: int(-999, 999, 160), y: int(-999, 999, 100), s: int(1, 1600, 100), r: int(-3600, 3600, 0), p: int(0, 1000, 0),
     ease: oneOf(['LINEAR', 'EASE IN', 'EASE OUT', 'BOTH', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'], 'LINEAR'), wait: bit(0) }, { req: ['t'] });
-  S.motShape = obj({ kind: oneOf(['LINE', 'BOX', 'OVAL', 'POLY', 'TEXT', 'SPRITE', 'CUBE', 'BALL', 'TUBE', 'CONE', 'RING', 'LATHE', 'LETTER', 'TEAPOT', 'MODEL', 'CHART'], 'BOX'), col: int(0, 255, 1), fill: bit(1), w: int(1, 640, 80), h: int(1, 400, 60), n: int(3, 24, 5),
-    pts: arr(motPt, 0, 64), text: str(24, ''), fit: int(0, 320, 0), clip: int(0, 7, 0), path: arr(motPt, 0, 128), follow: bit(0), vel: int(0, 100, 0), pitch: oneOf(['OFF', 'X', 'Y', 'PATH'], 'OFF'),
-    shade: oneOf(['FLAT', 'SMOOTH', 'WIRE'], 'FLAT'), dither: bit(1), keys: arr(S.motKey, 1, 32),
-    // a MODEL's: the LIBRARY's item by its name (FOLDER/NAME), or a model brought in (item IMPORT), its mesh packed (solid-lib.js's LIB.pack)
-    item: str(64, ''), mesh: str(16384, ''),
-    // a CHART's (solid-core.js): its numbers in words, drawn as a pie, bars, a line or an area, the pie's slice pulled out
-    // (0: none); a key's g is how much of it is built (GROW)
-    data: str(64, ''), chart: oneOf(['PIE', 'BARS', 'LINE', 'AREA'], 'PIE'), pull: int(0, 8, 1) }, { req: ['kind', 'keys'] });
+  S.motShape = obj({ kind: oneOf(['LINE', 'BOX', 'OVAL', 'POLY', 'TEXT', 'SPRITE'], 'BOX'), col: int(0, 255, 1), fill: bit(1), w: int(1, 640, 80), h: int(1, 400, 60), n: int(3, 24, 5),
+    pts: arr(motPt, 0, 64), text: str(24, ''), face: int(0,22,0), fit: int(0, 320, 0), clip: int(0, 65535, 0), path: arr(motPt, 0, 128), follow: bit(0), vel: int(0, 100, 0), pitch: oneOf(['OFF', 'X', 'Y', 'PATH'], 'OFF'),
+    keys: arr(S.motKey, 1, 32),
+  }, { req: ['kind', 'keys'] });
   S.motScene = obj({
-    variation: clipVariation,
     panel: obj({ src: str(20000, ''), controls: arr(panelControl, 0, 6) }, { req: ['src', 'controls'] }),
     // Addresses 0..7 use a Paint backing. Higher addresses identify
     // independent scenes whose palette travels with the display list.
     pal: arr(int(0,4095,0),256,256),
     name: str(16, 'SCENE'), slot: int(0, 2147483647, 7), bars: int(1, 16, 2), loop: bit(1), bg: int(0, 255, 0), track: int(-1, maxT - 1, -1), shapes: arr(S.motShape, 0, 16),
-    cam: obj({ yaw: int(-360, 360, 0), pitch: int(-90, 90, 0), eye: int(64, 4000, 400) }), lights: arr(obj({ az: int(-360, 360, 0), el: int(-90, 90, 0), level: int(0, 100, 0) }), 2, 2), amb: int(0, 100, 20),
-    // (43.34) the camera, the room and the lights keyed on the timeline: none, the scene's own above throughout
-    camKeys: arr(obj({ t: int(0, 256, 0), ease: oneOf(['LINEAR', 'EASE IN', 'EASE OUT', 'BOTH', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'], 'LINEAR'), yaw: int(-360, 360, 0), pitch: int(-90, 90, 0), eye: int(64, 4000, 400),
-      amb: int(0, 100, 20), az0: int(-360, 360, -40), el0: int(-90, 90, 40), level0: int(0, 100, 80), az1: int(-360, 360, 120), el1: int(-90, 90, 10), level1: int(0, 100, 0) }, { req: ['t'] }), 0, 32) }, { req: ['shapes'] });
-  // Video channel 1 is the top layer.
-  S.video = obj({ v: int(2, 2, 2), fps: oneOf([30, 25], 30), wide: bit(0), channels: arr(S.vidChannel, 4, 4), generators: arr(obj({name:str(24,'SCENE'), variation:clipVariation, ...generatorFields}),0,2147483647), master: nul(S.vidMaster), cues: arr(S.vidCue, 0, 8000), clips: arr(nul(S.vidClip), 0, 2147483647), motion: arr(nul(S.motScene), 0, 2147483647),
-    kara: nul(obj({ on: bit(0), t: int(-1, maxT - 1, -1), bars: bit(1) })) }); // karaoke: the lines of the track that sings, over the picture
+  }, { req: ['shapes'] });
   // meter.step: the grid's steps in one beat of a cycle, 0 when a bar is the grid's own sixteen. turned: a cycle
   // that ends on its heavy stroke, laid with that stroke on the bar's first beat (S88World.fit). theory: what the song took
   // from ui/spl/theory, by id (S88World.now says which of them it still keeps to)
@@ -553,14 +515,16 @@ function build(M) {
     // song from before them, on the rules it was made under
     limits: nul(obj({ tracks: int(0, maxT, 0), voices: int(0, 1024, 0), operators: int(0, 65535, 0), slots: int(0, 4, 0), effects: int(0, 65535, 0), rate: int(0, 192000, 0), bits: int(0, 24, 0), memory: int(0, 1048576, 0), converter: oneOf(['CLEAN', 'LADDER', '8-BIT'], 'CLEAN') })),
     // the stage (src/stellate88/Stage.h, docs/BANDSTAND.md): whose sound stands on it (0 the whole song, n bus n), and its room
-    stage: nul(obj({ on: bit(1), bus: int(0, maxB, 0), size: num(0, 100, 40), walls: num(0, 100, 40), ear: num(0, 100, 30), mix: num(0, 100, 100), level: num(0, 100, 50) })),
+    stage: nul(obj({ on: bit(1), bus: int(0, maxB, 0), size: num(0, 100, 40), walls: num(0, 100, 40), aspect: num(0, 100, 50), ear: num(0, 100, 30), mix: num(0, 100, 100), level: num(0, 100, 50) })),
     // MXA-88 (src/stellate88/Mix.h, Master.h): the master section; every field optional (an old arbiter is ignored)
     mixWas: nul(obj({}, { open: true })), console: nul(obj({ name: str(40, ''), amount: num(0, 100, 100), era: str(40, ''), habit: nul(obj({}, { open: true })) })), // the console the song is mixed through (docs/CONSOLES.md)
     mix: obj({ joins, inserts: arr(insert, 0, WIDE), consoleDrive: num(0, 100, 0), consoleOn: bit(1), gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), width: num(0, 200, 100), comp: bit(1), bus: bit(0), busThr: num(-40, 0, -12), busRatio: num(1.5, 10, 4), busAtk: num(0.1, 30, 10), busRel: num(0, 1200, 0), busMake: num(0, 15, 0), busMix: num(0, 100, 100), busHp: num(0, 300, 60), glue: num(0, 100, 0),
       tape: num(0, 100, 0), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),
       eq: eqS }), // (section 35: the master EQ; missing: flat)
     optics: nul(obj({ sways: arr(any([]), 0, 32) }, { open: true })), // (which LFOs move the dials of what is on the Table: [slot, dial, LFO, how far], ui/os/app/optics.js)
-    film: nul(any(null)), video: nul(S.video), // the VSE-88 (section 43)
+    videoLab: nul(any(null)),
+    film: nul(any(null)),
+    drawings: nul(obj({clips:arr(nul(S.vidClip),0,65536),motion:arr(nul(S.motScene),0,65536)})),
     // KEY ZONES (section 59): the keys of MIDI in and the screen's keyboard sent to tracks: t the track, lo..hi the keys,
     // ch the MIDI channel (0 any), tr semitones (a DRUMS track: its LOW key is pad 1), vlo..vhi the velocities it takes,
     // pedal the sustain pedal reaches it, thru the port (1..4, 0 OFF) its keys go out on as played (section 60.5).
@@ -607,7 +571,7 @@ function build(M) {
     automation: arr(obj({
       id: str(32, 'a1'),
       name: str(32, 'AUTOMATION'),
-      target: obj({ track: int(0, maxT - 1, 0), param: str(32, 'cutoff'), label: str(24, ''), k: int(0, maxB - 1, 0), lo: num(-1000, 10000, 0), hi: num(-1000, 10000, 100), module: str(32, ''), knob: str(32, '') }, { open: true }),
+      target: obj({ track: int(0, maxT - 1, 0), param: str(96, 'cutoff'), label: str(24, ''), k: int(0, maxB - 1, 0), lo: num(-1000, 10000, 0), hi: num(-1000, 10000, 100), module: str(32, ''), knob: str(32, '') }, { open: true }),
       mode: oneOf(['override', 'offset'], 'override'),
       on: bit(1),
       points: arr(obj({ bar: num(0, 9999, 0), val: num(0, 1, 0.5), curve: oneOf(['linear', 'exp', 'log', 'smooth', 'step'], 'linear') }, { req: ['bar', 'val'] }), 0, 256),
@@ -695,7 +659,7 @@ function build(M) {
     if (n.t === 'arr') {
       if (!Array.isArray(v)) { errs.push(path.join('.') + ': not a list'); return errs; }
       if (v.length < n.min || v.length > n.max) errs.push(path.join('.') + `: ${v.length} items (${n.min} to ${n.max})`);
-      v.forEach((x, i) => S.check(n === loopParams && gains.includes(i) ? loopGain : n.item, x, path.concat(i), errs));
+      v.forEach((x, i) => S.check(n === loopParams ? loopField(i) : n.item, x, path.concat(i), errs));
       return errs;
     }
     if (!typeOk(n, v)) errs.push(path.join('.') + ': ' + show(v) + (n.t === 'enum' ? ' is not one of ' + show(n.list) : n.t === 'kind' ? ' is no name and no notes written out, as in 0 4 7' : n.t === 'str' ? ` (text up to ${n.max})` : ` (${n.t} ${n.min} to ${n.max})`));
@@ -812,7 +776,7 @@ function build(M) {
     const mids = new Set();
     markers.forEach((mk, k) => { if (!mk) return; if (mids.has(mk.id)) errs.push(`markers.${k}: the id ${mk.id} twice`); mids.add(mk.id); });
   };
-  // Check before fold or fill can shorten an incoming list. Reject retired pre-v2 and unsupported future song formats.
+  // Check before fold or fill can shorten an incoming list. Only song version 5 is supported.
   S.inputError = M.songInputError;
   /** @param {SongData | RawSong} s @param {Path} path @returns {{ inserts?: Insert[]; joins?: LabJoin[] } | undefined} */
   function insertOwner(s, path) {
@@ -842,10 +806,14 @@ function build(M) {
       checkGridOwner(insertOwner(s, path), path, errs);
     });
   }
-  S.invariants = (s, errs = []) => {
+  S.invariants = (s, errs = [], supplied) => {
     if (!s || !Array.isArray(s.tracks)) return errs;
-    const problem = S.inputError(s);
+    const problem = S.inputError(s, supplied);
     if (problem) errs.push(problem);
+    if (s.videoLab != null) {
+      const lab = root.S88VideoLab || require('./video-lab.js');
+      if (!lab.valid(s.videoLab, s.tracks.length)) errs.push('videoLab');
+    }
     ownTheory(s, errs);
     gridsHold(s,errs);
     /** @type {Track[]} */
@@ -971,7 +939,7 @@ function build(M) {
     if (errs.length === from) form = now;
     return errs;
   };
-  S.validate = song => S.invariants(song, S.check(S.song, song, []));
+  S.validate = (song, supplied) => S.invariants(song, S.check(S.song, song, []), supplied);
   // an op is checked where it lands: its value against the schema there (the whole song's invariants are checked after)
   /** @param {unknown} rootObj @param {Path} path @returns {unknown} */
   const getAt = (rootObj, path) => {
@@ -1070,7 +1038,7 @@ function build(M) {
     if (mine && !(old && equal(mine,retired(old))) && !carried() &&
         !(load && (among(originals,mine) || among(factorySounds(),mine)))) return legacyError;
     // A command loads a complete instrument or four operator slots.
-    // Compact file patches are expanded by migration before coming here.
+    // Compact file patches are expanded by readSong before coming here.
     const ops = p.ops, before = old?.ops;
     if (load || !old || old.ops || old.instrument) {
       if (typeof p.name !== 'string' || (p.instrument ?
@@ -1202,45 +1170,21 @@ function build(M) {
     return errs;
   };
 
-  // ===================================================================== migrations: pure, in order, idempotent
-  /** @template T @param {T} x @returns {T} */
-  const clone = x => JSON.parse(JSON.stringify(x));
-  const OLD_LANE = ['OFF', 'CUTOFF', 'RESONANCE', 'DRIVE', 'TABLE X', 'FM AMOUNT', 'BEND', 'VOWEL', 'AGE', 'PAN', 'SEND A', 'SEND B', 'SEND C', 'TABLE Y', 'TABLE Z'];
+  // ===================================================================== song defaults
   S.LANE = { DSTS: ['VELOCITY', 'LEVEL', 'PAN', 'CUTOFF', 'RESONANCE', 'DRIVE', 'ENV', 'DECAY', 'AGE', 'SEND A', 'SEND B', 'SEND C', 'TABLE X', 'TABLE Y', 'TABLE Z', 'FM AMOUNT', 'BEND', 'VOWEL', 'EQ LOW', 'EQ MID', 'EQ MID FREQ', 'EQ HIGH'] };
   for (const l of M.LANES || []) if (l && l.id && !S.LANE.DSTS.includes(l.id)) S.LANE.DSTS.push(l.id); // (the engine's, whatever it adds)
   for (const d of M.DESTS || []) if (d.id !== 'OFF' && !S.LANE.DSTS.includes(d.id)) S.LANE.DSTS.push(d.id); // (and everything modulatable: section 15)
   /** @param {{ scenes?: { id?: string }[] }} s @param {number} k */
   const sceneId = (s, k) => { const used = new Set((s.scenes || []).map(x => x.id)); let n = k + 1; while (used.has('s' + n)) n++; return 's' + n; };
   S.newSceneId = (/** @type {{ scenes?: { id?: string }[] }} */ s) => sceneId(s, (s.scenes || []).length);
-  // The clip grid becomes sections of
-  // scenes; mangles move into the patterns; the one lane becomes a list of lanes; the one-line chord track becomes
-  // chord sequences. The grid is cut at every bar where a clip starts or ends; each run of bars between two cuts is a
-  // section; runs that play the same patterns (and chords) share one scene. The old scenes are kept, first (a muted
-  // track rests: -1). With no clips at all, the song is one section of the patterns the tracks play, as long as the old
-  // loop. A track's notes were written as they sound: follow is OFF (FOLLOW on NOTES, or ADOPT, turns it on).
   /** @param {unknown} x @param {number} f */
   const jint = (x, f) => typeof x === 'number' && isFinite(x) ? (x < 0 ? -Math.round(-x) : Math.round(x)) : f; // (Json::integer)
-  /** @param {unknown} x @param {string} f */
-  const jstr = (x, f) => typeof x === 'string' ? x : f;
   /** @param {number} x @param {number} a @param {number} b */
   const clampI = (x, a, b) => Math.max(a, Math.min(b, x));
-  // the old chord track's language (src/stellate88/Harmony.cpp parseChord): is a token a chord
-  const NAME_SUFFIXES = ['m7b5', 'maj9', 'maj7', 'min7', 'dim7', 'add9', 'sus2', 'sus4', '7sus4', 'mmaj7', 'M7', 'm9', 'm7', 'm6', 'min', 'maj', 'dim', 'aug', 'sus',
-    '13', '11', '9', '7', '6', '5', 'm', '-', 'o', '+', ''];
   /** @param {string | undefined} c @returns {number} */
   const LETTER = c => { if (!c) return -1; const i = 'ABCDEFG'.indexOf(c.toUpperCase()); return i >= 0 ? ([9, 11, 0, 2, 4, 5, 7][i] ?? -1) : -1; };
   /** @param {string | undefined} c */
   const isUpper = c => !!c && c >= 'A' && c <= 'Z';
-  /** @param {string} tok */
-  const nameChordOk = tok => {
-    if (LETTER(tok[0]) < 0) return false;
-    let i = 1; while (i < tok.length && (tok[i] === '#' || tok[i] === 'b')) ++i;
-    let rest = tok.slice(i), bass = '';
-    const sl = rest.indexOf('/'); if (sl >= 0) { bass = rest.slice(sl + 1); rest = rest.slice(0, sl); }
-    if (rest === 'ø' || rest === 'ø7') rest = 'm7b5';
-    if (!NAME_SUFFIXES.includes(rest)) return false;
-    return !bass || LETTER(bass[0]) >= 0;
-  };
   /** @param {string} s */
   const romanAt = s => { for (const r of ['VII', 'III', 'VI', 'IV', 'II', 'V', 'I']) if (s.slice(0, r.length).toUpperCase() === r) return r.length; return 0; };
   /** @param {string} suf @returns {[string, number, boolean]} */
@@ -1253,21 +1197,6 @@ function build(M) {
     if (ends('42')) return [suf.slice(0, -2), 3, true];
     if (ends('6') && !ends('add6')) return [suf.slice(0, -1), 1, false];
     return [suf, 0, false];
-  };
-  /** @param {string} tok */
-  const romanChordOk = tok => {
-    let i = 0; while (i < tok.length && (tok[i] === 'b' || tok[i] === '#')) ++i;
-    const body = tok.slice(i), len = romanAt(body);
-    if (!len) return false;
-    let [suf, , seventh] = figured(body.slice(len));
-    if (suf === 'add6') suf = '6';
-    if (seventh && !suf) suf = '7';
-    return ['', 'o', '°', 'dim', 'o7', '°7', 'dim7', 'ø', 'ø7', 'm7b5', '+', 'aug', '7', 'maj7', 'M7', '9', 'sus4', 'sus', 'sus2', '6', '5'].includes(suf);
-  };
-  /** @param {string} tok */
-  const chordOk = tok => {
-    const c0 = tok[0];
-    return !!c0 && ((LETTER(c0) >= 0 && isUpper(c0) && nameChordOk(tok)) || romanChordOk(tok) || (LETTER(c0) >= 0 && nameChordOk(c0.toUpperCase() + tok.slice(1))));
   };
   // a token as a chord of a sequence (src/stellate88/Chords.cpp chordToJson)
   /** @type {Record<string, string>} */
@@ -1316,167 +1245,6 @@ function build(M) {
     return { deg: tok.slice(0, i + len), q, inv, beats };
   };
   S.chordFromToken = chordToJson;
-  /** @param {RawSong} s @returns {RawSong} */
-  const v2to3 = s => {
-    const nTracks = 16;
-    if (!Array.isArray(s.tracks)) s.tracks = [];
-    /** @type {Track[]} */
-    const tracks = s.tracks;
-    const nt = Math.min(tracks.length, nTracks);
-    for (const t of tracks) if (isObj(t) && Reflect.get(t, 'perfDecay') != null) { if (t.decay == null) t.decay = Reflect.get(t, 'perfDecay'); Reflect.deleteProperty(t, 'perfDecay'); } // (the screen's old name)
-    // ---- the tracks: inserts, mangles onto patterns, lanes
-    for (const t of tracks) {
-      if (!isObj(t)) continue;
-      if (!Array.isArray(t.inserts)) {
-        const one = t.insert;
-        /** @type {object[]} */
-        const ins = [];
-        if (isObj(one)) {
-          const oneType = jstr(Reflect.get(one, 'type'), 'OFF');
-          if (M.INSERT_TYPES ? M.INSERT_TYPES.findIndex(x => x.name === oneType) > 0 : oneType !== 'OFF') {
-            const x = clone(one);
-            if (typeof Reflect.get(x, 'on') !== 'number') Reflect.set(x, 'on', 1);
-            ins.push(x);
-          }
-        }
-        t.inserts = ins;
-      }
-      delete t.insert;
-      M.padInserts?.(t);
-      if (typeof t.follow !== 'string') t.follow = 'OFF'; // written as they sound: an older song's notes do not move with the chords
-      const rawMangles = Reflect.get(t, 'mangles');
-      const mangles = Array.isArray(rawMangles) ? rawMangles : [];
-      if (!Array.isArray(t.patterns) || !t.patterns.length) t.patterns = [{ name: 'A', len: 16, notes: [], mangles: [], lanes: [] }];
-      for (const p of t.patterns) {
-        if (!isObj(p)) continue;
-        p.mangles = clone(mangles); // (version 2's chain is the track's: every pattern gets it)
-        if (!Array.isArray(p.lanes)) {
-          const l = Reflect.get(p, 'lane');
-          /** @type {Lane[]} */
-          const lanes = [];
-          const d = isObj(l) ? jint(Reflect.get(l, 'dst'), 0) : 0;
-          const oldDst = OLD_LANE[d];
-          if (isObj(l) && d > 0 && d < 15 && oldDst) {
-            const len = clampI(jint(p.len, 16), 1, 1024), rawVals = Reflect.get(l, 'vals'), vals = Array.isArray(rawVals) ? rawVals : [];
-            lanes.push({ dst: oldDst, vals: Array.from({ length: len }, (_, i) => jint(vals[i], -1)), play: 'LOOP', on: 1 });
-          }
-          p.lanes = lanes;
-        }
-        Reflect.deleteProperty(p, 'lane');
-      }
-      Reflect.deleteProperty(t, 'mangles');
-    }
-    // ---- the chord track: prog {text, bars, lift} to progs, rotated to where each section starts
-    const prog = Reflect.get(s, 'prog');
-    /** @type {string[]} */
-    const toks = [];
-    const progBars = clampI(jint(isObj(prog) ? Reflect.get(prog, 'bars') : undefined, 2), 1, 16);
-    if (isObj(prog)) for (const tok of jstr(Reflect.get(prog, 'text'), '').split(/[ \t\n,|]+/)) if (tok && chordOk(tok)) toks.push(tok);
-    const rawLift = isObj(prog) ? Reflect.get(prog, 'lift') : null;
-    /** @type {[number, number][]} */
-    const lift = (Array.isArray(rawLift) ? rawLift : []).filter(isObj).map(l => {
-      /** @type {[number, number]} */
-      const pair = [Math.max(0, jint(Reflect.get(l, 'bar'), 0)), clampI(jint(Reflect.get(l, 'semis'), 0), -12, 12)];
-      return pair;
-    }).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    const seqBars = toks.length * progBars;
-    /** @type {Prog[]} */
-    const progs = [];
-    /** @type {Map<string, string>} */
-    const progIds = new Map();
-    /** @param {number} startBar @returns {string} */
-    const progFor = startBar => {
-      if (!toks.length) return '';
-      let semis = 0; for (const l of lift) if (l[0] <= startBar) semis = l[1];
-      const rot = ((startBar % seqBars) + seqBars) % seqBars, k = rot + ',' + semis;
-      const hit = progIds.get(k);
-      if (hit !== undefined) return hit;
-      const id = 'p' + (progIds.size + 1);
-      let name = 'CHORDS'; if (rot) name += ' @' + (rot + 1); if (semis) name += (semis > 0 ? ' +' : ' ') + semis;
-      /** @type {Chord[]} */
-      const chords = [];
-      for (let b = rot, done = 0; done < seqBars;) {
-        const i = Math.floor(b / progBars) % toks.length, left = progBars - b % progBars, len = Math.min(left, seqBars - done);
-        const rawC = chordToJson(toks[i] || '', len * 4);
-        /** @type {Chord} */
-        const c = { q: rawC.q || 'MAJ', beats: rawC.beats ?? len * 4, ...rawC };
-        if (semis) c.tr = semis;
-        chords.push(c); done += len; b = (b + len) % seqBars;
-      }
-      progs.push({ id, name, chords }); progIds.set(k, id);
-      return id;
-    };
-    // ---- scenes: the old ones kept (a track left unchanged plays its current pattern; off is silent)
-    /** @type {Scene[]} */
-    const scenes = [];
-    /** @type {number[][]} */
-    const scenePats = [];
-    /** @type {string[]} */
-    const sceneProg = [];
-    /** @param {number} t */
-    const nPats = t => tracks[t]?.patterns.length ?? 0;
-    for (const sc of Array.isArray(s.scenes) ? s.scenes : []) {
-      if (!isObj(sc)) continue;
-      const scPats = Reflect.get(sc, 'pats'), scOn = Reflect.get(sc, 'on');
-      const pats = Array.from({ length: nt }, (_, t) => {
-        const pj = Array.isArray(scPats) ? scPats[t] : tracks[t]?.cur;
-        const off = Array.isArray(scOn) && typeof scOn[t] === 'number' && jint(scOn[t], 1) === 0;
-        const p = jint(pj, -1);
-        return off ? -1 : p < 0 || p >= nPats(t) ? 0 : p;
-      });
-      /** @type {Scene} */
-      const x = { id: 's' + (scenes.length + 1), name: jstr(Reflect.get(sc, 'name'), '').slice(0, 24), color: jstr(Reflect.get(sc, 'color'), 't' + (scenes.length % 8)), pats };
-      const pid = progFor(0); if (pid) x.prog = pid;
-      scenes.push(x); scenePats.push(pats); sceneProg.push(pid);
-    }
-    // ---- sections: the clip grid cut at every bar where a clip starts or ends; each run a section, the same runs one scene
-    const rawClips = Reflect.get(s, 'clips');
-    const clips = (Array.isArray(rawClips) ? rawClips : []).map(c => ({
-      t: jint(isObj(c) ? Reflect.get(c, 't') : undefined, 0),
-      bar: Math.max(0, jint(isObj(c) ? Reflect.get(c, 'bar') : undefined, 0)),
-      p: jint(isObj(c) ? Reflect.get(c, 'p') : undefined, 0),
-      len: Math.max(1, jint(isObj(c) ? Reflect.get(c, 'len') : undefined, 1)),
-    })).filter(x => x.t >= 0 && x.t < nt && x.bar < 100000 && x.len < 100000);
-    const cuts = [...new Set([0].concat(...clips.map(c => [c.bar, c.bar + c.len])))].sort((a, b) => a - b);
-    /** @type {Section[]} */
-    const sections = [];
-    const nOld = scenes.length;
-    // the same run is one scene: an old scene that plays exactly these patterns over the same chords, else a new one
-    // (named below, for what it does in the song: docs/STELLATE88.md section 11, "Scene names")
-    /** @param {number[]} pats @param {string} pid @returns {string} */
-    const sceneFor = (pats, pid) => {
-      for (let i = 0; i < scenePats.length; ++i) {
-        const sp = scenePats[i], sc = scenes[i];
-        if (sp && sc && sp.every((p, k) => p === pats[k]) && sceneProg[i] === pid) return sc.id;
-      }
-      const id = 's' + (scenes.length + 1);
-      /** @type {Scene} */
-      const x = { id, name: '', color: 't' + (scenes.length % 8), pats };
-      if (pid) x.prog = pid;
-      scenes.push(x); scenePats.push(pats); sceneProg.push(pid);
-      return id;
-    };
-    if (clips.length) {
-      for (let k = 0; k + 1 < cuts.length; ++k) {
-        const b0 = cuts[k], b1 = cuts[k + 1];
-        if (b0 === undefined || b1 === undefined) continue;
-        const pats = Array.from({ length: nt }, (_, t) => { const c = clips.find(q => q.t === t && b0 >= q.bar && b0 < q.bar + q.len); return c ? Math.max(0, c.p) : -1; });
-        sections.push({ scene: sceneFor(pats, progFor(b0)), bars: b1 - b0 });
-      }
-    } else { // no arrangement: the patterns playing, one section as long as the old loop
-      const pats = Array.from({ length: nt }, (_, t) => Math.max(0, jint(tracks[t]?.cur, 0)));
-      const rawLoop = Reflect.get(s, 'loop');
-      const bars = Array.isArray(rawLoop) ? jint(rawLoop[1], 8) - jint(rawLoop[0], 0) : 8;
-      sections.push({ scene: sceneFor(pats, progFor(0)), bars: clampI(bars, 1, 1024) });
-    }
-    const fresh = scenes.filter((x, i) => i >= nOld || !x.name), named = NM().sceneNames({ tracks, scenes, sections, band: s.band }, fresh.map(x => x.id));
-    fresh.forEach((x, i) => { const nm = named[i]; if (nm !== undefined) x.name = nm; });
-    const cs = jint(Reflect.get(s, 'curScene'), -1), firstSec = sections[0], first = firstSec ? scenes.findIndex(x => x.id === firstSec.scene) : 0;
-    s.curScene = cs >= 0 && cs < nOld ? cs : Math.max(0, first);
-    s.scenes = scenes; s.sections = sections; s.progs = progs;
-    Reflect.deleteProperty(s, 'clips'); Reflect.deleteProperty(s, 'loop');
-    return s;
-  };
   // the current song's fields the screen and the engine edit, filled where missing
   /** @param {RawSong} s @returns {Song} */
   const fill = s => {
@@ -1571,41 +1339,11 @@ function build(M) {
     });
     return out;
   };
-  /** @type {S88SendsToBusesApi | null} */
-  const Sends = (typeof window !== 'undefined' && window.S88SendsToBuses) || (typeof require === 'function' ? require('./sends-to-buses.js') : null);
-  S.MIGRATIONS = [
-    // a song that does not say its version: taken as version 2, its missing fields filled (model.js M.migrateSong; version 1
-    // is no longer read)
-    { to: 2, run: (/** @type {RawSong} */ s) => M.migrateSong(s) },
-    { to: 3, run: v2to3 },
-    // version 3 to 4 (section 30), as the engine does it (Song3.cpp migrateV4): a MANGLE operator's chain onto the operator
-    // to its left, the socket OFF (M.opChainsV4), in every patch: the track's, its other sounds', a kit's pads (drums: none moves)
-    { to: 4, run: (/** @type {RawSong} */ s) => {
-      for (const t of Array.isArray(s.tracks) ? s.tracks : []) {
-        if (!isObj(t)) continue;
-        const drums = jint(Reflect.get(t, 'mode'), 0) === 3;
-        /** @param {unknown} k */
-        const kit = k => { if (Array.isArray(k)) k.forEach(p => { if (isObj(p)) M.opChainsV4(p, true); }); };
-        const tPatch = Reflect.get(t, 'patch');
-        if (isObj(tPatch)) M.opChainsV4(tPatch, drums);
-        kit(Reflect.get(t, 'kit'));
-        const tSounds = Reflect.get(t, 'sounds');
-        for (const g of Array.isArray(tSounds) ? tSounds : []) {
-          if (!isObj(g)) continue;
-          const gPatch = Reflect.get(g, 'patch');
-          if (isObj(gPatch)) M.opChainsV4(gPatch, drums);
-          kit(Reflect.get(g, 'kit'));
-        }
-      }
-      return s;
-    } },
-    // version 4 to 5: the fixed sends and the groups are buses (./sends-to-buses.js; the engine's: src/stellate88/Song5.cpp)
-    { to: 5, run: (/** @type {RawSong} */ s) => Sends ? Sends.toBuses(s) : s },
-  ];
   S.MIN_VERSION = MIN_VERSION;
   S.VERSION = VERSION;
-  // Convert incoming clip arrangements before filling document defaults.
-  S.migrateRaw = input => {
+  // Check before copying so invalid values cannot disappear in JSON.
+  const legacyVideo=new WeakSet();
+  S.readRaw = (input, supplied) => {
     /** @type {unknown} */
     let parsed = input;
     if (typeof input === 'string') {
@@ -1613,12 +1351,12 @@ function build(M) {
       catch (e) { throw new Error('Invalid song JSON: ' + (e instanceof Error ? e.message : String(e)), { cause: e }); }
     }
     if (!isObj(parsed)) throw new Error('Song must be an object');
-    const problem = S.inputError(parsed);
+    const problem = S.inputError(parsed, supplied);
     if (problem) throw new Error(problem);
-    /** @type {RawSong} */
-    let s = clone(parsed);
-    for (const m of S.MIGRATIONS) if (!(typeof s.v === 'number' && s.v >= m.to)) { s = m.run(s); s.v = m.to; }
-    return s;
+    // Leave the picture reader asleep for songs without old video addresses.
+    const text=JSON.stringify(parsed), copy=JSON.parse(text);
+    if(copy.video || /"vid":|"(?:dst|param)":"vid[ .]/i.test(text)) legacyVideo.add(copy);
+    return copy;
   };
   // the words (spec 21.x): an older song's lyric (track.lyric, a word a note in the order they play) put onto its notes,
   // as the engine's flowLyric (src/stellate88/Model.cpp) does: the patterns in the order the song first plays them (the
@@ -1721,9 +1459,15 @@ function build(M) {
     }));
     return s;
   };
-  S.migrate = input => {
+  // A file may be read twice (for its media, then to open). Keep the
+  // message off disk and out of history, even when the file is renamed.
+  const notices=new WeakMap();
+  S.videoNotice=input=>input && typeof input==='object' ? notices.get(Reflect.get(input,'tracks'))||'' : '';
+  S.readSong = (input, supplied) => {
     /** @type {RawSong} */
-    const s = S.chordWords(S.flowLyrics(S.fold(S.migrateRaw(input))));
+    const raw=S.readRaw(input,supplied);
+    const s = S.chordWords(S.flowLyrics(S.fold(raw)));
+    const videoNotice=(legacyVideo.has(raw) && (root.S88VideoLab || require('./video-lab.js')).migrate(s)) || S.videoNotice(input);
     const rawTracks = Array.isArray(s.tracks) ? s.tracks : [];
     /** @type {Track[]} */
     const tracks = rawTracks.map(M.normalizeTrack);
@@ -1771,45 +1515,20 @@ function build(M) {
       if (!ops?.length) throw Error('Cannot mount '+inst.id);
       song = root.S88Ops.applyAll(song,ops);
     }
+    const errors = S.validate(song, supplied);
+    if (errors.length) throw new Error(errors.slice(0, 3).join('; '));
+    if (song.sections.some(sec => sec.vowel?.length)) M.vowelPlayed(song, true);
+    if(videoNotice) notices.set(song.tracks,videoNotice);
     return song;
   };
   S.fillInPlace = s => fill(s);
-  // a v3 song as the version 2 engine reads it (until the engine reads v3): the sections laid out as clips, the
-  // pattern playing's mangles as the track's, its first synth lane as the lane, the scenes with mutes for rests
-  S.toV2 = (/** @type {Song | RawSong} */ s3) => {
-    /** @type {RawSong} */
-    const s = clone(s3);
-    /** @type {Track[]} */
-    const tracks = Array.isArray(s.tracks) ? s.tracks : [];
-    /** @type {Scene[]} */
-    const scenes = Array.isArray(s.scenes) ? s.scenes : [];
-    /** @type {Section[]} */
-    const sections = Array.isArray(s.sections) ? s.sections : [];
-    /** @type {{ t: number; bar: number; p: number; len: number }[]} */
-    const clips = [];
-    let bar = 0;
-    for (const x of sections) {
-      const sc = scenes.find(q => q.id === x.scene); const n = (x.bars || 1) * (x.repeat || 1);
-      if (sc) sc.pats.forEach((p, t) => { if (p >= 0 && tracks[t]) clips.push({ t, bar, p, len: n }); });
-      bar += n;
-    }
-    s.clips = clips; s.loop = [0, Math.max(1, bar)];
-    Reflect.set(s, 'scenes', scenes.map(sc => ({ name: sc.name, color: sc.color, pats: sc.pats.map(p => Math.max(0, p)), on: sc.pats.map(p => p >= 0 ? 1 : 0) })));
-    for (const t of tracks) {
-      const curPat = t.patterns[t.cur ?? 0] || t.patterns[0];
-      Reflect.set(t, 'mangles', clone(curPat?.mangles || []));
-      for (const q of t.patterns) {
-        const l = (q.lanes || []).find(x => x.on !== 0 && OLD_LANE.indexOf(x.dst) > 0);
-        Reflect.set(q, 'lane', l ? { dst: OLD_LANE.indexOf(l.dst), vals: l.vals.slice() } : { dst: 0, vals: Array(q.len).fill(-1) });
-        Reflect.deleteProperty(q, 'lanes'); Reflect.deleteProperty(q, 'mangles');
-      }
-    }
-    s.v = 2;
-    return s;
-  };
   return S;
 }
 const S = root.S88 ? build(root.S88) : null;
-if (S) root.S88Schema = S;
+if (S) {
+  root.S88Schema = S;
+  // The bridge starts before the editor. Give it the same reader once ready.
+  root.S88.readSong = S.readSong;
+}
 if (typeof module !== 'undefined' && module.exports) module.exports = S || { build };
 })(typeof window !== 'undefined' ? window : globalThis);

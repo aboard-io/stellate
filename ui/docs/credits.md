@@ -84,7 +84,6 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 - [Blender](https://github.com/blender/blender) by Blender Foundation (GPL-3.0-or-later). Renders 3D hardware parts and shapes the grand piano case mesh.
 - [FFmpeg](https://ffmpeg.org/) by FFmpeg Developers (LGPL-2.1-or-later). Encodes archive video clips and decodes reference audio offline.
 - [libwebp](https://developers.google.com/speed/webp) by Google LLC and WebM Project (BSD-3-Clause). Compresses rendered control art and thumbnails to WebP.
-- [stb (stb_truetype.h)](https://github.com/nothings/stb) by Sean Barrett (MIT OR Unlicense). Rasterizes outline fonts into the baked video type ROM.
 - [music21](https://github.com/cuthbertLab/music21) by Michael Scott Asato Cuthbert (BSD-3-Clause). Converts study MIDI and MusicXML scores into SPL measures.
 - [NumPy](https://numpy.org/) by NumPy Developers (BSD-3-Clause). Computes array math for sample banks, wave tables, and acoustic fitting.
 - [SciPy](https://scipy.org/) by SciPy Developers (BSD-3-Clause). Provides signal processing and optimization for instrument fitting.
@@ -115,6 +114,7 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 - [The Euclidean Algorithm Generates Traditional Musical Rhythms](https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf) by Godfried Toussaint. Evenly spaced pulse distribution used for Euclidean rhythm patterns.
 - [NVIDIA PhysX Blast](https://github.com/NVIDIA-Omniverse/PhysX) by NVIDIA Corporation (BSD-3-Clause). Conjugate-gradient bond stress solver algorithm studied for object breakage.
 - [MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/) by W3C Music Notation Community Group. Open sheet music interchange format supported for score import and export.
+- [Pink Trombone](https://dood.al/pinktrombone/) by Neil Thapen. Inspiration for the interactive vocal tract.
 - [Schwung](https://github.com/charlesvestal/schwung) by Charles Vestal (MIT). Open host interface documentation studied for the portable hardware module.
 
 ## Sounds, scores, and pictures

@@ -94,7 +94,6 @@ The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use
 | [Blender](https://github.com/blender/blender) | Blender Foundation | GPL-3.0-or-later | Renders 3D hardware parts and shapes the grand piano case mesh. |
 | [FFmpeg](https://ffmpeg.org/) | FFmpeg Developers | LGPL-2.1-or-later | Encodes archive video clips and decodes reference audio offline. |
 | [libwebp](https://developers.google.com/speed/webp) | Google LLC and WebM Project | BSD-3-Clause | Compresses rendered control art and thumbnails to WebP. |
-| [stb (stb_truetype.h)](https://github.com/nothings/stb) | Sean Barrett | MIT OR Unlicense | Rasterizes outline fonts into the baked video type ROM. |
 | [music21](https://github.com/cuthbertLab/music21) | Michael Scott Asato Cuthbert | BSD-3-Clause | Converts study MIDI and MusicXML scores into SPL measures. |
 | [NumPy](https://numpy.org/) | NumPy Developers | BSD-3-Clause | Computes array math for sample banks, wave tables, and acoustic fitting. |
 | [SciPy](https://scipy.org/) | SciPy Developers | BSD-3-Clause | Provides signal processing and optimization for instrument fitting. |
@@ -127,6 +126,7 @@ The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use
 | [The Euclidean Algorithm Generates Traditional Musical Rhythms](https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf) | Godfried Toussaint | Reference | Evenly spaced pulse distribution used for Euclidean rhythm patterns. |
 | [NVIDIA PhysX Blast](https://github.com/NVIDIA-Omniverse/PhysX) | NVIDIA Corporation | BSD-3-Clause | Conjugate-gradient bond stress solver algorithm studied for object breakage. |
 | [MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/) | W3C Music Notation Community Group | Reference | Open sheet music interchange format supported for score import and export. |
+| [Pink Trombone](https://dood.al/pinktrombone/) | Neil Thapen | Reference | Inspiration for the interactive vocal tract. |
 | [Schwung](https://github.com/charlesvestal/schwung) | Charles Vestal | MIT | Open host interface documentation studied for the portable hardware module. |
 
 <!-- credits:end -->

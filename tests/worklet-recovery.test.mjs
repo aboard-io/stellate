@@ -98,7 +98,6 @@ console.log(`ok   baseline playback: peak=${baseline.peak.toFixed(3)} rms=${base
 // 1. Rapid repeated insert FX swaps across all insert types (excluding USER)
 let insertBad = 0, insertPeak = 0, insertMinRms = Infinity;
 let song = JSON.parse(demoJson);
-const { asBuses } = require('../ui/os/doc/sends-to-buses.js');
 // Ensure active tracks have steady sends and keep drums/bass/lead active for continuous energy
 for (let i = 0; i < insertTypes.length; i++) {
   const type = insertTypes[i];
@@ -136,11 +135,11 @@ for (let i = 0; i < sendTypes.length; i++) {
   const sB = sendTypes[(i + 5) % sendTypes.length];
   const sC = sendTypes[(i + 11) % sendTypes.length];
   const songCopy = structuredClone(song);
-  songCopy.fx = [
+  songCopy.buses = [
     { type: sA, ret: 70, p: [40 + (i % 45), 50, 50, 50], sync: 0, div: 3 },
     { type: sB, ret: 65, p: [55, 35 + ((i * 5) % 45), 50, 50], sync: i % 2, div: i % 7 },
     { type: sC, ret: 60, p: [45, 55, 45, 50], sync: 0, div: 2 },
-  ];
+  ].map(({ret, ...slot}) => ({level:ret, inserts:[{mix:100, ...slot}]}));
   for (let ti = 0; ti < Math.min(4, songCopy.tracks.length); ti++) {
     songCopy.tracks[ti].sends = [55, 45, 35];
   }
@@ -159,7 +158,7 @@ console.log(`ok   send FX stress (${sendTypes.length} configs across 3 buses): b
 // 3. Rapid repeated track routing mutations (buses, pre/post sends, mute/solo, pan/level)
 let routeBad = 0, routePeak = 0;
 for (let cycle = 0; cycle < 16; cycle++) {
-  const songCopy = asBuses(song), had = songCopy.buses.length;
+  const songCopy = structuredClone(song), had = songCopy.buses.length;
   songCopy.buses.push(
     { name: 'BUS A', level: 85, pan: (cycle % 2 ? -25 : 25), sends: [30, 20, 0], inserts: [{ type: insertTypes[1 + (cycle % (insertTypes.length - 1))], on: 1, mix: 60, mode: 0, p: [50, 50, 50, 50], steps: 0xffff }] },
     { name: 'BUS B', level: 85, pan: (cycle % 2 ? 25 : -25), sends: [0, 35, 25], inserts: [{ type: insertTypes[1 + ((cycle + 9) % (insertTypes.length - 1))], on: 1, mix: 55, mode: 0, p: [45, 55, 50, 50], steps: 0xffff }] },

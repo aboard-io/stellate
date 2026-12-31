@@ -38,7 +38,7 @@ function songSignatureForLayerCheck(song) {
     feel: JSON.stringify([song.bpm, song.swing, song.swingDiv, song.meter]),
     scale: JSON.stringify([song.scale, song.tuning]),
     progs: JSON.stringify(song.progs),
-    fxMix: JSON.stringify([song.fx, song.fxOrder, song.mix, song.tracks.map(t => [t.sends, t.pan, t.eq, t.inserts])]),
+    fxMix: JSON.stringify([song.buses, song.mix, song.tracks.map(t => [t.sends, t.pan, t.eq, t.inserts])]),
     instruments: JSON.stringify(song.tracks.map(t => [t.patch, t.kit, t.sound, t.sounds])),
     tempo: JSON.stringify(song.tempo || []),
   };

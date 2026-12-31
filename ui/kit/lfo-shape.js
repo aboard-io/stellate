@@ -1,3 +1,4 @@
+// @needs S88Plain.lfo
 // AN LFO, LARGE: two turns of it on the left of its card, with what can be taken hold of, and under them what a note gets of it from its
 // start. What moves is blue. Defines window.S88LfoShape:
 //   plot(o)      the picture: { el, redraw() }. o: what it is told and what it tells
@@ -13,38 +14,59 @@
 // in. The shape itself is drawn whole, and over it what is given of it: less deep, rounded.
 (function (root) {
 'use strict';
-const W = /** @type {any} */ (root), M = W.S88, D = W.S88D, P = W.S88Plain, H = W.S88Hold, Units = W.S88Units, msg = W.S88L10n.t, { h } = P, NS = 'http://www.w3.org/2000/svg';
+const W = root, P = W.S88Plain, H = W.S88Hold, Units = W.S88Units;
+const msg = W.S88L10n.t, { h } = P, NS = 'http://www.w3.org/2000/svg';
+/** @type {(v:number, a:number, b:number) => number} */
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), RANDOM = [6, 7, 12], LONGEST = 5000;
 /** the middle of the turn, as a share of it, and a place in the shape as a place in the turn, there and back */
+/** @type {(l:Lfo) => number} */
 const middle = l => 0.5 + (l.skew || 0) / 200 * 0.98;
+/** @type {(l:Lfo, s:number) => number} */
 const inTurn = (l, s) => { const c = middle(l); return s < 0.5 ? s * 2 * c : c + (s - 0.5) * 2 * (1 - c); };
+/** @type {(l:Lfo, p:number) => number} */
 const inShape = (l, p) => { const c = middle(l); return p < c ? p / c * 0.5 : 0.5 + (p - c) / (1 - c) * 0.5; };
-const BEATS = () => M._internal.LFO_DIV_BEATS;
+function use(/** @type {NonNullable<S88PlainApi['lfo']>} */ math) { P.lfo = math; }
+function host() {
+  if (!P.lfo) throw Error('Missing LFO functions');
+  return P.lfo;
+}
+const BEATS = () => host().model._internal.LFO_DIV_BEATS;
+/** @type {(rate:number) => number} */
 const hzOf = rate => 0.02 * 2 ** (rate / 127 * 12);
+/** @type {(l:Lfo, bpm:number) => number} */
 const span = (l, bpm) => l.div ? BEATS()[l.div] * 60 / bpm : 1 / hzOf(clamp(l.rate, Math.min(0, l.rate), 127));
+/** @param {Lfo} l @param {number} seconds @param {number} bpm */
 function rate(l, seconds, bpm) {
-  if (!l.div) return { rate: Math.round(clamp(Math.log2(1 / seconds / 0.02) / 12 * 127, M.LFO_RATE_LOW, 127) * 10) / 10 };
-  const far = i => Math.abs(Math.log(BEATS()[i] * 60 / bpm / seconds));
+  if (!l.div) return { rate: Math.round(clamp(Math.log2(1 / seconds / 0.02) / 12 * 127, host().model.LFO_RATE_LOW, 127) * 10) / 10 };
+  const far = (/** @type {number} */ i) => Math.abs(Math.log(BEATS()[i] * 60 / bpm / seconds));
   return { div: BEATS().reduce((best, _, i) => (i && far(i) < far(best) ? i : best), 1) };
 }
-const speed = (l, bpm) => l.div ? M.LFO_DIVS[l.div].toLowerCase().replace(/\bt$/, 'T') : hz(1 / span(l, bpm));
+/** @type {(l:Lfo, bpm:number) => string} */
+const speed = (l, bpm) => l.div ? host().model.LFO_DIVS[l.div].toLowerCase().replace(/\bt$/, 'T') : hz(1 / span(l, bpm));
+/** @type {(n:number) => string} */
 const hz = n => (n < 0.1 ? Units.seconds(1 / n, { places: 0 }) : msg('unit-hz', { value: Units.number(n, { upTo: n < 1 ? 2 : n < 20 ? 1 : 0 }) }));
 
+/** @type {(v:number) => string} */
 const n2 = v => v.toFixed(2);
 /** a line through numbers from 0 to 1, evenly from X0 to X1, in a picture of 100 by 100 */
+/** @type {(ys:number[], x0?:number, x1?:number) => string} */
 const lineOf = (ys, x0 = 0, x1 = 1) => ys.map((y, i) => (i ? 'L' : 'M') + n2((x0 + (x1 - x0) * i / (ys.length - 1)) * 100) + ' ' + n2(100 - y * 100)).join('');
-function svg(...classes) {
+function svg(/** @type {string[]} */ ...classes) {
   const s = document.createElementNS(NS, 'svg'), paths = classes.map(c => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', c); s.append(p); return p; });
   s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('aria-hidden', 'true');
   return [s, ...paths];
 }
+/** @param {Lfo} l @param {number[]} [trace] */
 function tile(l, trace) {
   const [s, p] = svg('l');
-  p.setAttribute('d', lineOf(trace || M.lfoPicture(l, RANDOM.includes(l.shape) ? 5 : 1, 60).map(v => 0.5 + v * 0.42)));
+  const turns = RANDOM.includes(l.shape) ? 5 : 1;
+  const path = trace || host().model.lfoPicture(l, turns, 60).map(v => 0.5 + v * 0.42);
+  p?.setAttribute('d', lineOf(path));
   return s;
 }
 
 function plot(o) {
+  const { model: M, points } = host();
   const [pic, area, whole, line, zero, veil, turn] = svg('a', 'whole', 'l', 'zero', 'veil', 'turn'), [below, fill, note] = svg('a', 'l');
   const way = h('div', { class: 'rg-shape lf-way' }, pic), dot = W.S88Frames.alone(h('u', { class: 'run fly' })), hint = h('u', { class: 'hint' }), end = h('b', { class: 'lf-end' }), say = h('output');
   const under = h('div', { class: 'rg-shape lf-note' }, below), long = h('b', { class: 'lf-end' });
@@ -61,7 +83,7 @@ function plot(o) {
   const seconds = () => kept || 2 * span(now(), bpm()), cycle = () => o.trace ? 1 : span(now(), bpm()) / seconds();
   /** how long the note below is: the wait, the way in and then some of it as it goes on */
   const noteFor = () => { if (noted) return noted; const l = now(), s = ((l.wait || 0) + (l.delay || 0)) / 1000, want = Math.max(1, s * 1.4, Math.min(4, 2 * span(l, bpm()))); return [1, 2, 3, 4, 6, 8, 12, 16].find(x => x >= want) || 20; };
-  const stands = () => (!o.trace && D.lfoPoints(now()) && !steps() ? D.lfoPoints(now()) : []), steps = () => { const l = now(); return l.shape === 11 && !l.pts?.length && l.steps?.length || 0; };
+  const stands = () => (!o.trace && !steps() ? points(now()) || [] : []), steps = () => { const l = now(); return l.shape === 11 && !l.pts?.length && l.steps?.length || 0; };
   const drops = k => o.song + '.' + k;
 
   // ================================================================== what can be taken hold of
@@ -85,7 +107,12 @@ function plot(o) {
           move: (dx, dy, id, b) => o.run('lfo.point', { i, bend: Math.round(clamp(b + dy * 300 * up, -100, 100)) }, id), key: (dx, dy, id) => o.run('lfo.point', { i, bend: q[2] + (dx || dy) * 4 }, id), back: () => o.run('lfo.point', { i, bend: 0 }) });
       });
     }
+    /** @type {(id:string, cls:string, x:number, y:number, key:string, label:string, v:number,
+     * lo:number, hi:number, text:string, by:number, more:object) => void} */
     const set = (id, cls, x, y, key, label, v, lo, hi, text, by, more) => one(id, cls, x, y, { song: drops(key), label, text, now: v, lo, hi, from: v, key: (dx, dy, m) => put('lfo.' + key, m)(clamp(v + (dx || dy) * by, lo, hi)), back: () => put('lfo.' + key)(0), ...more });
+    /** @param {string} key
+     * @param {{lo:number, hi:number, to:(dx:number, dy:number, value:number) => number}} f
+     */
     const drag = (key, f) => ({ move: (dx, dy, id, v0) => { const { lo, hi } = f, w = clamp(Math.round(f.to(dx, dy, v0)), lo, hi); if (w !== (now()[key] ?? 0)) put('lfo.' + key, id)(w); } });
     set('phase', 'flag', (l.phase || 0) / 360 * c, 0, 'phase', msg('lfo-phase'), l.phase || 0, 0, 360, Units.degrees(l.phase || 0), 5, drag('phase', { lo: 0, hi: 360, to: (dx, dy, v) => v + dx / c * 360 }));
     set('skew', 'mid', middle(l) * c, 0, 'skew', msg('lfo-skew'), l.skew || 0, -100, 100, Units.number(l.skew || 0), 2, drag('skew', { lo: -100, hi: 100, to: (dx, dy, v) => v + dx / c * 200 / 0.98 }));
@@ -236,5 +263,5 @@ function plot(o) {
   });
   return { el, redraw: draw };
 }
-W.S88LfoShape = { plot, tile, span, rate, speed, hz };
+W.S88LfoShape = { use, plot, tile, span, rate, speed, hz };
 })(typeof window !== 'undefined' ? window : globalThis);

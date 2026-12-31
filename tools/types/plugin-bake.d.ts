@@ -11,6 +11,7 @@ interface BakeResult {
 }
 interface BakeOperator {type:string;wave:number;env:object}
 interface BakePatch {
+  instrument?:{family:string;id:string;controls:Record<string,number>}
   ops:[BakeOperator,...BakeOperator[]];mod:{amt:number;src:number;dst:string}[];lfo:object[]
   name:string;filter:number;cut:number;res:number
 }
@@ -35,6 +36,8 @@ interface BakeDrone {
   INSERTS:number;LFOS:number;DELAY_DIVS:number;BANDS:number[];COLORS:string[];CUBES:string[];NOTES:string[];MODULE_KINDS:[string,...unknown[]][]
 }
 interface BakeWindow {
+  S88FitJob:{resonator(patch:object):object}
+  S88ModelPictures:{photo(op:object|undefined,patch:object):{id:string}|null}
   S88Instruments:{ready():Promise<void>;families():{name:string;color:string;picture:string;kinds:{name:string;entries:{id:string;picture:string;words:string[];sounds:{name:string;for:string}[]}[]}[]}[]}
 
   S88:{

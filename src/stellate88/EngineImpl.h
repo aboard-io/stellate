@@ -170,6 +170,7 @@ struct Engine::Voice {
     regions::Key regionKey;
     regions::Player* player = nullptr; // track storage is stable, including during a ghost fade
     Gesture gesture;
+    int placeIndex = 0; // stays with a stolen voice through its fade
     int bowAt = 0;                 // samples into a string control step
     float bowFrom[numOps] = {};    // beginning of its gain ramp
     bool on = false;

@@ -1,6 +1,8 @@
 // Link against s88_engine. A stepped knob may replan the engine, but must
 // never copy a neighbour's serialized instrument, even once.
 #include "Studio.h"
+#include "FxLib.h"
+#include "RomNeeds.h"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -57,5 +59,38 @@ int main() {
             std::printf("%zu %s %.6f ms %zu allocations %zu bytes\n",size,key,ms/runs,count/runs,total/runs);
         }
     }
+    // Room 24 is synthesized even if a recording was previously chosen.
+    // The last half-step is where the host has to supply the recording.
+    auto song = std::make_unique<Song>();
+    auto& slot = song->mix.inserts.add();
+    slot.type = INS_VERBLAB;
+    for (int i=0; i<insertKnobs(slot.type); ++i) slot.p[i]=lab::start(slot.type,i);
+    slot.p[4]=91;
+    slot.ir="Hallway";
+    for (float value : {96.f, 97.f, 98.f, 100.f}) {
+        slot.p[53]=value;
+        RomNeeds needs;
+        sampleNeeds(*song,needs);
+        if (needs.samples != (value>=98.f)) return 5;
+    }
+    Bank bank;
+    auto& take = bank.samples.emplace_back();
+    take.name=slot.ir;
+    take.rate=48000;
+    take.put(std::vector<int16_t>{16384,0,0});
+    resolveSamples(*song,bank);
+    if (!slot.irData || slot.irRate!=48000 || slot.irData->size()!=3) return 6;
+    auto room=fxl::makeLab(slot.type);
+    room->prepare(48000);
+    float input[128]={.5f}, left[128], right[128];
+    for (float value : {100.f, 12.f, 88.f, 92.f, 100.f}) {
+        slot.p[53]=value;
+        room->provision(slot);
+        allocations=bytes=0;
+        room->receive();
+        for (int i=0;i<16;++i) room->process(slot.p,input,input,left,right,128,{});
+        if (allocations) return 7;
+    }
+    std::puts("Recorded room resolved, no allocations during room changes");
     return failed ? 1 : 0;
 }

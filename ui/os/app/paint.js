@@ -1,8 +1,3 @@
-// STELLATE 88 core: PAINT, the VSE-88's paint program (docs/STELLATE88.md 43.18): its model and commands, no drawing.
-// A picture is a slot of the clip memory: a clip's frames are its
-// pages (an animation, a flipbook), its palette is the picture's 256 of 4,096, and index 0 is the key a KEY channel
-// lets the picture under show through. So a picture is played by a channel's CLIP source as any clip is, layered,
-// blended and wiped in the channel mixer, and counted against the clip memory.
 // Each tool is a pure function of the pointer's points over the frame's pixels (apply(bm, pts, o), raster.js's
 // bitmaps): the view previews it as the pointer moves, and the stroke is the command paint.stroke, which replays it on
 // the frame and stores the frame: one undo step. A frame is kept in the song as its own string (clip.fd), so a stroke
@@ -16,7 +11,7 @@ const St = window.S88State;
 const U = St.U;
 const R = window.S88Raster;
 const DV = window.S88Dve;
-const vid = A.vid;
+const vid = A.drawings;
 const PT = A.paint = /** @type {PaintApi} */ ({});
 PT.W = vid.CW;
 PT.H = vid.CH;
@@ -85,7 +80,7 @@ PT.putOps = (s, slot, k, px) => {
     fd[k] = enc; return vid.clipOps(s, slot, Object.assign({}, c, { data: '', fd, n: fd.length }));
   }
   if (k < c.n) return c.fd[k] === enc ? [] : vid.setOps(s, ['clips', slot, 'fd', k], enc);
-  return vid.then(s, vid.setOps(s, ['clips', slot, 'fd'], c.fd.concat([enc])), t => vid.setOps(t, ['clips', slot, 'n'], c.n + 1));
+  return PT.room(s)?vid.clipOps(s,slot,{...c,fd:[...c.fd,enc],n:c.n+1}):[];
 };
 // frames as one op: the clip with frames put in place (MOVE, which draws in many at once). px: frame -> pixels
 PT.putManyOps = (s, slot, px) => {
@@ -105,7 +100,6 @@ PT.builtin = i => made[i] || (made[i] = (PT.BRUSHES[i][2] ? R.square : R.round)(
 /** @type {RasterBrush | null} */
 PT.custom = null;
 PT.brushFrames = [];
-PT.setCustom = (br, frames) => { PT.brushFrames = frames || (br ? [br] : []); PT.custom = br; PT.ui().brush = br ? -1 : 1; };
 PT.brush = () => { const u = PT.ui(); return u.brush < 0 && PT.custom ? PT.custom : PT.builtin(clamp(u.brush | 0, 0, PT.BRUSHES.length - 1)); };
 // the draw modes (raster.js R.stamp): COLOUR (the brush's shape in the colour), MATTE (its own colours, its key out),
 // REPLACE (all of it, the key too)
@@ -159,7 +153,7 @@ PT.strokeOn = (s, a) => {
 };
 /** @param {unknown} p @returns {number[][]} */
 // (a point's third number, the puffs a held AIRBRUSH sprayed there, is kept when there are any)
-const ptsOf = p => (Array.isArray(p) ? p : []).filter(q => Array.isArray(q) && q.length >= 2).slice(0, 4096).map(q => { const xy = [clamp(Math.round(+q[0] || 0), -1024, 1024), clamp(Math.round(+q[1] || 0), -1024, 1024)], k = clamp(Math.round(+q[2] || 0), 0, 255); return k ? xy.concat([k]) : xy; });
+const ptsOf = p => (Array.isArray(p) ? p : []).filter(q => Array.isArray(q) && q.length >= 2).slice(0, 4096).map(q => { const xy = [clamp(Math.round(+q[0] || 0), -PT.W, PT.W*2), clamp(Math.round(+q[1] || 0), -PT.H, PT.H*2)], k = clamp(Math.round(+q[2] || 0), 0, 255); return k ? xy.concat([k]) : xy; });
 // the two tools every paint program starts with (the rest: their own files, 43.18)
 PT.tool({ key: 'DRAW', name: 'DRAW', icon: 'pencil', order: 10, kind: 'free', tip: 'Freehand: the brush drawn along the pointer',
   opts: [{ key: 'spacing', label: 'SPACING', tip: 'Distance in pixels between stamps', min: 1, max: 128, def: 1 },
@@ -184,6 +178,19 @@ PT.tool({ key: 'DRAW', name: 'DRAW', icon: 'pencil', order: 10, kind: 'free', ti
     place(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length; ++i) R.walk(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], place);
   } });
+PT.tool({key:'SHADE',name:'SHADE',icon:'shGradient',order:16,kind:'free',
+  tip:'Move the colors under the brush along the palette between the two inks',
+  apply:(bm,pts,o)=>{
+    const mask=R.make(bm.w,bm.h),lo=Math.min(o.fg,o.bg),hi=Math.max(o.fg,o.bg);
+    for(let i=0;i<pts.length;i++){
+      const a=pts[i-1]||pts[i],b=pts[i];
+      if(a && b) R.brushLine(mask,o.brush,a[0]||0,a[1]||0,b[0]||0,b[1]||0,'COLOUR',1);
+    }
+    for(let i=0;i<bm.px.length;i++){
+      const v=bm.px[i]||0;
+      if(mask.px[i] && v>=lo && v<=hi) bm.px[i]=clamp(v+Math.sign(o.fg-o.bg),lo,hi);
+    }
+  }});
 PT.tool({ key: 'FILL', name: 'FILL', icon: 'fill', order: 90, kind: 'click', tip: 'Fill the area of one colour you press on',
   apply: (bm, pts, o) => { const p = pts[pts.length - 1]; if (p) R.flood(bm, p[0], p[1], o.fg); } });
 // ======================================================================= the commands
@@ -192,7 +199,7 @@ const beatSlot = (/** @type {CommandArgs} */ a) => a.slot == null ? PT.ui().slot
 const has = (/** @type {CommandCtx} */ c) => !!PT.clip(c.s, PT.ui().slot);
 const nFrames = (/** @type {CommandCtx} */ c) => PT.frames(c.s, PT.ui().slot);
 const optSpec = (/** @type {unknown} */ k) => { const t = PT.toolOf(PT.ui().tool); return ((t && t.opts) || []).find(q => q.key === k) || null; };
-const frameRoom = (/** @type {CommandCtx} */ c) => nFrames(c)<vid.CLIP_FRAMES && (PT.ui().slot>=vid.CLIP_SLOTS || PT.room(c.s));
+const frameRoom = (/** @type {CommandCtx} */ c) => nFrames(c)<vid.CLIP_FRAMES && PT.room(c.s);
 function selectPainting(/** @type {number} */ slot) {
   const u=PT.ui();
   if (slot!==u.slot) u.stencil=[];
@@ -203,12 +210,15 @@ window.S88Doc.listeners.push(()=>{
   const u=U.paint;
   if (u && u.slot>=vid.CLIP_SLOTS && !PT.clip(window.S88.song,u.slot)) selectPainting(0);
 });
-const painting = () => vid.VIEWS[vid.ui().view] === 'PAINT';
+const painting = () => !!U.paint;
 PT.beatLabels = ['FREE', '1 BEAT', ...Array.from({ length: 15 }, (_, k) => (k + 2) + ' BEATS')];
 C.defs('vid', [
   { id: 'paint.exchange', args: {}, keys: ['x'], shadows: ['keys.octUp'], label: 'SWAP INKS', noIcon: 'two swatches',
     tip: 'Exchange the drawing and background colours', when: painting, gen: () => ({}),
     run: () => { const u = PT.ui(); [u.fg, u.bg] = [u.bg, u.fg]; } },
+  { id:'paint.onion',gen:()=>({}),args:{},writes:[],label:'ONION SKIN',icon:'layers',
+    tip:'Show a faint copy of the previous frame behind this one',on:()=>PT.ui().onion!==false,
+    run:()=>{const u=PT.ui();u.onion=u.onion===false;} },
   { id: 'paint.pickup', args: {}, keys: ['b'], label: 'PICK UP', icon: 'pickup', tip: 'Drag over a shape to use it as a brush',
     when: painting, gen: () => ({}), run: () => { PT.ui().tool = 'BRUSH'; } },
   { id: 'paint.step', args: { d: 'int' }, keys: ['[', ']'], keyArgs: (c, key) => ({ d: key === '[' ? -1 : 1 }),
@@ -221,22 +231,10 @@ C.defs('vid', [
     when: (c, a) => !!PT.clip(c.s, beatSlot(a)), whyNot: 'Draw a picture first', needs: c => has(c) ? null : ['paint.stroke', { pts: [[12, 12]] }],
     get: (c, a) => PT.clip(c.s, beatSlot(a))?.beats || 0, opts: () => PT.beatLabels, gen: (c, r) => has(c) ? { value: rnd(r, 17) } : null,
     run: (c, a) => vid.setOps(c.s, ['clips', beatSlot(a), 'beats'], clamp(a.value | 0, 0, 16)) },
-  { id: 'paint.air', args: { ch: 'int' }, label: (c, a) => 'SET LAYER ' + (a.ch + 1), short: (c, a) => String(a.ch + 1), noIcon: 'channel number',
-    tip: (c, a) => 'Make this painting the default on layer ' + (a.ch + 1) + ' and show the full loop',
-    when: (c, a) => has(c) && a.ch >= 0 && a.ch < 4 && A.motion.slotScene(c.s, PT.ui().slot) < 0,
-    whyNot: c => has(c) ? 'A Motion scene plays in this slot. Choose a different slot for the animation.' : 'Draw a picture first',
-    needs: c => has(c) ? null : ['paint.stroke', { pts: [[12, 12]] }],
-    on: (c, a) => { const ch = vid.chan(c.s, a.ch); return ch.gen === 'CLIP' && ch.clip === PT.ui().slot && !!ch.fader && !ch.mute; },
-    gen: (c, r) => has(c) ? { ch: rnd(r, 4) } : null,
-    run: (c, a) => {
-      const k = vid.knobs(c.s, a.ch).slice(); k[5] = k[6] = k[7] = 0;
-      const ch = { ...vid.chan(c.s, a.ch), gen: 'CLIP', clip: PT.ui().slot, mute: 0, fader: 255, speed: 64, loopA: 0, loopB: 0, ping: 0, k };
-      vid.ui().sel = a.ch;
-      return vid.setOps(c.s, ['channels', a.ch], ch);
-    } },
   { id:'paint.new',args:{copy:'int?'},label:'NEW PAINTING',icon:'plus',
     tip:(c,a)=>a.copy?'Copy all frames and colours into a new painting':'Make an independent painting for the sequence',
-    when:(c,a)=>!a.copy || has(c),whyNot:'Draw a picture before copying it',gen:()=>({}),
+    when:(c,a)=>(!a.copy || has(c)) && PT.room(c.s,a.copy?nFrames(c):1),
+    whyNot:(c,a)=>a.copy&&!has(c)?'Draw a picture before copying it':'The clip memory is full',gen:()=>({}),
     run:(c,a)=>{
       const slot=vid.nextPicture(c.s), source=a.copy && PT.clip(c.s,PT.ui().slot);
       const name=vid.pictureName(c.s,source?source.name:undefined);
@@ -257,8 +255,8 @@ C.defs('vid', [
   { id: 'paint.addFrame', args: {}, label: 'ADD A FRAME', short: '+ FRAME', icon: 'plus', tip: 'A copy of this frame after it: the next page of the animation',
     when: c => has(c) && frameRoom(c), whyNot: c => !has(c) ? 'Paint something first' : nFrames(c) >= vid.CLIP_FRAMES ? 'A picture has 64 frames at most' : 'The clip memory is full',
     gen: c => has(c) && frameRoom(c) ? {} : null,
-    run: c => { const u = PT.ui(), cl = /** @type {VidClip} */ (PT.clip(c.s, u.slot)), cur = PT.frameOf(c.s, u.slot, u.frame) || blank();
-      const fd = cl.fd && cl.fd.length === cl.n ? cl.fd.slice() : (vid.clipFrames(cl) || []).map(vid.frameTo); fd.splice(u.frame + 1, 0, vid.frameTo(cur)); u.frame++;
+    run: c => { const u = PT.ui(), cl = /** @type {VidClip} */ (PT.clip(c.s, u.slot));
+      const fd = cl.fd && cl.fd.length === cl.n ? cl.fd.slice() : (vid.clipFrames(cl) || []).map(vid.frameTo); fd.splice(u.frame + 1, 0, fd[u.frame]??vid.frameTo(blank())); u.frame++;
       return vid.clipOps(c.s, u.slot, Object.assign({}, cl, { data: '', fd, n: fd.length })); } },
   { id: 'paint.removeFrame', args: {}, label: 'REMOVE THIS FRAME', short: '- FRAME', icon: 'trash', tip: 'Take this frame out of the picture',
     when: c => nFrames(c) > 1, whyNot: 'The picture\'s last frame stays. CLEAR empties it', gen: c => nFrames(c) > 1 ? {} : null,

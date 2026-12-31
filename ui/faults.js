@@ -15,6 +15,9 @@
 (function (root) {
 'use strict';
 if (root.S88Faults) return;
+// The host supplies context only when it has a document to protect.
+/** @type {Parameters<S88FaultsApi['use']>[0] | undefined} */
+let context;
 const doc = root.document, con = root.console, here = doc?.currentScript?.src || root.location?.href || '';
 const worker = !doc && typeof root.importScripts === 'function', worklet = typeof root.registerProcessor === 'function';
 const MOST = 10, KINDS = 60, FRAMES = 5, KEPT = 's88.faults', WAIT = 3000, LATE = 10000;
@@ -73,7 +76,7 @@ function clean(text, most = 300) {
     .replace(/(^|[^\w])(["'`“‘])([^\n]*?)(["'`”’])(?!\w)/g, (all, before, a, inside, b, at, whole) =>
       /evaluating ?$/.test(whole.slice(0, at + before.length)) && !/["`]/.test(inside) || SHOWN.test(whole.slice(0, at + before.length)) && /^[\w$.#[\]:-]{1,60}$|^\W$/.test(inside) || /^(ui\/)?[\w./-]+\.(m?js|json|wasm|css|bin|wav)$/.test(inside) ? all : before + a + '…' + b)
     .replace(/[[{][^[\]{}]{24,}[\]}]?/g, '{…}');
-  const song = safe(() => root.S88 && root.S88.song);
+  const song = safe(() => context?.song);
   if (song) for (const n of safe(() => names(song), [])) if (t.includes(n)) t = t.replace(new RegExp('(?<!\\w)' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\w)', 'g'), '…');
   return t.length > most ? t.slice(0, most - 1) + '…' : t;
 }
@@ -100,7 +103,7 @@ const marks = () => doc && above()?.marks || own;
 const ago = ms => ms < 950 ? '0.' + Math.max(1, Math.round(ms / 100)) + ' s before' : ms < 9950 ? (ms / 1000).toFixed(1) + ' s before' : ms < 90000 ? Math.round(ms / 1000) + ' s before' : Math.round(ms / 60000) + ' min before';
 function doing(rec) {
   const last = [...did, ...rec.did || []].filter(d => d[1] <= rec.time + 5).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, t]) => id + ', ' + ago(rec.time - t));
-  const M = root.S88, on = safe(() => !!(M.transport?.playing ?? M.status?.transport?.playing), false);
+  const on = safe(() => !!(context?.transport?.playing ?? context?.status?.transport?.playing), false);
   return 'while: ' + [...last.length ? last : ['no command yet'], on ? 'playing' : 'not playing'].join('; ');
 }
 
@@ -189,11 +192,9 @@ function place(f, b) {
   return { name: f.name, file, line, col: f.col };
 }
 const spotOf = p => [p.name, p.file ? 'ui/' + p.file + (p.line ? ':' + p.line + (p.col ? ':' + p.col : '') : '') : ''].filter(Boolean).join(', ');
-/** the rooms, if they are here: a fault must not load a file */
-const roomsNow = () => Object.getOwnPropertyDescriptor(root, 'S88Rooms')?.value;
 /** the room that is open, and its name */
 function opened(rec) {
-  const id = clean(rec.room || safe(() => roomsNow()?.roomId?.()) || '', 80);
+  const id = clean(rec.room || safe(() => root.S88Faults.roomId?.()) || '', 80);
   return id ? { id, name: safe(() => doc.querySelector('.room')?.getAttribute('aria-label')) || '' } : null;
 }
 function partOf(rec, at, b) {
@@ -297,9 +298,10 @@ function note(level, what, e, more) {
   if (!tell(only ? what : e, { level, what: only ? '' : what, stack: isError(e) && e.stack ? '' : new Error().stack, ...more })) con[level === 'fault' ? 'error' : 'warn'](what, e);
 }
 root.S88Faults = {
+  use(source) { context = source; },
   error: (what, e, more) => note('fault', what, e, more), warn: (what, e, more) => note('warning', what, e, more),
   run(f, ...a) { try { return f(...a); } catch (e) { tell(e); } },
-  did(id) { root.S88Glitches?.command(id); if (did.at(-1)?.[0] === id) did.pop(); did.push([id, Date.now()]); if (did.length > 5) did.shift(); },
+  did(id) { root.S88Faults.onCommand?.(id); if (did.at(-1)?.[0] === id) did.pop(); did.push([id, Date.now()]); if (did.length > 5) did.shift(); },
   /** what a command threw. A slip of the program is told at once, since who ran it may say nothing of it. A refusal in words is the caller's */
   command(e, id, args) {
     const { by } = marks();

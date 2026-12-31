@@ -50,7 +50,7 @@ int main() {
         for (int k = 0; k <= t; ++k)
             tr += std::string(k ? "," : "") + "{\"name\":\"T\",\"mode\":" + std::to_string(k == t ? mode : 1) + ",\"level\":100," +
                   (k == t && mode == 3 ? "\"kit\":[" + SINE + "]" : "\"patch\":" + SINE) + (k == t && !trackTuning.empty() ? ",\"tuning\":" + trackTuning : "") + "}";
-        const std::string song = "{\"v\":2,\"bpm\":120,\"key\":" + std::to_string(key) + ",\"tracks\":[" + tr + "]," + DRY +
+        const std::string song = "{\"v\":5,\"bpm\":120,\"key\":" + std::to_string(key) + ",\"tracks\":[" + tr + "]," + DRY +
                                  (songTuning.empty() ? "" : ",\"tuning\":" + songTuning) + "}";
         if (!st.setSong(song)) std::printf("bad song %s\n", song.c_str());
         e.allOff();
@@ -107,7 +107,7 @@ int main() {
         for (int k = 0; k < 128; ++k) hz[k] = et(k + 0.5);
         auto withHost = [&](const std::string& songTuning, int note, int mode) {
             std::string tr = std::string("{\"name\":\"T\",\"mode\":") + std::to_string(mode) + ",\"level\":100," + (mode == 3 ? "\"kit\":[" + SINE + "]" : "\"patch\":" + SINE) + "}";
-            const std::string song = "{\"v\":2,\"bpm\":120,\"tracks\":[" + tr + "]," + DRY + (songTuning.empty() ? "" : ",\"tuning\":" + songTuning) + "}";
+            const std::string song = "{\"v\":5,\"bpm\":120,\"tracks\":[" + tr + "]," + DRY + (songTuning.empty() ? "" : ",\"tuning\":" + songTuning) + "}";
             st.setSong(song);
             e.allOff();
             e.setHostTuning(hz, "QUARTER UP");

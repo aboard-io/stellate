@@ -340,12 +340,10 @@ interface BandRecord extends Partial<BandKept> {
 }
 /** a song the band builds or changes */
 interface BandSong extends SongData {
-  /** its sends as the genres are written with them, a song of version 4 (ui/os/doc/sends-to-buses.js makes them buses) */
+  /** the genre’s effect slots while arranging */
   fxOrder?: number[];
   key: number; scale: string; bpm: number; swing: number;
   tracks: BandTrack[]; band?: BandRecord | null; fx?: BandFx[]; mix?: Record<string, number>; machine?: { dsp?: string; [k: string]: unknown };
-  /** what a version 2 song had (finishV3 takes them away) */
-  clips?: unknown; loop?: unknown;
 }
 /** a note of a pattern in a band's song: its length and velocity always there (writeMember's; the schema's) */
 type BandPatternNote = Note & { l: number; v: number; hush?: number };
@@ -596,7 +594,7 @@ interface BandApi {
   CHANT_TEXTS: BandChantText[];
   latin(word: string): BandSyllable[];
   // build, addMember
-  build(song: BandSong | null, o?: BandBuildOpts | null): BandBuiltSong;
+  build(song: SongData | null, o?: BandBuildOpts | null): BandBuiltSong;
   flatten(song: BandSong, t: number): BandNote[][];
   addMember(song: BandSong, o?: BandAddOpts | null): BandBuiltSong;
   // reading a song back

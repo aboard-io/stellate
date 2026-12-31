@@ -1196,6 +1196,8 @@ interface HudMakeOptions {
 }
 
 interface S88RoomFilmApi {
+  slotOf(ref?: string): number;
+  preview(slot: number, wake?: () => void): HTMLCanvasElement | null;
   list(): Array<{ ref: string; name: string }>;
 }
 

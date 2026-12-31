@@ -44,8 +44,8 @@ const LOOKS = [
     calm: list('p.galaxy p.the-moon p.earth-from-space'), build: list('g.STARS p.astronaut g.TUNNEL p.earth-from-space'),
     peak: list('g.TUNNEL p.shuttle-launch g.LASER p.astronaut g.GRID p.earth-from-space g.STARS p.galaxy'), rest: list('p.astronaut p.the-moon p.galaxy'), verse: list('p.earth-from-space g.STARS p.astronaut g.GLOBE') },
   { id: 'LIGHT', name: 'Light and lines', why: 'patterns that move, and nothing else', for: /ACID|RAVE|DRUM|JUNGLE|BASS|CHIP|BREAK|DUBSTEP|HARDCORE|IDM|GLITCH|GABBER/, bpm: [125, 200], pal: ['#b6ff3c', '#ff3ca6'], bg: '#050508', font: 'WIDE', look: 'NEON', treat: 'RAW',
-    calm: list('g.STARS g.GLOBE g.CYCLE'), build: list('g.GRID g.LASER g.CUBE g.SWOOP'),
-    peak: list('g.TUNNEL g.LASER g.CUBE g.PLASMA g.GRID g.SWOOP g.FLARE g.NOISE'), rest: list('g.CYCLE g.GLOBE g.STARS'), verse: list('g.GRID g.SWOOP g.GLOBE g.FLARE') },
+    calm: list('g.STARS g.GLOBE g.CYCLE'), build: list('g.GRID g.LASER g.SWOOP'),
+    peak: list('g.TUNNEL g.LASER g.PLASMA g.GRID g.SWOOP g.FLARE g.NOISE'), rest: list('g.CYCLE g.GLOBE g.STARS'), verse: list('g.GRID g.SWOOP g.GLOBE g.FLARE') },
   { id: 'TAPE', name: 'Late night television', why: 'a channel nobody turned off', for: /HIP|RAP|LO-?FI|POP|VAPOR|CITY|NEW JACK|MIAMI|FREESTYLE|HYPER/, bpm: [70, 130], pal: ['#ffe14d', '#59e0ff'], bg: '#08080e', font: 'TECH', look: 'SHADOW', treat: 'VHS',
     calm: list('c.f-ident c.f-rain p.city-at-night'), build: list('c.f-countdown c.f-weather c.f-flag c.phone'),
     peak: list('c.tvad c.f-ident c.dancer c.devils c.f-weather c.bert c.splash c.f-flag'), rest: list('c.f-weather c.f-pool c.f-rain'), verse: list('c.phone c.devils c.f-weather c.cat') },
@@ -134,7 +134,7 @@ function make(s) {
   let shown = /** @type {Record<string, number>} */ ({}), again = 0;
   const picture = (/** @type {string} */ key, /** @type {any} */ o) => {
     // (in a look of two colours a photo has its own colours where the song is quiet, so that the loud parts are another place)
-    const t = Stock.thing(key), clip = t.kind === 'CLIP', gen = t.kind === 'VSE', two = L.treat === 'DUOTONE', look = clip || (two && !o.slow) ? L.treat : 'RAW';
+    const t = Stock.thing(key), clip = t.kind === 'CLIP', gen = t.kind === 'PATTERN', two = L.treat === 'DUOTONE', look = clip || (two && !o.slow) ? L.treat : 'RAW';
     if (clip) shown[t.clip] = (shown[t.clip] ?? again - 1) + 1; // (a clip that comes again goes on, and does not begin again)
     return { ...THING, ...t, name: key.slice(2).replace(/^f-/, '').replace(/-/g, ' '), layer: 3, at: 0, len: 0, color: o.color || L.pal[0], ...(gen ? { speed: o.slow ? 34 : 70 } : { clipLook: look }), ...(clip ? { loop: t.clip.startsWith('f-') ? 'LOOP' : 'PING' } : {}), ...(clip && !o.slow ? { fit: Stock.beatsOf(t.clip, bpm), ...(shown[t.clip] ? { skipB: shown[t.clip] * 4 } : {}) } : {}), ...(o.fold && !gen ? { fold: true } : {}), ...(L.grade && !gen ? { grade: L.grade } : {}), ...o.of };
   };
@@ -242,9 +242,9 @@ const kept = new WeakMap();
 const made = (/** @type {any} */ s) => { let l = kept.get(s); if (!l) { l = make(s); kept.set(s, l); } return l; };
 const SCENE = ['name', 'bg', 'color', 'layers'];
 /** what says which picture a thing is: one choice, kept whole, or another look would show half of it */
-const WHICH = ['kind', 'clip', 'photo', 'gen', 'solid'], WITH = ['name', 'clipLook'];
+const WHICH = ['kind', 'clip', 'photo', 'gen'], WITH = ['name', 'clipLook'];
 /** what is done to one picture for its own sake: whoever does it has chosen the picture */
-const DONE = ['rate', 'rev', 'loop', 'fit', 'from', 'to', 'keys', 'clipLook', 'grade', 'fx'], PICTURES = ['CLIP', 'PHOTO', 'VSE', 'SOLID3D'];
+const DONE = ['rate', 'rev', 'loop', 'fit', 'from', 'to', 'keys', 'clipLook', 'grade', 'fx'], PICTURES = ['CLIP', 'PHOTO', 'PATTERN'];
 /** a thing that stands in only some of the scenes: another part put in can move it on. One that a hand has changed stays where it is (whole: all of it) */
 const STAYS = /^(ring|window|half\d*)$/;
 /** a thing with some of its settings changed: null takes one away @param {any} o @param {any} set */

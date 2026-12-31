@@ -55,7 +55,8 @@ struct Voice {
     float force, light;
     struct Noise { float env, fall, amp, b, a1, a2, y1, y2, x1, x2; } knock[2]; // the knock and the thump
     float tr, ti, tcr, tci, tIn, tOut, dry; // the tube on the lowest mode
-    float fan, fanStep, fanDepth;
+    Output output;
+    float fan, fanStep, fanDepth, fanTarget, fanSlew;
     float mouth, mouthBy; int mouthFor; // how far something else has opened the tube, its way there and for how many samples
     float off, width, reach, flux0;         // the pickup
     float hB0, hB1, hA1, hX, hY;            // its coupling capacitor
@@ -194,7 +195,11 @@ void start(Mem m, const Ctl& c, int model) {
     // the blow
     const float touch = std::clamp(c.vel, 0.02f, 1.f);
     const double lo = std::max(1e-3f, L(VLO));
-    double speed = s88m::pow(lo, double(1 - touch));
+    // The jack and the comb pin release at a fixed displacement. Use the
+    // measured middle stroke for the edge, the string and the knock alike.
+    constexpr float middle = 90.f / 127;
+    const bool mechanical = model == HARPSICHORD || model == MUSIC_BOX;
+    double speed = s88m::pow(lo, double(1 - (mechanical ? middle : touch)));
     // Limit the travel of the clavkeys tip and the hard disk mallet
     // above the measured middle touch. Keep the slope continuous there.
     if ((o.tinkleBell || model == CLAV) && touch > .62f) {
@@ -372,7 +377,10 @@ void start(Mem m, const Ctl& c, int model) {
         v.buzzRate = float(1 - s88m::exp(-2 * PI * 3800 / c.sr));
     }
     v.fanDepth = std::clamp(float(o.cons) / 100, 0.f, 1.f);
+    v.output = {};
     v.fan = 0.25f;
+    v.fanTarget = v.fanDepth;
+    v.fanSlew = float(1 / (.005 * c.sr));
     if (model == VIBRAPHONE && v.fanDepth > 0) {
         const double hz = .8 + 7.2 * v.fanDepth * v.fanDepth;
         const double phase = double(c.now) * hz / c.sr;
@@ -388,7 +396,8 @@ void start(Mem m, const Ctl& c, int model) {
         if (sticky > 0) v.stuck = int(sticky * (0.02 + 0.03 * std::abs(v.rng.bi())) * c.sr);
     }
     v.damp = 0;
-    v.dampGoal = 6.9078f / std::max(0.01f, L(DAMPT));
+    const bool open = nk > 90 && (model == UPRIGHT || model == GRAND || model == STAGE_GRAND);
+    v.dampGoal = open ? 0 : 6.9078f / std::max(0.01f, L(DAMPT));
     turn(v, 1);
     // the knock
     for (int k = 0; k < 2; ++k) {
@@ -412,7 +421,19 @@ void start(Mem m, const Ctl& c, int model) {
         const double w = s88m::exp(-2 * PI * 28 / c.sr);
         v.hA1 = float(w);
     }
-    v.level = float(db(L(LOUD))) * radiation;
+    // Split modes, loose unisons and fitted VARY already distinguish keys.
+    // Where all three are absent, vary efficiency only, never pitch. The
+    // per-blow timing and placement above already differ at every stroke.
+    const bool split = v.shape == STRING ? L(TWOG) > .01f && L(TWOC) != 0 : c.pairs > 0;
+    const bool loose = (model == UPRIGHT || model == GRAND) && o.cons > 0;
+    const bool uniform = vary == 0 && !split && !loose && model != CLAV && v.shape != REED;
+    double level = L(LOUD);
+    if (uniform) level += .18 * scatter(model, nk, 900);
+    // The fitted speed floor rises at the top. Restore the missing soft
+    // end after the pickup, keeping the contact spectrum and loud end.
+    if ((model == TINES || model == STAGE_GRAND) && touch < middle)
+        level -= (middle - touch) * std::clamp((key - 64) * .65, 0., 18.);
+    v.level = float(db(level)) * radiation;
     if (leant > 0) v.level *= float(s88m::pow(straight / leant, more > 0 ? 0.35 : 0.5)); // (a hard one keeps some of what it gained)
     if (v.shape == REED && key > s.hi) v.level *= float(db(1.4 * (key - s.hi))); // (past the last reed the plate is set closer, so the top still speaks)
     if (hard != 0) { // (a harder mallet is brighter, and not so much louder: what it adds up the spectrum is mostly taken back)
@@ -493,11 +514,11 @@ void block(Mem m, const Ctl& c) {
     v.held = c.held;
     if (c.mouth != v.mouth) { v.mouthFor = std::max(1, c.n); v.mouthBy = (c.mouth - v.mouth) / float(v.mouthFor); }
     if (v.model == TINES) {
-        v.fanDepth = std::clamp(c.op->cons / 100, 0.f, 1.f);
-        if (v.fanDepth == 0) v.fanStep = 0;
+        v.fanTarget = std::clamp(c.op->cons / 100, 0.f, 1.f);
+        if (v.fanTarget > 0) v.fanStep = float(4.2 / v.sr);
     }
     if (v.shape == BAR && v.fanDepth > 0) v.fanStep = float((0.8 + 7.2 * v.fanDepth * v.fanDepth) / v.sr);
-    if ((v.shape == TINE || v.shape == REED) && v.fanDepth > 0) v.fanStep = float((v.shape == TINE ? 4.2 : 5.6) / v.sr);
+    if (v.shape == REED && v.fanDepth > 0) v.fanStep = float(5.6 / v.sr);
     float e = 0;
     if (v.model == CLAV && v.tone == 0) for (int i = 0; i < v.n; ++i) e += std::abs(v.zi[i]) * std::abs(v.under[i]); // (no rocker down: silent, and still ringing)
     for (int i = 0; i < v.n; ++i) e += (std::abs(v.zr[i]) + std::abs(v.zi[i])) * (std::abs(v.out[i]) + (v.shape == STRING ? std::abs(v.swing[i]) : 0)) * (v.shape == BAR ? v.w[i] / float(v.sr) : 1);
@@ -591,9 +612,9 @@ float tick(Mem m, float pm) {
         if (v.membrane > 0) {
             // Both cavity pressure and the nearby bar move the membrane.
             // Unequal travel on the two sides adds even partials on impact.
-            const float x = g * v.tr + .12f * std::min(1.f, g) * (y - g * v.tr);
-            const float u = 4 * x * v.level * float(v.tIn / v.sr);
-            const float excess = x * ((u * u + .32f * u) / (1 + u * u));
+            const float pressure = g * v.tr + .12f * std::min(1.f, g) * (y - g * v.tr);
+            const float u = 4 * pressure * v.level * float(v.tIn / v.sr);
+            const float excess = pressure * ((u * u + .32f * u) / (1 + u * u));
             v.buzz += v.buzzRate * (excess - v.buzz);
             y -= v.membrane * v.buzz;
         }
@@ -619,7 +640,23 @@ float tick(Mem m, float pm) {
         v.l1 = kind::snap0(2 * v.lB0 * hp - v.lA1 * w + v.l2);
         v.l2 = kind::snap0(v.lB0 * hp - v.lA2 * w);
         y = w;
-        if (v.fanStep > 0) y *= 1 - .35f * v.fanDepth * (1 - motor);
+        if (v.fanStep > 0) {
+            // Glide only the depth. A stopped oscillator resumes at its old phase.
+            if (v.fanDepth != v.fanTarget) {
+                v.fanDepth += std::clamp(v.fanTarget - v.fanDepth, -v.fanSlew, v.fanSlew);
+                if (v.fanDepth == 0) v.fanStep = 0;
+            }
+            if (v.model == TINES && m.side) {
+                // L,R = mid -/+ side. A one-channel pickup instead uses
+                // the original tremolo, once per turn.
+                const float side = .42f * v.fanDepth * motor;
+                if (v.output.defer) v.output.swing = side;
+                else {
+                    *m.side = y * v.level * side;
+                    y *= std::sqrt(1 - side * side);
+                }
+            } else y *= 1 - .35f * v.fanDepth * (1 - motor);
+        }
     }
     const float sample = y * v.level;
     if (loading) {
@@ -663,6 +700,8 @@ const Spec& specOf(int model) { return override_ ? *override_ : SPECS[model]; }
 #else
 const Spec& specOf(int model) { return SPECS[std::clamp(model, 0, NSPEC - 1)]; }
 #endif
+
+Output& output(float* buf) { return reinterpret_cast<Voice*>(buf)->output; }
 
 bool carries(const Op& o) {
     return o.type == OP_STRUCK && (o.wave == VIBRAPHONE || o.wave == CLAV || (o.wave == CROTALES && o.tinkleBell));

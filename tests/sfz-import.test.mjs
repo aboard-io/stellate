@@ -61,7 +61,7 @@ async function cold(limit) {
   const m=await factory({wasmBinary});
   m._s88_init(48000,128);
   m._s88_heap_top(limit*MiB);
-  Reflect.set(window,'S88Web',{memoryMiB:limit});
+  Object.assign(M,{sampleHost:{memoryMiB:limit}});
   /** @param {string} s */
   function str(s) {
     const n=m.lengthBytesUTF8(s)+1,p=m._malloc(n);

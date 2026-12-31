@@ -1,6 +1,7 @@
 // STELLATE 88 core: MIX (docs/STELLATE88.md 3 and 35) (spec 48). The mixer's commands: the inserts, the sends, the levels, the effects and their chain, the master, SMART MIX.
 (function () {
 'use strict';
+const words = window.S88L10n.t;
 const Host = window.S88Host;
 const M = window.S88, D = window.S88D, L = window.S88L, A = window.S88App, C = window.S88C, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, U = window.S88State.U;
 const clamp = Host.clamp;
@@ -594,16 +595,16 @@ C.defs('mix', [
       : A.insOps(c.s, { t: a.t }, l => { for (const u of agingFit(c, a)) { const i = A.insertFree(l), x = M.insert(O.clone(u)); if (i < l.length) l[i] = x; else l.push(x); } return l; }) },
   { id: 'insert.remove', args: { slot: 'int?', t: 'int?', keep: 'bool?', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'REMOVE THE INSERT', icon: 'trash', keys: ['delete', 'backspace'], keyArgs: () => Object.assign({ slot: U.mix.slot }, A.deskSel()), when: (c, a) => !!ins(c, a),
     whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), drum pad, or loop' : 'No insert in that slot',
-    tip: 'Remove this insert and its lanes. Those after it move up, or with keep stay where they are', gen: withSlot,
+    tip: () => words('insert-remove-tip'), gen: withSlot,
     run: (c, a) => { U.mix.slot = Math.max(0, a.slot - 1);
       if (!trackOnly(a)) return A.insOps(c.s, a, l => l.filter((_, i) => i !== a.slot)).concat(followed(c.s, a, i => (i === a.slot ? -1 : i > a.slot ? i - 1 : i)));
       const r = remapRefs(c.s, a.t, n => n === a.slot + 1 ? 0 : n > a.slot + 1 && !a.keep ? n - 1 : n); const msg = saidGone(r.gone); if (msg) Host.say('Removed ' + /** @type {Insert} */ (ins(c, a)).type + ' (' + msg + ')');
       return (a.keep ? putInsert(c, a, a.slot, M.insert({ type: 'OFF' })) : A.insertOps(a.t, l => l.filter((_, i) => i !== a.slot))).concat(r.ops); } },
-  { id: 'insert.reset', args: { slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, writes: ['tracks', 'buses', 'mix', 'loss'], label: 'RESET THE EFFECT', short: 'RESET', icon: 'init',
+  { id: 'insert.reset', args: { slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, writes: ['tracks', 'buses', 'mix', 'loss'], label: () => words('insert-reset-label'), short: () => words('insert-reset-short'), icon: 'init',
     words: ['default', 'init', 'clear', 'reset'],
     when: (c, a) => { const x = ins(c, a); if (!x) return false; const def = M.LABS[x.type] ? M.insert({ type: x.type }) : null; return !def || labFits(c.s, def, def.p, x.on, x); },
     whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), drum pad, or loop' : ins(c, a) ? labWhy() : 'No insert in that slot',
-    tip: 'Put this effect back to its starting settings, keeping its place and routing', gen: withSlot,
+    tip: () => words('insert-reset-tip'), gen: withSlot,
     run: (c, a) => editSlot(a, x => {
       const fresh = x.type === 'USER' && x.prog != null ? A.userInsert(c.s, x.prog) : M.insert({ type: x.type });
       const out = Object.assign({}, fresh, { on: x.on });
@@ -624,11 +625,11 @@ C.defs('mix', [
     whyNot: (c, a) => {
       const x = ins(c, a);
       if (!x) return 'No insert in that slot';
-      if (!trackOnly(a)) return a.toT != null ? 'Copy a bus, master, or pad insert within the same strip' : A.insList(c.s, a).length >= MAX_GRID ? GRID_FULL : labWhy();
+      if (!trackOnly(a)) return a.toT != null ? words('insert-copy-strip') : A.insList(c.s, a).length >= MAX_GRID ? GRID_FULL : labWhy();
       const to = a.toT != null ? a.toT : a.t;
       return !c.s.tracks[to] ? 'Choose a track to copy to' : A.inserts(c.s.tracks[to]).length >= MAX_GRID ? GRID_FULL : labWhy();
     },
-    tip: (c, a) => !trackOnly(a) ? 'Duplicate this insert on the same strip' : 'Copy this insert to ' + ((c.s.tracks[a.toT != null ? a.toT : a.t] || c.tr).name),
+    tip: (c, a) => !trackOnly(a) ? words('insert-duplicate-strip') : words('insert-copy-to', { track: (c.s.tracks[a.toT != null ? a.toT : a.t] || c.tr).name }),
     gen: (c, r) => { const x = withSlot(c, r); if (!x) return null; const ts = c.s.tracks.map((t, i) => i).filter(i => A.inserts(c.s.tracks[i]).length < 6); return ts.length ? Object.assign(x, { toT: ts[rnd(r, ts.length)] }) : null; }, run: (c, a) => moveInsert(c, a, true) },
   { id: 'insert.move', args: { slot: 'int?', t: 'int?', to: 'int?', toT: 'int?', pad: 'int?', g: 'int?' }, label: 'MOVE THE INSERT', icon: 'hand',
     when: (c, a) => { if (!trackOnly(a)) return !!ins(c, a) && a.to >= 0 && a.to < A.insList(c.s, a).length && a.to !== a.slot; if (!ins(c, a)) return false; const to = a.toT != null ? a.toT : a.t; if (!c.s.tracks[to]) return false; return to === a.t ? a.to >= 0 && a.to < A.inserts(T(c, a)).length && a.to !== a.slot : A.inserts(c.s.tracks[to]).length < MAX_GRID; },
@@ -653,6 +654,14 @@ C.defs('mix', [
     label: () => /** @type {any} */ (window).S88L10n.t('labs-preset'), icon: 'save', tip: () => /** @type {any} */ (window).S88L10n.t('labs-recall'), writes: ['tracks', 'buses', 'mix', 'loss'],
     when: (c, a) => {
       const x = ins(c, a), spec = x && M.LABS[x.type];
+      if (x?.type==='LOOPLAB') {
+        const params=D.insertParams(x,c.s);
+        return a.type===x.type && trackOnly(a) && !a.rows && !a.labClock && a.ir==null &&
+          Array.isArray(a.p) && a.p.length===params.length && params.every((q,k)=>{
+            const v=a.p[k];
+            return Number.isFinite(v) && v>=(q.min??0) && v<=(q.max??100) && (!q.list || Number.isInteger(v));
+          });
+      }
       if(a.rows && (x?.type!=='BEATLAB' || a.rows.length>8 ||
         !a.rows.every((/** @type {unknown} */ r)=>typeof r==='string' && r.length<=480))) return false;
       if(a.ir!=null && (x?.type!=='VERBLAB' || a.ir.length>64)) return false;

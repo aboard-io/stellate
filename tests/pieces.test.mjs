@@ -38,7 +38,7 @@ const only = (n, is) => {
   return { n, json: JSON.stringify(list), wav: Buffer.concat([h, ...parts]) };
 };
 /** one track that plays OP and nothing else, by its keys */
-const song = op => ({ v: 4, name: 'ONE', bpm: 120, machine: { dac: 'CLEAN' }, tracks: [{ name: 'KEYS', mode: 0, level: 100, patch: { algo: 11, filter: 0, level: 100, ops: [{ level: 100, vel: 0, env: { a: 0, d: 400, s: 90, r: 100 }, ...op }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] } }] });
+const song = op => ({ v: 5, name: 'ONE', bpm: 120, machine: { dac: 'CLEAN' }, tracks: [{ name: 'KEYS', mode: 0, level: 100, patch: { algo: 11, filter: 0, level: 100, ops: [{ level: 100, vel: 0, env: { a: 0, d: 400, s: 90, r: 100 }, ...op }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] } }] });
 const loud = x => Math.max(...x.map(Math.abs));
 const strike = (e, s) => { const t = s.tracks.findIndex(q => !q.mute); e.raw('noteOn', t, 60, 100); const x = e.play(60); e.raw('noteOff', t, 60); e.play(200); return x; };
 

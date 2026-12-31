@@ -805,7 +805,7 @@ function create(host) {
   }
 
   // (an export takes a while: it says how it ended when it has)
-  const startExport = (o, tell) => { root.S88ExportPage.ask(o).then(r => tell(r.line)); };
+  const startExport = (o, tell) => { host.exportPage.ask(o).then(r => tell(r.line)); };
 
   function ensureSpl() {
     if (splSess) return splSess;
@@ -1956,7 +1956,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         return { prefill: null };
       }
       if (cmd === 'export') {
-        const X = root.S88ExportPage;
+        const X = host.exportPage;
         if (!X) { push('err', 'Export is not loaded.'); return { prefill: null }; }
         if (args[0] === 'stop') { root.S88C.exec('song.exportStop'); push('out', 'Stopping.'); return { prefill: null }; }
         const c = X.command(args);
@@ -2478,9 +2478,9 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       };
     }
 
-    if (/^\s*genre\s/i.test(raw) && root.S88GenreBook) { // (genre-book.js)
+    if (/^\s*genre\s/i.test(raw) && host.genreBook) { // (genre-book.js)
       const sp = specMap.genre;
-      return { help: { syntax: sp.syntax, cat: sp.cat, desc: sp.desc, example: sp.example, live: root.S88GenreBook.at || '' }, items: root.S88GenreBook.offerLine(raw.replace(/^\s*genre\s+/i, '')).map(i => ({ ...i, cat: 'GENRE' })) };
+      return { help: { syntax: sp.syntax, cat: sp.cat, desc: sp.desc, example: sp.example, live: host.genreBook.at || '' }, items: host.genreBook.offerLine(raw.replace(/^\s*genre\s+/i, '')).map(i => ({ ...i, cat: 'GENRE' })) };
     }
     const hasTrailingSpace = /\s$/.test(raw);
     const tokens = cleanTrim.split(/\s+/);

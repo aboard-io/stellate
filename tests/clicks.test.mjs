@@ -10,7 +10,7 @@ const all = JSON.parse(fs.readFileSync(new URL('../ui/presets/patches.json', imp
 const named = (/** @type {string} */ n) => { const p = (all.patches || all).find((/** @type {any} */ q) => q.name === n); assert.ok(p, n); return structuredClone(p.patch || p); };
 /** @param {string} sound @param {number} bpm @param {number[][]} notes step, key, length @param {number} v @param {number} mode */
 const song = (sound, bpm, notes, v = 100, mode = 0) => ({
-  v: 4, name: 'T', bpm, seed: 2, tracks: [{ name: 'P', mode, level: 80, patch: named(sound), patterns: [{ name: 'A', len: 32, notes: notes.map(([s, n, l]) => ({ s, n, l, v })) }] }],
+  v: 5, name: 'T', bpm, seed: 2, tracks: [{ name: 'P', mode, level: 80, patch: named(sound), patterns: [{ name: 'A', len: 32, notes: notes.map(([s, n, l]) => ({ s, n, l, v })) }] }],
   scenes: [{ id: 's', name: 'S', pats: [0] }], sections: [{ scene: 's', bars: 2 }],
 });
 const TUNE = [[0, 74, 3], [3, 76, 1], [4, 74, 2], [6, 77, 2], [8, 79, 3], [11, 81, 1], [12, 79, 4], [16, 77, 2], [18, 79, 1], [19, 77, 1], [20, 76, 4], [24, 74, 1], [25, 76, 1], [26, 74, 6]];

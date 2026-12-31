@@ -7,13 +7,13 @@ test('the checked song, buses, sung notes and written notes expose only declared
   const file = 'song-consumer.ts';
   const probes = [
     'raw.tracks![0]', 'raw.band!', 'raw.scenes![0]', 'raw.sections![0]',
-    'bus.toBuses({tracks:[]}).buses[0]', 'bus.asBuses({tracks:[]}).buses[0]',
-    'bus.asBuses({tracks:[]})', 'sung.notes(null)[0]', 'heard.written([]).notes[0]',
+    'bus.buildReturns({tracks:[]}).buses[0]', 'bus.buildReturns({fx:[]}).buses[0]',
+    'bus.buildReturns({tracks:[]})', 'sung.notes(null)[0]', 'heard.written([]).notes[0]',
     'heard.written([])', 'heard',
   ];
   const source = [
     'declare const raw:RawSong, bus:S88SendsToBusesApi, sung:S88SungApi, heard:HeardView;',
-    'const title:string = bus.asBuses({name:"song", tracks:[]}).name;',
+    'const title:string = bus.buildReturns({name:"song", tracks:[]}).name;',
     'const written:Note[] = heard.written([]).notes, notes:SungNote[] = sung.notes(null);',
     ...probes.map(expr => expr + '.madeUp();'),
   ].join('\n');

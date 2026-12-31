@@ -54,7 +54,7 @@ The arrangement does not hold notes. It joins these objects by their places and 
 - A scene names one pattern for each track, by its place in the track's list.
 - A section names a scene by its `id`, and says how many bars it lasts.
 - A scene also names a chord sequence by its `id`.
-- A track chooses a bus with `out`. The buses count from 1, and 0 is the master.
+- A track chooses a bus with `out`. The buses count from 1, and 0 is the Main strip.
 - A recording stays outside the object. A clip, a loop or a cube names it by a number, in `media`.
 
 Two sections can name one scene, and two scenes can name one pattern. A change to the pattern is then heard in all of them.
@@ -70,7 +70,7 @@ transforms = The grids saved in the song. See [Transform program](#transform-pro
 transformLinks = The live connections between patterns. See [Transform link](#transform-link).
 score = Written score layout, parts and directions for Notation
 note = A note about the song, such as the credit for a score
-stage = The stage settings for the whole mix (`bus` 0) or a single bus (counted from 1). The settings include size, walls, listener position, mix and level
+stage = The stage settings for the whole mix (`bus` 0) or a single bus (counted from 1). The settings include size, walls, listener position, mix, level and width (`aspect`, 0 to 100, with 50 for normal width)
 optics = The Table's dial movements. Each entry in `sways` gives the slot, dial, LFO and amount, in that order
 v = The version of the format
 name = The name of the song
@@ -112,8 +112,9 @@ sampleLoops = Loop points moved for this song: a sample's name and its start and
 importEra = The conversion that a brought in sample takes: 0 none, then the list in [Samples](samples.md)
 machine = The cards, the converter and the effects processor: see [Machine](#machine)
 limits = What the song may use of the engine: see [Limits of the song](#limits-of-the-song). An empty object limits nothing
-mix = The master strip: see [Master strip](#master-strip)
-video = The picture: see [Video](#video). None is no picture
+mix = The Main strip: see [Main strip](#main-strip)
+drawings = Animated shapes and Paint frames by slot. See [Video](#video).
+videoLab{object} = Picture tracks in paint order, their clips, effects, controls and motion sources
 film = The film that the picture is made from. None is no film
 tapeTable = The tape in the Room, its loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md)
 zones = The key zones of the keyboard: see [Key zone](#key-zone)
@@ -231,13 +232,13 @@ memory = The room for samples, tables, takes and cubes together, in KB
 converter = The converter of every track that has none of its own
 @@end
 
-### Master strip
+### Main strip
 
 @@ mix
-inserts = The effects on the master strip, in order. See [Insert](#insert)
+inserts = The effects on the Main strip, in order. See [Insert](#insert)
 consoleDrive = How hard the mix drives the console stage
 consoleOn = The console stage
-gain = The gain before the master strip, in decibels
+gain = The gain before the Main strip, in decibels
 monoBass = Makes the bass mono
 monoHz = The frequency under which the bass is mono, in hertz
 width = How wide the mix is: 100 as it is mixed, 0 one channel, 200 the sides twice as loud
@@ -350,6 +351,9 @@ detached = Whether the player has explicitly left the Room
 stickies = The effects, movements and grids on the track. See [Sticky](#sticky).
 stands = The number of the synth in the Room that plays this track's rack or drum machine. -1 means none
 depth = Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage
+height = Vertical position in the Space Cube, from below the listener to above
+spaceLfo = Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase
+voicePlaces = Separate positions for individual voices, each with its own `x`, `depth`, `height` and optional `lfo`
 bounce = The printed take number and the clips, comp choices or mixer state to restore with Unbounce. An added track points to the same take.
 freeze = The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made.
 name = The name of the track
@@ -407,7 +411,7 @@ preset = The preset that its instrument began from. A script does not need it
 eq = The equalizer: see [Equalizer](#equalizer)
 lossSends = The amounts to the four Loss loops
 auxOut = Where each of a rack's aux outputs goes: 0 its main output, otherwise a bus, counted from 1
-out = Where the strip goes: 0 the master, otherwise a bus, counted from 1
+out = Where the strip goes: 0 the Main strip, otherwise a bus, counted from 1
 sendPre = Takes each send before the fader
 phase = Turns the polarity over
 vecOn = The vector stick, which balances the four operators
@@ -417,7 +421,6 @@ vecOrbit = Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 
 mic = The microphone chosen for it, and how far away it is, in meters. The engine does not read it
 mixWas = What the song's console set on this track, and what was there before it. The Studio writes it, and the engine does not read it
 kindWas = The last sound the track had of each other kind, by the name of the kind. The Studio writes it, and the engine does not read it
-vid = The video layer that the notes play: 0 none
 clips = The recordings of an AUDIO track: see [Audio clip](#audio-clip)
 comps = The comps of an AUDIO track: see [Comp](#comp)
 vca = The bus whose VCA fader turns this track up and down, counted from 1. 0 is none
@@ -802,6 +805,8 @@ free = A note takes up the path where the last note left it
 
 @@ tracks.[].patch.strip
 depth = Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage
+height = Vertical position in the Space Cube, from below the listener to above
+spaceLfo = Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase
 level = The level of the pad. 100 leaves it as it is
 pan = The place between left and right
 sends = The amounts to the buses, in their order
@@ -1337,11 +1342,13 @@ A bus is a strip of the mixer that takes other strips. A track plays into it wit
 @@ buses.[]
 room = Whether this bus carries the Room mix
 depth = Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage
+height = Vertical position in the Space Cube, from below the listener to above
+spaceLfo = Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase
 name = The name of the bus
 color = The color of its strip: RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK
 level = The level of the fader
 pan = The place between left and right
-out = Where the bus goes: 0 the master, otherwise another bus, counted from 1
+out = Where the bus goes: 0 the Main strip, otherwise another bus, counted from 1
 fbLoop = How much of the bus returns to its own input
 sends = The amounts to the buses, in their order
 sendPre = Takes each send before the fader
@@ -1355,7 +1362,7 @@ vca = The VCA fader of the bus, in percent. 100 leaves the tracks that follow it
 
 ## Insert
 
-An insert is one effect in the path of a track, a pad, a bus, the master or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
+An insert is one effect in the path of a track, a pad, a bus, the Main strip or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
 
 @@ tracks.[].inserts.[]
 ext = Hosted effect, its controls and its recorded substitute, if any
@@ -1369,6 +1376,9 @@ length = How many steps of the pattern repeat
 sendSteps = Send choices that repeat, one per sixteenth note
 type{a name: see [Inserts](ref/ref-inserts.md)} = Which effect it is
 p = The controls of the effect, in order
+labClock = Four packed timing settings for the Lab modulation waves
+labRecall = The counter advanced when a Lab preset is recalled
+ir = The name of the recording used as a Verblab impulse
 rows = The seven rhythm lanes and the order of the slices in [Beatlab](beatlab.md)
 mix = How much of the effect you hear, in percent
 mode = The mode of the effect
@@ -1506,109 +1516,17 @@ home = The chord that the patterns were written against. None is the first one
 
 ## Video
 
-The video object holds the four layers of the picture and the events that cut them. The chapter [Video](video.md) describes it.
+`videoLab.tracks` holds the layers from back to front. Each track stores its clips,
+signals, stages and motion routes. Times in clips are beats. A control address uses
+the ID of its track and stage, so reordering layers leaves automation in place.
+See [VideoLab](video.md#videolab) and [Video commands](ref/cmd-video.md).
 
-@@ video
-v = The order of the layers. In 2, layer 1 is on top
-fps = The frames in a second
-wide = Makes the picture 384 x 216 in place of 320 x 200
-channels = The four layers: see [Layer](#layer)
-generators = Scenes saved from a source. Each has a `name`, the fields of the source and a [variation](#variation)
-master = The effects over the whole picture: see [Picture effects](#picture-effects)
-cues = The events of the timeline: see [Cue](#cue)
-clips = Painted pictures and films: see [Clip](#clip)
-motion = Scenes of moving shapes: see [Motion scene](#motion-scene)
-kara = The lines of a song over the picture: `on`, `t` the track that sings (-1 finds it), and `bars` the bars of its pitch
-@@end
+The `drawings` library stores frame animations in `clips` and keyed shapes in `motion`.
+A clip can refer to either by slot. Full-size strokes live in `videoLab.sheets`.
 
-### Layer
+### Drawing frames
 
-@@ video.channels.[]
-gen = The source
-seed = The number that the source draws from
-speed = The speed of the source
-text = What the WORDS source says. A `/` starts a second line
-font{one of 20 names} = The lettering of the words
-look = The finish of the words
-k = The settings of the source, in order. 0 is the source's own
-prog = The design of a USER source, as a place in `micro`
-fader = How much of the layer shows
-blend = How the layer joins the picture under it
-mute = Hides the layer
-solo = Shows only the soloed layers
-env = The envelope that notes start: `on`, `a`, `d` and `r` in frames, and `s` 0 to 255
-x = The place across, in pixels from the middle
-y = The place down, in pixels from the middle
-zoom = The size. 256 is the size as made
-clip = The clip or scene that the CLIP source plays
-loopA = The first frame of the loop
-loopB = The last frame of the loop. 0 is the end
-ping = Plays the loop back and forth
-trig = What starts the envelope: the notes of the track, or also its syllables
-level = Lets the level of the track move the fader
-rotX = Turns the layer about the horizontal axis, in degrees
-rotY = Turns the layer about the vertical axis, in degrees
-rotZ = Turns the layer in its own plane, in degrees
-eye = How near the viewer is, in pixels
-fx = The design of an effect over the layer. -1 is none
-wprog = The design of the layer's own wipe. -1 is none
-@@end
-
-### Picture effects
-
-@@ video.master skip=strobe
-trails = SMEAR: how long the last picture stays
-echo = STUTTER: catches a picture every so many frames. 0 is off
-echoMix = STUTTER: how much of the caught picture shows
-pulse = PULSE: light on the beat: 0 off, 1 every bar, 2 every two beats, 3 every beat
-depth = PULSE: how bright
-scan = SCANLINES: how dark the odd lines are
-screen = The screen that the picture is shown on
-aa = ANTIALIAS: smooths the edges
-@@end
-
-### Cue
-
-@@ video.cues.[]
-join = Joins the cue to the clip before it, so that a wipe goes from one to the other
-generator = The saved source scene that the cue shows. -1 is none
-mangle = How this appearance plays: see [Variation](#variation)
-slot = The clip or the motion scene that the cue shows. -1 is none
-bar = The bar, from 0
-ch = The layer, from 0
-do = What happens
-wipe = The pattern of a wipe
-beats = The length of a wipe, in beats
-soft = How soft the edge of the wipe is
-border = The width of a border on the edge
-bcol = The color of the border
-rev = Runs the wipe backwards
-text = What the layer says from here, with `do` WORDS
-@@end
-
-### Variation
-
-A variation changes how one appearance of a clip plays.
-
-@@ video.cues.[].mangle
-rate = The speed, in percent
-offset = Where in the clip it starts, in sixteenths
-repeat = The length of a loop inside the clip, in sixteenths. 0 is none
-reverse = Plays backwards
-stride = How much later each pass starts, in sixteenths
-alternate = Plays every second pass backwards
-flip = Swaps left and right on every second pass
-hold = Stays on the last picture
-mirror = Swaps left and right
-crop = How near the picture is, in percent
-cycle = Turns the palette, in steps for each beat
-bypass = Plays the clip with no variation
-@@end
-
-### Clip
-
-@@ video.clips.[] skip=info
-variation = How the clip plays: see [Variation](#variation)
+@@ drawings.clips.[] skip=info
 name = The name of the clip
 n = The number of frames
 pal = The palette. Each color is a 12-bit number
@@ -1620,14 +1538,13 @@ year = The year of the source
 cat = The category
 licence = The license
 beats = The length in beats. 0 plays at the frame rate
-fd = The frames of a painting, each packed as text
+fd = Indexed frames in base64. Plain frames contain run lengths and colors in pairs. A leading `~` marks raw pixels. On disk, `!` marks compressed bytes and `@` references a previously packed frame by index.
 cycle = Ranges of the palette that turn: `lo`, `hi`, `rate`, `beat`, `rev` and `on`
 @@end
 
 ### Motion scene
 
-@@ video.motion.[]
-variation = How the scene plays: see [Variation](#variation)
+@@ drawings.motion.[]
 panel = An SPL panel kept with the scene
 pal = The palette of the scene
 name = The name of the scene
@@ -1637,52 +1554,38 @@ loop = Repeats the scene
 bg = The color of the background, as a place in the palette
 track = The track whose notes move the shapes. -1 is none
 shapes = The shapes: see the next table
-cam = The camera: `yaw`, `pitch` and `eye`, the distance
-lights = Two lights: `az`, `el` and `level`
-amb = The light that comes from everywhere
-camKeys = Keys of the camera and the lights on the timeline
 @@end
 
 A shape has these fields.
 
-@@ video.motion.[].shapes.[]
-kind{one of 16 names} = The kind: LINE, BOX, OVAL, POLY, TEXT, SPRITE, CUBE, BALL, TUBE, CONE, RING, LATHE, LETTER, TEAPOT, MODEL or CHART
+@@ drawings.motion.[].shapes.[]
+kind{one of 6 names} = LINE, BOX, OVAL, POLY, TEXT or SPRITE
 col = The color, as a place in the palette
 fill = Fills the shape
 w = The width
 h = The height
 n = The number of sides or points
-pts = The points of a POLY or a LATHE, each an `x` and a `y`
-text = The words of a TEXT or a LETTER
+pts = The points of a POLY, each an `x` and a `y`
+text = The words of a TEXT
+face = The lettering style. The first three are vector pens, followed by the 20 painting faces.
 fit = The width that the words are made to fit. 0 is their own
 clip = The clip of a SPRITE
 path = The points of a line that the shape moves along
 follow = Turns the shape to face along the path
 vel = How much the velocity of a note changes the size
 pitch = What the pitch of a note moves
-shade = How a solid is shaded
-dither = Mixes two colors to shade between them
 keys = The poses on the timeline: see the next table
-item = The model from the library, by its name
-mesh = A model that was brought in, packed as text
-data = The numbers of a CHART, as text
-chart = The kind of chart
-pull = The slice of a pie that is pulled out. 0 is none
 @@end
 
 A key of a shape is a whole pose at a time.
 
-@@ video.motion.[].shapes.[].keys.[]
+@@ drawings.motion.[].shapes.[].keys.[]
 t = The time, in sixteenths
 x = The place across
 y = The place down
-z = The place in depth
 s = The size, in percent
 r = The turn in its own plane, in degrees
-rx = The turn about the horizontal axis, in degrees
-ry = The turn about the vertical axis, in degrees
 p = How far along the path, in thousandths
-g = How much of the shape is drawn, in thousandths
 ease = How the shape moves to the next key
 wait = Holds the pose until the scene's track plays a note
 @@end

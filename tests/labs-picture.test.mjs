@@ -8,6 +8,14 @@ const H=require('./headless.js').boot();
 await H.ready;
 for (const f of ['fx-shapes','fx-face','fx-labs','fx-measure']) require('../ui/kit/'+f+'.js');
 const {S88:M,S88Labs:B,S88FxFace:F}=window;
+/** @param {{lab:{matrix:number}}} sheet @param {number[]} settings @param {number[]} row @param {string} type */
+function asSet(sheet,settings,row,type) {
+  const p=settings.map((/** @type {number} */ v,/** @type {number} */ k)=>B.position(sheet,row,k)??v);
+  if(type==='FILTERLAB'||type==='FUZZLAB') p[0]=(p[0]??0)+(row.at(-4)??0)*((p[3]??50)-50)*(type==='FUZZLAB'?.5:8/Math.log2(1000));
+  if(type==='FREQLAB' && p[1]) for(let j=0;j<8;j++) p[12+j*10]=(p[12+j*10]??0)+(row.at(j-12)??0)*5000/36/p[1];
+  p.fill(0,sheet.lab.matrix,sheet.lab.matrix+96);
+  return p;
+}
 const X=require('../ui/kit/fx-measure.js');
 {
   const x=M.insert({type:'PITCHLAB'}), s={...M.song,ref:{n:69,hz:440}};
@@ -87,7 +95,7 @@ for (const type of Object.keys(M.LABS)) {
   assert.deepEqual([...sheet.live].sort(),[...shape.kinds].sort());
   const off=sheet.live.map(kind=>engine.watch(face.place,kind,v=>shape.hear(kind,v)));
   engine.call('play');
-  const live=[],fixed=shape.look(310,180).at;
+  const live=[];
   for(let i=0;i<160;i++) {
     engine.process(128);
     if (i%40===39) {
@@ -99,8 +107,10 @@ for (const type of Object.keys(M.LABS)) {
       else assert.equal(B.position(sheet,row,18),row.at(-10));
       assert.equal(d.word,'live');
       assert.doesNotMatch(d.html,/NaN|Infinity/);
-      assert.deepEqual(d.at,fixed,type+' meter moved a setting');
-      assert.match(d.html,/lab-live|var\(--move\)/);
+      const p=asSet(sheet,x.p,row,type);
+      const hand=B.shape({...face,sheet,p:()=>p,mix:()=>row[2]}).look(310,180);
+      assert.deepEqual(d.at,hand.at,type+' follows engine');
+      assert.equal(d.ink.replace(/^<g class="lab-home">.*?<\/g>/,''),hand.ink,type+' response and fill');
       live.push(d.html);
     }
   }
@@ -108,7 +118,7 @@ for (const type of Object.keys(M.LABS)) {
   shape.reset();
   assert.equal(shape.look(310,180,'').word,'settings');
   assert.ok(new Set(live).size>1,type+' live overlay must move');
-  console.log(type,'steady settings with moving engine overlay');
+  console.log(type,'engine positions match hand settings');
 }
 
 // A rack has settings and a test probe, with no live insert address.
@@ -136,23 +146,33 @@ for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB']) for(con
   const pos=shape.look(310,180,'live');
   assert.equal(pos.word,'live');
   assert.notEqual(pos.html,shape.look(310,180,'').html);
-  assert.deepEqual(pos.at,shape.look(310,180,'').at);
+  const p=asSet(sheet,x.p,row,type);
+  const hand=B.shape({sheet,p:()=>p,place}).look(310,180);
+  assert.deepEqual(pos.at,hand.at);
   stop();
 }
 
-// Exercise the very same pointer bindings at both board sizes. With a stale
-// live row the blue reading must diverge, but the dragged point must not.
+// Exercise the pointer bindings at both board sizes. A reading while
+// dragging must not change the grip scale or the edit.
 const {loaded}=await import('./browser/fixtures/lab-patches.mjs');
 for(const [type,patch] of Object.entries(loaded)) {
   const x=M.insert({type}),sheet=F.sheetOf(x,M.song);
   const {count,stride}=sheet.lab;
   let tested=0,maxError=0;
   for(const [width,height] of [[366,224],[602,288]]) for(const live of [false,true]) {
+    assert.ok(width && height);
     const initial=Object.assign(x.p.slice(),patch);
     const row=[0,0,100,...initial,...Array(16).fill(0)];
     if(type==='LOOPLAB') {
-      if(live) for(let i=0;i<4;i++) row.splice(51+4*i,4,2,120,3,75);
-    } else row[row.length-1]=count;
+      if(live) for(let i=0;i<4;i++) row.splice(55+4*i,4,2,120,3,75);
+    } else {
+      initial.fill(0,sheet.lab.matrix,sheet.lab.matrix+96);
+      row[row.length-1]=count;
+      if(count<=4) {
+        for(let k=0;k<4;k++) row[row.length-16+k]=initial[k];
+        for(let i=0;i<count;i++) for(let j=0;j<2;j++) row[row.length-12+i*2+j]=initial[11+stride*i+j];
+      }
+    }
     M.status={mix:{insertNow:[row]}};
     let selected=0,p=initial.slice();
     const face={sheet,p:()=>p,place:{t:0,slot:0},selected:()=>selected,
@@ -160,13 +180,24 @@ for(const [type,patch] of Object.entries(loaded)) {
     const shape=B.shape(face),draw=()=>shape.look(width,height,live?'live':'');
     if(type==='LOOPLAB' && live) {
       const before=draw();
-      row[53]++;
+      row[57]++;
       assert.notEqual(draw().html,before.html);
       assert.deepEqual(draw().at,before.at);
+      const samples=Array(192).fill(0);
+      M.status.mix.loopPictures=[[0,0,0,1,samples]];
+      assert.deepEqual(Object.keys(before.at),['level5','level17','level29','level41']);
+      const silent=draw().html;
+      samples[2]=32767;
+      M.status.mix.loopPictures[0][3]++;
+      assert.notEqual(draw().html,silent);
+      const heard=draw().html;
+      M.status.mix.loopPictures[0][3]++;
+      samples[4]=127;
+      assert.notEqual(draw().html,heard);
       for(const k of [3,4,9,10]) {
         const was=draw().html;
         p[k]+=3;
-        assert.notEqual(draw().html,was);
+        assert.equal(draw().html,was);
         p[k]-=3;
       }
     }
@@ -178,17 +209,44 @@ for(const [type,patch] of Object.entries(loaded)) {
         const key=handle.role+handle.k,start=draw().at[key];
         if(!start || seen.has(key)) continue;
         seen.add(key);
-        const events={},e={setAttribute(){},focus(){},dataset:{},style:{},addEventListener:(k,f)=>events[k]=f};
-        handle.bind(e,{getBoundingClientRect:()=>({width}),offsetWidth:width});
+        /** @type {Record<string,(event:object)=>void>} */
+        const events={};
+        const e={setAttribute(){},focus(){},sees(){},dataset:{axis:''},style:{},
+          addEventListener:(/** @type {string} */ k,/** @type {(event:object)=>void} */ f)=>events[k]=f};
+        /** @typedef {{move:(q:object)=>void,end:()=>void}} Gesture */
+        const drag=(/** @type {number} */ a,/** @type {number} */ b)=>{
+          const hold=Reflect.get(window,'S88Hold');
+          /** @type {Gesture[]} */
+          const gestures=[];
+          Reflect.set(window,'S88Hold',{start:(/** @type {unknown} */ _ev,/** @type {Gesture} */ g)=>gestures.push(g)});
+          try { events.pointerdown?.({clientX:a,clientY:b,timeStamp:0,preventDefault(){},stopPropagation(){}}); }
+          finally { Reflect.set(window,'S88Hold',hold); }
+          assert.ok(gestures[0]);
+          return gestures[0];
+        };
+        handle.bind(e,{getBoundingClientRect:()=>({width,left:0,top:0}),offsetWidth:width});
         e.sees();
         const [x,y]=start;
+        if (handle.role==='length') {
+          const n=p[handle.k],key=(/** @type {string} */ key)=>events.keydown?.({key,preventDefault(){},stopPropagation(){}});
+          key('End'); assert.equal(p[handle.k],64);
+          key('Home'); assert.equal(p[handle.k],1);
+          key('ArrowRight'); assert.equal(p[handle.k],5);
+          p[handle.k]=16;
+          const [east,cy]=draw().at['length'+handle.k],cx=(width/2+48)/2+(handle.part%2)*width/2;
+          const gesture=drag(east,cy);
+          gesture.move({clientX:cx,clientY:cy+east-cx,timeStamp:20});
+          assert.equal(p[handle.k],32);
+          gesture.move({clientX:cx-(east-cx)*Math.tan(Math.PI/32),clientY:cy+east-cx,shiftKey:true,timeStamp:30});
+          assert.equal(p[handle.k],33);
+          gesture.end();
+          p[handle.k]=n;
+          tested++;
+          continue;
+        }
         const dx=e.dataset.axis.includes('x')?(x<width/2?5:-5):0;
         const dy=e.dataset.axis.includes('y')?(y<height/2?5:-5):0;
-        let gesture;
-        const hold=window.S88Hold;
-        window.S88Hold={start:(ev,g)=>gesture=g};
-        events.pointerdown({clientX:x,clientY:y,preventDefault(){},stopPropagation(){}});
-        window.S88Hold=hold;
+        const gesture=drag(x,y);
         for(const scale of [.5,1]) {
           gesture.move({clientX:x+dx*scale,clientY:y+dy*scale});
           const [a,b]=draw().at[key],error=Math.hypot(dx?a-x-dx*scale:0,dy?b-y-dy*scale:0);
@@ -197,7 +255,7 @@ for(const [type,patch] of Object.entries(loaded)) {
         }
         const end=draw().at[key];
         gesture.end();
-        assert.deepEqual(draw().at[key],end);
+        if(!live) assert.deepEqual(draw().at[key],end);
         assert.deepEqual(shape.look(width,height,'').at[key],end);
         tested++;
       }
@@ -217,7 +275,7 @@ for(const type of Object.keys(loaded)) {
   assert.match(d.html,/lab-frame/,type+' missing lab-frame');
   if(type==='LOOPLAB') {
     assert.equal((d.html.match(/class="fs-floor lab-frame"/g)||[]).length,4,'LOOPLAB needs 4 deck frames');
-    assert.equal(Object.keys(d.at).length,4,'LOOPLAB needs 4 level handles');
+    assert.equal(Object.keys(d.at).length,8,'LOOPLAB needs 4 level and 4 length handles');
     assert.doesNotMatch(s.html,/<text\b/,'LOOPLAB small thumbnail must omit text');
   } else {
     assert.match(d.html,/lab-hdr/,type+' missing lab-hdr');
@@ -335,7 +393,7 @@ for(const type of Object.keys(loaded)) {
   assert.ok(strokeMatch && strokeMatch[1],'EQ live spectrum stroke must exist');
   /** @type {Array<[number, number]>} */
   const pts=[...strokeMatch[1].matchAll(/[ML]([\d.-]+) ([\d.-]+)/g)].map(m=>[Number(m[1]),Number(m[2])]);
-  const X0=42, w=320-42-28;
+  const X0=58, w=320-X0-28;
   const maxX=Math.max(...pts.map(q=>q[0]));
   assert.ok(maxX<=X0+w+0.02,'EQ spectrum must clip at 18 kHz edge X(1)='+(X0+w)+', got '+maxX);
   assert.ok(Math.abs(maxX-(X0+w))<0.1,'EQ spectrum must reach 18 kHz edge cleanly');
@@ -363,3 +421,15 @@ for(const type of Object.keys(loaded)) {
   assert.doesNotMatch(readFileSync('ui/kit/fx-labs.js','utf8'),/lab-cue/,'no .lab-cue sentence banner in JS');
 }
 console.log('ok   scientific framing, small thumbnails, 3D desk rect safety, real units, badges, notch, 320px fit, EQ axis, and live reuse for all 10 Labs');
+
+// The meters sit on top of the axis labels. Keep a gap to both bars and
+// between the last frequency and the output caption on either layout.
+for(const width of [320,590]) {
+  const x=M.insert({type:'FILTERLAB'}),sheet=F.sheetOf(x,M.song);
+  const html=String(B.shape({sheet,p:()=>x.p}).look(width,230).html);
+  const labels=new Map([...html.matchAll(/<text[^>]* x="([\d.]+)"[^>]*>([^<]*)<\/text>/g)].map(m=>[m[2]?.toLowerCase(),Number(m[1])]));
+  assert.ok(labels.get('0 db')-B.measureText('0 dB',11)>18,'0 dB clear of In');
+  const out=labels.get('out'), last=labels.get('20k');
+  assert.ok(out-last>(B.measureText('20k',11)+B.measureText('Out',10))/2+3,'20k clear of Out');
+  assert.ok(out+B.measureText('Out',10)/2<width);
+}

@@ -98,7 +98,7 @@ function card(t, own) {
   const q = at(t); if (!q || q.kind === 'studio') return null; const small = innerWidth <= 820, title = g.nice(q.title);
   const head = h('div', { class: 'rp-head' }, W.S88InstrumentName?.button(t, title, 'synth:RACK') || h('h3', null, icon('synth:RACK', 19), h('span', null, title)), bar(t));
   return { ...own, id: 'device' + t, name: title, title: head, cls: 'inst rp-card', most: 4, actsW: 150,
-    acts: [!small && button('preset.big', icon('whole', 16), () => open(t), { title: msg('rack-panel-open'), 'aria-label': msg('rack-panel-open') }), ...(own.acts || [])].filter(Boolean),
+    acts: own.acts.filter(Boolean),
     sections: [{ fits: true, w: room => { const n = Math.max(2, Math.min(9, Math.round(room * RP.shape(t) / 126))); return [n, n, n]; }, body: (w, high) => panel(t, w, high, small), list: RP.mains(g, t) }],
     more: () => RP.parts(g, t) };
 }

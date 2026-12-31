@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** @param {string} f */
 const ui = f => join(root, 'ui', f);
 const require = createRequire(import.meta.url);
 const S88Engine = require(ui('s88engine.js'));
@@ -16,6 +17,7 @@ const wasmBinary = readFileSync(ui('s88engine.wasm'));
 const libJson = readFileSync(ui('samples.json'), 'utf8'), libBytes = readFileSync(ui('samples.wav'));
 const tw = readFileSync(ui('tables.wav')), tjs = readFileSync(ui('tables.json'), 'utf8');
 const sr = 48000, block = 128, secs = 6;
+/** @param {string} f */
 const J = f => JSON.parse(readFileSync(ui('presets/' + f), 'utf8'));
 const patches = J('patches.json'), kits = J('kits.json'), inserts = J('inserts.json'), fxs = J('fx.json'), chains = J('chains.json');
 const byName = (l, n) => l.find(x => x.name.toUpperCase() === n.toUpperCase()) || l.find(x => x.name.toUpperCase().includes(n.toUpperCase())) || l[0];
@@ -27,10 +29,11 @@ m._s88_init(sr, block);
 { const pj = str(tjs), pb = m._malloc(tw.length); m.HEAPU8.set(tw, pb); m._s88_load_tables(pj, pb, tw.length); m._free(pj); m._free(pb); }
 const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
 const OFF = { type: 'OFF', p: [50, 50, 50, 50], ret: 0 };
-const song = (o) => JSON.stringify(Object.assign({ v: 3, name: 'COST', bpm: 100, key: 0, scale: 'MINOR', master: 85, seed: 1,
+const { buildReturns } = require(ui('os/doc/sends-to-buses.js'));
+const song = (o) => JSON.stringify(buildReturns(Object.assign({ v: 5, name: 'COST', bpm: 100, key: 0, scale: 'MINOR', master: 85, seed: 1,
   tracks: [Object.assign({ name: 'T', mode: 0, level: 80, follow: 'OFF', patch: byName(patches, 'SAW LEAD').patch, sends: [0, 0, 0], inserts: [],
     patterns: [{ name: 'A', len: 16, notes: [48, 55, 60, 64].map(n => ({ s: 0, n, l: 16, v: 100 })) }] }, o.track || {})],
-  scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 8 }], fx: [OFF, OFF, OFF] }, o.song || {}));
+  scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 8 }], fx: [OFF, OFF, OFF] }, o.song || {})));
 const time = js => {
   let best = 1e9;
   for (let rep = 0; rep < 3; ++rep) {

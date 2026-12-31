@@ -425,7 +425,7 @@ C.defs('mix', [
   // ---- the KEY of a COMPRESSOR or NOISE GATE (section 35), and a VOCODER's (section 37: the track it speaks with)
   { id: 'insert.key', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label:(c,a)=>A.keyLabel(c.s,insAt(c,a)), icon:'mixSidechain', when: (c, a) => A.insOwner(c, a) && A.hasKey(insAt(c, a)),
     words: ['sidechain', 'hears', 'duck', 'trigger', 'key'],
-    whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), or drum pad' : !insAt(c, a) ? 'No insert in that slot' : 'This effect has no sidechain or second input',
+    whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), or drum pad' : !insAt(c, a) ? 'No insert in that slot' : window.S88L10n.t('insert-no-key'),
     tip: (c, a) => { const x = insAt(c, a) || {}; if (idleB(c.s,x)) return 'This effect ignores Input B. '+(x.key>=0 ? A.keyText(c.s,x)+' stays connected for other effects.' : 'You can choose a source for another effect.');
       return x.type === 'USER' ? ((q) => q + ': ' + (x.key >= 0 ? A.keyText(c.s, x) : 'choose a track to feed it'))(inputWord(c.s, x) || 'Second input') // (49.4: BSIDE)
       : !A.keyed(x) ? (x.key >= 0 ? 'Speaks with the voice of ' + A.keyText(c.s, x) : 'No key yet: pick the track that speaks through it')
@@ -433,10 +433,10 @@ C.defs('mix', [
     opts: (c, a) => A.keyChoices(c.s, a).map(q => q.label), get: (c, a) => A.keyIndex(c.s, a, insAt(c, a)), gen: (c, r) => { const x = insArgsGen(c, r); return x ? Object.assign(x, { value: rnd(r, A.keyChoices(c.s, x).length) }) : null; },
     run: (c, a) => { const ch = A.keyChoices(c.s, a)[clamp(a.value | 0, 0, A.keyChoices(c.s, a).length - 1)];
       return A.insOps(c.s, a, l => { l[a.slot] = Object.assign({}, l[a.slot], { key: ch.key, keyPad: ch.keyPad }); return l; }); } },
-  { id: 'insert.keyHp', place: ['tracks.$t.inserts.$slot.keyHp', 'buses.$g.inserts.$slot.keyHp', 'tracks.$t.kit.$pad.strip.inserts.$slot.keyHp'], args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: 'SIDECHAIN LOW CUT', short: 'LOW CUT', noIcon: 'a bar', when: (c, a) => A.insOwner(c, a) && A.keyed(insAt(c, a)),
+  { id: 'insert.keyHp', place: ['tracks.$t.inserts.$slot.keyHp', 'buses.$g.inserts.$slot.keyHp', 'tracks.$t.kit.$pad.strip.inserts.$slot.keyHp'], args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: () => window.S88L10n.t('insert-key-hp'), short: () => window.S88L10n.t('insert-key-hp-short'), noIcon: 'a bar', when: (c, a) => A.insOwner(c, a) && A.keyed(insAt(c, a)),
     words: ['sidechain', 'highpass', 'low cut', 'hears'],
-    whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), or drum pad' : !insAt(c, a) ? 'No insert in that slot' : 'This effect has no sidechain low cut',
-    tip: 'Cut bass from the sidechain only, or set zero for no filter', get: (c, a) => (insAt(c, a) || {}).keyHp || 0,
+    whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), or drum pad' : !insAt(c, a) ? 'No insert in that slot' : window.S88L10n.t('insert-key-hp-none'),
+    tip: () => window.S88L10n.t('insert-key-hp-tip'), get: (c, a) => (insAt(c, a) || {}).keyHp || 0,
     gen: (c, r) => { const x = insArgsGen(c, r); return x ? Object.assign(x, { value: rnd(r, 128) }) : null; },
     run: (c, a) => A.insOps(c.s, a, l => { l[a.slot] = Object.assign({}, l[a.slot], { keyHp: clamp(Math.round(+a.value || 0), 0, 127) }); return l; }) },
   // ---- an EQ whole: its curve drawn by hand, or flat again

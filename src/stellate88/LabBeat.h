@@ -35,7 +35,24 @@ struct Beat {
         }
     } echo,room[3];
     std::unique_ptr<fxl::Fx> cloud;
-    std::vector<Frame> tape;
+    // Prepare in half-MiB pages so the long tape can reuse fragmented
+    // space from the previous song. No allocation when the head wraps.
+    struct Tape {
+        static constexpr size_t page = 65536;
+        std::vector<std::vector<Frame>> pages;
+        size_t length = 0;
+        void resize(size_t n) {
+            length = n;
+            pages.resize((n+page-1)/page);
+            for (auto& frames : pages) {
+                frames.resize(std::min(n,page));
+                n -= frames.size();
+            }
+        }
+        size_t size() const { return length; }
+        Frame& operator[](size_t i) { return pages[i/page][i%page]; }
+        const Frame& operator[](size_t i) const { return pages[i/page][i%page]; }
+    } tape;
     HeardClock clock;
     SongGrid grid;
     int64_t w=0,marks[64]{},step=-1,anchor=0;

@@ -71,7 +71,7 @@ module.exports = (H, assert) => {
     H.undo(); assert(!M.song.labs, 'one step'); await run('drone.set', { control: 'space', value: 400 }); assert.strictEqual(st().space, 100);
     await run('drone.choose', { control: 'delay.div', value: '1/4' }); assert.strictEqual(st().delay.div, 9); await run('drone.set', { control: 'delay.time', value: '3 s' }); assert.strictEqual(C.describe('drone.set', { control: 'delay.time' }).text, '3.0 s'); assert.strictEqual(st().delay.div, 0, 'a time by hand is not the song\'s');
     assert.strictEqual(C.exec('drone.set', { control: 'v9.x', value: 1 }), false); assert(/no control/.test(C.whyNot('drone.set', { control: 'v9.x' }))); assert(/choice/.test(C.whyNot('drone.set', { control: 'v1.cube' })));
-    assert(!JSON.parse(M.songForEngine()).labs, 'the engine is not sent it'); assert(W.S88SongSpl.build, 'songs are scripts'); const back = W.S88Schema.migrate(clone(M.song)); assert(S.same(back.labs, M.song.labs)); assert(W.S88SongSpl.write(M.song).includes('labs'));
+    assert(!JSON.parse(M.songForEngine()).labs, 'the engine is not sent it'); assert(W.S88SongSpl.build, 'songs are scripts'); const back = W.S88Schema.readSong(clone(M.song)); assert(S.same(back.labs, M.song.labs)); assert(W.S88SongSpl.write(M.song).includes('labs'));
     await run('drone.clear'); assert(!M.song.labs.drone); H.undo(); assert(st());
   };
   T['labs: the drone is played by commands alone: a program, a tuning, lines, effects, LFOs and a move to a stored sound'] = async () => {
@@ -132,7 +132,7 @@ module.exports = (H, assert) => {
     // changed in the video since: the lab has an older one
     strip([[shot1()]]); await run('visualLab.open', { i: 0, id: 'shot1' }); await run('film.thingSet', { i: 0, id: 'shot1', set: { rate: 2 } }); assert(!can());
     // following the music, every scene has a shot1, and is called by its place
-    strip(null); const i = [...Array(F.count()).keys()].find(k => F.shot(k).objects.some(o => o.id === 'shot1' && ['CLIP', 'PHOTO', 'VSE'].includes(o.kind))); assert(i != null);
+    strip(null); const i = [...Array(F.count()).keys()].find(k => F.shot(k).objects.some(o => o.id === 'shot1' && ['CLIP', 'PHOTO', 'PATTERN'].includes(o.kind))); assert(i != null);
     await run('visualLab.open', { i, id: 'shot1' }); await run('visualLab.add', { type: 'TEAR' }); const all = () => [...Array(F.count()).keys()].map(film), before = all(); await run('visualLab.keep'); const after = all();
     after.forEach((l, k) => l.forEach((o, n) => { if (k !== i || o.id !== 'shot1') assert.deepStrictEqual(o, before[k][n]); else assert.strictEqual(o.fx.at(-1).type, 'TEAR'); })); assert(can(), 'found again');
     await run('film.thingRemove', { i, id: 'shot1' }); assert(!can()); await run('visualLab.new'); assert(!can(), 'which scene has to be said'); assert(can({ to: 1 }));
@@ -140,7 +140,7 @@ module.exports = (H, assert) => {
   T['labs: the Visual Lab gives a picture back as it got it, of every kind, with all that the video reads in it; and one with a step more differs in that step alone'] = async () => {
     const F = W.S88App.labFilm, look = { clipLook: 'DUOTONE', fold: true, color: '#ff8800', grade: { light: 20, hue: -30 } }, place = { layer: 2, visible: true, blend: 'SCREEN', react: 'SCALE', fadeIn: 1, fadeOut: 2, wipeIn: 'LEFT', ease: 'EASE IN', at: 1, len: 3, keys: [{ at: 1, scale: 120 }], start: { x: 40, w: 60 }, end: { x: 60, rot: 9 }, patch: [{ track: 0, signal: 'FALL', port: 'SCALE', amount: 20 }] };
     const kinds = [{ kind: 'CLIP', clip: 'cat', ...look, from: .2, to: 1.5, rate: 2, rev: true, loop: 'PING', fit: 8, skip: .3, skipB: 4 }, { kind: 'CLIP', clip: 'cat', tapePrint: 'data:image/jpeg;base64,AAAA', loopBars: 2, ...look }, { kind: 'CLIP', clip: 'cat', clipFps: 24, clipRev: true, clipPing: true, clipBeat: true }, { kind: 'PHOTO', photo: 'the-moon.png', ...look },
-      { kind: 'VSE', gen: 'PLASMA', speed: 90, color: '#22ff88', grade: { warm: 40 }, seed: 7, note: 60, k: [1, 2, 3], pixGen: 'x', style: 'WIRE' }, { kind: 'MOVING', pic: 'lava', palette: 'VAPOR', speed: 10, slant: 20, bend: 30, along: 40, px: 50, py: 60, moves: { slant: { by: 'BEAT', deep: 30 } }, grade: { fade: 9 } }, { kind: 'SCENE', scene: 's1', grade: { fade: 9 } }];
+      { kind: 'PATTERN', gen: 'PLASMA', speed: 90, color: '#22ff88', grade: { warm: 40 }, seed: 7, note: 60, k: [1, 2, 3], pixGen: 'x', style: 'WIRE' }, { kind: 'MOVING', pic: 'lava', palette: 'VAPOR', speed: 10, slant: 20, bend: 30, along: 40, px: 50, py: 60, moves: { slant: { by: 'BEAT', deep: 30 } }, grade: { fade: 9 } }, { kind: 'SCENE', scene: 's1', grade: { fade: 9 } }];
     // (steps that do not say everything: what is left out is what the video takes, not what a new step has)
     const fx = [{ type: 'TEAR' }, { type: 'CHROMA', amount: 30 }, { type: 'MIRROR', amount: 20, drive: 'RISE', off: true }, { type: 'STRIPS', amount: 40, with: { kind: 'PHOTO', photo: 'the-moon.png', ...look } }];
     for (const t of kinds) for (const o of [{ id: 'a', name: 'A', ...place, ...t, fx }, { id: 'a', name: 'A', ...t }]) {

@@ -154,16 +154,14 @@ end
 
 # ---- the film: frames drawn on 16 to the bar, the way they were shot
 
-# a strip of 64 frames of one solid or a row of them, turning. S: kind, style, colour, count, gap, wide, tilt, turn
+# a strip of 64 frames of one shape or a row of them, turning. S: kind, style, colour, count, gap, wide, tilt, turn
 def negative(k, bg, s)
   let row = []
   for i in 0..s.count
-    let from = {x: 50 + (i - (s.count - 1) / 2) * s.gap, y: 50, w: s.wide, h: s.wide, scale: 100, rot: s.tilt, rx: 25 + 10 * i, ry: i * 25, opacity: 100}
+    let from = {x: 50 + (i - (s.count - 1) / 2) * s.gap, y: 50, w: s.wide, h: s.wide, scale: 100, rot: s.tilt, opacity: 100}
     let to = copy(from)
-    to.rot = from.rot + 180
-    to.rx = from.rx + 180
-    to.ry = from.ry + s.turn
-    push(row, {kind: s.kind, name: f"Solid {i + 1}", layer: 1, style: s.style, color: s.colour, react: "OFF", ease: "LINEAR", start: from, end: to})
+    to.rot = from.rot + s.turn
+    push(row, {kind: s.kind, name: f"Shape {i + 1}", layer: 1, style: s.style, color: s.colour, react: "OFF", ease: "LINEAR", start: from, end: to})
   end
   return {id: f"negative{k + 1}", name: f"NEGATIVE {k + 1}", bars: 4, bg: bg, color: s.colour, objects: row}
 end

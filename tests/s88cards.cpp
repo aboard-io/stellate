@@ -138,7 +138,7 @@ int main() {
         check(b.romSampleBytes + cardBytes == (lw.size() - 44), "the card's samples are not in the ROM's tally (" + std::to_string(b.romSampleBytes) + " bytes in it)");
     }
     auto play = [&](const std::string& patch, int note, int vel, double from, double secs) {
-        const std::string song = "{\"v\":2,\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":0,\"level\":100,\"patch\":" + patch + "}]," + DRY + "}";
+        const std::string song = "{\"v\":5,\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":0,\"level\":100,\"patch\":" + patch + "}]," + DRY + "}";
         if (!st.setSong(song)) std::printf("bad song\n");
         e.allOff();
         for (int b = 0; b < int(0.3 * SR / BLOCK); ++b) e.process(L.data(), R.data(), nullptr, BLOCK);
@@ -226,7 +226,7 @@ int main() {
         bool json = false;
         const Json presets = Json::parse(readFile(ui + "/presets/patches.json"), &json);
         auto chord = [&](const std::string& patch, bool simd) {
-            const std::string song = "{\"v\":2,\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":0,\"level\":100,\"patch\":" + patch + "}]," + DRY + "}";
+            const std::string song = "{\"v\":5,\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":0,\"level\":100,\"patch\":" + patch + "}]," + DRY + "}";
             Studio s2; // (a fresh machine each time: nothing left ringing from the last)
             s2.prepare(SR, BLOCK);
             s2.loadLibrary(lj, reinterpret_cast<const uint8_t*>(lw.data()), lw.size());
@@ -256,10 +256,10 @@ int main() {
     // MEMORY page's list, each card its bytes, its sets and samples; lit when the song plays from it
     {
         auto cardsOf = [&]() { std::map<std::string, Json> m; const Json r = st.budgetJson(); for (const auto& c : r["cards"].items()) m[c["name"].str("")] = c; return m; };
-        st.setSong("{\"v\":2,\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":0,\"level\":100,\"patch\":" + still("ANALOG CUBE", 0, 0, 0) + "}]," + DRY + "}");
+        st.setSong("{\"v\":5,\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":0,\"level\":100,\"patch\":" + still("ANALOG CUBE", 0, 0, 0) + "}]," + DRY + "}");
         auto a = cardsOf();
         bool none = true; for (auto& kv : a) none = none && kv.second["used"].num(0) == 0;
-        st.setSong("{\"v\":2,\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":0,\"level\":100,\"patch\":" + still("GRAND CUBE", 0, 0, 0) + "}]," + DRY + "}");
+        st.setSong("{\"v\":5,\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":0,\"level\":100,\"patch\":" + still("GRAND CUBE", 0, 0, 0) + "}]," + DRY + "}");
         auto b = cardsOf();
         std::printf("     the slots: %zu cards; PIANO %.1f MB (%lld sets, %lld samples)\n", b.size(), b["PIANO"]["bytes"].num(0) / 1048576, (long long)b["PIANO"]["sets"].integer(0), (long long)b["PIANO"]["samples"].integer(0));
         check(a.size() == 6 && b.size() == 6 && b["PIANO"]["samples"].integer(0) > 0 && b["PIANO"]["sets"].integer(0) == 7, "the six ROM cards in their slots, each its sets and samples");

@@ -180,7 +180,7 @@ function padAt(kit) {
 }
 /** a song of one track that plays PHRASE (S88Library.phrase): two bars, and room for what rings after them */
 function sample(ops, phrase, { drums = false, bpm = 110 } = {}) {
-  const M = root.S88, O = root.S88Ops; let s = root.S88Schema.migrate(M.initSong(1)); s.bpm = bpm; s.master = 85;
+  const M = root.S88, O = root.S88Ops; let s = root.S88Schema.readSong(M.initSong(1)); s.bpm = bpm; s.master = 85;
   if (drums) s = O.apply(s, O.set(['tracks', 0, 'mode'], 3));
   s = O.applyAll(s, ops(s)); const tr = s.tracks[0], at = padAt(tr.kit || []);
   const notes = tr.mode === 4 ? [] : phrase.notes && tr.mode !== 3 ? phrase.notes : Object.entries(phrase.drums || { K: 'x.....x.x.......', S: '....x.......x...', H: 'x.x.x.x.x.x.x.x.' }).flatMap(([k, line]) => [0, 16].flatMap(o => [...line].flatMap((c, i) => (c === 'x' ? [[i + o, at(k), 1, 104]] : []))));

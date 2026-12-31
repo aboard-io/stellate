@@ -3,40 +3,16 @@
   --mp-lit: #E0400A; --mp-move: #0F56D9; display: block; background: var(--screen-bg); border: var(--b1); box-sizing: border-box; user-select: none; }
 .mp * { vector-effect: non-scaling-stroke; }
 .mp [class^="mp-"] { stroke: var(--mp-line); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; fill: none; }
-.mp .mp-w { fill: var(--mp-wood); } .mp .mp-W { fill: var(--mp-dark); } .mp .mp-m { fill: var(--mp-metal); } .mp .mp-b { fill: var(--mp-brass); } .mp .mp-k { fill: var(--mp-black); } .mp .mp-s { fill: var(--mp-skin); } .mp .mp-d { fill: #17120E; stroke: none; } .mp .mp-red { fill: var(--mp-red); } .mp .mp-cy { fill: #3FB6D9; } .mp .mp-bg { fill: var(--screen-bg); }
-.mp .mp-t { stroke-width: .6; opacity: .6; } .mp .mp-g { stroke-width: .6; opacity: .75; } .mp .mp-gr { stroke: var(--red); stroke-width: .8; } .mp .mp-fret { stroke: #E4E0D4; stroke-width: 1; } .mp .mp-stay { stroke: var(--mp-brass); stroke-width: 3; } .mp .mp-sand { stroke: #FFF6DA; stroke-width: 2.5; }
-/* the string, bar or pipe that sounds: lit, and never the blue of what can be moved */
-.mp .mp-play { stroke: var(--mp-lit); stroke-width: 2.5; filter: drop-shadow(0 0 .7px #fff); }
-.mp :is(.mp-hot, .mp-stop) { fill: var(--mp-lit); }
-.mp .mp-bridge { stroke: var(--mp-dark); stroke-width: 3; }
-.mp .mp-fh { stroke-width: 2.5; }
-.mp .mp-cord { stroke-width: 2.5; stroke: var(--ink); }
-.mp .mp-lid { stroke: var(--ink); stroke-dasharray: 6 4; stroke-width: 1.5; fill: color-mix(in srgb, var(--mp-black) 10%, transparent); }
-.mp .mp-press { fill: var(--mp-red); opacity: .7; }
-.mp .mp-rod { stroke-width: 6; stroke: #8C97A3; }
-.mp .mp-pickup { fill: var(--mp-black); }
-.mp .mp-air { stroke: #5C6B78; stroke-width: 2; }
-/* what plays it */
-.mp .mp-bow { stroke: var(--ink); stroke-width: 4; }
-.mp .mp-stick { stroke: var(--ink); stroke-width: 2.5; }
-.mp .mp-hit { fill: #fff; stroke-width: 1.5; }
-
-/* WHAT MOVES: one blue, and a grip. The part itself, its rail with a stop at each end, and its capsule */
-.mp .mp-tool:not(.mp-stays) :is(.mp-bow, .mp-stick) { stroke: var(--mp-move); }
-.mp .mp-tool:not(.mp-stays) .mp-hit { fill: var(--mp-move); stroke: #fff; }
-.mp .mp-has-lid .mp-lid { stroke: var(--mp-move); stroke-width: 1.75; }
-.mp .mp-has-pickup .mp-pickup { fill: var(--mp-move); stroke: #fff; }
+.mp .mp-w { fill: var(--mp-wood); } .mp .mp-k { fill: var(--mp-black); }
 .mp .mp-rail-edge { stroke: #fff; stroke-width: 6; opacity: .85; }
 .mp .mp-rail { stroke: var(--mp-move); stroke-width: 3; }
 .mp .mp-stem { stroke: var(--mp-move); stroke-width: 1.5; }
 .mp .mp-dot { fill: var(--mp-move); stroke: #fff; stroke-width: 1.5; }
 .mp .mp-rail-hit { stroke: transparent; stroke-width: 26; }
 /* what moves is taken by its grip, its rail or itself */
-.mp-grab, .mp [data-of], .mp .mp-has-lid .mp-lid, .mp .mp-has-pickup .mp-pickup { cursor: grab; touch-action: none; }
+.mp-grab, .mp [data-of] { cursor: grab; touch-action: none; }
 /* (ui/kit/hold.js says when a finger has it, and until then the page scrolls) */
-.mp-over :is(.mp-grab, [data-of], .mp-lid, .mp-pickup) { touch-action: pan-x pan-y !important; }
-.mp .mp-lid { pointer-events: none; }
-.mp .mp-has-lid .mp-lid { pointer-events: stroke; }
+.mp-over :is(.mp-grab, [data-of]) { touch-action: pan-x pan-y !important; }
 .mp-grab:focus { outline: none; }
 .mp .mp-ring { fill: transparent; stroke: none; }
 .mp .mp-cap { fill: var(--mp-move); stroke: #fff; stroke-width: 2; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
@@ -48,7 +24,7 @@
 .mp.mp-moving .mp-grab:not(.mp-held) { opacity: .45; }
 .mp.mp-moving .mp-say { font-weight: 700; }
 /* what stays was pressed: what moves shows itself */
-.mp.mp-look :is(.mp-body, .mp-tool) { opacity: .45; }
+.mp.mp-look image { opacity: .45; }
 .mp.mp-look .mp-cap { animation: mp-look .5s ease-in-out 3 alternate; }
 @keyframes mp-look { to { stroke-width: 7; stroke: color-mix(in srgb, var(--mp-move) 45%, #fff); } }
 @media (prefers-reduced-motion: reduce) { .mp.mp-look .mp-cap { animation: none; stroke-width: 6; } }
@@ -65,3 +41,107 @@
 .mp .mp-ltr { fill: #fff; stroke: none; font-size: 11px; text-anchor: middle; }
 .mp .mp-say { fill: var(--ink); font-weight: 500; paint-order: stroke; stroke: var(--screen-bg); stroke-width: 3px; }
 .mp .mp-rule { stroke: var(--ink); stroke-width: 1; }
+
+/* The Room's slate stays under the photograph and both banks of grips. */
+.mp-portrait {
+  position: relative; min-width: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--portrait-ground); border-radius: 6px; user-select: none;
+}
+.mp-portrait > img, .mp-portrait > svg {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-height: none;
+  object-fit: contain; pointer-events: none;
+}
+/* Blend the empty perimeter into the slate even with WebP chroma rounding. */
+.mp-portrait > img {
+  mask-image: linear-gradient(to right, transparent, black 3% 97%, transparent), linear-gradient(transparent, black 3% 97%, transparent);
+  mask-composite: intersect;
+}
+/* Opacity leaves the sliders in the tab order and accessibility tree. */
+.mp-portrait :is(line, .ml-grip, .mp-point) { opacity: 0; pointer-events: none }
+@media (prefers-reduced-motion: no-preference) {
+  .mp-portrait :is(line, .ml-grip, .mp-point) { transition: opacity 120ms }
+}
+.mp-portrait line { stroke: white; stroke-width: 1.5 }
+.mp-portrait :is(line, .ml-grip, .mp-point).mp-lit,
+.mp-portrait .mp-point.mp-moving { opacity: 1 }
+.mp-portrait:is(.mp-open, :has(.mp-pin:focus-visible)) .ml-grip,
+.mp-portrait .ml-grip.mp-lit { opacity: 1; pointer-events: auto }
+.mp-portrait .ml-grip.mp-lit i, .rg.mp-lit { outline: 2px solid var(--portrait-blue); outline-offset: 1px }
+.mp-portrait .mp-point {
+  position: absolute; transform: translate(-50%, -50%); border-radius: 50%;
+  width: 6px; height: 6px; background: var(--portrait-blue); outline: 1px solid white;
+}
+.mp-portrait .mp-point.mp-moving:not(.mp-lit) { translate: var(--travel) 0 }
+.mp-portrait .mp-point.mp-lit { box-shadow: 0 0 9px 6px var(--portrait-blue) }
+.mp-portrait :is(.mp-hit, .ml-grip) {
+  position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%);
+  display: grid; place-items: center; touch-action: none; border-radius: 50%;
+}
+.mp-portrait .mp-hit { cursor: grab }
+.mp-portrait .ml-grip { cursor: ew-resize }
+.mp-portrait button.mp-pin {
+  position: absolute; bottom: 0; right: 0; z-index: 1; padding: 0; border: 0;
+  width: 44px; height: 44px; display: grid; place-items: center; background: none; cursor: pointer;
+}
+.mp-portrait :is(.ml-grip, .mp-pin) i {
+  display: grid; place-items: center; box-sizing: border-box; width: 24px; height: 24px; border: 2px solid white;
+  color: white; background: var(--portrait-blue); border-radius: 50%; font: 700 18px/1 var(--sans);
+}
+.mp-portrait :is(.ml-grip, .mp-pin) i::before { content: "↔" }
+.mp-portrait .mp-pin[aria-pressed=false] i { background: transparent; opacity: .75 }
+.mp-portrait .mp-pin[aria-pressed=true] i { border-radius: 6px }
+.mp-portrait :is(.ml-grip, .mp-pin):focus-visible { outline: 3px solid white; outline-offset: -4px }
+.mp-portrait .mp-label {
+  position: absolute; color: white; font: 600 11px/11px var(--sans);
+  text-align: center; overflow-wrap: anywhere; text-shadow: 0 1px 3px black; pointer-events: none;
+}
+.mp-portrait .ml-grip[aria-orientation=vertical] { cursor: ns-resize }
+.mp-portrait .ml-grip[aria-orientation=vertical] i { transform: rotate(-90deg) }
+.mp-portrait [aria-orientation=vertical] .mp-label { left: 42px; width: max-content; max-width: 108px; text-align: left }
+.mp-portrait [aria-orientation=vertical].mp-last .mp-label { left: auto; right: 42px; text-align: right }
+/* A name stays in its own slot as the arrow moves above it. */
+.mp-portrait [aria-orientation=horizontal] i { width: 20px; height: 20px; margin-bottom: 21px; font-size: 15px }
+.mp-portrait [aria-orientation=horizontal] .mp-label {
+  left: calc(50% + var(--offset)); transform: translateX(-50%); bottom: 0;
+  width: calc(var(--slot) - 3px); height: 22px; display: grid; align-items: center;
+}
+.mp-portrait .routed i::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  background: conic-gradient(transparent calc(1turn * var(--lo)), white 0 calc(1turn * var(--hi)), transparent 0);
+  mask: radial-gradient(closest-side, transparent 80%, black 82%);
+}
+.mp-portrait .routed i { position: relative }
+
+/* One grid section, with the same four rows even in a tall dock. */
+.mp-card > .g-sec { min-width: 0; flex: 1 1 auto !important; container: portrait / inline-size; overflow-y: auto }
+.mp-card .g-in { min-height: 132px }
+.mp-card .g-in > .g-body { flex: 1 1 54% !important }
+.mp-card .g-in > .g-cells { flex: 1 1 46%; overflow-y: auto }
+.mp-card .rg-pile { height: 100%; align-content: safe center; grid-template-rows: repeat(4, minmax(var(--unit), 1fr)); max-height: 282px; align-self: center }
+.mp-card .rg-pile > .rg { height: 100% }
+.pl .mp-card .pl-b.instrument-name { min-height: var(--unit); flex: 0 1 auto }
+.mp-card .instrument-name .instrument-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+@container portrait (width < 960px) {
+  .mp-card .rg-pic { display: none }
+  .mp-card .rg-pile > .rg > b { padding-inline-start: 9px }
+  .mp-card .g-in > .g-body { flex-basis: 49% !important }
+  .mp-card .g-in > .g-cells { flex-basis: 51% }
+}
+.pl .draw .mp-card .g-sec > header:has(.instrument-name) { flex-wrap: nowrap }
+.phone > .mp-card { order: -1 }
+.phone .mp-card .g-in { flex: none }
+.phone .mp-card .g-in > .g-body, .phone .mp-card .g-in > .g-cells { flex: none !important }
+.phone .mp-card .mp-portrait { flex: none; height: auto; aspect-ratio: 8 / 5 }
+.phone .mp-card .mp-portrait:has(.ml-grip) { height: calc(62.5cqw + 88px) }
+@container portrait (width < 636px) {
+  .mp-card .g-in { flex-direction: column; overflow-y: auto }
+  .phone .mp-card .g-in { overflow: visible }
+  .mp-card .g-in > .g-body, .mp-card .g-in > .g-cells { flex: none !important; width: 100% }
+  .mp-card .g-body { height: auto }
+  .mp-card .mp-portrait { height: auto; aspect-ratio: 8 / 5; flex: none }
+  .mp-card .mp-portrait:has(.ml-grip) { height: calc(62.5cqw + 88px) }
+  .mp-card .rg-pile { height: auto; grid-auto-flow: row; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: none; grid-auto-rows: var(--unit); max-height: none }
+}
+@container portrait (width < 324px) {
+  .mp-card .rg-pile { grid-template-columns: minmax(0,1fr) }
+}

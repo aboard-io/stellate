@@ -242,7 +242,7 @@ A small house is more uneven than any audience held.
 | Now | -14.9 | -16.1 | -20.3 | -22.1 | 10.2 |
 | The library's recorded hit | -17.8 | -19.6 | -20.8 | -26.6 | 14.6 |
 
-The master's mono bass turns the lows against the rest, and that alone makes higher peaks of anything squared off: the lows are held apart from
+The Main strip's mono bass turns the lows against the rest, and that alone makes higher peaks of anything squared off: the lows are held apart from
 the rest for that reason. Nobody has listened to this one yet.
 
 **Tuning**, C2 to C7: every model with a pitch is within 8 cents, except ANSWER at C7, 16 cents flat. A shout climbs

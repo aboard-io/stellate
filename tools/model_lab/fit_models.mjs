@@ -213,10 +213,10 @@ function renderModel(wasm, mdl, vec) {
   const tr = { name: mdl.name, mode: mdl.isDrum ? 3 : 1, level: 85, pan: 0, div: 2, patch, patterns: [pat] };
   if (mdl.isDrum) tr.kit = [patch];
   const song = {
-    bpm: 120, master: 85,
+    v: 5, bpm: 120, master: 85,
     mix: { gain: 0, limiter: 0, comp: 0, glue: 0, tape: 0, monoBass: 0, dither: 0 },
-    scenes: [{ name: 'A', pats: [0] }],
-    sections: [{ scene: 0, bars: 2, repeat: 1 }],
+    scenes: [{ id: 's1', name: 'A', pats: [0] }],
+    sections: [{ scene: 's1', bars: 2, repeat: 1 }],
     tracks: [tr]
   };
   wasm.call('allOff');

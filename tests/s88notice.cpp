@@ -183,8 +183,8 @@ void song() {
         const std::string slot = R"(,"phase":1,"inserts":[{"type":"ADVANCE NOTICE","on":1,"mix":100,"p":[8,)" + std::to_string(damage) + ",0,50,40,50]}]";
         Studio studio;
         studio.prepare(48000, 256);
-        const bool ok = studio.setSong(R"({"v":3,"name":"T","bpm":120,"swing":50,"key":0,"scale":"MINOR","master":80,"tracks":[)" + track(slot.c_str()) + "," + track("")
-            + R"(],"scenes":[{"id":"s1","name":"A","pats":[0,0]}],"sections":[{"scene":"s1","bars":4}],"fx":[{"type":"OFF"},{"type":"OFF"},{"type":"OFF"}],"machine":{"dac":"CLEAN"}})");
+        const bool ok = studio.setSong(R"({"v":5,"name":"T","bpm":120,"swing":50,"key":0,"scale":"MINOR","master":80,"tracks":[)" + track(slot.c_str()) + "," + track("")
+            + R"(],"scenes":[{"id":"s1","name":"A","pats":[0,0]}],"sections":[{"scene":"s1","bars":4}],"buses":[],"machine":{"dac":"CLEAN"}})");
         if (!ok) printf("bad song\n");
         studio.setTransport(0, 0, 0, 100);
         Engine& e = studio.engine();

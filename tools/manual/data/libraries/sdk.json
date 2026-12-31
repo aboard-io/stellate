@@ -295,7 +295,7 @@
   "video_view": {
    "about": "Shows the video of the song.",
    "returns": "(map) The panel, for a layout",
-   "example": "use \"sdk\"\nsay split_h([video_view(), knob_strip([song_knob(\"vid.hue\", \"HUE\")])])",
+   "example": "use \"sdk\"\nsay split_h([video_view(), knob_strip([song_knob(\"swing\", \"SWING\")])])",
    "see": [
     "sdk:song_knob"
    ]
@@ -355,7 +355,7 @@
   "song_knob": {
    "about": "Names a setting of the whole song, for a knob, a pad, a rule or an automation lane.",
    "params": {
-    "param": "(string) \"bpm\" from 60 to 180, \"swing\" from 50 to 75, \"master\", \"vid.hue\" or \"vid.bright\"",
+    "param": "(string) \"bpm\" from 60 to 180, \"swing\" from 50 to 75, \"master\"",
     "label": "(string) The words on it"
    },
    "returns": "(map) The target",
@@ -411,7 +411,7 @@
     "targets": "(list) Results of `track_knob` and `song_knob`"
    },
    "returns": "(map) The panel, for a layout",
-   "example": "use \"sdk\"\nsay auto_lanes([track_knob(1, \"cutoff\", \"FILTER\"), song_knob(\"master\", \"MASTER\")])",
+   "example": "use \"sdk\"\nsay auto_lanes([track_knob(1, \"cutoff\", \"FILTER\"), song_knob(\"master\", \"MAIN\")])",
    "see": [
     "sdk:auto_lane"
    ]
@@ -506,7 +506,7 @@
     "value": "(number) The new value, 0 to 1"
    },
    "returns": "(map) The rule, for the `reactions` of the room",
-   "example": "use \"sdk\"\nsay on_beat(4, song_knob(\"vid.bright\", \"FLASH\"), 1)",
+   "example": "use \"sdk\"\nsay on_beat(4, song_knob(\"master\", \"LEVEL\"), 1)",
    "see": [
     "sdk:on_beat_cycle",
     "sdk:on_beat_action"
@@ -534,7 +534,7 @@
     "value": "(number) The new value, 0 to 1"
    },
    "returns": "(map) The rule, for the `reactions` of the room",
-   "example": "use \"sdk\"\nsay on_note(0, song_knob(\"vid.hue\", \"HUE\"), 0.4)",
+   "example": "use \"sdk\"\nsay on_note(0, song_knob(\"swing\", \"SWING\"), 0.4)",
    "see": [
     "sdk:on_beat",
     "sdk:on_chord"

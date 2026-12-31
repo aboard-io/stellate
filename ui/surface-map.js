@@ -6,15 +6,15 @@
 'use strict';
 const Plan = W.S88SurfacePlan, M = W.S88, msg = W.S88L10n.t, S = () => M.song;
 /** the colours of the tracks, by the names they have in the plug-in */ const COLORS = 8;
-const ink = t => 'track' + t % COLORS;
+const ink = (/** @type {number} */ t) => 'track' + t % COLORS;
 /** and of a bus, which has one of them by its name (M.COLORS) */
-const busInk = i => { const at = ['YELLOW', 'ORANGE', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PINK', 'RED'].indexOf(window.S88.song.buses[i].color); return at < 0 ? 'faint' : 'track' + at; };
+const busInk = (/** @type {number} */ i) => { const at = ['YELLOW', 'ORANGE', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PINK', 'RED'].indexOf(window.S88.song.buses[i]?.color ?? ''); return at < 0 ? 'faint' : 'track' + at; };
 /** the most marks that one lane has. A track with more notes shows them joined where they nearly touch */ const MARKS = 1500;
-const trackOf = id => Number(/^t(\d+)/.exec(id)[1]);
-const busy = x => !!x && x.type !== 'OFF';
+const trackOf = (/** @type {string} */ id) => Number(/^t(\d+)/.exec(id)?.[1]);
+const busy = (/** @type {{type:string}|null|undefined} */ x) => !!x && x.type !== 'OFF';
 /** a box a little smaller on each side */
-const inset = ({ x, y, w, h }, a, b = a) => [x + a, y + b, Math.max(.01, w - 2 * a), Math.max(.01, h - 2 * b)];
-const quad = q => [q.x, q.y, q.w, q.h];
+const inset = ({ x, y, w, h }, /** @type {number} */ a, b = a) => [x + a, y + b, Math.max(.01, w - 2 * a), Math.max(.01, h - 2 * b)];
+const quad = (/** @type {{x:number,y:number,w:number,h:number}} */ q) => [q.x, q.y, q.w, q.h];
 
 W.S88SurfaceMap = function (g, { pictures, library, pictureOf, chapterOf, changed }) {
 const Near = W.S88SurfaceNear(g);
@@ -240,9 +240,16 @@ function soundPicture(t) {
   // (one that plays another's instrument: where its notes go)
   const into = g.TR.midiInto(t);
   if (into >= 0) return { id: 'midi', name: msg('midi-to') + ' ' + g.nice(S().tracks[into].name), wide: 1, src: wide => signOf('midi', wide), sign: signOf('midi')[0] };
-  const tr = S().tracks[t], key = tr ? (tr.mode === 3 ? tr.kit : tr.patch || tr) : null, sign = tr ? W.S88SynthIcons.of(tr) : signOf('midi')[0];
-  const name = tr ? (tr.mode === 3 ? tr.name : tr.patch?.name) : '';
-  const is = name && name !== 'INIT' ? { ...sign, name: g.nice(name.replace(/, (model|sung|sampled)$/i, '')) } : sign, had = key && sounds.get(key);
+  const tr = S().tracks[t];
+  if (!tr) return;
+  const sign = W.S88SynthIcons.of(tr);
+  const name = tr.mode === 3 ? tr.name : tr.patch?.name;
+  const is = name && name !== 'INIT' ? { ...sign, name: g.nice(name.replace(/, (model|sung|sampled)$/i, '')) } : sign;
+  const photo = tr.mode < 3 && !tr.host && W.S88ModelPictures?.photo(M.layers(tr.patch)[0], tr.patch);
+  if (photo) {
+    return { id: is.id, name: is.name, wide: 1.6, src: () => [photo.src], sign: signOf(is.id)[0] };
+  }
+  const key = tr.mode === 3 ? tr.kit : tr.patch || tr, had = key && sounds.get(key);
   if (had?.id === is.id) {
     const [sign] = signOf(is.id);
     const src = wide => (had.drawn ? sharp(had.at, [360, 720, 1440], wide * FINE, size => had.drawn(size / 360)) : signOf(is.id, wide));
@@ -268,7 +275,10 @@ const shownAll = l => l.every(([x, color]) => effectPicture(x, color) || perform
 function effectPicture(x, color, wide = 0) {
   if (!asked.has(x)) asked.set(x, performance.now());
   const draw = w => W.S88FxPictures.image({ song: S, get: () => x }, w, w * .6, changed);
-  const make = w => image(draw(w), w * FINE, w * .6 * FINE, rulesOf('daw.css', '.fxp') + `.fxp { --c: ${color} }`, 'fxp', `0 0 ${w} ${w * .6}`);
+  const style = () => W.S88.LABS?.[x.type] || x.type==='LOOPLAB'
+    ? rulesOf('plain.css','--fx-part-') + rulesOf('fx-face.css','.fs')
+    : rulesOf('daw.css','.fxp');
+  const make = w => image(draw(w), w * FINE, w * .6 * FINE, style() + `.fxp { --c: ${color} }`, 'fxp', `0 0 ${w} ${w * .6}`);
   const at = doing.get(x);
   if (at) return sharp(at, [150, 300, 600], wide, make);
   later(x, () => {
@@ -455,6 +465,15 @@ const pictured = {
     const bars = g.bars(), look = { size: 'note', weight: 'leaf', ink: 'dark' };
     pen.rect(0, 0, pen.w, pen.h, { fill: 'lane', corner: Math.min(4, pen.h / 5) });
     let at = 0;
+    const tracks=S().videoLab?.tracks;
+    if (tracks?.length) {
+      const high=pen.h/tracks.length;
+      tracks.forEach((t,i)=>t.clips.forEach(c=>{
+        const x=c.at*pen.w/(bars*4), w=Math.min(pen.w-x,c.len*pen.w/(bars*4));
+        if(w>0) pen.rect(x,i*high,w,high-1,{fill:'part',corner:2});
+      }));
+      return;
+    }
     const l = g.X.scenes(), say = pen.h >= 13 && l.every(q => pen.measure(q.name, look) <= q.bars / bars * pen.w - 8);
     for (const q of l) {
       const x = at / bars * pen.w, w = Math.min(pen.w - x, q.bars / bars * pen.w);

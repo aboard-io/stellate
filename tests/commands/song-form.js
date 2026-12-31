@@ -2,7 +2,7 @@
 'use strict';
 module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, C = window.S88C, E = window.S88Edits, S = window.S88Schema;
-  const go = async f => { const was = V.clone(M.song); try { await C.exec('song.init', {}, { confirmed: true }); f(); assert.deepStrictEqual(S.validate(M.song), []); } finally { V.setSong(was); } };
+  const go = async (/** @type {()=>void} */ f) => { const was = V.clone(M.song); try { await C.exec('song.init', {}, { confirmed: true }); f(); assert.deepStrictEqual(S.validate(M.song), []); } finally { V.setSong(was); } };
   T['form: a phrase goes straight into a cell and undoes as one edit'] = () => go(() => {
     const cell = {k:0,t:1,open:false,len:16}, pat = () => E.sceneOf(M.song,0).pats[1], before = pat(), page = H.U.page;
     assert(!C.when('cell.newNotes',{...cell,notes:[{s:16,n:62}]}));

@@ -24,7 +24,7 @@ await init(1);
 const start = clone(M.song);
 for (const bank of ['patches','kits']) {
   const list = JSON.parse(readFileSync(new URL('../ui/presets/'+bank+'.json',import.meta.url),'utf8'));
-  assert.equal(list.length,bank === 'kits' ? 107 : 544);
+  assert.equal(list.length,bank === 'kits' ? 108 : 549);
   let panels = 0, silent = 0;
   for (const item of list) {
     const input = clone(start), drums = bank === 'kits';

@@ -51,8 +51,8 @@ A.scaleOps = (c, text) => {
   const r = /** @type {any} */ (S88Scale.read(text, c.s)), s = c.s, key = r.key ?? s.key ?? 0, move = /** @type {any} */ (C.get('song.modulate'));
   // (a name that is not the usual one of its notes, as Bhairav thaat: the song keeps the name that was chosen)
   const other = !r.id && r.name !== 'My scale' && r.name !== S88Scale.called(r.steps);
-  /** @type {WorldThing} */
-  const x = r.id ? W.inSong(s, r.id) : other ? { id: 'scale/named/' + r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: r.name, steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 } : { id: '', name: '', steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 };
+  const x = r.id ? W.inSong(s, r.id) : W.compact({ kind: 'scale', ...(other ? { id: 'scale/named/' + r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: r.name, steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 } : { id: '', name: '', steps: r.steps.map((/** @type {number} */ v) => v * 100), period: 1200 }) });
+  if (!x) return [];
   const between = r.steps.some((/** @type {number} */ v) => v % 1), th = { rhythm: '', tuning: '', ...s.theory, scale: x.id };
   if (between) x.name ||= r.steps.map((/** @type {number} */ v) => Math.round(v * 100) / 100).join(' ').slice(0, 24).replace(/ [\d.]*$/, (/** @type {string} */ t) => r.steps.join(' ').length > 24 ? '' : t);
   const stays = !!M.octave(s) && !ofScale(s);
@@ -252,7 +252,7 @@ A.worldNow = () => W.now(M.song);
 function remember(th, x) {
   const ids = [th.rhythm, th.scale, th.tuning, th.guide, th.example];
   const own = (th.own || []).filter(r => ids.includes(r.id) && r.id !== x?.id);
-  if (x && x !== W.get(x.id) && x !== window.S88TheoryShelf?.get(x.id)) own.push(x);
+  if (x && x !== W.get(x.id) && (th.own?.includes(x) || !window.S88TheoryShelf?.get(x.id))) own.push(x);
   if (own.length) th.own = own;
   else delete th.own;
   return O.set(['theory'], ids.some(Boolean) ? th : null);
@@ -290,8 +290,8 @@ C.defs('global', [
     spares: ['song.scale', 'song.modulate'], when: (c, a) => !S88Scale.read(a.text, c.s).error, whyNot: (c, a) => S88Scale.read(a.text, c.s).error || '',
     gen: (c, r) => { const l = S88Scale.all(); return { text: r() < 0.7 ? l[Math.floor(r() * l.length)].name : ['D dorian', '0 2 3.5 5 7 9 10.5', '1 2 b3 4 5 6 b7', '0 1 4 5 7 8 11'][Math.floor(r() * 4)] }; },
     run: (c, a) => A.scaleOps(c, a.text) },
-  { id: 'theory.clear', args: { what: 'str?' }, label: 'LET GO OF THE THEORY', icon: 'trash', tip: 'Leave a rhythm\'s cycle, a scale or a tuning: rhythm, scale, tuning, or all of them. The notes stay',
-    when: (c, a) => a.what == null || ['rhythm', 'scale', 'tuning'].includes(a.what), whyNot: 'It lets go of a rhythm, a scale or a tuning', gen: (_c, r) => ({ what: ['rhythm', 'scale', 'tuning'][Math.floor(r() * 3)] || 'rhythm' }),
+  { id: 'theory.clear', args: { what: 'str?' }, label: 'LET GO OF THE THEORY', icon: 'trash', tip: 'Leave a rhythm\'s cycle, a scale or a tuning: rhythm, scale, tuning, or all of them. The notes stay', requires: undefined,
+    when: (c, a) => a.what == null || ['rhythm', 'scale', 'tuning'].includes(a.what), whyNot: 'It lets go of a rhythm, a scale or a tuning', gen: (c, r) => ({ what: ['rhythm', 'scale', 'tuning'][Math.floor(r() * 3)] }),
     run: (c, a) => {
       const th = /** @type {NonNullable<Song['theory']>} */ ({ rhythm: '', scale: '', tuning: '', guide: '', ...c.s.theory });
       const all = !a.what, ops = /** @type {Op[]} */ ([]);

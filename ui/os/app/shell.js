@@ -1,6 +1,7 @@
 // STELLATE 88 core: the shell's commands: file, view, transport, keys (docs/STELLATE88.md 12) (spec 48): the page's logic and commands, no drawing.
 (function () {
 'use strict';
+const words = window.S88L10n.t;
 const Host = window.S88Host;
 const M = window.S88;
 const D = window.S88D;
@@ -238,7 +239,7 @@ C.defs('global', [
       A.addTrack(track, { label:C.labelOf('track.add',a), apart:a.apart });
     } },
   { id: 'track.addPreset', args: { kind: 'str', name: 'str', as: 'str?' }, when: (_c, a) => !!trackPreset(a),
-    whyNot: (_c, a) => !trackPreset(a) ? 'Choose an available ' + (a.kind === 'kit' ? 'kit' : 'instrument') + (a.name ? '. Could not find ' + a.name : '') : 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: (c, a) => a.name || 'FROM A PRESET', icon: (c, a) => a.kind === 'kit' ? 'mDRUMS' : 'mPOLY', requires: ['tracks.room'], tip: (c, a) => 'A track playing ' + (a.name || 'a preset'),
+    whyNot: (_c, a) => !trackPreset(a) ? words(a.kind === 'kit' ? (a.name ? 'preset-kit-missing' : 'preset-kit-select') : (a.name ? 'preset-instrument-missing' : 'preset-instrument-select'), { name: a.name || '' }) : words('preset-tracks-full', { limit: A.maxTracks() }), label: (c, a) => a.name || 'FROM A PRESET', icon: (c, a) => a.kind === 'kit' ? 'mDRUMS' : 'mPOLY', requires: ['tracks.room'], tip: (c, a) => 'A track playing ' + (a.name || 'a preset'),
     gen: (c, r) => { const k = (L.presets.kits || []).filter(p => p.kit); return k.length ? { kind: 'kit', name: k[Math.floor(r() * k.length)].name } : null; },
     run: (c, a) => {
       const p = trackPreset(a); if (!p) return;

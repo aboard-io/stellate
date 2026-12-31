@@ -156,7 +156,7 @@ function play(blocks=32) {
 function install(sampler) {
   call('allOff'); play(80);
   const patch=M.patch({filter:0,ops:[{type:'SAMPLE',sample}],sampler});
-  assert.equal(call('setSong',{v:2,tracks:[{mode:0,patch}]}),true);
+  assert.equal(call('setSong',{v:5,tracks:[{mode:0,patch}]}),true);
   play(60);
 }
 /** @param {number} [key] @param {number} [vel] */
@@ -314,7 +314,7 @@ assert.equal(loadSynth.got,4);
 install(loadSynth.sampler);on(60,48);
 const replayed=play(50).slice(-4096);
 call('allOff');play(120);
-call('setSong',{v:2,tracks:[{mode:0,patch:osc}]});play(80);
+call('setSong',{v:5,tracks:[{mode:0,patch:osc}]});play(80);
 on(60,48);
 const source=play(50).slice(-4096);
 console.log('Synth level',rms(source),rms(replayed),'cycles',cycles(source),cycles(replayed));
@@ -577,7 +577,7 @@ for (const s of [0,100]) {
   call('allOff');play(80);
   const patch=M.patch({filter:0,slop:0,voices:1,ops:[{type:'SAMPLE',sample:si,env:{s}}],
     sampler:{regions:[{...heldRow,lokey:36,hikey:36},{sample:-1,lokey:37,hikey:100}]}});
-  assert(call('setSong',{v:2,tracks:[{mode:0,patch}]}));play(10);
+  assert(call('setSong',{v:5,tracks:[{mode:0,patch}]}));play(10);
   on(36);play(5);const preStop=play(2);on(37);slopes.push(seam(preStop,play(6)));
 }
 install({regions:[{...heldRow,lokey:36,hikey:36},{sample:-1,lokey:37,hikey:100}]});
@@ -699,7 +699,7 @@ assert.equal(call('getSamples').length,bankCount);
 assert.equal(call('sampleGc',[sample]),0);
 assert.equal(call('sampleFit',256<<20,4096,4096),false);
 // Phone refusal before a compressed or uncompressed recording is read.
-Reflect.set(window,'S88Web',{memoryMiB:128});
+Object.assign(M,{sampleHost:{memoryMiB:128}});
 let denied=0;
 /** @param {string} name */
 const hugeFile=name=>({name,size:70<<20,arrayBuffer(){denied++;throw Error('read');}});
@@ -740,7 +740,7 @@ assert.equal(contexts,1);
 assert.equal(decodes,2);
 Reflect.deleteProperty(globalThis,'OfflineAudioContext');
 delete M.call;
-Reflect.deleteProperty(window,'S88Web');
+Object.assign(M,{sampleHost:undefined});
 assert.throws(()=>F.index([{name:'a'},{name:'a'}]),/Duplicate/);
 for (const path of ['a/b/../../../x','a\0b','../../outside']) assert.throws(()=>F.path('',path));
 assert.throws(()=>F.parse('#include "b"',F.index([{name:'b',bytes:Buffer.from('#include "a"')},{name:'a',bytes:Buffer.from('#include "b"')}])),/limit/);
@@ -809,6 +809,7 @@ assert.deepEqual(savedRow,{...replacement,lovel:99,hivel:99});
   mobile._s88_heap_top(128<<20);
   /** @param {string} cmd @param {...unknown} args */
   const run=(cmd,...args)=>invoke(mobile,cmd,...args);
+  assert.equal(run('importWav',Buffer.from(wav).toString('base64'),'tone.wav'),sample);
   assert.equal(run('setSong',documentOf(big.slice(0,8192))),true);
   assert.equal(run('sampleFit',96<<20,24<<20,2<<20),false);
   const modulation=Object.fromEntries(Array.from({length:20},(_,i)=>['amplitude_oncc'+i,10]));
@@ -824,11 +825,13 @@ console.log('Bank replacement, edits and phone refusal passed');
 install({regions:[{sample:-1},{sample,trigger:'release',amp_veltrack:0}]});
 on();assert(rms(play(6))<.001);off();assert(rms(play(6))>.02);play(40);
 call('noteOn',0,60,100,1);assert(rms(play(6))>.02);off();play(40);
+require('../ui/os/doc/ops.js');
+require('../ui/os/doc/schema.js');
 require('../ui/os/core/lib.js');
 const rawL = Reflect.get(globalThis,'S88L'); assert.ok(isLib(rawL)); const L = rawL;
 const saved={ops:[{type:'SAMPLE',sample:901}],sampler:{regions:[{sample:901,right:902,amp_veltrack:0}]}};
 const part={patch:saved,layers:[{patch:saved}],kit:[saved]};
-const png=await Png.exportSong(JSON.stringify({v:2,tracks:[{...part,sounds:[part]}],userSamples:[{index:901,zone:{root:60}},{index:902,zone:{root:60}}]}),
+const png=await Png.exportSong(JSON.stringify({v:5,tracks:[{...part,sounds:[part]}],userSamples:[{index:901,zone:{root:60}},{index:902,zone:{root:60}}]}),
   M,[left,right].map((x,i)=>({name:'pair'+i,root:60,rate,pcm:Int16Array.from(x,v=>Math.round(v*32767))})));
 const restored=(await L.songFromPNG(png)).tracks[0];
 assert.ok(restored);
@@ -853,7 +856,7 @@ require('../ui/n9-pack.js');
 const rawN9 = Reflect.get(globalThis,'S88N9Pack'); assert.ok(isN9(rawN9)); const N9 = rawN9;
 M.samples[901]={user:true,name:'Left',rate,data:left};
 M.samples[902]={user:true,name:'Right',rate,data:right};
-const linkSource={tracks:[{patch:{ops:[],sampler:{regions:many.concat(many.slice(0,2338)).map((r,i)=>({
+const linkSource={v:5,tracks:[{patch:{ops:[],sampler:{regions:many.concat(many.slice(0,2338)).map((r,i)=>({
   ...r,sample:901,right:902,region_label:'R'+i,...(i%127===0?{pan:10}:{})
 }))}}}]};
 const encoded=await N9.encodeSongUrl(L.linkSong(linkSource));

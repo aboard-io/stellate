@@ -1330,9 +1330,25 @@
       ]
     },
     "model-bank": {
-      "uses": [],
+      "uses": [
+        "model-strings"
+      ],
       "exports": [
         "model_voice"
+      ]
+    },
+    "model-percussion": {
+      "uses": [],
+      "exports": [
+        "model_percussion"
+      ]
+    },
+    "model-strings": {
+      "uses": [
+        "model-percussion"
+      ],
+      "exports": [
+        "model_strings"
       ]
     },
     "modular/cabinet": {
@@ -2582,10 +2598,11 @@
         "changes",
         "changes_named",
         "comp",
-        "cue",
         "drumbars",
         "drums",
         "fade",
+        "film_lyrics",
+        "film_title",
         "four",
         "keep_progression",
         "kit",
@@ -4827,21 +4844,10 @@
     "design.own": [
       "value"
     ],
-    "design.palette": [
-      "value"
-    ],
     "design.param": [
       "id",
       "name",
       "value"
-    ],
-    "design.pixel": [
-      "name",
-      "nodes",
-      "palette",
-      "black",
-      "knobs",
-      "wipe"
     ],
     "design.place": [
       "module",
@@ -5736,7 +5742,6 @@
     "go.to": [
       "address"
     ],
-    "go.vid": [],
     "go.where": [],
     "go.zoom": [
       "by"
@@ -6946,10 +6951,6 @@
       "font",
       "fit"
     ],
-    "motion.air": [
-      "layer",
-      "key"
-    ],
     "motion.at": [
       "value"
     ],
@@ -6962,27 +6963,17 @@
     "motion.ease": [
       "value"
     ],
-    "motion.home": [
-      "layer"
-    ],
     "motion.key": [
       "x",
       "y",
-      "z",
       "size",
       "turn",
-      "turnX",
-      "turnY",
-      "along",
-      "grow"
+      "along"
     ],
     "motion.keyGo": [
       "by"
     ],
     "motion.keyRemove": [],
-    "motion.layer": [
-      "layer"
-    ],
     "motion.loop": [],
     "motion.name": [
       "value"
@@ -7485,9 +7476,6 @@
       "value"
     ],
     "paint.addFrame": [],
-    "paint.air": [
-      "layer"
-    ],
     "paint.beats": [
       "value",
       "slot"
@@ -7506,6 +7494,7 @@
     "paint.brushHandle": [],
     "paint.brushOutline": [],
     "paint.brushTurn": [],
+    "paint.brushUndo": [],
     "paint.clear": [],
     "paint.colour": [
       "colour",
@@ -7611,12 +7600,16 @@
     "paint.new": [
       "copy"
     ],
+    "paint.onion": [],
     "paint.opt": [
       "key",
       "value"
     ],
     "paint.palette": [
       "value"
+    ],
+    "paint.photo.disk": [
+      "id"
     ],
     "paint.photo.drop": [],
     "paint.photo.import": [],
@@ -9684,48 +9677,6 @@
       "place",
       "sign"
     ],
-    "solid.add": [
-      "kind",
-      "text",
-      "x",
-      "y",
-      "width",
-      "height",
-      "colour",
-      "count",
-      "item",
-      "mesh",
-      "data",
-      "chart"
-    ],
-    "solid.amb": [
-      "value"
-    ],
-    "solid.cam": [
-      "key",
-      "value"
-    ],
-    "solid.camEase": [
-      "value"
-    ],
-    "solid.camKey": [],
-    "solid.camKeyRemove": [],
-    "solid.data": [
-      "value"
-    ],
-    "solid.grow": [
-      "beats"
-    ],
-    "solid.import": [],
-    "solid.light": [
-      "light",
-      "key",
-      "value"
-    ],
-    "solid.spin": [
-      "turns",
-      "tip"
-    ],
     "song.audition": [
       "song"
     ],
@@ -10961,480 +10912,62 @@
       "to",
       "track"
     ],
-    "vid.a": [
-      "layer",
-      "value"
+    "video.art": [
+      "track",
+      "id",
+      "action"
     ],
-    "vid.aa": [
-      "value"
+    "video.clip": [
+      "action",
+      "track",
+      "id",
+      "source",
+      "at",
+      "length",
+      "by",
+      "other",
+      "fadeIn",
+      "fadeOut",
+      "points"
     ],
-    "vid.backdrop": [
-      "name",
-      "generator",
-      "speed",
-      "knobs",
-      "seed"
+    "video.paint": [
+      "slot",
+      "sheet"
     ],
-    "vid.blend": [
-      "layer",
-      "value"
-    ],
-    "vid.boxAd": [
-      "item",
-      "value"
-    ],
-    "vid.boxAdd": [],
-    "vid.boxBars": [
-      "item",
-      "value"
-    ],
-    "vid.boxBg": [
-      "item",
-      "value"
-    ],
-    "vid.boxCrawl": [
-      "item",
-      "value"
-    ],
-    "vid.boxDuplicate": [
-      "item"
-    ],
-    "vid.boxEvery": [
-      "item",
-      "value"
-    ],
-    "vid.boxFont": [
-      "item",
-      "value"
-    ],
-    "vid.boxKind": [
-      "item",
-      "value"
-    ],
-    "vid.boxLength": [
-      "item",
-      "value"
-    ],
-    "vid.boxLook": [
-      "item",
-      "value"
-    ],
-    "vid.boxMove": [
-      "item",
-      "by"
-    ],
-    "vid.boxMusic": [
-      "item",
-      "value"
-    ],
-    "vid.boxPre": [
-      "item",
-      "value"
-    ],
-    "vid.boxRandom": [
-      "item"
-    ],
-    "vid.boxRemove": [
-      "item"
-    ],
-    "vid.boxSecs": [
-      "item",
-      "value"
-    ],
-    "vid.boxSkip": [
-      "item"
-    ],
-    "vid.boxText": [
-      "item",
-      "value"
-    ],
-    "vid.boxWipe": [
-      "item",
-      "value"
-    ],
-    "vid.capture": [
-      "layer",
+    "video.preset": [
+      "track",
       "name"
     ],
-    "vid.cart": [],
-    "vid.clip": [
-      "layer",
+    "video.route": [
+      "track",
+      "target",
+      "by",
+      "audio",
+      "index",
+      "depth"
+    ],
+    "video.set": [
+      "address",
       "value"
     ],
-    "vid.clipCat": [
-      "slot",
-      "value"
-    ],
-    "vid.clipImport": [
-      "slot"
-    ],
-    "vid.clipLength": [
-      "cue",
-      "value"
-    ],
-    "vid.clipLicence": [
-      "slot",
-      "value"
-    ],
-    "vid.clipName": [
-      "slot",
-      "value"
-    ],
-    "vid.clipNote": [
-      "slot",
-      "value"
-    ],
-    "vid.clipPick": [
-      "slot"
-    ],
-    "vid.clipRemove": [
-      "slot"
-    ],
-    "vid.clipTest": [
-      "slot"
-    ],
-    "vid.clipTitle": [
-      "slot",
-      "value"
-    ],
-    "vid.clipYear": [
-      "slot",
-      "value"
-    ],
-    "vid.cueAdd": [
-      "bar",
-      "layer",
-      "do",
-      "wipe"
-    ],
-    "vid.cueBar": [
-      "cue",
-      "value"
-    ],
-    "vid.cueBcol": [
-      "cue",
-      "value"
-    ],
-    "vid.cueBeats": [
-      "cue",
-      "value"
-    ],
-    "vid.cueBorder": [
-      "cue",
-      "value"
-    ],
-    "vid.cueCh": [
-      "cue",
-      "value"
-    ],
-    "vid.cueDo": [
-      "cue",
-      "value"
-    ],
-    "vid.cuePlay": [
-      "cue"
-    ],
-    "vid.cueRemove": [
-      "cue"
-    ],
-    "vid.cueRev": [
-      "cue"
-    ],
-    "vid.cueSoft": [
-      "cue",
-      "value"
-    ],
-    "vid.cueText": [
-      "cue",
-      "value"
-    ],
-    "vid.cueWipe": [
-      "cue",
-      "value"
-    ],
-    "vid.cueWords": [
-      "bar",
-      "layer",
-      "value"
-    ],
-    "vid.d": [
-      "layer",
-      "value"
-    ],
-    "vid.depth": [
-      "value"
-    ],
-    "vid.disk": [],
-    "vid.echo": [
-      "value"
-    ],
-    "vid.echoMix": [
-      "value"
-    ],
-    "vid.env": [
-      "layer"
-    ],
-    "vid.eye": [
-      "layer",
-      "value"
-    ],
-    "vid.fader": [
-      "layer",
-      "value"
-    ],
-    "vid.findClip": [
-      "cue",
-      "layer"
-    ],
-    "vid.font": [
-      "layer",
-      "value"
-    ],
-    "vid.fps": [
-      "value"
-    ],
-    "vid.from": [
-      "layer",
-      "value"
-    ],
-    "vid.fx": [
-      "layer",
-      "value"
-    ],
-    "vid.gen": [
-      "layer",
-      "value"
-    ],
-    "vid.generatorName": [
-      "generator",
-      "value"
-    ],
-    "vid.independent": [
-      "cue"
-    ],
-    "vid.join": [
-      "cue",
-      "value",
-      "beats"
-    ],
-    "vid.kara": [],
-    "vid.karaBars": [],
-    "vid.karaFrom": [
-      "value"
-    ],
-    "vid.karaSing": [],
-    "vid.knob": [
-      "layer",
-      "knob",
-      "value"
-    ],
-    "vid.layer": [
-      "layer",
-      "slot",
-      "generator"
-    ],
-    "vid.level": [
-      "layer"
-    ],
-    "vid.libCat": [
-      "film",
-      "value"
-    ],
-    "vid.libLength": [
-      "value"
-    ],
-    "vid.libLicence": [
-      "film",
-      "value"
-    ],
-    "vid.libName": [
-      "film",
-      "value"
-    ],
-    "vid.libNote": [
-      "film",
-      "value"
-    ],
-    "vid.libPick": [
-      "film"
-    ],
-    "vid.libPut": [],
-    "vid.libSlot": [
-      "value"
-    ],
-    "vid.libTitle": [
-      "film",
-      "value"
-    ],
-    "vid.libYear": [
-      "film",
-      "value"
-    ],
-    "vid.look": [
-      "layer",
-      "value"
-    ],
-    "vid.loopA": [
-      "layer",
-      "value"
-    ],
-    "vid.loopB": [
-      "layer",
-      "value"
-    ],
-    "vid.mangle": [
-      "cue",
-      "value",
-      "reset",
-      "stride",
-      "alternate",
-      "flip",
-      "rate",
-      "offset",
-      "repeat",
-      "reverse",
-      "hold",
-      "mirror",
-      "crop",
-      "cycle",
-      "bypass"
-    ],
-    "vid.mute": [
-      "layer"
-    ],
-    "vid.photoPaint": [],
-    "vid.photoPick": [
-      "photo"
-    ],
-    "vid.photoPut": [],
-    "vid.ping": [
-      "layer"
-    ],
-    "vid.place": [
-      "backdrop",
-      "layer",
-      "bar",
-      "slot",
-      "generator"
-    ],
-    "vid.preset": [
-      "layer",
-      "preset"
-    ],
-    "vid.previewLoop": [
-      "backdrop",
-      "slot",
-      "generator",
-      "cue",
-      "value",
-      "before"
-    ],
-    "vid.previewMix": [],
-    "vid.prog": [
-      "layer",
-      "value"
-    ],
-    "vid.pulse": [
-      "value"
-    ],
-    "vid.r": [
-      "layer",
-      "value"
-    ],
-    "vid.random": [
-      "layer"
-    ],
-    "vid.render": [],
-    "vid.rotX": [
-      "layer",
-      "value"
-    ],
-    "vid.rotY": [
-      "layer",
-      "value"
-    ],
-    "vid.rotZ": [
-      "layer",
-      "value"
-    ],
-    "vid.s": [
-      "layer",
-      "value"
-    ],
-    "vid.saveVariation": [
-      "cue"
-    ],
-    "vid.scan": [
-      "value"
-    ],
-    "vid.screen": [
-      "value"
-    ],
-    "vid.scrub": [
-      "step"
-    ],
-    "vid.seed": [
-      "layer",
-      "value"
-    ],
-    "vid.sel": [
-      "layer"
-    ],
-    "vid.solo": [
-      "layer"
-    ],
-    "vid.speed": [
-      "layer",
-      "value"
-    ],
-    "vid.text": [
-      "layer",
-      "value"
-    ],
-    "vid.title": [
-      "text",
-      "font",
-      "look",
-      "speed",
-      "knobs",
-      "seed"
-    ],
-    "vid.trails": [
-      "value"
-    ],
-    "vid.trig": [
-      "layer",
-      "value"
-    ],
-    "vid.view": [
-      "value"
-    ],
-    "vid.visible": [
-      "layer",
-      "on"
-    ],
-    "vid.wide": [
-      "value"
-    ],
-    "vid.wipeTry": [
-      "value",
-      "cue"
-    ],
-    "vid.wprog": [
-      "layer",
-      "value"
-    ],
-    "vid.x": [
-      "layer",
-      "value"
-    ],
-    "vid.y": [
-      "layer",
-      "value"
-    ],
-    "vid.zoom": [
-      "layer",
-      "value"
+    "video.signal": [
+      "track",
+      "socket",
+      "source"
+    ],
+    "video.stage": [
+      "action",
+      "track",
+      "id",
+      "kind",
+      "to"
+    ],
+    "video.track": [
+      "action",
+      "track",
+      "name",
+      "to",
+      "source"
     ],
     "videosynth.keep": [
       "slot",

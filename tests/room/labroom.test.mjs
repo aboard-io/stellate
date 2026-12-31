@@ -60,7 +60,7 @@ test('Series order, later players, save and reopen, middle removal and foreign s
   const chain = ['DELAYLAB',...labs.slice().reverse()];
   for (const [i,lab] of chain.entries()) add(lab,80*(i%5)-160,100+80*(i>>2));
   C.exec('stand.add',{kind:'snare'});
-  Doc.load(schema.migrate(JSON.parse(JSON.stringify(M.song))));
+  Doc.load(schema.readSong(JSON.parse(JSON.stringify(M.song))));
   valid();
   assert.equal(M.song.tracks.at(-1).out,2);
   assert.equal(M.song.buses.length,2);
@@ -181,7 +181,7 @@ test('Adding a second Lab preserves the bus routing',async () => {
 test('Song reverb stays separate even when both buses have the same name',async () => {
   const {readFileSync} = await import('node:fs');
   const s = JSON.parse(readFileSync(new URL('../../ui/songs/band-bossa.json',import.meta.url)));
-  Doc.load(schema.migrate(s));
+  Doc.load(schema.readSong(s));
   C.exec('stand.all',{});
   const prior = clone(M.song), g = prior.buses.length;
   assert.deepEqual(sockets(),[]);
@@ -190,7 +190,7 @@ test('Song reverb stays separate even when both buses have the same name',async 
   assert.deepEqual(M.song.buses.slice(0,g),prior.buses);
   assert.deepEqual(M.song.tracks.map(q=>q.sends),prior.tracks.map(q=>q.sends));
   C.exec('bus.rename',{g,value:'Band'});
-  Doc.load(schema.migrate(clone(M.song)));
+  Doc.load(schema.readSong(clone(M.song)));
   add('FILTERLAB',-140);
   assert.equal(M.song.buses[g].inserts.length,2);
   assert.deepEqual(M.song.buses.slice(0,g),prior.buses);

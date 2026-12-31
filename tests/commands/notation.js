@@ -124,7 +124,7 @@ module.exports = (H, assert) => {
     assert(added, 'notation.note.put added note with vc: 2');
     assert.strictEqual(added.sp, 1, 'preserves enharmonic spelling sp');
     assert.deepStrictEqual(added.tup, [3, 2], 'preserves tuplet tup');
-    assert.deepStrictEqual(Schema.validate(Schema.migrate(H.clone(M.song))), []);
+    assert.deepStrictEqual(Schema.validate(Schema.readSong(H.clone(M.song))), []);
 
     const idx = pat.notes.indexOf(added);
     await run('notation.note.edit', { t: 1, bar: 0, i: idx, n: 74, sp: -1 });
@@ -155,7 +155,7 @@ module.exports = (H, assert) => {
     await run('notation.jump.set', { kind: 'segno', bar: 0 });
     await run('notation.jump.set', { kind: 'fine', bar: 2 });
     assert(M.song.score?.jumps?.length >= 2, 'jumps stored in song.score.jumps');
-    assert.deepStrictEqual(Schema.validate(Schema.migrate(H.clone(M.song))), []);
+    assert.deepStrictEqual(Schema.validate(Schema.readSong(H.clone(M.song))), []);
 
     const barsBeforeRm = E.songBars(M.song);
     await run('notation.bar.remove', { at: 2, count: 1 });
@@ -201,7 +201,7 @@ module.exports = (H, assert) => {
       });
       assert(res, 'notation.vary returned result for ' + v.kind);
       assert.strictEqual(Doc.history.length, histBefore + 1, v.kind + ' must commit in ONE undo transaction');
-      assert.deepStrictEqual(Schema.validate(Schema.migrate(H.clone(M.song))), [], v.kind + ' stays schema-valid');
+      assert.deepStrictEqual(Schema.validate(Schema.readSong(H.clone(M.song))), [], v.kind + ' stays schema-valid');
       const totalBars = E.songBars(M.song);
       assert(totalBars >= barsBefore, v.kind + ' expands or preserves song bars');
 

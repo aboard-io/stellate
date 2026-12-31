@@ -302,11 +302,11 @@ const zeroUp = (x, a, b) => { let n = 0; for (let i = a + 1; i < b; ++i) if (x[i
     [['one', 0, 'e', 'trig'], ['e', 0, 'x', 'a'], ['amt', 0, 'x', 'b'], ['x', 0, 'a', 'a'], ['lo', 0, 'a', 'b'], ['a', 0, 'f', 'hz'], ['v', 'saw', 'f', 'in'], ['f', 0, 'o', 'L']]);
   const c = MC.compile(g, 'RACK'), w = { mc: 1, name: 'RACK', lines: [], init: c.prog.init, code: c.prog.code };
   const entry = { mc: 1, name: 'RACK', tool: 'VOICE', lines: [], init: [], code: [], wave: w, defaults: [0, 50, 50, 50], gain: MC.voiceGain(w, false, [50, 50, 50]) }, frames = MC.voiceFrames(w, false, [50, 50, 50]).map(b64);
-  const song = JSON.stringify({ v: 3, name: 'T', bpm: 120, key: 0, scale: 'MINOR', master: 80, micro: [entry], tables: [{ name: 'RACK', frames, design: 0 }],
+  const song = JSON.stringify({ v: 5, name: 'T', bpm: 120, key: 0, scale: 'MINOR', master: 80, micro: [entry], tables: [{ name: 'RACK', frames, design: 0 }],
     tracks: [{ name: 'A', mode: 0, level: 100, pan: 0, follow: 'OFF', patch: { name: 'P', algo: 11, filter: 0, level: 90, slop: 0, width: 0,
       ops: [{ type: 'TABLE', table: 'RACK', level: 100, pos: 0, unison: 1, vel: 0, live: 1, env: { a: 1, d: 100, s: 100, r: 30 } }], mod: [] },
       patterns: [{ name: 'A', len: 16, notes: [] }] }], scenes: [{ id: 's1', pats: [0] }], sections: [{ scene: 's1', bars: 8 }],
-    fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }], mix: { gain: 0, monoBass: 0, comp: 0, glue: 0, tape: 0, limiter: 0, bits: 24, dither: 0 }, machine: { dac: 'CLEAN' } });
+    buses: [], mix: { gain: 0, monoBass: 0, comp: 0, glue: 0, tape: 0, limiter: 0, bits: 24, dither: 0 }, machine: { dac: 'CLEAN' } });
   const play = note => { call('setSong', song); for (let b = 0; b < 8; ++b) eng._s88_process(128); call('noteOn', 0, note, 100); const out = [];
     for (let b = 0; b < 375; ++b) { eng._s88_process(128); out.push(...eng.HEAPF32.subarray(eng._s88_out_left() >> 2, (eng._s88_out_left() >> 2) + 128)); }
     call('noteOff', 0, note); for (let b = 0; b < 40; ++b) eng._s88_process(128); return Float32Array.from(out); };
@@ -326,11 +326,11 @@ const zeroUp = (x, a, b) => { let n = 0; for (let i = a + 1; i < b; ++i) if (x[i
   const songOf = g => {
     const c = MC.compile(g, 'KEY'), w = { mc: c.prog.mc, name: 'KEY', lines: [], init: c.prog.init, code: c.prog.code };
     const entry = { mc: MC.VERSION, name: 'KEY', tool: 'VOICE', lines: [], init: [], code: [], wave: w, defaults: [0, 50, 50, 50], gain: MC.voiceGain(w, false, [50, 50, 50]) };
-    return JSON.stringify({ v: 3, name: 'T', bpm: 120, key: 0, scale: 'MINOR', master: 80, micro: [entry], tables: [{ name: 'KEY', frames: MC.voiceFrames(w, false, [50, 50, 50]).map(b64), design: 0 }],
+    return JSON.stringify({ v: 5, name: 'T', bpm: 120, key: 0, scale: 'MINOR', master: 80, micro: [entry], tables: [{ name: 'KEY', frames: MC.voiceFrames(w, false, [50, 50, 50]).map(b64), design: 0 }],
       tracks: [{ name: 'A', mode: 0, level: 100, pan: 0, follow: 'OFF', patch: { name: 'P', algo: 11, filter: 0, level: 90, slop: 0, width: 0,
         ops: [{ type: 'TABLE', table: 'KEY', level: 100, pos: 0, unison: 1, vel: 0, live: 1, env: { a: 1, d: 100, s: 100, r: 1000 } }], mod: [] },
         patterns: [{ name: 'A', len: 16, notes: [] }] }], scenes: [{ id: 's1', pats: [0] }], sections: [{ scene: 's1', bars: 8 }],
-      fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }], mix: { gain: 0, monoBass: 0, comp: 0, glue: 0, tape: 0, limiter: 0, bits: 24, dither: 0 }, machine: { dac: 'CLEAN' } });
+      buses: [], mix: { gain: 0, monoBass: 0, comp: 0, glue: 0, tape: 0, limiter: 0, bits: 24, dither: 0 }, machine: { dac: 'CLEAN' } });
   };
   // 0.3 s held, then 0.3 s let go (128-sample blocks)
   const play = (song, vel) => { call('setSong', song); for (let b = 0; b < 8; ++b) eng._s88_process(128); call('noteOn', 0, 57, vel); const out = [];

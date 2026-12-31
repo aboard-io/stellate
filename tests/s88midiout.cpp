@@ -50,13 +50,13 @@ const std::string pad = "{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\
 std::string kit() { std::string k = "["; for (int i = 0; i < 8; ++i) k += (i ? "," : "") + pad; return k + "]"; }
 // LEAD: C4 for two steps at step 0, E4 at step 4; DRUMS: pad 2 at step 0. outs: LEAD's and DRUMS' MIDI out fields
 std::string song(const std::string& leadOut, const std::string& drumOut) {
-    return "{\"v\":3,\"name\":\"O\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":["
+    return "{\"v\":5,\"name\":\"O\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":["
            "{\"name\":\"LEAD\",\"mode\":0,\"midiCh\":1,\"level\":100,\"pan\":0,\"follow\":\"OFF\"," + leadOut + "\"patch\":" + tone +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":60,\"l\":2,\"v\":100,\"p\":100},{\"s\":4,\"n\":64,\"l\":1,\"v\":90,\"p\":100}]}]},"
            "{\"name\":\"DRUMS\",\"mode\":3,\"midiCh\":10,\"level\":100,\"pan\":0,\"follow\":\"OFF\"," + drumOut + "\"kit\":" + kit() +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":2,\"l\":1,\"v\":120,\"p\":100}]}]}],"
            "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],"
-           "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
+           "\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
 }
 constexpr long STEP = long(SR * 60 / 120 / 4); // a sixteenth at 120: 6000 frames
 } // namespace
@@ -109,9 +109,9 @@ int main() {
     {
         const auto down = [](const Rig& r, uint8_t ch) { std::vector<int> k(128, 0); for (const auto& x : r.got) if ((x.b[0] & 0xE0) == 0x80 && (x.b[0] & 15) == ch) k[x.b[1]] += (x.b[0] & 0xF0) == 0x90 ? 1 : -1; int n = 0; for (int v : k) n += v > 0; return n; };
         const auto two = [&](const std::string& a, const std::string& b, int mode = 0) {
-            return "{\"v\":3,\"bpm\":120,\"swing\":50,\"tracks\":[{\"name\":\"A\",\"mode\":" + std::to_string(mode) + ",\"level\":100,\"midiPort\":1,\"midiOutCh\":1," + a + "\"patch\":" + tone + ",\"kit\":" + kit() +
+            return "{\"v\":5,\"bpm\":120,\"swing\":50,\"tracks\":[{\"name\":\"A\",\"mode\":" + std::to_string(mode) + ",\"level\":100,\"midiPort\":1,\"midiOutCh\":1," + a + "\"patch\":" + tone + ",\"kit\":" + kit() +
                    ",\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[{\"s\":0,\"n\":60,\"l\":40,\"v\":100}]}]},{\"name\":\"B\",\"mode\":0,\"level\":100," + b + "\"patch\":" + tone + ",\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[]}]}],"
-                   "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
+                   "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
         };
         for (int how = 0; how < 3; ++how) {
             Rig r;
@@ -151,8 +151,8 @@ int main() {
     {
         const auto keys = [](const Rig& r) { std::string s; for (const auto& x : r.got) if ((x.b[0] & 0xE0) == 0x80 && x.b[1] == 60) s += ((x.b[0] & 0xF0) == 0x90 ? " down" : " up") + std::to_string(std::lround(double(x.at) / STEP)); return s; };
         const auto one = [&](const std::string& more, const std::string& patch, const std::string& pattern) {
-            return "{\"v\":4,\"bpm\":120,\"swing\":50,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":100,\"follow\":\"OFF\",\"midiPort\":1,\"midiOutCh\":1," + more + "\"patch\":" + patch + ",\"patterns\":[{\"name\":\"A\",\"len\":32," + pattern + "}]}],"
-                   "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":2}],\"fx\":[{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
+            return "{\"v\":5,\"bpm\":120,\"swing\":50,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":100,\"follow\":\"OFF\",\"midiPort\":1,\"midiOutCh\":1," + more + "\"patch\":" + patch + ",\"patterns\":[{\"name\":\"A\",\"len\":32," + pattern + "}]}],"
+                   "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":2}],\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
         };
         const auto played = [&](const std::string& text, double steps) { Rig r; check(r.studio.setSong(text), "the song"); r.studio.idle(); r.studio.command({ Command::Play }); r.run(int(steps * STEP / BLOCK)); return keys(r); };
         // a piano under the pedal: the first C's string still rings when the second is let go
@@ -180,7 +180,7 @@ int main() {
         std::string all = "{\"name\":\"D\",\"mode\":3,\"level\":10,\"kit\":" + kit() + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + hits + "]}]}";
         for (int t = 1; t < numTracks; ++t) all += std::string(",{\"name\":\"T\",\"mode\":0,\"level\":10,\"midiPort\":1,\"midiOutCh\":") + std::to_string(t % 16 + 1)+ ",\"midiLocal\":0,\"patch\":" + tone + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]}]}";
         Rig r;
-        r.studio.setSong("{\"v\":4,\"bpm\":120,\"swing\":50,\"tracks\":[" + all + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + [] { std::string p; for (int t = 0; t < numTracks; ++t) p += t ? ",0" : "0"; return p; }() + "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"}],\"limits\":{},\"mix\":{\"limiter\":0}}");
+        r.studio.setSong("{\"v\":5,\"bpm\":120,\"swing\":50,\"tracks\":[" + all + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + [] { std::string p; for (int t = 0; t < numTracks; ++t) p += t ? ",0" : "0"; return p; }() + "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[],\"limits\":{},\"mix\":{\"limiter\":0}}");
         r.studio.idle();
         r.studio.command({ Command::Play });
         r.run(int(12 * STEP / 32), 32);
@@ -294,7 +294,7 @@ int main() {
     {
         Rig r;
         std::string sg = song("\"midiOutCh\":5,", "");
-        sg.replace(sg.find("\"fx\""), 4, "\"zones\":[{\"t\":0,\"lo\":0,\"hi\":127,\"tr\":12,\"thru\":2},{\"t\":1,\"lo\":0,\"hi\":127}],\"fx\"");
+        sg.replace(sg.find("\"buses\""), 7, "\"zones\":[{\"t\":0,\"lo\":0,\"hi\":127,\"tr\":12,\"thru\":2},{\"t\":1,\"lo\":0,\"hi\":127}],\"buses\"");
         check(r.studio.setSong(sg), "a song with a THRU zone");
         r.studio.idle();
         r.run(1);

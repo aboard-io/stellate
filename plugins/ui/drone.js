@@ -1,3 +1,4 @@
+// @needs S88Plain.meters
 // The Drone Lab's face is the lab itself (ui/drone-lab.js), given its state by the shell and giving back what it changes. Its sound is
 // the plug-in's, so its player here only holds the note and brings what is heard for the pictures.
 (function (win) {

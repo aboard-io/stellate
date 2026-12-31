@@ -74,8 +74,8 @@ std::string track(const std::string& name, const std::string& p, const std::stri
 }
 // limits: song.limits, as JSON
 std::string songOf(const std::string& tracks, const std::string& scenes, const std::string& sections, const std::string& limits = "{}") {
-    return "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + tracks + "],\"scenes\":" + scenes + ",\"sections\":" + sections +
-           ",\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0}" + ",\"limits\":" + limits + "}";
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + tracks + "],\"scenes\":" + scenes + ",\"sections\":" + sections +
+           ",\"buses\":[],\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0}" + ",\"limits\":" + limits + "}";
 }
 } // namespace
 

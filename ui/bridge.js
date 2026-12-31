@@ -103,7 +103,7 @@
 //   tableMap(bins, from, to, video?) -> base64       the tape between two places (0..1: all of it), 5 bytes a bin: oxide
 //                                                  left and right, roughness, dirt, level
 //   tableBark(kind, points) -> [0..1, ...]           the height of a log's bark round it, one side and then the other
-//   adoptFollow(song) -> song                        the song as version 3 with its pitched tracks following the chords wherever
+//   adoptFollow(song) -> song                        the song with its pitched tracks following the chords wherever
 //                                                    their notes can be written against the home chord and still play the same
 //   ramp(param, value, smooth) -> bool               param: index or id ('t1_level', 't3_mute'); smooth: M.SMOOTH name or index (omitted: song.perform.smooth)
 //   stutter(on, len, mix)                            the old master stutter, now a held TRANSITION STUTTER: len an M.STUTTER_LENS index, mix 0..100
@@ -239,7 +239,7 @@
 //   M.song                 the song. It is never written in: a change is another song, which shares what is the same with this
 //                          one (ui/os/doc/ops.js), then M.commit() (sent at most 20 times a second)
 //   M.commit()             send the song      M.updateFx(k), M.applyLevels(): the same
-//   M.loadSong(json)       replace the song (migrated) and send it      M.newSong()  the demo song      M.songJSON()
+//   M.loadSong(json)       replace the song and send it      M.newSong()  the demo song      M.songJSON()
 //   M.onSongChanged(song)  set by the screen: the engine changed the song (recorded notes, slicesToKit)
 //   M.onGrown(mb)          set by the screen: the engine has taken more memory for the song, so many MB in all (M.grown; Heap.h)
 //   M.onLeft(list)         set by the screen: what the engine has no memory for (Reckon.h: [{kind, what, where, say}]), and plays without
@@ -295,6 +295,7 @@ const web = !juce && window.S88Web;
 if (!juce && !web) return;
 /** @type {S88Model} */
 const M = window.S88, log = window.S88Faults || console;
+if (window.S88Web) M.sampleHost = window.S88Web;
 M.plugin = !!juce;
 M.backend = juce ? 'juce' : 'web';
 
@@ -369,7 +370,7 @@ const withGrooves = (k, v) => {
   if (v && v.type === 'GROOVE' && v.p && typeof v.p === 'object' && !Array.isArray(v)) { const name = v.p.genre || v.p.text, lanes = lanesOf(name); if (lanes) return Object.assign({}, v, { p: Object.assign({}, v.p, { lanes, lanesOf: name }) }); }
   return v;
 };
-// the song as the engine reads it (version 3)
+// the song as the engine reads it (version 5)
 // (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
 // The engine sees the operator bindings of a fitted control. A hand edits
 // its public address, so withdraw that lane from live playback until undo or stop.
@@ -419,7 +420,9 @@ const playedSong = (/** @type {any} */ whole, live = false) => {
   }
   const withLanes = (/** @type {any} */ x) => autos.length ? { ...x, autos } : x;
   // (what the labs are set to is the screen's alone: a knob turned there sends the engine nothing)
-  const s = whole?.labs || whole?.score ? { ...whole } : whole;
+  const s = whole?.labs || whole?.score || whole?.drawings || whole?.videoLab ? { ...whole } : whole;
+  if (whole?.drawings) delete s.drawings;
+  if (whole?.videoLab) delete s.videoLab;
   if (whole?.labs) delete s.labs;
   if (whole?.score) delete s.score;
   // A video edit (especially a 64-frame print) should never reload the audio engine.
@@ -437,7 +440,7 @@ M.songForEngine = (source=M.song) => JSON.stringify(playedSong(source), withGroo
 // what the engine has: the song as last sent. It is that song itself, since none is ever written in, so what is still the same
 // object in the next one is not looked at, and what one value costs here is the way to it. An edit to patches alone goes as setValues, its changed values
 // ([path, value] pairs: a slider on SOUND, TABLE or MOD), not the whole song: the browser's engine reads a song in its
-// audio thread, and a whole song every 50 ms of a drag was heard as glitches. The video's values (section 43) go so too:
+// audio thread, and a whole song every 50 ms of a drag was heard as glitches.
 // the engine keeps them in its copy and reads nothing else again (a VIDEO fader's drag chopped the music)
 /** @type {any} */
 let sent = null;
@@ -504,7 +507,7 @@ const alike = (x, y) => {
 /** what is another value in B, song A having been sent. CURS is given the patterns that the engine plays already: they are not sent
  * @type {(a: any, b: any, curs?: [(string | number)[], any][]) => [(string | number)[], any][] | null} */
 const patchEdits = (a, b, curs) => {
-  if (!a || !b || a.v < 3 || !Array.isArray(a.tracks) || !Array.isArray(b.tracks) || a.tracks.length !== b.tracks.length) return null;
+  if (!a || !b || a.v !== M.SONG_VERSION || !Array.isArray(a.tracks) || !Array.isArray(b.tracks) || a.tracks.length !== b.tracks.length) return null;
   /** @type {[(string | number)[], any][]} */
   const out = [];
   /** @type {(x: any, y: any, path: (string | number)[], inPatch: boolean) => boolean} */
@@ -538,7 +541,7 @@ const patchEdits = (a, b, curs) => {
     for (const k of ky) {
       if (!(k in x)) return false;
       path.push(k);
-      const ok = walk(x[k], y[k], path, inPatch || (path.length === 1 && k === 'video') || (path.length === 3 && path[0] === 'tracks' && (k === 'patch' || k === 'kit')));
+      const ok = walk(x[k], y[k], path, inPatch || (path.length === 3 && path[0] === 'tracks' && (k === 'patch' || k === 'kit')));
       path.pop();
       if (!ok) return false;
     }
@@ -755,7 +758,7 @@ const sendPlayed = () => {
     else if (request && opening === request) { sentDoc = of; opening = null; }
     if (wasPreview && !sentPreview) cleanSince = tapeClock();
   }, failed);
-  sent = song && (song.v || 0) >= 3 ? song : null;
+  sent = song && song.v === M.SONG_VERSION ? song : null;
 };
 // ---- notes that are recorded are in the engine first. What is sent there takes the place of what it has, so they are fetched
 // before a song, or a pattern, is sent over them
@@ -852,7 +855,6 @@ async function hostOpened() {
   if (commitTimer) clearTimeout(commitTimer);
   commitTimer = null; sent = null; ownText = ownOf = pageText = null;
   restoring = true;
-  M.stopPreview?.();
   try {
     const text = await invoke('getSong');
     await receiveSong(text || 'null', true);
@@ -869,7 +871,10 @@ async function receiveSong(text, session) {
     const song = await pagesOwn(got) || got;
     if (!song) { delete M.openingText; return; }
     if (session) {
-      if (!M.onHostSong?.(song)) throw new Error('Session refused');
+      if (!M.readSong) throw new Error('Session reader unavailable');
+      const checked = M.readSong(song);
+      M.stopPreview?.();
+      if (!M.onHostSong?.(checked)) throw new Error('Session refused');
       delete M.openingText;
     } else {
       if (!loadSong(song)) throw new Error('Song refused');
@@ -1021,7 +1026,6 @@ function onStatus(raw, again = false) {
   for (let t = 0; t < n; ++t) M.meters[t] = st.meters[t] ?? 0;
   M.meters[MAXT] = M.masterMeter = st.meters[n] ?? 0;
   M.mts = st.mts || '';
-  M.vidMod = Array.isArray(st.vidMod) ? st.vidMod : null; // (VIDEO's destinations: what the routes move on the picture, the channels' offsets)
   M.masterLR[0] = st.masterLR ? st.masterLR[0] : M.masterMeter; M.masterLR[1] = st.masterLR ? st.masterLR[1] : M.masterMeter;
   if (news(st, 'activity')) st.activity.forEach((a, t) => {
     if (!M.activity[t] || M.activity[t].length !== a.length) M.activity[t] = new Float32Array(a.length);

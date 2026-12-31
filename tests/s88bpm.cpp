@@ -50,8 +50,8 @@ std::string racks(Dice& d, int& next, bool curve) {
     }
     for (int k = 0; k < 12; ++k) sec += std::string(k ? "," : "") + "{\"scene\":\"s\",\"bars\":" + std::to_string(1 + d.upTo(3)) + ",\"transition\":{\"beats\":" + std::to_string(1 + d.upTo(8)) + ",\"mode\":\"" + MODES[d.upTo(numModes)] + "\",\"amount\":100}}";
     std::string fx;
-    for (int k = 0; k < 3; ++k) fx += std::string(k ? "," : "") + "{\"type\":\"" + INSERT_NAMES[INS_FUZZLAB + d.upTo(7)] + "\",\"p\":[" + std::to_string(d.upTo(101)) + "," + std::to_string(d.upTo(80)) + ",50,50],\"ret\":60,\"sync\":1,\"div\":" + std::to_string(d.upTo(numEchoSync)) + "}";
-    return "{\"v\":4,\"name\":\"R\",\"bpm\":120,\"swing\":" + std::to_string(50 + d.upTo(25)) + ",\"mix\":{\"limiter\":1},\"tracks\":[" + t + "],\"fx\":[" + fx + "],\"scenes\":[{\"id\":\"s\",\"pats\":[0,0,0,0,0,0,0,0]}],\"sections\":[" + sec + "]"
+    for (int k = 0; k < 3; ++k) fx += std::string(k ? "," : "") + "{\"level\":60,\"inserts\":[{\"type\":\"" + INSERT_NAMES[INS_FUZZLAB + d.upTo(7)] + "\",\"p\":[" + std::to_string(d.upTo(101)) + "," + std::to_string(d.upTo(80)) + ",50,50],\"sync\":1,\"div\":" + std::to_string(d.upTo(numEchoSync)) + "}]}";
+    return "{\"v\":5,\"name\":\"R\",\"bpm\":120,\"swing\":" + std::to_string(50 + d.upTo(25)) + ",\"mix\":{\"limiter\":1},\"tracks\":[" + t + "],\"buses\":[" + fx + "],\"scenes\":[{\"id\":\"s\",\"pats\":[0,0,0,0,0,0,0,0]}],\"sections\":[" + sec + "]"
          + (curve ? ",\"tempo\":[{\"bar\":0,\"bpm\":1000,\"to\":\"LINE\"},{\"bar\":1,\"bpm\":1,\"to\":\"EARLY\"},{\"bar\":1.25,\"bpm\":1000,\"to\":\"LINE\"},{\"bar\":6,\"bpm\":90,\"to\":\"LATE\"},{\"bar\":9,\"bpm\":700,\"to\":\"HOLD\"}]" : "") + "}";
 }
 
@@ -92,7 +92,7 @@ int main(int argc, char** argv) {
             else if (what < 0.7) { b.call("stop", "[]"); b.run(0.05); b.call("play", "[]"); }
             else if (what < 0.8) b.call("loop", "[" + std::to_string(d.upTo(4)) + ",\"" + (const char*[]) { "CYCLE", "REC", "PLAY", "DUB", "STOP", "HALF", "DOUBLE", "REVERSE", "REPHASE", "UNDO", "CLEAR" }[d.upTo(11)] + "\"]");
             else if (what < 0.85) b.call("startResample", "[" + std::to_string(d.upTo(2) - 1) + "," + std::to_string(1 + d.upTo(8)) + "]");
-            else if (what < 0.95) b.call("setValues", "[[[[\"fx\"," + std::to_string(d.upTo(3)) + ",\"div\"]," + std::to_string(d.upTo(numEchoSync)) + "]]]");
+            else if (what < 0.95) b.call("setValues", "[[[[\"buses\"," + std::to_string(d.upTo(3)) + ",\"inserts\",0,\"div\"]," + std::to_string(d.upTo(numEchoSync)) + "]]]");
             else { b.st.setSong(song); b.st.idle(); }
             b.run(len, 64 << d.upTo(3)); t += len;
         }

@@ -37,10 +37,10 @@ std::string song(const std::string& shapeKeys) {
     for (int i = 0; i < 16; ++i) v += (i ? "," : "") + std::to_string(VALS[i]);
     std::string notes;
     for (int s = 0; s < 16; s += 4) notes += std::string(notes.empty() ? "" : ",") + "{\"s\":" + std::to_string(s) + ",\"n\":48,\"l\":4,\"v\":100}";
-    return "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"BASS\",\"mode\":0,\"level\":100,\"pan\":0,"
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"BASS\",\"mode\":0,\"level\":100,\"pan\":0,"
            "\"patch\":{\"name\":\"SAW\",\"algo\":11,\"filter\":1,\"cut\":60,\"res\":20,\"level\":90,\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":100,\"env\":{\"a\":1,\"d\":200,\"s\":80,\"r\":40}}]},"
            "\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"lanes\":[{\"dst\":\"CUTOFF\",\"vals\":[" + v + "]" + shapeKeys + "}]}]}],"
-           "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+           "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[]}";
 }
 
 // the level a step holds (a -1 holds the one before it, round the pattern)
@@ -156,10 +156,10 @@ int main() {
         }
         std::vector<float> x;
         Rig r;
-        play(r, "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"GTR\",\"mode\":0,\"level\":100,\"pan\":0,\"human\":18,"
+        play(r, "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"GTR\",\"mode\":0,\"level\":100,\"pan\":0,\"human\":18,"
             "\"patch\":{\"name\":\"G\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[{\"type\":\"GUITAR\",\"wave\":0,\"damp\":50,\"level\":100,\"env\":{\"a\":0,\"d\":3000,\"s\":100,\"r\":30}}]},"
             "\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"lanes\":[{\"dst\":\"OP A DAMP\",\"vals\":[" + v + "]}]}]}],"
-            "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}", 4, &x);
+            "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[]}", 4, &x);
         double open = 1e9, choked = 0; // (what is left of a stroke when half its step is over)
         for (int k = 1; k < 63; ++k) {
             double e = 0;

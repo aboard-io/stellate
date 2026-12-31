@@ -58,6 +58,17 @@ function copyValue(value) {
 }
 /** @param {Op} op @returns {Op} */
 const copyOp = op => {
+  // Copy the JSON containers, retaining immutable frame strings. Going
+  // through JSON text here would allocate each HD picture all over again.
+  if(op.path[0]==='drawings'){
+    /** @param {unknown} v @returns {unknown} */
+    const copy=v=>Array.isArray(v)?v.map(copy):v && typeof v==='object'
+      ?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,copy(x)])):v;
+    const path=op.path.slice();
+    if(op.op==='splice') return {...op,path,items:op.items.map(copy)};
+    if(op.op==='set') return {...op,path,value:copy(op.value)};
+    return {...op,path};
+  }
   if (op.op === 'set' && typeof op.value === 'object' && op.value !== null && (
     regionLists.has(op.value)
     || ('regions' in op.value && typeof op.value.regions === 'object' && op.value.regions !== null && regionLists.has(op.value.regions))
@@ -248,25 +259,30 @@ function singLimit(s) {
   try { M.vowelPlayed(s, true); return ''; }
   catch (error) { return error instanceof Error ? error.message : String(error); }
 }
-// a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
-Doc.load = (song, o = {}) => {
-  if (o.source === 'remote') return Doc.receive([O.set([],song)]);
-  let s;
-  try { s = S.migrate(song); }
+Doc.readSong = (song, quiet = false, reportVideo = !quiet) => {
+  try {
+    const read=S.readSong(song);
+    const message=S.videoNotice(read);
+    if(message && reportVideo) Doc.onVideoNotice?.(message);
+    return read;
+  }
   catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     Doc.errors.push(why);
-    Doc.onRefused?.(why);
-    return false;
+    if (!quiet) Doc.onRefused?.(why);
+    return null;
   }
-  const errors = S.validate(s);
-  if (errors.length) return refuse(o, O.set([], s), errors);
-  const problem = singLimit(s);
-  if (problem) { Doc.onRefused?.(problem); return false; }
+};
+// a song in: checked and filled, the history cleared (or, with undo, one step that puts the old song back)
+Doc.load = (song, o = {}) => {
+  let s = Doc.readSong(song, o.quiet, o.reportVideo);
+  if (!s) return false;
+  if (o.source === 'remote') return Doc.receive([O.set([],s)]);
+  o.beforeLoad?.();
   if (o.undoable && M.song) {
     // (a song written by hand may leave a sound out: it is the plain one)
     const plain = (/** @type {Track} */ t) => t.patch || t.kit || t.mode === 3 ? t : { ...t, patch: M.patch({}) };
-    s = { ...s, tracks: s.tracks.map(plain) };
+    s = { ...s, name: o.name || s.name, tracks: s.tracks.map(plain) };
     const forget = S.openSounds(s, true), opened = Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
     if (!opened) forget();
     return opened;
@@ -282,7 +298,7 @@ Doc.load = (song, o = {}) => {
   ++Doc.loads; ++songs; shared = false;
   changed('load'); return true;
 };
-Doc.ensure = () => { if (!known && M.song) put(S.migrate(M.song)); };
+Doc.ensure = () => { if (!known && M.song) put(S.readSong(M.song)); };
 
 /** A step made while the song plays has nothing in it of what the lanes had moved just then: undone or done again later, that
  *  would stay in the song. OPS are put right where they are, and what undoes them is returned
@@ -911,7 +927,7 @@ Doc.fromEngine = (ops, label) => Doc.dispatch(ops, { label: label || 'ENGINE', h
 // the engine's song (after recording or slicing): the difference, as ops
 // TAKE: which recording it was. All that is played into one recording is one step, so Undo takes the recording back
 Doc.engineSong = (song, label, take) => {
-  const next = S.migrate(song);
+  const next = S.readSong(song);
   const ops = O.diff(M.song, next);
   if (!ops.length) return false;
   return Doc.dispatch(ops, { label: label || 'RECORDED', source: 'engine', merge: take ? 'take+' + take : null });

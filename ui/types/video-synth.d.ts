@@ -256,7 +256,7 @@ interface S88HoldApi {
 interface S88NewSchoolClock {
   bar: number;
   level(): number;
-  read(track: number): Array<{ pitch?: number }>;
+  read(track: number): Array<{ pitch?: number; velocity?:number; age?:number }>;
 }
 
 interface S88NewSchoolApi {
@@ -264,7 +264,28 @@ interface S88NewSchoolApi {
   sense(move: Record<string, unknown>, cv: S88NewSchoolClock, fallback: number): number;
 }
 
+interface CameraFrame {
+  reserve?: boolean;
+  pts: TableVec3[];
+  yaw: number;
+  pitch: number;
+}
+interface CameraStandPose {
+  face: number; head: number;
+  feet: number[]; crown: TableVec3; shoulder: TableVec3; hinge: TableVec3; elbow: TableVec3; wrist: TableVec3;
+  eye: TableVec3; tail: TableVec3; trim: TableVec3; viewer: TableVec3 | null;
+  round: number; pitch: number; bend: number; yaw: number; tilt: number; roll: number;
+  turns: number; compact: boolean; filming: boolean;
+}
+
 interface S88RoomCameraApi {
+  FPS: number;
+  frameAt(beat: number, bpm: number): number;
+  frame(s: TableState, tall: boolean, slot?: number, playing?: boolean): CameraFrame | null;
+  finder(eye: TableVec3, viewer: TableVec3, head: number, room: TapeRoomInstance | null, big: boolean, face?: number, yaw?: number, tilt?: number): {centre: TableVec3, turn: number, roll: number, scale: number};
+  guest(s: TableState, t: TableThing, room: TapeRoomInstance): {hull: TableVec3[], picks: number[][], middle: number[], h: number};
+  stands(t: StandThingArg): CameraStandPose;
+  live(): { on: { thing(slot: number): TableThing | undefined }; pos: number } | null;
   taking?: { pos: number; on: { bpm: number }; still?: boolean } | null;
   lfo(f: unknown, beat: number, bpm: number): number;
 }
@@ -284,7 +305,10 @@ interface S88VideoGlobalApi {
 }
 
 interface S88SurfaceGlobalApi {
-  page?: { g?: { X?: { videoReady(): Promise<void> } } };
+  page?: { g?: { movers?: {drag:{
+    grab(el:HTMLElement,n:number,open:()=>void,local:object):void;
+    pick(el:HTMLElement,n:number,local:object):void
+  }}; X?: { videoReady(): Promise<void>; laneFor(at:string): {on:boolean;go():void} | null } } };
 }
 
 interface S88SignalApi {

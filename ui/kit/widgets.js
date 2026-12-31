@@ -29,8 +29,9 @@ function choiceGroup(o) {
       if (btn.getAttribute('aria-pressed') !== 'true') choose(item.value);
     };
     appendPart(btn, content);
-    if (item.key) btn.dataset.k = item.key;
-    else if (id) btn.dataset.k = id + ':' + item.value;
+    // Lab items share icon keys. A named control needs a distinct address for each value.
+    if (id) btn.dataset.k = id + ':' + item.value;
+    else if (item.key) btn.dataset.k = item.key;
     if (decorate) decorate(btn, item, i);
     return btn;
   });

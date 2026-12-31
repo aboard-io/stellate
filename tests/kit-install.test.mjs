@@ -90,6 +90,21 @@ const KIT_CASES = [
     `,
   },
   {
+    id: 'performer-kit',
+    pkg: '@stellate/performer-kit',
+    js: `
+      import { interpret } from '@stellate/performer-kit';
+      const notes = [{ n: 65, s: 0, l: 4, v: 68 }];
+      const [note] = interpret(notes, [{ shift: 0.5, gain: 8, hold: 0.5 }], 1);
+      if (!note || note.s !== 0.5 || note.v !== 76 || note.l !== 2 || notes[0]?.v !== 68)
+        throw Error('Incorrect interpretation or altered score');
+    `,
+    tsExtra: `
+      // @ts-expect-error A gesture must specify its duration multiplier.
+      interpret(notes, [{ shift: 0, gain: 1 }], 1);
+    `,
+  },
+  {
     id: 'physics-kit',
     pkg: '@stellate/physics-kit',
     js: `
@@ -334,23 +349,6 @@ const KIT_CASES = [
     tsExtra: `
       // @ts-expect-error Unknown lane mode must be rejected.
       evaluateLane([{ bar: 0, val: 1, to: 'CURVE' }], 0);
-    `,
-  },
-  {
-    id: 'video-kit',
-    pkg: '@stellate/video-kit',
-    js: `
-      import { createVideoEngine, VIDEO_MODES, VIDEO_SPEC } from '@stellate/video-kit';
-      if (VIDEO_SPEC.chip !== 'VSE-88' || VIDEO_MODES.length === 0) throw Error('bad spec');
-      const v = createVideoEngine({ call: (cmd, ...args) => cmd + ':' + args.length });
-      if (v.renderFrame(0.5) !== 'renderFrame:1') throw Error('bad renderFrame');
-      v.dispose();
-    `,
-    tsExtra: `
-      // @ts-expect-error Video host requires call().
-      createVideoEngine({});
-      // @ts-expect-error VIDEO_SPEC is readonly.
-      VIDEO_SPEC.maxInstructions = 128;
     `,
   },
   {

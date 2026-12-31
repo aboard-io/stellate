@@ -1,6 +1,0 @@
-# @title Mirror
-# @section Picture
-# @icon clipMirror
-# @about Flip the picture left to right.
-
-vid.mangle mirror=1

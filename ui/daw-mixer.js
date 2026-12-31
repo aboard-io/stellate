@@ -274,6 +274,11 @@ function draw(box) {
   const see = () => { if (id !== at) requestAnimationFrame(() => box.querySelector(`[data-strip="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })); at = id; };
   if (!views.has(box)) views.set(box, { wrap: h('div', { class: 'mxwrap' }), all: h('div', { class: 'mxall', 'data-scroll': 'mixer' }), over: h('div', { class: 'mxbuses', 'data-scroll': 'buses' }), last: h('div', { class: 'mxlast' }), strips: new Map() });
   const view = views.get(box), sizes = [small, show.ins, show.snd, deep, wayDeep, row, high], there = new Set([...list, ...over, last].map(q => q.id));
+  const pictures = (S().videoLab?.tracks || []).map(t => {
+    const id = 'pic' + t.id;
+    there.add(id);
+    return TR.kept(view.strips, id, [t, small], () => W.S88PictureView.strip(t));
+  });
   for (const id of view.strips.keys()) if (!there.has(id)) view.strips.delete(id);
   /** what is made of each: the same as it was, where all it is made from is */
   const each = (list, make) => list.map(q => TR.kept(view.strips, q.id, [...sizes, ...q.from], () => make(q.make())));
@@ -284,9 +289,9 @@ function draw(box) {
       open ? [h('div', { class: 'mxtop' }, back(msg('mixer-all-channels'), () => { U.strip = null; paint(); }), compare()), others(every, open), h('div', { class: 'mxone' }, strip({ ...open, choose: () => {} }, { ins: true, snd: true }))]
         : h('div', { class: 'mxall lines' },
           h('div', { class: 'mxtop' }, compare(), toStage(), toCube(), more()),
-          each(list, o => [line(o), o.kit && eachDrum(o)]), h('hr'), each(over, line), plusBus(), h('hr'), each([last], line))));
+          each(list, o => [line(o), o.kit && eachDrum(o)]), pictures, h('hr'), each(over, line), plusBus(), h('hr'), each([last], line))));
   }
-  P.fill(view.all, each(list, o => strip(o, show)));
+  P.fill(view.all, [...each(list, o => strip(o, show)), ...pictures]);
   P.fill(view.over, [...each(over, o => strip(o, show)), plusBus()].filter(Boolean));
   P.fill(view.last, each([last], o => strip(o, show)));
   P.fill(view.wrap, [...(U.stage ? [stage.draw(false)] : []), view.all, view.over, view.last]);

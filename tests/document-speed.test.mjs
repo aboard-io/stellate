@@ -12,12 +12,12 @@ const { S88: M, S88Doc: D, S88Ops: O, S88C: C, S88Schema: S, S88Edits: E } = win
 
 /** Afrobeat, made large */
 function large() {
-  const s = S.migrate(JSON.parse(readFileSync(new URL('../ui/songs/band-afrobeat.json', import.meta.url), 'utf8')));
+  const s = S.readSong(JSON.parse(readFileSync(new URL('../ui/songs/band-afrobeat.json', import.meta.url), 'utf8')));
   const { tracks, sections } = s, many = tracks.length;
   while (tracks.length < 32) tracks.push({ ...O.clone(tracks[tracks.length % many]), name: 'T' + tracks.length });
   for (const sc of s.scenes) while (sc.pats.length < 32) sc.pats.push(sc.pats[sc.pats.length % many]);
   while (sections.length < 64) sections.push(O.clone(sections[sections.length % 4]));
-  return S.migrate(s);
+  return S.readSong(s);
 }
 /** how often a pattern or a section has been read */ let reads = 0;
 /** THING, the same but for its field KEY, which says when it is read */
@@ -102,7 +102,7 @@ const quick = (work, times) => { const l = []; for (let i = 0; i < times; ++i) {
 {
   // Only a frozen set of knobs may reuse a successful check for the same Lab.
   const p = [50], slot = { type: 'FUZZLAB', p };
-  const check = () => M.songInputError({ tracks: [{ inserts: [slot] }] });
+  const check = () => M.songInputError({ v: 5, tracks: [{ inserts: [slot] }] });
   assert(!check());
   p[0] = 101;
   assert.match(check(), /Lab settings/);
@@ -145,7 +145,7 @@ const quick = (work, times) => { const l = []; for (let i = 0; i < times; ++i) {
   Object.assign(globalThis, { localStorage });
   window.requestIdleCallback = globalThis.requestIdleCallback = f => { waiting.push(f); };
   require('../ui/kept-song.js'); const K = window.S88KeptSong;
-  const small = S.migrate(JSON.parse(readFileSync(new URL('../ui/songs/band-afrobeat.json', import.meta.url), 'utf8')));
+  const small = S.readSong(JSON.parse(readFileSync(new URL('../ui/songs/band-afrobeat.json', import.meta.url), 'utf8')));
   const key = 's88_daw_song';
   const stored = () => [...local].filter(([k]) => k.startsWith(key + ':')).map(([, v]) => v);
   function largeText() {

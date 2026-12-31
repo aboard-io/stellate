@@ -9,7 +9,7 @@
 (function (/** @type {any} */ root) {
 'use strict';
 const Store = root.S88LabStore, msg = root.S88L10n?.t || ((/** @type {string} */ id) => id); if (!Store) return;
-const MOST = 16, MARKS = 120, TOOLS = ['SCRATCH', 'INK', 'CARMINE', 'PUNCH'], KINDS = ['MOVING', 'CLIP', 'PHOTO', 'VSE', 'SCENE'], copy = Store.clone;
+const MOST = 16, MARKS = 120, TOOLS = ['SCRATCH', 'INK', 'CARMINE', 'PUNCH'], KINDS = ['MOVING', 'CLIP', 'PHOTO', 'PATTERN', 'SCENE'], copy = Store.clone;
 const Film = () => root.S88App?.film, FX = (/** @type {string} */ type) => Film()?.fxOf(type), Moving = () => root.S88MovingPictures, School = () => root.S88NewSchool;
 const num = (/** @type {any} */ v, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ d) => (typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 /** where and when a thing stands in its scene: the video's business. All else is the picture, and the lab keeps all of it, also what it has no control for */
@@ -62,9 +62,9 @@ const source = (/** @type {any} */ o) => {
   if (kind === 'MOVING') { n.pic = P?.PICTURES.some((/** @type {any} */ p) => p.id === o?.pic) ? o.pic : 'plasma'; n.palette = P?.PALETTES[o?.palette] ? o.palette : 'STELLATE'; for (const [k, lo, hi, def] of P?.SETTINGS || []) n[k] = num(o?.[k], lo, hi, def); }
   else if (kind === 'CLIP') { n.clip = text(o.clip, 'cat'); n.rate = num(o.rate, .125, 8, o.clipFps > 0 ? num(o.clipFps / 12, .125, 8, 1) : 1); }
   else if (kind === 'PHOTO') n.photo = text(o.photo, 'city-at-night.png');
-  else if (kind === 'VSE') { n.gen = text(o.gen, 'GLOBE'); n.speed = num(o.speed, 0, 255, 64); }
+  else if (kind === 'PATTERN') { n.gen = text(o.gen, 'GLOBE'); n.speed = num(o.speed, 0, 255, 64); }
   else { n.scene = text(o.scene); n.every = num(o.every, 0, 64, 0); }
-  n.name = text(o?.name) || (kind === 'MOVING' ? P?.PICTURES.find((/** @type {any} */ p) => p.id === n.pic)?.name || 'Picture' : kind === 'CLIP' ? n.clip : kind === 'PHOTO' ? n.photo.replace(/\.\w+$/, '') : kind === 'VSE' ? n.gen : 'Scene');
+  n.name = text(o?.name) || (kind === 'MOVING' ? P?.PICTURES.find((/** @type {any} */ p) => p.id === n.pic)?.name || 'Picture' : kind === 'CLIP' ? n.clip : kind === 'PHOTO' ? n.photo.replace(/\.\w+$/, '') : kind === 'PATTERN' ? n.gen : 'Scene');
   n.name = n.name.slice(0, 28);
   return Object.assign(rest1(n, o, [...PLACE, 'fx', 'moves']), movers(o?.moves));
 };
@@ -81,7 +81,7 @@ const read = (/** @type {any} */ o) => {
 const SAID = /** @type {Record<string, string>} */ ({ speed: 'visual-speed', slant: 'visual-slant', bend: 'visual-bend', along: 'visual-along', px: 'visual-across', py: 'visual-down', rate: 'visual-speed', every: 'visual-every', amount: 'visual-amount', seed: 'visual-other' });
 const dial = (/** @type {(string | number)[]} */ path, /** @type {string} */ name, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ def, unit = '', by = 1) => ({ path, name, lo, hi, step: by, int: by === 1, def, show: (/** @type {number} */ v) => Math.round(v * 100) / 100 + unit });
 /** the settings of a picture: [name, range, start, unit] */
-const own = (/** @type {any} */ t) => (t.kind === 'MOVING' ? Moving().SETTINGS.map((/** @type {any} */ [k, lo, hi, d]) => [k, lo, hi, d, '%']) : t.kind === 'CLIP' ? [['rate', .125, 8, 1, '×', .125]] : t.kind === 'VSE' ? [['speed', 0, 255, 64, '']] : t.kind === 'SCENE' ? [['every', 0, 64, 0, '', .25]] : []);
+const own = (/** @type {any} */ t) => (t.kind === 'MOVING' ? Moving().SETTINGS.map((/** @type {any} */ [k, lo, hi, d]) => [k, lo, hi, d, '%']) : t.kind === 'CLIP' ? [['rate', .125, 8, 1, '×', .125]] : t.kind === 'PATTERN' ? [['speed', 0, 255, 64, '']] : t.kind === 'SCENE' ? [['every', 0, 64, 0, '', .25]] : []);
 /** the knobs of a step, in the order they are shown: { k, label, lo, hi, def, step, unit } or { k, label, names } */
 const knobs = (/** @type {any} */ f) => {
   const q = FX(f.type); if (!q) return [];
@@ -115,7 +115,7 @@ const there = (/** @type {any} */ s, /** @type {any} */ n) => s.thing.fx[n - 1];
 /** @type {Record<string, (s: any, a: any) => any>} */
 const acts = {
   source(s, a) {
-    const o = a.thing || { kind: String(a.kind || '').toUpperCase(), ...Object.fromEntries([[({ MOVING: 'pic', CLIP: 'clip', PHOTO: 'photo', VSE: 'gen', SCENE: 'scene' })[String(a.kind || '').toUpperCase()] || 'of', a.of]]) };
+    const o = a.thing || { kind: String(a.kind || '').toUpperCase(), ...Object.fromEntries([[({ MOVING: 'pic', CLIP: 'clip', PHOTO: 'photo', PATTERN: 'gen', SCENE: 'scene' })[String(a.kind || '').toUpperCase()] || 'of', a.of]]) };
     if (!KINDS.includes(o.kind)) return 'A picture is ' + KINDS.join(', ');
     if (o.kind === 'SCENE' && !o.scene) return 'Say which scene of the video, by its id';
     const no = Film() && root.S88App.filmStock.unknown({ kind: o.kind, ...(o.tapePrint ? {} : { clip: o.kind === 'CLIP' ? o.clip : null }), photo: o.kind === 'PHOTO' && !String(o.photo).startsWith('data:') ? o.photo : null }); if (no) return no;

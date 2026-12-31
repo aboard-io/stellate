@@ -5,8 +5,7 @@
 # through HUMAN HANDS, a wave cube arpeggio through the ARP mangle, cube strings pumped by the kick, a singer with
 # words, and two tracks on the music driver: a sync lead that answers the singer, a chord folded onto one voice.
 # Two chord sequences the pitched tracks follow; lanes for fades, the filter and the EQ; inserts, three sends, pans.
-# On the VSE-88: the karaoke lines and pitch bars over a plasma, stars the arpeggio plays, a flare on the drums, the
-# title wiped out and back by cues. Run from an empty machine: node tools/spl.js ui/spl/songs/new-river.spl
+# The lead sings over a spiral of stars.
 # @icon pSong
 use "songs"
 # (n, slide, pattern and lane_levels are the songs library's)
@@ -213,59 +212,16 @@ mix.glue value=30
 mix.tape value=20
 mix.gain value=0
 
-# ---- the picture (VID): a plasma under everything; stars the arpeggio plays; a flare the drums fire; the title in
-# chrome, wiped in for the intro, out for the first verse, back for the drop and the outro; the singer's lines and
-# pitch bars over it all, a syllable at a time. The plasma is CYCLE's: drawn once, its colours turning, so the flare
-# over it, the whole screen drawn again each frame, fits in the chip's frame with the rest; no TRAILS, which the
-# plasma under the stars hid
-vid.gen layer=3 value=2
-vid.knob layer=3 knob=1 value=5
-vid.fader layer=3 value=150
-vid.speed layer=3 value=48
-vid.gen layer=2 value=4
-vid.blend layer=2 value=0
-vid.from layer=2 value=4
-vid.env layer=2
-vid.a layer=2 value=2
-vid.d layer=2 value=10
-vid.s layer=2 value=150
-vid.r layer=2 value=24
-vid.gen layer=1 value=12
-vid.blend layer=1 value=2
-vid.from layer=1 value=1
-vid.env layer=1
-vid.a layer=1 value=0
-vid.d layer=1 value=8
-vid.s layer=1 value=0
-vid.r layer=1 value=6
-vid.fader layer=1 value=170
-vid.gen layer=0 value=7
-vid.text layer=0 value="NEW/RIVER"
-vid.font layer=0 value=1
-vid.look layer=0 value=0
-vid.blend layer=0 value=0
-vid.fader layer=2 value=255
-# (the seeds the four had when channel 4 was the top, before 43.2's turn: the same pictures)
-vid.seed layer=0 value=4
-vid.seed layer=1 value=3
-vid.seed layer=2 value=2
-vid.seed layer=3 value=1
-def cue(k, bar, what, beats, wipe)
-  vid.cueAdd
-  vid.cueCh cue=k value=0
-  vid.cueBar cue=k value=bar
-  vid.cueDo cue=k value=what
-  vid.cueBeats cue=k value=beats
-  vid.cueWipe cue=k value=wipe
-end
-cue(0, 0, 2, 8, 0)
-cue(1, 4, 3, 4, 3)
-cue(2, 36, 2, 4, 5)
-cue(3, 44, 3, 4, 7)
-cue(4, 52, 2, 8, 0)
-vid.kara
-vid.karaFrom value=7
-vid.pulse value=1
+# The arpeggio bends the stars. Titles return during the break and outro.
+video.track action="add" name="Stars"
+video.clip action="add" track=1 source="photo:galaxy.png" length=224
+video.stage action="add" track=1 kind="warp"
+video.route track=1 target="vid.lab.1.stage.3.twirl" by="level" audio=3 depth=0.4
+video.track action="add" name="River"
+film_title(4, 0, 4, "NEW RIVER")
+film_title(4, 36, 8, "NEW RIVER")
+film_title(4, 52, 4, "NEW RIVER")
+film_lyrics(4, 0, 56, 6)
 
 # ---- the words, by whoever SUNG is now (ui/model.js). The Singer's are followed only if the band makes room for them
 voice.sung track=6 as="FOLK"

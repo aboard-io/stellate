@@ -275,169 +275,6 @@
    "makes": "VELOCITY"
   }
  ],
- "clip-mangles": [
-  {
-   "id": "01-half",
-   "name": "HALF SPEED",
-   "path": "spl/clip-mangles/01-half.spl",
-   "about": "Let one beat of movement take two beats.",
-   "icon": "clipHalf"
-  },
-  {
-   "id": "02-normal",
-   "name": "NORMAL SPEED",
-   "path": "spl/clip-mangles/02-normal.spl",
-   "about": "Restore the original speed and keep the other changes.",
-   "icon": "clipNormal"
-  },
-  {
-   "id": "03-double",
-   "name": "DOUBLE SPEED",
-   "path": "spl/clip-mangles/03-double.spl",
-   "about": "Fit two beats of movement into one.",
-   "icon": "clipDouble"
-  },
-  {
-   "id": "04-reverse",
-   "name": "REVERSE",
-   "path": "spl/clip-mangles/04-reverse.spl",
-   "about": "Run backward from the end of the picture or repeat window.",
-   "icon": "clipReverse"
-  },
-  {
-   "id": "05-forward",
-   "name": "FORWARD",
-   "path": "spl/clip-mangles/05-forward.spl",
-   "about": "Play from the beginning of the source window.",
-   "icon": "clipForward"
-  },
-  {
-   "id": "06-quarter",
-   "name": "REPEAT ONE BEAT",
-   "path": "spl/clip-mangles/06-quarter.spl",
-   "about": "Return to the first beat on every pulse.",
-   "icon": "clipBeat"
-  },
-  {
-   "id": "07-eighth",
-   "name": "REPEAT HALF BEAT",
-   "path": "spl/clip-mangles/07-eighth.spl",
-   "about": "Repeat two sixteenths. Try it on a spinning shape.",
-   "icon": "clipHalfBeat"
-  },
-  {
-   "id": "08-bar",
-   "name": "REPEAT ONE BAR",
-   "path": "spl/clip-mangles/08-bar.spl",
-   "about": "Repeat the first bar of a longer scene.",
-   "icon": "clipBar"
-  },
-  {
-   "id": "09-hold",
-   "name": "HOLD LAST FRAME",
-   "path": "spl/clip-mangles/09-hold.spl",
-   "about": "Loop or freeze at the end. Zero uses the whole scene.",
-   "icon": "clipHold"
-  },
-  {
-   "id": "10-skip",
-   "name": "SKIP FIRST BEAT",
-   "path": "spl/clip-mangles/10-skip.spl",
-   "about": "Start partway through the scene. Four sixteenths skip one beat.",
-   "icon": "vidSkip"
-  },
-  {
-   "id": "11-mirror",
-   "name": "MIRROR",
-   "path": "spl/clip-mangles/11-mirror.spl",
-   "about": "Flip the picture left to right.",
-   "icon": "clipMirror"
-  },
-  {
-   "id": "12-crop",
-   "name": "CLOSE UP",
-   "path": "spl/clip-mangles/12-crop.spl",
-   "about": "Fill the screen with the middle of the picture.",
-   "icon": "magnifier"
-  },
-  {
-   "id": "13-cycle",
-   "name": "CYCLE COLOURS",
-   "path": "spl/clip-mangles/13-cycle.spl",
-   "about": "Choose how many colours to move through each beat. Keep index zero for keying.",
-   "icon": "vidTest"
-  },
-  {
-   "id": "14-backspin",
-   "name": "BACKSPIN",
-   "path": "spl/clip-mangles/14-backspin.spl",
-   "about": "Mirror a loop and play it backward. Four sixteenths make a beat.",
-   "icon": "clipSpin"
-  },
-  {
-   "id": "15-reset",
-   "name": "RESET CLIP",
-   "path": "spl/clip-mangles/15-reset.spl",
-   "about": "Remove all changes to this appearance.",
-   "icon": "undo"
-  },
-  {
-   "id": "16-bounce",
-   "name": "BOUNCE",
-   "path": "spl/clip-mangles/16-bounce.spl",
-   "about": "Play the loop forward, then backward.",
-   "icon": "clipBounce"
-  },
-  {
-   "id": "17-advance",
-   "name": "ADVANCE",
-   "path": "spl/clip-mangles/17-advance.spl",
-   "about": "Move the start later on each pass. Count the distance in sixteenths.",
-   "icon": "clipAdvance"
-  },
-  {
-   "id": "18-reflect",
-   "name": "TRADE SIDES",
-   "path": "spl/clip-mangles/18-reflect.spl",
-   "about": "Swap left and right on alternate passes. Works on stills too.",
-   "icon": "clipTrade"
-  },
-  {
-   "id": "19-fixed",
-   "name": "SAME EACH PASS",
-   "path": "spl/clip-mangles/19-fixed.spl",
-   "about": "Keep the repeat and turn off its changes.",
-   "icon": "loop"
-  },
-  {
-   "id": "20-pull-back",
-   "name": "FULL FRAME",
-   "path": "spl/clip-mangles/20-pull-back.spl",
-   "about": "Undo the close-up. Keep the timing, mirror and colour changes.",
-   "icon": "full"
-  },
-  {
-   "id": "21-retreat",
-   "name": "STEP BACK",
-   "path": "spl/clip-mangles/21-retreat.spl",
-   "about": "Start earlier on each pass. Wrap around to the end of the scene.",
-   "icon": "clipRetreat"
-  },
-  {
-   "id": "22-shuttle",
-   "name": "SHUTTLE",
-   "path": "spl/clip-mangles/22-shuttle.spl",
-   "about": "Loop a few frames. Shift the start each pass and watch the picture turn.",
-   "icon": "clipBounce"
-  },
-  {
-   "id": "23-adjust",
-   "name": "ADJUST",
-   "path": "spl/clip-mangles/23-adjust.spl",
-   "about": "Start with this clip's settings. Try a change, then compare with Before.",
-   "icon": "vidAdjust"
-  }
- ],
  "lessons": [
   {
    "id": "acid",
@@ -534,64 +371,64 @@
    "id": "acid",
    "name": "ACID",
    "path": "spl/lines/acid.spl",
-   "about": "Seven notes against six strokes, a harmony cycle, a quiet drop, and a filter sweep over the whole song.",
-   "line": "Am 126 AAaB <a f d e>; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85 res60 stay / f1 f2 e1 g2 a1 c2 e1 xDB; pad:[0,2,4]x8 room15..55; stab:.|[0,2,4]x(3,16) echo0..60..15 / [0,2,4]x(5,16); drums:k8 c08 h2 %8s000F / k8 c08 hA %4s000B"
+   "about": "Seven notes against six strokes, so the line never sits still. The filter opens over the song. The small a is the break: no drums.",
+   "line": "Am 126 AAaA; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F"
   },
   {
    "id": "blues",
    "name": "BLUES",
    "path": "spl/lines/blues.spl",
-   "about": "Twelve-bar rounds in AABA form with swung comping, horn calls, and echo swell.",
-   "line": "Amix 96 <a!4 d!2 a!2 e d a e> swing66 AABA; up:0245 %4[7654] / 0457; comp:[2b,6]x2 echo0..40..10 / [2b,6]x(3,8); sax:4[67]2b0|. %4[[54]2b0_] / [76][54]2b0|4_2b0; organ:.[0,2b,4]x(2,8) room15..45 / [0,2,4]x2; jazz:k8 b(3,8) %4s000B / k8 hA s08"
+   "about": "Twelve bars from twelve numbers. 2b is the flat third.",
+   "line": "Amix 96 <a!4 d!2 a!2 e d a e> swing66 AA; up:0245 %4[7654]; comp:[2b,6]x2; sax:4[67]2b0|. %4[[54]2b0_]; jazz:k8 b(3,8)"
   },
   {
    "id": "drone",
    "name": "DRONE",
    "path": "spl/lines/drone.spl",
-   "about": "Two notes that stay, a Hijaz flute line, a sitar round, and hand drums in AAaB form.",
-   "line": "Dhij 60 AAaB; drone:[d,a] room20..65..25; tanpura:a d4 d d3 / d4 a3 f#3 d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2 / f# eb d f# | g f# eb d; sitar:.|d4 eb f# a %4[bb a f# eb] echo0..55..15 &2+0; hands:k(3,8) h(5,16) %4t000F / k(5,16) s08 %4t000F"
+   "about": "Two notes that stay, four that go round, and one that walks.",
+   "line": "Dhij 60 AA; drone:[d,a]; tanpura:a d4 d d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2"
   },
   {
    "id": "dub",
    "name": "DUB",
    "path": "spl/lines/dub.spl",
-   "about": "The kick waits for two and four, the organ skanks into sweeping echo, and the pad opens over AaBA.",
-   "line": "Am 144 AaBA <Am Am Dm Em>; bass:04742xA38 %4[0]x(3,8) / 0742x8 %2+-1; skank:[0,2,4]x2 echo0..60..15 / [0,2,4]x(3,8); drums:k08 r02 hA %8s000B / k8 r08 hF %4s000F; clarinet:.|.|4764x(2,16) room20..60 / 7642x(3,8) %4_; pad:[0,4]x8 cut30..75 / [0,2,4]x4"
+   "about": "The kick waits for two and four, the organ plays between the beats, and the echo does the rest.",
+   "line": "Am 144 AaAA <Am Am Dm Am>; bass:04742xA38 %4[0]x(3,8); skank:[0,2,4]x2 echo60; drums:k08 r02 hA %8s000B; clarinet:.|.|4764x(2,16)"
   },
   {
    "id": "fugue",
    "name": "FUGUE",
    "path": "spl/lines/fugue.spl",
-   "about": "Three voices on one subject across AABACA form, answered a fifth up and an octave down over sustained strings.",
-   "line": "C 92 AABACA; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 [d c] b4 a | g f e d / e5 d c b4 | a g f e &2+4 &4-7; strings:c4 _ g _ / a _ e _ / f _ g _ room20..50"
+   "about": "Three voices, one subject. &2+4 answers two bars later a fifth up, &4-7 four bars later an octave down.",
+   "line": "C 92 AAB; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 &2+4 &4-7"
   },
   {
    "id": "gamelan",
    "name": "GAMELAN",
    "path": "spl/lines/gamelan.spl",
-   "about": "Interlocking saron, kenong, flute, gong, and vibraphone across AAaB form with shifting echo.",
-   "line": "Cpel 100 AAaB; saron:1312|4310|5453|4120 / 5431|2104|3120|4531 %4+-1; kenong:_|...4 / .|..4.; vibes:t*4%5xA %4_ echo0..50..15 / t*3%5x(5,16); flute:.|4310|5_4_ / 5431 %4[5_42] room15..55; gamelan:k(1,64) h(5,16) / k(1,32) s08 %4hF; gong:0...|.... / 0_.."
+   "about": "The gong once in four bars, the kenong on two and four, and one tune at two speeds.",
+   "line": "Cpel 100 AA;saron:1312|4310|5453|4120;kenong:_|...4;vibes:t*4%5xA %4_;gamelan:k(1,64)"
   },
   {
    "id": "jungle",
    "name": "JUNGLE",
    "path": "spl/lines/jungle.spl",
-   "about": "Fast chopped breaks over slow chords, sweeping reese filter, and a pluck counterline in AAaB.",
-   "line": "Fm 168 AAaB <Fm Fm Db Bbm>; breaks:kA030 s0949 hA %4s094F in1.75 / kA20 s094F hF %4s0F0F; reese:0 %2[0_7_] cut25..85 / 0420 %4+-1; pad:[0,2,4] room15..60 / [0,2,4,6] echo0..55..15; pluck:.|0474x(5,16) / 7642x(3,8) %4[0247]; sub:0 _ . _ / 0 . 4 ."
+   "about": "Fast drums over slow chords. The first section has none.",
+   "line": "Fm 168 AAaA <Fm Fm Db Bbm>; breaks:kA030 s0949 hA %4s094F in1.75; reese:0 %2[0_7_]; pad:[0,2,4]"
   },
   {
    "id": "lofi",
    "name": "LO-FI",
    "path": "spl/lines/lofi.spl",
-   "about": "Four seventh chords, swung lo-fi drums, dusty guitar, and vibraphone echoes in AAaB form.",
-   "line": "Dm 82 AAaB <Dm Gm C Am>; keys:[0,2,4,6] room20..55 / [0,2,4]x(3,8); up:0.4 0x9 %4[0246]x8 / 0420x8; lofi:k90 s08 hA %4k9A / k82 s08 h2 %4s000F; vibes:t*4%7x(5,16) %2_ echo0..55..15 / 420. x(3,8); guitar:.|420. %4[5420] cut35..80 / 0246 %4_ ."
+   "about": "Four seventh chords and drums that lean back.",
+   "line": "Dm 82 AA <Dm Gm C Am>; keys:[0,2,4,6]; up:0.4 0x9 %4[0246]x8; lofi:k90 s08 hA %4k9A; vibes:t*4%7x(5,16) %2_"
   },
   {
    "id": "maths",
    "name": "ONLY MATHS",
    "path": "spl/lines/maths.spl",
-   "about": "Binary bit counts, primes, and Fibonacci rhythms driving kalimba, marimba, bass, and drums across AABA.",
-   "line": "Dpen 120 AABA; kalimba:t*5%12x(bits(t)%2) %4x(t%3<1) pan-45..45 / t*3%10x(bits(t+1)%2); marimba:t%7*2x(prime(t)) %8r echo0..50..15 / t%5*3x(t%4<2); bass:t%4x(t%8<1) cut25..80 / 0240x8; drums:k(3,8) h(fib(t%32)) %4s000F / k8 s08 h(bits(t)%2)"
+   "about": "Counts of ones, primes and Fibonacci numbers say when. Multiplication says which note.",
+   "line": "Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))"
   },
   {
    "id": "minuet",
@@ -604,36 +441,36 @@
    "id": "phases",
    "name": "PHASES",
    "path": "spl/lines/phases.spl",
-   "about": "A Dorian marimba pattern phasing by sixteenths over upright bass, flute, and drums in AABA form.",
-   "line": "Edor 144 AABA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2 echo0..50..15 / d5 b4 a f# e f# a b xF; up:e1 | c#2 | a1 | b / e1 | g1 | a | b %4+-1; flute:.|.|b4 d5 e f# %4_ room15..55 / e5 d b4 a; drums:k8 hA %8s000B / k8 c08 h2 ."
+   "about": "One line of thirteen notes, three times, each a sixteenth behind the last.",
+   "line": "Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e1 | c#2 | a1 | b"
   },
   {
    "id": "round",
    "name": "ROUND",
    "path": "spl/lines/round.spl",
-   "about": "Four-voice round over cello pedal and brushed drums across AABA form with room bloom.",
-   "line": "C 112 AABA; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & / g4 a b g5 | e f g _ | f e d c | g4 _ c5 _ &2*3 room20..60..20; cello:c3 _ | g2 _ | c3 _ | g2 _ / e3 _ | d | c | g2 _ echo0..45..10; brushes:k800 h2 %4s000B / k8 s08 hA"
+   "about": "An old round for four voices. &2*3: the same again two bars later, three times.",
+   "line": "C 112; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & &2*3"
   },
   {
    "id": "samba",
    "name": "SAMBA",
    "path": "spl/lines/samba.spl",
-   "about": "Syncopated samba guitar, bass, bells, and flute dialogue across AaBA form.",
-   "line": "G 104 AaBA <G Am D Em>; guitar:[2,4,6]x(5,16) room15..50 / [0,2,4]x(7,16); up:04xB %4[0454] / 05xB; samba:k8 hF b(7,16) %4s000F / k8 hA b(5,16) %4c0F0F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g / b5 a g f# | e d b4 d5 echo0..55..15 stay"
+   "about": "Five guitar strokes in sixteen, seven on the bell.",
+   "line": "G 104 AaAA <G Am D Em>; guitar:[2,4,6]x(5,16); up:04xB; samba:k8 hF b(7,16) %4s000F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g"
   },
   {
    "id": "techno",
    "name": "TECHNO",
    "path": "spl/lines/techno.spl",
-   "about": "Euclidean chord stabs, sweeping acid resonance, offbeat bass, and driving drums across AbBA.",
-   "line": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut20..85 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16) echo0..60..15; acid:f1 f2 eb2 c2 xA %4+-2 / db2 eb2 f2 c2 xF cut30..90 res65 room10..40; bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F / k8 c08 hA %4s0F0F"
+   "about": "Three stabs over sixteen, the bass between the kicks.",
+   "line": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F"
   },
   {
    "id": "waltz",
    "name": "WALTZ",
    "path": "spl/lines/waltz.spl",
-   "about": "Three-quarter waltz in AABACA form with bass, chord accompaniment, and two contrasting violin strains.",
-   "line": "F 168 3/4 AABACA <F Dm Gm C F Dm C F>; up:0 / 3 | 4 | 0 | 2 / 5 | 2 | 4 | 0; comp:.[2,4][2,4] room15..50 / .[0,2][2,4]; violin:c5 a4 c5 | d6 _ c | d5 bb4 d5 | g _ _ | c a4 c5 | d6 _ c | g5 e g | f _ _ / a5 _ f | bb [c6 d] e | bb5 _ g | g _ _ / d6 c bb5 | a g f | g a e | f _ _ echo0..45..15 stay"
+   "about": "Bass on one, chords on two and three, a tune in two strains.",
+   "line": "F 168 3/4 AABA <F Dm Gm C F Dm C F>; up:0; comp:.[2,4][2,4]; violin:c5 a4 c5 | d6 _ c | d5 bb4 d5 | g _ _ | c a4 c5 | d6 _ c | g5 e g | f _ _ / a5 _ f | bb [c6 d] e | bb5 _ g | g _ _ | a _ f | bb [c6 d] e | e _ c | f5 _ _"
   }
  ],
  "examples": [
@@ -6164,7 +6001,7 @@
    "id": "80-vector",
    "name": "VECTOR LAB",
    "path": "spl/pictures/80-vector.spl",
-   "about": "Tilt the wire cage and watch the smaller cube turn the other way.",
+   "about": "Turn two squares in opposite directions.",
    "icon": "cube16",
    "gallery": "1980s Loops"
   },
@@ -6177,96 +6014,12 @@
    "gallery": "Optical Toys"
   },
   {
-   "id": "brickwork",
-   "name": "BRICKWORK",
-   "path": "spl/pictures/brickwork.spl",
-   "about": "Pause the flight, line up the seams and shift every other row",
-   "icon": "rx:BUILD"
-  },
-  {
-   "id": "chart",
-   "name": "GROWING CHART",
-   "path": "spl/pictures/chart.spl",
-   "about": "Watch the bars rise in sequence. Move Rise from four beats to eight and compare the timing.",
-   "icon": "eqBands"
-  },
-  {
-   "id": "diamonds",
-   "name": "DIAMONDS",
-   "path": "spl/pictures/diamonds.spl",
-   "about": "Turn Drift down, switch to squares and cut the colours into broad bands",
-   "icon": "vidDiamond"
-  },
-  {
-   "id": "flip",
-   "name": "FLIP",
-   "path": "spl/pictures/flip.spl",
-   "about": "Reflect the top half of the picture in a horizontal line.",
-   "icon": "flip"
-  },
-  {
    "id": "iris",
    "name": "PAPER IRIS",
    "path": "spl/pictures/iris.spl",
    "about": "Turn the square frames together, then spread their turns apart. Which way does the centre seem to spin?",
    "icon": "rx:VAPOUR",
    "gallery": "Optical Toys"
-  },
-  {
-   "id": "kaleidoscope",
-   "name": "KALEIDOSCOPE",
-   "path": "spl/pictures/kaleidoscope.spl",
-   "about": "Turn the upper left corner into four reflections.",
-   "icon": "vidDiamond"
-  },
-  {
-   "id": "key-shadow",
-   "name": "KEY SHADOW",
-   "path": "spl/pictures/key-shadow.spl",
-   "about": "Give a cut-out title a shadow in colour 1. Use a dark first swatch and leave the background at zero.",
-   "icon": "shText"
-  },
-  {
-   "id": "lava",
-   "name": "LAVA",
-   "path": "spl/pictures/lava.spl",
-   "about": "Turn up Swirl to bend the edges of two crossing waves",
-   "icon": "vidLava"
-  },
-  {
-   "id": "marble",
-   "name": "MARBLE",
-   "path": "spl/pictures/marble.spl",
-   "about": "Hold the colour and move the diagonal wave for a quiet title background",
-   "icon": "vidLava"
-  },
-  {
-   "id": "marquee",
-   "name": "MARQUEE",
-   "path": "spl/pictures/marquee.spl",
-   "about": "Run a border of lights around a square or a diamond",
-   "icon": "vidTest"
-  },
-  {
-   "id": "mirror",
-   "name": "MIRROR",
-   "path": "spl/pictures/mirror.spl",
-   "about": "Fold the left half of the picture over the right.",
-   "icon": "clipMirror"
-  },
-  {
-   "id": "monitor-wall",
-   "name": "MONITOR WALL",
-   "path": "spl/pictures/monitor-wall.spl",
-   "about": "Send one live picture to four monitors. Change both shifts from 1 to 2 for sixteen.",
-   "icon": "eqBands"
-  },
-  {
-   "id": "munching-squares",
-   "name": "MUNCHING SQUARES",
-   "path": "spl/pictures/munching-squares.spl",
-   "about": "Follow the corners as the squares trade colours.",
-   "icon": "shDither"
   },
   {
    "id": "pendulum",
@@ -6277,39 +6030,11 @@
    "gallery": "Optical Toys"
   },
   {
-   "id": "petals",
-   "name": "PETALS",
-   "path": "spl/pictures/petals.spl",
-   "about": "Follow a stripe around the opening. Switch to rings and watch the same flower come towards you.",
-   "icon": "vidFlower"
-  },
-  {
-   "id": "plasma",
-   "name": "FOUR WAVES",
-   "path": "spl/pictures/plasma.spl",
-   "about": "Watch four waves cross and move Slant to slide the diagonal one",
-   "icon": "vidWaves"
-  },
-  {
    "id": "pulse",
    "name": "FOUR CORNERS",
    "path": "spl/pictures/pulse.spl",
    "about": "Tap once at each corner. Set Bars to 2 and see where the halfway points land.",
    "icon": "quarterTurn"
-  },
-  {
-   "id": "rings",
-   "name": "RINGS",
-   "path": "spl/pictures/rings.spl",
-   "about": "Raise Density until the bands seem to turn back on themselves.",
-   "icon": "shOval"
-  },
-  {
-   "id": "shoulder",
-   "name": "OVER THE SHOULDER",
-   "path": "spl/pictures/shoulder.spl",
-   "about": "Put a half-size picture at the top right. Set this channel to Key over the presenter.",
-   "icon": "pVid"
   },
   {
    "id": "shutters",
@@ -6320,53 +6045,11 @@
    "gallery": "Optical Toys"
   },
   {
-   "id": "solid",
-   "name": "SPINNING SOLID",
-   "path": "spl/pictures/solid.spl",
-   "about": "Pause the turn and drag Light. Watch the highlight cross the pot while the wire stays the same colour.",
-   "icon": "cube16"
-  },
-  {
-   "id": "spiral",
-   "name": "SPIRAL",
-   "path": "spl/pictures/spiral.spl",
-   "about": "Follow a single stripe all the way round. Switch Spiral off and see which stripes close into rings.",
-   "icon": "vidSpiral"
-  },
-  {
-   "id": "sundown",
-   "name": "SUNDOWN",
-   "path": "spl/pictures/sundown.spl",
-   "about": "Set the sun behind a title. Switch on the reflection and raise the swell to break up its edge.",
-   "icon": "vidSunrise"
-  },
-  {
-   "id": "surf",
-   "name": "SURF",
-   "path": "spl/pictures/surf.spl",
-   "about": "Hold the colours. Let the waves slide under a title. Stop the waves and let the colours roll.",
-   "icon": "shCurve"
-  },
-  {
-   "id": "title-card",
-   "name": "TITLE",
-   "path": "spl/pictures/title-card.spl",
-   "about": "A slash starts a second line. Try a wide face for a short title or a narrow one for a long name.",
-   "icon": "shText"
-  },
-  {
    "id": "title",
    "name": "MOVING TITLE",
    "path": "spl/pictures/title.spl",
    "about": "Watch the marker turn at each corner. Move a point in motion.path and preview the new route.",
    "icon": "pVid"
-  },
-  {
-   "id": "tunnel",
-   "name": "THROUGH THE TUBE",
-   "path": "spl/pictures/tunnel.spl",
-   "about": "Watch the checks stretch as they approach. Switch to rings. Which motion disappears?",
-   "icon": "vidStadium"
   },
   {
    "id": "tv-ident",
@@ -6388,7 +6071,7 @@
    "id": "tv-news",
    "name": "EVENING NEWS",
    "path": "spl/pictures/tv-news.spl",
-   "about": "A wire globe turns behind the headline. Hold the title long enough to read it aloud twice.",
+   "about": "Two rings turn behind a headline. Read the words aloud twice.",
    "icon": "quarterTurn",
    "gallery": "1980s Broadcast"
   },
@@ -6399,27 +6082,6 @@
    "about": "A programme card for the break between shows. Type the three titles in Preview. Set the times in Script.",
    "icon": "eqBands",
    "gallery": "1980s Broadcast"
-  },
-  {
-   "id": "wipe-cascade",
-   "name": "CASCADE WIPE",
-   "path": "spl/pictures/wipe-cascade.spl",
-   "about": "Eight strips slide in one after another. For four broad steps, change 8 to 4 and 16 to 37.",
-   "icon": "stairs"
-  },
-  {
-   "id": "wipe-chevron",
-   "name": "CHEVRON WIPE",
-   "path": "spl/pictures/wipe-chevron.spl",
-   "about": "A point leads the shot in from the left. Change 192 and 128 to 224 and 64 for a flatter bend.",
-   "icon": "quarterTurn"
-  },
-  {
-   "id": "wipe-ribbons",
-   "name": "RIBBON WIPE",
-   "path": "spl/pictures/wipe-ribbons.spl",
-   "about": "Three slanted ribbons sweep together. Change 768 to 512 for two.",
-   "icon": "eqBands"
   }
  ],
  "courses": [
@@ -6468,6 +6130,12 @@
    "about": "Add a little growl to a held note and listen for the voice behind the reed."
   },
   {
+   "id": "applause",
+   "name": "APPLAUSE",
+   "path": "spl/instruments/applause.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
    "id": "bagpipe",
    "name": "BAGPIPE",
    "path": "spl/instruments/bagpipe.spl",
@@ -6492,16 +6160,58 @@
    "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
   },
   {
+   "id": "bass-clarinet",
+   "name": "BASS CLARINET",
+   "path": "spl/instruments/bass-clarinet.spl",
+   "about": "Hold a note and loosen the grip on the reed for a darker tone."
+  },
+  {
+   "id": "bass-section",
+   "name": "BASS SECTION",
+   "path": "spl/instruments/bass-section.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
+   "id": "bass-viol",
+   "name": "BASS VIOL",
+   "path": "spl/instruments/bass-viol.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
    "id": "bassoon",
    "name": "BASSOON",
    "path": "spl/instruments/bassoon.spl",
    "about": "Try a softer double reed on a low note and compare the attack."
   },
   {
+   "id": "bell-plate",
+   "name": "BELL PLATE",
+   "path": "spl/instruments/bell-plate.spl",
+   "about": "Compare soft and hard mallets on a low wooden bar."
+  },
+  {
+   "id": "bird-tweet",
+   "name": "BIRD TWEET",
+   "path": "spl/instruments/bird-tweet.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "biwa",
+   "name": "BIWA",
+   "path": "spl/instruments/biwa.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
    "id": "blown-bottle",
    "name": "BLOWN BOTTLE",
    "path": "spl/instruments/blown-bottle.spl",
    "about": "Blow across the neck. Change the angle to excite the air inside the bottle."
+  },
+  {
+   "id": "bouzouki",
+   "name": "BOUZOUKI",
+   "path": "spl/instruments/bouzouki.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   {
    "id": "bowed-bar",
@@ -6522,16 +6232,52 @@
    "about": "Blow into the cup. Tighten the lips a little at a time and listen for the next register."
   },
   {
+   "id": "breath-noise",
+   "name": "BREATH NOISE",
+   "path": "spl/instruments/breath-noise.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "cavaquinho",
+   "name": "CAVAQUINHO",
+   "path": "spl/instruments/cavaquinho.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
    "id": "celesta",
    "name": "CELESTA",
    "path": "spl/instruments/celesta.spl",
    "about": "Strike a metal bar near its end and listen to the ringing tail."
   },
   {
+   "id": "cello-section",
+   "name": "CELLO SECTION",
+   "path": "spl/instruments/cello-section.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
    "id": "cello",
    "name": "CELLO",
    "path": "spl/instruments/cello.spl",
    "about": "Compare a slow bow stroke with a faster one on a low note."
+  },
+  {
+   "id": "charango",
+   "name": "CHARANGO",
+   "path": "spl/instruments/charango.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "choir-aahs",
+   "name": "CHOIR AAHS",
+   "path": "spl/instruments/choir-aahs.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "choir-oohs",
+   "name": "CHOIR OOHS",
+   "path": "spl/instruments/choir-oohs.spl",
+   "about": "Hold a note and listen as the tone changes."
   },
   {
    "id": "clarinet",
@@ -6558,6 +6304,12 @@
    "about": "Listen to a chord with the lid open, then close it and compare the attack."
   },
   {
+   "id": "contrabassoon",
+   "name": "CONTRABASSOON",
+   "path": "spl/instruments/contrabassoon.spl",
+   "about": "Hold a note and loosen the grip on the reed for a darker tone."
+  },
+  {
    "id": "cornett",
    "name": "CORNETT",
    "path": "spl/instruments/cornett.spl",
@@ -6570,10 +6322,28 @@
    "about": "Try a harder mallet, then shift the blow and listen for the bright partials."
   },
   {
+   "id": "cuica",
+   "name": "CUICA",
+   "path": "spl/instruments/cuica.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "dhol",
+   "name": "DHOL",
+   "path": "spl/instruments/dhol.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
    "id": "distortion-guitar",
    "name": "DISTORTION GUITAR",
    "path": "spl/instruments/distortion-guitar.spl",
    "about": "Try a harder pick and move the pickup away from the bridge."
+  },
+  {
+   "id": "double-bass",
+   "name": "DOUBLE BASS",
+   "path": "spl/instruments/double-bass.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
   },
   {
    "id": "drawbar-organ",
@@ -6604,6 +6374,12 @@
    "name": "ENGLISH HORN",
    "path": "spl/instruments/english-horn.spl",
    "about": "Blow between the two blades. Bring your lips together until the slot narrows."
+  },
+  {
+   "id": "erhu",
+   "name": "ERHU",
+   "path": "spl/instruments/erhu.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
   },
   {
    "id": "analog",
@@ -6655,10 +6431,22 @@
    "folder": "families"
   },
   {
+   "id": "fiddle",
+   "name": "FIDDLE",
+   "path": "spl/instruments/fiddle.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
    "id": "finger-bass",
    "name": "FINGER BASS",
    "path": "spl/instruments/finger-bass.spl",
    "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "finger-snaps",
+   "name": "FINGER SNAPS",
+   "path": "spl/instruments/finger-snaps.spl",
+   "about": "Hold a note and listen as the tone changes."
   },
   {
    "id": "flugelhorn",
@@ -6691,10 +6479,22 @@
    "about": "Move the hand into the bell to hear an open note turn into a stopped one."
   },
   {
+   "id": "fret-noise",
+   "name": "FRET NOISE",
+   "path": "spl/instruments/fret-noise.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
    "id": "fretless-bass",
    "name": "FRETLESS BASS",
    "path": "spl/instruments/fretless-bass.spl",
    "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "funk-alto-sax",
+   "name": "FUNK ALTO SAX",
+   "path": "spl/instruments/funk-alto-sax.spl",
+   "about": "Add a little growl to a held note and listen for the voice behind the reed."
   },
   {
    "id": "gayageum",
@@ -6727,9 +6527,45 @@
    "about": "Balance kicks, snares, claps and toms. Tune the heads together without moving their keys."
   },
   {
+   "id": "gong-ageng",
+   "name": "GONG AGENG",
+   "path": "spl/instruments/gong-ageng.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "growl-tenor-sax",
+   "name": "GROWL TENOR SAX",
+   "path": "spl/instruments/growl-tenor-sax.spl",
+   "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
+  },
+  {
+   "id": "guiro",
+   "name": "GUIRO",
+   "path": "spl/instruments/guiro.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
    "id": "guitar-harmonics",
    "name": "GUITAR HARMONICS",
    "path": "spl/instruments/guitar-harmonics.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "gunshot",
+   "name": "GUNSHOT",
+   "path": "spl/instruments/gunshot.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "guqin",
+   "name": "GUQIN",
+   "path": "spl/instruments/guqin.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "guzheng",
+   "name": "GUZHENG",
+   "path": "spl/instruments/guzheng.spl",
    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   {
@@ -6745,10 +6581,22 @@
    "about": "A bow runs between two silk strings. Lean into a held note to hear the wooden face sing."
   },
   {
+   "id": "hall-stab",
+   "name": "HALL STAB",
+   "path": "spl/instruments/hall-stab.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
    "id": "hammered-voice",
    "name": "HAMMERED VOICE",
    "path": "spl/instruments/hammered-voice.spl",
    "about": "THE HAMMERED VOICE: a hammer on a string whose bridge end is a piston into a vocal tract. VOWEL moves the tract"
+  },
+  {
+   "id": "handclaps",
+   "name": "HANDCLAPS",
+   "path": "spl/instruments/handclaps.spl",
+   "about": "Hold a note and listen as the tone changes."
   },
   {
    "id": "harmonica",
@@ -6763,10 +6611,22 @@
    "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
   },
   {
+   "id": "harp",
+   "name": "HARP",
+   "path": "spl/instruments/harp.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
    "id": "harpsichord",
    "name": "HARPSICHORD",
    "path": "spl/instruments/harpsichord.spl",
    "about": "Stiffen the quill and move the pluck from the bridge toward the middle of the string."
+  },
+  {
+   "id": "helicopter",
+   "name": "HELICOPTER",
+   "path": "spl/instruments/helicopter.spl",
+   "about": "Hold a note and listen as the tone changes."
   },
   {
    "id": "honky-tonk-piano",
@@ -6810,10 +6670,46 @@
    "folder": "hybrids"
   },
   {
+   "id": "janggu",
+   "name": "JANGGU",
+   "path": "spl/instruments/janggu.spl",
+   "about": "Play C and C sharp for the low and high heads, then D for both."
+  },
+  {
+   "id": "jaw-harp",
+   "name": "JAW HARP",
+   "path": "spl/instruments/jaw-harp.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "jinghu",
+   "name": "JINGHU",
+   "path": "spl/instruments/jinghu.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
    "id": "kalimba",
    "name": "KALIMBA",
    "path": "spl/instruments/kalimba.spl",
    "about": "Pluck more firmly with your thumb. Move the release point toward the tip of the tine."
+  },
+  {
+   "id": "kaval",
+   "name": "KAVAL",
+   "path": "spl/instruments/kaval.spl",
+   "about": "Change the angle of the air across the lip plate, then add a breath pulse."
+  },
+  {
+   "id": "kendang",
+   "name": "KENDANG",
+   "path": "spl/instruments/kendang.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "kenong",
+   "name": "KENONG",
+   "path": "spl/instruments/kenong.spl",
+   "about": "Hold a note and listen as the tone changes."
   },
   {
    "id": "kettle-drum",
@@ -6828,9 +6724,21 @@
    "about": "KETTLE: a felt mallet on a stretched membrane over a kettle of air. The note is the (1,1) mode of the head, as a"
   },
   {
+   "id": "khaen",
+   "name": "KHAEN",
+   "path": "spl/instruments/khaen.spl",
+   "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
+  },
+  {
    "id": "koto",
    "name": "KOTO",
    "path": "spl/instruments/koto.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "mandolin",
+   "name": "MANDOLIN",
+   "path": "spl/instruments/mandolin.spl",
    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   {
@@ -6844,6 +6752,18 @@
    "name": "MELODIC TOM",
    "path": "spl/instruments/melodic-tom.spl",
    "about": "Hold a note for a drum roll, then compare soft and firm strokes."
+  },
+  {
+   "id": "melodica",
+   "name": "MELODICA",
+   "path": "spl/instruments/melodica.spl",
+   "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
+  },
+  {
+   "id": "mridangam",
+   "name": "MRIDANGAM",
+   "path": "spl/instruments/mridangam.spl",
+   "about": "Hold a note and listen as the tone changes."
   },
   {
    "id": "music-box",
@@ -6864,6 +6784,12 @@
    "about": "Blow into the cup. Tighten the lips a little at a time and listen for the next register."
   },
   {
+   "id": "ney",
+   "name": "NEY",
+   "path": "spl/instruments/ney.spl",
+   "about": "Change the angle of the air across the lip plate, then add a breath pulse."
+  },
+  {
    "id": "nylon-guitar",
    "name": "NYLON-STRING GUITAR",
    "path": "spl/instruments/nylon-guitar.spl",
@@ -6882,16 +6808,40 @@
    "about": "Raise the wind pressure. Change the jet offset in the model to vary the tone."
   },
   {
+   "id": "orchestra-hit",
+   "name": "ORCHESTRA HIT",
+   "path": "spl/instruments/orchestra-hit.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "oud",
+   "name": "OUD",
+   "path": "spl/instruments/oud.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
    "id": "overdriven-guitar",
    "name": "OVERDRIVEN GUITAR",
    "path": "spl/instruments/overdriven-guitar.spl",
    "about": "Try a harder pick and move the pickup away from the bridge."
   },
   {
+   "id": "pakhawaj",
+   "name": "PAKHAWAJ",
+   "path": "spl/instruments/pakhawaj.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
    "id": "pan-pipes",
    "name": "PAN PIPES",
    "path": "spl/instruments/pan-pipes.spl",
    "about": "Blow across the lip. Keep the pressure steady and turn the jet toward the edge."
+  },
+  {
+   "id": "pedal-steel",
+   "name": "PEDAL STEEL",
+   "path": "spl/instruments/pedal-steel.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   {
    "id": "percussion-organ",
@@ -6918,16 +6868,52 @@
    "about": "PICKUP STRING: a steel string struck by a small hammer and heard by a magnetic pickup under it. The pickup is not"
   },
   {
+   "id": "pipa",
+   "name": "PIPA",
+   "path": "spl/instruments/pipa.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
    "id": "pipe-organ",
    "name": "PIPE ORGAN",
    "path": "spl/instruments/pipe-organ.spl",
    "about": "Add more stops, then raise the wind pressure under the pipes."
   },
   {
+   "id": "pizzicato-strings",
+   "name": "PIZZICATO STRINGS",
+   "path": "spl/instruments/pizzicato-strings.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
+   "id": "pluck-reed-piano",
+   "name": "PLUCK-REED PIANO",
+   "path": "spl/instruments/pluck-reed-piano.spl",
+   "about": "Play one key twice. Harden the hammer and move its contact point to hear different partials."
+  },
+  {
+   "id": "plucked-cello",
+   "name": "PLUCKED CELLO",
+   "path": "spl/instruments/plucked-cello.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
    "id": "plucked-string",
    "name": "PLUCKED STRING",
    "path": "spl/instruments/plucked-string.spl",
    "about": "PLUCKED STRING: a plectrum that catches the string, bends it and lets it go, the string's traveling waves, a body."
+  },
+  {
+   "id": "plunger-trombone",
+   "name": "PLUNGER TROMBONE",
+   "path": "spl/instruments/plunger-trombone.spl",
+   "about": "Play two connected notes and slow the slide between them."
+  },
+  {
+   "id": "plunger-trumpet",
+   "name": "PLUNGER TRUMPET",
+   "path": "spl/instruments/plunger-trumpet.spl",
+   "about": "Start with an open bell and try each mute on the same short phrase."
   },
   {
    "id": "popped-bass",
@@ -6942,10 +6928,28 @@
    "about": "PREPARED STRING: a piano's hammer on three strings, one left alone, one with a screw wedged in it, one with a loose nut."
   },
   {
+   "id": "qanun",
+   "name": "QANUN",
+   "path": "spl/instruments/qanun.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "quena",
+   "name": "QUENA",
+   "path": "spl/instruments/quena.spl",
+   "about": "Change the angle of the air across the lip plate, then add a breath pulse."
+  },
+  {
    "id": "recorder",
    "name": "RECORDER",
    "path": "spl/instruments/recorder.spl",
    "about": "Raise the wind pressure. Change the jet offset in the model to vary the tone."
+  },
+  {
+   "id": "reed-piano",
+   "name": "REED PIANO",
+   "path": "spl/instruments/reed-piano.spl",
+   "about": "Play one key twice. Harden the hammer and move its contact point to hear different partials."
   },
   {
    "id": "reed-pipe",
@@ -6960,6 +6964,18 @@
    "about": "A REED ON THE VOCAL TRACT: the reed blows straight into a tract whose shape lane moves through vowels; with no bore,"
   },
   {
+   "id": "resonator-guitar",
+   "name": "RESONATOR GUITAR",
+   "path": "spl/instruments/resonator-guitar.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "reverse-cymbal",
+   "name": "REVERSE CYMBAL",
+   "path": "spl/instruments/reverse-cymbal.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
    "id": "rock-organ",
    "name": "ROCK ORGAN",
    "path": "spl/instruments/rock-organ.spl",
@@ -6972,6 +6988,18 @@
    "about": "Light beaters roll across four metal strings at a time. Let the notes ring together."
   },
   {
+   "id": "sarangi",
+   "name": "SARANGI",
+   "path": "spl/instruments/sarangi.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
+   "id": "saron",
+   "name": "SARON",
+   "path": "spl/instruments/saron.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
    "id": "sax-tract",
    "name": "SAX TRACT",
    "path": "spl/instruments/sax-tract.spl",
@@ -6982,6 +7010,12 @@
    "name": "SAXOFLUTE",
    "path": "spl/instruments/saxoflute.spl",
    "about": "THE SAXOFLUTE: a beating reed and an air jet on one bore, at one mouth. The reed solves against the bore the jet"
+  },
+  {
+   "id": "saz",
+   "name": "SAZ",
+   "path": "spl/instruments/saz.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   {
    "id": "shakuhachi",
@@ -7002,6 +7036,12 @@
    "about": "Blow between the two blades. Bring your lips together until the slot narrows."
   },
   {
+   "id": "sho",
+   "name": "SHO",
+   "path": "spl/instruments/sho.spl",
+   "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
+  },
+  {
    "id": "sitar",
    "name": "SITAR",
    "path": "spl/instruments/sitar.spl",
@@ -7020,10 +7060,34 @@
    "about": "SLAP TUBE: a foam paddle slapped on the end of a plastic pipe. While the paddle is down the pipe is shut and pushes back;"
   },
   {
+   "id": "sleigh-bells",
+   "name": "SLEIGH BELLS",
+   "path": "spl/instruments/sleigh-bells.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "slow-handclap",
+   "name": "SLOW HANDCLAP",
+   "path": "spl/instruments/slow-handclap.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "slow-strings",
+   "name": "SLOW STRINGS",
+   "path": "spl/instruments/slow-strings.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
    "id": "soprano-sax",
    "name": "SOPRANO SAX",
    "path": "spl/instruments/soprano-sax.spl",
    "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
+  },
+  {
+   "id": "steel-disc",
+   "name": "STEEL DISC",
+   "path": "spl/instruments/steel-disc.spl",
+   "about": "Compare soft and hard mallets on a low wooden bar."
   },
   {
    "id": "steel-guitar",
@@ -7038,10 +7102,40 @@
    "about": "Try a harder mallet, then shift the blow and listen for the bright partials."
   },
   {
+   "id": "string-ensemble",
+   "name": "STRING ENSEMBLE",
+   "path": "spl/instruments/string-ensemble.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
+   "id": "string-quartet",
+   "name": "STRING QUARTET",
+   "path": "spl/instruments/string-quartet.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
    "id": "struck-string",
    "name": "STRUCK STRING",
    "path": "spl/instruments/struck-string.spl",
    "about": "STRUCK STRING: a felt hammer on three strings of a key, tuned a little apart, on a bridge that gives: the board"
+  },
+  {
+   "id": "subtone-tenor-sax",
+   "name": "SUBTONE TENOR SAX",
+   "path": "spl/instruments/subtone-tenor-sax.spl",
+   "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
+  },
+  {
+   "id": "surdo",
+   "name": "SURDO",
+   "path": "spl/instruments/surdo.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "tabla",
+   "name": "TABLA",
+   "path": "spl/instruments/tabla.spl",
+   "about": "Hold a note and listen as the tone changes."
   },
   {
    "id": "taiko",
@@ -7050,16 +7144,64 @@
    "about": "Try a harder stick. Move the strike from the wooden rim to the center of the head."
   },
   {
+   "id": "tap-shoes",
+   "name": "TAP SHOES",
+   "path": "spl/instruments/tap-shoes.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "telephone",
+   "name": "TELEPHONE",
+   "path": "spl/instruments/telephone.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
    "id": "tenor-sax",
    "name": "TENOR SAX",
    "path": "spl/instruments/tenor-sax.spl",
    "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
   },
   {
+   "id": "theorbo",
+   "name": "THEORBO",
+   "path": "spl/instruments/theorbo.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "timbales",
+   "name": "TIMBALES",
+   "path": "spl/instruments/timbales.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
+   "id": "tin-whistle",
+   "name": "TIN WHISTLE",
+   "path": "spl/instruments/tin-whistle.spl",
+   "about": "Change the angle of the air across the lip plate, then add a breath pulse."
+  },
+  {
    "id": "tine-piano",
    "name": "TINE PIANO",
    "path": "spl/instruments/tine-piano.spl",
    "about": "Play one key twice. Harden the hammer and move its contact point to hear different partials."
+  },
+  {
+   "id": "tonewheel-organ",
+   "name": "TONEWHEEL ORGAN",
+   "path": "spl/instruments/tonewheel-organ.spl",
+   "about": "Pull the drawbars out. Add a short burst of upper harmonics at the start of each note."
+  },
+  {
+   "id": "tremolo-strings",
+   "name": "TREMOLO STRINGS",
+   "path": "spl/instruments/tremolo-strings.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
+   "id": "tres",
+   "name": "TRES",
+   "path": "spl/instruments/tres.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   {
    "id": "trombone",
@@ -7092,6 +7234,30 @@
    "about": "Try a harder mallet, then shift the blow and listen for the bright partials."
   },
   {
+   "id": "tumbi",
+   "name": "TUMBI",
+   "path": "spl/instruments/tumbi.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "twelve-string",
+   "name": "TWELVE-STRING",
+   "path": "spl/instruments/twelve-string.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "uilleann-pipes",
+   "name": "UILLEANN PIPES",
+   "path": "spl/instruments/uilleann-pipes.spl",
+   "about": "Change the angle of the air across the lip plate, then add a breath pulse."
+  },
+  {
+   "id": "ukulele",
+   "name": "UKULELE",
+   "path": "spl/instruments/ukulele.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
    "id": "unison",
    "name": "UNISON",
    "path": "spl/instruments/unison.spl",
@@ -7110,16 +7276,46 @@
    "about": "Play one key twice. Harden the hammer and move its contact point to hear different partials."
   },
   {
+   "id": "valley-shot",
+   "name": "VALLEY SHOT",
+   "path": "spl/instruments/valley-shot.spl",
+   "about": "Hold a note and listen as the tone changes."
+  },
+  {
    "id": "vibraphone",
    "name": "VIBRAPHONE",
    "path": "spl/instruments/vibraphone.spl",
    "about": "Let a bar ring while the motor moves the vanes under it."
   },
   {
+   "id": "viola-section",
+   "name": "VIOLA SECTION",
+   "path": "spl/instruments/viola-section.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
+   "id": "viola",
+   "name": "VIOLA",
+   "path": "spl/instruments/viola.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
+   "id": "violin-section",
+   "name": "VIOLIN SECTION",
+   "path": "spl/instruments/violin-section.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
    "id": "violin",
    "name": "VIOLIN",
    "path": "spl/instruments/violin.spl",
    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  {
+   "id": "washboard",
+   "name": "WASHBOARD",
+   "path": "spl/instruments/washboard.spl",
+   "about": "Hold a note and listen as the tone changes."
   },
   {
    "id": "whistle",

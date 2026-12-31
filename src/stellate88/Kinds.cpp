@@ -578,9 +578,16 @@ const char* jsTable() {
     static std::string js;
     if (!js.empty()) return js.c_str();
     for (const Def& d : DEFS) {
-        js += std::string("  ") + d.name + ": { tip: '" + d.tip + "', cost: " + std::to_string(d.cost) + ", models: [";
+        std::string id = d.name;
+        for (char& ch : id) if (ch >= 'A' && ch <= 'Z') ch = char(ch + ('a' - 'A'));
+        js += std::string("  ") + d.name + ": { get tip() { return window.S88L10n?.t('model-kind-" + id + "-tip') ?? ''; }, cost: " + std::to_string(d.cost) + ", models: [";
         for (int m = 0; m < d.nModels; ++m) {
+            // Preserve the engine names used by saved NET patches while
+            // publishing the workstation's generic instrument labels.
             const char* label = d.models[m].name;
+            if (!std::strcmp(label, "DOBRO")) label = "RESONATOR";
+            if (!std::strcmp(label, "PLUCKREED")) label = "PLUCKED REED";
+            if (!std::strcmp(label, "CLAVINET")) label = "CLAV";
             js += std::string(m ? ", '" : "'") + label + "'";
         }
         unsigned uni = 0;

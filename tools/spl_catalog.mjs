@@ -3,7 +3,6 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { clipPanel } from './clip_panel.mjs';
 import { iconNames } from './make_icon_svgs.mjs';
 import { createRequire } from 'node:module';
 import { createContext, runInContext } from 'node:vm';
@@ -12,10 +11,9 @@ import { words } from './spl/words.mjs';
 const ui = resolve(dirname(fileURLToPath(import.meta.url)), '../ui');
 // (S88_SPL, S88_WIPES, S88_TRANSITIONS, S88_BACKDROPS, S88_LOSS, S88_TUTORIALS and S88_SPL_CATALOG index another copy,
 // a translated one: tools/spl_strings.mjs --apply)
-const wipesDir = process.env.S88_WIPES ? resolve(process.env.S88_WIPES) : join(ui, 'wipes');
 // Transitions and backdrops are data too, one command and its tags: ui/transitions/NAME.json, ui/backdrops/NN-name.json.
 const dataDirs = { transitions: process.env.S88_TRANSITIONS ? resolve(process.env.S88_TRANSITIONS) : join(ui, 'transitions'),
-  backdrops: process.env.S88_BACKDROPS ? resolve(process.env.S88_BACKDROPS) : join(ui, 'backdrops') };
+};
 // Loss Studio panels are data that reads as a script: ui/loss/NAME.json is checked as the script Script shows for it
 // (S88Spl.lossScript), in the script's place.
 const viewDirs = { loss: process.env.S88_LOSS ? resolve(process.env.S88_LOSS) : join(ui, 'loss') };
@@ -24,7 +22,7 @@ const tutorialsDir = process.env.S88_TUTORIALS ? resolve(process.env.S88_TUTORIA
 const root = process.env.S88_SPL ? resolve(process.env.S88_SPL) : join(ui, 'spl'), out = process.env.S88_SPL_CATALOG ? resolve(process.env.S88_SPL_CATALOG) : join(ui, 'os/app/spl-catalog.js');
 const read = file => readFileSync(file, 'utf8');
 const ctx = createContext({ window: {} });
-for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-mangle','spl-game','spl-bands','spl-effect']) {
+for (const mod of ['micro','micro-frame','literal-args','micro-note','spl','spl-mangle','spl-game','spl-bands','spl-effect']) {
   const filename = join(ui, 'os/core', mod + '.js');
   runInContext(read(filename), ctx, { filename });
 }
@@ -33,13 +31,13 @@ for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-man
 // before loading the host that checks calls to tool() in other scripts.
 // ROM wipes, transitions, backdrops and Loss Studio panels are read as the data that
 // tools/content.mjs makes of ui/spl/film: ui/wipes, ui/transitions, ui/backdrops and ui/loss (below).
-const programs = readdirSync(root, { recursive: true }).filter(f => /(?<!\.test)\.spl$/i.test(f) && !['wipes','transitions','backdrops','loss','tutorials','games','sketches'].includes(f.split(sep)[0])).sort();
+const programs = readdirSync(root, { recursive: true }).filter(f => /(?<!\.test)\.spl$/i.test(f) && !['transitions','loss','tutorials','games','sketches'].includes(f.split(sep)[0])).sort();
 // Each transition and backdrop stands in the index where its script stood (kind/name.spl), so the menus keep their order.
 const dataFiles = new Map(Object.entries(dataDirs).flatMap(([kind,dir]) => readdirSync(dir).filter(f => /\.json$/i.test(f))
   .map(f => [kind+sep+f.slice(0,-5)+'.spl', {kind, file:f, dir}])));
 const viewFiles = new Map(Object.entries(viewDirs).flatMap(([kind,dir]) => readdirSync(dir).filter(f => /\.json$/i.test(f))
   .map(f => [kind+sep+f.slice(0,-5)+'.spl', {kind, file:f, dir}])));
-const {S88Spl:S,S88Pix:X,S88Micro:MC}=ctx.window;
+const {S88Spl:S,S88Literal:X,S88Micro:MC}=ctx.window;
 const templates=new Map(), studioPatches={}, patchNames=new Set();
 const sourceOf=path=>{
   const source=read(join(root,path)), parsed=S.parse(source);
@@ -100,22 +98,13 @@ for (const file of ['common','studios']) {
 }
 const app=ctx.window.S88App;
 
-// Read literal data only. Never execute code from a contributed library.
-const paletteSource=ctx.window.S88Spl.parse(read(join(root,'libraries/palettes.spl')));
-const def=paletteSource.defs?.palettes;
-if (!paletteSource.ok || !def || def.ps.length || def.body.length!==1 || def.body[0].k!=='return')
-  throw Error('libraries/palettes.spl must define palettes() returning a literal table');
-const {rows:paletteRows}=ctx.window.S88Pix.literalArgs({rows:def.body[0].e});
-ctx.window.S88Pix.loadPalettes(paletteRows);
 
-const folders = ['songs','films','room','examples','panels','lessons','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes','instruments','stellate-85','snapper','basement','cricket','tandem','taproot','triphammer'];
+const folders = ['songs','films','room','examples','panels','lessons','courses','studios','voices','racks','pictures','loss','mangles','effects','transitions','libraries','instruments','stellate-85','snapper','basement','cricket','tandem','taproot','triphammer'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 /** @type {string[]} */ const hostLibraries = [];
 const artwork = iconNames(), metadata = {}, libraries = {}, paths = {};
 const editorStudios = [];
-const studios = [], rooms = [], modules = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
-// A transition or backdrop: the JSON, checked, and the script Script shows for it (S88Spl.transitionScript,
-// S88Pix.backdropScript) parsed as the machine will.
+const studios = [], rooms = [], modules = [], tutorials = [], lossPanels = {}, panels = [], studies = [], errors = [], imports = [];
 function readData({kind, file, dir}) {
   const name = file.slice(0,-5), fail = message => errors.push('ui/' + kind + '/' + file + ': ' + message);
   if (!/^[a-z0-9][a-z0-9-]*\.json$/.test(file)) { fail('Use lowercase letters, digits and hyphens'); return; }
@@ -137,25 +126,6 @@ function readData({kind, file, dir}) {
       if (!parsed.ok) throw Error('line '+parsed.line+' — '+parsed.error);
       if (!S.transition(parsed)) throw Error('Give steps like [{"op": "DRY", "parts": 1}]');
       metadata[kind+'/'+name] = { icon: d.icon, about: d.about, pad: d.slot+' '+d.colour+(d.pad!==undefined ? ' '+d.pad : '') };
-    } else {
-      const keys=['name','icon','about','preset','gen','speed','knobs','seed'];
-      if (Object.keys(d).some(k=>!keys.includes(k))) throw Error('Use '+keys.join(', '));
-      if (!Array.isArray(d.knobs)) throw Error('Give knobs as a list of numbers');
-      const info = metadata[kind+'/'+name] = { icon: d.icon, about: d.about };
-      const parsed=S.parse(X.backdropScript(d));
-      if (!parsed.ok) throw Error('line '+parsed.line+' — '+parsed.error);
-      if (parsed.uses.length || Object.keys(parsed.defs).length || parsed.prog.length!==1 || parsed.prog[0]?.id!=='vid.backdrop')
-        throw Error('Write one vid.backdrop command');
-      const args=argsOf(parsed.prog[0]);
-      const problem=X.backdropError(args);
-      if (problem) throw Error(problem);
-      const title=args.name.trim().toUpperCase();
-      if (backdrops.some(b=>b.name===title)) throw Error('Duplicate backdrop '+title);
-      info.title = title;
-      const preset=d.preset;
-      if (preset!==undefined && (![1,2,3].includes(preset) || backdrops.some(b=>b.gen===args.gen && b.preset!=null)))
-        throw Error('Choose one layer preset position from 1 to 3 per generator');
-      backdrops.push({...args,name:title,file:name,preset});
     }
   } catch (e) { fail(e.message); }
 }
@@ -276,32 +246,8 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
       fail('Put a studio in studios/ with @title, @icon and @about. The name preview is reserved.');
     else studios.push(name);
   }
-  const pixel = /^# @pixel (\d+)\s*$/m.exec(source);
-  if (pixel) {
-    const X=ctx.window.S88Pix, cmd=parsed.prog[1], order=Number(pixel[1]);
-    if (kind!=='pictures' || parsed.prog[0]?.id!=='design.tool' || cmd?.id!=='design.pixel' || !info.about) fail('Supply a pixel design and @about.');
-    else try {
-      const args=argsOf(cmd), graph=X.patch(args);
-      if (argsOf(parsed.prog[0]).value!==(args.wipe?4:1)) fail('Use tool 4 for wipes and 1 for pictures');
-      const {ok,prog,error,cost}=X.compile(graph,args.name,args.wipe?'WIPE':undefined);
-      if (!ok) fail(error);
-      else {
-        if (pixels.some(p=>p.order===order || p.name===args.name)) fail('Duplicate pixel name or order');
-        const controls={};
-        for (const statement of parsed.prog.filter(s=>s.id==='design.control')) {
-          const a=argsOf(statement), control=ctx.window.S88Effect.panelControl(a,8,prog);
-          if (!control || prog.kind==='WIPE' || controls[a.k]) throw Error('Check design.control on line '+statement.line);
-          controls[a.k]={...control,order:Object.keys(controls).length};
-        }
-        if (Object.keys(controls).length) graph.controls=controls;
-        if (prog.kind==='GEN' && (!info.title || !info.icon)) fail('A chip picture needs @title and @icon');
-        pixels.push({file:name,cost,order,name:args.name,kind:prog.kind,graph,about:info.about});
-      }
-    } catch (e) { fail(e.message); }
-  }
   if (info.icon && !artwork.has(info.icon)) fail('There is no @icon called that in tools/icons/svg: '+info.icon);
   if (info.gallery && (kind!=='pictures' || !info.title || !info.icon || !info.about)) fail('A @gallery picture needs @title, @icon and @about in pictures/');
-  if (info.section && kind!=='clip-mangles') fail('Only clip mangles use @section');
   if (info.insert && (kind!=='effects' || info.factory || !info.title || !info.icon || !info.about))
     fail('An @insert needs @title, @icon and @about in effects/ and cannot also use @factory');
   if (info.factory && (kind!=='effects' || !/^[1-9]\d*$/.test(info.factory) || !info.title || !info.icon || !info.about))
@@ -324,7 +270,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
       };
       if (!Object.hasOwn(specs,name) || parsed.prog.length!==1 || stmt?.k!=='let' || stmt.n!=='panel' || parsed.uses.length || Object.keys(parsed.defs).length)
         throw Error('A loop machine takes one literal panel declaration');
-      const {panel}=ctx.window.S88Pix.literalArgs({panel:stmt.e});
+      const {panel}=ctx.window.S88Literal.literalArgs({panel:stmt.e});
       const limits=specs[name], count=Object.keys(limits).length;
       if (!Array.isArray(panel) || new Set(panel.map(c=>c.key)).size!==count || panel.length!==count)
         throw Error('Include each '+name+' control once');
@@ -351,13 +297,6 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
       }
       lossPanels[name]=panel;
     } catch(e) { fail(e.message); }
-  }
-  if (kind==='clip-mangles') {
-    try {
-      if (!info.title || !info.about || !info.icon || !info.section)
-        throw Error('Supply @title, @section, @icon and @about');
-      clipTools.push({name,...clipPanel(parsed,ctx.window.S88Pix.literalArgs)});
-    } catch (e) { fail(e.message); }
   }
   if (kind === 'panels') {
     const label = /^let\s+title\s*=\s*"([^"\n]+)"/m.exec(source)?.[1];
@@ -387,42 +326,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
     else studies.push({ order: Number(meta[1]), entry: [name,title,meta[2].trim()] });
   }
 }
-// ROM wipes: one JSON file a family, its slots from the file's leading number, one tile a variant. Each variant is the
-// script Script opens (S88Pix.wipeScripts), parsed and compiled here as the machine will.
-for (const file of readdirSync(wipesDir).filter(f => /\.json$/i.test(f)).sort()) {
-  const name = file.slice(0,-5), fail = message => errors.push('ui/wipes/' + file + ': ' + message);
-  if (!/^[a-z0-9][a-z0-9-]*\.json$/.test(file)) { fail('Use lowercase letters, digits and hyphens'); continue; }
-  let wipe;
-  try { wipe = JSON.parse(read(join(wipesDir,file))); } catch (e) { fail(e.message); continue; }
-  const text = (v,max) => typeof v==='string' && v.trim()===v && v.length>0 && v.length<=max;
-  if (!text(wipe.title,40) || !text(wipe.about,180)) { fail('Give a title of 1 to 40 characters and an about of 1 to 180'); continue; }
-  files.wipes.push(name);
-  metadata['wipes/'+name] = { title: wipe.title, about: wipe.about };
-  try {
-    const X=ctx.window.S88Pix, first=Number(/^(\d{2,3})-/.exec(name)?.[1]);
-    const variants=X.wipeScripts(wipe), family=wipe.family, labels=wipe.tiles || [];
-    if (typeof family!=='string' || !/^[A-Z]+$/.test(family) || labels.length!==variants.length) throw Error('Supply a family and one tile name per variant');
-    for (const [offset,src] of variants.entries()) {
-      const id=first+offset;
-      if (!Number.isInteger(id) || id>=372 || wipeCode[id]) throw Error('Invalid or duplicate wipe slot '+id);
-      if (src.length > 30000) throw Error('Script exceeds the editor limit of 30000 characters');
-      const parsed=ctx.window.S88Spl.parse(src);
-      if (!parsed.ok) throw Error('line '+parsed.line+' — '+parsed.error);
-      const design=argsOf(parsed.prog[1]);
-      const compiled=X.compile(X.patch(design),design.name,'WIPE');
-      if (!compiled.ok) throw Error(compiled.error);
-      if (design.wipe!==true || compiled.prog.px.some(q=>X.OPS[q[0]][0]==='WIPE'))
-        throw Error('ROM wipes must be self-contained wipe graphs');
-      const label=labels[offset];
-      if (!/^[A-Z0-9+ /]{1,14}$/.test(label) || wipeCode.some(w=>w.label===label))
-        throw Error('Duplicate or invalid wipe name '+label);
-      wipeFiles[id]=name;
-      wipeCode[id]={family,label,px:compiled.prog.px};
-    }
-  } catch (e) { fail(e.message); }
-}
 if (!editorStudios.length || editorStudios.some(c=>studios.includes(c.id))) errors.push('Editor studios need distinct launch names');
-if (!backdrops.length) errors.push('Include at least one video backdrop');
 for (const id of ['machines','motion','digital','tape','room','film','disc'])
   if (!lossPanels[id]) errors.push('Missing Loss Studio panel '+id);
 for (const { lib, fail } of imports) {
@@ -440,8 +344,6 @@ for (const line of read(join(root, 'first.txt')).split(/\r?\n/)) {
   else picks.push({ path, title, cue });
 }
 if (picks.length !== 12) errors.push('ui/spl/first.txt: choose twelve starting points');
-// These slots have no native fallback. Moving them would change saved cues.
-for (let i=0;i<372;i++) if (!wipeCode[i]) errors.push('Missing wipe '+i);
 // The guided tutorials, each read as the page reads it
 { const filename=join(ui,'tutorials/card.js'); ctx.window.S88L10n=createRequire(import.meta.url)('../ui/lib/l10n/index.js'); runInContext(read(filename),ctx,{filename}); }
 for (const file of readdirSync(tutorialsDir).filter(f=>f.endsWith('.spl')).sort()) {
@@ -458,7 +360,6 @@ studies.sort((a,b) => a.order - b.order);
 const rows = list => '[\n' + list.map(v => '  ' + JSON.stringify(v) + ',').join('\n') + '\n]';
 const text = [
   '// Generated by npm run spl:index from ui/spl. Edit the .spl files.',
-  'window.S88App.splWipes = ' + JSON.stringify(wipeFiles,null,2) + ';',
   'window.S88App.splFiles = ' + JSON.stringify(files,null,2) + ';',
   'window.S88App.splRooms = ' + JSON.stringify(rooms) + ';',
   'window.S88App.splModules = ' + JSON.stringify(modules,null,2) + ';',
@@ -474,42 +375,8 @@ const text = [
   'window.S88App.splPicks = ' + rows(picks) + ';',
   'window.S88App.studies = ' + rows(studies.map(o => o.entry)) + ';',
   'window.S88App.lossPanels = ' + JSON.stringify(lossPanels) + ';',
-  'window.S88App.splPictureSources = ' + rows(pixels.filter(p=>p.kind==='GEN').map(({file,cost})=>({file,cost}))) + ';',
-  'window.S88App.splBackdrops = ' + rows(backdrops) + ';',
-  'window.S88App.clipTools = ' + rows(clipTools) + ';',
   'window.S88App.panelTools = ' + rows(panels) + ';', ''
 ].join('\n');
-const romFile=join(ui,'../src/vse88/WipeRom.inc');
-// Store each graph once. NUMBER nodes compile to constants, so each tile
-// needs only its label and the literal values that change between variants.
-const families=[...new Set(wipeCode.map(w=>w.family))];
-const rom=['// Generated by npm run spl:index from ui/wipes. Slot numbers belong to saved cues.',
-  'static constexpr const char *families[] = {'+families.map(s=>JSON.stringify(s)).join(', ')+'};',
-  'static void load(WipeRom &rom) {'];
-for (let first=0;first<wipeCode.length;) {
-  let end=first+1;
-  while (wipeFiles[end]===wipeFiles[first]) end++;
-  const group=wipeCode.slice(first,end), {px,family}=group[0];
-  const params=px.map((_,i)=>i).filter(i=>group.some(w=>w.px[i][4]!==px[i][4]));
-  if (params.some(i=>ctx.window.S88Pix.OPS[px[i][0]][0]!=='CONST'))
-    throw Error('Only NUMBER nodes can vary in '+wipeFiles[first]);
-  rom.push('  // '+wipeFiles[first], '  rom.add('+families.indexOf(family)+', {'+px.map(q=>'{'+q.join(',')+'}').join(',')+'}, {'+params.join(',')+'}, {');
-  for (const {label,px:code} of group)
-    rom.push('    {"'+label+'", {'+params.map(i=>code[i][4]).join(',')+'}},');
-  rom.push('  });');
-  first=end;
-}
-const romText=[...rom,'}',''].join('\n');
-const paletteFile=join(ui,'../src/vse88/PaletteRom.inc');
-const paletteText=['// Generated by npm run spl:index from ui/spl/libraries/palettes.spl.',
-  'static constexpr Rgb12 STOPS[8][4] = {',
-  ...paletteRows.map(([name,...rgb])=>'  {'+rgb.map(c=>'0x'+c).join(', ')+'}, // '+name),
-  '};',''].join('\n');
-const pixelFile=join(ui,'os/core/micro-pictures.js');
-const pixelText=['// Generated by npm run spl:index from ui/spl/pictures.',
-  'window.S88Pix.loadPalettes('+rows(paletteRows)+');',
-  ...pixels.sort((a,b)=>a.order-b.order).map(({kind,name,graph,about})=>
-    'window.S88Pix.'+kind+'_OWN['+JSON.stringify(name)+'] = '+JSON.stringify({about,graph})+';'), ''].join('\n');
 // The Studio's rack page (ui/rack-studio.js) reads its cabinets and modules from here: each rack file, its cabinet when it
 // is one of a cabinet's patches (cabinet-55-bell is the CABINET 55 patched as a bell), the module menu, and where each
 // modular library lies.
@@ -550,14 +417,11 @@ const libraryText=JSON.stringify(Object.assign(shelf,{songs,tables,studios:shelf
 if (process.argv.includes('--check')) {
   if (libraryText!==library.trimEnd()) { console.error('ui/library-index.json is stale. Run node tools/spl_catalog.mjs --docs to refresh the Library shelf.'); process.exit(1); }
   if (racksText!==read(racksFile)) { console.error('The rack page\'s list is stale. Run npm run spl:index and include ui/spl/racks.json.'); process.exit(1); }
-  if (paletteText!==read(paletteFile)) { console.error('Palette ROM is stale. Run npm run spl:index.'); process.exit(1); }
-  if (romText!==read(romFile)) { console.error('Wipe ROM is stale. Run npm run spl:index.'); process.exit(1); }
-  if (pixelText!==read(pixelFile)) { console.error('Pixel factory is stale. Run npm run spl:index.'); process.exit(1); }
   if (text !== read(out)) { console.error('SPL catalog is stale. Run npm run spl:index and include ui/os/app/spl-catalog.js.'); process.exit(1); }
-} else if (process.env.S88_SPL_CATALOG) { mkdirSync(dirname(out),{recursive:true}); writeFileSync(out,text); writeFileSync(join(dirname(out),'micro-pictures.js'),pixelText); writeFileSync(racksFile,racksText); } // (a translated copy: the screen's two, beside each other; the native ROMs keep the machine's own)
+} else if (process.env.S88_SPL_CATALOG) { mkdirSync(dirname(out),{recursive:true}); writeFileSync(out,text); writeFileSync(racksFile,racksText); } // (a translated copy: the screen's two, beside each other; the native ROMs keep the machine's own)
 else if (process.argv.includes('--docs')) {
   // Update the Library shelf without rewriting the native ROMs or page scripts.
   if (libraryText !== library.trimEnd()) writeFileSync(libraryFile, libraryText);
 }
-else { writeFileSync(paletteFile,paletteText); writeFileSync(out,text); writeFileSync(romFile,romText); writeFileSync(pixelFile,pixelText); writeFileSync(racksFile,racksText); if (libraryText!==library.trimEnd()) writeFileSync(libraryFile,libraryText); }
+else { writeFileSync(out,text); writeFileSync(racksFile,racksText); if (libraryText!==library.trimEnd()) writeFileSync(libraryFile,libraryText); }
 console.log(programs.length + ' SPL files parsed, ' + panels.length + ' panels, ' + studies.length + ' lessons, ' + tutorials.length + ' tutorials.');

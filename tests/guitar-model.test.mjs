@@ -34,7 +34,7 @@ async function play({ preset, op = {}, patchOver = {}, mode = 0, notes, secs }) 
   assert(found, 'a preset named ' + preset);
   const patch = Object.keys(op).length ? resonator(found.patch, op) : structuredClone(found.patch);
   Object.assign(patch, patchOver);
-  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode }] }));
   const total = Math.ceil(secs * sr / block) * block, out = new Float32Array(total);
   const ev = [];
   for (const n of notes) { ev.push([n.t, 0x90, n.key, n.vel ?? 80]); ev.push([n.off, 0x80, n.key, 0]); }

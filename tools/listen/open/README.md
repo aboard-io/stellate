@@ -8,7 +8,7 @@ The other 40 points retain Philharmonia values under **own terms**. Both open ce
 
 [Bowed bass viol](../../../src/stellate88/BowedModels.h) reads the cello points, so it reverts too. Viola and double bass read their own profiles. [KindVoice.cpp](../../../src/stellate88/KindVoice.cpp) also uses the cello profile for material bow motion when the bow speed lane is unset.
 
-Player settings and the 110 acoustic measurements of the pre-refit UI engine remain unchanged in this study. Only 12 of the 60 inside player results also fall in the median interval. The steel pan grant remains unresolved.
+The 110 acoustic measurements use the current engine with the pre-refit gesture curves. The violin body and bow changes and the shorter cello plate resonances changed 14 readings. The cello’s H4–7 drift now falls inside the observed range. Only 15 of the 61 inside player results also fall in the median interval. The steel pan grant remains unresolved.
 
 | Active quantity | Inside | Outside | Too little evidence | No match |
 |---|---:|---:|---:|---:|
@@ -17,8 +17,8 @@ Player settings and the 110 acoustic measurements of the pre-refit UI engine rem
 | Stroke level and attack/body spectra | 0 | 0 | 9 | 9 |
 | Held drift and tremble | 39 | 7 | 4 | 4 |
 | Phrase and repeated tongue | 0 | 0 | 4 | 9 |
-| Bow attack and harmonic drift | 21 | 1 | 3 | 0 |
-| **262 active** | **188** | **8** | **28** | **38** |
+| Bow attack and harmonic drift | 22 | 0 | 3 | 0 |
+| **262 active** | **189** | **7** | **28** | **38** |
 
 The other eight rows are **unused at runtime**. For paired reeds, [the depth ramp](../../../src/stellate88/KindVoice.cpp#L393) starts after 120 ms. The oboe points through 65 ms have finished contributing by 110 ms. They take the open medians and are excluded from the active counts.
 

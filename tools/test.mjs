@@ -20,7 +20,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = process.argv[2] || '', GATE = arg === 'gate', t0 = Date.now();
 const N = Math.max(2, Math.min(4, cpus().length));
 // every tests/NAME.test.mjs but those ctest runs with the engine (so a new unit file needs no line here)
-const UNIT = readdirSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'tests')).filter(f => /\.test\.mjs$/.test(f) && !/^(bridge|voice|vse88|wasm)\./.test(f)).sort().map(f => `tests/${f}`);
+const UNIT = readdirSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'tests')).filter(f => /\.test\.mjs$/.test(f) && !/^(bridge|voice|wasm)\./.test(f)).sort().map(f => `tests/${f}`);
 const TIMED = '^(s88sound|s88smarteq|s88smartmix|s88budget)$';
 
 /** run a command, its output kept; resolves { name, code, out } */

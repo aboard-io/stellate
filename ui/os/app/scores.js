@@ -240,7 +240,15 @@ async function openBuiltIn(entry) {
   return false;
 }
 
+/** @param {Song} song @param {string} [title] */
+async function refresh(song, title) {
+  await window.S88L.presetsReady('patches');
+  window.S88Score.scoreSounds(song, window.S88L.presets.patches || [], title);
+  window.S88Score.balanceEnsemble(song, { ringOut: true });
+  return song;
+}
 const ScoresApi = {
+  refresh,
   available,
   missing,
   shelf,
@@ -271,10 +279,12 @@ C.defs('files', [
       const id = String(a.id || '').trim();
       if (!ID_RE.test(id)) { Host.say(msg('scores-need-id')); return false; }
       const mine = ++turn;
-      const r = await ask('/scores/' + encodeURIComponent(id) + '.spl');
-      if (!r.ok) { Host.say(r.status === 404 ? msg('scores-not-found') : msg('scores-failed')); return false; }
-      const spl = await r.text();
-      const song = await readSongSpl(spl);
+      const [{r, song}] = await Promise.all([
+        ask('/scores/' + encodeURIComponent(id) + '.spl').then(async r =>
+          ({r, song: r.ok ? await readSongSpl(await r.text()) : null})),
+        window.S88L.presetsReady('patches'),
+      ]);
+      if (!song) { Host.say(r.status === 404 ? msg('scores-not-found') : msg('scores-failed')); return false; }
       const rawNote = r.headers.get('x-stellate-score-note');
       let note = '';
       if (rawNote) { try { note = decodeURIComponent(rawNote); } catch { note = ''; } }
@@ -287,7 +297,8 @@ C.defs('files', [
       // (the notes tell a minor key that the signature alone cannot)
       const key = /^(\d{1,2}) (major|minor)$/.exec(r.headers.get('x-stellate-score-key') || '');
       if (key && key[2]) { song.key = Number(key[1]); song.scale = key[2].toUpperCase(); }
-      window.S88Score?.balanceEnsemble?.(song, { ringOut: true });
+      await refresh(song, title);
+      if (mine !== turn) return false;
       const bad = Schema.validate(song);
       if (bad.length) throw new Error(bad[0]);
       if (!A.setSong(song, null, { label: msg('scores-open-label'), quiet: true })) throw new Error(A.songNo);

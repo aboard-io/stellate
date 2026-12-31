@@ -11,7 +11,7 @@ namespace s88::eng {
 constexpr int captureLine = 512; // (3.6 m of air at 48 kHz)
 template <int N> const CaptureShape& captureAt(const CaptureShape (&t)[N], int wave) { return t[std::clamp(wave, 0, N - 1)]; }
 inline const CaptureShape& captureShape(int type, int wave) {
-    return type==OP_PIANO ? CAPTURE_PIANO[0] : type==OP_GUITAR ? captureAt(CAPTURE_GUITAR, wave) :
+    return type==OP_PIANO ? captureAt(CAPTURE_PIANO, wave) : type==OP_GUITAR ? captureAt(CAPTURE_GUITAR, wave) :
            type==OP_STRUCK ? captureAt(CAPTURE_STRUCK, wave) : type==OP_BRASS ? captureAt(CAPTURE_BRASS, wave) :
            type==OP_WIND ? captureAt(CAPTURE_WIND, wave) : type==OP_BUILT ? captureAt(CAPTURE_BUILT, wave) :
            type==OP_HAND ? captureAt(CAPTURE_HAND, wave) :

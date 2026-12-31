@@ -118,7 +118,12 @@ export function glass(files, more = {}) {
   // (what the browser does by itself with what is moved alone or seen, ui/kit/frames.js: here, nothing)
   const Watch = class { observe() {} unobserve() {} disconnect() {} };
   for (const [k, v] of Object.entries({ IntersectionObserver: Watch, ResizeObserver: Watch, KeyframeEffect: class {}, Animation: class { pause() {} cancel() {} } })) win[k] ??= v;
-  win.window = win.globalThis = win; vm.createContext(win); for (const f of files) vm.runInContext(readFileSync(join(root, f), 'utf8'), win, { filename: f });
+  win.window = win.globalThis = win;
+  vm.createContext(win);
+  for (const file of files) {
+    const scripts = file === 'ui/kit/plain.js' ? [file, 'ui/surface-kit.js', 'ui/surface-filter-plot.js', 'ui/surface-meters.js'] : [file];
+    for (const filename of scripts) vm.runInContext(readFileSync(join(root, filename), 'utf8'), win, { filename });
+  }
   /** one pointer: a mouse, a pen or a finger. A finger's moves are heard as touches too, as a browser has them */
   let ids = 0; const fingers = new Set();
   const hand = (kind = 'mouse') => {

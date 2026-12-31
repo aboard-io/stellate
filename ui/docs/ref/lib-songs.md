@@ -43,7 +43,8 @@ Table: Functions of songs
 | [`drums`](#drums) | Makes a track a drum track and gives it a kit. |
 | [`singer`](#singer) | Makes a track a singer, with the patch VOX LEAD. |
 | [`changes`](#changes) | Sets the chord sequence that a section plays. |
-| [`cue`](#cue) | Adds a cue to the picture, a cut or a wipe on one of its layers. |
+| [`film_title`](#film-title) | Adds a title clip. |
+| [`film_lyrics`](#film-lyrics) | Adds a clip that follows a singer’s words. |
 | [`lane_levels`](#lane-levels) | Returns the values of a LEVEL lane from fractions of the level of a track. |
 | [`progression`](#progression) | Writes the chord sequence that has a name. |
 | [`progression_named`](#progression-named) | Returns the number of the chord sequence that has a name. |
@@ -878,37 +879,67 @@ song.progs length: was 1, now 2
 
 See also: [`changes_named`](lib-songs.md#changes-named), [`progression`](lib-room.md#progression), [`scene.prog`](cmd-arrange.md#scene-prog).
 
-## cue
+## film_title
 
 ```text
-cue(bar, ch, what, wipe, beats)
+film_title(layer, start, bars, title)
 ```
 
-Adds a cue to the picture, a cut or a wipe on one of its layers.
+Adds a title clip.
 
-Table: Parameters of cue
+Table: Parameters of film_title
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `bar` | number | The bar it starts on, counted from 0. |
-| `ch` | number | The layer, counted from 0. |
-| `what` | number | 0 cuts the layer in, 1 cuts it out, 2 wipes it in and 3 wipes it out. |
-| `wipe` | number | The number of the wipe, counted from 0. |
-| `beats` | number | How many beats a wipe takes. |
+| `layer` | number | The picture track ID. |
+| `start` | number | The starting bar from 0. |
+| `bars` | number | How many bars to show. |
+| `title` | text | The words to show. |
 
 Returns: `none`.
 
 ```spl alone
 use "songs"
-cue(4, 0, 2, 5, 4)
-say song.video.cues
+video.track action="add" name="Lights"
+film_title(1, 0, 4, "Lights")
 ```
 
 ```result
-[{bar: 4, ch: 0, do: "WIPE IN", wipe: 5, beats: 4}]
+song.videoLab: added a map
 ```
 
-See also: [`vid.cueAdd`](cmd-video.md#vid-cueadd), [`vid.cueWipe`](cmd-video.md#vid-cuewipe).
+See also: [`video.clip`](cmd-video.md#video-clip), [`video.set`](cmd-video.md#video-set).
+
+## film_lyrics
+
+```text
+film_lyrics(layer, start, bars, singer)
+```
+
+Adds a clip that follows a singer’s words.
+
+Table: Parameters of film_lyrics
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `layer` | number | The picture track ID. |
+| `start` | number | The starting bar from 0. |
+| `bars` | number | How many bars to show. |
+| `singer` | number | The sound track with lyrics, from 0. |
+
+Returns: `none`.
+
+```spl alone
+use "songs"
+video.track action="add" name="Lights"
+film_lyrics(1, 0, 4, 0)
+```
+
+```result
+song.videoLab: added a map
+```
+
+See also: [`video.clip`](cmd-video.md#video-clip), [`video.set`](cmd-video.md#video-set).
 
 ## lane_levels
 

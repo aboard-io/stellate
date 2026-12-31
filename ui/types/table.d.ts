@@ -369,6 +369,7 @@ interface S88BenchDial {
 }
 
 interface S88BenchKind {
+  nativeCount?: number;
   id: string;
   about?: string;
   dials: S88BenchDial[];
@@ -828,6 +829,7 @@ interface S88TableRobotApi {
 }
 
 interface StandThingArg {
+  posed?: TableThing | undefined;
   flight?: boolean;
   bare?: boolean;
   v(id: string): number;
@@ -1797,6 +1799,7 @@ interface TapeRoomGuest {
   end?(): void;
   headroom(): number;
   enclosure(): TableRoomBox | null | undefined;
+  crane?(tall: boolean): CameraFrame | null;
   all(): unknown[];
   spots(X: number, Z: number): number[];
   obstacles?(): RoomSafeObstacle[];
@@ -1806,6 +1809,7 @@ interface TapeRoomGuest {
 }
 
 interface TapeRoomState {
+  sel?: string;
   w: number;
   h: number;
   unit: number;
@@ -1853,6 +1857,7 @@ interface TapeRoomInstance {
   all(straight?: boolean): void;
   overview(): void;
   go(list: string[]): void;
+  crane(frame: CameraFrame, slowly?: boolean): void;
   near(pts: TableVec3[], yaw: number, pitch?: number, slowly?: boolean): void;
   about(spot: TableVec3 | null, x: number, y: number, factor: number): void;
   window(spec: { rect: [number, number, number, number]; at: TableVec3; yaw: number; pitch: number; wide: number } | null): void;
@@ -1987,6 +1992,10 @@ interface S88RoomPartsApi {
 }
 
 interface S88RoomsApi {
+  addIO(): void;
+  scoresMissing?(): boolean;
+  visit?(id: string): void;
+  known?(id: string): boolean;
   title(words: string): HTMLElement | string;
   pairs(bar: HTMLElement): void;
   under(words: string): void;
@@ -2094,6 +2103,9 @@ interface TractBoxState {
   path?: { on?: number; from?: { x: number; y: number }; stages?: { x?: number; y?: number; time?: number }[] } | null;
 }
 interface TractBoxOptions {
+  engine?: HTMLElement;
+  operator?: number;
+  singer?: boolean;
   track: number;
   read: () => TractBoxState;
   setSquare: (x: number, y: number, merge: string, pull?: number) => void;
@@ -2226,7 +2238,7 @@ interface S88PlainApi {
   defs(): HTMLElement;
   dragging?: boolean;
   typing?: boolean;
-  _undo?: { mark?(): unknown; gather?(m: unknown): void } | null;
+  _undo?: S88UndoHost | null;
   _waveGroup?: ((name: string) => string) | null;
   _audio?: { context?(): AudioContext | null; masterScope?(): Float32Array | null } | null;
 }
@@ -2301,6 +2313,11 @@ interface Window {
   S88TractBox: S88TractBoxApi;
   S88SpaceCube: S88SpaceCubeApi;
   S88Frames: {
+    modLive?: {
+      each(el: Element, draw: (time: number | null) => void): void;
+      moved(path: string): { read(): number; now(time: number): number | null; far(): number[] } | null;
+      still: boolean;
+    };
     each(look: (now: number) => boolean | void): () => void;
     on(box: Element, look: (now?: number) => boolean | void, gone?: () => void): () => void;
     stir(): void;

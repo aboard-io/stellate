@@ -306,7 +306,7 @@ Finishes, rings, stands and linkages affect drawing, collision or mass.
 `Fitted<P>` runs six preallocated voices per layer. Layered presets carry
 each active model, level and tuning. BUILT graphs and NET racks are
 provisioned before audio starts. The Room mixes the model outputs and
-uses its own acoustics. Track inserts and master processing stay on the track. `Actuator<P>` delivers a blow. Both report MIDI note, travel
+uses its own acoustics. Track inserts and Main processing stay on the track. `Actuator<P>` delivers a blow. Both report MIDI note, travel
 and joint damage in slots 0, 1 and 2. The drawing expands the first
 two through the compiler's frame table. Saved wear uses separate
 triples. `fray, index, percent` reduces that voice's gain or stroke,

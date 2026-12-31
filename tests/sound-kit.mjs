@@ -21,7 +21,7 @@ export function run(secs) {
 export function note(patch, { secs = 1.5, after = 0, skip = 0.1, bpm = 120, rest = 0.5, track = {}, fresh = false } = {}) {
   // Stop before setSong opens a performance with its own voices and dice.
   if (fresh) call('stop');
-  call('setSong', JSON.stringify({ bpm, tracks: [{ mode: 0, level: 80, patch: { algo: 11, slop: 0, width: 0, keytrack: 0, ...patch }, ...track }] }));
+  call('setSong', JSON.stringify({ v: 5, bpm, tracks: [{ mode: 0, level: 80, patch: { algo: 11, slop: 0, width: 0, keytrack: 0, ...patch }, ...track }] }));
   run(0.2); call('noteOn', 0, 60, 100);
   run(skip); const held = run(secs);
   call('noteOff', 0, 60); const gone = run(after);
@@ -29,7 +29,7 @@ export function note(patch, { secs = 1.5, after = 0, skip = 0.1, bpm = 120, rest
 }
 /** a sound played by hand: STEPS are ['on', key], ['off', key], ['pedal', 0 or 127] and numbers, which are seconds. mode: 0 poly, 1 mono, 2 legato */
 export function played(patch, steps, mode = 0) {
-  call('setSong', JSON.stringify({ bpm: 120, tracks: [{ mode, level: 80, patch: { algo: 11, slop: 0, width: 0, keytrack: 0, ...patch } }] })); run(0.2);
+  call('setSong', JSON.stringify({ v: 5, bpm: 120, tracks: [{ mode, level: 80, patch: { algo: 11, slop: 0, width: 0, keytrack: 0, ...patch } }] })); run(0.2);
   const out = steps.flatMap(s => { if (typeof s === 'number') return run(s); engine._s88_midi(0, ...(s[0] === 'pedal' ? [176, 64, s[1]] : [s[0] === 'on' ? 144 : 128, s[1], 100])); return []; });
   engine._s88_midi(0, 176, 64, 0); call('panic'); run(0.5); return out;
 }

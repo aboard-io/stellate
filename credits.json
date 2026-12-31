@@ -428,7 +428,7 @@
       "author": "Alon Zakai and Emscripten contributors",
       "license": "MIT OR NCSA",
       "home": "https://emscripten.org/",
-      "files": ["wasm/build.sh", "ui/s88engine.js", "ui/s88fit.js", "ui/vse88.js"],
+      "files": ["wasm/build.sh", "ui/s88engine.js", "ui/s88fit.js"],
       "text": "wasm/emscripten.LICENSE",
       "in": ["app", "build"],
       "group": "page"
@@ -844,18 +844,6 @@
       "group": "build"
     },
     {
-      "id": "stb",
-      "name": "stb (stb_truetype.h)",
-      "does": "Rasterizes outline fonts into the baked video type ROM.",
-      "author": "Sean Barrett",
-      "license": "MIT OR Unlicense",
-      "home": "https://github.com/nothings/stb",
-      "files": ["tools/vse_fontbake.cpp"],
-      "text": "",
-      "in": ["build"],
-      "group": "build"
-    },
-    {
       "id": "music21",
       "name": "music21",
       "does": "Converts study MIDI and MusicXML scores into SPL measures.",
@@ -1202,6 +1190,18 @@
       "license": "",
       "home": "https://www.w3.org/2021/06/musicxml40/",
       "files": ["ui/os/doc/musicxml.js"],
+      "text": "",
+      "in": ["ideas"],
+      "group": "ideas"
+    },
+    {
+      "id": "pink-trombone",
+      "name": "Pink Trombone",
+      "does": "Inspiration for the interactive vocal tract.",
+      "author": "Neil Thapen",
+      "license": "",
+      "home": "https://dood.al/pinktrombone/",
+      "files": ["ui/kit/tract-box.js"],
       "text": "",
       "in": ["ideas"],
       "group": "ideas"

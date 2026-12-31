@@ -1,6 +1,7 @@
 // Loss Studio tape transport. Each sample has an address on the closed loop.
 // No block-local RNG or delay state, so revisiting the first pass is exact.
 #pragma once
+#include "CopyWord.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -50,7 +51,8 @@ public:
         damage = t.dropout * .01;
     }
 
-    int16_t sample(const int16_t* data, long len, long frame, int ch, double colour = 0) const {
+    template<class T = int16_t, class Source>
+    T sample(const Source& data, long len, long frame, int ch, double colour = 0) const {
         const double phase = double(frame) / double(len);
         // Both channels share one capstan. Integer cycles meet at the splice.
         const double pos = double(frame) +
@@ -61,7 +63,8 @@ public:
             const double frac = p - double(base);
             long i = base;
             if (i < 0 || i >= len) { i %= len; if (i < 0) i += len; }
-            const double a = data[2 * i + ch], b = data[2 * (i+1 == len ? 0 : i+1) + ch];
+            const double a = data[int(2 * i + ch)],
+                         b = data[int(2 * (i+1 == len ? 0 : i+1) + ch)];
             return (a + frac * (b-a)) / 32768.;
         };
         double value = tap(pos) * weights[0];
@@ -79,7 +82,7 @@ public:
         }
         const uint32_t address = uint32_t(frame) * 2u + uint32_t(ch);
         value += noise * (uniform(mix(pass ^ address)) - uniform(mix(pass ^ (address + 0x80000000u))));
-        return int16_t(std::clamp(std::lround(value * 32768.), -32768L, 32767L));
+        return copyWord<T>(value * 32768.);
     }
 
 private:

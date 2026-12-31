@@ -26,7 +26,8 @@ const setJ = (k, v) => { try { store.setItem(k, JSON.stringify(v)); return true;
 /** @type {LocalStandIns} */
 const local = {
   listSongs: () => getJ('s88.songs', /** @type {SongMark[]} */ ([])).map(n => ({ name: n.name, modified: n.modified, png: store.getItem('s88.song.' + n.name) || '' })),
-  saveSong: (name, b64) => { const l = getJ('s88.songs', /** @type {SongMark[]} */ ([])).filter(s => s.name !== name); l.unshift({ name, modified: Date.now() }); store.setItem('s88.song.' + name, b64); return setJ('s88.songs', l); },
+  saveSong: (name, b64) => { const l = getJ('s88.songs', /** @type {SongMark[]} */ ([])).filter(s => s.name !== name); l.unshift({ name, modified: Date.now() }); try { store.setItem('s88.song.' + name, b64); } catch { return false; }
+    return setJ('s88.songs', l); },
   loadSong: name => store.getItem('s88.song.' + name),
   deleteSong: name => { setJ('s88.songs', getJ('s88.songs', /** @type {SongMark[]} */ ([])).filter(s => s.name !== name)); store.removeItem('s88.song.' + name); return true; },
   exportFile: (name, b64, mime) => L.download(name, P.fromB64(b64), mime) ? name : '',
@@ -312,19 +313,20 @@ L.linkSong = song => {
   return recordings.length?{...song,recordings}:song;
 };
 L.songFromLink = async song => {
-  if (!('recordings' in song) || !Array.isArray(song.recordings)) return song;
+  if (!Array.isArray(song?.recordings)) return window.S88Schema.readSong(song);
   /** @type {{ index: number; name: string; rate: number; pcm: string; right?: string; wrap?: boolean }[]} */
   const recordings = song.recordings;
   /** @type {RawSong} */
   const file = { ...song };
   delete file.recordings;
+  file.userSamples=recordings.map(s=>({index:s.index,zone:{sfz:1},right:s.right,wrap:s.wrap}));
+  const checked = readWithSamples(file, recordings.length);
   /** @type {PngSample[]} */
   const samples=recordings.map(s=>{
     const bytes=P.fromB64(s.pcm);
     return {name:s.name,rate:s.rate,root:60,pcm:new Int16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2)};
   });
-  file.userSamples=recordings.map(s=>({index:s.index,zone:{sfz:1},right:s.right,wrap:s.wrap}));
-  return restoreSamples(file,samples);
+  return restoreSamples(checked,samples);
 };
 /** @param {Sample} s */
 function stereoOf(s) {
@@ -337,7 +339,8 @@ L.songPNG = async (name) => {
   if (M.refusedSong !== undefined) throw new Error('Choose Save original in Songs.');
   const song = window.S88Doc.own(), us = L.userSamples();
   const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data || [], v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
-  const {song:file,media} = await L.songWithMedia(JSON.stringify(song));
+  const packed=await P.packFrames(song);
+  const {song:file,media} = await L.songWithMedia(JSON.stringify(packed));
   if (media.length) file.media = media;
   if (name && name !== song.name) file.name = name;
   // an instrument's zone (ui/os/core/instrument.js) keeps its group, keys, layer, tuning and loop (zone: absent for a lone sample)
@@ -346,7 +349,14 @@ L.songPNG = async (name) => {
   if (us.length) file.userSamples = us.map(([s, i]) => ({ index: i, name: s.name, zone: zoneOf(s), ...stereoOf(s) }));
   return P.exportSong(JSON.stringify(L.filmsIn ? await L.filmsIn(file) : file), M, samples);
 };
-/** @template {RawSong} S @param {S} o @param {PngSample[]} samples @returns {Promise<S>} */
+// A file can bring samples absent from the local bank. Only count indices
+// backed by recordings in this file. Nothing has been imported yet.
+/** @param {RawSong} file @param {number} count @returns {RawSong} */
+function readWithSamples(file, count) {
+  const supplied = new Set(file?.userSamples?.slice(0,count).map(x => x.index));
+  return window.S88Schema.readSong(file, supplied);
+}
+/** @param {RawSong} o @param {PngSample[]} samples */
 async function restoreSamples(o,samples) {
   if (samples.length && M.importSample) {
     const tracks = Array.isArray(o.tracks) ? o.tracks : [];
@@ -401,12 +411,14 @@ async function restoreSamples(o,samples) {
         throw Error(s.name+' — '+String(e));
       }
     }
-    for (const track of tracks) for (const t of [track,...track.sounds||[]]) if (t) {
+    /** @param {SoundSlot} t */
+    function remap(t) {
       /** @type {Patch[]} */
       const patches = [];
       if (t.patch) patches.push(t.patch);
       if (t.kit) patches.push(...t.kit);
-      if (Array.isArray(t.layers)) for (const l of t.layers) if (l?.patch) patches.push(l.patch);
+      for (const nested of [...t.layers || [], ...t.sounds || [], ...Object.values(t.units || {})])
+        if (nested) remap(nested);
       for (const p of patches) {
         for (const op of p.ops || []) if (op.type === 'SAMPLE' && typeof op.sample === 'number' && map[op.sample] != null) op.sample = map[op.sample];
         for (const r of p.sampler?.regions || []) {
@@ -415,6 +427,7 @@ async function restoreSamples(o,samples) {
         }
       }
     }
+    for (const track of tracks) remap(track);
     await M.refreshSamples?.();
   }
   delete o.userSamples;
@@ -423,7 +436,8 @@ async function restoreSamples(o,samples) {
 // the song in PNG bytes (its own samples imported into the library first), or null: it is not loaded
 L.songFromPNG = async bytes => {
   const r = await P.importSong(bytes); if (!r) return null;
-  const o = await restoreSamples(JSON.parse(r.json),r.samples);
+  const song = readWithSamples(JSON.parse(r.json), r.samples.length);
+  const o = await restoreSamples(song,r.samples);
   if (Array.isArray(o.media)) { const map = M.audioIn ? await M.audioIn(o.media) : {}; L.remapMedia(o, map); delete o.media; }
   return L.filmsOut ? await L.filmsOut(o) : o;
 };
@@ -439,7 +453,7 @@ L.localBake = (song, t, pi) => {
   const len = pat.len, drum = tr.mode === 3;
   const ks = /** @type {{ key: number, scale: string }} */ (song); // (the schema fills the key and scale)
   const o = M.octave(song, tr);
-  const chain = pat.mangles || /** @type {Track & { mangles?: Mangle[] }} */ (tr).mangles || []; // (a version 2 song's mangles were the track's)
+  const chain = pat.mangles || [];
   for (const [stage, m] of chain.entries()) {
     if (!m.on) continue; const p = m.p || {}, R = rng((p.seed || 1) + 17);
     // On other keyboards run the same note programs as Mangles.cpp, including their scale degrees and copies.

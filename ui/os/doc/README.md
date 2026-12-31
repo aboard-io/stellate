@@ -8,10 +8,11 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - **`S88Ops`**: the ops and pure functions over them.
   - `set(path, value)`, `insert(path, at, item)`, `remove(path, at)`, `move(path, at, n, to)`, `splice`
   - `apply(song, op)`, `applyAll`, `invert`, `invertAll`, `diff(a, b)`, `equal`, `clone`, `get(song, path)`, `describe(op)`
+- **`S88VideoLab`** (`video-lab.js`) validates picture tracks, sources and control addresses.
 - **`S88Schema`**: the song's shape, field by field.
   - `at(path)`: the field's type, range and default.
   - `check(song)` and `checkOp(song, op)`.
-  - `migrate(song)`: an older song brought up to date.
+  - `readSong(song)`: check version 5 and fill document defaults.
   - The constructors: `song`, `track`, `pattern`, `note`, `scene`, `section`, `prog`, `chord`, `lane` ...
   - The lane tables: `LANE`, `LANE_SHAPES`.
 - **`S88Settings`**: the settings in words. What each is called, which group it is in and in what order it matters.
@@ -35,7 +36,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - **`S88Sung`**: the notes sung in a recording (`clip.sung`): found, moved, put in tune, cut and joined, as pure functions.
 - **`S88Heard`** in `heard.js` finds a pattern pass from a song position and maps written notes to piano rows and back. The editor supplies the pass start as `heardAt` in song sixteenths. Commands without it use written keys.
 - **`S88Lock`**: the lines a pitch is drawn to on a track (the key, the chord of the moment, a scale or tuning at its cents), and the grid its time is drawn to. One lock for the sheet and the note editor.
-- **`S88SendsToBuses`**: a song of version 4, whose sends went to effects of their own, with buses in their place.
+- **`S88SendsToBuses`**: build return buses for the composer and library chains.
 - **`S88Chalk`**: what is drawn on a track's sheet, read as notes: `read`, `notes`, `write` (into clips, as ops), `rub`, `change`.
   - Tracks, patterns, scenes, sections, subs, variants, mangles, lanes and notes, e.g. `addTrack`, `removeTrack`,
     `moveSection`, `addSub` ...

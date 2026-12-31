@@ -365,3 +365,183 @@ test('a nonnumeric BPM schedules sixteenths at the default tempo', () => {
     await preview(null,broken).onExport?.(kind,SPLKit.blueprintToAppBundle(starter),starter,starter.state);
   });
 }
+
+test('changing languages refreshes starters, controls, diagnostics and the brief without editing a draft', async () => {
+  const { default: words } = await import('../ui/lib/l10n/index.js');
+  const palette = await SPLKit.loadSdkPalette();
+  const draft = structuredClone(starter);
+  const en = words.lang();
+  try {
+    words.setLang('en-XA', false);
+    const first = palette.templates[0];
+    assert.ok(first);
+    assert.notEqual(first.blueprint.meta.title, draft.meta.title);
+    assert.notEqual(first.blueprint.voices[0]?.name, draft.voices[0]?.name);
+    assert.notEqual(first.blueprint.layout.items?.[0]?.title, draft.layout.items?.[0]?.title);
+    assert.equal(first.blueprint.meta.id, draft.meta.id);
+    assert.deepEqual(first.blueprint.state, draft.state);
+    assert.equal(palette.components[0]?.label, words.t('spl-builder-component-slider'));
+    assert.deepEqual(SPLKit.parseSplApp(SPLKit.blueprintToSpl(draft)).blueprint, draft);
+    const bad = SPLKit.parseSplApp('return no_such_call()');
+    assert.deepEqual(bad.errors, [words.t('spl-builder-unknown-call', { name: 'no_such_call' })]);
+    const dup = SPLKit.validateBlueprint({ ...draft, voices: [...draft.voices, ...draft.voices] });
+    assert.equal(dup.errors[0], words.t('spl-builder-duplicate-voice', { name: 'lead' }));
+    assert.ok(SPLKit.buildLlmPrompt(draft, palette).includes(words.t('spl-brief-goal')));
+  } finally {
+    words.setLang(en, false);
+  }
+  assert.deepEqual(palette.templates[0]?.blueprint, draft);
+});
+
+const omitted = `return app_def(app_meta("untitled"), {},
+  [factory_voice("lead"), model_voice("body"), rack_voice("rack"), synth_voice("synth")], [],
+  col([ui_slider("amt"), ui_choice(), ui_picker(), ui_toggle(), ui_field(), ui_steps(),
+    ui_keyboard(), ui_xy(), ui_button(), card(), tabs_view([tab_item()]),
+    view_factory(), view_model(), view_rack(), view_lab(), view_score(), view_physics(),
+    view_scope(), view_sampler(), view_fifths(), view_chords(), view_mixer(), view_stage(),
+    view_transport(), view_export(), ui_slider("gain", "My gain")]), [], [])`;
+
+test('the same SPL files give identical blueprints, songs and bundles in both languages', async () => {
+  const { default: words } = await import('../ui/lib/l10n/index.js');
+  const { buildPreviewSong } = await import('../apps/spl-preview.mjs');
+  const { loadWorkshop } = await import('../kits/instrument-kit/index.mjs');
+  const workshop = await loadWorkshop();
+  const files = [...SPLKit.APP_TEMPLATES.map(t => SPLKit.blueprintToSpl(t.blueprint)), omitted];
+  assert.equal(files.length, 10);
+  function readFiles() {
+    return files.map(src => {
+      const { ok, blueprint, errors } = SPLKit.parseSplApp(src);
+      assert.ok(ok && blueprint, errors.join(' '));
+      const bundle = SPLKit.blueprintToAppBundle(blueprint);
+      assert.ok(StudioKit.validateAppManifest(bundle.manifest).ok);
+      assert.deepEqual(SPLKit.parseSplApp(bundle.files['app.spl']).blueprint, blueprint);
+      return { blueprint, song: buildPreviewSong(blueprint, blueprint.state, workshop), bundle };
+    });
+  }
+  const english = readFiles();
+  try {
+    words.setLang('en-XA', false);
+    const pseudo = readFiles();
+    for (const [i, result] of pseudo.entries()) {
+      assert.deepEqual(result.blueprint, english[i]?.blueprint);
+      assert.deepEqual(result.song, english[i]?.song);
+      assert.deepEqual(result.bundle, english[i]?.bundle);
+    }
+    const untitled = pseudo.at(-1);
+    assert.ok(untitled);
+    assert.equal(untitled.song.name, 'untitled');
+    assert.equal(untitled.blueprint.meta.title, '');
+    assert.equal(untitled.blueprint.voices[0]?.name, '');
+    assert.equal(untitled.blueprint.layout.items?.[0]?.label, '');
+    assert.doesNotMatch(untitled.bundle.files['app.spl'], /Untitled App|Factory Voice|Amount|Ȧ/);
+  } finally {
+    words.setLang('en', false);
+  }
+});
+
+test('sparse blueprint maps normalize without translated names', async () => {
+  const { default: words } = await import('../ui/lib/l10n/index.js');
+  const normalize = () => SPLKit.normalizeBlueprint({
+    voices: [{}], layout: { kind: 'tabs', tabs: [{ body: { kind: 'slider', key: 'gain' } }] },
+  });
+  const en = normalize();
+  try {
+    words.setLang('en-XA', false);
+    assert.deepEqual(normalize(), en);
+    assert.deepEqual(SPLKit.parseSplApp(SPLKit.blueprintToSpl(en)).blueprint, en);
+  } finally {
+    words.setLang('en', false);
+  }
+});
+
+test('all nine starters keep state and sung words across languages', async () => {
+  const { default: words } = await import('../ui/lib/l10n/index.js');
+  const snapshot = () => SPLKit.APP_TEMPLATES.map(({id, blueprint}) => ({ id, state: structuredClone(blueprint.state) }));
+  const en = snapshot();
+  assert.equal(en.length, 9);
+  try {
+    words.setLang('en-XA', false);
+    assert.deepEqual(snapshot(), en);
+    assert.equal(en.find(t => t.id === 'orbital-choir-cathedral')?.state.lyrics, 'lux aeterna');
+    assert.equal(en.find(t => t.id === 'glass-physics-poly-opera')?.state.libretto, 'o glass heart');
+    for (const { blueprint } of SPLKit.APP_TEMPLATES) {
+      const spl = SPLKit.blueprintToSpl(blueprint);
+      assert.deepEqual(SPLKit.parseSplApp(spl).blueprint, blueprint);
+      for (const [key, text] of [['lyrics', 'lux aeterna'], ['libretto', 'o glass heart']]) {
+        if (key && Object.hasOwn(blueprint.state, key)) {
+          assert.equal(blueprint.state[key], text);
+          assert.equal(spl.split('"' + text + '"').length, 3);
+        }
+      }
+    }
+    assert.equal(SPLKit.SDK_COMPONENTS.find(c => c.id === 'field')?.defaultNode.value, 'la');
+  } finally {
+    words.setLang('en', false);
+  }
+});
+
+test('standalone builder waits for the pending catalog before copying the starter', async () => {
+  const { default: words } = await import('../ui/lib/l10n/index.js');
+  const main = fs.readFileSync(path.join(ROOT, 'apps/app-builder/main.mjs'), 'utf8');
+  const setup = main.slice(main.indexOf('const manifest'), main.indexOf('export const app'));
+  try {
+    const title = await vm.runInNewContext('(async () => {' + setup + 'return initialBlueprint.meta.title;})()', {
+      fetch: async () => ({ json: () => ({}) }), splKit: SPLKit, loadWorkshop: async () => null,
+      window: { S88L10n: { async ready() { await Promise.resolve(); words.setLang('en-XA', false); } } },
+    });
+    assert.equal(words.lang(), 'en-XA');
+    assert.equal(title, words.t('spl-app-starter-instrument-factory-mini-name'));
+  } finally {
+    words.setLang('en', false);
+  }
+});
+
+test('paint missing captions again on language change without changing the draft', async () => {
+  const { default: words } = await import('../ui/lib/l10n/index.js');
+  const code = fs.readFileSync(path.join(ROOT, 'ui/kit/spl-builder.js'), 'utf8');
+  /** @type {Set<string>} */
+  const drawn = new Set();
+  class Element {
+    style = { setProperty() {} };
+    classList = { contains: () => false, add() {} };
+    setAttribute(/** @type {string} */ key, /** @type {string} */ value) {
+      if (key === 'aria-label') drawn.add(value);
+    }
+    addEventListener() {}
+    append() {}
+    replaceChildren() {}
+    querySelector() { return null; }
+    querySelectorAll() { return []; }
+    remove() {}
+  }
+  const ctx = vm.createContext({
+    document: {
+      createElement: () => new Element(), createElementNS: () => new Element(),
+      createTextNode(/** @type {string} */ value) { drawn.add(value); return value; },
+    },
+    window: { S88L10n: words, addEventListener() {}, removeEventListener() {} },
+    S88L10n: words, HTMLInputElement: Element, HTMLTextAreaElement: Element, HTMLElement: Element,
+    container: new Element(), options: { splKit: SPLKit, initialSpl: omitted, initialMode: 'run' },
+  });
+  vm.runInContext(code + '\nconst mounted = S88SplBuilder.mount(container, options);', ctx);
+  const draft = () => vm.runInContext('JSON.stringify(mounted.getBlueprint())', ctx);
+  const original = draft();
+  try {
+    for (const lang of ['en', 'en-XA']) {
+      if (lang !== words.lang()) { drawn.clear(); words.setLang(lang, false); }
+      for (const key of ['spl-default-untitled-app', 'tx-param-amount', 'tx-param-mode', 'tx-fam-choice',
+        'spl-builder-text', 'spl-builder-section', 'spl-builder-effect-lab']) {
+        assert.ok(drawn.has(words.t(key)), lang + ' ' + key);
+      }
+      assert.ok(drawn.has(words.t('spl-builder-toggle', { name: words.t('io-active'), state: 'off' })));
+      assert.ok(drawn.has(words.t('spl-builder-tab-number', { n: 1 })));
+      assert.ok([...drawn].some(s => s.includes(words.t('spl-default-factory-voice'))));
+      assert.ok(drawn.has('My gain'));
+      assert.equal(vm.runInContext('mounted.getSpl()', ctx), omitted);
+      assert.equal(draft(), original);
+    }
+  } finally {
+    vm.runInContext('mounted.dispose()', ctx);
+    words.setLang('en', false);
+  }
+});

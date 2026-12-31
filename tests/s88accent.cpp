@@ -17,7 +17,7 @@ constexpr double SR = 48000;
 constexpr int N = 48000, AT = 1034; // (AT: where the note is: the start of a block of 517, inside one of 64)
 
 std::string song(int model, int accent) {
-    return "{\"tracks\":[{\"mode\":3,\"midiCh\":1,\"kit\":[{\"algo\":11,\"filter\":0,\"level\":60,\"note\":60,\"accent\":" + std::to_string(accent) + ",\"ops\":[{\"type\":\"DRUM\",\"wave\":" + std::to_string(model) +
+    return "{\"v\":5,\"tracks\":[{\"mode\":3,\"midiCh\":1,\"kit\":[{\"algo\":11,\"filter\":0,\"level\":60,\"note\":60,\"accent\":" + std::to_string(accent) + ",\"ops\":[{\"type\":\"DRUM\",\"wave\":" + std::to_string(model) +
            ",\"level\":100,\"env\":{\"a\":0,\"d\":300,\"s\":0,\"r\":300}}]}]}],\"mix\":{\"limiter\":0,\"consoleOn\":0}}";
 }
 enum How { MIDI, PAGE };

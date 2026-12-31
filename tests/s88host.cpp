@@ -45,9 +45,9 @@ std::string makeSong(const std::vector<std::string>& tracks, const std::string& 
         t += (i ? "," : "") + tracks[i];
         pats += (i ? ",0" : "0");
     }
-    return "{\"v\":3,\"name\":\"HOSTTEST\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" +
+    return "{\"v\":5,\"name\":\"HOSTTEST\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" +
            t + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats +
-           "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],"
+           "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[],"
            "\"machine\":{\"dac\":\"CLEAN\"}" + extra + "}";
 }
 
@@ -420,7 +420,7 @@ int main() {
                 "{\"s\":4,\"n\":64,\"l\":4,\"v\":100,\"o\":95}]}]}],"
                 "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],"
                 "\"sections\":[{\"scene\":\"s1\",\"bars\":2}],"
-                "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+                "\"buses\":[]}";
             bool ok = false;
             const Song parsed = songFromJson(Json::parse(songJs, &ok));
             check(ok && parsed.tracks[0].patterns[0].notes[0].o == -90.f && parsed.tracks[0].patterns[0].notes[1].o == 95.f,

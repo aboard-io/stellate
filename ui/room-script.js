@@ -39,7 +39,7 @@ function changes(a, b, g, cmds) {
     if (!same(o.inserts, t.inserts)) { const e = (t.inserts || []).length - (o.inserts || []).length; say(msg('script-effects', { name: n, change: Math.sign(e) }), i, 'effects'); }
     if (out.length === from) say(msg('script-its-settings', { value: n }), i, 'mix'); });
   if (b.tracks.length < a.tracks.length) say(msg('script-removed', { count: a.tracks.length - b.tracks.length }));
-  if (!same(a.vid, b.vid) || !same(a.video, b.video)) say(msg('script-the-video'), null, 'video'); const know = new Set(['name', 'bpm', 'swing', 'key', 'scale', 'sections', 'scenes', 'tracks', 'vid', 'video', 'micro', 'tables']);
+  if (!same(a.drawings, b.drawings) || !same(a.videoLab, b.videoLab)) say(msg('script-the-video'), null, 'video'); const know = new Set(['name', 'bpm', 'swing', 'key', 'scale', 'sections', 'scenes', 'tracks', 'drawings', 'videoLab', 'micro', 'tables']);
   const more = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => !know.has(k) && !same(a[k], b[k])); if (more.length) say(msg('script-settings', { settings: window.S88L10n.list(more.map(k => settingNames[k]?.() || k)) }));
   if (!out.length && (b.tables || []).length > (a.tables || []).length) say(msg('script-wave', { name: nice(b.tables.at(-1).name || msg('script-new-wave')) }));
   if (!out.length && (b.micro || []).length > (a.micro || []).length) say(msg('script-a-design-kept-in-the-song', { name: nice(b.micro[b.micro.length - 1].name) })); return out;
@@ -50,7 +50,6 @@ async function runHere(g, src, values, mine) {
   A.U.track = Math.min(g.U.t, M.song.tracks.length - 1);
   A.U.arrange.at = g.U.k;
   // (a change to a recording works on one picture's entrance: the first of the open part, when none is chosen)
-  if (/^\s*vid\.mangle\b/m.test(src) && A.vid) { const q = A.vid.cues(M.song), ok = i => q[i] && /IN$/.test(q[i].do), v = A.vid.ui(); if (!ok(v.cue)) { const bar = g.secStart(g.U.k), i = q.findIndex((x, j) => ok(j) && x.bar >= bar); v.cue = i < 0 ? q.findIndex((x, j) => ok(j)) : i; } }
   const was = clone(M.song);
   let r;
   if (mine && src === own.get(mine)) {
@@ -154,6 +153,8 @@ function consoleHost(g) {
     clearLog: () => {}, previewNote: (t, n, ms) => g.heard(t, n, 95, ms), hearNotes: (t, ns) => { const step = 15000 / M.song.bpm; for (const x of (ns || []).slice(0, 16)) setTimeout(() => g.heard(t, x.n, x.v || 95, Math.max(110, (x.l || 2) * step * 0.9)), (x.s || 0) * step); }, tunings: () => (root.S88D && root.S88D.TUNINGS) || [], presets: list, presetNamed: n => root.S88Library.named(list(), n),
     applyPreset: (t, p) => g.edit(p.kit ? [root.S88Ops.replaceSound(['tracks', t, 'kit'], p.kit.map((x, k) => M.patch({ note: 36 + k, ...clone(x) })))] : [root.S88Ops.replaceSound(['tracks', t, 'patch'], M.patch(clone(p.patch)))], 'SOUND'), go: id => g.enter(id),
     // (genre house, genre tempo [120, 126], genre hear: ui/genre-book.js, fetched the first time it is asked for)
+    get exportPage() { return root.S88ExportPage; },
+    get genreBook() { return root.S88GenreBook; },
     genres: async (text, push, links) => { if (!root.S88GenreBook) { await root.S88Rooms.need('genre-book.js'); await root.S88Drawers.ready('genres'); root.S88GenreBook.load(M.band.genreBook()); }
       await root.S88GenreBook.repl(text, push, links, { ready: async () => {}, composeGenre: (n, seed) => A.bandMake(n, seed || 1), openComposed: (s, n, hear) => { if (g.openSong(clone(s), n) && hear) g.play(); }, openGenre: k => g.enter('room:compose?genre=' + root.S88GenreBook.record(k).name) }); } };
 }
@@ -248,9 +249,9 @@ root.S88Rooms.made.script = async (el, g, id) => {
         onPlayNote(_vid, midi, vel) { const state = g.U;
           if (state && typeof state === 'object' && 't' in state) call('heard', state.t, midi, vel, 320); },
       });
-    } catch (err) {
+    } catch {
       if (gone) return;
-      call('say', err instanceof Error ? err.message : String(err));
+      call('say', msg('browse-did-not-load', { name: msg('spl-builder-title') }));
       abMode = false;
       desk.hidden = false;
       abHost.hidden = true;

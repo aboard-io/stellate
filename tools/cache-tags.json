@@ -21,21 +21,21 @@
   },
   "fit-worker.js": {
     "tag": "9",
-    "hash": "5759433430116922",
+    "hash": "deedbc01bbfcaf0c",
     "references": "05f643a992c52a76"
   },
   "s88engine.js": {
-    "tag": "v=1219",
-    "hash": "d2143b2227be4748",
-    "references": "934c88565c53ba3a"
+    "tag": "v=1222",
+    "hash": "2b02617abd7665f6",
+    "references": "8364189321480a43"
   },
   "s88fit.js": {
-    "tag": "6",
-    "hash": "644f6ddbe33becee"
+    "tag": "7",
+    "hash": "e56ce74e459757aa"
   },
   "s88fit.wasm": {
-    "tag": "7",
-    "hash": "2807d74f30d3acbd"
+    "tag": "8",
+    "hash": "a9f47f9c6f678e89"
   },
   "sound-ahead.js": {
     "tag": "5",
