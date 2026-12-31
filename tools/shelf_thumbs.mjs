@@ -1,6 +1,7 @@
 // Small photographs of every room the library lists (studios, labs, lessons, the rack page, the whole instruments): each is opened in the page, given time
 // to draw, and photographed. The map and the library show them.
 //   node tools/shelf_thumbs.mjs [names matching]      writes ui/kit/shelf/KIND-ID.webp, about 6 KB each
+//   node tools/shelf_thumbs.mjs --instruments         1280 by 800 model bodies, at most 90000 bytes each
 //   node tools/shelf_thumbs.mjs --missing             those that have none
 //   node tools/shelf_thumbs.mjs --node                offline portraits only (requires cwebp)
 //   SECONDS=8 node tools/shelf_thumbs.mjs lab-X       for a room that has a sound to work out first
@@ -9,14 +10,14 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { subject } from './shelf_subject.mjs';
 import { portrait } from './shelf_portrait.mjs';
-import { UI, photographs, indexPhotos, inNode, projections } from './shelf_catalog.mjs';
+import { UI, panelPhotographs, indexPhotos, inNode, projections } from './shelf_catalog.mjs';
 
 const models = process.argv.includes('--instruments');
 const missing = process.argv.includes('--missing');
 const want = new RegExp(process.argv.slice(2).find(a => !a.startsWith('--')) || '.');
 const out = UI + '/kit/shelf/', W = 480, H = 300;
 mkdirSync(out, { recursive: true });
-const shots = photographs();
+const shots = panelPhotographs();
 const selected = [...shots].filter(([name,address]) =>
   (!process.argv.includes('--node') || inNode(address)) &&
   (!models || address.startsWith('room/model-panel/')) && want.test(name) && !(missing && existsSync(out + name + '.webp')));
@@ -59,11 +60,13 @@ const one = async () => {
   let p = null; for (let x; (x = todo.shift());) try {
     if (p) await p.page.close();
     if (x[0].startsWith('inst-')) {
+      const model = x[1].startsWith('room/model-panel/');
       p = await room(ctx, 'room');
+      if (model) await p.page.setViewportSize({width:1920,height:1280});
       await p.waitForFunction(() => Reflect.get(window, 'S88Table')?.page?.room?.state?.vp);
       const { url, points } = await p.evaluate(portrait, subject(x[1]));
       const data = Buffer.from(url.split(',')[1], 'base64');
-      if (data.length > 40000) throw Error('Portrait exceeds 40 KB');
+      if (data.length > (model ? 90000 : 40000)) throw Error('Portrait exceeds byte budget');
       writeFileSync(out + x[0] + '.webp', data);
       if (points.length) projections[x[0].slice(5)] = points;
       bytes += data.length;

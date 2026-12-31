@@ -64,25 +64,37 @@ const builtBodies = ['plucked-string', 'plucked-string', 'plucked-string', 'bowe
   'finger-bass', 'woodblock-and-log-drum', 'struck-plates-and-tongues', 'harp', 'prepared-piano'];
 const physicalBodies = new Map([[0,'reed-flute'], [1,'flute'], [2,'violin'], [8,'plucked-string'],
   [18,'tabla'], [19,'tabla'], [20,'sample-hand-drums']]);
+// Several pads share one model number. A brush or a side stick changes
+// how the snare is played, and both hands play the same pair of tablas.
+const drums = new Map([
+  ['brush-snare','jazz-snare'],['side-stick','room-snare'],['jazz-hat','closed-hat'],
+  ['jazz-tom','melodic-tom'],['dayan','tabla'],['bayan','tabla']
+]);
 /**
- * @param {{type?:string,wave?:number,instrument?:string} | undefined} op
+ * @param {{type?:string,wave?:number,instrument?:string,inst?:{instrument?:string}} | undefined} op
  * @param {{instrument?:{id?:string}} | undefined} patch
  */
 function photo(op, patch) {
   let id = patch?.instrument?.id || op?.instrument;
-  if (!id && op?.type === 'BUILT') id = builtBodies[op.wave ?? 0];
-  if (!id && op?.type === 'PHYS') id = physicalBodies.get(op.wave ?? 0);
   if (!id && op && root.S88?.INSTRUMENTS) {
+    const built = op.type === 'BUILT' && op.inst?.instrument;
+    const name = built || (op.type === 'PHYS' && root.S88.KINDS?.PHYS?.models?.[op.wave ?? 0]);
+    if (name) {
+      const raw = name.toLowerCase().replaceAll(' ','-'), body = drums.get(raw) || raw;
+      if (root.S88InstrumentPhotos?.includes(body)) id = body;
+    }
     const key = op.type + ':' + op.wave;
     if (!bodies.has(key)) {
       const match = Object.entries(root.S88.INSTRUMENTS).find(([,v]) => v.type === op.type && v.wave === op.wave);
       bodies.set(key, match?.[0]);
     }
-    id = bodies.get(key);
+    id ||= bodies.get(key);
   }
+  if (!id && op?.type === 'BUILT') id = builtBodies[op.wave ?? 0];
+  if (!id && op?.type === 'PHYS') id = physicalBodies.get(op.wave ?? 0);
   if (!id || !root.S88InstrumentPhotos?.includes(id)) return null;
   const file = 'kit/shelf/inst-' + id + '.webp';
-  return { src: 'S88Plugin' in root ? file.replaceAll('/', '__') : file, points: root.S88InstrumentPoints?.[id] };
+  return { id, src: 'S88Plugin' in root ? file.replaceAll('/', '__') : file, points: root.S88InstrumentPoints?.[id] };
 }
 /**
  * @param {Operator} op @param {Patch} patch @param {number} w @param {number} h
@@ -99,6 +111,274 @@ function scene(op, patch, w, h, more = {}) {
 }
 const words = (z, patch) => ({ how: z.t.say(z.now),
   mics: z.on ? msg('model-pictures-mics-away', { far: X.cm(far(patch)) }) : msg('model-pictures-no-mics') });
+
+// Keep the image and the contacts in the same 640 by 400 space. Use the
+// letterbox for the grips, reserving just enough space when the fit is close.
+// Each grip owns a disjoint slot even at the two limits of its travel.
+/** @param {number} w @param {number} h @param {number} count */
+function layout(w, h, count) {
+  const n = Math.ceil(count / 2) || 1, edge = count ? 44 : 0;
+  const sides = h >= (n + 1) * edge && (w - 2 * edge) / 640 >= (h - 2 * edge) / 400;
+  const scale = Math.min((w - (sides ? 2 * edge : 0)) / 640, (h - (sides ? 0 : 2 * edge)) / 400);
+  const width = 640 * scale, height = 400 * scale;
+  const left = (w - width) / 2, top = (h - height) / 2;
+  // Leave the last corner free for the switch.
+  const slot = (/** @type {number} */ i) => ((sides ? h : w) - (i < n ? 0 : edge)) / n;
+  function at(/** @type {number} */ i, /** @type {number} */ value) {
+    const along = (i % n + .5) * slot(i) + (value - .5) * Math.min(96, slot(i) - edge) * (sides ? -1 : 1);
+    const across = i < n ? edge / 2 : (sides ? w : h) - edge / 2;
+    return sides ? [across, along] : [along, across];
+  }
+  return { width, height, left, top, scale, sides, at, slot, n };
+}
+
+/** @typedef {HTMLElement & {share:number, sees(v:number,live?:boolean):void, stands():number, stand(up:boolean):void,
+ * turn(f:number,id:string,live:boolean,start:number):void, put(v:number,id:string,live:boolean):void,
+ * settle():void, shown?:(live:boolean)=>void, modulated?:(now:number|null,range?:number[])=>void}} PortraitBar
+ * @typedef {{src:string,points?:number[][],id?:string}} Portrait */
+let gesture = 0;
+const pinned = new Set();
+let lastTouch = '', until = 0;
+/** @param {Portrait} picture @param {string} name @param {PortraitBar[]} bars */
+function portrait(picture, name, bars) {
+  const { h } = root.S88Plain, points = picture.points;
+  const img = h('img', { src: picture.src, loading: 'lazy', decoding: 'async', alt: name, draggable: 'false' });
+  const box = h('div', { class: 'mp-portrait', role: 'group', 'aria-label': name }, img);
+  if (!points?.length) return box;
+  const controls = bars.filter(b => b.turn);
+  if (!controls.length) return box;
+  // Remember the switch across a dock repaint. Pointer focus must not
+  // keep a touch preview alive once the finger has gone.
+  const identity = picture.src + ':' + controls[0]?.dataset.k;
+  const help = msg('model-pictures-handles-help');
+  const pin = h('button', {type:'button', class:'mp-pin', title:help,
+    'aria-label':msg('model-pictures-handles'), 'aria-description':help,
+    'aria-pressed':String(pinned.has(identity))}, h('i', {'aria-hidden':'true'}));
+  box.append(pin);
+  let over = false, focused = false, touching = false, timer = 0;
+  const reveal = () => {
+    clearTimeout(timer);
+    const left = lastTouch === identity ? until - performance.now() : 0;
+    box.classList.toggle('mp-open', over || focused || touching || left > 0 || pinned.has(identity));
+    if (left > 0 && !touching) timer = setTimeout(reveal, Math.ceil(left));
+  };
+  pin.addEventListener('click', () => {
+    if (pinned.has(identity)) pinned.delete(identity);
+    else pinned.add(identity);
+    pin.setAttribute('aria-pressed', String(pinned.has(identity)));
+    reveal();
+  });
+  reveal();
+  box.addEventListener('pointerenter', (/** @type {PointerEvent} */ e) => {
+    if (e.pointerType !== 'touch') { over = true; reveal(); }
+  });
+  box.addEventListener('pointerleave', (/** @type {PointerEvent} */ e) => {
+    if (e.pointerType === 'touch') return;
+    over = false;
+    if (lastTouch === identity) until = 0;
+    reveal();
+  });
+  // Hold ends at window capture, before the dock repaints. A replacement
+  // portrait inherits the time left on the same instrument.
+  const touch = (/** @type {PointerEvent} */ e) => {
+    if (e.pointerType !== 'touch') return;
+    touching = e.type === 'pointerdown';
+    lastTouch = identity;
+    until = performance.now() + 3000;
+    reveal();
+  };
+  box.addEventListener('pointerdown', touch, true);
+  box.addEventListener('pointerup', touch, true);
+  box.addEventListener('pointercancel', touch, true);
+  const schema = picture.id && root.S88InstrumentKit?.instrumentRegistry?.[picture.id]?.spec?.controls;
+  const lines = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  lines.setAttribute('aria-hidden', 'true');
+  box.append(lines);
+  let fit = layout(320, 288, controls.length);
+  const contacts = controls.map((bar, i) => {
+    const key = bar.dataset.param || bar.dataset.k?.split('.').pop();
+    const index = schema ? schema.findIndex((/** @type {{key:string}} */ c) => c.key === key) : -1;
+    const [x = 320, y = 200] = points[Math.floor((index < 0 ? i : index) / 2)] || [];
+    return { x, y, bar, key, slot:i };
+  });
+  // The same edit and undo boundary for a visible grip and the body itself.
+  /** @param {PointerEvent} e @param {typeof contacts} candidates */
+  function drag(e, candidates) {
+    if (e.button || !candidates.length) return;
+    const id = 'portrait' + ++gesture;
+    let vertical = fit.sides, start = 0, from = 0;
+    /** @type {PortraitBar | undefined} */ let bar;
+    const end = () => {
+      if (!bar) return;
+      bar.sees(bar.stands());
+      bar.settle();
+    };
+    if (!root.S88Hold.start(e, {
+      move(/** @type {PointerEvent} */ q) {
+        const dx = q.clientX - e.clientX, dy = e.clientY - q.clientY;
+        if (!bar) {
+          if (!dx && !dy) return;
+          // A projection normally serves two controls. Lock the axis on
+          // the first move. A third setting can take a diagonal drag.
+          let i = 0;
+          if (candidates.length > 1) {
+            vertical = Math.abs(dy) > Math.abs(dx);
+            i = vertical ? 1 : 0;
+            if (candidates.length > 2 && Math.abs(dx) * .6 < Math.abs(dy) && Math.abs(dy) * .6 < Math.abs(dx)) i = 2;
+          }
+          bar = candidates[i]?.bar;
+          if (!bar) return;
+          start = bar.stands();
+          from = bar.share;
+          bar.sees(start, true);
+        }
+        bar.turn(from + (vertical ? dy : dx) / (q.shiftKey ? 600 : 120), id, true, start);
+      },
+      end, cancel() { bar?.turn(from, id, true, start); end(); }
+    })) return;
+    e.preventDefault(); e.stopPropagation();
+    if (doc.activeElement instanceof HTMLElement && (box.contains(doc.activeElement) || controls.some(b => b === doc.activeElement))) {
+      doc.activeElement.blur();
+    }
+    box.setPointerCapture?.(e.pointerId);
+  }
+  // Transparent hit areas allow ordinary scrolling everywhere else.
+  const hits = points.map(() => h('span', {class:'mp-hit', 'aria-hidden':'true'}));
+  box.append(...hits);
+  box.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
+    if (e.target instanceof Node && pin.contains(e.target)) return;
+    const rect = box.getBoundingClientRect();
+    let distance = 22;
+    /** @type {typeof contacts[number] | undefined} */ let nearest;
+    for (const c of contacts) {
+      const d = Math.hypot(e.clientX-rect.left-fit.left-c.x*fit.scale, e.clientY-rect.top-fit.top-c.y*fit.scale);
+      if (d < distance) { distance = d; nearest = c; }
+    }
+    if (nearest) {
+      const {x,y} = nearest;
+      drag(e, contacts.filter(c => c.x === x && c.y === y));
+    }
+  });
+  const grips = contacts.map(contact => {
+    const { x, y, bar, key } = contact;
+    const stem = doc.createElementNS('http://www.w3.org/2000/svg', 'line');
+    lines.append(stem);
+    const label = bar.getAttribute('aria-label') || name;
+    const grip = h('span', { class: 'ml-grip', role: 'slider', tabindex: 0, 'aria-label': label,
+      'data-k': bar.dataset.k + '.photo', 'data-key': key }, h('i'), h('span', {class:'mp-label'}, label));
+    const point = h('span', {class:'mp-point', 'aria-hidden':'true'});
+    box.append(point, grip);
+    let held = false, hover = false;
+    const light = () => {
+      const on = held || hover || doc.activeElement === grip || doc.activeElement === bar;
+      for (const part of [bar, grip, stem, point]) part.classList.toggle('mp-lit', on);
+    };
+    grip.addEventListener('pointerenter', (/** @type {PointerEvent} */ e) => {
+      hover = e.pointerType !== 'touch'; light();
+    });
+    grip.addEventListener('pointerleave', () => { hover = false; light(); });
+    grip.addEventListener('focus', () => { focused = true; reveal(); light(); });
+    grip.addEventListener('blur', () => { focused = false; reveal(); light(); });
+    bar.addEventListener('focus', light);
+    bar.addEventListener('blur', light);
+    /** @type {number|null} */ let now = null;
+    /** @type {number[]|undefined} */ let reach;
+    const draw = () => {
+      const [cx, cy] = fit.at(contact.slot, held || now == null ? bar.share : now);
+      grip.style.left = cx + 'px';
+      grip.style.top = cy + 'px';
+      if (!fit.sides) {
+        const [center] = fit.at(contact.slot, .5);
+        grip.style.setProperty('--offset', (center - cx) + 'px');
+      }
+      stem.setAttribute('x2', String(cx));
+      stem.setAttribute('y2', String(cy));
+    };
+    const prior = bar.shown;
+    bar.shown = live => {
+      prior?.(live);
+      held = !!live;
+      light();
+      for (const attr of ['min','max','now','text']) {
+        const field = 'aria-value' + attr;
+        grip.setAttribute(field, bar.getAttribute(field) || '');
+      }
+      grip.title = label + ' · ' + bar.getAttribute('aria-valuetext');
+      draw();
+    };
+    bar.modulated = (v, range) => {
+      if (range !== reach) {
+        reach = range;
+        grip.classList.toggle('routed', !!range);
+        grip.style.setProperty('--lo', String(range?.[0] ?? 0));
+        grip.style.setProperty('--hi', String(range?.[1] ?? 0));
+      }
+      if (now !== v) {
+        now = v;
+        point.classList.toggle('mp-moving', v != null);
+        point.style.setProperty('--travel', ((v ?? .5) - .5) * 18 + 'px');
+        draw();
+      }
+    };
+    bar.shown(false);
+    grip.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
+      const min = Number(bar.getAttribute('aria-valuemin')), max = Number(bar.getAttribute('aria-valuemax'));
+      const step = max - min < 1 ? (max - min) / 100 : 1;
+      const delta = { ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1, PageUp:10, PageDown:-10 };
+      const by = Reflect.get(delta, e.key);
+      if (!by && e.key !== 'Home' && e.key !== 'End') return;
+      e.stopPropagation(); e.preventDefault();
+      const v = e.key === 'Home' ? min : e.key === 'End' ? max : bar.stands() + by * step * (e.shiftKey ? 10 : 1);
+      bar.put(clamp(v,min,max), 'key:' + bar.dataset.k, false);
+    });
+    grip.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => drag(e, [contact]));
+    return () => {
+      const px = fit.left + x * fit.scale, py = fit.top + y * fit.scale;
+      stem.setAttribute('x1', String(px));
+      stem.setAttribute('y1', String(py));
+      point.style.left = px + 'px';
+      point.style.top = py + 'px';
+      grip.style.setProperty('--slot', fit.slot(contact.slot) + 'px');
+      grip.classList.toggle('mp-last', contact.slot >= fit.n);
+      grip.setAttribute('aria-orientation', fit.sides ? 'vertical' : 'horizontal');
+      draw();
+    };
+  });
+  const observer = new ResizeObserver(entries => {
+    for (const {contentRect: {width, height}} of entries) {
+      if (!width || !height) continue;
+      fit = layout(width, height, grips.length);
+      Object.assign(img.style, {width:fit.width+'px',height:fit.height+'px',left:fit.left+'px',top:fit.top+'px'});
+      // Keep keyboard order equal to the sliders. Visually place each bank
+      // nearest its contacts and in projection order to avoid crossing stems.
+      const across = fit.sides ? 'x' : 'y', along = fit.sides ? 'y' : 'x';
+      const sorted = contacts.slice().sort((a,b) => a[across] - b[across]);
+      const split = Math.ceil(sorted.length / 2);
+      for (const start of [0,split]) {
+        sorted.slice(start,start+split).sort((a,b) => a[along] - b[along])
+          .forEach((c,i) => { c.slot = start+i; });
+      }
+      points.forEach(([x=320,y=200],i) => {
+        const hit = hits[i];
+        if (hit) { hit.style.left = fit.left+x*fit.scale+'px'; hit.style.top = fit.top+y*fit.scale+'px'; }
+      });
+      grips.forEach(update => update());
+    }
+  });
+  observer.observe(box);
+  img.addEventListener('error', () => { observer.disconnect(); box.replaceChildren(name); });
+  return box;
+}
+
+/** Keep all eight in a single section. A prepacked pile bypasses shape
+ * folding (including the envelope) and preserves the native binding order.
+ * @param {Portrait} picture @param {string} name @param {PortraitBar[]} list */
+function panel(picture, name, list) {
+  list.forEach(bar => bar.stand?.(false));
+  const pile = root.S88Plain.h('div', { class:'rg-pile', style:{'--rows':4} }, list);
+  return { cls:'inst mp-card', all:true, sections:[{ w:[1,1,99], fits:true,
+    body:() => portrait(picture,name,list), list:[Object.assign(pile,{across:2,down:99})] }] };
+}
 
 // ================================================================== a grip
 const TALL = 26, REACHED = 44, NEXT = 40 /* (as near as two of them come, one over the other) */, wide = name => 36 + String(name).length * 8.5;
@@ -439,5 +719,5 @@ const mics = t => { const p = patchOf(t); if (p) { turn++; put(t, { micPair: mic
 const spot = (op, [x, y], w, h, bare = false) => { const s = X.of(op); return s ? lie(s, w, h, bare ? 20 : footOf(w)).to([x * s.w, y * s.d]) : null; };
 /** how it is played at its settings, in words */
 const how = (op, patch, key) => { const z = scene(op, patch, 600, 400, { key }); return z ? words(z, patch).how : ''; };
-root.S88ModelPictures = { photo, spot, how, host(x) { if (!host && doc) { host = x; bind(); } }, tick, mics, draw, beside };
+root.S88ModelPictures = { photo, layout, portrait, panel, spot, how, host(x) { if (!host && doc) { host = x; bind(); } }, tick, mics, draw, beside };
 })(typeof window !== 'undefined' ? window : globalThis);

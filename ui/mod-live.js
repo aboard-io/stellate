@@ -237,15 +237,17 @@ function bar(e) {
   const far = h('s', { class: 'mv-far' }), now = W.S88Frames.alone(h('s', { class: 'mv-now' })), up = () => e.classList.contains('up');
   way.append(far, now);
   const share = along(e, m.read());
+  /** @type {number[]|undefined} */ let range;
   let at = null, shown = '', stood = null;
-  return { e, m, off() { far.remove(); now.remove(); }, draw(time) {
+  return { e, m, off() { e.modulated?.(null); far.remove(); now.remove(); }, draw(time) {
     const v = m.read(), stands = up();
     if (v !== at) {
       at = v;
-      const [a, b] = m.far(v).map(share);
+      const [a, b] = range = m.far(v).map(share);
       far.style.setProperty('--a', a.toFixed(4)); far.style.setProperty('--b', b.toFixed(4));
     }
     const x = time == null ? m.far(v)[1] : m.now(time), n = x == null ? '' : (share(x) * 100).toFixed(1);
+    e.modulated?.(n ? +n/100 : null, range);
     if (now.hidden !== (n === '')) now.hidden = n === '';
     if (n !== shown || stands !== stood) { shown = n; stood = stands; if (n) now.style.transform = stands ? `translateY(-${n}%)` : `translateX(${n}%)`; }
   } };

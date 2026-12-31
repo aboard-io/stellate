@@ -25,7 +25,7 @@ export function subject(address) {
   const bodies = { trombone:'tenor-trombone', 'plunger-trombone':'tenor-trombone',
     'alto-sax':'alto-sax', cello:'bowed-cello' };
   const kind = method === 'room-model' ? source :
-    method === 'model-panel' && voice?.thing ? bodies[source] || String(voice.thing) : '';
+    method === 'model-panel' ? bodies[source] || voice?.thing || source : '';
   const skip = ['pull', 'mark', 'hand', 'stand', 'mic', 'upright', 'stem', 'socket'];
   if (kind === 'clarinet') {
     skip.push('foot','post','feet','nut','puff','paddle','mouth','skin','cheek','pleat','fold',
@@ -42,7 +42,8 @@ export function subject(address) {
       kaval:'ney', quena:'ney', khaen:'sho' };
     const body = variants[source] || source;
     if (['pipa','bouzouki','tres','theorbo','resonator','guqin','qanun','pedal-steel','melodica','ney','sho',
-         'santur','gyil','haegeum','gayageum','janggu','guiro','washboard','sleigh-bells','jaw-harp','cuica'].includes(body))
+         'santur','gyil','haegeum','gayageum','janggu','guiro','washboard','sleigh-bells','jaw-harp','cuica',
+          'shaker','darbuka','djembe','frame-drum','cajon','claves','triangle'].includes(body))
       return { ...plan, study: serialise(study(body)) };
   }
   if (!instruments.has(kind)) return plan;

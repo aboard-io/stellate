@@ -18,7 +18,7 @@ interface PlugParam {
 type PlugMapping = Record<string,PlugMove[]>
 type PlugTable = Record<string,Record<string,{is:string;since:number}>>
 interface PlugMeta extends PluginEntry {
-  labels?:string[][];info:{group:string;picture?:string;words?:string;icon?:string;color?:string;ref?:string}[]
+  labels?:string[][];info:{group:string;picture?:string;body?:string;words?:string;icon?:string;color?:string;ref?:string}[]
 
   ids:string[]; params:PlugParam[]; presets:string[]; keyed:boolean
 }
@@ -183,7 +183,10 @@ interface PlugModel {
 }
 interface PlugWindow {
   S88:PlugModel
-  S88ModelPictures:{host(o:{song():PlugSong;command(id:string,args:{fields:[string|(string|number)[],number][]}):void;render():void}):void;tick():void;mics(t:number):void}
+  S88ModelPictures:{
+    photo(op:object|undefined,patch:object):object|null
+    portrait(picture:object,name:string,bars:HTMLElement[]):HTMLElement
+    host(o:{song():PlugSong;command(id:string,args:{fields:[string|(string|number)[],number][]}):void;render():void}):void;tick():void;mics(t:number):void}
   S88FxFace:{face(host:object,opts:object):HTMLElement & {show():void}}
   S88Frames:{stir():void;on(node:Node,draw:(now:number)=>boolean):()=>void}
   S88Surface:object;S88ModDrag(g:object):object

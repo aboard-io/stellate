@@ -329,11 +329,14 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
       // Both grips edit the same controls as the cutaway. Keep the stem
       // rooted on the projected contact even when the capsule moves.
       const [x,y] = anchors[section];
+      paired = kind === 'bow' && section < 2;
       for (const [i,value] of [a,b].entries()) {
-        const cx = Math.max(108, Math.min(532, x)) + (value-.5)*120;
-        const cy = Math.max(96, Math.min(304, y)) + (i ? 48 : -48);
-        axes[i] = [120,0];
-        handles[i].setAttribute('aria-orientation','horizontal');
+        const up = paired && section === i;
+        const cx = Math.max(168, Math.min(472, x)) + (paired ? (i ? 60 : -60) : 0) + (up ? 0 : (value-.5)*120);
+        const cy = Math.max(110, Math.min(290, y)) + (i ? 48 : -48) - (up ? (value-.5)*120 : 0);
+        axes[i] = up ? [0,-120] : [120,0];
+        arrows[i].setAttribute('transform', up ? 'rotate(90)' : 'rotate(0)');
+        handles[i].setAttribute('aria-orientation',up ? 'vertical' : 'horizontal');
         base(line('M'+x+' '+y+'L'+cx+' '+cy,blue,3),dot(x,y,5,blue));
         handles[i].setAttribute('transform','translate('+cx+' '+cy+') scale(1.4)');
       }
@@ -1266,6 +1269,8 @@ function face(options) {
     tabs.hidden = state.mode !== 'edit';
     mark(tabs, 'part', state.section);
     figure.querySelector('.ml-pointer')?.remove();
+    picture.replaceChildren(figure);
+    if (zone) figure.append(zone);
     if (state.mode === 'edit') {
       if (!lesson.parentElement || view.firstElementChild !== picture) view.replaceChildren(picture, lesson, tabs, detail);
       if (points && pictureUrl) {
@@ -1281,6 +1286,11 @@ function face(options) {
     } else if (state.mode === 'play') {
       view.replaceChildren(picture, detail);
       detail.replaceChildren(heading(text('controls'), name), ...parts.map(group));
+      if (pictureUrl && root.S88ModelPictures) {
+        const body = root.S88ModelPictures.portrait({id:spec.id, src:pictureUrl, points}, name, [...sliders.values()]);
+        for (const grip of body.querySelectorAll('.ml-grip')) keyboard(grip);
+        picture.replaceChildren(body, ...(zone ? [zone] : []));
+      }
     } else {
       view.replaceChildren(picture, detail);
       refresh(true);

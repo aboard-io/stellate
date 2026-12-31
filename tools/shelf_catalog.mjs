@@ -99,3 +99,15 @@ export function photographs() {
     list.set('inst-' + id, 'room/model-panel/' + id);
   return list;
 }
+
+// Individual raw drum voices have a Sound panel but no picker entry.
+// The Synth Book also plays the Room gong on its own page.
+// A side stick and a brush stroke use the same snare as a regular hit.
+export function panelPhotographs() {
+  const shots = photographs();
+  for (const id of ['jazz-kick','jazz-snare','room-kick','room-snare','closed-hat','open-hat',
+    'gong','floor-tom','jazz-ride','crash','conga','bongo','tambourine','cowbell',
+    'shaker','darbuka','djembe','frame-drum','cajon','claves','triangle'])
+    shots.set('inst-'+id, 'room/model-panel/'+id);
+  return shots;
+}

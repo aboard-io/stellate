@@ -69,3 +69,19 @@
 /* what went in and what comes out, as the picture above draws them */
 .bk [data-seg='dry']::before, .bk [data-seg='wet']::before { content: ''; display: inline-block; width: 16px; margin-right: 6px; vertical-align: middle; border-top: 2px dashed rgba(34, 30, 25, .6); }
 .bk [data-seg='wet']::before { border-top: 3px solid #b3341a; }
+
+.lf-sketch > .mp-portrait { height: min(60vh, 576px); min-height: 240px }
+.lf:has(.mp-portrait) .lf-dials { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+@media (min-width: 821px) {
+  .lf:has(.mp-portrait) { display: grid; grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); column-gap: 18px }
+  .lf:has(.mp-portrait) > * { grid-column: 1 / -1 }
+  .lf:has(.mp-portrait) > .lf-sketch { grid-column: 1; grid-row: 3 }
+  .lf:has(.mp-portrait) .lf-row { display: contents }
+  .lf:has(.mp-portrait) .is-dials { grid-column: 2; grid-row: 3; align-self: center; padding-inline: 0; border: none }
+  .lf:has(.mp-portrait) .is-in, .lf:has(.mp-portrait) .is-out { grid-row: 4 }
+}
+@media (max-width: 820px) {
+  .lf-sketch > .mp-portrait { height: calc(62.5vw + 60px) }
+  .lf:has(.mp-portrait) .lf-row { grid-template-columns: minmax(0,1fr) }
+  .lf:has(.mp-portrait) .is-dials { order: -1; padding-inline: 0; border: none }
+}

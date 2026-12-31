@@ -276,3 +276,4 @@
 .rg[data-part] .rg-pic path { stroke:var(--c) }
 .rg[data-part] .rg-way s:not(.ff-position) { background:var(--c) }
 .pl select[data-part] { color:var(--ink); background:var(--fx-paper) }
+:root { --portrait-ground: #4f5661; --portrait-blue: #1366cd }

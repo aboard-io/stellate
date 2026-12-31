@@ -336,3 +336,15 @@
   font: inherit;
 }
 .ml-fitted .ml-figure:has(.ml-zone) { --ml-zone-space: 48px }
+
+.model-lab[data-view=play] .ml-picture:has(.mp-portrait) {
+  background: var(--portrait-ground); grid-template: minmax(0,1fr) / minmax(0,1fr);
+}
+.model-lab[data-view=play] .ml-zone { position: static; grid-row: 2 }
+@container face (width >= 960px) {
+  .model-lab[data-view=play] .ml-view { grid-template-columns: 52% minmax(0,1fr) }
+}
+@container face (width < 960px) {
+  .model-lab[data-view=play] .mp-portrait { height: auto; aspect-ratio: 8 / 5 }
+  .model-lab[data-view=play] .mp-portrait:has(.ml-grip) { height: calc(62.5cqw + 78px) }
+}

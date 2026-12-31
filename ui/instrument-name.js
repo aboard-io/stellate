@@ -58,6 +58,7 @@ W.S88InstrumentName = {
       const sound = match.entry.sounds[match.sound];
       name = sound?.for.startsWith('family:') ? sound.name : match.entry.name;
     }
+    name = name.replace(/, model$/i, '');
     const picture = match?.entry.picture;
     const label = W.S88L10n.t('instruments-choose');
     const button = h('button', { type: 'button', class: 'pl-b instrument-name', 'data-k': 'instrument.pick.' + t,
