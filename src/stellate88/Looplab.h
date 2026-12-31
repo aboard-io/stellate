@@ -41,7 +41,7 @@ class Looplab {
                 else if (target!=v) { target=v; left=96; }
             }
             float step() {
-                if (left && --left) value+=(target-value)/(left+1);
+                if (left && --left) value+=(target-value)/float(left+1);
                 else value=target;
                 return value;
             }
@@ -63,7 +63,7 @@ class Looplab {
         }
         int capacity = 0;
         void balance(float pan) {
-            if (!pan) { panL = panR = 1; return; }
+            if (pan == 0) { panL = panR = 1; return; }
             const double angle = (std::clamp(pan,-100.f,100.f)+100.) * .007853981633974483;
             panL = pan >= 100 ? 0 : float(1.4142135623730951*s88m::cos(angle));
             panR = float(1.4142135623730951*s88m::sin(angle));
@@ -275,7 +275,7 @@ public:
                 d.blend(on,x,y,l,r);
             }
             wet += slide*(target-wet);
-            if (!target && wet<1e-5f) wet=0;
+            if (target == 0 && wet<1e-5f) wet=0;
             engaged=std::clamp(engaged+(playing?1:-1),0,96);
             if (wet==0 || !engaged) continue;
             // The deck fades already weight the wet sum. Return the dry

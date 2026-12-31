@@ -63,7 +63,8 @@ public:
             const double frac = p - double(base);
             long i = base;
             if (i < 0 || i >= len) { i %= len; if (i < 0) i += len; }
-            const double a = data[2 * i + ch], b = data[2 * (i+1 == len ? 0 : i+1) + ch];
+            const double a = data[int(2 * i + ch)],
+                         b = data[int(2 * (i+1 == len ? 0 : i+1) + ch)];
             return (a + frac * (b-a)) / 32768.;
         };
         double value = tap(pos) * weights[0];
