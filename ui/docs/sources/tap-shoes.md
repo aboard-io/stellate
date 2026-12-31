@@ -2,8 +2,8 @@
 
 [All instrument sources](index.md) · Instrument ID: `tap-shoes`
 
-- **Verdict:** `unknown`
-- **What was learned:** The floor sound borrows the cajon response.
+- **Verdict:** `clean`
+- **What was learned:** HAND 2 uses estimated metal plates and shoe contacts. Its floor is skin 22, the VCSL cajon panel transposed up a third with faster decay. Cajon_hit3 and Cajon_hit1 WAVs, Versilian Studios, retrieved 2026-12-15, CC0 1.0 under the VCSL README. No shoe recording or group clap timing.
 - **Tool / pipeline:** `SPL instrument definition`
 - **Inherited from:** `HAND`
 - **Definition:** `ui/spl/instruments/tap-shoes.spl`
@@ -12,8 +12,7 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `claps` | Four solo and six group claps | unknown | unknown | `unknown` | Reference named only as far as the measurement notes permit. |
-| `vcsl` | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | `open` | Recording attribution according to the local family README. No external license verification. |
+| `vcsl` | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | `open` | Versilian Studios dedicates the recordings under CC0 in the collection README and at https://versilian-studios.com/vcsl/. |
 
 ## Outputs
 
@@ -22,7 +21,12 @@
 ## Evidence
 
 - `ui/spl/instruments/tap-shoes.spl:1`
-- `docs/HANDS.md:59`
+- `f009b7f3d`
+- `tools/model-lab-voices.json:28614`
+- `src/stellate88/HandBlows.cpp:193`
+- `src/stellate88/HandBlows.cpp:225`
+- `tools/pluck/skins.py:41`
+- `docs/HANDS.md:66`
 
 ## Shared layer note
 

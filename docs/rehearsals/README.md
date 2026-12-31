@@ -3,7 +3,7 @@
 Headless command-graph rehearsals covering **all 9 required creative tasks + 2 bonus tasks (11 total)** executed through [`ui/lib/command-graph/rehearse.js`](../../ui/lib/command-graph/rehearse.js), `tests/headless.js`, and live `window.S88C` (`createHelp`, `createHand`).
 
 Each rehearsal tests:
-- **Two real players per task** (a primary creative player performing revisions / "change your mind twice", plus an explorer/novice player hitting realistic wrong turns and recovering via `why`/`next` help).
+- **Two scripted players per task** (a primary creative player performing revisions / "change your mind twice", plus an explorer/novice player hitting realistic wrong turns and recovering via `why`/`next` help).
 - **A held-back verification job (`[HELD]`)** testing generalization beyond the main prompt.
 - **Round 0 (Before) -> Round 1 (After)** measurements using the exact command scripts before and after transcript-driven UX, command-graph, and documentation fixes.
 

@@ -50,7 +50,7 @@ std::vector<float> renderPatch(const Rig& rig, const Json& patch, int mode, cons
     Json& tr = song.find("tracks")->at(0);
     tr.set("mode", Json(mode));
     tr.set("patch", patch);
-    st->setSong(song);
+    st->setSong(song, true);
     Engine& e = st->engine();
     std::vector<float> L(BLOCK), R(BLOCK), out;
     e.process(L.data(), R.data(), nullptr, BLOCK); // the song arrives
@@ -207,7 +207,7 @@ int main(int argc, char** argv) {
             tracks.push(tr);
             s2.set("tracks", tracks);
             s2.set("mix", Json::parse("{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}", &ok));
-            st->setSong(s2);
+            st->setSong(s2, true);
             Engine& e = st->engine();
             std::vector<float> L(BLOCK), R(BLOCK), m;
             e.process(L.data(), R.data(), nullptr, BLOCK);
@@ -296,7 +296,7 @@ int main(int argc, char** argv) {
         Json song = Json::parse(readFile(argv[2]), &ok);
         if (!ok) { std::printf("can't read %s\n", argv[2]); return 1; }
         auto st = rig.fresh();
-        st->setSong(song);
+        st->setSong(song, true);
         Engine& e = st->engine();
         const int nt = int(song["tracks"].size());
         std::vector<float> L(BLOCK), R(BLOCK);

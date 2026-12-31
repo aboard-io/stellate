@@ -9,18 +9,21 @@ import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { banks } from './banks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ui = f => join(root, 'ui', f);
+const ui = (/** @type {string} */ f) => join(root, 'ui', f);
+const eng = (/** @type {string} */ f) => join(process.env.S88_ENGINE_DIR ? resolve(process.env.S88_ENGINE_DIR) : join(root, 'ui'), f);
 const require = createRequire(import.meta.url);
 let failures = 0;
-const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
+const check = (/** @type {boolean} */ ok, /** @type {string} */ what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 const native = process.argv[2];
+if (!native) throw Error('Pass the path to s88rawrender');
 const secs = 8, sr = 48000, block = 128;
 
-const songs = readdirSync(join(root, 'ui', 'songs')).filter(f => f.endsWith('.json') && f !== 'index.json').sort().map(f => [f, ui('songs/' + f)])
+const songs = readdirSync(join(root, 'ui', 'songs')).filter(f => f.endsWith('.json') && f !== 'index.json').sort().map(/** @returns {[string, string]} */ f => [f, ui('songs/' + f)])
   .filter(([, p]) => !((JSON.parse(readFileSync(p, 'utf8')).machine || {}).gm)); // (THE GM CARD's song: s88golden and s88gm play it with the card in)
 // the microcode (section 49): ACID JAM with the ECHO written in it (ui/micro/echo.json) as a USER insert on every track
 {
@@ -36,27 +39,36 @@ const songs = readdirSync(join(root, 'ui', 'songs')).filter(f => f.endsWith('.js
   const s = JSON.parse(readFileSync(ui('songs/acid-jam.json'), 'utf8')), presets = JSON.parse(readFileSync(ui('presets/patches.json'), 'utf8'));
   const bowed = ['Cello, model', 'String quartet, model', 'Violin, model', 'Double bass, model'].map(n => presets.find(p => p.name === n).patch);
   const net = [0, 1, 2, 3, 4, 5, 6, 8].map(w => ({ name: 'NET', algo: 11, level: 60, ops: [{ type: 'NET', wave: w, level: 100 }] }));
-  [bowed, net.slice(0, 4), net.slice(4)].forEach((set, n) => {
+  /** @type {[string, object[]][]} */
+  const cases = [['strings in wood', bowed], ['units one to four', net.slice(0, 4)], ['units five to eight, and the cello in wood', net.slice(4)]];
+  for (const [label, set] of cases) {
     const q = structuredClone(s); let i = 0;
     for (const t of q.tracks) if (t.patch) t.patch = set[i++ % set.length];
     const path = join(mkdtempSync(join(tmpdir(), 's88strings-')), 'strings.json');
     writeFileSync(path, JSON.stringify(q));
-    songs.push([['strings in wood', 'units one to four', 'units five to eight, and the cello in wood'][n], path]);
-  });
+    songs.push([label, path]);
+  }
+}
+// These racks store silent placeholder tables. Compile the MODEL graphs as the
+// host does and give both engines exactly the same playable document (1f0330b9a).
+const { M } = await import('./hosts-kit.mjs');
+for (const entry of songs) {
+  if (!['glass-house.json', 'canon-at-the-well.json'].includes(entry[0])) continue;
+  const compiled = M.songForEngine(JSON.parse(readFileSync(entry[1], 'utf8')));
+  entry[1] = join(mkdtempSync(join(tmpdir(), 's88rack-')), entry[0]);
+  writeFileSync(entry[1], compiled);
 }
 let acid = null;
 for (const [song, path] of songs) {
   const nat = new Float32Array(execFileSync(native, [join(root, 'ui'), path, String(secs)], { maxBuffer: 1 << 28 }).buffer.slice(0));
   if (song === 'acid-jam.json') acid = nat;
   if (song.includes('microcode')) { let d = 0; for (let i = 0; i < nat.length; ++i) d = Math.max(d, Math.abs(nat[i] - acid[i])); check(d > 0.01, `${song}: the USER inserts are heard (at most ${d.toFixed(2)} from ACID JAM without them)`); }
-  const S88Engine = require(ui('s88engine.js'));
-  const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
-  const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
-  const load = (f, file) => { const j = str(readFileSync(ui(file + '.json'), 'utf8')), b = readFileSync(ui(file + '.wav')), p = m._malloc(b.length); m.HEAPU8.set(b, p); f(j, p, b.length); m._free(j); m._free(p); };
+  const S88Engine = require(eng('s88engine.js'));
+  const m = await S88Engine({ wasmBinary: readFileSync(eng('s88engine.wasm')), print() {}, printErr() {} });
+  const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(sr, block);
-  load(m._s88_load_library, 'samples');
-  load(m._s88_load_tables, 'tables');
-  const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
+  banks(m, S88Engine);
+  const call = (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
   call('setSong', readFileSync(path, 'utf8'));
   call('transport', { mode: 'PATTERN' });
   call('play');

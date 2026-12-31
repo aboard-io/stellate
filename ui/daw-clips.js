@@ -17,23 +17,39 @@ const U = {
 const T = { rate: (/** @type {number} */ id) => (TK.info(id) || {}).rate || 48000, len: (/** @type {number} */ id) => (TK.info(id) || {}).frames || 0 };
 // ======================================================================= the picture of a sound: loudest and quietest of every 64 frames
 // (all that comes in one frame is drawn together, for it is the whole song that is drawn again)
-/** @type {Map<number, { data: Float32Array | null }>} */
+/** @type {Map<number, Float32Array | Int8Array>} */
 const pics = new Map();
+// A progressive picture is drawable, but only completed blocks can seed a tile.
+const progress = new WeakMap();
 /** @type {Set<() => void>} */
 const watching = new Set();
-let due = 0;
+let due = 0, notifications = 0;
 const drawn = () => { due ||= requestAnimationFrame(() => { due = 0; ++picture.come; for (const f of watching) f(); }); };
 /** @param {number} id */
 function peaks(id) {
-  const p = pics.get(id); if (p) return p.data;
   const t = TK.info(id); if (!t) return null;
-  const made = TK.picture(id); if (made && made.length === Math.ceil(t.frames / PEAK) * 2) { pics.set(id, { data: made }); return made; }
-  /** @type {{ data: Float32Array | null }} */
-  const e = { data: null };
-  const d = new Float32Array(Math.ceil(t.frames / PEAK) * 2); pics.set(id, e);
-  TK.read(id, (x, at) => { TK.outlined(x, at, d); return new Promise(ok => setTimeout(ok, 0)); }) // (a part at a time: the music goes on)
-    .then(() => { e.data = d; drawn(); }, () => { pics.delete(id); });
-  return null;
+  const cached = TK.picture(id) || pics.get(id);
+  if (cached) return cached;
+  // Older songs and takes still being stored have no saved overview.
+  const d = t.frames > 64*65536 ? TK.coarse(t.frames) : new Float32Array(Math.ceil(t.frames / PEAK) * 2);
+  pics.set(id,d);
+  progress.set(d,0);
+  const started = notifications;
+  TK.read(id, (x, at) => {
+    if (pics.get(id)!==d) throw Error(msg('clip-editor-missing'));
+    if (compact(d)) TK.summarize(x,at,d);
+    else TK.outlined(x,at,d);
+    progress.set(d,at+x.length/2);
+    if (at % (16*65536) === 0) drawn();
+    return new Promise(resolve => setTimeout(resolve,0));
+  }).then(drawn, () => {
+    if (pics.get(id)!==d) return;
+    pics.delete(id);
+    // A notification during the scan may have painted the unfinished buffer.
+    if (notifications!==started) drawn();
+    else retry=true;
+  });
+  return d;
 }
 /** a clip's sound between two pixels, as loud as it is heard: its level and its fades are in the picture. step(x): the song there
  * @param {CanvasRenderingContext2D} g @param {AudioClip} c @param {ClipGeo} G @param {number} x0 @param {number} x1
@@ -41,18 +57,32 @@ function peaks(id) {
 function wave(g, c, G, x0, x1, y, ht, step, W, ink) {
   const d = peaks(c.media), mid = y + ht / 2, amp = ht / 2 * Math.pow(10, (c.gain || 0) / 20), a = Math.max(Math.floor(x0), 0), b = Math.min(Math.ceil(x1), W); g.fillStyle = ink;
   if (!d) { g.fillRect(a, mid, Math.max(0, b - a), 1); return; }
+  const stride = compact(d) ? 4096 : PEAK;
   const frame = (/** @type {number} */ v) => { const p = clamp(Math.floor(v / G.len + 1e-9), 0, G.loops - 1), u = clamp(v - p * G.len, 0, G.len); return c.rev ? G.from + G.len - u : G.from + u; };
   const fi = c.fadeIn || 0, fo = c.fadeOut || 0, all = G.len * G.loops; let v0 = G.at(step(a)), f0 = frame(v0);
   for (let x = a; x < b; ++x) {
-    const v1 = G.at(step(x + 1)), f1 = frame(v1); let p = Math.floor(Math.min(f0, f1) / PEAK), q = Math.ceil(Math.max(f0, f1) / PEAK), lo = 0, hi = 0; if (q <= p || q - p > all / PEAK / 2) q = p + 1; // (where a loop begins again, not the whole sound at once)
-    for (let i = Math.max(0, p), by = Math.max(1, Math.floor((q - p) / 64)); i < q && i * 2 < d.length; i += by) { const loV = d[i * 2] ?? 0, hiV = d[i * 2 + 1] ?? 0; if (loV < lo) lo = loV; if (hiV > hi) hi = hiV; }
+    const v1 = G.at(step(x + 1)), f1 = frame(v1); let p = Math.floor(Math.min(f0, f1) / stride), q = Math.ceil(Math.max(f0, f1) / stride), lo = 0, hi = 0; if (q <= p || q - p > all / stride / 2) q = p + 1; // (where a loop begins again, not the whole sound at once)
+    const by = Math.max(1,Math.ceil((q-p)/64));
+    if (compact(d)) {
+      for (let i = Math.max(0,p)*4; i < Math.min(q*4,d.length); i+=4*by) {
+        lo = Math.min(lo,(d[i]??0)/127,(d[i+2]??0)/127);
+        hi = Math.max(hi,(d[i+1]??0)/127,(d[i+3]??0)/127);
+      }
+    } else for (let i = Math.max(0,p)*2; i < Math.min(q*2,d.length); i+=2*by) {
+      lo = Math.min(lo,d[i]??0); hi = Math.max(hi,d[i+1]??0);
+    }
     const e = (fi && v0 < fi ? clamp(v0 / fi, 0, 1) : 1) * (fo && all - v0 < fo ? clamp((all - v0) / fo, 0, 1) : 1) * amp, up = clamp(hi * e, 0, ht / 2 - 2), dn = clamp(-lo * e, 0, ht / 2 - 2);
     g.fillRect(x, mid - up, 1, Math.max(1, up + dn)); v0 = v1; f0 = f1;
   }
 }
 /** a recording has come: what waits for it is drawn. The list is read again more often than another is in it */
-let had = '';
-M.onTakesDrawn = () => { const now = M.takes.map(t => t.id + ':' + t.frames).join(); if (now === had) return; had = now; drawn(); };
+let had = '', retry = false;
+M.onTakesDrawn = () => {
+  ++notifications;
+  const now = M.takes.map(t => [t.id,t.frames,!!t.away,!!TK.picture(t.id)].join(':')).join();
+  if (now === had && !retry) return;
+  retry = false; had = now; drawn();
+};
 const picture = { come: 0, wave, state: (/** @type {AudioClip} */ c) => (picture.ready(c) ? 2 : TK.info(c.media) ? 1 : 0), ready: (/** @type {AudioClip} */ c) => !!peaks(c.media), watch: (/** @type {() => void} */ f) => { watching.add(f); return () => watching.delete(f); } };
 /** @param {CanvasRenderingContext2D | null} g @param {number} t @param {number} i @param {number} w @param {number} ht @param {string} ink */
 function draw(g, t, i, w, ht, ink) {
@@ -113,73 +143,337 @@ async function playSlice(c,G,a,b) {
   voice.connect(pool.destination);
   voice.start();
 }
+const emptyBins = new Int8Array();
+/** @param {Float32Array | Int8Array | null} data @returns {data is Int8Array} */
+const compact = data => data?.BYTES_PER_ELEMENT === 1;
+/** @param {WaveOverview} view @param {number} id @param {number} stride */
+function seed(view,id,stride) {
+  if (stride < 4096) return false;
+  const data = peaks(id);
+  if (!compact(data)) return false;
+  const frames=progress.get(data) ?? view.source.frames;
+  for (let k=0; k*64<data.length && Math.min((k+1)*65536,view.source.frames)<=frames; k++) {
+    if (!view.peaks.has(k) && !view.pending.has(k))
+      view.peaks.set(k,[emptyBins,emptyBins,data.subarray(k*64,k*64+64)]);
+  }
+  return true;
+}
+/** @param {number} t */
+function inputMeter(t) {
+  const level=h('i'), meter=h('div',{class:'rec-meter',role:'meter','aria-label':msg('recording-how-loud-the-input-is'),'aria-valuemin':-60,'aria-valuemax':0},level);
+  function tick() {
+    if (!meter.isConnected) return;
+    const a=M.audioRec, live=M.mic.listening(t) || a?.state && a.track===t;
+    const db=live?clamp(20*Math.log10(Math.max(a?.input||0,.001)),-60,0):-60;
+    level.style.transform='scaleX('+(1+db/60)+')';
+    level.classList.toggle('hot',db>-1);
+    meter.setAttribute('aria-valuenow',String(Math.round(db)));
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  return meter;
+}
+/** @param {HTMLCanvasElement} canvas */
+function paper(canvas) {
+  const w=canvas.clientWidth, h=canvas.clientHeight, d=Math.min(devicePixelRatio,2);
+  canvas.width=w*d; canvas.height=h*d;
+  const ctx=canvas.getContext('2d');
+  ctx?.scale(d,d);
+  return {ctx,w,h};
+}
+/** @param {number} id @param {number} frames */
+function waveView(id,frames) {
+  return new window.S88WaveView({frames,read:async k=>{
+    const pair=await TK.part(id,k);
+    if (!pair?.length) throw Error(msg('clip-editor-missing'));
+    return pair;
+  }});
+}
+// Each mounted view owns a watcher and may also own a gesture surface.
+/** @type {Map<Element,{close:()=>void,media?:number}>} */
+const releases=new Map();
+/** @param {HTMLElement} box */
+function closeEditors(box) {
+  for (const [root,view] of releases) if (box.contains(root)) view.close();
+}
+TK.onForget=id=>{
+  pics.delete(id);
+  for (const view of releases.values()) if (view.media===id) view.close();
+  if (hand?.media===id) hand=undefined;
+};
+window.S88Doc?.listeners.push(why=>{
+  if (why!=='load') return;
+  for (const view of releases.values()) view.close();
+  pics.clear();hand=undefined;drawn();
+});
+/** @param {HTMLCanvasElement} canvas @param {AudioClip} clip @param {string} ink @param {AudioComp | null | undefined} comp */
+async function preview(canvas,clip,ink,comp) {
+  await window.S88Rooms?.need('kit/wave-view.js');
+  if (!canvas.isConnected) return;
+  releases.get(canvas)?.close();
+  const id=clip.media;
+  /** @type {WaveOverview | undefined} */
+  let lastPreview;
+  let serial=0;
+  function close() {
+    ++serial;
+    stop();observer.disconnect();
+    releases.delete(canvas);
+    lastPreview=undefined;
+  }
+  function paint() {
+    if (!canvas.isConnected) { close(); return; }
+    if (comp) return drawComp(canvas,comp,0,1);
+    if (!TK.info(id)) return;
+    const {ctx,w,h}=paper(canvas);
+    if (!ctx || !w) return;
+    const G=window.S88Clips.geo(clip,T,window.S88Clips.clock(M.song,M.tempoMap(M.song)));
+    if (lastPreview?.source.frames!==G.all) lastPreview=waveView(id,G.all);
+    const view=lastPreview, stride=G.len/w, ticket=++serial;
+    const coarse=seed(view,id,stride);
+    const range={first:G.from,last:G.from+G.len,reverse:!!clip.rev,ink};
+    const paintWave=()=>{ctx.clearRect(0,0,w,h);view.draw(ctx,range,w,h);};
+    paintWave();
+    if (coarse) return;
+    async function load() {
+      for (let k=Math.floor(G.from/65536); k*65536<range.last; k++) {
+        if (!canvas.isConnected || ticket!==serial) return;
+        if (stride<4096 && !view.peaks.get(k)?.[0]?.length) view.peaks.delete(k);
+        if (view.peaks.has(k) && stride>=64) continue;
+        await view.load(k,stride<64);
+        if (ticket!==serial) return;
+        if (k%8===0) paintWave();
+      }
+      if (canvas.isConnected && ticket===serial) paintWave();
+    }
+    load().catch(()=>{retry=true;});
+  }
+  const observer=new ResizeObserver(paint), stop=picture.watch(paint);
+  releases.set(canvas,{close,media:id});
+  observer.observe(canvas);
+  paint();
+}
 const COMP_LANES = ['#3566bf', '#27855a', '#b8740a', '#b83e80', '#7350bd', '#1b7d90', '#a93a38', '#555a60'];
-/** Shared comp lane audition state across Arrange, Clip Drawer, and Voice tab. @type {Map<string, number>} */
-const compSolo = new Map();
+// Read the same preview that playback uses, including after Undo.
 const compAudition = {
   /** @param {string} id */
-  lane: id => compSolo.get(id) ?? -1,
-  clearAll() { compSolo.clear(); },
+  lane: id => window.S88App.audition.lane(id),
   /** @param {number} t @param {string} id */
   clear(t, id) {
-    if (!compSolo.has(id)) return false;
-    compSolo.delete(id);
+    if (compAudition.lane(id)<0) return false;
     C.exec('comp.audition', { id }, { at: { track: t }, history: false });
     return true;
   },
   /** @param {number} t @param {{ id: string; lanes: { name?: string }[] }} comp @param {number} i @param {{ say?: (s: string) => void }} [g] */
   toggle(t, comp, i, g) {
-    const next = compSolo.get(comp.id) === i ? -1 : i;
-    if (next < 0) compSolo.delete(comp.id); else compSolo.set(comp.id, next);
+    const next = compAudition.lane(comp.id) === i ? -1 : i;
     C.exec('comp.audition', { id: comp.id, ...(next < 0 ? {} : { lane: next }) }, { at: { track: t }, history: false });
+    if (compAudition.lane(comp.id)!==next) return compAudition.lane(comp.id);
     g?.say?.(next < 0 ? msg('recording-the-parts-you-chose-play') : msg('recording-plays-alone', { name: comp.lanes[i]?.name || '' }));
     return next;
   },
 };
-/** inline summary/controls for a comp clip so inspecting or flattening works without leaving the clip drawer
- * @param {HTMLElement} body @param {DawClipsG} g @param {number} t @param {string} compId */
-function compPanel(body, g, t, compId) {
-  const tr = M.song.tracks[t], comp = (tr?.comps || []).find(x => x.id === compId);
+// A named surface for the graph's pointer.pinch and pointer.scroll. A
+// moving pinch records the left edge in take coordinates for replay.
+/** @param {HTMLElement} axis @param {boolean} room @param {number} t @param {()=>number} index
+ * @param {{start:number,span:number}} view @param {number} limit @param {number} min @param {()=>void} paint */
+function viewport(axis,room,t,index,view,limit,min,paint) {
+  const on=room?'recording.wave':'clip.wave';
+  const width=()=>axis.clientWidth||1;
+  const size=(/** @type {number} */ n)=>Math.min(limit,Math.max(min,limit===1?n:Math.round(n)));
+  const apply=(/** @type {number} */ start,/** @type {number} */ span)=>{
+    view.span=span;
+    view.start=clamp(limit===1?start:Math.round(start),0,limit-span);
+    const audio=window.S88App.U.audio;
+    if (audio) audio.view={t,k:index(),start:view.start/limit,span:span/limit};
+    paint();
+  };
+  const stop=C.hand.put(on,{
+    box:()=>({x:0,y:0,w:width(),h:1}),
+    point:(/** @type {{x?:number,start?:number}|null} */ at)=>({x:(at?.x??.5)*width(),y:0,start:at?.start}),
+    pinch(/** @type {number} */ by,/** @type {{x:number,start?:number}} */ at) {
+      if (!(by>0) || (at.start!=null && !Number.isFinite(at.start))) return;
+      const span=size(view.span/by);
+      const start=at.start==null ? window.S88SurfaceBars.anchored(view.start,at.x,at.x,view.span/width(),span/width()) : at.start*limit;
+      apply(start,span);
+    },
+    scroll(/** @type {number} */ x,/** @type {number} */ y) {
+      if (x) apply(view.start+x*view.span/width(),view.span);
+      if (y) for (let el=axis.parentElement; el; el=el.parentElement) {
+        if (el.scrollHeight>el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY)) {
+          el.scrollTop+=y;
+          break;
+        }
+      }
+    },
+  });
+  return {stop,put(/** @type {number} */ start,/** @type {number} */ span,y=0) {
+    const by=view.span/size(span);
+    const x=by===1?(start-view.start)*width()/view.span:0;
+    if (by!==1) C.exec('pointer.pinch',{on,by,at:{start:start/limit}});
+    if (x||y) C.exec('pointer.scroll',{on,x,y});
+  }};
+}
+/** @param {HTMLElement} box @param {HTMLElement} axis @param {number} limit @param {number} min
+ * @param {{start:number,span:number}} view @param {(start:number,span:number,y?:number)=>void} put */
+function gestures(box,axis,limit,min,view,put) {
+  const bars=window.S88SurfaceBars;
+  const can=(/** @type {number} */ by)=>by>1?view.span>min:view.span<limit;
+  const stop=bars.pinch(box,can,(times,x,x0,dy)=>{
+    const w=axis.clientWidth;
+    if (!w) return;
+    const span=clamp(view.span/times,min,limit);
+    put(bars.anchored(view.start,x0,x,view.span/w,span/w),span,dy);
+  },axis);
+  box.onwheel=e=>{
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey) return;
+    const r=axis.getBoundingClientRect(), x=e.clientX-r.left;
+    if (!r.width) return;
+    if (e.shiftKey || Math.abs(e.deltaX)>Math.abs(e.deltaY)) {
+      if (view.span>=limit) return;
+      put(view.start+(e.deltaX||e.deltaY)*view.span/r.width,view.span);
+    } else {
+      if (box!==axis) return;
+      const span=clamp(view.span*2**clamp(e.deltaY/120,-2,2),min,limit);
+      put(bars.anchored(view.start,x,x,view.span/r.width,span/r.width),span);
+    }
+    e.preventDefault(); e.stopPropagation();
+  };
+  return stop;
+}
+/** The main lane uses the actual overlapping playback clips including their edge fades.
+ * @param {HTMLCanvasElement} canvas @param {AudioComp} comp @param {number} start @param {number} span
+ * @param {number} [lane] */
+function drawComp(canvas,comp,start,span,lane) {
+  const {ctx,w,h}=paper(canvas);
+  if (!ctx || !w) return;
+  const K=window.S88Clips, clock=K.clock(M.song,M.tempoMap(M.song));
+  const step=(/** @type {number} */ x)=>comp.at+comp.len*(start+span*x/w);
+  const x=(/** @type {number} */ q)=>(q/comp.len-start)*w/span;
+  const ink=(/** @type {number} */ i)=>COMP_LANES[comp.lanes[i]?.col??i%8]||COMP_LANES[0]||'';
+  comp.parts.forEach((part,j)=>{
+    if (lane!=null && part.lane!==lane) return;
+    const a=x(part.q), b=x(comp.parts[j+1]?.q??comp.len);
+    ctx.fillStyle=ink(part.lane);
+    ctx.globalAlpha=.22;ctx.fillRect(a,0,b-a,h);ctx.globalAlpha=1;
+    ctx.fillRect(a,0,b-a,3);
+  });
+  const take=lane==null?null:comp.lanes[lane];
+  const clips=take?[{media:take.media,from:take.from,at:comp.at,bpm:comp.bpm,lock:comp.lock}]:K.compClips(comp,T,clock);
+  clips.forEach((c,i)=>{
+    if (!TK.info(c.media)) return;
+    const geo=K.geo(c,T,clock);
+    if (!geo.len) return;
+    wave(ctx,c,geo,x((c.at??0)-comp.at),x(geo.end-comp.at),3,h-3,step,w,ink(lane??comp.parts[i]?.lane??0));
+  });
+}
+/** @type {WeakMap<HTMLElement,{id:string,t:number,root:HTMLElement,paint:()=>void,close:()=>void}>} */
+const panels=new WeakMap();
+/** @param {HTMLElement} body */
+function closeComp(body) {
+  panels.get(body)?.close();
+  panels.delete(body);
+}
+/** @param {HTMLElement} body @param {DawClipsG} g @param {number} t @param {string} compId @param {boolean} [room] */
+function compPanel(body,g,t,compId,room=false) {
+  const current=()=>M.song.tracks[t]?.comps?.find(x=>x.id===compId);
+  const comp=current();
   if (!comp) return false;
-  const root = h('div', { class: 'wave-editor comp-editor', 'data-comp': comp.id });
-  const flatten = async () => {
-    compAudition.clear(t, comp.id);
-    g.say(msg('recording-making-it-one-clip'));
-    try {
-      const ok = await C.exec('comp.flatten', { id: comp.id }, { at: { track: t } });
-      if (ok !== false) g.say(msg('recording-one-clip-now-undo-brings-the'));
-    } catch (e) { g.say(msg('recording-that-did-not-work', { error: String(e instanceof Error ? e.message : e) })); }
+  const was=panels.get(body);
+  if (was?.id===compId && was.t===t && was.root.isConnected) {was.paint();return true;}
+  closeEditors(body);
+  closeComp(body);
+  const root=h('div',{class:'wave-editor comp-editor','data-comp':compId});
+  const main=document.createElement('canvas');
+  main.setAttribute('class','comp-main');
+  main.setAttribute('role','img');
+  main.setAttribute('aria-label',comp.name);
+  const lanes=h('div',{class:'rec-lanes'});
+  const view={start:0,span:1};
+  const quiet=()=>compAudition.clear(t,compId);
+  const flatten=async()=>{
+    quiet();
+    try {await C.exec('comp.flatten',{id:compId},{at:{track:t}});}
+    catch(e) {g.say(msg('recording-that-did-not-work',{error:String(e instanceof Error?e.message:e)}));}
     g.paint();
   };
-  const remove = () => { compAudition.clear(t, comp.id); C.exec('comp.remove', { id: comp.id }, { at: { track: t } }); g.paint(); };
-  const head = h('div', { class: 'wave-tools wave-top' },
-    h('strong', null, comp.name || msg('recording-takes')),
-    h('span', { class: 'comp-meta' }, `${comp.lanes.length} ${msg('recording-takes').toLowerCase()}`),
-    h('button', { type: 'button', class: 'pl-b', 'data-k': `comp.${comp.id}.flatten`, onclick: flatten }, msg('recording-make-one-clip')),
-    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `comp.${comp.id}.remove`, onclick: remove }, msg('recording-delete-the-takes')));
-  const note = h('p', { class: 'comp-note' }, msg('sung-of-a-comp'));
-  const solo = compAudition.lane(comp.id);
-  const list = h('div', { class: 'comp-lanes-summary' }, comp.lanes.map((lane, i) => {
-    const col = COMP_LANES[(lane.col || 0) % COMP_LANES.length] || COMP_LANES[0] || '#555a60';
-    const active = (comp.parts || []).some(p => p.lane === i);
-    const isSolo = solo === i;
-    return h('div', { class: 'comp-summary-row' + (active ? ' on' : ''), style: { '--lc': col } },
-      h('span', { class: 'comp-dot', 'aria-hidden': 'true' }),
-      h('span', { class: 'comp-lane-label' }, lane.name),
-      h('button', { type: 'button', class: 'lamp comp-audition' + (isSolo ? ' on' : ''), 'data-k': `comp.${comp.id}.audition.${i}`, 'aria-pressed': String(isSolo), style: { '--l': col },
-        onclick: (/** @type {Event} */ e) => {
-          const next = compAudition.toggle(t, comp, i, g);
-          if (e.currentTarget instanceof Element) {
-            e.currentTarget.setAttribute('aria-pressed', String(next === i));
-            e.currentTarget.classList.toggle('on', next === i);
-          }
-          g.paint();
-        } }, lane.name),
-      h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `comp.${comp.id}.choose.${i}`, 'aria-pressed': String(active),
-        onclick: () => { compAudition.clear(t, comp.id); C.exec('comp.choose', { id: comp.id, lane: i }, { at: { track: t } }); g.paint(); } }, msg('recording-takes')));
-  }));
-  root.append(head, note, list);
+  const remove=()=>{quiet();C.exec('comp.remove',{id:compId},{at:{track:t}});g.paint();};
+  const key='comp.'+compId+'.';
+  const head=h('div',{class:'rec-acts'},
+    h('strong',null,comp.name),
+    h('button',{type:'button',class:'pl-b','data-k':room?'rec.'+msg('recording-make-one-clip'):key+'flatten',onclick:flatten},msg('recording-make-one-clip')),
+    h('button',{type:'button',class:'pl-b pl-q','data-k':room?'rec.'+msg('recording-delete-the-takes'):key+'remove',onclick:remove},msg('recording-delete-the-takes')));
+  root.append(head,main,lanes);
   body.replaceChildren(root);
+  const rows=comp.lanes.map((lane,i)=>{
+    const cv=document.createElement('canvas');
+    cv.tabIndex=0;
+    cv.setAttribute('role','button');
+    cv.setAttribute('data-k',key+'lane.'+i);
+    const lamp=h('button',{type:'button',class:'lamp comp-audition','data-k':key+'audition.'+i,
+      onclick:()=>{const now=current();if(now){compAudition.toggle(t,now,i,g);paint();g.paint();}}},lane.name);
+    const swipe=h('i',{class:'comp-swipe',hidden:true});
+    const strip=h('div',{class:'comp-strip'},cv,swipe);
+    lanes.append(h('div',{},lamp,strip));
+    const choose=(from=0,to=1)=>{
+      quiet();
+      C.exec('comp.choose',{id:compId,lane:i,from:from*comp.len,to:to*comp.len},{at:{track:t}});
+      paint();g.paint();
+    };
+    cv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}};
+    const pos=(/** @type {PointerEvent} */ e)=>{
+      const r=cv.getBoundingClientRect();
+      return clamp((e.clientX-r.left)/(r.width||cv.clientWidth||1),0,1);
+    };
+    let a=0;
+    const cancel=()=>{swipe.hidden=true;};
+    window.S88Hold.capture(cv,e=>{a=pos(e);},{
+      move:e=>{
+        const b=pos(e);
+        swipe.hidden=false;
+        swipe.style.left=Math.min(a,b)*100+'%';
+        swipe.style.width=Math.abs(a-b)*100+'%';
+      },
+      cancel,
+      end:e=>{
+        cancel();
+        if (!cv.isConnected || !current()) return;
+        const b=pos(e);
+        if (Math.abs(a-b)*cv.clientWidth<3) choose();
+        else choose(view.start+Math.min(a,b)*view.span,view.start+Math.max(a,b)*view.span);
+      }
+    });
+    return {lamp,cv,strip};
+  });
+  function paint() {
+    if (!root.isConnected) { close(); return; }
+    const group=current();
+    if (!group) return;
+    drawComp(main,group,view.start,view.span);
+    rows.forEach(({lamp,cv,strip},i)=>{
+      const lane=group.lanes[i];
+      if (!lane) return;
+      const col=COMP_LANES[lane.col??i%8]||'';
+      lamp.style.setProperty('--l',col);strip.style.setProperty('--lc',col);
+      lamp.setAttribute('aria-pressed',String(compAudition.lane(group.id)===i));
+      lamp.textContent=lane.name||String(i+1);
+      cv.setAttribute('aria-label',lamp.textContent);
+      drawComp(cv,group,view.start,view.span,i);
+    });
+  }
+  const k=()=>M.song.tracks[t]?.clips?.findIndex(c=>c.comp===compId)??-1;
+  const zoom=viewport(main,room,t,k,view,1,1/64,paint);
+  const off=gestures(lanes,rows[0]?.cv||main,1,1/64,view,zoom.put);
+  const top=gestures(main,main,1,1/64,view,zoom.put);
+  const observer=new ResizeObserver(paint), unwatch=picture.watch(paint);
+  function close() {
+    releases.delete(root);panels.delete(body);
+    zoom.stop();off?.();top?.();observer.disconnect();unwatch();
+  }
+  releases.set(root,{close});
+  panels.set(body,{id:compId,t,root,paint,close});
+  observer.observe(root);
+  paint();
   return true;
 }
 /** @param {HTMLElement} body @param {DawClipsG} g @param {number} t @param {boolean} [room] */
@@ -191,20 +485,25 @@ async function editor(body,g,t,room=false) {
   const k=list[selClip]?selClip:0;
   const initial=list[k];
   if(!room && initial?.comp && compPanel(body,g,t,initial.comp)) return;
+  closeComp(body);
   const mounted=body.querySelector('.wave-editor:not(.comp-editor)');
   if(mounted && updaters.get(mounted)?.(t,k,list)) return;
+  closeEditors(body);
   const root=h('div',{class:'wave-editor'});
   body.replaceChildren(root);
   const fail=(/** @type {unknown} */ e)=>g.say(e instanceof Error ? e.message : String(e));
   if(!initial||!TK.info(initial.media)) {root.textContent=msg('clip-editor-waiting');return;}
   let c=initial;
+  let cancelled=false;
+  releases.set(root,{media:c.media,close(){cancelled=true;releases.delete(root);}});
   try {await window.S88Rooms?.need('kit/wave-view.js','kit/wave-view.css');}
   catch(e) {return fail(e);}
-  if(!root.isConnected) return;
+  finally {releases.delete(root);}
+  if(cancelled || !root.isConnected) return;
   const K = window.S88Clips;
   let ck=K.clock(M.song,M.tempoMap(M.song)), G=K.geo(c,T,ck);
   const key=[t,k,c.media,G.from,G.len,c.rev||0].join('/');
-  const view=hand?.media===c.media && hand.view.source.frames===G.all?hand.view:new window.S88WaveView({frames:G.all,read:async i=>(await TK.part(c.media,i))||new Float32Array()});
+  const view=hand?.media===c.media && hand.view.source.frames===G.all?hand.view:waveView(c.media,G.all);
   const same=hand?.t===t && hand.media===c.media;
   if(!hand || hand.key!==key || hand.view!==view) hand={key,view,t,media:c.media,a:0,b:0,start:0,span:G.len,mode:same && hand?hand.mode:'edit',snap:same && hand?hand.snap:'free',sens:same && hand?hand.sens:50,help:same && hand?hand.help:false};
   const u=hand, source=(/** @type {number} */ f)=>G.from+(c.rev?G.len-f:f), offset=(/** @type {number} */ f)=>c.rev?G.from+G.len-f:f-G.from;
@@ -217,7 +516,7 @@ async function editor(body,g,t,room=false) {
   const help=h('p'), ctx=cv.getContext('2d');
   const strip=document.createElement('canvas');
   strip.className='wave-overview'; strip.setAttribute('aria-label',msg('clip-editor-whole-track')); strip.setAttribute('role','img');
-  root.append(top,help,strip,cv,modes,tools,extra);
+  root.append(top,modes,tools,help,strip,cv,extra);
   const duration=()=>16*Math.max(1,M.song.sections.reduce((n,sec)=>n+sec.bars*(sec.repeat||1),0));
   let total=duration();
   // An edit produces a new immutable clip. Refresh the data used by the
@@ -233,7 +532,7 @@ async function editor(body,g,t,room=false) {
   updaters.set(root,(track,index,clips)=>{
     if(drag||grab||window.S88Plain.dragging) {again=true;return true;}
     const next=clips[index];
-    if(t!==track||k!==index||!next||next.media!==u.media||T.len(u.media)!==view.source.frames) return false;
+    if(hand!==u||t!==track||k!==index||!next||next.media!==u.media||T.len(u.media)!==view.source.frames) return false;
     const clock=K.clock(M.song,M.tempoMap(M.song)), geo=K.geo(next,T,clock);
     if(G.from!==geo.from||G.len!==geo.len||!!c.rev!==!!next.rev) return false;
     list=clips;c=next;G=geo;ck=clock;total=duration();tint=g.color(t);
@@ -259,7 +558,12 @@ async function editor(body,g,t,room=false) {
     ink.strokeStyle='#192936';
     ink.strokeRect(W*G.place(u.start)/total,.5,Math.max(2,(G.place(u.start+u.span)-G.place(u.start))*W/total),43);
   }
-  const stop=picture.watch(()=>{if(!cv.isConnected) stop();else overview();});
+  let waiting=false;
+  const stop=picture.watch(()=>{
+    if(!cv.isConnected) close();
+    else if(waiting) refresh();
+    else {overview();draw();}
+  });
   /** @type {{ x: number; move: boolean } | null} */
   let grab=null;
   const endOverview=(/** @type {PointerEvent} */ e)=>{
@@ -355,7 +659,7 @@ async function editor(body,g,t,room=false) {
     return (1+Math.floor(s/16))+'.'+beat+(tick?'.'+(tick+1):'');
   }
   function draw() {
-    if(!W || !ctx) return;
+    if(!W || !ctx) return false;
     const q=drag?.preview||c, geo=q===c?G:K.geo(q,T,ck);
     ctx.fillStyle='#f2f5f8';ctx.fillRect(0,0,W,H);
     ctx.font='12px system-ui';
@@ -370,6 +674,7 @@ async function editor(body,g,t,room=false) {
     }
     const shift=geo.from-G.from, f=source(u.start)+shift, l=source(u.start+u.span)+shift;
     ctx.save();ctx.translate(0,20);
+    const coarse=seed(view,c.media,u.span/W);
     view.draw(ctx,{first:Math.min(f,l),last:Math.max(f,l),reverse:!!c.rev,ink:tint,...(u.spectrum!==undefined?{spectrum:u.spectrum}:{})},W,H-20);
     ctx.restore();
     if(u.mode==='edit') {ctx.fillStyle='#193d6836';ctx.fillRect(px(a()),20,px(b())-px(a()),H);}
@@ -425,6 +730,7 @@ async function editor(body,g,t,room=false) {
     readout.textContent=u.span<=W
       ?msg('clip-editor-readout-frame',{at:spanText,level,frame:source(u.b)})
       :msg('clip-editor-readout',{at:spanText,level});
+    return coarse;
   }
   /** @type {Worker | null} */
   let worker=null;
@@ -444,14 +750,19 @@ async function editor(body,g,t,room=false) {
     return done;
   }
   async function refresh() {
+    waiting=false;
     worker?.terminate();worker=null;
     overview();
     const serial=++request, l=source(u.start), r=source(u.start+u.span);
-    draw();
+    // Fit reads only the overview. Its completed blocks repaint via picture.watch.
+    if (draw() && !u.spectrum) return;
     try {
       for(let i=Math.floor(Math.min(l,r)/65536);i*65536<Math.max(l,r);i++) {
         if(!cv.isConnected||request!==serial) return;
         const spectrum=!!(u.spectrum&&!view.bands.has(i) && (u.span<=31*65536 || !view.summarized.has(i)));
+        // A coarse tile is sufficient only at Fit. WaveView.load fills all
+        // three levels when replacing one, even after a rapid change of zoom.
+        if ((spectrum || u.span/W<4096) && !view.peaks.get(i)?.[0]?.length) view.peaks.delete(i);
         if(!spectrum && (u.span/W>=64&&view.peaks.has(i)||view.parts.has(i))) continue;
         await view.load(i,spectrum||u.span/W<64);
         if(request!==serial) return;
@@ -459,41 +770,32 @@ async function editor(body,g,t,room=false) {
         if(i%8===0) {draw();await new Promise(requestAnimationFrame);}
       }
       if(serial===request) draw();
-    } catch(e) {fail(e);}
+    } catch(e) {
+      if(serial===request) {waiting=retry=true;fail(e);}
+    }
   }
   /** @param {number} span @param {number} [at] @param {number} [p] */
   function zoom(span,at=u.b,p=.5) {
-    u.span=Math.min(G.len,Math.max(16,Math.round(span)));
-    u.start=clamp(Math.round(at-p*u.span),0,G.len-u.span);
-    refresh();
+    const size=Math.min(G.len,Math.max(16,Math.round(span)));
+    port.put(at-p*size,size);
+  }
+  const port=viewport(cv,room,t,()=>k,u,G.len,16,refresh);
+  function close() {
+    ++request;
+    releases.delete(root);updaters.delete(root);
+    port.stop();stop();stopPinch?.();worker?.terminate();observer.disconnect();
+    if (hand===u) hand=undefined;
   }
   function resize() {
-    if(!cv.isConnected) {stop();stopPinch?.();worker?.terminate();observer.disconnect();return;}
+    if(!cv.isConnected) {close();return;}
     W=cv.clientWidth;H=cv.clientHeight;
     const d=Math.min(devicePixelRatio,2);
     cv.width=W*d;cv.height=H*d;ctx?.scale(d,d);refresh();
   }
   const observer=new ResizeObserver(resize);
   observer.observe(cv);
-  const stopPinch=window.S88Pinch?.on?.(cv,{
-    can:times=>times>1?u.span>16:u.span<G.len,
-    by:(times,x,_y,x0)=>{
-      if(!W) return;
-      const rect=cv.getBoundingClientRect(), w=rect.width||W||1;
-      const p=clamp((x-rect.left)/w,0,1), p0=clamp((x0-rect.left)/w,0,1);
-      const anchor=u.start+p0*u.span;
-      const nextSpan=times!==1?u.span/times:u.span;
-      zoom(nextSpan,anchor,p);
-    }
-  });
-  cv.onwheel=e=>{
-    if(e.defaultPrevented||((e.ctrlKey||e.metaKey)&&window.S88Pinch?.on)) return;
-    e.preventDefault();
-    const x=e.clientX-cv.getBoundingClientRect().left;
-    if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))
-      zoom(u.span,u.start+(e.deltaX||e.deltaY)*u.span/W,0);
-    else zoom(u.span*2**clamp(e.deltaY/120,-2,2),frame(x),x/W);
-  };
+  const stopPinch=gestures(cv,cv,G.len,16,u,port.put);
+  releases.set(root,{close,media:c.media});
   /** @param {number} v */
   function snap(v) {
     if(u.snap==='beat') return clamp(Math.round(G.at(4*Math.round(G.place(v)/4))),0,G.len);
@@ -619,6 +921,7 @@ async function editor(body,g,t,room=false) {
     const snapItems=/** @type {const} */ (['free','beat','zero','onset']).map(v=>/** @type {const} */ ([v,msg(SNAP_KEY[v]||'clip-editor-snap-free')]));
     top.replaceChildren(
       button(msg('clip-editor-play'),()=>hear(),undefined,'play'),
+      ...(c.passes?.length?[button(msg('recording-takes'),()=>run('comp.make'),undefined,'layers')]:[]),
       button('\u2212',()=>zoom(u.span*4),undefined,'zoomout'),
       button('+',()=>zoom(u.span/4),undefined,'zoomin'),
       button(msg('clip-editor-fit'),()=>zoom(b()-a()||G.len,a(),0)),
@@ -806,6 +1109,6 @@ async function editor(body,g,t,room=false) {
   controls();resize();
   if(u.mode==='warp') attacks();
 }
-window.S88DawClips = { picture, draw, trimPreview, editor, compPanel, compAudition };
+window.S88DawClips = { picture, inputMeter, preview, draw, trimPreview, editor, compPanel, closeComp, closeEditors, compAudition };
 
 })();

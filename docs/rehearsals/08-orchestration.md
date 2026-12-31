@@ -229,4 +229,3 @@ Columns show `steps / refused / silent / unsaid / motions (travel)`.
 | 39 | `cell.newNotes` | `{"k":1,"t":0,"len":32,"open":false,"notes":[{"s":0,"n":79,"l":8,"v":100},{"s":16,"n":84...` | ok | `mix.smart`, `grid.load`, `chalk.change` [unsaid] |
 | 40 | `cell.newNotes` | `{"k":1,"t":2,"len":32,"open":false,"notes":[{"s":0,"n":55,"l":16,"v":108},{"s":16,"n":6...` | ok | `mix.smart`, `grid.load`, `chalk.change` [unsaid] |
 | 41 | `cell.newNotes` | `{"k":1,"t":4,"len":32,"open":false,"notes":[{"s":0,"n":67,"l":16,"v":104},{"s":16,"n":7...` | ok | `mix.smart`, `grid.load`, `chalk.change` [unsaid] |
-

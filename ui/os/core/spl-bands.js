@@ -8,27 +8,31 @@
  */
 function splBandCompiler({emit,alloc,bank,constant,init,fail}) {
   const MC=window.S88Micro;
-  /** @typedef {{id:number,count:number,config:number,mode:number,pan?:number}} Bands */
+  /** @typedef {{id:number,count:number,config:number,mode:number,pan?:number}} Bands
+   * @typedef {{k:'var',n:string}} BandVarExpr
+   * @typedef {{k:'call',f:string,args:BandExpr[]}} BandCallExpr
+   * @typedef {BandVarExpr | BandCallExpr | {k:string}} BandExpr */
   /** @type {Map<string,Bands>} */ const names=new Map();
   let mixed=false;
   const vectorOps=['bands','keyBands','rotateBands','bandLevels','multiplyBands'];
-  /** @param {any} arg */
+  /** @param {BandExpr | undefined} arg */
   function lookup(arg) {
-    const v=arg?.k==='var' && names.get(arg.n);
+    const v=arg?.k==='var' && 'n' in arg && names.get(arg.n);
     if (!v) throw fail('Use the name of an earlier band bank.');
     return v;
   }
-  /** @param {any} call @param {number} count */
+  /** @param {BandCallExpr} call @param {number} count */
   function arity(call,count) {
     if (call.args.length!==count) throw fail(call.f+' takes '+count+' arguments.');
   }
   // B2 holds the analysis signal. B3..B5 are scratch until VMIX.
-  /** @param {any} fallback @param {(e:any)=>number} scalar */
+  /** @param {BandExpr | undefined} fallback @param {(e:BandExpr)=>number} scalar */
   function carrier(fallback,scalar) {
-    if (fallback.k!=='call' || !['levelled','sawPair'].includes(fallback.f))
+    if (!fallback || fallback.k!=='call' || !('f' in fallback) || !['levelled','sawPair'].includes(fallback.f))
       throw fail('Choose a fallback for Input B. Try levelled(50, 0.01, 0.08) or sawPair(45, 1.0046, 0.4, 0.09).');
     arity(fallback,fallback.f==='levelled'?3:4);
     const [a,b,c,d]=fallback.args.map(scalar);
+    if (a===undefined || b===undefined || c===undefined) throw fail('Invalid fallback arguments.');
     if (fallback.f==='levelled') {
       const env=bank(3,'levelled');
       emit('KDIV',env+1,constant(1000),a);
@@ -40,6 +44,7 @@ function splBandCompiler({emit,alloc,bank,constant,init,fail}) {
       emit('BDIV',3,2,3);
       emit('BMULK',3,3,c);
     } else {
+      if (d===undefined) throw fail('Invalid sawPair arguments.');
       const note=emit('KNOTE',alloc(),0,0,2);
       emit('KIFNEG',note,a);
       const semis=emit('KADDI',alloc(),note,0,-69);
@@ -49,7 +54,9 @@ function splBandCompiler({emit,alloc,bank,constant,init,fail}) {
       emit('KMULI',v1+3,ratio,0,440);
       emit('KMUL',v2+3,ratio,emit('KMULI',alloc(),b,0,440));
       emit('BSET',5,0,0,0);
-      for (const [out,v] of [[3,v1],[4,v2]]) emit('BVCO',out,5,v,5*(16+256+4096));
+      /** @type {[number, number][]} */
+      const pairs=[[3,v1],[4,v2]];
+      for (const [out,v] of pairs) emit('BVCO',out,5,v,5*(16+256+4096));
       emit('BADD',3,3,4);
       const seed=bank(1,'noise');
       init[seed]=0x5eed;
@@ -62,17 +69,19 @@ function splBandCompiler({emit,alloc,bank,constant,init,fail}) {
     emit('BSIDE',5,0,0,0);
     emit('BSEL',3,5,3,4);
   }
-  /** @param {string} name @param {any} e @param {(e:any)=>number} scalar @param {(e:any)=>number} literal */
+  /** @param {string} name @param {BandCallExpr} e @param {(e:BandExpr)=>number} scalar @param {(e:BandExpr)=>number} literal */
   function define(name,e,scalar,literal) {
     if (mixed) throw fail('Define the band banks before mixBands.');
     const id=names.size, args=e.args;
     if (e.f==='bands') {
       arity(e,5);
-      const count=literal(args[0]), stages=literal(args[4]);
+      const a0=args[0], a4=args[4];
+      if (!a0 || !a4) throw fail('bands takes 5 arguments.');
+      const count=literal(a0), stages=literal(a4);
       if (!Number.isInteger(count) || count<1 || count>MC.NLANE || ![1,2].includes(stages))
         throw fail('Use bands(count, lowHz, highHz, Q, stages) with 1 to 32 bands and 1 or 2 stages.');
       const config=bank(3,'bands'), mode=count+64*(stages-1);
-      for (let i=0;i<3;i++) emit('KMOV',config+i,scalar(args[i+1]));
+      for (let i=0;i<3;i++) { const ai=args[i+1]; if (ai) emit('KMOV',config+i,scalar(ai)); }
       if (!id) { emit('BADD',2,0,1); emit('BMULI',2,2,0,0.5); }
       emit('VBANK',id,2,config,mode);
       names.set(name,{id,count,config,mode});
@@ -83,11 +92,14 @@ function splBandCompiler({emit,alloc,bank,constant,init,fail}) {
     if (e.f==='keyBands') {
       carrier(args[1],scalar);
       emit('VBANK',id,3,config,mode);
-    } else if (e.f==='rotateBands') emit('VROT',id,source,scalar(args[1]));
-    else if (e.f==='bandLevels') {
+    } else if (e.f==='rotateBands') {
+      const a1=args[1]; if (!a1) throw fail('rotateBands takes 2 arguments.');
+      emit('VROT',id,source,scalar(a1));
+    } else if (e.f==='bandLevels') {
       const env=bank(2,'bandLevels');
       for (let i=0;i<2;i++) {
-        const ms=scalar(args[i+1]);
+        const ai=args[i+1]; if (!ai) throw fail('bandLevels takes 3 arguments.');
+        const ms=scalar(ai);
         const seconds=emit('KMULI',alloc(),ms,0,0.001);
         const samples=emit('KMUL',alloc(),seconds,4);
         emit('KDIV',env+i,constant(1),emit('KMAX',alloc(),samples,constant(1)));
@@ -100,16 +112,17 @@ function splBandCompiler({emit,alloc,bank,constant,init,fail}) {
     }
     names.set(name,{id,count,config,mode});
   }
-  /** @param {any} e @param {(e:any)=>number} scalar @param {number} filter */
+  /** @param {BandCallExpr} e @param {(e:BandExpr)=>number} scalar @param {number} filter */
   function mix(e,scalar,filter) {
     if (mixed) throw fail('Use mixBands once.');
     if (![3,5].includes(e.args.length)) throw fail('Use mixBands(bank, mix, gain) or add a high-pass frequency and level.');
     const v=lookup(e.args[0]);
     const [amount,gain,hz,level]=e.args.slice(1).map(scalar);
+    if (amount===undefined || gain===undefined) throw fail('Use mixBands(bank, mix, gain).');
     emit('VMIX',3,v.id,v.pan??bank(v.count,'mixBands'),1);
     const wet=emit('KMUL',alloc(),amount,gain);
     const dry=emit('KSUB',alloc(),constant(1),amount);
-    if (hz!=null) {
+    if (hz!=null && level!=null) {
       emit('QHP',filter,hz,0,0.7);
       emit('BQ',5,2,filter,0);
       emit('BMULK',5,5,emit('KMUL',alloc(),amount,level));
@@ -126,28 +139,42 @@ function splBandCompiler({emit,alloc,bank,constant,init,fail}) {
   function finish(code,lines,bad) {
     if (!names.size) return;
     if (!mixed) throw fail('Send a bank to the output with mixBands(bank, mix, gain).');
-    const last=new Map(), slots=new Map(), free=Array.from({length:MC.NVEC},(_,i)=>MC.NVEC-1-i);
+    /** @type {Map<string | number, number>} */
+    const last=new Map();
+    /** @type {Map<string | number, number>} */
+    const slots=new Map();
+    const free=Array.from({length:MC.NVEC},(_,i)=>MC.NVEC-1-i);
     const sources=(/** @type {string|number} */ op)=>op==='VMUL'?[2,3]:op==='VBANK'?[]:[2];
     code.forEach((c,i)=>{
-      if (String(c[0]).startsWith('V')) for (const k of sources(c[0])) last.set(c[k],i);
+      const op=c[0];
+      if (op!==undefined && String(op).startsWith('V')) for (const k of sources(op)) { const src=c[k]; if (src!==undefined) last.set(src,i); }
     });
     code.forEach((c,i)=>{
-      if (!String(c[0]).startsWith('V')) return;
+      const op=c[0];
+      if (op===undefined || !String(op).startsWith('V')) return;
+      /** @type {Set<number>} */
       const dying=new Set();
-      for (const k of sources(c[0])) {
-        if (last.get(c[k])===i) dying.add(slots.get(c[k]));
-        c[k]=slots.get(c[k]);
+      for (const k of sources(op)) {
+        const src=c[k]; if (src===undefined) continue;
+        const sl=slots.get(src);
+        if (sl!==undefined) {
+          if (last.get(src)===i) dying.add(sl);
+          c[k]=sl;
+        }
       }
       // Rotation cannot read and write the same physical register.
-      if (c[0]!=='VROT') free.push(...dying);
-      if (c[0]!=='VMIX') {
+      if (op!=='VROT') free.push(...dying);
+      if (op!=='VMIX') {
         const slot=free.pop();
-        if (slot==null) throw bad(lines[i],'DSP-88 holds four live banks. Combine two before opening another.');
-        slots.set(c[1],slot);
-        if (!last.has(c[1])) free.push(slot);
+        if (slot==null) throw bad(lines[i]??0,'DSP-88 holds four live banks. Combine two before opening another.');
+        const dst=c[1];
+        if (dst!==undefined) {
+          slots.set(dst,slot);
+          if (!last.has(dst)) free.push(slot);
+        }
         c[1]=slot;
       }
-      if (c[0]==='VROT') free.push(...dying);
+      if (op==='VROT') free.push(...dying);
     });
   }
   return {define,lookup,mix,finish,vectorOps,get mixed(){return mixed;}};

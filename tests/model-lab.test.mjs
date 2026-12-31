@@ -57,10 +57,18 @@ test('undo releases just the edited lane during playback', async () => {
     H.frames(2);
     M.flush();
     assert.equal(M.lanesPlayed.length, 2);
+    const before = H.calls.length;
     for (const key of ['hardness', 'strike'])
       Doc.dispatch([O.set(['tracks', 0, 'patch', 'instrument', 'controls', key], 75)], { label: key });
     M.flush();
     assert.equal(M.lanesPlayed.length, 0);
+    /** @type {[string, [(string | number)[], unknown?][]][]} */
+    const calls = H.calls.slice(before);
+    const edit = calls.find(([cmd]) => cmd === 'editSong');
+    assert.ok(edit, 'the hand reaches the engine in this flush');
+    assert.ok(edit[1].some(([path, value]) => path[0] === 'autos' && value === undefined));
+    for (const key of ['hardness', 'strike'])
+      assert.ok(edit[1].some(([path, value]) => path.at(-1) === key && value === 75));
     Doc.undo();
     M.flush();
     assert.deepEqual(M.lanesPlayed.map(l => l.id), [M.song.automation[1].id]);

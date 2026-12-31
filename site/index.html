@@ -103,14 +103,14 @@ if (/^#(.*&)?at=/.test(location.hash)) location.replace('musicbox/' + location.s
 </div>
 <div class="picker pl">
 <button class="pl-b" data-open="daw/#song" data-shot="arrange" aria-pressed="true">Arrange &amp; Map<span>Record a take, move clips, and zoom into the Map view to wire buses without modal popups.</span></button>
-<button class="pl-b" data-open="daw/#room:compose/in" data-shot="genres" aria-pressed="false">Genres<span>Explore 540+ organized genres, cross two styles on the slider, or build your own in the Genre Editor.</span></button>
+<button class="pl-b" data-open="daw/#room:compose/in" data-shot="genres" aria-pressed="false">Genres<span>Blend two styles with a slider or build your own in the Genre Editor.</span></button>
 <button class="pl-b" data-open="daw/#tut:drop" data-shot="drop" aria-pressed="false">Tutorials<span>Write the kick, pull it away for a bar, and bring it back with the bass.</span></button>
-<button class="pl-b" data-open="daw/#room:score/in" data-shot="score" aria-pressed="false">Notation<span>Explore 478 composer-organized scores by instrument tag and edit collision-free staves.</span></button>
+<button class="pl-b" data-open="daw/#room:score/in" data-shot="score" aria-pressed="false">Notation<span>Write notes on the staff, add rests and ties, and mark repeats.</span></button>
 <button class="pl-b" data-open="daw/#room/trio-room/in" data-shot="room" aria-pressed="false">The Room<span>Put instruments in 3D space, switch finishes, and move microphones as the room responds.</span></button>
 <button class="pl-b" data-open="daw/#lab:synthbook/in@model/struck/grand-piano" data-shot="model" aria-pressed="false">Model Lab<span>Shape hammer, string, and resonator mechanics and hear the first instant of each note.</span></button>
-<button class="pl-b" data-open="find-effect.html" data-shot="effects" aria-pressed="false">Effects<span>Dial each Lab’s front-and-center Main Mix, then chain Final Mix → Reverb → Delay.</span></button>
-<button class="pl-b" data-open="find-voice.html" data-shot="vox" aria-pressed="false">Singer<span>Put lyrics on notes, shape the vocal tract in 11 languages, and blend soloists or choirs.</span></button>
-<button class="pl-b" data-open="daw/#rack:drone-lab/in" data-shot="drone" aria-pressed="false">Drone Lab<span>Turn clockwork wheels to shape four evolving voices and click any LFO to modulate them.</span></button>
+<button class="pl-b" data-open="find-effect.html" data-shot="effects" aria-pressed="false">Effects<span>Adjust the wet and dry mix, then chain Final Mix → Reverb → Delay.</span></button>
+<button class="pl-b" data-open="find-voice.html" data-shot="vox" aria-pressed="false">Singer<span>Put lyrics on notes, shape the vocal tract, and blend soloists or choirs.</span></button>
+<button class="pl-b" data-open="daw/#rack:drone-lab/in" data-shot="drone" aria-pressed="false">Drone Lab<span>Turn clockwork wheels to shape four evolving voices and adjust their modulation.</span></button>
 <button class="pl-b" data-open="daw/#lab:stoats/in" data-shot="stoats" aria-pressed="false">Stoats<span>Learn rhythm by guiding a band of stoats through a polyrhythmic drum pattern.</span></button>
 </div>
 <div class="tour-preview"><button class="shot" aria-label="Enlarge screenshot"><img loading="lazy" src="media/arrange.webp" alt="Stellate arranger and mixer" width="1280" height="720"><span aria-hidden="true">+</span></button>
@@ -124,10 +124,10 @@ if (/^#(.*&)?at=/.test(location.hash)) location.replace('musicbox/' + location.s
 <ul class="features">
 <li><a href="daw/#room:compose/in"><img src="media/genres.webp" loading="lazy" alt=""><h3>Cross &amp; author genres</h3>Start with a waltz and pull the slider toward dub, or build a custom style step by step in the Genre Editor.</a></li>
 <li><a href="daw/#room/fingers-piano/in"><img src="media/piano.webp" loading="lazy" alt=""><h3>Get inside a piano</h3>Soften the hammer, lift the lid, and walk the microphones across the 3D Room with real acoustic reflections.</a></li>
-<li><a href="daw/#lab:machine-builder/in"><img src="media/apps/lab-machine-builder.webp" loading="lazy" alt=""><h3>Build a drummer</h3>Let a gear lift a drumstick, or click straight on any LFO to modulate your sound without digging through menus.</a></li>
-<li><a href="daw/#mix"><img src="media/apps/room-looplab.webp" loading="lazy" alt=""><h3>Loop &amp; finish the mix</h3>Catch a take in Looplab, shape any Lab’s Main Mix front and center, and chain Final Mix → Reverb → Delay.</a></li>
+<li><a href="daw/#lab:machine-builder/in"><img src="media/apps/lab-machine-builder.webp" loading="lazy" alt=""><h3>Build a drummer</h3>Let a gear lift a drumstick and listen as it falls.</a></li>
+<li><a href="daw/#mix"><img src="media/apps/room-looplab.webp" loading="lazy" alt=""><h3>Loop &amp; finish the mix</h3>Catch a take in Looplab, blend dry and wet sound, and chain Final Mix → Reverb → Delay.</a></li>
 <li><a href="daw/#lab:visuals/in"><img src="media/apps/lab-visuals.webp" loading="lazy" alt=""><h3>Play a film &amp; draw</h3>Trigger video clips with notes, or sketch melodies and staccato dots directly on the Handwriting Canvas.</a></li>
-<li><a href="daw/#room:one-line/in"><img src="media/drop.webp" loading="lazy" alt=""><h3>Write a One-Line song</h3>Compose full ~280-character multi-section songs in a single text line, or learn by making your first drop.</a></li>
+<li><a href="daw/#manual.one-line"><img src="media/drop.webp" loading="lazy" alt=""><h3>Write a One-Line song</h3>Write a bass line, a beat and a break in one line of text.</a></li>
 </ul>
 </section>
 <section class="wrap section" id="code">
@@ -155,7 +155,7 @@ if (/^#(.*&)?at=/.test(location.hash)) location.replace('musicbox/' + location.s
 <p data-web="sdk-story">Give a friend a record they can remix. Make a piano teacher that plays back an answer. The SDK lets you put Stellate’s instruments, notation and audio engine behind your own interface. Build your own app or try one of the six examples.</p>
 <div class="actions pl"><a href="apps/" class="pl-b pl-primary" data-web="apps">Play the apps ↗</a><a class="pl-b" href="https://github.com/aboard-io/stellate/blob/next/docs/handbook/start.md" data-web="guide">SDK guide ↗</a><a class="pl-b" href="https://github.com/aboard-io/stellate/tree/next/apps" data-web="examples">Example code ↗</a></div>
 </div>
-<div class="examples"><!-- demos:start --><a href="apps/app-builder/"><img src="media/apps/app-builder.webp" width="870" height="600" loading="lazy" decoding="async" alt=""><h3>SPL App Builder</h3><p>Build Stellate apps visually with drag and drop over all 25 SDK kits, Instrument Factory, Effect Labs, and SPL.</p></a>
+<div class="examples"><!-- demos:start --><a href="apps/app-builder/"><img src="media/apps/app-builder.webp" width="870" height="600" loading="lazy" decoding="async" alt=""><h3>SPL App Builder</h3><p>Drag controls onto a layout, try it live and edit the SPL behind it.</p></a>
 <a href="apps/instrument-factory/"><img src="media/apps/instrument-factory.webp" width="870" height="600" loading="lazy" decoding="async" alt=""><h3>Instrument Factory</h3><p>Pick two instruments, blend their voices and play them through a shared resonator and effects.</p></a>
 <a href="apps/trading-fours/"><img src="media/apps/trading-fours.webp" width="870" height="600" loading="lazy" decoding="async" alt=""><h3>Trading Fours</h3><p>Play four bars on the keys. Hear the band answer your phrase.</p></a>
 <a href="apps/foley-department/"><img src="media/apps/foley-department.webp" width="870" height="600" loading="lazy" decoding="async" alt=""><h3>Foley Department</h3><p>Drop a prop into a silent scene and score each collision.</p></a>

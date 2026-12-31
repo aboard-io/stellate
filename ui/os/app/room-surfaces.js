@@ -219,7 +219,7 @@ const takeBlock = (/** @type {number} */ i) => { order.splice(i, 1); U.room.touc
 const again = () => { if (A.playing() && !U.room.paused && !U.room.busy) { U.room.busy++; try { playForm(); } finally { U.room.busy--; } } };
 const playForm = async () => {
   if (!order.length) return;
-  A.setSong(JSON.stringify(songOf(order)), null, { label: 'YOUR FORM' });
+  A.setSong(JSON.stringify(songOf(order)), null, { opening: false, label: 'YOUR FORM' });
   C.exec('section.launch', { k: 0 });
 };
 

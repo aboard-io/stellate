@@ -13,7 +13,7 @@ const later = ms => new Promise(r => setTimeout(() => r(TIMEOUT), ms));
 const DIALOGS = new Set(['exportFile', 'importFile']);
 L.calls = []; // the api calls, for the tests (S88_KEEP_CALLS): the app keeps none, each edit sends a whole song
 /** @param {unknown[]} call */
-L.logCall = call => { if (/** @type {any} */ (window).S88_KEEP_CALLS) L.calls.push(call.map(a => typeof a === 'string' && a.length > 4000 ? '(long)' : a)); };
+L.logCall = call => { if (Reflect.get(window, 'S88_KEEP_CALLS')) L.calls.push(call.map(a => typeof a === 'string' && a.length > 4000 ? '(long)' : a)); };
 
 // ======================================================================= the local stand-ins
 /** @type {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} */
@@ -55,8 +55,8 @@ L.api = async (cmd, ...args) => {
       if (r !== TIMEOUT && r !== undefined && !(r && r.error === 'unknown command')) return typeof r === 'string' && /^\s*[[{]/.test(r) && cmd.startsWith('list') ? JSON.parse(r) : r;
     } catch (e) { /* fall back */ }
   }
-  const fn = /** @type {Record<string, ((...a: any[]) => any) | undefined>} */ (/** @type {unknown} */ (local))[cmd]; // (a call by name: the engine's arguments)
-  return fn ? fn(...args) : null;
+  const fn = Reflect.get(local, cmd); // (a call by name: the engine's arguments)
+  return typeof fn === 'function' ? Reflect.apply(fn, local, args) : null;
 };
 // whether the engine answers at all
 
@@ -82,8 +82,12 @@ L.exportFile = async (name, bytes, mime, cap) => {
 };
 
 // ======================================================================= presets, fetched once
+/** @param {unknown} v @returns {v is Record<string, Promise<unknown>>} */
+const isFileCache = v => typeof v === 'object' && v !== null && !Array.isArray(v);
+const rawCache = Reflect.get(window, 'S88Files');
 /** @type {Record<string, Promise<unknown>>} */
-const cache = /** @type {any} */ (window).S88Files = /** @type {any} */ (window).S88Files || {}; // (one shelf with ui/stellate.js: the genres and the sounds are megabytes once read)
+const cache = isFileCache(rawCache) ? rawCache : {};
+Reflect.set(window, 'S88Files', cache); // (one shelf with ui/stellate.js: the genres and the sounds are megabytes once read)
 L.fetchJSON = url => cache[url] || (cache[url] = (async () => {
   try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
 })());
@@ -93,16 +97,25 @@ const texts = {};
 // SPL scripts are named by kind and name (spl/effects/tape.spl). The catalog (os/app/spl-catalog.js) fills
 // L.splPaths with the folder each one is filed in (effects/time/tape), so a name keeps working when a file moves.
 // (a genre's folder is in its record)
-const genreFile = (/** @type {string} */ name) => { const id = /^genres\/([^/]+)$/.exec(name), band = window.S88?.band; return id && band?.genreFile ? band.genreFile(id[1]) : ''; };
-const splUrl = (/** @type {string} */ url) => { const m = /^spl\/(.+)\.spl$/.exec(url), to = m && (L.splPaths?.[m[1]] || genreFile(m[1])); return to ? 'spl/' + to + '.spl' : url; };
+const genreFile = (/** @type {string} */ name) => { const id = /^genres\/([^/]+)$/.exec(name), band = window.S88?.band; return id && id[1] && band?.genreFile ? band.genreFile(id[1]) : ''; };
+const splUrl = (/** @type {string} */ url) => { const m = /^spl\/(.+)\.spl$/.exec(url), key = m && m[1], to = key ? (L.splPaths?.[key] || genreFile(key)) : ''; return to ? 'spl/' + to + '.spl' : url; };
 L.splUrl = splUrl;
 L.fetchText = url => (url = splUrl(url), texts[url] || (texts[url] = (async () => {
   try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return await r.text(); } catch (e) { return null; }
 })()));
 /** a file's bytes, fetched once (the photo disk's pictures, ui/photos/*.png): its bytes, or null */
-L.fetchBytes = url => /** @type {Promise<Uint8Array | null>} */ (cache['bytes:' + url] || (cache['bytes:' + url] = (async () => {
-  try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); } catch (e) { return null; }
-})()));
+/** @type {Record<string, Promise<Uint8Array | null>>} */
+const bytesCache = {};
+L.fetchBytes = url => {
+  const hit = bytesCache[url];
+  if (hit) return hit;
+  const p = (async () => {
+    try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); } catch (e) { return null; }
+  })();
+  bytesCache[url] = p;
+  cache['bytes:' + url] = p;
+  return p;
+};
 L.KINDS = { patches: 'presets/patches.json', kits: 'presets/kits.json', fx: 'presets/fx.json', inserts: 'presets/inserts.json', mangles: 'presets/mangles.json', grooves: 'presets/grooves.json', consoles: 'presets/consoles.json', mics: 'presets/mics.json', masters: 'presets/masters.json', speakers: 'presets/speakers.json', ops: 'presets/ops.json', voices: '' }; // (ops: OPERATOR SOUNDS, one operator's settings) // (voices: the engine's, built in by app/voice.js)
 L.presets = {}; // kind -> [{name, cat, ...}] once loaded
 // (the sounds, the kits and the operators are in drawers, ui/drawers.js: their list is there for whoever reads it, and a sound is unpacked when it is wanted)
@@ -116,26 +129,25 @@ const presetWait = {}; // kind -> a promise: the presets and the ones saved here
 L.presetNamed = (/** @type {string} */ kind, /** @type {string} */ name) => window.S88Library.named(L.presets[kind] || [], name);
 // (the built-in ones stand in for a file that is missing, and are not there otherwise)
 L.loadPresets = kind => {
-  if (DRAWN.includes(kind)) { presetWait[kind] ||= Promise.all([Drawers.ready(kind).catch((/** @type {any} */ e) => { delete presetWait[kind]; window.S88Faults?.warn('presets did not load: ' + kind, e); }), L.refreshUser(kind).catch(() => {})]); return L.presets[kind]; }
+  if (DRAWN.includes(kind)) { presetWait[kind] ||= Promise.all([Drawers.ready(kind).catch((/** @type {unknown} */ e) => { delete presetWait[kind]; window.S88Faults?.warn('presets did not load: ' + kind, e); }), L.refreshUser(kind).catch(() => {})]); return L.presets[kind] || []; }
   if (!L.presets[kind]) { L.presets[kind] = L.KINDS[kind] ? [] : (L.builtin[kind] || []).slice(); // (no file: the built-in ones at once)
-    presetWait[kind] = Promise.all([(L.KINDS[kind] ? L.fetchJSON(L.KINDS[kind]) : Promise.resolve(null)).then(v => { if (Array.isArray(v)) L.presets[kind] = v; else L.presets[kind] = (L.builtin[kind] || []).slice(); }), L.refreshUser(kind).catch(() => {})]); }
-  return L.presets[kind];
+    const url = L.KINDS[kind];
+    presetWait[kind] = Promise.all([(url ? L.fetchJSON(url) : Promise.resolve(null)).then(v => { if (Array.isArray(v)) L.presets[kind] = v; else L.presets[kind] = (L.builtin[kind] || []).slice(); }), L.refreshUser(kind).catch(() => {})]); }
+  return L.presets[kind] || [];
 };
-L.presetsReady = kind => { if (DRAWN.includes(kind)) return Drawers.ready(kind).catch(() => {}).then(() => { L.loadPresets(kind); return presetWait[kind]; }); L.loadPresets(kind); return presetWait[kind]; };
+L.presetsReady = kind => { if (DRAWN.includes(kind)) return Drawers.ready(kind).catch(() => {}).then(() => { L.loadPresets(kind); return presetWait[kind]; }); L.loadPresets(kind); return presetWait[kind] || Promise.resolve(); };
 L.refreshUser = async kind => { const v = await L.api('listPresets', kind); L.user[kind] = Array.isArray(v) ? v : []; };
 L.saveUser = async (kind, name, obj) => { await L.api('savePreset', kind, name, JSON.stringify(obj)); await L.refreshUser(kind); };
 L.songIndex = null;
 /** @type {Promise<SongIndexEntry[]> | null} */
 let songWait = null;
 L.loadSongIndex = () => { if (!L.songIndex) { L.songIndex = []; songWait = L.fetchJSON('songs/index.json').then(v => { L.songIndex = Array.isArray(v) ? v : []; return L.songIndex; }); } return L.songIndex; };
-L.songIndexReady = () => { L.loadSongIndex(); return songWait || Promise.resolve(/** @type {SongIndexEntry[]} */ (L.songIndex)); }; // (loaded: a list)
+L.songIndexReady = () => { L.loadSongIndex(); return songWait || Promise.resolve(L.songIndex || []); }; // (loaded: a list)
 L.genres = null;
 
 // a few presets that are always there, so every menu has an init and something to pick
-/** @param {Init} o */
-const P0 = o => M.patch(o);
-/** @param {Init} o */
-const osc = o => M.op(Object.assign({ type: 'OSC' }, o));
+/** @type {[number, number, number, number][]} */
+const ACID_WALK_NOTES = [[0, 36, 0, 1], [2, 36, 0, 0], [3, 48, 1, 0], [4, 36, 0, 1], [6, 39, 0, 0], [7, 41, 1, 1], [8, 36, 0, 0], [10, 46, 0, 1], [11, 36, 1, 0], [12, 43, 0, 0], [14, 36, 0, 1], [15, 48, 1, 0]];
 L.builtin = {
   patches: [
     { name: 'INIT', cat: 'INIT', patch: null },
@@ -156,7 +168,7 @@ L.builtin = {
   mangles: [{ name: 'EMPTY', modes: [0, 1, 3], mangles: [] }, { name: 'ACID LINE', modes: [1], mangles: [{ type: 'ACID', on: 1, p: { seed: 7, steps: 16, density: 70, slide: 30, accent: 35, range: 1, lock: 1 } }] },
     { name: 'TRESILLO KICK', modes: [3], mangles: [{ type: 'EUCLID', on: 1, p: { steps: 8, hits: 3, rot: 0, note: 0, vel: 110, accent: 0 } }] }, { name: 'CHORD STABS', modes: [0], mangles: [{ type: 'PROGRESSION', on: 1, p: { text: 'SONG', bars: 1, style: 2, low: 52, spread: 0, vel: 90 } }] }],
   grooves: [{ name: 'FOUR ON THE FLOOR', mode: 3, pattern: { name: 'FOUR', len: 16, notes: [0, 4, 8, 12].map(s => ({ s, n: 0, l: 1, v: 110 })).concat([4, 12].map(s => ({ s, n: 4, l: 1, v: 100 })), [2, 6, 10, 14].map(s => ({ s, n: 3, l: 1, v: 90 }))) } },
-    { name: 'ACID WALK', mode: 1, pattern: { name: 'WALK', len: 16, notes: [[0, 36, 0, 1], [2, 36, 0, 0], [3, 48, 1, 0], [4, 36, 0, 1], [6, 39, 0, 0], [7, 41, 1, 1], [8, 36, 0, 0], [10, 46, 0, 1], [11, 36, 1, 0], [12, 43, 0, 0], [14, 36, 0, 1], [15, 48, 1, 0]].map(([s, n, g, a]) => ({ s, n, l: 1, v: 100, g, a })) } }],
+    { name: 'ACID WALK', mode: 1, pattern: { name: 'WALK', len: 16, notes: ACID_WALK_NOTES.map(([s, n, g, a]) => ({ s, n, l: 1, v: 100, g, a })) } }],
 };
 L.initPatch = () => D.initPatch();
 L.patchFrom = rec => rec && rec.patch ? M.patch(JSON.parse(JSON.stringify(rec.patch))) : D.initPatch();
@@ -384,7 +396,7 @@ async function restoreSamples(o,samples) {
           ni=await M.putStereo(s.pcm.length,s.rate,s.name,!!old.wrap,(at,n)=>{
             const pair=new Int16Array(2*n);
             for (let i=0;i<n;i++) {
-              pair[2*i]=s.pcm[at+i];
+              pair[2*i]=s.pcm[at+i] ?? 0;
               pair[2*i+1]=right.getInt16(2*(at+i),true);
             }
             return pair;
@@ -420,10 +432,10 @@ async function restoreSamples(o,samples) {
       for (const nested of [...t.layers || [], ...t.sounds || [], ...Object.values(t.units || {})])
         if (nested) remap(nested);
       for (const p of patches) {
-        for (const op of p.ops || []) if (op.type === 'SAMPLE' && typeof op.sample === 'number' && map[op.sample] != null) op.sample = map[op.sample];
+        for (const op of p.ops || []) if (op.type === 'SAMPLE' && typeof op.sample === 'number') { const ni = map[op.sample]; if (ni != null) op.sample = ni; }
         for (const r of p.sampler?.regions || []) {
-          if (map[r.sample] != null) r.sample = map[r.sample];
-          if (r.right != null && map[r.right] != null) r.right = map[r.right];
+          const ns = map[r.sample]; if (ns != null) r.sample = ns;
+          const nr = r.right != null ? map[r.right] : undefined; if (nr != null) r.right = nr;
         }
       }
     }
@@ -458,17 +470,19 @@ L.localBake = (song, t, pi) => {
     if (!m.on) continue; const p = m.p || {}, R = rng((p.seed || 1) + 17);
     // On other keyboards run the same note programs as Mangles.cpp, including their scale degrees and copies.
     if (o && ['CHORD', 'HARMONY', 'ECHO'].includes(m.type)) {
-      const N = window.S88Note, port = N.PORTS[m.type], prog = N.compile(port.graph, m.type).prog;
+      const N = window.S88Note, port = N.PORTS[m.type];
+      if (!port) continue;
+      const prog = N.compile(port.graph, m.type).prog;
       const def = M.MANGLES.find(d => d.name === m.type); if (!prog || !def) continue;
       const knobs = def.params.map(q => Math.round(p[q.id] ?? q.def));
-      if (m.type === 'ECHO') knobs[3] += 24;
+      if (m.type === 'ECHO') knobs[3] = (knobs[3] ?? 0) + 24;
       const steps = 16 / (M._internal.DIV_STEPS[tr.div ?? 1] || 1), seed = song.seed ?? 1;
       notes = notes.flatMap((n, i) => {
         const bar = Math.floor(n.s / steps), start = Math.round((n.s % steps) * 12);
         const salt = N.hash32(N.hash32(seed, t, bar, stage + 101), start * 131 + n.n, i);
         const inp = [n.n, n.v, start, Math.round((n.l ?? 1) * 12), i, notes.length, bar, steps, o.key, n.a || 0, ...knobs];
-        return N.notes(prog, inp, salt, o.key, o.steps, { root: o.key, tones: [0] }, o).flatMap(([key, v, shift, length, copy]) =>
-          key < 0 || key > 127 || v < 1 || n.s + shift / 12 >= len ? [] : [{ ...n, n: key, v: Math.min(127, v), s: n.s + shift / 12, l: length / 12, g: copy ? 0 : n.g }]);
+        return N.notes(prog, inp, salt, o.key, o.steps, { root: o.key, tones: [0] }, o).flatMap(([key = -1, v = 0, shift = 0, length = 0, copy = 0]) =>
+          key < 0 || key > 127 || v < 1 || n.s + shift / 12 >= len ? [] : [{ ...n, n: key, v: Math.min(127, v), s: n.s + shift / 12, l: length / 12, ...(copy ? { g: 0 } : {}) }]);
       });
       continue;
     }
@@ -478,19 +492,20 @@ L.localBake = (song, t, pi) => {
       case 'ACID': {
         if (o) { // Mangles.cpp acid: the same draws, from the tonic at or below ROOT
           const hash = window.S88Note.hash32, per = o.per, count = o.steps.length, base = p.note ?? 36;
+          if (!count) break;
           const tonic = o.key + per * Math.floor((base - o.key) / per), lock = p.lock ?? 1;
           const degrees = [0, 0, 0, 0, 7, 4, 2, 6, -1, 0, 3, 7], roll = (/** @type {number} */ h) => Math.fround((h >>> 8) * 100 / 16777216);
           for (let i = 0; i < len; ++i) {
             const h = hash(song.seed ?? 1, p.seed ?? 1, lock ? i % (p.steps || 16) : i, lock ? 7 : 9);
             if (roll(h) >= (p.density ?? 65)) continue;
-            const pick = hash(h, 1), d = Math.trunc(degrees[pick % degrees.length] * count / 7), oct = Math.floor(d / count);
-            const key = tonic + o.steps[d - oct * count] + per * (oct + (pick >>> 8) % (p.range || 1)), a = +(roll(hash(h, 2)) < (p.accent ?? 25));
+            const pick = hash(h, 1), d = Math.trunc((degrees[pick % degrees.length] ?? 0) * count / 7), oct = Math.floor(d / count);
+            const key = tonic + (o.steps[d - oct * count] ?? 0) + per * (oct + (pick >>> 8) % (p.range || 1)), a = +(roll(hash(h, 2)) < (p.accent ?? 25));
             notes.push({ s: i, n: Math.max(0, Math.min(127, key)), l: 0.55, v: a ? 127 : 92, p: 100, c: 0, r: 1, o: 0, g: +(roll(hash(h, 3)) < (p.slide ?? 25)), a });
           }
           break;
         }
         notes = notes.filter(() => false); const sc = M.scaleSteps(String(song.scale)) || [0, 2, 3, 5, 7, 8, 10], root = 36 + (song.key || 0);
-        for (let i = 0; i < Math.min(len, p.steps || 16); ++i) if (R() * 100 < (p.density || 70)) { const deg = Math.floor(R() * sc.length * (p.range || 1)); notes.push({ s: i, n: root + sc[deg % sc.length] + 12 * Math.floor(deg / sc.length), l: 1, v: 100, p: 100, c: 0, r: 1, o: 0, g: R() * 100 < (p.slide || 0) ? 1 : 0, a: R() * 100 < (p.accent || 0) ? 1 : 0 }); } break; }
+        for (let i = 0; i < Math.min(len, p.steps || 16); ++i) if (R() * 100 < (p.density || 70)) { const deg = Math.floor(R() * sc.length * (p.range || 1)); notes.push({ s: i, n: root + (sc[deg % sc.length] ?? 0) + 12 * Math.floor(deg / sc.length), l: 1, v: 100, p: 100, c: 0, r: 1, o: 0, g: R() * 100 < (p.slide || 0) ? 1 : 0, a: R() * 100 < (p.accent || 0) ? 1 : 0 }); } break; }
       case 'SLIDE': notes.forEach(n => { n.g = R() * 100 < (p.slide || 0) ? 1 : 0; n.a = R() * 100 < (p.accent || 0) ? 1 : 0; }); break;
       case 'OCTAVE': if (!drum) notes.forEach(n => { if (R() * 100 < (p.chance || 0)) n.n += M.perOctave(song, tr) * (p.range || 1); }); break;
       case 'THIN': notes = notes.filter(n => (p.keep && n.s % 4 === 0) || R() * 100 >= (p.chance || 0)); break;

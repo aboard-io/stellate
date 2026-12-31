@@ -152,4 +152,3 @@ Columns show `steps / refused / silent / unsaid / motions (travel)`.
 | 13 | `cell.newNotes` | `{"k":0,"t":9,"len":64,"open":false,"notes":[{"s":0,"n":62,"l":4,"v":105},{"s":4,"n":64,...` | ok | `chalk.new`, `notation.note.put` [unsaid] |
 | 14 | `cell.newNotes` | `{"k":1,"t":10,"len":64,"open":false,"notes":[{"s":0,"n":74,"l":8,"v":96},{"s":8,"n":72,...` | ok | `chalk.new`, `notation.note.put` [unsaid] |
 | 15 | `cell.newNotes` | `{"k":1,"t":11,"len":64,"open":false,"notes":[{"s":0,"n":69,"l":4,"v":92,"w":"ya"},{"s":...` | ok | `mix.smart`, `grid.load`, `chalk.change` [unsaid] |
-

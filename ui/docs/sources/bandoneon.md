@@ -2,25 +2,42 @@
 
 [All instrument sources](index.md) · Instrument ID: `bandoneon`
 
-- **Verdict:** `unknown`
-- **What was learned:** No direct recording, inherited free reed tuning uncertain.
-- **Tool / pipeline:** `physical model`
-- **Inherited from:** `bandoneon`
+- **Verdict:** `clean`
+- **What was learned:** Estimate from two accordion banks an octave apart. Both PHYS 13 operators draw their radiation from row 0 of FREE. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).
+- **Tool / pipeline:** `Accordion fit and two-operator preset`
+- **Inherited from:** `bandoneon` → `accordion`
 - **Definition:** `ui/spl/instruments/bandoneon.spl`
 
 ## Sources and licenses
 
-The recording source is undocumented.
+| ID | Source | Maker | License | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `tiny` | [TinySOL](https://zenodo.org/records/3685367) (DOI: `10.5281/zenodo.3685367`) | Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz | CC BY 4.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
 
 ## Outputs
 
+- `tools/fit/fitted/FREE.json`
+- `tools/fit/radiation.json`
+- `src/stellate88/FitTables.h`
+- `src/stellate88/RadiationTables.h`
 - `src/stellate88/FreeReed.cpp`
+- `tools/model-lab-voices.json`
+- `src/stellate88/ModelVoices.inc`
 
 ## Evidence
 
 - `ui/spl/instruments/bandoneon.spl:1`
-- `src/stellate88/FreeReed.cpp:1`
 - `ui/os/doc/gm-table.js:39`
+- `1489fe718`
+- `ui/spl/presets/patches/keys.spl:568`
+- `tools/model-lab-voices.json:6005`
+- `src/stellate88/FreeReed.cpp:136`
+- `d9c0a571f`
+- `tools/model_lab/windkit.py:250`
+- `tools/model_lab/tonefit.py:132`
+- `tools/fit/fitted/FREE.json:5`
+- `tools/fit/radiation.json:996`
+- `src/stellate88/FreeReed.cpp:64`
 
 ## Shared layer note
 

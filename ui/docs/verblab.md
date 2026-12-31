@@ -44,17 +44,17 @@ To use a recorded room, set **Space** to **Impulse**. Under **Recording**, choos
 
 ## Preset folders
 
-Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+Open the preset name to browse 49 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Verblab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Basics | Small room | Reflections close to the original note |
-| Layers | Chapel with a low roof | A broad hall with less bass in the tail |
-| Motion | Shimmer tide | A swell in the tail of a held chord |
-| Touch | Room after the line | A wide tail coming forward as you stop singing |
-| Interplay | Wide on release | The first reflections narrowing as the tail spreads |
+| Repair | Close booth | Early → Diffuser → Room. Adjust Decay to change the length of the tail. Up to 2.5 LU quieter on chords. |
+| Warm | Gold snare wash | A bright wash blooms behind the snare and clears for the next hit. |
+| Move | Glass string shimmer | A glassy high ring floats above the ends of chords. |
+| Break | Silo clang | Turn a snare hit into a hollow metal clang. |
+| Space | Forest clearing | Soft, widely spaced reflections carry a voice outdoors. |
 
 ## In SPL
 

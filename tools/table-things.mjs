@@ -438,10 +438,14 @@ export function written() {
     .map(q => [q.thing, upper(q.thing.id) + 'Parts']));
   const player = t => upper(t.native) + (templates.has(t) ? '<parts::' + templates.get(t) + '>' : '');
   // Players carry their operator buffers inline, including any layered
-  // voices. The graph models also allocate a separate pool on provision.
-  const reserve = new Map(all.filter(q => q.instrument && q.thing.native)
-    .map(({ thing:t, instrument:s }) => [t, s.type === 'BUILT' || s.type === 'NET'
-      ? 6 * 700 : '(sizeof(' + player(t) + ') + 1023) / 1024']));
+  // voices. Graph models (NET) also allocate a small pool on provision.
+  const large = new Set(['piano', 'automaton', 'harp', 'geneva']);
+  const reserve = new Map(all.filter(q => q.thing.native && !large.has(q.thing.id))
+    .map(({ thing:t, instrument:s }) => [t, s && s.type === 'NET'
+      ? '(sizeof(' + player(t) + ') + 1023) / 1024 + 1120'
+      : s && s.type === 'BUILT'
+        ? '(sizeof(' + player(t) + ') + 1023) / 1024 + 560'
+        : '(sizeof(' + player(t) + ') + 1023) / 1024 + 32']));
   const make = t => t.native ? '[]() -> Thing* { return new ' + player(t) + '(); }' : 'nullptr';
   const kinds = WAY + `#pragma once\n#include "Forms.h"\n#include "World.h"\n${[...templates.values()].map(n => '#include "' + n + '.h"\n').join('')}${[...new Set(list.map(t => t.native).filter(Boolean))].map(name => `#include "${upper(name)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
     + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${make(t)}${gears(t) || ', {}'}${mouth(t).replace(/^, \{\}/, '') || ', {}'},\n      ${cId(t.id)}_of, ${t.bodies.length ? `forms::${cId(t.id)}::LIST` : 'nullptr'}, ${t.bodies.length}, ${goes(t)}, ${!!t.wears}${t.moves.length ? `, 0x${t.moves.reduce((n, i) => n | 1n << BigInt(i), 0n).toString(16)}ull` : reserve.has(t) ? ', 0' : ''}${reserve.has(t) ? ', ' + reserve.get(t) : ''} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';

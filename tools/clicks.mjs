@@ -41,7 +41,7 @@ export const clicks = x => found(edges(x)).length;
 /** @param {any} song @param {number} secs */
 export async function play(song, secs) {
   const e = await offline(RATE), x = new Float32Array(Math.floor(secs * RATE / 128) * 128);
-  e.call('setSong', JSON.stringify(song));
+  e.call('setSong', JSON.stringify(song), 1);
   e.call('transport', { mode: 'SONG', rec: false, metro: false });
   e.call('locate', 0);
   e.call('play');

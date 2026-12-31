@@ -78,4 +78,3 @@ Columns show `steps / refused / silent / unsaid / motions (travel)`.
 | # | Command | Args | Result | Next Suggestions |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `song.line` | `{"text":"Dhij 118 AAaB <d eb d c>; oud:d4 f#4 g4 a4 \| bb4 a4 g4 f#4 \| g4 f#4 eb4 d4 \| d...` | ok | `transport.play`, `mix.smart`, `grid.load` |
-

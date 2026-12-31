@@ -455,4 +455,3 @@ Columns show `steps / refused / silent / unsaid / motions (travel)`.
 | 116 | `course.skip` | `{}` | ok (Cleared A. Cleared A. Cleared A. Cleared A. COUN) | `course.check`, `course.cantus`, `course.hear` [unsaid] |
 | 117 | `phrase.put` | `{"t":2,"bar":1,"bars":4,"text":"c5@4 a4@4 b4@4 c5@4 \| b4@4 a4@4 e5@4 d5@4 \| f5@4 d5@4 c...` | ok | `phrase.fugue`, `phrase.move`, `mix.smart` [unsaid] |
 | 118 | `course.check` | `{}` | ok (IT HOLDS) | `course.next`, `course.hear`, `mix.smart` [unsaid] |
-

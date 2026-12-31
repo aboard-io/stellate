@@ -17,7 +17,7 @@ for (const [,name,p] of pictures) for (const [k,v] of Object.entries(p))
 const data = {modules, caps, tube, pictures, sockets, words, vary, axes};
 const json = JSON.stringify;
 writeFileSync('ui/os/core/video-score.js', '// Written by tools/video-synth.mjs\n'+
-  '(function (/** @type {any} */ root) {\nroot.S88VideoScore = '+json(data,null,1)+';\n})(window);\n');
+  '(function (root) {\nroot.S88VideoScore = '+json(data,null,1)+';\n})(window);\n');
 const path = id => 'ui/table/things/'+id+'/';
 for (const [kind,name,about,size,weight] of cases) {
   const tv = kind==='monitor';

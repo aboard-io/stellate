@@ -182,8 +182,21 @@ function moving(floor, marks) {
 const ROOM = { size: v => msg('stage-wide', { value: Math.round(4.2 * 10 ** (v / 100)) }), level: v => W.S88Units.db((v - 50) * 0.24, { sign: true, places: 1 }) };
 /** @type {Record<string, string>} */
 const STAGE_PRESET = { duo: 'stage-preset-duo', quartet: 'stage-preset-quartet', orchestra: 'stage-preset-orchestra', church: 'stage-preset-church', around: 'stage-preset-around', line: 'stage-preset-line' };
+/** @type {Record<string, () => [string, string]>} */
+const STAGE_LABELS = {
+  size: () => [msg('stage-size'), msg('stage-size-tip')],
+  walls: () => [msg('stage-walls'), msg('stage-walls-tip')],
+  ear: () => [msg('stage-ear'), msg('stage-ear-tip')],
+  mix: () => [msg('stage-mix'), msg('stage-mix-tip')],
+  level: () => [msg('stage-level'), msg('stage-level-tip')],
+  aspect: () => [msg('stage-aspect'), msg('stage-aspect-tip')],
+};
+/** @param {string} k */
 function setting(k) {
-  return range({ id: 'stage.' + k, song: 'stage.' + k, label: msg('stage-' + k), about: msg(`stage-${k}-tip`), min: 0, max: 100, def: St.DEFAULTS[k], value: St.of()[k], color: INK, disabled: !S().stage,
+  const words = STAGE_LABELS[k];
+  if (!words) throw Error(k);
+  const [label, about] = words();
+  return range({ id: 'stage.' + k, song: 'stage.' + k, label, about, min: 0, max: 100, def: St.DEFAULTS[k], value: St.of()[k], color: INK, disabled: !S().stage,
     format: ROOM[k] || (v => W.S88Units.percent(v)), set: (v, drag) => { act('stage.' + k, { value: Math.round(v) }, drag); if (view) room(view.box); }, done: paint });
 }
 /** the floor's boards are a metre each, and the walls as thick as they give back */

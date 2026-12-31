@@ -14,7 +14,7 @@ async function engine() {
 function play(e,name,n=frames,settle=rate,rawTrack=null) {
   e.call('stop');
   const text=readFileSync('ui/songs/'+name+'.json','utf8');
-  assert.equal(e.call('setSong',text),true,name);
+  assert.equal(e.call('setSong',text,1),true,name);
   for(let k=0;k<settle;k+=128) e.process(128);
   if(rawTrack!=null) e.openStems(true);
   e.call('transport',{mode:'SONG',rec:false,metro:false});

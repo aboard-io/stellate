@@ -953,7 +953,6 @@ files-saved-the-picture-has-the-song = Saved { $name }. The picture has the song
 files-song-name = Song name
 files-stellate-can-t-open = { -short-brand } can’t open { $name }
 files-that-dawproject-could-not-be-read = That DAWproject could not be read
-files-that-file-has-no-song-in = That file has no song in it
 files-that-link-has-no-song-in = That link has no song in it
 files-that-picture-has-no-song-in = That picture has no song in it
 files-the-link-could-not-be-copied = The link could not be copied
@@ -2558,15 +2557,11 @@ song-menu-keymap-classic = Classic
 song-menu-keymap-pencil = Pencil
 song-menu-keymap-stellate = { -short-brand }
 song-menu-language = Language…
-# The heading of the menu. song-menu-language, with three dots, opens it.
-song-menu-language-title = Language
 song-menu-learn-compose = Start page
 song-menu-open-source = Open source
 song-menu-new-song = New song
 # How notes are called: C D E or do re mi.
 song-menu-note-naming = Note names…
-# How notes are called: C D E or do re mi.
-song-menu-note-naming-title = Note names
 song-menu-note-system-cde = { -notes-letters }
 song-menu-note-system-german = { -notes-german }
 song-menu-note-system-solfege = { -notes-syllables }
@@ -2577,7 +2572,6 @@ song-menu-rename = Rename…
 song-menu-reset-shortcuts = Reset shortcuts
 song-menu-save-disk = Save as disk
 song-menu-shortcuts = Shortcuts…
-song-menu-shortcuts-title = Shortcuts
 song-menu-new-piece = New piano piece…
 song-menu-write-new-song = Compose…
 
@@ -3666,7 +3660,6 @@ writing-written-as = Written as
 ## Library on the map
 library-this-song = This song
 library-did-not-load = The library did not load. Open it to try again
-library-select = Select { $name }
 library-put-in-scene = Add to this scene
 library-put-in-slot = Add as video track
 library-add-to-song = Add it to the song
@@ -6732,7 +6725,6 @@ dock-close = Close
 dock-devices = Sound
 dock-fx = FX
 dock-mixer = Mix
-dock-mods = Mods
 dock-name = The clip and its track
 dock-open = Open
 dock-smaller = Under the song
@@ -7154,6 +7146,7 @@ stage-lfo = Motion
 stage-lfo-tip = Move a voice automatically along a 3D trajectory inside the Space Cube
 stage-canon = Canon
 stage-canon-tip = Stagger the motion of the voices so they follow each other.
+# Place each singer or synthesizer voice separately on the stage.
 stage-split = Split voices
 stage-split-tip = Unpack this track into individual voice orbs (choir singers or poly synth voices) so each can be placed and orbited independently in 3D space
 cube-combine = Combine
@@ -7163,9 +7156,6 @@ cube-voices-more = More individual voices
 cube-title = 3D Cube
 cube-show = Drag voices into place and set how each one moves.
 cube-bus-open = Place in 3D Cube
-cube-mode-label = Stage view
-cube-mode-floor = Floor
-cube-mode-cube = 3D Cube
 cube-views = Cube angle
 cube-view-3d = 3D
 cube-view-top = Top
@@ -7221,10 +7211,6 @@ tabletop-worn-crushed = Crushed
 tabletop-left-dent = Dent { $depth } at { $at }
 
 desk-bank = Bank { $n }
-desk-bank-count = { $current }/{ $total }
-desk-preset-bank = Presets { $bank }
-desk-prev-presets = Previous presets
-desk-next-presets = Next presets
 desk-all-presets = All presets
 desk-prev = Prev
 desk-next = Next
@@ -8329,6 +8315,7 @@ voicelab-rd = Rd { $value }
 cube-lfo-hertz = { $rate } Hz
 
 pattern-initial-notes = Initial notes in the pattern. Give each note a step, MIDI pitch, length in steps and velocity from 1 to 127.
+# Musical notes added to the current pattern.
 pattern-new-notes = New notes
 patterns-full = This track holds at most { $limit } patterns
 pattern-copy-first = Choose a pattern to copy first
@@ -8378,6 +8365,7 @@ videolab-value = Could not set { $target } to { $value }.
 videolab-paint = Edit a drawing
 videolab-paint-tip = Replace a sheet of drawings and its frame timing.
 
+# A video timeline track.
 picture-track = Video track
 picture-beat = Beat
 picture-clips = Clips
@@ -8431,6 +8419,7 @@ picture-signals = Signals
 picture-stages = Stages
 picture-mode = Mode
 picture-mix = Mix
+# Video effect that uses brightness to select which pixels are visible.
 picture-key = Key
 picture-level = Level
 picture-cutoff = Cutoff
@@ -8519,6 +8508,7 @@ picture-paint-help = Place an animated drawing over this stage.
 picture-lfo = LFO
 picture-envelope = Envelope
 picture-band = Band
+# A musical note used to drive a visual effect.
 picture-note = Note
 picture-lane = Lane
 picture-audio = Sound track (-1 for mix)
@@ -8544,6 +8534,7 @@ picture-drawing = Script drawing
 
 picture-point = Add point
 picture-record = Record motion
+# Use the current track as the video source.
 picture-self = This track
 picture-room-camera = Room camera
 picture-beats = Hold
@@ -8553,6 +8544,7 @@ picture-bank = Presets
 picture-reorder = Drag to move or press Alt and an arrow key.
 picture-compare = Compare with the input
 picture-motion = Motion
+# Show the selected video track.
 picture-show = Show track
 picture-close = Close
 picture-back = Back to clips
@@ -8569,6 +8561,7 @@ picture-chrome = Chrome
 picture-airbrush = Airbrush
 picture-neon = Neon
 picture-shadow = Shadow
+# Vertical bars showing the pitch of musical notes.
 picture-bars = Pitch bars
 picture-lit = Sung color
 picture-mic = Sing along
@@ -8577,3 +8570,28 @@ videolab-art = Open drawing
 videolab-art-tip = Give this clip or stage a painting or a motion timeline.
 picture-no-mic = Could not open the microphone.
 picture-more = More settings
+
+daw-solo = Solo
+sheet-layers-menu = { sheet-layer } · Layers
+plain-invalid-position = Invalid part position
+room-camera-missing = The room camera is unavailable.
+looplab-pan-label = { $n } pan
+chain-open = Open { $name }
+chain-wet = Wet { $amount }%
+spl-builder-root = Studio
+spl-builder-select-hint = Click any panel or control to inspect
+chain-active-in-series = Active in series
+chain-add-reverb-delay-to-final-mix = Add Reverb → Delay to Final Mix
+chain-add-reverb-delay = Add Reverb → Delay
+chain-connect-reverb-and-delay-by-hand = Connect Reverb and Delay by hand to keep the existing routing.
+chain-delay = Delay
+chain-edit = Edit
+chain-final-mix-reverb-delay = Final Mix → Reverb → Delay
+chain-final-mix = Final Mix
+chain-make-room-for-reverb-and-delay = Make room for Reverb and Delay first.
+chain-not-added = Not added
+chain-out = Out
+chain-reverb = Reverb
+chain-serial-chain-ready = Serial chain ready
+singer-track-missing = Missing singer track
+sheet-menu-style-track = Style & Track

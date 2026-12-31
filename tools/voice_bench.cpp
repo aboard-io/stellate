@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
             st.loadLibrary(lib, reinterpret_cast<const uint8_t*>(wav.data()), wav.size());
             st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
             st.prepare(SR, BLOCK);
-            st.setSong(doc);
+            st.setSong(doc, true);
             std::vector<float> L(BLOCK), R(BLOCK);
             st.engine().process(L.data(), R.data(), nullptr, BLOCK);
             st.setTransport(1, 0, 0, -1);

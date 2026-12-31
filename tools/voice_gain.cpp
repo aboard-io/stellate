@@ -56,7 +56,7 @@ Render render(const Json& patch, const std::string& lyric, const std::vector<std
     tr.set("level", Json(level));
     tr.set("lyric", Json(lyric));
     song.set("mix", Json::parse(mix, &ok));
-    st->setSong(song);
+    st->setSong(song, true);
     Engine& e = st->engine();
     std::vector<float> L(BLOCK), R(BLOCK);
     std::vector<std::vector<float>> to(size_t(2 * numTracks), std::vector<float>(BLOCK));
@@ -90,7 +90,7 @@ int main(int argc, char** argv) {
         if (const char* mute = std::getenv("S88_MUTE")) for (auto& tr : song.find("tracks")->items()) if (std::string(mute).find("," + tr["name"].str("") + ",") != std::string::npos) tr.set("mute", Json(1));
         if (trim != 0) for (auto& tr : song.find("tracks")->items()) { bool v = false; for (const auto& op : tr["patch"]["ops"].items()) v = v || op["type"].str("") == "VOICE"; if (v) tr.set("level", Json(tr["level"].num(80) * std::pow(10.0, trim / 20))); }
         auto st = fresh();
-        st->setSong(song);
+        st->setSong(song, true);
         Engine& e = st->engine();
         const int nt = int(song["tracks"].size());
         std::vector<float> L(BLOCK), R(BLOCK), m;

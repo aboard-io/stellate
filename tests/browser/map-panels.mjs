@@ -67,7 +67,7 @@ try {
   await p.locator('[data-k="near.bus0.mute"]').click();
   await p.waitForFunction(() => !window.studyPage.S88.song.buses[0]?.mute);
   // Reset back to baseline view via go.all command.
-  await p.evaluate(() => window.studyPage.S88C.exec('go.all'));
+  await p.evaluate(() => window.studyPage.S88C.exec('go.all', {}));
   await p.waitForFunction((/** @type {number} */ z) => !window.studyPage.plane().moving && Math.abs(window.studyPage.plane().view.z - z) < 0.05, before);
   const [x,y] = await p.evaluate(() => {
     const q = window.studyPage.plane().scene.of('t0.strip');

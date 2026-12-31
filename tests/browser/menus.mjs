@@ -66,7 +66,11 @@ async function through(p, sel, name, ...into) {
   await p.waitForTimeout(100);
   for (const x of into) {
     const it = p.locator('.pl-pop button').filter({ hasText: x }).first();
-    if (!await it.count()) { console.error('no item ' + x + ' in ' + name); break; }
+    if (!await it.count()) {
+      // Previous songs depend on history. Every step of the Settings paths is required.
+      if (into.length > 1) errors.push('no item ' + x + ' in ' + name);
+      break;
+    }
     await it.click();
     await keep(p, name + ' > ' + String(x.source || x));
   }

@@ -2,8 +2,8 @@
 
 [All instrument sources](index.md) · Instrument ID: `piccolo`
 
-- **Verdict:** `unknown`
-- **What was learned:** Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown.
+- **Verdict:** `clean`
+- **What was learned:** Response and radiation. VSCO 2 CE (2016), Woodwinds/Piccolo, five Sus WAVs at one dynamic, shifted up one octave by the reader. Native FLUE row 1 uses a 4200 Hz pipe in place of the 6800 Hz kit cutoff. CC0 1.0, Readme.txt §2 “You are permitted to use these samples for ANY purpose.” The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).
 - **Tool / pipeline:** `tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration`
 - **Inherited from:** `piccolo`
 - **Definition:** `ui/spl/instruments/piccolo.spl`
@@ -12,7 +12,6 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `cd` | Solo strings, winds, brass, guitars and bass sample CDs | unknown | unknown, excluded commercial or bundled library | `not open` | 318 WAVs reported for pass one, plus pass two. STR_Vc Arco Solo is a folder label. Disc titles, maker, license and file list unknown. See 08a561187. |
 | `vsco` | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios, Sam Gossner and Simon Dalzell | CC0 1.0 | `open` | Readme.txt §2 “You are permitted to use these samples for ANY purpose.” |
 
 ## Outputs
@@ -26,10 +25,14 @@
 ## Evidence
 
 - `ui/spl/instruments/piccolo.spl:1`
+- `08a561187`
 - `tools/model_lab/acoustic_calibration.md:73`
-- `tools/model_lab/windkit.py:214`
-- `8a2ffd60e`
+- `6c25ad3e6`
+- `488afe2ac`
+- `src/stellate88/Flue.cpp:33`
+- `tools/model_lab/windkit.py:237`
 - `tools/model_lab/tonefit.py:132`
+- `tools/fit/radiation.json:731`
 
 ## Shared layer note
 

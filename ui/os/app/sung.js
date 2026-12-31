@@ -165,7 +165,7 @@ const write = async (c, a) => {
   if (M.song !== song) throw new Error('The song changed meanwhile. Try again');
   const score = { name, tempos: [{ t: 0, bpm: song.bpm || 120 }], meters: [], keys: [], marks: [], parts: [{ id: 'p', name, program: 0, drums: false, notes }] };
   const room = a.to == null ? song : { ...song, tracks: song.tracks.slice(0, 16) }, made = S.toSong(score, { patches: L.loadPresets('patches') || [], kits: L.loadPresets('kits') || [], into: room });
-  if (!A.setSong(a.to == null ? made.song : into(made.song, a.to), null, { label: 'WRITE THE NOTES', quiet: true })) throw new Error(A.songNo);
+  if (!A.setSong(a.to == null ? made.song : into(made.song, a.to), null, { opening: false, label: 'WRITE THE NOTES', quiet: true })) throw new Error(A.songNo);
   Host.say(notes.length === 1 ? 'Wrote 1 note' : 'Wrote ' + notes.length + ' notes'); return { notes: notes.length, track: a.to ?? M.song.tracks.length - 1 };
 };
 /** the pitch of the notes of a track under each sung note: the one it shares most time with @param {CommandCtx} c @param {CommandArgs} a @returns {Op[]} */

@@ -25,7 +25,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : names) {
     const end = p.notes.at(-1).s + p.notes.at(-1).l;
     p.len = Math.ceil((end + 4) / 16) * 16;
     const e = await start({ cards: [process.env.OLD || 'singer-' + name] });
-    e.call('setSong', JSON.stringify(song));
+    e.call('setSong', JSON.stringify(song), 1);
     if (!process.env.OLD) assert.deepEqual(e.call('singer').singers, [[singer]]);
     e.process(4800); e.call('play');
     const from = Math.round((p.notes[0].s / 4 - .35) * e.rate);

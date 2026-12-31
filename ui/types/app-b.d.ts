@@ -837,7 +837,7 @@ interface S88ScoresApi {
   find?(params: {
     shelf?: string; group?: string; from?: number; work?: string; composer?: string;
     instrument?: string; tag?: string; level?: string; key?: string; meter?: string; q?: string;
-  }): Promise<{ items?: ScorePiece[]; more?: boolean }>;
+  }): Promise<{ items?: ScorePiece[]; more?: boolean; total?: number }>;
   arrangements?(work: string): Promise<ScorePiece[]>;
   openBuiltIn?(entry: S88ScoreCreditInput & { id: string }): Promise<unknown>;
 }

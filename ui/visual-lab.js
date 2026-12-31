@@ -7,7 +7,7 @@ const msg = root.S88L10n.t, ID = 'visualLab', K = root.S88LabKit, P = root.S88Pl
 const X = () => root.S88VisualLab, VE = () => root.S88VideoEngine, App = () => root.S88App, song = () => root.S88.song, up = root.parent;
 const whole = { x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, rx: 0, ry: 0, opacity: 100 };
 const sceneOf = thing => ({ bg: '#000000', bars: 4, layers: null, objects: [{ id: 'look', layer: 3, visible: true, blend: 'NORMAL', react: 'OFF', start: whole, end: whole, ...thing }] });
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), cap = s => { s = String(s).toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); };
+const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), cap = s => { s = String(s).toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); };
 const TOOLS = [['SCRATCH', 'visual-tool-scratch', 2], ['INK', 'visual-tool-ink', 4], ['CARMINE', 'visual-tool-carmine', 5], ['PUNCH', 'visual-tool-punch', 24]];
 /** the library's things that are a whole picture, on these shelves and in this order. The words that say them are the Video room's */
 const SHELVES = [['MOVING', 'visual-moving'], ['CLIP', 'visual-clips'], ['PHOTO', 'visual-photos'], ['PATTERN', 'visual-patterns'], ['DRAWN', 'visual-pictures-drawn'], ['SCENE', 'visual-scenes']];
@@ -25,6 +25,7 @@ function build(el, host) {
     const f = st.thing.fx[open - 1]; if (!f) return null; if (f.type === 'SCRATCH') return { draws: true };
     return f.type === 'BURN' ? { x: open + '.across', y: open + '.down' } : null;
   };
+  /** @param {number} x @param {number} y */
   const place = (x, y) => { const q = hold(); if (q?.x) { change(q.x, Math.round(x * 100)); change(q.y, Math.round(y * 100)); values(); } };
   const mark = (x, y) => { const [t, , wide] = TOOLS[tool]; page.run('mark', { step: open, tool: t, wide, at: at(), x, y }); };
   const view = K.stage({ name: '', cls: 'vis-view', grid: [48, 27], move: (x, y) => { if (!hold()?.draws) place(x, y); else dirty = true; },

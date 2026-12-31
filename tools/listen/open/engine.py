@@ -1,5 +1,6 @@
 """Measure factory output in memory with the same estimators as the open takes."""
 import json
+import os
 import subprocess
 import sys
 
@@ -31,14 +32,15 @@ MEASURES = {
 }
 
 
-def synth(jobs, directory='ui'):
-    # The player study is pinned to the pre-refit engine.
+def synth(jobs, directory='ui', *, baseline=False):
+    # The player study is pinned to the pre-refit curves, even on a new build.
+    directory = os.path.relpath(ROOT / directory, ROOT)
     original = [v for values in previous().values() for v in values]
     wasm = (ROOT/directory/'s88engine.wasm').read_bytes()
     if np.asarray(original, dtype='<f4').tobytes() not in wasm:
         # The release engine already has the refit. Restore the study
         # curves in memory for baseline jobs, keeping explicit trials.
-        if directory == 'ui':
+        if baseline or directory == 'ui':
             jobs = [{'curve':original, **job} for job in jobs]
         original = [v for _,_,values,_ in gestures() for v in values]
     raw = subprocess.check_output(['node', HERE/'render.mjs',directory], cwd=ROOT,
@@ -66,7 +68,8 @@ def probe(family, metric):
                 job['player'] = 50
             jobs.append(job)
     rows, bands = [], []
-    for job, stereo in zip(jobs,synth(jobs),strict=True):
+    takes = synth(jobs, os.environ.get('S88_ENGINE_DIR') or 'ui', baseline=True)
+    for job, stereo in zip(jobs,takes,strict=True):
         x = stereo.mean(axis=1,dtype=float)
         key = job['notes'][0][0]
         f = 440*2**((key-69)/12)

@@ -25,7 +25,7 @@ for (const [e, name] of [[0, 'KLATT'], [1, 'TUBE'], [2, 'FOF']]) for (const sing
     ops: [{ type: 'VOICE', level: 100, choir: singers, harmony: 0, engine: e, env: { a: 20, d: 500, s: 100, r: 300 } }] }, patterns: [{ name: 'A', len: 64, notes }] }] };
   let best = 1e9;
   for (let rep = 0; rep < 3; ++rep) {
-    call('setSong', JSON.stringify(song)); call('allOff'); call('play');
+    call('setSong', JSON.stringify(song), 1); call('allOff'); call('play');
     for (let n = 0; n < 0.3 * sr; n += block) m._s88_process(block);
     const t0 = process.hrtime.bigint();
     for (let n = 0; n < secs * sr; n += block) m._s88_process(block);

@@ -422,7 +422,7 @@ const made = async (/** @type {CommandCtx} */ c, /** @type {any} */ song, /** @t
   if (M.start) await M.start(); M.flush();
   const rate = M.sampleRate() || 48000, secs = A.tapeSecs(), before = Math.round(clamp(t.cut || 0.03, 0.005, Math.min(2, secs / 4)) * rate), n = Math.round(secs * rate), e = await W.offline(rate,song);
   song.bpm = M.song.bpm;
-  if (e.call('setSong', JSON.stringify(song)) !== true) throw new Error('The sound did not start');
+  if (e.call('setSong', JSON.stringify(song), 1) !== true) throw new Error('The sound did not start');
   e.call('transport', { mode: 'PATTERN' }); e.call('play');
   /** @type {[number, any[]][]} */ const todo = []; const last = Math.max(...notes.map(x => x[4] || 0));
   for (const [t0, v, vel, a, b] of notes) { if (a == null) todo.push([-lead, ['noteOn', t0, v, vel]]); else { todo.push([a, ['noteOn', t0, v, vel]], [b, ['noteOff', t0, v]]); if (b > secs - lead - 1 && last > 0) todo.push([Math.max(-lead, a - secs), ['noteOn', t0, v, vel]], [b - secs, ['noteOff', t0, v]]); } } // (the end of it comes round to its beginning)

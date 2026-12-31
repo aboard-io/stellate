@@ -181,7 +181,7 @@ function cabinets(things,active,rect,room) {
           ? msg('deck-pick',{n:q.loop+1}) : '';
         const value = hand.reading(q);
         out.push({ id:group+':'+j,label:[loop?name:title,q.label,detail].join(' ').trim(),q,
-          role:q.round ? 'button' : q.kind === 'switch' ? 'switch' : 'slider',checked:!!value,
+          role:q.round || q.action ? 'button' : q.kind === 'switch' ? 'switch' : 'slider',checked:!!value,
           value,valueText:hand.shown(q),min:q.min,max:q.max,rect:rect(t,q) });
       }
     });

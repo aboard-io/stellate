@@ -4,6 +4,7 @@
 'use strict';
 const { S88: M, S88App: A, S88Ops: O, S88Edits: E, S88C: C, S88L: L, S88Chalk: K, S88Cells: Cells } = window;
 const msg = /** @type {any} */ (window).S88L10n.t, icon = 'pencil';
+/** @param {CommandCtx} c @param {CommandArgs} a */
 const tOf = (c, a) => a.t ?? c.t;
 const WRITES = ['tracks', 'scenes', 'sections', 'progs', 'score'];
 
@@ -652,6 +653,8 @@ Object.assign(A, { chalk: { kick, sources, capture, rhythm, erase, mono, BOX: Ob
 C.hints('chalk', c => {
   const t = c.t, tr = c.s.tracks[t];
   if (!tr || tr.mode === 4) return [];
+  // A pair of hands sharing a sound already has its own score suggestions.
+  if (!tr.chalk && ((tr.playsInto ?? -1) >= 0 || c.s.tracks.some(other => other.playsInto === t))) return [];
   const strokes = K.board(c.s, t).strokes;
   if (!strokes.length) return [{ command: 'chalk.new', args: { kind: 'melody' }, why: 'Open a melodic Canvas chalk board to sketch strokes' }];
   return tr.mode === 3

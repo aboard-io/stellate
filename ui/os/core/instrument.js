@@ -33,13 +33,13 @@ I.noteIn = name => {
   const b = base(name), re = /(?:^|[^A-Za-z0-9])([A-Ga-g])(#|s|b|♯|♭)?(-?[0-9])(?![0-9])/g;
   let m, last = null;
   while ((m = re.exec(b))) last = m;
-  if (last) {
+  if (last && last[1] && last[3]) {
     const acc = last[2] === '#' || last[2] === 's' || last[2] === '♯' ? 1 : last[2] === 'b' || last[2] === '♭' ? -1 : 0;
-    const n = STEP[last[1].toUpperCase()] + acc + (parseInt(last[3], 10) + 1) * 12;
+    const n = (STEP[last[1].toUpperCase()] ?? 0) + acc + (parseInt(last[3], 10) + 1) * 12;
     return n >= 0 && n <= 127 ? n : null;
   }
-  const nums = [...b.matchAll(/(?:^|[^0-9A-Za-z])([0-9]{1,3})(?=$|[^0-9A-Za-z])/g)].map(x => parseInt(x[1], 10)).filter(x => x >= 12 && x <= 120);
-  return nums.length ? nums[0] : null;
+  const nums = [...b.matchAll(/(?:^|[^0-9A-Za-z])([0-9]{1,3})(?=$|[^0-9A-Za-z])/g)].map(x => parseInt(x[1] || '', 10)).filter(x => x >= 12 && x <= 120);
+  return nums[0] ?? null;
 };
 /** @type {Record<string, number>} */
 const DYN = { ppp: 1, pp: 2, p: 3, mp: 4, mf: 5, f: 6, ff: 7, fff: 8 };
@@ -47,14 +47,14 @@ const DYN = { ppp: 1, pp: 2, p: 3, mp: 4, mf: 5, f: 6, ff: 7, fff: 8 };
 I.velIn = name => {
   const b = base(name);
   let m = /(?:^|[^A-Za-z])(?:v|vel|velocity|layer|l)[_-]?([0-9]{1,3})(?![0-9])/i.exec(b);
-  if (m) return parseInt(m[1], 10);
+  if (m && m[1]) return parseInt(m[1], 10);
   m = /(?:^|[^A-Za-z])(ppp|pp|p|mp|mf|f|ff|fff)(?![A-Za-z])/.exec(b);
-  return m ? DYN[m[1]] : null;
+  return m && m[1] ? (DYN[m[1]] ?? null) : null;
 };
 /** @param {string} name */
-const rrIn = name => { const m = /(?:^|[^A-Za-z])rr[_-]?([0-9]{1,2})(?![0-9])/i.exec(base(name)); return m ? parseInt(m[1], 10) : 1; };
+const rrIn = name => { const m = /(?:^|[^A-Za-z])rr[_-]?([0-9]{1,2})(?![0-9])/i.exec(base(name)); return m && m[1] ? parseInt(m[1], 10) : 1; };
 // the instrument's name: what the files' names share, less notes and dynamics (else the folder's), 14 letters
-/** @param {{ name: string, path?: string }[]} files @param {string} [fallback] */
+/** @param {{ name: string, path?: string | undefined }[]} files @param {string} [fallback] */
 const nameOf = (files, fallback) => {
   const words = files.map(f => base(f.name).toUpperCase().replace(/[_\-.]+/g, ' ').split(' ').filter(w => w && !/^[A-G](#|S|B)?-?[0-9]$/.test(w) && !/^[0-9]+$/.test(w) && !/^(V|VEL|L|RR)[0-9]+$/.test(w) && !DYN[w.toLowerCase()]));
   const shared = (words[0] || []).filter(w => words.every(ws => ws.includes(w)));
@@ -65,12 +65,20 @@ const nameOf = (files, fallback) => {
 // ======================================================================= a WAV, read here (its level and its loop)
 I.readWav = (bytes,compact=false) => {
   if (!bytes || bytes.length < 44) return null;
-  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), tag = /** @param {number} o */ o => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  /** @param {number} o */
+  const u8 = o => bytes[o] ?? 0;
+  /** @param {number} o */
+  const tag = o => String.fromCharCode(u8(o), u8(o + 1), u8(o + 2), u8(o + 3));
   if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE') return null;
   /** @type {{ code: number, ch: number, rate: number, bits: number } | null} */
   let fmt = null;
-  /** @type {number[] | null} */
-  let data = null, loop = null, root;
+  /** @type {[number, number] | null} */
+  let data = null;
+  /** @type {[number, number] | null} */
+  let loop = null;
+  /** @type {number | undefined} */
+  let root;
   for (let o = 12; o + 8 <= bytes.length;) {
     const id = tag(o), n = dv.getUint32(o + 4, true), b = o + 8;
     if (b+n>bytes.length || id==='fmt ' && n<16) return null;
@@ -97,18 +105,19 @@ I.readWav = (bytes,compact=false) => {
     let sum = 0;
     for (let c = 0; c < fmt.ch; ++c) {
       const o = data[0] + (i * fmt.ch + c) * w;
-      const sample = code === 3 ? dv.getFloat32(o, true) : w === 1 ? (bytes[o] - 128) / 128 : w === 2 ? dv.getInt16(o, true) / 32768 : w === 3 ? ((bytes[o] | bytes[o + 1] << 8 | bytes[o + 2] << 16) << 8 >> 8) / 8388608 : dv.getInt32(o, true) / 2147483648;
+      const sample = code === 3 ? dv.getFloat32(o, true) : w === 1 ? (u8(o) - 128) / 128 : w === 2 ? dv.getInt16(o, true) / 32768 : w === 3 ? ((u8(o) | u8(o + 1) << 8 | u8(o + 2) << 16) << 8 >> 8) / 8388608 : dv.getInt32(o, true) / 2147483648;
       if (!Number.isFinite(sample)) return null;
       peak=Math.max(peak,Math.abs(sample));
-      if (channels) channels[c][i]=sample;
+      const chBuf = channels?.[c];
+      if (chBuf) chBuf[i]=sample;
       sum+=sample;
     }
     if (!compact) out[i] = sum / fmt.ch;
   }
-  return { root, peak, frames, count:fmt.ch, rate: fmt.rate, data: out, channels, loop: loop && loop[1] - loop[0] >= 2 && loop[1] <= frames ? loop : null };
+  return { ...(root !== undefined ? { root } : {}), peak, frames, count:fmt.ch, rate: fmt.rate, data: out, channels, loop: loop && loop[1] - loop[0] >= 2 && loop[1] <= frames ? loop : null };
 };
 /** @param {Float32Array} d */
-const peakOf = d => { let p = 0; for (let i = 0; i < d.length; ++i) p = Math.max(p, Math.abs(d[i])); return p; };
+const peakOf = d => { let p = 0; for (let i = 0; i < d.length; ++i) p = Math.max(p, Math.abs(d[i] ?? 0)); return p; };
 
 // ======================================================================= zones and layers
 // each root's keys run halfway to the next root's (the lowest down to 0, the highest up to 127); a sample's own range
@@ -116,20 +125,23 @@ const peakOf = d => { let p = 0; for (let i = 0; i < d.length; ++i) p = Math.max
 /** @param {RawPart[]} parts @returns {InstPart[]} */
 const zoneUp = parts => {
   const roots = [...new Set(parts.filter(p => p.lo == null).map(p => p.root))].sort((a, b) => a - b);
-  for (const p of parts) if (p.lo == null) {
-    const k = roots.indexOf(p.root);
-    p.lo = k === 0 ? 0 : Math.floor((roots[k - 1] + p.root) / 2) + 1;
-    p.hi = k === roots.length - 1 ? 127 : Math.floor((p.root + roots[k + 1]) / 2);
-  }
   const dyns = [...new Set(parts.map(p => p.dyn))].sort((a, b) => a - b);
-  for (const p of parts) p.vel = dyns.indexOf(p.dyn) + 1;
-  return /** @type {InstPart[]} */ (parts); // (every part's lo, hi and vel set now)
+  return parts.map(p => {
+    let lo = p.lo, hi = p.hi;
+    if (lo == null) {
+      const k = roots.indexOf(p.root);
+      const prev = roots[k - 1] ?? 0, next = roots[k + 1] ?? 127;
+      lo = k === 0 ? 0 : Math.floor((prev + p.root) / 2) + 1;
+      hi = k === roots.length - 1 ? 127 : Math.floor((p.root + next) / 2);
+    }
+    return { ...p, lo, hi: hi ?? 127, vel: dyns.indexOf(p.dyn) + 1 };
+  });
 };
 // the levels as recorded: each part's peak over the loudest's (an import is normalised, so this puts them back)
 /** @param {InstPart[]} parts */
 const level = parts => {
-  const known = parts.filter(p => /** @type {number} */ (p.peak) > 0), top = known.length ? Math.max(...known.map(p => /** @type {number} */ (p.peak))) : 0; // (the known: numbers)
-  for (const p of parts) { const pk = /** @type {number} */ (p.peak); p.peak = top > 0 && pk > 0 ? 0.95 * pk / top : null; } // (before this, every peak a number)
+  const known = parts.filter(p => (p.peak ?? 0) > 0), top = known.length ? Math.max(...known.map(p => p.peak ?? 0)) : 0; // (the known: numbers)
+  for (const p of parts) { const pk = p.peak ?? 0; p.peak = top > 0 && pk > 0 ? 0.95 * pk / top : null; } // (before this, every peak a number)
   return parts;
 };
 
@@ -141,9 +153,10 @@ I.fromNamed = files => {
   if (named.length < 2) return null;
   /** @type {RawPart[]} */
   const parts = named.map(f => {
-    const w = I.readWav(f.bytes,true);
-    return { name: base(f.name).slice(0, 14).toUpperCase(), wav: f.bytes, root: /** @type {number} */ (I.noteIn(f.name)), dyn: I.velIn(f.name) || 0, rr: rrIn(f.name), tune: 0,
-      loop: w && w.loop ? w.loop.map(x => Math.round(x * kept(w.rate))) : null, peak: w ? w.peak : 0 };
+    const w = I.readWav(f.bytes,true), name = base(f.name).slice(0, 14).toUpperCase(), wav = f.bytes, root = I.noteIn(f.name);
+    if (root == null) throw new TypeError(f.name);
+    return { name, wav, root, dyn: I.velIn(f.name) || 0, rr: rrIn(f.name), tune: 0,
+      loop: w && w.loop ? w.loop.map(x => Math.round(x * kept(w.rate))) : null, peak: w ? (w.peak ?? 0) : 0 };
   });
   return { name: nameOf(named), parts: level(zoneUp(parts)) };
 };
@@ -342,7 +355,11 @@ I.fromSFZ = (text,files,name,entry='main.sfz',ready) => {
 // ======================================================================= SoundFont 2
 // its first preset (the lowest bank and number): shared PCM, separate velocity and key ranges
 I.fromSF2 = (bytes, name) => {
-  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), tag = /** @param {number} o */ o => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  /** @param {number} o */
+  const u8 = o => bytes[o] ?? 0;
+  /** @param {number} o */
+  const tag = o => String.fromCharCode(u8(o), u8(o + 1), u8(o + 2), u8(o + 3));
   if (bytes.length < 12 || tag(0) !== 'RIFF' || tag(8) !== 'sfbk') return null;
   /** @type {Record<string, [number, number]>} */
   const chunks = {};
@@ -359,50 +376,75 @@ I.fromSF2 = (bytes, name) => {
   };
   walk(12, bytes.length);
   for (const k of ['smpl', 'phdr', 'pbag', 'pgen', 'inst', 'ibag', 'igen', 'shdr']) if (!chunks[k]) return null;
+  const smplChunk = chunks.smpl;
+  if (!smplChunk) return null;
   /** @param {string} k @param {number} size */
-  const recs = (k, size) => { const [o, n] = chunks[k], out = []; if(n>size*65536) throw Error('SoundFont table too large'); for (let i = 0; i + size <= n; i += size) out.push(o + i); return out; };
+  const recs = (k, size) => { const ch = chunks[k]; if (!ch) return []; const [o, n] = ch, out = []; if(n>size*65536) throw Error('SoundFont table too large'); for (let i = 0; i + size <= n; i += size) out.push(o + i); return out; };
   /** @param {number} o @param {number} n */
-  const str = (o, n) => { let s = ''; for (let i = 0; i < n && bytes[o + i]; ++i) s += String.fromCharCode(bytes[o + i]); return s.trim(); };
+  const str = (o, n) => { let s = ''; for (let i = 0; i < n && u8(o + i); ++i) s += String.fromCharCode(u8(o + i)); return s.trim(); };
   const phdr = recs('phdr', 38).map(o => ({ name: str(o, 20), preset: dv.getUint16(o + 20, true), bank: dv.getUint16(o + 22, true), bag: dv.getUint16(o + 24, true) }));
   const pbag = recs('pbag', 4).map(o => dv.getUint16(o, true)), ibag = recs('ibag', 4).map(o => dv.getUint16(o, true));
   /** @param {string} k @returns {Gen[]} */
-  const gens = k => recs(k, 4).map(o => ({ op: dv.getUint16(o, true), lo: bytes[o + 2], hi: bytes[o + 3], v: dv.getInt16(o + 2, true) }));
+  const gens = k => recs(k, 4).map(o => ({ op: dv.getUint16(o, true), lo: u8(o + 2), hi: u8(o + 3), v: dv.getInt16(o + 2, true) }));
   const pgen = gens('pgen'), igen = gens('igen');
   const inst = recs('inst', 22).map(o => ({ name: str(o, 20), bag: dv.getUint16(o + 20, true) }));
   const shdr = recs('shdr', 46).map(o => ({ name: str(o, 20), start: dv.getUint32(o + 20, true), end: dv.getUint32(o + 24, true), ls: dv.getUint32(o + 28, true), le: dv.getUint32(o + 32, true),
-    rate: dv.getUint32(o + 36, true), pitch: bytes[o + 40], corr: dv.getInt8(o + 41), type: dv.getUint16(o + 44, true) }));
+    rate: dv.getUint32(o + 36, true), pitch: u8(o + 40), corr: dv.getInt8(o + 41), type: dv.getUint16(o + 44, true) }));
   /** @param {number[]} bags @param {Gen[]} gen @param {number} a @param {number} b */
-  const zones = (bags, gen, a, b) => { if (b>=bags.length || b<a) throw Error('Invalid SoundFont zones'); const out = /** @type {Zone[]} */ ([]); for (let z = a; z < b; ++z) { const g = /** @type {Zone} */ ({}); for (let k = bags[z]; k < bags[z + 1]; ++k) g[gen[k].op] = gen[k]; out.push(g); } return out; };
-  const presets = phdr.slice(0, -1).map((p, i) => Object.assign(p, { end: phdr[i + 1].bag })).sort((a, b) => a.bank - b.bank || a.preset - b.preset);
-  if (!presets.length) return null;
-  const pr = presets[0], smpl = chunks.smpl[0];
+  const zones = (bags, gen, a, b) => {
+    if (b >= bags.length || b < a) throw Error('Invalid SoundFont zones');
+    /** @type {Zone[]} */
+    const out = [];
+    for (let z = a; z < b; ++z) {
+      /** @type {Zone} */
+      const g = {};
+      const k0 = bags[z], k1 = bags[z + 1];
+      if (k0 === undefined || k1 === undefined || k1 > gen.length) throw Error('Invalid SoundFont zones');
+      for (let k = k0; k < k1; ++k) { const gk = gen[k]; if (gk) g[gk.op] = gk; }
+      out.push(g);
+    }
+    return out;
+  };
+  const presets = phdr.slice(0, -1).map((p, i) => Object.assign(p, { end: phdr[i + 1]?.bag ?? p.bag })).sort((a, b) => a.bank - b.bank || a.preset - b.preset);
+  const pr = presets[0];
+  if (!pr) return null;
+  const smpl = smplChunk[0];
   /** @param {Zone} g @param {number} op @param {number} lo @param {number} hi @returns {[number, number]} */
   const range = (g, op, lo, hi) => g[op] ? [Math.max(lo, g[op].lo), Math.min(hi, g[op].hi)] : [lo, hi];
-  /** @type {Map<number, { s: typeof shdr[number], region:Record<string,number|string>, st: number, en: number, root: number, lo: number, hi: number, dyn: number, tune: number, loop: number[] | null }>} */
+  /** @type {Map<number, { s: typeof shdr[number], region:Record<string,number|string>, st: number, en: number, root: number, lo: number, hi: number, dyn: number, tune: number, loop: [number, number] | null }>} */
   const byKey = new Map();
   let audioBytes=0, inspected=0;
+  /** @type {Map<string, { wav: Uint8Array, peak: number }>} */
   const recordings = new Map();
-  const pz = zones(pbag, pgen, pr.bag, pr.end), pglob = /** @type {Zone} */ (pz.length && !pz[0][41] ? pz[0] : {});
+  const pz = zones(pbag, pgen, pr.bag, pr.end);
+  /** @type {Zone} */
+  const pglob = pz[0] && !pz[0][41] ? pz[0] : {};
   for (const pg of pz) {
-    if (!pg[41]) continue;
-    const ins = inst[pg[41].v & 0xffff], next = inst[(pg[41].v & 0xffff) + 1];
-    if (!ins || !next) throw Error('Missing SoundFont instrument '+pg[41].v);
+    const pg41 = pg[41];
+    if (!pg41) continue;
+    const ins = inst[pg41.v & 0xffff], next = inst[(pg41.v & 0xffff) + 1];
+    if (!ins || !next) throw Error('Missing SoundFont instrument '+pg41.v);
     if ((inspected+=next.bag-ins.bag)>65536) throw Error('Too many SoundFont zones');
-    const iz = zones(ibag, igen, ins.bag, next.bag), iglob = /** @type {Zone} */ (iz.length && !iz[0][53] ? iz[0] : {});
+    const iz = zones(ibag, igen, ins.bag, next.bag);
+    /** @type {Zone} */
+    const iglob = iz[0] && !iz[0][53] ? iz[0] : {};
     const [pkl, pkh] = range(Object.assign({}, pglob, pg), 43, 0, 127), [pvl, pvh] = range(Object.assign({}, pglob, pg), 44, 0, 127);
     for (const z of iz) {
       if (!z[53]) continue;
-      const g = Object.assign({}, iglob, z), s = shdr[g[53].v & 0xffff];
+      const g = Object.assign({}, iglob, z), g53 = g[53];
+      if (!g53) continue;
+      const s = shdr[g53.v & 0xffff];
       const [kl, kh] = range(g, 43, pkl, pkh), [vl, vh] = range(g, 44, pvl, pvh);
       if (kl > kh || vl > vh) continue; // outside the selected preset
       if (!s || s.type & 0x8000 || s.rate<1000 || s.rate>768000 || s.end <= s.start)
-        throw Error('Unavailable SoundFont recording '+(s?.name||g[53].v));
+        throw Error('Unavailable SoundFont recording '+(s?.name||g53.v));
       const add = /** @param {number} op */ op => (g[op] ? g[op].v : 0);
       const st = s.start + add(0) + 32768 * add(4), en = s.end + add(1) + 32768 * add(12);
-      const root = g[58] && g[58].v >= 0 ? g[58].v : s.pitch;
+      const g58 = g[58];
+      const root = g58 && g58.v >= 0 ? g58.v : s.pitch;
       const loops = (add(54) & 1) === 1, ls = s.ls + add(2) + 32768 * add(45) - st, le = s.le + add(3) + 32768 * add(50) - st;
       const tune = -(s.corr + 100 * add(51) + add(52) + 100 * ((pg[51] || pglob[51] || { v: 0 }).v) + ((pg[52] || pglob[52] || { v: 0 }).v));
-      if (st<0 || en<=st || en>chunks.smpl[1]/2) throw Error('Invalid SoundFont bounds '+s.name);
+      if (st<0 || en<=st || en>smplChunk[1]/2) throw Error('Invalid SoundFont bounds '+s.name);
       if (byKey.size>=window.S88SFZ.maxRegions) throw Error('SoundFont exceeds the region limit');
       const total=/** @param {number} op */ op=>add(op)+(pg[op]||pglob[op]||{v:0}).v;
       /** @type {Record<string,number|string>} */
@@ -426,19 +468,22 @@ I.fromSF2 = (bytes, name) => {
     const n=z.en-z.st, sc=kept(z.s.rate);
     if (n>MAX_FRAMES) throw Error('SoundFont recording too long');
     const id=z.st+':'+z.en+':'+z.s.rate;
-    if (!recordings.has(id)) {
+    let rec = recordings.get(id);
+    if (!rec) {
       if ((audioBytes+=2*n)>window.S88SFZ.sourceLimit()) throw Error(window.S88SFZ.tooLarge(audioBytes));
       const pcm=new Int16Array(n);
       let pk=0;
       for (let i=0;i<n;++i) {
-        pcm[i]=dv.getInt16(smpl+2*(z.st+i),true);
-        pk=Math.max(pk,Math.abs(pcm[i]));
+        const sample = dv.getInt16(smpl+2*(z.st+i),true);
+        pcm[i]=sample;
+        pk=Math.max(pk,Math.abs(sample));
       }
-      recordings.set(id,{wav:P().wav(pcm,z.s.rate),peak:pk/32768});
+      rec = {wav:P().wav(pcm,z.s.rate),peak:pk/32768};
+      recordings.set(id,rec);
     }
     if (z.loop && z.loop[1]<=n) { z.region.loop_start=Math.round(z.loop[0]*sc); z.region.loop_end=Math.round(z.loop[1]*sc)-1; }
     else z.region.loop_mode='no_loop';
-    parts.push({ name: z.s.name.slice(0, 14).toUpperCase(), region:z.region, ...recordings.get(id), root: z.root, lo: z.lo, hi: z.hi, dyn: z.dyn, rr: 1, tune: z.tune,
+    parts.push({ name: z.s.name.slice(0, 14).toUpperCase(), region:z.region, ...rec, root: z.root, lo: z.lo, hi: z.hi, dyn: z.dyn, rr: 1, tune: z.tune,
       loop: z.loop && z.loop[1] <= n ? z.loop.map(x => Math.round(x * sc)) : null });
   }
   if (!parts.length) return null;

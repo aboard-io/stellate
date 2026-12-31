@@ -180,5 +180,21 @@ function shells({ turned = false, type = 1, grown = 1 } = {}) {
     rows: s.rows.map(q => q === '*' ? q : Math.round(q * grown / type)) }]));
 }
 
-root.S88SurfacePlaces = { FIRST, OF_TRACK, OF_SONG, ROWS, OF_MIX, mixPart, editor, meaning, tree, address, shells };
+// Atlas consults the same "near" flag for zoom and activation. Offer the editor only
+// during dispatch of a single press or Enter. A pinch ends with two pointerups.
+function mapPress() {
+  let pointer = -1;
+  /** @type {Event | null} */
+  let activation = null;
+  root.addEventListener('pointerdown', e => { pointer = e.isPrimary && !e.button ? e.pointerId : -1; }, { capture: true });
+  root.addEventListener('pointercancel', () => { pointer = -1; }, { capture: true });
+  root.addEventListener('pointerup', e => {
+    if (pointer === e.pointerId) activation = e;
+    pointer = -1;
+  }, { capture: true });
+  root.addEventListener('keydown', e => { if (e.key === 'Enter') activation = e; }, { capture: true });
+  return () => !!activation?.eventPhase;
+}
+
+root.S88SurfacePlaces = { mapPress, FIRST, OF_TRACK, OF_SONG, ROWS, OF_MIX, mixPart, editor, meaning, tree, address, shells };
 })(window);

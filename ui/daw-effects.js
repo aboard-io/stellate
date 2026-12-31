@@ -376,7 +376,7 @@ function banks() {
     ['hall',[tile('VERBLAB',0,100,'Ducked hall')],
       [edge(-1,0,'loud',65,58),direct(92)]]
   ];
-  return defs.map(([name,inserts,joins])=>({name:name==='finishing'?'Final Mix → Reverb → Delay':title(name),grid:{inserts,joins}}));
+  return defs.map(([name,inserts,joins])=>({name:name==='finishing'?msg('chain-final-mix-reverb-delay'):title(name),grid:{inserts,joins}}));
 }
 /** @type {ActiveSeam | null} */
 let activeSeam = null;
@@ -944,122 +944,63 @@ function reuse(box, U) {
 function ensureChainStyles() {
   if (typeof document==='undefined' || !document.head || document.getElementById('s88-finishing-chain-css')) return;
   document.head.append(h('style',{id:'s88-finishing-chain-css'},`
-.lg-chain { display:flex; flex-direction:column; gap:6px; padding:6px 12px; margin:0 0 6px; border-radius:6px; background:#fff; box-shadow:inset 0 0 0 1px #ccd5da }
-.lg-chain-head { display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:24px }
-.lg-chain-head b { font-size:12px; font-weight:700; color:#224355 }
+.lg-chain { container-type:inline-size; display:flex; flex-direction:column; gap:6px; padding:6px 12px; margin:0 0 6px; border-radius:6px; background:#fff; box-shadow:inset 0 0 0 1px #ccd5da }
+.lg-chain-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; min-height:45px }
+.lg-chain-head b { font-size:14px; font-weight:700; color:#224355 }
 .lg-chain-flow { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr) auto minmax(0,1.2fr); align-items:stretch; gap:6px }
 .lg-stage { display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; padding:6px; border-radius:6px; background:#f2f5f7; border:1px solid #d5dde2 }
 .lg-stage.on { background:color-mix(in srgb,var(--stage-c,#22875a) 8%,#fff); border-color:color-mix(in srgb,var(--stage-c,#22875a) 40%,#d5dde2) }
 .lg-stage.off { opacity:.68 }
-.lg-stage-top { display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:24px }
-.lg-stage-name { font-size:12px; font-weight:700; color:#1c1e21; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.lg-stage-sub { font-size:12px; color:var(--pl-soft); font-variant-numeric:tabular-nums }
-.lg-stage .rg { height:24px; min-height:24px; font-size:12px }
+.lg-stage-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; min-height:45px }
+.lg-stage-name { font-size:14px; font-weight:700; color:#1c1e21; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.lg-stage-sub { font-size:14px; color:var(--pl-soft); font-variant-numeric:tabular-nums }
+.lg-stage .rg { height:45px; min-height:45px; font-size:14px }
 .lg-arrow { display:grid; place-items:center; font-size:14px; font-weight:700; color:#607381; padding:0 3px }
 .lg-arrow.on { color:#00674e }
-.pl .lg-chain-btn { min-height:24px; padding:0 6px !important; border-radius:6px; font-size:12px; font-weight:600; background:#254f62; color:#fff }
+.lg-stage button,.pl .lg-chain-btn { min-width:45px; min-height:45px }
+.pl .lg-chain-btn { min-height:45px; padding:0 6px !important; border-radius:6px; font-size:14px; font-weight:600; background:#254f62; color:#fff }
 .pl .lg-chain-btn.soft { background:#e4eaee; color:#224355 }
-.pl .lg-stage-pw { min-width:24px; min-height:24px; padding:0 !important; border-radius:6px; display:grid; place-items:center; color:#607381 }
+.pl .lg-stage-pw { min-width:45px; min-height:45px; padding:0 !important; border-radius:6px; display:grid; place-items:center; color:#607381 }
 .pl .lg-stage-pw[aria-pressed=true] { color:#00674e; background:#dcf3e5 }
-@media (max-width:720px) {
+@container (max-width:600px) {
   .lg-chain-flow { grid-template-columns:minmax(0,1fr) }
   .lg-arrow { transform:rotate(90deg); min-height:18px }
 }
 `));
 }
 
-/** Build or repair the serial Final Mix -> Reverb (VERBLAB) -> Delay (DELAYLAB) finishing chain on S.mix.inserts.
+/** Add a serial pair without moving existing cells, changing sends or reusing live slots.
  * @param {DawHelpers} g */
 function ensureMasterChain(g) {
-  const s=M.song, grid=M.gridOf(s.mix);
-  const inserts=grid.inserts.filter(x=>x && x.type!=='OFF').map(x=>({...x}));
-  let verb=inserts.find(x=>x.type==='VERBLAB');
-  let delay=inserts.find(x=>x.type==='DELAYLAB');
-  const origVerbCell=verb?verb.cell:-2;
-  const origDelayCell=delay?delay.cell:-2;
-  const others=inserts.filter(x=>x!==verb && x!==delay);
+  const s=M.song, {inserts,joins}=M.gridOf(s.mix);
+  const live=inserts.filter(x=>x && x.type!=='OFF');
+  const verb=live.find(x=>x.type==='VERBLAB'), delay=live.find(x=>x.type==='DELAYLAB');
+  const refuse=()=>{ g.say(msg('chain-connect-reverb-and-delay-by-hand')); return false; };
+  if (verb && delay && joins.some(j=>j.from===verb.cell && j.to===delay.cell && j.kind==='all')) return true;
+  // Loading a grid strips rack links. An existing input on Delay would make this a parallel mix.
+  if (live.some(x=>x.rack != null) || (s.automation || []).some(l=>l.target.module==='master' && l.target.param.startsWith('grid:'))
+      || (delay && joins.some(j=>j.to===delay.cell)) || (verb && joins.some(j=>j.from===verb.cell))) return refuse();
+  const free=Array.from({length:15},(_,i)=>i).filter(i=>!live.some(x=>x.cell===i));
+  if (free.length < Number(!verb)+Number(!delay)) { g.say(msg('chain-make-room-for-reverb-and-delay')); return false; }
+  const cells=(verb?[verb.cell]:free).flatMap(a=>(delay?[delay.cell]:free).map(b=>({a,b})));
+  const pair=cells.find(({a,b})=>a!==b && Math.abs(a%5-b%5)<=1 && Math.abs(Math.floor(a/5)-Math.floor(b/5))<=1);
+  if (!pair) return refuse();
+  const {a,b}=pair;
+  /** @param {string} type @param {number} cell @param {number} mix */
+  const add=(type,cell,mix)=>{
+    const slot=inserts.findIndex(x=>!x || x.type==='OFF');
+    inserts[slot<0?inserts.length:slot]={...M.insert({type,cell}),mix};
+  };
   if (!verb) {
-    verb=M.insert({type:'VERBLAB',cell:0});
-    verb.mix=28;
-  } else {
-    verb.cell=0;
-    verb.on=1;
+    add('VERBLAB',a,28);
+    joins.push({from:-1,to:a,kind:'all',level:100,split:50});
   }
-  if (!delay) {
-    delay=M.insert({type:'DELAYLAB',cell:1});
-    delay.mix=22;
-  } else {
-    delay.cell=1;
-    delay.on=1;
-  }
-  // Pre-register existing cells outside {0, 1} before relocating displaced items so they cannot collide.
-  const used=new Set([0,1]);
-  const kept=new Set();
-  /** @type {Map<number, number>} */
-  const relocated=new Map();
-  for (const x of others) {
-    if (x.cell>=2 && x.cell<15 && !used.has(x.cell)) {
-      used.add(x.cell);
-      kept.add(x);
-    }
-  }
-  for (const x of others) {
-    if (kept.has(x)) continue;
-    const oldCell=x.cell;
-    let free=2;
-    while (used.has(free) && free<15) free++;
-    if (free<15) {
-      if (!relocated.has(oldCell)) relocated.set(oldCell,free);
-      x.cell=free;
-      used.add(free);
-    }
-  }
-  const nextInserts=[verb,delay,...others.filter(x=>x.cell>=2 && x.cell<15)].slice(0,15);
-  const validCells=new Set(nextInserts.map(x=>x.cell));
-  const isAdjacent=(/** @type {number} */ a, /** @type {number} */ b)=>
-    Math.abs((a%5)-(b%5))<=1 && Math.abs(Math.floor(a/5)-Math.floor(b/5))<=1;
-  const pairKey=(/** @type {number} */ a, /** @type {number} */ b)=>
-    a<0 ? 'in:'+b : (Math.min(a,b)*16+Math.max(a,b));
-  /** @type {LabJoin[]} */
-  const nextJoins=[
-    {from:-1,to:0,kind:'all',level:100,split:50},
-    {from:0,to:1,kind:'all',level:100,split:50},
-  ];
-  const seenPairs=new Set([pairKey(-1,0),pairKey(0,1)]);
-  /** @param {LabJoin} cand */
-  const tryAddJoin=cand=>{
-    const key=pairKey(cand.from,cand.to);
-    if (seenPairs.has(key)) return false;
-    if (M.gridError({inserts:nextInserts,joins:[...nextJoins,cand]})) return false;
-    nextJoins.push(cand);
-    seenPairs.add(key);
-    return true;
-  };
-  const mapCell=(/** @type {number} */ c)=>{
-    if (c<0 || c===origVerbCell || c===origDelayCell) return null;
-    const moved=relocated.get(c);
-    return moved===undefined ? c : moved;
-  };
-  for (const j of grid.joins) {
-    if (!j || j.kind==='none' || j.from<0 || j.to<0) continue;
-    const nf=mapCell(j.from), nt=mapCell(j.to);
-    if (nf===null || nt===null || nf===nt || nf<2 || nt<2) continue;
-    if (!validCells.has(nf) || !validCells.has(nt) || !isAdjacent(nf,nt)) continue;
-    tryAddJoin({...j,from:nf,to:nt});
-  }
-  const hasIncoming=new Set(nextJoins.filter(j=>j.to>=2).map(j=>j.to));
-  const otherRoots=nextInserts.filter(x=>x.cell>=2 && !hasIncoming.has(x.cell)).map(x=>x.cell);
-  for (const root of otherRoots) {
-    if (isAdjacent(1,root) && tryAddJoin({from:1,to:root,kind:'all',level:100,split:50})) continue;
-    tryAddJoin({from:-1,to:root,kind:'all',level:100,split:50});
-  }
-  const nextGrid={inserts:nextInserts,joins:nextJoins};
-  if (M.gridError(nextGrid)) return false;
-  if (!W.S88C.can('grid.load',{g:-1,data:nextGrid})) {
-    g.say(W.S88C.whyNot('grid.load',{g:-1,data:nextGrid}));
-    return false;
-  }
-  if (!g.act('grid.load',{g:-1,data:JSON.stringify(nextGrid)},'masterchain+'+performance.now())) return false;
+  if (!delay) add('DELAYLAB',b,22);
+  joins.push({from:a,to:b,kind:'all',level:100,split:50});
+  const args={g:-1,data:JSON.stringify({inserts,joins})};
+  if (M.gridError({inserts,joins})) return refuse();
+  if (!W.S88C.can('grid.load',args)) { g.say(W.S88C.whyNot('grid.load',args)); return false; }
+  if (!g.act('grid.load',args)) return false;
   g.paint();
   return true;
 }
@@ -1075,7 +1016,7 @@ function finishingChain(g, opts={}) {
   const verb=verbSlot>=0?inserts[verbSlot]:null;
   const delay=delaySlot>=0?inserts[delaySlot]:null;
   const vCell=verb?.cell, dCell=delay?.cell;
-  const hasSerial=verb && delay && joins.some(j=>j.from===vCell && j.to===dCell && j.kind!=='none')
+  const hasSerial=verb && delay && joins.some(j=>j.from===vCell && j.to===dCell && j.kind==='all')
     && !joins.some(j=>j.from===dCell && j.to===vCell);
   const verbReady=!!verb && verb.on!==0;
   const delayReady=!!delay && delay.on!==0;
@@ -1091,7 +1032,7 @@ function finishingChain(g, opts={}) {
     step:1,
     color:'#22875a',
     format:(/** @type {number} */ v)=>Math.round(v)+'%',
-    set:(/** @type {number} */ v,/** @type {string | undefined} */ m)=>g.act('mix.master',{value:Math.round(v)},m),
+    set:(/** @type {number} */ v,/** @type {string | undefined} */ m)=>g.act('song.master',{value:Math.round(v)},m),
     done:g.paint,
   });
 
@@ -1100,14 +1041,7 @@ function finishingChain(g, opts={}) {
     if (!item) {
       return h('div',{class:'lg-stage',style:{'--stage-c':stageColor}},
         h('div',{class:'lg-stage-top'},h('span',{class:'lg-stage-name'},stageName)),
-        button('Add '+stageName,()=>{
-          if (type==='VERBLAB') {
-            const cell=inserts.some(x=>x && x.type!=='OFF' && x.cell===0)?inserts.findIndex((_,i)=>!inserts.some(x=>x && x.type!=='OFF' && x.cell===i)):0;
-            if (g.act('grid.put',{g:-1,cell:Math.max(0,cell),type:'VERBLAB'})) g.paint();
-          } else {
-            ensureMasterChain(g);
-          }
-        },'+ '+stageName));
+        h('span',{class:'lg-stage-sub'},msg('chain-not-added')));
     }
     const active=item.on!==0, host=g.fxHost({g:-1,slot},stageColor);
     const pw=button(msg(active?'mixer-turn-off':'mixer-turn-on'),()=>{
@@ -1116,39 +1050,25 @@ function finishingChain(g, opts={}) {
     pw.className='lg-stage-pw';
     pw.dataset.k='mxmaster.chain.'+type.toLowerCase()+'.on';
     pw.setAttribute('aria-pressed',String(active));
-    const openBtn=button('Open '+stageName,()=>Face.open(host),'Edit');
+    const openBtn=button(msg('chain-open', {name:stageName}),()=>Face.open(host),msg('chain-edit'));
     openBtn.className='lg-chain-btn soft';
     openBtn.dataset.k='mxmaster.chain.'+type.toLowerCase()+'.open';
-    const mixBar=P.range({
-      id:'mxchain.'+type.toLowerCase(),
-      song:`mix.inserts.${slot}.mix`,
-      label:'Mix',
-      value:item.mix??100,
-      def:type==='VERBLAB'?28:22,
-      min:0,
-      max:100,
-      step:1,
-      color:stageColor,
-      format:(/** @type {number} */ v)=>Math.round(v)+'%',
-      set:(/** @type {number} */ v,/** @type {string | undefined} */ m)=>g.act('insert.mix',{g:-1,slot,value:Math.round(v)},m),
-      done:g.paint,
-    });
     return h('div',{class:'lg-stage '+(active?'on':'off'),style:{'--stage-c':stageColor}},
       h('div',{class:'lg-stage-top'},h('span',{class:'lg-stage-name'},stageName),pw,openBtn),
-      mixBar);
+      h('span',{class:'lg-stage-sub'},msg('chain-wet', {amount:Math.round(item.mix??100)})));
   };
 
-  const setupBtn=!hasSerial?button('Route Main Mix -> Reverb -> Delay',()=>ensureMasterChain(g),'Enable Reverb → Delay'):null;
+  const setupBtn=!hasSerial?button(msg('chain-add-reverb-delay-to-final-mix'),()=>ensureMasterChain(g),msg('chain-add-reverb-delay')):null;
   if (setupBtn) {
     setupBtn.className='lg-chain-btn';
     setupBtn.dataset.k='mx.chain.enable';
   }
   const head=h('div',{class:'lg-chain-head'},
-    h('b',null,'Final Mix Chain · Main Mix → Reverb → Delay'),
-    setupBtn || h('span',{class:'lg-stage-sub'},verbReady && delayReady?'Active in series':'Serial chain ready'));
+    h('b',null,msg('chain-final-mix')),
+    setupBtn || h('span',{class:'lg-stage-sub'},verbReady && delayReady?msg('chain-active-in-series'):msg('chain-serial-chain-ready')));
 
   const mainStage=h('div',{class:'lg-stage on',style:{'--stage-c':'#22875a'}},
-    h('div',{class:'lg-stage-top'},h('span',{class:'lg-stage-name'},msg('daw-master')),h('span',{class:'lg-stage-sub'},'Out')),
+    h('div',{class:'lg-stage-top'},h('span',{class:'lg-stage-name'},msg('daw-master')),h('span',{class:'lg-stage-sub'},msg('chain-out'))),
     masterRange);
 
   return h('div',{class:'lg-chain'+(opts.compact?' compact':''),'data-k':'mx.finishing'},
@@ -1156,9 +1076,9 @@ function finishingChain(g, opts={}) {
     h('div',{class:'lg-chain-flow'},
       mainStage,
       h('span',{class:'lg-arrow'+(verbReady?' on':''),'aria-hidden':'true'},'→'),
-      fxStage('VERBLAB',verb,verbSlot,'Reverb','#7d4cc2'),
+      fxStage('VERBLAB',verb,verbSlot,msg('chain-reverb'),'#7d4cc2'),
       h('span',{class:'lg-arrow'+(hasSerial && verbReady && delayReady?' on':''),'aria-hidden':'true'},'→'),
-      fxStage('DELAYLAB',delay,delaySlot,'Delay','#0f8193')));
+      fxStage('DELAYLAB',delay,delaySlot,msg('chain-delay'),'#0f8193')));
 }
 
 W.S88DawEffects = { channel, reuse, open, heardOn, make, card, finishingChain, ensureMasterChain, encode, decode, banks };

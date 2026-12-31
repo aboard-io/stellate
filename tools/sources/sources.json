@@ -7,7 +7,7 @@
     "page": "https://theremin.music.uiowa.edu/MIS.html",
     "doi": "unknown",
     "license": "“may be downloaded and used for any projects, without restrictions”",
-    "licenseAt": "MIS.html, local _tools/pages/MIS.html (see also drums/README.txt), strings/README.txt (MIS terms), winds-iowa/README.txt (same collection)",
+    "licenseAt": "MIS.html, local _tools/pages/MIS.html (see also drums/README.txt), strings/README.txt (MIS terms), winds-iowa/README.txt (same collection), flutes-reeds/README.txt:60–65, 248–253, 283–288",
     "verdict": "open",
     "folders": [
       "drums/cymbals-iowa",
@@ -39,7 +39,12 @@
     "files": 2538,
     "terms_read": true,
     "touchEvidence": "tools/listen/open/inputs.tsv",
-    "gestureEvidence": "tools/listen/open/sessions.tsv"
+    "gestureEvidence": "tools/listen/open/sessions.tsv",
+    "windEvidence": [
+      "flutes-reeds/clarinet-bb-iowa/dynamics/BbClar runs, 13 files, 62313546 bytes excluding ambient silence.",
+      "flutes-reeds/clarinet-bass-iowa/dynamics/BassClarinet runs, 12 files, 61947742 bytes.",
+      "flutes-reeds/flute-iowa/dynamics/flute.nonvib runs, 11 files, 26869790 bytes. See tools/sources/files.tsv for individual SHA-256 values."
+    ]
   },
   {
     "id": "vcsl",
@@ -49,7 +54,7 @@
     "page": "https://github.com/sgossner/VCSL",
     "doi": "unknown",
     "license": "CC0 1.0",
-    "licenseAt": "ui/CREDITS.txt:97 and family README.txt entries",
+    "licenseAt": "https://versilian-studios.com/vcsl/ and VCSL README.md “This collection is under a Creative Commons 0 (zero) license.” LICENSE “CC0 1.0 Universal”. See src-sets1.report.md §1C, drums/README.txt:173–174 and ui/CREDITS.txt:96–99.",
     "verdict": "open",
     "folders": [
       "drums/vcsl",
@@ -83,10 +88,14 @@
       "organs/pipeorgan-vcsl",
       "organs/renaissance-organ-vcsl"
     ],
-    "note": "Recording attribution according to the local family README. No external license verification.",
+    "note": "Versilian Studios dedicates the recordings under CC0 in the collection README and at https://versilian-studios.com/vcsl/.",
     "bytes": 4186255683,
     "files": 3303,
-    "terms_read": true
+    "terms_read": true,
+    "percussionEvidence": [
+      "Idiophones/Struck Idiophones at c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e. Fetched 2026-12-15 according to drums/README.txt. Recording years for Claps and Cajon unlisted.",
+      "drums/vcsl/claps/ 10 WAVs, 1238360 bytes. drums/vcsl/cajon/Cajon_hit1_* and Cajon_hit3_* 12 WAVs, 2799536 bytes. Per-file SHA-256 in tools/sources/files.tsv."
+    ]
   },
   {
     "id": "vsco",
@@ -110,7 +119,8 @@
     "files": 825,
     "terms_read": true,
     "touchEvidence": "tools/listen/open/inputs.tsv",
-    "gestureEvidence": "tools/listen/open/sessions.tsv"
+    "gestureEvidence": "tools/listen/open/sessions.tsv",
+    "piccoloEvidence": "flutes-reeds/piccolo-vsco2/Sus, 5 WAVs, 11866078 bytes. Individual SHA-256 in tools/sources/files.tsv."
   },
   {
     "id": "tiny",
@@ -120,7 +130,7 @@
     "page": "https://zenodo.org/records/3685367",
     "doi": "10.5281/zenodo.3685367",
     "license": "CC BY 4.0",
-    "licenseAt": "strings/README.txt and organs/README.txt, Zenodo record, open-more/tinysol-all/SOURCE.json",
+    "licenseAt": "strings/README.txt and organs/README.txt, Zenodo record, open-more/tinysol-all/SOURCE.json (“cc-by-4.0”, TinySOL: an audio dataset of isolated musical notes)",
     "verdict": "open",
     "folders": [
       "organs/accordion-tinysol",
@@ -132,7 +142,8 @@
     "files": 2334,
     "terms_read": true,
     "touchEvidence": "tools/listen/open/inputs.tsv",
-    "gestureEvidence": "tools/listen/open/sessions.tsv"
+    "gestureEvidence": "tools/listen/open/sessions.tsv",
+    "accordionEvidence": "organs/accordion-tinysol/Keyboards/Accordion/ordinario, 423 candidate WAVs (261019862 bytes) matching windkit.py:250 before quality, key and duplicate filters. Individual SHA-256 in tools/sources/files.tsv."
   },
   {
     "id": "fluid",
@@ -188,15 +199,19 @@
     "year": "2021",
     "page": "https://github.com/sfzinstruments/jlearman.SteelDrum",
     "doi": "unknown",
-    "license": "The Unlicense",
-    "licenseAt": "drums/README.txt:278–284, steelpan-jlearman/README.md:32 and LICENSE",
+    "license": "The Unlicense (software), CC0 / Unlicence (SFZ headers), audio scope unresolved",
+    "licenseAt": "drums/steelpan-jlearman/LICENSE, jSteelDrum.sfz:4 and jSteelDrum-noxfade.sfz:3, README.md:32 and drums/README.txt:278–284",
     "verdict": "unknown",
     "folders": [
       "drums/steelpan-jlearman"
     ],
-    "note": "Unlicense file refers to software. Local inventory assigns it to samples but no recording-specific grant confirmed.",
+    "note": "Jeff Learman recorded the pan in September 2021. Both maps point to https://github.com/jlearman/jSteelDrum2 and say “CC0 / Unlicence - free to use as you wish; no warranty”. Each lists all 368 FLACs. Neither explicitly names the recording rights. Obtain confirmation from Learman that the dedication covers both recording sessions. The repository LICENSE names software.",
     "bytes": 38469730,
-    "files": 368
+    "files": 368,
+    "mapEvidence": [
+      "jSteelDrum.sfz 33939 bytes SHA-256 7fbce526ddfcf20318f3a1d08634825dc296803c0b4085f2d6b35c6f4a3bdd26",
+      "jSteelDrum-noxfade.sfz 33900 bytes SHA-256 ca3ebc7f72e171bc6fa7e48d3a9393d51381db0d6f6e86938001cdc930007888"
+    ]
   },
   {
     "id": "tabla",
@@ -832,7 +847,7 @@
     "folders": [
       "voice/lehrer"
     ],
-    "note": "2022 notice here names music and lyrics. Recording rights unresolved.",
+    "note": "voice/lehrer/NOTICE.txt summarizes a 26 November 2022 release of lyrics and music. Obtain the recording-specific grant from the rights holder and the phrasing run’s album, take and passage list. The local 114 MP3s and 59 vocal splits do not identify the accepted takes.",
     "bytes": 3658336721,
     "files": 232
   },
@@ -840,16 +855,16 @@
     "id": "jukebox",
     "title": "National Jukebox old records",
     "maker": "Library of Congress",
-    "year": "unknown",
+    "year": "1901–1925 (local index)",
     "page": "https://www.loc.gov/collections/national-jukebox/",
     "doi": "unknown",
-    "license": "Public domain per project, scope unknown",
-    "licenseAt": "docs/SINGER.md:226, voice/jukebox/index.json",
+    "license": "Public domain stated for some takes, selection unresolved",
+    "licenseAt": "voice/jukebox/index.json, individual SOURCE (original) and RIGHTS fields",
     "verdict": "unknown",
     "folders": [
       "voice/jukebox"
     ],
-    "note": "Selected takes not logged. Local index names performers, years and individual archive IDs.",
+    "note": "317 distinct archive IDs. 88 have vocal splits, 87 of those have an explicit “Public domain.” in the cached RIGHTS field. Check the truncated entry for https://www.loc.gov/item/jukebox-134361/ and recover the gather and pool selections before assigning takes. A split is evidence of preparation only.",
     "bytes": 6748566111,
     "files": 493
   },
@@ -1876,20 +1891,21 @@
   },
   {
     "id": "red",
-    "title": "Red Library Crowds Applause",
-    "maker": "unknown",
-    "year": "unknown",
+    "title": "Red Library: Crowds Applause",
+    "maker": "USC Optical Sound Effects Library Preservation, Craig Smith (originator)",
+    "year": "2019 (catalogue additions, original dates unknown)",
     "page": "https://archive.org/details/Red_Library_Crowds_Applause",
     "doi": "unknown",
-    "license": "CC0 1.0 uploader claim",
-    "licenseAt": "archive-org/Red_Library_Crowds_Applause/SOURCE.md",
-    "verdict": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "https://archive.org/details/Red_Library_Crowds_Applause metadata and archive-org/Red_Library_Crowds_Applause/SOURCE.md “https://creativecommons.org/publicdomain/zero/1.0/”. USC release by Craig Smith documented in src-voice.report.md:8, 160–165 citing https://blog.freesound.org/?p=901",
+    "verdict": "open",
     "folders": [
       "archive-org/Red_Library_Crowds_Applause"
     ],
-    "note": "Uploader tag alone does not establish recording provenance. See ARCHIVE-LEADS.md. Local holding only. No fit attributed.",
+    "note": "USC HMH Foundation Moving Image Archive. RED_Metadata_20220627.csv in files/ credits Craig Smith and the USC preservation project for all 13 mono WAVs, transferred from 35 mm optical sound. The source survey traces the CC0 release to USC independently of the upload. See docs/STUDY-SOURCES.md and the Unit crowd measurements in docs/WILD.md.",
     "bytes": 70971348,
-    "files": 13
+    "files": 13,
+    "crowdEvidence": "Reconstruction from the 13 inventoried WAVs (tools/sources/files.tsv). Selecting cheer or whistle yields R02-08, R07-07, R07-08, R07-19 and R07-29. Only this subset matches the eight rounded medians and the 125–8000 Hz heave range in docs/WILD.md:214. No take log survives here."
   },
   {
     "id": "cor",
@@ -2276,25 +2292,10 @@
     "page": "unknown",
     "doi": "unknown",
     "license": "unknown",
-    "licenseAt": "tools/model_lab/windkit.py:251",
+    "licenseAt": "0082741b6:tools/model_lab/windkit.py:251–255 (historical reader, no terms)",
     "verdict": "unknown",
     "folders": [],
-    "note": "No source manifest found. No inference from a similar folder name.",
-    "bytes": null,
-    "files": 0
-  },
-  {
-    "id": "cheers",
-    "title": "Recorded studio cheers",
-    "maker": "unknown",
-    "year": "unknown",
-    "page": "unknown",
-    "doi": "unknown",
-    "license": "unknown",
-    "licenseAt": "docs/WILD.md:210",
-    "verdict": "unknown",
-    "folders": [],
-    "note": "No source manifest found. No inference from a similar folder name.",
+    "note": "The historical reader accepted S88_REF_EXTRA/<instrument>/<key>_<pp|mf|ff>.wav. Recover build/work/refs.pkl file fields or the staging log, then map exported WAVs to original takes, owners, terms and hashes. The current reader rejects that variable. Listening-library entries do not establish training inputs.",
     "bytes": null,
     "files": 0
   },
@@ -2309,7 +2310,7 @@
     "licenseAt": "docs/WILD.md:224",
     "verdict": "unknown",
     "folders": [],
-    "note": "No source manifest found. No inference from a similar folder name.",
+    "note": "The seven mono optical audiences in docs/WILD.md:224–229 are unnamed. The Red Library is documented for the earlier crowd study. Recover the selection and analysis windows from the 65f494232 comparison to verify whether the same collection supplied these seven.",
     "bytes": null,
     "files": 0
   },
@@ -2383,21 +2384,6 @@
     "license": "unknown",
     "licenseAt": "docs/VOICE.md:584,684",
     "verdict": "not open",
-    "folders": [],
-    "note": "Reference named only as far as the measurement notes permit.",
-    "bytes": null,
-    "files": 0
-  },
-  {
-    "id": "claps",
-    "title": "Four solo and six group claps",
-    "maker": "unknown",
-    "year": "unknown",
-    "page": "unknown",
-    "doi": "unknown",
-    "license": "unknown",
-    "licenseAt": "docs/HANDS.md:62",
-    "verdict": "unknown",
     "folders": [],
     "note": "Reference named only as far as the measurement notes permit.",
     "bytes": null,

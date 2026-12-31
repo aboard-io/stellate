@@ -50,17 +50,17 @@ For a gate that opens when a sound gets loud, use [Limitlab](limitlab.md).
 
 ## Preset folders
 
-Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+Open the preset name to browse 31 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Beatlab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Basics | Last sixteenth | The final slice repeating |
-| Layers | Tape before the cut | A filtered slice moving sideways into an echo |
-| Motion | Two speeds | Slow panning against a faster gate |
-| Touch | After the hit | The gate opening as you play a key |
-| Interplay | Shifting seams | The gate following the chosen slice |
+| Repair | After the hit | A key opens the gate quickly. Hold it down and the room send rises behind the filtered attack. |
+| Warm | Low piano answer | A lower chord shadows the piano at the end of the bar. |
+| Move | Turning sixteenths | Short pulses swing a backing loop from side to side. |
+| Break | Drum dropout | A rough backward burst swallows the last drum hits. |
+| Space | Scattered hats | Scatter pitched hat hits around a small room. |
 
 ## Related topics
 

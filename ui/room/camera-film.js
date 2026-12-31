@@ -9,9 +9,9 @@
 // Defines window.S88RoomFilm.
 (function (root) {
 'use strict';
-if(!root.S88RoomCamera) throw new Error('room/camera.js');
-const C=root.S88RoomCamera;
 const doc = root.document, msg = root.S88L10n ? root.S88L10n.t : id => id, REF = /^camera:(\d+)$/, LONG = 8, IDLE = 60000, DEEP = 8, SMALL = 640;
+if(!root.S88RoomCamera) throw new Error(msg('room-camera-missing'));
+const C=root.S88RoomCamera;
 const PARTS = ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'room/camera-gl.js', 'table/throw.js', 'table/stand.js', 'kit/lettering.js', 'kit/display.js', 'room/synth-look-parts.js', 'room/synth-look.js', 'room/synth-look-console.js', 'room/desk.js', 'room/seq.js', 'room/machine.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/figures.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js'];
 const got = new Map(), script = (/** @type {string} */ f) => got.get(f) || got.set(f, root.S88RoomParts?.load ? root.S88RoomParts.load(f) : new Promise((ok, no) => { const s = doc.createElement('script'); s.src = f; s.async = false; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(f)); }; doc.head.append(s); })).get(f);
 let ready = false, coming = null, stage = null, idle = 0;

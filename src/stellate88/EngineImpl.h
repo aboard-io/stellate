@@ -19,6 +19,7 @@
 #include "SlideHand.h"
 #include "Soundboard.h"
 #include "PianoField.h"
+#include "OrganConsole.h"
 #include "Path.h"
 #include "Kinds.h"
 #include "OneBreath.h"
@@ -26,6 +27,7 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <optional>
 #include "Maths.h"
 
 namespace s88 {
@@ -338,8 +340,49 @@ struct LayerRt {
 // them itself)
 struct Layers { std::vector<LayerRt> at; NoteList pre; explicit Layers(int n) : at(size_t(n)) {} };
 
+// RP-015 performance controls supported by the engine and its hosted instruments.
+inline constexpr int performanceCC[] = {1, 2, 5, 11, 64, 65, 66, 67, 68, 69, 74};
+
 struct Engine::TrackRt : LiveRt {
     regions::Player sampler{false};
+    // A clip borrows a controller until the next live message or Stop.
+    struct Clip {
+        std::optional<float> bend, wheel, pedal;
+        std::optional<int16_t> expression;
+        template<class T> static void write(std::optional<T>& saved, T& target, T value) {
+            if (!saved) saved = target;
+            target = value;
+        }
+    } clip;
+    void clipWheel(float value) { Clip::write(clip.wheel, modWheel, value); }
+    void clipBend(float value) { Clip::write(clip.bend, bend, value); }
+    void clipExpression(const Track& tr, int16_t value) {
+        if (hasReeds(tr)) Clip::write(clip.expression, sampler.cc[11], value);
+    }
+    static bool hasReeds(const Track& tr) {
+        return sharedReedPatch(tr.patch) || std::any_of(tr.sounds.begin(), tr.sounds.end(),
+            [](const Track::Sound& s) { return sharedReedPatch(s.patch); });
+    }
+    int glideSound = -1;
+    void applyGlide(Track& tr) {
+        if (glideSound >= 0) tr.sound(glideSound).glide = tr.baseGlide;
+        glideSound = -1;
+        if (ccGlideOn < 0 && ccGlide < 0) return;
+        glideSound = tr.soundOk(snd);
+        float& ms = tr.sound(glideSound).glide;
+        tr.baseGlide = ms;
+        if (ccGlideOn == 0) ms = 0;
+        else if (ccGlide >= 0) ms = ccGlide;
+        else if (ms <= 0) ms = 80;
+    }
+    void clearPerformance() {
+        clip = {};
+        bend = sampler.bend = modWheel = pressure = slide = pedal = soft = 0;
+        sustain = sostenuto = false;
+        std::fill_n(sostCaught, 128, false);
+        std::fill_n(polyPressure, 128, 0.f);
+        ccGlide = -1; ccGlideOn = -1;
+    }
     // PLAYS INTO (Hands.cpp), on a track others play into: the tracks holding each key (a bit each; [0] its own voices',
     // [1 + j] its MANGLE layer j's) and when each was last struck
     uint64_t keys[1 + maxLayers][128] = {}; // (two bits a track: its sequence's, and 32 up its hand's)
@@ -365,6 +408,11 @@ struct Engine::TrackRt : LiveRt {
     kind::Laid laid[8];             // the pairs of drums in use (HandKind.cpp; Engine::drumsOf)
     Part<Soundboard> board; // (a patch with a BOARD or SYMPATHY)
     strings::Body stringBody;
+    OrganConsole organ;
+    std::weak_ptr<OrganConsole::Room> organRoom; // message thread only
+    uint64_t manualOrigin = 0, manualFrame = 0;
+    uint32_t manualSeed = 0;
+    double manualPass = 0;
     Part<PianoField> piano; // (a PIANO patch's other strings, its pedal's sound and its near field: docs/PIANO.md 9.9)
     int cur = 0, songCur = -1, queued = -1;
     int snd = 0;     // the sound a note without one plays (live, MIDI): the last a scheduled note or a scene set

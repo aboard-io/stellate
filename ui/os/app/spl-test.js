@@ -159,7 +159,7 @@
       only(song, rows, U.track, n * 16);
     }
     e.call('stop');
-    if (e.call('setSong', JSON.stringify(song)) !== true)
+    if (e.call('setSong', JSON.stringify(song), 1) !== true)
       return stop(line, 'The engine would not take the song');
     settle(e);
     const laid = !notes && (song.sections || []).length > 0;
@@ -406,7 +406,7 @@
       blank = ready = false;
       Doc.end();
       if (!k) return;
-      Doc.load(k.song, { keepHistory: true });
+      Doc.load(k.song, { keepHistory: true, opening: false });
       Doc.history.splice(0, Doc.history.length, ...k.history);
       Doc.future.splice(0, Doc.future.length, ...k.future);
       k.state();

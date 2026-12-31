@@ -48,7 +48,7 @@ SongResult measureSong(Studio& st, const std::string& path, double maxSecs) {
     Json song = Json::parse(readFile(path), &ok);
     SongResult r {};
     r.name = song["name"].str("?");
-    st.setSong(song);
+    st.setSong(song, true);
     Engine& e = st.engine();
     std::vector<float> L(BLOCK), R(BLOCK);
     std::vector<std::vector<float>> to(2 * numTracks, std::vector<float>(BLOCK));

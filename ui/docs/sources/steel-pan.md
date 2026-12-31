@@ -3,7 +3,7 @@
 [All instrument sources](index.md) · Instrument ID: `steel-pan`
 
 - **Verdict:** `unknown`
-- **What was learned:** Mode ratios, losses and excitation.  Unlicense scope for audio unconfirmed.
+- **What was learned:** Mode ratios, losses and excitation from Jeff Learman’s 2021 jSteelDrum v2. The reader selects 368 FLACs across both sessions and five layers, using SFZ crossfades for velocity. pan.json lists held keys 62, 67, 72, 77 and 82. Ask Learman whether the SFZ dedication covers the recordings.
 - **Tool / pipeline:** `tools/fit/struck/fit.py and tables.py`
 - **Inherited from:** `key-pan`
 - **Definition:** `ui/spl/instruments/steel-pan.spl`
@@ -12,7 +12,7 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `pan` | [jSteelDrum](https://github.com/sfzinstruments/jlearman.SteelDrum) | Jeff Learman | The Unlicense | `unknown` | Unlicense file refers to software. Local inventory assigns it to samples but no recording-specific grant confirmed. |
+| `pan` | [jSteelDrum](https://github.com/sfzinstruments/jlearman.SteelDrum) | Jeff Learman | The Unlicense (software), CC0 / Unlicence (SFZ headers), audio scope unresolved | `unknown` | Jeff Learman recorded the pan in September 2021. Both maps point to https://github.com/jlearman/jSteelDrum2 and say “CC0 / Unlicence - free to use as you wish; no warranty”. Each lists all 368 FLACs. Neither explicitly names the recording rights. Obtain confirmation from Learman that the dedication covers both recording sessions. The repository LICENSE names software. |
 
 ## Outputs
 
@@ -22,8 +22,10 @@
 ## Evidence
 
 - `ui/spl/instruments/steel-pan.spl:1`
+- `a3ee800ef`
 - `tools/fit/struck/instruments.py:103`
-- `tools/fit/struck/recordings.py:219`
+- `tools/fit/struck/recordings.py:282`
+- `tools/fit/struck/fitted/pan.json:1`
 
 ## Shared layer note
 

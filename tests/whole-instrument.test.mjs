@@ -92,7 +92,7 @@ function open(screen, height, id, pad=false, live=false) {
   const h=phone?w*.625+88:dock-3-side-24-54;
   const controls=phone?inner:inner-w-12;
   assert.ok(controls>=320 && (phone || rows*unit+18<=h));
-  assert.equal(root.querySelector('.rg-pile').style.getPropertyValue('--rows'),4);
+  assert.equal(Number(root.querySelector('.rg-pile').style.getPropertyValue('--rows')),4);
   size([{contentRect:{width:w,height:h}}]);
   const iw=parseFloat(img.style.width), ih=parseFloat(img.style.height);
   assert.ok(iw>0 && ih>0 && Math.abs(iw/ih-1.6)<1e-6);

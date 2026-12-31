@@ -2,8 +2,8 @@
 
 [All instrument sources](index.md) · Instrument ID: `clarinet`
 
-- **Verdict:** `unknown`
-- **What was learned:** Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown.
+- **Verdict:** `clean`
+- **What was learned:** Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).
 - **Tool / pipeline:** `tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration`
 - **Inherited from:** `clarinet`
 - **Definition:** `ui/spl/instruments/clarinet.spl`
@@ -12,7 +12,6 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `cd` | Solo strings, winds, brass, guitars and bass sample CDs | unknown | unknown, excluded commercial or bundled library | `not open` | 318 WAVs reported for pass one, plus pass two. STR_Vc Arco Solo is a folder label. Disc titles, maker, license and file list unknown. See 08a561187. |
 | `iowa` | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) | University of Iowa Electronic Music Studios | “may be downloaded and used for any projects, without restrictions” | `open` | Multiple sessions. Piano 2001, classical guitar 2011, percussion 2013. Use dynamics for levels. Single-note cuts can be processed. |
 
 ## Outputs
@@ -26,10 +25,15 @@
 ## Evidence
 
 - `ui/spl/instruments/clarinet.spl:1`
+- `08a561187`
 - `tools/model_lab/acoustic_calibration.md:73`
-- `tools/model_lab/windkit.py:214`
+- `6c25ad3e6`
 - `8a2ffd60e`
+- `07d700100`
+- `src/stellate88/Reed.cpp:53`
+- `tools/model_lab/windkit.py:225`
 - `tools/model_lab/tonefit.py:132`
+- `tools/fit/radiation.json:340`
 
 ## Shared layer note
 

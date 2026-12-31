@@ -22,13 +22,13 @@ export function preset(type,name) {
   const x=M.insert({type}), sheet=F.sheetOf(x,M.song);
   const entry=sheet.presets.find(p=>p.name===name);
   assert.ok(entry,name);
-  return {...x,p:sheet.params.map(q=>entry.values[q.k]??q.def),mix:entry.mix};
+  return {...x,...(entry.labClock && {labClock:entry.labClock}),p:sheet.params.map(q=>entry.values[q.k]??q.def),mix:entry.mix};
 }
 export async function source(index, seconds=4) {
   const e=await offline(sr), n=seconds*sr;
   const run=(s,frames)=>{
     e.call('stop'); e.call('allOff');
-    assert.equal(e.call('setSong',JSON.stringify(s)),true);
+    assert.equal(e.call('setSong',JSON.stringify(s), 1),true);
     for(let i=0;i<30;i++) e.process(128);
     e.call('transport',{mode:'SONG'}); e.call('locate',0); e.call('play');
     const y=[new Float32Array(frames),new Float32Array(frames)];
@@ -50,7 +50,7 @@ export async function source(index, seconds=4) {
     const s=song({mode:4,level:100,clips:[{media:id,at:0,len:n,lock:0}],
       inserts:unit?[{...slot,prog:micro?0:-1}]:[]},{master:20,micro:micro?[micro]:[]});
     // Clear old tails before reusing a processor.
-    e.call('stop'); e.call('setSong',JSON.stringify(song({level:0})));
+    e.call('stop'); e.call('setSong',JSON.stringify(song({level:0})), 1);
     for(let i=0;i<8;i++) e.process(128);
     return run(s,n);
   }

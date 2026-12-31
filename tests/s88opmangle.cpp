@@ -258,10 +258,10 @@ int main() {
     }
     // ---------------------------------------------------------------- words: a VOICE with a chain sings them
     {
-        const std::string voice = "{\"type\":\"VOICE\",\"level\":100,\"choir\":1,\"env\":{\"a\":10,\"d\":300,\"s\":90,\"r\":150}}";
+        const std::string voice = "{\"type\":\"VOICE\",\"engine\":0,\"level\":100,\"choir\":1,\"env\":{\"a\":10,\"d\":300,\"s\":90,\"r\":150}}";
         const std::string notes = note(0, 60, 4) + "," + note(4, 62, 4) + "," + note(8, 64, 4);
         auto sing = [&](const std::string& s) {
-            rig.studio.setSong(s);
+            rig.studio.setSong(s, true);
             rig.studio.setTransport(0, 0, 0, 100);
             rig.studio.command({ Command::AllOff });
             rig.run(4);

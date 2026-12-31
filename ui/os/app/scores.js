@@ -156,8 +156,9 @@ function shelf(name) {
 
 /** Query /scores/find with deduplication (group=1 by default) and tag/attribute filters.
  * @param {Record<string, string | number | undefined>} [params]
- * @returns {Promise<{ items: ScorePiece[]; more: boolean }>} */
+ * @returns {Promise<{ items: ScorePiece[]; more: boolean; total?: number }>} */
 async function find(params = {}) {
+  const mine = generation;
   const query = new URLSearchParams();
   if (params.group == null) query.set('group', '1');
   for (const [k, v] of Object.entries(params)) {
@@ -166,11 +167,11 @@ async function find(params = {}) {
   const response = await ask('/scores/find?' + query);
   if (!response.ok) throw new Error(String(response.status));
   const page = await response.json();
-  if (!Array.isArray(page?.items)) throw new Error(msg('scores-failed'));
+  if (mine !== generation || !Array.isArray(page?.items)) throw new Error(msg('scores-failed'));
   for (const it of page.items) {
     if (it && typeof it.id === 'string' && ID_RE.test(it.id)) seen.set(it.id, it);
   }
-  return { items: page.items, more: Boolean(page.more) };
+  return { items: page.items, more: Boolean(page.more), ...(Number.isSafeInteger(page.total) && { total: page.total }) };
 }
 
 /** Fetch all arrangements/editions sharing a PDMX work ID.
@@ -199,7 +200,7 @@ const parseSeconds = s => {
 function builtIn() {
   if (builtInPromise) return builtInPromise;
   const load = (window.S88L?.fetchJSON ? window.S88L.fetchJSON('spl/scores/index.json') : fetch(urlFor('spl/scores/index.json')).then(r => r.ok ? r.json() : []))
-    .then((/** @type {unknown} */ list) => Array.isArray(list) ? list.map((/** @type {RepertoireEntry} */ e) => ({
+    .then((/** @type {unknown} */ list) => Array.isArray(list) ? list.filter(e => !e.hidden).map((/** @type {RepertoireEntry} */ e) => ({
       ...e,
       shelf: e.shelf || 'Built-in repertoire',
       title: e.title || e.id,
@@ -218,9 +219,10 @@ function builtIn() {
  * @param {{ id: string, title?: string, composer?: string, credit?: string, edition?: string, source?: string, licence?: string, licenceUrl?: string, note?: string }} entry */
 async function openBuiltIn(entry) {
   const id = String(entry?.id || '').trim();
-  if (!id) return false;
+  if (!ID_RE.test(id)) return false;
+  const mine = ++turn;
   const repId = 'repertoire:' + id;
-  if (A.shelves?.get?.(repId)) {
+  if (A.shelves) {
     return C.exec('library.use', { id: repId });
   }
   const resp = await ask('spl/scores/' + encodeURIComponent(id) + '.spl');
@@ -231,6 +233,7 @@ async function openBuiltIn(entry) {
   if (songs?.run) {
     const res = await songs.run(text);
     if (!res?.ok || !res.song) throw new Error(res?.error || msg('scores-bad-file'));
+    if (mine !== turn) return false;
     const credit = creditForBuiltIn(entry);
     if (credit && !res.song.note) res.song.note = credit;
     if (!A.setSong(res.song, null, { label: msg('scores-open-label'), quiet: true })) throw new Error(A.songNo);

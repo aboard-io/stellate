@@ -203,4 +203,3 @@ Columns show `steps / refused / silent / unsaid / motions (travel)`.
 | 31 | `insert.add` | `{"t":0,"type":"FUZZLAB"}` | ok | `insert.mix`, `insert.makeRoom`, `mix.smart` [unsaid] |
 | 32 | `insert.mix` | `{"g":-1,"slot":0,"value":34}` | ok | `insert.makeRoom`, `mix.smart`, `chalk.change` [unsaid] |
 | 33 | `insert.mix` | `{"g":-1,"slot":1,"value":26}` | ok | `insert.makeRoom`, `mix.smart`, `chalk.change` [unsaid] |
-

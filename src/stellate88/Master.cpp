@@ -115,6 +115,9 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         if (target > 0 && monoW <= 0) { for (auto& b : sideHp) b.reset(); midAp.reset(); } // (coming on: nothing left of the last time)
         if (target > 0 || monoW > 0)
             for (int i = 0; i < n; ++i) {
+                // End the fade on the same sample for every block size.
+                // Even a dry mid/side round trip can change the low bit.
+                if (st.organ && target == 0 && monoW == 0) break;
                 monoW = clampf(monoW + k, 0, 1);
                 const float w = monoW * monoW * (3 - 2 * monoW);
                 const float mid = (L[i] + R[i]) * 0.5f, side = (L[i] - R[i]) * 0.5f;

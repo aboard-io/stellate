@@ -25,6 +25,7 @@ interface CommandSpec {
   tip: Lazy<string>;
   scope?: string;
   keys?: string[];
+  sets?: string;
   shadows?: string[];
   when?(ctx: CommandCtx, args: CommandArgs): unknown;
   whyNot?: Lazy<string>;
@@ -45,7 +46,7 @@ interface CommandSpec {
     show?(v: any): any; unshow?(v: any): any; choices?(ctx: CommandCtx, args: CommandArgs): any[] | undefined; fmtOf?(ctx: CommandCtx, args: CommandArgs): ((v: any) => string) | null | undefined;
   };
   confirm?: { title: Lazy<string>; text: Lazy<string>; ok?: string };
-  prompt?: { title: Lazy<string>; text: Lazy<string>; value: Lazy<string>; max?: number; upper?: boolean };
+  prompt?: { title: Lazy<string>; text: Lazy<string>; value: Lazy<string>; max?: number; upper?: boolean | undefined };
   keyArgs?(ctx: CommandCtx, key: string, e?: KeyboardEvent): CommandArgs;
   /** Why the song walk must skip this command. */
   noGen?: string | boolean;
@@ -54,7 +55,7 @@ interface CommandSpec {
   /** its needs as data: names of needs (C.need), '!' before one that must not hold; C.def makes its when from them */
   requires?: string[];
   /** a when of its own beside its requires (C.def keeps it here) */
-  whenOwn?(ctx: CommandCtx, args: CommandArgs): unknown;
+  whenOwn?: CommandSpec["when"];
   /** its effects: the places in the song its ops may change ('tracks.*.patterns'; [] none) */
   writes?: string[];
   /** the one place in the song its run sets, or a list where its arguments choose (C.placeOf): 'tracks.$t.kit.$pad.pan', $name an argument, @track what is in front */
@@ -122,10 +123,11 @@ interface ExecOpts {
 /** a need (C.need): a condition a command can name in its requires */
 interface NeedSpec { name: string; test(ctx: CommandCtx, args: CommandArgs): unknown; says: string }
 /** a command's range for a control (C.range) */
-interface CommandRange { min: number; max: number; def: any; step: number; opts: any[] | undefined }
+interface CommandRange { min: number | undefined; max: number | undefined; def: any; step: number; opts: readonly unknown[] | undefined }
 
 /** ui/os/core/commands.js: window.S88C */
 interface S88CApi {
+  isThenable(v: unknown): v is PromiseLike<unknown>;
   /** how a value reads on every surface */
   fmt: { pct(v: number): string; ms(v: number): string; db(v: number): string; signed(v: number): string; pan(v: number): string };
   reached: Map<string, number>;
@@ -166,7 +168,7 @@ interface S88CApi {
   settersOf(path: Path, value: unknown): [string, CommandArgs, FrontPlace][];
   range(id: string, args?: CommandArgs): CommandRange;
   getValue(id: string, args?: CommandArgs): any;
-  setValue(c: CommandSpec, ctx: CommandCtx, args: CommandArgs): Op[];
+  setValue(c: CommandSpec, ctx: CommandCtx, args: CommandArgs): Op[] | false;
   bind<X extends object = {}>(id: string, args?: CommandArgs, extra?: X): CommandBinding & X;
   buttonOpts(id: string, args?: CommandArgs): Record<string, any>;
   itemOpts(id: string, args?: CommandArgs): Record<string, any>;
@@ -186,11 +188,11 @@ interface S88CApi {
   sayArgs(id: string, args: Record<string, unknown>): string[];
   outOfReach(id: string, args: Record<string, unknown>): string;
   pastRange(id: string, args: Record<string, unknown>): string;
-  argsOf(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandArg[];
+  argsOf(id: string, args?: CommandArgs, o?: { now?: boolean | undefined }): CommandArg[];
   /** a command whole; now: false leaves out its value and whether it can run */
-  info(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandInfo;
+  info(id: string, args?: CommandArgs, o?: { now?: boolean | undefined }): CommandInfo;
   /** every command whole, or those that match; screen: false leaves out those that need a page */
-  graph(o?: { match?: string; family?: string; page?: string; now?: boolean; screen?: boolean }): CommandInfo[];
+  graph(o?: { match?: string; family?: string; page?: string; now?: boolean | undefined; screen?: boolean }): CommandInfo[];
   keyOf(e: KeyboardEvent | { key?: string; code?: string; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; shiftKey?: boolean }): string;
   forKey(key: string, page?: string): CommandSpec | null;
   key(e: KeyboardEvent): boolean;
@@ -209,13 +211,13 @@ interface S88CApi {
 /** what an argument is (C.about): of names what an index counts */
 interface CommandArgAbout { tip?: Lazy<string>; min?: Lazy<number>; max?: Lazy<number>; step?: number; unit?: string; choices?: Lazy<any[]>; of?: string }
 /** an argument, whole: a choice is { value, label } or a word; now is its value, for `value` */
-interface CommandArg { name: string; word: string; type: string; optional?: boolean; tip?: string; min?: number; max?: number; step?: number; unit?: string; choices?: any[]; of?: string; now?: any; def?: any }
+interface CommandArg { name: string; word: string; type: string; optional?: boolean | undefined; tip?: string; min?: number; max?: number; step?: number; unit?: string; choices?: any[]; of?: string; now?: any; def?: any }
 /** a command, whole (C.info, C.graph; docs/GRAPH.md) */
-interface CommandInfo { id: string; family: string; page: string; kind: ControlDesc['kind']; label: string; tip: string; icon?: string; keys?: string[]; /** its place in the menu tree */ menu?: string; args: CommandArg[]; /** the arguments its value and `enabled` are told for, where it must be given some */ example?: CommandArgs; writes?: string[]; needs?: string[]; asks?: 'confirm' | 'prompt'; screen?: string; value?: any; text?: string; on?: boolean; enabled?: boolean; why?: string }
+interface CommandInfo { id: string; family: string; page: string; kind: ControlDesc['kind']; label: string; tip: string; icon?: string | undefined; keys?: string[] | undefined; /** its place in the menu tree */ menu?: string | undefined; args: CommandArg[]; /** the arguments its value and `enabled` are told for, where it must be given some */ example?: CommandArgs | undefined; writes?: string[] | undefined; needs?: string[] | undefined; asks?: 'confirm' | 'prompt' | undefined; screen?: string | undefined; value?: any | undefined; text?: string | undefined; on?: boolean | undefined; enabled?: boolean | undefined; why?: string | undefined }
 /** one control as data, for any surface (C.describe) */
 interface ControlDesc {
   id: string; args: CommandArgs; kind: 'action' | 'toggle' | 'number' | 'choice' | 'text' | 'ask';
-  label: string; short?: string; icon?: string; tip: string; keys: string[]; page: string;
+  label: string; short?: string | undefined; icon?: string | undefined; tip: string; keys: string[]; page: string;
   value?: any; text?: string; on?: boolean; min?: number; max?: number; step?: number; def?: any; opts?: string[];
   enabled: boolean; why?: string;
 }
@@ -232,12 +234,12 @@ interface S88SettingsApi {
 declare var S88Settings: S88SettingsApi;
 /** one thing to turn, choose, switch or press, as it stands (S88Menu.controls) */
 interface MenuControl {
-  path: string; name: string; /** its name in the language of the page */ label: string; short: string; about?: string; control: 'turned' | 'chosen' | 'switched' | 'typed' | 'pressed' | 'played' | 'steps' | 'pad' | 'drawn';
+  path: string; name: string; /** its name in the language of the page */ label: string; short: string; about?: string | undefined; control: 'turned' | 'chosen' | 'switched' | 'typed' | 'pressed' | 'played' | 'steps' | 'pad' | 'drawn';
   value?: any; text: string; min?: number; max?: number; step?: number; def?: any; unit?: string; curve?: 'cube' | 'log' | 'time' | 'lin'; mid?: boolean; choices?: string[]; values?: any[]; count?: number;
   /** its place in the song, when it is a setting */ song?: (string | number)[]; songY?: (string | number)[]; x?: { min: number; max: number }; y?: { min: number; max: number };
-  command?: string; args?: CommandArgs; /** what must be in front for it */ front?: any; /** the argument its value goes in */ sets?: string | string[]; /** what it must still be told */ wants?: string[]; enabled: boolean; why?: string;
+  command?: string; args?: CommandArgs; /** what must be in front for it */ front?: any; /** the argument its value goes in */ sets?: string | string[]; /** what it must still be told */ wants?: string[]; enabled: boolean; why?: string | undefined;
 }
-interface MenuRow { path: string; name: string; label: string; short: string; kind: string; list?: string; /** of a list: the name of each there is now */ items?: string[]; command?: string; /** a command that must be told more than its place */ needs?: boolean }
+interface MenuRow { path: string; name: string; label: string; short: string; kind: string; list?: string | undefined; /** of a list: the name of each there is now */ items?: string[]; command?: string; /** a command that must be told more than its place */ needs?: boolean }
 interface S88MenuApi {
   /** what is on the knobs and pads at a place: a page of it */
   controls(path: string, o?: { knobs?: number; pads?: number; page?: number; /** pads for what is pressed, and nothing else */ press?: boolean; at?: Record<string, number> }): { path: string; name: string; label: string; at: Record<string, number>; page: number; pages: number; knobs: MenuControl[]; pads: MenuControl[]; rest: string[]; menu: string[] } | null;
@@ -255,7 +257,7 @@ interface S88MenuApi {
   /** a name of the tree in the language of the page */ say(name: string): string;
   /** the message a name has (ui/locales/en/tree.ftl) */ slug(name: string): string;
   /** has the track an instrument with knobs of its own: a rack, a studio, a drum machine */ instrument(at?: Record<string, number>): boolean;
-  whole(): { places: { path: string; name: string; short: string; kids: string[]; list?: string; leaves: unknown[] }[]; left: string[]; reasons: Record<string, string> };
+  whole(): { places: { path: string; name: string; short: string; kids: string[]; list?: string | undefined; leaves: unknown[] }[]; left: string[]; reasons: Record<string, string> };
 }
 declare var S88Menu: S88MenuApi;
 /** what the core asks of the surface that shows it (ui/os/host/host.js) */
@@ -269,7 +271,7 @@ interface S88HostApi {
   micRead(): { buf: Float32Array; rate: number } | null;
   say(text: string): void; now(): number;
   confirm(q: { title: string; text: string; ok?: string }, yes: () => void): void;
-  prompt(q: { title: string; text: string; value: string; max?: number; upper?: boolean }, answer: (v: string) => void): void;
+  prompt(q: { title: string; text: string; value: string; max?: number; upper?: boolean | undefined }, answer: (v: string) => void): void;
   frame(): any; gesture(): string | null; hidden(): boolean;
   script(src: string): Promise<boolean>;
   /** the surface shows a page; headless, the page is kept in shown */

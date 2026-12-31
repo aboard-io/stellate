@@ -395,9 +395,10 @@
     let inRule = false;
     let llmGoal = '';
     let llmPaste = '';
-    /** @type {MutableBlueprint[]} */
+    const snapshot = () => ({ bp: clone(bp), codeDraft, codeError });
+    /** @type {ReturnType<typeof snapshot>[]} */
     let undoStack = [];
-    /** @type {MutableBlueprint[]} */
+    /** @type {ReturnType<typeof snapshot>[]} */
     let redoStack = [];
     /** @type {PaletteCardItem | null} */
     let dragPayload = null;
@@ -464,11 +465,15 @@
       wrapper.style.setProperty('--ab-accent', /^#[a-f0-9]{6}$/i.test(bp.meta.color) ? bp.meta.color : 'var(--pl-hot)');
     }
 
-    /** @param {AppBlueprint} nextBp @param {boolean} [replaceState] */
-    function pushHistory(nextBp, replaceState, sourceText = '') {
-      undoStack.push(clone(bp));
+    function remember() {
+      undoStack.push(snapshot());
       if (undoStack.length > 40) undoStack.shift();
       redoStack = [];
+    }
+
+    /** @param {AppBlueprint} nextBp @param {boolean} [replaceState] */
+    function pushHistory(nextBp, replaceState, sourceText = '') {
+      remember();
       bp = cloneBlueprint(kit.normalizeBlueprint(nextBp));
       runtimeState = replaceState ? clone(bp.state) : { ...runtimeState, ...clone(bp.state) };
       codeDraft = sourceText || kit.blueprintToSpl(bp);
@@ -480,11 +485,9 @@
     function doUndo() {
       const prev = undoStack.pop();
       if (!prev) return;
-      redoStack.push(clone(bp));
-      bp = prev;
+      redoStack.push(snapshot());
+      ({ bp, codeDraft, codeError } = prev);
       runtimeState = clone(bp.state);
-      codeDraft = kit.blueprintToSpl(bp);
-      codeError = '';
       selectedPath = [];
       statusText = t('spl-builder-undid-last-change');
       if (typeof opts.onSplChange === 'function') opts.onSplChange(codeDraft, cloneBlueprint(bp));
@@ -494,11 +497,9 @@
     function doRedo() {
       const next = redoStack.pop();
       if (!next) return;
-      undoStack.push(clone(bp));
-      bp = next;
+      undoStack.push(snapshot());
+      ({ bp, codeDraft, codeError } = next);
       runtimeState = clone(bp.state);
-      codeDraft = kit.blueprintToSpl(bp);
-      codeError = '';
       selectedPath = [];
       statusText = t('spl-builder-redid-change');
       if (typeof opts.onSplChange === 'function') opts.onSplChange(codeDraft, cloneBlueprint(bp));
@@ -713,16 +714,16 @@
 
     /** @param {string} text @returns {boolean} */
     function applyCode(text) {
-      codeDraft = text;
       const parsed = kit.parseSplApp(text);
       if (!parsed.ok || !parsed.blueprint) {
+        if (text !== codeDraft) remember();
+        codeDraft = text;
         mode = 'code';
         codeError = parsed.errors.join(' · ') || t('spl-builder-invalid-spl-app-code');
         statusText = t('spl-builder-spl-parse-error');
         render();
         return false;
       }
-      codeError = '';
       statusText = t('spl-builder-applied-spl-source-to-visual-canvas');
       selectedPath = [];
       pushHistory(parsed.blueprint, true, text);
@@ -1082,7 +1083,7 @@
 
     /** @param {NodePath} path @returns {string} */
     function labelOfPath(path) {
-      if (!path.length) return t('spl-builder-root') || 'Studio';
+      if (!path.length) return t('spl-builder-root');
       const n = getNodeAt(bp.layout, path);
       return n ? (n.title || n.label || n.lab || n.kind) : String(path.at(-1) ?? '');
     }
@@ -1130,9 +1131,7 @@
 
       if (isFlow) {
         const items = Array.isArray(node.items) ? node.items : [];
-        const cls = node.kind === 'row' ? 's88-ab-flow s88-ab-flow-row'
-          : node.kind === 'grid' ? 's88-ab-flow s88-ab-flow-grid'
-            : 's88-ab-flow s88-ab-flow-col';
+        const cls = ['s88-ab-flow', 's88-ab-flow-' + (node.kind === 'row' ? 'row' : node.kind === 'grid' ? 'grid' : 'col')].join(' ');
         const style = node.kind === 'grid' ? `--columns:${Math.min(6, Math.max(1, Math.trunc(node.cols || 2)))}` : '';
         return el('div', {
           class: `${cls}${isSelected ? ' is-selected' : ''}`,
@@ -1749,7 +1748,7 @@
               class: `pl-b${idx === crumbs.length - 1 ? ' pl-primary' : ''}`,
               onClick() { selectedPath = cp; inspectorTab = 'props'; render(); },
             }, labelOfPath(cp)),
-          ]) : el('span', { class: 's88-ab-preview-meta' }, t('spl-builder-select-hint') || 'Click any panel or control to inspect'),
+          ]) : el('span', { class: 's88-ab-preview-meta' }, t('spl-builder-select-hint')),
         ),
         selectedPath.length > 0 ? el('div', { class: 's88-ab-sel-actions' },
           el('button', { type: 'button', class: 'pl-b', title: t('spl-builder-move-up'), onClick() { moveNode(selectedPath, -1); } }, '↑'),
@@ -1829,6 +1828,7 @@
             onClick() {
               const p = kit.parseSplApp(codeDraft);
               if (p.ok && p.blueprint) {
+                remember();
                 codeDraft = kit.blueprintToSpl(p.blueprint);
                 codeError = '';
                 render();

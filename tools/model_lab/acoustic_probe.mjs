@@ -53,7 +53,7 @@ for (let key = lo; key <= hi; key++) {
   for (const velocity of [54, 84]) {
     e = await engine({ wasmBinary });
     e._s88_init(48000, 128);
-    assert.ok(call('setSong', song));
+    assert.ok(call('setSong', song, 1));
     blocks(32);
     call('noteOn', 0, key, velocity);
     const x = blocks(160);

@@ -1,5 +1,6 @@
 import {render,plugins,copy} from './site-plugins.mjs';
 import '../ui/kit/plain.js';
+import {layout} from './spl_labs.mjs';
 import { cardCopy, cardKey, requireCards } from './site-copy.mjs';
 import {ids} from '../apps/gallery.mjs';
 // Static directories for the public site. Keep the app's library IDs intact.
@@ -362,10 +363,15 @@ const apps = /** @type {const} */ ([
   const image = id.replace(':','-')+'.webp';
   return card(group,name,'',id.startsWith('room:') ? id : id+'/in','media/apps/'+image);
 });
-const labs = ['filter','delay','verb','loop','beat','mod','pitch','fuzz','freq','limit'].map(key=>{
+const labs = [];
+const labCounts = new Map();
+for(const key of ['filter','delay','verb','loop','beat','mod','pitch','fuzz','freq','limit']) {
   const id = key+'lab';
-  return card('Lab guides',key.charAt(0).toUpperCase()+key.slice(1)+'lab','','manual.'+id);
-});
+  const count=key==='loop'?0:(await layout('use "'+id+'"')).bank.length;
+  if(count) labCounts.set('manual.'+id,copy('count',{count}));
+  labs.push(card('Lab guides',key.charAt(0).toUpperCase()+key.slice(1)+'lab',
+    '','manual.'+id));
+}
 const singers = library(['patches'],i=>i.group,i=>i.family==='Voice',true);
 const allGenres = genres.map(g=>{
   const id = g.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -406,7 +412,7 @@ const pages = [
     ...records.filter(r=>r.id.startsWith('model/')).map(r=>card('Synth Book',r.title,r.sentence,book(r),modelVisual(r.id.split('/').pop()||''),r.id.split('/')[1]||'',true)),
     ...library(['patches','gm'],i=>i.kind==='gm'?'General MIDI':i.family,()=>true,true)]],
   ['composition','a composition tool','score','Start with a line, a chord, a ~280-character One-Line song, or a composer-organized score with clean notation.',[...apps.filter(x=>x.group==='Writing'),...library(['mangles'],()=> 'Transformations',()=>true,false)]],
-  ['genre','a genre','genres','Search 540+ organized genres by style, place, instrument, or tempo, then customize or author your own in the Genre Editor.',allGenres],
+  ['genre','a genre','genres',`Search ${allGenres.length} genres by style, place or tempo. Open a genre to try it.`,allGenres],
   ['app','an app','room','Play a standalone app built with the redesigned SPL App Builder and SDK, or step into a studio inside Stellate.',[...demos,...apps]],
   ['source','the source code','arrange','Explore Stellate on GitHub. The code links below follow the next branch.',sources],
 ];
@@ -529,7 +535,7 @@ for (const [key,title,hero,description,rows] of directories) {
     if (href===repo+'/tree/next/plugins') tags='Mac AU Audio Unit CLAP VST3 '+plugins.map(p=>p.name).join(' ');
     const id = href.slice(app.length);
     const shared = sharedCard(key,group,href);
-    const details = key==='genre' ? about : id.startsWith('gm:') ? 'GM '+required(items.find(i=>i.id===id)).ref : '';
+    const details = labCounts.get(id) || (key==='genre' ? about : id.startsWith('gm:') ? 'GM '+required(items.find(i=>i.id===id)).ref : '');
     if (shared) about = cardCopy(id);
     const art = image ? `<img loading="lazy" decoding="async"${contain?' class="inst-shot"':''} src="${image}" alt="" width="480" height="300">`
       : href.includes('#grooves:') ? grid(name)

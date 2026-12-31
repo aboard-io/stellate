@@ -80,17 +80,17 @@ Use Keys for a played part that needs no lookahead.
 
 ## Preset folders
 
-Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+Open the preset name to browse 29 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Pitchlab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Basics | Gentle tune | Small pitch corrections on a held note |
-| Layers | Three close voices | Harmony around a centered lead |
-| Motion | Wide vowel | The vowel changing shape over a lower voice |
-| Touch | Hold the third | The lead moving into tune at the attack |
-| Interplay | Choir at the edges | The choir moving from side to side |
+| Repair | Gentle tune | Tune. The pitch guide is set to Song. |
+| Warm | Guitar low choir | A low cluster of voices hums under a guitar chord. |
+| Move | Hold the third | A fast gate envelope brings the lead into tune. Sustain the note and the harmony rises over ringing strings. Up to 4.0 LU quieter on bass. |
+| Break | Small metal voice | A thin metallic whisper follows the shape of each word. |
+| Space | Crossed detune | Two wavering doubles pull the singer in opposite directions. Up to 3.2 LU quieter on bass. |
 
 ## Related topics
 

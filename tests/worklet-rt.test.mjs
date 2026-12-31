@@ -174,6 +174,26 @@ test('two fast taps each have a sounding interval after a delayed card', async (
   w.tell({ type:'dispose' });
 });
 
+test('only explicit opens discard live keys waiting for the same card', async () => {
+  const engine = {...silent(), _s88_call:()=>1, UTF8ToString:()=>'true', _free() {}};
+  const card = [1,'cards/neural9-morph.bin',0,0];
+  const w = await worklet({engine, pieces: () => ({
+    need: () => [card], lacked: () => false,
+  })});
+  w.p.str = () => 0;
+  for (const cmd of ['setSong','replaceSong']) {
+    w.p.want();
+    w.tell({type:'midi',status:144,d1:60,d2:100});
+    for (const edit of [{cmd,args:['{}',0]}, {cmd,args:['{}']}, {cmd:'backToOwn',args:[]}]) {
+      await w.ask({type:'call',...edit});
+      assert.equal(w.p.held.length,1);
+    }
+    await w.ask({type:'call',cmd,args:['{}',1]});
+    assert.equal(w.p.held.length,0);
+  }
+  w.tell({type:'dispose'});
+});
+
 test('restore and GM changes reject the old performance even with the same pending ID', async () => {
   for (const cmd of ['restoreSong','gmProgram']) {
     const engine = {...silent(), _s88_call:()=>1, UTF8ToString:()=>'true', _free() {}};

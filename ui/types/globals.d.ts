@@ -166,7 +166,9 @@ interface S88ClipAnalysisApi {
 }
 interface S88TakesApi {
   ready(): Promise<void>;
-  picture(id: number): Float32Array | null;
+  picture(id: number): Float32Array | Int8Array | null;
+  coarse(frames: number): Int8Array;
+  summarize(pair: Float32Array, at: number, out: Int8Array): void;
   PEAK: number;
   outlined(x: Float32Array, at: number, to: Float32Array): void;
   read(id: number, fn: (x: Float32Array, at: number) => void | Promise<void>): Promise<void>;
@@ -187,6 +189,7 @@ interface S88TakesApi {
   idsOf(s: SongData): number[];
   info(id: number): Take | undefined;
   kept(): Promise<Set<number>>;
+  onForget?(id:number):void;
   forget(id: number): Promise<void>;
   trouble(): string;
 }
@@ -208,12 +211,16 @@ interface S88DawClipsPicture {
 }
 interface S88DawClipsApi {
   picture: S88DawClipsPicture;
+  preview(canvas: HTMLCanvasElement, clip: AudioClip, ink: string, comp?: AudioComp | null): void;
+  inputMeter(t: number): HTMLElement;
+  compPanel(body:HTMLElement, g:object, t:number, id:string, room?:boolean):boolean;
+  closeComp(body:HTMLElement):void;
+  closeEditors(box:HTMLElement):void;
   draw(...args: unknown[]): void;
   trimPreview(...args: unknown[]): void;
   editor(body: HTMLElement, g: object, t: number, room?: boolean): void;
   compAudition?: {
     lane(id: string): number;
-    clearAll(): void;
     clear(t: number, id: string): boolean;
     toggle(t: number, comp: { id: string; lanes: { name?: string }[] }, i: number, g?: { say?: (s: string) => void }): number;
   };
@@ -257,6 +264,11 @@ interface Window {
   S88Takes: S88TakesApi;
   S88ClipAnalysis?: S88ClipAnalysisApi;
   S88DawClips: S88DawClipsApi;
+  S88SurfaceBars: {
+    make(g:object): {show(q:object):()=>void; last(box:HTMLElement):number; whole(box:HTMLElement):number; still():void; zoom(by:number):void; moved(q:object|null, from:number):void};
+    pinch(box:HTMLElement, can:(by:number)=>boolean, move:(times:number,x:number,x0:number,dy:number)=>void, axis?:HTMLElement): (()=>void)|undefined;
+    anchored(first:number,x0:number,x:number,before:number,after:number):number;
+  };
   S88Performance: S88PerformanceApi;
   S88Songs: S88SongsApi;
   S88Plain?: S88PlainApi;

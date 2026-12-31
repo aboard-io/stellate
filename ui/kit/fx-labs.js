@@ -2,19 +2,21 @@
 // belong to the ordinary face. This file holds only layout, selection and the preset bank.
 (function (W) {
 'use strict';
+/** @param {string} key @param {Record<string, string|number>} [args] */
 const msg = (key, args) => W.S88L10n.t('labs-' + key, args);
 /** @param {number} x */
 const clamp = (x,lo=0,hi=100) => Math.max(lo, Math.min(hi, x));
 /** @param {number} n */
 const wave = n => n === 7 ? msg('follower') : n > 4 ? msg('envelope', { n: n - 4 }) : msg('wave', { n });
-const multiplier=p=>.0625*64**(p[0]/100)/.75;
+const multiplier=(/** @type {number[]} */ p)=>.0625*64**((p[0]??0)/100)/.75;
 // Delay Lab's four tap choices. The earlier Reverse value (50) rounds up to
 // Reverse, just as the DSP does. Nearest-mark lookup would tie it with Grain.
-const tapMode=value=>Math.round(value*3/100);
-const grainStart=matrix=>matrix+98;
-const tapColourStart=matrix=>grainStart(matrix)+3;
-const grainFields=matrix=>sequence(3).map(i=>grainStart(matrix)+i);
-const sequence = n => Array.from({ length: n }, (_, i) => i);
+const tapMode=(/** @type {number} */ value)=>Math.round(value*3/100);
+const grainStart=(/** @type {number} */ matrix)=>matrix+98;
+const tapColourStart=(/** @type {number} */ matrix)=>grainStart(matrix)+3;
+const grainFields=(/** @type {number} */ matrix)=>sequence(3).map(i=>grainStart(matrix)+i);
+const sequence = (/** @type {number} */ n) => Array.from({ length: n }, (_, i) => i);
+/** @param {number} n @param {number} code */
 function order(n, code) {
   const a = sequence(n);
   for (let i = 0; i < n; ++i) {
@@ -48,7 +50,7 @@ function groups(kind, pick) {
 
 // Local axes follow the part. Band, channel and blend have fixed addresses.
 const gain = (/** @type {number} */ db) => 10**(db/20);
-const knee = x => x / Math.sqrt(1 + x * x), fold = x => { const t = (x + 1) / 4, u = t - Math.floor(t); return u < 0.5 ? 4 * u - 1 : 3 - 4 * u; };
+const knee = (/** @type {number} */ x) => x / Math.sqrt(1 + x * x), fold = (/** @type {number} */ x) => { const t = (x + 1) / 4, u = t - Math.floor(t); return u < 0.5 ? 4 * u - 1 : 3 - 4 * u; };
 const WIDE = 4, N = 1024;
 let broken = null;
 function pane() {
@@ -68,8 +70,9 @@ function pane() {
 }
 const glass = x => { const y = pane(), p = clamp((x + WIDE) * N / (2 * WIDE), 0, N), i = Math.min(Math.floor(p), N - 1); return y[i] + (y[i + 1] - y[i]) * (p - i); };
 /** a curve as an amount sets it: the gain into it, the bend, and how much noise follows it */
+/** @param {number} kind @param {number} db @returns {{g:number, f:(x:number)=>number, noise:number}} */
 function made(kind, db) {
-  const far = db / 48, full = Math.min(1, db / 18), all = f => ({ g: gain(db), f, noise: 0 });
+  const far = db / 48, full = Math.min(1, db / 18), all = (/** @type {(x:number)=>number} */ f) => ({ g: gain(db), f, noise: 0 });
   switch (kind) {
     case 1: return all(Math.tanh);
     case 2: return all(x => { x += 0.25; const u = x > 0 ? x : x / 0.55; return x / Math.sqrt(1 + u * u); });
@@ -83,7 +86,7 @@ function made(kind, db) {
     case 11: { const r = Math.min(1, db / 30); return { g: gain(db * 0.7), f: x => (1 - r) * knee(x) + r * glass(x), noise: 0 }; }
     case 12: { const r = Math.min(1, db / 30); return { g: gain(db * 0.7), f: x => { let y = knee(x), k = 3, h = 0.5; for (let i = 0; i < 4; ++i, k *= 3, h /= 2) y += r * h * fold(k * x); return y; }, noise: 0 }; }
   }
-  const soft = x => { x = clamp(x, -3, 3); return x * (27 + x * x) / (27 + 9 * x * x); };
+  const soft = (/** @type {number} */ x) => { x = clamp(x, -3, 3); return x * (27 + x * x) / (27 + 9 * x * x); };
   return kind === 10 ? { g: gain(db * 0.5), f: soft, noise: far * 1.2 } : all(soft);
 }
 const LEANS = 0.8;
@@ -94,7 +97,7 @@ function driveCurve(kind, db, lean, x) { const c = made(kind, db), b = leaning(k
 
 const motionAxes=[[],[2,3,5,4,8],[2,3,4],[2,3,4,8],[2,3,5,4],
   [2],[2],[2,3],[2,3],[2,3,4],[2],[2],[2,3,8]];
-const motionStart=id=>[[0,20,50,20,50,0,0,26,40,51,80,0,62][id],id===7?16:50];
+const motionStart=(/** @type {number} */ id)=>[[0,20,50,20,50,0,0,26,40,51,80,0,62][id],id===7?16:50];
 const beatNames=[[],['source'],[null,null,null,null,'kind-33','drop'],
   ['depth','soft','open'],[],['position','size-label','density','kind-50','spread-label','return-label'],
   ['kind-50'],['amount-label'],['cut'],['kind-75','period','duration','fade-label',null,'duck'],
@@ -1022,7 +1025,11 @@ function loopLength(ctx,/** @type {number} */ k) {
   return box;
 }
 
-function loopControls(ctx,el,flow,block,column,control) {
+/**
+ * @param {HTMLElement} mixHead
+ * @param {HTMLElement} mixSlider
+ */
+function loopControls(ctx,el,flow,block,column,control,mixHead,mixSlider) {
   const {host}=ctx;
   let timing='', selected=-1, fields=[], pending=0, length, last='';
   const start=()=>{
@@ -1096,39 +1103,9 @@ function loopControls(ctx,el,flow,block,column,control) {
       W.setTimeout(()=>{if(el.isConnected) update();},2610);
     }
   });
-  function mainMixControl() {
-    const mixReadout=h('span',{class:'lab-mix-io'});
-    const mixSlider=help(W.S88Plain.range({
-      id:host.id+'.mainmix',
-      label:W.S88L10n.t('fxface-amount'),
-      value:ctx.x().mix??100,
-      def:100,
-      min:0,
-      max:100,
-      step:1,
-      color:'#22875a',
-      format:(/** @type {number} */ v)=>Math.round(v)+'%',
-      set:(/** @type {number} */ v,/** @type {string} */ m)=>{
-        ctx.put('mix',v,m);
-      },
-      done:host.paint,
-    }),W.S88L10n.t('fxface-amount'),'mix');
-    const head=h('div',{class:'lab-mix-head'},
-      h('span',{class:'lab-mix-title'},'Main Mix'),
-      mixReadout);
-    const syncMix=()=>{
-      const x=ctx.x(), mixVal=Math.round(x?.mix??100), active=x?.on!==0;
-      mixSlider.sees(mixVal);
-      mixReadout.textContent=active?`Wet ${mixVal}% · Dry ${100-mixVal}%`:'Bypassed';
-      mixReadout.dataset.off=active?'0':'1';
-    };
-    syncMix();
-    return { head, mixSlider, syncMix };
-  }
   const output=block('output',row(together,stop));
   output.classList.add('lab-main-mix');
-  const loopMix=mainMixControl();
-  output.prepend(loopMix.head,loopMix.mixSlider);
+  output.prepend(mixHead,mixSlider);
   function update() {
     const loops=read(), running=W.S88App.playing(), off=ctx.x()?.on===0;
     const confirm=pending>performance.now();
@@ -1168,7 +1145,7 @@ function loopControls(ctx,el,flow,block,column,control) {
       selected=ctx.selected;pending=0;timing=clock;last='';
       tiles.forEach(({choose},i)=>choose.setAttribute('aria-pressed',String(i===selected)));
       if(!fields.length) el.picture.append(...tiles.flatMap(t=>[t.tile,t.pair]));
-      fields=tiles.flatMap(t=>t.bars);
+      fields=[mixSlider,...tiles.flatMap(t=>t.bars)];
       const add=j=>{
         const k=12*selected+j;
         const c=j===1?loopLength(ctx,k):control(k);
@@ -1185,7 +1162,6 @@ function loopControls(ctx,el,flow,block,column,control) {
       for(const b of [bank,machine]) tint(b,selected);
       flow.replaceChildren(column(bank),column(machine),output);
     }
-    loopMix.syncMix();
     update();
     return fields;
   };
@@ -2156,7 +2132,11 @@ function board({ctx,sheet,control,shown,status}) {
   const flow=h('div',{class:'lab-flow lab-front lab-path-'+sheet.lab.kind});
   const column=(...children)=>h('div',{class:'lab-column'},children);
   el.append(view,flow);
-  const showLoops=loop && loopControls(ctx,el,flow,block,column,control);
+  // Keep the normal effect parameter (including its address and live modulation) on the board.
+  const mixReadout=h('span',{class:'lab-mix-io'});
+  const mixHead=h('div',{class:'lab-mix-head'},h('span',{class:'lab-mix-title'},'Main Mix'),mixReadout);
+  const mixSlider=control('mix');
+  const showLoops=loop && loopControls(ctx,el,flow,block,column,control,mixHead,mixSlider);
   let editorKey='',editorControls=[],sendKey='';
   /** @type {{ panel: HTMLElement; show(): void } | null} */
   let sendState=null;
@@ -2198,29 +2178,7 @@ function board({ctx,sheet,control,shown,status}) {
       const input=block('input',add(matrix-5),add(matrix+96));
       const output=block('output');
       output.classList.add('lab-main-mix');
-      const mixReadout=h('span',{class:'lab-mix-io'});
-      const mixSlider=help(W.S88Plain.range({
-        id:host.id+'.mainmix',
-        label:W.S88L10n.t('fxface-amount'),
-        value:ctx.x().mix??100,
-        def:100,
-        min:0,
-        max:100,
-        step:1,
-        color:'#22875a',
-        format:(/** @type {number} */ v)=>Math.round(v)+'%',
-        set:(/** @type {number} */ v,/** @type {string} */ m)=>{
-          ctx.put('mix',v,m);
-        },
-        done:host.paint,
-      }),W.S88L10n.t('fxface-amount'),'mix');
-      mixSlider.show=()=>{
-        const x=ctx.x(), mixVal=Math.round(x?.mix??100), active=x?.on!==0;
-        mixSlider.sees(mixVal);
-        mixReadout.textContent=active?`Wet ${mixVal}% · Dry ${100-mixVal}%`:'Bypassed';
-        mixReadout.dataset.off=active?'0':'1';
-      };
-      output.append(h('div',{class:'lab-mix-head'},h('span',{class:'lab-mix-title'},'Main Mix'),mixReadout),mixSlider);
+      output.append(mixHead,mixSlider);
       controls.push(mixSlider);
       appendSpec(output,spec?.output(),add);
       if(taps) appendSpec(input,spec?.input?.(p),add);
@@ -2268,6 +2226,9 @@ function board({ctx,sheet,control,shown,status}) {
       [...el.querySelectorAll('button,input,summary,[role=slider],.lab-sort')].find(n=>focusId(n)===focus)?.focus({preventScroll:true});
     if(!loop) localSpans=matrixPlan(sheet.lab,p).spans;
     chips.forEach(c=>c.show(p));
+    const wet=Math.round(ctx.x().mix??100), bypassed=ctx.x().on===0;
+    mixReadout.textContent=bypassed?'Bypassed':`Wet ${wet}% · Dry ${100-wet}%`;
+    mixReadout.dataset.off=bypassed?'1':'0';
     for(const c of controls) c.show();
     for(const c of editorControls) c.show();
     if(!host.single) showPreset();
@@ -2282,8 +2243,7 @@ function board({ctx,sheet,control,shown,status}) {
     const list=visible();
     if(!list.length) return;
     const i=list.findIndex(item=>item.label===current);
-    const start=i<0 && d<0?0:i;
-    recall(list[(start+d+list.length)%list.length]);
+    recall(stepPreset(list,i,d));
   }
   function recall(item) {
     current=item.label;
@@ -2334,56 +2294,69 @@ function board({ctx,sheet,control,shown,status}) {
     bank=[]; actions=[];
     for(const item of items) {
       if(item.action) { actions.push(item); continue; }
-      const base=item.label;
-      let n=1;
-      while(bank.some(i=>i.label===item.label)) item.label=base+' '+(++n);
-      bank.push({folder:'basics',...item});
+      bank.push({folder:loop?'basics':'all',...item});
     }
     if(src===-1) drawShelf();
   }
   function drawShelf() {
-    const folders=h('div',{class:'lab-folders',role:'group','aria-label':msg('folders')});
-    const cards=h('div',{class:'lab-pick lab-sounds'});
-    const tools=h('div',{class:'lab-preset-actions',role:'group','aria-label':msg('folder-actions')});
-    const choices=['all','basics','layers','motion','touch','dubs','interplay','library','saved']
-      .filter(key=>key==='all'||bank.some(item=>item.folder===key));
-    if(!choices.includes(folder)) folder='all';
-    for(const key of choices) {
-      const label=msg('folder-'+key);
-      const tab=button(label,'folder-'+key,()=>{
-        folder=key;
-        showFolder();
-      },label);
-      tab.dataset.folder=key;
-      folders.append(tab);
-    }
-    for(const item of actions) {
-      if(item.owner) continue;
-      tools.append(button(item.label,item.action,item.go,[icon(item.action),item.label]));
-    }
-    shelf.replaceChildren(folders,tools);
-    if(loop) shelf.append(h('div',{class:'lab-note'},msg('loop-scope')));
-    shelf.append(cards);
-    function showFolder() {
-      for(const tab of folders.children) tab.setAttribute('aria-pressed',String(folder===tab.dataset.folder));
-      cards.replaceChildren();
-      for(const item of visible()) {
-        item.card ??= presetCard(item);
-        if(item.owner) {
-          const commands=actions.filter(action=>action.owner===item.owner);
-          cards.append(h('div',{class:'lab-saved-sound'},item.card,h('div',{class:'lab-preset-actions'},commands.map(action=>
-            button(action.label,action.action,action.go,[icon(action.action),msg(action.action)])))));
-        } else cards.append(item.card);
-      }
-      shelf.scrollTop=0;
-      showPreset();
-    }
-    showFolder();
+    presetShelf({sheet,shelf,bank,actions,folder,select:key=>{folder=key;},recall,showPreset,bpm,nice:host.nice});
   }
+
+  if(!host.single) {
+    presets();
+    if(!loop) W.S88L?.presetsReady?.('inserts').then(()=>{if(el.isConnected){presets();show();}});
+  }
+  shown.push({show,position:r=>[...controls,...editorControls].forEach(c=>c.position?.(r))});
+  return el;
+}
+
+// One shelf for the effect board and the Room console. Cards are built only
+// for the visible folder and only after an explicit request to browse.
+function presetShelf({sheet,shelf,bank,actions=[],folder='all',select,recall,showPreset,bpm,nice}) {
+  const {matrix,kind}=sheet.lab, loop=kind==='loop';
+  const folders=h('div',{class:'lab-folders',role:'group','aria-label':msg('folders')});
+  const cards=h('div',{class:'lab-pick lab-sounds'});
+  const tools=h('div',{class:'lab-preset-actions',role:'group','aria-label':msg('folder-actions')});
+  const choices=['all','repair','warm','move','break','space','basics','layers','motion','touch','dubs','interplay','library','saved']
+    .filter(key=>key==='all'||bank.some(item=>item.folder===key));
+  if(!choices.includes(folder)) folder='all';
+  for(const key of choices) {
+    const label=msg('folder-'+key);
+    const tab=button(label,'folder-'+key,()=>{
+      folder=key;
+      showFolder();
+    },label);
+    tab.dataset.folder=key;
+    folders.append(tab);
+  }
+  for(const item of actions) {
+    if(item.owner) continue;
+    tools.append(button(item.label,item.action,item.go,[icon(item.action),item.label]));
+  }
+  shelf.replaceChildren(folders);
+  if(actions.length) shelf.append(tools);
+  if(loop) shelf.append(h('div',{class:'lab-note'},msg('loop-scope')));
+  shelf.append(cards);
+  function showFolder() {
+    for(const tab of folders.children) tab.setAttribute('aria-pressed',String(folder===tab.dataset.folder));
+    cards.replaceChildren();
+    for(const item of bank.filter(q=>folder==='all'||q.folder===folder)) {
+      item.card ??= presetCard(item);
+      if(item.owner && actions.length) {
+        const commands=actions.filter(action=>action.owner===item.owner);
+        cards.append(h('div',{class:'lab-saved-sound'},item.card,h('div',{class:'lab-preset-actions'},commands.map(action=>
+          button(action.label,action.action,action.go,[icon(action.action),msg(action.action)])))));
+      } else cards.append(item.card);
+    }
+    shelf.scrollTop=0;
+    select?.(folder);
+    showPreset();
+  }
+  showFolder();
   function presetCard(item) {
     const {p,mix,rows}=item;
     const preview=shape({sheet,p:()=>p,mix:()=>mix,small:true,selected:()=>0,rows:()=>rows,bpm,
-      value:(k,v)=>W.S88FxFace.valueOf(sheet.params[k],v,host.nice)}).look(128,48);
+      value:(k,v)=>W.S88FxFace.valueOf(sheet.params[k],v,nice)}).look(128,48);
     const count=loop?0:sequence(32).filter(i=>p[matrix+3*i]).length;
     const card=button(item.label,'preset',()=>recall(item),[
       h('span',{class:'fs lab-pick-art','aria-hidden':'true',
@@ -2394,19 +2367,24 @@ function board({ctx,sheet,control,shown,status}) {
         count>0 && h('small',{},msg('preset-routing',{count})))]);
     card.className='lab-pick-btn';
     card.dataset.folder=item.folder;
-    if(item.about) {
-      card.title=/[.!?]$/.test(item.about)?item.about:item.about+'.';
-      card.setAttribute('aria-description',card.title);
-    }
+    if(item.about) card.title=/[.!?]$/.test(item.about)?item.about:item.about+'.';
+    card.setAttribute('aria-description',count?card.title+' '+msg('preset-routing',{count})+'.':card.title);
     return card;
   }
 
-  if(!host.single) {
-    presets();
-    if(!loop) W.S88L?.presetsReady?.('inserts').then(()=>{if(el.isConnected){presets();show();}});
-  }
-  shown.push({show,position:r=>[...controls,...editorControls].forEach(c=>c.position?.(r))});
-  return el;
+}
+
+function stepPreset(list,i,d) {
+  const start=i<0 && d<0?0:i;
+  return list[(start+d+list.length)%list.length];
+}
+
+function presetItems(sheet,recall) {
+  return sheet.presets.map(q=>{
+    const p=sheet.params.map(f=>q.values[f.k]??f.def);
+    if(sheet.lab?.kind==='space') q={...q,ir:q.ir||''};
+    return {...q,p,label:q.name,go:()=>recall?.(p.slice(),q)};
+  });
 }
 
 // A bounded SPL data literal, with an optional recording name for Impulse.
@@ -2451,36 +2429,73 @@ function decode(type, text) {
       !a.every(v => Number.isFinite(v) && v >= 0 && v <= 100) || ![0, 1].includes(a[1])) throw Error(type);
   return { type, mix: a[0], on: a[1], p: a.slice(2), labClock, ...(type==='BEATLAB'?{rows}:{}), ...(type==='VERBLAB'?{ir}:{}) };
 }
+/**
+ * @typedef {{name:string,value:string}} SavedSound
+ * @param {string} type
+ * @returns {SavedSound[]}
+ */
+function savedSounds(type) {
+  let entries;
+  try { entries=JSON.parse(localStorage.getItem('s88.labs.'+type) || '[]'); } catch { return []; }
+  return Array.isArray(entries)?entries.filter(e=>typeof e?.name==='string' && typeof e.value==='string'):[];
+}
+
+// Reading the shelf never changes storage or the insert. Only the board adds
+// management commands. The console steps through the same sounds in order.
+/**
+ * @param {string} type
+ * @param {{lab:{matrix:number},params:object[]}} sheet
+ * @param {(p:number[],value:object)=>void} [recall]
+ * @param {SavedSound[]} [entries]
+ * @param {object} [ctx]
+ */
+function presetBank(type,sheet,recall,entries=savedSounds(type),ctx) {
+  const bank=type==='LOOPLAB'?loopPresets(ctx):presetItems(sheet,recall);
+  if(type!=='LOOPLAB') for(const {name,about,insert} of W.S88L?.presets?.inserts || []) {
+    if(insert?.type!==type || !Array.isArray(insert.p)) continue;
+    const sound=type==='DELAYLAB' && insert.p.length===tapColourStart(sheet.lab.matrix)
+      ? W.S88.insert(insert) : type==='VERBLAB'?{...insert,ir:insert.ir||''}:insert;
+    if(sound.p.length===sheet.params.length)
+      bank.push({...sound,about,folder:'library',label:name,go:()=>recall?.(sound.p.slice(),sound)});
+  }
+  for(const entry of entries) {
+    let value;
+    try { value=decode(type,entry.value); } catch { continue; }
+    const item='p' in value?{...value,go:()=>recall?.(value.p.slice(),value)}:loopItem(ctx,value.values);
+    bank.push({...item,owner:entry,folder:'saved',label:entry.name});
+  }
+  const labels=new Set();
+  for(const item of bank) {
+    const base=item.label;
+    let n=1;
+    while(labels.has(item.label)) item.label=base+' '+(++n);
+    labels.add(item.label);
+  }
+  return bank;
+}
 function library(ctx, status, refresh=()=>{}) {
   const type = ctx.x().type, id = 's88.labs.' + type;
-  let entries;
-  try { entries = JSON.parse(localStorage.getItem(id) || '[]'); } catch { entries = []; }
-  entries=Array.isArray(entries)?entries.filter(e=>typeof e?.name==='string' && typeof e.value==='string'):[];
+  const entries=savedSounds(type);
+  /** @param {SavedSound[]} next */
   const save = next => {
     try { localStorage.setItem(id, JSON.stringify(next)); status(''); refresh(); ctx.refresh(); }
     catch { status(msg('failed')); }
   };
+  /** @param {string} value @param {SavedSound} [replacing] */
   const naming = (value, replacing) => {
     const name = W.prompt(msg(replacing ? 'rename' : 'save'), replacing?.name || '')?.trim().slice(0, 28);
     if (!name || entries.some(e => e.name === name)) return;
     save([...entries.filter(e => e !== replacing), { name, value }]);
   };
+  /** @param {string} text */
   const load = text => {
     try {
       const value=decode(type,text);
-      if(type==='LOOPLAB') loopItem(ctx,value.values).go();
+      if(!('p' in value)) loopItem(ctx,value.values).go();
       else ctx.recall(value.p,value);
     }
     catch { status(msg('failed')); }
   };
-  const factory = type==='LOOPLAB'?[]:(W.S88L?.presets?.inserts || [])
-    .filter(({insert})=>insert?.type===type)
-    .map(entry=>type==='DELAYLAB' && entry.insert.p.length===tapColourStart(ctx.sheet.lab.matrix)
-      ? {...entry,insert:W.S88.insert(entry.insert)} : entry)
-    .filter(({insert})=>insert.p.length===ctx.sheet.params.length)
-    .map(({name,about,insert})=>({
-      ...insert,about,folder:'library',label:name,go:()=>ctx.recall(insert.p.slice(),insert)
-    }));
   const current = () => encode({ type, rows:ctx.x().rows, ir:ctx.x().ir, labClock:ctx.x().labClock, p: ctx.full(), mix: ctx.x().mix ?? 100, on: ctx.x().on ?? 1 });
   return [{ action:'save',label: msg('save'), go: () => naming(current()) },
     { action:'export',label: msg('export'), go() {
@@ -2492,14 +2507,10 @@ function library(ctx, status, refresh=()=>{}) {
       const file = document.createElement('input'); file.type = 'file'; file.accept = '.spl';
       file.onchange = async () => { const f = file.files[0]; if (f) load(f.size <= 8192 ? await f.text() : ''); };
       file.click();
-    } }, ...(type==='LOOPLAB'?loopPresets(ctx):ctx.sheet.presets.map(q=>{
-      const p=ctx.sheet.params.map(f=>q.values[f.k]??f.def);
-      return {...q,p,label:q.name,go:()=>ctx.recall(p.slice(),q)};
-    })), ...factory, ...entries.flatMap(e => {
-      let value;
-      try { value=decode(type,e.value); } catch { return []; }
-      const item=type==='LOOPLAB'?loopItem(ctx,value.values):value;
-      return [{ ...item,owner:e,folder:'saved',label: e.name, go: () => load(e.value) },
+    } }, ...presetBank(type,ctx.sheet,ctx.recall,entries,ctx).flatMap(item=>{
+      const e=item.owner;
+      if(!e) return [item];
+      return [item,
       { owner:e,action:'rename',label: msg('rename') + ' · ' + e.name, go: () => naming(e.value, e) },
       { owner:e,action:'delete',label: msg('delete') + ' · ' + e.name, go: () => { if (W.confirm(msg('delete-ask'))) save(entries.filter(q => q !== e)); } }];
     })];
@@ -4117,5 +4128,5 @@ function shape(face) {
     },
     reset(){active=false;levels=last=spectrum=null;singing=[];staticCache=null;smooth.clear();}};
 }
-W.S88Labs = { partAt, oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, encode, decode, measureText };
+W.S88Labs = { presetBank, presetItems, presetShelf, stepPreset, partAt, oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, encode, decode, measureText };
 })(window);

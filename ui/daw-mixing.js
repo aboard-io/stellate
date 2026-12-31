@@ -164,7 +164,7 @@ window.S88Daw.plug('mix', g => {
   }
   return [
     { id: 'where', name: msg('mixer-where-it-goes'), sections: [{ fits: true, w: [4, 5, 8], body: map }], before: 'song' },
-    { id: 'finalchain', name: 'Final Mix → Reverb → Delay', sections: [{ fits: true, w: [4, 5, 8], body: () => Reflect.get(window, 'S88DawEffects').finishingChain(g) }], before: 'song' },
+    { id: 'finalchain', name: msg('chain-final-mix-reverb-delay'), sections: [{ fits: true, w: [4, 5, 8], body: () => Reflect.get(window, 'S88DawEffects').finishingChain(g) }], before: 'song' },
   ];
 });
 

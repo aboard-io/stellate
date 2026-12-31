@@ -49,7 +49,7 @@ struct Rig {
         Json& tr = song.find("tracks")->at(0);
         if (kit) { tr.set("mode", Json(3)); tr.set("kit", item["kit"]); }
         else { tr.set("mode", Json(0)); tr.set("patch", item["patch"]); tr.set("lyric", item["lyric"].isString() ? item["lyric"] : Json("la la la")); }
-        st.setSong(song);
+        st.setSong(song, true);
         Engine& e = st.engine();
         Sound o;
         std::vector<float> L(BLOCK), R(BLOCK);

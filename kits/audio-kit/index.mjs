@@ -57,7 +57,7 @@ export function createAudioEngine(host) {
     },
     setSong: async song => {
       ensureOpen();
-      if (typeof song === 'string') return hostCall('host.call', () => host.call('setSong', song));
+      if (typeof song === 'string') return hostCall('host.call', () => host.call('setSong', song, 1));
       assertObject(song, 'song', 'Song');
       assertAcyclic(song, 'song');
       let json;
@@ -66,7 +66,7 @@ export function createAudioEngine(host) {
       } catch (cause) {
         throw new KitTypeError('INVALID_FORMAT', 'song', 'Song must be JSON.', { cause });
       }
-      return hostCall('host.setSong', () => host.call('setSong', json));
+      return hostCall('host.setSong', () => host.call('setSong', json, 1));
     },
     noteOn: async (track, note, vel = 100) => {
       ensureOpen();

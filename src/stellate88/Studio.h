@@ -34,11 +34,11 @@ public:
     std::function<void(Snapshot&, const Json&)> bindControls;
 
     // the song
-    bool setSong(const std::string& json, bool fresh = false, bool reset = true); // from the screen or a saved state
+    bool setSong(const std::string& json, bool fresh = false); // fresh only for an explicit open
     Json change(Json song); // (Studio.cpp)
-    bool setSong(Json song, bool fresh = false, bool reset = true);
+    bool setSong(Json song, bool fresh = false);
     /// Schedule a song change at the first sample of the next bar. Split the
-    /// audio block at that sample and let existing notes ring out. Preserve
+    /// audio block there. A fresh song ends the old performance at that sample. Preserve
     /// the arrangement position unless it falls beyond the new song, in
     /// which case restart at the beginning. A newer request replaces a
     /// pending one. With playback stopped, apply the change immediately.
@@ -212,12 +212,8 @@ public:
     // caller has heard silence for longer than any echo waits, and wakes the engine for whatever it is told (docs/REST.md)
     bool resting() const;
 
-    bool publish(bool atBar = false, bool fresh = false);
-    bool openSong(Json song, bool fresh, bool atBar, bool reset);
-    unsigned performance = 0;
-    // A bare initial setSong can be a live input processor. Only Stop
-    // arms a bare reload, even if the audio thread has yet to see Stop.
-    bool openNextSong = false;
+    bool publish(bool atBar = false, bool fresh = false, Json* incoming = nullptr);
+    bool openSong(Json song, bool fresh, bool atBar);
     struct SampleUpload {
         int ticket = 0, frames = 0, rate = 0;
         std::vector<int16_t> left, right;
@@ -260,7 +256,6 @@ private:
     size_t songBytes = 0;          // what an edit makes: the song read again, and a copy of it
     bool editFits();
     bool songFits(const SongNeed& n);
-    bool opened(const Json& song);
     void handsAt(const Json& edits);
     std::vector<TurnKey> turns;
     std::vector<LanePlace> hands; // (for the next song that is handed over)
@@ -323,7 +318,8 @@ private:
         double phase = 0;
         bool loading = false, full = false;
         void write(Json& o) const;
-    } passes[numLoops];
+    } passes[numLoops], playingPasses[numLoops];
+    int playingMedia[numLoops] = {}; // the outgoing deck while a replacement waits
     void syncPasses(int k, const LoopStatus& l, bool saving);
     bool loopMonitor = false;
     std::vector<std::pair<unsigned, std::unique_ptr<TapeReel>>> tapeReels; // (each with the number of the command that took it)

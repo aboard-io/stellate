@@ -520,6 +520,7 @@ labs-room-tail = Reverb tail
 labs-motion-shape = Modulation
 labs-motion-tone = Tone and stereo
 labs-voice-shape = Pitch and formant
+# Group of synthesizer voices in the instrument picker.
 labs-voice-group = Voices
 labs-beat-shape = Slice timing
 labs-step-lane = Step lane

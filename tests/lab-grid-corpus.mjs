@@ -26,7 +26,7 @@ import offline from '../tools/spl-engine.js';
  *   forEachInsertChain(song: object, fn: (path: (string | number)[], list: GridInsert[]) => void): void;
  * }} S88SchemaApi
  * @typedef {{
- *   ready: Promise<unknown>;
+ *   ready?: Promise<unknown>;
  *   genres(): { name: string }[];
  *   build(a: null, opts: { genre: string; seed: number }): CorpusSong;
  * }} StellateApi
@@ -42,7 +42,7 @@ function assertCorpusGlobals(w) {
 }
 /** @param {unknown} v @returns {asserts v is StellateApi} */
 function assertStellate(v) {
-  assert.ok(typeof v==='object' && v!==null && 'ready' in v && 'genres' in v && 'build' in v,'stellate missing');
+  assert.ok(typeof v==='object' && v!==null && 'genres' in v && 'build' in v,'stellate missing');
 }
 /** @param {unknown} v @returns {v is CorpusSong} */
 function isCorpusSong(v) { return typeof v==='object' && v!==null; }
@@ -76,7 +76,7 @@ const win=window;
 assertCorpusGlobals(win);
 const M=win.S88;
 const Schema=win.S88Schema;
-await B.ready;
+if (B.ready) await B.ready;
 const current=process.env.S88_ENGINE_DIR;
 /** @returns {Promise<[OfflineEngine, OfflineEngine]>} */
 async function pair() {
@@ -132,11 +132,19 @@ for (const f of readdirSync('ui/songs').filter(f=>f.endsWith('.json'))) {
   const row=structuredClone(s);
   Schema.forEachInsertChain(row,(path,list)=>{
     if(path[0]==='loss'||!list.length) return;
-    const owner=ownerAt(row,path);
+    const owner=ownerAt(row,path), orig=ownerAt(s,path);
     assert.equal(M.gridError(owner),'',f);
+    // These pairs play in parallel. Removing their explicit empty joins
+    // would wire them in series. Pin both cells and topology instead.
+    if (f==='band-river-road.json' && path[0]==='tracks' && path.length===3 && (path[1]===4 || path[1]===6)) {
+      assert.deepEqual(list.map(x=>x.cell),[path[1]===4 ? 1 : 2,0]);
+      assert.deepEqual(owner.joins,[]);
+      assert.deepEqual(M.gridOf(owner),{inserts:list,joins:[]});
+      return;
+    }
     delete owner.joins;
     for(const x of list) delete x.cell;
-    assert.deepEqual(M.gridOf(owner),M.gridOf(ownerAt(s,path)),f);
+    assert.deepEqual(M.gridOf(owner),M.gridOf(orig),f);
   });
   if (process.env.GRID_ORIGINAL_SONGS) assert.deepEqual(row,original,f);
   [before,after]=await pair();

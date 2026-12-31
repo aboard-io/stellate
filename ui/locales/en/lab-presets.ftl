@@ -2,6 +2,16 @@
 
 labs-folders = Preset folders
 labs-folder-all = All
+labs-folder-repair = Repair
+labs-folder-warm = Warm
+labs-folder-move = Move
+labs-folder-break = Break
+labs-folder-space = Space
+labs-hear-folder-repair = Clear unwanted sounds and balance levels.
+labs-hear-folder-warm = Add body or soften a sharp edge.
+labs-hear-folder-move = Follow the beat or the shape of a note.
+labs-hear-folder-break = Distort, chop or rearrange the sound.
+labs-hear-folder-space = Change width, distance or reflections.
 labs-folder-basics = Basics
 labs-folder-layers = Layers
 labs-folder-motion = Motion

@@ -1,7 +1,7 @@
 // Focused regression tests for the four "After that" UI/UX fixes:
 // A. Voice panel on recording-only tracks (ui/daw-voice.js, ui/daw.js, ui/daw-mixer.css)
 // B. Canvas passive Room drum-grid badges & Gong line (ui/os/app/room-seq.js, ui/handwriting-sheet.js)
-// C. Labs presets up to 100 and Room console preset pagination/menu (ui/os/core/spl-effect.js, ui/kit/fx-face.js, ui/room/machine.js, ui/room/desk.js)
+// C. Labs presets up to 100 and Room console preset folder picker (ui/os/core/spl-effect.js, ui/kit/fx-face.js, ui/room/machine.js, ui/room/desk.js)
 // D. Phone MIDI setup touch targets >= 44px and CSS cascade specificity (ui/midi-setup.css, ui/kit/plain.css)
 import {boot} from './headless.js';
 import test from 'node:test';
@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 
 const need = createRequire(import.meta.url);
 
-/** @typedef {{ tag: string, attrs: Record<string, string>, children: (StubNode | string)[], textContent: string, click: () => void, find: (fn: (n: StubNode) => boolean) => StubNode | undefined, all: (fn: (n: StubNode) => boolean) => StubNode[] }} StubNode */
+/** @typedef {{ tag: string, attrs: Record<string, string>, children: (StubNode | string)[], className:string, dataset:Record<string,string>, classList:{toggle:(name:string,on:boolean)=>void}, setAttribute:(key:string,v:string)=>void, hasAttribute:(key:string)=>boolean, append:(...items:unknown[])=>void, replaceChildren:(...items:unknown[])=>void, textContent: string, click: () => void, find: (fn: (n: StubNode) => boolean) => StubNode | undefined, all: (fn: (n: StubNode) => boolean) => StubNode[] }} StubNode */
 
 /** @param {unknown} value @returns {value is StubNode} */
 function isNode(value){
@@ -42,6 +42,10 @@ function makeNode(tag, attrs, ...kids) {
   const node = {
     tag,
     attrs: cleanAttrs,
+    className:cleanAttrs.class||'',dataset:{},classList:{toggle(){}},
+    setAttribute(k,v){cleanAttrs[k]=v;},hasAttribute(k){return k in cleanAttrs;},
+    append(...items){items.forEach(push);},
+    replaceChildren(...items){children.length=0;items.forEach(push);},
     children,
     get textContent() {
       return children.map(c => typeof c === 'string' ? c : c.textContent).join('');
@@ -76,7 +80,7 @@ await boot().ready;
  *   S88Effect:{ from: (src: string, opts?: object) => { prog: { spl?: string } }, sheet: (prog: { spl?: string } | null | undefined) => { native?: string, presets: Array<{ name: string, values: Record<number, number> }> } | null },
  *   S88D:{ effectSheet: (x: unknown, s: unknown) => { params: Array<{ id: string, k: number, def?: number, label?: string, tip?: string, out?: boolean, group?: string, scale?: string, marks?: Record<string, string> }>, presets: Array<{ name: string, values: Record<number, number> }> } | null },
  *   S88DawVoice:{ recordings: (g: unknown, t: number) => Array<{ id: string, name: string, cls: string, acts: StubNode[], sections: Array<{ body: () => StubNode, list: StubNode[] }> }> },
- *   S88RoomDesk:{ panel: (s: unknown, bank?: number, page?: number, presetPage?: number) => { wing: { pageName:string, page: number, pages: string[], presetPage: number, presetBanks: number, controls: Array<{ key: string, legend:string, label: string, kind: string, command?: string, args?: object, hit: [number, number], perform?: (run?: (cmd: string, args: object) => void, id?: string, ev?: unknown) => void }> } | null } },
+ *   S88RoomDesk:{ panel: (s: unknown, bank?: number, page?: number) => { wing: { pageName:string, page: number, pages: string[], controls: Array<{ key: string, legend:string, label: string, kind: string, command?: string, args?: object, hit: [number, number], perform?: (run?: (cmd: string, args: object) => void, id?: string, ev?: unknown) => void }> } | null } },
  *   S88FxFace:{ sheetOf: (x: unknown, s: unknown) => { presets: Array<{ name: string, values: Record<number, number> }> } },
  * }} TestPage
  */
@@ -91,6 +95,10 @@ checkPage(win);
 const {S88:M,S88App:A,S88C:C,S88Doc:Doc,S88Effect:Effect,S88D:D}=win;
 /** @type {Array<{ head?: string, label?: string, on?: boolean, go?: () => void }>} */
 let lastMenu = [];
+/** @type {StubNode|undefined} */
+let shelf;
+const openShelf=()=>shelf;
+Reflect.set(win,'S88Hold',{rests(){}});
 
 // Minimal stubs to load daw-voice.js + Room desk/machine without a browser.
 if (!win.document) {
@@ -100,9 +108,16 @@ if (!win.document) {
 }
 if (!win.S88Plain) {
   win.S88Plain = {
-    h: makeNode,
+    h: makeNode, part:()=>"#544", closeMenu(){},
     icon: (/** @type {string} */ name) => makeNode('svg', { 'data-icon': name }),
     menu: (/** @type {unknown} */ _at, /** @type {typeof lastMenu} */ list) => {
+      if(isNode(list[0])) {
+        shelf=list[0];
+        lastMenu=shelf.all(n=>n.className==='lab-pick-btn').map(n=>({
+          label:n.attrs['aria-label']||'',on:n.attrs['aria-pressed']==='true',go:n.click
+        }));
+        return;
+      }
       lastMenu = list;
       const btns = list.filter(it => it && !it.head).map(() => ({ style: {} }));
       return {
@@ -303,7 +318,7 @@ test('B. Visiting the Room does not pollute Canvas with passive Drum grid badges
   assert.match(fs.readFileSync('ui/daw-tracks.js','utf8'), /A\.roomFigures\?\.\(s, t\)/);
 });
 
-// ========================================================================= C. Labs presets up to 100 & Room console pagination
+// ========================================================================= C. Labs presets up to 100 & Room console picker
 test('C. Labs support up to 100 presets in SPL and Room console exposes all presets beyond 4', () => {
   /** @param {number} n @param {boolean} isLab */
   const makeEffectSpl = (n, isLab) => {
@@ -333,6 +348,8 @@ test('C. Labs support up to 100 presets in SPL and Room console exposes all pres
   const origLab = M.LABS[labKey];
   assert.ok(origLab);
 
+  const extras=(/** @type {string} */ type)=>JSON.parse(fs.readFileSync('ui/presets/inserts.json','utf8'))
+    .filter((/** @type {{insert:{type:string}}} */ entry)=>entry.insert.type===type).length;
   // Verify every shipped Lab exposes ALL its presets on the console wing (not sliced to 4)
   for (const type of Object.keys(M.LABS)) {
     const def = M.LABS[type];
@@ -342,18 +359,22 @@ test('C. Labs support up to 100 presets in SPL and Room console exposes all pres
     const main = Desk.panel(fakeSong, 0, 0).wing;
     assert.ok(main, `${type} builds a console wing`);
     const presetsPage = main.pages.length - 1;
-    const seen = new Set();
-    let banks = 1;
-    for (let bank = 0; bank < banks; bank++) {
-      const w = Desk.panel(fakeSong, 0, presetsPage, bank).wing;
-      assert.ok(w);
-      banks = w.presetBanks;
-      for (const ctl of w.controls) {
-        assert.ok(ctl.hit[0] >= 2.6 && ctl.hit[1] >= 2.6, `${type} ${ctl.key} keeps >=44px hit pad`);
-        if (ctl.command === 'insert.lab') seen.add(ctl.label);
-      }
-    }
-    assert.equal(seen.size, total, `${type} exposes all ${total} presets across console banks`);
+    shelf=undefined;
+    const w=Desk.panel(fakeSong,0,presetsPage).wing;
+    assert.ok(w);
+    for(const ctl of w.controls) assert(ctl.hit.every(size=>size>=2.6));
+    assert.equal(shelf,undefined,'no automatic open');
+    const all=w.controls.find(c=>c.key==='wing.presets.all');
+    assert.ok(all?.perform);
+    all.perform();
+    assert.equal(lastMenu.length,total+extras(type));
+    const node=openShelf();
+    assert.ok(node);
+    const tabs=node.all(q=>q.dataset.folder!==undefined && q.className==='lab-btn');
+    assert.deepEqual(tabs.map(q=>q.dataset.folder),['all','repair','warm','move','break','space',...(extras(type)?['library']:[])]);
+    tabs[2]?.click();
+    const warm=node.all(q=>q.className==='lab-pick-btn');
+    assert.ok(warm.length && warm.every(q=>q.dataset.folder==='warm'));
   }
 
   // Now test a 100-preset native Lab end-to-end through Effect.from -> FxFace.sheetOf -> Desk.panel -> console wing + All presets menu
@@ -374,20 +395,9 @@ test('C. Labs support up to 100 presets in SPL and Room console exposes all pres
     const main = Desk.panel(fakeSong, 0, 0).wing;
     assert.ok(main);
     const presetsPage = main.pages.length - 1;
-    const firstWing = Desk.panel(fakeSong, 0, presetsPage, 0).wing;
+    const firstWing = Desk.panel(fakeSong, 0, presetsPage).wing;
     assert.ok(firstWing);
-    assert.equal(firstWing.presetBanks, Math.ceil(100 / 6), '100 presets paginate into 17 banks of 6');
-    const seenLabels = new Set();
-    for (let bank = 0; bank < firstWing.presetBanks; bank++) {
-      const w = Desk.panel(fakeSong, 0, presetsPage, bank).wing;
-      assert.ok(w);
-      for (const ctl of w.controls) {
-        if (ctl.command === 'insert.lab') seenLabels.add(ctl.label);
-      }
-    }
-    assert.equal(seenLabels.size, 100, 'all 100 presets are reachable across console banks');
-
-    const allBtn = firstWing.controls.find(c => c.label === 'All presets');
+    const allBtn = firstWing.controls.find(c => c.key==='wing.presets.all');
     assert.ok(allBtn && typeof allBtn.perform === 'function', 'console wing has All presets menu button');
     lastMenu = [];
     /** @type {Array<{ cmd: string, args: object }>} */
@@ -398,7 +408,7 @@ test('C. Labs support up to 100 presets in SPL and Room console exposes all pres
       assert.notEqual(C.exec(cmd,args),false);
     }, 'presets.all', null);
     const items = lastMenu.filter(it => !it.head);
-    assert.equal(items.length, 100, 'All presets menu lists all 100 presets');
+    assert.equal(items.length, 100+extras(labKey), 'All presets menu lists all 100 presets');
     assert.equal(items[99]?.label, 'P100', '100th preset is listed in All presets menu');
     items[99]?.go?.();
     assert.equal(ran.length, 1, 'choosing 100th preset invokes insert.lab');
@@ -458,31 +468,35 @@ test('D. MIDI setup CSS outranks kit/plain.css cascade and keeps >=44px phone to
 
   // Verify required >= 44px dimensions and wrapping rules exist in midi-setup.css
   const segBtnBlock = /dialog\.pl\.midi-setup\s+\.pl-seg\s+button\s*\{([^}]+)\}/.exec(midiCss)?.[1] || '';
-  const minW = /min-width:\s*(\d+)px/.exec(segBtnBlock);
-  const minH = /min-height:\s*(\d+)px/.exec(segBtnBlock);
-  assert.ok(minW && Number(minW[1]) >= 44, 'MIDI setup segmented buttons have min-width >= 44px');
-  assert.ok(minH && Number(minH[1]) >= 44, 'MIDI setup segmented buttons have min-height >= 44px');
   assert.match(segBtnBlock, /white-space:\s*normal/, 'MIDI setup segmented buttons wrap long device names');
   assert.match(segBtnBlock, /overflow-wrap:\s*anywhere/, 'MIDI setup segmented buttons break unspaced names cleanly');
 
-  const ctlBlock = /dialog\.pl\.midi-setup\s+:is\(\.pl-b,\s*select,\s*\.rg\)\s*\{([^}]+)\}/.exec(midiCss)?.[1] || '';
-  const ctlW = /min-width:\s*(\d+)px/.exec(ctlBlock);
-  const ctlH = /min-height:\s*(\d+)px/.exec(ctlBlock);
-  assert.ok(ctlW && Number(ctlW[1]) >= 44, 'MIDI setup buttons/selects/sliders have min-width >= 44px');
-  assert.ok(ctlH && Number(ctlH[1]) >= 44, 'MIDI setup buttons/selects/sliders have min-height >= 44px');
+  const shared = /(dialog\.pl\.midi-setup\s+:is\(([^)]+)\))\s*\{([^}]+)\}/.exec(midiCss);
+  assert.ok(shared && shared[1] && shared[2] && shared[3]);
+  const targets = shared[2].split(',').map(s=>s.trim());
+  for (const target of ['.pl-b','.pl-seg button','select','.rg','.rg input','.rg output'])
+    assert.ok(targets.includes(target),target+' uses the shared minimum dimensions');
+  const spec = specificity(shared[1]);
+  assert.ok(beats(spec,plainSegBtn) && beats(spec,plainPressed),'shared sizes outrank Plain');
+  const minW = /min-width:\s*max\((\d+)px,\s*var\(--tap\)\)\s*;/.exec(shared[3]);
+  const minH = /min-height:\s*max\((\d+)px,\s*var\(--tap\)\)\s*;/.exec(shared[3]);
+  assert.ok(minW && Number(minW[1]) >= 44, 'all MIDI setup controls have min-width >= 44px');
+  assert.ok(minH && Number(minH[1]) >= 44, 'all MIDI setup controls have min-height >= 44px');
 
   assert.match(midiCss, /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*dialog\.pl\.midi-setup\s+\.ms-row\s*>\s*:is\(\.pl-seg,\s*select\)/,
     'phone breakpoint gives segmented controls and selects full row width');
   // Up to five choices use the segmented row. Longer lists get a select.
   const box=/width: min\((\d+)px, calc\(100vw - (\d+)px\)\)/.exec(midiCss);
   const body=Number(/\.ms-body \{[^}]*padding: (\d+)px/.exec(midiCss)?.[1]);
-  const section=Number(/section \{ padding: (\d+)px/.exec(midiCss)?.[1]);
-  const seg=/\.pl-seg \{ flex-wrap: wrap; gap: (\d+)px; padding: (\d+)px/.exec(midiCss);
+  const section=Number(/\.midi-setup section \{[^}]*padding: (\d+)px/.exec(midiCss)?.[1]);
+  const seg=/\.pl-seg \{ flex-wrap: wrap; gap: var\(--mod\); padding: (\d+)px/.exec(midiCss);
   assert.ok(box && seg);
-  const gap=Number(seg[1]), tap=Number(minW[1]);
+  const gap=Number(/--mod:\s*(\d+)px/.exec(plainCss)?.[1]);
+  const tap=Math.max(Number(minW[1]),Number(/--tap:\s*(\d+)px/.exec(plainCss)?.[1]));
+  assert.ok(gap>0 && body>0 && section>0 && tap>=44);
   for(const [width,height] of [[1440,900],[390,844],[320,568]]){
     assert.ok(width && height);
-    const space=Math.min(Number(box[1]),width-Number(box[2]))-2*(body+section+Number(seg[2]));
+    const space=Math.min(Number(box[1]),width-Number(box[2]))-2*(body+section+Number(seg[1]));
     const fit=Math.floor((space+gap)/(tap+gap));
     assert.ok(fit>=1 && tap*fit+(fit-1)*gap<=space);
     console.log(width,height,'MIDI available',space,'px, five minimum targets need',Math.ceil(5/fit),'rows');

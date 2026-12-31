@@ -13,6 +13,7 @@ const busInk = (/** @type {number} */ i) => { const at = ['YELLOW', 'ORANGE', 'G
 const trackOf = (/** @type {string} */ id) => Number(/^t(\d+)/.exec(id)?.[1]);
 const busy = (/** @type {{type:string}|null|undefined} */ x) => !!x && x.type !== 'OFF';
 /** a box a little smaller on each side */
+/** @param {{x:number,y:number,w:number,h:number}} box */
 const inset = ({ x, y, w, h }, /** @type {number} */ a, b = a) => [x + a, y + b, Math.max(.01, w - 2 * a), Math.max(.01, h - 2 * b)];
 const quad = (/** @type {{x:number,y:number,w:number,h:number}} */ q) => [q.x, q.y, q.w, q.h];
 

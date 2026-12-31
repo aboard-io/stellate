@@ -17,6 +17,7 @@ Table: Functions of frame
 | --- | --- |
 | [`make`](#make) | Combines a panel with its audio paths and preset bank. |
 | [`assemble`](#assemble) | Combines a panel with its audio paths and preset bank. |
+| [`extend`](#extend) | Updates the layout in place and returns it. |
 
 ## make
 
@@ -72,4 +73,30 @@ say assemble("filter", [k,k,k,k,k,k,k,k,k], [[k,k,k,k,k,k,k]], ["One"], [])
 
 ```result
 {count: 1, stride: 7, block: "filter", fields: [["PUSH", "Push", 50, "linear", 0, 100, "%"], ["PUSH", "Push", 50, "linear", 0, 100, "%"], ["PUSH", "Push", 50, "linear", 0, 100, "%"], ["PUSH", "Push",
+```
+
+## extend
+
+```text
+extend(lab, recipes)
+```
+
+Updates the layout in place and returns it. The original bank stays in nativeBank. Matching titles keep their slots and new titles go last.
+
+Table: Parameters of extend
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `lab` |  | A layout returned by make or assemble. |
+| `recipes` |  | An array of additional preset recipes. |
+
+```spl alone
+use "frame"
+let k = ["PUSH","Push",50,"linear",0,100,"%"]
+let panel = make("filter", [k,k,k,k], [[k,k,k,k,k,k,k]], ["One"], [])
+say extend(panel, [["Soft pick", {PUSH: 30}, 50, "warm"]]).bank
+```
+
+```result
+[["Soft pick", {PUSH: 30}, 50, "warm", ""]]
 ```

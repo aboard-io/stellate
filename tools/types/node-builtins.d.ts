@@ -162,6 +162,7 @@ declare module 'node:path' {
   export function relative(from: string, to: string): string;
   export function isAbsolute(p: string): boolean;
   export function parse(p: string): { root: string; dir: string; base: string; ext: string; name: string };
+  export const posix: typeof pathDefault;
   const pathDefault: {
     sep: typeof sep;
     resolve: typeof resolve;
@@ -236,7 +237,7 @@ declare module 'node:child_process' {
   export function spawn(
     command: string,
     args?: readonly string[],
-    opts?: { cwd?: string; stdio?: string | readonly string[] }
+    opts?: { cwd?: string; env?: NodeJS.Process["env"]; stdio?: string | readonly string[] }
   ): ChildProcess;
   export function spawnSync(command: string, args?: readonly string[], opts?: SpawnSyncOptions): SpawnSyncResult;
   export function execFile(

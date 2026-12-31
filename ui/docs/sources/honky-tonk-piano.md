@@ -17,7 +17,7 @@
 | `goldberg` | [Open Goldberg](https://archive.org/details/cassetteur-open-goldberg-v1) | Kimiko Ishizaka | CC0 1.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
 | `iowa` | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) | University of Iowa Electronic Music Studios | “may be downloaded and used for any projects, without restrictions” | `open` | Multiple sessions. Piano 2001, classical guitar 2011, percussion 2013. Use dynamics for levels. Single-note cuts can be processed. |
 | `salamander` | [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) | Alexander Holm | CC BY 3.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
-| `vcsl` | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | `open` | Recording attribution according to the local family README. No external license verification. |
+| `vcsl` | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | `open` | Versilian Studios dedicates the recordings under CC0 in the collection README and at https://versilian-studios.com/vcsl/. |
 
 ## Outputs
 

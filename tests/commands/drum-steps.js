@@ -5,7 +5,8 @@ require('../../ui/kit/drum-beats.js');
 const fs = require('node:fs'), path = require('node:path');
 module.exports = (H, assert) => {
   const { S88C: C, S88Doc: doc, S88App: A, S88: M, S88DrumMachines: D } = window, B = globalThis.S88DrumBeats, kits = JSON.parse(fs.readFileSync(path.join(__dirname, '../../ui/presets/kits.json'), 'utf8'));
-  const start = id => { const k = kits.find(x => x.name.toLowerCase() === id + ' machine kit'), s = JSON.parse(JSON.stringify(M.song)), t = M.newTrack(0, { name: 'BEAT', mode: 3, kit: k.kit.map(M.patch) }); s.tracks = [t]; s.scenes = s.scenes.map(x => ({ ...x, pats: [0] })); doc.load(s); A.U.track = 0; return D.of(M.song.tracks[0]); };
+  // Since 6659c5514 even a fresh load checks every section against its tracks.
+  const start = id => { const k = kits.find(x => x.name.toLowerCase() === id + ' machine kit'), s = JSON.parse(JSON.stringify(M.song)), t = M.newTrack(0, { name: 'BEAT', mode: 3, kit: k.kit.map(M.patch) }); s.tracks = [t]; s.scenes = s.scenes.map(x => ({ ...x, pats: [0] })); s.sections = []; assert(doc.load(s), doc.errors.at(-1)); A.U.track = 0; return D.of(M.song.tracks[0]); };
   const pat = () => M.song.tracks[0].patterns[0];
   return {
     'drum steps: a chance and a roll are the note\'s own, and each is one step back'() {

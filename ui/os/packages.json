@@ -550,6 +550,7 @@
     "bounce.js",
     "wakes.js",
     "reference-math.js",
+    "lab-bank.js",
     "reference.js",
     "model-from.js",
     "midi-knobs.js",

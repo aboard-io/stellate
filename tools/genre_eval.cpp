@@ -67,7 +67,7 @@ void applyOps(Json& doc, const Json& ops) {
 struct Render { std::vector<float> L, R; std::vector<std::vector<float>> tl, tr; };
 Render play(const Json& doc, int startBar, double secs) {
     auto st = fresh();
-    st->setSong(doc);
+    st->setSong(doc, true);
     Engine& e = st->engine();
     const int nt = int(doc["tracks"].size());
     Render r;
@@ -321,7 +321,7 @@ int main(int argc, char** argv) {
             // (a console's: tools/console_lab.mjs)
             if (!c["mixed"].integer(0)) {
                 auto st = fresh();
-                st->setSong(doc);
+                st->setSong(doc, true);
                 Song song = songFromJson(st->song());
                 resolveSamples(song, st->bank());
                 const Json r = smart::smartMix(song, st->song(), c["smart"].isObject() ? c["smart"] : Json::object());
@@ -374,7 +374,7 @@ int main(int argc, char** argv) {
             std::string slots;
             {
                 Song sg;
-                { auto st = fresh(); st->setSong(doc); sg = songFromJson(st->song()); }
+                { auto st = fresh(); st->setSong(doc, true); sg = songFromJson(st->song()); }
                 for (int k = 0; k < sg.nBuses; ++k) for (const InsertSlot& is : sg.buses[size_t(k)].inserts) {
                     if (!is.on || (is.type!=INS_DELAYLAB && is.type!=INS_VERBLAB)) continue;
                     double wk = 0;

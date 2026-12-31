@@ -239,11 +239,7 @@ int Engine::screenNote(int t, int n) const {
 void Engine::runCommand(const Command& c) {
     switch (c.type) {
     case Command::Play: if (!playing) { play(); playUntil = c.a > 0 ? pos16 + c.a : 0; sungIn = false; if (c.b != 0 && playing) singOn(); } break;
-    case Command::Stop:
-        if (playing && extAny.load(std::memory_order_acquire))
-            for (int t = 0; t < numTracks; ++t) extPushMidi(t, 0, 0xb0, 123, 0);
-        stop();
-        break;
+    case Command::Stop: stop(); break;
     case Command::NoteOn:
         if (c.a>=0 && c.a<numTracks) {
             auto& player=trk[size_t(c.a)].sampler;
@@ -280,6 +276,7 @@ void Engine::runCommand(const Command& c) {
         if (cur == nullptr || c.a < 0 || c.a >= cur->song.nTracks) break;
         if (!c.b) {
             auto& rt=trk[size_t(playsOn[c.a])];
+            rt.clip.bend.reset();
             rt.bend = clampf(c.x, -96.f, 96.f);
             rt.sampler.bend = clampf(c.x*.5f,-1.f,1.f);
         }
@@ -1023,6 +1020,7 @@ void Engine::healVoices(int t) { // the track's voices and what follows them, st
     TrackRt& rt = trk[size_t(t)];
     for (auto& v : voices) if (v.t == t) v.stop();
     for (auto& v : ghosts) if (v.t == t) v.stop();
+    rt.organ.clear();
     if (rt.board) rt.board->silence();
     if (rt.piano) rt.piano->reset();
     rt.stringBody = {};
@@ -2649,6 +2647,10 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         return sr * 60.0 / std::max(BPM_MIN, outside > 0 ? outside : own);
     };
     const int regular = most;
+    // A short callback may have ended inside a rotor control interval.
+    // Split at its end before reading the next speed from the dial.
+    if (playing && lanes.manuals)
+        most = std::min(most, 16 - int((sampleClock - cardOrigin) & 15));
     if (cur && ar.state == 1 && !playing && ar.countLeft > 0) {
         const double left = std::round(ar.countLeft * countBeat()) - ar.countPos;
         if (left > 0 && left < most) most = int(left);
@@ -2727,7 +2729,15 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     // (before the commands: a key struck by hand comes as one, and is of this block)
     for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();
     if (extAny.load(std::memory_order_acquire))
-        for (int t = 0; t < numTracks; ++t) { extEv[size_t(t)].nMidi = 0; extEv[size_t(t)].nParams = 0; }
+        for (int t = 0; t < numTracks; ++t) {
+            auto& q = extEv[size_t(t)];
+            q.nMidi = q.nParams = 0;
+            if (!q.silence) continue;
+            if (instrumentOf(t)) for (int ch = 0; ch < 16; ++ch) if (q.silence & (1u << ch)) {
+                for (int cc : {120, 121}) q.midi[q.nMidi++] = {0, uint8_t(0xb0 + ch), uint8_t(cc), 0, 0};
+            }
+            q.silence = 0;
+        }
     Command c;
     bool stoppedHere = false;
     if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });
@@ -2857,7 +2867,16 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     outClock(p0, p1, sps, n); // ---- MIDI out (section 60): the clock; the tracks' controllers where they moved
     for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].midiPort > 0) outControls(t);
     spanP0 = p0; spanSps = sps;
-    lanes.step(cur->song, playing, playing ? laneBar(p1) : -1, n, sr, turned);
+    double manualBar = -1;
+    if (playing && lanes.manuals) {
+        const int frames = 16 - int((sampleClock - cardOrigin) & 15);
+        // All pieces of one interval read the same endpoint,
+        // even when a speed ramp crosses a callback boundary.
+        double at = p0 * sps;
+        if (std::abs(at - std::round(at)) < 1e-5) at = std::round(at);
+        manualBar = laneBar(warpOn ? warp.pos(warpX + frames) : (at + frames) / sps);
+    }
+    lanes.step(cur->song, playing, playing ? laneBar(p1) : -1, n, sr, turned, manualBar);
     if (lanes.begins) lanesBegin();
     runRamps(n);
     runMotions(n);
@@ -2953,28 +2972,35 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             const FreeMidiEvent& fe = ffMidiBuf[size_t(fi++)];
             if (fe.track >= 0 && fe.track < numTracks) {
                 TrackRt& frt = trk[size_t(fe.track)];
+                const int instrument = playsOn[fe.track];
+                auto& in = trk[size_t(instrument)];
                 switch (fe.kind) {
                 case FreeMidiEvent::NoteOn: // (a clip's note is written, and has a place and a length as a pattern's has)
                     striking.own = fe.own; frt.nextPos = std::max(0., fe.at); frt.nextLen = -fe.len;
-                    extPushMidi(fe.track, pos, 0x90, uint8_t(fe.note & 127), uint8_t(std::clamp(fe.value, 1, 127)));
+                    extPushMidi(fe.track, pos, 0x90, uint8_t(fe.note & 127), uint8_t(std::clamp(fe.value, 1, 127)), true);
                     noteOn(fe.track, fe.note, fe.value, 0, -1, -2, -1, -1);
                     striking = {}; frt.nextPos = -1; frt.nextLen = 0;
                     break;
                 case FreeMidiEvent::NoteOff:
-                    extPushMidi(fe.track, pos, 0x80, uint8_t(fe.note & 127), uint8_t(std::clamp(fe.value, 0, 127)));
+                    extPushMidi(fe.track, pos, 0x80, uint8_t(fe.note & 127), uint8_t(std::clamp(fe.value, 0, 127)), true);
                     noteOff(fe.track, fe.note, fe.value, fe.own);
                     break;
                 case FreeMidiEvent::Bend: {
-                    frt.bend = fe.bend;
+                    in.clipBend(fe.bend);
                     const int bend14 = std::clamp(int(std::lround(fe.bend * 8192.0)) + 8192, 0, 16383);
-                    extPushMidi(fe.track, pos, 0xE0, uint8_t(bend14 & 127), uint8_t((bend14 >> 7) & 127));
+                    extPushMidi(fe.track, pos, 0xE0, uint8_t(bend14 & 127), uint8_t((bend14 >> 7) & 127), true);
                     break;
                 }
                 case FreeMidiEvent::Cc:
-                    extPushMidi(fe.track, pos, 0xB0, uint8_t(fe.note & 127), uint8_t(std::clamp(fe.value, 0, 127)));
-                    if (fe.note == 1) frt.modWheel = float(fe.value) / 127.0f;
-                    else if (fe.note == 64) { frt.sustain = fe.value >= 64; frt.pedal = float(fe.value) / 127.0f; }
-                    else if (fe.note == 7) frt.lane[LD_LEVEL] = float(fe.value);
+                    extPushMidi(fe.track, pos, 0xB0, uint8_t(fe.note & 127), uint8_t(std::clamp(fe.value, 0, 127)), true);
+                    if (fe.note == 1) in.clipWheel(float(fe.value) / 127.f);
+                    else if (fe.note == 121) resetControllers(instrument);
+                    else if (fe.note == 11) in.clipExpression(S.tracks[size_t(instrument)], int16_t(fe.value + 1));
+                    else if (fe.note == 64) {
+                        TrackRt::Clip::write(in.clip.pedal, in.pedal, float(fe.value) / 127.f);
+                        in.sustain = fe.value >= 64;
+                        releaseWaiting(instrument);
+                    } else if (fe.note == 7) frt.lane[LD_LEVEL] = float(fe.value);
                     else if (fe.note == 10) frt.lane[LD_PAN] = float(fe.value);
                     break;
                 }
@@ -3022,7 +3048,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
                 const int sound = target == e.t ? e.pat - 1 : -1;
                 switch (type) {
                 case ev::ON:
-                    extPushMidi(target, pos, 0x90, uint8_t(e.note & 127), uint8_t(std::clamp(int(e.vel), 1, 127)));
+                    extPushMidi(target, pos, 0x90, uint8_t(e.note & 127), uint8_t(std::clamp(int(e.vel), 1, 127)), true);
                     striking = { e.own, e.from, e.upVel, true, 0, e.hers };
                     dest.nextX = e.x;
                     if (e.layer >= 0) noteOnLayer(target, e.layer, e.note, e.vel, e.flags, sound, e.u, e.ut, e.lead);
@@ -3035,7 +3061,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
                     striking = {};
                     break;
                 case ev::OFF: // (vel: its release velocity)
-                    extPushMidi(target, pos, 0x80, uint8_t(e.note & 127), uint8_t(std::clamp(int(e.vel), 0, 127)));
+                    extPushMidi(target, pos, 0x80, uint8_t(e.note & 127), uint8_t(std::clamp(int(e.vel), 0, 127)), true);
                     if (e.layer >= 0) { noteOffLayer(target, e.layer, e.note, e.vel, e.own); break; }
                     dest.nextPos = std::max(0., e.pos + double(e.len)); // (where its end is written. A finger lifted off a written note is a gesture too: back to the note under it)
                     noteOff(target, e.note, e.vel, e.own);
@@ -3190,6 +3216,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         st.cur[t] = trk[size_t(t)].cur;
         st.queued[t] = trk[size_t(t)].queued;
     }
+    st.waitingSong = waiting ? waiting->performance : st.loopSong;
     st.playing = playing;
     st.rec = rec;
     st.fill = fill;

@@ -26,7 +26,7 @@ int main(int argc, char** argv) {
     bool found = false;
     for (auto& i : list.items()) if (presetIs(i, name)) { Json& t = song.find("tracks")->at(0); t.set("mode", Json(kit ? 3 : 0)); t.set(kit ? "kit" : "patch", i[kit ? "kit" : "patch"]); found = true; }
     if (!found) { std::fprintf(stderr, "no %s\n", name.c_str()); return 2; }
-    st->setSong(song); Engine& e = st->engine();
+    st->setSong(song, true); Engine& e = st->engine();
     struct Ev { double t; int key, vel; }; std::vector<Ev> ev; double t, l; int k, v;
     while (std::scanf("%lf %d %d %lf", &t, &k, &v, &l) == 4) { ev.push_back({ t, k, v }); ev.push_back({ t + l, k, 0 }); }
     std::stable_sort(ev.begin(), ev.end(), [](const Ev& a, const Ev& b) { return a.t < b.t; });

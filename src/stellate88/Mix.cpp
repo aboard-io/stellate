@@ -1,3 +1,4 @@
+#include "OrganConsole.h"
 #include "Mix.h"
 #include "Kinds.h"
 #include "FilterLib.h"
@@ -137,7 +138,8 @@ bool stringPatch(const Patch& p) {
 void TrackTrim::process(const Song& S, float* const* L, float* const* R, const float* gain, const float* drive, const float* res, int n, MixStatus& st,
                         const int* snd) {
     const int nt = std::clamp(S.nTracks, 0, numTracks);
-    bool strings[numTracks] = {};
+    st.organ = false;
+    bool continuous[numTracks] = {}, settleSilent[numTracks] = {}, organ[numTracks] = {};
     float settle[numTracks] = {};
     // the tracks' roles, their compensation and whether they sound at all this block
     for (int t = 0; t < nt; ++t) {
@@ -147,7 +149,12 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
         // the preset's trim (patch.gain, the leveller's) and the drive/resonance compensation
         float cdb = 0;
         const int pg = snd != nullptr ? snd[t] : 0;
-        strings[t] = tr.mode != MODE_DRUMS && stringPatch(tr.sound(pg));
+        const auto& patch = tr.sound(pg);
+        if (tr.mode != MODE_DRUMS) {
+            organ[t] = organPatch(tr, pg);
+            settleSilent[t] = organ[t] || sharedReedPatch(patch);
+            continuous[t] = settleSilent[t] || stringPatch(patch);
+        }
         if (tr.mode == MODE_DRUMS) {
             const auto& kit = tr.kitOf(pg);
             for (const Patch& P : kit) cdb += P.gain + (S.mix.comp ? loudnessCompDb(P.filter, P.drive, P.res, P.filter2, P.res2) : 0.f);
@@ -158,12 +165,12 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
         float pk = 0;
         for (int i = 0; i < n; ++i) pk = std::max(pk, std::fabs(L[t][i]) + std::fabs(R[t][i]));
         s.quiet = pk < 1e-7f;
+        if (organ[t] && !s.quiet && gain[t] > 0) st.organ = true;
         // A converter can round a soft attack down to silence. Fade the
         // silent-block trim shortcut too, or the NEXT block jumps in gain
         // when the last trace of the original attack disappears.
-        const auto& patch = tr.sound(pg);
         const float wear = patch.age;
-        if (wear > 0 && wear < 1 && patch.bits > 12 && !strings[t]) {
+        if (wear > 0 && wear < 1 && patch.bits > 12 && !continuous[t]) {
             const float dry = pk / (1 - wear);
             s.quiet = dry < 1e-7f;
             settle[t] = wear * clampf(2 - dry / 1e-5f, 0, 1);
@@ -213,14 +220,31 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
             }
             // the trim and compensation, glided
             // A quiet release can share a block with a landing. Never
-            // let the length or peak of that block set the string trim.
-            if (strings[t]) {
+            // let the length or peak of that block set the trim.
+            if (continuous[t]) {
                 for (int i = i0; i < i0 + m; ++i) {
+                    // Settle a reed's trim during silent pre-roll, even when
+                    // the attack falls in the same callback as the silence.
+                    if (settleSilent[t] && L[t][i] == 0 && R[t][i] == 0) {
+                        s.comp = s.compTarget;
+                        continue;
+                    }
                     const float d = s.compTarget - s.comp;
                     const float next = s.comp + d * (compK / PIECE);
                     s.comp = next == s.comp ? s.compTarget : next;
                     L[t][i] *= s.comp;
                     R[t][i] *= s.comp;
+                    // Reserve headroom above the single-key range, after
+                    // the GM trim. Link the channels to keep the image.
+                    if (organ[t]) {
+                        const float p = std::max(std::abs(L[t][i]), std::abs(R[t][i]));
+                        if (p > .45f) {
+                            const float over = p - .45f;
+                            const float k = (.45f + over / (1 + 3 * over)) / p;
+                            L[t][i] *= k;
+                            R[t][i] *= k;
+                        }
+                    }
                 }
                 continue;
             }

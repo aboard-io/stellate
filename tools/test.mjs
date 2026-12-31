@@ -8,12 +8,13 @@
 //                                   written in SPL (docs/SPL-TESTS.md) and what no test touches; a few minutes
 //   node tools/test.mjs gate        before a release: the fast suite, the type and copy checks, ctest (less the CPU-time
 //                                   tests, which want a quiet machine: zsh tools/check.sh full)
+//   node tools/test.mjs --stale     every native, node and command check that no runner runs (tools/checks.tsv)
 //
 // Prints what failed and the time taken; exits 1 on a failure.
 import { spawn } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,24 +24,122 @@ const N = Math.max(2, Math.min(4, cpus().length));
 const UNIT = readdirSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'tests')).filter(f => /\.test\.mjs$/.test(f) && !/^(bridge|voice|wasm)\./.test(f)).sort().map(f => `tests/${f}`);
 const TIMED = '^(s88sound|s88smarteq|s88smartmix|s88budget)$';
 
-/** run a command, its output kept; resolves { name, code, out } */
+/** run a command, its output kept; resolves { name, code, out }
+ * @param {string} name @param {string} cmd @param {string[]} args @param {Record<string,string>} [env]
+ * @returns {Promise<{name:string,code:number|null,out:string}>} */
 const run = (name, cmd, args, env = {}) => new Promise(res => {
   const p = spawn(cmd, args, { cwd: ROOT, env: Object.assign({}, process.env, env) }); let out = '';
   p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { out += d; });
   p.on('close', code => res({ name, code, out }));
 });
 /** what a run of the command tests says went wrong: its FAIL lines and their detail, its count */
-const uiSays = out => out.split('\n').filter(l => /^FAIL|^HARNESS|^     |passed$/.test(l)).join('\n');
+const uiSays = (/** @type {string} */ out) => out.split('\n').filter(l => /^FAIL|^HARNESS|^     |passed$/.test(l)).join('\n');
 
 /** what a run of SPL's tests says: its failures with their detail, anything new with no test, its count */
-const splSays = out => {
+const splSays = (/** @type {string} */ out) => {
   const lines = out.split('\n'), says = [];
-  for (let i = 0, on = false; i < lines.length; ++i) {
-    if (/^\S/.test(lines[i])) on = /^(FAIL|spl:)/.test(lines[i]);
-    if (on && lines[i].trim()) says.push(lines[i]);
+  let on = false;
+  for (const line of lines) {
+    if (/^\S/.test(line)) on = /^(FAIL|spl:)/.test(line);
+    if (on && line.trim()) says.push(line);
   }
   return says.join('\n');
 };
+
+if (arg === '--stale') {
+  const cm = readFileSync(join(ROOT, 'CMakeLists.txt'), 'utf8');
+  const execs = new Map();
+  for (const m of cm.matchAll(/add_executable\(\s*([^\s)]+)\s+(?:EXCLUDE_FROM_ALL\s+)?([^\s)]+)/g)) execs.set(m[1], m[2]);
+  const ctests = [], ctestFiles = new Set(['tests/s88test.cpp', 'tests/s88rawrender.cpp']);
+  let inPlugins = false;
+  /** @type {{variable:string, values:string[]} | undefined} */
+  let loop;
+  for (const raw of cm.split('\n')) {
+    const l = raw.trim();
+    if (/^if\(S88_PLUGINS\)/.test(l)) inPlugins = true;
+    else if (/^endif\(\)\s*#\s*S88_PLUGINS/.test(l)) inPlugins = false;
+    const fm = l.match(/^foreach\(\s*(\w+)\s+([^)]+)\)/);
+    if (fm?.[1] && fm[2]) {
+      const parts = fm[2].trim().split(/\s+/);
+      const start = parts.length === 2 ? 0 : Number(parts[1]);
+      const end = Number(parts.length === 2 ? parts[1] : parts[2]);
+      loop = { variable: fm[1], values: parts[0] === 'RANGE'
+        ? Array.from({ length: end - start + 1 }, (_, k) => String(start + k)) : parts };
+      continue;
+    }
+    if (/^endforeach\(/.test(l)) { loop = undefined; continue; }
+    const tm = l.match(/^add_test\(\s*NAME\s+([^\s)]+)\s+COMMAND\s+([^)#]+)/);
+    if (!tm) continue;
+    const [, template, command] = tm;
+    if (!template || !command) continue;
+    const current = loop;
+    const names = current ? current.values.map(v => template.replace('${' + current.variable + '}', v)) : [template];
+    for (const name of names) {
+      const cmd = command.trim().split(/\s+/);
+      if (name === 's88test' && cmd[0] === 's88test') continue;
+      let file = cmd[0] === '${NODE_EXECUTABLE}' ? (cmd.find(a => a.includes('${CMAKE_SOURCE_DIR}/')) || '').replace(/^.*\$\{CMAKE_SOURCE_DIR\}\//, '') : (execs.get(cmd[0]) || cmd[0]);
+      const runner = inPlugins ? 'ctest-plugins' : new RegExp(TIMED).test(name) ? 'ctest-timed' : 'ctest';
+      ctests.push({ kind: 'native', name, file, runner });
+      if (file) ctestFiles.add(file);
+    }
+  }
+  const walk = (/** @type {string} */ dir, /** @type {string[]} */ out = []) => {
+    for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+      const p = posix.join(dir, e.name);
+      if (e.isDirectory()) { if (!(dir === 'tests' && /^(browser|fixtures|fuzz|golden|commands)$/.test(e.name))) walk(p, out); }
+      else out.push(p);
+    }
+    return out;
+  };
+  const allTests = walk('tests').sort(), unitSet = new Set(UNIT), imported = new Set();
+  const walkAll = (/** @type {string} */ dir, /** @type {string[]} */ out = []) => {
+    for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+      const p = posix.join(dir, e.name);
+      if (e.isDirectory()) { if (!/^(fixtures|fuzz|golden|node_modules)$/.test(e.name)) walkAll(p, out); }
+      else if (/\.(m?js|ts)$/.test(e.name)) out.push(p);
+    }
+    return out;
+  };
+  for (const dir of ['tests', 'tools']) {
+    for (const f of walkAll(dir)) for (const m of readFileSync(join(ROOT, f), 'utf8').matchAll(/(?:from|import\(?|require\()\s*['"](\.[^'"]+)['"]/g))
+      if (m[1]) imported.add(posix.normalize(posix.join(posix.dirname(f), m[1])));
+  }
+  const live = [...ctests];
+  for (const f of allTests) {
+    if (f.endsWith('.cpp') && !ctestFiles.has(f)) live.push({ kind: 'native', name: f.replace(/^tests\/|\.cpp$/g, ''), file: f, runner: 'none' });
+    else if (f.endsWith('.test.mjs')) {
+      const runner = unitSet.has(f) ? 'test.mjs' : ctestFiles.has(f) ? 'ctest' : f.startsWith('tests/together/') ? 'together' : f.startsWith('tests/daw/') ? 'vitest' : 'none';
+      live.push({ kind: 'node', name: f, file: f, runner });
+    } else if (f.endsWith('.mjs') && !ctestFiles.has(f) && !imported.has(f)) {
+      live.push({ kind: 'node', name: f, file: f, runner: 'none' });
+    }
+  }
+  for (const f of readdirSync(join(ROOT, 'tests/commands')).filter(x => x.endsWith('.js') && x !== 'run.js').sort())
+    live.push({ kind: 'command', name: f.slice(0, -3), file: `tests/commands/${f}`, runner: 'commands' });
+  const tsvPath = join(ROOT, 'tools/checks.tsv'), secs = new Map(), listed = new Map(), drift = [];
+  if (existsSync(tsvPath)) for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
+    if (!line || line.startsWith('#')) continue;
+    const [kind, name, file, runner, s] = line.split('\t');
+    const k = `${kind}\t${name}`;
+    if (listed.has(k)) drift.push('duplicate ' + k);
+    listed.set(k, file + '\t' + runner);
+    secs.set(k, s || '-');
+  }
+  const liveKeys = new Set(live.map(c => `${c.kind}\t${c.name}`));
+  const unrun = live.filter(c => c.runner === 'none');
+  const special = live.filter(c => /^(ctest-timed|ctest-plugins|together|vitest)$/.test(c.runner));
+  for (const c of unrun) console.log(`none\t${c.kind}\t${c.name}\t${secs.get(`${c.kind}\t${c.name}`) || '-'}\t${c.file}`);
+  for (const c of live) {
+    const k = c.kind + '\t' + c.name, actual = c.file + '\t' + c.runner;
+    if (listed.has(k) && listed.get(k) !== actual) drift.push(k + '\t' + actual);
+  }
+  const missing = [...liveKeys].filter(k => !listed.has(k)), gone = [...listed.keys()].filter(k => !liveKeys.has(k));
+  if (drift.length) console.log('changed file or runner, or duplicate entry in tools/checks.tsv:\n  ' + drift.join('\n  '));
+  if (missing.length) console.log(`\nmissing from tools/checks.tsv (${missing.length}):\n  ${missing.slice(0, 20).join('\n  ')}`);
+  if (gone.length) console.log(`\ngone from disk (${gone.length}):\n  ${gone.slice(0, 20).join('\n  ')}`);
+  console.log(`\nstale: ${unrun.length} checks run by no runner (${unrun.filter(c => c.kind === 'native').length} native, ${unrun.filter(c => c.kind === 'node').length} node, ${unrun.filter(c => c.kind === 'command').length} command); ${special.length} special-suite only; ${live.length} total`);
+  process.exit(missing.length || gone.length || drift.length ? 1 : 0);
+}
 
 const { map, files, home } = await import('./products.mjs');
 if (map.products[arg] || arg === 'together') { // one product's tests, or the products with each other
@@ -50,7 +149,9 @@ if (map.products[arg] || arg === 'together') { // one product's tests, or the pr
   const unit = mine.filter(f => /^tests\/(together\/)?[^/]+\.test\.mjs$/.test(f)), browser = mine.filter(f => /^tests\/browser\/[^/]+\.mjs$/.test(f) && !/\/(run|site|loop-page|pwa-[^/]*)\.mjs$/.test(f));
   const ui = mine.filter(f => /^tests\/commands\/[^/]+\.js$/.test(f) && !/\/run\.js$/.test(f)).map(f => f.replace(/.*\/|\.js$/g, ''));
   const engine = mine.filter(f => /^tests\/s88[^/]*\.cpp$/.test(f)).map(f => f.replace(/.*\/|\.cpp$/g, '')).filter(n => !new RegExp(TIMED).test(n));
-  const build = ['build/engine', 'build'].find(d => existsSync(join(ROOT, d, 'CTestTestfile.cmake'))), jobs = [];
+  const build = ['build/engine', 'build'].find(d => existsSync(join(ROOT, d, 'CTestTestfile.cmake')));
+  /** @type {[string,string,string[],Record<string,string>?][]} */
+  const jobs = [];
   for (const f of unit) jobs.push([f, 'node', [f]]);
   if (ui.length) jobs.push(['commands ' + ui.join(' '), 'node', ['tests/commands/run.js'], { MODS: ui.join(',') }]);
   if (engine.length && build) jobs.push([`engine (${engine.length} files)`, 'ctest', ['--test-dir', build, '-j', String(N), '-R', `^(${engine.join('|')})(_|$)`, '--output-on-failure']]);
@@ -59,7 +160,7 @@ if (map.products[arg] || arg === 'together') { // one product's tests, or the pr
   if (spl.length) jobs.push([`SPL (${spl.length} files)`, 'node', ['tools/spl-test.mjs', ...spl]]);
   let bad = 0; const total = jobs.length;
   if (!total) { console.log(`${arg} has no tests of its own`); process.exit(1); }
-  await Promise.all(Array.from({ length: N }, async () => { while (jobs.length) { const r = await run(...jobs.shift()); if (r.code !== 0) bad++;
+  await Promise.all(Array.from({ length: N }, async () => { for (let job; (job = jobs.shift());) { const r = await run(...job); if (r.code !== 0) bad++;
     console.log(`${r.code === 0 ? 'ok  ' : 'FAIL'} ${r.name}${r.code === 0 ? '' : '\n' + r.out.trim().split('\n').slice(-12).map(l => '     ' + l.slice(0, 300)).join('\n')}`); } }));
   console.log(`\n${arg}: ${total - bad} of ${total} passed in ${Math.round((Date.now() - t0) / 1000)} s`);
   process.exit(bad ? 1 : 0);
@@ -76,7 +177,9 @@ if (arg && !GATE) { // one pattern: the command tests it names, here, as they ru
   for (let k = 0; k < N; ++k) jobs.push(run(`commands ${k + 1}/${N}`, 'node', ['tests/commands/run.js'], { SHARD: `${k}/${N}` }));
   for (const u of UNIT) if (existsSync(join(ROOT, u))) jobs.push(run(u, 'node', [u]));
   if (GATE) {
-    for (const [name, file, ...a] of [['types', 'tools/tsc_ui.mjs'], ['copy', 'tools/check_copy.js'], ['packages', 'tools/os_packages.mjs', '--check'], ['cache tags', 'tools/cache_tags.mjs']])
+    /** @type {[string, string, ...string[]][]} */
+    const checks = [['types', 'tools/tsc_ui.mjs'], ['copy', 'tools/check_copy.js'], ['packages', 'tools/os_packages.mjs', '--check'], ['cache tags', 'tools/cache_tags.mjs']];
+    for (const [name, file, ...a] of checks)
       jobs.push(run(name, 'node', [file, ...a]));
   }
   const done = await Promise.all(jobs);

@@ -80,6 +80,39 @@ assert.equal(data.uses.find(r=>r.id==='touch')?.verdict,'must be redone');
 // Player evidence stays checkable without the study library.
 /** @param {string} path */
 const read = path => readFileSync(new URL('../'+path, import.meta.url), 'utf8');
+
+// Follow the actual oscillators. HAND and WILD both have a model called CLAPS.
+const voices = JSON.parse(read('tools/model-lab-voices.json'));
+const byId = new Map(data.uses.map(row => [row.id, row]));
+/** @type {[string, string, number, string][]} */
+const sourceRoutes = [
+  ['handclaps', 'HAND', 0, 'vcsl'], ['finger-snaps', 'HAND', 1, 'vcsl'], ['tap-shoes', 'HAND', 2, 'vcsl'],
+  ['slow-handclap', 'WILD', 16, 'film'], ['applause', 'WILD', 16, 'film'],
+  ['bandoneon', 'PHYS', 13, 'tiny'], ['melodica', 'PHYS', 32, 'tiny'],
+  ['clarinet', 'WIND', 8, 'iowa'], ['bass-clarinet', 'WIND', 9, 'iowa'],
+  ['flute', 'WIND', 10, 'iowa'], ['piccolo', 'WIND', 11, 'vsco'],
+];
+for (const [id, type, wave, source] of sourceRoutes) {
+  assert.deepEqual([voices[id].type, voices[id].wave], [type, wave], id);
+  const row = byId.get('spl-' + id);
+  assert.deepEqual(row?.sources, [source], id);
+  assert.deepEqual(byId.get(row?.via ?? '')?.sources, [source], id);
+}
+assert.deepEqual(byId.get('Unit crowd')?.sources, ['red']);
+
+// d9c0a571f adapted the accordion's endpoints to the shorter keyboard.
+const free = JSON.parse(read('tools/fit/fitted/FREE.json'));
+const { FREE_RAD } = JSON.parse(read('tools/fit/radiation.json'));
+assert.deepEqual(FREE_RAD[3].bands, FREE_RAD[0].bands);
+for (const name of ['REST', 'SIZE', 'MASS', 'EVEN']) {
+  const { rows } = free.params[name];
+  const [low, high] = rows[0];
+  for (const [i, key] of [53, 89].entries()) {
+    const expected = low + (high - low) * (key - 28) / (108 - 28);
+    assert.ok(Math.abs(rows[3][i] - expected) <= 0.00005, name);
+  }
+}
+
 /** @param {string} file */
 const table = file => read('tools/listen/open/'+file+'.tsv').trimEnd().split('\n').slice(1);
 const inputs = new Set();
@@ -133,8 +166,8 @@ assert.equal(expected.size,270);
 const snapshots = {
   'Touch.h': '8182a07488d844b89b7ee2b59aaf49c924417febd43e7b81761eb92535dce0f8',
   'BowPlayer.h': '1ff45401669d6c2b7ebd8cafcf226179a863c4cd9ecf818065e910247bbbfaee',
-  'KindVoice.cpp': '9a1ec62fd5c4ec40f82546843b3e8e43af285f9d934462815a5bfb1c547e96b4',
-  'Performer.h': 'da547c750c67a2566cf20bcaab8a39e7225411b9f21852743f832dd423dc385f',
+  'KindVoice.cpp': 'd1de536306f8af35d2bfc4a68b8e623dec61aa6375c19cabdd63e173082e2bdf',
+  'Performer.h': '4d398f37c1b942bcefd0668dfb2376971d5e44f4213845c96376480ddfdde383',
   'BuiltKind.cpp': '65c429e14e67d000d127ef22cc7e43e04f012b22e7ce9990f173aeb5ae3cfd3f',
   'Brass.cpp': '122c274ec62c3f501dbb3f711f1fd068e47530226733204f5b4ecfa29ca34940',
   'Flue.cpp': '8410df07a3897d922566563f849e631237776ffee59a8e297fcb1fd73fbfb030',
@@ -147,7 +180,7 @@ for (const [file,hash] of Object.entries(snapshots)) {
   assert.equal(createHash('sha256').update(code).digest('hex'),hash,file+' changed, remeasure touch');
 }
 assert.equal(createHash('sha256').update(read('tools/listen/open/engine.tsv')).digest('hex'),
-  'b510970bf226fb6a337dc0d98b41a0166ce5e3dfa321dc01c8dda626deefe74e');
+  '28c90a14d3ba09c07fbe9f325da3cc1984d86100efca93a4ffd7791fb733aee8');
 const engine = table('engine').flatMap((line,i)=>{
   const [family,measure,,,,,values] = line.split('\t');
   assert.ok(values);

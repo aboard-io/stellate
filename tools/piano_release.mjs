@@ -183,7 +183,7 @@ export async function modelEngine(rate = 48000) {
   const GRAND = named(JSON.parse(read('presets/patches.json')), 'Grand piano, model').patch;
   // a script of events at times (s): [t, 'on', key, vel] | [t, 'off', key] | [t, 'cc', num, value]; seconds long, mono
   const play = (events, seconds, patch = GRAND) => {
-    call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+    call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }), 1);
     for (let i = 0; i < 4; ++i) m._s88_process(128);
     const n = Math.ceil(seconds * rate / 128) * 128, x = new Float64Array(n), ev = events.slice().sort((a, b) => a[0] - b[0]);
     let e = 0;

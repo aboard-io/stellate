@@ -1,29 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Black-box headless browser acceptance tests for Wave 1 (R1 + R2: M1, M2, M3).
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { test } from 'node:test';
 import { chromium, home, site } from './browser/site.mjs';
 
-const FALLBACK_CHROME = process.env.CHROME_PATH
-  || '/Users/ford/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell';
-
-function launchOptions() {
-  /** @type {{ args: string[], executablePath?: string }} */
-  const opts = { args: ['--autoplay-policy=no-user-gesture-required'] };
-  try {
-    const def = chromium.executablePath();
-    if ((!def || !fs.existsSync(def)) && fs.existsSync(FALLBACK_CHROME)) {
-      opts.executablePath = FALLBACK_CHROME;
-    }
-  } catch {
-    if (fs.existsSync(FALLBACK_CHROME)) opts.executablePath = FALLBACK_CHROME;
-  }
-  return opts;
-}
-
 test('Wave 1 black-box R1 & R2 acceptance criteria in headless Chromium', { timeout: 90000 }, async (t) => {
-  const browser = await chromium.launch(launchOptions());
+  const browser = await chromium.launch({
+    args: ['--autoplay-policy=no-user-gesture-required'],
+    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
+  });
   /** @type {string[]} */
   const errors = [];
   try {
@@ -106,13 +91,13 @@ test('Wave 1 black-box R1 & R2 acceptance criteria in headless Chromium', { time
       await page.waitForTimeout(200);
       assert.equal(await chip.getAttribute('aria-pressed'), 'true', 'Tag chip toggles active state');
       const afterChip = await page.locator('.sc-columns section:first-child .sc-row').count();
-      assert.ok(afterChip > 0 && afterChip <= stats.folderCount, 'Tag chip filters visible folders');
+      assert.ok(afterChip > 0 && afterChip < stats.folderCount, 'Tag chip filters visible folders');
       await chip.click();
       const search = page.locator('.sc-explore .sc-search').first();
       await search.fill('piano');
       await page.waitForTimeout(200);
       const afterSearch = await page.locator('.sc-columns section:first-child .sc-row').count();
-      assert.ok(afterSearch > 0 && afterSearch <= stats.folderCount, 'Search filter narrows folders');
+      assert.ok(afterSearch > 0 && afterSearch < stats.folderCount, 'Search filter narrows folders');
       await page.close();
     });
 

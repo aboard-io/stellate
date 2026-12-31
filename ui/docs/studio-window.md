@@ -73,7 +73,6 @@ Table: The tabs of the editor
 | --- | --- |
 | **Clip** | [The notes](notes.md) of the chosen clip, or its recording. |
 | Instrument name or **Sound** | [The instrument](sound.md) and its controls. |
-| **Mods** | Sources that move controls on the track. |
 | **FX** | [Effects](effects-rack.md), equalizer and channel. Use the plus button to insert an effect. |
 | **Mix** | [A strip](mixing.md) for each track, bus and the Main strip. |
 
