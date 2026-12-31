@@ -300,6 +300,41 @@ test('layout validation and control helpers reject malformed inputs with typed e
 const registry = InstrumentKit.instrumentRegistry;
 const starters = Object.values(registry).filter(e => e.seed || e.id === 'concert-grand');
 
+test('fitted strips keep the stored gesture and read the physical control at home', () => {
+  /** @param {string} id */
+  function fitted(id) {
+    const entry = registry[id];
+    assert.ok(entry);
+    return {instrument:createInstrument(entry.spec)};
+  }
+  for (const id of ['tap-shoes','guiro','gong-ageng','choir-aahs','helicopter','gunshot','applause']) {
+    const sound = fitted(id);
+    const panel = InstrumentKit.instrumentPanel(sound);
+    assert.equal(new Set(panel.map(d => d.binding.target)).size,8,id);
+    assert.ok(!panel.some(d => d.binding.target === 'model.touch'),id);
+    assert.deepEqual(InstrumentKit.projectNativeSound(sound),sound);
+  }
+  const rotor = fitted('helicopter');
+  assert.equal(InstrumentKit.instrumentPanel(rotor)[2]?.value,75);
+  assert.equal(InstrumentKit.projectNativeSound(rotor,{velocity:40}).modelVelocity,40);
+  for (const id of ['string-ensemble','pizzicato-strings']) {
+    const sound = fitted(id);
+    sound.instrument.controls.speed = 110;
+    const players = InstrumentKit.instrumentPanel(sound)[1];
+    assert.ok(players);
+    assert.equal(formatControlValue(players.binding,players.value),id==='string-ensemble'?'7':'4');
+    assert.deepEqual(InstrumentKit.projectNativeSound(sound),sound);
+    assert.equal(InstrumentKit.projectNativeSound(sound,{players:2}).instrument?.controls.speed,16);
+  }
+  const organ = fitted('drawbar-organ');
+  organ.instrument.controls.scanner = 38;
+  const scan = InstrumentKit.instrumentPanel(organ)[5];
+  assert.ok(scan);
+  assert.equal(formatControlValue(scan.binding,scan.value),'Vibrato');
+  assert.deepEqual(InstrumentKit.projectNativeSound(organ),organ);
+  assert.equal(InstrumentKit.projectNativeSound(organ,{scan:2}).instrument?.controls.scanner,100);
+});
+
 test('every registered panel binds the actual eight destinations and refuses relabelling', () => {
   assert.equal(Object.keys(registry).length,177);
   assert.deepEqual(new Set(starters.map(e => e.family)),new Set(InstrumentKit.INSTRUMENT_FAMILIES));

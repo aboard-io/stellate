@@ -36,6 +36,9 @@ Destination patchControl(s88::Song &song, const Json &doc, const Json &path) {
             ++patch.turns;
         };
     }
+    // The public modelVelocity override belongs to the first voice (readModelVoice).
+    if (key=="modelVelocity")
+        return [&patch](float v){ patch.ops[0].vel=std::round(v); ++patch.turns; };
     if (key=="tuningCents") {
         const float zero=patch.ops[0].fine-float(doc["tracks"][0]["patch"]["tuningCents"].num());
         return [&patch,zero](float v){ patch.ops[0].fine=zero+std::round(v); ++patch.turns; };

@@ -66,6 +66,17 @@ function literalSpec(source) {
   return {...JSON.parse(literal.replace(/#.*$/gm,'').replace(/(\w+):/g,'"$1":')),source};
 }
 
+// Section.cpp counts desks in sixteens of the stored 0..127 setting.
+function playerCount(/** @type {number} */ raw, /** @type {number} */ max) {
+  return Math.min(max,1+Math.floor(raw/16));
+}
+
+// Tonewheel.cpp switches the scanner out, then between vibrato and chorus.
+// The fitted editor still has the continuous vibrato depth.
+function scannerMode(/** @type {number} */ raw) {
+  return raw<=1?0:raw<=50?1:2;
+}
+
 /** Compile physical destinations separately from the original model editor. @param {string} id @returns {InstrumentEntry} */
 function entryFor(id) {
   const source = catalog.sources[id];
@@ -77,12 +88,31 @@ function entryFor(id) {
   const targets = catalog.main[id];
   if (!targets) throw badType('UNKNOWN_VALUE','id','Missing panel');
   const controls = targets.map((target,i) => {
+    if (target==='patch.modelVelocity') {
+      const velocity=instrumentRegistry['melodic-tom']?.spec.controls.find(c=>c.key==='velocity');
+      const def=catalog.velocity[id];
+      if (!velocity || def===undefined) throw badType('UNKNOWN_VALUE','target',target);
+      return {...velocity,def};
+    }
+    if (target==='patch.crush') return {key:'crush',min:0,max:100,def:0,icon:'drive',hue:'tone',
+      label:'family-lab-crush',low:'family-lab-drive-low',high:'family-lab-drive-high'};
+    if (target==='patch.slop') return {key:'drift',min:0,max:100,def:0,icon:'apart',hue:'pitch',
+      label:'family-lab-face-drift',low:'family-lab-drift-low',high:'family-lab-drift-high'};
     const control = target.startsWith('model.') ? spec.controls.find(c => c.key === target.slice(6)) :
       target==='patch.drive'?instrumentRegistry['voice']?.spec.controls[2]:
       target==='patch.age'?instrumentRegistry['voice']?.spec.controls[3]:
       target==='patch.cut'?instrumentRegistry['analog']?.spec.controls[0]:
       instrumentRegistry['analog']?.spec.controls[i];
     if (!control) throw badType('UNKNOWN_VALUE','target',target);
+    // The first downsampling step (Synth.cpp) swamps the sleigh's bright attack.
+    if (target==='patch.age' && id==='sleigh-bells') return {...control,max:25};
+    if (target==='model.scanner')
+      return {...control,key:'scan',min:0,max:2,def:scannerMode(control.def)};
+    const max=catalog.players[id];
+    if (target==='model.speed' && max) {
+      return {...control,key:'players',min:1,max,def:playerCount(control.def,max),
+        label:'fitted-lab-players',low:'fitted-lab-players-low',high:'family-lab-players-'+max};
+    }
     return control;
   });
   /** @type {MainControlBinding[]} */
@@ -811,6 +841,8 @@ export function validateMainControlLayout(spec, bindings) {
 export function formatControlValue(binding, value) {
   const clean = destinations.has(binding)?binding:parseBinding(binding, 'binding');
   const v = checkValue({ key: clean.key, min: clean.min, max: clean.max }, value, 'value');
+  if (clean.target==='model.scanner') return ['Off','Vibrato','Chorus'][v] ?? String(v);
+  if (clean.target==='model.speed' && clean.key==='players') return String(v);
   if (clean.unit === 'Hz') {
     const span = Math.max(1, clean.max - clean.min);
     const hz = 20 * (2 ** ((9.8 * (v - clean.min)) / span));
@@ -1034,6 +1066,8 @@ export function controlEdit(binding,value) {
   }
   const b = parseBinding(binding,'binding');
   checkValue(b,value,'value');
+  if (b.target==='model.scanner') return {path:pathOf(b),value:value===0?0:value===1?30:100};
+  if (b.target==='model.speed' && b.key==='players') return {path:pathOf(b),value:(value-1)*16};
   return {path:pathOf(b),value:b.unit === 'ms' ? envControlToMs(value,b.target) :
     b.target === 'op.fm.105' ? 99-value : value};
 }
@@ -1052,6 +1086,8 @@ function readControl(patch,b) {
   if (v === undefined) return b.def;
   if (typeof v !== 'number' || !Number.isFinite(v)) throw badType('INVALID_TYPE','patch.'+path.join('.'),'Expected a finite number.');
   const d=destinations.get(b);
+  if (b.target==='model.scanner') return scannerMode(v);
+  if (b.target==='model.speed' && b.key==='players') return playerCount(v,b.max);
   const n = d ? b.min+(v-d.lo)*(b.max-b.min)/(d.hi-d.lo) : b.unit === 'ms' ? msToEnvControl(v,b.target) : b.target === 'op.fm.105' ? 99-v : v;
   return Math.max(b.min,Math.min(b.max,Math.round(n))) || 0;
 }
@@ -1168,7 +1204,7 @@ export function instrumentPanel(patch) {
     const binding=resolve(pad,original);
     const d=destinations.get(binding);
     const label=binding===original?undefined:binding.target==='op.posY'?'speed':labels[binding.target];
-    return {binding,...(d?.key?{graphKey:d.key}:{}),...(d?.label?{name:d.label}:{}),...(d?.reason?{reason:d.reason}:{}), label:label ? 'family-lab-'+label : entry.panel.controls[i]?.label ?? binding.key,
+    return {binding,...(d?.key?{graphKey:d.key}:{}),...(d?.label?{name:d.label}:{}),...(d?.reason?{reason:d.reason}:{}), label:label ? 'family-lab-'+label : catalog.panelLabels[id]?.[i] ?? entry.panel.controls[i]?.label ?? binding.key,
       path:pathOf(binding),value:readControl(pad,binding)};
   });
 }

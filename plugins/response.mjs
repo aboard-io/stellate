@@ -2,7 +2,7 @@
 // a second source or has a very narrow useful part of its travel.
 import {readFileSync} from 'node:fs';
 import {MAIN_CONTROL_SLOTS} from '../kits/instrument-kit/spec.mjs';
-/** @type {Record<string,Record<string,string>>} */
+/** @type {Record<string,Record<string,string|[number,number]>>} */
 const trims=JSON.parse(readFileSync(new URL('responses.json',import.meta.url),'utf8'));
 
 /** @param {string} family @param {string} ref @param {BakeTrack} track @param {PlugMapping} map @param {string[]} labels */
@@ -53,12 +53,22 @@ export function response(family,ref,track,map,labels) {
         steps(['Open','Straight','Cup','Wah','Plunger'],[0,25,50,75,92]);
       if(label==='Pickup pair' || label==='Pickups') steps(['Under','Over','Both','Opposed'],[0,25,50,75]);
       if(label==='Score') steps(['Own part','Section'],[0,100]);
-      if(label==='Players') {
+      if(label==='Players' && !move.words) {
         const counts=Array.from({length:op.wave>=39?4:8},(_,i)=>i+1);
         steps(counts.map(String),counts.map(n=>(n-1)*16));
       }
     }
-    const mode=field==='drive'?'base':field==='res'?'top':trims[ref]?.[label];
+    // Fitted models and raw variations can share a library reference.
+    // Bind a fitted trim to its destination, independent of the display name.
+    const target=family==='model' && Reflect.get(track.patch,'instrument')
+      ? (move.path[3]==='instrument'?'model.':'patch.')+field : label;
+    const mode=field==='drive'?'base':field==='res'?'top':trims[ref]?.[target];
+    if(Array.isArray(mode)) {
+      if(!(mode[0]>=Number(move.t[0]) && mode[0]<=current && current<=mode[1] && mode[1]<=Number(move.t.at(-1))))
+        throw Error(ref+' '+label+' outside trim');
+      move.t=mode;
+      continue;
+    }
     if(!mode) continue;
     if(mode==='rate') {
       // The top of the clock range advances the sequencer on the attack.
