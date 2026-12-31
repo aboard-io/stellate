@@ -113,11 +113,11 @@ void voiceBank(Bank& s, const Ctl& c, double hz, float vel, bool first) {
         touch::Dice key(uint32_t(c.note) * 0x53b1u + 3u);
         const float spread = .68f + .58f * key.uni();
         s.split = mouth ? 1.12f : 1 + (reservoir ? .0012f : .0039f) * spread;
-        if (!mouth) {
+        if (!mouth && c.held) {
             const float force = .034f * vel * (1 + .24f * s.own);
             s.pallet.set(c.sr, 165 + 60 * d.uni(), force);
         }
-        s.speaking = true;
+        s.speaking = c.held;
         s.colourK = float(1 - s88m::exp(-2 * PI * 1550 / c.sr));
     }
     if (s.speaking && !c.held && !mouth) s.pallet.strike(-.47f);
@@ -174,7 +174,7 @@ void voiceBank(Bank& s, const Ctl& c, double hz, float vel, bool first) {
     }
 }
 
-void controlBank(Mem m, const Ctl& c, bool first) {
+template<bool played> void controlBank(Mem m, const Ctl& c, bool first) {
     auto& s = state<Bank>(m);
     if (first) {
         s.model = c.wave >= PHYS_MOUTH_ORGANS ? c.wave - PHYS_MOUTH_ORGANS + SHO_REED
@@ -187,18 +187,18 @@ void controlBank(Mem m, const Ctl& c, bool first) {
     const float gap = c.posY;
     const double hz = clip(float(c.hz), 16, float(.36 * c.sr));
     const double hz0 = hz * double(1 - D.bend * (gap - .5f));
-    if (s.model >= 3) {
+    if (!played) {
         s.reeds[0].tune(hz0, sr2);
         s.reeds[1].tune(std::min(hz * double(D.two), .36 * c.sr), sr2);
     }
     // ---- the player's air: BREATH and the key's velocity
     // (under its threshold a tongue lies still: the softest touches keep just over it, and are shaded the rest of the way)
     const float vel0 = clip(c.vel, 0, 1), under = vel0 < .33f ? .33f - vel0 : 0.f, vel = vel0 + .9f * under;
-    if (first && s.model >= 3) {
+    if (first && !played) {
         touch::Dice d(c.loose > 0 ? c.dice : c.gesture());
         s.own = .55f * d.throw_();
     }
-    s.shift = s.model >= 3 && c.loose > 0 ? float(s88m::exp2(double(std::min(1.5f, c.loose) * s.own))) : 1.f;
+    s.shift = !played && c.loose > 0 ? float(s88m::exp2(double(std::min(1.5f, c.loose) * s.own))) : 1.f;
     s.share = float(s88m::pow(double(.32f + .864f * vel), FITP("uv", fit(fitted::FREE_UV))));
     s.target = c.held ? clip(c.pos, 0, 1) / .866f * s.share : 0; // (BREATH 110: as fitted)
     // ---- the tongue: its rest over the slot (GAP), the slot's depth, the leak round its edges, against its swing
@@ -221,8 +221,8 @@ void controlBank(Mem m, const Ctl& c, bool first) {
     }
     s.rate = float(1 - s88m::exp(-1 / (.006 * c.sr)));
     // (soft notes are leaned into: recorded, 80 to 150 ms to speak at pp, 25 to 50 at ff; the lungs slower than the bellows)
-    if (s.model >= 3) {
-        const double lean = c.held ? 12 * double((1 - vel) * (1 - vel)) : 0;
+    if (!played) {
+        const double lean = c.held ? (s.model == 0 ? 6 : 12) * double((1 - vel) * (1 - vel)) : 0;
         s.airRate = float(1 - s88m::exp(-1 / (.0075 * (1 + lean) * double(s.shift) * c.sr)));
     }
     // Maker's voicing, in dB per octave.
@@ -242,13 +242,16 @@ void controlBank(Mem m, const Ctl& c, bool first) {
         const float k = float(FITP("kick", fit(fitted::FREE_KICK))) * (.3f + .7f * vel) * (c.loose > 0 ? clip(1 / (s.shift * s.shift), .8f, 1.5f) : 1.f);
         for (auto& r : s.reeds) { r.x = 0; r.v = k; }
     }
-    if (s.model < 3) {
+    if (played) {
         voiceBank(s, c, hz0, vel, first);
         if (first) s.mix = s.mixT;
     }
 }
-void startBank(Mem m, const Ctl& c) { state<Bank>(m).noise.s = c.seed | 1; controlBank(m, c, true); }
-void blockBank(Mem m, const Ctl& c) { controlBank(m, c, false); }
+template<bool played> void startBank(Mem m, const Ctl& c) {
+    state<Bank>(m).noise.s = c.seed | 1;
+    controlBank<played>(m, c, true);
+}
+template<bool played> void blockBank(Mem m, const Ctl& c) { controlBank<played>(m, c, false); }
 
 // a corner rounded over what the tongue moves in a sample, so the pulse's edge does not alias
 inline float corner(float x, float w) { return x > w ? x : x < -w ? 0.f : (x + w) * (x + w) / (4 * w); }
@@ -258,6 +261,7 @@ template<bool played> float stepBank(Mem m, float pm) {
     s.mix += (s.mixT - s.mix) * s.rate;
     s.rest += (s.restT - s.rest) * s.rate;
     s.pressure += (s.target - s.pressure) * s.airRate;
+    if (played) s.pressure = snap0(s.pressure);
     const float p = clip(s.pressure, 0, 2.5f), root = std::sqrt(p);
     const float size = p > .02f ? s.size * root : 0.f; // (the swing grows as the root of the pressure over its threshold)
     const float n = s.noise.bi(), eddy = s.air.run(n);
@@ -287,6 +291,7 @@ template<bool played> float stepBank(Mem m, float pm) {
             const float u = slit * root * (1 + s.hiss * eddy);
             float& f = s.flow[k];
             f += (u - f) * (u > f ? s.kUp : s.kDown);
+            if (played) f = snap0(f);
             q += w * f;
         }
         y = s.down.run(q);
@@ -307,18 +312,20 @@ template<bool played> float stepBank(Mem m, float pm) {
     if (played) {
         const float shade = s.drive + .36f * std::max(0.f, 1 - p * 1.6f);
         s.shade += s.rate * (shade - s.shade);
-        s.colour += s.colourK * (o - s.colour);
+        s.colour = snap0(s.colour + s.colourK * (o - s.colour));
         o += s.shade * (s.colour - o);
-        if (s.model == 1) o += s.mouthK * s.mouth.run(o);
+        if (s.model == 1) o += s.mouthK * snap0(s.mouth.run(o));
         else o += s.pallet.tick();
     }
     return o == o ? clip(o, -4, 4) : 0.f;
 }
 }
-const Model ACCORDION = { "ACCORDION", startBank, blockBank, stepBank<true> };
-const Model HARMONICA = { "HARMONICA", startBank, blockBank, stepBank<true> };
-const Model REED_ORGAN = { "REED ORGAN", startBank, blockBank, stepBank<true> };
-const Model SHO = { "SHO", startBank, blockBank, stepBank<false> };
-const Model KHAEN = { "KHAEN", startBank, blockBank, stepBank<false> };
-const Model MELODICA = { "MELODICA", startBank, blockBank, stepBank<false> };
+// The Table supplies its own valve motion and pressure.
+const Model AIRBED_REED = { "AIRBED REED", startBank<false>, blockBank<false>, stepBank<false> };
+const Model ACCORDION = { "ACCORDION", startBank<true>, blockBank<true>, stepBank<true> };
+const Model HARMONICA = { "HARMONICA", startBank<true>, blockBank<true>, stepBank<true> };
+const Model REED_ORGAN = { "REED ORGAN", startBank<true>, blockBank<true>, stepBank<true> };
+const Model SHO = { "SHO", startBank<false>, blockBank<false>, stepBank<false> };
+const Model KHAEN = { "KHAEN", startBank<false>, blockBank<false>, stepBank<false> };
+const Model MELODICA = { "MELODICA", startBank<false>, blockBank<false>, stepBank<false> };
 }

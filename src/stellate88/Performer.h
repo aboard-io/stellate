@@ -112,7 +112,7 @@ struct Performer {
         int last=-1;
         float center=0;
     } hands[2];
-    struct Key {int key=-1,hand=-1,finger=-1;} down[32];
+    struct Key {int key=-1,hand=-1,finger=-1,pg=-1;} down[32];
     float intensity=0, pace=0, accent=0;
     // Causal two-hand assignment. Held fingers cannot cross. A negative
     // finger marks an unplayable extension, keeping the requested note.
@@ -195,7 +195,13 @@ struct Performer {
         changed=now;
     }
     Gesture press(uint64_t now,double sr,int pg,int slot,int key,float vel,bool slur,bool piano=false,const Throw& dice={}) {
-        if (pg!=sound || now<changed) { const auto kept=arm; *this={}; arm=kept; sound=pg; }
+        // A sound change cannot close pallets still held in another registration.
+        if (now < changed || (pg != sound && reeds.demand == 0)) {
+            const auto kept = arm;
+            *this = {};
+            arm = kept;
+        }
+        sound = pg;
         if (dice.hands && arm.sound!=pg) { arm={}; arm.sound=pg; }
         const float gap=held ? 0.f : seconds(now,sr);
         const float elapsed = seconds(now,sr);
@@ -253,14 +259,15 @@ struct Performer {
         g.phrase=accent;
         down[slot]={};
         if(piano)keyboard(g,key,now,sr);
+        down[slot].pg = pg;
         g.speed=speed();
         last=key;
         held|=1u<<slot;
         return g;
     }
     void lift(uint64_t now,double sr,int pg,int slot) {
-        if (slot<0 || pg!=sound || !(held&(1u<<slot))) return;
-        if (reeds.slotLoad[slot]) reeds.change(slot, 0, seconds(now,sr));
+        if (slot < 0 || pg != down[slot].pg || !(held & (1u << slot))) return;
+        if (reeds.slotLoad[slot] > 0.f) reeds.change(slot, 0, seconds(now,sr));
         advance(now,sr);
         down[slot]={};
         held &= ~(1u<<slot);

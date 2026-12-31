@@ -2973,7 +2973,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
                 case FreeMidiEvent::Cc:
                     extPushMidi(fe.track, pos, 0xB0, uint8_t(fe.note & 127), uint8_t(std::clamp(fe.value, 0, 127)));
                     if (fe.note == 1) frt.modWheel = float(fe.value) / 127.0f;
-                    else if (fe.note == 11) frt.reedExpression = float(fe.value) / 127;
+                    else if (fe.note == 11 || fe.note == 121)
+                        frt.reedPedal(S.tracks[size_t(fe.track)], fe.note == 11 ? int16_t(fe.value + 1) : 0);
                     else if (fe.note == 64) { frt.sustain = fe.value >= 64; frt.pedal = float(fe.value) / 127.0f; }
                     else if (fe.note == 7) frt.lane[LD_LEVEL] = float(fe.value);
                     else if (fe.note == 10) frt.lane[LD_PAN] = float(fe.value);

@@ -137,7 +137,7 @@ bool stringPatch(const Patch& p) {
 void TrackTrim::process(const Song& S, float* const* L, float* const* R, const float* gain, const float* drive, const float* res, int n, MixStatus& st,
                         const int* snd) {
     const int nt = std::clamp(S.nTracks, 0, numTracks);
-    bool strings[numTracks] = {};
+    bool continuous[numTracks] = {}, reeds[numTracks] = {};
     float settle[numTracks] = {};
     // the tracks' roles, their compensation and whether they sound at all this block
     for (int t = 0; t < nt; ++t) {
@@ -147,7 +147,9 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
         // the preset's trim (patch.gain, the leveller's) and the drive/resonance compensation
         float cdb = 0;
         const int pg = snd != nullptr ? snd[t] : 0;
-        strings[t] = tr.mode != MODE_DRUMS && stringPatch(tr.sound(pg));
+        const auto& patch = tr.sound(pg);
+        reeds[t] = tr.mode != MODE_DRUMS && sharedReedPatch(patch);
+        continuous[t] = reeds[t] || (tr.mode != MODE_DRUMS && stringPatch(patch));
         if (tr.mode == MODE_DRUMS) {
             const auto& kit = tr.kitOf(pg);
             for (const Patch& P : kit) cdb += P.gain + (S.mix.comp ? loudnessCompDb(P.filter, P.drive, P.res, P.filter2, P.res2) : 0.f);
@@ -161,12 +163,8 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
         // A converter can round a soft attack down to silence. Fade the
         // silent-block trim shortcut too, or the NEXT block jumps in gain
         // when the last trace of the original attack disappears.
-        const auto& patch = tr.sound(pg);
-        // Keep applying the trim down to silence. A reed tail below the
-        // meter threshold can share a callback with a much louder sample.
-        if (tr.mode != MODE_DRUMS && sharedReed(patch.ops[0])) s.quiet = pk == 0;
         const float wear = patch.age;
-        if (wear > 0 && wear < 1 && patch.bits > 12 && !strings[t]) {
+        if (wear > 0 && wear < 1 && patch.bits > 12 && !continuous[t]) {
             const float dry = pk / (1 - wear);
             s.quiet = dry < 1e-7f;
             settle[t] = wear * clampf(2 - dry / 1e-5f, 0, 1);
@@ -216,9 +214,15 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
             }
             // the trim and compensation, glided
             // A quiet release can share a block with a landing. Never
-            // let the length or peak of that block set the string trim.
-            if (strings[t]) {
+            // let the length or peak of that block set the trim.
+            if (continuous[t]) {
                 for (int i = i0; i < i0 + m; ++i) {
+                    // Settle a reed's trim during silent pre-roll, even when
+                    // the attack falls in the same callback as the silence.
+                    if (reeds[t] && L[t][i] == 0 && R[t][i] == 0) {
+                        s.comp = s.compTarget;
+                        continue;
+                    }
                     const float d = s.compTarget - s.comp;
                     const float next = s.comp + d * (compK / PIECE);
                     s.comp = next == s.comp ? s.compTarget : next;

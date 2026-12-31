@@ -283,7 +283,7 @@ void vowelAt(float x, float size, float* f, float* a, float* b);
 
 // the models, each in its own file
 extern const Model MATERIAL_VOICE;
-extern const Model MELODICA, TONEWHEEL, PIPE_ORGAN, ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
+extern const Model MELODICA, TONEWHEEL, PIPE_ORGAN, AIRBED_REED, ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
 extern const Model TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE, AGOGO, TAIKO, TOM; // HandPercussion.cpp (past MATERIAL)
 extern const Model SHO, KHAEN;
 extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS, VIOL, SARANGI, JINGHU, ERHU;

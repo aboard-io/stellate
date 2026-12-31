@@ -395,7 +395,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     {
         const auto at = sampleClock + uint64_t(std::max(0, blockPos));
         auto hand = throwFor(t, flags);
-        hand.reed = sharedReed(P0.ops[0]);
+        hand.reed = sharedReedPatch(P0);
         const bool bows = bowedOnly(P0);
         if (bows && P0.player > 0) chooseStroke(hand, reg(t, note), rt.performer.last);
         const bool slur = bows && rt.performer.flows(at, sr, v.snd, reg(t, note), hand.join);
@@ -850,7 +850,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     v.bowAt = 0;
     const bool stroke = !v.held && bowedOnly(P); // (a bow back on a string that rings)
     auto hand = throwFor(v.t, flags);
-    hand.reed = sharedReed(P.ops[0]);
+    hand.reed = sharedReedPatch(P);
     if (stroke && P.player > 0) chooseStroke(hand, reg(v.t, note), rt.performer.last);
     const bool flows = stroke && rt.performer.flows(at, sr, v.snd, reg(v.t, note), hand.join);
     const bool turns = v.held && hand.join >= JOIN_STROKE && bowedOnly(P);
@@ -998,7 +998,7 @@ float Engine::renderVoice(Voice& v, int i0, int i1, float* place) {
     // Keep a split control step until all its samples have sounded.
     // A short host block must not advance a bow or the bellows twice.
     const Patch& patch = patchOf(v);
-    const bool resume = step == CTL && (sharedReed(patch.ops[0]) || stringPatch(patch));
+    const bool resume = step == CTL && (sharedReedPatch(patch) || stringPatch(patch));
     if (!resume) v.bowAt = 0;
     for (int i = i0; i < i1; i += b.n) {
         b.n = std::min(step - v.bowAt, i1 - i);

@@ -113,6 +113,7 @@ public:
         playBeats = beats;
     }
 
+    int16_t expressionAt(const Track& tr) const;
     double seconds() const { return playSec; }
     double beats() const { return playBeats; }
 

@@ -373,7 +373,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
                     const Patch& patch,const float* lanes) {
     if (o.type==OP_BUILT) c.lanes=lanes;
     if (sharedReed(o) && g.slot >= 0 && !c.drum) {
-        const float touch = patch.player * .02f;
+        const float touch = std::min(1.5f, patch.player * .02f);
         const float since = c.now > p.attack ? float(double(c.now - p.attack) / c.sr) : 0;
         c.touch = touch;
         c.supply *= p.reeds.pressure(c.now, c.sr, p.seconds(c.now, c.sr), since,
@@ -550,7 +550,7 @@ void Engine::tell(kind::Ctl& c, const Op& o, const Voice& v) const {
     if (sharedReed(o) && v.t >= 0 && v.t < numTracks) {
         const auto& track = trk[size_t(v.t)];
         const int cc = track.sampler.cc[11];
-        const float pedal = cc ? float(cc - 1) / 127 : track.reedExpression;
+        const float pedal = cc ? float(cc - 1) / 127 : 1.f;
         const float wheel = std::max(track.modWheel, modWheelUi);
         c.supply = pedal * (1 + .23f * wheel + .28f * c.x.press);
     }

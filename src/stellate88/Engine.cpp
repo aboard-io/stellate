@@ -727,7 +727,10 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         rt.playStep = -1;
     }
     if (another && !playing) endTake();
-    if (another) voices.leave();
+    if (another) {
+        voices.leave();
+        for (size_t t = 0; t < trk.size(); ++t) trk[t].reedPedal(S.tracks[t], 0);
+    }
     for (int i = 0; i < numParams; ++i) if (paramSet[i]) paramToSong(S, i, params[i]);
     for (int i = 0; i < numPerformTargets; ++i) if (ramps[i].on) paramToSong(S, i, paramOut[i].load(std::memory_order_relaxed));
     lanes.adopt(S, p->hands, another);
@@ -1402,7 +1405,7 @@ void Engine::lift(int t, int note, int rvel, uint32_t own, bool left, bool wasPo
                     v.note = v.stack[k];
                     if (v.gesture.slot >= 0) {
                         auto hand = throwFor(t);
-                        hand.reed = sharedReed(patchOf(v).ops[0]);
+                        hand.reed = sharedReedPatch(patchOf(v));
                         const auto now = sampleClock + uint64_t(std::max(0, blockPos));
                         v.gesture = trk[size_t(t)].performer.press(now, sr, v.snd, i,
                             reg(v.t, v.note), v.vel, true, v.gesture.hand >= 0, hand);
@@ -1537,7 +1540,6 @@ void Engine::allOff() {
     singersStop();
     for (auto& rt : trk) {
         rt.sampler.reset();
-        rt.reedExpression = 1;
         // Voice::stop returns sampler heads and lets the final frame decay.
         rt.lastVoice = -1;
         std::memset(rt.keys, 0, sizeof rt.keys), rt.struck.none();
@@ -1548,6 +1550,7 @@ void Engine::allOff() {
         const int t = int(&rt - &trk[0]);
         if (cur && t < cur->song.nTracks) {
             const Track& track = cur->song.tracks[size_t(t)];
+            rt.reedPedal(track, 0);
             if (track.mode != MODE_DRUMS && stringPatch(track.sound(track.soundOk(rt.snd))))
                 trim.resetGain(t);
         }
@@ -2035,7 +2038,7 @@ void Engine::trackTail(int t, int i0, int i1, bool any) {
     const Track& track = cur->song.tracks[size_t(t)];
     const auto& sound = track.sound(track.soundOk(rt.snd));
     const bool continuous = track.mode != MODE_DRUMS &&
-        (sharedReed(sound.ops[0]) || stringPatch(sound));
+        (sharedReedPatch(sound) || stringPatch(sound));
     const float R = 1 - float(2 * PI * 5 / sr);
     for (int c = 0; c < 2; ++c) {
         float* b = &trackBuf[size_t((t * 2 + c) * maxBlock)];

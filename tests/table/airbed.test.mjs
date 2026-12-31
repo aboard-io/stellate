@@ -1,6 +1,7 @@
 // The airbed (ui/table/things/airbed, src/stellate88/table/Airbed.h).
 //   node tests/table/airbed.test.mjs
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { standard, start, table, usual, change, rms, peak, swell, swing, T, SR } from './harness.mjs';
 
@@ -24,6 +25,12 @@ const cents = ({ L }, note, from, n = 8000) => {
 /** seconds until it is half as loud as it will be */
 const late = r => { const full = rms(r, SR * 0.7, SR), n = 960; let k = 0; while (k < SR * 0.7 && rms(r, k, k + n) < full / 2) k += 48; return k / SR; };
 
+test('reed valves retain their sound before track bellows', async () => {
+  const e = await bed({ ...BARE, VOICE: 0 }, chord([43, 50, 60, 64], 0, 12));
+  const { L, R } = e.render(2);
+  assert.equal(createHash('sha256').update(Buffer.from(L.buffer)).update(Buffer.from(R.buffer)).digest('hex'),
+    'beddda0d67bd1f968dc67cb21795166171b8986609553f7185ce19a385982b9b');
+});
 test('one chest: four notes sink sooner than one, and each note is softer for the others', async () => {
   const one = await bed(BARE, chord([60])), four = await bed(BARE, chord([43, 50, 60, 64])); one.render(2); four.render(2);
   assert(kpa(one) > 0.8, 'one note leaves ' + kpa(one)); assert(kpa(four) < 0.6, 'four leave ' + kpa(four)); assert(kpa(four) < kpa(one) - 0.3);

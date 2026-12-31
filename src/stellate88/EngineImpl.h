@@ -340,6 +340,13 @@ struct Layers { std::vector<LayerRt> at; NoteList pre; explicit Layers(int n) : 
 
 struct Engine::TrackRt : LiveRt {
     regions::Player sampler{false};
+    // Live MIDI already writes this slot (value + 1, zero for default).
+    // Leave sampler-only CC mappings alone on tracks without shared reeds.
+    void reedPedal(const Track& tr, int16_t value) {
+        if (sharedReedPatch(tr.patch) || std::any_of(tr.sounds.begin(), tr.sounds.end(),
+                [](const Track::Sound& s) { return sharedReedPatch(s.patch); }))
+            sampler.cc[11] = value;
+    }
     // PLAYS INTO (Hands.cpp), on a track others play into: the tracks holding each key (a bit each; [0] its own voices',
     // [1 + j] its MANGLE layer j's) and when each was last struck
     uint64_t keys[1 + maxLayers][128] = {}; // (two bits a track: its sequence's, and 32 up its hand's)
@@ -350,7 +357,6 @@ struct Engine::TrackRt : LiveRt {
     bool quiet = false;             // its notes were muted at the last block
     int nextBy = -1;                // the track whose note is starting
     StruckNotes struck;             // (this block's notes at their samples)
-    float reedExpression = 1; // CC11 in a free MIDI part
     Performer performer, before; // (before: as the last take left it, for the notes of that take still ringing out)
     // the hand that slides (SlideHand.h): its moves since PLAY, the sample the last began on, and that one's dice
     uint32_t moves = 0, moveSeed = 1;

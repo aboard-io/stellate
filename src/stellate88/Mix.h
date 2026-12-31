@@ -7,6 +7,7 @@
 #pragma once
 #include "Fx.h"
 #include "Model.h"
+#include <algorithm>
 
 namespace s88 {
 
@@ -55,6 +56,10 @@ struct MixStatus {
 // The octave registration uses two accordion operators.
 inline bool sharedReed(const Op& o) {
     return o.type == OP_PHYS && o.wave >= 13 && o.wave <= 15;
+}
+
+inline bool sharedReedPatch(const Patch& p) {
+    return std::any_of(p.ops.begin(), p.ops.end(), sharedReed);
 }
 
 bool stringPatch(const Patch& p);

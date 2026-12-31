@@ -270,7 +270,6 @@ void Engine::freshTake() {
     endTake();
     for (auto& rt : trk) { // and what is counted since PLAY
         rt.sampler.reset();
-        rt.reedExpression = 1;
         rt.moves = 0; rt.starts = 0; rt.performer.arm = {};
         rt.haveVowel = false; rt.nSung = 0; rt.word = 0; rt.songWord = -1;
         for (double& f : rt.lastFollow) f = -1;
@@ -300,6 +299,7 @@ void Engine::stop() {
     queuedPreview = arrivingPreview = {};
     remixer.leaveSection();
     autoTxSec = -1; autoTxAt = -1;
+    if (cur) for (size_t t = 0; t < trk.size(); ++t) trk[t].reedPedal(cur->song.tracks[t], 0);
     if (!playing) return;
     playing = false;
     lanes.releaseHands(); // Stop and Play may arrive in one block.
@@ -361,6 +361,7 @@ void Engine::relocate(double pos) {
     for (int t = 0; t < numTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
         const Track& tr = S.tracks[size_t(t)];
+        rt.reedPedal(tr, freeForm.expressionAt(tr));
         const double D = tr.stepSize();
         rt.origin = mode == 1 ? std::floor(pos / loopLen + 1e-9) * loopLen : 0;
         rt.k = long(std::ceil((pos - rt.origin) / D - 1e-6));
@@ -655,7 +656,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
             bool over = false;
             if (fingers > 0) for (int q = 0; q < bar.n && !over; ++q) { const MNote& y = bar.e[q]; over = std::fabs(y.t - x.t) < 1e-4f && y.n < x.n && !(y.flags & (fill ? MNote::NOFILL : MNote::FILL)); }
             if (over) {
-                const double where = sharedReed(sp.ops[0]) ? scorePlace(start) : start + wentBack;
+                const double where = sharedReedPatch(sp) ? scorePlace(start) : start + wentBack;
                 const uint32_t seed = hash32(S.seed, uint32_t(playsOn[t]), 0, 0x70C4u);
                 const double lag = std::min(lasts / 4, fingers * double(touch::lags(seed | 1u, where, x.n)));
                 at += lag;
