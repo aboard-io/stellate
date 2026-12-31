@@ -56,21 +56,55 @@
   mask-image: linear-gradient(to right, transparent, black 3% 97%, transparent), linear-gradient(transparent, black 3% 97%, transparent);
   mask-composite: intersect;
 }
-.mp-portrait line { stroke: white; opacity: .24; stroke-width: 1 }
-.mp-portrait line.mp-lit { opacity: 1; stroke-width: 2 }
-.mp-portrait .ml-grip.mp-lit i, .rg.mp-lit { outline: 2px solid var(--portrait-blue); outline-offset: 1px }
-.mp-portrait .ml-grip {
-  position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%);
-  display: grid; place-items: center; cursor: ew-resize; touch-action: none; border-radius: 50%;
+/* Opacity leaves the sliders in the tab order and accessibility tree. */
+.mp-portrait :is(line, .ml-grip, .mp-point) { opacity: 0; pointer-events: none }
+@media (prefers-reduced-motion: no-preference) {
+  .mp-portrait :is(line, .ml-grip, .mp-point) { transition: opacity 120ms }
 }
-.mp-portrait .ml-grip i {
-  display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid white;
+.mp-portrait line { stroke: white; stroke-width: 1.5 }
+.mp-portrait :is(line, .ml-grip, .mp-point).mp-lit,
+.mp-portrait .mp-point.mp-moving { opacity: 1 }
+.mp-portrait:is(.mp-open, :has(.mp-pin:focus-visible)) .ml-grip,
+.mp-portrait .ml-grip.mp-lit { opacity: 1; pointer-events: auto }
+.mp-portrait .ml-grip.mp-lit i, .rg.mp-lit { outline: 2px solid var(--portrait-blue); outline-offset: 1px }
+.mp-portrait .mp-point {
+  position: absolute; transform: translate(-50%, -50%); border-radius: 50%;
+  width: 6px; height: 6px; background: var(--portrait-blue); outline: 1px solid white;
+}
+.mp-portrait .mp-point.mp-moving:not(.mp-lit) { translate: var(--travel) 0 }
+.mp-portrait .mp-point.mp-lit { box-shadow: 0 0 9px 6px var(--portrait-blue) }
+.mp-portrait :is(.mp-hit, .ml-grip) {
+  position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%);
+  display: grid; place-items: center; touch-action: none; border-radius: 50%;
+}
+.mp-portrait .mp-hit { cursor: grab }
+.mp-portrait .ml-grip { cursor: ew-resize }
+.mp-portrait button.mp-pin {
+  position: absolute; bottom: 0; right: 0; z-index: 1; padding: 0; border: 0;
+  width: 44px; height: 44px; display: grid; place-items: center; background: none; cursor: pointer;
+}
+.mp-portrait :is(.ml-grip, .mp-pin) i {
+  display: grid; place-items: center; box-sizing: border-box; width: 24px; height: 24px; border: 2px solid white;
   color: white; background: var(--portrait-blue); border-radius: 50%; font: 700 18px/1 var(--sans);
 }
-.mp-portrait .ml-grip i::before { content: "↔" }
+.mp-portrait :is(.ml-grip, .mp-pin) i::before { content: "↔" }
+.mp-portrait .mp-pin[aria-pressed=false] i { background: transparent; opacity: .75 }
+.mp-portrait .mp-pin[aria-pressed=true] i { border-radius: 6px }
+.mp-portrait :is(.ml-grip, .mp-pin):focus-visible { outline: 3px solid white; outline-offset: -4px }
+.mp-portrait .mp-label {
+  position: absolute; color: white; font: 600 11px/11px var(--sans);
+  text-align: center; overflow-wrap: anywhere; text-shadow: 0 1px 3px black; pointer-events: none;
+}
 .mp-portrait .ml-grip[aria-orientation=vertical] { cursor: ns-resize }
 .mp-portrait .ml-grip[aria-orientation=vertical] i { transform: rotate(-90deg) }
-.mp-portrait .ml-grip:focus-visible { outline: 3px solid white; outline-offset: -6px }
+.mp-portrait [aria-orientation=vertical] .mp-label { left: 42px; width: max-content; max-width: 108px; text-align: left }
+.mp-portrait [aria-orientation=vertical].mp-last .mp-label { left: auto; right: 42px; text-align: right }
+/* A name stays in its own slot as the arrow moves above it. */
+.mp-portrait [aria-orientation=horizontal] i { width: 20px; height: 20px; margin-bottom: 21px; font-size: 15px }
+.mp-portrait [aria-orientation=horizontal] .mp-label {
+  left: calc(50% + var(--offset)); transform: translateX(-50%); bottom: 0;
+  width: calc(var(--slot) - 3px); height: 22px; display: grid; align-items: center;
+}
 .mp-portrait .routed i::after {
   content: ""; position: absolute; inset: -5px; border-radius: 50%;
   background: conic-gradient(transparent calc(1turn * var(--lo)), white 0 calc(1turn * var(--hi)), transparent 0);
@@ -89,10 +123,11 @@
 .mp-card .instrument-name .instrument-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 @container portrait (width < 960px) {
   .mp-card .rg-pic { display: none }
-  .mp-card .rg > b { padding-inline-start: 9px }
+  .mp-card .rg-pile > .rg > b { padding-inline-start: 9px }
   .mp-card .g-in > .g-body { flex-basis: 49% !important }
   .mp-card .g-in > .g-cells { flex-basis: 51% }
 }
+.pl .draw .mp-card .g-sec > header:has(.instrument-name) { flex-wrap: nowrap }
 .phone > .mp-card { order: -1 }
 .phone .mp-card .g-in { flex: none }
 .phone .mp-card .g-in > .g-body, .phone .mp-card .g-in > .g-cells { flex: none !important }

@@ -10,7 +10,7 @@ const T = W.S88DawTracks;
 const ELSEWHERE = /^(level|whole|lfos|routes|padfx)/;
 
 W.S88DawDevices = g => {
-const { U, nice, color, act, paint, TR, K, Z } = g, R = W.S88DawMixing(g); let RK = null; // (it waits for the first card)
+const { U, nice, color, act, paint, TR, K, Z } = g, R = W.S88DawMixing(g), kit = W.S88InstrumentKit; let RK = null; // (it waits for the first card)
 const button = (k, name, go, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, onclick: go, ...more }, name);
 const dots = (k, name, go) => button(k, icon('more', 16), e => go(e.currentTarget), { 'aria-label': msg('daw-menu-for', { name }), 'aria-haspopup': 'menu' });
 
@@ -40,35 +40,37 @@ function mover(t) {
   const pad = S().tracks[t].mode === 3 ? U.pad : -1, id = W.S88Moving.cardOf(t, pad), all = g.soundCards(false);
   return [all.find(q => q.id === id) || all.find(q => q.id === 'lfos' + t)].filter(Boolean);
 }
-/** @param {number} t @param {string} title @param {boolean} wide */
-const headActs = (t, title, wide) => {
+/** @param {string} title */
+const allButton = title => button('all', msg('dev-all'), () => { U.wide = !U.wide; paint(); }, { 'aria-expanded': String(!!U.wide), 'aria-label': msg('dev-all-of', { name: title }) });
+/** @param {number} t @param {string} title */
+const headActs = (t, title) => {
   const small = innerWidth <= 820;
   return {
     actsW: small ? 130 : 190,
     acts: [!small && button('sound', msg('dev-replace'), () => U.toSounds(t), { title: msg('dev-replace-instrument') }),
-      button('all', msg('dev-all'), () => { U.wide = !wide; paint(); }, { 'aria-expanded': String(wide), 'aria-label': msg('dev-all-of', { name: title }) }),
+      allButton(title),
       dots('instrument.menu', title, el => menu(el, W.S88DawVoice.items(g, t, el), { label: title }))],
   };
 };
 // The compact device reads the native patch. All opens its existing deep editor.
 /** @param {number} t */
 function primary(t) {
-  const kit = W.S88InstrumentKit, tr = S().tracks[t];
-  if (!tr) return [];
+  const tr = S().tracks[t], ops = W.S88Ops;
   const drum = tr.mode === 3;
   const patch = drum ? tr.kit?.[U.pad] : tr.patch;
   if (!kit || !patch || !drum && tr.host && tr.host.id !== 'rack' || tr.mode === 4) return [];
-  const op = patch.ops?.[0], id = drum ? 'drums' : kit.instrumentId(patch);
+  const op = patch.ops?.[0], pad = drum && !patch.instrument, id = pad ? 'drums' : kit.instrumentId(patch);
   if (!id && op?.type !== 'PIANO') return [];
   const rack = id==='rack' && W.S88Hosts.at(S(),t);
   const graph = rack && S().micro?.[rack.design]?.graph;
-  const native = (!id || drum && !patch.instrument) ? {kit:[patch]} : graph ? {...patch,graph} : patch;
+  const native = (!id || pad) ? {kit:[patch]} : graph ? {...patch,graph} : patch;
   const base = ['tracks',t,...(drum ? ['kit',U.pad] : ['patch'])];
+  const panel = kit.instrumentRegistry[id || 'drums']?.panel;
   const list = kit.instrumentPanel(native).map(({binding:b,label,name,path,value,reason,graphKey}) => {
     const title = name || W.S88L10n.fromKey(label);
     if (reason) return h('span',{class:'pl-q','aria-disabled':'true',title},reason);
-    const address=graphKey ? ['micro',rack.design,...path] : base.concat(path);
-    return K(title,address,{min:b.min,max:b.max,def:b.def,value,step:1,color:color(t),
+    const {icon,hue} = panel?.controls[b.index] || {};
+    return K(title,graphKey ? ['micro',rack.design,...path] : base.concat(path),{min:b.min,max:b.max,def:b.def,value,icon,hue,step:1,
       format:(/** @type {number} */ v) => kit.formatControlValue(b,Math.round(v)),
       set:(/** @type {number} */ v,/** @type {string} */ drag) => {
         if (graphKey) {
@@ -80,19 +82,18 @@ function primary(t) {
           else g.edit(result.ops,title,drag);
           return;
         }
-        const live=W.S88Ops.get(S(),base);
-        const edits=kit.controlEdits(live,b,Math.round(v));
-        g.edit(edits.map(edit=>W.S88Ops.set(base.concat(edit.path),edit.value)),title,drag);
+        const edits=kit.controlEdits(ops.get(S(),base),b,Math.round(v));
+        g.edit(edits.map(e=>ops.set(base.concat(e.path),e.value)),title,drag);
       }});
   });
   const name = nameOf(t);
   const photo = id !== 'voice' && (patch.instrument || M.KINDS?.[op?.type]?.models) && !W.S88DawVoice?.singing(t) && W.S88ModelPictures?.photo(op,patch);
   return [{id:'primary'+t,name,title:W.S88InstrumentName?.button(t,name,SI?.of(tr).id),
-    ...photo ? W.S88ModelPictures.panel(photo,name,list) : {most:8,cls:'inst',sections:[{list}]}, ...headActs(t,name,false)}];
+    ...photo ? W.S88ModelPictures.panel(photo,name,list) : {most:8,cls:'inst',sections:[{list}]}, ...headActs(t,name)}];
 }
 /** @param {number} t */
 function instrument(t) {
-  const tr = S().tracks[t], kit = W.S88InstrumentKit;
+  const tr = S().tracks[t];
   if (!tr) return [];
   if (!U.wide) {
     const panel = primary(t);
@@ -112,7 +113,7 @@ function instrument(t) {
   if (W.S88DawVoice?.singing(t)) {
     const cards = W.S88DawSinger.panel(g, t);
     if (U.wide && cards[0] && tr.patch && kit?.instrumentId(tr.patch)) {
-      cards[0].acts.push(button('all',msg('dev-all'),()=>{ U.wide=false; paint(); },{'aria-expanded':'true'}));
+      cards[0].acts.push(allButton(nameOf(t)));
       cards[0].actsW += 60;
     }
     return cards;
@@ -121,7 +122,7 @@ function instrument(t) {
   // (a recording first, and the way to a room after it)
   if (tr.mode === 4) return every.sort((a, b) => (a.id === 'doors') - (b.id === 'doors'));
   const all = every.filter(q => q.id && !ELSEWHERE.test(q.id));
-  const wide = !!U.wide, { acts, actsW } = headActs(t, title, wide);
+  const wide = !!U.wide, { acts, actsW } = headActs(t, title);
   // (a rack, a drawn synth or a drum machine is its own panel, as a plug-in is)
   const plug = (RK ||= W.S88DawRacks(g)).card(t, { cls: 'inst', acts: acts.filter(e => e && (e.dataset.k !== 'all' || wide && (tr.mode === 3 && !!kit && !!tr.kit?.[U.pad] || tr.patch && kit?.instrumentId(tr.patch) === 'rack'))) });
   const own = { title: W.S88InstrumentName?.button(t, title, sound.id), acts, actsW, icon: sound.id, name: title };

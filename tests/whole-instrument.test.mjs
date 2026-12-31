@@ -29,9 +29,9 @@ function open(screen, height, id, pad=false, live=false) {
   /** @type {(rows:{contentRect:{width:number,height:number}}[])=>void} */
   let size = () => assert.fail('no portrait');
   const page = glass(['ui/kit/hold.js','ui/kit/plain.js','ui/kit/controls.js','ui/instrument-photos.js',
-    'ui/kit/model-pictures.js','ui/kit/model-lab.js','ui/mod-table.js','ui/mod-live.js','ui/daw-grid.js','ui/daw-devices.js'], {
+    'ui/kit/model-pictures.js','ui/kit/model-lab.js','ui/mod-table.js','ui/mod-live.js','ui/daw-grid.js','ui/instrument-name.js','ui/daw-devices.js'], {
     innerWidth:screen, innerHeight:height, S88:M, S88Doc:Doc, S88App:A, S88Ops:O,S88Schema:Reflect.get(window,'S88Schema'),
-    S88InstrumentKit:kit, S88L10n:{t:String,fromKey:String,number:String},
+    S88InstrumentKit:kit, S88Instruments:{of:()=>null}, S88Hosts:{at:()=>null}, S88D:{filterCurve:()=>()=>.5}, S88L10n:{t:String,fromKey:String,number:String},
     S88DawMixing:()=>({}), S88DawTracks:{isLevel:()=>false},
     S88Frames:{alone:(/** @type {HTMLElement} */ el)=>el,each(){}},
     matchMedia:()=>({matches:false,addEventListener(){}}),
@@ -45,11 +45,15 @@ function open(screen, height, id, pad=false, live=false) {
   });
   const {win,root}=page;
   const grid=Reflect.get(win,'S88DawGrid')({U:{open:new Set()}});
+  /** @type {HTMLElement[]} */
+  const made=[];
   const device=Reflect.get(win,'S88DawDevices')({
     U:{t:0,pad:1,open:new Set()},TR:{midiInto:()=>-1},nice:String,tint:String,color:String,
     edit:A.editBy, soundCards:()=>[],
     K(/** @type {string} */ label,/** @type {string[]} */ path,/** @type {object} */ options) {
-      return Reflect.get(win,'S88Controls').control({label,id:path.join('.'),k:path.at(-1),...options});
+      const bar=Reflect.get(win,'S88Controls').control({label,id:path.join('.'),k:path.at(-1),...options});
+      made.push(bar);
+      return bar;
     },
     D:{lay(/** @type {HTMLElement} */ el,/** @type {object[]} */ cards,/** @type {object} */ opts) {
       Object.assign(el,{clientWidth:width,clientHeight:dock});
@@ -87,7 +91,7 @@ function open(screen, height, id, pad=false, live=false) {
   assert.ok(iw<=w+.01 && ih<=h+.01);
   if(phone) assert.equal(iw,w);
   console.log(screen,height,'image',iw,ih,'controls',controls,rows);
-  return {...page,bars,grips,size,img,w,ih};
+  return {...page,bars,grips,size,img,w,ih,redraw:()=>{made.length=0; device.draw(root); return made;}};
 }
 
 test('whole dock at three sizes and after enlarging',()=>{
@@ -111,6 +115,7 @@ test('all 44 px targets stay apart and off the image at both limits',()=>{
     const box=pictures.layout(w,h,8);
     for(let i=0;i<8;i++) for(const a of [0,1]) {
       const [x,y]=box.at(i,a);
+      assert.ok(x+22<=w-44 || y+22<=h-44,'corner switch');
       assert.ok(x>=22 && x<=w-22 && y>=22 && y<=h-22);
       assert.ok(x+22<=box.left+.01 || x-22>=w-box.left-.01 || y+22<=box.top+.01 || y-22>=h-box.top-.01);
       for(let j=0;j<i;j++) for(const b of [0,1]) {
@@ -221,4 +226,144 @@ test('Play mounts eight live grips and follows changes from the host',()=>{
   assert.equal(grips[0].getAttribute('aria-valuenow'),'34');
   grips[0].focus(); key('ArrowUp');
   assert.equal(values.hardness,35);
+});
+
+test('rest, pointer, keyboard and the corner switch leave handles accessible throughout',()=>{
+  const {root,grips,bars,win,redraw}=open(390,844,'concert-grand');
+  const box=root.querySelector('.mp-portrait'), pin=box.querySelector('.mp-pin');
+  const opened=()=>box.classList.contains('mp-open');
+  assert.equal(opened(),false);
+  assert.match(sheet,/\.mp-portrait :is\(line, \.ml-grip, \.mp-point\) \{ opacity: 0; pointer-events: none/);
+  assert.match(sheet,/@media \(prefers-reduced-motion: no-preference\)\s*\{[^}]*transition: opacity/);
+  assert.equal(box.querySelector('.mp-lit'),null);
+  for(const grip of grips) {
+    assert.equal(grip.getAttribute('role'),'slider');
+    assert.equal(grip.getAttribute('tabindex'),'0');
+    assert.equal(grip.getAttribute('aria-hidden'),null);
+    assert.equal(grip.querySelector('.mp-label').textContent,grip.getAttribute('aria-label'));
+  }
+  const Event=Reflect.get(win,'Event');
+  box.dispatchEvent(new Event('pointerenter',{pointerType:'mouse'}));
+  assert.ok(opened());
+  box.dispatchEvent(new Event('pointerleave',{pointerType:'mouse'}));
+  assert.ok(!opened());
+  grips[0].focus();
+  assert.ok(opened());
+  bars[1].focus();
+  assert.ok(!opened());
+  assert.equal(box.querySelectorAll('.ml-grip.mp-lit').length,1);
+  assert.ok(grips[1].classList.contains('mp-lit'));
+  assert.equal(box.querySelectorAll('line.mp-lit').length,1);
+  assert.equal(box.querySelectorAll('.mp-point.mp-lit').length,1);
+  bars[1].blur();
+  assert.equal(box.querySelector('.mp-lit'),null);
+  assert.equal(pin.getAttribute('aria-pressed'),'false');
+  assert.ok(pin.getAttribute('aria-label') && pin.getAttribute('aria-description') && pin.getAttribute('title'));
+  assert.match(sheet,/button\.mp-pin \{[^}]*width: 44px; height: 44px/);
+  pin.click();
+  box.dispatchEvent(new Event('pointerleave',{pointerType:'mouse'}));
+  assert.ok(opened());
+  redraw();
+  const again=root.querySelector('.mp-pin');
+  assert.equal(again.getAttribute('aria-pressed'),'true');
+  assert.ok(root.querySelector('.mp-open'));
+  again.click();
+  assert.equal(root.querySelector('.mp-open'),null);
+});
+
+test('touch preview expires three seconds after the last finger lifts',()=>{
+  const {root,hand,wait,redraw}=open(390,844,'trumpet');
+  const box=root.querySelector('.mp-portrait');
+  const finger=hand('touch');
+  finger.down(box,5,5).up();
+  wait(2800);
+  finger.down(box,6,6);
+  wait(3100);
+  assert.ok(box.classList.contains('mp-open'));
+  finger.up();
+  wait(1000);
+  redraw();
+  wait(1999);
+  assert.ok(root.querySelector('.mp-open'));
+  wait(1);
+  assert.equal(root.querySelector('.mp-open'),null);
+});
+
+test('a first touch at a shared body point takes either axis immediately with one undo',()=>{
+  for(const vertical of [false,true]) {
+    const {root,bars,hand,wait}=open(390,844,'concert-grand');
+    const box=root.querySelector('.mp-portrait'), stem=box.querySelector('line');
+    const x=Number(stem.getAttribute('x1')), y=Number(stem.getAttribute('y1'));
+    const index=vertical?4:0, bar=bars[index], start=bar.stands(), depth=Doc.history.length;
+    const before=JSON.stringify(M.song);
+    assert.ok(!box.classList.contains('mp-open'));
+    const finger=hand('touch').down(box,x,y).move(x+(vertical?0:15),y-(vertical?15:0));
+    assert.ok(bar.stands()>start);
+    assert.equal(box.querySelector('.ml-grip.mp-lit').getAttribute('aria-label'),bar.getAttribute('aria-label'));
+    finger.move(x+25,y-25).up();
+    assert.equal(Doc.history.length,depth+1);
+    wait(3000);
+    assert.equal(box.querySelector('.mp-lit'),null);
+    assert.ok(!box.classList.contains('mp-open'));
+    Doc.undo();
+    assert.equal(JSON.stringify(M.song),before);
+  }
+});
+
+test('a slider in motion lights just its own endpoint, an LFO moves just a mark',()=>{
+  const {bars,grips,root,hand}=open(1440,900,'concert-grand');
+  const box=root.querySelector('.mp-portrait'), point=box.querySelector('.mp-point');
+  const drag=hand().down(bars[0],0,0).move(12,0);
+  assert.equal(box.querySelector('.ml-grip.mp-lit'),grips[0]);
+  assert.equal(box.querySelectorAll('line.mp-lit').length,1);
+  assert.equal(box.querySelector('.mp-point.mp-lit'),point);
+  assert.equal(point.style.left,box.querySelector('line.mp-lit').getAttribute('x1')+'px');
+  drag.up();
+  bars[0].blur();
+  bars[0].modulated(.1,[0,1]);
+  assert.equal(box.querySelector('.mp-point.mp-moving'),point);
+  const travel=point.style.getPropertyValue('--travel');
+  bars[0].modulated(.9,[0,1]);
+  assert.notEqual(point.style.getPropertyValue('--travel'),travel);
+  assert.equal(box.querySelector('.mp-lit'),null);
+  assert.ok(!box.classList.contains('mp-open'));
+  bars[0].modulated(null,[0,1]);
+  assert.equal(box.querySelector('.mp-moving'),null);
+});
+
+test('every main slider renders its declared shared icon for all instruments',()=>{
+  const {redraw,win}=open(1440,900,'concert-grand');
+  const icons=Reflect.get(win,'S88Controls').ICONS;
+  let total=0;
+  for(const {id,panel,bindings} of Object.values(kit.instrumentRegistry)) {
+    const song=M.initSong(1);
+    song.tracks[0].patch=M.patch(kit.projectFamilyControls(kit.createInstrument(panel),bindings));
+    assert.ok(Doc.load(song),id);
+    const rows=redraw();
+    assert.equal(rows.length,8,id);
+    for(const [i,c] of panel.controls.entries()) {
+      const name=id+'.'+c.key;
+      assert.ok(c.icon && c.icon!=='dial' && Object.hasOwn(icons,c.icon),name);
+      const svg=rows[i]?.querySelector('.rg-pic span')?.innerHTML;
+      assert.ok(svg?.includes('d="'+icons[c.icon]+'"'),name);
+      total++;
+    }
+  }
+  assert.equal(total,172*8);
+});
+
+test('phone headers stay on one line and both kinds of slider have the same inset',()=>{
+  const {root,redraw}=open(390,844,'concert-grand');
+  for(const name of ['Grand piano','Trumpet','Harpsichord']) {
+    const song=structuredClone(M.song);
+    song.tracks[0].patch.name=name+', model';
+    assert.ok(Doc.load(song));
+    redraw();
+    const head=root.querySelector('.mp-card header');
+    assert.equal(head.querySelector('.instrument-label').textContent,name);
+    assert.ok(head.querySelector('[data-k="all"]'));
+  }
+  assert.match(sheet,/\.mp-card \.g-sec > header:has\(\.instrument-name\) \{ flex-wrap: nowrap/);
+  assert.match(sheet,/\.mp-card \.instrument-name \.instrument-label \{[^}]*white-space: nowrap; text-overflow: ellipsis/);
+  assert.match(sheet,/@container portrait \(width < 960px\) \{\s*\.mp-card \.rg-pic \{ display: none \}\s*\.mp-card \.rg-pile > \.rg > b \{ padding-inline-start: 9px/);
 });
