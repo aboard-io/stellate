@@ -18,7 +18,6 @@ def wild(model, knobs, e)
 end
 let SHOUT = 0
 let CROWD = 1
-let ANSWER = 2
 let SYRINX = 3
 let GEARS = 4
 let PRESS = 5

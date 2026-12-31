@@ -1,3 +1,4 @@
+import {render,plugins,copy} from './site-plugins.mjs';
 import '../ui/kit/plain.js';
 import { cardCopy, cardKey, requireCards } from './site-copy.mjs';
 import {ids} from '../apps/gallery.mjs';
@@ -103,6 +104,7 @@ const sources = /** @type {const} */ ([
   ['Project','Stellate','Browse the public repository, including its README and build instructions.',''],
   ['Project','License','Read the MIT license for Stellate.','blob/next/LICENSE'],
   ['Project','Architecture','Follow the connections between the interface and the engine.','blob/next/docs/ARCHITECTURE.md'],
+  ['Code','Plug-ins',copy('code'),'tree/next/plugins'],
   ['Code','Audio engine','Explore the native source.','tree/next/src'],
   ['Code','Web app','Find the studio interface and browser entry points.','tree/next/ui'],
   ['Code','Instruments','Explore the instrument definitions.','tree/next/instruments'],
@@ -136,7 +138,7 @@ requireCards([
 if (!check) mkdirSync(file('site/media/apps'), {recursive:true});
 for (const {image} of apps) emit(image,readFileSync(file('ui/kit/shelf/'+image.slice('media/apps/'.length))));
 /** @param {string} href */
-const pathKey = href => href.startsWith('apps/') ? href : href.slice(repo.length).replace(/^\//,'') || 'repository';
+const pathKey = href => href.startsWith('index.html#') ? href.slice(11) : href.startsWith('apps/') ? href : href.slice(repo.length).replace(/^\//,'') || 'repository';
 /** @param {string} name */
 function grid(name) {
   const groove = required(grooves.find(g=>g.name.toLowerCase()===name.toLowerCase()));
@@ -159,7 +161,7 @@ const shortcuts = current => '<button class="pl-b find-toggle" hidden aria-expan
   const icon = Reflect.get(globalThis,'S88Plain').ICONS[required(symbols[i])];
   return `<a class="pl-b" data-kind="${key}" href="find-${key}.html" title="Find ${title}"${key===current?' aria-current="page"':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg>${labels[i]}</a>`;
 }).join('')+'</div>';
-const home=read('site/index.html').replace(/<!-- shortcuts:start -->[\s\S]*?<!-- shortcuts:end -->/,'<!-- shortcuts:start -->'+shortcuts('')+'<!-- shortcuts:end -->');
+const home=render(read('site/index.html')).replace(/<!-- shortcuts:start -->[\s\S]*?<!-- shortcuts:end -->/,'<!-- shortcuts:start -->'+shortcuts('')+'<!-- shortcuts:end -->');
 if (!home.includes('<!-- find:start -->')) throw Error('Missing homepage directory');
 const previews = demos.map(({name,about,href,image})=>
   `<a href="${href}">${image ? `<img src="${image}" width="870" height="600" loading="lazy" alt="">` : ''}<h3>${esc(name)}</h3><p>${esc(about)}</p></a>`).join('\n');
@@ -168,15 +170,25 @@ emit('index.html',home.replace(/<!-- demos:start -->[\s\S]*?<!-- demos:end -->/,
 <h2>What do you need<span>?</span></h2>
 <div class="directory">${directory}</div></section>
 <!-- find:end -->`));
-for (const [key,title,hero,description,rows] of pages) {
-  const heading = 'Find '+title;
+// The plug-in subdirectory has its own link in the collection.
+const collection = plugins.map(({id,group,name,about,image})=>({
+  group,name,about,image,href:'index.html#plugin-'+id,tags:'plug-ins VST3 Audio Unit AU CLAP Mac'
+}));
+for (const {image} of collection) {
+  if (!existsSync(file('site/'+image))) throw Error('Missing plug-in picture '+image);
+}
+const directories = pages.slice();
+directories.push(['plugin','a plug-in','room',copy('intro'),collection]);
+for (const [key,title,hero,description,rows] of directories) {
+  const heading = key==='plugin' ? copy('find') : 'Find '+title;
   const results = rows.map(({group,name,about,href,image,tags})=>{
+    if (href===repo+'/tree/next/plugins') tags='Mac AU Audio Unit CLAP VST3 '+plugins.map(p=>p.name).join(' ');
     const id = href.slice(app.length);
     const shared = sharedCard(key,group,href);
     const details = key==='genre' ? about : id.startsWith('gm:') ? 'GM '+required(items.find(i=>i.id===id)).ref : '';
     if (shared) about = cardCopy(id);
     const art = image ? `<img loading="lazy" src="${image}" alt="" width="480" height="300">` : href.includes('#grooves:') ? grid(name) : '';
-    return `<a class="result" href="${esc(href)}" data-address="${esc(href.startsWith(app)?id:pathKey(href))}" data-tags="${esc(tags||'')}">${art}<small>${esc(group)}</small><h3>${esc(name)}</h3><p${shared?' data-copy="'+cardKey(id)+'"':''}>${esc(about)}</p>${details?'<div class="facts">'+esc(details)+'</div>':''}</a>`;
+    return `<a class="result" href="${esc(href)}" data-address="${esc(href.startsWith(app)?id:pathKey(href))}" data-tags="${esc(tags||'')}">${art}<small>${esc(group)}</small><h3>${esc(name)}</h3><p${shared?' data-copy="'+cardKey(id)+'"':key==='plugin'?' data-copy="web-plugin-'+href.split('#plugin-')[1]+'"':''}>${esc(about)}</p>${details?'<div class="facts">'+esc(details)+'</div>':''}</a>`;
   });
   const groups = [...new Set(rows.map(r=>r.group))].sort((a,b)=>a.localeCompare(b));
   emit('find-'+key+'.html',`<!doctype html>

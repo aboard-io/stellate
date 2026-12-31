@@ -1,0 +1,10 @@
+{
+  "cabinet-15-wind": ["904alowpass.cut.b", "904alowpass.ladder.res", "903anoise.white.amt", "995attenuators.g1.amt", "911envelope1.hold.rise", "911envelope1.esus.v", "902vca.out.amt", "995attenuators.g2.amt"],
+  "cabinet-55-bass": ["904alowpass.cut.b", "904alowpass.ladder.res", "cp3mixer.g1.amt", "cp3mixer.g2.amt", "911envelope1.hold.rise", "911envelope1.esus.v", "cp3mixer.out.amt", "cp3mixer.g3.amt"],
+  "cabinet-55-bell": ["1630shifter.shift.a", "921bosc2.freq.v", "cp3mixer.g1.amt", "cp3mixer.g2.amt", "911envelope1.hold.rise", "911envelope1.hold.fall", "cp3mixer.out.amt", "911envelope1.esus.v"],
+  "matrix-cabinet-duet": ["1045voice1.cut.v", "1045voice1.ladder.res", "1045voice2.cut.v", "1045voice2.ladder.res", "1045voice1.e1a.v", "1045voice2.e1a.v", "1045voice1.lvl.amt", "1045voice2.lvl.amt"],
+  "matrix-cabinet-ping": ["1047filter.freq.v", "1047filter.res.v", "1047filter.knock.amt", "1047filter.fa1.b", "1003envelopes.e1a.v", "1003envelopes.e1s.v", "output.i.amt1", "1027sequencer.hz.hz"],
+  "matrix-cabinet-wind": ["1047filter.freq.v", "1047filter.res.v", "1047filter.ra.b", "1047filter.fa1.b", "1003envelopes.e1a.v", "1003envelopes.e1s.v", "output.i.amt1", "1016noise.bw.amt"],
+  "west-cabinet-arcs": ["261complex.low.b", "261complex.high.b", "261complex.fm.b", "259complex2.timbre.b", "292gates1.off1.v", "292gates1.off2.v", "207mixer.g1.amt", "261complex.warp.b"],
+  "west-suitcase-tides": ["208oscillator.timbre.b", "208oscillator.fm.b", "208oscillator.sym.b", "208oscillator.order.x", "208envelope.f1.rise", "208envelope.f1.fall", "207mixer.g1.amt", "207mixer.g2.amt"]
+}

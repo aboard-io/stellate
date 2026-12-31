@@ -29,7 +29,7 @@ function address(key) {
 }
 /** @param {Part} part @param {string} format */
 function identity([id,name,code],format) {
-  const fx = id !== 'stellate', type = fx ? 'aufx' : 'aumu';
+  const fx = id === 'effects-grid' || id === 'loop-lab', type = fx ? 'aufx' : 'aumu';
   const deviceID = format==='clap' ? 'com.stellate.vst.'+id : format==='au' ?
     hex(enc.encode(type+code+'Stlt')) : 'ABCDEF019182FAEB'+hex(enc.encode('Stlt'+code));
   const ext = format==='clap'?'clap-preset':format==='au'?'aupreset':'vstpreset';
@@ -148,7 +148,7 @@ async function decode(data,deviceID) {
   /** @type {Song} */
   const song=JSON.parse(s.song);
   const track=song.tracks?.[0];
-  if (!track || song.tracks.length!==1 || (d.fx && parts[track.inserts?.[0]?.type]?.[0]!==d.id)) throw invalid;
+  if (!track || song.tracks.length!==1 || (d.fx && (!track.inserts?.length || (d.id==='loop-lab' && track.inserts[0]?.type!=='LOOPLAB')))) throw invalid;
   // The native instrument plays compiled nets. The editor needs the live
   // TABLE operator to find the voice that supplied the rack's inserts.
   if (!d.fx && s.doc && track.patch?.ops) {
@@ -161,12 +161,24 @@ async function decode(data,deviceID) {
   }
   return {song,track,fx:d.fx,id:d.id};
 }
-/** @param {Bus} strip */
-function joined(strip) {
-  const xs=strip.inserts || [], joins=strip.joins;
-  return xs.some(x=>x.send || x.sendSteps?.length) || (joins && (joins.length!==Math.max(0,xs.length-1) ||
-    xs.some((x,i)=>i && !joins.some(j=>j.from===xs[i-1]?.cell && j.to===x.cell)) ||
-    joins.some(j=>j.kind!=='all' || j.level!==100 || j.levels?.length || j.levelDepth)));
+/** @type {S88InstrumentKitApi} */
+const instruments=Reflect.get(root,'S88InstrumentKit');
+/** @param {Track} tr */
+function family(tr) {
+  if(tr.mode===3) return 'drums';
+  const patch=tr.patch;
+  if(['PIANO','PHYS','GUITAR','PLUCK','HAND','STRUCK','WIND','BRASS','BUILT','NET'].includes(patch.ops?.[0]?.type||'') ||
+     ['taiko','melodic-tom','kettle-drum','gm-kit'].includes(patch.instrument?.id||'')) return 'model';
+  if(patch.instrument) return patch.instrument.family;
+  const id=instruments && instruments.instrumentId(patch);
+  if(id && instruments.instrumentRegistry[id]) return instruments.instrumentRegistry[id].family;
+  const op=patch.ops?.[0], type=op?.type;
+  if(patch.sampler || ['SPLICE','SAMPLE','SPECTRA'].includes(type)) return 'sampler';
+  if(type==='TABLE' && op?.live) return 'rack';
+  if(type==='VECTOR'||type==='TABLE'&&!['BASICS','COMBINED','PD'].includes(op?.table || '')) return 'cubic';
+  if(['FM','FM4','FM6'].includes(type)) return 'fm';
+  if(['VOICE','FORMANT'].includes(type)) return 'voice';
+  return type==='DRUM'?'drums':'analog';
 }
 // A ROM card label describes a factory bank. cardIn identifies an inserted card.
 const bank=globalThis.S88PluginBank;
@@ -351,7 +363,7 @@ function plan(source,opts) {
     const active=channelLanes(source,index,bus);
     channels.push({devices,lanes});
     const original=source.tracks[index], tr=bus?undefined:played.tracks[index];
-    const grid=joined(strip), internal=!!tr && tr.mode!==4 && (grid || strip.inserts?.some(x=>x.type!=='OFF' && !parts[x.type]));
+
     /** @param {Part} part @param {number} slot @param {Insert} [x] */
     function device(part,slot,x) {
       const d=identity(part,format);
@@ -361,11 +373,11 @@ function plan(source,opts) {
       if (!single.tracks[0]) throw Error("Missing track");
       const track=Object.assign(single.tracks[0],x ? {} : tr,{level:100,pan:0,solo:0,mute:0,
         midiCh:1,midiPort:0,midiLocal:1,out:0,vca:0,sends:[],cur:0,patterns:[{len:16,notes:[]}],
-        inserts:x?[x]:internal?tr?.inserts:[],joins:internal&&!x?strip.joins:undefined,
+        mode:x?4:tr?.mode,inserts:x?strip.inserts:[],joins:x?strip.joins:undefined,
         clips:[],free:undefined,freeClips:undefined,playsInto:-1});
       if (!x) for (const key of shared)
         if (Reflect.get(played,key)!=null) Reflect.set(single,key,Reflect.get(played,key));
-      /** @type {Record<string,{path:(string|number)[],t:number[]}[]>} */
+      /** @type {Record<string,{path:(string|number)[],t:number[],or?:number,label?:string}[]>} */
       const map={};
       /** @type {Record<string,number>} */
       const timing={};
@@ -375,7 +387,54 @@ function plan(source,opts) {
       });
       /** @type {Parameter[]} */
       const params=[];
-      for (const [key,id,k,table,scale] of part[3]) {
+      if(!x && original && instruments) {
+        const pad=original.mode===3;
+        const patch=pad?original.kit?.[0]:original.patch;
+        // Prerequisites are commands for the app. Sending them on the
+        // first automation event would switch voices or reset sustain.
+        const bands=['low','mid','mid2','high'];
+        if(patch) for(const {binding:b,graphKey,reason} of instruments.instrumentPanel(pad?{kit:[patch]}:patch)) {
+          if(graphKey||reason) continue;
+          const key='main.'+b.role;
+          if(instruments.controlEdits(patch,b,b.def).length>1) {
+            const band=bands.shift();
+            if(!band) {
+              map[key]=[{path:['tracks',0,'pan'],t:[-100,100],or:0,label:'Pan'}];
+              continue;
+            }
+            const eq={...Reflect.get(track,'eq')};
+            eq[band]??=64;
+            Reflect.set(track,'eq',eq);
+            map[key]=[{path:['tracks',0,'eq',band],t:[0,127],
+              label:band==='low'?'Warmth':band==='mid'?'Midrange':band==='mid2'?'Presence':'Treble'}];
+            continue;
+          }
+          const n=b.unit==='ms'?b.max-b.min:1;
+          const {path,value}=instruments.controlEdit(b,b.def);
+          const t=Array.from({length:n+1},(_,i)=>instruments.controlEdit(b,b.min+i*(b.max-b.min)/n).value);
+          const bipolar=['tuningCents','fine','singFine','vowel'].includes(String(path.at(-1)));
+          map[key]=[{path:['tracks',0,...(pad?['kit',0]:['patch']),...path],t,or:bipolar?0:value}];
+        }
+      }
+      for (const [key,id,k,defaultTable,scale] of part[3]) {
+        let table=defaultTable;
+        if(key.startsWith('main.')) {
+          const move=map[key]?.[0];
+          if(!move) continue;
+          const sourceValue=single;
+          const value=move.path.reduce((/** @type {unknown} */ obj,step)=>
+            obj && typeof obj==='object'?Reflect.get(obj,step):undefined,sourceValue)??move.or;
+          if(Number.isFinite(value)) {
+            const a=Number(move.t[0]), z=Number(move.t.at(-1)), v=Number(value);
+            if(v<Math.min(a,z) || v>Math.max(a,z)) {
+              if(move.path.at(-1)==='fine') move.t=[v-50,v+50];
+              else if(v>z) move.t.push(v);
+              else move.t.unshift(v);
+            }
+            params.push({key,id:address(id),value:position(move.t,v),scale,table:move.t,points:[]});
+          }
+          continue;
+        }
         let value;
         if (key.startsWith('model:')) {
           const control=key.slice(6), inst=track.patch?.instrument;
@@ -390,7 +449,16 @@ function plan(source,opts) {
               t:scope==='fine'?range.map(x=>x+(track.patch.tuningCents || 0)):range});
           }
           value=(inst.controls[control]-Number(range[0]))/(Number(range[1])-Number(range[0]));
-        } else if (x) value=Number(k>=0 ? x.p?.[k]:x[key]);
+        } else if (x) {
+          const cell=strip.inserts?.[Number(key.match(/^(\d+)\./)?.[1]||0)];
+          if(!cell) continue;
+          if(k>=0 && cell.type==='LOOPLAB') {
+            const deck=parts.LOOPLAB?.[3].find(q=>q[2]===k);
+            if(!deck) continue;
+            table=deck[3];
+          } else if(k>=6 && k!==8 && !(cell.type==='FUZZLAB'&&k===157)) continue;
+          value=Number(k>=0 ? cell.p?.[k]:cell[key.replace(/^\d+\./,'')]);
+        }
         else value=Number(key==='decay'?track.decay:track.patch?.[key==='cutoff'?'cut':key==='env'?'fenv':key]);
         if (!Number.isFinite(value)) continue;
         if (!key.startsWith('model:')) value=position(table,value);
@@ -423,18 +491,17 @@ function plan(source,opts) {
       if (outputs?.bus!=null || (outputs?.parts?.length || 0)>1 || Object.keys(original?.units || {}).length)
         bounce='the rack plays several engine tracks';
       else if (external(tr,played,active) || original && external(original,source,active)) bounce='external sound file or recording';
-      else if (!parts.track || !device(parts.track,-1)) bounce='state exceeds 16 MiB';
+      else {
+        const part=parts[family(original || tr)];
+        if (!part) bounce='unavailable instrument';
+        else if (!device(part,-1)) bounce='state exceeds 16 MiB';
+      }
     }
-    if (!bounce && mode==='plugins' && !internal) {
-      if (grid) left.push(name+': the joined grid needs multiple paths. Its Labs are in series.');
-      for (const [i,x] of (strip.inserts || []).entries()) {
-        if (!x || x.type==='OFF') continue;
-        const part=parts[x.type];
-        if (!part) { left.push(name+': no plug-in for '+x.type); continue; }
-        if (!device(part,i,model.insert(x))) {
-          if (tr) bounce='Lab state exceeds 16 MiB';
-          else left.push(name+': Lab state exceeds 16 MiB');
-        }
+    const first=strip.inserts?.find(x=>x && x.type!=='OFF');
+    if (!bounce && mode==='plugins' && first) {
+      if(!parts.GRID || !device(parts.GRID,0,first)) {
+        if(tr) bounce='Grid state exceeds 16 MiB';
+        else left.push(name+': Grid state exceeds 16 MiB');
       }
     }
     if (tr && original && (tr.mode===4 || bounce)) {
@@ -479,10 +546,13 @@ function plan(source,opts) {
     for (const lane of automation) {
       const g=lane.target;
       if (!lane.points?.length || g.param==='bpm') continue;
-      const key=g.param.replace(/^bus_/,'').replace(/^cut$/,'cutoff');
       const slot=g.slot ?? (g.module==='insert'?g.k:-1);
-      const target=devices.find(d=>d.slot===slot);
-      const p=target?.params.find(q=>q.key===key || q.key==='control.'+key || q.key==='model:'+key);
+      const raw=g.param.replace(/^bus_/,'').replace(/^control\./,'');
+      const type=strip.inserts?.[Number(slot)]?.type;
+      const key=type ? bank.macros[type]?.[raw] || raw : raw.replace(/^cut$/,'cutoff');
+      const target=devices.find(d=>d.slot===(Number(slot)>=0?0:-1));
+      const addressKey=Number(slot)>0?slot+'.'+key:key;
+      const p=target?.params.find(q=>q.key===addressKey || q.key==='control.'+addressKey || q.key==='model:'+key);
       const mix=!(Number(g.pad)>=0) && /^(level|pan|send[A-P])$/.test(key);
       const base=key==='level'?(strip.level??80)/100:key==='pan'?((strip.pan||0)+100)/200:
         key.startsWith('send')?(strip.sends?.[key.charCodeAt(4)-65] || 0)/100:p?.value??.5;
@@ -638,9 +708,18 @@ async function restore(tree,song,get) {
       const part=Object.values(parts).find(p=>p[0]===d.id);
       for (const param of child.children.find(x=>x.tag==='Parameters')?.children || []) {
         const key=part?.[3].find(p=>address(p[1])===Number(param.attrs.parameterID))?.[0];
-        if (param.attrs.id && key) targets.set(param.attrs.id,{...home,...(d.fx?{module:group?'bus':'insert',slot:inserts.length}:{}),param:key.replace(/^control\./,'')});
+        if (param.attrs.id && key) {
+          const slot=Number(key.match(/^(\d+)\./)?.[1]||0);
+          const field=key.replace(/^(control|\d+)\./,'');
+          const type=d.track.inserts?.[slot]?.type;
+          const name=type && Object.keys(bank.macros[type]||{}).find(k=>bank.macros[type]?.[k]===field);
+          targets.set(param.attrs.id,{...home,...(d.fx?{module:group?'bus':'insert',slot}:{}),param:name || field});
+        }
       }
-      if (d.fx) inserts.push(d.track.inserts?.[0]);
+      if (d.fx) {
+        inserts.push(...(d.track.inserts||[]));
+        if(d.track.joins) Object.assign(strip,{joins:d.track.joins});
+      }
       else if (!group) {
         const {patterns,name,level,pan,sends,sendPre,out,mute,solo,color}=strip;
         Object.assign(strip,d.track,{patterns,name,level,pan,sends,sendPre,out,mute,solo,color});

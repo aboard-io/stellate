@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { programs as archived } from '../tools/micro-programs.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ui = f => join(root, 'ui', f);
@@ -231,10 +232,11 @@ for (const simd of [false, true]) {
 }
 
 // 8. Factory S88Micro.PORTED programs sweep (every program where canCompile(p) is true!)
-const portedNames = Object.keys(MC.PORTED);
+const programs = { ...archived(true), ...MC.PORTED };
+const portedNames = Object.keys(programs);
 let portedCount = 0;
 for (const nm of portedNames) {
-  const p = MC.PORTED[nm];
+  const p = programs[nm];
   if (!MW.canCompile(p)) continue;
   ++portedCount;
   compareProg(`PORTED:${nm}`, p, p.defaults, { simd: portedCount % 2 === 0, tol: 2e-5, n: 1024 });

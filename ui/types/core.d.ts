@@ -1399,7 +1399,7 @@ interface S88ScoreEngraveApi {
   loadFont(id: ScoreFontId, baseUrl?: string): Promise<boolean>;
   ghostMark(kind: 'note' | 'rest', dur: string, x: number, y: number, sp: number, col?: string, font?: ScoreFontId): string;
   measureWindow(staves: unknown[], bars: ScoreRenderOptions): {
-    height: number; gapAfter: number; tops: number[];
+    height: number; gapAfter: number; tops: number[]; beamed: boolean;
   } | null;
   engrave(input: ScoreDoc | unknown[], opts?: ScoreRenderOptions): EngravedScore | null;
   engraveWindow(staves: unknown[], bars: ScoreRenderOptions): EngravedScore | null;

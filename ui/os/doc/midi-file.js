@@ -270,9 +270,49 @@ function body(h) {
   const { p, ch } = h, ev = h.events.slice(), T = (/** @type {number} */ t) => Math.round(t * PPQ), bends = p.notes.some((/** @type {any} */ n) => n.b), most = bends ? Math.min(24, Math.ceil(Math.max(2, ...p.notes.flatMap((/** @type {any} */ n) => n.b ? n.b.filter((/** @type {number} */ _, /** @type {number} */ i) => i % 2).map(Math.abs) : [0])))) : 2;
   if (most > 2) for (const [c, v] of [[101, 0], [100, 0], [6, most], [38, 0], [101, 127], [100, 127]]) ev.push({ at: 0, o: -1, b: [0xB0 | ch, c, v] });
   let was = 8192; const bend = (/** @type {number} */ at, /** @type {number} */ st) => { const v = clamp(8192 + Math.round(st / most * 8192), 0, 16383); if (v !== was) ev.push({ at, o: 1.5, b: [0xE0 | ch, v & 127, v >> 7] }); was = v; };
-  p.notes.forEach((/** @type {any} */ n, /** @type {number} */ i) => {
-    const a = T(n.t), e = Math.max(a + 1, T(n.t + n.d)), next = p.notes[i + 1], over = next ? Math.min(e, Math.max(a, T(next.t))) : e;
-    if (bends) { bend(a, n.b ? lineAt(n.b, 0) : 0); if (n.b) for (let q = a + 20; q < over; q += 20) bend(q, lineAt(n.b, (q - a) / PPQ)); }
+  // MIDI releases a key in arrival order. Keep each pitch in its own
+  // chord slots, sorting only its unisons by the tick actually emitted.
+  /** @typedef {{t:number, d:number, n:number, v:number, b?:number[], p?:number[], w?:string}} Hit */
+  /** @type {Hit[]} */
+  const notes = p.notes.slice();
+  notes.sort((a, b) => T(a.t) - T(b.t));
+  /** @param {Hit} n */
+  const end = n => Math.max(T(n.t) + 1, T(n.t + n.d));
+  for (let i = 0; i < notes.length;) {
+    const first = notes[i];
+    if (!first) break;
+    const a = T(first.t);
+    /** @type {Map<number, number[]>} */
+    const slots = new Map();
+    let j = i;
+    while (j < notes.length) {
+      const note = notes[j];
+      if (!note || T(note.t) !== a) break;
+      const pitch = note.n, group = slots.get(pitch);
+      if (group) group.push(j);
+      else slots.set(pitch, [j]);
+      ++j;
+    }
+    for (const group of slots.values()) if (group.length > 1) {
+      const hits = group.map(k => notes[k]).filter(n => n !== undefined);
+      hits.sort((x, y) => end(x) - end(y));
+      for (const [index, k] of group.entries()) {
+        const hit = hits[index];
+        if (hit) notes[k] = hit;
+      }
+    }
+    // Pitch bend is per channel. An unbent chord mate cannot cancel it.
+    if (bends) {
+      const hit = notes.slice(i, j).find(n => n.b);
+      if (hit?.b) {
+        const next = notes[j], over = next ? Math.min(end(hit), T(next.t)) : end(hit);
+        for (let q = a; q < over; q += 20) bend(q, lineAt(hit.b, (q - a) / PPQ));
+      } else bend(a, 0);
+    }
+    i = j;
+  }
+  notes.forEach(n => {
+    const a = T(n.t), e = end(n);
     if (n.p) { let z = -1; for (let q = a; q < e; q += 40) { const v = clamp(Math.round(lineAt(n.p, (q - a) / PPQ)), 0, 127); if (v !== z) ev.push({ at: q, o: 3, b: [0xA0 | ch, n.n, v] }); z = v; } }
     if (n.w && n.w !== '-' && n.w !== '_') ev.push({ at: a, o: 1.8, b: meta(5, utf(n.w)) });
     ev.push({ at: a, o: 2, b: [0x90 | ch, n.n, n.v] }, { at: e, o: 1, b: [0x80 | ch, n.n, 64] });

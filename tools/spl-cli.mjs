@@ -36,7 +36,7 @@ function loadRuntime() {
 
 function readLib(name) {
   if (!name || name.includes('..') || name.startsWith('/')) return null;
-  for (const rel of [name + '.spl', path.join('modular', name + '.spl')]) {
+  for (const rel of [name + '.spl', path.join('modular', name + '.spl'), path.join('labs', name + '.spl')]) {
     const p = path.join(LIB_ROOT, rel);
     if (fs.existsSync(p)) return fs.readFileSync(p, 'utf8');
   }

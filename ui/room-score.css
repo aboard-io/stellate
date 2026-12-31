@@ -27,7 +27,8 @@
   color: #17191b;
   outline-offset: -3px;
 }
-.r-score .sc-roll { position: relative; width: 100% }
+.r-score .sc-sheet { min-height: 100%; overflow: clip; overflow-anchor: none }
+.r-score .sc-roll { position: relative; width: 100%; transform-origin: 0 0 }
 .r-score .paper .rnone {
   position: absolute; top: 12px; inset-inline: 12px; max-width: none;
   margin: 0; text-align: center; font-size: 14px; pointer-events: none

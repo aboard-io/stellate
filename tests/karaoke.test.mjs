@@ -1,7 +1,8 @@
 // Karaoke's pitch tracker and score (ui/os/app/karaoke.js; roadmap 4.1), over tones made here: no microphone.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const ctx = vm.createContext({ window: {}, Float32Array, Math });
+const ctx = vm.createContext({ window: { S88: { song: {} } }, Float32Array, Math });
+vm.runInContext(readFileSync(new URL('../ui/os/music/tuning-line.js', import.meta.url), 'utf8'), ctx);
 vm.runInContext(readFileSync(new URL('../ui/os/app/karaoke.js', import.meta.url), 'utf8'), ctx);
 const KA = ctx.window.S88App.kara;
 let failures = 0;

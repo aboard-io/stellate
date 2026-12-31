@@ -426,7 +426,7 @@ C.defs('hand', [
     when: (c, a) => !setError(c, a), whyNot: setError,
     gen: (c, r) => ({ key: 'angle', value: Math.floor(r() * 91) }),
     run: (c, a) => put(c.s, find(c, a), { set: { [a.key]: a.value } }) },
-  { id: 'hand.rub', args: { path: 'list', radius: 'num?', t: 'int?' }, writes: boardWrites, icon: 'erase',
+  { id: 'hand.rub', args: { path: 'list', radius: 'num?', t: 'int?' }, writes: boardWrites, icon: 'eraser',
     needs: c => boards(c.s).length ? null : ['hand.use', { preset: 'chalk' }],
     label: () => msg('hand-rub'), tip: () => msg('hand-rub-tip'),
     when: (c, a) => !written(c, a) && Array.isArray(a.path) && a.path.length > 0 && a.path.every(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)),
@@ -437,7 +437,7 @@ C.defs('hand', [
       if (left.length === was.strokes.length) return [];
       return put(c.s, was, { strokes: left });
     } },
-  { id: 'hand.duplicate', args: { t: 'int?', at: 'num?', y: 'num?', name: 'str?' }, writes: boardWrites, icon: 'copy',
+  { id: 'hand.duplicate', args: { t: 'int?', at: 'num?', y: 'num?', name: 'str?' }, writes: boardWrites, icon: 'dup',
     needs: c => boards(c.s).length ? null : ['hand.use', { preset: 'paper' }],
     label: () => msg('hand-duplicate'), tip: () => msg('hand-duplicate-tip'),
     when: c => c.s.tracks.length < A.maxTracks() && progs(c.s).length < 64 && boards(c.s).length > 0,

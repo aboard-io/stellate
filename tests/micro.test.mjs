@@ -9,10 +9,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { programs } from '../tools/micro-programs.mjs';
 import { banks } from './banks.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = f => join(root, 'ui', f);
+const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = (/** @type {string} */ f) => join(root, 'ui', f);
 let failures = 0;
+/** @param {boolean} ok @param {string} what */
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 const ctx = { console, Math, Number, Object, Array, Map, Set, String, Error, JSON };
 ctx.window = ctx;
@@ -21,6 +23,8 @@ vm.runInContext(readFileSync(ui('os/core/micro.js'), 'utf8'), ctx);
 vm.runInContext(readFileSync(ui('os/core/micro-frame.js'), 'utf8'), ctx);
 vm.runInContext(readFileSync(ui('os/core/micro-ported.js'), 'utf8'), ctx);
 const MC = ctx.S88Micro;
+for (const name of ['spl', 'spl-bands', 'spl-effect'])
+  vm.runInContext(readFileSync(ui('os/core/' + name + '.js'), 'utf8'), ctx);
 {
   const rows=MC.instructionRows({code:[['KSET',8,0,0,20],['KSET',9,0,0,60],
     ['KCMP',10,0,1,1],['KSEL',8,9,10],['BK',0,8]]});
@@ -75,8 +79,8 @@ const thru = () => G({ i: ['IN'], o: ['OUT'] }, [['i', 'L', 'o', 'L'], ['i', 'R'
     const el = dbErr(yl, direct(xl, hl), 0), er = dbErr(yr, direct(xr, hr), 0);
     check(Math.max(el, er) < -80, 'the CONVOLVER\'s partitions, stereo, 0.3 s: the direct form at once (' + el.toFixed(0) + ', ' + er.toFixed(0) + ' dB)');
   }
-  check(MC.nativeCost('VOCODER') === 300 && MC.nativeCost('TRANCE GATE') === 20, 'native blocks at their own prices');
-  check(MC.nativeCost('FIR ECHO') < 0 && MC.nativeCost('BBD') < 0, 'retired blocks have no price');
+  check(MC.nativeCost('VERBLAB') === 392 && MC.nativeCost('WEATHER') === 224, 'native blocks at their own prices');
+  check(MC.nativeCost('VOCODER') < 0 && MC.nativeCost('TRANCE GATE') < 0 && MC.nativeCost('FIR ECHO') < 0 && MC.nativeCost('BBD') < 0, 'retired blocks have no price');
 }
 
 // ---- refused, and why
@@ -123,21 +127,34 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
     'the compiled microcode matches the effects in the library');
   // (49.3) the inserts written in microcode: each the file tests/s88micro.cpp holds to its C++, verified, its knobs the
   // insert's four, where it starts each 0..100, and the core's machine playing it heard and finite
-  const files = Object.keys(MC.PORTED).map(n => [n, JSON.parse(readFileSync(ui('micro/' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json'), 'utf8'))]);
+  // Rebuild the archived programs from source as make_micro_ports does.
+  /** @param {boolean} insert */
+  function compiled(insert) {
+    const bank = programs(insert);
+    for (const name of Object.keys(bank)) {
+      const p = ctx.S88Effect.from(bank[name].spl, true).prog;
+      while (p.init.length > 8 && p.init.at(-1) === 0) p.init.pop();
+      bank[name] = p;
+    }
+    return bank;
+  }
+  const ports = { ...compiled(true), ...MC.PORTED };
+  const designs = { ...compiled(false), ...MC.OWN };
+  const files = Object.keys(ports).map(n => [n, JSON.parse(readFileSync(ui('micro/' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json'), 'utf8'))]);
   const sig = Float32Array.from({ length: 9600 }, (_, i) => 0.4 * Math.sin(i * 0.05) + (i % 2400 < 200 ? 0.3 * Math.sin(i * 1.7) : 0));
-  const wrong = files.filter(([n, f]) => { const v = MC.verify(f); if (JSON.stringify(MC.PORTED[n]) !== JSON.stringify(f) || !v.ok || !f.spl || f.knobs.length !== 4 || f.defaults.length !== 4 || f.defaults.some(d => !(d >= 0 && d <= 100))) return true;
+  const wrong = files.filter(([n, f]) => { const v = MC.verify(f); if (JSON.stringify(ports[n]) !== JSON.stringify(f) || !v.ok || !f.spl || f.knobs.length !== 4 || f.defaults.length !== 4 || f.defaults.some(d => !(d >= 0 && d <= 100))) return true;
     // A delay can outlast the test input. Feed silence through its tail.
     const input = f.lines.length ? new Float32Array(48000) : sig;
     if (input!==sig) input.set(sig);
     const r = MC.machine(f, 48000).run(input, input, f.defaults, 120, 0, 120 / 15 / 48000); let e = 0; for (let i = 0; i < r.L.length; ++i) { if (!Number.isFinite(r.L[i]) || !Number.isFinite(r.R[i])) return true; e += r.L[i] * r.L[i]; } return e < 1; });
-  check(files.length === 4 && !wrong.length, 'the ' + files.length + ' inserts in microcode (S88Micro.PORTED): each its file, verified, four knobs and where they start, heard in the core' + (wrong.length ? ': not ' + wrong.map(w => w[0]).join(', ') : '') + ' (' + files.map(([n, f]) => n + ' ' + MC.verify(f).cost).join(', ') + ')');
+  check(files.length === 22 && !wrong.length, 'the ' + files.length + ' inserts in microcode (S88Micro.PORTED): each its file, verified, four knobs and where they start, heard in the core' + (wrong.length ? ': not ' + wrong.map(w => w[0]).join(', ') : '') + ' (' + files.map(([n, f]) => n + ' ' + MC.verify(f).cost).join(', ') + ')');
   // (49.4) the factory's own (S88Micro.OWN): each its file, verified within the cap with room, heard with a KEY and
   // without; the core's BCLOCK, BSIDE and band bank as the engine's (tests/s88micro.cpp holds the engine's)
-  const own = Object.keys(MC.OWN).map(n => [n, JSON.parse(readFileSync(ui('micro/' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json'), 'utf8'))]);
+  const own = Object.keys(designs).map(n => [n, JSON.parse(readFileSync(ui('micro/' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json'), 'utf8'))]);
   const key = Float32Array.from({ length: 9600 }, (_, i) => 0.3 * (((i * 110 / 48000) % 1) * 2 - 1));
-  const deaf = own.filter(([n, f]) => { const v = MC.verify(f); if (JSON.stringify(MC.OWN[n]) !== JSON.stringify(f) || !v.ok || !f.spl || v.cost > 1200 || f.knobs.length < 4 || f.knobs.length > 16 || f.defaults.length !== f.knobs.length) return true;
+  const deaf = own.filter(([n, f]) => { const v = MC.verify(f); if (JSON.stringify(designs[n]) !== JSON.stringify(f) || !v.ok || !f.spl || v.cost > 1200 || f.knobs.length < 4 || f.knobs.length > 16 || f.defaults.length !== f.knobs.length) return true;
     return [key, null].some(k => { const m = MC.machine(f, 48000); m.setSide(k); m.setTrack(57, true); const r = m.run(sig, sig, f.defaults, 120, 0, 120 / 15 / 48000); let e = 0; for (let i = 0; i < r.L.length; ++i) { if (!Number.isFinite(r.L[i] + r.R[i])) return true; e += r.L[i] * r.L[i]; } return e < 1; }); });
-  check(own.length === 6 && !deaf.length, 'the factory\'s own (S88Micro.OWN): ' + own.map(([n, f]) => n + ' ' + MC.verify(f).cost).join(', ') + ', each verified under 1200 cycles, heard on a KEY and without' + (deaf.length ? ': not ' + deaf.map(w => w[0]).join(', ') : ''));
+  check(own.length === 18 && !deaf.length, 'the factory\'s own (S88Micro.OWN): ' + own.map(([n, f]) => n + ' ' + MC.verify(f).cost).join(', ') + ', each verified under 1200 cycles, heard on a KEY and without' + (deaf.length ? ': not ' + deaf.map(w => w[0]).join(', ') : ''));
   {
     const p = { mc: 2, code: [['KSET', 8, 0, 0, 4], ['BCLOCK', 2, 0, 8, 0], ['BSIDE', 3, 0, 0, 0], ['BMOV', 0, 2], ['BMOV', 1, 3]] }, m = MC.machine(p, 48000), inc = 120 / 15 / 48000, z = new Float32Array(1000);
     m.setSide(Float32Array.from({ length: 1000 }, (_, i) => i / 1000));
@@ -194,6 +211,8 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
   // Retain the instruction tests on their original programs, including
   // designs that have since moved out of the factory menu.
   const OWN = { ...MC.OWN };
+  OWN['STIFF STRING'] = JSON.parse(readFileSync(
+    new URL('fixtures/dsp/stiff-string.json', import.meta.url), 'utf8'));
   for (const id of ['ota-filter', 'zdf-ladder', 'fuzz-2x', 'diode-wdf', 'folder', 'smoother', 'diffuser', 'line-enhancer'])
     OWN[id.replaceAll('-', ' ').toUpperCase()] = JSON.parse(readFileSync(ui('micro/' + id + '.json'), 'utf8'));
   const SR = 48000, run = (nm, x, k, xr = x) => MC.machine(OWN[nm], SR).run(x, xr, k);
@@ -259,20 +278,20 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
 // ---- native blocks: the machine's own inserts in a design (NATIVE)
 {
   const fx = n => MC.NATIVES.findIndex(x => x[0] === n);
-  const ph = MC.compile(G({ i: ['IN'], o: ['OUT'], n: ['NATIVE', { fx: fx('HARMONIZER'), p1: 30 }] }, [['i', 'L', 'n', 'L'], ['i', 'R', 'n', 'R'], ['n', 'L', 'o', 'L'], ['n', 'R', 'o', 'R']]));
-  check(ph.ok && ph.prog.natives && ph.prog.natives[0] === 'HARMONIZER' && ph.prog.code.some(c => c[0] === 'NATIVE'), 'a HARMONIZER as a native block: declared and called (' + (ph.ok ? MC.listing(ph.prog).join(' / ') : ph.error) + ')');
-  check(ph.ok && ph.cost >= 100 && ph.cost < 100 + 10, 'at the HARMONIZER\'s price, and a few moves (' + ph.cost + ')');
-  check(ph.ok && MC.listing(ph.prog).some(l => /NATIVE\s+B\d+, B0, K\d+, HARMONIZER/i.test(l)), 'the listing names the block');
-  const crossed = MC.compile(G({ i: ['IN'], o: ['OUT'], n: ['NATIVE', { fx: fx('NOISE GATE') }] }, [['i', 'R', 'n', 'L'], ['i', 'L', 'n', 'R'], ['n', 'L', 'o', 'L'], ['n', 'R', 'o', 'R']]));
+  const ph = MC.compile(G({ i: ['IN'], o: ['OUT'], n: ['NATIVE', { fx: fx('WEATHER'), p1: 30 }] }, [['i', 'L', 'n', 'L'], ['i', 'R', 'n', 'R'], ['n', 'L', 'o', 'L'], ['n', 'R', 'o', 'R']]));
+  check(ph.ok && ph.prog.natives && ph.prog.natives[0] === 'WEATHER' && ph.prog.code.some(c => c[0] === 'NATIVE'), 'a WEATHER as a native block: declared and called (' + (ph.ok ? MC.listing(ph.prog).join(' / ') : ph.error) + ')');
+  check(ph.ok && ph.cost >= 224 && ph.cost < 224 + 10, 'at the WEATHER\'s price, and a few moves (' + ph.cost + ')');
+  check(ph.ok && MC.listing(ph.prog).some(l => /NATIVE\s+B\d+, B0, K\d+, WEATHER/i.test(l)), 'the listing names the block');
+  const crossed = MC.compile(G({ i: ['IN'], o: ['OUT'], n: ['NATIVE', { fx: fx('WEATHER') }] }, [['i', 'R', 'n', 'L'], ['i', 'L', 'n', 'R'], ['n', 'L', 'o', 'L'], ['n', 'R', 'o', 'R']]));
   check(crossed.ok && crossed.prog.code.filter(c => c[0] === 'BMOV').length >= 2, 'its two inputs not side by side: moved into a pair first');
   const chain = {}, wires = [];
   chain.i = ['IN']; chain.o = ['OUT'];
   let last = 'i', lo = 'L', ro = 'R';
-  for (let k = 0; k < 5; ++k) { chain['n' + k] = ['NATIVE', { fx: fx('NOISE GATE') }]; wires.push([last, lo, 'n' + k, 'L'], [last, ro, 'n' + k, 'R']); last = 'n' + k; lo = 'L'; ro = 'R'; }
+  for (let k = 0; k < 5; ++k) { chain['n' + k] = ['NATIVE', { fx: fx('WEATHER') }]; wires.push([last, lo, 'n' + k, 'L'], [last, ro, 'n' + k, 'R']); last = 'n' + k; lo = 'L'; ro = 'R'; }
   wires.push([last, 'L', 'o', 'L'], [last, 'R', 'o', 'R']);
   refused(G(chain, wires), /FOUR MACHINE BLOCKS/i, 'refused: five native blocks');
   check(!MC.verify({ mc: 1, natives: ['USER'], code: [] }).ok && !MC.verify({ mc: 1, natives: ['WOBBLE'], code: [] }).ok, 'refused as the engine refuses: a program calling USER, a block that is none');
-  check(!MC.verify({ mc: 1, natives: ['HARMONIZER'], code: [['NATIVE', 15, 0, 8, 0]] }).ok && !MC.verify({ mc: 1, natives: ['HARMONIZER'], code: [['NATIVE', 2, 0, 8, 1]] }).ok, 'and a pair past B15, a block not declared');
+  check(!MC.verify({ mc: 1, natives: ['WEATHER'], code: [['NATIVE', 15, 0, 8, 0]] }).ok && !MC.verify({ mc: 1, natives: ['WEATHER'], code: [['NATIVE', 2, 0, 8, 1]] }).ok, 'and a pair past B15, a block not declared');
 }
 
 // ---- EXPR (roadmap 5): a formula, compiled as the nodes it stands for, sounds as they do patched by hand
@@ -354,12 +373,16 @@ async function render(song) {
   }
   return out;
 }
+const M = require(ui('model.js'));
 const base = JSON.parse(readFileSync(ui('songs/acid-jam.json'), 'utf8'));
 const withUser = (graph, p = [50, 50, 50, 50]) => {
   const s = JSON.parse(JSON.stringify(base)), c = MC.compile(graph);
   if (!c.ok) throw new Error(c.error);
   s.micro = [c.prog];
-  s.tracks.forEach(t => { t.inserts = [...(t.inserts || []), { on: 1, type: 'USER', prog: 0, p, mix: 100 }].slice(-3); });
+  for (const t of s.tracks) {
+    const insert = { on: 1, type: 'USER', prog: 0, p, mix: 100 };
+    Object.assign(t, M.gridOf(t, [...(t.inserts || []), insert]));
+  }
   return s;
 };
 const rms = (x, from) => { let e = 0; for (let i = from * 2; i < x.length; ++i) e += x[i] * x[i]; return Math.sqrt(e / (x.length - from * 2)); };
@@ -373,11 +396,11 @@ const dark = await render(withUser(G({ i: ['IN'], o: ['OUT'], k: ['KNOB', { knob
   [['k', 0, 'l', 'hz'], ['k', 0, 'r', 'hz'], ['i', 'L', 'l', 'in'], ['i', 'R', 'r', 'in'], ['l', 0, 'o', 'L'], ['r', 0, 'o', 'R']]), [0, 50, 50, 50]));
 let d = 0; for (let i = 0; i < plain.length; ++i) d = Math.max(d, Math.abs(plain[i] - dark[i]));
 check(d > 0.05 && rms(dark, sr / 2) < rms(plain, sr / 2), 'a LOWPASS at 100 Hz (KNOB 1 at 0): darker and quieter (' + db(rms(dark, sr / 2)) + ' dB)');
-const nat = G({ i: ['IN'], o: ['OUT'], n: ['NATIVE', { fx: MC.NATIVES.findIndex(x => x[0] === 'NOISE GATE'), p1: 100, p2: 100, p3: 0 }] },
+const nat = G({ i: ['IN'], o: ['OUT'], n: ['NATIVE', { fx: MC.NATIVES.findIndex(x => x[0] === 'VERBLAB'), p1: 50, p2: 30, p3: 0 }] },
   [['i', 'L', 'n', 'L'], ['i', 'R', 'n', 'R'], ['n', 'L', 'o', 'L'], ['n', 'R', 'o', 'R']]);
 const high = await render(withUser(nat));
 d = 0; for (let i = 0; i < plain.length; ++i) d = Math.max(d, Math.abs(plain[i] - high[i]));
-check(d > 0.05 && rms(high, sr / 2) < rms(plain, sr / 2), 'the machine\'s NOISE GATE as a native block on every track: quieter (' + db(rms(high, sr / 2)) + ' dB)');
+check(d > 0.05 && rms(high, sr / 2) < rms(plain, sr / 2), 'the machine\'s VERBLAB as a native block on every track: quieter (' + db(rms(high, sr / 2)) + ' dB)');
 const again = await render(withUser(nat));
 check(high.every((x, i) => x === again[i]), 'and the same, bit for bit, played again');
 // (49.6) the frame instructions in the core and the engine (microRun): every SPECTRAL node's example, to the last bit

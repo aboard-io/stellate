@@ -55,11 +55,11 @@ play(r, 1000)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "STRUCK BAR"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 8 more changes
+and 12 more changes
 ```
 
 See also: [`suitcase208`](lib-west200-cabinet.md#suitcase208), [`norepeats`](lib-west200-cabinet.md#norepeats), [`cabinet55`](lib-cabinet-systems.md#cabinet55).
@@ -97,11 +97,11 @@ play(r, 500)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "BONGOS"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].env.r: was 300, now 500
-and 7 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 12 more changes
 ```
 
 See also: [`cabinet200`](lib-west200-cabinet.md#cabinet200), [`complex208`](lib-west200.md#complex208), [`gates208`](lib-west200-shapers.md#gates208).
@@ -127,7 +127,7 @@ say len(song.tracks[here.track].inserts)
 
 ```result
 1
-1
+0
 ```
 
 See also: [`delay277`](lib-west200-shapers.md#delay277), [`insert.remove`](cmd-insert.md#insert-remove).

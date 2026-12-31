@@ -15,9 +15,17 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_D
   "${CMAKE_SOURCE_DIR}/ui/CREDITS.txt" "${CMAKE_SOURCE_DIR}/tools/package_mac_vsts.mjs" "${CMAKE_SOURCE_DIR}/tools/credits.mjs")
 file(STRINGS "${S88_PLUGIN_BAKED}/page-inputs.txt" page_inputs)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${page_inputs})
+file(GLOB factory_scores CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/ui/spl/room/clockwork/*.spl" "${CMAKE_SOURCE_DIR}/ui/spl/racks/*.spl")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${factory_scores})
 file(READ "${CMAKE_SOURCE_DIR}/plugins/catalog.json" S88_CATALOG)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/plugins/catalog.json" "${CMAKE_SOURCE_DIR}/plugins/param-ids.json"
   "${CMAKE_SOURCE_DIR}/ui/presets/inserts.json" "${CMAKE_SOURCE_DIR}/plugins/model-patches.json" "${CMAKE_SOURCE_DIR}/plugins/bake.mjs"
+  "${CMAKE_SOURCE_DIR}/ui/instrument-tree.js" "${CMAKE_SOURCE_DIR}/ui/instrument-photos.js"
+  "${CMAKE_SOURCE_DIR}/ui/instrument-picker.js" "${CMAKE_SOURCE_DIR}/ui/presets/library.json"
+  "${CMAKE_SOURCE_DIR}/plugins/cabinet.mjs"
+  "${CMAKE_SOURCE_DIR}/plugins/families.mjs" "${CMAKE_SOURCE_DIR}/plugins/response.mjs" "${CMAKE_SOURCE_DIR}/plugins/responses.json" "${CMAKE_SOURCE_DIR}/plugins/rack-strips.json" "${CMAKE_SOURCE_DIR}/plugins/rack-panels.json" "${CMAKE_SOURCE_DIR}/ui/tables.json" "${CMAKE_SOURCE_DIR}/plugins/model-variations.json"
+  "${CMAKE_SOURCE_DIR}/plugins/drone-presets.json" "${CMAKE_SOURCE_DIR}/kits/instrument-kit/spec.mjs"
+  "${CMAKE_SOURCE_DIR}/ui/spl/racks.json" "${CMAKE_SOURCE_DIR}/ui/presets/patches.json" "${CMAKE_SOURCE_DIR}/ui/presets/kits.json"
   "${CMAKE_SOURCE_DIR}/plugins/settings.mjs" "${CMAKE_SOURCE_DIR}/plugins/resources.mjs"
   "${CMAKE_SOURCE_DIR}/plugins/page.mjs" "${CMAKE_SOURCE_DIR}/plugins/shared.mjs"
   "${CMAKE_SOURCE_DIR}/plugins/ui/plugin.html" "${CMAKE_SOURCE_DIR}/plugins/ui/shell.css"

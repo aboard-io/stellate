@@ -425,17 +425,17 @@ edits.push(
       if(!a.copy) ops.push(O.set(['tracks',c.t,'clips'],clips(c).filter(y=>y!==x)));
       return window.S88Cells.fitted(c.s,ops,Host.say);
     }},
-  {...manual,id:'clip.range',label:'Edit range',icon:'audio',args:{...one,action:'str',from:'int',end:'int?'},
+  {...manual,id:'clip.range',label:'Edit range',icon:'vidWaves',args:{...one,action:'str',from:'int',end:'int?'},
     tip:'Edit a selection in frames from the start of the clip. Paste inserts at from.',
     when:(c,a)=>!rangeIssue(c,a),whyNot:rangeIssue,run:rangeEdit},
-  {...manual,id:'clip.gainEnv',label:'Draw gain',icon:'curve',args:{...one,points:'list'},
+  {...manual,id:'clip.gainEnv',label:'Draw gain',icon:'xfade',args:{...one,points:'list'},
     tip:'Draw gain in dB between take frames. An empty list clears the line.',
     when:(c,a)=>!badPoints(c,a),whyNot:badPoints,run:(c,a)=>change(c,a,{...clipAt(c,a),gainEnv:a.points.map(p=>p.slice())})},
   {...manual,id:'clip.normalize',label:'Normalize',icon:'speaker',args:{...one,mode:'str?',target:'num?',truePeak:'num?'},
     tip:'Set clip gain for a sample peak or integrated loudness. Optionally limit true peak in dB.',
     when:(c,a)=>known(c,a)&&['peak','LUFS'].includes(a.mode??'peak')&&(a.target==null||a.target>=-60&&a.target<=0),
     whyNot:(c,a)=>known(c,a)?'Choose peak or LUFS with a target from −60 to 0':WHY(c,a),run:normalize},
-  {...manual,id:'clip.slice',label:'Chop',icon:'drum',writes:['tracks','scenes','sections'],
+  {...manual,id:'clip.slice',label:'Chop',icon:'drumKick',writes:['tracks','scenes','sections'],
     args:{...one,by:'str?',to:'str?',name:'str?',grid:'num?',points:'list?',sensitivity:'num?',best:'int?',dest:'int?',amount:'num?'},
     tip:'Chop at attacks, ordered take frames or a grid. Choose best attacks, play slices, or apply timing and accents to the notes on dest at amount percent.',
     when:(c,a)=>!sliceIssue(c,a),whyNot:sliceIssue,run:slice}

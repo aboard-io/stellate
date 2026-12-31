@@ -8,7 +8,7 @@ const patch = name => M.patch(structuredClone(bank.find(p=>p.name===name).patch)
 await init();
 const w=window,O=w.S88Ops;
 const use=p=>{
-  Doc.dispatch([O.set(['tracks',0,'mode'],0),O.set(['tracks',0,'patch'],p)],{label:'Test'});
+  Doc.dispatch([O.replaceSound(['tracks',0],{...M.song.tracks[0],mode:0,patch:p})],{label:'Test'});
   A.selectTrack(0);
   return M.song.tracks[0];
 };
@@ -87,15 +87,23 @@ test('18 Bass belongs with voices',async()=>{
 test('18 pan and cutoff controls',()=>{
   Function('window',read('music-labels.js'))(w);
   const p=patch('Soprano, sung');p.filter=1;
-  const tr=use(p);
+  use(p);
   Function('window',read('daw-singer.js'))(Object.assign(w,{S88Plain:{}}));
-  const rows=w.S88DawSinger.settings(tr,0);
+  const settings=()=>w.S88DawSinger.settings(M.song.tracks[0],0);
+  const rows=settings();
   const pan=rows.find(q=>q.label==='Pan');
   assert.deepEqual([pan.min,pan.max],[-100,100]);
   const wires=rows.filter(q=>q.id==='mod.wire');
   for(const q of wires.slice(0,2)) {
-    assert.match(q.song,/patch\.mod\.\d+\.amt$/);
     C.exec(q.id,{...q.args,amt:30});
+    const track=M.song.tracks[0];
+    const wired=settings().find((/** @type {{id:string, args:{src:number}}} */ r)=>
+      r.id===q.id&&r.args.src===q.args.src);
+    assert.match(wired.song,/patch\.mod\.\d+\.amt$/);
+    assert.equal(wired.value,30);
+    const index=track.patch.mod.findIndex((/** @type {{src:number, dst:number}} */ r)=>
+      r.src===q.args.src&&M.destId(r.dst)==='CUTOFF');
+    assert.equal(wired.song,'tracks.0.patch.mod.'+index+'.amt');
   }
   C.exec('mod.wire',{...wires[1].args,amt:0});
   const active=M.song.tracks[0].patch.mod.filter(r=>M.destId(r.dst)==='CUTOFF');
@@ -113,7 +121,7 @@ test('15 Words opens the pattern in the chosen section',async()=>{
   const frame={S88L10n:w.S88L10n,addEventListener(){},S88Icons:{},
     S88StudioLabs:{mountStudioStage(el,name,h){host=h;}}};
   Function('window','document',read('room-host.js'))(frame,{hasFocus:()=>true});
-  const up={S88:M,S88C:C,S88Ops:O,S88Edits:w.S88Edits,S88Surface:{page},structuredClone};
+  const up={S88:M,S88App:A,S88C:C,S88Ops:O,S88Edits:w.S88Edits,S88Surface:{page},structuredClone};
   await frame.S88RoomHost.open('lab:test',{replaceChildren(){}},up);
   host.openCard(0,'words',0,0);
   assert(C.when('words.open',{}));
@@ -139,11 +147,19 @@ test('11 fine tune a fitted patch',()=>{
 test('12 alternate sounds normalize both fields',()=>{
   const p=patch('Upright piano, model');p.instrument.controls.ring=100;
   const s=structuredClone(M.song);s.tracks[0].sounds=[{patch:p,kit:[p]}];
-  const q=w.S88Schema.migrate(s).tracks[0].sounds[0];
+  const before=M.song;
+  const migrate=()=>w.S88Schema.migrate(s);
+  assert.throws(migrate,/ring.*5.*95/);
+  assert.equal(M.loadSong(s),false);
+  assert.equal(M.song,before);
+  s.tracks[0]=M.normalizeTrack(s.tracks[0]);
+  const normalized=s.tracks[0].sounds[0];
+  for(const x of [normalized.patch,normalized.kit[0]]) assert.equal(x.instrument.controls.ring,95);
+  const q=migrate().tracks[0].sounds[0];
   for(const x of [q.patch,q.kit[0]]) assert(x.instrument.controls.ring<100);
   const was=M.song;
   try {
-    M.loadSong(structuredClone(s));
+    assert.equal(M.loadSong(structuredClone(s)),true);
     const alt=M.song.tracks[0].sounds[0];
     for(const x of [alt.patch,alt.kit[0]]) assert(x.instrument.controls.ring<100);
   } finally { M.song=was; }
@@ -158,7 +174,7 @@ test('8 second play moves the same slider',()=>{
   let on=true,value=64;
   const e={isConnected:true,sees:v=>value=v};
   const frame=Function('g','W','document',`let ran=false,carried=0;
-    const meters=[], turn=()=>{}, isLevel=()=>false;
+    const M={lanesPlayed:[]}, meters=[], turn=()=>{}, isLevel=()=>false;
     ${src.slice(src.indexOf('function frame()'),src.indexOf('Object.assign(g, { record'))}
     return frame;`)({playing:()=>on,X:{played:()=>[['model',120]]}},{S88Plain:{}},{querySelectorAll:()=>[e]});
   frame();assert.equal(value,120);on=false;frame();value=64;on=true;frame();assert.equal(value,120);

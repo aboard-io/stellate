@@ -12,11 +12,11 @@ const box = vm.createContext({ window: {}, console }); vm.runInContext(readFileS
 const Spl = box.window.S88Spl, ok = s => console.log('ok   ' + s), PLAIN = 'tempo: 100, drums: {kick: [0, 8], snare: [4, 12]}, melody: {style: "song"}, form: {even: true}';
 const run = src => G.run('let genre = {name: "TRY", ' + src + '}', { Spl, of: () => null });
 /** a song of it: {song, bars(m): a member's bars, seat(name)} */
-async function make(src, seed = 3) {
+async function make(src, seed = 3, lyric = '') {
   const r = await run(src); assert.deepEqual(r.errors, [], src);
   assert.deepEqual(G.differ(G.read(r.genre), r.whole), {}, 'the record reads back');
   B.setWrittenGenres([Object.assign(r.genre, { family: 'FOLK', x: 0, y: 0, kin: [] })]);
-  const song = B.build(null, { genre: 'TRY', seed }), flat = t => Array.from({ length: song.band.bars }, (_, b) => B.flatten(song, t)[b] || []);
+  const song = B.build(null, { genre: 'TRY', seed, lyric }), flat = t => Array.from({ length: song.band.bars }, (_, b) => B.flatten(song, t)[b] || []);
   return { song, r, bars: m => song.band.members[m] < 0 ? [] : flat(song.band.members[m]), seat: n => { const t = song.tracks.findIndex(x => x.name === n); return t < 0 ? null : flat(t); } };
 }
 const bad = async (src, re) => { const r = await run(src); assert.match(r.errors[0]?.say || 'nothing wrong', re, src); };
@@ -44,9 +44,26 @@ const bad = async (src, re) => { const r = await run(src); assert.match(r.errors
   const bell = all.seat('PERCUSSION'); assert(bell.filter(b => b.length).every(b => b.map(n => n.s).join() === line.join() && b.every(n => n.n === 7)));
   ok('a timeline that the bell plays and the others are drawn to'); }
 { // ---- turns
-  const a = await make(PLAIN + ', turns: [2, 2], voice: {sound: "Contralto, sung", plays: "refrain", player: "GROUP"}, form: {even: true, sections: [{role: "verse", bars: 16}]}'), lead = a.bars(3), group = a.seat('GROUP');
-  assert(group, 'the group has a track of its own name'); for (let b = 0; b < 16; ++b) { const its = b % 4 > 1; assert(!(its ? lead : group)[b].length, 'one at a time in bar ' + b); assert(!its || group[b].length, 'the group sings in bar ' + b); }
-  assert.deepEqual(group[2].map(n => [n.s, n.n]), group[6].map(n => [n.s, n.n]), 'the same answer each time'); assert.equal(group[3].at(-1).n % 12, 0, 'and home');
+  const turns = PLAIN + ', turns: [2, 2], voice: {sound: "Contralto, sung", plays: "refrain", player: "GROUP"}, form: {even: true, sections: [{role: "verse", bars: 16}]}';
+  // A second syllable can split a long note (e2a70cb84). Keep the
+  // default verse and check the refrain with a single syllable too.
+  const words = await make(turns), single = await make(turns, 3, 'la');
+  for (const song of [words, single]) {
+    const lead = song.bars(3), group = song.seat('GROUP');
+    assert(group, 'the group has a track of its own name');
+    for (let b = 0; b < 16; ++b) {
+      const its = b % 4 > 1;
+      assert(!(its ? lead : group)[b].length, 'one at a time in bar ' + b);
+      assert(!its || group[b].length, 'the group sings in bar ' + b);
+    }
+    assert.equal(group[3].at(-1).n % 12, 0, 'and home');
+  }
+  const pitches = (/** @type {{s: number, n: number}[]} */ bar) => bar.map(n => [n.s, n.n]);
+  const sung = words.seat('GROUP'), group = single.seat('GROUP');
+  assert(sung && group);
+  assert.deepEqual(pitches(group[2]), pitches(group[6]), 'the same answer each time');
+  assert.deepEqual(pitches(sung[2]), pitches(group[2]));
+  assert.deepEqual(pitches(sung[6]), [...pitches(group[6]), [13, 64]], 'an extra syllable');
   ok('a leader and a group in turn'); }
 { // ---- heterophony
   const src = PLAIN + ', chords: {sound: "Oud, model"}, practice: "heterophony", harmony: {follow: "stay", verse: [1], chorus: [1], bridge: [1]}, counter: {sound: "Cello, model", plays: "varied"}', a = await make(src), lead = a.bars(3), two = a.bars(2), three = a.seat('COUNTER');

@@ -19,14 +19,16 @@ cmake -S . -B "$out" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DS88_CHECK_JUCE= -DS88_PRODUCTS= -DCLAP_WRAPPER_COPY_AFTER_BUILD=OFF
 # The aggregate plugins target also opens a browser.
 cmake --build "$out" --parallel "${JOBS:-4}" --target plugin_binaries_target \
-  clap-check au-check vst-check incoming-check notes-check lab-check editor-check suite-check set-check
+  clap-check au-check vst-check incoming-check notes-check lab-check editor-check suite-check set-check bank-check
 base="$out/Stellate_artefacts/Release"
 for name in CLAP/Stellate.clap VST3/Stellate.vst3 AU/Stellate.component Standalone/Stellate.app; do
   bundle="$base/$name"
   for arch in ${archs//;/ }; do
     lipo "$bundle/Contents/MacOS/Stellate" -verify_arch "$arch"
   done
-  codesign --force --sign - --timestamp=none "$bundle"
-  codesign --verify --strict "$bundle"
+  if [[ ${S88_UNSIGNED:-0} != 1 ]]; then
+    codesign --force --sign - --timestamp=none "$bundle"
+    codesign --verify --strict "$bundle"
+  fi
   du -sh "$bundle"
 done

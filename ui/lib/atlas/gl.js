@@ -19,7 +19,7 @@ const GROUND = '#e9ebea';
 /** how many ms WebGL has to come back in */ const WAIT = 3000;
 
 /** @param {HTMLCanvasElement} canvas @param {import('./src/draw/ops.js').DrawerOptions} [o]
- * @returns {import('./src/draw/ops.js').Drawer & { rest(): void }} */
+ * @returns {import('./src/draw/ops.js').Drawer & { rest(): void, forget(): void }} */
 function create(canvas, o = {}) {
   const woke = o.woke || (() => {}), type = measurer(o.look?.type);
   let named = o.look?.paints || {};
@@ -28,17 +28,23 @@ function create(canvas, o = {}) {
   /** @type {import('./src/draw/ops.js').Stats} */
   const stats = { kind: g ? 'webgl2' : 'canvas', calls: 0, rects: 0, glyphs: 0, bytes: { marks: 0, letters: 0, paints: 0 },
     memory: { letters: 0, colored: 0, pictures: 0, marks: 0, sheet: 0 }, lost: 0, fonts: 0 };
+  // Query limits once per context, never on the drawing path.
+  const limit = g?.getParameter(g.MAX_RENDERBUFFER_SIZE) || Infinity;
+  const viewport = g?.getParameter(g.MAX_VIEWPORT_DIMS);
+  const maxW = Math.min(limit, viewport?.[0] || limit);
+  const maxH = Math.min(limit, viewport?.[1] || limit);
   /** the size of a canvas in pixels. It gives how many there are to a unit
    * @param {HTMLCanvasElement} c @param {number} w @param {number} h */
   const size = (c, w, h) => {
-    const d = globalThis.devicePixelRatio || 1, W = Math.round(w * d), H = Math.round(h * d);
+    const d = Math.min(2, globalThis.devicePixelRatio || 1, maxW / w, maxH / h);
+    const W = Math.round(w * d), H = Math.round(h * d);
     if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
     return d;
   };
   /** a font has come, or others were asked for: every letter and every width is another */
+  const forget = () => { type.forget(); gl?.letters(); };
   const late = () => {
-    type.forget();
-    gl?.letters();
+    forget();
     ++stats.fonts;
     o.measured?.();
     woke();
@@ -74,6 +80,7 @@ function create(canvas, o = {}) {
   }
   function goBack() {
     if (!other) return;
+    other.width = other.height = 0;
     other.remove();
     other = plain = null;
     canvas.style.display = '';
@@ -112,7 +119,7 @@ function create(canvas, o = {}) {
     }
   }
   return {
-    stats, measure: type.measure,
+    stats, forget, measure: type.measure,
     draw(list, w, h, ground = GROUND, same = 0) {
       if (plain) { plain(list, w, h, ground); return; }
       gl?.draw(list, w, h, ground, same);
@@ -131,7 +138,7 @@ function create(canvas, o = {}) {
       clearTimeout(idle);
       canvas.removeEventListener('webglcontextlost', lost);
       canvas.removeEventListener('webglcontextrestored', back);
-      other?.remove();
+      goBack();
       gl?.close?.();
       g?.getExtension('WEBGL_lose_context')?.loseContext();
     },

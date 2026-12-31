@@ -2009,7 +2009,8 @@ function composer(K, form, H, seed) {
 /** @param {BandSong} song @param {Partial<BandTrack>} [o] @returns {number} */
 function newTrack(song, o) {
   const i = song.tracks.length;
-  const base = typeof S88.newTrack === 'function' ? S88.newTrack(i, {}) : B.initTrack(i);
+  // In Node the first track can precede the first chord that loads the model.
+  const base = (S88.newTrack || require('./model.js').newTrack)(i, {});
   const t = Object.assign(base, B.initTrack(i, {}), o || {});
   t.midiCh = i + 1;
   song.tracks.push(t);
@@ -2640,6 +2641,7 @@ const names88 = () => (typeof window !== 'undefined' && window.S88Names) || requ
 // the engine's inserts (model.js M.INSERT_TYPES): COMPRESSOR and TRANSIENT when the mix engineer's land
 const insertNames = () => { const M = (typeof window !== 'undefined' && window.S88) || (typeof global !== 'undefined' && global.window && global.window.S88) || null; return M && M.INSERT_TYPES ? M.INSERT_TYPES.map(x => x.name) : []; };
 B.hasInsert = name => insertNames().includes(name);
+B.hasColour = (type, part) => Object.hasOwn(colours, part) && colour(part, 0).type === type;
 /** @param {BandTrack} tr @param {number} m @returns {BandMixRole} */
 const roleOf = (tr, m) => m === 0 ? 'drums' : m === 1 ? 'bass' : m === 3 ? (voiceOp(tr.patch) ? 'voice' : 'lead') : isPad(tr.sound) ? 'pad' : 'keys';
 B.roleOfMember = roleOf;

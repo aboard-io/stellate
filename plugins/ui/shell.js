@@ -27,7 +27,21 @@ const V = root.S88PluginMoves, about = root.S88Plugin, P = root.S88Plain, { h } 
 for (const f of Object.keys(root.S88PluginFiles || {})) { const was = root.fetch; root.fetch = (u, ...o) => (String(u).endsWith(f) ? Promise.resolve(new Response(root.S88PluginFiles[f])) : was.call(root, u, ...o)); }
 doc.documentElement.style.setProperty('--own', about.accent); Object.assign(P.ICONS, { play: 'M7 4l13 8-13 8z', stop: 'M6 6h12v12H6z' }); root.S88Errors = []; root.addEventListener('error', ev => root.S88Errors.push(String(ev.message))); root.addEventListener('unhandledrejection', ev => root.S88Errors.push(String(ev.reason && ev.reason.message || ev.reason)));
 /** what runs over the edge of the window, for the check (plugins/check.mm) */
-root.S88Cut = () => { const out = []; for (const e of doc.querySelectorAll('#head *, #foot *, .sets *, .md-mics *, .fx-pic, .rk-case, .dm-frame, .wd-sheet')) { const r = e.getBoundingClientRect(); if (r.width && getComputedStyle(e).position !== 'fixed' && (r.right > innerWidth + 1.5 || r.bottom > innerHeight + 1.5 || r.left < -1.5 || r.top < -1.5)) { out.push((e instanceof SVGElement ? e.className.baseVal : e.className) || e.tagName); if (out.length > 5) break; } } return out; };
+root.S88Cut = () => {
+  const out = [];
+  // The grid and detail drawers scroll inside the family viewport.
+  const faces = '.family, .family:not(:has(.route)) .strip > *, .sound-art, .route, .lab-view';
+  const edges = '#head *, #foot *, .sets *, .md-mics *, .fx-pic, .rk-case, .dm-frame, .wd-sheet';
+  for (const e of doc.querySelectorAll(edges+', '+faces)) {
+    const r=e.getBoundingClientRect();
+    if (!r.width || getComputedStyle(e).position==='fixed') continue;
+    if (r.right>innerWidth+1.5 || r.bottom>innerHeight+1.5 || r.left< -1.5 || r.top< -1.5) {
+      out.push((e instanceof SVGElement ? e.className.baseVal : e.className) || e.tagName);
+      if (out.length>5) break;
+    }
+  }
+  return out;
+};
 
 /** with no shell under it (a browser, for a look at the page) the first preset answers, and nothing sounds */
 const alone = (() => {
@@ -275,7 +289,39 @@ hostWindow.S88Page = page;
 // ---- the head
 const which = h('button', { type: 'button', class: 'pl-b which', 'aria-haspopup': 'menu', title: msg('plugin-presets') }), loud = h('i'), step = (/** @type {number} */ d) => pick((page.program + d + about.presets.length) % about.presets.length);
 const pick = page.pick = async (/** @type {number} */ i) => { page.off(); await ask('preset', i); await open(); };
-which.onclick = () => { const box = P.menu(which, about.presets.map((n, i) => ({ label: n, on: i === page.program, go: () => pick(i) })), { label: msg('plugin-presets') }); const cols = Math.ceil(about.presets.length / 14); if (cols > 1) { box.classList.add('presets'); box.style.setProperty('--cols', String(cols)); } const r = which.getBoundingClientRect(), W = about.size[0]; box.style.left = Math.max(8, Math.min(r.left / z, W - box.offsetWidth - 8)) + 'px'; box.style.top = '60px'; };
+which.onclick = () => {
+  const dialog=doc.createElement('dialog'), search=doc.createElement('input');
+  dialog.className='pl bank';
+  dialog.setAttribute('aria-label',msg('plugin-presets'));
+  search.type='search';
+  search.placeholder=msg('plugin-search');
+  search.setAttribute('aria-label',search.placeholder);
+  const list=h('div',{class:'sounds'});
+  const fold=(/** @type {string} */ s)=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
+  function show() {
+    const words=search.value.split(/\s+/).map(fold);
+    const groups=new Map();
+    about.presets.forEach((name,i)=>{
+      const {group,picture,icon,color,words:tags}=about.info[i] || {group:about.name};
+      const match=fold(name+group+(tags||''));
+      if(!words.every(w=>match.includes(w))) return;
+      if(!groups.has(group)) groups.set(group,h('section',null,h('h3',null,group)));
+      groups.get(group).append(h('button',{type:'button','aria-pressed':String(i===page.program),
+        onclick:()=>{ dialog.close(); pick(i); }},picture?h('img',{alt:'',loading:'lazy',src:picture}):
+          icon?h('span',{'aria-hidden':'true',style:{color}},P.icon('synth:'+icon,72)):null,name));
+    });
+    list.replaceChildren(...groups.values());
+    list.scrollTop=0;
+  }
+  search.oninput=show;
+  search.onkeydown=e=>{if(e.key==='Enter') list.querySelector('button')?.click();};
+  dialog.append(h('div',{class:'find'},search,h('button',{type:'button',onclick:()=>dialog.close()},msg('plugin-close'))),list);
+  dialog.onclose=()=>{dialog.remove();which.focus();};
+  doc.body.append(dialog);
+  show();
+  dialog.showModal();
+  search.focus();
+};
 const arrow = (/** @type {number} */ d, /** @type {string} */ name, /** @type {string} */ icon) => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': name, title: name, onclick: () => step(d) }, P.icon(icon, 18));
 function head() { at('head').replaceChildren(h('h1', null, about.name), h('span', { class: 'gap' }), h('div', { class: 'set' }, arrow(-1, msg('plugin-preset-before'), 'back1'), which, arrow(1, msg('plugin-preset-next'), 'fwd')), h('div', { class: 'loud', title: msg('plugin-loud') }, loud)); }
 

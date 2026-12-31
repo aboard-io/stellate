@@ -123,8 +123,11 @@ test('export uses the active Canvas performance without saving',async()=>{
   await import('../ui/export-page.js');
   const web=window.S88Web, worker=globalThis.Worker, offline=A.renderOffline;
   delete A.renderOffline; // exercise the browser worker instead of the headless renderer
-  window.S88Web={exportRoms:async()=>({})};
+  window.S88Web={exportRoms:async()=>({}),engineTag:'?worker-test'};
   globalThis.Worker=class {
+    constructor(/** @type {string} */ url) {
+      assert.equal(url,'export-worker.js?worker-test');
+    }
     postMessage({job}) { this.onmessage({data:{done:{job}}}); }
     terminate() {}
   };

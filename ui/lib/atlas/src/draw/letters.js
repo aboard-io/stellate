@@ -38,7 +38,8 @@ function shelves(most, bit, gone) {
     /** @param {number} w @param {number} h @param {number} used pages that must stay @param {string} key
      * @returns {{ page: number, x: number, y: number } | null} null: all pages are in use */
     place(w, h, used, key) {
-      let k = now, p = pages[k];
+      let k = now;
+      /** @type {Page | undefined} */ let p = pages[k];
       if (!p || !fits(p, w, h)) {
         k = pages.length;
         if (k === most) {

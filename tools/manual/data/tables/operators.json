@@ -26,7 +26,7 @@
     "ref-wavetables",
     "cubes"
    ],
-   "example": "track.select track=2\nop.kind operator=1 type=\"TABLE\""
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", level: 100}]}}"
   },
   "PD": {
    "about": "Plays a sine read at an uneven speed, which bends it toward brighter waves. The three RESO models add a peak that sounds like a filter.",
@@ -279,7 +279,7 @@
   },
   "FM4": {
    "about": "Older songs can play four-operator voices. To make a new voice, choose FM6 as shown below.",
-   "example": "track.select track=2\nop.kind operator=0 type=\"FM6\"",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"FM6\", level: 100}]}}",
    "params": {
     "VOICE": "Opens the four operators: their waves, envelopes, pitches and levels.",
     "BRIGHT": "Raises or lowers the modulators, which makes the voice brighter or darker.",

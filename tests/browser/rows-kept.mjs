@@ -3,7 +3,7 @@
 // each of many edits, by hand and by command, what is on the page is held against the same made from nothing: every word, every
 // place and every picture.
 import assert from 'node:assert/strict';
-import { chromium, home } from './site.mjs';
+import { chromium, home, readableArrange } from './site.mjs';
 import { silent } from './silent.mjs';
 
 const browser = await chromium.launch(), errors = [];
@@ -31,6 +31,7 @@ for (const [shape, viewport] of [['desk', { width: 1440, height: 900 }], ['phone
   const page = await (await browser.newContext({ viewport, reducedMotion: 'reduce' })).newPage();
   page.on('pageerror', e => errors.push(shape + ': ' + e.message));
   await silent(page);
+  await page.addInitScript(readableArrange);
   await page.goto(home('#song'));
   await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 25000 });
   await page.evaluate(KEPT);
@@ -58,10 +59,10 @@ for (const [shape, viewport] of [['desk', { width: 1440, height: 900 }], ['phone
   }
   // (and they are kept: a Mute makes one head again, and no other track's row or picture)
   const made = await page.evaluate(async () => {
-    const all = s => [...document.querySelectorAll('.surface ' + s)], was = [all('.head[data-t]'), all('.track'), all('.track > canvas')];
+    const all = s => [...document.querySelectorAll('.surface ' + s)], was = [all('.head[data-t]'), all('.track'), all('.lane > .song-picture canvas')];
     S88C.exec('track.mute', { t: 1 });
     await new Promise(done => setTimeout(done, 200));
-    return [all('.head[data-t]'), all('.track'), all('.track > canvas')].map((l, i) => l.filter(e => !was[i].includes(e)).length);
+    return [all('.head[data-t]'), all('.track'), all('.lane > .song-picture canvas')].map((l, i) => l.filter(e => !was[i].includes(e)).length);
   });
   assert.deepEqual(made, [1, 0, 0], shape + ': made again by a Mute: ' + made);
   // (the pages of the dock are not the song's: going round them leaves its rows, its heads and its ruler alone)

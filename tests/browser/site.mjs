@@ -9,6 +9,17 @@ import {fileURLToPath} from 'node:url';
 
 // (require, not import: it finds a Playwright installed globally through NODE_PATH)
 export const {chromium, webkit, devices} = createRequire(import.meta.url)('playwright-core');
+// Pixel comparisons after presentation need a readable canvas. WebGL
+// discards the back buffer, so exercise Atlas's plain target in these tests.
+export function readableArrange() {
+  const proto = HTMLCanvasElement.prototype;
+  proto.getContext = new Proxy(proto.getContext, {
+    apply(get, canvas, args) {
+      if (args[0] === 'webgl2' && canvas.parentElement?.classList.contains('song-picture')) return null;
+      return Reflect.apply(get, canvas, args);
+    }
+  });
+}
 // No test opens the sound device: it is the one that somebody at this computer listens to, and a page that opens it makes it late.
 // What a page plays is still made and can be measured.
 /** in every page a write in a song throws (ui/os/doc/store.js) */

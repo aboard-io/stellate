@@ -12,7 +12,7 @@ const T = M.song.tracks.findIndex(t => t.mode === 3), at = ['tracks', T], tr = (
 /** the song's drum track with a kit of n pads, a hit on its first pad, its ninth and its last */
 const fresh = n => {
   const steps = Array.from({ length: n }, (_, k) => k === n - 1 ? 12 : 0);
-  const ops = [O.set(at.concat('kit'), kit(n)), O.set(at.concat('padMute'), 0), O.set(at.concat('padSolo'), 0), O.set(at.concat('patterns', 0, 'padSteps'), steps),
+  const ops = [O.replaceSound(at.concat('kit'), kit(n)), O.set(at.concat('padMute'), 0), O.set(at.concat('padSolo'), 0), O.set(at.concat('patterns', 0, 'padSteps'), steps),
     O.set(at.concat('patterns', 0, 'notes'), [0, 8, n - 1].map((p, i) => M.note({ s: i * 4, n: p, l: 1, v: 100 })))];
   assert.ok(Doc.dispatch(ops, { label: 'A KIT' }));
   assert.deepEqual([...S.validate(M.song)], []);
@@ -51,7 +51,9 @@ test('the commands reach every pad of the kit, and no further', () => {
 });
 test('the destinations: a lane for every pad', () => {
   const ids = M.DESTS.map(d => d.id), pad = k => ids.filter(x => x.startsWith('PAD ' + k + ' ')).sort();
-  for (let k = 1; k <= 16; ++k) assert.deepEqual(pad(k).map(x => x.replace(/^PAD \d+ /, '')), ['DECAY', 'LEVEL', 'MUTE', 'PAN', 'SEND A', 'SEND B', 'SEND C', 'SNAP', 'TONE', 'TUNE'], 'pad ' + k);
+  for (let k = 1; k <= 16; ++k) assert.deepEqual(pad(k).map(x => x.replace(/^PAD \d+ /, '')), ['DECAY', 'DEPTH', 'LEVEL', 'MUTE', 'PAN', 'SEND A', 'SEND B', 'SEND C', 'SNAP', 'TONE', 'TUNE'], 'pad ' + k);
   assert.equal(ids.indexOf('PAD 9 MUTE'), ids.indexOf('RACK 12') + 1, 'appended: the ones before keep their places');
-  const own = ids.map((x, i) => (/^PAD (9|1\d) /.test(x) ? i : -1)).filter(i => i >= 0); assert.equal(own.length, 80); assert.equal(ids[own.at(-1)], 'PAD 16 DECAY');
+  const own = ids.map((x, i) => (/^PAD (9|1\d) /.test(x) ? i : -1)).filter(i => i >= 0); assert.equal(own.length, 88);
+  assert.equal(ids[own[79]], 'PAD 16 DECAY');
+  assert.equal(ids[own.at(-1)], 'PAD 16 DEPTH');
 });

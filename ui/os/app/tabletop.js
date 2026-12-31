@@ -435,7 +435,7 @@ C.defs('tabletop', [
       Host.say(msg('tabletop-printed', { count: list.length })); return { notes: list.length, track: M.song.tracks.length - 1 };
     } },
   // ---- in time: the tape and the clockwork by the song's clock, whatever they went by
-  { id: 'room.inTime', args: {}, writes: ['tracks', 'tapeTable'], icon: 'clock', needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+  { id: 'room.inTime', args: {}, writes: ['tracks', 'tapeTable'], icon: 'metro', needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-intime'), tip: () => msg('tabletop-intime-tip'), when: (/** @type {any} */ c) => astray(c.s).length > 0, whyNot: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NONE() : msg('tabletop-why-in-time')), gen: () => ({}),
     run: (/** @type {any} */ c) => {
       const t = trackOf(c.s), s = read(c.s, t), off = astray(c.s), tape = c.s.tapeTable, ops = /** @type {any[]} */ ([]), wheels_ = s.things.filter((/** @type {any} */ x) => off.includes(x.slot) && x.kind !== 'tape');

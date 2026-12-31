@@ -248,6 +248,9 @@ async function runEncoderTest(name, opts) {
       close() {}
     },
     VideoEncoder: class {
+      /** @param {{ output: () => void }} callbacks */
+      constructor({ output }) { this.output = output; }
+      encode() { this.output(); }
       static async isConfigSupported(cfg) {
         asked.push({ codec: cfg.codec, hw: cfg.hardwareAcceleration || null });
         return { supported: !!opts.support(cfg) };
@@ -279,7 +282,8 @@ async function runEncoderTest(name, opts) {
 await runEncoderTest('encoder prefers hardwareAcceleration on VP9 when supported', {
   support: cfg => cfg.codec === 'vp09.00.31.08' && cfg.hardwareAcceleration === 'prefer-hardware',
   verify: ({ enc, configured }) => {
-    assert.equal(configured.length, 1);
+    assert.equal(configured.length, 2, 'one test frame, then the film');
+    assert.deepEqual(configured[1], configured[0]);
     assert.equal(configured[0].codec, 'vp09.00.31.08');
     assert.equal(configured[0].hw, 'prefer-hardware');
     assert.equal(enc.kind, 'WEBM VP9 + OPUS');

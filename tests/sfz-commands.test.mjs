@@ -1,3 +1,4 @@
+import { stores } from './song-stores.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 
@@ -169,23 +170,14 @@ console.log('Jam refuses local recordings with a disk and zip hint');
 // A bank this large goes directly to the large store.
 createRequire(import.meta.url)('../ui/kept-song.js');
 let puts=0;
-/** @type {string | undefined} */
-let large;
+const { disk: savedSongs, indexedDB } = stores();
 Reflect.set(globalThis,'localStorage',{setItem(){puts++;},removeItem(){}});
-Reflect.set(globalThis,'indexedDB',{open(){
-  /** @type {{ onsuccess?: () => void; result: { close(): void; transaction(): { oncomplete?: () => void; objectStore(): { put(text: string): { result: boolean } } } } }} */
-  const request={result:{close(){},transaction(){
-    /** @type {{ oncomplete?: () => void; objectStore(): { put(text: string): { result: boolean } } }} */
-    const tx={objectStore:()=>({put:text=>{large=text;return {result:true};}})};
-    queueMicrotask(()=>tx.oncomplete?.());
-    return tx;
-  }}};
-  queueMicrotask(()=>request.onsuccess?.());
-  return request;
-}});
+Reflect.set(globalThis,'indexedDB',indexedDB);
 const rawKept = Reflect.get(window, 'S88KeptSong');
 assert.ok(isKeptSong(rawKept));
 assert(await rawKept.put(M.song));
 assert.equal(puts,0);
-assert.equal(large,JSON.stringify(M.song));
+const large = savedSongs.get('s88_daw_song');
+assert.ok(large && typeof large === 'object' && 'text' in large);
+assert.equal(large.text,JSON.stringify(M.song));
 console.log('Large autosave bypasses localStorage');

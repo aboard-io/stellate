@@ -463,7 +463,10 @@ const scriptOf = (g, o = {}) => {
     'tempo(' + g.bpm + ', ' + g.swing + ')',
     ...(g.feel ? ['feel(' + g.feel.swing + ', ' + g.feel.div + ')'] : []),
     'meter(' + Q(m) + ')',
-    ...(g.motion || []).map(x => 'motion_insert(' + [x.m, Q(x.type), x.low, x.high].join(', ') + ')'),
+    ...(g.motion || []).map(x => x.part
+      ? 'design.genre.motion member=' + x.m + ' type=' + Q(x.type) +
+        ' part=' + Q(x.part) + ' low=' + x.low + ' high=' + x.high
+      : 'motion_insert(' + [x.m, Q(x.type), x.low, x.high].join(', ') + ')'),
     ...(g.tuning ? ['temperament(' + Q(g.tuning.name) + ')'] : []),
     ...(g.practice ? ['practice(' + Q(g.practice) + ')'] : []),
     'key(' + Q(KEYS[g.key | 0]) + ', ' + Q(g.mode) + ', ' + Q(g.subj) + ')',
@@ -649,15 +652,17 @@ C.defs('design', [
       if (a.look !== undefined) { g.look = (g.look || []).slice(); g.look[m - 2] = String(a.look).toUpperCase(); }
       if (a.trim !== undefined) { g.trim = four(g.trim); g.trim[m] = clamp(a.trim | 0, -60, 60); }
       if (a.tone !== undefined) { g.tone = four(g.tone); g.tone[m] = clamp(a.tone | 0, 0, 3); } }) },
-  { id: 'design.genre.motion', args: { m: 'int', type: 'str', low: 'int', high: 'int' }, label: 'INSERT MOTION', noIcon: 'typed',
+  { id: 'design.genre.motion', args: { m: 'int', type: 'str', low: 'int', high: 'int', part: 'str?' }, label: 'INSERT MOTION', noIcon: 'typed',
     when: (c, a) => has() && a.m >= 0 && a.m < 4 && a.low >= 0 && a.low <= 100 && a.high >= 0 && a.high <= 100 &&
-      a.type !== 'USER' && band().hasInsert(String(a.type)),
+      a.type !== 'USER' && band().hasInsert(String(a.type)) &&
+      (!a.part || band().hasColour(String(a.type), String(a.part))),
     whyNot: () => 'Choose a member from 0 to 3, a built-in insert and two mix amounts from 0 to 100',
     tip: 'The insert mix follows this part\'s filter sweep or level. OFF removes it',
     gen: () => ({ m: 2, type: 'MODLAB', low: 8, high: 24 }),
     run: (c, a) => edit(g => {
       const motion = (g.motion || []).filter(x => x.m !== a.m);
-      if (a.type !== 'OFF') motion.push({ m: a.m, type: String(a.type), low: a.low, high: a.high });
+      if (a.type !== 'OFF') motion.push({ m: a.m, type: String(a.type), low: a.low, high: a.high,
+        ...(a.part ? { part: String(a.part) } : {}) });
       if (motion.length) g.motion = motion; else delete g.motion;
     }) },
   { id: 'design.genre.colour', args: { m: 'int', insert: 'str', amount: 'int', mix: 'int', chorus: 'int', delay: 'int', reverb: 'int', lfo: 'str', depth: 'int', sync: 'str', pan: 'int' },

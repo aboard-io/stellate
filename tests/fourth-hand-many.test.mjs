@@ -1,5 +1,4 @@
-// The Fourth Hand over many machines, made by dice from one seed: what is true of all of them, whichever they are. (One machine at a
-// time, by name: tests/fourth-hand.test.mjs.)
+// Machine Builder over many machines, made by dice from one seed: what is true of all of them, whichever they are.
 //   every step strikes once · nothing sounds after its part is gone · what is written is what was heard · the pad asked for is the pad
 //   struck · the engine and the document hold the same, in whatever order things load and change · a rod's route finds its effect
 //   node tests/fourth-hand-many.test.mjs          SEED=7 other dice
@@ -44,7 +43,7 @@ test('a step wheel comes to its place and stays: a pin that is clear of its stop
   for (let k = 0; k < 60; ++k) {
     const r = dice(9000 + k), slots = r.to(3, 8), teeth = r.of([8, 12, 16]), out = r.of([8, 16, 24, 40]), box = out, when = r(), len = 32, all = Array.from({ length: 10 }, (_, i) => ({ s: i * 3, n: 48 + 4 * i, l: 2, v: r.to(50, 120) }));
     // (a heavy disc runs a little past its stop: a twentieth of a turn at most)
-    const base = ctx.S88FourthPlate.star(-when, slots), off = n => { const x = (n.s / len + base) * slots - 0.5; return Math.abs(x - Math.round(x)) / slots; }, notes = all.filter(n => off(n) > 0.05);
+    const base = ctx.S88MachinePlate.star(-when, slots), off = n => { const x = (n.s / len + base) * slots - 0.5; return Math.abs(x - Math.round(x)) / slots; }, notes = all.filter(n => off(n) > 0.05);
     const s = F.read({ ...F.start('empty'), drive: { fly: 65, error: 0, weight: 5 }, parts: [F.part('cross', 2, { teeth, by: 1, at: 42, to: 0, slots, out, when }), F.part('box', 3, { teeth: box, by: 2, at: 0, len, notes })] });
     const turn = teeth * slots * box / out, l = e.call('fourthHits', F.spec(s), turn, turn * 3 - 1e-3), by = {}; let wide = Infinity;
     for (let i = 0; i < l.length; i += 7) if (l[i + 6] === 2) (by[l[i + 4]] ||= []).push(l[i]);
@@ -84,7 +83,7 @@ test('a hammer strikes the pad of the kit that it is given, of any kit', async (
 ctx.S88Doc = { listeners: [], dispatch(ops) { M.song = O.applyAll(M.song, ops); for (const f of ctx.S88Doc.listeners) f(); } };
 ctx.S88Host = { say() {} }; const does = {};
 ctx.S88App = { INIT: { kit: () => Array.from({ length: 8 }, (_, k) => M.patch({ name: 'P' + k })) }, maxTracks: () => 64, selectTrack() {}, labCommands: (_id, _o, l) => l.forEach(d => { does[d.id] = d; }) };
-run('os/music/tuning-line.js'); run('os/doc/lock.js'); run('os/app/lab-fourth.js');
+run('os/music/tuning-line.js'); run('os/doc/lock.js'); run('os/app/machine-builder.js');
 
 /** how loud each key is, a tenth of a second at a time */
 const keys = ({ L }) => { const W = 4800, out = []; for (let f = 0; (f + 1) * W <= L.length; ++f) out.push(Array.from({ length: 54 }, (_, k) => { const w = 2 * Math.PI * 440 * 2 ** ((33 + k - 69) / 12) / SR, c = 2 * Math.cos(w); let a = 0, b = 0; for (let i = f * W; i < (f + 1) * W; ++i) { const x = L[i] + c * a - b; b = a; a = x; } return Math.sqrt(Math.max(0, a * a + b * b - c * a * b)) / W; })); return out; };
@@ -99,8 +98,8 @@ test('what is written as notes is what an instrument is told: as many, as long, 
     const s = machine(parts, { lock: r.of(['OFF', 'SCALE', 'CHORD']) }), track = kind === 'hammer' ? { mode: 3, kit } : { patch: sine() };
     // (written: what the command writes on a track of its own)
     const told = plain(s); for (const p of told.parts) if (p.notes) p.voice = 0; const mine = beside(F.read(told), [track]), e = await engine(H.expand(mine));
-    M.song = M.initSong(1); M.song.bpm = 120; M.song.labs = { fourth: s }; M.call = async (...a) => e.call(...a); const n = M.song.tracks.length;
-    let notes; try { await does['fourth.print'].run({}, {}); notes = M.song.tracks[n].patterns[0]; } catch (x) { notes = { len: 128, notes: [], why: String(x) }; }
+    M.song = M.initSong(1); M.song.bpm = 120; M.song.labs = { builder: s }; M.call = async (...a) => e.call(...a); const n = M.song.tracks.length;
+    let notes; try { await does['builder.print'].run({}, {}); notes = M.song.tracks[n].patterns[0]; } catch (x) { notes = { len: 128, notes: [], why: String(x) }; }
     const g = M.initSong(1); g.bpm = 120; Object.assign(g.tracks[0], track, { sends: [0, 0, 0], groove: 0, human: 0, patterns: [notes] }); const q = await engine(g);
     // (heard: on a track beside it, the second time round, as the pattern goes on: a step wheel may start in the middle of its swing)
     const round = notes.len / 8, [heard, wrote] = [e, q].map(x => { x.call('play'); x.render(round); return keys(x.render(Math.min(8, round))); }), [same, by] = alike(heard, wrote);
@@ -113,7 +112,7 @@ test('what is written as notes is what an instrument is told: as many, as long, 
 
 const note = r => M.note({ s: r.to(0, 60), n: r.to(40, 90), l: r.of([1, 2, 3]), v: r.to(20, 127), p: r.to(1, 100) }), Store = ctx.S88LabStore, bare = l => plain(l).map(({ s, n, l, v }) => [s, n, l, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 const hosted = (r, count) => { M.song = beside(F.start(r.of(['tune', 'lullaby', 'beat'])), [{}]); M.song.tracks[1].patterns[0] = { ...M.song.tracks[1].patterns[0], len: r.of([16, 32, 64]), notes: Array.from({ length: count }, () => note(r)) }; };
-const box = () => F.boxOf(Store.state('fourth', 1)), act = (name, args = {}) => { const r = Store.ops('fourth', name, args, 1); if (r.no) return r.no; M.song = O.applyAll(M.song, r.ops); return ''; };
+const box = () => F.boxOf(Store.state('builder', 1)), act = (name, args = {}) => { const r = Store.ops('builder', name, args, 1); if (r.no) return r.no; M.song = O.applyAll(M.song, r.ops); return ''; };
 test('a turn that is given whole is what is there after, however full the pattern was; an edit keeps what had no room', () => {
   for (let k = 0; k < 120; ++k) {
     const r = dice(4000 + k); hosted(r, r.of([0, 3, 40, 128, 140, 200])); const came = plain(box().came);
@@ -133,20 +132,20 @@ test('put on a track it is the machine that was asked for, with its tune, or the
     const r = dice(5000 + k), id = r.of(F.START.map(p => p.id)), s = plain(F.start(id)), t = r.to(0, 2), own = r() < 0.5; let g = M.initSong(3);
     for (const p of s.parts) if (F.writes(p) && r() < 0.4) p.voice = r.to(0, 2);
     g.tracks[t].patterns[0] = { ...g.tracks[t].patterns[0], notes: own ? Array.from({ length: 5 }, (_, i) => M.note({ s: i, n: 60 + i })) : [] };
-    g = O.applyAll(g, H.mountOps(g, t, 'fourth', { state: F.read(s) })); M.song = g; const is = Store.state('fourth', t), b = F.boxOf(is), b0 = F.boxOf(F.start(id));
+    g = O.applyAll(g, H.mountOps(g, t, 'builder', { state: F.read(s) })); M.song = g; const is = Store.state('builder', t), b = F.boxOf(is), b0 = F.boxOf(F.start(id));
     assert.deepEqual(plain(is.parts.map(p => p.kind)), s.parts.map(p => p.kind), id); assert(is.parts.every(p => p.voice !== t), 'none plays itself');
     is.parts.forEach((p, i) => { if (s.parts[i].voice != null && s.parts[i].voice !== t) assert.equal(p.voice, s.parts[i].voice, 'the others play what they did'); });
     if (!b) continue; assert(!F.changed(b), id + ': not Edited');
     assert.deepEqual(bare(b.notes), own ? bare(g.tracks[t].patterns[0].notes) : bare(b0.notes)); if (!own) assert.equal(b.len, b0.len);
     // (and another over it is the other, not the first one's tune)
-    M.song = O.applyAll(g, H.mountOps(g, t, 'fourth', { state: F.start('tune') })); assert.deepEqual(bare(F.boxOf(Store.state('fourth', t)).notes), bare(F.boxOf(F.start('tune')).notes));
+    M.song = O.applyAll(g, H.mountOps(g, t, 'builder', { state: F.start('tune') })); assert.deepEqual(bare(F.boxOf(Store.state('builder', t)).notes), bare(F.boxOf(F.start('tune')).notes));
   }
 });
 
 test('a route to an effect of the track finds that effect, wherever it stands among empty places', () => {
   const kinds = ['FILTERLAB', 'MODLAB', 'DELAYLAB', 'FREQLAB'].filter(type => M.insert({ type }).type === type);
   for (let k = 0; k < 120; ++k) {
-    const r = dice(6000 + k), g = beside(F.start('fourth'), [{}]), tr = g.tracks[1], l = Array.from({ length: r.to(1, 9) }, (_, i) => M.insert(r() < 0.4 ? { type: 'OFF' } : { type: r.of(kinds), mix: 10 + i }));
+    const r = dice(6000 + k), g = beside(F.start('fourth-bar'), [{}]), tr = g.tracks[1], l = Array.from({ length: r.to(1, 9) }, (_, i) => M.insert(r() < 0.4 ? { type: 'OFF' } : { type: r.of(kinds), mix: 10 + i }));
     tr.inserts = l; const at = r.to(1, l.length), amt = 10 + k % 50; tr.patch = M.patch({ mod: [{ src: 30, dst: r.of([`INSERT ${at} P1`, `INSERT ${at} MIX`, 'CUTOFF', 'RACK 2']), amt }] }); const dst = tr.patch.mod[0].dst;
     const x = H.expand(g).tracks[1], to = (x.patch.mod || []).filter(m => m.amt === amt), on = l.filter(q => q.type !== 'OFF'), want = l[at - 1]; assert.deepEqual(plain(x.inserts.slice(1).map(q => q.type)), plain(on.map(q => q.type)), 'all of its effects, in their order');
     if (!/^INSERT/.test(dst) || !want || want.type === 'OFF') { assert.equal(to.length, 0, dst + ' goes nowhere'); continue; }
@@ -173,19 +172,19 @@ test('the engine and the document hold the same, whatever loads in whatever orde
   ctx.S88Audition = { furnish: () => new Promise((ok, no) => loads.push([ok, no])), takes: async () => {} }; ctx.S88Faults = { error() {} };
   ctx.AudioContext = class {}; ctx.S88Web = { engine: async () => { const gain = { gain: { value: 1, setTargetAtTime() {} }, connect() {}, disconnect() {} }; sounds = { song: null }; return { context: { currentTime: 0, destination: null, createGain: () => gain }, node: { connect() {} }, dispose() {},
     call: async (cmd, a) => { if (cmd === 'setSong') sounds.song = JSON.parse(a); if (cmd === 'setValues') for (const [path, v] of plain(a)) { let o = sounds.song; for (const q of path.slice(0, -1)) o = o[q]; o[path.at(-1)] = v; } return true; } }; } };
-  run('os/core/fourth-player.js'); const P = ctx.S88FourthPlayer, wait = ms => new Promise(f => setTimeout(f, ms)), let_ = async (r, all) => { while (loads.length && (all || r() < 0.5)) { const [ok, no] = loads.splice(Math.floor(r() * loads.length), 1)[0]; ctx.S88FourthPlayer.run && r() < 0.15 ? no(new Error('x')) : ok(); await wait(0); } };
+  run('os/core/machine-player.js'); const P = ctx.S88MachinePlayer, wait = ms => new Promise(f => setTimeout(f, ms)), let_ = async (r, all) => { while (loads.length && (all || r() < 0.5)) { const [ok, no] = loads.splice(Math.floor(r() * loads.length), 1)[0]; ctx.S88MachinePlayer.run && r() < 0.15 ? no(new Error('x')) : ok(); await wait(0); } };
   for (let k = 0; k < 12; ++k) {
-    const r = dice(7000 + k), tell = () => ctx.S88Doc.listeners.forEach(f => f()), does_ = (name, args) => { const q = Store.ops('fourth', name, args); if (!q.no) ctx.S88Doc.dispatch(q.ops); };
-    M.song = M.initSong(4); M.song.labs = { fourth: F.start('beat') }; if (r() < 0.5) does_('plays', { part: Store.state('fourth').parts.find(p => p.kind === 'hammer').id, track: 1 });
+    const r = dice(7000 + k), tell = () => ctx.S88Doc.listeners.forEach(f => f()), does_ = (name, args) => { const q = Store.ops('builder', name, args); if (!q.no) ctx.S88Doc.dispatch(q.ops); };
+    M.song = M.initSong(4); M.song.labs = { builder: F.start('beat') }; if (r() < 0.5) does_('plays', { part: Store.state('builder').parts.find(p => p.kind === 'hammer').id, track: 1 });
     const start = P.start(); for (let i = 0; i < 14; ++i) {
-      const parts = Store.state('fourth').parts, w = parts.filter(F.writes), p = r.of(w), what = r.to(0, 6);
+      const parts = Store.state('builder').parts, w = parts.filter(F.writes), p = r.of(w), what = r.to(0, 6);
       if (what === 0) does_('plays', { part: p.id, track: r.to(0, 3) }); else if (what === 1) does_('plays', { part: p.id }); else if (what === 2) does_('set', { control: 'board', value: r.to(0, 100) });
       else if (what === 3) { const h = w.find(q => q.kind === 'hammer'); if (h) does_('step', { part: h.id, step: r.to(0, 15), v: r.to(0, 127) }); } else if (what === 4) { M.song = O.applyAll(M.song, [O.set(['bpm'], r.to(60, 180))]); tell(); }
       else if (what === 5) { M.song = O.applyAll(M.song, [O.set(['tracks', r.to(0, 3), 'patch', 'cut'], r.to(20, 127))]); tell(); } else does_('set', { control: 'drive.weight', value: 1 + r() * 4 });
       if (r() < 0.8) await wait(35); if (i < 2) await let_(r, true); else if (r() < 0.3) await let_(r, false);
     }
     for (let i = 0; i < 6; ++i) { await let_(r, true); await wait(35); } await start; await wait(40); await let_(r, true); await wait(40);
-    const want = plain(F.song(Store.state('fourth'))); want.bpm = M.song.bpm; assert(P.run, 'it runs'); assert.equal(P.run.at, F.seat(Store.state('fourth')));
+    const want = plain(F.song(Store.state('builder'))); want.bpm = M.song.bpm; assert(P.run, 'it runs'); assert.equal(P.run.at, F.seat(Store.state('builder')));
     for (const [t, tr] of want.tracks.entries()) { const got = sounds.song.tracks[t]; assert.deepEqual(plain(got.inserts.map(q => q.fourth || 0)), plain(tr.inserts.map(q => q.fourth || 0)), k + ': the machine'); assert.deepEqual(got.patch, tr.patch, k + ': the instrument on ' + t); } assert.equal(sounds.song.bpm, want.bpm, k + ': the tempo');
     P.stop();
   }

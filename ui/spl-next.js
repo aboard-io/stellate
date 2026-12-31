@@ -22,7 +22,7 @@ const load = () => { if (asked || book || typeof fetch === 'undefined') return; 
 function next(before, o = {}) {
   load(); const part = /("[^"\n]*|[A-Za-z_]\w*|\d+(?:\.\d*)?)$/.exec(before), typed = part && !(part[0].length > 1 && /^".*"$/.test(part[0])) && (before.slice(0, part.index).match(/"/g) || []).length % 2 === 0 ? part[0] : '';
   const w = words(typed ? before.slice(0, before.length - typed.length) : before), own = new Map(), low = typed.toLowerCase(), score = new Map(); count(own, w);
-  for (let n = 1; n <= DEEP && n <= w.length; ++n) { const k = w.slice(-n).join(' '), weight = Math.pow(6, n), add = (/** @type {string} */ x, /** @type {number} */ v) => { if (x.toLowerCase().startsWith(low) && x !== typed && (!o.names || /^[A-Za-z_]/.test(x))) score.set(x, (score.get(x) || 0) + v); };
+  for (let n = 1; n <= DEEP && n <= w.length; ++n) { const k = w.slice(-n).join(' '), weight = Math.pow(6, n), add = (/** @type {string} */ x, /** @type {number} */ v) => { if (/^[\w"]/.test(x) && x.toLowerCase().startsWith(low) && x !== typed && (!o.names || /^[A-Za-z_]/.test(x))) score.set(x, (score.get(x) || 0) + v); };
     const b = book && Object.hasOwn(book, k) ? book[k] : null; if (b) for (let i = 0; i < b.length; i += 2) add(String(b[i]), weight * Number(b[i + 1]) / 100);
     const m = own.get(k); if (m) { let all = 1; for (const v of m.values()) all += v; for (const [x, v] of m) add(x, 3 * weight * v / all); } }
   // (some of it typed, and few words back it was never seen: any common name that starts so)

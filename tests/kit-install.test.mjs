@@ -1,4 +1,4 @@
-// Install every single SDK kit (all 17) alone in its own clean temporary folder,
+// Install every single SDK kit (all 25) alone in its own clean temporary folder,
 // packed as an npm tarball so no import can escape into the repository checkout.
 // Each kit is exercised from both plain JavaScript (node) and strict TypeScript (tsc)
 // with real @ts-expect-error refusal proofs.
@@ -24,6 +24,107 @@ const TSC_BIN = path.join(ROOT, 'node_modules/.bin/tsc');
 
 /** @type {readonly KitInstallCase[]} */
 const KIT_CASES = [
+  {
+    id: 'analysis-kit',
+    pkg: '@stellate/analysis-kit',
+    js: `
+      import { pitch } from '@stellate/analysis-kit';
+      if (pitch(new Float32Array(4096), 48000).hz !== 0) throw Error('analysis failed');
+    `,
+    tsExtra: `
+      // @ts-expect-error Invalid analysis input.
+      pitch([], 48000);
+    `,
+  },
+  {
+    id: 'app-kit',
+    pkg: '@stellate/app-kit',
+    js: `
+      import { createApp } from '@stellate/app-kit';
+      const app = createApp({
+        manifest: { id: 'demo', title: 'Demo', shell: 'instrument', entry: './main.mjs', kits: ['app-kit'] },
+        initial: { pitch: 60 },
+      });
+      if (app.state.pitch !== 60) throw Error('app failed');
+      app.dispose();
+    `,
+    tsExtra: `
+      // @ts-expect-error Invalid app input.
+      app.edit({ pitch: "A" });
+    `,
+  },
+  {
+    id: 'composition-kit',
+    pkg: '@stellate/composition-kit',
+    js: `
+      import { arrange } from '@stellate/composition-kit';
+      if (arrange([{ notes: [{ n: 60, s: 0, l: 4 }], steps: 16 }]).steps !== 16) throw Error('composition failed');
+    `,
+    tsExtra: `
+      // @ts-expect-error Invalid composition input.
+      arrange([42]);
+    `,
+  },
+  {
+    id: 'notation-kit',
+    pkg: '@stellate/notation-kit',
+    js: `
+      import { scorePage } from '@stellate/notation-kit';
+      if (!scorePage({ notes: [{ n: 60, s: 0, l: 4 }], steps: 16 }).svg.includes('<svg')) throw Error('notation failed');
+    `,
+    tsExtra: `
+      // @ts-expect-error Invalid notation input.
+      scorePage(42);
+    `,
+  },
+  {
+    id: 'performance-kit',
+    pkg: '@stellate/performance-kit',
+    js: `
+      import { practice } from '@stellate/performance-kit';
+      if (practice([{ n: 60, s: 0, l: 1 }], 60).press(60, 20).delta !== 20) throw Error('performance failed');
+    `,
+    tsExtra: `
+      // @ts-expect-error Invalid performance input.
+      practice([], "fast");
+    `,
+  },
+  {
+    id: 'physics-kit',
+    pkg: '@stellate/physics-kit',
+    js: `
+      import { drop } from '@stellate/physics-kit';
+      if (drop({ height: 1, velocity: 0 }, 0.5, { bounce: 0.4 }).hits.length !== 1) throw Error('physics failed');
+    `,
+    tsExtra: `
+      // @ts-expect-error Invalid physics input.
+      drop({}, 1);
+    `,
+  },
+  {
+    id: 'publish-kit',
+    pkg: '@stellate/publish-kit',
+    js: `
+      import { pack, unpack } from '@stellate/publish-kit';
+      if (JSON.stringify(unpack('demo', pack('demo', { pitch: 60 }))) !== '{"pitch":60}') throw Error('publish failed');
+    `,
+    tsExtra: `
+      // @ts-expect-error Invalid publish input.
+      pack('demo', 42);
+    `,
+  },
+  {
+    id: 'sampling-kit',
+    pkg: '@stellate/sampling-kit',
+    js: `
+      import { playSample } from '@stellate/sampling-kit';
+      if (playSample(new Float32Array(100), { note: 72, root: 60 }).length !== 50) throw Error('sampling failed');
+    `,
+    tsExtra: `
+      // @ts-expect-error Invalid sampling input.
+      playSample([], {});
+    `,
+  },
   {
     id: 'locale-kit',
     pkg: '@stellate/locale-kit',
@@ -356,7 +457,10 @@ const KIT_CASES = [
             doc: 'Flip gate',
             input: { type: 'object', properties: {} },
             can: () => true,
-            does: c => ({ set: { open: !c.state['open'] }, back: [['flip', {}]] }),
+            does: c => {
+              if (!c.state || typeof c.state !== 'object' || !('open' in c.state)) throw Error('missing gate');
+              return { set: { open: !c.state.open }, back: [['flip', {}]] };
+            },
           },
         },
       });
@@ -369,7 +473,7 @@ const KIT_CASES = [
   },
 ];
 
-test('kit install suite covers all 17 kits in kits/manifest.json', () => {
+test('kit install suite covers all 25 kits in kits/manifest.json', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'kits/manifest.json'), 'utf8'));
   const expected = manifest.kits.map((/** @type {{ id: string }} */ k) => k.id).sort();
   const actual = KIT_CASES.map(c => c.id).sort();

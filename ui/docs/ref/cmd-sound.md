@@ -84,13 +84,7 @@ cube.set value=36
 morph.aimPoint x=127 y=64 z=0
 ```
 
-```result
-song.tracks[2].patch.ops[0].table: was "BASICS", now "ANALOG CUBE"
-song.tracks[2].patch.ops[0].morph.on: was 0, now 1
-song.tracks[2].patch.ops[0].morph.from: was 0, now 4
-song.tracks[2].patch.ops[0].morph.stages length: was 2, now 1
-and 1 more changes
-```
+The song does not change.
 
 See also: [`morph.move`](cmd-sound.md#morph-move), [`morph.from`](cmd-sound.md#morph-from), [`cube.aimAt`](cmd-table.md#cube-aimat), [Wave cubes](../cubes.md).
 
@@ -111,8 +105,7 @@ morph.clear
 ```
 
 ```result
-song.tracks[2].patch.ops[0].morph.on: was 1, now 0
-song.tracks[2].patch.ops[0].morph.stages length: was 1, now 0
+song.tracks[2].patch.ops[0].morph.stages length: was 2, now 0
 ```
 
 See also: [`morph.removeLeg`](cmd-sound.md#morph-removeleg), [`morph.on`](cmd-sound.md#morph-on).
@@ -136,12 +129,13 @@ Needs: a cube chosen with `cube.set`.
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 morph.aimPoint x=127 y=64 z=0
 morph.from axis=0 value=30
 ```
 
 ```result
-song.tracks[2].patch.ops[0].morph.from: was 4, now {"x":30,"y":64,"z":0}
+song.tracks[2].patch.ops[0].morph.from: was 0, now {"x":30,"y":0,"z":0}
 ```
 
 See also: [`morph.aimPoint`](cmd-sound.md#morph-aimpoint), [`morph.point`](cmd-sound.md#morph-point).
@@ -229,9 +223,10 @@ morph.move leg=0 x=64 y=127 z=64
 ```
 
 ```result
-song.tracks[2].patch.ops[0].morph.stages[0].x: was 127, now 64
-song.tracks[2].patch.ops[0].morph.stages[0].y: was 64, now 127
-song.tracks[2].patch.ops[0].morph.stages[0].z: was 0, now 64
+song.tracks[2].patch.ops[0].morph.stages[0].to: removed
+song.tracks[2].patch.ops[0].morph.stages[0].x: added 64
+song.tracks[2].patch.ops[0].morph.stages[0].y: added 127
+song.tracks[2].patch.ops[0].morph.stages[0].z: added 64
 ```
 
 See also: [`morph.point`](cmd-sound.md#morph-point), [`morph.aimPoint`](cmd-sound.md#morph-aimpoint).
@@ -279,13 +274,13 @@ Needs: a leg that ends at a point, which `morph.aimPoint` adds.
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 morph.aimPoint x=127 y=64 z=0
 morph.point leg=0 axis=2 value=100
 ```
 
 ```result
 song.tracks[2].patch.ops[0].table: changed
-song.tracks[2].patch.ops[0].morph.from: changed
 song.tracks[2].patch.ops[0].morph.stages[0].z: changed
 song.tables length: changed
 ```
@@ -969,7 +964,7 @@ song.tracks[3].patch.name: was "INIT", now "MAGNETIC RAIN PLATE"
 song.tracks[3].patch.ops[0].type: was "TABLE", now "BUILT"
 song.tracks[3].patch.ops[0].pos: was 85, now 64
 song.tracks[3].patch.ops[0].cons: was 100, now 50
-and 4 more changes
+and 7 more changes
 ```
 
 See also: [`sound.builtGm`](cmd-sound.md#sound-builtgm), [`op.kind`](cmd-op.md#op-kind), [Models of instruments](../models.md).
