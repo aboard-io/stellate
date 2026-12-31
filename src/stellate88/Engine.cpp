@@ -1580,9 +1580,17 @@ bool Engine::renderWood(int t, int i0, int i1) {
         if (on && s.model != which) { s.rest(); s.model = which; }
         if (!on && !s.ringing()) continue;
         unsigned busy = 0;
+        int held = 0;
+        uint64_t touchUntil = 0;
         if (on && (which < 4 || silk)) for (int i = 0; i < numVoices; ++i) { // (the others' open strings are too many to be stopped)
             const Voice& v = voices[size_t(t * numVoices + i)];
-            if (v.on && v.held) busy |= 1u << (silk ? int(v.note >= 67) : int((strings::Body::notch(which + 1, reg(t, v.note)) + 1) * 1.5f + .5f));
+            if (!v.on || !v.held) continue;
+            ++held;
+            const auto& g = v.gesture;
+            const int step = std::abs(v.note - g.previous);
+            if (g.previous >= 0 && g.travel == 0 && g.join != JOIN_SLUR && step > 0 && step <= 5)
+                touchUntil = g.start + uint64_t(.09 * sr);
+            busy |= 1u << (silk ? int(v.note >= 67) : int((strings::Body::notch(which + 1, reg(t, v.note)) + 1) * 1.5f + .5f));
         }
         const float pan = std::clamp(o.pan / 64.f, -1.f, 1.f), body = o.dens / (s.model == haegeumBody ? 315.f : 50.f), open = o.breath * o.breath / 2500; // (OPEN at 50: the level in WoodTables.h)
         for (int a = i0; a < i1; a += CTL) {
@@ -1594,7 +1602,20 @@ bool Engine::renderWood(int t, int i0, int i1) {
                 left[a + i] = -side; right[a + i] = side;
             }
             else if (on) for (int i = 0; i < n; ++i) x[i] = woodBuf[size_t((t * numOps + k) * maxBlock + a + i)];
-            s.run(*woods[size_t(s.model)], x, l, r, n, body, open, busy, sr);
+            const auto& voice = *woods[size_t(s.model)];
+            // Muting the drive alone leaves a sympathetic open string
+            // ringing at the previous pitch. On a solo step, the hand
+            // brushes those strings briefly. The plates keep ringing.
+            const uint64_t now = sampleClock + uint64_t(a);
+            if (held == 1 && open > 0 && P.player > 0 && now < touchUntil) {
+                const double samples = double(std::min(uint64_t(n), touchUntil - now));
+                const float keep = float(s88m::exp(-32. * std::min(1., P.player / 50.) * samples / sr));
+                for (int j = voice.woodN; j < voice.n; ++j) {
+                    s.re[j] *= keep;
+                    s.im[j] *= keep;
+                }
+            }
+            s.run(voice, x, l, r, n, body, open, busy, sr);
             for (int i = 0; i < n; ++i) { left[a + i] += l[i] * (1 - pan); right[a + i] += r[i] * (1 + pan); }
         }
         any |= s.ringing();

@@ -174,7 +174,7 @@ struct Note {
     int nM;                     // modes sounding
     int phase;                  // 1 sounding, 2 done
     double sr, hz0, bend;
-    bool held;
+    bool held, stopped;
     int releaseAt;              // samples since note off (-1 held)
     int landAt, landLen;        // when the finger starts to land and how long it takes, samples
     float landDone;             // how much of the landing is applied, 0..1
@@ -1172,6 +1172,27 @@ void block(kind::Mem m, const kind::Ctl& c) {
         scrape(n,.0072f*c.handling,7);
     }
     n.held = c.held;
+    // Land once, even if the next key arrives partway through release.
+    // Increase the loss on the struck string only. Keep the resonating
+    // box, sympathetic strings and the phase of every mode intact.
+    if (!n.stopped && c.nextString && !c.held) {
+        n.stopped = true;
+        const double hand = std::min(1., 2. * c.player);
+        const bool bass = c.wave == 3 || c.wave == 4 || c.wave == 5 || c.wave == 16;
+        const double loss = c.wave == 24 ? 9. : c.wave == 11 ? 12. :
+            std::max(0., (bass ? 40. : 27.) - profOf(c.wave).relLoss);
+        if (loss > 0) {
+            n.landAt = 0;
+            n.landLen = std::min(n.landLen, int(.016 * n.sr));
+            const float extra = float(hand * loss / n.sr);
+            const float scale = float(s88m::exp(-extra * n.landDone * n.landDone));
+            for (int j = 0; j < n.nStr; ++j) {
+                n.dmp[j] += extra;
+                n.pr[j] *= scale;
+                n.pi[j] *= scale;
+            }
+        }
+    }
     // a slur (Engine.cpp noteOn: a hammer-on, a pull-off or a slide on the string sounding): the key moves under the
     // note. No new pluck: a hammer-on's finger takes a little of the string's energy (1.5 dB), a pull-off's plucks it
     // as it leaves (none lost). The string's modes are retuned below as a bend is

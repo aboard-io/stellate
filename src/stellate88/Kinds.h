@@ -116,6 +116,7 @@ struct Ctl {
     bool doubleCourse = false; // steel guitar with octave and unison courses
     bool tunedBars = false;    // tune the pitch-bearing modes before hammer contact
     float loose = 0, pairs = 0, wet = 0; uint32_t dice = 1;
+    bool nextString = false;           // released under a newer nearby pitch on this sound
     float stringRing = 1;              // relative plucked-string decay time
     float grip = 1;                    // normal load during a stroke
     float brisk = 0;                   // how short a marked stroke is, 0..1 (Performer.h)

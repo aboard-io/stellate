@@ -327,7 +327,10 @@ void set(Mem m, const Ctl& c) {
     const float period = float(1 / std::max(30., pitch));
     const bool open = c.note == b.open[s.course];
     if (s.airTime > (open ? .65f : .28f)) s.ringing = false;
-    const float finger = open ? .5f : 4.5f + 13 * c.damping;
+    // A released neighbour is touched lightly as the next bow speaks.
+    // The loop loses energy over time, without cutting the bow or body.
+    const float stop = c.nextString ? 32.f * clip(2 * c.player, 0, 1) : 0.f;
+    const float finger = (open ? .5f : 4.5f + 13 * c.damping) + stop;
     s.coupling = .015f + free * (std::min(.015f, 2 * period) - .015f);
     s.gain = s.fitted + free * (1 - 1.6f * period - s.fitted);
     s.pole = s.dull * (1 - free * (1 - s.dull));
