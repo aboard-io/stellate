@@ -8,8 +8,8 @@ import L from '../ui/lib/l10n/index.js';
 import W from '../ui/os/music/world.js';
 import { check, worldWords } from '../tools/spl_world.mjs';
 import { build } from '../tools/l10n-build.mjs';
-import { scan } from '../tools/l10n-scan.mjs';
-import { compare, messages, translation, uncommented, validate } from '../tools/l10n.mjs';
+import { scan, scannedUiFile } from '../tools/l10n-scan.mjs';
+import { compare, known, messages, translation, uncommented, validate } from '../tools/l10n.mjs';
 
 build(true);
 const codes = ['en', 'zh-Hans', 'hi', 'es', 'ar', 'fr', 'bn', 'pt', 'ru', 'id', 'ur'];
@@ -238,7 +238,6 @@ assert.deepEqual(uncommented(messages(['a = Key', '# The key of the music.\nb = 
 // in the page's own files, text is found wherever it stands
 const loose = src => scan('room-test.js', src).found.map(x => x.text);
 assert.deepEqual(loose("const f = v => v < 1 ? 'Off' : v + ' beats'; const T = [['a', 'Louder notes']]; if (k === 'Yours') act('song.put', { k: 'x y' });"), ['Louder notes', 'Off', ' beats']);
-console.log('l10n: English patterns, web view, language changes, Intl and source checks passed');
 
 // An id may come from a choice, a table, a list or what a function of the file is given. Each is checked. One put together is not known.
 {
@@ -356,3 +355,70 @@ const captions = scan('kit/spl-builder.js', `
 assert.deepEqual(scan('kits/spl-kit/builder.mjs', `
   const node = { options: ['Warm', 'Cool', 'other'], label: 'Warm' };
 `, captions).found.map(x => x.text), ['Cool', 'other', 'Warm']);
+
+assert.deepEqual(scan('kits/spl-kit/builder.mjs', `
+  const chant = 'New raw text';
+  const verse = 'New words';
+  const label = 'lux aeterna';
+`).found.map(x => x.text).sort(), ['New raw text', 'New words', 'lux aeterna']);
+
+const mainFile = 'apps/app-builder/main.mjs';
+const mainSource = read('../' + mainFile);
+const mainText = scan(mainFile, mainSource + '\nthrow new Error("Failed to start"); const note = "Raw notice";').found;
+assert.deepEqual(mainText.map(x => [x.kind, x.text]), [['error', 'Failed to start'], ['loose', 'Raw notice']]);
+assert.deepEqual(compare([], known(mainText)), [
+  [mainFile + '\t"Failed to start"', 1], [mainFile + '\t"Raw notice"', 1],
+]);
+
+for (const path of ['index.html', 'audio-visuals/demo.html', 'music/demo.html', 'ops/demo.html', 'plain/demo.html', 'surface/demo.html']) {
+  assert.equal(scannedUiFile('lib/' + path), false, path);
+}
+for (const path of ['lib/new/demo.html', 'lib/plain/index.html', 'lib/plain/demo.js', 'lib/index.js']) {
+  assert.equal(scannedUiFile(path), true, path);
+}
+
+for (const [id, facts] of Object.entries({
+  'spl-builder-kit-video-kit': [/VSE-88/, /procedural 2D/i, /limits/i],
+  'model-kind-spectra-tip': [/phase vocoder/i, /grain/i],
+  'model-kind-fm6-tip': [/six/i, /32 algorithms/i, /read SysEx banks/i],
+  'model-kind-fm4-tip': [/four/i, /eight waveforms/i, /read SysEx banks/i, /read-only/i],
+  'model-kind-built-tip': [/saxoflute/i],
+  'model-kind-wild-tip': [/bodies/i],
+  'model-transition-dropify': [/groove/i, /roll/i, /silence/i],
+  'spl-default-cantus-firmus': [/Cantus Firmus/],
+  'spl-app-starter-instrument-factory-mini-about': [/12/, /resonator/i, /reverb/i],
+  'spl-app-starter-modular-rack-synth-about': [/VCO/, /SVF/, /LFO/, /delay/i, /XY/, /scope/i],
+  'spl-app-starter-score-harmony-coach-about': [/SMuFL/, /fifths/i, /progression/i],
+  'spl-app-starter-foley-physics-stage-about': [/mallet/i, /bar/i, /acoustic/i],
+  'spl-app-starter-beat-fx-workbench-about': [/16/, /BEATLAB/, /FUZZLAB/, /LIMITLAB/],
+  'spl-app-starter-blank-app-about': [/SDK views/],
+  'spl-app-starter-orbital-choir-cathedral-about': [/three tabs/i, /bowed glass/i, /plate/i, /four/i],
+  'spl-app-starter-glass-physics-poly-opera-about': [/impact/i, /sampler/i, /SMuFL/, /loop/i],
+  'spl-app-doc-ui-slider': [/accessible/i, /state key/i],
+  'spl-app-doc-model-voice': [/exciter/i, /body/i, /radiator/i],
+  'spl-app-doc-view-mixer': [/room/i, /level/i],
+  'spl-app-doc-view-stage': [/acoustic/i, /microphone/i],
+  'spl-app-doc-view-physics': [/physics/i, /collision/i],
+  'spl-app-doc-act-cmd': [/command/i, /arguments/i],
+  'spl-app-doc-on-impact': [/physics/i, /collide/i],
+  'spl-app-doc-fx-lab': [/10/],
+  'spl-app-doc-view-lab': [/10/],
+  'spl-app-doc-view-export': [/WAV/, /MIDI/, /SPL/, /bundle/i],
+  'spl-app-doc-score-view': [/SMuFL/],
+  'spl-builder-kit-spl-kit': [/studio definition/i, /Atlas/],
+  'spl-builder-kit-instrument-kit': [/SPL/, /controls/i, /playable/i],
+  'spl-builder-kit-verify-kit': [/Node/],
+})) {
+  for (const fact of facts) assert.match(L.t(id), fact, id);
+}
+for (const [file, key, caption] of [
+  ['../kits/spl-kit/builder.mjs', 'spl-cathedral-stage-tab', 'Stage'],
+  ['kit/spl-builder.js', 'spl-caption-bell-resonator', 'Bell'],
+  ['model.js', 'mangle-label-ride', 'Ride'],
+]) {
+  assert.ok(key && file);
+  assert.equal(L.t(key), caption);
+  assert.ok(scan(file, read(file)).uses.some(use => use.id === key), key);
+}
+
+console.log('l10n: English patterns, web view, language changes, Intl and source checks passed');

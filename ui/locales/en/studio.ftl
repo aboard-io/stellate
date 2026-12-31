@@ -8143,22 +8143,22 @@ files-read-failed = Couldn't read this song.
 
 model-kind-phys-tip = Blow, bow, or strike a physical model.
 model-kind-add-tip = Give each partial its own envelope.
-model-kind-spectra-tip = Stretch, hold, blend, or scatter grains of sound.
+model-kind-spectra-tip = Use a phase vocoder to stretch, hold or cross. Scatter grains.
 model-kind-vector-tip = Mix four waves with a joystick or a sequence.
 model-kind-splice-tip = Start with a sample and sustain it with a synth.
 model-kind-shaper-tip = Shape a wave or fold a complex oscillator.
 model-kind-formant-tip = Create formants with FOF, VOSIM, or LPC.
 model-kind-chaos-tip = Use chaotic oscillators and maps.
-model-kind-fm6-tip = Use six FM operators and 32 algorithms.
-model-kind-fm4-tip = Use four FM operators and eight waveforms.
+model-kind-fm6-tip = Read SysEx banks for six-operator FM with 32 algorithms.
+model-kind-fm4-tip = Read SysEx banks. Four-operator FM, eight waveforms, read-only.
 model-kind-piano-tip = Model a grand piano’s hammers, strings, and soundboard.
 model-kind-wind-tip = Model a wind player, reed, and tapered tube.
 model-kind-brass-tip = Model lips, a mouthpiece, a bore, and a bell.
-model-kind-built-tip = Build an instrument from parts, like a struck string.
+model-kind-built-tip = Build a struck string or a saxoflute from parts.
 model-kind-guitar-tip = Model guitar strings, a pluck, and a body or pickup.
 model-kind-struck-tip = Model electric pianos, harpsichords, mallets, and bells.
 model-kind-net-tip = Connect sound sources so they can drive each other.
-model-kind-wild-tip = Synthesize shouts, birds, and machines.
+model-kind-wild-tip = Synthesize shouts, birds, machines and resonant bodies.
 
 ## Listening tips for section transitions
 
@@ -8186,7 +8186,7 @@ model-transition-tripwire = Listen for the gate, then a burst of short repeats a
 model-transition-ratchet = Go from half speed to a tightening drum roll.
 model-transition-takeoff = Hear the tape speed up, jump to double time and end in an echo.
 model-transition-breath = Listen for a gap after halfway, then a pickup into the next bar.
-model-transition-dropify = Roll the last slice faster, then stop just before the downbeat.
+model-transition-dropify = Hear the groove, a rising roll on the last slice, then silence before beat one.
 
 ## Note pattern controls
 
@@ -8200,5 +8200,7 @@ mangle-label-octave-note = Octave note
 # A pitch or measure in the pattern.
 mangle-label-on-bar = On bar
 mangle-label-repeats = Repeats
+# Ride cymbal on a drum pad.
+mangle-label-ride = Ride
 mangle-label-time-ms = Time (ms)
 mangle-label-velocity-percent = Velocity (%)

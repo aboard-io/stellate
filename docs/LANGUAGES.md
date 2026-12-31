@@ -92,7 +92,10 @@ Inspect `S88L10n.missing` for counts by language, id and optional attribute.
 ## App Builder
 
 The palette and starter tables refresh when the language changes. Opening a starter copies
-its current labels into editable SPL. Existing drafts keep their text. Translate choice captions
+its current labels into editable SPL. Existing drafts keep their text. Starter state and sung words
+stay the same in every language. Leave missing labels, names and titles empty. Resolve their
+captions when drawing the control and keep them out of the saved SPL. The preview song and
+export manifest use the app ID when a title is required. Translate choice captions
 in the builder and keep the underlying option values and preset names stable. The generated
 brief includes SPL syntax in backticks. Keep that syntax intact.
 
@@ -138,7 +141,11 @@ attributes against English, and that every plural of the language is there. Keep
 
 Excluded from this pass are `ui/video*`, `ui/vse88*`, `ui/atlas*`, `ui/lib/atlas/`, `ui/spl/`,
 `tests/spl*` and the older pixel interface in `ui/os/` and `ui/kit/`. The scan skips all of
-`ui/os/` and reads plain, controls, cube, fx-measure, model-pictures, and spl-builder in `ui/kit/`. It also reads the standalone App Builder page and `kits/spl-kit/builder.mjs`. A message
+`ui/os/` and reads plain, controls, cube, fx-measure, model-pictures, and spl-builder in `ui/kit/`. It also reads the standalone App Builder page, `apps/app-builder/main.mjs` and `kits/spl-kit/builder.mjs`.
+The six developer demos are excluded by exact path in `tools/l10n-scan.mjs` because they illustrate
+library APIs outside the app. They are `ui/lib/index.html`, `ui/lib/audio-visuals/demo.html`,
+`ui/lib/music/demo.html`, `ui/lib/ops/demo.html`, `ui/lib/plain/demo.html` and `ui/lib/surface/demo.html`.
+A message
 that one of the skipped files names counts as used.
 Vendor code, the generated engine and the localization runtime are skipped. The Studio's
 `ui/daw-video.js` and the video editor `ui/room-video.js` are in the pass. What their lists show from

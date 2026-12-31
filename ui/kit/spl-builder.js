@@ -323,7 +323,7 @@
       factory: 'spl-builder-instrument-factory', model: 'spl-builder-physical-model',
       rack: 'spl-builder-modular-rack', synth: 'folder-synth',
       Warm: 'spl-caption-warm', Bright: 'tree-bright', Dark: 'spl-caption-dark',
-      Bell: 'compose-drum-bell', Native: 'spl-caption-native', Tube: 'tree-tube',
+      Bell: 'spl-caption-bell-resonator', Native: 'spl-caption-native', Tube: 'tree-tube',
       Bar: 'spl-caption-bar', Room: 'deck-room', Plate: 'spl-caption-plate', None: 'settings-none',
       'Euclid 5/16': 'spl-caption-five', 'Euclid 7/16': 'spl-caption-seven', 'Acid Slide': 'spl-caption-slide',
       drop: 'spl-caption-drop', orbit: 'spl-caption-orbit', pendulum: 'spl-caption-pendulum',
@@ -335,6 +335,13 @@
       if (!Object.hasOwn(captions, value)) return value;
       const key = captions[value];
       return key ? t(key) : value;
+    }
+    /** @param {MutableVoice} voice */
+    function voiceName(voice) {
+      if (voice.name) return voice.name;
+      if (voice.kind === 'factory') return t('spl-default-factory-voice');
+      if (voice.kind === 'model') return t('spl-default-physical-voice');
+      return caption(voice.kind);
     }
     /** @param {string} kind */
     const component = kind => palette.components.find(c => c.id === kind)?.label ?? kind;
@@ -725,6 +732,7 @@
       const k = node.kind;
       if (k === 'slider') {
         const key = node.key || 'amount';
+        const label = node.label || t('tx-param-amount');
         const rawCur = runtimeState[key];
         const val = typeof rawCur === 'number' ? rawCur : Number(node.value ?? 50);
         const out = el('span', { style: 'font-family:var(--ab-mono);font-size:11px;text-align:right' }, Math.round(val));
@@ -734,7 +742,7 @@
           max: node.max ?? 100,
           step: node.step ?? 1,
           value: val,
-          'aria-label': node.label || key,
+          'aria-label': label,
           onInput(e) {
             if (!(e.target instanceof HTMLInputElement)) return;
             const n = Number(e.target.value);
@@ -742,7 +750,7 @@
             setStateValue(key, n);
           },
         });
-        return el('div', { class: 's88-ab-slider-row' }, el('span', null, node.label || key), input, out);
+        return el('div', { class: 's88-ab-slider-row' }, el('span', null, label), input, out);
       }
       if (k === 'choice' || k === 'picker') {
         const key = node.key || 'mode';
@@ -750,7 +758,7 @@
         const cur = String(runtimeState[key] ?? node.value ?? options[0] ?? '');
         if (k === 'choice') {
           return el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-wrap:wrap' },
-            el('span', { style: 'font-weight:600;font-size:12px' }, node.label || key),
+            el('span', { style: 'font-weight:600;font-size:12px' }, node.label || t('tx-param-mode')),
             el('div', { class: 'pl-seg' },
               options.map(opt => el('button', {
                 type: 'button',
@@ -761,7 +769,7 @@
           );
         }
         return el('label', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;font-weight:600' },
-          node.label || key,
+          node.label || t('tx-fam-choice'),
           el('select', {
             class: 'pl-pick',
             onChange(e) {
@@ -778,12 +786,12 @@
           class: `pl-b ${on ? 'pl-primary' : ''}`,
           'aria-pressed': String(on),
           onClick(e) { e.stopPropagation(); setStateValue(key, !on); render(); },
-        }, t('spl-builder-toggle', { name: node.label || key, state: on ? 'on' : 'off' }));
+        }, t('spl-builder-toggle', { name: node.label || t('io-active'), state: on ? 'on' : 'off' }));
       }
       if (k === 'field') {
         const key = node.key || 'text';
         return el('div', { class: 's88-ab-field' },
-          el('label', null, node.label || key),
+          el('label', null, node.label || t('spl-builder-text')),
           el('input', {
             type: 'text',
             value: String(runtimeState[key] ?? node.value ?? ''),
@@ -895,7 +903,7 @@
       }
       if (k === 'view_lab') {
         return el('div', null,
-          el('div', { class: 's88-ab-preview-title' }, node.title || node.lab || t('spl-builder-effect-lab')),
+          el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-effect-lab')),
           makeLabGraphic(node.lab || 'VERBLAB'),
         );
       }
@@ -932,7 +940,7 @@
         const v = bp.voices.find(x => x.id === node.voiceId) || bp.voices[0];
         const detail = v && v.kind === 'factory'
           ? t('spl-builder-blend-detail', { a: v.voiceA, b: v.voiceB === 'None' ? t('settings-none') : v.voiceB, resonator: caption(v.resonator) })
-          : (v ? v.name : t('spl-builder-bind-a-factory-voice'));
+          : (v ? voiceName(v) : t('spl-builder-bind-a-factory-voice'));
         return el('div', null,
           el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-instrument-factory')),
           el('div', { class: 's88-ab-preview-meta' }, detail),
@@ -978,21 +986,23 @@
         );
       }
       if (k === 'view_mixer') {
+        /** @type {MutableVoice[]} */
         const voices = bp.voices.length ? bp.voices : [{ kind: 'synth', id: 'main', name: t('spl-builder-main'), preset: 'Tine piano, FM', cutoff: 70, res: 20, drive: 0 }];
         return el('div', null,
           el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-mixer')),
           el('div', { class: 's88-ab-mixer' },
             voices.map(v => {
+              const name = voiceName(v);
               const lk = `mix_${v.id}`;
               const lv = typeof runtimeState[lk] === 'number' ? runtimeState[lk] : 82;
               return el('div', { class: 's88-ab-strip' },
-                el('strong', null, v.name.slice(0, 10)),
+                el('strong', null, name.slice(0, 10)),
                 el('input', {
                   type: 'range',
                   min: 0,
                   max: 100,
                   value: lv,
-                  'aria-label': t('spl-builder-level', { name: v.name }),
+                  'aria-label': t('spl-builder-level', { name }),
                   onInput(e) {
                     if (e.target instanceof HTMLInputElement) setStateValue(lk, Number(e.target.value));
                   },
@@ -1032,6 +1042,7 @@
       if (k === 'view_transport') {
         const bpm = Number(runtimeState['bpm'] ?? node.bpm) || 112;
         return el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-wrap:wrap' },
+          el('span', { class: 's88-ab-preview-title' }, node.title || t('spl-default-transport')),
           el('button', {
             type: 'button',
             class: `pl-b ${playing ? 'pl-danger' : 'pl-primary'}`,
@@ -1126,7 +1137,7 @@
                 activeTabs.set(tk, i);
                 render();
               },
-            }, tab.label)),
+            }, tab.label || t('spl-builder-tab-number', { n: i + 1 }))),
           ),
           activeTab ? renderNode(activeTab.body, [...path, 'tabs', curIdx, 'body'], interactive) : null,
         );
@@ -1322,7 +1333,7 @@
             el('div', { class: 's88-ab-preview-title' }, t('spl-builder-app-properties')),
             el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-field-title')),
-              el('input', { value: bp.meta.title, onChange(e) { if (e.target instanceof HTMLInputElement) { const n = clone(bp); n.meta.title = e.target.value; pushHistory(n); } } }),
+              el('input', { value: bp.meta.title, placeholder: t('spl-default-untitled-app'), onChange(e) { if (e.target instanceof HTMLInputElement) { const n = clone(bp); n.meta.title = e.target.value; pushHistory(n); } } }),
             ),
             el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-app-id-kebab-case')),
@@ -1330,7 +1341,7 @@
             ),
             el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-about')),
-              el('textarea', { value: bp.meta.about, onChange(e) { if (e.target instanceof HTMLTextAreaElement) { const n = clone(bp); n.meta.about = e.target.value; pushHistory(n); } } }),
+              el('textarea', { value: bp.meta.about, placeholder: t('spl-builder-default-about'), onChange(e) { if (e.target instanceof HTMLTextAreaElement) { const n = clone(bp); n.meta.about = e.target.value; pushHistory(n); } } }),
             ),
             el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-shell')),
@@ -1395,7 +1406,7 @@
             sel.voiceId !== undefined ? el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-voice-binding')),
               el('select', { onChange(e) { if (e.target instanceof HTMLSelectElement) updateSel({ voiceId: e.target.value }); } },
-                bp.voices.map(v => el('option', { value: v.id, selected: sel.voiceId === v.id }, t('spl-builder-voice-detail', { name: v.name, detail: v.id }))),
+                bp.voices.map(v => el('option', { value: v.id, selected: sel.voiceId === v.id }, t('spl-builder-voice-detail', { name: voiceName(v), detail: v.id }))),
               ),
             ) : null,
             sel.options !== undefined ? el('div', { class: 's88-ab-field' },
@@ -1449,7 +1460,7 @@
           ),
           ...bp.voices.map((v, i) => el('div', { class: 's88-ab-card' },
             el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center' },
-              el('strong', null, t('spl-builder-voice-detail', { name: v.name, detail: caption(v.kind) })),
+              el('strong', null, t('spl-builder-voice-detail', { name: voiceName(v), detail: caption(v.kind) })),
               el('button', { type: 'button', title: t('spl-builder-delete'), class: 'pl-b', onClick() { const n = clone(bp); n.voices.splice(i, 1); pushHistory(n); } }, '×'),
             ),
             v.kind === 'factory' ? ['voiceA', 'voiceB'].map(slot => el('div', { class: 's88-ab-field' },
@@ -1658,7 +1669,7 @@
           type: 'button',
           class: 'pl-b',
           onClick() { inspectorTab = 'sound'; render(); },
-        }, t('spl-builder-voice-detail', { name: v.name, detail: caption(v.kind) }))),
+        }, t('spl-builder-voice-detail', { name: voiceName(v), detail: caption(v.kind) }))),
         ...bp.fx.map(fx => el('button', {
           type: 'button',
           class: 'pl-b',
@@ -1671,8 +1682,8 @@
         el('div', { class: 's88-ab-form' },
           el('div', { class: 's88-ab-form-head' },
             el('div', null,
-              el('h3', null, bp.meta.title),
-              el('p', null, bp.meta.about),
+              el('h3', null, bp.meta.title || t('spl-default-untitled-app')),
+              el('p', null, bp.meta.about || t('spl-builder-default-about')),
             ),
             el('span', { class: 's88-ab-tag' }, t('spl-builder-kit-count', { n: bp.meta.kits.length, shell: caption(bp.meta.shell) })),
           ),

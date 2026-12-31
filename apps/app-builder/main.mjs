@@ -7,6 +7,7 @@ import { audioSession } from '../audio.mjs';
 const manifest = await (await fetch('./app.json')).json();
 const palette = await splKit.loadSdkPalette();
 const workshop = await loadWorkshop().catch(() => null);
+await window.S88L10n?.ready?.();
 const initialBlueprint = palette.templates[0]?.blueprint ?? splKit.normalizeBlueprint({});
 
 export const app = createApp({

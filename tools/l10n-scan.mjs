@@ -8,7 +8,21 @@ const excluded = /^(?:video|vse88|atlas|vendor\/|lib\/(?:atlas|excalibur|rapier|
 const kit = /^kit\/(?!plain\.js$|spl-builder\.js$|controls\.js$|cube\.js$|fx-measure\.js$|model-pictures\.js$)/;
 const builderUI = 'kit/spl-builder.js';
 const builderSDK = 'kits/spl-kit/builder.mjs';
-const demos = /^lib\/(?:index|(?:audio-visuals|music|ops|plain|surface)\/demo)\.html$/;
+const builderMain = 'apps/app-builder/main.mjs';
+const developerDemos = new Set([
+  'lib/index.html',
+  'lib/audio-visuals/demo.html',
+  'lib/music/demo.html',
+  'lib/ops/demo.html',
+  'lib/plain/demo.html',
+  'lib/surface/demo.html',
+]);
+
+/** @param {string} file Relative to ui/. */
+export function scannedUiFile(file) {
+  return /\.(?:m?js|html)$/.test(file) && !excluded.test(file) && !kit.test(file) && !developerDemos.has(file);
+}
+
 const attr = /^(aria-(label|description|valuetext)|ariaLabel|placeholder|title|alt|innerText|textContent)$/;
 const copy = /^(label|tip|tooltip|head|about|caption|recap|feel|rhythm|ask|say|says|words|desc|text)$/;
 const first = /^(say|toast|alert|confirm|prompt|createTextNode|fillText|strokeText|button|btn)$/;
@@ -490,7 +504,7 @@ export function scan(file, src, captions = new Set()) {
       if (/^(el|node)$/.test(fn) && !literal(a[0]) && literal(a[1])) display(a[3], 'child');
       if (/^(append|prepend|replaceChildren)$/.test(fn)) a.forEach(x => display(x, 'child'));
       if ((first.test(fn) || fn === 'choice' || fn === 'group') && !read.keyed(n)) display(a[0], fn);
-      if (file === builderSDK && /^(Error|BuilderError)$/.test(fn)) display(a[0], 'error');
+      if ((file === builderSDK || file === builderMain) && /^(Error|BuilderError)$/.test(fn)) display(a[0], 'error');
       if (file === builderUI && /^(logAction|svgEl)$/.test(fn)) display(a[fn === 'svgEl' ? 2 : 0], fn);
       if (!screen.test(file)) return;
       if (fn === 'toggle' && n.callee.object) return;
@@ -532,7 +546,7 @@ export function scan(file, src, captions = new Set()) {
       }
       return false;
     }
-    if (strict.test(file) || file === builderUI || file === builderSDK) {
+    if (strict.test(file) || file === builderUI || file === builderSDK || file === builderMain) {
       const up = read.up;
       walk(program, n => {
         const text = literal(n) ? n.value : n.type === 'TemplateLiteral' ? n.quasis.map(q => q.value.cooked).join('{}') : '';
@@ -544,6 +558,9 @@ export function scan(file, src, captions = new Set()) {
         if (!wordy.test(text) || markup.test(text) || seen.has(offset + n.start)) return;
         if (covered.some(([a, b]) => n.start >= a && n.end <= b) || structural(n, up)) return;
         if (file === builderUI || file === builderSDK) {
+          // Exact sung text stored in starter state, shared with the corresponding field.
+          if (file === builderSDK && call.type === 'VariableDeclarator' &&
+              (call.id.name === 'chant' && text === 'lux aeterna' || call.id.name === 'verse' && text === 'o glass heart')) return;
           // Style values, keyboard events, internal validator arguments and
           // executable source emitted by the SPL and bundle serializers.
           const owner = up.get(call);
@@ -598,15 +615,15 @@ export const unread = (/** @type {string} */ f) => /^kit\/.*\.m?js$/.test(f) && 
 export function inventory() {
   const ui = new URL('../ui/', import.meta.url);
   const files = fs.readdirSync(ui, { recursive: true }).sort()
-    .filter(f => /\.(?:m?js|html)$/.test(f) && !excluded.test(f) && !kit.test(f));
+    .filter(scannedUiFile);
   /** @type {ReadonlySet<string>} */
   let captions = new Set();
   const result = files.map(f => {
     const item = scan(f, fs.readFileSync(new URL(f, ui), 'utf8'));
     if (f === builderUI) captions = item.mapped;
-    return demos.test(f) ? { found: [], uses: item.uses } : item;
+    return item;
   });
-  for (const file of [builderSDK, 'apps/app-builder/main.mjs', 'apps/app-builder/index.html']) {
+  for (const file of [builderSDK, builderMain, 'apps/app-builder/index.html']) {
     result.push(scan(file, fs.readFileSync(new URL('../' + file, ui), 'utf8'), captions));
   }
   // the Mac plug-ins' own pages

@@ -1198,7 +1198,7 @@ const mangleLabels = {
   'RANGE': 'tx-param-range',
   'RATE': 'tx-param-rate',
   'REPEATS': 'mangle-label-repeats',
-  'RIDE': 'tree-ride',
+  'RIDE': 'mangle-label-ride',
   'ROOT': 'tree-root',
   'ROTATE': 'tx-param-rotate',
   'SEED': 'tree-seed',

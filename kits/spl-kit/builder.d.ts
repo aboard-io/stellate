@@ -52,6 +52,7 @@ export interface SdkPalette {
 /** Metadata block for an SPL-authored Stellate app. */
 export interface AppBlueprintMeta {
   readonly id: string;
+  /** An empty title uses a localized caption at display time and the app ID in the manifest. */
   readonly title: string;
   readonly about: string;
   readonly shell: 'instrument' | 'daw' | 'minimal';

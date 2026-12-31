@@ -57,6 +57,11 @@ export const EFFECT_LAB_IDS = Object.freeze([
   'LOOPLAB',
 ]);
 
+// These words are sung. Keep the field defaults and the song data identical.
+const chant = 'lux aeterna';
+const verse = 'o glass heart';
+const syllable = 'la';
+
 /** @type {readonly SdkComponentDescriptor[]} */
 export const SDK_COMPONENTS = words.table(/** @returns {SdkComponentDescriptor[]} */ () => [
   // Controls (ControlKit / Plain UI)
@@ -113,7 +118,7 @@ export const SDK_COMPONENTS = words.table(/** @returns {SdkComponentDescriptor[]
     summary: msg('spl-app-doc-ui-field'),
     icon: 'text',
     accent: '#2a7fff',
-    defaultNode: { kind: 'field', key: 'lyrics', label: msg('voice-lyrics'), value: msg('spl-default-syllable'), placeholder: msg('spl-default-type-words') },
+    defaultNode: { kind: 'field', key: 'lyrics', label: msg('voice-lyrics'), value: syllable, placeholder: msg('spl-default-type-words') },
   },
   {
     id: 'steps',
@@ -685,7 +690,7 @@ export const APP_TEMPLATES = words.table(/** @returns {AppTemplateDescriptor[]} 
         color: '#7c5cff',
         kits: ['app-kit', 'instrument-kit', 'model-kit', 'notation-kit', 'physics-kit', 'effect-kit', 'room-kit', 'spl-kit', 'audio-kit'],
       },
-      state: { bpm: 74, blend: 62, shimmer: 48, plateRing: 88, prog: 'i - VI - III - VII', key: 'A', lyrics: msg('spl-default-chant') },
+      state: { bpm: 74, blend: 62, shimmer: 48, plateRing: 88, prog: 'i - VI - III - VII', key: 'A', lyrics: chant },
       voices: [
         { kind: 'factory', id: 'choir', name: msg('spl-default-glass-choir'), voiceA: 'Soprano, sung', voiceB: 'Bowed glass, sampled', blend: 62, resonator: 'Bell' },
         { kind: 'model', id: 'plate', name: msg('spl-default-cathedral-plate'), exciter: 'bow', body: 'plate.free', radiator: 'room', touch: 44, ring: 88 },
@@ -701,7 +706,7 @@ export const APP_TEMPLATES = words.table(/** @returns {AppTemplateDescriptor[]} 
         kind: 'tabs',
         tabs: [
           {
-            label: msg('tree-stage'),
+            label: msg('spl-cathedral-stage-tab'),
             body: {
               kind: 'col',
               items: [
@@ -736,7 +741,7 @@ export const APP_TEMPLATES = words.table(/** @returns {AppTemplateDescriptor[]} 
                     { kind: 'view_chords', title: msg('spl-builder-progression'), prog: 'i - VI - III - VII' },
                   ],
                 },
-                { kind: 'field', key: 'lyrics', label: msg('spl-default-choir-lyrics'), value: msg('spl-default-chant'), placeholder: msg('spl-default-latin-syllables') },
+                { kind: 'field', key: 'lyrics', label: msg('spl-default-choir-lyrics'), value: chant, placeholder: msg('spl-default-latin-syllables') },
                 { kind: 'keyboard', key: 'notes', label: msg('spl-default-choir-manuals'), low: 48, octaves: 2 },
               ],
             },
@@ -863,7 +868,7 @@ export const APP_TEMPLATES = words.table(/** @returns {AppTemplateDescriptor[]} 
         color: '#e11d48',
         kits: ['app-kit', 'physics-kit', 'sampling-kit', 'notation-kit', 'instrument-kit', 'model-kit', 'effect-kit', 'publish-kit', 'spl-kit', 'audio-kit'],
       },
-      state: { bpm: 98, gravity: 72, loopMix: 54, libretto: msg('spl-default-verse') },
+      state: { bpm: 98, gravity: 72, loopMix: 54, libretto: verse },
       voices: [
         { kind: 'factory', id: 'aria', name: msg('spl-default-glass-aria'), voiceA: 'Bowed glass, sampled', voiceB: 'Harp, model', blend: 50, resonator: 'Bell' },
         { kind: 'model', id: 'chime', name: msg('spl-default-marimba-bar'), exciter: 'mallet', body: 'bar', radiator: 'body', touch: 66, ring: 74 },
@@ -897,7 +902,7 @@ export const APP_TEMPLATES = words.table(/** @returns {AppTemplateDescriptor[]} 
                     { kind: 'slider', key: 'loopMix', label: msg('spl-default-loop-feedback'), min: 0, max: 100, step: 1, value: 54 },
                   ],
                 },
-                { kind: 'field', key: 'libretto', label: msg('spl-default-libretto'), value: msg('spl-default-verse'), placeholder: msg('spl-default-enter-sung-words') },
+                { kind: 'field', key: 'libretto', label: msg('spl-default-libretto'), value: verse, placeholder: msg('spl-default-enter-sung-words') },
                 { kind: 'button', label: msg('spl-default-trigger-glass-drop'), action: { do: 'chord', voiceId: 'aria', notes: [60, 67, 72, 76], vel: 112 } },
               ],
             },
@@ -1109,7 +1114,7 @@ function normalizeVoice(raw, index) {
   const f = readOptionalFields(raw, `voices[${index}]`, 'Voice');
   const kind = typeof f.get('kind') === 'string' ? String(f.get('kind')) : 'synth';
   const id = typeof f.get('id') === 'string' && String(f.get('id')).trim() ? String(f.get('id')).trim() : `voice_${index + 1}`;
-  const name = typeof f.get('name') === 'string' && String(f.get('name')).trim() ? String(f.get('name')).trim() : msg('spl-builder-factory', { n: index + 1 });
+  const name = typeof f.get('name') === 'string' && String(f.get('name')).trim() ? String(f.get('name')).trim() : '';
   if (kind === 'factory') {
     return {
       kind: 'factory',
@@ -1218,10 +1223,10 @@ function normalizeLayout(raw) {
   if (kind === 'tabs') {
     const src = Array.isArray(tabsRaw) ? tabsRaw : Array.isArray(items) ? items : [];
     tabs = src.map((entry, idx) => {
-      if (!isRecord(entry)) return { label: msg('spl-builder-tab-number', { n: idx + 1 }), body: { kind: 'col', items: [] } };
+      if (!isRecord(entry)) return { label: '', body: { kind: 'col', items: [] } };
       const tf = readFields(entry, `tabs[${idx}]`, 'Tab item');
       return {
-        label: typeof tf.get('label') === 'string' ? String(tf.get('label')) : msg('spl-builder-tab-number', { n: idx + 1 }),
+        label: typeof tf.get('label') === 'string' ? String(tf.get('label')) : '',
         body: normalizeLayout(tf.get('body')),
       };
     });
@@ -1287,6 +1292,7 @@ function normalizeRule(raw) {
 
 /**
  * Normalize a raw blueprint object into a fresh `AppBlueprint`.
+ * Empty names and titles defer to the renderer. Never put display text into a file.
  * @param {AppBlueprint | Readonly<Record<string, Json>>} raw
  * @returns {AppBlueprint}
  */
@@ -1330,8 +1336,8 @@ export function normalizeBlueprint(raw) {
     kind: 'app',
     meta: {
       id: safeId,
-      title: typeof metaF.get('title') === 'string' && String(metaF.get('title')).trim() ? String(metaF.get('title')) : msg('spl-default-untitled-app'),
-      about: typeof metaF.get('about') === 'string' ? String(metaF.get('about')) : msg('spl-builder-default-about'),
+      title: typeof metaF.get('title') === 'string' && String(metaF.get('title')).trim() ? String(metaF.get('title')) : '',
+      about: typeof metaF.get('about') === 'string' ? String(metaF.get('about')) : '',
       shell,
       color: typeof metaF.get('color') === 'string' && /^#[0-9a-fA-F]{6}$/.test(String(metaF.get('color'))) ? String(metaF.get('color')) : '#2a7fff',
       kits,
@@ -1361,7 +1367,7 @@ export function validateBlueprint(blueprint) {
   if (!meta.id || !/^[a-z0-9][a-z0-9-]*$/.test(meta.id)) {
     issues.push({ severity: 'error', path: 'meta.id', message: msg('spl-builder-id') });
   }
-  if (!meta.title.trim()) {
+  if (meta.title !== '' && !meta.title.trim()) {
     issues.push({ severity: 'error', path: 'meta.title', message: msg('spl-builder-title-required') });
   }
   if (!['instrument', 'daw', 'minimal'].includes(meta.shell)) {
@@ -1534,7 +1540,7 @@ function splNode(node, depth) {
   }
   if (node.kind === 'card') {
     const body = node.body ?? { kind: 'col', items: [] };
-    return `card(${splStr(node.title ?? msg('spl-builder-section'))}, ${splNode(body, depth)})`;
+    return `card(${splStr(node.title ?? '')}, ${splNode(body, depth)})`;
   }
   if (node.kind === 'tabs') {
     const tabs = node.tabs ?? [];
@@ -1543,49 +1549,49 @@ function splNode(node, depth) {
     return `tabs_view([\n${body}\n${pad}])`;
   }
   if (node.kind === 'slider') {
-    return `ui_slider(${splStr(node.key ?? 'amount')}, ${splStr(node.label ?? msg('tx-param-amount'))}, ${node.min ?? 0}, ${node.max ?? 100}, ${node.step ?? 1}, ${typeof node.value === 'number' ? node.value : 50})`;
+    return `ui_slider(${splStr(node.key ?? 'amount')}, ${splStr(node.label ?? '')}, ${node.min ?? 0}, ${node.max ?? 100}, ${node.step ?? 1}, ${typeof node.value === 'number' ? node.value : 50})`;
   }
   if (node.kind === 'choice') {
-    return `ui_choice(${splStr(node.key ?? 'mode')}, ${splStr(node.label ?? msg('tx-param-mode'))}, ${splVal([...(node.options ?? [])])}, ${splVal(node.value === undefined ? node.options?.[0] ?? '' : node.value)})`;
+    return `ui_choice(${splStr(node.key ?? 'mode')}, ${splStr(node.label ?? '')}, ${splVal([...(node.options ?? [])])}, ${splVal(node.value === undefined ? node.options?.[0] ?? '' : node.value)})`;
   }
   if (node.kind === 'picker') {
-    return `ui_picker(${splStr(node.key ?? 'pick')}, ${splStr(node.label ?? msg('tx-fam-choice'))}, ${splVal([...(node.options ?? [])])}, ${splVal(node.value === undefined ? node.options?.[0] ?? '' : node.value)})`;
+    return `ui_picker(${splStr(node.key ?? 'pick')}, ${splStr(node.label ?? '')}, ${splVal([...(node.options ?? [])])}, ${splVal(node.value === undefined ? node.options?.[0] ?? '' : node.value)})`;
   }
   if (node.kind === 'toggle') {
-    return `ui_toggle(${splStr(node.key ?? 'active')}, ${splStr(node.label ?? msg('io-active'))}, ${node.value === true ? 'true' : 'false'})`;
+    return `ui_toggle(${splStr(node.key ?? 'active')}, ${splStr(node.label ?? '')}, ${node.value === true ? 'true' : 'false'})`;
   }
   if (node.kind === 'field') {
-    return `ui_field(${splStr(node.key ?? 'text')}, ${splStr(node.label ?? msg('spl-builder-text'))}, ${splStr(String(node.value ?? ''))}, ${splStr(node.placeholder ?? '')})`;
+    return `ui_field(${splStr(node.key ?? 'text')}, ${splStr(node.label ?? '')}, ${splStr(String(node.value ?? ''))}, ${splStr(node.placeholder ?? '')})`;
   }
   if (node.kind === 'steps') {
-    return `ui_steps(${splStr(node.key ?? 'steps')}, ${splStr(node.label ?? msg('spl-builder-steps'))}, ${node.count ?? 16}, ${splVal(Array.isArray(node.value) ? node.value : [])})`;
+    return `ui_steps(${splStr(node.key ?? 'steps')}, ${splStr(node.label ?? '')}, ${node.count ?? 16}, ${splVal(Array.isArray(node.value) ? node.value : [])})`;
   }
   if (node.kind === 'keyboard') {
-    return `ui_keyboard(${splStr(node.key ?? 'notes')}, ${splStr(node.label ?? msg('spl-builder-keys'))}, ${node.low ?? 48}, ${node.octaves ?? 2})`;
+    return `ui_keyboard(${splStr(node.key ?? 'notes')}, ${splStr(node.label ?? '')}, ${node.low ?? 48}, ${node.octaves ?? 2})`;
   }
   if (node.kind === 'xy') {
-    return `ui_xy(${splStr(node.x ?? 'cutoff')}, ${splStr(node.y ?? 'res')}, ${splStr(node.label ?? msg('spl-builder-xy-pad'))})`;
+    return `ui_xy(${splStr(node.x ?? 'cutoff')}, ${splStr(node.y ?? 'res')}, ${splStr(node.label ?? '')})`;
   }
   if (node.kind === 'button') {
-    return `ui_button(${splStr(node.label ?? msg('spl-builder-action-label'))}, ${splAction(node.action ?? { do: 'play', bpm: 112 })})`;
+    return `ui_button(${splStr(node.label ?? '')}, ${splAction(node.action ?? { do: 'play', bpm: 112 })})`;
   }
   if (node.kind === 'text') {
     return `ui_text(${splStr(String(node.value ?? node.label ?? ''))})`;
   }
-  if (node.kind === 'view_factory') return `view_factory(${splStr(node.title ?? msg('spl-builder-instrument-factory'))}, ${splStr(node.voiceId ?? 'lead')})`;
-  if (node.kind === 'view_model') return `view_model(${splStr(node.title ?? msg('spl-builder-physical-model'))}, ${splStr(node.voiceId ?? 'body')})`;
-  if (node.kind === 'view_rack') return `view_rack(${splStr(node.title ?? msg('spl-builder-modular-rack'))}, ${splStr(node.voiceId ?? 'rack')})`;
-  if (node.kind === 'view_lab') return `view_lab(${splStr(node.title ?? msg('spl-builder-effect-lab'))}, ${splStr(node.lab ?? 'VERBLAB')})`;
-  if (node.kind === 'view_score') return `view_score(${splStr(node.title ?? msg('spl-builder-smufl-score'))}, ${splStr(node.clef ?? 'treble')}, ${node.bars ?? 4})`;
-  if (node.kind === 'view_physics') return `view_physics(${splStr(node.title ?? msg('spl-builder-physics-stage-label'))}, ${splStr(node.scene ?? 'drop')})`;
-  if (node.kind === 'view_scope') return `view_scope(${splStr(node.title ?? msg('spl-builder-scope'))}, ${splStr(node.mode ?? 'wave')})`;
-  if (node.kind === 'view_sampler') return `view_sampler(${splStr(node.title ?? msg('spl-builder-sampler'))}, ${node.maxSeconds ?? 4})`;
-  if (node.kind === 'view_fifths') return `view_fifths(${splStr(node.title ?? msg('spl-builder-circle-of-fifths-label'))}, ${splStr(node.key ?? 'C')})`;
-  if (node.kind === 'view_chords') return `view_chords(${splStr(node.title ?? msg('spl-builder-progression'))}, ${splStr(node.prog ?? 'I - vi - IV - V')})`;
-  if (node.kind === 'view_mixer') return `view_mixer(${splStr(node.title ?? msg('spl-builder-mixer'))})`;
-  if (node.kind === 'view_stage') return `view_stage(${splStr(node.title ?? msg('spl-builder-acoustic-stage'))})`;
-  if (node.kind === 'view_transport') return `view_transport(${splStr(node.title ?? msg('spl-default-transport'))}, ${node.bpm ?? 112})`;
-  if (node.kind === 'view_export') return `view_export(${splStr(node.title ?? msg('spl-builder-button-export'))}, ${splVal([...(node.formats ?? ['wav', 'midi', 'spl'])])})`;
+  if (node.kind === 'view_factory') return `view_factory(${splStr(node.title ?? '')}, ${splStr(node.voiceId ?? 'lead')})`;
+  if (node.kind === 'view_model') return `view_model(${splStr(node.title ?? '')}, ${splStr(node.voiceId ?? 'body')})`;
+  if (node.kind === 'view_rack') return `view_rack(${splStr(node.title ?? '')}, ${splStr(node.voiceId ?? 'rack')})`;
+  if (node.kind === 'view_lab') return `view_lab(${splStr(node.title ?? '')}, ${splStr(node.lab ?? 'VERBLAB')})`;
+  if (node.kind === 'view_score') return `view_score(${splStr(node.title ?? '')}, ${splStr(node.clef ?? 'treble')}, ${node.bars ?? 4})`;
+  if (node.kind === 'view_physics') return `view_physics(${splStr(node.title ?? '')}, ${splStr(node.scene ?? 'drop')})`;
+  if (node.kind === 'view_scope') return `view_scope(${splStr(node.title ?? '')}, ${splStr(node.mode ?? 'wave')})`;
+  if (node.kind === 'view_sampler') return `view_sampler(${splStr(node.title ?? '')}, ${node.maxSeconds ?? 4})`;
+  if (node.kind === 'view_fifths') return `view_fifths(${splStr(node.title ?? '')}, ${splStr(node.key ?? 'C')})`;
+  if (node.kind === 'view_chords') return `view_chords(${splStr(node.title ?? '')}, ${splStr(node.prog ?? 'I - vi - IV - V')})`;
+  if (node.kind === 'view_mixer') return `view_mixer(${splStr(node.title ?? '')})`;
+  if (node.kind === 'view_stage') return `view_stage(${splStr(node.title ?? '')})`;
+  if (node.kind === 'view_transport') return `view_transport(${splStr(node.title ?? '')}, ${node.bpm ?? 112})`;
+  if (node.kind === 'view_export') return `view_export(${splStr(node.title ?? '')}, ${splVal([...(node.formats ?? ['wav', 'midi', 'spl'])])})`;
   return splVal(cloneJsonRecord(node));
 }
 
@@ -1657,7 +1663,7 @@ function callAppBuiltin(name, args) {
 
   switch (name) {
     case 'app_meta':
-      return { id: s(0, 'my-spl-app'), title: s(1, msg('spl-default-untitled-app')), about: s(2, ''), shell: s(3, 'instrument'), color: s(4, '#2a7fff'), kits: arr(5) };
+      return { id: s(0, 'my-spl-app'), title: s(1, ''), about: s(2, ''), shell: s(3, 'instrument'), color: s(4, '#2a7fff'), kits: arr(5) };
     case 'app_def': {
       const fxArg = a(3);
       const fxVal = Array.isArray(fxArg)
@@ -1669,40 +1675,40 @@ function callAppBuiltin(name, args) {
     }
     case 'row': return { kind: 'row', items: arr(0) };
     case 'col': return { kind: 'col', items: arr(0) };
-    case 'card': return { kind: 'card', title: s(0, msg('spl-builder-section')), body: rec(1) };
-    case 'tab_item': return { label: s(0, msg('spl-default-tab')), body: rec(1) };
+    case 'card': return { kind: 'card', title: s(0, ''), body: rec(1) };
+    case 'tab_item': return { label: s(0, ''), body: rec(1) };
     case 'tabs_view': return { kind: 'tabs', items: arr(0) };
     case 'grid_view': return { kind: 'grid', cols: n(0, 2), items: arr(1) };
-    case 'ui_slider': return { kind: 'slider', key: s(0, 'amount'), label: s(1, msg('tx-param-amount')), min: n(2, 0), max: n(3, 100), step: n(4, 1), value: n(5, 50) };
-    case 'ui_choice': return { kind: 'choice', key: s(0, 'mode'), label: s(1, msg('tx-param-mode')), options: arr(2), value: args.length > 3 ? args[3] ?? null : '' };
-    case 'ui_picker': return { kind: 'picker', key: s(0, 'pick'), label: s(1, msg('tx-fam-choice')), options: arr(2), value: args.length > 3 ? args[3] ?? null : '' };
-    case 'ui_toggle': return { kind: 'toggle', key: s(0, 'active'), label: s(1, msg('io-active')), value: Boolean(a(2)) };
-    case 'ui_field': return { kind: 'field', key: s(0, 'text'), label: s(1, msg('spl-builder-text')), value: s(2, ''), placeholder: s(3, '') };
-    case 'ui_steps': return { kind: 'steps', key: s(0, 'steps'), label: s(1, msg('spl-builder-steps')), count: n(2, 16), value: arr(3) };
-    case 'ui_keyboard': return { kind: 'keyboard', key: s(0, 'notes'), label: s(1, msg('spl-builder-keys')), low: n(2, 48), octaves: n(3, 2) };
-    case 'ui_xy': return { kind: 'xy', x: s(0, 'cutoff'), y: s(1, 'res'), label: s(2, msg('spl-builder-xy-pad')) };
-    case 'ui_button': return { kind: 'button', label: s(0, msg('spl-builder-action-label')), action: rec(1) };
+    case 'ui_slider': return { kind: 'slider', key: s(0, 'amount'), label: s(1, ''), min: n(2, 0), max: n(3, 100), step: n(4, 1), value: n(5, 50) };
+    case 'ui_choice': return { kind: 'choice', key: s(0, 'mode'), label: s(1, ''), options: arr(2), value: args.length > 3 ? args[3] ?? null : '' };
+    case 'ui_picker': return { kind: 'picker', key: s(0, 'pick'), label: s(1, ''), options: arr(2), value: args.length > 3 ? args[3] ?? null : '' };
+    case 'ui_toggle': return { kind: 'toggle', key: s(0, 'active'), label: s(1, ''), value: Boolean(a(2)) };
+    case 'ui_field': return { kind: 'field', key: s(0, 'text'), label: s(1, ''), value: s(2, ''), placeholder: s(3, '') };
+    case 'ui_steps': return { kind: 'steps', key: s(0, 'steps'), label: s(1, ''), count: n(2, 16), value: arr(3) };
+    case 'ui_keyboard': return { kind: 'keyboard', key: s(0, 'notes'), label: s(1, ''), low: n(2, 48), octaves: n(3, 2) };
+    case 'ui_xy': return { kind: 'xy', x: s(0, 'cutoff'), y: s(1, 'res'), label: s(2, '') };
+    case 'ui_button': return { kind: 'button', label: s(0, ''), action: rec(1) };
     case 'ui_text': return { kind: 'text', value: s(0, '') };
-    case 'factory_voice': return { kind: 'factory', id: s(0, 'lead'), name: s(1, msg('spl-default-factory-voice')), voiceA: s(2, 'Grand piano, model'), voiceB: s(3, 'None'), blend: n(4, 40), resonator: s(5, 'Native') };
-    case 'model_voice': return { kind: 'model', id: s(0, 'body'), name: s(1, msg('spl-default-physical-voice')), exciter: s(2, 'mallet'), body: s(3, 'bar'), radiator: s(4, 'air'), touch: n(5, 50), ring: n(6, 55) };
-    case 'rack_voice': return { kind: 'rack', id: s(0, 'rack'), name: s(1, msg('spl-builder-modular-rack')), modules: arr(2), cables: arr(3) };
-    case 'synth_voice': return { kind: 'synth', id: s(0, 'synth'), name: s(1, msg('folder-synth')), preset: s(2, 'Tine piano, FM'), cutoff: n(3, 72), res: n(4, 24), drive: n(5, 12) };
+    case 'factory_voice': return { kind: 'factory', id: s(0, 'lead'), name: s(1, ''), voiceA: s(2, 'Grand piano, model'), voiceB: s(3, 'None'), blend: n(4, 40), resonator: s(5, 'Native') };
+    case 'model_voice': return { kind: 'model', id: s(0, 'body'), name: s(1, ''), exciter: s(2, 'mallet'), body: s(3, 'bar'), radiator: s(4, 'air'), touch: n(5, 50), ring: n(6, 55) };
+    case 'rack_voice': return { kind: 'rack', id: s(0, 'rack'), name: s(1, ''), modules: arr(2), cables: arr(3) };
+    case 'synth_voice': return { kind: 'synth', id: s(0, 'synth'), name: s(1, ''), preset: s(2, 'Tine piano, FM'), cutoff: n(3, 72), res: n(4, 24), drive: n(5, 12) };
     case 'fx_lab': return { kind: 'lab', id: s(0, 'fx'), lab: s(1, 'VERBLAB'), mix: n(2, 35), params: rec(3) };
     case 'fx_chain': return { kind: 'fx_chain', items: arr(0) };
-    case 'view_factory': return { kind: 'view_factory', title: s(0, msg('spl-builder-instrument-factory')), voiceId: s(1, 'lead') };
-    case 'view_model': return { kind: 'view_model', title: s(0, msg('spl-builder-physical-model')), voiceId: s(1, 'body') };
-    case 'view_rack': return { kind: 'view_rack', title: s(0, msg('spl-builder-modular-rack')), voiceId: s(1, 'rack') };
-    case 'view_lab': return { kind: 'view_lab', title: s(0, msg('spl-builder-effect-lab')), lab: s(1, 'VERBLAB') };
-    case 'view_score': return { kind: 'view_score', title: s(0, msg('spl-builder-smufl-score')), clef: s(1, 'treble'), bars: n(2, 4) };
-    case 'view_physics': return { kind: 'view_physics', title: s(0, msg('spl-builder-physics-stage-label')), scene: s(1, 'drop') };
-    case 'view_scope': return { kind: 'view_scope', title: s(0, msg('spl-builder-scope')), mode: s(1, 'wave') };
-    case 'view_sampler': return { kind: 'view_sampler', title: s(0, msg('spl-builder-sampler')), maxSeconds: n(1, 4) };
-    case 'view_fifths': return { kind: 'view_fifths', title: s(0, msg('spl-builder-circle-of-fifths-label')), key: s(1, 'C') };
-    case 'view_chords': return { kind: 'view_chords', title: s(0, msg('spl-builder-progression')), prog: s(1, 'I - vi - IV - V') };
-    case 'view_mixer': return { kind: 'view_mixer', title: s(0, msg('spl-builder-mixer')) };
-    case 'view_stage': return { kind: 'view_stage', title: s(0, msg('spl-builder-acoustic-stage')) };
-    case 'view_transport': return { kind: 'view_transport', title: s(0, msg('spl-default-transport')), bpm: n(1, 112) };
-    case 'view_export': return { kind: 'view_export', title: s(0, msg('spl-builder-button-export')), formats: arr(1) };
+    case 'view_factory': return { kind: 'view_factory', title: s(0, ''), voiceId: s(1, 'lead') };
+    case 'view_model': return { kind: 'view_model', title: s(0, ''), voiceId: s(1, 'body') };
+    case 'view_rack': return { kind: 'view_rack', title: s(0, ''), voiceId: s(1, 'rack') };
+    case 'view_lab': return { kind: 'view_lab', title: s(0, ''), lab: s(1, 'VERBLAB') };
+    case 'view_score': return { kind: 'view_score', title: s(0, ''), clef: s(1, 'treble'), bars: n(2, 4) };
+    case 'view_physics': return { kind: 'view_physics', title: s(0, ''), scene: s(1, 'drop') };
+    case 'view_scope': return { kind: 'view_scope', title: s(0, ''), mode: s(1, 'wave') };
+    case 'view_sampler': return { kind: 'view_sampler', title: s(0, ''), maxSeconds: n(1, 4) };
+    case 'view_fifths': return { kind: 'view_fifths', title: s(0, ''), key: s(1, 'C') };
+    case 'view_chords': return { kind: 'view_chords', title: s(0, ''), prog: s(1, 'I - vi - IV - V') };
+    case 'view_mixer': return { kind: 'view_mixer', title: s(0, '') };
+    case 'view_stage': return { kind: 'view_stage', title: s(0, '') };
+    case 'view_transport': return { kind: 'view_transport', title: s(0, ''), bpm: n(1, 112) };
+    case 'view_export': return { kind: 'view_export', title: s(0, ''), formats: arr(1) };
     case 'act_play': return { do: 'play', bpm: n(0, 112) };
     case 'act_stop': return { do: 'stop' };
     case 'act_note': return { do: 'note', voiceId: s(0, 'main'), midi: n(1, 60), vel: n(2, 96) };
@@ -2407,7 +2413,7 @@ export function blueprintToAppBundle(blueprint) {
   /** @type {AppBundle['manifest']} */
   const manifest = {
     id: m.id,
-    title: m.title,
+    title: m.title || m.id,
     about: m.about,
     entry: './main.mjs',
     shell: m.shell === 'minimal' ? 'pocket' : m.shell,
@@ -2453,7 +2459,7 @@ export function blueprintToAppBundle(blueprint) {
     '<head>',
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width,initial-scale=1">',
-    `  <title>${m.title.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</title>`,
+    `  <title>${manifest.title.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</title>`,
     '  <link rel="stylesheet" href="../../kits/app-kit/shell.css">',
     '  <link rel="stylesheet" href="../../ui/lib/plain/theme.css">',
     '  <link rel="stylesheet" href="../../ui/kit/plain.css">',
@@ -2497,7 +2503,7 @@ export function buildLlmPrompt(blueprint, palette, opts = {}) {
   const includeCatalog = safeOpts.get('includeCatalog') !== false;
   const voices = bp.voices.map(v => v.id).join(', ');
   const lines = [
-    '# ' + msg('spl-brief-title', { name: bp.meta.title }),
+    '# ' + msg('spl-brief-title', { name: bp.meta.title || msg('spl-default-untitled-app') }),
     '',
     '## ' + msg('spl-brief-goal'),
     goal,
