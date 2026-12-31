@@ -1974,6 +1974,14 @@ Table: Arguments of design.genre.sec.player
 | `section` | whole number | Yes |  |  | The section, counted from 0. |
 | `seat` | string | Yes |  |  | The player: "drums", "bass", "chords", "lead" or the name of an extra player. |
 
+```spl alone
+design.genre.blank
+design.genre.sec.add role="INTRO" bars=4
+design.genre.sec.player section=0 seat="bass"
+```
+
+The song does not change.
+
 See also: [`design.genre.sec.fill`](cmd-design-genre.md#design-genre-sec-fill), [`design.genre.sec.parts`](cmd-design-genre.md#design-genre-sec-parts), [`design.genre.member`](cmd-design-genre.md#design-genre-member).
 
 ## design.genre.sec.prog

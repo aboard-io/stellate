@@ -789,6 +789,7 @@
  "3bed5a94fa12": "{kind: \"solar_orbits\"}",
  "3c06d812a385": "song.tracks[2].patch.name: was \"INIT\", now \"FOLDING\"\nsong.tracks[2].patch.filter: was 1, now 0\nsong.tracks[2].patch.ops[0].wave: was 0, now 2\nsong.tracks[2].patch.ops[0].pos: was 85, now 0\nand 9 more changes",
  "3c0967e1d0a8": "song.tracks[2].inserts[0].keyHp: added 50",
+ "3c544b3d947c": "",
  "3c67190e8cff": "song.prog.text: was \"C Am F G\", now \"C# Bbm F# Ab\"\nsong.progs[0].chords[0].root: was \"C\", now \"C#\"\nsong.progs[0].chords[1].root: was \"A\", now \"Bb\"\nsong.progs[0].chords[2].root: was \"F\", now \"F#\"\nand 1 more changes",
  "3c7741d84ade": "song.labs: added a map",
  "3c845c8e728b": "{kind: \"roll\", label: \"Listen to the offbeats\"}",

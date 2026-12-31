@@ -1352,7 +1352,7 @@
     "i": "The section, counted from 0.",
     "seat": "The player: \"drums\", \"bass\", \"chords\", \"lead\" or the name of an extra player."
    },
-   "example": "design.genre.blank\ndesign.genre.sec.player section=0 seat=\"bass\"",
+   "example": "design.genre.blank\ndesign.genre.sec.add role=\"INTRO\" bars=4\ndesign.genre.sec.player section=0 seat=\"bass\"",
    "see": [
     "design.genre.sec.fill",
     "design.genre.sec.parts",
