@@ -1,0 +1,197 @@
+// A finite projection of a creative task. Search never executes a command.
+// The host observes facts again after every action, including manual edits and Undo.
+(function (C) {
+'use strict';
+/** @param {CreativeGoal} goal @param {string[]} known */
+function explore({actions,target}, known, limit=2048, /** @type {Set<string>} */ unavailable=new Set()) {
+  if(!Number.isSafeInteger(limit)||limit<1) throw Error('Expected a positive state limit');
+  if (!target.length || new Set(actions.map(a=>a.id)).size !== actions.length) throw Error('Expected a target and unique action IDs');
+
+  for (const a of actions) {
+    if (!C.get(a.command)) throw Error('Unknown command '+a.command);
+    if (!a.gives.length || a.gives.some(f=>a.removes?.includes(f))) throw Error('Invalid effects for '+a.id);
+    if (a.args) {
+      const bad=C.checkArgs(a.command,a.args);
+      if (bad.length) throw Error(a.id+' '+bad.join(', '));
+    }
+  }
+  const key = (/** @type {Set<string>} */ facts)=>JSON.stringify([...facts].sort());
+  const start=new Set(known);
+  const states=[{facts:start,path:/** @type {string[]} */([])}], index=new Map([[key(start),0]]);
+  /** @type {{from:number,to:number,action:GoalAction}[]} */
+  const edges=[];
+  const finishes=new Set(), used=new Set();
+  let truncated=false;
+  for(let from=0;from<states.length;from++){
+    const {facts,path}=states[from];
+    if(target.every(f=>facts.has(f))) {finishes.add(from);continue;}
+    for(const action of actions){
+      // A command disabled now can become possible after a prerequisite.
+      if(from===0 && unavailable.has(action.id)) continue;
+      if(action.requires && !action.requires.every(f=>facts.has(f))) continue;
+      const next=new Set(facts);
+      for(const f of action.removes||[]) next.delete(f);
+      for(const f of action.gives) next.add(f);
+      const k=key(next);
+      let to=index.get(k);
+      if(to===from) continue;
+      if(to===undefined){
+        if(states.length>=limit){truncated=true;continue;}
+        to=states.length;
+        index.set(k,to);
+        states.push({facts:next,path:[...path,action.id]});
+      }
+      edges.push({from,to,action});used.add(action.id);
+    }
+  }
+  const first=[...finishes][0], path=states[first]?.path;
+  const status=path ? path.length?'ready':'complete' : truncated?'unknown':'blocked';
+  return {status,path,next:actions.find(a=>a.id===path?.[0]),states,edges,finishes,used,truncated};
+}
+/** Ask the host for evidence and immediate availability, never for a simulation
+ * of future songs. A declined suggestion is excluded only at the first edge.
+ * @param {CreativeGoal} goal @param {(fact:string)=>boolean} holds
+ * @param {(a:GoalAction)=>boolean} available */
+function recommend(goal,holds,available=a=>C.when(a.command,a.args||{})){
+  const facts=new Set([...goal.target,...(goal.prefer||[]),...goal.actions.flatMap(a=>[...a.gives,...(a.requires||[])])]);
+  const known=[...facts].filter(holds), unavailable=new Set();
+  for(const a of goal.actions){
+    if((a.requires||[]).every(f=>known.includes(f)) && !available(a)) unavailable.add(a.id);
+  }
+  const {status,states,edges,finishes,truncated}=explore(goal,known,2048,unavailable);
+  // From every first edit, find a shortest continuation. Exclude detours
+  // returning to the start. A cycle must not buy an action a better rank.
+  const reverse=states.map(()=>/** @type {{from:number,action:GoalAction}[]} */([]));
+  for(const edge of edges) if(edge.from && edge.to) reverse[edge.to].push(edge);
+  /** @type {Map<number,string[]>} */
+  const suffix=new Map();
+  for(const i of finishes) suffix.set(i,[]);
+  for(const [i,tail] of suffix){
+    for(const {from,action} of reverse[i]){
+      if(!suffix.has(from)) suffix.set(from,[action.id,...tail]);
+    }
+  }
+  const preferred=goal.prefer||[];
+  const ranked=edges.filter(e=>e.from===0 && suffix.has(e.to)).map(({to,action})=>{
+    const path=[action.id,...(suffix.get(to)||[])];
+    const gains=action.gives.filter(f=>!known.includes(f));
+    return {action,path,
+      resolves:gains.filter(f=>goal.target.includes(f)),
+      supports:gains.filter(f=>preferred.includes(f)),
+      loses:(action.removes||[]).filter(f=>known.includes(f) && (preferred.includes(f)||goal.target.includes(f))),
+      priority:goal.priority?.[action.id]||0};
+  });
+  // Stable ties retain author order. Advice never executes a command.
+  ranked.sort((a,b)=>a.loses.length-b.loses.length || a.path.length-b.path.length ||
+    b.priority-a.priority || b.supports.length-a.supports.length || b.resolves.length-a.resolves.length);
+  const best=ranked[0];
+  return {status,next:best?.action,path:best?.path??(status==='complete'?[]:undefined),
+    ranked,truncated,known,unavailable:[...unavailable]};
+}
+/** A creative state names acceptable outcomes independently of how to reach them.
+ * Combine by conjunction. An exclusive dimension is an explicit author claim,
+ * scoped to a passage or voice if necessary. Never silently pick a winner.
+ * @param {CreativeState[]} parts @param {GoalAction[]} actions */
+function compose(parts,actions){
+  const must=new Set(),prefer=new Set(),review=new Set();
+  const values=new Map();
+  const priority=/** @type {Record<string,number>} */(Object.create(null));
+  for(const part of parts){
+    for(const [key,value] of Object.entries(part.dimensions||{})){
+      if(values.has(key) && values.get(key)!==value) throw Error('Incompatible '+key+': '+values.get(key)+' / '+value);
+      values.set(key,value);
+    }
+    for(const [id,weight] of Object.entries(part.priority||{})){
+      if(!Number.isFinite(weight)||!actions.some(a=>a.id===id)) throw Error('Invalid priority for '+id);
+      priority[id]=(priority[id]||0)+weight;
+    }
+    for(const f of part.must||[]) must.add(f);
+    for(const f of part.prefer||[]) prefer.add(f);
+    for(const f of part.review||[]) review.add(f);
+  }
+  if(!must.size && !review.size) throw Error('A destination needs an observable outcome');
+  for(const f of review) if(must.has(f)) throw Error('Ambiguous evidence for '+f);
+  for(const f of [...must,...review]) prefer.delete(f);
+  return {priority,sources:parts.map(p=>p.id),dimensions:Object.fromEntries(values),target:[...must],
+    prefer:[...prefer],review:[...review],actions};
+}
+/** Evaluate once per fact. Unknown evidence never licenses an edit.
+ * A reviewer can withhold approval even after every measurable check passes.
+ * @param {CompiledState} goal @param {(fact:string)=>boolean|undefined} observe
+ * @param {(a:GoalAction)=>boolean} [available] */
+function assess(goal,observe,available){
+  const facts=new Set([...goal.target,...goal.review,...goal.prefer,
+    ...goal.actions.flatMap(a=>[...a.gives,...(a.requires||[]),...(a.removes||[])])]);
+  const evidence=new Map([...facts].map(f=>[f,observe(f)]));
+  const unmet=(/** @type {string[]} */ keys)=>keys.filter(f=>evidence.get(f)!==true);
+  const missing=unmet(goal.target), pending=unmet(goal.review);
+  const unknown=missing.filter(f=>evidence.get(f)!==false);
+  const report={missing,pending,preferences:unmet(goal.prefer),unknown,evidence:Object.fromEntries(evidence)};
+  if(unknown.length) return {...report,status:'unknown'};
+  if(!missing.length) return {...report,status:pending.length?'review':'complete'};
+  const plan=recommend(goal,f=>evidence.get(f)===true,a=>
+    a.gives.every(f=>typeof evidence.get(f)==='boolean') &&
+    (available?available(a):C.when(a.command,a.args||{})));
+  return {...report,...plan};
+}
+/** Appenjoyer-style reverse reachability and command removal. Only claim
+ * impossibility after exhausting the declared state space. @param {CreativeGoal} goal */
+function measure(goal, /** @type {string[]} */ known=[],limit=2048){
+  const {states,edges,finishes,used,path,truncated}=explore(goal,known,limit);
+  const counts={states:states.length,edges:edges.length,truncated};
+  if(truncated) return counts;
+  const reverse=states.map(()=>/** @type {{from:number,command:string}[]} */([]));
+  const dead=new Set(states.keys());
+  for(const {from,to,action} of edges){reverse[to].push({from,command:action.command});dead.delete(from);}
+  for(const n of finishes) dead.delete(n);
+  function reaches(skip=''){
+    const seen=new Set(finishes);
+    for(const i of seen) for(const {from,command} of reverse[i]) if(command!==skip) seen.add(from);
+    return seen;
+  }
+  const good=reaches();
+  return {...counts,shortest:path?.length,deadEnds:[...dead].map(i=>states[i].path),
+    stuck:states.filter((_,i)=>!good.has(i)).map(s=>s.path),
+    unused:goal.actions.filter(a=>!used.has(a.id)).map(a=>a.id),
+    bridges:good.has(0)?[...new Set(edges.map(e=>e.action.command))].filter(c=>!reaches(c).has(0)):[]};
+}
+/** Resolve at render time. One command can have different teaching copy in different contexts.
+ * @param {GoalAction} a */
+function describe(a,translate=window.S88L10n.t){
+  const info=C.info(a.command,a.args);
+  const read=(/** @type {string} */ k, fallback='')=>{
+    const id=a.copy?.[k], text=id && translate(id);
+    return text && text!==id?text:fallback;
+  };
+  return {...info,action:a.id,requires:a.requires||[],gives:a.gives,removes:a.removes||[],group:a.group||info.family,widget:a.widget||info.kind,
+    label:read('label',info.label),tip:read('tip',info.tip),instruction:read('instruction'),
+    recap:read('recap'),title:read('title'),messages:a.copy};
+}
+/** Minimize row count, then squared spare width, preserving reading order and group boundaries.
+ * @template T
+ * @param {GoalAction[]} actions @param {number} width @param {GoalKit<T>} kit */
+function render(actions,width,kit,translate=window.S88L10n.t){
+  if(!Number.isFinite(width)||width<=0) throw Error('Expected a positive width');
+  const items=actions.map(a=>describe(a,translate));
+  const controls=items.map(x=>kit[x.widget]||kit.action);
+  if(controls.some(c=>!c||!(c.min>0))) throw Error('Missing widget or minimum width');
+  const best=[{rows:0,cost:0,start:0}];
+  for(let end=1;end<=items.length;end++){
+    let used=0, choice={rows:Infinity,cost:Infinity,start:0};
+    for(let j=end-1;j>=0 && items[j].group===items[end-1].group;j--){
+      used+=Math.min(width,controls[j].min)+(j===end-1?0:8);
+      if(used>width) break;
+      const rows=best[j].rows+1,cost=best[j].cost+(width-used)**2;
+      if(rows<choice.rows || rows===choice.rows && cost<choice.cost) choice={rows,cost,start:j};
+    }
+    best.push(choice);
+  }
+  const rows=[];
+  for(let i=items.length;i>0;i=best[i].start){
+    const start=best[i].start;
+    rows.unshift(items.slice(start,i).map((x,j)=>controls[start+j].draw(x,actions[start+j])));
+  }
+  return rows;
+}
+C.goals={explore,recommend,compose,assess,measure,describe,render};
+})(window.S88C);

@@ -608,6 +608,7 @@ C.info = (id, given, o = {}) => {
 };
 /** the graph: every command, or those of a page, a family or whose id, name or words match @type {S88CApi['graph']} */
 C.graph = (o = {}) => {
+  if (o.goal) return o.goal.actions.map(a=>C.goals.describe(a));
   const q = String(o.match || '').toLowerCase().trim();
   return C.all().filter(c => (!o.family || c.id.split('.')[0] === o.family) && (!o.page || c.scope === o.page) && (o.screen !== false || !(/** @type {any} */ (c)).screen))
     .map(c => C.info(c.id, undefined, { now: o.now })).filter(x => !q || (x.id + ' ' + x.label + ' ' + x.tip).toLowerCase().includes(q));

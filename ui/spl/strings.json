@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10709,
+ "count": 10634,
  "strings": [
   {
    "id": "001698d357",
@@ -1488,6 +1488,14 @@
    ]
   },
   {
+   "id": "04d4a5706d",
+   "text": "Euclidean chord stabs, sweeping acid resonance, offbeat bass, and driving drums across AbBA.",
+   "at": [
+    "lines/techno:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "04e8767b1c",
    "text": "THE ANSWER / VIOLIN",
    "at": [
@@ -2139,13 +2147,6 @@
    "max": 40
   },
   {
-   "id": "071abb8a3a",
-   "text": "Amix 96 <a!4 d!2 a!2 e d a e> swing66 AA; up:0245 %4[7654]; comp:[2b,6]x2; sax:4[67]2b0|. %4[[54]2b0_]; jazz:k8 b(3,8)",
-   "at": [
-    "lines/blues:3 song.line text="
-   ]
-  },
-  {
    "id": "071b3ac598",
    "text": "Bass 1",
    "at": [
@@ -2620,13 +2621,6 @@
    "max": 40
   },
   {
-   "id": "08cdcf84dd",
-   "text": "Count the last bar aloud as two hits, two hits, four hits, rest. The kick comes in just after the rest.",
-   "at": [
-    "tutorials/drop:73 map:recap"
-   ]
-  },
-  {
    "id": "08ced4fe71",
    "text": "Play the low head with a round mallet and the high head with bamboo. Deong strikes both together.",
    "at": [
@@ -2767,13 +2761,6 @@
    "text": "By loudness",
    "at": [
     "studios/sound-sides:11 setting(goal)"
-   ]
-  },
-  {
-   "id": "095c3f37b1",
-   "text": "Write the drop bass line",
-   "at": [
-    "tutorials/drop:85 map:goal"
    ]
   },
   {
@@ -3634,20 +3621,6 @@
    ]
   },
   {
-   "id": "0c1e7b20e1",
-   "text": "A clap on beats 2 and 4 gives you a backbeat, an accent on every other kick. Its sharp attack is easy to hear above the low drum.",
-   "at": [
-    "tutorials/bigger:45 map:why"
-   ]
-  },
-  {
-   "id": "0c2707688e",
-   "text": "Compare the first beat of each part. Only the middle one has lost the pitched note.",
-   "at": [
-    "tutorials/drop:55 map:recap"
-   ]
-  },
-  {
    "id": "0c29fab624",
    "text": "The fourth",
    "at": [
@@ -4465,13 +4438,6 @@
    ]
   },
   {
-   "id": "0e84c95129",
-   "text": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F",
-   "at": [
-    "lines/techno:3 song.line text="
-   ]
-  },
-  {
    "id": "0e85666c89",
    "text": "Add a fifth above that octave. Listen for the chord inside one note.",
    "at": [
@@ -4657,13 +4623,6 @@
    "text": "Now they are two tones. The distance within which tones get in each other's way is called the critical band.",
    "at": [
     "studios/sound-rough:16 measuring(recap)"
-   ]
-  },
-  {
-   "id": "0f20758834",
-   "text": "Press Back to start. If playback is stopped, press Play. Close your eyes and listen through all three parts. Notice when you start to move.",
-   "at": [
-    "tutorials/drop:95 map:ask"
    ]
   },
   {
@@ -4998,13 +4957,6 @@
    "max": 40
   },
   {
-   "id": "10108c9bed",
-   "text": "Count the first kick after the gap as one. The first clap comes a beat later.",
-   "at": [
-    "tutorials/bigger:50 map:recap"
-   ]
-  },
-  {
    "id": "101594d469",
    "text": "Kick on each beat, clap on two and four, hats halfway between kicks.",
    "at": [
@@ -5253,13 +5205,6 @@
    "text": "How long the head rings",
    "at": [
     "instruments/kettle:13 control(tip)"
-   ]
-  },
-  {
-   "id": "10e0d55f10",
-   "text": "Remember how loud that kick sounds compared with the opening. We’ll listen again at the same volume.",
-   "at": [
-    "tutorials/bigger:14 map:recap"
    ]
   },
   {
@@ -6368,13 +6313,6 @@
    "max": 180
   },
   {
-   "id": "147e09e7d5",
-   "text": "Hear the original drop",
-   "at": [
-    "tutorials/bigger:11 map:goal"
-   ]
-  },
-  {
    "id": "14901c933c",
    "text": "Nyamaropa",
    "at": [
@@ -6601,13 +6539,6 @@
    "text": "Put it back",
    "at": [
     "studios/sound-partials:16 choosing(goal)"
-   ]
-  },
-  {
-   "id": "15532bee71",
-   "text": "Place the stab",
-   "at": [
-    "tutorials/bigger:61 map:goal"
    ]
   },
   {
@@ -6934,13 +6865,6 @@
    ]
   },
   {
-   "id": "166a50dc8f",
-   "text": "Press Show me to open the clip of Drums. Press ⋯ beside the kick in the top row and choose Fill every beat.",
-   "at": [
-    "tutorials/drop:13 map:ask"
-   ]
-  },
-  {
    "id": "167bff0365",
    "text": "A low growl: the filter shaken fast, with feedback.",
    "at": [
@@ -7129,13 +7053,6 @@
    ]
   },
   {
-   "id": "172549e365",
-   "text": "Choose a chord stab",
-   "at": [
-    "tutorials/bigger:53 map:goal"
-   ]
-  },
-  {
    "id": "172667bee5",
    "text": "reach in octaves; CV moves it too. FEEDBACK makes the notches ring, below nothing the other ones. SPREAD parts the stages.",
    "at": [
@@ -7169,13 +7086,6 @@
    "text": "Two more",
    "at": [
     "studios/pitch-twelve:12 stacking(goal)"
-   ]
-  },
-  {
-   "id": "173f65d4d3",
-   "text": "Press Play. Listen for two bars and compare how long the kick and bass last. Leave it playing while you work.",
-   "at": [
-    "tutorials/drop:30 map:ask"
    ]
   },
   {
@@ -8248,6 +8158,13 @@
    ]
   },
   {
+   "id": "1ab6b43d1a",
+   "text": "Cpel 100 AAaB; saron:1312|4310|5453|4120 / 5431|2104|3120|4531 %4+-1; kenong:_|...4 / .|..4.; vibes:t*4%5xA %4_ echo0..50..15 / t*3%5x(5,16); flute:.|4310|5_4_ / 5431 %4[5_42] room15..55; gamelan:k(1,64) h(5,16) / k(1,32) s08 %4hF; gong:0...|.... / 0_..",
+   "at": [
+    "lines/gamelan:3 song.line text="
+   ]
+  },
+  {
    "id": "1ab836b86b",
    "text": "Nobody beats time. Each singer moves when ready, and the tune becomes a wide, slow wave.",
    "at": [
@@ -8447,13 +8364,6 @@
    "text": "Choose the clarinet, and show Solo.",
    "at": [
     "studios/chance-cards:15 reaching(ask)"
-   ]
-  },
-  {
-   "id": "1b625c31b5",
-   "text": "Let the drop run",
-   "at": [
-    "tutorials/bigger:70 map:goal"
    ]
   },
   {
@@ -9167,6 +9077,13 @@
    "text": "Move at least two controls, for a whisper or a bite.",
    "at": [
     "studios/acoustics-bowed:21 ac_explore(ask)"
+   ]
+  },
+  {
+   "id": "1d8a5dbff4",
+   "text": "Amix 96 <a!4 d!2 a!2 e d a e> swing66 AABA; up:0245 %4[7654] / 0457; comp:[2b,6]x2 echo0..40..10 / [2b,6]x(3,8); sax:4[67]2b0|. %4[[54]2b0_] / [76][54]2b0|4_2b0; organ:.[0,2b,4]x(2,8) room15..45 / [0,2,4]x2; jazz:k8 b(3,8) %4s000B / k8 hA s08",
+   "at": [
+    "lines/blues:3 song.line text="
    ]
   },
   {
@@ -10561,14 +10478,6 @@
    ]
   },
   {
-   "id": "21db380b8b",
-   "text": "Two notes that stay, four that go round, and one that walks.",
-   "at": [
-    "lines/drone:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "21dc0f3a6d",
    "text": "Bassoon reed pressure",
    "at": [
@@ -10794,6 +10703,14 @@
    "text": "A cycle that ends on its strongest beat, marked by gongs of every size",
    "at": [
     "studios/rhythm-colotomy:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "228b5c2c29",
+   "text": "Twelve-bar rounds in AABA form with swung comping, horn calls, and echo swell.",
+   "at": [
+    "lines/blues:2 @about"
    ],
    "max": 180
   },
@@ -11289,13 +11206,6 @@
     "room/four-to-one:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "24416c0c1f",
-   "text": "Press Back to start. If playback is stopped, press Play. Count the silent beat and listen for the stab when the bass returns. Compare it with the first version.",
-   "at": [
-    "tutorials/bigger:80 map:ask"
-   ]
   },
   {
    "id": "24528bf147",
@@ -11840,13 +11750,6 @@
    "text": "What marks a Javanese cycle, from the great gong to the kempyang, with the drum's two plainest strokes.",
    "at": [
     "presets/percussion:162 hands(about)"
-   ]
-  },
-  {
-   "id": "25b9b6e27c",
-   "text": "Press + at the end of the strip for Verse 2. Press it again for Verse 3.",
-   "at": [
-    "tutorials/drop:44 map:ask"
    ]
   },
   {
@@ -12790,13 +12693,6 @@
    "max": 40
   },
   {
-   "id": "28edb3e53e",
-   "text": "G1 is a whole tone below A1. Listen for that step up as the two-bar pattern repeats.",
-   "at": [
-    "tutorials/drop:91 map:recap"
-   ]
-  },
-  {
    "id": "28fb9f6114",
    "text": "F Dm7 C F C Dm Bb F Am Dm Gm Dm Gm",
    "at": [
@@ -13366,14 +13262,6 @@
    "text": "The sections of the Synth Book, in order, and where its older records are filed.",
    "at": [
     "sounds/index:2 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "2a745a316e",
-   "text": "The kick waits for two and four, the organ plays between the beats, and the echo does the rest.",
-   "at": [
-    "lines/dub:2 @about"
    ],
    "max": 180
   },
@@ -15820,6 +15708,13 @@
    ]
   },
   {
+   "id": "31003841e8",
+   "text": "Fm 168 AAaB <Fm Fm Db Bbm>; breaks:kA030 s0949 hA %4s094F in1.75 / kA20 s094F hF %4s0F0F; reese:0 %2[0_7_] cut25..85 / 0420 %4+-1; pad:[0,2,4] room15..60 / [0,2,4,6] echo0..55..15; pluck:.|0474x(5,16) / 7642x(3,8) %4[0247]; sub:0 _ . _ / 0 . 4 .",
+   "at": [
+    "lines/jungle:3 song.line text="
+   ]
+  },
+  {
    "id": "310360a82c",
    "text": "Club machine",
    "at": [
@@ -15905,13 +15800,6 @@
     "racks/walnut-clockwork:6 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "314bafeaa4",
-   "text": "Two bars give you all eight kicks, enough to get used to the pulse before it disappears. A longer opening would let you settle into the beat for several repeats before the break.",
-   "at": [
-    "tutorials/drop:36 map:why"
-   ]
   },
   {
    "id": "314e94b7ea",
@@ -16988,13 +16876,6 @@
    "text": "EURO HATS",
    "at": [
     "libraries/euro-voices:323 @module"
-   ]
-  },
-  {
-   "id": "34d22fa588",
-   "text": "Press Show me. Press Make unique before adding notes (on a phone it is in the menu of the length). Tap the first square of the third part on a tinted A row.",
-   "at": [
-    "tutorials/bigger:63 map:ask"
    ]
   },
   {
@@ -18489,13 +18370,6 @@
    ]
   },
   {
-   "id": "393f812c62",
-   "text": "Press Show me, then Make unique. Keep the first A1. Add A1 on 7 and 11, C2 on 15, then A1 on 19 and 23. Scroll right for G1 on 27 and 31.",
-   "at": [
-    "tutorials/drop:87 map:ask"
-   ]
-  },
-  {
    "id": "39416da727",
    "text": "West Suitcase Tides",
    "at": [
@@ -19278,13 +19152,6 @@
    ]
   },
   {
-   "id": "3b0a74db01",
-   "text": "Press Show me. Tap the kick name on the left. In Velocity below the grid, drag across all eight kicks at about half height. Leave the master volume alone.",
-   "at": [
-    "tutorials/bigger:19 map:ask"
-   ]
-  },
-  {
    "id": "3b1cff0a07",
    "text": "VID",
    "at": [
@@ -19732,13 +19599,6 @@
    "text": "Add an alto on Upper and tenor and bass on Lower. Keep the tune.",
    "at": [
     "courses/harmony:160 guide(prompt)"
-   ]
-  },
-  {
-   "id": "3c6d9e288d",
-   "text": "Drag the right end of the third part in the strip above Chords to give it four bars.",
-   "at": [
-    "tutorials/bigger:72 map:ask"
    ]
   },
   {
@@ -20918,13 +20778,6 @@
    "max": 80
   },
   {
-   "id": "408e56fd05",
-   "text": "Listen to the start of the snare roll now. Even the first few hits may sound louder next to the softer kick.",
-   "at": [
-    "tutorials/bigger:23 map:recap"
-   ]
-  },
-  {
    "id": "408f1a0bd1",
    "text": "Hold a note and listen to a single steady pitch.",
    "at": [
@@ -20938,13 +20791,6 @@
     "theory/layers:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "409ebaffef",
-   "text": "Am 126 AAaA; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F",
-   "at": [
-    "lines/acid:3 song.line text="
-   ]
   },
   {
    "id": "40a067cce8",
@@ -21186,13 +21032,6 @@
     "theory/yaman:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "4146f79875",
-   "text": "Keep counting four beats to a bar through the gap. The next kick comes on beat 1 of Verse 3.",
-   "at": [
-    "tutorials/drop:64 map:recap"
-   ]
   },
   {
    "id": "41489c5938",
@@ -21486,13 +21325,6 @@
    "text": "A stepped triangle that falls into its note.",
    "at": [
     "presets/chip:261 map:about"
-   ]
-  },
-  {
-   "id": "423146312c",
-   "text": "Try A3, two octaves above the bass note A1. You’ll hear the same A much higher up, where it’s easier to pick out the chord.",
-   "at": [
-    "tutorials/bigger:62 map:why"
    ]
   },
   {
@@ -22679,6 +22511,14 @@
    ]
   },
   {
+   "id": "45ba95b26a",
+   "text": "Four seventh chords, swung lo-fi drums, dusty guitar, and vibraphone echoes in AAaB form.",
+   "at": [
+    "lines/lofi:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "45be3bb530",
    "text": "How fast the hammer flies",
    "at": [
@@ -23734,13 +23574,6 @@
    ]
   },
   {
-   "id": "491e62f453",
-   "text": "Add open hats",
-   "at": [
-    "tutorials/drop:76 map:goal"
-   ]
-  },
-  {
    "id": "492d1a5297",
    "text": "The light goes out of each chord and comes slowly back.",
    "at": [
@@ -23865,13 +23698,6 @@
    "at": [
     "libraries/euro-tools:333 pot(label)",
     "studios/form:9 map:title"
-   ]
-  },
-  {
-   "id": "49baeb6a13",
-   "text": "C 112; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & &2*3",
-   "at": [
-    "lines/round:3 song.line text="
    ]
   },
   {
@@ -24198,6 +24024,14 @@
    "at": [
     "studios/pitch-third:13 telling(goal)"
    ]
+  },
+  {
+   "id": "4b31a2f42d",
+   "text": "Fast chopped breaks over slow chords, sweeping reese filter, and a pluck counterline in AAaB.",
+   "at": [
+    "lines/jungle:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4b36c7289f",
@@ -24752,14 +24586,6 @@
    "text": "Voice and whistle: one person sings and blows a pipe of one note, by turns.",
    "at": [
     "theory/voice-and-whistle:2 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "4ccf4f53d0",
-   "text": "The gong once in four bars, the kenong on two and four, and one tune at two speeds.",
-   "at": [
-    "lines/gamelan:2 @about"
    ],
    "max": 180
   },
@@ -25356,6 +25182,13 @@
    "text": "Both use only white keys. Choose the one that rests on A minor.",
    "at": [
     "studios/chords-minor:16 choosing(ask)"
+   ]
+  },
+  {
+   "id": "4f036d108f",
+   "text": "Edor 144 AABA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2 echo0..50..15 / d5 b4 a f# e f# a b xF; up:e1 | c#2 | a1 | b / e1 | g1 | a | b %4+-1; flute:.|.|b4 d5 e f# %4_ room15..55 / e5 d b4 a; drums:k8 hA %8s000B / k8 c08 h2 .",
+   "at": [
+    "lines/phases:3 song.line text="
    ]
   },
   {
@@ -28222,13 +28055,6 @@
    "max": 40
   },
   {
-   "id": "57fdb88f20",
-   "text": "Hear the drop",
-   "at": [
-    "tutorials/drop:94 map:goal"
-   ]
-  },
-  {
    "id": "58089d6c77",
    "text": "family-lab-detune",
    "at": [
@@ -28538,8 +28364,7 @@
    "text": "Find the pulse",
    "at": [
     "libraries/genre-ears:21 step(goal)",
-    "studios/form-alap:12 tapping_starts(goal)",
-    "tutorials/drop:11 map:goal"
+    "studios/form-alap:12 tapping_starts(goal)"
    ]
   },
   {
@@ -28563,6 +28388,14 @@
    "at": [
     "libraries/euro-shapers:390 @module about"
    ]
+  },
+  {
+   "id": "5929cefbca",
+   "text": "Interlocking saron, kenong, flute, gong, and vibraphone across AAaB form with shifting echo.",
+   "at": [
+    "lines/gamelan:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5929ff6a90",
@@ -28757,13 +28590,6 @@
     "theory/motaqareb:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "59c5f2e88c",
-   "text": "Build a snare roll",
-   "at": [
-    "tutorials/drop:67 map:goal"
-   ]
   },
   {
    "id": "59c811576c",
@@ -29226,13 +29052,6 @@
    ]
   },
   {
-   "id": "5b51c4bcef",
-   "text": "The drop now lasts twice as long as the break. Listen for the stab again at the start of bar three.",
-   "at": [
-    "tutorials/bigger:76 map:recap"
-   ]
-  },
-  {
    "id": "5b54b0f0e4",
    "text": "Paidushko",
    "at": [
@@ -29519,13 +29338,6 @@
    "text": "Eighth-note repeats from side to side.",
    "at": [
     "presets/fx:178 map:about"
-   ]
-  },
-  {
-   "id": "5bf8b44528",
-   "text": "A stab is a short, sharp chord. Use the middle register between the bass and the hiss of the hats to mark the first kick. A long chord could still be ringing over the clap on beat 2.",
-   "at": [
-    "tutorials/bigger:54 map:why"
    ]
   },
   {
@@ -30653,26 +30465,12 @@
    "max": 40
   },
   {
-   "id": "5f9d72c608",
-   "text": "If you keep the kick under the snare roll, you can follow the beat all the way through. Take it out for two bars and the return of that low thump will mark the drop.",
-   "at": [
-    "tutorials/drop:59 map:why"
-   ]
-  },
-  {
    "id": "5fabad9ee9",
    "text": "Brass from the far bank, all four at once.",
    "at": [
     "racks/turnstile-ferry:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "5fac23786e",
-   "text": "Count one and two and. Each hat falls on an ‘and’, halfway through the beat.",
-   "at": [
-    "tutorials/drop:82 map:recap"
-   ]
   },
   {
    "id": "5fb30766ef",
@@ -31428,13 +31226,6 @@
    ]
   },
   {
-   "id": "61a92d72b3",
-   "text": "A1 vibrates at 55 Hz, or 55 times a second. An octave down at 27.5 Hz, the lowest part of the sound can disappear on small speakers.",
-   "at": [
-    "tutorials/drop:26 map:recap"
-   ]
-  },
-  {
    "id": "61ad50a9b9",
    "text": "Target",
    "at": [
@@ -31461,6 +31252,13 @@
    "text": "An accordion with two reeds and a twelve-string guitar do the same thing. In Java a gamelan is tuned without it.",
    "at": [
     "studios/colour-ombak:17 keeping_piece(recap)"
+   ]
+  },
+  {
+   "id": "61b342e495",
+   "text": "Dpen 120 AABA; kalimba:t*5%12x(bits(t)%2) %4x(t%3<1) pan-45..45 / t*3%10x(bits(t+1)%2); marimba:t%7*2x(prime(t)) %8r echo0..50..15 / t%5*3x(t%4<2); bass:t%4x(t%8<1) cut25..80 / 0240x8; drums:k(3,8) h(fib(t%32)) %4s000F / k8 s08 h(bits(t)%2)",
+   "at": [
+    "lines/maths:3 song.line text="
    ]
   },
   {
@@ -31884,13 +31682,6 @@
    "max": 180
   },
   {
-   "id": "62e077e15b",
-   "text": "Stretch Dropify across the two bars of the break. Count eight beats and listen for the gap on eight.",
-   "at": [
-    "tutorials/bigger:37 map:ask"
-   ]
-  },
-  {
    "id": "62e166c250",
    "text": "fitted-lab-panel-tangent",
    "at": [
@@ -32043,13 +31834,6 @@
    ]
   },
   {
-   "id": "6354e357be",
-   "text": "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Rave chord stab and press it to put it on Keys.",
-   "at": [
-    "tutorials/bigger:55 map:ask"
-   ]
-  },
-  {
    "id": "6355badd82",
    "text": "A held low voice over a recorded church organ.",
    "at": [
@@ -32156,14 +31940,6 @@
    "max": 40
   },
   {
-   "id": "63ba3a1f4c",
-   "text": "An old round for four voices. &2*3: the same again two bars later, three times.",
-   "at": [
-    "lines/round:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "63d50bcb6f",
    "text": "{name}: {solvers[0]} and {solvers[1]} would each decide how the same place moves. Only breath or wind can join another player",
    "at": [
@@ -32261,14 +32037,6 @@
    "at": [
     "studios/dj:42 djstep(recap)"
    ]
-  },
-  {
-   "id": "641dc198e2",
-   "text": "One line of thirteen notes, three times, each a sixteenth behind the last.",
-   "at": [
-    "lines/phases:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "6422f9cccf",
@@ -32799,13 +32567,6 @@
     "racks/sb-ensemble-cello:6 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "6597b3af59",
-   "text": "A is the root of our A minor chord. Hold A1 for a beat to hear a steady pitch under the short kick. Look for the tinted A rows.",
-   "at": [
-    "tutorials/drop:21 map:why"
-   ]
   },
   {
    "id": "659ba76058",
@@ -33460,13 +33221,6 @@
    "text": "A recorded drum kit, close and dry.",
    "at": [
     "presets/acoustic:11 map:about"
-   ]
-  },
-  {
-   "id": "67f33d8500",
-   "text": "Press Show me for Drums in the middle part. Press Make unique. Press ⋯ beside the kick and choose Clear the row.",
-   "at": [
-    "tutorials/drop:60 map:ask"
    ]
   },
   {
@@ -36301,13 +36055,6 @@
    ]
   },
   {
-   "id": "70d66d6577",
-   "text": "Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))",
-   "at": [
-    "lines/maths:3 song.line text="
-   ]
-  },
-  {
    "id": "70d72f2dd9",
    "text": "The high stroke is tek. Tap with it.",
    "at": [
@@ -36624,13 +36371,6 @@
    "text": "Raise Speed above 85 percent. In the middle, the bow stands still.",
    "at": [
     "studios/acoustics-bowed:18 ac_range(ask)"
-   ]
-  },
-  {
-   "id": "717f0f340d",
-   "text": "All three parts share their patterns. We’ll need separate ones for the break in Verse 2.",
-   "at": [
-    "tutorials/drop:46 map:recap"
    ]
   },
   {
@@ -37606,13 +37346,6 @@
    ]
   },
   {
-   "id": "74d9030b0e",
-   "text": "Press Show me for the third part, then Make unique. Add open hats on row 5, Club open, halfway between kicks. Start in the third square and repeat every four squares.",
-   "at": [
-    "tutorials/drop:78 map:ask"
-   ]
-  },
-  {
    "id": "74da7febfc",
    "text": "Knobs: MOD FREQ, FM INDEX, FREQ, AM INDEX, TIMBRE, SYMMETRY, ORDER, DRIFT (cents, 0.7 as made: how far the principal",
    "at": [
@@ -38083,13 +37816,6 @@
    "text": "The right hand plays the running eighth notes. The left hand plays chords on the two big beats.",
    "at": [
     "repertoire/wild-rider:11 map:answer"
-   ]
-  },
-  {
-   "id": "768b960f88",
-   "text": "Press Show me to open the clip of Bass. In the row A1, hold down the first square, then drag right until the note lasts a beat.",
-   "at": [
-    "tutorials/drop:22 map:ask"
    ]
   },
   {
@@ -39353,13 +39079,6 @@
    ]
   },
   {
-   "id": "7ad894323e",
-   "text": "Listen to the second kick on its own. That’s a useful way to hear what the bass added to the first.",
-   "at": [
-    "tutorials/drop:32 map:recap"
-   ]
-  },
-  {
    "id": "7adbdcea86",
    "text": "The third chord was iv where the other had ii. They share two of their three notes.",
    "at": [
@@ -39395,14 +39114,6 @@
    "at": [
     "studios/words-break:14 choosing(ask)"
    ]
-  },
-  {
-   "id": "7afc0fcaf9",
-   "text": "Five guitar strokes in sixteen, seven on the bell.",
-   "at": [
-    "lines/samba:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "7b0b7a6058",
@@ -40573,6 +40284,13 @@
    ]
   },
   {
+   "id": "7e695ff3a7",
+   "text": "F 168 3/4 AABACA <F Dm Gm C F Dm C F>; up:0 / 3 | 4 | 0 | 2 / 5 | 2 | 4 | 0; comp:.[2,4][2,4] room15..50 / .[0,2][2,4]; violin:c5 a4 c5 | d6 _ c | d5 bb4 d5 | g _ _ | c a4 c5 | d6 _ c | g5 e g | f _ _ / a5 _ f | bb [c6 d] e | bb5 _ g | g _ _ / d6 c bb5 | a g f | g a e | f _ _ echo0..45..15 stay",
+   "at": [
+    "lines/waltz:3 song.line text="
+   ]
+  },
+  {
    "id": "7e6cb1f7ac",
    "text": "G A D Em7 A D G Am7 G7 Am7 Bm A7 G A7 D G D",
    "at": [
@@ -40599,6 +40317,14 @@
    "at": [
     "libraries/euro-tools:184 count(label)"
    ]
+  },
+  {
+   "id": "7e72203dac",
+   "text": "Three voices on one subject across AABACA form, answered a fifth up and an octave down over sustained strings.",
+   "at": [
+    "lines/fugue:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7e7419ba52",
@@ -40683,6 +40409,14 @@
     "racks/taproot:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "7e9fc59ea9",
+   "text": "A Dorian marimba pattern phasing by sixteenths over upright bass, flute, and drums in AABA form.",
+   "at": [
+    "lines/phases:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7ea10bb3e8",
@@ -41031,6 +40765,14 @@
    "at": [
     "libraries/euro-sources:48 @module about"
    ]
+  },
+  {
+   "id": "7fdc24ca99",
+   "text": "Four-voice round over cello pedal and brushed drums across AABA form with room bloom.",
+   "at": [
+    "lines/round:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7fe2492022",
@@ -42002,13 +41744,6 @@
    ]
   },
   {
-   "id": "835b9d016a",
-   "text": "Make three parts",
-   "at": [
-    "tutorials/drop:42 map:goal"
-   ]
-  },
-  {
    "id": "8360be3fda",
    "text": "Uilleann pipes",
    "at": [
@@ -42670,13 +42405,6 @@
    ]
   },
   {
-   "id": "85cc99cdae",
-   "text": "This sound already includes a chord. You can play it with one key.",
-   "at": [
-    "tutorials/bigger:58 map:recap"
-   ]
-  },
-  {
    "id": "85ce6bf788",
    "text": "middle part",
    "at": [
@@ -43077,13 +42805,6 @@
    "text": "The 208's pulser: a pulse every PERIOD seconds while MODE is 1 (cycling), or one PERIOD after a pulse or the key",
    "at": [
     "libraries/west200-control:119 @module about"
-   ]
-  },
-  {
-   "id": "8722938ff1",
-   "text": "Dhij 60 AA; drone:[d,a]; tanpura:a d4 d d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2",
-   "at": [
-    "lines/drone:3 song.line text="
    ]
   },
   {
@@ -43578,13 +43299,6 @@
    "max": 180
   },
   {
-   "id": "889ed6bcaf",
-   "text": "Take out the bass",
-   "at": [
-    "tutorials/drop:49 map:goal"
-   ]
-  },
-  {
    "id": "88a9c09244",
    "text": "Press Show me, then Make unique. Hold the notes of the last three bars and drag them to C4, C4, then B3.",
    "at": [
@@ -43743,14 +43457,6 @@
    "at": [
     "tutorials/acid:55 map:ask"
    ]
-  },
-  {
-   "id": "895bfe26d9",
-   "text": "Three voices, one subject. &2+4 answers two bars later a fifth up, &4-7 four bars later an octave down.",
-   "at": [
-    "lines/fugue:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "896094470a",
@@ -44421,13 +44127,6 @@
    ]
   },
   {
-   "id": "8b5156b47c",
-   "text": "Double the snare rate twice to give the impression of speeding up while the beat stays steady. After four hits on beat 3, even one empty beat can sound like a long pause.",
-   "at": [
-    "tutorials/drop:68 map:why"
-   ]
-  },
-  {
    "id": "8b54784a4c",
    "text": "The music ducks for a moment every four bars.",
    "at": [
@@ -45022,14 +44721,6 @@
    ]
   },
   {
-   "id": "8d56fc1f64",
-   "text": "Twelve bars from twelve numbers. 2b is the flat third.",
-   "at": [
-    "lines/blues:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "8d5714fc59",
    "text": "Four sounds, each with a LEVEL and a PAN from left (-100) to right (100), as loud all the way across, and one MASTER.",
    "at": [
@@ -45150,13 +44841,6 @@
     "racks/bellwether-wreck:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "8d8032fde3",
-   "text": "Am 144 AaAA <Am Am Dm Am>; bass:04742xA38 %4[0]x(3,8); skank:[0,2,4]x2 echo60; drums:k08 r02 hA %8s000B; clarinet:.|.|4764x(2,16)",
-   "at": [
-    "lines/dub:3 song.line text="
-   ]
   },
   {
    "id": "8d8408c73f",
@@ -46331,13 +46015,6 @@
    ]
   },
   {
-   "id": "91345674df",
-   "text": "Copy the opening twice so the beat after the break matches the one before it. You’ll hear what a difference the break makes.",
-   "at": [
-    "tutorials/drop:43 map:why"
-   ]
-  },
-  {
    "id": "91395246d3",
    "text": "Note by note",
    "at": [
@@ -47474,13 +47151,6 @@
    ]
   },
   {
-   "id": "94c6febf5e",
-   "text": "The first kick of the drop now has a chord over it. Listen for the clap on the second kick to hear the contrast.",
-   "at": [
-    "tutorials/bigger:82 map:recap"
-   ]
-  },
-  {
    "id": "94d00d8f0e",
    "text": "fitted-lab-flutter",
    "at": [
@@ -48322,13 +47992,6 @@
    "max": 40
   },
   {
-   "id": "96ed156fa5",
-   "text": "Count the gap",
-   "at": [
-    "tutorials/bigger:35 map:goal"
-   ]
-  },
-  {
    "id": "96ef924175",
    "text": "A recorded guitar through a distorted amplifier.",
    "at": [
@@ -48799,13 +48462,6 @@
    "text": "Press the key at the top, C major, and choose G. Leave the scale at major.",
    "at": [
     "tutorials/minuet:29 map:ask"
-   ]
-  },
-  {
-   "id": "9857936d1c",
-   "text": "Add a backbeat",
-   "at": [
-    "tutorials/bigger:44 map:goal"
    ]
   },
   {
@@ -49893,13 +49549,6 @@
    "max": 180
   },
   {
-   "id": "9b864061c6",
-   "text": "A kick on every beat in this bar of four is called four on the floor. Count four kicks per bar for two bars.",
-   "at": [
-    "tutorials/drop:17 map:recap"
-   ]
-  },
-  {
    "id": "9b8b80a205",
    "text": "Overdriven guitar",
    "at": [
@@ -50158,6 +49807,13 @@
    ]
   },
   {
+   "id": "9c513d2625",
+   "text": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut20..85 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16) echo0..60..15; acid:f1 f2 eb2 c2 xA %4+-2 / db2 eb2 f2 c2 xF cut30..90 res65 room10..40; bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F / k8 c08 hA %4s0F0F",
+   "at": [
+    "lines/techno:3 song.line text="
+   ]
+  },
+  {
    "id": "9c6262d405",
    "text": "Repeat a backbeat for three bars. In bar four, play at least four hits across snare and toms on beats three and four.",
    "at": [
@@ -50297,13 +49953,6 @@
    ]
   },
   {
-   "id": "9d097621e2",
-   "text": "Length above the notes changes the pattern itself. The strip sets how long that pattern plays in the song.",
-   "at": [
-    "tutorials/drop:39 map:recap"
-   ]
-  },
-  {
    "id": "9d0b783465",
    "text": "F F Dm G7 G C",
    "at": [
@@ -50323,13 +49972,6 @@
    "text": "Room left at the top keeps loud moments clean. When every fader is high, the limiter at the end has to squash the whole mix.",
    "at": [
     "studios/prod-gain:12 pr_set(recap)"
-   ]
-  },
-  {
-   "id": "9d1b1ed165",
-   "text": "Press Show me for Bass in the middle part. Press Make unique (on a phone it is in the menu of the length). Select the bass note. Press Backspace on a keyboard or tap Remove on a touch screen.",
-   "at": [
-    "tutorials/drop:51 map:ask"
    ]
   },
   {
@@ -50462,13 +50104,6 @@
     "room/night-shift:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "9d67d4919f",
-   "text": "Press Show me. On the second drum row, put a snare on each beat in bar 1. In bar 2, tap alternate squares from the first for two beats, then all four on beat 3. Leave beat 4 empty.",
-   "at": [
-    "tutorials/drop:69 map:ask"
-   ]
   },
   {
    "id": "9d68400c0a",
@@ -51118,13 +50753,6 @@
    ]
   },
   {
-   "id": "9fc533fd7c",
-   "text": "Soften the opening kicks",
-   "at": [
-    "tutorials/bigger:17 map:goal"
-   ]
-  },
-  {
    "id": "9fc72d14a0",
    "text": "Golden, 833 cents",
    "at": [
@@ -51322,6 +50950,13 @@
    "max": 40
   },
   {
+   "id": "a05f31cf8e",
+   "text": "Am 126 AAaB <a f d e>; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85 res60 stay / f1 f2 e1 g2 a1 c2 e1 xDB; pad:[0,2,4]x8 room15..55; stab:.|[0,2,4]x(3,16) echo0..60..15 / [0,2,4]x(5,16); drums:k8 c08 h2 %8s000F / k8 c08 hA %4s000B",
+   "at": [
+    "lines/acid:3 song.line text="
+   ]
+  },
+  {
    "id": "a0633597fd",
    "text": "A cello played with the flesh of a finger: round, woody and soon gone, as in keroncong.",
    "at": [
@@ -51387,6 +51022,14 @@
    "at": [
     "tutorials/acid:38 map:ask"
    ]
+  },
+  {
+   "id": "a099d5d25d",
+   "text": "Two notes that stay, a Hijaz flute line, a sitar round, and hand drums in AAaB form.",
+   "at": [
+    "lines/drone:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a099df6c5b",
@@ -51813,13 +51456,6 @@
    "text": "A root and fifth make a power chord. Without a third, that pair fits both E major and E minor.",
    "at": [
     "tutorials/rock:76 map:recap"
-   ]
-  },
-  {
-   "id": "a1cc4ef374",
-   "text": "Hold a low A",
-   "at": [
-    "tutorials/drop:20 map:goal"
    ]
   },
   {
@@ -52473,13 +52109,6 @@
     "theory/sultal:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "a4500618ea",
-   "text": "Four bars give you two passes through the bass pattern. You can hear the change from G1 back to A1 without going back to the opening.",
-   "at": [
-    "tutorials/bigger:71 map:why"
-   ]
   },
   {
    "id": "a459bd791e",
@@ -54617,14 +54246,6 @@
    ]
   },
   {
-   "id": "aa83e97bbb",
-   "text": "Four seventh chords and drums that lean back.",
-   "at": [
-    "lines/lofi:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "aa8afdf920",
    "text": "3 Oscillator Mono Lead",
    "at": [
@@ -54792,6 +54413,13 @@
    "text": "And the other",
    "at": [
     "studios/melody-two-ways:12 players(goal)"
+   ]
+  },
+  {
+   "id": "ab69148d3f",
+   "text": "Am 144 AaBA <Am Am Dm Em>; bass:04742xA38 %4[0]x(3,8) / 0742x8 %2+-1; skank:[0,2,4]x2 echo0..60..15 / [0,2,4]x(3,8); drums:k08 r02 hA %8s000B / k8 r08 hF %4s000F; clarinet:.|.|4764x(2,16) room20..60 / 7642x(3,8) %4_; pad:[0,4]x8 cut30..75 / [0,2,4]x4",
+   "at": [
+    "lines/dub:3 song.line text="
    ]
   },
   {
@@ -55284,6 +54912,14 @@
    "at": [
     "tutorials/minuet:135 map:recap"
    ]
+  },
+  {
+   "id": "ad147c68fe",
+   "text": "Seven notes against six strokes, a harmony cycle, a quiet drop, and a filter sweep over the whole song.",
+   "at": [
+    "lines/acid:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ad17fb2332",
@@ -55828,13 +55464,6 @@
     "theory/ambassel:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "ae935db358",
-   "text": "Dm 82 AA <Dm Gm C Am>; keys:[0,2,4,6]; up:0.4 0x9 %4[0246]x8; lofi:k90 s08 hA %4k9A; vibes:t*4%7x(5,16) %2_",
-   "at": [
-    "lines/lofi:3 song.line text="
-   ]
   },
   {
    "id": "aea08399fc",
@@ -57284,13 +56913,6 @@
    "text": "fitted-lab-roll",
    "at": [
     "instruments/melodic-tom:24 map:label"
-   ]
-  },
-  {
-   "id": "b39961517a",
-   "text": "Velocity sets how hard each kick is played. Lower it in the opening to make the difference in level clearer when the kick returns.",
-   "at": [
-    "tutorials/bigger:18 map:why"
    ]
   },
   {
@@ -58770,13 +58392,6 @@
    ]
   },
   {
-   "id": "b826d93dfd",
-   "text": "Beat eight was already empty in the snare pattern. The cut keeps the repeats out of it too.",
-   "at": [
-    "tutorials/bigger:41 map:recap"
-   ]
-  },
-  {
    "id": "b829f40f45",
    "text": "A scene change on beat 1 can help you hear the start of a new bar. We’ll use the bars of your song to time the pictures.",
    "at": [
@@ -59209,13 +58824,6 @@
    "text": "Choose Devr-i hindi: 3, 2, 2.",
    "at": [
     "studios/rhythm-usul:15 changing(ask)"
-   ]
-  },
-  {
-   "id": "b97a1e8122",
-   "text": "Fm 168 AAaA <Fm Fm Db Bbm>; breaks:kA030 s0949 hA %4s094F in1.75; reese:0 %2[0_7_]; pad:[0,2,4]",
-   "at": [
-    "lines/jungle:3 song.line text="
    ]
   },
   {
@@ -61972,13 +61580,6 @@
    ]
   },
   {
-   "id": "c1f6cdbacb",
-   "text": "Listen for the point where you lose track of the individual snare hits. Dropify cuts the sound just before the next part.",
-   "at": [
-    "tutorials/bigger:32 map:recap"
-   ]
-  },
-  {
    "id": "c1fe9405a6",
    "text": "Walnut Loom",
    "at": [
@@ -62093,6 +61694,13 @@
    "text": "With flags",
    "at": [
     "studios/writing-fingers:17 choice(label)"
+   ]
+  },
+  {
+   "id": "c279baa261",
+   "text": "C 92 AABACA; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 [d c] b4 a | g f e d / e5 d c b4 | a g f e &2+4 &4-7; strings:c4 _ g _ / a _ e _ / f _ g _ room20..50",
+   "at": [
+    "lines/fugue:3 song.line text="
    ]
   },
   {
@@ -62540,13 +62148,6 @@
     "instruments/celesta:12 map:about",
     "instruments/marimba:12 map:about",
     "instruments/steel-disc:12 map:about"
-   ]
-  },
-  {
-   "id": "c3c2854b46",
-   "text": "Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars. Leave Length above the notes alone.",
-   "at": [
-    "tutorials/drop:37 map:ask"
    ]
   },
   {
@@ -63240,13 +62841,6 @@
    ]
   },
   {
-   "id": "c5e65d8dea",
-   "text": "G 104 AaAA <G Am D Em>; guitar:[2,4,6]x(5,16); up:04xB; samba:k8 hF b(7,16) %4s000F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g",
-   "at": [
-    "lines/samba:3 song.line text="
-   ]
-  },
-  {
    "id": "c5f68918c8",
    "text": "fitted-lab-pair-bow-body",
    "at": [
@@ -63278,13 +62872,6 @@
     "room/the-missing-note:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "c6055837ef",
-   "text": "F 168 3/4 AABA <F Dm Gm C F Dm C F>; up:0; comp:.[2,4][2,4]; violin:c5 a4 c5 | d6 _ c | d5 bb4 d5 | g _ _ | c a4 c5 | d6 _ c | g5 e g | f _ _ / a5 _ f | bb [c6 d] e | bb5 _ g | g _ _ | a _ f | bb [c6 d] e | e _ c | f5 _ _",
-   "at": [
-    "lines/waltz:3 song.line text="
-   ]
   },
   {
    "id": "c60b2a906a",
@@ -64010,13 +63597,6 @@
    ]
   },
   {
-   "id": "c83134a661",
-   "text": "Hear the difference",
-   "at": [
-    "tutorials/bigger:79 map:goal"
-   ]
-  },
-  {
    "id": "c8323e88f4",
    "text": "Kotekan that turns: the fast line changes its way when the slow tune does.",
    "at": [
@@ -64538,13 +64118,6 @@
    "max": 180
   },
   {
-   "id": "c97699bea3",
-   "text": "Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e1 | c#2 | a1 | b",
-   "at": [
-    "lines/phases:3 song.line text="
-   ]
-  },
-  {
    "id": "c97ae42304",
    "text": "Low, higher, highest, home. A whole dastgah goes this way, and may take an hour.",
    "at": [
@@ -64715,13 +64288,6 @@
    "text": "until a cord goes to GATE. PITCH moves it in octaves, and F CV moves the cutoff. Out: VOICE, ENV 1, ENV 2.",
    "at": [
     "libraries/matrix-control:258 @module about"
-   ]
-  },
-  {
-   "id": "c9f998dd7d",
-   "text": "Cpel 100 AA;saron:1312|4310|5453|4120;kenong:_|...4;vibes:t*4%5xA %4_;gamelan:k(1,64)",
-   "at": [
-    "lines/gamelan:3 song.line text="
    ]
   },
   {
@@ -65055,6 +64621,13 @@
    "text": "EURO ONE TO MANY",
    "at": [
     "libraries/euro-tools:125 @module"
+   ]
+  },
+  {
+   "id": "caebea356c",
+   "text": "Dm 82 AAaB <Dm Gm C Am>; keys:[0,2,4,6] room20..55 / [0,2,4]x(3,8); up:0.4 0x9 %4[0246]x8 / 0420x8; lofi:k90 s08 hA %4k9A / k82 s08 h2 %4s000F; vibes:t*4%7x(5,16) %2_ echo0..55..15 / 420. x(3,8); guitar:.|420. %4[5420] cut35..80 / 0246 %4_ .",
+   "at": [
+    "lines/lofi:3 song.line text="
    ]
   },
   {
@@ -68465,6 +68038,13 @@
    ]
   },
   {
+   "id": "d5a6c497a9",
+   "text": "C 112 AABA; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & / g4 a b g5 | e f g _ | f e d c | g4 _ c5 _ &2*3 room20..60..20; cello:c3 _ | g2 _ | c3 _ | g2 _ / e3 _ | d | c | g2 _ echo0..45..10; brushes:k800 h2 %4s000B / k8 s08 hA",
+   "at": [
+    "lines/round:3 song.line text="
+   ]
+  },
+  {
    "id": "d5a7885103",
    "text": "Move Pluck up above three quarters. The note gets rounder.",
    "at": [
@@ -68665,6 +68245,13 @@
    ]
   },
   {
+   "id": "d6291ed15d",
+   "text": "Dhij 60 AAaB; drone:[d,a] room20..65..25; tanpura:a d4 d d3 / d4 a3 f#3 d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2 / f# eb d f# | g f# eb d; sitar:.|d4 eb f# a %4[bb a f# eb] echo0..55..15 &2+0; hands:k(3,8) h(5,16) %4t000F / k(5,16) s08 %4t000F",
+   "at": [
+    "lines/drone:3 song.line text="
+   ]
+  },
+  {
    "id": "d6419d61e3",
    "text": "A small piano with the lid shut.",
    "at": [
@@ -68809,13 +68396,6 @@
    ]
   },
   {
-   "id": "d6cdaa7c01",
-   "text": "Start with the kick, then follow the hats so each bass note comes through. C gives you the minor third above A.",
-   "at": [
-    "tutorials/drop:86 map:why"
-   ]
-  },
-  {
    "id": "d6d04cfa17",
    "text": "Slit",
    "at": [
@@ -68837,13 +68417,6 @@
     "racks/tandem-bells:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "d6e6db984f",
-   "text": "Speed up the repeats",
-   "at": [
-    "tutorials/bigger:26 map:goal"
-   ]
   },
   {
    "id": "d6efad31c8",
@@ -70318,14 +69891,6 @@
    ]
   },
   {
-   "id": "dbd628c8df",
-   "text": "Three stabs over sixteen, the bass between the kicks.",
-   "at": [
-    "lines/techno:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "dbd68b8f8a",
    "text": "A soprano's vowel made from bursts of sine, held as long as the key.",
    "at": [
@@ -70402,6 +69967,14 @@
    "at": [
     "studios/pitch-sevens:14 sliding(ask)"
    ]
+  },
+  {
+   "id": "dbfaada39c",
+   "text": "Syncopated samba guitar, bass, bells, and flute dialogue across AaBA form.",
+   "at": [
+    "lines/samba:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "dc07bf26cb",
@@ -71545,13 +71118,6 @@
    ]
   },
   {
-   "id": "e049b760bd",
-   "text": "Compare the first kick of Verse with the first kick of Verse 3. The kick setting is unchanged, so listen for the effect of the gap just before it.",
-   "at": [
-    "tutorials/drop:97 map:recap"
-   ]
-  },
-  {
    "id": "e049d74c0d",
    "text": "Tenor sax",
    "at": [
@@ -71616,13 +71182,6 @@
    "text": "EURO TRACK IN",
    "at": [
     "libraries/euro-cube:82 @module"
-   ]
-  },
-  {
-   "id": "e07675e719",
-   "text": "Clear the kick row",
-   "at": [
-    "tutorials/drop:58 map:goal"
    ]
   },
   {
@@ -73069,6 +72628,13 @@
    ]
   },
   {
+   "id": "e4759c0f84",
+   "text": "G 104 AaBA <G Am D Em>; guitar:[2,4,6]x(5,16) room15..50 / [0,2,4]x(7,16); up:04xB %4[0454] / 05xB; samba:k8 hF b(7,16) %4s000F / k8 hA b(5,16) %4c0F0F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g / b5 a g f# | e d b4 d5 echo0..55..15 stay",
+   "at": [
+    "lines/samba:3 song.line text="
+   ]
+  },
+  {
    "id": "e47f0fb449",
    "text": "EURO SEQUENCER",
    "at": [
@@ -73089,6 +72655,14 @@
    "at": [
     "studios/melody-phrase:14 laying(recap)"
    ]
+  },
+  {
+   "id": "e488a9a94b",
+   "text": "The kick waits for two and four, the organ skanks into sweeping echo, and the pad opens over AaBA.",
+   "at": [
+    "lines/dub:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e48badd703",
@@ -73292,13 +72866,6 @@
    ]
   },
   {
-   "id": "e56eac6a63",
-   "text": "Use the quickening repeats to build up to the drop while you keep counting the same beat. Dropify repeats shorter and shorter slices, so the snare can sound faster without the kick coming back any sooner.",
-   "at": [
-    "tutorials/bigger:27 map:why"
-   ]
-  },
-  {
    "id": "e5730c4de7",
    "text": "Raise a track send to feed this loop.",
    "at": [
@@ -73491,13 +73058,6 @@
    "text": "The closing formula is the qafla. Listeners wait for it, and call out when it is good.",
    "at": [
     "studios/melody-rast:16 moving(recap)"
-   ]
-  },
-  {
-   "id": "e5fdc8914e",
-   "text": "Hear the full beat",
-   "at": [
-    "tutorials/drop:29 map:goal"
    ]
   },
   {
@@ -74474,13 +74034,6 @@
    ]
   },
   {
-   "id": "e88c732619",
-   "text": "The open hi-hat rings between kicks. Saving it for Verse 3 gives you a new high sound to pick out as soon as the beat returns.",
-   "at": [
-    "tutorials/drop:77 map:why"
-   ]
-  },
-  {
    "id": "e8964746be",
    "text": "The 208's preamplifier, envelope detector and inverter. OUT is IN louder by SENS 1 and driven, ENV 1 its level, PULSE",
    "at": [
@@ -75311,13 +74864,6 @@
    ]
   },
   {
-   "id": "ea7fd9fe71",
-   "text": "Keep the volume where it is. Press Back to start to listen through all three parts. Press Play if playback is stopped. Notice the first kick after the break.",
-   "at": [
-    "tutorials/bigger:12 map:ask"
-   ]
-  },
-  {
    "id": "ea816a716c",
    "text": "Change six words. Keep a rhyme on beat 4.",
    "at": [
@@ -75703,6 +75249,14 @@
    ]
   },
   {
+   "id": "eba6f750d4",
+   "text": "Binary bit counts, primes, and Fibonacci rhythms driving kalimba, marimba, bass, and drums across AABA.",
+   "at": [
+    "lines/maths:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "eba809b068",
    "text": "Play at least six notes, and come home at the end.",
    "at": [
@@ -75813,13 +75367,6 @@
     "instruments/percussion-organ:21 map:label",
     "instruments/rock-organ:21 map:label",
     "instruments/tonewheel-organ:21 map:label"
-   ]
-  },
-  {
-   "id": "ebd9b8a671",
-   "text": "C 92 AAB; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 &2+4 &4-7",
-   "at": [
-    "lines/fugue:3 song.line text="
    ]
   },
   {
@@ -76490,13 +76037,6 @@
    ]
   },
   {
-   "id": "ee11fc580b",
-   "text": "Shorten the opening",
-   "at": [
-    "tutorials/drop:35 map:goal"
-   ]
-  },
-  {
    "id": "ee121b7c7a",
    "text": "Muted trumpet",
    "at": [
@@ -76923,13 +76463,6 @@
    "text": "In Chicago, Phuture took an early tape of Acid Tracks to DJ Ron Hardy at the Music Box.",
    "at": [
     "lessons/acid:76 say"
-   ]
-  },
-  {
-   "id": "efa153e6cb",
-   "text": "Dropify mutes the last eighth of the transition. Across two bars that gives you a whole beat to count in silence, so the first kick stands out against the gap after all those quick repeats.",
-   "at": [
-    "tutorials/bigger:36 map:why"
    ]
   },
   {
@@ -77442,13 +76975,6 @@
     "racks/sextant-moths-at-a-lamp:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "f1389e670f",
-   "text": "Listen for what gives beat 1 its weight. Take away the sustained A1 but keep the kick for now, so you can hear how much low sound comes from the drum alone.",
-   "at": [
-    "tutorials/drop:50 map:why"
-   ]
   },
   {
    "id": "f13a90f86c",
@@ -78797,6 +78323,14 @@
    ]
   },
   {
+   "id": "f57a9d6b0e",
+   "text": "Three-quarter waltz in AABACA form with bass, chord accompaniment, and two contrasting violin strains.",
+   "at": [
+    "lines/waltz:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f57eae0697",
    "text": "Frère Jacques",
    "at": [
@@ -78847,14 +78381,6 @@
     "instruments/tin-whistle:11 map:about",
     "instruments/uilleann-pipes:11 map:about"
    ]
-  },
-  {
-   "id": "f58b246058",
-   "text": "Counts of ones, primes and Fibonacci numbers say when. Multiplication says which note.",
-   "at": [
-    "lines/maths:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "f5900cca93",
@@ -79042,14 +78568,6 @@
    "at": [
     "studios/pitch-sevens:18 taking(recap)"
    ]
-  },
-  {
-   "id": "f605833496",
-   "text": "Fast drums over slow chords. The first section has none.",
-   "at": [
-    "lines/jungle:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "f606722618",
@@ -79516,21 +79034,6 @@
    ]
   },
   {
-   "id": "f7ce77f9d8",
-   "text": "Press Add Dropify below. To do the same in another song, choose Transitions under Lanes and press + at the end of the part before the drop. Find Dropify under Rises.",
-   "at": [
-    "tutorials/bigger:28 map:ask"
-   ]
-  },
-  {
-   "id": "f7e736b171",
-   "text": "Bass on one, chords on two and three, a tune in two strains.",
-   "at": [
-    "lines/waltz:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "f7ed65d69e",
    "text": "Drums first",
    "at": [
@@ -79698,14 +79201,6 @@
    "at": [
     "repertoire/musette:13 map:answer"
    ]
-  },
-  {
-   "id": "f8891baf03",
-   "text": "Seven notes against six strokes, so the line never sits still. The filter opens over the song. The small a is the break: no drums.",
-   "at": [
-    "lines/acid:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "f88988a8d8",
@@ -80306,13 +79801,6 @@
    "max": 180
   },
   {
-   "id": "fa6c4ba8fb",
-   "text": "Press Show me. In the third part, tap the clap row directly under kicks 2, 4, 6 and 8. Leave the kicks in place.",
-   "at": [
-    "tutorials/bigger:46 map:ask"
-   ]
-  },
-  {
    "id": "fa707efdd5",
    "text": "A line under Ga, Dha or Ni lowers it: komal. Sa and Pa are never lowered or raised.",
    "at": [
@@ -80502,13 +79990,6 @@
    "text": "OUT. Knobs: LEVEL.",
    "at": [
     "libraries/west:114 @module about"
-   ]
-  },
-  {
-   "id": "faee6f323f",
-   "text": "The chord starts with the kick and bass. For a different sound you could try E, the fifth above A.",
-   "at": [
-    "tutorials/bigger:67 map:recap"
    ]
   },
   {
@@ -80933,13 +80414,6 @@
    "text": "Here is another row. Play it backwards.",
    "at": [
     "studios/chance-row:12 reaching(ask)"
-   ]
-  },
-  {
-   "id": "fc487ab0b7",
-   "text": "The drop is where the full beat comes in after a break. Start with the kick so you know exactly what to listen for when it returns.",
-   "at": [
-    "tutorials/drop:12 map:why"
    ]
   },
   {

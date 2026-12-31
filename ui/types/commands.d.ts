@@ -126,6 +126,7 @@ interface CommandRange { min: number; max: number; def: any; step: number; opts:
 
 /** ui/os/core/commands.js: window.S88C */
 interface S88CApi {
+  goals: GoalEngine;
   /** how a value reads on every surface */
   fmt: { pct(v: number): string; ms(v: number): string; db(v: number): string; signed(v: number): string; pan(v: number): string };
   reached: Map<string, number>;
@@ -190,7 +191,7 @@ interface S88CApi {
   /** a command whole; now: false leaves out its value and whether it can run */
   info(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandInfo;
   /** every command whole, or those that match; screen: false leaves out those that need a page */
-  graph(o?: { match?: string; family?: string; page?: string; now?: boolean; screen?: boolean }): CommandInfo[];
+  graph(o?: { goal?:CreativeGoal; match?: string; family?: string; page?: string; now?: boolean; screen?: boolean }): CommandInfo[];
   keyOf(e: KeyboardEvent | { key?: string; code?: string; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; shiftKey?: boolean }): string;
   forKey(key: string, page?: string): CommandSpec | null;
   key(e: KeyboardEvent): boolean;
@@ -345,3 +346,49 @@ declare var S88JamWire: {
   bytes:number; ops:number;
   admit(msg:JamMessage,seen:Map<string,JamSequence>):boolean;
 };
+
+interface GoalAction {
+  id: string; command: string; args?: CommandArgs;
+  requires?: string[]; gives: string[]; removes?: string[];
+  copy?: Record<string,string>; widget?: string; group?: string;
+}
+interface RankedSuggestion {
+  action:GoalAction; path:string[]; resolves:string[]; supports:string[]; loses:string[]; priority:number;
+}
+interface CreativeGoal { prefer?:string[]; priority?:Record<string,number>; actions: GoalAction[]; target: string[] }
+interface GoalControl extends CommandInfo {
+  requires:string[]; gives:string[]; removes:string[];
+  action: string; group: string; widget: string; title: string;
+  instruction: string; recap: string; messages?: Record<string,string>;
+}
+type GoalKit<T> = Record<string,{min:number;draw:(info:GoalControl,action:GoalAction)=>T}>;
+interface CreativeState {
+  id:string; priority?:Record<string,number>; must?:string[]; prefer?:string[]; review?:string[]; dimensions?:Record<string,string>;
+}
+interface CompiledState extends CreativeGoal {
+  sources:string[]; prefer:string[]; review:string[]; dimensions:Record<string,string>;
+}
+interface GoalEngine {
+  compose(parts:CreativeState[],actions:GoalAction[]):CompiledState;
+  assess(goal:CompiledState,observe:(fact:string)=>boolean|undefined,available?:(a:GoalAction)=>boolean): {
+    status:string;ranked?:RankedSuggestion[];next?:GoalAction;path?:string[];missing:string[];pending:string[];
+    unknown:string[];preferences:string[];evidence:Record<string,boolean|undefined>;
+  };
+  explore(goal:CreativeGoal,known:string[],limit?:number): {
+    status:string; next?:GoalAction; path?:string[]; truncated:boolean;
+    states:{facts:Set<string>;path:string[]}[]; edges:{from:number;to:number;action:GoalAction}[];
+    used:Set<string>;finishes:Set<number>;
+  };
+  recommend(goal:CreativeGoal,holds:(fact:string)=>boolean,available?:(a:GoalAction)=>boolean): {
+    status:string;ranked:RankedSuggestion[];next?:GoalAction;path?:string[];known:string[];unavailable:string[];truncated:boolean;
+  };
+  measure(goal:CreativeGoal,known?:string[],limit?:number): {
+    states:number;edges:number;truncated:boolean;shortest?:number;deadEnds?:string[][];
+    stuck?:string[][];unused?:string[];bridges?:string[];
+  };
+  describe(action:GoalAction,translate?:(key:string)=>string):GoalControl;
+  render<T>(actions:GoalAction[],width:number,kit:GoalKit<T>,translate?:(key:string)=>string):T[][];
+}
+interface S88PlainApi {
+  goalKit(send:(a:GoalAction,value?:unknown,gesture?:string)=>void):GoalKit<HTMLElement>;
+}

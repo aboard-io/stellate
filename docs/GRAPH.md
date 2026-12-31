@@ -189,3 +189,7 @@ Then run:
 `node tools/graph_check.mjs` lists every place that writes the song without a command. `--loose` lists those that run one but do not say which.
 
 `tests/graph.test.mjs` fails when a file has more of the first than `tools/graph_exceptions.json` allows. Each file there has a reason. The list may only get shorter. The check reads the source for the known ways to write a song, so it can miss a new one.
+
+## Composing toward a goal
+
+[Creative goals](CREATIVE-GOALS.md) describes goal-specific command documentation, traversal, control layout and the club rehearsal.

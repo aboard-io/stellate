@@ -208,7 +208,8 @@ function beginner() {
     ['Hold a low A', () => hold(1, 4, low), notes],
     ['Hear the full beat', hear()],
     ['Shorten the opening', shorter, '[data-k=grip0]'],
-    ['Make three parts', parts(2), add],
+    ['Make a copy for the break', parts(1), add],
+    ['Bring the beat back', parts(1), add],
     ['Take out the bass', async () => { await different(); await tap([2], low); if (PHONE) await press('Remove'); else await page.keyboard.press('Backspace'); }, only],
     ['Clear the kick row', async () => { await different(); await row('kick', 'Clear the row'); }, only],
     ['Build a snare roll', () => tap([...beats, 17, 19, 21, 23, 25, 26, 27, 28], 2), '[data-k=row1]'],
@@ -232,6 +233,7 @@ function beginner() {
           await drag([a.x, y], [end + 8, y]);
         }
       }, '[data-k=loud]'],
+      ['Give the roll a bright edge', () => tap([17, 18], 5), '[data-k=row4]'],
       ['Speed up the repeats', button('Add Dropify'), '[data-k=sec1]'],
       ['Count the gap', async () => {
         // (where the step before says that a transition is, and what the page then calls it)
@@ -242,7 +244,7 @@ function beginner() {
       ['Add a backbeat', () => tap([5, 13, 21, 29], 3), '[data-k=row2]'],
       ['Choose a chord stab', sound('Rave chord stab', 'Keys'), replace],
       ['Place the stab', async () => { await different(); await tap([1], 57); }, only],
-      ['Let the drop run', button('Give the drop 4 bars'), '[data-k=sec2]'],
+      ['Let the drop run', button('Extend to four bars'), '[data-k=sec2]'],
       ['Hear the difference', hear(3, 5)],
     ],
     return: [
@@ -394,7 +396,8 @@ function beginner() {
         await act();
         // (what was made is heard before the next step comes by itself. That is waited for on the third step and the last; else Next is pressed)
         const own = i === 2 || i === LESSONS[id].length - 1;
-        if (!own) { await page.waitForFunction(n => { const { at, won } = window.S88TutorialCard.now; return won || at > n; }, i, { timeout: 20000 }).catch(() => {}); if (await page.evaluate(n => window.S88TutorialCard.now.at === n && window.S88TutorialCard.now.won, i)) await go(page.locator('.tcard [data-k=tnext]')); }
+        if (id==='drop'||id==='bigger') await go(page.locator('.tcard [data-k=tgo]'));
+        else if (!own) { await page.waitForFunction(n => { const { at, won } = window.S88TutorialCard.now; return won || at > n; }, i, { timeout: 20000 }).catch(() => {}); if (await page.evaluate(n => window.S88TutorialCard.now.at === n && window.S88TutorialCard.now.won, i)) await go(page.locator('.tcard [data-k=tnext]')); }
         await page.waitForFunction(n => { const { at, phase } = window.S88TutorialCard.now; return at > n || phase === 'end'; }, i, { timeout: 60000 })
           .catch(async () => assert.fail('it did not see that it was done: ' + await page.locator('.tcard .tfar').innerText() + ' ' + await page.evaluate(() => { const { U, patAt } = S88Surface.page.g; return S88.song.tracks[U.t].patterns[patAt(U.k, U.t)].notes.map(n => n.s + 1 + ':' + n.n + '/' + n.l).join(' '); })));
       } catch (e) { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/failed-${id}${PHONE ? "-phone" : ""}.png` }); throw new Error(at + ': ' + e.message, { cause: e }); }

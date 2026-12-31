@@ -378,6 +378,7 @@
     "envelope-kinds.js",
     "transport.js",
     "commands.js",
+    "goals.js",
     "ask.js",
     "arg-words.js",
     "menu.js",
