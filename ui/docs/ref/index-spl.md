@@ -21,7 +21,6 @@ This index lists every function, library function, command and block word of SPL
 
 - [abs](functions.md#abs), Built-in functions
 - [ABS](words-note.md#abs), Note program nodes
-- [ABS](words-pixel.md#abs), Picture program nodes
 - [ac_at](lib-acoustics.md#ac-at), The acoustics library
 - [ac_compare](lib-acoustics.md#ac-compare), The acoustics library
 - [ac_explore](lib-acoustics.md#ac-explore), The acoustics library
@@ -71,7 +70,6 @@ This index lists every function, library function, command and block word of SPL
 - [action_btn_args](lib-sdk.md#action-btn-args), The sdk library
 - [ADD](words-dsp.md#add), Sound program nodes
 - [ADD](words-note.md#add), Note program nodes
-- [ADD](words-pixel.md#add), Picture program nodes
 - [addressed](lib-euro-tools.md#addressed), The euro-tools library
 - [adsr](lib-east.md#adsr), The east library
 - [adsr](lib-matrix.md#adsr), The matrix library
@@ -88,8 +86,6 @@ This index lists every function, library function, command and block word of SPL
 - [amplifiers](lib-euro-shapers.md#amplifiers), The euro-shapers library
 - [AND](words-dsp.md#and), Sound program nodes
 - [AND](words-note.md#and), Note program nodes
-- [AND](words-pixel.md#and), Picture program nodes
-- [ANGLE](words-pixel.md#angle), Picture program nodes
 - [another](lib-room.md#another), The room library
 - [answer](lib-course.md#answer), The course library
 - [answer_path](lib-cube-paths.md#answer-path), The cube-paths library
@@ -165,7 +161,6 @@ This index lists every function, library function, command and block word of SPL
 - [auto.toggle](cmd-automation.md#auto-toggle), Automation commands
 - [AUX OUT](words-dsp.md#aux-out), Sound program nodes
 - [auxout](lib-euro-shapers.md#auxout), The euro-shapers library
-- [AVG](words-pixel.md#avg), Picture program nodes
 - [axis](lib-cube.md#axis), The cube library
 
 ## B
@@ -263,7 +258,6 @@ This index lists every function, library function, command and block word of SPL
 - [bow](lib-euro-units.md#bow), The euro-units library
 - [bow](lib-parts.md#bow), The parts library
 - [box](lib-neon.md#box), The neon library
-- [BOX2](words-pixel.md#box2), Picture program nodes
 - [breath](lib-parts.md#breath), The parts library
 - [bridge](lib-genres.md#bridge), The genres library
 - [bridge](lib-instrument.md#bridge), The instrument library
@@ -835,9 +829,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.new](cmd-design.md#design-new), Design commands
 - [design.open](cmd-design.md#design-open), Design commands
 - [design.own](cmd-design.md#design-own), Design commands
-- [design.palette](cmd-design.md#design-palette), Design commands
 - [design.param](cmd-design.md#design-param), Design commands
-- [design.pixel](cmd-design.md#design-pixel), Design commands
 - [design.place](cmd-design.md#design-place), Design commands
 - [design.preview](cmd-design.md#design-preview), Design commands
 - [design.prog](cmd-design.md#design-prog), Design commands
@@ -877,9 +869,7 @@ This index lists every function, library function, command and block word of SPL
 - [disc](lib-neon.md#disc), The neon library
 - [disk.open](cmd-song.md#disk-open), Song and file commands
 - [disk.remove](cmd-song.md#disk-remove), Song and file commands
-- [DIST](words-pixel.md#dist), Picture program nodes
 - [DIV](words-note.md#div), Note program nodes
-- [DIV](words-pixel.md#div), Picture program nodes
 - [divider](lib-euro-tools.md#divider), The euro-tools library
 - [dj.blendGo](cmd-loop.md#dj-blendgo), Looper, tape and deck commands
 - [dj.blendPath](cmd-loop.md#dj-blendpath), Looper, tape and deck commands
@@ -1153,7 +1143,6 @@ This index lists every function, library function, command and block word of SPL
 - [fingers](lib-changes.md#fingers), The changes library
 - [first](lib-room.md#first), The room library
 - [firstpitch](lib-music.md#firstpitch), The music library
-- [FIT](words-pixel.md#fit), Picture program nodes
 - [fits](lib-room.md#fits), The room library
 - [fittedheadline](lib-broadcast.md#fittedheadline), The broadcast library
 - [fittedline](lib-broadcast.md#fittedline), The broadcast library
@@ -1329,9 +1318,6 @@ This index lists every function, library function, command and block word of SPL
 - [harmony](lib-genres.md#harmony), The genres library
 - [harmony_move](lib-cube-harmony.md#harmony-move), The cube-harmony library
 - [has](functions.md#has), Built-in functions
-- [HASH](words-pixel.md#hash), Picture program nodes
-- [HASHLOW](words-pixel.md#hashlow), Picture program nodes
-- [HASHMOD](words-pixel.md#hashmod), Picture program nodes
 - [hasnotes](lib-room.md#hasnotes), The room library
 - [haspitches](lib-room.md#haspitches), The room library
 - [hat_choke](lib-presets.md#hat-choke), The presets library
@@ -1353,7 +1339,6 @@ This index lists every function, library function, command and block word of SPL
 - [hearing](lib-line.md#hearing), The line library
 - [hearing](lib-room.md#hearing), The room library
 - [hearing_out](lib-scoring.md#hearing-out), The scoring library
-- [HEIGHT](words-pixel.md#height), Picture program nodes
 - [HERTZ](words-dsp.md#hertz), Sound program nodes
 - [highpass](lib-east.md#highpass), The east library
 - [HIGHPASS](words-dsp.md#highpass), Sound program nodes
@@ -1575,7 +1560,6 @@ This index lists every function, library function, command and block word of SPL
 - [LENGTH](words-note.md#length), Note program nodes
 - [lerp](lib-lists.md#lerp), The lists library
 - [LESS](words-note.md#less), Note program nodes
-- [LESS](words-pixel.md#less), Picture program nodes
 - [lesson](lib-lesson.md#lesson), The lesson library
 - [lesson.back](cmd-lesson.md#lesson-back), Lesson commands
 - [lesson.backtrack](cmd-lesson.md#lesson-backtrack), Lesson commands
@@ -1797,7 +1781,6 @@ This index lists every function, library function, command and block word of SPL
 - [max](functions.md#max), Built-in functions
 - [MAX](words-dsp.md#max), Sound program nodes
 - [MAX](words-note.md#max), Note program nodes
-- [MAX](words-pixel.md#max), Picture program nodes
 - [may_give](lib-scoring.md#may-give), The scoring library
 - [may_layer](lib-scoring.md#may-layer), The scoring library
 - [may_octave](lib-scoring.md#may-octave), The scoring library
@@ -1826,7 +1809,6 @@ This index lists every function, library function, command and block word of SPL
 - [min](functions.md#min), Built-in functions
 - [MIN](words-dsp.md#min), Sound program nodes
 - [MIN](words-note.md#min), Note program nodes
-- [MIN](words-pixel.md#min), Picture program nodes
 - [mirror_path](lib-cube-paths.md#mirror-path), The cube-paths library
 - [mistake](lib-course.md#mistake), The course library
 - [MIX](words-dsp.md#mix), Sound program nodes
@@ -1882,7 +1864,6 @@ This index lists every function, library function, command and block word of SPL
 - [mixstep](lib-room.md#mixstep), The room library
 - [mixture](lib-euro-sound.md#mixture), The euro-sound library
 - [MOD](words-note.md#mod), Note program nodes
-- [MOD](words-pixel.md#mod), Picture program nodes
 - [mod_stickies](lib-sticky.md#mod-stickies), The sticky library
 - [mod.add](cmd-modulation.md#mod-add), Envelope, LFO and modulation commands
 - [mod.amt](cmd-modulation.md#mod-amt), Envelope, LFO and modulation commands
@@ -1967,16 +1948,13 @@ This index lists every function, library function, command and block word of SPL
 - [motif_to_stellate](lib-motif-scale.md#motif-to-stellate), The motif-scale library
 - [motion_insert](lib-genres.md#motion-insert), The genres library
 - [motion.add](cmd-motion.md#motion-add), Motion commands
-- [motion.air](cmd-motion.md#motion-air), Motion commands
 - [motion.at](cmd-motion.md#motion-at), Motion commands
 - [motion.bars](cmd-motion.md#motion-bars), Motion commands
 - [motion.bg](cmd-motion.md#motion-bg), Motion commands
 - [motion.ease](cmd-motion.md#motion-ease), Motion commands
-- [motion.home](cmd-motion.md#motion-home), Motion commands
 - [motion.key](cmd-motion.md#motion-key), Motion commands
 - [motion.keyGo](cmd-motion.md#motion-keygo), Motion commands
 - [motion.keyRemove](cmd-motion.md#motion-keyremove), Motion commands
-- [motion.layer](cmd-motion.md#motion-layer), Motion commands
 - [motion.loop](cmd-motion.md#motion-loop), Motion commands
 - [motion.name](cmd-motion.md#motion-name), Motion commands
 - [motion.new](cmd-motion.md#motion-new), Motion commands
@@ -2003,7 +1981,6 @@ This index lists every function, library function, command and block word of SPL
 - [mridangam_strokes](lib-world.md#mridangam-strokes), The world library
 - [MULT](words-dsp.md#mult), Sound program nodes
 - [MULT](words-note.md#mult), Note program nodes
-- [MULT](words-pixel.md#mult), Picture program nodes
 - [multiple](lib-cabinet-control.md#multiple), The cabinet-control library
 - [multiples994](lib-cabinet-sequence.md#multiples994), The cabinet-sequence library
 - [must](lib-genres.md#must), The genres library
@@ -2058,7 +2035,6 @@ This index lists every function, library function, command and block word of SPL
 - [notation.vary](cmd-notation.md#notation-vary), Notation commands
 - [note](lib-room.md#note), The room library
 - [NOTE](words-note.md#note), Note program nodes
-- [NOTE](words-pixel.md#note), Picture program nodes
 - [note_at](lib-notes.md#note-at), The notes library
 - [note_editor](lib-sdk.md#note-editor), The sdk library
 - [note_number](lib-theory.md#note-number), The theory library
@@ -2095,7 +2071,6 @@ This index lists every function, library function, command and block word of SPL
 - [num](functions.md#num), Built-in functions
 - [NUMBER](words-dsp.md#number), Sound program nodes
 - [NUMBER](words-note.md#number), Note program nodes
-- [NUMBER](words-pixel.md#number), Picture program nodes
 - [numeral](lib-theory.md#numeral), The theory library
 - [numeral_root](lib-theory.md#numeral-root), The theory library
 
@@ -2230,7 +2205,6 @@ This index lists every function, library function, command and block word of SPL
 - [optics.sway](cmd-additional.md#optics-sway), More SPL commands
 - [OR](words-dsp.md#or), Sound program nodes
 - [OR](words-note.md#or), Note program nodes
-- [OR](words-pixel.md#or), Picture program nodes
 - [orbit_dot](lib-sdk.md#orbit-dot), The sdk library
 - [ordering](lib-scoring.md#ordering), The scoring library
 - [origin](lib-genre-room.md#origin), The genre-room library
@@ -2248,7 +2222,6 @@ This index lists every function, library function, command and block word of SPL
 - [out](lib-matrix.md#out), The matrix library
 - [OUT](words-dsp.md#out), Sound program nodes
 - [OUT](words-note.md#out), Note program nodes
-- [OUT](words-pixel.md#out), Picture program nodes
 - [outline](lib-neon.md#outline), The neon library
 - [output](lib-matrix-control.md#output), The matrix-control library
 - [output2](lib-euro-shapers.md#output2), The euro-shapers library
@@ -2281,7 +2254,6 @@ This index lists every function, library function, command and block word of SPL
 - [padbutton](lib-studio.md#padbutton), The studio library
 - [padsays](lib-verse.md#padsays), The verse library
 - [paint.addFrame](cmd-paint.md#paint-addframe), Paint commands
-- [paint.air](cmd-paint.md#paint-air), Paint commands
 - [paint.beats](cmd-paint.md#paint-beats), Paint commands
 - [paint.bg](cmd-paint.md#paint-bg), Paint commands
 - [paint.brush](cmd-paint.md#paint-brush), Paint commands
@@ -2438,7 +2410,6 @@ This index lists every function, library function, command and block word of SPL
 - [pick](functions.md#pick), Built-in functions
 - [PICK](words-dsp.md#pick), Sound program nodes
 - [PICK](words-note.md#pick), Note program nodes
-- [PICK](words-pixel.md#pick), Picture program nodes
 - [picking](lib-line.md#picking), The line library
 - [picture](lib-euclid.md#picture), The euclid library
 - [piece85](lib-s85.md#piece85), The s85 library
@@ -2685,7 +2656,6 @@ This index lists every function, library function, command and block word of SPL
 - [radiophonic.wav](cmd-labs.md#radiophonic-wav), Lab commands
 - [ramp](lib-songs.md#ramp), The songs library
 - [RAMP](words-dsp.md#ramp), Sound program nodes
-- [RAMP](words-pixel.md#ramp), Picture program nodes
 - [ran](lib-room.md#ran), The room library
 - [rand](functions.md#rand), Built-in functions
 - [randint](functions.md#randint), Built-in functions
@@ -2704,7 +2674,6 @@ This index lists every function, library function, command and block word of SPL
 - [rattle](lib-parts.md#rattle), The parts library
 - [reaching](lib-rules.md#reaching), The rules library
 - [read](lib-cube.md#read), The cube library
-- [READ](words-pixel.md#read), Picture program nodes
 - [read_kind](functions.md#read-kind), Built-in functions
 - [Reads](words-mangle.md#reads), Words in a mangle block
 - [recap_for](lib-genre-room.md#recap-for), The genre-room library
@@ -2761,7 +2730,6 @@ This index lists every function, library function, command and block word of SPL
 - [role](lib-racks.md#role), The racks library
 - [role_track_index](lib-step-compose.md#role-track-index), The step-compose library
 - [roll](lib-panels.md#roll), The panels library
-- [ROLL](words-pixel.md#roll), Picture program nodes
 - [roll.brush](cmd-pattern.md#roll-brush), Pattern and note commands
 - [roll.chord](cmd-pattern.md#roll-chord), Pattern and note commands
 - [roll.draw](cmd-pattern.md#roll-draw), Pattern and note commands
@@ -2960,7 +2928,6 @@ This index lists every function, library function, command and block word of SPL
 - [save_path](lib-cube-paths.md#save-path), The cube-paths library
 - [saw](lib-cube-frames.md#saw), The cube-frames library
 - [scale](lib-theory.md#scale), The theory library
-- [SCALE](words-pixel.md#scale), Picture program nodes
 - [scale_names](lib-theory.md#scale-names), The theory library
 - [scale_notes](lib-theory.md#scale-notes), The theory library
 - [scale_run](lib-theory.md#scale-run), The theory library
@@ -3052,7 +3019,6 @@ This index lists every function, library function, command and block word of SPL
 - [sectionplays](lib-genres.md#sectionplays), The genres library
 - [sections](lib-river-form.md#sections), The river-form library
 - [seed](functions.md#seed), Built-in functions
-- [SEED](words-pixel.md#seed), Picture program nodes
 - [seen](lib-signs.md#seen), The signs library
 - [sel.all](cmd-select.md#sel-all), Selection commands
 - [sel.arp](cmd-select.md#sel-arp), Selection commands
@@ -3116,7 +3082,6 @@ This index lists every function, library function, command and block word of SPL
 - [setting](lib-controls.md#setting), The controls library
 - [setting](lib-hear.md#setting), The hear library
 - [SETTING](words-note.md#setting), Note program nodes
-- [SETTING](words-pixel.md#setting), Picture program nodes
 - [settle](lib-broadcast.md#settle), The broadcast library
 - [setup](lib-songs.md#setup), The songs library
 - [seventh](lib-theory.md#seventh), The theory library
@@ -3131,7 +3096,6 @@ This index lists every function, library function, command and block word of SPL
 - [shaping](lib-line.md#shaping), The line library
 - [SHIFT](words-dsp.md#shift), Sound program nodes
 - [SHIFT](words-note.md#shift), Note program nodes
-- [SHIFT](words-pixel.md#shift), Picture program nodes
 - [shift_notes](lib-notes.md#shift-notes), The notes library
 - [shift962](lib-cabinet-sequence.md#shift962), The cabinet-sequence library
 - [shifter1630](lib-cabinet-filters.md#shifter1630), The cabinet-filters library
@@ -3162,7 +3126,6 @@ This index lists every function, library function, command and block word of SPL
 - [silence](lib-course.md#silence), The course library
 - [silverfish](lib-classics.md#silverfish), The classics library
 - [sin](functions.md#sin), Built-in functions
-- [SIN](words-pixel.md#sin), Picture program nodes
 - [sine](lib-cube-frames.md#sine), The cube-frames library
 - [SINE](words-dsp.md#sine), Sound program nodes
 - [sing](lib-songs.md#sing), The songs library
@@ -3256,7 +3219,6 @@ This index lists every function, library function, command and block word of SPL
 - [spaced](lib-room.md#spaced), The room library
 - [spacing](lib-room.md#spacing), The room library
 - [spectral296](lib-west200-shapers.md#spectral296), The west200-shapers library
-- [SPEED](words-pixel.md#speed), Picture program nodes
 - [speeding](lib-beat.md#speeding), The beat library
 - [speeding](lib-line.md#speeding), The line library
 - [spelling](lib-pitch.md#spelling), The pitch library
@@ -3385,7 +3347,6 @@ This index lists every function, library function, command and block word of SPL
 - [style](lib-racks.md#style), The racks library
 - [sub](lib-songs.md#sub), The songs library
 - [SUB](words-note.md#sub), Note program nodes
-- [SUB](words-pixel.md#sub), Picture program nodes
 - [sub.add](cmd-select.md#sub-add), Selection commands
 - [sub.addVar](cmd-select.md#sub-addvar), Selection commands
 - [sub.dissolve](cmd-select.md#sub-dissolve), Selection commands
@@ -3551,7 +3512,6 @@ This index lists every function, library function, command and block word of SPL
 - [tide.use](cmd-additional.md#tide-use), More SPL commands
 - [tie](lib-instrument.md#tie), The instrument library
 - [tile](lib-transforms.md#tile), The transforms library
-- [TIME](words-pixel.md#time), Picture program nodes
 - [timebar](lib-studio.md#timebar), The studio library
 - [timeline_drums](lib-world.md#timeline-drums), The world library
 - [TIMES](words-dsp.md#times), Sound program nodes
@@ -3798,133 +3758,10 @@ This index lists every function, library function, command and block word of SPL
 - [verse.use](cmd-lesson-words.md#verse-use), Word and sign commands
 - [verse.weigh](cmd-lesson-words.md#verse-weigh), Word and sign commands
 - [vespers](lib-classics.md#vespers), The classics library
-- [vid.a](cmd-video.md#vid-a), Video commands
-- [vid.aa](cmd-video.md#vid-aa), Video commands
-- [vid.backdrop](cmd-video.md#vid-backdrop), Video commands
-- [vid.blend](cmd-video.md#vid-blend), Video commands
-- [vid.boxAd](cmd-video.md#vid-boxad), Video commands
-- [vid.boxAdd](cmd-video.md#vid-boxadd), Video commands
-- [vid.boxBars](cmd-video.md#vid-boxbars), Video commands
-- [vid.boxBg](cmd-video.md#vid-boxbg), Video commands
-- [vid.boxCrawl](cmd-video.md#vid-boxcrawl), Video commands
-- [vid.boxDuplicate](cmd-video.md#vid-boxduplicate), Video commands
-- [vid.boxEvery](cmd-video.md#vid-boxevery), Video commands
-- [vid.boxFont](cmd-video.md#vid-boxfont), Video commands
-- [vid.boxKind](cmd-video.md#vid-boxkind), Video commands
-- [vid.boxLength](cmd-video.md#vid-boxlength), Video commands
-- [vid.boxLook](cmd-video.md#vid-boxlook), Video commands
-- [vid.boxMove](cmd-video.md#vid-boxmove), Video commands
-- [vid.boxMusic](cmd-video.md#vid-boxmusic), Video commands
-- [vid.boxPre](cmd-video.md#vid-boxpre), Video commands
-- [vid.boxRandom](cmd-video.md#vid-boxrandom), Video commands
-- [vid.boxRemove](cmd-video.md#vid-boxremove), Video commands
-- [vid.boxSecs](cmd-video.md#vid-boxsecs), Video commands
-- [vid.boxSkip](cmd-video.md#vid-boxskip), Video commands
-- [vid.boxText](cmd-video.md#vid-boxtext), Video commands
-- [vid.boxWipe](cmd-video.md#vid-boxwipe), Video commands
-- [vid.capture](cmd-video.md#vid-capture), Video commands
-- [vid.cart](cmd-video.md#vid-cart), Video commands
-- [vid.clip](cmd-video.md#vid-clip), Video commands
-- [vid.clipCat](cmd-video.md#vid-clipcat), Video commands
-- [vid.clipImport](cmd-video.md#vid-clipimport), Video commands
-- [vid.clipLength](cmd-video.md#vid-cliplength), Video commands
-- [vid.clipLicence](cmd-video.md#vid-cliplicence), Video commands
-- [vid.clipName](cmd-video.md#vid-clipname), Video commands
-- [vid.clipNote](cmd-video.md#vid-clipnote), Video commands
-- [vid.clipPick](cmd-video.md#vid-clippick), Video commands
-- [vid.clipRemove](cmd-video.md#vid-clipremove), Video commands
-- [vid.clipTest](cmd-video.md#vid-cliptest), Video commands
-- [vid.clipTitle](cmd-video.md#vid-cliptitle), Video commands
-- [vid.clipYear](cmd-video.md#vid-clipyear), Video commands
-- [vid.cueAdd](cmd-video.md#vid-cueadd), Video commands
-- [vid.cueBar](cmd-video.md#vid-cuebar), Video commands
-- [vid.cueBcol](cmd-video.md#vid-cuebcol), Video commands
-- [vid.cueBeats](cmd-video.md#vid-cuebeats), Video commands
-- [vid.cueBorder](cmd-video.md#vid-cueborder), Video commands
-- [vid.cueCh](cmd-video.md#vid-cuech), Video commands
-- [vid.cueDo](cmd-video.md#vid-cuedo), Video commands
-- [vid.cuePlay](cmd-video.md#vid-cueplay), Video commands
-- [vid.cueRemove](cmd-video.md#vid-cueremove), Video commands
-- [vid.cueRev](cmd-video.md#vid-cuerev), Video commands
-- [vid.cueSoft](cmd-video.md#vid-cuesoft), Video commands
-- [vid.cueText](cmd-video.md#vid-cuetext), Video commands
-- [vid.cueWipe](cmd-video.md#vid-cuewipe), Video commands
-- [vid.cueWords](cmd-video.md#vid-cuewords), Video commands
-- [vid.d](cmd-video.md#vid-d), Video commands
-- [vid.depth](cmd-video.md#vid-depth), Video commands
-- [vid.disk](cmd-video.md#vid-disk), Video commands
-- [vid.echo](cmd-video.md#vid-echo), Video commands
-- [vid.echoMix](cmd-video.md#vid-echomix), Video commands
-- [vid.env](cmd-video.md#vid-env), Video commands
-- [vid.eye](cmd-video.md#vid-eye), Video commands
-- [vid.fader](cmd-video.md#vid-fader), Video commands
-- [vid.findClip](cmd-video.md#vid-findclip), Video commands
-- [vid.font](cmd-video.md#vid-font), Video commands
-- [vid.fps](cmd-video.md#vid-fps), Video commands
-- [vid.from](cmd-video.md#vid-from), Video commands
-- [vid.fx](cmd-video.md#vid-fx), Video commands
-- [vid.gen](cmd-video.md#vid-gen), Video commands
-- [vid.generatorName](cmd-video.md#vid-generatorname), Video commands
-- [vid.independent](cmd-video.md#vid-independent), Video commands
-- [vid.join](cmd-video.md#vid-join), Video commands
-- [vid.kara](cmd-video.md#vid-kara), Video commands
-- [vid.karaBars](cmd-video.md#vid-karabars), Video commands
-- [vid.karaFrom](cmd-video.md#vid-karafrom), Video commands
-- [vid.karaSing](cmd-video.md#vid-karasing), Video commands
-- [vid.knob](cmd-video.md#vid-knob), Video commands
-- [vid.layer](cmd-video.md#vid-layer), Video commands
-- [vid.level](cmd-video.md#vid-level), Video commands
-- [vid.libCat](cmd-video.md#vid-libcat), Video commands
-- [vid.libLength](cmd-video.md#vid-liblength), Video commands
-- [vid.libLicence](cmd-video.md#vid-liblicence), Video commands
-- [vid.libName](cmd-video.md#vid-libname), Video commands
-- [vid.libNote](cmd-video.md#vid-libnote), Video commands
-- [vid.libPick](cmd-video.md#vid-libpick), Video commands
-- [vid.libPut](cmd-video.md#vid-libput), Video commands
-- [vid.libSlot](cmd-video.md#vid-libslot), Video commands
-- [vid.libTitle](cmd-video.md#vid-libtitle), Video commands
-- [vid.libYear](cmd-video.md#vid-libyear), Video commands
-- [vid.look](cmd-video.md#vid-look), Video commands
-- [vid.loopA](cmd-video.md#vid-loopa), Video commands
-- [vid.loopB](cmd-video.md#vid-loopb), Video commands
-- [vid.mangle](cmd-video.md#vid-mangle), Video commands
-- [vid.mute](cmd-video.md#vid-mute), Video commands
-- [vid.photoPaint](cmd-video.md#vid-photopaint), Video commands
-- [vid.photoPick](cmd-video.md#vid-photopick), Video commands
-- [vid.photoPut](cmd-video.md#vid-photoput), Video commands
-- [vid.ping](cmd-video.md#vid-ping), Video commands
-- [vid.place](cmd-video.md#vid-place), Video commands
-- [vid.preset](cmd-video.md#vid-preset), Video commands
-- [vid.prog](cmd-video.md#vid-prog), Video commands
-- [vid.pulse](cmd-video.md#vid-pulse), Video commands
-- [vid.r](cmd-video.md#vid-r), Video commands
-- [vid.random](cmd-video.md#vid-random), Video commands
-- [vid.render](cmd-video.md#vid-render), Video commands
-- [vid.rotX](cmd-video.md#vid-rotx), Video commands
-- [vid.rotY](cmd-video.md#vid-roty), Video commands
-- [vid.rotZ](cmd-video.md#vid-rotz), Video commands
-- [vid.s](cmd-video.md#vid-s), Video commands
-- [vid.saveVariation](cmd-video.md#vid-savevariation), Video commands
-- [vid.scan](cmd-video.md#vid-scan), Video commands
-- [vid.screen](cmd-video.md#vid-screen), Video commands
-- [vid.scrub](cmd-video.md#vid-scrub), Video commands
-- [vid.seed](cmd-video.md#vid-seed), Video commands
-- [vid.sel](cmd-video.md#vid-sel), Video commands
-- [vid.solo](cmd-video.md#vid-solo), Video commands
-- [vid.speed](cmd-video.md#vid-speed), Video commands
-- [vid.text](cmd-video.md#vid-text), Video commands
-- [vid.title](cmd-video.md#vid-title), Video commands
-- [vid.trails](cmd-video.md#vid-trails), Video commands
-- [vid.trig](cmd-video.md#vid-trig), Video commands
-- [vid.visible](cmd-video.md#vid-visible), Video commands
-- [vid.wide](cmd-video.md#vid-wide), Video commands
-- [vid.wipeTry](cmd-video.md#vid-wipetry), Video commands
-- [vid.wprog](cmd-video.md#vid-wprog), Video commands
-- [vid.x](cmd-video.md#vid-x), Video commands
-- [vid.y](cmd-video.md#vid-y), Video commands
-- [vid.zoom](cmd-video.md#vid-zoom), Video commands
 - [video_view](lib-sdk.md#video-view), The sdk library
 - [video.clip](cmd-video.md#video-clip), Video commands
+- [video.paint](cmd-video.md#video-paint), Video commands
+- [video.preset](cmd-video.md#video-preset), Video commands
 - [video.route](cmd-video.md#video-route), Video commands
 - [video.set](cmd-video.md#video-set), Video commands
 - [video.signal](cmd-video.md#video-signal), Video commands
@@ -4103,9 +3940,7 @@ This index lists every function, library function, command and block word of SPL
 - [west.strike](cmd-labs.md#west-strike), Lab commands
 - [west.use](cmd-labs.md#west-use), Lab commands
 - [why_for](lib-genre-room.md#why-for), The genre-room library
-- [WIDTH](words-pixel.md#width), Picture program nodes
 - [wind](lib-parts.md#wind), The parts library
-- [WIPE](words-pixel.md#wipe), Picture program nodes
 - [wire](lib-racks.md#wire), The racks library
 - [wire](lib-transforms.md#wire), The transforms library
 - [wireout](lib-matrix.md#wireout), The matrix library
@@ -4151,7 +3986,6 @@ This index lists every function, library function, command and block word of SPL
 ## X
 
 - [XOR](words-note.md#xor), Note program nodes
-- [XOR](words-pixel.md#xor), Picture program nodes
 - [XOVER](words-dsp.md#xover), Sound program nodes
 - [xy_pad](lib-sdk.md#xy-pad), The sdk library
 - [xypad](lib-widgets.md#xypad), The widgets library

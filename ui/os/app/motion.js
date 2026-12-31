@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const Host = window.S88Host, M = window.S88, C = window.S88C, A = window.S88App, St = window.S88State, U = St.U;
-const MO = window.S88Motion, vid = A.vid, PT = A.paint, clamp = Host.clamp;
+const MO = window.S88Motion, vid = A.drawings, PT = A.paint, clamp = Host.clamp;
 const MA = A.motion = /** @type {MotionApp} */ ({});
 MA.core = MO;
 // ======================================================================= the screen's state (not the song's)
@@ -12,8 +12,14 @@ const SHAPE = /** @type {{ scene: number, sel: number, at: number }} */ (/** @ty
 // No editor state is installed across an await, even for imported SPL.
 let cursor = /** @type {typeof SHAPE | null} */ (null);
 MA.ui = () => cursor || U.motion || (U.motion = Object.assign({}, SHAPE));
+/** @type {number|null} */ let previewAt = null;
+MA.atStep=(s,k,t,surface)=>{
+  previewAt=t;
+  try { return MA.render(s,k,t,surface); }
+  finally { previewAt=null; }
+};
 const stageCommands = new Set([
-  'motion.new','motion.bg','motion.bars','motion.slot','motion.track','motion.loop','motion.air',
+  'motion.new','motion.bg','motion.bars','motion.slot','motion.track','motion.loop',
   'motion.add','motion.pick','motion.removeShape','motion.raise','motion.set','motion.text','motion.at',
   'motion.key','motion.pose','motion.keyRemove','motion.ease','motion.wait','motion.path','motion.points',
 ]);
@@ -47,7 +53,7 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
         cursor = selection;
         if (++count>512) { reason='Preview allows 512 picture commands'; return false; }
         if (revision) {
-          if (id==='motion.air' || id==='motion.slot') return true;
+          if (id==='motion.slot') return true;
           if (id==='motion.new') {
             reason=paletteProblem(args.palette);
             if (reason) return false;
@@ -70,7 +76,6 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
     if (!MA.scene(ctx.s,k)) throw Error('Add a scene with motion.new');
     if (widgets.length && !window.S88Spl.parse(src).uses?.includes('controls')) throw Error('Add use "controls" above the sliders');
     A.checkControls(widgets,true,session.origins);
-    if (hasType(MA.scene(ctx.s,k)) && !PT.canType()) await vid.load();
     if (revision) {
       // Only a colour that changed in SPL can replace a painted colour.
       const pal=MA.palOf(base,MA.scene(base,k)).slice();
@@ -78,8 +83,6 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
         if (revision.palette.has(i) && revision.palette.get(i)!==rgb) pal[i]=rgb;
       }
       const old=MA.scene(base,k);
-      if (old?.variation)
-        ctx.s=O.applyAll(ctx.s,vid.setOps(ctx.s,['motion',k,'variation'],old.variation));
       if (old && old.name!==MA.scene(ctx.s,k).name)
         ctx.s=O.applyAll(ctx.s,vid.setOps(ctx.s,['motion',k,'name'],old.name));
       ctx.s=O.applyAll(ctx.s,scenePalette(ctx.s,k,revision.slot,pal));
@@ -88,7 +91,7 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
   return {result,song:ctx.s,colours,widgets:result.ok ? widgets : [],selection};
 };
 // ======================================================================= the song's scenes
-MA.scenes = s => vid.of(s).motion || [];
+MA.scenes = s => s.drawings?.motion || [];
 MA.scene = (s, k) => MA.scenes(s)[k == null ? MA.ui().scene | 0 : k] || null;
 // Resolve the SPL title for display only. The saved scene and the program
 // must remain identical when reopening a panel from an older disk.
@@ -109,8 +112,6 @@ MA.sceneRoute = (s,k) => {
   if (!sc) return '';
   if (!sc.shapes.length) return 'NO SHAPES';
   if (slotConflict(s,sc)) return 'SLOT BUSY';
-  const uses=vid.cues(s).filter(q=>q.slot===sc.slot && /IN$/.test(q.do)).length;
-  if (uses) return uses+(uses===1?' CLIP':' CLIPS');
   const channels=MA.onAir(s,sc);
   return channels.length ? (channels.length===1?'LAYER ':'LAYERS ')+channels.map(i=>i+1).join(' ') : sc.slot>=vid.CLIP_SLOTS ? 'UNUSED' : 'NO LAYER';
 };
@@ -125,7 +126,6 @@ MA.sceneNames = s => Array.from({length:sceneCount(s)},(_,k)=>{
   return name==='SCENE '+(k+1) ? name : (k+1)+'  '+name;
 });
 // a channel away from the middle, its own size or facing you
-MA.moved = (s, i) => ['x', 'y', 'rotX', 'rotY', 'rotZ'].some(k => (vid.get(s, i, k) | 0) !== 0) || (vid.get(s, i, 'zoom') | 0) !== 256 || (vid.get(s, i, 'eye') | 0) !== 256;
 MA.shape = s => { const sc = MA.scene(s); return sc ? sc.shapes[clamp(MA.ui().sel | 0, 0, Math.max(0, sc.shapes.length - 1))] || null : null; };
 MA.sel = s => { const sc = MA.scene(s); return sc ? clamp(MA.ui().sel | 0, 0, Math.max(0, sc.shapes.length - 1)) : 0; };
 MA.at = s => { const sc = MA.scene(s); return sc ? clamp(Math.round(MA.ui().at || 0), 0, MO.len(sc)) : 0; };
@@ -140,8 +140,8 @@ const editShape = (s, f) => edit(s, sc => { const sh = sc.shapes[MA.sel(s)]; ret
 // the notes that drive a scene: its track's pattern (the one playing; stopped, the one in front), along the scene
 MA.scenePattern = (s, sc) => {
   const t = sc.track | 0, tr = t >= 0 ? s.tracks[t] : null; if (!tr) return null;
-  const st = /** @type {any} */ (M.status || {}), preview = vid.previewStep();
-  let index = clamp(vid.playing() ? ((st.cur || [])[t] | 0) : (tr.cur | 0), 0, tr.patterns.length - 1);
+  const st = /** @type {any} */ (M.status || {}), preview = previewAt;
+  let index = clamp(A.playing() ? ((st.cur || [])[t] | 0) : (tr.cur | 0), 0, tr.patterns.length - 1);
   if (preview != null) {
     let end = 0;
     const k = s.sections.findIndex(q => (end += q.bars * (q.repeat || 1)) * 16 > preview);
@@ -236,34 +236,16 @@ MA.typeOptions=(song,sc)=>{
     return {w,h,bytes};
   }};
 };
-MA.render = (s, k, t) => {
+MA.render = (s, k, t, surface) => {
   const sc = MA.scene(s, k); if (!sc) return null;
   const own = backdrop(s,sc);
-  return MO.render(sc, t, { type: MA.typeOptions(s,sc), notes: MA.notesOf(s, sc), sprite: (/** @type {number} */ slot) => slot === (sc.slot | 0) ? null : spriteOf(s)(slot), base: own || undefined });
+  return MO.render(sc, t, {
+    width:surface?.width||PT.W,height:surface?.height||PT.H,buffer:surface?.buffer,
+    baseWidth:PT.W,baseHeight:PT.H,type: MA.typeOptions(s,sc), notes: MA.notesOf(s, sc), sprite: (/** @type {number} */ slot) => slot === (sc.slot | 0) ? null : spriteOf(s)(slot), base: own || undefined });
 };
 MA.palOf = (s, sc) => { const c = PT.clip(s, sc.slot | 0); return c ? c.pal : sc.pal || defPal(); };
 /** @type {number[] | null} */ let dp = null;
 const defPal = () => dp || (dp = PT.defPal());
-// ======================================================================= on the air: a slot drawn a frame at a time
-// the song's place now, in sixteenths: the engine's, carried on between its steps by the clock
-let lastPos = -1, lastAt = 0;
-MA.songTime = s => { if (vid.exportStep!=null) return vid.exportStep; const pos = vid.pos(), now = Host.now(); if (pos !== lastPos) { lastPos = pos; lastAt = now; return pos; } return pos + Math.min(1, Math.max(0, now - lastAt) * (s.bpm || 120) * 4 / 60000); };
-// the chip's cycles a frame (43.1: 512,000 at 30 a second, 614,400 at 25)
-MA.budget = s => (vid.of(s).fps === 25 ? 614400 : 512000);
-MA.fps = s => (vid.of(s).fps === 25 ? 25 : 30);
-// what the scene shown costs now: its frame's cycles against the budget, the rate that leaves, its bytes
-MA.cost = (s, k) => {
-  const sc = MA.scene(s, k), r = sc ? MA.render(s, k == null ? MA.ui().scene | 0 : k, vid.playing() ? MA.songTime(s) : MA.at(s)) : null; if (!sc || !r) return null;
-  const budget = MA.budget(s), fps = MA.fps(s);
-  return { cost: r.cost, budget, fps, rate: MO.rate(r.cost, budget, fps), pixels: r.pixels, tris: r.tris, bytes: MO.bytes(sc), ram: vid.CLIP_RAM };
-};
-/** @type {WeakMap<number[],any>} */
-const blanks = new WeakMap();
-// the scene that plays into a slot now (the first that does; null: the song's own clip): the chip draws it (43.33), a
-// frame each frame period it is free, over the slot's own clip's first frame (or a blank clip of the default palette,
-// loaded for its palette), at the song's place (stopped: the timeline's cursor, the scene shown; else its start). Its
-// list is made again only when the scene or its notes change; its cost is the frame's, so over the budget the chip
-// keeps a frame for as many frame periods as it cost: the rate drops, never a frame
 // The first nonempty scene in a slot supplies both the picture and the timeline.
 const indexes = new WeakMap();
 /** @param {Song} s @returns {Map<number,number>} */
@@ -280,31 +262,12 @@ function sceneIndex(s) {
 MA.slotScene = (s,slot) => sceneIndex(s).get(slot) ?? -1;
 MA.pictureSlots = s => Array.from(new Set([...sceneIndex(s).keys(),
   ...vid.clips(s).flatMap((clip,k)=>clip?[k]:[])]));
-vid.liveScene = (s, slot) => {
-  const k = MA.slotScene(s, slot); if (k < 0) return null;
-  const sc = /** @type {MotionScene} */ (MA.scene(s, k)), play = vid.playing(), fps = MA.fps(s);
-  const preview = vid.previewStep();
-  let t = preview ?? (play ? MA.songTime(s) : (MA.ui().scene | 0) === k ? MA.at(s) : 0);
-  if (play || preview != null) { const q = (s.bpm || 120) * 4 / 60 / fps; t = Math.floor(t / q + 1e-8) * q; } // (a frame period's worth of the song)
-  const pal=MA.palOf(s,sc);
-  let clip=PT.clip(s,slot) || blanks.get(pal);
-  if (!clip) {
-    clip={blank:1,n:1,pal,frames:[new Uint8Array(MO.W*MO.H)]};
-    blanks.set(pal,clip);
-  }
-  return { clip, list: MO.listOf(sc, { type: MA.typeOptions(s,sc), notes: MA.notesOf(s, sc), base: !!backdrop(s,sc) }).ints, t: Math.floor(t * 256) };
-};
-// the channels that play a scene's slot
-// A channel reads the first drawable scene for the slot. Do not light a
-// second scene's buttons or let them accidentally send the first one.
 function slotConflict(/** @type {Song} */ s, /** @type {MotionScene} */ sc) {
   const owner=MA.slotScene(s,sc.slot);
   return owner>=0 && MA.scene(s,owner)!==sc;
 }
-MA.onAir = (s,sc) => slotConflict(s,sc) ? [] : [0,1,2,3].filter(i=>{
-  const c=vid.chan(s,i);
-  return c.gen==='CLIP' && (c.clip|0)===(sc.slot|0);
-});
+MA.onAir = (s,sc) => slotConflict(s,sc) ? [] :
+  (s.videoLab?.tracks||[]).flatMap((track,i)=>track.clips.some(c=>c.source==='drawing:'+sc.slot)?[i]:[]);
 // ======================================================================= what a shape has to set
 // (key, label, tip, min, max; list: a choice by place; kinds: the shapes that have it, none: all)
 /** @type {Record<string, string>} */
@@ -378,7 +341,7 @@ const needScene = c => has(c) ? null : ['motion.new', {}];
 /** @type {(c: CommandCtx) => [string, object] | null} */
 const needShape = c => !has(c) ? ['motion.new', {}] : picked(c) ? null : ['motion.add', { kind: 'BOX' }];
 const NO_SCENE = 'No scene here yet. NEW SCENE makes one', NO_SHAPE = 'Add a shape first';
-const room = (/** @type {CommandCtx} */ c, /** @type {number} */ more = 1) => { const sc = MA.scene(c.s); return !!sc && MO.chipShapes(sc) + more <= MO.MAX_SHAPES; };
+const room = (/** @type {CommandCtx} */ c, /** @type {number} */ more = 1) => { const sc = MA.scene(c.s); return !!sc && sc.shapes.length + more <= MO.MAX_SHAPES; };
 const NO_ROOM = 'A scene holds ' + MO.MAX_SHAPES + ' shapes at most';
 const addArgs = { kind: 'str', text: 'str?', x: 'int?', y: 'int?', w: 'int?', h: 'int?', col: 'int?', n: 'int?' };
 /** @param {string[]} kinds @returns {(c: CommandCtx, a: CommandArgs) => Op[]} */
@@ -447,15 +410,6 @@ C.defs('vid', [
   sceneNum('motion.bg', 'bg', 'BACKGROUND', 0, 255, 'The stage\'s colour. 0 is the key: a KEY channel shows through it'),
   { id: 'motion.loop', needs: needScene, args: {}, label: 'LOOP', icon: 'loop', tip: 'Loop the scene, or hold the last frame', when: has, whyNot: NO_SCENE, on: c => { const sc = MA.scene((c || C.ctx()).s); return !!sc && !!sc.loop; },
     gen: c => has(c) ? {} : null, run: c => edit(c.s, sc => { sc.loop = sc.loop ? 0 : 1; }) },
-  { id: 'motion.air', needs: needScene, args: { ch: 'int', key:'bool?' }, label: (c, a) => 'SET LAYER ' + ((a.ch | 0) + 1), short: (c, a) => String((a.ch | 0) + 1), noIcon: 'a number', tip: (c, a) => 'Make this scene layer ' + ((a.ch | 0) + 1) + '\'s default picture, timed clips go in Sequence',
-    when: c => { const sc=MA.scene(c.s); return !!sc && !slotConflict(c.s,sc); },
-    whyNot: c => has(c) ? 'Another scene uses this slot. Choose a different one under Plays Into.' : NO_SCENE,
-    on: (c,a) => { const s=(c || C.ctx()).s, sc=MA.scene(s); return !!sc && MA.onAir(s,sc).includes(a.ch|0); },
-    gen: (c,r) => has(c) ? {ch:rnd(r,4)} : null,
-    run: (c, a) => { const sc = /** @type {MotionScene} */ (MA.scene(c.s)), i = clamp(a.ch | 0, 0, 3);
-      let ops = vid.ops(c.s, i, 'gen', 'CLIP');
-      if (a.key) ops=vid.then(c.s,ops,t=>vid.ops(t,i,'blend','KEY'));
-      for (const [k, v] of /** @type {[string, number][]} */ ([['clip', sc.slot | 0], ['fader', 255], ['mute', 0], ['loopA', 0], ['loopB', 0]])) ops = vid.then(c.s, ops, t => vid.ops(t, i, k, v)); return ops; } },
   { id: 'motion.track', needs: needScene, args: { value: 'int' }, label: 'NOTES FROM', noIcon: 'a choice', tip: 'The track whose notes trigger WAIT keys, VELOCITY and PITCH', when: has, whyNot: NO_SCENE,
     get: c => { const sc = MA.scene(c.s); return sc ? (sc.track | 0) + 1 : 0; }, opts: c => ['NONE'].concat((c || C.ctx()).s.tracks.map(t => t.name)), gen: (c, r) => has(c) ? { value: rnd(r, c.s.tracks.length + 1) } : null,
     run: (c, a) => edit(c.s, sc => { sc.track = clamp((a.value | 0) - 1, -1, c.s.tracks.length - 1); }) },
@@ -515,12 +469,6 @@ C.defs('vid', [
     tip: 'A POLY\'s corners about its middle. None: its own', when: c => { const sh = MA.shape(c.s); return !!sh && (sh.kind === 'POLY'); }, whyNot: 'Pick a POLY shape first',
     gen: (c, r) => { const sh = MA.shape(c.s); return sh && (sh.kind === 'POLY') ? { pts: [[0, -40], [10 + rnd(r, 40), -20], [5 + rnd(r, 30), 10], [10 + rnd(r, 40), 30], [0, 40]] } : null; },
     run: (c, a) => editShape(c.s, sh => { const l = MA.thin(a.pts, MO.MAX_PTS); sh.pts = l.length >= 3 ? l : []; }) },
-  // a channel moved whole (CHANNEL): from its card or its page, MOVE opens MOTION on it
-  { id: 'motion.layer', args: { ch: 'int' }, label: 'MOVE', icon: 'right', tip: (c, a) => 'Move layer ' + ((a.ch | 0) + 1) + ': its place, size and turn, on MOTION', gen: (c, r) => ({ ch: rnd(r, 4) }),
-    run: (c, a) => { const u = vid.ui(); u.sel = clamp(a.ch | 0, 0, 3); u.view = vid.VIEWS.indexOf('MOTION'); } },
-  { id: 'motion.home', args: { ch: 'int' }, label: 'RESET', icon: 'undo', tip: (c, a) => 'Channel ' + ((a.ch | 0) + 1) + ' back in the middle, its own size, facing you',
-    when: (c, a) => MA.moved(c.s, a.ch | 0), whyNot: 'It is in the middle, its own size, facing you', gen: (c, r) => ({ ch: rnd(r, 4) }),
-    run: (c, a) => { const i = clamp(a.ch | 0, 0, 3); let ops = /** @type {Op[]} */ ([]); for (const [k, v] of /** @type {[string, number][]} */ ([['x', 0], ['y', 0], ['zoom', 256], ['rotX', 0], ['rotY', 0], ['rotZ', 0], ['eye', 256]])) if (vid.get(c.s, i, k) !== v) ops = vid.then(c.s, ops, t => vid.ops(t, i, k, v)); return ops; } },
 ]);
 /** @type {Record<string, string>} */
 const ADD_TIPS = { LINE: 'a line', BOX: 'a box', OVAL: 'an oval', POLY: 'a polygon: so many sides, or corners you draw', TEXT: 'a line of text in the drawing letters', SPRITE: 'a PAINT picture as a sprite: its part that is not key',

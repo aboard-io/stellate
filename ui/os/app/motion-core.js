@@ -1,31 +1,21 @@
-// STELLATE 88 core: MOTION's pure part (roadmap 2.2; docs/STELLATE88.md 43.33): a scene is shapes on a stage of
-// 320 x 200, each with keys on a timeline counted in sixteenths (a beat is 4, a bar 16); a key is a whole pose (where,
-// how big, turned how far, how far along its path) and the tween that leaves it. The VSE-88 draws a scene itself
-// (src/vse88/Motion.cpp): the screen builds each shape's outline once, as it is
-// edited, and loads the scene into the chip as a list of integers (MO.encode, 43.33's scene list); the chip works
-// out every pose at the song's place, in fixed point with its own sines (the DVE's table), and fills, strokes and
-// shades it into the slot's frame, its cost counted in the frame's. This file is both halves: the screen's (the data,
-// the outlines, MO.encode) and the chip's written out in JavaScript integer for integer (MO.decode, MO.drawList: the
-// same arithmetic as Motion.cpp, held to it on random scenes by tests/vse88.test.mjs), which the stage on the screen
-// and the tests draw with when they want a frame. MO.poseAt and MO.place give a pose in plain numbers for the
-// screen's handles. Nothing here reads the song, the screen or the chip, so tests/motion.test.mjs runs it in node.
-// Defines window.S88Motion (and
-// module.exports in node).
+// Motion builds a display list of two-dimensional shapes and keys.
+// Each timeline step is a sixteenth. Poses can be sampled between steps.
+// Drawing and the editor handles use the same interpolation.
 (function (root) {
 'use strict';
 const R = root.S88Raster || require('./raster.js'), DV = root.S88Dve || require('./dve.js');
 const MO = /** @type {S88MotionApi} */ ({});
+// Coordinates for the drawing commands in the bundled SPL library.
+// The caller chooses the raster independently, including portrait and square.
 MO.W = 320; MO.H = 200;
 MO.SCENE_PAGE = 4; MO.MAX_SHAPES = 16; MO.MAX_KEYS = 32; MO.MAX_PTS = 64; MO.MAX_PATH = 128; MO.MAX_BARS = 16;
 MO.KINDS = ['LINE', 'BOX', 'OVAL', 'POLY', 'TEXT', 'SPRITE'];
 MO.ALL = MO.KINDS;
-MO.CHIP_KINDS = MO.KINDS.length;
-MO.chipShapes = sc => sc.shapes.length;
 // the tweens: the four eases of PAINT's MOVE, then the lanes' five shapes (spec 11) as a move between two keys
 MO.EASES = ['LINEAR', 'EASE IN', 'EASE OUT', 'BOTH', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'];
 MO.PITCHES = ['OFF', 'X', 'Y', 'PATH'];
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => v < lo ? lo : v > hi ? hi : v;
-// ======================================================================= the chip's arithmetic
+// ======================================================================= fixed point
 // a quotient rounded down (toward minus infinity), exact for integers up to 2^53: the C++'s fdiv
 /** @param {number} a @param {number} b */
 const fdiv = (a, b) => {
@@ -57,9 +47,9 @@ const atan = (y, x) => {
   return ((a % 1024) + 1024) % 1024;
 };
 MO.atan = atan;
-// degrees (in 256ths) as the chip's 1024ths of a turn: the nearest, a half up (S88Dve.deg's rule)
+// degrees (in 256ths) as 1024ths of a turn: the nearest, a half up (S88Dve.deg's rule)
 const turnQ = (/** @type {number} */ d) => fdiv(2048 * d + 360 * 256, 720 * 256);
-// FALL's curve, 1 - e^-4u made to arrive, at 64 steps of u (Q12): the chip's table
+// FALL's curve, 1 - e^-4u made to arrive, at 64 steps of u (Q12)
 const FALL = [0, 253, 490, 713, 923, 1120, 1305, 1479, 1642, 1795, 1939, 2074, 2202, 2321, 2433, 2538, 2637, 2730, 2818, 2900, 2977, 3049, 3117, 3181, 3241, 3298, 3351,
   3401, 3447, 3491, 3533, 3571, 3608, 3642, 3674, 3704, 3733, 3759, 3784, 3808, 3830, 3851, 3870, 3888, 3906, 3922, 3937, 3951, 3965, 3977, 3989, 4000, 4011, 4020, 4030,
   4038, 4046, 4054, 4061, 4068, 4074, 4080, 4086, 4091, 4096];
@@ -100,7 +90,7 @@ MO.unroll = (notes, len, n) => {
 };
 // the last note at or before t (null: none yet)
 MO.noteAt = (notes, t) => { let hit = null; for (const q of notes || []) { if (q.s <= t) hit = q; else break; } return hit; };
-const NEVER = 1 << 30; // (a key that waits for a note that never comes: the chip's for ever)
+const NEVER = 1 << 30; // (a key that waits for a note that never comes)
 // when each key is reached (keys [{ t, wait }]): its own time, moved on by every wait before it. A key that waits holds
 // its pose until the first note at or after it (none: for ever, NEVER), and the keys after it come that much later
 /** @param {{ t: number, wait: number }[]} keys @param {{ s: number }[]} notes */
@@ -206,7 +196,7 @@ const glyphs = new Map(Object.entries(display).map(([letter, data]) => {
   addRings(points, data);
   return [letter, { points, width: Math.max(...points.map(p => p[0])) }];
 }));
-// Bridge the accent like a counter so the chip still gets one polygon per letter.
+// Bridge the accent like a counter so each outline has one polygon per letter.
 /** @param {string} letters @param {string} data */
 function accent(letters, data, width = 8, y = -4) {
   for (const letter of letters) {
@@ -246,7 +236,7 @@ function displayText(shape) {
 
 // a shape's outlines in its own pixels, its middle at 0, 0, before its pose: each a list of corners (a letter's
 // strokes are each their own; else one outline, filled even-odd). Made by the screen once a shape, as it is edited,
-// and loaded into the chip in sixteenths of a pixel
+// and stored in sixteenths of a pixel
 MO.local = shape => {
   const w = shape.w / 2, h = shape.h / 2;
   switch (shape.kind) {
@@ -274,7 +264,7 @@ MO.local = shape => {
     default: return [];
   }
 };
-// what the chip is charged (cycles; a frame has 512,000 at 30 a second): a pixel filled 1, an edge's pixel 2, a corner
+// relative drawing costs: a pixel filled 1, an edge's pixel 2, a corner
 // 32, a sprite's pixel 2 (3 scaled or turned)
 MO.COST = { fill: 1, edge: 2, corner: 32, sprite: 2, spriteMoved: 3, shape: 64 };
 // ======================================================================= the scene list (43.33)
@@ -292,7 +282,7 @@ MO.encode = (sc, o = {}) => {
   const shapes = (sc.shapes || []).filter((/** @type {MotionShape} */ sh) => sh && sh.keys && sh.keys.length && MO.ALL.includes(sh.kind))
     .slice(0, MO.MAX_SHAPES); out.push(shapes.length);
   for (const sh of shapes) {
-    const kind = Math.min(MO.ALL.indexOf(sh.kind), MO.CHIP_KINDS - 1);
+    const kind = Math.min(MO.ALL.indexOf(sh.kind), MO.KINDS.length - 1);
     out.push(kind, sh.col & 255, sh.fill ? 1 : 0, sh.follow ? 1 : 0, clamp(sh.vel | 0, 0, 100), Math.max(0, MO.PITCHES.indexOf(sh.pitch)), 0, 0, sh.clip & 7, clamp(I(sh.w), 1, 640));
     const keys = sh.keys.slice(0, MO.MAX_KEYS); out.push(keys.length);
     for (const k of keys) out.push(clamp(I(k.t), 0, 1 << 20), Math.max(0, MO.EASES.indexOf(k.ease)), k.wait ? 1 : 0, ...NUMS.map(q => clamp(I(q === 's' ? k.s ?? 100 : q ? k[q] : 0), -32767, 32767)));
@@ -314,8 +304,8 @@ MO.encode = (sc, o = {}) => {
   }
   return Int32Array.from(out);
 };
-// ======================================================================= the chip's half (src/vse88/Motion.cpp)
-// The list read back as the chip reads it (null: refused, as the chip refuses it): the values Q8 (256ths)
+// ======================================================================= reading the display list
+// The list read back (null if invalid): the values Q8 (256ths)
 /** @param {ArrayLike<number>} ints */
 MO.decode = ints => {
   let i = 0, bad = false; const n = ints.length, Lm = MO.LIMITS;
@@ -494,10 +484,15 @@ const drawQ = (bm, sh, at, ctx) => {
   const P = MO.COST;
   if (sh.kind === 5 || sh.type) {
     const src = sh.type || ctx.sprite(sh.clip); if (!src) return { px: 0, cost: P.shape, tris: 0 };
-    const n = spriteQ(bm, src, at); return { px: n, cost: P.shape + n * (at.s === 25600 && at.turn === 0 ? P.sprite : P.spriteMoved), tris: 0 };
+    const scale = sh.type ? bm.h/MO.H : bm.h/src.h;
+    const n = spriteQ(bm, src, { ...at, x: at.x*bm.w/MO.W, y: at.y*bm.h/MO.H, s: at.s*scale }); return { px: n, cost: P.shape + n * (at.s === 25600 && at.turn === 0 ? P.sprite : P.spriteMoved), tris: 0 };
   }
   const polys = posedQ(sh.polys, at); let px = 0, cost = P.shape;
   for (const p of polys) {
+    if(bm.w!==MO.W || bm.h!==MO.H) for(const pt of p){
+      pt[0]=Math.round((pt[0]||0)*bm.w/MO.W);
+      pt[1]=Math.round((pt[1]||0)*bm.h/MO.H);
+    }
     cost += p.length * P.corner;
     if (p.length > 2 && (sh.fill || sh.kind === 4 || sh.kind === 0)) { const n = fillQ(bm, p, sh.col); px += n; cost += n * P.fill; }
     else { const n = strokeQ(bm, p, sh.col); px += n; cost += n * P.edge; }
@@ -507,8 +502,21 @@ const drawQ = (bm, sh, at, ctx) => {
 // the scene list at T (256ths of a sixteenth; looped, or held on its last pose): a frame of palette indexes, and what
 // it cost. o: base (the slot's clip's first frame, when the list says it is under it), sprite(slot) -> { w, h, px } |
 // null (never the scene's own slot)
+/** @param {number} T
+ * @param {{width?:number,height?:number,baseWidth?:number,baseHeight?:number,
+ * buffer?:Uint8Array,base?:Uint8Array,sprite?:(k:number)=>unknown}} o */
 MO.drawList = (L, T, o = {}) => {
-  const W = MO.W, H = MO.H, bm = { w: W, h: H, px: L.base && o.base && o.base.length === W * H ? o.base.slice() : new Uint8Array(W * H).fill(L.bg) };
+  const W=o.width||MO.W, H=o.height||MO.H;
+  const pxs=o.buffer?.length===W*H ? o.buffer : new Uint8Array(W*H);
+  if(L.base && o.base){
+    const sw=o.baseWidth||MO.W, sh=o.baseHeight||MO.H;
+    if(W===sw && H===sh) pxs.set(o.base);
+    else for(let y=0;y<H;y++){
+      const row=Math.floor(y*sh/H)*sw;
+      for(let x=0;x<W;x++) pxs[y*W+x]=o.base[row+Math.floor(x*sw/W)]||0;
+    }
+  } else pxs.fill(L.bg);
+  const bm = { w: W, h: H, px:pxs };
   const n = L.len * 256, tt = L.loop && T !== n ? ((T % n) + n) % n : clamp(T, 0, n);
   const ctx = { sprite: (/** @type {number} */ k) => k === L.slot || !o.sprite ? null : o.sprite(k) };
   let px = 0, cost = 0, tris = 0;
@@ -524,11 +532,11 @@ MO.listOf = (sc, o = {}) => {
   if (was && was.key === key) return was;
   const ints = MO.encode(sc, o), got = { key, ints, list: MO.decode(ints) }; made.set(sc, got); return got;
 };
-// the scene at t (sixteenths, a fraction allowed): a frame of palette indexes, and what it cost, as the chip draws it.
+// the scene at t (sixteenths, a fraction allowed): a frame of palette indexes, and what it cost.
 // o: notes (MO.unroll's), sprite(slot) -> { w, h, px } | null, base (the slot's picture under it)
 MO.timeIn = (sc, t) => { const n = MO.len(sc); return sc.loop && t !== n ? ((t % n) + n) % n : clamp(t, 0, n); }; // (its very end is its last pose, looped or not: the cursor there shows the last key)
 MO.render = (sc, t, o = {}) => MO.drawList(MO.listOf(sc, { notes: o.notes, base: !!o.base, type:o.type }).list, Math.floor(t * 256), o);
-// ---- a pose in plain numbers, for the screen's handles: its keys as the chip reads them
+// ---- a pose in plain numbers, for the screen's handles
 /** @param {MotionShape} shape */
 const keysOf = shape => shape.keys.map(k => ({ t: clamp(I(k.t), 0, 1 << 20), ease: Math.max(0, MO.EASES.indexOf(k.ease)), wait: k.wait ? 1 : 0, v: NUMS.map(q => clamp(I(q === 's' ? k.s ?? 100 : q ? k[q] : 0), -32767, 32767) * 256) }));
 const pathOf = (/** @type {MotionShape} */ shape) => (shape.path || []).slice(0, MO.MAX_PATH).map(q => [clamp(I(q[0]), -9999, 9999), clamp(I(q[1]), -9999, 9999)]);
@@ -556,7 +564,7 @@ MO.bytes = sc => MO.W * MO.H + 32
   + (sc.shapes || []).reduce((/** @type {number} */ n, /** @type {MotionShape} */ sh) =>
     n + 24 + ((sh.pts || []).length + (sh.path || []).length) * 4
       + (sh.keys || []).length * 20 + String(sh.text || '').length, 0);
-// the frames a second a frame's cost leaves (the chip drops the rate, never the frame: 30, 15, 10 ...)
+// the frames a second a frame's cost leaves
 MO.rate = (cost, budget, fps) => fps / Math.max(1, Math.ceil(cost / Math.max(1, budget)));
 root.S88Motion = MO;
 if (typeof module !== 'undefined' && module.exports) module.exports = MO;

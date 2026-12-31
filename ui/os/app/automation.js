@@ -1,6 +1,6 @@
 // STELLATE 88 Arrangement Automation core (ui/os/app/automation.js): pure logic, zero drawing.
 // SDK-first arrangement-spanning breakpoint automation curves (song.automation) targeting any
-// unified ParamTarget (track/patch/chip/song/FX/VSE-88 video). Drives live playback and
+// unified ParamTarget (track/patch/chip/song/FX/VideoLab). Drives live playback and
 // optional TOUCH/WRITE recording from any SDK widget (xy_pad, knob_strip, auto_lane).
 (function () {
 'use strict';
@@ -99,6 +99,7 @@ function lanes() {
 // Resolve typed names once, including lanes created by the recorder or a room.
 /** @param {any} target */
 function binding(target) {
+  if (/^vid\.lab\./.test(target?.param)) return { ...target, module:'master', lo:0, hi:1 };
   if (/^vid\.glitch\./i.test(target?.param))
     return { ...target, module: 'master', lo: 0, hi: 100 };
   if (!String(target?.param).startsWith('host:')) return target;
@@ -247,20 +248,6 @@ function recordPoint(target, norm) {
   put(list, 'RECORD AUTOMATION', 'auto.rec:' + lane.id);
 }
 
-/** The lanes of the video, which the page draws and the engine knows nothing of. The song's others are the engine's */
-function tick() {
-  const list = lanes().filter(l => l && l.on && /^vid\.(?:hue|bright)$/i.test(String(l.target?.param)));
-  if (!list.length || !AA.sdk) return;
-  const bar = currentBar();
-  if (bar < 0) { state.lastTickBar = -1; return; }
-  if (Math.abs(bar - state.lastTickBar) < 0.004) return;
-  if (state.lastTickBar < 0) state.stood = Object.fromEntries(list.map(l => [l.id, AA.sdk.paramGet(l.target).value]));
-  state.lastTickBar = bar;
-  for (const lane of list) {
-    const v = window.S88Automation.place(lane, bar, state.stood[lane.id] ?? 0.5);
-    if (v != null) AA.sdk.paramApply(lane.target, v);
-  }
-}
 
 /** Helper to replace one lane in song.automation via Doc ops @param {string} id @param {(l: AutoLane) => AutoLane | null} fn */
 function editLane(id, fn) {
@@ -276,7 +263,7 @@ function editLane(id, fn) {
 AA.auto = {
   CURVES, PRESETS, state,
   totalBars, sectionSpans, currentBar, evalAt, cleanPoints, lanes, findLane, laneName,
-  presetPoints, ensureLane, seedLane, recordPoint, tick,
+  presetPoints, ensureLane, seedLane, recordPoint,
 };
 
 C.defs('arrange', [

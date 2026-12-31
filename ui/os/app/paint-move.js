@@ -13,7 +13,7 @@ const C = window.S88C;
 const A = window.S88App;
 const R = window.S88Raster;
 const DV = window.S88Dve;
-const PT = A.paint, vid = A.vid;
+const PT = A.paint, vid = A.drawings;
 const MV = PT.move = /** @type {PaintMoveApi} */ ({});
 const clamp = Host.clamp;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
@@ -161,7 +161,7 @@ C.defs('vid', MV.SETTINGS.map(setting).concat([
     gen: (c, r) => ({ pts: [[rnd(r, PT.W), rnd(r, PT.H)]] }),
     run: (c, a) => { const p = (Array.isArray(a.pts) ? a.pts : []).filter(q => Array.isArray(q) && q.length >= 2).pop(); if (!p) return;
       MV.put({ x: clamp(Math.round(+p[0] || 0), byKey.x.min, byKey.x.max), y: clamp(Math.round(+p[1] || 0), byKey.y.min, byKey.y.max) }); } },
-  { id: 'paint.move.draw', args: {}, label: 'DRAW THE FLY', icon: 'scene', tip: 'The brush drawn at every step of the fly, a frame a step from this one', writes: ['video'],
+  { id: 'paint.move.draw', args: {}, label: 'DRAW THE FLY', icon: 'scene', tip: 'The brush drawn at every step of the fly, a frame a step from this one', writes: ['drawings'],
     when: c => !MV.plan(c.s).why, whyNot: c => MV.plan(c.s).why, gen: c => MV.plan(c.s).why ? null : {},
     run: c => { const px = MV.render(c.s); return px ? PT.putManyOps(c.s, PT.ui().slot, px) : []; } },
 ]));

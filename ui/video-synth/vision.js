@@ -296,7 +296,9 @@ const returning=ref=>ref==='glitch'||ref==='film';
 function render(gl,id,w,h,ref,sec,options={}){
   if(!gl || gl.isContextLost() || !(w>0 && h>0)) return null;
   const {dry,song:s=M.song,tube,missing,reset}=options;
-  const desk=R.read(s),wet=returning(ref) && !!desk.on;
+  const lab=!dry && !options.tape && returning(ref) ? s.videoLab : undefined;
+  const pictures=!!lab?.tracks.length;
+  const desk=R.read(s),wet=!pictures && returning(ref) && !!desk.on;
   const d=device(gl),{p,u}=d;
   const a=pathFor(gl,id,w,h);
   const n=Math.floor(sec*25+1e-6),stamp=[ref,n,tube,options.stamp].join();
@@ -310,7 +312,10 @@ function render(gl,id,w,h,ref,sec,options={}){
   const right=wet?desk.key||'field:ff8438':'';
   /** @param {string} k @param {HTMLCanvasElement} c @returns {HTMLCanvasElement} */
   const give=(k,c)=>returning(k)?c:source(s,k,sec,c,wait,dry,options.printing);
-  const image=options.tape||give(left,a.a), other=set['KEY']?give(right,a.b):null;
+  const image=options.tape||(pictures && lab && !W.S88Pictures.needsFilm(lab)?a.a:give(left,a.a)), other=set['KEY']?give(right,a.b):null;
+  if (pictures) {
+    W.S88Pictures.render(s,image,barAt(s,sec)*4,!options.printing && W.S88App.playing(),tasks);
+  }
   if(tasks.length&&missing){missing.push(...tasks);return null;}
   // A decoder can still be seeking the exact picture while it has a useful
   // nearby one. Show it live. Only the printer must wait for every input.

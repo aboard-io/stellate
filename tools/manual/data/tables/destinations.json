@@ -155,14 +155,6 @@
     "mixing"
    ]
   },
-  "VIDEO": {
-   "about": "Moves the four pictures of the video, so that a track can move an image. The range is how far the control moves from its own setting.",
-   "see": [
-    "mod.wire",
-    "video",
-    "modulation"
-   ]
-  },
   "RACK": {
    "about": "Moves the twelve knobs that a rack or a studio instrument gives to the track. In a rack, `design.ride` chooses which knobs they are.",
    "see": [

@@ -1,9 +1,0 @@
-# @title Step back
-# @section Each pass
-# @icon clipRetreat
-# @about Start earlier on each pass. Wrap around to the end of the scene.
-
-use "controls"
-let stride = slider("stride", "Step 16ths", -32, -1, -1)
-let panel = [stride]
-vid.mangle hold=0 stride=stride.value

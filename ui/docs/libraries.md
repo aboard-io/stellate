@@ -306,7 +306,6 @@ Table: Tags at the top of a file
 | `@pixel 12` | The place in the list of pixel pictures and wipes. The file starts with `design.tool` and has plain values. |
 | `@patch 18` | The place in the list of effect patches. The file uses `design.dsp`. |
 | `@gallery NAME` | A collection of pictures. |
-| `@section NAME` | A group of clip changes. The file ends with one `vid.mangle`. |
 | `@pitched` | A note tool that does not work on drums. |
 
 Songs remember the numbers of `@factory`, `@voice`, `@pixel` and `@patch`. Take the next free number, and do not change a number that is in use. A file without a number is still in the Library.

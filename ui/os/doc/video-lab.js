@@ -52,7 +52,12 @@ function defaults(spec) {
 /** @param {object} item @param {PictureSpec} spec @param {string[]} [other] */
 function fields(item, spec, other = []) {
   if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
-  if (Object.keys(item).some(k => !Object.hasOwn(spec, k) && !other.includes(k))) return false;
+  for (const key of Object.keys(item)) {
+    if (Object.hasOwn(spec,key)||other.includes(key)) continue;
+    if (!spec['stagger'] || !/^letter\d{1,4}[XY]$/.test(key)) return false;
+    const n=Reflect.get(item,key);
+    if (!Number.isFinite(n)||Math.abs(n)>1) return false;
+  }
   return Object.entries(spec).every(([key, row]) => {
     const v = Reflect.get(item, key);
     if (typeof row[0] === 'number') return Number.isFinite(v) && v >= row[0] && v <= row[1]
@@ -68,6 +73,7 @@ function control(t, address) {
   const key = path.pop() || '';
   /** @param {object} owner @param {PictureSpec} spec */
   const found = (owner, spec) => {
+    if (spec['stagger'] && /^letter\d{1,4}[XY]$/.test(key)) return {owner,key,spec:signed};
     const row = spec[key];
     return row && Object.hasOwn(spec, key) ? { owner, key, spec: row } : null;
   };
@@ -85,7 +91,7 @@ function control(t, address) {
   const s = kind === 'stage' && t.stages.find(x => x.id === +id);
   return s ? found(s, insert) || found(s, kinds[s.kind] ?? {}) : null;
 }
-const media = /^(?:film|words|(?:camera|scope|synth|paint):\d+|clip:(?:own:[\da-f]{16}|[\w.-]+)|photo:[^/\\]+)$/;
+const media = /^(?:film|words|(?:camera|scope|synth|drawing|paint):\d+|clip:(?:own:[\da-f]{16}|[\w.-]+)|photo:[^/\\]+)$/;
 /** @param {PictureLab} lab @param {number} count */
 function check(lab, count) {
   if (!Number.isSafeInteger(lab.next) || lab.next < 1) return false;
@@ -136,7 +142,17 @@ function valid(lab, count) {
   if (!lab || typeof lab !== 'object' || !('tracks' in lab)
       || !('next' in lab) || !('shape' in lab) || !Array.isArray(lab.tracks)
       || typeof lab.next !== 'number' || typeof lab.shape !== 'string') return false;
-  return fields(lab, { shape: ['wide', 'tall', 'square'] }, ['next','tracks'])
+  return fields(lab, { shape: ['wide', 'tall', 'square'] }, ['next','tracks','sheets'])
+    && (!('sheets' in lab) || lab.sheets === undefined || (!!lab.sheets && typeof lab.sheets === 'object'
+      && !Array.isArray(lab.sheets) && Object.entries(lab.sheets).every(([id,s]) =>
+        /^\d+$/.test(id) && s && Number.isFinite(s.period) && s.period > 0 &&
+        Array.isArray(s.frames) && s.frames.length && s.frames.every((/** @type {PictureStroke[]} */ frame) =>
+          Array.isArray(frame) && frame.every(stroke => stroke && /^#[a-f\d]{6}$/i.test(stroke.color)
+            && ['brush','erase','line','rect','oval','fill','photo'].includes(stroke.tool)
+            && (stroke.tool !== 'photo' || /^data:image\/(png|jpeg|webp);base64,/.test(stroke.photo || ''))
+            && Number.isFinite(stroke.width) && stroke.width > 0 && stroke.width <= 1
+            && Array.isArray(stroke.points) && stroke.points.length >= 2 && !(stroke.points.length%2)
+            && stroke.points.every(Number.isFinite))))))
     && check({ tracks:lab.tracks, next:lab.next, shape:lab.shape }, count);
 }
 /** @param {PictureLab} lab @param {(index:number)=>number} map */
@@ -196,7 +212,34 @@ function cut(c, from, to) {
     fadeIn: head < c.fadeIn ? c.fadeIn : 0, inElapsed: head < c.fadeIn ? head : 0,
     fadeOut: tail < c.fadeOut ? c.fadeOut : 0, outElapsed: tail < c.fadeOut ? tail : 0 };
 }
-const api = { kinds, defaults, control, valid, remap, sourceBeat, opacity, cut };
+/** @type {[string,...{kind:string,[key:string]:string|number}[]][]} */
+const presets=[
+  ['Spinning spokes',{kind:'kaleidoscope',sectors:9,angle:17},{kind:'feedback',turn:3,decay:.69,zoom:1.035}],
+  ['Paper fans',{kind:'kaleidoscope',sectors:5,mirrorX:1},{kind:'color',steps:6,curve:1.3}],
+  ['Cobalt glass',{kind:'color',gradient:.96,dark:0x09072c,light:0x79fafa},{kind:'warp',lens:.6,wave:.21}],
+  ['Heat haze',{kind:'warp',flow:.31,frequency:24,wave:.15},{kind:'color',hue:28,curve:.86}],
+  ['Moving ink',{kind:'edge',amount:1,radius:7},{kind:'warp',flow:.64,twirl:.3},{kind:'color',steps:4}],
+  ['Night bus',{kind:'analog',scan:.4,tear:.17,tape:.5},{kind:'echo',trails:.75}],
+  ['Pinwheel',{kind:'warp',twirl:.72},{kind:'kaleidoscope',sectors:4},{kind:'color',cycle:.025}],
+  ['Tunnel lights',{kind:'feedback',zoom:1.12,decay:.86,drift:.03},{kind:'edge',glow:.34}],
+  ['Afterimage',{kind:'echo',trails:.87},{kind:'color',hue:-60,curve:.72}],
+  ['Slit clock',{kind:'echo',slit:.12,direction:34,period:2},{kind:'tile',columns:3,rows:1,mirrorX:1}],
+  ['Quarter steps',{kind:'echo',stutter:1,period:.25},{kind:'analog',scan:.25,pixel:5}],
+  ['Carbon print',{kind:'edge',threshold:.08,radius:4,amount:1},{kind:'color',gradient:1,steps:4,dark:0xf6e4ca,light:0x251912}],
+  ['Copper light',{kind:'color',gradient:.8,dark:0x33162b,light:0xffbb68},{kind:'edge',glow:.34,radius:18}],
+  ['Folded map',{kind:'tile',columns:3,rows:4,mirrorY:1,turn:18},{kind:'warp',lens:-.67}],
+  ['Water rings',{kind:'warp',displacement:.15,lens:.71,frequency:9,wave:.33},{kind:'feedback',decay:.45,zoom:.96}],
+  ['Cut glass',{kind:'key',cutoff:.33,softness:.13,radius:.46},{kind:'kaleidoscope',sectors:8,mirrorY:1}],
+  ['Pool tiles',{kind:'tile',columns:6,rows:3,mirrorX:1},{kind:'color',cycle:.075,solarize:.72}],
+  ['Tape motor',{kind:'analog',pixel:2,tape:.83,noise:.17,tear:.3},{kind:'feedback',dy:.02,decay:.43}],
+  ['Shadow box',{kind:'key',invert:1,cutoff:.52,softness:.15},{kind:'feedback',zoom:.92,turn:-4,decay:.75}],
+  ['Polar night',{kind:'color',invert:.52,hue:171,curve:.84},{kind:'edge',glow:.23,radius:10}],
+  ['Orbit type',{kind:'words',text:'A R O U N D   •   A R O U N D   •   ',path:'circle',face:'geo',size:.095},{kind:'feedback',turn:2,decay:.65}],
+  ['Tidal letters',{kind:'color',curve:1.9},{kind:'words',text:'T I D E',face:'slab',path:'wave',bend:.4,stagger:.3,size:.22}],
+  ['Brush wheel',{kind:'paint',sheet:0},{kind:'kaleidoscope',sectors:12},{kind:'feedback',zoom:1.03,decay:.6}],
+  ['Light wheel',{kind:'warp',twirl:.44,flow:.19},{kind:'kaleidoscope',sectors:7,angle:21},{kind:'color',cycle:.035,steps:12},{kind:'edge',glow:.19}]
+];
+const api = { presets,kinds, defaults, control, valid, remap, sourceBeat, opacity, cut };
 root.S88VideoLab = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

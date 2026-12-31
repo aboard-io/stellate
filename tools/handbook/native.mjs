@@ -133,8 +133,6 @@ export async function nativePages(root) {
     parser.setLanguage(await grammar('cpp'));
     pages.push(nativePage(root, parser, {
       id: 'c-wasm-api', source: 'src/stellate88/WasmApi.cpp', group: 'C', title: 'Audio engine C API', macro: 'S88_API ',
-    }), nativePage(root, parser, {
-      id: 'c-vse-api', source: 'src/vse88/VseApi.cpp', group: 'C', title: 'Video engine C API', macro: 'VSE_API ',
     }));
     const files = readdirSync(join(root, 'src'), { recursive: true }).sort();
     for (const file of files) {

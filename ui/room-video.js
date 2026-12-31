@@ -13,6 +13,7 @@
     { h, icon, choice, menu } = P;
   const msg = window.S88L10n.t,
     Units = window.S88Units;
+  /** @param {number} v @param {number} lo @param {number} hi */
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const PHONE = matchMedia('(max-width: 820px)');
   // What each setting is called. The keys are the song's own and stay as they are.
@@ -1208,7 +1209,7 @@
       settling = false;
     /** the picture is as wide and as high as the film: wide, upright or square */
     const shaped = () => {
-      const [w, h] = VE.sizeOf(project().shape);
+      const [w, h] = S().videoLab?.tracks.length ? window.S88Pictures.size(S().videoLab.shape,1280) : VE.sizeOf(project().shape);
       if (stage.width === w && stage.height === h) return;
       stage.width = w;
       stage.height = h;

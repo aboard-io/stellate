@@ -1,5 +1,5 @@
 // STELLATE 88 core: PAINT's photos (docs/STELLATE88.md 43.18; os/app/paint.js says how commands are
-// added). A photo is brought in as the picture: cut and scaled to its 320 x 200, retouched (brightness and contrast,
+// added). A photo is brought in as the picture: cut and scaled to the drawing, retouched (brightness and contrast,
 // posterised), then every pixel given one of the picture's 256 colours, with a dither or none: the picture's own
 // palette, or one made from the photo by median cut (PAINT's pictures each have a palette of their own, 256 of 4,096).
 // First the maths, pure (pixels in, new pixels out, integers wherever a pixel is decided, nothing read from the screen,
@@ -194,7 +194,7 @@ PH.make = (src, W, H, pal, o = {}) => PH.coloured(PH.retouched(PH.scale(src, W, 
 if (typeof module !== 'undefined' && module.exports) module.exports = PH;
 // ======================================================================= the paint program's part (not node's)
 const A = root.S88App; if (!A || !A.paint) return;
-const C = root.S88C, PT = A.paint, vid = A.vid, Host = root.S88Host, clamp = Host.clamp;
+const C = root.S88C, PT = A.paint, vid = A.drawings, Host = root.S88Host, clamp = Host.clamp;
 const PP = PT.photo = /** @type {PaintPhotoApi} */ ({ maths: PH, src: null, name: '', decode: null });
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 // ======================================================================= the settings (the screen's: U.paint.opt.PHOTO)

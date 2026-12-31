@@ -36,7 +36,7 @@ K.reset.push(clear);
 // No playback, navigation, file operations, pasted text or recorder commands.
 // The old video recorder also keeps a setting made at its current value.
 const skip = /^(?:macro|edit|console|spl|file|files|disk|transport|go|view|menu|pointer|play|library|init|keys)\./;
-const picture = /^(vid\.(fader|blend|speed|seed|knob|x|y|zoom|rotX|rotY|rotZ|mangle)|motion\.(pose|key)|loss\.(set|send|dry))$/;
+const picture = /^(video\.(set|route)|motion\.(pose|key)|loss\.(set|send|dry))$/;
 const fields = /^(value|v|amount|bars|hits|every|bpm|by|dn|dl|ds)$/;
 const clipCmd = /^(?:clip|audio|comp)\./;
 /** @param {CommandAsked} q */
@@ -73,12 +73,6 @@ function record(q) {
     return;
   }
   const args = { ...q.args };
-  if (id === 'vid.mangle') {
-    if (args.value === 0) return;
-    if (args.value) Object.assign(args, A.vid.clipArgs(M.song, args.k, args.value));
-    delete args.value;
-    delete args.k;
-  }
   if ((id === 'track.duplicate' || id === 'track.remove') && args.t == null) args.t = front.track;
   if (id === 'insert.add' || id === 'insert.program') args.slot = A.U.mix.slot;
   if (id === 'drum.hit' && args.on == null) {
@@ -103,7 +97,7 @@ function record(q) {
   // Only absolute settings replace one another. Two nudges add up.
   const turn = control && typeof args[control.name] === 'number' && !/^(by|dn|ds|dl)$/.test(control.name) &&
     !/^(note\.(chord|arp)|sel\.humanize|section\.add)$/.test(id) ||
-    legacy && id !== 'vid.mangle' || id === 'note.edit';
+    legacy || id === 'note.edit';
   const fixed = Object.entries(args).filter(([k]) => k !== control?.name &&
     !(legacy && /^(value|x|y)$/.test(k)) && !(id === 'note.edit' && k !== 'i'));
   const target = turn ? JSON.stringify([id, front.track, front.pattern, front.pad, front.op,

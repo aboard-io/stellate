@@ -8,6 +8,30 @@ Video is the picture that goes with a song. It is made of scenes, which play one
 
 Use the editor **Video** to give each part of a song a picture: words, shapes, photographs, clips and moving patterns. The video is saved with the song, and [exported](exporting.md#exporting-a-video) with its sound as a file. Every song has a video already. It is worked out from the song's parts, tempo and genre, so you can use it as it is or change it.
 
+## VideoLab
+
+Open **Light Wheel**, press Play and choose the **Wheel** track. The city lights fold into seven wedges. After eight beats the view cuts to the camera above the drum wheels. The rings and the title are on a second track. Mute **Rings** to see the camera on its own.
+
+1. Choose **Add Track** and **Video track**. In **Clips**, set **Beat** and choose a source. Change **Source** to a library name like `clip:cat`, `photo:keyboard.png` or a Room slot like `camera:7`. A **Scenes** clip plays the scene editor's film.
+2. Drag the middle of a clip to move it or an end to trim it. Shift-drag the right end to stretch. Shift-drag the middle to copy. Alt-drag to slip. The left and right keys move a quarter beat. Hold Shift to trim or Alt to slip.
+3. Set **Beat** inside the clip to split there. Overlap two clips and select the earlier one to crossfade. Warp points are pairs of timeline and source beats from the start, such as `[[2,1],[4,4]]`.
+4. In **FX**, choose a preset or add up to eight stages. The numbered buttons select stages. Drag the colored handle on the picture. **Wet** mixes the result with the previous stage or an earlier numbered one.
+5. In **Output**, move the layer up or down. Set its position, size, rotation, opacity and blend. The first track is the background. The shape applies to the whole movie.
+
+### Signals and motion
+
+**Self** is the clips on this track. Type `track:1` for the first layer's dry picture if its ID is 1. Use `feedback` for the previous output. Set a socket to **Key** to cut a mask with the brightness of that source.
+
+Drag an LFO, envelope or beat onto a control. Drag **Lane** to write automation. Set the sound track number, counting from zero, before dragging Level, Band or Note. Band 0 follows bass, 1 follows the middle and 2 follows treble. Set depth to zero to disconnect.
+
+### Words and Paint
+
+Choose **Words** for a title. Set Lyrics to a singer's track number or leave it at −1 for your own text. Pick a face, a path and a bend. Letter and Word advance after each period in beats. Select a letter starting at zero and move its X or Y.
+
+Choose **Paint** to draw on a sheet. Draw over the live image or switch it off. Add a frame, copy a pose and turn on onion skin to see the previous frame. Set the period in beats. A Paint stage and a clip such as `paint:0` can read the same sheet.
+
+The last pass checks changes in light and saturated red across the picture and holds a frame when changes repeat too quickly. This cannot guarantee flash safety. Review a movie before sharing it.
+
 ## The editor Video
 
 To open the editor **Video**, click the name of the song in the bar, and choose **Video**. It has the picture and a row of boxes. Drag the row to the side, or scroll it, to see all of them.
@@ -215,7 +239,7 @@ Read `song.videoLab.next` to find the next free ID. See [Video commands](ref/cmd
 
 - Composing a song from a genre or a motif makes scenes for that song, in place of the ones that are there.
 - Undo takes back each change to a scene.
-- The song saves these picture layers. Playback of the new layers is still in development.
+- The film export uses the same picture layers as the player at 25 frames per second.
 
 ## Related topics
 

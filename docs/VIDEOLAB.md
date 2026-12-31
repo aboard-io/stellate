@@ -3,9 +3,10 @@
 This is the implementation plan. Each section below has a test to pass before
 the next section starts. The song owns the edit. A viewer owns no settings.
 
-**Implementation status**. The song model, commands and six song migrations
-in A are in place. Continue with the removal order below. The current viewer
-does not render `song.videoLab` yet. Sections B through F describe work ahead.
+
+The player, shader table, renderer, modulation, drawing and controls live in
+`ui/video-{player,passes,render,motion,art,panel}.js`. The example is Light Wheel.
+The targets below describe the design. Verify graphics and timing on the device.
 
 ## A. Song and commands
 

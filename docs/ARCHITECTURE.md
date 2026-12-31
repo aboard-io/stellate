@@ -89,7 +89,7 @@ The browser collects what nothing points to any more. A page grows when somethin
 | --- | --- |
 | `ui/` | The web app, served as it is with no build step. `s88engine.wasm` is the engine, built by `wasm/build.sh` and checked in |
 | `ui/spl/` | Everything written in SPL: genres, songs, studios, effects, presets, lessons |
-| `src/stellate88`, `src/vse88` | The sound engine and the video engine, in C++ |
+| `src/stellate88`, `src/vse88` | Sound and the glitch kernels in C++ |
 | `src/host` | Plug-ins of other makers, opened inside the app |
 | `ops/` | How the web server is set up |
 | `tests/` | Unit tests (`*.test.mjs`), the engine's (`s88*.cpp`), the song's commands (`tests/commands`), real browsers (`tests/browser`, `tests/daw`) |
@@ -166,16 +166,12 @@ An SPL effect compiles to a verified program. Inspect a standalone effect with `
 
 Edit instruction metadata in the native initializer, in opcode order. Run `node tools/instructions.mjs --write` to update the browser table and check in both changes. The opcode enum, interpreter and independent verifiers still require engineering review. The generator rejects unfamiliar expressions.
 
-## Comparing picture programs
+## Picture tracks
 
-[Lava](../ui/spl/pictures/lava.spl) implements the two-wave Plasma setting in [Lava Lamp](../ui/backdrops/06-lava-lamp.json). The video chip schedules the phase offsets and both bends by row and column. Only the final phase sums, sines and palette mapping need both coordinates. The patch uses all 64 instructions. It costs four cycles per pixel before blending. Native Plasma costs three and also supports other wave counts and a wider range of scales. Keep the native source for the existing presets and for tight layer budgets.
-
-Run `node tests/vse88.test.mjs` to compare the two implementations in WebAssembly. The test checks all RGBA bytes of 96 frames across two sizes, including idle and pitched input. It times ticks separately from readback and checks the virtual chip charge independently. One run on Node 24, on a Mac, before December 2026, gave these median times in milliseconds. These are host observations, not a promise about playback on other devices.
-
-| Frame | Native Plasma | SPL Lava | Native cycles including blend | SPL cycles including blend |
-| --- | ---: | ---: | ---: | ---: |
-| 320 × 200 | 1.16 | 1.01 | 256,000 | 320,000 |
-| 384 × 216 | 1.50 | 1.30 | 331,776 | 414,720 |
+[VideoLab](VIDEOLAB.md) runs in the page. The player draws sources at song time,
+then the renderer mixes signals and executes the ordered stages. The final pass
+limits flashes. Room video and film export share the player. The native glitch
+kernels are independent. Test the pass plan with `node tests/video-player.test.mjs`.
 
 ## Web startup
 

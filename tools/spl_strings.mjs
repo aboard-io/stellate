@@ -49,15 +49,15 @@ const TAGS = /^#\s*@(title|about|module|focus|gallery|section)\s+(.+)$/, STUDY =
 // How long a string may be where it is shown, as tools/spl_catalog.mjs checks it: [where (a script id or a prefix
 // of one), how it was found, the most characters]. A string used in several places keeps the shortest; --apply
 // refuses a translation longer than that, and --pseudo pads only up to it.
-const LIMITS = /** @type {[string, string, number][]} */ ([
+/** @type {[string, string, number][]} */
+const LIMITS = [
   ['', '@title', 40], ['', '@about', 180], ['', '@gallery', 24], ['', '@section', 20], ['', 'design.control label=', 16], ['', 'design.control tip=', 140], // (S88Spl.metadata, S88Effect)
   ['studios/tool-', '@about', 80],
-  ['clip-mangles/', 'slider(label)', 12], ['clip-mangles/', 'choice(label)', 12], // (tools/clip_panel.mjs)
   ['libraries/studios', 'map:title', 12], ['libraries/studios', 'map:play', 80], ['libraries/studios', 'map:hint', 160],
   ['libraries/studios', 'map:label', 10], ['libraries/studios', 'map:labels', 14],
   ['loss/', 'map:tip', 80], ['loss/', 'map:label', 12], ['loss/machines', 'map:title', 16],
   ['loss/machines', 'map:hint', 104], ['loss/machines', 'map:detail', 104], ['loss/machines', 'map:listenFor', 104],
-]);
+];
 const limitOf = (/** @type {string} */ where) => { const [id, ...rest] = where.split(' '), how = rest.join(' '); let max = Infinity;
   for (const [at, h, n] of LIMITS) if (id.replace(/:\d+$/, '').startsWith(at) && how === h) max = Math.min(max, n); return max; };
 

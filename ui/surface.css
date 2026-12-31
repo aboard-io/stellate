@@ -384,3 +384,33 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 .bounce-job span { max-width:26%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .bounce-job progress { flex:1; min-width:20px; accent-color:#16735b }
 .bounce-job strong { font-variant-numeric:tabular-nums }
+
+#daw .draw > .body.picture-panel {
+  display:block; padding:var(--mod); overflow:auto; background:var(--paper,#f4f3ee)
+}
+.picture-row {display:flex; flex-wrap:wrap; gap:var(--mod); align-items:center}
+.picture-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:var(--mod); padding:var(--mod)}
+.picture-grid > * {min-width:0; min-height:45px}
+.picture-grid .pl-b {white-space:normal; overflow-wrap:anywhere; height:auto}
+.picture-plot {position:relative; margin:auto; max-width:100%; width:fit-content; overflow:hidden}
+.picture-handle {position:absolute; z-index:1; transform:translate(-50%,-50%); background:#121721bd;
+  border:2px solid currentColor; border-radius:50%; font-size:24px; touch-action:none}
+.picture-panel h3,.picture-panel p {margin:var(--mod)}
+.picture-head.rh {gap:2px}
+.picture-head > :first-child {flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.picture-strip {display:flex; flex-flow:column; justify-content:flex-end; gap:4px; flex:0 0 132px; padding:6px; background:#cef0ee}
+.picture-strip > .pl-b {min-height:45px; overflow:hidden; text-overflow:ellipsis}
+.lines .picture-strip {display:grid; grid-template-columns:1fr 1fr; align-items:center}
+.picture-back.pl-b {min-height:45px}
+.picture-panel {container:picture / inline-size; box-sizing:border-box; height:100%; min-width:0}
+.picture-panel .picture-row > .pl-b {white-space:normal; height:auto; overflow-wrap:anywhere; max-width:100%}
+.picture-work {display:grid; gap:8px; grid-template-columns:minmax(0,1fr); align-items:start}
+.picture-live,.picture-tools {min-width:0}
+.picture-panel .lab-waves {display:grid; grid-template-columns:repeat(auto-fit,minmax(68px,1fr)); min-width:0; margin:6px 0 0; gap:3px}
+.pl .picture-panel .lab-waves .mvchip {height:auto; min-height:45px; min-width:0; flex-direction:column; justify-content:center}
+.picture-panel .mvchip span {display:block; font-size:12px}
+.picture-panel input[type=color] {width:45px; height:45px}
+@container picture (min-width:720px) {
+  .picture-work {grid-template-columns:minmax(0,1.35fr) minmax(310px,1fr)}
+  .picture-live {position:sticky; top:0}
+}

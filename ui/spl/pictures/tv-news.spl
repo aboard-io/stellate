@@ -56,4 +56,3 @@ let heights = [15, 12, 13, 14]
 fittedline(report.value, typeface.selected, 182, 154, heights[typeface.value], 182, 8)
 settle(182, 154, 302, 2, speed.value)
 motion.at value=0
-motion.air layer=0 key=true

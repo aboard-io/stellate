@@ -43,7 +43,7 @@ test('C and C++ entries retain Doxygen, provenance and public declarations', () 
   assert.match(hull, /static b3HullData\* cook\(/);
   assert.match(hull, /\*\*Returns\*\* Largest gap/);
   assert.doesNotMatch(hull, /^\/$/m);
-  for (const [id, macro] of [['c-wasm-api', 'S88_API'], ['c-vse-api', 'VSE_API']]) {
+  for (const [id, macro] of [['c-wasm-api', 'S88_API']]) {
     const page = index.get(id);
     const exports = read(page.source).split('\n').filter(line => line.startsWith(macro + ' '));
     assert.equal(headings(tokens(id)).length - 1, exports.length);

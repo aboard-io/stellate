@@ -378,7 +378,6 @@ for (const path of ['lib/new/demo.html', 'lib/plain/index.html', 'lib/plain/demo
 }
 
 for (const [id, facts] of Object.entries({
-  'spl-builder-kit-video-kit': [/VSE-88/, /procedural 2D/i, /limits/i],
   'model-kind-spectra-tip': [/phase vocoder/i, /grain/i],
   'model-kind-fm6-tip': [/six/i, /32 algorithms/i, /read SysEx banks/i],
   'model-kind-fm4-tip': [/four/i, /eight waveforms/i, /read SysEx banks/i, /read-only/i],

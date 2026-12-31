@@ -3,7 +3,7 @@
   "design.tool": {
    "about": "Chooses the design tool, and so the kind of design that `design.new` makes.",
    "args": {
-    "value": "0 genre, 1 video effect, 2 music effect, 3 mangler, 4 wipe, 5 voice or 6 script."
+    "value": "0 genre, 2 music effect, 3 mangler, 5 voice or 6 script."
    },
    "example": "design.tool value=5",
    "see": [
@@ -24,18 +24,6 @@
     "design.open"
    ]
   },
-  "design.palette": {
-   "about": "Chooses the colors that a picture design draws in.",
-   "args": {
-    "value": "0 OWN, 1 FIRE, 2 ICE, 3 ACID, 4 MONO, 5 SUNSET, 6 RAINBOW, 7 MIAMI or 8 EARTH."
-   },
-   "needs": "an open design that draws a picture of its own. A design that changes a picture has no palette.",
-   "example": "design.open tool=1 value=2\ndesign.palette value=5",
-   "see": [
-    "design.pixel",
-    "vid.prog"
-   ]
-  },
   "design.instrument": {
    "about": "Gives an operator an instrument that a script has built from parts: a bow and a plate, a reed and a tube. The operator then plays by the physics of those parts.",
    "args": {
@@ -49,9 +37,7 @@
    "errors": "Refused with the reason when the parts cannot be built, for example when there are more than 32.",
    "example": "use \"parts\"\nlet i = build(\"BOWED PLATE\", [bow({force: 1}), plate({}), air({})])\ntouch(i, 0.02, 1)\nknob(i, \"BOW\", \"How hard the bow presses\", \"bow.force\", 0.6, 1.6)\ntrack.select track=1\ndesign.instrument instrument=i",
    "see": [
-    "design.use",
-    "instrument:instrument",
-    "instrument:part"
+    "design.use"
    ]
   },
   "design.dsp": {
@@ -74,23 +60,6 @@
    "ranges": {
     "defaults": "0 to 100"
    }
-  },
-  "design.pixel": {
-   "about": "Makes a picture design from a list of nodes. The program works out the color of each point of the picture.",
-   "args": {
-    "name": "The name of the design.",
-    "nodes": "A list of nodes. Each is a list of the node's name, its type, its x and its y, then a map of its inputs. An input names another node or holds a number.",
-    "palette": "The palette by name or number, as in `design.palette`. Left out, OWN.",
-    "black": "`true` keeps color 0 black. Left out, the palette decides.",
-    "knobs": "The names of its knobs, a list of up to eight.",
-    "wipe": "`true` makes a wipe and not a picture. Left out, a picture."
-   },
-   "example": "design.pixel name=\"WEAVE\" palette=\"ICE\" nodes=[[\"x\", \"X\", 30, 30], [\"y\", \"Y\", 30, 90], [\"mix\", \"XOR\", 95, 60, {a: \"x\", b: \"y\"}], [\"out\", \"OUT\", 160, 60, {v: \"mix\"}]]",
-   "see": [
-    "design.palette",
-    "design.new",
-    "vid.prog"
-   ]
   },
   "design.new": {
    "about": "Makes a design of the chosen tool and opens it. A music effect starts with its input joined to its output, and a voice starts with a sine wave.",
@@ -210,7 +179,9 @@
    },
    "needs": "an open design with a board.",
    "example": "design.open tool=5 value=0\ndesign.look name=\"NIGHT\" style=\"east\" value={plate: \"#223\", ink: \"#fff\"} wear=true",
-   "see": []
+   "see": [
+    "video.clip"
+   ]
   },
   "design.select": {
    "about": "Selects a node, so that the design page shows its settings.",
@@ -400,8 +371,7 @@
    "example": "design.open tool=2 value=16\ntrack.select track=1\ndesign.use",
    "see": [
     "design.open",
-    "design.edit",
-    "vid.prog"
+    "design.edit"
    ]
   },
   "design.edit": {
@@ -567,7 +537,6 @@
     "k": "The operator, counted from 0. Without it, the selected operator."
    },
    "see": [
-    "operators:NET",
     "design.module"
    ],
    "why": "The sound engine has to check the patch, so it runs only in the program.",
@@ -604,9 +573,7 @@
    "needs": "an open voice design.",
    "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 width=104",
    "see": [
-    "design.place",
-    "euro:eurorack",
-    "racks"
+    "design.place"
    ]
   },
   "design.place": {
@@ -625,8 +592,7 @@
    "needs": "a voice design with a case. Without one, the command changes nothing.",
    "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 width=84\ndesign.add type=\"NOISE\" id=\"tone\" module=\"TONE\" outputs={out: \"OUT\"}\ndesign.place module=\"TONE\" row=0 x=12 depth=30",
    "see": [
-    "design.case",
-    "euro:unit"
+    "design.case"
    ]
   },
   "design.own": {
@@ -637,9 +603,7 @@
    "needs": "a voice design with a case.",
    "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 width=84\ndesign.own value=\"# @module BUZZ\\ndef buzz(r, name)\\n  let m = module(r, name)\\n  return m\\nend\"",
    "see": [
-    "design.case",
-    "racks:module",
-    "euro:unit"
+    "design.case"
    ]
   },
   "design.dial": {
@@ -659,9 +623,7 @@
    "notes": "**size** and **cap** alone change the look of a knob and leave its range.",
    "example": "design.tool value=5\ndesign.new\ndesign.add type=\"GAIN\" id=\"level\" module=\"LEVEL\" knobs={amt: \"LEVEL\"}\ndesign.dial id=\"level\" name=\"amt\" unit=\"%\" low=0 high=100 cap=\"black\"",
    "see": [
-    "design.param",
-    "euro:dialed",
-    "euro:capped"
+    "design.param"
    ]
   },
   "design.side": {
@@ -675,8 +637,7 @@
    "example": "design.tool value=5\ndesign.new\ndesign.matrix\ndesign.add type=\"NOISE\" id=\"tone\" module=\"TONE\" outputs={out: \"OUT\"}\ndesign.side id=\"tone\" way=\"out\" port=0 side=\"above\"",
    "see": [
     "design.matrix",
-    "design.slider",
-    "matrix:out"
+    "design.slider"
    ]
   },
   "design.slider": {
@@ -692,8 +653,7 @@
    "example": "design.tool value=5\ndesign.new\ndesign.matrix\ndesign.add type=\"NOISE\" id=\"tone\" module=\"TONE\" outputs={out: \"OUT\"}\ndesign.side id=\"tone\" way=\"out\" port=0 side=\"above\"\ndesign.slider id=\"tone\" way=\"out\" port=0 side=\"above\" line=1",
    "see": [
     "design.side",
-    "design.link",
-    "matrix:sound"
+    "design.link"
    ]
   },
   "design.link": {
@@ -708,8 +668,7 @@
    "example": "design.tool value=5\ndesign.new\ndesign.matrix\ndesign.link row=0 side=\"below\" line=3",
    "see": [
     "design.matrix",
-    "design.slider",
-    "matrix:linked"
+    "design.slider"
    ]
   },
   "design.model": {
@@ -727,9 +686,7 @@
    "notes": "The name of a node is that of the module, a dot, and the part, as in `bow.i_force`. A part starts with `i_` for an input, `o_` for an output, and `j_` or `k_` for a joint.",
    "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 width=84\ndesign.model unit=\"bow\" module=\"BOW\" id=\"bow\"",
    "see": [
-    "euro-units:model",
-    "racks",
-    "models"
+    "video.clip"
    ]
   },
   "design.ride": {
@@ -755,9 +712,7 @@
    "notes": "Corners count from 0. Add 1 for the far end of X, 2 for Y and 4 for Z. A **path** is a map of `corners`, in the order to visit them, and `beats`, how long each step takes.",
    "example": "design.tool value=5\ndesign.new\ndesign.add type=\"GAIN\" id=\"level\" module=\"LEVEL\" knobs={amt: \"LEVEL\"}\nlet low = {\"level.amt\": 0.2}\nlet high = {\"level.amt\": 1}\ndesign.cube value={corners: [low, high, low, high, low, high, low, high], at: [0.5, 0, 0]}",
    "see": [
-    "cubes",
-    "racks",
-    "euro-cube:cubemix"
+    "video.clip"
    ]
   },
   "design.matrix": {
@@ -767,8 +722,7 @@
    "see": [
     "design.side",
     "design.slider",
-    "design.link",
-    "matrix:matrixrack"
+    "design.link"
    ]
   },
   "design.whole": {
@@ -785,13 +739,12 @@
    "example": "design.open tool=5 value=0\ndesign.whole id=\"additive\""
   }
  },
- "about": "The `design` commands make instruments, sound effects, pictures, wipes and pattern changes from small parts joined by cables. A finished design belongs to the song.",
+ "about": "Design instruments, sound effects and pattern changes from small parts joined by cables. Each design belongs to the song.",
  "intro": "A design is a board of **nodes**. Each node does one thing, such as a filter or a sum, and has inputs and outputs that are counted from 0. A **cable** carries a signal from an output to an input. There are five kinds of design, each made with its own design tool: 1 video effect, 2 music effect, 3 mangler, 4 wipe and 5 voice. Tool 0 designs genres, which [has its own page](cmd-design-genre.md), and tool 6 is the script editor. Make a design with `design.new`, or take a ready-made one with `design.open`; the other commands then change the design that is open. A song holds up to 64 designs, counted from 0.",
  "guide": [
   "effects",
   "voices",
-  "spl-mangles",
-  "spl-pictures"
+  "spl-mangles"
  ],
  "args": {
   "k": "The knob, counted from 0.",

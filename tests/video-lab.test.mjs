@@ -9,9 +9,9 @@ const loadModule = createRequire(import.meta.url);
  *    stages:{zoom?:number,cross:number}[], clips:Clip[]}[]}} Lab
  * @typedef {{
  *   S88:{song:{videoLab?:Lab},songForEngine():string},
- *   S88C:{exec(op:string,args:object,options?:object):boolean,can(op:string,args:object):boolean},
+ *   S88C:{get(op:string):unknown,exec(op:string,args:object,options?:object):boolean,can(op:string,args:object):boolean},
  *   S88Doc:{undo():void,redo():void},
- *   S88VideoLab:{kinds:object,opacity(c:Clip,at:number):number,sourceBeat(c:Clip,at:number):number},
+ *   S88VideoLab:{presets:[string,...{kind:string}[]][],kinds:object,opacity(c:Clip,at:number):number,sourceBeat(c:Clip,at:number):number},
  *   S88Schema:{readSong(song:unknown):object,validate(song:object):string[]},
  *   S88SongSpl:{write(song:object):string}, S88Footage:{idsOf(song:object):string[]},
  *   S88App:{splHost:object}, S88Spl:{run(src:string,host:object):Promise<{ok:boolean,error?:string}>}
@@ -68,6 +68,11 @@ async function script(source) {
   assert.ok(result.ok, result.error);
 }
 const engine = M.songForEngine();
+run('track',{action:'add',source:'photo:handshake.png',name:'Photo'});
+assert.equal(picture().source,'photo:handshake.png');
+D.undo();
+assert.ok(!C.get('vid.fader') && !C.get('design.pixel'));
+
 await script(`video.track action="add" name="Room"
 video.clip action="add" track=1 source="camera:3" at=4 length=12
 video.stage action="add" track=1 kind="feedback"
@@ -165,6 +170,22 @@ while (first().stages.length < 8) run('stage', {action:'add', track:1, kind:'til
 assert.ok(!C.can('video.stage', {action:'add', track:1, kind:'tile'}));
 run('stage', {action:'move', track:1, id:5, to:3});
 assert.equal(first().stages[3]?.cross, 3);
+const stroke={tool:'line',points:[0,0,.5,1],color:'#0022ff',width:.01};
+run('paint',{slot:0,sheet:{frames:[[stroke],[]],period:.25}});
+assert.ok(!C.can('video.paint',{slot:0,sheet:{frames:[[stroke]],period:0}}));
+const lane='vid.lab.1.stage.3.zoom';
+assert.ok(C.exec('auto.add',{param:lane,module:'master',points:[{bar:0,val:.4}]}));
+assert.ok(JSON.stringify(M.song).includes('"param":"'+lane+'"'));
+run('stage',{track:1,id:3,action:'remove'});
+assert.ok(!JSON.stringify(M.song).includes('"param":"'+lane+'"'));
+D.undo();
+assert.ok(JSON.stringify(M.song).includes('"param":"'+lane+'"'));
+assert.equal(new Set(V.presets.map(x=>x[0])).size,24);
+for(const [name,...effects] of V.presets) {
+  run('preset',{name,track:1});
+  assert.equal(first().stages.length,effects.length);
+  assert.ok(effects.every(x=>Object.hasOwn(V.kinds,x.kind)));
+}
 const dir = new URL('../ui/songs/', import.meta.url);
 const songs = readdirSync(dir).filter(f => f !== 'index.json' && f.endsWith('.json'));
 let migrated = 0;
@@ -179,5 +200,5 @@ for (const file of songs) {
     assert.ok(existsSync(new URL('../photos/' + photo, dir)), photo);
   }
 }
-assert.equal(migrated, 6);
+assert.equal(migrated, 7);
 console.log('VideoLab commands, undo, clocks, engine, SPL and', songs.length, 'songs passed');

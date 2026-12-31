@@ -26,8 +26,7 @@
    "example": "motion.new bars=4 palette=[[1, 15, 13, 8], [2, 12, 3, 4]]",
    "see": [
     "motion.scene",
-    "motion.add",
-    "motion.air"
+    "motion.add"
    ],
    "ranges": {
     "slot": "0 to 7",
@@ -75,8 +74,7 @@
    "needs": "a selected scene.",
    "example": "motion.new\nmotion.slot value=2",
    "see": [
-    "motion.air",
-    "vid.clip"
+    "video.clip"
    ]
   },
   "motion.bg": {
@@ -87,8 +85,7 @@
    "needs": "a selected scene.",
    "example": "motion.new\nmotion.bg value=4",
    "see": [
-    "motion.air",
-    "vid.blend"
+    "video.clip"
    ],
    "ranges": {
     "value": "0 to 255"
@@ -100,21 +97,6 @@
    "example": "motion.new\nmotion.loop",
    "see": [
     "motion.bars"
-   ]
-  },
-  "motion.air": {
-   "about": "Shows the scene on a video layer all the time, as the picture the layer plays when no cue changes it.",
-   "args": {
-    "key": "`true` also sets the layer to blend by KEY, so the scene's color 0 is clear. Left out, the blend stays as it is."
-   },
-   "needs": "a selected scene whose slot no other scene uses.",
-   "changes": "the layer's generator becomes CLIP, its slot becomes the scene's slot, and its fader goes to 255.",
-   "errors": "Refused when another scene uses the same slot. `motion.slot` moves this one.",
-   "example": "motion.new\nmotion.add kind=\"OVAL\" x=160 y=100 width=80 height=80 colour=2\nmotion.air layer=2 key=true",
-   "see": [
-    "motion.slot",
-    "vid.place",
-    "vid.blend"
    ]
   },
   "motion.track": {
@@ -338,36 +320,15 @@
     "motion.add",
     "motion.set"
    ]
-  },
-  "motion.layer": {
-   "about": "Selects a video layer and opens the motion page on it, where the layer moves, grows and turns as a whole.",
-   "example": "motion.layer layer=1",
-   "see": [
-    "vid.x",
-    "vid.zoom",
-    "motion.home"
-   ]
-  },
-  "motion.home": {
-   "about": "Puts a layer back in the middle of the screen, at its own size and facing forward.",
-   "changes": "the layer's x and y become 0, its zoom 256, its three turns 0 and its eye 256.",
-   "errors": "Refused when the layer stands that way already.",
-   "example": "vid.x layer=1 value=80\nvid.rotZ layer=1 value=20\nmotion.home layer=1",
-   "see": [
-    "motion.layer",
-    "vid.x",
-    "vid.zoom"
-   ]
   }
  },
- "about": "The `motion` commands draw animated scenes for the video layers. A scene is a stage of 320 by 200 pixels with up to 16 shapes, and each shape moves between poses that are saved at keys on a timeline.",
- "intro": "A new scene starts empty: make one with `motion.new`, add shapes with `motion.add`, and send the scene to a layer with `motion.air`. The commands work on the selected scene and the selected shape. Time inside a scene is counted in sixteenth notes from 0, so a bar holds 16. The middle of the stage is x 160, y 100, and y grows downward. A pose is saved where the cursor stands, which `motion.at` moves.",
+ "about": "The `motion` commands edit keyed shapes and paths in the drawing library.",
+ "intro": "Add a picture track and use `drawing:0` as the clip source to show slot 0. For strokes at the full size of the picture use `video.paint`.",
  "guide": [
   "video",
   "pictures"
  ],
  "args": {
-  "ch": "The video layer, counted from 0. There are four.",
   "d": "The direction. A number below 0 goes one way, 0 or more goes the other way."
  }
 }

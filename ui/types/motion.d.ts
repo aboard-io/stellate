@@ -7,8 +7,8 @@ interface MotionKey { t: number; x: number; y: number; s: number; r: number; p: 
 /** a shape on the stage */
 interface MotionShape { kind: string; col: number; fill: number; w: number; h: number; n: number; pts: number[][]; text: string; face?: number; fit?: number; clip: number; path: number[][]; follow: number; vel: number; pitch: string; keys: MotionKey[]; [k: string]: unknown }
 /** a scene: the stage, its length in bars, and its shapes */
-interface MotionScene { variation?:VidMangle; pal?: number[]; panel?: Pick<SubPanel, 'src' | 'controls'>; name: string; slot: number; bars: number; loop: number; bg: number; track: number; shapes: MotionShape[]; [k: string]: unknown }
-/** a frame drawn: 320 by 200 palette indexes, what it cost in the chip's cycles */
+interface MotionScene {  pal?: number[]; panel?: Pick<SubPanel, 'src' | 'controls'>; name: string; slot: number; bars: number; loop: number; bg: number; track: number; shapes: MotionShape[]; [k: string]: unknown }
+/** a frame drawn: palette indexes and rendering statistics */
 interface MotionFrame { px: Uint8Array; pixels: number; cost: number; tris: number; [k: string]: unknown }
 /** window.S88Motion (pure) */
 interface S88MotionApi { [k: string]: any; render(sc: MotionScene, t: number, o?: any): MotionFrame }
@@ -24,6 +24,7 @@ interface PictureDraft extends PictureBuild {
   src:string; base:Song; k:number; at:number; playing:boolean; clock:number; error:string;
 }
 interface MotionApp {
+  atStep(s:Song,k:number,t:number,surface?:DrawingSurface):ReturnType<MotionApp["render"]>;
   sceneNames(s:Song):string[];
   sceneRoute(s:Song,k:number):string;
   nextScene(s:Song): number;
@@ -35,10 +36,3 @@ interface MotionApp {
 interface Window { S88Motion: S88MotionApi; }
 interface S88AppApi { motion: MotionApp }
 interface UiState { motion?: { scene: number; sel: number; at: number } }
-interface VidVideo { motion?: (MotionScene | null)[] }
-interface VidApi {
-  /** the scene that plays into this slot (43.33): the clip under it (the slot's own, or a blank one), its scene list
-   * for the chip, its time now in 256ths of a sixteenth (null: the song's own clip plays) */
-  liveScene?(s: Song, slot: number): { clip: VidClip; list: Int32Array; t: number } | null;
-  libTarget(o?: any): any;
-}

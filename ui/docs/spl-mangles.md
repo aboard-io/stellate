@@ -258,16 +258,8 @@ The mangles that STELLATE has are written in the same language. Read [Octave](#s
 
 ## Changing a clip of video
 
-A picture on the video track has no block of its own. The command [`vid.mangle`](ref/cmd-video.md#vid-mangle) changes how one clip plays: its speed, its direction, its loop and its crop.
+Use [VideoLab](video.md#videolab) to change a clip’s speed, loop and timing.
 
-```spl
-song.init
-vid.place layer=0 bar=0 backdrop="SUNSET DRIVE"
-vid.mangle cue=0 reset=1 reverse=1 rate=200 mirror=1
-say here.clip
-```
-
-[Picture programs](spl-pictures.md#change-one-clip) lists the settings.
 
 ## Limits
 

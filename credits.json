@@ -428,7 +428,7 @@
       "author": "Alon Zakai and Emscripten contributors",
       "license": "MIT OR NCSA",
       "home": "https://emscripten.org/",
-      "files": ["wasm/build.sh", "ui/s88engine.js", "ui/s88fit.js", "ui/vse88.js"],
+      "files": ["wasm/build.sh", "ui/s88engine.js", "ui/s88fit.js"],
       "text": "wasm/emscripten.LICENSE",
       "in": ["app", "build"],
       "group": "page"

@@ -397,7 +397,6 @@ function build(M) {
     mixWas: nul(obj({}, { open: true })), // what the song's console set here and what was there before it (ui/consoles.js). The engine is not sent it
     kindWas: nul(obj({}, { open: true })), // the sound it last had of each kind it is not on now, by kind (ui/sound-kinds.js). The engine is not sent it
     midiKnobs: obj({}, { open: true }), // the settings of it that follow a MIDI controller, by the controller's number: a place in the track (ui/os/app/midi-knobs.js)
-    vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
     // an AUDIO track's clips (section 44.1): a take (media, by id) placed at a sixteenth, trimmed, looped, faded
     clips: arr(obj({ media: int(1, 0x7FFFFFFF, 1), at: num(0, 1 << 20, 0), from: int(0, 0x7FFFFFFF, 0), len: int(0, 0x7FFFFFFF, 0), loops: int(1, 64, 1),
       fadeIn: int(0, 0x7FFFFFFF, 0), fadeOut: int(0, 0x7FFFFFFF, 0), gain: num(-60, 24, 0), lock: bit(1), bpm: num(M.BPM_MIN, M.BPM_MAX, 120),
@@ -447,44 +446,12 @@ function build(M) {
   S.section = obj({ on: int(1, 256, 1), grown: bit(0), picture: nul(any(null)), entrance: nul(any(null)), scene: str(16, 's1'), bars: int(1, 256, 4), repeat: int(1, 64, 1), pc: arr(int(-1, 15, -1), 0, maxT), vowel: arr(oneOf(['', 'WORDS', 'AH', 'EH', 'EE', 'OH', 'OO'], ''), 0, maxT), transition: nul(S.transition) }, { req: ['scene', 'bars'] });
   const table = obj({ name: str(24, 'USER 1'), frames: arr(str(400, ''), 1, 64), dims: arr(int(1, 64, 1), 3, 3),
     design: int(-1, 63, -1) }); // (section 49, VOICE DESIGN: the voice design it was printed from, song.micro's; -1 none, drawn)
-  // the VSE-88's video (docs/STELLATE88.md 43.5; missing: no picture): four channels, each a voice of the video chip
-  // A saved generator carries its own picture settings. The layer owns the mix and placement.
-  const generatorFields = { gen: oneOf(['BARS', 'PLASMA', 'CYCLE', 'TUNNEL', 'STARS', 'NOISE', 'CUBE', 'WORDS', 'CLIP', 'GRID', 'SWOOP', 'GLOBE', 'FLARE', 'LASER', 'USER'], 'BARS'), seed: int(1, 9999, 1), speed: int(0, 255, 64),
-    text: str(49, ''), font: oneOf(['SANS', 'WIDE', 'SERIF', 'PIXEL', 'NEWS', 'ROUND', 'SCRIPT', 'TECHNO', 'SLAB', 'TERMINAL', 'SPORT', 'STENCIL', 'BLOCK', 'DOTS', 'OUTLINE', 'STRIPES', 'SLANT', 'SHADOW', 'BUBBLE', 'TALL'], 'SANS'), look: oneOf(['CHROME', 'AIRBRUSH', 'NEON', 'SOLID'], 'CHROME'),
-    k: arr(int(0, 255, 0), 0, 8), // (43.15) its source page's settings, 0 each the generator's own
-    prog: int(-1, 63, -1) };
-  S.vidChannel = obj({ ...generatorFields, fader: int(0, 255, 0),
-    blend: oneOf(['ADD', 'MULTIPLY', 'SCREEN', 'DIFFERENCE', 'KEY'], 'ADD'), mute: bit(0), solo: bit(0),
-    env: obj({ on: bit(0), a: int(0, 120, 2), d: int(0, 120, 6), s: int(0, 255, 200), r: int(0, 120, 12) }), x: int(-320, 320, 0), y: int(-200, 200, 0), zoom: int(32, 1024, 256),
-    // (43.8) WORDS: what it says (two lines at a '/'), its font and look (43.10); CLIP: the slot, its loop, back and forth; the followers: what starts the envelope
-    // (the track's notes, or also each syllable it sings), and the track's level on the opacity
-    clip: int(0, 2147483647, 0), loopA: int(0, 63, 0), loopB: int(0, 64, 0), ping: bit(0), trig: oneOf(['NOTES', 'SYLLABLES'], 'NOTES'), level: bit(0),
-    // (43.19) the DVE: the channel turned about X, Y and Z, in degrees (all 0: flat), seen from EYE pixels in front
-    rotX: int(-360, 360, 0), rotY: int(-360, 360, 0), rotZ: int(-360, 360, 0), eye: int(64, 1024, 256),
-    // (43.20) its pixel designs (song.micro's): a USER source's, the effect over it, its own wipe; -1 none
-    fx: int(-1, 63, -1), wprog: int(-1, 63, -1) });
-  // the master's effects (43.8, 43.15): TRAILS (SMEAR), FRAME ECHO (STUTTER: every n frames, mixed back), PULSE (a soft swell on the
-  // beat: 0 off, then 1 BAR, 2 BEATS, 1 BEAT; DEPTH at most a quarter to white), SCANLINES, the SCREEN's look. STROBE: an old song's, read as PULSE
-  S.vidMaster = obj({ trails: int(0, 255, 0), echo: int(0, 60, 0), echoMix: int(0, 255, 128), strobe: int(0, 4, 0), pulse: int(0, 3, 0), depth: int(0, 64, 32), scan: int(0, 255, 0),
-    screen: oneOf(['SHARP', 'SOFT', 'TV'], 'SHARP'), aa: oneOf(['OFF', 'LOW', 'HIGH'], 'LOW') }); // (aa: ANTIALIAS, 43.36: the chip smooths the picture's edges)
-  const clipVariation = obj({ rate:int(25,400,100), offset:int(0,255,0), repeat:int(0,256,0), reverse:bit(0),
-      stride:int(-256,256,0), alternate:bit(0), flip:bit(0), hold:bit(0), mirror:bit(0), crop:int(100,400,100), cycle:int(0,64,0), bypass:bit(0) });
-  // a cue (43.8, the video lane): at a bar, a channel cut or wiped in or out over beats, a wipe from the pattern generator's 372
-  S.vidCue = obj({
-    join: bit(0),
-    generator: int(-1,2147483647,-1), mangle: clipVariation,
-    slot: int(-1, 2147483647, -1), bar: int(0, 999, 0), ch: int(0, 3, 0), do: oneOf(['CUT IN', 'CUT OUT', 'WIPE IN', 'WIPE OUT', 'WORDS'], 'CUT IN'), wipe: int(-2, 371, 0), beats: int(1, 64, 4),
-    // (43.10) the wipe's edge: SOFT, BORDER in one of eight colours, REVERSE
-    soft: int(0, 64, 0), border: int(0, 32, 0), bcol: int(0, 7, 0), rev: bit(0),
-    // (text on a cue) WORDS: from its bar the channel says text, until its next WORDS cue ('' gives it back its own)
-    text: str(49, '') });
-  // a clip (43.8): up to 64 frames at 320 x 200, a palette of 256 (12-bit), the frames run-length coded in base64
-  S.vidClip = obj({ variation: clipVariation, name: str(24, 'CLIP'), n: int(1, 64, 1), pal: arr(int(0, 4095, 0), 256, 256), data: str(4000000, ''),
+  S.vidClip = obj({ name: str(24, 'CLIP'), n: int(1, 64, 1), pal: arr(int(0, 4095, 0), 256, 256), data: str(4000000, ''),
     note: str(200, ''), url: str(200, ''), info: str(200, ''), // (43.16: what the clip is, where it came from; info: the first songs' one line)
     title: str(60, ''), year: str(12, ''), cat: str(24, ''), licence: str(40, ''),
     // (43.18) PAINT's: a string a frame (each the frame's pairs, as data), in place of data; and colour cycling, ranges of
     // the palette turned round as it plays (rate: steps a second, or with beat steps a beat; rev: the other way)
-    beats: int(0, 16, 0), fd: arr(str(180000, ''), 0, 64), cycle: arr(obj({ lo: int(0, 255, 1), hi: int(0, 255, 1), rate: int(0, 255, 0), beat: bit(0), rev: bit(0), on: bit(1) }), 0, 4) });
+    beats: int(0, 16, 0), fd: arr(str(1920 * 1080 * 8 / 3, ''), 0, 64), cycle: arr(obj({ lo: int(0, 255, 1), hi: int(0, 255, 1), rate: int(0, 255, 0), beat: bit(0), rev: bit(0), on: bit(1) }), 0, 4) });
   // Motion (43.33): a scene of shapes on the stage, each with keys on a timeline in sixteenths (a key
   // is a whole pose and the tween that leaves it), drawn each frame into a clip slot a channel's CLIP source plays
   const motPt = arr(int(-999, 999, 0), 2, 2);
@@ -495,16 +462,12 @@ function build(M) {
     keys: arr(S.motKey, 1, 32),
   }, { req: ['kind', 'keys'] });
   S.motScene = obj({
-    variation: clipVariation,
     panel: obj({ src: str(20000, ''), controls: arr(panelControl, 0, 6) }, { req: ['src', 'controls'] }),
     // Addresses 0..7 use a Paint backing. Higher addresses identify
     // independent scenes whose palette travels with the display list.
     pal: arr(int(0,4095,0),256,256),
     name: str(16, 'SCENE'), slot: int(0, 2147483647, 7), bars: int(1, 16, 2), loop: bit(1), bg: int(0, 255, 0), track: int(-1, maxT - 1, -1), shapes: arr(S.motShape, 0, 16),
   }, { req: ['shapes'] });
-  // Video channel 1 is the top layer.
-  S.video = obj({ v: int(2, 2, 2), fps: oneOf([30, 25], 30), wide: bit(0), channels: arr(S.vidChannel, 4, 4), generators: arr(obj({name:str(24,'SCENE'), variation:clipVariation, ...generatorFields}),0,2147483647), master: nul(S.vidMaster), cues: arr(S.vidCue, 0, 8000), clips: arr(nul(S.vidClip), 0, 2147483647), motion: arr(nul(S.motScene), 0, 2147483647),
-    kara: nul(obj({ on: bit(0), t: int(-1, maxT - 1, -1), bars: bit(1) })) }); // karaoke: the lines of the track that sings, over the picture
   // meter.step: the grid's steps in one beat of a cycle, 0 when a bar is the grid's own sixteen. turned: a cycle
   // that ends on its heavy stroke, laid with that stroke on the bar's first beat (S88World.fit). theory: what the song took
   // from ui/spl/theory, by id (S88World.now says which of them it still keeps to)
@@ -559,7 +522,8 @@ function build(M) {
       eq: eqS }), // (section 35: the master EQ; missing: flat)
     optics: nul(obj({ sways: arr(any([]), 0, 32) }, { open: true })), // (which LFOs move the dials of what is on the Table: [slot, dial, LFO, how far], ui/os/app/optics.js)
     videoLab: nul(any(null)),
-    film: nul(any(null)), video: nul(S.video), // the VSE-88 (section 43)
+    film: nul(any(null)),
+    drawings: nul(obj({clips:arr(nul(S.vidClip),0,65536),motion:arr(nul(S.motScene),0,65536)})),
     // KEY ZONES (section 59): the keys of MIDI in and the screen's keyboard sent to tracks: t the track, lo..hi the keys,
     // ch the MIDI channel (0 any), tr semitones (a DRUMS track: its LOW key is pad 1), vlo..vhi the velocities it takes,
     // pedal the sustain pedal reaches it, thru the port (1..4, 0 OFF) its keys go out on as played (section 60.5).
@@ -606,7 +570,7 @@ function build(M) {
     automation: arr(obj({
       id: str(32, 'a1'),
       name: str(32, 'AUTOMATION'),
-      target: obj({ track: int(0, maxT - 1, 0), param: str(32, 'cutoff'), label: str(24, ''), k: int(0, maxB - 1, 0), lo: num(-1000, 10000, 0), hi: num(-1000, 10000, 100), module: str(32, ''), knob: str(32, '') }, { open: true }),
+      target: obj({ track: int(0, maxT - 1, 0), param: str(96, 'cutoff'), label: str(24, ''), k: int(0, maxB - 1, 0), lo: num(-1000, 10000, 0), hi: num(-1000, 10000, 100), module: str(32, ''), knob: str(32, '') }, { open: true }),
       mode: oneOf(['override', 'offset'], 'override'),
       on: bit(1),
       points: arr(obj({ bar: num(0, 9999, 0), val: num(0, 1, 0.5), curve: oneOf(['linear', 'exp', 'log', 'smooth', 'step'], 'linear') }, { req: ['bar', 'val'] }), 0, 256),

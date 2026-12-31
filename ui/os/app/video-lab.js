@@ -24,7 +24,8 @@ function track(lab, a) {
       opacity: 1, blend: 'over', x: .5, y: .5, size: 1, turn: 0,
       clips: [], stages: [], routes: [],
       signals: [{ source: 'self', mode: 'mix', level: 1, cutoff: .5, softness: 0 }] });
-    return true;
+    const added=lab.tracks.at(-1);
+    return !a.source || !!added && clip(lab,added,a);
   }
   if (a.action === 'move') return move(lab.tracks, a.track, a.to);
   if (a.action !== 'remove' || !lab.tracks.some(t => t.id === a.track)) return false;
@@ -124,6 +125,10 @@ function clip(lab, t, a) {
 }
 /** @param {PictureLab} lab @param {string} op @param {CommandArgs} a */
 function change(lab, op, a) {
+  if (op === 'paint') {
+    (lab.sheets ||= {})[a.slot] = O.clone(a.sheet);
+    return true;
+  }
   if (op === 'track') return track(lab, a);
   if (op === 'set') {
     if (a.address === 'vid.lab.shape') { lab.shape = a.value; return true; }
@@ -150,6 +155,17 @@ function change(lab, op, a) {
   if (!t) return false;
   switch (op) {
     case 'clip': return clip(lab, t, a);
+    case 'preset': {
+      const patch=V.presets.find(([name])=>a.name===name);
+      if (!patch) return false;
+      for (const old of t.stages) disconnect(t,'stage.'+old.id);
+      t.stages=[];
+      for (const spec of patch.slice(1)) {
+        if (typeof spec==='string' || !stage(lab,t,{action:'add',kind:spec.kind})) return false;
+        Object.assign(t.stages[t.stages.length-1]||{},spec);
+      }
+      return true;
+    }
     case 'stage': return stage(lab, t, a);
     case 'signal':
       if (!(a.socket >= 0 && a.socket < 4)) return false;
@@ -174,18 +190,28 @@ function change(lab, op, a) {
 function plan(s, op, a) {
   const lab = O.clone(s.videoLab ?? { shape: 'wide', next: 1, tracks: [] });
   if (!change(lab, op, a) || !V.valid(lab, s.tracks.length)) return [];
-  return O.equal(lab, s.videoLab) ? [] : [O.set(['videoLab'], lab)];
+  if (O.equal(lab,s.videoLab)) return [];
+  const ops = [O.set(['videoLab'],lab)];
+  const lanes = s.automation?.filter(l => {
+    const address=l.target.param;
+    if (!address.startsWith('vid.lab.')) return true;
+    return lab.tracks.some(t=>V.control(t,address));
+  });
+  if (lanes && lanes.length!==s.automation?.length) ops.push(O.set(['automation'],lanes));
+  return ops;
 }
 /** @param {string} op @param {Record<string,string>} args @returns {CommandSpec} */
 const edit = (op, args) => ({
-  id: 'video.' + op, args, writes: ['videoLab'], icon: 'pVid',
+  id: 'video.' + op, args, writes: ['videoLab','automation'], icon: 'pVid',
   label: () => msg('videolab-' + op), tip: () => msg('videolab-' + op + '-tip'),
   when: (c, a) => !!plan(c.s, op, a).length,
   whyNot: () => msg('videolab-invalid'),
   run: (c, a) => plan(c.s, op, a),
 });
 C.defs('vid', [
-  edit('track', { action: 'str', track: 'int?', name: 'str?', to: 'int?' }),
+  edit('preset', { track:'int', name:'str' }),
+  edit('paint', { slot: 'int', sheet: 'obj' }),
+  edit('track', { action: 'str', track: 'int?', name: 'str?', to: 'int?', source:'str?' }),
   edit('clip', { action: 'str', track: 'int', id: 'int?', source: 'str?', at: 'num?', len: 'num?',
     by: 'num?', other: 'int?', fadeIn: 'num?', fadeOut: 'num?', points: 'list?' }),
   edit('signal', { track: 'int', socket: 'int', source: 'str' }),

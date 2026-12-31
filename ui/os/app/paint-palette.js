@@ -56,10 +56,7 @@ PM.safePal = pal => pal.map(PM.safe);
 // colours move up the range. rev 1: entry a + i shows a + ((i + s) mod n), down it. A new palette; the one given is
 // left as it is
 PM.cyclePal = (pal, cycles, seconds, beats) => PM.cycleBy(pal, cycles, (rate, beat) => Math.floor(beat ? beats * rate : seconds * rate));
-// The chip's own form, exact in integers: t the frame period (0 the first), fps its frame rate, tempo in hundredths
-// of a beat a minute; steps = floor(t rate / fps), or with beat floor(t tempo rate / (6000 fps)). The seconds and
-// beats in floating point above can land a hair under a whole step that this lands on; the VSE-88 is held to this one
-// (tests/vse88.test.mjs) and PREVIEW shows it
+// Integer clock for palette changes on exact frame boundaries.
 PM.cycleAt = (pal, cycles, t, fps, tempo) => PM.cycleBy(pal, cycles, (rate, beat) => Math.floor(beat ? t * tempo * rate / (6000 * fps) : t * rate / fps));
 // the turning itself, the steps of each range given by stepsOf(rate, beat)
 PM.cycleBy = (pal, cycles, stepsOf) => {
@@ -99,7 +96,7 @@ PM.twitter = (px, w, h, pal, step = PM.TW_STEP, run = PM.TW_RUN) => {
 if (typeof module !== 'undefined' && module.exports) module.exports = PM;
 // ======================================================================= the paint program's part (not node's)
 const A = root.S88App; if (!A || !A.paint) return;
-const C = root.S88C, PT = A.paint, vid = A.vid, clamp = root.S88Host.clamp;
+const C = root.S88C, PT = A.paint, vid = A.drawings, clamp = root.S88Host.clamp;
 Object.assign(PT, { palMaths: PM, cyclePal: PM.cyclePal, cycleAt: PM.cycleAt, spread: PM.spread, legal: PM.legal, illegal: PM.illegal, safe: PM.safe, safePal: PM.safePal, twitter: PM.twitter });
 PT.cycleUi = () => { const o = PT.ui().opt; return /** @type {PaintCycleUi} */ (o.CYCLE || (o.CYCLE = { sel: 0 })); };
 PT.READY = ['DEFAULT', 'GREYS', 'TV SAFE'];

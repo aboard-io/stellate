@@ -1,8 +1,3 @@
-// STELLATE 88 core: PAINT, the VSE-88's paint program (docs/STELLATE88.md 43.18): its model and commands, no drawing.
-// A picture is a slot of the clip memory: a clip's frames are its
-// pages (an animation, a flipbook), its palette is the picture's 256 of 4,096, and index 0 is the key a KEY channel
-// lets the picture under show through. So a picture is played by a channel's CLIP source as any clip is, layered,
-// blended and wiped in the channel mixer, and counted against the clip memory.
 // Each tool is a pure function of the pointer's points over the frame's pixels (apply(bm, pts, o), raster.js's
 // bitmaps): the view previews it as the pointer moves, and the stroke is the command paint.stroke, which replays it on
 // the frame and stores the frame: one undo step. A frame is kept in the song as its own string (clip.fd), so a stroke
@@ -16,7 +11,7 @@ const St = window.S88State;
 const U = St.U;
 const R = window.S88Raster;
 const DV = window.S88Dve;
-const vid = A.vid;
+const vid = A.drawings;
 const PT = A.paint = /** @type {PaintApi} */ ({});
 PT.W = vid.CW;
 PT.H = vid.CH;
@@ -203,7 +198,7 @@ window.S88Doc.listeners.push(()=>{
   const u=U.paint;
   if (u && u.slot>=vid.CLIP_SLOTS && !PT.clip(window.S88.song,u.slot)) selectPainting(0);
 });
-const painting = () => vid.VIEWS[vid.ui().view] === 'PAINT';
+const painting = () => !!U.paint;
 PT.beatLabels = ['FREE', '1 BEAT', ...Array.from({ length: 15 }, (_, k) => (k + 2) + ' BEATS')];
 C.defs('vid', [
   { id: 'paint.exchange', args: {}, keys: ['x'], shadows: ['keys.octUp'], label: 'SWAP INKS', noIcon: 'two swatches',
@@ -221,19 +216,6 @@ C.defs('vid', [
     when: (c, a) => !!PT.clip(c.s, beatSlot(a)), whyNot: 'Draw a picture first', needs: c => has(c) ? null : ['paint.stroke', { pts: [[12, 12]] }],
     get: (c, a) => PT.clip(c.s, beatSlot(a))?.beats || 0, opts: () => PT.beatLabels, gen: (c, r) => has(c) ? { value: rnd(r, 17) } : null,
     run: (c, a) => vid.setOps(c.s, ['clips', beatSlot(a), 'beats'], clamp(a.value | 0, 0, 16)) },
-  { id: 'paint.air', args: { ch: 'int' }, label: (c, a) => 'SET LAYER ' + (a.ch + 1), short: (c, a) => String(a.ch + 1), noIcon: 'channel number',
-    tip: (c, a) => 'Make this painting the default on layer ' + (a.ch + 1) + ' and show the full loop',
-    when: (c, a) => has(c) && a.ch >= 0 && a.ch < 4 && A.motion.slotScene(c.s, PT.ui().slot) < 0,
-    whyNot: c => has(c) ? 'A Motion scene plays in this slot. Choose a different slot for the animation.' : 'Draw a picture first',
-    needs: c => has(c) ? null : ['paint.stroke', { pts: [[12, 12]] }],
-    on: (c, a) => { const ch = vid.chan(c.s, a.ch); return ch.gen === 'CLIP' && ch.clip === PT.ui().slot && !!ch.fader && !ch.mute; },
-    gen: (c, r) => has(c) ? { ch: rnd(r, 4) } : null,
-    run: (c, a) => {
-      const k = vid.knobs(c.s, a.ch).slice(); k[5] = k[6] = k[7] = 0;
-      const ch = { ...vid.chan(c.s, a.ch), gen: 'CLIP', clip: PT.ui().slot, mute: 0, fader: 255, speed: 64, loopA: 0, loopB: 0, ping: 0, k };
-      vid.ui().sel = a.ch;
-      return vid.setOps(c.s, ['channels', a.ch], ch);
-    } },
   { id:'paint.new',args:{copy:'int?'},label:'NEW PAINTING',icon:'plus',
     tip:(c,a)=>a.copy?'Copy all frames and colours into a new painting':'Make an independent painting for the sequence',
     when:(c,a)=>!a.copy || has(c),whyNot:'Draw a picture before copying it',gen:()=>({}),

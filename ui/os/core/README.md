@@ -76,10 +76,7 @@ headless (`tests/core.test.mjs`).
   that wire, turn, add, move and remove them (`editOps`, `mountOps`). The `design.*` commands and the Studio's rack page share it.
 - **`S88MicroFrame`**: the microcode's frame instructions (spec 49.6): spectra on a hop (FFT, IFFT, the bin
   instructions), convolution (CONV, the convolver), the factory's impulses; `S88Micro`'s verifier and machine call it.
-- **`S88Pix`**: the VSE-88's pixel microcode (spec 43.20): its instructions (`OPS`, held to the chip's by
-  vse88.test.mjs), `verify`, `cost`, `encode` (the chip's integers), `run` (one pixel, as the chip gets it),
-  `listing`, and `compile(graph, name, kind)`: VIDEO EFFECT and WIPE DESIGN's patch to a USER source, effect or wipe;
-  the machine's own as patches (`GEN_OWN`, `FX_OWN`).
+- **`S88Literal`** reads literal SPL arguments for catalog indexing and editor hints.
 - **`S88Note`**: MANGLER DESIGN's note microcode (spec 49): its instructions (`OPS`, held to the engine's by
   note.test.mjs), `verify`, `run` (one note, as the engine runs it), `listing`, `hash32` (the engine's dice), and
   `compile(graph, name)`: the patch to a USER mangle that changes each note (OUT) or makes one a step (MAKE); the
@@ -128,7 +125,7 @@ headless (`tests/core.test.mjs`).
 | `ask.js` | `C.run`, `C.heard`, `C.hints` and `C.help`: a command asked for and answered in words, and the help |
 | `spl-test.js` | S88SplTest: tests written in SPL. What judges an `expect`, makes up values for a test that holds for any, runs a test and says what went wrong |
 | `spl.js`, `spl-fmt.js`, `spl-effect.js`, `spl-bands.js`, `spl-path.js`, `spl-mangle.js` | SPL: the language, formatter, effects, their signal path, mangles |
-| `micro.js`, `micro-frame.js`, `micro-note.js`, `micro-pix.js` | The microcode of effects, notes and pictures |
+| `micro.js`, `micro-frame.js`, `micro-note.js` | The microcode of effects and notes |
 | `micro-ported.js`, `micro-voices.js`, `micro-pictures.js` | Made from the scripts in `ui/spl` by `npm run spl:index`. Edit the scripts |
 | `png.js`, `instrument.js`, `fm.js`, `lib.js` | Files in and out |
 

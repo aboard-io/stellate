@@ -2,18 +2,22 @@
 // the sound are on one reel: the same place, the same wear. Defines window.S88VideoTape.
 (function (root) {
 'use strict';
+/** @param {number} x */
 const wrap = x => x - Math.floor(x);
+/** @param {number} w @param {number} h */
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 /** the page itself: the Room is drawn in a frame of it */
 const page = () => { try { return root.parent.S88Surface ? root.parent : root; } catch (e) { return root; } };
 /** all that draws the film (its shapes, its effects, its picture chip) comes when a television first asks for it */
-let drawn = 0, coming = null;
+let drawn = 0;
+ /** @type {Promise<void>|null} */
+let coming = null;
 const sure = () => coming || (coming = Promise.resolve(page().S88Surface?.page?.g?.X?.videoReady?.()).catch(() => {}).then(() => { drawn = 1; rest.of = null; for (const q of tvs.values()) ++q.rev; }));
 /** the film the pictures come from */
 const film = () => { const V = root.S88VideoEngine, song = root.S88.song; return page().S88Video?.project() || V.filmProject(song) || V.createDefaultProject(); };
 /** the tape: the song's here, or, on a page whose Tape Table runs in a window of its own, the one it was given */
 const here = { engine: { call: (...a) => root.S88.call(...a) }, table: () => root.S88.song.tapeTable };
-const tapeMap = async tape => { const s = await tape.engine.call('tableMap', 2048, 0, 1, 1), data = typeof s === 'string' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : []; return data.length === 2048 * 5 ? data : null; };
+const tapeMap = async (/** @type {typeof here} */ tape) => { const s = await tape.engine.call('tableMap', 2048, 0, 1, 1), data = typeof s === 'string' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : []; return data.length === 2048 * 5 ? data : null; };
 // ---------------------------------------------------------------- the televisions of the room (ui/table/things/screen)
 // What one shows is worked out for a frame of the film, of which there are 25 a second from the song's first beat: a television shows
 // the frame before (docs/ROOM-PLAN.md, 5 and 6), so asking twice gives the same picture. On the tape is the frame that was being filmed
@@ -21,12 +25,20 @@ const tapeMap = async tape => { const s = await tape.engine.call('tableMap', 204
 // there. No pictures are kept. The wear is the sound's own: the same numbers of the same place on the reel.
 const FPS = 25, TV = [384, 216], TAPED = [192, 108], SNOW = 40;
 const V = () => root.S88VideoEngine, tvs = new Map(), rest = {}; let reel = null, reels = 0, asked = 0, waiting = false, snow = null;
+/** @param {number} n */
 const beatOf = n => n / FPS * (Number(root.S88.song.bpm) || 120) / 60, frameAt = beat => Math.floor(beat * 60 / (Number(root.S88.song.bpm) || 120) * FPS + 1e-6);
 /** whether the effects that one scene goes over into the next with are here: without them it is a plain cut. Those that do not come are not waited for */
 let wiped = 0; const wipes = () => { const G = page().S88VideoGlitch; if (!G || G.ready() || G.backend() === 'js' || wiped === 2) return true; if (!wiped) { wiped = 1; Promise.resolve(G.load()).catch(() => {}).then(() => { wiped = 2; }); } return false; };
 /** the song's own picture at a beat, on a canvas. false: something in it has not come yet */
-function songAt(out, beat) {
+function songAt(/** @type {HTMLCanvasElement} */ out, /** @type {number} */ beat) {
   const E = V(), song = root.S88.song, bar = beat / 4; if (rest.of !== song) { rest.of = song; rest.film = film(); }
+  if (song.videoLab?.tracks.length) {
+    /** @type {Promise<unknown>[]} */
+    const waits = [], seconds = page().S88Pictures.seconds(song,beat);
+    if(page().S88Pictures.needsFilm(song.videoLab)) page().S88Vision.source(song,'dry',seconds,out,(/** @type {Promise<unknown>} */ p)=>waits.push(p));
+    page().S88Pictures.render(song,out,beat,false,waits);
+    return !waits.length;
+  }
   const p = rest.film, at = p && E.resolveAtBar(p, bar); if (!at) return false; E.setShape(p.shape || 'WIDE');
   const g = out.getContext('2d'), k = Math.min(out.width / E.W, out.height / E.H), w = E.W * k, h = E.H * k, put = c => { g.fillStyle = '#000'; g.fillRect(0, 0, out.width, out.height); g.drawImage(c, (out.width - w) / 2, (out.height - h) / 2, w, h); }, /* (a square or a tall film whole, between two dark sides) */ sheet = k => (rest[k] && rest[k].width === E.W && rest[k].height === E.H ? rest[k] : (rest[k] = Object.assign(page().document.createElement('canvas'), { width: E.W, height: E.H })));
   const draw = (c, i, frac) => E.still(c, p.scenes[i], frac, beat * 60 / (Number(song.bpm) || 120), root.S88NewSchool.clock(song, bar), { bpm: Number(song.bpm) || 120 }); const b = sheet('b'); if (!draw(b, at.sceneIdx, at.localFrac)) return false;
@@ -35,9 +47,9 @@ function songAt(out, beat) {
   put(b); return true;
 }
 /** what is filmed at a beat: 0 the song's own picture, else the camera that stands at place n - 1 of the room (ui/room/optics-film.js), if there is one */
-function filmed(out, shows, beat) {
+function filmed(/** @type {HTMLCanvasElement} */ out, /** @type {number} */ shows, /** @type {number} */ beat) {
   const F = shows > 0 ? root.S88RoomFilm : null, ref = 'camera:' + (shows - 1), one = F && F.list().some(q => q.ref === ref) ? F.film(ref) : null; if (!one) return songAt(out, beat);
-  const s = one.shot(beat, 384, 216); if (!s) return false; out.getContext('2d').drawImage(s.image, 0, 0, out.width, out.height); return true;
+  const s = one.shot(beat, 384, 216); if (!s) return false; out.getContext('2d')?.drawImage(s.image, 0, 0, out.width, out.height); return true;
 }
 /** the picture as it is read from the tape: each line from its own bit of it, which has its own wear */
 function worn(out, src, place, map) {

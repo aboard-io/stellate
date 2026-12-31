@@ -9,23 +9,11 @@
    "needs": "a picture in the slot.",
    "example": "paint.slot value=0\npaint.stroke points=[[40, 100], [280, 100]] tool=\"LINE\" colour=1\npaint.addFrame\npaint.beats value=2",
    "see": [
-    "paint.addFrame",
-    "vid.fps"
+    "paint.addFrame"
    ],
    "ranges": {
     "value": "1 to 16"
    }
-  },
-  "paint.air": {
-   "about": "Shows the picture on a video layer all the time, as the picture the layer plays when no cue changes it.",
-   "needs": "a picture in the selected slot.",
-   "changes": "the layer's generator becomes CLIP, its slot becomes the selected slot, and its fader goes to 255.",
-   "example": "paint.slot value=0\npaint.stroke points=[[60, 60], [260, 140]] tool=\"SOLIDOVAL\" colour=2\npaint.air layer=2",
-   "see": [
-    "vid.clip",
-    "vid.place",
-    "motion.air"
-   ]
   },
   "paint.new": {
    "about": "Makes a painting of its own beside the eight shared slots, and selects it. No other picture can take its place.",
@@ -34,8 +22,7 @@
    },
    "example": "paint.new",
    "see": [
-    "paint.slot",
-    "vid.place"
+    "paint.slot"
    ]
   },
   "paint.slot": {
@@ -527,8 +514,7 @@
    },
    "example": "paint.move.eye value=128",
    "see": [
-    "paint.move.dz",
-    "vid.eye"
+    "paint.move.dz"
    ],
    "ranges": {
     "value": "64 to 1024"
@@ -750,8 +736,7 @@
    "example": "paint.text.face value=2",
    "see": [
     "paint.text.words",
-    "paint.text.size",
-    "vid.font"
+    "paint.text.size"
    ]
   },
   "paint.text.size": {
@@ -858,14 +843,13 @@
    ]
   }
  },
- "about": "The `paint` commands draw the pictures that the video layers show. A picture is 320 by 200 pixels in 256 colors, and it can hold up to 64 frames for an animation.",
- "intro": "The commands work on the picture in the selected slot, on the frame that is shown, with the selected tool and colors. There are eight shared slots, counted from 0, and `paint.new` makes more paintings after them. Points are lists of x and y in pixels from the top left corner, so `[160, 100]` is the middle. Color 0 is the key: on a layer whose blend is KEY, the layer below shows through it. The first picture of a song stores its whole video at once, and an example then shows `song.video: added a map`.",
+ "about": "The `paint` commands edit brushes, palettes and animation frames in the drawing library.",
+ "intro": "Add a picture track and use `drawing:0` as the clip source to show slot 0. For strokes at the full size of the picture use `video.paint`.",
  "guide": [
   "pictures",
   "video"
  ],
  "args": {
-  "ch": "The video layer, counted from 0. There are four.",
   "k": "The color cycle, counted from 0. Left out, the selected cycle.",
   "pts": "A list with one point, `[[x, y]]`, in pixels."
  }

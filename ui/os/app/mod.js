@@ -226,8 +226,6 @@ const SINGKEY = { 'voice.length': 'TRACT LENGTH', 'voice.rd': 'RD', 'voice.effor
 const OPN = 'ABCD';
 /** @type {Record<string, string>} */
 const LFOKEY = { pos: 'SHAPE', posY: 'Y', posZ: 'Z', rate: 'RATE', depth: 'AMOUNT', delay: 'DELAY', glide: 'GLIDE', skew: 'SKEW', phase: 'PHASE' };
-/** @type {Record<string, string>} */
-const VIDKEY = { 'vid.fader': 'FADER', 'vid.zoom': 'ZOOM', 'vid.x': 'X', 'vid.y': 'Y', 'vid.rotX': 'ROT X', 'vid.rotY': 'ROT Y', 'vid.rotZ': 'ROT Z', 'vid.speed': 'SPEED' };
 /** the stage's settings (stage.js) @type {Record<string, string>} */
 const STAGE = { 'stage.size': 'STAGE SIZE', 'stage.walls': 'STAGE WALLS', 'stage.ear': 'STAGE LISTENER', 'stage.mix': 'STAGE MIX', 'stage.level': 'STAGE LEVEL' };
 const LETTERS = 'ABCDEFGHIJKLMNOP'; // (the buses, as a route names them)
@@ -253,7 +251,6 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (VOICEKEY[cmd]) { const k = (A.patch().ops || []).findIndex(o => o && o.type === 'VOICE'); if (k >= 0) id = 'OP ' + OPN[k] + ' ' + VOICEKEY[cmd]; }
   else if (SPEECHKEY[cmd]) id = SPEECHKEY[cmd];
   else if (SINGKEY[cmd]) id = SINGKEY[cmd];
-  else if (VIDKEY[cmd]) id = 'VID ' + ((a.ch != null ? a.ch | 0 : ((window.S88App.vidSel && window.S88App.vidSel()) | 0)) + 1) + ' ' + VIDKEY[cmd]; // (the picture's: MODULATE from VID's controls, Paul's "same idea")
   return id && M.destOf(id) ? { id, t } : null;
 };
 /** the settings of a track, and of a drum's own strip, as a route names them @type {Record<string, string>} */

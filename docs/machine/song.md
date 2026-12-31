@@ -102,7 +102,7 @@ The [factory songs](../../ui/songs/index.json) are generated from SPL. Run `node
 | `remix` | object | | | the transition played by hand, below |
 | `lossDry`, `loss` | number, list | 0 to 100, 4 | 100, none | the desk's codec loss sends |
 | `automation` | list | 64 | | curves the length of the arrangement, below |
-| `video` | object | [section 43](video.md#43-the-video-chip) | | |
+| `videoLab` | object | [section 43](video.md) | | |
 | `band` | any | | null | what the composer made the song from |
 | `fold` | list | | | what the track fold did ([22.1](#221-track-limits-and-folding)) |
 
@@ -163,7 +163,6 @@ A song has one to 32 tracks (`S88_TRACKS` in `src/stellate88/Tracks.h`, `M.MAX_T
 | `midiCh`, `midiPort` | 0 to 16, 0 to 4 | its number, 0 | what comes in; 0 is any |
 | `midiOutCh`, `midiLocal` | 1 to 16; 0 or 1 | 1, 1 | what goes out, and whether it sounds here too |
 | `vecOn`, `vecX`, `vecY`, `vecOrbit` | 0 or 1; 0 to 100; 0 to 3 | 0, 50, 50, 0 | the vector stick over the operators |
-| `vid` | 0 to 4 | 0 | the video channel it drives ([section 43](video.md#43-the-video-chip)) |
 | `clips` | up to 256 | | an AUDIO track's clips: `media`, `at`, `from`, `len`, `loops`, fades, `gain`, `lock`, `bpm` ([section 44](recording.md#44-the-audio-track-and-the-recorder)) |
 
 An insert is `type`, `p` (up to 16 controls, 0 to 100), `mix` 0 to 100 (100), `on`, `mode`, and where the type uses them `steps` (a 16 step gate), `key` and `keyPad` (the track and pad that key it), `keyHp`, `prog` (a design from `song.micro`) and `fir`. An `eq` is `on`, `low`, `mid`, `high` and their frequencies `lowF`, `midF`, `highF`, `midQ`, `cut`, a second bell (`mid2`, `mid2F`, `mid2Q`) and a high cut `top`, each 0 to 127. A gain of 64 is flat, 0 is -15 dB and 127 is +15 dB.
@@ -578,7 +577,6 @@ One list names every value a modulator can move. A route in a patch and a lane i
 | INSERTS | INSERT 1 to 3: P1 to P16, MIX, KEY HP |
 | PADS | PAD 1 to 16: MUTE, LEVEL, PAN, SEND A, B, C, and the pad's DRUM operators moved from their own values: TUNE (semitones), TONE, SNAP, DECAY (100 is eight times as long, -100 an eighth); lanes only |
 | EFFECTS | FX A, B, C: P1 to P4 |
-| VIDEO | VID 1 to 4: FADER, ZOOM, X, Y, ROT X, Y, Z, SPEED ([section 43](video.md#43-the-video-chip)) |
 
 The list is `src/stellate88/Dests.cpp`, and `M.DESTS` on the screen, with each one's range and curve.
 

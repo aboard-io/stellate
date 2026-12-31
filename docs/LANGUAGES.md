@@ -139,7 +139,7 @@ missing or unused English entries, argument mismatches and stale generated files
 list exists it also rejects additions to that list. In a translation it checks the ids, arguments and
 attributes against English, and that every plural of the language is there. Keep improving the scanner as controls change.
 
-Excluded from this pass are `ui/video*`, `ui/vse88*`, `ui/atlas*`, `ui/lib/atlas/`, `ui/spl/`,
+Excluded from this pass are `ui/video*`, `ui/atlas*`, `ui/lib/atlas/`, `ui/spl/`,
 `tests/spl*` and the older pixel interface in `ui/os/` and `ui/kit/`. The scan skips all of
 `ui/os/` and reads plain, controls, cube, fx-measure, model-pictures, and spl-builder in `ui/kit/`. It also reads the standalone App Builder page, `apps/app-builder/main.mjs` and `kits/spl-kit/builder.mjs`.
 The six developer demos are excluded by exact path in `tools/l10n-scan.mjs` because they illustrate

@@ -1461,49 +1461,6 @@ Table: Controls of EFFECTS
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [Mixing](../mixing.md).
 
-## VIDEO
-
-Moves the four pictures of the video, so that a track can move an image. The range is how far the control moves from its own setting.
-
-Table: Controls of VIDEO
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **VID 1 FADER** | -255 to 255 | Moves **VID 1 FADER**. |
-| **VID 1 ZOOM** | -512 to 512 | Moves **VID 1 ZOOM**. |
-| **VID 1 X** | -320 to 320 | Moves **VID 1 X**. |
-| **VID 1 Y** | -200 to 200 | Moves **VID 1 Y**. |
-| **VID 1 ROT X** | -360 to 360 | Moves **VID 1 ROT X**. |
-| **VID 1 ROT Y** | -360 to 360 | Moves **VID 1 ROT Y**. |
-| **VID 1 ROT Z** | -360 to 360 | Moves **VID 1 ROT Z**. |
-| **VID 1 SPEED** | -128 to 128 | Moves **VID 1 SPEED**. |
-| **VID 2 FADER** | -255 to 255 | Moves **VID 2 FADER**. |
-| **VID 2 ZOOM** | -512 to 512 | Moves **VID 2 ZOOM**. |
-| **VID 2 X** | -320 to 320 | Moves **VID 2 X**. |
-| **VID 2 Y** | -200 to 200 | Moves **VID 2 Y**. |
-| **VID 2 ROT X** | -360 to 360 | Moves **VID 2 ROT X**. |
-| **VID 2 ROT Y** | -360 to 360 | Moves **VID 2 ROT Y**. |
-| **VID 2 ROT Z** | -360 to 360 | Moves **VID 2 ROT Z**. |
-| **VID 2 SPEED** | -128 to 128 | Moves **VID 2 SPEED**. |
-| **VID 3 FADER** | -255 to 255 | Moves **VID 3 FADER**. |
-| **VID 3 ZOOM** | -512 to 512 | Moves **VID 3 ZOOM**. |
-| **VID 3 X** | -320 to 320 | Moves **VID 3 X**. |
-| **VID 3 Y** | -200 to 200 | Moves **VID 3 Y**. |
-| **VID 3 ROT X** | -360 to 360 | Moves **VID 3 ROT X**. |
-| **VID 3 ROT Y** | -360 to 360 | Moves **VID 3 ROT Y**. |
-| **VID 3 ROT Z** | -360 to 360 | Moves **VID 3 ROT Z**. |
-| **VID 3 SPEED** | -128 to 128 | Moves **VID 3 SPEED**. |
-| **VID 4 FADER** | -255 to 255 | Moves **VID 4 FADER**. |
-| **VID 4 ZOOM** | -512 to 512 | Moves **VID 4 ZOOM**. |
-| **VID 4 X** | -320 to 320 | Moves **VID 4 X**. |
-| **VID 4 Y** | -200 to 200 | Moves **VID 4 Y**. |
-| **VID 4 ROT X** | -360 to 360 | Moves **VID 4 ROT X**. |
-| **VID 4 ROT Y** | -360 to 360 | Moves **VID 4 ROT Y**. |
-| **VID 4 ROT Z** | -360 to 360 | Moves **VID 4 ROT Z**. |
-| **VID 4 SPEED** | -128 to 128 | Moves **VID 4 SPEED**. |
-
-See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Video](../video.md), [Modulation](../modulation.md).
-
 ## RACK
 
 Moves the twelve knobs that a rack or a studio instrument gives to the track. In a rack, `design.ride` chooses which knobs they are.

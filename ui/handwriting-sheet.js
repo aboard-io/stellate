@@ -26,6 +26,7 @@ function mount(el, host) {
   stop();
   const { S88: M, S88App: A, S88C: C, S88Ops: O, S88Edits: E, S88Chalk: K, S88Lock: L, S88Plain: P, S88HandArt: art, S88LockPick: Pick, S88HandSticky: Sticky } = root;
   const { h } = P, calm = root.matchMedia('(prefers-reduced-motion: reduce)'), coarse = root.matchMedia('(pointer: coarse)');
+  /** @param {number} x @param {number} lo @param {number} hi */
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x)), mix = (a, b, f) => a + (b - a) * f;
   const write = (node, text) => { if (node.textContent !== text) node.textContent = text; };
   const papers = () => A.hand.boards(M.song);
@@ -656,8 +657,11 @@ function mount(el, host) {
   for (const acts of [selectActs,sliceActs]) acts.addEventListener('click',e=>{
     if (e.target.closest?.('[data-k]')?.tagName==='BUTTON') P.closeMenu();
   });
+  const pictures = h('div',{style:{overflow:'hidden','max-height':'25%', 'overflow-y':'auto'}});
+  /** @type {PictureLab|null|undefined} */
+  let pictureDoc;
   const box = h('section', { class: 'pl hw hs', 'data-paper': 0 }, P.defs(),
-    sheet,
+    pictures,sheet,
     h('div', { class: 'hw-tray hs-foot' }, chalk, grid, tools, undo, boardBtn),
     paperLayer);
   el.replaceChildren(box);
@@ -1180,6 +1184,14 @@ function mount(el, host) {
   function draw() {
     if (!width || !height) return;
     keepIn();
+    if (pictureDoc !== song().videoLab) {
+      pictureDoc = song().videoLab;
+      pictures.replaceChildren(...(pictureDoc?.tracks.length && root.S88App.pictureLanes ? [root.S88App.pictureLanes(bars())] : []));
+    }
+    if (pictures.firstChild instanceof HTMLElement) {
+      pictures.firstChild.style.width = long()*view.px+'px';
+      pictures.firstChild.style.marginLeft = X(0)+'px';
+    }
     paintedView={...view};
     for (const c of [ruleEl,backEl,inkEl,targets,rail]) c.style.transform='';
     for (const c of canvases.slice(1)) if (c.width !== Math.round(width * dpr) || c.height !== Math.round(height * dpr)) { c.width = Math.round(width * dpr); c.height = Math.round(height * dpr); }

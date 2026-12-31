@@ -50,7 +50,6 @@ enum DestField {
     F_T_PADDRUM, // a pad's DRUM operators (op: the pad; sub: 0 TUNE, 1 TONE, 2 SNAP, 3 DECAY), added to each one's own as it sounds (Synth.cpp, Kernel::Drum)
     F_T_STAGE, // THE STAGE (Stage.h): op 0 the strip's own DEPTH; 1..5 the stage's SIZE, WALLS, LISTENER, MIX, LEVEL, song-wide as FX A P1 is
     F_T_BUSPLACE, F_T_PADDEPTH, // where a bus stands (op: the bus; sub: 0 PAN, 1 DEPTH), song-wide; a pad's DEPTH (op: the pad)
-    F_T_VID    // the VSE-88's channels (op: the channel 0..3, sub: FADER ZOOM X Y ROT X ROT Y ROT Z SPEED): moved, not kept; summed over the tracks into the status (vidMod), the picture adds it
 };
 // (pads 1 to 8 stand where they always did, 9 to 16 after everything else: these know where)
 int padMuteDest(int pad);  // PAD n MUTE's index (pad 0..15)

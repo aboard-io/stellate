@@ -1,25 +1,28 @@
-// STELLATE 88 core: PAINT's TEXT (docs/STELLATE88.md 43.18): words set in the type ROM's faces and TYPE CARTRIDGE 1's
-// (43.10, 43.13), coloured, outlined and shadowed, then pixels like the rest. The letters are the chip's: the core asks
-// for them through a hook (PT.typeset, filled by the screen from the VSE-88's own type), so a word set
-// here is the same letters WORDS draws. The words become a brush (PT.text.brush): the face in the colour, OUTLINE and
-// SHADOW in the background colour, its key a colour it does not use. The TEXT tool puts it down at a press, in its
-// own colours; AS A BRUSH picks it up, so it can be drawn with, turned, or flown in with MOVE. The settings are the
-// screen's (U.paint.opt.TEXT). No drawing here.
 (function () {
 'use strict';
 const Host = window.S88Host;
 const C = window.S88C;
 const A = window.S88App;
 const R = window.S88Raster;
-const PT = A.paint, vid = A.vid;
+const PT = A.paint, vid = A.drawings;
 const TX = PT.text = /** @type {PaintTextApi} */ ({});
 const clamp = Host.clamp;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
-// the hook: one line in a face at a cap height, as a coverage mask (VseChip.type); null where there is no chip (os/video/driver.js)
-/** @type {(font: number, size: number, s: string) => ({ w: number; h: number; mask: Uint8Array; width: number } | null)} */
-PT.typeset = (font, size, s) => /** @type {any} */ (vid).typeset(font, size, s);
-// (and whether it can now: the chip loaded)
-PT.canType = () => /** @type {any} */ (vid).canType();
+PT.canType = () => typeof document !== 'undefined' && !!document.createElement;
+PT.typeset = (font,size,s) => {
+  if(!PT.canType()) return null;
+  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+  if(!ctx) return null;
+  const face=size+'px '+(vid.FONTS[font]==='SERIF'?'serif':'sans-serif');
+  ctx.font=face;
+  const width=ctx.measureText(s).width;
+  const w=canvas.width=Math.max(1,Math.ceil(width)), h=canvas.height=Math.ceil(size*1.4);
+  ctx.font=face;
+  ctx.fillText(s,0,size);
+  const data=ctx.getImageData(0,0,w,h).data,mask=new Uint8Array(w*h);
+  for(let i=0;i<mask.length;i++) mask[i]=data[i*4+3]||0;
+  return {w,h,width,mask};
+};
 // ======================================================================= the settings
 TX.MAX = 40; // letters
 TX.SIZES = { min: 7, max: 100, def: 24 };
@@ -28,7 +31,7 @@ TX.OUTLINE_MAX = 3; TX.SHADOW_MAX = 8;
 const DEF = { words: 'Stellate', face: 0, size: TX.SIZES.def, outline: 0, shadow: 0 };
 const own = () => { const u = PT.ui(); if (!u.opt) u.opt = {}; return u.opt.TEXT || (u.opt.TEXT = {}); };
 // the faces there are: the ROM's four, the cartridge's eight while it is in its slot, FACES DISK 1's eight while it is in
-// the drive (vid.facesIn); a face is its place in this list, the chip's font its place in vid.FONTS (TX.font)
+// Brush lettering uses the drawing library's face list.
 TX.faces = () => vid.facesIn();
 TX.font = (/** @type {number} */ face) => Math.max(0, vid.FONTS.indexOf(TX.faces()[face]));
 // the words kept to what the type ROM has: printable ASCII, TX.MAX letters

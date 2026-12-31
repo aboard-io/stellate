@@ -2109,6 +2109,12 @@ function waitAll(list, signal) {
 /** a frame of a film that is being made: every picture in it waited for, at the full size. Then drawn as any is */
 /** the bar of the song a picture is of */
 const barOf = (proj, state) => (state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4);
+// A stack with no film input does not need to draw the scene editor,
+// compile its compositor or wait on media used only by those scenes.
+function standalone(opts) {
+  const lab=(opts?.song || root.S88?.song)?.videoLab;
+  return !opts?.panel && lab?.tracks?.length && !root.S88Pictures.needsFilm(lab);
+}
 async function exactFrame(proj, opts, canvas) {
   const signal = opts && opts.signal;
   if (signal && signal.aborted) { if (opts.making) cancelExport(); return null; }
@@ -2139,7 +2145,7 @@ async function exactFrame(proj, opts, canvas) {
       ensureBuffers(SIZES[0]);
       rt.timeSec = timeSec; rt.beat = barOf(proj, state) * 4;
       rt.exact = true;
-      const missing = rt.missing = [], pre = drawScenes(proj, opts, state, audio, timeSec * 1000);
+      const missing = rt.missing = [], pre = standalone(opts) ? null : drawScenes(proj, opts, state, audio, timeSec * 1000);
       rt.missing = null;
       if (signal && signal.aborted) return null;
       if (!missing.length) {
@@ -2173,6 +2179,16 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
   const nowMs = rt.timeSec * 1000;
   const sc = proj.scenes[state.sceneIdx];
   const master = proj.master || {};
+  if (standalone(opts)) {
+    const dest=targetCanvas||miniCanvas;
+    const song=opts?.song||root.S88.song;
+    if(dest) root.S88Pictures.render(song,dest,(opts?.songBar??rt.beat/4)*4,
+      !!opts?.playing&&!exact,opts?._missing,opts?.making);
+    if(targetCanvas && miniCanvas)
+      miniCanvas.getContext('2d').drawImage(dest,0,0,miniCanvas.width,miniCanvas.height);
+    return {sceneIdx:state.sceneIdx,sceneName:sc.name,localFrac:state.localFrac,
+      inTrans:false,transMode:'',transProg:0,backend:'VideoLab'};
+  }
   const pre = opts && '_pre' in opts ? opts._pre : drawScenes(proj, opts, state, audio, nowMs);
   rt.film = null;
   rt.song = null;
@@ -2260,6 +2276,12 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
     const dest=targetCanvas||miniCanvas;
     root.S88Vision.master(dest,rt.timeSec,opts,opts?._missing);
     if(targetCanvas && miniCanvas) miniCanvas.getContext('2d').drawImage(dest,0,0,miniCanvas.width,miniCanvas.height);
+  }
+  const song = opts?.song || root.S88?.song, dest = targetCanvas || miniCanvas;
+  if (dest && song?.videoLab?.tracks.length && !opts?.panel) {
+    const beat = opts.playing || opts.still ? opts.songBar * 4 : rt.beat;
+    root.S88Pictures.render(song,dest,beat,!!opts.playing && !exact,opts._missing,opts.making);
+    if (targetCanvas && miniCanvas) miniCanvas.getContext('2d').drawImage(dest,0,0,miniCanvas.width,miniCanvas.height);
   }
   if (!exact && typeof performance !== 'undefined') paced(performance.now() - began);
   return {

@@ -1,6 +1,0 @@
-# @title Reset clip
-# @section Variations
-# @icon undo
-# @about Remove all changes to this appearance.
-
-vid.mangle reset=1

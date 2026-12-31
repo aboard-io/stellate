@@ -740,7 +740,7 @@ bool Studio::setValues(const Json& edits) {
     std::vector<std::pair<int, int>> tabletops; // (and the Table's, likewise)
     std::vector<std::pair<int, int>> fourths;   // (and the Fourth Hand's)
     std::vector<std::pair<int, int>> drones; // (a Drone Lab's whole state, as text: its track and its insert)
-    bool patchOnly = true, tapeOnly = true, videoOnly = true, mixOnly = true; // (the video, section 43: the VSE-88 in the page reads it, never the engine)
+    bool patchOnly = true, tapeOnly = true, mixOnly = true;
     for (const Json& e : edits.items()) {
         const Json& path = e[size_t(0)];
         if (!path.isArray() || path.size() == 0 || e.size() < 2) return false;
@@ -760,7 +760,6 @@ bool Studio::setValues(const Json& edits) {
         if (part) { auto& to = p0 == "micro" ? designs : sets; const int i = path[size_t(1)].integer(-1); if (std::find(to.begin(), to.end(), i) == to.end()) to.push_back(i); }
         const bool inPatch = path.size() >= 4 && path[size_t(0)].str("") == "tracks" && path[size_t(1)].isNumber() &&
                              (path[size_t(2)].str("") == "patch" || path[size_t(2)].str("") == "kit");
-        if (path[size_t(0)].str("") != "video") videoOnly = false;
         if (p0 != "tapeTable" || path[size_t(1)].str("") == "tape") tapeOnly = false;
         if (mixOnly) {
             Command mc;
@@ -799,10 +798,6 @@ bool Studio::setValues(const Json& edits) {
         tries = 4;
     }
     if (!mixOnly || replan) handsAt(edits); // (a mix move says it to the engine itself)
-    if (videoOnly) { // the document kept in step, the engine's song as it is (a VIDEO fader's drag read the song each step)
-        for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
-        return true;
-    }
     if (mixOnly && last != nullptr && !mixCmds.empty()) {
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
         // a send opened or closed: the buses may be mixed in another order, and what waits for what is late is made (Parts.cpp)
@@ -903,7 +898,7 @@ bool Studio::setValues(const Json& edits) {
 // What the engine never reads: the pictures, the screen's own notes and colours. Kept in the document and no more
 static bool heard(const Json& path) {
     const std::string p0 = path[size_t(0)].str("");
-    for (const char* k : { "automation", "video", "mixWas", "band", "paths", "console", "prog", "id" }) if (p0 == k) return false;
+    for (const char* k : { "automation", "mixWas", "band", "paths", "console", "prog", "id" }) if (p0 == k) return false;
     if (p0 == "tracks" && path.size() == 3) { const std::string p2 = path[size_t(2)].str(""); return p2 != "color" && p2 != "kindWas"; }
     return true;
 }

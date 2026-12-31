@@ -138,19 +138,6 @@
       "sources": ["ui/os/app/mod.js", "ui/mod-bar.js", "ui/mod-drag.js", "ui/mod-live.js", "ui/daw-moves.js", "src/stellate88/Dests.h"]
     },
     {
-      "id": "video-kit",
-      "name": "VideoKit",
-      "layer": 1,
-      "optional": true,
-      "env": ["node", "browser", "cpp"],
-      "uses": ["command-kit", "audio-kit"],
-      "about": "Drive the VSE-88 video chip and check its resource limits.",
-      "entry": "./kits/video-kit/index.mjs",
-      "types": "./kits/video-kit/index.d.ts",
-      "skill": "./kits/video-kit/SKILL.md",
-      "sources": ["src/vse88/", "ui/vse88.js", "ui/os/video/", "ui/lib/glitch/"]
-    },
-    {
       "id": "atlas-kit",
       "name": "AtlasKit",
       "layer": 2,

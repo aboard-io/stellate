@@ -113,7 +113,7 @@ importEra = The conversion that a brought in sample takes: 0 none, then the list
 machine = The cards, the converter and the effects processor: see [Machine](#machine)
 limits = What the song may use of the engine: see [Limits of the song](#limits-of-the-song). An empty object limits nothing
 mix = The master strip: see [Master strip](#master-strip)
-video = The picture: see [Video](#video). None is no picture
+drawings = Animated shapes and Paint frames by slot. See [Video](#video).
 videoLab{object} = Picture tracks in paint order, their clips, effects, controls and motion sources
 film = The film that the picture is made from. None is no film
 tapeTable = The tape in the Room, its loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md)
@@ -421,7 +421,6 @@ vecOrbit = Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 
 mic = The microphone chosen for it, and how far away it is, in meters. The engine does not read it
 mixWas = What the song's console set on this track, and what was there before it. The Studio writes it, and the engine does not read it
 kindWas = The last sound the track had of each other kind, by the name of the kind. The Studio writes it, and the engine does not read it
-vid = The video layer that the notes play: 0 none
 clips = The recordings of an AUDIO track: see [Audio clip](#audio-clip)
 comps = The comps of an AUDIO track: see [Comp](#comp)
 vca = The bus whose VCA fader turns this track up and down, counted from 1. 0 is none
@@ -1514,109 +1513,17 @@ home = The chord that the patterns were written against. None is the first one
 
 ## Video
 
-The video object holds the four layers of the picture and the events that cut them. The chapter [Video](video.md) describes it.
+`videoLab.tracks` holds the layers from back to front. Each track stores its clips,
+signals, stages and motion routes. Times in clips are beats. A control address uses
+the ID of its track and stage, so reordering layers leaves automation in place.
+See [VideoLab](video.md#videolab) and [Video commands](ref/cmd-video.md).
 
-@@ video
-v = The order of the layers. In 2, layer 1 is on top
-fps = The frames in a second
-wide = Makes the picture 384 x 216 in place of 320 x 200
-channels = The four layers: see [Layer](#layer)
-generators = Scenes saved from a source. Each has a `name`, the fields of the source and a [variation](#variation)
-master = The effects over the whole picture: see [Picture effects](#picture-effects)
-cues = The events of the timeline: see [Cue](#cue)
-clips = Painted pictures and films: see [Clip](#clip)
-motion = Scenes of moving shapes: see [Motion scene](#motion-scene)
-kara = The lines of a song over the picture: `on`, `t` the track that sings (-1 finds it), and `bars` the bars of its pitch
-@@end
+The `drawings` library stores frame animations in `clips` and keyed shapes in `motion`.
+A clip can refer to either by slot. Full-size strokes live in `videoLab.sheets`.
 
-### Layer
+### Drawing frames
 
-@@ video.channels.[]
-gen = The source
-seed = The number that the source draws from
-speed = The speed of the source
-text = What the WORDS source says. A `/` starts a second line
-font{one of 20 names} = The lettering of the words
-look = The finish of the words
-k = The settings of the source, in order. 0 is the source's own
-prog = The design of a USER source, as a place in `micro`
-fader = How much of the layer shows
-blend = How the layer joins the picture under it
-mute = Hides the layer
-solo = Shows only the soloed layers
-env = The envelope that notes start: `on`, `a`, `d` and `r` in frames, and `s` 0 to 255
-x = The place across, in pixels from the middle
-y = The place down, in pixels from the middle
-zoom = The size. 256 is the size as made
-clip = The clip or scene that the CLIP source plays
-loopA = The first frame of the loop
-loopB = The last frame of the loop. 0 is the end
-ping = Plays the loop back and forth
-trig = What starts the envelope: the notes of the track, or also its syllables
-level = Lets the level of the track move the fader
-rotX = Turns the layer about the horizontal axis, in degrees
-rotY = Turns the layer about the vertical axis, in degrees
-rotZ = Turns the layer in its own plane, in degrees
-eye = How near the viewer is, in pixels
-fx = The design of an effect over the layer. -1 is none
-wprog = The design of the layer's own wipe. -1 is none
-@@end
-
-### Picture effects
-
-@@ video.master skip=strobe
-trails = SMEAR: how long the last picture stays
-echo = STUTTER: catches a picture every so many frames. 0 is off
-echoMix = STUTTER: how much of the caught picture shows
-pulse = PULSE: light on the beat: 0 off, 1 every bar, 2 every two beats, 3 every beat
-depth = PULSE: how bright
-scan = SCANLINES: how dark the odd lines are
-screen = The screen that the picture is shown on
-aa = ANTIALIAS: smooths the edges
-@@end
-
-### Cue
-
-@@ video.cues.[]
-join = Joins the cue to the clip before it, so that a wipe goes from one to the other
-generator = The saved source scene that the cue shows. -1 is none
-mangle = How this appearance plays: see [Variation](#variation)
-slot = The clip or the motion scene that the cue shows. -1 is none
-bar = The bar, from 0
-ch = The layer, from 0
-do = What happens
-wipe = The pattern of a wipe
-beats = The length of a wipe, in beats
-soft = How soft the edge of the wipe is
-border = The width of a border on the edge
-bcol = The color of the border
-rev = Runs the wipe backwards
-text = What the layer says from here, with `do` WORDS
-@@end
-
-### Variation
-
-A variation changes how one appearance of a clip plays.
-
-@@ video.cues.[].mangle
-rate = The speed, in percent
-offset = Where in the clip it starts, in sixteenths
-repeat = The length of a loop inside the clip, in sixteenths. 0 is none
-reverse = Plays backwards
-stride = How much later each pass starts, in sixteenths
-alternate = Plays every second pass backwards
-flip = Swaps left and right on every second pass
-hold = Stays on the last picture
-mirror = Swaps left and right
-crop = How near the picture is, in percent
-cycle = Turns the palette, in steps for each beat
-bypass = Plays the clip with no variation
-@@end
-
-### Clip
-
-@@ video.clips.[] skip=info
-variation = How the clip plays: see [Variation](#variation)
+@@ drawings.clips.[] skip=info
 name = The name of the clip
 n = The number of frames
 pal = The palette. Each color is a 12-bit number
@@ -1634,8 +1541,7 @@ cycle = Ranges of the palette that turn: `lo`, `hi`, `rate`, `beat`, `rev` and `
 
 ### Motion scene
 
-@@ video.motion.[]
-variation = How the scene plays: see [Variation](#variation)
+@@ drawings.motion.[]
 panel = An SPL panel kept with the scene
 pal = The palette of the scene
 name = The name of the scene
@@ -1649,7 +1555,7 @@ shapes = The shapes: see the next table
 
 A shape has these fields.
 
-@@ video.motion.[].shapes.[]
+@@ drawings.motion.[].shapes.[]
 kind{one of 6 names} = LINE, BOX, OVAL, POLY, TEXT or SPRITE
 col = The color, as a place in the palette
 fill = Fills the shape
@@ -1669,7 +1575,7 @@ keys = The poses on the timeline: see the next table
 
 A key of a shape is a whole pose at a time.
 
-@@ video.motion.[].shapes.[].keys.[]
+@@ drawings.motion.[].shapes.[].keys.[]
 t = The time, in sixteenths
 x = The place across
 y = The place down

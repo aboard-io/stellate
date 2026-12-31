@@ -11,7 +11,7 @@ const CHECK = process.argv.includes('--check');
 
 // in the order the lists show them. (general-midi: an extra, not a demo. It needs 9 MB the page fetches when the card is put in)
 const KINDS = {
-  demo: ['river', 'new-river'],
+  demo: ['river', 'new-river', 'light-wheel'],
   showcase: ['acid-jam', 'trance-gate', 'choir', 'hymn', 'euclid', 'fifty-hertz', 'channel-88', 'karaoke-mall', 'necklaces', 'fugue', 'acid-line', 'matrix-room', 'matrix-motor',
     'six-in-a-room', 'quarterly-results', 'fugue-stellate', 'turnstile', 'first-light', 'night-shift', 'canon-at-the-well', 'glass-house', 'low-water', 'to-be-shown'],
   band: ['band-bossa', 'band-afrobeat', 'band-jazz', 'band-acid-house', 'chant-beat', 'band-river-road'],
@@ -21,6 +21,7 @@ const KINDS = {
 const NEEDS = { 'general-midi': 'THE GM CARD' };
 /** @type {Record<string, string>} */
 const ABOUT = {
+  'light-wheel': 'VideoLab in eight bars. A camera follows the drum wheels. A drawing turns on the beat.',
   'river': 'The demo on nine tracks. D dorian: a voice over the intro, two verses, a choir chorus, a gated breakdown, a peak and an outro.',
   'new-river': 'The tour of the machine, written in SPL. A sung verse and chorus, a drop into the STELLATE 84, and words over a spiral of stars.',
   'acid-jam': 'A BOOM kit with CLUB hats, a sliding acid bass, a second one from the ACID mangle, a sub and rave stabs. SUBs vary the hats and the acid line each time round.',

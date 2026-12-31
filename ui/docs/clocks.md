@@ -196,8 +196,9 @@ def picture_(clocks, many, hour, errors)
     paper(p[0], p[1], hands(c.size, hour, errors[i]), 3)
   end
   motion.at value=0
-  motion.air layer=1
-  vid.blend layer=1 value=4
+  video.track action="add" name="Drawing 0"
+  let layer = song.videoLab.next - 1
+  video.clip action="add" track=layer source="drawing:0" length=64
   # the pendulums behind, three bars round
   motion.scene value=1
   motion.new slot=1 bars=3 palette=inks
@@ -215,7 +216,10 @@ def picture_(clocks, many, hour, errors)
     end
   end
   motion.at value=0
-  motion.air layer=3
+  video.track action="add" name="Drawing 1"
+  let layer = song.videoLab.next - 1
+  video.clip action="add" track=layer source="drawing:1" length=64
+  video.set address=f"vid.lab.{layer}.blend" value="screen"
 end
 def bird_(many, hour, errors)
   motion.scene value=2
@@ -233,8 +237,10 @@ def bird_(many, hour, errors)
     end
   end
   motion.at value=0
-  motion.air layer=0
-  vid.blend layer=0 value=4
+  video.track action="add" name="Drawing 2"
+  let layer = song.videoLab.next - 1
+  video.clip action="add" track=layer source="drawing:2" length=64
+  video.set address=f"vid.lab.{layer}.blend" value="screen"
 end
 ```
 

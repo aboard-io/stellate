@@ -311,7 +311,7 @@
     "S88Micro",
     "S88MicroWasm",
     "S88MicroFrame",
-    "S88Pix",
+    "S88Literal",
     "S88Note",
     "S88Spl",
     "S88SplFmt",
@@ -386,8 +386,7 @@
     "micro-voices.js",
     "micro-frame.js",
     "micro-ported.js",
-    "micro-pix.js",
-    "micro-pictures.js",
+    "literal-args.js",
     "micro-note.js",
     "spl.js",
     "spl-fmt.js",
@@ -526,15 +525,12 @@
     "band.js",
     "words.js",
     "singers.js",
-    "video.js",
-    "karaoke.js",
-    "vid.js",
+    "drawings.js",
     "film-stock.js",
     "film.js",
     "video-lab.js",
     "film-make.js",
     "film-cut.js",
-    "render.js",
     "raster.js",
     "dve.js",
     "paint.js",
@@ -544,10 +540,8 @@
     "paint-palette.js",
     "paint-text.js",
     "paint-photo.js",
-    "art.js",
     "motion-core.js",
     "motion.js",
-    "blocks.js",
     "limits.js",
     "mpe.js",
     "capture.js",
@@ -661,9 +655,8 @@
   {
    "name": "video",
    "dir": "video",
-   "about": "The VSE-88 video chip's interface: every call to the chip by name, in plain values, over a backend (its WebAssembly module here, a port's own elsewhere).",
+   "about": "Footage decoding and movie files.",
    "exports": [
-    "S88Vse",
     "S88Mp4",
     "S88Footage"
    ],
@@ -677,10 +670,8 @@
     "library"
    ],
    "files": [
-    "vse.js",
     "mp4.js",
-    "footage.js",
-    "driver.js"
+    "footage.js"
    ]
   },
   {

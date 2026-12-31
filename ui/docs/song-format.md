@@ -113,7 +113,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `optics` | object, open, or `null` | none | The Table's dial movements. Each entry in `sways` gives the slot, dial, LFO and amount, in that order |
 | `videoLab` | object | none | Picture tracks in paint order, their clips, effects, controls and motion sources |
 | `film` | any, or `null` | none | The film that the picture is made from. None is no film |
-| `video` | object, or `null` | none | The picture: see [Video](#video). None is no picture |
+| `drawings` | object, or `null` | none | Animated shapes and Paint frames by slot. See [Video](#video). |
 | `zones` | list, 0 to 8 objects | empty | The key zones of the keyboard: see [Key zone](#key-zone) |
 | `lossDry` | whole number, 0 to 100 | 100 | How loud the song is under the Loss loops, in percent |
 | `loss` | list, 0 to 4 objects | empty | The four Loss loops: see [Loss loop](#loss-loop) |
@@ -323,7 +323,7 @@ The target of a curve is an open object with these fields.
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `track` | whole number, 0 to 31 | 0 | The track |
-| `param` | text, up to 32 characters | `cutoff` | The parameter |
+| `param` | text, up to 96 characters | `cutoff` | The parameter |
 | `label` | text, up to 24 characters | empty | The name on the screen |
 | `k` | whole number, 0 to 15 | 0 | Which one, when the parameter has several, such as the sends. For a send, the bus, from 0 |
 | `lo` | number, -1000 to 10000 | 0 | The value at the bottom of the curve |
@@ -426,7 +426,6 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `mixWas` | object, open, or `null` | none | What the song's console set on this track, and what was there before it. The Studio writes it, and the engine does not read it |
 | `kindWas` | object, open, or `null` | none | The last sound the track had of each other kind, by the name of the kind. The Studio writes it, and the engine does not read it |
 | `midiKnobs` | object, open | none | The settings of the track that follow a MIDI controller: the number of the controller, and the place in the track |
-| `vid` | whole number, 0 to 4 | 0 | The video layer that the notes play: 0 none |
 | `clips` | list, 0 to 256 objects | empty | The recordings of an AUDIO track: see [Audio clip](#audio-clip) |
 | `comps` | list, 0 to 64 objects | empty | The comps of an AUDIO track: see [Comp](#comp) |
 | `arm` | 0 or 1 | 0 | An armed track, which low latency mode looks at |
@@ -1505,110 +1504,18 @@ A chord names a degree of the scale or a root, a quality and a length. The chapt
 
 ## Video
 
-The video object holds the four layers of the picture and the events that cut them. The chapter [Video](video.md) describes it.
+`videoLab.tracks` holds the layers from back to front. Each track stores its clips,
+signals, stages and motion routes. Times in clips are beats. A control address uses
+the ID of its track and stage, so reordering layers leaves automation in place.
+See [VideoLab](video.md#videolab) and [Video commands](ref/cmd-video.md).
+
+The `drawings` library stores frame animations in `clips` and keyed shapes in `motion`.
+A clip can refer to either by slot. Full-size strokes live in `videoLab.sheets`.
+
+### Drawing frames
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `v` | 2 | 2 | The order of the layers. In 2, layer 1 is on top |
-| `fps` | 30, 25 | 30 | The frames in a second |
-| `wide` | 0 or 1 | 0 | Makes the picture 384 x 216 in place of 320 x 200 |
-| `channels` | list of 4 objects | 4 | The four layers: see [Layer](#layer) |
-| `generators` | list, no fixed length objects | empty | Scenes saved from a source. Each has a `name`, the fields of the source and a [variation](#variation) |
-| `master` | object, or `null` | none | The effects over the whole picture: see [Picture effects](#picture-effects) |
-| `cues` | list, 0 to 8000 objects | empty | The events of the timeline: see [Cue](#cue) |
-| `clips` | list, no fixed length objects | empty | Painted pictures and films: see [Clip](#clip) |
-| `motion` | list, no fixed length objects | empty | Scenes of moving shapes: see [Motion scene](#motion-scene) |
-| `kara` | object, or `null` | none | The lines of a song over the picture: `on`, `t` the track that sings (-1 finds it), and `bars` the bars of its pitch |
-
-### Layer
-
-| Field | Type and range | Default | Meaning |
-| --- | --- | --- | --- |
-| `gen` | one of 15 names | `BARS` | The source |
-| `seed` | whole number, 1 to 9999 | 1 | The number that the source draws from |
-| `speed` | whole number, 0 to 255 | 64 | The speed of the source |
-| `text` | text, up to 49 characters | empty | What the WORDS source says. A `/` starts a second line |
-| `font` | one of 20 names | `SANS` | The lettering of the words |
-| `look` | CHROME, AIRBRUSH, NEON, SOLID | `CHROME` | The finish of the words |
-| `k` | list, 0 to 8 of 0 to 255 | empty | The settings of the source, in order. 0 is the source's own |
-| `prog` | whole number, -1 to 63 | -1 | The design of a USER source, as a place in `micro` |
-| `fader` | whole number, 0 to 255 | 0 | How much of the layer shows |
-| `blend` | ADD, MULTIPLY, SCREEN, DIFFERENCE, KEY | `ADD` | How the layer joins the picture under it |
-| `mute` | 0 or 1 | 0 | Hides the layer |
-| `solo` | 0 or 1 | 0 | Shows only the soloed layers |
-| `env` | object | none | The envelope that notes start: `on`, `a`, `d` and `r` in frames, and `s` 0 to 255 |
-| `x` | whole number, -320 to 320 | 0 | The place across, in pixels from the middle |
-| `y` | whole number, -200 to 200 | 0 | The place down, in pixels from the middle |
-| `zoom` | whole number, 32 to 1024 | 256 | The size. 256 is the size as made |
-| `clip` | whole number, 0 to 2,147,483,647 | 0 | The clip or scene that the CLIP source plays |
-| `loopA` | whole number, 0 to 63 | 0 | The first frame of the loop |
-| `loopB` | whole number, 0 to 64 | 0 | The last frame of the loop. 0 is the end |
-| `ping` | 0 or 1 | 0 | Plays the loop back and forth |
-| `trig` | NOTES, SYLLABLES | `NOTES` | What starts the envelope: the notes of the track, or also its syllables |
-| `level` | 0 or 1 | 0 | Lets the level of the track move the fader |
-| `rotX` | whole number, -360 to 360 | 0 | Turns the layer about the horizontal axis, in degrees |
-| `rotY` | whole number, -360 to 360 | 0 | Turns the layer about the vertical axis, in degrees |
-| `rotZ` | whole number, -360 to 360 | 0 | Turns the layer in its own plane, in degrees |
-| `eye` | whole number, 64 to 1024 | 256 | How near the viewer is, in pixels |
-| `fx` | whole number, -1 to 63 | -1 | The design of an effect over the layer. -1 is none |
-| `wprog` | whole number, -1 to 63 | -1 | The design of the layer's own wipe. -1 is none |
-
-### Picture effects
-
-| Field | Type and range | Default | Meaning |
-| --- | --- | --- | --- |
-| `trails` | whole number, 0 to 255 | 0 | SMEAR: how long the last picture stays |
-| `echo` | whole number, 0 to 60 | 0 | STUTTER: catches a picture every so many frames. 0 is off |
-| `echoMix` | whole number, 0 to 255 | 128 | STUTTER: how much of the caught picture shows |
-| `pulse` | whole number, 0 to 3 | 0 | PULSE: light on the beat: 0 off, 1 every bar, 2 every two beats, 3 every beat |
-| `depth` | whole number, 0 to 64 | 32 | PULSE: how bright |
-| `scan` | whole number, 0 to 255 | 0 | SCANLINES: how dark the odd lines are |
-| `screen` | SHARP, SOFT, TV | `SHARP` | The screen that the picture is shown on |
-| `aa` | OFF, LOW, HIGH | `LOW` | ANTIALIAS: smooths the edges |
-
-### Cue
-
-| Field | Type and range | Default | Meaning |
-| --- | --- | --- | --- |
-| `join` | 0 or 1 | 0 | Joins the cue to the clip before it, so that a wipe goes from one to the other |
-| `generator` | whole number, -1 to 2,147,483,647 | -1 | The saved source scene that the cue shows. -1 is none |
-| `mangle` | object | none | How this appearance plays: see [Variation](#variation) |
-| `slot` | whole number, -1 to 2,147,483,647 | -1 | The clip or the motion scene that the cue shows. -1 is none |
-| `bar` | whole number, 0 to 999 | 0 | The bar, from 0 |
-| `ch` | whole number, 0 to 3 | 0 | The layer, from 0 |
-| `do` | CUT IN, CUT OUT, WIPE IN, WIPE OUT, WORDS | `CUT IN` | What happens |
-| `wipe` | whole number, -2 to 371 | 0 | The pattern of a wipe |
-| `beats` | whole number, 1 to 64 | 4 | The length of a wipe, in beats |
-| `soft` | whole number, 0 to 64 | 0 | How soft the edge of the wipe is |
-| `border` | whole number, 0 to 32 | 0 | The width of a border on the edge |
-| `bcol` | whole number, 0 to 7 | 0 | The color of the border |
-| `rev` | 0 or 1 | 0 | Runs the wipe backwards |
-| `text` | text, up to 49 characters | empty | What the layer says from here, with `do` WORDS |
-
-### Variation
-
-A variation changes how one appearance of a clip plays.
-
-| Field | Type and range | Default | Meaning |
-| --- | --- | --- | --- |
-| `rate` | whole number, 25 to 400 | 100 | The speed, in percent |
-| `offset` | whole number, 0 to 255 | 0 | Where in the clip it starts, in sixteenths |
-| `repeat` | whole number, 0 to 256 | 0 | The length of a loop inside the clip, in sixteenths. 0 is none |
-| `reverse` | 0 or 1 | 0 | Plays backwards |
-| `stride` | whole number, -256 to 256 | 0 | How much later each pass starts, in sixteenths |
-| `alternate` | 0 or 1 | 0 | Plays every second pass backwards |
-| `flip` | 0 or 1 | 0 | Swaps left and right on every second pass |
-| `hold` | 0 or 1 | 0 | Stays on the last picture |
-| `mirror` | 0 or 1 | 0 | Swaps left and right |
-| `crop` | whole number, 100 to 400 | 100 | How near the picture is, in percent |
-| `cycle` | whole number, 0 to 64 | 0 | Turns the palette, in steps for each beat |
-| `bypass` | 0 or 1 | 0 | Plays the clip with no variation |
-
-### Clip
-
-| Field | Type and range | Default | Meaning |
-| --- | --- | --- | --- |
-| `variation` | object | none | How the clip plays: see [Variation](#variation) |
 | `name` | text, up to 24 characters | `CLIP` | The name of the clip |
 | `n` | whole number, 1 to 64 | 1 | The number of frames |
 | `pal` | list of 256 of 0 to 4095 | 0, 0, 0, 0 and so on | The palette. Each color is a 12-bit number |
@@ -1620,14 +1527,13 @@ A variation changes how one appearance of a clip plays.
 | `cat` | text, up to 24 characters | empty | The category |
 | `licence` | text, up to 40 characters | empty | The license |
 | `beats` | whole number, 0 to 16 | 0 | The length in beats. 0 plays at the frame rate |
-| `fd` | list, 0 to 64 of texts of up to 180000 characters | empty | The frames of a painting, each packed as text |
+| `fd` | list, 0 to 64 of texts of up to 5,529,600 characters | empty | The frames of a painting, each packed as text |
 | `cycle` | list, 0 to 4 objects | empty | Ranges of the palette that turn: `lo`, `hi`, `rate`, `beat`, `rev` and `on` |
 
 ### Motion scene
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `variation` | object | none | How the scene plays: see [Variation](#variation) |
 | `panel` | object | none | An SPL panel kept with the scene |
 | `pal` | list of 256 of 0 to 4095 | 0, 0, 0, 0 and so on | The palette of the scene |
 | `name` | text, up to 16 characters | `SCENE` | The name of the scene |

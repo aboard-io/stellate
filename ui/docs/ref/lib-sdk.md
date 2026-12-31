@@ -779,11 +779,11 @@ Returns: (map) The panel, for a layout.
 
 ```spl alone
 use "sdk"
-say split_h([video_view(), knob_strip([song_knob("vid.hue", "HUE")])])
+say split_h([video_view(), knob_strip([song_knob("swing", "SWING")])])
 ```
 
 ```result
-{kind: "split_h", items: [{kind: "video"}, {kind: "knobs", items: [{param: "vid.hue", label: "HUE"}]}]}
+{kind: "split_h", items: [{kind: "video"}, {kind: "knobs", items: [{param: "swing", label: "SWING"}]}]}
 ```
 
 See also: [`song_knob`](lib-sdk.md#song-knob).
@@ -911,7 +911,7 @@ Table: Parameters of song_knob
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `param` | string | "bpm" from 60 to 180, "swing" from 50 to 75, "master", "vid.hue" or "vid.bright". |
+| `param` | string | "bpm" from 60 to 180, "swing" from 50 to 75, "master". |
 | `label` | string | The words on it. |
 
 Returns: (map) The target.
@@ -1244,11 +1244,11 @@ Returns: (map) The rule, for the `reactions` of the room.
 
 ```spl alone
 use "sdk"
-say on_beat(4, song_knob("vid.bright", "FLASH"), 1)
+say on_beat(4, song_knob("master", "LEVEL"), 1)
 ```
 
 ```result
-{on: "beat", every: 4, target: {param: "vid.bright", label: "FLASH"}, value: 1}
+{on: "beat", every: 4, target: {param: "master", label: "LEVEL"}, value: 1}
 ```
 
 See also: [`on_beat_cycle`](lib-sdk.md#on-beat-cycle), [`on_beat_action`](lib-sdk.md#on-beat-action).
@@ -1302,11 +1302,11 @@ Returns: (map) The rule, for the `reactions` of the room.
 
 ```spl alone
 use "sdk"
-say on_note(0, song_knob("vid.hue", "HUE"), 0.4)
+say on_note(0, song_knob("swing", "SWING"), 0.4)
 ```
 
 ```result
-{on: "note", track: 0, target: {param: "vid.hue", label: "HUE"}, value: 0.4}
+{on: "note", track: 0, target: {param: "swing", label: "SWING"}, value: 0.4}
 ```
 
 See also: [`on_beat`](lib-sdk.md#on-beat), [`on_chord`](lib-sdk.md#on-chord).

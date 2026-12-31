@@ -365,11 +365,6 @@ interface UiState {
   voiceWide?: number; voiceWideT?: number; voiceThroat: number; voiceValues?: number;
   /** FM6 and FM4 (spec 70): the operator edited wide, on which track; MIDI in listened to */
   fmWide?: number; fmWideT?: number; fmListen?: boolean; fmView?: number; fmBank?: FmBank | null;
-  /** the blocks' channel (ui/os/app/blocks.js) and the video page's (ui/os/app/video.js) */
-  channel?: Record<string, any>;
-  vid?: { sel: number; view: number; cue: number; clip: number; lib: number;
-    /** the photos' drawer and photo (43.37) */
-    libN?: number; photoCat: number; photo: number };
   /** PAINT (43.18, ui/os/app/paint.js) */
   paint?: PaintUi;
   /** HELP: the chapter, the command looked up, the page it came from */
@@ -1095,29 +1090,6 @@ interface S88MicroFrameApi {
   run(fm: any, at: number, op: string, di: number, ai: number, bi: number, imm: number, B: Float64Array[], K: Float64Array, m: number): void;
 }
 declare var S88MicroFrame: S88MicroFrameApi;
-/** the VSE-88's pixel microcode in the core (ui/os/core/micro-pix.js, docs 43.20) */
-interface S88PixApi {
-  inspectPictures(parsed:ReturnType<S88SplApi['parse']>,hints?:Map<number,string>):{line:number;error:string}|null;
-  starts(p:MicroProg):Record<number,number>;
-  backdropScript(d:{name:string;about?:string;gen:string;speed:number;knobs:number[];seed?:number}):string;
-  wipeScripts(w:{title:string;about:string;family?:string;name:string;tiles?:string[];variants?:Record<string,number[]>;nodes:any[][]}):string[];
-  schedule(p:Partial<MicroProg>,detail?:boolean):{cost:number;steps:{scope:string;sources:number[]}[]};
-  patch(args:Record<string,any>):MicroGraph;
-  registerError(args:Record<string,any>):string;
-  backdropError(args:Record<string,any>):string;
-  literalArgs(args:Record<string,any>):Record<string,any>;
-  loadPalettes(rows:string[][]):void;
-  palette(id:number,seed:number):number[][];
-  OPS: [string, string][]; INS: string[]; KINDS: string[]; REGS: number; MAX: number; PALETTES: string[]; NODES: Record<string, MicroNodeType>;
-  verify(p: Partial<MicroProg>, wipes?: number): { ok: boolean; cost: number; error: string };
-  cost(p: Partial<MicroProg>): number; encode(p: Partial<MicroProg>): number[];
-  run(p: Partial<MicroProg>, ctx: { t?: number; note?: number; speed?: number; seed?: number; k?: number[]; w?: number; h?: number; src?: (x: number, y: number) => number; wipe?: (id: number, x: number, y: number) => number }, x: number, y: number): number;
-  listing(p: Partial<MicroProg>): string[];
-  compile(g: MicroGraph, name?: string, kind?: string): { ok: boolean; error: string; prog: (MicroProg & { kind: string; px: number[][] }) | null; cost: number };
-  WIPE_OWN: Record<string, { graph: MicroGraph; about: string }>;
-  FX_OWN: Record<string, { graph: MicroGraph; about: string }>; GEN_OWN: Record<string, { graph: MicroGraph; about: string }>;
-}
-declare var S88Pix: S88PixApi;
 /** a song as an SPL script, both ways (ui/os/doc/song-spl.js) */
 declare var S88Racks: { [more: string]: any };
 /** what a rack becomes before it is compiled (os/core/rack-passes.js) */
@@ -1665,3 +1637,10 @@ declare var S88Effect: S88EffectApi;
 declare var S88Path: S88PathApi;
 declare var S88SplBands: typeof splBandCompiler;
 declare var S88Abc: any;
+
+type LiteralNode = {k:'lit';v:LiteralValue}|{k:'neg';a:LiteralNode}|{k:'list';items:LiteralNode[]}|{k:'map';kv:[string,LiteralNode][]};
+declare var S88Literal:{literalArgs(args:Record<string,LiteralNode>):LiteralMap};
+interface S88AppApi { pictureLanes?:(bars:number)=>HTMLElement; }
+
+type LiteralValue = number | string | boolean | null | LiteralValue[] | LiteralMap;
+interface LiteralMap { [key:string]: LiteralValue }

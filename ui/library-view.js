@@ -32,9 +32,7 @@ async function load(g, files = []) {
       'library-preview.js', 'lib/atlas/look.css', 'library-view.css')
   ]);
   // (the list is on screen by now: what makes its pictures is run a piece at a time, so that no key waits)
-  await W.S88Later?.gently(['os/core/micro-pix.js', 'os/core/micro-pictures.js', 'os/app/spl-catalog.js', 'os/app/video.js', 'os/app/art.js', 'chapter.js']);
-  W.S88App.vid.setLibrary(films);
-  W.S88App.art.setPhotos(photos);
+  await W.S88Later?.gently(['os/app/spl-catalog.js','chapter.js']);
   const docs = g.index || [];
   const paths = new Map(docs.map(d => ['docs/' + (d.path || d.name) + '.md', d]));
   return { g, songs, films, photos, book, docs, song, browse: g.browse,
@@ -221,8 +219,6 @@ function previews(host) {
       const now = pairOf(), before = song();
       draft?.stop();
       if (entry && g.browse.on === entry.id) exec('library.hush');
-      // A saved preview has not selected its stock film or photo yet.
-      if (media && (await exec(now.press.cmd, now.press.args) === false || !active())) return;
       const track = add ? before.tracks.length : target();
       const ok = add || draft?.changed ? await draft.put(track, add)
         : await P.perform(now, true, {
@@ -235,7 +231,6 @@ function previews(host) {
     }
     const jobs = {
       hear, use: () => use(false), add: () => use(true),
-      select: () => exec(pair.press.cmd, pair.press.args),
       open: () => live(n.id) ? exec(pair.press.cmd, pair.press.args) : host.open(n, entry)
     };
     async function act(job) {
@@ -291,7 +286,6 @@ function previews(host) {
       acts.append(...[
         hearing, using,
         opens && button('open', entry?.shelf === 'learn' && entry.src?.kind !== 'sound_page' ? msg('app-start') : msg('app-open'), uses ? '' : 'go'),
-        media && button('select', msg('library-select', { name: n.name }), 'pl-q'),
         draft && entry.shelf === 'sounds' && song().tracks.length < W.S88App.maxTracks()
           && button('add', msg('library-add-to-song'), 'pl-q'),
         host.like && entry?.hear && ['sounds', 'racks'].includes(entry.shelf) || entry?.item && ['waves', 'recordings'].includes(entry.item.kind)
@@ -342,7 +336,7 @@ function previews(host) {
       if (host.shown?.() === false) return; // (the library was closed while this was made)
       const job = entry?.hear && !(how.auto === 'press' && whole) ? 'hear'
         // (a command is only done by its own button)
-        : how.auto === 'press' && entry?.shelf !== 'commands' ? media ? 'select' : first : '';
+        : how.auto === 'press' && entry?.shelf !== 'commands' ? media ? '' : first : '';
       if (how.auto && job && !(job === 'hear' && g.browse.on === entry.id)) queueMicrotask(() => act(job));
     }
     draw().then(view => {

@@ -188,7 +188,7 @@ async function next() {
 /** a picture script run, as the song that draws it, and one step of it on a canvas */
 async function script(item) {
   await window.S88Rooms.need('kernel.js', 'song-runner.js'); if (!window.S88PicturePage) await window.S88Rooms.need('picture-page.js');
-  const src = item.src || item, r = await fetch(src.path || 'spl/pictures/' + src.id + '.spl'); if (!r.ok) throw new Error(msg('video-its-script-is-not-here')); const made = await window.S88Songs.cell(await r.text()); if (!made.ok) throw new Error(made.error); return window.S88PicturePage.dress(made.song, 'CUBE').song;
+  const src = item.src || item, r = await fetch(src.path || 'spl/pictures/' + src.id + '.spl'); if (!r.ok) throw new Error(msg('video-its-script-is-not-here')); const made = await window.S88Songs.cell(await r.text()); if (!made.ok) throw new Error(made.error); return made.song;
 }
 async function frame(song, k) { const f = await window.S88Songs.picture(song, k); if (!f) throw new Error(msg('video-nothing-was-drawn')); const one = h('canvas', { width: f.w, height: f.h }); one.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(f.px), f.w, f.h), 0, 0); return one; }
 /** a picture from a file, no larger than the film needs: it is kept in the song */

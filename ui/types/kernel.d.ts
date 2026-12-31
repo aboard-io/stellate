@@ -218,7 +218,7 @@ interface SongData {
   } | null;
   scenes: Scene[]; sections: Section[]; curScene?: number;
   prog?: { text?: string; bars?: number }; progs?: Prog[]; perform?: any; seed?: number; micro?: MicroProg[];
-  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; limits?: SongLimits | null; mix?: SongMix; video?: any; buses?: Bus[]; remix?: any; cubes?: any[]; paths?: LibPath[]; zones?: KeyZone[]; loops?: SongLoop[] | undefined; loss?: LossRoute[] | undefined; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
+  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; limits?: SongLimits | null; mix?: SongMix; drawings?: {clips:(VidClip|null)[];motion:(MotionScene|null)[]}|null; buses?: Bus[]; remix?: any; cubes?: any[]; paths?: LibPath[]; zones?: KeyZone[]; loops?: SongLoop[] | undefined; loss?: LossRoute[] | undefined; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
 }
 /** a song loaded (S88Schema.readSong's): its effects, its master section and its chord progressions always there */
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
@@ -235,7 +235,7 @@ interface SongIo {
   midiPorts?: unknown[];
   hwInsert?: SongIoHwInsert;
 }
-interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null | undefined; tapeTable?: { tape?: {media?: number; worn?: number}; media?: number; sends?: number[]; sendPre?: number[]; [k: string]: unknown } | null | undefined; automation?: {id?: string; name?: string; on?: number | boolean; target: { track?:number; pad?:number; module?:string; k?:number; param:string }}[] | undefined; io?: SongIo; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; name: string; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null | undefined; tapeTable?: { tape?: {media?: number; worn?: number}; media?: number; sends?: number[]; sendPre?: number[]; [k: string]: unknown } | null | undefined; automation?: {id?: string; points?: {bar:number; val:number; curve?:string}[]; name?: string; on?: number | boolean; target: { track?:number; pad?:number; module?:string; k?:number; param:string }}[] | undefined; io?: SongIo; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; name: string; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
@@ -824,6 +824,7 @@ interface PictureTrack {
 interface PictureLab { shape: string; next: number; tracks: PictureTrack[] }
 interface PictureControl { owner: object; key: string; spec: PictureSpec[string] }
 declare var S88VideoLab: {
+  presets:[string,...{kind:string,[key:string]:string|number}[]][];
   kinds: Record<string, PictureSpec>;
   defaults(spec: PictureSpec): Record<string, string | number>;
   valid(lab: unknown, tracks: number): lab is PictureLab;
@@ -833,3 +834,65 @@ declare var S88VideoLab: {
   sourceBeat(clip: PictureClip, local: number): number;
   cut(clip: PictureClip, from: number, to: number): PictureClip;
 };
+
+interface PictureFrame {
+  song: Song; lab: PictureLab; w: number; h: number; frame: number; beat: number;
+  playing: boolean; missing: Promise<unknown>[] | undefined; film: HTMLCanvasElement;
+  out: CanvasRenderingContext2D; dry: CanvasRenderingContext2D[];
+}
+interface PictureFrame {still?:boolean;reduced?:boolean;shown?:boolean;width?:number;limit?:number;quick?:number;slow?:number}
+declare var S88Pictures: {
+  needsFilm(lab:PictureLab):boolean;
+  current(canvas:HTMLCanvasElement):PictureLab|undefined;
+  close(canvas:HTMLCanvasElement):void;
+  render(song: Song, canvas: HTMLCanvasElement, beat: number, playing: boolean, missing?: Promise<unknown>[], making?: boolean): void;
+  size(shape: string, width?: number): number[];
+  source(f: PictureFrame, ctx: CanvasRenderingContext2D, ref: string, beat: number, clip?: PictureClip): void;
+  dry(f: PictureFrame, ctx: CanvasRenderingContext2D, track: PictureTrack): void;
+  seconds(song: Song, beat: number): number;
+  sheet(w:number,h:number): CanvasRenderingContext2D;
+};
+interface PictureStroke { tool:string; color:string; width:number; points:number[]; photo?:string }
+interface PictureSheet { frames:PictureStroke[][]; period:number }
+interface PictureLab { sheets?: Record<string,PictureSheet> }
+interface PictureView {
+  track: number; clip:number; stage:number; tab:string; beat:number;
+  add():void; open(track:number,clip?:number,tab?:string):void;
+  rows(bars:number):{head:HTMLElement;row:HTMLElement;h:number}[];
+  lanes(bars:number):HTMLElement;
+  strips():HTMLElement[];
+  draw(box:HTMLElement,paint:()=>void):void;
+}
+declare var S88PictureView:PictureView;
+declare var S88PictureShaders: {
+  vertex:string; fragment(name:string):string; keys:Record<string,string[]>; stages:Record<string,string>
+};
+declare var S88PictureGPU: {
+  plan(lab: PictureLab):object[];
+  draw(f: PictureFrame): HTMLCanvasElement|OffscreenCanvas|null;
+  release(f: PictureFrame):void;
+  compile():string[];
+};
+
+interface PictureMotion {work:PictureLab;step(f:PictureFrame):void}
+interface PictureFrame {motion?:PictureMotion|undefined; original?:PictureLab}
+declare var S88PictureMotion: {
+  bind(song:Song,lab:PictureLab):PictureMotion;
+  wave(by:string,index:number,beat:number):number;
+};
+interface VideoSoundSample {bands?:Float32Array}
+declare var S88ModBar: {
+  waveChip(id:string):{e:HTMLElement;name:HTMLElement;count:HTMLElement;path:SVGPathElement};
+  line(pts:number[]):string;
+};
+declare var S88PictureArt: {
+  words(f:PictureFrame,ctx:CanvasRenderingContext2D,s:Record<string,string|number>,beat:number):void;
+  paint(f:PictureFrame,ctx:CanvasRenderingContext2D,id:number,beat:number,first?:number,period?:number):void;
+  stroke(ctx:CanvasRenderingContext2D,line:PictureStroke,missing?:Promise<unknown>[]):boolean;
+  index(beat:number,period:number,count:number,first?:number):number;
+  lyric(song:Song,t:number,beat:number):string;
+  letters(text:string):string[];
+  faces:string[];
+};
+
+interface PictureFrame {surface?:DrawingSurface;drawing?:CanvasRenderingContext2D; pixels?:ImageData}

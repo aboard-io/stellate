@@ -128,6 +128,8 @@ function cards(at, edge) {
   const whole = at.of('master');
   // The timeline lanes leave the space above the signal chain free.
   const song = at.of('song'), video = at.of('video');
+  if (S().videoLab?.tracks.length && video && video.h >= 44 && seen(video))
+    out.push(['pictures',video,()=>[W.S88PictureView.lanes(g.bars())]]);
   if (song && video && whole) {
     const x = song.x + song.w + 10, y = Math.max(TOP + 4, song.y);
     const w = whole.x + whole.w - x, height = Math.min(coarse.matches ? 44 : 40, video.y - y - 6);
@@ -137,7 +139,7 @@ function cards(at, edge) {
         type: 'button', class: 'pl-b', 'data-k': id, title: label, 'aria-label': label, disabled, onclick: run,
       }, P.icon(id === 'map.mix' ? 'pMix' : 'plus', 15), h('span', null, label));
       return [
-        button('map.track', msg('track-add'), e => g.TR.addMenu(e.currentTarget), S().tracks.length >= W.S88App.maxTracks()),
+        button('map.track', msg('track-add'), e => g.TR.addMenu(e.currentTarget)),
         button('map.mix', msg('tabs-mix'), () => W.S88Surface.app.run('place.open', { id: 'mix' })),
         button('map.bus', msg('mixer-add-bus'), () => g.act('bus.add', {}), S().buses.length >= M.MAX_BUSES),
       ];
@@ -185,6 +187,7 @@ function put(box, at, edge) {
 }
 function labelOf(id) {
   const [, kind, n, slot] = /^([a-z]+)(\d*)\.?(\d*)/.exec(id);
+  if (kind === 'pictures') return msg('picture-track');
   if (kind === 'actions') return msg('tabs-mix');
   if (kind === 'master') return msg('daw-master');
   if (kind === 'bus') return g.busName('bus' + n) + ', ' + g.nice(S().buses[n].inserts[slot].type);

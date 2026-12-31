@@ -420,7 +420,8 @@ const playedSong = (/** @type {any} */ whole, live = false) => {
   }
   const withLanes = (/** @type {any} */ x) => autos.length ? { ...x, autos } : x;
   // (what the labs are set to is the screen's alone: a knob turned there sends the engine nothing)
-  const s = whole?.labs || whole?.score || whole?.videoLab ? { ...whole } : whole;
+  const s = whole?.labs || whole?.score || whole?.drawings || whole?.videoLab ? { ...whole } : whole;
+  if (whole?.drawings) delete s.drawings;
   if (whole?.videoLab) delete s.videoLab;
   if (whole?.labs) delete s.labs;
   if (whole?.score) delete s.score;
@@ -439,7 +440,7 @@ M.songForEngine = (source=M.song) => JSON.stringify(playedSong(source), withGroo
 // what the engine has: the song as last sent. It is that song itself, since none is ever written in, so what is still the same
 // object in the next one is not looked at, and what one value costs here is the way to it. An edit to patches alone goes as setValues, its changed values
 // ([path, value] pairs: a slider on SOUND, TABLE or MOD), not the whole song: the browser's engine reads a song in its
-// audio thread, and a whole song every 50 ms of a drag was heard as glitches. The video's values (section 43) go so too:
+// audio thread, and a whole song every 50 ms of a drag was heard as glitches.
 // the engine keeps them in its copy and reads nothing else again (a VIDEO fader's drag chopped the music)
 /** @type {any} */
 let sent = null;
@@ -540,7 +541,7 @@ const patchEdits = (a, b, curs) => {
     for (const k of ky) {
       if (!(k in x)) return false;
       path.push(k);
-      const ok = walk(x[k], y[k], path, inPatch || (path.length === 1 && k === 'video') || (path.length === 3 && path[0] === 'tracks' && (k === 'patch' || k === 'kit')));
+      const ok = walk(x[k], y[k], path, inPatch || (path.length === 3 && path[0] === 'tracks' && (k === 'patch' || k === 'kit')));
       path.pop();
       if (!ok) return false;
     }
@@ -1025,7 +1026,6 @@ function onStatus(raw, again = false) {
   for (let t = 0; t < n; ++t) M.meters[t] = st.meters[t] ?? 0;
   M.meters[MAXT] = M.masterMeter = st.meters[n] ?? 0;
   M.mts = st.mts || '';
-  M.vidMod = Array.isArray(st.vidMod) ? st.vidMod : null; // (VIDEO's destinations: what the routes move on the picture, the channels' offsets)
   M.masterLR[0] = st.masterLR ? st.masterLR[0] : M.masterMeter; M.masterLR[1] = st.masterLR ? st.masterLR[1] : M.masterMeter;
   if (news(st, 'activity')) st.activity.forEach((a, t) => {
     if (!M.activity[t] || M.activity[t].length !== a.length) M.activity[t] = new Float32Array(a.length);

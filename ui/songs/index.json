@@ -20,6 +20,16 @@
   "tracks": 8
  },
  {
+  "file": "light-wheel.json",
+  "name": "LIGHT WHEEL",
+  "kind": "demo",
+  "about": "VideoLab in eight bars. A camera follows the drum wheels. A drawing turns on the beat.",
+  "bpm": 112,
+  "bars": 8,
+  "length": "0:17",
+  "tracks": 8
+ },
+ {
   "file": "acid-jam.json",
   "name": "ACID JAM",
   "kind": "showcase",

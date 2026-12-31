@@ -1,4 +1,4 @@
-// PAINT, the VSE-88's paint program (docs/STELLATE88.md 43.18): the raster (ui/os/app/raster.js), the DVE's maths
+// Paint tools (docs/STELLATE88.md 43.18): the raster (ui/os/app/raster.js), the DVE's maths
 // (ui/os/app/dve.js) and the program's model and commands (ui/os/app/paint.js).
 
 /** a bitmap of palette indexes, a row after another */

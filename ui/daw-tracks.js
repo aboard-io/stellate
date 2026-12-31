@@ -896,7 +896,14 @@ function cells(t, began) {
 const touch = () => matchMedia('(pointer: coarse)').matches;
 
 // ======================================================================= all of it
-const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['track-instrument', 0], ['track-rack', 5], ['track-audio', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
+const addMenu = el => {
+  const full = S().tracks.length >= A.maxTracks();
+  const sounds = [['daw-drums',3],['daw-bass',1],['track-instrument',0],['track-rack',5],['track-audio',4]];
+  menu(el, [
+    ...sounds.map(([name,mode]) => ({label:msg(name),off:full,go:()=>g.addTrack(mode)})),
+    {label:msg('picture-track'),go:()=>W.S88PictureView.add()},
+  ], {label:msg('track-add')});
+};
 const BESIDE = 600, beside = room => Math.min(BESIDE, Math.max(120, room / 2));
 // ---- what is kept from one time to the next. An edit changes a track or two, so the rows of the others stay as they are, with their
 // pictures. The song's parts are never written in: one that is the same thing says the same (ui/os/doc/ops.js)
@@ -1056,6 +1063,7 @@ function arrange(box, moving = false) {
   const over = g.X.top(wide, ppb, false, (/** @type {string} */ id, /** @type {() => object} */ make) =>
     kept(rows, 'over:' + id, [rest, touch(), W.S88L10n.lang(), view.fonts], make));
   over.forEach(put);
+  if (s.videoLab?.tracks.length) W.S88PictureView.rows(g.bars()).forEach(put);
   const chords = over.find(x => x.id === 'chords');
   const relativeBar = `calc((100% - ${AFTER}px) / ${g.bars()})`;
   s.tracks.forEach((tr, t) => {
@@ -1086,7 +1094,7 @@ function arrange(box, moving = false) {
   });
   const legacy = mixed, length = height;
   put({ h: 54, row: h('div', { class: 'xrow', style: { height: '54px' } }), head: h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add',
-    'aria-haspopup': 'menu', disabled: s.tracks.length >= A.maxTracks(), onclick: e => addMenu(e.currentTarget) }, icon('plus', 16), msg('track-add'))) });
+    'aria-haspopup': 'menu', onclick: e => addMenu(e.currentTarget) }, icon('plus', 16), msg('track-add'))) });
   view.arr.className = 'arr' + (small ? ' small' : '');
   view.arr.style.setProperty('--rh', rh + 'px');
   if (!moving) view.right.style.setProperty('--bar', ppb + 'px');
