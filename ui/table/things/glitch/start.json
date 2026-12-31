@@ -1,6 +1,6 @@
 { "id": "afterimage", "name": "Afterimage", "folder": "film", "things": [
   {"slot":0,"kind":"screen","x":0,"y":-70,"set":{"SHOWS":3.125,"SIZE":42,"RISE":38}},
-  {"slot":1,"kind":"camera","x":0,"y":90,"set":{"AIM":1.5625,"HIGH":33,"LENS":34,"OPEN":0}},
+  {"slot":1,"kind":"camera","x":0,"y":150,"turn":-90,"set":{"JIB":30,"AIM":1.5625,"HIGH":33,"LENS":34,"OPEN":0}},
   {"slot":2,"kind":"glitch","x":132,"y":-55},
   {"slot":3,"kind":"screen","x":-132,"y":-55,"video":{"channel":"glitch"},"set":{"SIZE":25,"RISE":32}}
 ], "bars":4 }

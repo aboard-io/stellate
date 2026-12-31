@@ -9,5 +9,5 @@
     {"slot":7,"kind":"pane","x":-50,"y":34,"turn":0,"set":{"COLOUR":2.2,"THICK":35.3}},
     {"slot":8,"kind":"pane","x":0,"y":44,"turn":0,"set":{"COLOUR":12.5,"THICK":35.3}},
     {"slot":9,"kind":"pane","x":50,"y":34,"turn":0,"set":{"COLOUR":63.9,"THICK":35.3}},
-    {"slot":10,"kind":"camera","x":26,"y":112,"turn":-100,"set":{"AIM":1.56,"HIGH":6.6,"LENS":20.3,"OPEN":6}}],
+    {"slot":10,"kind":"camera","x":26,"y":112,"turn":-100,"set":{"AIM":1.56,"HIGH":9.5,"LENS":20.3,"OPEN":6}}],
   "strings": [], "mics": [[-20,-44,50],[20,-44,50]], "bars": 4, "level": 66, "light": 34 }

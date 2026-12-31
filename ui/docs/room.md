@@ -27,6 +27,19 @@ A rack or drum machine can play through a loudspeaker. Move the speaker to chang
 
 For a sound that wears out, look under Tape. For a picture, use Film to work with the camera and displays.
 
+## Aim a moving camera
+
+Open **Film**, add a camera and select it. Its little monitor turns towards you and grows. Use the cross to centre a subject and the white edges to check the frame. To put the same view on another monitor, open **Adjust** on the camera and press that monitor's name under **Screen**.
+
+Press **Look** beside the camera in **Film** to see the lens and monitor up close. During playback the view holds the whole sweep of the arm. Stop to look closely at the head again.
+
+1. Drag the blue collar to set the height. Use **Head size** to change the size of the camera, fork and monitor together. Use **Fixed jib** to move the shoulder forward. Extend **Arm** to unfold the crane. Turn the base, raise the shoulder and fold the elbow to place the head.
+2. In **Aim**, choose **Points at** to follow a thing. Leave it straight ahead for free aim or switch on **Follow the path** to look along the motion. Turn the head to reframe. Pan and tilt stop before the stand enters the shot. To reach a subject past a stop, move the foot back or turn the crane towards it. **Roll** turns the horizon.
+3. Choose a short **Lens** for the whole room or a long one for a detail. **Focus** at 1× keeps the chosen subject sharp. Increase **Opening** to soften the background.
+4. Mesh a wheel with the foot or run a belt to it. Each drive can also take a different wheel's shaft. At ratio zero the axle stays where you put it. A negative ratio reverses it. Set **Swing** to travel between stops.
+
+Try **A rose**. The elbow makes three turns while the base makes two. Stop the elbow by setting **Elbow ratio** to zero, then try reversing it. The monitor shows the change as you play. A monitor in its own shot shows the preceding picture.
+
 ## Related topics
 
 - [Machine Builder](builder.md)

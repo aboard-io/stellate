@@ -1237,6 +1237,7 @@ function make(room, T, units = () => []) {
       dropFilms();
       releaseDrawing();
     },
+    crane: tall => state && root.S88RoomCamera?.frame(state,tall) || null,
     // Use standing dimensions so throws never pump the ceiling.
     headroom: () => Math.max(0, ...(state?.things || []).map(t => T.sizeOf(t)[2])),
     key: '', optics: null, enclosure: () => grip && state?.room ? { ...state.room, dragging: true } : state?.room,
@@ -1244,6 +1245,16 @@ function make(room, T, units = () => []) {
       const k = kindOf(t), z = T.sizeOf(t), row = carried(t.slot), l = lookOf(t.kind);
       if (row) return { id: 'g' + t.slot, x: row[3] ?? 0, y: row[4] ?? 0, r: Math.max(...z) / 2,
         h: Math.max(0, row[5] ?? 0) + z[2], loud: loud(t.slot) };
+      if(t.kind==='camera' && root.S88RoomCamera && state) {
+        const camera=root.S88RoomCamera, table=state;
+        // Most calls (including wall bounds) only need the foot.
+        /** @type {ReturnType<S88RoomCameraApi['guest']> | undefined} */
+        let pose;
+        const current=()=>pose ||= camera.guest(table,t,room);
+        return {id:'g'+t.slot,x:t.x,y:t.y,r:6, loud:loud(t.slot),
+          get h(){return current().h;}, get hull(){return current().hull;},
+          get picks(){return current().picks;}, get middle(){return current().middle;}};
+      }
       /** @type {TableVec2[]} */
       const quad = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
       return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: t.box || ['projector', 'cloth', 'screen'].includes(t.kind) ? z[2] : k.size[2], steep: l.steep || 0, front: !!l.front, sits: l.sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (l.view?.[0] || 0) : null, down: l.view?.[1], hull: l.hull ? l.hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : l.sits ? quad.map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
@@ -1438,7 +1449,7 @@ function make(room, T, units = () => []) {
         if (!row && waiting(t.slot)) continue;
         if (room.isHidden?.('g' + t.slot)) continue;
         const k = kindOf(t), g = given(t, step), z = T.sizeOf(t);
-        if (!row && small(t.x, t.y, Math.max(...z) * 0.6, z[2] / 2)) continue;
+        if (!row && t.kind !== 'camera' && small(t.x, t.y, Math.max(...z) * 0.6, z[2] / 2)) continue;
         if (!LOOKS[t.kind] && root.S88RoomParts?.load) {
           waits = true;
           if (!coming.has(t.kind)) {
@@ -1599,7 +1610,7 @@ function make(room, T, units = () => []) {
         dropFilms(s?.things || []);
         releaseDrawing(s?.things || []);
       }
-      if (s?.things.some(t => lookOf(t.kind).optical)) G.optics ||= [];
+      if (s?.things.some(t => t.kind==='camera' || lookOf(t.kind).optical)) G.optics ||= [];
       else if (G.optics) { G.optics = null; root.S88RoomOptics.release(room.gl); }
       if (G.video && kept && kept !== s) for (const t of kept.things) {
         /** @type {Record<string, string>} */
@@ -1608,7 +1619,8 @@ function make(room, T, units = () => []) {
         if (prefix && !s?.things.some(x => x.kind === t.kind && x.slot === t.slot)) root.S88Host?.pictures()?.release(room.gl, prefix + t.slot);
       }
       G.video = Boolean(s?.things.some(t => ['screen', 'glitch', 'projector'].includes(t.kind)));
-      kept = s; state = posed(); G.key = s ? s.things.map(t => t.slot + t.kind).join() : '';
+      kept = s; state = posed(); G.key = s ? s.things.map(t => t.slot + t.kind +
+        (t.kind==='camera' ? JSON.stringify([t.x,t.y,t.turn,t.set]) : '')).join() : '';
     },
     now(n, t, dt, calm) { if (n !== now) heard = t; now = n; step = dt; secs = t; still = calm; },
     /** what a hand has hold of, or null: things stand where it says until then */
@@ -1666,7 +1678,7 @@ function make(room, T, units = () => []) {
       const b = a + (q.turn || 0); room.setFocus?.('g' + slot, room.state.locked); room.near(q.pts.map(p => out(t, p)).map(p => /** @type {TableVec3} */ ([p[0], p[2], p[1]])), Math.atan2(-Math.cos(b), -Math.sin(b)), q.pitch); // (turn: from which side one looks at it)
     },
     /** whether a thing has a near view: page.json's `near`, or its shared play map close-up */
-    hasNear: slot => { const t = state && thing(slot); return !!(t && (nearOf(t) || lookOf(t.kind)?.close)); },
+    hasNear: slot => { const t = state && thing(slot); return !!(t && (t.kind==='camera' || nearOf(t) || lookOf(t.kind)?.close)); },
     /** whether a thing has controls to lock in to */
     canLock(slot) {
       const t = state && thing(slot);
@@ -1795,6 +1807,14 @@ function make(room, T, units = () => []) {
     goNear(slot, slowly) {
       const t = state && thing(slot);
       if (!t) return false;
+      if(t.kind==='camera' && state && root.S88RoomCamera) {
+        const frame=root.S88RoomCamera.frame(state,room.state.w/room.state.h<.95,slot,!!root.S88App?.playing?.());
+        if(frame) {
+          room.setFocus?.('g'+slot);
+          room.crane(frame,slowly);
+          return true;
+        }
+      }
       const l = lookOf(t.kind), near = nearOf(t);
       if (l?.close && (t.kind === 'marimba' || t.kind === 'pipe-organ')) {
         api.close(slot, 'keys', null, t.kind === 'marimba' ? 132 : 39);
@@ -1829,6 +1849,7 @@ function make(room, T, units = () => []) {
     },
     /** whether a point of the canvas is on the thing itself, by its solids: what looks past its waist is not */
     sees(slot, x, y) {
+      if(state && thing(slot)?.kind==='camera') return room.pick(x,y,5)?.id==='g'+slot;
       const b = state && bodies().find(q => q.id === 'g' + slot); if (!b) return false; const { from, dir } = room.ray(x, y), d = room.state.view.d, all = Solid.flats(b);
       for (let t = d * 0.2; t < d * 1.8; t += 1) {
         const h = from[1] + dir[1] * t;

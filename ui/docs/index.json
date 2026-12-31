@@ -743,6 +743,10 @@
     "text": "Choose a machine"
    },
    {
+    "id": "aim-a-moving-camera",
+    "text": "Aim a moving camera"
+   },
+   {
     "id": "related-topics",
     "text": "Related topics"
    }

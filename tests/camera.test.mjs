@@ -12,9 +12,9 @@ const C = ctx.S88RoomCamera, T = ctx.S88Tabletop, near = (a, b, by = 1e-6, m = '
 const table = (things, more = {}) => T.state({ things: things.map(([slot, kind, x, y, set = {}, turn = 0]) => ({ slot, kind, x, y, turn, set })), strings: [], ...more });
 const AT = slot => (slot + 1) / 64 * 100, LFO = { shape: 0, div: 0, rate: 90, phase: 0, depth: 100 }, all = q => plain({ ...q, on: null });
 
-test('a camera keeps in its picture what it is pointed at, wherever that stands', () => {
+test('a camera keeps a subject centred inside the stops', () => {
   for (const [x, y] of [[80, 0], [-120, 60], [10, -150]]) {
-    const at = C.from(table([[0, 'camera', 0, 0, { AIM: AT(1) }], [1, 'pegwheel', x, y]])), t = at.thing(1), p = at.snapshot(0).cameras[0];
+    const at = C.from(table([[0, 'camera', 0, 0, { AIM: AT(1), HIGH: 8 }], [1, 'pegwheel', x, y]])), t = at.thing(1), p = at.snapshot(0).cameras[0];
     assert.equal(p.on.slot, 1); near(p.to[0], t.x); near(p.to[1], t.y);
   }
   const p = C.from(table([[0, 'camera', 0, 0, {}, 90]])).snapshot(0).cameras[0]; near(p.to[0], p.eye[0], 1e-6); assert(p.to[1] > p.eye[1], 'pointed at nothing it looks the way it stands');
@@ -40,15 +40,17 @@ test('every dial of the camera and of glass can be moved by a lane and by an LFO
 });
 
 test('its lens goes to the eyepiece of a kaleidoscope, and looks down the tube wherever it stands and is turned', () => {
-  for (const [x, y, turn] of [[0, 0, 0], [40, -30, 70], [-90, 10, 200]]) {
-    const at = C.from(table([[0, 'camera', 150, 150, { AIM: AT(1), THROUGH: 100, PAN: 80 }], [1, 'kaleidoscope', x, y, {}, turn]])), p = at.snapshot(5).cameras[0], t = at.thing(1), front = at.spot(t, [0, 27, 14]);
+  for (const [x, y, turn] of /** @type {const} */ ([[0, 0, 0], [40, -30, 70], [-90, 10, 200]])) {
+    // Set the foot on the eyepiece side so the pan stop is clear.
+    const a = turn * Math.PI / 180;
+    const at = C.from(table([[0, 'camera', x - 110*Math.sin(a), y + 110*Math.cos(a), { AIM: AT(1), THROUGH: 100, PAN: 80 }], [1, 'kaleidoscope', x, y, {}, turn]])), p = at.snapshot(5).cameras[0], t = at.thing(1), front = at.spot(t, [0, 27, 14]);
     const d = [0, 1, 2].map(i => p.to[i] - p.eye[i]), l = Math.hypot(...d), e = front.map((v, i) => v - p.eye[i]), along = e.reduce((n, v, i) => n + v * d[i] / l, 0); near(along, 17, 1e-6); near(Math.hypot(...e), 17, 1e-6, 'the eyepiece is in the middle of the picture');
   }
 });
 
 test('its arm goes round with the wheel that drives it, a turn for so many of the wheel', () => {
   const s = T.state(T.START.find(p => p.id === 'glass-crane')), at = C.from(s, { bpm: 120 }), cam = at.cameras()[0]; assert(T.trains(s)[cam.slot], 'the belt drives it');
-  const way = Array.from({ length: 640 }, (_, i) => at.pose(cam, i / 2.5)), a = way.map(p => Math.atan2(p.eye[1] - cam.y, p.eye[0] - cam.x)); assert(a.some(v => v > 2) && a.some(v => v < -2), 'all the way round'); for (const p of way) near(Math.hypot(p.eye[0] - cam.x, p.eye[1] - cam.y), at.value(cam, 'BOOM', 0), 1e-6);
+  const way = Array.from({ length: 640 }, (_, i) => at.pose(cam, i / 2.5)), a = way.map(p => Math.atan2(p.eye[1] - p.rig.shoulder[1], p.eye[0] - p.rig.shoulder[0])); assert(a.some(v => v > 2) && a.some(v => v < -2), 'all the way round'); for (const p of way) near(Math.hypot(p.eye[0] - p.rig.shoulder[0], p.eye[1] - p.rig.shoulder[1]), at.value(cam, 'BOOM', 0), 1e-6);
 });
 
 test('the six tables that show it are whole, have few words, and each has a film', () => {

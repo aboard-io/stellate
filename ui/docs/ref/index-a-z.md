@@ -119,6 +119,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [ADVANCE NOTICE](ref-inserts.md#advance-notice), Insert effects
 - [Aging a track](../aging.md#aging-a-track), Aging and loss
 - [Aging and loss](../aging.md)
+- [Aim a moving camera](../room.md#aim-a-moving-camera), Machines in the Room
 - [AMP](ref-destinations.md#amp), Modulation destinations
 - [An acid line](../acid.md)
 - [An echo made of notes](../spl-cookbook.md#an-echo-made-of-notes), Recipes

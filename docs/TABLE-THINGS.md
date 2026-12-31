@@ -29,6 +29,7 @@ Write one fact per line. Start a comment with `#`. The tool reads `@title` and `
 | `knob SPEED = 64` | where a dial rests, 0 to 100 |
 | `control SPEED "Speed" linear 0 25 "turns/s" "…"` | a dial: its name, how it goes (`linear`, `exp`, `choice`), what 0 and 100 mean, the unit, a hint |
 | `mark SWEEP 25 "1 bar"` | a named place on it. A dial with marks is shown as buttons |
+| `visual` | Following controls and lanes belong to the song and drawing only. Place them after the native controls to keep engine dial indices stable. |
 | `switch KEYS "Keys turn it" "…"` | on or off |
 | `main SPEED` | the dial that is reached for first |
 | `group "Blades" SPEED NEAR` | what stands together. Every dial is in a group |
