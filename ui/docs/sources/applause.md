@@ -3,8 +3,8 @@
 [All instrument sources](index.md) · Instrument ID: `applause`
 
 - **Verdict:** `unknown`
-- **What was learned:** Seven optical-film audiences compared for spectrum and kurtosis. Recording identity unresolved.
-- **Tool / pipeline:** `SPL instrument definition`
+- **What was learned:** Seven mono optical audiences supplied octave, 5 ms spread and kurtosis comparisons. The Red Library is documented for the separate crowd unit. Recover the seven filenames and analysis windows from the 65f494232 study to check their origin and licence.
+- **Tool / pipeline:** `WILD CLAPS comparison in docs/WILD.md (analysis script unrecorded)`
 - **Inherited from:** `gm-126` → `CLAPS`
 - **Definition:** `ui/spl/instruments/applause.spl`
 
@@ -12,7 +12,7 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `film` | Seven optical film audiences | unknown | unknown | `unknown` | No source manifest found. No inference from a similar folder name. |
+| `film` | Seven optical film audiences | unknown | unknown | `unknown` | The seven mono optical audiences in docs/WILD.md:224–229 are unnamed. The Red Library is documented for the earlier crowd study. Recover the selection and analysis windows from the 65f494232 comparison to verify whether the same collection supplied these seven. |
 
 ## Outputs
 
@@ -22,6 +22,12 @@
 
 - `ui/spl/instruments/applause.spl:1`
 - `ui/os/doc/gm-table.js:142`
+- `65f494232`
+- `docs/WILD.md:224`
+- `docs/STUDY-SOURCES.md:5`
+- `ui/spl/presets/patches/wild.spl:277`
+- `src/stellate88/Kinds.cpp:304`
+- `src/stellate88/Indoors.cpp:577`
 
 ## Shared layer note
 

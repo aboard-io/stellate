@@ -3,7 +3,7 @@
 [All instrument sources](index.md) · Instrument ID: `pan-pipes`
 
 - **Verdict:** `unknown`
-- **What was learned:** Fitted bands, level and player. Training folder unlogged. Apple comparison documented, training identity unconfirmed.
+- **What was learned:** FLUE row 3 (panpipes). The jet parameters and radiation changed in 0082741b6. The installed sampler comparison in heard.py does not identify the fit. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument.
 - **Tool / pipeline:** `tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration`
 - **Inherited from:** `pan-pipes`
 - **Definition:** `ui/spl/instruments/pan-pipes.spl`
@@ -12,7 +12,7 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `extra` | Additional wind targets | unknown | unknown | `unknown` | No source manifest found. No inference from a similar folder name. |
+| `extra` | Additional wind targets | unknown | unknown | `unknown` | The historical reader accepted S88_REF_EXTRA/<instrument>/<key>_<pp&#124;mf&#124;ff>.wav. Recover build/work/refs.pkl file fields or the staging log, then map exported WAVs to original takes, owners, terms and hashes. The current reader rejects that variable. Listening-library entries do not establish training inputs. |
 
 ## Outputs
 
@@ -26,10 +26,12 @@
 
 - `ui/spl/instruments/pan-pipes.spl:1`
 - `0082741b6`
-- `src/stellate88/Flue.cpp:298`
-- `tools/model_lab/windkit.py:251`
-- `docs/LISTENING-TESTS.md:155`
+- `tools/model_lab/tonefit.py:43`
 - `tools/model_lab/tonefit.py:132`
+- `tools/fit/radiation.json:778`
+- `748f835cd`
+- `tools/model_lab/heard.py:104`
+- `docs/LISTENING-TESTS.md:156`
 
 ## Shared layer note
 

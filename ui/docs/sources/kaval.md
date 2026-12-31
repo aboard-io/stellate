@@ -3,7 +3,7 @@
 [All instrument sources](index.md) · Instrument ID: `kaval`
 
 - **Verdict:** `unknown`
-- **What was learned:** A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument.
+- **What was learned:** Prominent odd harmonics estimated from player descriptions. Separate jet, radiation and tuning. Four values still come from the unidentified shakuhachi fit (XI 0.1844, KD 0.2165, UV 1.063, LVLV 0.7802). CHIFF 1.4 predates it. Recover the row 4 target manifest and the alto flute comparison log. No published equivalents located for these model coefficients.
 - **Tool / pipeline:** `SPL instrument definition`
 - **Inherited from:** `shakuhachi`
 - **Definition:** `ui/spl/instruments/kaval.spl`
@@ -12,7 +12,7 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `extra` | Additional wind targets | unknown | unknown | `unknown` | No source manifest found. No inference from a similar folder name. |
+| `extra` | Additional wind targets | unknown | unknown | `unknown` | The historical reader accepted S88_REF_EXTRA/<instrument>/<key>_<pp&#124;mf&#124;ff>.wav. Recover build/work/refs.pkl file fields or the staging log, then map exported WAVs to original takes, owners, terms and hashes. The current reader rejects that variable. Listening-library entries do not establish training inputs. |
 
 ## Outputs
 
@@ -21,8 +21,15 @@
 ## Evidence
 
 - `ui/spl/instruments/kaval.spl:1`
+- `e1ecd5009`
+- `tools/model_lab/flue_kin.py:4`
+- `docs/MORE-INSTRUMENTS.md:79`
+- `src/stellate88/Flue.cpp:55`
+- `src/stellate88/Flue.cpp:126`
+- `src/stellate88/Flue.cpp:154`
+- `src/stellate88/Flue.cpp:177`
 - `0082741b6`
-- `docs/MORE-INSTRUMENTS.md:66`
+- `tools/fit/fitted/FLUE.json:9`
 
 ## Shared layer note
 
