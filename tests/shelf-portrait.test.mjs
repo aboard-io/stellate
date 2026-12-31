@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { Stand, T } from './table/drawn.mjs';
-import { inNode, photographs, panelPhotographs, indexPhotos, projections, read, UI } from '../tools/shelf_catalog.mjs';
+import { inNode, panelPhotographs, indexPhotos, projections, read, UI } from '../tools/shelf_catalog.mjs';
 import { subject } from '../tools/shelf_subject.mjs';
 import { portrait } from '../tools/shelf_portrait.mjs';
 import { assembleRoom, instruments, readParts } from '../tools/instrument.mjs';

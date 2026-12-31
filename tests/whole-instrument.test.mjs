@@ -189,7 +189,7 @@ test('every non-seed instrument supplies a whole body and eight working settings
     assert.ok(settings.every(x=>!x.reason && x.binding.max>x.binding.min),id);
     total++;
   }
-  assert.equal(total,165);
+  assert.equal(total,170);
   assert.equal(pictures.photo({type:'OSC',wave:0}),null);
 });
 
@@ -349,7 +349,7 @@ test('every main slider renders its declared shared icon for all instruments',()
       total++;
     }
   }
-  assert.equal(total,172*8);
+  assert.equal(total,177*8);
 });
 
 test('phone headers stay on one line and both kinds of slider have the same inset',()=>{
