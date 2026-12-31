@@ -63,7 +63,7 @@ const ROD = 1e4; // (what hangs goes up to the ceiling)
 /** @param {Thing} t @returns {Round} */
 const roundOf = t => { const z = height(t), hang = hangs(t); return { x: +(t.x || 0), y: +(t.y || 0), r: hang ? 0 : radius(t), z, hang, low: hang ? z - (t.kind === 'WEIGHT' ? 22 : radius(t)) : 0, top: hang ? (t.kind === 'WEIGHT' ? z + radius(t) : ROD) : z + 4.4 }; };
 const code = (/** @type {Bend} */ v) => v.k + (v.s < 0 ? 64 : 0) + (v.own ? 128 : 0) + 256 * v.l;
-/** @param {State} T @param {number} k @returns {Round} */
+/** @param {Pick<State, 'D'>} T @param {number} k @returns {Round} */
 const roundAt = (T, k) => { const d = T.D[k]; if (!d) throw new Error('missing round ' + k); return d; };
 /** @param {Bend[]} V @param {number} i @returns {Bend} */
 const bendAt = (V, i) => { const v = V[i]; if (!v) throw new Error('missing bend ' + i); return v; };
@@ -269,7 +269,7 @@ function thread(table) {
 }
 /** the tape round the outside of them all @param {(Round | null)[]} D @param {number[]} on @returns {State | null} */
 function band(D, on) {
-  const at = (/** @type {number} */ k) => { const d = D[k]; if (!d) throw new Error('missing round ' + k); return d; };
+  const rounds = { D }, at = (/** @type {number} */ k) => roundAt(rounds, k);
   if (!on.length) return null;
   let k = on.reduce((a, b) => (at(b).y - at(b).r < at(a).y - at(a).r ? b : a)), way = 0; const V = [k];
   for (let n = 0; n < on.length * 2; ++n) { let best = -1, least = Infinity, dir = 0; for (const j of on) if (j !== k) { const dx = at(j).x - at(k).x, dy = at(j).y - at(k).y, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx) - Math.asin(Math.max(-1, Math.min(1, (at(j).r - at(k).r) / d))), e = turn(a - way + 1e-9); if (e < least) { least = e; best = j; dir = a; } } if (best < 0 || best === V[0]) break; V.push(best); k = best; way = dir; }
@@ -432,12 +432,16 @@ function rubs(visits, length) {
   return out;
 }
 
+function partAt(/** @type {TapeGeometry} */ path, /** @type {number} */ i) {
+  const p = path.parts[i];
+  if (!p) throw new TypeError('Missing tape part');
+  return p;
+}
 /** @param {TapeGeometry} path @param {number} s */
 function point(path, s) {
   const d = (s - Math.floor(s)) * path.length; let lo = 0, hi = path.parts.length - 1;
-  while (lo < hi) { const m = (lo + hi + 1) >> 1; const part = path.parts[m]; if (!part) throw new TypeError('Missing tape part'); if (part.from <= d) lo = m; else hi = m - 1; }
-  const p = path.parts[lo];
-  if (!p) throw new TypeError('Missing tape part');
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (partAt(path, m).from <= d) lo = m; else hi = m - 1; }
+  const p = partAt(path, lo);
   const f = p.len > 0 ? Math.min(1, (d - p.from) / p.len) : 0, z = p.z0 == null ? MID : p.z0 + (p.z1 - p.z0) * f - (p.sag ? 4 * p.sag * f * (1 - f) : 0);
   if (!p.arc) { const l = Math.hypot(p.x1 - p.x0, p.y1 - p.y0) || 1; return { x: p.x0 + (p.x1 - p.x0) * f, y: p.y0 + (p.y1 - p.y0) * f, z, ux: (p.x1 - p.x0) / l, uy: (p.y1 - p.y0) / l, k: -1, climb: z === MID && !p.sag ? 0 : Math.atan2(p.z1 - p.z0 - 4 * (p.sag || 0) * (1 - 2 * f), l) }; }
   if (p.k < 0) { const a = p.a + p.turn * f; return { x: p.cx + Math.cos(a) * p.r, y: p.cy + Math.sin(a) * p.r, z, ux: -Math.sin(a), uy: Math.cos(a), k: -1 }; }

@@ -675,13 +675,12 @@
   }
   /** @param {number} line @param {string} m @returns {Error & { line: number }} */
   const bad = (line, m) => Object.assign(new Error(m), { line });
-  const SCALES = /** @type {const} */ (['linear','exp','steps','choice','powers','switch']);
-  const asScale = (/** @type {unknown} */ s) => SCALES.find(x => x === s) || null;
+  const asScale = (/** @type {unknown} */ s) => window.S88Spl.controlScale(s);
   /** @param {FaceControl} c */
   const validControl = ({ label, tip, scale, low, high, unit }) =>
     typeof label === 'string' && !!label.trim() && label.length <= 16 &&
     typeof tip === 'string' && tip.length <= 140 && typeof unit === 'string' && unit.length <= 6 &&
-    !/[\r\n]/.test(label + tip + unit) && ['linear','exp','steps','choice','powers','switch'].includes(scale) &&
+    !/[\r\n]/.test(label + tip + unit) && asScale(scale) !== null &&
     Number.isFinite(low) && Number.isFinite(high) && Number.isFinite(high - low) && (scale==='powers'?high!==low:high>low) &&
     (scale !== 'exp' || (low > 0 && Number.isFinite(high / low))) &&
     (scale !== 'powers' || (low>0 && high>0 && Number.isInteger(Math.log2(high/low)) && Math.abs(Math.log2(high/low))<=100)) &&
@@ -1036,8 +1035,7 @@
           /** @type {FaceControl} */
           const fc = { group, order: assigned.size - 1, label: spec[3], scale, low, high, unit: spec[7] || '', tip: spec[8] || '' };
           face.controls[k] = fc;
-          if (scale==='powers' && !validControl(fc)) throw bad(l.line,'Use a positive range of doublings, like powers 1 16.');
-          if (!validControl(fc)) throw bad(l.line, 'Check the control range. Exponential scales start above zero.');
+          if (!validControl(fc)) throw bad(l.line, scale === 'powers' ? 'Use a positive range of doublings, like powers 1 16.' : 'Check the control range. Exponential scales start above zero.');
         } else throw bad(l.line, 'Check the title, meter, signal or control. Use signal hit or signal buzz.');
         body.push(''); continue;
       }

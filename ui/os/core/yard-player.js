@@ -226,9 +226,7 @@ const loop = () => {
   if (!P.on) return;
   if (w.still() && !due.length) { calm = calm || t; if (t - calm > 1500) { P.stop(); return; } } else calm = 0;
   timer = setTimeout(loop, TICK);
-  /** @type {unknown} */
-  const rawTimer = timer;
-  if (rawTimer && typeof rawTimer === 'object' && 'unref' in rawTimer && typeof rawTimer.unref === 'function') rawTimer.unref();
+  Store.unref(timer);
 };
 const begin = () => { const s = state(); keep = W.shaper(); if (w) w.free(); w = W.make(s); was = s; beats = 0; due = []; log = []; calm = 0; last = now(); unlock(); };
 /** the song's yard is another: it goes on with it. Another start begins again */

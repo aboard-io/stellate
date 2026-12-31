@@ -16,18 +16,13 @@ const MODELS = /^(MODEL|JOINT)\b/;
 const joined = (/** @type {MicroGraph} */ g, /** @type {MicroWire} */ w) => { const n = g.nodes.find(x => x.id === w.from); return !!n && n.type === 'JOINT OUT'; }; // (their knobs and joints are the patch's: S88RackNet)
 const SLOTS = 12, FIRST = 4; // (KNOBs 5 to 16 of the compiled voice)
 
-const inPort = (/** @type {MicroNode} */ n, /** @type {string | number} */ x) => {
+const port = (/** @type {'ins' | 'outs'} */ side) => (/** @type {MicroNode} */ n, /** @type {string | number} */ x) => {
   if (typeof x === 'number') return x;
   const def = T(n.type);
   if (!def) throw new TypeError('Unknown node');
-  return def.ins.findIndex(q => q[0] === x);
+  return def[side].findIndex(q => q[0] === x);
 };
-const outPort = (/** @type {MicroNode} */ n, /** @type {string | number} */ x) => {
-  if (typeof x === 'number') return x;
-  const def = T(n.type);
-  if (!def) throw new TypeError('Unknown node');
-  return def.outs.findIndex(q => q[0] === x);
-};
+const inPort = port('ins'), outPort = port('outs');
 /** @returns {S88WholesTypedApi | undefined} */ const W = () => Reflect.get(root, 'S88Wholes');
 /** @returns {S88RackMatrixTypedApi} */ const X = () => Reflect.get(root, 'S88RackMatrix');
 /** @returns {S88RackNetTypedApi | undefined} */ const N = () => Reflect.get(root, 'S88RackNet');

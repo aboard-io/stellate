@@ -10,8 +10,7 @@
 'use strict';
 const D = root.S88S85, Store = root.S88LabStore; if (!D || !Store) return;
 const PARTS = D.TRACKS.map(T => T.name), same = Store.same;
-/** @param {unknown} o @param {string} k @returns {unknown} */
-const prop = (o, k) => (o && typeof o === 'object' && k in o ? Reflect.get(o, k) : undefined);
+const { prop } = Store;
 /** what the keys play, and which of the four each is @type {Record<string, number[]>} */
 const KEYS = { ...Object.fromEntries(PARTS.map((n, t) => [n, [t]])), ALL: [0, 1, 2] };
 const PLAYS = ['SONG', 'PATTERNS'];

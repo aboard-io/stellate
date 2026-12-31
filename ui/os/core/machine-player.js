@@ -12,7 +12,7 @@ const tell = () => { if (P.changed) P.changed(); };
 const P = {
   run: null, busy: null, say: '', changed: null,
   able: () => !!(root.S88Web && root.S88Web.engine && root.AudioContext),
-  now: () => { const r = P.run, s = r && r.status; return (s && Array.isArray(s.fourth) && s.fourth[r.at]) || null; },
+  now: () => { const r = P.run, s = r && r.status; return (s && s.fourth && Reflect.get(Object(s.fourth), r.at)) || null; },
   start: async () => {
     if (P.run || P.busy) return true;
     const job = {}; P.busy = job; P.say = ''; tell();

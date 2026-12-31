@@ -48,7 +48,7 @@
   /** @type {Record<string, string>} */
   const TYPE_MAP = { num: 'num', str: 'str', bool: 'bool', list: 'list', map: 'map', fn: 'fn', none: 'none', any: 'any' };
   const VALID_TYPES = 'num, str, bool, list, map, fn, none, any';
-  /** @type {WeakMap<SplFn, SplClosureMeta>} */
+  /** @type {WeakMap<object, SplClosureMeta>} */
   const CLOSURES = new WeakMap(); // fn -> { name, ps, minArity, maxArity, hasRest, env, file, line, async, defaults }
   /** @param {string} raw @param {number} line */
   const normType = (raw, line) => { const t = TYPE_MAP[raw]; if (!t) throw spErr(line, 'There is no type ' + String(raw) + ': use ' + VALID_TYPES); return t; };
@@ -166,6 +166,13 @@
   }
   /** @param {number} line @param {string} m @returns {SplErr} */
   function spErr(line, m) { return Object.assign(new Error(m), { line }); }
+  // A library or a host can throw an error from a different window.
+  /** @param {unknown} e @param {number} fallback */
+  function failure(e, fallback) {
+    const line = e && typeof e === 'object' && Reflect.get(e, 'line');
+    const message = e && typeof e === 'object' ? Reflect.get(e, 'message') : undefined;
+    return { errLine: typeof line === 'number' && line || fallback, errMsg: typeof message === 'string' ? message : String(e) };
+  }
 
   // ---------------------------------------------------------------- the functions every script has
   // a random source the same on every run (mulberry32), seeded by seed(n); a run starts at seed 88
@@ -185,6 +192,9 @@
   const isList = x => Array.isArray(x);
   /** @param {unknown} x @returns {x is SplMap} */
   const isMap = x => x != null && typeof x === 'object' && !Array.isArray(x);
+  /** @type {FaceControl['scale'][]} */
+  const scales = ['linear', 'exp', 'steps', 'choice', 'powers', 'switch'];
+  const controlScale = (/** @type {unknown} */ s) => scales.find(x => x === s) ?? null;
   // The same curve runs in both directions. A typed measurement selects
   // the closest physical value among the 101 possible insert settings.
   /** @param {FaceControl} c @param {number} t */
@@ -208,11 +218,13 @@
     if (!(at>=low && at<=high)) return {error:unit==='note'?'Use a note in quotes, such as "C2".':'Use '+low+unit+' to '+high+unit+' in quotes or a whole number from 0 to 100.'};
     return {value:Math.round(100*(at-low)/(high-low))};
   }
-  /** @param {FaceControl} c @param {string} text */
-  function knobValue(c,text) {
-    const {low,high,unit,scale}=c||{};
-    if (!Number.isFinite(low) || !Number.isFinite(high) || (unit != null && typeof unit !== 'string'))
+  /* Input from a script may be only part of a control. */
+  /** @param {FaceControl | SplMap} raw @param {string} text */
+  function knobValue(raw,text) {
+    const {low,high,unit,scale}=raw||{};
+    if (typeof low !== 'number' || typeof high !== 'number' || !Number.isFinite(low) || !Number.isFinite(high) || (unit != null && typeof unit !== 'string'))
       return {error:'Use a whole number from 0 to 100 for this knob.'};
+    const c = { low, high, unit: unit ?? '', scale: controlScale(scale) ?? 'linear', label: '', tip: '' };
     if (scale==='steps' && high>low && high-low<=100) return stepValue(c,text);
     if (!unit || !Number.isFinite(high-low) || !(high>low) ||
         (scale!=='linear' && !(scale==='exp' && low>0 && Number.isFinite(high/low))))
@@ -292,16 +304,10 @@
     kind_tones: (_l, q) => { const s = show(q); return copy(window.S88?.chordTones?.(s) ?? null); },
     read_kind: (_l, symbol) => { const s = show(symbol); return window.S88Chords?.parseKind?.(s) ?? null; },
     knobvalue: (l, c, txt) => {
-      if (isMap(c) && typeof c.unit === 'string') show(c.unit);
-      const label = isMap(c) && typeof c.label === 'string' ? show(c.label) + '. ' : '';
-      const sc = isMap(c) && typeof c.scale === 'string' ? c.scale : '';
-      /** @type {FaceControl['scale'] | null} */
-      const scale = sc === 'linear' || sc === 'exp' || sc === 'steps' || sc === 'choice' || sc === 'powers' || sc === 'switch' ? sc : null;
-      if (!isMap(c) || !scale || (c.unit != null && typeof c.unit !== 'string')) throw spErr(l, label + 'Use a whole number from 0 to 100 for this knob.');
-      /** @type {FaceControl} */
-      const fc = { label: typeof c.label === 'string' ? c.label : '', tip: '', low: typeof c.low === 'number' ? c.low : NaN, high: typeof c.high === 'number' ? c.high : NaN, unit: typeof c.unit === 'string' ? c.unit : '', scale };
-      const result = knobValue(fc, show(txt));
-      if (result.error) throw spErr(l, label + result.error);
+      const control = isMap(c) ? c : {};
+      if (typeof control.unit === 'string') show(control.unit);
+      const result = knobValue(control, show(txt));
+      if (result.error) throw spErr(l, (typeof control.label === 'string' ? show(control.label) + '. ' : '') + result.error);
       return result.value ?? 0;
     },
     len: (l, x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? names(l, x).length : 0,
@@ -382,7 +388,7 @@
       return txt;
     };
     if (x == null) return take(key && deep ? '' : 'none');
-    if (typeof x === 'function') { /** @type {SplClosureMeta | undefined} */ const meta = Reflect.apply(WeakMap.prototype.get, CLOSURES, [x]); const nm = meta?.name; return nm && nm !== '<lambda>' ? take('the function ') + take(nm) : take('a function'); }
+    if (typeof x === 'function') { const nm = CLOSURES.get(x)?.name; return nm && nm !== '<lambda>' ? take('the function ') + take(nm) : take('a function'); }
     if (typeof x !== 'object') return take(typeof x === 'string' ? x : '' + x);
     checkDepth(deep, line);
     // Check the remaining space before expanding the next nested value.
@@ -434,20 +440,22 @@
     }
     return copy(g);
   }
-  /** @param {unknown} v @param {number} [dp] @returns {unknown} */
-  function copyRaw(v, dp = 0) {
+  /** A song read or SPL value, copied to a depth of 32. Missing values become null.
+   * @param {SplVal | undefined} v @param {number} [dp] @returns {SplVal} */
+  function copy(v, dp = 0) {
     if (typeof v === 'string') textSize(METER.l, v.length);
     if (v == null || typeof v !== 'object') return v === undefined ? null : v;
     if (dp > 32) return null;
-    const keys = isList(v) ? null : names(METER.l, v);
-    work(0, 8 + (keys ? keys.length : isList(v) ? v.length : 0));
-    if (!keys) return isList(v) ? cap(METER.l, v).map(el => copyRaw(el, dp + 1)) : [];
-    /** @type {object} */ const o = {}; for (const k of keys) if (!BAD_KEYS.has(k)) Reflect.set(o, k, copyRaw(Reflect.get(v, k), dp + 1)); return o;
+    if (isList(v)) {
+      work(0, 8 + v.length);
+      return cap(METER.l, v).map(el => copy(el, dp + 1));
+    }
+    const keys = names(METER.l, v);
+    work(0, 8 + keys.length);
+    /** @type {SplMap} */ const o = {};
+    for (const k of keys) if (!BAD_KEYS.has(k)) o[k] = copy(v[k], dp + 1);
+    return o;
   }
-  /** @param {object} o @param {string} k */
-  const getProp = (o, k) => Reflect.get(o, k);
-  /** a value copied all the way down (a read of the song; a list or map handed on by copy()) @type {<T>(x: T, d?: number) => T} */
-  const copy = getProp({ fn: copyRaw }, 'fn');
 
   // ---------------------------------------------------------------- expressions (a small Pratt parser)
   /** @type {Record<string, number>} */
@@ -1262,8 +1270,7 @@
       if (stack.length > 1) { const s = stack[stack.length - 1]; throw spErr(s?.line || 0, 'This ' + (s?.what || '') + ' has no end'); }
       check(root, defs, known);
     } catch (e) {
-      const errLine = e && typeof e === 'object' && typeof Reflect.get(e, 'line') === 'number' ? Number(Reflect.get(e, 'line')) : 0;
-      const errMsg = e instanceof Error ? e.message : String(e);
+      const { errLine, errMsg } = failure(e, 0);
       /** @type {{ id: string, said: string } | undefined} */
       const bare = e && typeof e === 'object' ? Reflect.get(e, 'bare') : undefined;
       return { ok: false, error: explain(src, errLine, errMsg), line: errLine, ...(bare ? { bare } : {}) };
@@ -1277,8 +1284,8 @@
    * @param {SplTest} test @param {Record<string, SplDef>} [known] @returns {SplGiven | null}
    */
   function given(test, known) {
-    /** @type {SplTok[]} */ const head = test.head;
-    const { line } = test;
+    /** @type {{head: SplTok[], line: number}} */
+    const { head, line } = test;
     if (!head.length) return null;
     if (head[0]?.t !== 'id' || head[0].v !== 'for') throw spErr(line, 'It is written test "name", or test "name" for x in xs');
     /** @type {(string | string[])[]} */ const targets = [];
@@ -2333,12 +2340,10 @@
           return mark(async v => {
             /** @type {SplVal[]} */ const a = []; for (const x of F) a.push(x.w ? resume(R, await x(v)) : syncVal(x, v));
             /** @type {[string, SplVal][] | null} */
-            let kw = null;
-            if (kwF) {
-              /** @type {[string, SplVal][]} */ const kwPairs = [];
-              for (const [kn, kf] of kwF) kwPairs.push([kn, kf.w ? resume(R, await kf(v)) : syncVal(kf, v)]);
-              kw = kwPairs;
-            }
+            const kw = kwF ? resume(R, await Promise.all(kwF.map(
+              /** @returns {Promise<[string, SplVal]>} */
+              async ([kn, kf]) => [kn, kf.w ? resume(R, await kf(v)) : syncVal(kf, v)]
+            ))) : null;
             if (hasVar(v, f)) return H.dc(R, L, getVar(v, f) ?? null, a, kw);
             const r = H.callDef(R, L, f, a, kw);
             return wt && r instanceof Promise ? await r : r;
@@ -2619,8 +2624,7 @@
         }
       }
     } catch (e) {
-      const errLine = e && typeof e === 'object' && typeof Reflect.get(e, 'line') === 'number' ? Number(Reflect.get(e, 'line')) : 1;
-      const errMsg = e instanceof Error ? e.message : String(e);
+      const { errLine, errMsg } = failure(e, 1);
       return { ok: false, error: errMsg, line: errLine, out, cmds: 0, steps: 0, stack: '  at <top> (' + file + ':' + errLine + ')', frames: [{ fn: '<top>', file, line: errLine }] };
     }
     Object.assign(defs, pr.defs);
@@ -2717,8 +2721,7 @@
     } catch (e) {
       if (sess) sess.rng = RNG.s;
       if (e instanceof RangeError) return { ok: false, error: 'Functions call each other without an end', line: R.l, out, cmds: R.c, steps: R.s, stack: fmtStack([{ fn: '<top>', file, line: R.l }]), frames: [{ fn: '<top>', file, line: R.l }] };
-      const errLine = e && typeof e === 'object' && typeof Reflect.get(e, 'line') === 'number' ? Number(Reflect.get(e, 'line')) : R.l;
-      const errMsg = e instanceof Error ? e.message : String(e);
+      const { errLine, errMsg } = failure(e, R.l);
       const explicit = !!(e && typeof e === 'object' && Reflect.get(e, 'explicit'));
       capErr(R, e, '<top>', file, errLine);
       const line = errLine;
@@ -3151,6 +3154,6 @@
     };
   }
 
-  window.S88Spl = { source: name => SOURCES.get(name) ?? null, callValue, notesOf, pitchOf, commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge, block: (word, reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  window.S88Spl = { source: name => SOURCES.get(name) ?? null, callValue, notesOf, pitchOf, commandCheck, controlScale, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge, block: (word, reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
   if (window.S88Ops) window.S88Ops._spl = window.S88Spl;
 })();

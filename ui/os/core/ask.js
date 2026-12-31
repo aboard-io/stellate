@@ -25,8 +25,6 @@ const watching = new Set();
 // A recorder needs the selection before a command changes it, and the last
 // operation it made. The operation survives a drag or a group being gathered.
 const latest = () => Doc.history.at(-1)?.ops.at(-1);
-/** @param {unknown} v @returns {v is PromiseLike<unknown>} */
-const isThenable = v => typeof v === 'object' && v !== null && 'then' in v && typeof v.then === 'function';
 
 /** @typedef {{ type?: string | string[], description?: string, minimum?: number, maximum?: number }} ArgProp */
 /** what a command takes, as JSON Schema @param {string} id */
@@ -60,13 +58,14 @@ function entry(c) {
     const bare = String(f(C.ctx(), {}) ?? '');
     return /undefined|NaN/.test(bare) ? String(f(C.ctx(), C.info(c.id, undefined, { now: false }).example || {})).replace(/^.*(undefined|NaN).*$/, '') : bare;
   };
-  let docVal = '', docHad = false;
-  const doc = () => { if (!docHad) { try { docVal = told(c.tip); } catch { docVal = String(c.id); } docHad = true; } return docVal; };
-  /** @type {ReturnType<typeof input> | null} */
-  let takesVal = null;
-  const takes = () => (takesVal ||= input(c.id));
-  let labelVal = '', labelHad = false;
-  const label = () => { if (!labelHad) { try { const l = told(c.label) || c.id; labelVal = l.charAt(0) + l.slice(1).toLowerCase(); } catch { labelVal = c.id; } labelHad = true; } return labelVal; };
+  /** @template T @param {() => T} read */
+  const once = read => {
+    /** @type {{ value: T } | undefined} */ let saved;
+    return () => (saved ||= { value: read() }).value;
+  };
+  const doc = once(() => { try { return told(c.tip); } catch { return String(c.id); } });
+  const takes = once(() => input(c.id));
+  const label = once(() => { try { const l = told(c.label) || c.id; return l.charAt(0) + l.slice(1).toLowerCase(); } catch { return c.id; } });
   return { id: c.id, owner: c.id.split('.')[0] || c.id, name: c.id.split('.').slice(1).join('.'), keys: c.keys || [], command: {
     get doc() { return doc() || c.id; }, get label() { return label(); }, get input() { return takes(); },
     words: c.words, examples: c.examples, next: c.next, spares: c.spares,
@@ -158,7 +157,7 @@ C.exec = (id, args = {}, o = {}) => {
     }
     return x;
   };
-  return isThenable(r) ? r.then(end, e => { hearing.delete(said); throw e; }) : end(r);
+  return C.isThenable(r) ? r.then(end, e => { hearing.delete(said); throw e; }) : end(r);
 };
 C.heard = (f, withFront) => {
   if (withFront) watching.add(f);
@@ -201,7 +200,7 @@ C.run = async (id, args = {}, o = {}) => {
   /** @type {unknown} */
   let r;
   last = null;
-  try { r = await C.exec(id, args, { ...how, confirmed: true, answer: true, ...(group ? { merge: group } : {}) }); } catch (e) { return no(id, args, String(e instanceof Error ? e.message : e)); }
+  try { r = await C.exec(id, args, { ...how, confirmed: true, answer: true, ...(group ? { merge: group } : {}) }); } catch (e) { return no(id, args, String(e != null && Reflect.get(Object(e), 'message') || e)); }
   // (a motion is not heard as something asked for: the hand has written why it could not be done)
   const q = last || { ok: r !== false, changed: false, why: C.hand.log.at(-1)?.why, said: undefined };
   if (last && r === false && /^pointer\./.test(id)) q.ok = false, q.why = C.hand.log.at(-1)?.why;

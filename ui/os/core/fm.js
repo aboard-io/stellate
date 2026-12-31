@@ -42,7 +42,6 @@ const iop4 = (/** @type {number} */ out) => [31, 31, 0, 15, 15, 0, 0, 0, 0, 0, o
 const INIT6 = [...iop6(0), ...iop6(0), ...iop6(0), ...iop6(0), ...iop6(0), ...iop6(99), 99, 99, 99, 99, 50, 50, 50, 50, 0, 0, 1, 35, 0, 0, 0, 1, 0, 3, 24, ...name10];
 const INIT4 = [...iop4(0), ...iop4(0), ...iop4(0), ...iop4(90), 0, 0, 35, 0, 0, 0, 1, 2, 0, 0, 24, 0, 2, 0, 0, 40, 0, 0, 0, 50, 0, 0, 0, 50, 0, ...name10,
   99, 99, 99, 50, 50, 50, ...zeros(23)];
-/** @type {Record<string, number[]>} */
 const INIT = { FM6: INIT6, FM4: INIT4 };
 // where an operator's numbers start (op 1..6 or 1..4); the voice's own by name
 const opAt = (/** @type {string} */ kind, /** @type {number} */ op) => kind === 'FM6' ? (6 - op) * 21 : ORDER4.indexOf(op) * 13;
@@ -52,7 +51,6 @@ const xAt = (/** @type {number} */ op) => 93 + ORDER4.indexOf(op) * 5;
 G6.forEach((k, i) => { at6[k] = 126 + i; }); at6.NAME = 145;
 G4.forEach((k, i) => { at4[k] = 52 + i; }); at4.NAME = 77; at4.PEG = 87; at4.REV = 113; at4.FCP = 114; at4.FCA = 115;
 OP6.forEach((k, i) => { at6['op.' + k] = i; }); OP4.forEach((k, i) => { at4['op.' + k] = i; }); X4.forEach((k, i) => { at4['x.' + k] = i; });
-/** @type {Record<string, Record<string, number>>} */
 const AT = { FM6: at6, FM4: at4 };
 
 // ======================================================================= the algorithms
@@ -69,13 +67,12 @@ const alg = (s, n) => {
   const parts = s.split('/'), m = parts[0] || '', out = parts[1] || '', fb = parts[2] || '00', w = m ? m.split(' ') : [];
   return { mods: Array.from({ length: n }, (_, i) => digits(w[i] || '')), out: digits(out), fb: [Number(fb[0]), Number(fb[1])] };
 };
-/** @type {Record<string, FmAlg[]>} */
 const ALGS = { FM6: A6.map(s => alg(s, 6)), FM4: A4.map(s => alg(s, 4)) };
 // where each operator sits in a diagram: carriers on the bottom row (column by order), each modulator a row above the
 // highest of those it modulates, over its first target
-/** @param {string} kind @param {number} a 0-based @returns {{ x: number, y: number }[]} 1-based op -> cell */
+/** @param {keyof typeof INIT} kind @param {number} a 0-based @returns {{ x: number, y: number }[]} 1-based op -> cell */
 const layout = (kind, a) => {
-  const list = ALGS[kind], A = list && list[a];
+  const A = ALGS[kind][a];
   if (!A) throw new TypeError('Unknown FM algorithm');
   const n = A.mods.length;
   /** @type {{ x: number, y: number }[]} */ const cell = [];
@@ -101,28 +98,26 @@ const layout = (kind, a) => {
 function firstTarget(A, j) { for (let i = 0; i < A.mods.length; i++) if (i + 1 !== j && (A.mods[i] || []).includes(j)) return i + 1; return 0; }
 
 // ======================================================================= a voice
-/** @param {string} kind @param {ArrayLike<number> | null | undefined} fm @returns {number[]} the numbers, whole */
+/** @param {keyof typeof INIT} kind @param {ArrayLike<number> | null | undefined} fm @returns {number[]} the numbers, whole */
 const voice = (kind, fm) => {
-  const I = INIT[kind]; if (!I) throw new TypeError('Unknown FM kind');
-  const v = I.slice();
+  const v = INIT[kind].slice();
   if (fm) for (let i = 0; i < Math.min(fm.length, v.length); i++) v[i] = Number(fm[i]) & 127;
   return v;
 };
-/** @param {string} kind @param {ArrayLike<number>} fm */
+/** @param {keyof typeof INIT} kind @param {ArrayLike<number>} fm */
 const name = (kind, fm) => {
-  const spec = AT[kind]; if (!spec) throw new TypeError('Unknown FM kind');
-  const at = Number(spec.NAME); let s = '';
+  const at = Number(AT[kind].NAME); let s = '';
   for (let i = 0; i < 10; i++) { const c = Number(fm[at + i]) | 0; s += c >= 32 && c < 127 ? String.fromCharCode(c) : ' '; }
   return s.trim();
 };
-/** @param {string} kind @param {number[]} fm @param {string} nm */
+/** @param {keyof typeof INIT} kind @param {number[]} fm @param {string} nm */
 const setName = (kind, fm, nm) => {
-  const at = AT[kind]?.NAME ?? 0, s = String(nm).toUpperCase().padEnd(10).slice(0, 10);
+  const at = Number(AT[kind].NAME), s = String(nm).toUpperCase().padEnd(10).slice(0, 10);
   for (let i = 0; i < 10; i++) { const c = s.charCodeAt(i); fm[at + i] = c >= 32 && c < 127 ? c : 32; }
   return fm;
 };
 // an operator's frequency as it reads: a ratio (FM6: coarse 0 is 0.5, fine a percent; FM4: its table) or hertz
-/** @param {string} kind @param {ArrayLike<number>} fm @param {number} op */
+/** @param {keyof typeof INIT} kind @param {ArrayLike<number>} fm @param {number} op */
 const freq = (kind, fm, op) => {
   const o = opAt(kind, op);
   if (kind === 'FM6') {
@@ -247,14 +242,14 @@ function msg(fmt, data, ch) { const n = data.length; return [0xF0, 0x43, (ch || 
 const single6 = (fm, ch) => new Uint8Array(msg(0, voice('FM6', fm), ch));
 /** the additional numbers, then the voice (as the four-operator module sends them) @param {number[]} fm @param {number} [ch] */
 const single4 = (fm, ch) => { const v = voice('FM4', fm); return new Uint8Array([...msg(0x7E, HEAD4X.concat(v.slice(93)), ch), ...msg(3, v.slice(0, 93), ch)]); };
-/** @param {string} kind @param {(number[] | undefined)[]} voices up to 32 (the rest INIT) @param {number} [ch] */
+/** @param {keyof typeof INIT} kind @param {(number[] | undefined)[]} voices up to 32 (the rest INIT) @param {number} [ch] */
 const bank = (kind, voices, ch) => {
   const pk = pack[kind] || pack4;
   /** @type {number[]} */ const d = [];
   for (let i = 0; i < 32; i++) d.push(...pk(voice(kind, voices[i])));
   return new Uint8Array(msg(kind === 'FM6' ? 9 : 4, d, ch));
 };
-/** @param {string} kind @param {number[]} fm @param {number} [ch] */
+/** @param {keyof typeof INIT} kind @param {number[]} fm @param {number} [ch] */
 const single = (kind, fm, ch) => kind === 'FM6' ? single6(fm, ch) : single4(fm, ch);
 
 // the messages in some bytes, F0 to F7
@@ -279,7 +274,7 @@ const parse = bytes => {
     const fmt = Number(m[3]), n = (Number(m[4]) << 7) | Number(m[5]), data = m.slice(6, 6 + n);
     if (m.length !== n + 8) { errors.push('a message cut short'); continue; }
     if (checksum(data) !== m[6 + n]) { errors.push('a bad checksum'); continue; }
-    const add = (/** @type {string} */ kind, /** @type {number[]} */ fm) => voices.push({ kind, name: name(kind, fm), fm });
+    const add = (/** @type {keyof typeof INIT} */ kind, /** @type {number[]} */ fm) => voices.push({ kind, name: name(kind, fm), fm });
     if (fmt === 0 && n === 155) add('FM6', data.map(x => x & 127));
     else if (fmt === 9 && n === 4096) for (let i = 0; i < 32; i++) add('FM6', unpack6(data, i * 128));
     else if (fmt === 4 && n === 4096) for (let i = 0; i < 32; i++) add('FM4', unpack4(data, i * 128));
@@ -309,7 +304,7 @@ const perfName = d => { let s = ''; for (let i = 0; i < 10; i++) { const c = Num
 /** a performance as its message @param {number[]} d @param {number} [ch] */
 const perf4 = (d, ch) => new Uint8Array(msg(0x7E, HEAD4P.concat(Array.from({ length: 110 }, (_, i) => (Number(d[i]) | 0) & 127)), ch));
 /** a bank and what came with it, as one file: the bank, its performances, the dumps kept as they came
- * @param {string} kind @param {number[][]} voices @param {{ perfs?: FmPerf[], kept?: number[][] }} [more] @param {number} [ch] */
+ * @param {keyof typeof INIT} kind @param {number[][]} voices @param {{ perfs?: FmPerf[], kept?: number[][] }} [more] @param {number} [ch] */
 const bankFile = (kind, voices, more, ch) => {
   const out = Array.from(bank(kind, voices, ch));
   for (const p of (more && more.perfs) || []) out.push(...perf4(p.data, ch));

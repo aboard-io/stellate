@@ -20,6 +20,10 @@ const M = () => root.S88, O = () => root.S88Ops;
 /** @returns {S88RackNetTypedApi} */ const N = () => g_(root, 'S88RackNet');
 /** @returns {DrumMachinesApi} */ const D = () => g_(root, 'S88DrumMachines');
 /** @returns {S88RackTracksTypedApi} */ const TR = () => g_(root, 'S88RackTracks');
+// A song without designs cannot lend tracks. Once loaded, keep sending even empty
+// songs through expand so it can forget the previous song's borrowed tracks.
+/** @param {SongData} [song] */
+const rackTracks = song => song?.micro?.length || !later || later.ran('os/core/rack-tracks.js') ? TR() : null;
 /** @returns {S88WholesTypedApi} */ const W = () => g_(root, 'S88Wholes');
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 /** @template T @param {T} x @returns {T} */
@@ -58,7 +62,7 @@ const get = (/** @type {string} */ id) => { if (!defs.has(id)) later?.bring('hos
 const at = (song, t) => {
   const tr = song && song.tracks && song.tracks[t]; if (!tr) return null;
   const h = tr.host; if (h && h.id !== 'rack' && known(h.id)) { const def = get(h.id); return def ? { kind: 'studio', id: h.id, def, name: h.name || def.title, host: h } : null; }
-  const dm = D() && D().of(tr); if (dm) { const ka = TR()?.holder(song, t) ? TR().kept(song, t).at : null; return { kind: 'drums', id: 'drums', def: get('drums'), name: dm.name, machine: dm, host: h || null, ...(ka || {}) }; } // (DESIGN: the rack round it)
+  const dm = D() && D().of(tr); if (dm) { const ka = rackTracks(song)?.holder(song, t) ? TR().kept(song, t).at : null; return { kind: 'drums', id: 'drums', def: get('drums'), name: dm.name, machine: dm, host: h || null, ...(ka || {}) }; } // (DESIGN: the rack round it)
   const k = R() && R().rackAt(song, t); if (!k) return null;
   const e = song.micro?.[k.design]; if (!e) return null;
   return { kind: 'rack', id: 'rack', def: get('rack'), name: e.name, host: h || null, ...k };
@@ -246,9 +250,9 @@ const nativeFace = (song, t) => {
 
 /** A range as printed on the panel. @param {HostKnob} p @param {RackMove} [move] */
 const target = (p, move) => {
-  const round = (/** @type {number} */ n) => +n.toPrecision(10), sc = Number(p.scale);
-  return { key: p.key, from: move ? round(move.lo * sc) : p.min,
-    to: move ? round(move.hi * sc) : p.max };
+  const round = (/** @type {number} */ n) => +n.toPrecision(10);
+  return { key: p.key, from: move ? round(move.lo * Number(p.scale)) : p.min,
+    to: move ? round(move.hi * Number(p.scale)) : p.max };
 };
 const priorities = [/CUTOFF|FREQ.*CUT/, /RESO|^RES$|EMPHASIS/, /ENV|CONTOUR/,
   /DECAY|FALL/, /SPREAD|DETUNE|FINE|TUNE/, /MIX|BLEND|BALANCE|LEVEL [12]/,
@@ -692,7 +696,7 @@ const asRacks = (got, song) => {
 const expand = (song, current = song === M()?.song) => {
   if (song.tracks.some(tr => tr.chalk?.layers?.some((/** @type {{ mute?: number | boolean }} */ l) => l.mute)))
     song = g_(root, 'S88Chalk').played(song);
-  rods = turning(song); const out = asNets(TR().expand(studios(song, current), current, song));
+  rods = turning(song); const plain = studios(song, current), out = asNets(rackTracks(song)?.expand(plain, current, song) ?? plain);
   return song.tracks.some(t => t.host?.id === 'tabletop') ? g_(root, 'S88Tabletop')?.seq?.expand(song, out) || out : out;
 };
 /** @param {SongData} song @returns {Map<Patch, RodEntry>} */
@@ -763,7 +767,7 @@ const studios = (song, current = song === M()?.song, map = new Map()) => {
   return out;
 };
 /** what the engine gives back (notes recorded), as the song keeps it @param {SongData} got @param {SongData} song */
-const strip = (got, song) => kept(asRacks(unstudio(TR().shrink(got, song), song), song), song);
+const strip = (got, song) => kept(asRacks(unstudio(rackTracks(song)?.shrink(got, song) ?? got, song), song), song);
 /** what the engine is not sent, still there: each track's other kinds (ui/sound-kinds.js) @param {SongData} got @param {SongData} song */
 const kept = (got, song) => (got && got.tracks && song && (song.tracks || []).some(t => t && (t.kindWas || t.preset)) ? { ...got, tracks: got.tracks.map((x, t) => { const { kindWas, preset } = song.tracks[t] || {}; return kindWas || preset ? { ...x, ...(kindWas ? { kindWas } : {}), ...(preset ? { preset } : {}) } : x; }) } : got);
 /** @param {SongData} got @param {SongData} song @returns {SongData} */
@@ -792,7 +796,7 @@ const unstudio = (got, song) => {
 };
 /** the engine's tracks and notes for note N played by hand on track T: [[track, note, velocity]] */
 const keysOf = (/** @type {number} */ t, /** @type {number} */ n, vel = 100) => {
-  const to = TR().aimed(); if (to && to.t === t) return to.i < 0 ? [] : [[to.i, n, vel]]; // (one machine of a rack's, or its own modules: rack-tracks.js)
+  const to = rackTracks()?.aimed(); if (to && to.t === t) return to.i < 0 ? [] : [[to.i, n, vel]]; // (one machine of a rack's, or its own modules: rack-tracks.js)
   const m = last.get(t); if (!m) return [[t, n, vel]];
   return m.parts.flatMap(p => { const y = p.key && p.key(n, { v: vel }); return y == null ? [] : [typeof y === 'object' ? [p.i, y.n ?? n, y.v ?? vel] : [p.i, y, vel]]; });
 };
@@ -801,7 +805,7 @@ const partOf = (/** @type {number} */ t, /** @type {number} */ k) => { const m =
 /** design PROG as an insert @param {Song} song @param {number} prog */
 const effectOf = (song, prog) => {
   const e = song.micro?.[prog], c = e?.graph?.cube, tr = song.tracks.find((_x, t) => { const a = R().rackAt(song, t); return a && a.design === prog; }), op = tr && tr.patch?.ops?.find((/** @type {Operator} */ o) => designOf(song, o) === e), d = e?.defaults || [];
-  const atPos = c ? (op ? [op.pos, op.posY, op.posZ] : c.at || [0, 0, 0]).map(v => Math.round((v || 0) / 1.27)) : [d[0] ?? 0, 0, 0], twelve = Array.from({ length: SLOTS }, (_, i) => { const v = tr?.patch?.rack?.[i]; return v == null ? 50 : v; });
+  const atPos = c ? (op ? [op.pos, op.posY, op.posZ] : c.at || [0, 0, 0]).map(v => Math.round((v || 0) / 1.27)) : [d[0] ?? 0, 0, 0], twelve = rackList(tr);
   for (const r of P().wants(e?.graph).routes) twelve[r.slot] = 0; // (the hands: an effect has none on it)
   return M().insert({ type: 'USER', prog, p: [...atPos, 50, ...twelve] });
 };

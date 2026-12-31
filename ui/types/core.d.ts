@@ -290,7 +290,7 @@ interface UiState {
   };
   sample: { loops: { start: number, end: number, score: number }[]; loopsOf: number; loopAt: number; cat: string | null; sel: string | number | null; q: string; last: number; chopBy: number };
   /** AUDIO: the clip, the frames selected, the effect, GAIN, the recorder's in and out bars and count; drag: frames being swept */
-  audio: { clip: number; sel: [number, number] | null; fx: number; gain: number; in: number; out: number; count: number; drag?: [number, number] | null; /** the splice's angle, ms (THE TAPE STUDIO) */ angle?: number; /** STRETCH: how many times longer, and its window (0 SHORT .. 2 LONG) */ by?: number; window?: number };
+  audio: { view?: { t:number; k:number; start:number; span:number }; clip: number; sel: [number, number] | null; fx: number; gain: number; in: number; out: number; count: number; drag?: [number, number] | null; /** the splice's angle, ms (THE TAPE STUDIO) */ angle?: number; /** STRETCH: how many times longer, and its window (0 SHORT .. 2 LONG) */ by?: number; window?: number };
   mix: {
     insertTrack: number; slot: number; busy: number;
     /** MIX's view: 0 the strips, 1 THE STAGE (every track a point) */
@@ -1491,6 +1491,7 @@ interface S88SplApi {
   literalText(v:unknown,ind?:number):string;
   lossScript(d:{title:string;about:string;panel:Record<string, unknown>[]}):string;
   transitionScript(d:{name:string;about?:string;steps:{op:string;parts:number}[]}):string;
+  controlScale(s: unknown): FaceControl['scale'] | null;
   controlNumber(c:FaceControl,t:number):number;
   knobUnits(unit:string):string[];
   knobValue(c:FaceControl,text:string):{value:number;error?:undefined}|{error:string;value?:undefined};
@@ -1515,7 +1516,7 @@ interface S88SplApi {
   /** a kind for each character, for the editor's colours: 0 the rest, 1 keyword, 2 number, 3 string, 4 comment, 5 command, 6 function, 7 block word */
   paint(src: string): Uint8Array;
   run(src: string | SplProgram, host: SplHost, sess?: SplSession): Promise<SplResult>;
-  /** a value of its own, all the way down */ copy<T>(x: T): T;
+  /** a value of its own, with missing or overly deep values replaced by null */ copy(x: unknown): unknown;
   /** who judges an EXPECT */ judge(j: SplJudge): SplJudgeTools;
   given(test: SplTest, known?: Record<string, any>): SplGiven | null;
   /** THE CONSOLE's: lines run one at a time, each keeping what the ones before it made */

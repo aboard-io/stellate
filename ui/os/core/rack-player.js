@@ -46,7 +46,7 @@ const make = o => {
       engine.node.connect(gain); gain.connect(tap); gain.connect(ac.destination);
       const roundNow = o.round ? o.round() : null;
       /** @type {RackPlayerRun} */
-      const run = { engine, gain, tap, x: new Float32Array(2048), text: song, was: JSON.parse(song), len: roundNow?.len || 16, pending: 0 };
+      const run = { engine, gain, tap, x: new Float32Array(2048), text: song, was: JSON.parse(song), len: roundNow?.len ?? 16, pending: 0 };
       runRef = run;
       if ((await engine.call('setSong', song, 1)) !== true) throw new Error('song'); if (job !== mine) { engine.dispose(); return; }
       engine.call('transport', { mode: 'PATTERN' }); engine.call('play'); P.run = run; push();
@@ -59,7 +59,7 @@ const make = o => {
     const r = P.run; if (!r) return; r.pending = 0; const now = text(); if (!now) { if (o.track() < 0) P.stop(); else { quit(); P.step = -1; head(); } return; } if (now === r.text) return;
     /** @type {Song} */
     const is = JSON.parse(now);
-    const edits = root.S88.editsBetween && root.S88.editsBetween(r.was, is); r.text = now; r.was = is; r.len = o.round?.()?.len || r.len;
+    const edits = root.S88.editsBetween && root.S88.editsBetween(r.was, is); r.text = now; r.was = is; r.len = o.round?.()?.len ?? r.len;
     if (edits) { if (edits.length) r.engine.call('setValues', edits); } else r.engine.call('setSong', now, false);
   };
   const push = () => { const r = P.run; if (r && !r.pending) r.pending = setTimeout(send, 16); };
@@ -70,9 +70,7 @@ const make = o => {
     ++P.step; const k = P.step % r.len, gone = down.filter(h => h.until <= P.step + 0.01); down = down.filter(h => !gone.includes(h));
     for (const n of r.notes) if (Math.floor(n.s) === k) strike(n.n, n.a ? 127 : n.v || 100, P.step + Math.max(1, n.l)); for (const h of gone) root.S88.noteOff(h.t, h.n);
     head(); const ms = 15000 / (r.bpm || 120); due = Math.max(due + ms, Date.now() - 60); timer = setTimeout(beat, Math.max(0, due - Date.now()));
-    /** @type {unknown} */
-    const rawTimer = timer;
-    if (typeof rawTimer === 'object' && rawTimer !== null && 'unref' in rawTimer && typeof rawTimer.unref === 'function') rawTimer.unref(); // (in node, a page left on does not hold the program open)
+    Store.unref(timer);
   };
   /** @type {RackPlayerInstance} */
   const P = {
@@ -104,7 +102,7 @@ const make = o => {
     /** the last 2048 samples of it, or null: its own engine's, and TRACK, what is measured of its track there (as long, with fewer points) */
     wave: track => {
       const a = P.own(), b = track; if (!a || !b) return a || b;
-      const out = new Float32Array(a.length); for (let i = 0; i < out.length; ++i) out[i] = (a[i] ?? 0) + (b[Math.floor(i * b.length / a.length)] ?? 0); return out;
+      const out = new Float32Array(a.length); for (let i = 0; i < out.length; ++i) out[i] = Number(a[i]) + (b[Math.floor(i * b.length / a.length)] || 0); return out;
     },
   };
   return P;

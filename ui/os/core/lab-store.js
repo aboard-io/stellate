@@ -39,7 +39,13 @@ const kept = (/** @type {LabSettingDef} */ x, /** @type {unknown} */ v) => {
   if (typeof v === 'boolean') v = v ? 1 : 0; if (typeof v !== 'number' || !isFinite(v)) return undefined;
   return clamp(x.int ? Math.round(v) : v, Number(x.lo), Number(x.hi));
 };
-const nameOf = (/** @type {LabSettingDef} */ x, /** @type {unknown} */ v) => { if (!x.values) return v; if (!x.names) throw new TypeError('Missing choice names'); return x.names[Array.prototype.indexOf.call(x.values, v)]; };
+/** @param {{ values?: readonly unknown[] | undefined, names?: string[] }} x @param {unknown} v */
+const nameOf = (x, v) => {
+  if (!x.values) return v;
+  const i = x.values.indexOf(v);
+  if (!x.names) throw new TypeError('Missing choice names');
+  return x.names[i];
+};
 /** @type {Record<string, (s: object, a: LabArguments, env: object, l: StoredLab) => string | void>} */
 const COMMON = {
   set: (s, a, _, l) => { const x = l.setting(s, a.control); if (!x || x.names) return 'There is no setting called ' + a.control + ' here'; const v = kept(x, a.value); if (v === undefined) return a.value + ' is not a value for ' + x.name; put(s, x.path, v); for (const [p, q] of x.also ? x.also(s, v) : []) put(s, p, q); return; },
@@ -113,7 +119,7 @@ const page = (/** @type {string} */ id, /** @type {LabPageOptions} */ o) => {
     now: () => clone(now()),
     run(/** @type {string} */ act, /** @type {LabArguments} */ args = {}) {
       const w = own(); key = ''; if (w) { const r = change(id, lab(id).read(clone(w.state)), act, args); if (r.no) return false; w.changed(r.state); o.moved(clone(r.state)); return true; }
-      /** @type {unknown} */ let r; mine = true; try { r = run(id, act, args, { t: track() }); } finally { mine = false; } const done = () => { was = have(); o.moved(clone(state(id, track()))); }; if (r && typeof r === 'object' && 'then' in r && typeof r.then === 'function') return r.then((/** @type {unknown} */ x) => { done(); return x; }); done(); return r;
+      /** @type {unknown} */ let r; mine = true; try { r = run(id, act, args, { t: track() }); } finally { mine = false; } const done = () => { was = have(); o.moved(clone(state(id, track()))); }; if (root.S88C?.isThenable(r)) return r.then((/** @type {unknown} */ x) => { done(); return x; }); done(); return r;
     },
     push(/** @type {object} */ is) {
       const w = own(); if (w) { w.changed(is); return []; }
@@ -128,6 +134,11 @@ const screens = new Map();
 const screen = (/** @type {string} */ name, /** @type {LabScreen} [fn] */ fn) => { if (fn !== undefined) screens.set(name, fn); return screens.get(name) || null; };
 /** @template {object} S @template {object} A @param {LabDefInput<S,A>} l */
 const define = l => { labs.set(l.id, Object.assign({ keys: () => [], setting: () => null, acts: {} }, l)); return l; };
-root.S88LabStore = { define, get: find, all: () => { root.S88Later?.brings('labs'); return [...labs.keys()]; }, state, raw, base, change, ops, opsTo, follow, acts, run, page, screen, kept, nameOf, at, same, clone };
+/** @param {unknown} o @param {string} k @returns {unknown} */
+const prop = (o, k) => (obj(o) && k in o ? Reflect.get(o, k) : undefined);
+// A running lab in node should not keep the process alive.
+/** @param {unknown} t */
+const unref = t => { if (obj(t) && 'unref' in t && typeof t.unref === 'function') t.unref(); };
+root.S88LabStore = { prop, unref, define, get: find, all: () => { root.S88Later?.brings('labs'); return [...labs.keys()]; }, state, raw, base, change, ops, opsTo, follow, acts, run, page, screen, kept, nameOf, at, same, clone };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88LabStore;
 })(typeof window !== 'undefined' ? window : globalThis);

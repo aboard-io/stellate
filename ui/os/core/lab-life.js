@@ -135,9 +135,7 @@ const beat = () => {
   for (const n of notes(s, P.gen())) if (n.s === P.step) { try { M.noteOn(track, n.n, n.v ?? 100); setTimeout(() => M.noteOff(track, n.n), Math.max(60, (n.l ?? 1) * ms() * 0.95)); } catch { /* (no sound here) */ } }
   tell(); due = Math.max((due || Date.now()) + ms(), Date.now() - 60);
   timer = setTimeout(beat, Math.max(0, due - Date.now()));
-  /** @type {unknown} */
-  const q = timer;
-  if (typeof q === 'object' && q !== null && 'unref' in q && typeof q.unref === 'function') q.unref();
+  Store.unref(timer);
 };
 /** @type {S88LifePlayApi} */
 const P = {

@@ -81,8 +81,7 @@ const ALL = [
   ['seed', 'unruly-seed', 'unruly-seed-tip', 0, 9999, 1], ['from', 'unruly-from', 'unruly-from-tip', 0, FAR, 0, v => String(v + 1)], ['bars', 'unruly-bars', 'unruly-bars-tip', 1, 16, 4],
   ['low', 'unruly-low', 'unruly-low-tip', 24, 84, 60, v => root.S88?.noteName?.(v) || String(v)], ['loud', 'unruly-loud', 'unruly-loud-tip', 20, 127, 100],
 ];
-/** @param {unknown} o @param {string} k @returns {unknown} */
-const prop = (o, k) => (o && typeof o === 'object' && k in o ? Reflect.get(o, k) : undefined);
+const { prop } = Store;
 /** @template {SeqBaseState} S @template {object} [P=Partial<S>] @template [F=unknown]
  * @param {SeqLabSpec<S, P, F>} l */
 const define = l => {

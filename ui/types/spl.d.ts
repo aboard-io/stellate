@@ -6,6 +6,10 @@ type SplAbsent = { readonly absent: true };
 type SplFn = (R: SplRun, line: number, ...args: (SplVal | SplAbsent)[]) => SplVal | Promise<SplVal>;
 type SplVal = number | string | boolean | null | SplVal[] | SplMap | SplFn;
 
+interface S88SplApi {
+  copy(x: SplVal | undefined): SplVal;
+}
+
 interface SplFstrPartStr { k: 'str'; v: string }
 interface SplFstrPartExpr { k: 'expr'; tk: SplTok[] }
 type SplFstrPart = SplFstrPartStr | SplFstrPartExpr;

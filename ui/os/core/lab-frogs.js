@@ -10,8 +10,7 @@ if (!root.S88SeqKit && typeof require !== 'undefined') require('./seq-kit.js');
 const K = root.S88SeqKit, { hash, whole, clamp } = K;
 /** @param {string} id @param {Record<string, string | number | undefined>} [o] */
 const msg = (id, o) => (o ? root.S88L10n.t(id, o) : root.S88L10n.t(id));
-/** @param {unknown} o @param {string} k @returns {unknown} */
-const prop = (o, k) => (o && typeof o === 'object' && k in o ? Reflect.get(o, k) : undefined);
+const { prop } = root.S88LabStore;
 const FROGS = 10, HERONS = 8, TICKS = 4, HIGH = 21;
 /** @typedef {{ x: number, y: number, note: number }} Frog
  * @typedef {{ bar: number, x: number, y: number }} Heron

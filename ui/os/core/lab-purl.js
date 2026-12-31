@@ -13,8 +13,7 @@ if (!root.S88SeqKit && typeof require !== 'undefined') require('./seq-kit.js');
 const K = root.S88SeqKit, { hash, whole, mod } = K;
 /** @param {string} id @param {Record<string, string | number | undefined>} [o] */
 const msg = (id, o) => (o ? root.S88L10n.t(id, o) : root.S88L10n.t(id));
-/** @param {unknown} o @param {string} k @returns {unknown} */
-const prop = (o, k) => (o && typeof o === 'object' && k in o ? Reflect.get(o, k) : undefined);
+const { prop } = root.S88LabStore;
 const KINDS = 'kpsotc', WIDE = 16, HIGH = 21, LADDERS = 8, ROWS = 99999, YARN = [0, 7, -7];
 /** @type {Record<string, string>} */
 const NAMES = { k: 'purl-k', p: 'purl-p', s: 'purl-s', o: 'purl-o', t: 'purl-t', c: 'purl-c' };

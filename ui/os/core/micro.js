@@ -2030,7 +2030,7 @@
     const lAt = (/** @type {number} */ r) => L[r] || L0;
     const FR = window.S88MicroFrame;
     /** @type {[string, number, number, number, number, number][]} */
-    const frameCode = code.map(c => [OPS[c[0]]?.[0] || '', c[1], c[2], c[3], c[4], c[5]]);
+    const frameCode = ok && FR ? code.map(c => [OPS[c[0]]?.[0] || '', c[1], c[2], c[3], c[4], c[5]]) : [];
     const fm = ok && FR ? FR.makeFrames(prog, frameCode, srate, opt && opt.impulse) : null; // (49.6)
     const latency = ok && FR ? FR.frameLatency(prog, frameCode) : 0;
     /** @param {DelayLine} l @param {number} d @param {number} off */

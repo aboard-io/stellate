@@ -34,10 +34,15 @@ g.S88App = g.S88App || {}; // (its members: ui/os/app, ui/types/app-*.d.ts)
 const A = window.S88App;
 // ---- what is in front (the screen's state, the song): every surface's, and the commands'
 A.clone = (/** @type {unknown} */ o) => JSON.parse(JSON.stringify(o));
-// Songs always have a track and a pattern. Fail at the lookup if a broken song lacks either.
-/** @template T @param {T | undefined} item @returns {T} */
-const present = item => { if (item === undefined) throw new TypeError('Missing song entry'); return item; };
-A.tr = () => present(M.song.tracks[Math.min(U.track, M.song.tracks.length - 1)]);
+/** @param {unknown} v @returns {v is PromiseLike<unknown>} */
+C.isThenable = v => !!v && (typeof v === 'object' || typeof v === 'function') && typeof Reflect.get(v, 'then') === 'function';
+// Selection is total for a validated song. A damaged song can lack an entry.
+// Return the lookup itself, as the caller may not need that track or pattern.
+/** @overload @param {Track[]} list @param {number} i @returns {Track} */
+/** @overload @param {Pattern[]} list @param {number} i @returns {Pattern} */
+/** @param {(Track | Pattern)[]} list @param {number} i @returns {Track | Pattern | undefined} */
+function selected(list, i) { return list[i]; }
+A.tr = () => selected(M.song.tracks, Math.min(U.track, M.song.tracks.length - 1));
 // An existing arrangement pattern can be edited without launching it or changing the song.
 A.patternIndex = t => {
   const cell = U.roll.editCell, put = U.roll.pat; // (put: chosen by a surface, C.front, whatever the track plays)
@@ -179,8 +184,8 @@ C.def = spec => {
 C.defs = (scope, list) => list.forEach(s => C.def(Object.assign({ scope }, s)));
 // what a command sees
 C.ctx = () => {
-  const s = M.song, t = Math.min(U.track, s.tracks.length - 1), tr = present(s.tracks[t]), p = Math.min(A.patternIndex(t), tr.patterns.length - 1);
-  return { s, t, tr, p, pat: present(tr.patterns[p]), U, M, Host, O, E, drum: tr.mode === 3, mono: tr.mode === 1 || tr.mode === 2 };
+  const s = M.song, t = Math.min(U.track, s.tracks.length - 1), tr = selected(s.tracks, t), p = Math.min(A.patternIndex(t), tr.patterns.length - 1);
+  return { s, t, tr, p, pat: selected(tr.patterns, p), U, M, Host, O, E, drum: tr.mode === 3, mono: tr.mode === 1 || tr.mode === 2 };
 };
 // ======================================================================= what is in front (docs/GRAPH.md)
 // Many commands act on what is in front: the track, its pattern, the pad, the operator, the section, the notes chosen. A surface
@@ -397,7 +402,7 @@ const inRoom = () => !window.S88Later || window.S88Later.ran('os/app/rooms.js');
 /** @type {S88CApi['exec']} */
 const exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? Doc.beneath(() => C.exec(id, args, o)) : withFront(o.at, () => {
   if (!o.played && inRoom() && A.roomRefuses?.(id)) return false;
-  const c = reg.get(id); if (!c) throw new Error('no command ' + id);
+  const c = cmd(id);
   { const bad = C.checkArgs(id, args); if (bad.length) { C.argErrors.push(...bad); if (typeof console !== 'undefined') (window.S88Faults || console).error('command arguments: ' + bad.join('; ')); } }
   const ctx = C.ctx();
   if (c.when && !c.when(ctx, args)) { const w = c.whyNot ? call(c.whyNot, ctx, args, '') : ''; if (w) Host.say(w); return false; } // (whyNot: in plain words, why it cannot run now)
@@ -422,7 +427,7 @@ const exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? 
   let label = o.label || id; if (!o.label) try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
   const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), how = o.history === false || o.played || o.trial ? { label, history: false, played: !!o.played, trial: !!o.trial, ...(o.trial ? { again: () => C.exec(id, args, { ...o, label }) } : {}) } : { label, merge };
   if (Array.isArray(r)) { checkWrites(c, r, ctx, args); return r.length ? Doc.dispatch(r, how) : true; }
-  if (r && typeof r === 'object' && 'then' in r && typeof r.then === 'function') return r.then((/** @type {unknown} */ x) => { checkWrites(c, x, ctx, args); return Array.isArray(x) && x.length && !Doc.dispatch(x, 'history' in how ? how : { label }) ? false : x; });
+  if (C.isThenable(r)) return r.then((/** @type {unknown} */ x) => { checkWrites(c, x, ctx, args); return Array.isArray(x) && x.length && !Doc.dispatch(x, 'history' in how ? how : { label }) ? false : x; });
   return r == null ? true : r;
 });
 // a value command: the value at its path, kept in its range
@@ -513,7 +518,7 @@ C.settersOf = (path, value) => withFront(frontOf(path), () => {
 
 // the options a kit control takes for a command
 C.bind = (id, args = {}, extra) => { // (no extra: nothing added)
-  const c = reg.get(id); if (!c) throw new Error('no command ' + id);
+  const c = cmd(id);
   const cv = c.value, cget = c.get;
   /** @type {Partial<CommandRange>} */
   const r = cv ? C.range(id, args) : {};
@@ -562,7 +567,7 @@ C.describe = (id, args = {}, at) => {
   const safe = tryValue;
   /** @type {Omit<ControlDesc, 'kind' | 'enabled'> & Partial<Pick<ControlDesc, 'kind' | 'enabled'>>} */
   const d = { id, args, label: safe(() => call(c.label, ctx, args, ''), id), short: c.short != null ? safe(() => call(c.short, ctx, args), undefined) : undefined,
-    icon: safe(() => call(c.icon, ctx, args), undefined), tip: safe(() => C.tipOf(id, args), ''), keys: c.keys || [], page: present(c.scope) };
+    icon: safe(() => call(c.icon, ctx, args), undefined), tip: safe(() => C.tipOf(id, args), ''), keys: c.keys || [], page: c.scope ?? 'global' };
   if (cv) {
     const r = safe(() => C.range(id, args), emptyRange), v = safe(() => C.getValue(id, args), r.def), shown = cv.show ? cv.show(v) : v;
     const opts = cv.choices ? safe(() => cv.choices?.(ctx, args), null) : r.opts;
@@ -591,8 +596,8 @@ C.describe = (id, args = {}, at) => {
 // What an argument is, in words and as a range, by its name: 'scene.prog.k' for one command's, 'scene.k' for a family's, 'k' for any.
 // { tip, min, max, step, unit, choices, of } each a value or a function of (ctx, args); of: what an index counts, 'tracks'
 // (ui/os/app/args.js holds the shared ones; a page's own commands add theirs with C.about)
-/** @type {Map<string, CommandArgAbout>} */ const ABOUT = new Map();
-C.about = table => { for (const k in table) ABOUT.set(k, present(table[k])); };
+/** @type {Map<string, CommandArgAbout | undefined>} */ const ABOUT = new Map();
+C.about = table => { for (const k in table) ABOUT.set(k, table[k]); };
 const aboutOf = (/** @type {string} */ id, /** @type {string} */ k) => { later?.about(); const w = id.split('.'); for (let i = w.length; i >= 0; i--) { const x = ABOUT.get(w.slice(0, i).concat(k).join('.')); if (x) return x; } return null; };
 C.aboutArg = aboutOf;
 /** @type {S88CApi['argsOf']} */
@@ -624,7 +629,7 @@ C.info = (id, given, o = {}) => {
   const c = cmd(id), args = given || exampleOf(c) || {}, d = C.describe(id, args), writes = c.value && c.writes
     ? [...new Set([...C.placeOf(id), ...c.writes])]
     : c.writes || (c.value || c.place ? C.placeOf(id) : undefined);
-  /** @type {CommandInfo} */ const x = { id, family: present(id.split('.')[0]), page: present(c.scope), kind: d.kind, label: d.label, tip: d.tip, icon: d.icon, keys: d.keys.length ? d.keys : undefined, example: given || !Object.keys(args).length ? undefined : args, args: C.argsOf(id, args, o),
+  /** @type {CommandInfo} */ const x = { id, family: id.split('.')[0] ?? '', page: c.scope ?? 'global', kind: d.kind, label: d.label, tip: d.tip, icon: d.icon, keys: d.keys.length ? d.keys : undefined, example: given || !Object.keys(args).length ? undefined : args, args: C.argsOf(id, args, o),
     writes, menu: window.S88Menu ? window.S88Menu.of(id) : undefined, needs: C.needsOf(id).length ? C.needsOf(id) : undefined, asks: c.confirm ? 'confirm' : c.prompt ? 'prompt' : undefined, screen: c.screen };
   if (o.now !== false) Object.assign(x, { value: d.value, text: d.text, on: d.on, enabled: d.enabled, why: d.why });
   for (const k in x) if (Reflect.get(x, k) === undefined) Reflect.deleteProperty(x, k);
@@ -645,7 +650,7 @@ C.act = (id, args = {}, value, o) => {
   return C.exec(id, Object.assign({}, args, { value: v }), o);
 };
 C.buttonOpts = (id, args) => {
-  const c = reg.get(id); if (!c) throw new Error('no command ' + id);
+  const c = cmd(id);
   const ctx = C.ctx();
   return { label: c.short != null ? call(c.short, ctx, args) : undefined, icon: call(c.icon, ctx, args), tip: C.tipOf(id, args), on: c.on ? !!c.on(ctx, args || {}) : undefined,
     disabled: c.when ? !C.can(id, args) : false, click: () => C.exec(id, args) };
@@ -700,7 +705,7 @@ C.lint = () => {
     if (!c.run && !c.value && c.scope !== 'ui') out.push(c.id + ': does nothing');
     if (!c.gen && c.scope !== 'ui' && !(typeof c.noGen === 'string' && c.noGen.trim())) out.push(c.id + ': no gen (the walk cannot reach it)');
     if (!c.args) out.push(c.id + ': no args (declare what it takes: {} for nothing)');
-    else for (const k in c.args) for (const x of present(c.args[k]).replace(/\?$/, '').split('|')) if (!TYPES[x]) out.push(c.id + ': ' + k + ' has no type ' + x);
+    else for (const k in c.args) for (const x of (c.args[k] ?? '').replace(/\?$/, '').split('|')) if (!TYPES[x]) out.push(c.id + ': ' + k + ' has no type ' + x);
     for (const r of c.requires || []) if (!needOf(r.replace(/^!/, ''))) out.push(c.id + ': needs ' + r + ', no such need (C.need)');
     if (c.requires && !Array.isArray(c.requires)) out.push(c.id + ': requires is a list of needs');
     if (c.writes && !Array.isArray(c.writes)) out.push(c.id + ': writes is a list of places in the song');

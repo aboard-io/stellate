@@ -432,7 +432,7 @@ const why = g => {
 // Every command a rack file uses, on a song of its own: nothing the player has is touched until what it made is mounted.
 // A script that does more (another track's kit) runs whole in SCRIPT on the machine; here it is noted in `other`.
 /** @typedef {{ song: () => object, here: () => { track: number }, steps: number, lib: (name: string) => string | null | Promise<string | null>, has: () => boolean, check: () => string[], whyNot: () => string, exec: (id: string, a: object) => unknown }} SplRunHost */
-/** @typedef {{ run: (src: string, host: SplRunHost) => Promise<{ ok: boolean, error?: string, line?: number, out?: string[] }>, notesOf: (notes: unknown[], drum: unknown[] | null) => { n: number, s: number, l?: number, v?: number, g?: number, a?: number }[], MAX_STEPS_LIVE: number }} SplRunner */
+/** @typedef {{ run: (src: string, host: SplRunHost) => Promise<{ ok: boolean, error?: string, line?: number, out?: string[] }>, controlScale: S88SplApi['controlScale'], notesOf: (notes: unknown[], drum: unknown[] | null) => { n: number, s: number, l?: number, v?: number, g?: number, a?: number }[], MAX_STEPS_LIVE: number }} SplRunner */
 /** @type {SplRunner | null} */
 let splHost = null;
 /** @param {SplRunner | null} api */
@@ -462,8 +462,6 @@ const run = async (src, o) => {
   // the song the script reads back
   const song = () => ({ micro: built.map(compiled), bpm: 120, tracks: Array.from({ length: 16 }, (_, i) => { const n = track(i);
     return { name: n.name, mode: n.mode, inserts: n.inserts.map(type => ({ type, rack: 1 })), patch: n.patch, patterns: [{ len: n.len, notes: n.notes }] }; }) });
-  /** @type {FaceControl['scale'][]} */ const SCALES = ['linear', 'exp', 'steps', 'choice', 'powers', 'switch'];
-  const asScale = (/** @type {unknown} */ s) => { const hit = SCALES.find(q => q === s); return hit || 'linear'; };
   /** @type {Record<string, (a: Partial<Record<'about' | 'amount' | 'cord' | 'from' | 'fx' | 'group' | 'high' | 'id' | 'in' | 'k' | 'key' | 'label' | 'live' | 'low' | 'name' | 'notes' | 'out' | 'scale' | 'slot' | 't' | 'tip' | 'to' | 'type' | 'unit' | 'v' | 'value' | 'x' | 'y', unknown>>) => unknown>} */
   const on = {
     'track.select': a => { t = Number(a.t) | 0; track(t); },
@@ -537,7 +535,7 @@ const run = async (src, o) => {
       const low = a.low, high = a.high;
       c[k] = {
         label: String(a.label || ''), group: String(a.group || ''),
-        scale: asScale(a.scale), low: low != null ? Number(low) : 0, high: high != null ? Number(high) : 100,
+        scale: spl.controlScale(a.scale) ?? 'linear', low: low != null ? Number(low) : 0, high: high != null ? Number(high) : 100,
         unit: String(a.unit || ''), tip: String(a.tip || ''),
         order: c[k]?.order ?? Object.keys(c).length,
       };

@@ -322,10 +322,14 @@ const place = (g, a) => {
   g.case = { ...g.case, mods: { ...g.case.mods, [name]: m } }; return true;
 };
 
+function requireCase(/** @type {MicroGraph} */ g) {
+  if (!g.case) throw new TypeError('Missing case');
+  return g.case;
+}
 /** the rack as its case shows it: the key's phase and the design's own way out are behind the panels @param {MicroGraph} g */
 const faces = g => {
   const ends = new Set(g.nodes.filter(n => !n.mod).map(n => n.id)), r = R().rackOf(g), fromEnds = new Set(r.cables.filter(c => ends.has(c.from.node)).map(c => c.to.node + '|' + c.to.port));
-  const modules = r.modules.map(m => { if (!g.case) throw new TypeError('Missing case'); return { ...m, euro: g.case.mods?.[m.name]?.group || '', jacks: m.jacks.filter(j => !ends.has(j.node) && !(j.dir === 'in' && j.wired && fromEnds.has(j.node + '|' + j.port))) }; }).filter(m => m.nodes.some(id => !ends.has(id)));
+  const modules = r.modules.map(m => ({ ...m, euro: requireCase(g).mods?.[m.name]?.group || '', jacks: m.jacks.filter(j => !ends.has(j.node) && !(j.dir === 'in' && j.wired && fromEnds.has(j.node + '|' + j.port))) })).filter(m => m.nodes.some(id => !ends.has(id)));
   return { modules, cables: r.cables.filter(c => !ends.has(c.from.node) && !ends.has(c.to.node)) };
 };
 /** every module that has a panel, with its HP and what it takes (one that does not say: guessed from its parts) @param {MicroGraph} g @returns {RackCasePlaced[]} */
@@ -364,8 +368,7 @@ const between = (list, hp, tall) => {
 };
 /** where every module stands: { list: [{ name, hp, row, x, ... }], rows }: rows past the case's hold what it has no room for @param {MicroGraph} g */
 const places = g => {
-  if (!g.case) throw new TypeError('Missing case');
-  const hp = g.case.hp, rowCount = g.case.rows, all = sizes(g);
+  const { hp, rows: rowCount } = requireCase(g), all = sizes(g);
   /** @type {RackCasePlaced[][]} */ const rows = [];
   const at = (/** @type {number} */ r) => { let row = rows[r]; if (!row) { row = []; rows[r] = row; } return row; };
   /** @type {RackCasePlaced[]} */ const spill = [];
@@ -415,30 +418,30 @@ const fix = g => {
 };
 /** a module moved to HP X of ROW, the others there making way. False: there is no room for it @param {MicroGraph} g @param {string} name @param {number} row @param {number} x */
 const move = (g, name, row, x) => {
-  if (!g.case) throw new TypeError('Missing case');
-  const { list } = places(g), m = list.find(q => q.name === name); if (!m || row < 0 || row >= g.case.rows) return false;
+  const c = requireCase(g);
+  const { list } = places(g), m = list.find(q => q.name === name); if (!m || row < 0 || row >= c.rows) return false;
   if (list.some(q => q.rows)) { // (among whole instruments: it is set down, and the rest finds its place again)
-    if (m.rows && row + m.rows > g.case.rows) return false;
+    if (m.rows && row + m.rows > c.rows) return false;
     const wide = m.rows ? [] : list.filter(q => q.rows && row >= q.row && row < q.row + q.rows);
-    const at0 = clamp(Math.round(x), 0, g.case.hp - m.hp), hit = wide.find(q => at0 < q.x + q.hp && at0 + m.hp > q.x);
-    const to = !hit ? at0 : at0 + m.hp / 2 < hit.x + hit.hp / 2 && hit.x >= m.hp ? hit.x - m.hp : hit.x + hit.hp + m.hp <= g.case.hp ? hit.x + hit.hp : -1;
+    const at0 = clamp(Math.round(x), 0, c.hp - m.hp), hit = wide.find(q => at0 < q.x + q.hp && at0 + m.hp > q.x);
+    const to = !hit ? at0 : at0 + m.hp / 2 < hit.x + hit.hp / 2 && hit.x >= m.hp ? hit.x - m.hp : hit.x + hit.hp + m.hp <= c.hp ? hit.x + hit.hp : -1;
     if (to < 0) return false;
-    /** @type {RackCase['mods']} */ const mods = { ...g.case.mods }; for (const q of list) mods[q.name] = { ...mods[q.name], row: q.row, x: q.x }; mods[name] = { ...mods[name], row, x: to };
-    const next = { ...g, case: { ...g.case, mods } }, set = places(next); if (set.rows.length > g.case.rows) return false;
+    /** @type {RackCase['mods']} */ const mods = { ...c.mods }; for (const q of list) mods[q.name] = { ...mods[q.name], row: q.row, x: q.x }; mods[name] = { ...mods[name], row, x: to };
+    const next = { ...g, case: { ...c, mods } }, set = places(next); if (set.rows.length > c.rows) return false;
     const got = set.list.find(q => q.name === name); if (!got || got.row !== row) return false;
     g.case = next.case; fix(g); return true;
   }
-  const want = clamp(Math.round(x), 0, g.case.hp - m.hp), mid = want + m.hp / 2, rest = list.filter(q => q !== m && q.row === row).sort((a, b) => a.x - b.x), i = rest.findIndex(q => q.x + q.hp / 2 > mid);
+  const want = clamp(Math.round(x), 0, c.hp - m.hp), mid = want + m.hp / 2, rest = list.filter(q => q !== m && q.row === row).sort((a, b) => a.x - b.x), i = rest.findIndex(q => q.x + q.hp / 2 > mid);
   m.row = row; m.x = want; const line = rest.slice(); line.splice(i < 0 ? line.length : i, 0, m);
   // (what stands to its left goes left as far as it can before anything is pushed right)
   let from = want; for (let k = line.indexOf(m) - 1; k >= 0; --k) { const q = line[k]; if (!q) continue; q.x = Math.min(q.x, from - q.hp); from = q.x; }
   if (from < 0) { let end = 0; for (const q of line) { q.x = Math.max(q.x, end); end = q.x + q.hp; } }
-  if (!settle(line, g.case.hp)) return false;
-  const mods = { ...g.case.mods }; for (const q of list) mods[q.name] = { ...mods[q.name], row: q.row, x: q.x }; g.case = { ...g.case, mods }; return true;
+  if (!settle(line, c.hp)) return false;
+  const mods = { ...c.mods }; for (const q of list) mods[q.name] = { ...mods[q.name], row: q.row, x: q.x }; g.case = { ...c, mods }; return true;
 };
 /** what each row holds of what it can: [{ hp, depth, plus, minus, five, n, over: ['depth', ...] }] @param {MicroGraph} g @returns {RackCaseRowUsage[]} */
 const usage = g => {
-  const c = g.case; if (!c) throw new TypeError('Missing case');
+  const c = requireCase(g);
   const { rows, list: all } = places(g), tall = all.filter(m => m.rows);
   return rows.map((own, r) => {
     const list = own.filter(m => !m.rows).concat(tall.filter(m => r >= m.row && r < m.row + (m.rows || 1)));

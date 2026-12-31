@@ -127,6 +127,7 @@ interface CommandRange { min: number | undefined; max: number | undefined; def: 
 
 /** ui/os/core/commands.js: window.S88C */
 interface S88CApi {
+  isThenable(v: unknown): v is PromiseLike<unknown>;
   /** how a value reads on every surface */
   fmt: { pct(v: number): string; ms(v: number): string; db(v: number): string; signed(v: number): string; pan(v: number): string };
   reached: Map<string, number>;

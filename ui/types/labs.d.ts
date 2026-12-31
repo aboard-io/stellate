@@ -53,6 +53,8 @@ interface LabPageOptions<S extends object = object> {
 type StoredLab = { run?(s: SeqBaseState, e: SeqEnv, from: number, len: number): SeqRunResult } & LabDefInput & Required<Pick<LabDefInput, "keys" | "acts">> & { setting(s: object, k: string | undefined): LabSettingDef | null };
 interface LabPage<S> { now(): S; run(act: string, args?: object): unknown; push(state: S): [string, object][]; stop(): void }
 interface S88LabStoreApi {
+  prop(o: unknown, k: string): unknown;
+  unref(timer: unknown): void;
   get(id: string): StoredLab | undefined;
   all(): string[];
   state<K extends keyof LabStates>(id: K, t?: number): LabStates[K];
