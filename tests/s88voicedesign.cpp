@@ -52,7 +52,10 @@ Json choirOn(const Json& base, int vt, const Json* own) {
     Json s = base;
     Json& tr = *s.find("tracks");
     for (size_t t = 0; t < tr.size(); ++t) {
-        Json& ops = *tr.at(t).find("patch")->find("ops");
+        Json* patch = tr.at(t).find("patch");
+        Json* list = patch ? patch->find("ops") : nullptr;
+        if (list == nullptr) continue; // (a stock pipe organ is named, with no operators of its own)
+        Json& ops = *list;
         for (size_t k = 0; k < ops.size(); ++k) {
             Json& o = ops.at(k);
             if (o["type"].str("") != "VOICE") continue;

@@ -989,7 +989,8 @@ uint32_t Engine::rnd(int t) {
 
 // ====================================================================== voices
 const Patch& Engine::patchOf(const Voice& v) const {
-    if (v.gen && v.genStarted) return *v.mp; // (its own copy, moved)
+    // Status can still show a silent voice after the lender swept its patch.
+    if (v.gen && v.genStarted && v.mp) return *v.mp;
     return basePatchOf(v);
 }
 

@@ -449,8 +449,8 @@ let sent = null;
 let sentOf = null;
 /** which document the engine has (M.standing) @type {number | undefined} */
 let sentDoc;
-/** Keep subsequent edits off the old song until the open succeeds.
- * @type {{edited?: boolean} | null} */
+/** Keep subsequent edits off the old song until the whole score is accepted.
+ * @type {{fresh: boolean, edited: boolean} | null} */
 let opening = null;
 // a mix move (a fader, a send, an insert's knob) goes as a value too
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
@@ -583,15 +583,22 @@ let sentRevision = 0, receivedRevision = 0, wholeRevision = 0;
 /** the first status after the engine has an edit may have been made before it: its values are not the engine's own changes */
 let early = false, answeredAt = 0;
 /** @param {string} cmd @param {unknown} data */
-async function sendEdit(cmd, data, fresh = false) {
+function sendEdit(cmd, data, fresh = false) {
   const revision = ++sentRevision;
-  if (cmd === 'setSong' || cmd === 'replaceSong') wholeRevision = revision;
-  try {
-    // A whole-document edit keeps the performance. An open starts a new one.
-    if (cmd === 'setSong' || cmd === 'replaceSong') return await call(cmd, data, +fresh);
-    return await call(cmd, data);
-  }
-  finally { receivedRevision = Math.max(receivedRevision, revision); early = true; answeredAt = performance.now(); statusOf()?.answered(); lookAgain(); }
+  const whole = cmd === 'setSong' || cmd === 'replaceSong';
+  if (whole) wholeRevision = revision;
+  const answered = () => {
+    receivedRevision = Math.max(receivedRevision, revision);
+    early = true;
+    answeredAt = performance.now();
+    statusOf()?.answered();
+    lookAgain();
+  };
+  // Observe the same reply as the sender. An extra await here would leave
+  // the score pending through the next command's reply (for example play).
+  const reply = whole ? call(cmd, data, +fresh) : call(cmd, data);
+  void reply.then(answered, answered);
+  return reply;
 }
 // Keep reads closed until the engine acknowledges the restoration, even
 // when a room closes between the request and the reply.
@@ -689,6 +696,8 @@ let restoring = false, openPending = false;
 // A document revision alone (for example undo) is not an open.
 M.openPerformance = () => {
   if (restoring) return;
+  // A hand on the incoming document can move before its reply arrives.
+  heldModels.clear();
   openPending = true;
   M.replaceAtBar = false;
 };
@@ -725,7 +734,7 @@ const sendPlayed = () => {
   }
   // (another document goes whole, and never as a difference: what was recorded into the last one is not to stay in it)
   const of = M.standing?.().song;
-  const fresh = openPending || !!opening;
+  const fresh = openPending || !!opening?.fresh;
   openPending = false;
   if (fresh || of !== sentDoc) sent = null;
   /** @type {[(string | number)[], any][]} */ const curs = [];
@@ -746,36 +755,34 @@ const sendPlayed = () => {
   }
   const text = JSON.stringify(song, withGrooves);
   sentDoc = of;
-  const request = fresh ? (opening = {}) : null;
+  const request = opening = { fresh, edited: false };
   const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text, fresh);
-  const revision = wholeRevision;
-  // Only an accepted whole document owns the deck. A refusal or a failed
-  // transport must retry the whole song, even if edits followed the request.
   const failed = () => {
-    if (request && opening === request) {
-      opening = null;
-      if (!openPending && atBar && of === M.standing?.().song) M.replaceAtBar = true;
-      openPending = true;
-      sentDoc = undefined;
-    } else if (revision !== wholeRevision) return;
+    if (opening !== request) return;
+    opening = null;
+    if (!openPending && atBar && of === M.standing?.().song) M.replaceAtBar = true;
+    if (fresh) openPending = true;
+    sentDoc = undefined;
     sent = null;
   };
   void sentFull.then(ok => {
-    if (/** @type {any} */ (ok)?.error) {
+    if (opening !== request) return;
+    if (ok !== true && ok !== 'true') {
       failed();
-      M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true);
-    } else if (ok !== true && ok !== 'true') failed();
-    else if (request && opening === request) {
-      if (opening.edited) M.commit();
+      if (/** @type {any} */ (ok)?.error)
+        M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true);
+    } else {
       opening = null;
-      heldModels.clear();
-      M.looper.inputMissing = false;
-      // The sounding deck stays on screen until the engine takes the bar.
-      if (!atBar) {
-        if (micOpen && capturingLoop()) awaitingLoop = true;
-        Object.assign(M.looper, { monitor: false, learn: false, sel: 0,
-          loops: Array.from({ length: 4 }, emptyLoop) });
+      if (fresh) {
+        M.looper.inputMissing = false;
+        // The sounding deck stays on screen until the engine takes the bar.
+        if (!atBar) {
+          if (micOpen && capturingLoop()) awaitingLoop = true;
+          Object.assign(M.looper, { monitor: false, learn: false, sel: 0,
+            loops: Array.from({ length: 4 }, emptyLoop) });
+        }
       }
+      if (request.edited) { M.commit(); M.flush(); }
     }
     if (wasPreview && !sentPreview) cleanSince = tapeClock();
   }, failed);

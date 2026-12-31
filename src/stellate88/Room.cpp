@@ -231,6 +231,7 @@ void Engine::letGo(Voice& v) {
     v.flt.xf.lend(nullptr); v.flt2.xf.lend(nullptr);
     lent->curves.give(v.xc);
     lent->moveds.give(v.mp);
+    v.gen = v.genStarted = false;
     lent->racks.give(v.rack);
     lent->words.give(v.word);
     lent->lyrics.give(v.lyric);
