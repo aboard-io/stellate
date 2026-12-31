@@ -89,12 +89,12 @@ export function give(song, track = song.tracks.findIndex(t => t.patch?.ops?.some
 async function main([what, name, out, track]) {
   if (what === 'phrase') {
     const e = await start(), { song, secs } = songOf(name);
-    e.call('setSong', JSON.stringify(song)); e.process(4800); e.call('play'); // (the song's tempo first: played at once, it glides there)
+    e.call('setSong', JSON.stringify(song), 1); e.process(4800); e.call('play'); // (the song's tempo first: played at once, it glides there)
     wav(out, e.process(Math.ceil(secs * e.rate)), e.rate);
   } else if (what === 'song') {
     const e = await start({ cards: ['singer-soprano', 'vox-ml'] }), song = JSON.parse(readFileSync(name, 'utf8'));
     for (const n of track?.split(',') ?? ['']) console.log(`${song.name}: ${song.tracks[give(song, n ? n - 1 : undefined)].name} is hers`);
-    e.call('setSong', JSON.stringify(song)); e.call('setMode', 1); e.process(4800); e.call('play');
+    e.call('setSong', JSON.stringify(song), 1); e.call('setMode', 1); e.process(4800); e.call('play');
     const bars = (song.sections ?? []).reduce((n, x) => n + (x.bars ?? 0), 0) || 8;
     const secs = Number(process.env.SECS ?? bars * 240 / song.bpm + 1);
     wav(out, e.process(Math.ceil(secs * e.rate)), e.rate);
@@ -109,7 +109,7 @@ async function main([what, name, out, track]) {
     for (const [k, s] of [['with', song], ['without', quiet]]) {
       let best = Infinity;
       for (let round = 0; round < 3; ++round) {
-        e.call('setSong', JSON.stringify(s)); e.call('allOff'); e.call('play');
+        e.call('setSong', JSON.stringify(s), 1); e.call('allOff'); e.call('play');
         if (k === 'with' && !e.call('singer').cards.includes(patch.ops[0].singer)) throw new Error('missing singer');
         // (the processor's time and not the clock's: other work on the machine is not hers)
         const n = Math.floor(secs * e.rate / 128), from = process.cpuUsage();

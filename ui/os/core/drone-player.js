@@ -91,7 +91,7 @@ const P = {
         l: new Float32Array(4096), r: new Float32Array(4096), mono: new Float32Array(4096),
       };
       runRef = run;
-      if ((await engine.call('setSong', JSON.stringify(song))) !== true) throw new Error('song');
+      if ((await engine.call('setSong', JSON.stringify(song), 1)) !== true) throw new Error('song');
       if (P.busy !== job) { engine.dispose(); return false; }
       engine.call('transport', { mode: 'PATTERN' }); engine.call('play'); // (the clock, for the inserts and LFOs that keep time)
       engine.call('noteOn', 0, run.note, 100);

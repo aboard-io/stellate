@@ -70,10 +70,9 @@ bool Studio::publish(bool atBar, bool fresh) {
 }
 
 void Studio::handOver(std::unique_ptr<Snapshot> s) {
-    s->loopSong = loopSong;
-    s->performance = performance;
+    s->performance = loopSong;
     for (int k = 0; k < numLoops; ++k) if (loopMem[size_t(k)] && s->song.loss[k].on) loopBuffers(k); // (a copy put on a loop that is there)
-    const bool opening = ONE_THREAD && !s->atBar && (!eng->current() || eng->current()->performance != performance);
+    const bool opening = ONE_THREAD && !s->atBar && (!eng->current() || eng->current()->performance != loopSong);
     s->turned = std::move(turns);
     turns.clear();
     s->hands = std::move(hands);
@@ -854,7 +853,7 @@ bool Studio::setValues(const Json& edits) {
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
         Json edited = std::move(doc);
         doc = std::move(before); // (setSong compares the host parameters with the song before)
-        return setSong(std::move(edited), false, false);
+        return setSong(std::move(edited), false);
     }
     for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
     const std::unique_ptr<Song> kept(new Song(*last)); // (a big thing for a small stack)
@@ -993,12 +992,12 @@ bool Studio::editAdmitted(const Json& edits) {
     return true;
 }
 
-bool Studio::setSong(const std::string& json, bool fresh, bool reset) {
+bool Studio::setSong(const std::string& json, bool fresh) {
     if (!songFits(songNeed(json))) return false;
     bool ok = false;
     Json j = Json::parse(json, &ok);
     if (!ok || !j.isObject()) return false;
-    return setSong(std::move(j), fresh, reset);
+    return setSong(std::move(j), fresh);
 }
 
 // The document is J from here; what is left of the one before is what the new one's loops and tape table are compared
@@ -1025,17 +1024,16 @@ bool Studio::opened(const Json& j) {
     return true;
 }
 
-bool Studio::setSong(Json j, bool fresh, bool reset) { return openSong(std::move(j), fresh, false, reset); }
+bool Studio::setSong(Json j, bool fresh) { return openSong(std::move(j), fresh, false); }
 
-bool Studio::replaceSong(Json j, bool fresh) { return openSong(std::move(j), fresh, true, false); }
+bool Studio::replaceSong(Json j, bool fresh) { return openSong(std::move(j), fresh, true); }
 
-bool Studio::openSong(Json j, bool fresh, bool atBar, bool reset) {
+bool Studio::openSong(Json j, bool fresh, bool atBar) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
     if (refusedHost.isObject() && !fresh) return false;
     if (!admittedDocument(bnk, j) || !opened(j)) return false;
     const Json old = change(std::move(j));
-    if (reset) ++performance;
-    if (!publish(atBar, fresh)) { if (reset) --performance; return false; }
+    if (!publish(atBar, fresh)) return false;
     if (refusedHost.isObject()) {
         refusedHost = Json();
         ownPage.clear();
@@ -1075,7 +1073,7 @@ bool Studio::backToOwn() {
     if (!ownDoc.isObject()) return false;
     Json song = savedSong();
     ownDoc = Json();
-    return setSong(std::move(song));
+    return setSong(std::move(song), false);
 }
 
 bool Studio::restoreSong(const std::string& json) {
@@ -1760,8 +1758,6 @@ bool Studio::loopAct(int k, const std::string& act) {
     if (k < 0 || k >= numLoops || a < 0) return false;
     if ((a == LA_REC || a == LA_CYCLE) && !loopBuffers(k)) return false; // (its buffers, the first time it records)
     if (!eng->command({ Command::Loop, k, a })) return false;
-    // The pedal can resume the performance without a transport Play.
-    openNextSong = false;
     return true;
 }
 

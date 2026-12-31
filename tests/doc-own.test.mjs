@@ -32,10 +32,12 @@ const CALLS = {
   },
   getSong: () => Buffer.from(JSON.stringify(doc)).toString('base64'),
 };
+let wholeFlag = -1;
 const events = new Map();
 const juce = {
   addEventListener: (name, f) => events.set(name, f),
   emitEvent(_, { params: [cmd, ...args], resultId }) {
+    if (cmd === 'setSong' || cmd === 'replaceSong') wholeFlag = args[1];
     const result = CALLS[cmd]?.(...copy(args)) ?? null;
     if (['setSong', 'replaceSong', 'setValues', 'editSong', 'ownSong', 'backToOwn'].includes(cmd)) told.push([cmd, saved()?.tracks.length]);
     setTimeout(() => events.get('__juce__complete')({ promiseId: resultId, result }));
@@ -77,6 +79,18 @@ const now = async () => { M.commit(); await wait(120); };
 
 await now();
 check(doc.tracks.length === 2 && own === null, 'with nothing looked at, the plug-in has the song and no other');
+
+check(wholeFlag === 1, 'the initial open is explicit');
+for (const opening of [true, false]) {
+  wholeFlag = -1;
+  Doc.load({...M.song, seed: 42}, {undoable: true, opening});
+  if (!opening) M.replaceSoon();
+  await now();
+  check(wholeFlag === +opening, opening ? 'open the same title' : 'mix in is an edit');
+  wholeFlag = -1;
+  M.replaceSoon(); Doc.undo(); await now();
+  check(wholeFlag === 0, 'undoing a whole song keeps the performance');
+}
 
 told = [];
 look(); await now();

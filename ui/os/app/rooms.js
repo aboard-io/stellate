@@ -991,7 +991,7 @@ function beginCompare() {
   compareBack = keepWork();
   U.room.busy++;
   try {
-    lessonWrite(() => Doc.load(JSON.parse(stepBefore), { undoable: false }));
+    lessonWrite(() => Doc.load(JSON.parse(stepBefore), { opening: false }));
     U.room.ab = 1;
   } finally { U.room.busy = busy; }
 }

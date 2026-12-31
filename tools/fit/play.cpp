@@ -45,7 +45,7 @@ std::string render(const Json& job, double sr, std::vector<float>* keep) {
     st->prepare(sr, BLOCK);
     const std::string song = "{\"v\":5,\"mix\":{\"monoBass\":0,\"comp\":0,\"tape\":0,\"limiter\":0,\"dither\":0},\"tracks\":[{\"mode\":" + std::string(job["mono"].num() > 0 ? "1" : "0") +
         ",\"midiCh\":1,\"sends\":[0,0,0],\"patch\":" + job["patch"].dump() + "}],\"machine\":{\"dac\":\"CLEAN\"}}";
-    if (!st->setSong(song)) return "the song does not load";
+    if (!st->setSong(song, true)) return "the song does not load";
     for (const Json& o : job["patch"]["ops"].items()) { // (a NET that cannot be played is silent in a song: here it is said why)
         if (o["net"].isNull()) continue;
         const auto c = graph::check(o["net"].isObject() ? o["net"].dump() : o["net"].str(""));

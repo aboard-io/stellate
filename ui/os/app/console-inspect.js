@@ -85,7 +85,7 @@ async function inspect(ws, listen) {
     for (let j = listen ? step : -1; j < chain.length; ++j) {
       if (!listen && j >= 0 && !chain[j].on) { K.out(chain[j].type + '   bypassed'); continue; }
       pattern.mangles = chain.map((m,i) => i <= j ? m : { ...m, on: 0 });
-      engine.call('setSong', JSON.stringify(snapshot));
+      engine.call('setSong', JSON.stringify(snapshot), 1);
       const notes = engine.call('render', t, p, 0);
       if (!Array.isArray(notes)) return K.err('Could not render this pattern.');
       const label = j < 0 ? 'Before transformations' : chain[j].type + (chain[j].on ? '' : ' (bypassed)');

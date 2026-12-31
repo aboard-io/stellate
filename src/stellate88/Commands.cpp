@@ -102,14 +102,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     auto B = [&](size_t k) { return a[k].isNumber() ? a[k].num() != 0 : false; };
     using C = Command;
     if (cmd == "scala") return scala(a[0]);
-    if (cmd == "setSong") {
-        // Only the first bare setSong after Stop opens a new performance.
-        // The screen specifies edit (0) or open (1) even when stopped.
-        const bool reset = a.size() < 2 ? openNextSong : B(1);
-        const bool ok = a[0].isString() ? setSong(a[0].str(), B(1), reset) : setSong(Json(a[0]), B(1), reset);
-        if (ok) openNextSong = false;
-        return ok;
-    }
+    if (cmd == "setSong")
+        return a[0].isString() ? setSong(a[0].str(), B(1)) : setSong(Json(a[0]), B(1));
     if (cmd == "replaceSong") { // (at the next bar while playing: docs/STELLATE88.md 34)
         bool ok = true;
         Json j = a[0].isString() ? Json::parse(a[0].str(), &ok) : Json(a[0]);
@@ -140,8 +134,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "net.library") { Json r = Json::array(); for (int i = 0; i < graph::libraryCount(); ++i) { bool g = false; r.push(Json::parse(graph::libraryText(i), &g)); } return r; }
     if (cmd == "status") return statusJson(true);
-    if (cmd == "play") { openNextSong = false; command({ C::Play, I(0), int(B(1)) }); return true; } // (a render says how many sixteenths it is: nothing written after them is played, however early; and true: for a file, Engine::sungIn)
-    if (cmd == "stop") { openNextSong = true; command({ C::Stop }); return true; }
+    if (cmd == "play") { command({ C::Play, I(0), int(B(1)) }); return true; } // (a render says how many sixteenths it is: nothing written after them is played, however early; and true: for a file, Engine::sungIn)
+    if (cmd == "stop") { command({ C::Stop }); return true; }
     if (cmd == "allOff") { command({ C::AllOff }); return true; }
     if (cmd == "allOffSoft") { command({ C::AllOffSoft }); return true; }
     if (cmd == "noteOn" || cmd == "liveNoteOn") { command({ cmd == "noteOn" ? C::NoteOn : C::LiveNoteOn, I(0), I(1, 60), I(2, 100), std::clamp(I(3,-1),-1,regions::maxRegions-1)+1 }); return true; }

@@ -20,7 +20,7 @@ P.start = async () => {
     gain.gain.value = 1; engine.node.connect(gain); gain.connect(ac.destination);
     await needs(engine, song, run.sent);
     if (P.busy !== job) { engine.dispose(); return false; }
-    if ((await engine.call('setSong', JSON.stringify(song))) !== true) throw new Error('song');
+    if ((await engine.call('setSong', JSON.stringify(song), 1)) !== true) throw new Error('song');
     if (P.busy !== job) { engine.dispose(); return false; }
     engine.call('transport', { mode: 'SONG' }); engine.call('play');
     Object.assign(run, { engine, gain, ac }); P.run = run; P.busy = null; push();

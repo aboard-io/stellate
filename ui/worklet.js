@@ -476,12 +476,12 @@ class S88Processor extends AudioWorkletProcessor {
   /** Reconcile by request ID before allowing any deferred commands to run.
    * @param {string} change
    * @param {readonly [readonly (string | number)[], ...unknown[]][]} edits */
-  want(change = '', edits = []) {
+  want(change = '', edits = [], opening = false) {
     const refresh = !!change && this.due.size > 0;
     const list = this.pieces && !this.rehearsal ? this.pieces.need(refresh) : [];
     // Another track can retain this request after the instrument changes.
     // Parameter edits such as a level slider keep the performance.
-    let abandoned = SONG.test(change) || change === 'gmProgram';
+    let abandoned = opening || change === 'restoreSong' || change === 'gmProgram';
     if (!abandoned && EDIT.test(change)) abandoned = edits.some(([path]) => {
       if (path[0] !== 'tracks') return false;
       if (path.length <= 2) return true;
@@ -586,7 +586,8 @@ class S88Processor extends AudioWorkletProcessor {
       const c0 = globalThis.__s88now();
       try { a = this.str(d.cmd); b = this.str(JSON.stringify(d.args || [])); json = m.UTF8ToString(m._s88_call(a, b)); } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s ' + d.cmd); json = JSON.stringify({ told: true, error: d.cmd + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
       m._free(a); m._free(b);
-      if (json === 'true' && (SONG.test(d.cmd) || EDIT.test(d.cmd))) this.want(d.cmd, d.args?.[0]);
+      if (json === 'true' && (SONG.test(d.cmd) || EDIT.test(d.cmd)))
+        this.want(d.cmd, d.args?.[0], (d.cmd === 'setSong' || d.cmd === 'replaceSong') && !!d.args?.[1]);
       if (this.pieces && this.pieces.lacked() && (d.tries = (d.tries || 0) + 1) < 3) { // (it reads a sound that is not here: given again when that is)
         this.want();
         if (this.due.size) { this.again.push(d); return; }

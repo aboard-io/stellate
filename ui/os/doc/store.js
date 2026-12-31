@@ -285,6 +285,7 @@ Doc.load = (song, o = {}) => {
     s = { ...s, name: o.name || s.name, tracks: s.tracks.map(plain) };
     const forget = S.openSounds(s, true), opened = Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
     if (!opened) forget();
+    else if (o.opening) M.openPerformance?.();
     return opened;
   }
   for (const f of Doc.rules) { const more = f(null, s); if (Array.isArray(more)) for (const op of more) if (!S.checkOp(s, op).length) s = O.apply(s, O.clone(op)); }
@@ -296,6 +297,7 @@ Doc.load = (song, o = {}) => {
   if (!o.keepHistory) { history.length = 0; future.length = 0; }
   blocked = null;
   ++Doc.loads; ++songs; shared = false;
+  if (o.opening) M.openPerformance?.();
   changed('load'); return true;
 };
 Doc.ensure = () => { if (!known && M.song) put(S.readSong(M.song)); };

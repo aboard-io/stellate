@@ -174,7 +174,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) @type {[string, ...string[]]} */
-const ENGINE = ['s88engine.js?v=1222', 'clockin.js?3', 'status.js?1', 'worklet.js?33'];
+const ENGINE = ['s88engine.js?v=1222', 'clockin.js?3', 'status.js?1', 'worklet.js?34'];
 // Pass the same query to workers so their imports match the compiled module.
 const engineTag = ENGINE[0].slice(ENGINE[0].indexOf('?'));
 const engineWasm = 's88engine.wasm' + engineTag;
@@ -841,7 +841,7 @@ async function revive(asked = null) {
     const to = (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) =>
       within(30000, Promise.race([ask(next.node, m, t), next.failed]));
     await Carry.fill(to, { roms, cards: ownCards() });
-    if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); }
+    if (typeof M.resendSong === 'function') { M.openPerformance?.(); M.resendSong(); if (M.flush) M.flush(); }
     bare = null; statusOrder.answered(); follows.get(node)?.wake();
     for (const m of again) await to(m);
     hands?.forget(); // (what was said again may name an older track)
@@ -1412,7 +1412,7 @@ window.S88Web = {
     n.connect(ctx.destination);
     for (const [type, bank] of /** @type {const} */ ([['tables', roms.tables], ['library', roms.lib]]))
       if (bank) n.port.postMessage({type, id:type, json:bank.json, bytes:bank.bytes});
-    for(const [cmd,...args] of [['setSong',json],['transport',{mode:'SONG'}],['play']])
+    for(const [cmd,...args] of [['setSong',json,1],['transport',{mode:'SONG'}],['play']])
       n.port.postMessage({type:'call',cmd,args,id:cmd});
     return ()=>{
       guests.delete(n);

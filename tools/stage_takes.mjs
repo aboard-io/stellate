@@ -18,7 +18,7 @@ export async function* takes(id, list = ['plain', ...presets], seconds = 18) {
   for (const preset of list) {
     D.load(JSON.parse(song)); if (preset !== 'plain') C.exec('stage.preset', { id: preset });
     const eng = await X.openEngine(factory, roms, RATE), n = Math.floor(seconds * RATE / N) * N, L = new Float32Array(n), R = new Float32Array(n);
-    eng.call('setSong', JSON.stringify(M.song)); eng.call('setMode', 'SONG'); eng.call('play');
+    eng.call('setSong', JSON.stringify(M.song), 1); eng.call('setMode', 'SONG'); eng.call('play');
     for (let i = 0; i < n; i += N) { const [l, r] = eng.process(N); L.set(l, i); R.set(r, i); }
     yield { preset, L, R, lufs: loudness(L, R) };
   }

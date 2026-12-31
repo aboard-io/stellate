@@ -168,7 +168,7 @@ Heard listen(Studio& st, const Json& doc, double most, double enough, Sight* sig
     if (bars < 1) return h;
     { Json l = Json::array(); l.push(0); l.push(bars); d.set("loop", l); }
     st.prepare(SR, B);
-    if (!st.setSong(d)) return h;
+    if (!st.setSong(d, true)) return h;
     if ((st.lacked = st.waiting())) return h; // (its sounds are on their way: asked again when they are in)
     Engine& e = st.engine();
     std::vector<float> L(B), R(B), stems(size_t(Engine::stemCount) * 2 * B);

@@ -108,7 +108,7 @@ const call = (cmd, ...args) => {
 };
 
 function renderPhrase(patch, notes) {
-  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }), 1);
   m._s88_midi(0, 0xB0, 64, 0); m._s88_midi(0, 0xB0, 1, 0); m._s88_midi(0, 0xE0, 0, 64);
   m._s88_midi(0, 0xB0, 120, 0);
   for (let w = 0; w < 4; w++) m._s88_process(BLK);

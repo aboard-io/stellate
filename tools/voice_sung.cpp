@@ -52,7 +52,7 @@ std::string voiceOp(int engine, int type, const std::string& more = "", int choi
 struct Out { std::vector<float> L, R; float gr = 0; void gap(double s) { L.insert(L.end(), size_t(s * SR), 0.f); R.insert(R.end(), size_t(s * SR), 0.f); } };
 // a song rendered for secs; press: channel pressure (0..1) against time, for the swell
 void render(Studio& st, const std::string& song, double secs, Out& o, float (*press)(double) = nullptr) {
-    if (!st.setSong(song)) { std::fprintf(stderr, "bad song\n%s\n", song.c_str()); return; }
+    if (!st.setSong(song, true)) { std::fprintf(stderr, "bad song\n%s\n", song.c_str()); return; }
     st.setTransport(1, 0, 0, -1);
     st.command({ Command::Play });
     std::vector<float> l(BLOCK), r(BLOCK);

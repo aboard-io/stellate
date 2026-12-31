@@ -20,7 +20,7 @@ static Run play(Studio& studio, const Json& j, int pool) {
     Run r;
     Engine& e = studio.engine();
     e.poolOverride = pool;
-    studio.setSong(j);
+    studio.setSong(j, true);
     constexpr int B = 512;
     std::vector<float> L(B), R(B);
     e.process(L.data(), R.data(), nullptr, B, nullptr, 0);

@@ -1,5 +1,5 @@
 // The engine as a C API for WebAssembly (wasm/build.sh): the browser runs the same Studio and Engine as the plugin,
-// in an AudioWorklet (ui/worklet.js). Commands are Studio::call's, as JSON text: s88_call("setSong", "[\"{...}\"]")
+// in an AudioWorklet (ui/worklet.js). Commands are Studio::call's, as JSON text: s88_call("setSong", "[\"{...}\",1]")
 // returns the result as JSON text. No JUCE, no threads: calls and audio run on the worklet's thread in turn.
 #include "SingerNet.h"
 #include "Studio.h"
@@ -60,7 +60,7 @@ S88_API void s88_init(double sampleRate, int block) {
             {"type":"BUILT","level":100,"inst":{"instrument":"head","parts":[
                 {"id":"b","kind":"bus"},{"id":"d","kind":"ddsp","set":{"program":163,"morphTarget":163}},
                 {"id":"f","kind":"filter.svf"}],"joins":[{"excite":"d","on":"b"}],
-                "radiate":[{"from":"b","to":"f"}],"play":{"exciters":["d"]}}}]}}]})"));
+                "radiate":[{"from":"b","to":"f"}],"play":{"exciters":["d"]}}}]}}]})"), true);
         float left[128], right[128];
         const s88::MidiEvent key {0, 0x90, 60, 96};
         primer->engine().process(left, right, nullptr, 128, &key, 1);
@@ -120,7 +120,7 @@ S88_API int s88_load_card(const char* name, const char* json, const uint8_t* byt
 
 /// Send a command to the studio on the worklet thread.
 /// @param cmd Command name, for example `setSong`.
-/// @param argsJson JSON array of arguments. Invalid input behaves like `[]`.
+/// @param argsJson JSON array. setSong and replaceSong take [document, opening], with 1 for an open and 0 for an edit. Invalid input behaves like `[]`.
 /// @return Borrowed JSON text. Copy it before the next call. An unknown command returns `null`.
 S88_API const char* s88_call(const char* cmd, const char* argsJson) {
     if (!studio) { result = "null"; return result.c_str(); }

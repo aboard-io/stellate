@@ -34,9 +34,9 @@ public:
     std::function<void(Snapshot&, const Json&)> bindControls;
 
     // the song
-    bool setSong(const std::string& json, bool fresh = false, bool reset = true); // from the screen or a saved state
+    bool setSong(const std::string& json, bool fresh = false); // fresh only for an explicit open
     Json change(Json song); // (Studio.cpp)
-    bool setSong(Json song, bool fresh = false, bool reset = true);
+    bool setSong(Json song, bool fresh = false);
     /// Schedule a song change at the first sample of the next bar. Split the
     /// audio block at that sample and let existing notes ring out. Preserve
     /// the arrangement position unless it falls beyond the new song, in
@@ -213,11 +213,7 @@ public:
     bool resting() const;
 
     bool publish(bool atBar = false, bool fresh = false);
-    bool openSong(Json song, bool fresh, bool atBar, bool reset);
-    unsigned performance = 0;
-    // A bare initial setSong can be a live input processor. Only Stop
-    // arms a bare reload, even if the audio thread has yet to see Stop.
-    bool openNextSong = false;
+    bool openSong(Json song, bool fresh, bool atBar);
     struct SampleUpload {
         int ticket = 0, frames = 0, rate = 0;
         std::vector<int16_t> left, right;

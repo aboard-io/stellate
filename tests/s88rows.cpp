@@ -97,7 +97,7 @@ int main() {
                 auto a = playing(song(at, from)), b = playing(song(at, from));
                 play(*a, 100); play(*b, 100);
                 // This is an edit of the playing song. Opening a song resets its tails.
-                check(b->setSong(song(at, to), false, false), "the song with its row changed");
+                check(b->setSong(song(at, to), false), "the song with its row changed");
                 if (rerouted) {
                     // A bypassed Lab still has a grid input. A different predecessor
                     // crossfades that input, so check continuity and then the settled tail.
@@ -126,7 +126,7 @@ int main() {
         const std::string other = fx("DELAYLAB", 1, "[80,20,40,90]", 50);
         auto a = playing(song(TRACK, { echo, other })), b = playing(song(TRACK, { echo, other }));
         play(*a, 100); play(*b, 100);
-        check(b->setSong(song(TRACK, { other, echo }), false, false), "swap both live inserts");
+        check(b->setSong(song(TRACK, { other, echo }), false), "swap both live inserts");
         const auto x = play(*a, 60), y = play(*b, 60);
         check(loud(y) > loud(x) * 0.2, "two that ring and change places both go on");
     }

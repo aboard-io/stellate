@@ -301,12 +301,12 @@ void Engine::stop() {
     queuedPreview = arrivingPreview = {};
     remixer.leaveSection();
     autoTxSec = -1; autoTxAt = -1;
-    if (cur) for (size_t t = 0; t < trk.size(); ++t) trk[t].reedPedal(cur->song.tracks[t], 0);
     if (!playing) return;
     playing = false;
     lanes.releaseHands(); // Stop and Play may arrive in one block.
     playUntil = 0;
-    allOffSoft();
+    for (int t = 0; t < numTracks; ++t) stopControllers(t);
+    allOffSoft(true);
     endTake();
     freeForm.reset();
     numPending = 0;
@@ -358,13 +358,16 @@ void Engine::relocate(double pos) {
     }
     const double seconds = FreeFormEngine::beatsToSeconds(S, pos / 4.0, outsideBpm());
     freeForm.seek(seconds, pos / 4.0);
+    for (int t = 0; t < numTracks; ++t) stopControllers(t);
     numPending = 0;
     const double loopLen = double(S.loop[1] - S.loop[0]) * 16;
     const double nextBar = std::floor(pos / 16 + 1e-9) * 16 + (std::fmod(pos, 16) > 1e-9 ? 16 : 0);
     for (int t = 0; t < numTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
         const Track& tr = S.tracks[size_t(t)];
-        rt.reedPedal(tr, freeForm.expressionAt(tr));
+        auto& in = trk[size_t(playsOn[t])];
+        if (const auto value = freeForm.expressionAt(tr))
+            in.clipExpression(S.tracks[size_t(playsOn[t])], value);
         const double D = tr.stepSize();
         rt.origin = mode == 1 ? std::floor(pos / loopLen + 1e-9) * loopLen : 0;
         rt.k = long(std::ceil((pos - rt.origin) / D - 1e-6));
@@ -398,7 +401,7 @@ void Engine::relocate(double pos) {
             const auto& moves = tr.rotorMoves;
             const auto next = std::lower_bound(moves.begin(), moves.end(), at,
                 [](const auto& a, double b) { return a.first < b; });
-            rt.modWheel = next == moves.begin() ? 0 : (next - 1)->second;
+            if (next != moves.begin()) in.clipWheel((next - 1)->second);
         }
         rt.organ.clear();
     }

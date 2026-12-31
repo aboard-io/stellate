@@ -617,7 +617,7 @@ class Core {
             auto replacement=filled(Json::parse(song));
             if (!resourcesFor(replacement)) return false;
             if (map.isObject()) learn(map);
-            studio->setSong(replacement);
+            studio->setSong(replacement, false);
             Reader read{studio->song(), {}};
             for (size_t k = 0; k < params.size(); ++k)
                 check(read, k);
@@ -979,7 +979,7 @@ class Core {
             }
             onPaper.store(state.isObject());
         }
-        studio->setSong(song);
+        studio->setSong(song, true);
     }
     void take(const Json &song, const Json &d, const Json &map) {
         learn(map);

@@ -108,7 +108,7 @@ int main(int argc,char **argv) {
                 const auto card=file("ui/cards/singer-baritone.bin");
                 CHECK(studio->loadSinger((const uint8_t*)card.data(),card.size()));
             }
-            studio->setSong(row["reference"]);
+            studio->setSong(row["reference"], true);
             studio->prepare(rate,N);
             studio->idle();
         }

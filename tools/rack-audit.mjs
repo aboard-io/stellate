@@ -27,7 +27,7 @@ const engine = async song => {
   const play = secs => { const n = Math.round(secs * SR / 128), L = new Float32Array(n * 128), Rt = new Float32Array(n * 128);
     for (let b = 0; b < n; ++b) { m._s88_process(128); const p = m._s88_out_left() >> 2, q = m._s88_out_right() >> 2; L.set(m.HEAPF32.subarray(p, p + 128), b * 128); Rt.set(m.HEAPF32.subarray(q, q + 128), b * 128); }
     return { L, R: Rt }; };
-  call('setSong', JSON.stringify(S88Hosts.expand(song))); play(0.02);
+  call('setSong', JSON.stringify(S88Hosts.expand(song)), 1); play(0.02);
   return { call, play };
 };
 const bare = song => { song.mix = { ...song.mix, consoleDrive: 0, gain: 0, comp: 0, limiter: 0, monoBass: 0, glue: 0, tape: 0, bits: 16, dither: 0 }; return song; };

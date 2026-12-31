@@ -18,7 +18,7 @@ const open = async (b, song) => {
   const m = await b.make({ wasmBinary: b.wasm, print() {}, printErr() {} }); m._s88_init(SR, 512);
   const str = x => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.stringToUTF8(x, q, n); return q; };
   { const j = str(tj), p = m._malloc(tw.length); m.HEAPU8.set(tw, p); m._s88_load_tables(j, p, tw.length); }
-  const call = (c, ...a) => m.UTF8ToString(m._s88_call(str(c), str(JSON.stringify(a)))); if (call('setSong', song) !== 'true') throw new Error('refused'); return { m, call };
+  const call = (c, ...a) => m.UTF8ToString(m._s88_call(str(c), str(JSON.stringify(a)))); if (call('setSong', song, 1) !== 'true') throw new Error('refused'); return { m, call };
 };
 let wrong = 0; const spent = [0, 0];
 for (const id of SONGS) {

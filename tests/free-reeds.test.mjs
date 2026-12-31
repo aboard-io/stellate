@@ -216,7 +216,7 @@ for (const action of ['stop', 'CC121', 'replaceSong', 'clip after live']) {
       e.play(.05);
       e.midi(176, 11, 0);
       e.play(.05);
-      assert(e.call('replaceSong', JSON.stringify({ ...solo, seed: 18 })));
+      assert(e.call('replaceSong', JSON.stringify({ ...solo, seed: 18 }), 1));
     }
     e.play(.05);
     e.midi(144, 64, 100);

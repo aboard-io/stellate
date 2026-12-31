@@ -49,7 +49,7 @@ for(const [index,[hammer,strike,body,decay]] of variants.entries()){
   for(let key=72;key<=108;key+=3)for(const velocity of [48,72,96]){
     e=await engine({wasmBinary});
     e._s88_init(48000,128);
-    assert.ok(call('setSong',song));
+    assert.ok(call('setSong',song, 1));
     blocks(32);
     call('noteOn',0,key,velocity);
     const x=blocks(180);

@@ -137,7 +137,7 @@ function play(name, heard, turned, cents) {
   const patch = JSON.parse(JSON.stringify(found.patch)), { long, ...knobs } = turned;
   patch.gain = 0; patch.slop = 0;
   for (const op of patch.ops) if (op.type !== 'OFF') { Object.assign(op, knobs); op.fine = (op.fine || 0) + cents; }
-  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }), 1);
   engine._s88_midi(0, 0xB0, 120, 0);
   for (let i = 0; i < 3 + Math.floor(40 * uni()); ++i) engine._s88_process(BLOCK); // (no two start their dice alike)
   engine._s88_midi(0, 0x90, key, 127);

@@ -93,7 +93,7 @@ export function settings(M) {
 export function turn(e, set, every, n = BLOCK) {
   const S = structuredClone(set.song), put = (o, path, v) => { let j = o; for (const k of path.slice(0, -1)) j = j[k] ??= {}; j[path.at(-1)] = v; };
   put(S, set.path, set.lo);
-  e.call('stop'); e.call('setSong', JSON.stringify(S)); e.call('transport', { mode: 'SONG' }); e.call('locate', 0); e.call('play');
+  e.call('stop'); e.call('setSong', JSON.stringify(S), 1); e.call('transport', { mode: 'SONG' }); e.call('locate', 0); e.call('play');
   const put1 = v => e.call('setValues', [[set.path, v]]) !== false || e.call('editSong', [[set.path, v]]) !== false; // (the road the page takes: ui/bridge.js, isMixPath)
   const total = Math.round((LEAD + SECS) * RATE / BLOCK) * BLOCK, L = new Float32Array(total), R = new Float32Array(total), from = LEAD * RATE;
   let next = from, was = set.lo;

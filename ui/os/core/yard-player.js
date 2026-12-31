@@ -49,7 +49,7 @@ const fade = (/** @type {any} */ o) => { clearTimeout(o.rest); if (own === o) ow
 const create = async (/** @type {any} */ s) => {
   /** @type {any} */ let engine = null; const name = s.voice, { tuning } = P.pitches(s); try {
     const g = await voiced(name, tuning); if (wanted !== turn) return false; engine = await root.S88Web.engine({ status() {}, failed: () => { if (own && own.engine === engine) { own = null; P.say = root.S88L10n.t('yard-no-sound'); P.stop(); } } });
-    if (wanted === turn && (await engine.call('setSong', JSON.stringify(g))) !== true) throw new Error('song'); if (wanted !== turn) { engine.dispose(); return false; }
+    if (wanted === turn && (await engine.call('setSong', JSON.stringify(g), 1)) !== true) throw new Error('song'); if (wanted !== turn) { engine.dispose(); return false; }
     const ac = engine.context, gain = ac.createGain(); engine.node.connect(gain); gain.connect(ac.destination); own = { engine, gain, ac, name, tuning, rest: 0 }; return true;
   } catch (e) { if (engine) engine.dispose(); if (wanted === turn) { P.say = root.S88L10n.t('yard-no-sound'); (root.S88Faults || console).error('the yard has no voice', e); } return false; }
 };
@@ -58,7 +58,7 @@ const voice = async (/** @type {any} */ s) => {
   const mine = wanted = turn, name = s.voice, { tuning } = P.pitches(s);
   while (!own) { making = making || create(s).finally(() => { making = null; }); const ok = await making; if (mine !== turn) return false; if (!ok) return false; }
   const o = own; clearTimeout(o.rest); if (o.name === name && o.tuning === tuning) return true; o.name = name; o.tuning = tuning;
-  const g = await voiced(name, tuning); if (own !== o || o.name !== name || o.tuning !== tuning) return mine === turn && own === o; await o.engine.call('setSong', JSON.stringify(g)); return mine === turn;
+  const g = await voiced(name, tuning); if (own !== o || o.name !== name || o.tuning !== tuning) return mine === turn && own === o; await o.engine.call('setSong', JSON.stringify(g), 0); return mine === turn;
 };
 const off = (/** @type {string} */ key) => { const r = ringing.get(key); if (!r) return; ringing.delete(key); clearTimeout(r.timer); if (r.t < 0) { if (own) own.engine.call('noteOff', 0, r.n, 64); } else M().noteOff(r.t, r.n); };
 const ring = (/** @type {number} */ t, /** @type {number} */ n, /** @type {number} */ v, /** @type {number} */ ms) => { const key = t + '/' + n; off(key); if (t < 0) { if (!own) return; own.engine.call('noteOn', 0, n, v); } else M().noteOn(t, n, v); ringing.set(key, { t, n, timer: setTimeout(() => off(key), Math.max(40, ms)) }); };

@@ -61,7 +61,8 @@ test('play leaves the mount upright, a brick frees it and a hard landing breaks 
 // and struck keys (66f39fbc2). The recorder keeps its f7167df60 voicing.
 // Bowed strings and oud measured on 61a044b37.
 const dry = {
-  "accordion": "64afa4c1c1d2ddfea422cc721b024b2373ed49256e05e8638e5fa201ce0e4b1c",
+  // Free reeds now share the bellows and speak at different times (337f19fb0).
+  "accordion": "f1f8567ff8030e4aff729309a0858e4520f6d11f3dd6bacb2dbb1eec95533b2b",
   "agogo": "a52cd9c7d385e9c88f4a9963a88d163939bd81df7a188c973ea7e0a3a2e1f8be",
   "alto-sax": "b5cbcd633a0d7db0003bb4047fb49a3d52bbe186628cddb3b47552cd448131f9",
   "bagpipe-trumpet": "b3410b5aaf16c0c3ebf0f22ee5610ead8c6e3f2c9b7ea08c59fa6dd8e5bee140",
@@ -96,7 +97,8 @@ const dry = {
   "flute": "332c57a4fd071401aa647bb3067652773d301f57b1b146fc2b8f83df111eeb04",
   "glockenspiel": "51c60a9f01cf9f1d42e89d8fae7794e160a98712c277674331c28b4b93d5cf8e",
   "gong-ageng": "433dddaca074ba0ca0299c5c5d3aee5ccb0f29c379b1d46f8944541f3ada54b2",
-  "harmonium": "d686477402123e861f342fce196fa9151a6d8e5a795f768343b6e372931c9e40",
+  // Harmonium uses the same shared reed supply and expression (d0fd8ad0f).
+  "harmonium": "d99e8b1b2893ee7e4f1a7eee70d81bbd700e297ad8ad7946825da0484f5f4293",
   "harpsichord": "85f72ea76c54fd011d414c8d70d22c3f176369a4f748aae5d6133c4c435e356e",
   "horn": "717ab8a1d2de3aeb780130ed6dcc4c0b7b118df75049e3d8b1f988bdc102c9a5",
   "jazz-kick": "1291d9b287c6471ca32fb9b2d79a9b79f4628cf4d1d9fc77e6907bbb4ef1cff0",
@@ -120,7 +122,8 @@ const dry = {
   "pan-pipes": "d42cfc04acccae40c0199434e804b9b3c06a4de239b26fc300111d520473e8f9",
   "pedal-harp": "e4c03a1d50b81bbd548d81ceb8b4cf68f2efc5294ed599c00501b4d695f47da6",
   "piccolo": "9e965989b46f669413b8049a852e8c1c51f24b36f1cc0291616edeaf95192eeb",
-  "pipe-organ": "88fe12f7831e3284e8e9f554589a47b6cf6775d076e64bd906772eb33a57cb3c",
+  // Pipes draw from one windchest and release into the room (50b2405a5).
+  "pipe-organ": "b7908dc5a38658ee4f3275f4e1f4b3dd4ea04c4b430afe6118c0da500b632a16",
   "plucked-cello": "d4675a2672b359d16c78c79b346890c4e3eebeb99301de39294b6179c8d854c2",
   "recorder": "b10e658023c8268c782cce983a5971ca2f3d8919e3db895087ef76fc509a5cb4",
   "reed-piano": "9de35a2199ae3e3ff0e244ecab262675e2f1fa436fb467cd71cf4eccd87def65",

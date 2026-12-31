@@ -252,20 +252,22 @@ int main() {
         const double open = moved(patch(two, route, ",\"n9Mat\":[[1,0,1,0]]"), { press(2, 127) });
         const double none = moved(patch(two, route), { press(2, 127) });
         check(open > 0.05 && none == 0, "the matrix: pressure opens B into A, from nothing (" + f2(open) + "); without the connection it does nothing");
-        // the factory's own: each of the four answers a finger's pressure and its slide, and is itself without them
+        // The current Touch bank. Touch matrix and Touch coupled are legacy
+        // song patches only (docs/machine/voices.md). Matrix routing is tested above.
         std::string presets;
         for (const char* d : { "ui", "../ui", "../../ui" }) if (presets = file(std::string(d) + "/presets/patches.json"); !presets.empty()) break;
         const Json bank = Json::parse(presets);
-        int touch = 0;
+        bool foundCube = false, foundChoir = false;
         for (const auto& e : bank.items()) {
             const std::string name = e["name"].str("");
             if (name.rfind("Touch ", 0) != 0) continue;
-            ++touch;
+            if (name == "Touch cube") foundCube = true;
+            if (name == "Touch choir") foundChoir = true;
             const std::string q = e["patch"].dump();
             const double same = moved(q, {}), pr = moved(q, { press(2, 127) }), sl = moved(q, { cc(2, 74, 127) });
             check(same == 0 && pr > 0.1 && sl > 0.1, name + ": pressure moves it " + f2(pr) + ", slide " + f2(sl));
         }
-        check(touch == 4, "four presets made for it");
+        check(foundCube && foundChoir, "Touch cube and Touch choir are both in the factory bank");
         const auto& D = dests();
         int from = 0;
         for (const auto& d : D) from += d.field == F_OP_FROM;

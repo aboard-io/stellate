@@ -379,8 +379,10 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             if (rt.manualPass >= 0) {
                 const double beat = (position - pass * length) * .25;
                 const double seconds = FreeFormEngine::beatsToSeconds(cur->song, beat, outsideBpm());
-                rt.manualOrigin = now + 1 - uint64_t(std::round(seconds * sr));
-                rt.manualFrame = 0;
+                const auto frames = uint64_t(std::round(std::max(0., seconds) * sr));
+                // A host can jump further into the loop than this engine has run.
+                rt.manualOrigin = now + 1 - std::min(now + 1, frames);
+                rt.manualFrame = frames > now + 1 ? frames - (now + 1) : 0;
             }
             rt.manualPass = pass;
             // On a silent join the rack effect must start with the

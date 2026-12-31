@@ -27,7 +27,7 @@ async function passage(web, ac, song, media, bar, frames, valid) {
     if (!valid()) return null;
     for (const take of media) for (const [meta, pcm] of M().mediaPuts(take))
       if (e.call('audioPut', take.id, meta, pcm) !== take.id) throw new Error('audioPut');
-    if (e.call('setSong', JSON.stringify(song)) !== true) throw new Error('setSong');
+    if (e.call('setSong', JSON.stringify(song), 1) !== true) throw new Error('setSong');
     const buffer = ac.createBuffer(2, frames, rate);
     let started = performance.now();
     /** @param {number} n @param {boolean} write */

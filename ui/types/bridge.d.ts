@@ -113,6 +113,7 @@ interface S88Model {
   previewPattern?: (song: Song) => Song;
   monitorSong?: () => Song | null;
   replaceAtBar: boolean;
+  openPerformance(): void;
   replaceSoon(): void;
   /** the whole song sent again, as to an engine that has nothing (after a revive) */
   resendSong(): void;

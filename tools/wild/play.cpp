@@ -111,7 +111,7 @@ int main(int argc, char** argv) {
         st.prepare(SR, 256);
         st.loadLibrary(lj, reinterpret_cast<const uint8_t*>(lw.data()), lw.size());
         st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
-        st.setSong(read(argv[2]));
+        st.setSong(read(argv[2]), true);
         st.setTransport(1, 0, 0, 100);
         std::vector<float> l(256), r(256), L, R;
         st.engine().process(l.data(), r.data(), nullptr, 256); // (stopped, it takes the song's tempo at once; begun playing, it glided there from 120)

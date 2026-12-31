@@ -124,7 +124,7 @@ export async function check(root,{parts,curves,control}) {
   if (!P.list('library',table,length)) return 'bank rejected';
   const regions=parts.map(({region,file})=>({...region,...((file && ids?.get(file))||{sample:-1})}));
   const patch={filter:0,ops:[{type:'SAMPLE',sample:0}],sampler:{regions,curves,control}};
-  if (!call('setSong',{v:5,tracks:[{mode:0,patch}]})) return 'patch rejected';
+  if (!call('setSong',{v:5,tracks:[{mode:0,patch}]}, 1)) return 'patch rejected';
   let sent=0;
   for (const [id,file,at,n] of P.need()) {
     if (file!=='samples' || !P.put(id,pcm.subarray(at,at+n))) return 'piece rejected';

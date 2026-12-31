@@ -239,9 +239,33 @@ ExternalHostSlot* Engine::instrumentOf(int t) const {
     return cur && t < cur->song.nTracks ? cur->song.tracks[size_t(t)].hosted.get() : nullptr;
 }
 
-void Engine::extPushMidi(int t, int offset, uint8_t status, uint8_t d1, uint8_t d2) {
+void Engine::extPushMidi(int t, int offset, uint8_t status, uint8_t d1, uint8_t d2, bool score) {
     if (t < 0 || t >= numTracks || !extAny.load(std::memory_order_acquire) || !instrumentOf(t)) return;
     ExtBlockQueue& q = extEv[size_t(t)];
+    q.used |= 1u << (status & 15);
+    auto& p = q.performance;
+    if (status == 0x90 || status == 0x80) {
+        auto& owners = p.keys[d1 & 127];
+        const unsigned mine = score ? 2u : 1u;
+        if (status == 0x90 && d2) {
+            const bool sharedKey = owners && !(owners & mine);
+            owners |= mine;
+            if (sharedKey) return;
+        } else {
+            owners &= ~mine;
+            if (owners) return;
+        }
+    } else if (status == 0xb0 || status == 0xe0) {
+        if (status == 0xb0 && (d1 == 120 || d1 == 123)) std::fill_n(p.keys, 128, 0);
+        if (status == 0xb0 && d1 == 121) {
+            p.bend = {8192};
+            for (int cc : performanceCC) p.cc[cc] = {cc == 11 ? 127 : 0};
+        } else {
+            auto& control = status == 0xe0 ? p.bend : p.cc[d1 & 127];
+            if (!score) control.value = status == 0xe0 ? (d2 << 7) | d1 : d2;
+            control.written = score;
+        }
+    }
     queueExternal(q.midi, q.nMidi, ExternalMidiMsg{ std::max(0, offset), status, d1, d2, 0 });
 }
 
@@ -484,8 +508,8 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     if (s) {
         s->serial = newest.load(std::memory_order_relaxed) + 1;
         newest.store(s->serial, std::memory_order_release); // (first: the audio thread takes up no part until this song is the one it plays)
-        if (cur != nullptr && (cur->song.name != s->song.name || cur->song.seed != s->song.seed)) remixAsked = 0; // (another song)
-        const bool atOnce = ONE_THREAD && !s->atBar && (cur == nullptr || cur->performance != s->performance || !playing || cur->song.name != s->song.name || cur->song.seed != s->song.seed);
+        if (seatedPerformance != s->performance) remixAsked = 0;
+        const bool atOnce = ONE_THREAD && !s->atBar && (!cur || cur->performance != s->performance || !playing);
         seat(s->song, atOnce, seatedPerformance != s->performance);
         seatedPerformance = s->performance;
         dropParts(s->song, atOnce);
@@ -526,11 +550,11 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
                     if (send > 0) { lossTap[t].make(2); break; }
             }
         }
-        publishedDeck = s->loopSong;
+        publishedDeck = s->performance;
     }
     // (one the engine has not taken up yet goes, and what a hand was moving in it is moving still)
     std::unique_ptr<Snapshot> passed(pending.exchange(nullptr));
-    if (passed && s && passed->performance == s->performance && passed->loopSong == s->loopSong && passed->atBar) s->atBar = true;
+    if (passed && s && passed->performance == s->performance && passed->atBar) s->atBar = true;
     if (passed && s) for (const TurnKey& k : passed->turned) if (std::find(s->turned.begin(), s->turned.end(), k) == s->turned.end()) s->turned.push_back(k);
     delete pending.exchange(s.release());
 }
@@ -622,7 +646,7 @@ void Engine::swapIn() {
     // Edits to the pending document inherit its bar. An immediate open
     // of a different document cancels both the wait and the old deck.
     if (waiting != nullptr) {
-        if (waiting->performance == p->performance && waiting->loopSong == p->loopSong) p->atBar = true;
+        if (waiting->performance == p->performance) p->atBar = true;
         if (!retired.push(waiting)) { Snapshot* back = nullptr; if (!pending.compare_exchange_strong(back, p)) retired.push(p); return; }
         waiting = nullptr;
     }
@@ -630,6 +654,99 @@ void Engine::swapIn() {
     if (adopt(p, false)) return;
     Snapshot* back = nullptr; // no room to retire the old one: try again next block
     if (!pending.compare_exchange_strong(back, p)) retired.push(p); // a newer one arrived; this one is garbage
+}
+
+void Engine::openPerformance() {
+    // No key-up or pedal release in this song belongs to the last one.
+    clearLive();
+    allOff();
+    for (auto& q : extEv) if (q.used) {
+        q.silence |= q.used;
+        q.used = 0;
+        q.performance = {};
+    }
+    modWheelUi = singer = 0;
+    keyExprs = {};
+    mpe.clearExpression();
+    healAll(true);
+    tapFrames = 0;
+    hushFor = 1e12;
+    pdc = {};
+    for (auto& r : busRuns) if (r) r->strip = {};
+    for (auto& m : motions) m.on = false;
+    numPending = nClickQ = click = 0;
+    performanceOrigin = cardOrigin = sampleClock;
+    ageCount = 0;
+    masterPrev = -1;
+    // reset() keeps the width glide, bass mix and dither sequence.
+    master.prepare(sr);
+    warpTail = warpOn = false;
+    bpmHold = 0;
+    bpm = bpmSong = bpmGoal = bpmBase = 120;
+    bpmRate = playedFrom = songFrom = 0;
+    startBar = startStep = 0;
+    loopSceneIdx = scenePending = -1;
+    for (auto& r : ramps) r.on = false;
+#ifndef S88_PORTABLE_SILVERFISH
+    remixer.prepare(sr);
+#endif
+    glfo = 0; glfoPh = free16 = 0;
+    consoleRamp = {};
+    for (int t = 0; t < numTracks; ++t) {
+        auto& rt = trk[size_t(t)];
+        rt.smInit = false;
+        rt.altPan = 1;
+        rt.para = {};
+        rt.before = {};
+        rt.laneNow = -1; rt.nShp = 0; rt.firstShp = -1;
+        rt.muteHold = -1; rt.lanePadMask = rt.padSeen = 0;
+        rt.silent = false;
+        if (rt.more) {
+            std::fill(rt.more->glane.begin(), rt.more->glane.end(), -1.f);
+            for (auto* v : { &rt.more->tx, &rt.more->txM, &rt.more->txN }) std::fill(v->begin(), v->end(), 0.f);
+        }
+        rt.songCur = rt.songWord = rt.queued = rt.pathVoice = -1;
+        rt.snd = 0;
+        rt.manualOrigin = sampleClock + 1;
+        rt.manualFrame = rt.manualSeed = 0;
+        rt.manualPass = 0;
+        rt.clearPerformance();
+        std::fill_n(rt.sampler.cc, 128, 0);
+        rt.newestAge = 0;
+        for (auto& l : rt.fmLfo) l = {};
+        for (auto& l : rt.lfoTurns) l = {};
+        for (auto& v : rt.lane) v = -1;
+        std::fill(rt.glane.begin(), rt.glane.end(), -1.f);
+        for (auto* v : { &rt.tx, &rt.txM, &rt.txN }) std::fill(v->begin(), v->end(), 0.f);
+        busDc[t][0] = busDc[t][1] = 0;
+        busChWp[t] = 0;
+        busChPh[t][0] = 0; busChPh[t][1] = .3333; busChPh[t][2] = .6667;
+        // A strip's ordinary reset preserves width and a converter's
+        // preserves clock phase. Neither belongs to the next song.
+        strips[t] = {};
+        convMode[t] = -1;
+        convs[t].prepare(sr, &ladders[t], t);
+        // A split drum pad has its own high-pass history, even when
+        // intervening songs never route a signal through that pad.
+        for (int k = 0; k < padsMade(t); ++k) std::fill_n(padDcOf(t, k), 4, 0.f);
+        for (int k = 0; k < minPads; ++k) {
+            padStrips[t][k] = {};
+            padConvs[t][k].prepare(sr, &ladders[t], t);
+        }
+        if (auto* more = padMore[t].get()) {
+            more->conv = -1;
+            for (auto& pad : more->at) {
+                pad.strip = {};
+                pad.conv.prepare(sr, &ladders[t], t);
+            }
+        }
+        if (auto* rack = rackOuts[t].get()) {
+            rack->silence();
+            rack->model = -1;
+            rack->gain = -1;
+            for (auto& conv : rack->conv) conv.prepare(sr, &ladders[t], t);
+        }
+    }
 }
 
 bool Engine::adopt(Snapshot* p, bool rebase) {
@@ -666,8 +783,11 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     bool keysNow[numTracks] = {};
     if (held) for (int t = 0; t < numTracks; ++t) { const int m = cur->song.tracks[size_t(t)].mode; keysNow[t] = m != MODE_DRUMS && m != MODE_AUDIO; }
     // (an edit is the same song still, and a note played while it is made goes on. Another song is another take)
-    const bool opening = held && cur->performance != p->performance;
-    const bool another = opening || (held && (cur->song.name != p->song.name || cur->song.seed != p->song.seed));
+    const bool another = held && cur->performance != p->performance;
+    // A new seed at rest changes the next strike, never a running
+    // stream that a sounding voice is still using.
+    bool reseed = held && !playing && cur->song.seed != p->song.seed;
+    if (reseed) for (const auto& v : voices) if (v.on) { reseed = false; break; }
     uint64_t sang[numTracks] = {}; // (what each of a singer's tracks had to sing)
     if (held) for (int t = 0; t < numTracks; ++t) sang[t] = cur->song.tracks[size_t(t)].herNotes;
     // (a sound's settings under a hand: where they are now, in the song going out)
@@ -679,102 +799,14 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     cur = p;
     takeParts(); // (Parts.cpp)
     // The first snapshot has no previous performance to compare with.
-    if (!held || another) seedStreams(cur->song.seed);
+    if (!held || another || reseed) seedStreams(cur->song.seed);
     // Stop and open can precede even the first snapshot. An initial
     // edit (performance zero) still allows a free-running insert.
     if (!held && p->performance != 0 && !playing) hushInserts();
-    if (another) {
-        // No key-up or pedal release in this song belongs to the last one.
-        clearLive();
-        allOff();
-        modWheelUi = singer = 0;
-        keyExprs = {};
-        mpe.clearExpression();
-        for (size_t t = 0; t < trk.size(); ++t) {
-            trk[t].clearControllers(cur->song.tracks[t]);
-            trk[t].manualSeed = 0;
-            trk[t].manualPass = 0;
-        }
-    }
-    if (opening) {
-        healAll(true);
-        tapFrames = 0;
-        hushFor = 1e12;
-        pdc = {};
-        for (auto& r : busRuns) if (r) r->strip = {};
-        for (auto& m : motions) m.on = false;
-        numPending = nClickQ = click = 0;
-        performanceOrigin = cardOrigin = sampleClock;
-        ageCount = 0;
-        masterPrev = -1;
-        // reset() keeps the width glide, bass mix and dither sequence.
-        master.prepare(sr);
-        warpTail = warpOn = false;
-        bpmHold = 0;
-        bpm = bpmSong = bpmGoal = bpmBase = 120;
-        bpmRate = playedFrom = songFrom = 0;
-        startBar = startStep = 0;
-        loopSceneIdx = scenePending = -1;
-        for (auto& r : ramps) r.on = false;
-#ifndef S88_PORTABLE_SILVERFISH
-        remixer.prepare(sr);
-#endif
-        glfo = 0; glfoPh = free16 = 0;
-        consoleRamp = {};
-        for (int t = 0; t < numTracks; ++t) {
-            auto& rt = trk[size_t(t)];
-            rt.smInit = false;
-            rt.altPan = 1;
-            rt.para = {};
-            rt.before = {};
-            rt.laneNow = -1; rt.nShp = 0; rt.firstShp = -1;
-            rt.muteHold = -1; rt.lanePadMask = rt.padSeen = 0;
-            rt.silent = false;
-            if (rt.more) {
-                std::fill(rt.more->glane.begin(), rt.more->glane.end(), -1.f);
-                for (auto* v : { &rt.more->tx, &rt.more->txM, &rt.more->txN }) std::fill(v->begin(), v->end(), 0.f);
-            }
-            rt.songCur = rt.songWord = rt.queued = rt.pathVoice = -1;
-            rt.snd = 0;
-            rt.newestAge = 0;
-            for (auto& l : rt.fmLfo) l = {};
-            for (auto& l : rt.lfoTurns) l = {};
-            for (auto& v : rt.lane) v = -1;
-            std::fill(rt.glane.begin(), rt.glane.end(), -1.f);
-            for (auto* v : { &rt.tx, &rt.txM, &rt.txN }) std::fill(v->begin(), v->end(), 0.f);
-            busDc[t][0] = busDc[t][1] = 0;
-            busChWp[t] = 0;
-            busChPh[t][0] = 0; busChPh[t][1] = .3333; busChPh[t][2] = .6667;
-            // A strip's ordinary reset preserves width and a converter's
-            // preserves clock phase. Neither belongs to the next song.
-            strips[t] = {};
-            convMode[t] = -1;
-            convs[t].prepare(sr, &ladders[t], t);
-            // A split drum pad has its own high-pass history, even when
-            // intervening songs never route a signal through that pad.
-            for (int k = 0; k < padsMade(t); ++k) std::fill_n(padDcOf(t, k), 4, 0.f);
-            for (int k = 0; k < minPads; ++k) {
-                padStrips[t][k] = {};
-                padConvs[t][k].prepare(sr, &ladders[t], t);
-            }
-            if (auto* more = padMore[t].get()) {
-                more->conv = -1;
-                for (auto& pad : more->at) {
-                    pad.strip = {};
-                    pad.conv.prepare(sr, &ladders[t], t);
-                }
-            }
-            if (auto* rack = rackOuts[t].get()) {
-                rack->silence();
-                rack->model = -1;
-                rack->gain = -1;
-                for (auto& conv : rack->conv) conv.prepare(sr, &ladders[t], t);
-            }
-        }
-    }
-    if (st.loopSong != p->loopSong) {
+    if (another) openPerformance();
+    if (st.loopSong != p->performance) {
         resetLoops();
-        st.loopSong = p->loopSong;
+        st.loopSong = p->performance;
         bpm = bpmGoal = p->song.bpm;
         bpmRate = 0;
     }
@@ -787,6 +819,16 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         if (keysNow[t] == (m != MODE_DRUMS && m != MODE_AUDIO)) continue;
         outLetGo(t);
         if (keysNow[t]) for (int i = 0; i < 2 * numVoices; ++i) { Voice& v = voiceAt(t, i); if (v.on && v.held) release(v, false); }
+    }
+    // A removed layer cannot receive its key-ups. Retire it before its
+    // old voice could be interpreted using the track's main patch.
+    if (held && !another) for (int t = 0; t < S.nTracks; ++t) {
+        const Track& tr = S.tracks[size_t(t)];
+        const auto gone = [&](Voice& v) {
+            if (v.on && v.layer >= 0 && v.layer >= int(tr.layersOf(v.snd).size())) v.stop();
+        };
+        for (int i = numVoices; i < 2 * numVoices; ++i) gone(voiceAt(t, i));
+        for (int g = 0; g < numGhosts; ++g) gone(ghosts[size_t(t * numGhosts + g)]);
     }
     link(S);
     // A track that no longer renders voices will never advance a release
@@ -816,12 +858,10 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     for (int t = 0; t < numTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
         rt.barDirty = true; // the bar is built again from the new song, from where it is
+        rt.glideSound = -1; // pristine patches from the new snapshot
         if (t >= S.nTracks) { rt.cur = rt.songCur = 0; rt.word = rt.songWord = 0; rt.queued = -1; rt.padSeen = 0; continue; } // (as for a song just opened)
         Track& tr = S.tracks[size_t(t)];
-        // MIDI CC 5 and 65 (glide time, glide on/off) hold over the patch until reset (CC 121)
-        if (rt.ccGlideOn == 0) tr.patch.glide = 0;
-        else if (rt.ccGlide >= 0) tr.patch.glide = rt.ccGlide;
-        else if (rt.ccGlideOn == 1 && tr.patch.glide <= 0) tr.patch.glide = 80;
+        rt.applyGlide(tr);
         // the song's pattern choice and lyric position apply when they change; between changes the engine owns them
         if (tr.cur != rt.songCur) { rt.cur = tr.cur; rt.songCur = tr.cur; }
         if (tr.word != rt.songWord) { rt.word = tr.word; rt.songWord = tr.word; }
@@ -1010,11 +1050,12 @@ void Engine::carryStrike(Voice& v, Voice* old) {
 int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, int lead) {
     if (cur == nullptr || t < 0 || t >= numTracks) return -1;
     if (!trackOpen(cur->song.limits, t)) return -1;
-    const Track& tr = cur->song.tracks[size_t(t)];
+    Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode == MODE_AUDIO || (tr.free && tr.freeKind == FREE_AUDIO)) return -1; // (an AUDIO track plays its clips, no notes: section 44)
     if (t >= cur->song.nTracks) return -1;
     TrackRt& rtp = trk[size_t(t)];
     if (snd >= 0) rtp.snd = tr.soundOk(snd); // (a scheduled note's sound: what live notes play from now on)
+    if (rtp.glideSound != rtp.snd && (rtp.ccGlideOn >= 0 || rtp.ccGlide >= 0)) rtp.applyGlide(tr);
     // (pizz.: that sound plucked, by the instrument it is played on, which may be another track's)
     const int pg = tr.soundOk(rtp.snd + (flags & NOTE_PLUCKED ? Track::PLUCKED : 0));
     // a pad muted live never triggers: it neither sounds nor chokes its group (a drum machine's mute; the sequence, the mangles
@@ -1627,7 +1668,7 @@ void Engine::allOff() {
         const int t = int(&rt - &trk[0]);
         if (cur && t < cur->song.nTracks) {
             const Track& track = cur->song.tracks[size_t(t)];
-            rt.reedPedal(track, 0);
+            if (rt.hasReeds(track)) rt.sampler.cc[11] = 0;
             if (track.mode != MODE_DRUMS && stringPatch(track.sound(track.soundOk(rt.snd))))
                 trim.resetGain(t);
         }
@@ -1703,12 +1744,32 @@ void Engine::healAll(bool opening) {
 void Engine::allOffSoft(bool keepHands) {
     singersStop();
     for (auto& rt : trk) {
-        std::memset(rt.keys, 0, sizeof rt.keys);
+        // The low 32 owners are the score, the high 32 are the player's keys.
+        if (keepHands) {
+            for (auto& row : rt.keys) for (auto& owners : row) owners &= 0xffffffff00000000ULL;
+        } else std::memset(rt.keys, 0, sizeof rt.keys);
         if (keepHands) rt.struck.removeIf([](auto a) { return !byHand(a.by) || a.by == POST; });
         else rt.struck.none();
     }
-    outNotesOff();
-    for (auto& v : voices) if (v.on) release(v, false);
+    outNotesOff(keepHands);
+    for (auto& v : voices) {
+        if (!v.on) continue;
+        if (keepHands && v.held && !v.posted && !v.pedalWaiting && !v.graceAt) {
+            // A written note can be above or below a live key on a mono stack.
+            for (int i = v.nstack - 1; i >= 0 && v.nstack > 1; --i)
+                if (!byHand(v.stackOwn[i])) lift(v.t, v.stack[i], 64, v.stackOwn[i]);
+            v.laneCaught = false;
+            if (byHand(v.own) && !v.left) continue;
+            // Two tracks can strike one pallet together. The voice may
+            // belong to the score even though a finger still holds it.
+            if (shared(v.t) && trk[size_t(v.t)].keys[v.layer + 1][v.note & 127] &&
+                sharesKeys(v.t, v.layer)) {
+                v.left = true; // handOff releases it on the last key-up
+                continue;
+            }
+        }
+        release(v, false);
+    }
 }
 
 void Engine::say(int t) {
@@ -1881,6 +1942,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         for (int i = 0; i < 2 * numVoices; ++i) {
             const auto& v = voiceAt(t, i);
             if (!v.on || !v.held || v.pad >= 0) continue;
+            if (v.layer >= 0 && v.layer >= int(tr.layersOf(v.snd).size())) continue;
             const auto& ops = patchOf(v).ops;
             if (std::any_of(ops.begin(), ops.end(), pipes)) keys[size_t(v.note & 127)] = true;
         }
@@ -2368,6 +2430,7 @@ void Engine::voiceShow(int t) {
 void Engine::releaseTrack(int t, bool hard) {
     singerRelease(t, hard);
     if (hard) { // (the player's hands are empty; but his next stroke is his next one, not his first again, every time a track is hushed)
+        trk[size_t(t)].organ.clear();
         auto& p = trk[size_t(t)].performer; const auto arm = p.arm; p = {}; p.arm.live = arm.live; p.arm.sound = arm.sound;
         for (auto& l : trk[size_t(t)].laid) l.clear();
     }

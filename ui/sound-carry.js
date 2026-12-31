@@ -77,7 +77,7 @@ X.fill = async (to, { roms, cards, from, still = () => {} }) => {
   }
   await put(call('audioNext', await from(call('audioNext'))));
   const song = await from(call('getSong')), text = typeof song === 'string' ? song : JSON.stringify(song);
-  await put(call('setSong', text));
+  await put(call('setSong', text, 1));
   await put({ type: 'settled' }); // (and the sounds it reads are in)
 };
 root.S88SoundCarry = X;

@@ -270,7 +270,7 @@ for (const id of ['percussion-organ', 'pipe-organ', 'harmonium', 'violin']) {
     const e = await engine(s);
     e.midi(144, 60, 100);
     assert(peak(e.play(.25)) > .001);
-    assert(e.call('setSong', JSON.stringify({ ...song(preset('drawbar-organ')), seed: 180 })));
+    assert(e.call('setSong', JSON.stringify({ ...song(preset('drawbar-organ')), seed: 180 }), 1));
     e.play(.4);
     assert(peak(e.play(.1)) < 1e-6);
   });
@@ -291,7 +291,7 @@ for (const [from, to] of /** @type {const} */ ([
         e.midi(160, 64, 127);
       }
       e.play(.04);
-      assert(e.call('setSong', JSON.stringify({ ...song(preset(to)), seed: 22 })));
+      assert(e.call('setSong', JSON.stringify({ ...song(preset(to)), seed: 22 }), 1));
       e.play(.1);
       e.midi(144, 64, 100);
       e.play(.15);

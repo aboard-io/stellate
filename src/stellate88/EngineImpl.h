@@ -27,6 +27,7 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <optional>
 #include "Maths.h"
 
 namespace s88 {
@@ -339,23 +340,48 @@ struct LayerRt {
 // them itself)
 struct Layers { std::vector<LayerRt> at; NoteList pre; explicit Layers(int n) : at(size_t(n)) {} };
 
+// RP-015 performance controls supported by the engine and its hosted instruments.
+inline constexpr int performanceCC[] = {1, 2, 5, 11, 64, 65, 66, 67, 68, 69, 74};
+
 struct Engine::TrackRt : LiveRt {
     regions::Player sampler{false};
-    void clearControllers(Track& tr) {
+    // A clip borrows a controller until the next live message or Stop.
+    struct Clip {
+        std::optional<float> bend, wheel, pedal;
+        std::optional<int16_t> expression;
+        template<class T> static void write(std::optional<T>& saved, T& target, T value) {
+            if (!saved) saved = target;
+            target = value;
+        }
+    } clip;
+    void clipWheel(float value) { Clip::write(clip.wheel, modWheel, value); }
+    void clipBend(float value) { Clip::write(clip.bend, bend, value); }
+    void clipExpression(const Track& tr, int16_t value) {
+        if (hasReeds(tr)) Clip::write(clip.expression, sampler.cc[11], value);
+    }
+    static bool hasReeds(const Track& tr) {
+        return sharedReedPatch(tr.patch) || std::any_of(tr.sounds.begin(), tr.sounds.end(),
+            [](const Track::Sound& s) { return sharedReedPatch(s.patch); });
+    }
+    int glideSound = -1;
+    void applyGlide(Track& tr) {
+        if (glideSound >= 0) tr.sound(glideSound).glide = tr.baseGlide;
+        glideSound = -1;
+        if (ccGlideOn < 0 && ccGlide < 0) return;
+        glideSound = tr.soundOk(snd);
+        float& ms = tr.sound(glideSound).glide;
+        tr.baseGlide = ms;
+        if (ccGlideOn == 0) ms = 0;
+        else if (ccGlide >= 0) ms = ccGlide;
+        else if (ms <= 0) ms = 80;
+    }
+    void clearPerformance() {
+        clip = {};
         bend = sampler.bend = modWheel = pressure = slide = pedal = soft = 0;
         sustain = sostenuto = false;
         std::fill_n(sostCaught, 128, false);
         std::fill_n(polyPressure, 128, 0.f);
-        std::fill_n(sampler.cc, 128, 0); // includes CC11, the bellows
         ccGlide = -1; ccGlideOn = -1;
-        tr.patch.glide = tr.baseGlide;
-    }
-    // Live MIDI already writes this slot (value + 1, zero for default).
-    // Leave sampler-only CC mappings alone on tracks without shared reeds.
-    void reedPedal(const Track& tr, int16_t value) {
-        if (sharedReedPatch(tr.patch) || std::any_of(tr.sounds.begin(), tr.sounds.end(),
-                [](const Track::Sound& s) { return sharedReedPatch(s.patch); }))
-            sampler.cc[11] = value;
     }
     // PLAYS INTO (Hands.cpp), on a track others play into: the tracks holding each key (a bit each; [0] its own voices',
     // [1 + j] its MANGLE layer j's) and when each was last struck

@@ -445,6 +445,59 @@ void Engine::keyUp(int src, int key, int rvel, int fallback) {
     }
 }
 
+// A key-up deferred by a pedal belongs to the source track. Several
+// keyboards may share the same instrument and therefore the same pedal.
+void Engine::releaseWaiting(int t) {
+    const auto& in = trk[size_t(t)];
+    if (in.sustain) return;
+    for (int h = 0; h < numTracks; ++h) {
+        if (playsOn[h] != t) continue;
+        auto& rt = trk[size_t(h)];
+        for (int n = 0; n < 128; ++n) {
+            if (in.sostCaught[n]) continue;
+            for (int src = 0; rt.sustained[n]; ++src) {
+                const auto bit = 1u << src;
+                if (!(rt.sustained[n] & bit)) continue;
+                rt.sustained[n] &= ~bit;
+                liveUp(h, n, sampleClock + uint64_t(std::max(0, blockPos)), rt.keyRel[n], src);
+            }
+        }
+    }
+}
+
+void Engine::resetControllers(int t) {
+    auto& rt = trk[size_t(t)];
+    rt.clearPerformance();
+    rt.applyGlide(cur->song.tracks[size_t(t)]);
+    // RP-015. A bank's volume, pan, selection and custom mappings survive.
+    for (int cc : performanceCC) rt.sampler.cc[cc] = 0;
+    releaseWaiting(t);
+}
+
+void Engine::stopControllers(int t) {
+    // The hosted instrument consumes MIDI directly. Release only the
+    // score's keys and restore controls it borrowed on its own channel.
+    if (instrumentOf(t)) {
+        auto& p = extEv[size_t(t)].performance;
+        for (int key = 0; key < 128; ++key)
+            if (p.keys[key] & 2) extPushMidi(t, 0, 0x80, uint8_t(key), 64, true);
+        for (int cc : performanceCC)
+            if (p.cc[cc].written) extPushMidi(t, 0, 0xb0, uint8_t(cc), uint8_t(p.cc[cc].value));
+        if (p.bend.written) extPushMidi(t, 0, 0xe0, uint8_t(p.bend.value & 127), uint8_t(p.bend.value >> 7));
+    }
+    auto& rt = trk[size_t(t)];
+    const auto saved = rt.clip;
+    rt.clip = {};
+    if (saved.bend) rt.bend = *saved.bend;
+    if (saved.wheel) rt.modWheel = *saved.wheel;
+    if (saved.expression) rt.sampler.cc[11] = *saved.expression;
+    if (saved.pedal) {
+        rt.pedal = *saved.pedal;
+        rt.sustain = rt.pedal >= .5f;
+        releaseWaiting(t);
+    }
+}
+
 void Engine::handleMidi(const MidiEvent& e) {
     if (cur == nullptr) return;
     Song& S = cur->song;
@@ -499,17 +552,6 @@ void Engine::handleMidi(const MidiEvent& e) {
         TrackRt& rt = trk[size_t(t)];
         // the keys let go and waiting for this pedal, on every track that plays the instrument
         auto waiting_ = [&](int n) { bool any = false; for (int h = 0; h < numTracks; ++h) any = any || (playsOn[h] == t && trk[size_t(h)].sustained[n] != 0); return any; };
-        auto comeUp = [&](int n) {
-            for (int h = 0; h < numTracks; ++h) {
-                TrackRt& hr = trk[size_t(h)];
-                if (playsOn[h] != t) continue;
-                for (int src = 0; hr.sustained[n] != 0; ++src) {
-                    if (!((hr.sustained[n] >> src) & 1)) continue;
-                    hr.sustained[n] &= ~(1u << src);
-                    liveUp(h, n, sampleClock + uint64_t(blockPos), hr.keyRel[n], src);
-                }
-            }
-        };
         Track& tr = S.tracks[size_t(t)];
         if (type == 0xC0) { // a program change: THE GM CARD's program on the track (the message thread writes it, 58)
             RecordEvent pc;
@@ -518,20 +560,22 @@ void Engine::handleMidi(const MidiEvent& e) {
         } else if (type == 0xD0) { // channel pressure (section 57.3)
             rt.pressure = float(e.d1 & 127) / 127.f;
         } else if (type == 0xE0) {
+            rt.clip.bend.reset();
             rt.sampler.bend = float(((e.d2 << 7) | e.d1) - 8192) / 8192.f;
             rt.bend = float(((e.d2 << 7) | e.d1) - 8192) / 8192.f * mpe.range[ch]; // (2 semitones, unless RPN 0 said otherwise)
         } else if (type == 0xB0) {
             const int before = rt.sampler.cc[64] ? rt.sampler.cc[64]-1 : 0;
-            rt.sampler.cc[e.d1 & 127] = (e.d2 & 127) + 1;
+            if (e.d1 != 121) rt.sampler.cc[e.d1 & 127] = (e.d2 & 127) + 1;
             switch (e.d1) {
-            case 1: rt.modWheel = float(e.d2) / 127.f; break;
+            case 11: rt.clip.expression.reset(); break;
+            case 1: rt.clip.wheel.reset(); rt.modWheel = float(e.d2) / 127.f; break;
             case 5: // glide time: 0..127 is 0..1.5 s, on a curve
                 rt.ccGlide = 1500.f * s88m::pow(float(e.d2) / 127.f, 2.f);
-                if (rt.ccGlideOn != 0) tr.patch.glide = rt.ccGlide;
+                rt.applyGlide(tr);
                 break;
             case 65: // glide on and off
                 rt.ccGlideOn = e.d2 >= 64 ? 1 : 0;
-                tr.patch.glide = rt.ccGlideOn ? (rt.ccGlide >= 0 ? rt.ccGlide : tr.baseGlide > 0 ? tr.baseGlide : 80.f) : 0.f;
+                rt.applyGlide(tr);
                 break;
             case 64:
                 if (tr.mode == MODE_POLY) {
@@ -543,10 +587,10 @@ void Engine::handleMidi(const MidiEvent& e) {
                         rt.sampler.pedalEvent = false;
                     }
                 }
+                rt.clip.pedal.reset();
                 rt.sustain = e.d2 >= 64;
                 rt.pedal = float(e.d2) / 127.f;
-                if (!rt.sustain)
-                    for (int n = 0; n < 128; ++n) if (!rt.sostCaught[n]) comeUp(n); // (THE PEDALS: the sostenuto keeps its own)
+                releaseWaiting(t);
                 break;
             // ---- THE PEDALS (docs/PIANO.md 9.12): the sostenuto and the soft pedal
             case 66:
@@ -555,17 +599,13 @@ void Engine::handleMidi(const MidiEvent& e) {
                     for (int n = 0; n < 128; ++n) rt.sostCaught[n] = ((rt.struck.down[n >> 5] >> (n & 31)) & 1) || (rt.sustain && waiting_(n));
                 } else if (rt.sostenuto && e.d2 < 48) { // up: what it held and no key or sustain pedal holds comes up
                     rt.sostenuto = false;
-                    for (int n = 0; n < 128; ++n) {
-                        if (!rt.sostCaught[n]) continue;
-                        rt.sostCaught[n] = false;
-                        if (!rt.sustain) comeUp(n);
-                    }
+                    std::fill_n(rt.sostCaught, 128, false);
+                    releaseWaiting(t);
                 }
                 break;
             case 67: rt.soft = float(e.d2) / 127.f; break;
             case 74: rt.slide = clampf((float(e.d2) - SLIDE_REST) / 63, -1, 1); break;
             case 120: case 123: { // all sound off (now), all notes off (released)
-                if (e.d1 == 120) rt.organ.clear();
                 if (shared(t) && (playsOn[t] != t || e.d1 == 123)) letGo(t); // (its own keys: another track may hold others on the same instrument)
                 else { releaseTrack(t, e.d1 == 120); std::memset(rt.keys, 0, sizeof rt.keys); }
                 trk[size_t(playsOn[t])].struck.removeIf([&](auto a) { return a.track == t; });
@@ -580,8 +620,7 @@ void Engine::handleMidi(const MidiEvent& e) {
                 break;
             }
             case 121:
-                rt.clearControllers(tr);
-                for (int n = 0; n < 128; ++n) if (waiting_(n)) comeUp(n);
+                resetControllers(t);
                 break;
             default: break;
             }
