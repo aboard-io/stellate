@@ -4360,7 +4360,8 @@
       "lane",
       "step",
       "value",
-      "drag"
+      "drag",
+      "section"
     ],
     "design.genre.beat.remove": [
       "beat"
@@ -4442,6 +4443,7 @@
       "name",
       "on"
     ],
+    "design.genre.fresh": [],
     "design.genre.fromSong": [
       "show"
     ],
@@ -4475,6 +4477,10 @@
       "track",
       "variation"
     ],
+    "design.genre.lyrics": [
+      "part",
+      "value"
+    ],
     "design.genre.make": [],
     "design.genre.map": [
       "x",
@@ -4500,6 +4506,9 @@
     "design.genre.must": [
       "role",
       "on"
+    ],
+    "design.genre.mute": [
+      "seat"
     ],
     "design.genre.name": [
       "value",
@@ -4528,12 +4537,26 @@
       "place",
       "source"
     ],
+    "design.genre.parameter": [
+      "path",
+      "slot",
+      "value"
+    ],
+    "design.genre.perform": [
+      "track",
+      "field",
+      "value"
+    ],
     "design.genre.pick": [
       "field",
       "value"
     ],
     "design.genre.place": [
       "value"
+    ],
+    "design.genre.playerStyle": [
+      "track",
+      "style"
     ],
     "design.genre.practice": [
       "value"
@@ -4695,6 +4718,11 @@
       "field",
       "value"
     ],
+    "design.genre.sweep": [
+      "section",
+      "seat",
+      "bars"
+    ],
     "design.genre.tags": [
       "value"
     ],
@@ -4724,6 +4752,12 @@
       "theme",
       "bars"
     ],
+    "design.genre.tune.mark": [
+      "part",
+      "theme",
+      "step",
+      "mark"
+    ],
     "design.genre.tune.note": [
       "part",
       "theme",
@@ -4746,7 +4780,9 @@
       "part",
       "theme",
       "value",
-      "name"
+      "name",
+      "accent",
+      "slide"
     ],
     "design.genre.tuning": [
       "value"

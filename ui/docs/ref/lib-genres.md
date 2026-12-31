@@ -1771,7 +1771,7 @@ See also: [`prog`](lib-genres.md#prog).
 ## theme
 
 ```text
-theme(chair, i, name, line)
+theme(chair, i, name, line, accents, slides)
 ```
 
 Writes one of several themes of a player.
@@ -1784,6 +1784,8 @@ Table: Parameters of theme
 | `i` | number | The theme, counted from 0. The next free number makes a new one, 16 at most. |
 | `name` | string | The name. |
 | `line` | string | The theme, a character for each step: 1 to 9 for a degree of the scale, `a`, `b` and `c` for the three below 1, a dot for a rest, and `-` to hold the note before. It lasts one bar or two. |
+| `accents` | string | An `x` at each step that is accented and a dot at the others. Left out or `""`, the player chooses. |
+| `slides` | string | The same for the steps that are slid into. |
 
 Returns: `none`.
 

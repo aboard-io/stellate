@@ -33,6 +33,7 @@ Table: Commands on this page
 | [`design.genre.feel`](#design-genre-feel) | Sets the swing that the whole band plays. |
 | [`design.genre.field`](#design-genre-field) | Sets any field that a genre's script can have, by its path. |
 | [`design.genre.flag`](#design-genre-flag) | Switches a habit of the band on or off. |
+| [`design.genre.fresh`](#design-genre-fresh) | Puts the genre back as it was opened or last saved, takes the next seed, and plays it. |
 | [`design.genre.fromSong`](#design-genre-fromsong) | Makes a genre from the open song: its tempo, its sections, its chords, its melodies and its beats. |
 | [`design.genre.hear`](#design-genre-hear) | Composes a song from the genre and plays it, or plays one section over and over. |
 | [`design.genre.hearStop`](#design-genre-hearstop) | Stops the playing from `design.genre.hear` and brings the open song back as it was. |
@@ -43,11 +44,13 @@ Table: Commands on this page
 | [`design.genre.length`](#design-genre-length) | Changes a theme from one bar to two, or back to one. |
 | [`design.genre.lift`](#design-genre-lift) | Sets whether the song moves to a higher key at its peak. |
 | [`design.genre.listen`](#design-genre-listen) | Plays a theme, the drums or a variation alone, over and over. |
+| [`design.genre.lyrics`](#design-genre-lyrics) | Writes the words that the singers have for every verse, chorus or bridge. |
 | [`design.genre.make`](#design-genre-make) | Composes a new song from the genre with the present seed, and puts it in place of the open song. |
 | [`design.genre.map`](#design-genre-map) | Sets where the genre stands on the map of genres. |
 | [`design.genre.member`](#design-genre-member) | Describes a player of the band: the sound, the part, the look on the stage, the level and the tone. |
 | [`design.genre.motion`](#design-genre-motion) | Puts an effect on a player whose strength moves with the part, as its filter opens or its level rises. |
 | [`design.genre.must`](#design-genre-must) | Makes every song of the genre have a section of this role, or stops that. |
+| [`design.genre.mute`](#design-genre-mute) | Silences a player in the whole song, or lets the player be heard again. |
 | [`design.genre.name`](#design-genre-name) | Names the genre and the family it belongs to. |
 | [`design.genre.norep`](#design-genre-norep) | Stops the same section from playing twice in a row, or allows it again. |
 | [`design.genre.note`](#design-genre-note) | Puts a note on one step of a theme. |
@@ -55,8 +58,11 @@ Table: Commands on this page
 | [`design.genre.num`](#design-genre-num) | Sets the tempo or the swing of the genre. |
 | [`design.genre.open`](#design-genre-open) | Opens a genre to change it. |
 | [`design.genre.origin`](#design-genre-origin) | Writes down when and where the genre began, all at once. |
+| [`design.genre.parameter`](#design-genre-parameter) | Changes one field of the script of the genre, and keeps the themes, chords and drum bars written for it. |
+| [`design.genre.perform`](#design-genre-perform) | Sets how often a player who improvises does one thing, such as resting or leaping. |
 | [`design.genre.pick`](#design-genre-pick) | Sets one of the choices that describe a genre, such as its meter or its scale. |
 | [`design.genre.place`](#design-genre-place) | Writes down where the genre began. |
+| [`design.genre.playerStyle`](#design-genre-playerstyle) | Gives a player who improvises another style to play in. |
 | [`design.genre.practice`](#design-genre-practice) | Chooses how the players make room for each other. |
 | [`design.genre.prog.add`](#design-genre-prog-add) | Adds a chord progression to the genre. |
 | [`design.genre.prog.chord`](#design-genre-prog-chord) | Changes one chord of a progression: its degree, its kind or its length. |
@@ -98,12 +104,14 @@ Table: Commands on this page
 | [`design.genre.seq`](#design-genre-seq) | Opens a theme, the drums or one of their variations on the design page. |
 | [`design.genre.sound`](#design-genre-sound) | Chooses the sound of a player from the sounds that the genres of STELLATE use for it. |
 | [`design.genre.span`](#design-genre-span) | Sets the shortest or the longest song that the genre makes. |
+| [`design.genre.sweep`](#design-genre-sweep) | Opens the filter of a player over a section, from closed to open. |
 | [`design.genre.tags`](#design-genre-tags) | Sets words by which the genre can be found. |
 | [`design.genre.take`](#design-genre-take) | Copies a pattern of the library into the genre, as its drums or as a theme. |
 | [`design.genre.tradition`](#design-genre-tradition) | Groups the genre with related music in the list of genres. |
 | [`design.genre.tune.add`](#design-genre-tune-add) | Adds a theme for the bass, the keys or the lead. |
 | [`design.genre.tune.cell`](#design-genre-tune-cell) | Sets one step of a theme. |
 | [`design.genre.tune.length`](#design-genre-tune-length) | Changes a theme from one bar to two, or back to one. |
+| [`design.genre.tune.mark`](#design-genre-tune-mark) | Marks a note of a theme as accented or slid into, or takes the mark away. |
 | [`design.genre.tune.note`](#design-genre-tune-note) | Moves, adds, lengthens or erases one note of a theme. |
 | [`design.genre.tune.remove`](#design-genre-tune-remove) | Deletes a theme. |
 | [`design.genre.tune.rename`](#design-genre-tune-rename) | Renames a theme. |
@@ -175,7 +183,7 @@ See also: [`design.genre.beat.set`](cmd-design-genre.md#design-genre-beat-set), 
 ## design.genre.beat.hit
 
 ```text
-design.genre.beat.hit beat=WHOLE lane=TEXT step=WHOLE value=TEXT [drag=TEXT]
+design.genre.beat.hit beat=WHOLE lane=TEXT step=WHOLE value=TEXT [drag=TEXT] [section=WHOLE]
 ```
 
 Sets one step of a bar of drums.
@@ -189,6 +197,7 @@ Table: Arguments of design.genre.beat.hit
 | `step` | whole number | Yes |  |  | The step, counted from 0 at the start of the bar. |
 | `value` | string | Yes |  |  | "x" for a hit, "X" for an accent or "." for a rest. |
 | `drag` | string | No |  |  | A name for one movement of the mouse. Changes with the same name are undone together. Left out, each change is undone alone. |
+| `section` | whole number | No |  |  | Where the drummer improvises, the section whose bar is written down first, counted from 0. Left out, it is the section that is picked. |
 
 ```spl alone
 design.genre.blank
@@ -662,6 +671,29 @@ The song does not change.
 
 See also: [`design.genre.rule`](cmd-design-genre.md#design-genre-rule), [`design.genre.practice`](cmd-design-genre.md#design-genre-practice).
 
+## design.genre.fresh
+
+```text
+design.genre.fresh
+```
+
+Puts the genre back as it was opened or last saved, takes the next seed, and plays it. Undo brings the changes back.
+
+```spl alone
+design.genre.open name="DISCO"
+design.genre.fresh
+```
+
+```result
+song.name: changed
+song.bpm: changed
+song.swing: changed
+song.key: changed
+and 14 more changes
+```
+
+See also: [`design.genre.reseed`](cmd-design-genre.md#design-genre-reseed), [`design.genre.seed`](cmd-design-genre.md#design-genre-seed), [`design.genre.undo`](cmd-design-genre.md#design-genre-undo).
+
 ## design.genre.fromSong
 
 ```text
@@ -906,6 +938,30 @@ The song does not change.
 
 See also: [`design.genre.hear`](cmd-design-genre.md#design-genre-hear), [`design.genre.seq`](cmd-design-genre.md#design-genre-seq).
 
+## design.genre.lyrics
+
+```text
+design.genre.lyrics part=TEXT value=TEXT
+```
+
+Writes the words that the singers have for every verse, chorus or bridge.
+
+Table: Arguments of design.genre.lyrics
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `part` | string | Yes |  |  | `"verse"`, `"chorus"` or `"bridge"`. |
+| `value` | string | Yes |  |  | The words, a line for each phrase, with a hyphen between the syllables of a word. |
+
+```spl alone
+design.genre.open name="DISCO"
+design.genre.lyrics part="chorus" value="one more sun-rise"
+```
+
+The song does not change.
+
+See also: [`design.genre.parameter`](cmd-design-genre.md#design-genre-parameter).
+
 ## design.genre.make
 
 ```text
@@ -1038,6 +1094,29 @@ design.genre.must role="BRIDGE" on=true
 The song does not change.
 
 See also: [`design.genre.sec.keep`](cmd-design-genre.md#design-genre-sec-keep), [`design.genre.norep`](cmd-design-genre.md#design-genre-norep).
+
+## design.genre.mute
+
+```text
+design.genre.mute seat=TEXT
+```
+
+Silences a player in the whole song, or lets the player be heard again. The sections stay as they are.
+
+Table: Arguments of design.genre.mute
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `seat` | string | Yes |  |  | `"bass"`, `"chords"`, `"lead"`, `"drums"`, or the name of another player of the genre, such as `"counter"`. |
+
+```spl alone
+design.genre.open name="DISCO"
+design.genre.mute seat="bass"
+```
+
+The song does not change.
+
+See also: [`design.genre.sec.player`](cmd-design-genre.md#design-genre-sec-player).
 
 ## design.genre.name
 
@@ -1205,6 +1284,56 @@ The song does not change.
 
 See also: [`design.genre.year`](cmd-design-genre.md#design-genre-year), [`design.genre.place`](cmd-design-genre.md#design-genre-place).
 
+## design.genre.parameter
+
+```text
+design.genre.parameter path=TEXT [slot=TEXT] value=ANY
+```
+
+Changes one field of the script of the genre, and keeps the themes, chords and drum bars written for it. A new meter fits them to the new bar.
+
+Table: Arguments of design.genre.parameter
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `path` | string | Yes |  |  | The field, such as `"feel.loose"`, `"tempo"` or `"meter"`. |
+| `slot` | string | No |  |  | One place in a field with several: its number counted from 0, or its name. In `"form.sections"`, the number of the section and what to change, such as `"0.tempo"`. |
+| `value` | any value | Yes |  |  | What the field takes. |
+
+```spl alone
+design.genre.open name="DISCO"
+design.genre.parameter path="meter" value="3/4"
+```
+
+The song does not change.
+
+See also: [`design.genre.field`](cmd-design-genre.md#design-genre-field), [`design.genre.pick`](cmd-design-genre.md#design-genre-pick).
+
+## design.genre.perform
+
+```text
+design.genre.perform track=WHOLE field=TEXT value=WHOLE
+```
+
+Sets how often a player who improvises does one thing, such as resting or leaping.
+
+Table: Arguments of design.genre.perform
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The player: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `field` | string | Yes |  |  | The name of the rule, such as `"rests"` or `"leaps"`. The style of the player decides which there are. |
+| `value` | whole number | Yes |  |  | 0 never to 100 always. |
+
+```spl alone
+design.genre.open name="ACID HOUSE"
+design.genre.perform track=2 field="rests" value=30
+```
+
+The song does not change.
+
+See also: [`design.genre.playerStyle`](cmd-design-genre.md#design-genre-playerstyle), [`design.genre.parameter`](cmd-design-genre.md#design-genre-parameter).
+
 ## design.genre.pick
 
 ```text
@@ -1257,6 +1386,30 @@ design.genre.place value="Philadelphia"
 The song does not change.
 
 See also: [`design.genre.year`](cmd-design-genre.md#design-genre-year), [`design.genre.origin`](cmd-design-genre.md#design-genre-origin).
+
+## design.genre.playerStyle
+
+```text
+design.genre.playerStyle track=WHOLE style=TEXT
+```
+
+Gives a player who improvises another style to play in. The sound and the other settings of the player stay.
+
+Table: Arguments of design.genre.playerStyle
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The player: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `style` | string | Yes |  |  | The name of a style, as the fields `bassline.style`, `comping.style`, `melody.style` and `beat.style` take it. |
+
+```spl alone
+design.genre.open name="ACID HOUSE"
+design.genre.playerStyle track=3 style="electro"
+```
+
+The song does not change.
+
+See also: [`design.genre.perform`](cmd-design-genre.md#design-genre-perform), [`design.genre.parameter`](cmd-design-genre.md#design-genre-parameter).
 
 ## design.genre.practice
 
@@ -2286,6 +2439,32 @@ The song does not change.
 
 See also: [`design.genre.must`](cmd-design-genre.md#design-genre-must), [`design.genre.sec.keep`](cmd-design-genre.md#design-genre-sec-keep).
 
+## design.genre.sweep
+
+```text
+design.genre.sweep section=WHOLE seat=TEXT bars=WHOLE
+```
+
+Opens the filter of a player over a section, from closed to open.
+
+Table: Arguments of design.genre.sweep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `seat` | string | Yes |  |  | `"bass"`, `"chords"`, `"lead"`, or the name of another player of the genre. The drums have no such filter. |
+| `bars` | whole number | Yes |  |  | 0 for one rise over the whole section, or the bars of a rise that repeats. -1 turns it off, and -2 leaves it to the genre. |
+
+```spl alone
+design.genre.open name="ACID HOUSE"
+design.genre.sec.fill
+design.genre.sweep section=0 seat="bass" bars=4
+```
+
+The song does not change.
+
+See also: [`design.genre.sec.player`](cmd-design-genre.md#design-genre-sec-player), [`design.genre.motion`](cmd-design-genre.md#design-genre-motion).
+
 ## design.genre.tags
 
 ```text
@@ -2437,6 +2616,33 @@ The song does not change.
 
 See also: [`design.genre.tune.set`](cmd-design-genre.md#design-genre-tune-set), [`design.genre.length`](cmd-design-genre.md#design-genre-length).
 
+## design.genre.tune.mark
+
+```text
+design.genre.tune.mark part=WHOLE theme=WHOLE step=WHOLE mark=TEXT
+```
+
+Marks a note of a theme as accented or slid into, or takes the mark away. With no marks written, the player chooses.
+
+Table: Arguments of design.genre.tune.mark
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `theme` | whole number | Yes |  |  | The theme, counted from 0. |
+| `step` | whole number | Yes |  |  | The step the note starts on, counted from 0. -1 takes all the marks of the row away. |
+| `mark` | string | Yes |  |  | `"accent"` or `"slide"`. |
+
+```spl alone
+design.genre.open name="ACID HOUSE"
+design.genre.tune.set part=0 theme=0 value="1-3-5---1-3-5---"
+design.genre.tune.mark part=0 theme=0 step=4 mark="slide"
+```
+
+The song does not change.
+
+See also: [`design.genre.tune.set`](cmd-design-genre.md#design-genre-tune-set), [`design.genre.tune.note`](cmd-design-genre.md#design-genre-tune-note).
+
 ## design.genre.tune.note
 
 ```text
@@ -2520,7 +2726,7 @@ See also: [`design.genre.tune.set`](cmd-design-genre.md#design-genre-tune-set).
 ## design.genre.tune.set
 
 ```text
-design.genre.tune.set part=WHOLE theme=WHOLE value=TEXT [name=TEXT]
+design.genre.tune.set part=WHOLE theme=WHOLE value=TEXT [name=TEXT] [accent=TEXT] [slide=TEXT]
 ```
 
 Writes a theme of the bass, the keys or the lead as text.
@@ -2533,6 +2739,8 @@ Table: Arguments of design.genre.tune.set
 | `theme` | whole number | Yes |  |  | The theme, counted from 0. One place past the last adds a new one. |
 | `value` | string | Yes |  |  | One character for each step, for one bar or two. |
 | `name` | string | No |  |  | A new name, up to 16 characters. Left out, the name stays. |
+| `accent` | string | No |  |  | The accents: an `x` at each step that is accented and a dot at the others. Left out, the player chooses. |
+| `slide` | string | No |  |  | The slides: an `x` at each step that is slid into and a dot at the others. Left out, the player chooses. |
 
 ```spl alone
 design.genre.blank
