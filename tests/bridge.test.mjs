@@ -69,6 +69,17 @@ check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v === 5 && M.song
     check(sent===fault && refused===fault-1, fault===1?'a rejected worklet is not a memory refusal':'an engine refusal is still reported');
   }
 }
+// the plug-in states a stranger's file brought are held still when the app is opened again
+{
+  const again = { S88Web: { ...window.S88Web, addEventListener() {}, call: async (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => cmd === 'host.heldStates'
+    ? { untrusted: ['sha256:w'], declined: ['sha256:n'] } : cmd === 'settings' ? { ...await window.S88Web.call(cmd, ...args), hosting: true } : window.S88Web.call(cmd, ...args) } };
+  const box = vm.createContext({ ...ctx, window: again });
+  for (const f of ['model.js', 'bridge.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), box, { filename: f });
+  const opened = Reflect.get(again, 'S88');
+  opened.plugin = true; // (as under JUCE; the settings have not come yet)
+  await opened.ready;
+  check([...opened.pendingStateApproval || []].join() === 'sha256:w' && [...opened.declinedStateRefs || []].join() === 'sha256:n', 'opened again: held and declined plug-in states are known to the page');
+}
 M.play();
 pump(400);
 console.log('     ', M.transport.playing, M.meters[M.MAX_TRACKS], M.masterMeter, JSON.stringify(M.status.meters));

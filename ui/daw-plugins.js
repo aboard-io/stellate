@@ -135,10 +135,6 @@ const isStaleFreeze = (t, p) => {
   return typeof M.isFreezeStale === 'function' ? M.isFreezeStale(S(), t, p) : false;
 };
 
-/** @param {number} t @param {HostedPlugin} p */
-const computeFreezeHash = (t, p) =>
-  (typeof M.pluginFreezeHash === 'function' ? M.pluginFreezeHash(S(), t, p) : '');
-
 /** @param {PluginG} g @param {number} t @param {HostedPlugin} p @param {Element} box @param {string} filterText */
 const renderParamList = (g, t, p, box, filterText) => {
   const { act, say } = g;
@@ -197,20 +193,31 @@ const renderCard = (g, t, p) => {
   const declined = isStateDeclined(p);
   const stale = isStaleFreeze(t, p);
   const isFreezing = freezingSlots.has(slotId);
+  /** where the plug-in is now: by its uid, or, in a song from before there were any, still in its place */
+  const here = () => {
+    if (p.uid) return M.findPlugin(p.uid);
+    const tr = S()?.tracks?.[t], q = p.isInstrument ? tr?.extPlugins?.find(x => x.isInstrument && x.slot === p.slot) : tr?.inserts?.[p.slot]?.ext;
+    return q && q.pluginId === p.pluginId ? { t, p: q, isInst: !!p.isInstrument, slot: p.slot } : null;
+  };
   const doFreeze = async () => {
-    if (freezingSlots.has(slotId)) return;
+    const from = here(), song = S();
+    if (!from || freezingSlots.has(slotId)) return;
     freezingSlots.add(slotId);
     try {
-      const r = M.host?.freezeSlot ? await M.host.freezeSlot(t, p.slot, !!p.isInstrument) : await M.host?.freezeTrack?.(t);
+      const r = M.host?.freezeSlot ? await M.host.freezeSlot(from.t, from.slot, from.isInst) : await M.host?.freezeTrack?.(from.t);
       if (r && r.cancelled) return say(msg('plugins-freeze-cancelled'));
       if (!r || !r.ok) return say((r && r.error) || msg('plugins-it-could-not-be-frozen'));
-      if (r.stateRef && r.stateRef !== p.stateRef) {
-        act('plugin.state', { ...target, stateRef: r.stateRef });
-      }
-      const nextPlugin = r.stateRef ? { ...p, stateRef: r.stateRef } : p;
-      const hash = computeFreezeHash(t, nextPlugin) || r.frozenHash;
+      // (the song went on meanwhile: the plug-in may be elsewhere in it, or gone, and the stem with it)
+      const now = here();
+      if (!now) return say(msg('plugins-it-could-not-be-frozen'));
+      const stateRef = r.stateRef || from.p.stateRef;
+      const ins = from.isInst ? null : song.tracks[from.t]?.inserts?.[from.slot];
+      // (what was frozen is the song as it was then: an edit since makes it out of date)
+      const hash = M.pluginFreezeHash?.(song, from.t, { ...from.p, slot: from.slot, ...(ins ? { bypass: !ins.on } : {}), ...(stateRef ? { stateRef } : {}) }) || r.frozenHash;
+      if (r.stateRef && now.p.uid && now.p.stateRef === from.p.stateRef)
+        M.stampPluginStates?.({ refs: { [now.p.uid]: r.stateRef }, plugins: { [now.p.uid]: now.p.pluginId || '' } });
       act('plugin.freeze', {
-        ...target,
+        t: now.t, slot: now.slot, isInstrument: now.isInst,
         frozen: true,
         ...(r.frozenMediaId != null ? { frozenMediaId: r.frozenMediaId } : {}),
         ...(hash ? { frozenHash: hash } : {}),
@@ -263,6 +270,14 @@ const renderCard = (g, t, p) => {
         },
       }, msg('plugins-state-decline'))) : null,
     declined ? h('p', { class: 'hp-stale-note' }, msg('plugins-state-declined-note')) : null,
+    declined ? h('div', { class: 'hp-actions' },
+      h('button', {
+        type: 'button', class: 'pl-b', 'data-k': 'hp-trust-allow',
+        onclick: async () => {
+          await M.approveOpenedStates?.(true, p.stateRef ? [p.stateRef] : []);
+          say(msg('plugins-state-approved'));
+        },
+      }, msg('plugins-state-allow'))) : null,
     h('div', { class: 'hp-macros' },
       Array.from({ length: 8 }, (_, i) => {
         const val = macros[i] ?? 0.5;
@@ -353,10 +368,7 @@ const renderCard = (g, t, p) => {
       h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.bypass', target) }, p.bypass ? msg('plugins-enable') : msg('plugins-bypass')),
       h('button', {
         type: 'button', class: 'pl-b pl-q',
-        onclick: async () => {
-          await M.capturePluginStates?.();
-          act('plugin.remove', target);
-        },
+        onclick: () => act('plugin.remove', target),
       }, msg('app-remove'))),
     paramsPanel);
 };

@@ -34,6 +34,11 @@ export function plain(from, to = path.join(LIB, 'plain.js')) {
       .replace(/^import \{([^}]+)\} from '([^']+)';$/gm, (_, /** @type {string} */ list, /** @type {string} */ rel) =>
         `const { ${names(list).map(([a, b]) => b ? `${a}: ${b}` : a).join(', ')} } = ${need(rel)};`)
       .replace(/^export \* as (\w+) from '([^']+)';$/gm, (_, /** @type {string} */ name, /** @type {string} */ rel) => { give(name, need(rel)); return ''; })
+      .replace(/^export \{([^}]+)\} from '([^']+)';$/gm, (_, /** @type {string} */ list, /** @type {string} */ rel) => {
+        const of = need(rel);
+        for (const [a, b] of names(list)) give(b || a, `${of}.${a}`);
+        return '';
+      })
       .replace(/^ *export \{([^}]+)\};$/gm, (_, /** @type {string} */ list) => { for (const [a, b] of names(list)) give(b || a, a); return ''; })
       .replace(/^export default /m, () => { give('default', 'whole'); return 'const whole = '; })
       .replaceAll('import.meta.url', () => url);

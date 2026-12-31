@@ -233,9 +233,10 @@ function mountRacks(container, host) {
 function stopAll() { stopLabs(); }
 
 /** The undo of the lab that is open, where it edits something other than the song. Null: the song's undo is the one.
- * @returns {LabHistory | null} */
-const history = () => runtime.activeApp === 'genre-studio' && root.S88GenreStudioLab?.history() || null;
+ * @returns {StudioHistory | null} */
+const history = () => runtime.activeApp === 'genre-studio' && window.S88GenreStudioLab?.history() || null;
 
+/** @param {HTMLElement | null} container @param {string} appId @param {ShapesHost & { getActiveRoom?: () => object }} host */
 function mountStudioStage(container, appId, host) {
   if (!container) return;
   const id = appId || 'drone';

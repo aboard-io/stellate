@@ -772,16 +772,6 @@ interface GenreSliderApi {
   remapBarStep(step: number, src: BandPulse, dst: BandPulse): number;
   slide(song: SongData, targetSpec: GenreSliderTargetSpec, opts?: GenreSliderOpts): GenreSliderResult;
 }
-/** the undo of a lab that edits something other than the song: ui/room-host.js gives it the keys */
-interface LabHistory { readonly canUndo: boolean; readonly canRedo: boolean; undo(): unknown; redo(): unknown }
 interface Window {
   S88GenreSlider: GenreSliderApi;
-  S88StudioMusic: { compile: Function; advice: Function };
-  S88GenreStudio: {
-    priority(g: BandGenre, role: string, seat: number): { weight: number, evidence: {source:string,weight:number}[] };
-    compile: Function; entry: Function; prepare: Function; start: Function; surface: Function; trackOf: Function;
-    recipe?(): import('../lib/command-graph/index.js').CompiledMap;
-    replaces(item: { meta: Record<string, any> }, values?: Record<string, any>): string; modeName(mode: string): string;
-  };
-  S88GenreStudioLab: { mount(container: HTMLElement, host: object, createAtlas?: Function): Promise<void>; stop(): void; history(): LabHistory | null };
 }

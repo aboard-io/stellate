@@ -13,6 +13,25 @@ window.S88Doc.rules.push((was, is, ops, o) => {
   if (!ops.every(ofChords)) { const l = window.S88ChordMove.drawnAnew(was, is, ops); return l.length ? l : null; }
   return ops.some(op => op.path[0] !== 'prog') ? window.S88ChordMove.after(was, is) : null;
 });
+// A hosted plug-in's worker is found by its uid. A sound or a strip copied by any command brings the uid along: the copy gets
+// its own, and the one that was there keeps its worker
+/** @param {Song} s @returns {{ uid: string, path: Path }[]} */
+const hosted = s => s.tracks.flatMap((tr, t) => [
+  ...(tr.extPlugins || []).map((p, i) => ({ uid: p?.uid || '', path: ['tracks', t, 'extPlugins', i, 'uid'] })),
+  ...(tr.inserts || []).map((x, i) => ({ uid: x?.ext?.uid || '', path: ['tracks', t, 'inserts', i, 'ext', 'uid'] })),
+].filter(x => x.uid));
+window.S88Doc.rules.push((was, is, _ops, o) => {
+  if (!was || was.tracks === is.tracks || o?.source === 'remote') return null;
+  const all = hosted(is);
+  if (new Set(all.map(x => x.uid)).size === all.length) return null;
+  const stood = new Map(hosted(was).map(x => [x.uid, x.path.join()]));
+  /** @type {Op[]} */ const out = [];
+  for (const uid of new Set(all.map(x => x.uid))) {
+    const same = all.filter(x => x.uid === uid), keeps = same.find(x => x.path.join() === stood.get(uid)) || same[0];
+    for (const x of same) if (x !== keeps) out.push(window.S88Ops.set(x.path, window.S88.newPluginUid()));
+  }
+  return out;
+});
 // Every effect has a place in its strip's grid of Labs. Whoever puts one into the list by hand (the browser, a rack, the
 // Synth Book) need not know the grid: it is given the next free place, and joined on as Arrange joins it. An edit that
 // writes the joins itself knows what it does: that one is checked, not mended.

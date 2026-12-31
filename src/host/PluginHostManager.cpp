@@ -64,6 +64,27 @@ bool writeFile(const std::string& path, const std::string& content) {
     }
 }
 
+// Whole or not at all: a file that says what may not be loaded is never half written.
+bool replaceFile(const std::string& path, const std::string& content) {
+    const std::string next = path + ".new";
+    if (!writeFile(next, content)) return false;
+    std::error_code ec;
+    fs::rename(next, path, ec);
+    return !ec;
+}
+
+std::string heldReason(const ExternalHostSlot& s) {
+    if (s.stateDeclined.load(std::memory_order_acquire))
+        return "its saved state came from an opened file and was declined";
+    if (s.stateAwaitingApproval.load(std::memory_order_acquire))
+        return "its saved state came from an opened file and waits for your approval";
+    return {};
+}
+
+std::string slotName(const ExternalHostSlot& s) {
+    return s.spec.name.empty() ? s.spec.pluginId : s.spec.name;
+}
+
 int64_t bundleMtime(const std::string& path) {
     std::error_code ec;
     const auto ft = fs::last_write_time(path, ec);
@@ -194,7 +215,8 @@ pid_t spawnIsolated(const std::string& exe, const std::vector<std::string>& args
 
 // Runs `<workerExe> --scan <bundlePath>` in a short-lived child with a 15 s timeout.
 bool runOutOfProcessScan(const std::string& workerExe, const std::string& bundlePath,
-                         std::vector<PluginRegistryEntry>& out, bool& crashed, std::string& reason) {
+                         std::vector<PluginRegistryEntry>& out, bool& crashed, std::string& reason,
+                         const std::atomic<bool>* cancel) {
     crashed = false;
     int pfd[2] = { -1, -1 };
     if (::pipe(pfd) != 0) {
@@ -217,9 +239,10 @@ bool runOutOfProcessScan(const std::string& workerExe, const std::string& bundle
     const int64_t deadlineNs = monotonicNowNs() + 15000000000LL;
     bool timedOut = false;
     for (;;) {
+        const bool cancelled = cancel && cancel->load(std::memory_order_acquire);
         char chunk[4096];
         const ssize_t r = ::read(pfd[0], chunk, sizeof(chunk));
-        if (r > 0) { stdoutBuf.append(chunk, size_t(r)); continue; }
+        if (r > 0 && !cancelled) { stdoutBuf.append(chunk, size_t(r)); continue; }
         int st = 0;
         const pid_t w = ::waitpid(child, &st, WNOHANG);
         if (w == child) {
@@ -237,13 +260,14 @@ bool runOutOfProcessScan(const std::string& workerExe, const std::string& bundle
             }
             break;
         }
-        if (monotonicNowNs() >= deadlineNs) {
-            timedOut = true;
+        if (cancelled || monotonicNowNs() >= deadlineNs) {
+            timedOut = !cancelled;
             if (child > 0 && ::waitpid(child, &st, WNOHANG) == 0) {
                 ::kill(child, SIGKILL);
                 while (::waitpid(child, &st, 0) < 0 && errno == EINTR) {}
             }
             ::close(pfd[0]);
+            if (cancelled) { reason = "Scan cancelled"; return false; }
             break;
         }
         struct pollfd pf {};
@@ -1015,8 +1039,43 @@ std::vector<std::string> PluginHostManager::defaultPluginDirectories() {
     return dirs;
 }
 
+// Beside the registry, and not in it: a rescan or a lost registry approves nothing.
+std::string PluginHostManager::trustPath() const {
+    return regPath.empty() ? std::string() : (fs::path(regPath).parent_path() / "plugin-states.json").string();
+}
+
+void PluginHostManager::loadTrustUnlocked() {
+    const std::string path = trustPath();
+    if (path.empty()) return;
+    const std::string txt = slurpFile(path);
+    if (txt.empty()) return;
+    bool ok = false;
+    const Json root = Json::parse(txt, &ok);
+    if (!ok || !root.isObject()) return;
+    auto read = [&](const char* key, std::set<std::string>& into) {
+        for (const auto& r : root[key].items())
+            if (r.isString() && !trustedStateRefs.count(r.str(""))) into.insert(r.str(""));
+    };
+    read("untrusted", untrustedStateRefs);
+    read("declined", untrustedStateRefs);
+    read("declined", declinedStateRefs);
+}
+
+bool PluginHostManager::saveTrustUnlocked() const {
+    const std::string path = trustPath();
+    if (path.empty()) return false;
+    Json root = Json::object();
+    Json waiting = Json::array(), declined = Json::array();
+    for (const auto& r : untrustedStateRefs) if (!declinedStateRefs.count(r)) waiting.push(r);
+    for (const auto& r : declinedStateRefs) declined.push(r);
+    root.set("untrusted", waiting);
+    root.set("declined", declined);
+    return replaceFile(path, root.dump());
+}
+
 bool PluginHostManager::loadRegistry() {
     std::lock_guard<std::mutex> lock(mu);
+    loadTrustUnlocked();
     if (regPath.empty()) return false;
     const std::string txt = slurpFile(regPath);
     if (txt.empty()) return false;
@@ -1089,23 +1148,35 @@ void PluginHostManager::copyRegistryFrom(const PluginHostManager& other) {
     std::vector<PluginRegistryEntry> copy;
     std::set<std::string> untrustedCopy;
     std::set<std::string> trustedCopy;
+    std::set<std::string> declinedCopy;
     {
         std::lock_guard<std::mutex> lock(other.mu);
         copy = other.registry;
         untrustedCopy = other.untrustedStateRefs;
         trustedCopy = other.trustedStateRefs;
+        declinedCopy = other.declinedStateRefs;
     }
     std::lock_guard<std::mutex> lock(mu);
     registry = std::move(copy);
     untrustedStateRefs = std::move(untrustedCopy);
     trustedStateRefs = std::move(trustedCopy);
+    declinedStateRefs = std::move(declinedCopy);
 }
 
 void PluginHostManager::markStateUntrusted(const std::string& stateRef) {
-    if (stateRef.empty()) return;
+    markStatesUntrusted({ stateRef });
+}
+
+void PluginHostManager::markStatesUntrusted(const std::vector<std::string>& stateRefs) {
     std::lock_guard<std::mutex> lock(mu);
-    if (trustedStateRefs.count(stateRef)) return;
-    untrustedStateRefs.insert(stateRef);
+    bool more = false;
+    for (const auto& r : stateRefs) {
+        if (r.empty() || trustedStateRefs.count(r)) continue;
+        more = untrustedStateRefs.insert(r).second || more;
+    }
+    if (!more) return;
+    loadTrustUnlocked(); // (another window of the app may have written since)
+    saveTrustUnlocked();
 }
 
 bool PluginHostManager::isStateUntrusted(const std::string& stateRef) const {
@@ -1114,26 +1185,43 @@ bool PluginHostManager::isStateUntrusted(const std::string& stateRef) const {
     return untrustedStateRefs.count(stateRef) > 0 && trustedStateRefs.count(stateRef) == 0;
 }
 
+bool PluginHostManager::isStateDeclined(const std::string& stateRef) const {
+    std::lock_guard<std::mutex> lock(mu);
+    return declinedStateRefs.count(stateRef) > 0 && trustedStateRefs.count(stateRef) == 0;
+}
+
 void PluginHostManager::approveStateRefs(const std::vector<std::string>& refs, bool allow) {
     std::vector<std::shared_ptr<ExternalHostSlot>> toActivate;
     {
         std::lock_guard<std::mutex> lock(mu);
-        for (const auto& r : refs) {
+        std::set<std::string> answered(refs.begin(), refs.end());
+        if (refs.empty()) // (all that wait)
+            for (const auto& kv : slots)
+                if (kv.second && kv.second->stateAwaitingApproval.load(std::memory_order_acquire)) answered.insert(kv.second->spec.stateRef);
+        loadTrustUnlocked();
+        for (const auto& r : answered) {
             if (r.empty()) continue;
-            untrustedStateRefs.erase(r);
-            if (allow) trustedStateRefs.insert(r);
+            if (allow) {
+                untrustedStateRefs.erase(r);
+                declinedStateRefs.erase(r);
+                trustedStateRefs.insert(r);
+            } else {
+                trustedStateRefs.erase(r);
+                untrustedStateRefs.insert(r);
+                declinedStateRefs.insert(r);
+            }
         }
+        saveTrustUnlocked();
         for (auto& kv : slots) {
             auto& s = kv.second;
-            if (!s || !s->stateAwaitingApproval.load(std::memory_order_acquire)) continue;
-            const bool matches = refs.empty() ||
-                std::find(refs.begin(), refs.end(), s->spec.stateRef) != refs.end();
-            if (!matches) continue;
+            if (!s || !answered.count(s->spec.stateRef)) continue;
+            const bool waits = s->stateAwaitingApproval.load(std::memory_order_acquire);
+            if (!waits && !s->stateDeclined.load(std::memory_order_acquire)) continue;
             if (allow) {
                 toActivate.push_back(s);
-            } else {
-                s->stateAwaitingApproval.store(false, std::memory_order_release);
+            } else if (waits) {
                 s->stateDeclined.store(true, std::memory_order_release);
+                s->stateAwaitingApproval.store(false, std::memory_order_release);
                 s->spec.lastError = "Plug-in state from opened file was declined";
             }
         }
@@ -1157,7 +1245,15 @@ void PluginHostManager::approveStateRefs(const std::vector<std::string>& refs, b
     }
 }
 
-Json PluginHostManager::captureSlotStates(const std::function<std::string(const std::vector<uint8_t>&)>& saveBlob) const {
+void PluginHostManager::noteCaptured(const std::string& slotId, const std::string& ref) const {
+    std::lock_guard<std::mutex> lock(mu);
+    auto& list = capturedRefs[slotId];
+    list.erase(std::remove(list.begin(), list.end(), ref), list.end());
+    list.push_back(ref);
+    if (list.size() > 16) list.erase(list.begin());
+}
+
+Json PluginHostManager::captureSlotStates(const SaveBlob& saveBlob) const {
     Json refs = Json::object();
     Json plugins = Json::object();
     Json errs = Json::array();
@@ -1169,17 +1265,17 @@ Json PluginHostManager::captureSlotStates(const std::function<std::string(const 
             slot.stateDeclined.load(std::memory_order_acquire)) {
             continue;
         }
-        const std::string slotName = slot.spec.name.empty() ? slot.spec.pluginId : slot.spec.name;
         if (slot.live->getState(bytes)) {
             if (!bytes.empty()) {
                 const auto ref = saveBlob ? saveBlob(bytes) : std::string();
                 if (!ref.empty()) {
                     refs.set(kv.first, ref);
+                    noteCaptured(kv.first, ref);
                     plugins.set(kv.first, slot.spec.pluginId);
                 } else {
                     Json e = Json::object();
                     e.set("slotId", kv.first);
-                    e.set("name", slotName);
+                    e.set("name", slotName(slot));
                     e.set("error", "Could not save plug-in state blob to disk");
                     errs.push(e);
                 }
@@ -1190,6 +1286,7 @@ Json PluginHostManager::captureSlotStates(const std::function<std::string(const 
                 const auto ref = saveBlob ? saveBlob(bytes) : std::string();
                 if (!ref.empty()) {
                     refs.set(kv.first, ref);
+                    noteCaptured(kv.first, ref);
                     plugins.set(kv.first, slot.spec.pluginId);
                 } else {
                     saveFailed = true;
@@ -1197,7 +1294,7 @@ Json PluginHostManager::captureSlotStates(const std::function<std::string(const 
             }
             Json e = Json::object();
             e.set("slotId", kv.first);
-            e.set("name", slotName);
+            e.set("name", slotName(slot));
             const std::string why = slot.live->spec().lastError;
             std::string msg = why.empty() ? "Could not read plug-in state" : why;
             if (saveFailed) msg += "; also could not save cached state blob to disk";
@@ -1212,7 +1309,55 @@ Json PluginHostManager::captureSlotStates(const std::function<std::string(const 
     return out;
 }
 
-std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::vector<std::string>& dirs) {
+OfflineStates PluginHostManager::offlineStates(const SaveBlob& saveBlob) const {
+    OfflineStates out;
+    for (const auto& kv : allSlots()) {
+        const auto& slot = *kv.second;
+        if (const auto why = heldReason(slot); !why.empty()) {
+            out.held[kv.first] = "\"" + slotName(slot) + "\": " + why;
+            continue;
+        }
+        if (!slot.live) continue;
+        std::vector<uint8_t> blob;
+        if (!slot.live->getState(blob) || blob.empty()) continue;
+        if (const auto ref = saveBlob ? saveBlob(blob) : std::string(); !ref.empty()) {
+            out.refs[kv.first] = ref;
+            noteCaptured(kv.first, ref);
+        }
+        out.live[kv.first] = { slot.spec.pluginId, std::move(blob) };
+    }
+    return out;
+}
+
+bool PluginHostManager::offlineReady(std::string& failedSlot, std::string& failedPlugin, std::string& failedError) const {
+    std::string heldSlot, heldNames, heldWhy;
+    for (const auto& kv : allSlots()) {
+        const auto& slot = *kv.second;
+        if (slot.spec.bypass || slot.usingFreeze()) continue;
+        if (const auto why = heldReason(slot); !why.empty()) {
+            if (heldSlot.empty()) { heldSlot = kv.first; heldWhy = why; }
+            heldNames += (heldNames.empty() ? "" : ", ") + slotName(slot);
+            continue;
+        }
+        if (slot.crashed.load(std::memory_order_acquire) || !slot.live || slot.live->health() != PluginState::Live) {
+            failedSlot = kv.first;
+            failedPlugin = slotName(slot);
+            if (slot.live && !slot.live->spec().lastError.empty()) failedError = slot.live->spec().lastError;
+            else if (!slot.spec.lastError.empty()) failedError = slot.spec.lastError;
+            else failedError = "Plug-in crashed or stopped responding";
+            return false;
+        }
+    }
+    if (heldSlot.empty()) return true;
+    failedSlot = heldSlot;
+    failedPlugin = heldNames;
+    failedError = heldWhy;
+    return false;
+}
+
+std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::vector<std::string>& dirs,
+                                                                    const std::atomic<bool>* cancel) {
+    const auto stopped = [cancel] { return cancel && cancel->load(std::memory_order_acquire); };
     std::vector<PluginRegistryEntry> found;
     auto scanList = dirs.empty() ? defaultPluginDirectories() : dirs;
     std::string wpath;
@@ -1253,7 +1398,7 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
         if (!fs::exists(dir, ec) || !fs::is_directory(dir, ec)) continue;
         fs::recursive_directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec);
         fs::recursive_directory_iterator end;
-        for (; !ec && it != end; it.increment(ec)) {
+        for (; !ec && it != end && !stopped(); it.increment(ec)) {
             const auto& entry = *it;
             const std::string ext = entry.path().extension().string();
             const bool isBundle = (ext == ".clap" || ext == ".vst3" || ext == ".component");
@@ -1273,7 +1418,7 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
                 std::vector<PluginRegistryEntry> scanned;
                 bool crashed = false;
                 std::string reason;
-                if (runOutOfProcessScan(wpath, p, scanned, crashed, reason)) {
+                if (runOutOfProcessScan(wpath, p, scanned, crashed, reason, cancel)) {
                     if (!scanned.empty()) goodBundles.insert(p);
                     for (auto& e : scanned) found.push_back(std::move(e));
                 } else if (crashed) {
@@ -1304,6 +1449,7 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
             }
         }
     }
+    if (stopped()) return listPlugins(); // (what was not looked at is not gone)
     {
         std::lock_guard<std::mutex> lock(mu);
         // Clear stale blacklist rows for any bundle that scanned cleanly on this pass.
@@ -1349,8 +1495,8 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
     return listPlugins();
 }
 
-Json PluginHostManager::scanDirectoriesJson(const std::vector<std::string>& dirs) {
-    const auto list = scanDirectories(dirs);
+Json PluginHostManager::scanDirectoriesJson(const std::vector<std::string>& dirs, const std::atomic<bool>* cancel) {
+    const auto list = scanDirectories(dirs, cancel);
     Json out = Json::array();
     for (const auto& e : list) {
         Json o = specToJson(e.spec);
@@ -1384,6 +1530,7 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
             if (errorOut) *errorOut = s->spec.lastError;
             std::lock_guard<std::mutex> lock(mu);
             slotBaselines.erase(slotId);
+            capturedRefs.erase(slotId);
             slots[slotId] = s;
             return s;
         }
@@ -1421,6 +1568,7 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
             if (errorOut) *errorOut = s->spec.lastError;
             std::lock_guard<std::mutex> lock(mu);
             slotBaselines.erase(slotId);
+            capturedRefs.erase(slotId);
             slots[slotId] = s;
             return s;
         }
@@ -1430,6 +1578,7 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
             if (errorOut) *errorOut = s->spec.lastError;
             std::lock_guard<std::mutex> lock(mu);
             slotBaselines.erase(slotId);
+            capturedRefs.erase(slotId);
             slots[slotId] = s;
             return s;
         }
@@ -1442,6 +1591,7 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
 
     const bool awaitingTrust = (!launchSpec.stateBlob.empty() || !launchSpec.stateRef.empty()) &&
         (launchSpec.untrustedState || isStateUntrusted(launchSpec.stateRef));
+    const bool declined = awaitingTrust && isStateDeclined(launchSpec.stateRef);
 
 #if S88_HAS_POSIX_IPC
     std::string wpath;
@@ -1460,7 +1610,7 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
             if (awaitingTrust) {
                 // Hold the untrusted state blob back until the person approves once;
                 // keep the slot silent (or frozen) and say so.
-                s->stateAwaitingApproval.store(true, std::memory_order_release);
+                (declined ? s->stateDeclined : s->stateAwaitingApproval).store(true, std::memory_order_release);
             } else if (!launchSpec.stateBlob.empty()) {
                 client->setState(launchSpec.stateBlob);
             }
@@ -1481,7 +1631,8 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
                 ? (spec.frozenMediaId > 0 ? PluginState::Frozen : PluginState::Missing)
                 : PluginState::Live;
             if (awaitingTrust) {
-                s->spec.lastError = "Plug-in state from opened file awaiting approval";
+                s->spec.lastError = declined ? "Plug-in state from opened file was declined"
+                                             : "Plug-in state from opened file awaiting approval";
                 s->reportedLatency.store(0, std::memory_order_release);
             } else {
                 s->reportedLatency.store(std::clamp(client->latencySamples(), 0, kMaxPluginLatencySamples),
@@ -1504,6 +1655,7 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
     {
         std::lock_guard<std::mutex> lock(mu);
         slotBaselines.erase(slotId);
+        capturedRefs.erase(slotId);
         slots[slotId] = s;
     }
     return s;
@@ -1558,10 +1710,20 @@ void controls(ExternalPluginInstance& live, const PluginSlotSpec& spec, const Pl
 std::shared_ptr<ExternalHostSlot> PluginHostManager::resolve(const std::string& id,
         const PluginSlotSpec& spec, double sr, int block) {
     auto old = slot(id);
+    // A state the worker itself gave (saved with the song, or before an edit) is the one it has, or had
+    // and went on from: it runs on. So it does when an old descriptor comes back without that state.
+    const bool sameState = old && (old->spec.stateRef == spec.stateRef || [&] {
+        std::lock_guard<std::mutex> lock(mu);
+        const auto it = capturedRefs.find(id);
+        if (it == capturedRefs.end()) return false;
+        const auto& ref = spec.stateRef.empty() ? old->spec.stateRef : spec.stateRef;
+        return std::find(it->second.begin(), it->second.end(), ref) != it->second.end();
+    }());
     if (!old || old->spec.pluginId != spec.pluginId || old->spec.format != spec.format ||
-        old->spec.uniqueId != spec.uniqueId || old->spec.stateRef != spec.stateRef) {
+        old->spec.uniqueId != spec.uniqueId || !sameState) {
         auto next = loadSlot(id, spec, sr, block);
         if (next->live && !next->stateAwaitingApproval.load(std::memory_order_acquire) &&
+            !next->stateDeclined.load(std::memory_order_acquire) &&
             spec.stateBlob.empty()) {
             std::map<uint32_t, float> bl;
             controls(*next->live, spec, nullptr, bl);
@@ -1575,7 +1737,8 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::resolve(const std::string& 
     // Keep registry-resolved paths and error metadata from the active slot.
     next->spec.bundlePath = old->spec.bundlePath;
     next->spec.fileOrIdentifier = old->spec.fileOrIdentifier;
-    next->spec.stateBlob = old->spec.stateBlob;
+    if (spec.stateRef.empty()) next->spec.stateRef = old->spec.stateRef;
+    if (spec.stateRef.empty() || spec.stateRef == old->spec.stateRef) next->spec.stateBlob = old->spec.stateBlob;
     next->spec.lastError = old->spec.lastError;
     next->live = old->live;
     next->crashed.store(old->crashed.load(std::memory_order_acquire), std::memory_order_release);
@@ -1658,6 +1821,7 @@ void PluginHostManager::removeSlot(const std::string& slotId) {
     std::lock_guard<std::mutex> lock(mu);
     notified.erase(slotId);
     slotBaselines.erase(slotId);
+    capturedRefs.erase(slotId);
     slots.erase(slotId);
 }
 
@@ -1710,6 +1874,16 @@ bool PluginHostManager::reloadSlot(const std::string& slotId, std::string* error
     // getState also returns the last successful capture after a crash. Do not
     // overwrite that editor state with the older blob from the song.
     std::vector<uint8_t> latest;
+    if (!heldReason(*s).empty()) {
+        // A held state stays held: the worker starts again without it, and the slot goes on saying so.
+        const auto keep = s->spec;
+        s->spec.stateBlob.clear();
+        const bool started = s->reload();
+        s->spec = keep;
+        notified.erase(slotId);
+        if (!started && errorOut) *errorOut = "Reload failed";
+        return started;
+    }
     if (s->live && s->live->getState(latest) && !latest.empty()) s->spec.stateBlob = std::move(latest);
     const bool ok = s->reload();
     if (ok) {
@@ -1807,12 +1981,24 @@ Json PluginHostManager::callBridge(const std::string& cmd, const Json& args, boo
     }
     if (cmd == "host.markStateUntrusted") {
         if (args[0].isObject() && args[0]["refs"].isArray()) {
-            for (const auto& r : args[0]["refs"].items()) if (r.isString()) markStateUntrusted(r.str(""));
+            std::vector<std::string> refs;
+            for (const auto& r : args[0]["refs"].items()) if (r.isString()) refs.push_back(r.str(""));
+            markStatesUntrusted(refs);
         } else if (args[0].isString()) {
             markStateUntrusted(args[0].str(""));
         }
         Json out = Json::object();
         out.set("ok", true);
+        return out;
+    }
+    if (cmd == "host.heldStates") {
+        std::lock_guard<std::mutex> lock(mu);
+        Json waiting = Json::array(), declined = Json::array();
+        for (const auto& r : untrustedStateRefs) if (!declinedStateRefs.count(r)) waiting.push(r);
+        for (const auto& r : declinedStateRefs) declined.push(r);
+        Json out = Json::object();
+        out.set("untrusted", waiting);
+        out.set("declined", declined);
         return out;
     }
     if (cmd == "host.approveStates") {

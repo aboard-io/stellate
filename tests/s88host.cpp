@@ -17,6 +17,7 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <thread>
@@ -1531,7 +1532,183 @@ int main() {
             }
 #endif
         }
+
+        // ------------------------------------------------------------------ 7. Round-4 review mends
+        {
+            namespace fs = std::filesystem;
+            std::error_code ec;
+            const auto refOf = [](char c) { return "sha256:" + std::string(64, c); };
+            const auto stateOf = [&](float gain) {
+                PluginSlotSpec g;
+                g.pluginId = "builtin://gain";
+                g.format = PluginFormat::CLAP;
+                auto s = mgr.loadSlot("r4.seed", g, SR, BLOCK);
+                std::vector<uint8_t> out;
+                s->live->setParam(0, gain);
+                s->live->getState(out);
+                mgr.removeSlot("r4.seed");
+                return out;
+            };
+            PluginSlotSpec gain;
+            gain.pluginId = "builtin://gain";
+            gain.name = "Gain";
+            gain.format = PluginFormat::CLAP;
+
+            // 7a. A captured state told to the song is no new state: the worker runs on, through undo too.
+            {
+                PluginSlotSpec spec = gain;
+                spec.stateRef = refOf('a');
+                spec.stateBlob = stateOf(0.25f);
+                auto first = mgr.resolve("r4.keep", spec, SR, BLOCK);
+                const auto worker = first->live;
+                auto turned = spec;
+                turned.params = { { 0u, 0.75f } };
+                mgr.resolve("r4.keep", turned, SR, BLOCK);
+                mgr.captureSlotStates([&](const std::vector<uint8_t>&) { return refOf('b'); });
+                auto stamped = turned;
+                stamped.stateRef = refOf('b');
+                const bool keptOnStamp = mgr.resolve("r4.keep", stamped, SR, BLOCK)->live == worker;
+                // A second capture that the song hears of late, after a third
+                mgr.captureSlotStates([&](const std::vector<uint8_t>&) { return refOf('c'); });
+                mgr.captureSlotStates([&](const std::vector<uint8_t>&) { return refOf('d'); });
+                stamped.stateRef = refOf('c');
+                const bool keptLate = mgr.resolve("r4.keep", stamped, SR, BLOCK)->live == worker;
+                // The knob undone by an old descriptor that never had a state
+                auto undone = stamped;
+                undone.stateRef.clear();
+                undone.stateBlob.clear();
+                undone.params.clear();
+                auto after = mgr.resolve("r4.keep", undone, SR, BLOCK);
+                check(keptOnStamp && keptLate && after->live == worker && after->spec.stateRef == refOf('c') &&
+                      std::fabs(after->live->getParam(0) - 0.25f) < 1e-4f,
+                      "a captured stateRef keeps the worker, and so does the undo of a knob turned before it");
+                // Another state is another state
+                auto other = spec;
+                other.stateRef = refOf('e');
+                other.stateBlob = stateOf(0.4f);
+                auto loaded = mgr.resolve("r4.keep", other, SR, BLOCK);
+                check(loaded->live && loaded->live != worker && std::fabs(loaded->live->getParam(0) - 0.4f) < 1e-4f,
+                      "a stateRef from elsewhere still loads that state");
+                mgr.removeSlot("r4.keep");
+            }
+
+            // 7b. Declined, removed, undone; closed and opened again: a stranger's state is not let in until approved.
+            {
+                const fs::path dir = fs::temp_directory_path() / "s88host_trust";
+                fs::remove_all(dir, ec);
+                fs::create_directories(dir, ec);
+                PluginSlotSpec no = gain, wait = gain;
+                no.stateRef = refOf('1');
+                wait.stateRef = refOf('2');
+                no.stateBlob = wait.stateBlob = stateOf(0.25f);
+                const auto shut = [](const std::shared_ptr<ExternalHostSlot>& s) {
+                    std::vector<float> L(64, 0.8f), R(64, 0.8f);
+                    const bool ran = s->processBlock(L.data(), R.data(), 64, 0);
+                    return !ran && L[10] == 0.f && std::fabs(s->live->getParam(0) - 0.5f) < 1e-4f;
+                };
+                {
+                    PluginHostManager app;
+                    app.setWorkerPath(S88_WORKER_PATH);
+                    app.setRegistryPath((dir / "plugins.json").string());
+                    app.markStateUntrusted(no.stateRef);
+                    app.markStateUntrusted(wait.stateRef);
+                    app.resolve("no", no, SR, BLOCK);
+                    app.approveStateRefs({ no.stateRef }, false);
+                    app.removeSlot("no");
+                    auto back = app.resolve("no", no, SR, BLOCK);
+                    check(back->stateDeclined.load() && shut(back), "declined, removed and undone: the state is still declined");
+                    app.reloadSlot("no");
+                    check(shut(app.slot("no")), "a reload of a declined slot does not load its state");
+                }
+                {
+                    PluginHostManager app;
+                    app.setWorkerPath(S88_WORKER_PATH);
+                    app.setRegistryPath((dir / "plugins.json").string());
+                    app.loadRegistry();
+                    auto a = app.resolve("no", no, SR, BLOCK), b = app.resolve("wait", wait, SR, BLOCK);
+                    check(a->stateDeclined.load() && shut(a) && b->stateAwaitingApproval.load() && shut(b),
+                          "after the app is opened again, a declined and an unanswered state are still held");
+                    app.approveStateRefs({ no.stateRef, wait.stateRef }, true);
+                    check(std::fabs(a->live->getParam(0) - 0.25f) < 1e-4f && std::fabs(b->live->getParam(0) - 0.25f) < 1e-4f &&
+                          !a->stateDeclined.load() && !b->stateAwaitingApproval.load(),
+                          "a state can be approved later, even one that was declined");
+                }
+                {
+                    PluginHostManager app;
+                    app.setRegistryPath((dir / "plugins.json").string());
+                    app.loadRegistry();
+                    check(!app.isStateUntrusted(no.stateRef) && !app.isStateUntrusted(wait.stateRef), "what was approved stays approved");
+                }
+                fs::remove_all(dir, ec);
+            }
+
+            // 7c. Freeze and export: a held slot is named, never read and never rendered as silence.
+            {
+                const fs::path dir = fs::temp_directory_path() / "s88host_offline";
+                fs::remove_all(dir, ec);
+                fs::create_directories(dir, ec);
+                PluginHostManager app;
+                app.setWorkerPath(S88_WORKER_PATH);
+                app.setRegistryPath((dir / "plugins.json").string());
+                PluginSlotSpec held = gain, open = gain, declined = gain;
+                held.name = "Held";
+                declined.name = "Declined";
+                held.stateRef = refOf('3');
+                declined.stateRef = refOf('4');
+                held.stateBlob = declined.stateBlob = stateOf(0.25f);
+                app.markStatesUntrusted({ held.stateRef, declined.stateRef });
+                app.resolve("held", held, SR, BLOCK);
+                app.resolve("open", open, SR, BLOCK);
+                app.resolve("declined", declined, SR, BLOCK);
+                app.approveStateRefs({ declined.stateRef }, false);
+                int saved = 0;
+                const auto states = app.offlineStates([&](const std::vector<uint8_t>&) { ++saved; return refOf('5'); });
+                check(saved == 1 && states.live.size() == 1 && states.live.count("open") && states.refs.size() == 1 &&
+                      states.held.size() == 2 && states.held.at("held").find("approval") != std::string::npos &&
+                      states.held.at("declined").find("declined") != std::string::npos,
+                      "a snapshot for an offline render takes no state from held and declined slots");
+                // The render's own workers, as Plugin.cpp makes them
+                PluginHostManager offline;
+                offline.setWorkerPath(S88_WORKER_PATH);
+                offline.copyRegistryFrom(app);
+                offline.resolve("open", open, SR, BLOCK);
+                std::string slot, name, why;
+                const bool alone = offline.offlineReady(slot, name, why);
+                auto h = offline.resolve("held", held, SR, BLOCK);
+                auto d = offline.resolve("declined", declined, SR, BLOCK);
+                const bool all = offline.offlineReady(slot, name, why);
+                check(alone && !all && name == h->spec.name + ", " + d->spec.name &&
+                      why.find("opened file") != std::string::npos, "an export names the plug-ins whose state is held (" + name + ": " + why + ")");
+                const std::vector<float> stem(64, 0.1f);
+                for (auto* s : { h.get(), d.get() }) { s->frozen.L = s->frozen.R = stem.data(); s->frozen.frames = 64; }
+                check(offline.offlineReady(slot, name, why), "held slots that have a stem play it, and the export goes on");
+                fs::remove_all(dir, ec);
+            }
+
+            // 7d. A scan that is no longer wanted ends at once, and the registry is as it was.
+            {
+                const fs::path dir = fs::temp_directory_path() / "s88host_scan_cancel";
+                fs::remove_all(dir, ec);
+                fs::create_directories(dir / "in" / "Slow.clap", ec);
+                { std::ofstream sh(dir / "worker"); sh << "#!/bin/sh\nexec sleep 14\n"; }
+                fs::permissions(dir / "worker", fs::perms::owner_all, ec);
+                PluginHostManager app;
+                app.setWorkerPath((dir / "worker").string());
+                app.setRegistryPath((dir / "plugins.json").string());
+                const auto before = app.listPlugins().size();
+                std::atomic<bool> cancel { false };
+                std::thread later([&] { std::this_thread::sleep_for(std::chrono::milliseconds(200)); cancel.store(true); });
+                const auto t0 = std::chrono::steady_clock::now();
+                app.scanDirectories({ (dir / "in").string() }, &cancel);
+                const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+                later.join();
+                check(ms < 3000 && app.listPlugins().size() == before && !fs::exists(dir / "plugins.json"),
+                      "a cancelled scan ends in " + std::to_string(ms) + " ms and blacklists nothing");
+                fs::remove_all(dir, ec);
+            }
+        }
         std::filesystem::remove(regFile);
+        std::filesystem::remove(std::filesystem::path(regFile).parent_path() / "plugin-states.json");
     }
 
     std::printf(failures ? "\n%d FAILED\n" : "\nALL PASSED\n", failures);

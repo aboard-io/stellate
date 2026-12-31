@@ -29,6 +29,13 @@ struct PluginRegistryEntry {
     int64_t mtime = 0;
 };
 
+// What an offline render needs of the live plug-ins, taken before it starts.
+struct OfflineStates {
+    std::map<std::string, std::pair<std::string, std::vector<uint8_t>>> live; // slot -> pluginId, state
+    std::map<std::string, std::string> refs;                                  // slot -> the state as saved
+    std::map<std::string, std::string> held;                                  // slot -> why it is silent
+};
+
 #if S88_HAS_POSIX_IPC
 // Out-of-process plugin instance backed by `s88-plugin-worker`, POSIX shm audio exchange,
 // lock-free RT doorbell wakeup with hard deadline + 3-miss hang timeout, and AF_UNIX socket control IPC.
@@ -127,14 +134,25 @@ public:
     bool isBlacklisted(const std::string& pluginId) const;
     void copyRegistryFrom(const PluginHostManager& other);
 
+    // States that came inside an opened file are held until the person approves them. They stay
+    // held, or declined, on disk beside the registry, whatever the song or the app does meanwhile.
     void markStateUntrusted(const std::string& stateRef);
+    void markStatesUntrusted(const std::vector<std::string>& stateRefs);
     bool isStateUntrusted(const std::string& stateRef) const;
+    bool isStateDeclined(const std::string& stateRef) const;
     void approveStateRefs(const std::vector<std::string>& refs, bool allow);
-    Json captureSlotStates(const std::function<std::string(const std::vector<uint8_t>&)>& saveBlob) const;
+    using SaveBlob = std::function<std::string(const std::vector<uint8_t>&)>;
+    Json captureSlotStates(const SaveBlob& saveBlob) const;
+    // For freeze and export. A held slot has the plug-in's default state, which is nobody's: it is named, not read.
+    OfflineStates offlineStates(const SaveBlob& saveBlob) const;
+    // Can every slot be rendered? If not, which plug-ins and why. A held slot is silent, so it cannot.
+    bool offlineReady(std::string& failedSlot, std::string& failedPlugin, std::string& failedError) const;
 
     // Scans directories out-of-process via `s88-plugin-worker --scan` with mtime cache and 15 s timeout.
-    std::vector<PluginRegistryEntry> scanDirectories(const std::vector<std::string>& dirs);
-    Json scanDirectoriesJson(const std::vector<std::string>& dirs);
+    // CANCEL set: the scan ends within a few milliseconds and the registry stays as it was.
+    std::vector<PluginRegistryEntry> scanDirectories(const std::vector<std::string>& dirs,
+                                                     const std::atomic<bool>* cancel = nullptr);
+    Json scanDirectoriesJson(const std::vector<std::string>& dirs, const std::atomic<bool>* cancel = nullptr);
     std::vector<PluginRegistryEntry> listPlugins() const;
 
     // Creates a sandboxed out-of-process instance for CLAP, VST3, AU, and builtin:// probes.
@@ -176,7 +194,14 @@ private:
     std::map<std::string, std::shared_ptr<ExternalHostSlot>> slots;
     std::map<std::string, std::weak_ptr<ExternalPluginInstance>> notified;
     std::map<std::string, std::map<uint32_t, float>> slotBaselines;
-    std::set<std::string> untrustedStateRefs;
+    std::string trustPath() const;
+    void loadTrustUnlocked();
+    bool saveTrustUnlocked() const;
+    void noteCaptured(const std::string& slotId, const std::string& ref) const;
+    // What a slot's running worker has given of itself: the song naming one of these is no new state.
+    mutable std::map<std::string, std::vector<std::string>> capturedRefs;
+    std::set<std::string> untrustedStateRefs; // (the declined ones too)
+    std::set<std::string> declinedStateRefs;
     std::set<std::string> trustedStateRefs;
     IoMatrixConfig io = IoMatrixConfig::defaultConfig();
     struct JuceHostImpl;

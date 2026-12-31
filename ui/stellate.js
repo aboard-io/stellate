@@ -571,6 +571,8 @@ function withoutHim(g) {
     const was = B.soundFor(g, m), now = instead(was, m === 3);
     if (now === was) continue;
     out.sounds[m] = 'PATCH:' + now;
+    // (a singer's octave goes with the singer: an instrument plays where its seat is)
+    if (g.octaves?.[m] && !/, sung$/.test(now)) { out.octaves = { ...out.octaves }; delete out.octaves[m]; }
     if (m === 3 && !hers) { out.who = [...(g.who || ['', '', ''])]; out.who[2] = player; out.flags = (g.flags || []).filter(f => f !== 'HARM'); }
     if (out.choose?.sounds?.[m]) delete out.choose.sounds[m];
   }
@@ -5020,7 +5022,8 @@ B.rollGenre = (g, seed, takes) => {
   // sketch at this seed, including when another player has a named part.
   if (source !== g && g.tunes) {
     for (const [i, list] of g.tunes.entries()) {
-      if (list.length === 1 && g.themes[i] !== source.themes[i]) list[0].text = g.themes[i];
+      const [only] = list, theme = g.themes[i];
+      if (only && list.length === 1 && theme !== undefined && theme !== source.themes[i]) only.text = theme;
     }
   }
   const T = g.theory, r = T?.rhythm ? shelf88().get(T.rhythm) : null; if (!r) return g;   // (a rhythm of the theory shelf: a timeline all keep to, or a cycle)
@@ -5262,8 +5265,11 @@ function startsOf(notes) {
   return [...at.keys()].sort((a, b) => a - b).map(s => /** @type {BandPatternNote[]} */ (at.get(s)).sort((a, b) => when(a) - when(b)));
 }
 /** One pass of a pattern: its notes with their words, taken from the lines. q: { lines, i: the line, at: its syllable }.
- * @param {BandPatternNote[]} notes @param {{ lines: string[][], i: number, at: number }} q @param {number} step seconds @returns {BandPatternNote[]} */
-function layLines(notes, q, step) {
+ * @param {BandPatternNote[]} notes @param {{ lines: string[][], i: number, at: number }} q @param {number} step seconds
+ * @param {number} [bar] a bar's steps, where the line follows the chords: a note said again over a barline would move to the new chord
+ * @returns {BandPatternNote[]} */
+function layLines(notes, q, step, bar = 0) {
+  const stays = (/** @type {BandPatternNote} */ n) => !bar || Math.floor(n.s / bar) === Math.floor((n.s + n.l - (n.l >> 1)) / bar);
   const out = notes.map(n => { const c = Object.assign({}, n); delete c.w; return c; }), all = startsOf(out), phrases = /** @type {BandPatternNote[][][]} */ ([]);
   const endOf = (/** @type {BandPatternNote[]} */ k) => Math.max(...k.map(n => n.s + n.l));
   let end = -9;
@@ -5292,7 +5298,7 @@ function layLines(notes, q, step) {
       if (say.length && rest.length > room) break;
       // a syllable or two too many: a long note is said twice, the last one last
       for (let over = rest.length - room; !say.length && over > 0 && over <= 2; --over) {
-        const long = slots.map((k, i) => ({ k: k[k.length - 1], i })).filter(x => (x.k.l >> 1) * step >= QUICK && (x.k.l - (x.k.l >> 1)) * step >= SAYS && (x.i + 1 < slots.length || x.k.l >= 8)).sort((a, b) => b.k.l - a.k.l || a.i - b.i)[0];
+        const long = slots.map((k, i) => ({ k: k[k.length - 1], i })).filter(x => stays(x.k) && (x.k.l >> 1) * step >= QUICK && (x.k.l - (x.k.l >> 1)) * step >= SAYS && (x.i + 1 < slots.length || x.k.l >= 8)).sort((a, b) => b.k.l - a.k.l || a.i - b.i)[0];
         if (!long) break;
         const half = long.k.l >> 1, second = Object.assign({}, long.k, { s: long.k.s + long.k.l - half, l: half, o: 0 });
         long.k.l -= half; out.push(second); slots.splice(long.i + 1, 0, [second]);
@@ -5313,13 +5319,15 @@ function layLines(notes, q, step) {
   return out.sort((a, b) => a.s - b.s || a.n - b.n);
 }
 /** One who sings with the lead has the lead's words where they sing together; one who answers or throws the line back has its
- * own words, from the same lines. @param {BandPatternNote[]} notes @param {BandPatternNote[]} lead @param {{ lines: string[][], i: number, at: number }} q @param {number} step @returns {BandPatternNote[]} */
-function layWith(notes, lead, q, step) {
+ * own words, from the same lines. @param {BandPatternNote[]} notes @param {BandPatternNote[]} lead @param {{ lines: string[][], i: number, at: number }} q @param {number} step @param {number} [bar] @returns {BandPatternNote[]} */
+function layWith(notes, lead, q, step, bar) {
   const out = notes.map(n => { const c = Object.assign({}, n); delete c.w; return c; }), ks = startsOf(out), said = new Map(startsOf(lead).map(k => [k[0].s, k[0].w]));
-  if (ks.filter(k => said.has(k[0].s)).length < ks.length * 0.6) return layLines(notes, q, step);
+  if (ks.filter(k => said.has(k[0].s)).length < ks.length * 0.6) return layLines(notes, q, step, bar);
   for (const k of ks) k[0].w = said.get(k[0].s);
   // (the lead says a word inside a long note: so do they)
-  for (const [s, w] of said) if (w && !out.some(n => n.s === s)) for (const n of out.filter(x => x.s < s && x.s + x.l > s)) { out.push(Object.assign({}, n, { s, l: n.s + n.l - s, o: 0, w })); n.l = s - n.s; }
+  // (not over a barline where the line follows the chords: what is said again would move to the new one)
+  const holds = (/** @type {BandPatternNote} */ x, /** @type {number} */ s) => x.s < s && x.s + x.l > s && (!bar || Math.floor(x.s / bar) === Math.floor(s / bar));
+  for (const [s, w] of said) if (w && !out.some(n => n.s === s)) for (const n of out.filter(x => holds(x, s))) { out.push(Object.assign({}, n, { s, l: n.s + n.l - s, o: 0, w })); n.l = s - n.s; }
   for (const n of out) if (!n.w) delete n.w;
   return out.sort((a, b) => a.s - b.s || a.n - b.n);
 }
@@ -5375,7 +5383,8 @@ function singWords(out, t, units, bank, custom, chop = false, rap = false, laid 
     let pat = out.tracks[t].patterns[p];
     const loops = Math.max(1, Math.round(u.bars * /** @type {number} */ (units.BN) / pat.len)), was = plain.get(p) || { notes: clone(pat.notes), subs: clone(pat.subs || []) };
     if (!was.notes.length) return;
-    const passes = /** @type {BandPatternNote[][]} */ ([]); for (let k = 0; k < Math.min(16, loops); ++k) { const lead = after?.[i]?.[k]; passes.push(lead ? layWith(was.notes, lead, q, step) : (chop || rap) && !after ? each(was.notes) : layLines(was.notes, q, step)); }
+    const bar = tr.follow && tr.follow !== 'OFF' ? Number(units.BN) : 0;
+    const passes = /** @type {BandPatternNote[][]} */ ([]); for (let k = 0; k < Math.min(16, loops); ++k) { const lead = after?.[i]?.[k]; passes.push(lead ? layWith(was.notes, lead, q, step, bar) : (chop || rap) && !after ? each(was.notes) : layLines(was.notes, q, step, bar)); }
     if (heSings && !chop && !rap) passes.forEach((p, k) => { passes[k] = plainly(p, step); });
     laid[i] = passes;
     const sig = JSON.stringify(passes);

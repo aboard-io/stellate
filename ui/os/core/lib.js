@@ -182,18 +182,82 @@ function liveInstrumentOf(tr) {
   for (const ep of list) if (ep && (ep.isInstrument || ep.slot === 0)) return ep;
   return list.find(Boolean) || null;
 }
-/** Only live hosted plug-in descriptors (first live instrument + track inserts), never kindWas.PLUGIN.
+/** Only live hosted plug-in descriptors (first live instrument + track inserts), never kindWas.PLUGIN, and where each is.
  * @param {RawSong | null | undefined} song */
 function* livePluginDescriptors(song) {
   for (const [t, tr] of (song?.tracks || []).entries()) {
     if (!tr) continue;
     const inst = liveInstrumentOf(tr);
-    if (inst) yield { t, p: inst, isInst: true, slot: inst.slot ?? 0 };
+    if (inst) yield { t, p: inst, isInst: true, slot: inst.slot ?? 0, path: ['tracks', t, 'extPlugins', (tr.extPlugins || []).indexOf(inst)] };
     for (const [k, ins] of (tr.inserts || []).entries()) {
-      if (ins?.ext) yield { t, p: ins.ext, isInst: false, slot: k };
+      if (ins?.ext) yield { t, p: ins.ext, isInst: false, slot: k, path: ['tracks', t, 'inserts', k, 'ext'] };
     }
   }
 }
+// ---- what a hosted plug-in last gave of itself. It is told to the song with no step of undo, and undo does not take it away.
+/** by uid @type {Map<string, { ref: string, pluginId: string }>} */
+const captured = new Map();
+/** where the plug-in UID is in the song now, or null @param {string | undefined} uid */
+M.findPlugin = uid => {
+  if (uid) for (const x of livePluginDescriptors(M.song)) if (x.p.uid === uid) return x;
+  return null;
+};
+/** what the host's answer says of one plug-in @param {S88CaptureStatesResult | null | undefined} cap @param {string} addr @param {string | undefined} pluginId */
+const capturedRef = (cap, addr, pluginId) => {
+  const ref = cap?.refs?.[addr];
+  return typeof ref === 'string' && ref && pluginId && cap?.plugins?.[addr] === pluginId ? ref.slice(0, 96) : '';
+};
+/** the song's live plug-ins are given the state the host has just saved of each. No step of undo */
+M.stampPluginStates = cap => {
+  /** @type {Op[]} */ const ops = [];
+  for (const { t, p, isInst, slot, path } of livePluginDescriptors(M.song)) {
+    const ref = capturedRef(cap, M.pluginAddress(t, { slot, isInstrument: isInst, ...(p.uid ? { uid: p.uid } : {}) }), p.pluginId);
+    if (!ref) continue;
+    trustedStateRefs.add(ref);
+    if (p.uid) captured.set(p.uid, { ref, pluginId: p.pluginId || '' });
+    if (ref !== p.stateRef) ops.push(window.S88Ops.set([...path, 'stateRef'], ref));
+  }
+  return ops.length > 0 && window.S88Doc.dispatch(ops, { history: false, source: 'engine', label: 'CAPTURE PLUGIN STATE' });
+};
+// Whatever takes a plug-in out of the song (a command of any room, a sound put over it, a trial), the host is asked for its
+// state first: the question is on its way before the song without it (os/doc/store.js)
+M.pluginsLeave = (before, after) => {
+  if (before.tracks === after.tracks || !M.host?.captureStates) return;
+  /** @type {Map<string, string>} */ const left = new Map();
+  for (const { p } of livePluginDescriptors(before)) if (p.uid) left.set(p.uid, p.pluginId || '');
+  if (!left.size) return;
+  for (const { p } of livePluginDescriptors(after)) if (p.uid) left.delete(p.uid);
+  if (!left.size) return;
+  for (const uid of left.keys()) captured.delete(uid);
+  const song = window.S88Doc.standing().song;
+  void M.host.captureStates().then(cap => {
+    /** @type {Record<string, string>} */ const refs = {};
+    /** @type {Record<string, string>} */ const plugins = {};
+    for (const [uid, pluginId] of left) {
+      const ref = capturedRef(cap, uid, pluginId);
+      if (!ref) continue;
+      trustedStateRefs.add(ref);
+      captured.set(uid, { ref, pluginId });
+      refs[uid] = ref; plugins[uid] = pluginId;
+    }
+    // (undone already, before the host answered)
+    if (window.S88Doc.standing().song === song) M.stampPluginStates({ refs, plugins });
+  });
+};
+M.pluginsBack = (now, song) => {
+  if (!captured.size || now.tracks === song.tracks) return song;
+  /** @type {Map<string, string>} */ const here = new Map();
+  for (const { p } of livePluginDescriptors(now)) if (p.uid) here.set(p.uid, p.stateRef || '');
+  /** @type {Op[]} */ const ops = [];
+  for (const { p, path } of livePluginDescriptors(song)) {
+    const last = p.uid ? captured.get(p.uid) : undefined;
+    if (!p.uid || !last || last.pluginId !== p.pluginId || last.ref === p.stateRef) continue;
+    // (a state that was put there by hand since is an edit like any other)
+    if (here.has(p.uid) && here.get(p.uid) !== last.ref) continue;
+    ops.push(window.S88Ops.set([...path, 'stateRef'], last.ref));
+  }
+  return ops.length ? window.S88Ops.applyAll(song, ops) : song;
+};
 /** All hosted plug-in descriptors (including stashed kindWas.PLUGIN) for preserving media & saved blobs.
  * @param {RawSong | null | undefined} song */
 function* pluginDescriptors(song) {
@@ -631,28 +695,20 @@ L.songFromPNG = async bytes => {
   if (M.lastOpenWarnings.length && Host && typeof Host.say === 'function') {
     Host.say(M.lastOpenWarnings[0] || 'Skipped a corrupt plug-in state chunk.');
   }
-  /** @type {string[]} */
-  const untrustedRefs = [];
-  if (r.extStates) {
-    for (const [ref, blob] of Object.entries(r.extStates)) {
-      if (!ref || !(blob instanceof Uint8Array) || !blob.length) continue;
-      extStateBlobs.set(ref, blob);
-      await idbPutExtState(ref, blob);
-      if (M.host?.saveStateBlob) {
-        const savedRef = await M.host.saveStateBlob(P.toB64(blob));
-        if (!savedRef && M.hosting) {
-          M.lastOpenWarnings.push('Could not save plug-in state blob ' + ref + ' to disk.');
-        }
-      }
-      if (!trustedStateRefs.has(ref)) {
-        M.pendingStateApproval ||= new Set();
-        M.pendingStateApproval.add(ref);
-        untrustedRefs.push(ref);
+  const states = Object.entries(r.extStates || {}).filter(([ref, blob]) => ref && blob instanceof Uint8Array && blob.length);
+  const untrustedRefs = states.map(([ref]) => ref).filter(ref => !trustedStateRefs.has(ref));
+  for (const ref of untrustedRefs) (M.pendingStateApproval ||= new Set()).add(ref);
+  // (the host writes down that they are a stranger's before it has any of them on its disk)
+  if (untrustedRefs.length && M.host?.markStateUntrusted) await M.host.markStateUntrusted(untrustedRefs);
+  for (const [ref, blob] of states) {
+    extStateBlobs.set(ref, blob);
+    await idbPutExtState(ref, blob);
+    if (M.host?.saveStateBlob) {
+      const savedRef = await M.host.saveStateBlob(P.toB64(blob));
+      if (!savedRef && M.hosting) {
+        M.lastOpenWarnings.push('Could not save plug-in state blob ' + ref + ' to disk.');
       }
     }
-  }
-  if (untrustedRefs.length && M.host?.markStateUntrusted) {
-    await M.host.markStateUntrusted(untrustedRefs);
   }
   const song = readWithSamples(JSON.parse(r.json), r.samples.length);
   const o = await restoreSamples(song,r.samples);

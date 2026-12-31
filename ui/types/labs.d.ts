@@ -939,3 +939,101 @@ interface S88MachinePlateApi {
   over(n: number, d: number): PlateRate;
   mod(v: number, m: number): number;
 }
+
+/** ui/os/core/lab-shapes.js: two figures over one scale, and the score they play */
+interface ShapesState { mask: number; motion: string; variation: number; seed: number }
+interface LabStates { shapes: ShapesState }
+interface ShapesVertex { index: number; x: number; y: number; on: boolean; n: number }
+interface ShapesFigure { name: string; index: number; vertices: ShapesVertex[]; /** the corner sounding, or -1 */ current: number }
+interface ShapesScore extends ShapesState {
+  len: number;
+  pulse: number;
+  playing: boolean;
+  track: number;
+  shapes: ShapesFigure[];
+  notes: SeqNote[];
+}
+interface S88ShapesApi {
+  snapshot(song?: Song, state?: unknown, t?: number): ShapesScore;
+  play(t: number): void;
+  stop(): void;
+  on(shape: number, index: number): boolean;
+  /** the eighth being played, or -1 */
+  pulse(): number;
+}
+declare var S88Shapes: S88ShapesApi;
+
+/** a command of a lab (A.labCommands): any command, or one of the lab's own acts */
+interface LabCommandSpec extends Partial<CommandSpec> {
+  id: string;
+  act?: string;
+  choices?(state: object, args: CommandArgs): unknown[];
+}
+interface S88AppApi {
+  labCommands(id: string, o: { what: string; icon?: string; track?: boolean; writes?: string[] }, list: LabCommandSpec[]): void;
+  /** the track a lab's sound or notes go to, -1 for none */
+  labTrack(t: number | null | undefined, prefer?: number): number;
+  /** a lab's notes as a new pattern on track t, as ops */
+  labNotes(t: number, name: string, notes: SeqNote[], len: number, more?: object): Op[];
+}
+
+/** ui/shapes-map.js and ui/shapes-lab.js: the same commands for Atlas, the instrument and a rehearsal */
+type ShapesView = import('../../types/command-map.js').CommandView;
+interface ShapesMap extends CommandGraphMap {
+  score(): ShapesScore;
+  views(): ShapesView[];
+}
+type CommandGraphMap = import('../lib/command-graph/index.js').CommandMap;
+interface ShapesHost { getSong(): Song; selectedTrack(): number }
+declare var S88ShapesMap: (track: () => number) => ShapesMap;
+declare var S88ShapesLab: {
+  mount(container: HTMLElement, host: ShapesHost,
+    createAtlas?: (box: HTMLElement, map: ShapesMap,
+      options: import('../../types/command-map.js').CommandAtlasOptions) => { destroy(): void }): Promise<void>;
+  stop(): void;
+};
+
+/** ui/tutorials/card.js: a lesson as data, and what a step looks for in the song. Everything counts from 1 */
+interface LessonCheck {
+  part?: number; track?: number; drum?: number; own?: boolean;
+  parts?: number; meter?: string;
+  /** bars heard, or the parts heard in this order */ listen?: number | number[];
+}
+/** a note as it is written: [step, name, length, velocity], or the step of a drum */
+type LessonNote = number | [step: number, name?: string | number, length?: number, velocity?: number];
+/** what a step's button does */
+interface LessonMove {
+  say?: string; run?: string; args?: CommandArgs;
+  notes?: LessonNote[]; drum?: number; from?: number; own?: boolean | undefined;
+}
+interface LessonStep {
+  fact: string; check: LessonCheck; at: string; do: LessonMove;
+  goal: string; why: string; ask: string; recap: string;
+  focus?: string | string[] | undefined; after?: string[]; priority?: number;
+}
+/** a step of a planned lesson, before it is bound to the editor */
+interface LessonDraft extends Partial<LessonStep> {
+  fact: string; check: LessonCheck;
+  example?: Exclude<LessonNote, number>[];
+}
+interface LessonStart { bpm?: number; key?: string; scale?: string; len?: number; bars?: number; chords?: [string, string, number][]; sounds?: [number, string, number?][] }
+interface Lesson {
+  title: string; about: string; finish: string; steps: LessonStep[];
+  copy?: string; order?: number; song?: string; start?: LessonStart;
+  plans?: (string | { wait: string })[][];
+}
+interface LessonGesture {
+  front?: { section: number; track: number; pattern: number } | undefined;
+  commands: { id: string; args: CommandArgs }[];
+}
+interface S88LessonApi {
+  read(source: string): Promise<Lesson>;
+  prepared(song: Song, start: LessonStart | undefined): Song;
+  compile(lesson: Lesson, id: string): CompiledGoal;
+  /** the commands of a step as the song stands; null when its place is not there */
+  gesture(step: LessonStep, song: Song, move?: LessonMove): LessonGesture | null;
+  achieved(step: LessonStep, song: Song, done: boolean): boolean;
+  assess(goal: CompiledGoal, lesson: Lesson, song: Song,
+    observe: (fact: string) => boolean | undefined): ReturnType<GoalEngine['assess']>;
+}
+declare var S88Lesson: S88LessonApi;
