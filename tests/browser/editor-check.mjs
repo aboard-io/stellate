@@ -4,7 +4,7 @@ import { chromium } from './site.mjs';
 import { room } from './room.mjs';
 const browser = await chromium.launch(), errors = [], page = await room(browser, 'room:script', { errors, viewport: { width: 1440, height: 900 } });
 try {
-  const area = '[data-k=script-text]', told = () => page.evaluate(() => document.querySelector('.r-script').innerText), says = async (text, want) => { await page.fill(area, text); await page.waitForFunction(w => new RegExp(w).test(document.querySelector('.r-script').innerText), want, { timeout: 8000 }).catch(async () => { throw new Error('not said: ' + want + '\n' + (await told()).slice(0, 600)); }); console.log('ok   ' + want); };
+  const area = '[data-k=script-text] .cm-content', told = () => page.evaluate(() => document.querySelector('.r-script').innerText), says = async (text, want) => { await page.fill(area, text); await page.waitForFunction(w => new RegExp(w).test(document.querySelector('.r-script').innerText), want, { timeout: 8000 }).catch(async () => { throw new Error('not said: ' + want + '\n' + (await told()).slice(0, 600)); }); console.log('ok   ' + want); };
   await page.fill(area, 'song.bpm value=91'); await page.waitForTimeout(300);
   await says('song.bpm value=90\nsong.bmp value=90', 'Did you mean song\\.bpm');
   await says('song.bpm valeu=90', 'Try value= instead of valeu=');

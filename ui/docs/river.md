@@ -40,7 +40,7 @@ To hear the wait in the song itself:
 4. Press Space.
    The chorus starts. At bar 37 the melody comes in.
 
-The script of the song is in [the source of RIVER](#spl:songs/river/in). It has the notes as lists, in the form that [The song format](song-format.md) describes.
+[The song format](song-format.md) describes how the song keeps its notes.
 
 ## 1. The round of chords
 

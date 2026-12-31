@@ -93,25 +93,14 @@ function editor({ src, changed, run }) {
   const cm = CM.mount(el, {
     doc: src,
     ariaLabel: msg('script-script'),
+    ariaDescribedBy: 'script-editor-keys',
     complete(text, pos, explicit) {
       const r = Ide.getCompletions(text, pos, text, '', 'SCRIPT', 'spl');
-      if (!explicit && !r.word) return null;
-      const items = (r.items || []).filter(x => x.insert).slice(0, 24);
-      if (!items.length) return null;
-      return {
-        from: pos - (r.word ? r.word.length : 0),
-        options: items.map(x => ({
-          label: x.label,
-          apply: x.insert,
-          detail: x.sig !== x.label ? plain(x.sig || '') : '',
-          info: plain(x.doc || ''),
-        })),
-      };
+      return explicit || r.word ? CM.fromIde(r, pos, plain) : null;
     },
     onChange(text) { bad = null; changed(text); clearTimeout(timer); timer = setTimeout(check, 320); },
     onRun: run,
     onFormat: () => tidy(),
-    onEscape: () => { const b = el.closest('.nroom')?.querySelector('[data-k=script-run]'); if (b instanceof HTMLElement) b.focus(); },
   });
   const syncDiag = () => {
     const items = [];
@@ -144,7 +133,7 @@ function editor({ src, changed, run }) {
   const goLine = n => cm.goLine(n);
   const set = text => { cm.setValue(text); check(); };
   check();
-  return { el, says, ta: cm.dom, set, show, check, tidy, close() { clearTimeout(timer); cm.destroy(); }, get value() { return cm.value; } };
+  return { el, says, keys: h('p', { class: 'sr-only', id: 'script-editor-keys' }, msg('script-editor-keys')), set, put: cm.setValue, show, check, tidy, close() { clearTimeout(timer); cm.destroy(); }, get value() { return cm.value; } };
 }
 
 // ---- the console: one line at a time, on the open song
@@ -162,11 +151,29 @@ function consoleHost(g) {
       await root.S88GenreBook.repl(text, push, links, { ready: async () => {}, composeGenre: (n, seed) => A.bandMake(n, seed || 1), openComposed: (s, n, hear) => { if (g.openSong(clone(s), n) && hear) g.play(); }, openGenre: k => g.enter('room:compose?genre=' + root.S88GenreBook.record(k).name) }); } };
 }
 let repl = null; const lines = [];
+/** What is typed is kept at once, and once more before the page goes. The store is slow for a long script, so it is written a
+ * moment after the last key; `now` is for everything that may end the room: a change of view, closing, a reload.
+ * @param {() => void} write @param {number} [wait] */
+function keeper(write, wait = 400) {
+  let timer = 0;
+  const now = () => { clearTimeout(timer); timer = 0; write(); };
+  const hide = () => { if (timer) now(); };
+  root.addEventListener('pagehide', hide);
+  document.addEventListener('visibilitychange', hide);
+  return {
+    now,
+    soon() { clearTimeout(timer); timer = setTimeout(now, wait); },
+    close() { now(); root.removeEventListener('pagehide', hide); document.removeEventListener('visibilitychange', hide); },
+  };
+}
+const TYPED = 's88.console-typed'; // { line }: what stands in the prompt
 function consoleBox(g) {
   if (!repl) repl = root.S88Repl.create(consoleHost(g));
   const log = h('div', { class: 'log', role: 'log', 'aria-live': 'polite', 'aria-relevant': 'additions', 'aria-label': msg('script-console'), 'data-scroll': 'console' });
-  const live = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
-  const sug = h('div', { class: 'sug', id: 'spl-line-help', 'aria-label': 'Suggestions' }), at = h('label', { for: 'spl-line' });
+  // (the log says what is added to it by itself; this is for the one thing that adds nothing)
+  const live = h('div', { class: 'sr-only', role: 'status' });
+  const hint = h('small'), sug = h('div', { class: 'sug', role: 'group', 'aria-label': msg('script-suggestions') });
+  const at = h('span', { class: 'at', id: 'spl-line-at', onclick: () => focusVal() }), about = 'spl-line-at spl-line-keys';
   const inpHost = h('div', { class: 'cm-repl-host', 'data-k': 'console' });
   const CM = root.S88SplCodeMirror;
   let prompt = null;
@@ -176,28 +183,26 @@ function consoleBox(g) {
   const focusVal = () => { if (prompt) prompt.focus(); else if (fallback) fallback.focus(); };
   const clearDiag = () => { if (prompt) prompt.setDiagnostics([]); };
   const take = t => { setVal(t); clearDiag(); focusVal(); look(); };
-  const linkRe = /(#\/docs\/[a-z0-9_/-]+|#room:[a-z0-9_:/-]+|#lab:[a-z0-9_:/-]+)/gi;
   const renderText = text => {
     const s = String(text || '');
-    if (!linkRe.test(s)) return s;
-    linkRe.lastIndex = 0;
     const out = [];
-    let last = 0, m;
-    while ((m = linkRe.exec(s))) {
-      if (m.index > last) out.push(s.slice(last, m.index));
-      const href = m[1];
-      out.push(h('a', { class: 'link', href, onclick: e => { e.preventDefault(); if (href.startsWith('#/docs/')) root.location.hash = href; else g.enter(href.slice(1)); } }, href));
-      last = m.index + href.length;
+    let last = 0;
+    for (const m of s.matchAll(root.S88ReplLine.ADDRESS)) {
+      const to = root.S88ReplLine.place(m[0]);
+      if (!to) continue;
+      out.push(s.slice(last, m.index), h('a', { class: 'link', href: to.text, onclick: e => { e.preventDefault(); g.enter(to.id); } }, to.text));
+      last = m.index + m[0].length;
     }
     if (last < s.length) out.push(s.slice(last));
     return out;
   };
   const line = x => h('div', { class: 'l-' + x.kind }, x.line ? h('button', { type: 'button', class: 'link', onclick: () => take(x.line) }, x.text) : renderText(x.text), x.made ? root.S88ReplLine.picture(x.lineText ? { ...x.made, lineText: x.lineText } : x.made, take) : null);
+  let wrong = ''; // the last fault this line has met
   const push = (kind, text) => {
     const s = typeof text === 'string' ? text : String(text && text.text || text || '');
     const x = { kind, text: s, made: text && text.made, line: text && text.line, lineText: text && text.lineText };
     lines.push(x); if (lines.length > 400) lines.shift(); log.append(line(x)); log.scrollTop = 1e6;
-    if (kind === 'err' || kind === 'out') live.textContent = s.slice(0, 320);
+    if (kind === 'err') wrong = s;
   };
   const previousList = A.consoleList;
   const list = A.consoleList = text => log.isConnected && (push('out', text), true);
@@ -205,34 +210,42 @@ function consoleBox(g) {
     const v = getVal(), r = v.trim() ? repl.suggest(v) : null;
     const items = r ? r.items.slice(0, 6) : root.S88ReplLine.starts().concat([
       ['help', msg('script-try-help')],
-      ['labs', 'List all 10 Effect Labs, Voice Lab, and Canvas'],
-      ['intel', 'Read the song: its mix, stage, tuning and labs'],
-      ['genres', 'Browse & search genres'],
+      ['labs', msg('script-try-labs')],
+      ['intel', msg('script-try-intel')],
+      ['genres', msg('script-try-genres')],
       ['= c4 e g', msg('script-try-notes')],
       ['bpm 120', msg('script-try-tempo')],
     ].map(([l, d]) => ({ label: l, insert: l, desc: d })));
-    sug.replaceChildren(...items.map(i => h('button', { type: 'button', class: 'pl-b pl-q', title: i.desc || null, onclick: () => take(i.insert) }, i.label)), h('small', null, r && r.help ? plain(typeof r.help === 'string' ? r.help : [r.help.syntax, r.help.desc].filter(Boolean).join('. ')) : 'Tab: complete · Shift+Enter: newline · ↑/↓: history'));
+    sug.replaceChildren(...items.map(i => h('button', { type: 'button', class: 'pl-b pl-q', title: i.desc || null, onclick: () => take(i.insert) }, i.label)), hint);
+    hint.textContent = r && r.help ? plain(typeof r.help === 'string' ? r.help : [r.help.syntax, r.help.desc].filter(Boolean).join('. ')) : msg('script-hint-keys');
   };
   let busy = false;
   const go = async () => {
     const v = getVal().trim(); if (!v || busy) return;
-    busy = true; setVal(''); clearDiag();
-    if (/^clear$/i.test(v)) { lines.length = 0; log.replaceChildren(); live.textContent = 'Console cleared.'; }
-    else try {
-      A.U.track = g.U.t; A.U.arrange.at = g.U.k;
-      const r = await repl.run(v, push);
-      if (r && r.prefill) { setVal(r.prefill); if (prompt) prompt.setDiagnostics([{ line: 1, message: live.textContent || 'Check command', severity: 'error' }]); }
-    } catch (e) {
-      push('err', e.message);
-      if (prompt) prompt.setDiagnostics([{ line: 1, message: e.message, severity: 'error' }]);
+    busy = true; setVal(''); clearDiag(); wrong = ''; live.textContent = '';
+    if (/^clear$/i.test(v)) { lines.length = 0; log.replaceChildren(); live.textContent = msg('script-console-cleared'); }
+    else {
+      let back = '';
+      try {
+        A.U.track = g.U.t; A.U.arrange.at = g.U.k;
+        back = (await repl.run(v, push))?.prefill || '';
+      } catch (e) { push('err', e.message); back = v; }
+      if (gone && back && !read(TYPED).line) write(TYPED, { line: back });
+      if (gone) return;
+      // (a line written while this one ran stays)
+      if (back && !getVal()) { setVal(back); if (prompt && wrong) prompt.setDiagnostics([{ line: 1, message: wrong, severity: 'error' }]); }
     }
-    busy = false; look(); where(); focusVal();
+    busy = false; look(); where();
+    if (!document.activeElement || document.activeElement === document.body || box.contains(document.activeElement)) focusVal();
   };
+  let gone = false;
+  const kept = keeper(() => write(TYPED, { line: getVal() })), typed = String(read(TYPED).line || '');
   if (CM && typeof CM.mountRepl === 'function') {
     prompt = CM.mountRepl(inpHost, {
       id: 'spl-line',
       ariaLabel: msg('script-console'),
-      ariaDescribedBy: 'spl-line-help',
+      ariaDescribedBy: about,
+      doc: typed,
       placeholder: msg('script-one-line-try-bpm-120'),
       complete(text, pos) {
         const r = repl.suggest(text.slice(0, pos));
@@ -249,18 +262,18 @@ function consoleBox(g) {
           })),
         };
       },
-      onChange() { clearDiag(); look(); },
+      onChange() { clearDiag(); look(); kept.soon(); },
       onSubmit: go,
-      onHistUp: () => repl.histUp(),
-      onHistDown: () => repl.histDown(),
+      onHistUp: now => repl.histUp(now),
+      onHistDown: now => repl.histDown(now),
     });
   } else {
-    fallback = h('input', { class: 'pl-in', id: 'spl-line', 'aria-describedby': 'spl-line-help', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: msg('script-one-line-try-bpm-120') });
-    fallback.addEventListener('input', look);
+    fallback = h('input', { class: 'pl-in', id: 'spl-line', 'aria-label': msg('script-console'), 'aria-describedby': about, value: typed, autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: msg('script-one-line-try-bpm-120') });
+    fallback.addEventListener('input', () => { look(); kept.soon(); });
     fallback.addEventListener('keydown', e => {
       e.stopPropagation();
       if (e.key === 'Enter') { e.preventDefault(); go(); }
-      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setVal(e.key === 'ArrowUp' ? repl.histUp() : repl.histDown()); look(); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setVal(e.key === 'ArrowUp' ? repl.histUp(getVal()) : repl.histDown(getVal())); look(); }
       else if (e.key === 'Tab' && !e.shiftKey && getVal().trim()) { const i = repl.suggest(getVal()).items[0]; if (i && i.insert !== getVal()) { e.preventDefault(); setVal(i.insert); look(); } }
       else if (e.key === 'Escape') { if (getVal()) { setVal(''); look(); } else fallback.blur(); }
     });
@@ -268,7 +281,10 @@ function consoleBox(g) {
   }
   const where = () => { at.textContent = (M.song.tracks[g.U.t] ? g.nice(M.song.tracks[g.U.t].name) : '') + ', ' + g.secName(g.U.k); };
   for (const x of lines) log.append(line(x)); look(); root.S88ReplLine.library().then(() => { if (!getVal()) look(); }); where(); setTimeout(() => { log.scrollTop = 1e6; });
-  return { el: h('section', { class: 'con rcard', 'aria-label': msg('script-console') }, live, log, sug, h('div', { class: 'ask' }, at, inpHost, h('button', { type: 'button', class: 'pl-b', onclick: go }, msg('script-do-it')))), where, close() {
+  const box = h('section', { class: 'con rcard', 'aria-label': msg('script-console') }, live, log, sug, h('p', { class: 'sr-only', id: 'spl-line-keys' }, msg('script-console-keys')), h('div', { class: 'ask' }, at, inpHost, h('button', { type: 'button', class: 'pl-b', onclick: go }, msg('script-do-it'))));
+  return { el: box, where, close() {
+    kept.close();
+    gone = true;
     if (prompt) prompt.destroy();
     if (A.consoleList !== list) return;
     if (previousList) A.consoleList = previousList;
@@ -289,8 +305,10 @@ root.S88Rooms.made.script = async (el, g, id) => {
   const rawMine = /^(?:spl:mine|macros)\//.test(id) ? id.replace(/^(?:spl:mine|macros)\//, '') : null;
   const mine = rawMine ? (own.find ? own.find(rawMine) || rawMine : rawMine) : null;
   const e = g.browse.get(id), path = e && e.src && e.src.path; let name = mine || (e ? e.name : msg('script-new-script')), first = mine ? own.get(mine) || EMPTY : EMPTY, busy = '', hearing = false, last = null, made = null, values = {}, result = null, timer = 0, gone = false;
+  // (an address of a script that is not in the library is told, never opened as an empty one)
+  if (!e && !mine && /^spl:/.test(id) && read(DRAFT)[id] == null) throw new Error(msg('script-its-file-is-not-here'));
   if (path) { const r = await fetch(path); if (!r.ok) throw new Error(msg('script-its-file-is-not-here')); first = (await r.text()).replace(/\r/g, ''); }
-  const draft = read(DRAFT)[id], bar = h('div', { class: 'rbar pairs' }), side = h('div', { class: 'beside', 'data-scroll': 'side' });
+  const BEFORE = id + ' before the builder', draft = read(DRAFT)[id], bar = h('div', { class: 'rbar pairs' }), side = h('div', { class: 'beside', 'data-scroll': 'side' });
   const desk = document.createElement('div');
   desk.className = 'fill desk';
   const abHost = document.createElement('div');
@@ -303,7 +321,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
   };
   /** @type {import('./types/spl-builder.js').S88SplBuilderInstance | null} */
   let abInst = null;
-  let keepIt = 0, abMode = /^spl:apps\//.test(id), abLoading = false, startedHere = false;
+  let foreign = false, abMode = /^spl:apps\//.test(id), abLoading = false, startedHere = false;
   if (/^spl:apps\//.test(id) && !path) {
     const tplId = id.slice(9);
     const mod = await import('./kits/spl-kit/builder.mjs');
@@ -312,13 +330,20 @@ root.S88Rooms.made.script = async (el, g, id) => {
   }
   const con = consoleBox(g);
   const ed = editor({ src: draft ?? first, run: () => run(), changed(src) {
-    clearTimeout(keepIt);
-    keepIt = setTimeout(save, 400);
+    kept.soon();
     values = {};
     if (mine) made = A.macroQuestions(src);
     if (result && !hearing) { result = null; last = null; draw(); }
     else if (mine || tested() !== !!bar.querySelector('[data-k=script-test]')) draw();
   } });
+  /** what the builder writes, and what is typed in its own code, is the script from then on. A script that was no app is set aside
+   * the first time: it is in the menu More @param {string} text */
+  const fromBuilder = text => {
+    if (ed.value === text) return;
+    if (foreign && ed.value.trim()) write(DRAFT, { ...read(DRAFT), [BEFORE]: ed.value });
+    foreign = false;
+    ed.put(text);
+  };
   const isAppSrc = () => /^\s*use\s+"app"/m.test(ed.value) || /^spl:apps\//.test(id);
   async function ensureBuilder() {
     if (abInst || abLoading || gone) return;
@@ -342,7 +367,8 @@ root.S88Rooms.made.script = async (el, g, id) => {
         palette, workshop,
         ...(isAppSrc() ? { initialSpl: ed.value } : {}),
         t: abMsg,
-        onSplChange(spl) { if (ed.value !== spl) { ed.set(spl); save(); } },
+        onSplChange: fromBuilder,
+        onDraft: fromBuilder,
         onPlay() { if (!call('playing')) { startedHere = true; call('play'); } },
         onStop() { if (startedHere && call('playing')) call('play'); startedHere = false; },
         onPlayNote(_vid, midi, vel) { const state = g.U;
@@ -362,6 +388,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
   /** @param {boolean} on */
   async function setBuilderMode(on) {
     abMode = Boolean(on);
+    foreign = abMode && !isAppSrc();
     desk.hidden = abMode;
     abHost.hidden = !abMode;
     if (abMode) {
@@ -372,7 +399,15 @@ root.S88Rooms.made.script = async (el, g, id) => {
   }
   const panels = () => (P().parse(ed.value).uses || []).includes('panels');
   if (mine) made = A.macroQuestions(ed.value);
-  const save = () => { clearTimeout(keepIt); const d = read(DRAFT); if (ed.value === first) delete d[id]; else d[id] = ed.value; write(DRAFT, d); };
+  let told = false;
+  const kept = keeper(() => {
+    const d = read(DRAFT);
+    if (ed.value === first) delete d[id]; else d[id] = ed.value;
+    if (write(DRAFT, d) || ed.value === first || told) return;
+    told = true;
+    g.say(msg('script-this-browser-would-not-keep-it'));
+  });
+  const save = kept.now;
   const settle = (what, r) => { busy = ''; if (gone) return; ed.show(r.ok ? null : { line: r.line || 0, error: r.error }); result = { what, ...r }; if (r.ok && r.vars) made = controls(r.vars); draw(); };
   async function run(again) {
     if (busy) return; busy = 'run'; draw(); if (panels()) { C.exec('spl.text', { value: ed.value }); A.U.track = g.U.t; A.U.arrange.at = g.U.k; const r = await A.splRun(ed.value); settle('panel', r); return; }
@@ -462,7 +497,8 @@ root.S88Rooms.made.script = async (el, g, id) => {
     '-', { label: msg('script-open-a-file'), go: file },
     { label: msg('script-save-to-a-file'), go: () => root.S88L.download(
       name.toLowerCase().replace(/[^\w]+/g, '-') + '.spl', new TextEncoder().encode(ed.value), 'text/plain') },
-    '-', !mine && ed.value !== first && { label: msg('script-put-it-back-as-it-came'), go: () => start(first) },
+    '-', read(DRAFT)[BEFORE] && { label: msg('script-before-the-builder'), go: () => { start(read(DRAFT)[BEFORE]); const d = read(DRAFT); delete d[BEFORE]; write(DRAFT, d); } },
+    !mine && ed.value !== first && { label: msg('script-put-it-back-as-it-came'), go: () => start(first) },
     ...own.all().length ? [{ head: msg('decks-yours') }, ...own.all().map(n => ({
       label: n, on: n === mine, go: () => g.enter('spl:mine/' + n) }))] : [],
     mine && '-',
@@ -480,10 +516,10 @@ root.S88Rooms.made.script = async (el, g, id) => {
       h('a',{href:resource[study[1]],target:'_blank',rel:'noopener noreferrer'},msg('script-explore-the-idea'))), panels() ? panelCard() : made && made.length ? h('section', { class: 'rcard' }, h('h3', null, msg('script-its-controls')), made.map(c => control(c, turn)), !last && !hearing ? h('p', { class: 'soft' }, msg('script-run-it-or-listen-and-move')) : null) : null, resultCard()].filter(Boolean)); el.classList.toggle('quiet', !side.children.length); }
   const prevChange = own.onChange;
   const onOwnChange = own.onChange = () => { prevChange?.(); if (!gone && !root.S88Plain.dragging && !busy) draw(); };
-  desk.append(h('section', { class: 'rcard sheet', 'aria-label': msg('script-the-script') }, ed.el, ed.says), side, con.el);
+  desk.append(h('section', { class: 'rcard sheet', 'aria-label': msg('script-the-script') }, ed.el, ed.keys, ed.says), side, con.el);
   desk.hidden = abMode; abHost.hidden = !abMode;
   el.append(bar, desk, abHost); draw();
-  if (abMode) ensureBuilder();
-  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { gone = true; save(); ed.close(); con.close(); abInst?.dispose(); abInst = null; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (own.onChange === onOwnChange) { if (prevChange) own.onChange = prevChange; else delete own.onChange; } if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if (!abMode && (ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
+  if (abMode) { foreign = !isAppSrc(); ensureBuilder(); }
+  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { gone = true; kept.close(); ed.close(); con.close(); abInst?.dispose(); abInst = null; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (own.onChange === onOwnChange) { if (prevChange) own.onChange = prevChange; else delete own.onChange; } if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if (!abMode && (ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
 };
 })(window);

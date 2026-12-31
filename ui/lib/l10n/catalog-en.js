@@ -11373,6 +11373,39 @@ spl-brief-source = Current SPL code
 spl-brief-reply = Return the updated SPL code so I can paste it into the editor.
 spl-builder-state = state.{ $key } = { $value }
 spl-builder-event = on_{ $name }
+line-explain = Explain
+line-explain-hide = Hide the explanation
+repl-cmd-docs = Where the manual tells of a subject
+repl-cmd-explain = What each piece of a song in one line does
+repl-cmd-genres = Find genres, with their tempo, scale and room
+repl-cmd-intel = What the open song is made of: its room, effects, tuning and player
+repl-cmd-lab = Put an effect on this track, or on the main mix, or open the voice or Canvas
+repl-cmd-labs = The effects, the voice and Canvas. labs ir lists the 25 rooms of VERBLAB
+repl-lab-bus = the bus { $name }
+repl-lab-canvas = Canvas is open. Manual: #manual.studios
+repl-lab-ir = No room is called { $name }. Type labs ir to see all 25.
+repl-lab-ir-only = { $name } takes no ir=. Only VERBLAB does.
+repl-lab-main = the main mix
+repl-lab-mix = mix= wants a number from 0 to 100, not { $value }.
+repl-lab-no-canvas = Canvas opens only in the page.
+repl-lab-no-voice = No track sings yet. Type kind voice to make this one sing.
+repl-lab-refused = The song did not take the change.
+repl-lab-same = Nothing to change: { $place } is set so already.
+repl-lab-set = { $what }: on { $place }.
+repl-lab-set-mix = { $what }: on { $place }, mix { $mix }%.
+repl-lab-track = this track
+repl-lab-unknown = No effect is called { $name }. Type labs to see them all.
+repl-lab-voice = The voice of { $name }. Manual: #manual.voices
+repl-lab-word = What is { $word }? After the effect come ir=, mix= and main.
+script-before-the-builder = The script from before the builder
+script-console-cleared = The console is empty
+script-console-keys = Enter runs the line. Shift+Enter starts a new line. Tab completes. Up and Down bring lines back. To leave with Tab or Shift+Tab, press Escape first. Escape twice empties the line.
+script-editor-keys = Tab indents and Shift+Tab takes it back. To leave with Tab or Shift+Tab, press Escape first.
+script-hint-keys = Tab completes. Shift+Enter: new line. Up: the last line
+script-suggestions = Suggestions
+script-try-genres = find a genre
+script-try-intel = what this song is made of
+script-try-labs = every effect, the voice and Canvas
 `,
 `-bpm = bpm
 -brand = Stellate

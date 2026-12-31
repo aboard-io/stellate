@@ -81,9 +81,7 @@ try {
   assert.ok(source);
   assert.match(source,/180, 122\)/);
   await page.locator('#code a[href*="room:script"]').click();
-  await page.locator('.r-script textarea').click({timeout:60000});
-  await page.keyboard.press('ControlOrMeta+a');
-  await page.evaluate(text=>document.execCommand('insertText',false,text),source);
+  await page.locator('.r-script [data-k=script-text] .cm-content').fill(source,{timeout:60000});
   await page.click('[data-k=script-run]');
   await page.waitForFunction(()=>{
     const engine = 'S88' in window && window.S88;

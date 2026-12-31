@@ -11,7 +11,7 @@
  *   string: string,
  *   start: number,
  * }} CmStream
- * @typedef {{ from: number, to: number, text: string }} CmLine
+ * @typedef {{ from: number, to: number, text: string, number: number }} CmLine
  * @typedef {{ lines: number, line(n: number): CmLine, lineAt(pos: number): CmLine, toString(): string }} CmDoc
  * @typedef {{ doc: CmDoc, selection: { main: { head: number, empty: boolean } } }} CmState
  * @typedef {{
@@ -19,6 +19,7 @@
  *   dom: HTMLElement,
  *   dispatch(...specs: object[]): void,
  *   focus(): void,
+ *   setTabFocusMode(to?: boolean | number): void,
  *   destroy(): void,
  * }} CmView
  * @typedef {{ from: number, to: number, severity: 'error' | 'warning' | 'info', message: string }} CmDiagnostic
@@ -36,8 +37,9 @@
  *     new(cfg: { state: object, parent: HTMLElement }): CmView,
  *     theme(spec: object): object,
  *     contentAttributes: { of(attrs: object): object },
- *     updateListener: { of(fn: (u: { docChanged: boolean, state: CmState }) => void): object },
+ *     updateListener: { of(fn: (u: { docChanged: boolean, selectionSet: boolean, focusChanged: boolean, state: CmState }) => void): object },
  *     domEventHandlers(handlers: object): object,
+ *     lineWrapping: object,
  *     scrollIntoView(pos: number, opts?: { y?: string }): object,
  *   },
  *   EditorState: { create(cfg: { doc: string, extensions: object[] }): object },
@@ -54,7 +56,7 @@
  *   syntaxHighlighting(style: object, opts?: { fallback?: boolean }): object,
  *   bracketMatching(): object,
  *   highlightActiveLine(): object,
- *   autocompletion(opts: { override: ((ctx: { state: CmState, pos: number, explicit: boolean }) => CmCompletionResult | null)[], activateOnTyping: boolean }): object,
+ *   autocompletion(opts: { override: ((ctx: { state: CmState, pos: number, explicit: boolean }) => CmCompletionResult | null)[], activateOnTyping: boolean, selectOnOpen?: boolean }): object,
  *   keymap: { of(bindings: readonly object[]): object },
  *   foldKeymap: readonly object[],
  *   historyKeymap: readonly object[],
@@ -65,6 +67,7 @@
  *   completionStatus(state: CmState): string | null,
  *   acceptCompletion(view: CmView): boolean,
  *   startCompletion(view: CmView): boolean,
+ *   closeCompletion(view: CmView): boolean,
  *   placeholder(text: string): object,
  *   setDiagnostics(state: CmState, diagnostics: CmDiagnostic[]): object,
  * }} CodeMirrorGlobal
@@ -235,6 +238,32 @@ function makeTheme(CM) {
   });
 }
 
+// Tab types in these editors, so it needs a way out: after Escape, Tab and Shift+Tab move on to what comes next or before,
+// until another key is pressed. (CodeMirror has this of itself, for two seconds; a number this large is until then.)
+const TAB_LEAVES = 1e9;
+
+/**
+ * What the machine's completions put in the text. An item of ui/wb-ide.js either finishes the word (`insert` is the rest of it) or
+ * stands in its place (`replace` is how many characters go).
+ * @param {{ word?: string, items?: readonly { label: string, insert?: string, replace?: number, sig?: string, doc?: string }[] }} found
+ * @param {number} pos
+ * @param {(text: string) => string} [plain]
+ * @returns {CmCompletionResult | null}
+ */
+function fromIde(found, pos, plain = text => text) {
+  const word = found.word || '', options = [];
+  for (const x of found.items || []) {
+    if (!x.insert || options.length > 23) continue;
+    options.push({
+      label: x.label,
+      apply: x.replace ? word.slice(0, word.length - x.replace) + x.insert : word + x.insert,
+      detail: x.sig && x.sig !== x.label ? plain(x.sig) : '',
+      info: plain(x.doc || ''),
+    });
+  }
+  return options.length ? { from: pos - word.length, options } : null;
+}
+
 /** @param {unknown} v @returns {v is CodeMirrorGlobal} */
 function isCm(v) {
   return typeof v === 'object' && v !== null && typeof Reflect.get(v, 'EditorView') === 'function';
@@ -246,12 +275,12 @@ function isCm(v) {
  * @param {{
  *   doc?: string,
  *   ariaLabel?: string,
+ *   ariaDescribedBy?: string,
  *   placeholder?: string,
  *   complete?: (src: string, pos: number, explicit: boolean) => CmCompletionResult | null,
  *   onChange?: (src: string) => void,
  *   onRun?: () => void,
  *   onFormat?: () => void,
- *   onEscape?: () => void,
  * }} [opts]
  */
 function mount(parent, opts = {}) {
@@ -265,7 +294,7 @@ function mount(parent, opts = {}) {
 
   /** @param {CmView} view */
   function tabAssist(view) {
-    if (CM.completionStatus(view.state) === 'active') return CM.acceptCompletion(view);
+    if (CM.completionStatus(view.state) === 'active') { CM.acceptCompletion(view); return true; }
     const sel = view.state.selection.main;
     if (!sel.empty) return CM.indentMore(view);
     const line = view.state.doc.lineAt(sel.head);
@@ -301,8 +330,7 @@ function mount(parent, opts = {}) {
     { key: 'Ctrl-Space', run: CM.startCompletion },
   ];
   if (opts.onRun) customKeys.push({ key: 'Mod-Enter', run: () => { opts.onRun?.(); return true; } });
-  if (opts.onFormat) customKeys.push({ key: 'Shift-Alt-f', run: () => { opts.onFormat?.(); return true; } });
-  if (opts.onEscape) customKeys.push({ key: 'Escape', run: (/** @type {CmView} */ v) => { if (CM.completionStatus(v.state) === 'active') return false; opts.onEscape?.(); return true; } });
+  customKeys.push({ key: 'Escape', run: (/** @type {CmView} */ v) => { if (CM.completionStatus(v.state) === 'active') return false; v.setTabFocusMode(TAB_LEAVES); return true; } });
 
   const extensions = [
     CM.lineNumbers(),
@@ -333,6 +361,7 @@ function mount(parent, opts = {}) {
     ]),
     CM.EditorView.contentAttributes.of({
       'aria-label': opts.ariaLabel || 'SPL code editor',
+      ...(opts.ariaDescribedBy ? { 'aria-describedby': opts.ariaDescribedBy } : {}),
       spellcheck: 'false',
       autocapitalize: 'off',
       autocomplete: 'off',
@@ -341,9 +370,17 @@ function mount(parent, opts = {}) {
       if (u.docChanged && opts.onChange) opts.onChange(u.state.doc.toString());
     }),
     CM.EditorView.domEventHandlers({
+      // (left: coming back, Tab types again)
+      blur(/** @type {FocusEvent} */ _e, /** @type {CmView} */ v) { v.setTabFocusMode(false); return false; },
       keydown(/** @type {KeyboardEvent} */ e) {
         // Keep Studio shortcuts from stealing keys typed inside the code editor.
         e.stopPropagation();
+        // (Alt makes another letter of F on a Mac, so the key is known by its place)
+        if (opts.onFormat && e.shiftKey && e.altKey && !e.metaKey && !e.ctrlKey && e.code === 'KeyF') {
+          e.preventDefault();
+          opts.onFormat();
+          return true;
+        }
         return false;
       },
     }),
@@ -404,9 +441,9 @@ function mount(parent, opts = {}) {
 
 /**
  * Mount a compact, auto-growing CodeMirror 6 REPL prompt inside `parent`.
- * Brings IDE features to the REPL: SPL/REPL syntax highlighting, Tab completion popup,
- * Shift+Enter multi-line blocks, Enter to run, ArrowUp/ArrowDown history, live error underline,
- * and screen-reader-friendly ARIA attributes.
+ * Enter runs what is typed; it takes a completion only when an arrow key has chosen one. Shift+Enter: a new line. Tab
+ * completes, and moves on when there is nothing to complete. ArrowUp and ArrowDown: the lines before. Escape: Tab now
+ * moves on whatever is typed; Escape again empties the prompt.
  * @param {HTMLElement} parent
  * @param {{
  *   id?: string,
@@ -417,9 +454,8 @@ function mount(parent, opts = {}) {
  *   complete?: (src: string, pos: number, explicit: boolean) => CmCompletionResult | null,
  *   onChange?: (text: string) => void,
  *   onSubmit?: () => void,
- *   onHistUp?: () => string | null | undefined,
- *   onHistDown?: () => string | null | undefined,
- *   onEscape?: () => boolean | void,
+ *   onHistUp?: (now: string) => string | null | undefined,
+ *   onHistDown?: (now: string) => string | null | undefined,
  * }} opts
  */
 function mountRepl(parent, opts = {}) {
@@ -497,13 +533,25 @@ function mountRepl(parent, opts = {}) {
     return true;
   };
 
+  /** the completions that would change the text, at the cursor @param {CmView} view */
+  const offers = view => {
+    const doc = view.state.doc.toString(), pos = view.state.selection.main.head, res = opts.complete?.(doc, pos, true);
+    const options = res ? res.options.filter(o => (o.apply ?? o.label) !== doc.slice(res.from, pos)) : [];
+    return res && options.length ? { from: res.from, pos, options } : null;
+  };
+  let leaving = false; // Escape has been pressed, and nothing since
+  /** @param {CmView} view @param {boolean} on */
+  const leave = (view, on) => { leaving = on; view.setTabFocusMode(on ? TAB_LEAVES : false); };
+
   const customKeys = [
     {
+      // (a completion chosen with an arrow key is taken before this, by the popup's own keys)
       key: 'Enter',
       run(/** @type {CmView} */ view) {
-        if (CM.completionStatus(view.state)) return CM.acceptCompletion(view);
-        if (opts.onSubmit) { opts.onSubmit(); return true; }
-        return false;
+        if (!opts.onSubmit) return false;
+        CM.closeCompletion(view);
+        opts.onSubmit();
+        return true;
       },
     },
     {
@@ -521,9 +569,15 @@ function mountRepl(parent, opts = {}) {
     {
       key: 'Tab',
       run(/** @type {CmView} */ view) {
-        if (CM.completionStatus(view.state)) return CM.acceptCompletion(view);
-        if (CM.startCompletion(view)) return true;
-        return false;
+        const active = CM.completionStatus(view.state) === 'active';
+        if (active && CM.acceptCompletion(view)) return true;
+        const found = offers(view), first = found?.options[0];
+        if (!found || !first) return false; // nothing to complete: Tab moves on
+        if (!active && found.options.length > 1) return CM.startCompletion(view);
+        const insert = first.apply ?? first.label;
+        CM.closeCompletion(view);
+        view.dispatch({ changes: { from: found.from, to: found.pos, insert }, selection: { anchor: found.from + insert.length } });
+        return true;
       },
     },
     {
@@ -532,7 +586,7 @@ function mountRepl(parent, opts = {}) {
         if (CM.completionStatus(view.state)) return false;
         const doc = view.state.doc, head = view.state.selection.main.head;
         if (doc.lineAt(head).number > 1) return false;
-        return replaceDoc(view, opts.onHistUp ? opts.onHistUp() : null);
+        return replaceDoc(view, opts.onHistUp ? opts.onHistUp(doc.toString()) : null);
       },
     },
     {
@@ -541,30 +595,30 @@ function mountRepl(parent, opts = {}) {
         if (CM.completionStatus(view.state)) return false;
         const doc = view.state.doc, head = view.state.selection.main.head;
         if (doc.lineAt(head).number < doc.lines) return false;
-        return replaceDoc(view, opts.onHistDown ? opts.onHistDown() : null);
+        return replaceDoc(view, opts.onHistDown ? opts.onHistDown(doc.toString()) : null);
       },
     },
     {
       key: 'Escape',
       run(/** @type {CmView} */ view) {
-        if (CM.completionStatus(view.state)) return false;
-        if (opts.onEscape && opts.onEscape()) return true;
-        if (view.state.doc.toString()) { replaceDoc(view, ''); return true; }
-        view.dom.blur();
+        if (CM.completionStatus(view.state) === 'active') return false;
+        if (leaving && view.state.doc.toString()) replaceDoc(view, '');
+        leave(view, true);
         return true;
       },
     },
   ];
 
-  const contentAttrs = /** @type {Record<string, string>} */ ({
+  /** @type {Record<string, string>} */
+  const contentAttrs = {
     'aria-label': opts.ariaLabel || 'REPL command line',
     role: 'textbox',
     'aria-multiline': 'true',
     spellcheck: 'false',
     autocapitalize: 'off',
     autocomplete: 'off',
-  });
-  if (opts.id) contentAttrs.id = opts.id;
+  };
+  if (opts.id) contentAttrs['id'] = opts.id;
   if (opts.ariaDescribedBy) contentAttrs['aria-describedby'] = opts.ariaDescribedBy;
 
   const extensions = [
@@ -580,7 +634,9 @@ function mountRepl(parent, opts = {}) {
     CM.autocompletion({
       override: [completionSource],
       activateOnTyping: false,
+      selectOnOpen: false,
     }),
+    CM.EditorView.lineWrapping,
     CM.keymap.of([
       ...customKeys,
       ...CM.historyKeymap,
@@ -588,9 +644,11 @@ function mountRepl(parent, opts = {}) {
     ]),
     CM.EditorView.contentAttributes.of(contentAttrs),
     CM.EditorView.updateListener.of(u => {
+      if (u.docChanged || u.selectionSet || u.focusChanged) leaving = false;
       if (u.docChanged && opts.onChange) opts.onChange(u.state.doc.toString());
     }),
     CM.EditorView.domEventHandlers({
+      blur(/** @type {FocusEvent} */ _e, /** @type {CmView} */ v) { leave(v, false); return false; },
       keydown(/** @type {KeyboardEvent} */ e) {
         e.stopPropagation();
         return false;
@@ -638,5 +696,5 @@ function mountRepl(parent, opts = {}) {
   };
 }
 
-Reflect.set(root, 'S88SplCodeMirror', { mount, mountRepl, KEYWORDS, DSP_WORDS, BUILTINS, BLOCK_OPEN });
+Reflect.set(root, 'S88SplCodeMirror', { mount, mountRepl, fromIde, KEYWORDS, DSP_WORDS, BUILTINS, BLOCK_OPEN });
 })(typeof window !== 'undefined' ? window : globalThis);

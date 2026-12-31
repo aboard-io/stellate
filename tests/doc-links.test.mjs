@@ -34,6 +34,9 @@ function anchors(text, manual) {
 }
 
 const kits = JSON.parse(readFileSync(join(root, 'kits/manifest.json'), 'utf8')).kits;
+/** the scripts of the library that #spl:KIND/NAME opens */
+const scripts = new Set(Object.entries(JSON.parse(readFileSync(join(root, 'ui/spl/scripts.json'), 'utf8')))
+  .flatMap(([kind, list]) => Array.isArray(list) ? list.map(e => `spl:${kind}/${e.id}`) : []));
 const made = new Map(), bad = [];
 let links = 0;
 for (const file of files) {
@@ -45,6 +48,10 @@ for (const file of files) {
     ++links;
     const [path, hash = ''] = to.split('#');
     const line = text.slice(0, m.index).split('\n').length, say = why => bad.push(`${file}:${line}: ${to} (${why})`);
+    if (hash.startsWith('spl:') && !path) {
+      if (!scripts.has(hash.replace(/\/in$/, ''))) say('no such script in the library');
+      continue;
+    }
     if (file.startsWith('ui/docs/') && /^#(\/|\w+[.:])/.test(to)) continue; // (a place in the app, #room:export/in or #t3.sound: tests/browser/docs.mjs presses those)
     if (file.startsWith('docs/handbook/') && to.startsWith('#/')) continue; // build.mjs checks reader routes and sections
     if (file.startsWith('kits/') && to.startsWith('#/')) {
