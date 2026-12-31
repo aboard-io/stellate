@@ -4296,7 +4296,18 @@ function fromBand(song) {
   });
   return { K, form, H: leadOn(H) };
 }
-// the notes a track plays, bar by bar of the band's song (to listen to): its pattern in each section's scene, looped
+/** A track's own step in steps of the bar (B.pulse): 1 where it keeps the meter's, 2 for eighths in 4/4
+ * @param {{ div?: number }} tr @param {{ steps: number, transport: number }} pulse */
+const stepIn = (tr, pulse) => { const r = (B.ARP_STEPS[tr.div ?? 1] || 1) * pulse.steps / pulse.transport; return Math.abs(r - 1) < 1e-9 ? 1 : r; };
+/** a chord's beats as the engine reads them: a sixteenth at least (Chords.cpp) @param {{ beats?: number }} c */
+const beatsOf = c => clamp(c.beats ?? 4, .25, 256);
+/** the chord at a beat of a sequence that goes round @template {{ beats?: number }} C @param {C[]} chords @param {number} beat @returns {C | undefined} */
+const chordAtBeat = (chords, beat) => {
+  let x = mod(beat, chords.reduce((sum, c) => sum + beatsOf(c), 0));
+  return chords.find(c => { if (x < beatsOf(c) - 1e-9) return true; x -= beatsOf(c); return false; }) || chords[chords.length - 1];
+};
+// the notes a track plays, bar by bar of the band's song (to listen to): its pattern in each section's scene, looped. Times
+// and lengths are in steps of the bar, whatever the track's own step is
 /** @param {BandSong} song @param {BandSongCtx} K @param {number | null | undefined} t @param {boolean} [whole] with each note's timing, slide, accent and chance too @returns {BandNote[][]} */
 function barsOfTrack(song, K, t, whole = false) {
   const out = /** @type {BandNote[][]} */ ([]), BN = K.BN;
@@ -4304,24 +4315,26 @@ function barsOfTrack(song, K, t, whole = false) {
   const tr = song.tracks[t], form = unitsOfBand(song);
   const follows = (tr.follow === 'DEGREE' || tr.follow === 'SEMITONE') && tr.mode !== 3, ops0 = follows ? scaleOps(song.key, song.scale) : null;
   const ops = tr.follow === 'SEMITONE' ? { follow: /** @param {number} n @param {BandChordRoot} ch @param {BandChordRoot} home */ (n, ch, home) => n + (ch.lift - home.lift) + near6s(mod(ch.root - ch.lift, 12) - mod(home.root - home.lift, 12)) } : ops0;
-  const beatsPerBar = B.pulse(K.meter).transport / 4;
+  const pulse = B.pulse(K.meter), sixteenths = pulse.transport / BN, own = stepIn(tr, pulse), D = own * sixteenths;
   (song.sections || []).forEach((sec, si) => {
     const sc = (song.scenes || []).find(x => x.id === sec.scene), f = form[si];
     if (!sc || !f) return;
     const pat = tr.patterns[(sc.pats || [])[t]]; if (!pat || !(pat.len > 0)) return;
     const pr = (song.progs || []).find(p => p.id === sc.prog) || (song.progs || [])[0];
-    // as it sounds: a following track's notes moved from the home chord to the chord at their beat (the engine's way)
-    /** @param {number} b */
-    const chordAtBeat = b => { if (!pr || !pr.chords.length) return null; const total = pr.chords.reduce((a, c) => a + c.beats, 0); let x = mod(b, total); for (const c of pr.chords) { if (x < c.beats - 1e-9) return c; x -= c.beats; } return pr.chords[pr.chords.length - 1]; };
-    const home = follows && pr ? chordRoot(pr.home || pr.chords[0], song.key, song.scale) : null;
+    const home = follows && pr?.chords.length ? chordRoot(pr.home || pr.chords[0], song.key, song.scale) : null;
     const start = f.start * BN, steps = f.bars * BN;
     const at = { song, tr, drum: tr.mode === 3, before: (pat.subs || []).some(u => u.life) && root.S88Edits ? root.S88Edits.playsBefore(/** @type {any} */ (song), t, si) : 0 };
-    for (let o = 0; o < steps; o += pat.len) B.notesAtPass(pat, Math.round(o / pat.len), at).forEach(n => {
-      if (o + n.s >= steps) return;
-      const abs = start + o + n.s, bar = Math.floor(abs / BN);
+    for (let pass = 0; pass * pat.len * own < steps - 1e-6; ++pass) B.notesAtPass(pat, pass, at).forEach(n => {
+      const k = pass * pat.len + n.s, step = k * own;
+      if (step >= steps - 1e-6) return;
+      const abs = start + step, bar = Math.floor(abs / BN + 1e-9);
       let pitch = n.n;
-      if (follows && home) { const q = (o + n.s) / BN * beatsPerBar * 4, c = chordAtBeat(Math.max(Math.floor(q / 16 + 1e-6) * 16, Math.floor(q + (/** @type {{ o?: number }} */ (n).o || 0) / 100 * beatsPerBar * 4 / BN + 1e-6)) / 4); if (c) pitch = /** @type {{ follow: (n: number, ch: BandChordRoot, home: BandChordRoot) => number }} */ (ops).follow(n.n, chordRoot(c, song.key, song.scale), home); }   // (following: ops)
-      (out[bar] = out[bar] || []).push({ ...(whole ? n : {}), s: abs - bar * BN, n: pitch, l: n.l, v: n.v });
+      if (home && ops && pr) { // as it sounds: moved from the home chord to the chord it is struck over, in its own bar of the engine's
+        const q = k * D, from = Math.floor(q / 16 + 1e-9) * 16, struck = Math.floor(q + clamp(n.o || 0, -100, 100) / 100 * D + 1e-6);
+        const c = chordAtBeat(pr.chords, clamp(struck, from, from + 15) / 4);
+        if (c) pitch = /** @type {{ follow: (n: number, ch: BandChordRoot, home: BandChordRoot) => number }} */ (ops).follow(n.n, chordRoot(c, song.key, song.scale), home);
+      }
+      (out[bar] = out[bar] || []).push({ ...(whole ? n : {}), ...(whole && own !== 1 && n.o ? { o: n.o * own } : {}), s: abs - bar * BN, n: pitch, l: n.l * own, v: n.v });
     });
   });
   return out;
@@ -4487,7 +4500,7 @@ B.describe = (song, bars, from) => {
     const w = (b.words && b.words[bar]) || [];
     lines.push('bar ' + (bar + 1) + ': ' + (b.chords[bar] || ''));
     const hits = per[0][bar] || [];
-    if (b.members[0] >= 0) lines.push('  drums ' + (w[0] || '').padEnd(8) + LANES.split('').map((k, i) => { const a = Array(BN).fill('.'); hits.forEach(x => { if (x.n === i) a[x.s] = x.v > 100 ? 'X' : 'x'; }); return a.includes('x') || a.includes('X') ? k + a.join('') : ''; }).filter(Boolean).join(' '));
+    if (b.members[0] >= 0) lines.push('  drums ' + (w[0] || '').padEnd(8) + LANES.split('').map((k, i) => { const a = Array(BN).fill('.'); hits.forEach(x => { if (x.n === i) a[Math.floor(x.s)] = x.v > 100 ? 'X' : 'x'; }); return a.includes('x') || a.includes('X') ? k + a.join('') : ''; }).filter(Boolean).join(' '));
     ['bass', 'keys', 'lead'].forEach((who, i) => {
       const m = i + 1; if (b.members[m] < 0) return;
       const ns = (per[m][bar] || []).slice().sort((x, y) => x.s - y.s || x.n - y.n), byS = /** @type {Map<number, BandNote[]>} */ (new Map());
@@ -5272,19 +5285,15 @@ function startsOf(notes) {
   return [...at.keys()].sort((a, b) => a - b).map(s => /** @type {BandPatternNote[]} */ (at.get(s)).sort((a, b) => when(a) - when(b)));
 }
 /** @typedef {(a: number, b: number) => boolean} SameChord */
-/** For a pass of a pattern that begins `at` steps into its section: do two of its steps have one chord? Always, for a track
- * that does not follow the chords. The time is counted as it is when it plays (barsOfTrack)
- * @param {BandSong} song @param {BandTrack} tr @param {Partial<Scene> | undefined} scene @param {number} BN @param {number} at
+/** For a pass of a pattern that begins `at` of the track's steps into its section: do two of its steps have one chord? Always,
+ * for a track that does not follow the chords. The time is counted as it is when it plays (barsOfTrack)
+ * @param {BandSong} song @param {BandTrack} tr @param {Partial<Scene> | undefined} scene @param {number} at
  * @returns {SameChord} */
-function sameChord(song, tr, scene, BN, at) {
-  const chords = (song.progs || []).find(p => p.id === scene?.prog)?.chords || [], total = chords.reduce((sum, c) => sum + c.beats, 0);
-  if (!tr.follow || tr.follow === 'OFF' || !total) return () => true;
-  const perBar = B.pulse(song.band?.meter || '44').transport / 4;
+function sameChord(song, tr, scene, at) {
+  const chords = (song.progs || []).find(p => p.id === scene?.prog)?.chords || [], D = B.ARP_STEPS[tr.div ?? 1] || 1;
+  if (!tr.follow || tr.follow === 'OFF' || !chords.length) return () => true;
   const under = (/** @type {number} */ s) => {
-    const step = at + s;
-    let beat = mod(Math.floor(step / BN * perBar * 4 + 1e-6) / 4, total);
-    const chord = chords.find(c => { if (beat < c.beats - 1e-9) return true; beat -= c.beats; return false; }) || chords[chords.length - 1];
-    const { root, lift } = chordRoot(chord || { deg: 'I' }, song.key, song.scale);
+    const { root, lift } = chordRoot(chordAtBeat(chords, Math.floor((at + s) * D + 1e-6) / 4) || { deg: 'I' }, song.key, song.scale);
     return root + ' ' + lift;
   };
   return (a, b) => under(a) === under(b);
@@ -5409,7 +5418,7 @@ function singWords(out, t, units, bank, custom, chop = false, rap = false, laid 
     let pat = out.tracks[t].patterns[p];
     const loops = Math.max(1, Math.round(u.bars * /** @type {number} */ (units.BN) / pat.len)), was = plain.get(p) || { notes: clone(pat.notes), subs: clone(pat.subs || []) };
     if (!was.notes.length) return;
-    const same = (/** @type {number} */ k) => sameChord(out, tr, sc, Number(units.BN), k * pat.len);
+    const same = (/** @type {number} */ k) => sameChord(out, tr, sc, k * pat.len);
     const passes = /** @type {BandPatternNote[][]} */ ([]); for (let k = 0; k < Math.min(16, loops); ++k) { const lead = after?.[i]?.[k]; passes.push(lead ? layWith(was.notes, lead, q, step, same(k)) : (chop || rap) && !after ? each(was.notes) : layLines(was.notes, q, step, same(k))); }
     if (heSings && !chop && !rap) passes.forEach((p, k) => { passes[k] = plainly(p, step, same(k)); });
     laid[i] = passes;
