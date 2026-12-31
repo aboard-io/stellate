@@ -390,7 +390,11 @@ function strip(o) {
       path.setAttribute('d',curve);
       shade.setAttribute('d',curve+'L100 '+foot+'L0 '+foot+'Z');
     }
-    line.setAttribute('d', t); area.setAttribute('d', t + 'L' + n(p.at(-1)[0] * 100) + ' ' + foot + 'L' + n(p[0][0] * 100) + ' ' + foot + 'Z');
+    // (a frame in which nothing moved writes nothing)
+    if (line.getAttribute('d') !== t) {
+      line.setAttribute('d', t);
+      area.setAttribute('d', t + 'L' + n(p.at(-1)[0] * 100) + ' ' + foot + 'L' + n(p[0][0] * 100) + ' ' + foot + 'Z');
+    }
     for(const [d,q,point] of dots) { point.at(...q.at(f)); if(!frame) d.told(); }
   }
   // (what a song line, a controller or another page sets is seen here too)
