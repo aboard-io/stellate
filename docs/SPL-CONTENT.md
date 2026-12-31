@@ -50,7 +50,7 @@ To add a kind, add an entry to `KINDS` in `tools/content.mjs`.
 | `ui/stellate.js` `FILLS`, `DRUMMERS`, `STYLE_SOUND`, `MIX_PROFILES` | Drum fills; how a style is drummed, placed and mixed | 18, 38, 39, 12 | Moved: `fills.spl`, `drummers.spl`, `spaces.spl`, `mixes.spl` | A drummer's and a mixer's judgement |
 | `ui/stellate.js` `STYLE_RULES`, `STYLE_RX`, `BY_SOUND` | Which genre is which style | 38, 22 | Stays | Search patterns: code |
 | `ui/os/app/chip.js` `STARTS`, `ui/os/app/vintage.js` `MSEG_SHAPES` | Chips and envelopes to begin from | 9, 10 | Moved: [ui/spl/starts](../ui/spl/starts), `chips.spl` and `envelopes.spl` | Sounds |
-| `ui/os/app/video.js` `PRESETS` | Settings of the picture sources | 14 sources | Moved: `pictures.spl` | Pictures |
+| `ui/os/doc/video-lab.js` `PRESETS` | Settings of the picture sources | 14 sources | Moved: `pictures.spl` | Pictures |
 | `ui/os/app/one-line.js` `SOUNDS` | What a part's name stands for in a one-line song | 55 | Moved: `sounds.spl` | A choice of sounds |
 | `ui/stoats-land.js` `SKY` | Skies | 10 | Moved: `skies.spl` | Colours |
 | `ui/stellate.js` `WHO` and the table above it | Which sound of the library a player's name is | 69 | Stays | A translation from the old names, not a choice |

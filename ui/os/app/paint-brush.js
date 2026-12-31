@@ -141,7 +141,7 @@ const CHANGES = /** @type {CommandSpec[]} */ ([
   { id: 'paint.brushHandle', label: 'HANDLE', short: 'HANDLE', tip: 'Where you hold your brush: the middle, then each corner in turn', run: () => keep(br => br, (PT.hold() + 1) % PT.HOLDS.length) },
 ]).map(d => /** @type {CommandSpec} */ (Object.assign({ args: {}, noIcon: 'a word on the BRUSH panel', when: mine, whyNot: NO_BRUSH, gen: () => (PT.custom ? {} : null), needs: grabNeed }, d)));
 C.defs('vid', CHANGES.concat([
-  { id:'paint.brushUndo',args:{},writes:[],label:'UNDO BRUSH',icon:'undo',
+  { id:'paint.brushUndo',gen:()=>({}),args:{},writes:[],label:'UNDO BRUSH',icon:'undo',
     tip:'Restore the previous brush and its handle',when:()=>changes.length>0,whyNot:'No earlier brush',
     run:()=>{const prior=changes.pop();if(!prior) return;
       const br=prior.frames[0]??null;

@@ -187,7 +187,7 @@ function paramGet(target) {
   if (!target || typeof target !== 'object') return { value: 0.5, display: '50%', label: 'PARAM' };
   const control=videoControl(target.param);
   if (control) {
-    return {value:control.norm,display:String(control.value),label:target.label || control.label};
+    return {value:control.norm,display:String(control.value),label:control.label};
   }
   const glitch = /^vid\.glitch\.(\w+)$/i.exec(target.param);
   if (glitch) {
@@ -201,6 +201,7 @@ function paramGet(target) {
     const v = desk ? patch.patch(desk).set[video[2].toUpperCase()] ?? 0 : 0;
     return { value: v / 100, display: Math.round(v) + '%', label: target.label || video[2] };
   }
+  if (/^vid[ .]/i.test(target.param)) return {value:0,display:'–',label:target.label || target.param};
   const printed = AA.sheets?.knob(target);
   if (printed) return printed;
   if (target.module && target.knob && A.roomKnob) {
@@ -259,7 +260,7 @@ const PLAYED = { label: 'AUTOMATION', history: false, played: true };
 function paramApply(target, norm, how = PLAYED) {
   if (!target || typeof target !== 'object' || !M.song) return;
   if (AA.sheets?.knob(target)) return; // (read when a sheet is printed: ui/os/app/sheets.js)
-  if (/^vid\.(synth|glitch|lab)\./i.test(target.param)) return;
+  if (/^vid[ .]/i.test(target.param)) return;
   const u = clamp(Number(norm) || 0, 0, 1);
   const p = String(target.param || 'level').toLowerCase();
   const ti = target.track != null ? clamp(target.track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1)) : (U.track | 0);
@@ -301,10 +302,11 @@ function paramApply(target, norm, how = PLAYED) {
  * @param {any} target @param {number} norm @param {string} [merge] */
 function paramSet(target, norm, merge) {
   if (!target || typeof target !== 'object') return;
+  const control=videoControl(target.param);
+  if (!control && /^vid[ .]/i.test(target.param)) return;
   if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
   const u = clamp(Number(norm) || 0, 0, 1);
   if (AA.auto && AA.auto.state.rec && A.playing && A.playing()) AA.auto.recordPoint(target, u);
-  const control=videoControl(target.param);
   if (control) {
     return C.exec('video.set',{address:target.param,value:control.read(u)},{merge:merge||null});
   }

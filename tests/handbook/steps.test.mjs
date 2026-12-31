@@ -170,7 +170,7 @@ const screens = {
   "repl.md": screen("script-.*", "app-more", "app-open"),
   "rhythm.md": screen("score-.*", "writing-.*", "track-clip"),
   "river.md": screen("start-.*", "daw-chorus"),
-  "room.md": screen("tablething-camera-.*", "tablething-start-crane-.*", "room-.*", "tree-.*", "folder-clockwork"),
+  "room.md": screen("tablething-camera-.*", "tablething-start-crane-.*", "hud-screen", "room-.*", "tree-.*", "folder-clockwork"),
   "samples.md": screen("daw-.*", "doc-.*", "sampler-.*", "tree-.*", "rack-more"),
   "scope.md": screen("scope-.*", "tablething-.*", "app-play", "recording-monitor-in"),
   "score.md": screen("score-.*", "app-more", "app-notation", "labs-space-wait-100", "notes-all"),

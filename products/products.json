@@ -108,7 +108,7 @@
       "ui/room.css", "ui/studio*", "ui/sys-modules.js",
       "ui/export-page.*", "ui/export-worker.*", "ui/video*",
       "ui/video-synth/**", "tools/video_thumbs.mjs", "tools/video-synth.mjs", "tests/video-synth.test.mjs", "tests/scope.test.mjs", "tests/scope-engine.test.mjs",
-      "tests/browser/video-synth.mjs", "docs/VIDEO-SYNTH.md", "docs/VIDEO.md", "docs/VIDEOLAB.md", "tests/video-lab.test.mjs", "tests/video-light*.mjs", "tests/video-studio.test.mjs", "tests/video-player.test.mjs", "tests/video-room.test.mjs", "tests/video-crane.test.mjs",
+      "tests/browser/video-synth.mjs", "docs/VIDEO-SYNTH.md", "docs/VIDEO.md", "docs/VIDEOLAB.md", "tests/video-lab.test.mjs", "tests/video-light*.mjs", "tests/video-studio.test.mjs", "tests/video-player.test.mjs", "tests/video-room.test.mjs", "tests/video-crane.test.mjs", "tests/video-legacy.test.mjs",
       "ui/sw.js", "ui/manifest*", "ui/_headers",
       "ui/spl/studios/**", "ui/spl/panels/**", "ui/spl/pictures/**",
       "ui/transitions/**",  "ui/photos/**", "src/vse88/**",

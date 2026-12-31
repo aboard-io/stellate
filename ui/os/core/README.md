@@ -126,7 +126,7 @@ headless (`tests/core.test.mjs`).
 | `spl-test.js` | S88SplTest: tests written in SPL. What judges an `expect`, makes up values for a test that holds for any, runs a test and says what went wrong |
 | `spl.js`, `spl-fmt.js`, `spl-effect.js`, `spl-bands.js`, `spl-path.js`, `spl-mangle.js` | SPL: the language, formatter, effects, their signal path, mangles |
 | `micro.js`, `micro-frame.js`, `micro-note.js` | The microcode of effects and notes |
-| `micro-ported.js`, `micro-voices.js`, `micro-pictures.js` | Made from the scripts in `ui/spl` by `npm run spl:index`. Edit the scripts |
+| `micro-ported.js`, `micro-voices.js` | Made from the scripts in `ui/spl` by `npm run spl:index`. Edit the scripts |
 | `png.js`, `instrument.js`, `fm.js`, `lib.js` | Files in and out |
 
 Uses: engine, host, music, doc.

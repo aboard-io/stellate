@@ -216,7 +216,7 @@ C.defs('vid', [
   { id: 'paint.exchange', args: {}, keys: ['x'], shadows: ['keys.octUp'], label: 'SWAP INKS', noIcon: 'two swatches',
     tip: 'Exchange the drawing and background colours', when: painting, gen: () => ({}),
     run: () => { const u = PT.ui(); [u.fg, u.bg] = [u.bg, u.fg]; } },
-  { id:'paint.onion',args:{},writes:[],label:'ONION SKIN',icon:'layers',
+  { id:'paint.onion',gen:()=>({}),args:{},writes:[],label:'ONION SKIN',icon:'layers',
     tip:'Show a faint copy of the previous frame behind this one',on:()=>PT.ui().onion!==false,
     run:()=>{const u=PT.ui();u.onion=u.onion===false;} },
   { id: 'paint.pickup', args: {}, keys: ['b'], label: 'PICK UP', icon: 'pickup', tip: 'Drag over a shape to use it as a brush',

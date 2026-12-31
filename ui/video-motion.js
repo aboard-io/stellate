@@ -8,19 +8,11 @@ function wave(by,index,beat) {
   if(by==='envelope') return Math.exp(-5*(phase%1));
   return Math.sin(phase*2*Math.PI);
 }
+const reset = new WeakMap();
 /** @param {Song} song @param {PictureLab} lab */
 function bind(song,lab,work=structuredClone(lab)) {
+  reset.get(work)?.();
   const auto=W.S88Automation;
-  // Keep the track, stage and socket objects already bound to the GPU.
-  // Reset last frame's modulation before computing each new base value.
-  if(work!==lab) for(const t of work.tracks){
-    const source=lab.tracks.find(x=>x.id===t.id);
-    if(!source) continue;
-    for(const lane of [...t.routes.map(r=>r.target),...(song.automation||[]).map(l=>l.target.param)]){
-      const dest=W.S88VideoLab.control(t,lane),original=W.S88VideoLab.control(source,lane);
-      if(dest && original) Reflect.set(dest.owner,dest.key,Reflect.get(original.owner,original.key));
-    }
-  }
   const entries=work.tracks.flatMap(t=>{
     const lanes=(song.automation||[]).filter(l=>l.target.param.startsWith('vid.lab.'+t.id+'.')&&auto.on(l));
     const targets=new Set([...t.routes.map(r=>r.target),...lanes.map(l=>l.target.param)]);
@@ -32,6 +24,9 @@ function bind(song,lab,work=structuredClone(lab)) {
         routes:t.routes.filter(r=>r.target===target),lane:lanes.find(l=>l.target.param===target)}];
     });
   });
+  // A lane removed since the last binding can still own a GPU-bound object.
+  const bases=entries.map(({d})=>Reflect.get(d.owner,d.key));
+  reset.set(work,()=>entries.forEach(({d},i)=>Reflect.set(d.owner,d.key,bases[i])));
   /** @type {PictureFrame|undefined} */
   let now;
   /** @param {Promise<unknown>} p */

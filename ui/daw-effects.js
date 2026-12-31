@@ -466,7 +466,7 @@ function card(g,at,label) {
     const labs=[...Object.keys(M.LABS),'LOOPLAB'].map(type=>{
       const b=button(g.nice(type),()=>put(type),pic(type),g.nice(type));
       if (type==='LOOPLAB') {
-        const help=msg('looplab-intro');
+        const help=msg('catalog-card-room-looplab')+' '+msg('looplab-intro');
         b.setAttribute('title',help);
         b.setAttribute('aria-description',help);
       }

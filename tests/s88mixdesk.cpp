@@ -322,11 +322,11 @@ int main() {
         paramToJson(j, P_MEQ + EP_MID, 70);
         check(paramFromJson(j, P_BUS + BP_PAN) == 33 && !j["buses"][size_t(1)].isObject() && paramFromJson(j, P_MEQ + EP_MID) == 70, "and into the song's JSON");
         // (the desk's, then each later block appended after it in turn: FILTER SHAPE, section 50; PLACE's three, 67; a USER
-        // insert's P5..P16, 73; VIDEO's four channels; a cube operator's ORIGIN X..Z, docs/CUBE.md; Neural 9's matrix, OP A FROM B on;
+        // insert's P5..P16, 73; a cube operator's ORIGIN X..Z, docs/CUBE.md; Neural 9's matrix, OP A FROM B on;
         // a rack's twelve; a kit's pads 9 to 16, each pad's DRUM operators; and the second filter's five)
         check(destIndex("INSERT 3 KEY HP") > destIndex("PORTAMENTO") && destIndex("FILTER SHAPE") == destIndex("PAD 8 SEND C") + 1
               && destIndex("TRACK AZIMUTH") == destIndex("FILTER SHAPE") + 1 && destIndex("INSERT 1 P5") == destIndex("TRACK DISTANCE") + 1
-              && destIndex("VID 1 FADER") == destIndex("INSERT 3 P16") + 1 && destIndex("OP A ORIGIN X") == destIndex("VID 4 SPEED") + 1
+              && destIndex("OP A ORIGIN X") == destIndex("INSERT 3 P16") + 1
               && destIndex("OP A FROM B") == destIndex("OP D ORIGIN Z") + 1
               && destIndex("RACK 1") == destIndex("OP D FROM C") + 1 && destIndex("PAD 9 MUTE") == destIndex("RACK 12") + 1
               && destIndex("PAD 9 LEVEL") == destIndex("PAD 16 MUTE") + 1 && destIndex("PAD 1 TUNE") == destIndex("PAD 16 SEND C") + 1

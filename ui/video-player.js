@@ -64,7 +64,12 @@ function source(f,ctx,ref,beat,clip,key=false) {
     if (reel.state === 'opening') missing?.push(reel.opened);
     else if (reel.state !== 'lost') {
       if (camera) {
-        image = reel.shot(f.beat,w,h,playing)?.image;
+        const shot = reel.shot(f.beat,w,h,playing || !f.making);
+        if(shot){
+          // All viewers share the wide negative. Centre-crop for portrait and square.
+          const scale=Math.max(w/shot.w,h/shot.h);
+          ctx.drawImage(shot.image,(w-shot.w*scale)/2,(h-shot.h*scale)/2,shot.w*scale,shot.h*scale);
+        }
         if (!W.S88RoomCamera?.taking && reel.waits?.()) missing?.push(new Promise(ok=>setTimeout(ok,40)));
       } else {
         const t = seconds(song,beat);
@@ -86,7 +91,7 @@ function dry(f,ctx,track) {
     ctx.save();
     ctx.globalAlpha = gain;
     if (c.fadeIn && gain < 1) ctx.globalCompositeOperation = 'lighter';
-    source(f,ctx,c.source,V.sourceBeat(c,local),c);
+    source(f,ctx,c.source,V.sourceBeat(c,local),c,c.key===1);
     ctx.restore();
   }
 }

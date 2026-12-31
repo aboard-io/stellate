@@ -50,9 +50,7 @@ check(Mkv.read(new Uint8Array(40)) === null && Mkv.read(bytes.slice(0, bytes.len
   rmSync(dir, { recursive: true, force: true }); }
 
 // ---------------------------------------------------------------- the plan
-const app = { vid: { of: () => ({}) } }, pc = vm.createContext({ window: { S88Host: {}, S88: {}, S88C: { defs() {} }, S88App: app, S88Edits: {} }, Math, String, Float32Array, Promise, Object, Error });
-vm.runInContext(readFileSync(new URL('../ui/os/app/render.js', import.meta.url), 'utf8'), pc);
-const R = app.render;
+const R = Mkv;
 { const p = R.plan({ bpm: 120, bars: 8, fps: 30 });
   check(p.songFrames === 480 && p.frames === 480 + 90 && p.stopAt === 16 * 48000 && p.samples === 19 * 48000 && p.ms === 19000, '8 bars at 120: 16 s, 480 frames, then 3 s of ring-out');
   check(p.at(0) === 0 && p.at(1) === 1600 && p.at(p.frames) === p.samples, '1600 samples a frame at 30 a second');

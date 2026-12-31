@@ -25,9 +25,9 @@ for(const name of ['room/camera','os/video/footage','room/camera-film','video-pl
   vm.runInContext(readFileSync(new URL('../ui/'+name+'.js',import.meta.url),'utf8'),page,{filename:name});
 }
 /**
- * @typedef {{next:number,tracks:{id:number,signals:{source:string}[],stages:{x:number}[]}[]}} Lab
+ * @typedef {{next:number,tracks:{id:number,signals:{source:string}[],clips:{id:number}[],stages:{x:number}[]}[]}} Lab
  * @typedef {{beat:number,lab:Lab}} Picture
- * @typedef {{v:number,videoLab:Lab,automation:{target:{label:string}}[]}} DocumentSong
+ * @typedef {{v:number,videoLab:Lab,automation:{id:string,name:string,points:object[],target:{param:string,label:string}}[]}} DocumentSong
  * @param {vm.Context} w
  * @returns {asserts w is vm.Context & {
  *   S88C:{exec(id:string,args:object):boolean}, S88:{song:DocumentSong,heardSteps():number},
@@ -37,7 +37,7 @@ for(const name of ['room/camera','os/video/footage','room/camera-film','video-pl
  *     frame(out:Frame):Picture,source(f:Picture,c:object,ref:string,beat:number):void},
  *   S88VideoLab:{setting(song:DocumentSong,param:string):{value:number,label:string,part:number}},
  *   S88App:{sdk:{paramGet(target:{param:string}):{label:string}}},
- *   S88PictureMotion:{bind(song:DocumentSong,lab:Lab):{step(f:{beat:number}):void,work:Lab}},
+ *   S88PictureMotion:{bind(song:DocumentSong,lab:Lab,work?:Lab):{step(f:{beat:number}):void,work:Lab}},
  *   S88Schema:{validate(song:DocumentSong):string[]}
  * }}
  */
@@ -86,8 +86,8 @@ assert.equal(film.preview(2).width,384);
 const after=picture();
 assert.notDeepEqual(before.eye,after.eye);
 assert.notDeepEqual(before.rig.wrist,after.rig.wrist);
-assert.deepEqual(widths,[1280,384,1280]);
-console.log('Crane move reached the track and socket. One full-size draw in either viewer order.');
+assert.deepEqual(widths,[1280,384]);
+console.log('Crane move reached the track and socket. One draw in either viewer order.');
 
 // Stable stage IDs survive a reorder. The display follows the new grid
 // position while the lane and wave still move the very same setting.
@@ -102,6 +102,10 @@ assert.ok(C.exec('video.stage',{track,action:'add',kind:'warp'}));
 assert.ok(C.exec('video.stage',{track,action:'move',id,to:1}));
 assert.equal(setting().part,1);
 assert.match(setting().label,/2 Feedback X/i);
+const lane=M.song.automation.at(-1);
+assert.ok(lane);
+assert.equal(lane.target.label,setting().label);
+assert.equal(lane.name,setting().label.toUpperCase());
 assert.equal(page.S88App.sdk.paramGet({param}).label,setting().label);
 assert.equal(page.S88App.sdk.paramGet({param:'master'}).label,'MAIN');
 const motion=page.S88PictureMotion.bind(M.song,M.song.videoLab);
@@ -113,3 +117,24 @@ for(const {beat,x} of [{beat:.25,x:.35},{beat:.75,x:.15}]){
 assert.equal(M.song.v,5);
 assert.deepEqual(page.S88Schema.validate(M.song),[]);
 console.log('VideoLab lane, label, part and LFO followed the stage after a move.');
+assert.ok(C.exec('auto.remove',{id:lane.id}));
+const rebound=page.S88PictureMotion.bind(M.song,M.song.videoLab,motion.work);
+rebound.step({beat:0});
+assert.equal(rebound.work.tracks.at(-1)?.stages[1]?.x,.5);
+const clip=layer.clips[0];
+assert.ok(clip);
+const rate=(/** @type {number} */ id)=>'vid.lab.'+track+'.clip.'+id+'.rate';
+assert.ok(C.exec('auto.add',{param:rate(clip.id),points:[{bar:0,val:.4}]}));
+const original=M.song.automation.at(-1);
+assert.ok(original);
+for(const action of ['copy','split']){
+  const next=M.song.videoLab.next;
+  assert.ok(C.exec('video.clip',{action,track,id:clip.id,at:action==='copy'?4:2}));
+  const copy=M.song.automation.at(-1);
+  assert.ok(copy);
+  assert.equal(copy.target.param,rate(next));
+  assert.notEqual(copy.id,original.id);
+  assert.deepEqual(copy.points,original.points);
+  assert.notEqual(copy.points,original.points);
+}
+assert.equal(new Set(M.song.automation.map(l=>l.id)).size,M.song.automation.length);

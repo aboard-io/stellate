@@ -84,7 +84,6 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 - [Blender](https://github.com/blender/blender) by Blender Foundation (GPL-3.0-or-later). Renders 3D hardware parts and shapes the grand piano case mesh.
 - [FFmpeg](https://ffmpeg.org/) by FFmpeg Developers (LGPL-2.1-or-later). Encodes archive video clips and decodes reference audio offline.
 - [libwebp](https://developers.google.com/speed/webp) by Google LLC and WebM Project (BSD-3-Clause). Compresses rendered control art and thumbnails to WebP.
-- [stb (stb_truetype.h)](https://github.com/nothings/stb) by Sean Barrett (MIT OR Unlicense). Rasterizes outline fonts into the baked video type ROM.
 - [music21](https://github.com/cuthbertLab/music21) by Michael Scott Asato Cuthbert (BSD-3-Clause). Converts study MIDI and MusicXML scores into SPL measures.
 - [NumPy](https://numpy.org/) by NumPy Developers (BSD-3-Clause). Computes array math for sample banks, wave tables, and acoustic fitting.
 - [SciPy](https://scipy.org/) by SciPy Developers (BSD-3-Clause). Provides signal processing and optimization for instrument fitting.

@@ -1171,8 +1171,6 @@ function build(M) {
   };
 
   // ===================================================================== song defaults
-  /** @template T @param {T} x @returns {T} */
-  const clone = x => JSON.parse(JSON.stringify(x));
   S.LANE = { DSTS: ['VELOCITY', 'LEVEL', 'PAN', 'CUTOFF', 'RESONANCE', 'DRIVE', 'ENV', 'DECAY', 'AGE', 'SEND A', 'SEND B', 'SEND C', 'TABLE X', 'TABLE Y', 'TABLE Z', 'FM AMOUNT', 'BEND', 'VOWEL', 'EQ LOW', 'EQ MID', 'EQ MID FREQ', 'EQ HIGH'] };
   for (const l of M.LANES || []) if (l && l.id && !S.LANE.DSTS.includes(l.id)) S.LANE.DSTS.push(l.id); // (the engine's, whatever it adds)
   for (const d of M.DESTS || []) if (d.id !== 'OFF' && !S.LANE.DSTS.includes(d.id)) S.LANE.DSTS.push(d.id); // (and everything modulatable: section 15)
@@ -1344,6 +1342,7 @@ function build(M) {
   S.MIN_VERSION = MIN_VERSION;
   S.VERSION = VERSION;
   // Check before copying so invalid values cannot disappear in JSON.
+  const legacyVideo=new WeakSet();
   S.readRaw = (input, supplied) => {
     /** @type {unknown} */
     let parsed = input;
@@ -1354,7 +1353,10 @@ function build(M) {
     if (!isObj(parsed)) throw new Error('Song must be an object');
     const problem = S.inputError(parsed, supplied);
     if (problem) throw new Error(problem);
-    return clone(parsed);
+    // Leave the picture reader asleep for songs without old video addresses.
+    const text=JSON.stringify(parsed), copy=JSON.parse(text);
+    if(copy.video || /"vid":|"(?:dst|param)":"vid[ .]/i.test(text)) legacyVideo.add(copy);
+    return copy;
   };
   // the words (spec 21.x): an older song's lyric (track.lyric, a word a note in the order they play) put onto its notes,
   // as the engine's flowLyric (src/stellate88/Model.cpp) does: the patterns in the order the song first plays them (the
@@ -1457,9 +1459,15 @@ function build(M) {
     }));
     return s;
   };
+  // A file may be read twice (for its media, then to open). Keep the
+  // message off disk and out of history, even when the file is renamed.
+  const notices=new WeakMap();
+  S.videoNotice=input=>input && typeof input==='object' ? notices.get(Reflect.get(input,'tracks'))||'' : '';
   S.readSong = (input, supplied) => {
     /** @type {RawSong} */
-    const s = S.chordWords(S.flowLyrics(S.fold(S.readRaw(input, supplied))));
+    const raw=S.readRaw(input,supplied);
+    const s = S.chordWords(S.flowLyrics(S.fold(raw)));
+    const videoNotice=(legacyVideo.has(raw) && (root.S88VideoLab || require('./video-lab.js')).migrate(s)) || S.videoNotice(input);
     const rawTracks = Array.isArray(s.tracks) ? s.tracks : [];
     /** @type {Track[]} */
     const tracks = rawTracks.map(M.normalizeTrack);
@@ -1510,6 +1518,7 @@ function build(M) {
     const errors = S.validate(song, supplied);
     if (errors.length) throw new Error(errors.slice(0, 3).join('; '));
     if (song.sections.some(sec => sec.vowel?.length)) M.vowelPlayed(song, true);
+    if(videoNotice) notices.set(song.tracks,videoNotice);
     return song;
   };
   S.fillInPlace = s => fill(s);

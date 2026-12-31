@@ -219,7 +219,6 @@ if (mode === '--build') {
   const spl = path.join(a3, 'spl'), n = apply(JSON.parse(fs.readFileSync(a2, 'utf8')), spl), env = { ...process.env, S88_SPL: spl, S88_TRANSITIONS: path.join(a3, 'transitions'), S88_LOSS: path.join(a3, 'loss'), S88_TUTORIALS: path.join(a3, 'tutorials') };
   const node = (/** @type {string} */ tool, /** @type {Record<string, string>} */ more) => execFileSync(process.execPath, [path.join(ROOT, 'tools', tool)], { env: { ...env, ...more }, stdio: 'inherit' });
   node('spl_catalog.mjs', { S88_SPL_CATALOG: path.join(a3, 'os/app/spl-catalog.js') });
-  fs.mkdirSync(path.join(a3, 'os/core'), { recursive: true }); fs.renameSync(path.join(a3, 'os/app/micro-pictures.js'), path.join(a3, 'os/core/micro-pictures.js'));
   node('spl_voices.mjs', { S88_VOICES: path.join(a3, 'os/core/micro-voices.js') });
   console.log('spl strings: ' + n + ' put in (' + a1 + '); lay ' + a3 + ' over ui/');
 } else if (mode === '--apply') { const n = apply(JSON.parse(fs.readFileSync(a2, 'utf8')), a3); console.log('spl strings: ' + n + ' put in (' + a1 + ') -> ' + a3 + ' and ' + Object.keys(DATA).map(k => path.join(path.dirname(path.resolve(a3)), k)).join(', ')); }

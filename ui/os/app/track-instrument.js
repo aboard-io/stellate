@@ -558,7 +558,7 @@ C.defs('sound', [
   {
     id: 'track.instrument',
     args: { t: 'int', id: 'str', sound: 'int?' },
-    writes: ['tracks', 'scenes', 'micro', 'tables', 'automation', 'buses', 'mix', 'video'],
+    writes: ['tracks', 'scenes', 'micro', 'tables', 'automation', 'buses', 'mix', 'videoLab', 'drawings'],
     label: () => msg('cmd-track-instrument-label'),
     short: () => msg('cmd-track-instrument-short'),
     noIcon: 'picker',

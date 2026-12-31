@@ -274,7 +274,7 @@ Table: Folders of ui/spl
 | `voices`, `instruments`, `racks` | Waves, instruments made of parts, and modular synths. |
 | `presets` | Sounds, kits, effect settings and grooves. |
 | `genres` | What the composer knows of each genre. |
-| `pictures`, `clip-mangles` | [Scenes and changes to a clip](spl-pictures.md). |
+| `pictures` | [Scenes](spl-pictures.md). |
 | `studios` | Studios and rooms. |
 | `panels` | [Controls that a script makes](panels.md). |
 | `lessons`, `courses` | Lessons and courses. |

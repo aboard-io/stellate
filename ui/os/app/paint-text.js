@@ -39,30 +39,19 @@ PT.letter = (ctx,name,text,x,y,size) => {
   if(name!=='OUTLINE') ctx.fillText(text,0,0);
   ctx.restore();
 };
-PT.canType = () => !!window.S88Motion || typeof document!=='undefined';
+PT.canType = () => !!window.S88Motion || !!Host.textMask;
 PT.typeset = (font,size,s) => {
   const name=vid.FONTS[font]||'SANS';
-  const canvas=typeof document!=='undefined' && document.createElement?.('canvas');
-  const ctx=canvas && canvas.getContext?.('2d');
-  if(!ctx || !ctx.measureText){
-    // Hosts without a font engine use Motion's vector alphabet.
-    const mo=window.S88Motion;
-    const w=Math.max(1,Math.ceil(size*(s.length+1))),h=Math.ceil(size*1.5);
-    const sc=mo.defScene();
-    sc.shapes=[mo.defShape('TEXT',{text:s,face:font%3,h:size*mo.H/h,
-      keys:[{...mo.defKey(0),s:100}]})];
-    const mask=mo.render(sc,0,{width:w,height:h}).px.map((v)=>v?255:0);
-    return {w,h,width:w,mask};
-  }
-  const face=PT.font(name,size);
-  ctx.font=face;
-  const width=ctx.measureText(s).width;
-  const w=canvas.width=Math.max(1,Math.ceil(Math.min(width,PT.W*2)+size*.6)),h=canvas.height=Math.ceil(size*1.6);
-  ctx.font=face;
-  PT.letter(ctx,name,s,size*.3,size*1.15,size);
-  const data=ctx.getImageData(0,0,w,h).data,mask=new Uint8Array(w*h);
-  for(let i=0;i<mask.length;i++) mask[i]=data[i*4+3]||0;
-  return {w,h,width,mask};
+  const line=Host.textMask?.(PT,name,size,s);
+  if(line) return line;
+  // Hosts without a font engine use Motion's vector alphabet.
+  const mo=window.S88Motion;
+  const w=Math.max(1,Math.ceil(size*(s.length+1))),h=Math.ceil(size*1.5);
+  const sc=mo.defScene();
+  sc.shapes=[mo.defShape('TEXT',{text:s,face:font%3,h:size*mo.H/h,
+    keys:[{...mo.defKey(0),s:100}]})];
+  const mask=mo.render(sc,0,{width:w,height:h}).px.map((v)=>v?255:0);
+  return {w,h,width:w,mask};
 };
 // ======================================================================= the settings
 TX.MAX = 40; // letters
@@ -105,7 +94,7 @@ const made = new Map();
 let hook = null;
 TX.brush = (fg, bg, v = TX.get()) => {
   fg &= 255; bg &= 255;
-  const loaded=typeof document!=='undefined' && document.fonts?.check(PT.font(vid.FONTS[v.face]||'SANS',v.size));
+  const loaded=Host.fontReady?.(PT.font(vid.FONTS[v.face]||'SANS',v.size));
   const k = [v.words, v.face, v.size, v.outline, v.shadow, fg, bg,loaded].join('|');
   if (hook !== PT.typeset) { made.clear(); hook = PT.typeset; }
   if (made.has(k)) return /** @type {RasterBrush | null} */ (made.get(k));

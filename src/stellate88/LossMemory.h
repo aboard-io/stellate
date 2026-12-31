@@ -257,7 +257,7 @@ private:
             if (medium == 3) return film.sample<T>(data, len, frame, ch, colour);
             if (medium == 2) return room.sample<T>(data, len, frame, ch, colour);
             if (medium == 1) return tape.sample<T>(data, len, frame, ch, colour);
-            if (cells == len && bits == 16) return data[2 * frame + ch];
+            if (cells == len && bits == 16) return data[int(2 * frame + ch)];
             const double pos = double(frame) * double(cells) / double(len);
             const long cell = long(pos);
             auto value = [&](long k) {
@@ -265,7 +265,7 @@ private:
                 const long lo = long(k * int64_t(len) / cells);
                 const long hi = long((k + 1) * int64_t(len) / cells);
                 double sum = 0;
-                for (long j = lo; j < hi; ++j) sum += data[2 * j + ch];
+                for (long j = lo; j < hi; ++j) sum += data[int(2 * j + ch)];
                 const double mean = double(sum) / (double(hi - lo));
                 if (bits == 16) return mean;
                 const int quantum = 1 << (16 - bits);

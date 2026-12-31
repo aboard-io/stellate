@@ -660,6 +660,7 @@ function mount(el, host) {
   const pictures = h('div',{style:{overflow:'hidden','max-height':'25%', 'overflow-y':'auto'}});
   /** @type {PictureLab|null|undefined} */
   let pictureDoc;
+  let pictureBars = 0;
   const box = h('section', { class: 'pl hw hs', 'data-paper': 0 }, P.defs(),
     pictures,sheet,
     h('div', { class: 'hw-tray hs-foot' }, chalk, grid, tools, undo, boardBtn),
@@ -1184,11 +1185,12 @@ function mount(el, host) {
   function draw() {
     if (!width || !height) return;
     keepIn();
-    if (pictureDoc !== song().videoLab) {
+    if (pictureDoc !== song().videoLab || pictureBars !== bars()) {
+      pictureBars = bars();
       pictureDoc = song().videoLab;
       pictures.replaceChildren(...(pictureDoc?.tracks.length && root.S88App.pictureLanes ? [root.S88App.pictureLanes(bars())] : []));
     }
-    if (pictures.firstChild instanceof HTMLElement) {
+    if (pictures.firstChild && pictures.firstChild instanceof HTMLElement) {
       pictures.firstChild.style.width = long()*view.px+'px';
       pictures.firstChild.style.marginLeft = X(0)+'px';
     }

@@ -235,7 +235,7 @@ interface SongIo {
   midiPorts?: unknown[];
   hwInsert?: SongIoHwInsert;
 }
-interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null | undefined; tapeTable?: { tape?: {media?: number; worn?: number}; media?: number; sends?: number[]; sendPre?: number[]; [k: string]: unknown } | null | undefined; automation?: {id?: string; mode?: 'offset' | 'override'; points?: {bar:number; val:number; curve?:string}[]; name?: string; on?: number | boolean; target: { track?:number; pad?:number; module?:string; k?:number; param:string }}[] | undefined; io?: SongIo; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; name: string; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null | undefined; tapeTable?: { tape?: {media?: number; worn?: number}; media?: number; sends?: number[]; sendPre?: number[]; [k: string]: unknown } | null | undefined; automation?: {id?: string; mode?: 'offset' | 'override'; points?: {bar:number; val:number; curve?:string}[]; name?: string; on?: number | boolean; target: { track?:number; pad?:number; module?:string; k?:number; label?:string; lo?:number;hi?:number;param:string }}[] | undefined; io?: SongIo; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; name: string; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
@@ -267,7 +267,24 @@ interface SampleZone {
   vel?: number; rr?: number; tune?: number; loop?: number[] | null; peak?: number;
 }
 /** A checked song before filling defaults. */
+interface OldPicture {
+  gen?:string; k?:number[]; text?:string; font?:string; look?:string; clip?:number; trig?:string;
+  mute?:number; solo?:number; fader?:number; blend?:string; x?:number; y?:number; zoom?:number;
+  rotX?:number; rotY?:number; rotZ?:number; speed?:number; loopA?:number; loopB?:number; ping?:number;
+  fx?:number; wprog?:number; env?:{on:number}; level?:number; hue?:number; bright?:number;
+  variation?:{rate?:number;offset?:number}; lyrics?:number; bars?:number;
+}
+interface OldVideo {
+  channels?:OldPicture[]; generators?:OldPicture[]; fps?:number;
+  cues?:{ch:number;bar:number;do:string;beats:number;generator?:number;slot?:number;text?:string;mangle?:OldPicture['variation']}[];
+  kara?:{on:number;t:number;bars:number};
+  master?:{pulse?:number;strobe?:number;screen?:string;scan?:number;trails?:number;echo?:number};
+  clips?:((VidClip & Pick<OldPicture,'variation'>)|null)[];
+  motion?:(MotionScene|null)[];
+}
 interface RawSong {
+  video?:OldVideo;
+  automation?:Song['automation'];
   drawings?: Exclude<Song['drawings'],undefined>;
   videoLab?: PictureLab | null;
   v?: number; id?: string; name?: string; bpm?: number; seed?: number; curScene?: number;
@@ -331,12 +348,12 @@ interface S88DocApi {
   checkpoint(): () => void;
   refuseEdit?: () => boolean;
   /** what must hold of a part of the song whoever changed it, and who says why a change was refused */
-  rules: ((was: Song | null, is: Song, ops?: Op[], o?: { source?: string }) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
+  rules: ((was: Song | null, is: Song, ops?: Op[], o?: { source?: string }) => Op[] | { no: string } | null)[]; onVideoNotice?: (message:string)=>void; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
   listeners: ((why: string, applied: Op[], recorded: Op[], more?: DocNews) => void)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
-  readSong(input: unknown, quiet?: boolean): Song | null;
-  load(song: SongData | RawSong | string, o?: { name?: string | null | undefined; beforeLoad?: () => void; undoable?: boolean; label?: string; keepHistory?: boolean; quiet?: boolean; source?: 'remote' }): boolean;
+  readSong(input: unknown, quiet?: boolean, reportVideo?: boolean): Song | null;
+  load(song: SongData | RawSong | string, o?: { name?: string | null | undefined; beforeLoad?: () => void; reportVideo?: boolean; undoable?: boolean; label?: string; keepHistory?: boolean; quiet?: boolean; source?: 'remote' }): boolean;
   ensure(): void;
   dispatch(ops: Op[], o?: DispatchOpts): boolean;
   receive(ops: Op[], label?: string): boolean;
@@ -551,6 +568,7 @@ interface S88SchemaApi {
   openSounds(song: Song, keep?: boolean): () => void;
   checkOp(doc: SongData, op: Op, start?: SongData): string[];
   checkRemote(next: Song, prev: Song): string[];
+  videoNotice(input:unknown):string;
   readSong(input: unknown, supplied?: ReadonlySet<number>): Song;
   /** Visit the live insert chains with paths suitable for document edits. */
   insertOwner(song: Song | SongData | RawSong, path: Path): { inserts?: Insert[]; joins?: LabJoin[] } | undefined;
@@ -807,6 +825,7 @@ interface PictureSignal {
 interface PictureClip {
   id: number; source: string; at: number; len: number; offset: number; rate: number;
   loop: number; fadeIn: number; fadeOut: number; inElapsed: number; outElapsed: number;
+  key?:1;
   warp: [number, number][];
   words?: Record<string, string | number>;
 }
@@ -826,6 +845,7 @@ interface PictureTrack {
 interface PictureLab { shape: string; next: number; tracks: PictureTrack[] }
 interface PictureControl { owner: object; key: string; spec: PictureSpec[string] }
 declare var S88VideoLab: {
+  migrate(song:RawSong):string;
   presets:[string,...{kind:string,[key:string]:string|number}[]][];
   kinds: Record<string, PictureSpec>;
   defaults(spec: PictureSpec): Record<string, string | number>;
@@ -880,7 +900,7 @@ interface PictureView {
   add():void; open(track:number,clip?:number,tab?:string):void;
   rows(bars:number):{head:HTMLElement;row:HTMLElement;h:number}[];
   lanes(bars:number):HTMLElement;
-  strips():HTMLElement[];
+  strip(t:PictureTrack):HTMLElement;
   draw(box:HTMLElement,paint:()=>void):void;
 }
 declare var S88PictureView:PictureView;
@@ -908,7 +928,20 @@ declare var S88ModBar: {
   waveChip(id:string):{e:HTMLElement;name:HTMLElement;count:HTMLElement;path:SVGPathElement};
   line(pts:number[]):string;
 };
+type SingingBar = {start:number;len:number;note:number};
+type SingingPoint = {ms:number;m:number|null;hit:boolean};
+interface SingingScore {
+  detect:typeof S88PictureArt.detect;
+  midi(hz:number,song?:Song):number; fold(m:number,to:number):number; off(m:number,to:number):number;
+  target(bars:SingingBar[]):number|null;
+  st:{hit:number;total:number;trail:SingingPoint[];last:{m:number;target:number|null;hit:boolean}|null}|null;
+  begin():NonNullable<SingingScore['st']>;
+  take(ms:number,target:number|null,sung:number|null):boolean;
+  pct():number;
+  line(bars:SingingBar[],trail:SingingPoint[],ms:number,bpm:number,w:number,h:number):{x:number;y:number;hit:boolean;gap:boolean}[];
+}
 declare var S88PictureArt: {
+  singer():SingingScore;
   sample(face:string,text:string):HTMLCanvasElement;
   words(f:PictureFrame,ctx:CanvasRenderingContext2D,s:Record<string,string|number>,beat:number):void;
   paint(f:PictureFrame,ctx:CanvasRenderingContext2D,id:number,beat:number,first?:number,period?:number):void;

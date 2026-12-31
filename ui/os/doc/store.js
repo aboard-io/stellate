@@ -259,8 +259,13 @@ function singLimit(s) {
   try { M.vowelPlayed(s, true); return ''; }
   catch (error) { return error instanceof Error ? error.message : String(error); }
 }
-Doc.readSong = (song, quiet = false) => {
-  try { return S.readSong(song); }
+Doc.readSong = (song, quiet = false, reportVideo = !quiet) => {
+  try {
+    const read=S.readSong(song);
+    const message=S.videoNotice(read);
+    if(message && reportVideo) Doc.onVideoNotice?.(message);
+    return read;
+  }
   catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     Doc.errors.push(why);
@@ -270,7 +275,7 @@ Doc.readSong = (song, quiet = false) => {
 };
 // a song in: checked and filled, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
-  let s = Doc.readSong(song, o.quiet);
+  let s = Doc.readSong(song, o.quiet, o.reportVideo);
   if (!s) return false;
   if (o.source === 'remote') return Doc.receive([O.set([],s)]);
   o.beforeLoad?.();

@@ -52,7 +52,7 @@ const within = (id, name, list, icon = list[0]?.icon) =>
 
 const scriptKinds = {
   lessons: 'lesson', effects: 'effect', instruments: 'instrument', voices: 'voice',
-  panels: 'panel', mangles: 'mangle', 'clip-mangles': 'clip-mangle'
+  panels: 'panel', mangles: 'mangle'
 };
 
 function kindOf(e) {

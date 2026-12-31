@@ -1863,9 +1863,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     if (own.type == INS_LOOPLAB && q >= 48)
                         is.p[q] = 2 * tmove(t, dest, (is.p[q]+100)*.5f) - 100;
                     else if (own.type == INS_LOOPLAB && q < 48 && q%12 == 5) {
-                        const float sendLevel = is.p[q] / 1.5f;
-                        const float moved = tmove(t, dest, sendLevel);
-                        if (moved != sendLevel) is.p[q] = moved*1.5f;
+                        const float held = is.p[q]/1.5f, moved = tmove(t,dest,held);
+                        if (moved != held) is.p[q] = moved*1.5f;
                     } else is.p[q] = tmove(t, dest, is.p[q]);
                 }
                 is.mix = tmove(t, insertDest(k, DI_MIX), is.mix);
