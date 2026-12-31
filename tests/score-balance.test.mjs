@@ -164,3 +164,93 @@ test('respects playsInto: counts routed voices in polyphony without touching fol
   }
   assert.deepEqual(Schema.validate(song), []);
 });
+
+test('dense choral score gets semicircular depth, cathedral VERBLAB, lifted sends, and ring-out tail', () => {
+  const genericVb = () => ({
+    type: 'VERBLAB',
+    mix: 100,
+    p: [
+      53.899217, 41.5, 12, 100, 18.181818, 50, 30, 0, 71.428571, 0,
+      64, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+      42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+      42, 42, 47, 100, 0, 42, 42, 47, 100, 88.37209, 16, 75, 0, 0,
+    ],
+  });
+  const makeChoir = () => makeSong({
+    buses: [
+      { name: 'Delay', color: 'TEAL', level: 50, inserts: [] },
+      { name: 'Mod', color: 'SKY', level: 60, inserts: [] },
+      { name: 'Hall', color: 'PURPLE', level: 65, inserts: [genericVb()] },
+    ],
+    tracks: Array.from({ length: 8 }, (_, i) => ({
+      name: 'Choir ' + (i + 1),
+      mode: 'POLY',
+      level: 79,
+      pan: 0,
+      sends: [0, 0, 20],
+      patch: { name: 'Choir aahs, model', ops: [{ type: 'FORMANT', wave: 4, cons: 127 }] },
+      patterns: [{ name: 'A', len: 16, notes: [{ s: 0, n: 55 + i * 2, l: 16, v: 74 }] }],
+    })),
+    scenes: [{ id: 's1', name: 'A', pats: Array(8).fill(0) }],
+    sections: [{ scene: 's1', bars: 1 }],
+  });
+
+  // Default call (without ringOut) upgrades staging & cathedral hall without changing bar count
+  const noTail = makeChoir();
+  Score.balanceEnsemble(noTail);
+  assert.equal(noTail.sections.length, 1, 'default balanceEnsemble does not append extra bars');
+  assert.ok(noTail.tracks[3].depth > noTail.tracks[0].depth, 'middle tracks seated deeper than outer wings');
+  assert.ok(noTail.tracks[4].depth > noTail.tracks[7].depth, 'symmetric semicircular depth');
+  assert.ok(noTail.buses[2].inserts[0].p[1] >= 70, 'VERBLAB decay upgraded to cathedral hall');
+  assert.ok(noTail.buses[2].level >= 75, 'VERBLAB bus level lifted');
+  assert.ok(noTail.tracks.every((/** @type {any} */ t) => t.sends[2] >= 32 && t.sends[2] <= 44), 'depth-graded sends 32..44');
+  assert.ok(noTail.tracks[3].sends[2] > noTail.tracks[0].sends[2], 'center arc sends more into hall');
+  assert.deepEqual(Schema.validate(noTail), []);
+
+  // With { ringOut: true }, appends a silent REVERB TAIL section and stays idempotent
+  const withTail = makeChoir();
+  Score.balanceEnsemble(withTail, { ringOut: true });
+  assert.equal(withTail.sections.length, 2, 'appends ring-out tail section');
+  const tailSec = withTail.sections[1];
+  const tailSc = withTail.scenes.find((/** @type {any} */ s) => s.id === tailSec.scene);
+  assert.equal(tailSc.name, 'REVERB TAIL');
+  assert.ok(tailSec.bars >= 2 && tailSec.bars <= 4, 'tail is 2..4 bars: ' + tailSec.bars);
+  assert.ok(tailSc.pats.every((/** @type {number} */ p) => p === -1), 'tail scene is silent');
+  assert.deepEqual(Schema.validate(withTail), []);
+
+  const snap = JSON.stringify(withTail);
+  Score.balanceEnsemble(withTail, { ringOut: true });
+  assert.equal(JSON.stringify(withTail), snap, 'balanceEnsemble({ ringOut: true }) is idempotent');
+});
+
+test('non-choral 4-part scores keep their original VERBLAB decay', () => {
+  const vb = {
+    type: 'VERBLAB',
+    mix: 100,
+    p: [
+      53.899217, 41.5, 12, 100, 18.181818, 50, 30, 0, 71.428571, 0,
+      64, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+      42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+      42, 42, 47, 100, 0, 42, 42, 47, 100, 88.37209, 16, 75, 0, 0,
+    ],
+  };
+  const strings = makeSong({
+    buses: [{ name: 'Hall', color: 'PURPLE', level: 65, inserts: [vb] }],
+    tracks: ['Violin 1', 'Violin 2', 'Viola', 'Cello'].map((name, i) => ({
+      name,
+      mode: 'POLY',
+      level: 80,
+      pan: 0,
+      sends: [20],
+      patch: { name: name + ', model', ops: [{ type: 'PHYS', wave: 1 }] },
+      patterns: [{ name: 'A', len: 16, notes: [{ s: 0, n: 60 + i * 3, l: 16, v: 80 }] }],
+    })),
+    scenes: [{ id: 's1', name: 'A', pats: [0, 0, 0, 0] }],
+    sections: [{ scene: 's1', bars: 1 }],
+  });
+  Score.balanceEnsemble(strings, { ringOut: true });
+  assert.equal(strings.buses[0].inserts[0].p[1], 41.5, 'non-choral hall decay untouched');
+  assert.equal(strings.buses[0].level, 65, 'non-choral bus level untouched');
+  assert.equal(strings.tracks[0].sends[0], 20, 'non-choral sends untouched');
+  assert.equal(strings.sections.length, 1, 'no cathedral ring-out appended for dry/medium room');
+});

@@ -197,7 +197,7 @@ C.defs('files', [
       // (the notes tell a minor key that the signature alone cannot)
       const key = /^(\d{1,2}) (major|minor)$/.exec(r.headers.get('x-stellate-score-key') || '');
       if (key && key[2]) { song.key = Number(key[1]); song.scale = key[2].toUpperCase(); }
-      window.S88Score?.balanceEnsemble?.(song);
+      window.S88Score?.balanceEnsemble?.(song, { ringOut: true });
       const bad = Schema.validate(song);
       if (bad.length) throw new Error(bad[0]);
       if (!A.setSong(song, null, { label: msg('scores-open-label'), quiet: true })) throw new Error(A.songNo);

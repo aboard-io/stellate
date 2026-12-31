@@ -60,6 +60,16 @@
   "tracks": 5
  },
  {
+  "file": "spem-in-alium.json",
+  "name": "SPEM IN ALIUM",
+  "kind": "showcase",
+  "about": "Thomas Tallis's forty-voice motet arranged across sixteen semicircular choir tracks in a stone cathedral hall, with natural dynamic phrasing and an eight-second reverb tail.",
+  "bpm": 120,
+  "bars": 280,
+  "length": "9:20",
+  "tracks": 16
+ },
+ {
   "file": "euclid.json",
   "name": "EUCLID",
   "kind": "showcase",

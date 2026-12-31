@@ -461,13 +461,19 @@ X.toSong = (score, o) => {
 };
 
 // ======================================================================= ensemble headroom & stereo seating
-/** Balance dense multi-voice scores: proportional headroom scaling and gentle stereo seating when flat-panned.
- * Idempotent: leaves 1-4 voice scores and intentional panning untouched.
- * @param {any} song */
-X.balanceEnsemble = (song) => {
+/** Balance dense multi-voice scores: proportional headroom scaling, gentle semicircular stereo seating + stage depth,
+ * cathedral VERBLAB staging for dense vocal ensembles, and an optional ring-out tail section.
+ * Idempotent: leaves 1-4 voice scores and intentional panning/reverb untouched.
+ * @param {any} song @param {{ ringOut?: boolean }} [opts] */
+X.balanceEnsemble = (song, opts = {}) => {
   if (!song || !Array.isArray(song.tracks) || !song.tracks.length) return song;
   const tracks = song.tracks;
   const isDrum = (/** @type {any} */ tr) => tr && (tr.mode === 3 || tr.mode === 'DRUMS');
+  const isVocal = (/** @type {any} */ tr) => {
+    if (!tr || isDrum(tr)) return false;
+    if (Array.isArray(tr.patch?.ops) && tr.patch.ops.some((/** @type {any} */ o) => o && (o.type === 'VOICE' || (o.type === 'FORMANT' && o.wave === 4)))) return true;
+    return /\b(choir|vocal|voice|soprano|alto|contralto|tenor|baritone)\b/i.test(String(tr.patch?.name || ''));
+  };
   const sounding = /** @type {number[]} */ ([]);
   for (let i = 0; i < tracks.length; ++i) {
     const tr = tracks[i];
@@ -594,7 +600,7 @@ X.balanceEnsemble = (song) => {
     }
   }
 
-  // Gentle stereo seating only when every sounding track is dead-center with no PAN automation.
+  // Gentle semicircular stereo seating & depth only when every sounding track is dead-center with no PAN automation.
   const melodic = sounding.filter(ti => !isDrum(tracks[ti]));
   if (melodic.length >= 3 && !hasPanLane && sounding.every(ti => Math.round(tracks[ti].pan || 0) === 0)) {
     const maxPan = Math.min(68, 22 + melodic.length * 4);
@@ -606,6 +612,76 @@ X.balanceEnsemble = (song) => {
         pan = Math.round(pan * 0.45);
       }
       tracks[ti].pan = clamp(pan, -100, 100);
+      if (tracks[ti].depth == null) {
+        tracks[ti].depth = Math.round(22 + (1 - pos * pos) * 26);
+      }
+    }
+  }
+
+  // Lush Cathedral VERBLAB staging & depth-graded sends for dense vocal/choral scores.
+  const buses = Array.isArray(song.buses) ? song.buses : [];
+  const spaceIdx = buses.findIndex((/** @type {any} */ b) => b && Array.isArray(b.inserts) && b.inserts.some((/** @type {any} */ ins) => ins && ins.type === 'VERBLAB'));
+  const vb = spaceIdx >= 0 ? buses[spaceIdx].inserts.find((/** @type {any} */ ins) => ins && ins.type === 'VERBLAB') : null;
+  const vocalCount = melodic.filter(ti => isVocal(tracks[ti])).length;
+  if (spaceIdx >= 0 && vb && melodic.length >= 4 && vocalCount * 2 >= melodic.length) {
+    if (Array.isArray(vb.p) && vb.p.length >= 53 && vb.p[1] < 55) {
+      vb.p[0] = 65.470899;
+      vb.p[1] = 76;
+      vb.p[2] = 38;
+      vb.p[6] = 36;
+      vb.p[52] = 96;
+      buses[spaceIdx].level = Math.max(buses[spaceIdx].level ?? 65, 78);
+    }
+    const flatLowSend = melodic.every(ti => ((tracks[ti].sends && tracks[ti].sends[spaceIdx]) || 0) <= 22);
+    if (flatLowSend) {
+      for (let k = 0; k < melodic.length; ++k) {
+        const ti = melodic[k];
+        const tr = tracks[ti];
+        const pos = melodic.length > 1 ? -1 + 2 * k / (melodic.length - 1) : 0;
+        const sends = Array.isArray(tr.sends) ? tr.sends.slice() : [];
+        while (sends.length <= spaceIdx) sends.push(0);
+        sends[spaceIdx] = Math.round(32 + (1 - pos * pos) * 12);
+        tr.sends = sends;
+      }
+    }
+  }
+
+  // Optional ring-out tail section so the final chord's hall reverb decays naturally.
+  if (opts && opts.ringOut && spaceIdx >= 0 && vb && Array.isArray(vb.p) && vb.p[1] >= 55
+      && Array.isArray(song.sections) && song.sections.length > 0
+      && Array.isArray(song.scenes) && song.scenes.length < 64 && song.sections.length < 512) {
+    const lastSec = song.sections[song.sections.length - 1];
+    const lastSc = lastSec && sceneMap.get(lastSec.scene);
+    const lastSecSteps = lastSec ? Math.max(1, Number(lastSec.bars) || 1) * 16 : 0;
+    if (lastSc && Array.isArray(lastSc.pats) && lastSecSteps > 0) {
+      let lastEndStep = 0;
+      for (let ti = 0; ti < tracks.length; ++ti) {
+        const tr = tracks[ti];
+        const pi = lastSc.pats[ti];
+        if (!tr || !(pi >= 0) || !Array.isArray(tr.patterns)) continue;
+        const pat = tr.patterns[pi];
+        if (!pat || !Array.isArray(pat.notes) || !pat.notes.length) continue;
+        const D = DIVS[tr.div] ?? 1;
+        const patLen = (pat.len || 16) * D;
+        if (!(patLen > 0)) continue;
+        for (let rep = 0; rep * patLen < lastSecSteps - 1e-6; ++rep) {
+          const base = rep * patLen;
+          for (const nt of pat.notes) {
+            const t0 = base + (nt.s || 0) * D;
+            if (t0 >= lastSecSteps - 1e-6) continue;
+            const t1 = Math.min(lastSecSteps, t0 + Math.max(0.25, (nt.l || 1) * D));
+            if (t1 > lastEndStep) lastEndStep = t1;
+          }
+        }
+      }
+      if (lastEndStep > 0 && lastSecSteps - lastEndStep < 16) {
+        let tailId = 's_tail';
+        let n = 2;
+        while (song.scenes.some((/** @type {any} */ x) => x && x.id === tailId)) tailId = 's_tail' + (n++);
+        const tailBars = clamp(Math.ceil((song.bpm || 120) / 30), 2, 4);
+        song.scenes.push({ id: tailId, name: 'REVERB TAIL', color: 'PURPLE', pats: tracks.map(() => -1), prog: song.progs?.[0]?.id || 'p1' });
+        song.sections.push({ scene: tailId, bars: tailBars });
+      }
     }
   }
 
