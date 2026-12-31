@@ -177,7 +177,8 @@ W.phrase = (x, root0 = 60) => {
 };
 
 // A copy belongs only to this song. Never register it on the shared shelf.
-W.inSong = (song, id) => song.theory?.own?.find(x => x.id === id) || W.get(id);
+W.inSong = (song, id) => song.theory?.own?.find(x => x.id === id) || W.get(id)
+  || (/^(scale|tuning)\//.test(id || '') ? /** @type {WorldThing | null} */ (root.S88TheoryShelf?.get(id) || null) : null);
 W.records = (song, kind) => {
   const mine = song.theory?.own || [];
   return mine.filter(x => !kind || W.sort(x) === kind)

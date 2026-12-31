@@ -666,6 +666,7 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
         o = &singers->plain;
     }
     singer::Manners m;
+    m.precise = microtonal(t);
     m.vowel = o->vowel;
     m.breath = (o->breath - 50) * 0.24f;    // 50: as she is; 12 dB either way
     m.effort = (o->effort - 50) / 10 * card->stronger;  // 50: as the card has it
@@ -698,7 +699,7 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     if (o->choir > 1) {
         const bool beside = tr.mixed && menBeside(t) != nullptr;
         m.singers = !beside ? o->choir : men ? o->choir / 2 : (o->choir + 1) / 2;
-        m.scatter = o->scatter / 100; m.detune = o->detune; m.unlike = 2 - o->blend / 50; m.wide = std::min(1.f, o->stage / 50);
+        m.scatter = m.precise ? 0.f : o->scatter / 100; m.detune = o->detune; m.unlike = 2 - o->blend / 50; m.wide = std::min(1.f, o->stage / 50);
     }
     float left = 1 - clampf(o->pan / 64, -1, 1), right = 2 - left;
     const float gain = s88m::pow(10.f, card->gain / 20) * LEVEL * o->level / 100 * P.level / 100;

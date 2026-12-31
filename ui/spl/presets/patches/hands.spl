@@ -82,3 +82,6 @@ push(presets, hand("Gong ageng, model", "Mallets", "Glass and metal", 43, ["stri
 push(presets, held("Jaw harp, model", ["held", "breath"],
   "A steel tongue on the song's key, and a mouth that picks its overtones. The keys say which one is heard.",
   17, {posZ: 40}, 300, [{src: 7, dst: "OP A TABLE Z", amt: 80}]))
+
+push(presets, drum("Janggu, model", ["strike"],
+  "Korean hourglass drum. C low, C sharp high, D both heads. F sharp doubles the hit and G bounces the stick.", 18, {}))

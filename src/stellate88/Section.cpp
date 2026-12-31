@@ -157,7 +157,10 @@ void bowSet(Mem m, const Ctl& c) {
         s.press[i] = on ? scratch * c.grip : 0.f;
         const float rise = tremolo > 0 || (turns && t > .15f) ?
             std::min(.012f, s.rise[i]) : s.rise[i] * (1 - .6f * c.brisk);
-        const float ring = .065f + .009f * float(s.section) + .02f * trait(s.section, i, 7);
+        // Release the desks a little sooner under the next step, retaining
+        // their individual stop times and the full decay at phrase ends.
+        const float tail = .065f + .009f * float(s.section) + .02f * trait(s.section, i, 7);
+        const float ring = c.nextString ? tail * (1 - .42f * clip(2 * c.player, 0, 1)) : tail;
         s.rate[i] = dt > 0 ? float(1 / (std::max(.0025f, on ? rise : ring) * c.sr)) : 0.f;
         // The hands, two players a block: a slow drift, a trembling, and the finger's rocking once the note is settled.
         if (c.n == 0 || ((i ^ s.turn) & 3) == 0) {

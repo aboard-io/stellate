@@ -31,7 +31,7 @@ static_assert(sizeof(Hands) <= stateBytes, "HAND fits an operator's state");
 
 float roll(uint32_t& d) { d ^= d << 13; d ^= d >> 17; d ^= d << 5; return float(int32_t(d)) * (1.f / 2147483648.f); }
 float* memOf(Mem m, int i) { return m.buf + size_t(i) * size_t(struck::floats()); }
-const Kit& kitOf(int wave) { return KITS[std::clamp(wave, 0, int(HAND_GONG))]; }
+const Kit& kitOf(int wave) { return KITS[wave]; }
 int strokeOf(const Kit& k, const Ctl& c) { // STROKE at 0: the twelve keys of any octave; else one of them, whatever the key
     if (k.pitched) return 0;
     const int one = int(c.op->cons + .5f);
@@ -57,7 +57,7 @@ float clamp1(float v) { return clip(v, 0, 1); }
 struct Touch { float hard, place, press, damp; };
 Touch touchOf(const Hands& h, const Hands::One& o, const Kit& k, const Ctl& c, const Blow& b) {
     Touch t { c.pos, b.place, 0, clamp1(c.op->damp / 100 + b.damp) };
-    if (h.wave >= HAND_SURDO && h.wave <= HAND_KENDANG) { t.place = clamp1(b.place + (c.posY - .5f) * .8f); t.press = c.posZ; }
+    if ((h.wave >= HAND_SURDO && h.wave <= HAND_KENDANG) || h.wave == HAND_JANGGU) { t.place = clamp1(b.place + (c.posY - .5f) * .8f); t.press = c.posZ; }
     if (k.pitched) {
         const double low = -s88m::log(std::max(o.play.tune, 1e-3)) / .693147 * .7; // (octaves under, as a loss)
         t.damp = clamp1(t.damp + float(low > 0 ? -low / 2.64 : -low / 7.6));
@@ -125,7 +125,7 @@ void startScrape(Hands& h, const Ctl& c, const Stroke& s) {
 }
 void begin(Mem m, const Ctl& c) {
     Hands& h = state<Hands>(m); h = {};
-    h.wave = std::clamp(c.wave, 0, int(HAND_GONG)); h.sr = c.sr; h.held = c.held;
+    h.wave = c.wave == HAND_JANGGU ? c.wave : std::clamp(c.wave, 0, int(HAND_GONG)); h.sr = c.sr; h.held = c.held;
     // (what the hands do, and the grain of each blow, are the player's own throw, alike whatever block size the host asks for: a
     // tabla's roll lays one blow on another, and by the grain alone its end came out 7 dB louder or softer)
     h.dice = c.gesture() * 2654435761u | 1u;
@@ -247,13 +247,13 @@ bool handsRoll(const Play& s, int opType) {
 
 const char* handStroke(int model, int stroke) {
     if (model >= 0 && model <= HAND_TAPS) return blowStroke(model, stroke);
-    if (model < 0 || model > HAND_GONG || stroke < 0 || stroke >= KITS[model].count) return nullptr;
+    if (model < 0 || model >= HAND_COUNT || stroke < 0 || stroke >= KITS[model].count) return nullptr;
     return KITS[model].strokes[stroke].name;
 }
 #define HAND(id, name) const Model id = { name, begin, block, step, false, ended }
 HAND(HANDS_GUIRO, "GUIRO"); HAND(HANDS_WASHBOARD, "WASHBOARD"); HAND(HANDS_SLEIGH, "SLEIGH BELLS");
 HAND(HANDS_SURDO, "SURDO"); HAND(HANDS_TIMBALES, "TIMBALES"); HAND(HANDS_DHOL, "DHOL"); HAND(HANDS_TABLA, "TABLA");
 HAND(HANDS_PAKHAWAJ, "PAKHAWAJ"); HAND(HANDS_MRIDANGAM, "MRIDANGAM"); HAND(HANDS_KENDANG, "KENDANG");
-HAND(HANDS_SARON, "SARON"); HAND(HANDS_KENONG, "KENONG"); HAND(HANDS_GONG, "GONG");
+HAND(HANDS_SARON, "SARON"); HAND(HANDS_KENONG, "KENONG"); HAND(HANDS_GONG, "GONG"); HAND(HANDS_JANGGU, "JANGGU");
 #undef HAND
 } // namespace s88::kind

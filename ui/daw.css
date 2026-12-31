@@ -182,6 +182,12 @@ body.pl { background: var(--pl-ground) }
   .pl .nebar .negroup.nemenus > .pl-b[data-k="notes:transforms"] { flex: 1.5 1 auto; padding: 0 4px !important }
   .pl .nebar .negrid [data-k=length] { padding: 0 5px !important; font-size: 12px }
 }
+/* Keep the roll playable on short landscape screens. */
+@media (max-height: 470px) and (orientation: landscape) {
+  .pl .nebar { flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: thin }
+  .pl .nebar > .negroup, .pl .nebar > :first-child { flex: none; flex-wrap: nowrap; max-width: none }
+  .pl .nebar .sp { display: none }
+}
 .nehint { position: absolute; left: var(--kw); right: 0; top: 40%; margin: 0; text-align: center; font-size: 14px; color: var(--pl-soft); pointer-events: none }
 .nefirst { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; flex: none }
 .nefirst label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600 }
@@ -238,7 +244,13 @@ body.pl { background: var(--pl-ground) }
 
 /* Microtonal piano roll key labels */
 .pl .nekey.micro { font-size: 12px; padding-block: 0; padding-inline: 2px 3px; background: #f8fafa; color: var(--pl-ink); overflow: hidden; text-overflow: ellipsis }
-.pl .nekey.micro.off { background: #eef4f6; font-weight: 700 }
+.pl .nepitch { background:#eceeee; min-width:0; display:flex; align-items:center; justify-content:center; gap:4px; border-radius:0; padding:0 4px; font-size:11px; font-weight:700; color:var(--pl-ink) }
+.pl .nepitch span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.pl .nepitch[aria-pressed=true] { background:var(--pl-ink); color:white }
+.pl .nekey[data-in-key=false] { color:#677279; background:#e5e9ed }
+.pl .nekey.bl[data-in-key=false] { color:white; background:#34373b }
+.pl .nekey.micro.off { background:#c9efeb; color:#005752; font-weight:700 }
+.pl .nekey.micro.off b { margin-inline-start:6px; font-variant-numeric:tabular-nums }
 
 /* RTL mirroring for Arabic while keeping piano roll, arrangement lanes, curves, and clips strictly LTR */
 [dir="rtl"] .roll,

@@ -789,9 +789,16 @@ void Engine::setHostTuning(const double* hz, const char* name) {
     hostTuned = hz != nullptr;
     if (!hostTuned) return;
     for (int k = 0; k < 128; ++k) hostTune[size_t(k)] = hz[k] > 0 ? float(69 + 12 * s88m::log2(hz[k] / 440)) : float(k);
+    hostMicrotonal = microtonalIntervals(hostTune);
     if (!name || !*name) name = "MTS-ESP";
     std::strncpy(hostTuneName, name, sizeof hostTuneName - 1);
     hostTuneName[sizeof hostTuneName - 1] = 0;
+}
+
+bool Engine::microtonal(int t) const {
+    if (t < 0 || t >= numTracks) return false;
+    const Track& tr = cur->song.tracks[size_t(t)];
+    return tr.retuned ? tr.microtonal : hostTuned && tr.mode != MODE_DRUMS && hostMicrotonal;
 }
 
 const float* Engine::keyTable(int t) const {

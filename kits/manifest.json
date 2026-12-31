@@ -264,6 +264,21 @@
       ]
     },
     {
+      "id": "performer-kit",
+      "name": "PerformerKit",
+      "layer": 1,
+      "optional": false,
+      "env": ["node","browser"],
+      "uses": ["music-kit"],
+      "about": "Apply a saved interpretation to a score and adjust timing, dynamics and articulation.",
+      "entry": "./kits/performer-kit/index.mjs",
+      "types": "./kits/performer-kit/index.d.ts",
+      "skill": "./kits/performer-kit/SKILL.md",
+      "sources": [
+        "kits/performer-kit/", "tools/performer/"
+      ]
+    },
+    {
       "id": "analysis-kit",
       "name": "AnalysisKit",
       "layer": 1,

@@ -14996,5 +14996,725 @@
         50
       ]
     }
+  },
+  "santur": {
+    "family": "model",
+    "thing": "dulcimer",
+    "type": "GUITAR",
+    "wave": 13,
+    "bindings": {
+      "mallet": "pos",
+      "strike": "posY",
+      "ring": "damp",
+      "touch": "patch.player",
+      "body": "snap",
+      "strings": "cons",
+      "level": "patch.level",
+      "tune": "fine"
+    },
+    "limits": {
+      "mallet": [
+        0,
+        127
+      ],
+      "strike": [
+        0,
+        127
+      ],
+      "ring": [
+        5,
+        95
+      ],
+      "touch": [
+        0,
+        100
+      ],
+      "body": [
+        0,
+        90
+      ],
+      "strings": [
+        0,
+        90
+      ],
+      "level": [
+        45,
+        110
+      ],
+      "tune": [
+        -50,
+        50
+      ]
+    },
+    "defaults": {
+      "mallet": 64,
+      "strike": 64,
+      "ring": 50,
+      "touch": 50,
+      "body": 50,
+      "strings": 60,
+      "level": 90,
+      "tune": 0
+    },
+    "preview": 64,
+    "voice": {
+      "type": "GUITAR",
+      "wave": 13,
+      "pos": 64,
+      "ratio": 3,
+      "fine": 0,
+      "fixed": 0,
+      "hz": 440,
+      "level": 100,
+      "fb": 0,
+      "unison": 1,
+      "detune": 12,
+      "pan": 0,
+      "pw": 50,
+      "bend": 0,
+      "sample": "",
+      "rrMode": 1,
+      "slice": -1,
+      "start": 0,
+      "rev": 0,
+      "keytrack": 1,
+      "vel": 0,
+      "env": {
+        "a": 2,
+        "d": 400,
+        "s": 80,
+        "r": 300
+      },
+      "table": "",
+      "morph": {
+        "on": 0,
+        "from": 0,
+        "stages": [],
+        "loop": 0
+      },
+      "damp": 50,
+      "snap": 50,
+      "choir": 1,
+      "harmony": 0,
+      "voiceType": 1,
+      "vowel": 0,
+      "cons": 60,
+      "breath": 0,
+      "posY": 64,
+      "posZ": 0,
+      "construction": "santur"
+    },
+    "patch": {
+      "name": "Santur, model",
+      "filter": 0,
+      "cut": 110,
+      "res": 10,
+      "drive": 0,
+      "grit": 0,
+      "keytrack": 30,
+      "fenv": 0,
+      "menv": {
+        "a": 5,
+        "d": 300,
+        "s": 0,
+        "r": 300
+      },
+      "glide": 0,
+      "glideMode": 0,
+      "accent": 50,
+      "panMode": 0,
+      "width": 30,
+      "bits": 16,
+      "rate": 0,
+      "crush": 0,
+      "age": 0,
+      "level": 90,
+      "note": 60,
+      "choke": 0,
+      "speech": {
+        "rate": 100,
+        "size": 100,
+        "vib": 30,
+        "glide": 35
+      },
+      "lfo": [
+        {
+          "shape": 0,
+          "rate": 50,
+          "sync": 0,
+          "delay": 0,
+          "retrig": 1,
+          "uni": 0
+        },
+        {
+          "shape": 7,
+          "rate": 30,
+          "sync": 0,
+          "delay": 0,
+          "retrig": 1,
+          "uni": 0
+        }
+      ],
+      "mod": [
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        }
+      ],
+      "slop": 0,
+      "player": 50,
+      "handling": 20,
+      "gain": 5.79
+    }
+  },
+  "gayageum": {
+    "family": "model",
+    "thing": "koto",
+    "type": "GUITAR",
+    "wave": 12,
+    "bindings": {
+      "pick": "pos",
+      "pluck": "posY",
+      "ring": "damp",
+      "strings": "cons",
+      "body": "snap",
+      "touch": "patch.player",
+      "level": "patch.level",
+      "tune": "fine"
+    },
+    "limits": {
+      "pick": [
+        0,
+        127
+      ],
+      "pluck": [
+        0,
+        127
+      ],
+      "ring": [
+        5,
+        95
+      ],
+      "strings": [
+        0,
+        90
+      ],
+      "body": [
+        0,
+        90
+      ],
+      "touch": [
+        0,
+        100
+      ],
+      "level": [
+        45,
+        110
+      ],
+      "tune": [
+        -50,
+        50
+      ]
+    },
+    "defaults": {
+      "pick": 64,
+      "pluck": 64,
+      "ring": 50,
+      "strings": 40,
+      "body": 50,
+      "touch": 50,
+      "level": 90,
+      "tune": 0
+    },
+    "preview": 60,
+    "voice": {
+      "type": "GUITAR",
+      "wave": 12,
+      "pos": 64,
+      "ratio": 3,
+      "fine": 0,
+      "fixed": 0,
+      "hz": 440,
+      "level": 100,
+      "fb": 0,
+      "unison": 1,
+      "detune": 12,
+      "pan": 0,
+      "pw": 50,
+      "bend": 0,
+      "sample": "",
+      "rrMode": 1,
+      "slice": -1,
+      "start": 0,
+      "rev": 0,
+      "keytrack": 1,
+      "vel": 0,
+      "env": {
+        "a": 2,
+        "d": 400,
+        "s": 80,
+        "r": 300
+      },
+      "table": "",
+      "morph": {
+        "on": 0,
+        "from": 0,
+        "stages": [],
+        "loop": 0
+      },
+      "damp": 50,
+      "snap": 50,
+      "choir": 1,
+      "harmony": 0,
+      "voiceType": 1,
+      "vowel": 0,
+      "cons": 40,
+      "breath": 0,
+      "posY": 64,
+      "posZ": 0,
+      "construction": "gayageum"
+    },
+    "patch": {
+      "name": "Gayageum, model",
+      "filter": 0,
+      "cut": 110,
+      "res": 10,
+      "drive": 0,
+      "grit": 0,
+      "keytrack": 30,
+      "fenv": 0,
+      "menv": {
+        "a": 5,
+        "d": 300,
+        "s": 0,
+        "r": 300
+      },
+      "glide": 0,
+      "glideMode": 0,
+      "accent": 50,
+      "panMode": 0,
+      "width": 30,
+      "bits": 16,
+      "rate": 0,
+      "crush": 0,
+      "age": 0,
+      "level": 90,
+      "note": 60,
+      "choke": 0,
+      "speech": {
+        "rate": 100,
+        "size": 100,
+        "vib": 30,
+        "glide": 35
+      },
+      "lfo": [
+        {
+          "shape": 0,
+          "rate": 50,
+          "sync": 0,
+          "delay": 0,
+          "retrig": 1,
+          "uni": 0
+        },
+        {
+          "shape": 7,
+          "rate": 30,
+          "sync": 0,
+          "delay": 0,
+          "retrig": 1,
+          "uni": 0
+        }
+      ],
+      "mod": [
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        }
+      ],
+      "slop": 0,
+      "player": 50,
+      "handling": 20,
+      "gain": 2.84
+    }
+  },
+  "haegeum": {
+    "family": "model",
+    "thing": "violin",
+    "type": "PHYS",
+    "wave": 49,
+    "bindings": {
+      "pressure": "pos",
+      "speed": "posZ",
+      "place": "posY",
+      "damping": "damp",
+      "body": "dens",
+      "open": "breath",
+      "expression": "patch.player",
+      "handling": "patch.handling"
+    },
+    "limits": {
+      "pressure": [
+        0,
+        127
+      ],
+      "speed": [
+        0,
+        127
+      ],
+      "place": [
+        0,
+        127
+      ],
+      "damping": [
+        0,
+        100
+      ],
+      "body": [
+        0,
+        100
+      ],
+      "open": [
+        0,
+        100
+      ],
+      "expression": [
+        0,
+        100
+      ],
+      "handling": [
+        0,
+        100
+      ]
+    },
+    "defaults": {
+      "pressure": 40,
+      "speed": 94,
+      "place": 66,
+      "damping": 18,
+      "body": 62,
+      "open": 40,
+      "expression": 100,
+      "handling": 70
+    },
+    "preview": 69,
+    "voice": {
+      "type": "PHYS",
+      "wave": 49,
+      "pos": 40,
+      "vel": 85,
+      "env": {
+        "a": 24,
+        "d": 300,
+        "s": 100,
+        "r": 165
+      },
+      "damp": 18,
+      "snap": 0,
+      "breath": 40,
+      "posY": 66,
+      "posZ": 94,
+      "dens": 62,
+      "construction": "haegeum"
+    },
+    "patch": {
+      "name": "Haegeum, model",
+      "filter": 0,
+      "cut": 110,
+      "res": 10,
+      "drive": 0,
+      "grit": 0,
+      "keytrack": 30,
+      "fenv": 0,
+      "menv": {
+        "a": 5,
+        "d": 300,
+        "s": 0,
+        "r": 300
+      },
+      "glide": 22,
+      "glideMode": 1,
+      "accent": 50,
+      "panMode": 0,
+      "width": 30,
+      "bits": 16,
+      "rate": 0,
+      "crush": 0,
+      "age": 0,
+      "level": 90,
+      "note": 60,
+      "choke": 0,
+      "speech": {
+        "rate": 100,
+        "size": 100,
+        "vib": 30,
+        "glide": 35
+      },
+      "lfo": [
+        {
+          "shape": 0,
+          "rate": 50,
+          "sync": 0,
+          "delay": 0,
+          "retrig": 1,
+          "uni": 0
+        },
+        {
+          "shape": 7,
+          "rate": 30,
+          "sync": 0,
+          "delay": 0,
+          "retrig": 1,
+          "uni": 0
+        }
+      ],
+      "mod": [
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        }
+      ],
+      "slop": 0,
+      "player": 100,
+      "handling": 70,
+      "gain": -11.75
+    }
+  },
+  "gyil": {
+    "family": "model",
+    "thing": "marimba",
+    "type": "STRUCK",
+    "wave": 6,
+    "bindings": {
+      "mallet": "pos",
+      "strike": "posY",
+      "tube": "posZ",
+      "decay": "damp",
+      "noise": "snap",
+      "level": "patch.level",
+      "expression": "patch.player",
+      "tuning": "fine"
+    },
+    "limits": {
+      "mallet": [
+        0,
+        127
+      ],
+      "strike": [
+        0,
+        127
+      ],
+      "tube": [
+        0,
+        127
+      ],
+      "decay": [
+        0,
+        100
+      ],
+      "noise": [
+        0,
+        100
+      ],
+      "level": [
+        0,
+        127
+      ],
+      "expression": [
+        0,
+        100
+      ],
+      "tuning": [
+        -50,
+        50
+      ]
+    },
+    "defaults": {
+      "mallet": 45,
+      "strike": 64,
+      "tube": 64,
+      "decay": 50,
+      "noise": 50,
+      "level": 90,
+      "expression": 50,
+      "tuning": 0
+    },
+    "preview": 60,
+    "voice": {
+      "type": "STRUCK",
+      "wave": 6,
+      "pos": 45,
+      "vel": 0,
+      "damp": 50,
+      "cons": 0,
+      "posY": 64,
+      "posZ": 64,
+      "construction": "gyil"
+    },
+    "patch": {
+      "name": "Gyil, model",
+      "filter": 0,
+      "cut": 110,
+      "res": 10,
+      "drive": 0,
+      "grit": 0,
+      "keytrack": 30,
+      "fenv": 0,
+      "menv": {
+        "a": 5,
+        "d": 300,
+        "s": 0,
+        "r": 300
+      },
+      "glide": 0,
+      "glideMode": 0,
+      "accent": 50,
+      "panMode": 0,
+      "width": 30,
+      "bits": 16,
+      "rate": 0,
+      "crush": 0,
+      "age": 0,
+      "level": 90,
+      "note": 60,
+      "choke": 0,
+      "speech": {
+        "rate": 100,
+        "size": 100,
+        "vib": 30,
+        "glide": 35
+      },
+      "lfo": [
+        {
+          "shape": 0,
+          "rate": 50,
+          "sync": 0,
+          "delay": 0,
+          "retrig": 1,
+          "uni": 0
+        },
+        {
+          "shape": 7,
+          "rate": 30,
+          "sync": 0,
+          "delay": 0,
+          "retrig": 1,
+          "uni": 0
+        }
+      ],
+      "mod": [
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        },
+        {
+          "src": 0,
+          "dst": "OFF",
+          "amt": 0
+        }
+      ],
+      "slop": 0,
+      "player": 50,
+      "handling": 20,
+      "gain": 3.82
+    }
   }
 }

@@ -117,7 +117,7 @@ const Field SPECTRA_FIELDS[] = {
 // ---- VECTOR: four sources mixed by a joystick, and wave sequencing: a chain of waves in time
 const Model VECTOR_MODELS[] = { JOYSTICK, SEQUENCE, SHUFFLE };
 const Field VECTOR_FIELDS[] = {
-    { "table", "SET", "The wavetable set: its frames are the sources", 0 },
+    { "table", "SET", "The wave cube: its frames are the sources", 0 },
     { "pos", "X", "The joystick, left to right", 0x1 },
     { "posY", "Y", "The joystick, down to up", 0x1 },
     { "detune", "SPRD", "The four sources tuned apart", 0x1 },
@@ -439,27 +439,27 @@ const Field WILD_FIELDS[] = {
 
 // ---- HAND (docs/HANDS.md, Hand.h): what is struck, scraped, shaken and rubbed by hand. The model is the instrument; a key is one
 // of its strokes. Bits: 0 CLAPS, 1 SNAPS, 2 TAP SHOES, 3 GUIRO, 4 WASHBOARD, 5 SLEIGH BELLS, 6 SURDO, 7 TIMBALES, 8 DHOL, 9 TABLA,
-// 10 PAKHAWAJ, 11 MRIDANGAM, 12 KENDANG, 13 SARON, 14 KENONG, 15 GONG, 16 CUICA, 17 JAW HARP
+// 10 PAKHAWAJ, 11 MRIDANGAM, 12 KENDANG, 13 SARON, 14 KENONG, 15 GONG, 16 CUICA, 17 JAW HARP, 18 JANGGU
 const Model HAND_MODELS[] = { HANDS_CLAPS, HANDS_SNAPS, HANDS_TAPS, HANDS_GUIRO, HANDS_WASHBOARD, HANDS_SLEIGH, HANDS_SURDO, HANDS_TIMBALES,
-    HANDS_DHOL, HANDS_TABLA, HANDS_PAKHAWAJ, HANDS_MRIDANGAM, HANDS_KENDANG, HANDS_SARON, HANDS_KENONG, HANDS_GONG, HANDS_CUICA, HANDS_JAW };
+    HANDS_DHOL, HANDS_TABLA, HANDS_PAKHAWAJ, HANDS_MRIDANGAM, HANDS_KENDANG, HANDS_SARON, HANDS_KENONG, HANDS_GONG, HANDS_CUICA, HANDS_JAW, HANDS_JANGGU };
 const Field HAND_FIELDS[] = {
-    { "pos", "STRIKE", "What lands: soft and round to hard and bright", 0xFFFF },
+    { "pos", "STRIKE", "What lands: soft and round to hard and bright", 0x4FFFF },
     { "pos", "RUB", "How hard the wet cloth holds the stick", 0x10000 },
     { "pos", "PLUCK", "How hard the finger leaves the tongue: the clang as it goes", 0x20000 },
-    { "cons", "STROKE", "At 0 the twelve keys of an octave are the strokes. From 1, one stroke, and the key tunes it", 0x1FFF },
+    { "cons", "STROKE", "At 0 the twelve keys of an octave are the strokes. From 1, one stroke, and the key tunes it", 0x41FFF },
     { "cons", "TONGUE", "At 0 the tongue stands on the key of the song and a key is an overtone of it. Over 50 each key is a harp of its own", 0x20000 },
     { "dens", "PEOPLE", "One pair of hands, up to six", 0x3 },
     { "posZ", "APART", "How far apart they land", 0x3 },
     { "posY", "ROOM", "The room they stand in: none, a small one, a large live one", 0x7 },
     { "posY", "SPEED", "How fast the stick or the arm goes", 0x38 },
-    { "posY", "PLACE", "Each stroke as it is played in the middle, nearer the rim below, nearer the centre above", 0x1FC0 },
+    { "posY", "PLACE", "Each stroke as it is played in the middle, nearer the rim below, nearer the centre above", 0x41FC0 },
     { "posY", "PLACE", "On the boss in the middle, off it to either side", 0x8000 },
     { "posY", "WET", "A damp cloth, held and squealing, to a wet one that slides", 0x10000 },
     { "posY", "MOUTH", "How far forward the tongue of the player is: the overtone that is heard", 0x20000 },
-    { "posZ", "PRESS", "A hand leaning on the skin: higher and shorter", 0x1FC0 },
+    { "posZ", "PRESS", "A hand leaning on the skin: higher and shorter", 0x41FC0 },
     { "posZ", "BREATH", "Breath drawn through the harp: louder, longer, with air in it", 0x20000 },
-    { "damp", "DAMP", "How soon it dies. 50 as it is", 0x2FFFF },
-    { "snap", "ROLL", "Blow after blow while the key is held", 0xFFC0 },
+    { "damp", "DAMP", "How soon it dies. 50 as it is", 0x6FFFF },
+    { "snap", "ROLL", "Blow after blow while the key is held", 0x4FFC0 },
     { "snap", "TO AND FRO", "One rub at 0, then back and forth, faster", 0x10000 },
     { "sub", "SONG KEY", "Over 50 the drum is tuned to the key of the song, as its player would", 0xE00 },
 };
@@ -579,7 +579,15 @@ const char* jsTable() {
     if (!js.empty()) return js.c_str();
     for (const Def& d : DEFS) {
         js += std::string("  ") + d.name + ": { tip: '" + d.tip + "', cost: " + std::to_string(d.cost) + ", models: [";
-        for (int m = 0; m < d.nModels; ++m) js += std::string(m ? ", '" : "'") + d.models[m].name + "'";
+        for (int m = 0; m < d.nModels; ++m) {
+            // Preserve the engine names used by saved NET patches while
+            // publishing the workstation's generic instrument labels.
+            const char* label = d.models[m].name;
+            if (!std::strcmp(label, "DOBRO")) label = "RESONATOR";
+            if (!std::strcmp(label, "PIANET")) label = "PLUCKED REED";
+            if (!std::strcmp(label, "CLAVINET")) label = "CLAV";
+            js += std::string(m ? ", '" : "'") + label + "'";
+        }
         unsigned uni = 0;
         for (int m = 0; m < d.nModels; ++m) if (d.models[m].uni) uni |= 1u << m;
         js += "], uni: " + std::to_string(uni) + ", fields: [";

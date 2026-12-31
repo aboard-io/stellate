@@ -556,6 +556,7 @@ interface SubWant { want: SubRect; r: SubRect | null }
 interface GhostState { key: string; notes: Note[] | null; pending: boolean }
 /** NOTES's parts the drawing reads (A.notesParts) */
 interface NotesParts {
+  writtenNote(n: Note): Note;
   BLACK: number[];
   audition(n: number, v?: number): void;
   rnd(r: () => number, n: number): number;

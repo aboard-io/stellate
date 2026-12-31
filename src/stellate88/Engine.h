@@ -517,6 +517,7 @@ public:
     // (the local tuning wins, as MTS-ESP asks), and never on a DRUMS track.
     void setHostTuning(const double* hz, const char* name = nullptr);
     int reg(int t, int note) const; // the half step nearest to what a key sounds at: which recording, string or fret it is. The key itself where an octave is twelve
+    bool microtonal(int t) const;
     const float* keyTable(int t) const; // the 128 pitches of track t's keys when it is not in equal temperament at A 440, or null
     double keyPitch(int t, double n) const; // a key's pitch on track t, as a fractional note: its tuning, the DAW's, or n
     /// Write one block to the main stereo pair without locking or allocating.
@@ -1025,7 +1026,7 @@ private:
     ClickQ clickQ[8];
     int nClickQ = 0;
     struct Host { bool valid = false, playing = false; double bpm = 120, pos16 = 0; } host;
-    bool hostTuned = false; std::array<float, 128> hostTune {}; char hostTuneName[32] = {}; // (MTS-ESP: setHostTuning)
+    bool hostTuned = false, hostMicrotonal = false; std::array<float, 128> hostTune {}; char hostTuneName[32] = {}; // (MTS-ESP: setHostTuning)
     bool hostWasPlaying = false;
     double expectedPos = -1;
     // How far the place has gone back since PLAY, sixteenths, all told. A place in the song and this together only ever go on, so a
@@ -1049,7 +1050,8 @@ private:
     void inOrder(Due* d, int n);
 
     // buffers
-    std::unique_ptr<wood::Voicing> woods[kind::BOWED_ALL]; // a body for each bowed string (Kinds.h bowedOf, Wood.h)
+    static constexpr int haegeumBody = kind::BOWED_ALL;
+    std::unique_ptr<wood::Voicing> woods[kind::BOWED_ALL + 1]; // a body for each bowed string (Kinds.h bowedOf, Wood.h)
     std::vector<float> woodBuf;   // a track's bowed operators, each to its own body, when it has more than one sound (Wood.h)
     std::vector<float> bridgeBuf; // dry excitation for the grand under movable mics
     std::vector<float> trackBuf;  // numTracks * 2 * maxBlock
