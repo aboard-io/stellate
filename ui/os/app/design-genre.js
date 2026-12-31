@@ -515,13 +515,15 @@ const laneWord = s => { if (LANE_WORDS[s]) return LANE_WORDS[s]; const n = (s.ma
 const drumsWord = d => '{' + Object.keys(d).map(k => k + ': ' + laneWord(d[k])).join(', ') + '}';
 /** @param {number[]} c */
 const numerals = c => Q(c.map(d => DEGREES[d] || 'I').join(' '));
+/** a theme's accents and slides as its line says them, a step a character: "" leaves the player to choose @param {BandGenreTune} x */
+const marksOf = x => x.slide ? [Q(x.accent || ''), Q(x.slide)] : x.accent ? [Q(x.accent)] : [];
 /** a genre's named parts beyond its cycles, themes and drums, as its script says them (none for a genre without) @param {BandGenre} g @returns {string[]} */
 const partLines = g => {
   const out = /** @type {string[]} */ ([]), bpb = bpbOf(g);
   /** @type {BandGenreProg[] | null} */
   const progs = g.progs || (g.changes ? partsOf(g).progs : null);
   if (progs) { progs.forEach((p, i) => out.push('prog(' + [i, Q(p.name), Q(chordsText(p.chords, bpb))].join(', ') + ')')); for (let i = 2; i >= progs.length; --i) out.push('dropprog(' + i + ')'); }
-  if (g.tunes) g.tunes.forEach((l, c) => l.forEach((x, k) => out.push('theme(' + [Q(CHAIRS[c]), k, Q(x.name), Q(x.text)].join(', ') + ')')));
+  if (g.tunes) g.tunes.forEach((l, c) => l.forEach((x, k) => out.push('theme(' + [Q(CHAIRS[c]), k, Q(x.name), Q(x.text), ...marksOf(x)].join(', ') + ')')));
   if (g.beats) g.beats.forEach((b, k) => out.push('drumbar(' + [k, Q(b.name), drumsWord(b.lanes)].join(', ') + ')'));
   return out.length ? out.concat(['']) : out;
 };
@@ -558,9 +560,9 @@ const fieldLines = g => {
 /** a genre with one field of its script changed, and what is wrong with the value, or '' @param {BandGenre} g @param {string} path @param {any} value @returns {[BandGenre | null, string]} */
 const withField = (g, path, value) => {
   const S = window.S88GenreSpl, f = S.FIELD(path); if (!f) return [null, 'No field is called ' + path];
+  if (path === 'meter') { g = clone(g); typedMeter(g, value ?? S.PLAIN.meter); }
   const whole = fieldsOf(g); S.set(whole, path, value === null ? S.get(S.PLAIN, path) : value);
   const made = S.make(whole, { tuning: (/** @type {string} */ n) => window.S88D.tuningNamed(n) || undefined });
-  if (path === 'meter') { g = clone(g); typedMeter(g, value ?? S.PLAIN.meter); }
   return made.genre ? [made.genre, ''] : [null, (made.errors || []).map((/** @type {{ path: string, say: string }} */ e) => e.say || e.path).join('. ')];
 };
 /** a genre a script made as a map, opened as a draft; what is wrong with it, or '' @param {any} map */
@@ -778,9 +780,9 @@ C.defs('design', [
       const open = draft(); if (!open) return;
       const g = clone(open);
       repairParts(g);
+      if (a.path === 'meter') typedMeter(g, a.value);
       window.S88GenreSpl.revise(g, fieldsOf(g), a.path, a.slot, a.value, { tuning: (/** @type {string} */ n) => window.S88D.tuningNamed(n) });
       edit(target => {
-      if (a.path === 'meter') typedMeter(g, a.value);
         for (const key of Object.keys(target)) if (!Object.hasOwn(g,key)) Reflect.deleteProperty(target,key);
         Object.assign(target,g);
       }, o?.merge);
@@ -1501,12 +1503,15 @@ C.defs('design', [
       const from = l[src] || l[0], q = a.sec != null ? secsOf(g)[a.sec | 0] : undefined;
       l.push({ ...(a.value == null ? from : {}), name: freeName(l.map(x => x.name), a.name ? String(a.name) : nextLetter(l.map(x => x.name))), text: a.value != null ? tuneText(g, String(a.value)) : from?.text || '' });
       if (q) { q.tunes = (q.tunes || [-1, -1, -1]).slice(); q.tunes[t] = l.length - 1; joinPlayer(q,t); } D().gtune = l.length - 1; D().gt = t; }) },
-  { id: 'design.genre.tune.set', args: { c: 'int', k: 'int', value: 'str', name: 'str?' }, label: 'TYPE A THEME', noIcon: 'typed',
+  { id: 'design.genre.tune.set', args: { c: 'int', k: 'int', value: 'str', name: 'str?', accent: 'str?', slide: 'str?' }, label: 'TYPE A THEME', noIcon: 'typed',
     prompt: { title: 'TYPE A THEME', text: 'A step a character: 1-9, a-c, . or -', value: (c, a) => { const g = draft(), l = g ? partsOf(g).tunes[a.c | 0] : null; return l && l[a.k | 0] ? l[a.k | 0].text : ''; }, max: 48 },
     when: (c, a) => has() && a.c >= 0 && a.c < 3 && a.k >= 0 && a.k <= Math.min(nTunes(a.c | 0), PART_MAX - 1), whyNot: () => 'Pick a theme',
     tip: 'A step a character: 1-9, a-c, a dot to rest, a dash to hold', gen: (c, r) => has() ? { c: rnd(r, 3), k: 0, value: TUNE_GEN[rnd(r, 3)] } : null,
     run: (c, a) => edit(g0 => { const g = ownParts(g0), l = g.tunes[a.c | 0], k = a.k | 0, names = l.map((x, j) => j === k ? '' : x.name);
-      l[k] = { name: a.name != null ? nameOf(a.name) : l[k] ? l[k].name : nextLetter(names), text: tuneText(g, String(a.value)) }; }) },
+      const text = tuneText(g, String(a.value));
+      /** which steps are marked: an x, and a dot for none @param {unknown} row */
+      const marks = row => fit(String(row).replace(/[^x]/g, '.'), text.length);
+      l[k] = { name: a.name != null ? nameOf(a.name) : l[k] ? l[k].name : nextLetter(names), text, ...a.accent && { accent: marks(a.accent) }, ...a.slide && { slide: marks(a.slide) } }; }) },
   { id: 'design.genre.tune.rename', args: { c: 'int', k: 'int', value: 'str' }, label: 'RENAME', icon: 'rename', when: (c, a) => has() && a.k >= 0 && a.k < nTunes(a.c | 0) && (a.value === undefined || !!String(a.value).trim()),
     prompt: { title: 'NAME THE THEME', text: 'Its name:', value: (c, a) => { const g = draft(), l = g ? partsOf(g).tunes[a.c | 0] : null; return l && l[a.k | 0] ? l[a.k | 0].name : ''; }, max: 16, upper: true },
     whyNot: () => 'Pick a theme', tip: 'Give it another name', gen: (c, r) => has() ? { c: rnd(r, 3), k: 0, value: ['HOOK', 'RIFF', 'A'][rnd(r, 3)] } : null,
