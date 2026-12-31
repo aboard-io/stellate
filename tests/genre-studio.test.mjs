@@ -52,7 +52,7 @@ function open(canvas,map,{renderers,open}){
 /** @param {unknown} f @returns {f is (box: Node, map: StageMap) => { close(): void }} */
 function isMount(f){ return typeof f==='function'; }
 /** What a control does with an event, which the test's Node keeps as onclick and the like
- * @param {Node} node @param {'click' | 'change' | 'keydown' | 'pointerdown'} kind @param {object} [event] */
+ * @param {Node} node @param {'click' | 'change' | 'submit' | 'keydown' | 'pointerdown'} kind @param {object} [event] */
 function send(node,kind,event={}){
   /** @type {unknown} */
   const on=Reflect.get(node,'on'+kind);

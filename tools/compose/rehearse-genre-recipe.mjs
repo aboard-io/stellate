@@ -2,23 +2,16 @@
 // inspect the song to measure the result of a preview or a compile.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {openStage,sure} from './genre-stage.mjs';
-const {win}=await openStage(['map','compiler','recipe']),require=createRequire(import.meta.url);
-const {S88C:C,S88:M,S88App:A,S88GenreStudio:G}=win;
-C.get('band.newSong');C.get('design.genre.open');
-await M.band.ready;
-await win.S88Drawers.ready('genres');
-const D=A.designGenreParts, draft=()=>sure(D.current().genre,'draft');
+import {openEditor,sure} from './genre-stage.mjs';
+const {win,draft,open:openGenre}=await openEditor(),require=createRequire(import.meta.url);
+const {S88C:C,S88:M,S88App:A}=win, D=A.designGenreParts;
 /** @type {StageRecipe | null} */
 let opened=null;
 const source=()=>sure(opened,'open genre');
 const input=JSON.stringify(M.song);
 /** @param {string} name */
 async function open(name){
-  await C.exec('design.genre.open',{name});
-  await C.exec('design.genre.seed',{value:88});
-  if(draft().code) await A.designGenreRules();
-  opened=G.recipe();
+  opened=await openGenre(name);
 }
 /** @param {string} key @param {StageJson} [values] @param {{ confirmed?: boolean }} [how] */
 async function run(key,values,how){
@@ -63,18 +56,18 @@ const originalDraft=JSON.stringify(draft());
 const groove=()=>source().read().filter(i=>i.group==='drums'&&i.meta.kind==='pads').map(i=>i.meta.mark).join('');
 const initialBeat=groove();
 await run('studio-hear');
+/** a choice while it plays @param {string} key @param {StageJson} [values] */
 const live=async(key,values)=>{
   await run(key,values);
   await A.designGenreSettled();
   assert(A.designGenreHearing(),key+' ended playback');
 };
-const track=m=>M.song.tracks[M.song.band.members[m]];
-const drums=JSON.stringify(track(0).patterns);
+const drums=JSON.stringify(player(0).patterns);
 assert.deepEqual(Object.keys(at(0).playing),['drums']);
 assert.equal(at(24*16+4).index,2);
 assert.equal(at(24*16+4).beat,2);
 assert(at(24*16).playing.bass?.sweeping);
-const cutoffs=()=>track(1).patterns.flatMap(p=>p.lanes.filter(l=>l.dst==='CUTOFF').map(l=>l.vals));
+const cutoffs=()=>player(1).patterns.flatMap(p=>p.lanes.filter(l=>l.dst==='CUTOFF').map(l=>l.vals));
 assert(cutoffs().length>=2,'the dropouts swallowed the opening bars');
 await live('form-part2');
 await live('form-sweep-bass',{bars:-1});
@@ -82,46 +75,47 @@ assert.equal(cutoffs().length,0,'automatic build overrode Off');
 await live('form-sweep-bass',{bars:2});
 assert(cutoffs().length>=2);
 for(const lane of cutoffs()){
-  assert(lane[31]>lane[0]);
-  assert.equal(lane[32],lane[0]);
+  const [first=0]=lane;
+  assert((lane[31]??0)>first);
+  assert.equal(lane[32],first);
 }
 await live('studio-mute-bass');
-assert.equal(track(1).mute,1);
+assert.equal(player(1).mute,1);
 assert(!at(24*16).playing.bass);
 await live('studio-mute-bass');
-assert.equal(track(1).mute,0);
-const route=()=>track(1).patch.mod.find(x=>x.src===3&&x.dst==='CUTOFF');
-assert.equal(route().amt,55);
+assert.equal(player(1).mute,0);
+const route=()=>player(1).patch.mod?.find(x=>x.src===3&&x.dst==='CUTOFF');
+assert.equal(route()?.amt,55);
 await live('bass-period',{sync:'2BAR'});
-assert.equal(track(1).patch.lfo[1].div,15);
+assert.equal(player(1).patch.lfo?.[1]?.div,15);
 await live('bass-depth',{depth:21});
-assert.equal(route().amt,21);
+assert.equal(route()?.amt,21);
 await live('bass-motion',{lfo:'NONE'});
 assert(!route());
 assert(cutoffs().length,'turning off the wobble erased the section sweep');
 await live('drums-style',{style:'machine'});
-assert.equal(draft().beat.style,'machine');
+assert.equal(draft().beat?.style,'machine');
 await live('drums-player-hats',{value:100});
-assert.equal(draft().beat.hats,100);
+assert.equal(draft().beat?.hats,100);
 await live('form-part0');
 await live('bass-copy');
-assert(draft().sections[0].with.includes('bass'));
-assert.equal(draft().sections[0].tunes[0],1);
+assert(draft().sections[0]?.with?.includes('bass'));
+assert.equal(draft().sections[0]?.tunes?.[0],1);
 await live('bass-accent1');
 await live('bass-slide1');
-const bassNotes=()=>track(1).patterns.flatMap(p=>p.notes);
+const bassNotes=()=>player(1).patterns.flatMap(p=>p.notes);
 assert(bassNotes().some(x=>x.s===1&&x.a&&x.g),'articulation missing in the actual notes');
 await live('bass-bars',{bars:4});
-assert.equal(draft().tunes[0][1].slide.length,64);
+assert.equal(draft().tunes[0]?.[1]?.slide?.length,64);
 await live('bass-REV');
-assert.equal(at(0).playing.bass.name,'B');
-assert.equal(at(0).playing.bass.change,'Reverse');
+assert.equal(at(0).playing.bass?.name,'B');
+assert.equal(at(0).playing.bass?.change,'Reverse');
 await live('studio-another');
 assert.equal(JSON.stringify(draft()),originalDraft);
 assert.notEqual(groove(),initialBeat,'the drum grid still shows the unrolled source');
-assert(JSON.stringify(track(0).patterns)!==drums);
+assert(JSON.stringify(player(0).patterns)!==drums);
 await live('studio-undo');
-assert.equal(draft().tunes[0][1].slide.length,64);
+assert.equal(draft().tunes[0]?.[1]?.slide?.length,64);
 await run('studio-stop');
 assert.equal(JSON.stringify(M.song),input);
 console.log('Acid · sweep, mute, beat rules, assignment, articulation, variation, fresh take and undo reached playback.');
@@ -260,7 +254,7 @@ if(process.argv.includes('--engine')){
   const acid=JSON.stringify(M.song);
   await run('bass-bars',{bars:4});
   await A.designGenreSettled();
-  assert.equal(draft().themes[0].length,64);
+  assert.equal(draft().themes[0]?.length,64);
   const longer=JSON.stringify(M.song);
   await run('studio-stop');
   const playing=await render(longer,acid);

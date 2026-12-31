@@ -72,10 +72,11 @@ const quality = v => Object.hasOwn(QUALITIES, v) ? QUALITIES[v] : typeof v === '
 /** @param {unknown} v @param {string} what */
 const list = (v, what) => Array.isArray(v) ? '' : 'needs a list ' + what;
 /** @param {number} lo @param {number} hi */
-const whole = (lo, hi) => Object.assign((/** @type {unknown} */ v) => Number.isInteger(v) && v >= lo && v <= hi ? '' : 'needs a whole number from ' + lo + ' to ' + hi, { bounds: [lo, hi, 1] });
+const whole = (lo, hi) => Object.assign((/** @type {unknown} */ v) => typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi ? '' : 'needs a whole number from ' + lo + ' to ' + hi, { bounds: [lo, hi, 1] });
 /** @param {number} lo @param {number} hi */
-const number = (lo, hi) => Object.assign((/** @type {unknown} */ v) => num(v) && v >= lo && v <= hi ? '' : 'needs a number from ' + lo + ' to ' + hi, { bounds: [lo, hi, 0.5] });
-const range = (lo, hi) => Object.assign(v => { const l = Array.isArray(v) ? v : [v]; return (l.length === 1 || l.length === 2) && l.every(x => Number.isInteger(x) && x >= lo && x <= hi) && !(l[1] < l[0]) ? '' : 'needs a number from ' + lo + ' to ' + hi + ', or [slowest, fastest]'.replace('slowest, fastest', 'least, most'); }, { bounds: [lo, hi, 1] });
+const number = (lo, hi) => Object.assign((/** @type {unknown} */ v) => typeof v === 'number' && num(v) && v >= lo && v <= hi ? '' : 'needs a number from ' + lo + ' to ' + hi, { bounds: [lo, hi, 0.5] });
+/** @param {number} lo @param {number} hi */
+const range = (lo, hi) => Object.assign((/** @type {unknown} */ v) => { const l = Array.isArray(v) ? v : [v]; return (l.length === 1 || l.length === 2) && l.every(x => Number.isInteger(x) && x >= lo && x <= hi) && !(l[1] < l[0]) ? '' : 'needs a number from ' + lo + ' to ' + hi + ', or [slowest, fastest]'.replace('slowest, fastest', 'least, most'); }, { bounds: [lo, hi, 1] });
 /** @param {unknown} v */
 const flag = v => typeof v === 'boolean' ? '' : 'needs true or false';
 /** @param {unknown} v */
@@ -734,12 +735,13 @@ const nearest = (m, all, n = 5) => { const t = traits(m); return [...all].filter
 // Compile both sides of a source edit. An open draft also carries pattern
 // banks, section assignments and articulations that SPL does not serialize.
 // Apply only the changed leaves, including removals (flags and ranges).
+/** @type {S88GenreSplApi['revise']} */
 function revise(draft, source, path, slot, value, ctx) {
   const field = AT.get(path);
   if (!field) throw new Error('Unknown genre field ' + path);
   const before = make(source, ctx), next = copy(source);
   if (path === 'form.sections' && slot !== undefined) {
-    const [i, name, point] = slot.split('.');
+    const [i = '', name = '', point] = slot.split('.');
     if (!Object.hasOwn(SECTION, name)) throw new Error('Unknown section field ' + name);
     const section = next.form.sections[i];
     if (point !== undefined && Array.isArray(section[name]) && Object.hasOwn(section[name], point)) section[name][point] = value;
@@ -754,6 +756,7 @@ function revise(draft, source, path, slot, value, ctx) {
   const after = make(next, ctx);
   for (const result of [before, after]) if (!result.genre)
     throw new Error(result.errors.map(e => e.path + ' ' + e.say).join('. '));
+  /** @param {GenreMap} out @param {GenreMap} a @param {GenreMap} b */
   function apply(out, a, b) {
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
       if (same(a[k], b[k])) continue;
@@ -769,7 +772,7 @@ function revise(draft, source, path, slot, value, ctx) {
   }
   apply(draft, before.genre, after.genre);
 }
-const API = { revise, EVERY, UNUSED, compact, SECTION, noteOf, WORDS, SEMIS, PLANS, LANES, ROLES, METERS, meterId, MEMBERS, EXTRAS, FIELDS, GROUPS, OWN, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, Scales, meterOf, QUALITIES, degreeOf, lineOf, MAKERS, WRITTEN };
+const API = { revise, EVERY, UNUSED, compact, SECTION, noteOf, WORDS, SEMIS, PLANS, LANES, ROLES, METERS, meterId, MEMBERS, EXTRAS, FIELDS, GROUPS, OWN, PLAIN, KEYS, CHANGES, FIELD: (/** @type {string} */ p) => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, Scales, meterOf, QUALITIES, degreeOf, lineOf, MAKERS, WRITTEN };
 root.S88GenreSpl = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

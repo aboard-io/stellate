@@ -1,48 +1,43 @@
 // Exercise the installed mix after the console. A changed source, mixWas
 // or an effect that the console discarded cannot satisfy these checks.
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
-import {bootKernel} from '../tools/compose/rehearse-common.mjs';
-
-const {win}=await bootKernel(), require=createRequire(import.meta.url);
-require('../ui/genre-studio-map.js');
-require('../ui/genre-studio-compiler.js');
-require('../ui/genre-studio-recipe.js');
-const {S88C:C,S88:M,S88App:A,S88GenreStudio:G}=win;
-C.get('band.newSong');
-C.get('design.genre.open');
-await M.band.ready;
-await win.S88Drawers.ready('genres');
-
-let map;
+import {openEditor,sure} from '../tools/compose/genre-stage.mjs';
+const {win,open}=await openEditor();
+const {S88:M,S88App:A,S88C:C}=win;
+/** @type {StageRecipe | null} */
+let opened=null;
+const map=()=>sure(opened,'open genre');
+/** @param {string} key @param {StageJson} [params] */
 async function run(key,params){
-  const result=await map.run(key,params);
-  assert(result.ok,key+' '+result.why);
+  const result=await map().run(key,params);
+  assert(result.ok,key+(result.ok?'':' '+result.why));
   await A.designGenreSettled();
 }
+/** @param {string} name */
 async function hear(name){
-  await C.exec('design.genre.open',{name});
-  await C.exec('design.genre.seed',{value:88});
-  if(A.designGenreParts.current().genre.code) await A.designGenreRules();
-  map=G.recipe();
+  opened=await open(name);
   await run('studio-hear');
 }
+/** @param {string} path @param {number | boolean} value */
 async function edit(path,value){
-  const item=map.read().find(i=>i.meta.source===path);
-  assert(item,path);
+  const item=sure(map().read().find(i=>i.meta.source===path),path);
   await run(item.key,{value});
   assert(A.designGenreHearing(),path);
 }
-const member=m=>M.song.tracks[M.song.band.members[m]];
+/** the track of one of the band: 0 the drums, 1 the bass, 2 the chords, 3 the lead @param {number} m */
+const member=m=>sure(M.song.tracks[M.song.band.members[m]??-1],'player '+m);
+/** @param {number} m @param {string} type */
 const active=(m,type)=>member(m).inserts.some(i=>i.type===type&&i.on&&i.mix>0);
+/** @param {string} type */
 const bus=type=>M.song.buses.findIndex(b=>b.inserts[0]?.type===type&&b.level>0);
+/** @param {number} m @param {string} type */
 const send=(m,type)=>member(m).sends[bus(type)];
 
 await hear('ACID HOUSE');
-const pads=member(0).kit.map(p=>p?.cut);
+const kit=()=>sure(member(0).kit,'kit'), pads=kit().map(p=>p?.cut??0);
 await edit('drums.dark',3);
-assert(member(0).kit.every((p,i)=>!p||(p.filter&&p.cut<pads[i])));
-for(const [m,key] of [[2,'chords.mute'],[3,'lead.mute']]){
+assert(kit().every((p,i)=>!p||(p.filter&&p.cut<(pads[i]??0))));
+for(const [m,key] of /** @type {const} */ ([[2,'chords.mute'],[3,'lead.mute']])){
   const was=member(m).patch.cut;
   await edit(key,true);
   assert(member(m).patch.cut<was,key);
@@ -72,7 +67,7 @@ assert.equal(M.song.band.genre,genre);
 checkMix();
 
 await hear('DRONE');
-for(const [m,key] of [[1,'bass.chorus'],[3,'lead.chorus']]){
+for(const [m,key] of /** @type {const} */ ([[1,'bass.chorus'],[3,'lead.chorus']])){
   await edit(key,90);
   assert(active(m,'MODLAB'));
 }

@@ -1,42 +1,35 @@
 // Rehearse generator overrides through the map. Measure notes in installed
 // patterns so neither a changed draft nor a renamed pattern can pass.
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
-import {bootKernel} from '../tools/compose/rehearse-common.mjs';
-
-const {win}=await bootKernel(),require=createRequire(import.meta.url);
-require('../ui/genre-studio-map.js');
-require('../ui/genre-studio-compiler.js');
-require('../ui/genre-studio-recipe.js');
-const {S88C:C,S88:M,S88App:A,S88GenreStudio:G}=win;
-C.get('band.newSong');
-C.get('design.genre.open');
-await M.band.ready;
-await win.S88Drawers.ready('genres');
-
-let map;
+import {openEditor,sure} from '../tools/compose/genre-stage.mjs';
+const {win,open}=await openEditor();
+const {S88:M,S88App:A}=win;
+/** @type {StageRecipe | null} */
+let opened=null;
+const map=()=>sure(opened,'open genre');
+/** @param {string} key @param {StageJson} [values] */
 async function run(key,values){
-  const result=await map.run(key,values);
-  assert(result.ok,key+' '+result.why);
+  const result=await map().run(key,values);
+  assert(result.ok,key+(result.ok?'':' '+result.why));
   await A.designGenreSettled();
   if(key!=='studio-stop') assert(A.designGenreHearing(),key);
 }
+/** @param {string} name */
 async function hear(name){
-  await C.exec('design.genre.open',{name});
-  await C.exec('design.genre.seed',{value:88});
-  if(A.designGenreParts.current().genre.code) await A.designGenreRules();
-  map=G.recipe();
+  opened=await open(name);
   await run('studio-hear');
 }
+/** what a player has in each section @param {string} role */
 function notes(role){
   const {tracks,sections,scenes}=M.song;
   const i=tracks.findIndex(t=>t.role===role.toUpperCase());
   assert(i>=0,role);
   return sections.map(q=>{
     const scene=scenes.find(s=>s.id===q.scene);
-    return tracks[i].patterns[scene.pats[i]]?.notes||[];
+    return tracks[i]?.patterns[scene?.pats[i]??-1]?.notes||[];
   });
 }
+/** @param {string} key @param {string | number | boolean} value @param {string} role @param {boolean} [changes] whether it should */
 async function check(key,value,role,changes=true){
   const before=JSON.stringify(notes(role));
   await run(key,{value});

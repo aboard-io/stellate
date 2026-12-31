@@ -1960,7 +1960,7 @@ function composer(K, form, H, seed) {
     pad[0] = pad[1] = pad[2] = 0;
     for (let bar = 0; bar < total; ++bar) {
       const parts = /** @type {BandPart[]} */ ([]);
-      for (const m of /** @type {BandMember[]} */ ([1, 0, 2, 3])) {
+      for (const m of /** @type {const} */ ([1, 0, 2, 3])) {
         if (!want.includes(m)) { parts[m] = { notes: (listenTo && listenTo[m] && listenTo[m][bar]) || [], w: '' }; continue; }
         const gx = secs[secAt(bar)].gx;
         let p;
@@ -2662,7 +2662,8 @@ B.userMix = name => {
       while (sends.length <= i) sends.push(0);
       sends[i] = Math.round(amount * 100 / 127);
     }
-    const members = /** @type {number[]} */ (mixed.band?.members || []);
+    /** @type {number[]} */
+    const members = mixed.band?.members || [];
     members.forEach((t, m) => {
       const tr = mixed.tracks[t], col = g.colour?.[m], original = parent.colour?.[m];
       if (!tr || !col || !original) return;
