@@ -61,6 +61,7 @@ interface StageVoice { line?: [number, number, number][]; sound?: string; steps:
 /** a genre as its script says it (ui/genre-spl.js, read) */
 interface StageSaid {
   counter?: StageVoice; percussion?: StageVoice; texture?: StageVoice; tune_scale?: string; form: { sections: { scale?: string }[] };
+  harmony: { verse?: object; chorus?: object; bridge?: object };
 }
 interface StagePlaying { name?: string; change?: string; sweeping: boolean; notes: StageNote[] }
 interface StageBar { index: number; bar: number; playing: { [seat: string]: StagePlaying | undefined } }

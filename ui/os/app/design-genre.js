@@ -169,7 +169,7 @@ const ownProgs = (g, from = g) => { const bpb = bpbOf(g);
   return ownParts(g); };
 const J = (/** @type {any} */ x) => JSON.stringify(x === undefined ? null : x);
 /** the old fields as they were before an edit @param {BandGenre} g */
-const oldOf = g => ({ cy: J(g.cycles), cn: J(g.cycleNames), th: J(g.themes), dr: J(g.drums) });
+const oldOf = g => ({ cy: J(g.cycles), cn: J(g.cycleNames), th: J(g.themes), dr: J(g.drums), ch: [0, 1, 2].map(i => J(g.changes?.[i])), cc: [0, 1, 2].map(i => J(g.choose?.cycles?.[i])) });
 /** after an edit: what a command wrote to the cycles, themes or drums goes to the first parts; the first parts are
  * written back to them; parts no more than those are dropped; a section's default left unsaid @param {BandGenre} g @param {ReturnType<typeof oldOf> | null} was */
 const settle = (g, was) => {
@@ -228,9 +228,12 @@ const restore = (redo = false) => {
 /** change the genre being designed: one step of its own undo, or of the drag that made the last (key) @param {(g: BandGenre) => void} f @param {string} [key] */
 const edit = (f, key) => { const g = draft(); if (!g) return; remember(key);
   const was = oldOf(g), meter = g.meter; f(g);
-  // (a cycle written over is what its bars play: the catalog's changes of it go, and its choices)
+  // (a cycle written over is what its bars play: the catalog's changes of it go, and its choices, unless the edit wrote those too)
   const cycles = JSON.parse(was.cy) || [];
-  for (let i = 0; g.changes && i < 3; ++i) if (J(g.cycles[i]) !== J(cycles[i])) { g.changes[i] = null; if (g.choose?.cycles) delete g.choose.cycles[i]; }
+  for (let i = 0; g.changes && i < 3; ++i) if (J(g.cycles[i]) !== J(cycles[i])) {
+    if (J(g.changes[i]) === was.ch[i]) g.changes[i] = null;
+    if (g.choose?.cycles && J(g.choose.cycles[i]) === was.cc[i]) delete g.choose.cycles[i];
+  }
   if (g.progs || g.tunes || g.beats || (g.sections || []).some(q => q.prog != null || q.tunes != null || q.beat != null)) settle(g, was);
   // Compare after settling, including edits through the named palette.
   // A script also writes the empty placeholders for generated themes.
@@ -1029,7 +1032,7 @@ C.defs('design', [
   { id: 'design.genre.seed', args: { value: 'int' }, label: 'SEED', noIcon: 'a number', when: has, whyNot: () => 'Open a genre first', tip: 'Same seed, same song',
     get: () => D().gseed, gen: (_c, r) => has() ? { value: 1 + rnd(r, 9999) } : null, run: (_c, a) => { D().gseed = clamp(a.value | 0, 1, 9999); refreshHear(); } },
   { id: 'design.genre.fresh', args: {}, label: 'TRY ANOTHER TAKE', icon: 'dice', when: () => has() && !!D().gbase,
-    tip: 'Reset the genre to how it opened and play a fresh take. Undo brings your edits back.',
+    tip: 'Reset the genre to how it was opened or last saved, and play a fresh take. Undo brings your edits back.',
     gen: () => ({}), run: () => {
       const base = D().gbase; if (!base) return null;
       remember();
@@ -1067,7 +1070,7 @@ C.defs('design', [
       // (the draft has its name, and counts as saved, only once it is; what was changed meanwhile is not saved)
       const was = J(g);
       return L.saveUser('genres', name, Object.assign(clone(g), { name, own: 1 })).then(() => {
-        if (draft() === g) { if (J(g) === was) D().gdirty = 0; g.name = name; g.own = 1; D().gsel = name; }
+        if (draft() === g) { const same = J(g) === was; g.name = name; g.own = 1; D().gsel = name; if (same) { D().gdirty = 0; D().gbase = J(g); } }
         sync(null); Host.say('Saved ' + name); return null; }); } },
   { id: 'design.genre.remove', args: { name: 'str' }, label: 'DELETE THE GENRE', icon: 'trash', when: (c, a) => isOwn(String(a.name)), whyNot: () => 'Only a genre of yours can go',
     tip: (c, a) => 'Delete ' + (a.name || 'the genre'), gen: () => { const o = own(); return o.length ? { name: o[0].name } : null; },
