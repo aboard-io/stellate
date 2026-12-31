@@ -50,8 +50,18 @@ def profile(g):
     else:
         r = old(g) or old('steel'); p, note = r if old(g) else (r[0], 'NOT FITTED: STEEL')
     # Playing setup over the measured response. Swing, obstacle, gap,
-    # reach, loss and softness (Guitar.h). Keep the fitted attack noise.
-    if g == 'pop': p['buzz'] = [.46, 1, 1.7, 0, .002, .75]
+    # reach, loss and softness (Guitar.h).
+    if g == 'upright':
+        p['open'] = [28, 33, 38, 43]
+        # Balance the same register across the new string breaks.
+        for i, trim in enumerate([-1.8, -.65, 0, .5]):
+            p['gain'][i] += trim
+    if g == 'slap':
+        p['buzz'] = [.84, 1, 1.7, 0, .14, .07]
+        # Allow for the energy lost to the frets on hard strokes.
+        p['lev'][2] += 1.0
+    if g == 'pop': p['buzz'] = [.75, 1, 1.7, 0, .03, .15]
+    if g == 'fretless': p['buzz'] = [.84, 2, 1.7, .06, .02, .85]
     if g in ('slap', 'pop'): p['fc'][2] *= 1.12
     if g == 'dulcimer': p['fc'][2] = 2200
     return p, note

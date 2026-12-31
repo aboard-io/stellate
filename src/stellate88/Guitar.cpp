@@ -165,6 +165,8 @@ struct Note {
     float& ringOf(int j) { return shape[j / MAXN][j % MAXN]; }
     bool ringsKept, hadHit;
     int nHit, nFast;
+    float boardGap; // clearance under a stopped fretless string
+    int contactLeft; // samples before the stroke or finger settles
     float feedK, swing0;        // how much of the way it goes in one look (0: no such bridge), and the swing at the pluck
     int feedAt;                 // samples to the next look
     uint8_t part[MAXM];         // which partial of the string a mode is, from 1 (0: another string's, the body's)
@@ -207,6 +209,7 @@ struct Note {
     float dcX, dcY, dcA;        // a 10 Hz DC block (the radiation passes no DC; the first samples' sum may hold some)
     float pickY1, pickY2, pickB0, pickA1, pickA2; // (an electric: the coil's resonance as a two-pole low-pass)
     bool pickup;
+    float knee; // linear range of the pickup
     int string, fret;           // (for the tests)
     int key0, key;              // the key the note was plucked at, and the key the hand is at now (a slur moves it)
     bool fretted, sliding;      // a fretted model (a slide sounds each fret); a slide under way
@@ -308,6 +311,9 @@ constexpr double nylonVoicing[][7]={
 
 void pad(Note& n) { while (n.nM % 8) { const int j = n.nM++; n.zr[j] = n.zi[j] = n.pr[j] = n.pi[j] = n.dmp[j] = n.turn[j] = n.fed[j] = n.top[j] = 0; n.part[j] = 0; } } // (lanes of eight)
 
+enum Obstacle { NONE, FRETS, BOARD, BRIDGE, NUT, FRETTOP };
+constexpr double fingerTime = .32;
+
 // what the string of a note may touch (Prof::buzz): where, how far off, how hard
 //   frets: the last one and three more towards the hand; the string goes down to the bridge in a straight line, so each
 //     lies under it by the slope times how far it is from the stop. (A slapped or popped bass)
@@ -317,16 +323,18 @@ void pad(Note& n) { while (n.nM % 8) { const int j = n.nM++; n.zr[j] = n.zi[j] =
 //   fret top: the broad flat top of the fret it is stopped at (a biwa's), or of the nut when it is open
 //   nut: one edge by the nut, just under the lowest string (a shamisen's sawari)
 void obstacles(Note& n, const Prof& P, const Place& pl, double L, double f1) {
-    enum { NONE, FRETS, BOARD, BRIDGE, NUT, FRETTOP };
     const int kind = int(P.buzz[1] + 0.5);
     const double gap = P.buzz[2], reach = P.buzz[3], loss = P.buzz[4], soft = P.buzz[5] * 1e-3;
     double x[NHIT], g[NHIT]; int count = 0;
     const auto put = [&](double at, double off) { if (count < NHIT && at > 0.002 && at < L - 0.002) { x[count] = at; g[count++] = off; } };
     const double slope = 2 * gap / std::max(P.scale, 0.1); // (gap: over the twelfth fret, half way along)
-    if (kind == FRETS || kind == BOARD)
+    if (kind == BOARD) {
+        n.boardGap = float(slope * L * reach);
+        put(L * (1 - reach), 2 * n.boardGap);
+    } else if (kind == FRETS)
         for (int i = 0; i < NHIT; ++i) {
-            const int left = std::max(P.frets - pl.fret, 2);
-            const double away = kind == FRETS ? 1 - s88m::pow(2.0, -(left - left * i / double(NHIT)) / 12) : reach * (i + 1) * (i + 1) / double(NHIT * NHIT);
+            const int left = std::max(P.frets - pl.fret, 3);
+            const double away = 1 - s88m::pow(2.0, -(left - left * i / double(NHIT)) / 12);
             put(L * (1 - away), slope * L * away);
         }
     else if (kind == BRIDGE)
@@ -537,7 +545,10 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const double rJit = 2.5 * rng.bi(); // (the angle the string leaves the finger at: the slow polarisation's share)
     const double f1 = c.hz;
     // the bridge takes T Re Y / L a second of a string's energy: its tension's share (w) and more the shorter it is fretted
-    const double fMax = std::min(0.44 * c.sr, 18000.0);
+    const bool frets = P.buzz[1] == FRETS;
+    const bool board = P.buzz[1] == BOARD;
+    // A fret strike needs modes well above the coil resonance.
+    const double fMax = std::min(0.44 * c.sr, frets ? 9200. : 18000.);
     // the finger at note off: its loss rises as sqrt f from relLoss at 100 Hz
     const auto finger = [&](double f) { return P.relLoss * std::sqrt(std::max(f, 50.0) / 100); };
     const double bent = c.deeds && c.deeds->other.is ? double(c.deeds->other.now / c.deeds->other.was) : 1; // (strung with something else, Deeds.h)
@@ -606,14 +617,26 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // (a string pulled aside by h at beta: 2 h / (pi^2 beta (1 - beta) n^2) sin(n pi beta))
     const bool paired = model == 1 && c.doubleCourse;
     const bool touches = P.buzz[0] > 0 && P.course <= 1 && !paired;
-    const double pulled = P.buzz[0] * s88m::pow(10.0, (levDb - cs.gain - P.lev[1]) / 20), swing = P.struck > 0 ? pulled : 2 * pulled / (PI * PI * beta * (1 - beta));
+    double pulled = P.buzz[0] * s88m::pow(10.0, (levDb - cs.gain - P.lev[1]) / 20);
+    if (frets) {
+        // A hard stroke goes more across the neck. Scale the excursion
+        // down on short strings, where the last frets lie much closer.
+        const double length = std::max(L / P.scale, P.struck ? .28 : .54);
+        pulled *= (v / 80) * (v / 80) * length * length;
+        n.contactLeft = int(.019 * c.sr);
+    }
+    if (board) n.contactLeft = int(fingerTime * c.sr);
+    const double swing = P.struck > 0 ? pulled : 2 * pulled / (PI * PI * beta * (1 - beta));
     double slowR[MAXN], slowI[MAXN], slowW[MAXN][2], slowS[MAXN]; // (its modes along the top, kept back: the others lie together)
     // the string's partials: amplitude and decays
     double ampN[MAXN], fN[MAXN], sigV[MAXN];
     int np = 0;
     double peak = 0, stretch0 = 0, stretch1 = 0, stretchS = 0; // (the swing's stretch: the partials' slopes squared, and the rates they fall at)
     // a course: its strings tuned apart about the key, each its own two polarisations
-    const int nC = paired ? 2 : std::clamp(P.course, 1, 4), mostN = nC > 1 ? MAXN / nC : MAXN;
+    const int nC = paired ? 2 : std::clamp(P.course, 1, 4);
+    // The soft board contact spans a patch of string. Resolve only
+    // wavelengths longer than its width during the longer interaction.
+    const int mostN = board ? 16 : MAXN / nC;
     double cents[4] = {};
     if (nC > 1) for (int q = 0; q < nC; ++q) cents[q] = P.courseCents * (double(q) / (nC - 1) - 0.5) * (1 + 0.2 * rng.bi()) + 0.12 * P.courseCents * rng.bi();
     // The middle string carries most of the energy. Keep it on the
@@ -700,7 +723,11 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         if (touches) {
             // the string's own swing, and the weight that makes its sound of it: the pluck's place and corner are in the
             // swing, what the bridge, the body or the pickup make of it in the weight. Struck, it starts level and goes down
-            const double y = swing / k * std::fabs(pull) / amp, wt = std::copysign(1.0, a) * std::fabs(a) / std::max(y, 1e-12);
+            // A thumb spreads the initial blow across the string.
+            // The narrow fret can still excite the shorter wavelengths.
+            const double width = frets && P.struck > 0 ? fs / 950. : 0.;
+            const double y = swing / k * std::fabs(pull) / amp / (1 + std::min(9., width * width));
+            const double wt = std::copysign(1.0, a) * std::fabs(a) / std::max(y, 1e-12);
             const double yr = P.struck > 0 ? 0 : y * (sn < 0 ? -1 : 1), yi = P.struck > 0 ? y * (sn < 0 ? -1 : 1) : 0, wr = wt * (sn < 0 ? -1 : 1) * hr, wi = wt * (sn < 0 ? -1 : 1) * hi;
             const int was = n.nM; addMode(n, yr * sf, yi * sf, sv, f, finger(f)); if (n.nM == was) break;
             n.part[was] = uint8_t(k); n.fed[was] = float(wr); n.top[was] = float(wi);
@@ -885,13 +912,14 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // an electric's coil: a two-pole low-pass at pickHz with its Q (the pickup's inductance against the cable's capacitance)
     n.pickup = P.pickupM > 0 && P.pickHz > 0;
     if (n.pickup) {
+        n.knee = model == 14 ? .36f : .56f;
         const double w = 2 * PI * std::min(P.pickHz, 0.4 * c.sr) / c.sr, r = s88m::exp(-w / (2 * P.pickQ));
         n.pickA1 = float(2 * r * s88m::cos(w)); n.pickA2 = float(-r * r); n.pickB0 = float(1 - 2 * r * s88m::cos(w) + r * r);
     }
     // the pluck's noise: each band's level against the note's, the dynamic's, and PICK's tilt (a nail or a pick is
     // brighter: +-3 dB an octave about 1 kHz at its ends)
     n.burst = false;
-    if (P.burstDb[0] > -150 || P.burstDb[NBURST - 1] > -150) {
+    if (!electric && (P.burstDb[0] > -150 || P.burstDb[NBURST - 1] > -150)) {
         const double bd = dyn(P.burstDyn), tilt = (pick - 0.5) * 6;
         n.nz = (c.seed ? c.seed : 1u) * 747796405u | 1u;
         for (int k = 0; k < NBURST; ++k) {
@@ -925,10 +953,11 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // the finger's noise, measured against the note as it is heard. (It was measured against the pluck's force, before the
     // body: where a body answers a dozen dB under that, a resonator's or a guqin's, a slide's rub came out louder than its tone)
     const Rub rub = rubOf(model);
-    n.rubs = rub.loud; n.drags = rub.takes; n.len0 = float(L); n.to = 1; n.rub = n.rubTo = 0;
+    n.rubs = electric ? 0 : rub.loud;
+    n.drags = rub.takes; n.len0 = float(L); n.to = 1; n.rub = n.rubTo = 0;
     n.rubK = float(1 - s88m::exp(-1 / (.012 * c.sr)));
     n.scr = 0; n.scrMul = 0; n.sS1 = n.sS2 = n.sLp = 0;
-    n.scrG = 3 * n.heard0;
+    n.scrG = electric ? 0 : 3 * n.heard0;
     n.sLpK = float(1 - s88m::exp(-2 * PI * 2500 / c.sr));
     setScrape(n, 1800);
     n.wind = windingsOf(model, pl.string); n.windWas = n.restAt = 1; n.windA = .7f; n.windStep = 1;
@@ -970,7 +999,8 @@ void part(Note& n) {
 void touching(Note& n, float (&acc)[CHUNK][8]) {
     const int F = (n.nFast + 7) & ~7, S = n.nStr;
     alignas(16) float zr[MAXM], zi[MAXM];
-    std::memcpy(zr, n.zr, sizeof zr); std::memcpy(zi, n.zi, sizeof zi);
+    std::memcpy(zr, n.zr, sizeof(float) * size_t(S));
+    std::memcpy(zi, n.zi, sizeof(float) * size_t(S));
     for (int t = 0; t < CHUNK; ++t) {
         float* a = acc[t];
         for (int j = 0; j < S; j += 8)
@@ -1018,6 +1048,11 @@ void render(Note& n, strings::Modal* port) {
         }
     }
     float acc[CHUNK][8] = {};
+    if (n.nHit > 0 && n.boardGap > 0) {
+        // As the fingertip rolls down, the board comes within reach.
+        const float left = float(n.contactLeft / (fingerTime * n.sr));
+        n.hit[0].gap = n.boardGap * (.56f + 1.6f * left * left);
+    }
     if (n.nHit > 0) touching(n, acc);
     for (int j = n.nHit > 0 ? n.nStr : 0; j < M; j += 8) {
         float zr[8], zi[8], pr[8], pi[8];
@@ -1071,7 +1106,14 @@ void render(Note& n, strings::Modal* port) {
                 const float o = n.xA2[m] * y + n.xS1[m];
                 n.xS1[m] = kind::snap0(n.xA1[m] * (y - o) + n.xS2[m]); n.xS2[m] = kind::snap0(y - n.xA2[m] * o); y = o;
             }
-        if (n.pickup) { const float p = n.pickB0 * y + n.pickA1 * n.pickY1 + n.pickA2 * n.pickY2; n.pickY2 = n.pickY1; n.pickY1 = kind::snap0(p); y = p; }
+        if (n.pickup) {
+            const float p = n.pickB0 * y + n.pickA1 * n.pickY1 + n.pickA2 * n.pickY2;
+            n.pickY2 = n.pickY1;
+            n.pickY1 = kind::snap0(p);
+            // Magnetic saturation on the largest excursions only.
+            const float over = std::fabs(p) - n.knee;
+            y = over > 0 ? std::copysign(n.knee + over / (1 + 5 * over), p) : p;
+        }
         if (n.pedK > 0) {
             if (n.pedTo < n.pedMost) n.pedTo = std::min(n.pedTo * n.pedUp, n.pedMost);
             n.ped += n.pedK * (n.pedTo - n.ped); y *= n.ped;
@@ -1098,10 +1140,11 @@ void render(Note& n, strings::Modal* port) {
             n.landDone = want;
         }
     }
+    if (n.contactLeft > 0 && (n.contactLeft -= CHUNK) <= 0) settle(n);
     n.prune -= CHUNK;
     if (n.prune <= 0) {
         n.prune = 256;
-        if (n.nHit > 0 && clearOf(n)) settle(n);
+        if (n.nHit > 0 && n.boardGap == 0 && clearOf(n)) settle(n);
         const float floor = std::min(n.level0 * 1e-5f, 5e-7f); // (-100 dB under the start, and never a step to be heard)
         int k = 0, stringsLeft = 0;
         const auto moved = [&](int from, int to) { for (int i = 0; i < n.nAns; ++i) { if (n.ans[i].at == from) n.ans[i].at = to; if (n.ans[i].from == from) n.ans[i].from = to; } };

@@ -33,12 +33,14 @@ struct Manner {
 inline const Manner* mannerOf(const Patch& P, int note, bool& open) {
     static constexpr Manner BAR { 24, .30f, 16, 5.2f, .25f }, STEEL { 20, .22f, 18, 4.6f, .2f, 1, true };
     static constexpr Manner THUMB { 24, .22f, 15, 3.6f, .35f, 1.7f }, FINGER { 18, 0, 0, 5, 1 };
-    enum { GUQIN = 22, RESONATOR = 32, PEDAL_STEEL = 33 }; // (GUITAR's models)
+    static constexpr Manner BASS { 12, .23f, 10, 4.6f, .24f, 1.2f };
+    enum { FRETLESS = 16, GUQIN = 22, RESONATOR = 32, PEDAL_STEEL = 33 }; // (GUITAR's models)
     open = false;
     if (const int k = soloPlucked(P); k >= 0) {
         const Op& o = P.ops[size_t(k)];
         if (o.wave == PEDAL_STEEL) return &STEEL; // (the bar is always down)
         open = guitar::placeOf(guitar::profOf(o.wave), note, double(o.posZ) / 127).fret <= 0;
+        if (o.wave == FRETLESS) return &BASS;
         return o.wave == RESONATOR ? &BAR : o.wave == GUQIN ? &THUMB : &FINGER;
     }
     // (the sarangi, the jinghu and the erhu rock their fingers already: BowPlayer.h. The rest of the bowed family stays as it is)
