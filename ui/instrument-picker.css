@@ -96,6 +96,10 @@ dialog.ip-picker {
   dialog.ip-picker {
     --paper: var(--pl-ink); --card: var(--pl-dark); --ink: var(--pl-up);
     --edge: var(--pl-well); --selected: var(--pl-up); --reverse: var(--pl-ink);
+    /* Plain buttons can load after the picker. Keep their face on the same
+       palette as the label, including the audition and back buttons. */
+    --pl-button-face: var(--card);
+    --pl-button-edge: none;
     color-scheme: dark;
   }
 }
