@@ -607,9 +607,9 @@ struct Unit::State {
             if (c.strikeOut && (v.kind == PLUCK || v.kind == STRIKE)) {
                 const auto& a = s.anvil[blow ? v.wheel : 0];
                 const int note = !blow ? s.low + v.lane : a.drum ? a.note : locked(s, c, place(v), a.note);
-                const double level = blow ? std::sqrt(v.how / 640) :
+                const double struck = blow ? std::sqrt(v.how / 640) :
                     (v.how * (works.clamped ? 1 : (1 + works.stiff) / works.stiff) + works.gap) / .4;
-                c.strikeOut(c.strikeTarget, c.struckFrom + acts, note, float(std::clamp(level, 1./127, 1.)));
+                c.strikeOut(c.strikeTarget, c.struckFrom + acts, note, float(std::clamp(struck, 1./127, 1.)));
             }
             if (hits < Unit::HITS && (v.kind == PLUCK || v.kind == STRIKE)) hit[hits++] = { acts, blow, blow ? 0.f : key[v.lane], v.how };
             if (v.kind != TOUCH && v.kind != LIFTED && v.kind < OVER) {

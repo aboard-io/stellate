@@ -154,11 +154,13 @@ function span(s, text) {
   if (from < 1 || to < from) return { ...none, why: 'Bars count from 1, the first one first' };
   return { a: (from - 1) * bar, b: to * bar, from, to };
 }
-// piece-chords.js adds the two harmony methods on demand.
+// piece-chords.js has the two harmony methods and loads when one is asked for.
 const api = { metre, unit, bars, hands, notes, put, span, draft, long };
 Object.assign(root.S88Piece || (root.S88Piece = Object.assign(api, {
-  findChords: () => [],
-  withChords: () => ({ scenes: [], progs: [], prog: { text: '', bars: 2 } }),
+  /** @type {S88PieceApi['findChords']} */
+  findChords: (s, pickup) => root.S88PieceChords.findChords(s, pickup),
+  /** @type {S88PieceApi['withChords']} */
+  withChords: (s, chords) => root.S88PieceChords.withChords(s, chords),
 })), api);
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Piece;
 })(typeof window !== 'undefined' ? window : globalThis);

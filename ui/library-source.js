@@ -162,7 +162,8 @@ function songs(groups, index, msg) {
     index.map(d => {
       const e = known.get(d.file);
       const id = 'song:' + d.file.replace(/\.json$/, '');
-      const node = item(base, e || { id, name: d.name, about: d.about, shelf: 'songs' });
+      const node = item(base, e || { id, name: d.name, about: d.about, shelf: 'songs',
+        src: { kind: 'song', file: d.file, raw: d }, hear: true, use: true });
       node.disk = d;
       return node;
     }), index.filter(named).length, 'pSong'));

@@ -126,8 +126,9 @@ function opened() {
     const start=x.slotId*9;
     return Array.from({length:9},(_,j)=>slider(start+j));
   }):Array.from({length:size},(_,i)=>slider(i));
-  const strip=h('div',{class:'strip',role:'group','aria-label':about.name},list);
+  // The filter's picture borrows its two sliders. The row takes them back, so all eight show.
   if(main) surface(picture,list);
+  const strip=h('div',{class:'strip',role:'group','aria-label':about.name},list);
   panel.replaceChildren(picture,strip);
   if(grid) {
     const select=document.createElement('select');
@@ -251,7 +252,12 @@ function opened() {
   }
   if(tr.mode===3) picture.replaceChildren(...(tr.kit || []).map((pad,i)=>{
     const b=h('button',{type:'button'},pad.name || String(i+1));
-    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);pg.note(36+i,100);};
+    b.onpointerdown=e=>{
+      if(e.button) return;
+      if(e.isTrusted) b.setPointerCapture(e.pointerId);
+      const r=b.getBoundingClientRect();
+      pg.note(36+i,e.clientY-r.top<r.height/3?124:100);
+    };
     b.onlostpointercapture=()=>pg.note(36+i,0);
     b.onkeydown=e=>{if(!e.repeat && [' ','Enter'].includes(e.key)) pg.note(36+i,100);};
     b.onkeyup=()=>pg.note(36+i,0);

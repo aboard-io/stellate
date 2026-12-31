@@ -10,6 +10,7 @@ const root=process.argv[2];
 const cabinets=JSON.parse(fs.readFileSync(new URL('rack-panels.json',import.meta.url),'utf8'));
 /** @type {{name:string,dims?:number[]}[]} */
 const tables=JSON.parse(fs.readFileSync(new URL('../ui/tables.json',import.meta.url),'utf8'));
+const refs=new Set();
 const physical=new Set(['PIANO','STRUCK','GUITAR','PHYS','PLUCK','WIND','HAND','BRASS','BUILT','NET']);
 for(const id of ['clockwork','effects-grid','analog','model','fm','sampler','voice','cubic','rack','drums']) {
   const dir=root+'/'+id+'/';
@@ -23,6 +24,7 @@ for(const id of ['clockwork','effects-grid','analog','model','fm','sampler','voi
     /** @type {PlugMapping} */
     const mapping=map||{};
     const ref=meta.info[i].ref;
+    if(ref) refs.add(ref);
     const seen=new Set();
     for(const [k,q] of meta.params.slice(0,8).entries()) {
       if(!q.key?.startsWith('main.')) continue;
@@ -85,6 +87,11 @@ for(const id of ['clockwork','effects-grid','analog','model','fm','sampler','voi
   if(id==='effects-grid' && (chains<3 || !keys.includes('14.p47'))) ++missing;
   console.log(id,{missing,chains,papers});
   if(missing) process.exitCode=1;
+}
+
+for(const file of ['rack-strips.json','responses.json']) {
+  const assignments=JSON.parse(fs.readFileSync(new URL(file,import.meta.url),'utf8'));
+  for(const ref of Object.keys(assignments)) assert(refs.has(ref),file+' has a stale preset '+ref);
 }
 
 // Worker reads must drain temporary objects locally. C++ members are

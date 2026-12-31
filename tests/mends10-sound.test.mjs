@@ -8,7 +8,7 @@ const patch = name => M.patch(structuredClone(bank.find(p=>p.name===name).patch)
 await init();
 const w=window,O=w.S88Ops;
 const use=p=>{
-  Doc.dispatch([O.set(['tracks',0,'mode'],0),O.set(['tracks',0,'patch'],p)],{label:'Test'});
+  Doc.dispatch([O.replaceSound(['tracks',0],{...M.song.tracks[0],mode:0,patch:p})],{label:'Test'});
   A.selectTrack(0);
   return M.song.tracks[0];
 };

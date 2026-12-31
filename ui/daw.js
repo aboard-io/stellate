@@ -993,14 +993,20 @@ const keys = e => { if ((KM() ? KM().inField(e) : e.target.closest('input, selec
 
 async function openPage() {
   // (in the plug-in the song is the host's, and it is there already. What another session kept here is not put over it)
-  const { get, bring } = window.S88KeptSong, hosted = !!window.__JUCE__, kept = hosted ? null : await get(), old = hosted || M.refusedSong !== undefined ? null : await bring(!!kept), put = song => C.exec('song.load', { song, fresh: true });
+  const store = window.S88KeptSong, hosted = !!window.__JUCE__;
+  const kept = hosted ? null : await store.get();
+  const old = hosted || store.separate || M.refusedSong !== undefined
+    ? null : await store.bring(!!kept);
+  const put = song => C.exec('song.load', { song, fresh: true });
   // (the last song of the page this one replaced: opened if nothing was made here yet, else kept under Songs, Yours)
   if (old) {
     try {
       if (put(old.song) !== false) {
-        if (kept) await L.saveSongCopy();
-        else if (old.video) localStorage.setItem('s88_daw_video', JSON.stringify({ key: String(old.song.id || '') + '|' + old.song.name, proj: old.video }));
-        old.done();
+        if (!kept && old.video) {
+          const key = String(old.song.id || '') + '|' + old.song.name;
+          localStorage.setItem('s88_daw_video', JSON.stringify({ key, proj: old.video }));
+        }
+        await old.keepHere();
       } else if (!kept) M.refuseSong(old.song);
     } catch (e) {
       if (!kept) M.refuseSong(old.song);
@@ -1009,7 +1015,7 @@ async function openPage() {
   }
   let opened = false; if (kept) try { opened = put(kept) !== false; } catch (e) { window.S88Faults.warn('the song kept here did not open', e); }
   if (kept && !opened) M.refuseSong(kept);
-  window.S88Daw.hasDraft = opened || !!old || M.refusedSong !== undefined;
+  window.S88Daw.hasDraft = opened || !!old || !!store?.separate || M.refusedSong !== undefined;
   if (opened) { /* (as it was left) */ } else if (M.refusedSong === undefined && !old && !hosted && new URLSearchParams(location.search).get('demo') !== 'river') { await Promise.all(['patches', 'kits'].map(window.S88Drawers.ready)); put(blank()); }
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
   Z = window.S88DawParts({ get TR() { return TR; }, U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon, ask, busName, busColor });
@@ -1023,7 +1029,9 @@ async function openPage() {
   // (a singer's card may come after the page, or not at all)
   M.onSingerCard = () => paint();
   LENT = helpers(); TR = window.S88DawTracks(LENT); LENT.MX = window.S88DawMixer(LENT); LENT.DV = window.S88DawDevices(LENT); lendTo('kit/filter-box.js', 'S88FilterBox'); lendTo('kit/envelope-box.js', 'S88EnvelopeBox'); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); wake(); window.S88Daw.ready = true;
-  if (M.refusedSong !== undefined) say(msg('files-open-refused'));
+  const news = M.refusedSong !== undefined ? 'files-open-refused' : store.separate ? 'files-keep-apart' : '';
+  // (said when the page can be seen)
+  if (news) void Promise.resolve(window.S88Loading?.opened).then(() => say(msg(news)));
 }
 /** this page's helpers for a box of a sound. One that waits (ui/later.js) gets them as it is run, before it is asked for anything */
 function lendTo(file, name) {

@@ -112,7 +112,7 @@ S88_API int s88_load_card(const char* name, const char* json, const uint8_t* byt
     const bool net = size >= 20 && (std::memcmp(bytes, "S88PNET1", 8) == 0 ||
         std::memcmp(bytes, "S88PNET2", 8) == 0 || std::memcmp(bytes, "S88VOX4", 7) == 0);
     if (net || s88::singer::Card::is(bytes, length)) {
-        if (!studio->makeRoom(length + length / 16, length)) return 0;
+        if (!studio->cardRoom(nm, length, length)) return 0;
         return net ? s88::pnet::registry().loadCard(bytes, length) : studio->loadSinger(bytes, length);
     }
     return studio->loadCard(nm, json != nullptr ? json : "{}", bytes, length);

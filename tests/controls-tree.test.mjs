@@ -98,9 +98,12 @@ test('every rack, kit, model and studio of the plug-ins', async () => {
     else if (e.kind === 'drums') { await song((tr, s) => Object.assign(tr, clone(s.tracks.find(q => q.mode === 3) || tr), { mode: 3, kit: clone(kits.get(e.kits[0][1]).kit) })); assert.ok(Hosts.at(M.song, 1), e.id); fits(S.HOME, 8); undone(e.id, 3); }
     else if (e.kind === 'model') for (const q of e.presets) { await song(tr => { tr.patch = clone(patches.get(q.from)); }); fits(S.HOME, 8); }
     else if (e.kind === 'effect') {
-      assert.ok(M.INS_COST[e.insert], e.id);
-      await song(tr => { tr.inserts = [M.insert({ type: e.insert })]; });
-      fits('Track > Effect 1', 8);
+      // The grid holds every Lab, so each of them has its pages here.
+      for (const type of e.insert === 'GRID' ? Object.keys(M.LABS) : [e.insert]) {
+        assert.ok(M.INS_COST[type], e.id + ' ' + type);
+        await song(tr => { tr.inserts = [M.insert({ type })]; });
+        fits('Track > Effect 1', 8);
+      }
     }
   }
   for (const d of Hosts.defs().filter(q => q.params)) { await song(); assert.ok(Doc.dispatch(Hosts.mountOps(M.song, 1, d.id), { label: 'STUDIO' }), d.id); fits(S.HOME, 8); if (Hosts.params(M.song, 1).length) { first(1, d.id); undone(d.id, 2); } }

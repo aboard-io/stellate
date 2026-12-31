@@ -53,7 +53,7 @@ const stand = (/** @type {number} */ i) => { const q = page.param(i), m = q.sets
   else if (typeof prev === 'boolean') Reflect.set(o,k,!!v);
   else if (typeof v === 'number' && Math.abs(prev-v) > .5) Reflect.set(o,k,Math.round(v));
   if (k === 'tuning') page.about.params.forEach((p, j) => { if (p.sets[0]?.by) stand(j); }); }; // (which pitch a place on their knobs is depends on the tuning)
-let last = 0, wide = 0;
+let last = 0, wide = 0, stale = false;
 // ---- in the head: the drone held or let go, and its two faces
 const K = root.S88Plain, bar = K.h('div', { class: 'set' }); let view = 'machine';
 const head = () => { const on = !!P.run; bar.replaceChildren(K.h('button', { type: 'button', class: 'pl-b play', 'aria-pressed': String(on), onclick: () => (on ? P.stop() : P.start()) }, K.icon(on ? 'stop' : 'play', 18), on ? msg('plugin-stop') : msg('plugin-play')), K.choice(msg('plugin-view'), [['machine', msg('plugin-view-machine')], ['panel', msg('plugin-view-panel')]], view, v => { view = v; look(); head(); })); };
@@ -63,7 +63,15 @@ const handlers = {
   mount(el) { box = root.S88Plain.h('div', { class: 'lab' }); el.append(box); root.S88DroneLab.mount(box, { scheduleRender() {}, hosted: { state: () => page.doc, changed: send, status: () => P.run && P.run.status } }); const was = P.changed; P.changed = () => { if (was) was(); head(); }; document.querySelector('#head .gap')?.after(bar); look(); head(); },
   opened() { sent = ''; if (page.doc) page.about.params.forEach((_, i) => stand(i)); // (the host may have moved them with this window closed)
     if (box && root.S88DroneLab.refresh) root.S88DroneLab.refresh(); },
-  moved(i, mine) { if (mine) return; stand(i); root.S88DroneLab.refresh(); },
+  moved(i, mine) {
+    if (mine) return;
+    stand(i);
+    // A host may move hundreds at once, or one all the time. Drawing the face again takes
+    // a fifth of a second, so it is done once for all of them, and a few times a second at most.
+    if (stale) return;
+    stale = true;
+    setTimeout(() => { stale = false; root.S88DroneLab.refresh(); }, 250);
+  },
   async tick(now) { if (page.hold !== !!P.run && now - last > 500) { last = now; if (page.hold) P.start(); } if (!P.run || now - last < 60) return; last = now; const all = view === 'panel' && now - wide > 180; if (all) wide = now; const [l, r, w, st] = await Promise.all([page.ask('heard', 4096, 0), page.ask('heard', 4096, 1), all ? page.ask('heard', FFT, 2) : '', page.ask('status')]); if (!P.run) return; if (typeof l==='string') bytes(l, P.run.left.data); if (typeof r==='string') bytes(r, P.run.right.data); if (typeof w==='string') bytes(w, P.run.whole.data); if (typeof st==='string' && st) P.run.status = JSON.parse(st); },
 };
 Object.assign(face, handlers);

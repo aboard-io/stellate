@@ -31,11 +31,17 @@ double now() { return juce::Time::getMillisecondCounterHiRes(); }
 void pump(int ms) { juce::MessageManager::getInstance()->runDispatchLoopUntil(ms); }
 std::unique_ptr<ShellProcessor> made(bool live = false) {
     auto p = std::make_unique<ShellProcessor>();
-    p->setNonRealtime(!live);
 #ifndef S88_CORE_CHECK
+    p->setNonRealtime(!live);
     p->enableAllBuses(); p->setRateAndBufferSizeDetails(RATE, BLOCK);
 #endif
     p->prepareToPlay(RATE, BLOCK);
+#ifdef S88_CORE_CHECK
+    // Main-thread preset loads here. The offline timestamp bank is tested by lab-check.
+    p->setNonRealtime(!live);
+    p->running = p->is.id == "clockwork";
+    if (!p->ready) throw std::runtime_error("Cannot load " + p->is.id);
+#endif
     return p;
 }
 #ifndef S88_CORE_CHECK
@@ -80,7 +86,10 @@ template <typename F> Sound play(ShellProcessor& p, int blocks, F&& before) {
     for (int i = 0; i < blocks; ++i) {
         juce::MidiBuffer m; b.clear();
         if (p.is.effect()) for (int c = 0; c < 2; ++c) for (int n = 0; n < BLOCK; ++n) b.setSample(c, n, .25f * float(std::sin((i * BLOCK + n) * 110 / RATE * juce::MathConstants<double>::twoPi)));
-        else if (p.is.kind == "drums") { if (i % 12 == 0) for (int k = 36; k < 52; k += 1 + i % 3) m.addEvent(juce::MidiMessage::noteOn(1, k, juce::uint8(100)), 0); }
+        else if (p.is.id == "drums" || p.is.kind == "drums") {
+            if (i % 12 == 0) for (int k = 36; k < 52; ++k)
+                m.addEvent(juce::MidiMessage::noteOn(1,k,100.f/127),0);
+        }
         else if (i == 0) m.addEvent(juce::MidiMessage::noteOn(1, 48, juce::uint8(100)), 0);
         before(i); p.processBlock(b, m);
         for (int c = 0; c < 2; ++c) out.copyFrom(c, i * BLOCK, b, c, 0, BLOCK);
@@ -115,13 +124,22 @@ struct Host : juce::AudioProcessorListener {
 constexpr double JUMP = .01; // (of full scale, -40 dB)
 int check() {
     const auto& is = product(); const size_t N = is.knobs.size();
+    auto resident = made();
+    if (N == 0 || resident->getNumPrograms() < 2) return 1;
     const auto nothing = [](int) {};
     const auto to = [](ShellProcessor& p, size_t k, float x) { p.getParameters()[int(k)]->setValue(x); };
     { // what a host is told of them
         auto p = made(); const auto& all = p->getParameters(); if (size_t(all.size()) != N) wrong("the host sees another number of them");
         const Json reads = Json::parse(baked.getChildFile("settings.txt").loadFileAsString().toStdString())["reads"];
         for (size_t k = 0; k < N; ++k) {
-            const auto& q = is.knobs[k]; auto* a = all[int(k)]; const auto who = q.name + ": ";
+            auto* a = all[k];
+#ifdef S88_CORE_CHECK
+            const auto& q = a->is();
+#else
+            const auto& q = is.knobs[k];
+#endif
+            const auto who = q.name + ": ";
+            if (q.name.empty() || q.brief.empty()) wrong(who + "missing parameter name");
             if (a != p->params[k]) wrong(who + "out of its order"); if (a->getName(128) != q.name || a->getName(8) != q.brief) wrong(who + "its name is cut to " + a->getName(8));
             if (a->isDiscrete() != (q.steps > 0) || (q.steps > 0 && a->getNumSteps() != q.steps)) wrong(who + "its steps");
             const double at[] = { 0, .25, .5, .8, 1 };
@@ -131,14 +149,70 @@ int check() {
             }
         }
     }
-    { // every one at its ends and its middle: the host reads it back, and the song has it
-        auto p = made();
+    // Exercise every address in a song where its destination exists.
+    std::vector<bool> checked(N);
+    auto endpoints = [&](ShellProcessor& p, bool fuzz = false) {
         for (const float x : { 0.f, 1.f, .5f }) {
-            for (size_t k = 0; k < N; ++k) to(*p, k, x);
-            const auto s = play(*p, 24, nothing); if (!fine(s)) wrong("with everything at " + juce::String(x) + " it is not a sound");
-            for (size_t k = 0; k < N; ++k) { if (p->params[k]->get() != x) wrong(is.knobs[k].name + ": it does not stay at " + juce::String(x)); const double want = is.knobs[k].snap(x), has = p->inSong(k); if (has < 0 && is.knobs[k].moves[0].sub.dump().find("\"id\"") != std::string::npos) continue; /* (an effect that this preset has not) */ if (std::fabs(has - want) > .02) wrong(is.knobs[k].name + ": at " + juce::String(want) + " the song has it at " + juce::String(has)); }
+            for (size_t k = 0; k < N; ++k) to(p, k, x);
+            if (!fine(play(p, 24, nothing))) wrong("invalid sound at " + juce::String(x));
+            for (size_t k = 0; k < N; ++k) {
+                const auto& q = is.knobs[k];
+                if (p.params[k]->get() != x) wrong(q.name + ": it does not stay at " + juce::String(x));
+                double want = q.snap(x);
+#ifdef S88_CORE_CHECK
+                if (is.insert == "GRID") {
+                    if ((q.slot == 157) != fuzz) continue;
+                    want = p.params[k]->is().snap(x);
+                }
+#endif
+                // A main and a detailed control can address the same field
+                // on different scales. Read each as the last writer too.
+                if (is.kind == "track") {
+                    to(p, k, x == 0 ? 1.f : 0.f);
+                    to(p, k, x);
+                    if (p.params[k]->get() != x) wrong(q.name + ": turn did not stick");
+                }
+                const auto has = p.inSong(k);
+                if (has < 0 && q.moves[0].sub.dump().find("\"id\"") != std::string::npos) continue;
+                checked[k] = true;
+                if (std::fabs(has - want) > .02)
+                    wrong(q.name + ": at " + juce::String(want) + " the song has it at " + juce::String(has));
+            }
         }
+    };
+    {
+        auto p = made();
+#ifdef S88_CORE_CHECK
+        if (is.id == "drums") {
+            for (int i = 0; i < p->getNumPrograms(); ++i) {
+                p->pick(i);
+                if (Json::parse(p->songText())["tracks"][0]["kit"].size() == 16) break;
+            }
+        }
+        if (is.insert == "GRID") {
+            for (const auto type : {"LOOPLAB", "FUZZLAB"}) {
+                for (const auto& [data, size] : is.bank) {
+                    auto song = Json::parse(std::string_view(data,size))["song"];
+                    auto slot = Lab::insert(song);
+                    if (slot["type"].str() != type) continue;
+                    auto row = Json::array();
+                    for (int i = 0; i < Grid::capacity; ++i) {
+                        slot.set("slotId",i);
+                        slot.set("cell",i);
+                        row.push(slot);
+                    }
+                    song.find("tracks")->at(0).set("inserts",row);
+                    if (!p->change(p->changes.load(), {}, song.dump(), {})) return 1;
+                    endpoints(*p, slot["type"].str() == "FUZZLAB");
+                    break;
+                }
+            }
+        } else
+#endif
+        endpoints(*p);
     }
+    for (size_t k = 0; k < N; ++k)
+        if (!checked[k] && is.kind != "drone") wrong(is.knobs[k].name + ": untested endpoint");
     double most = 0; juce::String which; int moved = 0;
     { // each by itself, there and back while it sounds
         auto still = made(); const auto plain = play(*still, 60, nothing); const double own = jump(plain, 16 * BLOCK);
@@ -188,7 +262,8 @@ int check() {
             if (is.west()) { const int i = s88::WestDistributor::paramAt(w.moves[0].path); if (std::fabs(q->west->getParam(i) - none.getParam(i)) > 1e-4) wrong(w.name + ": a state without it does not have it at its default"); }
         }
     }
-    if (!is.west()) for (int i = 0; i < made()->getNumPrograms(); ++i) { // every preset, saved and opened, is the same song to its last digit, with a knob turned or without
+    // Alternate untouched presets and presets with a turn, preserving the whole song.
+    if (!is.west()) for (int i = 0; i < resident->getNumPrograms(); ++i) {
         auto p = made(), q = made(); p->setCurrentProgram(i); pump(5); if (i & 1) to(*p, 0, p->params[0]->get() > .5f ? .2f : .8f);
         juce::MemoryBlock b, c; p->getStateInformation(b); const auto was = p->songText(); q->setStateInformation(b.getData(), int(b.getSize())); q->getStateInformation(c); if (const auto now_ = q->songText(); now_ != was) { size_t at = 0; while (at < was.size() && at < now_.size() && was[at] == now_[at]) ++at; at = at < 60 ? 0 : at - 60; wrong(p->getProgramName(i) + ": saved and opened, its song is another: ..." + juce::String(was.substr(at, 90)) + " is ..." + juce::String(now_.substr(at, 90))); }
     }
@@ -199,7 +274,28 @@ int check() {
         if (h.heard.size() != 7 || h.heard.front() != "(" + n || h.heard.back() != ")" + n || h.heard[5] != "=" + n + " 0.600") wrong("a knob turned on the page is not one gesture: " + juce::StringArray(h.heard.data(), int(h.heard.size())).joinIntoString(" "));
         h.heard.clear(); for (int i = 0; i < 20; ++i) { p->params[k]->setValueNotifyingHost(.05f * float(i)); pump(5); } pump(300);
         if (h.heard.size() != 20) wrong("what the host moves comes back to it, " + juce::String(int(h.heard.size())) + " times for 20");
-        if (!is.west()) { h.heard.clear(); Json turned = Json::array(), one = Json::array(); one.push(double(k)); one.push(1.); turned.push(one); p->change(p->changes.load(), Json(), {}, {}, turned); pump(600); if (h.heard.size() != 3 || p->params[k]->get() != 1.f) wrong("what a hand draws on the page is not one gesture"); }
+        if (!is.west()) {
+            h.heard.clear();
+#ifdef S88_CORE_CHECK
+            if (is.effect()) {
+                // Both effect faces send a captured turn for a host control.
+                p->grip(k,true);
+                p->turn(p->changes.load(),k,1.f);
+                p->grip(k,false);
+            } else
+#endif
+            {
+                Json turned = Json::array(), one = Json::array();
+                const double index = k;
+                one.push(index);
+                one.push(1.);
+                turned.push(one);
+                p->change(p->changes.load(), Json(), {}, {}, turned);
+            }
+            pump(600);
+            if (h.heard.size() != 3 || p->params[k]->get() != 1.f)
+                wrong("what a hand draws on the page is not one gesture");
+        }
         std::vector<double> ms; for (int i = 0; i < 21 && !is.west(); ++i) { const float x = i & 1 ? 0.f : 1.f; const double from = now(); p->params[0]->setValueNotifyingHost(x); while (std::fabs(p->inSong(0) - x) > .01 && now() - from < 1000) std::this_thread::sleep_for(std::chrono::microseconds(100)); ms.push_back(now() - from); juce::Thread::sleep(8); }
         std::sort(ms.begin(), ms.end()); if (!ms.empty()) late = ms[ms.size() / 2];
         p->removeListener(&h);

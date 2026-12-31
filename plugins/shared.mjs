@@ -51,3 +51,8 @@ export function splitPages(out, ids) {
   }
   pack('suite',entries);
 }
+
+/** @param {string} type @param {number|undefined} slot */
+export function gridAddress(type,slot) {
+  return slot!=null && (slot<6 || slot===8 || type==='LOOPLAB' || (type==='FUZZLAB' && slot===157));
+}

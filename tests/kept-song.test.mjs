@@ -1,5 +1,7 @@
 // Each checkpoint opens a fresh page from just the bytes committed so far.
-// All clocks agree, including across tabs and a reopen.
+// --all runs the exhaustive sweep. S88_ENGINE_DIR selects the engine build.
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
@@ -12,28 +14,44 @@ const song = (name = '', big = false) => ({
   name, tracks: [{}], pad: big ? padding : ''
 });
 /** @typedef {ReturnType<typeof stores>} Stores */
-/** @typedef {{put(s: ReturnType<typeof song>): Promise<unknown>, get(): Promise<ReturnType<typeof song>>, startAutosave(get: () => ReturnType<typeof song>): void}} Page */
+/** @typedef {ReturnType<typeof song>} Song */
+/** @typedef {{
+ * put(s: Song): Promise<unknown>, get(): Promise<Song | null>, separate: boolean,
+ * soon(get: () => Song): void, flush(): void, startAutosave(get: () => Song): void,
+ * getSnapshots(): Promise<{song: Song}[]>, putSnapshot(s: Song): boolean,
+ * bring(current?: boolean): Promise<{song: Song, keepHere(): Promise<void>} | null>
+ * }} Page */
 /** @param {unknown} x @returns {x is Page} */
 function isPage(x) {
   return !!x && typeof x === 'object' && 'put' in x && 'get' in x;
 }
 /** @param {Stores} d */
-function tab(d, events = new Map()) {
+function tab(d, events = new Map(), win = {}, timeOrigin = 1800000000000) {
   const page = runInNewContext(source + ';window.S88KeptSong', {
-    ...d, window: {}, setTimeout() {}, clearTimeout() {}, setInterval() {},
-    document: { addEventListener() {} }, addEventListener: events.set.bind(events),
-    performance: { timeOrigin: 1800000000000, now: () => 1 }
+    ...d,
+    window: { S88Schema: { migrate: Object }, requestIdleCallback: queueMicrotask, ...win },
+    setTimeout(/** @type {() => void} */ fn, /** @type {number} */ ms) { events.set(ms, fn); return ms; },
+    clearTimeout(/** @type {number} */ ms) { events.delete(ms); },
+    setInterval(/** @type {() => void} */ fn) { events.set('interval', fn); },
+    document: { visibilityState: 'hidden', addEventListener: events.set.bind(events) },
+    addEventListener: events.set.bind(events),
+    performance: { timeOrigin, now: () => 1 }
   });
   assert.ok(isPage(page));
   return page;
 }
-let checks = 0;
-/** @param {Stores} d @param {string} expected */
-async function crash(d, expected, big = false) {
+/** @param {Stores} d */
+function copy(d) {
   const reopened = stores();
   for (const [k, v] of d.local) reopened.local.set(k, v);
   for (const [k, v] of d.disk) reopened.disk.set(k, v);
-  const actual = await tab(reopened).get();
+  return reopened;
+}
+let checks = 0;
+/** @param {Stores} d @param {string} expected */
+async function crash(d, expected, big = false) {
+  const actual = await tab(copy(d)).get();
+  assert.ok(actual);
   assert.equal(actual.name, expected);
   assert.equal(actual.pad, big ? padding : '');
   assert.deepEqual(structuredClone({ ...actual, pad: '' }), song(expected));
@@ -45,7 +63,9 @@ async function crash(d, expected, big = false) {
   /** @type {Map<string, () => void>} */
   const events = new Map();
   const first = tab(d, events);
-  let current = await first.get();
+  const loaded = await first.get();
+  assert.ok(loaded);
+  let current = loaded;
   first.startAutosave(() => current);
   await tab(d).put(song('edited elsewhere'));
   const hide = events.get('pagehide');
@@ -71,9 +91,14 @@ function interleave(a = 0, b = 0, path = '') {
 }
 interleave();
 assert.ok(schedules.includes('ABb34a12cd'));
+// A commits after B starts, or B opens and commits before A opens.
+const plans = process.argv.includes('--all') ? schedules : ['Aa1B2b34dc', 'ABb34a12cd'];
+for (const plan of plans) assert.ok(schedules.includes(plan));
 for (const separate of both) for (const firstBig of both) for (const secondBig of both)
 for (const failFirst of both) for (const failSecond of both)
-for (const plan of schedules) {
+for (const plan of plans) {
+  // Both orders across tabs. On a single page, split the orders by size.
+  if (!separate && plans !== schedules && plan !== plans[Number(firstBig)]) continue;
   const d = stores(true);
   d.local.set(key, JSON.stringify(song('old')));
   const a = tab(d), b = separate ? tab(d) : a;
@@ -172,4 +197,338 @@ for (const plan of schedules) {
   assert.equal(checks.length, 3);
   await Promise.all(checks);
 }
-console.log(schedules.length, 'schedules,', checks, 'crash and reopen checks');
+console.log(plans.length, 'schedules,', checks, 'crash and reopen checks');
+
+const turn = () => new Promise(resolve => setImmediate(resolve));
+/** @param {Stores} d */
+function complete(d, abort = false) {
+  const open = d.opens.shift();
+  assert.ok(open);
+  open();
+  const read = d.reads.shift(), commit = d.commits.shift();
+  assert.ok(read && commit);
+  read();
+  commit(abort);
+  const event = d.events.shift();
+  assert.ok(event);
+  event();
+}
+
+// With no shared counter, a page's own late save stays behind its newer
+// one, also when another page has saved in between.
+{
+  const d = stores(true);
+  d.stats.full = true;
+  const a = tab(d), b = tab(d);
+  const saves = [a.put(song('a1', true)), b.put(song('b1', true)), a.put(song('a2', true))];
+  const [a1, b1, a2] = d.opens.splice(0, 3);
+  assert.ok(a1 && b1 && a2);
+  d.opens.push(a2, b1, a1);
+  for (let i = 0; i < 3; ++i) complete(d);
+  await Promise.all(saves);
+  await crash(d, 'b1', true);
+}
+// The single timer covers enumeration, open and commit. Late work must
+// neither change the original nor stop the next edit being kept.
+for (const stage of ['list', 'open', 'transaction', 'abort']) {
+  const d = stores(true), events = new Map();
+  const original = { rev: '1800000000001000-a', text: JSON.stringify(song('master', true)) };
+  d.disk.set(key, original);
+  if (stage === 'list') {
+    Object.assign(d.indexedDB, { databases: () => new Promise(() => {}) });
+    d.local.set(key, JSON.stringify(song('older')));
+  }
+  const page = tab(d, events);
+  const reading = page.get();
+  if (stage === 'transaction') d.opens.shift()?.();
+  if (stage === 'abort') complete(d, true);
+  else {
+    assert.deepEqual([...events.keys()], [4000]);
+    events.get(4000)();
+  }
+  const got = await reading;
+  assert.equal(page.separate, true);
+  assert.equal(got?.name, stage === 'list' ? 'older' : undefined);
+  if (stage === 'open') {
+    d.opens.shift()?.();
+    assert.equal(d.stats.closed, 1);
+    assert.equal(d.reads.length, 0);
+  }
+  if (stage === 'transaction') {
+    assert.equal(d.stats.aborted, 1);
+    assert.equal(d.stats.closed, 1);
+  }
+  let current = got || song('blank');
+  page.startAutosave(() => current);
+  events.get('pagehide')();
+  assert.equal(d.stats.writes, 0);
+  current = song('beside');
+  events.get('pagehide')();
+  await turn();
+  await crash(d, 'master', true);
+  const versions = await tab(copy(d)).getSnapshots();
+  assert.equal(versions[0]?.song.name, 'beside');
+  assert.equal(d.disk.get(key), original);
+  if (stage === 'open') {
+    d.stats.full = true;
+    const saving = page.put(song('beside again', true));
+    complete(d);
+    assert.equal(await saving, true);
+    const recovered = await tab(copy(d)).getSnapshots();
+    assert.equal(recovered.length, 1);
+    assert.equal(recovered[0]?.song.name, 'beside again');
+    await crash(d, 'master', true);
+  }
+}
+{
+  const d = stores(true), events = new Map(), page = tab(d, events);
+  const edit = song('retry', true);
+  const stalled = page.put(edit);
+  d.opens.shift()?.();
+  d.reads.shift()?.();
+  events.get(4000)();
+  assert.equal(await stalled, null);
+  d.commits.shift()?.(false);
+  d.events.shift()?.();
+  assert.equal(d.disk.has(key), false);
+  const retry = page.put(edit);
+  complete(d);
+  assert.equal(await retry, true);
+  await crash(d, 'retry', true);
+}
+
+// A stalled snapshot transaction leaves the earlier list intact.
+{
+  const d = stores(true), events = new Map(), page = tab(d, events);
+  const old = [{ song: JSON.stringify(song('recoverable')), ts: 1 }];
+  d.disk.set('s88_daw_snaps', old);
+  const edit = song('snapshot');
+  assert.ok(page.putSnapshot(edit));
+  await turn();
+  d.opens.shift()?.();
+  events.get(4000)();
+  await turn();
+  assert.equal(d.disk.get('s88_daw_snaps'), old);
+  assert.ok(page.putSnapshot(edit));
+  await turn();
+  d.reads.shift()?.();
+  d.commits.shift()?.(false);
+  d.events.shift()?.();
+  complete(d);
+  const snaps = await tab(copy(d)).getSnapshots();
+  assert.equal(snaps[0]?.song.name, 'snapshot');
+  assert.equal(snaps[1]?.song.name, 'recoverable');
+}
+
+// A blank, demo or restored document can change identity during playback.
+for (const name of ['blank', 'river', 'restored']) {
+  const d = stores(), events = new Map(), page = tab(d, events);
+  if (name === 'restored') d.local.set(key, JSON.stringify(song(name)));
+  let current = await page.get() || song(name);
+  page.startAutosave(() => current);
+  await tab(d).put(song('other'));
+  const before = copy(d);
+  current = structuredClone(current);
+  page.soon(() => current);
+  page.flush();
+  for (const ev of ['interval', 'visibilitychange', 'pagehide', 'beforeunload']) events.get(ev)();
+  await turn();
+  assert.deepEqual(d.local, before.local);
+  assert.deepEqual(d.disk, before.disk);
+  current = song('script');
+  page.soon(() => current);
+  page.flush();
+  await crash(d, 'script');
+}
+
+// The read committed before the move. Its completion event arrives after.
+{
+  const d = stores(true);
+  d.local.set(key + ':1800000000001000-a', JSON.stringify(song('small')));
+  const reading = tab(d).get();
+  d.opens.shift()?.();
+  d.reads.shift()?.();
+  d.commits.shift()?.(false);
+  const late = d.events.shift();
+  assert.ok(late);
+  const writing = tab(d).put(song('grown', true));
+  complete(d);
+  await writing;
+  assert.equal([...d.local.keys()].some(k => k.startsWith(key + ':')), false);
+  late();
+  await turn();
+  complete(d);
+  assert.equal((await reading)?.name, 'grown');
+}
+
+// All three pages started before any edit, with clocks running backwards.
+for (const full of both) {
+  const d = stores();
+  d.local.set(key + '_clock', '2000000000000000');
+  d.local.set(key + ':2000000000000000-a', JSON.stringify(song('initial')));
+  const a = tab(d, new Map(), {}, 2100000000000);
+  const b = tab(d), c = tab(d, new Map(), {}, 1700000000000);
+  d.stats.full = true;
+  await a.put(song('first'));
+  await a.put(song('second'));
+  assert.equal(await b.put(song('third')), true);
+  await crash(d, 'third');
+  d.stats.full = full;
+  assert.equal(await c.put(song('fourth')), true);
+  await crash(d, 'fourth');
+}
+
+{
+  const d = stores();
+  await tab(d).put(song('before', true));
+  const storage = d.localStorage;
+  const disabled = { ...d, localStorage: {
+    ...storage,
+    getItem() { throw Error('disabled'); },
+    setItem() { throw Error('disabled'); }
+  } };
+  assert.equal(await tab(disabled).put(song('after')), true);
+  await crash(d, 'after');
+}
+
+// A late open on the same page cannot take back a committed edit.
+{
+  const d = stores(true), page = tab(d);
+  d.stats.full = true;
+  const earlier = page.put(song('earlier')), last = page.put(song('last'));
+  d.opens.reverse();
+  complete(d);
+  complete(d);
+  assert.equal(await last, true);
+  assert.equal(await earlier, false);
+  await crash(d, 'last');
+}
+
+// Bringing the old song is only complete after the new transaction commits.
+{
+  const d = stores(true), events = new Map(), old = song('from home', true);
+  const done = 's88_old_song_brought';
+  const page = tab(d, events, { S88Doc: { own: () => old } });
+  d.disk.set('current_song', JSON.stringify(old));
+  const timed = page.bring();
+  events.get(4000)();
+  assert.equal(await timed, null);
+  assert.equal(d.local.has(done), false);
+  d.opens.shift()?.();
+  const retry = page.bring();
+  complete(d);
+  const brought = await retry;
+  assert.ok(brought);
+  assert.equal(brought.song.name, old.name);
+  for (const abort of [true, false]) {
+    const saving = brought.keepHere();
+    assert.equal(d.local.has(done), false);
+    complete(d, abort);
+    await saving;
+    assert.equal(d.local.has(done), !abort);
+  }
+  await crash(d, old.name, true);
+  assert.equal(await page.bring(), null);
+}
+
+// A rejected format is different from a truncated write.
+for (const local of both) {
+  const d = stores(), raw = JSON.stringify({ ...song('future'), v: 6 });
+  const newer = '1800000000001000-a';
+  d.local.set(key, JSON.stringify(song('old')));
+  if (local) d.local.set(key + ':' + newer, raw);
+  else d.disk.set(key, { rev: newer, text: raw });
+  const model = {
+    /** @type {string | undefined} */
+    refusedSong: undefined,
+    songInputError: (/** @type {{v:number}} */ s) => s.v > 5,
+    refuseSong(/** @type {string} */ text) { this.refusedSong = text; }
+  };
+  const page = tab(d, new Map(), { S88: model });
+  assert.equal(await page.get(), null);
+  assert.equal(model.refusedSong, raw);
+  await page.put(song('edit'));
+  assert.equal(d.stats.writes, 0);
+}
+console.log('Deadlines, recovery, untouched pages, store moves, clocks, import and refusal passed');
+
+// Exercise the real worklet while the staging buffer and a large document
+// are both live. The card itself fits, but publishing it would fail.
+{
+  const ui = new URL('../ui/', import.meta.url);
+  const base = resolve(process.env.S88_ENGINE_DIR || ui.pathname, 's88engine');
+  const factory = createRequire(import.meta.url)(base + '.js');
+  assert.ok(typeof factory === 'function');
+  const m = await factory({ wasmBinary: readFileSync(base + '.wasm') });
+  m._s88_init(48000, 128);
+  m._s88_heap_top(64 * 1024 ** 2);
+  const s = JSON.parse(readFileSync(new URL('songs/init.json', ui), 'utf8'));
+  const ops = s.tracks[2].patch.ops;
+  Object.assign(ops[0], { type: 'SAMPLE', sample: 'ANN LADIES AND GENTLEMEN', level: 100 });
+  for (const op of ops.slice(1)) op.type = 'OFF';
+  for (const t of s.tracks) t.patterns = Array.from({ length: 16 }, (_, i) => ({
+    name: 'P' + i, len: 64,
+    notes: Array.from({ length: 64 }, (_, k) => ({ s: k, n: 60, v: 100, l: 1 }))
+  }));
+  /** @param {string} text */
+  function str(text) {
+    const n = m.lengthBytesUTF8(text) + 1, p = m._malloc(n);
+    m.stringToUTF8(text, p, n);
+    return p;
+  }
+  const cmd = str('setSong'), args = str(JSON.stringify([JSON.stringify(s)]));
+  assert.ok(JSON.parse(m.UTF8ToString(m._s88_call(cmd, args))));
+  m._free(cmd);
+  m._free(args);
+  m._s88_process(128);
+  const bin = readFileSync(new URL('cards/archive.bin', ui));
+  const json = readFileSync(new URL('cards/archive.json', ui), 'utf8');
+  const held = [], block = 64 * 1024;
+  for (let p = m._malloc(block); p; p = m._malloc(block)) held.push(p);
+  const release = Math.ceil((5500 * 1024 + bin.length) / block);
+  assert.ok(held.length >= release);
+  for (let i = 0; i < release; ++i) m._free(held.pop());
+  let reply = '';
+  runInNewContext(readFileSync(new URL('worklet.js', ui), 'utf8'), {
+    AudioWorkletProcessor: class {},
+    /** @param {string} _name @param {{prototype: object}} Processor */
+    registerProcessor(_name, Processor) {
+      const worker = Object.create(Processor.prototype);
+      worker.m = m;
+      worker.port = { postMessage(/** @type {{type:string, json:string}} */ msg) {
+        if (msg.type === 'result') reply = msg.json;
+      } };
+      worker.handle({ type: 'card', name: 'ARCHIVE', json, bytes: Uint8Array.from(bin).buffer });
+    }
+  });
+  for (const p of held) m._free(p);
+  const result = JSON.parse(reply);
+  assert.equal(result.in, false);
+  // The packaged engine predates the memory diagnostic. Verify it on
+  // the source build, without replacing the release binaries.
+  if (process.env.S88_ENGINE_DIR) {
+    assert.equal(result.error, 'memory');
+    const status = JSON.parse(m.UTF8ToString(m._s88_status(0)));
+    assert.ok(status.left.some((/** @type {{what:string}} */ x) => x.what === 'ARCHIVE'));
+  }
+  console.log('Capped worklet refused ARCHIVE', result.error || '(packaged engine)');
+}
+// What is said before there is a page waits for it, and does not stop the opening.
+{
+  const home = readFileSync(new URL('../ui/home.js', import.meta.url), 'utf8');
+  const line = home.match(/^  say: .*$/m)?.[0];
+  assert.ok(line);
+  /** @type {string[]} */
+  const heard = [];
+  const page = { say(text = '') { heard.push(text); } };
+  /** @type {{ page?: typeof page }} */
+  const at = {};
+  let open = () => {};
+  const opened = new Promise(done => { open = () => done(undefined); });
+  runInNewContext('({' + line + '}).say("kept apart")', { g: () => at.page, window: { S88Loading: { opened } } });
+  assert.deepEqual(heard, []);
+  at.page = page;
+  open();
+  await turn();
+  assert.deepEqual(heard, ['kept apart']);
+}

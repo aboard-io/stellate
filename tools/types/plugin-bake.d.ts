@@ -5,6 +5,7 @@ interface BakeEntry extends PluginEntry {
   presets:{name:string;from:string;op:{env?:object};poly?:boolean;patch:object}[]
 }
 interface BakeResult {
+  display?:PlugParam[]
   params:PlugParam[];all:(string|undefined)[];presets:{name:string;line:PlugBank}[]
   refs?:string[];groups?:string[];labels?:string[][];sheet?:object;keyed?:boolean;root?:number;ids?:string[]
 }

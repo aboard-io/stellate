@@ -150,7 +150,7 @@ int main(int argc, char **argv) {
     };
     REQUIRE(damaged("{}", ""));
     for (auto t : {"[]", "[0]", "[1,null]"}) {
-        auto map = std::string(R"({\"silverfish.i_cutoff.v\":[{\"path\":[\"tracks\",0,\"level\"],\"t\":)") + t + "}]}";
+        auto map = std::string(R"({\"main.tone\":[{\"path\":[\"tracks\",0,\"level\"],\"t\":)") + t + "}]}";
         REQUIRE(damaged(R"({\"tracks\":[{\"level\":80}]})", map));
     }
     REQUIRE(bank->from_location(p, CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, nullptr, (std::string(argv[3])+"/00000001").c_str()));

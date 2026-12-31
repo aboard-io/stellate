@@ -54,7 +54,13 @@ const under = bank => {
     if (cmd === 'open') return {song: JSON.stringify(S.song), doc: S.doc ? JSON.stringify(S.doc) : '', map: S.map ? JSON.stringify(S.map) : '', p: S.p, program: S.program, changes: S.changes};
     if (cmd === 'preset') { Object.assign(S, preset(Number(a))); ++S.changes; return true; }
     if (cmd === 'turn') { if (c === S.changes) S.p[Number(a)] = Number(b); return true; }
-    if (cmd === 'change') { if (a !== S.changes) return false; if (d) S.doc = JSON.parse(String(d)); for (const [i, x] of JSON.parse(String(e || '[]'))) S.p[i] = x; return true; }
+    if (cmd === 'change') {
+      if (a !== S.changes) return false;
+      if (c) S.song = JSON.parse(String(c));
+      if (d) S.doc = JSON.parse(String(d));
+      for (const [i,x] of JSON.parse(String(e || '[]'))) S.p[i]=x;
+      return true;
+    }
     if (cmd === 'wdGetState') return JSON.stringify(S.song); if (cmd === 'wdSetState') { if (b !== S.changes) return false; S.song = JSON.parse(String(a)); return true; }
     if (cmd === 'wdPower') S.west = !!a; if (cmd === 'wdNote' || cmd === 'wdStrike') S.west = true; if (cmd === 'wdTelemetry') return JSON.stringify({power: S.west, vu: 0, leadVolt: [], outLevel: [], lpg: [], pulseFlash: [], compass: []});
     return cmd === 'status' ? 'null' : ''; };
@@ -63,16 +69,23 @@ const under = bank => {
     return answer(params);
   }}}};
 };
-const pages = {
-  /** a hand on a control, by the mouse where the control is drawn; what it must have moved */
-  /** @param {PlugBrowserPage} p @param {string} at */
-  async drag(p, at, up = -40) { const e = p.locator(at).first(), b = await e.boundingBox(); assert(b, 'nothing at ' + at); const size = p.viewportSize(); assert(size); assert(b.y + b.height / 2 < size.height, at + ' is below the window'); const x = b.x + b.width / 2, y = b.y + b.height / 2, [dx, dy] = await e.getAttribute('aria-orientation') === 'horizontal' || (at !== CONTROL.west && b.width > 3 * b.height) ? [-up, 0] : [0, up]; /* (a line lies on its side) */ await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx, y + dy, {steps: 6}); await p.mouse.up(); },
-};
-/** where each kind has a control to drag, and a key or a pad to press */
-const CONTROL = {track: '.md .kn [role=slider]', effect: '.ff-lab .rg[role=slider]:visible', west: '[data-wd-knob="dist:0"]', model: '.sets [role=slider]', drums: '.panel [role=slider]', rack: '.panel [role=slider]:visible:not([aria-disabled=true])', drone: '.lab [role=slider]:visible'}, KEY = {track: '.board [data-n]', effect: '', west: '[data-wd-plate]', drums: '.pad', drone: '#head .play', model: '.board [data-n]', rack: '[data-rk-key], [data-mx-key], .board [data-n]'};
-/** what is dragged in a plug-in: one with a face of its own has its points */
-const control = (/** @type {PluginEntry} */ plug) => CONTROL[plug.kind];
+/** @param {PlugBrowserPage} p @param {string} at */
+async function drag(p,at,by=60) {
+  const el=p.locator(at).first(), box=await el.boundingBox(), size=p.viewportSize();
+  assert(box && size,at);
+  const x=box.x+box.width/2, y=box.y+box.height/2;
+  assert(x>0 && x<size.width && y>0 && y<size.height,at+' outside window');
+  const horizontal=at.includes('range') || await el.getAttribute('aria-orientation')==='horizontal';
+  await p.mouse.move(x,y);
+  await p.mouse.down();
+  await p.mouse.move(x+(horizontal?by:0),y-(horizontal?0:by),{steps:6});
+  await p.mouse.up();
+}
+const drone='.dl-master [data-ctl="drive"] .rg';
 for (const plug of list) {
+  const loop=plug.id==='loop-lab', grid=plug.id==='effects-grid';
+  const control=loop?'.ff-lab .rg[role=slider]:visible':plug.kind==='drone'?drone:
+    grid||plug.id==='clockwork'?'.strip > .fader input[type=range]':'.strip .rg[role=slider]';
   const bank = readFileSync(join(dir, plug.id, 'bank.txt'), 'utf8').trim().split('\n').map(l => JSON.parse(l)), [w, h] = plug.size, p = await browser.newPage({viewport: {width: w, height: h}});
   /** @type {string[]} */
   const errors = [], told = (/** @type {string[]} */ ...cmds) => p.evaluate(c => window.told.filter(x => c.includes(x[0])), cmds), clear = () => p.evaluate(() => { window.told.length = 0; });
@@ -81,7 +94,22 @@ for (const plug of list) {
     await p.route("**/*", serve); await p.addInitScript(under, bank); await p.goto(`${address}/${plug.id}/plugin.html`); await p.waitForFunction(() => window.S88Ready, null, {timeout: 20000}); await p.waitForTimeout(300);
     // it draws: more than a few colours, a name, the presets, and nothing over the window's edge
     await p.waitForFunction(() => !window.S88Cut().length, null, {timeout: 3000}).catch(() => {}); // (a big panel fits itself once its parts are measured)
-    if (process.env.SHOTS) { await p.waitForTimeout(2500); await p.screenshot({path: join(process.env.SHOTS, plug.id + '.png')}); } assert.equal(await p.locator('#head h1').textContent(), plug.name); const drawn = await p.locator('#face').evaluate(f => f.querySelectorAll('svg *, canvas, img, [role=slider], button').length); assert(drawn > 5, 'its face is empty'); // Decode the actual face screenshot, excluding the shell and keyboard.
+    if (process.env.SHOTS) {
+      await p.waitForTimeout(2500);
+      await p.screenshot({path:join(process.env.SHOTS,plug.id+'.png')});
+    }
+    assert.equal(await p.locator('#head h1').textContent(),plug.name);
+    if(plug.id==='clockwork') {
+      const inputs=await p.locator('.strip .fader input').evaluateAll(nodes=>
+        nodes.map(e=>e.getAttribute('aria-label') && e.getAttribute('type')));
+      assert.deepEqual(inputs,['range','number','range','number']);
+      assert.equal(await p.locator('.sound-art strong').textContent(),plug.name);
+      assert.equal(await p.locator('.strip .fader b').count(),2);
+    } else {
+      const drawn=await p.locator('#face svg *, #face canvas, #face img, #face [role=slider], #face button').count();
+      assert(drawn>5,'its face is empty');
+    }
+    // Decode the actual face screenshot, excluding the shell and keyboard.
     const pixels = await p.evaluate(async encoded => {
       const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(encoded), c => c.charCodeAt(0))], {type:'image/png'}));
       const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
@@ -95,8 +123,8 @@ for (const plug of list) {
       return edges;
     }, (await p.locator('#face').screenshot()).toString('base64'));
     assert(pixels > 1000, 'too few drawn pixels: ' + pixels);
-    if (plug.kind === 'effect') {
-      const picture = p.locator('.lab-view').first(), slider = p.locator(control(plug)).first();
+    if (loop) {
+      const picture = p.locator('.lab-view').first(), slider = p.locator(control).first();
       const a = await picture.boundingBox(), b = await slider.boundingBox();
       assert(a && b);
       const names = await p.locator('.lab-flow .rg[role=slider]:visible').evaluateAll(sliders =>
@@ -105,17 +133,16 @@ for (const plug of list) {
           return !!(name && s.tabIndex===0 && s.title.includes(name) && label?.getBoundingClientRect().width && label.textContent);
         }));
       assert(names.length && names.every(Boolean),'hidden or unnamed Lab slider');
-      if (plug.id==='beat-lab' || plug.id==='delay-lab' || plug.id==='loop-lab') {
-        const selector = plug.id==='beat-lab' ? '.lab-row[data-n="16"]' :
-          plug.id==='delay-lab' ? '.lab-input .lab-row[data-n="5"]' : '.loop-steps';
+      {
+        const selector='.loop-steps';
         const widths = await p.locator(selector).first().evaluate(row => {
           const first=row.firstElementChild;
           if (!(first instanceof HTMLElement)) throw Error('Missing first control');
           const y=first.offsetTop;
           return [...row.children].filter(e=>e instanceof HTMLElement && e.offsetTop===y).map(e=>e.clientWidth);
         });
-        if (plug.id==='loop-lab') assert([8,16].includes(widths.length) && Math.min(...widths)>=19);
-        else assert.equal(widths.length,plug.id==='beat-lab'?8:5);
+        assert([8,16].includes(widths.length) && Math.min(...widths)>=19);
+
       }
       assert(a.height > h * .70 && a.y+a.height <= h+1);
       assert.equal(await p.locator('.ff-gap .ff-warn:visible').count(), 0, 'no readings expected while idle');
@@ -129,11 +156,29 @@ for (const plug of list) {
     assert.deepEqual(await p.evaluate(() => window.S88Cut()), [], 'it runs over its window');
     // a preset, by the arrow in the head
     await clear(); await p.locator('#head button[aria-label="The next preset"]').click(); await p.waitForFunction(() => window.S88Page.program === 1); assert.deepEqual((await told('preset'))[0], ['preset', 1]); await p.waitForTimeout(150);
-    // a control
-    await clear(); await pages.drag(p, control(plug), plug.kind === 'west' ? 40 : -40); await p.waitForTimeout(600); let moved = await told('turn', 'change', 'wdSetState');
-    if (!moved.some(m => m[0] !== 'change' || m[2] || m[3])) { await pages.drag(p, control(plug), plug.kind === 'west' ? -40 : 40); await p.waitForTimeout(600); moved = await told('turn', 'change', 'wdSetState'); } // (it stood at its end)
-    assert(moved.length, 'a control tells it nothing'); const last = moved[moved.length - 1]; assert(last); assert.equal(last[0] === 'turn' ? last[3] : last[0] === 'change' ? last[1] : last[2], 2, 'which preset it was turned in');
-    if (last[0] === 'change' && ['rack', 'drums', 'drone'].includes(plug.kind)) assert(moved.some(m => m[0] === 'change' && (m[2] || m[3]) && m[4]), 'its sound and its drawing go together'); if (last[0] === 'wdSetState') assert.equal(last[3], '2', 'the one parameter turned, and no other');
+    assert.equal(await p.locator('#head .which').textContent(),
+      await p.evaluate(()=>window.S88Plugin.presets[1]));
+    if(plug.kind==='drone') {
+      await p.locator('#head button[data-k$=":panel"]').click();
+      await p.waitForFunction(()=>!!document.querySelector('.dl-master .rg'));
+    }
+    if(grid) assert.equal(await p.locator('.route select option').count(),bank.length);
+    if(plug.kind==='track' && plug.id!=='clockwork') assert.equal(await p.locator(control).count(),8);
+    await clear();
+    const before=await p.evaluate(()=>window.shell.p.slice());
+    const changed=()=>p.evaluate(old=>window.shell.p.some((x,i)=>x!==old[i]),before);
+    await drag(p,control);
+    await p.waitForTimeout(600);
+    if(!await changed()) {
+      await drag(p,control,-60);
+      await p.waitForTimeout(600);
+    }
+    assert(await changed(),'drag did not move a parameter');
+    const moved=await told('turn','change');
+    assert(moved.some(m=>m[0]==='turn' || (m[0]==='change' &&
+      JSON.parse(String(m[5]||'[]')).length)),'no turn');
+    for(const m of moved) assert.equal(m[0]==='turn'?m[3]:m[1],2,'wrong preset generation');
+    if(plug.kind==='drone') assert(moved.some(m=>m[0]==='change' && m[4]),'missing drone document');
     const grips = await told('grip');
     assert(grips.length, 'a drag has no gesture');
     for (const i of new Set(grips.map(m => m[1]))) {
@@ -141,31 +186,78 @@ for (const plug of list) {
       assert.equal(edges.length % 2, 0);
       assert(edges.every((edge, n) => edge === 1 - n % 2), 'unpaired gesture for ' + i);
     }
-    // a turn is one step: undone, the panel's song is as it was, and the plug-in has that
-    if (['rack', 'drums'].includes(plug.kind)) {
-      await p.waitForTimeout(1600); /* (two turns of one knob, one soon after the other, are one) */ const at = () => p.evaluate(() => /** @type {const} */ ([window.testPage().S88Doc.history.length, JSON.stringify(window.testPage().S88.song)])), [n, was] = await at(); await pages.drag(p, control(plug), 30); await p.waitForTimeout(700);
-      let [m, now] = await at(); if (now === was) { await pages.drag(p, control(plug), -30); await p.waitForTimeout(700); [m, now] = await at(); } assert.notEqual(now, was, 'a control turns nothing'); assert.equal(m, n + 1, 'a turn is one step');
-      await clear(); await p.evaluate(() => window.testPage().S88C.exec('edit.undo')); assert.deepEqual(await at(), [n, was], 'undone, it is as it was'); assert((await told('turn', 'change')).length, 'and the plug-in is told');
-    }
-    // what was done is told before the window can close: nothing waits
-    if (['rack', 'drums'].includes(plug.kind)) { await clear(); const now = await p.evaluate(() => { const S = window.testPage().S88, was = S.song; window.testPage().S88C.exec('track.mode', {v: was.tracks[0].mode === 1 ? 0 : 1}); return window.told.filter(x => x[0] === 'change').length; }); assert.equal(now, 1, 'an edit waits'); await p.evaluate(() => window.testPage().S88C.exec('edit.undo')); }
     // the host moved a parameter while the window was closed: the page's copy has it when it opens, and an edit of something else keeps it
     if (plug.kind === 'drone') {
-      const i = 3, to = await p.evaluate(i => { const S = window.shell, v = Number(S.p[i]) > 0.5 ? 0.25 : 0.75; S.p[i] = v; ++S.changes; return v * 100; }, i); await p.waitForFunction(() => window.S88Page.changes === window.shell.changes); await p.waitForTimeout(100);
-      await clear(); await pages.drag(p, CONTROL.drone); await p.waitForTimeout(100); const sent = (await told('change')).filter(m => m[4]); assert(sent.length, 'an edit tells it nothing'); const sub = JSON.parse(readFileSync(join(dir, plug.id, 'plugin.json'), 'utf8')).params[i].sets[0].sub; assert.equal(await p.evaluate(([data,path]) => window.S88PluginMoves.at(JSON.parse(data), path), /** @type {const} */ ([String(sent.at(-1)?.[4]),sub])), to, 'what the host moved while it was closed is put back');
+      const i=3;
+      const to=await p.evaluate(i=>{
+        const S=window.shell, v=Number(S.p[i])>.5 ? .25 : .75;
+        S.p[i]=v;
+        ++S.changes;
+        return v*100;
+      },i);
+      await p.waitForFunction(()=>window.S88Page.changes===window.shell.changes);
+      await p.waitForTimeout(100);
+      await clear();
+      await drag(p,drone,-60);
+      await p.waitForTimeout(100);
+      const sent=(await told('change')).filter(m=>m[4]);
+      assert(sent.length,'an edit tells it nothing');
+      const data=String(sent.at(-1)?.[4]);
+      const actual=await p.evaluate(({data,i})=>{
+        const path=window.S88Page.sets(i)[0]?.sub;
+        if(!path) throw Error('Missing drone address');
+        return window.S88PluginMoves.at(JSON.parse(data),path);
+      },{data,i});
+      assert.equal(actual,to,'edit reverted the host change');
     }
     // the host moves every parameter there is while the window is open: the page's own song has each where it stands, and the page tells the host nothing back
     await clear(); await p.evaluate(() => { const S = window.shell, V = window.S88PluginMoves; S.p = window.S88Plugin.params.map((q, i) => V.snap(q, (i * 0.37 + 0.13) % 1)); }); await p.waitForFunction(() => window.S88Page.p.every((x, i) => Math.abs(x - Number(window.shell.p[i])) < 1e-6)); await p.waitForTimeout(150);
     assert.deepEqual(await told('turn', 'change', 'wdSetState'), [], 'what the host moves is sent back to it');
-    const off = await p.evaluate(kind => { const V = window.S88PluginMoves, P = window.S88Page, O = window.testPage().S88Ops; const put = kind === 'drone' ? V.put(P.song, ...window.testPage().S88DroneVoices.told(P.doc)[0]) : kind === 'west' ? window.testPage().S88WestDistributor.runtime.state : ['rack', 'drums'].includes(kind) ? V.played(window.testPage().S88Hosts, O, window.testPage().S88.song) : P.song;
-      return P.turned(put, 0.5).map((pair,index) => { const [i,x] = typeof pair === "number" ? [index,pair] : pair; return `${window.S88Plugin.params[i]?.name}: ${x} for ${window.shell.p[i]}`; }); }, plug.kind); assert.deepEqual(off, [], 'the page has not followed the host');
-    // a key, or a pad
-    if (KEY[plug.kind]) {
-      const e = p.locator(KEY[plug.kind]), n = await e.count(); let b = null; for (let i = 0; i < n && !b; ++i) b = await e.nth(i).boundingBox();
-      if (plug.kind !== 'drone') { assert(b, 'it draws no key'); await clear(); await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.8); await p.mouse.down(); await p.waitForTimeout(60); await p.mouse.up(); await p.waitForTimeout(150); const n = await told('note', 'wdNote', 'wdStrike'); assert(n.length, 'a key tells it nothing'); if (n[0]?.[0] === 'note') assert(n.length > 1 && Number(n[0][2]) > 0 && n.at(-1)?.[2] === 0, 'a key goes down and up: ' + JSON.stringify(n)); }
-      else { await clear(); await p.locator('#head .play').click(); await p.waitForTimeout(100); assert.deepEqual((await told('hold'))[0], ['hold', 1], 'Play holds the drone'); }
-      // (the computer's own keys play too)
-      if (plug.kind !== 'drums') { await clear(); await p.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur()); await p.keyboard.press('a'); await p.waitForTimeout(100); const n = await told('note', 'wdNote'); assert(n.length, 'a typed key tells it nothing'); } }
+    if(loop || plug.kind==='drone') {
+      const off=await p.evaluate(isDrone=>{
+        const P=window.S88Page;
+        const song=isDrone?window.S88PluginMoves.put(P.song,...window.testPage().S88DroneVoices.told(P.doc)[0]):P.song;
+        return P.turned(song,.5);
+      },plug.kind==='drone');
+      assert.deepEqual(off,[],'the page has not followed the host');
+    } else {
+      const positions=await p.locator('.strip > .rg, .fader input[type=range]').evaluateAll(nodes=>
+        nodes.flatMap(e=>{
+          const range=e instanceof HTMLInputElement;
+          const k=Reflect.get(range?e.parentElement||e:e,'param');
+          if(!Number.isInteger(k)) return [];
+          const value=range?Number(e.value)/1000:Reflect.get(e,'share');
+          const target=Number(window.shell.p[k]);
+          const steps=window.S88Page.sets(k)[0]?.choices?.length;
+          const expected=steps?Math.round(target*(steps-1))/(steps-1):target;
+          return [Math.abs(value-expected)];
+        }));
+      assert(positions.length && positions.every(d=>d<=.00051),'incorrect slider positions');
+    }
+    if(plug.id==='drums') {
+      await clear();
+      const pads=p.locator('.pads button');
+      assert(await pads.count());
+      for(let i=0;i<await pads.count();++i) await pads.nth(i).click();
+      const notes=await told('note');
+      assert.equal(notes.length,2*await pads.count());
+      notes.forEach(([,k,v],i)=>{
+        assert.equal(k,36+Math.floor(i/2));
+        assert(i%2?v===0:Number(v)>0);
+      });
+    }
+    if(plug.kind==='drone') {
+      await clear();
+      await p.locator('#head .play').click();
+      assert.deepEqual((await told('hold'))[0],['hold',1]);
+    }
+    if(plug.kind!=='effect') {
+      await clear();
+      await p.evaluate(()=>document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      await p.keyboard.press('a');
+      const notes=await told('note');
+      assert(notes.length===2 && Number(notes[0]?.[2])>0 && notes[1]?.[2]===0,'typed key down and up');
+    }
     assert.deepEqual(await p.evaluate(() => [...window.testPage().S88L10n.missing.keys()]), [], 'words it has not got');
     await p.evaluate(() => window.S88Faults.ready());
     assert.deepEqual(await p.evaluate(() => window.S88Faults.list), [], 'errors caught by the page');

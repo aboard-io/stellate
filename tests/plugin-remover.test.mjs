@@ -121,3 +121,21 @@ test('nothing outside the remover says which tools it runs', () => {
   const code = fs.readFileSync(SCRIPT, 'utf8').split('\n').filter(l => !l.startsWith('#')).join('\n'); assert(!/S88_/.test(code)); assert.deepEqual([...code.matchAll(/\$\{?([A-Z][A-Z_]+)/g)].map(m => m[1]), ['HOME']);
   for (const tool of ['sudo', 'pkgutil', 'rm', 'mv', 'mkdir', 'find', 'stat', 'codesign', 'plutil', 'date', 'zsh']) for (const m of code.replaceAll("echo \"These need", '').matchAll(new RegExp(`(.)\\b${tool} `, 'g'))) assert.equal(m[1], '/', `${tool} is not named by its whole path`);
 });
+
+test('the disk lists only the current suite and the upgrade knows prior receipts', {skip}, async()=>{
+  const {catalog}=await import('../plugins/installer/catalog.mjs');
+  const {remover,FORMATS}=await import('../tools/package_mac_vsts.mjs');
+  const script=remover(catalog.plugins);
+  const line=script.split('\n').find(s=>s.startsWith("print -r -- 'Stellate plug-ins: "));
+  assert.equal(line,"print -r -- 'Stellate plug-ins: "+catalog.plugins.map(p=>p.name).join(', ')+"'");
+  assert.equal(catalog.plugins.length,12);
+  assert.doesNotMatch(script,/Silverfish|West Distributor|Stellate Piano/);
+  const parsed=spawnSync('/bin/zsh',['-fn'],{input:script,encoding:'utf8'});
+  assert.equal(parsed.status,0,parsed.stderr);
+  for(const {id} of FORMATS) {
+    const install=upgradeScript(id);
+    assert.match(install,/silverfish Silverfish/);
+    assert.match(install,/west-distributor West Distributor/);
+    assert.match(install,/stellate-piano Stellate Piano/);
+  }
+});
