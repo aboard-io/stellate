@@ -1029,7 +1029,7 @@
     const out = new Set();
     const seen =
       JSON.stringify([
-        song && song.film, song?.optics?.raster,
+        song && song.film, song?.optics?.raster, song?.videoLab,
         (song?.tracks || []).filter((/** @type {any} */ t) => t.host?.id === 'tabletop')
           .map((/** @type {any} */ t) => t.host.state.things.map((/** @type {any} */ o) => o.video)),
         ((song && song.scenes) || []).map((/** @type {any} */ s) => s.picture),

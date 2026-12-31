@@ -2598,10 +2598,11 @@
         "changes",
         "changes_named",
         "comp",
-        "cue",
         "drumbars",
         "drums",
         "fade",
+        "film_lyrics",
+        "film_title",
         "four",
         "keep_progression",
         "kit",
@@ -6984,13 +6985,9 @@
     "motion.key": [
       "x",
       "y",
-      "z",
       "size",
       "turn",
-      "turnX",
-      "turnY",
-      "along",
-      "grow"
+      "along"
     ],
     "motion.keyGo": [
       "by"
@@ -9693,48 +9690,6 @@
       "place",
       "sign"
     ],
-    "solid.add": [
-      "kind",
-      "text",
-      "x",
-      "y",
-      "width",
-      "height",
-      "colour",
-      "count",
-      "item",
-      "mesh",
-      "data",
-      "chart"
-    ],
-    "solid.amb": [
-      "value"
-    ],
-    "solid.cam": [
-      "key",
-      "value"
-    ],
-    "solid.camEase": [
-      "value"
-    ],
-    "solid.camKey": [],
-    "solid.camKeyRemove": [],
-    "solid.data": [
-      "value"
-    ],
-    "solid.grow": [
-      "beats"
-    ],
-    "solid.import": [],
-    "solid.light": [
-      "light",
-      "key",
-      "value"
-    ],
-    "solid.spin": [
-      "turns",
-      "tip"
-    ],
     "song.audition": [
       "song"
     ],
@@ -11444,6 +11399,49 @@
     "vid.zoom": [
       "layer",
       "value"
+    ],
+    "video.clip": [
+      "action",
+      "track",
+      "id",
+      "source",
+      "at",
+      "length",
+      "by",
+      "other",
+      "fadeIn",
+      "fadeOut",
+      "points"
+    ],
+    "video.route": [
+      "track",
+      "target",
+      "by",
+      "audio",
+      "index",
+      "depth"
+    ],
+    "video.set": [
+      "address",
+      "value"
+    ],
+    "video.signal": [
+      "track",
+      "socket",
+      "source"
+    ],
+    "video.stage": [
+      "action",
+      "track",
+      "id",
+      "kind",
+      "to"
+    ],
+    "video.track": [
+      "action",
+      "track",
+      "name",
+      "to"
     ],
     "videosynth.keep": [
       "slot",

@@ -1704,7 +1704,7 @@
    ]
   },
   "film.put": {
-   "about": "Puts a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a solid.",
+   "about": "Puts a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a shape.",
    "args": {
     "thing": "The thing: a map with its `kind`, such as `\"TEXT\"`, and its settings, such as `text` and `layer`. A thing with no `id`, or one in use, gets a new one."
    },
@@ -1788,7 +1788,7 @@
    "about": "Gives the color and the effects of one thing to every picture on its layer, through the whole film. Each scene keeps its own picture.",
    "needs": "a thing in the scene",
    "changes": "the film or the pictures of the sections",
-   "example": "film.put scene=0 thing={kind:\"VSE\",gen:\"plasma\",name:\"Plasma\",layer:3}\nfilm.spread scene=0 id=0",
+   "example": "film.put scene=0 thing={kind:\"PATTERN\",gen:\"plasma\",name:\"Plasma\",layer:3}\nfilm.spread scene=0 id=0",
    "see": [
     "film.grade",
     "film.fx"
@@ -1831,7 +1831,7 @@
    "about": "Sets a key to mark where a thing is or how it looks on a beat. Between keys the picture changes from one pose to the next.",
    "args": {
     "at": "The beat from the start of the thing, from 0 through its length. For a title starting on beat 8, `at=2` falls on beat 10 of the scene.",
-    "pose": "`x` and `y` give the center and `w` and `h` give the size, in percentages of the picture. `scale` and `opacity` are percentages. `rot` turns the picture. `rx` and `ry` turn a 3D shape about the X and Y axes. All three angles are in degrees.",
+    "pose": "`x` and `y` give the center and `w` and `h` give the size, in percentages of the picture. `scale` and `opacity` are percentages. `rot` turns the picture in degrees.",
     "ease": "How the picture moves from this key to the next. Choose `\"LINEAR\"`, `\"SMOOTH\"`, `\"EASE IN\"`, `\"EASE OUT\"`, `\"BOUNCE\"` or `\"STEP\"`. With `\"STEP\"` it jumps halfway between the keys.",
     "off": "`true` removes the key."
    },
@@ -1899,6 +1899,97 @@
    },
    "notes": "Normally the edge stops at its neighbor on the layer. A ripple stops when a later clip of fixed length reaches the scene end. A clip set to run to the end changes length as its start moves.",
    "example": "film.put scene=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.put scene=0 thing={kind:\"TEXT\",text:\"VERSE\",at:8,len:4}\nfilm.trim scene=0 id=0 edge=\"OUT\" to=6 ripple=true"
+  },
+  "video.track": {
+   "about": "Adds, reorders or removes a picture layer.",
+   "args": {
+    "action": "Use \"add\", \"move\" or \"remove\".",
+    "name": "A name for the new layer.",
+    "track": "The ID of the picture track. Read it from `song.videoLab.tracks`.",
+    "to": "The new position, counting from 0 at the back."
+   },
+   "example": "video.track action=\"add\" name=\"Lights\"",
+   "see": [
+    "video.clip",
+    "video.stage"
+   ]
+  },
+  "video.clip": {
+   "about": "Edits a clip in beats from the start of the song.",
+   "args": {
+    "action": "Choose \"add\", \"remove\", \"move\", \"trim\", \"split\", \"slip\", \"loop\", \"stretch\", \"fade\", \"crossfade\", \"copy\" or \"warp\".",
+    "track": "The ID of the picture track. Read it from `song.videoLab.tracks`.",
+    "id": "The clip ID for an edit.",
+    "source": "Use \"film\", \"words\" or a source such as \"camera:3\", \"scope:1\", \"synth:2\", \"photo:galaxy.png\", \"paint:0\" or \"clip:bert\".",
+    "at": "Start or cut in beats.",
+    "len": "Length in beats. A loop of zero turns looping off.",
+    "by": "How many source beats to slip.",
+    "other": "The ID of the second, overlapping clip.",
+    "fadeIn": "Beats to reach full opacity.",
+    "fadeOut": "Beats to reach transparency.",
+    "points": "Pairs of elapsed beats and source beats. Both increase from zero."
+   },
+   "example": "video.track action=\"add\" name=\"Lights\"\nvideo.clip action=\"add\" track=1 source=\"camera:3\" length=8\nvideo.clip action=\"split\" track=1 id=2 at=3",
+   "see": [
+    "video.track",
+    "video.signal"
+   ]
+  },
+  "video.stage": {
+   "about": "Edits an insert with up to eight stages.",
+   "args": {
+    "action": "Use \"add\", \"move\" or \"remove\".",
+    "track": "The ID of the picture track. Read it from `song.videoLab.tracks`.",
+    "id": "The stage ID for an edit.",
+    "kind": "One of \"feedback\", \"kaleidoscope\", \"warp\", \"color\", \"key\", \"echo\", \"analog\", \"edge\", \"tile\", \"words\" or \"paint\".",
+    "to": "The new position in the chain, counting from 0."
+   },
+   "example": "video.track action=\"add\" name=\"Lights\"\nvideo.stage action=\"add\" track=1 kind=\"feedback\"",
+   "see": [
+    "video.signal",
+    "video.set"
+   ]
+  },
+  "video.signal": {
+   "about": "Connects a source to an input.",
+   "args": {
+    "track": "The ID of the picture track. Read it from `song.videoLab.tracks`.",
+    "socket": "The input, from 0 to 3.",
+    "source": "Use \"self\", \"feedback\", another layer such as \"track:2\" or a clip source. Use an empty string to unplug."
+   },
+   "example": "video.track action=\"add\" name=\"Lights\"\nvideo.signal track=1 socket=1 source=\"synth:2\"",
+   "see": [
+    "video.clip",
+    "video.set"
+   ]
+  },
+  "video.set": {
+   "about": "Changes one picture setting by its address.",
+   "args": {
+    "address": "Start with `vid.lab.` and the layer ID. Follow it with the control name or the part, its ID and the control name. Inputs use the socket number. Use `vid.lab.shape` for \"wide\", \"square\" or \"tall\".",
+    "value": "A number or a choice. Wet and opacity run from 0 to 1."
+   },
+   "example": "video.track action=\"add\" name=\"Lights\"\nvideo.stage action=\"add\" track=1 kind=\"feedback\"\nvideo.set address=\"vid.lab.1.stage.2.zoom\" value=1.04",
+   "see": [
+    "video.stage",
+    "video.route"
+   ]
+  },
+  "video.route": {
+   "about": "Connects a movement source to a numeric setting.",
+   "args": {
+    "track": "The ID of the picture track. Read it from `song.videoLab.tracks`.",
+    "target": "The address of the setting.",
+    "by": "Choose \"beat\", \"lfo\", \"envelope\", \"level\", \"band\" or \"note\".",
+    "audio": "Sound track from 0, or -1 for the mix.",
+    "index": "The source number from 0.",
+    "depth": "Movement from -1 to 1. Zero removes the connection."
+   },
+   "example": "video.track action=\"add\" name=\"Lights\"\nvideo.stage action=\"add\" track=1 kind=\"feedback\"\nvideo.route track=1 target=\"vid.lab.1.stage.2.zoom\" by=\"level\" audio=0 depth=0.25",
+   "see": [
+    "video.stage",
+    "video.set"
+   ]
   }
  },
  "about": "The `vid` commands make the picture that plays with a song. Four layers are drawn one over the other, and cues in the sequence change what a layer shows from bar to bar.",

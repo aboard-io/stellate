@@ -50,7 +50,7 @@ module.exports = (H, assert) => {
     try {
       vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
       await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load();
-      C.exec('vid.view',{value:11}); C.exec('vid.mute',{ch:0});
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')}); C.exec('vid.mute',{ch:0});
       C.exec('vid.cueAdd',{ch:0,bar:3,do:'WIPE OUT',wipe:1});
       C.exec('vid.scrub',{step:0}); vid.step(4);
       const expected=Buffer.from(vid.rgba()), before=V.clone(M.song);
@@ -72,7 +72,7 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(M.song,before);
     } finally { vid.stopPreview(); V.setSong(start); H.U.vid=ui; H.frames(2); }
   };
-  T['timeline: isolated Motion, 3D and saved SPL previews match the placed frames'] = async () => {
+  T['timeline: isolated Motion and saved SPL previews match the placed frames'] = async () => {
     const A=window.S88App, ma=A.motion, start=V.clone(M.song), ui={...vid.ui()}, cursor={...ma.ui()};
     const spl={...H.U.spl}, tool=H.U.design.tool;
     try {
@@ -82,15 +82,15 @@ module.exports = (H, assert) => {
       C.exec('motion.add',{kind:'BOX',x:40,y:100,w:12,h:12,col:2});
       C.exec('motion.at',{value:16}); C.exec('motion.key',{x:280});
       C.exec('motion.scene',{value:1}); C.exec('motion.new',{independent:1});
-      C.exec('solid.add',{kind:'CUBE'});
+      C.exec('motion.add',{kind:'OVAL'});
       const r=await A.splRun((await A.splOpen('pictures/rings')).src); assert(r.ok,r.error);
       C.exec('vid.capture',{ch:0,name:'RINGS'});
       C.exec('vid.mangle',{k:0,repeat:8,rate:200,mirror:1}); C.exec('vid.saveVariation',{k:0});
-      C.exec('vid.view',{value:11}); C.exec('vid.solo',{ch:0}); C.exec('vid.blend',{ch:0,value:0});
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')}); C.exec('vid.solo',{ch:0}); C.exec('vid.blend',{ch:0,value:0});
       for (const wide of [0,1]) {
         C.exec('vid.wide',{value:wide});
         const items=vid.previewScenes(M.song);
-        for (const hint of ['MOTION','3D','RINGS MIX']) {
+        for (const hint of ['MOTION','RINGS MIX']) {
           const item=items.find(it=>it.hint===hint || it.label===hint);
           assert(item,hint);
           C.exec('vid.place',{ch:0,bar:0,...item.args});
@@ -113,7 +113,7 @@ module.exports = (H, assert) => {
       Object.assign(H.U.spl,spl); H.U.design.tool=tool; H.frames(2);
     }
   };
-  T['timeline: save a moving variation with a 3D shape and a painted backdrop'] = async () => {
+  T['timeline: save a moving variation with two shapes and a painted backdrop'] = async () => {
     const start=V.clone(M.song), ui={...vid.ui()}, ma=window.S88App.motion, paint=window.S88App.paint;
     const cursor={...ma.ui()}, settings={...paint.ui()};
     try {
@@ -124,7 +124,7 @@ module.exports = (H, assert) => {
       C.exec('motion.scene',{value:0}); C.exec('motion.new',{slot,bars:1});
       C.exec('motion.add',{kind:'BOX',x:40,y:100,w:12,h:12,col:2});
       C.exec('motion.at',{value:16}); C.exec('motion.key',{x:280});
-      C.exec('solid.add',{kind:'CUBE'});
+      C.exec('motion.add',{kind:'OVAL'});
       const scene=ma.scene(M.song), original=V.clone(scene);
       C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
       C.exec('vid.place',{bar:0,ch:0,slot:scene.slot}); C.exec('vid.solo',{ch:0});
@@ -214,7 +214,7 @@ module.exports = (H, assert) => {
         const ch=k%4;
         C.exec('motion.scene',{value:k}); C.exec('motion.new',{independent:1});
         C.exec('motion.add',{kind:'BOX',x:40+ch*80,y:100,w:k<4?20:40,h:20,col:k<4?2:4});
-        C.exec('solid.add',{kind:'CUBE'});
+        C.exec('motion.add',{kind:'OVAL'});
         C.exec('vid.place',{bar:k<4?0:2,ch,slot:ma.scene(M.song,k).slot});
         C.exec('vid.blend',{ch,value:4});
       }

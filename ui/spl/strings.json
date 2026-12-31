@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10998,
+ "count": 11010,
  "strings": [
   {
    "id": "001698d357",
@@ -1303,6 +1303,13 @@
    ]
   },
   {
+   "id": "04209ee721",
+   "text": "THANK YOU",
+   "at": [
+    "songs/quarterly-results:178 film_title(title)"
+   ]
+  },
+  {
    "id": "04223ff9ca",
    "text": "The outputs pushed into a hot desk: the kick turns to a growl.",
    "at": [
@@ -1521,6 +1528,13 @@
    ]
   },
   {
+   "id": "04e8767b1c",
+   "text": "THE ANSWER / VIOLIN",
+   "at": [
+    "songs/fugue-stellate:44 film_title(title)"
+   ]
+  },
+  {
    "id": "04f63580c5",
    "text": "O clemens o pia o dulcis Virgo Maria",
    "at": [
@@ -1650,6 +1664,13 @@
    "text": "Rest on Re",
    "at": [
     "studios/melody-desh:16 waiting(goal)"
+   ]
+  },
+  {
+   "id": "0569031bcf",
+   "text": "KARAOKE AT THE MALL",
+   "at": [
+    "songs/karaoke-mall:249 film_title(title)"
    ]
   },
   {
@@ -7378,6 +7399,13 @@
    ]
   },
   {
+   "id": "17717f0f1e",
+   "text": "THE SUBJECT / ORGAN",
+   "at": [
+    "songs/fugue-stellate:45 film_title(title)"
+   ]
+  },
+  {
    "id": "1774abfe4d",
    "text": "Between the two thirds",
    "at": [
@@ -10703,6 +10731,13 @@
     "racks/matrix-cabinet-sequence:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "21939767c3",
+   "text": "THE SUBJECT / HARPSICHORD",
+   "at": [
+    "songs/fugue-stellate:43 film_title(title)"
+   ]
   },
   {
    "id": "219c54acf2",
@@ -14051,13 +14086,6 @@
    "max": 40
   },
   {
-   "id": "2b6f6e5c5a",
-   "text": "1986 RESULTS",
-   "at": [
-    "pictures/chart:21 motion.add text="
-   ]
-  },
-  {
    "id": "2b7506c9c1",
    "text": "Triphammer Gong",
    "at": [
@@ -15734,7 +15762,8 @@
    "id": "2ff50c4f0f",
    "text": "FINE",
    "at": [
-    "libraries/euro-sources:29 pot(label)"
+    "libraries/euro-sources:29 pot(label)",
+    "songs/fugue-stellate:49 film_title(title)"
    ]
   },
   {
@@ -15974,8 +16003,7 @@
    "text": "Turns",
    "at": [
     "pictures/80-cassette:8 slider(label)",
-    "pictures/80-vector:9 slider(label)",
-    "pictures/solid:8 slider(label)"
+    "pictures/80-vector:9 slider(label)"
    ]
   },
   {
@@ -19326,17 +19354,6 @@
    ]
   },
   {
-   "id": "3a0fad9956",
-   "text": "KARAOKE AT THE MALL: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES",
-   "at": [
-    "songs/karaoke-mall:298 say"
-   ],
-   "vars": [
-    "len(song.sections)",
-    "len(song.video.cues)"
-   ]
-  },
-  {
    "id": "3a1211d150",
    "text": "String bridge brilliance",
    "at": [
@@ -19858,14 +19875,6 @@
    "max": 40
   },
   {
-   "id": "3b71f3e406",
-   "text": "Watch the bars rise in sequence. Move Rise from four beats to eight and compare the timing.",
-   "at": [
-    "pictures/chart:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "3b80f70f4d",
    "text": "Roundelay Tangle",
    "at": [
@@ -20123,6 +20132,16 @@
    ]
   },
   {
+   "id": "3c1a0921e3",
+   "text": "KARAOKE AT THE MALL: {len(song.sections)} SECTIONS",
+   "at": [
+    "songs/karaoke-mall:254 say"
+   ],
+   "vars": [
+    "len(song.sections)"
+   ]
+  },
+  {
    "id": "3c1da44e43",
    "text": "Fifty-three equal",
    "at": [
@@ -20174,6 +20193,13 @@
     "racks/dnb-rig:6 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "3c4591bc03",
+   "text": "QUARTERLY RESULTS",
+   "at": [
+    "songs/quarterly-results:172 film_title(title)"
+   ]
   },
   {
    "id": "3c472472d5",
@@ -21478,7 +21504,7 @@
    "id": "40b516c0a8",
    "text": "FUGUE ON A SUBJECT: {len(order)} VOICES, {len(song.sections)} SECTIONS",
    "at": [
-    "songs/fugue-stellate:56 say"
+    "songs/fugue-stellate:52 say"
    ],
    "vars": [
     "len(order)",
@@ -23484,14 +23510,6 @@
    ]
   },
   {
-   "id": "468426daed",
-   "text": "Growing chart",
-   "at": [
-    "pictures/chart:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "468d79c2e0",
    "text": "Rock",
    "at": [
@@ -24229,6 +24247,13 @@
    "text": "In natural minor, A also drops a semitone to A♭. If you hear it, try singing that note up to C.",
    "at": [
     "studios/melody:49 tunehear(recap)"
+   ]
+  },
+  {
+   "id": "48fe6ab15e",
+   "text": "SIGN-OFF",
+   "at": [
+    "songs/channel-88:223 film_title(title)"
    ]
   },
   {
@@ -27562,6 +27587,13 @@
    ]
   },
   {
+   "id": "53ca25fcbd",
+   "text": "FIRST QUARTER",
+   "at": [
+    "songs/quarterly-results:173 film_title(title)"
+   ]
+  },
+  {
    "id": "53ccf79786",
    "text": "EURO BUCKETS",
    "at": [
@@ -28374,13 +28406,6 @@
     "racks/sb-pinmatrix-siren:8 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "563339f824",
-   "text": "Rise",
-   "at": [
-    "pictures/chart:6 slider(label)"
-   ]
   },
   {
    "id": "5638804137",
@@ -29723,7 +29748,7 @@
    "id": "5a4c357088",
    "text": "NEW RIVER: {len(song.sections)} SECTIONS, {len(song.tracks)} TRACKS",
    "at": [
-    "songs/new-river:280 say"
+    "songs/new-river:236 say"
    ],
    "vars": [
     "len(song.sections)",
@@ -32845,6 +32870,13 @@
    ]
   },
   {
+   "id": "631e260405",
+   "text": "GROWTH",
+   "at": [
+    "songs/quarterly-results:174 film_title(title)"
+   ]
+  },
+  {
    "id": "63264021cd",
    "text": "Turn RESONANCE up past three quarters. Listen for a ringing sound on each note.",
    "at": [
@@ -33033,17 +33065,6 @@
    "text": "Seven",
    "at": [
     "studios/rhythm-usul:15 changing(goal)"
-   ]
-  },
-  {
-   "id": "63ad1b041e",
-   "text": "QUARTERLY RESULTS: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES",
-   "at": [
-    "songs/quarterly-results:214 say"
-   ],
-   "vars": [
-    "len(song.sections)",
-    "len(song.video.cues)"
    ]
   },
   {
@@ -36969,6 +36990,13 @@
     "theory/brother-john:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6fb95b6c74",
+   "text": "RIVER ROAD",
+   "at": [
+    "songs/band-river-road:71 film_title(title)"
+   ]
   },
   {
    "id": "6fbafe8865",
@@ -41199,6 +41227,13 @@
    ]
   },
   {
+   "id": "7cd94b38f2",
+   "text": "CHANNEL 88",
+   "at": [
+    "songs/channel-88:222 film_title(title)"
+   ]
+  },
+  {
    "id": "7cdb7eb75f",
    "text": "Walnut Cellar",
    "at": [
@@ -44268,6 +44303,13 @@
    ]
   },
   {
+   "id": "86d09f5c0d",
+   "text": "SYNERGY",
+   "at": [
+    "songs/quarterly-results:176 film_title(title)"
+   ]
+  },
+  {
    "id": "86d44932f3",
    "text": "Short pulses of vowel waves.",
    "at": [
@@ -46018,6 +46060,13 @@
    ]
   },
   {
+   "id": "8c44c4177c",
+   "text": "STRETTO",
+   "at": [
+    "songs/fugue-stellate:48 film_title(title)"
+   ]
+  },
+  {
    "id": "8c4b139828",
    "text": "Same each pass",
    "at": [
@@ -47387,6 +47436,16 @@
    "text": "Show Change twice, and leave a few bars between.",
    "at": [
     "studios/chance-cards:13 doing(ask)"
+   ]
+  },
+  {
+   "id": "9039d3c4fa",
+   "text": "CHANNEL 88 SIGN-OFF: {len(song.sections)} SECTIONS",
+   "at": [
+    "songs/channel-88:230 say"
+   ],
+   "vars": [
+    "len(song.sections)"
    ]
   },
   {
@@ -49297,6 +49356,13 @@
    "max": 40
   },
   {
+   "id": "95c0918f9e",
+   "text": "GOOD NIGHT",
+   "at": [
+    "songs/karaoke-mall:250 film_title(title)"
+   ]
+  },
+  {
    "id": "95c0de7c51",
    "text": "A barrel drum with dough on one head.",
    "at": [
@@ -49617,6 +49683,13 @@
    "text": "Sweep CUTOFF slowly up a little past the middle.",
    "at": [
     "studios/acid-line:88 step(ask)"
+   ]
+  },
+  {
+   "id": "96d6220a59",
+   "text": "SECOND QUARTER",
+   "at": [
+    "songs/quarterly-results:175 film_title(title)"
    ]
   },
   {
@@ -52488,6 +52561,13 @@
    "max": 180
   },
   {
+   "id": "9f8efb6455",
+   "text": "EPISODE",
+   "at": [
+    "songs/fugue-stellate:47 film_title(title)"
+   ]
+  },
+  {
    "id": "9fb5e7dfab",
    "text": "Sextant Cellar Door",
    "at": [
@@ -52609,6 +52689,16 @@
     "theory/leading-note:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "9ffdb957ea",
+   "text": "QUARTERLY RESULTS: {len(song.sections)} SECTIONS",
+   "at": [
+    "songs/quarterly-results:181 say"
+   ],
+   "vars": [
+    "len(song.sections)"
+   ]
   },
   {
    "id": "a001992e5a",
@@ -53655,13 +53745,6 @@
    ]
   },
   {
-   "id": "a36ef8aba2",
-   "text": "Light",
-   "at": [
-    "pictures/solid:6 slider(label)"
-   ]
-  },
-  {
    "id": "a374137f8b",
    "text": "Sliding chords",
    "at": [
@@ -54362,14 +54445,6 @@
    ]
   },
   {
-   "id": "a59b0f0e19",
-   "text": "Spinning solid",
-   "at": [
-    "pictures/solid:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "a59b703bad",
    "text": "Few notes for the words, many for the voice.",
    "at": [
@@ -54787,7 +54862,7 @@
    "id": "a67b69f8d8",
    "text": "RIVER ROAD: {len(song.sections)} SECTIONS",
    "at": [
-    "songs/band-river-road:80 say"
+    "songs/band-river-road:74 say"
    ],
    "vars": [
     "len(song.sections)"
@@ -56674,17 +56749,6 @@
     "theory/jhampa:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "ac8423c8f1",
-   "text": "CHANNEL 88 SIGN-OFF: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES",
-   "at": [
-    "songs/channel-88:278 say"
-   ],
-   "vars": [
-    "len(song.sections)",
-    "len(song.video.cues)"
-   ]
   },
   {
    "id": "ac855b1b88",
@@ -59627,14 +59691,6 @@
    "max": 40
   },
   {
-   "id": "b5cb96e48d",
-   "text": "Pause the turn and drag Light. Watch the highlight cross the pot while the wire stays the same colour.",
-   "at": [
-    "pictures/solid:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "b5ce5e2455",
    "text": "A shout into a piano with the pedal down. All your notes ring one set of strings. The wheel is effort.",
    "at": [
@@ -60678,6 +60734,13 @@
    "text": "This lifts what lies around 8000 Hz and above: hiss and shimmer more than notes. A little is enough.",
    "at": [
     "studios/prod-eq:16 pr_set(recap)"
+   ]
+  },
+  {
+   "id": "b8cd687f52",
+   "text": "RECORD YEAR",
+   "at": [
+    "songs/quarterly-results:177 film_title(title)"
    ]
   },
   {
@@ -61828,6 +61891,13 @@
    "text": "Hanging tubes; the note heard is an octave under what they sound.",
    "at": [
     "presets/mallets:330 map:about"
+   ]
+  },
+  {
+   "id": "bbde75c2ab",
+   "text": "THE ANSWER / CELLO",
+   "at": [
+    "songs/fugue-stellate:46 film_title(title)"
    ]
   },
   {
@@ -65548,6 +65618,14 @@
    ]
   },
   {
+   "id": "c74b635009",
+   "text": "Turn two squares in opposite directions.",
+   "at": [
+    "pictures/80-vector:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c74bd2d477",
    "text": "The two toms long and tuned a fifth apart, and everything else making room.",
    "at": [
@@ -66613,14 +66691,6 @@
    "max": 180
   },
   {
-   "id": "ca302ea4dc",
-   "text": "A wire globe turns behind the headline. Hold the title long enough to read it aloud twice.",
-   "at": [
-    "pictures/tv-news:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "ca3975562f",
    "text": "Five strokes, two sides, and everyone in the band knows which side they are on.",
    "at": [
@@ -66825,6 +66895,14 @@
    "at": [
     "studios/chords:22 chordstep(recap)"
    ]
+  },
+  {
+   "id": "cac6ef7c7a",
+   "text": "Two rings turn behind a headline. Read the words aloud twice.",
+   "at": [
+    "pictures/tv-news:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "cac7e627bf",
@@ -67331,6 +67409,15 @@
    "text": "Make 6 to 9 beats a second.",
    "at": [
     "studios/sound-beating:18 measuring(ask)"
+   ]
+  },
+  {
+   "id": "cc5d03e597",
+   "text": "NEW RIVER",
+   "at": [
+    "songs/new-river:221 film_title(title)",
+    "songs/new-river:222 film_title(title)",
+    "songs/new-river:223 film_title(title)"
    ]
   },
   {
@@ -76388,7 +76475,6 @@
     "pictures/80-orbit:8 slider(label)",
     "pictures/80-vector:8 slider(label)",
     "pictures/bloom:9 slider(label)",
-    "pictures/solid:7 slider(label)",
     "pictures/tv-news:9 slider(label)"
    ]
   },
@@ -82881,14 +82967,6 @@
    "at": [
     "studios/melody-two-ways:13 players(recap)"
    ]
-  },
-  {
-   "id": "fb02068edb",
-   "text": "Tilt the wire cage and watch the smaller cube turn the other way.",
-   "at": [
-    "pictures/80-vector:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "fb048c323d",

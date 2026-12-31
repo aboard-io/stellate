@@ -124,8 +124,8 @@ vid.mangleText=q=>{
 vid.sceneChoice=(s,slot)=>{
   const ma=A.motion, index=ma.slotScene(s,slot);
   if (index>=0) {
-    const sc=ma.scene(s,index), solid=sc.shapes.some((/** @type {MotionShape} */ sh)=>ma.core.isSolid(sh.kind));
-    return {label:ma.sceneTitle(sc),hint:solid?'3D':'MOTION',icon:solid?'filmSolid':'filmMotion'};
+    const sc=ma.scene(s,index);
+    return {label:ma.sceneTitle(sc),hint:'MOTION',icon:'filmMotion'};
   }
   const clip=vid.clips(s)[slot];
   return clip ? {label:clip.name || 'PICTURE '+(slot+1),hint:'PAINT',icon:'pencil'} : null;
@@ -171,10 +171,9 @@ vid.openPainting=slot=>{
 vid.openScene=(ch,index,at)=>{
   const scene = A.motion.scene(M.song, index);
   if (!scene) return;
-  const solid = scene.shapes.some((/** @type {MotionShape} */ shape) => A.motion.core.isSolid(shape.kind));
   C.exec('vid.sel', { ch }); C.exec('motion.scene', { value: index });
   C.exec('motion.at', { value: at });
-  showEditor(solid?'SOLID':'MOTION');
+  showEditor('MOTION');
 };
 // Backdrops are named chip presets. Only Place adds the finished settings
 // to the song, so the file stays independent of future preset changes.
@@ -212,8 +211,8 @@ vid.backdrop=(s,title)=>{
   return preset && backdropScene(s,preset);
 };
 // Both displays create an independent scene before choosing where to place it.
-vid.newSceneMenu=()=>['PAINT','MOTION','SOLID'].map(kind=>({
-  label:'NEW '+(kind==='SOLID'?'3D':kind),icon:kind==='PAINT'?'pencil':kind==='SOLID'?'filmSolid':'filmMotion',cmd:kind==='PAINT'?'paint.new':'motion.new',
+vid.newSceneMenu=()=>['PAINT','MOTION'].map(kind=>({
+  label:'NEW '+kind,icon:kind==='PAINT'?'pencil':'filmMotion',cmd:kind==='PAINT'?'paint.new':'motion.new',
   act:()=>{
     if (kind==='PAINT') C.exec('paint.new',{});
     else {

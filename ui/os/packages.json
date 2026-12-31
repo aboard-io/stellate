@@ -131,6 +131,7 @@
     "S88Limits",
     "S88SubLife",
     "S88SubTypes",
+    "S88VideoLab",
     "S88Schema",
     "S88Settings",
     "S88Edits",
@@ -170,6 +171,7 @@
     "limits.js",
     "sub-life.js",
     "sub-types.js",
+    "video-lab.js",
     "schema.js",
     "settings.js",
     "edits.js",
@@ -471,8 +473,6 @@
     "S88Raster",
     "S88Dve",
     "S88Motion",
-    "S88Solid",
-    "S88SolidLib",
     "S88Notation",
     "S88InstrumentPhotos", "S88InstrumentPoints", "S88Instruments"
    ],
@@ -531,6 +531,7 @@
     "vid.js",
     "film-stock.js",
     "film.js",
+    "video-lab.js",
     "film-make.js",
     "film-cut.js",
     "render.js",
@@ -545,8 +546,6 @@
     "paint-photo.js",
     "art.js",
     "motion-core.js",
-    "solid-core.js",
-    "solid-lib.js",
     "motion.js",
     "blocks.js",
     "limits.js",
@@ -665,7 +664,6 @@
    "about": "The VSE-88 video chip's interface: every call to the chip by name, in plain values, over a backend (its WebAssembly module here, a port's own elsewhere).",
    "exports": [
     "S88Vse",
-    "S88PixShader",
     "S88Mp4",
     "S88Footage"
    ],
@@ -680,7 +678,6 @@
    ],
    "files": [
     "vse.js",
-    "pix-shader.js",
     "mp4.js",
     "footage.js",
     "driver.js"

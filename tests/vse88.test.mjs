@@ -575,35 +575,33 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
   check(X.listing(own('CYCLE', 'GEN').prog).some(l => /DIST R\d+, R\d+/.test(l)), 'the listing reads');
 }
 
-// ---- MOTION and SOLID on the chip (43.33, 43.34): random scenes drawn by the chip (src/vse88/Motion.cpp) and by
-// its JavaScript (ui/os/app/motion-core.js, solid-core.js), pixel for pixel, cycle for cycle; the scene's cost in
+// ---- MOTION on the chip (43.33): random scenes drawn by the chip (src/vse88/Motion.cpp) and by
+// its JavaScript (ui/os/app/motion-core.js), pixel for pixel, cycle for cycle; the scene's cost in
 // the frame's; a CLIP channel shows the scene
 {
-  const MO = require(join(root, 'ui', 'os', 'app', 'motion-core.js')); require(join(root, 'ui', 'os', 'app', 'solid-core.js'));
+  const MO = require(join(root, 'ui', 'os', 'app', 'motion-core.js'));
   let seed = 88; const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return seed / 4294967296; }, ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = l => l[ri(0, l.length - 1)];
   const loadScene = (slot, ints) => { const p = m._vse_scene_buf(ints.length) >> 2; m.HEAP32.set(ints, p); return m._vse_scene(slot, ints.length); };
   // the clip memory: slots 1 and 2 hold a picture each (a sprite's), slot 5 one too (a backdrop)
   const pics = {};
   const loadPic = (slot, f) => { const px = new Uint8Array(320 * 200); for (let y = 0; y < 200; ++y) for (let x = 0; x < 320; ++x) px[y * 320 + x] = f(x, y); m._vse_clip_alloc(slot, 1); m.HEAPU8.set(px, m._vse_clip_frame(slot, 0)); pics[slot] = px; };
   const clips = () => { loadPic(1, (x, y) => (x > 100 && x < 140 && y > 50 && y < 90 ? 1 + ((x ^ y) & 7) : 0)); loadPic(2, (x, y) => ((x - 200) ** 2 + (y - 120) ** 2 < 400 ? 40 + (x & 15) : 0)); loadPic(5, (x, y) => (x + y) & 3); };
-  const randKey = (t, solid) => ({ t, x: ri(-60, 380), y: ri(-60, 260), z: solid ? ri(-200, 400) : 0, s: ri(20, 300), r: ri(-720, 720), rx: solid ? ri(-360, 360) : 0, ry: solid ? ri(-360, 360) : 0, p: ri(0, 1000), ease: pick(MO.EASES), wait: rnd() < 0.15 ? 1 : 0 });
+  const randKey = (t) => ({ t, x: ri(-60, 380), y: ri(-60, 260), s: ri(20, 300), r: ri(-720, 720), p: ri(0, 1000), ease: pick(MO.EASES), wait: rnd() < 0.15 ? 1 : 0 });
   const randShape = () => {
-    const kind = pick(MO.ALL), solid = MO.isSolid(kind), n = ri(1, 5), sh = MO.defShape(kind, { col: ri(0, 255), fill: ri(0, 1), w: ri(4, solid ? 260 : 200), h: ri(1, 120), n: ri(3, solid ? 14 : 12), follow: ri(0, 1), vel: rnd() < 0.3 ? ri(0, 100) : 0,
-      pitch: rnd() < 0.2 ? pick(MO.PITCHES) : 'OFF', shade: pick(MO.SHADES), dither: ri(0, 1), clip: ri(0, 7), text: pick(['S88', 'TONIGHT', 'A.B', 'NEWS AT 10', '']) });
+    const kind = pick(MO.ALL), n = ri(1, 5), sh = MO.defShape(kind, { col: ri(0, 255), fill: ri(0, 1), w: ri(4, 200), h: ri(1, 120), n: ri(3, 12), follow: ri(0, 1), vel: rnd() < 0.3 ? ri(0, 100) : 0,
+      pitch: rnd() < 0.2 ? pick(MO.PITCHES) : 'OFF', clip: ri(0, 7), text: pick(['S88', 'TONIGHT', 'A.B', 'NEWS AT 10', '']) });
     if (kind === 'POLY' && rnd() < 0.5) sh.pts = Array.from({ length: ri(3, 9) }, () => [ri(-60, 60), ri(-60, 60)]);
-    if (kind === 'LATHE' && rnd() < 0.5) sh.pts = Array.from({ length: ri(2, 6) }, (_, i) => [ri(0, 40), -40 + i * 16]);
     if (rnd() < 0.3) sh.path = Array.from({ length: ri(1, 6) }, () => [ri(-20, 340), ri(-20, 220)]);
-    let t = 0; sh.keys = Array.from({ length: n }, () => { const k = randKey(t, solid); t += ri(0, 10); return k; });
+    let t = 0; sh.keys = Array.from({ length: n }, () => { const k = randKey(t); t += ri(0, 10); return k; });
     return sh;
   };
   const randScene = () => {
     const sc = MO.defScene(); sc.bars = ri(1, 3); sc.loop = ri(0, 1); sc.bg = ri(0, 3); sc.slot = pick([0, 3, 5]);
     sc.shapes = Array.from({ length: ri(1, 5) }, randShape);
-    if (rnd() < 0.5) sc.camKeys = [0, ri(4, 30)].map(t => Object.assign(MO.camKey(sc, t), { yaw: ri(-90, 90), pitch: ri(-60, 60), eye: ri(64, 900), amb: ri(0, 60), az0: ri(-180, 180), el0: ri(-60, 80), level0: ri(0, 100), level1: ri(0, 100), ease: pick(MO.EASES) }));
     return sc;
   };
   m._vse_init(30); clips();
-  let same = 0, tried = 0, refused = 0, worst = '', drew = 0, solids = 0;
+  let same = 0, tried = 0, refused = 0, worst = '', drew = 0;
   const t0 = process.hrtime.bigint();
   for (let k = 0; k < 120; ++k) {
     const sc = randScene(), notes = rnd() < 0.6 ? MO.unroll(Array.from({ length: ri(1, 6) }, () => ({ s: ri(0, 15), n: ri(30, 90), v: ri(1, 127) })), 16, MO.len(sc)) : [];
@@ -613,14 +611,14 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
       const T = ri(-300, MO.len(sc) * 256 + 600);
       const js = MO.drawList(L, T, { sprite: q => pics[q] ? { w: 320, h: 200, px: pics[q] } : null, base: pics[sc.slot] });
       const cost = m._vse_scene_draw(sc.slot, T), px = m.HEAPU8.subarray(m._vse_scene_px(sc.slot), m._vse_scene_px(sc.slot) + 64000);
-      tried++; if (js.pixels > 0) drew++; if (js.tris > 0) solids++;
+      tried++; if (js.pixels > 0) drew++;
       let diff = 0; for (let i = 0; i < 64000; ++i) if (px[i] !== js.px[i]) diff++;
       if (!diff && cost === js.cost && m._vse_scene_stat(0) === js.pixels && m._vse_scene_stat(1) === js.tris) same++;
       else if (!worst) worst = 'scene ' + k + ' at ' + T + ': ' + diff + ' pixels differ, cost ' + cost + ' / ' + js.cost + ', pixels ' + m._vse_scene_stat(0) + ' / ' + js.pixels + ', tris ' + m._vse_scene_stat(1) + ' / ' + js.tris + ' kinds ' + sc.shapes.map(s => s.kind + ':' + s.shade);
     }
     m._vse_scene(sc.slot, 0);
   }
-  check(drew > tried * 0.7 && solids > tried * 0.3, 'the random frames draw: ' + drew + ' with pixels, ' + solids + ' with triangles, of ' + tried);
+  check(drew > tried * 0.7, 'the random frames draw: ' + drew + ' with pixels');
   check(!refused, 'every scene list taken by the chip and its JavaScript (' + refused + ' refused)');
   check(same === tried, 'random scenes, the chip and its JavaScript: ' + same + ' of ' + tried + ' frames the same, pixel for pixel, cycle for cycle (' + (Number(process.hrtime.bigint() - t0) / 1e6).toFixed(0) + ' ms)' + (worst ? ': ' + worst : ''));
   check(m._vse_scene(0, 0) === 0 && (() => { const p = m._vse_scene_buf(3) >> 2; m.HEAP32.set([MO.LIST_ID, 16, 0], p); return m._vse_scene(0, 3); })() === 0, 'a short list is refused');
@@ -641,17 +639,7 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
   m._vse_init(30); clips(); m._vse_clip_alloc(3, 1); loadScene(3, MO.encode(heavy)); set(0, P.GEN, GEN.CLIP); set(0, P.CLIP, 3); set(0, P.FADER, 255);
   let drawnS = 0; for (let t = 0; t < 30; ++t) drawnS += m._vse_tick();
   check(drawnS < 30 && drawnS >= 10, 'eight boxes the size of the stage: over the budget, the frame held (' + drawnS + ' frames of 30)');
-  // the native chip's golden (tests/vse88.cpp motion): the same list, sixteen frames, the same pictures
-  {
-    const list = [1297035313, 16, 1, 0, 0, 3, 1, 0, 0, 0, 0, 400, 20, -40, 40, 80, 120, 10, 0, 0, 2, 1, 2, 1, 0, 0, 0, 0, 1, 0, 60, 2, 0, 3, 0, 60, 100, 0, 100, 0, 0, 0, 0, 16, 0, 0, 260, 100, 0, 100, 90, 0, 0, 0, 0, 1, 4, -480, -320, 480, -320, 480, 320, -480, 320, 6, 120, 1, 0, 0, 0, 1, 1, 0, 120, 3, 0, 6, 0, 160, 100, 0, 100, 0, 20, 0, 0, 8, 0, 0, 160, 100, 100, 100, 0, 0, 90, 0, 16, 0, 0, 160, 100, 0, 100, 0, 20, 180, 0, 0, 8, -2363, -2363, -2363, -2365, -2365, -2365, 2363, -2363, -2363, 2365, -2365, -2365, 2363, 2363, -2363, 2365, 2365, -2365, -2363, 2363, -2363, -2365, 2365, -2365, -2363, -2363, 2363, -2365, -2365, 2365, 2363, -2363, 2363, 2365, -2365, 2365, 2363, 2363, 2363, 2365, 2365, 2365, -2363, 2363, 2363, -2365, 2365, 2365, 6, 4, 0, 3, 2, 1, 0, 0, -4096, 4, 4, 5, 6, 7, 0, 0, 4096, 4, 0, 1, 5, 4, 0, -4096, 0, 4, 3, 7, 6, 2, 0, 4096, 0, 4, 0, 4, 7, 3, -4096, 0, 0, 4, 1, 2, 6, 5, 4096, 0, 0, 12, 0, 3, 3, 2, 2, 1, 1, 0, 4, 5, 5, 6, 6, 7, 7, 4, 1, 5, 4, 0, 3, 7, 6, 2];
-    const sc = MO.defScene(); sc.slot = 3; sc.bars = 1; const k = (t, o) => Object.assign(MO.defKey(t), o);
-    sc.shapes = [MO.defShape('BOX', { w: 60, h: 40, col: 2, keys: [k(0, { x: 60, ease: 'BOTH' }), k(16, { x: 260, r: 90 })] }), MO.defShape('CUBE', { w: 120, col: 120, shade: 'SMOOTH', keys: [k(0, { rx: 20, ease: 'CURVE' }), k(8, { ry: 90, z: 100 }), k(16, { ry: 180, rx: 20 })] })];
-    check(MO.encode(sc).join() === list.join(), 'MO.encode makes the list the native test holds');
-    m._vse_init(30); m._vse_clip_alloc(3, 1); const pal = m._vse_clip_pal(3) >> 1; for (let i = 0; i < 256; ++i) m.HEAPU16[pal + i] = i * 16;
-    loadScene(3, Int32Array.from(list)); set(0, P.GEN, GEN.CLIP); set(0, P.CLIP, 3); set(0, P.FADER, 255);
-    let hh = 0; for (let t = 0; t < 16; ++t) { m._vse_scene_time(3, t * 64); m._vse_tick(); hh = (Math.imul(hh, 31) + m._vse_checksum()) >>> 0; }
-    check(hh === 0x4235c3a9, 'the wasm chip draws the native chip\'s scene golden: ' + hh.toString(16));
-  }
+
 }
 
 if (failures) { console.log(failures + ' failure(s)'); process.exit(1); }

@@ -9,7 +9,7 @@
    "uses": ["song", "engine", "presets", "design", "spl", "commands"],
    "files": [
       "ui/os/app/design-genre.js", "ui/os/app/slider.js",
-      "ui/spl/styles/**", "ui/spl/band/**", "ui/spl/starts/**","ui/lesson-views-notes.js", "ui/kit/genre-picks.js", "ui/stellate.js", "ui/genre*", "ui/generators/b*", "ui/generators/c*", "ui/generators/e*", "ui/generators/f*", "ui/generators/m*", "ui/generators/p*", "ui/generators/r*", "ui/generators/sc*", "ui/generators/st*", "tests/melody*", "tests/generators*", "ui/cast.json", "ui/spl/genres/**", "docs/GENRE*", "tools/*genre*", "tools/chord_habits.mjs", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/sung-words*", "tests/browser/genre-slider.mjs", "tests/compose*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/ensemble.test.mjs", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/fixtures/band/**", "tests/chart*", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "ui/spl/tests/genres.test.spl", "ui/spl/libraries/genre*.test.spl", "ui/spl/libraries/grooves.test.spl", "tests/played.test.mjs", "tests/returns.test.mjs"]
+      "ui/spl/styles/**", "ui/spl/band/**", "ui/spl/starts/**","ui/lesson-views-notes.js", "ui/kit/genre-picks.js", "ui/stellate.js", "ui/genre*", "ui/generators/b*", "ui/generators/c*", "ui/generators/e*", "ui/generators/f*", "ui/generators/m*", "ui/generators/p*", "ui/generators/r*", "ui/generators/sc*", "ui/generators/st*", "tests/melody*", "tests/generators*", "ui/cast.json", "ui/spl/genres/**", "docs/GENRE*", "tools/*genre*", "tools/chord_habits.mjs", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/sung-words*", "tests/browser/genre-slider.mjs", "tests/compose*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/ensemble.test.mjs", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/fixtures/band/**", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "ui/spl/tests/genres.test.spl", "ui/spl/libraries/genre*.test.spl", "ui/spl/libraries/grooves.test.spl", "tests/played.test.mjs", "tests/returns.test.mjs"]
   },
   "voice": {
    "kind": "product",
@@ -78,7 +78,7 @@
       "ui/os/core/drone-player.js", "ui/os/core/lab-drone.js",
       "ui/os/core/machine-player.js", "ui/os/core/rack-player.js", "ui/os/core/yard-player.js",
       "ui/song-runner.js",
-      "ui/consoles.js", "tools/console_lab.mjs", "tools/heard_lab.mjs", "docs/CONSOLES.md", "ui/instrument-tree.js", "tests/instrument-tree.test.mjs", "tests/sound-load-callers.test.mjs", "ui/os/app/**", "ui/os/host/browser.js", "ui/os/host/encoder.js", "ui/os/host/gpu-audio.js", "ui/os/host/mkv.js", "ui/os/host/README.md", "ui/os/video/**", "ui/os/*", "tools/compose/**", "ui/kernel.js", "ui/script.html", "ui/feedback-keep.js", "ui/feedback-notes.js", "ui/scripts-kept.js", "ui/room-parts.js", "ui/types/**", "docs/machine/**", "tools/os_*", "tools/graph_*", "tests/graph.test.mjs", "tests/macros.test.mjs", "tests/controls-*.test.mjs", "tools/tree_words.mjs", "tests/gpu-audio.test.mjs", "tests/pix-shader.test.mjs", "docs/GRAPH.md", "tests/commands/**", "tests/headless.js", "tests/command-walk.js", "tests/safe-walk.test.mjs", "tests/budget-zones*", "tests/archive_card*", "ui/spl/tests/commands.test.spl"]
+      "ui/consoles.js", "tools/console_lab.mjs", "tools/heard_lab.mjs", "docs/CONSOLES.md", "ui/instrument-tree.js", "tests/instrument-tree.test.mjs", "tests/sound-load-callers.test.mjs", "ui/os/app/**", "ui/os/host/browser.js", "ui/os/host/encoder.js", "ui/os/host/gpu-audio.js", "ui/os/host/mkv.js", "ui/os/host/README.md", "ui/os/video/**", "ui/os/*", "tools/compose/**", "ui/kernel.js", "ui/script.html", "ui/feedback-keep.js", "ui/feedback-notes.js", "ui/scripts-kept.js", "ui/room-parts.js", "ui/types/**", "docs/machine/**", "tools/os_*", "tools/graph_*", "tests/graph.test.mjs", "tests/macros.test.mjs", "tests/controls-*.test.mjs", "tools/tree_words.mjs", "tests/gpu-audio.test.mjs", "docs/GRAPH.md", "tests/commands/**", "tests/headless.js", "tests/command-walk.js", "tests/safe-walk.test.mjs", "tests/budget-zones*", "tests/archive_card*", "ui/spl/tests/commands.test.spl"]
   },
   "studio": {
    "kind": "product",
@@ -108,7 +108,7 @@
       "ui/room.css", "ui/studio*", "ui/sys-modules.js",
       "ui/export-page.*", "ui/export-worker.*", "ui/video*",
       "ui/video-synth/**", "tools/video-synth.mjs", "tests/video-synth.test.mjs", "tests/scope.test.mjs", "tests/scope-engine.test.mjs",
-      "tests/browser/video-synth.mjs", "docs/VIDEO-SYNTH.md", "docs/VIDEO.md", "tests/video-room.test.mjs", "ui/vse88*",
+      "tests/browser/video-synth.mjs", "docs/VIDEO-SYNTH.md", "docs/VIDEO.md", "docs/VIDEOLAB.md", "tests/video-lab.test.mjs", "tests/video-room.test.mjs", "ui/vse88*",
       "ui/sw.js", "ui/manifest*", "ui/_headers",
       "ui/spl/studios/**", "ui/spl/panels/**", "ui/spl/pictures/**", "ui/wipes/**",
       "ui/transitions/**", "ui/backdrops/**", "ui/photos/**", "src/vse88/**",
@@ -120,7 +120,7 @@
       "tests/sys-*", "tests/shelf*", "tests/console*", "ui/clips/**",
       "tools/*clip*", "tools/ffmpeg-encoder.mjs", "tools/make_photos.mjs", "tools/photos.json",
       "tools/make_vse_disk.js", "tools/*vse*", "tools/shelf_thumbs.mjs", "tools/shelf_catalog.mjs", "tools/shelf_portrait.mjs", "tools/shelf_parts.mjs", "tools/shelf_raster.mjs", "tools/shelf_scope.mjs", "tools/shelf_solids.mjs", "tests/instrument-pictures.test.mjs", "tools/instrument-pictures.tsv", "tests/clockin*",
-      "tests/capture*", "tests/articulation*", "tests/motion*", "tests/solidlib*",
+      "tests/capture*", "tests/articulation*", "tests/motion*",
       "ui/kit/life.*", "ui/life-lab.js", "tests/sub-types*",
       "ui/spl/tests/studios.test.spl", "tests/glitch*", "tests/video-breaker*", "tools/glitch*",
       "tests/l10n*", "tests/menus.test.mjs", "tests/zoom-glide.test.mjs", "tests/menu-layer.test.mjs", "tools/l10n*", "docs/LANGUAGES.md", "docs/ZUI*",

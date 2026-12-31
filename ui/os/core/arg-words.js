@@ -60,8 +60,8 @@ const OWN = {
   // pictures
   'vid.preset.k': 'preset', 'vid.knob.j': 'knob', 'vid.box.n': 'item', 'vid.photoPick.k': 'photo', 'vid.artPick.k': 'picture',
   'paint.colour.k': 'colour', 'paint.k': 'cycle', 'paint.swap.a': 'from', 'paint.swap.b': 'to', 'paint.stroke.fg': 'colour', 'paint.gun.gun': 'channel',
-  'motion.key.s': 'size', 'motion.key.r': 'turn', 'motion.key.rx': 'turnX', 'motion.key.ry': 'turnY', 'motion.key.p': 'along', 'motion.key.g': 'grow',
-  'motion.add.n': 'count', 'solid.add.n': 'count', 'solid.light.n': 'light', 'film.add.i': 'at', 'film.set.set': 'settings',
+  'motion.key.s': 'size', 'motion.key.r': 'turn', 'motion.key.p': 'along',
+  'motion.add.n': 'count', 'film.add.i': 'at', 'film.set.set': 'settings',
   // DESIGN
   'design.instrument.k': 'voice', 'design.net.k': 'voice', 'design.control.k': 'knob', 'design.knob.k': 'knob', 'design.setting.k': 'setting',
   'design.dial.cap': 'cap', 'design.case.hp': 'width', 'design.signal.n': 'signal', 'design.preview.k': 'note', 'design.preview.note': 'pitch', 'design.studioPiece.k': 'piece',

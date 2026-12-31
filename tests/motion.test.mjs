@@ -1,12 +1,9 @@
-// MOTION's and SOLID's pure parts (docs/STELLATE88.md 43.33, 43.34), in node: the timeline (tweens, a key that waits
-// for a note, a velocity that scales a move, a pitch that picks a position, a path followed), the shapes rasterised
-// into a frame of palette indexes, and the solids (meshes, the depth buffer, shading down a row of the palette),
-// with what each costs the chip.
+// MOTION timeline, note triggers, paths, rasterization and cost.
 //   node tests/motion.test.mjs
 import { createRequire } from 'node:module';
 import assert from 'node:assert';
 const require = createRequire(import.meta.url);
-const MO = require('../ui/os/app/motion-core.js'), SO = require('../ui/os/app/solid-core.js');
+const MO = require('../ui/os/app/motion-core.js');
 let n = 0; const T = (name, f) => { f(); n++; console.log('ok  ' + name); };
 const key = (t, o) => Object.assign(MO.defKey(t), o);
 const count = (px, f = v => v !== 0) => px.reduce((s, v) => s + (f(v) ? 1 : 0), 0);
@@ -86,56 +83,5 @@ T('a scene moves: frames differ over time, loop comes round, a base picture is u
   sc.loop = 0; assert.strictEqual(hash(MO.render(sc, 99).px), hash(MO.render(sc, 16).px), 'held at its end');
   const base = new Uint8Array(320 * 200).fill(4); assert.strictEqual(MO.render(sc, 0, { base }).px[0], 4); assert.strictEqual(base[100 * 320 + 40], 4, 'the base is not drawn on');
   assert.strictEqual(MO.bytes(sc), 64000 + 32 + 24 + 40); assert.strictEqual(MO.rate(600000, 512000, 30), 15); assert.strictEqual(MO.rate(1000, 512000, 30), 30);
-});
-// ---- SOLID
-const solid = (kind, o = {}, k = {}) => { const sc = MO.defScene(); sc.shapes.push(MO.defShape(kind, Object.assign({ w: 120 }, o, { keys: [key(0, k)] }))); return sc; };
-T('every solid has a closed mesh that fits a ball of radius 1, and draws inside its size', () => {
-  for (const kind of MO.SOLIDS) {
-    const m = SO.mesh(MO.defShape(kind)); assert(m.v.length >= 4 && m.f.length >= 4 && m.tris >= m.f.length, kind + ': ' + m.v.length + ' corners');
-    for (const p of m.v) assert(Math.hypot(p[0], p[1], p[2]) <= 1.0001, kind + ' fits');
-    for (const f of m.f) for (const i of f) assert(i >= 0 && i < m.v.length);
-    // (a CHART's key is a strip of its own along the foot of the picture, MO.chartKey: the solid is what stands above it)
-    const sc = solid(kind, {}, { rx: 20, ry: 30 }), strip = (MO.chartKey(sc) || []).length; assert.strictEqual(strip > 0, kind === 'CHART', kind + ' has a key only if a chart');
-    const r = MO.render(sc, 0), b = box(r.px.subarray(0, r.px.length - strip)); assert(r.pixels > 300 && r.tris > 0, kind + ' drew: ' + r.pixels);
-    assert(b[0] >= 160 - 75 && b[2] <= 160 + 75 && b[1] >= 100 - 75 && b[3] <= 100 + 75, kind + ' within its size: ' + b); assert(r.cost > r.tris * SO.COST.tri);
-  }
-  const cube = SO.mesh(MO.defShape('CUBE')); assert.deepStrictEqual([cube.v.length, cube.f.length, cube.e.length, cube.tris], [8, 6, 12, 12]);
-  assert(SO.mesh(MO.defShape('TEAPOT', { n: 8 })).tris < SO.mesh(MO.defShape('TEAPOT', { n: 16 })).tris, 'fewer steps, fewer triangles');
-});
-T('a cube face on is one square of one shade; turned, three faces of three shades; the shades are the colour\'s row of the palette', () => {
-  const flat = MO.render(solid('CUBE', { dither: 0, col: 120 }), 0); const shades = new Set(flat.px.filter(v => v)); assert.strictEqual(shades.size, 1);
-  const b = box(flat.px); assert(Math.abs((b[2] - b[0]) - (b[3] - b[1])) <= 1, 'a square: ' + b); assert.strictEqual(flat.tris, 2, 'the back faces are not drawn');
-  const r = MO.render(solid('CUBE', { dither: 0, col: 120 }, { rx: 30, ry: 40 }), 0), set = new Set(r.px.filter(v => v));
-  assert.strictEqual(set.size, 3); assert.strictEqual(r.tris, 6); for (const v of set) assert(v >= SO.ramp(120) && v < SO.ramp(120) + 16, 'in the row: ' + v);
-  assert.strictEqual(SO.ramp(120), 112); assert.strictEqual(SO.ramp(33), 32); assert.strictEqual(SO.ramp(5), 16);
-});
-T('SMOOTH runs the shade across a face; a dither mixes two steps; WIRE is the edges in the colour; a light off is the room alone', () => {
-  const sh = o => MO.render(solid('BALL', Object.assign({ n: 8, dither: 0 }, o), { rx: 10 }), 0), n = r => new Set(r.px.filter(v => v)).size;
-  const f = sh({ shade: 'FLAT' }), g = sh({ shade: 'SMOOTH' }), w = sh({ shade: 'WIRE', col: 77 });
-  assert(n(g) > n(f) - 3 && n(g) >= 8, 'smooth shades: ' + n(g) + ' flat: ' + n(f)); assert(g.cost > f.cost, 'and costs more');
-  assert.deepStrictEqual([...new Set(w.px.filter(v => v))], [77]); assert(w.pixels < f.pixels / 2 && w.tris === 0);
-  const sc = solid('CUBE', { dither: 1 }, { rx: 30, ry: 40 }); const d = MO.render(sc, 0); assert(new Set(d.px.filter(v => v)).size > 3, 'dithered');
-  sc.lights[0].level = 0; sc.amb = 20; sc.shapes[0].dither = 0; assert.deepStrictEqual([...new Set(MO.render(sc, 0).px.filter(v => v))], [SO.ramp(120) + 3]);
-});
-T('the depth buffer: the nearer solid covers the farther whatever the order; farther is smaller; the camera goes round', () => {
-  const two = (za, zb) => { const sc = MO.defScene(); sc.shapes.push(MO.defShape('CUBE', { w: 100, col: 40, dither: 0, keys: [key(0, { z: za })] }), MO.defShape('CUBE', { w: 100, col: 200, dither: 0, keys: [key(0, { x: 180, z: zb })] })); return MO.render(sc, 0).px; };
-  const mid = 100 * 320 + 175; assert(two(0, 100)[mid] < 48 && two(0, 100)[mid] >= 32, 'the first is nearer'); assert(two(100, 0)[mid] >= 192, 'the second is nearer');
-  const far = MO.render(solid('CUBE', {}, { z: 400 }), 0), nearer = MO.render(solid('CUBE', {}, {}), 0); assert(Math.abs(far.pixels * 4 - nearer.pixels) < nearer.pixels * 0.15, 'twice as far, about a quarter the pixels (its front face is nearer than its middle): ' + far.pixels + ', ' + nearer.pixels);
-  const sc = solid('CUBE', { dither: 0 }, {}); sc.cam.yaw = 45; const r = MO.render(sc, 0); assert.strictEqual(r.tris, 4, 'two faces from a corner');
-  const pot = solid('TEAPOT', { n: 12 }, { ry: 0 }), a = hash(MO.render(pot, 0).px); pot.shapes[0].keys.push(key(16, { ry: 360 })); pot.bars = 1;
-  assert.notStrictEqual(hash(MO.render(pot, 4).px), a, 'a spin is other pixels'); assert.strictEqual(hash(MO.render(pot, 0).px), a);
-});
-T('the camera keyed: the camera goes round between its keys, the lights move; a scene without keys has its own camera throughout', () => {
-  const sc = solid('CUBE', { dither: 0 }, {}); sc.bars = 1;
-  const a = MO.render(sc, 8); sc.camKeys = [MO.camKey(sc, 0), Object.assign(MO.camKey(sc, 16), { yaw: 90, level0: 0 })];
-  assert.strictEqual(hash(MO.render(sc, 0).px), hash(a.px), 'its first key is the scene\'s own camera');
-  assert.strictEqual(MO.render(sc, 8).tris, 4, 'half way round: two faces, from a corner'); assert.notStrictEqual(hash(MO.render(sc, 8).px), hash(a.px));
-  assert.strictEqual(MO.decode(MO.encode(sc)).cams.length, 2);
-});
-T('the camera lifted looks down: a cube lit from above shows its bright top above its front; lowered, its dark bottom below', () => {
-  const sc = solid('CUBE', { dither: 0 }, {}); sc.lights[0] = { az: 0, el: 80, level: 80 };
-  const faces = pitch => { sc.cam.pitch = pitch; const r = MO.render(sc, 0), f = {}; r.px.forEach((v, i) => { if (v) { const y = (i / 320) | 0; f[v] = f[v] || [999, 0]; f[v][0] = Math.min(f[v][0], y); f[v][1] = Math.max(f[v][1], y); } }); return Object.entries(f).sort((a, b) => a[1][0] - b[1][0]).map(e => +e[0]); };
-  const up = faces(40), down = faces(-40); assert.deepStrictEqual([up.length, down.length], [2, 2]);
-  assert(up[0] > up[1] && up[0] > down[0] && down[1] < up[1], 'looking down, the lit top above the front: ' + up + '; looking up, the front above the dark bottom: ' + down);
 });
 console.log('\n' + n + ' passed');

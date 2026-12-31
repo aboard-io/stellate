@@ -19,6 +19,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A bar of seven](../rhythm.md#a-bar-of-seven), Rhythm from numbers
 - [A bar that you draw](../rhythm.md#a-bar-that-you-draw), Rhythm from numbers
 - [A bass from the chords](../spl-cookbook.md#a-bass-from-the-chords), Recipes
+- [A camera clip](../video.md#a-camera-clip), Video
 - [A canon](../spl-cookbook.md#a-canon), Recipes
 - [A choir](../voices.md#a-choir), Voices and lyrics
 - [A chord from one voice](../chips.md#a-chord-from-one-voice), Chip sounds and the music driver
@@ -30,7 +31,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A drum that plays a melody](../drum-kits.md#a-drum-that-plays-a-melody), Drum kits
 - [A Euclidean rhythm](../spl-cookbook.md#a-euclidean-rhythm), Recipes
 - [A file that does not open](../troubleshooting.md#a-file-that-does-not-open), Troubleshooting
-- [A film of three shots](../video.md#a-film-of-three-shots), Video
 - [A filter on a whole track](../filters.md#a-filter-on-a-whole-track), Filters
 - [A first song](../first-song.md)
 - [A first song](../spl.md#a-first-song), SPL, a tour
@@ -62,6 +62,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A script and its parts](../spl-grammar.md#a-script-and-its-parts), Grammar
 - [A script for a song](../spl-style.md#a-script-for-a-song), Script style
 - [A script that is refused](../troubleshooting.md#a-script-that-is-refused), Troubleshooting
+- [A second layer](../video.md#a-second-layer), Video
 - [A setting or a knob](ref-keys.md#a-setting-or-a-knob), Keyboard shortcuts
 - [A shape on the beat](../spl-cookbook.md#a-shape-on-the-beat), Recipes
 - [A singer](../grand-tour.md#a-singer), The grand tour
@@ -328,7 +329,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Count the notes of each pitch](../spl-cookbook.md#count-the-notes-of-each-pitch), Recipes
 - [Counterpoint](../counterpoint.md)
 - [Cue](../song-format.md#cue), The song format
-- [Cues](../video.md#cues), Video
 - [Cut the beat](../beatlab.md#cut-the-beat), Beatlab
 - [Cutting a sample into slices](../samples.md#cutting-a-sample-into-slices), Samples
 
@@ -837,7 +837,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [OCTAVE](ref-mangles.md#octave), Mangles
 - [OFF](ref-destinations.md#off), Modulation destinations
 - [One control for several settings](../panels.md#one-control-for-several-settings), Panels and controls
-- [One layer](../video.md#one-layer), Video
 - [One note at a time on each key](../notes.md#one-note-at-a-time-on-each-key), Notes and the note editor
 - [One note at a time, and glide](../tracks.md#one-note-at-a-time-and-glide), Tracks
 - [One pattern in several parts](../notes.md#one-pattern-in-several-parts), Notes and the note editor
@@ -1099,8 +1098,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Slicing](../spl-expressions.md#slicing), Expressions
 - [SLIDE](ref-mangles.md#slide), Mangles
 - [Slowing the harmony](../scores.md#slowing-the-harmony), Taking scores apart
-- [Solid shapes](../spl-pictures.md#solid-shapes), Picture programs
-- [Solid shapes](../video.md#solid-shapes), Video
 - [Something clean](../aging.md#something-clean), Aging and loss
 - [Song](../limits.md#song), Limits
 - [Song](../song-format.md#song), The song format
@@ -1501,7 +1498,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Two consoles](../commands.md#two-consoles), Commands and the console
 - [Two decks on two buses](../live.md#two-decks-on-two-buses), Playing live
 - [Two kinds of command](../commands.md#two-kinds-of-command), Commands and the console
-- [Two layers](../video.md#two-layers), Video
 - [Two lengths at once](../spl-cookbook.md#two-lengths-at-once), Recipes
 - [Two paths to one room](../effects-rack.md#two-paths-to-one-room), The effects rack
 - [Two players who move apart](../generative.md#two-players-who-move-apart), Generative music
@@ -1633,7 +1629,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Word and sign commands](cmd-lesson-words.md)
 - [Words](../limits.md#words), Limits
 - [Words](../spl-grammar.md#words), Grammar
-- [Words](../video.md#words), Video
 - [Words and brackets](../spl-errors.md#words-and-brackets), Error messages
 - [Words and notes in a script](../voices.md#words-and-notes-in-a-script), Voices and lyrics
 - [Words and pictures](../spl-cookbook.md#words-and-pictures), Recipes

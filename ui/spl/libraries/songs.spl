@@ -1,5 +1,5 @@
 # The demo songs' own words (ui/spl/songs/*.spl): a track set up, a chord sequence, a drum pattern from lines, the song
-# in sections, and a score's words (notes, drum bars, a bass, chords, a pattern, a singer, a cue on the picture).
+# in sections, and a score's words (notes, drum bars, a bass, chords, a pattern, a singer, a title on the picture).
 # use "songs". A song may define any of these names again for itself: its own is the one it calls
 use "notes"
 
@@ -269,15 +269,19 @@ def changes(k, p)
   end
 end
 
-# a cue on the picture: at BAR channel CH does WHAT (0 CUT IN, 1 CUT OUT, 2 WIPE IN, 3 WIPE OUT) with WIPE over BEATS
-def cue(bar, ch, what, wipe, beats)
-  vid.cueAdd
-  let k = len(song.video.cues) - 1
-  vid.cueCh cue=k value=ch
-  vid.cueDo cue=k value=what
-  vid.cueWipe cue=k value=wipe
-  vid.cueBeats cue=k value=beats
-  vid.cueBar cue=k value=bar
+# Put a title on a picture track. Start and length are in bars.
+def film_title(layer, start, bars, title)
+  let address = f"vid.lab.{layer}.clip.{song.videoLab.next}.words"
+  video.clip action="add" track=layer source="words" at=start*4 length=bars*4
+  video.set address=f"{address}.text" value=title
+end
+
+# Follow a singer's notes for the length of a picture.
+def film_lyrics(layer, start, bars, singer)
+  let address = f"vid.lab.{layer}.clip.{song.videoLab.next}.words"
+  video.clip action="add" track=layer source="words" at=start*4 length=bars*4
+  video.set address=f"{address}.lyrics" value=singer
+  video.set address=f"{address}.y" value=0.82
 end
 
 # a LEVEL lane's values: a fraction of the track's level (0..100), as 0..127

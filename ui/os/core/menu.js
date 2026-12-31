@@ -54,7 +54,7 @@ const HOMES = {
   Chords: 'prog', 'Chords > Chord': 'chord chords', Arrange: 'arrange form', 'Arrange > Scene': 'scene live session', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Remix': 'remix',
   Loop: 'loop', Loss: 'loss', 'Tape > Loop': 'tape',
   'Keyboards > Zone': 'zone', 'Keyboards > MIDI': 'midi', 'Song > Inputs and outputs': 'io', Band: 'band', 'Library > Wave cubes': 'cube', 'Library > Path': 'paths', 'Library > Kept': 'library',
-  Picture: 'vid', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', 'Picture > Solid': 'solid', Design: 'design',
+  Picture: 'vid', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', Design: 'design',
   Room: 'room stand scope optics seq', 'Picture > Video synth': 'videosynth', 'Studios > Studio': 'studio', 'Studios > Lesson': 'lesson', 'Studios > Acoustics': 'acoustics', 'Studios > Production': 'prod', 'Studios > Play': 'play', 'Studios > Decks': 'dj', 'Studios > Course': 'course',
   'Studios > Rhythm lesson': 'beat', 'Labs > The Yard': 'yard', 'Labs > Frogs': 'frogs', 'Labs > Tide': 'tide', 'Labs > Purl': 'purl', 'Labs > Proof': 'proof', 'Labs > Stoats': 'stoats game', 'Labs > Drones': 'drone', 'Labs > Machine Builder': 'builder', 'Labs > West': 'west', 'Labs > Life': 'life', 'Labs > Radiophonic': 'radiophonic', 'Labs > Chord harp': 'chordHarp', 'Labs > Synth book': 'synthbook', 'Labs > New school': 'newSchool', 'Labs > Visual lab': 'visualLab', 'Program > Script': 'spl macro', 'Program > Kit': 'sdk',
   'Page > Go': 'go', 'Page > Menus': 'menu list dialog', 'Page > View': 'view text icon', 'Page > Help': 'help', 'Page > Feedback': 'feedback faults glitches', 'Page > Controls': 'controls', 'Page > Pointer': 'pointer',
@@ -401,7 +401,7 @@ const untold = (l, at) => { if (l.control !== 'pressed' || !l.id) return false; 
 const RISKY = /(?:^|\.)(?:remove|delete|clear|reset|init|empty|forget|wipe|erase|clean|del|delFrame|cueDel|keyDel|removeAll|clearTrack|clearLane|gardenClear|subwayClear|duetClear|pathClear)$|Remove$|Delete$|Clear$|Reset$/i;
 const NO_PAD = new Set([
   'track.select', 'sound.pad', 'sound.audition', 'pattern.queue', 'song.meter', 'song.modulate', 'song.import',
-  'transport.from', 'jam.name', 'jam.accept', 'insert.copy', 'insert.move', 'rack.module', 'solid.add',
+  'transport.from', 'jam.name', 'jam.accept', 'insert.copy', 'insert.move', 'rack.module',
   'paint.spread', 'paint.swap', 'paint.copyColour',
 ]);
 /** an action that cannot safely run from a one-touch pad @param {Leaf} l @param {Any} at */

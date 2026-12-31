@@ -676,7 +676,6 @@ This index lists every function, library function, command and block word of SPL
 - [cubed](lib-euro-cube.md#cubed), The euro-cube library
 - [cubemix](lib-euro-cube.md#cubemix), The euro-cube library
 - [cue](lib-course.md#cue), The course library
-- [cue](lib-songs.md#cue), The songs library
 - [cued](lib-room.md#cued), The room library
 - [curve](lib-cube-frames.md#curve), The cube-frames library
 - [CURVE](words-dsp.md#curve), Sound program nodes
@@ -1101,6 +1100,8 @@ This index lists every function, library function, command and block word of SPL
 - [fill](functions.md#fill), Built-in functions
 - [filling](lib-changes.md#filling), The changes library
 - [filling](lib-signs.md#filling), The signs library
+- [film_lyrics](lib-songs.md#film-lyrics), The songs library
+- [film_title](lib-songs.md#film-title), The songs library
 - [film.add](cmd-video.md#film-add), Video commands
 - [film.change](cmd-video.md#film-change), Video commands
 - [film.duplicate](cmd-video.md#film-duplicate), Video commands
@@ -3201,17 +3202,6 @@ This index lists every function, library function, command and block word of SPL
 - [snapper](lib-monos.md#snapper), The monos library
 - [snare](lib-euro-voices.md#snare), The euro-voices library
 - [solar_orbits](lib-sdk.md#solar-orbits), The sdk library
-- [solid.add](cmd-sound.md#solid-add), Sound commands
-- [solid.amb](cmd-sound.md#solid-amb), Sound commands
-- [solid.cam](cmd-sound.md#solid-cam), Sound commands
-- [solid.camEase](cmd-sound.md#solid-camease), Sound commands
-- [solid.camKey](cmd-sound.md#solid-camkey), Sound commands
-- [solid.camKeyRemove](cmd-sound.md#solid-camkeyremove), Sound commands
-- [solid.data](cmd-sound.md#solid-data), Sound commands
-- [solid.grow](cmd-sound.md#solid-grow), Sound commands
-- [solid.import](cmd-sound.md#solid-import), Sound commands
-- [solid.light](cmd-sound.md#solid-light), Sound commands
-- [solid.spin](cmd-sound.md#solid-spin), Sound commands
 - [solvers](lib-filters.md#solvers), The filters library
 - [song_form](lib-sdk.md#song-form), The sdk library
 - [song_knob](lib-sdk.md#song-knob), The sdk library
@@ -3934,6 +3924,12 @@ This index lists every function, library function, command and block word of SPL
 - [vid.y](cmd-video.md#vid-y), Video commands
 - [vid.zoom](cmd-video.md#vid-zoom), Video commands
 - [video_view](lib-sdk.md#video-view), The sdk library
+- [video.clip](cmd-video.md#video-clip), Video commands
+- [video.route](cmd-video.md#video-route), Video commands
+- [video.set](cmd-video.md#video-set), Video commands
+- [video.signal](cmd-video.md#video-signal), Video commands
+- [video.stage](cmd-video.md#video-stage), Video commands
+- [video.track](cmd-video.md#video-track), Video commands
 - [videosynth.keep](cmd-additional.md#videosynth-keep), More SPL commands
 - [videosynth.move](cmd-additional.md#videosynth-move), More SPL commands
 - [videosynth.patch](cmd-additional.md#videosynth-patch), More SPL commands

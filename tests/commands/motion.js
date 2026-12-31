@@ -1,4 +1,4 @@
-// MOTION and SOLID, VID's animation programs (docs/STELLATE88.md 43.33, 43.34): a scene made by commands alone (as a
+// MOTION animation (43.33). A scene made by commands alone (as a
 // script makes it); its frames change over time; on the air a channel's CLIP source plays the slot the scene draws
 // into, in time with the song; the views draw with their lints holding; a drag on the stage is a key;
 // the pictures written in SPL run from an empty machine and move.
@@ -34,28 +34,6 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'the song is as its schema says');
     assert.deepStrictEqual(C.argErrors.filter(e => /motion|solid/.test(e)), []);
     C.exec('motion.remove'); assert(!MA.scene(M.song));
-  };
-
-  T['motion: SOLID by commands: solids on the same stage and timeline, a spin, the camera and the lights; frames change; polygons are priced against the frame'] = async () => {
-    fresh(1);
-    C.exec('solid.add', { kind: 'TEAPOT', w: 150, col: 60 }); C.exec('solid.spin', { turns: 1, tip: 20 });
-    let sc = MA.scene(M.song); assert.deepStrictEqual(sc.shapes[0].keys.map(k => [k.t, k.rx, k.ry]), [[0, 20, 0], [32, 20, 360]]);
-    C.exec('motion.set', { key: 'shade', value: 1 }); C.exec('motion.set', { key: 'n', value: 10 }); C.exec('solid.cam', { key: 'pitch', value: 15 }); C.exec('solid.light', { n: 1, key: 'level', value: 40 }); C.exec('solid.amb', { value: 10 });
-    sc = MA.scene(M.song); assert.deepStrictEqual([sc.shapes[0].shade, sc.shapes[0].n, sc.cam.pitch, sc.lights[1].level, sc.amb], ['SMOOTH', 10, 15, 40, 10]);
-    const a = MA.render(M.song, 1, 0), b = MA.render(M.song, 1, 8); assert(a.tris > 50 && a.pixels > 2000, 'a teapot: ' + a.tris + ' triangles'); assert.notStrictEqual(hash(a.px), hash(b.px), 'it spins');
-    C.exec('motion.at', { value: 4 }); const cost = MA.cost(M.song); assert(cost && cost.cost > a.tris * 160 && cost.rate === 30 && cost.bytes > 64000, 'priced: ' + JSON.stringify(cost));
-    C.exec('motion.set', { key: 'w', value: 640 }); C.exec('motion.pose', { key: 'z', value: -200 }); C.exec('motion.set', { key: 'n', value: 24 });
-    C.exec('solid.add', { kind: 'LETTER', text: 's88' }); C.exec('motion.pose', { key: 'ry', value: 30 }); assert.strictEqual(MA.scene(M.song).shapes[1].text, 'S88');
-    assert.strictEqual(C.exec('motion.add', { kind: 'CUBE' }), false, 'MOTION adds flat shapes, SOLID solids'); assert.strictEqual(MA.scene(M.song).shapes.length, 2);
-    // the camera keyed (43.34): a key at the start, one at a bar with the camera round and a light moved; between them it tweens; the last key taken away leaves the camera where it was
-    assert.strictEqual(C.exec('solid.camEase', { value: 1 }), false, 'no camera keys yet');
-    C.exec('motion.at', { value: 0 }); C.exec('solid.camKey'); C.exec('motion.at', { value: 16 }); C.exec('solid.cam', { key: 'yaw', value: 90 }); C.exec('solid.light', { n: 0, key: 'az', value: 60 });
-    sc = MA.scene(M.song); assert.deepStrictEqual(sc.camKeys.map(k => [k.t, k.yaw, k.az0]), [[0, 0, -40], [16, 90, 60]]); assert.strictEqual(sc.cam.yaw, 0, 'the scene\'s own camera is as it was');
-    C.exec('motion.at', { value: 8 }); assert.strictEqual(C.bind('solid.cam', { key: 'yaw' }).get(), 45, 'half way round at the cursor'); C.exec('solid.camEase', { value: MO.EASES.indexOf('STEP') }); assert.strictEqual(MA.camAt(M.song).yaw, 0, 'a STEP holds');
-    assert.notStrictEqual(hash(MA.render(M.song, 1, 4).px), hash(MA.render(M.song, 1, 20).px), 'the camera moved');
-    C.exec('motion.at', { value: 16 }); C.exec('solid.camKeyRemove'); C.exec('motion.at', { value: 0 }); C.exec('solid.camKeyRemove'); sc = MA.scene(M.song); assert(!sc.camKeys && sc.cam.yaw === 0, 'the camera\'s keys gone, the camera as it was at the cursor');
-    assert.deepStrictEqual(window.S88Schema.validate(M.song), []); assert.deepStrictEqual(C.argErrors.filter(e => /motion|solid/.test(e)), []);
-    C.exec('motion.remove');
   };
 
   T['motion: on the air: a channel plays the slot the scene draws into; the chip is sent the scene and its time, draws it as the screen does, and the picture changes'] = async () => {
@@ -227,7 +205,7 @@ module.exports = (H, assert) => {
           assert(sc.shapes.some(sh=>sh.kind==='TEXT' && sh.face>=7),file+' uses a cartridge face');
           if (file==='tv-news') {
             const top=frames.slice(4,13).map(f=>hash(f.px.subarray(0,70*320)));
-            assert.strictEqual(new Set(top).size,9,'globe keeps rotating');
+            assert.strictEqual(new Set(top).size,9,'mark keeps rotating');
             const band=frames.slice(4,13).map(f=>hash(f.px.subarray(95*320,122*320)));
             assert.strictEqual(new Set(band).size,1,'news headline stays still');
             const stopped=await MA.draft(src,M.song,0,{spin:0});
@@ -272,7 +250,7 @@ module.exports = (H, assert) => {
     } finally { V.setSong(before); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
   };
   // the pictures written in SPL (ui/spl/pictures): each run from an empty machine through the app's host, as RUN runs it
-  for (const [file, what, solid] of [['title', 'a moving title', false], ['solid', 'a spinning solid', true], ['chart', 'a business chart that builds up', true], ['pulse','a square path with a custom palette',false]])
+  for (const [file, what] of [['title', 'a moving title'], ['pulse','a square path with a custom palette']])
     T['motion: ' + what + ' in SPL (ui/spl/pictures/' + file + '.spl), from an empty machine: it runs, a channel plays it, its frames change over time within the frame budget'] = async () => {
       const fs = require('fs'), path = require('path'), start = V.clone(M.song);
       try {
@@ -283,7 +261,7 @@ module.exports = (H, assert) => {
         const r = await window.S88Spl.run(src,A.splHost);
         assert(r.ok, file + '.spl, line ' + r.line + ': ' + r.error);
         const sc = MA.scenes(M.song).find(Boolean); assert(sc && sc.shapes.length >= 3, 'a scene with its shapes');
-        assert.strictEqual(sc.shapes.some(sh => MO.isSolid(sh.kind)), solid); assert.deepStrictEqual(MA.onAir(M.song, sc), [0], 'on channel 1');
+        assert.deepStrictEqual(MA.onAir(M.song, sc), [0], 'on channel 1');
         const k = MA.scenes(M.song).indexOf(sc), fr = Array.from({length:8},(_,i)=>MA.render(M.song,k,i*MO.len(sc)/8));
         assert.deepStrictEqual(MA.scene(draft.song,k),sc);
         if (file==='pulse') {
@@ -300,7 +278,6 @@ module.exports = (H, assert) => {
         }
         assert.strictEqual(new Set(fr.map(f => hash(f.px))).size, fr.length, 'eight frames over the two bars, each its own');
         for (const f of fr) assert(f.pixels > 0 && f.cost < MA.budget(M.song), 'a frame costs ' + f.cost + ' cycles of ' + MA.budget(M.song));
-        if (solid) assert(Math.max(...fr.map(f => f.tris)) > 100, 'polygons drawn: ' + fr.map(f => f.tris));
         // and the source: the slot's frame at the cursor, another when the cursor moves
         C.exec('motion.scene', { value: k }); C.exec('motion.at', { value: 0 }); const l0 = vid.liveScene(M.song, sc.slot); C.exec('motion.at', { value: 12 }); const l1 = vid.liveScene(M.song, sc.slot);
         assert(l0 && l1 && l0.t === 0 && l1.t === 12 * 256, 'the chip is given the time the cursor is at');

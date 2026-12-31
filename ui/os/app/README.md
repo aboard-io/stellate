@@ -53,21 +53,14 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
     draw modes; pure, so `tests/paint.test.mjs` runs it in node
   - `dve.js` (`S88Dve`): a brush (later a channel) turned about X, Y and Z, moved in X, Y and Z, in perspective, with
     MOVE's poses, easing and trails; integers only, so the chip's C++ can make the same pixels
-- `motion.js`: MOTION and SOLID, the VSE-88's animation programs (43.33, 43.34): a scene
-  (`song.video.motion`) of shapes on a stage with keys on a timeline in bars and beats (`motion.*`, `solid.*`), the
-  camera and lights keyed too if asked, drawn by the chip into a slot of the clip memory as the song plays
+- `motion.js`: Motion animation (43.33). A scene
+  (`song.video.motion`) of shapes on a stage with keys on a timeline in bars and beats (`motion.*`),
+  drawn by the chip into a slot of the clip memory as the song plays
   (`vid.liveScene`, asked by the chip's driver: the scene list and its time). Shared: `A.motion` (the scenes, the pose
   at the cursor, the cost against the chip's budget). The pure parts, run in node by `tests/motion.test.mjs`:
   - `motion-core.js` (`S88Motion`): the scene list the chip is sent (`MO.encode`), and the chip's drawing written out
     integer for integer (`MO.decode`, `MO.drawList`: the timeline in fixed point, the flat shapes filled and stroked),
     counted for the budget; `tests/vse88.test.mjs` holds it to `src/vse88/Motion.cpp` on random scenes
-  - `solid-core.js` (`S88Solid`): meshes (the primitives, a lathe, extruded letters, the teapot) made here,
-    and the chip's turning, lighting and filling written out (a depth buffer, FLAT, SMOOTH and WIRE shading down a
-    row of the palette, with a dither)
-  - `solid-lib.js` (`S88SolidLib`): SOLID's LIBRARY, some six hundred solids in twelve folders, each made when first
-    wanted from a few numbers (hulls of point sets, their duals and stellations, turned profiles, tubes along curves,
-    extruded outlines, surfaces over grids, things built of those); a model brought in (OBJ, STL) read, thinned and
-    packed; thumbnails. `tests/solidlib.test.mjs` builds every item within the chip's limits
 - `modular.js`: the racks. MODULAR on an operator (`op.modular`), what the rack page does to the rack a track plays
   (`rack.*`: a knob, a cord, a module, the case, the matrix lines, the corners of its cube; `A.rackError` says why one was
   refused), and an instrument with a page of its own (`instrument.*`). A whole sound goes on a track by `sound.put` (`sound.js`).
@@ -112,7 +105,7 @@ What they all share is the core's (`core/commands.js`): `A.tr()` and `A.patch()`
 | `spl.js`, `spl-editor.js`, `spl-panel.js`, `spl-catalog.js` (made by `npm run spl:index`) | SPL: running it, checking a draft, the catalog |
 | `../../scripts-kept.js` | `S88Scripts` keeps SPL text and shortcuts for the Scripts shelf and the console |
 | `console.js`, `console-compose.js`, `console-inspect.js`, `console-macros.js`, `console-teach.js` | The console and its lessons |
-| `vid.js`, `film.js`, `video.js`, `blocks.js`, `paint*.js`, `raster.js`, `dve.js`, `motion*.js`, `solid-*.js`, `art.js`, `render.js`, `karaoke.js` | Pictures |
+| `vid.js`, `film.js`, `video.js`, `blocks.js`, `paint*.js`, `raster.js`, `dve.js`, `motion*.js`, `art.js`, `render.js`, `karaoke.js` | Pictures |
 | `gm.js`, `archive.js` | Cards of samples |
 | `../../kit/instrument-specs.js` | SPL declarations and control projection for models and six families (`S88InstrumentKit`, `S88InstrumentSpecs`, `S88InstrumentFamilies`, `S88DrumZones`) |
 | `../../instrument-photos.js` | `S88InstrumentPhotos` lists available shelf portraits. `S88InstrumentPoints` gives four projected control positions per model in 640 × 400 image coordinates. |

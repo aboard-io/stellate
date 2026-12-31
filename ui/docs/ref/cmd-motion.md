@@ -5,7 +5,7 @@
 
 The `motion` commands draw animated scenes for the video layers. A scene is a stage of 320 by 200 pixels with up to 16 shapes, and each shape moves between poses that are saved at keys on a timeline.
 
-A new scene starts empty: make one with `motion.new`, add shapes with `motion.add`, and send the scene to a layer with `motion.air`. The commands work on the selected scene and the selected shape. Time inside a scene is counted in sixteenth notes from 0, so a bar holds 16. The middle of the stage is x 160, y 100, and y grows downward. A pose is saved where the cursor stands, which `motion.at` moves. Solids with depth, the camera and the lights have their own commands, which start with `solid`.
+A new scene starts empty: make one with `motion.new`, add shapes with `motion.add`, and send the scene to a layer with `motion.air`. The commands work on the selected scene and the selected shape. Time inside a scene is counted in sixteenth notes from 0, so a bar holds 16. The middle of the stage is x 160, y 100, and y grows downward. A pose is saved where the cursor stands, which `motion.at` moves.
 
 Table: Commands on this page
 
@@ -27,7 +27,7 @@ Table: Commands on this page
 | [`motion.new`](#motion-new) | Makes an empty scene and leaves it selected, ready for shapes. |
 | [`motion.path`](#motion-path) | Gives the selected shape a line to travel along. |
 | [`motion.pick`](#motion-pick) | Selects a shape of the scene, so that the next commands change it. |
-| [`motion.points`](#motion-points) | Gives a POLY its own corners, or a LATHE solid its own outline. |
+| [`motion.points`](#motion-points) | Gives a POLY its own corners. |
 | [`motion.pose`](#motion-pose) | Sets one number of the pose at the cursor, and saves a key there if there is none. |
 | [`motion.raise`](#motion-raise) | Moves the selected shape one place toward the front or the back. |
 | [`motion.remove`](#motion-remove) | Deletes the selected scene with all of its shapes and keys. |
@@ -35,7 +35,7 @@ Table: Commands on this page
 | [`motion.scene`](#motion-scene) | Chooses the scene that the other `motion` commands change. |
 | [`motion.set`](#motion-set) | Sets one property of the selected shape that stays the same for the whole scene. |
 | [`motion.slot`](#motion-slot) | Sets the picture slot that the scene is drawn into while it plays. |
-| [`motion.text`](#motion-text) | Sets the words of the selected TEXT shape or LETTER solid. |
+| [`motion.text`](#motion-text) | Sets the words of the selected TEXT shape. |
 | [`motion.track`](#motion-track) | Chooses the track whose notes the scene follows. |
 | [`motion.wait`](#motion-wait) | Makes the shape hold the key at or before the cursor until a note plays, or lets it move on again. |
 
@@ -258,7 +258,7 @@ See also: [`motion.layer`](cmd-motion.md#motion-layer), [`vid.x`](cmd-video.md#v
 ## motion.key
 
 ```text
-motion.key [x=NUMBER] [y=NUMBER] [z=NUMBER] [size=NUMBER] [turn=NUMBER] [turnX=NUMBER] [turnY=NUMBER] [along=NUMBER] [grow=NUMBER]
+motion.key [x=NUMBER] [y=NUMBER] [size=NUMBER] [turn=NUMBER] [along=NUMBER]
 ```
 
 Saves a pose of the selected shape at the cursor. The shape moves from each key to the next.
@@ -269,13 +269,9 @@ Table: Arguments of motion.key
 | --- | --- | --- | --- | --- | --- |
 | `x` | number | No | -999 to 999 |  | The place from the left edge in pixels. |
 | `y` | number | No | -999 to 999 |  | The place from the top edge in pixels. |
-| `z` | number | No | -999 to 999 |  | The depth of a solid. |
 | `size` | number | No | 1 to 1600 |  | The size in percent. |
 | `turn` | number | No |  |  | The turn in degrees, from -3600 to 3600, so a shape can turn ten times. |
-| `turnX` | number | No | -3600 to 3600 |  | The tilt of a solid in degrees. |
-| `turnY` | number | No | -3600 to 3600 |  | The swing of a solid in degrees. |
 | `along` | number | No |  |  | The place along the path from `motion.path`, from 0 at its start to 1000 at its end. |
-| `grow` | number | No | 0 to 1000 |  | How much of a CHART is drawn. |
 
 Needs: a selected shape with fewer than 32 keys, or with a key at the cursor.
 
@@ -509,15 +505,15 @@ See also: [`motion.add`](cmd-motion.md#motion-add), [`motion.raise`](cmd-motion.
 motion.points points=LIST
 ```
 
-Gives a POLY its own corners, or a LATHE solid its own outline.
+Gives a POLY its own corners.
 
 Table: Arguments of motion.points
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `points` | list | Yes |  |  | A list of points, each a list of x and y in pixels from the middle of the shape. A POLY takes 3 to 64 corners and a LATHE takes 2 to 16. An empty list goes back to the regular shape. |
+| `points` | list | Yes |  |  | A list of points, each a list of x and y in pixels from the middle of the shape. A POLY takes 3 to 64 corners. An empty list goes back to the regular shape. |
 
-Needs: a selected POLY shape or LATHE solid.
+Needs: a selected POLY shape.
 
 ```spl alone
 motion.new
@@ -543,7 +539,7 @@ Table: Arguments of motion.pose
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  | The number: "x", "y", "s" size or "r" turn. A shape with a path has "p", a solid has "z", "rx" and "ry", and a CHART has "g". |
+| `key` | string | Yes |  |  | Use "x" or "y" for position, "s" for size, "r" for rotation and "p" for distance along a path. |
 | `value` | number | Yes |  |  | The setting: "x" from -200 to 520, "y" from -200 to 400, "s" from 1 to 800 percent, "r" from -1440 to 1440 degrees. |
 
 Needs: a selected shape that has the number.
@@ -688,7 +684,7 @@ Table: Arguments of motion.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  | The property: "col" color, "fill", "w" width, "h" height, "face" typeface, "n" sides, "clip" the slot a SPRITE shows, "follow", "vel" or "pitch". Solids add "chart", "pull", "shade" and "dither". |
+| `key` | string | Yes |  |  | The property: "col" color, "fill", "w" width, "h" height, "face" typeface, "n" sides, "clip" the slot a SPRITE shows, "follow", "vel" or "pitch". |
 | `value` | whole number | Yes |  |  | The setting. Colors run from 0 to 255, "w" from 1 to 640, "h" from 1 to 400, "n" from 3 to 24, "clip" from 0 to 7 and "vel" from 0 to 100. "fill" and "follow" take 0 or 1. |
 
 Needs: a selected shape that has the property.
@@ -697,7 +693,7 @@ Errors: Refused when the shape has no such property: a BOX has no "face".
 
 > **Note:** "vel" is how far the loudness of a note scales each move. "pitch" lets the newest note pick the place: 0 off, 1 across, 2 up, 3 along the path. Both listen to the track from `motion.track`.
 
-> **Note:** "follow" at 1 turns the shape to face along its path. "pull" is the slice of a pie that stands out, "shade" is 0 flat, 1 smooth or 2 wire.
+> **Note:** "follow" at 1 turns the shape to face along its path.
 
 ```spl alone
 motion.new
@@ -744,15 +740,15 @@ See also: [`motion.air`](cmd-motion.md#motion-air), [`vid.clip`](cmd-video.md#vi
 motion.text value=TEXT
 ```
 
-Sets the words of the selected TEXT shape or LETTER solid.
+Sets the words of the selected TEXT shape.
 
 Table: Arguments of motion.text
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  | The words, up to 24 characters. A LETTER solid turns them into capitals and shows the first 8. |
+| `value` | string | Yes |  |  | The words, up to 24 characters. |
 
-Needs: a selected TEXT shape or LETTER solid.
+Needs: a selected TEXT shape.
 
 ```spl alone
 motion.new

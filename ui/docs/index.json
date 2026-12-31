@@ -2340,11 +2340,11 @@
  {
   "name": "video",
   "title": "Video",
-  "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.",
+  "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song.",
   "part": "studio",
   "group": "Pictures",
   "number": "2.37",
-  "cells": 11,
+  "cells": 2,
   "heads": [
    {
     "id": "purpose",
@@ -2391,33 +2391,13 @@
     "text": "In SPL"
    },
    {
-    "id": "one-layer",
-    "text": "One layer",
+    "id": "a-camera-clip",
+    "text": "A camera clip",
     "sub": 1
    },
    {
-    "id": "two-layers",
-    "text": "Two layers",
-    "sub": 1
-   },
-   {
-    "id": "words",
-    "text": "Words",
-    "sub": 1
-   },
-   {
-    "id": "cues",
-    "text": "Cues",
-    "sub": 1
-   },
-   {
-    "id": "solid-shapes",
-    "text": "Solid shapes",
-    "sub": 1
-   },
-   {
-    "id": "a-film-of-three-shots",
-    "text": "A film of three shots",
+    "id": "a-second-layer",
+    "text": "A second layer",
     "sub": 1
    },
    {
@@ -5575,7 +5555,7 @@
   "part": "spl",
   "group": "Blocks and Programs",
   "number": "6.34",
-  "cells": 11,
+  "cells": 10,
   "heads": [
    {
     "id": "the-screen-and-the-layers",
@@ -5589,10 +5569,6 @@
     "id": "following-a-path",
     "text": "Following a path",
     "sub": 1
-   },
-   {
-    "id": "solid-shapes",
-    "text": "Solid shapes"
    },
    {
     "id": "titles",
@@ -12821,7 +12797,7 @@
   "group": "Libraries",
   "number": "7.104",
   "path": "ref/lib-songs",
-  "cells": 32,
+  "cells": 33,
   "heads": [
    {
     "id": "setup",
@@ -12928,8 +12904,12 @@
     "text": "changes"
    },
    {
-    "id": "cue",
-    "text": "cue"
+    "id": "film-title",
+    "text": "film_title"
+   },
+   {
+    "id": "film-lyrics",
+    "text": "film_lyrics"
    },
    {
     "id": "lane-levels",
@@ -21853,7 +21833,7 @@
   "group": "Commands",
   "number": "7.162",
   "path": "ref/cmd-sound",
-  "cells": 40,
+  "cells": 30,
   "heads": [
    {
     "id": "morph-aimpoint",
@@ -21914,50 +21894,6 @@
    {
     "id": "rack-module",
     "text": "rack.module"
-   },
-   {
-    "id": "solid-add",
-    "text": "solid.add"
-   },
-   {
-    "id": "solid-amb",
-    "text": "solid.amb"
-   },
-   {
-    "id": "solid-cam",
-    "text": "solid.cam"
-   },
-   {
-    "id": "solid-camease",
-    "text": "solid.camEase"
-   },
-   {
-    "id": "solid-camkey",
-    "text": "solid.camKey"
-   },
-   {
-    "id": "solid-camkeyremove",
-    "text": "solid.camKeyRemove"
-   },
-   {
-    "id": "solid-data",
-    "text": "solid.data"
-   },
-   {
-    "id": "solid-grow",
-    "text": "solid.grow"
-   },
-   {
-    "id": "solid-import",
-    "text": "solid.import"
-   },
-   {
-    "id": "solid-light",
-    "text": "solid.light"
-   },
-   {
-    "id": "solid-spin",
-    "text": "solid.spin"
    },
    {
     "id": "sound-add",
@@ -23245,7 +23181,7 @@
   "group": "Commands",
   "number": "7.171",
   "path": "ref/cmd-video",
-  "cells": 146,
+  "cells": 152,
   "heads": [
    {
     "id": "film-add",
@@ -23870,6 +23806,30 @@
    {
     "id": "vid-zoom",
     "text": "vid.zoom"
+   },
+   {
+    "id": "video-clip",
+    "text": "video.clip"
+   },
+   {
+    "id": "video-route",
+    "text": "video.route"
+   },
+   {
+    "id": "video-set",
+    "text": "video.set"
+   },
+   {
+    "id": "video-signal",
+    "text": "video.signal"
+   },
+   {
+    "id": "video-stage",
+    "text": "video.stage"
+   },
+   {
+    "id": "video-track",
+    "text": "video.track"
    },
    {
     "id": "related-topics",

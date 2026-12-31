@@ -1,7 +1,7 @@
 // STELLATE 88 — Multi-Layer Video Scene Compositor Engine (window.S88VideoEngine)
 // Powers the collapsible Video Track Editor mounted directly above the audio tracks.
-// Composites 4 layers (L1 TOP .. L4 BG) of live VSE-88 hardware synth (vse88.wasm),
-// 2D shapes, 3D perspective-projected meshes, typography, photos, and audio-reactive scopes,
+// Composites the scene layers, front to back in the editor,
+// shapes, moving patterns, typography, photos, and audio-reactive scopes,
 // with Start->End keyframe animation and 21 feathered/bordered scene-to-scene fades & wipes.
 (function (root) {
 'use strict';
@@ -20,14 +20,14 @@ let shape = 'WIDE', [W, H] = SHAPES.WIDE;
 let MW = 192; // Ramp mask resolution (upscaled smoothly to the stage's for 60fps)
 let MH = 108;
 
-const VSE_GENS = [
+const PATTERN_GENS = [
   'BARS', 'PLASMA', 'CYCLE', 'TUNNEL', 'STARS',
-  'NOISE', 'CUBE', 'WORDS', 'CLIP', 'GRID',
-  'SWOOP', 'GLOBE', 'FLARE', 'LASER', 'USER'
+  'NOISE', 'WORDS', 'CLIP', 'GRID',
+  'SWOOP', 'GLOBE', 'FLARE', 'LASER'
 ];
 
 const BLEND_MODES = ['NORMAL', 'ADD', 'SCREEN', 'MULTIPLY', 'DIFFERENCE'];
-const STYLE_MODES = ['FILL', 'OUTLINE', 'NEON', 'WIRE', 'HIDDEN', 'POSTER', 'CHROME'];
+const STYLE_MODES = ['FILL', 'OUTLINE', 'NEON', 'WIRE'];
 const REACT_MODES = ['OFF', 'SCALE', 'GLOW', 'SPIN', 'OPAC'];
 const EASE_MODES = ['LINEAR', 'EASE IN', 'EASE OUT', 'SMOOTH', 'BOUNCE', 'STEP'];
 const WIPE_IN_MODES = ['NONE', 'LEFT', 'RIGHT', 'UP', 'DOWN', 'IRIS', 'BLINDS'];
@@ -104,9 +104,8 @@ const TRANS_BY_ID = Object.create(null);
 for (const tm of TRANS_MODES) TRANS_BY_ID[tm.id] = tm;
 
 const OBJ_KINDS = [
-  { id: 'VSE', label: 'VSE Synth', short: 'VSE', icon: '◈', layer: 3 },
+  { id: 'PATTERN', label: 'Pattern', short: 'Pattern', icon: '◈', layer: 3 },
   { id: 'CLIP', label: 'Video Clip', short: 'CLIP', icon: '🎬', layer: 3 },
-  { id: 'SOLID3D', label: '3D Model', short: '3D', icon: '⬡', layer: 1 },
   { id: 'LYRICS', label: 'Lyrics', short: 'LYRC', icon: '♪', layer: 0 },
   { id: 'TEXT', label: 'Title Text', short: 'TEXT', icon: 'T', layer: 0 },
   { id: 'BOX', label: 'Box', short: 'BOX', icon: '■', layer: 1 },
@@ -115,10 +114,6 @@ const OBJ_KINDS = [
   { id: 'STAR', label: 'Star', short: 'STAR', icon: '★', layer: 1 },
   { id: 'POLY', label: 'Polygon', short: 'POLY', icon: '⬡', layer: 1 },
   { id: 'LINE', label: 'Beam Line', short: 'LINE', icon: '╱', layer: 2 },
-  { id: 'CUBE3D', label: '3D Cube', short: 'CUBE', icon: '⬡', layer: 1 },
-  { id: 'TORUS3D', label: '3D Torus', short: 'TORUS', icon: '◎', layer: 1 },
-  { id: 'SPHERE3D', label: '3D Sphere', short: 'SPHR', icon: '◉', layer: 1 },
-  { id: 'PYRAMID3D', label: '3D Pyramid', short: 'PYRM', icon: '▲', layer: 1 },
   { id: 'WAVE', label: 'Waveform', short: 'WAVE', icon: '∿', layer: 1 },
   { id: 'BARSEQ', label: 'FFT Bars', short: 'FFT', icon: '▂▆', layer: 2 },
   { id: 'PHOTO', label: 'Photo', short: 'PHOTO', icon: '▣', layer: 3 },
@@ -192,7 +187,7 @@ function defaultLayers() {
 
 function makePose(overrides) {
   return Object.assign({
-    x: 50, y: 50, w: 42, h: 42, scale: 100, rot: 0, rx: 18, ry: 0, opacity: 100,
+    x: 50, y: 50, w: 42, h: 42, scale: 100, rot: 0, opacity: 100,
   }, overrides || {});
 }
 
@@ -207,9 +202,9 @@ function makeObject(kind, layerIdx, overrides) {
     kind: k,
     visible: true,
     blend: (k === 'WAVE' || k === 'BARSEQ' || k === 'RING') ? 'SCREEN' : 'NORMAL',
-    color: k === 'TEXT' ? '#ffffff' : (k === 'RING' ? '#55ddff' : (k === 'CUBE3D' ? '#ffbb22' : (k === 'TORUS3D' ? '#55ddff' : '#a78bfa'))),
-    style: (k === 'RING' || k === 'LINE') ? 'NEON' : (k === 'TORUS3D' || k === 'SPHERE3D' ? 'WIRE' : 'FILL'),
-    react: (k === 'RING' || k === 'CUBE3D' || k === 'TORUS3D' || k === 'SPHERE3D' || k === 'STAR') ? 'SCALE' : 'OFF',
+    color: k === 'TEXT' ? '#ffffff' : (k === 'RING' ? '#55ddff' : '#a78bfa'),
+    style: (k === 'RING' || k === 'LINE') ? 'NEON' : 'FILL',
+    react: (k === 'RING' || k === 'STAR') ? 'SCALE' : 'OFF',
     ease: 'SMOOTH',
     fadeIn: 0,
     fadeOut: 0,
@@ -233,17 +228,13 @@ function makeObject(kind, layerIdx, overrides) {
     keys: [],
     fx: [],
     grade: null,
-    solid: 'CREATURES/DUCK',
-    solidFolder: 'CREATURES',
-    solidPacked: '',
-    spin: 45,
     lyricStyle: 'KARAOKE',
     start: makePose(),
     end: makePose(),
   };
 
-  if (k === 'VSE') {
-    base.name = 'VSE ' + base.gen;
+  if (k === 'PATTERN') {
+    base.name = 'Pattern ' + base.gen;
     base.start = makePose({ x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, opacity: 100 });
     base.end = makePose({ x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, opacity: 100 });
   } else if (k === 'CLIP') {
@@ -252,13 +243,6 @@ function makeObject(kind, layerIdx, overrides) {
     base.clip = defClip.file;
     base.start = makePose({ x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, opacity: 92 });
     base.end = makePose({ x: 50, y: 50, w: 100, h: 100, scale: 106, rot: 0, opacity: 92 });
-  } else if (k === 'SOLID3D') {
-    base.name = '3D Duck';
-    base.color = '#ffbb22';
-    base.style = 'FILL';
-    base.react = 'SCALE';
-    base.start = makePose({ x: 50, y: 48, w: 40, h: 40, scale: 95, rot: 0, rx: 14, ry: 0, opacity: 100 });
-    base.end = makePose({ x: 50, y: 48, w: 40, h: 40, scale: 112, rot: 0, rx: 22, ry: 300, opacity: 100 });
   } else if (k === 'LYRICS') {
     base.name = 'Lyrics';
     base.text = 'SING ALONG';
@@ -280,9 +264,6 @@ function makeObject(kind, layerIdx, overrides) {
     base.start = makePose({ x: 50, y: 80, w: 80, h: 20, scale: 94, opacity: 0 });
     base.end = makePose({ x: 50, y: 78, w: 80, h: 20, scale: 100, opacity: 100 });
     base.fadeIn = 0.5;
-  } else if (k === 'CUBE3D' || k === 'TORUS3D' || k === 'SPHERE3D' || k === 'PYRAMID3D') {
-    base.start = makePose({ x: 50, y: 46, w: 36, h: 36, scale: 90, rot: 0, rx: 18, ry: 0, opacity: 100 });
-    base.end = makePose({ x: 50, y: 46, w: 36, h: 36, scale: 115, rot: 30, rx: 52, ry: 240, opacity: 100 });
   } else if (k === 'WAVE') {
     base.color = '#99ff66';
     base.style = 'NEON';
@@ -305,14 +286,7 @@ function makeObject(kind, layerIdx, overrides) {
     Object.assign(base, overrides);
     if (overrides.start) base.start = makePose(overrides.start);
     if (overrides.end) base.end = makePose(overrides.end);
-    if (k === 'VSE' && !overrides.name && overrides.gen) base.name = 'VSE ' + overrides.gen;
-    if (k === 'SOLID3D' && overrides.solid && !overrides.solidFolder) {
-      const parts = String(overrides.solid).split('/');
-      if (parts.length >= 2) base.solidFolder = parts[0];
-    }
-    if (k === 'SOLID3D' && !overrides.name && overrides.solid) {
-      base.name = String(overrides.solid).split('/').pop().slice(0, 24);
-    }
+    if (k === 'PATTERN' && !overrides.name && overrides.gen) base.name = 'Pattern ' + overrides.gen;
     if (k === 'CLIP' && !overrides.name && overrides.clip) {
       const hit = BUILTIN_CLIPS.find(c => c.file === overrides.clip);
       base.name = hit ? hit.name : String(overrides.clip).replace(/\.[^.]+$/, '').toUpperCase().slice(0, 24);
@@ -341,7 +315,7 @@ function makeScene(idx, overrides) {
     },
     layers: defaultLayers(),
     objects: [
-      makeObject('VSE', 3, { name: 'Stars', gen: 'STARS', speed: 48 }),
+      makeObject('PATTERN', 3, { name: 'Stars', gen: 'STARS', speed: 48 }),
     ],
   };
   if (overrides && typeof overrides === 'object') {
@@ -361,22 +335,22 @@ function createDefaultProject() {
     trans: { mode: 'CUT', beats: 1, soft: 0, border: 0, bcol: '#55ddff', angle: 0, rev: false },
     objects: [
       makeObject('CLIP', 3, { name: 'THE TURTLE', clip: 'bert', clipLook: 'TINT', color: '#38bdf8', start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 78 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 112, opacity: 88 } }),
-      makeObject('VSE', 2, { name: 'Stars', gen: 'STARS', speed: 52, blend: 'SCREEN', start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 58 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 72 } }),
-      makeObject('SOLID3D', 1, { name: 'DUCK', solid: 'CREATURES/DUCK', color: '#ffbb22', style: 'FILL', spin: 52, react: 'SCALE', start: { x: 50, y: 46, w: 42, h: 42, scale: 90, rx: 14, ry: 0, opacity: 100 }, end: { x: 50, y: 44, w: 42, h: 42, scale: 112, rx: 22, ry: 220, opacity: 100 } }),
+      makeObject('PATTERN', 2, { name: 'Stars', gen: 'STARS', speed: 52, blend: 'SCREEN', start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 58 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 72 } }),
+      makeObject('STAR', 1, { name: 'Star', color: '#ffbb22', style: 'FILL', react: 'SCALE', start: { x: 50, y: 46, w: 42, h: 42, scale: 90, opacity: 100 }, end: { x: 50, y: 44, w: 42, h: 42, scale: 112, opacity: 100 } }),
       makeObject('TEXT', 0, { name: 'Title Card', text: 'Stellate', font: 'WIDE', look: 'CHROME', fadeIn: 0.5, fadeOut: 0.5, start: { x: 50, y: 80, w: 80, h: 18, scale: 92, opacity: 30 }, end: { x: 50, y: 78, w: 80, h: 18, scale: 100, opacity: 100 } }),
     ],
   });
 
   const s2 = makeScene(1, {
-    name: 'DROP · TEAPOT GRID',
+    name: 'DROP · RING GRID',
     bars: 4,
     bg: '#12051f',
     color: '#7c3aed',
     trans: { mode: 'STAR', beats: 2, soft: 18, border: 4, bcol: '#ff44aa', angle: 35, rev: false },
     objects: [
-      makeObject('VSE', 3, { name: 'Road grid', gen: 'GRID', speed: 80, start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 } }),
+      makeObject('PATTERN', 3, { name: 'Road grid', gen: 'GRID', speed: 80, start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 } }),
       makeObject('CLIP', 2, { name: 'CAT TV', clip: 'cat', clipLook: 'VHS', blend: 'SCREEN', start: { x: 74, y: 34, w: 40, h: 40, scale: 100, rot: -6, opacity: 86 }, end: { x: 72, y: 38, w: 40, h: 40, scale: 112, rot: 4, opacity: 92 } }),
-      makeObject('SOLID3D', 1, { name: 'TEAPOT', solid: 'PRIMITIVES/TEAPOT', color: '#55ddff', style: 'WIRE', spin: 72, react: 'SCALE', start: { x: 38, y: 48, w: 44, h: 44, scale: 88, rx: 18, ry: 0, opacity: 100 }, end: { x: 40, y: 46, w: 44, h: 44, scale: 114, rx: 28, ry: 240, opacity: 100 } }),
+      makeObject('RING', 1, { name: 'Ring', color: '#55ddff', style: 'WIRE', react: 'SCALE', start: { x: 38, y: 48, w: 44, h: 44, scale: 88, opacity: 100 }, end: { x: 40, y: 46, w: 44, h: 44, scale: 114, opacity: 100 } }),
       makeObject('TEXT', 0, { name: 'Drop Header', text: 'CHANNEL 88 LIVE', font: 'TECH', look: 'NEON', color: '#ffbb22', wipeIn: 'LEFT', fadeIn: 0.5, start: { x: 50, y: 16, w: 80, h: 16, scale: 96, opacity: 95 }, end: { x: 50, y: 16, w: 80, h: 16, scale: 104, opacity: 100 } }),
     ],
   });
@@ -389,7 +363,7 @@ function createDefaultProject() {
     trans: { mode: 'SPIRAL', beats: 3, soft: 30, border: 3, bcol: '#99ff66', angle: 25, rev: false },
     objects: [
       makeObject('CLIP', 3, { name: 'TOMORROW CITY', clip: 'tomorrow', clipLook: 'DUOTONE', color: '#38bdf8', start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 88 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 116, opacity: 92 } }),
-      makeObject('SOLID3D', 1, { name: 'PINEAPPLE', solid: 'FOOD/PINEAPPLE', color: '#99ff66', style: 'FILL', spin: -48, react: 'SCALE', start: { x: 50, y: 46, w: 38, h: 38, scale: 90, rx: 12, ry: 0, opacity: 100 }, end: { x: 50, y: 46, w: 38, h: 38, scale: 108, rx: 24, ry: -200, opacity: 100 } }),
+      makeObject('POLY', 1, { name: 'Hexagon', color: '#99ff66', style: 'FILL', react: 'SCALE', start: { x: 50, y: 46, w: 38, h: 38, scale: 90, opacity: 100 }, end: { x: 50, y: 46, w: 38, h: 38, scale: 108, opacity: 100 } }),
       makeObject('WAVE', 2, { name: 'Live Scope', color: '#ffbb22', style: 'NEON', start: { x: 50, y: 74, w: 92, h: 24, scale: 100, opacity: 88 }, end: { x: 50, y: 74, w: 92, h: 24, scale: 100, opacity: 88 } }),
       makeObject('TEXT', 0, { name: 'Horizon Text', text: 'PLEASE STAND BY', font: 'ROUND', look: 'SOLID', color: '#55ddff', fadeIn: 0.5, fadeOut: 0.5, start: { x: 50, y: 86, w: 80, h: 16, scale: 95, opacity: 100 }, end: { x: 50, y: 84, w: 80, h: 16, scale: 100, opacity: 100 } }),
     ],
@@ -480,7 +454,7 @@ function normalizeObject(o) {
   res.wipeIn = WIPE_IN_MODES.includes(res.wipeIn) ? res.wipeIn : 'NONE';
   res.font = FONT_MODES.includes(res.font) ? res.font : 'WIDE';
   res.look = LOOK_MODES.includes(res.look) ? res.look : 'CHROME';
-  res.gen = VSE_GENS.includes(res.gen) ? res.gen : 'GLOBE';
+  res.gen = PATTERN_GENS.includes(res.gen) ? res.gen : 'GLOBE';
   res.clip = typeof res.clip === 'string' && res.clip ? plainClip(res.clip) : 'cat';
   // (songs kept before the clips were films: 12 pictures a second was their own speed)
   if (o && o.rate == null && o.clipFps) res.rate = o.clipFps / 12;
@@ -502,10 +476,6 @@ function normalizeObject(o) {
   res.keys = (Array.isArray(res.keys) ? res.keys : []).filter(k => k && Number.isFinite(k.at)).sort((a, b) => a.at - b.at).slice(0, 128);
   res.fx = (Array.isArray(res.fx) ? res.fx : []).filter(f => f && f.type).slice(0, 16);
   res.clipLook = CLIP_LOOKS.includes(res.clipLook) ? res.clipLook : 'RAW';
-  res.solid = typeof res.solid === 'string' && res.solid ? res.solid : 'CREATURES/DUCK';
-  res.solidFolder = typeof res.solidFolder === 'string' && res.solidFolder ? res.solidFolder : (res.solid.split('/')[0] || 'CREATURES');
-  res.solidPacked = typeof res.solidPacked === 'string' ? res.solidPacked : '';
-  res.spin = clamp(Number(res.spin != null ? res.spin : 45), -240, 240);
   res.lyricStyle = LYRIC_STYLES.includes(res.lyricStyle) ? res.lyricStyle : 'KARAOKE';
   res.fadeIn = clamp(Number(res.fadeIn || 0), 0, 16);
   res.fadeOut = clamp(Number(res.fadeOut || 0), 0, 16);
@@ -539,14 +509,13 @@ function filmProject(song) {
   return normalizeProject(JSON.parse(JSON.stringify({ master: film.master || F.MASTER, shape: film.shape, scenes: song.sections.map((_, i) => ({ ...F.shotAt(song, i), bars: bars[i] })) })));
 }
 
-// ======================================================================= CACHED BUFFERS & 3D MESHES
+// ======================================================================= CACHED BUFFERS
 const rt = {
   bufA: null, ctxA: null,
   bufB: null, ctxB: null,
   bufM: null, ctxM: null,
   bufT: null, ctxT: null, // trails buffer
   maskCvs: null, maskCtx: null, maskImg: null,
-  vseOff: null, vseImg: null, vseLastGen: '', vseLastSpd: -1, vseLastTick: 0,
   rampCache: new Map(),
   photoCache: new Map(),
   q: 1, // (how many of a buffer's pixels there are to one of the stage's 384 x 216)
@@ -556,7 +525,6 @@ const rt = {
   exact: false,
   still: false,
   lastExactBar: -1,
-  meshCache: new Map(),
   timeSec: 0,
   lastNow: 0,
 };
@@ -579,7 +547,6 @@ function setShape(name) {
   rt.rampCache.clear();
   rt.q = 0;
   rt.maskCvs = rt.fx = null;
-  retro = undefined;
   if (root.S88VideoGPU && root.S88VideoGPU.setSize) root.S88VideoGPU.setSize(Math.round(W * SIZES[0]), Math.round(H * SIZES[0]));
 }
 /** a picture over the whole stage, or over a box round its middle: as large as it has to be, and what stands out is cut off */
@@ -617,96 +584,6 @@ function getPhoto(src) {
   img.src = src.startsWith('data:') ? src : ('photos/' + src);
   rt.photoCache.set(key, img);
   return img;
-}
-
-function solidToMesh(m) {
-  if (!m || !Array.isArray(m.v) || !Array.isArray(m.f) || !m.v.length || !m.f.length) return null;
-  const verts = m.v.map(p => [p[0], -p[1], p[2]]); // flip Y so SolidLib models stand upright on 2D canvas
-  const faces = m.f;
-  const edgeSet = new Set();
-  const edges = [];
-  for (const f of faces) {
-    for (let i = 0; i < f.length; i++) {
-      const a = f[i], b = f[(i + 1) % f.length];
-      const key = a < b ? (a * 65536 + b) : (b * 65536 + a);
-      if (!edgeSet.has(key)) { edgeSet.add(key); edges.push([a, b]); }
-    }
-  }
-  return { verts, faces, edges };
-}
-
-function getMesh(kind, obj) {
-  if (kind === 'SOLID3D') {
-    const key = (obj && obj.solidPacked)
-      ? ('PACK:' + obj.solidPacked.slice(0, 28) + ':' + obj.solidPacked.length)
-      : ('SOLID:' + ((obj && obj.solid) || 'CREATURES/DUCK'));
-    if (rt.meshCache.has(key)) return rt.meshCache.get(key);
-    const LIB = root.S88SolidLib;
-    let built = null;
-    if (LIB) {
-      try {
-        const raw = (obj && obj.solidPacked && LIB.unpack) ? LIB.unpack(obj.solidPacked) : LIB.mesh((obj && obj.solid) || 'CREATURES/DUCK');
-        built = solidToMesh(raw);
-      } catch (_) {}
-    }
-    if (!built && !LIB) return getMesh('TORUS3D'); // (its own shape is still coming: this one is not kept in its place)
-    if (!built) built = getMesh('TORUS3D');
-    if (rt.meshCache.size > 120) rt.meshCache.delete(rt.meshCache.keys().next().value);
-    rt.meshCache.set(key, built);
-    return built;
-  }
-  if (rt.meshCache.has(kind)) return rt.meshCache.get(kind);
-  const verts = [];
-  const faces = [];
-  const edges = [];
-
-  if (kind === 'CUBE3D') {
-    const p = [-1, 1];
-    for (const z of p) for (const y of p) for (const x of p) verts.push([x, y, z]);
-    // 0:--- 1:+-- 2:-+- 3:++- 4:--+ 5:+-+ 6:-++ 7:+++
-    faces.push([0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]);
-    edges.push([0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]);
-  } else if (kind === 'PYRAMID3D') {
-    verts.push([0, -1.25, 0], [-1, 0.9, -1], [1, 0.9, -1], [1, 0.9, 1], [-1, 0.9, 1]);
-    faces.push([0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [1, 4, 3, 2]);
-    edges.push([0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4], [4, 1]);
-  } else if (kind === 'TORUS3D') {
-    const U = 18, V = 10, R = 1.0, r = 0.42;
-    for (let i = 0; i < U; i++) {
-      const a = (i / U) * Math.PI * 2;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      for (let j = 0; j < V; j++) {
-        const b = (j / V) * Math.PI * 2;
-        const cb = Math.cos(b), sb = Math.sin(b);
-        verts.push([(R + r * cb) * ca, r * sb, (R + r * cb) * sa]);
-        const i1 = (i + 1) % U, j1 = (j + 1) % V;
-        const a0 = i * V + j, a1 = i1 * V + j, a2 = i1 * V + j1, a3 = i * V + j1;
-        faces.push([a0, a1, a2, a3]);
-        edges.push([a0, a1], [a0, a3]);
-      }
-    }
-  } else if (kind === 'SPHERE3D') {
-    const rings = 9, segs = 14;
-    for (let i = 0; i <= rings; i++) {
-      const phi = (i / rings) * Math.PI;
-      const sp = Math.sin(phi), cp = Math.cos(phi);
-      for (let j = 0; j < segs; j++) {
-        const th = (j / segs) * Math.PI * 2;
-        verts.push([sp * Math.cos(th) * 1.15, cp * 1.15, sp * Math.sin(th) * 1.15]);
-      }
-    }
-    for (let i = 0; i < rings; i++) {
-      for (let j = 0; j < segs; j++) {
-        const j1 = (j + 1) % segs;
-        const a0 = i * segs + j, a1 = i * segs + j1, a2 = (i + 1) * segs + j1, a3 = (i + 1) * segs + j;
-        faces.push([a0, a1, a2, a3]);
-        edges.push([a0, a1], [a0, a3]);
-      }
-    }
-  }
-  const mesh = { verts, faces, edges };
-  rt.meshCache.set(kind, mesh);
-  return mesh;
 }
 
 function getRampMask(mode, angleDeg) {
@@ -821,7 +698,7 @@ function timeOf(obj, sc, localFrac) {
   const last = from + beats >= all - 1e-6;
   return { from, here, beats, on: here >= -1e-6 && (last || here < beats - 1e-6) };
 }
-const POSE = ['x', 'y', 'w', 'h', 'scale', 'rot', 'rx', 'ry', 'opacity'];
+const POSE = ['x', 'y', 'w', 'h', 'scale', 'rot', 'opacity'];
 /** the pose the keys give at a beat of the thing's own time */
 function poseAt(obj, beat) {
   const k = obj.keys;
@@ -853,8 +730,6 @@ function evalObject(obj, sc, localFrac, audio) {
   let h = lerp(s.h, d.h, e);
   let scale = lerp(s.scale, d.scale, e);
   let rot = lerp(s.rot, d.rot, e);
-  let rx = lerp(s.rx, d.rx, e);
-  let ry = lerp(s.ry, d.ry, e);
   let opacity = lerp(s.opacity, d.opacity, e) / 100;
 
   // Audio-reactive modulation
@@ -874,10 +749,10 @@ function evalObject(obj, sc, localFrac, audio) {
     wipeFrac = clamp(curBeat / wb, 0, 1);
   }
 
-  return { x, y, w, h, scale, rot, rx, ry, opacity: clamp(opacity, 0, 1), wipeFrac, glowBoost };
+  return { x, y, w, h, scale, rot, opacity: clamp(opacity, 0, 1), wipeFrac, glowBoost };
 }
 
-function drawVseProcedural(g, gen, t, audio, color) {
+function drawPattern(g, gen, t, audio, color) {
   const lv = clamp((audio && audio.level) || 0, 0, 1);
   const grad = g.createLinearGradient(0, 0, W, H);
   if (gen === 'PLASMA' || gen === 'CYCLE') {
@@ -948,256 +823,6 @@ function drawVseProcedural(g, gen, t, audio, color) {
     g.stroke();
   }
   g.restore();
-}
-
-function resolvePixProg(obj, kind) {
-  if (!obj) return null;
-  if (kind === 'GEN' && obj.pixGen) return obj.pixGen;
-  if (kind === 'FX' && obj.pixFx) return obj.pixFx;
-  const idx = kind === 'GEN' ? obj.prog : obj.fx;
-  if (idx == null || idx < 0) return null;
-  const micro = root.S88 && root.S88.song && root.S88.song.micro;
-  const p = Array.isArray(micro) ? micro[idx] : null;
-  return p && Array.isArray(p.px) && p.px.length && !p.error && p.kind === kind ? p : null;
-}
-
-function tryDrawVseChip(g, gen, speed, audio, nowMs, color, obj) {
-  const GPU = root.S88VideoGPU;
-  const pixGen = (gen === 'USER' || (obj && obj.pixGen)) ? resolvePixProg(obj, 'GEN') : null;
-  const pixFx = obj ? resolvePixProg(obj, 'FX') : null;
-  if (GPU && (pixGen || pixFx) && root.S88PixShader) {
-    const lv = clamp((audio && audio.level) || 0, 0, 1);
-    const pixCtx = {
-      t: Math.floor(rt.timeSec * 30),
-      note: (obj && obj.note != null) ? (obj.note | 0) : -1,
-      speed: speed != null ? (speed | 0) : 64,
-      seed: (obj && obj.seed != null) ? (obj.seed >>> 0) : 1,
-      k: (obj && Array.isArray(obj.k)) ? obj.k : [0, 0, 0, 0, 0, 0, 0, 0],
-      w: GPU.VSE_W,
-      h: GPU.VSE_H,
-      keyed: !!(obj && obj.blend === 'KEY'),
-      audioLevel: lv,
-    };
-    if (pixGen && pixFx && GPU.renderPixChain) {
-      const cvs = GPU.renderPixChain(pixGen, pixFx, pixCtx);
-      if (cvs) { cover(g, cvs, cvs.width, cvs.height); return; }
-    } else if (pixGen && GPU.renderPix) {
-      const cvs = GPU.renderPix(pixGen, pixCtx);
-      if (cvs) { cover(g, cvs, cvs.width, cvs.height); return; }
-    } else if (pixFx && obj && obj.fxSrc && GPU.renderPix) {
-      const cvs = GPU.renderPix(pixFx, Object.assign({}, pixCtx, { src: obj.fxSrc, palette: obj.fxPalette }));
-      if (cvs) { cover(g, cvs, cvs.width, cvs.height); return; }
-    }
-  }
-  if (GPU && GPU.renderVseGen && !pixFx) {
-    const lv = clamp((audio && audio.level) || 0, 0, 1);
-    const cvs = GPU.renderVseGen(gen || 'GLOBE', rt.timeSec, speed != null ? speed : 64, lv, color || '#55ddff');
-    if (cvs) {
-      cover(g, cvs, cvs.width, cvs.height);
-      return;
-    }
-  }
-  const X = root.S88Vse;
-  if (!X || typeof X.ready !== 'function') {
-    drawVseProcedural(g, gen, rt.timeSec, audio, color);
-    return;
-  }
-  if (!X.ready()) {
-    // Lazily warm up VSE-88 WASM only when requested
-    if (typeof root.ensureVseStarted === 'function') root.ensureVseStarted();
-    drawVseProcedural(g, gen, rt.timeSec, audio, color);
-    return;
-  }
-  if (!rt.vseStarted) {
-    try { X.start(30, true); rt.vseStarted = true; } catch (e) {
-      drawVseProcedural(g, gen, rt.timeSec, audio, color);
-      return;
-    }
-  }
-  try {
-    const genIdx = Math.max(0, VSE_GENS.indexOf(gen || 'GLOBE'));
-    const PX = root.S88Pix;
-    if (PX && typeof X.prog === 'function') {
-      const gk = pixGen ? PX.encode(pixGen) : null;
-      const gKey = gk ? gk.join(',') : '';
-      if (rt.vseLastPixGen !== gKey) { rt.vseLastPixGen = gKey; X.prog(0, 0, gk); }
-      const fk = pixFx ? PX.encode(pixFx) : null;
-      const fKey = fk ? fk.join(',') : '';
-      if (rt.vseLastPixFx !== fKey) { rt.vseLastPixFx = fKey; X.prog(0, 1, fk); }
-    }
-    if (rt.vseLastGen !== gen || rt.vseLastSpd !== speed) {
-      rt.vseLastGen = gen;
-      rt.vseLastSpd = speed;
-      X.set(0, X.P.GEN, genIdx);
-      X.set(0, X.P.FADER, 255);
-      X.set(0, X.P.SPEED, speed | 0);
-      X.set(0, X.P.BLEND, 0);
-      X.set(1, X.P.FADER, 0);
-      X.set(2, X.P.FADER, 0);
-      X.set(3, X.P.FADER, 0);
-    }
-    if (obj && obj.seed != null) X.set(0, X.P.SEED, obj.seed | 0);
-    if (obj && Array.isArray(obj.k)) {
-      for (let j = 0; j < 8; j++) X.set(0, X.P.K0 + j, obj.k[j] | 0);
-    }
-    if (nowMs - rt.vseLastTick >= 33) {
-      rt.vseLastTick = nowMs;
-      const lv = clamp((audio && audio.level) || 0, 0, 1);
-      X.master(X.MS.TEMPO, Math.round(((audio && audio.bpm) || 120) * 100));
-      X.set(0, X.P.LEVEL, Math.round(lv * 255));
-      if (lv > 0.14) X.noteOn(0, 48 + Math.round(lv * 24), Math.round(lv * 127));
-      X.tick();
-    }
-    const rgba = X.rgba(false);
-    if (rgba && rgba.length >= VW * VH * 4) {
-      if (!rt.vseOff) {
-        rt.vseOff = ensureCanvas(VW, VH);
-        rt.vseImg = rt.vseOff.getContext('2d').createImageData(VW, VH);
-      }
-      rt.vseImg.data.set(rgba.subarray(0, VW * VH * 4));
-      rt.vseOff.getContext('2d').putImageData(rt.vseImg, 0, 0);
-      cover(g, rt.vseOff, VW, VH);
-      return;
-    }
-  } catch (e) {}
-  drawVseProcedural(g, gen, rt.timeSec, audio, color);
-}
-
-// Pixel-centred triangle coverage with reciprocal depth. The line pass
-// consults the same depth buffer, including the far side of a hollow solid.
-let retro;
-function rasterSolid(g, mesh, proj, style, rgb, fov, size) {
-  if (!retro) {
-    const c = ensureCanvas(W,H), ctx = c.getContext('2d');
-    retro = {c,ctx,z:new Float32Array(W*H),image:ctx.createImageData(W,H)};
-  }
-  const {c,ctx,z,image} = retro, pixels = image.data;
-  pixels.fill(0); z.fill(0);
-  const near = .4, line = style === 'HIDDEN', full = g.getTransform(), q = g.canvas.width / W;
-  const centre = {e: full.e / q, f: full.f / q};
-  const project = v => [centre.e + v[3]*size*fov/(fov+v[5]), centre.f + v[4]*size*fov/(fov+v[5]), 1/(fov+v[5])];
-  const paint = (i,k) => {
-    for (let j=0;j<3;j++) pixels[4*i+j] = rgb[j]*Math.min(k,1)+Math.max(0,k-1)*250;
-    pixels[4*i+3]=255;
-  };
-  for (const face of mesh.faces) {
-    const poly=[];
-    for (let i=0;i<face.length;i++) {
-      const a=proj[face[i]], b=proj[face[(i+1)%face.length]];
-      if (a[5]+fov>=near) poly.push(project(a));
-      if ((a[5]+fov>=near)!==(b[5]+fov>=near)) {
-        const t=(near-fov-a[5])/(b[5]-a[5]);
-        poly.push(project(a.map((x,j)=>lerp(x,b[j],t))));
-      }
-    }
-    for (let j=2;j<poly.length;j++) {
-      const [x,y,d]=poly[0], [u,v,e]=poly[j-1], [r,s,f]=poly[j];
-      const det=(u-x)*(s-y)-(v-y)*(r-x); if(Math.abs(det)<1e-6) continue;
-      const l=Math.max(0,Math.floor(Math.min(x,u,r))), h=Math.min(W-1,Math.ceil(Math.max(x,u,r)));
-      const slope=((e-d)*(r-x)-(f-d)*(u-x))/det*size;
-      const shade=clamp(.5+slope,0,1);
-      const tone=style==='CHROME' ? .23+1.5*Math.pow(Math.cos(5.6*shade+.5),8) : [.19,.42,.73,1.12][Math.round(shade*3)];
-      for(let py=Math.max(0,Math.floor(Math.min(y,v,s)));py<=Math.min(H-1,Math.ceil(Math.max(y,v,s)));py++) {
-        for(let px=l;px<=h;px++) {
-          const a=((px+.5-x)*(s-y)-(py+.5-y)*(r-x))/det;
-          const b=((py+.5-y)*(u-x)-(px+.5-x)*(v-y))/det;
-          if(a<0||b<0||a+b>1) continue;
-          const i=py*W+px, depth=d+a*(e-d)+b*(f-d);
-          if(depth<=z[i]) continue;
-          z[i]=depth; paint(i,line ? .075 : tone);
-        }
-      }
-    }
-  }
-  if (line) for(const [a,b] of mesh.edges) {
-    if(proj[a][5]+fov<near||proj[b][5]+fov<near) continue;
-    const [x,y,d]=project(proj[a]),[u,v,e]=project(proj[b]);
-    const n=Math.ceil(Math.max(Math.abs(x-u),Math.abs(y-v)))||1;
-    for(let j=0;j<=n;j++) {
-      const px=Math.floor(lerp(x,u,j/n)),py=Math.floor(lerp(y,v,j/n)),i=py*W+px;
-      if(px>=0&&py>=0&&px<W&&py<H&&lerp(d,e,j/n)+.003>=z[i]) paint(i,1);
-    }
-  }
-  ctx.putImageData(image,0,0); g.save(); g.setTransform(q,0,0,q,0,0); g.drawImage(c,0,0); g.restore();
-}
-function draw3DMesh(g, obj, p, glow, timeSec) {
-  const mesh = getMesh(obj.kind, obj);
-  const spinDeg = obj.kind === 'SOLID3D' ? ((obj.spin != null ? Number(obj.spin) : 45) * (timeSec || 0)) : 0;
-  const radX = (p.rx * Math.PI) / 180;
-  const radY = ((p.ry + spinDeg) * Math.PI) / 180;
-  const radZ = (p.rot * Math.PI) / 180;
-  const cx = Math.cos(radX), sx = Math.sin(radX);
-  const cy = Math.cos(radY), sy = Math.sin(radY);
-  const cz = Math.cos(radZ), sz = Math.sin(radZ);
-  const size = Math.min(W, H) * (obj.kind === 'SOLID3D' ? 0.32 : 0.27) * (p.w / 40) * (p.scale / 100);
-  const fov = 3.2;
-
-  const proj = mesh.verts.map(([vx, vy, vz]) => {
-    const x1 = vx * cy + vz * sy, z1 = -vx * sy + vz * cy;
-    const y2 = vy * cx - z1 * sx, z2 = vy * sx + z1 * cx;
-    const x3 = x1 * cz - y2 * sz, y3 = x1 * sz + y2 * cz;
-    const k = fov / Math.max(0.8, fov + z2);
-    return [x3 * size * k, y3 * size * k, z2, x3, y3, z2];
-  });
-
-  const [cr, cg, cb] = hexToRgb(obj.color);
-  if (['HIDDEN','POSTER','CHROME'].includes(obj.style)) return rasterSolid(g,mesh,proj,obj.style,[cr,cg,cb],fov,size);
-  if (obj.style === 'WIRE' || obj.style === 'OUTLINE' || obj.style === 'NEON') {
-    g.strokeStyle = obj.color || '#55ddff';
-    g.lineWidth = obj.style === 'NEON' ? 1.8 : 1.05;
-    if (obj.style === 'NEON' || glow > 0.2) {
-      g.shadowColor = obj.color || '#55ddff';
-      g.shadowBlur = 8 + glow * 14;
-    }
-    g.beginPath();
-    for (const [a, b] of mesh.edges) {
-      g.moveTo(proj[a][0], proj[a][1]);
-      g.lineTo(proj[b][0], proj[b][1]);
-    }
-    g.stroke();
-    g.shadowBlur = 0;
-  } else {
-    // Backface-culled key+rim directional shading sorted back-to-front
-    const drawFaces = [];
-    for (const f of mesh.faces) {
-      if (f.length < 3) continue;
-      let zAvg = 0;
-      for (const idx of f) zAvg += proj[idx][2];
-      zAvg /= f.length;
-      const p0 = proj[f[0]], p1 = proj[f[1]], p2 = proj[f[2]];
-      // Screen-space winding cull
-      const sx1 = p1[0] - p0[0], sy1 = p1[1] - p0[1];
-      const sx2 = p2[0] - p0[0], sy2 = p2[1] - p0[1];
-      if ((sx1 * sy2 - sy1 * sx2) >= 0) continue;
-      // 3D normal lighting
-      const ax = p1[3] - p0[3], ay = p1[4] - p0[4], az = p1[5] - p0[5];
-      const bx = p2[3] - p0[3], by = p2[4] - p0[4], bz = p2[5] - p0[5];
-      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
-      const nlen = Math.hypot(nx, ny, nz) || 1;
-      const key = Math.max(0, (-0.45 * nx - 0.6 * ny - 0.66 * nz) / nlen);
-      const rim = Math.max(0, (0.6 * nx - 0.25 * ny + 0.75 * nz) / nlen) * 0.28;
-      const shade = clamp(0.24 + key * 0.8 + rim + glow * 0.25, 0.2, 1.18);
-      drawFaces.push({ f, zAvg, shade });
-    }
-    drawFaces.sort((a, b) => b.zAvg - a.zAvg);
-    const drawStroke = drawFaces.length < 380;
-    g.strokeStyle = 'rgba(255,255,255,0.16)';
-    g.lineWidth = 0.55;
-    for (const df of drawFaces) {
-      const r = clamp(Math.round(cr * df.shade), 0, 255);
-      const gr = clamp(Math.round(cg * df.shade), 0, 255);
-      const b = clamp(Math.round(cb * df.shade), 0, 255);
-      g.fillStyle = `rgb(${r},${gr},${b})`;
-      g.beginPath();
-      df.f.forEach((idx, ii) => {
-        if (ii === 0) g.moveTo(proj[idx][0], proj[idx][1]);
-        else g.lineTo(proj[idx][0], proj[idx][1]);
-      });
-      g.closePath();
-      g.fill();
-      if (drawStroke) g.stroke();
-    }
-  }
 }
 
 /** the time in a film that a clip shows, and which way it is going. sec, beat: how long it has been there.
@@ -1588,7 +1213,7 @@ function drawObject(g, obj, p, audio, nowMs, lyricsState) {
     g.clip();
   }
 
-  if (obj.kind === 'VSE') {
+  if (obj.kind === 'PATTERN') {
     if (Math.abs(p.x - 50) > 0.2 || Math.abs(p.y - 50) > 0.2 || Math.abs(sc - 1) > 0.01 || Math.abs(p.rot) > 0.2 || p.w < 99 || p.h < 99) {
       g.translate(cx, cy);
       g.rotate((p.rot * Math.PI) / 180);
@@ -1599,7 +1224,10 @@ function drawObject(g, obj, p, audio, nowMs, lyricsState) {
       }
       g.translate(-W * 0.5, -H * 0.5);
     }
-    tryDrawVseChip(g, obj.gen, obj.speed, audio, nowMs, obj.color, obj);
+    const level = clamp(audio?.level || 0, 0, 1);
+    const pattern = root.S88VideoGPU?.renderPattern(obj.gen, rt.timeSec, obj.speed, level, obj.color);
+    if (pattern) cover(g, pattern, pattern.width, pattern.height);
+    else drawPattern(g, obj.gen, rt.timeSec, audio, obj.color);
     g.restore();
     return;
   }
@@ -1703,12 +1331,6 @@ function drawObject(g, obj, p, audio, nowMs, lyricsState) {
 
   g.translate(cx, cy);
   g.rotate((p.rot * Math.PI) / 180);
-
-  if (obj.kind === 'CUBE3D' || obj.kind === 'TORUS3D' || obj.kind === 'SPHERE3D' || obj.kind === 'PYRAMID3D' || obj.kind === 'SOLID3D') {
-    draw3DMesh(g, obj, p, p.glowBoost, rt.timeSec);
-    g.restore();
-    return;
-  }
 
   if (obj.kind === 'TEXT') {
     const set = setText(obj, bw, bh, (t, size) => { g.font = fontSpec(obj.font, size); return g.measureText(t).width; });
@@ -1857,7 +1479,7 @@ function throughFx(g, obj, p, own, sceneBeat, sec, audio, draw) {
   const per = own.here > 1e-6 && own.sec > 0 ? own.sec / own.here : 60 / ((audio && audio.bpm) || 120);
   const settle = (f, back) => settled(f, back && cvNow ? cvNow.at(cvNow.bar - back / 4) : cvNow, level);
   const fxList = obj.fx || [];
-  const maskEdge = !['CLIP', 'PHOTO', 'VSE', 'MOVING', 'SCENE'].includes(obj.kind);
+  const maskEdge = !['CLIP', 'PHOTO', 'PATTERN', 'MOVING', 'SCENE'].includes(obj.kind);
   const isExact = !!(rt.missing || rt.exact);
   const isSync = !isExact && rt.still;
   /** render bare object + grade + preceding effects [0..limit) at `back` beats ago into `dst` (640x360) */
@@ -2357,7 +1979,7 @@ function drawSelectionGuides(g, sc, localFrac, selObjId, audio) {
   if (!selObjId) return;
   const obj = (sc.objects || []).find(o => o.id === selObjId);
   if (!obj || !obj.visible) return;
-  if (obj.kind === 'VSE' || obj.kind === 'PHOTO') return;
+  if (obj.kind === 'PATTERN' || obj.kind === 'PHOTO') return;
   const p = evalObject(obj, sc, localFrac, audio);
   const cx = (p.x / 100) * W;
   const cy = (p.y / 100) * H;
@@ -2453,7 +2075,6 @@ function resetTrails() {
     rt.ctxT.restore();
   }
   if (root.S88VideoGPU && root.S88VideoGPU.resetTrails) root.S88VideoGPU.resetTrails();
-  rt.vseLastTick = 0;
 }
 /** Cancel any in-flight exact export work immediately. */
 function cancelExport() {
@@ -2674,10 +2295,6 @@ function sceneReady(sc, frac = 0.45, clock = plainClock(null)) {
       root.S88VideoGlitch.load();
       ok = false;
     }
-    if (o.kind === 'VSE') {
-      const GPU = root.S88VideoGPU, X = root.S88Vse;
-      if (!(GPU && GPU.getInfo && GPU.getInfo().ready) && X && typeof X.ready === 'function' && !X.ready()) { if (typeof root.ensureVseStarted === 'function') root.ensureVseStarted(); ok = false; }
-    }
   }
   return ok && beats > 0;
 }
@@ -2690,7 +2307,7 @@ function still(canvas, sc, frac, sec, cv, more) {
   ensureBuffers();
   // A synth inside throughFx can itself read the film. Borrow a separate
   // set of surfaces at each nesting depth and restore the caller's clock.
-  const was = { timeSec: rt.timeSec, vseLastTick: rt.vseLastTick, still: rt.still, beat: rt.beat, waitingSynth: rt.waitingSynth, liveCamera:rt.liveCamera };
+  const was = { timeSec: rt.timeSec, still: rt.still, beat: rt.beat, waitingSynth: rt.waitingSynth, liveCamera:rt.liveCamera };
   const waiting = rt.waitingSynth = [];
   if (feed) {
     for (const k of ['film','song','missing','inside','inner','fx','low','step','was']) {
@@ -2702,11 +2319,10 @@ function still(canvas, sc, frac, sec, cv, more) {
   rt.still = true;
   try {
     const g = canvas.getContext('2d');
-    if ((sc.objects || []).some(o => o.kind === 'VSE')) { rt.vseLastTick = -1e9; rt.vseLastGen = ''; }
     renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: HUM, bpm: 120, cv, ...more }, sec * 1000, more?.lyrics, false, clock);
   } finally {
     if (feed) for (const k of ['inner','fx','low','step','was']) more.buffers[k] = rt[k];
-    Object.assign(rt, was); rt.vseLastGen = '';
+    Object.assign(rt, was);
   }
   if (feed) waiting.forEach(more.wait);
   else if (waiting.length) Promise.allSettled(waiting);
@@ -2730,7 +2346,7 @@ function hitTestObject(proj, sceneIdx, localFrac, stageX, stageY) {
     const objs = (sc.objects || []).filter(o => o.layer === li && o.visible);
     for (let oi = objs.length - 1; oi >= 0; oi--) {
       const o = objs[oi];
-      if (o.kind === 'VSE' || o.kind === 'PHOTO') continue;
+      if (o.kind === 'PATTERN' || o.kind === 'PHOTO') continue;
       if (o.kind === 'CLIP' && ((o.start && o.start.w >= 90) && (o.start.h >= 90))) continue;
       const p = evalObject(o, sc, localFrac, audio);
       const cx = (p.x / 100) * W;
@@ -2755,7 +2371,7 @@ root.S88VideoEngine = {
   SHAPES, setShape, textBox, getPhoto,
   /** a film as it comes out of the machine: [across, down] */
   sizeOf: name => (SHAPES[name] || SHAPES.WIDE).map(n => Math.round(n * SIZES[0])),
-  VSE_GENS,
+  PATTERN_GENS,
   BLEND_MODES,
   STYLE_MODES,
   REACT_MODES,

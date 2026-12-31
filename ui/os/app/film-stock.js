@@ -77,7 +77,6 @@ g.CYCLE|.35|colours cycling gradient slow hypnotic calm rainbow
 g.TUNNEL|.2|tunnel flying forward hypnotic endless speed trippy spiral deep
 g.STARS|.08|stars space flying night dark dreamy speed
 g.NOISE|.3|noise static snow television broken glitch grain
-g.CUBE|.2|cube block solid turning geometry computer
 g.WORDS|.2|words letters text type
 g.GRID|.15|grid lines horizon eighties synthwave neon computer retro
 g.SWOOP|.25|ribbon swoop curve logo eighties shiny smooth
@@ -93,13 +92,13 @@ const KIN = Object.entries({
   bridge: 'c.goldengate p.golden-gate-bridge p.city-skyline p.city-at-night',
   water: 'c.f-pool c.splash c.f-rain p.ocean-sunset p.tropical-beach p.ship-at-sea p.dolphin p.mountain-lake c.goldengate',
   people: 'c.dancer c.tvad c.phone c.devils c.singalong c.marketst p.handshake p.staff-meeting p.kids-soccer p.family-picnic p.family-hike p.hiker-and-child',
-  desk: 'p.office-cubicle p.desk-computer p.keyboard c.phone g.GRID g.CUBE',
+  desk: 'p.office-cubicle p.desk-computer p.keyboard c.phone g.GRID',
   animal: 'c.cat c.bert p.labrador-dog p.tabby-cat p.white-horse p.bald-eagle p.dolphin',
   land: 'p.sunflowers p.forest-trail p.sand-dunes p.mountain-lake p.mountain-train p.white-horse p.family-hike p.cars-on-road p.hiker-and-child',
   sky: 'p.ocean-sunset p.jumbo-jet p.bald-eagle p.the-moon p.sand-dunes',
   space: 'p.earth-from-space p.shuttle-launch p.astronaut p.the-moon p.galaxy g.STARS g.TUNNEL g.GLOBE',
   food: 'p.fruit p.vegetables p.bread-basket p.dinner-plate p.coffee-cup',
-  light: 'g.PLASMA g.CYCLE g.TUNNEL g.STARS g.NOISE g.CUBE g.GRID g.SWOOP g.GLOBE g.FLARE g.LASER c.f-fire',
+  light: 'g.PLASMA g.CYCLE g.TUNNEL g.STARS g.NOISE g.GRID g.SWOOP g.GLOBE g.FLARE g.LASER c.f-fire',
   channel: 'c.f-ident c.f-weather c.f-flag c.f-countdown c.tvad g.BARS g.NOISE',
 }).map(([, l]) => new Set(l.split(' ')));
 const kin = (/** @type {string} */ a, /** @type {string} */ b) => KIN.some(q => q.has(a) && q.has(b));
@@ -110,9 +109,9 @@ const SECS = /** @type {Record<string, number>} */ ({ citynight: 5.4, splash: 5.
 /** the beats a clip is given, so that it goes round with the bars of the song: 4, 8, 16 or 32, whichever is nearest its own time. The countdown has a number for each beat @param {string} clip @param {number} bpm */
 const beatsOf = (clip, bpm) => { if (clip === 'f-countdown') return 8; const own = (SECS[clip] || (clip.startsWith('f-') ? 5.33 : 8)) * bpm / 60; return [4, 8, 16, 32].sort((a, b) => Math.abs(Math.log(a / own)) - Math.abs(Math.log(b / own)))[0]; };
 /** what a thing in a film shows, as a key, or '' @param {any} o */
-const key = o => o?.kind === 'CLIP' && !o.tapePrint ? 'c.' + o.clip : o?.kind === 'PHOTO' ? 'p.' + String(o.photo).replace(/\.\w+$/, '') : o?.kind === 'VSE' ? 'g.' + o.gen : '';
+const key = o => o?.kind === 'CLIP' && !o.tapePrint ? 'c.' + o.clip : o?.kind === 'PHOTO' ? 'p.' + String(o.photo).replace(/\.\w+$/, '') : o?.kind === 'PATTERN' ? 'g.' + o.gen : '';
 /** the thing that shows a key, without where it stands @param {string} k */
-const thing = k => { const name = k.slice(2); return k[0] === 'c' ? { kind: 'CLIP', clip: name } : k[0] === 'p' ? { kind: 'PHOTO', photo: name + '.png' } : { kind: 'VSE', gen: name }; };
+const thing = k => { const name = k.slice(2); return k[0] === 'c' ? { kind: 'CLIP', clip: name } : k[0] === 'p' ? { kind: 'PHOTO', photo: name + '.png' } : { kind: 'PATTERN', gen: name }; };
 
 /** a colour as three numbers, 0 to 1 @param {string} hex */
 const rgb = hex => { const n = parseInt(String(hex || '#000').slice(1), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => v / 255); };
@@ -129,7 +128,7 @@ function lightOf(sc, o) {
 }
 
 /** what a thing can be, and the changes a scene can come in by that are not a glitch (those have small letters, and a library of their own) */
-const KINDS = 'VSE CLIP SOLID3D LYRICS TEXT BOX CIRCLE RING STAR POLY LINE CUBE3D TORUS3D SPHERE3D PYRAMID3D WAVE BARSEQ PHOTO MOVING SCENE'.split(' ');
+const KINDS = 'PATTERN CLIP LYRICS TEXT BOX CIRCLE RING STAR POLY LINE WAVE BARSEQ PHOTO MOVING SCENE'.split(' ');
 const MODES = 'CUT,CROSSFADE,DIP BLACK,DIP WHITE,JPEG,JPEG TABLES,JPEG FLOOD,JPEG TEAR,MOSH,WIPE L,WIPE R,WIPE U,WIPE D,WIPE DIAG,IRIS IN,IRIS OUT,DIAMOND,CLOCK,BARN DOOR,BLINDS H,BLINDS V,CHECKER,STAR,SPIRAL,SLIDE L,ZOOM,ROW TEAR,BLOCK HOLD,SIGNAL SMEAR'.split(',');
 const FONTS = ['SANS', 'WIDE', 'SERIF', 'MONO', 'TECH', 'STENCIL', 'ROUND'], LETTERS = ['CHROME', 'NEON', 'SOLID', 'SHADOW', 'OUTLINE'], TONES = ['RAW', 'TINT', 'VHS', 'KALEID', 'DUOTONE'];
 /** why there is no such picture, or '' @param {any} o a thing, or some of its settings */

@@ -85,26 +85,6 @@ motion.air layer=0
 
 See *Four Corners*, *Pendulum Wave* and *Paper Iris*.
 
-## Solid shapes
-
-`solid.add` adds a shape with depth to a scene. The kinds are `CUBE`, `BALL`, `TUBE`, `CONE`, `RING`, `LATHE`, `LETTER`, `TEAPOT` and `CHART`.
-
-```spl
-song.init
-motion.new bars=2 palette=[[1, 1, 1, 3], [2, 8, 8, 14]]
-motion.bg value=1
-solid.add kind="CUBE" x=160 y=100 width=120 colour=168
-solid.spin turns=1
-solid.cam key="pitch" value=18
-motion.air layer=0
-```
-
-- [`solid.spin`](ref/cmd-sound.md#solid-spin) turns the shape that was added last a whole number of times in the scene.
-- [`solid.cam`](ref/cmd-sound.md#solid-cam) moves the eye. `pitch` looks down and `eye` is the distance.
-- [`solid.light`](ref/cmd-sound.md#solid-light) moves two lights, and [`solid.amb`](ref/cmd-sound.md#solid-amb) sets the light that comes from everywhere.
-
-See *Spinning Solid* and *Growing Chart*.
-
 ## Titles
 
 `vid.title` makes a scene of words.

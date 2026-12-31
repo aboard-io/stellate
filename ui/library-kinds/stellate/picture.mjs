@@ -48,7 +48,7 @@ export function read({text}) {
   for (const {word: id, args, sets} of s.commands) {
     if (shapes.has(id)) lines.add(shapes.get(id));
     if (id === 'caption') lines.add(join(['Caption', args[0]], ' · '));
-    if (id === 'motion.add' || id === 'solid.add') {
+    if (id === 'motion.add') {
       lines.add(join([sets.kind, sets.chart, sets.text], ' · '));
     }
   }

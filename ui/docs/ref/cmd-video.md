@@ -24,7 +24,7 @@ Table: Commands on this page
 | [`film.look`](#film-look) | Gives the whole film another look: other pictures, colors and letters in every scene, by the rules of the look. |
 | [`film.move`](#film-move) | Moves scene `i` to another place in the film. |
 | [`film.place`](#film-place) | Moves a thing to a beat or a layer of the scene, or sets how long it lasts. |
-| [`film.put`](#film-put) | Puts a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a solid. |
+| [`film.put`](#film-put) | Puts a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a shape. |
 | [`film.rate`](#film-rate) | Sets how fast a clip plays and which way it runs. |
 | [`film.remove`](#film-remove) | Takes scene `i` out of the film. |
 | [`film.reset`](#film-reset) | Takes back all that was changed by hand in one scene, or in one thing of it, so that it is as the film was made. |
@@ -167,6 +167,12 @@ Table: Commands on this page
 | [`vid.x`](#vid-x) | Moves a layer to the left or the right. |
 | [`vid.y`](#vid-y) | Moves a layer up or down. |
 | [`vid.zoom`](#vid-zoom) | Sets the size of a layer around its middle. |
+| [`video.clip`](#video-clip) | Edits a clip in beats from the start of the song. |
+| [`video.route`](#video-route) | Connects a movement source to a numeric setting. |
+| [`video.set`](#video-set) | Changes one picture setting by its address. |
+| [`video.signal`](#video-signal) | Connects a source to an input. |
+| [`video.stage`](#video-stage) | Edits an insert with up to eight stages. |
+| [`video.track`](#video-track) | Adds, reorders or removes a picture layer. |
 
 ## film.add
 
@@ -370,7 +376,7 @@ Table: Arguments of film.key
 | `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `at` | number | Yes |  |  | The beat from the start of the thing, from 0 through its length. For a title starting on beat 8, `at=2` falls on beat 10 of the scene. |
-| `pose` | map | No |  |  | `x` and `y` give the center and `w` and `h` give the size, in percentages of the picture. `scale` and `opacity` are percentages. `rot` turns the picture. `rx` and `ry` turn a 3D shape about the X and Y axes. All three angles are in degrees. |
+| `pose` | map | No |  |  | `x` and `y` give the center and `w` and `h` give the size, in percentages of the picture. `scale` and `opacity` are percentages. `rot` turns the picture in degrees. |
 | `ease` | string | No |  |  | How the picture moves from this key to the next. Choose `"LINEAR"`, `"SMOOTH"`, `"EASE IN"`, `"EASE OUT"`, `"BOUNCE"` or `"STEP"`. With `"STEP"` it jumps halfway between the keys. |
 | `off` | true or false | No |  |  | `true` removes the key. |
 
@@ -572,7 +578,7 @@ See also: [`film.look`](cmd-video.md#film-look), [`film.move`](cmd-video.md#film
 film.put scene=WHOLE thing=MAP
 ```
 
-Puts a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a solid.
+Puts a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a shape.
 
 Table: Arguments of film.put
 
@@ -856,7 +862,7 @@ Table: Arguments of film.spread
 Needs: a thing in the scene. Changes: the film or the pictures of the sections.
 
 ```spl alone
-film.put scene=0 thing={kind:"VSE",gen:"plasma",name:"Plasma",layer:3}
+film.put scene=0 thing={kind:"PATTERN",gen:"plasma",name:"Plasma",layer:3}
 film.spread scene=0 id=0
 ```
 
@@ -4176,6 +4182,185 @@ song.video: added a map
 ```
 
 See also: [`vid.x`](cmd-video.md#vid-x), [`vid.y`](cmd-video.md#vid-y), [`motion.home`](cmd-motion.md#motion-home).
+
+## video.clip
+
+```text
+video.clip action=TEXT track=WHOLE [id=WHOLE] [source=TEXT] [at=NUMBER] [length=NUMBER] [by=NUMBER] [other=WHOLE] [fadeIn=NUMBER] [fadeOut=NUMBER] [points=LIST]
+```
+
+Edits a clip in beats from the start of the song.
+
+Table: Arguments of video.clip
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `action` | string | Yes |  |  | Choose "add", "remove", "move", "trim", "split", "slip", "loop", "stretch", "fade", "crossfade", "copy" or "warp". |
+| `track` | whole number | Yes |  |  | The ID of the picture track. Read it from `song.videoLab.tracks`. |
+| `id` | whole number | No |  |  | The clip ID for an edit. |
+| `source` | string | No |  |  | Use "film", "words" or a source such as "camera:3", "scope:1", "synth:2", "photo:galaxy.png", "paint:0" or "clip:bert". |
+| `at` | number | No |  |  | Start or cut in beats. |
+| `length` | number | No |  |  | Length in beats. A loop of zero turns looping off. |
+| `by` | number | No |  |  | How many source beats to slip. |
+| `other` | whole number | No |  |  | The ID of the second, overlapping clip. |
+| `fadeIn` | number | No |  |  | Beats to reach full opacity. |
+| `fadeOut` | number | No |  |  | Beats to reach transparency. |
+| `points` | list | No |  |  | Pairs of elapsed beats and source beats. Both increase from zero. |
+
+```spl alone
+video.track action="add" name="Lights"
+video.clip action="add" track=1 source="camera:3" length=8
+video.clip action="split" track=1 id=2 at=3
+```
+
+```result
+song.videoLab.next: was 3, now 4
+song.videoLab.tracks[0].clips length: was 1, now 2
+```
+
+See also: [`video.track`](cmd-video.md#video-track), [`video.signal`](cmd-video.md#video-signal).
+
+## video.route
+
+```text
+video.route track=WHOLE target=TEXT by=TEXT [audio=WHOLE] [index=WHOLE] depth=NUMBER
+```
+
+Connects a movement source to a numeric setting.
+
+Table: Arguments of video.route
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The ID of the picture track. Read it from `song.videoLab.tracks`. |
+| `target` | string | Yes |  |  | The address of the setting. |
+| `by` | string | Yes |  |  | Choose "beat", "lfo", "envelope", "level", "band" or "note". |
+| `audio` | whole number | No |  |  | Sound track from 0, or -1 for the mix. |
+| `index` | whole number | No |  |  | The source number from 0. |
+| `depth` | number | Yes |  |  | Movement from -1 to 1. Zero removes the connection. |
+
+```spl alone
+video.track action="add" name="Lights"
+video.stage action="add" track=1 kind="feedback"
+video.route track=1 target="vid.lab.1.stage.2.zoom" by="level" audio=0 depth=0.25
+```
+
+```result
+song.videoLab.tracks[0].routes length: was 0, now 1
+```
+
+See also: [`video.stage`](cmd-video.md#video-stage), [`video.set`](cmd-video.md#video-set).
+
+## video.set
+
+```text
+video.set address=TEXT value=NUMBER|TEXT
+```
+
+Changes one picture setting by its address.
+
+Table: Arguments of video.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `address` | string | Yes |  |  | Start with `vid.lab.` and the layer ID. Follow it with the control name or the part, its ID and the control name. Inputs use the socket number. Use `vid.lab.shape` for "wide", "square" or "tall". |
+| `value` | number or string | Yes |  |  | A number or a choice. Wet and opacity run from 0 to 1. |
+
+```spl alone
+video.track action="add" name="Lights"
+video.stage action="add" track=1 kind="feedback"
+video.set address="vid.lab.1.stage.2.zoom" value=1.04
+```
+
+```result
+song.videoLab.tracks[0].stages[0].zoom: was 1.01, now 1.04
+```
+
+See also: [`video.stage`](cmd-video.md#video-stage), [`video.route`](cmd-video.md#video-route).
+
+## video.signal
+
+```text
+video.signal track=WHOLE socket=WHOLE source=TEXT
+```
+
+Connects a source to an input.
+
+Table: Arguments of video.signal
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The ID of the picture track. Read it from `song.videoLab.tracks`. |
+| `socket` | whole number | Yes |  |  | The input, from 0 to 3. |
+| `source` | string | Yes |  |  | Use "self", "feedback", another layer such as "track:2" or a clip source. Use an empty string to unplug. |
+
+```spl alone
+video.track action="add" name="Lights"
+video.signal track=1 socket=1 source="synth:2"
+```
+
+```result
+song.videoLab.tracks[0].signals length: was 1, now 2
+```
+
+See also: [`video.clip`](cmd-video.md#video-clip), [`video.set`](cmd-video.md#video-set).
+
+## video.stage
+
+```text
+video.stage action=TEXT track=WHOLE [id=WHOLE] [kind=TEXT] [to=WHOLE]
+```
+
+Edits an insert with up to eight stages.
+
+Table: Arguments of video.stage
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `action` | string | Yes |  |  | Use "add", "move" or "remove". |
+| `track` | whole number | Yes |  |  | The ID of the picture track. Read it from `song.videoLab.tracks`. |
+| `id` | whole number | No |  |  | The stage ID for an edit. |
+| `kind` | string | No |  |  | One of "feedback", "kaleidoscope", "warp", "color", "key", "echo", "analog", "edge", "tile", "words" or "paint". |
+| `to` | whole number | No |  |  | The new position in the chain, counting from 0. |
+
+```spl alone
+video.track action="add" name="Lights"
+video.stage action="add" track=1 kind="feedback"
+```
+
+```result
+song.videoLab.next: was 2, now 3
+song.videoLab.tracks[0].stages length: was 0, now 1
+```
+
+See also: [`video.signal`](cmd-video.md#video-signal), [`video.set`](cmd-video.md#video-set).
+
+## video.track
+
+```text
+video.track action=TEXT [track=WHOLE] [name=TEXT] [to=WHOLE]
+```
+
+Adds, reorders or removes a picture layer.
+
+Table: Arguments of video.track
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `action` | string | Yes |  |  | Use "add", "move" or "remove". |
+| `track` | whole number | No |  |  | The ID of the picture track. Read it from `song.videoLab.tracks`. |
+| `name` | string | No |  |  | A name for the new layer. |
+| `to` | whole number | No |  |  | The new position, counting from 0 at the back. |
+
+```spl alone
+video.track action="add" name="Lights"
+```
+
+```result
+song.videoLab: added a map
+```
+
+See also: [`video.clip`](cmd-video.md#video-clip), [`video.stage`](cmd-video.md#video-stage).
 
 ## Related topics
 

@@ -8358,3 +8358,17 @@ insert-key-hp-short = Low cut
 insert-key-hp-none = This effect has no sidechain low cut
 insert-no-key = This effect has no sidechain or second input
 insert-key-hp-tip = Cut bass from the sidechain only. Set to zero to turn off the filter.
+
+videolab-track = Edit a video track
+videolab-track-tip = Add, move or remove a layer. The bottom layer plays first.
+videolab-clip = Edit a video clip
+videolab-clip-tip = Place or cut a picture on a video track. Times are in beats.
+videolab-signal = Connect a picture
+videolab-signal-tip = Choose the source for one of the four inputs. Clear the source to unplug it.
+videolab-stage = Edit a video effect
+videolab-stage-tip = Add, move or remove a stage. A stage can mix in an earlier picture.
+videolab-set = Set a picture control
+videolab-set-tip = Set a track, clip, input or effect by its address.
+videolab-route = Move a picture control
+videolab-route-tip = Choose what moves this setting. Set the depth to zero to remove the connection.
+videolab-invalid = Check the track, source and setting. Connect stages in order.

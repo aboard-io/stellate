@@ -438,11 +438,12 @@ vid.inUse = s => !!(s && (s.video || s.tracks.some(t => ((t.vid || 0) | 0) > 0))
 /** @type {VidUi} */
 const VID_SHAPE = /** @type {any} */ (St.SHAPE).vid; // (os/core/state.js)
 // (by number, as the songs and the tests keep them: SETUP was MASTER, BLOCKS was CABLE; SOURCE is the channel's page)
-const viewLabels=/** @type {Record<string,string>} */ ({
-  CHANNELS:'MIX',TIMELINE:'SEQUENCE',SOLID:'3D',BLOCKS:'BROADCAST PLAYLIST',SOURCE:'GENERATOR SETTINGS'
-});
+/** @type {Record<string,string>} */
+const viewLabels = {
+  CHANNELS:'MIX',TIMELINE:'SEQUENCE',BLOCKS:'BROADCAST PLAYLIST',SOURCE:'GENERATOR SETTINGS'
+};
 vid.viewLabel=key=>viewLabels[key] || key;
-vid.VIEWS = ['CHANNELS', 'SETUP', 'CLIPS', 'CUES', 'WIPES', 'BLOCKS', 'SOURCE', 'LIBRARY', 'PAINT', 'MOTION', 'SOLID', 'TIMELINE']; // (TIMELINE, 2026-12-12: the cues drawn across the song's bars) // (PAINT: 43.18, os/app/paint.js)
+vid.VIEWS = ['CHANNELS', 'SETUP', 'CLIPS', 'CUES', 'WIPES', 'BLOCKS', 'SOURCE', 'LIBRARY', 'PAINT', 'MOTION', 'TIMELINE']; // (TIMELINE, 2026-12-12: the cues drawn across the song's bars) // (PAINT: 43.18, os/app/paint.js)
 vid.ui = () => U.vid || (U.vid = Object.assign({}, VID_SHAPE)); // (the shape the store declares, every field)
 // ======================================================================= clips (43.8): quantised, run-length coded
 // RGBA frames (320 x 200 x 4 bytes each) to a clip: the colours cut to 12 bits, the 255 most used a palette (index 0

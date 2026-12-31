@@ -515,7 +515,7 @@
       const o = t.card
         ? VP.make('CLIP:' + t.card.ref, { name: t.card.name, secs: t.card.secs })
         : VP.make(t.id);
-      const back = ['CLIP', 'PHOTO', 'VSE'].includes(o.kind);
+      const back = ['CLIP', 'PHOTO', 'PATTERN'].includes(o.kind);
       const order = back ? [3, 2, 1, 0] : [0, 1, 2, 3];
       const free = order.find(l => !overlaps(sc, l, at, to).length);
       // The opening song already uses all four layers. Keep both pictures reachable.

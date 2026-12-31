@@ -56,7 +56,7 @@ function scenes(g) {
 }
 
 // ======================================================================= where a thing is, by hand on the picture
-const fills = o => o.kind === 'VSE';
+const fills = o => o.kind === 'PATTERN';
 /** what is in hand on the picture: move it, its corner sizes it, the dot over it turns it. The other end is drawn faint, a line between */
 function stage(g, w, ht) {
   const { W: W0, H: H0 } = VE();
@@ -97,13 +97,13 @@ const NAMES = window.S88L10n.table(() => ({
 function ends(g) { const e = choice(msg('video-which-end-of-the-scene'), [['start', msg('video-at-the-start')], ['end', msg('video-at-the-end')]], K.end, v => { K.end = v; g.paint(); }); e.style.padding = '2px'; for (const b of e.children) b.style.cssText = 'min-height:28px;padding:0 10px'; return e; }
 function place(g) {
   const { sc, o } = now(); if (!o) return { id: 'vid.place', name: msg('video-where-it-is'), sections: [{ w: [2, 3, 3], body: () => h('p', { class: 'none' }, sc.objects.length ? msg('video-choose-something-in-this-scene-to') : msg('video-there-is-nothing-in-this-scene')) }] };
-  const E = VE(), a = o[K.end], k = o.kind, words = k === 'TEXT' || k === 'LYRICS', solid = /3D$/.test(k), drawnAs = solid || ['BOX', 'CIRCLE', 'STAR', 'POLY'].includes(k), pose = (f, label) => (v, id) => setThing({ [K.end]: { [f]: v } }, 'vid' + f + id, label), own = (f, label) => (v, id) => setThing({ [f]: v }, 'vid' + f + id, label), beats = v => msg('count-beats', { count: Math.round(v) });
-  const pick = (label, f, all) => list(g, label, all.map(v => [v, (NAMES[f] || {})[v] || g.nice(v)]), o[f], v => setThing({ [f]: v }, '', label.toUpperCase())), moves = ['x', 'y', 'scale', 'rot', 'opacity'].some(f => o.start[f] !== o.end[f]), coloured = !(k === 'VSE' || k === 'PHOTO' || (k === 'CLIP' && o.clipLook !== 'TINT' && o.clipLook !== 'DUOTONE')) || k === 'VSE';
+  const E = VE(), a = o[K.end], k = o.kind, words = k === 'TEXT' || k === 'LYRICS', drawnAs = ['BOX', 'CIRCLE', 'STAR', 'POLY'].includes(k), pose = (f, label) => (v, id) => setThing({ [K.end]: { [f]: v } }, 'vid' + f + id, label), own = (f, label) => (v, id) => setThing({ [f]: v }, 'vid' + f + id, label), beats = v => msg('count-beats', { count: Math.round(v) });
+  const pick = (label, f, all) => list(g, label, all.map(v => [v, (NAMES[f] || {})[v] || g.nice(v)]), o[f], v => setThing({ [f]: v }, '', label.toUpperCase())), moves = ['x', 'y', 'scale', 'rot', 'opacity'].some(f => o.start[f] !== o.end[f]), coloured = !(k === 'PATTERN' || k === 'PHOTO' || (k === 'CLIP' && o.clipLook !== 'TINT' && o.clipLook !== 'DUOTONE')) || k === 'PATTERN';
   return { id: 'vid.place', name: msg('video-where-it-is'), actsW: 210, acts: [ends(g)],
     sections: [{ w: [3, 4, 5], body: (w, ht) => stage(g, w, ht), list: [!fills(o) && knob(g, 'scale', msg('video-size'), a.scale, { min: 10, max: 300, def: 100, format: v => Units.percent(v) }, pose('scale', 'SIZE')), !fills(o) && knob(g, 'rot', msg('video-turn'), a.rot, { min: -180, max: 180, def: 0, mid: true, format: v => Units.degrees(v) }, pose('rot', 'TURN')), knob(g, 'opacity', msg('video-strength'), a.opacity, { def: 100, format: v => Units.percent(v) }, pose('opacity', 'STRENGTH')), h('div', { class: 'wrap' }, button(msg('video-hold-still'), () => { setThing({ end: copy(o.start) }, '', 'HOLD STILL'); g.paint(); }, { off: !moves, say: msg('video-the-same-at-the-end-as') }))] }],
     more: () => [{ name: msg('video-comes-and-goes'), list: [pick(msg('video-comes-in'), 'wipeIn', E.WIPE_IN_MODES), pick(msg('video-moves'), 'ease', E.EASE_MODES), knob(g, 'fadeIn', msg('video-fade-in'), o.fadeIn, { max: 16, def: 0, step: 1, format: beats }, own('fadeIn', 'FADE IN')), knob(g, 'fadeOut', msg('video-fade-out'), o.fadeOut, { max: 16, def: 0, step: 1, format: beats }, own('fadeOut', 'FADE OUT'))] },
       words && { name: msg('video-words'), list: [text(g, k === 'TEXT' ? msg('video-it-says') : msg('video-if-nothing-is-sung'), o.text || '', v => setThing({ text: v }, '', 'WORDS')), pick(msg('video-letters'), 'font', E.FONT_MODES), pick(msg('video-look'), 'look', E.LOOK_MODES), k === 'LYRICS' && pick(msg('video-set-as'), 'lyricStyle', E.LYRIC_STYLES)] },
-      { name: msg('video-look'), w: coloured ? [3, 3, 3] : null, body: coloured ? colours(g, msg('video-colour-of-it'), E.SWATCH_COLORS, o.color, c => setThing({ color: c }, '', 'COLOUR')) : null, list: [drawnAs && pick(msg('video-drawn'), 'style', solid ? E.STYLE_MODES : E.STYLE_MODES.slice(0, 4)), pick(msg('video-over-the-rest'), 'blend', E.BLEND_MODES), k === 'CLIP' && pick(msg('video-look'), 'clipLook', E.CLIP_LOOKS)] }].filter(Boolean) };
+      { name: msg('video-look'), w: coloured ? [3, 3, 3] : null, body: coloured ? colours(g, msg('video-colour-of-it'), E.SWATCH_COLORS, o.color, c => setThing({ color: c }, '', 'COLOUR')) : null, list: [drawnAs && pick(msg('video-drawn'), 'style', E.STYLE_MODES), pick(msg('video-over-the-rest'), 'blend', E.BLEND_MODES), k === 'CLIP' && pick(msg('video-look'), 'clipLook', E.CLIP_LOOKS)] }].filter(Boolean) };
 }
 
 // ======================================================================= what is in front of what

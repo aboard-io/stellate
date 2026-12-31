@@ -1567,8 +1567,6 @@ declare var S88SplFmt: { format(src: string): string };
 declare var S88SplLint: { lint(src: string, host: SplHost): { line: number, rule: string, bad: boolean, text: string }[] };
 /** an effect's program compiled to WebAssembly (ui/os/core/micro-wasm.js) */
 declare var S88MicroWasm: { canCompile(prog: Partial<MicroProg>): boolean; emit(prog: Partial<MicroProg>, o?: { srate?: number, simd?: boolean }): Uint8Array; compile(prog: Partial<MicroProg>, o?: { srate?: number, simd?: boolean }): unknown; SUPPORTED_OPS: string[] };
-/** a picture program as a GPU shader (ui/os/video/pix-shader.js) */
-declare var S88PixShader: Record<string, any>;
 /** an MP4's tables (ui/os/video/mp4.js) */
 declare var S88Mp4: any;
 /** films' pictures by their time (ui/os/video/footage.js) */

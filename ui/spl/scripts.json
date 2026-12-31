@@ -6164,7 +6164,7 @@
    "id": "80-vector",
    "name": "VECTOR LAB",
    "path": "spl/pictures/80-vector.spl",
-   "about": "Tilt the wire cage and watch the smaller cube turn the other way.",
+   "about": "Turn two squares in opposite directions.",
    "icon": "cube16",
    "gallery": "1980s Loops"
   },
@@ -6182,13 +6182,6 @@
    "path": "spl/pictures/brickwork.spl",
    "about": "Pause the flight, line up the seams and shift every other row",
    "icon": "rx:BUILD"
-  },
-  {
-   "id": "chart",
-   "name": "GROWING CHART",
-   "path": "spl/pictures/chart.spl",
-   "about": "Watch the bars rise in sequence. Move Rise from four beats to eight and compare the timing.",
-   "icon": "eqBands"
   },
   {
    "id": "diamonds",
@@ -6320,13 +6313,6 @@
    "gallery": "Optical Toys"
   },
   {
-   "id": "solid",
-   "name": "SPINNING SOLID",
-   "path": "spl/pictures/solid.spl",
-   "about": "Pause the turn and drag Light. Watch the highlight cross the pot while the wire stays the same colour.",
-   "icon": "cube16"
-  },
-  {
    "id": "spiral",
    "name": "SPIRAL",
    "path": "spl/pictures/spiral.spl",
@@ -6388,7 +6374,7 @@
    "id": "tv-news",
    "name": "EVENING NEWS",
    "path": "spl/pictures/tv-news.spl",
-   "about": "A wire globe turns behind the headline. Hold the title long enough to read it aloud twice.",
+   "about": "Two rings turn behind a headline. Read the words aloud twice.",
    "icon": "quarterTurn",
    "gallery": "1980s Broadcast"
   },

@@ -205,6 +205,11 @@ const remapNames = (s, map, room = s) => { // (room: the song with what the mach
     }
     return { ...v, moves };
   };
+  if (s.videoLab) {
+    const lab = root.S88VideoLab || require('./video-lab.js');
+    const next = lab.remap(s.videoLab, map);
+    if (!O.equal(next, s.videoLab)) ops.push(O.set(['videoLab'], next));
+  }
   const raster=s.optics?.raster;
   if (raster) {
     const next=follow(raster);
@@ -303,7 +308,7 @@ E.leaveRoom = s => {
 // Shared by commands which can remove a track, including a generated voice
 // or a seated player. follows and remapScenes also repair references to it.
 E.removeTrackWrites = ['tracks', 'scenes', 'sections', 'zones', 'transformLinks', 'automation',
-  'buses.*.inserts', 'mix.inserts', 'loss.*.inserts', 'film', 'optics', 'score', 'labs.builder',
+  'buses.*.inserts', 'mix.inserts', 'loss.*.inserts', 'film', 'videoLab', 'optics', 'score', 'labs.builder',
   'remix.target', 'tapeTable.from', 'video', 'loops.*.track', 'band'];
 E.removeTrack = (s, i) => {
   if (s.tracks.length <= 1 || !s.tracks[i]) return [];

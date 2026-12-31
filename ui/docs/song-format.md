@@ -111,6 +111,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `console` | object, or `null` | none | The console the song is mixed through, by name, and how far, 0 to 100: the Mix page chooses it |
 | `mix` | object | none | The master strip: see [Master strip](#master-strip) |
 | `optics` | object, open, or `null` | none | The Table's dial movements. Each entry in `sways` gives the slot, dial, LFO and amount, in that order |
+| `videoLab` | object | none | Picture tracks in paint order, their clips, effects, controls and motion sources |
 | `film` | any, or `null` | none | The film that the picture is made from. None is no film |
 | `video` | object, or `null` | none | The picture: see [Video](#video). None is no picture |
 | `zones` | list, 0 to 8 objects | empty | The key zones of the keyboard: see [Key zone](#key-zone) |
@@ -1636,37 +1637,26 @@ A variation changes how one appearance of a clip plays.
 | `bg` | whole number, 0 to 255 | 0 | The color of the background, as a place in the palette |
 | `track` | whole number, -1 to 31 | -1 | The track whose notes move the shapes. -1 is none |
 | `shapes` | list, 0 to 16 objects | required | The shapes: see the next table |
-| `cam` | object | none | The camera: `yaw`, `pitch` and `eye`, the distance |
-| `lights` | list of 2 objects | 2 | Two lights: `az`, `el` and `level` |
-| `amb` | whole number, 0 to 100 | 20 | The light that comes from everywhere |
-| `camKeys` | list, 0 to 32 objects | empty | Keys of the camera and the lights on the timeline |
 
 A shape has these fields.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `kind` | one of 16 names | required | The kind: LINE, BOX, OVAL, POLY, TEXT, SPRITE, CUBE, BALL, TUBE, CONE, RING, LATHE, LETTER, TEAPOT, MODEL or CHART |
+| `kind` | one of 6 names | required | LINE, BOX, OVAL, POLY, TEXT or SPRITE |
 | `col` | whole number, 0 to 255 | 1 | The color, as a place in the palette |
 | `fill` | 0 or 1 | 1 | Fills the shape |
 | `w` | whole number, 1 to 640 | 80 | The width |
 | `h` | whole number, 1 to 400 | 60 | The height |
 | `n` | whole number, 3 to 24 | 5 | The number of sides or points |
-| `pts` | list, 0 to 64 lists | empty | The points of a POLY or a LATHE, each an `x` and a `y` |
-| `text` | text, up to 24 characters | empty | The words of a TEXT or a LETTER |
+| `pts` | list, 0 to 64 lists | empty | The points of a POLY, each an `x` and a `y` |
+| `text` | text, up to 24 characters | empty | The words of a TEXT |
 | `fit` | whole number, 0 to 320 | 0 | The width that the words are made to fit. 0 is their own |
 | `clip` | whole number, 0 to 7 | 0 | The clip of a SPRITE |
 | `path` | list, 0 to 128 lists | empty | The points of a line that the shape moves along |
 | `follow` | 0 or 1 | 0 | Turns the shape to face along the path |
 | `vel` | whole number, 0 to 100 | 0 | How much the velocity of a note changes the size |
 | `pitch` | OFF, X, Y, PATH | `OFF` | What the pitch of a note moves |
-| `shade` | FLAT, SMOOTH, WIRE | `FLAT` | How a solid is shaded |
-| `dither` | 0 or 1 | 1 | Mixes two colors to shade between them |
 | `keys` | list, 1 to 32 objects | required | The poses on the timeline: see the next table |
-| `item` | text, up to 64 characters | empty | The model from the library, by its name |
-| `mesh` | text, up to 16384 characters | empty | A model that was brought in, packed as text |
-| `data` | text, up to 64 characters | empty | The numbers of a CHART, as text |
-| `chart` | PIE, BARS, LINE, AREA | `PIE` | The kind of chart |
-| `pull` | whole number, 0 to 8 | 1 | The slice of a pie that is pulled out. 0 is none |
 
 A key of a shape is a whole pose at a time.
 
@@ -1675,13 +1665,9 @@ A key of a shape is a whole pose at a time.
 | `t` | whole number, 0 to 256 | required | The time, in sixteenths |
 | `x` | whole number, -999 to 999 | 160 | The place across |
 | `y` | whole number, -999 to 999 | 100 | The place down |
-| `z` | whole number, -999 to 999 | 0 | The place in depth |
 | `s` | whole number, 1 to 1600 | 100 | The size, in percent |
 | `r` | whole number, -3600 to 3600 | 0 | The turn in its own plane, in degrees |
-| `rx` | whole number, -3600 to 3600 | 0 | The turn about the horizontal axis, in degrees |
-| `ry` | whole number, -3600 to 3600 | 0 | The turn about the vertical axis, in degrees |
 | `p` | whole number, 0 to 1000 | 0 | How far along the path, in thousandths |
-| `g` | whole number, 0 to 1000 | 1000 | How much of the shape is drawn, in thousandths |
 | `ease` | LINEAR, EASE IN, EASE OUT, BOTH, STEP, GLIDE, CURVE, RISE, FALL | `LINEAR` | How the shape moves to the next key |
 | `wait` | 0 or 1 | 0 | Holds the pose until the scene's track plays a note |
 

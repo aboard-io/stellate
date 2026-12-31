@@ -208,6 +208,7 @@ interface SongMix {
 }
 /** a song as it comes (a file, a factory record, a song being built): what readSong fills in may be missing */
 interface SongData {
+  videoLab?: PictureLab | null;
   /** the film: its own strip of scenes, or following the music (os/app/film.js) */
   film?: any;
   v?: number; name?: string; note?: string; id?: string; bpm?: number; swing?: number; swingDiv?: number; key?: number; scale?: string; tuning?: any; ref?: { n: number; hz: number } | null;
@@ -267,6 +268,7 @@ interface SampleZone {
 }
 /** A checked song before filling defaults. */
 interface RawSong {
+  videoLab?: PictureLab | null;
   v?: number; id?: string; name?: string; bpm?: number; seed?: number; curScene?: number;
   tracks?: Track[]; scenes?: Scene[]; sections?: Section[]; progs?: Prog[];
   key?: number; scale?: string; prog?: Exclude<SongData['prog'], undefined>; tables?: SongTable[]; perform?: object;
@@ -795,3 +797,39 @@ declare var S88_FROZEN: boolean | undefined;
 declare var S88Automata: S88AutomataApi;
 declare var S88SubLife: S88SubLifeApi;
 declare var S88SubTypes: S88SubTypesApi;
+
+// Picture IDs are stable across edits. Only audio inputs use sound track positions.
+type PictureSpec = Record<string, readonly [number, number, number, boolean?] | readonly string[]>;
+interface PictureSignal {
+  source: string; mode: string; level: number; cutoff: number; softness: number;
+}
+interface PictureClip {
+  id: number; source: string; at: number; len: number; offset: number; rate: number;
+  loop: number; fadeIn: number; fadeOut: number; inElapsed: number; outElapsed: number;
+  warp: [number, number][];
+  words?: Record<string, string | number>;
+}
+interface PictureStage {
+  id: number; kind: string; on: number; wet: number; cross: number;
+  [key: string]: string | number;
+}
+interface PictureRoute {
+  target: string; by: string; track: number; index: number; depth: number;
+}
+interface PictureTrack {
+  id: number; name: string; mute: number; solo: number; opacity: number; blend: string;
+  x: number; y: number; size: number; turn: number;
+  clips: PictureClip[]; signals: PictureSignal[]; stages: PictureStage[]; routes: PictureRoute[];
+}
+interface PictureLab { shape: string; next: number; tracks: PictureTrack[] }
+interface PictureControl { owner: object; key: string; spec: PictureSpec[string] }
+declare var S88VideoLab: {
+  kinds: Record<string, PictureSpec>;
+  defaults(spec: PictureSpec): Record<string, string | number>;
+  valid(lab: unknown, tracks: number): lab is PictureLab;
+  control(track: PictureTrack, address: string): PictureControl | null;
+  remap(lab: PictureLab, map: (index: number) => number): PictureLab;
+  opacity(clip: PictureClip, local: number): number;
+  sourceBeat(clip: PictureClip, local: number): number;
+  cut(clip: PictureClip, from: number, to: number): PictureClip;
+};

@@ -27,7 +27,7 @@ again(2, 0, 4)
 # ---- the picture: moving patterns, and what plays them
 def moving(name, gen, layer, speed, light, blend)
   let at = {x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, rx: 0, ry: 0, opacity: light}
-  return {kind: "VSE", name: name, gen: gen, speed: speed, layer: layer, blend: blend, react: "OPAC", ease: "LINEAR", start: at, end: copy(at)}
+  return {kind: "PATTERN", name: name, gen: gen, speed: speed, layer: layer, blend: blend, react: "OPAC", ease: "LINEAR", start: at, end: copy(at)}
 end
 
 let plasma = moving("Plasma", "PLASMA", 3, 40, 65, "NORMAL")

@@ -1349,30 +1349,6 @@
  "sel.velocity": {
   "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.all\nsel.velocity velocity=51"
  },
- "solid.add": {
-  "src": "motion.new\nsolid.add item=\"FOOD/CANDY\""
- },
- "solid.amb": {
-  "src": "motion.new\nsolid.amb value=84"
- },
- "solid.camEase": {
-  "src": "motion.new\nsolid.camKey\nsolid.camEase value=7"
- },
- "solid.camKey": {
-  "src": "motion.new\nsolid.camKey"
- },
- "solid.data": {
-  "src": "motion.new\nsolid.add kind=\"CHART\"\nsolid.data value=\"5 3\""
- },
- "solid.import": {
-  "src": "solid.import"
- },
- "solid.light": {
-  "src": "motion.new\nsolid.light light=1 key=\"level\" value=40"
- },
- "solid.spin": {
-  "src": "motion.new\nsolid.add kind=\"CUBE\"\nsolid.spin turns=2"
- },
  "song.bpm": {
   "src": "song.bpm value=207"
  },

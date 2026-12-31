@@ -193,14 +193,14 @@
   "motion.set": {
    "about": "Sets one property of the selected shape that stays the same for the whole scene.",
    "args": {
-    "key": "The property: \"col\" color, \"fill\", \"w\" width, \"h\" height, \"face\" typeface, \"n\" sides, \"clip\" the slot a SPRITE shows, \"follow\", \"vel\" or \"pitch\". Solids add \"chart\", \"pull\", \"shade\" and \"dither\".",
+    "key": "The property: \"col\" color, \"fill\", \"w\" width, \"h\" height, \"face\" typeface, \"n\" sides, \"clip\" the slot a SPRITE shows, \"follow\", \"vel\" or \"pitch\".",
     "value": "The setting. Colors run from 0 to 255, \"w\" from 1 to 640, \"h\" from 1 to 400, \"n\" from 3 to 24, \"clip\" from 0 to 7 and \"vel\" from 0 to 100. \"fill\" and \"follow\" take 0 or 1."
    },
    "needs": "a selected shape that has the property.",
    "errors": "Refused when the shape has no such property: a BOX has no \"face\".",
    "notes": [
     "\"vel\" is how far the loudness of a note scales each move. \"pitch\" lets the newest note pick the place: 0 off, 1 across, 2 up, 3 along the path. Both listen to the track from `motion.track`.",
-    "\"follow\" at 1 turns the shape to face along its path. \"pull\" is the slice of a pie that stands out, \"shade\" is 0 flat, 1 smooth or 2 wire."
+    "\"follow\" at 1 turns the shape to face along its path."
    ],
    "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.set key=\"col\" value=9",
    "see": [
@@ -210,11 +210,11 @@
    ]
   },
   "motion.text": {
-   "about": "Sets the words of the selected TEXT shape or LETTER solid.",
+   "about": "Sets the words of the selected TEXT shape.",
    "args": {
-    "value": "The words, up to 24 characters. A LETTER solid turns them into capitals and shows the first 8."
+    "value": "The words, up to 24 characters."
    },
-   "needs": "a selected TEXT shape or LETTER solid.",
+   "needs": "a selected TEXT shape.",
    "example": "motion.new\nmotion.add kind=\"TEXT\"\nmotion.text value=\"Side Two\"",
    "see": [
     "motion.add",
@@ -252,13 +252,9 @@
    "args": {
     "x": "The place from the left edge in pixels.",
     "y": "The place from the top edge in pixels.",
-    "z": "The depth of a solid.",
     "s": "The size in percent.",
     "r": "The turn in degrees, from -3600 to 3600, so a shape can turn ten times.",
-    "rx": "The tilt of a solid in degrees.",
-    "ry": "The swing of a solid in degrees.",
-    "p": "The place along the path from `motion.path`, from 0 at its start to 1000 at its end.",
-    "g": "How much of a CHART is drawn."
+    "p": "The place along the path from `motion.path`, from 0 at its start to 1000 at its end."
    },
    "needs": "a selected shape with fewer than 32 keys, or with a key at the cursor.",
    "notes": "A value that is left out keeps what the shape has at that moment. A key that stands at the cursor is replaced.",
@@ -272,17 +268,13 @@
    "ranges": {
     "x": "-999 to 999",
     "y": "-999 to 999",
-    "z": "-999 to 999",
-    "s": "1 to 1600",
-    "rx": "-3600 to 3600",
-    "ry": "-3600 to 3600",
-    "g": "0 to 1000"
+    "s": "1 to 1600"
    }
   },
   "motion.pose": {
    "about": "Sets one number of the pose at the cursor, and saves a key there if there is none.",
    "args": {
-    "key": "The number: \"x\", \"y\", \"s\" size or \"r\" turn. A shape with a path has \"p\", a solid has \"z\", \"rx\" and \"ry\", and a CHART has \"g\".",
+    "key": "Use \"x\" or \"y\" for position, \"s\" for size, \"r\" for rotation and \"p\" for distance along a path.",
     "value": "The setting: \"x\" from -200 to 520, \"y\" from -200 to 400, \"s\" from 1 to 800 percent, \"r\" from -1440 to 1440 degrees."
    },
    "needs": "a selected shape that has the number.",
@@ -336,11 +328,11 @@
    ]
   },
   "motion.points": {
-   "about": "Gives a POLY its own corners, or a LATHE solid its own outline.",
+   "about": "Gives a POLY its own corners.",
    "args": {
-    "pts": "A list of points, each a list of x and y in pixels from the middle of the shape. A POLY takes 3 to 64 corners and a LATHE takes 2 to 16. An empty list goes back to the regular shape."
+    "pts": "A list of points, each a list of x and y in pixels from the middle of the shape. A POLY takes 3 to 64 corners. An empty list goes back to the regular shape."
    },
-   "needs": "a selected POLY shape or LATHE solid.",
+   "needs": "a selected POLY shape.",
    "example": "motion.new\nmotion.add kind=\"POLY\" width=80 height=80\nmotion.points points=[[0, -40], [40, 30], [0, 10], [-40, 30]]",
    "see": [
     "motion.add",
@@ -369,7 +361,7 @@
   }
  },
  "about": "The `motion` commands draw animated scenes for the video layers. A scene is a stage of 320 by 200 pixels with up to 16 shapes, and each shape moves between poses that are saved at keys on a timeline.",
- "intro": "A new scene starts empty: make one with `motion.new`, add shapes with `motion.add`, and send the scene to a layer with `motion.air`. The commands work on the selected scene and the selected shape. Time inside a scene is counted in sixteenth notes from 0, so a bar holds 16. The middle of the stage is x 160, y 100, and y grows downward. A pose is saved where the cursor stands, which `motion.at` moves. Solids with depth, the camera and the lights have their own commands, which start with `solid`.",
+ "intro": "A new scene starts empty: make one with `motion.new`, add shapes with `motion.add`, and send the scene to a layer with `motion.air`. The commands work on the selected scene and the selected shape. Time inside a scene is counted in sixteenth notes from 0, so a bar holds 16. The middle of the stage is x 160, y 100, and y grows downward. A pose is saved where the cursor stands, which `motion.at` moves.",
  "guide": [
   "video",
   "pictures"

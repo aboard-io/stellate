@@ -102,9 +102,10 @@ A.designDraft = (p, source, statements) => {
       else if (expr.k === 'neg' && expr.a.k === 'lit' && typeof expr.a.v === 'number') a[key] = -expr.a.v;
       else return { controls, line: s.line, error: 'Apply to evaluate calculated controls.' };
     }
-    const control=panelControl(a,count,p);
+    const args = C.argsIn(s.id, a);
+    const control = panelControl(args, count, p);
     if (!control) return { controls, line: s.line, error: 'Check the knob number, label, group and scale.' };
-    controls[a.k] = { ...control, order: controls[a.k]?.order ?? Object.keys(controls).length };
+    controls[args.k] = { ...control, order: controls[args.k]?.order ?? Object.keys(controls).length };
   }
   return { controls };
 };
