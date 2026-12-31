@@ -3,12 +3,6 @@
 (function () {
 'use strict';
 const { h } = window.S88Plain;
-// The standalone track face uses this curve without opening a song editor.
-window.S88Plain.filterPlot = {
-  get types() { return window.S88.FILTERS; },
-  uses: (type, field) => window.S88.filterUses(type, field),
-  curve: (...args) => window.S88D.filterCurve(...args)
-};
 const svg = (d, c) => h('span', { class: 'pic',
   html: `<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke"></path></svg>` });
 

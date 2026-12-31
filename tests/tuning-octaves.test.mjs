@@ -91,5 +91,13 @@ ok('a chord and an arpeggio drawn by hand are the tuning\'s', () => {
   const c = { ...C.ctx(), s, tr: s.tracks[0], t: 0, k: 0 }, made = A.noteChordAt(0, 60, c).notes; M.song = was;
   assert.deepEqual(made.slice(0, 3), [60, 70, 78]);
 });
+const { default: labels } = await import('../ui/music-labels.js');
+ok('the names on the page are the tuning\'s, as the commands\' are', () => {
+  const was = M.song.tuning;
+  const twelve = labels.noteName(72, true);
+  M.song.tuning = T.read('19 equal').t;
+  assert.notEqual(labels.noteName(72, true), twelve);
+  M.song.tuning = was;
+});
 console.log(done + ' passed');
 process.exit(0);
