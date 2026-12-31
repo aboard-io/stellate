@@ -21,7 +21,10 @@ const PRESET_VIEWS = {
 };
 
 const LFO_DIVS = [64, 32, 16, 8, 4, 2, 1, 0.5, 0.25];
-const LFO_DIV_LABELS = ['16 bars', '8 bars', '4 bars', '2 bars', '1 bar', '1/2', '1/4', '1/8', '1/16'];
+const division = (/** @type {number} */ rate) => {
+  const beats = LFO_DIVS[clamp(Math.round(rate / 100 * 8), 0, 8)] ?? 4;
+  return beats >= 4 ? msg('count-bars', { count: beats / 4 }) : '1/' + 4 / beats;
+};
 
 /** Pure 3D LFO evaluator matching Stage.cpp::spaceLfoAt sample-for-sample.
  * @param {SpaceLfo} lfo @param {number} beats @param {number} seconds @returns {[number, number, number]} */
@@ -220,7 +223,7 @@ function create(o) {
   }
 
   /** @typedef {{ sx: number; sy: number; cz: number; scale: number }} ProjPt */
-  /** @typedef {{ v: SpaceCubeVoice; anchor: ProjPt; live: ProjPt; floor: ProjPt; r: number; elevBtn: { sx: number; sy: number } | undefined; wx: number; wy: number; wz: number }} ProjVoice */
+  /** @typedef {{ v: SpaceCubeVoice; stack: SpaceCubeVoice[]; badge?: {x:number; y:number; w:number; h:number}; anchor: ProjPt; live: ProjPt; floor: ProjPt; r: number; elevBtn: { sx: number; sy: number } | undefined; wx: number; wy: number; wz: number }} ProjVoice */
   /** @type {ProjVoice[]} */
   let lastProjected = [];
 
@@ -246,9 +249,21 @@ function create(o) {
       const baseR = v.drum ? 11 : 14;
       const r = clamp(baseR * (live.scale / 110), v.drum ? 9 : 11, v.drum ? 16 : 21);
       const elevBtn = v.selected ? { sx: anchor.sx, sy: anchor.sy - r - 18 } : undefined;
-      out.push({ v, anchor, live, floor, r, elevBtn, wx, wy, wz });
+      out.push({ v, stack: [], anchor, live, floor, r, elevBtn, wx, wy, wz });
     }
-    out.sort((a, b) => b.live.cz - a.live.cz); // back-to-front
+    // Collapse only the marks, never the song positions. Keep the original
+    // roster order for cycling, even when selection changes the paint order.
+    out.sort((a, b) => Number(a.v.selected) - Number(b.v.selected) || b.live.cz - a.live.cz);
+    /** @type {ProjVoice[]} */
+    const fronts = [];
+    for (let i = out.length - 1; i >= 0; --i) {
+      const p = out[i];
+      if (!p) continue;
+      const front = fronts.find(q => Math.hypot(p.live.sx - q.live.sx, p.live.sy - q.live.sy) < p.r + q.r + 3);
+      if (front) front.stack.push(p.v);
+      else { p.stack.push(p.v); fronts.push(p); }
+    }
+
     lastProjected = out;
     return out;
   }
@@ -285,6 +300,8 @@ function create(o) {
         btn = created;
       }
       btn.setAttribute('aria-label', p.v.name);
+      if (p.stack.length > 1) btn.setAttribute('aria-description', msg('cube-stack-tip', { count: p.stack.length }));
+      else btn.removeAttribute('aria-description');
       btn.setAttribute('aria-valuenow', String(Math.round(p.v.x)));
       btn.setAttribute('aria-valuetext', msg('cube-at', { name: p.v.name, pan: Math.round(p.v.x), height: Math.round(p.v.height), depth: Math.round(p.v.depth) }));
       btn.style.left = (p.anchor.sx - 18).toFixed(1) + 'px';
@@ -301,6 +318,11 @@ function create(o) {
     for (let i = lastProjected.length - 1; i >= 0; --i) {
       const p = lastProjected[i];
       if (p?.elevBtn && Math.hypot(x - p.elevBtn.sx, y - p.elevBtn.sy) <= 16) return { kind: 'elev', p };
+    }
+    // The count and the orb share a tap target.
+    for (const p of lastProjected) {
+      const b = p.badge;
+      if (b && Math.abs(x - b.x) <= b.w && Math.abs(y - b.y) <= b.h) return { kind: 'orb', p };
     }
     // Check orbs front-to-back (anchor or live orb)
     for (let i = lastProjected.length - 1; i >= 0; --i) {
@@ -349,6 +371,7 @@ function create(o) {
   canvas.addEventListener('dblclick', (/** @type {MouseEvent} */ ev) => {
     const hit = hitTest(ev);
     if (hit.p) {
+      if (hit.p.stack.length > 1) return;
       const v = hit.p.v;
       if (Math.abs(v.height) > 1) o.place(v.strip, { height: 0 }, 'sc-dbl-' + (++dragSeq));
       else o.place(v.strip, { x: 0, height: 0 }, 'sc-dbl-' + (++dragSeq));
@@ -382,7 +405,11 @@ function create(o) {
     }
 
     // Drag a voice orb in 3D (or its vertical height handle)
-    const v0 = hit.p.v;
+    const { v: v0, stack } = hit.p;
+    if (stack.length > 1) {
+      const order = o.voices().map(v => v.key);
+      stack.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+    }
     const isElev = hit.kind === 'elev';
     const refScale = hit.p.anchor.scale;
     const startX = ev.clientX, startY = ev.clientY;
@@ -406,8 +433,11 @@ function create(o) {
       },
       end() {
         canvas.style.cursor = 'grab';
-        if (!moved) o.choose(v0.strip);
-        else o.done();
+        if (moved) o.done();
+        else if (!isElev && v0.selected && stack.length > 1) {
+          const next = stack[(stack.indexOf(v0) + 1) % stack.length];
+          if (next) o.choose(next.strip);
+        } else o.choose(v0.strip);
       },
       cancel() {
         canvas.style.cursor = 'grab';
@@ -525,10 +555,6 @@ function create(o) {
     ctx.strokeStyle = '#1d5bff';
     ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.arc(earPt.sx, earPt.sy, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#1c1e21';
-    ctx.font = '600 10px system-ui, -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(msg('stage-ear'), earPt.sx, earPt.sy + 20);
     ctx.restore();
 
     // 4. Project & draw all voices inside the translucent cube (back-to-front!)
@@ -544,7 +570,7 @@ function create(o) {
       const meter = clamp(o.meter(v.strip) || 0, 0, 1);
 
       ctx.save();
-      if (dimmed) ctx.globalAlpha = 0.42;
+      if (dimmed && !isSel) ctx.globalAlpha = 0.42;
 
       // 4a. 3D LFO Trajectory Ribbon around this voice
       if (v.lfo && v.lfo.shape > 0 && v.lfo.size > 0) {
@@ -617,6 +643,9 @@ function create(o) {
         ctx.lineWidth = 2.5;
         ctx.stroke();
       }
+
+      // Keep the individual paths and floor pins behind a shared orb.
+      if (!p.stack.length) { ctx.restore(); continue; }
 
       // 4d. Translucent Luminous Voice Orb
       const grad = ctx.createRadialGradient(live.sx - r * 0.32, live.sy - r * 0.35, r * 0.15, live.sx, live.sy, r);
@@ -695,21 +724,6 @@ function create(o) {
         ctx.stroke();
       }
 
-      // 4g. Readable Name Pill beside the orb
-      ctx.font = `${isSel ? '700' : '600'} 11px system-ui, -apple-system, sans-serif`;
-      const label = v.name.length > 12 ? v.name.slice(0, 11) + '…' : v.name;
-      const tw = ctx.measureText(label).width;
-      const px = live.sx - tw * 0.5 - 5, py = live.sy + r + 4;
-      ctx.fillStyle = isSel ? col : 'rgba(248, 250, 251, 0.88)';
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(px, py, tw + 10, 16, 4);
-      else ctx.rect(px, py, tw + 10, 16);
-      ctx.fill();
-      ctx.fillStyle = isSel ? '#ffffff' : '#1c1e21';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(label, live.sx, py + 8.5);
-
       ctx.restore();
     }
 
@@ -732,6 +746,63 @@ function create(o) {
     }
     ctx.restore();
 
+    // Give the chosen name first pick of clear space, above the glass.
+    // The listener and other names yield if no whole label fits.
+    const fronts = projected.filter(p => p.stack.length).reverse();
+    const occupied = fronts.flatMap(p => [
+      { x: p.live.sx, y: p.live.sy, w: p.r + 5, h: p.r + 5 },
+      ...(p.elevBtn ? [{ x: p.elevBtn.sx, y: p.elevBtn.sy, w: 11, h: 11 }] : [])
+    ]);
+    occupied.push({ x: earPt.sx, y: earPt.sy, w: 10, h: 10 });
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    /** @param {ProjPt} point @param {number} radius @param {string} text
+     * @param {boolean} selected @param {number} [extra] */
+    function caption(point, radius, text, selected, extra = 0) {
+      if (!ctx) return undefined;
+      ctx.font = '600 12px "Avenir Next", system-ui, sans-serif';
+      const limit = Math.max(24, Math.min(selected ? 240 : 108, cw - (o.small ? 120 : 66)));
+      const chars = Array.from(text);
+      const format = (/** @type {string} */ name) => extra ? msg('cube-stack', { name, count: extra }) : name;
+      if (chars.length > 64) chars.length = 64;
+      let label = format(chars.join('') === text ? text : chars.join('') + '…');
+      while (chars.length && ctx.measureText(label).width > limit) {
+        chars.pop();
+        label = format(chars.join('') + '…');
+      }
+      const w = ctx.measureText(label).width / 2 + 6, h = 10;
+      const margin = (o.small ? 54 : 27) + w;
+      const spots = [[0, radius + 17], [w + radius + 8, 0], [-w - radius - 8, 0], [0, -radius - 17]];
+      const options = spots.map(([dx, dy]) => ({
+        x: clamp(point.sx + (dx ?? 0), margin, cw - margin),
+        y: clamp(point.sy + (dy ?? 0), o.small ? 69 : 48, ch - 12), w, h
+      }));
+      // On a crowded stage, look further from the chosen orb.
+      if (selected) {
+        for (let y = ch - 12; y >= (o.small ? 69 : 48); y -= 22) {
+          for (const x of [cw / 2, margin, cw - margin]) options.push({ x, y, w, h });
+        }
+      }
+      const spot = options.find(q => !occupied.some(b => Math.abs(b.x - q.x) < b.w + w + 1 && Math.abs(b.y - q.y) < b.h + h + 1));
+      if (!spot) return undefined;
+      occupied.push(spot);
+      ctx.fillStyle = selected ? '#1c1e21' : 'rgba(248,250,251,.96)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(spot.x - w, spot.y - h, w * 2, h * 2, 5);
+      else ctx.rect(spot.x - w, spot.y - h, w * 2, h * 2);
+      ctx.fill();
+      ctx.fillStyle = selected ? '#ffffff' : '#1c1e21';
+      ctx.fillText(label, spot.x, spot.y);
+      return spot;
+    }
+    for (const p of fronts) {
+      const badge = caption(p.live, p.r, p.v.name, p.v.selected, p.stack.length - 1);
+      if (badge && p.stack.length > 1) p.badge = badge;
+    }
+    caption(earPt, 9, msg('stage-ear'), false);
+    ctx.restore();
+
     syncA11y();
     return true;
   }
@@ -746,12 +817,12 @@ function create(o) {
     const splitCtrl = o.split && sel.strip.t != null && sel.strip.pad == null && (sel.canSplit || sel.voiceIndex != null)
       ? (sel.voiceIndex != null
         ? [
-            h('button', { type: 'button', class: 'pl-b pl-q sc-mini', 'data-k': 'cube.vless', disabled: (sel.voiceCount || 2) <= 2, title: msg('cube-voices-less'), onclick: () => { if (sel.strip.t != null) o.split?.(sel.strip.t, Math.max(2, (sel.voiceCount || 4) - 1)); } }, '−'),
-            h('button', { type: 'button', class: 'pl-b pl-q sc-mini', 'data-k': 'cube.vmore', disabled: (sel.voiceCount || 2) >= 8, title: msg('cube-voices-more'), onclick: () => { if (sel.strip.t != null) o.split?.(sel.strip.t, Math.min(8, (sel.voiceCount || 4) + 1)); } }, '+'),
-            h('button', { type: 'button', class: 'pl-b pl-q sc-mini sc-split', 'data-k': 'cube.combine', title: msg('cube-combine-tip'), onclick: () => { selectedVoiceKey = ''; if (sel.strip.t != null) o.split?.(sel.strip.t, 0); } }, msg('cube-combine'))
+            h('button', { type: 'button', class: 'pl-b sc-mini', 'data-k': 'cube.vless', disabled: (sel.voiceCount || 2) <= 2, title: msg('cube-voices-less'), onclick: () => { if (sel.strip.t != null) o.split?.(sel.strip.t, Math.max(2, (sel.voiceCount || 4) - 1)); } }, '−'),
+            h('button', { type: 'button', class: 'pl-b sc-mini', 'data-k': 'cube.vmore', disabled: (sel.voiceCount || 2) >= 8, title: msg('cube-voices-more'), onclick: () => { if (sel.strip.t != null) o.split?.(sel.strip.t, Math.min(8, (sel.voiceCount || 4) + 1)); } }, '+'),
+            h('button', { type: 'button', class: 'pl-b sc-mini sc-split', 'data-k': 'cube.combine', title: msg('cube-combine-tip'), onclick: () => { selectedVoiceKey = ''; if (sel.strip.t != null) o.split?.(sel.strip.t, 0); } }, msg('cube-combine'))
           ]
         : [
-            h('button', { type: 'button', class: 'pl-b pl-q sc-mini sc-split', 'data-k': 'cube.split', title: msg('stage-split-tip'), onclick: () => { if (sel.strip.t != null) { selectedVoiceKey = `t${sel.strip.t}.v0`; o.split?.(sel.strip.t, -1); } } }, msg('stage-split'))
+            h('button', { type: 'button', class: 'pl-b sc-mini sc-split', 'data-k': 'cube.split', title: msg('stage-split-tip'), onclick: () => { if (sel.strip.t != null) { selectedVoiceKey = `t${sel.strip.t}.v0`; o.split?.(sel.strip.t, -1); } } }, msg('stage-split'))
           ])
       : [];
     const head = h('div', { class: 'sc-lfo-head', style: { '--c': sel.color } },
@@ -760,9 +831,9 @@ function create(o) {
       h('span', { class: 'sc-coords' }, `X ${Math.round(sel.x)} · Y ${Math.round(sel.height)} · Z ${Math.round(sel.depth)}`),
       h('div', { class: 'sc-vacts' },
         ...splitCtrl,
-        o.solo && h('button', { type: 'button', class: 'pl-b pl-q sc-mini', 'data-k': 'cube.solo', 'aria-pressed': String(!!sel.solo), title: msg('daw-solo-button', { name: sel.name }), onclick: () => o.solo?.(sel.strip) }, msg('daw-solo-short')),
-        o.mute && h('button', { type: 'button', class: 'pl-b pl-q sc-mini', 'data-k': 'cube.mute', 'aria-pressed': String(!!sel.mute), title: msg('daw-mute-button', { name: sel.name }), onclick: () => o.mute?.(sel.strip) }, msg('daw-mute-short')),
-        sel.voiceIndex == null && h('button', { type: 'button', class: 'pl-b pl-q sc-mini', 'data-k': 'cube.leave', title: msg('stage-leave'), onclick: () => o.leave(sel.strip) }, icon('close', 12))
+        o.solo && h('button', { type: 'button', class: 'pl-b sc-mini', 'data-k': 'cube.solo', 'aria-pressed': String(!!sel.solo), title: msg('daw-solo-button', { name: sel.name }), onclick: () => o.solo?.(sel.strip) }, msg('daw-solo-short')),
+        o.mute && h('button', { type: 'button', class: 'pl-b sc-mini', 'data-k': 'cube.mute', 'aria-pressed': String(!!sel.mute), title: msg('daw-mute-button', { name: sel.name }), onclick: () => o.mute?.(sel.strip) }, msg('daw-mute-short')),
+        sel.voiceIndex == null && h('button', { type: 'button', class: 'pl-b sc-mini', 'data-k': 'cube.leave', title: msg('stage-leave'), onclick: () => o.leave(sel.strip) }, icon('close', 12))
       )
     );
 
@@ -774,9 +845,8 @@ function create(o) {
     }) : null;
 
     const lfoKnobs = h('div', { class: 'sc-lfo-knobs' });
-    const divLabels = LFO_DIV_LABELS;
     const fmtRate = (/** @type {number} */ v) => lfo.sync
-      ? (divLabels[clamp(Math.round(v / 100 * 8), 0, 8)] || '1 bar')
+      ? division(v)
       : msg('cube-lfo-hertz', { rate: (0.03 * Math.pow(133.333333, clamp(v, 0, 100) / 100)).toFixed(2) });
 
     // Always show Height bar + LFO controls when LFO is active
@@ -792,7 +862,7 @@ function create(o) {
     if (lfo.shape > 0) {
       lfoKnobs.append(
         h('button', {
-          type: 'button', class: 'pl-b pl-q sc-sync', 'data-k': 'cube.lfo.sync',
+          type: 'button', class: 'pl-b sc-sync', 'data-k': 'cube.lfo.sync',
           'aria-pressed': String(!!lfo.sync), title: msg('cube-lfo-sync-tip'),
           onclick: () => { o.setLfo(sel.strip, { sync: lfo.sync ? 0 : 1 }); o.done(); }
         }, lfo.sync ? msg('cube-lfo-sync') : msg('cube-lfo-free')),
@@ -823,7 +893,7 @@ function create(o) {
       h('span', { class: 'sc-lfo-tag' }, msg('cube-lfo-title')),
       shapes,
       h('button', {
-        type: 'button', class: 'pl-b pl-q sc-canon', 'data-k': 'cube.canon',
+        type: 'button', class: 'pl-b sc-canon', 'data-k': 'cube.canon',
         title: msg('stage-canon-tip'), onclick: () => { o.canon(); }
       }, msg('stage-canon'))
     );
@@ -914,7 +984,7 @@ function mountStage(m) {
             out.push({
               key: k, strip, name: `${baseName} ${vi + 1}`, sign, color: col,
               x: clamp(vp.x || 0, -100, 100), height: clamp(vp.height || 0, -100, 100), depth: clamp(vp.depth ?? St.FRONT, 0, 100),
-              lfo: St.lfoOf(vp.lfo), selected: selectedVoiceKey === k || (!selectedVoiceKey && vi === 0 && chosen(a)),
+              lfo: St.lfoOf(vp.lfo), selected: chosen(a) && selectedVoiceKey === k,
               mute, solo, drum: false, voiceIndex: vi, voiceCount: vps.length
             });
           });
@@ -928,7 +998,7 @@ function mountStage(m) {
       out.push({
         key: k, strip: a, name: nameOf(a), sign: signOf(a), color: hueOf(a),
         x: q.x, height: q.height, depth: q.depth, lfo: q.lfo,
-        selected: selectedVoiceKey ? selectedVoiceKey === k : chosen(a),
+        selected: chosen(a),
         mute: !!isMute(a), solo: isSolo(a), drum: a.pad != null,
         canSplit: a.t != null && a.pad == null && !!tr && tr.mode !== 3
       });
@@ -957,7 +1027,7 @@ function mountStage(m) {
     place: (a, to, merge) => put(a, to, merge),
     enter: a => { put(a, { depth: St.FRONT, height: 0 }, once()); paint(); },
     leave: a => { act('stage.leave', { ...a }); paint(); },
-    choose: a => { selectedVoiceKey = voiceKey(a); choose(a.v != null && a.t != null ? { t: a.t } : a); paint(); },
+    choose: a => { selectedVoiceKey = a.v == null ? '' : voiceKey(a); choose(a.v != null && a.t != null ? { t: a.t } : a); paint(); },
     solo: a => {
       if (a.g != null) act('bus.solo', { g: a.g });
       else if (a.pad != null) act('pad.solo', { t: a.t, pad: a.pad });

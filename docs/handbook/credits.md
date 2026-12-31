@@ -127,6 +127,7 @@ The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use
 | [The Euclidean Algorithm Generates Traditional Musical Rhythms](https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf) | Godfried Toussaint | Reference | Evenly spaced pulse distribution used for Euclidean rhythm patterns. |
 | [NVIDIA PhysX Blast](https://github.com/NVIDIA-Omniverse/PhysX) | NVIDIA Corporation | BSD-3-Clause | Conjugate-gradient bond stress solver algorithm studied for object breakage. |
 | [MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/) | W3C Music Notation Community Group | Reference | Open sheet music interchange format supported for score import and export. |
+| [Pink Trombone](https://dood.al/pinktrombone/) | Neil Thapen | Reference | Inspiration for the interactive vocal tract. |
 | [Schwung](https://github.com/charlesvestal/schwung) | Charles Vestal | MIT | Open host interface documentation studied for the portable hardware module. |
 
 <!-- credits:end -->

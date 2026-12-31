@@ -2098,6 +2098,9 @@ interface TractBoxState {
   path?: { on?: number; from?: { x: number; y: number }; stages?: { x?: number; y?: number; time?: number }[] } | null;
 }
 interface TractBoxOptions {
+  engine?: HTMLElement;
+  operator?: number;
+  singer?: boolean;
   track: number;
   read: () => TractBoxState;
   setSquare: (x: number, y: number, merge: string, pull?: number) => void;
@@ -2300,6 +2303,11 @@ interface Window {
   S88TractBox: S88TractBoxApi;
   S88SpaceCube: S88SpaceCubeApi;
   S88Frames: {
+    modLive?: {
+      each(el: Element, draw: (time: number | null) => void): void;
+      moved(path: string): { read(): number; now(time: number): number | null; far(): number[] } | null;
+      still: boolean;
+    };
     each(look: (now: number) => boolean | void): () => void;
     on(box: Element, look: (now?: number) => boolean | void, gone?: () => void): () => void;
     stir(): void;
