@@ -193,11 +193,20 @@ interface BandParts {
   names(a: string[]): string;
   line(head: string, parts: string[]): string;
   tell(s: string): void;
-  smartMixBuilt<S extends SongData>(song: S, genre: string): Promise<S>;
+  /** o.made: it is a new song, so its genre's room, era, microphones and stage go on it */ smartMixBuilt<S extends SongData>(song: S, genre: string, o?: { wants?: (lead: number) => boolean; made?: boolean }): Promise<S>;
   serial<T>(f: () => T | PromiseLike<T>): Promise<T>;
   mixIn(name: string): Promise<void>;
   undo(): void;
   pickArgs(c: CommandCtx, r: () => number): { name: string } | null;
+}
+/** one of the labs, as the console lists it */
+interface LabListed { id: string; kind: 'effect' | 'room'; about: string; controls: string; room?: string; help: string }
+/** where a recording goes: a track, the main mix, or the song's own room (the first VERBLAB on a bus, else the main mix) */
+type RoomTarget = number | 'main' | 'room';
+interface GenreIntelCommands {
+  LABS: LabListed[]; EFFECT_LAB_IDS: Set<string>; summarize(s: Song): string[]; findIrKey(v: string): string;
+  /** the ops that put a recording there ([]: it is there already), and the place's name */
+  verblabIrOps(s: Song, ir: string, mix: number | undefined, to: RoomTarget): { ops: Op[]; where: string };
 }
 /** what COMPOSE's page reads (A.band, genres.js) */
 interface BandLineup {
@@ -464,6 +473,8 @@ interface S88AppApi {
   mixChanges(): any;
   listening: string;
   throughConsole(song: any, name: string, amount?: number): Promise<any>;
+  /** the ops that finish the song as an era's records were (mix.era, intel.era) */ eraOps(name: string): Promise<Op[]>;
+  /** a song's genre in words, and its rooms (genre-intel-cmds.js) */ genreIntel: GenreIntelCommands;
   consoleNames(): { words: string[], aliases: Record<string, string>, commands: string[], names: string[], funcs: string[] };
   consolePrompt(): string;
   consoleComplete(text: string): { text: string, list: string[] };

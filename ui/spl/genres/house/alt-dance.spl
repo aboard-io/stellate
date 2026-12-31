@@ -50,6 +50,10 @@ let genre = {
   },
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "CHOIR", level: -3},
   style: {sound: "pop", glue: 4},
+  space: {
+    ir: "hollow-room", stage: "quartet", size: 38, walls: 52, ear: 20, aspect: 64,
+  },
+  performer: {timing: "pocket"},
 }
 
 let reading = {

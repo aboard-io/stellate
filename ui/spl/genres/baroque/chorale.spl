@@ -31,6 +31,9 @@ let genre = {
     sound: "Tenor duet, sung", plays: "tenor", player: "TENOR", octave: -1, level: -2,
   },
   style: {mix: "CHORAL"},
+  space: {
+    ir: "stone-cathedral", stage: "church", size: 70, walls: 50, ear: 35, aspect: 60,
+  },
 }
 
 let reading = {

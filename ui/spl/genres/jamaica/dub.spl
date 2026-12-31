@@ -52,7 +52,7 @@ let genre = {
     ir: "spring-tank", stage: "around", size: 52, walls: 64, ear: 24, aspect: 80,
   },
   performer: {timing: "pocket", articulation: "staccato"},
-  transform: {steps: [{tile: "humanize", params: {timing: 8, vel: 10}}]},
+  transform: {steps: [{tile: "humanize", params: {timing: 8, velocity: 10}}]},
   qualities: {energy: 45, groove: 86, space: 92, warmth: 80},
   notation: {font: "petaluma", accidentals: "standard", repeats: "expand"},
   canvas: {paper: "slate", density: "sparse"},

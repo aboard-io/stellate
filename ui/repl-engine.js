@@ -65,8 +65,8 @@ const CMD_SPECS = [
   { cmd: 'len', cat: 'COMPOSE', syntax: 'len [1..256]', get desc() { return msg('repl-cmd-len'); }, example: 'len 19', takesArgs: true },
   { cmd: 'euclid', cat: 'COMPOSE', syntax: 'euclid <hits> [steps=16] [pitch]', get desc() { return msg('repl-cmd-euclid'); }, example: 'euclid 5 16', takesArgs: true },
   { cmd: 'genre', cat: 'COMPOSE', syntax: 'genre <name> | list [q] | intel | <field> [value] | hear | edit | differs | new <name> | back', get desc() { return msg('repl-cmd-genre'); }, example: 'genre list jazz', takesArgs: true },
-  { cmd: 'genres', cat: 'COMPOSE', syntax: 'genres [query]', desc: 'Search and browse genres with BPM, scale, IR, era, and room template', example: 'genres maqam', takesArgs: true },
-  { cmd: 'intel', cat: 'MIX', syntax: 'intel', desc: 'Read the active song’s full intelligence profile: room, era, console, VERBLAB IR, 3D stage/LFOs, mics, performer, notation, canvas, voice, and active labs', example: 'intel', takesArgs: false },
+  { cmd: 'genres', cat: 'COMPOSE', syntax: 'genres [query]', desc: 'Search and browse genres with BPM, scale, IR and era', example: 'genres maqam', takesArgs: true },
+  { cmd: 'intel', cat: 'MIX', syntax: 'intel', desc: 'Read the song’s console, era, 3D stage, microphones, tuning and active labs, and what its genre keeps with it', example: 'intel', takesArgs: false },
   { cmd: 'labs', cat: 'MIX', syntax: 'labs [ir | <LAB>]', desc: 'List all 10 Effect Labs, Voice Lab, and Handwriting Canvas, or list all 25 VERBLAB convolution IRs (labs ir)', example: 'labs ir', takesArgs: true },
   { cmd: 'lab', cat: 'MIX', syntax: 'lab <LAB|voice|canvas> [ir=<slug>] [mix=<0..100>] [main]', desc: 'Add or configure any Effect Lab on the current track or Main mix (e.g. lab verblab ir=jazz-club mix=35), or open Voice Lab / Canvas', example: 'lab verblab ir=jazz-club mix=35', takesArgs: true },
   { cmd: 'docs', cat: 'SESSION', syntax: 'docs [topic]', desc: 'Get direct links to manual guides (genres, labs, mixing, microtonal, notation, canvas, room, voice, transforms, shortcuts, repl)', example: 'docs labs', takesArgs: true },
@@ -153,7 +153,9 @@ function create(host) {
   let gate = 100; // how much of its place a written note sounds, in percent
   let clipboard = null;
   let lastCloud = null; // { args, seed }: what `cloud again` draws anew
-  let links = []; // [{ label, line }]
+  /** @type {{ label: string, line: string }[]} */
+  let links = [];
+  /** @type {string[]} */
   let hist = [];
   let histIdx = 0;
   let splSess = null;
@@ -1599,9 +1601,10 @@ function create(host) {
   function help(topic, push) {
     if (topic === 'genres') {
       push('out', 'GENRES: genres [query] · genre <name> · genre intel · genre list <q> · genre hear · genre differs · genre edit · genre new <name>');
-      push('out', 'SET FIELDS: genre tempo [112, 118] · genre space.ir "jazz-club" · genre space.stage "quartet" · genre era "LP, 1975" · genre room "house"');
-      push('out', 'PERFORMER & VIEW: genre performer.profile "egypt" · genre performer.ornament "roll" · genre notation.font "petaluma" · genre canvas.paper "parchment"');
-      push('out', '3D & VOICE: genre lead.mic "Ribbon" · genre lead.space_lfo {shape: "orbit", rate: 25, size: 18} · genre lead.vocal {style: "folk", breath: 25}');
+      push('out', 'SET FIELDS: genre tempo [112, 118] · genre space.ir "jazz-club" · genre space.stage "quartet" · genre era "LP, 1975"');
+      push('out', 'TUNING: genre performer.profile "egypt" (Rast and Bayati only)');
+      push('out', 'KEPT, NOT USED YET: genre room · performer.ornament · notation.font · canvas.paper · performance.mode · qualities.energy · lead.vocal');
+      push('out', '3D: genre lead.mic "Ribbon" · genre lead.space_lfo {shape: "orbit", rate: 25, size: 18}');
       push('out', 'Docs: #/docs/genres · #/docs/mixing · #/docs/tuning');
       setLinks([['LIST JAZZ', 'genres jazz'], ['TARAB INTEL', 'genre tarab'], ['SONG INTEL', 'intel']], push);
       return;
@@ -1618,37 +1621,37 @@ function create(host) {
     if (topic === 'microtonal' || topic === 'tuning' || topic === 'maqam' || topic === 'performer') {
       push('out', 'MICROTONAL: tuning list · tuning 19 equal · tuning A=415 · tuning 9/8 5/4 3/2 · intel.performer profile="egypt" amount=100');
       push('out', 'PROFILES: shelf (default) · levant-folk (Bayati 6th -20 cents) · egypt (Rast 3rd -12 cents) · syria (Rast 3rd +12 cents)');
-      push('out', 'ORNAMENTS: plain · roll · octave · turn (intel.performer ornament="roll")');
+      push('out', 'KEPT, NOT USED YET: ornament · timing · articulation');
       push('out', 'Docs: #/docs/tuning · #/docs/genres · #/docs/world');
       setLinks([['TUNING LIST', 'tuning list'], ['TARAB', 'genre tarab'], ['SONG INTEL', 'intel']], push);
       return;
     }
     if (topic === 'notation') {
-      push('out', 'NOTATION: view score · intel.notation font="petaluma" accidentals="quarter" repeats="barline"');
-      push('out', 'FONTS: bravura (classical) · petaluma (jazz) · leland (clean) · sebastian (microtonal/historical) · leipzig (baroque)');
+      push('out', 'NOTATION: view score');
+      push('out', 'KEPT WITH THE SONG, NOT USED YET (intel.notation): bravura (classical) · petaluma (jazz) · leland (clean) · sebastian (microtonal/historical) · leipzig (baroque)');
       push('out', 'ACCIDENTALS: standard · quarter · arrow · cents · REPEATS: expand · barline');
       push('out', 'Docs: #/docs/notation · #/docs/scores');
-      setLinks([['OPEN SCORE', 'view score'], ['JAZZ FONT', 'intel.notation font="petaluma"']], push);
+      setLinks([['OPEN SCORE', 'view score']], push);
       return;
     }
     if (topic === 'canvas' || topic === 'handwriting') {
-      push('out', 'CANVAS: lab canvas · intel.canvas paper="parchment" density="medium"');
-      push('out', 'PAPERS: slate · parchment · graph · staff · chalk · DENSITY: sparse · medium · dense');
+      push('out', 'CANVAS: lab canvas');
+      push('out', 'KEPT WITH THE SONG, NOT USED YET (intel.canvas): slate · parchment · graph · staff · chalk · DENSITY: sparse · medium · dense');
       push('out', 'Docs: #/docs/canvas · #lab:handwriting/in');
       setLinks([['OPEN CANVAS', 'lab canvas']], push);
       return;
     }
     if (topic === 'room' || topic === 'stage' || topic === 'space' || topic === '3d') {
-      push('out', '3D ROOM & SPACE: intel.room value="house" · intel.ir value="stone-cathedral" · stage.on · stage.depth · stage.height · stage.lfo');
-      push('out', 'ROOM TEMPLATES: classical-orchestra · drone-cathedral · house · string-quartet · tape-lab · techno');
+      push('out', '3D ROOM & SPACE: intel.ir value="stone-cathedral" · stage.on · stage.depth · stage.height · stage.lfo');
+      push('out', 'KEPT WITH THE SONG, NOT USED YET (intel.room): classical-orchestra · drone-cathedral · house · string-quartet · tape-lab · techno');
       push('out', '3D LFO SHAPES: orbit · fig8 · helix · pendulum · bounce · drift');
       push('out', 'Docs: #/docs/mixing · #/docs/room');
       setLinks([['SONG INTEL', 'intel'], ['ALL 25 IRS', 'labs ir']], push);
       return;
     }
     if (topic === 'voice') {
-      push('out', 'VOICE LAB: lab voice · intel.vocal style="folk" breath=25 vibrato=40 register="mix"');
-      push('out', 'STYLES: plain · chest · operatic · folk · whisper · nasal · bright · dark · gravel · REGISTERS: chest · mix · head · falsetto');
+      push('out', 'VOICE LAB: lab voice');
+      push('out', 'KEPT WITH THE SONG, NOT USED YET (intel.vocal): plain · chest · operatic · folk · whisper · nasal · bright · dark · gravel · REGISTERS: chest · mix · head · falsetto');
       push('out', 'Docs: #/docs/voice · #room:voice');
       setLinks([['OPEN VOICE LAB', 'lab voice']], push);
       return;
@@ -1928,31 +1931,33 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         let main = false, mix = null, ir = null;
         for (const a of args.slice(1)) {
           if (/^main$/i.test(a)) main = true;
-          else if (/^mix=/i.test(a)) mix = clamp(Number(a.slice(4)), 0, 100);
+          else if (/^mix=/i.test(a)) mix = Number.isFinite(Number(a.slice(4))) ? clamp(Number(a.slice(4)), 0, 100) : null;
           else if (/^ir=/i.test(a)) ir = gi.findIrKey(a.slice(3));
         }
-        const s = song(), ti = main ? undefined : trackIdx();
+        const s = song(), ti = main ? -1 : trackIdx();
         if (type === 'VERBLAB' && ir) {
           if (!I || !Object.hasOwn(I.VERBLAB_IRS, ir)) {
             push('err', 'Unknown IR "' + ir + '". Type "labs ir" to list all 25.');
             return { prefill: line, adjust: null };
           }
-          const ops = gi.verblabIrOps(s, ir, mix != null ? mix : undefined, ti);
-          host.dispatch(ops, 'LAB VERBLAB ' + ir.toUpperCase());
-          push('out', 'VERBLAB set with ' + I.VERBLAB_IRS[ir].name + ' IR' + (mix != null ? ' (mix ' + mix + '%)' : '') + (main ? ' on Main mix.' : ' on ' + ((s.tracks[ti] && s.tracks[ti].name) || 'track') + '.'));
+          const { ops } = gi.verblabIrOps(s, ir, mix != null ? mix : undefined, main ? 'main' : ti);
+          if (!ops.length) { push('out', 'It is like that already'); return { prefill: null, adjust: null }; }
+          if (host.dispatch(ops, 'LAB VERBLAB ' + ir.toUpperCase()) === false) { push('err', 'The song did not take it.'); return { prefill: line, adjust: null }; }
+          push('out', 'VERBLAB set with ' + I.VERBLAB_IRS[ir]?.name + ' IR' + (mix != null ? ' (mix ' + mix + '%)' : '') + (main ? ' on Main mix.' : ' on ' + ((s.tracks[ti] && s.tracks[ti].name) || 'track') + '.'));
           setLinks([['INTEL', 'intel'], ['ALL 25 IRS', 'labs ir']], push);
-          return { prefill: null, adjust: { kind: 'mix', track: ti ?? -1 } };
+          return { prefill: null, adjust: { kind: 'mix', track: ti } };
         }
         const M0 = M();
+        /** @type {Path} */
         const pathBase = main ? ['mix', 'inserts'] : ['tracks', ti, 'inserts'];
         const list = (main ? (s.mix && s.mix.inserts) : (s.tracks[ti] && s.tracks[ti].inserts)) || [];
         const slot = M0.insert ? M0.insert({ type }) : { type, on: 1, mix: 35, p: [] };
         slot.on = 1;
         if (mix != null) slot.mix = mix;
-        host.dispatch([O().set(pathBase, [...list, slot])], 'LAB ' + type);
+        if (host.dispatch([O().set(pathBase, [...list, slot])], 'LAB ' + type) === false) { push('err', 'The song did not take it.'); return { prefill: line, adjust: null }; }
         push('out', 'Added ' + type + ' to ' + (main ? 'Main mix' : ((s.tracks[ti] && s.tracks[ti].name) || 'track')) + (slot.mix != null ? ' (mix ' + slot.mix + '%)' : '') + '. Help: #/docs/labs');
         setLinks([['INTEL', 'intel'], ['UNDO', 'undo']], push);
-        return { prefill: null, adjust: { kind: 'mix', track: ti ?? -1 } };
+        return { prefill: null, adjust: { kind: 'mix', track: ti } };
       }
       if (cmd === 'genre') { // (genre-book.js)
         if (!host.genres) push('err', 'Genres are not loaded.'); else await host.genres(restStr, push, setLinks);
@@ -2927,11 +2932,11 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         ['genres', '540 genres, intelligence, search & editing'],
         ['labs', 'All 10 Effect Labs, 25 convolution IRs, Voice Lab & Canvas'],
         ['mixing', 'Consoles, 3D Space Cube, microphones & era masters'],
-        ['microtonal', 'Tunings, maqam profiles & ornaments'],
-        ['notation', 'SMuFL fonts, microtonal accidentals & repeats'],
-        ['canvas', 'Handwriting Canvas papers & density'],
-        ['room', '3D Studio Templates, stages & Space Cube LFOs'],
-        ['voice', 'Voice Lab styles, breath, vibrato & registers'],
+        ['microtonal', 'Tunings & maqam profiles'],
+        ['notation', 'The score, and the style kept with a song'],
+        ['canvas', 'The Handwriting Canvas'],
+        ['room', 'Recorded rooms, the 3D stage & its LFOs'],
+        ['voice', 'The Voice Lab'],
         ['transforms', '46-tile musical transformation system'],
         ['shortcuts', 'Keyboard shortcuts & screen-reader navigation'],
         ['docs', 'Direct links to every manual chapter'],

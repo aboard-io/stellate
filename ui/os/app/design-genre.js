@@ -444,7 +444,7 @@ const FIELD_ONLY = ['drums.loop', 'lead.phrases', 'lead.line', 'lead.chop', 'lea
   ...['lead', 'bass', 'chords', 'drums', 'last', 'harmony', 'turn'].map(k => 'returns.' + k),
   ...['ir', 'stage', 'size', 'walls', 'ear', 'aspect'].map(k => 'space.' + k),
   ...['profile', 'amount', 'ornament', 'timing', 'articulation'].map(k => 'performer.' + k),
-  ...['preset', 'steps'].map(k => 'transform.' + k),
+  'transform.steps',
   ...['energy', 'complexity', 'tension', 'groove', 'space', 'warmth'].map(k => 'qualities.' + k),
   ...['font', 'accidentals', 'repeats'].map(k => 'notation.' + k),
   ...['paper', 'density'].map(k => 'canvas.' + k),

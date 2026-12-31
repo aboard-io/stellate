@@ -38,8 +38,7 @@ let genre = {
     ir: "wood-studio", stage: "duo", size: 28, walls: 45, ear: 18, aspect: 50,
   },
   performer: {
-    profile: "levant-folk", amount: 85, ornament: "turn", timing: "free",
-    articulation: "plucked",
+    ornament: "turn", timing: "free", articulation: "plucked",
   },
   qualities: {energy: 30, space: 65, complexity: 80, warmth: 80},
   notation: {font: "sebastian", accidentals: "quarter", repeats: "expand"},
