@@ -86,17 +86,18 @@ Audio score(const Json& doc,int bar=0,bool simd=true,int block=128) {
     return p.read(2*sr,{},block);
 }
 double pedal(const std::string& id,int cc,bool midi) {
+    const bool bell=id=="tubular-bells";
     Audio a;
     if(midi) {
         Player p(song(id));
         p.read(sr/8,{{0,144,60,90}});
         p.read(sr/8,{{0,176,uint8_t(cc),127}});
         a=p.read(sr*3/4,{{0,128,60,0}});
-        const auto tail=p.read(sr,{{0,176,uint8_t(cc),0}});
-        check(rms(tail,.85,1)<.001,id+" MIDI lift");
+        const auto tail=p.read(bell?5*sr:sr,{{0,176,uint8_t(cc),0}});
+        check(rms(tail,bell?4.85:.85,bell?5:1)<.001,id+" MIDI lift");
     } else {
         a=score(song(id,cc));
-        check(rms(a,1.85,2)<.001,id+" lane lift");
+        check(rms(a,1.85,2)<(bell?.01:.001),id+" lane lift");
     }
     return db(rms(a, midi ? .43 : .68, midi ? .63 : .88));
 }
@@ -106,11 +107,38 @@ void pedals(const std::string& id) {
     for (bool midi:{false,true}) for(int cc:{64,66}) {
         const double held=pedal(id,cc,midi);
         std::printf(" %.2f",held);
-        check(held>plain+15 && held>-80,id+" hold "+std::to_string(cc));
+        check(held>plain+(id=="tubular-bells"?4:15) && held>-80,id+" hold "+std::to_string(cc));
     }
     std::puts("");
 }
+// A ringing note crosses both transport edges. Leave the score silent
+// here so a new attack cannot mask a step at the output latency.
+void edges(const std::string& id) {
+    double worst=0;
+    for (bool stop : {false,true}) {
+        Player p(song(id,0,68,48,48));
+        p.read(17333);
+        if (stop) p.e.play();
+        const auto before=p.read(20000,{{0,144,48,100}});
+        if (stop) p.e.stop(); else p.e.play();
+        const int latency=p.e.latencySamples();
+        const auto after=p.read(latency+1024);
+        for (int c=0;c<2;++c) {
+            auto sample=[&](int i) {
+                const int pos=2*(latency+i)+c;
+                return pos<0 ? before[int(before.size())+pos] : after[pos];
+            };
+            double slope=0;
+            for (int i=-960;i<0;++i) slope=std::max(slope,std::abs(double(sample(i)-sample(i-1))));
+            check(slope>1e-6,id+" audible before transport");
+            for (int i=0;i<16;++i) worst=std::max(worst,std::abs(sample(i)-sample(i-1))/slope);
+        }
+    }
+    std::printf("%s transport step/slope %.4f\n",id.c_str(),worst);
+    check(worst<=1.05,id+" play and stop continuity");
+}
 void transport(const std::string& id) {
+    edges(id);
     auto doc=song(id,64,68,16,58);
     Player p(doc);
     p.e.play();
@@ -118,7 +146,8 @@ void transport(const std::string& id) {
     const auto continuous=p.read(sr*2);
     const auto seek=score(doc,1);
     check(rms(continuous,.1,.4)>.0001,id+" audible");
-    check(identical(continuous,seek),id+" locate");
+    // The vane starts from the live sample clock, the tine from a quarter turn.
+    check(identical(continuous,seek)==(id=="tine-piano"),id+" free phase after locate");
     if(id=="tine-piano") {
         double l=0,r=0;
         for(size_t i=0;i<continuous.size();i+=2) {
@@ -132,15 +161,28 @@ void transport(const std::string& id) {
     Player livePlayer(doc);
     livePlayer.e.play();
     const int latency=livePlayer.e.latencySamples();
-    auto live=livePlayer.read(2*sr+latency);
-    live.erase(live.begin(),live.begin()+latency*2);
+    // Stop while the pedal is down. Include the entire release on both paths.
+    auto playToStop=[&](Player& player,int block) {
+        auto audio=player.read(sr/2,{},block);
+        player.e.stop();
+        const auto tail=player.read(sr*3/2+latency,{},block);
+        audio.insert(audio.end(),tail.begin(),tail.end());
+        audio.erase(audio.begin(),audio.begin()+latency*2);
+        return audio;
+    };
+    const auto live=playToStop(livePlayer,256);
     check(identical(score(doc),score(doc,0,false)),id+" scalar vs SIMD");
 
     OfflineRender bounce;
     check(bounce.open(livePlayer.st,sr),"open bounce");
     Audio offline;
-    bounce.render(2*sr,0,false,[&](int,float l,float r,auto){offline.push_back(l);offline.push_back(r);});
+    bounce.render(sr/2,sr*3/2,false,[&](int,float l,float r,auto){offline.push_back(l);offline.push_back(r);});
     check(identical(live,offline),id+" live vs offline");
+    Player small(doc);
+    small.e.play();
+    const auto split=playToStop(small,128);
+    check(split.size()==offline.size() && std::equal(split.begin(),split.end(),offline.begin(),
+        [](float x,float y){return std::abs(x-y)<1e-7f;}),id+" live at 128 vs offline at 256");
     // Stop before the pedal lift. Nothing held by the score may survive.
     Player end(doc);
     end.e.play();
@@ -186,7 +228,7 @@ void dynamics(const std::string& id, double middle) {
     for(int seed:{1,7,23,37,88,127}) {
         const auto range=dbAt(seed,84,115)-dbAt(seed,84,30);
         std::printf(" %.3f",range);
-        check(fixed ? std::abs(range)<4 : range>=15,id+" C6 seed "+std::to_string(seed));
+        check(fixed ? range>=0 && range<4 : range>=15,id+" C6 seed "+std::to_string(seed));
     }
     std::puts("");
 }

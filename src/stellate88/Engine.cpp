@@ -1758,17 +1758,6 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         for(const auto& op:patch.ops)if(op.level>0 && (family=strings::Body::profile(patch,op)))break;
     }
     plate.prepare(family,sr);
-    // Free-form audio already follows the tempo map and every locate.
-    // All the vanes on a track share one shaft, even across a restrike.
-    const auto alignMotors = [&](Voice& v, int begin) {
-        for (auto& op : v.ops) {
-            if (op.done || !op.mem || op.kind.opType != OP_STRUCK) continue;
-            if (op.kind.model == struckkeys::TINES || op.kind.model == struckkeys::VIBRAPHONE) {
-                const auto frame = playing ? uint64_t(ffSec0 * sr + .5) : sampleClock;
-                struckkeys::syncMotor(op.pl.buf, uint32_t(frame) + uint32_t(begin));
-            }
-        }
-    };
     const auto renderSpan=[&](int begin,int end) {
         // Group rendering advances envelopes by whole control blocks.
         const bool vectorize = simdOn && !tr.seq.patched;
@@ -1779,7 +1768,6 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             Voice& v = voices[size_t(t * numVoices + vi)];
             if (!v.on) continue;
             any = true;
-            alignMotors(v, begin);
             if (padRoute && v.pad >= 0 && v.pad < maxPads && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, begin, end)); continue; }
             if (useSimd && groupable(tr.sound(v.snd)) && laneable(v)) {
                 if (ng > 0 && v.snd != gsnd) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
@@ -1804,7 +1792,6 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             Voice& v = voiceAt(t, vi);
             if (!v.on) continue;
             any = true;
-            alignMotors(v, begin);
             if (padRoute && v.pad >= 0 && v.pad < maxPads && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, begin, end)); continue; } // (a layer's pad: its strip too)
             if (vectorize && groupable(patchOf(v)) && laneable(v)) {
                 if (ng > 0 && (v.snd != gsnd || v.layer != glayer)) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
@@ -1822,7 +1809,6 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             Voice& v = ghosts[size_t(t * numGhosts + g)];
             if (!v.on || (para && v.layer < 0)) continue;
             any = true;
-            alignMotors(v, begin);
             if (padRoute && v.pad >= 0 && v.pad < maxPads && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; renderPadVoice(v, t, begin, end); }
             else renderVoice(v, begin, end);
         }

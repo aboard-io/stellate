@@ -3,6 +3,7 @@
 #include "Neural9Pcm.h"
 #include "Maths.h"
 #include "Piano.h"
+#include "StruckKeys.h"
 
 namespace s88 {
 using namespace eng;
@@ -90,6 +91,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
     PcmRead pcm[4];
     // plain: an oscillator, a table, a sample, a drum or a choir in every slot, and nothing that ties the operators to one another
     // but the algorithm. The loop below is built twice, once with the rest known to be absent: it is most of a song's voices
+    struckkeys::Output* keys[4] = {};
     bool plain = !n9MatAny && !P.body.on && !tricks;
     for (int k = 0; k < sourcesInVoice; ++k) {
         const Op& o = P.ops[size_t(k)];
@@ -102,6 +104,18 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
             || (o.type == OP_WIND && o.wave >= 4) || o.type == OP_WILD || o.type == OP_HAND;
         sings[k] = isSingingOp(o);
         miked[k] = v.ops[k].mic && v.ops[k].mic->ready && Capture::supports(o.type);
+        auto& state = v.ops[k];
+        if (state.mem && state.kind.opType == OP_STRUCK && state.kind.model != struckkeys::CLAV &&
+            state.kind.model != struckkeys::VIBRAPHONE && state.kind.nu == 1) {
+            auto& controls = struckkeys::output(state.pl.buf);
+            if (!controls.ready) {
+                controls.pan = opPan[k];
+                controls.gain = vlev;
+                controls.ready = true;
+            }
+            controls.defer = miked[k] || n9MatAny;
+            keys[k] = &controls;
+        }
         // an operator that goes to a bus by itself (Engine::mixOps)
         aside[k] = o.out > 0 && o.out <= engine.cur->song.nBuses && engine.currentVoiceOut() == nullptr && ((engine.opRoute[v.t] >> (o.out - 1)) & 1);
     }
@@ -125,9 +139,16 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
             plate.couple(i + j, clampf(incident, -2, 2), notch[k], opW[k]);
         return mono;
     };
+    // Hand edits arrive once per host block. Bound the remaining step
+    // between samples even for a full throw at low pitch.
+    const float slew = float(1 / (.005 * engine.sr));
+    auto glide = [slew](float& value, float target) {
+        if (target != value) value += std::clamp(target - value, -slew, slew);
+        return value;
+    };
     auto panSource = [&](int k, int j, float mono, float level, float wide, bool ring, float ringIn,
                          float sign, float& left, float& right) {
-        const float out = mono * level, pan = opPan[k];
+        const float out = mono * level, pan = keys[k] ? glide(keys[k]->pan, opPan[k]) : opPan[k];
         if (miked[k]) {
             OpState& s = v.ops[k];
             const Op& o = P.ops[size_t(k)];
@@ -146,6 +167,11 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
                 left -= w * (1 - pan);
                 right += w * (1 + pan);
             }
+        }
+        if (keys[k] && keys[k]->defer && keys[k]->swing != 0) {
+            const float side = keys[k]->swing, mid = std::sqrt(1 - side * side);
+            left *= mid - side;
+            right *= mid + side;
         }
     };
     // Select once per control block. Keep a single DAC, filter and fade path.
@@ -541,7 +567,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
             R = v.stereo ? driven(1, R) : L;
             if (isd::Filter* last = filt2 ? &v.flt2 : filt ? &v.flt : nullptr) { if (v.stereo) last->tick(L, R); else L = R = last->tickMono(L); }
         }
-        float gain = vlev * 0.3f;
+        float gain = (DIRECT && keys[0] ? glide(keys[0]->gain, vlev) : vlev) * 0.3f;
         if (v.fadeStep > 0) { // a stolen voice, fading out (Engine::steal)
             v.fade -= v.fadeStep;
             if (v.fade <= 0) { v.fade = 0; v.stop(); }

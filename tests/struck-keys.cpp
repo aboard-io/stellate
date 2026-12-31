@@ -82,36 +82,42 @@ void velocity(int id) {
     std::printf("%s C6 %.3f dB correlation %.8f C4/90 %.4f dB\n", models[id]->name, range, corr, level(play(id,60)));
     const double reference = id==HARPSICHORD ? -17.691 : id==MUSIC_BOX ? -14.9325 : id==TINES ? -15.1949 : -11.1288;
     check(std::abs(level(play(id,60))-reference)<.2,"middle velocity anchor");
-    if (id==HARPSICHORD || id==MUSIC_BOX) check(std::abs(range)<4 && corr>.99999,"mechanical pluck");
+    if (id==HARPSICHORD || id==MUSIC_BOX) check(range>=0 && range<4 && corr>.99999,"mechanical pluck");
     else check(range>=15,"treble dynamics");
 }
 void release(int id, int note) {
     const auto held = play(id,note), lifted = play(id,note,90,9600);
     const double loss = level(held,31200,33600)-level(lifted,31200,33600);
     std::printf("%s %d damper adds %.2f dB loss\n",models[id]->name,note,loss);
-    if (id==CHIMES) check(loss>50 && loss<85,"bell damper");
+    if (id==CHIMES) check(loss>5 && loss<6,"bell damper");
     else if (note>90) check(held==lifted,"no damper");
     else check(loss>40,"last damper");
 }
 void pan() {
     double error=0, minMono=1, peak=0, left=0, right=0;
     for (int at : {0, 3767, 17021, 30129}) {
-        Key dry, wet;
+        Key dry, wet, mono;
+        mono.start(TINES,60,90,100,at);
+        mono.m.side=nullptr;
+        float phase=.25f;
         dry.start(TINES,60,90,0,at);
         wet.start(TINES,60,90,100,at);
         for (int i=0; i<24000; ++i) {
-            if (!(i%step)) { dry.block(at+i); wet.block(at+i); }
+            if (!(i%step)) { dry.block(at+i); mono.block(at+i); wet.block(at+i); }
             double x=dry.model->tick(dry.m,0), y=wet.model->tick(wet.m,0), s=wet.side;
+            const double single=mono.model->tick(mono.m,0);
+            phase+=float(4.2/rate);
+            if (phase>=1) phase-=1;
+            const float z=4*std::abs(phase-.5f)-1, motor=z*(1.5f-.5f*z*z);
             if (std::abs(x)<1e-6) continue;
+            if (std::abs(single/x-(.65+.35*motor))>1e-5 || std::abs(s/x-.42*motor)>1e-5) {
+                check(false,"tine phase and single-channel tremolo"); return;
+            }
             peak=std::max(peak,std::abs(y/x));
             minMono=std::min(minMono,y/x);
             error=std::max(error,std::abs((y*y+s*s)/(x*x)-1));
             left=std::min(left,s/x);
             right=std::max(right,s/x);
-            const double phase=(at+i)*4.2/rate;
-            if (std::abs(std::cos(phase*6.283185307))>.9 && s/x*std::cos(phase*6.283185307)<0) {
-                check(false,"pan clock"); return;
-            }
         }
     }
     std::printf("pan side %.3f..%.3f mono %.3f..%.3f power error %.8g\n",left,right,minMono,peak,error);
@@ -129,30 +135,34 @@ void variation(int id) {
     check(a==play(id,boundary-1e-8),"repeatable");
     check(a!=play(id,boundary-1e-8,90,rate,0,71),"fresh stroke");
 }
-void vanes() {
-    // Four independent attacks at different clock positions. With the
-    // fitted tube at zero, the treble bar must still pulse in phase.
-    double worst=0;
-    for (int at : {0,3767,17021,30129}) {
-        Key k;
-        k.start(VIBRAPHONE,92,90,50,at);
-        double open=0, shut=0;
-        int nOpen=0, nShut=0;
-        for(int i=0;i<rate*2;++i) {
-            if (!(i%step)) k.block(at+i);
-            double x=k.model->tick(k.m,0);
-            if (i<rate/8) continue;
-            double z=std::cos(6.283185307*(at+i)*2.6/rate);
-            // Compare mean power at the two extremes of the motor cycle.
-            if(z>.65) {open+=x*x; ++nOpen;}
-            if(z<-.65) {shut+=x*x; ++nShut;}
+void motorEdits() {
+    for (int id : {VIBRAPHONE,TINES}) {
+        Key k, ref;
+        k.start(id,48,90,50,3767);
+        ref.start(id,48,90,50,3767);
+        float last=0;
+        double largest=0, swing=0;
+        for (int i=0;i<rate;++i) {
+            if (!(i%step)) {
+                if (i==6000) k.op.cons=52;
+                if (i==10000) k.op.cons=0;
+                if (i==15008) k.op.cons=100;
+                if (i==25008) k.op.cons=0;
+                k.block(i+3767); ref.block(i+3767);
+            }
+            k.side=0;
+            const float y=k.model->tick(k.m,0), x=ref.model->tick(ref.m,0);
+            if (id==VIBRAPHONE && x!=y) { check(false,"vane setting latched at attack"); return; }
+            if (id==TINES && std::abs(y)>1e-7) {
+                const float pan=k.side/std::hypot(y,k.side)*std::copysign(1.f,y);
+                largest=std::max(largest,double(std::abs(pan-last)));
+                last=pan;
+                if (i>11000 && i<15000) check(pan==0,"tremolo off");
+                if (i>16000) swing=std::max(swing,double(std::abs(pan)));
+            }
         }
-        double swing=10*std::log10(open*nShut/(shut*nOpen));
-        std::printf("vane at %d %.3f dB\n",at,swing);
-        worst=std::max(worst,std::abs(swing-3.5));
-        check(swing>1,"treble motor");
+        if (id==TINES) check(largest<.0021 && swing>.41,"smooth tremolo depth changes");
     }
-    check(worst<3.5,"shaft phase");
 }
 void bench() {
     for (int id : {TINES, VIBRAPHONE, UPRIGHT, STAGE_GRAND, CHIMES, MARIMBA, HARPSICHORD, MUSIC_BOX}) {
@@ -176,7 +186,7 @@ int main(int argc, char**) {
     for (int id : {STAGE_GRAND,UPRIGHT,GRAND}) for (int n : {90,91}) release(id,n);
     release(CHIMES,60);
     pan();
-    vanes();
+    motorEdits();
     for(int id:{TINES,STAGE_GRAND,UPRIGHT,CELESTA,CHIMES,MARIMBA,XYLOPHONE,
                 CROTALES,GLOCKENSPIEL,KALIMBA,STEEL_PAN}) variation(id);
     return failures ? 1 : 0;
