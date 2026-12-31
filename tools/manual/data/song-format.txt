@@ -54,7 +54,7 @@ The arrangement does not hold notes. It joins these objects by their places and 
 - A scene names one pattern for each track, by its place in the track's list.
 - A section names a scene by its `id`, and says how many bars it lasts.
 - A scene also names a chord sequence by its `id`.
-- A track chooses a bus with `out`. The buses count from 1, and 0 is the master.
+- A track chooses a bus with `out`. The buses count from 1, and 0 is the Main strip.
 - A recording stays outside the object. A clip, a loop or a cube names it by a number, in `media`.
 
 Two sections can name one scene, and two scenes can name one pattern. A change to the pattern is then heard in all of them.
@@ -70,7 +70,7 @@ transforms = The grids saved in the song. See [Transform program](#transform-pro
 transformLinks = The live connections between patterns. See [Transform link](#transform-link).
 score = Written score layout, parts and directions for Notation
 note = A note about the song, such as the credit for a score
-stage = The stage settings for the whole mix (`bus` 0) or a single bus (counted from 1). The settings include size, walls, listener position, mix and level
+stage = The stage settings for the whole mix (`bus` 0) or a single bus (counted from 1). The settings include size, walls, listener position, mix, level and width (`aspect`, 0 to 100, with 50 for normal width)
 optics = The Table's dial movements. Each entry in `sways` gives the slot, dial, LFO and amount, in that order
 v = The version of the format
 name = The name of the song
@@ -112,7 +112,7 @@ sampleLoops = Loop points moved for this song: a sample's name and its start and
 importEra = The conversion that a brought in sample takes: 0 none, then the list in [Samples](samples.md)
 machine = The cards, the converter and the effects processor: see [Machine](#machine)
 limits = What the song may use of the engine: see [Limits of the song](#limits-of-the-song). An empty object limits nothing
-mix = The master strip: see [Master strip](#master-strip)
+mix = The Main strip: see [Main strip](#main-strip)
 video = The picture: see [Video](#video). None is no picture
 film = The film that the picture is made from. None is no film
 tapeTable = The tape in the Room, its loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md)
@@ -231,13 +231,13 @@ memory = The room for samples, tables, takes and cubes together, in KB
 converter = The converter of every track that has none of its own
 @@end
 
-### Master strip
+### Main strip
 
 @@ mix
-inserts = The effects on the master strip, in order. See [Insert](#insert)
+inserts = The effects on the Main strip, in order. See [Insert](#insert)
 consoleDrive = How hard the mix drives the console stage
 consoleOn = The console stage
-gain = The gain before the master strip, in decibels
+gain = The gain before the Main strip, in decibels
 monoBass = Makes the bass mono
 monoHz = The frequency under which the bass is mono, in hertz
 width = How wide the mix is: 100 as it is mixed, 0 one channel, 200 the sides twice as loud
@@ -350,6 +350,9 @@ detached = Whether the player has explicitly left the Room
 stickies = The effects, movements and grids on the track. See [Sticky](#sticky).
 stands = The number of the synth in the Room that plays this track's rack or drum machine. -1 means none
 depth = Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage
+height = Vertical position in the Space Cube, from below the listener to above
+spaceLfo = Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase
+voicePlaces = Separate positions for individual voices, each with its own `x`, `depth`, `height` and optional `lfo`
 bounce = The printed take number and the clips, comp choices or mixer state to restore with Unbounce. An added track points to the same take.
 freeze = The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made.
 name = The name of the track
@@ -407,7 +410,7 @@ preset = The preset that its instrument began from. A script does not need it
 eq = The equalizer: see [Equalizer](#equalizer)
 lossSends = The amounts to the four Loss loops
 auxOut = Where each of a rack's aux outputs goes: 0 its main output, otherwise a bus, counted from 1
-out = Where the strip goes: 0 the master, otherwise a bus, counted from 1
+out = Where the strip goes: 0 the Main strip, otherwise a bus, counted from 1
 sendPre = Takes each send before the fader
 phase = Turns the polarity over
 vecOn = The vector stick, which balances the four operators
@@ -802,6 +805,8 @@ free = A note takes up the path where the last note left it
 
 @@ tracks.[].patch.strip
 depth = Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage
+height = Vertical position in the Space Cube, from below the listener to above
+spaceLfo = Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase
 level = The level of the pad. 100 leaves it as it is
 pan = The place between left and right
 sends = The amounts to the buses, in their order
@@ -1337,11 +1342,13 @@ A bus is a strip of the mixer that takes other strips. A track plays into it wit
 @@ buses.[]
 room = Whether this bus carries the Room mix
 depth = Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage
+height = Vertical position in the Space Cube, from below the listener to above
+spaceLfo = Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase
 name = The name of the bus
 color = The color of its strip: RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK
 level = The level of the fader
 pan = The place between left and right
-out = Where the bus goes: 0 the master, otherwise another bus, counted from 1
+out = Where the bus goes: 0 the Main strip, otherwise another bus, counted from 1
 fbLoop = How much of the bus returns to its own input
 sends = The amounts to the buses, in their order
 sendPre = Takes each send before the fader
@@ -1355,7 +1362,7 @@ vca = The VCA fader of the bus, in percent. 100 leaves the tracks that follow it
 
 ## Insert
 
-An insert is one effect in the path of a track, a pad, a bus, the master or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
+An insert is one effect in the path of a track, a pad, a bus, the Main strip or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
 
 @@ tracks.[].inserts.[]
 ext = Hosted effect, its controls and its recorded substitute, if any
@@ -1369,6 +1376,9 @@ length = How many steps of the pattern repeat
 sendSteps = Send choices that repeat, one per sixteenth note
 type{a name: see [Inserts](ref/ref-inserts.md)} = Which effect it is
 p = The controls of the effect, in order
+labClock = Four packed timing settings for the Lab modulation waves
+labRecall = The counter advanced when a Lab preset is recalled
+ir = The name of the recording used as a Verblab impulse
 rows = The seven rhythm lanes and the order of the slices in [Beatlab](beatlab.md)
 mix = How much of the effect you hear, in percent
 mode = The mode of the effect

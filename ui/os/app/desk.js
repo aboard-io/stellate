@@ -259,7 +259,7 @@ const sendTip = pre => pre ? ' is PRE, so it stays up when the level falls' : ' 
 /** @param {Song} s @param {number} k */
 const sendOf = (s, k) => busAt(s, k) ? 'What goes to ' + busAt(s, k).name : 'A send';
 const flipPre = (/** @type {number[] | undefined} */ arr) => (/** @type {number} */ k) => { const v = (arr || []).slice(); while (v.length <= k) v.push(0); v[k] = v[k] ? 0 : 1; return v; };
-const outName = (/** @type {Song} */ s, /** @type {number} */ v) => v > 0 && busAt(s, v - 1) ? busAt(s, v - 1).name : 'MASTER';
+const outName = (/** @type {Song} */ s, /** @type {number} */ v) => v > 0 && busAt(s, v - 1) ? busAt(s, v - 1).name : 'MAIN';
 /** @type {EqBand[]} */
 const EQ_BANDS = [['low', 'LO', 'EQ LOW'], ['mid', 'MID', 'EQ MID'], ['midF', 'MF', 'MID FREQ'], ['high', 'HI', 'EQ HIGH'], ['cut', 'LC', 'LOW CUT']];
 A.EQ_BANDS = EQ_BANDS;
@@ -337,7 +337,7 @@ A.mixOps = (s, some) => s.mix ? Object.keys(some).map(k => O.set(['mix', k], som
 C.defs('mix', [
   // ---- a track's strip
   { id: 'track.out', args: { t: 'int' }, label: 'OUTPUT', short: 'OUT', icon: 'mixRoute', requires: ['track.at'], tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + ' goes to ' + outName(c.s, ((c.s.tracks[a.t] || {}).out || 0) | 0),
-    value: { path: (c, a) => ['tracks', a.t, 'out'], choices: c => { const gs = buses((c || C.ctx()).s); return ['MASTER'].concat(busChoices(gs)); }, prep: newBus }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, buses(c.s).length + 1) }) },
+    value: { path: (c, a) => ['tracks', a.t, 'out'], choices: c => { const gs = buses((c || C.ctx()).s); return ['MAIN'].concat(busChoices(gs)); }, prep: newBus }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, buses(c.s).length + 1) }) },
   { id: 'track.auxOut', args: { k: 'int', t: 'int' }, label: 'AUX OUTPUT', short: 'AUX', icon: 'mixRoute', when: (c, a) => !!c.s.tracks[a.t] && a.k >= 0 && a.k < 4, whyNot: (c, a) => c.s.tracks[a.t] ? 'A rack has four aux outputs, k 0 to 3' : 'No such track',
     tip: (c, a) => 'Aux output ' + ((a.k | 0) + 1) + ' of the rack on ' + (c.s.tracks[a.t] || c.tr).name + ' goes to ' + (auxOf(c.s.tracks[a.t])[a.k] ? outName(c.s, auxOf(c.s.tracks[a.t])[a.k]) : 'its main output'),
     value: { path: (c, a) => ['tracks', a.t, 'auxOut', a.k], choices: c => ['MAIN'].concat(busChoices(buses((c || C.ctx()).s))),
@@ -362,7 +362,7 @@ C.defs('mix', [
   { id: 'bus.out', place: 'buses.$g.out', args: { g: 'int', value: 'int' }, writes: ['buses.*.out'], label: 'BUS OUTPUT', short: 'OUT', icon: 'mixRoute', when: (c, a) => okBus(c, a) && (!a.value || (!!busAt(c.s, a.value - 1) && !A.busReaches(c.s, a.value - 1, a.g))),
     whyNot: (c, a) => !okBus(c, a) || !busAt(c.s, a.value - 1) ? 'No such bus' : a.value - 1 === a.g ? 'A bus does not play into itself' : busAt(c.s, a.value - 1).name + ' already goes to ' + busAt(c.s, a.g).name,
     tip: (c, a) => ((busAt(c.s, a.g) || {}).name || 'The bus') + ' goes to ' + outName(c.s, (busAt(c.s, a.g) || {}).out || 0), get: (c, a) => (busAt(c.s, a.g) || {}).out || 0,
-    opts: (c, a) => ['MASTER'].concat(buses(c.s).map(g => g.name || 'BUS')).map((label, value) => ({ value, label, disabled: value > 0 && A.busReaches(c.s, value - 1, a.g) })),
+    opts: (c, a) => ['MAIN'].concat(buses(c.s).map(g => g.name || 'BUS')).map((label, value) => ({ value, label, disabled: value > 0 && A.busReaches(c.s, value - 1, a.g) })),
     gen: (c, r) => { const x = busGen(c, r); if (!x) return null; const free = buses(c.s).map((_, i) => i + 1).filter(v => !A.busReaches(c.s, v - 1, x.g)); return Object.assign(x, { value: free.length && r() < 0.5 ? free[rnd(r, free.length)] : 0 }); }, needs: busNeeds,
     run: (c, a) => (busAt(c.s, a.g).out || 0) === a.value ? [] : [O.set(['buses', a.g, 'out'], a.value)] },
   { id: 'bus.fbLoop', args: { g: 'int' }, label: 'BUS FEEDBACK LIMIT', short: 'FB LIM', noIcon: 'a bar', requires: ['desk.bus'], tip: (c, a) => 'How much of ' + ((busAt(c.s, a.g) || {}).name || 'the bus') + ' goes round again, held by a limiter', value: { path: (c, a) => ['buses', a.g, 'fbLoop'], fmt: C.fmt.pct },
@@ -424,6 +424,8 @@ C.defs('mix', [
     gen: (c, r) => { const x = padGen(c, r); return x && (c.s.tracks[x.t].kit || [])[x.pad].strip ? x : null; }, run: (c, a) => [O.set(['tracks', a.t, 'kit', a.pad, 'strip'], undefined)] },
   // ---- the KEY of a COMPRESSOR or NOISE GATE (section 35), and a VOCODER's (section 37: the track it speaks with)
   { id: 'insert.key', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label:(c,a)=>A.keyLabel(c.s,insAt(c,a)), icon:'mixSidechain', when: (c, a) => A.insOwner(c, a) && A.hasKey(insAt(c, a)),
+    words: ['sidechain', 'hears', 'duck', 'trigger', 'key'],
+    whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), or drum pad' : !insAt(c, a) ? 'No insert in that slot' : window.S88L10n.t('insert-no-key'),
     tip: (c, a) => { const x = insAt(c, a) || {}; if (idleB(c.s,x)) return 'This effect ignores Input B. '+(x.key>=0 ? A.keyText(c.s,x)+' stays connected for other effects.' : 'You can choose a source for another effect.');
       return x.type === 'USER' ? ((q) => q + ': ' + (x.key >= 0 ? A.keyText(c.s, x) : 'choose a track to feed it'))(inputWord(c.s, x) || 'Second input') // (49.4: BSIDE)
       : !A.keyed(x) ? (x.key >= 0 ? 'Speaks with the voice of ' + A.keyText(c.s, x) : 'No key yet: pick the track that speaks through it')
@@ -431,8 +433,10 @@ C.defs('mix', [
     opts: (c, a) => A.keyChoices(c.s, a).map(q => q.label), get: (c, a) => A.keyIndex(c.s, a, insAt(c, a)), gen: (c, r) => { const x = insArgsGen(c, r); return x ? Object.assign(x, { value: rnd(r, A.keyChoices(c.s, x).length) }) : null; },
     run: (c, a) => { const ch = A.keyChoices(c.s, a)[clamp(a.value | 0, 0, A.keyChoices(c.s, a).length - 1)];
       return A.insOps(c.s, a, l => { l[a.slot] = Object.assign({}, l[a.slot], { key: ch.key, keyPad: ch.keyPad }); return l; }); } },
-  { id: 'insert.keyHp', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: 'SIDECHAIN LOW CUT', short: 'LOW CUT', noIcon: 'a bar', when: (c, a) => A.insOwner(c, a) && A.keyed(insAt(c, a)),
-    tip: 'Cut bass from the sidechain only, or set zero for no filter', get: (c, a) => (insAt(c, a) || {}).keyHp || 0,
+  { id: 'insert.keyHp', place: ['tracks.$t.inserts.$slot.keyHp', 'buses.$g.inserts.$slot.keyHp', 'tracks.$t.kit.$pad.strip.inserts.$slot.keyHp'], args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: () => window.S88L10n.t('insert-key-hp'), short: () => window.S88L10n.t('insert-key-hp-short'), noIcon: 'a bar', when: (c, a) => A.insOwner(c, a) && A.keyed(insAt(c, a)),
+    words: ['sidechain', 'highpass', 'low cut', 'hears'],
+    whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), or drum pad' : !insAt(c, a) ? 'No insert in that slot' : window.S88L10n.t('insert-key-hp-none'),
+    tip: () => window.S88L10n.t('insert-key-hp-tip'), get: (c, a) => (insAt(c, a) || {}).keyHp || 0,
     gen: (c, r) => { const x = insArgsGen(c, r); return x ? Object.assign(x, { value: rnd(r, 128) }) : null; },
     run: (c, a) => A.insOps(c.s, a, l => { l[a.slot] = Object.assign({}, l[a.slot], { keyHp: clamp(Math.round(+a.value || 0), 0, 127) }); return l; }) },
   // ---- an EQ whole: its curve drawn by hand, or flat again
@@ -441,12 +445,12 @@ C.defs('mix', [
   { id: 'eq.flat', args: { t: 'int?', pad: 'int?', g: 'int?' }, writes: ['tracks', 'buses', 'mix'], label: 'FLAT EQ', short: 'FLAT', icon: 'init', when: eqWhere, whyNot: 'A track (t), its pad (pad) or a bus (g); none for the master', tip: (c, a) => 'Every band of the EQ of ' + eqName(c, a) + ' flat again, and the EQ on',
     gen: (c, r) => (r() < 0.7 ? { t: rnd(r, c.s.tracks.length) } : {}), run: (c, a) => eqOps(c, a, Object.assign(EQ_DEF(), { cut: 0 })) },
   // ---- the master
-  { id: 'mix.reset', args: {}, writes: ['mix', 'master'], label: 'RESET THE MASTER', short: 'RESET', icon: 'init', tip: 'Every setting of the master as it came: its EQ flat, its level 85', gen: () => ({}), run: () => [O.set(['mix'], M.MIX_DEFAULTS()), O.set(['master'], 85)] },
+  { id: 'mix.reset', args: {}, writes: ['mix', 'master'], label: 'RESET THE MAIN', short: 'RESET', icon: 'init', tip: 'Every setting of the main bus as it came: its EQ flat, its level 85', gen: () => ({}), run: () => [O.set(['mix'], M.MIX_DEFAULTS()), O.set(['master'], 85)] },
   { id: 'mix.summing', place: 'mix.consoleOn', toggles: true, args: {}, label: 'CONSOLE SUMMING', short: 'CONSOLE', icon: 'mixGainMatch', on: c => (c.s.mix || {}).consoleOn !== 0, tip: 'Add the tracks together as an old desk does, with a little colour', gen: () => ({}), run: c => A.mixOps(c.s, { consoleOn: (c.s.mix || {}).consoleOn === 0 ? 1 : 0 }) },
   { id: 'mix.summingDrive', args: {}, label: 'CONSOLE DRIVE', short: 'DRIVE', noIcon: 'a slider', tip: 'How hard the tracks drive the desk they are added together in', value: { path: () => ['mix', 'consoleDrive'], fmt: C.fmt.pct, prep: c => c.s.mix ? [] : [O.set(['mix'], M.MIX_DEFAULTS())] }, gen: (c, r) => ({ value: rnd(r, 101) }) },
-  { id: 'mix.eqOn', place: 'mix.eq.on', toggles: true, args: {}, label: 'MASTER EQ ON', short: 'EQ', icon: 'power', on: c => ((c.s.mix || {}).eq || {}).on !== 0, tip: 'The master EQ on or off', gen: () => ({}),
+  { id: 'mix.eqOn', place: 'mix.eq.on', toggles: true, args: {}, label: 'MAIN EQ ON', short: 'EQ', icon: 'power', on: c => ((c.s.mix || {}).eq || {}).on !== 0, tip: 'The main EQ on or off', gen: () => ({}),
     run: c => { const e = (c.s.mix || {}).eq || {}; return A.mixOps(c.s, { eq: Object.assign({}, EQ_DEF(), e, { on: e.on !== 0 ? 0 : 1 }) }); } },
-  { id: 'mix.eq', place: 'mix.eq.$band', args: { band: 'str', value: 'num' }, label: 'MASTER EQ', noIcon: 'a bar', when: (c, a) => ALL_BANDS.some(b => b[0] === a.band), tip: (c, a) => 'Master ' + ((ALL_BANDS.find(b => b[0] === a.band) || [])[2] || 'EQ') + (['low', 'mid', 'midF', 'high'].includes(a.band) ? ' (host parameter)' : ''),
+  { id: 'mix.eq', place: 'mix.eq.$band', args: { band: 'str', value: 'num' }, label: 'MAIN EQ', noIcon: 'a bar', when: (c, a) => ALL_BANDS.some(b => b[0] === a.band), tip: (c, a) => 'Main ' + ((ALL_BANDS.find(b => b[0] === a.band) || [])[2] || 'EQ') + (['low', 'mid', 'midF', 'high'].includes(a.band) ? ' (host parameter)' : ''),
     get: (c, a) => Object.assign(/** @type {Record<string, number>} */ (M.EQ_MORE()), EQ_DEF(), (c.s.mix || {}).eq || {})[a.band], gen: (c, r) => ({ band: ALL_BANDS[rnd(r, ALL_BANDS.length)][0], value: rnd(r, 128) }),
     run: (c, a) => { const e = eqSet((c.s.mix || {}).eq, a.band, a.value); return O.equal(e, (c.s.mix || {}).eq) ? [] : A.mixOps(c.s, { eq: e }); } },
   { id: 'mix.mono', args: {}, label: 'MONO', short: 'MONO', icon: 'mixMono', on: () => !!M.monoMonitor, tip: () => M.monoMonitor ? 'Back to stereo' : 'Listen in mono (the song is not changed)', gen: () => ({}),

@@ -15,7 +15,7 @@ not fail the run.
 ## The three questions
 
 **Is it the best it can be?** The clean path, yes, by every measure here: what is left between a take and itself through a
-track and the master is at -152 dB, under the floor of 24 bits. Nothing audible is to be gained there. It was not so
+track and the Main strip is at -152 dB, under the floor of 24 bits. Nothing audible is to be gained there. It was not so
 before this work: a group inside a group was out of time, one bad number could silence the sound until a reload, the
 limiter let peaks past, the EQ was wrong in the top octave, the drives made false tones, and 23 of the 109 modular racks
 were clipped before they reached the mixer. The stages meant to colour the sound are good, not best: see the plan.
@@ -45,9 +45,9 @@ Costs are for a stereo sample, native; a sample at 48 kHz lasts 20,833 ns. Wasm 
 | 10 | Groups, one may feed another | as a track | lined up | as a track | as a track | as a track | as a track |
 | 11 | Sends 1 to 3, with FEED, and returns | device; DRIVE 4x | DRIVE 0.6 samples, the rest none | long delay lines | DRIVE, TAPE ECHO | glide | HALL 78 ns, ROOM 106, SHIMMER 145 |
 | 12 | Console, loops, loss | device | 0 | small | by choice (0: none) | - | small |
-| 13 | Master: EQ, mono bass, glue | device | 0 | filters | no | glide | small |
-| 14 | Master limiter | judged at 8x | 1 ms + 15 | 1 ms of sound | only over the ceiling | - | 95 ns, loud white noise |
-| 15 | Master TAPE | device, its curve averaged between samples (ADAA) | 0 | small | by choice (0: none) | - | small |
+| 13 | Main: EQ, mono bass, glue | device | 0 | filters | no | glide | small |
+| 14 | Main limiter | judged at 8x | 1 ms + 15 | 1 ms of sound | only over the ceiling | - | 95 ns, loud white noise |
+| 15 | Main TAPE | device, its curve averaged between samples (ADAA) | 0 | small | by choice (0: none) | - | small |
 | 16 | BITS and dither | device | 0 | - | under 16 bits only | - | small |
 | 17 | Meters | true peak judged at 8x | - | - | reads only | - | small |
 | 18 | NaN catch, output guard, monitor mono | device | 0 | - | over full scale only | - | small |
@@ -55,7 +55,7 @@ Costs are for a stereo sample, native; a sample at 48 kHz lasts 20,833 ns. Wasm 
 | 20 | Export: 16-bit with dither, 24-bit, 32-bit float | the file's rate, its own engine | taken off | - | no | - | - |
 
 "-" is nothing to say; "small" was not timed alone. Pan is a balance: the centre is 0 dB and a side only ever turns down. A
-return is raised by 1.4 and the master fader by 1.3.
+return is raised by 1.4 and the Main fader by 1.3.
 
 ## The yardsticks
 
@@ -94,7 +94,7 @@ A standard or a paper gives some of these limits. The rest are ours, chosen to s
 | 4 | EQ short of its curve at the top: 16 kHz shelf, 44.1 kHz | 4.65 dB | 0.44 | none (1.5) |
 | | +15 dB bell at 8 kHz, 48 kHz | 2.86 dB | 0.59 | |
 | 5 | Peaks over the ceiling: LIMITER insert | 3.01 dB | 0.06 | 2.9 to 13.3 |
-| | master limiter, 48 kHz | 0.23 dB | 0.06 | 7.7 to 12.1 |
+| | Main limiter, 48 kHz | 0.23 dB | 0.06 | 7.7 to 12.1 |
 | 6 | A sample read far from its pitch: 17 kHz, an octave up | -2 dB (CUBIC, still the default) | -76 (INTERP SINC) | 2.5 to 21 ns a voice a sample |
 
 Fault 6 is worst with one bright sample stretched far. On the factory's sampled piano and strings an octave up,
@@ -118,7 +118,7 @@ not a harmonic, in dB against the harmonics.
   raw step.
 - **LOW 24 still bends a loud sound at DRIVE 0,** by -20 dB. For a clean low-pass use LOW 12.
 - **UNISON does not make FM deeper.** An operator that drives another still uses its voices' average.
-- **Synced unison beats.** Each copy has a master of its own.
+- **Synced unison beats.** Each copy has its own sync oscillator.
 - **The second filter (2ND)** comes after the drive: first filter, PUSH, drive, second filter. One shapes what is
   distorted, the other tames it. It has its own cutoff, resonance, envelope amount and SHAPE, and each can be modulated.
   Three presets use it: Throat bass, Muttering bass and Caged lead.
@@ -144,7 +144,7 @@ no cord zips. 1 on a cord is about 5 V.
 | Two outputs on one MATRIX CABINET line | averaged, as on the real one |
 | MATRIX OUTPUT's ceiling | -40 dB of harmonics at half level, -28 at full: a colour, a note at a time |
 | Offsets | let through on the cords, as they must be; taken out at 5 Hz as the voice leaves. What is left: -70 dB at most |
-| Bass width | bass sides reach +1 dB of the middle at the widest (FIELD CASE BELLS); the master's mono bass folds them |
+| Bass width | bass sides reach +1 dB of the middle at the widest (FIELD CASE BELLS); the Main strip's mono bass folds them |
 | False tones at 1.3 kHz and 4 kHz | saw -59, -56; square -59, -64; triangle -87, -84; synced at 1.6, saw -58, -53, square -61, -59; swept by a sine as fast -52, -38; FOLD -56, -47; DRIVE -77, -61; CLIP -72, -61; the OUTPUT's ceiling -94, -71; a ladder driven 4x: a sine -86, -61, a saw -42, -36 |
 | A loop | what comes back is one sample old. A mixer fed back is right within 0.02 dB of that. A loop that sings is flat: with a DRIVE in it (0.6 of a sample more) 23 cents at 110 Hz, 86 at 440, 299 at 1.8 kHz |
 | Turned up too far | held at 4: it roars and stays finite |
@@ -188,7 +188,7 @@ chord. That is right for a modular, which has one voice. For a stage that should
 track as an effect, or use the track's inserts, a group or the glue. No new part is needed.
 
 **Out of a rack, and back.** A rack has its stereo output and four more, AUX OUT, each to a mixer group
-([RACKS.md](RACKS.md#other-outputs)). The rack's sound sent out twice, once each way and once upside down, cancels at the master
+([RACKS.md](RACKS.md#other-outputs)). The rack's sound sent out twice, once each way and once upside down, cancels at the Main strip
 to -216 dB: with a late insert on the track, on the group, on both or on another track, for a chord and in any block size. With
 the delay compensation off it does not cancel. An output nobody has sent anywhere is in the main one, equal to -120 dB. One that
 overflows stays out of its group. A DAW send back into a rack is not there. TRACK IN is the one way back, and its block of delay is not made up for: listening to a track is fine, mixing its sound with
@@ -203,8 +203,8 @@ Not measured: slow drift over minutes, a rack whose sound is a model against the
 
 | What | Number |
 | --- | --- |
-| A take through a track and the bare master | -152 dB from itself at 44.1, 48 and 96 kHz |
-| The default master on a sound it need not touch | -147 dB of harmonics and noise |
+| A take through a track and the bare Main strip | -152 dB from itself at 44.1, 48 and 96 kHz |
+| The default Main strip on a sound it need not touch | -147 dB of harmonics and noise |
 | Order of adding; groups at unity | -142, -145 dB |
 | Every insert at MIX 0; silence; console, tape and glue at 0 | the same samples |
 | Blocks of 64, 480, 512 against 128 | -106 dB |
@@ -223,7 +223,7 @@ Not measured: slow drift over minutes, a rack whose sound is a model against the
 | --- | --- | --- | --- |
 | A rack's saw through a ladder driven 4x, at 1.3 and 4 kHz, false tones | -42, -36 dB | -45 | the ladder's own: see Modular |
 | EXCITER, TAPE insert at 44.1 kHz | -58.6, -59.8 | -60 | leave |
-| Master limiter, 50 Hz pushed 6 dB over | -38.6 dB of harmonics | -40 | a slower release in the bass; listen first |
+| Main limiter, 50 Hz pushed 6 dB over | -38.6 dB of harmonics | -40 | a slower release in the bass; listen first |
 | HALL, time until its echoes are dense | 185 ms | 150 | listen first: a slow start may be its charm |
 | PLATE, wobble on a held note | -18.8 dB | -25 | less movement; listen first |
 

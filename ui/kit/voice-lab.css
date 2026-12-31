@@ -1,0 +1,447 @@
+/* Voice Lab (ui/daw-singer.js, ui/kit/tract-box.js), strictly on the 6px grid (docs/GRID.md). */
+.vl-card,
+.vl-tract {
+  --vl-move: var(--pl-loop);
+  --vl-sound: var(--orange, color-mix(in srgb, var(--pl-hot) 60%, var(--pl-tape)));
+  --vl-air: color-mix(in srgb, var(--vl-sound) 16%, white);
+  --vl-ink: var(--pl-ink);
+  --vl-soft: var(--pl-soft);
+}
+
+.vl-tract {
+  flex: none;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 6px;
+  background: #fbfcfd;
+  box-shadow: inset 0 0 0 1px #cfd8de;
+}
+
+.vl-tract-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.vl-tract > .vl-view-tabs {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pl .vl-card .vp-stack .pl-b,
+.pl .vl-tract .pl-b {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pl .vl-tract .pl-b {
+  padding-inline: 6px !important;
+  font-size: 12px;
+}
+
+.pl .vl-view-tabs .pl-b {
+  min-height: 30px;
+  min-width: 0;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #eef2f5;
+  color: var(--vl-ink);
+}
+
+.pl .vl-view-tabs .pl-b[aria-pressed=true] {
+  background: var(--vl-move);
+  color: #fff;
+}
+
+.vl-readout {
+  flex: 1 1 96px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--vl-soft);
+}
+
+.vl-readout > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.vl-readout strong {
+  color: var(--vl-move);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.vl-readout span {
+  color: var(--vl-ink);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl .vl-free {
+  min-height: 30px;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 12px;
+  border-radius: 6px;
+  background: var(--pl-part);
+  color: var(--vl-move);
+}
+
+.vl-stage {
+  position: relative;
+  width: 100%;
+  flex: none;
+  min-height: 204px;
+  max-height: 246px;
+  aspect-ratio: 280 / 204;
+  border-radius: 6px;
+  background: #f4f7f9;
+  box-shadow: inset 0 0 0 1px #d7e0e6;
+  overflow: hidden;
+}
+
+.vl-pane {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+
+.vl-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vl-air {
+  fill: var(--vl-air);
+  stroke: none;
+}
+
+.vl-roof {
+  fill: none;
+  stroke: #6e7d87;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vl-floor {
+  fill: none;
+  stroke: var(--vl-sound);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vl-nose {
+  fill: none;
+  stroke: #9aa7b0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vl-nose.is-open {
+  stroke: var(--vl-sound);
+}
+
+.vl-lip {
+  fill: var(--vl-sound);
+}
+
+.vl-glottis {
+  fill: #9aa7b0;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.vl-glottis.is-voiced {
+  fill: var(--vl-sound);
+}
+
+.vl-glot-wave {
+  fill: none;
+  stroke: var(--vl-sound);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.vl-anat, .vl-caption {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  line-height: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vl-soft);
+  text-align: center;
+  pointer-events: none;
+}
+
+.vl-caption {
+  top: calc(50% + 32px);
+  left: 50%;
+  color: var(--vl-move);
+}
+
+.vl-leads {
+  stroke: var(--vl-move);
+  stroke-dasharray: 3 3;
+  opacity: .6;
+}
+
+.vl-reach {
+  stroke: var(--vl-move);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: .4;
+}
+
+.vl-home {
+  fill: white;
+  stroke: var(--vl-move);
+  stroke-width: 2;
+}
+
+.vl-grid {
+  stroke: #dce4e9;
+  stroke-width: 1;
+}
+
+.vl-sq-dot {
+  fill: #5f6f7a;
+}
+
+.vl-sq-lbl {
+  font: 600 12px var(--sans, system-ui);
+  fill: #4f5f6a;
+}
+
+.vl-pline {
+  stroke: #9aa7b0;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.vl-pline.on {
+  stroke: var(--vl-move);
+  stroke-dasharray: none;
+}
+
+.vl-pnode {
+  fill: #fff;
+  stroke: var(--vl-move);
+  stroke-width: 1.5;
+}
+
+.vl-live-dot {
+  fill: var(--vl-sound);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.vl-handles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The outer button is always a touch target. Only the inner grip is ink. */
+.pl .vl-tract .vl-handles .vl-handle {
+  position: absolute;
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  overflow: visible;
+  touch-action: none;
+  cursor: grab;
+}
+
+.vl-handle::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 4px solid var(--vl-move);
+  border-radius: 50%;
+  background: white;
+  box-shadow: var(--pl-button-edge);
+}
+
+.vl-handle.is-active::before, .vl-handle:active::before {
+  background: var(--vl-move);
+  box-shadow: inset 0 0 0 2px white;
+}
+
+.pl .vl-tract .vl-handle:focus-visible {
+  outline: 3px solid var(--vl-move);
+  outline-offset: -6px;
+}
+
+.vl-handle > .mv-ring { display: none }
+.vl-tract [hidden] { display: none !important }
+
+.vl-sq-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.pl .vl-sq-tools .pl-b {
+  min-height: 30px;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: inset 0 0 0 1px #c8d3da;
+}
+
+.pl .vl-sq-tools .pl-b[aria-pressed=true] {
+  background: var(--vl-move);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* Voice Lab cards: clean 6px grid stacks with shared kit controls, zero ⓘ button walls */
+.vl-card .g-sec > header, .vl-card .g-acts {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.vl-card .vp-stack {
+  gap: 6px;
+}
+
+.vl-legacy {
+  display: flex;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  min-height: 30px;
+  border-radius: 6px;
+  background: #f3ece2;
+  color: #7a4b00;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pl .vl-card .vl-choices {
+  gap: 3px;
+}
+
+.pl .vl-card .vl-choices .pl-b {
+  min-height: 36px;
+  min-width: 0;
+  padding: 0 6px;
+  gap: 6px;
+  border-radius: 6px;
+  background: var(--tint);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pl .vl-card .vl-choices .pl-b[aria-pressed=true] {
+  background: var(--c, var(--vl-move));
+  color: #fff;
+}
+
+.vl-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.vl-pair > :only-child {
+  grid-column: 1 / -1;
+}
+
+.vl-lfo-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.vl-subhead {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pl-soft);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.pl .vl-card .rg-strip {
+  --rise: 2;
+}
+
+.pl .vl-card .rg-strip .sb-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pl .vl-split-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  gap: 6px;
+  border-radius: 6px;
+  background: var(--pl-part);
+  color: var(--vl-move);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vl-select {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid #cfd8de;
+  background: #fff;
+  font-size: 12px;
+}
+
+@media (max-width: 820px), (pointer: coarse) {
+  .pl .vl-view-tabs .pl-b,
+  .pl .vl-free,
+  .pl .vl-sq-tools .pl-b,
+  .pl .vl-card .vl-choices .pl-b,
+  .pl .vl-split-btn,
+  .vl-select {
+    min-height: var(--tap, 45px);
+  }
+  .vl-pair,
+  .vl-lfo-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

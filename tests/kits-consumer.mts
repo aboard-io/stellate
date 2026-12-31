@@ -36,7 +36,7 @@ import {
   type MainControlBinding,
 } from 'stellate88/instrument-kit';
 
-// 1. Positive usage across all 25 kits + generics inferred without explicit type arguments
+// 1. Positive usage across all 26 kits + generics inferred without explicit type arguments
 const notes = [{ s: 0, n: MusicKit.nameToMidi('Eb4'), l: 1, color: 'blue' }];
 const shifted = transposeNotes(notes, 1);
 const firstNote = shifted[0];
@@ -335,3 +335,9 @@ void appBrief;
 void appBundle.files['app.spl'];
 // @ts-expect-error parseSplApp requires SPL source text
 SPLKit.parseSplApp(123);
+
+import {interpret} from 'stellate88/performer-kit';
+const interpreted = interpret([{n:65,s:0,l:1}], [{shift:0,gain:0,hold:1}]);
+if (!interpreted[0]) throw Error('Expected an interpreted note');
+const takePitch: number = interpreted[0].n;
+void takePitch;

@@ -151,7 +151,7 @@ int check() {
     }
     // Exercise every address in a song where its destination exists.
     std::vector<bool> checked(N);
-    auto endpoints = [&](ShellProcessor& p, bool fuzz = false) {
+    auto endpoints = [&](ShellProcessor& p, bool fuzz = false, bool delay = false) {
         for (const float x : { 0.f, 1.f, .5f }) {
             for (size_t k = 0; k < N; ++k) to(p, k, x);
             if (!fine(play(p, 24, nothing))) wrong("invalid sound at " + juce::String(x));
@@ -161,7 +161,7 @@ int check() {
                 double want = q.snap(x);
 #ifdef S88_CORE_CHECK
                 if (is.insert == "GRID") {
-                    if ((q.slot == 157) != fuzz) continue;
+                    if ((q.slot == 157) != fuzz || (q.slot >= 213) != delay) continue;
                     want = p.params[k]->is().snap(x);
                 }
 #endif
@@ -190,7 +190,7 @@ int check() {
             }
         }
         if (is.insert == "GRID") {
-            for (const auto type : {"LOOPLAB", "FUZZLAB"}) {
+            for (const auto type : {"LOOPLAB", "FUZZLAB", "DELAYLAB"}) {
                 for (const auto& [data, size] : is.bank) {
                     auto song = Json::parse(std::string_view(data,size))["song"];
                     auto slot = Lab::insert(song);
@@ -203,7 +203,7 @@ int check() {
                     }
                     song.find("tracks")->at(0).set("inserts",row);
                     if (!p->change(p->changes.load(), {}, song.dump(), {})) return 1;
-                    endpoints(*p, slot["type"].str() == "FUZZLAB");
+                    endpoints(*p, slot["type"].str() == "FUZZLAB", slot["type"].str() == "DELAYLAB");
                     break;
                 }
             }

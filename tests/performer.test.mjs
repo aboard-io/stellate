@@ -38,7 +38,7 @@ async function probe(patch,change=null,key=60){
   e=await engine({wasmBinary});
   e._s88_init(48000,128);
   const mix={monoBass:0,comp:0,tape:0,limiter:0,dither:0};
-  assert.ok(call('setSong',JSON.stringify({v:4,mix,tracks:[{mode:0,patch}],machine:{dac:'CLEAN'}})));
+  assert.ok(call('setSong',JSON.stringify({v:5,mix,tracks:[{mode:0,patch}],machine:{dac:'CLEAN'}})));
   blocks(32);
   call('noteOn',0,key,82);
   const a=blocks(70);
@@ -102,7 +102,7 @@ for(const id of ['piano_grand3','gtr_nylon','cello','wnd_alto','brs_horn','flute
 for(const id of ['piano_grand3','gtr_nylon','great']){
   const {patch}=await kit.preset(id);
   e=await engine({wasmBinary});e._s88_init(48000,128);
-  assert.ok(call('setSong',JSON.stringify({v:4,tracks:[{mode:0,patch}]})));
+  assert.ok(call('setSong',JSON.stringify({v:5,tracks:[{mode:0,patch}]})));
   blocks(32);
   const keys=id==='piano_grand3'?[48,55,64,67,72]:[48,52,55,60,64];
   for(const k of keys)call('noteOn',0,k,85);
@@ -129,7 +129,7 @@ for(const id of ['piano_grand3','gtr_nylon','great']){
 
 // Overfill the main voice pool, then release even the displaced keys.
 const grand=await kit.preset('piano_grand3');
-assert.ok(call('setSong',JSON.stringify({v:4,tracks:[{mode:0,patch:grand.patch}]})));
+assert.ok(call('setSong',JSON.stringify({v:5,tracks:[{mode:0,patch:grand.patch}]})));
 blocks(40);
 for(let k=40;k<76;++k)call('noteOn',0,k,60);
 blocks(45);

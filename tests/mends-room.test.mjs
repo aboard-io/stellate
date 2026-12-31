@@ -149,3 +149,11 @@ test('camera AIM reads a name',()=>{
   const q=control({id:'AIM'},3.125,()=> '2',[{slot:1,name:'Snare'}]);
   assert.equal(q.shown,'Snare');
 });
+
+test('framing a camera before the Room has both dimensions keeps the current view',()=>{
+  for(const [w,h] of [[0,0],[0,720],[1280,0]]) {
+    const S={w,h,view:{x:4,y:2,d:70}};
+    const craneView=Function('S',block(room,'const craneView =','const opening=')+'return craneView')(S);
+    assert.equal(craneView({pts:[[1,2,3],[20,40,60]],yaw:0,pitch:0,reserve:true}),S.view);
+  }
+});

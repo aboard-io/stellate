@@ -736,13 +736,13 @@ export async function sing({ preset = 'Lead singer, sung', set = {}, lyric = 'ah
       s += l;
     }
     const len = Math.ceil((s + Math.ceil((tail + 0.5) / step)) / 16) * 16;
-    call('setSong', JSON.stringify({ bpm, tracks: [{ patch, mode, midiCh: 1, sends: [0, 0, 0], patterns: [{ name: 'A', len, notes: pn }], cur: 0 }] }));
+    call('setSong', JSON.stringify({ v: 5, bpm, tracks: [{ patch, mode, midiCh: 1, sends: [0, 0, 0], patterns: [{ name: 'A', len, notes: pn }], cur: 0 }] }));
     call('transport', { mode: 'PATTERN' }); call('play');
     const total = Math.ceil(s * step * sr / block) * block + Math.ceil(tail * sr / block) * block, out = new Float32Array(total);
     for (let n = 0; n < total; n += block) { m._s88_process(block); const p = m._s88_out_left() >> 2; out.set(m.HEAPF32.subarray(p, p + block), n); }
     return { sr, data: out };
   }
-  call('setSong', JSON.stringify({ tracks: [{ patch, mode, midiCh: 1, sends: [0, 0, 0], lyric }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, mode, midiCh: 1, sends: [0, 0, 0], lyric }] }));
   let t = 0.05;
   notes.forEach((n, i) => {
     if (n.key != null) {

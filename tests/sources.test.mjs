@@ -30,7 +30,10 @@ assert.ok(scan('tools/fit/guess.mjs', "learn([...kept('judge')])", data.uses).le
 // Keep historical pluck inputs visible through SPL and GM without a live sampler exception.
 const installed = ['sitar', 'oud', 'koto', 'dulcimer', 'muted', 'harmonics', 'fretless', 'slap', 'pop'];
 const inherited = data.uses.filter(u => installed.some(n => u.via === 'pluck-' + n));
-assert.equal(inherited.length, 16);
+// The named oud, gayageum and santur share these profiles too.
+assert.equal(inherited.length, 19);
+for (const id of ['spl-oud', 'spl-gayageum', 'spl-santur'])
+  assert.ok(inherited.some(u => u.id === id), id);
 for (const use of [...installed.map(n => data.uses.find(u => u.id === 'pluck-' + n)), ...inherited]) {
   assert.ok(use);
   assert.ok(use.sources.includes('gb'), use.id);
@@ -59,7 +62,7 @@ for (const id of ['gestures', 'wind-player']) {
 
 // Per-instrument source pages cover every modeled instrument in kits/instrument-kit/instruments.json.
 const ids = instrumentIds();
-assert.equal(ids.length, 77);
+assert.equal(ids.length, 170);
 assert.deepEqual(checkPages(data, ids), []);
 /** @type {{ sources: { id: string; open?: boolean; verdict?: string }[] }} */
 const guessSources = JSON.parse(readFileSync(new URL('../tools/fit/guess-sources.json', import.meta.url), 'utf8'));
@@ -130,20 +133,21 @@ assert.equal(expected.size,270);
 const snapshots = {
   'Touch.h': '8182a07488d844b89b7ee2b59aaf49c924417febd43e7b81761eb92535dce0f8',
   'BowPlayer.h': '1ff45401669d6c2b7ebd8cafcf226179a863c4cd9ecf818065e910247bbbfaee',
-  'KindVoice.cpp': '5265eeb6c35d5a98f7a6d3afbdbb8096e05536f8c54440a107590588e7d7fc47',
-  'Performer.h': 'fdb48b50ee7e0e4aa8535ea375f2b7af9ee2335c603f2826794e6c9aacc372f3',
+  'KindVoice.cpp': '9a1ec62fd5c4ec40f82546843b3e8e43af285f9d934462815a5bfb1c547e96b4',
+  'Performer.h': 'da547c750c67a2566cf20bcaab8a39e7225411b9f21852743f832dd423dc385f',
   'BuiltKind.cpp': '65c429e14e67d000d127ef22cc7e43e04f012b22e7ce9990f173aeb5ae3cfd3f',
   'Brass.cpp': '122c274ec62c3f501dbb3f711f1fd068e47530226733204f5b4ecfa29ca34940',
   'Flue.cpp': '8410df07a3897d922566563f849e631237776ffee59a8e297fcb1fd73fbfb030',
   'Reed.cpp': '4fc739453411579c3a1e0a8a226cbf06b9b32a764ea02ec36653f4ab83904541',
-  'Bowed.cpp': 'c1436fb40de074c6e202853a81f20cac709b871435804b7ac2c88e8fd919b09a',
+  'Wood.cpp': 'd2d8c70df6385bfe95ac6147274dd397e2e54cecb2d979d8e06276d609bf31bc',
+  'Bowed.cpp': '711f8d16130dd07aafb1900245f6ef7ecf0b9e4e62050b211bcd2548582f48f7',
 };
 for (const [file,hash] of Object.entries(snapshots)) {
   const code = read('src/stellate88/'+file).replace(/\/\/.*|\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,'');
   assert.equal(createHash('sha256').update(code).digest('hex'),hash,file+' changed, remeasure touch');
 }
 assert.equal(createHash('sha256').update(read('tools/listen/open/engine.tsv')).digest('hex'),
-  '3b0ca6f544a10297d9eebf59544bc217b02d7ce4078212cd51cff4daaa84fa18');
+  'b510970bf226fb6a337dc0d98b41a0166ce5e3dfa321dc01c8dda626deefe74e');
 const engine = table('engine').flatMap((line,i)=>{
   const [family,measure,,,,,values] = line.split('\t');
   assert.ok(values);
@@ -253,7 +257,7 @@ assert.deepEqual(table('ways'), ways.map(([,name,values])=>{
   return [name,...controls.map(x=>x.toFixed(6))].join('\t');
 }));
 for (const [subset,counts] of /** @type {const} */ ([
-  [comparison.slice(0,160),[128,0,8,16,8]], [comparison.slice(160),[60,8,20,22,0]]
+  [comparison.slice(0,160),[128,0,8,16,8]], [comparison.slice(160),[61,7,20,22,0]]
 ])) {
   const statuses = ['inside','outside','too little evidence','no match','unused at runtime'];
   assert.deepEqual(statuses.map(status=>subset.filter(line=>line.split('\t')[9]===status).length),counts);

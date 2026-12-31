@@ -57,7 +57,9 @@ module.exports = (H, assert) => {
   T['note tools: a SUB made longer repeats or spreads its notes, and is mutated by its seed'] = async () => {
     const box = { s: 0, len: 4, lo: 60, hi: 72 }, at = () => show('s', 'n', 'l').sort((a, b) => a[0] - b[0]);
     const make = () => { on(pitched(), [{ s: 1, n: 60 }, { s: 3, n: 64 }, { s: 15, n: 40 }]); C.exec('sub.add', box); };
-    make(); C.exec('sub.resize', { k: 0, ...box, len: 8, how: 'tile' }); assert.deepStrictEqual(at(), [[1, 60, 1], [3, 64, 1], [5, 60, 1], [7, 64, 1], [15, 40, 1]]);
+    make();
+    assert.match(C.whyNot('sub.group', { k: 0, how: 'RANDOM' }), /notes or a group number/);
+    C.exec('sub.resize', { k: 0, ...box, len: 8, how: 'tile' }); assert.deepStrictEqual(at(), [[1, 60, 1], [3, 64, 1], [5, 60, 1], [7, 64, 1], [15, 40, 1]]);
     C.exec('sub.dissolve', { k: 0 }); make(); C.exec('sub.resize', { k: 0, ...box, len: 8, how: 'stretch' }); assert.deepStrictEqual(at(), [[2, 60, 2], [6, 64, 2], [15, 40, 1]]);
     C.exec('sub.resize', { k: 0, ...box, how: 'stretch' }); assert.deepStrictEqual(at(), [[1, 60, 1], [3, 64, 1], [15, 40, 1]]);
     const was = at(); for (let seed = 1; seed < 9; seed++) C.exec('sub.mutate', { k: 0, seed }); assert.strictEqual(list().length, 3); assert(list().filter(n => n.s < 4).every(n => n.n >= 60 && n.n <= 72)); assert.notDeepStrictEqual(show('n', 'v'), was); assert(list().some(n => n.s === 15 && n.n === 40)); C.exec('sub.dissolve', { k: 0 });

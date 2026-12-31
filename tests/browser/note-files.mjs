@@ -11,7 +11,7 @@ try {
   await page.goto(home('')); await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   await page.evaluate(() => window.S88Rooms.need('note-files.js'));
   const now = () => page.evaluate(() => ({ name: window.S88.song.name, tracks: window.S88.song.tracks.length, song: JSON.stringify(window.S88.song.tracks) })), old = await now();
-  const open = (kind, name) => page.evaluate(async ([kind, name]) => { const sc = window.S88Score.fromSong(window.S88Schema.migrate(await (await fetch('songs/fugue.json')).json())), f = new File([kind === 'mid' ? window.S88MidiFile.write(sc) : window.S88MusicXml.write(sc).text], name); if (!window.S88NoteFiles.is(f)) throw new Error('not known'); await window.S88NoteFiles.open(window.S88Surface.page.g, f); }, [kind, name]);
+  const open = (kind, name) => page.evaluate(async ([kind, name]) => { const sc = window.S88Score.fromSong(window.S88Schema.readSong(await (await fetch('songs/fugue.json')).json())), f = new File([kind === 'mid' ? window.S88MidiFile.write(sc) : window.S88MusicXml.write(sc).text], name); if (!window.S88NoteFiles.is(f)) throw new Error('not known'); await window.S88NoteFiles.open(window.S88Surface.page.g, f); }, [kind, name]);
   const loud = () => page.waitForFunction(() => window.S88Surface.page.g.playing() && (window.S88.masterMeter || 0) > 0.01, null, { timeout: 15000 });
   for (const [kind, name] of [['mid', 'little.mid'], ['xml', 'little.musicxml']]) {
     await open(kind, name); await page.locator('.nf-card').waitFor(); assert.match(await page.locator('.nf-card').innerText(), /3 sounds, 233 notes/); assert.equal((await now()).tracks, 3); await k('nfok').click(); assert.equal(await page.locator('.nf-card').count(), 0);

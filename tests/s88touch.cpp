@@ -28,12 +28,12 @@ std::string patch(const Player& p) {
 }
 // sound: a second sound the section plays, or none; clip: the notes are a free clip's, in beats, and `notes` is its list
 std::string song(const Player& p, const std::string& notes, int bars, const Player* sound = nullptr, bool clip = false, const std::string& extra = "") {
-    return "{\"v\":4,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"A\",\"mode\":" + num(p.mode) +
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"A\",\"mode\":" + num(p.mode) +
         ",\"level\":80,\"pan\":0,\"follow\":\"OFF\"" + extra + ",\"patch\":" + patch(p) + (sound ? ",\"sounds\":[{\"patch\":" + patch(*sound) + "}]" : "") +
         (clip ? ",\"free\":true,\"freeKind\":\"MIDI\",\"timeBase\":\"BEATS\",\"freeClips\":[{\"id\":\"c\",\"name\":\"C\",\"start\":0,\"dur\":" + num(bars * 4) + ",\"rate\":1,\"notes\":[" + notes + "]}]" : std::string()) +
         ",\"patterns\":[{\"name\":\"A\",\"len\":" + num(bars * 16) + ",\"notes\":[" + (clip ? "" : notes) + "],\"lanes\":[]}]}],"
         "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":" + num(bars) + (sound ? ",\"pc\":[1]" : "") + "}],"
-        "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
+        "\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
 }
 struct Rig {
     Studio st; int block; double sr, at = -1, round = 1e18; Sound out; std::vector<StrokeLogEntry> hits; std::vector<NoteLogEntry> struck;
@@ -96,7 +96,7 @@ std::string named(const Player& p) { return std::string(p.type) + " " + num(p.wa
 std::pair<double, double> louder(const Player& p, int vel, int strokes = 12) {
     constexpr int TRACKS = 24, BARE = 6; static const int keys[] = { 48, 60, 67, 55, 72, 64 }; const int block = 128, on = 96, off = 88;
     std::string tracks; for (int t = 0; t < TRACKS; ++t) { Player q = p; if (t < BARE) q.player = 0; tracks += std::string(t ? "," : "") + "{\"name\":\"A\",\"mode\":0,\"level\":80,\"pan\":0,\"patch\":" + patch(q) + "}"; }
-    Studio st; st.prepare(48000, block); if (!st.setSong("{\"v\":4,\"bpm\":120,\"seed\":7,\"tracks\":[" + tracks + "],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}")) return { 99, 99 };
+    Studio st; st.prepare(48000, block); if (!st.setSong("{\"v\":5,\"bpm\":120,\"seed\":7,\"tracks\":[" + tracks + "],\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}")) return { 99, 99 };
     Engine& e = st.engine(); Sound L(block), R(block); std::vector<Sound> each(TRACKS * 2, Sound(block)); std::vector<float*> outs(size_t(numTracks) * 2, nullptr); for (size_t i = 0; i < each.size(); ++i) outs[i] = each[i].data();
     double power[TRACKS] = {}, sums[TRACKS] = {}, now[TRACKS] = {};
     const auto run = [&](int blocks, bool listen) { for (int i = 0; i < blocks; ++i) { e.process(L.data(), R.data(), outs.data(), block); if (listen) for (int t = 0; t < TRACKS; ++t) for (float x : each[size_t(t) * 2]) now[t] += double(x) * double(x); } };

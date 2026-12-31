@@ -31,7 +31,7 @@ function hinted(g, el) {
 W.S88DawBar = (g, page) => {
 let el = null, drawn = '';
 W.S88Hint.more(e => hinted(g, e));
-const tracked = () => { const s = M.song; return [s.name, s.master, s.bpm, s.tempo?.length ? JSON.stringify(s.tempo) : '', s.key, s.scale, JSON.stringify(s.meter || null)]; };
+const tracked = () => { const s = M.song; return [s.name, s.master, s.bpm, s.tempo?.length ? JSON.stringify(s.tempo) : '', s.key, s.scale, s.tuning, s.ref, s.theory, JSON.stringify(s.meter || null)]; };
 /** what was played just now, and not recorded, can still be kept */
 const keep = e => W.S88Performance.keep(g, e.currentTarget);
 
@@ -55,7 +55,8 @@ function draw() {
   const now = [W.S88L10n.lang(), Labels.noteSystem(), ...tracked(), on, rec, looped, metro, keys, view, side, hearing, fresh, script, Doc.canUndo(), Doc.canRedo(), wide, its && [its.bpm, its.metre.num, its.metre.den, its.canUndo()]].join('|');
   if (now === drawn) return;
   drawn = now;
-  const small = wide < 821, map = view === 'map', step = id => () => { if (C.when(id)) C.exec(id); };
+  const keyLabel = Labels.noteName(s.key || 0) + ' ' + (W.S88World.now(s).scale?.name || g.nice(s.scale).toLowerCase());
+  const small = wide < 821, map = view === 'map', bare = view !== 'classic', step = id => () => { if (C.when(id)) C.exec(id); };
   // Keep the song title and transport reachable when five view names won't fit.
   const compactViews = wide < (matchMedia('(pointer: coarse)').matches ? 1270 : 1050);
   const mine = hearing && button('hear-mine', msg('ref-hearing') + '. ' + msg('ref-return'), () => C.exec('reference.compare', { on: false }), msg('ref-hearing'), { class: 'pl-b hearing' });
@@ -75,8 +76,8 @@ function draw() {
       h('span', { class: 'its' }, metre.num + '/' + metre.den)],
     !small && !its && g.tempoNumber(h('b', null, g.tempoText()), h('small', null, msg('bar-bpm'))),
     !small && !its && h('button', { type: 'button', 'data-k': 'metre-menu', 'aria-haspopup': 'menu', title: msg('meter-title'), 'aria-label': msg('meter-title') + ', ' + (metre.num || 4) + '/' + (metre.den || 4), onclick: e => g.meterMenu(e.currentTarget) }, (metre.num || 4) + '/' + (metre.den || 4)),
-    wide > 1090 && !its && h('button', { type: 'button', 'data-k': 'key-menu', 'aria-haspopup': 'menu', title: msg('app-key-and-scale'), 'aria-label': msg('app-key-and-scale') + ', ' + Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase(), onclick: e => g.keyMenu(e.currentTarget) },
-      Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase(), h('small', null, s.tuning || s.ref ? W.S88TuningUi.short(s) : Labels.noteName(9) + ' 440')),
+    wide > 1090 && !its && h('button', { type: 'button', 'data-k': 'key-menu', 'aria-haspopup': 'menu', title: msg('app-key-and-scale'), 'aria-label': msg('app-key-and-scale') + ', ' + keyLabel, onclick: e => g.keyMenu(e.currentTarget) },
+      keyLabel, h('small', null, s.tuning || s.ref ? W.S88TuningUi.short(s) : Labels.noteName(9) + ' 440')),
     // (over what the display says of the song, which is not what is heard now: nothing else in the bar moves or gets narrower)
     !small && mine);
   const middle = h('div', { role: 'group', 'aria-label': msg('bar-playing') },

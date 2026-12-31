@@ -519,6 +519,7 @@ test('cutawayBatch slices r.joint rows, renewed does not double-fire, camera-fil
     document: makeEventTarget(),
   });
   cfCtx.window = cfCtx;
+  vm.runInContext(read('ui/room/camera.js'), cfCtx, { filename: 'ui/room/camera.js' });
   vm.runInContext(read('ui/room/camera-film.js'), cfCtx, { filename: 'ui/room/camera-film.js' });
   assert.equal(typeof Object(Reflect.get(cfCtx, 'S88RoomFilm')).film, 'function', 'camera-film loads without S88Footage');
 });

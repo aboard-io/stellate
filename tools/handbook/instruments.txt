@@ -16,9 +16,9 @@ The body column names the panel model and the [GM Room object](../ui/table/gm-ro
 <!-- panels -->
 The [instrument list](../kits/instrument-kit/instruments.json) names each declaration.
 [Voice bindings](../tools/model-lab-voices.json) connect the controls to sound parameters.
-The [artwork tool](../tools/model-lab-art.mjs) projects Table geometry and [wind instrument studies](../tools/model-lab-parts.mjs) into panel artwork. It leaves out the mechanical players and their rails.
+The [shelf photographer](../tools/shelf_thumbs.mjs) renders Table geometry and [instrument studies](../tools/shelf_parts.mjs) for the panels. It leaves out the mechanical players and their rails.
 Program 47 puts the copper bowl, stand and pedal on the Room's kettle slot. Chipmunk keeps its singing kettle when used separately.
-The kit combines five Room meshes with a note selector.
+The kit has a note selector.
 
 ## General MIDI tracker
 
@@ -37,12 +37,10 @@ Each hit takes the current settings when it starts. Melodic Tom remains a separa
 
 | Destination | Programs outside this panel set |
 |---|---|
-| Deferred strings | 41, 43–46, 48, 49, 110 |
-| Deferred voices | 52, 53 |
 | Analog | 38, 50, 51, 62, 63, 80–82, 84, 86, 87, 89, 90, 94, 95, 97, 102, 118 |
 | FM | 5, 39, 83, 88, 92, 93, 96, 98–100, 103 |
 | Rack | 54 (deferred synth choir), 85, 91, 101 |
-| Rack effects and hits | 55, 119–127 |
+| Water sounds | 122 |
 
 These are proposed destinations. The six-operator piano (5) is in the model bank.
 The synth drum (118) uses oscillators. Programs 40 and 42 already had panels.

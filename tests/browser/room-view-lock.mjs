@@ -37,7 +37,7 @@ import { held, whole } from './room.mjs';
  *   S88App: { tabletop(): { things: TableThing[] } };
  *   S88C: { exec(cmd: string, args?: object): unknown };
  *   S88Doc: { load(data: unknown): void; undo(): void; history: readonly unknown[] };
- *   S88Schema: { migrate(data: unknown): unknown };
+ *   S88Schema: { readSong(data: unknown): unknown };
  *   S88Table: { page: RoomPage };
  *   S88Tabletop: { sizeOf(thing: TableThing): readonly [number, number, number] };
  *   S88RoomDesk: { entryOf(thing: TableThing, room: RoomInstance): DeskEntry | null | undefined };
@@ -90,7 +90,7 @@ try {
     if (!isRoom(window)) throw new Error('Room globals missing');
     const resp = await fetch('songs/six-in-a-room.json');
     const data = await resp.json();
-    window.S88Doc.load(window.S88Schema.migrate(data));
+    window.S88Doc.load(window.S88Schema.readSong(data));
     window.S88C.exec('stand.all', {});
     window.S88C.exec('room.add', { kind: 'desk', lab: 'FUZZLAB' });
     window.S88C.exec('room.add', { kind: 'desk', lab: 'FILTERLAB' });
@@ -363,7 +363,7 @@ try {
       if (!isRoom(window)) throw new Error('Room globals missing');
       const resp = await fetch('songs/six-in-a-room.json');
       const data = await resp.json();
-      window.S88Doc.load(window.S88Schema.migrate(data));
+      window.S88Doc.load(window.S88Schema.readSong(data));
       window.S88C.exec('stand.all', {});
       const desk = window.S88App.tabletop().things.find(t => t.kind === 'desk');
       if (!desk) throw new Error('desk missing');

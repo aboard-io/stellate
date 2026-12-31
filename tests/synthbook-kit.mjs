@@ -21,7 +21,7 @@ export async function engine() {
   return { call: (cmd, ...a) => { const p = str(cmd), q = str(JSON.stringify(a)); const r = m.UTF8ToString(m._s88_call(p, q)); m._free(p); m._free(q); return r; },
     process: () => { m._s88_process(128); const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2; return [m.HEAPF32.subarray(l, l + 128), m.HEAPF32.subarray(r, r + 128)]; } };
 }
-export const blank = () => { const s = window.S88Schema.migrate(M.initSong(1)); s.master = 80; for (const p of s.tracks[0].patterns) p.notes = []; return s; };
+export const blank = () => { const s = window.S88Schema.readSong(M.initSong(1)); s.master = 80; for (const p of s.tracks[0].patterns) p.notes = []; return s; };
 export async function hear(song, o = {}) {
   const e = await engine(), late = Math.round((o.late || 0) * SR / 128), n = Math.ceil((o.secs || 1.5) * SR / 128), l = new Float32Array(n * 128), r = new Float32Array(n * 128); e.call('setSong', M.songForEngine(song)); for (let b = 0; b < 8; ++b) e.process();
   const todo = (o.keys || []).flatMap(([k, a, z, v = 100]) => [[a, 'noteOn', k, v], [z, 'noteOff', k, 64]]).sort((x, y) => x[0] - y[0]); if (o.play && !late) { e.call('transport', { mode: 'PATTERN' }); e.call('play'); }

@@ -10,7 +10,7 @@
 
 ## Sources and licenses
 
-Synthesis / physical model alone — no external recording identified in this row.
+The recording source is undocumented.
 
 ## Outputs
 

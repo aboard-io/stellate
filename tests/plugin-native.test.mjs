@@ -159,7 +159,8 @@ test('device chunks, idle processing and scope publication', () => {
   assert.doesNotMatch(core,/std::(j?thread|async)|pthread_create|sleep_for|sleep_until/);
   assert.match(core,/void settle\(\) [^]*?wanted\.exchange\(0\)[^]*?load\(/);
   assert.match(core,/void timerCallback\(\) \{\s*settle\(\);[^]*?studio->idle\(\)/);
-  assert.match(clap,/s\.core\.timerCallback\(\)/);
+  assert.match(clap,/void tick\(\) \{\s*reporting = true;\s*core\.timerCallback\(\);\s*reporting = false;\s*\}/);
+  assert.match(clap,/s\.tick\(\)/);
   assert.match(clap, /active = false; if \(!self\(p\).restart \|\| !self\(p\).core.lab\) self\(p\)\.core\.releaseResources/);
   assert.match(core, /releaseResources\(\) \{ reset\(\);/);
   assert.match(core, /heard\[0\][^]*?memory_order_relaxed[^]*?heard\[1\][^]*?memory_order_relaxed[^]*?heardAt.store\(at, std::memory_order_release\)/);

@@ -26,7 +26,7 @@ const char* const SAW = "{\"algo\":11,\"filter\":1,\"cut\":90,\"slop\":0,\"ops\"
 const char* const SINE = "{\"algo\":11,\"filter\":0,\"slop\":0,\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":50}}]}";
 
 std::string song(int tracks, const char* patch, const std::string& extra = "") {
-    std::string s = "{\"v\":4,\"name\":\"S\",\"bpm\":120,\"master\":80,\"tracks\":[";
+    std::string s = "{\"v\":5,\"name\":\"S\",\"bpm\":120,\"master\":80,\"tracks\":[";
     for (int t = 0; t < tracks; ++t) s += std::string(t ? "," : "") + "{\"name\":\"T\",\"mode\":0,\"level\":80,\"patch\":" + patch + "}";
     return s + "],\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0,\"monoBass\":0,\"comp\":0}" + extra + "}";
 }

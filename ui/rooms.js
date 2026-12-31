@@ -10,8 +10,6 @@
 'use strict';
 const msg = window.S88L10n.t;
 
-root.S88App.reference.open = () => root.S88Rooms.enter?.('room:reference');
-root.S88App.openModel = () => root.S88Rooms.enter?.('room:model');
 const LIST = {
   sampler: { get name() { return msg('sampler-title'); }, files: ['room-sampler.js'] },
   reference: {
@@ -26,7 +24,7 @@ const LIST = {
   export: { get name() { return msg('rooms-export'); }, files: ['room-export.js'] },
   score: { get name() { return msg('rooms-score'); }, files: ['room-score.css', 'room-score.js'] },
   // (the server's library: where a server has none, there is no such place)
-  scores: { get name() { return msg('rooms-scores'); }, files: ['room-scores.js'], gone: () => !!root.S88App.scores?.missing() },
+  scores: { get name() { return msg('rooms-scores'); }, files: ['room-scores.js'], gone: () => !!root.S88Rooms?.scoresMissing?.() },
   neuron: { get name() { return msg('rooms-neuron'); }, files: ['room-neuron.js'] },
   face: { get name() { return msg('rooms-face'); }, files: ['room-face.js'] },
   recording: { get name() { return msg('rooms-recording'); }, files: ['room-recording.js'] },
@@ -48,8 +46,7 @@ const of = id => { const m = /^room:(\w+)/.exec(id || ''), key = m ? m[1] : Obje
 async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need(...r.files); if (!el.isConnected) return {}; /* (closed while its files came: it is not made, and takes nothing) */ if (!made[r.key]) throw new Error(msg('rooms-is-not-here-yet', { name: r.name })); return (await made[r.key](el, g, id)) || {}; }
 // the ways in from the drawer: a button in the tab a room belongs to (plugged by ui/surface.js)
 const doors = {
-  sound: [['sampler', () => msg('sampler-title')], ['model', () => msg('mfr-title')]],
-  ...(root.S88.hosting ? { mix: [['io', () => msg('rooms-io')]] } : {})
+  sound: [['sampler', () => msg('sampler-title')], ['model', () => msg('mfr-title')]]
 };
 // ---- where one is in a room, for its address. A room that has places of its own stands up and says so, once it is there. This
 // is the one way for all of them: those drawn in the page, and the studios, labs and racks, whose frame has this same object.
@@ -78,5 +75,7 @@ const pairs = (/** @type {HTMLElement} */ bar) => {
   for (const e of halves) e.classList.remove('whole', 'odd');
   if (halves.length % 2) halves[halves.length - 1].classList.add('whole', 'odd');
 };
-root.S88Rooms = { title, pairs, under: (/** @type {string} */ words) => { heading = words; }, LIST, doors, made, of, need, mount, ...at };
+root.S88Rooms = {
+  addIO() { doors.mix = [['io', () => msg('rooms-io')]]; },
+  title, pairs, under: (/** @type {string} */ words) => { heading = words; }, LIST, doors, made, of, need, mount, ...at };
 })(window);

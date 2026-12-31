@@ -124,11 +124,11 @@ check(MC.voiceFrames({ mc: 1, name: 'X', lines: [], init: [], code: [[999, 0, 0,
   const design = (g, lines) => { const c = MC.compile(g, 'LV'), w = { mc: 1, name: 'LV', lines: lines || c.prog.lines, init: c.prog.init, code: c.prog.code }, sh = MC.readsShape(g);
     return { entry: { mc: 1, name: 'LV', tool: 'VOICE', lines: [], init: [], code: [], wave: w, defaults: [0, 50, 50, 50], gain: MC.voiceGain(w, sh, [50, 50, 50]) }, frames: MC.voiceFrames(w, sh, [50, 50, 50]).map(b64) }; };
   const P = 256, hz = 48000 / P;
-  const song = (d, live, pos = 0) => JSON.stringify({ v: 3, name: 'T', bpm: 120, key: 0, scale: 'MINOR', master: 80, micro: [d.entry], tables: [{ name: 'LV', frames: d.frames, design: 0 }],
+  const song = (d, live, pos = 0) => JSON.stringify({ v: 5, name: 'T', bpm: 120, key: 0, scale: 'MINOR', master: 80, micro: [d.entry], tables: [{ name: 'LV', frames: d.frames, design: 0 }],
     tracks: [{ name: 'A', mode: 0, level: 100, pan: 0, follow: 'OFF', patch: { name: 'P', algo: 11, filter: 0, level: 90, slop: 0, width: 0,
       ops: [{ type: 'TABLE', table: 'LV', level: 100, fixed: 1, hz, pos, unison: 1, vel: 0, live: live ? 1 : 0, env: { a: 1, d: 100, s: 100, r: 30 } }], mod: [] },
       patterns: [{ name: 'A', len: 16, notes: [] }] }], scenes: [{ id: 's1', pats: [0] }], sections: [{ scene: 's1', bars: 8 }],
-    fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }], mix: { gain: 0, monoBass: 0, comp: 0, glue: 0, tape: 0, limiter: 0, bits: 24, dither: 0 }, machine: { dac: 'CLEAN' } });
+    buses: [], mix: { gain: 0, monoBass: 0, comp: 0, glue: 0, tape: 0, limiter: 0, bits: 24, dither: 0 }, machine: { dac: 'CLEAN' } });
   const play = s => { call('setSong', s); for (let b = 0; b < 8; ++b) m._s88_process(128); call('noteOn', 0, 60, 100); const out = [];
     for (let b = 0; b < 375; ++b) { m._s88_process(128); const L = m.HEAPF32.subarray(m._s88_out_left() >> 2, (m._s88_out_left() >> 2) + 128); out.push(...L); }
     call('noteOff', 0, 60); for (let b = 0; b < 40; ++b) m._s88_process(128); return out; };

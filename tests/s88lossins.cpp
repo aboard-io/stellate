@@ -1,8 +1,8 @@
 // The Loss Studio's loop inserts (src/stellate88/LossInserts.h): a loop's generations copied through its inserts.
 //   a song's loss route reads its inserts; a route without them is as it was
 //   without an insert a copy is exact; with one the difference from the take grows pass after pass
-//   a late chain (a LIMITER's look-ahead) gives each frame back where it was taken: the onset stays put
-//   a boosting insert (DRIVE at full) stays within full scale and settles, and the level match is measured after it
+//   a late chain (a LIMITLAB's look-ahead) gives each frame back where it was taken: the onset stays put
+//   a boosting insert (FUZZLAB at full) stays within full scale and settles, and the level match is measured after it
 //   the result does not depend on the block size
 #include "../src/stellate88/LossInserts.h"
 #include "../src/stellate88/Json.h"
@@ -24,7 +24,7 @@ constexpr long FRAMES = 4800; // a loop of 0.1 s: one bar at the clock below
 constexpr double STEPS = 16;
 
 Song songWith(const std::string& inserts) {
-    return songFromJson(Json::parse("{\"v\":4,\"loss\":[{\"on\":1,\"copy\":2,\"inserts\":[" + inserts + "]}]}"));
+    return songFromJson(Json::parse("{\"v\":5,\"loss\":[{\"on\":1,\"copy\":2,\"inserts\":[" + inserts + "]}]}"));
 }
 
 struct Run {
@@ -123,7 +123,7 @@ std::string f3(double v) { char b[32]; std::snprintf(b, sizeof b, "%.4f", v); re
 
 int main() {
     // the song's route
-    const Song none = songFromJson(Json::parse("{\"v\":4,\"loss\":[{\"on\":1,\"copy\":2}]}"));
+    const Song none = songFromJson(Json::parse("{\"v\":5,\"loss\":[{\"on\":1,\"copy\":2}]}"));
     check(none.loss[0].inserts.size() == 0, "a loss route without \"inserts\" has none");
     const Song filt = songWith("{\"type\":\"FILTERLAB\",\"p\":[75,10,0,50],\"mode\":0},{\"type\":\"OFF\"}");
     check(filt.loss[0].inserts.size() == 2 && filt.loss[0].inserts[0].type == INS_FILTERLAB, "a loss route reads its inserts with the slots' own reader");
@@ -142,22 +142,26 @@ int main() {
 
     // no drift
     const auto imp = click(1000, .25);
-    const Song lim = songWith("{\"type\":\"LIMITER\",\"p\":[50,50,50,100]}");
-    check(insertLatency(lim.loss[0].inserts[0], lim, SR) > 100, "the LIMITER is late (" + std::to_string(insertLatency(lim.loss[0].inserts[0], lim, SR)) + " samples)");
-    for (const char* ins : { "{\"type\":\"LIMITER\",\"p\":[50,50,50,100]}", "{\"type\":\"DRIVE\",\"p\":[30,100,0,50]}",
-                             "{\"type\":\"CRUSHER\",\"p\":[60,0,50,50]}", "{\"type\":\"FILTERLAB\",\"p\":[95,10,0,50]}" }) {
-        const Run g = generations(songWith(ins), imp, 10, 128);
+    Song lim = songWith(R"({"type":"LIMITLAB"})");
+    auto& ceiling = lim.loss[0].inserts[0];
+    ceiling.p[150] = 100; // Wet ceiling on
+    check(insertLatency(ceiling, lim, SR) == 32, "Limitlab wet ceiling has 32 samples of lookahead");
+    const auto drive = songWith(R"({"type":"FUZZLAB","p":[30,50,50,50]})");
+    const auto crusher = songWith(R"({"type":"FUZZLAB","p":[30,50,50,50,0,39,50,50,60,50]})");
+    const auto filter = songWith(R"({"type":"FILTERLAB","p":[95,10,0,50]})");
+    for (const auto& [name, song] : std::vector<std::pair<std::string,const Song*>>{
+             {"LIMITLAB",&lim}, {"FUZZLAB",&drive}, {"Crusher",&crusher}, {"FILTERLAB",&filter}}) {
+        const Run g = generations(*song, imp, 10, 128);
         long worst = 0;
         for (const auto& x : g.gens) worst = std::max(worst, std::labs(onset(x) - 1000));
-        const std::string name = std::string(ins).substr(9, std::string(ins).find('"', 9) - 9);
         // (a late insert is given back exactly; one that is not smears the click a little later each pass, its sound:
-        // a DRIVE's filters are 4 samples late in the bass, given back, and a few more at the very top)
-        check(g.gens.size() >= 10 && (name == "LIMITER" ? worst == 0 : worst <= long(g.gens.size()) * 3 / 2), name + ": after " + std::to_string(g.gens.size()) + " passes the onset has moved " + std::to_string(worst) +
+        // a FUZZLAB's filters are 4 samples late in the bass, given back, and a few more at the very top)
+        check(g.gens.size() >= 10 && (name == "LIMITLAB" ? worst == 0 : worst <= long(g.gens.size()) * 3 / 2), name + ": after " + std::to_string(g.gens.size()) + " passes the onset has moved " + std::to_string(worst) +
               " frames (its loudest frame " + std::to_string(loudest(g.gens.back()) - 1000) + ", the insert's own smear)");
     }
 
     // no runaway, and the level match measured after the inserts
-    const Song hot = songWith("{\"type\":\"DRIVE\",\"p\":[100,100,0,100]}");
+    const Song hot = songWith("{\"type\":\"FUZZLAB\",\"p\":[100,100,0,100]}");
     const Run h = generations(hot, sine(220, .5), 20, 128);
     bool inRange = h.gens.size() >= 20;
     float worstHeard = 0;
@@ -168,8 +172,8 @@ int main() {
         inRange = inRange && pk <= 1.0001f;
     }
     const double r19 = rms(h.gens[18]), r20 = rms(h.gens[19]);
-    check(inRange && std::fabs(r20 - r19) < .01 * r19, "DRIVE at full over 20 passes stays within full scale and settles (rms " + f3(r19) + " then " + f3(r20) + ")");
-    check(worstHeard <= 1.0001f, "the level match after DRIVE never pushes a peak past full scale (" + f3(worstHeard) + ")");
+    check(inRange && std::fabs(r20 - r19) < .01 * r19, "FUZZLAB at full over 20 passes stays within full scale and settles (rms " + f3(r19) + " then " + f3(r20) + ")");
+    check(worstHeard <= 1.0001f, "the level match after FUZZLAB never pushes a peak past full scale (" + f3(worstHeard) + ")");
     const double want = rms(sine(220, .5)) / rms(h.gens[19]);
     float pk20 = 0;
     for (int16_t v : h.gens[19]) pk20 = std::max(pk20, std::abs(float(v)) / 32767.f);

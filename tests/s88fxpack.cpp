@@ -144,20 +144,6 @@ uint64_t hashOf(const Stereo& s) {
     for (size_t i = 0; i < s.L.size(); ++i) for (float x : { s.L[i], s.R[i] }) { uint32_t u; std::memcpy(&u, &x, 4); h = (h ^ u) * 1099511628211ull; }
     return h;
 }
-const char* SAW = "{\"name\":\"SAW\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":120}}]}";
-std::string track(const std::string& name, const std::string& inserts, int base, bool silent = false) {
-    std::string notes;
-    for (int s = 0; s < 16 && !silent; s += 4) notes += std::string(notes.empty() ? "" : ",") + "{\"s\":" + std::to_string(s) + ",\"n\":" + std::to_string(base + s) + ",\"l\":3,\"v\":100}";
-    return "{\"name\":\"" + name + "\",\"mode\":0,\"level\":80,\"pan\":0,\"follow\":\"OFF\",\"sends\":[20,20,20],\"patch\":" + SAW + ",\"inserts\":" + inserts +
-           ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]}]}";
-}
-Json song(const std::vector<std::string>& tracks, const std::string& fx) {
-    std::string t, pats;
-    for (size_t i = 0; i < tracks.size(); ++i) { t += (i ? "," : "") + tracks[i]; pats += (i ? ",0" : "0"); }
-    return parsed("{\"v\":3,\"name\":\"P\",\"bpm\":120,\"key\":9,\"scale\":\"MINOR\",\"master\":80,\"seed\":1,\"tracks\":[" + t + "],"
-                  "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats + "],\"chords\":\"i VI III VII\"}],\"sections\":[{\"scene\":\"s1\",\"bars\":8}],"
-                  "\"fx\":" + fx + ",\"machine\":{\"dac\":\"CLEAN\",\"dsp\":\"C\"}}");
-}
 } // namespace
 
 int main() {

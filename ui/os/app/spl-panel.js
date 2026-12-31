@@ -42,14 +42,12 @@ A.scriptPanel = () => {
 // A selection must survive a switch of variations, which reorders the note array.
 // Store step, pitch and occurrence among unisons, independent of array position.
 /** @param {Pattern} pat */
-function inputKeys(pat,legacy=false) {
+function inputKeys(pat) {
   const counts = new Map();
   return pat.notes.map(n => {
     const key = n.s * 128 + n.n, at = counts.get(key) || 0;
     counts.set(key, at + 1);
-    // Reserve the old range for 64-step recipes. A unison at step zero
-    // and a single note at step 64 otherwise share the same identifier.
-    return legacy ? key+at*8192 : 33554432+key+at*32768;
+    return 33554432+key+at*32768;
   });
 }
 
@@ -454,9 +452,8 @@ C.defs('global', [
       A.closePanel(); recalled = panel;
       if (c.pat.subs?.[a.k]?.sel) window.S88Host.say('Show A in Notes to revise this SUB');
       else if (panel.input) {
-        const legacy=panel.input.some(key=>key<33554432);
         const indices=new Map();
-        inputKeys(c.pat,legacy).forEach((key,i)=>indices.set(key,indices.has(key)?undefined:i));
+        inputKeys(c.pat).forEach((key,i)=>indices.set(key,indices.has(key)?undefined:i));
         const idxs = panel.input.map(key => indices.get(key));
         if (idxs.every(i => i != null)) C.exec('sel.set', { idxs });
         else window.S88Host.say('The notes changed. Select the phrase again.');

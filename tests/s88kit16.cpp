@@ -39,9 +39,9 @@ std::string kitOf(int n, int stripPad = -1, const std::string& strip = "") {
 }
 std::string hit(int s, int n) { return "{\"s\":" + std::to_string(s) + ",\"n\":" + std::to_string(n) + ",\"l\":1,\"v\":100}"; }
 std::string song(const std::string& kit, const std::string& notes, const std::string& track = "", const std::string& lanes = "") {
-    return "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"tracks\":[{\"name\":\"DR\",\"mode\":3,\"level\":80,\"pan\":0,\"human\":0,\"kit\":" + kit + track +
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"tracks\":[{\"name\":\"DR\",\"mode\":3,\"level\":80,\"pan\":0,\"human\":0,\"kit\":" + kit + track +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]" + lanes + "}]}],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],"
-           "\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+           "\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"buses\":[]}";
 }
 std::string lane(const std::string& dst, int a, int b) { // (a on the first step, b from the second)
     return ",\"lanes\":[{\"dst\":\"" + dst + "\",\"vals\":[" + std::to_string(a) + "," + std::to_string(b) + ",-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],\"play\":\"LOOP\",\"on\":1}]";

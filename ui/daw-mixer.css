@@ -102,21 +102,21 @@
 .lyr .g-acts { gap: 12px } .pl .lyr .g-acts .pl-b { padding: 0 12px !important }
 .lyr .g-acts > :is(.pl-pick, .pl-b) { height: 36px; min-height: 36px } .ly-list { position: relative; list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: 6px; box-shadow: inset 0 0 0 1px #d8dddd }
 .ly-list > li { border-bottom: 1px solid #e6eaea } .ly-list > li:last-child { border-bottom: 0 } .ly-list > li.on { background: color-mix(in srgb, var(--c) 8%, #fff) }
-.pl .ly-row { box-sizing: border-box; width: 100%; min-height: 36px; padding: 6px 12px; display: grid; grid-template-columns: 12px minmax(108px, 168px) minmax(0, 1fr) auto auto; gap: 0 10px; align-items: center; text-align: start }
+.pl .ly-row { box-sizing: border-box; width: 100%; min-height: 36px; padding: 6px 12px; display: grid; grid-template-columns: 12px minmax(108px, 168px) minmax(0, 1fr) auto auto; gap: 0 12px; align-items: center; text-align: start }
 .pl .ly-row:hover { background: rgba(28,30,33,.05) } .pl .ly-row:focus-visible { outline-offset: -3px }
 .ly-rest { display: flex; align-items: center; padding-inline-end: 12px } .ly-rest .ly-row { flex: 1; min-width: 0 }
 .ly-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px } .ly-name b { font-weight: 700 } .ly-name small, .ly-tag { color: var(--pl-soft); font-size: 12px } .ly-tag { font-weight: 600 }
 .ly-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ly-words.bare { color: var(--pl-soft) }
 .ly-words.dim { color: #5e666b; opacity: .72 }
-.ly-vtag { padding: 2px 8px; border-radius: 999px; background: var(--tint); color: var(--pl-ink); font-size: 12px; font-weight: 700; white-space: nowrap }
+.ly-vtag { padding: 2px 6px; border-radius: 12px; background: var(--tint); color: var(--pl-ink); font-size: 12px; font-weight: 700; white-space: nowrap }
 .ly-vtag.own { background: var(--c); color: #fff }
-.ly-vwrap { display: flex; flex-direction: column; gap: 4px; flex: none }
-.ly-vowel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px }
-.ly-vlabel { font-size: 13px; font-weight: 700; color: var(--pl-soft); margin-inline-end: 4px; white-space: nowrap }
-.pl .ly-vowel .pl-b { min-height: 44px; min-width: 44px; padding-inline: 10px; background: var(--tint); font-weight: 600; white-space: nowrap }
+.ly-vwrap { display: flex; flex-direction: column; gap: 3px; flex: none }
+.ly-vowel { display: flex; flex-wrap: wrap; align-items: center; gap: 3px }
+.ly-vlabel { font-size: 14px; font-weight: 700; color: var(--pl-soft); margin-inline-end: 3px; white-space: nowrap }
+.pl .ly-vowel .pl-b { min-height: var(--tap, 45px); min-width: var(--tap, 45px); padding-inline: 12px; background: var(--tint); font-weight: 600; white-space: nowrap }
 .pl .ly-vowel .pl-b[aria-checked=true] { background: var(--c); color: #fff }
-.ly-vnote { font-size: 12px; font-weight: 600; color: var(--pl-soft); margin-inline-start: 4px; white-space: nowrap }
-.ly-vkept { font-size: 13px }
+.ly-vnote { font-size: 12px; font-weight: 600; color: var(--pl-soft); margin-inline-start: 3px; white-space: nowrap }
+.ly-vkept { font-size: 14px }
 .ly-open { padding: 0 12px 12px 36px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start }
 .pl textarea.words { display: block; box-sizing: border-box; width: 100%; height: auto; padding: 6px 12px; resize: vertical; font: inherit; line-height: 1.45; background: #fff; box-shadow: var(--pl-sunk), 0 0 0 1px #d8dddd }
 .pl textarea.words.dim { color: #555e64; background: #f7f9f9 }
@@ -129,7 +129,7 @@
 .ly-two { margin-top: auto; padding-top: 12px; border-top: 1px solid #e6eaea; align-self: stretch; display: flex; flex-direction: column; gap: 6px; align-items: flex-start }
 /* recordings card on a track that holds only recordings (ui/daw-voice.js) */
 .rec-list { max-height: 220px }
-.pl .rec-row { box-sizing: border-box; width: 100%; min-height: 44px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; text-align: start }
+.pl .rec-row { box-sizing: border-box; width: 100%; min-height: 45px; padding: 6px 12px; display: flex; align-items: center; gap: 6px; text-align: start }
 .pl .rec-row:hover { background: rgba(28,30,33,.05) } .pl .rec-row:focus-visible { outline-offset: -3px }
 .rec-row .ly-name { flex: 1 1 96px; min-width: 0 }
 .pl .rec-row, .rec-card .g-acts { flex-wrap: wrap; max-width: 100% }
@@ -140,7 +140,7 @@
 .phone .rec-card .ly { height: auto }
 .phone .rec-list { max-height: none; flex: none }
 .rec-acts { display: flex; flex-wrap: wrap; gap: 6px }
-.rec-empty { justify-content: center; gap: 10px }
+.rec-empty { justify-content: center; gap: 12px }
 .phone .ly-list { overflow: visible } .phone .lyr header { flex-wrap: wrap }
 @media (pointer: coarse) { .pl .ly-row, .ly-rest { min-height: var(--tap) } .pl .lyr .g-acts > :is(.pl-pick, .pl-b) { height: var(--tap); min-height: var(--tap) } }
 .pl .rec-card .g-acts > .pl-b { height: auto }
@@ -148,9 +148,9 @@
   .pl .ly-row { grid-template-columns: 12px minmax(0, 1fr) auto auto } .ly-row .ly-words { grid-column: 2 / -1; grid-row: 2 }
   .ly-open { padding-inline: 6px }
   .ly-vlabel { flex-basis: 100% }
-  .pl .ly-vowel .pl-b { padding-inline: 7px }
+  .pl .ly-vowel .pl-b { padding-inline: 6px }
   .ly-secvowel { gap: 2px }
-  .pl .ly-open .ly-secvowel .pl-b { padding-inline: 5px; font-size: 13px }
+  .pl .ly-open .ly-secvowel .pl-b { padding-inline: 6px; font-size: 12px }
 }
 .dvgrip { cursor: grab; touch-action: pan-x pan-y }
 .dv > .up { z-index: 3; position: relative; box-shadow: 0 10px 26px rgba(24,30,34,.3) }
@@ -208,41 +208,41 @@
 .vp-pick summary { line-height: 44px; cursor: pointer; font-size: 14px }
 .vp .g-in, .vp .g-body { min-height: 0 }
 .mx-grid { position:relative; display:grid; grid-template-columns:repeat(5,1fr);
-  grid-template-rows:repeat(3,1fr); height:54px; isolation:isolate }
+  grid-template-rows:repeat(3,1fr); height:48px; isolation:isolate }
 .mx-grid svg { position:absolute; inset:0; width:100%; height:100%; stroke:#2b5263; stroke-width:2; z-index:-1 }
 .pl .mx-grid > button,.mx-grid > i { min-width:0; margin:2px; border-radius:3px;
-  background:#245468; color:white; font:600 10px system-ui; padding:0 }
+  background:#245468; color:white; font:600 .72em system-ui; padding:0 }
 .mx-grid > i { background:#d7dfe3 }
 .mxone .mx-grid { pointer-events:none }
 .pl .mx-grid > button.off { color:#334956; background:#dee4ea }
 
 /* Inline comp lanes in Arrange (ui/daw-tracks.js, ui/daw-marks.js) and comp inspector (ui/daw-clips.js, ui/daw-voice.js) */
-.comp-toggle { position: absolute; top: 2px; z-index: 2; max-width: calc(100% - 6px); height: 18px; padding: 0 6px; border: 0; border-radius: 4px; background: rgba(25, 41, 54, .82); color: #fff; font: 600 11px/18px "Avenir Next", Avenir, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer }
+.comp-toggle { position: absolute; top: 2px; z-index: 2; max-width: calc(100% - 6px); height: 18px; padding: 0 6px; border: 0; border-radius: 3px; background: rgba(25, 41, 54, .82); color: #fff; font: 600 12px/18px "Avenir Next", Avenir, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer }
 .comp-toggle:hover, .comp-toggle[aria-expanded=true] { background: #192936 }
 .clip4.comp-clip { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .65) }
 .comphead { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-inline: 24px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line, #d5dada); font-size: 12px }
 .comphead .comp-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
-.comphead .comp-actions { display: flex; align-items: center; gap: 4px; flex: none }
-.pl .comphead .pl-b { min-height: 24px; padding: 0 6px !important; font-size: 11px }
+.comphead .comp-actions { display: flex; align-items: center; gap: 3px; flex: none }
+.pl .comphead .pl-b { min-height: 24px; padding: 0 6px !important; font-size: 12px }
 .lane .compbar { position: relative; background: rgba(28, 30, 33, .03); border-bottom: 1px solid var(--line, #d5dada) }
-.comp-span { position: absolute; inset-block: 4px; display: flex; align-items: center; padding-inline: 6px; border-radius: 4px; background: color-mix(in srgb, var(--c) 18%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); font: 600 11px/1 "Avenir Next", Avenir, system-ui, sans-serif; color: var(--pl-ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.comp-span { position: absolute; inset-block: 4px; display: flex; align-items: center; padding-inline: 6px; border-radius: 3px; background: color-mix(in srgb, var(--c) 18%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); font: 600 12px/1 "Avenir Next", Avenir, system-ui, sans-serif; color: var(--pl-ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .comp-lane-head { display: flex; align-items: center; padding-inline: 24px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line, #d5dada) }
-.pl .comp-lane-head .comp-audition { width: 100%; min-height: 28px; justify-content: flex-start; padding-inline: 8px; font-size: 12px }
+.pl .comp-lane-head .comp-audition { width: 100%; min-height: 30px; justify-content: flex-start; padding-inline: 6px; font-size: 12px }
 .lane .comprow { position: relative; border-bottom: 1px solid var(--line, #d5dada) }
-.comp-seg { position: absolute; inset-block: 3px; border-radius: 4px; overflow: hidden; cursor: crosshair; touch-action: pan-y; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 50%, transparent) }
+.comp-seg { position: absolute; inset-block: 3px; border-radius: 3px; overflow: hidden; cursor: crosshair; touch-action: pan-y; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 50%, transparent) }
 .comp-seg canvas { display: block; width: 100%; height: 100%; pointer-events: none }
 .comp-swipe { position: absolute; inset-block: 0; background: color-mix(in srgb, var(--lc) 34%, transparent); border-inline: 2px solid var(--lc); pointer-events: none }
-.arr.small .pl .comphead .pl-b, .arr.small .pl .comp-lane-head .comp-audition { min-height: var(--tap, 44px) }
-.comp-editor { display: flex; flex-direction: column; gap: 8px; padding: 10px }
-.comp-editor .comp-meta { color: var(--pl-soft); font-size: 13px }
-.comp-editor .comp-note { margin: 0; color: var(--pl-soft); font-size: 13px }
-.comp-lanes-summary { display: flex; flex-direction: column; gap: 4px }
-.comp-summary-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; background: #f2f5f8 }
+.arr.small .pl .comphead .pl-b, .arr.small .pl .comp-lane-head .comp-audition { min-height: var(--tap, 45px) }
+.comp-editor { display: flex; flex-direction: column; gap: 6px; padding: 12px }
+.comp-editor .comp-meta { color: var(--pl-soft); font-size: 14px }
+.comp-editor .comp-note { margin: 0; color: var(--pl-soft); font-size: 14px }
+.comp-lanes-summary { display: flex; flex-direction: column; gap: 3px }
+.comp-summary-row { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 6px; background: #f2f5f8 }
 .comp-summary-row.on { background: color-mix(in srgb, var(--lc) 14%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 40%, transparent) }
-.comp-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lc) }
+.comp-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--lc) }
 .comp-lane-label { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.rec-comp { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 6px; background: #f2f5f8 }
-.rec-comp-lanes { display: flex; flex-wrap: wrap; gap: 4px }
+.rec-comp { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 6px; background: #f2f5f8 }
+.rec-comp-lanes { display: flex; flex-wrap: wrap; gap: 3px }
 
 /* The same name opens the chooser in a card and on the instrument's own page. */
 .pl .pl-b.instrument-name {
@@ -251,11 +251,10 @@
   text-align: start; font-size: var(--said); line-height: 18px;
 }
 .instrument-name > :is(img, [aria-hidden]) { flex: none; object-fit: contain }
-.instrument-name .instrument-label { min-width: 0; white-space: normal; overflow-wrap: anywhere }
-.pl .draw .g-sec > header:has(.instrument-name) { height: auto; min-height: 48px }
+.instrument-name .instrument-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pl .draw .g-sec > header:has(.instrument-name) { height: auto; min-height: 48px; flex-wrap: wrap }
 .phone .rp-head .instrument-name { flex: 1 1 0 }
 .model-lab .ml-identity:has(.instrument-name) .ff-icon { display: none }
-@media (max-width: 820px) {
-  .pl .draw .g-sec > header:has(.instrument-name) { flex-wrap: wrap }
-}
+/* A narrow card can sit in a wide window. Wrap the actions as a group. */
+.pl .draw .g-sec > header:has(.instrument-name) .g-acts { max-width: 100%; flex-wrap: wrap; margin-left: auto }
 .sound > .instrument-name { position: relative }

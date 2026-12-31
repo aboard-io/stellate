@@ -6,15 +6,15 @@
 'use strict';
 const Plan = W.S88SurfacePlan, M = W.S88, msg = W.S88L10n.t, S = () => M.song;
 /** the colours of the tracks, by the names they have in the plug-in */ const COLORS = 8;
-const ink = t => 'track' + t % COLORS;
+const ink = (/** @type {number} */ t) => 'track' + t % COLORS;
 /** and of a bus, which has one of them by its name (M.COLORS) */
-const busInk = i => { const at = ['YELLOW', 'ORANGE', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PINK', 'RED'].indexOf(window.S88.song.buses[i].color); return at < 0 ? 'faint' : 'track' + at; };
+const busInk = (/** @type {number} */ i) => { const at = ['YELLOW', 'ORANGE', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PINK', 'RED'].indexOf(window.S88.song.buses[i]?.color ?? ''); return at < 0 ? 'faint' : 'track' + at; };
 /** the most marks that one lane has. A track with more notes shows them joined where they nearly touch */ const MARKS = 1500;
-const trackOf = id => Number(/^t(\d+)/.exec(id)[1]);
-const busy = x => !!x && x.type !== 'OFF';
+const trackOf = (/** @type {string} */ id) => Number(/^t(\d+)/.exec(id)?.[1]);
+const busy = (/** @type {{type:string}|null|undefined} */ x) => !!x && x.type !== 'OFF';
 /** a box a little smaller on each side */
-const inset = ({ x, y, w, h }, a, b = a) => [x + a, y + b, Math.max(.01, w - 2 * a), Math.max(.01, h - 2 * b)];
-const quad = q => [q.x, q.y, q.w, q.h];
+const inset = ({ x, y, w, h }, /** @type {number} */ a, b = a) => [x + a, y + b, Math.max(.01, w - 2 * a), Math.max(.01, h - 2 * b)];
+const quad = (/** @type {{x:number,y:number,w:number,h:number}} */ q) => [q.x, q.y, q.w, q.h];
 
 W.S88SurfaceMap = function (g, { pictures, library, pictureOf, chapterOf, changed }) {
 const Near = W.S88SurfaceNear(g);
@@ -240,7 +240,16 @@ function soundPicture(t) {
   // (one that plays another's instrument: where its notes go)
   const into = g.TR.midiInto(t);
   if (into >= 0) return { id: 'midi', name: msg('midi-to') + ' ' + g.nice(S().tracks[into].name), wide: 1, src: wide => signOf('midi', wide), sign: signOf('midi')[0] };
-  const tr = S().tracks[t], key = tr.mode === 3 ? tr.kit : tr.patch || tr, is = W.S88SynthIcons.of(tr), had = key && sounds.get(key);
+  const tr = S().tracks[t];
+  if (!tr) return;
+  const sign = W.S88SynthIcons.of(tr);
+  const name = tr.mode === 3 ? tr.name : tr.patch?.name;
+  const is = name && name !== 'INIT' ? { ...sign, name: g.nice(name.replace(/, (model|sung|sampled)$/i, '')) } : sign;
+  const photo = tr.mode < 3 && !tr.host && W.S88ModelPictures?.photo(M.layers(tr.patch)[0], tr.patch);
+  if (photo) {
+    return { id: is.id, name: is.name, wide: 1.6, src: () => [photo.src], sign: signOf(is.id)[0] };
+  }
+  const key = tr.mode === 3 ? tr.kit : tr.patch || tr, had = key && sounds.get(key);
   if (had?.id === is.id) {
     const [sign] = signOf(is.id);
     const src = wide => (had.drawn ? sharp(had.at, [360, 720, 1440], wide * FINE, size => had.drawn(size / 360)) : signOf(is.id, wide));
@@ -266,7 +275,10 @@ const shownAll = l => l.every(([x, color]) => effectPicture(x, color) || perform
 function effectPicture(x, color, wide = 0) {
   if (!asked.has(x)) asked.set(x, performance.now());
   const draw = w => W.S88FxPictures.image({ song: S, get: () => x }, w, w * .6, changed);
-  const make = w => image(draw(w), w * FINE, w * .6 * FINE, rulesOf('daw.css', '.fxp') + `.fxp { --c: ${color} }`, 'fxp', `0 0 ${w} ${w * .6}`);
+  const style = () => W.S88.LABS?.[x.type] || x.type==='LOOPLAB'
+    ? rulesOf('plain.css','--fx-part-') + rulesOf('fx-face.css','.fs')
+    : rulesOf('daw.css','.fxp');
+  const make = w => image(draw(w), w * FINE, w * .6 * FINE, style() + `.fxp { --c: ${color} }`, 'fxp', `0 0 ${w} ${w * .6}`);
   const at = doing.get(x);
   if (at) return sharp(at, [150, 300, 600], wide, make);
   later(x, () => {
@@ -366,10 +378,9 @@ const clipsNamed = new Map();
 /** a card so large has the name of its sound along the top, in so many lines; 0: one of them does not go in, or the card is low */
 const topped = (pen, wide, high) => high >= 74 && wide < high * 4
   ? rowsOf(pen, S().tracks.map((_, t) => soundPicture(t).name), wide - 16, 2, { size: 'text', weight: 'opens' }) : 0;
-/** The sign of a sound with its name beside it, or under it in a narrow place that is high enough. Where one of the names has no room,
- * the signs are alone */
+/** The sign of a sound with its name beside it, or under it in a narrow place that is high enough. Keep short labels visible even when another instrument has a long name. */
 function signed(pen, sign, name, x, y, wide, high) {
-  const ink = 'dark', weight = 'opens', names = S().tracks.map((_, t) => soundPicture(t).name);
+  const ink = 'dark', weight = 'opens', names = [name];
   const w = Math.max(4, Math.min(wide - 8, high - 6, wide * .4, 40)), look = { size: 'text', weight, ink }, note = { size: 'note', weight, ink };
   const rows = high < 12.5 ? 0 : rowsOf(pen, names, wide - w - 12, high >= 34 ? 2 : 1, look), low = rows || high < 60 ? 0 : rowsOf(pen, names, wide - 6, 2, note);
   const size = low ? Math.min(wide - 8, 40) : w, top = y + (high - size - low * 14 - (low ? 4 : 0)) / 2;
@@ -511,10 +522,21 @@ const pictured = {
   },
   effects(pen, thing) {
     if (g.TR.midiInto(trackOf(thing.id)) >= 0) return;
-    const t = trackOf(thing.id), l = (S().tracks[t].inserts || []).filter(busy), { w, gap } = Plan.slots(pen.w, l.length);
-    // (the sound goes straight through, with effects on its way or without)
-    pen.rect(0, pen.h / 2 - 1, pen.w, 2, { fill: 'half' + t % COLORS });
-    l.forEach((x, i) => card(pen, x, g.color(t), { x: i * (w + gap), y: 0, w, h: pen.h }));
+    const t = trackOf(thing.id), grid = M.gridOf(S().tracks[t]), boxes = Plan.slots(pen.w, pen.h);
+    /** @param {number} cell @param {boolean} output */
+    const point = (cell, output) => {
+      const q = boxes[cell];
+      return q ? [q.x + q.w / 2, q.y + q.h / 2] : [output ? pen.w : 0, pen.h / 2];
+    };
+    for (const q of boxes) pen.rect(...quad(q), { fill: 'lane', corner: Math.min(4,q.h/5) });
+    for (const j of grid.joins) pen.line([...point(j.from,false), ...point(j.to,true)], { ink: ink(t), width: Math.min(2,pen.h/20) });
+    if (!grid.inserts.some(busy)) pen.line([0,pen.h/2,pen.w,pen.h/2], { ink:'half'+t%COLORS, width:1 });
+    for (const x of grid.inserts) if (busy(x)) {
+      const q = boxes[x.cell];
+      if (!q) continue;
+      if (q.h < 10 || q.w < 10) pen.rect(...quad(q), {fill: x.on ? ink(t) : 'faint', corner:1});
+      else card(pen, x, g.color(t), q);
+    }
   },
   /** a channel: how loud, and nearer, where from left to right and how much goes to each bus */
   strip(pen, thing) {
@@ -731,21 +753,12 @@ function under(pen, at) {
       else write(pen, lines, edge + 6, sound.y + 6, look, 16);
     }
     if (!cut(chain) || g.TR.midiInto(t) >= 0) return;
-    const l = (tr.inserts || []).filter(busy), { w, gap } = Plan.slots(chain.w, l.length);
-    l.forEach((x, i) => {
-      const from = chain.x + i * (w + gap), wide = from + w - edge;
-      if (from >= edge - 3 || wide < 4) return;
-      const { h, name, look, rows, foot, wide: picture, top } = planOf(pen, x, w, chain.h, false), fill = x.on === 0 || x.on === false ? 'lane' : 'plate';
-      if (picture < READS) {
-        const size = Math.min(wide - 2, 22, h - 4);
-        pen.rect(edge, chain.y, wide, h, { fill, corner: Math.min(6, h / 6) });
-        if (size >= 5) pen.image(mark(x, g.color(t), false), edge + (wide - size) / 2, chain.y + (h - size) / 2, size, size, name);
-      } else if (rows) {
-        const y = chain.y + 4 + top + picture * .6;
-        pen.rect(edge, y, wide, foot, { fill });
-        write(pen, linesOf(pen, name, wide - 8, rows, look) || [], edge + 4, y, look);
-      }
-    });
+    const boxes = Plan.slots(chain.w, chain.h);
+    for (const x of M.gridOf(tr).inserts) if (busy(x)) {
+      const q = boxes[x.cell], from = chain.x + q.x, wide = from + q.w - edge;
+      if (from >= edge - 3 || wide < 8 || q.h < 10) continue;
+      card(pen, x, g.color(t), { x:edge, y:chain.y + q.y, w:wide, h:q.h });
+    }
   });
 }
 /** a line around the clip that is chosen, as in the Song view */

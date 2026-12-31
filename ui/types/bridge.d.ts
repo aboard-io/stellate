@@ -24,6 +24,7 @@ interface EngineStatus {
   mix?: {
     pdc?: { total: number; tracks?: number[]; groups?: number[]; buses?: number[]; master?: number };
     role?: string[];
+    loopPictures?: [track:number,slot:number,peak:number,...rings:(number|number[])[]][];
     insertNow?: [track: number, slot: number, mix: number, ...params: number[]][];
     userLevels?: [track: number, slot: number, program: number, input: number, output: number][];
     [k: string]: Record<number, unknown> | undefined;

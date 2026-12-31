@@ -1,3 +1,10 @@
+interface S88PlainApi {
+  instruments?: {
+    catalog: S88InstrumentsApi;
+    model: Pick<S88Model, 'song' | 'statusTo'>;
+    commands: Pick<S88CApi, 'ctx' | 'get' | 'whyNot' | 'when' | 'exec'>;
+  };
+}
 interface PickerPage {
   pickerSong: { ops: Pick<S88OpsApi, 'clone' | 'equal'>; doc: Pick<S88DocApi, 'load'> };
   U: { t: number };

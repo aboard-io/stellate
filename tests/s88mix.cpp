@@ -89,7 +89,7 @@ int main(int argc, char** argv) {
         for (int k = 0; k < 2; ++k) {
             const int amount = k ? 50 : 0;
             const std::string kick = "{\"name\":\"K\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"fixed\":1,\"hz\":50,\"keytrack\":0,\"env\":{\"a\":0,\"d\":160,\"s\":0,\"r\":80}}]}";
-            rig.song("{\"v\":2,\"bpm\":120,\"tracks\":[{\"name\":\"DRUMS\",\"mode\":3,\"level\":100,\"kit\":[" + kick + "]},"
+            rig.song("{\"v\":5,\"bpm\":120,\"tracks\":[{\"name\":\"DRUMS\",\"mode\":3,\"level\":100,\"kit\":[" + kick + "]},"
                      "{\"name\":\"BASS\",\"mode\":1,\"level\":90,\"patch\":" + patch(osc(2)) + "}],\"master\":60,\"mix\":{\"arbiter\":" + std::to_string(amount) + "," + DRY + "}}");
             rig.clear();
             Engine& e = rig.st.engine();
@@ -128,7 +128,7 @@ int main(int argc, char** argv) {
                         char ex[96];
                         std::snprintf(ex, sizeof ex, "\"filter\":%d,\"cut\":100,\"res\":%g,\"drive\":%g", filter, res, drive);
                         std::string p = "{\"name\":\"P\",\"algo\":11,\"level\":90," + std::string(ex) + ",\"ops\":[" + osc(2) + "]}";
-                        rig.song("{\"v\":2,\"tracks\":[{\"name\":\"T\",\"mode\":1,\"level\":100,\"patch\":" + p + "}],\"master\":50,\"mix\":{\"comp\":" + std::to_string(comp) + "," + DRY + "}}");
+                        rig.song("{\"v\":5,\"tracks\":[{\"name\":\"T\",\"mode\":1,\"level\":100,\"patch\":" + p + "}],\"master\":50,\"mix\":{\"comp\":" + std::to_string(comp) + "," + DRY + "}}");
                         rig.clear();
                         rig.st.engine().noteOn(0, 48, 100);
                         for (int b = 0; b < int(1.2 * SR / BLOCK); ++b) rig.block();
@@ -526,7 +526,7 @@ int main(int argc, char** argv) {
         for (int pass = 0; pass < 2; ++pass) { // pass 1: track 3 muted
             std::string tr;
             for (int t = 0; t < 4; ++t) tr += std::string(t ? "," : "") + "{\"name\":\"T" + std::to_string(t) + "\",\"mode\":1,\"level\":90" + (pass && t == 2 ? ",\"mute\":1" : "") + ",\"patch\":" + patch(osc(0)) + "}";
-            rig.song("{\"v\":2,\"bpm\":120,\"tracks\":[" + tr + "],\"master\":60,\"mix\":{\"arbiter\":0," + DRY + "}}");
+            rig.song("{\"v\":5,\"bpm\":120,\"tracks\":[" + tr + "],\"master\":60,\"mix\":{\"arbiter\":0," + DRY + "}}");
             rig.clear();
             Engine& e = rig.st.engine();
             for (int t = 0; t < 4; ++t) e.noteOn(t, notes[t], 100);

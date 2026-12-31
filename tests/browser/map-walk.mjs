@@ -105,6 +105,7 @@ try {
 
   // ---- a studio
   await press('rooms.racks');
+  await press('rooms.racks.classics');
   assert.deepEqual(await p.evaluate(() => map().scene.shown.filter(q => /^\d+\s*[-–]/.test(q.name || '')).map(q => q.name)), [], 'the racks stand in families, each with a name');
   const view = await eye(), rack = await p.evaluate(() => map().scene.shown.find(q => /^rack:/.test(q.id) && q.w > 40 && q.y > 30 && q.y + q.h < 800)?.id);
   assert(rack, 'the racks are there');

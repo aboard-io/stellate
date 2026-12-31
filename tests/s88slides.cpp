@@ -23,12 +23,12 @@ std::string note(double s, int n, double l) {
 }
 // three bars of one lick, each note slid to from the last
 std::string song(const std::string& type, int wave, int glide, const std::string& notes) {
-    return "{\"v\":4,\"name\":\"H\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"A\",\"mode\":1,"
+    return "{\"v\":5,\"name\":\"H\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"A\",\"mode\":1,"
            "\"level\":80,\"pan\":0,\"follow\":\"OFF\",\"patch\":{\"name\":\"T\",\"algo\":11,\"filter\":0,\"level\":90,\"glide\":" + std::to_string(glide) +
            ",\"glideMode\":1,\"ops\":[{\"type\":\"" + type + "\",\"wave\":" + std::to_string(wave) + ",\"pos\":80,\"posY\":64,\"level\":100,\"cons\":45,"
            "\"env\":{\"a\":5,\"d\":400,\"s\":100,\"r\":200}}]},\"patterns\":[{\"name\":\"A\",\"len\":48,\"notes\":[" + notes + "],\"lanes\":[]}]}],"
            "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":3}],"
-           "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
+           "\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
 }
 std::vector<float> take(Studio& st, double sr, int block, double secs) {
     std::vector<float> l(static_cast<size_t>(block)), r(l.size()), out;

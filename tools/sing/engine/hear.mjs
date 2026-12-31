@@ -67,7 +67,7 @@ export function songOf(name, { op = {}, bars = 1 } = {}) {
     at += beats * 4;
   }
   const patch = patchOf(vib ? { vibRate: vib.rate, vibDelay: vib.delay * 1000, ...op } : op, vib ? { vib: vib.depth * 2 } : {});
-  return { song: { v: 2, name, bpm: phrase.tempo, mix: { gain: 1, glue: 0, tape: 0 }, tracks: [{ name: 'LEAD', mode: 1, level: 80, sends: [0, 0, 0], patch,
+  return { song: { v: 5, name, bpm: phrase.tempo, mix: { gain: 1, glue: 0, tape: 0 }, tracks: [{ name: 'LEAD', mode: 1, level: 80, sends: [0, 0, 0], patch,
     patterns: [{ name: 'A', len: Math.ceil(at / 16) * 16, notes }] }] }, secs: at / 4 * 60 / phrase.tempo + 0.6 };
 }
 

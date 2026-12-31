@@ -32,13 +32,13 @@ for (const line of report.slice(1)) {
 }
 for (const name of ['PIANO SONATA', 'GREGORIAN', 'GAMELAN', 'KHYAL', 'STRING QT']) {
   const s = make(name);
-  assert.deepEqual(s.fx.slice(0, 2).map(x => x.type), ['OFF', 'OFF']);
-  assert(M.isReverbFx(s.fx[2].type) && s.tracks.some(t => t.sends[2]));
+  assert.equal(s.buses.length, 1);
+  assert(M.isReverbFx(s.buses[0].inserts[0].type) && s.tracks.some(t => t.sends[0]));
 }
 for (const name of ['DUBSTEP', 'REGGAETON', 'MENTO', 'CALYPSO'])
-  assert(!make(name).fx.some(f => f.type === 'VERBLAB' && Math.round(f.p[4] * .11) === 6), name);
+  assert(!make(name).buses.flatMap(b => b.inserts).some(f => f.type === 'VERBLAB' && Math.round(f.p[4] * .11) === 6), name);
 const dub = make('DUB');
-assert.deepEqual(dub.fx.map(x => x.type), ['DELAYLAB', 'MODLAB', 'VERBLAB']);
+assert.deepEqual(dub.buses.map(b => b.inserts[0].type), ['DELAYLAB', 'MODLAB', 'VERBLAB']);
 const feedback = moving(dub.tracks[dub.band.members[3]], 'FX A P2');
 assert(feedback && Math.max(...feedback.vals) <= Math.round(1.27 * 80));
 const acid = make('ACID HOUSE');

@@ -121,9 +121,10 @@ const H = createRequire(import.meta.url)('./headless.js').boot();
 await H.ready;
 const { S88App: A, S88: M, S88Doc: doc, S88L: L } = window;
 const recordedSong = () => ({
-  tracks: [{ mode: 4, clips: [{ media: 1 }], comps: [{ lanes: [{ media: 2 }] }],
+  v: 5,
+  tracks: [{ mode: 4, clips: [{ media: 1 }], comps: [{ id: 'c1', parts: [{lane:0,q:0}], lanes: [{ media: 2 }] }],
     freeze: { media: 3 }, kindWas: { AUDIO: { clips: [{ media: 4 }] } } }],
-  cubes: [{ media: 5 }], loops: [{ media: 6, firstMedia: 7, latestMedia: 8 }],
+  cubes: [{ media: 5 }], loops: [{ k: 0, media: 6, firstMedia: 7, latestMedia: 8 }],
   tapeTable: { tape: { media: 9, worn: 10 } }
 });
 const ids = Array.from({ length: 10 }, (_, i) => i + 1);

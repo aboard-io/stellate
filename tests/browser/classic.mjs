@@ -13,7 +13,7 @@ const open = async (options, hash = '#song') => {
   p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
   await p.goto(home(hash));
   await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
-  await p.evaluate(j => S88Doc.load(S88Schema.migrate(JSON.parse(j))), river);
+  await p.evaluate(j => S88Doc.load(S88Schema.readSong(JSON.parse(j))), river);
   await p.waitForTimeout(500);
   return p;
 };
@@ -671,7 +671,7 @@ try {
   const kits = JSON.stringify(S0);
   for (const size of [{ viewport: { width: 1440, height: 900 } }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]) {
     const d = await open(size);
-    await d.evaluate(j => { S88Doc.load(S88Schema.migrate(JSON.parse(j))); const { g } = S88Surface.page, t = S88.song.tracks.findIndex(t => t.mode === 3); g.TR.openCell(S88.song.sections.findIndex((_, k) => g.patAt(k, t) >= 0), t); }, kits);
+    await d.evaluate(j => { S88Doc.load(S88Schema.readSong(JSON.parse(j))); const { g } = S88Surface.page, t = S88.song.tracks.findIndex(t => t.mode === 3); g.TR.openCell(S88.song.sections.findIndex((_, k) => g.patAt(k, t) >= 0), t); }, kits);
     await d.locator('.nerow .nen').first().waitFor();
     await d.waitForTimeout(300);
     const names = await d.evaluate(() => [...document.querySelectorAll('.nerow .nen')].map(e => [e.textContent, e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1]));

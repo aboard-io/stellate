@@ -1,5 +1,6 @@
 #pragma once
 #include "LabDynamics.h"
+#include "LabImpulses.h"
 #include "FxLib.h"
 #include "FxPack.h"
 #include "Reverb.h"
@@ -64,6 +65,7 @@ template<class Layout> struct Space {
         Special* older=nullptr;
         std::atomic<uint64_t> turn{0}; // when it was last asked for
         bool heard=false;
+        double decay=-1;
         void reset() {
             if(fx) fx->reset();
             if(spring) spring->reset();
@@ -77,6 +79,8 @@ template<class Layout> struct Space {
     // back in `retired` what is no longer asked for. It never lays one
     // back, so neither waits for the other.
     Special *current=nullptr, *pool=nullptr;
+    Special* fading=nullptr;
+    int fadeLeft=0, fadeLength=1;
     std::atomic<Special*> incoming{}, retired{};
     // What was asked for last. A drone on its way from one room to
     // another needs both (keep 2); an insert of a track, one.
@@ -109,46 +113,14 @@ template<class Layout> struct Space {
         return id==5 || id==6 || id>=8?id:0;
     }
     int place(const InsertSlot& s) const {
-        int id=special(s.p[4]), mode=pick(s.p[53],5);
+        int id=special(s.p[4]), mode=pick(s.p[53],VERBLAB_IR_SAMPLE);
         for(int i=0;i<keep.load();i++) {
             auto& request=asked[i];
-            if(request.id==id && (id!=10 || (request.mode==mode && (mode!=5 || request.recording==s.irData)))) return i;
+            if(request.id==id && (id!=10 || (request.mode==mode && (mode!=VERBLAB_IR_SAMPLE || request.recording==s.irData)))) return i;
         }
         return -1;
     }
     bool provided(const InsertSlot& s) const {return place(s)>=0;}
-    // Print one click through a fresh processor at the song rate.
-    // The old long factory impulses contain shaped noise. Keep only
-    // the two short speaker responses and make quiet captures here.
-    std::vector<std::vector<float>> captureRoom(int kind) const {
-        const int length=int(mc::impulseSecs(kind)*sr);
-        std::vector<std::vector<float>> ir(2,std::vector<float>(length));
-        Reverb body;
-        Spring coil;
-        if(kind==2) coil.prepare(sr);
-        else {
-            const float knobs[]={kind?.84f:.65f,.52f,kind?0.f:.72f,1};
-            body.prepare(sr);
-            body.set(kind?FX_PLATE:FX_ROOM,knobs);
-        }
-        float x[128]={.4f};
-        const float spring[]={2,19,58,4};
-        for(int i=0;i<length;i+=128) {
-            int len=std::min(length-i,128);
-            float* leftOut=ir[0].data()+i;
-            float* rightOut=ir[1].data()+i;
-            if(kind==2) coil.process(spring,x,x,leftOut,rightOut,len,{});
-            else body.process(x,x,leftOut,rightOut,len);
-            x[0]=0;
-        }
-        for(auto& y:ir) {
-            double energy=0;
-            for(auto v:y) energy+=v*v;
-            auto gain=float(1/std::sqrt(std::max(energy,1e-12)));
-            for(auto& v:y) v*=gain;
-        }
-        return ir;
-    }
     void provision(const InsertSlot& s) {
         reclaim();
         if(s.labBoth) keep.store(2);
@@ -158,7 +130,7 @@ template<class Layout> struct Space {
             if(found==1) std::swap(asked[0],asked[1]);
             return;
         }
-        const int requested=special(s.p[4]), impulse=pick(s.p[53],5);
+        const int requested=special(s.p[4]), impulse=pick(s.p[53],VERBLAB_IR_SAMPLE);
         auto made=std::make_unique<Special>();
         auto f=made.get();
         f->id=requested;
@@ -169,8 +141,7 @@ template<class Layout> struct Space {
         if(requested==10) {
             f->mode=impulse;
             std::vector<std::vector<float>> ir;
-            if(impulse<3) ir=captureRoom(impulse);
-            else if(impulse<5) for(int c=0;c<2;c++) ir.push_back(mc::factoryImpulse(impulse,c,sr,mc::CONVOLVER_SECS));
+            if(impulse<VERBLAB_IR_SAMPLE) ir=verblabMakeIr(impulse,sr);
             else {
                 const auto& recording=s.irData;
                 if(recording && !recording->empty()) ir.push_back(mc::sampleImpulse(recording->data(),recording->size(),s.irRate,sr,mc::CONVOLVER_SECS));
@@ -206,23 +177,36 @@ template<class Layout> struct Space {
         Special* best=nullptr;
         for(auto f=pool;f;f=f->older)
             if(f->id==id && (id!=10 || mode==f->mode) && (!best || f->turn.load()>best->turn.load())) best=f;
-        if(best && best!=current) {
+        // Finish the short handoff before accepting another impulse.
+        // Rapid changes coalesce to the newest request, with at most two ticks per sample.
+        if(id!=10) fading=nullptr;
+        if(best && best!=current && !fading) {
+            if(id==10 && current && current->id==10 && current->heard) {
+                fading=current;
+                fadeLeft=fadeLength;
+            }
             if(best->heard) best->reset();
             best->heard=true;
             current=best;
         }
+        if(current) current->heard=true;
         for(auto link=&pool;*link;) {
             auto f=*link;
             int newer=0;
             for(auto q=pool;q;q=q->older) newer+=q->turn.load()>f->turn.load();
-            if(f==current || newer<many) {link=&f->older; continue;}
-            *link=f->older;
-            f->older=retired.load();
-            while(!retired.compare_exchange_weak(f->older,f)) {}
+            if(f==current || f==fading || newer<many) {link=&f->older; continue;}
+            // A concurrent reclaim can win. Leave the node in pool for
+            // the next control tick instead of spinning in the callback.
+            auto next=f->older;
+            auto head=retired.load();
+            f->older=head;
+            if(retired.compare_exchange_strong(head,f)) *link=next;
+            else {f->older=next; link=&f->older;}
         }
     }
     void prepare(double rate) {
         sr=rate;
+        fadeLength=std::max(1,int(.02*sr));
         room.prepare(sr); swell.prepare(sr,nullptr);
         pre.prepare(sr); walls.prepare(sr*.08);
         for(auto& bank:diffusion) for(auto& h:bank) h.prepare(sr*.016);
@@ -230,7 +214,8 @@ template<class Layout> struct Space {
     }
     void reset() {
         room.reset(); swell.reset();
-        if(current) current->reset();
+        fading=nullptr;
+        if(current) {current->reset(); current->heard=false;}
         pre.valid=walls.valid=pitch.valid=loop.valid=0;
         for(auto& bank:diffusion) for(auto& h:bank) h.valid=0;
         for(auto& d:damp) d={};
@@ -239,7 +224,7 @@ template<class Layout> struct Space {
     }
     void set(const double* v,double bpm) {
         model=pick(v[4],11);
-        receive(special(v[4]),pick(v[53],5));
+        receive(special(v[4]),pick(v[53],VERBLAB_IR_SAMPLE));
         const double seconds=scale(v[0],.1,20), low=std::max(.04,seconds*v[5]*.02), high=std::max(.04,seconds*v[6]*.02);
         const int sync=pick(v[7],6);
         wait=sr*(sync?std::min(1.,Layout::beats[sync]*60/bpm):v[2]*.002);
@@ -287,7 +272,11 @@ template<class Layout> struct Space {
         }
         if(current && current->id==model) {
             if(model==5) current->reverse->set(q);
-            if(model==10) current->ir.setDecay(6.907755/(sr*seconds));
+            if(model==10 && seconds!=current->decay) {
+                current->ir.setDecay(6.907755/(sr*seconds),
+                    current->mode==VERBLAB_IR_REVERSED ? verblabIrSecs(current->mode)*sr : 0);
+                current->decay=seconds;
+            }
         }
     }
     Stereo scatter(Stereo x,int bank,double depth) {
@@ -361,7 +350,15 @@ template<class Layout> struct Space {
             }
             else if(model==6) current->spring->process(settings,a,b,l,r,n,ctx);
             else if(model==10) for(int i=0;i<n;i++) {
-                double x[]={a[i],b[i]},y[2]; current->ir.tick(x,y); l[i]=float(y[0]); r[i]=float(y[1]);
+                double x[]={a[i],b[i]},y[2]; current->ir.tick(x,y);
+                if(fading) {
+                    double old[2];
+                    fading->ir.tick(x,old);
+                    const double t=double(fadeLeft)/fadeLength, w=t*t*(3-2*t);
+                    for(int c=0;c<2;c++) y[c]+=w*(old[c]-y[c]);
+                    if(!--fadeLeft) fading=nullptr;
+                }
+                l[i]=float(clean(y[0])); r[i]=float(clean(y[1]));
             } else current->fx->process(settings,a,b,l,r,n,ctx);
         }
         Stereo y{l[at],r[at]};

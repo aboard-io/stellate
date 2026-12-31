@@ -9,18 +9,28 @@
 // Defines window.S88RoomFilm.
 (function (root) {
 'use strict';
-const doc = root.document, C = root.S88RoomCamera, msg = root.S88L10n ? root.S88L10n.t : id => id, REF = /^camera:(\d+)$/, LONG = 8, IDLE = 60000, DEEP = 8, SMALL = 640;
+if(!root.S88RoomCamera) throw new Error('room/camera.js');
+const C=root.S88RoomCamera;
+const doc = root.document, msg = root.S88L10n ? root.S88L10n.t : id => id, REF = /^camera:(\d+)$/, LONG = 8, IDLE = 60000, DEEP = 8, SMALL = 640;
 const PARTS = ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'room/camera-gl.js', 'table/throw.js', 'table/stand.js', 'kit/lettering.js', 'kit/display.js', 'room/synth-look-parts.js', 'room/synth-look.js', 'room/synth-look-console.js', 'room/desk.js', 'room/seq.js', 'room/machine.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/figures.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js'];
-const got = new Map(), script = f => got.get(f) || got.set(f, new Promise((ok, no) => { const s = doc.createElement('script'); s.src = f; s.async = false; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(f)); }; doc.head.append(s); })).get(f);
+const got = new Map(), script = (/** @type {string} */ f) => got.get(f) || got.set(f, root.S88RoomParts?.load ? root.S88RoomParts.load(f) : new Promise((ok, no) => { const s = doc.createElement('script'); s.src = f; s.async = false; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(f)); }; doc.head.append(s); })).get(f);
 let ready = false, coming = null, stage = null, idle = 0;
 const slotOf = ref => { const m = REF.exec(ref || ''); return m ? +m[1] : -1; }, bpm = () => Number(root.S88.song?.bpm) || 120;
 const table = () => { const t = root.S88.song?.tracks.find(q => q.host?.id === 'tabletop'); return t ? root.S88Tabletop.state(t.host.state) : null; };
 /** the song's own things, all that is needed to draw them */
+/** @type {Song['tracks']|undefined} */
+let lastTracks;
+/** @type {string[]} */
+const scripts=[];
 const looks = () => {
+  const tracks=root.S88.song?.tracks;
+  if(lastTracks===tracks) return scripts;
+  lastTracks=tracks;
   const things=table()?.things || [];
   const files=new Set(things.map(q => `table/things/${q.kind}/look.js`));
   if (things.some(t=>t.kind==='screen' && t.set?.HEAD)) files.add('videotape.js');
-  return [...files];
+  scripts.splice(0,scripts.length,...files);
+  return scripts;
 };
 const come = () => { const more = looks().filter(f => !got.has(f)); if (ready && !more.length) return coming; return (coming = Promise.resolve(root.S88Later?.sure?.()).then(() => Promise.all([...PARTS, ...looks()].map(script))).then(() => { ready = true; })); };
 const here = () => ready && looks().every(f => got.has(f));
@@ -31,7 +41,7 @@ function set() {
   const song = root.S88.song; if (!here() || !song) return null; clearTimeout(idle); idle = setTimeout(() => { stage?.end(); stage = null; }, IDLE);
   if (stage?.room.gl.isContextLost()) { stage.end(); stage = null; }
   const S = stage ||= make(), is = [song.tracks, song.optics, song.bpm, song.tapeTable]; if (is.every((v, i) => v === S.of[i])) return S;
-  S.of = is; S.liveFrame=null; S.live=null; S.on = C.at(song); S.last = ''; S.shown.clear(); S.rolls.clear(); if (!S.on) return S;
+  S.of = is; S.liveFrame=null; S.live=null; S.on = C.live?.()?.on ?? C.at(song); S.last = ''; S.shown.clear(); S.rolls.clear(); if (!S.on) return S;
   const s = S.on.state, tape = root.S88App?.tabletopTape?.(s)?.tape;
   const base = tape || { things: [], heads: [], way: [] };
   S.room.table({ ...base, light:s.light, room:s.room, style:s.style });
@@ -41,13 +51,13 @@ function set() {
 let taking = null;
 /** one picture of one camera onto the stage's canvas, w by h at its foot. Which cameras were seen on a monitor in it */
 function draw(S, slot, frame, w, h, fine, live = false) {
-  const q = S.on.snapshot(Math.max(0,frame)), eye = q.cameras[slot], was = [taking, C.taking]; taking = { was: S.rolls.get(frame - 1), asked: new Set() }; C.taking = { on: S.on, pos: q.pos, by: slot, still:!live };
+  const q = S.on.snapshot(Math.max(0,frame)), eye = q.cameras[slot], was = [taking, C.taking]; taking = { was: S.rolls.get(frame - 1), asked: new Set() }; C.taking = { on: S.on, pos: q.pos, by: slot, eyes:q.cameras, still:!live };
   try { S.lens.take(S.room, q, eye, w, h, fine); return taking.asked; } finally { [taking, C.taking] = was; }
 }
 /** picture `frame` of all that a monitor shows, kept small: all are drawn from the ones before, then all are exchanged. How many cameras that has come to be */
 function roll(S, frame) {
   const w = Math.min(SMALL, S.canvas.width), h = Math.min(S.canvas.height, Math.round(w * S.canvas.height / S.canvas.width)), next = new Map();
-  for (const slot of [...S.shown]) { if (!S.on.thing(slot)) continue; for (const a of draw(S, slot, frame, w, h, 1)) S.shown.add(a); const c = Object.assign(doc.createElement('canvas'), { width: w, height: h }); c.getContext('2d').drawImage(S.canvas, 0, S.canvas.height - h, w, h, 0, 0, w, h); next.set(slot, c); }
+  for (const slot of [...S.shown]) { if (S.on.thing(slot)?.kind!=='camera') continue; for (const a of draw(S, slot, frame, w, h, 1)) S.shown.add(a); const c = Object.assign(doc.createElement('canvas'), { width: w, height: h }); c.getContext('2d').drawImage(S.canvas, 0, S.canvas.height - h, w, h, 0, 0, w, h); next.set(slot, c); }
   S.rolls.set(frame, next); for (const k of S.rolls.keys()) if (k < frame - 1) S.rolls.delete(k); return S.shown.size;
 }
 /** a camera's picture at a beat of the song: a canvas, or null (there is no such camera, or its looks are still coming). playing: it goes on from the one before */
@@ -95,8 +105,31 @@ function shot(slot, beat, w = 1280, h = 720, playing = false) {
   S.last = S.stand.waits ? '' : is; return S.canvas;
 }
 
+// Called only after optics has clipped the screen to the viewer. A nested
+// request samples the old field without opening another stage or reader.
+/** @param {number} slot @param {()=>void} [wake] */
+function preview(slot,wake) {
+  if(taking) return C.taking && stage?.on.thing(slot)?.kind==='camera' ? shot(slot,0) : null;
+  if(doc.hidden) return null;
+  const live=C.live();
+  if(live?.on.thing(slot)?.kind!=='camera') return null;
+  const f=film('camera:'+slot);
+  if(f.state==='opening') {
+    if(wake && f.waitingFor!==wake) {
+      f.waitingFor=wake;
+      f.opened.then(()=>{f.waitingFor=null;wake();});
+    }
+    return null;
+  }
+  if(f.state!=='ready') return null;
+  const c=shot(slot,live.pos/4,384,216,true);
+  if(stage?.stand.waits) wake?.();
+  return c;
+}
+
 const films = new Map(), called = slot => { const s = table(), t = s && root.S88Tabletop.at(s, slot); return t ? root.S88Tabletop.called(s, t) : msg('optics-film-name'); };
 /** a film as footage.js has them. shot(beat, w, h, playing): the picture at a beat, which is what the video engine and a monitor ask for */
+/** @param {string} ref */
 function film(ref) {
   const was = films.get(ref); if (was) { if (was.state === 'ready' && !here()) was.open(); return was; } const slot = slotOf(ref);
   const f = { id: ref, camera: true, state: 'opening', trouble: '', opened: null, get card() { return { id: ref, name: called(slot), w: 1280, h: 720, fps: C.FPS, secs: LONG }; }, get secs() { return LONG; }, get w() { return 1280; }, get h() { return 720; },
@@ -107,6 +140,6 @@ function film(ref) {
 }
 /** every film there can be in this song: [{ ref, name }] */
 const list = () => { const s = table(); return !s ? [] : s.things.filter(t => t.kind === 'camera').map(t => ({ ref: 'camera:' + t.slot, name: root.S88Tabletop.called(s, t) })); };
-root.S88RoomFilm = { film, list, slotOf, DEEP, waits: () => !!stage?.stand.waits, /** (the tests) */ stage: () => stage };
+root.S88RoomFilm = { preview, film, list, slotOf, DEEP, waits: () => !!stage?.stand.waits, /** (the tests) */ stage: () => stage };
 if (root.S88Footage) root.S88Footage.cameraFilm = film;
 })(window);

@@ -37,7 +37,7 @@ async function render(id,dst='',from=0,to=8,value=127,velocity=100){
   const vals=Array.isArray(value)?value:Array(16).fill(0).fill(value,from,to);
   const pattern={name:'A',len:16,notes:[{n:pads?0:60,s:0,l:id==='piano_grand'?3:8,v:velocity}],lanes:dst?[{dst,vals}]:[]};
   call('stop');call('allOff');
-  assert.ok(call('setSong',JSON.stringify({v:4,bpm:120,tracks:[{mode:pads?3:0,kit:pads,patch,patterns:[pattern]}],machine:{dac:'CLEAN'}})));
+  assert.ok(call('setSong',JSON.stringify({v:5,bpm:120,tracks:[{mode:pads?3:0,kit:pads,patch,patterns:[pattern]}],machine:{dac:'CLEAN'}})));
   blocks(32);call('transport',{mode:'PATTERN'});call('play');
   return blocks(700);
 }
@@ -135,7 +135,7 @@ const contra=(await kit.preset('contra')).patch;
 for(const key of [38,41,46,49]){
   e=await engine({wasmBinary});
   e._s88_init(48000,128);
-  assert.ok(call('setSong',JSON.stringify({v:4,tracks:[{mode:0,patch:contra}],machine:{dac:'CLEAN'}})));
+  assert.ok(call('setSong',JSON.stringify({v:5,tracks:[{mode:0,patch:contra}],machine:{dac:'CLEAN'}})));
   blocks(32);
   call('noteOn',0,key,80);
   blocks(112);

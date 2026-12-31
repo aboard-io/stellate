@@ -186,7 +186,7 @@ enum MixField : int {
     MIX_BUS_INS_ON,
     MIX_BUS_INS_P,
     MIX_MST_INS_MIX, MIX_MST_INS_ON, MIX_MST_INS_P, // (the master's; b: 0)
-    MIX_TRK_DEPTH, MIX_BUS_DEPTH, MIX_STAGE, // (the stage's: c: 0 size, 1 walls, 2 ear, 3 mix, 4 level)
+    MIX_TRK_DEPTH, MIX_BUS_DEPTH, MIX_TRK_HEIGHT, MIX_BUS_HEIGHT, MIX_STAGE, // (the stage's: c: 0 size, 1 walls, 2 ear, 3 mix, 4 level, 5 aspect)
     MIX_MATERIAL,
     MIX_CONSOLE_DRIVE, MIX_CONSOLE_ON,
     MIX_MASTER_EQ, // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut, 9=mid2, 10=mid2F, 11=mid2Q, 12=top
@@ -320,7 +320,7 @@ struct Status {
     // ---- the DSP-88 (section 3.1, 22.8): its load (cycles a sample), the inserts it could not load
     int dspLoad = 0, dspBypassed = 0;
     // The positions actually sent to watched, modulated inserts, one row per watched place.
-    struct InsertNow { int track, slot, count; float mix, p[insertCapacity + 16]; } insertNow[8] = {};
+    struct InsertNow { LoopPicture picture; bool loop; int track, slot, count; float mix, p[insertCapacity + 16]; } insertNow[8] = {};
     int insertNowCount = 0;
     // ---- PDC (section 69): each track's latency through its pads and inserts (samples), each bus's (its latest
     // track's and its own inserts'), the delay the PDC adds to the output now (0 when off), and whether it is on
@@ -347,6 +347,7 @@ struct PadMore {
 /// Send edits through `command` and replace songs with `setSnapshot`. Call
 /// `collectGarbage` on the message thread to release retired snapshots.
 class Engine {
+    friend struct SpaceTest;
 public:
     Engine();
     ~Engine();
@@ -523,6 +524,7 @@ public:
     // (the local tuning wins, as MTS-ESP asks), and never on a DRUMS track.
     void setHostTuning(const double* hz, const char* name = nullptr);
     int reg(int t, int note) const; // the half step nearest to what a key sounds at: which recording, string or fret it is. The key itself where an octave is twelve
+    bool microtonal(int t) const;
     const float* keyTable(int t) const; // the 128 pitches of track t's keys when it is not in equal temperament at A 440, or null
     double keyPitch(int t, double n) const; // a key's pitch on track t, as a fractional note: its tuning, the DAW's, or n
     /// Write one block to the main stereo pair without locking or allocating.
@@ -840,10 +842,10 @@ private:
     Voice* steal(Voice& v); // a sounding voice about to be reused fades out from a copy (a ghost) over 4 ms
     const Patch& patchOf(const Voice& v) const;      // the voice's patch (its own moved copy when a route or lane moves a general destination)
     const Patch& basePatchOf(const Voice& v) const;  // the song's
-    float renderVoice(Voice& v, int i0, int i1);
+    float renderVoice(Voice& v, int i0, int i1, float* place = nullptr);
     bool voiceControl(Voice& v, int i, VoiceBlock& b);       // Synth.cpp: a control block (false: the voice ended)
     void hardRestart(int t, int lay = -1); // (lay: a MANGLE operator's layer's voices, docs 30)                                // a driver's hard restart: the track's held notes let go fast (section 24)
-    float renderScalar(Voice& v, const VoiceBlock& b, int i);
+    float renderScalar(Voice& v, const VoiceBlock& b, int i, float* place = nullptr);
     struct Neural9 {
         Engine& engine;
         float renderGroup(Voice* const* vs, int nv, int i0, int i1);
@@ -1031,7 +1033,7 @@ private:
     ClickQ clickQ[8];
     int nClickQ = 0;
     struct Host { bool valid = false, playing = false; double bpm = 120, pos16 = 0; } host;
-    bool hostTuned = false; std::array<float, 128> hostTune {}; char hostTuneName[32] = {}; // (MTS-ESP: setHostTuning)
+    bool hostTuned = false, hostMicrotonal = false; std::array<float, 128> hostTune {}; char hostTuneName[32] = {}; // (MTS-ESP: setHostTuning)
     bool hostWasPlaying = false;
     double expectedPos = -1;
     // How far the place has gone back since PLAY, sixteenths, all told. A place in the song and this together only ever go on, so a
@@ -1055,7 +1057,8 @@ private:
     void inOrder(Due* d, int n);
 
     // buffers
-    std::unique_ptr<wood::Voicing> woods[kind::BOWED_ALL]; // a body for each bowed string (Kinds.h bowedOf, Wood.h)
+    static constexpr int haegeumBody = kind::BOWED_ALL;
+    std::unique_ptr<wood::Voicing> woods[kind::BOWED_ALL + 1]; // a body for each bowed string (Kinds.h bowedOf, Wood.h)
     std::vector<float> woodBuf;   // a track's bowed operators, each to its own body, when it has more than one sound (Wood.h)
     std::vector<float> bridgeBuf; // dry excitation for the grand under movable mics
     std::vector<float> trackBuf;  // numTracks * 2 * maxBlock
@@ -1082,7 +1085,8 @@ private:
         InsertRow::Departures leaving; // also needed by a second edit during a fade
     };
     struct Rows { Row track[numTracks], group[numBuses], loop[numLoops], master, pad[numTracks][maxPads]; } rows;
-    void seat(Song& S, bool atOnce);
+    unsigned seatedPerformance = 0; // producer's latest row, even before adoption
+    void seat(Song& S, bool atOnce, bool opening = false);
     ExternalHostSlot* outsideOf(const InsertSlot& s) const;
     ExternalHostSlot* instrumentOf(int t) const;
     void publishExternal(ExternalSlot& place, std::shared_ptr<ExternalHostSlot> slot);
@@ -1111,7 +1115,20 @@ private:
     TrackStrip strips[numTracks];
     Part<StageSource> stagers[numTracks + numBuses]; // THE STAGE (Stage.h): the tracks and the buses that can stand on it, a kit's drums, and the room
     Part<StagePads> stagePads[numTracks];
+    Part<StageVoices> stageVoices[numTracks]; // Individual voice 3D placement inside the Space Cube (2..8 voices per track)
     Part<StageRoom> stageRoom;
+    double stageSec = 0.0; // free-running seconds clock for Space Cube 3D LFOs
+    double stageBeatsNow = 0.0, stageSecNow = 0.0;
+    std::vector<float> voiceFeed;
+    bool earlyStage = false;
+    void beginStage(int n);
+    struct TractPicture {
+        float area[44] = {}, velum = 0, voice = 0, f1 = 500, f2 = 1500;
+        char phone[4] = {};
+        bool ready = false;
+    } picture[numTracks];
+    void restTract();
+    void publishTract();
     Part<Spatial> places[numTracks]; // PLACE (section 67): a track's place around the listener, if it is put in one
     LedFilter led;             // the output's LED low-pass (section 68)
     OutputLimit outLimit;      // the output at song.limits' rate and bits
@@ -1263,7 +1280,7 @@ private:
     // ---- PDC (section 69): the delays that line the paths up, made off the audio thread when a song first has an
     // insert with latency (setSnapshot), then kept. Before each track's strip; what waits between two places (busLates); each keyed slot's KEY (InsertPlace::key); a DRUMS track's kit (its own voices at [t][maxPads], each split pad at [t][p]); the loops to the master
     PdcSlot lossTap[numTracks], lossPlayback;
-    Part<PdcLine> pdcTrack[numTracks];
+    Part<PdcLine> pdcTrack[numTracks], pdcVoiceSend[numTracks];
     Part<PdcLine> pdcPad[numTracks][maxPads + 1], pdcLoop;
     std::vector<float> insertDry; // shared scratch for monitoring and delayed bypass
     std::vector<float> pdcKeyBuf;  // 2 * maxBlock: a KEY (and a VOCODER's modulator) delayed for the slot that hears it

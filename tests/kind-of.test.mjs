@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url), H = require('./headless.js').boo
 const C = window.S88C, other = () => C.all().map(c => c.id).filter(id => { let long; try { long = C.describe(id, {}).kind; } catch { return false; } return C.kindOf(id, {}) !== long; });
 let n = 0;
 for (const name of [null, 'river']) {
-  if (name) { const s = JSON.parse(readFileSync(new URL('../ui/songs/' + name + '.json', import.meta.url), 'utf8')); window.S88Doc.load(window.S88Schema.migrate(s)); }
+  if (name) { const s = JSON.parse(readFileSync(new URL('../ui/songs/' + name + '.json', import.meta.url), 'utf8')); window.S88Doc.load(window.S88Schema.readSong(s)); }
   assert.deepEqual(other(), [], 'the kinds of these are told in two ways' + (name ? ', with ' + name + ' open' : '')); n = C.all().length;
 }
 assert.ok(n > 500, 'the commands are there: ' + n); console.log('the kind of ' + n + ' commands, told alike both ways'); process.exit(0);

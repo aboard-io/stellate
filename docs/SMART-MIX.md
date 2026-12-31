@@ -27,7 +27,7 @@ The notes say what a part is for. The ear says how loud it is.
    From that it works out how much of each part stands out from the rest. A part that is lost gets, in this order: a dip of up to 4 dB
    (3 on drums and bass) in what covers it, or a lift of its own; then up to 3 dB over its place. A singer's and a lead's own EQ
    are left alone. A band already set, by hand or by an earlier run, is left alone. Where nothing is lost, nothing moves.
-5. **Listen again**, up to 72 seconds, with everything in, and put right what the EQ and compressors moved. The master's
+5. **Listen again**, up to 72 seconds, with everything in, and put right what the EQ and compressors moved. The Main strip's
    trim comes from the same listen.
 
 A song with a console ([CONSOLES.md](CONSOLES.md)) is brought to the console's loudness and places, and keeps its EQ and its tools. There,

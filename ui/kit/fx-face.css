@@ -26,6 +26,9 @@
 .ff-head.shuts { cursor: pointer }
 .ff-head { flex: none; display: flex; align-items: center; gap: 6px; padding: 12px 12px 6px 18px; min-height: 60px }
 .ff-head h2 { margin: 0 6px 0 3px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap }
+.ff-mix { flex: 0 1 196px; min-width: 148px }
+.ff-mix .ff-c { min-width: 0 }
+.ff-mix .rg { --c: var(--f) }
 .ff-icon { color: var(--f); --accent: var(--f); flex: none }
 .ff-gap { flex: 1 }
 /* the head of a menu about one effect */
@@ -48,7 +51,7 @@
 .ff-word[data-w=live] { color: #1a7a47 }
 .ff-word[data-w=live]::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 6px; border-radius: 50%; background: #2fbf71 }
 .ff-warn { margin: -6px 0 12px; font-weight: 600; color: #8a3c00 }
-.ff[data-off] :is(.ff-pic, .ff-say), .fst[data-off] .fst-pic { opacity: .38; filter: grayscale(1) }
+.ff[data-off] :is(.ff-pic, .ff-say), .fst[data-off] .fst-pic { opacity: .38 }
 
 /* ---- a setting is a line (docs/GRID.md): the bar, or its name and what is chosen, then the arrow that says more of it; under it, what moves it */
 .ff-set { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 6px 12px; align-items: start }
@@ -126,6 +129,7 @@
   .ff:not(.inline, .inside), .ff[data-more]:not(.inline, .inside) { left: 0; bottom: 0; transform: none; width: 100vw; max-height: 100dvh; border-radius: 12px 12px 0 0 }
   .ff-head { flex-wrap: wrap; padding: 6px 6px 3px 18px; gap: 0 2px } .ff-gap { flex: 1 1 0 }
   .ff-head h2 { font-size: 18px }
+  .ff-mix { order: 6; flex: 1 1 100%; min-width: 0; padding: 3px 6px 3px 0 }
   .ff-preset { order: 8; flex: 0 1 auto; margin-inline-start: -12px; padding-inline-start: 12px !important } .ff-ab { order: 9 } .ff-listen { order: 10; margin-inline-start: auto } .ff-wider { order: 11 }
   .ff-head::after { content: ""; order: 7; flex: 0 0 100% }
   .ff-body { flex-direction: column }
@@ -171,15 +175,18 @@
 .ff-lab:not(.inside,.inline) { width:min(1188px,100vw) }
 .ff-lab .ff-head { min-height:42px; padding:6px 12px; gap:6px; flex-wrap:wrap }
 .ff-lab .ff-head::after { display:none }
+.ff-lab .ff-mix { flex:0 0 138px; min-width:124px; --ink:var(--f) }
+.ff-lab .ff-mix .rg { height:var(--line-h); min-height:var(--line-h) }
+.ff-lab .ff-mix .rg b { display:block; padding-inline:3px; font-weight:700 }
 .pl .ff-lab:not(.model-lab) .ff-head button:not(.mvchip) { min-width:var(--line-h); min-height:var(--line-h); padding:0 !important; display:grid; place-items:center }
 .ff-lab .ff-on[aria-pressed=true] { color:#147649; background:#dcf3e5 }
-.lab-waves { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; flex:0 1 500px; min-width:366px; margin-inline:6px }
+.lab-waves { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; flex:0 1 430px; min-width:366px; margin-inline:6px }
 .pl .lab-waves .mvchip { touch-action:none !important; padding:0 3px; gap:3px; height:var(--line-h); min-height:var(--line-h) }
 .pl .lab-waves .mvchip.chosen { background:#e3f1fa; box-shadow:inset 0 0 0 2px var(--move) }
 .lab-waves .mvchip.chosen svg { stroke:var(--move) }
 .pl .lab-waves .mvchip { overflow:clip }
 .lab-waves .mvchip small { top:0; inset-inline-end:0 }
-.lab-presets { --ink:var(--f); display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px; flex:1 1 234px; max-width:300px; min-width:168px }
+.lab-presets { --ink:var(--f); display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px; flex:1 1 190px; max-width:264px; min-width:142px }
 .lab-presets span { display:block; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .lab-presets .edited span::after { content:" •" }
 .ff-lab .ff-body { container:board / inline-size; display:block; flex:1 1 auto }
@@ -188,6 +195,9 @@
 .ff-lab .ff-head .ff-say { min-height:0; margin:0; font-size:14px }
 /* Meter availability changes during a draw. Keep its status in the header
    so opening the sound shelf never shifts the controls below it. */
+.pl .ff-lab .ff-head button.ff-lower { width:auto; padding-inline:6px; color:#aa4100; font-size:12px }
+.pl .ff-lab .ff-head button.ff-lower[hidden] { display:none !important }
+.ff-lab .ff-lowered { font-size:14px; line-height:24px; text-align:center }
 .ff-lab .ff-head .ff-gap { min-width:24px; text-align:end }
 .ff-lab :is(.ff-info,.ff-warn) { margin:0; align-self:flex-end; color:#aa4100; font-size:0; cursor:help }
 .ff-lab :is(.ff-info,.ff-warn)::before { content:"⚠"; font-size:18px }
@@ -195,7 +205,16 @@
 .ff-lab:not(.inside) .lab { flex:none; height:clamp(300px,48vh,558px) }
 .lab-view { position:relative; min-width:0; background:#f7f9fa; border-radius:6px; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px #ccd5da }
 .ff-lab .lab-view > *, .ff-lab .ff-pic > .fs { position:absolute; inset:0; min-width:0; height:auto }
-.ff-lab .fs-grip { --tap:45px }
+.ff-lab .fs-grip, .ff-lab .fs-home { --tap:45px; top:0; left:0 }
+.ff-lab .fs-home { position:absolute; width:var(--tap); height:var(--tap); margin:calc(var(--tap) / -2); cursor:grab; touch-action:none }
+.fs :is(.lab-home,.lab-reach) { stroke:var(--move); fill:none; stroke-width:1.25; opacity:.85; pointer-events:none }
+.fs .lab-reach { stroke-dasharray:3 2 }
+.fs .fs-ink:has(.lab-home) .lab-grip { fill:var(--f); stroke:white }
+.fs .fs-live { pointer-events:none }
+.ff-lab .ff-pic .fs-grip:is(:hover,:focus-visible,:active)::after {
+  content:""; width:24px; height:24px; border-radius:50%; pointer-events:none;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--f) 18%,transparent);
+}
 .lab-motion,.lab-shelf { overflow:auto; padding:6px; display:grid; gap:6px; align-content:start; grid-template-columns:minmax(0,1fr) }
 .lab-motion { --ink:var(--move); --c:var(--move) }
 .lab-motion .lf-pic { display:block; padding:24px; height:150px; box-sizing:border-box; background:#edf6fb; border-radius:6px }
@@ -213,7 +232,7 @@
    of its neighbors, with the output always at the end of the signal path. */
 .lab-flow { display:grid; grid-template-columns:25fr 49fr 26fr; gap:6px; position:relative; isolation:isolate; min-width:0; grid-template-rows:minmax(0,1fr) }
 .lab-flow::before { content:""; position:absolute; top:26px; left:10px; right:10px; height:2px; background:#849398; z-index:-1 }
-.lab-path-delay { grid-template-columns:15fr 28fr 31fr 26fr }
+.lab-path-delay { grid-template-columns:repeat(4,minmax(0,1fr)) }
 .lab-path-filter { grid-template-columns:27fr 52fr 21fr }
 .lab-path-drive { grid-template-columns:27fr 49fr 24fr }
 .lab-path-beat { grid-template-columns:28fr 42fr 30fr }
@@ -228,13 +247,14 @@
 .lab-output { --ink:#22875a }
 .lab-whole:has(+ .lab-output) { flex:0 1 auto; overflow:auto; scrollbar-width:thin }
 .lab-sign { display:grid; place-items:center; flex:none; width:18px; height:18px }
+.lab-row .lab-btn > .lab-sign { width:min(20px,100%); height:20px }
 .lab-sign svg { width:100%; height:100% }
 .lab-row,.lab-tabs,.lab-scale,.lab-cells { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--box),var(--cell-w,0px))),1fr)); gap:var(--gap); min-width:0 }
 .lab-tabs { --cell-w:39px }
 @container column (width < 354px) {
   .lab-tabs:has(:nth-child(8)) { grid-template-columns:repeat(4,minmax(0,1fr)) }
 }
-.lab-divisions { --cell-w:49px }
+.lab-divisions { --cell-w:42px }
 .lab-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap) }
 .lab-pair > :only-child { grid-column:1/-1 }
 .pl .ff-lab .lab-btn { display:flex; gap:2px; align-items:center; justify-content:center; min-width:0; height:var(--button); padding:0 2px; border-radius:6px; color:#465157; background:white; box-shadow:inset 0 0 0 1px #cdd5d6; font-size:14px; font-weight:600 }
@@ -304,12 +324,8 @@
 }
 .lab-taps [aria-pressed=false] em { opacity:.3 }
 .lab-taps [aria-current=true] { outline:2px solid #17282e; outline-offset:1px }
-.lab-send { display:grid; grid-template-columns:4fr 1fr; gap:var(--gap) }
-.lab-slots { position:relative; display:grid; gap:3px; padding:6px; border:1.5px solid var(--ink); border-radius:12px; color:var(--ink) }
-.lab-slots::after { content:""; position:absolute; left:-5px; top:46%; border:4px solid transparent; border-bottom:7px solid var(--ink); background:white }
 .lab-slot { touch-action:none; display:grid; grid-template-columns:var(--box) minmax(0,1fr); align-items:center; gap:3px }
-.lab-slot .lab-row { gap:2px }
-.lab-slot .lab-sort { display:grid; place-items:center; height:var(--button); color:var(--ink); font-weight:700 }
+.lab-slot .lab-sort { display:flex; align-items:center; justify-content:center; gap:3px; font-size:12px; height:var(--button); color:var(--ink); font-weight:700 }
 .lab-wire { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:3px; --ink:var(--move); padding:3px }
 .lab-wire .lab-row:first-child { display:flex; align-items:center }
 .lab-wire .lab-row:last-of-type { grid-column:1/3 }
@@ -338,7 +354,7 @@
 .lab-disabled { position:relative; opacity:.78 }
 .lab-disabled::after { content:""; position:absolute; width:24px; height:2px; background:currentColor; top:8px; left:-2px; transform:rotate(-45deg); box-shadow:0 1px var(--ink) }
 @container board (min-width:960px) {
-  .lab-path-filter .lab-models,.lab-slot .lab-row { --box:24px; --gap:2px; --button:var(--compact,24px) }
+  .lab-path-modulation .lab-input .lab-divisions { --box:24px; --gap:2px; --button:var(--compact,24px); grid-template-columns:repeat(3,minmax(0,1fr)) }
   .lab-reference .lab-keys { --button:var(--compact,24px) }
   .lab-path-beat .lab-cells { --box:24px }
   .lab-path-beat .lab-whole .lab-cells { grid-template-columns:repeat(8,minmax(0,1fr)) }
@@ -348,15 +364,12 @@
   .lab-path-delay .lab-input,.lab-loop { gap:6px }
   .lab-path-delay .lab-bank { gap:3px }
   .lab-path-delay .lab-keys { --button:var(--compact,24px) }
-  .lab-path-delay .lab-slot .lab-row { grid-template-columns:repeat(7,minmax(0,1fr)) }
   .lab-path-delay .lab-keys,.lab-path-drive .lab-keys,.lab-path-filter .lab-keys { gap:3px }
   .lab-path-delay .lab-pair .rg { padding-inline:3px; font-size:14px }
 }
 @container board (min-width:960px) and (max-width:1110px) {
   .ff-lab .lab { grid-template-columns:28% minmax(0,1fr) }
-  .lab-path-delay { grid-template-columns:16fr 29fr 30fr 25fr }
   .lab-path-delay .lab-pair { grid-template-columns:minmax(0,1fr) }
-  .lab-path-delay .lab-slot .lab-row { grid-template-columns:repeat(4,minmax(0,1fr)) }
 }
 @container face (min-width:960px) and (min-height:370px) {
   .ff-lab .lab { --button:30px; --line-h:36px; --compact:30px; --gap:3px }
@@ -365,12 +378,13 @@
   .ff-lab .lab { --button:42px; --line-h:45px; --compact:36px; --gap:6px }
 }
 @container face (max-width:1020px) {
-  .lab-waves { margin:0; flex:1 1 366px; min-width:318px; gap:3px }
-  .lab-waves .mvchip svg:not(.mvdot) { width:30px }
+  .lab-waves { margin:0; flex:1 1 300px; min-width:264px; gap:3px }
+  .lab-waves .mvchip svg:not(.mvdot) { width:26px }
 }
 @container face (max-width:800px) {
   .ff-lab .ff-head { --line-h:45px; --button:45px; gap:3px; padding:3px 6px }
   .ff-lab .ff-head h2 { font-size:18px }
+  .ff-lab .ff-mix { order:11; flex:1 1 100%; min-width:0; padding:0 }
   .lab-waves,.lab-presets { order:12; flex:1 1 100%; max-width:none; min-width:0 }
   .lab-presets { order:13 }
   .pl .ff-head .lab-waves .mvchip { padding:0; gap:2px; font-size:14px }
@@ -392,17 +406,16 @@
   .lab-block { padding:6px; gap:6px }
   .lab-block.lab-whole { overflow:visible; flex:none }
   .lab-slot { grid-template-columns:44px minmax(0,1fr) }
-  .lab-slot .lab-row { gap:3px; grid-template-columns:repeat(4,minmax(0,1fr)) }
   .lab-cells { grid-template-columns:repeat(4,minmax(0,1fr)) }
   .lab-tabs:has(:nth-child(8)) { grid-template-columns:repeat(4,minmax(0,1fr)) }
   .lab-path-delay .lab-loop { padding:6px }
-  .lab-path-delay .lab-slots { padding:6px }
   .lab-block.lab-bank > .lab-row:has(> :nth-child(4)) { grid-column:1/-1 }
   .lab-divisions { --cell-w:54px }
 }
 @container face (max-width:600px) and (min-height:640px) {
   .ff-lab .lab-view { position:sticky; top:0; z-index:2 }
   .ff-lab .ff-body { scroll-padding-block-start:clamp(224px,32vh,360px) }
+  .ff-lab .ff-body:has(.fs-loop) { scroll-padding-block-start:max(314px,clamp(224px,32vh,360px)) }
 }
 .ff-lab .ff-bubble small,.fst-lab .ff-listening { display:none }
 .fst-lab { container:strip / size; --ink:var(--f) }
@@ -425,48 +438,49 @@
 .ff-lab .ff-pic .fs-grip[data-axis=y] { cursor:ns-resize }
 .ff-lab .ff-pic .fs-grip[data-axis=xy] { cursor:move }
 .ff-lab .fs-grip[hidden] { display:none }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-field { fill:#ffffff; stroke:none }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-pane { fill:#f2f5f7; stroke:none }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-field { fill:var(--fx-paper); stroke:none }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-pane { fill:color-mix(in srgb,var(--fx-sum) 5%,var(--fx-paper)); stroke:none }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-frame { fill:none; stroke:#b5c1c9; stroke-width:1; shape-rendering:crispEdges }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-grid { stroke:#e2e8ec; stroke-width:1; stroke-dasharray:none }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-minor { stroke:#eef2f5; stroke-width:1; stroke-dasharray:none }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-zero { stroke:#9aa8b2; stroke-width:1; stroke-dasharray:none }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-tick { stroke:#8f9ea8; stroke-width:1 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-meter-bg { fill:#e3e8ec; stroke:none }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-gr { stroke:#c94a1c; stroke-width:1.25 }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-ceil { stroke:#c94a1c; stroke-width:1.2; stroke-dasharray:3 2.5 }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-in { stroke:#8c98a1; stroke-width:1.15 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-gr { stroke:var(--fx-signal); stroke-width:1.25 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-ceil { stroke:var(--fx-signal); stroke-width:1.2; stroke-dasharray:3 2.5 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-in { stroke:var(--fx-signal); stroke-width:1.15 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-out { stroke-width:1.85 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-out.thin { stroke-width:1.15 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-out.fat { stroke-width:3.2 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-rule { stroke-width:1.05; stroke-opacity:.48 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-limit { stroke:#34434e; stroke-width:1.15; stroke-dasharray:4 3 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-note { stroke:#cfd8de; stroke-width:1 }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-input-note { stroke:#64727c; stroke-width:1.15; stroke-dasharray:3 3 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-input-note { stroke:var(--fx-signal); stroke-width:1.15; stroke-dasharray:3 3 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-wall { stroke:#b56c08; stroke-width:1.8 }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-live { stroke:var(--move); stroke-width:1.35 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-live { stroke:var(--fx-signal); stroke-width:1.35 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs-small .fs-out { stroke-width:1.8 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs-small .fs-out.thin { stroke-width:1.1 }
-.ff-lab .ff-pic .fs text { font:500 10px ui-monospace,"SF Mono",Menlo,Consolas,monospace; fill:#55646f; letter-spacing:.01em; paint-order:stroke; stroke:#f7f9fa; stroke-width:2.5px; stroke-linejoin:round }
-.ff-lab .ff-pic .fs text.lab-hdr { font-size:9.5px; font-weight:700; letter-spacing:.08em; fill:#374650 }
-.ff-lab .ff-pic .fs text.lab-read { font-size:9.5px; font-weight:600; fill:var(--f) }
-.ff-lab .ff-pic .fs text.lab-tag { font-size:8.5px; font-weight:600; letter-spacing:.05em; fill:#697883 }
-.ff-lab .ff-pic .fs text.lab-tag-hot { font-size:8.5px; font-weight:700; letter-spacing:.05em; fill:#b84218 }
-.ff-lab .ff-pic .fs text.lab-micro { font-size:8px; font-weight:600; letter-spacing:.04em; fill:#75848f }
-.fs .lab-grip { fill:#ffffff; stroke:var(--f); stroke-width:1.85; stroke-linejoin:miter; filter:drop-shadow(0 1px 2px rgba(20,32,40,.22)) }
-.fs .lab-live { stroke:var(--move); stroke-width:1.35 }
+.ff-lab .ff-pic .fs text { font:500 .715em ui-monospace,"SF Mono",Menlo,Consolas,monospace; fill:#55646f; letter-spacing:.01em; paint-order:stroke; stroke:#f7f9fa; stroke-width:2.5px; stroke-linejoin:round }
+.ff-lab .ff-pic .fs text.lab-hdr { font-size:.68em; font-weight:700; letter-spacing:.08em; fill:#374650 }
+.ff-lab .ff-pic .fs text.lab-read { font-size:.68em; font-weight:600; fill:var(--f) }
+.ff-lab .ff-pic .fs text.lab-tag { font-size:.61em; font-weight:600; letter-spacing:.05em; fill:#697883 }
+.ff-lab .ff-pic .fs text.lab-tag-hot { font-size:.61em; font-weight:700; letter-spacing:.05em; fill:#b84218 }
+.ff-lab .ff-pic .fs text.lab-micro { font-size:.57em; font-weight:600; letter-spacing:.04em; fill:#75848f }
+.fs .lab-grip { fill:#ffffff; stroke:var(--f); stroke-width:1.6; stroke-linejoin:round; filter:drop-shadow(0 1px 2px rgba(20,32,40,.22)) }
+.fs .lab-live { stroke:var(--fx-signal); stroke-width:1.35 }
 .fs .lab-wall { stroke:#b56c08; stroke-width:1.8 }
 .ff-lab .ff-pic .lab-piece { pointer-events:visiblePainted; cursor:pointer }
 .ff-lab .ff-pic .lab-piece.chosen { filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--f) 25%,transparent)) }
-.ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) { --f:#d04d0c; filter:drop-shadow(0 0 2px #e49c53) }
-.ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) .lab-grip { fill:#fff7f2 }
-.ff-lab .ff-pic .lab-lit .lab-wall { stroke:#d04d0c }
+.ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) { filter:drop-shadow(0 0 2px var(--f)) }
+
+.ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) .lab-grip { fill:var(--f); stroke:white; stroke-width:1.75 }
 .ff-lab .lab-bank:has(.lab-tabs [aria-pressed=true],.lab-taps [aria-current=true]) [data-lab-setting].lab-chosen {
-  outline:1.5px solid var(--f); outline-offset:-1.5px; border-radius:6px
+  outline:1.5px solid var(--ink); outline-offset:-1.5px; border-radius:6px
 }
 .ff-lab .lab-bank:has(.lab-tabs [aria-pressed=true],.lab-taps [aria-current=true]) .lab-row.lab-chosen { padding:3px }
 .fs .lab-input-note { stroke:#686e75; stroke-width:1.25; stroke-dasharray:3 4 }
-.ff-lab .rg-way .ff-position { background:var(--move); width:2px; height:12px; margin-left:-1px; border-radius:1px }
+.ff-lab .rg-way .ff-position { left:0; background:none; width:100%; height:12px; margin-left:-1px; box-shadow:none }
+.ff-lab .rg-way .ff-position::before { content:""; display:block; width:2px; height:100%; background:var(--move); border-radius:1px }
 
 /* Four live takes share the picture. The left edge of each drawing holds
    its letter and transport, leaving the level rail clear for dragging. */
@@ -476,10 +490,29 @@
 .lab-path-loop { grid-template-columns:56fr 44fr }
 .lab-path-loop .lab-block > * { grid-column:1/-1 }
 .loop-length { display:grid; gap:var(--gap); min-width:0 }
-.loop-steps { grid-template-columns:repeat(16,minmax(0,1fr)); gap:2px; touch-action:none; user-select:none; -webkit-user-select:none }
-.pl .ff-lab .loop-steps button { padding:0; font-size:12px; font-variant-numeric:tabular-nums }
-.pl .ff-lab .loop-steps button:nth-child(4n) { font-weight:700; box-shadow:inset -2px 0 var(--ink) }
-.pl .ff-lab .loop-steps button.filled:not([aria-pressed=true]) { background:color-mix(in srgb,var(--ink) 17%,white); color:var(--ink) }
+.loop-length[aria-disabled=true] .rg { opacity:.55 }
+.loop-length .lab-row[hidden] { display:none }
+.loop-length .lab-row { grid-auto-flow:column; grid-template-columns:none; grid-auto-columns:minmax(0,1fr) }
+.pl .ff-lab .loop-length .lab-btn { white-space:nowrap; padding:0; font-size:12px }
+.loop-note { font-size:12px }
+.ff-lab .lab-view:has(.fs-loop) { min-height:312px }
+.loop-pair { position:absolute; left:6px; bottom:calc(50% + 6px); width:calc(50% - 12px);
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px }
+.loop-pair:is([data-deck="1"],[data-deck="3"]) { left:calc(50% + 6px) }
+.loop-pair:is([data-deck="2"],[data-deck="3"]) { bottom:6px }
+.ff-lab .loop-pair .rg { --c:var(--ink); min-width:0; padding-inline:9px; font-size:12px; height:max(44px,var(--unit)) }
+.ff-lab .loop-pair .rg .rg-pic { display:none }
+.ff-lab .loop-pair .rg :is(b,output) { display:block; font-size:12px; padding:0; margin:0 }
+@container lab-slider (width < 84px) {
+  .ff-lab .loop-pair .rg b { flex:none }
+}
+@container board (width < 600px) {
+  .ff-lab .loop-pair .rg { flex-direction:column; justify-content:center; gap:2px }
+  .ff-lab .loop-pair .rg b { flex:none }
+}
+@container board (width >= 960px) {
+  .ff-lab .loop-length { --line-h:var(--pl-compact); --button:var(--pl-compact) }
+}
 .pl .lab-path-loop .lab-btn[aria-disabled=true] { opacity:.5; cursor:default }
 .loop-deck { position:absolute; left:6px; top:6px; display:grid; gap:3px }
 .loop-deck:is([data-deck="1"],[data-deck="3"]) { left:calc(50% + 6px) }
@@ -490,35 +523,28 @@
 .loop-deck[data-state=playing] button:last-child { box-shadow:inset 0 0 0 2px var(--ink) }
 .loop-deck[data-state=wait] button:last-child { outline:2px dashed var(--ink); outline-offset:-3px }
 @container board (width < 960px) {
-  .ff-lab .lab-view:has(.fs-loop) { min-height:240px }
   .lab-path-loop { grid-template-columns:minmax(0,1fr) }
   .lab-path-loop .lab-bank { padding-inline:6px }
-  .loop-steps { grid-template-columns:repeat(8,minmax(0,1fr)); gap:1px; touch-action:pan-y }
   .lab-path-loop .lab-reference > .rg { grid-column:auto }
 }
-@container board (width < 408px) {
-  .loop-length .lab-row:first-child { grid-template-columns:repeat(4,minmax(0,1fr)) }
-}
-@container board (width < 387px) {
-  .loop-steps { grid-template-columns:repeat(6,minmax(0,1fr)) }
-}
-
-.lg-send { background:white; border-radius:9px; padding:6px; font-size:12px }
-.lg-send > div:not(.rg,.lab-keys) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; margin-top:4px }
+.lg-send { background:white; border-radius:6px; padding:6px; font-size:12px }
+.lg-send > div:not(.rg,.lab-keys) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; margin-top:3px }
 .lg-send > div.lg-source:not(.rg) { grid-template-columns:repeat(2,1fr) }
-.lg-send > div:not(.lab-keys) > button { font:17px system-ui; min-height:32px; background:#edf1f4; border:0; border-radius:6px }
+.lg-send > div:not(.lab-keys) > button { font:18px system-ui; min-height:30px; background:#edf1f4; border:0; border-radius:6px }
 .lg-send > div:not(.lab-keys) > button[aria-pressed=true] { background:#254f62; color:white }
+.lg-send button[data-send],.lg-send .lg-source button { display:flex; align-items:center; justify-content:center; gap:4px }
 .lg-send .rg { height:36px }
-.lg-send .lg-steps { touch-action:none }
-@media(max-width:820px) { .lg-send > div:not(.lab-keys) > button { min-height:44px } }
+@media(max-width:820px) { .lg-send > div:not(.lab-keys) > button { min-height:var(--tap,45px) } }
 .ff-lab .lg-send .rg b,.ff-lab .lg-send .rg output { display:block; color:#15374a }
 .lg-send > div:not(.lab-keys) > button { box-shadow:inset 0 0 0 1px #607381; color:#15374a }
-.lg-send .lg-steps button:disabled { opacity:1; background:#d8dfe4; color:#364752; border:1px dashed #364752 }
-.lg-send .lg-steps button:nth-child(4n+1) { border-left:3px solid #315970 }
+.lg-send .lg-steps button { font:600 12px var(--sans,system-ui); font-variant-numeric:tabular-nums }
+.lg-send .lg-steps button:nth-child(4n+1) { font-weight:800; background:#e1e8ee }
+.lg-send .lg-steps button[aria-pressed=true] { background:#254f62; color:white; box-shadow:inset 0 0 0 1px #1d3f4f }
+.lg-send .lg-steps button:disabled { opacity:.55; background:#d8dfe4; color:#364752; box-shadow:inset 0 0 0 1px #8c9ca6 }
 @container board (min-width:960px) {
   .ff-lab .lab:has(> .lg-send) { grid-template-rows:minmax(0,1fr) auto }
   .lab:has(> .lg-send) .lab-flow { grid-row:1/3; grid-column:2 }
-  .lab > .lg-send { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:5px }
+  .lab > .lg-send { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:6px }
   .lab > .lg-send:has(.lg-source) { grid-template-columns:auto 1fr 26% }
   .lg-send > div:not(.rg,.lab-keys) { margin:0 }
   .lg-send > :is(.rg,.lab-keys,.lg-steps) { grid-column:1/-1 }
@@ -529,3 +555,164 @@
   .lg-send button { outline:2px solid #132633 }
   .lg-send > div:not(.lab-keys) > button[aria-pressed=true] { background:black }
 }
+.lab-slot .lab-sort::before {
+  content:""; width:8px; height:14px;
+  background:radial-gradient(circle,currentColor 1px,transparent 1.3px) 0 0/4px 5px;
+  opacity:.55;
+}
+.lab-slot:hover .lab-sort { color:var(--move) }
+.lab-taps .lab-sign { width:13px; height:13px; flex-shrink:1; min-width:0 }
+.fs .lab-pin { pointer-events:none; stroke:var(--f); stroke-width:1.4; stroke-linecap:round; fill:var(--f) }
+.ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) .lab-pin { stroke:white; fill:white }
+
+/* Orient the board by signal stage. Let selection carry the strongest color. */
+.lab-flow:has([data-section])::before { display:none }
+.lab-block[data-section] { border:1px solid #d7dddf; padding:8px; gap:4px; background:#f6f8f9 }
+.lab-block[data-section]::before {
+  content:attr(data-section); grid-column:1/-1; color:#223139; font-size:15px;
+  font-weight:750; line-height:20px; padding-left:8px; border-left:3px solid var(--ink); margin-bottom:4px
+}
+.lab-subhead { color:#4c5e66; font-size:12px; font-weight:650; line-height:18px; margin-top:6px }
+.lab-block[data-section] .lab-tile { color:var(--tile); background:white; box-shadow:inset 0 0 0 1px #cdd5d6 }
+.lab-block[data-section] [aria-pressed=true] .lab-tile { background:var(--tile); color:white }
+.lab-block[data-section] .lab-keys::before { content:attr(aria-label); grid-column:1/-1; color:#4c5e66; font-weight:650; font-size:12px; line-height:18px; margin-top:4px }
+.lab-option-name { font-size:12px; line-height:14px; font-weight:600; white-space:normal; overflow-wrap:anywhere }
+.lab-named.lab-row,.lab-path-delay .lab-input > .lab-row:not(.lab-named) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.lab-named.lab-options-channel { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.pl .ff-lab .lab-options-channel .lab-sign { display:none }
+.lab-path-delay .lab-input > .lab-row:not(.lab-named):has(>:nth-child(3):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.pl .ff-lab .lab-input > .lab-row:not(.lab-named) .lab-btn:has(.lab-option-name) { flex-direction:column; gap:1px; min-height:38px }
+.lab-path-delay .lab-block > * { grid-column:1/-1 }
+
+.lab-path-delay .lab-pair { grid-template-columns:minmax(0,1fr) }
+.lab-slots { display:grid; gap:4px }
+.pl .ff-lab .lab-slot.lab-sort { touch-action:auto; cursor:auto }
+.lab-slot .lab-sort { border-radius:4px; background:#e8edef; touch-action:none; color:#48565c }
+.lab-color-picker { min-width:0 }
+.lab-color-picker summary {
+  display:flex; gap:6px; align-items:center; padding:0 8px; min-height:var(--button); cursor:pointer;
+  box-shadow:inset 0 0 0 1px #bccacf; background:white; border-radius:6px; color:#263842; font-size:14px; font-weight:600
+}
+.lab-color-picker summary::-webkit-details-marker { display:none }
+.lab-color-picker summary::after { content:""; margin-left:auto; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg) }
+.lab-color-picker[open] summary::after { transform:rotate(225deg) }
+.lab-color-picker[open] summary,.lab-color-picker summary:hover { box-shadow:inset 0 0 0 1.5px var(--ink) }
+.lab-color-picker .lab-row { margin-top:4px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.lab-color-picker .lab-row > :first-child { grid-column:auto }
+.lab-slot { align-items:start }
+.lab-slot .lab-color-picker .lab-row { grid-template-columns:minmax(0,1fr) }
+.pl .ff-lab .lab-slot .lab-row .lab-btn { justify-content:flex-start; padding-left:8px; gap:6px }
+@container column (width < 190px) {
+  .pl .ff-lab .lab-named:not(.lab-options-colour) .lab-sign { display:none }
+}
+@container face (min-width:960px) and (max-height:369px) {
+  .lab-block[data-section] { padding:4px; gap:3px }
+  .lab-block[data-section]::before { margin:0; font-size:13px; line-height:16px }
+}
+
+@container lab-slider (min-width:114px) and (max-width:167.99px) {
+  .ff-lab .lab [data-section] .rg b { display:block; font-size:13px; padding-right:3px }
+  .ff-lab .lab [data-section] .rg .rg-pic { display:none }
+}
+.lab-path-delay .lab-loop > .lab-btn { gap:5px }
+
+/* The signal path stays in three columns. Keep each bank's choices aligned. */
+.lab-flow:not(.lab-path-delay,.lab-path-loop) { grid-template-columns:27fr 46fr 27fr }
+.lab-flow:not(.lab-path-delay,.lab-path-loop) :is(.lab-input,.lab-output,.lab-reference,.lab-whole) > * { grid-column:1/-1 }
+.lab-captioned::before { content:attr(aria-label); grid-column:1/-1; color:#4c5e66; font-size:12px; font-weight:650; line-height:18px; margin-top:4px }
+.lab-stage-name { font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.lab-tabs:has(:nth-child(8)) { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.lab-flow:not(.lab-path-delay) .lab-bank .lab-named { grid-column:1/-1; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.lab-flow:not(.lab-path-delay) .lab-bank .lab-named[data-n="2"] { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.lab-flow:not(.lab-path-delay) .lab-bank .lab-named:is([data-n="4"],[data-n="12"]) { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.lab-model-picker { grid-column:1/-1 }
+.lab-model-picker .lab-row { gap:4px }
+.pl .ff-lab .lab-model-picker .lab-btn { justify-content:flex-start; gap:6px; padding-inline:6px; text-align:start }
+.pl .ff-lab .lab-named .lab-btn { min-height:var(--button); height:auto; padding-block:3px }
+.lab-path-beat .lab-seams { grid-template-columns:repeat(8,minmax(0,1fr)) }
+.lab-path-beat .lab-whole .lab-cells { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.lab-path-loop .lab-bank > .lab-row,.lab-path-loop .lab-reference .lab-row { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.pl .ff-lab .lab-path-loop .lab-block > .lab-row .lab-btn { height:auto; min-height:var(--button); gap:4px }
+@container column (width < 340px) {
+  .pl .ff-lab .lab-captioned .lab-sign { display:none }
+}
+@container column (width < 300px) {
+  .lab-flow:not(.lab-path-delay) .lab-bank .lab-row.lab-named[data-n] { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@container board (width < 960px) {
+  .lab-flow:not(.lab-path-delay,.lab-path-loop) { grid-template-columns:minmax(0,1fr) }
+  .lab-path-beat .lab-seams { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+@container face (min-width:960px) and (max-height:420px) {
+  .lab-path-loop .lab-block[data-section] { padding:3px; gap:2px }
+  .lab-path-loop .lab-block[data-section]::before { font-size:12px; line-height:14px; margin:0 }
+  .pl .ff-lab .lab-path-loop .lab-block > .lab-row .lab-sign { display:none }
+  .lab-path-loop .lab-block { --line-h:26px; --button:25px }
+  .lab-path-loop .lab-option-name { font-size:11px; line-height:12px }
+}
+
+.lab-named .lab-disabled { display:none }
+.lab-path-loop .loop-steps button { white-space:nowrap }
+@container face (min-width:960px) and (min-height:540px) {
+  .lab-flow:not(.lab-path-delay) .lab-block { --button:36px; --line-h:38px }
+  .lab-path-loop .loop-steps { grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px }
+  .lab-path-loop .loop-length > .lab-row:first-child { grid-template-columns:repeat(8,minmax(0,1fr)) }
+}
+@container face (min-width:960px) and (max-height:369px) {
+  .lab-flow:not(.lab-path-delay) .lab-block { --line-h:26px; --button:24px }
+  .lab-captioned::before { margin-top:0; line-height:14px }
+  .lab-path-drive .lab-input .lab-options-join { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+@container column (width < 380px) {
+  .pl .ff-lab .lab-bank .lab-models.lab-named:not(.lab-options-delay-kind) .lab-btn { flex-direction:column; gap:1px }
+  .lab-tabs:has(:nth-child(8)) .lab-stage-name { display:none }
+}
+
+.lab-flow .lab-block .lab-divisions { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.lab-divisions .lab-btn { white-space:nowrap }
+.lab-path-space .lab-bank .lab-options-space { order:1 }
+.lab-path-space .lab-bank .lab-options-space::before { margin-top:10px; border-top:1px solid #d7dddf; padding-top:6px }
+.lab-flow.lab-path-modulation .lab-bank .lab-models { grid-template-columns:repeat(4,minmax(0,1fr)) }
+
+/* The result lies above the individual responses. Keep the same selectors
+   for the small rack, the shelf, and the isolated SVG on the Map. */
+.fs .lab-result { --f:var(--fx-sum) }
+.fs .lab-result :is(.lab-piece,.lab-segment) path:is(.fs-out,.fs-in,.lab-wall,.fs-limit,.fs-rule) {
+  stroke:var(--f); stroke-dasharray:var(--dash); stroke-linecap:butt; stroke-width:1.45
+}
+.fs.fs-small .lab-result .lab-piece path.fs-out { stroke-width:1.1 }
+.fs .lab-result .lab-piece path.fs-out.fat { stroke-width:2.5 }
+.fs .lab-result > g:not(.lab-piece) > path.fs-out:not(.thin,.fat) { stroke-width:2.6 }
+.fs .lab-result > g:not(.lab-piece) .fs-in { stroke:var(--fx-signal) }
+.fs .lab-result > path.fs-in,.fs .lab-result .lab-input-note { stroke:var(--fx-signal) }
+.fs .lab-result .lab-piece.chosen path.fs-out { stroke-width:1.8 }
+.fs .part-mark path.lab-grip { fill:var(--f); stroke:var(--fx-paper); stroke-width:1.5 }
+.ff-lab .ff-pic .fs .part-mark text { fill:var(--fx-paper); stroke:none; font:700 11px system-ui; pointer-events:none }
+.ff-lab .ff-pic .fs text.part-number { fill:var(--f); stroke:var(--fx-paper); font-weight:700 }
+.ff-lab .ff-pic .fs .lab-piece[style] .lab-tag { fill:var(--f) }
+.ff-lab .ff-head h2,.pl .fst-lab .fst-name { color:color-mix(in srgb,var(--f) 68%,var(--fx-sum)) }
+.pl .ff-lab .lab-btn[data-part],.lg-send .lg-steps button[data-part] {
+  background:var(--fx-paper); color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)
+}
+.pl .ff-lab [data-part] .lab-btn[aria-pressed=true]:not(.confirm,.loop-take),
+.pl .ff-lab .lab-btn[data-part][aria-pressed=true],.lg-send .lg-steps button[data-part][aria-pressed=true] {
+  background:var(--ink); color:var(--fx-paper)
+}
+.pl .ff-lab .lab-btn[data-part]:hover { box-shadow:inset 0 0 0 2px var(--ink) }
+.ff-lab .part-off:not(:focus-visible,:hover),.lg-send .lg-steps button[data-part]:disabled { opacity:.55 }
+.ff-lab .lab-slot.part-off { opacity:.7 }
+.ff-lab .lab-tabs [data-part]::after,.ff-lab .loop-deck [data-part]::after {
+  content:attr(data-part); font:700 10px system-ui; align-self:flex-start
+}
+.ff-lab .lab-slot .lab-sort,.ff-lab .loop-deck button:not([aria-pressed=true]):first-child { background:var(--fx-paper) }
+.ff-lab .lab-taps [aria-current=true] { outline-color:var(--fx-sum) }
+.ff-lab .lab-cells button[data-part] small,.ff-lab .lab-cells button[data-part] span {
+  color:var(--ink); background:var(--fx-paper); text-shadow:none
+}
+.ff-lab .lab-cells button[data-part] i { background:var(--ink) }
+.ff-lab .lg-send .lg-steps button[data-part] { font:700 12px system-ui; padding:0 }
+.ff-lab .rg[data-part] .ff-reach,.ff-lab .rg[data-part] .ff-position::before { background:var(--ink) }
+.ff-lab .lab-pick-art.fs,.ff-lab .lab-view,.fs.fs-small:has(.lab-piece) { background:var(--fx-paper) }
+[data-theme="dark"] .ff-lab .lab-block[data-part] { background:var(--fx-paper) }
+[data-theme="dark"] .ff-lab .ff-pic .fs text:not(.part-mark text,.part-number,.lab-piece .lab-tag) { stroke:var(--fx-paper); fill:var(--fx-sum) }
+[data-theme="dark"] .ff-lab .ff-pic .fs .fs-grid { stroke:var(--pl-line) }

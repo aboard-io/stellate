@@ -83,7 +83,7 @@ for (const job of jobs) {
     if(controls && 'expression' in controls) controls.expression=job.player;
   }
   const mix={monoBass:0,comp:0,tape:0,limiter:0,dither:0};
-  assert.ok(call('setSong',JSON.stringify({v:4,seed:1,tracks:[{patch,mode:0,sends:[0,0,0]}],mix,machine:{dac:'CLEAN'}})));
+  assert.ok(call('setSong',JSON.stringify({v:5,seed:1,tracks:[{patch,mode:0,sends:[0,0,0]}],mix,machine:{dac:'CLEAN'}})));
   render(4096);
   for(const [key,velocity,on,off] of job.notes){
     call('noteOn',0,key,velocity);

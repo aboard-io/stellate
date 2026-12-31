@@ -82,17 +82,17 @@ function makeSingerSong({
   const makeTrack = (name, nList, trMore = {}, pLen = len) => {
     const p = M.newPattern('A', pLen);
     p.notes = nList.map(([at, n, l, w, v]) => M.note({ s: Math.floor(at), o: Math.round((at % 1) * 100), n, l, v: v || 100, ...(w ? { w } : {}) }));
-    const tr = M.newTrack(0, { name, mode: 1, patch: trMore.patch || patch || voicePatch(), patterns: [E.pattern3(p)], out: 0, inserts: [] });
+    const tr = M.newTrack(0, { name, mode: 1, patch: trMore.patch || patch || voicePatch(), patterns: [E.fillPattern(p)], out: 0, inserts: [] });
     return Object.assign(tr, { level: 80, pan: 0, sends: [], ...trMore });
   };
 
   if (phraseTracks) {
     const things = phraseTracks.map((pt, slot) => [pt.kind || 'singer', (slot - 2.5) * 70, 0, pt.set || set, 90]);
     const st = T.state({ ...table(things, [], { from: 'KEYS', chosen: -1, ...(mics ? { mics } : {}) }), room });
-    const roomTr = Object.assign(M.newTrack(0, { name: 'ROOM', mode: 0, patterns: [E.pattern3(M.newPattern('A', len))], out: 0, inserts: [] }),
+    const roomTr = Object.assign(M.newTrack(0, { name: 'ROOM', mode: 0, patterns: [E.fillPattern(M.newPattern('A', len))], out: 0, inserts: [] }),
       { level: 80, pan: 0, sends: [], host: { id: T.ID, v: 1, name: 'R', notes: 'KEYS', state: st } });
     const tracks = apart
-      ? [Object.assign(M.newTrack(0, { name: 'PAD', mode: 0, patterns: [E.pattern3(M.newPattern('A', len))], out: 0, inserts: [] }), { level: 0, mute: 1, sends: [] }),
+      ? [Object.assign(M.newTrack(0, { name: 'PAD', mode: 0, patterns: [E.fillPattern(M.newPattern('A', len))], out: 0, inserts: [] }), { level: 0, mute: 1, sends: [] }),
          ...phraseTracks.map((pt, k) => makeTrack('S' + k, pt.notes, pt.patch ? { patch: pt.patch } : {}))]
       : [roomTr, ...phraseTracks.map((pt, k) => makeTrack('S' + k, pt.notes, { stands: k, ...(pt.patch ? { patch: pt.patch } : {}) }))];
     s.sections = [Object.assign({}, s.sections[0], { bars: Math.max(bars, 8) })];
@@ -104,10 +104,10 @@ function makeSingerSong({
   if (worn) st0.things[0].worn = worn;
   if (mends) st0.things[0].mends = mends;
   const st = T.state({ ...st0, room });
-  const roomTr = Object.assign(M.newTrack(0, { name: 'ROOM', mode: 0, patterns: [E.pattern3(M.newPattern('A', len))], out: 0, inserts: [] }),
+  const roomTr = Object.assign(M.newTrack(0, { name: 'ROOM', mode: 0, patterns: [E.fillPattern(M.newPattern('A', len))], out: 0, inserts: [] }),
     { level: 80, pan: 0, sends: [], host: { id: T.ID, v: 1, name: 'R', notes: 'KEYS', state: st } });
   const vTr = makeTrack('SINGER', notes, apart ? {} : { stands: 0 });
-  const padTr = Object.assign(M.newTrack(0, { name: 'PAD', mode: 0, patterns: [E.pattern3(M.newPattern('A', len))], out: 0, inserts: [] }), { level: 0, mute: 1, sends: [] });
+  const padTr = Object.assign(M.newTrack(0, { name: 'PAD', mode: 0, patterns: [E.fillPattern(M.newPattern('A', len))], out: 0, inserts: [] }), { level: 0, mute: 1, sends: [] });
   const tracks = apart ? [padTr, vTr] : [roomTr, vTr];
   s.sections = [Object.assign({}, s.sections[0], { bars: Math.max(bars, 8) })];
   s.scenes = s.scenes.map(x => ({ ...x, pats: tracks.map(() => 0) }));

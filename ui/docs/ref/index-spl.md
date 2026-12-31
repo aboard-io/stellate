@@ -1400,6 +1400,7 @@ This index lists every function, library function, command and block word of SPL
 - [insert.prog](cmd-insert.md#insert-prog), Insert commands
 - [insert.program](cmd-insert.md#insert-program), Insert commands
 - [insert.remove](cmd-insert.md#insert-remove), Insert commands
+- [insert.reset](cmd-insert.md#insert-reset), Insert commands
 - [insert.row](cmd-insert.md#insert-row), Insert commands
 - [insert.send](cmd-insert.md#insert-send), Insert commands
 - [insert.type](cmd-insert.md#insert-type), Insert commands
@@ -1899,6 +1900,8 @@ This index lists every function, library function, command and block word of SPL
 - [MODEL](words-dsp.md#model), Sound program nodes
 - [MODEL IN](words-dsp.md#model-in), Sound program nodes
 - [MODEL OUT](words-dsp.md#model-out), Sound program nodes
+- [model_percussion](lib-model-percussion.md#model-percussion), The model-percussion library
+- [model_strings](lib-model-strings.md#model-strings), The model-strings library
 - [model_view](lib-sdk.md#model-view), The sdk library
 - [model_voice](lib-app.md#model-voice), The app library
 - [model_voice](lib-model-bank.md#model-voice), The model-bank library
@@ -3287,16 +3290,21 @@ This index lists every function, library function, command and block word of SPL
 - [stage](lib-lab-parts.md#stage), The lab-parts library
 - [stage](lib-studios.md#stage), The studios library
 - [STAGE](words-dsp.md#stage), Sound program nodes
+- [stage.aspect](cmd-additional.md#stage-aspect), More SPL commands
 - [stage.bus](cmd-additional.md#stage-bus), More SPL commands
+- [stage.canon](cmd-additional.md#stage-canon), More SPL commands
 - [stage.depth](cmd-additional.md#stage-depth), More SPL commands
 - [stage.ear](cmd-additional.md#stage-ear), More SPL commands
+- [stage.height](cmd-additional.md#stage-height), More SPL commands
 - [stage.leave](cmd-additional.md#stage-leave), More SPL commands
 - [stage.level](cmd-additional.md#stage-level), More SPL commands
+- [stage.lfo](cmd-additional.md#stage-lfo), More SPL commands
 - [stage.mix](cmd-additional.md#stage-mix), More SPL commands
 - [stage.on](cmd-additional.md#stage-on), More SPL commands
 - [stage.place](cmd-additional.md#stage-place), More SPL commands
 - [stage.preset](cmd-additional.md#stage-preset), More SPL commands
 - [stage.size](cmd-additional.md#stage-size), More SPL commands
+- [stage.split](cmd-additional.md#stage-split), More SPL commands
 - [stage.walls](cmd-additional.md#stage-walls), More SPL commands
 - [stagegates](lib-cabinet-sequence.md#stagegates), The cabinet-sequence library
 - [stand.add](cmd-additional.md#stand-add), More SPL commands

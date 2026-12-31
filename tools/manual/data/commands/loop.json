@@ -225,7 +225,7 @@
   "loop.track": {
    "about": "Sends a loop through the inserts of a track.",
    "args": {
-    "value": "The track, counted from 0. The value -1 sends the loop to the master strip."
+    "value": "The track, counted from 0. The value -1 sends the loop to the Main strip."
    },
    "needs": "a loop that records the audio input, not one that `loss.source` feeds from the tracks",
    "changes": "the looper, not the song",

@@ -82,7 +82,7 @@ function noteName(pc, withOct, tr) {
   const tbl = NOTE_TABLES[curNoteSys] || NOTE_TABLES.cde;
   if (typeof pc !== 'number' || !Number.isFinite(pc)) return tbl[0];
   const n = Math.round(pc);
-  const keys = withOct || n >= 12 || n < 0 ? root.S88?.octave?.(undefined, tr) : null;
+  const keys = withOct || n >= 12 || n < 0 ? language.octave?.(undefined, tr) : null;
   if (keys) return keyed(keys, n) + keys.number(n);
   const idx = ((n % 12) + 12) % 12;
   if (withOct || n >= 12 || n < 0) return tbl[idx] + (Math.floor(n / 12) - 1);
@@ -174,7 +174,7 @@ function microtonalLabel(midiNote, tuning, baseKey) {
   const isStandard12 = !hasMap && n === 12 && sc.every((c, i) => Math.abs(c - (i + 1) * 100) < 0.5);
   if (isStandard12) return null;
   // (an octave of other than twelve keys: spelt by its fifths, or else named from the nearest half step, with the cents from it)
-  const keys = root.S88?.octave?.({ tuning, key: baseKey, scale: 'MAJOR' }) || null, spelt = !!keys?.fifth;
+  const keys = language.octave?.({ tuning, key: baseKey, scale: 'MAJOR' }) || null, spelt = !!keys?.fifth;
 
   const turn = sc[n - 1] || 1200;
   const rootMidi = tuning.keyed ? (60 + ((baseKey | 0) % 12)) : (tuning.root != null ? tuning.root : 60);

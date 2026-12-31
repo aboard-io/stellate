@@ -157,7 +157,7 @@ These things change the number of places:
 | What | Limit |
 | --- | --- |
 | Buses | 16 |
-| Effects on a track, a drum, a bus or the master | No fixed number |
+| Effects on a track, a drum, a bus or the Main strip | No fixed number |
 | Controls of an insert | 16 |
 | Cycles for effects | The limit `effects` |
 | Delay that is made up between tracks | 16,383 samples |

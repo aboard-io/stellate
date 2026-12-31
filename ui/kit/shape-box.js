@@ -84,10 +84,11 @@ function open(o) {
   };
   const later = () => { if (!due) due = root.requestAnimationFrame(draw); };
   const heard = (why, ops, recorded, more) => { if (!more?.played) later(); };
-  const box = { el, body, id: o.id, show: later, back: o.back || from, end() { root.cancelAnimationFrame(due); const l = root.S88Doc.listeners, i = l.indexOf(heard); if (i >= 0) l.splice(i, 1); root.removeEventListener('pointerup', let_go, true); root.removeEventListener('resize', later); o.end?.(); } };
+  const box = { el, body, id: o.id, show: later, back: o.back || from, end() { root.cancelAnimationFrame(due); unlisten?.(); root.removeEventListener('pointerup', let_go, true); root.removeEventListener('resize', later); o.end?.(); } };
   const let_go = () => root.setTimeout(later);
   now = box;
-  root.S88Doc.listeners.push(heard); root.addEventListener('pointerup', let_go, true); root.addEventListener('resize', later);
+  const unlisten = P.onEdit?.(heard);
+  root.addEventListener('pointerup', let_go, true); root.addEventListener('resize', later);
   el.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { e.stopPropagation(); close(true); } });
   (doc.querySelector('.pl') || doc.body).append(el);
   el.tabIndex = -1;

@@ -40,7 +40,7 @@ const delta=(a,b)=>rms(a.map((x,i)=>x-b[i]));
 async function probe(patch,move=false){
   e=await engine({wasmBinary});e._s88_init(48000,128);
   const mix={monoBass:0,comp:0,tape:0,limiter:0,dither:0};
-  assert.ok(call('setSong',JSON.stringify({v:4,mix,tracks:[{mode:0,patch}],machine:{dac:'CLEAN'}})));
+  assert.ok(call('setSong',JSON.stringify({v:5,mix,tracks:[{mode:0,patch}],machine:{dac:'CLEAN'}})));
   blocks(32);
   call('noteOn',0,52,82);
   blocks(48);

@@ -312,7 +312,7 @@ See also: [`cell.move`](cmd-pattern.md#cell-move), [`cell.clearAll`](cmd-pattern
 ## cell.newNotes
 
 ```text
-cell.newNotes [alone=TRUE] section=WHOLE [length=WHOLE] [open=TRUE] track=WHOLE
+cell.newNotes [alone=TRUE] section=WHOLE [length=WHOLE] [notes=LIST] [open=TRUE] track=WHOLE
 ```
 
 Adds an empty pattern to a track, puts it in a section and opens it in the note editor. The pattern is as long as the section, up to 64 steps, and repeats if the section is longer.
@@ -324,6 +324,7 @@ Table: Arguments of cell.newNotes
 | `alone` | true or false | No |  |  | `true` changes this section only: the section gets a scene of its own. `false`, or leaving it out, changes the scene, so every section that plays it changes. |
 | `section` | whole number | Yes |  |  | The section of the song, counted from 0. |
 | `length` | whole number | No |  |  | The length in steps, 1 to 256. Without it, the length of the section, up to 64 steps. |
+| `notes` | list | No |  |  | Initial notes in the pattern. Give each note a step, MIDI pitch, length in steps and velocity from 1 to 127. |
 | `open` | true or false | No |  |  | `true`, or leaving it out, opens the new notes in the note editor. `false` makes them and leaves the page as it is. |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
 

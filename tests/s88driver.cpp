@@ -30,11 +30,11 @@ constexpr double SR = 48000;
 std::string song(const std::string& patch, int mode = 0, const std::string& notes = "", double bpm = 125) {
     char b[64];
     std::snprintf(b, sizeof b, "%g", bpm);
-    return std::string("{\"v\":3,\"name\":\"T\",\"bpm\":") + b + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
+    return std::string("{\"v\":5,\"name\":\"T\",\"bpm\":") + b + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
            "\"mix\":{\"arbiter\":0,\"comp\":0,\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0},\"machine\":{\"dac\":\"CLEAN\"}," // (the CLEAN converter: the voice as it is)
            "\"tracks\":[{\"name\":\"A\",\"mode\":" + std::to_string(mode) + ",\"level\":100,\"pan\":0,\"human\":0,\"follow\":\"OFF\",\"patch\":" + patch +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
-           "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+           "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[]}";
 }
 // a patch: ops (JSON list), a driver ("" none), the filter
 std::string patch(const std::string& ops, const std::string& drv, int filter = 0, const std::string& extra = "") {
@@ -410,10 +410,10 @@ int main() {
         std::string kit;
         for (const auto& k : kits.items()) if (presetIs(k, "Chip noise kit")) kit = k["kit"].dump();
         auto drums = [&](int mute) {
-            const std::string s = "{\"v\":3,\"name\":\"K\",\"bpm\":125,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"mix\":{\"arbiter\":0,\"limiter\":0},"
+            const std::string s = "{\"v\":5,\"name\":\"K\",\"bpm\":125,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"mix\":{\"arbiter\":0,\"limiter\":0},"
                 "\"tracks\":[{\"name\":\"D\",\"mode\":3,\"level\":100,\"padMute\":" + std::to_string(mute) + ",\"kit\":" + kit +
                 ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":0,\"l\":1,\"v\":110},{\"s\":8,\"n\":1,\"l\":1,\"v\":110}]}]}],"
-                "\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":2}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+                "\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":2}],\"buses\":[]}";
             Rig r(s);
             r.studio.setTransport(1, 0, 0, -1);
             r.studio.command({ Command::Play });

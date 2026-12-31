@@ -13,7 +13,7 @@ const start = async dir => { const m = await require(dir + '/s88engine.js')({ wa
 const m = await start(DIR), old = process.env.S88_ENGINE_WAS ? await start(resolve(root, process.env.S88_ENGINE_WAS)) : null;
 if (!m._s88_status_numbers) { console.log('status: this engine has no numbers yet (built before them); only the text is there'); process.exit(0); }
 const str = (e, s) => { const n = e.lengthBytesUTF8(s) + 1, p = e._malloc(n); e.stringToUTF8(s, p, n); return p; };
-const call = (cmd, ...args) => { for (const e of old ? [m, old] : [m]) { const a = str(e, cmd), b = str(e, JSON.stringify(args)); e._s88_call(a, b); e._free(a); e._free(b); } };
+const call = (cmd, ...args) => { for (const e of old ? [m, old] : [m]) { const a = str(e, cmd), b = str(e, JSON.stringify(args)); const reply = e._s88_call(a, b); if (cmd === 'setSong') assert.equal(e.UTF8ToString(reply), 'true'); e._free(a); e._free(b); } };
 const text = (e, full) => e.UTF8ToString(e._s88_status(full));
 const run = n => { for (let i = 0; i < n; ++i) { m._s88_process(128); if (old) old._s88_process(128); } };
 
@@ -50,8 +50,8 @@ for (const f of pick) {
 // the things that have much to say, each on a track of its own
 const T = more => ({ mode: 0, patch: { ops: [{ type: 'OSC', level: 80 }] }, ...more });
 const oddities = {
-  'odd inserts': { tracks: ['WEATHER', 'POST', 'DOOMED'].map(type => T({ inserts: [{ type, on: 1, mix: 100 }] })) },
-  'a name with "marks" and é': { name: 'a "b" é', tracks: [T({ name: 'é "' })] },
+  'odd inserts': { v: 5, tracks: ['WEATHER', 'POST', 'DOOMED'].map(type => T({ inserts: [{ type, on: 1, mix: 100 }] })) },
+  'a name with "marks" and é': { v: 5, name: 'a "b" é', tracks: [T({ name: 'é "' })] },
 };
 for (const [name, s] of Object.entries(oddities)) {
   call('setSong', JSON.stringify(s)); call('noteOn', 0, 60, 100); call('noteOn', 1, 60, 100); call('noteOn', 2, 60, 100);
@@ -61,7 +61,7 @@ for (const [name, s] of Object.entries(oddities)) {
 call('loop', 0, 'REC'); call('tableAct', 'RECORD'); run(200); compare('the looper');
 
 // ---- at rest nothing is said, and what is kept stays the same object
-call('loop', 0, 'CLEAR'); call('tableAct', 'CLEAR'); call('allOff'); call('setSong', JSON.stringify({ tracks: [T({}), T({}), T({}), T({})] })); for (let i = 0; i < 40; ++i) { run(100); compare('to rest'); }
+call('loop', 0, 'CLEAR'); call('tableAct', 'CLEAR'); call('allOff'); call('setSong', JSON.stringify({ v: 5, tracks: [T({}), T({}), T({}), T({})] })); for (let i = 0; i < 40; ++i) { run(100); compare('to rest'); }
 const kept = reader.status(), bands = kept.mix.bands, one = kept.activity[2];
 for (let i = 0; i < 30; ++i) { run(12); const p = m._s88_status_numbers(0) >> 2; if (p) { const was = JSON.stringify(reader.status()); reader.take(m.HEAP32.slice(p, p + m.HEAP32[p])); same(JSON.parse(JSON.stringify(reader.status())), JSON.parse(was), 'at rest'); assert.fail('at rest there is nothing to say'); } }
 call('noteOn', 0, 60, 100); run(12); compare('a key');

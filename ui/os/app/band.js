@@ -32,8 +32,8 @@ function bandOf(rec) {
 function aboutOf(rec) {
   if (!rec) return '';
   const band = bandApi(); let scale = '';
-  try { scale = band.scaleOfGenre && !band.stub ? band.scaleOfGenre(rec.name) || '' : ''; } catch (e) { scale = ''; }
-  return (rec.bpm || '?') + ' BPM · ' + (M.NOTE_NAMES[rec.key || 0] || '') + ' ' + (scale || rec.scale || rec.mode || '') + (rec.swing ? ' · SWUNG' : '');
+  try { scale = rec.mode?.startsWith('=') && band.scaleLabel?.(rec.mode) || (band.scaleOfGenre && !band.stub ? band.scaleOfGenre(rec.name) || '' : ''); } catch (e) { scale = ''; }
+  return (rec.bpm || '?') + ' BPM · ' + (M.NOTE_NAMES[rec.key || 0] || '') + ' ' + (rec.scale || scale || rec.mode || '') + (rec.swing ? ' · SWUNG' : '');
 }
 function select(/** @type {string} */ name) {
   U.band.genre = name;
@@ -94,7 +94,6 @@ const tell = (/** @type {string} */ s) => { Host.say(s); };
 // space), its ops applied here. Without an engine (node, a stub): the song as it is.
 /** @template {SongData} S @param {S} song @param {string} genre @param {(lead: number) => boolean} [wants] is that voice to have room made for it? @returns {Promise<S>} */
 async function smartMixBuilt(song, genre, wants = () => true) {
-  song = window.S88SendsToBuses.asBuses(song);
   if (!M.smartMix || !M.call) return song;
   try {
     // (smartProfile reads a genre's name too)

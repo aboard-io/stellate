@@ -98,6 +98,10 @@ The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use
 | [music21](https://github.com/cuthbertLab/music21) | Michael Scott Asato Cuthbert | BSD-3-Clause | Converts study MIDI and MusicXML scores into SPL measures. |
 | [NumPy](https://numpy.org/) | NumPy Developers | BSD-3-Clause | Computes array math for sample banks, wave tables, and acoustic fitting. |
 | [SciPy](https://scipy.org/) | SciPy Developers | BSD-3-Clause | Provides signal processing and optimization for instrument fitting. |
+| [Safetensors 0.8.0](https://github.com/huggingface/safetensors) | Hugging Face contributors | Apache-2.0 | Stores the local experimental oud and violin checkpoints. |
+| [Timestral](https://github.com/mistralai/timestral/tree/a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff) | Mistral AI | Apache-2.0 | Runs a local time series forecast for the offline piano comparison. |
+| [sheet2midi](https://github.com/GabrielRw/sheet2midi/tree/71c86e064e990b33dd9957be3db601e24afeb6c9) | sheet2midi contributors | MIT | Maps piano score features to expressive curves for PerformerKit. |
+| [Timestral Musicality](https://github.com/GabrielRw/timestral-musicality/tree/639e61f4905ce6ca857b6643d96d37779e12c794) | Timestral Musicality contributors | MIT (repository code) | The offline example uses the piano-concert checkpoint locally. We do not ship weights. |
 | [PyTorch](https://pytorch.org/) | PyTorch contributors | BSD-3-Clause | Trains neural singing and speech cards and fits plucked strings offline. |
 | [python-soundfile](https://github.com/bastibe/python-soundfile) | Bastian Bechtold | BSD-3-Clause | Reads reference audio recordings during acoustic measurement. |
 | [PocketSphinx](https://github.com/cmusphinx/pocketsphinx) | Carnegie Mellon University and David Huggins-Daines | BSD-2-Clause | Aligns phonemes and checks speech intelligibility during voice training. |
@@ -123,6 +127,7 @@ The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use
 | [The Euclidean Algorithm Generates Traditional Musical Rhythms](https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf) | Godfried Toussaint | Reference | Evenly spaced pulse distribution used for Euclidean rhythm patterns. |
 | [NVIDIA PhysX Blast](https://github.com/NVIDIA-Omniverse/PhysX) | NVIDIA Corporation | BSD-3-Clause | Conjugate-gradient bond stress solver algorithm studied for object breakage. |
 | [MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/) | W3C Music Notation Community Group | Reference | Open sheet music interchange format supported for score import and export. |
+| [Pink Trombone](https://dood.al/pinktrombone/) | Neil Thapen | Reference | Inspiration for the interactive vocal tract. |
 | [Schwung](https://github.com/charlesvestal/schwung) | Charles Vestal | MIT | Open host interface documentation studied for the portable hardware module. |
 
 <!-- credits:end -->

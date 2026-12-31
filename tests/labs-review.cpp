@@ -338,6 +338,72 @@ int main(int argc,char**){
             check("lab admitted",price,price<=1536);
         }
     }
+    for(int sr:{44100,48000,96000,192000}) {
+        // A new convolver has no history. Its first sample must not cut off
+        // the old one, even if the new response starts with silence.
+        Space<Verblab> room;
+        room.prepare(sr);
+        InsertSlot s;
+        s.p[4]=91; s.p[53]=100;
+        s.irRate=sr;
+        s.irData=std::make_shared<std::vector<float>>(1,1.f);
+        room.provision(s);
+        room.receive(10,25);
+        room.model=10; room.n=1; room.lp=1; room.level=1;
+        room.a[0]=room.b[0]=.5f;
+        const double before=room.tank({}).l;
+        s.p[53]=8;
+        room.provision(s);
+        room.receive(10,2);
+        const double jump=std::abs(room.tank({}).l-before);
+        check("IR switch jump",jump,before>.1 && jump<.01);
+        for(int i=0;i<sr/20;i++) room.tank({});
+        check("new room audible",room.l[0],std::isfinite(room.l[0]) && room.l[0]!=before);
+
+        // A short decay must leave the crest at the end of a reversed room.
+        room.reset();
+        s.p[53]=88;
+        room.provision(s);
+        double settings[insertCapacity]{};
+        settings[4]=91; settings[53]=88; settings[0]=40;
+        room.set(settings,120);
+        double crest=0;
+        auto& reverse=room.current->ir;
+        for(int j=0;j<reverse.length();++j) {
+            double x[]={j==0?1.:0.,0},y[2];
+            reverse.tick(x,y);
+            if(j>=reverse.length()-sr/5) crest+=y[0]*y[0];
+        }
+        check("reverse final energy",crest,crest>.01 && crest<=1.001);
+
+        using Clock=std::chrono::steady_clock;
+        double total=0, worst=0, render=0;
+        size_t peak=0;
+        for(int i=0;i<25;i++) {
+            const auto start=Clock::now();
+            auto ir=verblabMakeIr(i,sr);
+            size_t piece=0;
+            peak=std::max(peak,mc::insertConvolverBytes(long(ir[0].size()),2,2,piece));
+            mc::InsertConvolver conv;
+            conv.build(ir,2,mc::convolverSizes(),mc::convolverUntil());
+            const auto made=Clock::now();
+            double ms=std::chrono::duration<double,std::milli>(made-start).count();
+            total+=ms; worst=std::max(worst,ms);
+            double x[]={.01,-.01},y[2];
+            bool finite=true;
+            for(int j=0;j<sr/5;j++) {
+                conv.tick(x,y);
+                finite &= std::isfinite(y[0]) && std::isfinite(y[1]);
+            }
+            render=std::max(render,std::chrono::duration<double,std::milli>(Clock::now()-made).count());
+            for(auto& ch:ir) {
+                double sum=0;
+                for(double v:ch) sum+=v*v;
+                if(!finite || !(std::abs(sum-1)<.01)) check("IR energy",sum,false);
+            }
+        }
+        printf("%d Hz IR build all %.1f ms max %.1f ms, max 200 ms render %.2f ms, max convolver %zu bytes\n",sr,total,worst,render,peak);
+    }
     alias(true);alias(false);
     return errors?1:0;
 }

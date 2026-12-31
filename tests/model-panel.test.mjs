@@ -26,7 +26,7 @@ function check(ok, ...where) {
   }
 }
 async function play(patch, note, size = 128, duration = .17) {
-  const player = await engine({ tracks: [{ patch }] }, false);
+  const player = await engine({ v: 5, tracks: [{ patch }] }, false);
   const audio = [];
   for (const [offset, vel] of [[-9, 51], [0, 96], [7, 118]]) {
     player.call('noteOn', 0, note + offset, vel);
@@ -62,17 +62,23 @@ for (const prog of only.length ? only : programs) {
   const current = gm.patch(prog, { patches: bank });
   const rawGM = await play(prior, preview), namedGM = await play(current, preview);
   if (prog === 47) {
+    // Keep the former trim as a control for the GM level correction.
     assert.equal(digest(rawGM),
-      '2e9fc8160dac84d651f572f4c777c43c8a182f69414f6932e644080940367b48');
+      '80ccea7b625a472c27d2a6b5667a262d5937443441aeab829afd5843d592bac3');
     assert.equal(digest(namedGM),
+      'ce2ebdfc3d72a480b04218f6026f0ec96931d9feec278d73c15c5b03e57b621c');
+    assert.equal(digest(await play({ ...prior, gain: 5.6 }, preview)),
+      '2e9fc8160dac84d651f572f4c777c43c8a182f69414f6932e644080940367b48');
+    assert.equal(digest(await play({ ...current, gain: 5.6 }, preview)),
       'ce42d41a9f3f691ab4f138d7ac97b020ec122d3972225a7c1bd198c301012491');
   } else if (prog === 112) {
+    // Both GM captures include the dual-release limiter (7dd82a540).
     // Only the named GM instrument uses the bell mallet (3bad1d0c8).
     assert.equal(current.tinkleBell, 1);
     assert.equal(digest(rawGM),
-      'a1cb5485076375a41fda22a344a5eedbacdd80c7a0ff5b1bf5584c48f8d5debd');
+      '42b611180cd8e72240b35c2ac794556e05558de429625be549dbd7adcb533e38');
     assert.equal(digest(namedGM),
-      '7974602d7d2655c22110416c26491c589599887e3494bc5a2cd6e7f64c08ece1');
+      'a1d4603b20b6268962eaf5909fd51d3c9741d50c5a98524847a66c1659914da3');
   } else check(rawGM.equals(namedGM), prog, id, 'GM');
   if (prog === 27) continue;
   for (const [key, [lo, hi]] of Object.entries(limits)) {

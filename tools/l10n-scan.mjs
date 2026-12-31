@@ -5,7 +5,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const excluded = /^(?:video|vse88|atlas|vendor\/|lib\/(?:atlas|excalibur|rapier|glitch|l10n|command-graph)\/|spl\/|os\/|library-kinds\/|room\/hud\/demo\.(?:html|js)$|table\/things\.js$|sticky-data\.js$|house-ear\.js$|synthbook\/(?:record|ear)\.js$|later-index\.js$|s88engine\.js|s88fit(?:-drums)?\.js)/;
-const kit = /^kit\/(?!plain\.js$|controls\.js$|cube\.js$|fx-measure\.js$|model-pictures\.js$)/;
+const kit = /^kit\/(?!plain\.js$|spl-builder\.js$|controls\.js$|cube\.js$|fx-measure\.js$|model-pictures\.js$)/;
+const builderUI = 'kit/spl-builder.js';
+const builderSDK = 'kits/spl-kit/builder.mjs';
+const builderMain = 'apps/app-builder/main.mjs';
+const developerDemos = new Set([
+  'lib/index.html',
+  'lib/audio-visuals/demo.html',
+  'lib/music/demo.html',
+  'lib/ops/demo.html',
+  'lib/plain/demo.html',
+  'lib/surface/demo.html',
+]);
+
+/** @param {string} file Relative to ui/. */
+export function scannedUiFile(file) {
+  return /\.(?:m?js|html)$/.test(file) && !excluded.test(file) && !kit.test(file) && !developerDemos.has(file);
+}
+
 const attr = /^(aria-(label|description|valuetext)|ariaLabel|placeholder|title|alt|innerText|textContent)$/;
 const copy = /^(label|tip|tooltip|head|about|caption|recap|feel|rhythm|ask|say|says|words|desc|text)$/;
 const first = /^(say|toast|alert|confirm|prompt|createTextNode|fillText|strokeText|button|btn)$/;
@@ -213,6 +230,7 @@ function reader(program) {
     return parts.length ? all(parts, seen) : null;
   }
   return {
+    up,
     /** the texts it may be, or nothing where some of them cannot be known */
     texts(n) {
       const got = values(n);
@@ -274,8 +292,11 @@ function reader(program) {
   };
 }
 
-/** @param {string} file @param {string} src */
-export function scan(file, src) {
+/** @param {string} file @param {string} src
+ * @param {ReadonlySet<string>} captions State values with captions in the builder UI. */
+export function scan(file, src, captions = new Set()) {
+  /** @type {Set<string>} */
+  const mapped = new Set();
   /** @type {Array<{ file: string, line: number, start: number, end: number, text: string, kind: string, parts?: unknown[], id: string }>} */
   const found = [];
   /** @type {Array<{ file: string, line: number, id: string | null, keys: string[], fn: string }>} */
@@ -295,6 +316,7 @@ export function scan(file, src) {
     if (errors.length) throw Error(file + ' ' + errors[0]?.message);
     const raw = (/** @type {{ start: number, end: number }} */ n) => source.slice(n.start, n.end);
     const aliases = new Map([['msg', 't']]);
+    if (file === builderUI) aliases.set('t', 't');
     if (file === 'video-engine.js') aliases.set('words', 't'); // (it draws on a page with no messages too)
     const owners = new Set(['S88L10n']);
     /** @type {Array<[number, number]>} */
@@ -302,6 +324,26 @@ export function scan(file, src) {
     /** @type {object[]} */
     const prose = [];
     const read = reader(program);
+    // Engine and starter data keep their original tokens. Only accept a
+    // display mapping whose value is a literal Fluent ID checked by this scan.
+    const tableName = file === 'model.js' ? 'mangleLabels' : file === builderUI ? 'captions' : null;
+    /** @type {object[]} */
+    const engineLabels = [];
+    /** @param {object} pair */
+    function engineLabel(pair) {
+      const param = read.up.get(pair), params = read.up.get(param);
+      const field = read.up.get(params), row = read.up.get(field);
+      const list = read.up.get(row), assign = read.up.get(list);
+      const value = Reflect.get(pair, 'value')?.value;
+      return prop(field?.key) === 'params' && assign?.type === 'AssignmentExpression' &&
+        raw(assign.left) === 'M.MANGLES' && typeof value === 'string';
+    }
+    /** @param {object | undefined} node */
+    function enclosingFunction(node) {
+      for (let at = read.up.get(node); at; at = read.up.get(at)) {
+        if (/Function/.test(at.type)) return at.id?.name;
+      }
+    }
     const l10nMethods = ['t', 'el', 'fromKey', 'fromSource'];
     /** @param {object | null | undefined} x @returns {object | null | undefined} */
     const unwrapInit = x => {
@@ -403,6 +445,23 @@ export function scan(file, src) {
       if (n.type === 'Property' && !n.computed) {
         if (file === 'model.js' && prop(n.key) === 'about' && literal(n.value) && source.slice(Math.max(0, n.start - 200), n.start).includes('"folder":')) return;
         const k = prop(n.key);
+        if (file === 'model.js' && k === 'label' && engineLabel(n)) {
+          engineLabels.push(Reflect.get(n, 'value'));
+          return;
+        }
+        if (file === builderSDK && k === 'name' && /^[A-Za-z]+Kit$/.test(Reflect.get(n, 'value')?.value) &&
+            enclosingFunction(parent) === 'fallbackKits') {
+          covered.push([Reflect.get(n, 'start'), Reflect.get(n, 'end')]);
+          return;
+        }
+        if (file === builderSDK && /^(name|summary|message|errors)$/.test(k)) display(Reflect.get(n, 'value'), k);
+        if (file === builderSDK && k === 'value' && read.up.get(n).properties.some((/** @type {object} */ p) =>
+          prop(Reflect.get(p, 'key')) === 'kind' && /^(text|field)$/.test(Reflect.get(p, 'value').value))) display(Reflect.get(n, 'value'), k);
+        if (file === builderSDK && k === 'options') {
+          for (const option of Reflect.get(n, 'value').elements || []) {
+            if (option && !captions.has(option.value)) display(option, 'option');
+          }
+        }
         if (k === 'label' && literal(n.value) && parent.properties.some(p =>
           prop(p.key) === 'insert' && p.value.value === n.value.value)) return;
         const heading = screen.test(file) && /^(name|note|of|why)$/.test(k);
@@ -423,7 +482,13 @@ export function scan(file, src) {
         const props = args ? Reflect.get(args, 'properties') : null;
         /** @type {string[]} */
         const keys = Array.isArray(props) ? props.map((/** @type {{ key: object }} */ p) => prop(p.key) || '?') : (args ? ['?'] : []);
-        if (a[i]) for (const node of read.idNodes(a[i])) msgIdStarts.add(offset + Number(Reflect.get(node, 'start')));
+        if (a[i]) for (const node of read.idNodes(a[i])) {
+          msgIdStarts.add(offset + Number(Reflect.get(node, 'start')));
+          if (tableName) {
+            const pair = read.up.get(node), table = read.up.get(pair), decl = read.up.get(table);
+            if (pair?.value === node && !pair.computed && decl?.id?.name === tableName) mapped.add(prop(pair.key));
+          }
+        }
         const ids = a[i] && read.texts(a[i]);
         if (ids) for (const id of ids) uses.push({ file, line: line(offset + nStart), id, keys, fn: method });
         else if (method === 't' || method === 'el') uses.push({ file, line: line(offset + nStart), id: null, keys, fn: method });
@@ -431,11 +496,16 @@ export function scan(file, src) {
       }
       if (fn === 'setAttribute' && attr.test(a[0]?.value)) display(a[1], a[0].value);
       if (/^(h|el|element|makeElement|node)$/.test(fn) && literal(a[0])) {
-        a.slice(2).forEach(x => display(x, 'child'));
+        a.slice(2).forEach(x => {
+          if (file === builderUI && fn === 'el' && /^(app\.spl|use "app")$/.test(x.value)) return;
+          display(x, 'child');
+        });
       }
       if (/^(el|node)$/.test(fn) && !literal(a[0]) && literal(a[1])) display(a[3], 'child');
       if (/^(append|prepend|replaceChildren)$/.test(fn)) a.forEach(x => display(x, 'child'));
       if ((first.test(fn) || fn === 'choice' || fn === 'group') && !read.keyed(n)) display(a[0], fn);
+      if ((file === builderSDK || file === builderMain) && /^(Error|BuilderError)$/.test(fn)) display(a[0], 'error');
+      if (file === builderUI && /^(logAction|svgEl)$/.test(fn)) display(a[fn === 'svgEl' ? 2 : 0], fn);
       if (!screen.test(file)) return;
       if (fn === 'toggle' && n.callee.object) return;
       if (fn === 'pick' && /room-(sight|compose)/.test(file)) return;
@@ -456,6 +526,10 @@ export function scan(file, src) {
       if (/^(ask|fld)$/.test(fn)) display(a[1], fn);
       if (fn === 'Error') display(a[0], 'error');
     });
+    for (const n of engineLabels) {
+      const text = Reflect.get(n, 'value');
+      if (!mapped.has(text) && !/^K[1-4]$/.test(text)) display(n, 'label');
+    }
     for (const n of prose) {
       if (!covered.some(([a, b]) => n.start >= a && n.end <= b)) display(n, 'prose');
     }
@@ -472,14 +546,47 @@ export function scan(file, src) {
       }
       return false;
     }
-    if (strict.test(file)) {
-      const up = new Map();
-      walk(program, (n, parent) => up.set(n, parent));
+    if (strict.test(file) || file === builderUI || file === builderSDK || file === builderMain) {
+      const up = read.up;
       walk(program, n => {
         const text = literal(n) ? n.value : n.type === 'TemplateLiteral' ? n.quasis.map(q => q.value.cooked).join('{}') : '';
+        const call = up.get(n);
+        if (literal(n) && call?.arguments?.[0] === n && name(call.callee) === 'Error' && up.get(call)?.type === 'ThrowStatement') {
+          if (file === 'kit/controls.js' && /^Missing (equalizer|filter) plot$/.test(text)) return;
+          if (file === builderUI && text.startsWith('S88SplBuilder.mount requires options.splKit ')) return;
+        }
         if (!wordy.test(text) || markup.test(text) || seen.has(offset + n.start)) return;
         if (covered.some(([a, b]) => n.start >= a && n.end <= b) || structural(n, up)) return;
-        if (/[A-Za-z]/.test(text) || text === '%') found.push({ file, line: line(offset + n.start), text, kind: 'loose', id: suggest(file, text) });
+        if (file === builderUI || file === builderSDK) {
+          // Exact sung text stored in starter state, shared with the corresponding field.
+          if (file === builderSDK && call.type === 'VariableDeclarator' &&
+              (call.id.name === 'chant' && text === 'lux aeterna' || call.id.name === 'verse' && text === 'o glass heart')) return;
+          // Style values, keyboard events, internal validator arguments and
+          // executable source emitted by the SPL and bundle serializers.
+          const owner = up.get(call);
+          if (prop(call?.key) === 'font-family' || text === '%' && (call.operator === '+' && name(owner.left) === 'top' || name(call.callee) === 'isOp')) return;
+          if (text === 'Enter' && call.type === 'ArrayExpression' && name(up.get(owner)?.callee) === 'includes') return;
+          if (call.type === 'CallExpression' && /^(readFields|readOptionalFields|assertNonEmptyString)$/.test(name(call.callee)) && call.arguments[2] === n) return;
+          const lines = call.type === 'ConditionalExpression' ? owner : call;
+          if (lines.type === 'ArrayExpression' && up.get(lines)?.id?.name === 'lines' &&
+              /^(?:def build_app|let \w+ = |return app_def\()/.test(text)) return;
+          if (call.type === 'ArrayExpression' && owner?.type === 'MemberExpression' && up.get(up.get(owner))?.id?.name === 'mainMjs' &&
+              /^\s*(?:import |(?:export )?const |if \()/.test(text)) return;
+          for (let at = call; at; at = up.get(at)) {
+            if (at.type === 'Property') {
+              const k = prop(at.key);
+              if (/^(voiceA|voiceB|preset)$/.test(k) && /^(?:None|[\w ]+, (?:model|sampled|sung|FM)|Slow FM drone)$/.test(text)) return;
+              if (/^(value|options|mode|resonator)$/.test(k) && (file === builderUI ? mapped : captions).has(text)) return;
+              break;
+            }
+            if (/Function|Statement|Declarator/.test(at.type)) break;
+          }
+          if (text === 'None' && call.type === 'ArrayExpression' && owner?.type === 'ConditionalExpression' && owner.test.left?.name === 'slot') return;
+        }
+        if (/[A-Za-z]/.test(text) || text === '%') {
+          const start = offset + Number(Reflect.get(n, 'start')), end = offset + Number(Reflect.get(n, 'end'));
+          found.push({ file, line: line(start), start, end, text, kind: 'loose', id: suggest(file, text) });
+        }
       });
     }
   }
@@ -499,7 +606,7 @@ export function scan(file, src) {
       } else report(m.index, m.index + m[0].length, m[0].trim(), 'html');
     }
   } else script(src, 0);
-  return { found: found.filter(x => !msgIdStarts.has(x.start)), uses };
+  return { found: found.filter(x => !msgIdStarts.has(x.start)), uses, mapped };
 }
 
 /** The scripts of the older controls (ui/kit) whose text the scan does not read, though they do say messages. */
@@ -508,8 +615,17 @@ export const unread = (/** @type {string} */ f) => /^kit\/.*\.m?js$/.test(f) && 
 export function inventory() {
   const ui = new URL('../ui/', import.meta.url);
   const files = fs.readdirSync(ui, { recursive: true }).sort()
-    .filter(f => /\.(?:m?js|html)$/.test(f) && !excluded.test(f) && !kit.test(f));
-  const result = files.map(f => scan(f, fs.readFileSync(new URL(f, ui), 'utf8')));
+    .filter(scannedUiFile);
+  /** @type {ReadonlySet<string>} */
+  let captions = new Set();
+  const result = files.map(f => {
+    const item = scan(f, fs.readFileSync(new URL(f, ui), 'utf8'));
+    if (f === builderUI) captions = item.mapped;
+    return item;
+  });
+  for (const file of [builderSDK, builderMain, 'apps/app-builder/index.html']) {
+    result.push(scan(file, fs.readFileSync(new URL('../' + file, ui), 'utf8'), captions));
+  }
   // the Mac plug-ins' own pages
   const own = new URL('../plugins/ui/', import.meta.url);
   for (const f of fs.readdirSync(own).sort().filter(f => /\.(?:js|html)$/.test(f))) result.push(scan('plugins/' + f, fs.readFileSync(new URL(f, own), 'utf8')));

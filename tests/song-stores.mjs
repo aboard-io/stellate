@@ -15,7 +15,7 @@ export function stores(manual = false) {
   const events = [];
   /** @type {((abort: boolean) => void)[]} */
   const commits = [];
-  const stats = { writes: 0, full: false, closed: 0, aborted: 0 };
+  const stats = { writes: 0, ignorePut: '', full: false, closed: 0, aborted: 0 };
   const localStorage = {
     get length() { return local.size; },
     /** @param {number} i */
@@ -40,6 +40,13 @@ export function stores(manual = false) {
       const gets = [];
       /** @type {Transaction} */
       const tx = { abort() { cancelled = true; ++stats.aborted; }, objectStore: () => ({
+        transaction: tx,
+        /** @param {string} k */
+        count(k) {
+          const request = { result: Number(next.has(k)) };
+          gets.push(request);
+          return request;
+        },
         /** @param {string} k */
         get(k) {
           const request = { result: next.get(k) };
@@ -47,7 +54,7 @@ export function stores(manual = false) {
           return request;
         },
         /** @param {unknown} v @param {string} k */
-        put(v, k) { ++stats.writes; next.set(k, v); return { result: k }; },
+        put(v, k) { ++stats.writes; if (k !== stats.ignorePut) next.set(k, v); return { result: k }; },
         /** @param {string} k */
         delete(k) { next.delete(k); return {}; }
       }) };

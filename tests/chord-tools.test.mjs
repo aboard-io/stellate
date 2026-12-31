@@ -227,7 +227,7 @@ const undoN = () => Doc.history.length;
 // ---- an old song: loads as it was, and plays as it did
 {
   const old = JSON.parse(readFileSync(join(ui, 'songs', 'river.json'), 'utf8'));
-  const mig = S.migrate(old);
+  const mig = S.readSong(old);
   check(S.validate(mig).length === 0, 'an old song (river) migrates and validates');
   check(mig.progs.every(pr => pr.chords.every(ch => ch.voicing === undefined && ch.addBass === undefined && ch.pedal === undefined)), 'its chords gain no voicing, added root or pedal');
   const s2 = JSON.parse(JSON.stringify(mig)); s2.progs[0].chords[0].voicing = [0, 4, 7]; s2.progs[0].chords[0].addBass = 1; s2.progs[0].chords[0].pedal = { note: 'C', span: 2 };

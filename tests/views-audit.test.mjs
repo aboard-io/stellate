@@ -240,7 +240,7 @@ test('Angle 3: Undo, redo, save and reopen preserve full cross-view state', () =
   const richObj = JSON.parse(richJson);
 
   // Save -> migrate -> validate
-  const migrated = W.S88Schema.migrate(JSON.parse(richJson));
+  const migrated = W.S88Schema.readSong(JSON.parse(richJson));
   assert.deepEqual(W.S88Schema.validate(migrated), [], 'Migrated saved song validates cleanly');
 
   // Undo all the way back to initial state, validating every single step
@@ -315,7 +315,7 @@ test('Angle 5: Edge cases — old shipped songs, 24-track song, and empty minima
   assert.ok(songFiles.length >= 3, `Expected shipped songs in ui/songs/, found ${songFiles.length}`);
   for (const file of songFiles) {
     const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/songs', file), 'utf8'));
-    const mig = W.S88Schema.migrate(raw);
+    const mig = W.S88Schema.readSong(raw);
     assert.deepEqual(W.S88Schema.validate(mig), [], `Shipped song ${file} migrates & validates cleanly`);
     m.load(JSON.stringify(mig));
     if (C.when('stand.all', {})) exec('stand.all', {});
@@ -429,7 +429,7 @@ test('Pass 2: Bidirectional instrument/knob swaps, dangling seq cleanup, slice s
   exec('chalk.draw', { t: 1, strokes: [slope(0, 6000, 12, 7200)] });
   exec('chalk.slice', { t: 1, list: [0], grid: 2, triplets: false, to: 'key' });
   const savedSlice = JSON.stringify(M.song);
-  const reloadedSlice = W.S88Schema.migrate(JSON.parse(savedSlice));
+  const reloadedSlice = W.S88Schema.readSong(JSON.parse(savedSlice));
   assert.deepEqual(W.S88Schema.validate(reloadedSlice), []);
   m.load(JSON.stringify(reloadedSlice));
   const savedSid = K.of(M.song.tracks[1]).lines[0]?.id;
@@ -462,7 +462,7 @@ test('Pass 2: Bidirectional instrument/knob swaps, dangling seq cleanup, slice s
   assert.ok(allSongs.length >= 10, `Expected full song library, found ${allSongs.length}`);
   for (const file of allSongs) {
     const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/songs', file), 'utf8'));
-    const mig = W.S88Schema.migrate(raw);
+    const mig = W.S88Schema.readSong(raw);
     const errs = W.S88Schema.validate(mig);
     assert.deepEqual(errs, [], `Library song ${file}: schema errors ${JSON.stringify(errs)}`);
     m.load(JSON.stringify(mig));

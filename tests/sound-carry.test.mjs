@@ -3,9 +3,12 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { worklet } from './worklet-scope.mjs';
 const require = createRequire(import.meta.url), C = require('../ui/sound-carry.js'), ui = f => new URL('../ui/' + f, import.meta.url);
-const wasmBinary = readFileSync(ui('s88engine.wasm')), S88Engine = require('../ui/s88engine.js');
+const base = resolve(process.env.S88_ENGINE_DIR || fileURLToPath(ui('')), 's88engine');
+const wasmBinary = readFileSync(base + '.wasm'), S88Engine = require(base + '.js');
 const made = async () => worklet({ engine: await S88Engine({ wasmBinary, print() {}, printErr() {} }) });
 const status = w => { w.turn(400); return JSON.parse(w.said.findLast(d => d.type === 'status').json); };
 

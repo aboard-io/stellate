@@ -8,7 +8,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { modelVoices } from './model-zones.mjs';
 const output = new URL('../src/stellate88/ModelVoices.inc', import.meta.url);
 const models = await modelVoices();
-const nativeTypes = new Set(['PIANO', 'BRASS', 'WIND', 'PHYS', 'STRUCK', 'GUITAR', 'DRUM', 'NET', 'BUILT']);
+const nativeTypes = new Set(['PIANO', 'BRASS', 'WIND', 'PHYS', 'STRUCK', 'GUITAR', 'DRUM', 'NET', 'BUILT', 'HAND', 'WILD', 'FORMANT']);
 const fields = new Set(['pos', 'posY', 'posZ', 'damp', 'snap', 'detune', 'sub', 'dens', 'cons', 'breath',
   'fine', 'pan', 'vel', 'level', 'patch.slop', 'patch.level', 'patch.width', 'patch.player', 'patch.handling']);
 const quote = JSON.stringify;
@@ -32,6 +32,10 @@ for (const id of Object.keys(models).sort()) {
   if (spec.second) {
     assert(nativeTypes.has(spec.second.type) && spec.second.unison === 1, id);
     voice.second = { ...spec.second };
+    if (spec.extra) {
+      assert(spec.extra.length === 2 && spec.extra.every((/** @type {{type:string, unison:number}} */ op) => op.type === type && op.unison === 1), id);
+      voice.extra = spec.extra;
+    }
   }
   assert((voice.unison ?? 1) === 1 && !voice.fb && !voice.chorus && !voice.out, id);
   for (const field of ['ops', 'algo', 'n9Mat', 'n9Input']) assert(!(field in patch), `${id}.${field}`);

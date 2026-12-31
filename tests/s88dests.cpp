@@ -116,7 +116,7 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     }
     buses += "]"; sends += "]";
     std::string ins = !ins0.empty() ? ins0 : !kit.empty() ? kit : need == "INSERT" ? ",\"inserts\":[{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80}]" : "";
-    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80" + micro + tables + stage + ",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::string(drums ? "3" : mono ? "1" : "0") +
+    return "{\"v\":5,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80" + micro + tables + stage + ",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::string(drums ? "3" : mono ? "1" : "0") +
            ",\"level\":80,\"pan\":0,\"sends\":" + sends + ",\"eq\":{\"on\":1,\"mid\":96},\"follow\":\"OFF\",\"lyric\":\"sa ta ka fa\",\"patch\":" + patch + ins + vec + depth +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"lanes\":" + lanes + "}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
            "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":" + buses + "}";
@@ -224,12 +224,12 @@ int main(int argc, char** argv) {
         std::string insert = "{\"type\":\"DRIVE\",\"p\":[20,90,0,60],\"mix\":60}";
         auto far = [&](const std::string& id, int amt) {
             const std::string op = "{\"type\":\"OSC\",\"wave\":0,\"fixed\":1,\"hz\":1500,\"level\":90,\"fb\":10,\"env\":{\"a\":5,\"d\":300,\"s\":90,\"r\":120}}";
-            const std::string s = "{\"v\":3,\"name\":\"Z\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"follow\":\"OFF\","
+            const std::string s = "{\"v\":5,\"name\":\"Z\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"follow\":\"OFF\","
                                   "\"eq\":{\"on\":1,\"high\":90},\"inserts\":[" + insert + "],"
                                   "\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,\"width\":0,\"ops\":[" + op + "],"
                                   "\"lfo\":[{\"shape\":0,\"rate\":42}],\"mod\":[{\"src\":2,\"dst\":" + q(id) + ",\"amt\":" + std::to_string(amt) + "}]},"
                                   "\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[{\"s\":0,\"n\":60,\"l\":64,\"v\":100}],\"lanes\":[]}]}],"
-                                  "\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":8}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],"
+                                  "\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":8}],\"buses\":[],"
                                   "\"mix\":{\"comp\":0,\"glue\":0,\"tape\":0,\"limiter\":0,\"bits\":24,\"dither\":0,\"monoBass\":0}}";
             const auto y = render(s, 3.2);
             { double e = 0; for (float v : y) e += double(v) * v; if (std::getenv("S88_DEBUG")) std::printf("     (%s: rms %.4g)\n", id.c_str(), std::sqrt(e / double(y.size()))); }

@@ -78,7 +78,7 @@ constexpr double HELD_TOL = 20, DRIFT_TOL = 20, VIB_EXTENT = 30 * 1.62, VIB_RATE
 Out play(const Json& patch, int mode, const std::vector<Ev>& ev, double secs, int seed = 1) {
     auto st = fresh();
     bool ok = false;
-    Json song = Json::parse("{\"v\":2,\"name\":\"P\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":100,\"sends\":[0,0,0]}],"
+    Json song = Json::parse("{\"v\":5,\"name\":\"P\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":100,\"sends\":[0,0,0]}],"
                             "\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":1},\"machine\":{\"dac\":\"CLEAN\"}}", &ok); // (CLEAN: the voice's pitch, not the converter's images)
     Json& tr = song.find("tracks")->at(0);
     tr.set("mode", Json(mode));
@@ -587,7 +587,7 @@ int main(int argc, char** argv) {
         const Json river = Json::parse(readFile(UI + "/songs/river.json"), &ok2);
         const double trim = river["mix"]["gain"].num(0);
         auto voiceSong = [&](const Json& patch, double level, const std::string& mix) {
-            Json song = Json::parse("{\"v\":2,\"name\":\"V\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":1,\"sends\":[0,0,0],\"lyric\":\"ah oh\"}],\"master\":85}", &ok2);
+            Json song = Json::parse("{\"v\":5,\"name\":\"V\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":1,\"sends\":[0,0,0],\"lyric\":\"ah oh\"}],\"master\":85}", &ok2);
             Json& tr = song.find("tracks")->at(0);
             tr.set("patch", patch);
             tr.set("level", Json(level));

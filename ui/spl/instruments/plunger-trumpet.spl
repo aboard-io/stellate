@@ -1,0 +1,45 @@
+# @title Plunger trumpet
+# @about Start with an open bell and try each mute on the same short phrase.
+
+let instrument_spec = {
+  family: "model",
+  id: "plunger-trumpet",
+  title: "fitted-lab-name-plunger-trumpet",
+  preview: 64,
+  groups: [
+    {label: "fitted-lab-pair-lips", about: "fitted-lab-pair-lips-about"},
+    {label: "fitted-lab-pair-tongue", about: "fitted-lab-pair-tongue-about"},
+    {label: "fitted-lab-pair-valve", about: "fitted-lab-pair-valve-about"},
+    {label: "fitted-lab-pair-brass", about: "fitted-lab-pair-brass-about"}
+  ],
+  controls: [
+    # Breath and lips
+    {key: "breath", min: 0, max: 127, def: 106, icon: "breath", hue: "voice",
+     label: "fitted-lab-breath", low: "fitted-lab-breath-low", high: "fitted-lab-breath-high"},
+    {key: "lip", min: 0, max: 127, def: 64, icon: "mouth", hue: "pitch",
+     label: "fitted-lab-lip", low: "fitted-lab-lip-low", high: "fitted-lab-lip-high"},
+
+    # Articulation
+    {key: "tongue", min: 0, max: 100, def: 60, icon: "attack", hue: "grit",
+     label: "fitted-lab-tongue", low: "fitted-lab-tongue-low", high: "fitted-lab-tongue-high"},
+    {key: "flutter", min: 0, max: 100, def: 0, icon: "wave", hue: "move",
+     label: "fitted-lab-flutter", low: "fitted-lab-flutter-low", high: "fitted-lab-flutter-high"},
+
+    # Valves and mute
+    {key: "valve", min: 0, max: 127, def: 0, icon: "touch", hue: "tone",
+     label: "fitted-lab-valve", low: "fitted-lab-valve-low", high: "fitted-lab-valve-high"},
+    {key: "mute", min: 0, max: 100, def: 100, icon: "damp", hue: "tone",
+     label: "fitted-lab-mute", low: "fitted-lab-mute-low", high: "fitted-lab-mute-high"},
+
+    # Tone and section
+    {key: "brass", min: 0, max: 100, def: 44, icon: "bright", hue: "grit",
+     label: "fitted-lab-brass", low: "fitted-lab-brass-low", high: "fitted-lab-brass-high"},
+    {key: "players", min: 0, max: 100, def: 0, icon: "people", hue: "voice",
+     label: "fitted-lab-players", low: "fitted-lab-players-low", high: "fitted-lab-players-high"}
+  ]
+}
+
+let instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}
+for c in instrument_spec.controls
+  instrument_state.controls[c.key] = c.def
+end

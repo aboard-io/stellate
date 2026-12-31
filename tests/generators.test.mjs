@@ -24,9 +24,9 @@ for (const g of genres) {
   for (const seed of [1, 2, 3, 4, 5, 6]) {
     const x = B.build(null, { genre: g.name, seed });
     if (g.name === 'HOUSE' && seed === 1) {
-      // HOUSE uses the Lab inserts since fbf13f76d. Snapshot at f2717020b.
+      // HOUSE seed 1 in v5, field-identical to the previous snapshot after return routing.
       assert.equal(createHash('sha256').update(JSON.stringify(x)).digest('hex'),
-        '8991ad1f29374d26eee76d2466850579d03ae69db69a65173f57041af228539a');
+        '8656c1f0b00f3dfec920cfe5a02623e734d86e549214e6f73b2cdeb732067d96');
     }
     for (const m of [0, 1, 2]) {
       const t = part(x, m);

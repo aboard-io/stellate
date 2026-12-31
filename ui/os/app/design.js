@@ -902,7 +902,7 @@ A.effectTargets = () => {
     });
   });
   song.buses?.forEach((bus,g) => add({g}, bus.inserts || [], bus.name));
-  add({g:-1}, song.mix?.inserts || [], 'MASTER');
+  add({g:-1}, song.mix?.inserts || [], 'MAIN');
   const picked = list.find(q => q.where.t === sel.t && q.where.pad === sel.pad &&
     q.where.g === sel.g && q.where.slot === U.mix.slot);
   const active = picked || list.find(q => q.where.t === U.track && q.where.pad == null);

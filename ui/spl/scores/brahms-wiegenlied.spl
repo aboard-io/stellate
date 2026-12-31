@@ -12,16 +12,13 @@
 let data = {
   name: "LULLABY", bpm: 72, key: 3, scale: "MAJOR", id: "score-brahms-wiegenlied", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
+  buses: [{name: "Verblab", color: "TEAL", level: 62, inserts: [{mix: 100, "type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
       0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
       42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
       100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
-  ],
+    ], sync: 0}]}],
   prog: {text: "Eb Eb Ebmaj7 Cm7 D/Eb Bb7 Eb Bb Abmaj7/Bb", bars: 1},
   play: {amount: 50, phrases: [8, 26, 54, 72, 102, 116, 150, 182, 198, 214, 222, 222], tune: [[8, 1]]},
 }
@@ -65,7 +62,7 @@ data.sections = [
 ]
 
 # ---- 1 VOICE
-let voice = {name: "VOICE", mode: "POLY", color: "ORANGE", level: 70, sends: [0, 0, 38], follow: "OFF"}
+let voice = {name: "VOICE", mode: "POLY", color: "ORANGE", level: 70, sends: [38], follow: "OFF"}
 voice.patterns = [
   {name: "0-7", "len": 96, notes: [
     [30, "G4", 2, 78],
@@ -90,7 +87,7 @@ voice.patterns = [
 
 # ---- 2 PIANO RIGHT HAND
 let piano_right_hand = {
-  name: "PIANO RIGHT HAND", mode: "POLY", color: "SKY", level: 74, sends: [0, 0, 26], follow: "OFF",
+  name: "PIANO RIGHT HAND", mode: "POLY", color: "SKY", level: 74, sends: [26], follow: "OFF",
 }
 piano_right_hand.patterns = [
   {name: "0-7", "len": 96, notes: [
@@ -132,7 +129,7 @@ piano_right_hand.patterns = [
 ]
 
 # ---- 3 PIANO LEFT HAND
-let piano_left_hand = {name: "PIANO LEFT HAND", mode: "POLY", follow: "OFF", playsInto: "PIANO RIGHT HAND"}
+let piano_left_hand = {name: "PIANO LEFT HAND", mode: "POLY", sends: [0], follow: "OFF", playsInto: "PIANO RIGHT HAND"}
 piano_left_hand.patterns = [
   {name: "0-7", "len": 96, notes: [
     [10, "D#2", 4, 69], [14, "G3", 4, 69],

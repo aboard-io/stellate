@@ -130,7 +130,13 @@ void truth() {
     if (wants("bellwether truth")) { // two hands of one length: a quarter turn apart they are 1.414 as long as one, together twice, against each other nothing
         const double hands[5] = { 0, .25, .5, .75, 1 }; double first[5];
         for (int i = 0; i < 5; ++i) { const Wave x = note("bellwether", { { "cross", .5 }, { "timbre", 0 }, { "symmetry", 0 }, { "loose", 0 }, { "beat", 0 }, { "hand", hands[i] }, { "touch", 0 }, { "sustain", 1 }, { "rest", 1 }, { "attack", .001 }, { "west", std::sqrt(1.0 / 9) }, { "index", std::sqrt(1.0 / 14) }, { "west_ratio", 5 }, { "ratio", 5 } }, 200, 2); const auto m = spectrum(x, 24000, 65536); const double one = m[size_t(std::lround(1200 * 65536 / 48000.))], none = m[size_t(std::lround(200 * 65536 / 48000.))]; first[i] = one / (none + 1e-12); }
-        const double I = std::sqrt(.5); auto want = [&](double z) { return std::cyl_bessel_j(1, z) / std::cyl_bessel_j(0, z); };
+        const double I = std::sqrt(.5); auto want = [](double z) {
+#ifdef __cpp_lib_math_special_functions
+            return std::cyl_bessel_j(1, z) / std::cyl_bessel_j(0, z);
+#else
+            return ::j1(z) / ::j0(z);
+#endif
+        };
         check(std::fabs(first[0] / want(2 * I) - 1) < .12, "bellwether truth, hands together: first partial of the pair over the note", first[0], std::to_string(want(2 * I)) + ", J1/J0 of the two added"); check(first[2] < .03, "bellwether truth, hands against each other", first[2], "0: they cancel"); check(std::fabs(first[1] / want(std::sqrt(2.) * I) - 1) < .12, "bellwether truth, a quarter turn apart", first[1], std::to_string(want(std::sqrt(2.) * I)) + ", as the corner of a square"); }
     if (wants("brigade truth")) { Player p("brigade", { { "pails", .2 } }); Wave x; p.on(220); p.run(4800, x); check(std::fabs(std::exp2(p.out[6] - p.out[5]) * 1000 / 220 - 1) < .35, "brigade truth, ticks of the clock in a period, over the pails", std::exp2(p.out[6] - p.out[5]) * 1000 / 220, "a little over 1: the filters have the rest of the period"); }
     if (wants("brigade truth")) { double least = 99; for (double key : { 31., 60., 84. }) for (double bow : { .3, .6, 1. }) for (double over : { 0., 1. }) { const Wave x = note("brigade", { { "bow", bow }, { "over", over }, { "sway", 0 } }, hzOf(key), 5); least = std::min(least, db(rms(x, 216000, 239000) / rms(x, 48000, 71000))); } check(least > -4, "brigade truth, bowed it does not die away: the fifth second over the second, dB, the worst of 18", least, "over -4"); }

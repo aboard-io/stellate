@@ -1,0 +1,50 @@
+# @title Janggu
+# @about Play C and C sharp for the low and high heads, then D for both.
+
+let instrument_spec = {
+  family: "model",
+  id: "janggu",
+  title: "fitted-lab-name-janggu",
+  preview: 60,
+  groups: [
+    {label: "fitted-lab-art-taiko",
+     about: "fitted-lab-art-taiko-about"},
+    {label: "fitted-lab-art-decay",
+     about: "fitted-lab-art-decay-about"},
+    {label: "fitted-lab-pair-panel-perform",
+     about: "fitted-lab-pair-panel-perform-about"},
+    {label: "fitted-lab-pair-panel-output",
+     about: "fitted-lab-pair-panel-output-about"}
+  ],
+  controls: [
+    {key: "stick", min: 10, max: 120, def: 64, icon: "hammer", hue: "grit",
+     label: "fitted-lab-art-stick", low: "fitted-lab-art-stick-low",
+     high: "fitted-lab-art-stick-high"},
+    {key: "strike", min: 0, max: 127, def: 64, icon: "x", hue: "tone",
+     label: "fitted-lab-art-strike", low: "fitted-lab-art-strike-low",
+     high: "fitted-lab-art-strike-high"},
+    {key: "press", min: 0, max: 127, def: 0, icon: "touch", hue: "pitch",
+     label: "fitted-lab-art-press", low: "fitted-lab-art-press-low",
+     high: "fitted-lab-art-press-high"},
+    {key: "roll", min: 0, max: 85, def: 50, icon: "clock", hue: "time",
+     label: "fitted-lab-art-roll", low: "fitted-lab-art-roll-low",
+     high: "fitted-lab-art-roll-high"},
+    {key: "touch", min: 0, max: 100, def: 50, icon: "person", hue: "space",
+     label: "fitted-lab-panel-touch", low: "fitted-lab-panel-touch-low",
+     high: "fitted-lab-panel-touch-high"},
+    {key: "pan", min: -55, max: 55, def: 0, icon: "apart", hue: "move",
+     label: "fitted-lab-panel-pan", low: "fitted-lab-panel-pan-low",
+     high: "fitted-lab-panel-pan-high"},
+    {key: "level", min: 45, max: 110, def: 90, icon: "room", hue: "voice",
+     label: "fitted-lab-panel-level", low: "fitted-lab-panel-level-low",
+     high: "fitted-lab-panel-level-high"},
+    {key: "tune", min: -50, max: 50, def: 0, icon: "fork", hue: "plain",
+     label: "fitted-lab-panel-tune", low: "fitted-lab-panel-tune-low",
+     high: "fitted-lab-panel-tune-high"}
+  ]
+}
+
+let instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}
+for c in instrument_spec.controls
+  instrument_state.controls[c.key] = c.def
+end

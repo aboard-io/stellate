@@ -26,7 +26,7 @@ module.exports = (H, assert) => {
     const X = window.S88SongSpl, was = JSON.stringify([l(), l(1)]), out = X.write(M.song);
     assert(/LFO WALKS/.test(out) && /skew: ?-30/.test(out) && /pts:/.test(out), 'they are written');
     const errs = window.S88Schema.check(window.S88Schema.song, JSON.parse(JSON.stringify(M.song))); assert(!errs.filter(e => /lfo/.test(JSON.stringify(e))).length, JSON.stringify(errs).slice(0, 300));
-    const q = window.S88Schema.migrate(JSON.parse(JSON.stringify(M.song))).tracks[1].patch.lfo;
+    const q = window.S88Schema.readSong(JSON.parse(JSON.stringify(M.song))).tracks[1].patch.lfo;
     assert(JSON.stringify([M.lfo(q[0]), M.lfo(q[1])]) === was, JSON.stringify(q.slice(0, 2)) + was);
     for (const [own, id] of [['pos', 'SHAPE'], ['posY', 'Y'], ['posZ', 'Z'], ['skew', 'SKEW'], ['phase', 'PHASE'], ['rate', 'RATE']]) assert(A.destAt('tracks.1.patch.lfo.0.' + own).id === 'LFO 1 ' + id, own);
   });

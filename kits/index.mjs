@@ -21,6 +21,7 @@ import * as StudioKit from './studio-kit/index.mjs';
 import * as DocKit from './doc-kit/index.mjs';
 import * as CompositionKit from './composition-kit/index.mjs';
 import * as PerformanceKit from './performance-kit/index.mjs';
+import * as PerformerKit from './performer-kit/index.mjs';
 import * as AnalysisKit from './analysis-kit/index.mjs';
 import * as SamplingKit from './sampling-kit/index.mjs';
 import * as NotationKit from './notation-kit/index.mjs';
@@ -49,6 +50,7 @@ export {
   VerifyKit,
   CompositionKit,
   PerformanceKit,
+  PerformerKit,
   AnalysisKit,
   SamplingKit,
   NotationKit,
@@ -62,7 +64,7 @@ export {
   isKitError,
 };
 
-/** @type {readonly ['locale-kit', 'command-kit', 'music-kit', 'song-kit', 'audio-kit', 'spl-kit', 'instrument-kit', 'model-kit', 'effect-kit', 'mod-kit', 'video-kit', 'atlas-kit', 'control-kit', 'room-kit', 'studio-kit', 'doc-kit', 'verify-kit', 'composition-kit', 'performance-kit', 'analysis-kit', 'sampling-kit', 'notation-kit', 'physics-kit', 'publish-kit', 'app-kit']} */
+/** @type {readonly ['locale-kit', 'command-kit', 'music-kit', 'song-kit', 'audio-kit', 'spl-kit', 'instrument-kit', 'model-kit', 'effect-kit', 'mod-kit', 'video-kit', 'atlas-kit', 'control-kit', 'room-kit', 'studio-kit', 'doc-kit', 'verify-kit', 'composition-kit', 'performance-kit', 'performer-kit', 'analysis-kit', 'sampling-kit', 'notation-kit', 'physics-kit', 'publish-kit', 'app-kit']} */
 export const KIT_IDS = Object.freeze(/** @type {const} */ ([
   'locale-kit',
   'command-kit',
@@ -83,6 +85,7 @@ export const KIT_IDS = Object.freeze(/** @type {const} */ ([
   'verify-kit',
   'composition-kit',
   'performance-kit',
+  'performer-kit',
   'analysis-kit',
   'sampling-kit',
   'notation-kit',

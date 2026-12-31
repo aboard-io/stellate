@@ -19,49 +19,40 @@
 (function (root) {
 'use strict';
 
-// The point on the grand and the label center are in the artwork's 530 × 445 view.
 const pianoParts = [
-  { key: 'hammers', hue: 'grit',  icon: 'hammer', point: [210, 213, 94, 117], pair: ['hardness', 'strike'] },
-  { key: 'strings', hue: 'pitch', icon: 'apart',  point: [319, 182, 407, 84], pair: ['stiffness', 'spread'] },
-  { key: 'body',    hue: 'space', icon: 'room',   point: [360, 215, 426, 274], pair: ['decay', 'body'] },
-  { key: 'setup',   hue: 'move',  icon: 'fork',   point: [307, 89, 160, 44], pair: ['lid', 'stretch'] },
+  { key: 'hammers', hue: 'grit',  icon: 'hammer', pair: ['hardness', 'strike'] },
+  { key: 'strings', hue: 'pitch', icon: 'apart',  pair: ['stiffness', 'spread'] },
+  { key: 'body',    hue: 'space', icon: 'room',   pair: ['decay', 'body'] },
+  { key: 'setup',   hue: 'move',  icon: 'fork',   pair: ['lid', 'stretch'] },
 ].map(part => ({ ...part, label: 'model-lab-' + part.key, about: 'model-lab-' + part.key + '-about' }));
 const touches = [[33, 'soft'], [80, 'medium'], [112, 'firm']];
 
 // InstrumentKit validates that the SPL pairs are complete and in order.
 // Only point to a physical part when the illustration supplies its position.
-function groups(spec, art) {
+/**
+ * @param {{groups:{label:string,about:string}[],controls:{key:string,hue:string,icon:string}[]}} spec
+ */
+function groups(spec) {
   return spec.groups.map(({ label, about }, index) => {
     const [first, second] = spec.controls.slice(2 * index, 2 * index + 2);
+    if (!first || !second) throw Error(label);
     return {
       label, about, pair: [first.key, second.key], hue: first.hue, icon: first.icon,
-      point: art.points?.[index],
     };
   });
 }
 
 // Grand 3, middle C. Interpolate STRIKE_AT between MIDI 54 and 63 in
 // PianoProfiles.h, then apply the same multiplier as Piano.cpp.
-const contact = value => (.1105 + (60 - 54) / (63 - 54) * (.0992 - .1105)) * 2 ** ((value / 127 - .5) * 1.18);
+const contact = (/** @type {number} */ value) => (.1105 + (60 - 54) / (63 - 54) * (.0992 - .1105)) * 2 ** ((value / 127 - .5) * 1.18);
 
-function svg(name, attrs, ...children) {
+function svg(/** @type {string} */ name, attrs, ...children) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', name);
   for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
   el.append(...children);
   return el;
 }
 const line = (d, stroke, width) => svg('path', { d, stroke, fill: 'none', 'stroke-width': width });
-
-function pointer(part, color, title) {
-  const [x, y, a, b] = part.point;
-  const d = 'M' + x + ' ' + y + 'V' + b + 'H' + a;
-  return svg('svg', { class: 'ml-pointer', viewBox: '0 0 530 445', 'aria-hidden': true },
-    line(d, 'white', 4), line(d, color, 2),
-    svg('circle', { cx: x, cy: y, r: 14, fill: color, opacity: .25 }),
-    svg('circle', { cx: x, cy: y, r: 6, fill: color, stroke: 'white', 'stroke-width': 2.5 }),
-    svg('rect', { x: a - 54, y: b - 16, width: 108, height: 32, rx: 8, fill: color }),
-    svg('text', { x: a, y: b + 5, fill: 'white', 'text-anchor': 'middle' }, title));
-}
 
 // GuitarTables.h, pickupM in the fitted courses, in centimeters from the bridge.
 // Plucking distance also depends on the stopped length and the player's hand.
@@ -133,7 +124,17 @@ function typed(item, format, input) {
 // Section views. The blue part travels with the contact or valve setting.
 // A second handle controls how strongly the vibrating part is driven.
 const actions = {
+  viola: 'bow', 'double-bass': 'bow', 'string-quartet': 'bow', 'violin-section': 'bow',
+  'viola-section': 'bow', 'cello-section': 'bow', 'bass-section': 'bow', 'string-ensemble': 'bow',
+  'slow-strings': 'bow', 'tremolo-strings': 'bow', fiddle: 'bow', 'bass-viol': 'bow',
+  sarangi: 'bow', erhu: 'bow', jinghu: 'bow', 'bass-clarinet': 'single', contrabassoon: 'double',
+  'plunger-trumpet': 'cup', 'plunger-trombone': 'cup', 'tin-whistle': 'duct',
+  ney: 'jet', kaval: 'jet', quena: 'jet', 'uilleann-pipes': 'bag',
+  'subtone-tenor-sax': 'single', 'growl-tenor-sax': 'single', 'funk-alto-sax': 'single',
+  'reed-piano': 'tine', 'pluck-reed-piano': 'tine', 'tonewheel-organ': 'wheel',
+  melodica: 'reed', sho: 'reed', khaen: 'reed', 'steel-disc': 'disc', 'bell-plate': 'bar',
   'concert-grand': 'hammer', 'steel-guitar': 'bridge', 'nylon-guitar': 'bridge',
+  haegeum: 'bow', gyil: 'bar', santur: 'course', gayageum: 'zither',
   violin: 'bow', cello: 'bow',
   'french-horn': 'cup', trumpet: 'cup', cornett: 'cup', flugelhorn: 'cup',
   trombone: 'cup', tuba: 'cup', flute: 'jet',
@@ -195,10 +196,14 @@ const actions = {
   'tine-piano': 'tine', harpsichord: 'jack', 'clav-keys': 'clav',
 };
 
-function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, change, format, keyboard) {
+function action(spec) {
+  return actions[spec.id] || (spec.controls[0].key === 'pick' ? 'bridge' : 'drum');
+}
+
+function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, change, format, keyboard, anchors) {
   const { hammer } = art;
   const kit = spec.id === 'gm-kit';
-  const kind = kit ? ['drum', 'disc', 'drum', 'triangle'][section] : actions[spec.id];
+  const kind = kit ? ['drum', 'disc', 'drum', 'triangle'][section] : action(spec);
   const ink = '#24374b', steel = '#8397a9', wood = '#ba7844';
   const blue = '#1366cd', tone = '#ed7219';
   const path = (d, fill, stroke = 'none', width = 2) =>
@@ -208,8 +213,8 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
   const dot = (cx, cy, r, fill) => svg('circle', { cx, cy, r, fill });
   const series = (n, make) => Array.from({ length: n }, (_, i) => make(i));
   const frame = svg('g', {}), motion = svg('g', {});
-  const el = svg('svg', { viewBox: '0 0 420 182', 'stroke-linejoin': 'round',
-    'stroke-linecap': 'round', 'data-kind': kind, class: 'ml-section', role: 'group', 'aria-label': t(part.label) }, frame, motion);
+  const el = svg('svg', { viewBox: anchors ? '0 0 640 400' : '0 0 420 182', 'stroke-linejoin': 'round',
+    'stroke-linecap': 'round', 'data-kind': kind, class: anchors ? 'ml-pointer' : 'ml-section', role: 'group', 'aria-label': t(part.label) }, frame, motion);
   const settings = spec.controls.slice(section * 2, section * 2 + 2);
   const readout = svg('text', { class: 'ml-reading', x: 210, y: 99, 'text-anchor': 'middle' });
   const tip = svg('g', { 'aria-hidden': true, visibility: 'hidden', 'pointer-events': 'none' },
@@ -232,7 +237,7 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
     const handle = svg('g', { class: 'ml-grip', role: 'slider', tabindex: 0,
       'aria-label': label, 'aria-valuemin': item.min, 'aria-valuemax': item.max,
       'aria-description': t(item.low) + ' – ' + t(item.high) + '. ' + t(part.about),
-      ...(pathPrefix && { 'data-song': pathPrefix + '.' + item.key, 'data-k': pathPrefix + '.' + item.key + '.grip' }),
+      ...(pathPrefix && { 'data-song': pathPrefix + '.' + item.key, 'data-k': pathPrefix + '.' + item.key + (anchors ? '.photo' : '.grip') }),
       'data-key': item.key },
       svg('title', {}, label + ' · ' + t(item.low) + ' – ' + t(item.high)),
       rect(-33, -33, 66, 66, 'transparent'),
@@ -256,7 +261,7 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
       const tracks = paired ? [0, 1] : [i];
       const start = { ...values };
       const bounds = el.getBoundingClientRect();
-      const scale = Math.min(bounds.width / 420, bounds.height / 182);
+      const scale = anchors ? Math.min(bounds.width / 640, bounds.height / 400) : Math.min(bounds.width / 420, bounds.height / 182);
       const move = ev => {
         for (const j of tracks) {
           const { key, min, max } = settings[j];
@@ -320,6 +325,23 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
     motion.replaceChildren();
     const base = (...nodes) => frame.append(...nodes);
     const moving = (...nodes) => motion.append(...nodes);
+    if (anchors) {
+      // Both grips edit the same controls as the cutaway. Keep the stem
+      // rooted on the projected contact even when the capsule moves.
+      const [x,y] = anchors[section];
+      paired = kind === 'bow' && section < 2;
+      for (const [i,value] of [a,b].entries()) {
+        const up = paired && section === i;
+        const cx = Math.max(168, Math.min(472, x)) + (paired ? (i ? 60 : -60) : 0) + (up ? 0 : (value-.5)*120);
+        const cy = Math.max(110, Math.min(290, y)) + (i ? 48 : -48) - (up ? (value-.5)*120 : 0);
+        axes[i] = up ? [0,-120] : [120,0];
+        arrows[i].setAttribute('transform', up ? 'rotate(90)' : 'rotate(0)');
+        handles[i].setAttribute('aria-orientation',up ? 'vertical' : 'horizontal');
+        base(line('M'+x+' '+y+'L'+cx+' '+cy,blue,3),dot(x,y,5,blue));
+        handles[i].setAttribute('transform','translate('+cx+' '+cy+') scale(1.4)');
+      }
+      return;
+    }
     const coil = (x, y) => [
       rect(x, y - 18, 66, 36, ink, 5), rect(x - 10, y - 5, 86, 10, steel),
       ...series(12, i => rect(x + 5 + 5 * i, y - 15, 3, 30, '#ce8a4b')),
@@ -328,10 +350,16 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
       line(`M${x} ${y}q${w / 4} ${-amp} ${w / 2} 0t${w / 2} 0`, tone, 3);
     const id = spec.id, brass = '#e4b564', skin = '#f7deb5', copper = '#bd673e';
     const upright = id === 'upright-piano' || id === 'honky-tonk-piano';
-    const frets = id !== 'fretless-bass' && id !== 'upright-bass' && id !== 'shamisen' && id !== 'koto';
+    const bridges = id === 'koto' || id === 'gayageum';
+    const frets = id !== 'fretless-bass' && id !== 'upright-bass' && id !== 'shamisen' && !bridges;
     const plate = ['celesta', 'vibraphone', 'glockenspiel'].includes(id) ? steel : wood;
     const resonators = () => {
-      if (id === 'celesta') base(...series(4, i => rect(62 + i*75, 98, 70, 61, wood, 4)),
+      if (id === 'gyil') {
+        for (let i = 0; i < 5; i++) {
+          const x = 80 + 64*i;
+          base(rect(x-11, 96, 22, 25, wood), dot(x, 139-i*2, 27-i, copper), dot(x+8, 140-i*2, 7, skin));
+        }
+      } else if (id === 'celesta') base(...series(4, i => rect(62 + i*75, 98, 70, 61, wood, 4)),
         ...series(4, i => rect(71 + i*75, 108, 52, 40, ink, 4)));
       else if (id !== 'glockenspiel') base(...series(6, i => rect(68 + i*50, 96, 34, 69 - i*5, steel, 6)));
     };
@@ -350,7 +378,7 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
         paired = true;
         const x = 18 + b * 92, y = 70 + 27 * a;
         base(path('M48 161Q210 45 372 161L345 170Q210 84 75 170Z', wood, ink),
-          ...[97, 169, 241, 313].map((x, i) => dot(x, [133, 113, 113, 133][i], 5, ink)));
+          ...(id === 'haegeum' ? [178, 231] : [97, 169, 241, 313]).map((x, i) => dot(x, id === 'haegeum' ? 112 : [133, 113, 113, 133][i], 5, ink)));
         moving(line(`M${x} ${y}Q204 ${209-y} ${x+280} ${y}`, '#dda963', 7),
           line(`M${x} ${y-10}q140 -55 280 2`, ink, 6),
           rect(x, y - 27, 48, 28, blue, 5), rect(x + 270, y - 14, 13, 16, blue),
@@ -535,7 +563,10 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
       }
       vertical(0, 95, 133-79*a); pin(1, 211+130*b, 133);
     } else if (key === 'body' || key === 'coil') {
-      if (kind === 'bow' || id === 'upright-bass') {
+      if (id === 'haegeum') {
+        base(rect(60, 82, 325, 18, wood, 6), dot(107, 91, 73, copper), dot(107, 91, 65, skin),
+          rect(99, 63, 10, 57, wood), line('M26 79H384M26 103H384', ink, 2));
+      } else if (kind === 'bow' || id === 'upright-bass') {
         base(path('M22 91Q30 0 128 32Q177 65 229 28Q378 -14 397 91Q378 195 229 154Q177 117 128 150Q30 182 22 91Z', wood, ink),
           fHole(203, 56), fHole(203, 122), rect(225, 59, 10, 64, skin));
       } else if (kind === 'banjo' || id === 'shamisen') {
@@ -545,9 +576,9 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
           ...series(6, i => line(`M${204+i*29} 56q-16 32 0 68`, brass, 5)),
           ...series(7, i => line(`M94 ${61+9*i}H382`, ink, 1.5)),
           rect(86, 51, 35, 76, skin, 12));
-      } else if (kind === 'course' || id === 'koto') {
+      } else if (kind === 'course' || bridges) {
         base(path('M25 149L74 32H343L392 149Z', wood), ...series(9, i => line(`M75 ${50+10*i}H344`, skin, 2)));
-        if (id === 'koto') base(...series(8, i => path(`M${100+26*i} ${52+10*i}l9 -15 9 15Z`, ink)));
+        if (bridges) base(...series(8, i => path(`M${100+26*i} ${52+10*i}l9 -15 9 15Z`, ink)));
         else base(line('M128 45V138M278 45V138', ink, 6));
       } else base(rect(30, 23, 355, 136, wood, 39), dot(205, 91, 54, ink));
       moving(wave(42, 87, 202, 24+82*a));
@@ -684,7 +715,7 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
       const y = 65 - 16*a;
       const contact = kind === 'amp' ? b : (values.coil ?? 50)/100;
       base(rect(24, 100, 368, 48, wood, 8));
-      if (id === 'koto') base(path('M38 132L55 70L72 132Z', skin, ink));
+      if (bridges) base(path('M38 132L55 70L72 132Z', skin, ink));
       else {
         base(rect(47, 71, 16, 54, ink), rect(306, 79, 88, 28, ink));
         if (id === 'sitar') base(...series(4, i => line(`M${314+i*21} 101q7 -49 14 0`, brass, 3)));
@@ -698,7 +729,7 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
         base(fHole(126, 118), fHole(229, 118));
       } else if (kind === 'zither') {
         base(...series(6, i => line('M43 ' + (108 + i * 6) + 'h322', ink, 1.5)));
-        if (id === 'koto') base(...series(5, i => path(`M${81+i*46} ${115+6*i}l10 -24 10 24Z`, skin)));
+        if (bridges) base(...series(5, i => path(`M${81+i*46} ${115+6*i}l10 -24 10 24Z`, skin)));
         else base(rect(34, 77, 57, 16, skin, 7), dot(161, 128, 32, wood));
       } else {
         base(svg('ellipse', { cx: 177, cy: 122, rx: 56, ry: 21, fill: ink, stroke: '#efc38c', 'stroke-width': 4 }));
@@ -746,7 +777,9 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
         base(rect(41, 91, 338, 76, wood, 7), rect(40, 120, 246, 16, ink, 7));
       } else if (kind === 'course') {
         base(path('M36 158L92 57H326L385 158Z', wood),
-          ...series(8, i => line('M78 ' + (80 + 9 * i) + 'h254', '#fff2d0', 2)),
+          ...(id === 'santur'
+            ? series(20, i => line('M78 ' + (78 + 14*Math.floor(i/4) + 2*(i%4)) + 'h254', '#fff2d0', 1))
+            : series(8, i => line('M78 ' + (80 + 9 * i) + 'h254', '#fff2d0', 2))),
           line('M94 66V154M302 66V154', ink, 7));
       } else if (kind === 'disc') {
         base(path('M32 106Q183 103 193 89Q210 68 227 89Q237 103 388 106Q219 143 32 106', '#d5aa58'),
@@ -909,18 +942,17 @@ let nextPanel = 0;
  * Use element.sync(values) after an external edit to retain focus and gestures.
  * The host receives one change(key, value, gesture) per movement and owns undo.
  * hear(velocity, pitch) previews the spec's MIDI note, defaulting to C4.
- * Supply art.piano and art.hammer URLs for Concert grand, art.model otherwise.
- * Optional art.points[i] = [x, y, labelX, labelY] uses a 530 × 445 view.
+ * The optional hammer image belongs to the action diagram.
  */
 function face(options) {
   const { h, icon, choice } = root.S88Plain;
   const { control, HUES, ICONS } = root.S88Controls;
-  const { t, spec, art, state = {} } = options;
+  const { t, spec, state = {} } = options;
   const text = (key, args) => t('model-lab-' + key, args);
-  const kind = actions[spec.id];
+  const kind = action(spec);
   const grand = spec.id === 'concert-grand';
   const name = grand ? text('grand') : t(spec.title);
-  const parts = grand ? pianoParts : groups(spec, art);
+  const parts = grand ? pianoParts : groups(spec);
   const zones = spec.id === 'gm-kit' && root.S88DrumZones;
   const pitch = spec.preview ?? 60;
   state.note ??= pitch;
@@ -940,7 +972,7 @@ function face(options) {
   state.velocity ??= 80;
 
   const sliders = new Map();
-  let closeUp;
+  let closeUp, overlay;
   const button = (className, onclick, ...kids) => h('button', { type: 'button', class: className, onclick }, kids);
   const message = h('div', { class: 'ml-message', role: 'status' });
   const heading = (label, meta) => h('div', { class: 'ml-heading' }, h('h2', null, label), h('span', null, meta));
@@ -965,7 +997,7 @@ function face(options) {
     const bar = sliders.get(key);
     if (bar && bar.stands() !== value) bar.sees(value);
     else bar?.recenter?.();
-    closeUp?.draw(values);
+    { closeUp?.draw(values); overlay?.draw(values); }
     options.change(key, value, gesture);
     return true;
   }
@@ -1008,13 +1040,13 @@ function face(options) {
       const now = live?.still && bar.querySelector('.mv-now');
       if (now) now.style.transform = 'translateX(' + (hi * 100).toFixed(1) + '%)';
     };
-    bar.sees = v => {
+    bar.sees = (v, live) => {
       const next = valid(key, v);
-      show(next);
+      show(next, live);
       const changed = values[key] !== next;
       values[key] = next;
       bar.recenter?.();
-      if (changed) closeUp?.draw(values);
+      if (changed) { closeUp?.draw(values); overlay?.draw(values); }
     };
     // Plain handles single steps. Intercept only the larger Shift step.
     bar.addEventListener('keydown', e => {
@@ -1149,7 +1181,7 @@ function face(options) {
     for (const [key, bar] of sliders) {
       if (bar.stands() !== values[key]) bar.sees(values[key]);
     }
-    closeUp?.draw(values);
+    { closeUp?.draw(values); overlay?.draw(values); }
   }
   function reset() {
     state.velocity = 80;
@@ -1194,8 +1226,15 @@ function face(options) {
         show();
       },
     }, sign(part.icon), t(part.label))));
+  const points = root.S88InstrumentPoints?.[spec.id];
+  let pictureUrl = root.S88InstrumentPhotos?.includes(spec.id) && 'kit/shelf/inst-' + spec.id + '.webp';
   const figure = h('div', { class: 'ml-figure' }, zone || null,
-    h('img', { src: grand ? art.piano : art.model, alt: name, draggable: 'false' }));
+    pictureUrl ? h('img', { src: pictureUrl, loading: 'lazy', alt: name, draggable: 'false',
+      onerror() {
+        pictureUrl = false;
+        overlay = null;
+        figure.replaceChildren(...(zone ? [zone] : []), name);
+      } }) : name);
   const detail = h('div', { class: 'ml-detail' });
   const picture = h('div', { class: 'ml-picture' }, figure);
   const lesson = h('div', { class: 'ml-lesson' });
@@ -1222,17 +1261,23 @@ function face(options) {
     revision++;
     if (zone) zone.value = state.note;
     const part = parts[state.section];
-    const color = HUES[part.hue], title = t(part.label);
+    const title = t(part.label);
     sliders.clear();
-    closeUp = null;
+    closeUp = overlay = null;
     message.textContent = '';
     el.dataset.view = state.mode;
     tabs.hidden = state.mode !== 'edit';
     mark(tabs, 'part', state.section);
     figure.querySelector('.ml-pointer')?.remove();
+    picture.replaceChildren(figure);
+    if (zone) figure.append(zone);
     if (state.mode === 'edit') {
       if (!lesson.parentElement || view.firstElementChild !== picture) view.replaceChildren(picture, lesson, tabs, detail);
-      if (part.point) figure.append(pointer(part, color, title));
+      if (points && pictureUrl) {
+        overlay = mechanism(options, part, state.section, adjust, format, keyboard, points);
+        overlay.draw(values);
+        figure.append(overlay.el);
+      }
       closeUp = mechanism(options, part, state.section, adjust, format, keyboard);
       closeUp.draw(values);
       lesson.replaceChildren(heading(title, grand ? text('middle') : name),
@@ -1241,6 +1286,11 @@ function face(options) {
     } else if (state.mode === 'play') {
       view.replaceChildren(picture, detail);
       detail.replaceChildren(heading(text('controls'), name), ...parts.map(group));
+      if (pictureUrl && root.S88ModelPictures) {
+        const body = root.S88ModelPictures.portrait({id:spec.id, src:pictureUrl, points}, name, [...sliders.values()]);
+        for (const grip of body.querySelectorAll('.ml-grip')) keyboard(grip);
+        picture.replaceChildren(body, ...(zone ? [zone] : []));
+      }
     } else {
       view.replaceChildren(picture, detail);
       refresh(true);

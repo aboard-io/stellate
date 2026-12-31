@@ -31,11 +31,12 @@
 .sg-top { display: flex; gap: 6px } .sg-top .sg-pick { flex: 1 } .pl .sg-side .pl-b { min-height: 30px; font-weight: 600 } .pl .sg-side .pl-b:not([aria-pressed=true]) { background: #f8f9f8 }
 .pl .sg-side [aria-pressed=true] { background: rgba(28, 30, 33, .1); color: var(--pl-ink) }
 /* (its switch has its word where there is room for it) */
-.dktools [data-k="mx.stage"] { display: flex; align-items: center; gap: 6px } .dktools [data-k="mx.stage"] svg { flex: none }
-@container dock (max-width: 1350px) { .dktools [data-k="mx.stage"] b { display: none } .pl .dockhead .dktools [data-k="mx.stage"] { width: 30px; padding: 0 !important; justify-content: center } .dockhead:has([data-k="mx.stage"]) > .dkof { width: 126px } }
-.mxtop [data-k="mx.stage"] { display: flex; align-items: center; gap: 6px; min-height: var(--tap); font-weight: 600 }
+.dktools [data-k="mx.stage"], .dktools [data-k="mx.cube"] { display: flex; align-items: center; gap: 6px } .dktools [data-k="mx.stage"] svg, .dktools [data-k="mx.cube"] svg { flex: none }
+@container dock (max-width: 1350px) { .dktools [data-k="mx.stage"] b, .dktools [data-k="mx.cube"] b { display: none } .pl .dockhead .dktools [data-k="mx.stage"], .pl .dockhead .dktools [data-k="mx.cube"] { width: 30px; padding: 0 !important; justify-content: center } .dockhead:has([data-k="mx.stage"]) > .dkof { width: 126px } }
+.mxtop [data-k="mx.stage"], .mxtop [data-k="mx.cube"] { display: flex; align-items: center; gap: 6px; min-height: var(--tap); font-weight: 600 }
 .pl .sg-pick { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px } .sg-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .sg-side h4 { margin: 6px 0 0; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--c) }
+.sg.sg-cube { flex: 0 0 min(72%, 900px) }
 /* ---- a phone: the floor the width of it, and the room underneath */
 .sg.small { flex-direction: column; min-width: 0; height: auto }
 .small .sg-box { height: 420px; flex: none } .small .sg-house { padding: 24px 24px 18px }
@@ -46,4 +47,4 @@
 /* (a pan that is a place on the stage has the stage's sign) */
 .pl .mxst .panr .rg-pic { display: grid; width: 21px } .pl .mxst .panr .rg-pic + b { padding-inline-start: 0 }
 .pl .sg-m:focus-visible { outline-offset: 0 }
-[data-k="mx.stage"] b { font-weight: inherit }
+[data-k="mx.stage"] b, [data-k="mx.cube"] b { font-weight: inherit }

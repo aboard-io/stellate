@@ -12,7 +12,7 @@ const CHECK = process.argv.includes('--check');
 // in the order the lists show them. (general-midi: an extra, not a demo. It needs 9 MB the page fetches when the card is put in)
 const KINDS = {
   demo: ['river', 'new-river'],
-  showcase: ['acid-jam', 'trance-gate', 'choir', 'hymn', 'euclid', 'fifty-hertz', 'channel-88', 'karaoke-mall', 'necklaces', 'fugue', 'acid-line', 'matrix-room', 'matrix-motor',
+  showcase: ['acid-jam', 'trance-gate', 'choir', 'hymn', 'spem-in-alium', 'euclid', 'fifty-hertz', 'channel-88', 'karaoke-mall', 'necklaces', 'fugue', 'acid-line', 'matrix-room', 'matrix-motor',
     'six-in-a-room', 'quarterly-results', 'fugue-stellate', 'turnstile', 'first-light', 'night-shift', 'canon-at-the-well', 'glass-house', 'low-water', 'to-be-shown'],
   band: ['band-bossa', 'band-afrobeat', 'band-jazz', 'band-acid-house', 'chant-beat', 'band-river-road'],
   extra: ['general-midi'],
@@ -27,6 +27,7 @@ const ABOUT = {
   'trance-gate': 'A supersaw pad through the TRANCE GATE insert, four on the floor, an offbeat bass and a riser.',
   'choir': 'A hymn in four parts: soprano, alto, tenor and bass sing with pipe organ accompaniment.',
   'hymn': 'Words on the notes: one tune, three verses (a SUB of three variants on the soprano), the alto, tenor and bass singing the soprano\'s words, with pipe organ from the second verse.',
+  'spem-in-alium': 'Thomas Tallis\'s forty-voice motet arranged across sixteen semicircular choir tracks in a stone cathedral hall, with natural dynamic phrasing and an eight-second reverb tail.',
   'euclid': 'Euclidean rhythms against each other: 5 in 16, 7 in 12, 9 in 16, 3 in 7, 5 in 12, 4 in 9, 3 in 8.',
   'band-bossa': 'Built by the band from BOSSA.',
   'band-afrobeat': 'Built by the band from AFROBEAT.',

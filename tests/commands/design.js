@@ -127,7 +127,7 @@ module.exports = (H, assert) => {
       assert(A.scriptPanel()?.cycle,U.spl.err);
       await C.exec('spl.action',{action:'loop'});
       assert.deepEqual(S.validate(M.song),[]);
-      Doc.load(S.migrate(JSON.parse(json(M.song)))); C.exec('sel.set',{idxs:[]});
+      Doc.load(S.readSong(JSON.parse(json(M.song)))); C.exec('sel.set',{idxs:[]});
       await C.exec('spl.recall',{k:0},{confirmed:true});
       assert.deepEqual(A.notesSel(),[1,2]);
     } finally {

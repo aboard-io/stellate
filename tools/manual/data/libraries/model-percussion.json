@@ -1,0 +1,15 @@
+{
+ "about": "Part of the factory model bank for percussion and built models.",
+ "functions": {
+  "model_percussion": {
+   "about": "Looks up a model using the factory patch defaults. Use `model_voice(id)` from `model-bank` for the complete bank.",
+   "params": {
+    "id": "Declaration ID",
+    "base": "Shared patch defaults",
+    "brass": "Brass patch defaults",
+    "sax": "Saxophone patch defaults"
+   },
+   "why": "The model bank supplies all three defaults when it calls this helper"
+  }
+ }
+}

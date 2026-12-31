@@ -166,7 +166,7 @@ export async function renderNote(preset, key, vel, seconds = 3, release = null, 
   const found = named(patches, preset);
   if (!found) throw new Error('no preset named ' + preset);
   const patch = patchEdit ? { ...found.patch, ...patchEdit } : found.patch;
-  call('setSong', JSON.stringify({ tracks: [{ patch, sends: [0, 0, 0] }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, sends: [0, 0, 0] }] }));
   for (let i = 0; i < 50; ++i) m._s88_process(block);
   const n = Math.ceil(seconds * rate / block) * block, out = new Float64Array(n);
   const off = release == null ? -1 : Math.round(release * rate / block) * block;

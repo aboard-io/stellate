@@ -44,7 +44,7 @@ const variants=process.argv[3]==='sweep'?
 for(const [index,[hammer,strike,body,decay]] of variants.entries()){
   const op={...base,pos:base.pos+hammer,posY:base.posY+strike,snap:base.snap+body,damp:base.damp+decay};
   const sound={...patch,ops:[op,...patch.ops.slice(1)]};
-  const song=JSON.stringify({v:4,tracks:[{mode:0,patch:sound}],mix,machine:{dac:'CLEAN'}});
+  const song=JSON.stringify({v:5,tracks:[{mode:0,patch:sound}],mix,machine:{dac:'CLEAN'}});
   const rows=[];
   for(let key=72;key<=108;key+=3)for(const velocity of [48,72,96]){
     e=await engine({wasmBinary});

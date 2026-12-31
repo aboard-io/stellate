@@ -331,10 +331,10 @@ function work(region, thing) {
     if (box.querySelector('.bounce-form')) box.replaceChildren();
     if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box, null, tab);
     // (a bus is a chain of devices, on the Map as in the song)
-    if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id);
+    if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id, 'effects');
     if (tab === 'sound' && t != null && S().tracks[t]?.patch?.instrument)
       return g.DV.draw(box,null,tab);
-    if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|mods|effects|mix)$/.test(tab)) return g.work(tab, box, card);
+    if (!/^(sound|mods|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box, null, tab);
     // (which rows have room is known when the strips are drawn, and the head of the dock says it)
     const was = g.MX.says();
@@ -627,14 +627,20 @@ const entryBody = (box, thing) => ({ rest: () => notSeen(box, thing.id), ...W.S8
   g, data, pictures, type, pressed: performance.now() - (pressed?.when || -1e4) < 700,
   open: (n, entry) => enter(entry),
   like: entry => finder.like({ id: entry.id }, () => toWorld('#map/in/' + encodeURIComponent(thing.id))),
-  // (another song is seen whole, and another sound where it is now)
+  // (another song is seen in Arrange, and another sound where it is now)
   done({ whole, track }) {
     close(thing.id);
-    if (whole) return A.nav.all();
+    if (whole) return songChosen();
     if (track != null) g.U.t = track;
     app.go(track == null ? 'all' : `t${track}.sound`);
   },
 }) });
+/** A song was chosen: what it was chosen in goes away, and Arrange shows the song. */
+function songChosen() {
+  if (small()) finder.close(); else finder.finish();
+  leave();
+  if (viewNow() !== 'classic') shell('classic');
+}
 /** to a place of the library's own, by its address */
 function toWorld(hash) {
   const [, way, id] = /^#map\/(?:(at|in)\/)?(.*)$/.exec(hash), q = Where.split(id), at = decodeURIComponent(q.at);
@@ -829,6 +835,8 @@ const dockPage = {
     if (small() && !finder.shut) finder.close();
     g.TR.openAt(tab, g.U.t);
   },
+  /** away with the face of one effect, which lies over the grid it was opened from */
+  toGrid() { if (W.S88FxFace.now) W.S88FxFace.close(true); },
   close() { if (isWhole()) shell('classic'); g.U.shut = true; g.paint(); },
   whole() { shell(isWhole() ? 'classic' : 'tall'); },
 };
@@ -1444,7 +1452,6 @@ function newPlugin() {
     .map(([tab, q]) => [tab, kind(q.name(), q.color, q.sign, work, { height: 404 })]));
   for (const [name, q] of Object.entries(Places.ROWS)) editors[name] = kind(q.name(), q.color, q.sign, row);
   for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
-  for (const [name, [width, height]] of Object.entries(Places.PANELS)) Object.assign(editors[name].open, { width, height, panel: true });
   // (on the map a stage is only what is drawn on it)
   for (const name of ['notes', 'lines', 'sound', 'mods', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
@@ -1512,12 +1519,7 @@ const finderPage = () => ({
     const [name, at] = n.id.slice('lib/manual/'.length).split('#');
     chapterAt(name, at);
   },
-  /** (another song has the place of the room that was over the last one) */
-  done(gone) {
-    if (!gone) return;
-    leave();
-    if (small()) finder.close();
-  },
+  done(gone) { if (gone) songChosen(); },
   drag: held,
 });
 
@@ -1526,6 +1528,11 @@ async function start() {
   bars = W.S88SurfaceBars.make(g);
   await W.S88Icons.ready();
   B = g.browse = W.S88Browse(g);
+  g.tutorial = {
+    scenes: () => W.S88Video && W.S88VideoPictures ? W.S88Video.project().scenes : [],
+    scene: () => W.S88Video?.at()[1],
+    visit: (/** @type {string} */ address) => W.S88Surface.visit(address)
+  };
   g.pickerSong = { ops: W.S88Ops, doc: Doc };
   g.pickerBase = () => '#' + Where.join(here());
   W.S88InstrumentName?.connect(g);
@@ -1534,7 +1541,7 @@ async function start() {
     openPlace: id => visit(id),
     /** nothing is written in the song yet, and nothing is recorded in it */
     isEmpty: () => S().tracks.every(tr => !tr.clips?.length && tr.patterns.every(p => !p.notes.length)),
-    paint: repaint, tick: 0, trackSaid, enter, leave,
+    paint: repaint, tick: 0, trackSaid, enter, leave, songChosen,
     track: () => S().tracks[g.U.t] || S().tracks[0],
     find: id => finder.open(id, ''), handAt,
     openClip: id => visit(id),
@@ -1737,7 +1744,14 @@ Reflect.set(W.S88App, 'onPage', true);
 if (W.S88Rooms) {
   W.S88Rooms.page = S88Surface.page;
   W.S88Rooms.enter = id => S88Surface.page.enter(id);
+  W.S88Rooms.known = id => S88Surface.known(id);
+  W.S88Rooms.visit = id => S88Surface.visit(id);
+  W.S88App.reference.open = () => W.S88Rooms.enter?.('room:reference');
+  W.S88App.openModel = () => W.S88Rooms.enter?.('room:model');
+  W.S88Rooms.scoresMissing = () => !!W.S88App.scores?.missing();
+  if (W.S88.hosting) W.S88Rooms.addIO();
   W.S88Rooms.roomId = () => S88Surface.room?.id || '';
+  if (W.S88Faults) W.S88Faults.roomId = W.S88Rooms.roomId;
   W.S88Rooms.inRoom = () => !!S88Surface.room;
   W.S88Rooms.inMap = () => /map/.test(S88Surface.app?.shell?.effective || '');
   const daw = Reflect.get(W, 'S88Daw');

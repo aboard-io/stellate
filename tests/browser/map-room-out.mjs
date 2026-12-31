@@ -12,7 +12,7 @@ try {
   await whole(p);
   await p.waitForFunction(() => location.hash === '#map' && S88Surface.page.g.browse.get('room') && document.querySelector('.atlas-cv')?.clientWidth);
   await p.evaluate(() => S88Surface.app.run('place.open', { id: 't0.sound' }).ok);
-  await p.waitForFunction(() => location.hash.startsWith('#t0.sound') && S88Surface.app.state.front === 't0.sound' && document.querySelector('[data-in=panel]') && ![...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map.moving);
+  await p.waitForFunction(() => location.hash.startsWith('#t0.sound') && S88Surface.app.state.front === 't0.sound' && document.querySelector('[data-in=lock]') && ![...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map.moving);
   await p.evaluate(() => S88Surface.page.enter({ ...S88Surface.page.g.browse.get('room'), view: 'sticks-snare' }));
   await p.frameLocator('.room iframe').locator('[data-hud=menu]').waitFor({timeout:60000});
   await p.waitForFunction(() => location.hash.startsWith('#room/sticks-snare'));

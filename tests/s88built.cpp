@@ -62,8 +62,8 @@ std::string song(int m, const Json& desc, bool own, int track = 0) {
     for (int t = 0; t <= track; ++t)
         tracks += std::string(t ? "," : "") + "{\"name\":\"T" + std::to_string(t) + "\",\"mode\":0,\"level\":100,\"pan\":0,\"sends\":[0,0,0],\"follow\":\"OFF\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":100,\"slop\":0,\"ops\":[{" + op +
                   "},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mod\":[]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}";
-    return "{\"v\":3,\"name\":\"B\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":100,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[" + tracks +
-           "],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"fx\":[{\"type\":\"HALL\",\"ret\":0},{\"type\":\"ECHO\",\"ret\":0},{\"type\":\"ENSEMBLE\",\"ret\":0}]}";
+    return "{\"v\":5,\"name\":\"B\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":100,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[" + tracks +
+           "],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"buses\":[]}";
 }
 struct BuiltTake { std::vector<double> y; long allocs = 0; double ns = 0; bool finite = true; double peak = 0; };
 // a song played live: keys pressed at the start (each at vel), let go at `off` seconds, `secs` in all

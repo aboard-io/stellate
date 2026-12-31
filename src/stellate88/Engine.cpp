@@ -309,6 +309,19 @@ void Engine::prepare(double rate, int block) {
     bridgeBuf.assign(size_t(numTracks * maxBlock), 0.f);
     woodBuf.assign(size_t(numTracks * numOps * maxBlock), 0.f);
     for (int m = 0; m < kind::BOWED_ALL; ++m) wood::make(*woods[size_t(m)], m, sr);
+    // Haegeum: small wooden face. Short resonances add to the bridge
+    // radiation. Its two silk strings share the tuning in Bowed.cpp.
+    static constexpr wood::Mode face[] = {
+        {337, 5, .42f, .06f}, {512, 6, .45f, -.08f}, {685, 5, .8f, .04f},
+        {864, 7, .32f, -.1f}, {1220, 6, .36f, .08f}, {1480, 6, .95f, -.08f},
+        {1740, 7, .84f, .07f}, {2660, 5, .42f, -.04f}
+    };
+    wood::Mode silk[2 * wood::partials]{};
+    for (int i = 0; i < 2; ++i) for (int h = 1; h <= wood::partials; ++h)
+        silk[i * wood::partials + h - 1] = {(i ? 391.995f : 261.626f) * float(h), 70.f + 10.f * float(h), .14f / float(h), i ? .08f : -.08f};
+    auto& box = *woods[haegeumBody];
+    wood::make(box, face, 8, silk, 2 * wood::partials, sr, 1.);
+    box.bowed = true;
     for (auto& rt : trk) for (auto& s : rt.wood) { s.rest(); s.model = -1; }
     trackBuf.assign(size_t(numTracks * 2 * maxBlock), 0.f);
     vblocks.clear(); // four voices' control blocks for a whole block, and the reference's one
@@ -339,6 +352,7 @@ void Engine::prepare(double rate, int block) {
     keyScratch.assign(size_t(numTracks * 2 * maxBlock), 0.f);
     ownKey.assign(size_t(maxBlock), 0.f);
     silence.assign(size_t(maxBlock), 0.f);
+    voiceFeed.assign(size_t(maxBlock), 0.f);
     busP.assign(size_t(numTracks * maxBlock), 0.f); // ---- CHIP (63.1): the CONSOLE bus
     busT.assign(size_t(numTracks * maxBlock), 0.f);
     for (auto& d : busDc) d[0] = d[1] = 0;
@@ -399,7 +413,8 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         newest.store(s->serial, std::memory_order_release); // (first: the audio thread takes up no part until this song is the one it plays)
         if (cur != nullptr && (cur->song.name != s->song.name || cur->song.seed != s->song.seed)) remixAsked = 0; // (another song)
         const bool atOnce = ONE_THREAD && !s->atBar && (cur == nullptr || cur->performance != s->performance || !playing || cur->song.name != s->song.name || cur->song.seed != s->song.seed);
-        seat(s->song, atOnce);      // (Parts.cpp)
+        seat(s->song, atOnce, seatedPerformance != s->performance);
+        seatedPerformance = s->performance;
         dropParts(s->song, atOnce);
         left_.clear();
         coming_ = s->coming.fits() ? s->coming : Need(); // (if not even they fit, the notes have what there is)
@@ -592,6 +607,9 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     takeParts(); // (Parts.cpp)
     // The first snapshot has no previous performance to compare with.
     if (!held || opening || (!playing && another)) seedStreams(cur->song.seed);
+    // Stop and open can precede even the first snapshot. An initial
+    // edit (performance zero) still allows a free-running insert.
+    if (!held && p->performance != 0 && !playing) hushInserts();
     if (opening) {
         clearLive();
         allOff();
@@ -1559,9 +1577,9 @@ void Engine::hushInserts(bool mute) {
 // every line in the mix that keeps a past, cleared (Process.cpp: a NaN that got past the stages' own checks). The delays
 // the PDC holds stay as they are, and so do the takes and loops
 void Engine::healAll(bool opening) {
-    // A new song starts like the first one. Its live controls and
-    // delay compensation must work before Play.
-    hushInserts(!opening);
+    // Reopening while stopped must not restart a self-sounding USER
+    // insert. Play or a live key releases the hush as usual.
+    hushInserts(!opening || !playing);
     trim.reset();
     for (int t = 0; t < numTracks; ++t) {
         eqs[t].reset(); strips[t].reset(); if (places[t]) places[t]->reset(); convs[t].reset();
@@ -1570,6 +1588,7 @@ void Engine::healAll(bool opening) {
     }
     for (auto& r : busRuns) if (r) r->reset();
     for (auto& q : stagers) if (q) q->reset();
+    for (auto& q : stageVoices) if (q) q->reset();
     if (stageRoom) stageRoom->reset();
     for (auto& o : opOuts) if (o) for (auto& s : o->strip) s.reset();
     std::fill(subTapBuf.begin(), subTapBuf.end(), 0.f);
@@ -1582,6 +1601,7 @@ void Engine::healAll(bool opening) {
     for (auto& r : pdcOp) for (auto& q : r) wipe(q);
     for (auto& l : stemLate) if (l) clear(*l);
     for (auto& q : pdcTrack) wipe(q);
+    for (auto& q : pdcVoiceSend) wipe(q);
     if (busLates) for (auto& q : busLates->all) clear(q->line);
     if (cur != nullptr) eachInsert(cur->song, [&](InsertRow& r, int) { for (InsertSlot& s : r) if (s.at) wipe(s.at->key); });
     for (auto& r : pdcPad) for (auto& q : r) wipe(q);
@@ -1710,16 +1730,25 @@ bool Engine::renderWood(int t, int i0, int i1) {
     for (int k = 0; k < numOps; ++k) {
         const Op& o = P.ops[size_t(k)];
         wood::State& s = rt.wood[size_t(k)];
-        const int which = o.type == OP_PHYS ? kind::woodOf(o.wave) : -1;
+        const bool silk = o.type == OP_PHYS && o.construction == Op::Construction::Haegeum;
+        const int which = silk ? haegeumBody : o.type == OP_PHYS ? kind::woodOf(o.wave) : -1;
         const bool on = how > 0 && which >= 0 && o.level > 0;
         if (on && s.model != which) { s.rest(); s.model = which; }
         if (!on && !s.ringing()) continue;
         unsigned busy = 0;
-        if (on && which < 4) for (int i = 0; i < numVoices; ++i) { // (the others' open strings are too many to be stopped)
+        int held = 0;
+        uint64_t touchUntil = 0;
+        if (on && (which < 4 || silk)) for (int i = 0; i < numVoices; ++i) { // (the others' open strings are too many to be stopped)
             const Voice& v = voices[size_t(t * numVoices + i)];
-            if (v.on && v.held) busy |= 1u << int((strings::Body::notch(which + 1, reg(t, v.note)) + 1) * 1.5f + .5f);
+            if (!v.on || !v.held) continue;
+            ++held;
+            const auto& g = v.gesture;
+            const int step = std::abs(v.note - g.previous);
+            if (g.previous >= 0 && g.travel == 0 && g.join != JOIN_SLUR && step > 0 && step <= 5)
+                touchUntil = g.start + uint64_t(.09 * sr);
+            busy |= 1u << (silk ? int(v.note >= 67) : int((strings::Body::notch(which + 1, reg(t, v.note)) + 1) * 1.5f + .5f));
         }
-        const float pan = std::clamp(o.pan / 64.f, -1.f, 1.f), body = o.dens / 50, open = o.breath * o.breath / 2500; // (OPEN at 50: the level in WoodTables.h)
+        const float pan = std::clamp(o.pan / 64.f, -1.f, 1.f), body = o.dens / (s.model == haegeumBody ? 315.f : 50.f), open = o.breath * o.breath / 2500; // (OPEN at 50: the level in WoodTables.h)
         for (int a = i0; a < i1; a += CTL) {
             const int n = std::min(CTL, i1 - a);
             float x[CTL] = {}, l[CTL] = {}, r[CTL] = {};
@@ -1729,7 +1758,20 @@ bool Engine::renderWood(int t, int i0, int i1) {
                 left[a + i] = -side; right[a + i] = side;
             }
             else if (on) for (int i = 0; i < n; ++i) x[i] = woodBuf[size_t((t * numOps + k) * maxBlock + a + i)];
-            s.run(*woods[size_t(s.model)], x, l, r, n, body, open, busy, sr);
+            const auto& voice = *woods[size_t(s.model)];
+            // Muting the drive alone leaves a sympathetic open string
+            // ringing at the previous pitch. On a solo step, the hand
+            // brushes those strings briefly. The plates keep ringing.
+            const uint64_t now = sampleClock + uint64_t(a);
+            if (held == 1 && open > 0 && P.player > 0 && now < touchUntil && microtonal(t)) {
+                const double samples = double(std::min(uint64_t(n), touchUntil - now));
+                const float keep = float(s88m::exp(-32. * std::min(1., P.player / 50.) * samples / sr));
+                for (int j = voice.woodN; j < voice.n; ++j) {
+                    s.re[j] *= keep;
+                    s.im[j] *= keep;
+                }
+            }
+            s.run(voice, x, l, r, n, body, open, busy, sr);
             for (int i = 0; i < n; ++i) { left[a + i] += l[i] * (1 - pan); right[a + i] += r[i] * (1 + pan); }
         }
         any |= s.ringing();
@@ -1758,9 +1800,14 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         for(const auto& op:patch.ops)if(op.level>0 && (family=strings::Body::profile(patch,op)))break;
     }
     plate.prepare(family,sr);
+    StageVoices* vpStage = stageVoices[t].get();
+    if (vpStage && !vpStage->active) vpStage = nullptr;
+    const auto playVoice = [&](Voice& v, int begin, int end) {
+        return renderVoice(v, begin, end, vpStage ? vpStage->slot(v.placeIndex) : nullptr);
+    };
     const auto renderSpan=[&](int begin,int end) {
         // Group rendering advances envelopes by whole control blocks.
-        const bool vectorize = simdOn && !tr.seq.patched;
+        const bool vectorize = simdOn && !tr.seq.patched && vpStage == nullptr;
         const bool useSimd = vectorize && tr.mode == MODE_POLY && !para;
         Voice* group[4];
         int ng = 0, gsnd = -1; // (a group's voices play one sound's patch)
@@ -1777,13 +1824,13 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
                 continue;
             }
             if (ng > 0) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; } // (the voices' order)
-            const float pk = renderVoice(v, begin, end);
+            const float pk = playVoice(v, begin, end);
             if (pk > peaks[t]) peaks[t] = pk;
         }
         if (ng > 0) peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end));
         if (para) { // the keys' ghosts (a steal's 4 ms) go through it too; then the one filter and the one VCA
-            for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; if (v.on && v.layer < 0) { any = true; renderVoice(v, begin, end); } }
-            paraShared(t, begin, end);
+            for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; if (v.on && v.layer < 0) { any = true; playVoice(v, begin, end); } }
+            if (!vpStage) paraShared(t, begin, end);
         }
         // the MANGLE operators' layers: their voices, four at a time when they can (a group: one layer of one sound)
         ng = 0;
@@ -1802,7 +1849,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
                 continue;
             }
             if (ng > 0) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
-            peaks[t] = std::max(peaks[t], renderVoice(v, begin, end));
+            peaks[t] = std::max(peaks[t], playVoice(v, begin, end));
         }
         if (ng > 0) peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end));
         for (int g = 0; g < numGhosts; ++g) {
@@ -1810,7 +1857,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             if (!v.on || (para && v.layer < 0)) continue;
             any = true;
             if (padRoute && v.pad >= 0 && v.pad < maxPads && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; renderPadVoice(v, t, begin, end); }
-            else renderVoice(v, begin, end);
+            else playVoice(v, begin, end);
         }
     };
     // a NET operator's shared units (Net.h): sixteen samples of the voices, then the instrument they all play
@@ -1843,7 +1890,21 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         plate.finish(end-begin);
     }
     any |= renderWood(t, i0, i1);
+    // During a handover keep the original sound beside the placed sum.
+    // The singer supplies her own plain mix (including the choir's width).
+    if (vpStage && (vpStage->weight[size_t(i0)] < 1 || vpStage->blend < 1)) {
+        for (size_t k = 0; k < vpStage->at.size(); ++k) {
+            const float* x = vpStage->slot(int(k));
+            for (int c : { 0, maxBlock }) for (int i = i0; i < i1; ++i)
+                vpStage->plain[size_t(c + i)] += x[c + i];
+        }
+    }
     any |= renderSinger(t, i0, i1);
+    if (vpStage) {
+        float* l = trackBuf.data() + t * 2 * maxBlock;
+        any |= vpStage->render(stageRoom->space, stageBeatsNow, stageSecNow, l, l + maxBlock, voiceFeed.data(), i0, i1);
+        if (para) paraShared(t, i0, i1);
+    }
     // a split pad's own DC blocker and converter (its individual output), as the track's below
     for (int p = 0; padSplit[t] >> p; ++p) {
         if (!((padSplit[t] >> p) & 1)) continue;

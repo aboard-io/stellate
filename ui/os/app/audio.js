@@ -85,6 +85,7 @@ A.openRecorded = ({ song, media }, current, open) => {
   if (!media?.length) return Promise.resolve(current() && open(song));
   const accept = async () => {
     if (!current()) return false;
+    const checked = window.S88Schema.readSong(song);
     await /** @type {any} */ (window).S88Takes?.ready();
     if (!current()) return false;
     importing = true;
@@ -93,7 +94,7 @@ A.openRecorded = ({ song, media }, current, open) => {
       const map = await M.audioIn(media);
       const missing = media.find(m => !map[m.id]);
       if (missing) throw Error('There is no room for the recording ' + missing.name);
-      opened = current() && open(L.remapMedia(O.clone(song), map));
+      opened = current() && open(L.remapMedia(checked, map));
       return opened;
     } finally {
       importing = false;

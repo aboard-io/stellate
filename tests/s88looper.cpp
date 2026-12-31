@@ -239,10 +239,10 @@ void freeTests() {
 // ---------------------------------------------------------------- through the engine
 constexpr int BLOCK = 64;
 std::string song() { // (track 0 KEYS, track 1 TAPE an AUDIO track)
-    return "{\"v\":3,\"name\":\"L\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,"
+    return "{\"v\":5,\"name\":\"L\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,"
            "\"tracks\":[{\"name\":\"KEYS\",\"mode\":0,\"level\":100,\"pan\":0,\"inserts\":[],\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]},"
            "{\"name\":\"TAPE\",\"mode\":4,\"level\":100,\"pan\":0,\"inserts\":[],\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}],\"clips\":[]}],"
-           "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":8}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+           "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":8}],\"buses\":[]}";
 }
 
 // UNDO as a stack (61.5): eight layers off and back on a short loop, byte for byte; the ninth pushes the oldest out;

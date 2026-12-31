@@ -66,6 +66,7 @@
     "S88Rhythm",
     "S88Abc",
     "S88Automata",
+    "S88TheoryShelf",
     "S88World",
     "S88Line",
     "S88Changes",
@@ -98,6 +99,7 @@
     "rhythm.js",
     "abc.js",
     "automata.js",
+    "../../generators/shelf.js",
     "world.js",
     "scales.js",
     "line.js",
@@ -241,7 +243,6 @@
     "S88Company", "S88Returns", "S88Played",
     "S88Ensemble",
     "S88Scales",
-    "S88TheoryShelf",
     "S88Comping",
     "S88Flow",
     "S88Melody",
@@ -266,7 +267,6 @@
     "generators/comping.js",
     "generators/beat.js",
     "generators/flow.js",
-    "generators/shelf.js",
     "generators/scales.js",
     "generators/ensemble.js",
     "generators/company.js",
@@ -474,7 +474,7 @@
     "S88Solid",
     "S88SolidLib",
     "S88Notation",
-    "S88InstrumentPhotos", "S88Instruments"
+    "S88InstrumentPhotos", "S88InstrumentPoints", "S88Instruments"
    ],
    "uses": [
     "engine",

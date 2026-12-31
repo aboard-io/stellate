@@ -50,7 +50,11 @@ const cpp = banner+'\n'+
 const model = read('ui/model.js');
 const begin = model.indexOf(banner), end = model.indexOf('M.REMIX_LENGTHS =');
 if (begin<0 || end<begin) throw Error('Missing model table markers');
-const js = banner+'\nM.TX_OPS = '+JSON.stringify([...ops])+';\nM.TRANSITIONS = [\n'+pads.map(({name,icon,pad,colour,tip,op})=>'  '+JSON.stringify({name,icon,pad,colour,tip,op})+',').join('\n')+'\n];\nM.REMIX_MODES = M.TRANSITIONS.map(t => t.name);\n';
+const js = banner+'\nM.TX_OPS = '+JSON.stringify([...ops])+';\nM.TRANSITIONS = [\n'+pads.map(({name,icon,pad,colour,op}) => {
+  const id = 'model-transition-' + name.toLowerCase().replaceAll(' ', '-');
+  const data = JSON.stringify({name,icon,pad,colour,op}).slice(0,-1);
+  return `  ${data}, get tip() { return window.S88L10n?.t('${id}') ?? ''; } },`;
+}).join('\n')+'\n];\nM.REMIX_MODES = M.TRANSITIONS.map(t => t.name);\n';
 for (const [path,text] of [['ui/model.js',model.slice(0,begin)+js+model.slice(end)],['src/stellate88/Transitions.inc',cpp]]) {
   if (process.argv.includes('--check')) { if(read(path)!==text) throw Error(path+' needs npm run spl:index'); }
   else writeFileSync(file(path),text);

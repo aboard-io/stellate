@@ -219,7 +219,7 @@ D.tracks = (p, E, base = 0) => D.TRACKS.map((T, t) => {
   const m = M(), x = p.tracks[t], tr = m.newTrack(base + t, { name: T.name + ' 85', follow: 'OFF', ...(t === 3 ? { mode: 3, kit: D.kit(x.code) } : { mode: 0, patch: D.patch(t, x.code) }) });
   tr.dac = '8-BIT'; tr.level = VOLUME(x.level); tr.mute = x.mute ? 1 : 0; tr.pan = 0; tr.sends = [0, 0, 0]; tr.inserts = []; tr.color = ['SKY', 'YELLOW', 'PINK', 'GREEN'][t]; tr.cur = 0;
   if (t === 2) tr.lang = 'EN';
-  tr.patterns = p.pats.map((q, i) => { const o = m.newPattern(D.letter(i), q.len); o.notes = q.notes[t].map(n => engineNote(t, n)); return E ? E.pattern3(o) : o; });
+  tr.patterns = p.pats.map((q, i) => { const o = m.newPattern(D.letter(i), q.len); o.notes = q.notes[t].map(n => engineNote(t, n)); return E ? E.fillPattern(o) : o; });
   return tr;
 });
 /** the piece alone, a scene a pattern and a section a place in the chain */

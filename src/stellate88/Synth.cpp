@@ -284,7 +284,7 @@ static bool functionWord(const std::string& w0) {
     return false;
 }
 
-static void choirSetup(ChoirSetup& cs, const Op& o, const Patch& P, int note, const Song& song, float vel, bool phrase, float lenMs) {
+static void choirSetup(ChoirSetup& cs, bool precise, const Op& o, const Patch& P, int note, const Song& song, float vel, bool phrase, float lenMs) {
     cs.singers = std::min(o.choir, Choir::maxSingers);
     cs.harmony = o.harmony;
     cs.voiceType = o.voiceType;
@@ -296,11 +296,11 @@ static void choirSetup(ChoirSetup& cs, const Op& o, const Patch& P, int note, co
     cs.rate = P.speech.rate;
     cs.size = P.speech.size;
     cs.glide = P.speech.glide;
-    cs.scatter = o.scatter;
+    cs.scatter = precise ? 0.f : o.scatter;
     cs.spread = o.spread;
     cs.blend = o.blend;
     cs.inhale = o.inhale;
-    cs.scoop = o.scoop;
+    cs.scoop = precise ? 0.f : o.scoop;
     cs.len = o.len;
     cs.vel = vel;
     cs.phrase = phrase;
@@ -369,6 +369,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     const bool layer = vi >= numVoices; // (a MANGLE operator's layer: the track's glide and accents are its own voices')
     insHush[t] = false; busHush = false; // (a note: the track's designs heard again, Engine::hushInserts)
     v.on = true;
+    v.placeIndex = vi % numVoices;
     v.by = rt.nextBy >= 0 ? rt.nextBy : t;
     v.pedalWaiting = v.laneCaught = v.posted = false;
     v.says = sayAll;
@@ -721,7 +722,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             const Op& o = P.ops[size_t(i)];
             if (!isSingingOp(o) || !v.choirs[i] || hers(v, P, o)) continue; // (THE SINGER's own line sings)
             ChoirSetup cs;
-            choirSetup(cs, o, P, reg(v.t, note), cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0, std::max(rt.nextLen, 0.f) * 15 / std::max(1.f, float(bpm)) * 1000);
+            choirSetup(cs, microtonal(v.t), o, P, reg(v.t, note), cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0, std::max(rt.nextLen, 0.f) * 15 / std::max(1.f, float(bpm)) * 1000);
             cs.seed = rnd(t);
             if (sw != nullptr) { cs.stress = sw->stress; cs.content = !functionWord(sw->whole.empty() ? sw->word : sw->whole); }
             sing(v, i, v.released, cs);
@@ -921,7 +922,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
                 const Op& o = P.ops[size_t(vo)];
                 if (!isSingingOp(o) || !v.choirs[vo] || hers(v, P, o)) continue;
                 ChoirSetup cs;
-                choirSetup(cs, o, P, reg(v.t, note), cur->song, float(vel) / 127.f, false, std::max(rt.nextLen, 0.f) * 15 / std::max(1.f, float(bpm)) * 1000);
+                choirSetup(cs, microtonal(v.t), o, P, reg(v.t, note), cur->song, float(vel) / 127.f, false, std::max(rt.nextLen, 0.f) * 15 / std::max(1.f, float(bpm)) * 1000);
                 cs.seed = rnd(v.t);
                 if (wd != nullptr && !melisma) { cs.stress = wd->stress; cs.content = !functionWord(wd->whole.empty() ? wd->word : wd->whole); }
                 sing(v, vo, false, cs);
@@ -973,10 +974,10 @@ void Engine::release(Voice& v, bool fast) {
 }
 
 // ====================================================================== render
-float Engine::renderVoice(Voice& v, int i0, int i1) {
+float Engine::renderVoice(Voice& v, int i0, int i1, float* place) {
     if (const auto& map = basePatchOf(v).sampler) {
         auto& rt = trk[size_t(v.t)];
-        float* l = (currentVoiceOut() ? currentVoiceOut() : &trackBuf[size_t(v.t * 2 * maxBlock)]) + i0;
+        float* l = (place ? place : currentVoiceOut() ? currentVoiceOut() : &trackBuf[size_t(v.t * 2 * maxBlock)]) + i0;
         bool sounding = false;
         const float peak = rt.sampler.render(*map, cur->bank, v.age, sr, rt.sampler.bend, l, l + maxBlock,
             i1 - i0, v.fade, v.fadeStep, sounding, v.last);
@@ -1008,7 +1009,7 @@ float Engine::renderVoice(Voice& v, int i0, int i1) {
                 b.opLv0[k] = v.bowFrom[k];
             }
         }
-        peak = std::max(peak, renderScalar(v, b, i));
+        peak = std::max(peak, renderScalar(v, b, i, place));
         if (strings) v.bowAt = (v.bowAt + b.n) % CTL;
     }
     voiceFlush(v);
@@ -1500,7 +1501,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             }
             cc.growl = o.growl; cc.fry = o.fry;
             cc.vibRate = o.vibRate; cc.vibDepth = P.speech.vib / 100 * 0.5f; cc.vibDelay = o.vibDelay; cc.vibReg = o.vibReg;
-            cc.overshoot = o.overshoot; cc.diction = o.diction; cc.legato = o.legato;
+            cc.overshoot = microtonal(v.t) ? 0.f : o.overshoot; cc.diction = o.diction; cc.legato = o.legato;
             cc.just = o.just; cc.spread = o.spread; cc.blend = o.blend; cc.stage = o.stage; cc.whistle = o.whistle; cc.wharm = o.wharm; cc.shape = o.shape;
             cc.cons = (o.type == OP_BUILT) ? 0.55f : (o.cons / 100.f);
             cc.rate = P.speech.rate; cc.glide = P.speech.glide;
@@ -1515,12 +1516,14 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             else allDone = false;
             if (vo != v.choirOp) continue;
             const Singer& g0 = ch.singer(0); // (the screen's singer: the first section's)
-            st.speechF1 = g0.f1;
-            st.speechF2 = g0.f2;
-            ch.areaNow(0, st.speechArea, st.speechVelum);
-            st.speechVoice = g0.now.av;
+            auto& pic = picture[v.t];
+            pic.ready = true;
+            pic.f1 = g0.f1;
+            pic.f2 = g0.f2;
+            ch.areaNow(0, pic.area, pic.velum);
+            pic.voice = g0.now.av;
             const Seg& sg = v.segs ? v.segs[std::clamp(ch.segIndex(), 0, std::max(0, v.nsegs - 1))] : rt.lastVowel;
-            std::memcpy(st.speechK, sg.k, sizeof st.speechK);
+            std::memcpy(pic.phone, sg.k, sizeof pic.phone);
             singer = clampf((g0.f1 - 250) / 500, 0, 1) * 2 - 1;
         }
         if (anyV && allDone) v.spDone = true;

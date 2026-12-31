@@ -11,6 +11,7 @@
 // time, tune, breath and voice, and they share the chord's notes. A group of men and women (`mixed`) is two lines, hers and
 // his: the women sing the upper half of a chord, the men the lower, and a single tune is sung by both, each in their octave.
 #include "VoiceDsp.h"
+#include "Tract.h"
 #include "EngineRt.h"
 #include "SingerLine.h"
 #include <mutex>
@@ -44,10 +45,26 @@ struct singer::TrackLine : Line {
             if (t.type) filter.set(t.type, t.hz, t.res, rate, grit, ramp, t.shape);
             else clear();
         }
-    } first, second;
-    uint64_t until = 0;
+    };
+    struct Path {
+        Stage first, second;
+        uint64_t until = 0;
+        void clear() { first.clear(); second.clear(); until = 0; }
+    } plain;
+    using Paths = std::array<Path, maxVoicePlaces>;
+    std::unique_ptr<Paths> madePaths;
+    std::atomic<Paths*> paths { nullptr };
+    void split() {
+        if (!madePaths) {
+            madePaths = std::make_unique<Paths>();
+            paths.store(madePaths.get(), std::memory_order_release);
+        }
+    }
     TrackLine(double rate, int count, int block) : Line(rate, count), steps(size_t(block)) {}
-    void clear() { first.clear(); second.clear(); until = 0; }
+    void clear() {
+        plain.clear();
+        if (auto* p = paths.load(std::memory_order_acquire)) for (auto& path : *p) path.clear();
+    }
 };
 
 struct Engine::Singers {
@@ -332,6 +349,7 @@ void Engine::provisionSingers(Song& s) {
             auto& own = singers->own[k];
             if (!own) own = std::make_shared<singer::TrackLine>(sr, group ? singer::CHORUS : 1, maxBlock);
             else if (group) own->company();
+            if (group && tr.nVoicePlaces) own->split();
             (k < numTracks ? tr.line : tr.men) = own;
         }
     }
@@ -549,7 +567,35 @@ void Engine::singerRelease(int t, bool now) {
         if (now) line->hush(); else line->letGo();
     }
 }
+void Engine::restTract() {
+    st.speechT = -1;
+    st.speechVoice = st.speechVelum = 0;
+    st.speechF1 = 500;
+    st.speechF2 = 1500;
+    std::fill_n(st.speechArea, 44, 0.f);
+    std::fill_n(st.speechK, sizeof st.speechK, char(0));
+}
+
+// Workers own their track's picture. Publish just one complete picture
+// after dispatch, in the same track order as a serial render.
+void Engine::publishTract() {
+    for (int t = cur->song.nTracks - 1; t >= 0; --t) {
+        const auto& pic = picture[t];
+        if (!pic.ready) continue;
+        st.speechT = t;
+        st.speechVoice = pic.voice;
+        st.speechVelum = pic.velum;
+        st.speechF1 = pic.f1;
+        st.speechF2 = pic.f2;
+        std::copy_n(pic.area, 44, st.speechArea);
+        std::memcpy(st.speechK, pic.phone, sizeof pic.phone);
+        return;
+    }
+    if (st.speechT >= 0) restTract();
+}
+
 void Engine::singersStop() {
+    restTract();
     if (cur == nullptr) return;
     for (size_t k = 0; k < singers->line.size(); ++k) if (singer::Line* line = singers->at(cur->song, k)) line->stop();
 }
@@ -641,8 +687,7 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     auto& level = singers->level[slot];
     singer::TrackLine* line = singers->at(cur->song, slot);
     if (!line) return false;
-    auto& path = *line;
-    if (!line->busy()) { path.clear(); return false; }
+    if (!line->busy()) { line->clear(); return false; }
     TrackRt& rt = trk[size_t(t)];
     const Track& tr = cur->song.tracks[size_t(t)];
     const singer::Card* card = men ? tr.partner.get() : cardFor(tr);
@@ -665,10 +710,29 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
         o = &singers->plain;
     }
     singer::Manners m;
+    m.precise = microtonal(t);
     m.vowel = o->vowel;
     m.breath = (o->breath - 50) * 0.24f;    // 50: as she is; 12 dB either way
     m.effort = (o->effort - 50) / 10 * card->stronger;  // 50: as the card has it
     m.air = o->singRing / 100;
+    // Singer controls are neutral at zero. Bundled scores store zero
+    // explicitly so any chosen length (including 14.8 cm) remains usable.
+    const float baseLen = voiceTypeLen(o->voiceType);
+    m.throat = o->len > 0.5f && baseLen > 0.5f ? clampf(o->len / baseLen, 0.72f, 1.35f) : 1.f;
+    float open = clampf(o->open / 100.f, -1.f, 1.f), tongue = clampf(o->tongue / 100.f, -1.f, 1.f);
+    if (o->vsq > 0.f) {
+        float q1 = 0, q2 = 0, f6[6];
+        tract::squareToQ(o->pos, o->posY, q1, q2);
+        tract::formantsAt(q1, q2, f6);
+        const float pull = clampf(o->vsq / 100.f, 0.f, 1.f);
+        const float sqOpen = clampf(float(s88m::log2(std::max(150.f, f6[0]) / 500.f)) / 0.85f, -1.f, 1.f);
+        const float sqTongue = clampf(float(s88m::log2(std::max(400.f, f6[1]) / 1500.f)) / 0.85f, -1.f, 1.f);
+        open = clampf(open + sqOpen * pull, -1.f, 1.f);
+        tongue = clampf(tongue + sqTongue * pull, -1.f, 1.f);
+    }
+    m.open = open;
+    m.tongue = tongue;
+    m.nasal = clampf(o->nasal / 100.f, 0.f, 1.f);
     m.lead = double(o->cons) / 50;
     m.bend = float(rt.bend) + (v && v->on && v->held && v->layer < 0 && !v->says && v->byHer && v->x.mode != VoiceExpr::NONE ? v->x.now[XD_BEND] : 0.f) + o->singCoarse + o->singFine / 100;
     m.vibrato = { o->vibRate, P.speech.vib / 2, o->vibDelay / 1000 }; // (100: half a semitone either way)
@@ -681,28 +745,35 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     if (o->choir > 1) {
         const bool beside = tr.mixed && menBeside(t) != nullptr;
         m.singers = !beside ? o->choir : men ? o->choir / 2 : (o->choir + 1) / 2;
-        m.scatter = o->scatter / 100; m.detune = o->detune; m.unlike = 2 - o->blend / 50; m.wide = std::min(1.f, o->stage / 50);
+        m.scatter = m.precise ? 0.f : o->scatter / 100; m.detune = o->detune; m.unlike = 2 - o->blend / 50; m.wide = std::min(1.f, o->stage / 50);
     }
     float left = 1 - clampf(o->pan / 64, -1, 1), right = 2 - left;
     const float gain = s88m::pow(10.f, card->gain / 20) * LEVEL * o->level / 100 * P.level / 100;
     left = std::min(left, 1.f) * gain; right = std::min(right, 1.f) * gain;
-    // Early consonants can precede the first key. Follow edits even at rest.
-    if (path.until != sampleClock + uint64_t(i0)) path.clear();
-    const auto rest = [&](auto& stage, int type, float cut, float res, float shape) {
-        stage.set({ type, std::min(20 * s88m::pow(2.0, double(cut) / 127 * 9.8), sr * 0.45),
-                    res / 127, shape / 127 }, sr, P.grit, stage.filter.mode == type ? i1 - i0 : 0);
-    };
-    if (!tr.line || tr.line->steps[size_t(i0)].at != sampleClock + uint64_t(i0)) {
-        rest(path.first, P.filter, P.cut, P.res, P.fshape);
-        rest(path.second, P.filter2, P.cut2, P.res2, P.fshape2);
-    }
-    path.until = sampleClock + uint64_t(i1);
     level = { left, right };
-    float x[256], y[256];
-    for (int i = i0; i < i1; i += 256) {
-        const int n = std::min(256, i1 - i);
-        std::fill_n(x, n, 0.f); std::fill_n(y, n, 0.f);
-        line->add(*card, studio, m, x, y, n, sampleClock - performanceOrigin + uint64_t(i), cur->song.singers, sungIn);
+    auto* vp = stageVoices[t].get();
+    if (vp && !vp->active) vp = nullptr;
+    auto* paths = vp ? line->paths.load(std::memory_order_acquire) : nullptr;
+    singer::VoiceSpatial parts;
+    if (paths) {
+        parts.count = int(vp->at.size());
+        parts.offset = men ? (o->choir + 1) / 2 : 0;
+        m.spatial = &parts;
+    }
+    // A soloist needs only the normal filter path. For a choir the dry
+    // mix keeps its own history through a handover. Each place gets the
+    // same two filter targets, with independent memory for each line.
+    const auto filter = [&](singer::TrackLine::Path& path, float* x, float* y, int i, int n, float* dest) {
+        if (path.until != sampleClock + uint64_t(i)) path.clear();
+        const auto rest = [&](auto& stage, int type, float cut, float res, float shape) {
+            stage.set({ type, std::min(20 * s88m::pow(2.0, double(cut) / 127 * 9.8), sr * 0.45),
+                        res / 127, shape / 127 }, sr, P.grit, stage.filter.mode == type ? i1 - i0 : 0);
+        };
+        if (i == i0 && (!tr.line || tr.line->steps[size_t(i)].at != sampleClock + uint64_t(i))) {
+            rest(path.first, P.filter, P.cut, P.res, P.fshape);
+            rest(path.second, P.filter2, P.cut2, P.res2, P.fshape2);
+        }
+        path.until = sampleClock + uint64_t(i + n);
         for (int j = 0; j < n; ++j) {
             if (tr.line) {
                 const auto& step = tr.line->steps[size_t(i + j)];
@@ -713,11 +784,49 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
             }
             if (path.first.filter.mode) path.first.filter.tick(x[j], y[j]);
             if (path.second.filter.mode) path.second.filter.tick(x[j], y[j]);
-            L[i + j] += x[j] * left; R[i + j] += y[j] * right;
+            dest[i + j] += x[j] * left;
+            dest[maxBlock + i + j] += y[j] * right;
             peaks[t] = std::max(peaks[t], std::max(std::fabs(x[j]), std::fabs(y[j])) * gain);
         }
+        if (i + n == i1) { path.first.filter.flush(); path.second.filter.flush(); }
+    };
+    float x[256], y[256], mono[maxVoicePlaces][256];
+    for (int i = i0; i < i1; i += 256) {
+        const int n = std::min(256, i1 - i);
+        for (int k = 0; k < parts.count; ++k) {
+            parts.mono[k] = mono[k];
+            std::fill_n(mono[k], n, 0.f);
+        }
+        std::fill_n(x, n, 0.f); std::fill_n(y, n, 0.f);
+        line->add(*card, studio, m, x, y, n, sampleClock - performanceOrigin + uint64_t(i), cur->song.singers, sungIn);
+        filter(line->plain, x, y, i, n, vp ? vp->plain.data() : L);
+        if (paths) {
+            for (int k = 0; k < parts.count; ++k) {
+                std::copy_n(mono[k], n, y);
+                filter((*paths)[size_t(k)], mono[k], y, i, n, vp->slot(k));
+            }
+        } else if (vp) {
+            float* dest = vp->slot(0);
+            for (int j = 0; j < n; ++j) {
+                dest[i + j] += x[j] * left;
+                dest[maxBlock + i + j] += y[j] * right;
+            }
+        }
     }
-    path.first.filter.flush(); path.second.filter.flush();
+    if (!men) {
+        uint8_t sndCode = singer::PAU;
+        float voiced = 0, f1 = 500, f2 = 1500;
+        auto& pic = picture[t];
+        if (line->sightNow(m, sndCode, voiced, f1, f2, pic.area, pic.velum)) {
+            pic.ready = true;
+            pic.f1 = f1;
+            pic.f2 = f2;
+            pic.voice = voiced;
+            const char* nm = singer::nameOf(sndCode);
+            std::strncpy(pic.phone, nm ? nm : "", sizeof pic.phone - 1);
+            pic.phone[sizeof pic.phone - 1] = 0;
+        }
+    }
     return true;
 }
 

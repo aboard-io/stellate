@@ -20,7 +20,7 @@
 //   pace(el)            when to draw: due(ms) -> seconds since the last picture, or 0 for not yet. At most 30 pictures a second,
 //                       2 with reduced motion (a still reading, brought up to date), none while EL cannot be seen. due(ms, true) is
 //                       for what a hand is moving, which reduced motion does not slow
-//   of(win)             the same of another window's engine (a lesson's song is not the page's): { level, voices, drone, rack, wave, clock, runs, sounds, alone }
+//   of(win, source)     the same of another window's engine (a lesson's song is not the page's): { level, voices, drone, rack, wave, clock, runs, sounds, alone }
 //   still()             the person asks for less motion
 // Defines window.S88True.
 (function (/** @type {any} */ root) {
@@ -48,16 +48,33 @@ const loud = (/** @type {number} */ level) => Math.max(0, Math.min(1, level * 4)
 const rms = (/** @type {ArrayLike<number> | null} */ x) => { if (!x || !x.length) return 0; let e = 0; for (let i = 0; i < x.length; ++i) e += x[i] * x[i]; return Math.sqrt(e / x.length); };
 
 /** what the engine of WIN says */
-const of = (/** @type {any} */ win) => {
-const M = () => win.S88;
+const of = (
+  /** @type {Window} */ win,
+  /** @type {MeterSource | null} */ source = null
+) => {
+const M = () => source || win.S88Plain?.meters?.source;
 /** one measurement, KIND, of the place that PLACE() says, for as long as it says one: take(d) hears each reading */
-function one(/** @type {() => any} */ place, /** @type {string} */ kind, /** @type {(d: any) => void} */ take) {
-  /** @type {any} */ let stop = null; let key = '', live = false, tried = 0;
+function one(
+  /** @type {() => Parameters<S88Model['watch']>[0] | null} */ place,
+  /** @type {Parameters<S88Model['watch']>[1]} */ kind,
+  /** @type {Parameters<S88Model['watch']>[2]} */ take
+) {
+  /** @type {(() => void) | null} */
+  let stop = null;
+  let key = '', live = false, tried = 0;
   const off = () => { if (stop) stop(); stop = null; key = ''; live = false; };
   const look = () => {
-    const at = place(), now = at ? JSON.stringify(at) : ''; if (now !== key) off(); if (!now || stop || !M() || typeof M().watch !== 'function') return;
+    const at = place(), now = at ? JSON.stringify(at) : '';
+    if (now !== key) off();
+    const engine = M();
+    if (!at || !now || stop || !engine || typeof engine.watch !== 'function') return;
     const t = Date.now(); if (now === key && t - tried < 500) return; tried = t; key = now;
-    try { stop = M().watch(at, kind, (/** @type {any} */ d) => { live = !!d.live; if (live) take(d); }, { hz: 30 }); }
+    try {
+      stop = engine.watch(at, kind, d => {
+        live = !!d.live;
+        if (live) take(d);
+      }, { hz: 30 });
+    }
     catch { stop = null; live = false; /* (eight are measured already: asked again in half a second) */ }
   };
   return { live: () => { look(); return live; }, stop: off };
@@ -82,7 +99,7 @@ function rack(/** @type {() => any} */ place, /** @type {(f: Float32Array) => vo
 /** what the instruments of a track's rack say of themselves beside their sound (src/stellate88/Taps.h, TAP_UNITS): { said(name) -> its numbers or null } */
 function units(/** @type {() => any} */ place) {
   /** @type {any} */ let x = null; const w = one(place, 'units', d => { x = d; });
-  return { ...w, said: (/** @type {string} */ name) => (w.live() && x ? win.S88RackLabs.said(x.frame, x.count, name) : null) };
+  return { ...w, said: (/** @type {string} */ name) => (w.live() && x ? win.S88Plain?.meters?.said?.(x.frame, x.count, name) : null) };
 }
 /** @type {{ context?: () => AudioContext | null, masterScope?: () => Float32Array | null } | null} */
 let audioHost = null;
@@ -95,13 +112,13 @@ function wave(/** @type {() => any} */ place) {
   let rate = 12000;
   return { ...w, get rate() { return rate; }, samples() {
     if (w.live()) {
-      const sr = M().sampleRate?.() || 48000;
+      const sr = M()?.sampleRate?.() || 48000;
       rate = sr / Math.max(1, Math.round(sr / 12000));
       return x;
     }
     const at = place(), W = audioApi(win);
     if (!at || !alone(at.t) || !W?.masterScope) return null;
-    rate = audio()?.sampleRate || M().sampleRate?.() || 48000;
+    rate = audio()?.sampleRate || M()?.sampleRate?.() || 48000;
     return W.masterScope();
   } };
 }
@@ -116,7 +133,8 @@ const alone = (/** @type {number} */ t) => { const E = M(); if (!E || !E.activit
 return { level, voices, drone, rack, units, wave, clock, runs, sounds, alone, setAudio };
 };
 
-/** @type {WeakMap<Element, { on: boolean }>} */ const watched = new WeakMap(); /** @type {any} */ let eye = null;
+/** @type {WeakMap<Element, { on: boolean }>} */ const watched = new WeakMap();
+/** @type {IntersectionObserver | null} */ let eye = null;
 /** EL can be seen: the page is in front, and some of EL is in the window */
 function seen(/** @type {any} */ el, initial = true) {
   const doc = root.document; if (!el || !doc || doc.visibilityState === 'hidden' || !el.isConnected) return false;

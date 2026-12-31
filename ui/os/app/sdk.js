@@ -54,7 +54,7 @@ const PARAM_CATALOG = [
   { param: 'send', scope: 'track', label: 'SPACE', min: 0, max: 100, unit: '%' },
   { param: 'bpm', scope: 'song', label: 'BPM', min: 60, max: 180, unit: ' BPM' },
   { param: 'swing', scope: 'song', label: 'SWING', min: 50, max: 75, unit: '%' },
-  { param: 'master', scope: 'song', label: 'MASTER', min: 0, max: 100, unit: '%' },
+  { param: 'master', scope: 'song', label: 'MAIN', min: 0, max: 100, unit: '%' },
   { param: 'vid.hue', scope: 'video', label: 'VID HUE', min: 0, max: 360, unit: '°' },
   { param: 'vid.bright', scope: 'video', label: 'VID BRIGHT', min: 0, max: 100, unit: '%' },
 ];
@@ -217,7 +217,7 @@ function paramGet(target) {
   }
   if (p === 'master') {
     const v = +(M.song.master == null ? 85 : M.song.master);
-    return { value: clamp(v / 100, 0, 1), display: Math.round(v) + '%', label: String(target.label || 'MASTER').toUpperCase() };
+    return { value: clamp(v / 100, 0, 1), display: Math.round(v) + '%', label: String(target.label || 'MAIN').toUpperCase() };
   }
   if (p === 'vid.hue' || p === 'vid.bright') {
     const ch = /** @type {any} */ (M.song.video && M.song.video.channels && M.song.video.channels[0]);
@@ -1124,7 +1124,7 @@ function llmSpec() {
     '',
     '## All-in-One Instrument & Effect Cartridges (Optional room fields)',
     '- voice: voice_patch(track, preset_or_empty, cutoff_0_1, res_0_1, drive_0_1, space_0_1) | voice_spl(track, title, dsp_spl_code)',
-    '- effect: effect_insert(track, "FUZZLAB"|"FILTERLAB"|"LIMITLAB"|"FREQLAB"|"DELAYLAB"|"VERBLAB"|"MODLAB"|"PITCHLAB"|"BEATLAB", mix_0_100, [p0, p1, p2, p3]) | effect_spl(track, title, effect_spl_code)',
+    '- effect: effect_insert(track, "FUZZLAB"|"FILTERLAB"|"LIMITLAB"|"FREQLAB"|"DELAYLAB"|"VERBLAB"|"MODLAB"|"PITCHLAB"|"BEATLAB"|"LOOPLAB", mix_0_100, [p0, p1, p2, p3]) | effect_spl(track, title, effect_spl_code)',
     '- Multiple tracks: voices: [...], effects: [...]',
     '',
     '## Golden Example (Copy This Structure)',
@@ -1205,7 +1205,7 @@ async function applyCartridgeSound(room) {
       if (Array.isArray(ef.params)) {
         ef.params.forEach((/** @type {number} */ pv, /** @type {number} */ k) => {
           if (pv == null) return;
-          const val = clamp(Math.round(Number(pv)), 0, 100);
+          const val = Math.round(Number(pv)); // insert.param applies each setting’s range
           if (C.can('insert.param', { t: ti, slot, k, value: val })) C.exec('insert.param', { t: ti, slot, k, value: val });
         });
       }

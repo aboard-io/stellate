@@ -50,7 +50,7 @@ test('the kettle rim control changes the balance of modes', async () => {
     const instrument = structuredClone(kettle);
     instrument.controls.rim = rim;
     const tracks = [{ patch: { instrument }, midiCh: 1, sends: [0, 0, 0] }];
-    assert.equal(e.call('setSong', JSON.stringify({ tracks })), true);
+    assert.equal(e.call('setSong', JSON.stringify({ v: 5, tracks })), true);
     e.midi(144, note, 90);
     const { low, high } = measure(e.render(.3).L, 48000);
     colour.push(high - low);
@@ -67,7 +67,7 @@ for (const mode of [0, 1]) {
     /** @param {number} bar @param {number} seed */
     async function score(bar, seed) {
       const e = await engine();
-      const song = { v: 4, bpm: 120, seed, tracks, scenes: [{ id: 's1', pats: [0] }], sections: [{ scene: 's1', bars: 8 }],
+      const song = { v: 5, bpm: 120, seed, tracks, scenes: [{ id: 's1', pats: [0] }], sections: [{ scene: 's1', bars: 8 }],
         mix: { dither: 0, comp: 0, tape: 0, limiter: 0 } };
       assert.equal(e.call('setSong', JSON.stringify(song)), true);
       e.call('transport', { mode: 'SONG' });
@@ -88,7 +88,7 @@ for (const rate of [44100, 48000, 96000]) {
   async function open() {
     const e = await engine(128, rate);
     const tracks = [{ midiCh: 1, patch, sends: [0, 0, 0] }];
-    assert.equal(e.call('setSong', JSON.stringify({ tracks, mix: { dither: 0 } })), true);
+    assert.equal(e.call('setSong', JSON.stringify({ v: 5, tracks, mix: { dither: 0 } })), true);
     return e;
   }
   /** @param {Awaited<ReturnType<typeof open>>} e @param {number} seconds */

@@ -75,7 +75,7 @@ Table: The tabs of the editor
 | Instrument name or **Sound** | [The instrument](sound.md) and its controls. |
 | **Mods** | Sources that move controls on the track. |
 | **FX** | [Effects](effects-rack.md), equalizer and channel. Use the plus button to insert an effect. |
-| **Mix** | [A strip](mixing.md) for each track, bus and the master. |
+| **Mix** | [A strip](mixing.md) for each track, bus and the Main strip. |
 
 To work in the editor:
 
@@ -120,9 +120,9 @@ A lesson, a rack, a studio and a chapter of this manual open in the same way, fr
 
 ## The map
 
-The map shows the whole program on one surface. The song is at the top, from left to right as the sound goes. First come the clips, then the sound of each track and its effects. Their channels, the buses and the master follow. Under the song are the studios, the Library and this manual. A thing is always in the same place, in every song.
+The map shows the whole program on one surface. The song is at the top, from left to right as the sound goes. First come the clips, then the sound of each track and its effects. Their channels, the buses and the Main strip follow. Under the song are the studios, the Library and this manual. A thing is always in the same place, in every song.
 
-![The map: 1 the clips on the bars of the song, 2 the sounds, 3 the effects, 4 the channels, 5 the buses, 6 the master, 7 the studios, 8 the Library, 9 the manual, 10 goes back to the song and its editors](img/studio-window-overview.png)
+![The map: 1 the clips on the bars of the song, 2 the sounds, 3 the effects, 4 the channels, 5 the buses, 6 the Main strip, 7 the studios, 8 the Library, 9 the manual, 10 goes back to the song and its editors](img/studio-window-overview.png)
 
 As you come nearer, each thing shows more. A clip has its name and then its notes. An effect has its name and then two settings, and **+** after the last one adds another. A channel has **M**, **S**, its volume, its pan and what it sends to the buses.
 

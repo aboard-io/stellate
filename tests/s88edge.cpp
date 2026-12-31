@@ -20,7 +20,7 @@ std::string osc(const std::string& f) { return "{\"type\":\"OSC\",\"level\":60,"
 std::vector<float> play(const std::string& ops, const std::vector<int>& notes, double secs, bool simd = true, const std::string& mod = "", double* cpu = nullptr, const std::string& filter = "\"filter\":0") {
     Studio st;
     st.prepare(SR, BL);
-    st.setSong(std::string("{\"v\":4,\"bpm\":120,\"master\":60,\"limits\":{},\"tracks\":[{\"mode\":0,\"level\":80,\"patch\":{\"algo\":11,\"slop\":0,") + filter + ",\"ops\":["
+    st.setSong(std::string("{\"v\":5,\"bpm\":120,\"master\":60,\"limits\":{},\"tracks\":[{\"mode\":0,\"level\":80,\"patch\":{\"algo\":11,\"slop\":0,") + filter + ",\"ops\":["
         + ops + "],\"mod\":[" + mod + "]},\"patterns\":[{\"len\":16,\"notes\":[]}]}],\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0,\"monoBass\":0,\"comp\":0}}");
     st.engine().setSimd(simd);
     std::vector<float> L(BL), R(BL), out;

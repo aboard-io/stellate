@@ -1,6 +1,6 @@
 {
  "title": "Mixer",
- "about": "The tab **Mixer** has a strip for each track, then the buses, then the master. **Effects** and **Sends** at the top show more of each strip.",
+ "about": "The tab **Mixer** has a strip for each track, then the buses, then the Main strip. **Effects** and **Sends** at the top show more of each strip.",
  "address": "#mix",
  "do": [
   "click:Effects",
@@ -36,14 +36,14 @@
    "part": "A strip",
    "name": "The output",
    "range": "Menu",
-   "about": "Sends the track to Master or to a bus.",
+   "about": "Sends the track to Main or to a bus.",
    "on": "/^Output of /"
   },
   {
    "part": "A strip",
    "name": "Add effect",
    "range": "Menu",
-   "about": "Puts an effect at the end of the chain of a track, a bus or the master.",
+   "about": "Puts an effect at the end of the chain of a track, a bus or the Main strip.",
    "on": "/^Add effect to /"
   },
   {
@@ -100,7 +100,7 @@
    "name": "The name",
    "range": "ON, OFF",
    "about": "Chooses the track. A double-click opens its devices.",
-   "on": "/^(Drums|Bass|Keys|Pad|Texture|Lead|Singer|Choir|Voice|Ping-pong|Ensemble|Hall|Master)$/"
+   "on": "/^(Drums|Bass|Keys|Pad|Texture|Lead|Singer|Choir|Voice|Ping-pong|Ensemble|Hall|Main)$/"
   },
   {
    "part": "The buses",

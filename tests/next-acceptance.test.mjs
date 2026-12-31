@@ -185,7 +185,7 @@ test('AC2: Model Lab places .ml-picture first in DOM and visual layout across ed
     };
 
     const specs = Object.values(W.S88InstrumentSpecs);
-    assert.equal(specs.length, 77);
+    assert.equal(specs.length, 170);
     /** @param {ElementStub} el @param {string} cls @returns {ElementStub[]} */
     const findClass = (el, cls) => (el?.attrs?.class === cls ? [el] : [])
       .concat(...(el?.children || []).map(ch => (typeof ch === 'object' ? findClass(ch, cls) : [])));

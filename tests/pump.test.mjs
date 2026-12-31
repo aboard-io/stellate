@@ -24,13 +24,14 @@ const P = more => sheet.params.map(q => { const v = more[q.id]; if (v == null) r
 const real = (key, p) => page.S88Spl.controlNumber(id[key], p[id[key].k] / 100);
 const NOTES = { '2 bars': 8, '1 bar': 4, '1/2': 2, '1/4 dot': 1.5, '1/4': 1, '1/8 dot': 0.75, '1/4 trip': 2 / 3, '1/8': 0.5, '1/8 trip': 1 / 3, '1/16': 0.25, '1/32': 0.125 };
 
+/** @param {(time: number, sample: number) => number} f */
 const put = f => { const n = RATE * 12, x = new Float32Array(n * 2); for (let i = 0; i < n; ++i) x[i * 2] = x[i * 2 + 1] = f(i / RATE, i); const m = take(eng, x, { rate: RATE, name: 'T' }); assert.ok(m > 0); return m; };
 const level = put(() => 0.5), tone = put(t => 0.4 * Math.sin(2 * Math.PI * 55 * t) + 0.1 * Math.sin(2 * Math.PI * 3000 * t));
 const TIMES = [0.5, 0.93, 1.4, 1.55, 2.2, 3.1], kick = put(t => { let v = 0; for (const h of TIMES) if (t >= h) v += 0.8 * Math.exp(-(t - h) / 0.09) * Math.sin(2 * Math.PI * 55 * (t - h)); return v; });
 /** the song: an audio track with the insert, and one more it can hear */
-const song = (inserts, o = {}) => ({ v: 4, name: 'A', bpm: o.bpm || 120, swing: 50, key: 0, scale: 'MINOR', master: 100, seed: 1, micro: [prog], mix: { limiter: 0, consoleOn: 0, gain: 0 },
+const song = (inserts, o = {}) => ({ v: 5, name: 'A', bpm: o.bpm || 120, swing: 50, key: 0, scale: 'MINOR', master: 100, seed: 1, micro: [prog], mix: { limiter: 0, consoleOn: 0, gain: 0 },
   tracks: [{ name: 'PAD', mode: 4, level: 100, pan: 0, patterns: [{ name: 'A', len: 16, notes: [] }], inserts, clips: [{ media: o.media || level, at: 0, lock: 0 }] }, { name: 'KICK', mode: 4, level: 100, pan: 0, patterns: [{ name: 'A', len: 16, notes: [] }], clips: o.kick ? [{ media: kick, at: 0, lock: 0 }] : [] }],
-  scenes: [{ id: 's1', name: 'A', pats: [0, 0] }], sections: [{ scene: 's1', bars: o.bars || 64 }], fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }], ...o.song });
+  scenes: [{ id: 's1', name: 'A', pats: [0, 0] }], sections: [{ scene: 's1', bars: o.bars || 64 }], buses: [], ...o.song });
 const pump = (p, more) => ({ type: 'USER', prog: 0, on: 1, mix: 100, p, ...more });
 function play(inserts, secs, o = {}) {
   eng.call('stop'); eng.call('setSong', JSON.stringify(song(inserts, o))); eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: o.from || 0 });
@@ -44,6 +45,37 @@ const first = x => x.findIndex(v => Math.abs(v) > 1e-2);
 const gains = (p, secs, o) => { const dry = play([pump(P({ ...p, DEPTH: 0 }), o?.slot)], secs, o), wet = play([pump(P(p), o?.slot)], secs, o); return { dry, wet, g: wet.map((v, i) => Math.abs(dry[i]) > 1e-3 ? v / dry[i] : 1) }; };
 /** the sample each dip is lowest at (the middle of its flat bottom, if it has one: its first) */
 const bottoms = (g, floor) => { const at = []; for (let i = 1; i < g.length; ++i) if (g[i] <= floor + 1e-4 && g[i - 1] > floor + 1e-4) { let b = i; while (g[b + 1] < g[b] - 1e-9) ++b; at.push(b); } return at; };
+
+// Switch on during a steady passage. A silent lead-in belongs only at startup.
+// The step later in the clip must come through at the new delay on both paths.
+const change = 128 * 80, marker = change + 4800;
+const passage = put((_, i) => i < marker ? .5 : .25);
+const reference = play([], .4, { media: passage });
+/** @param {Float32Array} x */
+const edge = x => x.findIndex((v, i) => i >= marker && v < .75 * (x[change - 1] ?? NaN));
+const ahead = P({ DEPTH: 0, AHEAD: 5 });
+const through = { mc: 1, code: [] };
+// Silence the wet path to hear only the dry line as its delay changes.
+const silent = { mc: 1, late: { k: 0, lo: 0, hi: 10 },
+  code: [['BSET', 0, 0, 0, 0], ['BSET', 1, 0, 0, 0]] };
+for (const { name, before, after, micro, gain = 1 } of [
+  { name: 'enable bypassed Pump', micro: [prog],
+    before: pump(ahead, { on: 0 }), after: pump(ahead) },
+  { name: 'replace a running zero-latency insert', micro: [prog, through],
+    before: pump(ahead, { prog: 1, mix: 50 }), after: pump(ahead, { mix: 50 }) },
+  { name: 'raise lookahead from zero', micro: [silent], gain: .5,
+    before: pump([0], { mix: 50 }), after: pump([50], { mix: 50 }) },
+]) {
+  const options = { media: passage, song: { micro } };
+  const x = play([before], .4, { ...options, each(/** @type {number} */ i) {
+    if (i === change) eng.call('setSong', JSON.stringify(song([after], options)));
+  } });
+  const level = gain * (reference[change - 1] ?? NaN);
+  const worst = Math.max(...x.slice(change - 1, marker).map(v => Math.abs(v / level - 1)));
+  assert.ok(worst < .01, name + ' disturbed the steady level by ' + worst);
+  assert.equal(edge(x) - edge(reference), 240, name + ' must delay the marker');
+  ok(name + ' keeps the level and delays the next sound');
+}
 
 // ---- on the beat, on its sample
 let far = 0, count = 0;

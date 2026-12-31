@@ -7,8 +7,8 @@ import '../synth-look-data.mjs';
 import { M, C, Doc, A, O, Hosts, engine, init, clone, peak } from '../hosts-kit.mjs';
 
 const need = createRequire(import.meta.url);
-window.S88Plain ||= {};
-for (const name of ['music-labels', 'daw-tracks', 'mod-bar', 'kit/fx-shapes', 'kit/fx-face', 'kit/fx-labs',
+need('../../ui/kit/plain.js');
+for (const name of ['music-labels', 'daw-tracks', 'mod-bar', 'kit/fx-shapes', 'kit/fx-face', 'kit/widgets', 'kit/fx-labs',
   'room/synth-look-console', 'room/desk', 'room/machine', 'room/synth-panel',
   'room/synth-hand', 'room/synth', 'table/things/desk/look'])
   need('../../ui/' + name + '.js');

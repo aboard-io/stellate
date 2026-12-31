@@ -10,6 +10,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
 const { INK } = W.S88DawTracks;
 Object.assign(P.ICONS, {
   stage: { lines: 'M4 5h16l-2.500 8h-11zM6 17a8 3 0 0 0 12 0M9.500 9h.01M14.500 9h.01' },
+  cube3d: { lines: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5' },
   ear: { lines: 'M7 10a5 5 0 0 1 10 0c0 3.500-3.500 4-3.500 7a2.500 2.500 0 0 1-4.800 1M10 10.500a2 2 0 0 1 4 0c0 1.500-1.500 1.500-1.500 3' },
 });
 /** how far an arrow key goes, and with Shift */
@@ -180,19 +181,15 @@ function moving(floor, marks) {
 // ======================================================================= the room, at the side
 const ROOM = { size: v => msg('stage-wide', { value: Math.round(4.2 * 10 ** (v / 100)) }), level: v => W.S88Units.db((v - 50) * 0.24, { sign: true, places: 1 }) };
 /** @type {Record<string, string>} */
-const STAGE_LBL = { size: 'stage-size', walls: 'stage-walls', ear: 'stage-ear', mix: 'stage-mix', level: 'stage-level' };
-/** @type {Record<string, string>} */
-const STAGE_TIP = { size: 'stage-size-tip', walls: 'stage-walls-tip', ear: 'stage-ear-tip', mix: 'stage-mix-tip', level: 'stage-level-tip' };
-/** @type {Record<string, string>} */
 const STAGE_PRESET = { duo: 'stage-preset-duo', quartet: 'stage-preset-quartet', orchestra: 'stage-preset-orchestra', church: 'stage-preset-church', around: 'stage-preset-around', line: 'stage-preset-line' };
 function setting(k) {
-  return range({ id: 'stage.' + k, song: 'stage.' + k, label: msg(STAGE_LBL[k] || 'stage-size'), about: msg(STAGE_TIP[k] || 'stage-size-tip'), min: 0, max: 100, def: St.DEFAULTS[k], value: St.of()[k], color: INK, disabled: !S().stage,
+  return range({ id: 'stage.' + k, song: 'stage.' + k, label: msg('stage-' + k), about: msg(`stage-${k}-tip`), min: 0, max: 100, def: St.DEFAULTS[k], value: St.of()[k], color: INK, disabled: !S().stage,
     format: ROOM[k] || (v => W.S88Units.percent(v)), set: (v, drag) => { act('stage.' + k, { value: Math.round(v) }, drag); if (view) room(view.box); }, done: paint });
 }
 /** the floor's boards are a metre each, and the walls as thick as they give back */
 function room(box) { const q = St.of(); box.style.setProperty('--boards', (4.2 * 10 ** (q.size / 100)).toFixed(2)); box.style.setProperty('--wall', (2 + q.walls / 12).toFixed(1) + 'px'); box.style.setProperty('--ear', (q.ear / 100).toFixed(3)); }
 const pick = (k, label, list, about) => h('button', { type: 'button', class: 'pl-b pl-q sg-pick', 'data-k': 'stage.' + k, 'aria-haspopup': 'menu', title: about, onclick: e => menu(e.currentTarget, list(), { label: about }) }, h('span', null, label), icon('down', 11));
-function sideways(all) {
+function sideways(all, cube = false) {
   const q = St.of(), on = St.on(), gs = S().buses || [], mine = all.find(chosen), at = mine && St.at(mine), home = mine ? homeOf(mine) : 0;
   const row = (k, label, v, lo, format) => { const e = range({ id: 'stage.' + keyOf(mine) + '.' + k, song: place(mine, k), label, about: k === 'pan' ? msg('stage-pan') : msg('stage-depth-tip', { name: nameOf(mine) }), min: lo, max: 100, def: k === 'pan' ? 0 : St.FRONT, mid: k === 'pan', value: v, color: hueOf(mine), format, ofSong: v => v + (k === 'pan' ? home : 0),
     set: (n, drag) => { const to = k === 'pan' ? { x: Math.round(n) } : { depth: Math.round(n) }; put(mine, to, drag); const m = view?.marks.find(m => keyOf(m.a) === keyOf(mine)); if (m) { m.set(St.at(mine)); follow(m); } }, done: paint }); e.setAttribute('aria-label', nameOf(mine) + ', ' + label); return e; };
@@ -201,13 +198,19 @@ function sideways(all) {
       pick('preset', msg('stage-places'), () => Object.keys(St.PRESETS).map(id => ({ label: msg(STAGE_PRESET[id] || 'stage-preset-duo'), go: () => { act('stage.preset', { id }); paint(); } })), msg('stage-preset-tip'))),
     gs.length > 0 && pick('bus', q.bus ? g.busName('bus' + (q.bus - 1)) : msg('stage-whole'), () => [msg('stage-whole'), ...gs.map((_, k) => g.busName('bus' + k))].map((label, value) => ({ label, on: q.bus === value, go: () => { act('stage.bus', { value }); paint(); } })), msg('stage-bus-tip')),
     St.KEYS.map(setting),
-    at && [h('h4', { style: { '--c': hueOf(mine) } }, icon(signOf(mine), 15), h('span', null, nameOf(mine))), row('pan', msg('mixer-place'), at.x, -100, g.panText), row('depth', msg('stage-depth'), at.depth, 0, v => String(Math.round(v)))]);
+    at && !cube && [h('h4', { style: { '--c': hueOf(mine) } }, icon(signOf(mine), 15), h('span', null, nameOf(mine))), row('pan', msg('mixer-place'), at.x, -100, g.panText), row('depth', msg('stage-depth'), at.depth, 0, v => String(Math.round(v)))]);
 }
 
 // ======================================================================= the whole
 function draw(small) {
   const all = St.strips(), kits = all.filter(a => a.t != null && S().tracks[a.t].mode === 3), drums = kits.flatMap(a => apart(a.t) || !U.bus && U.t === a.t ? St.drums(S(), a.t) : []);
-  const each = [...all, ...drums], here = each.filter(whereIs), away = each.filter(a => !whereIs(a)), marks = here.map(a => mark(a, whereIs(a)));
+  const each = [...all, ...drums], here = each.filter(whereIs), away = each.filter(a => !whereIs(a));
+  if (U.stageMode === 'cube' && W.S88SpaceCube) {
+    W.S88Rooms?.need('kit/space-cube.css').catch(error => W.S88Host.say(error.message));
+    view = null;
+    return W.S88SpaceCube.mountStage({ small, each, song: S(), act, paint, St, keyOf, nameOf, signOf, hueOf, chosen, choose, isMute, put, once, side: sideways(each, true) });
+  }
+  const marks = here.map(a => mark(a, whereIs(a)));
   const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lines.setAttribute('aria-hidden', 'true');
   const floor = h('div', { class: 'sg-floor', role: 'group', 'aria-label': msg('stage-floor') }, marks.map(m => m.el)); floor.prepend(lines);
   const wings = h('div', { class: 'sg-wings', title: msg('stage-wings-tip') }, h('small', null, msg('stage-wings')), away.map(a => {
@@ -227,7 +230,7 @@ function draw(small) {
   });
   new W.ResizeObserver(() => { if (view === mine) side(); }).observe(floor);
   moving(floor, marks);
-  return h('div', { class: 'sg' + (small ? ' small' : '') + (St.on() ? '' : ' off') }, h('div', { class: 'sg-main' }, box, wings), sideways(each));
+  return h('div', { class: 'sg' + (small ? ' small' : '') + (St.on() ? '' : ' off') }, h('div', { class: 'sg-main' }, box, wings), sideways(each, false));
 }
 return { draw };
 };

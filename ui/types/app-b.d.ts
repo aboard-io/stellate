@@ -742,6 +742,7 @@ interface S88AppApi {
   cubeScripts(): any[];
   cubeGallery(): any[];
   slider: {
+    layers(): GenreSliderLayerId[];
     source(): { name: string; inferred: boolean };
     monitor(): Song | null;
     target(): GenreSliderTarget;
@@ -846,6 +847,7 @@ interface S88ScoreCreditInput {
   note?: string;
 }
 interface S88ScoresApi {
+  refresh(song: Song, title?: string): Promise<Song>;
   available(): boolean;
   missing(): boolean;
   check(): Promise<boolean>;

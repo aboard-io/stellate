@@ -845,7 +845,7 @@ Table: Arguments of loop.track
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
-| `value` | whole number | Yes |  |  | The track, counted from 0. The value -1 sends the loop to the master strip. |
+| `value` | whole number | Yes |  |  | The track, counted from 0. The value -1 sends the loop to the Main strip. |
 
 Needs: a loop that records the audio input, not one that `loss.source` feeds from the tracks. Changes: the looper, not the song.
 

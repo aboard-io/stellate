@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Open the **Console** of the [mixer](mixing.md#the-mixer), and choose **Finish** in the box **Master**. The page measures the sound after the master. Its address is `#room:reference/in`.
+Open the **Console** of the [mixer](mixing.md#the-mixer), and choose **Finish** in the box **Main**. The page measures the sound after the Main strip. Its address is `#room:reference/in`.
 
 ## Purpose
 
@@ -20,7 +20,7 @@ To measure a song without playing it through:
 3. Find **Whole song** on the loudness scale.
    The shaded band extends half a decibel either side of the target.
 4. Check **True peak** before raising the level.
-5. Choose **Bring to target** to adjust master gain. **Undo** puts it back in one step.
+5. Choose **Bring to target** to adjust Main gain. **Undo** puts it back in one step.
 
 Loudness is measured in LUFS. **Now** covers the last 400 milliseconds. **Last 3 s** shows the range of those readings. **Since Play** covers what has played. A whole song measurement replaces it until you edit the song. Very quiet passages fall below the loudness gate.
 
@@ -42,7 +42,7 @@ To hear the difference at matched loudness:
 7. Choose **Set loop**.
 8. Under **More**, choose **Follow song time** to start at the song’s position again.
 
-The reference stays in this browser profile until you choose **More**, then **Remove**, or clear site data. It bypasses the master and never goes into the song or the export. Closing the page or restarting playback returns to **Mine**.
+The reference stays in this browser profile until you choose **More**, then **Remove**, or clear site data. It bypasses the Main strip and never goes into the song or the export. Closing the page or restarting playback returns to **Mine**.
 
 ## Read the tone
 
@@ -52,5 +52,5 @@ Read from low to high, with equal space for each octave. *More bass* means your 
 
 ## Related topics
 
-- [Mixing](mixing.md) describes the master controls and limiter.
+- [Mixing](mixing.md) describes the Main controls and limiter.
 - [Export](exporting.md) writes the finished song to a file.

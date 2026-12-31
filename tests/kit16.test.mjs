@@ -29,10 +29,10 @@ test('which pad a note plays', () => {
 test('a kit of 16 is a song, and comes back from its SPL', async () => {
   fresh(16); assert.ok(Doc.dispatch([O.set(at.concat('padMute'), 0x8100), O.set(at.concat('padSolo'), 0x4001), O.set(['scenes', 0, 'padMute'], M.song.tracks.map((_, i) => i === T ? 0x8000 : 0))], { label: 'MUTES' }));
   assert.deepEqual([...S.validate(M.song)], []);
-  const moved = S.migrate(plain(M.song)); assert.equal(moved.tracks[T].kit.length, 16); assert.equal(moved.tracks[T].padMute, 0x8100); assert.equal(moved.tracks[T].padSolo, 0x4001);
+  const moved = S.readSong(plain(M.song)); assert.equal(moved.tracks[T].kit.length, 16); assert.equal(moved.tracks[T].padMute, 0x8100); assert.equal(moved.tracks[T].padSolo, 0x4001);
   const X = w.S88SongSpl; let data = null;
   const r = await w.S88Spl.run(X.write(M.song), { song: () => M.song, here: () => ({}), has: () => true, check: () => [], whyNot: () => '', lib: () => null, exec: (c, q) => { if (c === 'song.put') data = q.value; return true; } });
-  assert.ok(r.ok, r.error); const song = S.migrate(w.S88SongSpl.build(data)); assert.deepEqual([...S.validate(song)], []);
+  assert.ok(r.ok, r.error); const song = S.readSong(w.S88SongSpl.build(data)); assert.deepEqual([...S.validate(song)], []);
   const back = song.tracks[T], was = tr();
   assert.deepEqual(back.kit.map(p => [p.name, p.note]), was.kit.map(p => [p.name, p.note])); assert.equal(back.kit.length, 16);
   assert.deepEqual([back.padMute, back.padSolo], [0x8100, 0x4001]); assert.equal(song.scenes[0].padMute[T], 0x8000);

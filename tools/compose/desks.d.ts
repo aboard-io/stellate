@@ -51,7 +51,7 @@ interface DeskSession {
   C: { hand: DeskHand; exec(id: string, args?: object, options?: object): unknown;
     get(id:string):unknown; can(id:string, args?:object):boolean; when?(id:string, args?:object):boolean;
     whyNot(id:string, args?:object):string;
-    help?: { next(o?: { most?: number }): { command: string }[] };
+    help?: { friction(): unknown; find(text: string): unknown; next(o?: { most?: number }): { command: string }[] };
     run(id: string, args?: object): Promise<{ok: boolean; why?: string; gave?: object}> };
   M: {song: DeskSong; initSong(n: number): DeskSong; patch(data: object): DeskPatch; newId(): string;
     tempoMap(s:DeskSong):object; tempoAt(s:DeskSong, step:number):number;
@@ -60,7 +60,8 @@ interface DeskSession {
   };
   song(): DeskSong;
   log: {id: string; wrote: boolean}[];
-  run(id: string, args?: object): Promise<{ok: boolean; why?: string}>;
+  next(): {command:string; args:object; ask?:string[]; why:string}[];
+  run(id: string, args?: object): Promise<{ok: boolean; why?: string; said?: string; gave?: unknown; try?: string}>;
 }
 type DeskThing = { kind: string; slot: number; x: number; y: number; pins?: unknown[]; turn?: number };
 type DeskTable = { things: DeskThing[]; strings: [number, number, number, number, number, number][] };
@@ -93,7 +94,9 @@ interface DeskHost {
   S88Phrase: {name(n:number): string};
   S88Edits: { sceneOf(s:DeskSong,k:number): DeskSong['scenes'][number] | undefined; gridLength(p:DeskPattern, drum:boolean): number; padLength(p:DeskPattern,n:number): number };
   S88Ops: {clone<T>(x:T):T};
-  S88Schema: {migrate(s: DeskSong): DeskSong};
+  S88Doc: {load(song: DeskSong): boolean};
+  S88Piece: {notes(s:DeskSong, t:number, from:number, to:number): {s:number; n:number}[]};
+  S88Schema: {readSong(s: DeskSong): DeskSong};
   S88L: {loadPresets(id:'kits'): {name:string;kit:DeskPatch[]}[]};
   S88DawNoteDrums: {
     fit(o:object): DeskPoint; highOf(o:{v:number}): number; laneAt(y:number,h:number):number;

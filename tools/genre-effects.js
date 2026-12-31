@@ -8,7 +8,7 @@ B.setGenres(require('../ui/genres.json'));
 B.usePresets({ patches: require('../ui/presets/patches.json'), kits: require('../ui/presets/kits.json') });
 
 function inspect(song) {
-  const fx = song.fx || song.buses.map(b => ({...b.inserts[0],ret:b.level})), dsp = M.dspLoad(require('../ui/os/doc/sends-to-buses.js').asBuses(song)), issues = new Set(), inserts = new Set(), lanes = new Set();
+  const fx = song.buses.map((/** @type {{inserts: object[], level: number}} */ b) => ({...b.inserts[0],ret:b.level})), dsp = M.dspLoad(song), issues = new Set(), inserts = new Set(), lanes = new Set();
   const scenes = new Map(song.scenes.map(s => [s.id, s.pats]));
   const patterns = song.sections.map(x => scenes.get(x.scene));
   const enabled = song.tracks.map((tr, t) => !tr.mute && patterns.some(row => {
@@ -79,13 +79,11 @@ function inspect(song) {
     });
     if (devices.length) chains.push((t + 1) + ' ' + tr.sound + ' → ' + devices.join(' → '));
   });
-  const order = song.fxOrder || [0, 1, 2];
-  order.forEach((id, k) => {
-    if (!sends.has(id) || !fx[id].feed) return;
-    const next = order.slice(k + 1).find(i => fx[i].type !== 'OFF');
-    if (next != null) sends.add(next);
+  song.buses.forEach((bus, k) => {
+    if (sends.has(k)) bus.sends?.forEach((level, dst) => { if (level) sends.add(dst); });
   });
-  const buses = fx.map((f, i) => sends.has(i) && f.ret && f.type !== 'OFF' ? f.type : '');
+  const buses = fx.map((f, i) => sends.has(i) && f.ret ? f.type : '');
+  while (buses.length < 3) buses.push('');
   return { buses, chains, pads, mods, inserts, lanes, issues, load: dsp.load };
 }
 module.exports = { inspect };

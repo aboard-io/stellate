@@ -66,6 +66,8 @@ SKIN = dict(
     washboard=dict(at=49, key=60, strokes=[('', None)] * 1),
     saron=dict(at=50, key=60, strokes=[('', None)] * 1),
     gong=dict(at=51, key=43, strokes=[('', None)] * 2),
+    janggu_low=dict(at=58, key=48, strokes=[('', None)] * 3),
+    janggu_high=dict(at=59, key=48, strokes=[('', None)] * 3),
     # the tabla, a skin to a stroke, each from fifty recordings of it: tabla.py
     **{'tabla_' + n: dict(at=i, key=61, strokes=[('', None)] * 3) for n, i in dict(tun=30, te=31, re=52, na=53, tin=54, ta=55, ge=56, ke=57).items()},
 )

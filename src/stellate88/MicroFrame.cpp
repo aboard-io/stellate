@@ -272,9 +272,12 @@ template <class Store> void ConvolverOf<Store>::reset() {
     hp = 0; t = 0;
 }
 
-template <class Store> void ConvolverOf<Store>::setDecay(double perSample) {
+template <class Store> void ConvolverOf<Store>::setDecay(double perSample, double end) {
     for (Level& L : lv)
-        for (int k = 0; k < L.K; ++k) L.gain[size_t(k)] = perSample > 0 ? exp2D(-perSample * double(L.O + k * L.P) * LOG2E) : 1.0;
+        for (int k = 0; k < L.K; ++k) {
+            const double at = double(L.O + k * L.P), far = end > 0 ? std::max(0.0, end - at) : at;
+            L.gain[size_t(k)] = perSample > 0 ? exp2D(-perSample * far * LOG2E) : 1.0;
+        }
 }
 
 template <class Store> double ConvolverOf<Store>::macsPerSample() const {

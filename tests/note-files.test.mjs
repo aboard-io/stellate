@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { C, M, Doc, root, engine, rms, clone } from './hosts-kit.mjs';
 const { S88Score: S, S88MidiFile: MF, S88MusicXml: MX, S88L: L, S88Schema: Schema } = window;
 await L.presetsReady('patches'); await L.presetsReady('kits'); const lib = { patches: L.loadPresets('patches'), kits: L.loadPresets('kits') }, ok = t => console.log('ok   ' + t);
-const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a}, not ${b}`), song = f => Schema.migrate(JSON.parse(readFileSync(new URL('ui/songs/' + f + '.json', root), 'utf8')));
+const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a}, not ${b}`), song = f => Schema.readSong(JSON.parse(readFileSync(new URL('ui/songs/' + f + '.json', root), 'utf8')));
 
 for (const g of S.GM) for (const n of [g.sound, g.light]) assert.ok(lib.patches.some(p => p.name === n), g.name + ' has no sound: ' + n);
 ok('each of the 128 programs has a sound in the library');
@@ -210,7 +210,7 @@ await C.exec('edit.undo'); assert.equal(JSON.stringify(M.song.tracks), JSON.stri
   // and through the engine: the stroke in the sound and the one in the file are at one moment, with a plug-in's delay to take back
   const dir = process.env.S88_ENGINE_DIR || 'ui', factory = (await import('node:module')).createRequire(import.meta.url)('../' + dir + '/s88engine.js');
   const program = new Uint8Array(readFileSync(join(dir, 's88engine.wasm'))).buffer, open = () => X.openEngine(factory, { program }, 48000);
-  const click = { ops: [{ type: 'OSC', wave: 0, level: 100, env: { a: 0, d: 40, s: 0, r: 5 } }], filter: 0, level: 90 }, heard = { ...one, v: 4, swing: 66, swingDiv: 8, mix: { monoBass: 0, limiter: 0 }, tracks: [{ ...one.tracks[0], level: 100, follow: 'OFF', patch: click, inserts: [{ type: 'LIMITER', on: 1, mix: 100, p: [50, 50, 50, 50] }], patterns: [{ len: 16, notes: [{ s: 0, n: 72, l: 1, v: 100, o: -20 }, { s: 6, n: 72, l: 1, v: 100 }, { s: 11, n: 72, l: 1, v: 100, o: 30 }] }] }], fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] };
+  const click = { ops: [{ type: 'OSC', wave: 0, level: 100, env: { a: 0, d: 40, s: 0, r: 5 } }], filter: 0, level: 90 }, heard = { ...one, v: 5, swing: 66, swingDiv: 8, mix: { monoBass: 0, limiter: 0 }, tracks: [{ ...one.tracks[0], level: 100, follow: 'OFF', patch: click, inserts: [{ type: 'LIMITER', on: 1, mix: 100, p: [50, 50, 50, 50] }], patterns: [{ len: 16, notes: [{ s: 0, n: 72, l: 1, v: 100, o: -20 }, { s: 6, n: 72, l: 1, v: 100 }, { s: 11, n: 72, l: 1, v: 100, o: 30 }] }] }], buses: [] };
   const both = await X.render(await open(), { ...job, song: heard, mix: true, format: '32f' }), wavOf = new Uint8Array(await new Blob(both.files[0].parts).arrayBuffer()), x = new Float32Array(wavOf.buffer.slice(wavOf.length - 8 * both.files[0].frames));
   const loud = Array.from({ length: x.length >> 1 }, (_, i) => Math.abs(x[2 * i])), strokes = []; let quiet = 1e9; for (let i = 0; i < loud.length; ++i) { if (loud[i] > 0.01) { if (quiet > 2000) strokes.push(i); quiet = 0; } else ++quiet; }
   const said = MF.read(both.notes.find(f => f.name.endsWith('.mid')).bytes).parts.flatMap(p => p.notes).map(n => Math.round(n.t * 24000)).sort((a, b) => a - b);

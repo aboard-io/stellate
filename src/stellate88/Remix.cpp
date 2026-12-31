@@ -27,7 +27,7 @@ int remixIndex(const char* const* names, int n, const std::string& s, int fallba
     for (int i = 0; i < n; ++i) if (s == names[i]) return i;
     return fallback;
 }
-int remixModeIndex(const std::string& s, int fallback) { return s == "AUTO REMIX" ? RM_AUTO : remixIndex(REMIX_MODES, RM_COUNT, s, fallback); }
+int remixModeIndex(const std::string& s, int fallback) { return remixIndex(REMIX_MODES, RM_COUNT, s, fallback); }
 
 namespace {
 constexpr double QUANT16[numRemixQuant] = { 0, 1, 4, 16, 16 }; // (END with no scene to end: the next bar)

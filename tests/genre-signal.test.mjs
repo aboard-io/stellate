@@ -4,8 +4,11 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
-const engine = require('../ui/s88engine.js');
-const wasmBinary = readFileSync(new URL('../ui/s88engine.wasm', import.meta.url));
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const base = resolve(process.env.S88_ENGINE_DIR || fileURLToPath(new URL('../ui/', import.meta.url)), 's88engine');
+const engine = require(base + '.js');
+const wasmBinary = readFileSync(base + '.wasm');
 require('../tools/genre-effects.js');
 const B = require('../ui/stellate.js');
 async function render(song) {
@@ -44,7 +47,7 @@ for (const [genre, role, dest] of [
   tr.patterns = [{ name: 'TEST', len: 16, lanes: [lane], notes: [{ s: 0, n: 60, l: 16, p: 100, v: 90 }], mangles: [] }];
   tr.cur = 0;
   tr.follow = 'OFF';
-  const song = { ...B.initSong(0), bpm: 120, fx: s.fx, tracks: [tr], scenes: [{id:'one', pats:[0]}], sections: [{scene:'one', bars:2}] };
+  const song = { ...B.initSong(0), bpm: 120, buses: s.buses, tracks: [tr], scenes: [{id:'one', pats:[0]}], sections: [{scene:'one', bars:2}] };
   const on = await render(song);
   tr.patterns[0].lanes = [];
   const off = await render(song);

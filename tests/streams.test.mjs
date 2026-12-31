@@ -34,7 +34,7 @@ async function engine(media) {
 const meta = { name: 'LONG', rate: RATE };
 const whole = async (x = take) => { const e = await engine({}); for (let k = 0; k * PART * 2 < x.length; ++k) e.put(1, { ...meta, more: +!!k, open: +((k + 1) * PART * 2 < x.length) }, part(x, k)); return e; };
 const away = async (x = take, o = {}) => { const e = await engine({ 1: x }); assert.equal(e.put(1, { ...meta, ...o, away: 1, frames: x.length / 2 }, new Float32Array(0)), 1); return e; };
-const songOf = clips => JSON.stringify({ v: 4, name: 'A', bpm: 120, swing: 50, key: 0, scale: 'MINOR', master: 100, seed: 1, mix: { limiter: 0 }, tracks: [{ name: 'VOX', mode: 4, level: 100, pan: 0, patterns: [{ name: 'A', len: 16, notes: [] }], clips: clips.map(c => ({ media: 1, at: 0, lock: 0, ...c })) }], scenes: [{ name: 'A', slots: [0] }], sections: [{ scene: 0, bars: 24, repeat: 1 }] });
+const songOf = clips => JSON.stringify({ v: 5, name: 'A', bpm: 120, swing: 50, key: 0, scale: 'MINOR', master: 100, seed: 1, mix: { limiter: 0 }, tracks: [{ name: 'VOX', mode: 4, level: 100, pan: 0, patterns: [{ name: 'A', len: 16, notes: [] }], clips: clips.map(c => ({ media: 1, at: 0, lock: 0, ...c })) }], scenes: [{ name: 'A', slots: [0] }], sections: [{ scene: 0, bars: 24, repeat: 1 }] });
 const begin = (e, clips, bar = 0) => { e.call('setSong', songOf(clips)); e.call('transport', { mode: 'SONG', rec: false, metro: false }); e.call('locate', { bar }); e.settle(); e.call('play'); }; // (settle: the worklet holds PLAY for them)
 const far = (a, b) => a.reduce((w, v, i) => Math.max(w, Math.abs(v - b[i])), 0), loud = x => x.reduce((w, v) => Math.max(w, Math.abs(v)), 0);
 

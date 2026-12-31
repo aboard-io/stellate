@@ -60,7 +60,7 @@ export function buildPreviewSong(bp, state, workshop, voiceId) {
     } else tracks.push(part);
   }
   if (!tracks.length) tracks.push({ name: 'Lead', notes, steps: length });
-  const project = song(bp.meta.title.trim().slice(0, 24), tracks, bpm);
+  const project = song((bp.meta.title.trim() || bp.meta.id).slice(0, 24), tracks, bpm);
   // CompositionKit builds patterns. Retain each workshop layer's insert chain.
   return { ...project, tracks: project.tracks.map((track, i) => ({ ...track, inserts: tracks[i]?.inserts ?? [] })) };
 }

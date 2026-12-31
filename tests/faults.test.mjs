@@ -17,7 +17,9 @@ function page(song, hash = '') {
     document: { currentScript: { src: AT + 'faults.js' }, documentElement: { dataset: { made: '109 a1b2c3d' } }, querySelector: () => null },
     fetch: async () => ({ ok: true, json: async () => JSON.parse(read('faults.json')) }), S88: song && { song } };
   w.globalThis = w; vm.runInNewContext(read('faults.js'), vm.createContext(w));
-  return { F: w.S88Faults, said, w };
+  const F = w.S88Faults;
+  F.use({ song });
+  return { F, said, w };
 }
 
 test('what is private is left out', () => {

@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
         st->loadLibrary(lib, reinterpret_cast<const uint8_t*>(wav.data()), wav.size());
         st->loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
         st->prepare(48000, B);
-        Json song = Json::parse("{\"v\":2,\"name\":\"L\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":100,\"mode\":0}],\"master\":" + std::to_string(100.0 / s88::MASTER_GAIN) + ",\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":1}}", &ok);
+        Json song = Json::parse("{\"v\":5,\"name\":\"L\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":100,\"mode\":0}],\"master\":" + std::to_string(100.0 / s88::MASTER_GAIN) + ",\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":1}}", &ok);
         song.find("tracks")->at(0).set("patch", patch);
         st->setSong(song);
         Engine& e = st->engine();

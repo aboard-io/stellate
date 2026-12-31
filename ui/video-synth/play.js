@@ -211,6 +211,9 @@ function input(p,n,wait,monitor=false) {
           clock:{start:at.start,secs},lyrics:root.S88Video?.lyrics?.(curSong,bar),wait,buffers});
       } finally { g.restore(); scratch=canvas; }
     }
+  } else if(monitor && watching && p.clip?.startsWith('camera:') && root.S88RoomFilm) {
+    const frame=root.S88RoomFilm.preview(Number(p.clip.slice(7)),invalidate);
+    if(frame) g.drawImage(frame,0,0,w,h);
   } else {
     const footage=/** @type {{ film(id: string): { state: string; opened: Promise<unknown>; secs: number; at(t: number): { image: CanvasImageSource } | null; has(t: number): boolean; exact(t: number): Promise<unknown> } }} */ (root.S88Footage);
     const film=footage.film(p.clip && p.clip!=='film'?p.clip:'cat');
@@ -338,6 +341,7 @@ function display(stages) {
 }
 /** @type {{ read(w: number, h: number, t: VideoThing, v: VideoParamMap): VideoStages; stop(): void } | null} */
 let liveReader=null;
+let watching=false;
 /** @type {number | null | undefined} */
 let liveSlot;
 /** @type {VideoPlayShot | null} */
@@ -357,7 +361,10 @@ function monitor(slot) {
   const t=slot==null?root.S88Bench.current():Patch.find(curSong,slot);
   if(t?.kind!=='scope'||!root.S88Bench.live(slot)) {
     unseen(slot);
-    return frame(slot,n);
+    // Only Room playback can borrow the current live frame. An explicit
+    // request at another time must still sample that point on the film.
+    watching=true;
+    try { return frame(slot,n); } finally { watching=false; }
   }
   if(liveSlot!==slot) unseen(liveSlot);
   liveSlot=slot;

@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const S88Zip = require('../ui/os/doc/zip.js');
 const S88SubTypes = require('../ui/os/doc/sub-types.js');
-const S88SendsToBuses = require('../ui/os/doc/sends-to-buses.js');
+const M = require('../ui/model.js');
 const S88DawProject = require('../ui/os/export/dawproject.js');
 
 Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
@@ -45,7 +45,7 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
   fakeWav.set(new TextEncoder().encode('RIFF'), 0);
   fakeWav.set(new TextEncoder().encode('WAVE'), 8);
 
-  const song = S88SendsToBuses.toBuses({
+  const song = { v: 5,
     name: 'ROUNDTRIP DEMO',
     bpm: 118,
     key: 2,
@@ -58,10 +58,10 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
       { bar: 4, bpm: 128, to: 'LINE' },
     ],
     master: 90,
-    fx: [
-      { type: 'DELAYLAB', ret: 55 },
-      { type: 'MODLAB', ret: 45 },
-      { type: 'VERBLAB', ret: 72 },
+    buses: [
+      { name: 'Delaylab', level: 55, inserts: [M.insert({ type: 'DELAYLAB' })] },
+      { name: 'Modlab', level: 45, inserts: [M.insert({ type: 'MODLAB' })] },
+      { name: 'Verblab', level: 72, inserts: [M.insert({ type: 'VERBLAB' })] },
     ],
     tracks: [
       {
@@ -69,11 +69,11 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
         patterns: [{ name: 'BEAT', len: 16, notes: [{ s: 0, n: 0, l: 1, v: 110 }, { s: 4, n: 2, l: 1, v: 98 }, { s: 8, n: 0, l: 1, v: 105 }] }],
       },
       {
-        name: 'BASS', color: 'SKY', mode: 1, level: 74, pan: -20, sends: [5, 12, 22], div: 1,
+        name: 'BASS', patch: { ops: [{type:'OSC'}] }, color: 'SKY', mode: 1, level: 74, pan: -20, sends: [5, 12, 22], div: 1,
         patterns: [{ name: 'LINE', len: 16, notes: [{ s: 0, n: 38, l: 4, v: 104 }, { s: 8, n: 41, l: 4, v: 96 }] }],
       },
       {
-        name: 'PIANO', color: 'YELLOW', mode: 0, level: 68, pan: 36, sends: [25, 0, 40], div: 1,
+        name: 'PIANO', patch: { ops: [{type:'PIANO'}] }, color: 'YELLOW', mode: 0, level: 68, pan: 36, sends: [25, 0, 40], div: 1,
         patterns: [{ name: 'CHORD', len: 16, notes: [{ s: 0, n: 62, l: 8, v: 90 }, { s: 0, n: 65, l: 8, v: 88 }, { s: 0, n: 69, l: 8, v: 92 }] }],
         freeClips: [{ name: 'TAIL', at: 64, len: 16, notes: [{ s: 0, n: 74, l: 8, v: 85 }] }],
       },
@@ -86,7 +86,7 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
       { scene: 's1', bars: 4, repeat: 1 },
       { scene: 's2', bars: 4, repeat: 1 },
     ],
-  });
+  };
 
   const exp = await S88DawProject.exportProject(song, {
     audio: [{ name: 'vocal.wav', bytes: fakeWav, track: 2, rate: 48000, frames: 48000, time: 0, duration: 4 }],
@@ -110,7 +110,8 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
   assert(Math.abs(imp.song.tracks[1].pan - (-20)) <= 1, 'bass pan round-trips');
   assert.deepEqual(imp.song.tracks[1].sends, [5, 12, 22]);
   // a bus named for its effect comes back with a Lab the program has, its values filled in
-  const M = require('../ui/model.js'), kept = imp.song.buses.flatMap(b => b.inserts);
+  /** @type {Insert[]} */
+  const kept = imp.song.buses.flatMap((/** @type {{ inserts: Insert[] }} */ b) => b.inserts);
   assert(kept.length >= 2 && kept.every(x => M.INSERT_TYPES.some(t => t.name === x.type) && x.p.length > 9), JSON.stringify(kept.map(x => x.type)));
   assert(Math.abs(imp.song.tracks[2].pan - 36) <= 1, 'piano pan round-trips');
   assert.deepEqual(imp.song.tracks[2].sends, [25, 0, 40]);
@@ -140,8 +141,8 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
 }
 
 // 4. The tempo's slopes to their ends, whole song or part of it; and strings that ring over a section's end
-const ringing = { name: 'RINGS', bpm: 100, tempo: [{ bar: 0, bpm: 100, to: 'LINE' }, { bar: 4, bpm: 140, to: 'HOLD' }],
-  tracks: [{ name: 'GTR', mode: 0, div: 1, patterns: [{ name: 'A', len: 32, notes: [{ s: 28, n: 40, l: 8, v: 90 }, { s: 24, n: 45, l: 20, v: 90 }] }, { name: 'B', len: 32, notes: [{ s: 6, n: 45, l: 2, v: 90 }, { s: 30, n: 47, l: 8, v: 90 }] }] }],
+const ringing = { v: 5, name: 'RINGS', bpm: 100, tempo: [{ bar: 0, bpm: 100, to: 'LINE' }, { bar: 4, bpm: 140, to: 'HOLD' }],
+  tracks: [{ name: 'GTR', patch: { ops: [{type:'GUITAR'}] }, mode: 0, div: 1, patterns: [{ name: 'A', len: 32, notes: [{ s: 28, n: 40, l: 8, v: 90 }, { s: 24, n: 45, l: 20, v: 90 }] }, { name: 'B', len: 32, notes: [{ s: 6, n: 45, l: 2, v: 90 }, { s: 30, n: 47, l: 8, v: 90 }] }] }],
   scenes: [{ id: 's1', name: 'ONE', pats: [0] }, { id: 's2', name: 'TWO', pats: [1] }, { id: 's3', name: 'REST', pats: [-1] }] };
 {
   const of = (song, o) => { const x = S88DawProject.toXml(song, o).projectXml, get = (re) => [...x.matchAll(re)].map(m => m.slice(1).map(Number)); return { tempo: get(/<RealPoint time="([^"]*)" value="([^"]*)"/g), clips: get(/<Clip time="([^"]*)" duration="([^"]*)"/g), notes: get(/<Note time="([^"]*)" duration="([^"]*)" channel="0" key="([^"]*)"/g) }; };
@@ -152,11 +153,14 @@ const ringing = { name: 'RINGS', bpm: 100, tempo: [{ bar: 0, bpm: 100, to: 'LINE
   assert.deepEqual(whole.notes, [[7, 2, 40], [6, 3.5, 45], [9.5, 0.5, 45], [15.5, 0.5, 47]], 'it rings as long as it was written to, or until its key is struck again, or to the end');
   const rest = of({ ...ringing, sections: [{ scene: 's2', bars: 2 }, { scene: 's3', bars: 2 }] });
   assert.deepEqual(rest.clips, [[0, 10]], 'before a rest the clip is drawn out'); assert.deepEqual(rest.notes.at(-1), [7.5, 2, 47]);
-  const imp = await S88DawProject.importProject((await S88DawProject.exportProject(song)).bytes);
+  // A full project carries the original notes as well as the played notes in XML.
+  const full = await S88DawProject.importProject((await S88DawProject.exportProject(song)).bytes);
+  assert.deepEqual(full.song.tracks[0].patterns, song.tracks[0].patterns);
+  const imp = await S88DawProject.importProject((await S88DawProject.exportProject(song, { devices: 'native' })).bytes);
   assert.deepEqual(imp.song.sections.map(s => s.bars), [2, 2], 'and it comes back as two sections'); assert.deepEqual(imp.song.tracks[0].patterns[0].notes.map(x => [x.s, x.n, x.l]), [[24, 45, 14], [28, 40, 8]]);
   console.log('ok   a slope goes to its end, and a string rings over a section\'s');
   // an early first note of a section sounds before it, in the clip that is there, or in its own drawn out to it
-  const early = { ...ringing, tracks: [{ name: 'GTR', mode: 0, div: 1, patterns: [{ name: 'A', len: 32, notes: [{ s: 4, n: 40, l: 2, v: 90 }] }, { name: 'B', len: 32, notes: [{ s: 0, n: 45, l: 2, v: 90, o: -20 }] }] }] };
+  const early = { ...ringing, tracks: [{ name: 'GTR', patch: { ops: [{type:'GUITAR'}] }, mode: 0, div: 1, patterns: [{ name: 'A', len: 32, notes: [{ s: 4, n: 40, l: 2, v: 90 }] }, { name: 'B', len: 32, notes: [{ s: 0, n: 45, l: 2, v: 90, o: -20 }] }] }] };
   const met = of({ ...early, sections: [{ scene: 's1', bars: 2 }, { scene: 's2', bars: 2 }] }), alone = of({ ...early, sections: [{ scene: 's3', bars: 2 }, { scene: 's2', bars: 2 }] }), first = of({ ...early, sections: [{ scene: 's2', bars: 2 }] });
   assert.deepEqual([met.clips, met.notes], [[[0, 16]], [[1, 0.5, 40], [7.95, 0.5, 45]]]);
   assert.deepEqual([alone.clips, alone.notes], [[[7, 9]], [[0.95, 0.5, 45]]]); assert.deepEqual(first.notes, [[0, 0.45, 45]], 'before the song starts there is nowhere');
@@ -188,13 +192,13 @@ const ringing = { name: 'RINGS', bpm: 100, tempo: [{ bar: 0, bpm: 100, to: 'LINE
   }
   const fast = S88DawProject.toXml(four([{ bar: 0, bpm: 300, to: 'HOLD' }], 50)).projectXml, top = Math.max(...file(four([{ bar: 0, bpm: 300, to: 'HOLD' }], 50)).map(x => x.bpm)); assert.ok(top > 500 && +/<Tempo [^>]* max="(\d+)"/.exec(fast)[1] >= top, 'the file says how fast it goes');
   // back in a song, whose room is 256 points: the whole song has its tempo, and a beat is where it was
-  const long = { ...early, tempo: [{ bar: 0, bpm: 90, to: 'LATE' }, { bar: 30, bpm: 150, to: 'HOLD' }], swell: 10, sections: [{ scene: 's1', bars: 40 }] }, came = (await S88DawProject.importProject((await S88DawProject.exportProject(long)).bytes)).song, secs = l => l.reduce((t, p, i) => t + ((l[i + 1] || { bar: 40 }).bar - p.bar) * 240 / p.bpm, 0);
+  const long = { ...early, tempo: [{ bar: 0, bpm: 90, to: 'LATE' }, { bar: 30, bpm: 150, to: 'HOLD' }], swell: 10, sections: [{ scene: 's1', bars: 40 }] }, came = (await S88DawProject.importProject((await S88DawProject.exportProject(long, { devices: 'native' })).bytes)).song, secs = l => l.reduce((t, p, i) => t + ((l[i + 1] || { bar: 40 }).bar - p.bar) * 240 / p.bpm, 0);
   const sent = file(long).map(x => ({ bar: x.at / 4, bpm: Math.min(300, x.bpm) }));
   assert.ok(sent.length > 600 && came.tempo.length <= 256 && came.tempo.at(-1).bar > 39 && Math.abs(secs(came.tempo) - secs(sent)) < 0.01, 'a dense map comes back whole: ' + [sent.length, came.tempo.length, came.tempo.at(-1).bar, secs(came.tempo) - secs(sent)]);
   assert.deepEqual(bend([{ bar: 0, bpm: 100, to: 'HOLD' }, { bar: 2, bpm: 150, to: 'HOLD' }]), [[0, 100], [8, 150]]);
   console.log('ok   a bent slope and a swell are kept, and last as long as the engine\'s');
   // a track with a clock of its own goes on through a new section
-  const free = more => of({ ...early, tempo: [], swing: 50, tracks: [{ name: 'GTR', mode: 0, div: 1, ...more, patterns: [{ name: 'A', len: 12, notes: [{ s: 0, n: 40, l: 1, v: 90 }] }] }], sections: [{ scene: 's1', bars: 1 }, { scene: 's1', bars: 1 }] }).notes.map(x => x[0] * 4);
+  const free = more => of({ ...early, tempo: [], swing: 50, tracks: [{ name: 'GTR', patch: { ops: [{type:'GUITAR'}] }, mode: 0, div: 1, ...more, patterns: [{ name: 'A', len: 12, notes: [{ s: 0, n: 40, l: 1, v: 90 }] }] }], sections: [{ scene: 's1', bars: 1 }, { scene: 's1', bars: 1 }] }).notes.map(x => x[0] * 4);
   assert.deepEqual([free({}), free({ clock: 'FREE' })], [[0, 12, 0, 12], [0, 12, 8]], 'twelve steps in bars of sixteen');
   console.log('ok   a FREE track keeps its own time');
 }

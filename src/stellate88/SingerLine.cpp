@@ -1,5 +1,6 @@
 // THE SINGER's line (SingerLine.h)
 #include "SingerLine.h"
+#include "Tract.h"
 
 namespace s88 {
 namespace singer {
@@ -217,11 +218,21 @@ void Line::fade(const Pulse& c, const Studio& s) {
     tailAt = tailEnd = 0;
     if (frame < 0 || leader.last.gain <= 0) return;
     const double span = rate * HOP, start = origin + (frame + 1) * span;
-    for (; played < held; ++played, ++tailEnd) for (int side = 0; side < 2; ++side) tail[side][size_t(tailEnd)] = samples[side][size_t(played)];
+    tailGroup = std::max(group, heldGroup);
+    for (; played < held; ++played, ++tailEnd) {
+        for (int side = 0; side < 2; ++side) tail[side][size_t(tailEnd)] = samples[side][size_t(played)];
+        for (int k = 0; k < tailGroup; ++k) endingParts[k][size_t(tailEnd)] = k < heldGroup ? separate[k][size_t(played)] : 0;
+    }
     const int more = std::min(int(span), int(tail[0].size()) - tailEnd);
     for (int who = 0; who < group; ++who) throat(who).sound.next(s, throat(who).last);
     float* const to[2] = { &tail[0][size_t(tailEnd)], &tail[1][size_t(tailEnd)] };
     sings(c, s, wide, to, more, std::max(0.0, std::ceil(start - 1e-6) - start));
+    for (int k = 0; k < tailGroup; ++k) {
+        float* dst = endingParts[k].data() + tailEnd;
+        if (k < group) std::copy_n(separate[k].data(), more, dst);
+        else std::fill_n(dst, more, 0.f);
+        for (int i = 0; i < tailEnd + more; ++i) endingParts[k][size_t(i)] *= 1 - float(i + 1) / float(tailEnd + more);
+    }
     tailEnd += more;
     for (int i = 0; i < tailEnd; ++i) for (auto& side : tail) side[size_t(i)] *= 1 - float(i + 1) / float(tailEnd);
 }
@@ -340,6 +351,8 @@ void Line::room(double sampleRate) {
     if (single.size() >= span) return;
     for (auto& x : samples) x.assign(span, 0.f);
     for (auto& x : tail) x.assign(2 * span, 0.f);
+    for (auto& x : separate) x.resize(span);
+    for (auto& x : endingParts) x.resize(2 * span);
     single.assign(span, 0.f);
 }
 void Line::company() {
@@ -365,7 +378,14 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* left, fl
     if (clock != heardTo && (awake || fades())) hush(); // (the track was away: the time between is not made up for)
     heardTo = clock + uint64_t(n);
     if (ending) fade(c, s);
-    for (int j = 0; j < n && tailAt < tailEnd; ++j, ++tailAt) { left[j] += tail[0][size_t(tailAt)]; right[j] += tail[1][size_t(tailAt)]; }
+    const auto parts = [&](int i, const std::vector<float>* src, int count, int at, float gain) {
+        if (const auto* sp = m.spatial; sp && sp->count > 0) for (int k = 0; k < count; ++k)
+            sp->mono[(sp->offset + k) % sp->count][i] += src[k][size_t(at)] * gain;
+    };
+    for (int j = 0; j < n && tailAt < tailEnd; ++j, ++tailAt) {
+        left[j] += tail[0][size_t(tailAt)]; right[j] += tail[1][size_t(tailAt)];
+        parts(j, endingParts, tailGroup, tailAt, 1.f);
+    }
     int i = 0;
     while (i < n) {
         const double now = double(clock) + i;
@@ -405,6 +425,7 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* left, fl
         for (; i < to; ++i) if (played < held) {
             const float x = rises > 0 ? 1 - float(rises--) / float(span) : 1;
             left[i] += samples[0][size_t(played)] * x; right[i] += samples[1][size_t(played)] * x;
+            parts(i, separate, heldGroup, played, x);
             ++played;
         }
     }
@@ -435,15 +456,21 @@ void Line::tick(const Card& c, const Studio& s, const Manners& m, double clock) 
 // n samples of the frame that sounds, everybody's. One alone is the same on both sides
 void Line::sings(const Pulse& c, const Studio& s, float stand, float* const* to, int n, double into) {
     std::fill_n(to[0], n, 0.f);
+    heldGroup = group;
     leader.sound.add(s, c, to[0], n, into);
-    if (group == 1) { std::copy_n(to[0], n, to[1]); return; }
+    if (group == 1) {
+        std::copy_n(to[0], n, to[1]);
+        std::copy_n(to[0], n, separate[0].data());
+        return;
+    }
     const float all = 1.15f / std::sqrt(float(group)); // (they are not in step, so their powers add up)
-    for (int i = 0; i < n; ++i) to[0][i] = to[1][i] = to[0][i] * all;
+    for (int i = 0; i < n; ++i) separate[0][size_t(i)] = to[0][i] = to[1][i] = to[0][i] * all;
     for (int who = 1; who < group; ++who) {
         const float place = person(who).place * stand, gain = all * s88m::pow(10.f, person(who).level / 20);
         const float l = gain * std::min(1.f, 1 - place), r = gain * std::min(1.f, 1 + place);
         std::fill_n(single.begin(), n, 0.f);
         throat(who).sound.add(s, c, single.data(), n, into);
+        for (int i = 0; i < n; ++i) separate[who][size_t(i)] = single[size_t(i)] * gain;
         for (int i = 0; i < n; ++i) { to[0][i] += single[size_t(i)] * l; to[1][i] += single[size_t(i)] * r; }
     }
 }
@@ -701,7 +728,7 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
         const float means = m.detune * (0.5f * self.tune + 0.5f * chanceOf(chance + uint32_t(who), 96, c.habits.steps > 0 ? 0 : uint32_t(near)));
         one.off += (means - one.off) * 0.08f;
     }
-    f.hz = 440 * s88m::exp2(float((score.plan.pitchAt(j * HOP, &life.swing(), who, leans) + double(m.bend + (life.stray(c) + one.off) / 100) - 69) / 12));
+    f.hz = 440 * s88m::exp2(float((score.plan.pitchAt(j * HOP, &life.swing(), who, leans, m.precise) + double(m.bend + ((m.precise ? 0.f : life.stray(c)) + one.off) / 100) - 69) / 12));
     Manners own = m;
     if (who > 0) own.effort += self.effort * m.unlike;
     if (m.one > 0) own.effort += life.leans(c); // (he presses more, and less, along a held note: it is not one tone)
@@ -744,14 +771,35 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
     }
     life.climbs(c, later.env, then.sound, f);
     if (c.who == TENOR && f.voiced > 0) linkVowels(score.plan, near, net, j, f);
-    if (who > 0 || c.throat != 1) {
+    const bool shaped = m.throat != 1.f || m.open != 0.f || m.tongue != 0.f;
+    if (who > 0 || c.throat != 1 || shaped) {
         float as[BINS];
         std::copy_n(f.env, BINS, as);
+        const float ratio = c.throat * m.throat;
         for (int i = 0; i < BINS; ++i) {
-            const float base = c.throat == 1 ? float(i) : c.warp[size_t(i)];
+            float base;
+            if (!shaped) base = c.throat == 1 ? float(i) : c.warp[size_t(i)];
+            else {
+                double hz = levelHz(i) * double(ratio);
+                if (m.open != 0.f) {
+                    const float d1 = (float(i) - 16.5f) / 5.5f;
+                    hz *= double(s88m::exp2(-0.34f * m.open * s88m::exp(-d1 * d1)));
+                }
+                if (m.tongue != 0.f) {
+                    const float d2 = (float(i) - 33.0f) / 6.5f;
+                    hz *= double(s88m::exp2(-0.32f * m.tongue * s88m::exp(-d2 * d2)));
+                }
+                base = float(binOf(hz));
+            }
             const float x = who == 0 ? base : base + (one.from[size_t(i)] - float(i)) * m.unlike;
             const int k = std::clamp(int(x), 0, BINS - 2);
             f.env[i] = as[k] + (as[k + 1] - as[k]) * std::min(1.f, std::max(0.f, x - float(k)));
+        }
+    }
+    if (m.nasal > 0.f && f.voiced > 0.f) {
+        for (int i = 0; i < BINS; ++i) {
+            const float dm = (float(i) - 9.0f) / 3.2f, dn = (float(i) - 25.0f) / 4.0f;
+            f.env[i] += m.nasal * (3.5f * s88m::exp(-dm * dm) - 4.5f * s88m::exp(-dn * dn));
         }
     }
     if (m.clean && p.sound == PAU && f.voiced == 0) for (float& b : f.noise) b -= std::min(40.f, 7.f * float(j - begins + 1));
@@ -765,6 +813,65 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
         for (int i = 0; i < BINS; ++i) f.env[i] = last.env[i] + (f.env[i] - last.env[i]) * w;
     }
     return f;
+}
+
+bool Line::sightNow(const Manners& m, uint8_t& sound, float& voiced, float& f1, float& f2, float* area, float& velum) const {
+    if (!awake || score.plan.empty() || leader.last.gain <= 0.005f) return false;
+    const int idx = std::clamp(leader.near, score.plan.first(), score.plan.size() - 1);
+    const Phone& p = score.plan.phone(idx);
+    sound = p.sound;
+    voiced = leader.last.voiced;
+    // Map ARPAbet phone to Story's (q1, q2) vowel posture + physiological constriction.
+    struct TractPosture { float cx = 0.9f, ca = 1.5f, cw = 0.f, cx2 = 0.4f, ca2 = 1.5f, cw2 = 0.f, lips = 0.f, velum = 0.f; };
+    TractPosture post;
+    int vq = 12; // AX neutral default
+    switch (p.sound) {
+    case IY: case Y: vq = 0; break;
+    case IH: vq = 1; break;
+    case EY: vq = 2; break;
+    case EH: vq = 3; break;
+    case AE: vq = 4; break;
+    case AA: case AY: case AW: vq = 5; break;
+    case AO: case OY: vq = 6; break;
+    case OW: vq = 7; post.lips = 0.45f; break;
+    case UH: vq = 8; post.lips = 0.4f; break;
+    case UW: case W: vq = 9; post.lips = 0.72f; break;
+    case AH: vq = 10; break;
+    case ER: case R: vq = 11; break;
+    default: vq = 12; break;
+    }
+    switch (p.sound) {
+    case P: case B: post.cx = 0.99f; post.ca = 0.02f; post.cw = 1.f; post.lips = 0.9f; break;
+    case M: post.cx = 0.99f; post.ca = 0.02f; post.cw = 1.f; post.lips = 0.9f; post.velum = 1.1f; break;
+    case F: case V: post.cx = 0.95f; post.ca = 0.14f; post.cw = 0.9f; break;
+    case TH: case DH: post.cx = 0.89f; post.ca = 0.18f; post.cw = 0.85f; break;
+    case T: case D: post.cx = 0.83f; post.ca = 0.02f; post.cw = 1.f; break;
+    case N: post.cx = 0.83f; post.ca = 0.02f; post.cw = 1.f; post.velum = 1.1f; break;
+    case S: case Z: post.cx = 0.84f; post.ca = 0.12f; post.cw = 0.95f; break;
+    case SH: case ZH: case CH: case JH: post.cx = 0.76f; post.ca = 0.16f; post.cw = 0.9f; post.lips = 0.35f; break;
+    case K: case G: post.cx = 0.54f; post.ca = 0.02f; post.cw = 1.f; break;
+    case NG: post.cx = 0.54f; post.ca = 0.02f; post.cw = 1.f; post.velum = 1.1f; break;
+    case L: post.cx = 0.82f; post.ca = 0.32f; post.cw = 0.75f; break;
+    case R: post.cx = 0.74f; post.ca = 0.40f; post.cw = 0.65f; post.cx2 = 0.30f; post.ca2 = 0.55f; post.cw2 = 0.5f; break;
+    default: break;
+    }
+    float q1 = tract::VOWEL_Q[vq].q1, q2 = tract::VOWEL_Q[vq].q2;
+    if (m.open != 0.f || m.tongue != 0.f) {
+        float g1 = 0, g2 = 0;
+        if (m.open != 0.f) { tract::gradientOf(0, q1, q2, g1, g2); q1 += g1 * m.open * 3.8f; q2 += g2 * m.open * 3.8f; }
+        if (m.tongue != 0.f) { tract::gradientOf(1, q1, q2, g1, g2); q1 += g1 * m.tongue * 3.8f; q2 += g2 * m.tongue * 3.8f; }
+        q1 = std::clamp(q1, tract::Q1_LO, tract::Q1_HI);
+        q2 = std::clamp(q2, tract::Q2_LO, tract::Q2_HI);
+    }
+    tract::areaFromQ(q1, q2, area);
+    tract::constrict(post, area);
+    float f6[6];
+    tract::formantsAt(q1, q2, f6);
+    const float sc = std::max(0.5f, m.throat);
+    f1 = f6[0] / sc;
+    f2 = f6[1] / sc;
+    velum = std::min(2.f, post.velum + m.nasal * 1.2f);
+    return true;
 }
 
 } // namespace singer

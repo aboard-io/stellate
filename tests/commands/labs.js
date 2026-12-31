@@ -71,7 +71,7 @@ module.exports = (H, assert) => {
     H.undo(); assert(!M.song.labs, 'one step'); await run('drone.set', { control: 'space', value: 400 }); assert.strictEqual(st().space, 100);
     await run('drone.choose', { control: 'delay.div', value: '1/4' }); assert.strictEqual(st().delay.div, 9); await run('drone.set', { control: 'delay.time', value: '3 s' }); assert.strictEqual(C.describe('drone.set', { control: 'delay.time' }).text, '3.0 s'); assert.strictEqual(st().delay.div, 0, 'a time by hand is not the song\'s');
     assert.strictEqual(C.exec('drone.set', { control: 'v9.x', value: 1 }), false); assert(/no control/.test(C.whyNot('drone.set', { control: 'v9.x' }))); assert(/choice/.test(C.whyNot('drone.set', { control: 'v1.cube' })));
-    assert(!JSON.parse(M.songForEngine()).labs, 'the engine is not sent it'); assert(W.S88SongSpl.build, 'songs are scripts'); const back = W.S88Schema.migrate(clone(M.song)); assert(S.same(back.labs, M.song.labs)); assert(W.S88SongSpl.write(M.song).includes('labs'));
+    assert(!JSON.parse(M.songForEngine()).labs, 'the engine is not sent it'); assert(W.S88SongSpl.build, 'songs are scripts'); const back = W.S88Schema.readSong(clone(M.song)); assert(S.same(back.labs, M.song.labs)); assert(W.S88SongSpl.write(M.song).includes('labs'));
     await run('drone.clear'); assert(!M.song.labs.drone); H.undo(); assert(st());
   };
   T['labs: the drone is played by commands alone: a program, a tuning, lines, effects, LFOs and a move to a stored sound'] = async () => {

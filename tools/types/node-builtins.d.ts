@@ -104,7 +104,7 @@ declare module 'node:fs' {
   export function lstatSync(p: PathLike): Stats;
   export function readFileSync(p: PathLike | number, encoding: 'utf8' | 'utf-8'): string;
   export function readFileSync(p: PathLike | number): Buffer;
-  export function writeFileSync(p: PathLike, data: string | Uint8Array, encoding?: string | {mode:number}): void;
+  export function writeFileSync(p: PathLike, data: string | Uint8Array, encoding?: string | {mode?:number;flag?:string}): void;
   export function mkdirSync(p: PathLike, opts?: { recursive?: boolean }): string | undefined;
   export function mkdtempSync(prefix: string): string;
   export function rmSync(p: PathLike, opts?: { recursive?: boolean; force?: boolean }): void;

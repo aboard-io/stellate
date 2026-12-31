@@ -42,12 +42,14 @@ function shatter([, x, y, low, w, d, h], n, m) {
 
 /** thing.spl read: { thing, wrong: [what is the matter] } */
 export function parse(text, name = '') {
-  const t = { id: '', v: 1, title: '', about: '', dials: [], groups: [], ins: [], outs: [], belt: false, prints: false,
+  /** @type {number | undefined} */
+  let nativeCount;
+  const t = { nativeCount, id: '', v: 1, title: '', about: '', dials: [], groups: [], ins: [], outs: [], belt: false, prints: false,
     one: false, handles: [], presets: [], when: {}, main: '', native: '', price: null, size: null, grams: null, of: '', solids: [], stuffs: [], moves: [], bodies: [], gear: null, pins: false };
   const wrong = [], rests = {};
-  const dial = id => t.dials.find(d => d.id === id);
+  const dial = (/** @type {string} */ id) => t.dials.find(d => d.id === id);
   text.split('\n').forEach((raw, n) => {
-    const say = what => wrong.push(`line ${n + 1}: ${what}`);
+    const say = (/** @type {string} */ what) => wrong.push(`line ${n + 1}: ${what}`);
     const tag = /^#\s*@(title|about)\s+(.+)/.exec(raw);
     if (tag) { t[tag[1]] = tag[2].trim(); return; }
     const line = raw.trim();
@@ -55,6 +57,7 @@ export function parse(text, name = '') {
     const [w, ...a] = words(line), num = k => (Number.isFinite(+a[k]) && a[k] !== '' ? +a[k] : (say(`${w}: a number goes here`), 0));
     if (w === 'thing') { t.id = a[0]; t.v = +String(a[1] || 'v1').slice(1) || 1; }
     else if (w === 'knob') rests[a[0]] = num(2);
+    else if (w === 'visual') t.nativeCount = t.dials.length;
     else if (w === 'native') t.native = a[0];
     else if (w === 'stands') t.size = [num(0), num(1), num(2)];
     else if (w === 'weighs') t.grams = num(0);
@@ -219,7 +222,7 @@ export function check(name) {
   if (t.grams == null) say('it does not say what it weighs (weighs GRAMS)');
   if (!t.solids.length && !t.gear) say(`it does not say how it is solid (solid ${Object.keys(SOLIDS).join(' | ')} ..., in centimetres): the others would go through it`);
   if (t.price == null) say('it does not say its price (price PERCENT of one core)');
-  if (t.dials.length > 24) say('it has more than 24 dials'); if (t.ins.length > 4 || t.outs.length > 4) say('it has more than four ends that go in or come out');
+  if ((t.nativeCount ?? t.dials.length) > 24) say('it has more than 24 dials'); if (t.ins.length > 4 || t.outs.length > 4) say('it has more than four ends that go in or come out');
   for (const d of t.dials) {
     if (!d.hint) say(`${d.id} has no hint`);
     if (d.curve === 'exp' && !(d.lo > 0)) say(`${d.id}: an exp control begins above 0`);
@@ -282,7 +285,7 @@ function wordsForTable(things, starts, way) {
   const word = (/** @type {string} */ id, /** @type {string} */ text, note = '') => {
     if (!text) return '';
     const key = 'tablething-' + id;
-    if (key.endsWith('-hint') || key.includes('-when-')) hints.set(key, text); // English waits here, see tools/l10n-build.mjs
+    if (/^camera-(dial|group)-/.test(id) || key.endsWith('-hint') || key.includes('-when-')) hints.set(key, text); // English waits here, see tools/l10n-build.mjs
     const plain = String(text).trim();
     if (note && twoWays.test(plain) && !clear.test(plain) && plain.split(/\s+/).length <= 2) {
       lines.push('# ' + note.replace(/\s+/g, ' ').trim());
@@ -406,6 +409,9 @@ export function written() {
       v+x*Math.sin(a)+z*Math.cos(a), Math.min(220,w+h)].map(n => Math.round(n*10)/10));
   }
   const f = v => { const s = String(v); return /[.e]/.test(s) ? s + 'f' : s + '.f'; };
+  // The trailing visual controls belong to the song and the look alone.
+  const visual = new Map();
+  for (const t of list) if (t.nativeCount != null) visual.set(t, t.dials.splice(t.nativeCount));
   const own = list.filter(t => t.dials.length);
   const dials = WAY + `#pragma once\n#include "Thing.h"\n\nnamespace s88 {\nnamespace tabletop {\nnamespace dials {\n` + own.map(t => `struct ${cId(t.id)} {\n    enum { ${t.dials.map(d => d.id).join(', ')} };\n    static constexpr Dial LIST[] = {\n${t.dials.map(d => `        { "${d.id}", ${d.curve.toUpperCase()}, ${f(d.lo)}, ${f(d.hi)}, ${f(d.rest)} },`).join('\n')}\n    };\n};\n`).join('') + '} // namespace dials\n} // namespace tabletop\n} // namespace s88\n';
   const solid = ([shape, ...values]) => {
@@ -455,6 +461,7 @@ export function written() {
     instruments[WOOD + '/' + upper(id) + 'Parts.h'] = header(upper(id) + 'Parts', spec, thing);
     instruments['ui/table/things/' + id + '/look.js'] = lookSource(id, spec);
   }
+  for (const [t, extra] of visual) t.dials.push(...extra);
   return { ...instruments, ...wordsForTable(list, starts, WAY), [`${WOOD}/Walls.inc`]: wallFile, [`${WOOD}/Forms.h`]: forms, [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
 }
 

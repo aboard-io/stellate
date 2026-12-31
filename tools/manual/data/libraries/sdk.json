@@ -411,7 +411,7 @@
     "targets": "(list) Results of `track_knob` and `song_knob`"
    },
    "returns": "(map) The panel, for a layout",
-   "example": "use \"sdk\"\nsay auto_lanes([track_knob(1, \"cutoff\", \"FILTER\"), song_knob(\"master\", \"MASTER\")])",
+   "example": "use \"sdk\"\nsay auto_lanes([track_knob(1, \"cutoff\", \"FILTER\"), song_knob(\"master\", \"MAIN\")])",
    "see": [
     "sdk:auto_lane"
    ]

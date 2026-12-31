@@ -17,6 +17,7 @@ const LIB = require('./library.js'), { named } = require('../ui/library.js');
 // the kinds written to a file each, and the ones kept elsewhere, which are only listed (entry() in the library)
 const KINDS = ['patches', 'kits', 'fx', 'inserts', 'chains', 'mangles', 'grooves', 'ops'], LISTED = ['programs', 'gm', 'drones', 'recipes'];
 // the file as it has always been written: one preset a line
+/** @param {unknown[]} list */
 const text = list => JSON.stringify(list).replace(/\},\{"name"/g, '},\n{"name"');
 
 // ---------------------------------------------------------------- SPL, headless
@@ -24,7 +25,7 @@ const ctx = vm.createContext({ window: {}, console });
 vm.runInContext(fs.readFileSync(path.join(UI, 'os/core/spl.js'), 'utf8'), ctx);
 const Spl = ctx.window.S88Spl;
 const host = { song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => '',
-  lib: n => { const f = path.join(UI, 'spl', 'libraries', n + '.spl'); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null; } };
+  lib: (/** @type {string} */ n) => { const f = path.join(UI, 'spl', 'libraries', n + '.spl'); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null; } };
 /** a script run; its top-level names @param {string} src @param {string} where */
 async function runSpl(src, where) {
   const sess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
@@ -34,6 +35,7 @@ async function runSpl(src, where) {
 }
 
 // ---------------------------------------------------------------- scripts to data
+/** @param {string} [only] */
 async function build(only) {
   const index = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')), out = {};
   for (const kind of KINDS.concat(LISTED)) {
@@ -48,6 +50,24 @@ async function build(only) {
     const seen = new Set(); for (const p of list) { if (seen.has(p.name)) throw new Error(kind + ': ' + p.name + ' twice'); seen.add(p.name); }
   }
   if (out.patches) {
+    // Some families still compose their layers in SPL. Only fold an exact
+    // match to a registered voice, so a changed layer cannot disappear.
+    const assert = require('node:assert/strict');
+    /** @type {Record<string, {patch:{name:string},voice:object,second?:object,extra?:object[],family:string,defaults:object}>} */
+    const voices = require('./model-lab-voices.json');
+    const byName = new Map(Object.entries(voices).map(([id, v]) => [v.patch.name, id]));
+    for (const entry of out.patches) {
+      const id = byName.get(entry.name), p = entry.patch;
+      if (!id || p.instrument) continue;
+      const v = voices[id];
+      if (!v) throw Error(entry.name);
+      const layers = p.ops.filter((/** @type {{type:string}} */ o) => o.type !== 'OFF');
+      assert.deepEqual(layers, [v.voice, v.second, ...(v.extra || [])].filter(Boolean), entry.name);
+      if (p.algo !== 11) throw Error(entry.name);
+      delete p.ops;
+      delete p.algo;
+      p.instrument = { family: v.family, id, controls: v.defaults };
+    }
     if (out.patches[0].name !== 'Init') throw new Error('patches: Init goes first');
     // a route's amount is -100..100, and names its destination
     for (const p of out.patches) for (const m of p.patch.mod) { if (Math.abs(m.amt) > 100) throw new Error(p.name + ': a route amount of ' + m.amt); if (typeof m.dst !== 'string') throw new Error(p.name + ': a route with a numeric dst'); }

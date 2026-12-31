@@ -97,7 +97,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | LFO | Low-frequency oscillator: a slow wave that moves a control. [Modulation](modulation.md#the-lfos-of-a-sound) |
 | Library | A file of functions that a script can load with `use`. [Modules](spl-modules.md) |
 | Library, the | Everything that comes with STELLATE, in one list and on the map. [The Library](library.md) |
-| Limiter | An effect that holds a sound below a level. [Mixing](mixing.md#finishing-on-the-master) |
+| Limiter | An effect that holds a sound below a level. [Mixing](mixing.md#finishing-on-the-main-strip) |
 | List | Values in order, in square brackets. [Types](spl-types.md) |
 | Loop | Music that repeats, or a part of a script that repeats. |
 | Looplab | A [track effect](looplab.md) that repeats up to four recordings for this session. |
@@ -108,9 +108,9 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 
 | Term | Meaning |
 | --- | --- |
+| Main | The last part of the mixer, through which every sound goes. [Mixing](mixing.md#finishing-on-the-main-strip) |
 | Major | A scale or a chord whose third is four semitones above its root. |
 | Mangle | A small program that changes the notes of a pattern as they play. The written notes stay as they are. [Mangles](mangles.md) |
-| Master | The last part of the mixer, through which every sound goes. [Mixing](mixing.md#finishing-on-the-master) |
 | Meter | The number of beats in a bar, such as 4/4. Also a display of a level. [Rhythm](rhythm.md) |
 | MIDI | A standard for sending notes and controls between instruments. [MIDI](midi.md) |
 | Minor | A scale or a chord whose third is three semitones above its root. |

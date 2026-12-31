@@ -42,7 +42,7 @@ export const song = function (name, tracks, bpm = 120) {
     return {
       name: title,
       mode: 0,
-      level: int(t.level ?? 90, 0, 127, 'level', 'Level'),
+      level: int(t.level ?? 90, 0, 100, 'level', 'Level'),
       pan: 0,
       ...(t.patch ? { patch: structuredClone(t.patch) } : {}),
       patterns: [
@@ -53,6 +53,7 @@ export const song = function (name, tracks, bpm = 120) {
   });
   const bars = Math.ceil(Math.max(...tracks.map((t) => t.steps)) / 16);
   return {
+    v: 5,
     name,
     bpm,
     tracks: parts,
@@ -78,3 +79,6 @@ export const genre = async function (name) {
     .map(([id, pattern]) => [id, assertNonEmptyString(pattern, 'drums', 'Drum pattern')]));
   return { name: key, bpm, family, who, drums };
 };
+export { ensemble } from './ensemble.mjs';
+export * from './cycles.mjs';
+export * from './maqam.mjs';

@@ -119,7 +119,7 @@ struct Measure {
         auto st = fresh();
         const bool kit = item["kit"].isArray();
         bool ok = false;
-        Json song = Json::parse("{\"v\":2,\"name\":\"L\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":100}],\"master\":" + std::to_string(100.0 / s88::MASTER_GAIN) + ","
+        Json song = Json::parse("{\"v\":5,\"name\":\"L\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":100}],\"master\":" + std::to_string(100.0 / s88::MASTER_GAIN) + ","
                                 "\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":1}}", &ok);
         Json& tr = song.find("tracks")->at(0);
         if (kit) { tr.set("mode", Json(3)); tr.set("kit", item["kit"]); }
@@ -142,7 +142,7 @@ struct Measure {
     double insert(const Json& patch, const Json* ins) const {
         auto st = fresh();
         bool ok = false;
-        Json song = Json::parse("{\"v\":2,\"name\":\"L\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":100,\"mode\":0}],\"master\":" + std::to_string(100.0 / s88::MASTER_GAIN) + ","
+        Json song = Json::parse("{\"v\":5,\"name\":\"L\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":100,\"mode\":0}],\"master\":" + std::to_string(100.0 / s88::MASTER_GAIN) + ","
                                 "\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":1}}", &ok);
         Json& tr = song.find("tracks")->at(0);
         tr.set("patch", patch);

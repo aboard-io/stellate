@@ -50,8 +50,25 @@ def profile(g):
     else:
         r = old(g) or old('steel'); p, note = r if old(g) else (r[0], 'NOT FITTED: STEEL')
     # Playing setup over the measured response. Swing, obstacle, gap,
-    # reach, loss and softness (Guitar.h). Keep the fitted attack noise.
-    if g == 'pop': p['buzz'] = [.46, 1, 1.7, 0, .002, .75]
+    # reach, loss and softness (Guitar.h).
+    if g == 'upright':
+        opens = [28, 33, 38, 43]
+        # Keep the bridge losses and stiffness at a given pitch
+        # when the measured strings move to their new open pitches.
+        for i, key in enumerate(opens):
+            ratio = 2 ** ((key - p['open'][i]) / 12)
+            p['w'][i] *= ratio
+            p['B0'][i] *= ratio ** 2
+        p['open'] = opens
+        p['gain'] = [6.02, .78, 1.45, 1.48]
+        p['gainUp'][0] = -1.55
+    if g == 'slap':
+        p['buzz'] = [.76, 1, 1.7, 0, .04, .07]
+        # Allow for the energy lost to the frets on hard strokes.
+        p['lev'][2] += 1.0
+        for i in range(int(p['strings'])): p['gain'][i] += .48
+    if g == 'pop': p['buzz'] = [.75, 1, 1.7, 0, .03, .15]
+    if g == 'fretless': p['buzz'] = [.84, 2, 1.7, .06, .01, 4.5]
     if g in ('slap', 'pop'): p['fc'][2] *= 1.12
     if g == 'dulcimer': p['fc'][2] = 2200
     return p, note

@@ -24,6 +24,9 @@
     "tests/**/*.js",
     "tests/**/*.mjs",
     "tests/**/*.ts",
+    "instruments/*/test.mjs",
+    "parts/*/check.mjs",
+    "parts/*/remix.mjs",
     "tests/**/*.mts"
   ],
   "exclude": [

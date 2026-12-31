@@ -39,7 +39,7 @@ const base=patch.ops[0];
 assert.equal(base.wave,11);
 if(process.argv[3])base.posY=Number(process.argv[3]);
 const mix={monoBass:0,comp:0,tape:0,limiter:0,dither:0};
-const song=JSON.stringify({v:4,tracks:[{mode:0,patch}],mix,machine:{dac:'CLEAN'}});
+const song=JSON.stringify({v:5,tracks:[{mode:0,patch}],mix,machine:{dac:'CLEAN'}});
 const rows=[];
 for(let key=36;key<=76;key++)for(const velocity of [54,84]){
   e=await engine({wasmBinary});

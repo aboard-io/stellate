@@ -49,9 +49,9 @@ std::string song(int padA, int padB, int bars) {
         return "{\"name\":\"P\",\"len\":16,\"notes\":[" + n + "]}";
     };
     const int a = bars / 2, b = bars - a;
-    return "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"DR\",\"mode\":3,\"level\":100,\"pan\":0,\"human\":0,\"kit\":" +
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"DR\",\"mode\":3,\"level\":100,\"pan\":0,\"human\":0,\"kit\":" +
            kit + ",\"patterns\":[" + pat(padA) + "," + pat(padB) + "]}],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]},{\"id\":\"s2\",\"name\":\"B\",\"pats\":[1]}]," +
-           "\"sections\":[{\"scene\":\"s1\",\"bars\":" + std::to_string(a) + "},{\"scene\":\"s2\",\"bars\":" + std::to_string(b) + "}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+           "\"sections\":[{\"scene\":\"s1\",\"bars\":" + std::to_string(a) + "},{\"scene\":\"s2\",\"bars\":" + std::to_string(b) + "}],\"buses\":[]}";
 }
 Json parsed(const std::string& s) { bool ok = false; Json j = Json::parse(s, &ok); return j; }
 

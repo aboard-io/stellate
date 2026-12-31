@@ -187,14 +187,25 @@ const noteOf = (r, drums, where) => {
 /** a song's data (what song.put is given) as a whole song; an Error in a person's words where it cannot be one @param {unknown} data @returns {Song} */
 function build(data) {
   if (!isObj(data)) throw new Error('song.put wants a song: {name: "MINE", bpm: 120, tracks: [...]}');
-  const problem = M.songInputError(data);
+  // The score writer omits v. A score with fixed sends or groups and no buses predates v5.
+  if (!('v' in data) && !('buses' in data) && ('fx' in data || 'groups' in data)) throw new Error(M.earlySong);
+  // SPL spells track modes by name. Resolve them before the song reader
+  // sees a track, while malformed lists are still visible to it.
+  const source = get(data, 'tracks');
+  const rawTracks = Array.isArray(source) ? source.map((d, i) => {
+    if (!isObj(d)) return d;
+    const name = get(d, 'mode');
+    if (typeof name !== 'string') return d;
+    const mode = MODES[name.toUpperCase()];
+    if (mode === undefined) throw new Error((get(d, 'name') || 'Track ' + (i + 1)) + ': the mode is one of ' + Object.keys(MODES).join(', '));
+    return { ...d, mode };
+  }) : source;
+  const problem = M.songInputError({ v: M.SONG_VERSION, ...data, tracks: rawTracks });
   if (problem) throw new Error(problem);
-  const rawTracks = get(data, 'tracks');
   if (!Array.isArray(rawTracks) || !rawTracks.length) throw new Error('A song needs a list of tracks');
   /** @type {RawSong} */
   const s = more(songBase(), { ...data, tracks: [] });
-  const rawV = get(data, 'v');
-  s.v = typeof rawV === 'number' ? rawV : (get(data, 'buses') ? 5 : 4);
+  s.v = M.SONG_VERSION;
   const name = get(data, 'name'), bpm = get(data, 'bpm');
   s.name = typeof name === 'string' && name || 'UNTITLED';
   s.bpm = typeof bpm === 'number' && bpm || 120;
@@ -203,9 +214,8 @@ function build(data) {
   const builtTracks = rawTracks.map((d, i) => {
     if (!isObj(d)) throw new Error('Track ' + (i + 1) + ' is not a track: {name: "BASS", patterns: [...]}');
     const rawMode = get(d, 'mode'), rawName = get(d, 'name');
-    const mode = typeof rawMode === 'string' ? MODES[rawMode.toUpperCase()] : typeof rawMode === 'number' ? rawMode : 0;
+    const mode = typeof rawMode === 'number' ? rawMode : 0;
     const who = String(rawName || 'Track ' + (i + 1));
-    if (mode === undefined) throw new Error(who + ': the mode is one of ' + Object.keys(MODES).join(', '));
     const converted = every(d, byNumber);
     const patch = get(converted, 'patch'), kit = get(converted, 'kit'), sounds = get(converted, 'sounds'), patterns = get(converted, 'patterns');
     const rest = Object.fromEntries(Object.entries(converted).filter(([k]) => k !== 'patch' && k !== 'kit' && k !== 'sounds' && k !== 'patterns'));
@@ -269,11 +279,7 @@ function build(data) {
       if (get(orig, 'kit') === undefined) t.kit = to.kit === undefined ? null : clone(to.kit);
     }
   });
-  const out = S.migrate(s);
-  // Compact factory scores describe returns with the original four knobs.
-  const bad = S.validate(out);
-  if (bad.length) throw new Error('This is not a song yet: ' + bad[0]);
-  return out;
+  return S.readSong(s);
 }
 
 // ===================================================================== writing
@@ -328,7 +334,7 @@ const reserved = () => X.reserved || (X.reserved = [...(window.S88Spl?.KEYWORDS 
 /** a song as a script @param {Song | SongData | RawSong} song @param {{ about?: string }} [o] @returns {string} */
 function write(song, o = {}) {
   words = new Set(reserved());
-  const s = S.migrate(song), used = new Set(['data']);
+  const s = S.readSong(song), used = new Set(['data']);
   /** @type {string[]} */
   const out = [];
   /** @param {string} from @param {string} or */
@@ -406,7 +412,7 @@ function write(song, o = {}) {
 
 /** a song as it compares: every default filled in, what a track cannot play left out (the tests) @param {Song | SongData | RawSong} song @returns {Song} */
 function plain(song) {
-  const s = S.migrate(song);
+  const s = S.readSong(song);
   /** @type {Song} */
   const out = more(songBase(), s);
   if (out.mix) out.mix = more(M.MIX_DEFAULTS(), out.mix);

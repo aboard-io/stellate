@@ -108,6 +108,7 @@ rooms.made.scores = async (el, g) => {
       if (await window.S88C.exec('scores.open', { id: it.id }) !== false && !shut) {
         on = it.id;
         await window.S88C.exec('transport.from', { bar: 0 });
+        if (!shut && typeof g.songChosen === 'function') g.songChosen();
       }
     } catch (e) { if (!shut && typeof g.say === 'function') g.say(e instanceof Error ? e.message : String(e)); }
     busy = '';

@@ -450,4 +450,5 @@ if (M) {
   if (root.S88Doc) root.S88Doc.listeners.push(() => { for (const id of idsOf(M.song)) if (!info(id) || !kept.has(id) && !shipped(id)) { sync(); return; } });
 }
 root.S88Takes = { ready: () => first, picture: id => pictures.get(id) || null, PEAK, outlined, read, part, localPart, stored, whole, heard, inside, put, putDecoded, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { pictures.delete(id); await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
+if (root.S88Web) root.S88Web.recordings = root.S88Takes;
 })(window);

@@ -34,7 +34,7 @@ const sing = async (song, secs, options) => {
   e.call('setSong', JSON.stringify(song)); e.call('play');
   return e.process(Math.ceil(secs * e.rate))[0];
 };
-const tune = (notes, more = {}) => ({ v: 2, name: 'T', bpm: 120, mix: { gain: 1, glue: 0, tape: 0 }, tracks: [{ name: 'LEAD', mode: 1, level: 80, sends: [0, 0, 0],
+const tune = (notes, more = {}) => ({ v: 5, name: 'T', bpm: 120, mix: { gain: 1, glue: 0, tape: 0 }, tracks: [{ name: 'LEAD', mode: 1, level: 80, sends: [0, 0, 0],
   patch: patchOf(), patterns: [{ name: 'A', len: 32, notes }], ...more }] });
 
 { // a song, whatever the block

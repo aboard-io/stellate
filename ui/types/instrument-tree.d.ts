@@ -90,6 +90,7 @@ interface S88VoiceEngineDef {
   op: { engine: number; voiceType: number; style: number; choir: number };
 }
 
+declare var S88InstrumentPoints: Record<string,number[][]>;
 declare var S88InstrumentPhotos: string[];
 declare var S88Instruments: S88InstrumentsApi;
 

@@ -37,7 +37,7 @@ To make a sound file of the song:
 
 The room makes the sound faster than it plays, and the song does not have to play.
 
-![The Export room: 1 what to make, 2 the bars, 3 the first and the last bar, 4 the quality, 5 the rate, 6 the time after the last bar, 7 the master, 8 what comes out, 9 starts](img/exporting-window.png)
+![The Export room: 1 what to make, 2 the bars, 3 the first and the last bar, 4 the quality, 5 the rate, 6 the time after the last bar, 7 the Main strip, 8 what comes out, 9 starts](img/exporting-window.png)
 
 Table: The controls of the Export room
 
@@ -52,7 +52,7 @@ Table: The controls of the Export room
 | **Quality** | 16-bit, 24-bit, 32-bit | 24-bit | Sets how exactly each sample is stored. |
 | **Rate** | 44.1, 48, 96 kHz | 48 kHz | Sets the number of samples in a second. |
 | **The end** | Cut, Rings 10 s, Rings 30 s | Rings 10 s | Waits for echoes to end after the last bar. |
-| **Master** | 8 choices | The song's own | Chooses how the song is finished. It is part of the song, so you hear it here too. |
+| **Main** | 8 choices | The song's own | Chooses how the song is finished. It is part of the song, so you hear it here too. |
 
 For a compact disc, choose 16-bit and 44.1 kHz. For work in another audio program, choose 24-bit and the rate of that program. A file of 32 bits cannot clip, so it keeps sounds that are louder than full scale.
 
@@ -80,9 +80,9 @@ Table: The files in the folder
 | `Tempo.txt` | The meter, and the place of each change of tempo. |
 | `Read me.txt` | What the files are, and their settings. |
 
-A folder has only the files that have a sound. A silent track has none. The effects of [the master](mixing.md) are in the song and not in the stems.
+A folder has only the files that have a sound. A silent track has none. The effects of [the Main strip](mixing.md) are in the song and not in the stems.
 
-To hear the same song in another program, put every stem at the start of the timeline, except those of `In buses` and the mix before the master.
+To hear the same song in another program, put every stem at the start of the timeline, except those of `In buses` and the mix before the Main strip.
 
 ## Exporting the notes
 
@@ -178,7 +178,7 @@ The function works for a line of single notes, in order of time.
 ## Related topics
 
 - [Songs and files](files.md) saves a song to open it again.
-- [Mixing](mixing.md) sets what the master adds to the song.
+- [Mixing](mixing.md) sets what the Main strip adds to the song.
 - [MIDI](midi.md) says what else a song keeps for MIDI.
 - [The score](score.md) shows the notes on staves.
 - [Recording audio](recording.md) brings stems and other files into a song.

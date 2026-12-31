@@ -54,7 +54,7 @@ So there is one touch for all of them ([Touch.h](../src/stellate88/Touch.h)). It
 
 Player is the depth. At 50 (100 for bowed strings) it is a natural player, at 100 a loose one, at 0 none of it is there and the sound is the old one to the last bit. The tabla, the guqin and the singer have players of their own and take none of this.
 
-The Real and Before columns preserve the original study with `tools/listen/spread.py`. Now gives [UI engine renders](../tools/listen/open/engine.tsv) from before the gesture refit across five keys and three velocities, rounded here. The [open comparison](../tools/listen/open/README.md) uses seven decimal places and separate recordings. The first table gives the median difference in dB between two strokes meant alike for loudness, the first 40 ms and the next 260 ms.
+The Real and Before columns preserve the original study with `tools/listen/spread.py`. Now gives [UI engine renders](../tools/listen/open/engine.tsv) with the pre-refit gesture curves across five keys and three velocities, rounded here. The [open comparison](../tools/listen/open/README.md) uses seven decimal places and separate recordings. The first table gives the median difference in dB between two strokes meant alike for loudness, the first 40 ms and the next 260 ms.
 
 | | Real | Before | Now |
 | --- | --- | --- | --- |
@@ -129,18 +129,18 @@ The original study limited the flute’s variation because a wider aim bent its 
 
 | | Real, two libraries | Before | Now |
 | --- | --- | --- | --- |
-| Violin | 8, 7, 5, 3 and 9, 7, 4, 4 | 5, 3, 2, 1 | 9.644, 8.587, 6.057, 4.146 |
+| Violin | 8, 7, 5, 3 and 9, 7, 4, 4 | 5, 3, 2, 1 | 9.416, 7.945, 5.564, 3.922 |
 | Viola | 9, 7, 5, 4 and 10, 7, 5, 4 | 4, 3, 1, 1 | 10.252, 8.902, 6.505, 4.352 |
-| Cello | 7, 6, 4, 3 and 11, 9, 6, 4 | 4, 3, 2, 1 | 6.697, 5.563, 3.418, 1.971 |
+| Cello | 7, 6, 4, 3 and 11, 9, 6, 4 | 4, 3, 2, 1 | 5.843, 4.595, 3.534, 2.244 |
 | Double bass | 6, 5, 3, 3 and 12, 9, 6, 4 | 10, 8, 4, 2 | 6.020, 3.254, 1.559, 0.995 |
 
 **A held bow moves along the string**, and the hand is never at one weight, so each harmonic goes its own way. The vibrato starts sooner or later, wider or narrower, and at a speed of its own. Where a score asks a note to grow or fade, the hand wanders half as much, or one swell in four is lost in it. How far the harmonics of a held note move, slowly, in dB: the first three, the next four, the eighth to the twelfth.
 
 | | Real | Before | Now |
 | --- | --- | --- | --- |
-| Violin | 5.3, 8.0, 9.4 | 2.1, 2.4, 4.4 | 3.461, 3.129, 8.011 |
+| Violin | 5.3, 8.0, 9.4 | 2.1, 2.4, 4.4 | 3.593, 3.354, 8.326 |
 | Viola | 4.3, 6.4, 9.6 | 2.1, 2.2, 2.4 | 4.217, 3.922, 4.210 |
-| Cello | 4.6, 5.3, 6.9 | 1.9, 2.7, 4.0 | 2.270, 1.873, 5.298 |
+| Cello | 4.6, 5.3, 6.9 | 1.9, 2.7, 4.0 | 2.638, 2.643, 5.982 |
 
 The double bass was tried and left as it was: a listener who did not know which was which liked the old one better. The viola's preset now has Player at 100, as the violin's has (it stood at 58, and its held notes moved a third as far as real ones). Heard blind it won 5 to 1. The cello and the double bass stay at 58: at 100 they lost 5 to 1 and 6 to 0, for a high whistle that comes and goes over the note, and at 76 the cello was even, 3 to 3. The viol and the other fiddles were not measured and are as they were.
 

@@ -81,7 +81,7 @@ Object.assign(globalThis,{document:new EventTarget(),requestAnimationFrame:(/** 
 await import('../ui/handwriting-art.js');
 await import('../ui/handwriting.js');
 Object.assign(window,{document,matchMedia:()=>({matches:true}),S88LockPick:{row:()=>({show:noop})},
-  S88Plain:{h,fill:(el,list)=>el.replaceChildren(...list),icon:noop,defs:noop,choice:()=>h('div'),range:()=>Object.assign(h('div'),{sees:noop}),closeMenu:()=>menu=null,menu:(...args)=>{menu=args;return h('div');}},
+  S88Plain:{h,lfo:{model:M},fill:(el,list)=>el.replaceChildren(...list),icon:noop,defs:noop,choice:()=>h('div'),range:()=>Object.assign(h('div'),{sees:noop}),closeMenu:()=>menu=null,menu:(...args)=>{menu=args;return h('div');}},
   S88HandArt:{...window.S88HandArt,ground:noop,pen:()=>new Proxy({},{get:()=>noop}),canvas:()=>h('canvas'),color:()=>'red',crayon:()=>new Proxy({},{get:()=>noop}),sheet:noop,txSticky:noop,chordSticky:noop}});
 Object.assign(document, {createElementNS: (/** @type {string} */ _ns, /** @type {string} */ tag) => h(tag)});
 await import('../ui/kit/lfo-shape.js');

@@ -54,7 +54,7 @@ The arrangement does not hold notes. It joins these objects by their places and 
 - A scene names one pattern for each track, by its place in the track's list.
 - A section names a scene by its `id`, and says how many bars it lasts.
 - A scene also names a chord sequence by its `id`.
-- A track chooses a bus with `out`. The buses count from 1, and 0 is the master.
+- A track chooses a bus with `out`. The buses count from 1, and 0 is the Main strip.
 - A recording stays outside the object. A clip, a loop or a cube names it by a number, in `media`.
 
 Two sections can name one scene, and two scenes can name one pattern. A change to the pattern is then heard in all of them.
@@ -68,7 +68,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `rhythms` | list, 0 to 64 objects | empty | Named rhythms saved in this song. Each uses the same fields as the [Lock](#lock) rhythm. |
-| `v` | whole number, 2 to 5 | 5 | The version of the format |
+| `v` | 5 | 5 | The version of the format |
 | `name` | text, up to 24 characters | `UNTITLED` | The name of the song |
 | `note` | text, up to 2000 characters | empty | A note about the song, such as the credit for a score |
 | `id` | text, up to 64 characters | empty | An identifier that the program gives the song |
@@ -106,10 +106,10 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `midiKnobs` | object, open | none | The settings of the song that follow a MIDI controller: the number of the controller, and the place of the setting. See [MIDI](midi.md) |
 | `machine` | object | none | The cards, the converter and the effects processor: see [Machine](#machine) |
 | `limits` | object, or `null` | none | What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song) |
-| `stage` | object, or `null` | none | The stage settings for the whole mix (`bus` 0) or a single bus (counted from 1). The settings include size, walls, listener position, mix and level |
+| `stage` | object, or `null` | none | The stage settings for the whole mix (`bus` 0) or a single bus (counted from 1). The settings include size, walls, listener position, mix, level and width (`aspect`, 0 to 100, with 50 for normal width) |
 | `mixWas` | object, open, or `null` | none | What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it |
 | `console` | object, or `null` | none | The console the song is mixed through, by name, and how far, 0 to 100: the Mix page chooses it |
-| `mix` | object | none | The master strip: see [Master strip](#master-strip) |
+| `mix` | object | none | The Main strip: see [Main strip](#main-strip) |
 | `optics` | object, open, or `null` | none | The Table's dial movements. Each entry in `sways` gives the slot, dial, LFO and amount, in that order |
 | `film` | any, or `null` | none | The film that the picture is made from. None is no film |
 | `video` | object, or `null` | none | The picture: see [Video](#video). None is no picture |
@@ -228,7 +228,7 @@ Each limit is a number. A limit that is left out, or is 0, is free. [Limits](lim
 | `memory` | whole number, 0 to 1,048,576 | 0 | The room for samples, tables, takes and cubes together, in KB |
 | `converter` | CLEAN, LADDER, 8-BIT | `CLEAN` | The converter of every track that has none of its own |
 
-### Master strip
+### Main strip
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
@@ -236,7 +236,7 @@ Each limit is a number. A limit that is left out, or is 0, is free. [Limits](lim
 | `inserts` | list, 0 to 10,000,000 objects | empty | The effects in the grid. See [Insert](#insert) |
 | `consoleDrive` | number, 0 to 100 | 0 | How hard the mix drives the console stage |
 | `consoleOn` | 0 or 1 | 1 | The console stage |
-| `gain` | number, -24 to 24 | 0 | The gain before the master strip, in decibels |
+| `gain` | number, -24 to 24 | 0 | The gain before the Main strip, in decibels |
 | `monoBass` | 0 or 1 | 1 | Makes the bass mono |
 | `monoHz` | number, 40 to 300 | 120 | The frequency under which the bass is mono, in hertz |
 | `width` | number, 0 to 200 | 100 | How wide the mix is: 100 as it is mixed, 0 one channel, 200 the sides twice as loud |
@@ -357,6 +357,9 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `level` | number, 0 to 100 | 80 | The level of the fader |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
+| `height` | number, -100 to 100 | 0 | Vertical position in the Space Cube, from below the listener to above |
+| `spaceLfo` | object, or `null` | none | Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase |
+| `voicePlaces` | list, 2 to 8 objects, or `null` | none | Separate positions for individual voices, each with its own `x`, `depth`, `height` and optional `lfo` |
 | `width` | number, 0 to 200 | 100 | The stereo width, in percent |
 | `sends` | list, 0 to 16 of 0 to 100 | empty | The amounts to the buses, in their order |
 | `mute` | 0 or 1 | 0 | Silences the track |
@@ -401,7 +404,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `lossSends` | list of 4 of 0 to 100 | 0, 0, 0, 0 | The amounts to the four Loss loops |
 | `roomOut` | whole number, 0 to 16 | 0 | Output to restore when the player leaves the Room |
 | `auxOut` | list of 4 of 0 to 16 | 0, 0, 0, 0 | Where each of a rack's aux outputs goes: 0 its main output, otherwise a bus, counted from 1 |
-| `out` | whole number, 0 to 16 | 0 | Where the strip goes: 0 the master, otherwise a bus, counted from 1 |
+| `out` | whole number, 0 to 16 | 0 | Where the strip goes: 0 the Main strip, otherwise a bus, counted from 1 |
 | `vca` | whole number, 0 to 16 | 0 | The bus whose VCA fader turns this track up and down, counted from 1. 0 is none |
 | `sendPre` | list, 0 to 16 of 0 or 1 | empty | Takes each send before the fader |
 | `phase` | 0 or 1 | 0 | Turns the polarity over |
@@ -801,6 +804,8 @@ A path is a line through the three axes of a cube, which a sound walks in time.
 | `inserts` | list, 0 to 10,000,000 objects | empty | The effects in the grid. See [Insert](#insert) |
 | `eq` | object, or `null` | none | The equalizer: see [Equalizer](#equalizer) |
 | `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
+| `height` | number, -100 to 100 | 0 | Vertical position in the Space Cube, from below the listener to above |
+| `spaceLfo` | object, or `null` | none | Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase |
 
 ### Music driver
 
@@ -1334,7 +1339,9 @@ A bus is a strip of the mixer that takes other strips. A track plays into it wit
 | `vca` | number, 0 to 200 | 100 | The VCA fader of the bus, in percent. 100 leaves the tracks that follow it as they are |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
-| `out` | whole number, 0 to 16 | 0 | Where the bus goes: 0 the master, otherwise another bus, counted from 1 |
+| `height` | number, -100 to 100 | 0 | Vertical position in the Space Cube, from below the listener to above |
+| `spaceLfo` | object, or `null` | none | Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase |
+| `out` | whole number, 0 to 16 | 0 | Where the bus goes: 0 the Main strip, otherwise another bus, counted from 1 |
 | `fbLoop` | whole number, 0 to 100 | 0 | How much of the bus returns to its own input |
 | `sends` | list, 0 to 16 of 0 to 100 | empty | The amounts to the buses, in their order |
 | `sendPre` | list, 0 to 16 of 0 or 1 | empty | Takes each send before the fader |
@@ -1346,7 +1353,7 @@ A bus is a strip of the mixer that takes other strips. A track plays into it wit
 
 ## Insert
 
-An insert is one effect in the path of a track, a pad, a bus, the master or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
+An insert is one effect in the path of a track, a pad, a bus, the Main strip or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
@@ -1360,7 +1367,7 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | `length` | whole number, 1 to 16 | 16 | How many steps of the pattern repeat |
 | `sendSteps` | list, 0 to 16 of 0 to 3 | empty | Send choices that repeat, one per sixteenth note |
 | `type` | a name: see [Inserts](ref/ref-inserts.md) | `OFF` | Which effect it is |
-| `p` | list, 0 to 224 of 0 to 100 | empty | The controls of the effect, in order |
+| `p` | list, 0 to 229 of 0 to 100 | empty | The controls of the effect, in order |
 | `mix` | number, 0 to 100 | 100 | How much of the effect you hear, in percent |
 | `mode` | whole number, 0 to 39 | 0 | The mode of the effect |
 | `on` | 0 or 1 | 1 | Runs the effect |
@@ -1371,6 +1378,9 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | `keyPad` | whole number, -1 to 15 | -1 | The pad of that track. -1 is the whole track |
 | `keyHp` | number, 0 to 127 | 0 | The high-pass filter on what it listens to. 0 is off |
 | `prog` | whole number, -1 to 63 | -1 | The design of a USER insert, as a place in `micro`. -1 is none |
+| `labClock` | list of 4 of 0 to 16383 | 0, 0, 0, 0 | Four packed timing settings for the Lab modulation waves |
+| `labRecall` | whole number, 0 to 2,147,483,647 | 0 | The counter advanced when a Lab preset is recalled |
+| `ir` | text, up to 64 characters | empty | The name of the recording used as a Verblab impulse |
 | `rows` | list, 0 to 8 of texts of up to 480 characters | empty | The seven rhythm lanes and the order of the slices in [Beatlab](beatlab.md) |
 | `extHwSend` | whole number, -1 to 15 | -1 | The output of an effect outside the computer. -1 is none |
 | `extHwRet` | whole number, -1 to 15 | -1 | The input that the effect comes back at. -1 is none |

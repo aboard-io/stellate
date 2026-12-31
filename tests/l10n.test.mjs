@@ -8,8 +8,8 @@ import L from '../ui/lib/l10n/index.js';
 import W from '../ui/os/music/world.js';
 import { check, worldWords } from '../tools/spl_world.mjs';
 import { build } from '../tools/l10n-build.mjs';
-import { scan } from '../tools/l10n-scan.mjs';
-import { compare, messages, translation, uncommented, validate } from '../tools/l10n.mjs';
+import { scan, scannedUiFile } from '../tools/l10n-scan.mjs';
+import { compare, known, messages, translation, uncommented, validate } from '../tools/l10n.mjs';
 
 build(true);
 const codes = ['en', 'zh-Hans', 'hi', 'es', 'ar', 'fr', 'bn', 'pt', 'ru', 'id', 'ur'];
@@ -238,7 +238,6 @@ assert.deepEqual(uncommented(messages(['a = Key', '# The key of the music.\nb = 
 // in the page's own files, text is found wherever it stands
 const loose = src => scan('room-test.js', src).found.map(x => x.text);
 assert.deepEqual(loose("const f = v => v < 1 ? 'Off' : v + ' beats'; const T = [['a', 'Louder notes']]; if (k === 'Yours') act('song.put', { k: 'x y' });"), ['Louder notes', 'Off', ' beats']);
-console.log('l10n: English patterns, web view, language changes, Intl and source checks passed');
 
 // An id may come from a choice, a table, a list or what a function of the file is given. Each is checked. One put together is not known.
 {
@@ -307,3 +306,119 @@ console.log('l10n: English patterns, web view, language changes, Intl and source
   assert.equal(wholeIn(['E7', 'C#m7', 'A7'], room(10)), 'E7   C#m7');
   assert.equal(wholeIn(['C#m7'], room(3)), '');
 }
+
+for (const file of ['kit/controls.js', 'kit/spl-builder.js', 'kits/spl-kit/builder.mjs', 'model.js']) {
+  assert.deepEqual(scan(file, "const x = {label:'New label'}; el('p', null, 'New text')").found.map(x => x.text), ['New label', 'New text']);
+}
+assert.equal(scan('kit/controls.js', "if (!M) throw Error('Missing filter plot')").found.length, 0);
+assert.equal(scan('kit/controls.js', "say('Missing filter plot')").found.length, 1);
+assert.equal(scan('kit/spl-builder.js', "t('spl-builder-issues', { n: 1 })").uses[0]?.id, 'spl-builder-issues');
+assert.equal(scan('kits/spl-kit/builder.mjs', "throw new Error('Unknown name')").found.length, 1);
+assert.deepEqual(scan('model.js', `
+  const mangleLabels = { STEPS: 'tx-param-steps' };
+  msg(mangleLabels[key]);
+  M.MANGLES = [{params: [{label: 'STEPS'}, {label: 'NEW'}]}];
+  const control = {label: 'STEPS'};
+`).found.map(x => x.text), ['STEPS', 'NEW']);
+assert.deepEqual(scan('kits/spl-kit/builder.mjs', `
+  const node = { kind: 'text', value: 'Try it' };
+  const issues = [{ message: 'Invalid kit' }];
+  const meta = { title: 'My new app' };
+`).found.map(x => x.text), ['Try it', 'Invalid kit', 'My new app']);
+assert.equal(L.t('spl-builder-counts', { voices: 1, labs: 2, rules: 0, kits: 1 }), '1 voice · 2 effects · 0 rules · 1 kit');
+assert.equal(L.t('spl-builder-score-bars', { clef: 'Bass', bars: 1 }), 'Bass · 1 bar');
+assert.equal(L.t('spl-builder-issues', { n: 2 }), '2 issues');
+{
+  const ctx = vm.createContext({ window: { S88L10n: L } });
+  vm.runInContext(read('model.js'), ctx);
+  vm.runInContext(read('os/core/defs.js'), ctx);
+  const engine = vm.runInContext('JSON.stringify(window.S88.MANGLES)', ctx);
+  const labels = () => [
+    'window.S88D.OPTYPE_TIP.PHYS',
+    'window.S88.TRANSITIONS[0].tip',
+    "window.S88D.mangleDef('EUCLID').p[0][1]",
+  ].map(expr => vm.runInContext(expr, ctx));
+  const original = labels();
+  try {
+    L.setLang('en-XA', false);
+    for (const [i, label] of labels().entries()) assert.notEqual(label, original[i]);
+    assert.equal(vm.runInContext('JSON.stringify(window.S88.MANGLES)', ctx), engine);
+  } finally {
+    L.setLang('en', false);
+  }
+}
+
+const captions = scan('kit/spl-builder.js', `
+  const captions = { Warm: 'spl-caption-warm', Dark: 'spl-caption-dark' };
+  t(captions[value]);
+`).mapped;
+assert.deepEqual(scan('kits/spl-kit/builder.mjs', `
+  const node = { options: ['Warm', 'Cool', 'other'], label: 'Warm' };
+`, captions).found.map(x => x.text), ['Cool', 'other', 'Warm']);
+
+assert.deepEqual(scan('kits/spl-kit/builder.mjs', `
+  const chant = 'New raw text';
+  const verse = 'New words';
+  const label = 'lux aeterna';
+`).found.map(x => x.text).sort(), ['New raw text', 'New words', 'lux aeterna']);
+
+const mainFile = 'apps/app-builder/main.mjs';
+const mainSource = read('../' + mainFile);
+const mainText = scan(mainFile, mainSource + '\nthrow new Error("Failed to start"); const note = "Raw notice";').found;
+assert.deepEqual(mainText.map(x => [x.kind, x.text]), [['error', 'Failed to start'], ['loose', 'Raw notice']]);
+assert.deepEqual(compare([], known(mainText)), [
+  [mainFile + '\t"Failed to start"', 1], [mainFile + '\t"Raw notice"', 1],
+]);
+
+for (const path of ['index.html', 'audio-visuals/demo.html', 'music/demo.html', 'ops/demo.html', 'plain/demo.html', 'surface/demo.html']) {
+  assert.equal(scannedUiFile('lib/' + path), false, path);
+}
+for (const path of ['lib/new/demo.html', 'lib/plain/index.html', 'lib/plain/demo.js', 'lib/index.js']) {
+  assert.equal(scannedUiFile(path), true, path);
+}
+
+for (const [id, facts] of Object.entries({
+  'spl-builder-kit-video-kit': [/VSE-88/, /procedural 2D/i, /limits/i],
+  'model-kind-spectra-tip': [/phase vocoder/i, /grain/i],
+  'model-kind-fm6-tip': [/six/i, /32 algorithms/i, /read SysEx banks/i],
+  'model-kind-fm4-tip': [/four/i, /eight waveforms/i, /read SysEx banks/i, /read-only/i],
+  'model-kind-built-tip': [/saxoflute/i],
+  'model-kind-wild-tip': [/bodies/i],
+  'model-transition-dropify': [/groove/i, /roll/i, /silence/i],
+  'spl-default-cantus-firmus': [/Cantus Firmus/],
+  'spl-app-starter-instrument-factory-mini-about': [/12/, /resonator/i, /reverb/i],
+  'spl-app-starter-modular-rack-synth-about': [/VCO/, /SVF/, /LFO/, /delay/i, /XY/, /scope/i],
+  'spl-app-starter-score-harmony-coach-about': [/SMuFL/, /fifths/i, /progression/i],
+  'spl-app-starter-foley-physics-stage-about': [/mallet/i, /bar/i, /acoustic/i],
+  'spl-app-starter-beat-fx-workbench-about': [/16/, /BEATLAB/, /FUZZLAB/, /LIMITLAB/],
+  'spl-app-starter-blank-app-about': [/SDK views/],
+  'spl-app-starter-orbital-choir-cathedral-about': [/three tabs/i, /bowed glass/i, /plate/i, /four/i],
+  'spl-app-starter-glass-physics-poly-opera-about': [/impact/i, /sampler/i, /SMuFL/, /loop/i],
+  'spl-app-doc-ui-slider': [/accessible/i, /state key/i],
+  'spl-app-doc-model-voice': [/exciter/i, /body/i, /radiator/i],
+  'spl-app-doc-view-mixer': [/room/i, /level/i],
+  'spl-app-doc-view-stage': [/acoustic/i, /microphone/i],
+  'spl-app-doc-view-physics': [/physics/i, /collision/i],
+  'spl-app-doc-act-cmd': [/command/i, /arguments/i],
+  'spl-app-doc-on-impact': [/physics/i, /collide/i],
+  'spl-app-doc-fx-lab': [/10/],
+  'spl-app-doc-view-lab': [/10/],
+  'spl-app-doc-view-export': [/WAV/, /MIDI/, /SPL/, /bundle/i],
+  'spl-app-doc-score-view': [/SMuFL/],
+  'spl-builder-kit-spl-kit': [/studio definition/i, /Atlas/],
+  'spl-builder-kit-instrument-kit': [/SPL/, /controls/i, /playable/i],
+  'spl-builder-kit-verify-kit': [/Node/],
+})) {
+  for (const fact of facts) assert.match(L.t(id), fact, id);
+}
+for (const [file, key, caption] of [
+  ['../kits/spl-kit/builder.mjs', 'spl-cathedral-stage-tab', 'Stage'],
+  ['kit/spl-builder.js', 'spl-caption-bell-resonator', 'Bell'],
+  ['model.js', 'mangle-label-ride', 'Ride'],
+]) {
+  assert.ok(key && file);
+  assert.equal(L.t(key), caption);
+  assert.ok(scan(file, read(file)).uses.some(use => use.id === key), key);
+}
+
+console.log('l10n: English patterns, web view, language changes, Intl and source checks passed');

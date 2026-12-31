@@ -11,6 +11,7 @@
 'use strict';
 const doc = root.document, X = root.S88FxMeasure;
 const HERE = doc && doc.currentScript && /\/kit\/[^/]*$/.test(doc.currentScript.src) ? doc.currentScript.src.replace(/[^/]*$/, '') : 'kit/'; // (joined with others in a build, it is not in kit/)
+/** @param {number} v @param {number} a @param {number} b */
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const M = () => root.S88 || {}, kindOf = u => X.kindOf(u);
 
@@ -83,7 +84,7 @@ async function fallback(u) {
 }
 
 // ================================================================== the drawing
-const f1 = v => (Math.round(v * 10) / 10).toString();
+const f1 = (/** @type {number} */ v) => (Math.round(v * 10) / 10).toString();
 const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1])).join('');
 const secsText = s => (s < 0.995 ? Math.round(s * 1000) + ' ms' : f1(s) + ' s');
 /** SVG text for data in w by h pixels, and what in it moves. o.bare: no words, for a small one */
@@ -227,11 +228,12 @@ const watch = () => { const quick = look(); if (!looking) { off?.(); off = null;
 function look() {
   looking = 0;
   const now = root.performance.now();
+  let moving = false;
   for (const v of views) {
-    if (v.el.isConnected) { v.seen = true; v.show(); }
+    if (v.el.isConnected) { v.seen = true; if (v.show() === true) moving = true; }
     else if (v.seen || now - (v.since ??= now) > COMES) v.end();
   }
-  if (!views.size) { next(); return; } const quick = root.S88Plain.dragging || beatNow() >= 0;
+  if (!views.size) { next(); return; } const quick = moving || root.S88Plain.dragging || beatNow() >= 0;
   if (root.S88Frames) { looking = 1; off ??= root.S88Frames.each(watch); return quick; }
   looking = quick ? root.requestAnimationFrame(look) : root.setTimeout(look, 100);
 }
@@ -264,9 +266,12 @@ function memory(id) {
     },
   };
 }
+/** @param {string} type */
+const hasParts=type=>root.S88FxFace && (M().LABS?.[type] || type==='LOOPLAB');
 function view(o) {
   const { h } = root.S88Plain, nice = o.nice || (s => s), art = h('div', { class: 'fxp-art', 'aria-hidden': 'true' }), out = h('output'), dot = h('u', { role: 'slider', tabindex: 0, 'data-k': 'pic.' + o.id }), el = h('div', { class: 'fxp', style: { '--c': o.color || '#4d5358' } }, art, dot, out);
-  let w = 0, ht = 0, g = null, drawn = null, t = null, text = '', nowAt = null, held = null;
+  /** @type {unknown} */ let drawn=null;
+  let w = 0, ht = 0, g = null, t = null, text = '', nowAt = null, held = null;
   const named = q => { const s = nice(q.name); return s + ' ' + (q.list ? nice(inUnits(t.u, q.def, q.v)) : inUnits(t.u, q.def, q.v)); };
   let visible = true; // (until it is told that it is not: a new picture is never blank for a moment)
   const io = root.IntersectionObserver && new root.IntersectionObserver(entries => {
@@ -290,6 +295,19 @@ function view(o) {
   function show() {
     if (!visible || doc.hidden) { me.key = ''; return; }
     const r = read(o); if (!r) { me.key = ''; return; } t = r; const key = keyOf(r.u); me.key = key; if (w < 20 || ht < 20) return;
+    if(hasParts(r.u.type)) {
+      const state=JSON.stringify([key,o.get().rows]);
+      if(state!==drawn) {
+        drawn=state;
+        g={x0:3,y0:3,x1:w-3,y1:ht-3};
+        art.innerHTML='<svg class="fs fs-small" width="'+w+'" height="'+ht+'">'+root.S88FxFace.preview(o.get(),o.song(),w,ht)+'</svg>';
+        el.dataset.kind=r.u.type;
+        el.toggleAttribute('data-wait',false);
+        el.toggleAttribute('data-old',false);
+      }
+      place();
+      return;
+    }
     const effect = JSON.stringify([r.u.type, r.u.micro ? [r.u.micro.name, r.u.micro.spl] : 0]);
     const d = lately.see(effect, key, dataFor(r.u, key));
     if (!d && g) { drawn = g = null; art.replaceChildren(); }
@@ -348,7 +366,8 @@ function track(o) {
 
 /** the picture alone, in W by H px and without words, as SVG text for an image. o: as for view(), with song() and get(). '' for one that
  *  has none, and while it is still measured. Then changed() is called when it is there */
-function image(o, w, h, changed) {
+function image(o, /** @type {number} */ w, /** @type {number} */ h, changed) {
+  if(hasParts(o.get()?.type)) return '<g class="fs fs-small">'+root.S88FxFace.preview(o.get(),o.song(),w,h)+'</g>';
   const r = read(o);
   if (!r) return '';
   const key = keyOf(r.u), d = kept.get(key) || known(r.u);

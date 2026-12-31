@@ -401,6 +401,7 @@ C.defs('band', [
 // original, so a change in tempo or instrumentation never moves the left endpoint.
 const sources = new WeakMap();
 A.slider = {
+  layers: () => GS() ? [...GS().LAYER_IDS] : [],
   source() {
     const song = ensureAnchor();
     if (!sources.has(song)) {

@@ -888,11 +888,11 @@ there says what was built). Nobody has judged any of this by ear: every number h
   kHz alike (`thd [engine] [rate]`); FOF is -16 to -40 at 44.1 and 6 to 8 dB cleaner at 96 (its grains, rising with
   the note: C6 IY -16): FOF's own, not the choir's. CUBE's high notes carry -13 dB of inharmonic energy (C6) at
   every rate: its grains, not aliasing.
-- **The master.** The 16-singer chord at forte is over full scale before the master (the four notes add); the master's
-  limiter holds it (peak 0.84 at the master). In `choir.json` the SOPRANO track at its loudest note was -8 dBFS when
-  the tanh squashed it and is +0.7 now: the master limiter (ceiling -1.5) takes it, as it takes any loud track.
+- **The Main strip.** The 16-singer chord at forte is over full scale before the Main strip (the four notes add); the Main strip's
+  limiter holds it (peak 0.84 at the Main strip). In `choir.json` the SOPRANO track at its loudest note was -8 dBFS when
+  the tanh squashed it and is +0.7 now: the Main limiter (ceiling -1.5) takes it, as it takes any loud track.
 - **The test** (`tests/s88voice.cpp`, THE ENSEMBLE AT FORTE): sixteen singers (a POLY chord, four a note) through a
-  filter at velocity 127: no sample at full scale at the master, the level halved within -35 dB of linear (-43 now,
+  filter at velocity 127: no sample at full scale at the Main strip, the level halved within -35 dB of linear (-43 now,
   -8 before), the median correlation of any pair of one note's singers under 0.3 (0.05).
 - **choir.wav against choir-before.wav** (the same material): the soft four-part phrase's crest 12.8 against 12.0 dB,
   the loud one 12.3 against 11.2, the sixteen in unison 10.9 against 9.3.

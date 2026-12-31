@@ -17,6 +17,6 @@ const A = window.S88App, Host = window.S88Host, U = window.S88State.U;
   ['notes', 'NOTES', 'pPattern', 'Write a pattern: piano roll, drum grid or steps'],
 ];
 for (const [key, name, icon, tip] of PAGES) if (!A.page(key)) A.add({ key, name, icon, tip });
-Host.use({ go: (/** @type {string} */ key) => { U.page = A.ALIAS[key] || key; } });
+Host.use({ go: (/** @type {string} */ key) => { U.page = key; } });
 A.pageCmds();
 })();

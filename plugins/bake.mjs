@@ -333,8 +333,12 @@ const KINDS = {
         }
       }
       // Append deck addresses after the original 135, keeping their order.
-      for(let i=0;i<15;++i) for(const k of [6,7,...Array.from({length:39},(_,j)=>9+j),157]) {
-        const key='p'+k, group='Slot '+(i+1)+' details';
+      // Pan is a separate bank so no existing host index moves.
+      for(const bank of [[6,7,...Array.from({length:39},(_,j)=>9+j),157],[48,49,50,51],Array.from({length:16},(_,j)=>213+j)])
+      for(let i=0;i<15;++i) for(const k of bank) {
+        // bank() sorts by group. Each appended bank must have its own
+        // groups so that the host order still agrees with Grid::address.
+        const key='p'+k, group='Slot '+(i+1)+(k>=213?' taps':k>=48 && k<=51?' pan':' details');
         params.push({key:i?i+'.'+key:key,name:group+' '+(k+1),group,min:0,max:100,slot:k,unit:'%',
           sets:[{path:['tracks',0,'inserts',i,'p',k],t:[0,100]}]});
       }
@@ -373,7 +377,7 @@ const KINDS = {
           if(!x || output?.slot==null) throw Error(name+' has no output trim');
           x.p[output.slot]=100*(trim-output.min)/(output.max-output.min);
         }
-        const song={bpm:120,key:0,scale:'MAJOR',tracks:[{mode:4,inserts:inserts.map((x,slotId)=>({...x,slotId}))}]};
+        const song={v:5,bpm:120,key:0,scale:'MAJOR',tracks:[{mode:4,inserts:inserts.map((x,slotId)=>({...x,slotId}))}]};
         /** @type {PlugMapping} */
         const map={};
         const row=[];
@@ -433,7 +437,7 @@ const KINDS = {
     /** @type {PlugParam[]} */
     const params = defs.map((d,k) => {
       const q = sheet.params[k]; if (!q) throw Error(d.id); const min = d.min ?? 0, max = d.max ?? 100;
-      const group = loop ? 'Deck ' + 'ABCD'[Math.floor(k/12)] : q.out ? first : q.group || first;
+      const group = loop ? 'Deck ' + 'ABCD'[k>=48?k-48:Math.floor(k/12)] : q.out ? first : q.group || first;
       let name = loop ? group + ' ' + q.label.replace(/^.[ ]· /, '') : q.label;
       if (/^Part /.test(group) && name !== group) name = name==='Part' ? group : group + ' ' + name.replace(/ \d+$/, '');
       const n = d.id.match(/\d+$/)?.[0];
@@ -443,7 +447,7 @@ const KINDS = {
       used.add(name);
       const scaled = ['linear','exp'].includes(q.scale) && q.high > q.low && !loop;
       const marks = q.scale==='switch' ? {0:'Off',100:'On'} : q.marks;
-      return { name, group, key:'control.' + d.id, slot:k, ...(marks ? {marks} : {}),
+      return { name, group:loop && k>=48?'Pan':group, key:'control.' + d.id, slot:k, ...(marks ? {marks} : {}),
         min:scaled?q.low:min, max:scaled?q.high:max, unit:scaled?q.unit:loop?q.unit:q.list?'':'%',
         ...(scaled && q.scale==='exp' && q.low>0 ? {curve:'log'} : {}),
         ...(q.list ? {names:q.list} : {}), sets:[{path:[...path,'p',k],t:[min,max]}] };
@@ -501,7 +505,7 @@ const KINDS = {
       const insert = {...x, p:p.p, mix:p.mix??x.mix, on:p.on??1, rows:p.rows||[], labClock:p.labClock||[0,0,0,0], gain:p.gain||0, ir:p.ir||''};
       const timing = Object.fromEntries(params.filter(q=>q.wave!=null).map(q=>
         [q.key,(Number(insert.labClock[Number(q.wave)])>>Number(q.shift))&(q.shift?15:7)]));
-      return { name, song:{bpm:120,key:0,scale:'MAJOR',timing,tracks:[{mode:4,inserts:[insert]}]} };
+      return { name, song:{v:5,bpm:120,key:0,scale:'MAJOR',timing,tracks:[{mode:4,inserts:[insert]}]} };
     });
     return {params, sheet, all:params.map(p=>p.key), presets:bank(params,songs), keyed:!!W.S88D.insertDef(type).keyed};
   },
@@ -562,7 +566,9 @@ const KINDS = {
   },
   model(e) {
     const songs = e.presets.map(q => {
-      const patch = clone(models[q.from] || patches.get(q.from) || (() => { throw new Error('No sound called ' + q.from); })()), full = M.patch(patch), { env, ...op } = q.op; Object.assign(full.ops[0], op); Object.assign(full.ops[0].env, env || {});
+      const patch = clone(models[q.from] || patches.get(q.from) || (() => { throw new Error('No sound called ' + q.from); })());
+      // Variations address operator fields. Expand a control-only model just as the Synth Book does.
+      const full = M.patch(patch.instrument ? W.S88FitJob.resonator(patch) : patch), { env, ...op } = q.op; Object.assign(full.ops[0], op); Object.assign(full.ops[0].env, env || {});
       full.name = q.name; full.filter = 1; full.cut = 127; full.res = 0; Object.assign(full, q.patch); return { name: q.name, song: single({ name: q.name.toUpperCase().slice(0, 14), mode: e.mono && !q.poly ? 1 : 0, patch: full }) };
     });
     // each number of the instrument has a name for what is played: one parameter for them all, called by each
@@ -649,6 +655,7 @@ for(const file of fs.readdirSync(path.join(UI,'locales/en')).filter(f=>f.endsWit
 // Read the picker once. Compile additional sources through the app command
 // so sample names, multi-samples, GM voices and hybrids resolve identically.
 createRequire(import.meta.url)('../ui/instrument-photos.js');
+createRequire(import.meta.url)('../ui/kit/model-pictures.js');
 createRequire(import.meta.url)('../ui/kit/plain.js');
 const symbolFor=createRequire(import.meta.url)('../ui/instrument-picker.js');
 if(typeof symbolFor!=='function') throw Error('Missing picker artwork');
@@ -687,10 +694,10 @@ for(const [index,section] of picker.families().entries()) for(const kind of sect
       if(fine!=null) Object.assign(op,{fine});
     }
     // These General MIDI programs start from the library's neutral models.
-    const instrument=Reflect.get(patch,'instrument');
-    if(ref==='gm:marimba') Object.assign(instrument.controls,{mallet:86,strike:55});
-    if(ref==='gm:jazz-guitar') Object.assign(instrument.controls,{pick:38,coil:32});
-    if(ref==='gm:drums') Object.assign(instrument.controls,{skinspitch:57,metallevel:44});
+    const instrument=patch.instrument;
+    if(instrument && ref==='gm:marimba') Object.assign(instrument.controls,{mallet:86,strike:55});
+    if(instrument && ref==='gm:jazz-guitar') Object.assign(instrument.controls,{pick:38,coil:32});
+    if(instrument && ref==='gm:drums') Object.assign(instrument.controls,{skinspitch:57,metallevel:44});
     if(ref==='recordings:synth-bass') Object.assign(patch,{filter:1,cut:78});
     extra.push({name:item.name,patch,group,ref});
   }
@@ -701,11 +708,18 @@ for (const e of catalog.plugins) {
   const names = new Set(); for (const p of b.params) { if (names.has(p.name)) throw new Error(e.id + ': two knobs called ' + p.name); names.add(p.name); } const { presets: _p, racks: _r, rackPrefix: _x, kits: _k, drones: _d, assign: _a, names: _n, without: _o, ...about } = e;
   for (const p of b.params) delete p.field; shorts(b.params);
   if (!process.env.S88_NEW_IDS) b.params = b.params.map(p => { const known = idOf(IDS, e.id, p) || (e.kind==='effect' && proposed(IDS,e.id,p)); if (!known) throw new Error(`${e.id}: ${p.name} has no id (${meaning(p)}). node plugins/param-ids.mjs gives it one`); return { ...known, ...p }; });
-  const info=b.presets.map((_,i)=>{
+  const info=b.presets.map(({line},i)=>{
     const ref=b.refs?.[i];
     if(ref) {
       const item=shelf.get(ref);
       if(!item) throw Error('No picker entry for '+ref);
+      // A picker group may use a Room scene. Ship the actual body for
+      // each Model program, including variations expanded to raw operators.
+      if (e.id==='model' && isTrackSong(line.song)) {
+        const patch=line.song.tracks[0].patch;
+        const body=W.S88ModelPictures.photo(patch.ops?.[0],patch)?.id;
+        if (body) return {ref,...item,body};
+      }
       return {ref,...item};
     }
     return {group:b.groups?.[i]||e.name};

@@ -895,6 +895,11 @@ Table: Controls of INSERTS
 | **INSERT 1 P222** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 P222**. |
 | **INSERT 1 P223** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 P223**. |
 | **INSERT 1 P224** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 P224**. |
+| **INSERT 1 P225** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 P225**. |
+| **INSERT 1 P226** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 P226**. |
+| **INSERT 1 P227** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 P227**. |
+| **INSERT 1 P228** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 P228**. |
+| **INSERT 1 P229** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 P229**. |
 | **INSERT 2 P101** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P101**. |
 | **INSERT 2 P102** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P102**. |
 | **INSERT 2 P103** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P103**. |
@@ -1019,6 +1024,11 @@ Table: Controls of INSERTS
 | **INSERT 2 P222** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P222**. |
 | **INSERT 2 P223** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P223**. |
 | **INSERT 2 P224** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P224**. |
+| **INSERT 2 P225** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P225**. |
+| **INSERT 2 P226** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P226**. |
+| **INSERT 2 P227** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P227**. |
+| **INSERT 2 P228** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P228**. |
+| **INSERT 2 P229** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P229**. |
 | **INSERT 3 P101** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P101**. |
 | **INSERT 3 P102** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P102**. |
 | **INSERT 3 P103** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P103**. |
@@ -1143,6 +1153,11 @@ Table: Controls of INSERTS
 | **INSERT 3 P222** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P222**. |
 | **INSERT 3 P223** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P223**. |
 | **INSERT 3 P224** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P224**. |
+| **INSERT 3 P225** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P225**. |
+| **INSERT 3 P226** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P226**. |
+| **INSERT 3 P227** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P227**. |
+| **INSERT 3 P228** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P228**. |
+| **INSERT 3 P229** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P229**. |
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [The effects rack](../effects-rack.md).
 

@@ -14,7 +14,7 @@ const eng = await engine(), rates = new Map(), datas = new Map();
 const b64 = f => Buffer.from(f.buffer, f.byteOffset, f.byteLength).toString('base64');
 const put = (data, rate) => { const id = take(eng, data, { rate, name: 'T' }); assert.ok(id > 0); rates.set(id, rate); datas.set(id, data); return id; };
 const T = { rate: id => rates.get(id), len: id => datas.get(id).length / 2 };
-const songOf = (clips, bpm = 120) => ({ v: 4, name: 'A', bpm, swing: 50, key: 0, scale: 'MINOR', master: 100, seed: 1, mix: { limiter: 0, consoleOn: 0, gain: 0 }, tracks: [{ name: 'VOX', mode: 4, level: 100, pan: 0, patterns: [{ name: 'A', len: 16, notes: [] }], clips }], scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 32 }], fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] });
+const songOf = (clips, bpm = 120) => ({ v: 5, name: 'A', bpm, swing: 50, key: 0, scale: 'MINOR', master: 100, seed: 1, mix: { limiter: 0, consoleOn: 0, gain: 0 }, tracks: [{ name: 'VOX', mode: 4, level: 100, pan: 0, patterns: [{ name: 'A', len: 16, notes: [] }], clips }], scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 32 }], buses: [] });
 /** the track's own sound, left, before the master, over its gain */
 let gain = 1; const lay = eng.openStems();
 function play(clips, secs, bpm) {

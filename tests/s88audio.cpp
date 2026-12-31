@@ -60,10 +60,10 @@ struct Rig {
 std::string song(const std::string& clips, double bpm = 120, const std::string& inserts = "[]", int bars = 8) {
     char b[64];
     std::snprintf(b, sizeof b, "%g", bpm);
-    return std::string("{\"v\":3,\"name\":\"A\",\"bpm\":") + b + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,"
+    return std::string("{\"v\":5,\"name\":\"A\",\"bpm\":") + b + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,"
            "\"tracks\":[{\"name\":\"VOX\",\"mode\":4,\"level\":100,\"pan\":0,\"inserts\":" + inserts + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}],"
            "\"clips\":" + clips + "}],"
-           "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":" + std::to_string(bars) + "}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+           "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":" + std::to_string(bars) + "}],\"buses\":[]}";
 }
 std::string clip(int media, double at, const std::string& more = "") {
     char b[128];
@@ -113,7 +113,7 @@ void put32be(std::vector<uint8_t>& o, uint32_t v) { for (int k = 3; k >= 0; --k)
 int main() {
     {
         bool ok = false;
-        auto song = Json::parse(R"({"tracks":[{"freeze":{"media":10}},{"bounce":{"media":20,
+        auto song = Json::parse(R"({"v":5,"tracks":[{"freeze":{"media":10}},{"bounce":{"media":20,
             "clips":[{"media":21}],"comps":[{"lanes":[{"media":22}]}]}}]})", &ok);
         check(ok && mediaOfSong(song) == std::set<int>{10,20,21,22}, "freeze, bounce and undo takes survive save and collection");
     }
@@ -451,8 +451,8 @@ int main() {
         // a saw through the low-pass: harder opens it (VELOCITY to CUTOFF), the filter's envelope closes it as it sounds
         const std::string patch = "{\"name\":\"S\",\"algo\":11,\"filter\":1,\"cut\":45,\"res\":10,\"fenv\":60,\"menv\":{\"a\":0,\"d\":900,\"s\":0,\"r\":100},"
             "\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":100,\"vel\":0,\"env\":{\"a\":0,\"d\":400,\"s\":100,\"r\":60}}],\"mod\":[{\"src\":5,\"dst\":2,\"amt\":45}]}";
-        const std::string sj = "{\"v\":3,\"name\":\"C\",\"bpm\":120,\"master\":80,\"tracks\":[{\"name\":\"LEAD\",\"mode\":0,\"level\":100,\"patch\":" + patch + "}],"
-            "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+        const std::string sj = "{\"v\":5,\"name\":\"C\",\"bpm\":120,\"master\":80,\"tracks\":[{\"name\":\"LEAD\",\"mode\":0,\"level\":100,\"patch\":" + patch + "}],"
+            "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[],\"buses\":[]}";
         rig.studio.setSong(sj);
         check(!rig.studio.startCube(5, "X") && rig.studio.startCube(0, "SAW CUBE") && !rig.studio.startCube(0, "AGAIN"), "RESAMPLE TO CUBE starts on a POLY track, one at a time");
         int calls = 0;

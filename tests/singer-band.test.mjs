@@ -28,7 +28,7 @@ const EIGHTHS = Array.from({ length: 32 }, (_, i) => i * 2);
 function song(more = {}, own = {}, { places = EIGHTHS, len = 64, phrasing = 0 } = {}) {
   const notes = places.map((at, i) => ({ s: Math.round(at), o: (at - Math.round(at)) * 100, n: i % 2 ? HIGH : LOW, l: (places[i + 1] ?? len) - at, v: 100, w: 'la' }));
   const track = (name, patch, keep) => ({ name, mode: 1, level: 80, sends: [0, 0, 0], patch, patterns: [{ name: 'A', len, notes: notes.map(keep) }], ...own });
-  return { v: 4, name: 'Meet', bpm: 100, seed: 3, mix: { gain: 1, glue: 0, tape: 0 }, scenes: [{ id: 's', name: 'S', pats: [0, 0] }], sections: [{ scene: 's', bars: 4 }],
+  return { v: 5, name: 'Meet', bpm: 100, seed: 3, mix: { gain: 1, glue: 0, tape: 0 }, scenes: [{ id: 's', name: 'S', pats: [0, 0] }], sections: [{ scene: 's', bars: 4 }],
     tracks: [track('BAND', tone, ({ w, ...n }) => n), track('LEAD', patchOf({ phrasing }), n => n)], ...more };
 }
 /** How strong a pitch is, every HOP samples */
@@ -61,7 +61,7 @@ function meet([band, her]) {
 /** Played as the page plays it: what each does (seconds, then a thing to do), and both stems */
 async function live(s, secs, then = [], from = 0) {
   const e = await X.openEngine(factory, roms, RATE), out = s.tracks.map(() => new Float32Array(secs * RATE));
-  e.call('setSong', JSON.stringify(s));
+  assert.equal(e.call('setSong', JSON.stringify(s)), true);
   const n = e.openStems().tracks;
   assert.ok(n >= 2);
   for (let i = 0; i < 40; ++i) e.process(BLOCK);
@@ -106,7 +106,7 @@ const SONGS = {
   'dots, sixteenths and thirds in swing': [song({ ...SWUNG, bpm: 80 }, {}, { places: written })],
   'a tempo that climbs': [song(LINE)],
   'a tempo that climbs, swung': [song({ ...LINE, ...SWUNG })],
-  'a swell': [song({ swell: 60, ...SWUNG })],
+  'a swell': [song({ swell: 50, ...SWUNG })],
   'another tempo at each bar': [song({ tempo: [{ bar: 0, bpm: 80 }, { bar: 1, bpm: 150 }, { bar: 2, bpm: 70 }, { bar: 3, bpm: 130 }] })],
   'a score that waits at the end of each phrase': [song({ play: SCORE })],
 };

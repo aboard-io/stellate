@@ -136,9 +136,9 @@ int main() {
         studio.prepare(SR, 256);
         const std::string saw = "{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":100,\"env\":{\"a\":1,\"d\":200,\"s\":100,\"r\":40}}]}";
         auto song = [&](const std::string& lanes) {
-            return "{\"v\":3,\"name\":\"E\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"tracks\":[{\"name\":\"A\",\"mode\":1,\"level\":100,\"follow\":\"OFF\",\"patch\":" + saw +
+            return "{\"v\":5,\"name\":\"E\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"tracks\":[{\"name\":\"A\",\"mode\":1,\"level\":100,\"follow\":\"OFF\",\"patch\":" + saw +
                    ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":45,\"l\":16}],\"lanes\":" + lanes + "}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
-                   "\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+                   "\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"buses\":[]}";
         };
         auto bright = [&](const std::string& lanes, int ramp) {
             studio.setSong(song(lanes));

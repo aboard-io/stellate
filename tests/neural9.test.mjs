@@ -82,7 +82,7 @@ function peak(op, pad, mask, external = false, playSource = false) {
     n9Mat: mask ? [[1, 0, 6, 100]] : [] };
   if (external) patch.n9Input = [[1, 0, 6, 100]];
   const track = pad ? { mode: 3, kit: [patch] } : { mode: 0, patch };
-  assert.equal(call('setSong', JSON.stringify({ v: 4, tracks: external ? [track, {mode: 0, level: 0, patch: {...patch, n9Input: []}}] : [track], machine: { dac: 'CLEAN' } })), true);
+  assert.equal(call('setSong', JSON.stringify({ v: 5, tracks: external ? [track, {mode: 0, level: 0, patch: {...patch, n9Input: []}}] : [track], machine: { dac: 'CLEAN' } })), true);
   for (let j = 0; j < 16; ++j) e._s88_process(128);
   call('noteOn', 0, pad ? 0 : 60, 100);
   if (!pad) call('noteOn', 0, 60, 90);

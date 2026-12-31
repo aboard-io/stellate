@@ -21,7 +21,7 @@ import {
 } from 'stellate88/kits';
 
 const manifest = await loadManifest();
-if (manifest.kits.length !== 25) throw new Error('Expected 25 kits');
+if (manifest.kits.length !== 26) throw new Error('Expected 26 kits');
 
 const shifted = MusicKit.transposeNotes([{ s: 0, n: MusicKit.nameToMidi('C4'), l: 4 }], 7);
 if (shifted[0]?.n !== 67) throw new Error('Expected G4');

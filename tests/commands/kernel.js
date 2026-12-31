@@ -1,5 +1,5 @@
 // The kernel's tests: property tests of the ops (apply then invert is the identity, structural sharing, diff), the
-// schema and its migrations (pure, idempotent, every demo song valid), the registry's lints, the transport's
+// schema and its defaults (pure, idempotent, every demo song valid), the registry's lints, the transport's
 // statechart, the state store, and the bugs of round 3 (floppy export, the arranger's wheel and clipping, raised
 // buttons), the selection, lanes, inserts and presets. Each gets the booted harness H.
 'use strict';
@@ -39,7 +39,7 @@ module.exports = (H, assert) => {
   T['ops: apply then invert is the identity, for random songs and random ops of every kind'] = async () => {
     const r = prng(88), kinds = { set: 0, splice: 0, move: 0 };
     for (const f of SONGS) {
-      let doc = deepFreeze(S.migrate(fs.readFileSync(R + 'songs/' + f, 'utf8')));
+      let doc = deepFreeze(S.readSong(fs.readFileSync(R + 'songs/' + f, 'utf8')));
       for (let k = 0; k < 120; ++k) {
         const op = randomOp(doc, r); kinds[op.op]++;
         const before = json(doc), next = O.apply(doc, op); // pure: doc is frozen, so a write would throw
@@ -52,25 +52,21 @@ module.exports = (H, assert) => {
     assert(kinds.set > 100 && kinds.splice > 20 && kinds.move > 15, 'every kind tried: ' + json(kinds));
   };
   T['ops: structural sharing (what an op does not touch is the same object), diff then apply is the target'] = async () => {
-    const r = prng(7), a = S.migrate(fs.readFileSync(R + 'songs/river.json', 'utf8'));
+    const r = prng(7), a = S.readSong(fs.readFileSync(R + 'songs/river.json', 'utf8'));
     const b = O.apply(a, O.set(['tracks', 1, 'patterns', 0, 'notes', 0, 'v'], 77));
     assert.strictEqual(b.tracks[0], a.tracks[0], 'track 0 shared'); assert.strictEqual(b.tracks[1].patch, a.tracks[1].patch, 'the patch shared'); assert.notStrictEqual(b.tracks[1], a.tracks[1], 'the spine copied');
     let c = a; for (let k = 0; k < 200; ++k) c = O.apply(c, randomOp(c, r));
     assert(O.equal(O.applyAll(a, O.diff(a, c)), c), 'diff(a, b) applied to a is b');
     const inv = O.invertAll(a, O.diff(a, c)); assert(O.equal(O.applyAll(c, inv), a), 'and its inverse takes it back');
   };
-  T['schema: every demo song migrates to a valid version 5, purely and idempotently; v2 projection round trip'] = async () => {
+  T['schema: every demo song opens as valid version 5, purely and idempotently'] = async () => {
     for (const f of SONGS) {
       const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8')), copy = json(raw);
-      const s = S.migrate(raw);
-      assert.strictEqual(json(raw), copy, f + ': migrate left its input alone');
+      const s = S.readSong(raw);
+      assert.strictEqual(json(raw), copy, f + ': readSong left its input alone');
       assert.deepStrictEqual(S.validate(s), [], f + ' is valid');
       assert.strictEqual(s.v, 5); assert(s.sections.length > 0 && s.scenes.length > 0, f + ': sections and scenes');
-      assert.strictEqual(json(S.migrate(s)), json(s), f + ': migrating twice is migrating once');
-      const v2 = S.toV2(s), bars = s.sections.reduce((n, x) => n + x.bars, 0);
-      assert.strictEqual(v2.loop[1], bars, f + ': the projection is as long as the song');
-      const back = S.migrate(v2); assert.strictEqual(back.sections.reduce((n, x) => n + x.bars, 0), bars, f + ': and back');
-      if (raw.clips && raw.clips.length) { const end = Math.max(...raw.clips.map(c => c.bar + c.len)); assert.strictEqual(bars, end, f + ': the sections cover the clips'); }
+      assert.strictEqual(json(S.readSong(s)), json(s), f + ': reading twice is reading once');
     }
     // the schema's defaults are model.js's
     for (const [k, v] of Object.entries(M.patch({}))) { const n = S.patch.fields[k]; if (n && n.def !== undefined && typeof v !== 'object') assert.strictEqual(n.def, v, 'patch.' + k + ' default'); }
@@ -84,7 +80,7 @@ module.exports = (H, assert) => {
     for (const f of SONGS) {
       const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8'));
       assert.strictEqual(raw.v, S.VERSION, f);
-      assert.deepStrictEqual(S.migrateRaw(raw), raw, f);
+      assert.deepStrictEqual(S.readRaw(raw), raw, f);
       S.forEachInsertChain(raw, (path, chain) => {
         for (const insert of chain) assert(M.INSERT_TYPES.some(x => x.name === insert.type), f + ' ' + path.join('.'));
       });
@@ -98,14 +94,14 @@ module.exports = (H, assert) => {
   T['fold: a song folded into eight tracks comes out as the engine folds it (tests/fixtures/fold); a song of eight is left'] = async () => {
     const F = path.join(__dirname, '../fixtures/fold/'), sortk = x => Array.isArray(x) ? x.map(sortk) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sortk(x[k])])) : x;
     const Fold = window.S88Fold;
-    // The fold fixtures are v3 songs shared with C++ tests/s88budget.cpp and still name retired pre-Lab effects.
-    // Map only those retired effect names to current Labs when validating S.migrate(input), keeping exact Fold.cpp parity intact.
+    // The fold fixtures are songs shared with C++ tests/s88budget.cpp and still name retired pre-Lab effects.
+    // Map only those retired effect names to current Labs when validating S.readSong(input), keeping exact Fold.cpp parity intact.
     /** @type {Record<string, string>} */
     const toLab = { 'TRANCE GATE': 'BEATLAB', HALL: 'VERBLAB', ROOM: 'VERBLAB', 'PING-PONG': 'DELAYLAB', ENSEMBLE: 'MODLAB' };
     const modernize = x => {
       const s = JSON.parse(JSON.stringify(x));
       for (const t of s.tracks || []) for (const ins of t.inserts || []) { const lab = toLab[ins.type]; if (lab) Object.assign(ins, M.insert({ type: lab, mix: ins.mix ?? 100 })); }
-      for (const fx of s.fx || []) { const lab = toLab[fx.type]; if (lab) Object.assign(fx, { ...M.insert({ type: lab }), ret: fx.ret }); }
+      for (const fx of s.buses.flatMap(b => b.inserts || [])) { const lab = toLab[fx.type]; if (lab) Object.assign(fx, { ...M.insert({ type: lab }), ret: fx.ret }); }
       return s;
     };
     for (const f of ['river11', 'euclid10']) {
@@ -113,8 +109,8 @@ module.exports = (H, assert) => {
       const out = Fold.fold(input, 8);
       assert.strictEqual(out.tracks.length, 8, f + ': eight tracks');
       assert.deepStrictEqual(sortk(out), sortk(engine), f + ': the screen folds it as the engine does (src/stellate88/Fold.cpp)');
-      const m = S.migrate(modernize(input)); assert.strictEqual(m.tracks.length, input.tracks.length, f + ': migrate folds none of them, sixteen fit'); assert.deepStrictEqual(S.validate(m), [], f + ': and it is a valid song');
-      assert.deepStrictEqual(S.validate(S.migrate(Fold.fold(modernize(input), 8))), [], f + ': folded song is valid too');
+      const m = S.readSong(modernize(input)); assert.strictEqual(m.tracks.length, input.tracks.length, f + ': readSong folds none of them, sixteen fit'); assert.deepStrictEqual(S.validate(m), [], f + ': and it is a valid song');
+      assert.deepStrictEqual(S.validate(S.readSong(Fold.fold(modernize(input), 8))), [], f + ': folded song is valid too');
       assert(Array.isArray(out.fold) && out.fold.length === input.tracks.length - 8, f + ': song.fold says what went where');
     }
     for (const f of SONGS) { const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8')); const n = raw.tracks.filter(t => t.mode === 4).length + 8; assert(raw.tracks.length <= n, f + ': eight tracks at most, and its recordings'); assert.strictEqual(Fold.fold(raw, n), raw, f + ': not folded'); }
@@ -161,7 +157,7 @@ module.exports = (H, assert) => {
   T['the engine\'s edits come in as ops: the pattern playing, host automation (no undo step), recorded notes (one)'] = async () => {
     Doc.clearHistory(); const h0 = Doc.history.length;
     M.onEngineOps([O.set(['tracks', 0, 'level'], 55)]); assert.strictEqual(M.song.tracks[0].level, 55); assert.strictEqual(Doc.history.length, h0, 'automation is not an undo step');
-    const eng = S.toV2(M.song); eng.tracks[1].patterns[0].notes = eng.tracks[1].patterns[0].notes.concat([{ s: 15, n: 40, l: 1, v: 99 }]);
+    const eng = O.clone(M.song); eng.tracks[1].patterns[0].notes = eng.tracks[1].patterns[0].notes.concat([{ s: 15, n: 40, l: 1, v: 99 }]);
     M.onEngineSong(eng, 'RECORDED'); assert(M.song.tracks[1].patterns[0].notes.some(n => n.s === 15 && n.n === 40), 'recorded notes in');
     assert.strictEqual(Doc.history.length, h0 + 1); assert.strictEqual(Doc.history[h0].label, 'RECORDED');
     assert.strictEqual(M.song.v, 5, 'still version 5'); V.undo();
@@ -788,7 +784,7 @@ module.exports = (H, assert) => {
       const row = () => path(M.song), last = n - 1; assert.strictEqual(row().length, n);
       assert(C.exec('insert.param', { ...a, slot: last, k: 1, value: 77 })); assert.strictEqual(row()[last].p[1], 77);
       assert.deepStrictEqual(S.validate(M.song), []);
-      const kept = JSON.stringify(row()), opened = S.migrate(JSON.parse(JSON.stringify(M.song)));
+      const kept = JSON.stringify(row()), opened = S.readSong(JSON.parse(JSON.stringify(M.song)));
       assert.deepStrictEqual(S.validate(opened), []); assert.strictEqual(JSON.stringify(path(opened)), kept, 'the same when it is opened');
       if (n > 1) {
         // (what moves the last one goes with it: a lane and a route, by its number whatever that is)

@@ -187,7 +187,7 @@ An operator can carry its own chain of one or two mangles ([section 4](song.md#4
 - A chain with FOLLOW, PROGRESSION or THEME takes the notes before the track's own chord following.
 - Its notes count in the slot pool.
 
-The chain is `op.mangles`. A song from version 3, which had a MANGLE operator, is converted as it loads.
+The chain is `op.mangles`.
 
 `M.opLayers` and `refreshLayers` in `Model.cpp` find the layers. `layerBar` in `Mangles.cpp` makes their notes, and `Engine::liveInTo` does so for live playing.
 
