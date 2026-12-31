@@ -1,8 +1,10 @@
-# The graph
+# The command map
 
-Everything STELLATE can do has a name: `track.level`, `clip.split`, `transport.from`. Together they are the graph. The Studio, the DAW page, the REPL, SPL and the tests all use it, and so can an interface that does not exist yet: a voice, a set of knobs, a phone, an assistant.
+Everything STELLATE can do has a name: `track.level`, `clip.split`, `transport.from`. Together they are the map. The Studio, the DAW page, the REPL, SPL and the tests all use it, and so can an interface that does not exist yet: a voice, a set of knobs, a phone, an assistant.
 
 This page is for a person who makes one. The code is `ui/os`. How its files are arranged is in [its own notes](../ui/os/README.md).
+
+Use `C.map()` to read the map. Existing callers can still use `C.graph()`. See [goals, plans and paths](CREATIVE-GOALS.md#goal-plan-map-and-path) for guidance and rehearsals.
 
 ## Start it
 
@@ -18,13 +20,13 @@ An interface loads the packages in `ui/os/packages.json`, in order, then puts in
 
 | Call | What it gives |
 | --- | --- |
-| `C.graph()` | Every command, as plain data |
-| `C.graph({ family: 'clip' })` | One family. `page`, `match` (words) and `screen: false` (only what runs with none) choose too |
+| `C.map()` | Every command, as plain data |
+| `C.map({ family: 'clip' })` | One family. `page`, `match` (words) and `screen: false` (only what runs with none) choose too |
 | `C.info('track.level', { t: 2 })` | One command, for the arguments given |
 | `C.describe(id, args)` | One control to draw: its kind, value, range and choices |
-| `ui/spl/commands.json` | The graph written out, with nothing about the song that is open |
+| `ui/spl/commands.json` | The map written out, with nothing about the song that is open |
 
-`C.graph({ now: false })` leaves out what depends on the moment.
+`C.map({ now: false })` leaves out what depends on the moment.
 
 What a command tells of itself:
 
@@ -164,7 +166,7 @@ An interface that has these can offer more commands:
 
 ## Where the line is
 
-In the graph: whatever changes the song, makes a sound, records, listens, loads, makes a file, works something out, or goes to another page.
+In the map: whatever changes the song, makes a sound, records, listens, loads, makes a file, works something out, or goes to another page.
 
 Not in it: what only changes how one interface looks. Hover, scroll, zoom, an open menu or drawer, a tab, a field half typed, a drag not let go. Another interface would have none of these, or its own.
 

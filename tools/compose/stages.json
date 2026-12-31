@@ -1,12 +1,16 @@
 {
   "stages": {
-    "states": {
-      "jobs": "Rank creative suggestions, combine genre and tuning states, and replan after Undo",
-      "play": ["tests/creative-goals.test.mjs", "tests/scenario-workflow.test.mjs", "tools/compose/rehearse-destinations.mjs"]
+    "goals": {
+      "jobs": "Rank creative suggestions, combine genre and tuning goals, and replan after Undo",
+      "play": ["tests/creative-goals.test.mjs", "tests/plan-path.test.mjs", "tools/compose/rehearse-goals.mjs"]
+    },
+    "minuet": {
+      "jobs": "Build two phrases in triple time, reverse each choice and check the recorded cadences",
+      "play": ["tests/plan-path.test.mjs", "tools/compose/rehearse-lesson.mjs minuet"]
     },
     "club": {
       "jobs": "Build a club drop, undo an edit, hear the return and check both exported mixes",
-      "play": ["tests/creative-goals.test.mjs", "tests/browser/club-goal.mjs"]
+      "play": ["tests/creative-goals.test.mjs", "tools/compose/rehearse-lesson.mjs club"]
     },
     "layali": {
       "jobs": "Compose a Lebanese dance song in both D Hijaz and D Bayati with modeled hand drums and a sidechained drop",

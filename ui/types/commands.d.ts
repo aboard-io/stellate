@@ -191,7 +191,9 @@ interface S88CApi {
   /** a command whole; now: false leaves out its value and whether it can run */
   info(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandInfo;
   /** every command whole, or those that match; screen: false leaves out those that need a page */
-  graph(o?: { goal?:CreativeGoal; match?: string; family?: string; page?: string; now?: boolean; screen?: boolean }): CommandInfo[];
+  /** @deprecated Use map for new surfaces. */
+  graph: S88CApi["map"];
+  map(o?: { goal?:CreativeGoal; match?: string; family?: string; page?: string; now?: boolean; screen?: boolean }): CommandInfo[];
   keyOf(e: KeyboardEvent | { key?: string; code?: string; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; shiftKey?: boolean }): string;
   forKey(key: string, page?: string): CommandSpec | null;
   key(e: KeyboardEvent): boolean;
@@ -362,15 +364,22 @@ interface GoalControl extends CommandInfo {
   instruction: string; recap: string; messages?: Record<string,string>;
 }
 type GoalKit<T> = Record<string,{min:number;draw:(info:GoalControl,action:GoalAction)=>T}>;
-interface CreativeState {
+interface GoalSpec {
   id:string; priority?:Record<string,number>; must?:string[]; prefer?:string[]; review?:string[]; dimensions?:Record<string,string>;
 }
-interface CompiledState extends CreativeGoal {
+interface CompiledGoal extends CreativeGoal {
   sources:string[]; prefer:string[]; review:string[]; dimensions:Record<string,string>;
 }
+interface CreativePlan {
+  given:string[];
+  steps:{take:string;withhold?:boolean}[];
+}
 interface GoalEngine {
-  compose(parts:CreativeState[],actions:GoalAction[]):CompiledState;
-  assess(goal:CompiledState,observe:(fact:string)=>boolean|undefined,available?:(a:GoalAction)=>boolean): {
+  draftPath(bindings:GoalAction[],plans:CreativePlan[]):{
+    actions:GoalAction[];notes:{action:string;before?:string[];reason:string}[];
+  };
+  compose(parts:GoalSpec[],actions:GoalAction[]):CompiledGoal;
+  assess(goal:CompiledGoal,observe:(fact:string)=>boolean|undefined,available?:(a:GoalAction)=>boolean): {
     status:string;ranked?:RankedSuggestion[];next?:GoalAction;path?:string[];missing:string[];pending:string[];
     unknown:string[];preferences:string[];evidence:Record<string,boolean|undefined>;
   };

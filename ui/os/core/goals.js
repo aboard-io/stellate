@@ -88,10 +88,10 @@ function recommend(goal,holds,available=a=>C.when(a.command,a.args||{})){
   return {status,next:best?.action,path:best?.path??(status==='complete'?[]:undefined),
     ranked,truncated,known,unavailable:[...unavailable]};
 }
-/** A creative state names acceptable outcomes independently of how to reach them.
+/** A creative goal names acceptable outcomes independently of how to reach them.
  * Combine by conjunction. An exclusive dimension is an explicit author claim,
  * scoped to a passage or voice if necessary. Never silently pick a winner.
- * @param {CreativeState[]} parts @param {GoalAction[]} actions */
+ * @param {GoalSpec[]} parts @param {GoalAction[]} actions */
 function compose(parts,actions){
   const must=new Set(),prefer=new Set(),review=new Set();
   const values=new Map();
@@ -109,7 +109,7 @@ function compose(parts,actions){
     for(const f of part.prefer||[]) prefer.add(f);
     for(const f of part.review||[]) review.add(f);
   }
-  if(!must.size && !review.size) throw Error('A destination needs an observable outcome');
+  if(!must.size && !review.size) throw Error('A goal needs an observable outcome');
   for(const f of review) if(must.has(f)) throw Error('Ambiguous evidence for '+f);
   for(const f of [...must,...review]) prefer.delete(f);
   return {priority,sources:parts.map(p=>p.id),dimensions:Object.fromEntries(values),target:[...must],
@@ -117,7 +117,7 @@ function compose(parts,actions){
 }
 /** Evaluate once per fact. Unknown evidence never licenses an edit.
  * A reviewer can withhold approval even after every measurable check passes.
- * @param {CompiledState} goal @param {(fact:string)=>boolean|undefined} observe
+ * @param {CompiledGoal} goal @param {(fact:string)=>boolean|undefined} observe
  * @param {(a:GoalAction)=>boolean} [available] */
 function assess(goal,observe,available){
   const facts=new Set([...goal.target,...goal.review,...goal.prefer,
@@ -193,5 +193,44 @@ function render(actions,width,kit,translate=window.S88L10n.t){
   }
   return rows;
 }
-C.goals={explore,recommend,compose,assess,measure,describe,render};
+// Draft positive prerequisites for a GUIDE from contrasting examples.
+// Each plan enumerates all true facts in the same small, closed vocabulary.
+// The author supplies command bindings and effects. Never infer command permissions.
+/** @param {GoalAction[]} bindings @param {CreativePlan[]} plans */
+function draftPath(bindings, plans) {
+  /** @type {{action:string;before?:string[];reason:string}[]} */
+  const notes=[];
+  /** @type {Map<string,{before:Set<string>;withhold:boolean}[]>} */
+  const examples=new Map(bindings.map(a=>[a.id,[]]));
+  if(examples.size!==bindings.length) throw Error('Duplicate binding');
+  for(const {given,steps} of plans){
+    const facts=new Set(given);
+    for(const {take,withhold=false} of steps){
+      const action=bindings.find(a=>a.id===take);
+      if(!action) throw Error('Missing binding '+take);
+      examples.get(take)?.push({before:new Set(facts),withhold});
+      if(withhold) continue;
+      for(const f of action.removes||[]) facts.delete(f);
+      for(const f of action.gives) facts.add(f);
+    }
+  }
+  const actions=bindings.map(action=>{
+    const rows=examples.get(action.id)||[], yes=rows.filter(r=>!r.withhold), no=rows.filter(r=>r.withhold);
+    if(!yes.length) notes.push({action:action.id,reason:'No successful example'});
+    const requires=new Set(action.requires);
+    for(const {before} of yes){
+      for(const f of before){
+        if(yes.every(r=>r.before.has(f)) && no.some(r=>r.before.size===before.size-1 &&
+          !r.before.has(f) && [...r.before].every(x=>before.has(x)))) requires.add(f);
+      }
+    }
+    for(const {before,withhold} of rows){
+      if([...requires].every(f=>before.has(f))===withhold)
+        notes.push({action:action.id,before:[...before],reason:withhold?'Unexplained withholding':'Blocked example'});
+    }
+    return {...action,requires:[...requires]};
+  });
+  return {actions,notes};
+}
+C.goals={draftPath,explore,recommend,compose,assess,measure,describe,render};
 })(window.S88C);

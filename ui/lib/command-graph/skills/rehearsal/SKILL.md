@@ -5,7 +5,9 @@ description: Rehearse a part of an app that has a command graph - simulated hand
 
 # Rehearsal
 
-A **tour** proves that each control works. A **rehearsal** asks whether real work goes well from start to finish. It belongs to the command graph paradigm: the graph (what can be done), help (what next, and why not), the hand (presses, drags, scrolls as commands), the tour, the rehearsal.
+**Keep the page closed.** Run the real application logic in Node. No screenshots, browser automation or visual inference in a rehearsal. If a hand needs a picture to proceed, the map is missing something. Expose the observation, argument, place, range or refusal reason through the map, then replay the same plan. Keep any separately requested rendering checks outside this loop.
+
+A **goal** states an observable outcome. A **plan** describes one way a person might try, including mistakes. The **map** exposes the application's commands, arguments, effects, availability and help. A **path** is the route through that map from current evidence toward the goal. After an edit or Undo, read the evidence again. Multiple paths can satisfy a goal. A **tour** checks control coverage. A **rehearsal** checks whether the whole job works.
 
 Argument: the part to rehearse ("notes", "chords", "mixer"...). With none, list the parts and say which would gain most.
 

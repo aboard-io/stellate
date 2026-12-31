@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10634,
+ "count": 10574,
  "strings": [
   {
    "id": "001698d357",
@@ -375,13 +375,6 @@
    ]
   },
   {
-   "id": "011f803403",
-   "text": "Write a minuet for harpsichord, cello and strings. End the first phrase on a D chord, then listen to how the second one ends on G.",
-   "at": [
-    "tutorials/minuet:7 map:about"
-   ]
-  },
-  {
    "id": "012c54fcfc",
    "text": "Five steps are whole and two are half. The half steps tell the ear where it is.",
    "at": [
@@ -484,13 +477,6 @@
    "text": "Place, pressure and speed: a player balances all three in every note.",
    "at": [
     "studios/acoustics-bowed:21 ac_explore(recap)"
-   ]
-  },
-  {
-   "id": "0184b836d2",
-   "text": "Count in threes through both phrases. Save as a disk downloads a picture you can open in Stellate to edit the song.",
-   "at": [
-    "tutorials/minuet:8 map:finish"
    ]
   },
   {
@@ -2744,7 +2730,6 @@
    "text": "Press + at the end of the strip above Chords to add Verse 2.",
    "at": [
     "tutorials/acid:105 map:ask",
-    "tutorials/minuet:105 map:ask",
     "tutorials/rock:107 map:ask"
    ]
   },
@@ -3136,13 +3121,6 @@
    "text": "Move the second and fourth chords up one step, and the third up two.",
    "at": [
     "studios/chords-sliding:12 sliding(ask)"
-   ]
-  },
-  {
-   "id": "0aa6db189a",
-   "text": "The bass changes how you hear the tune above it. A D in the tune can be the fifth over G or the root over D.",
-   "at": [
-    "tutorials/minuet:70 map:why"
    ]
   },
   {
@@ -4319,13 +4297,6 @@
    "max": 180
   },
   {
-   "id": "0e4dde09e0",
-   "text": "One long cello note on beat 1 marks each bar under the quicker tune. You could drop a fourth straight from G2 to D2. Stepping down through F♯2 and E2 instead gives you a bass tune that takes all four bars to reach D2.",
-   "at": [
-    "tutorials/minuet:78 map:why"
-   ]
-  },
-  {
    "id": "0e4f1e675f",
    "text": "Drums, cymbals and all that keeps time.",
    "at": [
@@ -5268,13 +5239,6 @@
    "max": 180
   },
   {
-   "id": "1107c43d1c",
-   "text": "G major gives us two different places to stop. A phrase ending on the D major chord can sound unfinished, so we’ll save a close on G, the tonic, for the second phrase.",
-   "at": [
-    "tutorials/minuet:28 map:why"
-   ]
-  },
-  {
    "id": "11098d0777",
    "text": "Make the high tones as loud as the low ones, to within 1.5 dB.",
    "at": [
@@ -6118,13 +6082,6 @@
    "max": 40
   },
   {
-   "id": "13e6065ab7",
-   "text": "Choose the cello",
-   "at": [
-    "tutorials/minuet:69 map:goal"
-   ]
-  },
-  {
    "id": "13e8695a23",
    "text": "Choose SHOW. Write a violin line with a leap and a held note. Decide where the two players come closest.",
    "at": [
@@ -6266,13 +6223,6 @@
    "text": "Write one fast line with wide leaps, and you have two parts for the price of one.",
    "at": [
     "studios/sound-streams:19 carrying(recap)"
-   ]
-  },
-  {
-   "id": "145f39c32c",
-   "text": "Press Show me, then Make unique. Hold the notes of the last three bars and drag them to E2, D2, then G2.",
-   "at": [
-    "tutorials/minuet:122 map:ask"
    ]
   },
   {
@@ -7178,13 +7128,6 @@
    "text": "Keep the first F. Find another way back to it.",
    "at": [
     "lessons/ground:35 say"
-   ]
-  },
-  {
-   "id": "179a0876c8",
-   "text": "Follow the cello through the last bar of each phrase. It stops on D the first time and on G the second.",
-   "at": [
-    "tutorials/minuet:142 map:recap"
    ]
   },
   {
@@ -9107,13 +9050,6 @@
     "instruments/tremolo-strings:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "1d8ef31da3",
-   "text": "Write one note per beat in bars 2 and 3. Use nearby light rows. In bar 4 play F#4 on step 37. Hold A4 on step 41 and drag it to the end.",
-   "at": [
-    "tutorials/minuet:62 map:ask"
-   ]
   },
   {
    "id": "1d8f118bf8",
@@ -11098,13 +11034,6 @@
    "max": 180
   },
   {
-   "id": "23e57d30ee",
-   "text": "Listen for a clear start to each note. You’ll hear that pluck three times in the first bar.",
-   "at": [
-    "tutorials/minuet:40 map:recap"
-   ]
-  },
-  {
    "id": "23ea46825c",
    "text": "Turn the square frames together, then spread their turns apart. Which way does the centre seem to spin?",
    "at": [
@@ -11513,13 +11442,6 @@
    "text": "How many waltzes?",
    "at": [
     "studios/chance-dice:15 reaching(goal)"
-   ]
-  },
-  {
-   "id": "25111c0fe4",
-   "text": "Press the tempo at the top. Choose Type a tempo, enter 96 and press Save.",
-   "at": [
-    "tutorials/minuet:21 map:ask"
    ]
   },
   {
@@ -14214,6 +14136,13 @@
    ]
   },
   {
+   "id": "2dab00d31d",
+   "text": "Sing along with the cello. Hear how the first ending on D keeps you waiting and the second on G lets you stop. Save a disk to keep an editable copy.",
+   "at": [
+    "tutorials/minuet:9 map:finish"
+   ]
+  },
+  {
    "id": "2dac8d6a96",
    "text": "A SONG",
    "at": [
@@ -15533,6 +15462,13 @@
    "text": "The second comes in",
    "at": [
     "studios/voices-round:16 entering(goal)"
+   ]
+  },
+  {
+   "id": "306bedb905",
+   "text": "Make an eight-bar dance in G major. Let the first four bars ask a question and the next four bring you home.",
+   "at": [
+    "tutorials/minuet:8 map:about"
    ]
   },
   {
@@ -19011,13 +18947,6 @@
    "max": 180
   },
   {
-   "id": "3aafc44b94",
-   "text": "We’ll use the low strings of the cello so you can follow the bass below the harpsichord.",
-   "at": [
-    "tutorials/minuet:74 map:recap"
-   ]
-  },
-  {
    "id": "3ab21999f8",
    "text": "The same, in major",
    "at": [
@@ -19917,13 +19846,6 @@
     "instruments/crotales:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "3d88e05468",
-   "text": "Choose G major",
-   "at": [
-    "tutorials/minuet:27 map:goal"
-   ]
   },
   {
    "id": "3d9024a83d",
@@ -22228,13 +22150,6 @@
    "max": 180
   },
   {
-   "id": "44fb4865f7",
-   "text": "Choose the harpsichord",
-   "at": [
-    "tutorials/minuet:35 map:goal"
-   ]
-  },
-  {
    "id": "44ffa9bc78",
    "text": "METAL",
    "at": [
@@ -22578,13 +22493,6 @@
    ]
   },
   {
-   "id": "45e6cbbd4d",
-   "text": "Press Show me, then Replace. Search for String quartet and press String quartet, model, to put it on Lead.",
-   "at": [
-    "tutorials/minuet:88 map:ask"
-   ]
-  },
-  {
    "id": "45ec9b5dc1",
    "text": "Thick bronze bars over a trough.",
    "at": [
@@ -22900,13 +22808,6 @@
    ]
   },
   {
-   "id": "46dccd7836",
-   "text": "Descend to D2",
-   "at": [
-    "tutorials/minuet:77 map:goal"
-   ]
-  },
-  {
    "id": "46f1b24a3d",
    "text": "QUINTET",
    "at": [
@@ -23186,13 +23087,6 @@
    "vars": [
     "g.author",
     "g.instrument"
-   ]
-  },
-  {
-   "id": "47e29e2e2f",
-   "text": "Set the song to 3/4. Count ONE, two, three.",
-   "at": [
-    "tutorials/minuet:13 map:ask"
    ]
   },
   {
@@ -23859,6 +23753,14 @@
    ]
   },
   {
+   "id": "4a476094db",
+   "text": "Write a musical question and answer in 3/4",
+   "at": [
+    "tutorials/minuet:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "4a5a4047ca",
    "text": "Soften the hammer",
    "at": [
@@ -23906,13 +23808,6 @@
    "text": "Towers",
    "at": [
     "pictures/80-city:9 slider(label)"
-   ]
-  },
-  {
-   "id": "4a8bda3c2b",
-   "text": "Repeat the opening G, B and D so the listener can recognize the phrase straight away. A different ending is easier to pick out when both phrases start alike.",
-   "at": [
-    "tutorials/minuet:104 map:why"
    ]
   },
   {
@@ -23987,13 +23882,6 @@
     "loss/room:3 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "4b0b39689f",
-   "text": "You have G in both the tune and the bass. The strings still play D, so the final chord has no third yet.",
-   "at": [
-    "tutorials/minuet:126 map:recap"
-   ]
   },
   {
    "id": "4b19b67a52",
@@ -26136,13 +26024,6 @@
    ]
   },
   {
-   "id": "51cd3aab21",
-   "text": "Press Show me, then Replace. Search for Cello and press Cello, model, to put it on Bass.",
-   "at": [
-    "tutorials/minuet:71 map:ask"
-   ]
-  },
-  {
    "id": "51d4e46235",
    "text": "Tap the start of each part.",
    "at": [
@@ -27899,13 +27780,6 @@
     "racks/vespers-sermon:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "57680cc801",
-   "text": "Try 96 beats a minute so you can sing a note on each beat and still hear all three as one group. At a much slower tempo you may find yourself counting three separate plucks.",
-   "at": [
-    "tutorials/minuet:20 map:why"
-   ]
   },
   {
    "id": "577d975ebc",
@@ -29850,13 +29724,6 @@
    ]
   },
   {
-   "id": "5d81368d7f",
-   "text": "C over the D bass gives you the seventh of D7. Let C4 fall a semitone to B3, the third of G major.",
-   "at": [
-    "tutorials/minuet:130 map:why"
-   ]
-  },
-  {
    "id": "5d82db156d",
    "text": "Write two groups of four chords. End on V, then close with V to I.",
    "at": [
@@ -30901,13 +30768,6 @@
    ]
   },
   {
-   "id": "60c228974f",
-   "text": "In bar three the strings drop a minor third to B3. B is the fifth of the E minor chord you can hear if the tune plays G above it.",
-   "at": [
-    "tutorials/minuet:100 map:recap"
-   ]
-  },
-  {
    "id": "60c58d8711",
    "text": "Where the hammer meets the strings, near the end or further in",
    "at": [
@@ -31144,13 +31004,6 @@
    "text": "Nobody lands on the line. Most people tap a little early and do not know it.",
    "at": [
     "studios/rhythm-late:11 tapping(recap)"
-   ]
-  },
-  {
-   "id": "614f995edf",
-   "text": "The first jump is a major third, four semitones. The next is a minor third, three semitones.",
-   "at": [
-    "tutorials/minuet:49 map:recap"
    ]
   },
   {
@@ -35817,13 +35670,6 @@
    "max": 180
   },
   {
-   "id": "702221cba3",
-   "text": "Both parts still share all three patterns. You’ll change the harpsichord first.",
-   "at": [
-    "tutorials/minuet:108 map:recap"
-   ]
-  },
-  {
    "id": "70352dc2dd",
    "text": "The paddles reach each bounce together. Change the angle of the return.",
    "at": [
@@ -37225,13 +37071,6 @@
    "max": 40
   },
   {
-   "id": "746c951d8a",
-   "text": "Compare the endings",
-   "at": [
-    "tutorials/minuet:138 map:goal"
-   ]
-  },
-  {
    "id": "746dbd9ed4",
    "text": "Choose Twelve equal. Watch the steps become even.",
    "at": [
@@ -38154,13 +37993,6 @@
    ]
   },
   {
-   "id": "77825f030a",
-   "text": "End the bass on G",
-   "at": [
-    "tutorials/minuet:120 map:goal"
-   ]
-  },
-  {
    "id": "77838ca14d",
    "text": "In Bali, the instruments of a gamelan are tuned in pairs, some Hz apart, so that every note shimmers. The word is ombak, wave, and each gamelan has its own speed.",
    "at": [
@@ -38476,13 +38308,6 @@
     "transitions/bounce:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "78b1dda81e",
-   "text": "With a D chord in the last bar you get a half close, an ending on the fifth chord of the key. You’ll hear it more clearly once the cello comes in.",
-   "at": [
-    "tutorials/minuet:66 map:recap"
-   ]
   },
   {
    "id": "78b294892b",
@@ -40091,13 +39916,6 @@
    "text": "a bar of bass",
    "at": [
     "presets/tree:13 map:about"
-   ]
-  },
-  {
-   "id": "7ddce07d09",
-   "text": "Hold a common note",
-   "at": [
-    "tutorials/minuet:94 map:goal"
    ]
   },
   {
@@ -42836,13 +42654,6 @@
    ]
   },
   {
-   "id": "873f0493fe",
-   "text": "Finish the question",
-   "at": [
-    "tutorials/minuet:60 map:goal"
-   ]
-  },
-  {
    "id": "873f3c49c0",
    "text": "The reed, soft to stiff",
    "at": [
@@ -43297,13 +43108,6 @@
     "sounds/grains:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "88a9c09244",
-   "text": "Press Show me, then Make unique. Hold the notes of the last three bars and drag them to C4, C4, then B3.",
-   "at": [
-    "tutorials/minuet:131 map:ask"
-   ]
   },
   {
    "id": "88b4950d09",
@@ -45768,13 +45572,6 @@
    ]
   },
   {
-   "id": "905e374d5f",
-   "text": "Play G, B and D one at a time and you can hear G major in the tune alone. That’s an arpeggio. Sing G, A, D instead and you lose the B that tells you the chord is major.",
-   "at": [
-    "tutorials/minuet:44 map:why"
-   ]
-  },
-  {
    "id": "9061d080c4",
    "text": "The bass falls a fifth, or climbs a fourth, each time: D, G, C.",
    "at": [
@@ -46455,13 +46252,6 @@
    "max": 180
   },
   {
-   "id": "927df1916e",
-   "text": "Count through the gap",
-   "at": [
-    "tutorials/minuet:52 map:goal"
-   ]
-  },
-  {
    "id": "928bd8fb2b",
    "text": "The Irish chanter, blown by a bellows and sweeter than other pipes, over drones on the song's key.",
    "at": [
@@ -47094,7 +46884,6 @@
    "text": "Set the tempo",
    "at": [
     "tutorials/acid:11 map:goal",
-    "tutorials/minuet:19 map:goal",
     "tutorials/rock:11 map:goal"
    ]
   },
@@ -48252,13 +48041,6 @@
    "max": 180
   },
   {
-   "id": "97d58ab098",
-   "text": "Answer on G",
-   "at": [
-    "tutorials/minuet:111 map:goal"
-   ]
-  },
-  {
    "id": "97da6e148d",
    "text": "A motif said three times, then another.",
    "at": [
@@ -48436,13 +48218,6 @@
    ]
   },
   {
-   "id": "98474212f5",
-   "text": "Choose the strings",
-   "at": [
-    "tutorials/minuet:86 map:goal"
-   ]
-  },
-  {
    "id": "98474681ca",
    "text": "A bass and its two upper partials, the ring closed: it feeds itself.",
    "at": [
@@ -48455,13 +48230,6 @@
    "text": "Hand it on",
    "at": [
     "studios/colour-klang:11 handing(goal)"
-   ]
-  },
-  {
-   "id": "984b7848f2",
-   "text": "Press the key at the top, C major, and choose G. Leave the scale at major.",
-   "at": [
-    "tutorials/minuet:29 map:ask"
    ]
   },
   {
@@ -51623,13 +51391,6 @@
    ]
   },
   {
-   "id": "a26b4b874a",
-   "text": "Outline the G chord",
-   "at": [
-    "tutorials/minuet:43 map:goal"
-   ]
-  },
-  {
    "id": "a26fe7bc83",
    "text": "Make a cube of waves from a function, name places in it and send the sound along a path.",
    "at": [
@@ -51978,13 +51739,6 @@
    ],
    "vars": [
     "n"
-   ]
-  },
-  {
-   "id": "a3c955e5cc",
-   "text": "From D2 up to G2 is a perfect fourth. That move from the fifth note of the scale to the tonic helps make the ending sound final.",
-   "at": [
-    "tutorials/minuet:121 map:why"
    ]
   },
   {
@@ -53130,13 +52884,6 @@
    ]
   },
   {
-   "id": "a70a89c029",
-   "text": "Keep counting in threes through the silence to plan the next entry. Sing a note on beat 1 for a clear new start, or wait until beat 2 to put a little break in the tune.",
-   "at": [
-    "tutorials/minuet:53 map:why"
-   ]
-  },
-  {
    "id": "a70b107ab5",
    "text": "fitted-lab-panel-growl",
    "at": [
@@ -53834,13 +53581,6 @@
    ]
   },
   {
-   "id": "a93e348024",
-   "text": "A standard cello’s lowest string is C2. You could go down one more scale step from D2, but an octave down to D1 is out of range.",
-   "at": [
-    "tutorials/minuet:83 map:recap"
-   ]
-  },
-  {
    "id": "a9445fdb8b",
    "text": "Quintet Chime",
    "at": [
@@ -53999,13 +53739,6 @@
     "racks/walnut-chime:6 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "a9c1b23ca1",
-   "text": "Press Show me, then Make unique (in the length menu on a phone). Hold the notes in bars 2 and 3 and drag them to E5, D5, C5, then D5, A4, F#4. Remove both notes in bar 4. Hold G4 on step 37 and drag it to the end.",
-   "at": [
-    "tutorials/minuet:113 map:ask"
-   ]
   },
   {
    "id": "a9c1e419bb",
@@ -54907,13 +54640,6 @@
    ]
   },
   {
-   "id": "ad092b4f4d",
-   "text": "Listen for the two parts moving in opposite directions. F♯ rises to G as C falls to B.",
-   "at": [
-    "tutorials/minuet:135 map:recap"
-   ]
-  },
-  {
    "id": "ad147c68fe",
    "text": "Seven notes against six strokes, a harmony cycle, a quiet drop, and a filter sweep over the whole song.",
    "at": [
@@ -55507,13 +55233,6 @@
    "text": "MATRIX 1050 MIXSEQ",
    "at": [
     "libraries/matrix-control:168 @module"
-   ]
-  },
-  {
-   "id": "aed2f1d757",
-   "text": "Press Show me. Tap the first square of each beat. Put G4 on step 1, B4 on 5 and D5 on 9.",
-   "at": [
-    "tutorials/minuet:45 map:ask"
    ]
   },
   {
@@ -56599,13 +56318,6 @@
    ]
   },
   {
-   "id": "b246b91907",
-   "text": "A bowed string can keep a steady volume while the harpsichord note fades. That makes the strings useful for a sustained line between tune and bass.",
-   "at": [
-    "tutorials/minuet:87 map:why"
-   ]
-  },
-  {
    "id": "b254451c41",
    "text": "Rev Pitches",
    "at": [
@@ -57046,14 +56758,6 @@
    ]
   },
   {
-   "id": "b413fb1e26",
-   "text": "Write two four-bar phrases in 3/4",
-   "at": [
-    "tutorials/minuet:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "b4163e5a31",
    "text": "Clap",
    "at": [
@@ -57198,13 +56902,6 @@
    "text": "Choose Hear. The last three pairs sound tense. In two voices, a second, fourth or seventh above the bass is a dissonance.",
    "at": [
     "courses/counterpoint:49 card(text)"
-   ]
-  },
-  {
-   "id": "b48d3582a5",
-   "text": "Copy the phrase",
-   "at": [
-    "tutorials/minuet:103 map:goal"
    ]
   },
   {
@@ -57365,13 +57062,6 @@
     "racks/orrery-bronze:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "b50e449aad",
-   "text": "Try ending on D, F♯ or A. Each fits a D major chord, the chord on the fifth note of the G major scale. That ending can sound unfinished.",
-   "at": [
-    "tutorials/minuet:61 map:why"
-   ]
   },
   {
    "id": "b5275919e2",
@@ -57661,13 +57351,6 @@
     "racks/cricket-flat:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "b5f2e2d3fc",
-   "text": "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Harpsichord and press Harpsichord, model, to put it on Keys.",
-   "at": [
-    "tutorials/minuet:37 map:ask"
-   ]
   },
   {
    "id": "b5f36888fc",
@@ -58246,13 +57929,6 @@
     "racks/sextant-wide-meadow:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "b7b905dfe4",
-   "text": "Listen to that final G over the cello’s D. Next you’ll hear it over a G in the bass.",
-   "at": [
-    "tutorials/minuet:117 map:recap"
-   ]
   },
   {
    "id": "b7c6aae3d8",
@@ -60359,13 +60035,6 @@
    "max": 180
   },
   {
-   "id": "bdcbe37678",
-   "text": "Four squares make a beat, so each bar takes twelve squares. There are four bars in the clip.",
-   "at": [
-    "tutorials/minuet:16 map:recap"
-   ]
-  },
-  {
    "id": "bdcd9628dc",
    "text": "The biggest jump is the minor third from E up to G and back. Can you sing through it without a gap?",
    "at": [
@@ -60643,13 +60312,6 @@
    "text": "Compare C, E, G with A, C, E. The distance from the root to the third tells you which triad is minor.",
    "at": [
     "courses/bass:78 card(text)"
-   ]
-  },
-  {
-   "id": "becd328d18",
-   "text": "A harpsichord plucks its strings. You get little change in volume from pressing a key harder, so timing and note length help mark out the beat.",
-   "at": [
-    "tutorials/minuet:36 map:why"
    ]
   },
   {
@@ -61444,13 +61106,6 @@
    ]
   },
   {
-   "id": "c13c7f22ac",
-   "text": "Press Show me. Write G2, F#2, E2 and D2 at the starts of successive bars. Hold down the first square of each bar and drag right to its end. On a phone, swipe along an empty row to reach the next bar.",
-   "at": [
-    "tutorials/minuet:79 map:ask"
-   ]
-  },
-  {
    "id": "c14130f0e5",
    "text": "The taller wave has more amplitude. With the same tone and playback volume it sounds louder.",
    "at": [
@@ -61743,13 +61398,6 @@
    "text": "Much slower than this, more than a second and a half apart, beats stop joining up. A beat lives between these two.",
    "at": [
     "studios/rhythm-pulse:14 speeding(recap)"
-   ]
-  },
-  {
-   "id": "c2a5f37acb",
-   "text": "Resolve C to B",
-   "at": [
-    "tutorials/minuet:129 map:goal"
    ]
   },
   {
@@ -63728,13 +63376,6 @@
    ]
   },
   {
-   "id": "c88b735d9b",
-   "text": "The light rows show the scale, with G tinted. G major has one sharp, F♯, a semitone below G.",
-   "at": [
-    "tutorials/minuet:32 map:recap"
-   ]
-  },
-  {
    "id": "c8933ef326",
    "text": "The lead has the tune",
    "at": [
@@ -64079,13 +63720,6 @@
     "racks/quintet-strings:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "c964752ab8",
-   "text": "Listen for the middle note at the end of each bar, just before the cello changes pitch.",
-   "at": [
-    "tutorials/minuet:91 map:recap"
-   ]
   },
   {
    "id": "c96bd37438",
@@ -65033,13 +64667,6 @@
    "max": 40
   },
   {
-   "id": "cc3764231e",
-   "text": "In 3/4 each bar has three beats. Give the first beat a little more weight so you can hear where each bar begins.",
-   "at": [
-    "tutorials/minuet:12 map:why"
-   ]
-  },
-  {
    "id": "cc3c94d996",
    "text": "A recorded trombone, bright when loud.",
    "at": [
@@ -65192,7 +64819,6 @@
    "id": "ccbf1ce00f",
    "text": "Press Play and listen for two bars. Leave it playing.",
    "at": [
-    "tutorials/minuet:54 map:ask",
     "tutorials/return:31 map:ask"
    ]
   },
@@ -72261,13 +71887,6 @@
    ]
   },
   {
-   "id": "e38113ea77",
-   "text": "Sing F♯ up to G. That last semitone leads you home. Hold G for the whole bar so the tune comes to rest.",
-   "at": [
-    "tutorials/minuet:112 map:why"
-   ]
-  },
-  {
    "id": "e3825e28df",
    "text": "THE TALKING BASS",
    "at": [
@@ -75068,13 +74687,6 @@
    ]
   },
   {
-   "id": "eb185337fa",
-   "text": "Press Back to start. If playback is stopped, press Play. Count one, two, three with a little weight on one. Listen for the part that sounds unfinished.",
-   "at": [
-    "tutorials/minuet:139 map:ask"
-   ]
-  },
-  {
    "id": "eb1f8928d7",
    "text": "Listen to the start of each note as you write. The filter makes the buzz fade quickly.",
    "at": [
@@ -75410,13 +75022,6 @@
    "text": "Write I, V, I, IV, V, I. Put one third in the bass to smooth a leap.",
    "at": [
     "courses/harmony:116 guide(prompt)"
-   ]
-  },
-  {
-   "id": "ec0816291a",
-   "text": "Tap once for each beat. Now try tapping just the first beat of each bar.",
-   "at": [
-    "tutorials/minuet:24 map:recap"
    ]
   },
   {
@@ -76576,13 +76181,6 @@
    "text": "The 292 quad low pass gate: four lamps and their cells. A pulse into CV and the sound is struck, as a mallet",
    "at": [
     "libraries/west200-shapers:43 @module about"
-   ]
-  },
-  {
-   "id": "f007e37e78",
-   "text": "Count in three",
-   "at": [
-    "tutorials/minuet:11 map:goal"
    ]
   },
   {
@@ -77843,13 +77441,6 @@
    ]
   },
   {
-   "id": "f3b8fd1eee",
-   "text": "Try singing D5 again on the next beat 1. You can start a new bar by repeating a note.",
-   "at": [
-    "tutorials/minuet:57 map:recap"
-   ]
-  },
-  {
    "id": "f3babfd513",
    "text": "Older French rondeaux have as many episodes as the composer liked, and call them couplets.",
    "at": [
@@ -77968,13 +77559,6 @@
     "racks/spindrift-anvil:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "f431522980",
-   "text": "Press Show me. Write one long note in each bar in this order, D4, D4, B3, D4. Hold down the first square of each bar and drag right to its end.",
-   "at": [
-    "tutorials/minuet:96 map:ask"
-   ]
   },
   {
    "id": "f437e2af2c",
@@ -80192,13 +79776,6 @@
     "instruments/quena:36 map:label",
     "instruments/tin-whistle:36 map:label",
     "instruments/uilleann-pipes:36 map:label"
-   ]
-  },
-  {
-   "id": "fba64aa9a9",
-   "text": "D belongs to both G major and D major. Keeping that common note in the first two bars makes the change in the bass easier to hear.",
-   "at": [
-    "tutorials/minuet:95 map:why"
    ]
   },
   {

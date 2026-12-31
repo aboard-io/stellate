@@ -15,7 +15,7 @@
 //     path, A.editBy, finds the command by it), toggles?: true (it turns that place over, and takes no value),
 //     placeArg?: 'v' (the argument that is the value, when it is not value),
 //     screen?: 'why' (it needs a page: what cannot run in tests/headless.js says so) }
-// The registry is the graph of what STELLATE can do. C.graph() and C.info(id, args) read it whole, for an interface to be made
+// The registry is the map of what STELLATE can do. C.map() and C.info(id, args) read it whole, for an interface to be made
 // from; C.about says what arguments are (ui/os/app/args.js); C.front and C.exec's o.at say what a command acts on: docs/GRAPH.md
 // Widgets name a command (a button by {cmd, args}, C.bind(cmd, args) for a value); their label, icon and
 // tooltip come from here. A key goes to the command of the page first, then the everywhere ones. Commands are pages'
@@ -254,7 +254,7 @@ C.can = (id, args) => {
 };
 // does a command's when look at the value it is given (a choice from a list: pattern.queue, mod.dst)? A control that
 // offers a choice cannot be judged by the one it shows: any of the others may be one it can make (a route's
-// destination shows none). Such a control is not a ghost by the graph; a value command (value: a place in the song)
+// destination shows none). Such a control is not a ghost by the map; a value command (value: a place in the song)
 // is asked with its value, C.bind
 /** @type {Map<string, boolean>} */
 const readsV = new Map();
@@ -606,13 +606,15 @@ C.info = (id, given, o = {}) => {
   for (const k in x) if (x[k] === undefined) delete x[k];
   return x;
 };
-/** the graph: every command, or those of a page, a family or whose id, name or words match @type {S88CApi['graph']} */
-C.graph = (o = {}) => {
+/** the map: every command, or those of a page, a family or whose id, name or words match @type {S88CApi['map']} */
+C.map = (o = {}) => {
   if (o.goal) return o.goal.actions.map(a=>C.goals.describe(a));
   const q = String(o.match || '').toLowerCase().trim();
   return C.all().filter(c => (!o.family || c.id.split('.')[0] === o.family) && (!o.page || c.scope === o.page) && (o.screen !== false || !(/** @type {any} */ (c)).screen))
     .map(c => C.info(c.id, undefined, { now: o.now })).filter(x => !q || (x.id + ' ' + x.label + ' ' + x.tip).toLowerCase().includes(q));
 };
+// Compatibility for existing SDK clients.
+C.graph = C.map;
 // and to act on it: run it, with a value for a value control (what a surface's control gives back)
 C.act = (id, args = {}, value, o) => {
   /** @type {any} */

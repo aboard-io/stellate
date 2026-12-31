@@ -374,7 +374,7 @@ files: [
 {"file":"os/core/tape-time.js","lines":67,"hash":"1a766320lvx","names":{"S88TapeTime":"o"}},
 {"file":"os/core/ending.js","lines":51,"hash":"1uazixmgq6n","names":{"S88Ending":"o"}},
 {"file":"os/core/filter-curves.js","lines":275,"hash":"2dbqsrrgj28","names":{"S88D.FILTER_FAMILIES":"a","S88D.filterFamily":"f","S88D.filterStart":"f","S88D.filterGain":"f","S88D.filterCurve":"f","S88D.FILTER_LAB_SOLVER":"a","S88D.filterIconPoints":"f","S88D.filterIconSvg":"f"}},
-{"file":"os/core/goals.js","lines":198,"hash":"1rw3gg74hjx","names":{"S88C.goals":"o"}},
+{"file":"os/core/goals.js","lines":237,"hash":"suq3cysknd","names":{"S88C.goals":"o"}},
 {"file":"os/core/arg-words.js","lines":197,"hash":"1y0jra4u75c","names":{"S88C.wordOf":"f","S88C.keyOfWord":"f","S88C.argsIn":"f","S88C.argsOut":"f","S88C.given":"f","S88C.sayArgs":"f","S88C.outOfReach":"f","S88C.pastRange":"f"}},
 {"file":"os/core/menu.js","lines":481,"hash":"i0bzgh5vq8","names":{"S88Menu":"o"}},
 {"file":"os/core/micro.js","lines":2716,"hash":"gluqtz223u","names":{"S88Micro":"o"}},

@@ -126,6 +126,9 @@ Commit the lists the first one writes. [lessons-walk.mjs](../../tests/browser/le
 
 ## Goal-guided lessons
 
-See [creative goals](../../docs/CREATIVE-GOALS.md). Give every step a unique fact, an array of earlier facts it needs in `after`, one `do` gesture and a live check. The `goal`, `ask`, optional `why`, `recap` and `do.say` fields in these steps hold Fluent message IDs. Keep the text in the locale files. The graph resolves the words for the receiving surface.
+See [creative goals](../../docs/CREATIVE-GOALS.md). Give every step a unique fact, an array of earlier facts it needs in `after`, one `do` gesture and a live check. The `goal`, `ask`, optional `why`, `recap` and `do.say` fields in these steps hold Fluent message IDs. Keep the text in the locale files. The map resolves the words for the receiving surface.
 
 The guide waits for the learner to choose the next change. A completed gesture can be heard again. The route is recalculated from current checks and remembered listening evidence. `anchor: [33, 4]` means MIDI note 33 starts on the first square and lasts at least four sixteenths.
+
+
+For a planned lesson like [Minuet](minuet.spl), supply `plans` and a `copy` prefix. Each plan lists fact IDs in the order a person tries them. A `{wait:"fact"}` entry records a suggestion that would be premature. Contrasting plans replace hand-coded `after` lists. The binder generates controls and editor locations for meter, listening, phrase copies and note examples. An example replaces the pattern from its first step onward, preserving earlier notes. Supply the five messages named `prefix-fact-goal`, `-why`, `-ask`, `-say` and `-recap` in Fluent. Test through `node tools/rehearse.mjs minuet`.

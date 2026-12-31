@@ -1,5 +1,7 @@
 # STELLATE 88: working notes
 
+**Rehearse with the page closed.** For /rehearsal, beginner journeys and command usability, read [the rehearsal skill](ui/lib/command-graph/skills/rehearsal/SKILL.md). Start with `node tools/rehearse.mjs`. Use the real map in Node, never screenshots or browser automation in the rehearsal loop. If something cannot be discovered or checked, extend the map and replay. Reserve separate rendering tests for actual presentation questions.
+
 The spec is docs/STELLATE88.md, the plan docs/ROADMAP.md. docs/ARCHITECTURE.md has the map: the page
 (`ui/index.html`: `ui/surface*.js`, `ui/daw*.js`, `ui/room*.js`) is the one interface. `ui/os/` holds the song's commands, which draw nothing: a script runs
 them in `ui/script.html` in the browser, and in `tests/headless.js` in node. docs/PRODUCTS.md says which product a file is in.

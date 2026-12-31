@@ -17,7 +17,7 @@ function pulse(name) {
     num:groups.reduce((n,v)=>n+v,0),den:Number(bottom),groups:groups.length>1?groups:[],unmetered:0
   };
   return {
-    destination:{id:name,dimensions:{pulse:label},must:[meter],prefer:g.free?[]:[tempo]},
+    spec:{id:name,dimensions:{pulse:label},must:[meter],prefer:g.free?[]:[tempo]},
     actions:[{id:meter,command:'song.meter',args,gives:[meter]}],
     checks:{
       [meter]:s=>{
@@ -33,9 +33,9 @@ function pulse(name) {
 
 const labels=new Set();
 for(const name of names){
-  const {destination,actions,checks}=pulse(name);
-  labels.add(destination.dimensions.pulse);
-  const goal=G.compose([destination],actions);
+  const {spec,actions,checks}=pulse(name);
+  labels.add(spec.dimensions.pulse);
+  const goal=G.compose([spec],actions);
   assert.equal(G.measure(goal).shortest,1,name);
   const report=G.assess(goal,f=>checks[f](h.M.song));
   assert(['ready','complete'].includes(report.status),name+' '+report.status);
@@ -47,14 +47,14 @@ console.log(names.length,'genre pulse plans across',labels.size,'meter or free-t
 const bayati={id:'bayati-on-d',dimensions:{mode:'D Bayati'},must:['scale'],review:['phrasing']};
 const tune={id:'choose-bayati',command:'scale.write',args:{text:'D Bayati'},gives:['scale']};
 const house=pulse('HOUSE'), minuet=pulse('MINUET');
-assert.throws(()=>G.compose([house.destination,minuet.destination],[]),/Incompatible pulse/);
+assert.throws(()=>G.compose([house.spec,minuet.spec],[]),/Incompatible pulse/);
 assert.equal(house.checks['pace:HOUSE']({bpm:126}),true);
 assert.equal(house.checks['pace:HOUSE']({bpm:88}),false);
 assert.equal(G.assess(G.compose([bayati],[tune]),()=>undefined).status,'unknown');
 
 for(const name of ['HOUSE','MINUET','ANADOLUROCK','TAQSIM']){
-  const {destination,actions,checks}=pulse(name);
-  const goal=G.compose([destination,bayati],[...actions,tune]);
+  const {spec,actions,checks}=pulse(name);
+  const goal=G.compose([spec,bayati],[...actions,tune]);
   const tempo=h.M.song.bpm;
   const observe=f=>f==='scale'?h.M.song.key===2 && h.M.song.tuning?.name==='Bayati' &&
     h.M.song.tuning?.scale?.[1]===150:checks[f]?.(h.M.song);
@@ -69,7 +69,7 @@ for(const name of ['HOUSE','MINUET','ANADOLUROCK','TAQSIM']){
   assert.deepEqual(result.pending,['phrasing']);
   assert.equal(h.M.song.bpm,tempo);
   assert.equal(G.assess(goal,f=>f==='phrasing'?true:observe(f)).status,'complete');
-  console.log(name,destination.dimensions.pulse,'+ D Bayati, correct tuning, awaiting musical review');
+  console.log(name,spec.dimensions.pulse,'+ D Bayati, correct tuning, awaiting musical review');
   while(edits-->0)assert.equal(C.exec('edit.undo'),true);
   assert.equal(G.assess(goal,observe).status,'ready');
 }

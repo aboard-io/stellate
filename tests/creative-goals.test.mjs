@@ -23,7 +23,7 @@ const alternative={...task,actions:[play,level,{...mute,gives:['quiet'],removes:
 assert.equal(G.recommend(alternative,()=>false,a=>a.id!=='quiet').next.id,'mute');
 assert.equal(G.recommend(task,()=>false,()=>false).status,'blocked');
 assert.equal(G.recommend(task,f=>f==='quiet').next.id,'hear');
-assert.deepEqual(C.graph({goal:task})[0].requires,['quiet']);
+assert.deepEqual(C.map({goal:task})[0].requires,['quiet']);
 assert.deepEqual(G.measure(alternative).bridges,['transport.from']);
 const trap={...task,actions:[play,{...level,requires:['open']},{...mute,removes:['open','quiet']}]};
 assert.equal(G.explore(trap,[]).status,'blocked');
@@ -40,7 +40,7 @@ const translate=k=>k==='guide-hear'?'Écouter':k;
 assert.deepEqual(G.render(controls,188,kit,translate),[['Écouter','○ hear']]);
 assert.deepEqual(G.render(controls,187,kit,translate),[['Écouter'],['○ hear']]);
 assert.equal(G.render(task.actions,500,kit).length,2);
-assert.equal(C.graph({goal:task})[1].tip,'Play from here');
+assert.equal(C.map({goal:task})[1].tip,'Play from here');
 assert.equal(JSON.stringify(h.M.song),before);
 // A shape can send the same edit as the stock slider. Re-read the world after undo.
 const [[circle]]=G.render([{...level,widget:'circle'}],180,{

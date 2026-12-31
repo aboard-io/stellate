@@ -2,9 +2,11 @@
 
 Commands as data, for any program. No dependencies, no build, plain modules.
 
-The **graph** says what can be done. **Help** says what to do next and why a command was refused.
+The **map** (the command graph) says what can be done. **Help** says what to do next and why a command was refused.
 The **hand** shows how a person does it. A **tour** checks that each control works.
 A **rehearsal** asks how well the work goes.
+
+[Rehearse in Node](skills/rehearsal/SKILL.md) with the page closed. Give a hand a goal and a plan, then check the path it takes against real application state. A missing observation is a reason to extend the map. Screenshots and browser automation belong in separate rendering tests.
 
 See [Testing an app with a command graph](TESTING.md) for checks from a single undo to a whole job on a phone.
 

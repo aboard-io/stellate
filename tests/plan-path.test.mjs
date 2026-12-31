@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import vm from 'node:vm';
-import {draftWorkflow} from '../tools/compose/scenario-workflow.mjs';
+
 
 const h=createRequire(import.meta.url)('./headless.js').boot();
 await h.ready;
@@ -19,10 +19,10 @@ const bindings=steps.map(s=>({id:s.fact,command:s.do.run||'notes.put',args:s.do.
 const walk=(...ids)=>({given:['return'],steps:ids.map(take=>({take}))});
 const wait=(take,...given)=>({given,steps:[{take,withhold:true}]});
 const walks=[walk('thin','lift','roll'),walk('lift','thin','roll')];
-const happy=draftWorkflow(bindings,walks);
+const happy=G.draftPath(bindings,walks);
 assert(happy.actions.every(a=>!a.requires.length));
-assert.equal(draftWorkflow(bindings,[...walks,wait('roll','return')]).notes.length,1);
-const draft=draftWorkflow(bindings,[...walks,wait('thin'),wait('lift'),
+assert.equal(G.draftPath(bindings,[...walks,wait('roll','return')]).notes.length,1);
+const draft=G.draftPath(bindings,[...walks,wait('thin'),wait('lift'),
   wait('roll','return','thin'),wait('roll','return','lift')]);
 assert.deepEqual(draft.notes,[]);
 for(const a of draft.actions) assert.deepEqual(a.requires,[...steps.find(s=>s.fact===a.id).after]);
