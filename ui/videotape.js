@@ -39,6 +39,7 @@ function songAt(/** @type {HTMLCanvasElement} */ out, /** @type {number} */ beat
     page().S88Pictures.render(song,out,beat,false,waits);
     return !waits.length;
   }
+  page().S88Pictures?.close(out);
   const p = rest.film, at = p && E.resolveAtBar(p, bar); if (!at) return false; E.setShape(p.shape || 'WIDE');
   const g = out.getContext('2d'), k = Math.min(out.width / E.W, out.height / E.H), w = E.W * k, h = E.H * k, put = c => { g.fillStyle = '#000'; g.fillRect(0, 0, out.width, out.height); g.drawImage(c, (out.width - w) / 2, (out.height - h) / 2, w, h); }, /* (a square or a tall film whole, between two dark sides) */ sheet = k => (rest[k] && rest[k].width === E.W && rest[k].height === E.H ? rest[k] : (rest[k] = Object.assign(page().document.createElement('canvas'), { width: E.W, height: E.H })));
   const draw = (c, i, frac) => E.still(c, p.scenes[i], frac, beat * 60 / (Number(song.bpm) || 120), root.S88NewSchool.clock(song, bar), { bpm: Number(song.bpm) || 120 }); const b = sheet('b'); if (!draw(b, at.sceneIdx, at.localFrac)) return false;
@@ -80,7 +81,8 @@ function picture(t) {
   const song = root.S88?.song; if (!song || !V() || !root.S88NewSchool) { root.S88Later?.sure?.(); return null; }
   const { shows, head } = read(t), now = root.S88App.tapeNow(), T = song.tapeTable, taped = head > 0 && T && now?.state === 'PLAY', beat = (root.S88.heardSteps?.() || 0) / 4;
   if (!drawn) { sure(); if (!head || taped) return null; } // (snow needs none of it)
-  let one = tvs.get(t.slot); if (!one || one.head !== head) tvs.set(t.slot, one = { head, canvas: canvas(...(head ? TAPED : TV)), src: head ? canvas(...TV) : null, stamp: null, on: false, rev: 0 }); if (one.song !== song) { one.song = song; ++one.rev; }
+  let one = tvs.get(t.slot); if (one && (one.head !== head || shows!==one.shows || !song.videoLab?.tracks.length)) release(one);
+  if (!one || one.head !== head) tvs.set(t.slot, one = { head, shows, canvas: canvas(...(head ? TAPED : TV)), src: head ? canvas(...TV) : null, stamp: null, on: false, rev: 0 }); one.shows=shows; if (one.song !== song) { one.song = song; ++one.rev; }
   if (taped) readReel(); const place = taped ? headOn(ranTo(now), head) : 0, n = taped ? frameAt(beatOn(place)) : frameAt(beat), what = [shows, head, taped && reel ? 'tape' : 'none', one.rev].join();
   const stamp = [what, head && !taped ? (t.still ? 0 : Math.floor(performance.now() / 80)) : n, taped ? reels : 0].join(); if (stamp === one.stamp) return one;
   // (no more than 25 a second, but at once when it shows something else, or the song or the tape has gone to another place)
@@ -94,10 +96,18 @@ function picture(t) {
 async function clip({ shows, head, name }) {
   await sure(); const T = root.S88.song.tapeTable, bpm = Number(root.S88.song.bpm) || 120, places = Array.from({ length: 64 }, (_, i) => headOn((T.back ? -i : i) / 64, head));
   const map = await tapeMap(here); if (!map) throw Error(root.S88L10n.t('screen-why-no-tape')); const sheet = canvas(1536, 864), g = sheet.getContext('2d'), src = canvas(...TV), out = canvas(...TAPED);
-  for (let i = 0; i < 64; i++) { for (let w = 0; !filmed(src, shows, beatOf(frameAt(beatOn(places[i])))); w++) { if (w > 180) throw Error(root.S88L10n.t('screen-why-waits')); await frame(); } worn(out, src, places[i], map); g.drawImage(out, (i % 8) * 192, (i >> 3) * 108); if (i % 4 === 3) await frame(); }
+  try { for (let i = 0; i < 64; i++) { for (let w = 0; !filmed(src, shows, beatOf(frameAt(beatOn(places[i])))); w++) { if (w > 180) throw Error(root.S88L10n.t('screen-why-waits')); await frame(); } worn(out, src, places[i], map); g.drawImage(out, (i % 8) * 192, (i >> 3) * 108); if (i % 4 === 3) await frame(); }
+  } finally { page().S88Pictures?.close(src); }
   const c = V().makeObject('CLIP', 0, { name: name || 'Tape', tapePrint: sheet.toDataURL('image/jpeg', 0.82), clipLook: 'RAW', loopBars: Math.round(root.S88App.tapeSecs() * bpm / 240 * 1e6) / 1e6 }); c.start.opacity = c.end.opacity = 100; return c;
 }
 const frame = () => new Promise(ok => root.requestAnimationFrame(ok));
-root.S88VideoTape = { picture, clip, /** (the tests) */ filmed, worn, beatOn, sure };
+/** @param {{canvas:HTMLCanvasElement,src?:HTMLCanvasElement|null}} one */
+function release(one) {
+  page().S88Pictures?.close(one.canvas);
+  if(one.src) page().S88Pictures?.close(one.src);
+}
+function close(){for(const one of tvs.values()) release(one); tvs.clear();}
+root.addEventListener?.('pagehide',close);
+root.S88VideoTape = { close, picture, clip, /** (the tests) */ filmed, worn, beatOn, sure };
 if (root.S88LabStore) { root.S88LabStore.screen('film', film); root.S88LabStore.screen('television', clip); }
 })(typeof window !== 'undefined' ? window : globalThis);

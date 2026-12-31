@@ -24,15 +24,25 @@ function seconds(song,beat) {
 }
 /** @param {PictureFrame} f @param {CanvasRenderingContext2D} ctx @param {string} ref
  * @param {number} beat @param {PictureClip} [clip] */
-function source(f,ctx,ref,beat,clip) {
+function source(f,ctx,ref,beat,clip,key=false) {
   const {song,w,h,missing,playing} = f;
   if (ref === 'words' && clip?.words) {
     return W.S88PictureArt.words(f,ctx,clip.words,beat);
   }
   if (ref.startsWith('drawing:')) {
+    const drawing=+ref.slice(8);
+    const scene=song.drawings?.motion.find(sc=>sc?.slot===drawing);
+    if(scene && document.fonts) for(const shape of scene.shapes){
+      if(shape.kind!=='TEXT' || (shape.face??0)<3) continue;
+      const name=W.S88App.drawings.FONTS[(shape.face??0)-3]||'SANS';
+      const font=W.S88App.paint.font(name,100);
+      if(!document.fonts.check(font)) missing?.push(document.fonts.load(font));
+    }
     const scratch=f.drawing ||= sheet(w,h);
     const data=f.pixels ||= scratch.createImageData(w,h);
     const surface=f.surface ||= {width:w,height:h,buffer:new Uint8Array(w*h),rgba:data.data};
+    if(missing?.length) return;
+    surface.key=key;
     if(!W.S88App.drawings.picture(song,+ref.slice(8),beat*4,surface)) return;
     scratch.putImageData(data,0,0);
     ctx.drawImage(scratch.canvas,0,0,w,h);
@@ -96,7 +106,17 @@ function layer(f,t,image) {
 }
 /** @type {WeakMap<HTMLCanvasElement,PictureFrame>} */
 const streams = new WeakMap();
-let busy = false;
+/** @type {PictureFrame|undefined} */
+let busy;
+let generation=0;
+function restored(){generation++;}
+/** @param {HTMLCanvasElement} canvas */
+function seek(canvas){const f=streams.get(canvas);if(f) f.shown=false;}
+/** @param {HTMLCanvasElement} from @param {HTMLCanvasElement} to */
+function move(from,to){
+  const f=streams.get(from);
+  if(f){streams.delete(from);streams.set(to,f);f.film=to;}
+}
 /** @param {PictureLab} lab */
 function needsFilm(lab) {
   for(const t of lab.tracks) {
@@ -119,58 +139,95 @@ function pace(f,ms) {
  * @param {boolean} playing @param {Promise<unknown>[]} [missing] @param {boolean} [making] @param {PicturePreview} [preview] */
 function render(song,canvas,beat,playing,missing,making=false,preview) {
   const lab = song.videoLab;
-  if (!lab?.tracks.length || busy) return;
-  let f = streams.get(canvas);
+  if (!lab?.tracks.length) return close(canvas);
+  /** @param {PictureFrame} viewer */
+  const show=viewer=>canvas.getContext('2d')?.drawImage(viewer.out.canvas,0,0,canvas.width,canvas.height);
+  // A Room camera sees the last finished frame, never this frame's work.
+  if(busy){show(busy);return;}
+  let f=streams.get(canvas);
   const limit=f?.limit||1280;
-  const width = making ? 1920 : Math.min(limit,Math.max(canvas.width,canvas.height));
-  const frame = Math.floor(seconds(song,beat)*25+1e-6);
-  if (!f || f.width!==width || f.song !== song || f.original !== lab) {
-    const [w=1280,h=720] = size(lab.shape,width);
-    if (f) W.S88PictureGPU?.release(f);
+  const width=making?1920:Math.min(limit,Math.max(canvas.width,canvas.height));
+  const frame=Math.floor(seconds(song,beat)*25+1e-6);
+  const gpu=W.S88PictureGPU;
+  if(!f || f.width!==width || f.original!==lab || f.making!==making){
+    const [w=1280,h=720]=size(lab.shape,width);
     const motion=W.S88PictureMotion?.bind(song,lab);
-    f = {song,width,limit,original:lab,motion,lab:motion?.work||lab,w,h,playing,frame,beat,missing,film:canvas,out:sheet(w,h),
-      dry:lab.tracks.map(()=>sheet(w,h))};
-    f.reduced=!!W.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const old=f;
+    f={song,width,limit,original:lab,motion,lab:motion?.work||lab,w,h,playing,frame,beat,missing,
+      making,generation,film:canvas,out:sheet(w,h),dry:lab.tracks.map(()=>sheet(w,h))};
+    f.out.fillStyle='#000';f.out.fillRect(0,0,w,h);
+    if(old){
+      f.out.drawImage(old.out.canvas,0,0,w,h);
+      if(old.making===making) gpu?.transfer?.(old,f);
+      else gpu?.release(old);
+      if(old.original===lab && old.making===making){
+        f.shown=!!old.shown;
+        f.still=!!old.still;
+        if(old.presented!=null) f.presented=old.presented;
+      }
+    }
     streams.set(canvas,f);
+  }else if(f.song!==song){
+    f.song=song;
+    if(f.motion) f.motion=W.S88PictureMotion.bind(song,lab,f.lab);
+    f.refresh=true;
   }
-  const {w,h}=f;
-  // A device without a working guard can display a still. It cannot
-  // safely replace guarded playback with a moving unprocessed feed.
-  if (f.still || (playing && f.shown && (f.frame===frame || f.reduced))) {
-    canvas.getContext('2d')?.drawImage(f.out.canvas,0,0,canvas.width,canvas.height);
-    return;
+  if(f.generation!==generation){
+    f.generation=generation; f.shown=f.still=false;
+  }
+  f.reduced=!making && !!W.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if(!making && (f.still || f.shown && (f.reduced || playing && f.presented===frame && !f.refresh))){
+    show(f);return;
   }
   const start=playing&&!making ? W.performance?.now() : undefined;
-  busy = true;
+  const {w,h,out}=f;
+  busy=f;
   try {
-    f.frame = frame; f.beat = beat; f.playing = playing; f.missing = missing;
-    f.preview=preview;
-    f.motion?.step(f);
-    const out = f.out;
-    out.fillStyle = '#000';
-    out.fillRect(0,0,w,h);
-    let solo = false, i = 0;
-    for (const t of f.lab.tracks) {
-      if (t.solo && !t.mute) solo = true;
-      const c = f.dry[i++];
-      if (c) dry(f,c,t);
+    const clock=clocks.get(song);
+    const last=f.presented;
+    const history=lab.tracks.some(t=>t.signals.some(x=>x.source==='feedback') ||
+      t.stages.some(x=>x.kind==='feedback'||x.kind==='echo'));
+    // Warm returns on a discontinuity, without sending intermediate
+    // pictures to the monitor or counting them in its flash window.
+    let first=frame;
+    if(history && last!=null && frame!==last && frame!==last+1 && !needsFilm(lab))
+      first=Math.max(0,frame-25,last<frame?last+1:0);
+    for(let n=first;n<=frame;n++){
+      f.frame=n;f.beat=clock?clock.step(n/25)/4:n*song.bpm/1500;
+      f.playing=playing;f.missing=missing??[];f.replay=n!==frame;
+      f.preview=f.replay?undefined:preview;
+      f.motion?.step(f);
+      let solo=false,i=0;
+      for(const t of f.lab.tracks){
+        if(t.solo&&!t.mute) solo=true;
+        const c=f.dry[i++];
+        if(c) dry(f,c,t);
+      }
+      const result=gpu?.draw(f);
+      if(gpu?.lost?.()){
+        if(making) throw Error('VideoLab lost WebGL2 during export');
+        show(f);return;
+      }
+      if(f.missing.length){f.shown=false;show(f);return;}
+      f.refresh=false;
+      if(f.replay) continue;
+      if(!result && making) throw Error('VideoLab export requires WebGL2');
+      f.shown=!!result;
+      f.presented=frame;
+      if(result) out.drawImage(result,0,0,w,h);
+      else{
+        f.still=!!gpu;
+        out.fillStyle='#000';out.fillRect(0,0,w,h);
+        i=0;
+        for(const t of f.lab.tracks){
+          const c=f.dry[i++];
+          if(c && !t.mute && (!solo || t.solo)) layer(f,t,c.canvas);
+        }
+      }
+      show(f);
     }
-    const result=W.S88PictureGPU?.draw(f);
-    if (result) {
-      f.shown=!missing?.length;
-      out.drawImage(result,0,0,w,h);
-      canvas.getContext('2d')?.drawImage(out.canvas,0,0,canvas.width,canvas.height);
-      return;
-    }
-    f.still=!!W.S88PictureGPU && !missing?.length;
-    i = 0;
-    for (const t of f.lab.tracks) {
-      const c = f.dry[i++];
-      if (c && !t.mute && (!solo || t.solo)) layer(f,t,c.canvas);
-    }
-    canvas.getContext('2d')?.drawImage(out.canvas,0,0,canvas.width,canvas.height);
   } finally {
-    busy=false;
+    busy=undefined;
     if(start!=null) pace(f,W.performance.now()-start);
   }
 }
@@ -179,5 +236,5 @@ function close(/** @type {HTMLCanvasElement} */ canvas) {
   if(f) W.S88PictureGPU?.release(f);
   streams.delete(canvas);
 }
-W.S88Pictures = {frame:canvas=>streams.get(canvas),current:canvas=>streams.get(canvas)?.lab,close,render,size,needsFilm,source,dry,seconds,sheet};
+W.S88Pictures = {move,restored,seek,frame:canvas=>streams.get(canvas),current:canvas=>streams.get(canvas)?.lab,close,render,size,needsFilm,source,dry,seconds,sheet};
 })(window);

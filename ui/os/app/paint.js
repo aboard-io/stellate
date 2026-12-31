@@ -154,7 +154,7 @@ PT.strokeOn = (s, a) => {
 };
 /** @param {unknown} p @returns {number[][]} */
 // (a point's third number, the puffs a held AIRBRUSH sprayed there, is kept when there are any)
-const ptsOf = p => (Array.isArray(p) ? p : []).filter(q => Array.isArray(q) && q.length >= 2).slice(0, 4096).map(q => { const xy = [clamp(Math.round(+q[0] || 0), -1024, 1024), clamp(Math.round(+q[1] || 0), -1024, 1024)], k = clamp(Math.round(+q[2] || 0), 0, 255); return k ? xy.concat([k]) : xy; });
+const ptsOf = p => (Array.isArray(p) ? p : []).filter(q => Array.isArray(q) && q.length >= 2).slice(0, 4096).map(q => { const xy = [clamp(Math.round(+q[0] || 0), -PT.W, PT.W*2), clamp(Math.round(+q[1] || 0), -PT.H, PT.H*2)], k = clamp(Math.round(+q[2] || 0), 0, 255); return k ? xy.concat([k]) : xy; });
 // the two tools every paint program starts with (the rest: their own files, 43.18)
 PT.tool({ key: 'DRAW', name: 'DRAW', icon: 'pencil', order: 10, kind: 'free', tip: 'Freehand: the brush drawn along the pointer',
   opts: [{ key: 'spacing', label: 'SPACING', tip: 'Distance in pixels between stamps', min: 1, max: 128, def: 1 },
@@ -179,6 +179,19 @@ PT.tool({ key: 'DRAW', name: 'DRAW', icon: 'pencil', order: 10, kind: 'free', ti
     place(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length; ++i) R.walk(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], place);
   } });
+PT.tool({key:'SHADE',name:'SHADE',icon:'shGradient',order:16,kind:'free',
+  tip:'Move the colors under the brush along the palette between the two inks',
+  apply:(bm,pts,o)=>{
+    const mask=R.make(bm.w,bm.h),lo=Math.min(o.fg,o.bg),hi=Math.max(o.fg,o.bg);
+    for(let i=0;i<pts.length;i++){
+      const a=pts[i-1]||pts[i],b=pts[i];
+      if(a && b) R.brushLine(mask,o.brush,a[0]||0,a[1]||0,b[0]||0,b[1]||0,'COLOUR',1);
+    }
+    for(let i=0;i<bm.px.length;i++){
+      const v=bm.px[i]||0;
+      if(mask.px[i] && v>=lo && v<=hi) bm.px[i]=clamp(v+Math.sign(o.fg-o.bg),lo,hi);
+    }
+  }});
 PT.tool({ key: 'FILL', name: 'FILL', icon: 'fill', order: 90, kind: 'click', tip: 'Fill the area of one colour you press on',
   apply: (bm, pts, o) => { const p = pts[pts.length - 1]; if (p) R.flood(bm, p[0], p[1], o.fg); } });
 // ======================================================================= the commands
@@ -204,6 +217,9 @@ C.defs('vid', [
   { id: 'paint.exchange', args: {}, keys: ['x'], shadows: ['keys.octUp'], label: 'SWAP INKS', noIcon: 'two swatches',
     tip: 'Exchange the drawing and background colours', when: painting, gen: () => ({}),
     run: () => { const u = PT.ui(); [u.fg, u.bg] = [u.bg, u.fg]; } },
+  { id:'paint.onion',args:{},writes:[],label:'ONION SKIN',icon:'layers',
+    tip:'Show a faint copy of the previous frame behind this one',on:()=>PT.ui().onion!==false,
+    run:()=>{const u=PT.ui();u.onion=u.onion===false;} },
   { id: 'paint.pickup', args: {}, keys: ['b'], label: 'PICK UP', icon: 'pickup', tip: 'Drag over a shape to use it as a brush',
     when: painting, gen: () => ({}), run: () => { PT.ui().tool = 'BRUSH'; } },
   { id: 'paint.step', args: { d: 'int' }, keys: ['[', ']'], keyArgs: (c, key) => ({ d: key === '[' ? -1 : 1 }),

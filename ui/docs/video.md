@@ -26,7 +26,15 @@ The header arrows step through presets. **Mix** blends the chain with its input.
 
 Drag an LFO, envelope or beat onto a control. Drag **Lane** to write automation. Press a chip to choose an audio track and a low, middle or high band before dragging Level, Band or Note. Set depth to zero to disconnect.
 
-### Words and Paint
+### Words, Lyrics, Paint and Motion
+
+Select a Words clip or stage to open **Words** or **Lyrics**. Use a slash to start a new line. Try Chrome, Neon, Airbrush or Shadow. In Lyrics, choose a singer and show the pitch bars. The current syllable lights as the song plays. Turn on the microphone to compare your pitch with the notes.
+
+Select a Paint clip, a drawing clip or a Paint stage. **Paint** opens the large drawing surface. Pick a tool in the strip and use the arrow for more settings. Drag to pick up a brush, then flip or turn it. Use Move to fly the brush through a series of frames. The palette sets the two inks and cycling ranges. Photo opens the disk and retouch tools. Keep writes the preview to the current frame.
+
+**Motion** adds shapes, words and pictures to the same drawing. Select a lane, set the time and drag to place a key. Draw a path, pick an easing curve or choose a track and use Wait, Velocity or Pitch. Play to see the composite. The back arrow returns to the Lab.
+
+Changes to the picture go into song undo. Use Undo Brush for pickups and brush changes. The selected tool and onion skin are working settings.
 
 Choose **Words** for a title. Choose a singer’s track for lyrics or **Text** for your own words. Pick a face, a path and a bend. Letter and Word advance after each period in beats. Select a letter starting at zero and move its X or Y.
 

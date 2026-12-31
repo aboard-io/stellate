@@ -68,7 +68,7 @@ function device(gl){
     const pair=()=>({now:target(),then:target()});
     /** @param {Pair} p */
     function flip(p){const x=p.now;p.now=p.then;p.then=x;return p.now;}
-    const empty=target(1,1),scratch=pair(),mix=pair(),safe=pair(),stats=target(48,26),hold={now:target(1,1),then:target(1,1)};
+    const empty=target(1,1),scratch=pair(),mix=pair(),safe=pair(),stats=target(48,32),hold=target(1,1),emitted=target(48,1);
     const media=W.S88Pictures.sheet(w,h),overlay=target();
     const tracks=lab.tracks.map((t,i)=>{
       const retained=new Set(t.stages.map(s=>s.cross));
@@ -84,6 +84,34 @@ function device(gl){
     /** @type {Target | undefined} */
     let inputMix;
     let last=-1,previous=0,row=0,count=0;
+    /** @type {number[]} */
+    const times=[];
+    function checkpoint(){return {w,h,row,times,stats,safe:safe.now,last,previous,tracks,original:frame.original};}
+    /** @param {ReturnType<typeof checkpoint>} old */
+    function inherit(old){
+      row=old.row;
+      times.push(...old.times);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER,old.stats.fb);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,stats.fb);
+      gl.blitFramebuffer(0,0,48,32,0,0,48,32,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+      /** @param {Target} from @param {Target} to */
+      function resize(from,to){
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER,from.fb);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,to.fb);
+        gl.blitFramebuffer(0,0,old.w,old.h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.LINEAR);
+      }
+      resize(old.safe,safe.now);
+      if(old.original!==frame.original) return;
+      last=old.last;previous=old.previous;
+      tracks.forEach((track,i)=>{
+        const prior=old.tracks[i];
+        if(track.history && prior?.history) resize(prior.history.now,track.history.now);
+        track.stages.forEach(({prev},j)=>{
+          const source=prior?.stages[j]?.prev;
+          if(prev && source) resize(source.now,prev.now);
+        });
+      });
+    }
     /** @param {Target} dest @param {HTMLCanvasElement} image */
     function upload(dest,image){
       gl.bindTexture(gl.TEXTURE_2D,dest.tex);
@@ -97,6 +125,7 @@ function device(gl){
       if(!p) throw Error(name);
       gl.bindFramebuffer(gl.FRAMEBUFFER,dest.fb);
       if(name==='measure') gl.viewport(0,row,48,1);
+      else if(name==='record') gl.viewport(0,0,48,1);
       else if(name==='guard') gl.viewport(0,0,1,1);
       else gl.viewport(0,0,w,h);
       gl.useProgram(p.program);
@@ -115,6 +144,11 @@ function device(gl){
     }
     /** @param {Target} from @param {Target} to */
     function copy(from,to){
+      if(from===empty){
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,to.fb);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        return;
+      }
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER,from.fb);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,to.fb);
       gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
@@ -128,8 +162,7 @@ function device(gl){
       return canvas;
     }
     function run(){
-      if(last===frame.frame) return present();
-      if(frame.frame<last || frame.frame-last>25){last=-1;count=0;}
+      if(last===frame.frame && !frame.refresh) return present();
       let solo=false;
       for(const a of tracks){
         if(a.track.solo && !a.track.mute) solo=true;
@@ -145,10 +178,22 @@ function device(gl){
       }
       // A photo on a Paint insert can also be the first slow source.
       // Resolve it before advancing *any* history pointer on an exact frame.
-      if(!frame.playing && frame.missing){
-        for(const a of tracks) for(const {s} of a.stages) if(s.on && s.kind==='paint')
-          W.S88PictureArt.paint(frame,media,Number(s['sheet']),frame.beat,Number(s['first']),Number(s['period']));
-        if(frame.missing.length) return last<0?null:present();
+      if(frame.missing){
+        for(const a of tracks) for(const {s} of a.stages) if(s.on){
+          if(s.kind==='paint') W.S88PictureArt.paint(frame,media,Number(s['sheet']),frame.beat,Number(s['first']),Number(s['period']));
+          if(s.kind==='words' && document.fonts && W.S88App.drawings.FONTS.includes(String(s['face']))){
+            const font=W.S88App.paint.font(String(s['face']),100);
+            if(!document.fonts.check(font)) frame.missing.push(document.fonts.load(font));
+          }
+        }
+        if(frame.missing.length) return null;
+      }
+      if(last!==frame.frame-1){
+        last=-1;
+        for(const a of tracks){
+          if(a.history) copy(empty,a.history.now);
+          for(const {prev} of a.stages) if(prev) copy(empty,prev.now);
+        }
       }
       let composite=empty;
       for(const a of tracks){
@@ -198,17 +243,30 @@ function device(gl){
         if(a.history) copy(image,flip(a.history));
         composite=pass('layer',flip(mix),composite,t,image,empty,inputMix||empty,wet||1,a.blend);
       }
-      count=Math.min(26,count+1);
+      last=frame.frame;previous=frame.beat;
+      if(frame.replay) return null;
+      // Presentation time never follows a seek. Keep the sample before
+      // the window, even across a resize or a change of song.
+      const now=frame.making?(times.at(-1)??-40)+40:W.performance?.now()??Date.now();
+      while(times.length>1 && (times[1]??now)<now-1000) times.shift();
+      if(times.length>=32) return present();
+      times.push(now);
+      count=times.length;
       pass('measure',stats,composite,frame);
-      pass('guard',flip(hold),stats,frame,empty,hold.then);
-      pass('final',flip(safe),composite,frame,hold.now,safe.then);
-      last=frame.frame;previous=frame.beat;row=(row+1)%26;
+      pass('guard',hold,stats,frame);
+      pass('final',flip(safe),composite,frame,hold,safe.then);
+      // Replace a rejected candidate with the previous emitted row.
+      pass('record',emitted,stats,frame,hold);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER,emitted.fb);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,stats.fb);
+      gl.blitFramebuffer(0,0,48,1,0,row,48,row+1,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+      row=(row+1)%32;
       return present();
     }
     function dispose(){
       for(const a of allocated){gl.deleteTexture(a.tex);gl.deleteFramebuffer(a.fb);}
     }
-    return {run,dispose};
+    return {run,dispose,checkpoint,inherit};
   }
   return {setup,programs};
 }
@@ -222,6 +280,7 @@ function get(){
   if(context===undefined){
     const canvas=document.createElement('canvas');
     context=canvas.getContext('webgl2',{antialias:false,depth:false,alpha:false});
+    canvas.addEventListener('webglcontextrestored',()=>{gpu=undefined; W.S88Pictures.restored();});
     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=undefined;paths=new WeakMap();});
   }
   if(!context||context.isContextLost()) return;
@@ -237,5 +296,15 @@ function draw(f){
 }
 /** @param {PictureFrame} f */
 function release(f){paths.get(f)?.dispose(); paths.delete(f);}
-W.S88PictureGPU={plan,draw,release,compile:()=>Array.from(get()?.programs.keys()||[])};
+/** @param {PictureFrame} old @param {PictureFrame} next */
+function transfer(old,next){
+  const path=paths.get(old);
+  if(path && gpu){
+    const fresh=gpu.setup(next);
+    fresh.inherit(path.checkpoint());
+    paths.set(next,fresh);
+  }
+  release(old);
+}
+W.S88PictureGPU={plan,draw,release,transfer,lost:()=>!!context?.isContextLost(),compile:()=>Array.from(get()?.programs.keys()||[])};
 })(window);

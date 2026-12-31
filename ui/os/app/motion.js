@@ -159,7 +159,9 @@ const spriteOf = (/** @type {Song} */ s) => (/** @type {number} */ slot) => { co
 // should replace a scene's background. Paint replaces edited frame buffers.
 const painted = /** @type {WeakMap<Uint8Array,boolean>} */ (new WeakMap());
 function backdrop(/** @type {Song} */ s, /** @type {MotionScene} */ sc) {
-  const frame=PT.frameOf(s,sc.slot|0,0);
+  const clip=PT.clip(s,sc.slot),beat=(previewAt??0)/4;
+  const k=clip?Math.floor(beat*(clip.beats?clip.n/clip.beats:1800/s.bpm)):0;
+  const frame=PT.frameOf(s,sc.slot|0,clip?((k%clip.n)+clip.n)%clip.n:0);
   if (!frame || !sc.bg) return frame;
   if (!painted.has(frame)) painted.set(frame,frame.some(v=>v!==0));
   return painted.get(frame)?frame:null;
@@ -199,12 +201,14 @@ MA.typeOptions=(song,sc)=>{
   if (!hasType(sc) || !PT.canType()) return;
   const pal=MA.palOf(song,sc), installed=vid.facesIn();
   const inks=/** @type {Map<number,Uint8Array>} */ (new Map());
-  return {key:JSON.stringify([installed,pal]),mask(/** @type {MotionShape} */ sh) {
+  const ready=typeof document!=='undefined' && sc.shapes.map((/** @type {MotionShape} */ sh)=>sh.kind==='TEXT' &&
+    document.fonts?.check(PT.font(faces[sh.face||0]||'SANS',100)));
+  return {key:JSON.stringify([installed,pal,ready]),mask(/** @type {MotionShape} */ sh) {
     const face=faces[sh.face||0], font=installed.includes(face) ? vid.FONTS.indexOf(face) : 0;
-    let size=clamp(sh.h,4,120);
+    let size=6*clamp(sh.h,4,120);
     let line=PT.typeset(font,size,sh.text);
     // Fit a long line on the standard stage, including italic overhang.
-    const width = Math.min(MO.W-8,sh.fit || MO.W-8);
+    const width = 6*Math.min(MO.W-8,sh.fit || MO.W-8);
     while (line && line.width>width && size>4) {
       size=Math.max(4,Math.floor(size*width/line.width));
       line=PT.typeset(font,size,sh.text);
@@ -213,7 +217,7 @@ MA.typeOptions=(song,sc)=>{
     const coverage=line.mask.map(v=>Math.round(v*4/255));
     const box=MO.spriteBox(coverage,line.w,line.h);
     if (!box) return null;
-    const w=Math.min(box.w,sh.fit || MO.W),h=Math.min(box.h,MO.H);
+    const w=Math.min(box.w,6*(sh.fit || MO.W)),h=Math.min(box.h,6*MO.H);
     const bytes=new Uint8Array(1024+w*h);
     let ink=inks.get(sh.col);
     if (!ink) { ink=inkRows(pal,sh.col); inks.set(sh.col,ink); }
@@ -233,7 +237,7 @@ MA.typeOptions=(song,sc)=>{
         }
       }
     }
-    return {w,h,bytes};
+    return {w,h,bytes,hd:true};
   }};
 };
 MA.render = (s, k, t, surface) => {
@@ -280,7 +284,7 @@ MA.PROPS = [
   { key: 'h', label: 'HEIGHT', tip: 'How tall it is, in pixels. A line\'s thickness, a letter\'s height', min: 1, max: 400, kinds: ['LINE', 'BOX', 'OVAL', 'POLY', 'TEXT'] },
   { key: 'face', label: 'FACE', tip: 'Choose the lettering for this line', min: 0, max: faces.length-1, list: faces, kinds: ['TEXT'] },
   { key: 'n', label: 'SIDES', tip: 'The number of sides', min: 3, max: 24, kinds: ['POLY'] },
-  { key: 'clip', label: 'PICTURE', tip: 'The slot of the clip memory whose picture is the sprite', min: 0, max: 7, list: [0, 1, 2, 3, 4, 5, 6, 7].map(k => 'SLOT ' + (k + 1)), kinds: ['SPRITE'] },
+  { key: 'clip', label: 'PICTURE', tip: 'The slot of the clip memory whose picture is the sprite', min: 0, max: 65535, kinds: ['SPRITE'] },
   { key: 'follow', label: 'FACE PATH', short: 'FOLLOW', tip: 'Rotate the shape to face along its path', min: 0, max: 1, list: ['OFF', 'ON'] },
   { key: 'vel', label: 'VELOCITY', tip: 'How far a note\'s velocity scales each move. 0: not at all', min: 0, max: 100 },
   { key: 'pitch', label: 'PITCH PICKS', short: 'PITCH', tip: 'The newest note\'s pitch picks its place: across, up, or along the path', min: 0, max: 3, list: MO.PITCHES, str: true },

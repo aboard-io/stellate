@@ -275,7 +275,7 @@ MO.LIMITS = { notes: 1024, polys: 512, corners: 128 };
 const I = (/** @type {unknown} */ v) => Math.round(+(/** @type {any} */ (v)) || 0);
 // the list for a scene. o: notes (MO.unroll's), base (the slot's clip is under it)
 MO.encode = (sc, o = {}) => {
-  const out = [MO.LIST_ID, MO.len(sc), sc.loop ? 1 : 0, sc.bg & 255, o.base ? 1 : 0, clamp(sc.slot | 0, 0, 8)];
+  const out = [MO.LIST_ID, MO.len(sc), sc.loop ? 1 : 0, sc.bg & 255, o.base ? 1 : 0, clamp(sc.slot | 0, 0, 65535)];
   out.push(0); // reserved list
   const notes = (o.notes || []).slice(0, MO.LIMITS.notes); out.push(notes.length);
   for (const q of notes) out.push(clamp(q.s | 0, 0, 1 << 20), clamp(q.n | 0, 0, 127), clamp(q.v | 0, 0, 127));
@@ -283,7 +283,7 @@ MO.encode = (sc, o = {}) => {
     .slice(0, MO.MAX_SHAPES); out.push(shapes.length);
   for (const sh of shapes) {
     const kind = Math.min(MO.ALL.indexOf(sh.kind), MO.KINDS.length - 1);
-    out.push(kind, sh.col & 255, sh.fill ? 1 : 0, sh.follow ? 1 : 0, clamp(sh.vel | 0, 0, 100), Math.max(0, MO.PITCHES.indexOf(sh.pitch)), 0, 0, sh.clip & 7, clamp(I(sh.w), 1, 640));
+    out.push(kind, sh.col & 255, sh.fill ? 1 : 0, sh.follow ? 1 : 0, clamp(sh.vel | 0, 0, 100), Math.max(0, MO.PITCHES.indexOf(sh.pitch)), 0, 0, clamp(sh.clip|0,0,65535), clamp(I(sh.w), 1, 640));
     const keys = sh.keys.slice(0, MO.MAX_KEYS); out.push(keys.length);
     for (const k of keys) out.push(clamp(I(k.t), 0, 1 << 20), Math.max(0, MO.EASES.indexOf(k.ease)), k.wait ? 1 : 0, ...NUMS.map(q => clamp(I(q === 's' ? k.s ?? 100 : q ? k[q] : 0), -32767, 32767)));
     const path = (sh.path || []).slice(0, MO.MAX_PATH); out.push(path.length);
@@ -292,7 +292,7 @@ MO.encode = (sc, o = {}) => {
     // then dimensions, four palette rows and coverage, four bytes per word.
     const type = kind === 4 && sh.face >= 3 && o.type?.mask(sh);
     if (type) {
-      out.push(-1, type.w, type.h);
+      out.push(type.hd?-2:-1, type.w, type.h);
       for (let i=0; i<type.bytes.length; i+=4) {
         const b=type.bytes;
         out.push(b[i] | b[i+1]<<8 | b[i+2]<<16 | b[i+3]<<24);
@@ -317,14 +317,14 @@ MO.decode = ints => {
    * @typedef {{kind:number, col:number, fill:number, follow:number, vel:number,
    *   pitch:number, clip:number, w:number, path:number[][], polys:number[][][],
    *   keys:{t:number, ease:number, wait:number, v:number[]}[],
-   *   type?:{w:number,h:number,px:Uint8Array,ink:Uint8Array}}} PackedShape
+   *   type?:{hd:boolean,w:number,h:number,px:Uint8Array,ink:Uint8Array}}} PackedShape
    */
   /** @type {PackedShape[]} */
   const shapes = [];
   /** @type {{s:number,n:number,v:number}[]} */
   const notes = [];
   const L = { len: clamp(get(), 1, 4096), loop: get() ? 1 : 0, bg: get() & 255,
-    base: get() ? 1 : 0, slot: clamp(get(), 0, 8), notes, shapes };
+    base: get() ? 1 : 0, slot: clamp(get(), 0, 65535), notes, shapes };
   if (get() !== 0) return null;
   for (let c = count(Lm.notes); c > 0 && !bad; --c) L.notes.push({ s: clamp(get(), 0, 1 << 20), n: clamp(get(), 0, 127), v: clamp(get(), 0, 127) });
   for (let c = count(MO.MAX_SHAPES); c > 0 && !bad; --c) {
@@ -333,13 +333,13 @@ MO.decode = ints => {
     const vel = clamp(get(), 0, 100), pitch = clamp(get(), 0, 3);
     get(); get(); // reserved
     /** @type {PackedShape} */
-    const sh = { kind, col, fill, follow, vel, pitch, clip: get() & 7,
+    const sh = { kind, col, fill, follow, vel, pitch, clip: clamp(get(),0,65535),
       w: clamp(get(), 1, 640), keys: [], path: [], polys: [] };
     for (let k = count(MO.MAX_KEYS, 1); k > 0 && !bad; --k) { const t = clamp(get(), 0, 1 << 20), ease = clamp(get(), 0, 8), wait = get() ? 1 : 0, v = []; for (let q = 0; q < 8; ++q) v.push(q8()); sh.keys.push({ t, ease, wait, v }); }
     for (let k = count(MO.MAX_PATH); k > 0 && !bad; --k) sh.path.push([clamp(get(), -9999, 9999), clamp(get(), -9999, 9999)]);
-    if (kind === 4 && ints[i] === -1) {
-      ++i;
-      const w=count(MO.W,1), h=count(MO.H,1), bytes=new Uint8Array(1024+w*h);
+    if (kind === 4 && (ints[i] === -1 || ints[i] === -2)) {
+      const hd=ints[i++]===-2;
+      const w=count(MO.W*6,1), h=count(MO.H*6,1), bytes=new Uint8Array(1024+w*h);
       for (let k=0;k<bytes.length && !bad;k+=4) {
         const word=get();
         for (let j=0;j<4 && k+j<bytes.length;j++) {
@@ -347,7 +347,7 @@ MO.decode = ints => {
           if (k+j>=1024 && bytes[k+j]>4) bad=true;
         }
       }
-      sh.type={w,h,px:bytes.subarray(1024),ink:bytes.subarray(0,1024)};
+      sh.type={w,h,hd,px:bytes.subarray(1024),ink:bytes.subarray(0,1024)};
     } else for (let k = count(Lm.polys); k > 0 && !bad; --k) { const p = []; for (let q = count(Lm.corners); q > 0 && !bad; --q) p.push([clamp(get(), -32767, 32767), clamp(get(), -32767, 32767)]); sh.polys.push(p); }
     L.shapes.push(sh);
   }
@@ -484,7 +484,7 @@ const drawQ = (bm, sh, at, ctx) => {
   const P = MO.COST;
   if (sh.kind === 5 || sh.type) {
     const src = sh.type || ctx.sprite(sh.clip); if (!src) return { px: 0, cost: P.shape, tris: 0 };
-    const scale = sh.type ? bm.h/MO.H : bm.h/src.h;
+    const scale = sh.type ? bm.h/MO.H/(sh.type.hd?6:1) : bm.h/src.h;
     const n = spriteQ(bm, src, { ...at, x: at.x*bm.w/MO.W, y: at.y*bm.h/MO.H, s: at.s*scale }); return { px: n, cost: P.shape + n * (at.s === 25600 && at.turn === 0 ? P.sprite : P.spriteMoved), tris: 0 };
   }
   const polys = posedQ(sh.polys, at); let px = 0, cost = P.shape;

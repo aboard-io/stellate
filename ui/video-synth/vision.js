@@ -121,7 +121,7 @@ function device(gl) {
   const u=k=>names[k]??=gl.getUniformLocation(p,k);
   d={p,u,fb:gl.createFramebuffer(),paths:new Map()};
   devices.set(gl,d);
-  gl.canvas.addEventListener('webglcontextlost',()=>devices.delete(gl),{once:true});
+  gl.canvas.addEventListener('webglcontextlost',()=>{for(const path of d.paths.values()) W.S88Pictures?.close(path.a);devices.delete(gl);},{once:true});
   return d;
 }
 /** @param {WebGL2RenderingContext} gl @param {number} w @param {number} h @returns {WebGLTexture} */
@@ -139,6 +139,7 @@ function release(gl,id) {
   if(!d) return;
   for(const [k,path] of d.paths) if(id==null||k===id) {
     for(const t of path.textures) gl.deleteTexture(t);
+    W.S88Pictures?.close(path.a);
     d.paths.delete(k);
   }
   if(id==null) {
@@ -282,10 +283,14 @@ function pathFor(gl,id,w,h) {
   const d=device(gl);
   let a=d.paths.get(id);
   if(!a||a.w!==w||a.h!==h){
-    if(a) release(gl,id);
+    const picture=sheet(w,h);
+    if(a){
+      W.S88Pictures?.move(a.a,picture);
+      release(gl,id);
+    }
     const textures=[texture(gl,w,h),texture(gl,w,h),texture(gl,w,h),texture(gl,w,h),texture(gl,w,h)];
     const [feed,matte,last,prev,next]=/** @type {[WebGLTexture, WebGLTexture, WebGLTexture, WebGLTexture, WebGLTexture]} */ (textures);
-    a={textures,w,h,feed,matte,last,prev,next,a:sheet(w,h),b:sheet(w,h)};
+    a={textures,w,h,feed,matte,last,prev,next,a:picture,b:sheet(w,h)};
     d.paths.set(id,a);
   }
   return a;
@@ -314,8 +319,9 @@ function render(gl,id,w,h,ref,sec,options={}){
   const give=(k,c)=>returning(k)?c:source(s,k,sec,c,wait,dry,options.printing);
   const image=options.tape||(pictures && lab && !W.S88Pictures.needsFilm(lab)?a.a:give(left,a.a)), other=set['KEY']?give(right,a.b):null;
   if (pictures) {
-    W.S88Pictures.render(s,image,barAt(s,sec)*4,!options.printing && W.S88App.playing(),tasks);
-  }
+    if(reset) W.S88Pictures.seek(image);
+    W.S88Pictures.render(s,image,barAt(s,sec)*4,!options.printing && W.S88App.playing(),tasks,!!options.printing);
+  } else W.S88Pictures?.close(a.a);
   if(tasks.length&&missing){missing.push(...tasks);return null;}
   // A decoder can still be seeking the exact picture while it has a useful
   // nearby one. Show it live. Only the printer must wait for every input.

@@ -458,7 +458,7 @@ function build(M) {
   S.motKey = obj({ t: int(0, 256, 0), x: int(-999, 999, 160), y: int(-999, 999, 100), s: int(1, 1600, 100), r: int(-3600, 3600, 0), p: int(0, 1000, 0),
     ease: oneOf(['LINEAR', 'EASE IN', 'EASE OUT', 'BOTH', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'], 'LINEAR'), wait: bit(0) }, { req: ['t'] });
   S.motShape = obj({ kind: oneOf(['LINE', 'BOX', 'OVAL', 'POLY', 'TEXT', 'SPRITE'], 'BOX'), col: int(0, 255, 1), fill: bit(1), w: int(1, 640, 80), h: int(1, 400, 60), n: int(3, 24, 5),
-    pts: arr(motPt, 0, 64), text: str(24, ''), fit: int(0, 320, 0), clip: int(0, 7, 0), path: arr(motPt, 0, 128), follow: bit(0), vel: int(0, 100, 0), pitch: oneOf(['OFF', 'X', 'Y', 'PATH'], 'OFF'),
+    pts: arr(motPt, 0, 64), text: str(24, ''), face: int(0,22,0), fit: int(0, 320, 0), clip: int(0, 65535, 0), path: arr(motPt, 0, 128), follow: bit(0), vel: int(0, 100, 0), pitch: oneOf(['OFF', 'X', 'Y', 'PATH'], 'OFF'),
     keys: arr(S.motKey, 1, 32),
   }, { req: ['kind', 'keys'] });
   S.motScene = obj({

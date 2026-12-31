@@ -114,7 +114,7 @@ Follow the [package boundaries](../ui/os/README.md). The application runs withou
 
 ## Standalone libraries & catalogs
 
-Reusable, zero-build pieces live under [ui/lib/](../ui/lib/index.html) (`surface`, `plain`, `audio-visuals`, `music`, `ops`) and are exposed via `package.json` `"exports"`. The full JS, OS-package, and JUCE-free C++ static library map (`s88_dsp_core`, `s88_micro`, `vse88`/`s88_vse`, `s88_engine`) is in [MODULES.md](../MODULES.md) and [llms.txt](../llms.txt). Check [open source credits](handbook/credits.md) before choosing a dependency.
+Reusable, zero-build pieces live under [ui/lib/](../ui/lib/index.html) (`surface`, `plain`, `audio-visuals`, `music`, `ops`) and are exposed via `package.json` `"exports"`. The full JS, OS-package, and JUCE-free C++ static library map (`s88_dsp_core`, `s88_micro`, `s88_engine`) is in [MODULES.md](../MODULES.md) and [llms.txt](../llms.txt). Check [open source credits](handbook/credits.md) before choosing a dependency.
 
 ## What to run after a change
 

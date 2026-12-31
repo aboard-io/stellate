@@ -386,7 +386,7 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 .bounce-job strong { font-variant-numeric:tabular-nums }
 
 #daw .draw > .body.picture-panel {
-  display:block; padding:var(--mod); overflow:auto; background:var(--paper,#f4f3ee)
+  display:block; padding:var(--mod); max-width:100%; overflow:auto; background:var(--paper,#f4f3ee)
 }
 .picture-row {display:flex; flex-wrap:wrap; gap:var(--mod); align-items:center}
 .picture-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:var(--mod); padding:var(--mod)}
@@ -407,7 +407,7 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 /* VideoLab shares the Lab header, chips and slot palette. */
 #daw .draw > .body.picture-panel {background:var(--pl-face); color:var(--pl-ink)}
 .picture-panel,.picture-strip {--part:var(--fx-part-3)}
-.picture-panel .ff-lab {--line-h:var(--unit); --f:var(--part)}
+.picture-panel .ff-lab {margin:0; width:100%; min-width:0; box-sizing:border-box; --line-h:var(--unit); --f:var(--part)}
 .picture-panel .ff-lab .ff-head {padding:6px 0; border-block:1px solid var(--pl-line)}
 .picture-panel .ff-lab .ff-mix,.picture-panel .lab-waves,.picture-panel .lab-presets {order:initial}
 .picture-panel .lab-presets {min-width:180px}
@@ -447,7 +447,12 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 .vp-track .rg b {padding-inline-start:6px}
 .vp-visible svg path:last-child {display:none}
 .vp-flow {display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding-block:12px}
-.vp-inputs {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; flex:1 1 354px}
+.vp-inputs {display:flex; flex-wrap:wrap; gap:6px; flex:1 1 276px; min-width:0}
+.vp-inputs .vp-socket {flex:2 1 84px}
+.vp-inputs .vp-empty {flex:1 1 45px; max-width:60px}
+.picture-panel :is(.ff-head,.vp-flow,.vp-chain,.ff-seg) {min-width:0; max-width:100%; box-sizing:border-box}
+.pl .picture-panel .ff-seg.vp-pages .vp-action,.pl .picture-back.vp-pages .vp-action {flex:1 0 auto; white-space:nowrap; overflow-wrap:normal}
+.picture-panel .vp-fields > [data-song$=".wet"] {grid-column:1 / -1}
 .vp-chain {flex:2 1 504px}
 .vp-chain::before {content:""; width:18px; height:2px; background:var(--pl-soft)}
 .pl .picture-panel .vp-tab {
@@ -468,11 +473,11 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
   border:3px solid; box-shadow:0 0 0 2px white,0 0 6px 2px black
 }
 .picture-handle {
-  display:grid; place-items:center; z-index:1; width:46px; height:46px;
+  display:grid; place-items:center; z-index:1; width:45px; height:45px;
   box-sizing:border-box; border-radius:50%; cursor:move; touch-action:none;
-  background:color-mix(in srgb,var(--part) 36%,transparent)
+  background:transparent
 }
-.picture-handle .vp-icon {color:white; filter:drop-shadow(0 1px 2px black)}
+.picture-handle .vp-icon {display:none}
 .picture-handle:focus-visible {outline:3px solid white; outline-offset:3px}
 .vp-range {
   border-width:2px; border-radius:3px; pointer-events:none;
@@ -508,7 +513,7 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 .vp-socket .vp-caption {font-size:12px}
 .picture-panel input[type=color] {width:45px; height:45px}
 @container picture (min-width:804px) {
-  .picture-work {grid-template-columns:minmax(0,1fr) clamp(354px,33%,456px)}
+  .picture-work {grid-template-columns:minmax(0,1fr) clamp(336px,29%,396px)}
   .picture-live {position:sticky; top:0}
 }
 @container picture (max-width:1050px) {
@@ -534,4 +539,27 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 .pl .picture-back .vp-action {min-width:45px; min-height:45px; white-space:normal}
 @media (max-width:480px) {
   .picture-back .vp-action {flex-direction:column; font-size:12px}
+}
+
+/* A drawing desk has one instrument strip and the time ruler below the image. */
+.va-editor {display:grid; grid-template-columns:minmax(0,1fr); gap:var(--mod)}
+.va-tools {flex:1 1 600px; min-width:0}
+.va-options,.va-time {background:var(--pl-ground); border-radius:6px; padding:var(--mod)}
+.va-options > .rg,.va-time > .rg,.va-options > :is(input,label) {flex:1 1 150px; min-width:0; max-width:100%}
+.va-options > .vp-seg,.va-disk,.va-lane {flex:1 1 100%; min-width:0}
+.va-disk:empty {display:none}
+.va-disk h3 {grid-column:1 / -1}
+.va-editor {--tap:42px}
+@media (pointer:coarse) { .va-editor {--tap:45px} }
+.va-lane {display:grid; grid-template-columns:96px minmax(0,1fr); gap:var(--mod)}
+.va-keys {position:relative; height:var(--tap); background:linear-gradient(to right,transparent var(--cursor),var(--part) var(--cursor) calc(var(--cursor) + 2px),transparent 0),var(--pl-face)}
+.va-keys button {position:absolute; width:var(--tap)}
+.va-canvas {position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair}
+.va-launch {margin-block:var(--mod)}
+.va-options .p-field {height:var(--unit); box-sizing:border-box}
+.pl .picture-panel .va-editor .vp-action {min-height:var(--tap); min-width:var(--tap)}
+.pl .vp-fields .vp-seg .vp-action:has(span:only-child) {flex:1 0 auto; white-space:nowrap}
+@container picture (max-width:540px) {
+  .va-options > .rg,.va-time > .rg {flex-basis:138px}
+  .va-tools {gap:3px}
 }

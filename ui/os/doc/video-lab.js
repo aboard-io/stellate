@@ -13,6 +13,7 @@ const size = range(.01, 16, 1), period = range(1/64, 64, 1);
 const trackIndex = range(-1, 65535, -1, true);
 const words = {
   ...center, text: [], lyrics: trackIndex, face: [], size: range(.001, 2, .12),
+  look:['plain','chrome','airbrush','neon','shadow'], bars:bit, lit:range(0,0xffffff,0xffca35,true),
   spacing: signed, outline: unit, color: white, stroke: color,
   path: ['line', 'arc', 'circle', 'wave'], bend: signed,
   unit: ['all', 'letter', 'word'], period, stagger: signed,
@@ -62,6 +63,7 @@ function fields(item, spec, other = []) {
   }
   return Object.entries(spec).every(([key, row]) => {
     const v = Reflect.get(item, key);
+    if(v===undefined && ['look','bars','lit'].includes(key)) return true;
     if (typeof row[0] === 'number') return Number.isFinite(v) && v >= row[0] && v <= row[1]
       && (!row[3] || Number.isInteger(v));
     return typeof v === 'string' && (row.length ? row.some(x => x === v) : v.length <= 4096);
@@ -147,11 +149,11 @@ function valid(lab, count) {
   return fields(lab, { shape: ['wide', 'tall', 'square'] }, ['next','tracks','sheets'])
     && (!('sheets' in lab) || lab.sheets === undefined || (!!lab.sheets && typeof lab.sheets === 'object'
       && !Array.isArray(lab.sheets) && Object.entries(lab.sheets).every(([id,s]) =>
-        /^\d+$/.test(id) && s && Number.isFinite(s.period) && s.period > 0 &&
+        /^\d+$/.test(id) && s && (s.drawing===undefined || Number.isSafeInteger(s.drawing) && s.drawing>=0 && s.drawing<=65535) && Number.isFinite(s.period) && s.period > 0 &&
         Array.isArray(s.frames) && s.frames.length && s.frames.every((/** @type {PictureStroke[]} */ frame) =>
           Array.isArray(frame) && frame.every(stroke => stroke && /^#[a-f\d]{6}$/i.test(stroke.color)
             && ['brush','erase','line','rect','oval','fill','photo'].includes(stroke.tool)
-            && (stroke.tool !== 'photo' || /^data:image\/(png|jpeg|webp);base64,/.test(stroke.photo || ''))
+            && (stroke.tool !== 'photo' ? stroke.photo===undefined : typeof stroke.photo==='string' && /^data:image\/(png|jpeg|webp);base64,/.test(stroke.photo || ''))
             && Number.isFinite(stroke.width) && stroke.width > 0 && stroke.width <= 1
             && Array.isArray(stroke.points) && stroke.points.length >= 2 && !(stroke.points.length%2)
             && stroke.points.every(Number.isFinite))))))

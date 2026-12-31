@@ -85,13 +85,13 @@ for(let i=0;i<kinds.length;i+=8){
   assert.equal(plan(),plan());
   const render=()=>runInNewContext('window.S88PictureGPU.draw(f)',test);
   draws=0;render();
-  assert.equal(draws,stages.length+6);
+  assert.equal(draws,stages.length+7);
   const first=created;
   render();
-  assert.equal(draws,stages.length+6);
+  assert.equal(draws,stages.length+7);
   f.frame++;render();
   assert.equal(created,first);
-  assert.equal(draws,2*(stages.length+6));
+  assert.equal(draws,2*(stages.length+7));
 }
 console.log('All eleven passes, cross and history bindings, guard, repeated frames and allocation counts passed');
 
@@ -165,9 +165,9 @@ await Promise.all(job.waits);
 job.waits.length=0;
 photo.naturalWidth=1080;
 exact();
-assert.equal(draws,6);
+assert.equal(draws,7);
 exact();
-assert.equal(draws,6);
+assert.equal(draws,7);
 assert.equal(runInNewContext('window.S88Pictures.needsFilm(movie.videoLab)',job),false);
 assert.equal(runInNewContext('window.S88Pictures.needsFilm({tracks:[{clips:[],signals:[{source:"film"}]}]})',job),true);
 assert.equal(runInNewContext('window.S88Pictures.size("tall").join("x")',job),'1080x1920');
@@ -185,3 +185,30 @@ for(const reduced of [true,false]){
   assert.equal(attempts,1);
 }
 console.log('Reduced motion and unavailable WebGL hold the first picture');
+
+// A TV passes playing=false. The viewer must still hold until an explicit
+// seek, and the export must fail if it cannot obtain a completed picture.
+runInNewContext(`
+  const monitor=canvas(),nested=canvas(),pictures=window.S88Pictures;
+  let attempts=0,prior,seen;
+  nested.getContext().drawImage=image=>seen=image;
+  window.matchMedia=()=>({matches:true});
+  window.S88PictureGPU={
+    draw(f){
+      attempts++;
+      if(attempts===2) pictures.render(song,nested,4,false);
+      return canvas();
+    }
+  };
+  pictures.render(song,monitor,4,false);
+  prior=pictures.frame(monitor).out.canvas;
+  pictures.render(song,monitor,5,false);
+  assert.equal(attempts,1);
+  pictures.seek(monitor);
+  pictures.render(song,monitor,6,true);
+  assert.equal(attempts,2);
+  assert.equal(seen,prior);
+  window.S88PictureGPU={draw:()=>null};
+  assert.throws(()=>pictures.render(song,canvas(),1,false,[],true),/WebGL2/);
+`,{...context,canvas,assert,song:{bpm:120,videoLab:{shape:'wide',tracks:[{...a,clips:[]}]}}});
+console.log('TV reduced motion, playback seek, nested monitor and absent export device passed');

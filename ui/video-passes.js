@@ -90,20 +90,21 @@ echo:`
   }
   result=mix(dry,texture(prior,uv),ready*max(u_freeze,amount));`,
 analog:`
-  vec2 q=(floor(uv*resolution/u_pixel)+.5)*u_pixel/resolution;
+  float pitch=max(1.,u_pixel*resolution.y/1080.);
+  vec2 q=(floor(uv*resolution/pitch)+.5)*pitch/resolution;
   q.x+=u_tear*.18*step(.9,hash(vec2(floor(q.y*32.),tick)));
   q.x+=u_tape*.02*sin(q.y*91.+tick*.3);
   result=texture(src,fract(q));
   result.r=texture(src,fract(q+vec2(.01*u_tape,0))).r;
-  result.rgb*=1.-u_scan*.5*mod(floor(gl_FragCoord.y),2.);
+  result.rgb*=1.-u_scan*.5*mod(floor(uv.y*1080.),2.);
   result.rgb+=result.a*u_noise*(hash(gl_FragCoord.xy+tick)-.5);`,
 edge:`
-  vec2 d=vec2(u_radius)/resolution;
+  vec2 d=vec2(u_radius*resolution.y/1080.)/resolution;
   vec4 blur=.25*(texture(src,uv+d)+texture(src,uv-d)+
                   texture(src,uv+vec2(d.x,-d.y))+texture(src,uv+vec2(-d.x,d.y)));
   float line=max(0.,length(dry.rgb-blur.rgb)-u_threshold);
   result.rgb+=u_amount*line+u_glow*blur.rgb;
-  result.a=max(dry.a,u_glow*blur.a);`,
+  result.a=min(1.,max(u_amount*line,max(dry.a,u_glow*blur.a)));`,
 tile:`
   vec2 q=spin(-u_turn)*(uv-.5)*vec2(u_columns,u_rows)+vec2(u_dx,u_dy)+.5;
   vec2 odd=mod(floor(q),2.)*vec2(u_mirrorX,u_mirrorY);
@@ -114,7 +115,7 @@ paint:`
   vec2 q=(uv-vec2(u_x,u_y))/u_size+.5;
   result=over(insideBox(aux,q),dry);`
 };
-// Final guard: keep 26 measurements on the device. Each column in a row
+// Final guard: keep up to 32 measurements on the device. Each column in a row
 // stores one block's linear luminance and saturated red excess.
 const extra={
 signal:`
@@ -144,39 +145,47 @@ measure:`
   }
   result=vec4(sum/max(1.,float((hi.x-lo.x)*(hi.y-lo.y))),0.,1.);`,
 guard:`
-  int edges[26];
+  // Each cell has its own turning points. Allow for RGBA8 rounding.
   bool hold=false;
   for(int band=0;band<2;band++){
-    for(int k=0;k<26;k++) edges[k]=0;
-    for(int j=0;j<48;j++){
-      float peak=0.,dir=0.;
-      for(int k=0;k<26;k++){
-        float v=texelFetch(src,ivec2(j,(int(u_row)+1+k)%26),0)[band];
+    float threshold=(band==0 ? .1 : .0625)-1./255.;
+    for(int j=0;j<=48;j++){
+      float peak=0.,dir=0.,low=1.,high=0.;
+      int edges=0;
+      for(int k=0;k<int(u_count);k++){
+        int line=(int(u_row)+33-int(u_count)+k)%32;
+        float v=0.;
+        if(j<48) v=texelFetch(src,ivec2(j,line),0)[band];
+        else for(int cell=0;cell<48;cell++) v+=texelFetch(src,ivec2(cell,line),0)[band]/48.;
+        // Until the first edge either extreme can start a pair.
+        if(dir==0.){
+          if(v<low) low=v;
+          if(v>high) high=v;
+          peak=v-low>=threshold?low:high;
+        }
         float d=v-peak;
-        if(k<26-int(u_count)) continue;
-        if(k==26-int(u_count)||d*dir>0.) peak=v;
-        else if(abs(d)>=.1){
+        if(d*dir>0.) peak=v;
+        else if(abs(d)>=threshold){
           dir=sign(d); peak=v;
-          edges[k]+=d>0.?1:64;
+          edges++;
         }
       }
+      if(edges>6) hold=true;
     }
-    int count=0;
-    for(int k=0;k<26;k++) if(max(edges[k]%64,edges[k]/64)>=12) count++;
-    if(count>6) hold=true;
   }
-  // Hold through a burst. A sustained overload gets one new sample
-  // at each whole second after the first second of held frames.
-  float duration=hold ? min(1.,texture(prior,vec2(.5)).g*ready+.04) : 0.;
-  bool latch=duration>=.99 && mod(tick,25.)==0.;
-  result=vec4(float(hold&&!latch),duration,0.,1.);`,
+  result=vec4(float(hold),0.,0.,1.);`,
+record:`
+  int i=int(gl_FragCoord.x);
+  int row=int(u_row);
+  if(texelFetch(aux,ivec2(0),0).r>.5) row=(row+31)%32;
+  result=texelFetch(src,ivec2(i,row),0);`,
 final:`
-  result=texture(aux,vec2(.5)).r>.5 && ready>.5 ? texture(prior,uv) : dry;`
+  result=texture(aux,vec2(.5)).r>.5 ? texelFetch(prior,ivec2(gl_FragCoord.xy),0) : dry;`
 };
 /** @type {Record<string,string[]>} */
 const keys={
   signal:['mode','level','cutoff','softness'],layer:['x','y','turn','size','blend','opacity'],
-  measure:[],guard:['row','count'],final:[]
+  measure:[],guard:['row','count'],record:['row'],final:[]
 };
 for (const [k,spec] of Object.entries(W.S88VideoLab.kinds))
   keys[k]=Object.keys(spec).filter(p=>typeof spec[p]?.[0]==='number');

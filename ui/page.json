@@ -58,6 +58,7 @@
   "video-render.js",
   "video-motion.js",
   "video-player.js",
+  "video-studio.js",
   "video-panel.js",
   "room/camera.js",
   "room/camera-film.js",

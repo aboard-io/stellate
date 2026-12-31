@@ -208,7 +208,46 @@ const edit = (op, args) => ({
   whyNot: () => msg('videolab-invalid'),
   run: (c, a) => plan(c.s, op, a),
 });
+// A sheet keeps its existing vector strokes. The HD drawing above them
+// owns its palette, frames and optional scene. Allocate both in one edit.
+/** @param {Song} song @param {CommandArgs} a @returns {Op[]} */
+function attach(song,a){
+  const {drawings:store,paint,motion}=window.S88App;
+  if(!song.videoLab) return [];
+  const lab=O.clone(song.videoLab);
+  const t=lab?.tracks.find(q=>q.id===a.track);
+  if(!lab || !t || !['paint','motion'].includes(a.action)) return [];
+  const c=t.clips.find(q=>q.id===a.id),fx=t.stages.find(q=>q.id===a.id);
+  let slot=store.nextPicture(song);
+  const ops=[];
+  if(c?.source.startsWith('drawing:')) slot=Number(c.source.slice(8));
+  else{
+    const id=fx?.kind==='paint'?Number(fx['sheet']):c?.source.startsWith('paint:')?Number(c.source.slice(6)):-1;
+    if(id<0 || id>65535) return [];
+    const sheets=lab.sheets ||= {};
+    const sheet=sheets[id] ||= {period:1,frames:[[]]};
+    slot=sheet.drawing??slot;
+    sheet.drawing=slot;
+    if(!V.valid(lab,song.tracks.length)) return [];
+    if(!O.equal(lab,song.videoLab)) ops.push(O.set(['videoLab'],lab));
+  }
+  if(slot>65535) return [];
+  if(!paint.clip(song,slot)){
+    const pal=song.drawings?.motion.find(sc=>sc?.slot===slot)?.pal||paint.defPal();
+    ops.push(...store.clipOps(song,slot,{name:store.pictureName(song),n:1,pal,data:'',
+      fd:[store.frameTo(new Uint8Array(paint.FRAME_BYTES))]}));
+  }
+  if(a.action==='motion' && !song.drawings?.motion.some(sc=>sc?.slot===slot)){
+    const sc=window.S88Motion.defScene();
+    sc.slot=slot;sc.bg=0;
+    ops.push(...motion.sceneOps(O.applyAll(song,ops),motion.nextScene(song),sc));
+  }
+  return ops;
+}
 C.defs('vid', [
+  {id:'video.art',args:{track:'int',id:'int',action:'str'},writes:['videoLab','drawings'],icon:'pencil',
+    label:()=>msg('videolab-art'),tip:()=>msg('videolab-art-tip'),
+    when:(c,a)=>!!attach(c.s,a).length,whyNot:()=>msg('videolab-invalid'),run:(c,a)=>attach(c.s,a)},
   edit('preset', { track:'int', name:'str' }),
   edit('paint', { slot: 'int', sheet: 'obj' }),
   edit('track', { action: 'str', track: 'int?', name: 'str?', to: 'int?', source:'str?' }),

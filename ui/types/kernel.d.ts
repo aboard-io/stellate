@@ -847,21 +847,24 @@ interface PictureFrame {
   playing: boolean; missing: Promise<unknown>[] | undefined; film: HTMLCanvasElement;
   out: CanvasRenderingContext2D; dry: CanvasRenderingContext2D[];
 }
-interface PictureFrame {still?:boolean;reduced?:boolean;shown?:boolean;width?:number;limit?:number;quick?:number;slow?:number}
+interface PictureFrame {refresh?:boolean;replay?:boolean;making?:boolean;generation?:number; presented?:number; still?:boolean;reduced?:boolean;shown?:boolean;width?:number;limit?:number;quick?:number;slow?:number}
 declare var S88Pictures: {
+  restored():void;
+  seek(canvas:HTMLCanvasElement):void;
+  move(from:HTMLCanvasElement,to:HTMLCanvasElement):void;
   needsFilm(lab:PictureLab):boolean;
   current(canvas:HTMLCanvasElement):PictureLab|undefined;
   frame(canvas:HTMLCanvasElement):PictureFrame|undefined;
   close(canvas:HTMLCanvasElement):void;
   render(song: Song, canvas: HTMLCanvasElement, beat: number, playing: boolean, missing?: Promise<unknown>[], making?: boolean, preview?:PicturePreview): void;
   size(shape: string, width?: number): number[];
-  source(f: PictureFrame, ctx: CanvasRenderingContext2D, ref: string, beat: number, clip?: PictureClip): void;
+  source(f: PictureFrame, ctx: CanvasRenderingContext2D, ref: string, beat: number, clip?: PictureClip,key?:boolean): void;
   dry(f: PictureFrame, ctx: CanvasRenderingContext2D, track: PictureTrack): void;
   seconds(song: Song, beat: number): number;
   sheet(w:number,h:number): CanvasRenderingContext2D;
 };
 interface PictureStroke { tool:string; color:string; width:number; points:number[]; photo?:string }
-interface PictureSheet { frames:PictureStroke[][]; period:number }
+interface PictureSheet { drawing?:number; frames:PictureStroke[][]; period:number }
 interface PictureLab { sheets?: Record<string,PictureSheet> }
 interface PictureView {
   pages(paint?:()=>void):HTMLElement;
@@ -882,13 +885,15 @@ declare var S88PictureGPU: {
   plan(lab: PictureLab):object[];
   draw(f: PictureFrame): HTMLCanvasElement|OffscreenCanvas|null;
   release(f: PictureFrame):void;
+  lost():boolean;
+  transfer(old:PictureFrame,next:PictureFrame):void;
   compile():string[];
 };
 
 interface PictureMotion {work:PictureLab;step(f:PictureFrame):void}
 interface PictureFrame {motion?:PictureMotion|undefined; original?:PictureLab}
 declare var S88PictureMotion: {
-  bind(song:Song,lab:PictureLab):PictureMotion;
+  bind(song:Song,lab:PictureLab,work?:PictureLab):PictureMotion;
   wave(by:string,index:number,beat:number):number;
 };
 interface VideoSoundSample {bands?:Float32Array}
@@ -902,8 +907,20 @@ declare var S88PictureArt: {
   stroke(ctx:CanvasRenderingContext2D,line:PictureStroke,missing?:Promise<unknown>[]):boolean;
   index(beat:number,period:number,count:number,first?:number):number;
   lyric(song:Song,t:number,beat:number):string;
+  target(song:Song,t:number,beat:number):number|undefined;
+  detect(buf:Float32Array,rate:number):{hz:number;clarity:number}|null;
   letters(text:string):string[];
   faces:string[];
 };
 
 interface PictureFrame {surface?:DrawingSurface;drawing?:CanvasRenderingContext2D; pixels?:ImageData}
+
+interface DrawingSurface {key?:boolean}
+declare var S88PictureStudio:{
+  make(slot:number,moving:boolean,image:HTMLElement,live:HTMLCanvasElement,paint:()=>void):
+    {tools:HTMLElement;options:HTMLElement;foot:HTMLElement};
+};
+interface Window {
+  S88Labs:{icon(k:string):HTMLElement};
+  S88Pictures:typeof S88Pictures;
+}

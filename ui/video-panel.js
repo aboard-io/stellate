@@ -32,7 +32,7 @@ function set(address,value,merge='') {
 }
 /** @param {number} track */
 function open(track,clip=0,tab='clips') {
-  socket=-1;pane='';compare=false;
+  editor='';socket=-1;pane='';compare=false;
   if(track!==view.track) view.stage=0;
   Object.assign(view,{track,clip,tab});
   const c=tracks().find(t=>t.id===track)?.clips.find(x=>x.id===clip);
@@ -162,6 +162,8 @@ const signs={
 };
 /** @param {string} name */
 function icon(name){
+  if(name==='back1'||name==='fwd') return P.icon(name,16);
+  if(name==='compare') return W.S88Labs.icon(name);
   const el=h('span',{class:'vp-icon'});
   W.S88Icons.draw(el,signs[name]||name,20);
   return el;
@@ -240,7 +242,7 @@ function controls(t,path,keys){
     const d=W.S88VideoLab.control(t,address);
     if(!d) return null;
     const row=d.spec, label=controlName(k);
-    const v=Reflect.get(d.owner,k)??row[2]??0;
+    const v=Reflect.get(d.owner,k)??(typeof row[0]==='string'?row[0]:row[2]??0);
     if(k==='signal'){
       const sockets=Array.from({length:4},(_,j)=>t.signals[j]?.source||'');
       return segments(address,label,v,[0,1,2,3],
@@ -250,7 +252,7 @@ function controls(t,path,keys){
     if(k==='lyrics') return segments(address,label,v,[-1,...s().tracks.map((_,i)=>i)],
       x=>s().tracks[Number(x)]?.name||say('text'),()=>'');
     if(typeof row[0]!=='number'){
-      if(row.length) return segments(address,label,v,row.map(String),x=>say(String(x)),String);
+      if(row.length) return segments(address,label,v,row.map(String),x=>say(String(x)),k==='look'?()=>'':String);
       const el=field(label,v,x=>set(address,x));
       const input=el.querySelector('input');
       if(input) input.dataset['k']=input.dataset['song']=address;
@@ -307,6 +309,11 @@ function clips(t) {
   const sources=['film','words','paint:0',...available().filter(ref=>ref!=='paint:0')];
   return h('div',{class:'picture-grid'},
     field(say('beat'),view.beat,v=>{view.beat=Math.max(0,+v||0); repaint();}),
+    button(say('paint'),()=>{
+      let n=0;
+      while(lab()?.sheets?.[n] || tracks().some(q=>q.clips.some(r=>r.source==='paint:'+n) || q.stages.some(r=>r.kind==='paint'&&r['sheet']===n))) n++;
+      insert('paint:'+n);
+    },'plus'),
     sources.map(x=>button(sourceName(x),()=>insert(x),'plus')),
     t.clips.map(x=>button(x.at+' · '+sourceName(x.source),()=>open(track,x.id),'',x===c)),
     c && [button(sourceName(c.source),()=>{view.clip=c.id;pane='clip-source';repaint();}),
@@ -470,12 +477,12 @@ function header(t,waves){
   const power=controls(t,'','power')[0];
   power?.classList.add('ff-on');
   const head=h('header',{class:'ff-head'},
-    action(say('back'),prefix+'back',()=>open(t.id),'left'),
+    action(say('back'),prefix+'back',()=>open(t.id),'back1'),
     icon('fx'),h('h2',null,'VideoLab'),h('div',{class:'ff-mix'},controls(t,'','mix')),
     waves,h('div',{class:'lab-presets'},
-      action(say('previous'),prefix+'prev',()=>choose(current<0?-1:current-1),'left'),
-      browse,action(say('next'),prefix+'next',()=>choose(current+1),'right')),
-    action(say('compare'),prefix+'compare',()=>{compare=!compare;repaint();},'mixBypass',compare),
+      action(say('previous'),prefix+'prev',()=>choose(current<0?-1:current-1),'back1'),
+      browse,action(say('next'),prefix+'next',()=>choose(current+1),'fwd')),
+    action(say('compare'),prefix+'compare',()=>{compare=!compare;repaint();},'compare',compare),
     power);
   return {head,choose,current};
 }
@@ -528,7 +535,7 @@ function flow(t){
     },ref?'':'plus',socket===j);
     b.setAttribute('aria-expanded',String(pane==='sources' && socket===j));
     b.classList.add('vp-socket');
-    if(ref) card(b,ref);
+    if(ref) card(b,ref); else b.classList.add('vp-empty');
     return b;
   });
   return h('div',{class:'vp-flow'},
@@ -596,7 +603,7 @@ function navigation(t){
     const eye=action(say('show'),base+'mute',()=>set(base+'mute',1-q.mute),'vidHide',!q.mute);
     if(!q.mute) eye.classList.add('vp-visible');
     return tint(h('div',{class:'vp-track'},pick,eye,
-      action(say('solo'),base+'solo',()=>set(base+'solo',1-q.solo),'vidSolo',!!q.solo),
+      action(say('solo'),base+'solo',()=>set(base+'solo',1-q.solo),'mixSolo',!!q.solo),
       controls(q,'','opacity')),j);
   });
   return h('div',{class:'picture-row vp-nav'},
@@ -606,7 +613,7 @@ function navigation(t){
 function pages(paint=repaint){
   return h('div',{class:'ff-seg vp-pages'},['clips','fx','output','film'].map(k=>{
     const b=action(say(k),'picture.page.'+k,()=>{
-      pane='';socket=-1;compare=false;view.tab=k;paint();
+      editor='';pane='';socket=-1;compare=false;view.tab=k;paint();
     },k,view.tab===k);
     b.append(h('span',null,say(k)));
     return b;
@@ -776,7 +783,7 @@ function gallery(adding,t,bar){
 function plot(t,canvas){
   const stage=selection(t);
   const box=h('div',{class:'picture-plot'},canvas);
-  if(!stage || view.tab!=='fx'||socket>=0||compare) return box;
+  if(editor || !stage || view.tab!=='fx'||socket>=0||compare) return box;
   const prefix='vid.lab.'+t.id+'.stage.'+stage.id+'.';
   const part=P.part(t.stages.indexOf(stage)).color;
   box.style.setProperty('--part',part);
@@ -876,8 +883,9 @@ function faces(t,path){
   const address='vid.lab.'+t.id+'.'+path+'face';
   const owner=W.S88VideoLab.control(t,address)?.owner;
   return segments(address,say('face'),owner && Reflect.get(owner,'face'),
-    W.S88PictureArt.faces,String,()=>'');
+    [...W.S88PictureArt.faces,...W.S88App.drawings.FONTS],String,()=>'');
 }
+let editor='';
 let tool='brush',ink='#fcb532',width=.02,frame=0,onion=true,under=true,letter=0;
 /** @param {PictureTrack} t @param {string} prefix */
 function type(t,prefix) {
@@ -914,7 +922,7 @@ function drawing(slot,live) {
   preview();
   /** @param {PictureStroke[][]} list */
   function save(list,period=doc.period) {
-    run('paint',{slot,sheet:{frames:list,period}});
+    run('paint',{slot,sheet:{...doc,frames:list,period}});
   }
   /** @param {PictureStroke} line */
   function addLine(line) {save(frames.map((a,i)=>i===frame?[...a,line]:a));}
@@ -967,6 +975,57 @@ function drawing(slot,live) {
       button(say('copy'),()=>{frame=frames.length;save([...frames,lines]);}),
       button(say('remove'),()=>save(frames.length>1?frames.filter((_,i)=>i!==frame):[[]]))));
 }
+// Singing is a monitor input. Never include the microphone or its
+// score in a saved song, export or the feedback path.
+let listening=false,request=0,hit=0,total=0;
+const trail=/** @type {(number|null)[]} */([]);
+async function sing(on=false){
+  const id=++request;
+  listening=false;
+  const ok=await W.S88Host.mic(on);
+  if(id!==request) return;
+  if(ok && !document.querySelector('.va-editor[data-editor="lyrics"]')){
+    await W.S88Host.mic(false);return;
+  }
+  listening=on && ok;hit=total=0;trail.length=0;
+  if(on&&!ok) W.S88Host.say(say('no-mic'));
+  repaint();
+}
+/** @param {PictureTrack} t @param {string} path @param {HTMLCanvasElement} canvas */
+function titleEditor(t,path,canvas){
+  const lyrics=editor==='lyrics',address='vid.lab.'+t.id+'.'+path;
+  const score=h('output',{title:say('mic')});
+  const graph=W.S88Pictures.sheet(240,42);
+  graph.canvas.title=say('mic');
+  if(lyrics) canvas.addEventListener('picture',()=>{
+    if(!listening || !W.S88App.playing()) return;
+    const f=W.S88Pictures.frame(canvas),owner=W.S88VideoLab.control(t,address+'lyrics')?.owner;
+    if(!f || !owner) return;
+    const target=W.S88PictureArt.target(f.song,Number(Reflect.get(owner,'lyrics')),f.beat);
+    const data=W.S88Host.micRead(),tone=data && W.S88PictureArt.detect(data.buf,data.rate);
+    const pitch=tone?69+12*Math.log2(tone.hz/440)-W.S88TuningLine.shift(f.song,null):null;
+    const delta=pitch==null||target==null?null:pitch-target-12*Math.round((pitch-target)/12);
+    trail.push(delta);
+    if(trail.length>120) trail.shift();
+    graph.clearRect(0,0,240,42);
+    graph.fillStyle='#748391';graph.fillRect(0,20,240,2);
+    trail.forEach((v,i)=>{
+      if(v==null) return;
+      graph.fillStyle=Math.abs(v)<=.75?'#147649':'#aa4100';
+      graph.fillRect(i*2,19-3*v,2,4);
+    });
+    if(target!=null){
+      total++;
+      if(delta!=null && Math.abs(delta)<=.75) hit++;
+    }
+    score.textContent=(pitch==null?'–':Math.round(pitch))+' / '+(target??'–')+' · '+Math.round(100*hit/Math.max(1,total))+'%';
+  });
+  return h('div',{class:'vp-card'},
+    h('div',{class:'picture-row va-options'},
+      lyrics && action(say('mic'),address+'mic',()=>sing(!listening),'mic',listening),lyrics && score,lyrics && listening && graph.canvas,
+      controls(t,path,lyrics?'bars lit color size':'text color size spacing outline')),
+    h('div',{class:'vp-fields'},controls(t,path,lyrics?'lyrics':'look')));
+}
 /** @param {HTMLElement} box @param {()=>void} paint */
 function draw(box,paint) {
   repaint=paint;
@@ -979,7 +1038,7 @@ function draw(box,paint) {
   const [w=960,height=540]=W.S88Pictures.size(lab()?.shape||'wide',innerWidth<600?512:960);
   const canvas=W.S88Pictures.sheet(w,height).canvas;
   const image=plot(t,canvas);
-  image.style.width='min(100%,'+56*w/height+'vh)';
+  image.style.width='min(100%,'+64*w/height+'vh)';
   canvas.style.cssText='display:block;width:100%;height:auto';
   const clip=t.clips.find(x=>x.id===view.clip)||t.clips[0];
   const stage=selection(t);
@@ -989,15 +1048,52 @@ function draw(box,paint) {
   const bar=header(t,moves.row);
   const browsing=pane==='add'||pane==='presets';
   const choosing=pane==='sources'||pane==='clip-source';
-  const tools=h('div',{class:'picture-tools'},
+  const direct=view.tab==='clips' && clip?.source.startsWith('drawing:')?Number(clip.source.slice(8)):-1;
+  const linked=direct>=0?direct:lab()?.sheets?.[slot]?.drawing;
+  const words=isFx && stage?.kind==='words'?'stage.'+stage.id+'.':
+    view.tab==='clips' && clip?.words?'clip.'+clip.id+'.words.':'';
+  const modes=words?['words','lyrics']:slot>=0||direct>=0?['paint','motion']:[];
+  const owner=isFx?stage:clip;
+  if(!modes.includes(editor)||pane || !words && (linked==null || !s().drawings?.clips[linked] ||
+    editor==='motion' && !s().drawings?.motion.some(sc=>sc?.slot===linked))) editor='';
+  if(listening && editor!=='lyrics') void sing(false);
+  const launch=owner && !pane && modes.length?h('div',{class:'picture-row va-launch'},
+    editor && action(say('back'),'picture.return',()=>{editor='';paint();},'back1'),
+    modes.map(k=>{
+      const b=action(say(k),'picture.edit.'+k,()=>{
+        editor=k;
+        if(!words){
+          if(linked==null || !s().drawings?.clips[linked] ||
+            k==='motion' && !s().drawings?.motion.some(sc=>sc?.slot===linked))
+            run('art',{track:t.id,id:owner.id,action:k});
+        }
+        else{
+          const addr='vid.lab.'+t.id+'.'+words;
+          const value=W.S88VideoLab.control(t,addr+'lyrics')?.owner;
+          if(k==='lyrics' && value && Number(Reflect.get(value,'lyrics'))<0){
+            const singer=s().tracks.findIndex(q=>q.patterns.some(p=>p.notes.some(n=>n.w)));
+            set(addr+'lyrics',Math.max(0,singer));
+          }else if(k==='words') set(addr+'lyrics',-1);
+        }
+        paint();
+      },k==='motion'?'filmSetKey':k==='lyrics'?'mic':k,k===editor);
+      b.append(say(k));return b;
+    })):null;
+  const studio=editor && !words && linked!=null?W.S88PictureStudio.make(linked,editor==='motion',image,canvas,paint):null;
+  const title=editor && words?titleEditor(t,words,canvas):null;
+  const tools=!editor && h('div',{class:'picture-tools'},launch,
     pane==='motion'?moves.settings():view.tab==='clips'?clips(t):isFx?fx(t):output(t),
     !pane && slot>=0 && drawing(slot,canvas));
-  const work=h('div',{class:'picture-work',hidden:browsing},
-    h('div',{class:'picture-live'},image,!isFx && moves.row),tools);
-  const panel=h('div',{class:'body picture-panel','data-scroll':'pictures'},pick,
-    isFx && h('div',{class:'ff-lab'},bar.head,flow(t)),
+  const work=editor?h('section',{class:'va-editor','data-editor':editor},
+    h('div',{class:'picture-row'},launch,studio?.tools),studio?.options,title,image,
+    studio?.foot,title && h('div',{class:'vp-fields'},faces(t,words))):
+    h('div',{class:'picture-work',hidden:browsing},h('div',{class:'picture-live'},image,!isFx && moves.row),tools);
+  const panel=h('div',{class:'body picture-panel','data-scroll':'pictures'},!editor && pick,
+    isFx && !editor && h('div',{class:'ff-lab'},bar.head,flow(t)),
     browsing && gallery(pane==='add',t,bar),choosing && sources(t),work);
   const focus=document.activeElement?.getAttribute('data-k');
+  const prior=box.querySelector('.picture-plot canvas');
+  if(prior instanceof HTMLCanvasElement) W.S88Pictures.move(prior,canvas);
   box.replaceChildren(panel);
   const preview=previews(panel,canvas,t);
   if(focus) {
@@ -1005,7 +1101,8 @@ function draw(box,paint) {
     if(next instanceof HTMLElement) next.focus({preventScroll:true});
   }
   panel.onkeydown=e=>{
-    if(e.key==='Escape' && pane){
+    if(e.key==='Escape' && (pane||editor)){
+      editor='';
       e.preventDefault();e.stopPropagation();pane='';repaint();
     }
   };
@@ -1030,7 +1127,10 @@ function draw(box,paint) {
   /** @param {Promise<unknown>} p */
   const wait=p=>missing.push(p);
   function tick() {
-    if (!canvas.isConnected) { W.S88Pictures.close(canvas); return; }
+    if (!canvas.isConnected) {
+      if(listening && !document.querySelector('.va-editor[data-editor="lyrics"]')) void sing(false);
+      W.S88Pictures.close(canvas); return;
+    }
     requestAnimationFrame(tick);
     const playing=W.S88App.playing(),beat=playing?M.heardSteps()/4:view.beat;
     const song=s(),sec=W.S88Pictures.seconds(song,beat),frame=Math.floor(sec*25);
@@ -1039,6 +1139,7 @@ function draw(box,paint) {
     missing.length=0;
     if(scene) W.S88Vision.source(song,'dry',sec,canvas,wait,undefined,!playing);
     const tap=preview.start(frame,playing);
+    if(!playing) W.S88Pictures.seek(canvas);
     W.S88Pictures.render(dry||song,canvas,beat,playing,missing,false,tap);
     if(tap) preview.finish();
     const active=W.S88Pictures.current(canvas);

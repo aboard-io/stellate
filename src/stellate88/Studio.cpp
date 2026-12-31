@@ -898,7 +898,7 @@ bool Studio::setValues(const Json& edits) {
 // What the engine never reads: the pictures, the screen's own notes and colours. Kept in the document and no more
 static bool heard(const Json& path) {
     const std::string p0 = path[size_t(0)].str("");
-    for (const char* k : { "automation", "mixWas", "band", "paths", "console", "prog", "id" }) if (p0 == k) return false;
+    for (const char* k : { "automation", "mixWas", "band", "paths", "console", "prog", "id", "videoLab", "drawings" }) if (p0 == k) return false;
     if (p0 == "tracks" && path.size() == 3) { const std::string p2 = path[size_t(2)].str(""); return p2 != "color" && p2 != "kindWas"; }
     return true;
 }

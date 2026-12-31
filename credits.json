@@ -844,18 +844,6 @@
       "group": "build"
     },
     {
-      "id": "stb",
-      "name": "stb (stb_truetype.h)",
-      "does": "Rasterizes outline fonts into the baked video type ROM.",
-      "author": "Sean Barrett",
-      "license": "MIT OR Unlicense",
-      "home": "https://github.com/nothings/stb",
-      "files": ["tools/vse_fontbake.cpp"],
-      "text": "",
-      "in": ["build"],
-      "group": "build"
-    },
-    {
       "id": "music21",
       "name": "music21",
       "does": "Converts study MIDI and MusicXML scores into SPL measures.",

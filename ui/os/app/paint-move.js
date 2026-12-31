@@ -25,8 +25,8 @@ const OFFON = ['OFF', 'ON'];
 MV.SETTINGS = [
   { key: 'x', id: 'x', label: 'X', tip: 'Where the move starts across the picture, or lands with TO HERE', min: -PT.W, max: 2 * PT.W - 1, def: PT.W >> 1 },
   { key: 'y', id: 'y', label: 'Y', tip: 'Where the move starts down the picture, or lands with TO HERE', min: -PT.H, max: 2 * PT.H - 1, def: PT.H >> 1 },
-  { key: 'dx', id: 'dx', label: 'DX', tip: 'How far the move goes across, in pixels', min: -1024, max: 1024, def: 0 },
-  { key: 'dy', id: 'dy', label: 'DY', tip: 'How far the move goes down, in pixels', min: -1024, max: 1024, def: 0 },
+  { key: 'dx', id: 'dx', label: 'DX', tip: 'How far the move goes across, in pixels', min: -2*PT.W, max: 2*PT.W, def: 0 },
+  { key: 'dy', id: 'dy', label: 'DY', tip: 'How far the move goes down, in pixels', min: -2*PT.H, max: 2*PT.H, def: 0 },
   { key: 'dz', id: 'dz', label: 'DZ', tip: 'How far the move goes into the picture. Below 0 it comes toward you', min: -1024, max: 4096, def: 2048 },
   { key: 'ax', id: 'turnX', label: 'TURN X', tip: 'Degrees it turns about the across axis, its top tipping toward you', min: -3600, max: 3600, def: 0 },
   { key: 'ay', id: 'turnY', label: 'TURN Y', tip: 'Degrees it turns about the upright axis, its right side toward you', min: -3600, max: 3600, def: 0 },

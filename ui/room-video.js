@@ -1322,6 +1322,7 @@
     const LANE = 48;
     const X = bar => labelWidth + bar * st.wide;
     const seek = (bar, reveal = true) => {
+      window.S88Pictures?.seek(stage);
       st.bar = clamp(bar, 0, all() - 1e-3);
       // The transport takes whole bars. The editor keeps the exact beat.
       if (g.playing()) g.goBar(Math.floor(st.bar));
@@ -1795,6 +1796,7 @@
       paint,
       close() {
         gone = true;
+        window.S88Pictures?.close(stage);
         if (hand) Hold.cancel();
         // (a dial's drag as well: it goes with the room, and its end is not heard)
         P.dragging = false;

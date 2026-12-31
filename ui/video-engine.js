@@ -2283,6 +2283,7 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
     root.S88Pictures.render(song,dest,beat,!!opts.playing && !exact,opts._missing,opts.making);
     if (targetCanvas && miniCanvas) miniCanvas.getContext('2d').drawImage(dest,0,0,miniCanvas.width,miniCanvas.height);
   }
+  if(dest && !song?.videoLab?.tracks.length) root.S88Pictures?.close(dest);
   if (!exact && typeof performance !== 'undefined') paced(performance.now() - began);
   return {
     sceneIdx: state.sceneIdx,

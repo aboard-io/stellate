@@ -8,17 +8,58 @@ const PT = A.paint, vid = A.drawings;
 const TX = PT.text = /** @type {PaintTextApi} */ ({});
 const clamp = Host.clamp;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
-PT.canType = () => typeof document !== 'undefined' && !!document.createElement;
+// The eleven original OFL outlines and the disk's display treatments.
+PT.font = (name,size) => {
+  const base=['BLOCK','DOTS','OUTLINE','STRIPES','SLANT','SHADOW','BUBBLE','TALL'].includes(name)
+    ? name==='BUBBLE'?'ROUND':name==='TALL'?'NEWS':'SANS':name;
+  return size+'px '+(name==='PIXEL'?'DepartureMono,monospace':'V'+base+',sans-serif');
+};
+PT.letter = (ctx,name,text,x,y,size) => {
+  ctx.save();
+  ctx.translate(x,y);
+  if(name==='SLANT') ctx.transform(1,0,-.24,1,0,0);
+  if(name==='TALL') ctx.scale(.67,1);
+  if(name==='SHADOW'){ctx.shadowColor=String(ctx.fillStyle);ctx.shadowOffsetX=ctx.shadowOffsetY=size*.08;}
+  if(name==='OUTLINE'||name==='BUBBLE'||name==='BLOCK'){
+    ctx.lineWidth=size*(name==='BUBBLE'?.12:.045);
+    ctx.lineJoin=name==='BLOCK'?'miter':'round';
+    ctx.strokeStyle=ctx.fillStyle;ctx.strokeText(text,0,0);
+  }
+  if(name==='DOTS'||name==='STRIPES'){
+    const w=ctx.measureText(text).width+size,step=Math.max(2,size/14);
+    ctx.beginPath();
+    for(let j=-size;j<=size;j+=step){
+      if(name==='STRIPES') ctx.rect(-w,j,2*w,step*.65);
+      else for(let i=-w;i<=w;i+=step){
+        ctx.moveTo(i+step*.44,j);ctx.arc(i,j,step*.44,0,2*Math.PI);
+      }
+    }
+    ctx.clip();
+  }
+  if(name!=='OUTLINE') ctx.fillText(text,0,0);
+  ctx.restore();
+};
+PT.canType = () => !!window.S88Motion || typeof document!=='undefined';
 PT.typeset = (font,size,s) => {
-  if(!PT.canType()) return null;
-  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
-  if(!ctx) return null;
-  const face=size+'px '+(vid.FONTS[font]==='SERIF'?'serif':'sans-serif');
+  const name=vid.FONTS[font]||'SANS';
+  const canvas=typeof document!=='undefined' && document.createElement?.('canvas');
+  const ctx=canvas && canvas.getContext?.('2d');
+  if(!ctx || !ctx.measureText){
+    // Hosts without a font engine use Motion's vector alphabet.
+    const mo=window.S88Motion;
+    const w=Math.max(1,Math.ceil(size*(s.length+1))),h=Math.ceil(size*1.5);
+    const sc=mo.defScene();
+    sc.shapes=[mo.defShape('TEXT',{text:s,face:font%3,h:size*mo.H/h,
+      keys:[{...mo.defKey(0),s:100}]})];
+    const mask=mo.render(sc,0,{width:w,height:h}).px.map((v)=>v?255:0);
+    return {w,h,width:w,mask};
+  }
+  const face=PT.font(name,size);
   ctx.font=face;
   const width=ctx.measureText(s).width;
-  const w=canvas.width=Math.max(1,Math.ceil(width)), h=canvas.height=Math.ceil(size*1.4);
+  const w=canvas.width=Math.max(1,Math.ceil(Math.min(width,PT.W*2)+size*.6)),h=canvas.height=Math.ceil(size*1.6);
   ctx.font=face;
-  ctx.fillText(s,0,size);
+  PT.letter(ctx,name,s,size*.3,size*1.15,size);
   const data=ctx.getImageData(0,0,w,h).data,mask=new Uint8Array(w*h);
   for(let i=0;i<mask.length;i++) mask[i]=data[i*4+3]||0;
   return {w,h,width,mask};
@@ -34,8 +75,8 @@ const own = () => { const u = PT.ui(); if (!u.opt) u.opt = {}; return u.opt.TEXT
 // Brush lettering uses the drawing library's face list.
 TX.faces = () => vid.facesIn();
 TX.font = (/** @type {number} */ face) => Math.max(0, vid.FONTS.indexOf(TX.faces()[face]));
-// the words kept to what the type ROM has: printable ASCII, TX.MAX letters
-TX.clean = s => String(s == null ? '' : s).replace(/[^\x20-\x7e]/g, '').slice(0, TX.MAX);
+// Keep Unicode code points intact.
+TX.clean = s => Array.from(String(s??'')).slice(0,TX.MAX).join('');
 TX.get = () => {
   const o = own(), n = TX.faces().length;
   return { words: o.words == null ? DEF.words : TX.clean(o.words), face: clamp((o.face == null ? DEF.face : o.face) | 0, 0, n - 1),
@@ -64,7 +105,8 @@ const made = new Map();
 let hook = null;
 TX.brush = (fg, bg, v = TX.get()) => {
   fg &= 255; bg &= 255;
-  const k = [v.words, v.face, v.size, v.outline, v.shadow, fg, bg].join('|');
+  const loaded=typeof document!=='undefined' && document.fonts?.check(PT.font(vid.FONTS[v.face]||'SANS',v.size));
+  const k = [v.words, v.face, v.size, v.outline, v.shadow, fg, bg,loaded].join('|');
   if (hook !== PT.typeset) { made.clear(); hook = PT.typeset; }
   if (made.has(k)) return /** @type {RasterBrush | null} */ (made.get(k));
   const m = TX.mask(v); if (!m) { made.set(k, null); return null; }

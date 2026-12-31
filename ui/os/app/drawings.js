@@ -8,7 +8,7 @@ picture(s,slot,step,surface) {
   const w=surface?.width||vid.CW,h=surface?.height||vid.CH;
   const k=A.motion.slotScene(s,slot), sc=s.drawings?.motion[k], c=A.paint.clip(s,slot);
   const beat=step/4, seconds=beat*60/s.bpm;
-  const frame=c ? Math.floor(c.beats ? beat*c.n/c.beats : seconds*30)%c.n : 0;
+  const frame=c ? ((Math.floor(c.beats ? beat*c.n/c.beats : seconds*30)%c.n)+c.n)%c.n : 0;
   const src=sc ? A.motion.atStep(s,k,step,surface)?.px : A.paint.frameOf(s,slot,frame);
   if(!src) return null;
   const colors=sc ? A.motion.palOf(s,sc) : c?.pal;
@@ -24,7 +24,7 @@ picture(s,slot,step,surface) {
       px[i]=(rgb>>8)*17;
       px[i+1]=(rgb>>4&15)*17;
       px[i+2]=(rgb&15)*17;
-      px[i+3]=255;
+      px[i+3]=surface?.key && !src[row+(scale?Math.floor(x*vid.CW/w):x)]?0:255;
     }
   }
   return {px,w,h,wide:0};
@@ -53,6 +53,11 @@ pictureName: (s,source,limit=24,kind='COPY') => {
 nextPicture: s => {
   const used=new Set((s.drawings?.motion || []).map(sc=>sc?.slot));
   vid.clips(s).forEach((c,i)=>{ if (c) used.add(i); });
+  for(const t of s.videoLab?.tracks||[]) for(const {source} of [...t.clips,...t.signals])
+    if(source.startsWith('drawing:')) used.add(+source.slice(8));
+  for(const sc of s.drawings?.motion||[]) for(const sh of sc?.shapes||[])
+    if(sh.kind==='SPRITE') used.add(sh.clip);
+  for(const sheet of Object.values(s.videoLab?.sheets||{})) if(sheet.drawing!=null) used.add(sheet.drawing);
   let id=vid.CLIP_SLOTS;
   while (used.has(id)) id++;
   return id;
