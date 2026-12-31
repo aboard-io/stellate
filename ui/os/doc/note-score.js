@@ -434,6 +434,7 @@ X.toSong = (score, o) => {
       scMeta.playMap = X.resolveRepeats(wN, scMeta.repeats || [], scMeta.jumps || []);
     }
     if (Object.keys(scMeta).length) song.score = scMeta;
+    X.balanceEnsemble(song);
     return { song, report };
   }
   // (a file's own reverb goes to the song's bus with one)
@@ -457,6 +458,158 @@ X.toSong = (score, o) => {
   if (Math.abs(bpm - (into.bpm || 120)) > 0.5 || tempo.length > 1) left.push('This song’s own tempo is kept. The file’s is ' + bpm + ' BPM' + (tempo.length > 1 ? ', and changes' : ''));
   const done = S.migrate(song), bad = S.validate(done); if (bad.length) throw new Error('It does not fit in this song: ' + bad[0]);
   void M; return { song: done, report: { ...report, name: into.name, added: added.length } };
+};
+
+// ======================================================================= ensemble headroom & stereo seating
+/** Balance dense multi-voice scores: proportional headroom scaling and gentle stereo seating when flat-panned.
+ * Idempotent: leaves 1-4 voice scores and intentional panning untouched.
+ * @param {any} song */
+X.balanceEnsemble = (song) => {
+  if (!song || !Array.isArray(song.tracks) || !song.tracks.length) return song;
+  const tracks = song.tracks;
+  const isDrum = (/** @type {any} */ tr) => tr && (tr.mode === 3 || tr.mode === 'DRUMS');
+  const sounding = /** @type {number[]} */ ([]);
+  for (let i = 0; i < tracks.length; ++i) {
+    const tr = tracks[i];
+    if (tr && !(tr.playsInto >= 0) && !tr.mute) sounding.push(i);
+  }
+  if (!sounding.length) return song;
+
+  const sceneMap = new Map();
+  for (const sc of song.scenes || []) if (sc && sc.id != null) sceneMap.set(sc.id, sc);
+  /** @type {{ sc: any, steps: number }[]} */
+  const scan = [];
+  if (Array.isArray(song.sections) && song.sections.length) {
+    /** @type {Map<any, number>} */
+    const maxSteps = new Map();
+    for (const sec of song.sections) {
+      if (!sec || !sceneMap.has(sec.scene)) continue;
+      const st = Math.max(0, Number(sec.bars) || 0) * 16;
+      if (!maxSteps.has(sec.scene) || st > /** @type {number} */ (maxSteps.get(sec.scene))) maxSteps.set(sec.scene, st);
+    }
+    for (const [id, steps] of maxSteps) scan.push({ sc: sceneMap.get(id), steps });
+  } else {
+    for (const sc of song.scenes || []) if (sc) scan.push({ sc, steps: 0 });
+  }
+
+  const pitchSum = new Float64Array(tracks.length);
+  const pitchCount = new Uint32Array(tracks.length);
+  let peakEnergy = 0;
+  let hasPanLane = false;
+
+  for (let ti = 0; ti < tracks.length; ++ti) {
+    const tr = tracks[ti];
+    if (!tr || !Array.isArray(tr.patterns)) continue;
+    for (const pat of tr.patterns) {
+      if (pat && Array.isArray(pat.lanes) && pat.lanes.some((/** @type {any} */ l) => l && l.dst === 'PAN')) {
+        hasPanLane = true;
+        break;
+      }
+    }
+    if (hasPanLane) break;
+  }
+
+  for (const { sc, steps: rawSteps } of scan) {
+    const pats = sc.pats;
+    if (!Array.isArray(pats)) continue;
+    let sceneSteps = rawSteps;
+    if (!(sceneSteps > 0)) {
+      for (let ti = 0; ti < tracks.length; ++ti) {
+        const tr = tracks[ti];
+        const pi = pats[ti];
+        if (!tr || !(pi >= 0) || !Array.isArray(tr.patterns)) continue;
+        const pat = tr.patterns[pi];
+        if (!pat) continue;
+        const D = DIVS[tr.div] ?? 1;
+        const len = (pat.len || 16) * D;
+        if (len > sceneSteps) sceneSteps = len;
+      }
+    }
+    if (!(sceneSteps > 0)) continue;
+
+    /** @type {[number, number][]} */
+    const ev = [];
+    for (let ti = 0; ti < tracks.length; ++ti) {
+      const tr = tracks[ti];
+      if (!tr) continue;
+      const dst = tr.playsInto >= 0 ? tr.playsInto : ti;
+      const dstTr = tracks[dst];
+      if (!dstTr || dstTr.mute) continue;
+      const pi = pats[ti];
+      if (!(pi >= 0) || !Array.isArray(tr.patterns)) continue;
+      const pat = tr.patterns[pi];
+      if (!pat || !Array.isArray(pat.notes) || !pat.notes.length) continue;
+      const D = DIVS[tr.div] ?? 1;
+      const patLen = (pat.len || 16) * D;
+      if (!(patLen > 0)) continue;
+      const drum = isDrum(dstTr);
+      const tail = drum ? 0 : 1;
+      const trLvl = clamp(dstTr.level ?? 80, 0, 200) / 80;
+      const trW = trLvl * trLvl * (drum ? 0.25 : 1);
+      if (!(trW > 0)) continue;
+      for (let rep = 0; rep * patLen < sceneSteps - 1e-6; ++rep) {
+        const base = rep * patLen;
+        for (const nt of pat.notes) {
+          const t0 = base + (nt.s || 0) * D;
+          if (t0 >= sceneSteps - 1e-6) continue;
+          const t1 = Math.min(sceneSteps, t0 + Math.max(0.25, (nt.l || 1) * D) + tail);
+          const vNorm = clamp(nt.v ?? 80, 1, 127) / 80;
+          const w = trW * vNorm * vNorm;
+          ev.push([t0, w], [t1, -w]);
+          if (rep === 0 && !drum && typeof nt.n === 'number') {
+            pitchSum[dst] += nt.n;
+            pitchCount[dst] += 1;
+          }
+        }
+      }
+    }
+    if (!ev.length) continue;
+    ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    let cur = 0;
+    for (let i = 0; i < ev.length; ++i) {
+      cur += ev[i][1];
+      if (cur > peakEnergy) peakEnergy = cur;
+    }
+  }
+
+  // Headroom scaling: leave 1-4 voice scores untouched; scale dense ensembles down proportionally.
+  const peakAmp = Math.sqrt(Math.max(0, peakEnergy));
+  if (peakAmp > 2.2) {
+    const scale = 2.0 / peakAmp;
+    for (const ti of sounding) {
+      const tr = tracks[ti];
+      tr.level = clamp(Math.round((tr.level ?? 80) * scale), 10, 100);
+      if (Array.isArray(tr.patterns)) {
+        for (const pat of tr.patterns) {
+          if (!pat || !Array.isArray(pat.lanes)) continue;
+          for (const lane of pat.lanes) {
+            if (lane && lane.dst === 'LEVEL' && Array.isArray(lane.vals)) {
+              for (let k = 0; k < lane.vals.length; ++k) {
+                lane.vals[k] = clamp(Math.round(lane.vals[k] * scale), 0, 127);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Gentle stereo seating only when every sounding track is dead-center with no PAN automation.
+  const melodic = sounding.filter(ti => !isDrum(tracks[ti]));
+  if (melodic.length >= 3 && !hasPanLane && sounding.every(ti => Math.round(tracks[ti].pan || 0) === 0)) {
+    const maxPan = Math.min(68, 22 + melodic.length * 4);
+    for (let k = 0; k < melodic.length; ++k) {
+      const ti = melodic[k];
+      const pos = melodic.length > 1 ? -1 + 2 * k / (melodic.length - 1) : 0;
+      let pan = Math.round(pos * maxPan);
+      if (pitchCount[ti] > 0 && pitchSum[ti] / pitchCount[ti] < 48) {
+        pan = Math.round(pan * 0.45);
+      }
+      tracks[ti].pan = clamp(pan, -100, 100);
+    }
+  }
+
+  return song;
 };
 
 // ======================================================================= repeats & playback mapping

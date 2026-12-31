@@ -20,6 +20,9 @@ void Master::prepare(double rate) {
     lookahead = std::clamp(int(std::lround(sr * 0.001)), 8, MAX_LA);
     tpTaps = &TruePeak::taps();
     relK = 1 - s88m::exp(-1 / (0.1 * sr));
+    slowAtkK = 1 - s88m::exp(-1 / (0.06 * sr));
+    slowRelK = 1 - s88m::exp(-1 / (0.45 * sr));
+    limHoldN = std::max(1, int(std::lround(sr * 0.02)));
     dcK = float(1 - s88m::exp(-2 * PI * 5 / sr));
     const double att[3] = { 0.03, 0.015, 0.008 }, rel[3] = { 0.25, 0.18, 0.12 };
     for (int b = 0; b < 3; ++b) { glueAtt[b] = 1 - s88m::exp(-16 / (att[b] * sr)); glueRel[b] = 1 - s88m::exp(-16 / (rel[b] * sr)); }
@@ -65,6 +68,8 @@ void Master::reset() {
     boxSum = lookahead;
     dw = qw = bw = 0;
     relG = 1;
+    relSlow = 1;
+    limHold = 0;
     limGr = 0;
     tapHitArmed = true;
     tpHold = 0; tpHoldN = 0; tpBin = 0;
@@ -231,7 +236,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         if (waiting > ceil) {
             const float t = ceil / waiting * 0.9f; // (0.9: the peaks between those samples, never measured)
             for (int j = 0; j < lookahead; ++j) { minQ[j] = t; box[j] = t; }
-            boxSum = double(t) * lookahead; relG = t; sinceLow = 0;
+            boxSum = double(t) * lookahead; relG = t; relSlow = t; limHold = limHoldN; sinceLow = 0;
         }
     }
     limWas = m.limiter != 0;
@@ -255,7 +260,12 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         if (sinceLow < lookahead) for (int j = 0; j < lookahead; ++j) h = std::min(h, minQ[j]);
         relG = h < relG ? h : relG + (h - relG) * relK;
         if (relG > 0.99999f) relG = 1;
-        const float release = float(relG);
+        if (h < 1.f) limHold = limHoldN;
+        else if (limHold > 0) --limHold;
+        if (h < 1.f && relG < relSlow) relSlow += (relG - relSlow) * slowAtkK;
+        else if (limHold == 0) relSlow += (relG - relSlow) * slowRelK;
+        if (relSlow > 0.99999) relSlow = 1;
+        const float release = float(std::min(relG, relSlow));
         boxSum += double(release) - box[bw];
         box[bw] = release;
         if (++bw >= lookahead) bw = 0;
@@ -278,7 +288,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         R[i] = dly[1][rd] * g;
         gMin = std::min(gMin, g);
     }
-    if (std::fabs(boxSum - lookahead) < 1e-3 && relG == 1.f && sinceLow > 2 * lookahead) boxSum = lookahead; // no drift while idle
+    if (std::fabs(boxSum - lookahead) < 1e-3 && relG == 1.0 && relSlow == 1.0 && sinceLow > 2 * lookahead) boxSum = lookahead; // no drift while idle
     const float grMax = -20 * s88m::log10(std::max(gMin, 1e-6f));
     limGr = std::max(grMax, limGr * s88m::pow(0.5f, float(n) / float(sr * 0.1)));
     st.limiterGr = limGr;
