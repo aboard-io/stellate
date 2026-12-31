@@ -1,3 +1,4 @@
+// @needs S88Plain.filterPlot for analog cubic sampler voice drums
 // The fixed strip, with destinations and readings supplied by the current sound.
 (function (win) {
 'use strict';

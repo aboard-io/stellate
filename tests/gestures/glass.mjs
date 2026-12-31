@@ -121,7 +121,7 @@ export function glass(files, more = {}) {
   win.window = win.globalThis = win;
   vm.createContext(win);
   for (const file of files) {
-    const scripts = file === 'ui/kit/plain.js' ? [file, 'ui/surface-kit.js'] : [file];
+    const scripts = file === 'ui/kit/plain.js' ? [file, 'ui/surface-kit.js', 'ui/surface-filter-plot.js', 'ui/surface-meters.js'] : [file];
     for (const filename of scripts) vm.runInContext(readFileSync(join(root, filename), 'utf8'), win, { filename });
   }
   /** one pointer: a mouse, a pen or a finger. A finger's moves are heard as touches too, as a browser has them */

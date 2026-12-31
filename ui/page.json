@@ -9,6 +9,8 @@
   "kit/frames.js",
   "kit/plain.js",
   "surface-kit.js",
+  "surface-filter-plot.js",
+  "surface-meters.js",
   "kit/hint.js",
   "kit/hold.js",
   "kit/seen.js",
