@@ -69,6 +69,8 @@ struct Spec {
 };
 constexpr int SPEC_FLOATS = int(sizeof(Spec) / sizeof(float));
 const Spec& specOf(int model);
+// Set a track voice to the first sample of the coming span.
+void syncMotor(float* buf, uint32_t frame);
 bool carries(const Op& o);
 bool inherit(float* next, const float* ringing);
 // Principal free modes of a prepared bar, without starting a mallet.

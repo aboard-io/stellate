@@ -54,7 +54,8 @@ struct Voice {
     float force, light;
     struct Noise { float env, fall, amp, b, a1, a2, y1, y2, x1, x2; } knock[2]; // the knock and the thump
     float tr, ti, tcr, tci, tIn, tOut, dry; // the tube on the lowest mode
-    float fan, fanStep, fanDepth;
+    float fan, fanStep, fanDepth, barDepth;
+    uint32_t frame, increment; // a turn is 2^32, indexed exactly by song frame
     float mouth, mouthBy; int mouthFor; // how far something else has opened the tube, its way there and for how many samples
     float off, width, reach, flux0;         // the pickup
     float hB0, hB1, hA1, hX, hY;            // its coupling capacitor
@@ -167,6 +168,20 @@ void add(Voice& v, double hz, double t60, double gain, double reach) {
     } else v.swing[i] = float(gain * 6283.185 / v.w[i]);
 }
 
+// A changed motor setting applies to the notes already ringing too.
+void setMotor(Voice& v, float control) {
+    const float depth = std::clamp(control / 100, 0.f, 1.f);
+    if (depth == v.fanDepth) return;
+    v.fanDepth = depth;
+    const double hz = v.shape == BAR ? .8 + 7.2 * depth * depth : v.shape == TINE ? 4.2 : v.shape == REED ? 5.6 : 0.;
+    v.fanStep = depth > 0 ? float(hz / v.sr) : 0;
+    if (v.model == TINES || v.model == VIBRAPHONE)
+        v.increment = uint32_t(hz * 4294967296. / v.sr + .5);
+    // As the tube dies out in the treble, the moving vane still
+    // shades the bar's principal mode. Leave the other modes alone.
+    if (v.model == VIBRAPHONE) v.barDepth = depth > 0 ? .24f * std::max(0.f, 1 - v.tOut) : 0;
+}
+
 void start(Mem m, const Ctl& c, int model) {
     Voice& v = voiceOf(m);
     const Spec& s = specOf(model);
@@ -193,7 +208,11 @@ void start(Mem m, const Ctl& c, int model) {
     // the blow
     const float touch = std::clamp(c.vel, 0.02f, 1.f);
     const double lo = std::max(1e-3f, L(VLO));
-    double speed = s88m::pow(lo, double(1 - touch));
+    // The jack and the comb pin release at a fixed displacement. Use the
+    // measured middle stroke for the edge, the string and the knock alike.
+    constexpr float middle = 90.f / 127;
+    const bool mechanical = model == HARPSICHORD || model == MUSIC_BOX;
+    double speed = s88m::pow(lo, double(1 - (mechanical ? middle : touch)));
     // Limit the travel of the clavkeys tip and the hard disk mallet
     // above the measured middle touch. Keep the slope continuous there.
     if ((o.tinkleBell || model == CLAV) && touch > .62f) {
@@ -351,13 +370,9 @@ void start(Mem m, const Ctl& c, int model) {
     v.tIn = float(2 * PI * f0 * L(TUBER));
     if (c.deeds && c.deeds->shorter > 0) v.tIn *= float(1 / std::max(.08, 1 - double(c.deeds->shorter) * f0 / 8575)); // (water stands in it: a quarter of a wave, in cm, less so much)
     v.dry = 6.9078f / std::max(0.02f, L(TUBET));
-    v.fanDepth = std::clamp(float(o.cons) / 100, 0.f, 1.f);
-    v.fan = 0.25f;
-    if (model == VIBRAPHONE && v.fanDepth > 0) {
-        const double hz = .8 + 7.2 * v.fanDepth * v.fanDepth;
-        const double phase = double(c.now) * hz / c.sr;
-        v.fan = float(phase - std::floor(phase));
-    }
+    v.fan = .25f;
+    v.frame = uint32_t(c.now); // standalone voices start on the sample clock
+    setMotor(v, o.cons);
     v.mouth = c.mouth; v.mouthBy = 0; v.mouthFor = 0;
     if (clavkeys) {
         v.pick = pickOf(o); v.tone = toneOf(o); v.mute = muteOf(o);
@@ -368,7 +383,9 @@ void start(Mem m, const Ctl& c, int model) {
         if (sticky > 0) v.stuck = int(sticky * (0.02 + 0.03 * std::abs(v.rng.bi())) * c.sr);
     }
     v.damp = 0;
-    v.dampGoal = 6.9078f / std::max(0.01f, L(DAMPT));
+    const bool open = nk > 90 && (model == UPRIGHT || model == GRAND || model == STAGE_GRAND);
+    const float landing = model == CHIMES ? .5f : std::max(.01f, L(DAMPT));
+    v.dampGoal = open ? 0 : 6.9078f / landing;
     turn(v, 1);
     // the knock
     for (int k = 0; k < 2; ++k) {
@@ -392,7 +409,19 @@ void start(Mem m, const Ctl& c, int model) {
         const double w = s88m::exp(-2 * PI * 28 / c.sr);
         v.hA1 = float(w);
     }
-    v.level = float(db(L(LOUD)));
+    // Split modes, loose unisons and fitted VARY already distinguish keys.
+    // Where all three are absent, vary efficiency only, never pitch. The
+    // per-blow timing and placement above already differ at every stroke.
+    const bool split = v.shape == STRING ? L(TWOG) > .01f && L(TWOC) != 0 : c.pairs > 0;
+    const bool loose = (model == UPRIGHT || model == GRAND) && o.cons > 0;
+    const bool uniform = vary == 0 && !split && !loose && model != CLAV && v.shape != REED;
+    double level = L(LOUD);
+    if (uniform) level += .18 * scatter(model, nk, 900);
+    // The fitted speed floor rises at the top. Restore the missing soft
+    // end after the pickup, keeping the contact spectrum and loud end.
+    if ((model == TINES || model == STAGE_GRAND) && touch < middle)
+        level -= (middle - touch) * std::clamp((key - 64) * .65, 0., 18.);
+    v.level = float(db(level));
     if (leant > 0) v.level *= float(s88m::pow(straight / leant, more > 0 ? 0.35 : 0.5)); // (a hard one keeps some of what it gained)
     if (v.shape == REED && key > s.hi) v.level *= float(db(1.4 * (key - s.hi))); // (past the last reed the plate is set closer, so the top still speaks)
     if (hard != 0) { // (a harder mallet is brighter, and not so much louder: what it adds up the spectrum is mostly taken back)
@@ -472,12 +501,7 @@ void block(Mem m, const Ctl& c) {
     if (again || std::abs(bend - 1 - v.bent) > 1e-6f) { v.bent = bend - 1; turn(v, bend); }
     v.held = c.held;
     if (c.mouth != v.mouth) { v.mouthFor = std::max(1, c.n); v.mouthBy = (c.mouth - v.mouth) / float(v.mouthFor); }
-    if (v.model == TINES) {
-        v.fanDepth = std::clamp(c.op->cons / 100, 0.f, 1.f);
-        if (v.fanDepth == 0) v.fanStep = 0;
-    }
-    if (v.shape == BAR && v.fanDepth > 0) v.fanStep = float((0.8 + 7.2 * v.fanDepth * v.fanDepth) / v.sr);
-    if ((v.shape == TINE || v.shape == REED) && v.fanDepth > 0) v.fanStep = float((v.shape == TINE ? 4.2 : 5.6) / v.sr);
+    if (v.model == TINES || v.model == VIBRAPHONE) setMotor(v, c.op->cons);
     float e = 0;
     if (v.model == CLAV && v.tone == 0) for (int i = 0; i < v.n; ++i) e += std::abs(v.zi[i]) * std::abs(v.under[i]); // (no rocker down: silent, and still ringing)
     for (int i = 0; i < v.n; ++i) e += (std::abs(v.zr[i]) + std::abs(v.zi[i])) * (std::abs(v.out[i]) + (v.shape == STRING ? std::abs(v.swing[i]) : 0)) * (v.shape == BAR ? v.w[i] / float(v.sr) : 1);
@@ -547,11 +571,16 @@ float tick(Mem m, float pm) {
     for (int j = 0; j < LANES; ++j) { y += sum[j]; x += dis[j]; }
     float motor = 0;
     if (v.fanStep > 0) {
-        v.fan += v.fanStep;
-        if (v.fan >= 1) v.fan -= 1;
+        if (v.increment) {
+            v.fan = float(v.frame++ * v.increment) * 0x1p-32f;
+        } else {
+            v.fan += v.fanStep;
+            if (v.fan >= 1) v.fan -= 1;
+        }
         const float z = 4 * std::abs(v.fan - .5f) - 1;
         motor = z * (1.5f - .5f * z * z);
     }
+    if (v.barDepth > 0) y += v.barDepth * motor * v.out[0] * v.zr[0];
     if (v.tOut != 0) {
         const float in = v.zr[0] * v.out[0] * v.dry * 2 / float(v.sr);
         const float r = v.tr + in;
@@ -590,7 +619,17 @@ float tick(Mem m, float pm) {
         v.l1 = kind::snap0(2 * v.lB0 * hp - v.lA1 * w + v.l2);
         v.l2 = kind::snap0(v.lB0 * hp - v.lA2 * w);
         y = w;
-        if (v.fanStep > 0) y *= 1 - .35f * v.fanDepth * (1 - motor);
+        if (v.fanStep > 0) {
+            if (v.model == TINES) {
+                // L,R = mid -/+ side. Keep mid^2 + side^2 constant,
+                // with both channels in phase even at maximum depth.
+                if (m.side) {
+                    const float side = .42f * v.fanDepth * motor;
+                    *m.side = y * v.level * side;
+                    y *= std::sqrt(1 - side * side);
+                }
+            } else y *= 1 - .35f * v.fanDepth * (1 - motor);
+        }
     }
     const float sample = y * v.level;
     if (loading) {
@@ -635,6 +674,11 @@ const Spec& specOf(int model) { return override_ ? *override_ : SPECS[model]; }
 const Spec& specOf(int model) { return SPECS[std::clamp(model, 0, NSPEC - 1)]; }
 #endif
 
+void syncMotor(float* buf, uint32_t frame) {
+    auto& v = *reinterpret_cast<Voice*>(buf);
+    v.frame = frame;
+}
+
 bool carries(const Op& o) {
     return o.type == OP_STRUCK && (o.wave == VIBRAPHONE || o.wave == CLAV || (o.wave == CROTALES && o.tinkleBell));
 }
@@ -671,7 +715,7 @@ bool inherit(float* next, const float* ringing) {
             v.cr[i] = was.cr[i]; v.ci[i] = was.ci[i];
         }
     }
-    v.fan = was.fan;
+    v.fan = was.fan; v.frame = was.frame;
     v.mouth = was.mouth;
     v.tr = was.tr; v.ti = was.ti; v.was = was.was;
     std::copy_n(was.knock, 2, v.knock);
