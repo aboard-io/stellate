@@ -74,8 +74,9 @@ struct Pallet {
 
 struct Bank {
     Pallet pallet;
-    int wait;
-    bool speaking, started;
+    int wait; // whole samples until the second tongue opens, negative once open
+    bool speaking, started, onTrack;
+    float lag, offset;
     float response, split, center, colour, colourK, shade;
     Tongue reeds[2];
     float flow[2], target, pressure, airRate, mix, mixT, rest, restT;
@@ -106,7 +107,10 @@ void voiceBank(Bank& s, const Ctl& c, double hz, float vel, bool first) {
         // The second tongue has a longer path and a different compliance.
         // It cannot accumulate phase until the pallet clears its slot.
         const float lag = (.002f + .004f * d.uni()) * (1 + bass + soft);
-        s.wait = int(c.sr * lag);
+        // The Table's fixed valves have no player control. Keep their whole
+        // samples. On tracks keep the mean delay of the old truncation.
+        s.onTrack = c.track >= 0;
+        s.lag = s.onTrack ? float(c.sr * lag - .5) : float(int(c.sr * lag));
         s.reeds[1].v *= .65f + .45f * d.uni();
         // The tuning belongs to the key, independently of the stroke.
         // Parallel equal-strength banks would null whole groups of partials.
@@ -260,6 +264,7 @@ template<bool played> float stepBank(Mem m, float pm) {
     auto& s = state<Bank>(m);
     s.mix += (s.mixT - s.mix) * s.rate;
     s.rest += (s.restT - s.rest) * s.rate;
+    const float previous = s.pressure;
     s.pressure += (s.target - s.pressure) * s.airRate;
     if (played) s.pressure = snap0(s.pressure);
     const float p = clip(s.pressure, 0, 2.5f), root = std::sqrt(p);
@@ -268,9 +273,26 @@ template<bool played> float stepBank(Mem m, float pm) {
     float y = 0;
     const float growth = s.grow * (.35f + .65f * std::min(p, 1.5f));
     const float kick = DEFS[s.model].shake * p * n + .02f * pm;
-    if (played && s.speaking && p > .06f) s.started = true;
-    const bool waiting = played && s.wait > 0;
-    if (waiting && s.started && s.speaking) --s.wait;
+    const bool blowing = s.speaking && p > .06f;
+    int opening = -1;
+    float offset = 0;
+    if (played && !s.started && blowing) {
+        // Locate the crossing inside this sample, then add the second
+        // path's delay before splitting its time into samples and fraction.
+        s.started = true;
+        opening = 0;
+        // (struck again with the air already up, it opens at once)
+        offset = s.onTrack && previous < .06f ? (.06f - previous) / (s.pressure - previous) : 0;
+        const float second = offset + s.lag;
+        s.wait = int(second);
+        s.offset = second - float(s.wait);
+    }
+    if (played && s.started && s.speaking && s.wait >= 0) {
+        if (s.wait-- == 0) {
+            opening = 1;
+            offset = s.offset;
+        }
+    }
     for (int i = 0; i < 2; ++i) {
         float q = 0;
         for (int k = 0; k < 2; ++k) {
@@ -280,11 +302,18 @@ template<bool played> float stepBank(Mem m, float pm) {
             const float was = r.x;
             float x = was;
             if (!played) x = r.step(size, growth, kick);
-            else if (s.started && (!k || !waiting)) {
+            else if (s.started && (!k || s.wait < 0)) {
                 // Let the spring run freely as the pallet shuts. Freezing
                 // it below threshold would store energy for a later swell.
-                x = s.speaking && p > .06f ? r.step(size, growth, kick)
-                                           : r.step(0, s.ring, 0);
+                const float v = r.v;
+                x = blowing ? r.step(size, growth, kick) : r.step(0, s.ring, 0);
+                if (k == opening) {
+                    // Only the part of each half-sample after opening counts,
+                    // for both the swing and the air it displaces.
+                    const float skip = clip(2 * offset - float(i), 0, 1);
+                    r.x = x = x + skip * (was - x);
+                    r.v += skip * (v - r.v);
+                }
             }
             const float h = x + s.rest, d = std::abs(x - was) * 1.2f + 1e-3f;
             const float slit = s.leak + corner(h, d) + corner(-h - s.thick, d);
