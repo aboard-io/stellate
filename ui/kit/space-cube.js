@@ -208,11 +208,11 @@ function create(o) {
   /** Compute live beats & seconds matching C++ Stage timing. */
   const freeT0 = performance.now();
   function liveClock() {
-    const M = root.S88;
-    const playing = !!root.S88App?.playing?.();
-    const bpm = M?.song?.bpm || 120;
+    const clk = o.clock?.();
+    const playing = !!clk?.playing;
+    const bpm = clk?.bpm || 120;
     const sec = (performance.now() - freeT0) * 0.001;
-    const pos16 = M?.status?.pos16 ?? 0;
+    const pos16 = clk?.pos16 ?? 0;
     const beats = playing ? pos16 * 0.25 : sec * bpm / 60;
     return { beats, sec };
   }
@@ -862,7 +862,7 @@ function create(o) {
 /** Mount the 3D Space Cube wired directly to Stage helpers (keeps daw-stage.js lean).
  * @param {SpaceCubeStageMount} m */
 function mountStage(m) {
-  const { small, each, song, act, paint, St, keyOf, nameOf, signOf, hueOf, chosen, choose, isMute, put, once, side } = m;
+  const { small, each, song, act, paint, St, keyOf, nameOf, signOf, hueOf, chosen, choose, isMute, put, once, side, clock, meter } = m;
   if (side) {
     const sizeBar = side.querySelector('[data-k="stage.size"], .rg');
     const aspBar = root.S88Plain.range({
@@ -889,12 +889,7 @@ function mountStage(m) {
     return a.pad != null ? !!((tr.padSolo || 0) & (1 << a.pad)) : !!tr.solo;
   };
   /** @param {StageStrip} a @returns {number} */
-  const meterOf = a => {
-    const st = root.S88?.status;
-    if (!st) return 0;
-    if (a.g != null) return Number(st.mix?.busPeak?.[a.g] ?? 0);
-    return Number(st.meters?.[a.t ?? 0] ?? 0);
-  };
+  const meterOf = a => (meter ? meter(a) : 0);
   const voiceKey = (/** @type {StageStrip} */ a) => a.v != null ? `t${a.t}.v${a.v}` : keyOf(a);
   const voiceList = () => {
     /** @type {SpaceCubeVoice[]} */
@@ -951,6 +946,7 @@ function mountStage(m) {
     setAspect: (value, merge) => { if (!St.on()) act('stage.on', {}, merge); act('stage.aspect', { value }, merge); },
     readEar: () => St.of().ear ?? 30,
     readWalls: () => St.of().walls ?? 40,
+    clock: clock || (() => ({ playing: false, bpm: song?.bpm || 120, pos16: 0 })),
     meter: meterOf,
     place: (a, to, merge) => put(a, to, merge),
     enter: a => { put(a, { depth: St.FRONT, height: 0 }, once()); paint(); },

@@ -5,6 +5,9 @@ interface ScorePiece {
   id: string; shelf: string; title: string; seconds: number;
   composer?: string; composerRaw?: string; arranger?: string; encoder?: string; licence?: string; licenceUrl?: string;
   subtitle?: string; catalogue?: string; movement?: number; instruments?: string; key?: string;
+  work?: string; workVersions?: number; workBest?: number; edition?: string; meter?: string; metre?: string;
+  tags?: string; genres?: string; family?: string; beginner?: boolean; set?: string; about?: string; level?: string;
+  builtIn?: boolean; versions?: ScorePiece[]; credit?: string; source?: string; note?: string;
 }
 interface ScoreSummary {
   counts: { available: number };
@@ -854,6 +857,13 @@ interface S88ScoresApi {
   creditForBuiltIn(entry: S88ScoreCreditInput | null | undefined): string;
   summary(): ScoreSummary | null;
   reset(): void;
+  builtIn?(): Promise<ScorePiece[]>;
+  find?(params: {
+    shelf?: string; group?: string; from?: number; work?: string; composer?: string;
+    instrument?: string; tag?: string; level?: string; key?: string; meter?: string; q?: string;
+  }): Promise<{ items?: ScorePiece[]; more?: boolean }>;
+  arrangements?(work: string): Promise<ScorePiece[]>;
+  openBuiltIn?(entry: S88ScoreCreditInput & { id: string }): Promise<unknown>;
 }
 interface Window {
   S88Scores?: S88ScoresApi;

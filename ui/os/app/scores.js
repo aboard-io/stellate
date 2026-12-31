@@ -154,14 +154,104 @@ function shelf(name) {
   return got;
 }
 
+/** Query /scores/find with deduplication (group=1 by default) and tag/attribute filters.
+ * @param {Record<string, string | number | undefined>} [params]
+ * @returns {Promise<{ items: ScorePiece[]; more: boolean }>} */
+async function find(params = {}) {
+  const query = new URLSearchParams();
+  if (params.group == null) query.set('group', '1');
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') query.set(k, String(v));
+  }
+  const response = await ask('/scores/find?' + query);
+  if (!response.ok) throw new Error(String(response.status));
+  const page = await response.json();
+  if (!Array.isArray(page?.items)) throw new Error(msg('scores-failed'));
+  for (const it of page.items) {
+    if (it && typeof it.id === 'string' && ID_RE.test(it.id)) seen.set(it.id, it);
+  }
+  return { items: page.items, more: Boolean(page.more) };
+}
+
+/** Fetch all arrangements/editions sharing a PDMX work ID.
+ * @param {string} workId @returns {Promise<ScorePiece[]>} */
+async function arrangements(workId) {
+  if (!workId) return [];
+  const items = [];
+  for (;;) {
+    const page = await find({ work: workId, group: '0', from: items.length });
+    items.push(...page.items);
+    if (!page.more || !page.items.length) break;
+  }
+  return items;
+}
+
+/** @typedef {{ id: string, shelf?: string, title?: string, subtitle?: string, composer?: string, length?: string, seconds: number, meter: string, instruments: string, tags: string, level: string, beginner?: boolean, credit?: string, edition?: string, source?: string, licence?: string, licenceUrl?: string, note?: string }} RepertoireEntry */
+/** @type {Promise<ScorePiece[]> | null} */
+let builtInPromise = null;
+/** Parse "m:ss" length string into seconds. @param {string} s */
+const parseSeconds = s => {
+  const m = /^(\d+):(\d{2})$/.exec(String(s || ''));
+  return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+};
+
+/** Load and cache the built-in repertoire index (works offline). @returns {Promise<ScorePiece[]>} */
+function builtIn() {
+  if (builtInPromise) return builtInPromise;
+  const load = (window.S88L?.fetchJSON ? window.S88L.fetchJSON('spl/scores/index.json') : fetch(urlFor('spl/scores/index.json')).then(r => r.ok ? r.json() : []))
+    .then((/** @type {unknown} */ list) => Array.isArray(list) ? list.map((/** @type {RepertoireEntry} */ e) => ({
+      ...e,
+      shelf: e.shelf || 'Built-in repertoire',
+      title: e.title || e.id,
+      seconds: e.seconds || parseSeconds(e.length || ''),
+      meter: e.meter || '',
+      instruments: e.instruments || '',
+      tags: e.tags || '',
+      level: e.level || (e.beginner ? 'Beginner' : 'Standard'),
+    })) : []);
+  builtInPromise = load;
+  load.catch(() => { if (builtInPromise === load) builtInPromise = null; });
+  return load;
+}
+
+/** Open one built-in repertoire score cleanly (even when PDMX is offline or Browse is uninitialized).
+ * @param {{ id: string, title?: string, composer?: string, credit?: string, edition?: string, source?: string, licence?: string, licenceUrl?: string, note?: string }} entry */
+async function openBuiltIn(entry) {
+  const id = String(entry?.id || '').trim();
+  if (!id) return false;
+  const repId = 'repertoire:' + id;
+  if (A.shelves?.get?.(repId)) {
+    return C.exec('library.use', { id: repId });
+  }
+  const resp = await ask('spl/scores/' + encodeURIComponent(id) + '.spl');
+  if (!resp.ok) throw new Error(msg('scores-failed'));
+  const text = await resp.text();
+  /** @type {S88SongsApi | undefined} */
+  const songs = Reflect.get(window, 'S88Songs');
+  if (songs?.run) {
+    const res = await songs.run(text);
+    if (!res?.ok || !res.song) throw new Error(res?.error || msg('scores-bad-file'));
+    const credit = creditForBuiltIn(entry);
+    if (credit && !res.song.note) res.song.note = credit;
+    if (!A.setSong(res.song, null, { label: msg('scores-open-label'), quiet: true })) throw new Error(A.songNo);
+    Host.say(msg('scores-opened', { name: res.song.name || id }));
+    return { id, name: res.song.name, note: res.song.note, tracks: res.song.tracks.length };
+  }
+  return false;
+}
+
 const ScoresApi = {
   available,
   missing,
   shelf,
+  find,
+  arrangements,
+  builtIn,
+  openBuiltIn,
   check,
   creditForBuiltIn,
   summary: () => info,
-  reset() { ++generation; ++turn; has = null; info = null; checking = null; seen.clear(); shelves.clear(); Host.nextFrame?.(); },
+  reset() { ++generation; ++turn; has = null; info = null; checking = null; builtInPromise = null; seen.clear(); shelves.clear(); Host.nextFrame?.(); },
 };
 A.scores = ScoresApi;
 window.S88Scores = ScoresApi;

@@ -534,64 +534,64 @@
    "id": "acid",
    "name": "ACID",
    "path": "spl/lines/acid.spl",
-   "about": "Seven notes against six strokes, so the line never sits still. The filter opens over the song. The small a is the break: no drums.",
-   "line": "Am 126 AAaA; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F"
+   "about": "Seven notes against six strokes, a harmony cycle, a quiet drop, and a filter sweep over the whole song.",
+   "line": "Am 126 AAaB <a f d e>; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85 res60 stay / f1 f2 e1 g2 a1 c2 e1 xDB; pad:[0,2,4]x8 room15..55; stab:.|[0,2,4]x(3,16) echo0..60..15 / [0,2,4]x(5,16); drums:k8 c08 h2 %8s000F / k8 c08 hA %4s000B"
   },
   {
    "id": "blues",
    "name": "BLUES",
    "path": "spl/lines/blues.spl",
-   "about": "Twelve bars from twelve numbers. 2b is the flat third.",
-   "line": "Amix 96 <a!4 d!2 a!2 e d a e> swing66 AA; up:0245 %4[7654]; comp:[2b,6]x2; sax:4[67]2b0|. %4[[54]2b0_]; jazz:k8 b(3,8)"
+   "about": "Twelve-bar rounds in AABA form with swung comping, horn calls, and echo swell.",
+   "line": "Amix 96 <a!4 d!2 a!2 e d a e> swing66 AABA; up:0245 %4[7654] / 0457; comp:[2b,6]x2 echo0..40..10 / [2b,6]x(3,8); sax:4[67]2b0|. %4[[54]2b0_] / [76][54]2b0|4_2b0; organ:.[0,2b,4]x(2,8) room15..45 / [0,2,4]x2; jazz:k8 b(3,8) %4s000B / k8 hA s08"
   },
   {
    "id": "drone",
    "name": "DRONE",
    "path": "spl/lines/drone.spl",
-   "about": "Two notes that stay, four that go round, and one that walks.",
-   "line": "Dhij 60 AA; drone:[d,a]; tanpura:a d4 d d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2"
+   "about": "Two notes that stay, a Hijaz flute line, a sitar round, and hand drums in AAaB form.",
+   "line": "Dhij 60 AAaB; drone:[d,a] room20..65..25; tanpura:a d4 d d3 / d4 a3 f#3 d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2 / f# eb d f# | g f# eb d; sitar:.|d4 eb f# a %4[bb a f# eb] echo0..55..15 &2+0; hands:k(3,8) h(5,16) %4t000F / k(5,16) s08 %4t000F"
   },
   {
    "id": "dub",
    "name": "DUB",
    "path": "spl/lines/dub.spl",
-   "about": "The kick waits for two and four, the organ plays between the beats, and the echo does the rest.",
-   "line": "Am 144 AaAA <Am Am Dm Am>; bass:04742xA38 %4[0]x(3,8); skank:[0,2,4]x2 echo60; drums:k08 r02 hA %8s000B; clarinet:.|.|4764x(2,16)"
+   "about": "The kick waits for two and four, the organ skanks into sweeping echo, and the pad opens over AaBA.",
+   "line": "Am 144 AaBA <Am Am Dm Em>; bass:04742xA38 %4[0]x(3,8) / 0742x8 %2+-1; skank:[0,2,4]x2 echo0..60..15 / [0,2,4]x(3,8); drums:k08 r02 hA %8s000B / k8 r08 hF %4s000F; clarinet:.|.|4764x(2,16) room20..60 / 7642x(3,8) %4_; pad:[0,4]x8 cut30..75 / [0,2,4]x4"
   },
   {
    "id": "fugue",
    "name": "FUGUE",
    "path": "spl/lines/fugue.spl",
-   "about": "Three voices, one subject. &2+4 answers two bars later a fifth up, &4-7 four bars later an octave down.",
-   "line": "C 92 AAB; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 &2+4 &4-7"
+   "about": "Three voices on one subject across AABACA form, answered a fifth up and an octave down over sustained strings.",
+   "line": "C 92 AABACA; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 [d c] b4 a | g f e d / e5 d c b4 | a g f e &2+4 &4-7; strings:c4 _ g _ / a _ e _ / f _ g _ room20..50"
   },
   {
    "id": "gamelan",
    "name": "GAMELAN",
    "path": "spl/lines/gamelan.spl",
-   "about": "The gong once in four bars, the kenong on two and four, and one tune at two speeds.",
-   "line": "Cpel 100 AA;saron:1312|4310|5453|4120;kenong:_|...4;vibes:t*4%5xA %4_;gamelan:k(1,64)"
+   "about": "Interlocking saron, kenong, flute, gong, and vibraphone across AAaB form with shifting echo.",
+   "line": "Cpel 100 AAaB; saron:1312|4310|5453|4120 / 5431|2104|3120|4531 %4+-1; kenong:_|...4 / .|..4.; vibes:t*4%5xA %4_ echo0..50..15 / t*3%5x(5,16); flute:.|4310|5_4_ / 5431 %4[5_42] room15..55; gamelan:k(1,64) h(5,16) / k(1,32) s08 %4hF; gong:0...|.... / 0_.."
   },
   {
    "id": "jungle",
    "name": "JUNGLE",
    "path": "spl/lines/jungle.spl",
-   "about": "Fast drums over slow chords. The first section has none.",
-   "line": "Fm 168 AAaA <Fm Fm Db Bbm>; breaks:kA030 s0949 hA %4s094F in1.75; reese:0 %2[0_7_]; pad:[0,2,4]"
+   "about": "Fast chopped breaks over slow chords, sweeping reese filter, and a pluck counterline in AAaB.",
+   "line": "Fm 168 AAaB <Fm Fm Db Bbm>; breaks:kA030 s0949 hA %4s094F in1.75 / kA20 s094F hF %4s0F0F; reese:0 %2[0_7_] cut25..85 / 0420 %4+-1; pad:[0,2,4] room15..60 / [0,2,4,6] echo0..55..15; pluck:.|0474x(5,16) / 7642x(3,8) %4[0247]; sub:0 _ . _ / 0 . 4 ."
   },
   {
    "id": "lofi",
    "name": "LO-FI",
    "path": "spl/lines/lofi.spl",
-   "about": "Four seventh chords and drums that lean back.",
-   "line": "Dm 82 AA <Dm Gm C Am>; keys:[0,2,4,6]; up:0.4 0x9 %4[0246]x8; lofi:k90 s08 hA %4k9A; vibes:t*4%7x(5,16) %2_"
+   "about": "Four seventh chords, swung lo-fi drums, dusty guitar, and vibraphone echoes in AAaB form.",
+   "line": "Dm 82 AAaB <Dm Gm C Am>; keys:[0,2,4,6] room20..55 / [0,2,4]x(3,8); up:0.4 0x9 %4[0246]x8 / 0420x8; lofi:k90 s08 hA %4k9A / k82 s08 h2 %4s000F; vibes:t*4%7x(5,16) %2_ echo0..55..15 / 420. x(3,8); guitar:.|420. %4[5420] cut35..80 / 0246 %4_ ."
   },
   {
    "id": "maths",
    "name": "ONLY MATHS",
    "path": "spl/lines/maths.spl",
-   "about": "Counts of ones, primes and Fibonacci numbers say when. Multiplication says which note.",
-   "line": "Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))"
+   "about": "Binary bit counts, primes, and Fibonacci rhythms driving kalimba, marimba, bass, and drums across AABA.",
+   "line": "Dpen 120 AABA; kalimba:t*5%12x(bits(t)%2) %4x(t%3<1) pan-45..45 / t*3%10x(bits(t+1)%2); marimba:t%7*2x(prime(t)) %8r echo0..50..15 / t%5*3x(t%4<2); bass:t%4x(t%8<1) cut25..80 / 0240x8; drums:k(3,8) h(fib(t%32)) %4s000F / k8 s08 h(bits(t)%2)"
   },
   {
    "id": "minuet",
@@ -604,36 +604,36 @@
    "id": "phases",
    "name": "PHASES",
    "path": "spl/lines/phases.spl",
-   "about": "One line of thirteen notes, three times, each a sixteenth behind the last.",
-   "line": "Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e1 | c#2 | a1 | b"
+   "about": "A Dorian marimba pattern phasing by sixteenths over upright bass, flute, and drums in AABA form.",
+   "line": "Edor 144 AABA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2 echo0..50..15 / d5 b4 a f# e f# a b xF; up:e1 | c#2 | a1 | b / e1 | g1 | a | b %4+-1; flute:.|.|b4 d5 e f# %4_ room15..55 / e5 d b4 a; drums:k8 hA %8s000B / k8 c08 h2 ."
   },
   {
    "id": "round",
    "name": "ROUND",
    "path": "spl/lines/round.spl",
-   "about": "An old round for four voices. &2*3: the same again two bars later, three times.",
-   "line": "C 112; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & &2*3"
+   "about": "Four-voice round over cello pedal and brushed drums across AABA form with room bloom.",
+   "line": "C 112 AABA; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & / g4 a b g5 | e f g _ | f e d c | g4 _ c5 _ &2*3 room20..60..20; cello:c3 _ | g2 _ | c3 _ | g2 _ / e3 _ | d | c | g2 _ echo0..45..10; brushes:k800 h2 %4s000B / k8 s08 hA"
   },
   {
    "id": "samba",
    "name": "SAMBA",
    "path": "spl/lines/samba.spl",
-   "about": "Five guitar strokes in sixteen, seven on the bell.",
-   "line": "G 104 AaAA <G Am D Em>; guitar:[2,4,6]x(5,16); up:04xB; samba:k8 hF b(7,16) %4s000F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g"
+   "about": "Syncopated samba guitar, bass, bells, and flute dialogue across AaBA form.",
+   "line": "G 104 AaBA <G Am D Em>; guitar:[2,4,6]x(5,16) room15..50 / [0,2,4]x(7,16); up:04xB %4[0454] / 05xB; samba:k8 hF b(7,16) %4s000F / k8 hA b(5,16) %4c0F0F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g / b5 a g f# | e d b4 d5 echo0..55..15 stay"
   },
   {
    "id": "techno",
    "name": "TECHNO",
    "path": "spl/lines/techno.spl",
-   "about": "Three stabs over sixteen, the bass between the kicks.",
-   "line": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F"
+   "about": "Euclidean chord stabs, sweeping acid resonance, offbeat bass, and driving drums across AbBA.",
+   "line": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut20..85 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16) echo0..60..15; acid:f1 f2 eb2 c2 xA %4+-2 / db2 eb2 f2 c2 xF cut30..90 res65 room10..40; bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F / k8 c08 hA %4s0F0F"
   },
   {
    "id": "waltz",
    "name": "WALTZ",
    "path": "spl/lines/waltz.spl",
-   "about": "Bass on one, chords on two and three, a tune in two strains.",
-   "line": "F 168 3/4 AABA <F Dm Gm C F Dm C F>; up:0; comp:.[2,4][2,4]; violin:c5 a4 c5 | d6 _ c | d5 bb4 d5 | g _ _ | c a4 c5 | d6 _ c | g5 e g | f _ _ / a5 _ f | bb [c6 d] e | bb5 _ g | g _ _ | a _ f | bb [c6 d] e | e _ c | f5 _ _"
+   "about": "Three-quarter waltz in AABACA form with bass, chord accompaniment, and two contrasting violin strains.",
+   "line": "F 168 3/4 AABACA <F Dm Gm C F Dm C F>; up:0 / 3 | 4 | 0 | 2 / 5 | 2 | 4 | 0; comp:.[2,4][2,4] room15..50 / .[0,2][2,4]; violin:c5 a4 c5 | d6 _ c | d5 bb4 d5 | g _ _ | c a4 c5 | d6 _ c | g5 e g | f _ _ / a5 _ f | bb [c6 d] e | bb5 _ g | g _ _ / d6 c bb5 | a g f | g a e | f _ _ echo0..45..15 stay"
   }
  ],
  "examples": [
@@ -6697,6 +6697,12 @@
    "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
   },
   {
+   "id": "gayageum",
+   "name": "GAYAGEUM",
+   "path": "spl/instruments/gayageum.spl",
+   "about": "A finger plucks silk strings over movable bridges. Play near the bridge for a sharper attack."
+  },
+  {
    "id": "glockenspiel",
    "name": "GLOCKENSPIEL",
    "path": "spl/instruments/glockenspiel.spl",
@@ -6725,6 +6731,18 @@
    "name": "GUITAR HARMONICS",
    "path": "spl/instruments/guitar-harmonics.spl",
    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "gyil",
+   "name": "GYIL",
+   "path": "spl/instruments/gyil.spl",
+   "about": "A rubber mallet strikes a wooden bar. Play harder to wake the buzzing membrane on its gourd."
+  },
+  {
+   "id": "haegeum",
+   "name": "HAEGEUM",
+   "path": "spl/instruments/haegeum.spl",
+   "about": "A bow runs between two silk strings. Lean into a held note to hear the wooden face sing."
   },
   {
    "id": "hammered-voice",
@@ -6946,6 +6964,12 @@
    "name": "ROCK ORGAN",
    "path": "spl/instruments/rock-organ.spl",
    "about": "Pull the drawbars out. Add a short burst of upper harmonics at the start of each note."
+  },
+  {
+   "id": "santur",
+   "name": "SANTUR",
+   "path": "spl/instruments/santur.spl",
+   "about": "Light beaters roll across four metal strings at a time. Let the notes ring together."
   },
   {
    "id": "sax-tract",

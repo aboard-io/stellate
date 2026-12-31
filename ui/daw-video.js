@@ -11,7 +11,7 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const { h, icon, choice } = window.S88Plain, Plain = window.S88Plain, M = window.S88, C = window.S88C, Doc = window.S88Doc, A = window.S88App;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), copy = v => JSON.parse(JSON.stringify(v)), S = () => M.song, VE = () => window.S88VideoEngine, VP = () => window.S88VideoPictures, VA = o => window.S88Video.act(o);
+const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), copy = (/** @type {unknown} */ v) => JSON.parse(JSON.stringify(v)), S = () => M.song, VE = () => window.S88VideoEngine, VP = () => window.S88VideoPictures, VA = (/** @type {CommandArgs} */ o) => window.S88Video?.act?.(o);
 const K = { end: 'start', find: '', shelf: 'Loops', swap: false }; // what is chosen here: which end of the scene, the shelf of pictures
 /** the film as it is shown, or null while the video is loading */
 const project = () => { try { return window.S88Video && VP() ? window.S88Video.project() : null; } catch { return null; } };

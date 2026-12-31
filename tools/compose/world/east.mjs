@@ -6,9 +6,11 @@ export default [
     id:'china', title:'Ferry at Dusk', scale:'china/yu', tonic:62, bpm:96, bars:16,
     cents:[0,294,498,702,996],
     parts:[['Guqin',77,-16],['Pipa',62,22],['Erhu',59,-3]],
+    /** @param {{ note: (t: number, s: number, d: number, l: number, v?: number) => void }} w */
     write({note}){
       // A short rising call passes from silk to bow, then fractures into
       // plucked replies. The lower line marks the changing resting places.
+      /** @param {number} part @param {number} bar @param {[number, number, number, number][]} events */
       const line=(part,bar,events)=>{
         for(const [s,d,l,v] of events)note(part,bar*16+s,d,l,v);
       };
@@ -18,6 +20,7 @@ export default [
       line(1,2,[[4,3,1.4,72],[6,4,.7,61],[7,5,3.4,88],[12,3,2,65]]);
       line(0,3,[[0,-5,8,92],[9,-2,5,68]]);
       line(1,3,[[0,2,2.5,81],[3,1,.8,68],[4,0,5,85],[12,1,1.5,64],[14,2,1,71]]);
+      /** @type {[number, number, number, number][][]} */
       const bow=[
         [[0,3,5.3,92],[5.6,4,.7,67],[6.5,3,1.3,77],[8,1,4,87],[12.5,2,3,78]],
         [[0,0,6.5,89],[8,1,1.6,66],[10,2,1.8,74],[12,3,3.5,82]],
@@ -50,6 +53,7 @@ export default [
     id:'japan', title:'A Door of Paper', scale:'japan/in', tonic:62, bpm:76, bars:12,
     cents:[0,112,498,702,814],
     parts:[['Koto',78,-14],['Shakuhachi',62,10],['Shamisen',59,25]],
+    /** @param {{ note: (t: number, s: number, d: number, l: number, v?: number) => void }} w */
     write({note}){
       // Broken fifths under breaths of unequal length. The first
       // semitone is returned an octave higher in the third phrase.
@@ -67,10 +71,10 @@ export default [
         [[0,-2],[.4,0],[.81,3],[6,4],[7.5,3],[11,1]],
         [[0,-5],[1,-2],[2,0],[9,5]]
       ];
-      koto.forEach((bar,b)=>bar.forEach(([s,d],i)=>{
-        note(0,16*b+s,d,Math.min(16-s,4.8),[86,69,77,59][i%4]-(b===11?12:0));
+      koto.forEach((bar,b)=>bar.forEach(([s = 0, d = 0],i)=>{
+        note(0,16*b+s,d,Math.min(16-s,4.8),([86,69,77,59][i%4] ?? 70)-(b===11?12:0));
       }));
-      for(const [s,d,l,v] of [
+      for(const [s = 0, d = 0, l = 1, v = 80] of [
         [15,3,7.2,86],[22.4,4,1,69],[23.6,3,5,76],
         [31,2,4,72],[35.3,1,2.2,64],[38,0,7.5,83],
         [50,1,2.6,66],[53,2,2.3,76],[56,3,5,86],

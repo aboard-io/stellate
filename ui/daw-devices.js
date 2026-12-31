@@ -141,19 +141,19 @@ function instrument(t) {
 // ======================================================================= the effects
 const grid=at=>W.S88DawEffects.card(g,at);
 
-/** the cards of what is chosen. TAB: sound, mods or effects; a bus and the master have effects only */
+/** the cards of what is chosen. TAB: sound or effects; a bus and the master have effects only */
 function cards(tab) {
   const s = S(), id = U.bus;
   if (!id) {
     const t = U.t, tr = s.tracks[t];
-    if (tab === 'mods' && moves(t)) return mover(t);
     if (tab !== 'effects') {
       const body = tr.stands >= 0 && A.standOf(t);
       const list = body && W.S88Hosts.params(s,t).filter(p => p.roomSlot === body.slot).map(p =>
         K(nice(p.name), ['room',body.slot,p.key], { value:p.value, def:p.def,
           format:v => W.S88Tabletop.shown(p.dial,v),
           set:(value,id) => act('room.set',{slot:body.slot,key:p.key,value},id) }));
-      return [...instrument(t), list?.length && { id:'roombody'+t, name:body.name, sections:[{ list }] }].filter(Boolean);
+      const showMod = (U.modOpen?.t === t || /^(lfos|routes|env)/.test(U.seek || '')) && moves(t);
+      return [...instrument(t), list?.length && { id:'roombody'+t, name:body.name, sections:[{ list }] }, ...(showMod ? mover(t) : [])].filter(Boolean);
     }
     return [grid({ t }), Z.eq(t), W.S88DawEffects.channel({ g, R, button, tracks: T }, 't' + t, nice(tr.name), { t }, ['tracks', t], tr, color(t)), ...tr.mode === 3 ? g.padEffects(t, U.pad) : []];
   }
@@ -188,10 +188,36 @@ function modelLab(box) {
   // A moved track keeps its page but needs fresh song paths and callbacks.
   const key = JSON.stringify([identity, U.t, t, id, track.preset?.id, W.S88L10n.lang?.(),
     into >= 0 && [S().tracks[U.t]?.name, track.name]]);
+  const syncMod = () => {
+    const strip = box.querySelector('.ml-strip');
+    if (!strip) return;
+    const showMod = (U.modOpen?.t === t || /^(lfos|routes|env)/.test(U.seek || '')) && moves(t);
+    let modBox = strip.querySelector('.ml-mod');
+    if (!showMod) {
+      modBox?.remove();
+      strip.style.flexDirection = '';
+      return;
+    }
+    strip.style.flexDirection = box.clientWidth >= 900 ? 'row' : '';
+    if (!modBox) {
+      modBox = h('div', { class: 'ml-mod body dv is-sound', style: { position: 'relative', flex: box.clientWidth >= 900 ? '1 1 460px' : '0 0 auto', minWidth: '0', '--c': color(t), '--tint': g.tint(color(t)) } });
+      strip.append(modBox);
+    }
+    const list = mover(t);
+    modBox.replaceChildren();
+    g.D.lay(modBox, list, { stack: innerWidth <= 820 });
+    list.forEach((q, i) => { if (q.id && modBox.children[i]) modBox.children[i].dataset.card ||= q.id; });
+    if (U.seek) {
+      const target = modBox.querySelector(`[data-card="${CSS.escape(U.seek)}"]`);
+      U.seek = '';
+      requestAnimationFrame(() => target?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    }
+  };
   // Reuse the mounted panel and its SPL draft on repaint.
   const mounted = box.querySelector('.ml-face')?.children[0];
   if (mounted?.labKey === key) {
     mounted.sync(controls);
+    syncMod();
     return true;
   }
   const path = ['tracks', t, 'patch', 'instrument', 'controls'];
@@ -220,6 +246,7 @@ function modelLab(box) {
   view.labKey = key;
   const route = into >= 0 && h('div', { class: 'dvmidi' }, msg('midi-to'), TR.midiTo(U.t, 'dv'+U.t));
   box.replaceChildren(h('div', { class: 'ml-strip', 'data-scroll': 'models' + U.t }, route, h('div', { class: 'ml-face' }, view)));
+  syncMod();
   return true;
 }
 

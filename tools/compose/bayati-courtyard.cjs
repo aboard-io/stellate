@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict'), fs=require('node:fs');
 const {notes,steps}=require('./bayati-solo.cjs');
 const H=require('../../tests/headless.js').boot();
+/** @type {[string, string, number, number, number][]} */
 const band=[
   ['Violin, model','One violin',98,-4,9],
   ['Oud, model','Oud',68,-22,7],
@@ -18,39 +19,51 @@ const band=[
 const dialogue=process.argv.includes('--dialogue');
 const intimate=dialogue||process.argv.includes('--intimate');
 const scenes=['The first bow','A voice across the courtyard','The dance','High windows','One bow again'];
+/** @typedef {{ s: number, n: number, l: number, v: number, w?: string, ph?: string, x?: { b: number[] } }} CourtyardNote */
+
 // Slurs may pass through the second on the F or D key. Move only the
 // inflection points at that degree. The open D and the upper octave stay put.
+/** @param {CourtyardNote} n @param {number} delta @returns {CourtyardNote} */
 function inflect(n,delta) {
   const base=n.n-(n.n%12===4 ? .5 : 0);
   const b=n.x?.b;
   if(!b) return n;
   const bend=b.map((v,i)=>{
     if(i%2===0||Math.abs(base+v-63.5)>.22) return v;
-    const falling=i+2<b.length&&base+b[i+2]<63.25;
+    const falling=i+2<b.length&&base+(b[i+2] ?? 0)<63.25;
     return Math.round((v+(falling?-8:delta)/100)*100)/100;
   });
   return {...n,x:{b:bend}};
 }
+/** @param {number} k @returns {CourtyardNote[][]} */
 function score(k) {
+  /** @type {CourtyardNote[][]} */
   const rows=band.map(()=>[]);
   // The rubato phrases use seconds. The drums and plucked ostinato use steps.
+  /** @param {number} t @param {number} s @param {number} n @param {number} l @param {number} v @param {string} [w] @param {number[]} [bend] */
   function play(t,s,n,l,v,w='',bend) {
-    rows[t].push({s:Math.round(s*100)/100,n,l:Math.round(l*100)/100,v,...(w?{w}:{}),...(bend?{x:{b:bend}}:{})});
+    rows[t]?.push({s:Math.round(s*100)/100,n,l:Math.round(l*100)/100,v,...(w?{w}:{}),...(bend?{x:{b:bend}}:{})});
   }
+  /** @param {number} t @param {number} time @param {number} n @param {number} len @param {number} v @param {string} [w] @param {number[]} [bend] */
   const at=(t,time,n,len,v,w,bend)=>play(t,steps(time),n,steps(len),v,w,bend);
-  const line=(t,list,v)=>list.forEach(([s,n,l,a=v])=>at(t,s,n,l,a));
+  /** @param {number} t @param {number[][]} list @param {number} v */
+  const line=(t,list,v)=>list.forEach(([s=0,n=0,l=0,a=v])=>at(t,s,n,l,a));
+  /** @param {number} time @param {number[]} pitches @param {number} [dt] @param {number} [vol] @param {number} [t] */
   const answer=(time,pitches,dt=.135,vol=81,t=2)=>pitches.forEach((n,i)=>at(t,time+i*dt,n,
     i===pitches.length-1 ? .55 : dt*.88,vol-(i%2)*14));
+  /** @param {number} start @param {number} end @param {number} [shift] @param {number} [gain] */
   const lead=(start,end,shift=0,gain=0)=> {
     for(const n of notes) if(n.s>=steps(start)&&n.s<steps(end)) {
       const q=inflect(n,k===4?8:14);
-      rows[0].push({...q,n:q.n+shift,v:q.v+gain});
+      rows[0]?.push({...q,n:q.n+shift,v:q.v+gain});
     }
   };
   // The same open vowel throughout, including turns inside a note.
+  /** @param {number} time @param {number} n @param {number} len @param {number[]} curve @param {number} [v] */
   function sing(time,n,len,curve,v=92) {
     at(7,time,n,len,v,'ah',curve.map((x,i)=>i%2?x:steps(x)));
-    rows[7].at(-1).ph='AA';
+    const last=rows[7]?.at(-1);
+    if(last) last.ph='AA';
   }
   if(k===0||k===2) {
     lead(0,30);
@@ -83,6 +96,7 @@ function score(k) {
   }
   if(k===3) {
     // A new tutti answer, broken by the soloist's high phrase.
+    /** @type {[number, number, number][]} */
     const tutti=[[0,74,.64],[.75,77,.25],[1.07,79,1.04],[2.23,81,.36],[2.65,82,.19],[2.9,81,.31],[3.27,79,1.15],
       [4.63,77,.44],[5.11,76,.31],[5.5,74,1.1],[6.76,72,.24],[7.06,74,.34],
       [7.5,79,.69],[8.27,81,.36],[8.69,82,.37],[9.13,84,.76],[9.98,82,.2],[10.24,81,.28],[10.6,79,1.11],
@@ -109,7 +123,7 @@ function score(k) {
     answer(20.17,[55,62,65,67],.19,65,1);
   }
   if(k>=1&&k<=3) for(let b=0;b<8;b++) {
-    const pulse=b*16, root=[50,55,50,55,50,55,50,50][b], full=k>1;
+    const pulse=b*16, root=[50,55,50,55,50,55,50,50][b] ?? 50, full=k>1;
     if(k===3&&b===7) break;
     if(k!==2) play(6,pulse,root,full?4:2.8,73);
     for(const s of full?[0,3,6,8,12,14]:[0,6,8,14]) {
@@ -131,9 +145,11 @@ function score(k) {
     answer(19.91,[79,81,79,77,79],.17,92);
     answer(23.53,[74,72,74],.16,84);
     answer(28.04,[74,77,79,77,76,74],.22,88);
-    for(const [s,n,l] of [[.16,62,1],[2.66,62,.77],[6.31,67,1.03],[8.39,67,.84],[10.72,62,.72],
+    /** @type {[number, number, number][]} */
+    const fills=[[.16,62,1],[2.66,62,.77],[6.31,67,1.03],[8.39,67,.84],[10.72,62,.72],
       [12.46,69,.48],[13.71,67,.45],[15.57,74,1.14],[17.4,72,.29],[18.23,69,.51],[19.39,67,1],
-      [21.47,65,.51],[23.44,62,.58],[25.24,67,.18],[27.45,62,1.66]]) {
+      [21.47,65,.51],[23.44,62,.58],[25.24,67,.18],[27.45,62,1.66]];
+    for(const [s,n,l] of fills) {
       at(4,s,n,l,90); at(5,s+.04,n-12,l*.87,84);
     }
   }
@@ -142,7 +158,9 @@ function score(k) {
     // The qanun takes the same answer after each soloist. Alternate hands
     // between a ringing low course and the melody, varying the last turn.
     rows[2]=[];
+    /** @param {number} time @param {number} [up] @param {number} [level] */
     function reply(time,up=0,level=90) {
+      /** @param {number} s @param {number} n @param {number} l @param {number} v */
       const strike=(s,n,l,v)=>at(2,time+s,n+up,l,Math.round(v*.82));
       strike(0,50,1.38,level-7);
       strike(.035,62,.54,level);
@@ -172,10 +190,15 @@ function score(k) {
 }
 async function compose(){
   await H.ready;
-  const s=()=>H.M.song;
+  /** @type {HeadlessComposeWin} */
+  const win=Reflect.get(Object(globalThis),'window');
+  /** @type {HeadlessComposeModel} */
+  const HM=Reflect.get(H,'M');
+  const s=()=>HM.song;
+  /** @param {string} id @param {object} [args] */
   async function act(id,args={}){
-    const r=await window.S88C.run(id,args);
-    assert(r.ok,id+' '+r.why);
+    const r=await win.S88C.run(id,args);
+    assert.ok(r.ok,id+' '+r.why);
   }
   await act('song.init');
   await act('song.name',{value:dialogue?'Layali • Qanun':intimate?'Layali • Courtyard II':'Layali • ليالي الدار'});
@@ -196,19 +219,19 @@ async function compose(){
     if(!part.length) continue;
     part.sort((a,b)=>a.s-b.s);
     await act('cell.newNotes',{k,t,len:128,notes:part,open:false});
-    const pat=s().tracks[t].patterns[window.S88Edits.sceneOf(s(),k).pats[t]];
-    assert.equal(pat.notes.length,part.length);
+    const pat=s().tracks[t]?.patterns?.[win.S88Edits.sceneOf(s(),k).pats[t] ?? 0];
+    assert.equal(pat?.notes?.length,part.length);
     if(intimate&&k===0) {
-      if(t===0) assert(pat.notes.every(n=>n.s+n.o/100>=steps(11.96)));
-      if(t===1) assert(pat.notes.length>30);
+      if(t===0) assert.ok(pat?.notes?.every(n=>n.s+(n.o ?? 0)/100>=steps(11.96)));
+      if(t===1) assert.ok((pat?.notes?.length ?? 0)>30);
     }
     if(!intimate&&t===0&&(k===0||k===2)) {
-      assert.equal(pat.notes.length,notes.length);
-      pat.notes.forEach((n,i)=>assert(Math.abs(n.s+n.o/100-notes[i].s)<.001&&n.l===notes[i].l));
+      assert.equal(pat?.notes?.length,notes.length);
+      pat?.notes?.forEach((n,i)=>assert.ok(Math.abs(n.s+(n.o ?? 0)/100-(notes[i]?.s ?? 0))<.001&&n.l===notes[i]?.l));
     }
   }
-  assert.equal(s().tuning.scale[1],150);
-  assert.deepEqual(window.S88Schema.validate(s()),[]);
+  assert.equal(s().tuning?.scale?.[1],150);
+  assert.deepEqual(win.S88Schema.validate(s()),[]);
   console.log(s().name,s().tracks.length,'tracks',s().sections.length,'sections',s().bpm,'BPM');
   if(process.argv.includes('--write')){
     fs.mkdirSync('build/layali',{recursive:true});

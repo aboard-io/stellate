@@ -3,6 +3,7 @@ export default [{
   id:'hijaz',title:'Lanterns at the Port',scale:'arab/hijaz',tonic:62,bpm:104,bars:24,
   form:[['Qanun',4],['Dance',8],['Above the harbour',4],['Return',8]],
   parts:[['Qanun',65,13,9],['Oud',73,-14,6],['Violin',62,-3,12],['World kit',63,0]],
+  /** @param {{ note: (t: number, s: number, d: number, l: number, v?: number) => void, drum: (t: number, s: number, p: number, v?: number) => void }} w */
   write({note,drum}){
     const call=[
       [[0,0,4],[4,1,1.8],[6,2,3.4],[10,3,1.6],[12,2,2],[14,1,1.5]],
@@ -25,8 +26,8 @@ export default [{
     for(let b=0;b<24;b++){
       const a=16*b,j=b%4,last=b===23;
       const lead=b<8||b>=20?0:2;
-      const line=(b<8||b>=20?call:b>=12&&b<16?lift:answer)[j];
-      for(const [s,d,l] of line){
+      const line=(b<8||b>=20?call:b>=12&&b<16?lift:answer)[j] ?? [];
+      for(const [s = 0, d = 0, l = 1] of line){
         const v=l<1?68:s===0?99:s%4?82:92;
         note(lead,a+s,d,l*.96,v);
         if(lead===0&&l>3&&b!==0&&!last){
@@ -39,17 +40,17 @@ export default [{
         const bass=j===2?-4:-7;
         const plucks=b<4||last?[[0,-7],[10,-7]]:b===15?[[0,-4],[8,-7]]:
           [[0,bass],[3,-3],[6,bass],[8,j===1?-4:bass],[11,-3],[14,j===3?-6:-4]];
-        for(const [s,d] of plucks)note(1,a+s,d,s%4?1.45:2.85,s%4?72:97);
+        for(const [s = 0, d = 0] of plucks)note(1,a+s,d,s%4?1.45:2.85,s%4?72:97);
       }
       if(b===3||b===15)for(const s of [12,13.5,14,15])drum(3,a+s,s===14?1:3,65+(s-12)*8);
       if(b<4||b===15)continue;
       if(last){note(2,a+10,0,4.7,81);drum(3,a+10,0,109);continue;}
-      for(const [s,p,v] of [[0,0,111],[2,1,81],[6,1,97],[8,0,104],[12,1,105]]){
+      for(const [s = 0, p = 0, v = 90] of [[0,0,111],[2,1,81],[6,1,97],[8,0,104],[12,1,105]]){
         if(b<12||b>=16||s%4===0)drum(3,a+s,p,v);
       }
       if(b>=8&&b!==14)for(const s of [3.1,5,9.08,11,14,15])drum(3,a+s,3,s===14?75:53);
       if(lead===2&&b<16){
-        const [s,d]=line.at(-1);
+        const [s = 0, d = 0]=line.at(-1) ?? [];
         if(s<=12)for(const [i,h] of [d,d+1,d].entries())note(0,a+13+i,h,.85,72+i*4);
       }
     }

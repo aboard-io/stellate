@@ -39,7 +39,7 @@ module.exports = (H, assert) => {
       loud: s.tracks.map((_, i) => i === 1 ? at.flatMap((t, k) => [t, 40 + k, t + 32, 80 + k, t + 63, 40 + k]) : []) };
     V.setSong(s); return JSON.stringify(M.song.play);
   };
-  const lines = () => { const p = M.song.play, pairs = p.phrases.map((x, i) => [x, p.phrases[i + 1]]).filter((_, i) => !(i % 2)); return { starts: pairs.map(q => q[0]), tops: pairs.map(q => q[1] - q[0]), tune: p.tune, tempo: M.song.tempo.map(q => [q.bar, q.bpm]) }; };
+  const lines = () => { const p = M.song.play, pairs = p.phrases.map((/** @type {number} */ x, /** @type {number} */ i) => [x, p.phrases[i + 1]]).filter((/** @type {unknown} */ _, /** @type {number} */ i) => !(i % 2)); return { starts: pairs.map((/** @type {number[]} */ q) => q[0]), tops: pairs.map((/** @type {number[]} */ q) => (q[1] ?? 0) - (q[0] ?? 0)), tune: p.tune, tempo: M.song.tempo.map((/** @type {{ bar: number, bpm: number }} */ q) => [q.bar, q.bpm]) }; };
   const swell = at => { const l = M.song.play.loud[1]; let v = null; for (let i = 0; i < l.length; i += 2) if (l[i] <= at) v = l[i + 1]; return v; };
   T['form: a section moved, copied or removed takes its phrases, its tune, its swell and its tempo with it, and undo brings them back'] = () => go(() => {
     const was = scored(), tempo = JSON.stringify(M.song.tempo), n = window.S88Doc.history.length;

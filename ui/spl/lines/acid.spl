@@ -1,3 +1,3 @@
 # @title Acid
-# @about Seven notes against six strokes, so the line never sits still. The filter opens over the song. The small a is the break: no drums.
-song.line name="Acid" text="Am 126 AAaA; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F"
+# @about Seven notes against six strokes, a harmony cycle, a quiet drop, and a filter sweep over the whole song.
+song.line name="Acid" text="Am 126 AAaB <a f d e>; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85 res60 stay / f1 f2 e1 g2 a1 c2 e1 xDB; pad:[0,2,4]x8 room15..55; stab:.|[0,2,4]x(3,16) echo0..60..15 / [0,2,4]x(5,16); drums:k8 c08 h2 %8s000F / k8 c08 hA %4s000B"

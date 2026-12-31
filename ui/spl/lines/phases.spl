@@ -1,3 +1,3 @@
 # @title Phases
-# @about One line of thirteen notes, three times, each a sixteenth behind the last.
-song.line name="Phases" text="Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e1 | c#2 | a1 | b"
+# @about A Dorian marimba pattern phasing by sixteenths over upright bass, flute, and drums in AABA form.
+song.line name="Phases" text="Edor 144 AABA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2 echo0..50..15 / d5 b4 a f# e f# a b xF; up:e1 | c#2 | a1 | b / e1 | g1 | a | b %4+-1; flute:.|.|b4 d5 e f# %4_ room15..55 / e5 d b4 a; drums:k8 hA %8s000B / k8 c08 h2 ."

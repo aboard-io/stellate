@@ -38,7 +38,8 @@ The console has these boxes, and it scrolls to the side:
 
 - **Console** holds the sound of a mixing desk for every channel.
 - **Where it goes** shows which tracks play into which bus. You can drag a track to another one.
-- **Master** holds the last stage.
+- Final Mix → Reverb → Delay lets you chain `VERBLAB` and `DELAYLAB` in series on the master bus (`g=-1` via `grid.put` / `grid.join` and `insert.mix`), with per-stage bypass and wet/dry Mix sliders.
+- **Main** holds the last stage.
 
 To return to the strips, press **Console** again. On a phone, tap **Mix**.
 
@@ -152,7 +153,7 @@ A track can go through a bus on its way to the master. One level, one place, one
 To send two tracks through a bus:
 
 1. Press X to open the mixer.
-2. Click **Master** at the top of the first track's strip.
+2. Click **Main** at the top of the first track's strip.
    A menu shows where the track can go.
 3. Choose a bus, or **New bus**.
    The top of the strip now has the name of the bus.
@@ -215,9 +216,9 @@ The box **Where it goes** of the **Console** shows the link as a dotted line fro
 
 ## Finishing on the master
 
-Choose **Finish** in the box **Master** to [measure loudness and compare a recording](reference.md).
+Choose **Finish** in the box **Main** to [measure loudness and compare a recording](reference.md).
 
-The box **Master** of the **Console** holds the last stage. The menu **Master** in it sets the desk, the tape, the compressor and the level in one choice. Each is for a kind of record: a single of 1965, a cassette or a streaming service. **Listen on** plays the song as a phone, a car or a club would. It changes what you hear, and not the song.
+The box **Main** of the **Console** holds the last stage. The menu **Main** in it sets the desk, the tape, the compressor and the level in one choice. Each is for a kind of record: a single of 1965, a cassette or a streaming service. **Listen on** plays the song as a phone, a car or a club would. It changes what you hear, and not the song.
 
 **More** opens the equalizer, the compressor, **Glue**, **Desk drive** and **Tape**. It also has these controls, under **Out**:
 
@@ -229,7 +230,7 @@ The box **Master** of the **Console** holds the last stage. The menu **Master** 
 To make a song louder:
 
 1. Press X to open the mixer, click the three dots at the right of its head, and choose **Console**.
-2. Click **More** in the box **Master**.
+2. Click **More** in the box **Main**.
 3. Play the loudest part of the song.
 4. Raise **Trim**, under **Out**, by 1 dB at a time.
    The song becomes louder, and its peaks become flatter.

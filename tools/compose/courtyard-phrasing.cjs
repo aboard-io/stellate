@@ -3,26 +3,33 @@
 'use strict';
 const {steps}=require('./bayati-solo.cjs');
 
+/** @typedef {{ s: number, n: number, l: number, v: number, w?: string, ph?: string, x?: { b: number[] } }} CourtyardNote */
+
 // Change fingers quickly inside a bow. Let selected approaches take longer.
+/** @param {CourtyardNote} n @param {boolean} [slow] @returns {CourtyardNote} */
 function fingers(n,slow=false) {
   if(!n.x?.b) return n;
   const b=n.x.b, curve=[];
   for(let i=0;i<b.length;i+=2) {
-    const t=b[i], v=b[i+1];
-    if(i && Math.abs(v-b[i-1])>=.45) {
-      const width=Math.min(t-b[i-2],steps(slow ? .051 : .022));
-      curve.push(t-width,b[i-1]);
+    const t=b[i] ?? 0, v=b[i+1] ?? 0;
+    const prevV=b[i-1] ?? 0, prevT=b[i-2] ?? 0;
+    if(i && Math.abs(v-prevV)>=.45) {
+      const width=Math.min(t-prevT,steps(slow ? .051 : .022));
+      curve.push(t-width,prevV);
     }
     curve.push(t,v);
   }
   return {...n,x:{b:curve}};
 }
+/** @param {CourtyardNote[][]} rows @param {number} k */
 function perform(rows,k) {
-  const pluck=(t,n,d,v)=>rows[1].push({s:steps(t),n,l:steps(d),v});
+  /** @param {number} t @param {number} n @param {number} d @param {number} v */
+  const pluck=(t,n,d,v)=>rows[1]?.push({s:steps(t),n,l:steps(d),v});
+  /** @param {number} t @param {number[]} pitches @param {number[]} gaps @param {number[]} force @param {number} [tail] */
   function turn(t,pitches,gaps,force,tail=.36) {
     pitches.forEach((n,i)=>{
       const dt=gaps[i];
-      pluck(t,n,dt ? dt*1.08 : tail,force[i]);
+      pluck(t,n,dt ? dt*1.08 : tail,force[i] ?? 64);
       t+=dt||0;
     });
   }
@@ -48,13 +55,14 @@ function perform(rows,k) {
     pluck(27.41,50,1.53,85);
     turn(28.16,[57,60,62],[.125,.19],[43,48,62]);
   }
-  const old=rows[0];
+  const old=rows[0] ?? [];
   const from=k===0?11.96:k===1||k===4?5.06:k===3?11.96:0;
   const until=k===3?20.6:30;
   if(!k) old.push(...require('./bayati-solo.cjs').notes.filter(n=>n.s>=steps(from)));
   rows[0]=[];
+  /** @param {number} t @param {number} n @param {number} d @param {number} v @param {number[]} [bend] */
   function bow(t,n,d,v,bend) {
-    rows[0].push({s:steps(t),n,l:steps(d),v,...(bend?{x:{b:bend}}:{})});
+    rows[0]?.push({s:steps(t),n,l:steps(d),v,...(bend?{x:{b:bend}}:{})});
   }
   for(const n of old) {
     const t=n.s*30/128;
@@ -87,15 +95,15 @@ function perform(rows,k) {
       const q=fingers(n,sustain);
       q.l=Math.max(.25,n.l-steps(sustain ? .046 : n.l<2 ? .045 : .092));
       q.v=Math.min(123,Math.round(n.v*(sustain?1.08:t>19 ? .91 : 1)));
-      if(q.x) q.x.b=q.x.b.filter((v,i,b)=>b[i-i%2]<=q.l);
-      rows[0].push(q);
+      if(q.x) q.x.b=q.x.b.filter((_,i,b)=> (b[i-i%2] ?? 0)<=q.l);
+      rows[0]?.push(q);
     }
   }
-  rows[7]=rows[7].map(n=>fingers(n,true));
-  for(const t of [2,7,8]) for(const n of rows[t]) n.v=Math.round(n.v*(t===2 ? .74 : .82));
+  rows[7]=(rows[7] ?? []).map(n=>fingers(n,true));
+  for(const t of [2,7,8]) for(const n of (rows[t] ?? [])) n.v=Math.round(n.v*(t===2 ? .74 : .82));
   if(k===1||k===3) {
     // Keep the soloist's answers free of strumming and regular drum fills.
-    for(const t of [1,6,8]) rows[t]=rows[t].filter(n=>k===1?n.s>=48:n.s<51||n.s>=88);
+    for(const t of [1,6,8]) rows[t]=(rows[t] ?? []).filter(n=>k===1?n.s>=48:n.s<51||n.s>=88);
   }
   if(k===4) {
     rows[4]=[]; rows[6]=[];

@@ -82,6 +82,7 @@ const firstPlayer = {
   crotales: 16, dulcimer: 15, glockenspiel: 14,
 };
 
+/** @param {string} id @param {{ name: string, material: string }} part */
 function visible(id, { name, material }) {
   if (id === 'muted-trumpet' && /^near6[01]$/.test(name)) return false; // mute carriage
   if (id === 'blown-bottle') return +name.slice(4) < 37;
@@ -103,7 +104,7 @@ const preparation = new Set(['nut', 'screw', 'bolt', 'paper', 'felt', 'ball', 'e
 
 function pianoFinish({ name, material }, small) {
   if (name === 'shank') return 'wood';
-  if (name === 'head') return small ? 'grip' : 'felt';
+  if (name === 'head') return 'felt';
   if (name === 'lid' || name === 'leaf') return 'lid';
   if (name === 'board') return 'board';
   if (name === 'pedal') return 'brass';

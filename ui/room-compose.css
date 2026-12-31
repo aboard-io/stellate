@@ -1,7 +1,30 @@
 /* The writing room (ui/room-compose.js) */
 .r-compose { --wc: #b83e80; --wn: color-mix(in srgb, var(--wc) 16%, #fff) } .r-compose h4 { margin: 12px 0 6px; font-size: 14px; font-weight: 600; color: var(--pl-soft) } .w-say { margin: 0; color: var(--pl-soft); font-size: 14px }
 .w-body { display: grid; gap: 12px; grid-template-columns: 250px minmax(0, 1fr) 300px; align-items: start; flex: 1; min-height: 0 } .w-body.wide { grid-template-columns: 220px minmax(0, 1fr) minmax(0, .85fr) 290px }
-.w-pick { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; max-height: calc(100vh - 150px); box-sizing: border-box } .w-pick .pl-in, .w-pick .pl-pick { flex: none; min-height: 36px; width: 100%; box-sizing: border-box } .w-list { position: relative; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 2px } .pl .w-list .pl-b { flex: none; justify-content: space-between; text-align: start; min-height: 36px; padding: 0 12px !important; gap: 6px } .w-list small { color: var(--pl-soft); font-weight: 500 } .w-list .on small { color: inherit }
+.w-pick { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; max-height: calc(100vh - 150px); box-sizing: border-box } .w-pick-new { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } .w-pick .pl-in, .w-pick .pl-pick { flex: none; min-height: 36px; width: 100%; box-sizing: border-box } .w-list { position: relative; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 2px } .pl .w-list .pl-b { flex: none; justify-content: space-between; text-align: start; min-height: 36px; padding: 0 12px !important; gap: 6px } .w-list small { color: var(--pl-soft); font-weight: 500 } .w-list .on small { color: inherit }
+.w-guide { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 6px 12px; margin-bottom: 12px; border-radius: 6px; background: var(--pl-well); font-size: 12px; color: var(--pl-soft) }
+.w-ed { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--pl-line) }
+.w-ed-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px }
+.w-ed-head h4 { margin: 0 }
+.w-ed-pane { display: flex; flex-direction: column; gap: 6px }
+.w-ed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.w-inline-ctl { display: flex; align-items: center; gap: 6px }
+.w-drum-grid { display: flex; flex-direction: column; gap: 3px; overflow-x: auto }
+.w-drum-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 6px }
+.w-drum-name { font-size: 12px; color: var(--pl-soft); white-space: nowrap }
+.w-drum-steps { display: grid; grid-template-columns: repeat(var(--steps, 16), minmax(18px, 1fr)); gap: 3px }
+.pl .w-dstep { min-height: 30px; min-width: 0; padding: 0 !important; border-radius: 3px; font-size: 12px; justify-content: center; background: #eceeee }
+.pl .w-dstep.beat { background: #e0e4e4 }
+.pl .w-dstep.hit { background: var(--wn); color: var(--wc); border-color: var(--wc) }
+.pl .w-dstep.accent { background: var(--wc); color: #fff }
+.w-chord-bars { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px }
+.w-chord-bar { display: flex; flex-direction: column; gap: 3px }
+.w-chord-bar small { font-size: 12px; color: var(--pl-soft) }
+.w-theme-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.w-theme-bar .pl-in { flex: 1 1 168px; min-width: 0 }
+.w-theme-grid { display: grid; grid-template-columns: 36px repeat(var(--steps, 16), minmax(18px, 1fr)); min-width: calc(36px + var(--steps, 16) * 18px); user-select: none }
+.w-sec-list { display: flex; flex-direction: column; gap: 6px }
+.w-sec-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; align-items: center; gap: 6px }
 .pl .r-compose .pl-b.on { background: var(--wc); color: #fff; box-shadow: none }
 .w-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap } .w-head h3 { margin: 0; font-size: 24px } .w-idea .w-head { align-items: center } .w-idea .w-head h3 { font-size: 18px } .w-head .sp { flex: 1 }
 .w-about { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(220px, 1fr); gap: 18px; margin-top: 12px; align-items: start } .w-about dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px } .w-about dt { color: var(--pl-soft) } .w-about dd { margin: 0 } .w-bars { width: 100%; display: block } .w-bars text { fill: var(--pl-soft) } .w-hit { fill: var(--wc) } .w-off { fill: #eceeee } .w-beat { fill: #dde2e2 }
@@ -76,8 +99,8 @@
 .w-world { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 375px), 1fr)); gap: 12px }
 .w-world .rcard { display: flex; flex-direction: column; align-items: start; min-width: 0 }
 .w-world h4 { margin: 0 0 6px; color: var(--wc) }
-.w-world p { flex: 1; margin: 8px 0 16px; line-height: 1.4 }
-.w-world-actions, .w-from > .pl-seg { display: flex; gap: 4px; flex-wrap: wrap }
+.w-world p { flex: 1; margin: 6px 0 18px; line-height: 1.4 }
+.w-world-actions, .w-from > .pl-seg { display: flex; gap: 6px; flex-wrap: wrap }
 @media (max-width: 540px) {
   .w-from > .pl-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }

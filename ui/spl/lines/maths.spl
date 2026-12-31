@@ -1,3 +1,3 @@
 # @title Only maths
-# @about Counts of ones, primes and Fibonacci numbers say when. Multiplication says which note.
-song.line name="Only maths" text="Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))"
+# @about Binary bit counts, primes, and Fibonacci rhythms driving kalimba, marimba, bass, and drums across AABA.
+song.line name="Only maths" text="Dpen 120 AABA; kalimba:t*5%12x(bits(t)%2) %4x(t%3<1) pan-45..45 / t*3%10x(bits(t+1)%2); marimba:t%7*2x(prime(t)) %8r echo0..50..15 / t%5*3x(t%4<2); bass:t%4x(t%8<1) cut25..80 / 0240x8; drums:k(3,8) h(fib(t%32)) %4s000F / k8 s08 h(bits(t)%2)"

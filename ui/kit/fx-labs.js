@@ -652,10 +652,10 @@ function choices(label,items,read,go,id,keys=true) {
     className:'lab-row', buttonClass:'lab-btn',
     read, choose:go,
     items:items.map(([v,s,key,art])=>({
-      value:v, label:s, ariaLabel:label+' · '+s, key,
+      value:v, label:s, ariaLabel:label+' · '+s,
       content:art!==undefined?art:icon(key)
     })),
-    decorate:(btn,item)=>{ help(btn,label+' · '+item.label,item.key||''); }
+    decorate:(btn,item,i)=>{ help(btn,label+' · '+item.label,items[i]?.[2]||''); }
   });
 }
 // The recording a room is made from: a name between two arrows, like the
@@ -1009,7 +1009,39 @@ function loopControls(ctx,el,flow,block,column,control) {
       W.setTimeout(()=>{if(el.isConnected) update();},2610);
     }
   });
+  function mainMixControl() {
+    const mixReadout=h('span',{class:'lab-mix-io'});
+    const mixSlider=help(W.S88Plain.range({
+      id:host.id+'.mainmix',
+      label:W.S88L10n.t('fxface-amount'),
+      value:ctx.x().mix??100,
+      def:100,
+      min:0,
+      max:100,
+      step:1,
+      color:'#22875a',
+      format:(/** @type {number} */ v)=>Math.round(v)+'%',
+      set:(/** @type {number} */ v,/** @type {string} */ m)=>{
+        ctx.put('mix',v,m);
+      },
+      done:host.paint,
+    }),W.S88L10n.t('fxface-amount'),'mix');
+    const head=h('div',{class:'lab-mix-head'},
+      h('span',{class:'lab-mix-title'},'Main Mix'),
+      mixReadout);
+    const syncMix=()=>{
+      const x=ctx.x(), mixVal=Math.round(x?.mix??100), active=x?.on!==0;
+      mixSlider.sees(mixVal);
+      mixReadout.textContent=active?`Wet ${mixVal}% · Dry ${100-mixVal}%`:'Bypassed';
+      mixReadout.dataset.off=active?'0':'1';
+    };
+    syncMix();
+    return { head, mixSlider, syncMix };
+  }
   const output=block('output',row(together,stop));
+  output.classList.add('lab-main-mix');
+  const loopMix=mainMixControl();
+  output.prepend(loopMix.head,loopMix.mixSlider);
   function update() {
     const loops=read(), running=W.S88App.playing(), off=ctx.x()?.on===0;
     const confirm=pending>performance.now();
@@ -1054,8 +1086,9 @@ function loopControls(ctx,el,flow,block,column,control) {
       const bank=block('bank',length,row(one,add(6),add(7),undo,restore,clear));
       const machine=block('reference',add(2),add(3),add(4),add(9),add(10));
       for(const b of [bank,machine]) b.style.setProperty('--ink',inks[selected]);
-      flow.replaceChildren(column(bank),column(machine,output));
+      flow.replaceChildren(column(bank),column(machine),output);
     }
+    loopMix.syncMix();
     update();
     return fields;
   };
@@ -1952,6 +1985,31 @@ function board({ctx,sheet,control,shown,status}) {
       const add=k=>setting(k,controls);
       const input=block('input',add(matrix-5),add(matrix+96));
       const output=block('output');
+      output.classList.add('lab-main-mix');
+      const mixReadout=h('span',{class:'lab-mix-io'});
+      const mixSlider=help(W.S88Plain.range({
+        id:host.id+'.mainmix',
+        label:W.S88L10n.t('fxface-amount'),
+        value:ctx.x().mix??100,
+        def:100,
+        min:0,
+        max:100,
+        step:1,
+        color:'#22875a',
+        format:(/** @type {number} */ v)=>Math.round(v)+'%',
+        set:(/** @type {number} */ v,/** @type {string} */ m)=>{
+          ctx.put('mix',v,m);
+        },
+        done:host.paint,
+      }),W.S88L10n.t('fxface-amount'),'mix');
+      mixSlider.show=()=>{
+        const x=ctx.x(), mixVal=Math.round(x?.mix??100), active=x?.on!==0;
+        mixSlider.sees(mixVal);
+        mixReadout.textContent=active?`Wet ${mixVal}% · Dry ${100-mixVal}%`:'Bypassed';
+        mixReadout.dataset.off=active?'0':'1';
+      };
+      output.append(h('div',{class:'lab-mix-head'},h('span',{class:'lab-mix-title'},'Main Mix'),mixReadout),mixSlider);
+      controls.push(mixSlider);
       appendSpec(output,spec?.output(),add);
       if(taps) appendSpec(input,spec?.input?.(p),add);
       const seq=order(taps?4:count,Math.round(p[matrix-1]*last/100));
@@ -1965,7 +2023,7 @@ function board({ctx,sheet,control,shown,status}) {
       const before=taps?[column(input),column(first,...wires),column(middle)]:
         [column(input,first),column(middle,...wires)];
       const scroll=[...flow.children].map(c=>c.scrollTop);
-      flow.replaceChildren(...before,column(whole,output));
+      flow.replaceChildren(...before,column(whole),output);
       [...flow.children].forEach((c,i)=>{c.scrollTop=scroll[i]||0;});
     }
     if (canSend) {

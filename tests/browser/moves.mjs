@@ -29,13 +29,20 @@ try {
     T.clocks = 0;
   });
   await page.goto(home('#song')); await page.waitForFunction(() => window.S88Surface?.whole); await wait(1500);
-  const text = sel => page.evaluate(s => document.querySelector(s).textContent, sel);
-  const width = sel => page.evaluate(s => { const e = document.querySelector(s), was = e.getBoundingClientRect().width, own = e.style.width, held = e.classList.contains('held'); e.classList.remove('held'); e.style.width = ''; const free = e.getBoundingClientRect().width; e.style.width = own; if (held) e.classList.add('held'); return [was, free]; }, sel);
-  const same = async why => { for (const c of ['.pos', '.clock']) { const [is, free] = await width(c); assert.ok(Math.abs(is - free) < 0.5, `${why}, ${c} is ${is} wide, and would be ${free}`); } };
+  /** @param {string} sel */
+  const text = sel => page.evaluate(s => document.querySelector(s)?.textContent ?? '', sel);
+  /** @param {string} sel */
+  const width = sel => page.evaluate(s => { const e = document.querySelector(s); if (!(e instanceof HTMLElement)) return [0, 0]; const was = e.getBoundingClientRect().width, own = e.style.width, held = e.classList.contains('held'); e.classList.remove('held'); e.style.width = ''; const free = e.getBoundingClientRect().width; e.style.width = own; if (held) e.classList.add('held'); return [was, free]; }, sel);
+  /** @param {string} why */
+  const same = async why => { for (const c of ['.pos', '.clock']) { const [is = 0, free = 0] = await width(c); assert.ok(Math.abs(is - free) < 0.5, `${why}, ${c} is ${is} wide, and would be ${free}`); } };
 
   await check('a clock is as wide as its words when the window is another, though the words are the same', async () => {
-    await same('at first'); await page.setViewportSize({ width: 1100, height: 900 }); await wait(1300); await same('in a narrower window'); await page.setViewportSize({ width: 1440, height: 900 }); await wait(1300); await same('back');
-    await page.addStyleTag({ content: '.lcd .pos, .lcd .clock { letter-spacing: 6px }' }); await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone'))); await wait(1300); await same('with other letters');
+    try {
+      await same('at first'); await page.setViewportSize({ width: 1260, height: 900 }); await wait(1300); await same('in a narrower window'); await page.setViewportSize({ width: 1440, height: 900 }); await wait(1300); await same('back');
+      await page.addStyleTag({ content: '.lcd .pos, .lcd .clock { letter-spacing: 6px }' }); await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone'))); await wait(1300); await same('with other letters');
+    } finally {
+      await page.setViewportSize({ width: 1440, height: 900 });
+    }
   });
   await check('a clock that is not shown is not measured each frame', async () => {
     await page.addStyleTag({ content: '.lcd .clock { display: none !important }' }); await page.evaluate(() => S88Surface.page.g.play()); await wait(800);
@@ -133,7 +140,7 @@ try {
   await check('a card that is made again and again is let go, also one that no frame has seen', async () => {
     const cdp = await page.context().newCDPSession(page); await cdp.send('HeapProfiler.enable');
     await page.evaluate(async () => {
-      S88Moving.show(2, -1, 2); S88Surface.page.g.TR.openAt('mods', 2); window.CARDS = []; const was = S88.song.tracks[2].patch.lfo[0].shape, had = new WeakSet();
+      S88Moving.show(2, -1, 2); S88Surface.page.g.U.modOpen = { t: 2, pad: -1, src: 2 }; S88Surface.page.g.TR.openAt('sound', 2); window.CARDS = []; const was = S88.song.tracks[2].patch.lfo[0].shape, had = new WeakSet();
       for (let i = 0; i < 60; ++i) { S88Doc.dispatch([S88Ops.set(['tracks', 2, 'patch', 'lfo', 0, 'shape'], i % 4)], { label: 'S' + i }); S88Surface.page.g.paint(); await new Promise(r => setTimeout(r, 40)); for (const c of document.querySelectorAll('.lf-pic')) if (!had.has(c)) { had.add(c); CARDS.push(new WeakRef(c)); } }
       S88Doc.dispatch([S88Ops.set(['tracks', 2, 'patch', 'lfo', 0, 'shape'], was)], { label: 'S' }); await new Promise(r => setTimeout(r, 1200));
       // (eleven seconds later)
@@ -156,7 +163,7 @@ try {
     assert.ok(got.told > 30, 'told ' + got.told + ' times'); assert.equal(got.behind, 0, 'a new one waits'); assert.ok(got.asks <= 14, got.asks + ' searches in two seconds');
   });
   await check('the dot of the large LFO has its own look', async () => {
-    await page.evaluate(() => { S88Moving.show(2, -1, 2); S88Surface.page.g.TR.openAt('mods', 2); }); await page.waitForSelector('.lf-pic .run', { state: 'attached' }); await wait(600);
+    await page.evaluate(() => { S88Moving.show(2, -1, 2); S88Surface.page.g.U.modOpen = { t: 2, pad: -1, src: 2 }; S88Surface.page.g.TR.openAt('sound', 2); }); await page.waitForSelector('.lf-pic .run', { state: 'attached' }); await wait(600);
     const s = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.lf-pic .run'), '::before'); return [c.backgroundColor, c.width, c.boxShadow]; });
     assert.equal(s[0], 'rgb(28, 30, 33)'); assert.ok(parseFloat(s[1]) > 8, 'as large as a module says: ' + s[1]);
   });

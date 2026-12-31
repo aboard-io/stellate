@@ -233,3 +233,21 @@ These findings belong to the recordings, builds and listeners named in each stud
 - [Compare the voice with recorded singers](../VOICE-MEASURED.md)
 - [Measure a pop vocal style](../VOICE-POP.md)
 - [Test a listener model against songs](../GOOD-SONG.md)
+
+## Creative rehearsals
+
+Transcripts from running creative musical tasks through Stellate’s command graph and studio tools, tracing friction points to design and documentation improvements.
+
+- [Creative task rehearsals overview](../rehearsals/README.md)
+- [Arabic pop song (D Hijaz to D Bayati)](../rehearsals/01-arabic-pop.md)
+- [Learning counterpoint (two-voice species)](../rehearsals/02-counterpoint.md)
+- [Minimal-note fugue (sparse subject and stretto)](../rehearsals/03-minimal-fugue.md)
+- [Writing a song in notation](../rehearsals/04-notation-song.md)
+- [Fooling around in the Room](../rehearsals/05-room.md)
+- [Making a tiny music app](../rehearsals/06-tiny-app.md)
+- [Writing several one-line songs](../rehearsals/07-one-line.md)
+- [Orchestrating across four families](../rehearsals/08-orchestration.md)
+- [Adding effects to a post-rock song](../rehearsals/09-post-rock.md)
+- [Maqam and Canvas improvisation](../rehearsals/10-maqam-canvas.md)
+- [Custom genre remix and mastering](../rehearsals/11-custom-genre-master.md)
+- [Independent agent-as-judge evaluation report](../rehearsals/JUDGE_REPORT.md)

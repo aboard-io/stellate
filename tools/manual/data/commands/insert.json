@@ -41,6 +41,14 @@
     "insert.move"
    ]
   },
+  "insert.reset": {
+   "about": "Puts this effect back to its starting settings, keeping its place and routing.",
+   "example": "insert.add track=2 type=\"VERBLAB\"\ninsert.mix track=2 slot=0 value=25\ninsert.reset track=2 slot=0",
+   "see": [
+    "insert.type",
+    "insert.bypass"
+   ]
+  },
   "insert.type": {
    "about": "Changes an insert to another kind in the same place. It keeps its mix, and its other settings go back to the start.",
    "args": {

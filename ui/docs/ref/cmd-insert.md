@@ -42,6 +42,7 @@ Table: Commands on this page
 | [`insert.prog`](#insert-prog) | Chooses the design that a USER insert runs. |
 | [`insert.program`](#insert-program) | Plays a track through an effect written in SPL. |
 | [`insert.remove`](#insert-remove) | Takes out the effect and its joins. |
+| [`insert.reset`](#insert-reset) | Puts this effect back to its starting settings, keeping its place and routing. |
 | [`insert.row`](#insert-row) | Writes one lane of Beatlab. |
 | [`insert.send`](#insert-send) | Chooses what enters Delaylab or Verblab. |
 | [`insert.type`](#insert-type) | Changes an insert to another kind in the same place. |
@@ -706,6 +707,36 @@ song.tracks[2].inserts length: was 1, now 0
 
 See also: [`insert.bypass`](cmd-insert.md#insert-bypass), [`insert.move`](cmd-insert.md#insert-move).
 
+## insert.reset
+
+```text
+insert.reset [slot=WHOLE] [track=WHOLE] [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
+```
+
+Puts this effect back to its starting settings, keeping its place and routing.
+
+Table: Arguments of insert.reset
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. |
+| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
+| `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
+
+```spl alone
+insert.add track=2 type="VERBLAB"
+insert.mix track=2 slot=0 value=25
+insert.reset track=2 slot=0
+```
+
+```result
+song.tracks[2].inserts[0].mix: was 25, now 12
+```
+
+See also: [`insert.type`](cmd-insert.md#insert-type), [`insert.bypass`](cmd-insert.md#insert-bypass).
+
 ## insert.row
 
 ```text
@@ -773,7 +804,7 @@ song.tracks[2].inserts[0].length: added 8
 song.tracks[2].inserts[0].pattern: added 17
 ```
 
-See also: [`insert.remove`](cmd-insert.md#insert-remove), [`insert.row`](cmd-insert.md#insert-row), [`insert.type`](cmd-insert.md#insert-type), [`insert.wander`](cmd-insert.md#insert-wander).
+See also: [`insert.reset`](cmd-insert.md#insert-reset), [`insert.row`](cmd-insert.md#insert-row), [`insert.type`](cmd-insert.md#insert-type), [`insert.wander`](cmd-insert.md#insert-wander).
 
 ## insert.type
 

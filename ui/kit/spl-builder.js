@@ -99,7 +99,7 @@
     'spl-builder-tab-instruments': 'Instruments',
     'spl-builder-tab-effects': 'Effects',
     'spl-builder-tab-visuals': 'Visuals',
-    'spl-builder-tab-kits': '25 Kits',
+    'spl-builder-tab-kits': 'Kits',
     'spl-builder-tab-starters': 'Starters',
     'spl-builder-ins-props': 'Props',
     'spl-builder-ins-sound': 'Sound & FX',
@@ -114,7 +114,9 @@
     'spl-builder-redo': 'Redo',
     'spl-builder-export-spl': 'Export app.spl',
     'spl-builder-export-json': 'Export app.json',
-    'spl-builder-export-bundle': 'Export Bundle',
+    'spl-builder-ready': 'Ready',
+    'spl-builder-select-hint': 'Click any panel or control to inspect',
+    'spl-builder-root': 'Studio',
   };
 
   /**
@@ -751,7 +753,7 @@
         const key = node.key || 'amount';
         const rawCur = runtimeState[key];
         const val = typeof rawCur === 'number' ? rawCur : Number(node.value ?? 50);
-        const out = el('span', { style: 'font-family:var(--ab-mono);font-size:11px;text-align:right' }, Math.round(val));
+        const out = el('span', { class: 's88-ab-slider-val' }, Math.round(val));
         const input = el('input', {
           type: 'range',
           min: node.min ?? 0,
@@ -766,15 +768,15 @@
             setStateValue(key, n);
           },
         });
-        return el('div', { class: 's88-ab-slider-row' }, el('span', null, node.label || key), input, out);
+        return el('div', { class: 's88-ab-slider-row' }, el('span', { class: 's88-ab-control-label' }, node.label || key), out, input);
       }
       if (k === 'choice' || k === 'picker') {
         const key = node.key || 'mode';
         const options = Array.isArray(node.options) && node.options.length ? node.options : ['A', 'B'];
         const cur = String(runtimeState[key] ?? node.value ?? options[0] ?? '');
         if (k === 'choice') {
-          return el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-wrap:wrap' },
-            el('span', { style: 'font-weight:600;font-size:12px' }, node.label || key),
+          return el('div', { class: 's88-ab-inline-row' },
+            el('span', { class: 's88-ab-control-label' }, node.label || key),
             el('div', { class: 'pl-seg' },
               options.map(opt => el('button', {
                 type: 'button',
@@ -784,7 +786,7 @@
             ),
           );
         }
-        return el('label', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;font-weight:600' },
+        return el('label', { class: 's88-ab-inline-row s88-ab-control-label' },
           node.label || key,
           el('select', {
             class: 'pl-pick',
@@ -825,7 +827,7 @@
         const fallbackSteps = Array.isArray(node.value) ? node.value : Array.from({ length: count }, () => 0);
         const raw = Array.isArray(stateSteps) ? stateSteps : fallbackSteps;
         return el('div', null,
-          el('div', { class: 's88-ab-preview-meta', style: 'margin-bottom:4px' }, node.label || t('spl-builder-steps')),
+          el('div', { class: 's88-ab-preview-meta s88-ab-mb-3' }, node.label || t('spl-builder-steps')),
           el('div', { class: 's88-ab-steps' },
             Array.from({ length: count }, (_, i) => el('button', {
               type: 'button',
@@ -864,7 +866,7 @@
           }, label));
         }
         return el('div', null,
-          el('div', { class: 's88-ab-preview-meta', style: 'margin-bottom:4px' }, node.label || t('spl-builder-keys')),
+          el('div', { class: 's88-ab-preview-meta s88-ab-mb-3' }, node.label || t('spl-builder-keys')),
           el('div', { class: 's88-ab-keys' }, keys),
         );
       }
@@ -903,7 +905,7 @@
           },
         }, puck);
         return el('div', null,
-          el('div', { class: 's88-ab-preview-meta', style: 'margin-bottom:4px' }, `${node.label || t('spl-builder-xy-pad')} (${xKey} / ${yKey})`),
+          el('div', { class: 's88-ab-preview-meta s88-ab-mb-3' }, `${node.label || t('spl-builder-xy-pad')} (${xKey} / ${yKey})`),
           pad,
         );
       }
@@ -990,8 +992,8 @@
       if (k === 'view_sampler') {
         const maxSec = Number(node.maxSeconds ?? 4);
         return el('div', null,
-          el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px' },
-            el('div', { class: 's88-ab-preview-title', style: 'margin:0' }, node.title || t('spl-builder-sampler')),
+          el('div', { class: 's88-ab-split-head' },
+            el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-sampler')),
             el('button', {
               type: 'button',
               class: 'pl-b pl-danger',
@@ -1044,7 +1046,7 @@
         const prog = String(runtimeState['prog'] || node.prog || 'I - vi - IV - V').split(/\s*-\s*/);
         return el('div', null,
           el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-progression')),
-          el('div', { style: 'display:flex;flex-wrap:wrap;gap:5px;flex-wrap:wrap;margin-top:4px' },
+          el('div', { class: 's88-ab-chip-row' },
             prog.map(ch => el('button', {
               type: 'button',
               class: 'pl-b',
@@ -1055,7 +1057,7 @@
       }
       if (k === 'view_transport') {
         const bpm = Number(runtimeState['bpm'] ?? node.bpm) || 112;
-        return el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-wrap:wrap' },
+        return el('div', { class: 's88-ab-inline-row' },
           el('button', {
             type: 'button',
             class: `pl-b ${playing ? 'pl-danger' : 'pl-primary'}`,
@@ -1064,10 +1066,10 @@
           el('span', { class: 's88-ab-preview-meta' }, `${bpm} BPM`),
           interactive ? el('input', {
             type: 'number',
+            class: 's88-ab-num-in',
             'aria-label': t('spl-builder-tempo'), value: bpm,
             min: 40,
             max: 240,
-            style: 'width:62px;padding:2px 5px;border:1px solid var(--pl-line);border-radius:4px',
             onChange(e) {
               if (e.target instanceof HTMLInputElement) setStateValue('bpm', Number(e.target.value));
             },
@@ -1076,8 +1078,8 @@
       }
       if (k === 'view_export') {
         const fmts = Array.isArray(node.formats) && node.formats.length ? node.formats : ['wav', 'midi', 'spl', 'app'];
-        return el('div', { style: 'display:flex;flex-wrap:wrap;gap:5px;flex-wrap:wrap;align-items:center' },
-          el('span', { class: 's88-ab-preview-title', style: 'margin:0 6px 0 0' }, node.title || t('spl-builder-button-export')),
+        return el('div', { class: 's88-ab-inline-row' },
+          el('span', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-button-export')),
           fmts.map(f => el('button', {
             type: 'button',
             class: 'pl-b',
@@ -1091,32 +1093,68 @@
       );
     }
 
+    /** @param {NodePath} path @returns {string} */
+    function labelOfPath(path) {
+      if (!path.length) return t('spl-builder-root') || 'Studio';
+      const n = getNodeAt(bp.layout, path);
+      return n ? (n.title || n.label || n.lab || n.kind) : String(path.at(-1) ?? '');
+    }
+
     /** @param {MutableLayoutNode} node @param {NodePath} path @param {boolean} interactive @returns {HTMLElement} */
     function renderNode(node, path, interactive) {
       const isSelected = !interactive && pathKey(path) === pathKey(selectedPath);
-      const isContainer = ['row', 'col', 'grid', 'card', 'tabs'].includes(node.kind);
+      const isFlow = ['row', 'col', 'grid'].includes(node.kind);
+      const isContainer = isFlow || node.kind === 'card' || node.kind === 'tabs';
 
       /** @param {Event} e */
       const handleDrop = (e) => {
         if (!dragPayload) return;
         e.preventDefault();
         e.stopPropagation();
+        wrapper.classList.remove('is-dragging');
         if (e.currentTarget instanceof HTMLElement) e.currentTarget.classList.remove('is-over', 'is-drop-over');
         if (isContainer) appendNodeToContainer(path, dragPayload.defaultNode);
         else addPaletteItem(dragPayload);
         dragPayload = null;
       };
 
-      /** @type {HTMLElement} */
-      let body;
-      if (node.kind === 'row' || node.kind === 'col' || node.kind === 'grid') {
+      const selectAttrs = !interactive ? {
+        'data-ab-node': 'true',
+        'data-kind': node.kind,
+        'data-selected': isSelected ? 'true' : null,
+        'aria-selected': String(isSelected),
+        onClick(/** @type {Event} */ e) {
+          e.stopPropagation();
+          selectedPath = path;
+          inspectorTab = 'props';
+          render();
+        },
+        onDragover(/** @type {Event} */ e) {
+          if (dragPayload && isContainer) {
+            e.preventDefault();
+            if (e.currentTarget instanceof HTMLElement) e.currentTarget.classList.add('is-drop-over');
+          }
+        },
+        onDragleave(/** @type {Event} */ e) {
+          if (e.currentTarget instanceof HTMLElement) e.currentTarget.classList.remove('is-drop-over');
+        },
+        onDrop: handleDrop,
+      } : {};
+
+      if (isFlow) {
         const items = Array.isArray(node.items) ? node.items : [];
-        const cls = node.kind === 'row' ? 's88-ab-container-row' : node.kind === 'grid' ? 's88-ab-container-grid' : 's88-ab-container-col';
+        const cls = node.kind === 'row' ? 's88-ab-flow s88-ab-flow-row'
+          : node.kind === 'grid' ? 's88-ab-flow s88-ab-flow-grid'
+            : 's88-ab-flow s88-ab-flow-col';
         const style = node.kind === 'grid' ? `--columns:${Math.min(6, Math.max(1, Math.trunc(node.cols || 2)))}` : '';
-        body = el('div', { class: cls, style },
+        return el('div', {
+          class: `${cls}${isSelected ? ' is-selected' : ''}`,
+          style,
+          ...selectAttrs,
+        },
           items.map((child, idx) => renderNode(child, [...path, 'items', idx], interactive)),
           !interactive ? el('div', {
-            class: 's88-ab-dropzone',
+            class: `s88-ab-dropzone ${items.length ? 'is-drag-target' : 'is-empty'}`,
             onDragover(e) {
               if (dragPayload) {
                 e.preventDefault();
@@ -1129,21 +1167,32 @@
             onDrop: handleDrop,
           }, items.length ? t('spl-builder-button-drop-here') : t('spl-builder-drop-hint')) : null,
         );
-      } else if (node.kind === 'card') {
-        body = el('div', null,
-          el('div', { class: 's88-ab-preview-title', style: 'margin-bottom:6px' }, node.title || t('spl-builder-section')),
+      }
+
+      if (node.kind === 'card') {
+        return el('section', {
+          class: `s88-ab-panel s88-ab-card-panel${isSelected ? ' is-selected' : ''}`,
+          ...selectAttrs,
+        },
+          el('div', { class: 's88-ab-panel-head' },
+            el('h4', { class: 's88-ab-panel-title' }, node.title || t('spl-builder-section')),
+          ),
           node.body ? renderNode(node.body, [...path, 'body'], interactive) : null,
         );
-      } else if (node.kind === 'tabs') {
+      }
+
+      if (node.kind === 'tabs') {
         const tabs = Array.isArray(node.tabs) ? node.tabs : [];
         const tk = pathKey(path) || 'root';
         const curIdx = Math.max(0, Math.min(Math.max(0, tabs.length - 1), activeTabs.get(tk) ?? 0));
         const activeTab = tabs[curIdx];
-        body = el('div', null,
+        return el('section', {
+          class: `s88-ab-panel s88-ab-tabs-panel${isSelected ? ' is-selected' : ''}`,
+          ...selectAttrs,
+        },
           el('div', { class: 's88-ab-tabs-bar pl-seg', role: 'group' },
             tabs.map((tab, i) => el('button', {
               type: 'button',
-
               'aria-pressed': String(i === curIdx),
               onClick(e) {
                 e.stopPropagation();
@@ -1154,46 +1203,16 @@
           ),
           activeTab ? renderNode(activeTab.body, [...path, 'tabs', curIdx, 'body'], interactive) : null,
         );
-      } else {
-        body = renderNodePreview(node, interactive);
       }
 
+      const body = renderNodePreview(node, interactive);
       if (interactive) {
-        return isContainer ? body : el('div', { class: 's88-ab-node' }, body);
+        return el('div', { class: 's88-ab-widget is-live' }, body);
       }
-
       return el('div', {
-        class: `s88-ab-node ${isSelected ? 'is-selected' : ''}`,
-        onClick(e) {
-          e.stopPropagation();
-          selectedPath = path;
-          inspectorTab = 'props';
-          render();
-        },
-        onDragover(e) {
-          if (dragPayload && isContainer) {
-            e.preventDefault();
-            if (e.currentTarget instanceof HTMLElement) e.currentTarget.classList.add('is-drop-over');
-          }
-        },
-        onDragleave(e) {
-          if (e.currentTarget instanceof HTMLElement) e.currentTarget.classList.remove('is-drop-over');
-        },
-        onDrop: handleDrop,
-      },
-        el('div', { class: 's88-ab-node-head' },
-          el('button', { type: 'button', class: 'pl-b', 'aria-pressed': String(isSelected),
-            onClick(e) { e.stopPropagation(); selectedPath = path; inspectorTab = 'props'; render(); },
-          }, node.kind),
-          path.length > 0 ? el('div', { class: 's88-ab-node-tools' },
-            el('button', { type: 'button', title: t('spl-builder-move-up'), onClick(e) { e.stopPropagation(); moveNode(path, -1); } }, '↑'),
-            el('button', { type: 'button', title: t('spl-builder-move-down'), onClick(e) { e.stopPropagation(); moveNode(path, 1); } }, '↓'),
-            el('button', { type: 'button', title: t('spl-builder-duplicate'), onClick(e) { e.stopPropagation(); duplicateNode(path); } }, '⧉'),
-            el('button', { type: 'button', title: t('spl-builder-delete'), onClick(e) { e.stopPropagation(); removeNodeAt(path); } }, '×'),
-          ) : null,
-        ),
-        body,
-      );
+        class: `s88-ab-widget${isSelected ? ' is-selected' : ''}`,
+        ...selectAttrs,
+      }, body);
     }
 
     /** @returns {HTMLElement} */
@@ -1281,12 +1300,16 @@
             draggable: true,
             onDragstart(e) {
               dragPayload = item;
+              wrapper.classList.add('is-dragging');
               if (e instanceof DragEvent && e.dataTransfer) {
                 e.dataTransfer.effectAllowed = 'copy';
                 e.dataTransfer.setData('text/plain', item.splFn);
               }
             },
-            onDragend() { dragPayload = null; },
+            onDragend() {
+              dragPayload = null;
+              wrapper.classList.remove('is-dragging');
+            },
           },
             el('div', { class: 's88-ab-swatch', style: 'background:var(--ab-accent)' }),
             el('div', null,
@@ -1376,10 +1399,16 @@
             pushHistory(next);
           };
           body = [
-            el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between' },
+            el('div', { class: 's88-ab-split-head' },
               el('strong', null, t('spl-builder-node', { name: sel.kind })),
               el('button', { type: 'button', class: 'pl-b', onClick() { selectedPath = []; render(); } }, t('spl-builder-app-props')),
             ),
+            selectedPath.length > 0 ? el('div', { class: 's88-ab-sel-actions' },
+              el('button', { type: 'button', class: 'pl-b', title: t('spl-builder-move-up'), onClick() { moveNode(selectedPath, -1); } }, '↑'),
+              el('button', { type: 'button', class: 'pl-b', title: t('spl-builder-move-down'), onClick() { moveNode(selectedPath, 1); } }, '↓'),
+              el('button', { type: 'button', class: 'pl-b', title: t('spl-builder-duplicate'), onClick() { duplicateNode(selectedPath); } }, '⧉'),
+              el('button', { type: 'button', class: 'pl-b pl-danger', title: t('spl-builder-delete'), onClick() { removeNodeAt(selectedPath); } }, '×'),
+            ) : null,
             sel.title !== undefined ? el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-field-title')),
               el('input', { value: sel.title || '', onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ title: e.target.value }); } }),
@@ -1394,7 +1423,7 @@
             ) : null,
             sel.kind === 'slider' ? el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-range-min-max-value')),
-              el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,56px),1fr));gap:4px' },
+              el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,54px),1fr));gap:6px' },
                 el('input', { type: 'number', 'aria-label': t('spl-builder-minimum'), value: sel.min ?? 0, onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ min: Number(e.target.value) }); } }),
                 el('input', { type: 'number', 'aria-label': t('spl-builder-maximum'), value: sel.max ?? 100, onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ max: Number(e.target.value) }); } }),
                 el('input', { type: 'number', 'aria-label': t('spl-builder-value'), value: typeof sel.value === 'number' ? sel.value : 50, onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ value: Number(e.target.value) }); } }),
@@ -1534,14 +1563,14 @@
           )),
           el('div', { class: 's88-ab-field' },
             el('label', null, t('spl-builder-live-action-log')),
-            el('pre', { style: 'margin:0;padding:6px;background:var(--pl-well);border-radius:6px;font:10px/1.4 var(--ab-mono);max-height:140px;overflow:auto' },
+            el('pre', { class: 's88-ab-log-pre' },
               actionLog.length ? actionLog.join('\n') : t('spl-builder-interact-with-controls-to-see-events'),
             ),
           ),
         ];
       } else {
         const promptText = kit.buildLlmPrompt(bp, palette, { goal: llmGoal });
-        const promptArea = el('textarea', { readonly: true, style: 'min-height:110px;font-size:10px' });
+        const promptArea = el('textarea', { class: 's88-ab-prompt-area', readonly: true });
         if (promptArea instanceof HTMLTextAreaElement) promptArea.value = promptText;
         const pasteArea = el('textarea', {
           placeholder: 'use "app"\n...\nreturn app_def(...)',
@@ -1691,7 +1720,15 @@
         el('button', { type: 'button', class: 'pl-b', onClick() { inspectorTab = 'sound'; render(); } }, t('spl-builder-button-voice-lab')),
       );
 
-      const formCanvas = el('div', { class: 's88-ab-canvas-wrap' },
+      const formCanvas = el('div', {
+        class: 's88-ab-canvas-wrap',
+        onClick() {
+          if (selectedPath.length) {
+            selectedPath = [];
+            render();
+          }
+        },
+      },
         el('div', { class: 's88-ab-form' },
           el('div', { class: 's88-ab-form-head' },
             el('div', null,
@@ -1703,6 +1740,37 @@
           renderNode(bp.layout, [], mode === 'run'),
         ),
       );
+
+      /** @type {NodePath[]} */
+      const crumbs = [[]];
+      for (let i = 0; i < selectedPath.length; i++) {
+        const seg = selectedPath[i];
+        if ((seg === 'items' || seg === 'tabs') && typeof selectedPath[i + 1] === 'number') {
+          if (seg === 'items') crumbs.push(selectedPath.slice(0, i + 2));
+          else if (selectedPath[i + 2] === 'body') crumbs.push(selectedPath.slice(0, i + 3));
+        } else if (seg === 'body' && selectedPath[i - 2] !== 'tabs') {
+          crumbs.push(selectedPath.slice(0, i + 1));
+        }
+      }
+
+      const selBar = (mode === 'design' || mode === 'split') ? el('div', { class: 's88-ab-sel-bar', role: 'toolbar', 'aria-label': t('spl-builder-inspector') },
+        el('div', { class: 's88-ab-crumbs' },
+          selectedPath.length ? crumbs.flatMap((cp, idx) => [
+            idx > 0 ? el('span', { class: 's88-ab-crumb-sep', 'aria-hidden': 'true' }, '›') : null,
+            el('button', {
+              type: 'button',
+              class: `pl-b${idx === crumbs.length - 1 ? ' pl-primary' : ''}`,
+              onClick() { selectedPath = cp; inspectorTab = 'props'; render(); },
+            }, labelOfPath(cp)),
+          ]) : el('span', { class: 's88-ab-preview-meta' }, t('spl-builder-select-hint') || 'Click any panel or control to inspect'),
+        ),
+        selectedPath.length > 0 ? el('div', { class: 's88-ab-sel-actions' },
+          el('button', { type: 'button', class: 'pl-b', title: t('spl-builder-move-up'), onClick() { moveNode(selectedPath, -1); } }, '↑'),
+          el('button', { type: 'button', class: 'pl-b', title: t('spl-builder-move-down'), onClick() { moveNode(selectedPath, 1); } }, '↓'),
+          el('button', { type: 'button', class: 'pl-b', title: t('spl-builder-duplicate'), onClick() { duplicateNode(selectedPath); } }, '⧉'),
+          el('button', { type: 'button', class: 'pl-b pl-danger', title: t('spl-builder-delete'), onClick() { removeNodeAt(selectedPath); } }, '×'),
+        ) : null,
+      ) : null;
 
       const codeTextarea = el('textarea', {
         class: 's88-ab-code-area',
@@ -1719,8 +1787,8 @@
       if (codeTextarea instanceof HTMLTextAreaElement) codeTextarea.value = codeDraft;
 
       const codePane = el('div', { class: 's88-ab-code-wrap' },
-        el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px' },
-          el('strong', { style: 'font-size:12px' }, 'app.spl'),
+        el('div', { class: 's88-ab-inline-row' },
+          el('strong', { class: 's88-ab-control-label' }, 'app.spl'),
           el('span', { class: 's88-ab-tag' }, 'use "app"'),
           el('div', { class: 's88-ab-spacer' }),
           el('button', {
@@ -1753,6 +1821,7 @@
 
       const center = el('main', { class: 's88-ab-center' },
         rackStrip,
+        selBar,
         el('div', { class: `s88-ab-stage ${mode === 'split' ? 'is-split' : ''}` }, stageChildren),
       );
 

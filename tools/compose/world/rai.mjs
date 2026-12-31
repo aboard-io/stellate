@@ -6,6 +6,7 @@ export default [{
   parts:[['Tenor',59,0,15,'Tenor, sung'],['Accordion',57,-18],['Trumpet',50,21,12],
     ['Oud',65,-12,6],['Qanun',52,22,9],['Bass',63,0,0,'Ladder bass'],
     ['World kit',68,9],['Club kit',69,0,0,'Club machine kit'],['Violin',50,-23,14]],
+  /** @param {{ note: (t: number, s: number, d: number, l: number, v?: number) => void, drum: (t: number, s: number, p: number, v?: number) => void }} w */
   write({note,drum}){
     // [sixteenth, scale degree, length]. Resolve the neutral second by ear.
     const verse=[
@@ -23,12 +24,13 @@ export default [{
     for(let b=0;b<40;b++){
       const a=b*16,j=b%4,chorus=b>=16&&b<24||b>=28&&b<36, lift=b>=12&&b<16;
       const intro=b<4, air=b>=24&&b<28, end=b>=36;
-      const line=(chorus||lift||end?hook:verse)[j];
+      const line=(chorus||lift||end?hook:verse)[j] ?? [];
+      /** @param {number} i @param {number} s @param {number} d @param {number} l @param {number} v */
       const hit=(i,s,d,l,v)=>note(i,a+s,d,l,v);
       if(b===0||b===1||air&&j<2||end&&j<2){
-        for(const [s,d,l] of line)hit(b===0||b===24?3:1,s,d+(b===0?0:7),l,90);
+        for(const [s = 0, d = 0, l = 1] of line)hit(b===0||b===24?3:1,s,d+(b===0?0:7),l,90);
       }else{
-        line.forEach(([s,d,l],i)=>{
+        line.forEach(([s = 0, d = 0, l = 1],i)=>{
           const turn=(b===22||b===34)&&s===7;
           if(turn){
             hit(0,s,14,1.3,105);hit(0,s+1.4,13,1,92);
@@ -43,8 +45,8 @@ export default [{
       if(b===39){hit(3,10,0,5,90);hit(4,10,7,5,84);continue;}
       if(b===0)continue;
       if(!air&&!end){
-        const root=chorus?[3,0,-1,0][j]:[0,0,-1,0][j];
-        if(!intro)for(const [s,d,l,v] of [[0,root-7,2.5,108],[3,root,1,73],[6,root-7,1.4,93],[8,root-7,2.6,101],[11,root,1.4,88],[14,root-7,1.25,82]]){
+        const root=(chorus?[3,0,-1,0]:[0,0,-1,0])[j] ?? 0;
+        if(!intro)for(const [s = 0, d = 0, l = 1, v = 80] of [[0,root-7,2.5,108],[3,root,1,73],[6,root-7,1.4,93],[8,root-7,2.6,101],[11,root,1.4,88],[14,root-7,1.25,82]]){
           if(b===15&&s>=8)break;
           hit(5,s,d,l,v);
         }
@@ -63,8 +65,9 @@ export default [{
       }else if(!intro&&j===0) [7,9,10,9].forEach((d,i)=>hit(4,11+i,d,.76,74));
       if(b===1||b===24||b===38)continue;
       const hand=[[0,0,107],[3,1,80],[6,1,94],[8,0,96],[10,3,63],[11,1,80],[14,1,90],[15,3,58]];
-      for(const [s,p,v] of hand)if(b!==15||s<10)drum(6,a+s,p,v);
+      for(const [s = 0, p = 0, v = 80] of hand)if(b!==15||s<10)drum(6,a+s,p,v);
       if(end||intro||air&&j<3)continue;
+      /** @param {number} s @param {number} p @param {number} v */
       const club=(s,p,v)=>drum(7,a+s,p,v);
       if(b===15||b===27){
         for(let s=0;s<14;s+=s<8?2:1)club(s,1,57+s*4);

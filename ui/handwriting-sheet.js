@@ -4,6 +4,7 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t;
+/** @type {{ box: Node, dispose: () => void, openPaper?: () => void, closePaper?: () => void, frame: number } | null} */
 let page = null;
 function stop() {
   if (!page) return;
@@ -13,7 +14,7 @@ function stop() {
   root.S88Plain.closeMenu();
 }
 
-/** @param {number} t */
+/** @param {Track} tr @param {number} t @param {(k: string, name: string, go: () => void) => void} mark @param {{ openCard?: (t: number, k: string, at: unknown) => void, selectedTrack?: () => number } | null | undefined} host */
 function audioLinks(tr,t,mark,host) {
   tr.clips?.forEach((clip,i) => {
     mark('clip-' + t + '-' + i,clip.name || msg('deck-audio',{n:i+1}),
@@ -21,13 +22,14 @@ function audioLinks(tr,t,mark,host) {
   });
 }
 
+/** @param {HTMLElement} el @param {{ openCard?: (t: number, k: string, at: unknown) => void, selectedTrack?: () => number } | null | undefined} host */
 function mount(el, host) {
   if (page && el.contains(page.box)) return;
   stop();
   const { S88: M, S88App: A, S88C: C, S88Ops: O, S88Edits: E, S88Chalk: K, S88Lock: L, S88Plain: P, S88HandArt: art, S88LockPick: Pick, S88HandSticky: Sticky } = root;
   const { h } = P, calm = root.matchMedia('(prefers-reduced-motion: reduce)'), coarse = root.matchMedia('(pointer: coarse)');
-  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x)), mix = (a, b, f) => a + (b - a) * f;
-  const write = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+  const clamp = (/** @type {number} */ x, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, x)), mix = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ f) => a + (b - a) * f;
+  const write = (/** @type {Node} */ node, /** @type {string} */ text) => { if (node.textContent !== text) node.textContent = text; };
   const papers = () => A.hand.boards(M.song);
 
   // ================================================================ state
@@ -131,9 +133,18 @@ function mount(el, host) {
   const canvases = ['ground', 'rule', 'back', 'ink', 'live', 'heads'].map(c => h('canvas', { class: 'hs-' + c, 'aria-hidden': 'true' }));
   const [groundEl, ruleEl, backEl, inkEl, liveEl, headsEl] = canvases;
   const line = h('div', { class: 'hw-line hs-line' }), speech = h('div', { class: 'hw-read', role: 'status', 'aria-atomic': 'true' });
+  const statusBadge = h('div', {
+    class: 'hs-badge', 'data-k': 'sheet-badge', 'aria-hidden': 'true',
+    style: {
+      position: 'absolute', right: '12px', top: '52px', padding: '3px 9px', borderRadius: '6px',
+      font: '600 11px/1.35 "Avenir Next", system-ui, sans-serif', pointerEvents: 'none',
+      background: 'rgba(18,24,22,.74)', color: '#f3efe2', maxWidth: 'calc(100% - 96px)',
+      overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', zIndex: '1',
+    },
+  });
   const hint = h('div', { class: 'hw-hint hs-hint' }, h('span', null, msg('sheet-hint')), h('small', null, msg('sheet-hint-more')));
   const paperLayer = h('div', { class: 'hs-paper-wrap', hidden: true });
-  const sheet = h('div', { class: 'hs-sheet', role: 'application', tabindex: 0, 'aria-label': msg('sheet-title'), 'aria-description': msg('sheet-help') }, canvases, hint, line, speech);
+  const sheet = h('div', { class: 'hs-sheet', role: 'application', tabindex: 0, 'aria-label': msg('sheet-title'), 'aria-description': msg('sheet-help') }, canvases, hint, statusBadge, line, speech);
   let notePick = null, railKey = [];
   const rail = h('div', { class: 'hs-note-rail', role: 'group', 'aria-label': msg('sticky-put') });
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'contextmenu']) rail.addEventListener(type, e => {
@@ -310,25 +321,44 @@ function mount(el, host) {
     /** @type {Array<['mute' | 'solo', string]>} */
     const flagOpts=[['mute','sheet-mute'],['solo','sheet-solo']];
     const group=kids=>h('div',{class:'hs-picks'},kids);
-    pop(at,nameOf(t),[
-      group(allSongTracks().filter(i=>!list.includes(i)).map(i=>action('chalk'+i,[swatch(i),nameOf(i)],()=>take({t:i}),{'aria-pressed':String(t===i)}))),
-      group([...b.layers.map((l,i)=>action('layer-'+i,[swatch(t,i),msg('sheet-layer',{n:i+1})],()=>setLayer({layer:i}),{'aria-pressed':String(active===i)})),
-        action('add-layer',[P.icon('plus',16),msg('sheet-add-layer')],()=>setLayer({add:true}))]),
-      group([['mono','sheet-mono',mono],['hide','sheet-hide-layer',layer.hide],['mute','sheet-mute-layer',layer.mute]]
-        .filter(([k])=>k!=='mono'||!drums()).map(([k,key,on])=>action('layer-'+k,msg(key),()=>setLayer({[k]:!on}),{'aria-pressed':String(!!on)}))),
-      {label:msg('sheet-clear-track',{name:nameOf(t)}),bad:true,off:!c.strokes.length && !tr.patterns.some(p=>p.notes.length),go:()=>{sel=[];run('chalk.remove');}},
-      h('div',{class:'hs-bars'},clear,from,'–',to),
-      {label:msg('sheet-clear-all'),bad:true,off:!C.can('chalk.remove',{all:true}),go:()=>C.exec('chalk.remove',{all:true})},
-      !hand.fresh && {label:msg('sheet-sound')+' · '+(drums()?nameOf(t):tr.patch?.name||tr.name),go:()=>changeSound(at,t)},
-      !drums() && h('div',{class:'hs-options'},scale,pull),
+    const layerItems=[
+      ...b.layers.map((l,i)=>action('layer-'+i,[swatch(t,i),msg('sheet-layer',{n:i+1})],()=>setLayer({layer:i}),{'aria-pressed':String(active===i)})),
+      '-',
+      ...[['mono','sheet-mono',mono],['hide','sheet-hide-layer',layer.hide],['mute','sheet-mute-layer',layer.mute]]
+        .filter(([k])=>k!=='mono'||!drums()).map(([k,key,on])=>({label:msg(key),check:true,on:!!on,k:'layer-'+k,go:()=>setLayer({[k]:!on})})),
+    ];
+    const styleItems=[
+      !drums() && h('div',{class:'hs-options'},pull),
       !drums() && group(howOpts.map(([how,labelId])=>action('how-'+how,msg(labelId),()=>run('chalk.set',{how}),{'aria-pressed':String(c.how===how)}))),
-      {head:msg('sheet-new')},
-      group([...A.chalk.BOX.map(kind=>action('new-'+kind,A.chalk.name(kind),()=>take({fresh:kind}),{disabled:!C.can('chalk.new',{kind})})),
-        action('new-paper',msg('chalk-box-paper'),()=>openPaper({fresh:true}))]),
-      group(list.map(i=>action('paper'+i,nameOf(i),()=>openPaper({track:i})))),
-      !hand.fresh && {label:msg('sheet-dup-chalk'),go:()=>duplicateChalk(t)},
+      '-',
       ...flagOpts.map(([k,labelId])=>!hand.fresh && {label:msg(labelId),check:true,on:!!tr[k],go:()=>C.exec('track.'+k,{t})}),
       {label:msg('sheet-hide'),check:true,on:!!c.hide,go:()=>run('chalk.set',{hide:!c.hide})},
+    ].filter(Boolean);
+    const moreNewItems=[
+      ...A.chalk.BOX.map(kind=>({label:A.chalk.name(kind),k:'more-new-'+kind,off:!C.can('chalk.new',{kind}),go:()=>take({fresh:kind})})),
+    ];
+    const quickNew=['melody','drums'].filter(k=>A.chalk.BOX.includes(k)).map(kind=>action('new-'+kind,A.chalk.name(kind),()=>take({fresh:kind}),{disabled:!C.can('chalk.new',{kind})}));
+    pop(at,nameOf(t),[
+      group(allSongTracks().filter(i=>!list.includes(i)).map(i=>action('chalk'+i,[swatch(i),nameOf(i)],()=>take({t:i}),{'aria-pressed':String(t===i)}))),
+      group([
+        action('add-layer',[P.icon('plus',16),msg('sheet-add-layer')],()=>setLayer({add:true})),
+        ...(!drums()?[scale]:[]),
+      ]),
+      {label:msg('sheet-layer',{n:active+1})+' · Layers',k:'menu-layers',items:layerItems},
+      !hand.fresh && {label:msg('sheet-sound')+' · '+(drums()?nameOf(t):tr.patch?.name||tr.name),go:()=>changeSound(at,t)},
+      {label:'Style & Track',k:'menu-style',items:styleItems},
+      !hand.fresh && {label:msg('sheet-dup-chalk'),go:()=>duplicateChalk(t)},
+      '-',
+      {label:msg('sheet-clear-track',{name:nameOf(t)}),bad:true,off:!c.strokes.length && !tr.patterns.some(p=>p.notes.length),go:()=>{sel=[];run('chalk.remove');}},
+      h('div',{class:'hs-bars'},clear,from,'–',to),
+      {label:msg('sheet-clear-all'),bad:true,off:!C.can('chalk.remove',{all:true}),k:'menu-clear',items:[
+        {label:msg('sheet-clear-all'),bad:true,off:!C.can('chalk.remove',{all:true}),go:()=>C.exec('chalk.remove',{all:true})},
+      ]},
+      '-',
+      {head:msg('sheet-new')},
+      group([...quickNew,action('new-paper',msg('chalk-box-paper'),()=>openPaper({fresh:true}))]),
+      group(list.map(i=>action('paper'+i,nameOf(i),()=>openPaper({track:i})))),
+      {label:msg('app-more')+' · '+msg('sheet-new'),k:'menu-new',items:moreNewItems},
     ]);
   }
 
@@ -838,7 +868,7 @@ function mount(el, host) {
           g.setLineDash(z.up === false || z.down === false ? [7, 5] : []);
           g.beginPath(); g.moveTo(from, Math.round(y) + .5); g.lineTo(to, Math.round(y) + .5); g.stroke();
           if (i && y > top + 16 && !prev.includes(z.c) && b - a > 60) { g.font = '600 12px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif'; g.textAlign = 'left'; g.fillStyle = tone(.5); g.fillText(z.name, a + 8, y - 8); }
-          if (!seen.has(z.c) && !i) { seen.set(z.c, 1); names.push([y, z.name + (z.up === false ? '↓' : z.down === false ? '↑' : ''), z.main, false]); }
+          if (!seen.has(z.c) && (i === 0 || a <= left + 4)) { seen.set(z.c, 1); names.push([y, z.name + (z.up === false ? '↓' : z.down === false ? '↑' : ''), z.main, false]); }
         }
       });
       g.setLineDash([]);
@@ -913,10 +943,35 @@ function mount(el, host) {
       sb += len;
     }
     const wide = measure() * view.px, skip = wide > 26 ? 1 : wide > 13 ? 2 : wide > 6 ? 4 : wide > 3 ? 8 : 16;
+    const beatStep = root.S88Piece.metre(song()).beat || 4, beatsPerBar = Math.max(1, Math.round(measure() / beatStep));
     for (let b = Math.max(0, Math.floor(view.x / measure())); b * measure() < Math.min(long(), view.x + across()); b++) {
-      if (b % skip || X(b * measure()) < left - 4) continue;
-      g.fillStyle = tone(.66); g.font = '500 12px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif'; g.fillText(String(b + 1), X(b * measure()) + 5, rulerMid);
+      if (b % skip) continue;
+      const bx = X(b * measure());
+      if (bx >= left - 4) {
+        g.fillStyle = tone(.76); g.font = '700 12px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif'; g.fillText(String(b + 1), bx + 5, rulerMid);
+      }
+      if (wide >= 96) {
+        g.font = '500 10px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+        g.fillStyle = tone(.48);
+        for (let bt = 1; bt < beatsPerBar; ++bt) {
+          const sx = X(b * measure() + bt * beatStep);
+          if (sx > left + 12 && sx < width - 8) g.fillText(`${b + 1}.${bt + 1}`, sx + 3, rulerMid + 1);
+        }
+      }
     }
+    // Top-left scale / mode corner readout in ruler margin
+    g.save();
+    g.fillStyle = dark ? 'rgba(18,24,22,.94)' : 'rgba(226,217,196,.98)';
+    g.fillRect(0, 0, left - 2, RULER_H);
+    g.fillStyle = tone(.82);
+    g.font = '700 10px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+    g.textAlign = 'right';
+    const keyTag = drums() ? 'DRUMS' : (k.to === 'free' ? 'FREE' : k.to === 'chord' ? 'CHORD' : k.to === 'semi' ? '12-TONE' : 'SCALE');
+    const gridTag = k.rhythm ? (k.rhythm.name || 'RHYTHM').slice(0, 8) : (k.grid === 4 ? '1/4' : k.grid === 2 ? '1/8' : k.grid === 1 ? '1/16' : k.grid === 0.5 ? '1/32' : String(k.grid));
+    g.fillText(keyTag, left - 6, 15, left - 8);
+    g.fillStyle = tone(.58);
+    g.fillText(gridTag, left - 6, 31, left - 8);
+    g.restore();
 
     chordRects = [];
     txRects = [];
@@ -1231,6 +1286,16 @@ function mount(el, host) {
     straight.sees(some.length ? Math.round(some.reduce((n, q) => n + (q.q || 0), 0) / some.length) : 0);
     const anyNotes = allSongTracks().some(t => s.tracks[t].patterns.some(p=>p.notes.length));
     hint.hidden = !!paperOverlay || anyNotes || papers().length > 0 || !!live;
+    statusBadge.hidden = !!paperOverlay;
+    statusBadge.style.top = (TOP() + 8) + 'px';
+    statusBadge.style.background = paperKind ? 'rgba(255,252,243,.88)' : 'rgba(18,24,22,.76)';
+    statusBadge.style.color = paperKind ? '#2c2640' : '#f3efe2';
+    const k = L.of(track()), tr = track();
+    const soundName = drums() ? 'Drums' : (tr?.patch?.name || tr?.name || 'Sound');
+    const modeLabel = msg(TOOL_LABEL[TOOL_IDS[tool]] || 'sheet-line');
+    const lockTag = drums() ? `${rows()} pads` : (k.to === 'free' ? 'Free pitch' : k.to === 'chord' ? `Chord (${k.pull}%)` : k.to === 'semi' ? 'Chromatic' : `Scale (${k.pull}%)`);
+    const gridTag = k.rhythm ? (k.rhythm.name || 'Rhythm') : (k.grid === 4 ? '1/4' : k.grid === 2 ? '1/8' : k.grid === 1 ? '1/16' : k.grid === 0.5 ? '1/32' : `${k.grid}`);
+    write(statusBadge, `${nameOf(T())} (${soundName}) · ${modeLabel} · ${lockTag} · ${gridTag}`);
     undo.disabled = !root.S88Doc.canUndo();
     redo.disabled = !root.S88Doc.canRedo();
     loop.setAttribute('aria-pressed', String(!!A.barLoop?.on() && A.playing()));
@@ -2002,7 +2067,7 @@ function mount(el, host) {
           onClose: () => P.closeMenu(),
         });
       };
-      txBox.append(h('h5', null, msg('tx-sticky-title')), row(button('sticky-tx', n?.program ? msg('tx-sticky-edit') : msg('tx-title'), openTxSticky)));
+      txBox.append(h('h5', null, msg('tx-sticky-title')), row(button('sticky-tx', n?.program ? msg('tx-sticky-edit') : msg('tx-title'), openTxSticky, { title: msg('tx-sticky-title') })));
       pop.append(txBox);
     }
     const reasons = new Map();
@@ -2363,10 +2428,31 @@ function mount(el, host) {
   function over() {
     const g = clear(liveEl), t = T(), pen = art.crayon(g, colorOf(t)), light = paperKind ? '#1c1e21' : '#fffdf2';
     g.save(); clip(g);
+    const k = L.of(track()), barSize = measure(), beatStep = root.S88Piece.metre(song()).beat || 4;
+    const pitchAt = (sx, sy) => {
+      if (drums()) return padName(clamp(Math.floor(sy / 100), 0, rows() - 1));
+      const l = L.linesAt(song(), track(), k.to === 'free' ? { ...k, to: 'semi' } : k, clamp(sx, 0, long()));
+      return l.length ? (l[L.nearest(l, sy)]?.name || M.noteName(Math.round(sy / 100), t)) : M.noteName(Math.round(sy / 100), t);
+    };
+    const barBeatAt = sx => `${Math.min(measures(), Math.floor(sx / barSize) + 1)}.${Math.floor((sx % barSize) / beatStep) + 1}`;
+    const drawPill = (px, py, text) => {
+      if (!text) return;
+      g.save();
+      g.font = '600 11px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+      const tw = g.measureText(text).width + 14, th = 20;
+      const rx = clamp(px + 12, LEFT() + 4, width - tw - 6), ry = clamp(py - 28, TOP() + 4, height - th - 6);
+      g.fillStyle = paperKind ? 'rgba(255,252,243,.92)' : 'rgba(18,24,22,.86)';
+      g.strokeStyle = colorOf(t); g.lineWidth = 1;
+      g.beginPath(); g.roundRect(rx, ry, tw, th, 5); g.fill(); g.stroke();
+      g.fillStyle = paperKind ? '#1c1e21' : '#fffdf2';
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillText(text, rx + 7, ry + th / 2 + 0.5);
+      g.restore();
+    };
 
     // live drum hover cell ghost
     if (drums() && cursor && !live && !rubbed && !paperOverlay && cursor[0] >= LEFT() && cursor[1] >= TOP() && tool < 4) {
-      const k = L.of(track()), qStep = snapAt(k,clamp(atX(cursor[0]), 0, long()));
+      const qStep = snapAt(k,clamp(atX(cursor[0]), 0, long()));
       const pad = clamp(Math.floor(atY(cursor[1]) / 100), 0, rows() - 1);
       const existing = K.drumHitAt(song(), t, qStep, pad, k.rhythm ? .18 : Math.max(.35, k.grid * .45));
       const cx = X(qStep), cy = Yd(pad * 100 + 50);
@@ -2374,14 +2460,43 @@ function mount(el, host) {
       g.globalAlpha = existing ? .9 : .28;
       g.beginPath(); g.roundRect(cx - Math.max(4, k.grid * view.px * .35), cy - view.dh * .38, Math.max(8, k.grid * view.px * .7), view.dh * .76, 4); g.fill();
       g.globalAlpha = 1;
+    } else if (!drums() && tool === 1 && cursor && !live && !rubbed && !paperOverlay && cursor[0] >= LEFT() && cursor[1] >= TOP()) {
+      const qStep = snapAt(k, clamp(atX(cursor[0]), 0, long()));
+      const l = L.linesAt(song(), track(), k.to === 'free' ? { ...k, to: 'semi' } : k, qStep);
+      const sy = k.pull > 20 && l.length ? l[L.nearest(l, atY(cursor[1]))].c : atY(cursor[1]);
+      g.save();
+      g.strokeStyle = colorOf(t); g.lineWidth = 1.5; g.globalAlpha = 0.72;
+      g.beginPath(); g.arc(X(qStep), Y(sy), 6, 0, Math.PI * 2); g.stroke();
+      g.restore();
     }
 
     if (live) {
-      if (live.straight) traceLine(g,live.l);
+      if (live.straight) {
+        traceLine(g,live.l);
+        // Preview quantized rhythmic attacks along the line before release
+        const [a0, y0] = live.l[0], [a1, y1] = live.l[1];
+        const lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+        if (hi - lo > 0.25) {
+          const cycle = k.rhythm || { period: k.grid, hits: [0], weights: [1] };
+          const pts = root.S88Rhythm.beats(cycle, lo, hi);
+          g.save();
+          g.fillStyle = colorOf(t); g.globalAlpha = 0.75;
+          for (const pt of pts.slice(0, 64)) {
+            const frac = (pt.at - a0) / (a1 - a0 || 1);
+            const py = drums() ? y0 : y0 + (y1 - y0) * frac;
+            g.beginPath(); g.arc(X(pt.at), Y(py), drums() ? 4 : 3.5, 0, Math.PI * 2); g.fill();
+          }
+          g.restore();
+          const beatsSpan = Math.round((hi - lo) / beatStep * 10) / 10;
+          const pLabel = drums() ? pitchAt(a0, y0) : `${pitchAt(a0, y0)} → ${pitchAt(a1, y1)}`;
+          drawPill(X(a1), Y(y1), `${pLabel} · ${beatsSpan}b (${pts.length})`);
+        }
+      }
       else if (drums() && live.drumMode === 'paint') {
         g.globalAlpha = .72;
         for (const s100 of live.painted) pen.tick(X(s100 / 100), Yd(live.drumPad * 100 + 50), 92, view.dh);
         g.globalAlpha = 1;
+        drawPill(live.x, Yd(live.drumPad * 100 + 50), `${padName(live.drumPad)} · ${live.painted.size} hits`);
       } else if (live.drumMode !== 'sweep-erase') {
         g.globalAlpha = tool === 2 ? .5 : 1;
         if (tool === 2) { const l = live.px, w = q => 5 + 16 * q[2] / 127; if (l.length > 1) pen.wash(l.map(q => [q[0], q[1] - w(q)]), l.map(q => [q[0], q[1] + w(q)])); else pen.dab(l[0][0], l[0][1], 127, 1.5); }
@@ -2389,6 +2504,8 @@ function mount(el, host) {
         else if (tool === 1) { const every = Math.max(9, L.of(track()).grid * view.px); let next = -1; for (const q of live.px) if (next < 0 || Math.abs(q[0] - next) >= every) { pen.dab(q[0], q[1], q[2]); next = q[0]; } }
         else pen.line(live.px);
         g.globalAlpha = 1;
+        const tip = live.l.at(-1), tipPx = live.px.at(-1);
+        if (tip && tipPx) drawPill(tipPx[0], tipPx[1], `${pitchAt(tip[0], tip[1])} · ${barBeatAt(tip[0])}`);
       }
     }
 

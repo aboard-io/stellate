@@ -240,23 +240,17 @@ function soundPicture(t) {
   // (one that plays another's instrument: where its notes go)
   const into = g.TR.midiInto(t);
   if (into >= 0) return { id: 'midi', name: msg('midi-to') + ' ' + g.nice(S().tracks[into].name), wide: 1, src: wide => signOf('midi', wide), sign: signOf('midi')[0] };
-  const tr = /** @type {Track} */ (S().tracks[t]), key = tr.mode === 3 ? tr.kit : tr.patch || tr, sign = W.S88SynthIcons.of(tr);
-  const name = tr.mode === 3 ? tr.name : tr.patch?.name;
+  const tr = S().tracks[t], key = tr ? (tr.mode === 3 ? tr.kit : tr.patch || tr) : null, sign = tr ? W.S88SynthIcons.of(tr) : signOf('midi')[0];
+  const name = tr ? (tr.mode === 3 ? tr.name : tr.patch?.name) : '';
   const is = name && name !== 'INIT' ? { ...sign, name: g.nice(name.replace(/, (model|sung|sampled)$/i, '')) } : sign, had = key && sounds.get(key);
-  // Model Lab and the overview share the same Room artwork, even at icon size.
-  const model = tr.mode < 3 && !tr.host && tr.patch?.instrument?.id;
-  if (model && W.S88InstrumentSpecs?.[model]) {
-    const art = 'art/instruments/' + model + '.svg';
-    return { id: is.id, name: is.name, wide: 1, sign: art, src: () => [art] };
-  }
   if (had?.id === is.id) {
     const [sign] = signOf(is.id);
     const src = wide => (had.drawn ? sharp(had.at, [360, 720, 1440], wide * FINE, size => had.drawn(size / 360)) : signOf(is.id, wide));
     return { ...had, sign, src };
   }
-  // (its sign, until it is drawn)
+  // (its cohesive vector sign while any drawn model renders)
   if (key) later(key, () => { sounds.set(key, soundOf(tr, is)); return true; });
-  return { id: is.id, name: is.name, wide: 1, src: () => [''], sign: '' };
+  return { id: is.id, name: is.name, wide: 1, src: wide => signOf(is.id, wide), sign: signOf(is.id)[0] };
 }
 function soundOf(tr, is) {
   const model = tr.mode < 3 && window.S88.layers(tr.patch).filter(o => busy(o) && o.level > 0)
@@ -562,10 +556,16 @@ const pictured = {
     const i = Number(thing.id.slice(3)), q = S().buses[i], look = { size: 'note', weight: 'opens', ink: 'note' };
     if (!q) return;
     const l = (q.inserts || []).filter(busy), at = Near.busBox({ x: 0, y: 0, w: pen.w, h: pen.h }, l.length), said = at.top ? linesOf(pen, thing.name, pen.w - 8, 1, look) : null;
-    pen.rect(0, 0, pen.w, pen.h, { fill: 'plate', corner: Math.min(6, pen.h / 6) });
+    pen.rect(0, 0, pen.w, pen.h, { fill: q.mute ? 'lane' : 'plate', corner: Math.min(6, pen.h / 6) });
     // (its name in its colour, over its effects)
-    pen.rect(0, 0, pen.w, l.length || at.top ? Math.max(3, at.top) : pen.h, { fill: busInk(i), corner: Math.min(6, pen.h / 6) });
+    const headH = l.length || at.top ? Math.max(3, Math.min(17, at.top || 17)) : pen.h;
+    pen.rect(0, 0, pen.w, headH, { fill: q.mute ? 'faint' : busInk(i), corner: Math.min(6, pen.h / 6) });
     if (said) write(pen, said, 4, 2, look);
+    if (!l.length && pen.w >= 24 && pen.h >= 34) {
+      const thick = Math.max(2, Math.min(6, pen.h * .12)), y = headH + (pen.h - headH - thick) / 2;
+      pen.rect(6, y, pen.w - 12, thick, { fill: 'part', corner: thick / 2 });
+      pen.rect(6, y, (pen.w - 12) * Math.max(0, Math.min(1, (q.level ?? 100) / 100)), thick, { fill: q.mute ? 'faint' : busInk(i), corner: thick / 2 });
+    }
     at.slots.forEach((box, j) => card(pen, l[j], g.busColor(i), box, { bus: true, plate: false }));
   },
   /** the level of the whole song, and the steps it goes through at the end, the first at the top */
@@ -694,6 +694,10 @@ const flow = {
     const loud = W.S88DawTracks.meterOf;
     S().tracks.forEach((_, t) => {
       const q = at.of(`t${t}.strip`), v = loud(M.meters[t] || 0);
+      if (q && v > .01 && q.h > 8) pen.rect(q.x + 6, q.y + q.h - 4, (q.w - 12) * v, 2.5, { fill: v > .97 ? 'now' : 'lit', corner: 1 });
+    });
+    (S().buses || []).forEach((_, i) => {
+      const q = at.of('bus' + i), v = loud(M.status?.mix?.buses?.[i]?.peak || 0);
       if (q && v > .01 && q.h > 8) pen.rect(q.x + 6, q.y + q.h - 4, (q.w - 12) * v, 2.5, { fill: v > .97 ? 'now' : 'lit', corner: 1 });
     });
     const q = at.of('master'), v = loud(M.masterMeter || 0);

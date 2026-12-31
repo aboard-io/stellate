@@ -36,7 +36,7 @@ void spaceLfoAt(const SpaceLfo& lfo, double beats, double seconds, float& dx, fl
         turns = seconds * hz;
     }
     const double th = 2.0 * PI * (turns + double(lfo.phase) / 360.0);
-    const auto softTri = [](double t) { return (2.0 / PI) * std::asin(0.96 * s88m::sin(t)); };
+    const auto softTri = [](double t) { return (2.0 / PI) * s88m::asin(0.96 * s88m::sin(t)); };
     double ux = 0.0, uy = 0.0, uz = 0.0;
     switch (lfo.shape) {
     case 1: // ORBIT

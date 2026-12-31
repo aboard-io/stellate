@@ -36,23 +36,43 @@ function parseScoreEntry(raw, path) {
   const composer = typeof f.get('composer') === 'string' ? String(f.get('composer')) : 'traditional';
   const title = typeof f.get('title') === 'string' ? String(f.get('title')) : titleize(id);
   const family = f.get('family');
+  const year = f.get('year');
   const bpm = f.get('bpm');
   const key = f.get('key');
   const scale = f.get('scale');
+  const meter = f.get('meter');
   const bars = f.get('bars');
   const tracks = f.get('tracks');
+  const length = f.get('length');
+  const about = f.get('about');
+  const licence = f.get('licence');
+  const credit = f.get('credit');
+  const source = f.get('source');
+  const instruments = f.get('instruments');
+  const level = f.get('level');
+  const tags = f.get('tags');
   return {
     id,
     file: `${id}.spl`,
     path: `ui/spl/scores/${id}.spl`,
     composer,
     title,
+    ...(typeof year === 'string' ? { year } : {}),
     ...(typeof family === 'string' ? { family } : {}),
     ...(typeof bpm === 'number' ? { bpm } : {}),
     ...(typeof key === 'string' ? { key } : {}),
     ...(typeof scale === 'string' ? { scale } : {}),
+    ...(typeof meter === 'string' ? { meter } : {}),
     ...(typeof bars === 'number' ? { bars } : {}),
     ...(typeof tracks === 'number' ? { tracks } : {}),
+    ...(typeof length === 'string' ? { length } : {}),
+    ...(typeof about === 'string' ? { about } : {}),
+    ...(typeof licence === 'string' ? { licence } : {}),
+    ...(typeof credit === 'string' ? { credit } : {}),
+    ...(typeof source === 'string' ? { source } : {}),
+    ...(typeof instruments === 'string' ? { instruments } : {}),
+    ...(typeof level === 'string' ? { level } : {}),
+    ...(typeof tags === 'string' ? { tags } : {}),
   };
 }
 
@@ -64,7 +84,7 @@ function parseScoreEntry(raw, path) {
  */
 export async function listScores(opts = {}) {
   const safeOpts = readOptionalFields(opts, 'opts', 'Score filter');
-  for (const key of ['dir', 'composer', 'family', 'match']) {
+  for (const key of ['dir', 'composer', 'family', 'instrument', 'level', 'tag', 'match']) {
     const val = safeOpts.get(key);
     if (val !== undefined && typeof val !== 'string') {
       throw new KitTypeError('INVALID_TYPE', `opts.${key}`, `opts.${key} must be a string.`);
@@ -113,14 +133,23 @@ export async function listScores(opts = {}) {
 
   const rawComposer = safeOpts.get('composer');
   const rawFamily = safeOpts.get('family');
+  const rawInstrument = safeOpts.get('instrument');
+  const rawLevel = safeOpts.get('level');
+  const rawTag = safeOpts.get('tag');
   const rawMatch = safeOpts.get('match');
   const composerFilter = typeof rawComposer === 'string' ? rawComposer.toLowerCase().trim() : '';
   const familyFilter = typeof rawFamily === 'string' ? rawFamily.toLowerCase().trim() : '';
+  const instrumentFilter = typeof rawInstrument === 'string' ? rawInstrument.toLowerCase().trim() : '';
+  const levelFilter = typeof rawLevel === 'string' ? rawLevel.toLowerCase().trim() : '';
+  const tagFilter = typeof rawTag === 'string' ? rawTag.toLowerCase().trim() : '';
   const matchFilter = typeof rawMatch === 'string' ? rawMatch.toLowerCase().trim() : '';
   return items.filter(it => {
     if (composerFilter && !String(it.composer || '').toLowerCase().includes(composerFilter)) return false;
     if (familyFilter && !String(it.family || '').toLowerCase().includes(familyFilter)) return false;
-    if (matchFilter && !(String(it.id || '') + ' ' + String(it.title || '') + ' ' + String(it.composer || '')).toLowerCase().includes(matchFilter)) return false;
+    if (instrumentFilter && !String(it.instruments || '').toLowerCase().includes(instrumentFilter)) return false;
+    if (levelFilter && !String(it.level || '').toLowerCase().includes(levelFilter)) return false;
+    if (tagFilter && !String(it.tags || '').toLowerCase().includes(tagFilter)) return false;
+    if (matchFilter && !(String(it.id || '') + ' ' + String(it.title || '') + ' ' + String(it.composer || '') + ' ' + String(it.instruments || '') + ' ' + String(it.tags || '')).toLowerCase().includes(matchFilter)) return false;
     return true;
   });
 }

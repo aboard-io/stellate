@@ -5,17 +5,18 @@
 (function (root) {
 'use strict';
 const msg = window.S88L10n.t;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), clone = v => JSON.parse(JSON.stringify(v));
+const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), clone = (/** @type {unknown} */ v) => JSON.parse(JSON.stringify(v));
 /** a turn of a knob is ended, and what plays stops */
 let leaving = () => {};
+/** @param {string} id @param {HTMLElement} el */
 async function open(id, el, up) {
   const M = up.S88, O = up.S88Ops, page = up.S88Surface.page, g = page.g, song = () => M.song, now = () => clamp(g.U.t || 0, 0, song().tracks.length - 1);
   /** a change to the song, through its commands */
   const write = (ops, { label, merge } = {}) => up.S88C.exec('song.edit', up.structuredClone({ ops, label }), merge ? { merge } : {});
   /** the track open, or the first after it, that plays notes (3 is drums, 4 a recording) */
-  const melodic = (n = 0) => { const l = song().tracks.map((t, i) => (t.mode !== 3 && t.mode !== 4 ? i : -1)).filter(i => i >= 0); return l.length ? l[(Math.max(0, l.indexOf(now())) + n) % l.length] : now(); }, drums = () => Math.max(0, song().tracks.findIndex(t => t.mode === 3));
-  const note = (t, n, ms = 360, v = 100) => { M.start(); M.noteOn(t, n, clamp(Math.round(v), 16, 127)); setTimeout(() => M.noteOff(t, n), ms); };
-  const patch = (t, k, v, label) => write([O.set(['tracks', t, 'patch', k], v)], { label, merge: label + t });
+  const melodic = (n = 0) => { const l = song().tracks.map((/** @type {Track} */ t, /** @type {number} */ i) => (t.mode !== 3 && t.mode !== 4 ? i : -1)).filter((/** @type {number} */ i) => i >= 0); return l.length ? l[(Math.max(0, l.indexOf(now())) + n) % l.length] : now(); }, drums = () => Math.max(0, song().tracks.findIndex((/** @type {Track} */ t) => t.mode === 3));
+  const note = (/** @type {number} */ t, /** @type {number} */ n, ms = 360, v = 100) => { M.start(); M.noteOn(t, n, clamp(Math.round(v), 16, 127)); setTimeout(() => M.noteOff(t, n), ms); };
+  const patch = (/** @type {number} */ t, /** @type {string} */ k, /** @type {unknown} */ v, /** @type {string} */ label) => write([O.set(['tracks', t, 'patch', k], v)], { label, merge: label + t });
   /** written notes, each list a new pattern of its track, played by the part that is open */
   const commit = (lists, label) => { const s = song(), scenes = clone(s.scenes), at = Math.max(0, s.scenes.findIndex(x => x.id === (s.sections[g.U.k] || s.sections[0]).scene)), ops = []; let n = 0; for (const q of lists) { const t = q.track ?? (q.isDrum ? drums() : melodic(n++)), pats = s.tracks[t].patterns.concat([{ name: String(q.name || label).slice(0, 12), len: Math.max(16, Math.ceil((q.len || 64) / 16) * 16), notes: clone(q.notes), ...(q.subs ? { subs: clone(q.subs) } : {}) }]); ops.push(O.set(['tracks', t, 'patterns'], pats)); scenes[at].pats[t] = pats.length - 1; } ops.push(O.set(['scenes'], scenes)); write(ops, { label }); g.say(msg('host-in-your-song-undo-takes-it')); };
   const [kind, name] = id === 'room' ? ['lab', 'table'] : [id.split(':')[0], id.slice(id.indexOf(':') + 1)], e = g.browse.get(id), B = g.browse;
@@ -144,8 +145,13 @@ async function open(id, el, up) {
       root.S88C?.exec(e.shiftKey ? 'edit.redo' : 'edit.undo');
       g.paint();
     }
-    else if (id === 'room' && up.S88Keymaps?.match(e) === 'view.toggleMap') { e.preventDefault(); page.go('map'); }
-    else if (under && up.S88Keymaps?.match(e) === 'view.browser') { e.preventDefault(); up.S88C?.exec('go.side'); }
+    const kmAct = up.S88Keymaps?.match(e);
+    if (under && kmAct === 'view.toggleMap' && page.canCycleView?.(e, document)) { e.preventDefault(); page.cycleView?.(); }
+    else if (under && /^view\.(arrange|notation|room|canvas|map)$/.test(kmAct || '')) {
+      e.preventDefault();
+      page.goView?.({ arrange: 'classic', notation: 'notation', room: 'room', canvas: 'canvas', map: 'map' }[kmAct.slice(5)]);
+    }
+    else if (under && kmAct === 'view.browser') { e.preventDefault(); up.S88C?.exec('go.side'); }
     else if (e.key === 'Escape' && !over && id !== 'room') { e.preventDefault(); page.leave(); }
     else if (e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !on.matches('button, input, a, summary, [role]')) {
       e.preventDefault();

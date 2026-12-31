@@ -1,5 +1,5 @@
 // The song and what is under it: a pressed clip shows its notes, Cut takes the notes that are chosen, a track is moved by its
-// head, and the tabs are Clip, the instrument by name, Mods, FX and Mix.
+// head, and the tabs are Clip, the instrument by name, FX and Mix.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
@@ -23,20 +23,24 @@ const settle = () => p.waitForTimeout(250);
 await k('tr2').click();
 await settle();
 const name = await p.evaluate(() => window.S88Surface.page.g.DV.nameOf(2));
-assert.deepEqual(await p.locator('.dktabs [role=tab]').allTextContents(), ['Clip', name, 'Mods', 'FX', 'Mix']);
+assert.deepEqual(await p.locator('.dktabs [role=tab]').allTextContents(), ['Clip', name, 'FX', 'Mix']);
+assert.equal(await p.locator('[data-k="dock.mods"]').count(), 0, 'mods tab removed');
 assert.equal(await p.locator('.body.dv :is([data-card^=lfos], [data-card=keys], [data-card=record], [data-card=loops])').count(), 0, 'the instrument, and nothing else');
-await k('dock.mods').click();
-await settle();
-assert.equal(await p.locator('.body.dv > .g-el, .body.dv > [data-card]').count(), 1, 'one thing that moves it');
 await k('mover.3').click();
 await settle();
-assert.equal((await now()).tab, 'mods');
+assert.equal((await now()).tab, 'sound');
+assert.equal(await p.locator('.body.dv [data-card^=lfos]').count(), 1, 'inline LFO opens on direct click');
+await p.locator('[data-k="lfoto"]').waitFor();
+await k('lfo.close').click();
+await settle();
+assert.equal(await p.locator('.body.dv [data-card^=lfos]').count(), 0, 'inline LFO closes cleanly');
 await k('dock.fx').click();
 await settle();
-const had = await p.locator('.body.dv [data-slot]').count();
-await k('add.VERBLAB').click();
+const had = await p.locator('.body.dv .lg-cell.occupied').count();
+await p.locator('.body.dv .lg-empty').first().click();
+await p.locator('[data-lab="VERBLAB"]').click();
 await p.waitForTimeout(500);
-assert.equal(await p.locator('.body.dv [data-slot]').count(), had + 1, 'one press adds a lab');
+assert.equal(await p.locator('.body.dv .lg-cell.occupied').count(), had + 1, 'one press adds a lab');
 await p.keyboard.press('Meta+z');
 
 // ---- a pressed clip shows its notes, whatever was open, and shut too

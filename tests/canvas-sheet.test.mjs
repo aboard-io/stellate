@@ -58,6 +58,8 @@ class El extends EventTarget {
   replaceChildren(...kids){this.children=[]; this.append(...kids);}
   get textContent(){return this.children.map(c=>c.textContent??c).join('');}
   set textContent(t){this.replaceChildren(t);}
+  get childNodes(){return this.children;}
+  remove(){this.isConnected=false;}
   get lastChild(){return this.children.at(-1);}
   get firstChild(){return this.children[0];}
   removeAttribute(/** @type {string} */ k){Reflect.deleteProperty(this,k);}

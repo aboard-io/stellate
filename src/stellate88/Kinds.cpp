@@ -580,12 +580,7 @@ const char* jsTable() {
     for (const Def& d : DEFS) {
         js += std::string("  ") + d.name + ": { tip: '" + d.tip + "', cost: " + std::to_string(d.cost) + ", models: [";
         for (int m = 0; m < d.nModels; ++m) {
-            // Preserve the engine names used by saved NET patches while
-            // publishing the workstation's generic instrument labels.
             const char* label = d.models[m].name;
-            if (!std::strcmp(label, "DOBRO")) label = "RESONATOR";
-            if (!std::strcmp(label, "PIANET")) label = "PLUCKED REED";
-            if (!std::strcmp(label, "CLAVINET")) label = "CLAV";
             js += std::string(m ? ", '" : "'") + label + "'";
         }
         unsigned uni = 0;

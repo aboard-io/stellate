@@ -690,7 +690,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             // A second path through the bridge feet carries the lowest
             // wire motion even between the soundboard's narrow modes.
             const double direct = .52 / (1. + fs * fs / (260. * 260.));
-            const double lift = std::hypot(1., direct / std::max(.01, std::hypot(hr, hi)));
+            const double lift = s88m::hypot(1., direct / std::max(.01, s88m::hypot(hr, hi)));
             hr *= lift;
             hi *= lift;
         }

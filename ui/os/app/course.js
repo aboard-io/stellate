@@ -925,4 +925,16 @@ if (K) {
     K.out('= course ' + w); await K.WORDS.course([w], 'course ' + w); return true; });
   K.reset.push(() => { /* (a course outlives the console's session: it has its own) */ });
 }
+C.hints('course', () => {
+  const co = CO, p = ph();
+  if (!co || !p) return [];
+  /** @type {{ command: string, args: object, why: string }[]} */ const out = [];
+  if (p.check && !U.course.checked) out.push({ command: 'course.check', args: {}, why: 'Check your counterpoint against the species rules' });
+  const m = mendOf();
+  if (m) out.push({ command: 'course.mend', args: {}, why: 'Move the flagged note to clear the mark' });
+  if (canNext()) out.push({ command: 'course.next', args: {}, why: 'Your line holds — advance to the next phase' });
+  else if (p.task && p.choices.length > 0) out.push({ command: 'course.cantus', args: {}, why: 'Try another cantus firmus in this phase' });
+  if (p.task) out.push({ command: 'course.hear', args: { which: 'task' }, why: 'Hear your line together with the cantus' });
+  return out;
+});
 })();

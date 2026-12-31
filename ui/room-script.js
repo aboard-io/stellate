@@ -7,13 +7,13 @@
 (function (root) {
 'use strict';
 const msg = window.S88L10n.t;
-const { h, slider, menu, choice } = root.S88Plain, P = () => root.S88Spl, C = root.S88C, D = root.S88Doc, A = root.S88App, M = root.S88, clone = v => JSON.parse(JSON.stringify(v));
+const { h, slider, menu, choice } = root.S88Plain, P = () => root.S88Spl, C = root.S88C, D = root.S88Doc, A = root.S88App, M = root.S88, clone = (/** @type {unknown} */ v) => JSON.parse(JSON.stringify(v));
 const DRAFT = 's88.script-drafts', CSS = 'room-script.css';
 const { read, write } = root.S88Scripts, own = root.S88Scripts;
 const EMPTY = '# A script is read from the top down. This one says hello,\n# and sets the tempo of the song.\nsay "Hello"\nsong.bpm value=112\n';
-/** the machine's words are in capitals: said as a sentence */
-const plain = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); const m = s.match(/[a-z]/g), up = s.match(/[A-Z]/g); if ((up || []).length > (m || []).length * 2) s = s.toLowerCase(); if (/select a picture entrance/i.test(s)) return msg('script-there-is-no-picture-in-the'); s = s.replace(/^([a-z]+\.[a-zA-Z]+) refused: /i, (_, c) => msg('script-could-not-be-done', { command: c }) + ' '); return s.length > 220 ? s.slice(0, 200) + '\u2026' : s[0] ? (/^[a-z]+\.[a-zA-Z]/.test(s) ? s : s[0].toUpperCase() + s.slice(1)) : ''; };
-/** some of the library's instruments hand their design over as text */
+/** the machine's words are in capitals: said as a sentence @param {unknown} s */
+const plain = s => { let t = String(s || '').replace(/\s+/g, ' ').trim(); const m = t.match(/[a-z]/g), up = t.match(/[A-Z]/g); if ((up || []).length > (m || []).length * 2) t = t.toLowerCase(); if (/select a picture entrance/i.test(t)) return msg('script-there-is-no-picture-in-the'); t = t.replace(/^([a-z]+\.[a-zA-Z]+) refused: /i, (_, c) => msg('script-could-not-be-done', { command: c }) + ' '); return t.length > 220 ? t.slice(0, 200) + '\u2026' : t[0] ? (/^[a-z]+\.[a-zA-Z]/.test(t) ? t : t[0].toUpperCase() + t.slice(1)) : ''; };
+/** some of the library's instruments hand their design over as text @param {string} id @param {{ inst?: unknown }} a */
 const args = (id, a) => id === 'design.instrument' && a && typeof a.inst === 'string' ? { ...a, inst: JSON.parse(a.inst) } : a;
 const settingNames = {
   fx: () => msg('script-shared-effects'),
@@ -21,11 +21,14 @@ const settingNames = {
   eq: () => msg('script-equalizer'),
   chords: () => msg('script-chords')
 };
-const notesOf = t => (t.patterns || []).reduce((a, p) => a + p.notes.length, 0), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const notesOf = (/** @type {Track} */ t) => (t.patterns || []).reduce((a, p) => a + p.notes.length, 0), same = (/** @type {unknown} */ a, /** @type {unknown} */ b) => JSON.stringify(a) === JSON.stringify(b);
 
-/** what is different between two songs, in words: [{ text, t, tab }] */
+/** what is different between two songs, in words: [{ text, t, tab }] @param {Song} a @param {Song} b @param {{ nice: (v: unknown) => string }} g @param {string[]} cmds */
 function changes(a, b, g, cmds) {
-  const out = [], say = (text, t, tab) => out.push({ text, t, tab }), nice = g.nice;
+  /** @type {{ text: string, t?: number, tab?: string }[]} */
+  const out = [];
+  /** @param {string} text @param {number} [t] @param {string} [tab] */
+  const say = (text, t, tab) => out.push({ text, ...(t !== undefined ? { t } : {}), ...(tab !== undefined ? { tab } : {}) }), nice = g.nice;
   if (cmds.some(c => /^(song\.(init|put|load|new)|band\.newSong)$/.test(c)) && !same(a.tracks, b.tracks)) { say(msg('script-new-song', { name: nice(b.name || msg('script-untitled')), tracks: b.tracks.length, parts: b.sections.length, tempo: b.bpm })); return out; }
   if (a.name !== b.name) say(msg('script-the-song-is-called', { name: nice(b.name) })); if (a.bpm !== b.bpm) say(msg('script-the-tempo-is-it-was', { bpm: b.bpm, bpm2: a.bpm })); if (a.swing !== b.swing) say(msg('script-the-swing-changed'));
   if (a.key !== b.key || a.scale !== b.scale) say(msg('script-key', { key: C.fmt.key(b.key), scale: String(nice(typeof b.scale === 'number' ? (root.S88D.SCALES || [])[b.scale]?.name || '' : b.scale || '')).toLowerCase() }));
@@ -87,9 +90,14 @@ function editor({ src, changed, run }) {
   const Ide = root.S88Ide, ta = h('textarea', { spellcheck: false, autocapitalize: 'off', autocomplete: 'off', wrap: 'off', 'aria-label': msg('script-script'), 'data-k': 'script-text' }), code = h('pre', { 'aria-hidden': 'true' }), gut = h('div', { class: 'gut', 'aria-hidden': 'true' }), pop = h('div', { class: 'comp', role: 'listbox', id: 'spl-words', hidden: true, 'aria-label': msg('script-what-can-come-here') });
   const says = h('button', { type: 'button', class: 'errs', 'aria-live': 'polite', hidden: true, onclick: () => goLine((bad || note).line) }), page = h('div', { class: 'page' }, code, ta, pop), el = h('div', { class: 'ed', 'data-scroll': 'script' }, gut, page); let bad = null, note = null, timer = 0, items = [], at = 0, rep = 0;
   const narrow = matchMedia('(max-width: 820px)');
+  const syncScroll = () => {
+    if (ta.scrollTop) { el.scrollTop += ta.scrollTop; ta.scrollTop = 0; }
+    if (ta.scrollLeft) { if (!narrow.matches) el.scrollLeft += ta.scrollLeft; ta.scrollLeft = 0; }
+  };
   const wrap = () => {
     ta.wrap = narrow.matches ? 'soft' : 'off';
     if (narrow.matches) el.scrollLeft = ta.scrollLeft = 0;
+    syncScroll();
     pop.hidden = true;
   };
   wrap();
@@ -97,7 +105,9 @@ function editor({ src, changed, run }) {
   // The caret is in a transparent textarea. Measure its place in the matching
   // highlighted line, where a long word may have wrapped several times.
   function caret(row, column) {
-    const line = code.children[row], nodes = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    const line = code.children[row];
+    if (!line) return { x: 0, y: 0 };
+    const nodes = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
     for (let n = nodes.nextNode(); n; n = nodes.nextNode()) {
       if (column > n.length) { column -= n.length; continue; }
       const r = document.createRange();
@@ -108,7 +118,7 @@ function editor({ src, changed, run }) {
     }
     return { x: 0, y: line.offsetTop + line.offsetHeight };
   }
-  const draw = () => { const r = Ide.renderHighlightedHtml(ta.value, 'spl', 1, bad ? bad.line : 0, 0); code.innerHTML = r.codeHtml; gut.innerHTML = r.gutterHtml; };
+  const draw = () => { const r = Ide.renderHighlightedHtml(ta.value, 'spl', 1, bad ? bad.line : 0, 0); code.innerHTML = r.codeHtml; gut.innerHTML = r.gutterHtml; syncScroll(); };
   const show = (b, n) => { bad = b && b.line >= 0 ? b : null; note = !bad && n || null; says.hidden = !bad && !note; says.classList.toggle('note', !!note); if (note) says.textContent = msg('script-error-at-line', { line: note.line, error: note.text }); if (bad) says.textContent = bad.line ? msg('script-error-at-line', { line: bad.line, error: plain(bad.error) }) : plain(bad.error); draw(); };
   const check = () => { const r = Ide.analyze(ta.value, ta.value, 'full', null, 'SCRIPT', {}); show(r.ok ? null : { line: r.editorLine || r.line || 0, error: r.error }, Ide.notes(r.ok ? ta.value : '')[0]); };
   // (laid out one way, as the library's are; one undo takes it back)
@@ -116,16 +126,17 @@ function editor({ src, changed, run }) {
     const now = root.S88SplFmt.format(ta.value), line = ta.value.slice(0, ta.selectionStart).split('\n').length;
     if (now !== ta.value) { ta.focus(); ta.select(); put(now); goLine(Math.min(line, now.split('\n').length)); hide(); }
   };
-  const goLine = n => { const lines = ta.value.split('\n'), i = lines.slice(0, Math.max(0, n - 1)).reduce((a, l) => a + l.length + 1, 0); ta.focus(); ta.setSelectionRange(i, i + (lines[n - 1] || '').length); el.scrollTop = Math.max(0, narrow.matches ? (code.children[n - 1]?.offsetTop || 0) - 3 * lineH() : (n - 4) * lineH()); };
-  const lineH = () => parseFloat(getComputedStyle(code).lineHeight), hide = () => { pop.hidden = true; items = []; ta.removeAttribute('aria-activedescendant'); };
+  const goLine = n => { const lines = ta.value.split('\n'), i = lines.slice(0, Math.max(0, n - 1)).reduce((a, l) => a + l.length + 1, 0); ta.focus(); ta.setSelectionRange(i, i + (lines[n - 1] || '').length); el.scrollTop = Math.max(0, (code.children[n - 1]?.offsetTop ?? (n - 1) * lineH()) - 3 * lineH()); syncScroll(); };
+  const lineH = () => parseFloat(getComputedStyle(code).lineHeight) || 24, hide = () => { pop.hidden = true; items = []; ta.removeAttribute('aria-activedescendant'); };
   const put = (text, back = 0) => { if (back) ta.setSelectionRange(ta.selectionStart - back, ta.selectionEnd); if (!document.execCommand('insertText', false, text)) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } };
   const take = i => { const x = items[i]; hide(); if (x) { ta.focus(); put(x.insert, x.replace || 0); hide(); } };
   function suggest(force) { const pos = ta.selectionStart; if (pos !== ta.selectionEnd) return hide(); const r = Ide.getCompletions(ta.value, pos, ta.value, '', 'SCRIPT', 'spl'); if (!force && !r.word) return hide(); items = r.items.filter(x => x.insert).slice(0, 8); if (!items.length) return hide(); at = 0; rep = r.word.length;
     const line = ta.value.slice(0, pos).split('\n'), px = parseFloat(getComputedStyle(code).fontSize) * 0.602; pop.replaceChildren(...items.map((x, i) => h('div', { role: 'option', id: 'spl-w' + i, 'aria-selected': String(!i), onpointerdown: e => { e.preventDefault(); take(i); } }, h('b', null, x.label), h('small', null, plain(x.doc || (x.sig !== x.label ? x.sig : '') || '')))));
-    const column = line.at(-1).length, point = narrow.matches && caret(line.length - 1, column);
+    const column = line.at(-1).length, point = caret(line.length - 1, column);
     pop.hidden = false; const y = point ? point.y : line.length * lineH() + 12, left = Math.max(0, (point ? point.x : column * px) - rep * px); pop.style.top = (y + pop.offsetHeight > Math.max(page.clientHeight, el.scrollTop + el.clientHeight) && y > pop.offsetHeight + lineH() ? y - pop.offsetHeight - lineH() - 4 : y) + 'px'; pop.style.left = Math.min(left, Math.max(0, el.clientWidth + el.scrollLeft - pop.offsetWidth - 60)) + 'px'; ta.setAttribute('aria-activedescendant', 'spl-w0'); }
+  ta.addEventListener('scroll', syncScroll);
   ta.addEventListener('input', e => { bad = null; draw(); changed(ta.value); clearTimeout(timer); timer = setTimeout(check, 350); if (e.inputType && /^insertText|^delete/.test(e.inputType)) suggest(); else hide(); });
-  ta.addEventListener('blur', () => setTimeout(hide, 120)); ta.addEventListener('click', hide);
+  ta.addEventListener('blur', () => setTimeout(hide, 120)); ta.addEventListener('click', () => { syncScroll(); hide(); });
   ta.addEventListener('keydown', e => { const cmd = e.metaKey || e.ctrlKey; e.stopPropagation(); // (the page's own keys play notes and leave the room: not while a script is being typed)
     if (!pop.hidden) { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); at = (at + d + items.length) % items.length; [...pop.children].forEach((c, i) => { c.setAttribute('aria-selected', String(i === at)); if (i === at) c.scrollIntoView({ block: 'nearest' }); }); ta.setAttribute('aria-activedescendant', 'spl-w' + at); return; } if ((e.key === 'Enter' || e.key === 'Tab') && !cmd) { e.preventDefault(); take(at); return; } if (e.key === 'Escape') { hide(); return; } if (/^Arrow|Home|End/.test(e.key)) hide(); }
     if (e.shiftKey && e.altKey && e.code === 'KeyF') { e.preventDefault(); tidy(); }

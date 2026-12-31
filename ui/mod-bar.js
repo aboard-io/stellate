@@ -65,7 +65,7 @@ function chip(src) {
     const { t, pad, tr } = whose(); if (src === ROD) e.style.display = reached(tr) ? '' : 'none';
     const p = V.sound({ t, pad }), l = p?.lfo?.[i] || M.DEFAULTS.lfo, none = !p || tr.mode === 4;
     const n = none ? 0 : (p.mod || []).filter(r => V.uses(r, src)).length;
-    const now = [W.S88L10n.lang(), t, pad, tr?.name, n, none, i >= 0 && W.S88Moving?.chosen(t, pad) === i, i >= 0 && JSON.stringify(l)].join('|');
+    const now = [W.S88L10n.lang(), t, pad, tr?.name, n, none, !!U.modOpen && U.modOpen.t === t, i >= 0 && W.S88Moving?.chosen(t, pad) === i, i >= 0 && JSON.stringify(l)].join('|');
     if (now === key) return;
     key = now;
     name.replaceChildren(...(i >= 0 ? [h('i', null, msg('mod-lfo') + ' '), String(i + 1)] : [V.name(src)]));

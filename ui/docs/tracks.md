@@ -148,7 +148,7 @@ To play a track through a bus:
 
 1. Press X to open the mixer, and click **Bus** after the last strip.
    A strip for the bus appears between the tracks and the master.
-2. Click **Master** at the top of the strip of a track.
+2. Click **Main** at the top of the strip of a track.
 3. Choose the bus in the menu.
    The track now goes to the bus, and the bus goes to the master.
 

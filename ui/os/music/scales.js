@@ -60,8 +60,9 @@ const shelved = (song, text) => {
   // A text command can arrive before the full theory browser has been opened.
   // Let private records and the loaded shelf win over the generator's compact copy.
   const pitch = [...W.records(song, 'scale'), ...W.records(song, 'tuning')];
-  if (!W.all('scale').length && root.S88TheoryShelf) {
-    for (const r of root.S88TheoryShelf.list) if (/^(scale|tuning)\//.test(r.id)) pitch.push(/** @type {WorldThing} */ (r));
+  const shelf = root.S88TheoryShelf?.list;
+  if (!W.all('scale').length && shelf) {
+    for (const r of shelf) if (/^(scale|tuning)\//.test(r.id)) pitch.push({ ...r, period: r.period ?? 1200 });
   }
   const of = pitch.filter((/** @type {any} */ x) => x.steps?.length > 2 && (!kin || x.id.includes(kin[1])));
   const x = of.find((/** @type {any} */ v) => v.id === text || plain(v.name) === t) || of.find((/** @type {any} */ v) => plain(v.name).split(' ').join('') === t.split(' ').join('')) || of.find((/** @type {any} */ v) => plain(String(v.id).split('/').pop() || '') === t);

@@ -11,7 +11,7 @@ const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gestur
 
 /** what is in the menu that is open, or null */
 const read = p => p.evaluate(() => {
-  const box = document.querySelector('.pl-pop:last-of-type');
+  const box = document.querySelector('.pl-pop:last-of-type .pl-sub:last-of-type') || document.querySelector('.pl-pop:last-of-type');
   if (!box) return null;
   const rows = [];
   for (const e of box.children) {
@@ -82,9 +82,9 @@ for (const [size, viewport] of [['desk', { width: 1440, height: 900 }], ['phone'
   const go = async at => { await p.evaluate(a => window.S88App.nav.open(a), at).catch(() => {}); await p.waitForTimeout(700); };
   await buttons(p, size + ' song');
   const song = small ? '[data-k=song-name]' : '[data-k=song]';
-  await through(p, song, size + ' song menu', /^Language/);
-  await through(p, song, size + ' song menu', /^Note nam/);
-  await through(p, song, size + ' song menu', /^Shortcuts/);
+  await through(p, song, size + ' song menu', /^Settings$/, /^Language/);
+  await through(p, song, size + ' song menu', /^Settings$/, /^Note nam/);
+  await through(p, song, size + ' song menu', /^Settings$/, /^Shortcuts/);
   await through(p, song, size + ' song menu', /^Previous/);
   await right(p, '.surface .track[data-t="1"] .rh, .surface .track[data-t="1"]', size + ' track');
   await right(p, '.surface .cell, .surface [data-k^=cell]', size + ' cell');

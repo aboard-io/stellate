@@ -349,6 +349,8 @@ say f"{song.name}, {song.bpm} beats a minute"
 
 Listen for the five notes of the bass line under chords that fall between the beats. In a line, a digit is a degree of the scale, `-` holds it and `.` is a rest.
 
+You can also drive the Genre Editor directly by command: `design.genre.blank` (or `design.genre.open`), `design.genre.pick` (accepting names like `f="mode" value="DOR"` as well as indices), `design.genre.prog.add`, `design.genre.tune.set`, `design.genre.beat.hit`, `design.genre.save`, and `design.genre.make`.
+
 ## Notes
 
 - Every genre has four players: drums, a low part, a middle part and a lead. It can add six more, so a choir in many parts or a gamelan is only suggested.

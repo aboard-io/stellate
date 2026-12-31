@@ -197,3 +197,59 @@ interface HeadlessHarness {
   statusPatch?: object | undefined;
   replyOverride?: ((cmd: string, args: unknown[]) => unknown) | undefined;
 }
+
+interface HeadlessComposeTrack extends HeadlessTrack {
+  level?: number;
+  pan?: number;
+  sends?: number[];
+  inserts?: { keyPad?: number }[];
+  patch?: {
+    name?: string;
+    ops?: { wave?: number; pos?: number }[];
+    sampler?: { regions: HeadlessSampleRegion[] };
+  };
+  patterns?: { name?: string; len?: number; mangles?: unknown[]; lanes?: unknown[]; notes?: { s: number; n: number; l?: number; v?: number; o?: number; p?: number; c?: number; r?: number; g?: number; a?: number; w?: string; ph?: string; x?: { b?: number[] } }[] }[];
+}
+interface HeadlessComposeSong extends HeadlessSong {
+  key?: number;
+  scale?: string;
+  tuning?: { name?: string; scale?: number[]; keyed?: number };
+  theory?: { scale?: string };
+  meter?: { num: number; den: number; groups?: number[]; cycleName?: string; step?: number };
+  curScene?: number;
+  play?: unknown;
+  mix?: { comp?: number; consoleOn?: number; dither?: number };
+  sections: (HeadlessSection & { transition?: { mode?: string } })[];
+  tracks: HeadlessComposeTrack[];
+}
+interface HeadlessComposeModel {
+  song: HeadlessComposeSong;
+}
+interface HeadlessTheoryRecord {
+  id: string;
+  name: string;
+  steps?: number[];
+  keys?: number[];
+  pulses?: number;
+  groups?: number[];
+  step?: number;
+  triple?: boolean;
+}
+interface HeadlessTheoryShelfApi {
+  get(id: string): HeadlessTheoryRecord | undefined;
+}
+interface HeadlessWorldApi {
+  meter(r: HeadlessTheoryRecord | undefined): { num: number; den: number; groups?: number[]; cycleName?: string; step?: number };
+  keys(r: { steps?: number[]; keys?: number[] }): string[];
+  tuning(r: { name?: string; steps?: number[]; keys?: string[] | number[] }): { name?: string; scale?: number[]; keyed?: number };
+  degree(r: { steps?: number[]; keys?: string[] | number[] }, d: number): number;
+}
+interface HeadlessComposeWin {
+  S88C: {
+    exec(id: string, args?: object, opts?: object): unknown;
+    run(id: string, args?: object): Promise<{ ok: boolean; why?: string; value?: unknown }>;
+    get(id: string): { value?: { def?: number }; min?: number; max?: number } | undefined;
+  };
+  S88Schema: { validate(song: object): string[] };
+  S88Edits: { sceneOf(song: HeadlessSong, k: number): HeadlessScene };
+}

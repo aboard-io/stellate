@@ -1,6 +1,7 @@
 /** Zero-based degree paths on the tonic and the second resting point. */
 export type MaqamPhase = 'open' | 'explore' | 'resolve';
 
+/** Arabic maqam scale, reference intonation, and melodic path builder. */
 export interface Maqam {
   /** Canonical theory record, e.g. scale/arab/bayati. */
   readonly id: string;

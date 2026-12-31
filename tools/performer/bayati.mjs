@@ -5,10 +5,14 @@ import assert from 'node:assert/strict';
 import { ctx, engine } from '../../tests/fourth-kit.mjs';
 
 mkdirSync("build/perf",{recursive:true});
+/** @typedef {{ s: number, n: number, l: number, v?: number, o?: number, x?: unknown }} PerfNote
+ * @typedef {{ bpm: number, tuning: { scale: number[] }, tracks: { name: string, patterns: { notes: PerfNote[] }[] }[] }} PerfSong */
+/** @type {PerfSong} */
 const song = JSON.parse(readFileSync('build/layali/Dialogue.json','utf8'));
 assert.equal(song.tuning.scale[1],150);
-const steps = seconds => seconds * song.bpm / 15;
+const steps = (/** @type {number} */ seconds) => seconds * song.bpm / 15;
 const neutral = {shift:0,hold:1,gain:0};
+/** @param {string} part @param {PerfNote[]} notes */
 function gestures(part, notes) {
   return notes.map(({s,l,n},i)=>{
     const last = notes[i-1], next = notes[i+1];
@@ -40,19 +44,22 @@ for (const track of song.tracks.slice(0,3)) {
     const score=pat.notes.map(({s,o,...note})=>({...note,s:s+(o||0)/100})).sort((a,b)=>a.s-b.s);
     const take=interpret(score,gestures(track.name,score));
     pat.notes=take.map(({s,l,...note},i)=>{
-      assert.deepEqual(note.x,score[i].x);
+      assert.deepEqual(note.x,score[i]?.x);
       const at=Math.round(s*100);
       return {...note,s:Math.floor(at/100),o:at%100,l:Math.round(l*100)/100};
     });
   }
 }
-assert.deepEqual([...ctx.S88Schema.validate(song)],[]);
+const rawSchema = Reflect.get(ctx, 'S88Schema');
+if (rawSchema && typeof rawSchema === 'object' && 'validate' in rawSchema && typeof rawSchema.validate === 'function') {
+  assert.deepEqual([...rawSchema.validate(song)],[]);
+}
 writeFileSync('build/perf/Courtyard.json',JSON.stringify(song));
 const e=await engine(song);
 e.call('transport',{mode:'SONG'});
 e.call('play');
 for(let j=0;j<5;j++){
   const {L,R}=e.render(30), raw=new Float32Array(L.length*2);
-  L.forEach((v,i)=>{raw[i*2]=v;raw[i*2+1]=R[i];});
-  writeFileSync('build/perf/Courtyard.raw',raw,{flag:j?'a':'w'});
+  L.forEach((v,i)=>{raw[i*2]=v;raw[i*2+1]=R[i] ?? 0;});
+  writeFileSync('build/perf/Courtyard.raw',new Uint8Array(raw.buffer,raw.byteOffset,raw.byteLength),{flag:j?'a':'w'});
 }

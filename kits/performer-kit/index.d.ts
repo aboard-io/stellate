@@ -9,6 +9,7 @@ export interface Gesture {
   /** Positive duration multiplier up to 8. */
   readonly hold: number;
 }
+/** Interpreted note with adjusted onset, duration, and velocity. */
 export type Played<T> = Omit<T,'s'|'l'|'v'> & {s:number; l:number; v?:number};
 /**
  * Supply structured-cloneable notes with absolute sixteenth-note s (>=0), positive l,

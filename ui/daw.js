@@ -285,27 +285,32 @@ const standMenu = (el, t) => {
 const trackMenu = (el, t) => {
   const { tracks } = S(), tr = tracks[t], to = msg('daw-name'), own = TR.midiInto(t) < 0, drums = tr.mode === 3;
   const move = by => () => TR.moveTrack(t, t + by);
-  menu(el, [
+  const soundItems = [
     ...LENT.enter && own ? trackRooms(t) : [],
-    window.S88Bench.item({t}),
-    // (one that plays another's instrument: that one has the sound, and all that is done to it)
-    ...own ? [
-      { label: drums ? msg('daw-replace-kit') : msg('daw-change-the-sound-item'), go: () => { U.t = t; paint(); U.toSounds(); } },
-      ...alikeItems(t)
-    ] : [TR.openInto(t)],
+    window.S88Bench.item({ t }),
+    ...own ? alikeItems(t) : [],
     { label: msg('midi-to') + '…', go: () => TR.midiMenu(el, t) },
     ...own && tr.mode !== 4 && tr.host?.id !== 'tabletop' ? [{ label: tr.host?.id === 'stand' ? msg('stand-plays', { name: standName(t) }) : msg('stand-put') + '…', go: () => standMenu(el, t) }] : [],
+    ...own ? [{ label: msg('daw-microphone-item'), go: () => micMenu(el, t) }] : [],
+  ].filter(Boolean);
+  const perfItems = window.S88Performance.trackItems(helpers(), t).filter(Boolean);
+  menu(el, [
     ...own ? [
+      { label: drums ? msg('daw-replace-kit') : msg('daw-change-the-sound-item'), go: () => { U.t = t; paint(); U.toSounds(); } },
       { label: msg('daw-change-over-the-song'), go: () => X.laneMenu(el, t) },
-      { label: msg('daw-microphone-item'), go: () => micMenu(el, t) }
-    ] : [],
+      { label: msg('tabs-sound'), items: soundItems },
+    ] : [
+      TR.openInto(t),
+      { label: msg('midi-to') + '…', go: () => TR.midiMenu(el, t) },
+    ],
     '-',
-    { label: msg('daw-rename'), go: () => ask(el, to, nice(tr.name), v => edit([O.set(['tracks', t, 'name'], v)], 'RENAME')) },
     { label: msg('daw-duplicate'), off: tracks.length >= A.maxTracks(), go: () => act('track.duplicate', { t }) },
-    { label: msg('daw-move-up'), off: !t, go: move(-1) },
-    { label: msg('daw-move-down'), off: t >= tracks.length - 1, go: move(1) },
-    '-',
-    ...window.S88Performance.trackItems(helpers(), t),
+    { label: msg('daw-rename'), go: () => ask(el, to, nice(tr.name), v => edit([O.set(['tracks', t, 'name'], v)], 'RENAME')) },
+    { label: msg('studio-track'), items: [
+      { label: msg('daw-move-up'), off: !t, go: move(-1) },
+      { label: msg('daw-move-down'), off: t >= tracks.length - 1, go: move(1) },
+      ...perfItems.length ? ['-', ...perfItems] : [],
+    ] },
     '-',
     { label: msg('app-delete'), bad: true, off: tracks.length < 2, go: () => removeTrack(el, t) }
   ], { label: nice(tr.name) });
@@ -475,6 +480,8 @@ function work(tab, box, only = '') {
 /** modules another file adds to a tab (ui/daw-mixing.js and its like): plug('mix', (g) => [modules]). They come after the tab's own, in the order they are plugged */
 const PLUGS = {}, plug = (tab, fn) => { (PLUGS[tab] = PLUGS[tab] || []).push(fn); }, plugged = tab => (PLUGS[tab] || []).flatMap(f => f(LENT) || []).filter(Boolean); let LENT = null;
 plug('video', g => window.S88DawVideo.modules(g)); // (ui/daw-video.js waits for it)
+plug('mix', g => (S().buses || []).length ? window.S88DawFreeForm.mixModules(g) : []); // (ui/daw-freeform.js waits for it)
+plug('sound', g => S().tracks[g.U.t]?.free ? window.S88DawFreeForm.soundModules(g) : []);
 /** a tab's modules with those plugged into it: each at the end, or before the first whose id starts with its `before` */
 const withPlugs = (l, tab) => { const out = l.filter(Boolean), more = plugged(tab); for (const m of more) { const i = m.first ? Math.min(1, out.length) : m.before ? out.findIndex(x => String(x.id || '').startsWith(m.before) && !more.includes(x)) : -1; if (i < 0) out.push(m); else out.splice(i, 0, m); } return out; };
 const card = (title, ...kids) => h('div', { class: 'card' }, title && h('h3', null, title), kids);
@@ -1021,7 +1028,7 @@ async function openPage() {
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
   Z = window.S88DawParts({ get TR() { return TR; }, U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon, ask, busName, busColor });
   N = window.S88DawNotes({ drumLevel: (t, pad) => TR.drumLevel(t, pad), U, nice, color, act, play, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });
-  X = window.S88DawRows({ get TR() { return TR; }, U, wideOf, nice, color, busName, busColor, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, padsOf, K });
+  X = window.S88DawRows({ get TR() { return TR; }, U, wideOf, nice, color, busName, busColor, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, padsOf, fxName, K });
   Doc.listeners.push((why, ops) => {
     if (was && (why === 'load' || why === 'undo' || why === 'redo' || ops.some(o => !o.path.length))) window.S88Hold.finish();
   });

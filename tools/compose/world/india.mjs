@@ -1,6 +1,7 @@
 // Cents here are choices for these two performances. The scale degree
 // names and ascending/descending vocabularies come from the theory shelf.
 // The tonic, major third and fifth are held near the ratios 1, 5/4, 3/2.
+/** @param {(t: number, s: number, d: number, l: number, v?: number) => void} note @param {number} track @param {number} bar @param {[number | null, number, number?][]} phrase @param {number} force @param {number} [gate] */
 function play(note,track,bar,phrase,force,gate=.94){
   let s=0;
   for(const [d,l,accent=0] of phrase){
@@ -14,9 +15,11 @@ const yaman={
   id:'yaman', title:'First Lamps', scale:'north-india/yaman', tonic:60,
   bpm:90, bars:16, cents:[0,204,386,590,702,884,1088],
   parts:[['Sitar',74,-8],['Sarangi',60,17],['Harmonium',37,-18],['World kit',65,4]],
+  /** @param {{ note: (t: number, s: number, d: number, l: number, v?: number) => void, drum: (t: number, s: number, p: number, v?: number) => void }} w */
   write({note,drum}){
     // Low Ni rising past Sa to Re and Ga, echoed by the bow. The final
     // turn is repeated three times and lands on Sa with the low drum.
+    /** @type {[number, [number | null, number, number?][]][]} */
     const lines=[
       [0,[[-1,3],[1,2],[2,7,9],[1,1],[2,3]]],
       [0,[[3,2],[2,4],[1,2],[-1,2],[0,5]]],
@@ -59,9 +62,14 @@ const hamsadhwani={
   id:'hamsadhwani', title:'Wingbeats', scale:'south-india/hamsadhwani', tonic:62,
   bpm:116,bars:16,cents:[0,204,386,702,1088],
   parts:[['Flute',68,-12],['Violin',68,14],['Mridangam kit',66,0]],
+  /** @param {{ note: (t: number, s: number, d: number, l: number, v?: number) => void, drum: (t: number, s: number, p: number, v?: number) => void }} w */
   write({note,drum}){
     // Eight beats over two bars. Flute calls, violin answers, then both
     // converge in octaves on a threefold cadence.
+    /** @type {[number | null, number, number?][][]} */
+    /** @type {[number | null, number][]} */
+    const motif = [[4,1],[3,1],[2,1],[1,2]];
+    /** @type {[number | null, number, number?][][]} */
     const lines=[
       [[0,2],[1,1],[2,3],[1,1],[2,1],[3,2],[4,2],[5,4]],
       [[4,1],[5,1],[4,2],[3,3],[2,1],[1,2],[2,1],[1,1],[0,4]],
@@ -77,17 +85,17 @@ const hamsadhwani={
       [[7,1],[6,1],[5,2],[4,1],[3,1],[2,2],[1,1],[2,1],[1,2],[0,4]],
       [[0,2],[1,1],[2,3],[1,1],[2,1],[3,2],[4,2],[5,4]],
       [[6,2],[7,2],[6,1],[5,1],[4,2],[3,2],[4,2],[5,4]],
-      [[null,1],...Array.from({length:3},()=>[[4,1],[3,1],[2,1],[1,2]]).flat()],
+      [[null,1],...motif,...motif,...motif],
       [[0,12,14]]
     ];
     for(const [b,phrase] of lines.entries()){
-      const t=[0,0,1,1,0,1,0,1,0,1,0,1,0,0,0,0][b];
+      const t=[0,0,1,1,0,1,0,1,0,1,0,1,0,0,0,0][b] ?? 0;
       play(note,t,b,phrase,85+b%3*3,t ? .98 : .89);
-      if(b>=12)play(note,1,b,phrase.map(([d,l])=>[d===null?null:d-5,l]),78);
+      if(b>=12)play(note,1,b,phrase.map(([d=null,l=1])=>[d===null?null:d-5,l]),78);
       else if(b>=4)note(1-t,b*16,b%2?3:0,6,59);
       const pattern=b%2?[[0,7],[2,3],[4,1],[7,6],[8,0],[10,4],[12,2],[14,3],[15,6]]:
         [[0,0],[3,6],[4,1],[6,3],[8,5],[10,4],[12,0],[14,1]];
-      for(const [s,pad] of pattern){
+      for(const [s = 0, pad = 0] of pattern){
         if(b===15&&s>0)continue;
         drum(2,16*b+s,pad,s===0?106:s%4===0?88:65);
       }

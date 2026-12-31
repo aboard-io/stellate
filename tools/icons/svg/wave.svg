@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>wave</title>
+  <path d="M2.5 12c2.2-6 4.8-6 7 0s4.8 6 7 0c1-2.7 2.2-4 5-4" opacity="0.4" style="stroke:var(--accent,#0b7fc4)"/>
+  <path d="M2.5 12c2.5-6 6-6 9.5 0s7 6 9.5 0"/>
+</svg>

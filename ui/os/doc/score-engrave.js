@@ -208,8 +208,8 @@ function clefRange(/** @type {{ sign: string, line: number, octaveChange?: numbe
 function keyAccMap(/** @type {number} */ fifths) {
   /** @type {Record<string, number>} */
   const map = { C: 0, D: 0, E: 0, F: 0, G: 0, A: 0, B: 0 };
-  if (fifths > 0) for (let i = 0; i < Math.min(7, fifths); ++i) map[SHARP_ORDER[i]] = 1;
-  else if (fifths < 0) for (let i = 0; i < Math.min(7, -fifths); ++i) map[FLAT_ORDER[i]] = -1;
+  if (fifths > 0) for (let i = 0; i < Math.min(7, fifths); ++i) { const s = SHARP_ORDER[i]; if (s) map[s] = 1; }
+  else if (fifths < 0) for (let i = 0; i < Math.min(7, -fifths); ++i) { const f = FLAT_ORDER[i]; if (f) map[f] = -1; }
   return map;
 }
 
@@ -382,7 +382,13 @@ function drawRest(/** @type {Set<string>} */ defs, /** @type {string} */ idP, /*
   const name = type === 'whole' ? 'restWhole' : type === 'half' ? 'restHalf' : type === 'quarter' ? 'restQuarter' : type === '32nd' ? 'rest32nd' : type === '16th' ? 'rest16th' : 'rest8th';
   const ry = type === 'whole' ? topY + sp + vShift * sp : topY + 2 * sp + vShift * sp;
   const b = glyphBox(name);
-  let g = useGlyph(defs, idP, name, cx - b.cx * sp, ry, sp, col);
+  let g = '';
+  if ((type === 'whole' || type === 'half') && (ry < topY - 0.1 || ry > topY + 4 * sp + 0.1)) {
+    const ext = engDef('legerLineExtension', 0.4) * sp;
+    const lw = f2(engDef('legerLineThickness', 0.16) * sp);
+    g += `<line x1="${f2(cx - b.w * 0.5 * sp - ext)}" y1="${f2(ry)}" x2="${f2(cx + b.w * 0.5 * sp + ext)}" y2="${f2(ry)}" stroke="${col}" stroke-width="${lw}"/>`;
+  }
+  g += useGlyph(defs, idP, name, cx - b.cx * sp, ry, sp, col);
   const dotY = topY + 1.5 * sp + vShift * sp;
   const dotB = glyphBox('augmentationDot');
   for (let i = 0; i < dots; ++i) {
@@ -390,6 +396,61 @@ function drawRest(/** @type {Set<string>} */ defs, /** @type {string} */ idP, /*
     g += useGlyph(defs, idP, 'augmentationDot', dx - dotB.cx * sp, dotY, sp, col);
   }
   return g;
+}
+
+/** @typedef {{ d: number, y: number, alter: number, accNeeded?: boolean, caut?: boolean }} EngraveMappedHead */
+/** Second-interval horizontal chord head offsets (touching shared stem thickness). */
+function computeHeadOff(/** @type {EngraveMappedHead[]} */ mapped, /** @type {number} */ dir, /** @type {{ headStep: number }} */ hm) {
+  const headOff = mapped.map(() => 0);
+  if (mapped.length > 1) {
+    const step = hm.headStep;
+    if (dir < 0) {
+      for (let i = 1; i < mapped.length; ++i) {
+        const cur = mapped[i], prev = mapped[i - 1];
+        if (cur && prev && cur.d - prev.d <= 1 && headOff[i - 1] === 0) headOff[i] = step;
+      }
+    } else {
+      for (let i = mapped.length - 2; i >= 0; --i) {
+        const cur = mapped[i], next = mapped[i + 1];
+        if (cur && next && next.d - cur.d <= 1 && headOff[i + 1] === 0) headOff[i] = -step;
+      }
+    }
+  }
+  return headOff;
+}
+
+/** Accidental horizontal collision packing (sorted top-to-bottom) with exact SMuFL extents. */
+function computeAccPos(/** @type {EngraveMappedHead[]} */ mapped, /** @type {number[]} */ headOff, /** @type {number} */ x, /** @type {number} */ rx, /** @type {number} */ sp) {
+  const accItems = mapped.filter(m => m.accNeeded);
+  accItems.sort((a, b) => a.y - b.y);
+  /** @type {number[][]} */
+  const accCols = [];
+  const accPos = new Map();
+  const minHeadX = Math.min(...headOff) - rx;
+  const pLeftW = 0.14 + glyphBox('accidentalParensLeft').w;
+  const pRightW = 0.14 + glyphBox('accidentalParensRight').w;
+  let colEdge = x + minHeadX;
+  const placed = accItems.map(am => {
+    const gName = ACC_GLYPH[am.alter] || 'accidentalNatural';
+    const ab = glyphBox(gName);
+    const halfL = (ab.w * 0.5 + (am.caut ? pLeftW : 0)) * sp;
+    const halfR = (ab.w * 0.5 + (am.caut ? pRightW : 0)) * sp;
+    let colIdx = 0;
+    while (colIdx < accCols.length && accCols[colIdx]?.some(oy => Math.abs(oy - am.y) < sp * 2.15)) ++colIdx;
+    (accCols[colIdx] ??= []).push(am.y);
+    return { am, colIdx, halfL, halfR, ab };
+  });
+  let leftEdge = colEdge;
+  for (let ci = 0; ci < accCols.length; ++ci) {
+    const inCol = placed.filter(p => p.colIdx === ci);
+    const maxR = Math.max(...inCol.map(p => p.halfR));
+    const maxL = Math.max(...inCol.map(p => p.halfL));
+    const cx = colEdge - maxR - sp * 0.32;
+    for (const p of inCol) accPos.set(p.am, { cx, halfL: p.halfL, halfR: p.halfR, ab: p.ab });
+    colEdge = cx - maxL;
+    leftEdge = colEdge;
+  }
+  return { accPos, leftEdge };
 }
 
 function drawTimeSig(/** @type {Set<string>} */ defs, /** @type {string} */ idP, /** @type {number} */ cx, /** @type {number} */ topY, /** @type {number} */ num, /** @type {number} */ den, /** @type {number} */ sp, /** @type {string} */ col) {
@@ -468,11 +529,6 @@ function ghostMark(/** @type {string} */ kind, /** @type {string} */ dur, /** @t
 }
 
 // ======================================================================= Velocity & ScoreDoc Normalization
-const velToDyn = (/** @type {number} */ vel) => {
-  const v = clamp(Math.round(Number(vel) || 100), 1, 127);
-  return v < 36 ? 'pp' : v < 56 ? 'p' : v < 76 ? 'mp' : v < 96 ? 'mf' : v < 114 ? 'f' : 'ff';
-};
-
 /** Normalize either a full ScoreDoc or { staves, bars } window inputs into a unified engraving model */
 function normalizeInput(/** @type {any} */ input, /** @type {any} */ opts = {}) {
   if (Array.isArray(input)) {
@@ -945,25 +1001,69 @@ function layout(input, opts) {
         names.set(tick, name);
       }
     }
-    const hasAccAt = new Map(), words = new Map();
+    const hasAccAt = new Map(), words = new Map(), leftReqAt = new Map(), rightReqAt = new Map();
+    const { topD: barTopD } = clefRange(staffPrep[0].clefs[bi]);
     for (const spItem of staffPrep) {
+      const stDrums = spItem.st.drums;
+      const cTopD = clefRange(spItem.clefs[bi]).topD ?? barTopD;
       for (const vSegs of spItem.byBar[bi]) {
         for (const sg of vSegs) {
           ticks.add(sg.p);
-          if (!sg.rest && sg.c) {
+          if (sg.rest) {
+            const restName = sg.type === 'whole' ? 'restWhole' : sg.type === 'half' ? 'restHalf' : sg.type === 'quarter' ? 'restQuarter' : sg.type === '32nd' ? 'rest32nd' : sg.type === '16th' ? 'rest16th' : 'rest8th';
+            const rb = glyphBox(restName);
+            const halfW = Math.max(0.55, rb.w * 0.5) * sp;
+            const dotExt = sg.dot ? (0.42 + sg.dot * 0.52) * sp : 0;
+            leftReqAt.set(sg.p, Math.max(leftReqAt.get(sg.p) || 0, halfW + sp * 0.2));
+            rightReqAt.set(sg.p, Math.max(rightReqAt.get(sg.p) || 0, halfW + dotExt + sp * 0.2));
+            continue;
+          }
+          if (sg.c) {
+            const notes = sg.c.notes.slice().sort((a, b) => a.n - b.n);
             if (showChords && spItem === staffPrep[0] && sg.p === sg.c.a) {
-              const hm = sg.c.notes.find(q => q.harmony && !q.over)?.harmony;
+              const hm = notes.find(q => q.harmony && !q.over)?.harmony;
               if (hm) {
                 const suffix = hm.kind === 'minor' ? 'm' : hm.kind === 'major' ? '' : hm.kind || '';
                 names.set(sg.p, chordText(hm.root + suffix + (hm.bass ? '/' + hm.bass : '')));
               }
             }
-            // Check if any note in chord needs an accidental estimate for spacing
-            const nCnt = sg.c.notes.length;
-            if (showLyrics && sg.p === sg.c.a) for (const n of sg.c.notes) {
+            const nCnt = notes.length;
+            if (showLyrics && sg.p === sg.c.a) for (const n of notes) {
               if (n.w) words.set(sg.p, Math.max(words.get(sg.p) || 0, sp * (.7 + n.w.length * .56)));
             }
-            if (nCnt > 1 || !spItem.st.drums) hasAccAt.set(sg.p, Math.max(hasAccAt.get(sg.p) || 0, nCnt > 1 ? 1.2 : 0.7));
+            const hm = headMetrics(sg.type, '', sp, 1);
+            const attack = sg.p === sg.c.a && !notes[0]?.over;
+            let hasSecond = false;
+            /** @type {number[]} */
+            const accYs = [];
+            let prevD = -1e9;
+            for (const q of notes) {
+              const d = stDrums ? q.n : (q.written ? diatonicAbs(q.written.step, q.written.octave) : q.n);
+              if (prevD > -1e8 && d - prevD <= (stDrums ? 2 : 1)) hasSecond = true;
+              prevD = d;
+              if (attack && q.accidental) accYs.push((cTopD - d) * sp * 0.5);
+            }
+            let accColsN = 0;
+            if (accYs.length) {
+              accYs.sort((a, b) => a - b);
+              /** @type {number[][]} */
+              const colsY = [];
+              for (const ay of accYs) {
+                let ci = 0;
+                while (ci < colsY.length && colsY[ci].some(oy => Math.abs(oy - ay) < sp * 2.15)) ++ci;
+                (colsY[ci] ??= []).push(ay);
+              }
+              accColsN = colsY.length;
+              hasAccAt.set(sg.p, Math.max(hasAccAt.get(sg.p) || 0, accColsN));
+            } else if (nCnt > 1 && !stDrums) {
+              hasAccAt.set(sg.p, Math.max(hasAccAt.get(sg.p) || 0, 0.4));
+            }
+            const secondExt = hasSecond ? hm.headStep : 0;
+            const accExt = accColsN ? accColsN * sp * 1.25 + sp * 0.35 : 0;
+            const dotExt = sg.dot ? (0.48 + sg.dot * 0.52) * sp : 0;
+            const flagExt = (sg.type === 'eighth' || sg.type === '16th' || sg.type === '32nd') ? sp * 0.8 : 0;
+            leftReqAt.set(sg.p, Math.max(leftReqAt.get(sg.p) || 0, hm.rx + secondExt + accExt + sp * 0.2));
+            rightReqAt.set(sg.p, Math.max(rightReqAt.get(sg.p) || 0, hm.rx + secondExt + Math.max(dotExt, flagExt) + sp * 0.2));
           }
         }
       }
@@ -994,14 +1094,27 @@ function layout(input, opts) {
       cols.push({ tick: s0, x: leftPad + sp * 4.2 });
       lx = leftPad + Math.max(sp * 9.5, B.lenBeats * sp * 2.4);
     } else {
+      /** @type {number | null} */
+      let prevT = null;
+      let prevX = lx;
       for (let ti = 0; ti < sortedTicks.length - 1; ++ti) {
         const tA = sortedTicks[ti], tB = sortedTicks[ti + 1], dtBeats = (tB - tA) / DIV;
-        if (ti > 0 && hasAccAt.has(tA)) lx += sp * 1.25;
+        if (ti === 0) {
+          lx = Math.max(lx, leftPad + Math.max(0, (leftReqAt.get(tA) || 0) - sp * 1.1));
+        } else if (prevT != null) {
+          const symGap = (rightReqAt.get(prevT) || sp * 0.65) + (leftReqAt.get(tA) || sp * 0.65) + sp * 0.45;
+          lx = Math.max(lx, prevX + symGap);
+          if (hasAccAt.has(tA)) lx = Math.max(lx, prevX + symGap + sp * 0.35);
+        }
         cols.push({ tick: tA, x: lx });
+        prevT = tA; prevX = lx;
+        const symAdv = (rightReqAt.get(tA) || sp * 0.65) + (leftReqAt.get(tB) || sp * 0.65) + sp * 0.45;
         lx += Math.max(sp * (1.85 + 2.65 * Math.sqrt(Math.max(.0625, dtBeats))),
+          symAdv,
           (words.get(tA) || 0) + (words.get(tB) || 0),
           names.has(tA) ? sp * (1.4 * names.get(tA).length + .5) : 0);
       }
+      if (prevT != null) lx = Math.max(lx, prevX + (rightReqAt.get(prevT) || sp * 0.65) + sp * 0.45);
     }
     cols.push({ tick: s1, x: lx + rightPad });
     const w = lx + rightPad;
@@ -1173,6 +1286,152 @@ function layout(input, opts) {
           low = Math.max(low, tip);
         }
         return placements;
+      });
+
+      // Resolve vertical & horizontal rest placement against all voices' noteheads, stems, beams, dots, accidentals, and ties
+      const bThickL = engDef('beamThickness', 0.5) * sp;
+      const bGapL = (engDef('beamThickness', 0.5) + engDef('beamSpacing', 0.25)) * sp;
+      const legerExtL = engDef('legerLineExtension', 0.4) * sp;
+      /** @typedef {{ x0: number, x1: number, y0: number, y1: number, p0?: number, p1?: number }} OccBox */
+      /** @type {OccBox[][]} */
+      const voiceBoxes = lines.map((line, vi) => {
+        /** @type {OccBox[]} */
+        const boxes = [];
+        for (let idx = 0; idx < line.length; ++idx) {
+          const sg = line[idx];
+          if (sg.rest || !sg.heads) continue;
+          const x = tickToX(sg.p, sg.bi);
+          const dir = sg.stem ? sg.stem.dir : sg.heads.dir;
+          const { mapped, gScale } = sg.heads;
+          const { topD, botD } = clefRange(prep.clefs[sg.bi]);
+          const mainHead = mapped[dir < 0 ? mapped.length - 1 : 0]?.head || '';
+          const hm = sg.stem?.hm || headMetrics(sg.type, mainHead, sp, gScale);
+          const headOff = computeHeadOff(mapped, dir, hm);
+          const { accPos } = computeAccPos(mapped, headOff, x, hm.rx, sp);
+          const maxHeadOff = Math.max(...headOff);
+          const rx = hm.rx, ry = sp * 0.52 * gScale;
+          const p0 = sg.p, p1 = sg.p + sg.d;
+          const nextSeg = line[idx + 1];
+          const tieEndX = nextSeg && !nextSeg.rest && nextSeg.bi === sg.bi ? tickToX(nextSeg.p, sg.bi) : tickToX(Math.min(bars[sg.bi].s1, p1), sg.bi);
+          mapped.forEach((m, mi) => {
+            const nx = x + headOff[mi], ny = m.y;
+            boxes.push({ x0: nx - rx - sp * 0.12, x1: nx + rx + sp * 0.12, y0: ny - ry, y1: ny + ry, p0, p1 });
+            if (m.d > topD) {
+              for (let ld = topD + 2; ld <= m.d; ld += 2) {
+                const ly = (topD - ld) * sp * 0.5;
+                boxes.push({ x0: nx - rx - legerExtL, x1: nx + rx + legerExtL, y0: ly - sp * 0.15, y1: ly + sp * 0.15, p0, p1 });
+              }
+            } else if (m.d < botD) {
+              for (let ld = botD - 2; ld >= m.d; ld -= 2) {
+                const ly = (topD - ld) * sp * 0.5;
+                boxes.push({ x0: nx - rx - legerExtL, x1: nx + rx + legerExtL, y0: ly - sp * 0.15, y1: ly + sp * 0.15, p0, p1 });
+              }
+            }
+            if (m.accNeeded) {
+              const ap = accPos.get(m);
+              if (ap) boxes.push({ x0: ap.cx - ap.halfL, x1: ap.cx + ap.halfR, y0: ny - ap.ab.y1 * sp, y1: ny - ap.ab.y0 * sp, p0, p1 });
+            }
+            for (let di = 0; di < (sg.dot || 0); ++di) {
+              const dyDot = (topD - m.d) % 2 === 0 ? -sp * 0.5 : 0;
+              const dxDot = x + maxHeadOff + rx + sp * (0.48 + di * 0.52);
+              boxes.push({ x0: dxDot - sp * 0.25, x1: dxDot + sp * 0.25, y0: ny + dyDot - sp * 0.25, y1: ny + dyDot + sp * 0.25, p0, p1 });
+            }
+            if (sg.p + sg.d < sg.c.b || m.q.on) {
+              const tieDir = mapped.length > 1 ? (mi < mapped.length / 2 ? 1 : -1) : -dir;
+              const tx0 = nx + rx * 0.4, tx1 = Math.max(tx0 + sp * 0.5, tieEndX - rx * 0.4);
+              const tyA = ny + tieDir * sp * 0.35, tyB = ny + tieDir * sp * 1.1;
+              boxes.push({ x0: tx0, x1: tx1, y0: Math.min(tyA, tyB) - sp * 0.1, y1: Math.max(tyA, tyB) + sp * 0.1, p0, p1 });
+            }
+          });
+          if (sg.stem) {
+            const st = sg.stem;
+            const sy0 = Math.min(st.stemStart, st.stemEnd), sy1 = Math.max(st.stemStart, st.stemEnd);
+            boxes.push({ x0: st.stemX - st.stemW * 0.5 - sp * 0.12, x1: st.stemX + st.stemW * 0.5 + sp * 0.12, y0: sy0, y1: sy1, p0, p1 });
+            if (!st.joined && (sg.type === 'eighth' || sg.type === '16th' || sg.type === '32nd')) {
+              const fyA = st.stemEnd, fyB = st.stemEnd - dir * sp * 1.6;
+              boxes.push({ x0: st.stemX - sp * 0.1, x1: st.stemX + sp * 0.95, y0: Math.min(fyA, fyB), y1: Math.max(fyA, fyB), p0, p1 });
+            }
+            if (st.beam) {
+              const { grp, beamAt } = st.beam;
+              const bxA = grp[0].stemX - st.stemW * 0.5, bxZ = grp[grp.length - 1].stemX + st.stemW * 0.5;
+              const lvls = grp.some((/** @type {{ type?: string }} */ g) => g.type === '32nd') ? 3 : grp.some((/** @type {{ type?: string }} */ g) => g.type === '16th') ? 2 : 1;
+              const yA0 = beamAt(bxA), yZ0 = beamAt(bxZ);
+              const off = -dir * ((lvls - 1) * bGapL + bThickL);
+              boxes.push({ x0: bxA, x1: bxZ, y0: Math.min(yA0, yZ0, yA0 + off, yZ0 + off), y1: Math.max(yA0, yZ0, yA0 + off, yZ0 + off), p0, p1 });
+            }
+          }
+        }
+        return boxes;
+      });
+      /** @type {OccBox[]} */
+      const placedRests = [];
+      const restHitBox = (/** @type {number} */ cx, /** @type {number} */ vShift, /** @type {{ type?: string, dot?: number, p?: number, d?: number }} */ sg) => {
+        const restName = sg.type === 'whole' ? 'restWhole' : sg.type === 'half' ? 'restHalf' : sg.type === 'quarter' ? 'restQuarter' : sg.type === '32nd' ? 'rest32nd' : sg.type === '16th' ? 'rest16th' : 'rest8th';
+        const b = glyphBox(restName);
+        const ry = (sg.type === 'whole' ? sp : 2 * sp) + vShift * sp;
+        const padX = sp * 0.2, padY = sp * 0.2;
+        const rightW = sg.dot ? Math.max(b.x1 - b.cx, b.w * 0.5 + 0.42 + (sg.dot - 1) * 0.52 + 0.25) : (b.x1 - b.cx);
+        let y0 = ry - b.y1 * sp, y1 = ry - b.y0 * sp;
+        if (sg.dot) {
+          const dotY = 1.5 * sp + vShift * sp;
+          y0 = Math.min(y0, dotY - sp * 0.28);
+          y1 = Math.max(y1, dotY + sp * 0.28);
+        }
+        return { x0: cx + (b.x0 - b.cx) * sp - padX, x1: cx + rightW * sp + padX, y0: y0 - padY, y1: y1 + padY, p0: sg.p, p1: sg.p + sg.d };
+      };
+      const overlapArea = (/** @type {OccBox} */ a, /** @type {OccBox} */ b) => {
+        const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+        const oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+        return ox > 0 && oy > 0 ? ox * oy : 0;
+      };
+      const hasOtherVoice = lines.length > 1;
+      lines.forEach((line, vi) => {
+        /** @type {OccBox[]} */
+        const ownBoxes = voiceBoxes[vi];
+        const otherBoxes = voiceBoxes.flatMap((bs, vj) => (vj === vi ? [] : bs));
+        for (const sg of line) {
+          if (!sg.rest) continue;
+          const bl = sys.bars.find(b => b.bi === sg.bi);
+          const baseX = sg.measureRest ? (bl ? (bl.x0 + bl.x1) / 2 : tickToX(sg.p, sg.bi)) : tickToX(sg.p, sg.bi);
+          const defaultShift = multiVoice && !sg.measureRest ? (vi % 2 === 0 ? -1 : 1) : 0;
+          if (!hasOtherVoice && !sg.explicit) {
+            sg.restPos = { x: baseX, vShift: 0 };
+            continue;
+          }
+          const blockers = otherBoxes.concat(placedRests);
+          const shifts = sg.measureRest
+            ? (vi % 2 === 0 ? [0, -1, -2, -3, 1, 2, -4, 3, -5, 4] : [0, 1, 2, 3, -1, -2, 4, -3, 5, -4])
+            : (vi % 2 === 0 ? [-1, -2, -3, 0, 1, -4, 2, -5, 3, 4] : [1, 2, 3, 0, -1, 4, -2, 5, -3, -4]);
+          const minX = bl ? bl.x0 + sp * 0.85 : baseX - sp * 2;
+          const maxX = bl ? bl.x1 - sp * 0.85 : baseX + sp * 2;
+          const xOffs = sg.measureRest ? [0, sp * 1.6, -sp * 1.6, sp * 3.0, -sp * 3.0] : [0, sp * 1.2, -sp * 1.2, sp * 2.0, -sp * 2.0];
+          let bestX = baseX, bestShift = defaultShift, bestBox = restHitBox(baseX, defaultShift, sg), bestScore = Infinity;
+          let solved = false;
+          for (const dx of xOffs) {
+            const cx = clamp(baseX + dx, Math.min(minX, baseX), Math.max(maxX, baseX));
+            for (const vs of shifts) {
+              const cand = restHitBox(cx, vs, sg);
+              let area = 0;
+              for (const ob of blockers) area += overlapArea(cand, ob);
+              if (sg.explicit) for (const ob of ownBoxes) {
+                if (ob.p0 != null && ob.p1 != null && ob.p0 < sg.p + sg.d && ob.p1 > sg.p) area += overlapArea(cand, ob);
+              }
+              if (area === 0) {
+                bestX = cx; bestShift = vs; bestBox = cand; bestScore = 0; solved = true;
+                break;
+              }
+              const penalty = area + Math.abs(dx) * 0.5 + Math.abs(vs - defaultShift) * 0.2;
+              if (penalty < bestScore) { bestX = cx; bestShift = vs; bestBox = cand; bestScore = penalty; }
+            }
+            if (solved) break;
+          }
+          sg.restPos = { x: bestX, vShift: bestShift };
+          placedRests.push(bestBox);
+          if (bestShift !== 0 || sg.measureRest) {
+            high = Math.min(high, bestBox.y0);
+            low = Math.max(low, bestBox.y1);
+          }
+        }
       });
 
       // Stack only the rows in use, keeping each baseline level.
@@ -1412,8 +1671,10 @@ function engraveInner(input, opts = {}) {
       // Mid-bar key/meter/clef changes at start of bar
       if ((!opts.wrapWidth || li) && (B.keyChanged || B.meterChanged || B.clefChanges?.length)) {
         for (let si = 0; si < staves.length; ++si) {
-          const st = staves[si], tY = staffTopY(sysIdx, si);
-          const clef = staffPrep[si].clefs[bl.bi], { topD } = clefRange(clef);
+          const st = staves[si], prep = staffPrep[si];
+          if (!st || !prep) continue;
+          const tY = staffTopY(sysIdx, si);
+          const clef = prep.clefs[bl.bi], { topD } = clefRange(clef);
           let hx = bl.x0 + (B.repeat?.forward ? sp * 2.5 : sp * 1.2);
           if (B.keyChanged && !st.drums) {
             const oldPos = keySigPositions(prevB ? prevB.fifths : 0, clef), newPos = keySigPositions(B.fifths || 0, clef);
@@ -1509,16 +1770,78 @@ function engraveInner(input, opts = {}) {
 
     // Draw musical content per staff inside this system
     for (let si = 0; si < staves.length; ++si) {
-      const prep = staffPrep[si], st = prep.st, tY = staffTopY(sysIdx, si);
-      const row = rows[si], { lines, multiVoice } = row;
+      const prep = staffPrep[si], row = rows[si];
+      if (!prep || !row) continue;
+      const st = prep.st, tY = staffTopY(sysIdx, si);
+      const { lines, multiVoice } = row;
       /** @type {any[]} */
       const openSlurs = []; // track active slurs in this staff/system
       /** @type {any[]} */
       const openWedges = []; // track crescendo/diminuendo hairpins
       const prevSegByNote = new Map(); // track tied note segments for drawing tie curves
 
+      // Reserve augmentation dot slots per tick column across all voices on this staff so
+      // second-interval chords (line + space) and tight clusters never overlap dots.
+      /** @type {Map<unknown, Array<{ dyDot: number, col: number }>>} */
+      const dotPlan = new Map();
+      /** @type {Map<number, number>} */
+      const tickDotRight = new Map();
+      /** @type {Map<number, Array<{ arr: Array<{ dyDot: number, col: number }>, mi: number, slot: number, isLine: boolean, dot: number }>>} */
+      const dottedByTick = new Map();
+      for (const sysSegs of lines) {
+        for (const sg of sysSegs) {
+          if (sg.rest || !sg.dot) continue;
+          const { topD } = clefRange(prep.clefs[sg.bi]);
+          const dir = sg.stem ? sg.stem.dir : sg.heads.dir;
+          const mapped = sg.heads.mapped;
+          const mainHead = mapped[dir < 0 ? mapped.length - 1 : 0]?.head || '';
+          const hm = sg.stem?.hm || headMetrics(sg.type, mainHead, sp, sg.heads.gScale);
+          const headOff = computeHeadOff(mapped, dir, hm);
+          const rightEdge = Math.max(...headOff) + hm.rx;
+          tickDotRight.set(sg.p, Math.max(tickDotRight.get(sg.p) ?? 0, rightEdge));
+          const items = dottedByTick.get(sg.p) || [];
+          const arr = mapped.map(() => ({ dyDot: 0, col: 0 }));
+          dotPlan.set(sg, arr);
+          mapped.forEach((/** @type {EngraveMappedHead} */ m, /** @type {number} */ mi) => {
+            const slot = topD - m.d;
+            items.push({ arr, mi, slot, isLine: Math.abs(slot) % 2 === 0, dot: sg.dot });
+          });
+          dottedByTick.set(sg.p, items);
+        }
+      }
+      for (const items of dottedByTick.values()) {
+        /** @type {Set<string>} */
+        const used = new Set();
+        const fits = (/** @type {number} */ slot, /** @type {number} */ col, /** @type {number} */ nDot) => {
+          for (let di = 0; di < nDot; ++di) if (used.has(`${slot}:${col + di}`)) return false;
+          return true;
+        };
+        const take = (/** @type {number} */ slot, /** @type {number} */ col, /** @type {number} */ nDot) => {
+          for (let di = 0; di < nDot; ++di) used.add(`${slot}:${col + di}`);
+        };
+        for (const it of items) {
+          if (it.isLine) continue;
+          let col = 0;
+          while (!fits(it.slot, col, it.dot)) ++col;
+          take(it.slot, col, it.dot);
+          it.arr[it.mi] = { dyDot: 0, col };
+        }
+        for (const it of items) {
+          if (!it.isLine) continue;
+          const above = it.slot - 1, below = it.slot + 1;
+          let chosenSlot = above, col = 0, placed = false;
+          while (!placed) {
+            if (fits(above, col, it.dot)) { chosenSlot = above; placed = true; }
+            else if (fits(below, col, it.dot)) { chosenSlot = below; placed = true; }
+            else ++col;
+          }
+          take(chosenSlot, col, it.dot);
+          it.arr[it.mi] = { dyDot: (chosenSlot - it.slot) * sp * 0.5, col };
+        }
+      }
 
-      lines.forEach((sysSegs, vi) => {
+
+      lines.forEach((sysSegs, /** @type {number} */ vi) => {
         const chordPlacements = row.stems[vi];
         let lastDyn = '';
         /** @type {number | null} */
@@ -1540,14 +1863,16 @@ function engraveInner(input, opts = {}) {
           const x = tickToX(sg.p, sg.bi);
           if (sg.rest) {
             const expAttr = sg.explicit ? ' data-explicit="1"' : '';
+            const bl = sg.measureRest ? sys.bars.find(b => b.bi === sg.bi) : null;
+            const rp = sg.restPos || { x: sg.measureRest ? (bl ? (bl.x0 + bl.x1) / 2 : x) : x, vShift: multiVoice && !sg.measureRest ? (vi % 2 === 0 ? -1 : 1) : 0 };
+            const hitY = multiVoice ? tY + (1 + rp.vShift) * sp : tY + rp.vShift * sp;
+            const hitH = multiVoice ? sp * 2 : staffHeight;
             if (sg.measureRest) {
-              const bl = sys.bars.find(b => b.bi === sg.bi), rx = bl ? (bl.x0 + bl.x1) / 2 : x;
-              bodySvg.push(`<g class="score-rest" data-bar="${B.barIndex}" data-staff="${si}" data-voice="${vi + 1}" data-beat="${f2(B.beatOffset)}" data-dur="${f2(B.lenBeats)}"${expAttr} pointer-events="bounding-box"><rect x="${f2(rx - sp)}" y="${f2(tY)}" width="${f2(sp * 2)}" height="${f2(staffHeight)}" fill="transparent" stroke="none" pointer-events="all"/>${drawRest(bodyDefs, bodyIdP, rx, tY, 'whole', 0, sp, fg, 0)}</g>`);
-              hits.push({ kind: 'rest', x: (rx - sp) * k, y: tY * k, w: sp * 2 * k, h: staffHeight * k, cx: rx * k, cy: (tY + 2 * sp) * k, barIndex: B.barIndex, staffIdx: si, voice: vi + 1, beat: B.beatOffset, dur: B.lenBeats, ...(sg.explicit ? { explicit: true } : {}) });
+              bodySvg.push(`<g class="score-rest" data-bar="${B.barIndex}" data-staff="${si}" data-voice="${vi + 1}" data-beat="${f2(B.beatOffset)}" data-dur="${f2(B.lenBeats)}"${expAttr} pointer-events="bounding-box"><rect x="${f2(rp.x - sp)}" y="${f2(hitY)}" width="${f2(sp * 2)}" height="${f2(hitH)}" fill="transparent" stroke="none" pointer-events="all"/>${drawRest(bodyDefs, bodyIdP, rp.x, tY, 'whole', 0, sp, fg, rp.vShift)}</g>`);
+              hits.push({ kind: 'rest', x: (rp.x - sp) * k, y: hitY * k, w: sp * 2 * k, h: hitH * k, cx: rp.x * k, cy: (tY + (2 + rp.vShift) * sp) * k, barIndex: B.barIndex, staffIdx: si, voice: vi + 1, beat: B.beatOffset, dur: B.lenBeats, ...(sg.explicit ? { explicit: true } : {}) });
             } else {
-              const vShift = multiVoice ? (vi % 2 === 0 ? -1 : 1) : 0;
-              bodySvg.push(`<g class="score-rest" data-bar="${B.barIndex}" data-staff="${si}" data-voice="${vi + 1}" data-beat="${f2(B.beatOffset + (sg.p - barStarts[sg.bi]) / DIV)}" data-dur="${f2(sg.d / DIV)}"${expAttr} pointer-events="bounding-box"><rect x="${f2(x - sp)}" y="${f2(tY + vShift * sp)}" width="${f2(sp * 2)}" height="${f2(staffHeight)}" fill="transparent" stroke="none" pointer-events="all"/>${drawRest(bodyDefs, bodyIdP, x, tY, sg.type, sg.dot, sp, fg, vShift)}</g>`);
-              hits.push({ kind: 'rest', x: (x - sp) * k, y: (tY + vShift * sp) * k, w: sp * 2 * k, h: staffHeight * k, cx: x * k, cy: (tY + (2 + vShift) * sp) * k, barIndex: B.barIndex, staffIdx: si, voice: vi + 1, beat: B.beatOffset + (sg.p - barStarts[sg.bi]) / DIV, dur: sg.d / DIV, ...(sg.explicit ? { explicit: true } : {}) });
+              bodySvg.push(`<g class="score-rest" data-bar="${B.barIndex}" data-staff="${si}" data-voice="${vi + 1}" data-beat="${f2(B.beatOffset + (sg.p - barStarts[sg.bi]) / DIV)}" data-dur="${f2(sg.d / DIV)}"${expAttr} pointer-events="bounding-box"><rect x="${f2(rp.x - sp)}" y="${f2(hitY)}" width="${f2(sp * 2)}" height="${f2(hitH)}" fill="transparent" stroke="none" pointer-events="all"/>${drawRest(bodyDefs, bodyIdP, rp.x, tY, sg.type, sg.dot, sp, fg, rp.vShift)}</g>`);
+              hits.push({ kind: 'rest', x: (rp.x - sp) * k, y: hitY * k, w: sp * 2 * k, h: hitH * k, cx: rp.x * k, cy: (tY + (2 + rp.vShift) * sp) * k, barIndex: B.barIndex, staffIdx: si, voice: vi + 1, beat: B.beatOffset + (sg.p - barStarts[sg.bi]) / DIV, dur: sg.d / DIV, ...(sg.explicit ? { explicit: true } : {}) });
             }
             continue;
           }
@@ -1573,57 +1898,18 @@ function engraveInner(input, opts = {}) {
           }
 
           // Second-interval horizontal chord head offsets (touching shared stem thickness)
-          let headOff = mapped.map(() => 0);
-          if (mapped.length > 1) {
-            const step = hm.headStep;
-            if (dir < 0) {
-              for (let i = 1; i < mapped.length; ++i) {
-                if (mapped[i].d - mapped[i - 1].d <= 1 && headOff[i - 1] === 0) headOff[i] = step;
-              }
-            } else {
-              for (let i = mapped.length - 2; i >= 0; --i) {
-                if (mapped[i + 1].d - mapped[i].d <= 1 && headOff[i + 1] === 0) headOff[i] = -step;
-              }
-            }
-          }
+          const headOff = computeHeadOff(mapped, dir, hm);
 
           // Accidental horizontal collision packing (sorted top-to-bottom) with exact SMuFL extents
-          /** @type {{y:number, alter:number, caut:boolean}[]} */
-          const accItems = mapped.filter((/** @type {{accNeeded:boolean}} */ m) => m.accNeeded);
-          accItems.sort((a, b) => a.y - b.y);
-          /** @type {number[][]} */
-          const accCols = [];
-          const accPos = new Map();
-          const minHeadX = Math.min(...headOff) - rx;
-          const pLeftW = 0.14 + glyphBox('accidentalParensLeft').w;
-          const pRightW = 0.14 + glyphBox('accidentalParensRight').w;
-          let colEdge = x + minHeadX;
-          const placed = accItems.map(am => {
-            const gName = ACC_GLYPH[am.alter] || 'accidentalNatural';
-            const ab = glyphBox(gName);
-            const halfL = (ab.w * 0.5 + (am.caut ? pLeftW : 0)) * sp;
-            const halfR = (ab.w * 0.5 + (am.caut ? pRightW : 0)) * sp;
-            let colIdx = 0;
-            while (colIdx < accCols.length && accCols[colIdx]?.some(oy => Math.abs(oy - am.y) < sp * 2.15)) ++colIdx;
-            (accCols[colIdx] ??= []).push(am.y);
-            return { am, colIdx, halfL, halfR };
-          });
-          for (let ci = 0; ci < accCols.length; ++ci) {
-            const inCol = placed.filter(p => p.colIdx === ci);
-            const maxR = Math.max(...inCol.map(p => p.halfR));
-            const maxL = Math.max(...inCol.map(p => p.halfL));
-            const cx = colEdge - maxR - sp * 0.32;
-            for (const p of inCol) accPos.set(p.am, cx);
-            colEdge = cx - maxL;
-          }
+          const { accPos } = computeAccPos(mapped, headOff, x, rx, sp);
 
           const s0Val = chordNotes[0].origS0 ?? (model.startStep + c.a / (DIV / 4));
           const s1Val = chordNotes[0].origS1 ?? (model.startStep + c.b / (DIV / 4));
           // Draw chord noteheads + ledger lines + accidentals + dots inside .score-note
           const maxHeadOff = Math.max(...headOff);
           let minY = Infinity, maxY = -Infinity;
-          mapped.forEach((m, mi) => {
-            const q = m.q, nx = x + headOff[mi], ny = tY + m.y;
+          mapped.forEach((/** @type {EngraveMappedHead & { q: Note & { step?: number, noteIdx?: number, trackIdx?: number, over?: boolean, on?: boolean }, head?: string }} */ m, /** @type {number} */ mi) => {
+            const q = m.q, nx = x + (headOff[mi] ?? 0), ny = tY + m.y;
             minY = Math.min(minY, ny); maxY = Math.max(maxY, ny);
             const noteKey = `${st.partId}:${si}:${B.barIndex}:${q.step ?? sg.p}:${q.n}`;
             const isSel = selSet.has(noteKey) || (q.noteIdx != null && selSet.has(`${q.trackIdx}:${q.noteIdx}`));
@@ -1650,14 +1936,15 @@ function engraveInner(input, opts = {}) {
               }
             }
             // Accidental
-            if (m.accNeeded) gInner += drawAccidental(bodyDefs, bodyIdP, accPos.get(m), ny, m.alter, sp, colAttr, m.caut);
+            if (m.accNeeded) gInner += drawAccidental(bodyDefs, bodyIdP, accPos.get(m).cx, ny, m.alter, sp, colAttr, m.caut);
             // Notehead (exact Bravura SMuFL outline)
             gInner += drawNotehead(bodyDefs, bodyIdP, nx, ny, sg.type, m.head, sp, colAttr, gScale);
-            // Augmentation dots (avoid colliding with staff lines)
+            // Augmentation dots (avoid colliding with staff lines and adjacent second-interval dots)
+            const dotAdj = dotPlan.get(sg)?.[mi] || { dyDot: Math.abs(topD - m.d) % 2 === 0 ? -sp * 0.5 : 0, col: 0 };
+            const dotBaseX = x + (tickDotRight.get(sg.p) ?? (maxHeadOff + rx));
             for (let di = 0; di < (sg.dot || 0); ++di) {
-              const dyDot = (topD - m.d) % 2 === 0 ? -sp * 0.5 : 0;
-              const dxDot = x + maxHeadOff + rx + sp * (0.48 + di * 0.52);
-              gInner += useGlyph(bodyDefs, bodyIdP, 'augmentationDot', dxDot - glyphBox('augmentationDot').cx * sp * gScale, ny + dyDot, sp, colAttr, gScale);
+              const dxDot = dotBaseX + sp * (0.48 + (dotAdj.col + di) * 0.52);
+              gInner += useGlyph(bodyDefs, bodyIdP, 'augmentationDot', dxDot - glyphBox('augmentationDot').cx * sp * gScale, ny + dotAdj.dyDot, sp, colAttr, gScale);
             }
             // Internal ties from previous segment of same note
             if (stopT) {
@@ -1671,11 +1958,11 @@ function engraveInner(input, opts = {}) {
             if (startT) prevSegByNote.set(q, { x: nx, y: ny });
             // At a line break each half of a tie belongs to its own staff.
             const first = sys.bars[0], last = sys.bars[sys.bars.length - 1];
-            const incoming = sg.p === first.s0 && (q.over || c.a < sg.p);
-            const outgoing = sg.p + sg.d === last.s1 && (q.on || c.b > last.s1);
+            const incoming = Boolean(first && sg.p === first.s0 && (q.over || c.a < sg.p));
+            const outgoing = Boolean(last && sg.p + sg.d === last.s1 && (q.on || c.b > last.s1));
             for (const side of [-1, 1]) {
               if (side < 0 ? !incoming : !outgoing) continue;
-              const x1 = nx + side * rx, x2 = side < 0 ? first.x0 : last.x1 - 2;
+              const x1 = nx + side * rx, x2 = side < 0 ? (first ? first.x0 : nx) : (last ? last.x1 - 2 : nx);
               const y = ny - dir * sp * .6;
               const arc = `M${f1(x1)} ${f1(y)} Q${f1((x1+x2)/2)} ${f1(y-dir*sp)} ${f1(x2)} ${f1(y)}`;
               bodySvg.push(`<path class="score-tie" d="${arc}" fill="none" stroke="${fg}" stroke-width="1.2"/>`);
@@ -2056,7 +2343,8 @@ function measureWindow(/** @type {unknown[]} */ staves, /** @type {ScoreRenderOp
   });
 }
 
-function engraveWindow(/** @type {unknown[]} */ staves, /** @type {ScoreRenderOptions} */ bars) {
+/** @param {unknown[]} staves @param {ScoreRenderOptions & { systemWidth?: number }} bars */
+function engraveWindow(staves, bars) {
   if (bars.systemWidth) return engrave(staves, systemOptions(bars));
   return engrave(staves, { ...bars, markUnit: 'step', includeSig: true, showInitialSigInBody: false, embeddedBarNumbers: false });
 }
@@ -2067,7 +2355,7 @@ function renderPattern(/** @type {any} */ song, /** @type {number} */ t, /** @ty
   if (!tr || !pat) return null;
   const Sc = root.S88Score || (typeof require === 'function' ? require('./note-score.js') : null);
   const DIVS = [2, 1, 0.5, 4 / 3, 2 / 3], D = DIVS[tr.div ?? 1] || 1;
-  const m = song.meter || { num: 4, den: 4 }, num = m.num || 4, den = m.den || 4, barBeats = num * 4 / den, barSteps = barBeats * 4;
+  const m = song.meter || { num: 4, den: 4 }, num = m.num || 4, den = m.den || 4, barBeats = num * 4 / den;
   const patBeats = Math.max(barBeats, (pat.len || 16) * D / 4), nBars = Math.max(1, Math.ceil(patBeats / barBeats));
   const scale = song.scale || 'MAJOR', fifths = Sc ? Sc.fifthsOf(song.key || 0, scale) : 0, minor = Sc ? Sc.minorish(scale) : /MIN/i.test(scale);
   const notes = (pat.notes || []).filter((/** @type {any} */ x) => x.s < pat.len).map((/** @type {any} */ x, /** @type {number} */ i) => ({

@@ -116,6 +116,7 @@ const drag={
   grab(el,n,open,local){void n;el.open=open;el.drag=local;}
 };
 Object.assign(global,{
+  Node,
   ResizeObserver:class { observe(){} },
   document:doc,
   S88Hold:{rests(){},over(){}},
@@ -123,7 +124,7 @@ Object.assign(global,{
   S88ModLive:{each(){}},
   S88Surface:{page:{g:{movers:{drag},color:(/** @type {number} */ i)=>['#333','#b70','#079'][i]}}},
 });
-for(const f of ['music-labels','kit/plain','kit/drum-icons','kit/synth-icons','kit/lfo-shape','mod-bar']) require('../ui/'+f+'.js');
+for(const f of ['music-labels','kit/plain','kit/widgets','kit/drum-icons','kit/synth-icons','kit/lfo-shape','mod-bar']) require('../ui/'+f+'.js');
 for (const file of ['fx-shapes','fx-labs','fx-face']) require('../ui/kit/'+file+'.js');
 require('../ui/mod-table.js');
 const {S88:M,S88Doc:D,S88C:C,S88Labs:B,S88FxFace:defs} = window;
@@ -226,13 +227,17 @@ for (const type of Object.keys(M.LABS)) {
     assert.equal(steps.children.length,16);
     const [,first,last]=steps.children;
     first.closest=()=>first;
-    first.setPointerCapture=()=>{};
     last.closest=()=>last;
+    /** @type {{ move(e: { clientX: number, clientY: number }): void, end(): void } | undefined} */
+    let dragSteps;
+    const holdSteps=Reflect.get(window,'S88Hold');
+    Reflect.set(window,'S88Hold',{...holdSteps,start:(/** @type {unknown} */ _,/** @type {{ move(e: { clientX: number, clientY: number }): void, end(): void }} */ action)=>{dragSteps=action;}});
     document.elementFromPoint=()=>last;
     steps.onpointerdown({target:first});
-    first.onpointermove({clientX:120,clientY:32});
-    first.onlostpointercapture();
-    delete document.elementFromPoint;
+    dragSteps?.move({clientX:120,clientY:32});
+    dragSteps?.end();
+    Reflect.set(window,'S88Hold',holdSteps);
+    Reflect.deleteProperty(document,'elementFromPoint');
     assert.equal(get().pattern,4369|6);
     D.undo();
     ctx.refresh();

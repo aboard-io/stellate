@@ -205,7 +205,11 @@ function sideways(all, cube = false) {
 function draw(small) {
   const all = St.strips(), kits = all.filter(a => a.t != null && S().tracks[a.t].mode === 3), drums = kits.flatMap(a => apart(a.t) || !U.bus && U.t === a.t ? St.drums(S(), a.t) : []);
   const each = [...all, ...drums], here = each.filter(whereIs), away = each.filter(a => !whereIs(a));
-  if (U.stageMode === 'cube' && W.S88SpaceCube) return view = null, W.S88SpaceCube.mountStage({ small, each, song: S(), act, paint, St, keyOf, nameOf, signOf, hueOf, chosen, choose, isMute, put, once, side: sideways(each, true) });
+  if (U.stageMode === 'cube' && W.S88SpaceCube) return view = null, W.S88SpaceCube.mountStage({
+    small, each, song: S(), act, paint, St, keyOf, nameOf, signOf, hueOf, chosen, choose, isMute, put, once, side: sideways(each, true),
+    clock: () => ({ playing: !!W.S88App?.playing?.(), bpm: S()?.bpm || 120, pos16: M.status?.pos16 ?? 0 }),
+    meter: a => { const st = M.status; if (!st) return 0; return a.g != null ? Number(st.mix?.busPeak?.[a.g] ?? 0) : Number(st.meters?.[a.t ?? 0] ?? 0); },
+  });
   const marks = here.map(a => mark(a, whereIs(a)));
   const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lines.setAttribute('aria-hidden', 'true');
   const floor = h('div', { class: 'sg-floor', role: 'group', 'aria-label': msg('stage-floor') }, marks.map(m => m.el)); floor.prepend(lines);

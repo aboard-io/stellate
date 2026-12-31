@@ -1106,6 +1106,7 @@
  "5190b70e23c4": "",
  "51989f347c7b": "song.tracks[1].patch.chip.rate: was 0, now 1",
  "519cb68d70c7": "{v: 4, delay: 3, op: \"echo\"}",
+ "51bdcf8396e9": "song.tracks[2].inserts[0].mix: was 25, now 12",
  "51bf89b5a867": "song.tracks[2].patch.name: was \"INIT\", now \"CASE\"\nsong.tracks[2].patch.filter: was 1, now 0\nsong.tracks[2].patch.ops[0].wave: was 0, now 2\nsong.tracks[2].patch.ops[0].pos: was 85, now 0\nand 10 more changes",
  "51d057ecd953": "[[117, 20, 0], 1, [27, 64, 0]]",
  "51e03f562da9": "x...x..x..x..x..\n..x..x.x",

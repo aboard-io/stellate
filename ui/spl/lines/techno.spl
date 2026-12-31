@@ -1,3 +1,3 @@
 # @title Techno
-# @about Three stabs over sixteen, the bass between the kicks.
-song.line name="Techno" text="Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F"
+# @about Euclidean chord stabs, sweeping acid resonance, offbeat bass, and driving drums across AbBA.
+song.line name="Techno" text="Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut20..85 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16) echo0..60..15; acid:f1 f2 eb2 c2 xA %4+-2 / db2 eb2 f2 c2 xF cut30..90 res65 room10..40; bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F / k8 c08 hA %4s0F0F"

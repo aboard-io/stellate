@@ -54,8 +54,8 @@ W.S88DawLfo = (g, o) => {
     return Shape.tile(id === 'line' ? { shape: DRAWN, pts: l.pts?.length ? l.pts : LINE } : id === 'steps' ? { shape: DRAWN, steps: [-60, 40, -20, 90, 10, -80, 60, -40] } : { shape: id });
   };
   const stock = h('div', { class: 'lf-stock', role: 'radiogroup', 'aria-label': msg('moves-shape') }, STOCK().map(([id, name]) => h('button', { type: 'button', class: 'pl-b' + (id === CUBE ? ' cube' : ''), role: 'radio', 'aria-checked': String(id === now), 'data-k': 'lfoshape.' + id, 'aria-label': msg(LFO_SHAPES[name] || 'lfo-shape-sine'), title: msg(LFO_SHAPES[name] || 'lfo-shape-sine'), onclick: then(() => choose(id)) }, art(id))));
-  // (the chips over the drawer say which of the four it is, where there is room for them. Where there is not the card has them itself)
-  const near = !matchMedia(SMALL).matches, picture = () => h('div', { class: 'lf' + (cubed ? ' cubed' : '') }, !near && stock, cube && h('div', { class: 'lf-cube' }, cube), plot.el);
+  const near = !matchMedia(SMALL).matches && [...document.querySelectorAll('.dockhead .mvbar')].some(e => e.getClientRects().length);
+  const picture = () => h('div', { class: 'lf' + (cubed ? ' cubed' : ''), style: { overflow: 'hidden' } }, !near && stock, cube && h('div', { class: 'lf-cube' }, cube), plot.el);
 
   // ================================================================== the settings
   /** one as a line. Its place in the song is its id, so a controller can be taught to move it, and another LFO can be put on it */
@@ -89,7 +89,10 @@ W.S88DawLfo = (g, o) => {
     e.addEventListener('keydown', ev => { const by = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!by) return; ev.preventDefault(); ev.stopPropagation(); X.lfo = (k + by + 4) % 4; paint(); document.querySelector(`[data-k=lfo${X.lfo}]`)?.focus(); });
     return e;
   }));
-  return { id: 'lfos' + t, name: msg('moving-lfos'), title: near ? stock : tabs, all: true, cls: 'lfocard', sections: [{ body: picture, w: cubed && near ? [3, 5, 8] : [2, 4, 6], fits: true },
+  return { id: 'lfos' + t, name: msg('moving-lfos'), title: near ? stock : tabs, all: true, cls: 'lfocard',
+    actsW: g.U.modOpen ? 44 : 0,
+    acts: g.U.modOpen ? [h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'lfo.close', 'aria-label': msg('dock-close'), title: msg('dock-close'), style: { position: 'relative', zIndex: '2' }, onclick: () => { g.U.modOpen = null; paint(); } }, icon('close', 14))] : [],
+    sections: [{ body: picture, w: cubed && near ? [3, 5, 8] : [2, 4, 6], fits: true },
     { name: msg('moving-what-it-moves'), list: to }, { name: msg('lfo-time'), list: time.filter(Boolean) }, { name: msg('moves-shape'), list: wave.filter(Boolean) }] };
 };
 })();

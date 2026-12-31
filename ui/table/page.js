@@ -326,9 +326,13 @@ function mount(el, host) {
   const outer = () => {
     desk?.focus.delete(nearTo);
     const v = inner.pop();
-    if (v && room) { nearD = v.d; room.state.follow = false; room.state.quick = true; room.state.goal = v; return; }
+    if (v && room) { nearD = v.d; room.state.follow = false; room.state.quick = true; room.state.goal = v; soon(); return; }
     if (nearTo < 0) return;
-    nearTo = -1; inner = []; room?.all(true); soon();
+    nearTo = -1; inner = [];
+    const prev = trail.pop();
+    if (prev && room) { room.state.follow = false; room.state.quick = false; room.state.goal = prev; }
+    else room?.all(true);
+    soon();
   };
   const leaveClose = () => { opens = false; nearTo = -1; inner = []; };
   // ---- Lock in: square-on device view that holds the room still while moving controls
@@ -1225,7 +1229,27 @@ function mount(el, host) {
       }
       return;
     }
-    room.zoom(xy[0], xy[1], Math.exp(-clamp(rawY * (ev.ctrlKey ? 0.012 : 0.0028), -0.9, 0.9)));
+    if (ev.ctrlKey || ev.metaKey) {
+      room.zoom(xy[0], xy[1], Math.exp(-clamp(rawY * 0.012, -0.9, 0.9)));
+      soon();
+      return;
+    }
+    if (ev.altKey) {
+      const v = room.state.goal || room.state.view;
+      room.turn(v.yaw - rawX * 0.004, v.pitch - rawY * 0.004);
+      soon();
+      return;
+    }
+    if (ev.shiftKey || Math.abs(rawX) > 1.5) {
+      const cx = room.state.w * 0.5, cy = room.state.h * 0.5;
+      const dx = (ev.shiftKey && Math.abs(rawX) <= 1.5 ? rawY : rawX);
+      const dy = (ev.shiftKey && Math.abs(rawX) <= 1.5 ? 0 : rawY);
+      room.pan([cx, cy], [cx - dx, cy - dy]);
+      soon();
+      return;
+    }
+    room.zoom(xy[0], xy[1], Math.exp(-clamp(rawY * 0.0028, -0.9, 0.9)));
+    soon();
   }, { passive: false });
 
   /** @param {KeyboardEvent} ev */

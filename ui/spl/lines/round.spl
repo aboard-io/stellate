@@ -1,3 +1,3 @@
 # @title Round
-# @about An old round for four voices. &2*3: the same again two bars later, three times.
-song.line name="Round" text="C 112; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & &2*3"
+# @about Four-voice round over cello pedal and brushed drums across AABA form with room bloom.
+song.line name="Round" text="C 112 AABA; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & / g4 a b g5 | e f g _ | f e d c | g4 _ c5 _ &2*3 room20..60..20; cello:c3 _ | g2 _ | c3 _ | g2 _ / e3 _ | d | c | g2 _ echo0..45..10; brushes:k800 h2 %4s000B / k8 s08 hA"

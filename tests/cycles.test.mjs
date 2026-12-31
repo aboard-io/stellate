@@ -10,7 +10,7 @@ test('Maqsum follows the same drum rows and timing as the theory shelf', () => {
   assert.deepEqual(m.hits.map(h=>[h.s,h.word]),[[0,'dum'],[2,'tak'],[6,'tak'],[8,'dum'],[12,'tak']]);
   m.groups.pop();
   assert.deepEqual(cycle('maqsum').groups,[4,4]);
-  assert.equal(cycle('ayyub').hits.find(h=>h.word==='ka').s,3);
+  assert.equal(cycle('ayyub').hits.find(h=>h.word==='ka')?.s,3);
   assert.equal(cycle('rhythm/everywhere/three-with-four').hits.length,24);
 });
 
@@ -20,15 +20,15 @@ test('Free opening, two measured sections, independent reprise', () => {
   const piece = form(plan);
   assert.equal(piece.steps,112);
   const [first,refrain,answer,last] = piece.sections;
-  assert.equal(first.cycle,null);
-  assert.deepEqual(first.hits,[]);
-  assert.equal(answer.hits.length,6);
-  assert.equal(last.source,1);
-  assert.equal(last.start,80);
-  assert.equal(last.hits.length,10);
-  assert.deepEqual(last.hits,refrain.hits);
-  last.hits[0].v=1;
-  assert.equal(refrain.hits[0].v,112);
+  assert.equal(first?.cycle,null);
+  assert.deepEqual(first?.hits,[]);
+  assert.equal(answer?.hits.length,6);
+  assert.equal(last?.source,1);
+  assert.equal(last?.start,80);
+  assert.equal(last?.hits.length,10);
+  assert.deepEqual(last?.hits,refrain?.hits);
+  if (last?.hits[0]) last.hits[0].v=1;
+  assert.equal(refrain?.hits[0]?.v,112);
   assert.deepEqual(form(JSON.parse(JSON.stringify(plan))).sections[1],refrain);
 });
 
@@ -38,7 +38,7 @@ test('A 10/8 round stays intact, invalid returns and incomplete cycles fail', ()
   assert.throws(()=>form(plan),{code:'INVALID_FORMAT'});
   assert.throws(()=>cycle('scale/arab/bayati'),{code:'UNKNOWN_VALUE'});
   assert.throws(()=>form([{name:'Bad',repeat:0}]),{code:'OUT_OF_RANGE'});
-  assert.throws(()=>form([{name:'Bad',bars:1,repeat:0}]),{code:'INVALID_FORMAT'});
+  assert.throws(()=>Reflect.apply(form,null,[[{name:'Bad',bars:1,repeat:0}]]),{code:'INVALID_FORMAT'});
 });
 
 test('All Arabic cycles use their own meter and expose valid pad indices', () => {
@@ -46,6 +46,6 @@ test('All Arabic cycles use their own meter and expose valid pad indices', () =>
     const r = cycle(id);
     assert.ok(r.hits.length);
     assert.ok(r.hits.every(h=>h.n>=0 && h.n<r.rows.length && h.s>=0 && h.s<r.steps));
-    assert.deepEqual(form([{name:r.name,bars:1,cycle:r.id}],r.steps).sections[0].hits,r.hits);
+    assert.deepEqual(form([{name:r.name,bars:1,cycle:r.id}],r.steps).sections[0]?.hits,r.hits);
   }
 });

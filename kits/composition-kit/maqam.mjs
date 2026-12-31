@@ -28,8 +28,8 @@ export const maqam = function (id, tonicMidi, profile='shelf', amount=1) {
   if (x?.kind !== 'maqam') throw new KitTypeError('UNKNOWN_VALUE','id','Unknown Arabic maqam.');
   assertNumberInRange(amount,0,1,'amount','Profile strength');
   if (profile!=='shelf') {
-    // Direction from Sami Abu Shumays' Ableton Bayati 2 and Rast 1/3
-    // descriptions. These adjustable offsets are musical choices.
+    // Direction from Sami Abu Shumays' microtonal analyses of Bayati 2 and Rast 1/3.
+    // These adjustable offsets are musical choices.
     /** @type {[number,number] | null} */
     const change = slug==='bayati' && profile==='levant-folk' ? [5,-20]
       : slug==='rast' && profile==='egypt' ? [2,-12]

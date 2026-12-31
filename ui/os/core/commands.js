@@ -633,6 +633,10 @@ C.itemOpts = (id, args) => { const c = cmd(id), ctx = C.ctx(), off = !C.can(id, 
 /** @type {S88CApi['keyOf']} */
 const keyOf = e => {
   let k = e.key === ' ' ? 'space' : String(e.key || '').toLowerCase();
+  if (e.altKey && e.code) {
+    const m = /^(?:Digit([0-9])|Key([A-Z]))$/.exec(e.code);
+    if (m) k = (m[1] || m[2] || '').toLowerCase();
+  }
   if (k === 'arrowleft') k = 'left'; if (k === 'arrowright') k = 'right'; if (k === 'arrowup') k = 'up'; if (k === 'arrowdown') k = 'down';
   if (k === 'escape') k = 'esc';
   return (e.metaKey || e.ctrlKey ? 'cmd+' : '') + (e.altKey ? 'alt+' : '') + (e.shiftKey && k.length > 1 && k !== 'space' ? 'shift+' : e.shiftKey && (e.metaKey || e.ctrlKey) ? 'shift+' : '') + k;

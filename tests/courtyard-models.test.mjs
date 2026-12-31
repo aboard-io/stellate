@@ -3,31 +3,38 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { engine, SR, ui } from './fourth-kit.mjs';
+/** @typedef {{ ops: { cons?: number, pos?: number, posY?: number, damp?: number, snap?: number }[], player?: number, instrument?: { controls: { expression: number } } }} ModelPatch */
+/** @type {{ patches?: { name: string, patch?: ModelPatch }[] } | { name: string, patch?: ModelPatch }[]} */
 const bank = JSON.parse(readFileSync(ui('presets/patches.json'), 'utf8'));
+const list = Array.isArray(bank) ? bank : (bank.patches ?? []);
 for (const name of ['Oud, model', 'Violin, model', 'Qanun, model']) {
-  const found = (bank.patches || bank).find(p => p.name === name);
+  const found = list.find(p => p.name === name);
+  const patch = found?.patch ?? found;
   const notes = [[0, 62, 2, 72], [2, 62, 1, 96], [3, 62, 1, 76], [4, 64, 4, 105], [9, 74, 2, 127]]
-    .map(([s, n, l, v]) => ({ s, n, l, v }));
+    .map(([s = 0, n = 62, l = 1, v = 80]) => ({ s, n, l, v }));
   const e = await engine({ v: 5, bpm: 60, seed: 7, key: 2,
     tuning: { name: 'Bayati', keyed: 1, scale: [100,150,300,400,500,600,700,800,900,1000,1100,1200] },
-    tracks: [{ name, level: 80, mode: 0, patch: found.patch || found, patterns: [{ name: 'A', len: 16, notes }] }],
+    tracks: [{ name, level: 80, mode: 0, patch, patterns: [{ name: 'A', len: 16, notes }] }],
     scenes: [{ id: 's', name: 'S', pats: [0] }], sections: [{ scene: 's', bars: 1 }] });
   e.call('transport', {mode:'SONG'});
   e.call('play');
   const { L, R } = e.render(3.95);
   for (const x of [L, R]) {
     assert(x.every(v => Number.isFinite(v) && Math.abs(v) < 1), name);
+    /** @param {number} a @param {number} b */
     const peak = (a, b) => x.subarray(a*SR,b*SR).reduce((m,v)=>Math.max(m, Math.abs(v)), 0);
     for (const {s} of notes) assert(peak(s/4, s/4+.2) > .001, name+' attack '+s);
     assert(peak(3.8,3.9) < peak(2.25,2.75)*.01, name+' release');
   }
   // Compare the settled fundamental with the two neighbouring tempered keys.
+  /** @param {number} midi */
   function strength(midi) {
     const w = 2*Math.PI*440*2**((midi-69)/12)/SR;
     let r=0, i=0;
     for(let j=1.12*SR|0; j<1.42*SR; j++) {
-      r+=L[j]*Math.cos(w*j);
-      i+=L[j]*Math.sin(w*j);
+      const s = L[j] ?? 0;
+      r+=s*Math.cos(w*j);
+      i+=s*Math.sin(w*j);
     }
     return Math.hypot(r,i);
   }
@@ -38,8 +45,11 @@ for (const name of ['Oud, model', 'Violin, model', 'Qanun, model']) {
 // Live input has no written duration. The performer must respond immediately
 // and repeat deterministically, including after a player's lift.
 for (const name of ['Oud, model', 'Violin, model', 'Qanun, model']) {
+  /** @param {boolean} enabled */
   const live = async enabled => {
-    const patch = structuredClone((bank.patches || bank).find(p => p.name === name).patch);
+    const raw = list.find(p => p.name === name)?.patch;
+    assert.ok(raw);
+    const patch = structuredClone(raw);
     if (!enabled) {
       patch.player = 0;
       if (patch.instrument) patch.instrument.controls.expression = 0;
@@ -63,10 +73,13 @@ for (const name of ['Oud, model', 'Violin, model', 'Qanun, model']) {
 
 // Keep the played D fixed and move only the unplayed fifth. The change
 // must reach the bridge, and vanish with sympathetic coupling disabled.
+/** @param {number} fifth @param {number} coupling */
 async function ring(fifth, coupling) {
-  const found = (bank.patches || bank).find(p => p.name === 'Qanun, model');
-  const patch = structuredClone(found.patch || found);
-  patch.ops[0].cons = coupling;
+  const found = list.find(p => p.name === 'Qanun, model');
+  const raw = found?.patch;
+  assert.ok(raw);
+  const patch = structuredClone(raw);
+  if (patch.ops[0]) patch.ops[0].cons = coupling;
   const e = await engine({ v:5, bpm:60, seed:7, key:2,
     tuning:{name:'Probe', keyed:1, scale:[100,150,300,400,500,600,fifth,800,900,1000,1100,1200]},
     tracks:[{name:'Probe',level:80,mode:0,patch,patterns:[{name:'A',len:16,notes:[]}]}] });
@@ -76,14 +89,16 @@ async function ring(fifth, coupling) {
 for (const coupling of [0,100]) {
   const a = await ring(700,coupling), b = await ring(650,coupling);
   assert(a.some(v => Math.abs(v) > .001));
-  const difference = a.reduce((d,x,i) => Math.max(d,Math.abs(x-b[i])),0);
+  const difference = a.reduce((d,x,i) => Math.max(d,Math.abs(x-(b[i] ?? 0))),0);
   assert(coupling ? difference > 1e-6 : difference === 0, 'sympathetic fifth, difference '+difference);
 }
 
 // An equal-force scale should not disappear across a bridge resonance.
 {
-  const patch = structuredClone((bank.patches || bank).find(p => p.name === 'Qanun, model').patch);
-  Object.assign(patch.ops[0],{pos:46,posY:73,damp:62,snap:56});
+  const raw = list.find(p => p.name === 'Qanun, model')?.patch;
+  assert.ok(raw);
+  const patch = structuredClone(raw);
+  if (patch.ops[0]) Object.assign(patch.ops[0],{pos:46,posY:73,damp:62,snap:56});
   const notes = [62,64,65,67,69,70,72,74].map((n,i)=>({s:i*4,n,v:88,l:3}));
   const e = await engine({v:5,bpm:60,seed:7,key:2,
     tuning:{name:'Bayati',keyed:1,scale:[100,150,300,400,500,600,700,800,900,1000,1100,1200]},
@@ -100,11 +115,12 @@ for (const coupling of [0,100]) {
   // the pitch. A sustained shelf of upper harmonics sounds like brass.
   const ratios = notes.map(({n},i)=>{
     const hz = 440*2**(((n===64?63.5:n)-69)/12);
+    /** @param {number} h */
     function energy(h) {
       const w = 2*Math.PI*hz*h/SR;
       let re=0, im=0;
       for(let j=0;j<SR/5;j++){
-        const v=L[i*SR+Math.round(.24*SR)+j]*(1-Math.cos(10*Math.PI*j/SR));
+        const v=(L[i*SR+Math.round(.24*SR)+j] ?? 0)*(1-Math.cos(10*Math.PI*j/SR));
         re+=v*Math.cos(w*j);
         im+=v*Math.sin(w*j);
       }
@@ -121,19 +137,22 @@ for (const coupling of [0,100]) {
 // strings. Follow the half-flat fundamental against a fixed oscillator
 // through the body of a held note, independent of the starting phase.
 {
-  const patch = structuredClone((bank.patches || bank).find(p => p.name === 'Qanun, model').patch);
-  Object.assign(patch.ops[0],{pos:46,posY:73,damp:62,snap:56});
+  const raw = list.find(p => p.name === 'Qanun, model')?.patch;
+  assert.ok(raw);
+  const patch = structuredClone(raw);
+  if (patch.ops[0]) Object.assign(patch.ops[0],{pos:46,posY:73,damp:62,snap:56});
   const e = await engine({v:5,bpm:60,seed:7,key:2,
     tuning:{name:'Bayati',keyed:1,scale:[100,150,300,400,500,600,700,800,900,1000,1100,1200]},
     tracks:[{name:'Held',mode:0,level:80,patch}]});
   e.call('noteOn',0,64,88);
   const {L} = e.render(4);
   const w = 2*Math.PI*440*2**((63.5-69)/12)/SR;
+  /** @param {number} start */
   function phase(start) {
     let re=0, im=0;
     for(let j=0;j<SR/5;j++){
       const n=Math.round(start*SR)+j;
-      const x=L[n]*(1-Math.cos(10*Math.PI*j/SR));
+      const x=(L[n] ?? 0)*(1-Math.cos(10*Math.PI*j/SR));
       re+=x*Math.cos(w*n);
       im-=x*Math.sin(w*n);
     }

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10794,
+ "count": 10813,
  "strings": [
   {
    "id": "001698d357",
@@ -352,6 +352,7 @@
    "text": "fitted-lab-pair-touch",
    "at": [
     "instruments/cello:13 map:label",
+    "instruments/haegeum:13 map:label",
     "instruments/nylon-guitar:13 map:label",
     "instruments/steel-guitar:13 map:label",
     "instruments/violin:13 map:label"
@@ -1416,6 +1417,14 @@
    ]
   },
   {
+   "id": "04d4a5706d",
+   "text": "Euclidean chord stabs, sweeping acid resonance, offbeat bass, and driving drums across AbBA.",
+   "at": [
+    "lines/techno:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "04f63580c5",
    "text": "O clemens o pia o dulcis Virgo Maria",
    "at": [
@@ -2055,13 +2064,6 @@
    "max": 40
   },
   {
-   "id": "071abb8a3a",
-   "text": "Amix 96 <a!4 d!2 a!2 e d a e> swing66 AA; up:0245 %4[7654]; comp:[2b,6]x2; sax:4[67]2b0|. %4[[54]2b0_]; jazz:k8 b(3,8)",
-   "at": [
-    "lines/blues:3 song.line text="
-   ]
-  },
-  {
    "id": "071b3ac598",
    "text": "Bass 1",
    "at": [
@@ -2548,6 +2550,13 @@
    "text": "Count the last bar aloud as two hits, two hits, four hits, rest. The kick comes in just after the rest.",
    "at": [
     "tutorials/drop:73 map:recap"
+   ]
+  },
+  {
+   "id": "08ced4fe71",
+   "text": "Play the low head with a round mallet and the high head with bamboo. Deong strikes both together.",
+   "at": [
+    "presets/percussion:180 hands(about)"
    ]
   },
   {
@@ -4171,6 +4180,7 @@
    "text": "fitted-lab-pair-bow-body-about",
    "at": [
     "instruments/cello:12 map:about",
+    "instruments/haegeum:12 map:about",
     "instruments/violin:12 map:about"
    ]
   },
@@ -4355,13 +4365,6 @@
    "text": "Play over a drone",
    "at": [
     "studios/pitch-fifth:17 ringing_bars(goal)"
-   ]
-  },
-  {
-   "id": "0e84c95129",
-   "text": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut30..90 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16); bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F",
-   "at": [
-    "lines/techno:3 song.line text="
    ]
   },
   {
@@ -4872,6 +4875,7 @@
    "text": "fitted-lab-level",
    "at": [
     "instruments/celesta:32 map:label",
+    "instruments/gyil:32 map:label",
     "instruments/marimba:32 map:label",
     "instruments/melodic-tom:36 map:label"
    ]
@@ -8090,6 +8094,13 @@
    ]
   },
   {
+   "id": "1ab6b43d1a",
+   "text": "Cpel 100 AAaB; saron:1312|4310|5453|4120 / 5431|2104|3120|4531 %4+-1; kenong:_|...4 / .|..4.; vibes:t*4%5xA %4_ echo0..50..15 / t*3%5x(5,16); flute:.|4310|5_4_ / 5431 %4[5_42] room15..55; gamelan:k(1,64) h(5,16) / k(1,32) s08 %4hF; gong:0...|.... / 0_..",
+   "at": [
+    "lines/gamelan:3 song.line text="
+   ]
+  },
+  {
    "id": "1ab836b86b",
    "text": "Nobody beats time. Each singer moves when ready, and the tune becomes a wide, slow wave.",
    "at": [
@@ -8989,6 +9000,13 @@
    ]
   },
   {
+   "id": "1d8a5dbff4",
+   "text": "Amix 96 <a!4 d!2 a!2 e d a e> swing66 AABA; up:0245 %4[7654] / 0457; comp:[2b,6]x2 echo0..40..10 / [2b,6]x(3,8); sax:4[67]2b0|. %4[[54]2b0_] / [76][54]2b0|4_2b0; organ:.[0,2b,4]x(2,8) room15..45 / [0,2,4]x2; jazz:k8 b(3,8) %4s000B / k8 hA s08",
+   "at": [
+    "lines/blues:3 song.line text="
+   ]
+  },
+  {
    "id": "1d8b07ed22",
    "text": "Clap on the missing fourth beat. Keep clapping as the pattern repeats.",
    "at": [
@@ -9039,6 +9057,14 @@
     "instruments/piccolo:10 map:label",
     "instruments/shakuhachi:10 map:label"
    ]
+  },
+  {
+   "id": "1dad754831",
+   "text": "Haegeum",
+   "at": [
+    "instruments/haegeum:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1daf03c1cf",
@@ -10369,14 +10395,6 @@
    ]
   },
   {
-   "id": "21db380b8b",
-   "text": "Two notes that stay, four that go round, and one that walks.",
-   "at": [
-    "lines/drone:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "21dc0f3a6d",
    "text": "Bassoon reed pressure",
    "at": [
@@ -10602,6 +10620,14 @@
    "text": "A cycle that ends on its strongest beat, marked by gongs of every size",
    "at": [
     "studios/rhythm-colotomy:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "228b5c2c29",
+   "text": "Twelve-bar rounds in AABA form with swung comping, horn calls, and echo swell.",
+   "at": [
+    "lines/blues:2 @about"
    ],
    "max": 180
   },
@@ -11266,6 +11292,13 @@
    "max": 180
   },
   {
+   "id": "24980a7821",
+   "text": "fitted-lab-name-santur",
+   "at": [
+    "instruments/santur:7 map:title"
+   ]
+  },
+  {
    "id": "249d3fd7ce",
    "text": "Cabinet 35",
    "at": [
@@ -11888,6 +11921,7 @@
    "text": "fitted-lab-pair-bow-point-about",
    "at": [
     "instruments/cello:11 map:about",
+    "instruments/haegeum:11 map:about",
     "instruments/violin:11 map:about"
    ]
   },
@@ -13017,6 +13051,7 @@
     "instruments/electric-guitar:24 map:label",
     "instruments/finger-bass:24 map:label",
     "instruments/fretless-bass:24 map:label",
+    "instruments/gayageum:24 map:label",
     "instruments/guitar-harmonics:24 map:label",
     "instruments/harpsichord:24 map:label",
     "instruments/koto:24 map:label",
@@ -13174,14 +13209,6 @@
    "text": "The sections of the Synth Book, in order, and where its older records are filed.",
    "at": [
     "sounds/index:2 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "2a745a316e",
-   "text": "The kick waits for two and four, the organ plays between the beats, and the echo does the rest.",
-   "at": [
-    "lines/dub:2 @about"
    ],
    "max": 180
   },
@@ -14455,6 +14482,7 @@
     "instruments/english-horn:39 map:label",
     "instruments/finger-bass:39 map:label",
     "instruments/fretless-bass:39 map:label",
+    "instruments/gayageum:39 map:label",
     "instruments/glockenspiel:39 map:label",
     "instruments/guitar-harmonics:39 map:label",
     "instruments/harmonica:36 map:label",
@@ -14475,6 +14503,7 @@
     "instruments/popped-bass:39 map:label",
     "instruments/recorder:39 map:label",
     "instruments/rock-organ:39 map:label",
+    "instruments/santur:39 map:label",
     "instruments/shakuhachi:39 map:label",
     "instruments/shamisen:39 map:label",
     "instruments/shehnai:39 map:label",
@@ -14548,6 +14577,13 @@
    "text": "A stadium: everybody shouting what they like.",
    "at": [
     "presets/wild:94 sound(about)"
+   ]
+  },
+  {
+   "id": "2e94c515b0",
+   "text": "fitted-lab-gourd",
+   "at": [
+    "instruments/gyil:24 map:label"
    ]
   },
   {
@@ -14840,6 +14876,7 @@
     "instruments/electric-grand:24 map:label",
     "instruments/glockenspiel:24 map:label",
     "instruments/honky-tonk-piano:24 map:label",
+    "instruments/santur:24 map:label",
     "instruments/steel-pan:24 map:label",
     "instruments/taiko:24 map:label",
     "instruments/tine-piano:24 map:label",
@@ -15027,6 +15064,7 @@
    "text": "fitted-lab-pair-bow-point",
    "at": [
     "instruments/cello:11 map:label",
+    "instruments/haegeum:11 map:label",
     "instruments/violin:11 map:label"
    ]
   },
@@ -15354,6 +15392,15 @@
    "max": 40
   },
   {
+   "id": "3077cd2fd1",
+   "text": "A finger plucks silk strings over movable bridges. Play near the bridge for a sharper attack.",
+   "at": [
+    "instruments/gayageum:2 @about",
+    "presets/guitar:677 map:about"
+   ],
+   "max": 180
+  },
+  {
    "id": "307c0aa0a5",
    "text": "INVERT",
    "at": [
@@ -15483,6 +15530,13 @@
    "text": "Three signals, a level each: the preset mixer that ends most West Coast patches. Jacks: IN 1 to IN 3; OUT.",
    "at": [
     "libraries/west:126 @module about"
+   ]
+  },
+  {
+   "id": "31003841e8",
+   "text": "Fm 168 AAaB <Fm Fm Db Bbm>; breaks:kA030 s0949 hA %4s094F in1.75 / kA20 s094F hF %4s0F0F; reese:0 %2[0_7_] cut25..85 / 0420 %4+-1; pad:[0,2,4] room15..60 / [0,2,4,6] echo0..55..15; pluck:.|0474x(5,16) / 7642x(3,8) %4[0247]; sub:0 _ . _ / 0 . 4 .",
+   "at": [
+    "lines/jungle:3 song.line text="
    ]
   },
   {
@@ -15672,6 +15726,7 @@
    "text": "fitted-lab-pair-tube-about",
    "at": [
     "instruments/celesta:11 map:about",
+    "instruments/gyil:11 map:about",
     "instruments/marimba:11 map:about",
     "instruments/vibraphone:11 map:about"
    ]
@@ -17703,6 +17758,7 @@
    "text": "fitted-lab-strike",
    "at": [
     "instruments/celesta:20 map:label",
+    "instruments/gyil:20 map:label",
     "instruments/marimba:20 map:label",
     "instruments/vibraphone:20 map:label"
    ]
@@ -18253,7 +18309,8 @@
    "id": "3954af9ec4",
    "text": "fitted-lab-pair-panel-courses",
    "at": [
-    "instruments/dulcimer:12 map:label"
+    "instruments/dulcimer:12 map:label",
+    "instruments/santur:12 map:label"
    ]
   },
   {
@@ -18478,12 +18535,22 @@
    "at": [
     "instruments/banjo:33 map:label",
     "instruments/dulcimer:33 map:label",
+    "instruments/gayageum:33 map:label",
     "instruments/guitar-harmonics:33 map:label",
     "instruments/koto:33 map:label",
+    "instruments/santur:33 map:label",
     "instruments/shamisen:33 map:label",
     "instruments/sitar:33 map:label",
     "instruments/upright-bass:33 map:label"
    ]
+  },
+  {
+   "id": "39fbb88da1",
+   "text": "Gayageum",
+   "at": [
+    "instruments/gayageum:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3a02edd980",
@@ -20184,6 +20251,7 @@
    "text": "fitted-lab-pair-bow",
    "at": [
     "instruments/cello:10 map:label",
+    "instruments/haegeum:10 map:label",
     "instruments/violin:10 map:label"
    ]
   },
@@ -20574,13 +20642,6 @@
     "theory/layers:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "409ebaffef",
-   "text": "Am 126 AAaA; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85; drums:k8 c08 h2 %8s000F",
-   "at": [
-    "lines/acid:3 song.line text="
-   ]
   },
   {
    "id": "40a067cce8",
@@ -21553,6 +21614,7 @@
     "instruments/electric-guitar:27 map:label",
     "instruments/finger-bass:27 map:label",
     "instruments/fretless-bass:27 map:label",
+    "instruments/gayageum:27 map:label",
     "instruments/glockenspiel:27 map:label",
     "instruments/guitar-harmonics:27 map:label",
     "instruments/harpsichord:30 map:label",
@@ -21564,6 +21626,7 @@
     "instruments/muted-guitar:27 map:label",
     "instruments/picked-bass:27 map:label",
     "instruments/popped-bass:27 map:label",
+    "instruments/santur:27 map:label",
     "instruments/shamisen:27 map:label",
     "instruments/sitar:27 map:label",
     "instruments/slap-bass:27 map:label",
@@ -22137,10 +22200,12 @@
     "instruments/electric-guitar:30 map:label",
     "instruments/finger-bass:30 map:label",
     "instruments/fretless-bass:30 map:label",
+    "instruments/gayageum:30 map:label",
     "instruments/guitar-harmonics:30 map:label",
     "instruments/koto:30 map:label",
     "instruments/picked-bass:30 map:label",
     "instruments/popped-bass:30 map:label",
+    "instruments/santur:36 map:label",
     "instruments/shamisen:30 map:label",
     "instruments/sitar:30 map:label",
     "instruments/slap-bass:30 map:label",
@@ -22273,6 +22338,14 @@
    "at": [
     "studios/chords-borrowed:14 filling(recap)"
    ]
+  },
+  {
+   "id": "45ba95b26a",
+   "text": "Four seventh chords, swung lo-fi drums, dusty guitar, and vibraphone echoes in AAaB form.",
+   "at": [
+    "lines/lofi:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "45be3bb530",
@@ -22518,6 +22591,7 @@
    "text": "fitted-lab-place",
    "at": [
     "instruments/cello:24 map:label",
+    "instruments/haegeum:24 map:label",
     "instruments/violin:24 map:label"
    ]
   },
@@ -23299,6 +23373,7 @@
    "text": "fitted-lab-pair-touch-about",
    "at": [
     "instruments/cello:13 map:about",
+    "instruments/haegeum:13 map:about",
     "instruments/nylon-guitar:13 map:about",
     "instruments/steel-guitar:13 map:about",
     "instruments/violin:13 map:about"
@@ -23450,13 +23525,6 @@
    "at": [
     "libraries/euro-tools:333 pot(label)",
     "studios/form:9 map:title"
-   ]
-  },
-  {
-   "id": "49baeb6a13",
-   "text": "C 112; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & &2*3",
-   "at": [
-    "lines/round:3 song.line text="
    ]
   },
   {
@@ -23800,6 +23868,14 @@
    "at": [
     "studios/pitch-third:13 telling(goal)"
    ]
+  },
+  {
+   "id": "4b31a2f42d",
+   "text": "Fast chopped breaks over slow chords, sweeping reese filter, and a pluck counterline in AAaB.",
+   "at": [
+    "lines/jungle:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4b36c7289f",
@@ -24369,14 +24445,6 @@
    "text": "Voice and whistle: one person sings and blows a pipe of one note, by turns.",
    "at": [
     "theory/voice-and-whistle:2 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "4ccf4f53d0",
-   "text": "The gong once in four bars, the kenong on two and four, and one tune at two speeds.",
-   "at": [
-    "lines/gamelan:2 @about"
    ],
    "max": 180
   },
@@ -24968,6 +25036,13 @@
    ]
   },
   {
+   "id": "4f036d108f",
+   "text": "Edor 144 AABA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2 echo0..50..15 / d5 b4 a f# e f# a b xF; up:e1 | c#2 | a1 | b / e1 | g1 | a | b %4+-1; flute:.|.|b4 d5 e f# %4_ room15..55 / e5 d b4 a; drums:k8 hA %8s000B / k8 c08 h2 .",
+   "at": [
+    "lines/phases:3 song.line text="
+   ]
+  },
+  {
    "id": "4f1a0c92fd",
    "text": "In the blues, raise the third to between 330 and 370 cents.",
    "at": [
@@ -25003,6 +25078,13 @@
     "racks/cabinet-55:9 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "4f4e7c5c43",
+   "text": "fitted-lab-finger-pluck-about",
+   "at": [
+    "instruments/gayageum:11 map:about"
+   ]
   },
   {
    "id": "4f5512576e",
@@ -27477,6 +27559,7 @@
    "at": [
     "instruments/banjo:10 map:label",
     "instruments/electric-guitar:10 map:label",
+    "instruments/gayageum:10 map:label",
     "instruments/guitar-harmonics:10 map:label",
     "instruments/koto:10 map:label",
     "instruments/muted-guitar:10 map:label",
@@ -28232,6 +28315,14 @@
    "at": [
     "libraries/euro-shapers:390 @module about"
    ]
+  },
+  {
+   "id": "5929cefbca",
+   "text": "Interlocking saron, kenong, flute, gong, and vibraphone across AAaB form with shifting echo.",
+   "at": [
+    "lines/gamelan:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5929ff6a90",
@@ -29304,7 +29395,8 @@
    "id": "5c778a8242",
    "text": "fitted-lab-pair-panel-courses-about",
    "at": [
-    "instruments/dulcimer:13 map:about"
+    "instruments/dulcimer:13 map:about",
+    "instruments/santur:13 map:about"
    ]
   },
   {
@@ -30446,6 +30538,7 @@
     "instruments/electric-guitar:36 map:label",
     "instruments/finger-bass:36 map:label",
     "instruments/fretless-bass:36 map:label",
+    "instruments/gayageum:36 map:label",
     "instruments/glockenspiel:33 map:label",
     "instruments/guitar-harmonics:36 map:label",
     "instruments/harmonica:39 map:label",
@@ -30458,6 +30551,7 @@
     "instruments/muted-guitar:36 map:label",
     "instruments/picked-bass:36 map:label",
     "instruments/popped-bass:36 map:label",
+    "instruments/santur:30 map:label",
     "instruments/shamisen:36 map:label",
     "instruments/sitar:36 map:label",
     "instruments/slap-bass:36 map:label",
@@ -30702,6 +30796,7 @@
    "id": "60a93c20de",
    "text": "fitted-lab-mallet",
    "at": [
+    "instruments/gyil:18 map:label",
     "instruments/marimba:18 map:label",
     "instruments/vibraphone:18 map:label"
    ]
@@ -31104,6 +31199,13 @@
    "text": "An accordion with two reeds and a twelve-string guitar do the same thing. In Java a gamelan is tuned without it.",
    "at": [
     "studios/colour-ombak:17 keeping_piece(recap)"
+   ]
+  },
+  {
+   "id": "61b342e495",
+   "text": "Dpen 120 AABA; kalimba:t*5%12x(bits(t)%2) %4x(t%3<1) pan-45..45 / t*3%10x(bits(t+1)%2); marimba:t%7*2x(prime(t)) %8r echo0..50..15 / t%5*3x(t%4<2); bass:t%4x(t%8<1) cut25..80 / 0240x8; drums:k(3,8) h(fib(t%32)) %4s000F / k8 s08 h(bits(t)%2)",
+   "at": [
+    "lines/maths:3 song.line text="
    ]
   },
   {
@@ -31809,14 +31911,6 @@
    "max": 40
   },
   {
-   "id": "63ba3a1f4c",
-   "text": "An old round for four voices. &2*3: the same again two bars later, three times.",
-   "at": [
-    "lines/round:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "63d50bcb6f",
    "text": "{name}: {solvers[0]} and {solvers[1]} would each decide how the same place moves. Only breath or wind can join another player",
    "at": [
@@ -31922,14 +32016,6 @@
    "at": [
     "studios/dj:42 djstep(recap)"
    ]
-  },
-  {
-   "id": "641dc198e2",
-   "text": "One line of thirteen notes, three times, each a sixteenth behind the last.",
-   "at": [
-    "lines/phases:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "6422f9cccf",
@@ -34167,6 +34253,13 @@
    ]
   },
   {
+   "id": "6ae7e1c24d",
+   "text": "fitted-lab-finger-pluck",
+   "at": [
+    "instruments/gayageum:21 map:label"
+   ]
+  },
+  {
    "id": "6aeb916e12",
    "text": "Tonewheel Organ Full",
    "at": [
@@ -35579,6 +35672,13 @@
    "max": 180
   },
   {
+   "id": "6f8669a41b",
+   "text": "Korean hourglass drum. C low, C sharp high, D both heads. F sharp doubles the hit and G bounces the stick.",
+   "at": [
+    "presets/hands:87 drum(about)"
+   ]
+  },
+  {
    "id": "6f8db05f9b",
    "text": "Drone Lab",
    "at": [
@@ -35804,6 +35904,7 @@
    "text": "fitted-lab-pair-tube",
    "at": [
     "instruments/celesta:11 map:label",
+    "instruments/gyil:11 map:label",
     "instruments/marimba:11 map:label",
     "instruments/vibraphone:11 map:label"
    ]
@@ -36011,13 +36112,6 @@
    ]
   },
   {
-   "id": "70d66d6577",
-   "text": "Dpen 120 AA;kalimba:t*5%12x(bits(t)%2) %4x(t%3<1);marimba:t%7*2x(prime(t)) %8r;drums:k(3,8) h(fib(t%32))",
-   "at": [
-    "lines/maths:3 song.line text="
-   ]
-  },
-  {
    "id": "70d72f2dd9",
    "text": "The high stroke is tek. Tap with it.",
    "at": [
@@ -36132,6 +36226,7 @@
    "text": "fitted-lab-pair-panel-resonance",
    "at": [
     "instruments/banjo:14 map:label",
+    "instruments/gayageum:14 map:label",
     "instruments/guitar-harmonics:14 map:label",
     "instruments/koto:14 map:label",
     "instruments/shamisen:14 map:label",
@@ -36199,6 +36294,7 @@
     "instruments/electric-guitar:13 map:about",
     "instruments/finger-bass:13 map:about",
     "instruments/fretless-bass:13 map:about",
+    "instruments/gayageum:13 map:about",
     "instruments/guitar-harmonics:13 map:about",
     "instruments/koto:13 map:about",
     "instruments/picked-bass:13 map:about",
@@ -36635,6 +36731,13 @@
     "instruments/voice:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7291378493",
+   "text": "fitted-lab-pair-gyil",
+   "at": [
+    "instruments/gyil:12 map:label"
+   ]
   },
   {
    "id": "7294c948ab",
@@ -38790,7 +38893,8 @@
    "id": "79a4abea8c",
    "text": "fitted-lab-pair-panel-board-about",
    "at": [
-    "instruments/dulcimer:15 map:about"
+    "instruments/dulcimer:15 map:about",
+    "instruments/santur:15 map:about"
    ]
   },
   {
@@ -39126,14 +39230,6 @@
    "at": [
     "studios/words-break:14 choosing(ask)"
    ]
-  },
-  {
-   "id": "7afc0fcaf9",
-   "text": "Five guitar strokes in sixteen, seven on the bell.",
-   "at": [
-    "lines/samba:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "7b0b7a6058",
@@ -40284,6 +40380,13 @@
    ]
   },
   {
+   "id": "7e695ff3a7",
+   "text": "F 168 3/4 AABACA <F Dm Gm C F Dm C F>; up:0 / 3 | 4 | 0 | 2 / 5 | 2 | 4 | 0; comp:.[2,4][2,4] room15..50 / .[0,2][2,4]; violin:c5 a4 c5 | d6 _ c | d5 bb4 d5 | g _ _ | c a4 c5 | d6 _ c | g5 e g | f _ _ / a5 _ f | bb [c6 d] e | bb5 _ g | g _ _ / d6 c bb5 | a g f | g a e | f _ _ echo0..45..15 stay",
+   "at": [
+    "lines/waltz:3 song.line text="
+   ]
+  },
+  {
    "id": "7e6cb1f7ac",
    "text": "G A D Em7 A D G Am7 G7 Am7 Bm A7 G A7 D G D",
    "at": [
@@ -40310,6 +40413,14 @@
    "at": [
     "libraries/euro-tools:184 count(label)"
    ]
+  },
+  {
+   "id": "7e72203dac",
+   "text": "Three voices on one subject across AABACA form, answered a fifth up and an octave down over sustained strings.",
+   "at": [
+    "lines/fugue:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7e7419ba52",
@@ -40353,6 +40464,7 @@
    "text": "fitted-lab-pair-panel-resonance-about",
    "at": [
     "instruments/banjo:15 map:about",
+    "instruments/gayageum:15 map:about",
     "instruments/koto:15 map:about",
     "instruments/shamisen:15 map:about",
     "instruments/sitar:15 map:about",
@@ -40381,6 +40493,14 @@
     "pictures/rings:27 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "7e9fc59ea9",
+   "text": "A Dorian marimba pattern phasing by sixteenths over upright bass, flute, and drums in AABA form.",
+   "at": [
+    "lines/phases:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7ea10bb3e8",
@@ -40730,6 +40850,14 @@
    ]
   },
   {
+   "id": "7fdc24ca99",
+   "text": "Four-voice round over cello pedal and brushed drums across AABA form with room bloom.",
+   "at": [
+    "lines/round:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7fe2492022",
    "text": "The smallest step",
    "at": [
@@ -40751,6 +40879,7 @@
     "instruments/electric-guitar:12 map:label",
     "instruments/finger-bass:12 map:label",
     "instruments/fretless-bass:12 map:label",
+    "instruments/gayageum:12 map:label",
     "instruments/guitar-harmonics:12 map:label",
     "instruments/koto:12 map:label",
     "instruments/picked-bass:12 map:label",
@@ -42727,13 +42856,6 @@
    ]
   },
   {
-   "id": "8722938ff1",
-   "text": "Dhij 60 AA; drone:[d,a]; tanpura:a d4 d d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2",
-   "at": [
-    "lines/drone:3 song.line text="
-   ]
-  },
-  {
    "id": "87289d0ae3",
    "text": "Ab G Fm C7 Fm C Fm Fm7 Bbm7 Ab Eb7 Ab Eb",
    "at": [
@@ -43382,14 +43504,6 @@
    "at": [
     "tutorials/acid:55 map:ask"
    ]
-  },
-  {
-   "id": "895bfe26d9",
-   "text": "Three voices, one subject. &2+4 answers two bars later a fifth up, &4-7 four bars later an octave down.",
-   "at": [
-    "lines/fugue:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "896094470a",
@@ -44704,14 +44818,6 @@
    ]
   },
   {
-   "id": "8d56fc1f64",
-   "text": "Twelve bars from twelve numbers. 2b is the flat third.",
-   "at": [
-    "lines/blues:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "8d5714fc59",
    "text": "Four sounds, each with a LEVEL and a PAN from left (-100) to right (100), as loud all the way across, and one MASTER.",
    "at": [
@@ -44832,13 +44938,6 @@
     "racks/bellwether-wreck:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "8d8032fde3",
-   "text": "Am 144 AaAA <Am Am Dm Am>; bass:04742xA38 %4[0]x(3,8); skank:[0,2,4]x2 echo60; drums:k08 r02 hA %8s000B; clarinet:.|.|4764x(2,16)",
-   "at": [
-    "lines/dub:3 song.line text="
-   ]
   },
   {
    "id": "8d8408c73f",
@@ -47068,6 +47167,7 @@
     "songs/chant-beat:7 map:text",
     "songs/first-light:8 map:text",
     "songs/night-shift:8 map:text",
+    "songs/spem-in-alium:10 map:text",
     "songs/turnstile:8 map:text"
    ]
   },
@@ -47751,7 +47851,8 @@
    "id": "9653328d8f",
    "text": "fitted-lab-pair-panel-hammers-about",
    "at": [
-    "instruments/dulcimer:11 map:about"
+    "instruments/dulcimer:11 map:about",
+    "instruments/santur:11 map:about"
    ]
   },
   {
@@ -48045,6 +48146,7 @@
    "text": "fitted-lab-decay",
    "at": [
     "instruments/celesta:26 map:label",
+    "instruments/gyil:26 map:label",
     "instruments/marimba:26 map:label",
     "instruments/nylon-guitar:26 map:label",
     "instruments/steel-guitar:26 map:label",
@@ -49781,6 +49883,13 @@
    ]
   },
   {
+   "id": "9c513d2625",
+   "text": "Fm 132 AbBA; stab:[f,ab,c5]x(3,16) %4+-1 cut20..85 / [db5,f,ab] [c,eb,g] x(5,16) %4x(7,16) echo0..60..15; acid:f1 f2 eb2 c2 xA %4+-2 / db2 eb2 f2 c2 xF cut30..90 res65 room10..40; bass:f1 x2 / db2 x2 %2+-1; drums:k8 c08 h2 %8s000F / k8 c08 hA %4s0F0F",
+   "at": [
+    "lines/techno:3 song.line text="
+   ]
+  },
+  {
    "id": "9c6262d405",
    "text": "Repeat a backbeat for three bars. In bar four, play at least four hits across snare and toms on beats three and four.",
    "at": [
@@ -50944,6 +51053,13 @@
    "max": 40
   },
   {
+   "id": "a05f31cf8e",
+   "text": "Am 126 AAaB <a f d e>; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85 res60 stay / f1 f2 e1 g2 a1 c2 e1 xDB; pad:[0,2,4]x8 room15..55; stab:.|[0,2,4]x(3,16) echo0..60..15 / [0,2,4]x(5,16); drums:k8 c08 h2 %8s000F / k8 c08 hA %4s000B",
+   "at": [
+    "lines/acid:3 song.line text="
+   ]
+  },
+  {
    "id": "a0633597fd",
    "text": "A cello played with the flesh of a finger: round, woody and soon gone, as in keroncong.",
    "at": [
@@ -51009,6 +51125,14 @@
    "at": [
     "tutorials/acid:38 map:ask"
    ]
+  },
+  {
+   "id": "a099d5d25d",
+   "text": "Two notes that stay, a Hijaz flute line, a sitar round, and hand drums in AAaB form.",
+   "at": [
+    "lines/drone:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a0a12e1b4a",
@@ -52841,6 +52965,7 @@
     "instruments/english-horn:17 map:about",
     "instruments/finger-bass:17 map:about",
     "instruments/fretless-bass:17 map:about",
+    "instruments/gayageum:17 map:about",
     "instruments/glockenspiel:17 map:about",
     "instruments/guitar-harmonics:17 map:about",
     "instruments/kalimba:17 map:about",
@@ -52859,6 +52984,7 @@
     "instruments/popped-bass:17 map:about",
     "instruments/recorder:17 map:about",
     "instruments/rock-organ:17 map:about",
+    "instruments/santur:17 map:about",
     "instruments/shakuhachi:17 map:about",
     "instruments/shamisen:17 map:about",
     "instruments/shehnai:17 map:about",
@@ -52922,6 +53048,15 @@
     "theory/kurd:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "a68ec01d3f",
+   "text": "A bow runs between two silk strings. Lean into a held note to hear the wooden face sing.",
+   "at": [
+    "instruments/haegeum:2 @about",
+    "presets/strings:461 map:about"
+   ],
+   "max": 180
   },
   {
    "id": "a6907b2631",
@@ -53541,6 +53676,13 @@
    "max": 40
   },
   {
+   "id": "a861014630",
+   "text": "fitted-lab-name-gayageum",
+   "at": [
+    "instruments/gayageum:7 map:title"
+   ]
+  },
+  {
    "id": "a862b76d02",
    "text": "Your own eight",
    "at": [
@@ -53647,6 +53789,7 @@
     "instruments/dulcimer:21 map:label",
     "instruments/glockenspiel:21 map:label",
     "instruments/kettle-drum:21 map:label",
+    "instruments/santur:21 map:label",
     "instruments/steel-pan:21 map:label",
     "instruments/tubular-bells:21 map:label",
     "instruments/xylophone:21 map:label"
@@ -54224,14 +54367,6 @@
    ]
   },
   {
-   "id": "aa83e97bbb",
-   "text": "Four seventh chords and drums that lean back.",
-   "at": [
-    "lines/lofi:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "aa841f70bf",
    "text": "Turn the upper left corner into four reflections.",
    "at": [
@@ -54408,6 +54543,13 @@
    "text": "And the other",
    "at": [
     "studios/melody-two-ways:12 players(goal)"
+   ]
+  },
+  {
+   "id": "ab69148d3f",
+   "text": "Am 144 AaBA <Am Am Dm Em>; bass:04742xA38 %4[0]x(3,8) / 0742x8 %2+-1; skank:[0,2,4]x2 echo0..60..15 / [0,2,4]x(3,8); drums:k08 r02 hA %8s000B / k8 r08 hF %4s000F; clarinet:.|.|4764x(2,16) room20..60 / 7642x(3,8) %4_; pad:[0,4]x8 cut30..75 / [0,2,4]x4",
+   "at": [
+    "lines/dub:3 song.line text="
    ]
   },
   {
@@ -54924,6 +55066,14 @@
    ]
   },
   {
+   "id": "ad147c68fe",
+   "text": "Seven notes against six strokes, a harmony cycle, a quiet drop, and a filter sweep over the whole song.",
+   "at": [
+    "lines/acid:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ad17fb2332",
    "text": "Make room for the bridge",
    "at": [
@@ -55158,6 +55308,7 @@
    "text": "fitted-lab-open",
    "at": [
     "instruments/cello:32 map:label",
+    "instruments/haegeum:32 map:label",
     "instruments/violin:32 map:label"
    ]
   },
@@ -55430,13 +55581,6 @@
    "max": 40
   },
   {
-   "id": "ae935db358",
-   "text": "Dm 82 AA <Dm Gm C Am>; keys:[0,2,4,6]; up:0.4 0x9 %4[0246]x8; lofi:k90 s08 hA %4k9A; vibes:t*4%7x(5,16) %2_",
-   "at": [
-    "lines/lofi:3 song.line text="
-   ]
-  },
-  {
    "id": "aea08399fc",
    "text": "Track B string tape solo with gentle capstan wander.",
    "at": [
@@ -55525,6 +55669,14 @@
     "clip-mangles/23-adjust:7 slider(label)"
    ],
    "max": 12
+  },
+  {
+   "id": "aeefefdca0",
+   "text": "Santur",
+   "at": [
+    "instruments/santur:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "aef36502d6",
@@ -55805,6 +55957,13 @@
    ]
   },
   {
+   "id": "afaa8b7240",
+   "text": "fitted-lab-name-haegeum",
+   "at": [
+    "instruments/haegeum:7 map:title"
+   ]
+  },
+  {
    "id": "afaaa80771",
    "text": "Segah: home is on a koron.",
    "at": [
@@ -55921,6 +56080,7 @@
    "id": "b005fd77a8",
    "text": "fitted-lab-pair-mallet",
    "at": [
+    "instruments/gyil:10 map:label",
     "instruments/marimba:10 map:label",
     "instruments/vibraphone:10 map:label"
    ]
@@ -57694,7 +57854,7 @@
    "id": "b620becac1",
    "text": "Unknown model instrument",
    "at": [
-    "libraries/model-bank:237 fail"
+    "libraries/model-bank:249 fail"
    ]
   },
   {
@@ -58320,6 +58480,7 @@
    "text": "fitted-lab-pair-touch-tuning",
    "at": [
     "instruments/celesta:13 map:label",
+    "instruments/gyil:13 map:label",
     "instruments/marimba:13 map:label",
     "instruments/melodic-tom:12 map:label"
    ]
@@ -58766,13 +58927,6 @@
    "text": "Choose Devr-i hindi: 3, 2, 2.",
    "at": [
     "studios/rhythm-usul:15 changing(ask)"
-   ]
-  },
-  {
-   "id": "b97a1e8122",
-   "text": "Fm 168 AAaA <Fm Fm Db Bbm>; breaks:kA030 s0949 hA %4s094F in1.75; reese:0 %2[0_7_]; pad:[0,2,4]",
-   "at": [
-    "lines/jungle:3 song.line text="
    ]
   },
   {
@@ -59449,6 +59603,7 @@
     "instruments/english-horn:42 map:label",
     "instruments/finger-bass:42 map:label",
     "instruments/fretless-bass:42 map:label",
+    "instruments/gayageum:42 map:label",
     "instruments/glockenspiel:42 map:label",
     "instruments/guitar-harmonics:42 map:label",
     "instruments/harmonica:42 map:label",
@@ -59471,6 +59626,7 @@
     "instruments/popped-bass:42 map:label",
     "instruments/recorder:42 map:label",
     "instruments/rock-organ:42 map:label",
+    "instruments/santur:42 map:label",
     "instruments/shakuhachi:42 map:label",
     "instruments/shamisen:42 map:label",
     "instruments/shehnai:42 map:label",
@@ -59964,6 +60120,8 @@
     "instruments/cello:36 map:label",
     "instruments/clarinet:38 map:label",
     "instruments/flute:38 map:label",
+    "instruments/gyil:36 map:label",
+    "instruments/haegeum:36 map:label",
     "instruments/marimba:36 map:label",
     "instruments/melodic-tom:30 map:label",
     "instruments/nylon-guitar:36 map:label",
@@ -60637,6 +60795,7 @@
    "text": "fitted-lab-pair-bow-about",
    "at": [
     "instruments/cello:10 map:about",
+    "instruments/haegeum:10 map:about",
     "instruments/violin:10 map:about"
    ]
   },
@@ -61613,6 +61772,13 @@
    ]
   },
   {
+   "id": "c279baa261",
+   "text": "C 92 AABACA; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 [d c] b4 a | g f e d / e5 d c b4 | a g f e &2+4 &4-7; strings:c4 _ g _ / a _ e _ / f _ g _ room20..50",
+   "at": [
+    "lines/fugue:3 song.line text="
+   ]
+  },
+  {
    "id": "c27d5cb55a",
    "text": "Orrery Spindle",
    "at": [
@@ -61966,6 +62132,7 @@
    "id": "c3a49d8f0a",
    "text": "Gyil",
    "at": [
+    "instruments/gyil:1 @title",
     "theory/gyil:1 @title"
    ],
    "max": 40
@@ -62723,17 +62890,11 @@
    ]
   },
   {
-   "id": "c5e65d8dea",
-   "text": "G 104 AaAA <G Am D Em>; guitar:[2,4,6]x(5,16); up:04xB; samba:k8 hF b(7,16) %4s000F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g",
-   "at": [
-    "lines/samba:3 song.line text="
-   ]
-  },
-  {
    "id": "c5f68918c8",
    "text": "fitted-lab-pair-bow-body",
    "at": [
     "instruments/cello:12 map:label",
+    "instruments/haegeum:12 map:label",
     "instruments/violin:12 map:label"
    ]
   },
@@ -62744,13 +62905,6 @@
     "room/the-missing-note:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "c6055837ef",
-   "text": "F 168 3/4 AABA <F Dm Gm C F Dm C F>; up:0; comp:.[2,4][2,4]; violin:c5 a4 c5 | d6 _ c | d5 bb4 d5 | g _ _ | c a4 c5 | d6 _ c | g5 e g | f _ _ / a5 _ f | bb [c6 d] e | bb5 _ g | g _ _ | a _ f | bb [c6 d] e | e _ c | f5 _ _",
-   "at": [
-    "lines/waltz:3 song.line text="
-   ]
   },
   {
    "id": "c60b2a906a",
@@ -63025,6 +63179,15 @@
    "at": [
     "presets/tree:15 map:about"
    ]
+  },
+  {
+   "id": "c6b6301b9f",
+   "text": "A rubber mallet strikes a wooden bar. Play harder to wake the buzzing membrane on its gourd.",
+   "at": [
+    "instruments/gyil:2 @about",
+    "presets/mallets:502 map:about"
+   ],
+   "max": 180
   },
   {
    "id": "c6d2ba9244",
@@ -63482,6 +63645,13 @@
    "text": "Press Show me to open Video, then press Add beside Copy. Keep the existing scenes.",
    "at": [
     "tutorials/mirror:13 map:ask"
+   ]
+  },
+  {
+   "id": "c8414ee946",
+   "text": "fitted-lab-pair-gyil-about",
+   "at": [
+    "instruments/gyil:12 map:about"
    ]
   },
   {
@@ -63971,13 +64141,6 @@
    "max": 180
   },
   {
-   "id": "c97699bea3",
-   "text": "Edor 144 AA; marimba:e f# b c#5 d f#4 e c#5 b4 f# d5 c# g4 xF &.0625*2; up:e1 | c#2 | a1 | b",
-   "at": [
-    "lines/phases:3 song.line text="
-   ]
-  },
-  {
    "id": "c97ae42304",
    "text": "Low, higher, highest, home. A whole dastgah goes this way, and may take an hour.",
    "at": [
@@ -64148,13 +64311,6 @@
    "text": "until a cord goes to GATE. PITCH moves it in octaves, and F CV moves the cutoff. Out: VOICE, ENV 1, ENV 2.",
    "at": [
     "libraries/matrix-control:258 @module about"
-   ]
-  },
-  {
-   "id": "c9f998dd7d",
-   "text": "Cpel 100 AA;saron:1312|4310|5453|4120;kenong:_|...4;vibes:t*4%5xA %4_;gamelan:k(1,64)",
-   "at": [
-    "lines/gamelan:3 song.line text="
    ]
   },
   {
@@ -64469,11 +64625,27 @@
    ]
   },
   {
+   "id": "caebea356c",
+   "text": "Dm 82 AAaB <Dm Gm C Am>; keys:[0,2,4,6] room20..55 / [0,2,4]x(3,8); up:0.4 0x9 %4[0246]x8 / 0420x8; lofi:k90 s08 hA %4k9A / k82 s08 h2 %4s000F; vibes:t*4%7x(5,16) %2_ echo0..55..15 / 420. x(3,8); guitar:.|420. %4[5420] cut35..80 / 0246 %4_ .",
+   "at": [
+    "lines/lofi:3 song.line text="
+   ]
+  },
+  {
    "id": "caefbbb700",
    "text": "A verse of the blues is made this way: a line, the same line, and a line that answers.",
    "at": [
     "studios/melody-phrase:15 laying(recap)"
    ]
+  },
+  {
+   "id": "caf12707a5",
+   "text": "Light beaters roll across four metal strings at a time. Let the notes ring together.",
+   "at": [
+    "instruments/santur:2 @about",
+    "presets/guitar:671 map:about"
+   ],
+   "max": 180
   },
   {
    "id": "caf8da93e2",
@@ -64659,6 +64831,7 @@
    "text": "fitted-lab-speed",
    "at": [
     "instruments/cello:20 map:label",
+    "instruments/haegeum:20 map:label",
     "instruments/violin:20 map:label"
    ]
   },
@@ -66380,6 +66553,13 @@
    ]
   },
   {
+   "id": "d0d806a303",
+   "text": "fitted-lab-buzz-gyil",
+   "at": [
+    "instruments/gyil:30 map:label"
+   ]
+  },
+  {
    "id": "d0d859fe08",
    "text": "Each short melody like these is a gusheh, a corner. The first one is the daramad, the way in.",
    "at": [
@@ -66959,6 +67139,13 @@
    "text": "Four fifths up",
    "at": [
     "studios/pitch-comma:11 stacking(goal)"
+   ]
+  },
+  {
+   "id": "d2ff8a38b5",
+   "text": "fitted-lab-name-gyil",
+   "at": [
+    "instruments/gyil:7 map:title"
    ]
   },
   {
@@ -67861,6 +68048,13 @@
    ]
   },
   {
+   "id": "d5a6c497a9",
+   "text": "C 112 AABA; music:c d e c | & | e f g _ | & | [g a] [g f] e c | & | c g4 c5 _ | & / g4 a b g5 | e f g _ | f e d c | g4 _ c5 _ &2*3 room20..60..20; cello:c3 _ | g2 _ | c3 _ | g2 _ / e3 _ | d | c | g2 _ echo0..45..10; brushes:k800 h2 %4s000B / k8 s08 hA",
+   "at": [
+    "lines/round:3 song.line text="
+   ]
+  },
+  {
    "id": "d5a7885103",
    "text": "Move Pluck up above three quarters. The note gets rounder.",
    "at": [
@@ -68051,6 +68245,13 @@
    "text": "Vibrato is a small, regular variation in pitch. Give both oscillators the same slow pitch change so you can hear it over the beating.",
    "at": [
     "studios/horns:39 because(why)"
+   ]
+  },
+  {
+   "id": "d6291ed15d",
+   "text": "Dhij 60 AAaB; drone:[d,a] room20..65..25; tanpura:a d4 d d3 / d4 a3 f#3 d3; flute:<d eb f# eb> %4[bb _ a f#] %8+-2 / f# eb d f# | g f# eb d; sitar:.|d4 eb f# a %4[bb a f# eb] echo0..55..15 &2+0; hands:k(3,8) h(5,16) %4t000F / k(5,16) s08 %4t000F",
+   "at": [
+    "lines/drone:3 song.line text="
    ]
   },
   {
@@ -69563,6 +69764,7 @@
    "id": "db4ffece3a",
    "text": "fitted-lab-pair-mallet-about",
    "at": [
+    "instruments/gyil:10 map:about",
     "instruments/marimba:10 map:about",
     "instruments/vibraphone:10 map:about"
    ]
@@ -69707,14 +69909,6 @@
    ]
   },
   {
-   "id": "dbd628c8df",
-   "text": "Three stabs over sixteen, the bass between the kicks.",
-   "at": [
-    "lines/techno:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "dbd68b8f8a",
    "text": "A soprano's vowel made from bursts of sine, held as long as the key.",
    "at": [
@@ -69791,6 +69985,14 @@
    "at": [
     "studios/pitch-sevens:14 sliding(ask)"
    ]
+  },
+  {
+   "id": "dbfaada39c",
+   "text": "Syncopated samba guitar, bass, bells, and flute dialogue across AaBA form.",
+   "at": [
+    "lines/samba:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "dbfe7362b2",
@@ -71188,6 +71390,7 @@
    "text": "fitted-lab-handling",
    "at": [
     "instruments/cello:38 map:label",
+    "instruments/haegeum:38 map:label",
     "instruments/nylon-guitar:38 map:label",
     "instruments/steel-guitar:38 map:label",
     "instruments/violin:38 map:label"
@@ -71443,6 +71646,7 @@
    "text": "fitted-lab-pair-touch-tuning-about",
    "at": [
     "instruments/celesta:13 map:about",
+    "instruments/gyil:13 map:about",
     "instruments/marimba:13 map:about",
     "instruments/melodic-tom:12 map:about"
    ]
@@ -71789,7 +71993,8 @@
    "id": "e26ec889a0",
    "text": "fitted-lab-pair-panel-hammers",
    "at": [
-    "instruments/dulcimer:10 map:label"
+    "instruments/dulcimer:10 map:label",
+    "instruments/santur:10 map:label"
    ]
   },
   {
@@ -72320,6 +72525,7 @@
    "text": "fitted-lab-pressure",
    "at": [
     "instruments/cello:18 map:label",
+    "instruments/haegeum:18 map:label",
     "instruments/violin:18 map:label"
    ]
   },
@@ -72482,6 +72688,13 @@
    ]
   },
   {
+   "id": "e4759c0f84",
+   "text": "G 104 AaBA <G Am D Em>; guitar:[2,4,6]x(5,16) room15..50 / [0,2,4]x(7,16); up:04xB %4[0454] / 05xB; samba:k8 hF b(7,16) %4s000F / k8 hA b(5,16) %4c0F0F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g / b5 a g f# | e d b4 d5 echo0..55..15 stay",
+   "at": [
+    "lines/samba:3 song.line text="
+   ]
+  },
+  {
    "id": "e47f0fb449",
    "text": "EURO SEQUENCER",
    "at": [
@@ -72502,6 +72715,14 @@
    "at": [
     "studios/melody-phrase:14 laying(recap)"
    ]
+  },
+  {
+   "id": "e488a9a94b",
+   "text": "The kick waits for two and four, the organ skanks into sweeping echo, and the pad opens over AaBA.",
+   "at": [
+    "lines/dub:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e48badd703",
@@ -74435,6 +74656,7 @@
     "instruments/english-horn:16 map:label",
     "instruments/finger-bass:16 map:label",
     "instruments/fretless-bass:16 map:label",
+    "instruments/gayageum:16 map:label",
     "instruments/glockenspiel:16 map:label",
     "instruments/guitar-harmonics:16 map:label",
     "instruments/kalimba:16 map:label",
@@ -74453,6 +74675,7 @@
     "instruments/popped-bass:16 map:label",
     "instruments/recorder:16 map:label",
     "instruments/rock-organ:16 map:label",
+    "instruments/santur:16 map:label",
     "instruments/shakuhachi:16 map:label",
     "instruments/shamisen:16 map:label",
     "instruments/shehnai:16 map:label",
@@ -75072,6 +75295,14 @@
    ]
   },
   {
+   "id": "eba6f750d4",
+   "text": "Binary bit counts, primes, and Fibonacci rhythms driving kalimba, marimba, bass, and drums across AABA.",
+   "at": [
+    "lines/maths:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "eba809b068",
    "text": "Play at least six notes, and come home at the end.",
    "at": [
@@ -75173,13 +75404,6 @@
     "instruments/drawbar-organ:21 map:label",
     "instruments/percussion-organ:21 map:label",
     "instruments/rock-organ:21 map:label"
-   ]
-  },
-  {
-   "id": "ebd9b8a671",
-   "text": "C 92 AAB; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 &2+4 &4-7",
-   "at": [
-    "lines/fugue:3 song.line text="
    ]
   },
   {
@@ -78119,6 +78343,14 @@
    ]
   },
   {
+   "id": "f57a9d6b0e",
+   "text": "Three-quarter waltz in AABACA form with bass, chord accompaniment, and two contrasting violin strains.",
+   "at": [
+    "lines/waltz:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f57eae0697",
    "text": "Frère Jacques",
    "at": [
@@ -78157,14 +78389,6 @@
    "at": [
     "instruments/flute:11 map:about"
    ]
-  },
-  {
-   "id": "f58b246058",
-   "text": "Counts of ones, primes and Fibonacci numbers say when. Multiplication says which note.",
-   "at": [
-    "lines/maths:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "f5900cca93",
@@ -78352,14 +78576,6 @@
    "at": [
     "studios/pitch-sevens:18 taking(recap)"
    ]
-  },
-  {
-   "id": "f605833496",
-   "text": "Fast drums over slow chords. The first section has none.",
-   "at": [
-    "lines/jungle:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "f606722618",
@@ -78851,14 +79067,6 @@
    "max": 140
   },
   {
-   "id": "f7e736b171",
-   "text": "Bass on one, chords on two and three, a tune in two strains.",
-   "at": [
-    "lines/waltz:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "f7ed65d69e",
    "text": "Drums first",
    "at": [
@@ -79031,14 +79239,6 @@
    "at": [
     "repertoire/musette:13 map:answer"
    ]
-  },
-  {
-   "id": "f8891baf03",
-   "text": "Seven notes against six strokes, so the line never sits still. The filter opens over the song. The small a is the break: no drums.",
-   "at": [
-    "lines/acid:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "f88988a8d8",
@@ -80458,6 +80658,7 @@
    "text": "fitted-lab-body",
    "at": [
     "instruments/cello:30 map:label",
+    "instruments/haegeum:30 map:label",
     "instruments/nylon-guitar:30 map:label",
     "instruments/steel-guitar:30 map:label",
     "instruments/violin:30 map:label"
@@ -80890,6 +81091,7 @@
    "text": "fitted-lab-tuning",
    "at": [
     "instruments/celesta:38 map:label",
+    "instruments/gyil:38 map:label",
     "instruments/marimba:38 map:label",
     "instruments/melodic-tom:32 map:label",
     "instruments/vibraphone:36 map:label"
@@ -80906,7 +81108,8 @@
    "id": "fe56fc1dfa",
    "text": "fitted-lab-pair-panel-board",
    "at": [
-    "instruments/dulcimer:14 map:label"
+    "instruments/dulcimer:14 map:label",
+    "instruments/santur:14 map:label"
    ]
   },
   {
@@ -81066,6 +81269,7 @@
    "text": "fitted-lab-damping",
    "at": [
     "instruments/cello:26 map:label",
+    "instruments/haegeum:26 map:label",
     "instruments/violin:26 map:label"
    ]
   },

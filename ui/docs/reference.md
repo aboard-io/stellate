@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Open the **Console** of the [mixer](mixing.md#the-mixer), and choose **Finish** in the box **Master**. The page measures the sound after the master. Its address is `#room:reference/in`.
+Open the **Console** of the [mixer](mixing.md#the-mixer), and choose **Finish** in the box **Main**. The page measures the sound after the master. Its address is `#room:reference/in`.
 
 ## Purpose
 

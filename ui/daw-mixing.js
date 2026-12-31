@@ -9,8 +9,8 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const M = window.S88, A = window.S88App, E = window.S88Edits, P = window.S88Plain, { h, icon, menu } = P, knob = window.S88Controls.control;
-const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), DUCK = '#c02a45';
-const buses = () => S().buses || [], MOST = M.MAX_BUSES, busy = x => !!x && x.type !== 'OFF';
+const S = () => M.song, clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), DUCK = '#c02a45';
+const buses = () => S().buses || [], MOST = M.MAX_BUSES, busy = (/** @type {{ type?: string } | null | undefined} */ x) => !!x && x.type !== 'OFF';
 /** what a new send starts at */
 const SENT = 50;
 
@@ -161,7 +161,10 @@ window.S88Daw.plug('mix', g => {
       gs.length < MOST ? h('button', { type: 'button', class: 'mx-n new', 'data-drop': 'new', 'data-k': 'mgnew', style: at(xg, yg(gs.length), cw), title: msg('mixer-drag-sounds-here-to-turn-them'), onclick: () => act('bus.add', {}) }, msg('mixing-new-bus')) : '', h('span', { class: 'mx-n all', 'data-drop': 'song', style: at(xs, ys, sw) }, msg('daw-master')));
     return h('div', { class: 'mx-map', 'data-scroll': 'goes' }, box);
   }
-  return [{ id: 'where', name: msg('mixer-where-it-goes'), sections: [{ fits: true, w: [4, 5, 8], body: map }], before: 'song' }];
+  return [
+    { id: 'where', name: msg('mixer-where-it-goes'), sections: [{ fits: true, w: [4, 5, 8], body: map }], before: 'song' },
+    { id: 'finalchain', name: 'Final Mix → Reverb → Delay', sections: [{ fits: true, w: [4, 5, 8], body: () => Reflect.get(window, 'S88DawEffects').finishingChain(g) }], before: 'song' },
+  ];
 });
 
 /** things a sound passes through, in order. Each is dragged along, or moved with the arrows. o: {list: [{at, name, on, key}], id, c, from, to, move(from, to)}; at is its place in the song's list */

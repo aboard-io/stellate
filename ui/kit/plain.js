@@ -3,8 +3,14 @@
 // one whole gesture, so the page can make it one step of undo. Defines window.S88Plain. Its look is plain.css.
 (function (root) {
 'use strict';
-const msg = root.S88L10n ? root.S88L10n.t : id => id[8].toUpperCase() + id.slice(9); // (a page with no catalog of words has the English ones, which are in the ids)
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const msg = root.S88L10n ? root.S88L10n.t : (/** @type {string} */ id) => (id[8] || '').toUpperCase() + id.slice(9); // (a page with no catalog of words has the English ones, which are in the ids)
+const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
+/** @param {unknown} e @returns {e is HTMLElement} */
+const isHtml = e => typeof HTMLElement !== 'undefined' ? e instanceof HTMLElement : !!e && typeof e === 'object' && 'focus' in e;
+/** @param {unknown} e @returns {e is Element} */
+const isElem = e => typeof Element !== 'undefined' ? e instanceof Element : !!e && typeof e === 'object' && 'closest' in e;
+/** @param {{ remove?: () => void, parentNode?: { removeChild?: (n: unknown) => void } | null } | null | undefined} e */
+const dropEl = e => { if (!e) return; if (typeof e.remove === 'function') e.remove(); else e.parentNode?.removeChild?.(e); };
 let drags = 0;
 
 /** Layout beside CSS grid rows, using the same measures as plain.css. @param {CSSStyleDeclaration} style */
@@ -21,9 +27,9 @@ function h(tag, props, ...kids) {
   for (const [k, v] of Object.entries(props || {})) {
     if (v == null || v === false) continue;
     if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else if (k === 'style' && typeof v === 'object') for (const [p, q] of Object.entries(v)) e.style.setProperty(p, q);
-    else if (k === 'html') e.innerHTML = v;
-    else e.setAttribute(k, v === true ? '' : v);
+    else if (k === 'style' && typeof v === 'object') for (const [p, q] of Object.entries(v)) e.style.setProperty(p, String(q));
+    else if (k === 'html') e.innerHTML = String(v);
+    else e.setAttribute(k, v === true ? '' : String(v));
   }
   for (const c of kids.flat(3)) if (c != null && c !== false) e.append(c);
   return e;
@@ -32,13 +38,12 @@ function h(tag, props, ...kids) {
 /** BOX has LIST in it, in that order. What is in it already stays where it is: only what is new is put in, and what went is taken out */
 function fill(box, list) {
   const kids = list.filter(Boolean), stay = new Set(kids);
-  for (const e of [...box.childNodes]) if (!stay.has(e)) e.remove();
+  for (const e of [...(box.childNodes || [])]) if (!stay.has(e)) dropEl(e);
   let at = box.firstChild;
   for (const e of kids) if (e === at) at = at.nextSibling; else box.insertBefore(e, at);
 }
 
 const ICONS = {
-  play: { lines: 'M7 5l11 7-11 7z', solid: 'M7 5l11 7-11 7z' },
   back: 'M6 5v14M19 5l-9 7 9 7z', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2', redo: 'M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2',
   export: 'M4 15v5h16v-5M12 3v12M7 10l5 5 5-5',
   folder: 'M3 7a1.500 1.500 0 0 1 1.500-1.500h4.500l2 2.500h8.500a1.500 1.500 0 0 1 1.500 1.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-15a1.500 1.500 0 0 1-1.500-1.500z',
@@ -54,42 +59,51 @@ const ICONS = {
   midi: 'M9.500 20.200a8.500 8.500 0 1 1 5 0v-2.200h-5zM7 12h.01M8.500 8.500h.01M12 7h.01M15.500 8.500h.01M17 12h.01', mute: 'M4 9h3.500l4.500-4v14l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5', volume: 'M4 9h3.500l4.500-4v14l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11',
   voice: 'M12 3a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 7 0v-5A3.500 3.500 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3', lead: 'M2 18V6h7v12h7V6h6v12', keys: 'M3 5h18v14H3zM9 19v-7M15 19v-7', audio: 'M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4',
 };
-const icon = (name, size = 18, w = 2.2) => { const d = ICONS[name] || ICONS.keys, k = typeof d === 'string' ? { lines: d } : d; if (k === d && w === 2.2) w = size < 26 ? 1.25 : 0.9;
+/** @param {string} name */
+const icon = (name, size = 18, w = 2.2) => {
+  /** @type {string | { lines: string, tint?: string, solid?: string }} */
+  const d = Object.entries(ICONS).find(([x]) => x === name)?.[1] || ICONS.keys;
+  /** @type {{ lines: string, tint?: string, solid?: string }} */
+  const k = typeof d === 'string' ? { lines: d } : d;
+  if (typeof d === 'string' && w === 2.2) w = size < 26 ? 1.25 : 0.9;
   return h('span', { 'aria-hidden': 'true', html: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === 'more' ? 4 : w}" stroke-linecap="round" stroke-linejoin="round">${k.tint ? `<path d="${k.tint}" fill="currentColor" stroke="none" opacity=".3"></path>` : ''}<path d="${k.lines}"></path>${k.solid ? `<path d="${k.solid}" fill="currentColor" stroke="none"></path>` : ''}</svg>` }); };
 
 /** what the arrows, Home, End and a double click do, for anything with a value */
 function valued(e, o, show) {
-  const lo = o.min ?? 0, hi = o.max ?? 100, step = o.step || (hi - lo > 20 ? 1 : (hi - lo) / 100), snap = (v, by = step) => clamp(+(Math.round(v / by) * by).toFixed(6), lo, hi);
+  const lo = o.min ?? 0, hi = o.max ?? 100, step = o.step || (hi - lo > 20 ? 1 : (hi - lo) / 100), snap = (/** @type {number} */ v, by = step) => clamp(+(Math.round(v / by) * by).toFixed(6), lo, hi);
   let v = clamp(o.value ?? lo, lo, hi);
   const text = () => o.format ? o.format(v) : root.S88L10n ? root.S88L10n.number(Math.round(v)) : String(Math.round(v));
-  const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); if (o.short) e.dataset.short = o.short(v); show(o.place ? o.place(v) : (v - lo) / (hi - lo || 1), text(), live); };
+  const paint = (/** @type {boolean} */ live) => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); if (o.short) e.dataset.short = o.short(v); show(o.place ? o.place(v) : (v - lo) / (hi - lo || 1), text(), live); };
   // (a value between two steps stays as it is until it is turned. BY 0: the very number, as when a hand is back where it began)
-  const put = (n, id, live, by) => { if (n !== v && by !== 0) n = snap(n, by); if (n !== v) { v = n; paint(live); o.set(v, id); } };
+  /** @param {number} n @param {string} id @param {boolean} [live] @param {number} [by] */
+  const put = (n, id, live = false, by = step) => { if (n !== v && by !== 0) n = snap(n, by); if (n !== v) { v = n; paint(live); o.set(v, id); } };
   e.put = put; e.stands = () => v;
-  e.sees = (n, live) => { v = clamp(n, lo, hi); paint(live); }; // (turned by something else: a picture's handle)
+  e.sees = (/** @type {number} */ n, live = false) => { v = clamp(n, lo, hi); paint(live); }; // (turned by something else: a picture's handle)
   e.setAttribute('role', 'slider'); e.setAttribute('aria-label', o.label); e.setAttribute('aria-valuemin', lo); e.setAttribute('aria-valuemax', hi);
   e.tabIndex = o.disabled ? -1 : 0; if (o.disabled) e.setAttribute('aria-disabled', 'true'); if (o.id) e.dataset.k = o.id; if (o.song) e.dataset.song = o.song; // (song: where its number is in the song, when its id is not that)
-  e.addEventListener('keydown', ev => {
-    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key], big = o.arrow || Math.max(step, (hi - lo) / 100);
+  e.addEventListener('keydown', (/** @type {KeyboardEvent} */ ev) => {
+    const keyMoves = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 };
+    const d = Object.entries(keyMoves).find(([k]) => k === ev.key)?.[1], big = o.arrow || Math.max(step, (hi - lo) / 100);
     if (d && !o.disabled) { ev.preventDefault(); ev.stopPropagation(); put(v + d * (o.fine && (ev.shiftKey || ev.altKey) ? o.fine : big), 'key:' + o.id, false, o.fine); }
     else if (ev.key === 'Home' || ev.key === 'End') { ev.preventDefault(); put(ev.key === 'Home' ? lo : hi, 'key:' + o.id); }
   });
   /** puts it back where it is made to stand; null when it has no such place */
   e.back = o.def == null || o.disabled ? null : () => { put(o.def, 'def' + (++drags)); o.done && o.done(); };
   if (e.back && !o.open) e.addEventListener('dblclick', e.back);
-  /** a drag: at(event, start) gives the value for where the pointer is */
+  /** a drag: at(event, start) gives the value for where the pointer is @param {PointerEvent} ev */
   const begin = ev => {
     if (o.disabled || ev.button) return;
     ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); try { e.setPointerCapture(ev.pointerId); } catch { /* (it is up already) */ }
-    const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, far = q => Math.hypot(q.clientX - from.x, q.clientY - from.y) > 4;
-    let moved = false; const move = q => { moved = moved || far(q); if (o.open && !moved) return; const n = o.at(q, from, lo, hi); put(n, id, true, n === from.v ? 0 : o.fine && q.shiftKey ? o.fine : step); };
+    const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, far = (/** @type {{ clientX: number, clientY: number }} */ q) => Math.hypot(q.clientX - from.x, q.clientY - from.y) > 4;
+    let moved = false; const move = (/** @type {PointerEvent} */ q) => { moved = moved || far(q); if (o.open && !moved) return; const n = o.at(q, from, lo, hi); put(n, id, true, n === from.v ? 0 : o.fine && q.shiftKey ? o.fine : step); };
     const up = () => { root.S88Plain.dragging = false; paint(false); if (moved || v !== from.v || !o.pressed?.(from) || o.grab) o.done && o.done(); };
     // (a second finger takes it back, and so does the browser: ui/kit/hold.js. What it stands for is told its old value again: not all of
     // it is in the song, and to the song, which has it back already, that is no change and no step)
     const cancel = () => { moved = true; put(from.v, id, true, 0); up(); };
     if (root.S88Hold) { if (!root.S88Hold.start(ev, { move, end: up, cancel })) return; }
     else {
-      const off = q => { for (const [k, f] of heard) e.removeEventListener(k, f); if (q.type === 'pointercancel') cancel(); else up(); };
+      const off = (/** @type {PointerEvent} */ q) => { for (const [k, f] of heard) e.removeEventListener(k, f); if (q.type === 'pointercancel') cancel(); else up(); };
+      /** @type {[string, (q: PointerEvent) => void][]} */
       const heard = [['pointermove', move], ['pointerup', off], ['pointercancel', off]]; for (const [k, f] of heard) e.addEventListener(k, f);
     }
     if (o.grab) from.v = v = o.grab(id);
@@ -97,7 +111,7 @@ function valued(e, o, show) {
     if (o.jump) put(o.at(ev, from, lo, hi), id, true);
   };
   // (a finger that scrolls the page over a control does not turn it: ui/kit/hold.js)
-  const tap = ev => { if (o.disabled || o.pressed?.({ x: ev.clientX, y: ev.clientY })) return; e.focus({ preventScroll: true }); if (o.jump) { put(o.at(ev, { x: ev.clientX, y: ev.clientY, v }, lo, hi), 'tap' + (++drags)); o.done && o.done(); } };
+  const tap = (/** @type {PointerEvent} */ ev) => { if (o.disabled || o.pressed?.({ x: ev.clientX, y: ev.clientY })) return; e.focus({ preventScroll: true }); if (o.jump) { put(o.at(ev, { x: ev.clientX, y: ev.clientY, v }, lo, hi), 'tap' + (++drags)); o.done && o.done(); } };
   if (root.S88Hold?.over) root.S88Hold.over(e, begin, tap); else e.addEventListener('pointerdown', begin);
   paint(false);
   return e;
@@ -342,64 +356,193 @@ function menu(at, items, o = {}) {
   // A slider can have several sources at once. Its handle may have
   // no actions before the sources, so separate only populated groups.
   const slider = at.matches?.('[role=slider]');
-  const rows = items.filter(Boolean);
-  const box = h('div', { class: 'pl-pop' + (o.cls ? ' ' + o.cls : ''), role: 'menu',
-    'aria-label': o.label || msg('control-menu') });
-  for (const [n, i] of rows.entries()) {
-    const prev = rows[n - 1];
-    if (i === '-') {
-      if (!slider || prev?.label) box.append(h('hr'));
-    } else if (i instanceof Node) box.append(i);
-    else if (i.head) box.append(h('h4', null, lfos(i.head)));
-    else {
-      if (slider && prev?.on != null && i.on == null) box.append(h('hr'));
-      const role = slider || i.check ? 'menuitemcheckbox' : 'menuitemradio';
-      box.append(h('button', { type: 'button', role: i.on == null ? 'menuitem' : role,
-        'aria-checked': i.on == null ? null : String(!!i.on),
-        class: i.bad ? 'bad' : '', disabled: !!i.off, style: i.icon ? {'min-height':'44px'} : null,
-        title: typeof i.off === 'string' ? i.off : null, // (why not)
-        onclick: () => {
-          closeMenu();
-          if (slider) at.focus({ preventScroll: true });
-          i.go();
+  const rootLabel = o.label || msg('control-menu');
+  const box = h('div', { class: 'pl-pop' + (o.cls ? ' ' + o.cls : ''), role: 'menu', 'aria-label': rootLabel });
+  const narrow = () => innerWidth < 720;
+  /** @type {{ panel: HTMLElement, rows: unknown[], label: string, trigger?: HTMLButtonElement, depth: number, hoverOut?: number }[]} */
+  const stack = [];
+  let hoverTimer = 0;
+  const clearHover = () => { if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = 0; } };
+  const closeFrom = depth => {
+    clearHover();
+    while (stack.length > depth) {
+      const top = stack.pop();
+      if (top.trigger) top.trigger.setAttribute('aria-expanded', 'false');
+      if (top.panel !== box) dropEl(top.panel);
+    }
+  };
+  const placeRoot = () => {
+    const by = root.S88Plain.menuAt, r = by ? new DOMRect(by.x, by.y - 5, 0, 5) : at.getBoundingClientRect(), b = box.getBoundingClientRect();
+    box.style.left = clamp(r.left, 8, Math.max(8, innerWidth - b.width - 8)) + 'px';
+    box.style.top = (r.bottom + b.height + 8 < innerHeight || r.top < b.height ? clamp(r.bottom + 5, 8, Math.max(8, innerHeight - b.height - 8)) : Math.max(8, r.top - b.height - 5)) + 'px';
+  };
+  const placeSub = (sub, trigger) => {
+    const tr = trigger.getBoundingClientRect(), sr = sub.getBoundingClientRect();
+    const rtl = document.dir === 'rtl' || getComputedStyle(box).direction === 'rtl';
+    let left = rtl ? tr.left - sr.width + 4 : tr.right - 4;
+    if (rtl ? left < 8 : left + sr.width > innerWidth - 8) {
+      const alt = rtl ? tr.right - 4 : tr.left - sr.width + 4;
+      if (alt >= 8 && alt + sr.width <= innerWidth - 8) left = alt;
+    }
+    sub.style.left = clamp(left, 8, Math.max(8, innerWidth - sr.width - 8)) + 'px';
+    sub.style.top = clamp(tr.top - 6, 8, Math.max(8, innerHeight - sr.height - 8)) + 'px';
+  };
+  const fillPanel = (panel, list, depth, label, trigger) => {
+    const rows = list.filter(Boolean);
+    const nodes = [];
+    if (depth > 0 && narrow()) {
+      nodes.push(h('button', { type: 'button', class: 'pl-sub-back', role: 'menuitem', onclick: () => popMobile() },
+        icon('back1', 14), h('span', null, label)));
+      nodes.push(h('hr'));
+    }
+    for (const [n, i] of rows.entries()) {
+      const prev = rows[n - 1];
+      if (i === '-') {
+        if (!slider || prev?.label) nodes.push(h('hr'));
+      } else if (i instanceof Node) nodes.push(i);
+      else if (i.head) nodes.push(h('h4', null, lfos(i.head)));
+      else {
+        if (slider && prev?.on != null && i.on == null) nodes.push(h('hr'));
+        const hasSub = i.items != null;
+        const role = hasSub ? 'menuitem' : slider || i.check ? 'menuitemcheckbox' : 'menuitemradio';
+        const btn = h('button', { type: 'button', role: i.on == null || hasSub ? 'menuitem' : role,
+          'aria-checked': i.on == null || hasSub ? null : String(!!i.on),
+          'aria-haspopup': hasSub || i.sub ? 'menu' : null,
+          'aria-expanded': hasSub ? 'false' : null,
+          'data-k': i.k || null,
+          class: [i.bad && 'bad', hasSub && 'has-sub'].filter(Boolean).join(' '),
+          disabled: !!i.off, style: i.icon ? { 'min-height': '44px' } : null,
+          title: typeof i.off === 'string' ? i.off : null,
+          onclick: hasSub ? () => openSub(i, btn, depth + 1, true) : () => {
+            closeMenu();
+            if (slider) at.focus({ preventScroll: true });
+            i.go();
+          }
+        }, i.icon && icon(i.icon), h('span', null, lfos(i.label)), i.keys && h('kbd', { 'aria-hidden': 'true' }, i.keys), (hasSub || i.sub) && icon('fwd', 14));
+        if (hasSub) {
+          btn.addEventListener('pointerenter', ev => {
+            if (ev.pointerType === 'touch' || narrow() || i.off) return;
+            clearHover();
+            if (stack[depth + 1]?.trigger === btn) return;
+            const immediate = stack.length > depth + 1;
+            hoverTimer = setTimeout(() => openSub(i, btn, depth + 1, false), immediate ? 0 : 75);
+          });
+        } else {
+          btn.addEventListener('pointerenter', ev => {
+            if (ev.pointerType === 'touch' || narrow()) return;
+            clearHover();
+            if (stack.length > depth + 1) hoverTimer = setTimeout(() => closeFrom(depth + 1), 110);
+          });
         }
-      }, i.icon && icon(i.icon), h('span', null, lfos(i.label)), i.keys && h('kbd', { 'aria-hidden': 'true' }, i.keys), i.sub && icon('fwd', 14)));
+        nodes.push(btn);
+      }
     }
-  }
+    panel.replaceChildren(...nodes);
+    return rows;
+  };
+  const popMobile = () => {
+    if (stack.length <= 1) return closeMenu();
+    const popped = stack.pop(), cur = stack[stack.length - 1];
+    box.setAttribute('aria-label', cur.label);
+    fillPanel(box, cur.rows, 0, cur.label);
+    placeRoot();
+    const trig = [...box.querySelectorAll(':scope > button')].find(b => b.querySelector('span')?.textContent === popped.label);
+    (trig || box.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
+  };
+  /** @param {{ label: string, off?: boolean, items?: unknown[] | (() => unknown[] | Promise<unknown[]>) }} item @param {HTMLButtonElement} btn @param {number} depth @param {boolean} moveFocus */
+  const openSub = async (item, btn, depth, moveFocus) => {
+    clearHover();
+    if (item.off) return;
+    const atDepth = stack[depth];
+    if (!narrow() && atDepth?.trigger === btn) {
+      if (moveFocus) { const b = atDepth.panel.querySelector('button:not(:disabled)'); if (isHtml(b)) b.focus({ preventScroll: true }); }
+      return;
+    }
+    const raw = typeof item.items === 'function' ? item.items() : item.items;
+    const subItems = raw && 'then' in raw && typeof raw.then === 'function' ? await raw : raw;
+    if (!box.isConnected || !Array.isArray(subItems)) return;
+    if (narrow()) {
+      stack.push({ panel: box, rows: subItems, label: item.label, trigger: btn, depth });
+      box.setAttribute('aria-label', item.label);
+      fillPanel(box, subItems, depth, item.label, btn);
+      placeRoot();
+      if (moveFocus) {
+        const firstSub = [...box.querySelectorAll(':scope > button:not(.pl-sub-back):not(:disabled)')][0] || box.querySelector(':scope > button:not(:disabled)');
+        if (isHtml(firstSub)) firstSub.focus({ preventScroll: true });
+      }
+      return;
+    }
+    closeFrom(depth);
+    btn.setAttribute('aria-expanded', 'true');
+    const sub = h('div', { class: 'pl-sub', role: 'menu', 'aria-label': item.label });
+    sub.addEventListener('pointerenter', () => clearHover());
+    const rows = fillPanel(sub, subItems, depth, item.label, btn);
+    box.append(sub);
+    placeSub(sub, btn);
+    stack.push({ panel: sub, rows, label: item.label, trigger: btn, depth });
+    if (moveFocus) { const b = sub.querySelector('button:not(:disabled)'); if (isHtml(b)) b.focus({ preventScroll: true }); }
+  };
+  const rows = fillPanel(box, items, 0, rootLabel);
+  stack.push({ panel: box, rows, label: rootLabel, depth: 0 });
   (document.querySelector('.pl') || document.body).append(box);
-  // (asked for by the right button, it opens at the pointer: ui/right-click.js)
-  const by = root.S88Plain.menuAt, r = by ? new DOMRect(by.x, by.y - 5, 0, 5) : at.getBoundingClientRect(), b = box.getBoundingClientRect();
-  box.style.left = clamp(r.left, 8, innerWidth - b.width - 8) + 'px';
-  box.style.top = (r.bottom + b.height + 8 < innerHeight || r.top < b.height ? clamp(r.bottom + 5, 8, Math.max(8, innerHeight - b.height - 8)) : r.top - b.height - 5) + 'px';
-  const away = ev => { if (!box.contains(ev.target) && !ev.target.closest?.('.fb, .fb-layer')) { dismissed.add(ev); closeMenu(); } }; // (a comment can be about what is in the menu: ui/feedback.js)
+  placeRoot();
+  const away = (/** @type {Event} */ ev) => { const t = ev.target; if (isElem(t) && !box.contains(t) && !t.closest?.('.fb, .fb-layer')) { dismissed.add(ev); closeMenu(); } }; // (a comment can be about what is in the menu: ui/feedback.js)
   // (what it was asked from may have been drawn again meanwhile)
-  const back = () => (at.isConnected === false ? at.dataset?.k && document.querySelector(`[data-k="${CSS.escape(at.dataset.k)}"]`) : at)?.focus?.({ preventScroll: true });
-  const key = ev => {
-    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeMenu(); return; }
-    const on = document.activeElement, items = [...box.querySelectorAll('button:not(:disabled)')], step = { ArrowDown: 1, ArrowUp: -1 }[ev.key], go = e => { ev.preventDefault(); ev.stopPropagation(); e?.focus(); };
-    if (ev.key === 'Tab') { // (round and round: the page behind is not where it leads)
-      const all = [...box.querySelectorAll('button, input, select, a[href], [tabindex="0"]')].filter(e => !e.disabled && e.tabIndex >= 0 && e.getClientRects().length);
-      return go(all[(all.indexOf(on) + (ev.shiftKey ? -1 : 1) + all.length) % all.length]);
+  const back = () => { const b = at.isConnected === false ? at.dataset?.k && document.querySelector(`[data-k="${CSS.escape(at.dataset.k)}"]`) : at; if (isHtml(b)) b.focus({ preventScroll: true }); };
+  const key = (/** @type {KeyboardEvent} */ ev) => {
+    if (ev.key === 'Escape') {
+      ev.preventDefault(); ev.stopPropagation();
+      if (stack.length > 1) {
+        if (narrow()) return popMobile();
+        const top = stack[stack.length - 1];
+        closeFrom(stack.length - 1);
+        top?.trigger?.focus({ preventScroll: true });
+        return;
+      }
+      closeMenu(); return;
     }
-    if (on.matches('select, input[type="range"]') || !items.length) return;
-    if (step) return go(items[items.includes(on) ? (items.indexOf(on) + step + items.length) % items.length : step > 0 ? 0 : items.length - 1]);
-    if (!items.includes(on)) return;
-    if (ev.key === 'Home' || ev.key === 'End') return go(items.at(ev.key === 'Home' ? 0 : -1));
+    const on = document.activeElement;
+    const activePanel = narrow() ? box : (on?.closest?.('.pl-sub') || stack[stack.length - 1]?.panel || box);
+    const scopeBtns = (/** @type {Element} */ p) => [...p.querySelectorAll(':scope > button:not(:disabled)')];
+    const btns = activePanel.querySelectorAll('.nem2, .tempos, .ch-line, .tu-from, .sc-keys, .rg-picker').length
+      ? [...activePanel.querySelectorAll('button:not(:disabled)')] : scopeBtns(activePanel);
+    const step = ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowUp' ? -1 : 0, go = (/** @type {Element | null | undefined} */ e) => { ev.preventDefault(); ev.stopPropagation(); if (isHtml(e)) e.focus(); };
+    if (ev.key === 'Tab') { // (round and round: the page behind is not where it leads)
+      const all = [...activePanel.querySelectorAll('button, input, select, a[href], [tabindex="0"]')].filter(e => !('disabled' in e && e.disabled) && isHtml(e) && e.tabIndex >= 0 && e.getClientRects().length && (activePanel !== box || !e.closest('.pl-sub')));
+      if (!all.length) return;
+      return go(all[((on ? all.indexOf(on) : -1) + (ev.shiftKey ? -1 : 1) + all.length) % all.length]);
+    }
+    if (on?.matches?.('select, input[type="range"]') || !btns.length) return;
+    if (ev.key === 'ArrowRight' && on?.classList?.contains('has-sub') && !('disabled' in on && on.disabled)) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (isHtml(on)) on.click(); return;
+    }
+    if (ev.key === 'ArrowLeft' && stack.length > 1 && (narrow() || activePanel !== box)) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (narrow()) return popMobile();
+      const top = stack[stack.length - 1];
+      closeFrom(stack.length - 1);
+      top?.trigger?.focus({ preventScroll: true });
+      return;
+    }
+    if (step) return go(btns[on && btns.includes(on) ? (btns.indexOf(on) + step + btns.length) % btns.length : step > 0 ? 0 : btns.length - 1]);
+    if (!on || !btns.includes(on)) return;
+    if (ev.key === 'Home' || ev.key === 'End') return go(btns.at(ev.key === 'Home' ? 0 : -1));
     // (a letter goes to the next one that begins with it)
     if (/^[\p{L}\p{N}]$/u.test(ev.key) && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
-      const i = items.indexOf(on), begins = e => e.textContent.trim().toLowerCase().startsWith(ev.key.toLowerCase());
-      go([...items.slice(i + 1), ...items.slice(0, i + 1)].find(begins));
+      const i = btns.indexOf(on), begins = (/** @type {Element} */ e) => (e.textContent || '').trim().toLowerCase().startsWith(ev.key.toLowerCase());
+      go([...btns.slice(i + 1), ...btns.slice(0, i + 1)].find(begins));
     }
   };
   // (a choice in it can draw its page again, and leave the keyboard nowhere: Escape still closes it)
-  const lost = ev => { if (ev.key === 'Escape' && !box.contains(ev.target)) key(ev); };
+  const lost = (/** @type {KeyboardEvent} */ ev) => { if (ev.key === 'Escape' && ev.target instanceof Node && !box.contains(ev.target)) key(ev); };
   document.addEventListener('keydown', lost, true);
   // (closed again before this runs, it must not listen: it would shut every menu after it)
   setTimeout(() => { if (box.isConnected) document.addEventListener('pointerdown', away, true); }); box.addEventListener('keydown', key);
   // (the keyboard was in it: it goes back to what the menu is of, before what was chosen is done)
-  shut = () => { const held = box.contains(document.activeElement) || document.activeElement === document.body; shut = null; document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', lost, true); box.remove(); if (held) back(); o.closed?.(); };
+  shut = () => { clearHover(); const held = box.contains(document.activeElement) || document.activeElement === document.body; shut = null; document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', lost, true); dropEl(box); if (held) back(); if ('closed' in o && typeof o.closed === 'function') o.closed(); };
   // (one that holds only a slider is for the slider)
-  const first = box.querySelector('input, [aria-checked=true], button') || box.querySelector('[role=slider]'); if (first) first.focus({ preventScroll: false });
+  const first = box.querySelector('input, [aria-checked=true], button') || box.querySelector('[role=slider]'); if (isHtml(first)) first.focus({ preventScroll: false });
   return box;
 }
 /** the gradients every knob uses, once a page */

@@ -470,12 +470,12 @@ function tract(o) {
 
   function sync() {
     const s = o.read();
-    const live = root.S88?.speechNow;
-    const playing = !!root.S88App?.playing?.() || (live && live.t === t && (live.voice || 0) > 0.05);
-    const hasLiveArea = playing && live && live.t === t && Array.isArray(live.area) && live.area.length === 44 && live.area.some(v => v > 0.05);
-    const area = hasLiveArea ? live.area : staticArea(s.pos, s.posY, s.pull);
-    const velum = clamp((hasLiveArea ? (live.velum || 0) : 0) + s.nasal / 100 * 1.1, 0, 1.4);
-    const voiced = hasLiveArea ? clamp(live.voice || 0, 0, 1) : 0;
+    const live = o.speech?.();
+    const playing = !!o.playing?.() || (live && live.t === t && (live.voice || 0) > 0.05);
+    const liveArea = playing && live && live.t === t && Array.isArray(live.area) && live.area.length === 44 && live.area.some(v => v > 0.05) ? live.area : null;
+    const area = liveArea || staticArea(s.pos, s.posY, s.pull);
+    const velum = clamp((liveArea ? (live?.velum || 0) : 0) + s.nasal / 100 * 1.1, 0, 1.4);
+    const voiced = liveArea ? clamp(live?.voice || 0, 0, 1) : 0;
     const lenScale = clamp(s.len / 16.5, 0.78, 1.18);
 
     // Draw sagittal airway polygon
@@ -588,8 +588,8 @@ function tract(o) {
   }
 
   root.S88Frames?.on?.(box, () => {
-    const live = root.S88?.speechNow;
-    const active = !!root.S88App?.playing?.() || !!(live && live.t === t && (live.voice || 0) > 0.05);
+    const live = o.speech?.();
+    const active = !!o.playing?.() || !!(live && live.t === t && (live.voice || 0) > 0.05);
     if (active) sync();
     return active;
   });

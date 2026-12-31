@@ -54,9 +54,12 @@ const picture = (made, take) => {
 };
 
 // ============================================================ what may come next
-const NEXT = /** @type {[string, string][]} */ ([['x8', 'line-word-beat'], ['xA', 'line-word-eighths'], ['x(3,8)', 'line-word-spread'], ['&2', 'line-word-voice'], ['%4[g f e]', 'line-word-every'], ['+<0 3>', 'line-word-move'], ['!8', 'line-word-accent'], ['^2', 'line-word-slide'], ['cut20..90', 'line-word-cut'], ['echo40', 'line-word-echo'], ['/ ', 'line-word-section']]);
-const DRUMS = /** @type {[string, string][]} */ ([['k8', 'line-word-kick'], ['s08', 'line-word-snare'], ['c08', 'line-word-clap'], ['h2', 'line-word-hat'], ['hA', 'line-word-hats'], ['k(3,8)', 'line-word-spread'], ['%8s000F', 'line-word-fill'], ['/ ', 'line-word-section']]);
-const HEAD = /** @type {[string, string][]} */ ([['120', 'line-word-tempo'], ['AABA', 'line-word-form'], ['<Am F C G>', 'line-word-harmony'], ['3/4', 'line-word-metre'], ['swing60', 'line-word-swing'], [';', 'line-word-part']]);
+/** @type {[string, string][]} */
+const NEXT = [['x8', 'line-word-beat'], ['xA', 'line-word-eighths'], ['x(3,8)', 'line-word-spread'], ['&2', 'line-word-voice'], ['%4[g f e]', 'line-word-every'], ['+<0 3>', 'line-word-move'], ['!8', 'line-word-accent'], ['^2', 'line-word-slide'], ['cut20..85', 'line-word-cut'], ['echo0..60..15', 'line-word-echo'], ['/ ', 'line-word-section']];
+/** @type {[string, string][]} */
+const DRUMS = [['k8', 'line-word-kick'], ['s08', 'line-word-snare'], ['c08', 'line-word-clap'], ['h2', 'line-word-hat'], ['hA', 'line-word-hats'], ['k(3,8)', 'line-word-spread'], ['%8s000F', 'line-word-fill'], ['/ ', 'line-word-section']];
+/** @type {[string, string][]} */
+const HEAD = [['120', 'line-word-tempo'], ['AAaB', 'line-word-form'], ['AABACA', 'line-word-form'], ['<Am F C G>', 'line-word-harmony'], ['3/4', 'line-word-metre'], ['swing60', 'line-word-swing'], [';', 'line-word-part']];
 /** the words that go on from what is typed: all of them after a space, the ones that begin so in a word @param {string} raw */
 const suggest = raw => {
   const o = one(), at = raw.lastIndexOf(';') + 1, piece = raw.slice(at), colon = piece.indexOf(':'), typed = (/\S*$/.exec(piece) || [''])[0], before = raw.slice(0, raw.length - typed.length), row = (/** @type {string} */ w, /** @type {string} */ why, from = before) => ({ label: w, insert: from + w, desc: why, cat: 'LINE', match: w });
@@ -71,6 +74,6 @@ const suggest = raw => {
   return { help: { syntax: '', cat: 'LINE', desc: (raw === refused ? '' : bad) || live || msg('line-how'), live: raw.length + '' }, items };
 };
 /** for an empty prompt: play what the last line made, the last line to change, the library's */
-const starts = () => { library(); return [...(last ? [{ label: 'play', insert: 'play', desc: msg('repl-cmd-play') }, { label: msg('line-last'), insert: last, desc: last }] : []), ...['acid', 'minuet', 'maths'].map(id => (songs || []).find(x => x.id === id)).filter(Boolean).map((/** @type {any} */ x) => ({ label: x.name, insert: x.line, desc: x.about })), { label: 'lines', insert: 'lines', desc: msg('repl-cmd-lines') }]; };
+const starts = () => { library(); return [...(last ? [{ label: 'play', insert: 'play', desc: msg('repl-cmd-play') }, { label: msg('line-last'), insert: last, desc: last }] : []), ...['acid', 'minuet', 'dub', 'fugue', 'maths'].map(id => (songs || []).find(x => x.id === id)).filter(Boolean).map((/** @type {any} */ x) => ({ label: x.name, insert: x.line, desc: x.about })), { label: 'lines', insert: 'lines', desc: msg('repl-cmd-lines') }]; };
 root.S88ReplLine = { is, run, suggest, starts, picture, library };
 })(typeof window !== 'undefined' ? window : globalThis);
