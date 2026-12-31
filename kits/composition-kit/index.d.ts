@@ -10,7 +10,7 @@ export interface Section {
   readonly steps: number;
   readonly transpose?: number;
 }
-/** A named part with notes, duration and optional instrument patch and level. */
+/** A named part with notes, duration and optional instrument patch and track level (0 to 100). */
 export interface Track extends Omit<Section, 'transpose'> {
   readonly name: string;
   readonly patch?: JsonObject;
@@ -18,6 +18,7 @@ export interface Track extends Omit<Section, 'transpose'> {
 }
 /** A workstation song with tempo, tracks, patterns and scene order. */
 export interface Song {
+  v: 5;
   name: string;
   bpm: number;
   tracks: {

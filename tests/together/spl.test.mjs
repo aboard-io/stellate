@@ -3,7 +3,7 @@
 // each, and goes through the same. Run it with: node tools/test.mjs together
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {chromium, root, studio} from '../browser/site.mjs';
+import {chromium, root, home} from '../browser/site.mjs';
 
 const file = f => readFileSync(root + 'ui/spl/' + f, 'utf8');
 // a preset on the second track, playing four notes
@@ -20,7 +20,7 @@ const MADE = {
 const b = await chromium.launch(), errors = [];
 try {
   const p = await b.newPage(); p.on('pageerror', e => errors.push(e.message));
-  await p.goto(studio('index.html') + '#/'); await p.waitForFunction(() => window.S88SplHome && S88SplHome.ui.ready && window.S88Songs, null, {timeout: 60000});
+  await p.goto(home('index.html') + '#/'); await p.waitForFunction(() => window.S88SplHome && S88SplHome.ui.ready && window.S88Songs, null, {timeout: 60000});
   const got = await p.evaluate(async made => {
     // an engine of the test's own, so the page's sound is not in it
     if (!window.S88Engine) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 's88engine.js'; s.onload = ok; s.onerror = no; document.head.append(s); });

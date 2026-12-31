@@ -14,6 +14,7 @@
 #include "../src/stellate88/Studio.h"
 #include "../tests/Loudness.h"
 #include <algorithm>
+#include <stdexcept>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -151,8 +152,46 @@ int main(int argc, char** argv) {
             Json ins = Json::array();
             if (wet) for (const auto& n : c["inserts"].items()) if (const Json* x = byName(inserts, n.str(""))) { Json i = (*x)["insert"]; i.set("on", 1); ins.push(i); }
             tr.set("inserts", ins);
-            Json sends = Json::array();
-            for (int k = 0; k < 3; ++k) sends.push(wet ? c["sends"][size_t(k)].num(0) : 0.0);
+            // As in browse.js chainSends, only the active slots get buses.
+            Json sends = Json::array(), buses = Json::array();
+            int index[3] = {-1, -1, -1};
+            for (int k = 0; k < 3; ++k) {
+                const Json& nameOfEffect = c["fx"][k];
+                if (!nameOfEffect.isString()) continue;
+                const Json* preset = byName(fxs, nameOfEffect.str());
+                if (!preset) throw std::runtime_error("Missing effect " + nameOfEffect.str());
+                const Json& slot = (*preset)["fx"];
+                Json bus = Json::object(), row = Json::array(), insert = Json::object();
+                insert.set("mix", 100);
+                for (const auto& [key, value] : slot.members())
+                    if (key != "name" && key != "ret" && key != "feed") insert.set(key, value);
+                row.push(insert);
+                bus.set("inserts", row);
+                bus.set("level", slot["ret"].num(70));
+                index[k] = int(buses.size());
+                buses.push(bus);
+                sends.push(wet ? c["sends"][k].num() : 0.0);
+            }
+            // Feed the next active return before the fader (sends-to-buses.js).
+            int prev = -1;
+            const Json order = c["fxOrder"].isArray() ? c["fxOrder"] : parse("[0,1,2]");
+            for (const auto& step : order.items()) {
+                const int k = step.integer(-1);
+                if (k < 0 || k >= 3 || index[k] < 0) continue;
+                if (prev >= 0 && c["feeds"][prev].num() > 0) {
+                    auto& bus = buses.at(size_t(index[prev]));
+                    const double boost = std::clamp(bus["inserts"][0]["boost"].num(), 0.0, 24.0);
+                    const double level = std::min(100.0, c["feeds"][prev].num()) / (1.4 * std::pow(10.0, boost / 20));
+                    Json send = Json::array(), pre = Json::array();
+                    for (int i = 0; i < int(buses.size()); ++i) {
+                        send.push(i == index[k] ? std::round(level * 1000) / 1000 : 0.0);
+                        pre.push(i == index[k] ? 1 : 0);
+                    }
+                    bus.set("sends", send); bus.set("sendPre", pre);
+                }
+                prev = k;
+            }
+            song.set("buses", buses);
             tr.set("sends", sends);
             tr.set("width", wet ? c["width"].num(100) : 100.0);
             Json pat = Json::object();
@@ -171,16 +210,6 @@ int main(int argc, char** argv) {
             song.set("scenes", parse("[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}]"));
             Json sec = Json::array(); Json s1 = Json::object(); s1.set("scene", "s1"); s1.set("bars", std::max(1, len / 16) * 2); sec.push(s1);
             song.set("sections", sec);
-            Json fx = Json::array();
-            for (int k = 0; k < 3; ++k) {
-                const Json& f = c["fx"][size_t(k)];
-                const Json* p = f.isString() ? byName(fxs, f.str("")) : nullptr;
-                Json slot = p ? (*p)["fx"] : parse("{\"type\":\"OFF\"}");
-                slot.set("feed", c["feeds"][size_t(k)].num(slot["feed"].num(0)));
-                fx.push(slot);
-            }
-            song.set("fx", fx);
-            song.set("fxOrder", c["fxOrder"].isArray() ? c["fxOrder"] : parse("[0,1,2]"));
             return song;
         };
         const double playSecs = 2.0 * len / 4 * 60 / bpm;

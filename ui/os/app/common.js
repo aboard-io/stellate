@@ -96,10 +96,10 @@ A.songNo = '';
 function songIn(s, label, quiet, name) {
   const n = Doc.errors.length;
   A.songNo = '';
-  if (Doc.load(s, { undoable: true, label, name })) return true;
+  if (Doc.load(s, { undoable: true, label, name, quiet: true })) return true;
   A.songNo = (Doc.errors[n] || '').replace(/^.*? refused: [^:]*: /, '') || 'it was refused';
   const title = name || (typeof s === 'object' && s?.name) || 'That song';
-  if (!quiet && (A.songNo !== M.earlySong || !Doc.onRefused))
+  if (!quiet)
     window.S88Host.say(A.songNo === M.earlySong ? A.songNo : title + ' cannot be opened: ' + A.songNo);
   return false;
 }

@@ -63,7 +63,7 @@ tree-1-restore = 1 restore
 # The effect Looplab
 tree-1-reverse = 1 reverse
 
-# Choice for Weather distance
+# Choice for Weather Distance
 tree-1-s = 1 s
 
 # The effect Looplab
@@ -108,7 +108,7 @@ tree-2-restore = 2 restore
 # The effect Looplab
 tree-2-reverse = 2 reverse
 
-# Choice for Weather distance
+# Choice for Weather Distance
 tree-2-s = 2 s
 
 # The effect Looplab
@@ -2158,7 +2158,7 @@ tree-dissolve-group = Dissolve group
 tree-dist = Dist
 
 # The effect Weather
-tree-distance = distance
+tree-distance = Distance
 
 # Choice for tracks.#.patch.instrument.id
 tree-distortion-guitar = distortion-guitar
@@ -2307,7 +2307,7 @@ tree-dropify = Dropify
 # Loss
 tree-dropout = Dropout
 
-# Choice for Laugh track On
+# The effect Weather
 tree-drops = Drops
 
 # Choice for tracks.#.patch.ops.#.type
@@ -2944,7 +2944,7 @@ tree-foam = Foam
 tree-fof = Fof
 
 # The effect Weather
-tree-fog = fog
+tree-fog = Fog
 
 # Track > Pattern > Tools
 tree-fold = Fold
@@ -9538,7 +9538,7 @@ tree-rack-knob = Rack knob
 tree-radiophonic = Radiophonic
 
 # The effect Weather
-tree-rain = rain
+tree-rain = Rain
 
 # Picture > Motion
 tree-raise = Raise
@@ -11644,7 +11644,7 @@ tree-throw-it-away = Throw it away
 tree-thru = Thru
 
 # The effect Weather
-tree-thunder = thunder
+tree-thunder = Thunder
 
 # Track > Sound > Chip
 tree-tick = Tick

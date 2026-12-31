@@ -21,7 +21,7 @@ test('a drum key before Play draws from the opened song on every track', async (
 });
 
 test('a second bare setSong while stopped uses the new seed before Play', async () => {
-  const song = (/** @type {number} */ seed) => JSON.stringify({ seed, mix: { dither: 0 },
+  const song = (/** @type {number} */ seed) => JSON.stringify({ v: 5, seed, mix: { dither: 0 },
     tracks: [{ midiCh: 1, patch: { filter: 0, ops: [{ type: 'DRUM', wave: 2 }] } }] });
   async function strike(previous = false) {
     const e = await engine();

@@ -30,12 +30,12 @@ async function hear(song, { most = 256, secs = 1, before, takes } = {}) {
 }
 const HELD = [48, 55, 60, 64, 67, 71, 74, 79, 43, 52, 59, 62, 65, 69, 72, 76, 36, 40, 45, 47, 50, 53, 57, 77, 81, 83, 84, 86, 88, 89, 91, 93];
 /** a song of these tracks: [patch, notes held at once, effects] each */
-function song(list, fx) {
+function song(list) {
   const s = structuredClone(river), one = s.tracks[2];
-  s.tracks = list.map(([patch, notes = 4, inserts = []], i) => ({ ...structuredClone(one), name: 'T' + i, level: 60, sends: [30, 30, 30], inserts, patch: patch || one.patch, cur: 0,
+  s.tracks = list.map(([patch, notes = 4, inserts = []], i) => ({ ...structuredClone(one), name: 'T' + i, level: 60, sends: [], inserts, patch: patch || one.patch, cur: 0,
     patterns: [{ name: 'HELD', len: 16, notes: HELD.slice(0, notes).map(n => ({ s: 0, n, l: 16, v: 90 })) }] }));
   for (const t of s.tracks) { delete t.follow; delete t.clips; delete t.auto; delete t.moves; }
-  if (fx) s.fx = fx; else s.fx = s.fx.map(() => ({ type: 'OFF', p: [50, 50, 50, 50], ret: 0 }));
+  s.buses = [];
   s.scenes = [{ id: 's1', name: 'A', pats: s.tracks.map(() => 0) }]; s.sections = [{ scene: 's1', bars: 4 }]; delete s.moves; delete s.auto;
   return s;
 }

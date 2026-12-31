@@ -26,7 +26,7 @@ function check(ok, ...where) {
   }
 }
 async function play(patch, note, size = 128, duration = .17) {
-  const player = await engine({ tracks: [{ patch }] }, false);
+  const player = await engine({ v: 5, tracks: [{ patch }] }, false);
   const audio = [];
   for (const [offset, vel] of [[-9, 51], [0, 96], [7, 118]]) {
     player.call('noteOn', 0, note + offset, vel);

@@ -118,7 +118,7 @@ console.log('String contacts, damping, pickup, independent Fuse and sharing pass
   };
   const boot = async (mode, patch) => {
     e = await engine({ wasmBinary }); e._s88_init(sr, blk);
-    call('setSong', JSON.stringify({ v: 5, bpm: 120, mix, tracks: [{ mode, patch, patterns: [{ name: 'A', len: 16, notes: [] }] }], machine: { dac: 'CLEAN' } }));
+    assert.equal(call('setSong', JSON.stringify({ v: 5, bpm: 120, mix, tracks: [{ mode, patch, patterns: [{ name: 'A', len: 16, notes: [] }] }], machine: { dac: 'CLEAN' } })), true);
     blocks(4);
   };
   for (const note of [55, 57, 59, 60, 62]) {

@@ -39,10 +39,10 @@ std::string songOf(const std::vector<Track>& T, int bpm, int len) {
     for (size_t i = 0; i < T.size(); ++i) {
         std::string ns;
         for (size_t k = 0; k < T[i].notes.size(); ++k) { const Note& n = T[i].notes[k]; ns += std::string(k ? "," : "") + "{\"s\":" + std::to_string(n.s) + ",\"n\":" + std::to_string(n.n) + ",\"l\":" + std::to_string(n.l) + ",\"v\":" + std::to_string(n.v) + (n.w.empty() ? std::string() : ",\"w\":\"" + n.w + "\"") + "}"; }
-        tr += std::string(i ? "," : "") + "{\"name\":\"V" + std::to_string(i) + "\",\"mode\":" + std::to_string(T[i].mode) + ",\"level\":" + std::to_string(T[i].level) + ",\"pan\":" + std::to_string(T[i].pan) + ",\"sends\":[" + std::to_string(gSend) + ",0,0],\"lyric\":\"" + T[i].lyric +
+        tr += std::string(i ? "," : "") + "{\"name\":\"V" + std::to_string(i) + "\",\"mode\":" + std::to_string(T[i].mode) + ",\"level\":" + std::to_string(T[i].level) + ",\"pan\":" + std::to_string(T[i].pan) + ",\"sends\":[" + std::to_string(gSend) + "],\"lyric\":\"" + T[i].lyric +
               "\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"glide\":0" + T[i].extra + ",\"ops\":[" + T[i].op + "]},\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(len) + ",\"notes\":[" + ns + "]}]}";
     }
-    return "{\"v\":5,\"name\":\"SUNG\",\"bpm\":" + std::to_string(bpm) + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":85,\"tracks\":[" + tr + "],\"fx\":[{\"type\":\"HALL\",\"ret\":45},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+    return "{\"v\":5,\"name\":\"SUNG\",\"bpm\":" + std::to_string(bpm) + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":85,\"tracks\":[" + tr + "],\"buses\":[{\"level\":45,\"inserts\":[{\"type\":\"VERBLAB\",\"mix\":100}]}]}";
 }
 std::string voiceOp(int engine, int type, const std::string& more = "", int choir = 1) {
     return "{\"type\":\"VOICE\",\"level\":100,\"choir\":" + std::to_string(choir) + ",\"voiceType\":" + std::to_string(type) + ",\"engine\":" + std::to_string(engine) +

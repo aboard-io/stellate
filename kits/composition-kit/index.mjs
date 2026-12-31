@@ -42,7 +42,7 @@ export const song = function (name, tracks, bpm = 120) {
     return {
       name: title,
       mode: 0,
-      level: int(t.level ?? 90, 0, 127, 'level', 'Level'),
+      level: int(t.level ?? 90, 0, 100, 'level', 'Level'),
       pan: 0,
       ...(t.patch ? { patch: structuredClone(t.patch) } : {}),
       patterns: [
@@ -53,6 +53,7 @@ export const song = function (name, tracks, bpm = 120) {
   });
   const bars = Math.ceil(Math.max(...tracks.map((t) => t.steps)) / 16);
   return {
+    v: 5,
     name,
     bpm,
     tracks: parts,

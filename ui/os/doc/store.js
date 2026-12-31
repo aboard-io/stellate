@@ -248,18 +248,18 @@ function singLimit(s) {
   try { M.vowelPlayed(s, true); return ''; }
   catch (error) { return error instanceof Error ? error.message : String(error); }
 }
-Doc.readSong = song => {
+Doc.readSong = (song, quiet = false) => {
   try { return S.readSong(song); }
   catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     Doc.errors.push(why);
-    Doc.onRefused?.(why);
+    if (!quiet) Doc.onRefused?.(why);
     return null;
   }
 };
 // a song in: checked and filled, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
-  let s = Doc.readSong(song);
+  let s = Doc.readSong(song, o.quiet);
   if (!s) return false;
   if (o.source === 'remote') return Doc.receive([O.set([],s)]);
   o.beforeLoad?.();

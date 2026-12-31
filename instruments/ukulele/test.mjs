@@ -1,34 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { drawing, maxDelta, part, playNote } from '../../tests/instruments/fixture.mjs';
 import { assemble, performance, readParts } from '../../tools/instrument.mjs';
-import { engine, peak, rms } from '../../tests/table/harness.mjs';
+import { peak, rms } from '../../tests/table/harness.mjs';
 
 test('ukulele has tenor proportions, 2+2 headstock, re-entrant G4 on top slot, and blue moving finger', () => {
   const spec = assemble(readParts('ukulele'));
   assert(spec.grams > 400 && spec.grams < 850, 'weight ' + spec.grams + ' g');
-  assert(spec.draw.some(q => q.colour === 'blue' && q.motion), 'blue moving finger');
-  assert.equal(spec.voices.map(v => v.note).join(','), '60,64,67,69');
+  assert(drawing(spec).some(q => q.colour === 'blue' && q.motion), 'blue moving finger');
+  assert.equal(spec.voices.map((/** @type {{note:number}} */ v) => v.note).join(','), '60,64,67,69');
   // Re-entrant G4 (voice channel 2) is drawn on the negative-z bass slot
-  const g4Line = spec.draw.find(q => q.line && q.motion?.channel === 2);
-  const slots = spec.draw.filter(q => q.line && q.motion?.channel < 4);
-  assert.equal(slots.length,4);
-  assert.equal(g4Line.line[0][2], Math.min(...slots.map(q=>q.line[0][2])));
-  assert.deepEqual(slots.sort((a,b)=>a.line[0][2]-b.line[0][2]).map(q=>spec.voices[q.motion.channel].note),[67,60,64,69]);
+  const slots = drawing(spec).flatMap(({line, motion}) =>
+    line && motion?.channel !== undefined && motion.channel < 4 ? [{ z: line[0][2], channel: motion.channel }] : []);
+  const g4Line = slots.find(q => q.channel === 2);
+  assert(g4Line);
+  assert.equal(slots.length, 4);
+  assert.equal(g4Line.z, Math.min(...slots.map(q => q.z)));
+  assert.deepEqual(slots.sort((a,b) => a.z - b.z).map(q => spec.voices[q.channel].note), [67,60,64,69]);
 });
 
 test('spruce top, gut strings, and felt pick shift pitch, brightness, decay, and weight', async () => {
-  const play = async s => {
-    const e = await engine(17);
-    const { patch } = performance(s, 64);
-    e.call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: 1 }] }));
-    e.midi(0x90, 64, 96);
-    return e.render(0.45);
-  };
+  const play = (/** @type {object} */ spec) => playNote(spec, 64, 0.45);
   const stock = assemble(readParts('ukulele'));
   const p = readParts('ukulele');
-  p.top.of = 'spruce';
-  p.second.of = 'gut';        // denser gut lowers E4 pitch
-  p.player.of = 'hammerFelt'; // softer felt lowers brightness
+  part(p, 'top').of = 'spruce';
+  part(p, 'second').of = 'gut';        // denser gut lowers E4 pitch
+  part(p, 'player').of = 'hammerFelt'; // softer felt lowers brightness
   const remix = assemble(p);
   const op = performance(remix, 64).patch.ops[0];
   assert(op.fine < -120, 'denser gut lowers pitch: ' + op.fine);
@@ -38,6 +35,6 @@ test('spruce top, gut strings, and felt pick shift pitch, brightness, decay, and
   assert(remix.grams < stock.grams, 'spruce top is lighter than walnut');
   const [a, b] = [await play(stock), await play(remix)];
   assert(peak(b) > 0.001 && peak(b) < 4);
-  const diff = a.L.reduce((m, x, i) => Math.max(m, Math.abs(x - b.L[i])), 0);
+  const diff = maxDelta(a.L, b.L);
   assert(diff > 1e-4 && rms(b) > 0.0005);
 });

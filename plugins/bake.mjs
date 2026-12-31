@@ -373,7 +373,7 @@ const KINDS = {
           if(!x || output?.slot==null) throw Error(name+' has no output trim');
           x.p[output.slot]=100*(trim-output.min)/(output.max-output.min);
         }
-        const song={bpm:120,key:0,scale:'MAJOR',tracks:[{mode:4,inserts:inserts.map((x,slotId)=>({...x,slotId}))}]};
+        const song={v:5,bpm:120,key:0,scale:'MAJOR',tracks:[{mode:4,inserts:inserts.map((x,slotId)=>({...x,slotId}))}]};
         /** @type {PlugMapping} */
         const map={};
         const row=[];
@@ -501,7 +501,7 @@ const KINDS = {
       const insert = {...x, p:p.p, mix:p.mix??x.mix, on:p.on??1, rows:p.rows||[], labClock:p.labClock||[0,0,0,0], gain:p.gain||0, ir:p.ir||''};
       const timing = Object.fromEntries(params.filter(q=>q.wave!=null).map(q=>
         [q.key,(Number(insert.labClock[Number(q.wave)])>>Number(q.shift))&(q.shift?15:7)]));
-      return { name, song:{bpm:120,key:0,scale:'MAJOR',timing,tracks:[{mode:4,inserts:[insert]}]} };
+      return { name, song:{v:5,bpm:120,key:0,scale:'MAJOR',timing,tracks:[{mode:4,inserts:[insert]}]} };
     });
     return {params, sheet, all:params.map(p=>p.key), presets:bank(params,songs), keyed:!!W.S88D.insertDef(type).keyed};
   },

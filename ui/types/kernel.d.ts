@@ -332,8 +332,8 @@ interface S88DocApi {
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
   listeners: ((why: string, applied: Op[], recorded: Op[], more?: DocNews) => void)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
-  readSong(input: unknown): Song | null;
-  load(song: SongData | RawSong | string, o?: { name?: string | null | undefined; beforeLoad?: () => void; undoable?: boolean; label?: string; keepHistory?: boolean; source?: 'remote' }): boolean;
+  readSong(input: unknown, quiet?: boolean): Song | null;
+  load(song: SongData | RawSong | string, o?: { name?: string | null | undefined; beforeLoad?: () => void; undoable?: boolean; label?: string; keepHistory?: boolean; quiet?: boolean; source?: 'remote' }): boolean;
   ensure(): void;
   dispatch(ops: Op[], o?: DispatchOpts): boolean;
   receive(ops: Op[], label?: string): boolean;

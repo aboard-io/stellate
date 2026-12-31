@@ -2542,20 +2542,21 @@ M.normalizeTrack = tr => {
   return sound(tr);
 };
 M.loadSong = json => {
-  if (M.readSong) {
-    try { M.song = M.readSong(json); return true; }
-    catch (e) { window.S88Host?.say(e instanceof Error ? e.message : String(e)); return false; }
-  }
-  // During early host startup the document scripts are still loading.
-  // ready.js reads this provisional song through the schema before use.
   let next;
-  try { next = typeof json === 'string' ? JSON.parse(json) : structuredClone(json); }
-  catch { window.S88Host?.say(window.S88L10n.t('files-read-failed')); return false; }
-  const problem = M.songInputError(next);
-  if (problem) { window.S88Host?.say(problem); return false; }
-  M.fillInsertGrids(next);
-  next.tracks = next.tracks.map(M.normalizeTrack);
-  if (!next.tables) next.tables = [];
+  if (M.readSong) {
+    try { next = M.readSong(json); }
+    catch (e) { window.S88Host?.say(e instanceof Error ? e.message : String(e)); return false; }
+  } else {
+    // During early host startup the document scripts are still loading.
+    // ready.js reads this provisional song through the schema before use.
+    try { next = typeof json === 'string' ? JSON.parse(json) : structuredClone(json); }
+    catch { window.S88Host?.say(window.S88L10n.t('files-read-failed')); return false; }
+    const problem = M.songInputError(next);
+    if (problem) { window.S88Host?.say(problem); return false; }
+    M.fillInsertGrids(next);
+    next.tracks = next.tracks.map(M.normalizeTrack);
+    if (!next.tables) next.tables = [];
+  }
   M.song = next;
   return true;
 };

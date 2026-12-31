@@ -21,7 +21,7 @@ for (const [id, hash] of Object.entries(golden)) {
     const { patch } = performance(assemble(readParts(id)),64);
     const e = await engine(17);
     const tracks = [{ patch, midiCh: 1, sends: [0,0,0], mode: 1 }];
-    e.call('setSong', JSON.stringify({ v: 5, tracks }));
+    assert.equal(e.call('setSong', JSON.stringify({ v: 5, tracks })), true);
     e.midi(0x90,64,96);
     const { L, R } = e.render(.35);
     assert.equal(createHash('sha256').update(L).update(R).digest('hex'), hash);

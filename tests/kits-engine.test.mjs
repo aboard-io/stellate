@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { verifySplSource } from '../tools/spl_verify.mjs';
+import { song } from '../kits/composition-kit/index.mjs';
 import { createEngine } from '../kits/command-kit/index.mjs';
 import { analyzeBuffer, createBrowserHost } from '../kits/audio-kit/index.mjs';
 import { createQuartetPart, readScoreSource } from '../kits/song-kit/index.mjs';
@@ -19,6 +20,15 @@ test('MusicKit round trips every MIDI key through the workstation spelling rules
   assert.throws(() => nameToMidi('G#9'), RangeError);
   assert.throws(() => midiToName(NaN), RangeError);
   assert.throws(() => quantizeNotes([], 0), RangeError);
+});
+
+test('CompositionKit writes a song the engine accepts', async () => {
+  const { engine } = await import('./table/harness.mjs');
+  const part = { name: 'Piano', steps: 16, notes: [{ s: 0, n: 60, l: 4 }] };
+  const s = song('Study', [{ ...part, level: 100 }]);
+  assert.throws(() => song('Study', [{ ...part, level: 101 }]), /Level/);
+  assert.equal(s.v, 5);
+  assert.equal((await engine()).call('setSong', JSON.stringify(s)), true);
 });
 
 test('SongKit refuses edits to absent macros and restricts lookups to individual scores', async () => {

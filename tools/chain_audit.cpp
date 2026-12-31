@@ -142,7 +142,7 @@ const char* CLEAN_MIX = "{\"monoBass\":0,\"comp\":0,\"limiter\":0}"; // the mast
 struct Song1 {
     struct T { Sig s; std::string extra; };
     std::vector<T> tracks;
-    std::string groups = "[]", fx = "[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]", mix = CLEAN_MIX, extra, lanes;
+    std::string buses = "[]", mix = CLEAN_MIX, extra, lanes;
     double sr = 48000, takeRate = 0;
     int block = 256;
     std::vector<std::pair<int, std::pair<int, int>>> late;   // {track or -1 - group, {slot, samples}}: pure delays
@@ -161,7 +161,7 @@ struct Song1 {
             pats += t ? ",0" : "0";
         }
         if (!st.setSong("{\"v\":5,\"name\":\"AUDIT\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[" + tj + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats +
-                        "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":16}],\"groups\":" + groups + ",\"fx\":" + fx + ",\"mix\":" + mix + extra + "}")) std::printf("bad song\n");
+                        "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":16}],\"buses\":" + buses + ",\"mix\":" + mix + extra + "}")) std::printf("bad song\n");
         st.setTransport(1, 0, 0, 100);
         Engine& e = st.engine();
         Vec L(static_cast<size_t>(block)), R(static_cast<size_t>(block));
@@ -270,21 +270,21 @@ void cleanPath() {
         std::reverse(s.tracks.begin(), s.tracks.end());
         atMost("clean.sum.order", diffDb(s.run(n).L, one.L), -120, "dB", "eight tracks summed in the other order");
         s.tracks = a;
-        s.groups = "[{\"name\":\"G\",\"level\":100,\"pan\":0},{\"name\":\"H\",\"level\":100,\"pan\":0}]";
+        s.buses = "[{\"name\":\"G\",\"level\":100,\"pan\":0},{\"name\":\"H\",\"level\":100,\"pan\":0}]";
         for (size_t t = 0; t < 8; ++t) s.tracks[t].extra = t < 5 ? ",\"out\":1" : ",\"out\":2";
         atMost("clean.sum.group", diffDb(s.run(n).L, one.L), -120, "dB", "the same tracks through two groups at unity");
-        s.groups = "[{\"name\":\"G\",\"level\":100,\"pan\":0,\"out\":2},{\"name\":\"H\",\"level\":100,\"pan\":0}]";
+        s.buses = "[{\"name\":\"G\",\"level\":100,\"pan\":0,\"out\":2},{\"name\":\"H\",\"level\":100,\"pan\":0}]";
         atMost("clean.sum.cascade", diffDb(s.run(n).L, one.L), -120, "dB", "one group into the other at unity");
         // the console's sum is meant to differ; at no drive it must not
-        s.groups = "[]"; for (auto& t : s.tracks) t.extra = "";
+        s.buses = "[]"; for (auto& t : s.tracks) t.extra = "";
         s.mix = "{\"monoBass\":0,\"comp\":0,\"limiter\":0,\"consoleDrive\":0,\"tape\":0,\"glue\":0}";
         atMost("clean.sum.off", diffDb(s.run(n).L, one.L), -200, "dB", "console, tape and glue at zero: the same samples");
         // the block is the machine's business, not the sound's
         s.mix = CLEAN_MIX; s.tracks.resize(3);
         s.tracks[0].extra = ",\"eq\":{\"low\":90,\"mid\":30,\"high\":100}";
         s.tracks[1].extra = ",\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[40,50,30,40]}],\"width\":140";
-        s.tracks[2].extra = ",\"sends\":[40,0,0],\"place\":{\"render\":\"SPEAKERS\",\"az\":40}";
-        s.fx = "[{\"type\":\"HALL\",\"ret\":60},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]";
+        s.tracks[2].extra = ",\"sends\":[40],\"place\":{\"render\":\"SPEAKERS\",\"az\":40}";
+        s.buses = R"([{"level":60,"inserts":[{"type":"VERBLAB","mix":100}]}])";
         s.mix = "{\"glue\":40,\"tape\":20}";
         s.block = 128;
         const Sig b128 = s.run(n);
@@ -295,7 +295,7 @@ void cleanPath() {
     { // silence stays silence
         Song1 s;
         s.tracks = { { both(Vec(n + 9000, 0.f)), ",\"sends\":[50,50,50],\"inserts\":[{\"type\":\"COMPRESSOR\"}],\"eq\":{\"low\":90}" } };
-        s.fx = "[{\"type\":\"HALL\",\"ret\":100},{\"type\":\"ECHO\",\"ret\":100},{\"type\":\"PLATE\",\"ret\":100}]";
+        s.buses = R"([{"inserts":[{"type":"VERBLAB","mix":100}]},{"inserts":[{"type":"DELAYLAB","mix":100}]},{"inserts":[{"type":"VERBLAB","mix":100}]}])";
         s.mix = "{\"glue\":50,\"tape\":50}";
         const Sig o = s.run(n);
         double pk = 0;
@@ -335,15 +335,19 @@ void timing() {
         { "pdc.cascade.top", "a late insert in the group another plays into", ",\"out\":1", flip, GC, { { -2, { 0, 700 } } }, false },
         { "pdc.cascade.both", "late in both groups", ",\"out\":1", flip, GC, { { -1, { 0, 300 } }, { -2, { 0, 700 } } }, false },
         { "pdc.cascade.side", "two groups, one late, one into the other", ",\"out\":1", flip + ",\"out\":2", GC, { { -1, { 0, 700 } } }, false },
-        { "pdc.cascade.send", "the send of a group that plays into a late one, against a straight track's", ",\"out\":1", flip + ",\"sends\":[50,0,0],\"sendPre\":[1,0,0]",
-          "[{\"name\":\"G\",\"level\":100,\"pan\":0,\"out\":2,\"sends\":[50,0,0],\"sendPre\":[1,0,0]},{\"name\":\"H\",\"level\":100,\"pan\":0}]", { { -2, { 0, 700 } } }, true },
-        { "pdc.send", "a late insert, heard through a send", ",\"sends\":[50,0,0],\"sendPre\":[1,0,0]", flip + ",\"sends\":[50,0,0],\"sendPre\":[1,0,0]", "[]", { { 0, { 0, 700 } } }, true },
-        { "pdc.send.group", "a grouped track's send against a straight track's", ",\"out\":1,\"sends\":[50,0,0],\"sendPre\":[1,0,0]", flip + ",\"sends\":[50,0,0],\"sendPre\":[1,0,0]", G1, { { -1, { 0, 700 } } }, true },
+        { "pdc.cascade.send", "the send of a group that plays into a late one, against a straight track's", ",\"out\":1", flip + ",\"sends\":[0,0,50],\"sendPre\":[0,0,1]",
+          "[{\"name\":\"G\",\"level\":100,\"pan\":0,\"out\":2,\"sends\":[0,0,50],\"sendPre\":[0,0,1]},{\"name\":\"H\",\"level\":100,\"pan\":0}]", { { -2, { 0, 700 } } }, true },
+        { "pdc.send", "a late insert, heard through a send", ",\"sends\":[50],\"sendPre\":[1]", flip + ",\"sends\":[50],\"sendPre\":[1]", "[]", { { 0, { 0, 700 } } }, true },
+        { "pdc.send.group", "a grouped track's send against a straight track's", ",\"out\":1,\"sends\":[0,50],\"sendPre\":[0,1]", flip + ",\"sends\":[0,50],\"sendPre\":[0,1]", G1, { { -1, { 0, 700 } } }, true },
     };
     for (const Case& c : cases) {
         Song1 s;
-        s.groups = c.groups; s.late = c.late;
-        if (c.send) s.fx = "[{\"type\":\"PLATE\",\"ret\":100},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]";
+        s.buses = c.groups; s.late = c.late;
+        if (c.send) {
+            Json buses = Json::parse(c.groups);
+            buses.push(Json::parse(R"({"inserts":[{"type":"VERBLAB","mix":100}]})"));
+            s.buses = buses.dump();
+        }
         s.tracks = { { x, c.a } };
         const double alone = rms(s.run(n).L, 9000, n);
         s.tracks = { { x, c.a }, { x, c.b } };
@@ -640,14 +644,13 @@ void healing() {
     const std::vector<C> cases = {
         { "plain", "", "[]", CLEAN_MIX }, { "eq", ",\"eq\":{\"low\":90}", "[]", CLEAN_MIX }, { "width", ",\"width\":160", "[]", CLEAN_MIX },
         { "place", ",\"place\":{\"render\":\"PHONES\",\"az\":40}", "[]", CLEAN_MIX }, { "group", ",\"out\":1", G, CLEAN_MIX },
-        { "insert", ",\"inserts\":[{\"type\":\"FILTER\"},{\"type\":\"TANK\"}]", "[]", CLEAN_MIX }, { "send", ",\"sends\":[60,0,0]", "[]", CLEAN_MIX },
+        { "insert", ",\"inserts\":[{\"type\":\"FILTER\"},{\"type\":\"TANK\"}]", "[]", CLEAN_MIX }, { "send", ",\"sends\":[60]", R"([{"level":60,"inserts":[{"type":"VERBLAB","mix":100}]}])", CLEAN_MIX },
         { "late", ",\"inserts\":[{\"type\":\"LIMITER\"}]", "[]", CLEAN_MIX }, { "master", "", "[]", "{\"glue\":40,\"tape\":30,\"eq\":{\"low\":80}}" },
         { "comp", "", "[]", "{\"comp\":1}" } };
     for (const C& c : cases) {
         Song1 s;
         s.tracks = { { { noise(60000, 0.2, 1), noise(60000, 0.2, 2) }, c.track } };
-        s.groups = c.groups; s.mix = c.mix;
-        s.fx = "[{\"type\":\"HALL\",\"ret\":60},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]";
+        s.buses = c.groups; s.mix = c.mix;
         const size_t n = 48000;
         const double good = rms(s.run(n).L, 36000, n);
         double worst = 0;

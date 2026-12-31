@@ -437,8 +437,11 @@ test('a minute in DUB at full gain never records the return',async()=>{
   raw.loops = Array.from({length:4},(_,k)=>({
     k,media:1,steps:1,level:200,fade:100,track:k===3?0:-1
   }));
+  // Keep the full 200% strip gain with the track fader at its maximum.
+  raw.buses.push(M.newBus(raw.buses.length,{vca:200}));
   for (const tr of raw.tracks) {
-    tr.level = 200;
+    tr.level = 100;
+    tr.vca = raw.buses.length;
     tr.lossSends = [100,100,100,100];
   }
   // Print a standing player in silence. Even the source for its take

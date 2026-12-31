@@ -68,7 +68,7 @@ async function render(dir,name) {
   return Buffer.from(Float32Array.from(out).buffer);
 }
 for (const name of ['GRAND PIANO','CELLO','KALIMBA']) {
-  const ref=await render('ui',name),test=await render(process.env.S88_ENGINE_DIR||'build/engine',name);
+  const ref=await render(process.env.S88_ENGINE_WAS||'ui',name),test=await render(process.env.S88_ENGINE_DIR||'build/engine',name);
   assert(ref.equals(test),name);
   console.log(name,'matched the shipping engine for',test.length/8,'stereo frames');
 }

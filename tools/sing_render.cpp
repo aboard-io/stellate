@@ -106,9 +106,9 @@ int main(int argc, char** argv) {
         int s = 2;
         const bool fast = what == "speak" || growl; // (two steps a word at 100 bpm: near speech, for a recogniser)
         for (int i = 0; i < 10; ++i) { if (fast) len[i] = 2; notes += std::string(i ? "," : "") + "{\"s\":" + std::to_string(s) + ",\"n\":" + std::to_string(base + mel[i]) + ",\"l\":" + std::to_string(len[i]) + ",\"v\":100}"; s += len[i]; }
-        const std::string song = "{\"v\":5,\"name\":\"SING\",\"bpm\":" + std::string(fast ? "100" : "72") + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":85,\"tracks\":[{\"name\":\"V\",\"mode\":1,\"level\":90,\"pan\":0,\"sends\":[25,0,0],"
+        const std::string song = "{\"v\":5,\"name\":\"SING\",\"bpm\":" + std::string(fast ? "100" : "72") + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":85,\"tracks\":[{\"name\":\"V\",\"mode\":1,\"level\":90,\"pan\":0,\"sends\":[25],"
                                  "\"lyric\":\"" + std::string(what != "phrase" ? "listen to the rhythm of the river in the night" : "ave maria gratia plena") + "\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"glide\":0,\"speech\":{\"rate\":100,\"size\":100,\"vib\":" + std::string(growl ? "0" : "40") + ",\"glide\":35},\"ops\":[" +
-                                 std::string(op) + "]},\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[" + notes + "]}]}],\"fx\":[{\"type\":\"HALL\",\"ret\":60},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+                                 std::string(op) + "]},\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[" + notes + "]}]}],\"buses\":[{\"level\":60,\"inserts\":[{\"type\":\"VERBLAB\",\"mix\":100}]}]}";
         if (!st.setSong(song)) { std::fprintf(stderr, "bad song\n"); return 1; }
         secs = 60.0 / (fast ? 100 : 72) / 4 * (s + 4) + 1.5;
     }
