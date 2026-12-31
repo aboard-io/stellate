@@ -131,11 +131,12 @@ function rows(bars) {
   return tracks().map(t=>({h:54,row:lane(t,bars),head:h('div',{class:'rh picture-head'},
     button(trackName(t.name),()=>open(t.id),'pVid',t.id===view.track),switches(t))}));
 }
-function strips() {
-  return tracks().map(t=>h('section',{class:'picture-strip'},
+/** @param {PictureTrack} t */
+function strip(t) {
+  return h('section',{class:'picture-strip'},
     button(trackName(t.name),()=>open(t.id,0,'output'),'pVid'),
     button(say('fx'),()=>open(t.id,0,'fx')),
-    h('div',{class:'picture-row'},switches(t)),controls(t,'','opacity')));
+    h('div',{class:'picture-row'},switches(t)),controls(t,'','opacity'));
 }
 /** @param {number} bars */
 function lanes(bars) {
@@ -1019,7 +1020,9 @@ function drawing(slot,live) {
 }
 // Singing is a monitor input. Never include the microphone or its
 // score in a saved song, export or the feedback path.
-let listening=false,request=0,hit=0,total=0;
+let listening=false,request=0;
+/** @type {ReturnType<typeof W.S88PictureArt.singer>|undefined} */
+let singing;
 /** @type {(number|null)[]} */
 const trail=[];
 let asking=false;
@@ -1049,7 +1052,7 @@ async function sing(on=false){
     return;
   }
   if(!visibleLyrics()){closeMic();return;}
-  asking=false;listening=ok;hit=total=0;trail.length=0;
+  asking=false;listening=ok;singing=W.S88PictureArt.singer();singing.begin();trail.length=0;
   if(!ok) W.S88Host.say(say('no-mic'));
   repaint();
 }
@@ -1060,13 +1063,13 @@ function titleEditor(t,path,canvas){
   const graph=W.S88Pictures.sheet(240,42);
   graph.canvas.title=say('mic');
   if(lyrics) canvas.addEventListener('picture',()=>{
-    if(!listening || !W.S88App.playing()) return;
+    if(!listening || !singing || !W.S88App.playing()) return;
     const f=W.S88Pictures.frame(canvas),owner=W.S88VideoLab.control(t,address+'lyrics')?.owner;
     if(!f || !owner) return;
     const target=W.S88PictureArt.target(f.song,Number(Reflect.get(owner,'lyrics')),f.beat);
     const data=W.S88Host.micRead(),tone=data && W.S88PictureArt.detect(data.buf,data.rate);
-    const pitch=tone?69+12*Math.log2(tone.hz/440)-W.S88TuningLine.shift(f.song,null):null;
-    const delta=pitch==null||target==null?null:pitch-target-12*Math.round((pitch-target)/12);
+    const pitch=tone?singing.midi(tone.hz,f.song):null;
+    const delta=pitch==null||target==null?null:singing.off(pitch,target);
     trail.push(delta);
     if(trail.length>120) trail.shift();
     graph.clearRect(0,0,240,42);
@@ -1076,11 +1079,8 @@ function titleEditor(t,path,canvas){
       graph.fillStyle=Math.abs(v)<=.75?'#147649':'#aa4100';
       graph.fillRect(i*2,19-3*v,2,4);
     });
-    if(target!=null){
-      total++;
-      if(delta!=null && Math.abs(delta)<=.75) hit++;
-    }
-    score.textContent=(pitch==null?'–':Math.round(pitch))+' / '+(target??'–')+' · '+Math.round(100*hit/Math.max(1,total))+'%';
+    singing.take(performance.now(),target??null,pitch);
+    score.textContent=(pitch==null?'–':Math.round(pitch))+' / '+(target??'–')+' · '+singing.pct()+'%';
   });
   return h('div',{class:'vp-card'},
     h('div',{class:'picture-row va-options'},
@@ -1224,5 +1224,5 @@ function draw(box,paint) {
   requestAnimationFrame(tick);
 }
 /** @type {PictureView} */
-const view=W.S88PictureView={closeMic,track:0,clip:0,stage:0,beat:0,tab:'clips',open,add,draw,lanes,rows,strips,pages,portrait,sampleSong};
+const view=W.S88PictureView={closeMic,track:0,clip:0,stage:0,beat:0,tab:'clips',open,add,draw,lanes,rows,strip,pages,portrait,sampleSong};
 })(window);

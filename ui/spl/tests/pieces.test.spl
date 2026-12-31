@@ -15,9 +15,9 @@ test "the piece {name} has all its bars" for name in ["maple-leaf-rag", "mazurka
 end
 
 test "the picture {name} changes what is on the screen" for name in scripts("pictures")
-  let before = str(song.video)
+  let before = str(song.drawings)
   expect run_script(f"pictures/{name}").commands > 0
-  expect str(song.video) is not before
+  expect str(song.drawings) is not before
 end
 
 test "the mangle {name} is a design that compiles" for name in scripts("mangles")

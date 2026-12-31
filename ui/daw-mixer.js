@@ -260,9 +260,13 @@ function draw(box) {
   const see = () => { if (id !== at) requestAnimationFrame(() => box.querySelector(`[data-strip="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })); at = id; };
   if (!views.has(box)) views.set(box, { wrap: h('div', { class: 'mxwrap' }), all: h('div', { class: 'mxall', 'data-scroll': 'mixer' }), over: h('div', { class: 'mxbuses', 'data-scroll': 'buses' }), last: h('div', { class: 'mxlast' }), strips: new Map() });
   const view = views.get(box), sizes = [small, show.ins, show.snd, deep, wayDeep, row, high], there = new Set([...list, ...over, last].map(q => q.id));
+  const pictures = (S().videoLab?.tracks || []).map(t => {
+    const id = 'pic' + t.id;
+    there.add(id);
+    return TR.kept(view.strips, id, [t, small], () => W.S88PictureView.strip(t));
+  });
   for (const id of view.strips.keys()) if (!there.has(id)) view.strips.delete(id);
   /** what is made of each: the same as it was, where all it is made from is */
-  const pictures = S().videoLab?.tracks.length ? W.S88PictureView.strips() : [];
   const each = (list, make) => list.map(q => TR.kept(view.strips, q.id, [...sizes, ...q.from], () => make(q.make())));
   if (small) {
     const every = U.strip ? [...list, ...over, last].map(q => q.make()) : [], open = every.find(o => o.id === U.strip);

@@ -201,8 +201,8 @@ MA.typeOptions=(song,sc)=>{
   if (!hasType(sc) || !PT.canType()) return;
   const pal=MA.palOf(song,sc), installed=vid.facesIn();
   const inks=/** @type {Map<number,Uint8Array>} */ (new Map());
-  const ready=typeof document!=='undefined' && sc.shapes.map((/** @type {MotionShape} */ sh)=>sh.kind==='TEXT' &&
-    document.fonts?.check(PT.font(faces[sh.face||0]||'SANS',100)));
+  const ready=Host.fontReady && sc.shapes.map((/** @type {MotionShape} */ sh)=>sh.kind==='TEXT' &&
+    Host.fontReady?.(PT.font(faces[sh.face||0]||'SANS',100)));
   return {key:JSON.stringify([installed,pal,ready]),mask(/** @type {MotionShape} */ sh) {
     const face=faces[sh.face||0], font=installed.includes(face) ? vid.FONTS.indexOf(face) : 0;
     let size=6*clamp(sh.h,4,120);

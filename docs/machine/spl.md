@@ -102,7 +102,7 @@ Start from a script that already does part of the job. You can read, run and cha
 | `genres` | a genre. `node tools/genres.js` runs them all and writes `ui/genres.json` |
 | `presets` | sounds, kits, grooves and effects. `node tools/presets.js` writes `ui/presets` |
 | `libraries` | shared functions for songs, lessons, controls and DSP |
-| `effects`, `mangles`, `clip-mangles` | an effect, or a change to notes |
+| `effects`, `mangles` | an effect, or a change to notes |
 | `instruments`, `voices` | an instrument, or a singer |
 | `panels`, `studios`, `racks`, `faces` | a tool with controls on it. See [Controls and note tools](../../ui/docs/panels.md) |
 | `pictures` | a video scene. See [video](video.md) |

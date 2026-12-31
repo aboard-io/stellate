@@ -142,7 +142,7 @@ function check(lab, count) {
           && !lab.tracks.some(o => o?.id !== t.id && s.source === 'track:' + o?.id)) return false;
     }
     for (const c of t.clips) {
-      if (!fields(c, clip, ['id','warp','words']) || !fresh(c.id) || !media.test(c.source)
+      if ((c.key!==undefined && c.key!==1) || !fields(c, clip, ['id','warp','words','key']) || !fresh(c.id) || !media.test(c.source)
           || c.inElapsed > c.fadeIn || c.outElapsed > c.fadeOut || !Array.isArray(c.warp)) return false;
       if (c.source === 'words' ? !c.words || !fields(c.words, words) || Number(c.words.lyrics) >= count
           : c.words !== undefined) return false;
@@ -272,7 +272,239 @@ const presets=[
   ['Brush wheel',{kind:'paint',sheet:0},{kind:'kaleidoscope',sectors:12},{kind:'feedback',zoom:1.03,decay:.6}],
   ['Light wheel',{kind:'warp',twirl:.44,flow:.19},{kind:'kaleidoscope',sectors:7,angle:21},{kind:'color',cycle:.035,steps:12},{kind:'edge',glow:.19}]
 ];
-const api = { presets,kinds, defaults, control, setting, valid, remap, sourceBeat, opacity, cut };
+// Before the HD canvas, data held consecutive 320 x 200 run-length frames.
+// Expand one frame at a time. Never run a short frame into the following one.
+/** @param {VidClip} c */
+function enlarge(c){
+  if(!Number.isInteger(c.n)||c.n<1||c.n>64) throw Error('Invalid painting length');
+  let bytes=atob(c.data||''), at=0;
+  const pixels=new Uint8Array(64000);
+  const fd=Array.from({length:c.n},(_,i)=>{
+    if(c.fd?.length){bytes=atob(c.fd[i]||'');at=0;}
+    pixels.fill(0);
+    for(let n=0;n<pixels.length && at+1<bytes.length;){
+      const end=n+bytes.charCodeAt(at++);
+      pixels.fill(bytes.charCodeAt(at++),n,end);
+      n=end;
+    }
+    let last=-1,count=0,packed='';
+    for(let y=0;y<1080;y++){
+      const row=Math.floor(y*200/1080)*320;
+      for(let x=0;x<320;x++){
+        const ink=pixels[row+x]||0;
+        if(last!==ink||count>249){
+          if(count) packed+=String.fromCharCode(count,last);
+          last=ink;count=0;
+        }
+        count+=6;
+      }
+    }
+    return btoa(packed+String.fromCharCode(count,last));
+  });
+  return {...c,data:'',fd};
+}
+
+// Only the private copy made by readSong is edited. Old channels were numbered
+// from the front, and a cue could replace the source for just one appearance.
+/** @param {RawSong} s */
+function migrate(s){
+  const video=s.video;
+  const missed=new Set();
+  /** @type {PictureLab} */
+  const lab=s.videoLab||{shape:'wide',next:1,tracks:[]};
+  /** @type {PictureTrack[]} */
+  const channels=[];
+  const audio=Array.isArray(s.tracks)?s.tracks:[];
+  /** @param {PictureTrack} t @param {string} kind */
+  function stage(t,kind){
+    const fx={id:lab.next++,kind,on:1,wet:1,cross:0,...defaults(kinds[kind]||{})};
+    t.stages.push(fx);
+    return fx;
+  }
+  if(video){
+    delete s.video;
+    /** @type {NonNullable<Song["drawings"]>} */
+    const store=s.drawings||={clips:[],motion:[]};
+    const shift=Math.max(store.clips.length,...store.motion.map((m)=>(m?.slot??-1)+1));
+    let frames=0;
+    for(const [i,c] of (video.clips||[]).entries()){
+      if(c && (frames+=c.n)*64000>4*1024*1024) throw Error('Too many painting frames');
+      while(store.clips.length<shift+i) store.clips.push(null);
+      store.clips.push(c?enlarge(c):null);
+      if(c?.variation) missed.add('clip variations');
+    }
+    for(const sc of video.motion||[]){
+      if(sc){
+        sc.slot=(sc.slot??7)+shift;
+        if(Array.isArray(sc['camKeys']) && sc['camKeys'].length) missed.add('3D camera moves');
+        if(sc['variation']) missed.add('scene variations');
+        sc.shapes=sc.shapes.filter((sh)=>{
+          if(!['LINE','BOX','OVAL','POLY','TEXT','SPRITE'].includes(sh.kind)){
+            missed.add(sh.kind.toLowerCase()+' shapes');
+            return false;
+          }
+          if(sh.kind==='SPRITE') sh.clip=(sh.clip||0)+shift;
+          if(sh.keys.some((k)=>k['rx']||k['ry']||k['z'])) missed.add('3D motion');
+          return true;
+        });
+      }
+      store.motion.push(sc);
+    }
+    const duration=Math.max(4,4*(s.sections||[]).reduce((/** @type {number} */ n,/** @type {Section} */ q)=>n+q.bars*(q.repeat||1),0));
+    const master=video.master||{};
+    if(master.pulse||master.strobe) missed.add('screen pulses');
+    if(master.screen==='SOFT') missed.add('soft focus');
+    const layers=(video.channels||[]).slice(0,4);
+    if(!layers.length){
+      const slot=(video.motion?.find(sc=>sc)?.slot??store.clips.findIndex((c,i)=>i>=shift && c))-shift;
+      if(slot>=0) layers.push({gen:'CLIP',clip:slot});
+    }
+    const kara=video.kara;
+    if(kara?.on){
+      const singer=kara.t>=0?kara.t:audio.findIndex((tr)=>tr.patterns?.some((p)=>p.notes?.some((n)=>n.w)));
+      if(singer>=0 && singer<audio.length) layers[4]={gen:'WORDS',lyrics:singer,bars:kara.bars??1,y:60};
+      else missed.add('lyrics without a singer');
+    }
+    for(let i=0;i<layers.length;i++){
+      const ch=layers[i];
+      if(!ch) continue;
+      const from=audio.findIndex((tr)=>Reflect.get(tr,'vid')===i+1);
+      const id=lab.next++;
+      /** @type {PictureTrack} */
+      const t={id,name:i===4?'Lyrics':'Channel '+(i+1),mute:+!!ch.mute,solo:+!!ch.solo,
+        opacity:(ch.fader??255)/255,blend:!ch.blend||ch.blend==='KEY'?'over':ch.blend.toLowerCase(),
+        x:.5+(ch.x||0)/320,y:.5+(ch.y||0)/200,size:(ch.zoom??256)/256,turn:ch.rotZ||0,
+        clips:[],signals:[{source:'self',level:1,mode:'mix',cutoff:.5,softness:0}],stages:[],routes:[]};
+      if(i===4) lab.tracks.push(t);
+      else {lab.tracks.unshift(t);channels[i]=t;}
+      if(ch.rotX||ch.rotY) missed.add('3D rotation');
+      if((ch.fx??-1)>=0||(ch.wprog??-1)>=0) missed.add('custom picture effects');
+      if(ch.ping||ch.loopA) missed.add('backward or partial loops');
+      if(ch.env?.on||ch.level) missed.add('channel followers');
+      if(ch.bright!=null) missed.add('brightness');
+      if(ch.hue!=null) Object.assign(stage(t,'color'),{hue:ch.hue});
+      if(master.scan||master.screen==='TV') Object.assign(stage(t,'analog'),{scan:(master.scan||0)/255,tape:master.screen==='TV'?.25:0});
+      if(master.trails||master.echo) Object.assign(stage(t,'echo'),{trails:(master.trails||0)/255,
+        stutter:+!!master.echo,period:master.echo?Math.min(64,master.echo*(s.bpm||120)/(60*(video?.fps||30))):1});
+      const cues=(video.cues||[]).filter((q)=>q.ch===i).sort((a,b)=>a.bar-b.bar);
+      /** @type {OldPicture} */
+      let source=ch;
+      let text=ch.text||'',at=0,fadeIn=0,visible=!cues.find((q)=>q.do!=='WORDS')?.do.endsWith('IN');
+      /** @param {number} end */
+      function finish(end,fadeOut=0){
+        if(!visible || end<=at) return;
+        const slot=source.clip??0, art=store.clips[shift+slot];
+        const ref=source.gen==='CLIP'?'drawing:'+(shift+slot):source.gen==='WORDS'?'words':'';
+        if(!ref){missed.add((source.gen||'unknown').toLowerCase()+' pictures');return;}
+        const beat=art?.beats || (s.bpm||120)*(art?.n||1)/(60*(video?.fps||30));
+        const variation=source.variation||video?.clips?.[slot]?.variation;
+        const k=source.k||[];
+        if(variation) missed.add('clip variations');
+        /** @type {PictureClip} */
+        const c={id:lab.next++,source:ref,at,len:end-at,fadeIn,fadeOut,inElapsed:0,outElapsed:0,
+          rate:Math.max(1/256,(source.speed??64)/64*(variation?.rate??100)/100),
+          loop:source.loopB?beat*source.loopB/(art?.n||1):0,offset:beat*(variation?.offset||0)/256,warp:[]};
+        if(ref==='words'){
+          const lyrics=source.lyrics??(!text?from:-1);
+          if(k[0] && k[0]!==1 || k[2] || k[5]) missed.add('animated lettering');
+          if(k[3]) missed.add('letter colours');
+          c.words={...defaults(words),text,lyrics,size:k[1]?k[1]/400:.12,y:k[4]===1?.16:k[4]===2?.84:.5,bars:source.bars||0,face:source.font||'SANS',
+            look:source.look==='SOLID'?'plain':(source.look||'CHROME').toLowerCase()};
+        }else{
+          if(ch?.blend==='KEY') c.key=1;
+          if(k.some(Boolean)) missed.add('special clip effects');
+          if(!art && !store.motion.some(sc=>sc?.slot===shift+slot)) missed.add('missing drawing '+(slot+1));
+          if(art && !art.beats && video?.fps===25) c.rate=Math.max(1/256,c.rate*25/30);
+        }
+        t.clips.push(c);
+      }
+      for(const q of cues){
+        const time=q.bar*4,fade=q.do.startsWith('WIPE')?q.beats||4:0;
+        if(fade) missed.add('wipe patterns (now fades)');
+        if(q.mangle) missed.add('clip variations');
+        if(q.do.endsWith('OUT')){
+          finish(time+fade,fade); visible=false;
+        }else{
+          finish(time);
+          at=time;fadeIn=fade;
+          if(q.do==='WORDS') text=q.text||source.text||'';
+          else {
+            visible=true;
+            source=video.generators?.[q.generator??-1] || (q.slot!=null && q.slot>=0?{...ch,gen:'CLIP',clip:q.slot,speed:64,loopA:0,loopB:0}:ch);
+            if(q.mangle) source={...source,variation:q.mangle};
+            text=source.text||'';
+          }
+        }
+      }
+      finish(duration);
+    }
+    s.videoLab=lab;
+  }
+
+  // Resolve before normalizeTrack can turn an unknown destination into OFF.
+  // Never interpret a deleted channel number as a new track or stage ID.
+  const names=new Map([['FADER','opacity'],['X','x'],['Y','y'],['ZOOM','size'],['ROT Z','turn']]);
+  /** @param {string} address */
+  function destination(address){
+    const m=/^VID ([1-4]) (.+)$/i.exec(address);
+    const t=m && channels[Number(m[1])-1], key=m && names.get(String(m[2]).toUpperCase());
+    if(t && key) return {t,key,target:'vid.lab.'+t.id+'.'+key};
+    return null;
+  }
+  /** @param {unknown} obj */
+  function clean(obj,track=-1){
+    if(!obj || typeof obj!=='object') return;
+    for(const k of ['mod','lanes']){
+      const rows=Reflect.get(obj,k);
+      if(!Array.isArray(rows)) continue;
+      const kept=rows.filter((r)=>{
+        if(typeof r?.dst!=='string') return true;
+        if(!/^VID[ .]/i.test(r?.dst)) return true;
+        const d=destination(r.dst), lfo=[2,3,12,13].indexOf(r.src);
+        if(d && k==='mod' && !r.via && lfo>=0){
+          const span=d.key==='size'?2/15.99:d.key==='turn'?.5:d.key==='opacity'?1:.2;
+          d.t.routes.push({by:'lfo',track,index:lfo,depth:r.amt*span/100,target:d.target});
+        }else missed.add(r.dst+(k==='mod'?' modulation':' pattern steps'));
+        if(k==='mod'){
+          // Modulation slots can themselves be addressed. Leave their neighbours in place.
+          Object.assign(r,{dst:'OFF',src:0,via:0,amt:0});
+          return true;
+        }
+        return false;
+      });
+      if(kept.length!==rows.length) Reflect.set(obj,k,kept);
+    }
+    for(const k of ['patch','kit','layers','sounds','units','patterns','source','subs','vars']){
+      const item=Reflect.get(obj,k);
+      if(Array.isArray(item)||k==='units'&&item) for(const sub of Object.values(item)) clean(sub,track);
+      else if(item) clean(item,track);
+    }
+  }
+  for(const [i,tr] of audio.entries()){
+    if(!tr) continue;
+    Reflect.deleteProperty(tr,'vid');
+    clean(tr,i);
+  }
+  for(const sc of s.scenes||[]) clean(sc);
+  if(Array.isArray(s.automation)) s.automation=s.automation.filter((lane)=>{
+    const p=lane.target?.param||'';
+    if(!/^vid[ .]/i.test(p)||/^vid\.(lab|synth|glitch)\./i.test(p)) return true;
+    const d=destination(p);
+    let param=d?.target;
+    const first=channels[0];
+    if(/^vid\.hue$/i.test(p)&&first){
+      const fx=first.stages.find(q=>q.kind==='color')||stage(first,'color');
+      param='vid.lab.'+first.id+'.stage.'+fx.id+'.hue';
+      for(const pt of lane.points||[]) pt.val=(lane.mode==='offset'?.25:.5)+pt.val/2;
+    }
+    if(!param){missed.add(/^vid\.bright$/i.test(p)?'brightness changes':p+' automation');return false;}
+    lane.target={param,module:'master',track:0,lo:0,hi:1};
+    return true;
+  });
+  return missed.size?'VideoLab could not bring over '+[...missed].join(', ')+'.':'';
+}
+
+const api = { migrate,presets,kinds, defaults, control, setting, valid, remap, sourceBeat, opacity, cut };
 root.S88VideoLab = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

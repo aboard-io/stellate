@@ -29,7 +29,7 @@ Copy a file close to your idea, change it, and run two commands. No package is n
 | [starts](starts) | [What stands ready to begin from](../../docs/SPL-CONTENT.md): chips, envelopes, picture sources, the sounds of a one-line song, skies |
 | [styles](styles) | [The ways a genre's players know by name](../../docs/SPL-CONTENT.md) |
 | [theory](theory) | [Rhythms, scales and tunings of the world](../../docs/THEORY-PLAN.md), a folder for each place |
-| [pictures](pictures), [clip-mangles](clip-mangles) | [Scenes, and changes to a clip](../docs/spl-pictures.md) |
+| [pictures](pictures) | [Motion scenes](../docs/spl-pictures.md) |
 | [studios](studios) | [Phone studios, rooms and desks](studios/README.md) |
 | [panels](panels) | [Tools for the notes you pick](../docs/panels.md) |
 | [lessons](lessons), [courses](courses) | [Things that teach](#lessons-and-courses) |

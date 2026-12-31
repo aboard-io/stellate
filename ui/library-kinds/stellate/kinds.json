@@ -45,13 +45,6 @@
       "whole": true
     },
     {
-      "id": "clip-mangle",
-      "name": "Clip mangle",
-      "path": "(^|/)spl/clip-mangles/",
-      "ends": ["spl"],
-      "whole": true
-    },
-    {
       "id": "picture",
       "name": "Picture",
       "path": "(^|/)spl/pictures/",

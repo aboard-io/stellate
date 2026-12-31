@@ -220,7 +220,23 @@ const read = u => {
   } catch (e) { return null; }
 };
 
+// A song of BARS bars (of 16 steps) at BPM (or along MAP, its tempo curve), as frames at FPS and samples at RATE, TAIL seconds of ring-out after it.
+//   frames, songFrames     the film's pictures, and those the song itself takes
+//   samples, stopAt        the film's samples, and the sample the song ends on (the engine is stopped there)
+//   at(k)                  the first sample of frame k: frame k holds samples at(k) .. at(k + 1) - 1, no drift
+//   ms                     the film's length
+//   stepAt(k)              where the song is at frame k, in steps (a bar is 16)
+//   frameOfBar(b)          the first frame that begins in bar b or after
+const plan = (/** @type {{ bpm: number, bars: number, fps: number, rate?: number, tail?: number, map?: TempoMap | null }} */ o) => {
+  const fps = o.fps === 25 ? 25 : 30, rate = o.rate || 48000, bpm = Math.max(1, Math.min(1000, +o.bpm || 120)), bars = Math.max(0, Math.floor(+o.bars || 0));
+  const map = o.map || null, barSecs = 240 / bpm, secs = map ? map.secs : bars * barSecs, tail = o.tail == null ? 3 : Math.max(0, o.tail);
+  const at = (/** @type {number} */ k) => Math.floor(k * rate / fps);
+  const songFrames = Math.ceil(secs * fps - 1e-9), frames = songFrames + Math.round(tail * fps);
+  return { fps, rate, bpm, bars, frames, songFrames, samples: at(frames), stopAt: Math.round(secs * rate), ms: frames * 1000 / fps, at,
+    stepAt: (/** @type {number} */ k) => map ? map.step(k / fps) : k / fps / barSecs * 16, frameOfBar: (/** @type {number} */ b) => Math.ceil((map ? map.at(b * 16) : b * barSecs) * fps - 1e-9) };
+};
+
 /** @type {S88MkvApi} */
-const X = { webm, opusHead, muxParts, mux, read };
+const X = { plan, webm, opusHead, muxParts, mux, read };
 window.S88Mkv = X;
 })();

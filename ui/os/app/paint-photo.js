@@ -270,7 +270,7 @@ const can = (/** @type {CommandCtx} */ c) => has(c) || PT.room(c.s);
 const held = c => PP.src ? null : has(c) ? ['paint.photo.take', {}] : ['paint.clear', {}];
 const NONE = 'No photo yet. IMPORT A PHOTO brings one in';
 C.defs('vid', [
-  { id:'paint.photo.disk',args:{id:'str'},writes:[],label:'PHOTO DISK',icon:'vidCapture',
+  { id:'paint.photo.disk',gen:()=>{const id=PP.disk?.keys().next().value;return id?{id}:null;},args:{id:'str'},writes:[],label:'PHOTO DISK',icon:'vidCapture',
     tip:'Open this photograph for retouching. Keep puts it in the current frame.',
     when:(_,a)=>!!PP.disk?.has(String(a.id)),whyNot:'Open the photo disk first',
     run:(_,a)=>{const entry=PP.disk?.get(String(a.id)),img=entry?.read();if(entry && img) PP.hold(entry.name,img);} },

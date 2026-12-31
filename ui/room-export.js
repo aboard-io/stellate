@@ -113,7 +113,7 @@ if (window.S88Rooms) window.S88Rooms.made.export = async (el, g) => {
   const stop = () => { if (!job) return; job.stop = true; job.off.abort(); if (C.when('song.exportStop')) C.exec('song.exportStop'); };
   /** the song's video with its sound: every frame drawn at the bar the sound is at, as fast as it can be */
   async function film(mine, r0, tell) {
-    tell(0, msg('export-stage-loading-the-video')); await window.S88Rooms.need('os/host/encoder.js'); g.X.videoMods(); for (let i = 0; i < 200 && !ready(); ++i) { if (mine.stop) return null; await wait(100); } if (mine.stop) return null; if (!ready()) throw new Error(msg('export-the-video-did-not-load'));
+    tell(0, msg('export-stage-loading-the-video')); const rooms=window.S88Rooms; if(!rooms) throw Error(msg('export-the-video-did-not-load')); await rooms.need('os/host/mkv.js'); await rooms.need('os/host/encoder.js'); g.X.videoMods(); for (let i = 0; i < 200 && !ready(); ++i) { if (mine.stop) return null; await wait(100); } if (mine.stop) return null; if (!ready()) throw new Error(msg('export-the-video-did-not-load'));
     const song = JSON.parse(JSON.stringify(S())), a = r0.range === 'song' ? 0 : o.from - 1, b = r0.range === 'song' ? all() : o.to, proj = A.film.cut(song, JSON.parse(JSON.stringify(window.S88Video.project())), a, b), t0 = secs(a), at = Float64Array.from({ length: Math.round((b - a) * 16) + 1 }, (_, i) => barSecs(song, a + i / 16) - t0); // (as they are now, like the sound: the song can be changed meanwhile)
     let { blob, error, name: wav } = await X.ask({ ...r0, mix: true, stems: false, midi: '', format: '24', rate: 48000 }, { keep: true, progress: p => tell(p * 0.3, msg('export-stage-making-the-sound')) }); if (error) throw new Error(error); if (!blob || mine.stop) return null;
     // Release the raw WAV blob and buffer immediately after decoding so they do not coexist with video encoding.
@@ -124,7 +124,8 @@ if (window.S88Rooms) window.S88Rooms.made.export = async (el, g) => {
     // beyond the last bar that only appear inside other scenes.
     const FPS = song.videoLab?.tracks.length || song.optics?.raster?.on || proj.scenes.some(sc => sc.objects?.some(o =>
       /^(?:camera|scope|synth):/.test(o.clip) || o.fx?.some(f => /^(?:scope|synth):/.test(f.with?.clip)))) ? 25 : 30;
-    const block = 48000 / FPS, n = Math.ceil(au.length / block), over = A.film.held(proj, b, Math.max(0, n / FPS - at.at(-1)) * (song.bpm || 120) / 240); if (mine.stop) { au = L = R = null; return null; }
+    const plan = window.S88Mkv.plan({bpm:song.bpm,bars:b-a,fps:FPS});
+    const block = plan.at(1), n = Math.ceil(au.length / block), over = A.film.held(proj, b, Math.max(0, n / FPS - at.at(-1)) * (song.bpm || 120) / 240); if (mine.stop) { au = L = R = null; return null; }
     const [W, H] = song.videoLab?.tracks.length ? window.S88Pictures.size(song.videoLab.shape) : window.S88VideoEngine.sizeOf(proj.shape), enc = await window.S88Host.encoder({ w: W, h: H, fps: FPS, rate: 48000, scale: 1, format: o.videoFormat || 'auto', asBlob: true }); if (enc.why) throw new Error(enc.why); if (mine.stop) { au = L = R = null; enc.close(); return null; }
     const VE = window.S88VideoEngine, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); cv.width = W; cv.height = H;
     const v = g.X.film, clock = x => barSecs(song, Math.min(x, b)) + Math.max(0, x - b) * 240 / (song.bpm || 120); let q = 0, missing = false;
@@ -135,7 +136,7 @@ if (window.S88Rooms) window.S88Rooms.made.export = async (el, g) => {
       for (let i = 0; (!song.videoLab?.tracks.length || window.S88Pictures.needsFilm(song.videoLab)) && (missing = !proj.scenes.map(x => VE.sceneReady(x)).every(Boolean)) && i < 200; ++i) { if (mine.stop) return null; tell(0.3, msg('export-stage-loading-the-pictures')); await wait(100); }
       if (mine.stop) return null;
       for (let k = 0; k < n; ++k) { if (mine.stop) return null; const t = k / FPS; while (q < at.length - 2 && at[q + 1] <= t) q++; const rest = t - at.at(-1), bar = rest < 0 ? Math.min(b - 0.001, a + (q + clamp((t - at[q]) / (at[q + 1] - at[q] || 1), 0, 1)) / 16) : Math.min(b + over - 0.001, b + rest * (song.bpm || 120) / 240); // (after its last bar the music rings, and the last picture goes on under it)
-        const l = new Float32Array(block), r = new Float32Array(block); l.set(L.subarray(k * block, (k + 1) * block)); r.set(R.subarray(k * block, (k + 1) * block));
+        const l = new Float32Array(block), r = new Float32Array(block); l.set(L.subarray(plan.at(k), plan.at(k+1))); r.set(R.subarray(plan.at(k), plan.at(k+1)));
         await draw(k, bar, l, r); if (mine.stop) return null; enc.frame(new Uint8Array(c.getImageData(0, 0, W, H).data.buffer), k); enc.audio(l, r); await enc.ready(); if (k % 10 === 0) tell(0.3 + 0.7 * k / n, msg('export-stage-drawing-the-video')); }
       if (stopListening) stopListening();
       // Release decoded stereo PCM before container finalization.

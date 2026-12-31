@@ -149,7 +149,8 @@ const dry = {
   "twelve-string": "0ad611431aa64680e28b72f5cf291f673c14ade15e64c8cbfb7898871fbb343c",
   "ukulele": "77aed29dac9d25876082086ee294a5db3db4a261239772071633e0e61a07c2ab",
   "upright-bass": "de967f08b747681cef4e8b3577a27575f28fb8010d58fddc9c612c7289ed1c90",
-  "upright-piano": "aedd0e6a5da7e5d3d510709681286e214315cfd02f1a42d694aacea804920b41",
+  // Wave 2 now plays the upright soundboard and hammer.
+  "upright-piano": "5b03377836a89b0845b36d674525ad2d319fb34d9a37be16d8ef3da0592c913f",
   "viola": "1feb8c38660bb745559815aaa386184562539fd305a904a10384104a635b6fae",
   "violin": "881f41a3d09900c3b50c30cbc52964128f7290b7d85190cffe824603353001ec",
   "wood-hoop-snare": "f079d06c8d5a13aea0c99c298f027a244d95fa6dd6e23d6dacdf274e8fd37247",

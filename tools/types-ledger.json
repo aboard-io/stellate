@@ -1285,10 +1285,6 @@
       "errors": 60,
       "any": 0
     },
-    "tests/browser/vse-gpu-pix.mjs": {
-      "errors": 50,
-      "any": 0
-    },
     "tests/browser/ways.mjs": {
       "errors": 34,
       "any": 0
@@ -1365,10 +1361,6 @@
       "errors": 98,
       "any": 0
     },
-    "tests/chart.test.mjs": {
-      "errors": 2,
-      "any": 0
-    },
     "tests/chip.test.mjs": {
       "errors": 17,
       "any": 0
@@ -1411,10 +1403,6 @@
     },
     "tests/clip-notes.mjs": {
       "errors": 170,
-      "any": 0
-    },
-    "tests/clip-panel.test.mjs": {
-      "errors": 14,
       "any": 0
     },
     "tests/clips.test.mjs": {
@@ -1641,10 +1629,6 @@
       "errors": 17,
       "any": 0
     },
-    "tests/commands/render.js": {
-      "errors": 73,
-      "any": 0
-    },
     "tests/commands/rooms.js": {
       "errors": 32,
       "any": 12
@@ -1745,20 +1729,12 @@
       "errors": 31,
       "any": 21
     },
-    "tests/commands/timeline.js": {
-      "errors": 47,
-      "any": 0
-    },
     "tests/commands/transitions.js": {
       "errors": 22,
       "any": 0
     },
     "tests/commands/unruly.js": {
       "errors": 72,
-      "any": 0
-    },
-    "tests/commands/vid.js": {
-      "errors": 36,
       "any": 0
     },
     "tests/commands/voice-phrasing.js": {
@@ -2709,10 +2685,6 @@
       "errors": 39,
       "any": 0
     },
-    "tests/pix-shader.test.mjs": {
-      "errors": 39,
-      "any": 0
-    },
     "tests/placing.test.mjs": {
       "errors": 13,
       "any": 0
@@ -3067,10 +3039,6 @@
     },
     "tests/slim.test.mjs": {
       "errors": 8,
-      "any": 0
-    },
-    "tests/solidlib.test.mjs": {
-      "errors": 54,
       "any": 0
     },
     "tests/sound-ahead.test.mjs": {
@@ -4021,10 +3989,6 @@
       "errors": 13,
       "any": 16
     },
-    "tools/clip_panel.mjs": {
-      "errors": 10,
-      "any": 0
-    },
     "tools/clip-encode.mjs": {
       "errors": 1,
       "any": 6
@@ -4552,10 +4516,6 @@
     "tools/make_songs.js": {
       "errors": 9,
       "any": 5
-    },
-    "tools/make_vse_disk.js": {
-      "errors": 48,
-      "any": 0
     },
     "tools/mangle_progs.mjs": {
       "errors": 21,
@@ -6332,10 +6292,6 @@
       "errors": 120,
       "any": 14
     },
-    "ui/os/app/art.js": {
-      "errors": 28,
-      "any": 0
-    },
     "ui/os/app/audio.js": {
       "errors": 31,
       "any": 5
@@ -6351,10 +6307,6 @@
     "ui/os/app/band.js": {
       "errors": 26,
       "any": 6
-    },
-    "ui/os/app/blocks.js": {
-      "errors": 56,
-      "any": 1
     },
     "ui/os/app/capture.js": {
       "errors": 141,
@@ -6523,10 +6475,6 @@
     "ui/os/app/jam.js": {
       "errors": 3,
       "any": 4
-    },
-    "ui/os/app/karaoke.js": {
-      "errors": 22,
-      "any": 2
     },
     "ui/os/app/lab-benches.js": {
       "errors": 0,
@@ -6732,10 +6680,6 @@
       "errors": 25,
       "any": 0
     },
-    "ui/os/app/render.js": {
-      "errors": 5,
-      "any": 9
-    },
     "ui/os/app/rhythm-room.js": {
       "errors": 31,
       "any": 18
@@ -6795,14 +6739,6 @@
     "ui/os/app/slider.js": {
       "errors": 35,
       "any": 6
-    },
-    "ui/os/app/solid-core.js": {
-      "errors": 214,
-      "any": 5
-    },
-    "ui/os/app/solid-lib.js": {
-      "errors": 374,
-      "any": 3
     },
     "ui/os/app/song.js": {
       "errors": 35,
@@ -6896,17 +6832,9 @@
       "errors": 2,
       "any": 47
     },
-    "ui/os/app/vid.js": {
-      "errors": 112,
-      "any": 4
-    },
     "ui/os/app/video-synth.js": {
       "errors": 35,
       "any": 1
-    },
-    "ui/os/app/video.js": {
-      "errors": 85,
-      "any": 3
     },
     "ui/os/app/vintage.js": {
       "errors": 48,
@@ -7099,10 +7027,6 @@
     "ui/os/core/micro-note.js": {
       "errors": 76,
       "any": 6
-    },
-    "ui/os/core/micro-pix.js": {
-      "errors": 116,
-      "any": 19
     },
     "ui/os/core/micro-wasm.js": {
       "errors": 175,
@@ -7444,10 +7368,6 @@
       "errors": 28,
       "any": 27
     },
-    "ui/os/video/driver.js": {
-      "errors": 30,
-      "any": 3
-    },
     "ui/os/video/footage.js": {
       "errors": 14,
       "any": 31
@@ -7455,14 +7375,6 @@
     "ui/os/video/mp4.js": {
       "errors": 61,
       "any": 1
-    },
-    "ui/os/video/pix-shader.js": {
-      "errors": 84,
-      "any": 18
-    },
-    "ui/os/video/vse.js": {
-      "errors": 4,
-      "any": 0
     },
     "ui/piano-books.js": {
       "errors": 20,

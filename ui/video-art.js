@@ -286,5 +286,49 @@ function sample(face,text){
   draw();
   return ctx.canvas;
 }
-W.S88PictureArt={sample,words,paint,stroke,index,lyric,letters,faces,detect,target:(song,t,beat)=>phrase(song,t,beat).active?.n};
+// Each singing monitor owns its score and short history.
+function singer(){
+  // a frequency as a note, with its fraction (A4 is 69, at whatever pitch the song's A is)
+  const midi = (/** @type {number} */ hz, song=W.S88.song) => 69 + 12 * Math.log2(hz / 440) - W.S88TuningLine.shift(song, null);
+  // a sung note moved by octaves to the one nearest the note it is held against: anyone sings in their own octave
+  const fold = (/** @type {number} */ m, /** @type {number} */ to) => m - 12 * Math.round((m - to) / 12);
+  // how far off, in semitones, octaves apart counting as the same
+  const off = (/** @type {number} */ m, /** @type {number} */ to) => score.fold(m, to) - to;
+  // the note to sing now, of the pitch bars (vid.pitchBars: {start, len, note}, in 1/16 steps from now), or null in a rest
+  const target = (/** @type {{ start: number, len: number, note: number }[]} */ bars) => { const b = (bars || []).find(q => q.start <= 0 && q.start + q.len > 0); return b ? b.note : null; };
+  // ---- the score: of the moments a note was there to sing, the share sung on it
+  const begin = () => { score.st = { hit: 0, total: 0, trail: [], last: null }; return score.st; };
+
+  // one moment: at clock ms, the note to sing (null: a rest) and the note sung (a fraction; null: nothing heard)
+  const take = (/** @type {number} */ ms, /** @type {number | null} */ target, /** @type {number | null} */ sung) => {
+    const st = score.st || score.begin(), hit = target != null && sung != null && Math.abs(score.off(sung, target)) <= .75;
+    if (target != null) { st.total++; if (hit) st.hit++; }
+    st.last = sung == null ? null : { m: sung, target, hit };
+    st.trail.push({ ms, m: sung, hit });
+    while (st.trail.length && (ms - (st.trail[0]?.ms??ms) > 8000 || st.trail.length > 400)) st.trail.shift();
+    return hit;
+  };
+  const pct = () => { const st = score.st; return st && st.total ? Math.round(100 * st.hit / st.total) : 0; };
+  // ---- the live line: the trail as points on the picture, in the pitch bars' band and to their scale (the chip's own
+  // arithmetic: a window of two bars, now a quarter of the way in; the bars' lowest and highest notes, an octave at
+  // least). Each {x, y, hit}; a moment with nothing heard breaks the line (gap).
+  const line = (/** @type {{ start: number, len: number, note: number }[]} */ bars, /** @type {{ ms: number, m: number | null, hit: boolean }[]} */ trail, /** @type {number} */ ms, /** @type {number} */ bpm, /** @type {number} */ W, /** @type {number} */ H) => {
+    if (!bars || !bars.length) return [];
+    const y0 = 98 + (H - 200), y1 = 134 + (H - 200), x0 = 8, xw = W - 16, span = 32 * 16, back = 8 * 16;
+    let lo = 127, hi = 0; for (const b of bars) { lo = Math.min(lo, b.note); hi = Math.max(hi, b.note); }
+    if (hi - lo < 12) { const m = Math.floor((hi + lo) / 2); lo = m - 6; hi = m + 6; }
+    const nowX = x0 + Math.floor(back * xw / span), per = (bpm || 120) * 4 * 16 / 60000, out = [];
+    for (const p of trail || []) {
+      const x = nowX - (ms - p.ms) * per * xw / span; if (x < x0 || x > nowX) continue;
+      if (p.m == null) { out.push({ x, y: 0, hit: false, gap: true }); continue; }
+      const m = score.fold(p.m, (lo + hi) / 2), y = y1 - 5 - (m - lo) * (y1 - y0 - 10) / (hi - lo);
+      out.push({ x, y: Math.max(y0 + 1, Math.min(y1 - 2, y)), hit: !!p.hit, gap: false });
+    }
+    return out;
+  };
+  /** @type {SingingScore} */
+  const score={detect,midi,fold,off,target,begin,take,pct,line,st:null};
+  return score;
+}
+W.S88PictureArt={singer,sample,words,paint,stroke,index,lyric,letters,faces,detect,target:(song,t,beat)=>phrase(song,t,beat).active?.n};
 })(window);

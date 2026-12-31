@@ -278,7 +278,7 @@ The sounds in the Voice factory come from [ui/spl/voices](../ui/spl/voices). `np
 
 ## Movie export
 
-[Render](../ui/os/app/render.js) plays the song off line and codes the film with the browser's own encoder. [mkv.js](../ui/os/host/mkv.js) writes the file. A Node program can use FFmpeg in its place, if it is installed: import `encoder` from [ffmpeg-encoder.mjs](../tools/ffmpeg-encoder.mjs) and give it to `S88Host.use({encoder})`. Stellate ships no FFmpeg.
+[Render](../ui/room-export.js) plays the song off line and codes the film with the browser's own encoder. [mkv.js](../ui/os/host/mkv.js) writes the file. A Node program can use FFmpeg in its place, if it is installed: import `encoder` from [ffmpeg-encoder.mjs](../tools/ffmpeg-encoder.mjs) and give it to `S88Host.use({encoder})`. Stellate ships no FFmpeg.
 
 `node tests/browser/run.mjs movie-export` makes the same card with both, and checks a flash against a click. When it was last measured, before December 2026, both kept every frame and 48,000 samples a second with the two in step. FFmpeg keeps transparency and the browser does not. It needs `ffmpeg` and `ffprobe` and was not run for this guide.
 

@@ -96,7 +96,7 @@ A.songNo = '';
 function songIn(s, label, quiet, name) {
   const n = Doc.errors.length;
   A.songNo = '';
-  if (Doc.load(s, { undoable: true, label, name, quiet: true })) return true;
+  if (Doc.load(s, { undoable: true, label, name, quiet: true, reportVideo: !quiet })) return true;
   A.songNo = (Doc.errors[n] || '').replace(/^.*? refused: [^:]*: /, '') || 'it was refused';
   const title = name || (typeof s === 'object' && s?.name) || 'That song';
   if (!quiet)

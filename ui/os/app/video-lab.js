@@ -51,8 +51,8 @@ function stage(lab, t, a) {
   disconnect(t, 'stage.' + a.id);
   return true;
 }
-/** @param {PictureLab} lab @param {PictureTrack} t @param {CommandArgs} a */
-function clip(lab, t, a) {
+/** @param {PictureLab} lab @param {PictureTrack} t @param {CommandArgs} a @param {[string,string][]} [copies] */
+function clip(lab, t, a, copies) {
   if (a.action === 'add') {
     const c = { id: lab.next++, source: a.source, at: a.at ?? 0, len: a.len ?? 4,
       offset: 0, rate: 1, loop: 0, fadeIn: 0, fadeOut: 0, inElapsed: 0, outElapsed: 0, warp: [] };
@@ -68,6 +68,7 @@ function clip(lab, t, a) {
     const id = lab.next++;
     const prefix = 'vid.lab.' + t.id + '.clip.';
     const source = prefix + c.id + '.';
+    copies?.push([source,prefix+id+'.']);
     for (const r of t.routes.filter(x => x.target.startsWith(source))) {
       t.routes.push({ ...r, target: prefix + id + '.' + r.target.slice(source.length) });
     }
@@ -123,8 +124,8 @@ function clip(lab, t, a) {
   }
   return true;
 }
-/** @param {PictureLab} lab @param {string} op @param {CommandArgs} a */
-function change(lab, op, a) {
+/** @param {PictureLab} lab @param {string} op @param {CommandArgs} a @param {[string,string][]} copies */
+function change(lab, op, a, copies) {
   if (op === 'paint') {
     (lab.sheets ||= {})[a.slot] = O.clone(a.sheet);
     return true;
@@ -154,7 +155,7 @@ function change(lab, op, a) {
   const t = lab.tracks.find(x => x.id === a.track);
   if (!t) return false;
   switch (op) {
-    case 'clip': return clip(lab, t, a);
+    case 'clip': return clip(lab, t, a, copies);
     case 'preset': {
       const patch=V.presets.find(([name])=>a.name===name);
       if (!patch) return false;
@@ -189,7 +190,9 @@ function change(lab, op, a) {
 /** @param {Song} s @param {string} op @param {CommandArgs} a */
 function plan(s, op, a) {
   const lab = O.clone(s.videoLab ?? { shape: 'wide', next: 1, tracks: [] });
-  if (!change(lab, op, a) || !V.valid(lab, s.tracks.length)) return [];
+  /** @type {[string,string][]} */
+  const copies=[];
+  if (!change(lab, op, a, copies) || !V.valid(lab, s.tracks.length)) return [];
   if (O.equal(lab,s.videoLab)) return [];
   const ops = [O.set(['videoLab'],lab)];
   const lanes = s.automation?.filter(l => {
@@ -197,7 +200,27 @@ function plan(s, op, a) {
     if (!address.startsWith('vid.lab.')) return true;
     return lab.tracks.some(t=>V.control(t,address));
   });
-  if (lanes && lanes.length!==s.automation?.length) ops.push(O.set(['automation'],lanes));
+  if(lanes) {
+    for(const [from,to] of copies) for(const lane of lanes.slice()){
+      if(!lane.target.param.startsWith(from)) continue;
+      if(lanes.length>=64) return [];
+      const copy=O.clone(lane);
+      let n=lanes.length+1;
+      while(lanes.some(l=>l.id==='a'+n)) n++;
+      copy.id='a'+n;
+      copy.target.param=to+lane.target.param.slice(from.length);
+      lanes.push(copy);
+    }
+    const next={...s,videoLab:lab};
+    lanes.forEach((lane,i)=>{
+      if(!lane.target.param.startsWith('vid.lab.')) return;
+      const label=V.setting(next,lane.target.param)?.label.slice(0,24);
+      if(!label || label===lane.target.label) return;
+      const name=lane.name===lane.target.label?.toUpperCase()?label.toUpperCase():lane.name;
+      lanes[i]={...lane,...(name?{name}:{}),target:{...lane.target,label}};
+    });
+  }
+  if (lanes && !O.equal(lanes,s.automation)) ops.push(O.set(['automation'],lanes));
   return ops;
 }
 /** @param {Song} song @param {string} op @param {CommandArgs} a */
@@ -218,6 +241,22 @@ function refusal(song,op,a){
 const edit = (op, args) => ({
   id: 'video.' + op, args, writes: ['videoLab','automation'], icon: 'pVid',
   label: () => msg('videolab-' + op), tip: () => msg('videolab-' + op + '-tip'),
+  gen: c=>{
+    const t=c.s.videoLab?.tracks[0];
+    if(op==='track') return {action:'add',source:'paint:0'};
+    if(op==='paint') return {slot:0,sheet:{period:1,frames:[[]]}};
+    if(!t) return null;
+    const track=t.id, target='vid.lab.'+track+'.opacity';
+    switch(op){
+      case 'preset': return {track,name:V.presets[0]?.[0]};
+      case 'clip': return {track,action:'add',source:'words'};
+      case 'stage': return {track,action:'add',kind:'color'};
+      case 'signal': return {track,socket:1,source:'film'};
+      case 'set': return {address:target,value:t.opacity===1?.5:1};
+      case 'route': return {track,target,by:'lfo',depth:.1};
+      default: return null;
+    }
+  },
   when: (c, a) => !!plan(c.s, op, a).length,
   whyNot: (c,a) => refusal(c.s,op,a),
   run: (c, a) => plan(c.s, op, a),
@@ -262,6 +301,13 @@ function attach(song,a){
 C.defs('vid', [
   {id:'video.art',args:{track:'int',id:'int',action:'str'},writes:['videoLab','drawings'],icon:'pencil',
     label:()=>msg('videolab-art'),tip:()=>msg('videolab-art-tip'),
+    gen:c=>{
+      for(const t of c.s.videoLab?.tracks||[]){
+        const clip=t.clips.find(x=>x.source.startsWith('paint:'));
+        if(clip) return {track:t.id,id:clip.id,action:'motion'};
+      }
+      return null;
+    },
     when:(c,a)=>!!attach(c.s,a).length,whyNot:(c,a)=>refusal(c.s,'art',a),run:(c,a)=>attach(c.s,a)},
   edit('preset', { track:'int', name:'str' }),
   edit('paint', { slot: 'int', sheet: 'obj' }),

@@ -287,7 +287,7 @@ let context;
 /** @type {WeakMap<PictureFrame,ReturnType<ReturnType<typeof device>['setup']>>} */
 let paths=new WeakMap();
 function get(){
-  if(context===undefined){
+  if(!context){
     const canvas=document.createElement('canvas');
     context=canvas.getContext('webgl2',{antialias:false,depth:false,alpha:false});
     canvas.addEventListener('webglcontextrestored',()=>{gpu=undefined; W.S88Pictures.restored();});
@@ -305,22 +305,29 @@ function pathFor(f){
   return path;
 }
 /** @param {PictureFrame} f */
-function draw(f){return pathFor(f)?.run()??null;}
+function draw(f){return safely(()=>pathFor(f)?.run())??null;}
+/** A device may be evicted between the check and a shader or framebuffer allocation.
+ * @template T @param {()=>T} run */
+function safely(run){
+  try { return run(); }
+  catch(e){ if(!context?.isContextLost()) throw e; return undefined; }
+}
 /** @param {PictureFrame} f @param {HTMLCanvasElement} source */
 function television(f,source){
-  return pathFor(f)?.television(source);
+  return safely(()=>pathFor(f)?.television(source));
 }
 /** @param {PictureFrame} f */
 function release(f){paths.get(f)?.dispose(); paths.delete(f);}
 /** @param {PictureFrame} old @param {PictureFrame} next */
 function transfer(old,next){
   const path=paths.get(old);
-  if(path && gpu){
+  safely(()=>{
+    if(!path || !gpu || context?.isContextLost()) return;
     const fresh=gpu.setup(next);
     fresh.inherit(path.checkpoint());
     paths.set(next,fresh);
-  }
+  });
   release(old);
 }
-W.S88PictureGPU={television,plan,draw,release,transfer,lost:()=>!!context?.isContextLost(),compile:()=>Array.from(get()?.programs.keys()||[])};
+W.S88PictureGPU={television,plan,draw,release,transfer,lost:()=>!!context?.isContextLost(),compile:()=>Array.from(safely(get)?.programs.keys()||[])};
 })(window);

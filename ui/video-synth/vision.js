@@ -299,6 +299,11 @@ function pathFor(gl,id,w,h) {
 const returning=ref=>ref==='glitch'||ref==='film';
 /** @type {S88VisionApi['render']} */
 function render(gl,id,w,h,ref,sec,options={}){
+  try { return picture(gl,id,w,h,ref,sec,options); }
+  catch(e){ if(!gl?.isContextLost()) throw e; return null; }
+}
+/** @type {S88VisionApi['render']} */
+function picture(gl,id,w,h,ref,sec,options={}){
   if(!gl || gl.isContextLost() || !(w>0 && h>0)) return null;
   const {dry,song:s=M.song,tube,missing,reset}=options;
   const lab=!dry && !options.tape && returning(ref) ? s.videoLab : undefined;

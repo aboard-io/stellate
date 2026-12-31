@@ -1063,7 +1063,10 @@ function arrange(box, moving = false) {
   const over = g.X.top(wide, ppb, false, (/** @type {string} */ id, /** @type {() => object} */ make) =>
     kept(rows, 'over:' + id, [rest, touch(), W.S88L10n.lang(), view.fonts], make));
   over.forEach(put);
-  if (s.videoLab?.tracks.length) W.S88PictureView.rows(g.bars()).forEach(put);
+  if (s.videoLab?.tracks.length) W.S88PictureView.rows(g.bars()).forEach(item => {
+    item.row.style.width = 'calc(100% - ' + AFTER + 'px)';
+    put(item);
+  });
   const chords = over.find(x => x.id === 'chords');
   const relativeBar = `calc((100% - ${AFTER}px) / ${g.bars()})`;
   s.tracks.forEach((tr, t) => {

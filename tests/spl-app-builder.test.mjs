@@ -8,9 +8,9 @@ import { SPLKit, StudioKit } from '../kits/index.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('loadSdkPalette exposes all 26 kits, 10 Effect Labs, components, and 9 templates', async () => {
+test('loadSdkPalette exposes all 25 kits, 10 Effect Labs, components, and 9 templates', async () => {
   const palette = await SPLKit.loadSdkPalette();
-  assert.equal(palette.kits.length, 26);
+  assert.equal(palette.kits.length, 25);
   assert.equal(palette.labs.length, 10);
   assert.ok(palette.labs.includes('VERBLAB'));
   assert.ok(palette.labs.includes('LOOPLAB'));

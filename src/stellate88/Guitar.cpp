@@ -739,7 +739,11 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         // Let the nail speak briefly. Higher partials lose energy at the
         // bridge faster than the fundamental, including on the slow axis.
         if (qanun) held += lossScale * 7. * (k - 1.) / (k + 2.) * fs / (fs + 850.);
-        const double sv = (sigmaStr(cs, fs) + gB) * decayScale * quicker + palmLoss(f) + held, sh = (sigmaStr(cs, fs) + P.hG * gB) * decayScale * quicker + palmLoss(f) + held;
+        // Beyond the last measured fret the muted string already loses
+        // its fundamental in a few cycles. Keep its last measured decay
+        // so the pickup noise does not outlive the pitch in the treble.
+        const double speed = model == 14 && k == 1 ? 1. : quicker;
+        const double sv = (sigmaStr(cs, fs) + gB) * decayScale * speed + palmLoss(f) + held, sh = (sigmaStr(cs, fs) + P.hG * gB) * decayScale * speed + palmLoss(f) + held;
         a *= lent(f, sigmaStr(cs, fs), bridge, sv);
         // the two polarisations share the pluck: the slow one R dB under the fast, the two together a at the start
         const double rr = s88m::pow(10.0, (grid(P.R, f) + rJit + (deeds ? double(deeds->aslant) : 0.)) / 20), sf = 1 / (1 + rr), sl = rr / (1 + rr);
