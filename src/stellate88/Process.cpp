@@ -1622,7 +1622,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const int scene = S.scenes.empty() ? -1 : sceneFor(bar, sceneBar);
         st.chordProg = st.chordIndex = -1;
         if (scene >= 0) {
-            const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::floor(std::fmod(p16, 16.0) / 4), &st.chordIndex, &st.chordProg);
+            const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::floor(std::fmod(p16, 16.0)) / 4, &st.chordIndex, &st.chordProg);
             if (ch.n > 0) {
                 auto half = [&](int k) { return S.oct != nullptr ? S.oct->half(k) : ((k % 12) + 12) % 12; }; // (what reads it chooses among half steps)
                 const int root = S.oct ? S.oct->home(ch.root) : ch.root;

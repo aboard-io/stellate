@@ -292,7 +292,7 @@ int Engine::writtenKey(int t, long k, int n) const {
     const long bar = long(std::floor((trk[size_t(t)].origin + double(k0) * D) / 16 + 1e-9));
     long sceneBar = 0;
     const int scene = sceneFor(bar, sceneBar);
-    const Chord home = chordOn(S, &tr, homeChord(S, scene)), ch = chordOn(S, &tr, chordAt(S, scene, double(sceneBar) * 4 + std::clamp(int(std::floor(double(in) * D / 4 + 1e-6)), 0, 3)));
+    const Chord home = chordOn(S, &tr, homeChord(S, scene)), ch = chordOn(S, &tr, chordAt(S, scene, double(sceneBar) * 4 + std::clamp(int(std::floor(double(in) * D + 1e-6)), 0, 15) / 4.0));
     if (const int w = unfollowTrack(S, &tr, n, ch, home, tr.follow); w >= 0) return w;
     // (no key is moved to just this one: a note outside the scale, or off the chord for CHORD TONES. The key that comes nearest)
     int best = n, far = 128;

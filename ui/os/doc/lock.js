@@ -48,7 +48,7 @@ function chords(s) {
       for (let j=i+1; j<l.length && j<i+(c?.pedal?.span||1); ++j)
         if (!l[j].c.pedal) l[j].pcs.pedal=pcs.pedal;
     }
-    // Song3::chordAt samples whole beats modulo the exact cycle. The
+    // The engine reads Song3::chordAt a sixteenth at a time, modulo the exact cycle. The
     // tolerance applies within it only: a near wrap falls on the last chord.
     const ids = l.map(q => JSON.stringify([q.pcs, home]));
     const period=l.reduce((sum,q)=>sum+q.beats,0);
@@ -56,8 +56,8 @@ function chords(s) {
       let b=((at-start)/4)%period, i=0;
       while (i+1<l.length && b>=l[i].beats-1e-9)
         b-=l[i++].beats;
-      const beats=Math.max(1,Math.ceil(l[i].beats-b-1e-9));
-      const to=l.length===1?end:Math.min(end,at+4*beats);
+      const steps=Math.max(1,Math.ceil(4*(l[i].beats-b)-1e-9));
+      const to=l.length===1?end:Math.min(end,at+steps);
       put(at,to,l[i].pcs,home,ids[i],l[i].c);
       at=to;
     }

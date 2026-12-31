@@ -532,11 +532,10 @@ void progression(const MangleDef& m, const MangleCtx& c, NoteList& io) {
     const bool song = m.text == "SONG" || m.chords.empty();
     const int bars = std::max(1, int(m.p[0]));
     const int per = perOf(c);
-    const double perBeat = 4 / c.D; // track steps in a beat
     auto written = [&](double beat) { return chordOn(*c.song, c.track, chordAt(*c.song, c.scene, beat)); };
-    // the chord at a time in the bar (steps): the chord track's (beat by beat), or the mangle's own text a chord per N bars
+    // the chord at a time in the bar (steps): the chord track's (a sixteenth at a time), or the mangle's own text a chord per N bars
     auto chordAtT = [&](double step) -> Chord {
-        if (song) return written(double(c.sceneBar) * 4 + std::floor(step / perBeat + 1e-6));
+        if (song) return written(double(c.sceneBar) * 4 + std::floor(step * c.D + 1e-6) / 4);
         const long nl = long(m.chords.size()), idx = ((c.bar / bars) % nl + nl) % nl;
         Chord ch = m.chords[size_t(idx)];
         const int lift = liftOf(c); // its own progression goes up with the key too
@@ -559,13 +558,14 @@ void progression(const MangleDef& m, const MangleCtx& c, NoteList& io) {
     switch (int(m.p[1])) {
     case 0: // BLOCK: struck when the chord changes, held until it changes again
         if (song) {
-            for (int b = 0; b < K; b += beat) {
-                const Chord ch = chordAtT(b);
-                const bool fresh = b == 0 ? (c.sceneBar == 0 || !sameChord(ch, written(double(c.sceneBar) * 4 - 1))) : !sameChord(ch, chordAtT(b - beat));
-                if (!fresh) continue;
-                int span = 1; // beats until it changes (looking ahead, a few bars at most)
-                while (span < 64 && sameChord(written(double(c.sceneBar) * 4 + std::floor(double(b) / perBeat + 1e-6) + span), ch)) ++span;
-                put(ch, float(b), float(span * perBeat) - 0.25f, 0);
+            const double from = double(c.sceneBar) * 4;
+            const int all = std::min(16, int(std::lround(K * c.D))); // the bar's sixteenths
+            for (int q = 0; q < all; ++q) {
+                const Chord ch = written(from + q / 4.0);
+                if (!(q == 0 && c.sceneBar == 0) && sameChord(ch, written(from + (q - 1) / 4.0))) continue;
+                int span = 1; // sixteenths until it changes (looking ahead, a few bars at most)
+                while (span < 256 && sameChord(written(from + (q + span) / 4.0), ch)) ++span;
+                put(ch, float(q / c.D), float(span / c.D) - 0.25f, 0);
             }
         } else if (((c.bar % bars) + bars) % bars == 0) put(chordAtT(0), 0, float(bars * K) - 0.25f, 0);
         break;
@@ -1217,14 +1217,19 @@ void chordsForBar(const Song& s, int scene, long sceneBar, MangleCtx& c) {
     c.home = chordOn(s, c.track, homeChord(s, scene));
     c.scene = scene;
     c.sceneBar = sceneBar;
-    for (int b = 0; b < 4; ++b) c.beat[b] = chordOn(s, c.track, chordAt(s, scene, double(sceneBar) * 4 + b));
-    c.chord = c.beat[0];
+    int was = -2;
+    for (int i = 0; i < 16; ++i) {
+        int index = -1;
+        const Chord ch = chordAt(s, scene, double(sceneBar) * 4 + i / 4.0, &index);
+        c.under[i] = i > 0 && index == was ? c.under[i - 1] : chordOn(s, c.track, ch);
+        was = index;
+    }
+    c.chord = c.under[0];
     c.next = chordOn(s, c.track, chordAt(s, scene, double(sceneBar + 1) * 4));
 }
 
 const Chord& chordAtStep(const MangleCtx& c, float t) {
-    const int b = std::clamp(int(std::floor(double(t) * c.D / 4 + 1e-6)), 0, 3);
-    return c.beat[b];
+    return c.under[std::clamp(int(std::floor(double(t) * c.D + 1e-6)), 0, 15)];
 }
 
 void runMangles(const MangleCtx& c, NoteList& io, NoteList& scratch) {
@@ -1547,7 +1552,7 @@ void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& 
     // not on drums, and not when the pattern's own mangles already read the chord track (FOLLOW, PROGRESSION, THEME)
     if (c.mode == MODE_DRUMS || c.song == nullptr) return;
     const int per = perOf(c);
-    const bool turns = hears(*c.track, c.mangles) == HEARS_MOVED && (turned(c.beat[0], per) || turned(c.beat[1], per) || turned(c.beat[2], per) || turned(c.beat[3], per));
+    const bool turns = hears(*c.track, c.mangles) == HEARS_MOVED && std::any_of(std::begin(c.under), std::end(c.under), [&](const Chord& ch) { return turned(ch, per); });
     bool own = false, root[NoteList::cap];
     if (c.mangles != nullptr)
         for (const auto& m : *c.mangles) own = own || (m.on && (m.type == MG_FOLLOW || m.type == MG_PROGRESSION || m.type == MG_THEME));
@@ -1646,7 +1651,7 @@ Json adoptFollow(const Json& in, bool each) {
                     const NoteEv& e = P.notes[ni];
                     if (e.s != int(k % P.len)) continue;
                     const long bars = long(std::floor(double(k) * D / 16 + 1e-9));
-                    const double beat = double(bars) * 4 + std::floor(std::fmod(double(k) * D, 16) / 4 + 1e-6);
+                    const double beat = double(bars) * 4 + std::floor(std::fmod(double(k) * D, 16) + 1e-6) / 4;
                     const int w = unfollowTrack(s, &tr, e.n, chordOn(s, &tr, chordAt(s, scene, beat)), home, FOLLOW_DEGREE);
                     if (w < 0) { one = false; break; }
                     auto it = want.find({ p, int(ni) });

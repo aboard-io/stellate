@@ -4320,7 +4320,7 @@ function barsOfTrack(song, K, t, whole = false) {
       if (o + n.s >= steps) return;
       const abs = start + o + n.s, bar = Math.floor(abs / BN);
       let pitch = n.n;
-      if (follows && home) { const c = chordAtBeat(Math.floor((o + n.s) / BN) * beatsPerBar + Math.floor((((o + n.s) % BN) / BN) * beatsPerBar + 1e-6)); if (c) pitch = /** @type {{ follow: (n: number, ch: BandChordRoot, home: BandChordRoot) => number }} */ (ops).follow(n.n, chordRoot(c, song.key, song.scale), home); }   // (following: ops)
+      if (follows && home) { const c = chordAtBeat(Math.floor((o + n.s) / BN * beatsPerBar * 4 + 1e-6) / 4); if (c) pitch = /** @type {{ follow: (n: number, ch: BandChordRoot, home: BandChordRoot) => number }} */ (ops).follow(n.n, chordRoot(c, song.key, song.scale), home); }   // (following: ops)
       (out[bar] = out[bar] || []).push({ ...(whole ? n : {}), s: abs - bar * BN, n: pitch, l: n.l, v: n.v });
     });
   });
@@ -5273,7 +5273,7 @@ function startsOf(notes) {
 }
 /** @typedef {(a: number, b: number) => boolean} SameChord */
 /** For a pass of a pattern that begins `at` steps into its section: do two of its steps have one chord? Always, for a track
- * that does not follow the chords. The beats are counted as they are when it plays (barsOfTrack)
+ * that does not follow the chords. The time is counted as it is when it plays (barsOfTrack)
  * @param {BandSong} song @param {BandTrack} tr @param {Partial<Scene> | undefined} scene @param {number} BN @param {number} at
  * @returns {SameChord} */
 function sameChord(song, tr, scene, BN, at) {
@@ -5282,7 +5282,7 @@ function sameChord(song, tr, scene, BN, at) {
   const perBar = B.pulse(song.band?.meter || '44').transport / 4;
   const under = (/** @type {number} */ s) => {
     const step = at + s;
-    let beat = mod(Math.floor(step / BN) * perBar + Math.floor(step % BN / BN * perBar + 1e-6), total);
+    let beat = mod(Math.floor(step / BN * perBar * 4 + 1e-6) / 4, total);
     const chord = chords.find(c => { if (beat < c.beats - 1e-9) return true; beat -= c.beats; return false; }) || chords[chords.length - 1];
     const { root, lift } = chordRoot(chord || { deg: 'I' }, song.key, song.scale);
     return root + ' ' + lift;

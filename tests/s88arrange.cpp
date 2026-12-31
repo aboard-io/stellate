@@ -467,7 +467,7 @@ int main() {
         const Song s = songFromJson(parsed(arrangement(track(1, "[{\"name\":\"A\",\"len\":16}]"), "[{\"id\":\"A\",\"pats\":[0],\"prog\":\"P\"}]", "[{\"scene\":\"A\",\"bars\":2}]", pr)));
         const bool beats = chordAt(s, 0, 0).root == 0 && chordAt(s, 0, 1.5).root == 0 && chordAt(s, 0, 2).root == 10 && chordAt(s, 0, 5).root == 8 &&
                            chordAt(s, 0, 7).root == 7 && chordAt(s, 0, 7).n == 4 && chordAt(s, 0, 8).root == 0;
-        check(beats, "the chord track at beat resolution, from the scene's sequence (looped)");
+        check(beats, "the chord track, from the scene's sequence (looped)");
         // a FOLLOW line moves with the chords inside the bar
         const std::string pats = "[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":60},{\"s\":8,\"n\":60},{\"s\":12,\"n\":60}],\"mangles\":[{\"type\":\"FOLLOW\",\"p\":{\"how\":1}}]}]";
         int len = 0;
@@ -476,6 +476,23 @@ int main() {
         for (const auto& n : r.items()) f += std::to_string(n["n"].integer()) + " ";
         std::printf("     FOLLOW (semitones) over i VII VI V7, a chord a half bar: %s\n", f.c_str());
         check(f == "60 58 58 ", "FOLLOW moves with the chord under each note, beat by beat (C, then Bb at beat 3)");
+        // half of a 3/4 bar ends inside its second beat: the chord changes there, for a line that follows and for a block struck
+        const std::string halves = R"([{"id":"P","chords":[{"deg":"i","beats":1.5},{"deg":"iv","beats":1.5},{"deg":"V","beats":1}]}])";
+        auto inHalves = [&](const std::string& notes, const std::string& mangle) {
+            const std::string pat = "[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"mangles\":[" + mangle + "]}]";
+            const Json got = renderPattern(songFromJson(parsed(arrangement(track(1, pat), R"([{"id":"A","pats":[0],"prog":"P"}])",
+                                                                             R"([{"scene":"A","bars":1}])", halves))), 0, 0, 1, -1, len);
+            std::string all;
+            for (const auto& n : got.items()) all += std::to_string(n["s"].integer()) + ":" + std::to_string(n["n"].integer()) + " ";
+            return all;
+        };
+        const std::string line = inHalves(R"({"s":5,"n":60},{"s":6,"n":60},{"s":7,"n":60},{"s":11,"n":60},{"s":12,"n":60})", R"({"type":"FOLLOW","p":{"how":1}})");
+        std::printf("     FOLLOW over i iv in halves of 3/4: %s\n", line.c_str());
+        check(line.rfind("5:60 6:65 7:65 11:65 12:", 0) == 0, "a chord that changes inside a beat is followed from there");
+        const std::string struck = inHalves("", R"({"type":"PROGRESSION","p":{"style":0}})");
+        std::printf("     PROGRESSION over them: %s\n", struck.c_str());
+        check(struck.find("0:") == 0 && struck.find(" 6:") != std::string::npos && struck.find(" 8:") == std::string::npos && struck.find(" 12:") != std::string::npos,
+              "a block chord is struck where the chord changes, inside a beat too");
         // spelling with voice leading: Am -> F -> C -> G, close and smooth
         int prev[8], np = 0, out[8];
         int moved = 0;
