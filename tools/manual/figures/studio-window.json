@@ -1,20 +1,28 @@
 {
   "studio-window-parts": {
-    "address": "#t1.sound",
+    "address": "#song",
     "do": [
       "click:css=[data-k=side]",
+      "hover:900,860",
       "wait:900"
     ],
     "marks": [
-      "css=header.bar .song",
-      "css=.finder",
+      [
+        196,
+        12
+      ],
+      [
+        12,
+        130
+      ],
       "css=.sec[data-k=sec0]",
       "css=.chd",
       "css=.head[data-t=\"0\"]",
       "css=.cell.full",
-      "css=[data-card=device1]",
-      "css=[data-k=\"dock.clip\"]",
-      "css=[data-k=\"dock.shut\"]"
+      [
+        262,
+        66
+      ]
     ]
   },
   "studio-window-overview": {

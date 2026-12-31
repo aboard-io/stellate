@@ -22,7 +22,7 @@ Open **Lanes** at the top left of the tracks to choose rows above the song. A la
 | Transitions | What plays over the last bars of a part into the next: 23 kinds, their length and amount. |
 | Feel | Energy, complexity, tension, groove, space, warmth: a line for each, which rewrites the parts to follow it. |
 | Tempo | The tempo's points. |
-| Video | The video's scenes, each with a length. Press one to change it under the song. |
+| Video | The video's scenes, each with a length. Press one to change it. |
 
 The curve in a track's head, or the key A, shows its automation under it: lines and waves, with **Add automation** for more. The
 curve has the track's colour when something moves. The whole song's level is in Lanes. The curve
@@ -36,10 +36,10 @@ The lines play in Arrange and in export. Remix leaves them out, because a part t
 
 ## How it opens up
 
-- Every tab under the song is **modules** on one grid: equal columns that end at the right edge, one height for all tabs. A
+- Every tab has the whole window and is **modules** on one grid: equal columns that end at the right edge. A
   module shows its main controls. **More** in its corner opens it sideways to every setting it has, in named parts. **Less** shuts it.
 - What is drawn (a curve, an instrument, the pads, the chords) takes the room that is left. When there is more than fits, the
-  panel scrolls along, and its edge fades. On a phone the modules go down the page.
+  page scrolls down. Nothing inside it scrolls by itself. On a phone the modules go down the page.
 - **Sound** goes in the order the sound is made: the sound, its layers, playing, filter, shape, colour, level.
 - **A modelled instrument** is drawn where it is played, with its microphones, and its layer shows its model's settings. Drag what plays it, or L and R.
 - **Mix** has a channel for each sound: level, place, and lit buttons for EQ, gate, compressor, mute and solo. A lit button is in

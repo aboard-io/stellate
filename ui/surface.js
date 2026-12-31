@@ -1333,7 +1333,7 @@ document.addEventListener('keydown', e => {
   else if (act === 'view.browser') stop(browser);
   else if (act === 'song.keep') stop(() => W.S88DawFiles.keepIt(g));
   else if (act === 'song.saveAs') stop(() => W.S88DawFiles.saveAs(g, $('.bar [data-k=song]')));
-  else if (act === 'view.mixer' || act === 'view.mixerWhole') { if (!mapped()) stop(mixer); else stop(() => open('mix')); }
+  else if (act === 'view.mixer') { if (!mapped()) stop(mixer); else stop(() => open('mix')); }
   else if (act === 'track.lanes') { if (!mapped() && !g.U.bus) stop(() => { if (!g.U.shut) dockPage.song(); g.TR.lanes(); }); }
   else if (act === 'clip.split') { const c = !mapped() && g.TR.hand.chosen(); if (c) stop(() => g.TR.hand.split(c)); }
   else if (act === 'view.back') stop(back);

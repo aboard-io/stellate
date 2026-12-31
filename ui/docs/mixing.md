@@ -26,7 +26,7 @@ The mixer follows that path from left to right: the tracks, the buses and the Ma
 
 ## The mixer
 
-To open the mixer, click **Mix** under the tracks, or press X. On a phone, press **Mix** at the top. Each track has a strip with its output, its effects, its place, **M** and **S**, and its level. **Effects** and **Sends** at the top show those rows or put them away. The buses stand after the tracks, and the Main strip is always at the right. Double-click a track name to open its instrument tab (**Sound** on a phone). Double-click a bus or the Main strip to open **FX**. Shift-X, or the button **Fill the window**, gives the strips the whole height.
+To open the mixer, click **Mix** in the row of tabs, or press X. On a phone, press **Mix** at the top. Each track has a strip with its output, its effects, its place, **M** and **S**, and its level. **Effects** and **Sends** at the top show those rows or put them away. The buses stand after the tracks, and the Main strip is always at the right. Double-click a track name to open its instrument tab (**Sound** on a phone). Double-click a bus or the Main strip to open **FX**. Shift-X, or the button **Fill the window**, gives the strips the whole height.
 
 The strip of a drum track has an arrow, which opens the kit. Each drum then has a strip of its own beside it, with its output into the kit, one effect, its sends, its place, **M** and **S**, and its level. The strip of the track is still the whole kit. On a phone, press **Each drum** under the kit.
 

@@ -86,7 +86,7 @@ late: [
 ["room-export.js","29l3v9vkosm"],
 ["room-face.js","179j98dmwui"],
 ["room-harmony-maps.js","1o6m78mt9n1"],
-["room-harmony.js","16uc6yioucq"],
+["room-harmony.js","18zp8qum3aw"],
 ["room-io.js","1nttruthjga"],
 ["room-learn.js","1c8s414m8vp"],
 ["room-looplab.js","ylb904bbpd"],

@@ -15,7 +15,7 @@ To fit a whole recording to the tempo, use [the Recording room](recording.md#fol
 To find the notes of a recording:
 
 1. Click a clip on a track of recordings.
-   The tab **Clip** opens under the song. On a phone, the clip fills the screen.
+   The tab **Clip** opens, over the whole window.
 2. Press **Find the notes**.
    The program listens to the recording. **Stop** ends this and changes nothing.
 3. Look at the notes that appear.

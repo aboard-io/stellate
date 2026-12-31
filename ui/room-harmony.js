@@ -103,7 +103,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
     { label: W.S88C.labelOf('prog.find', {}), off: !W.S88C.when('prog.find', {}), go: () => act('prog.find', {}) },
     ...(size === 'phone' ? [h('div', { class: 'h-in-menu' }, keyIn(), scaleIn()), { label: msg('chords-line') + '\u2026', go: () => F.typing(el.querySelector('[data-k=h-more]'), c.k) }] : []),
     ...(words() ? [] : [smoothed(), { label: msg('harmony-known-progressions'), go: () => progressions({ currentTarget: el.querySelector('[data-k=h-more]') }) }, g.enter && '-']),
-    ...(g.enter ? [size !== 'tall' && { label: msg('harmony-fill-the-window'), go: () => g.enter('room:harmony') }, { label: msg('rooms-tuning'), go: () => g.enter('room:tuning') }, { label: msg('theory-title'), go: () => g.enter('room:theory') }] : [])], { label: msg('harmony-more') });
+    ...(g.enter ? [{ label: msg('rooms-tuning'), go: () => g.enter('room:tuning') }, { label: msg('theory-title'), go: () => g.enter('room:theory') }] : [])], { label: msg('harmony-more') });
   const bar = () => {
     const wide = size !== 'phone', none = !c.list.length, says = looping() ? msg('harmony-stop') : msg('harmony-hear-them-round');
     return h('div', { class: 'h-bar' }, partIn(), shared(), wide && [keyIn(), scaleIn()],

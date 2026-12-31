@@ -79,11 +79,7 @@
     ],
     [
      "X",
-     "Opens the mixer under the song, or closes it."
-    ],
-    [
-     "Shift-X",
-     "Gives the mixer the whole window, or brings the song back."
+     "Opens the mixer, or goes back to the song."
     ],
     [
      "Command or Control-S",

@@ -360,6 +360,9 @@
 .pl .vl-card .vl-choices {
   gap: 3px;
 }
+/* six voices: all in one row, or two rows of three, and never one alone under the others */
+.pl .vl-card .vl-choices:has(> .pl-b:nth-of-type(6):last-of-type) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.vl-choices:has(> .pl-b:nth-of-type(6):last-of-type) > b { grid-column: 1 / -1 }
 
 .pl .vl-card .vl-choices .pl-b {
   min-height: 36px;

@@ -2,13 +2,13 @@
 
 <!-- start -->
 
-In **Arrange**, the bar runs across the top. The browser stands beside the tracks. The dock below them has four tabs.
+In **Arrange**, the bar runs across the top. The browser stands beside the tracks. A row of tabs under the bar has the song and everything in it.
 
-The instrument tab shows the instrument name, or the track name for drums and audio. On a phone it says **Sound**. Use **Tracks** and **Browser** to switch back to the song or Library.
+The instrument tab shows the instrument name, or the track name for drums and audio. On a phone it says **Sound**. The first tab goes back to the song. On a phone it says **Tracks**, and **Browser** opens the Library.
 
 The view selector at the right of the bar switches among **Arrange**, **Notation**, **Room**, **Canvas**, and **Map**. Choose **Arrange** to return to the tracks.
 
-![The window: 1 the bar, 2 the browser, 3 the parts of the song, 4 the chords, 5 the heads of the tracks, 6 a clip, 7 the instrument of the chosen track, 8 the tabs of the editor, 9 closes the editor](img/studio-window-parts.png)
+![The window: 1 the bar, 2 the browser, 3 the parts of the song, 4 the chords, 5 the heads of the tracks, 6 a clip, 7 the tabs](img/studio-window-parts.png)
 
 ## The bar
 
@@ -65,12 +65,13 @@ Table: What a hand does in the song
 
 ## The editor
 
-The editor sits under the tracks. The bar beside its tabs holds the [LFOs](modulation.md).
+The tabs are in a row under the bar, and each has the whole window. The name of the chosen track is beside them, and the bar at the right of the instrument's tab holds the [LFOs](modulation.md).
 
 Table: The tabs of the editor
 
 | Tab | What it has |
 | --- | --- |
+| **Arrange** | [The song](timeline.md): its parts, its tracks and their clips. |
 | **Clip** | [The notes](notes.md) of the chosen clip, or its recording. |
 | Instrument name or **Sound** | [The instrument](sound.md) and its controls. |
 | **FX** | [Effects](effects-rack.md), equalizer and channel. Use the plus button to insert an effect. |
@@ -79,13 +80,13 @@ Table: The tabs of the editor
 To work in the editor:
 
 1. Click the name of a track in the song.
-2. Open the instrument tab. On a phone, tap **Sound**.
-3. On a phone, tap **Tracks** first. Choose another track.
+2. Open the instrument tab, or double-click the name. On a phone, tap the name.
+3. To go to another track, click the track's name beside the tabs and choose one.
    The editor shows the same tab for that track.
-4. Close the dock at the right or tap **Tracks** on a phone.
-   The song has the whole height again.
+4. Press Escape, or choose **Arrange**. On a phone, tap **Tracks**.
+   The song is back as you left it.
 
-**Fill the window** at the right gives the editor the whole height. When it holds more than fits, it moves sideways or down.
+When a tab holds more than fits, the page scrolls down.
 
 To open [the track menu](tracks.md#the-menu-of-a-track), click the three dots on its head. On a phone, hold the head.
 
@@ -108,7 +109,7 @@ Table: The rooms
 | **Model Lab** | Edit [a model](instrument-panels.md). | **All settings** on a model track's instrument tab |
 | **Instrument** | [A modeled instrument](models.md), drawn as it is. | |
 | **Recording** | [A recording](recording.md), at full size. | **Record and edit** on a clip |
-| **Chords** | [Chords](chords.md) for a whole part. | Choose **Settings > Chords** in the song menu. Open the three dots in the chord editor and choose **Fill the window**. |
+| **Chords** | [Chords](chords.md) for a whole part. | Choose **Settings > Chords** in the song menu. |
 | **Compose** | [A new song](genres.md) from a genre or an idea. | **New > Compose…** in the song menu |
 | **World music** | Rhythms, scales and tunings from many places, with lessons. | **More scales…** in the menu of the key |
 | **Tuning** | [Scales and tunings](tunings.md). | **Tuning…** in the menu of the instrument, in the instrument tab |

@@ -472,7 +472,7 @@
  {
   "name": "studio-window",
   "title": "The window",
-  "about": "In Arrange, the bar runs across the top. The browser stands beside the tracks. The dock below them has four tabs.",
+  "about": "In Arrange, the bar runs across the top. The browser stands beside the tracks. A row of tabs under the bar has the song and everything in it.",
   "part": "studio",
   "group": "The Window",
   "number": "2.1",
@@ -817,7 +817,7 @@
  {
   "name": "notes",
   "title": "Notes and the note editor",
-  "about": "A pattern is a list of notes that a track plays. The tab Clip, in the editor under the song, is the note editor. There you draw a pattern, move its notes and set how each one is played.",
+  "about": "A pattern is a list of notes that a track plays. The tab Clip is the note editor. There you draw a pattern, move its notes and set how each one is played.",
   "part": "studio",
   "group": "Notes",
   "number": "2.8",

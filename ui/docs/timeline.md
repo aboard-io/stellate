@@ -93,7 +93,7 @@ Table: The menu of a part
 | **Duplicate** | Copies the part. The clips can change separately, but their notes stay shared until you choose **Make unique**. |
 | **Duplicate linked** | Puts the same part in again after this one. A change to one changes both. |
 | **Move earlier**, **Move later** | Move the part one place. |
-| **Edit chords…** | Opens the chords of the part in the editor under the song. |
+| **Edit chords…** | Opens the chords of the part in the editor. |
 | **Edit transition…** | Opens the transitions at the end of the part. |
 | **Delete** | Takes the part out of the song. |
 

@@ -107,7 +107,7 @@ To rename a track:
 
 ## Choosing what to change
 
-The editor under the song and the keyboard work on what you chose last.
+The editor and the keyboard work on what you chose last.
 
 Table: What can be chosen
 

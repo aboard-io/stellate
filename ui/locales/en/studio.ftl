@@ -1365,7 +1365,6 @@ harmony-far = { $by ->
     [2] a tone
    *[other] { $by } semitones
     }
-harmony-fill-the-window = Fill the window
 # Which sounds follow the chords.
 harmony-follow = Follow
 harmony-follow-as-written = As written
