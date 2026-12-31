@@ -5,7 +5,7 @@
 
 Lists the keyboard shortcuts, by the part of the window that they work in.
 
-A shortcut works when you are not typing in a field. "Command or Control" means Command on a Mac and Control on other computers. Where two parts of the window use the same key, the part that you pressed last has it.
+Use Command or Control, depending on your keyboard. Shortcuts pause while you type in a field. When two panels share a key, click the one you want first.
 
 ## Anywhere
 

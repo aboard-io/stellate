@@ -16,7 +16,7 @@ Table: The kinds of track
 
 | Kind | Function |
 | --- | --- |
-| Drums | Plays a kit of 8 pads. Each row of its notes is a pad, and each pad is a sound. |
+| Drums | Plays 8 to 16 pads. Each row plays one pad. |
 | Bass | Plays one note at a time. A new note takes the voice from the last one. |
 | Keys, strings, voices, synths | Plays chords: several notes at once, each with its own voice. |
 | Recordings | Plays recordings and not notes. See [Recording](recording.md). |
@@ -212,7 +212,7 @@ A sound that you change stays in the song. To have it in other songs, save it as
 To save a sound:
 
 1. Click the name of the track, and the instrument tab.
-2. Click the three dots of the instrument, and choose **Save preset**.
+2. Click the three dots of the instrument, and choose **Save preset…**.
    A field asks for a name.
 3. Type a name, and click **Save**.
    The sound is in the library, under that name.
@@ -280,13 +280,13 @@ The commands for a track are `track.add`, `track.mode`, `track.rename`, `track.d
 
 ## Notes
 
-- `track.mode` counts the kinds in this order: 0 several notes, 1 one note, 2 drums, 3 recordings.
+- `track.mode` takes `0` poly, `1` mono, `2` drums, `3` audio. When reading `song.tracks[i].mode` directly, drums are `3` and audio is `4`.
 - A song can give a track another sound in one section. The commands are [`sound.add`](ref/cmd-sound.md#sound-add) and [`sound.edit`](ref/cmd-sound.md#sound-edit).
 
 ## Related topics
 
 - [The sound of a track](sound.md): the controls of the instrument tab.
 - [Mixing](mixing.md): levels, sends, buses and the Main strip.
-- [Drum kits](drum-kits.md): the 8 pads of a drum track.
+- [Drum kits](drum-kits.md): the pads on a drum track.
 - [MIDI](midi.md): connecting a keyboard.
 - [The track commands](ref/cmd-track.md): every command, with its arguments.

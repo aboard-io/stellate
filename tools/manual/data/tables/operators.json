@@ -53,7 +53,7 @@
    ]
   },
   "VOICE": {
-   "about": "Sings the words of the track with one to four singers.",
+   "about": "Sings the words on the track.",
    "see": [
     "voice.say",
     "voice.type",

@@ -5,7 +5,7 @@
 
 The `motion` commands edit keyed shapes and paths in the drawing library.
 
-Add a picture track and use `drawing:0` as the clip source to show slot 0. For strokes at the full size of the picture use `video.paint`.
+Use `drawing:0` on a picture track for slot 0. Use `video.paint` for full-size strokes.
 
 Table: Commands on this page
 
@@ -29,7 +29,7 @@ Table: Commands on this page
 | [`motion.raise`](#motion-raise) | Moves the selected shape one place toward the front or the back. |
 | [`motion.remove`](#motion-remove) | Deletes the selected scene with all of its shapes and keys. |
 | [`motion.removeShape`](#motion-removeshape) | Deletes the selected shape and its keys. |
-| [`motion.scene`](#motion-scene) | Chooses the scene that the other `motion` commands change. |
+| [`motion.scene`](#motion-scene) | Selects the scene and its first shape. |
 | [`motion.set`](#motion-set) | Sets one property of the selected shape that stays the same for the whole scene. |
 | [`motion.slot`](#motion-slot) | Sets the picture slot that the scene is drawn into while it plays. |
 | [`motion.text`](#motion-text) | Sets the words of the selected TEXT shape. |
@@ -69,7 +69,7 @@ motion.add kind="TEXT" text="Night Train" x=160 y=60 colour=1 fit=240
 ```
 
 ```result
-song.video.motion[0].shapes length: was 0, now 1
+song.drawings.motion[0].shapes length: was 0, now 1
 ```
 
 See also: [`motion.set`](cmd-motion.md#motion-set), [`motion.key`](cmd-motion.md#motion-key), [`motion.points`](cmd-motion.md#motion-points).
@@ -124,7 +124,7 @@ motion.bars value=8
 ```
 
 ```result
-song.video.motion[0].bars: was 2, now 8
+song.drawings.motion[0].bars: was 2, now 8
 ```
 
 See also: [`motion.loop`](cmd-motion.md#motion-loop), [`motion.at`](cmd-motion.md#motion-at).
@@ -151,7 +151,7 @@ motion.bg value=4
 ```
 
 ```result
-song.video.motion[0].bg: was 0, now 4
+song.drawings.motion[0].bg: was 0, now 4
 ```
 
 See also: [`video.clip`](cmd-video.md#video-clip).
@@ -182,7 +182,7 @@ motion.ease value=3
 ```
 
 ```result
-song.video.motion[0].shapes[0].keys[0].ease: was "LINEAR", now "BOTH"
+song.drawings.motion[0].shapes[0].keys[0].ease: was "LINEAR", now "BOTH"
 ```
 
 See also: [`motion.key`](cmd-motion.md#motion-key), [`motion.wait`](cmd-motion.md#motion-wait).
@@ -217,7 +217,7 @@ motion.key x=280 turn=180
 ```
 
 ```result
-song.video.motion[0].shapes[0].keys length: was 1, now 2
+song.drawings.motion[0].shapes[0].keys length: was 1, now 2
 ```
 
 See also: [`motion.at`](cmd-motion.md#motion-at), [`motion.pose`](cmd-motion.md#motion-pose), [`motion.ease`](cmd-motion.md#motion-ease), [`motion.keyRemove`](cmd-motion.md#motion-keyremove).
@@ -271,7 +271,7 @@ motion.keyRemove
 ```
 
 ```result
-song.video.motion[0].shapes[0].keys length: was 2, now 1
+song.drawings.motion[0].shapes[0].keys length: was 2, now 1
 ```
 
 See also: [`motion.key`](cmd-motion.md#motion-key), [`motion.keyGo`](cmd-motion.md#motion-keygo).
@@ -292,7 +292,7 @@ motion.loop
 ```
 
 ```result
-song.video.motion[0].loop: was 1, now 0
+song.drawings.motion[0].loop: was 1, now 0
 ```
 
 See also: [`motion.bars`](cmd-motion.md#motion-bars).
@@ -319,7 +319,7 @@ motion.name value="CITY LIGHTS"
 ```
 
 ```result
-song.video.motion[0].name: was "SCENE 1", now "CITY LIGHTS"
+song.drawings.motion[0].name: was "SCENE 1", now "CITY LIGHTS"
 ```
 
 See also: [`motion.scene`](cmd-motion.md#motion-scene), [`motion.new`](cmd-motion.md#motion-new).
@@ -348,7 +348,7 @@ motion.new bars=4 palette=[[1, 15, 13, 8], [2, 12, 3, 4]]
 ```
 
 ```result
-song.video: added a map
+song.drawings: added a map
 ```
 
 See also: [`motion.scene`](cmd-motion.md#motion-scene), [`motion.add`](cmd-motion.md#motion-add).
@@ -376,8 +376,8 @@ motion.path points=[[20, 160], [100, 60], [220, 60], [300, 160]]
 ```
 
 ```result
-song.video.motion[0].shapes[0].path length: was 0, now 4
-song.video.motion[0].shapes[0].keys length: was 1, now 2
+song.drawings.motion[0].shapes[0].path length: was 0, now 4
+song.drawings.motion[0].shapes[0].keys length: was 1, now 2
 ```
 
 See also: [`motion.key`](cmd-motion.md#motion-key), [`motion.pose`](cmd-motion.md#motion-pose).
@@ -432,7 +432,7 @@ motion.points points=[[0, -40], [40, 30], [0, 10], [-40, 30]]
 ```
 
 ```result
-song.video.motion[0].shapes[0].pts length: was 0, now 4
+song.drawings.motion[0].shapes[0].pts length: was 0, now 4
 ```
 
 See also: [`motion.add`](cmd-motion.md#motion-add), [`motion.set`](cmd-motion.md#motion-set).
@@ -464,7 +464,7 @@ motion.pose key="s" value=150
 ```
 
 ```result
-song.video.motion[0].shapes[0].keys length: was 1, now 2
+song.drawings.motion[0].shapes[0].keys length: was 1, now 2
 ```
 
 See also: [`motion.key`](cmd-motion.md#motion-key), [`motion.set`](cmd-motion.md#motion-set).
@@ -496,10 +496,10 @@ motion.raise by=1
 ```
 
 ```result
-song.video.motion[0].shapes[0].kind: was "BOX", now "TEXT"
-song.video.motion[0].shapes[0].col: was 4, now 1
-song.video.motion[0].shapes[0].h: was 60, now 28
-song.video.motion[0].shapes[0].text: was "", now "TONIGHT"
+song.drawings.motion[0].shapes[0].kind: was "BOX", now "TEXT"
+song.drawings.motion[0].shapes[0].col: was 4, now 1
+song.drawings.motion[0].shapes[0].h: was 60, now 28
+song.drawings.motion[0].shapes[0].text: was "", now "TONIGHT"
 and 4 more changes
 ```
 
@@ -523,7 +523,7 @@ motion.remove
 ```
 
 ```result
-song.video.motion length: was 1, now 0
+song.drawings.motion length: was 1, now 0
 ```
 
 See also: [`motion.pose`](cmd-motion.md#motion-pose), [`motion.raise`](cmd-motion.md#motion-raise), [`motion.removeShape`](cmd-motion.md#motion-removeshape), [`motion.scene`](cmd-motion.md#motion-scene).
@@ -545,7 +545,7 @@ motion.removeShape
 ```
 
 ```result
-song.video.motion[0].shapes length: was 1, now 0
+song.drawings.motion[0].shapes length: was 1, now 0
 ```
 
 See also: [`motion.raise`](cmd-motion.md#motion-raise), [`motion.remove`](cmd-motion.md#motion-remove), [`motion.scene`](cmd-motion.md#motion-scene), [`motion.set`](cmd-motion.md#motion-set).
@@ -556,7 +556,7 @@ See also: [`motion.raise`](cmd-motion.md#motion-raise), [`motion.remove`](cmd-mo
 motion.scene value=WHOLE
 ```
 
-Chooses the scene that the other `motion` commands change. The cursor goes back to 0 and the first shape is selected.
+Selects the scene and its first shape. The cursor returns to 0.
 
 Table: Arguments of motion.scene
 
@@ -612,7 +612,7 @@ motion.set key="col" value=9
 ```
 
 ```result
-song.video.motion[0].shapes[0].col: was 1, now 9
+song.drawings.motion[0].shapes[0].col: was 1, now 9
 ```
 
 See also: [`motion.pose`](cmd-motion.md#motion-pose), [`motion.track`](cmd-motion.md#motion-track), [`motion.add`](cmd-motion.md#motion-add).
@@ -639,7 +639,7 @@ motion.slot value=2
 ```
 
 ```result
-song.video.motion[0].slot: was 7, now 2
+song.drawings.motion[0].slot: was 7, now 2
 ```
 
 See also: [`video.clip`](cmd-video.md#video-clip).
@@ -667,7 +667,7 @@ motion.text value="Side Two"
 ```
 
 ```result
-song.video.motion[0].shapes[0].text: was "STELLATE", now "Side Two"
+song.drawings.motion[0].shapes[0].text: was "STELLATE", now "Side Two"
 ```
 
 See also: [`motion.add`](cmd-motion.md#motion-add), [`motion.set`](cmd-motion.md#motion-set).
@@ -694,7 +694,7 @@ motion.track value=1
 ```
 
 ```result
-song.video.motion[0].track: was -1, now 0
+song.drawings.motion[0].track: was -1, now 0
 ```
 
 See also: [`motion.wait`](cmd-motion.md#motion-wait), [`motion.set`](cmd-motion.md#motion-set).
@@ -717,7 +717,7 @@ motion.wait
 ```
 
 ```result
-song.video.motion[0].shapes[0].keys[0].wait: was 0, now 1
+song.drawings.motion[0].shapes[0].keys[0].wait: was 0, now 1
 ```
 
 See also: [`motion.track`](cmd-motion.md#motion-track), [`motion.ease`](cmd-motion.md#motion-ease).

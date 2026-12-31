@@ -24,7 +24,7 @@ say song.tracks[2].inserts[0].type
 ```
 
 ```result
-ENSEMBLE
+MODLAB
 ```
 
 An argument can be any expression. Spaces around `=` are allowed, though scripts of the program have none. The value ends where the next argument begins, so an expression with operators needs no brackets.
@@ -146,11 +146,11 @@ DORIAN
 2
 ```
 
-> **Warning:** A `value` that a setting cannot have is not always an error. After `song.scale value="NOPE"`, or a song name of more than 24 characters, the setting is as it was and the script goes on. Read the setting afterwards when it matters.
+> **Warning:** A `value` that a setting cannot have is not always an error. After `song.scale value="NOPE"`, or a song name of more than 24 characters, the setting is as it was and the script goes on. Read the setting afterward when it matters.
 
 ## Refusal
 
-A command can be correct and still not be possible now. The preset does not exist, the track has three inserts already, or the page has nothing to work on. The command refuses, and the script stops.
+A script stops if the command cannot run. Check the effect name in this example.
 
 ```text wrong
 insert.add track=2 type="NOPE"
@@ -160,7 +160,7 @@ insert.add track=2 type="NOPE"
 Line 1: insert.add cannot run here: No insert called NOPE
 ```
 
-The words after `REFUSED` are the reason. Some commands give none.
+Read the reason after the command name.
 
 ```text wrong
 track.select track=99
@@ -177,25 +177,26 @@ When a refusal has no reason, check these points in order.
 - The right kind of track is selected. A command for a kit refuses a melodic track.
 - A note is inside its range: `s` from 0, `n` from 0 to 127.
 
-A script cannot ask whether a command would refuse. Test the condition first.
+A track can have more than three effects. To avoid adding the same one twice, check the list first.
 
 ```spl alone
-def add_effect(t, name)
-  if len(song.tracks[t].inserts) >= 3
-    say f"{song.tracks[t].name} has no free insert"
-    return none
+song.init
+def add_once(t, name)
+  for item in song.tracks[t].inserts
+    if item.type == name
+      return none
+    end
   end
   insert.add track=t type=name
 end
-repeat 4
-  add_effect(2, "MODLAB")
+repeat 2
+  add_once(2, "MODLAB")
 end
 say len(song.tracks[2].inserts)
 ```
 
 ```result
-KEYS has no free insert
-3
+1
 ```
 
 ## Commands that work on the selection

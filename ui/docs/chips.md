@@ -44,7 +44,7 @@ The loop of a macro is the tick that it goes back to at its end. Its release is 
 
 To hear one voice play a chord:
 
-1. Click a note of a melodic track, to choose the track.
+1. Click the name of a melodic track to choose the track.
 2. Press B to show the browser. On a phone, tap **Browser**.
 3. Type `chip major chord` in the field **Search**.
 4. Click *Chip major chord*.

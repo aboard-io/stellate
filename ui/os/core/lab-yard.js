@@ -216,7 +216,6 @@ const rest = (was, is) => {
   return out;
 };
 // <spl yard> made by tools/content.mjs from ui/spl/rooms/yard.spl: change it there
-/** @type {YardPreset[]} */
 const PRESETS = [
   { id: 'rings', say: 'yard-p-rings', make: () => ({ low: 60, len: 40, things: [{ kind: 'planet', note: -7, x: 80, y: 50, wide: 45, turn: 2, hits: 3, steps: 8, chord: 1, drops: 0 }, { kind: 'planet', note: 0, x: 80, y: 50, wide: 34, turn: 4, hits: 5, steps: 16, chord: 3, drops: 0 }, { kind: 'planet', note: 7, x: 80, y: 50, wide: 23, turn: 3, hits: 7, steps: 12, chord: 3, drops: 0 }, { kind: 'planet', note: 14, x: 80, y: 50, wide: 12, turn: 4, hits: 4, steps: 16, chord: 1, drops: 0 }] }) },
   { id: 'balls', say: 'yard-p-balls', make: () => ({ bounce: 100, things: [{ kind: 'ball', note: 0, x: 45, y: 88, vx: 0, vy: 0, every: 0 }, { kind: 'ball', note: 4, x: 80, y: 62, vx: 0, vy: 0, every: 0 }, { kind: 'ball', note: 9, x: 115, y: 40, vx: 0, vy: 0, every: 0 }] }) },

@@ -21,9 +21,9 @@ For another music program, see [the ten Lab plug-ins](LAB-PLUGINS.md).
 
 ## Hear what each layer contributes
 
-Open the preset name at the top of a Lab. Start in **Basics** to hear the processor alone. In **Layers**, turn off the last part and listen to what reaches it. In **Motion**, follow the same phrase for several bars. In **Touch**, change the strength of the attack. **Interplay** combines sources so one movement can change the depth of another.
+Open the preset name at the top of the Lab. In Fuzzlab, choose **Repair** for **Keep the bottom**. Turn one band off and on to hear what it adds.
 
-Try **Glass and dust** in Delaylab. The first echo stays clear while two grain taps move across the stereo field. A low reversed tap answers them. [Isolate the taps and change their timing](../ui/docs/delaylab.md). For a different kind of grain texture, use **Air in pieces** in Beatlab.
+In Delaylab, open **Break** and try **Glass and dust**. The first echo stays clear while two grain taps move across the stereo field. A low reversed tap answers them. [Isolate the taps and change their timing](../ui/docs/delaylab.md). In Beatlab, try **Air in pieces** under **Move**.
 
 ## Compare two overdubs in Looplab
 

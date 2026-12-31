@@ -105,7 +105,7 @@ Table: What the whole line can do
 | Control | Function |
 | --- | --- |
 | **Release** | How long the sound lasts after the last point, when the line does not end at nothing. |
-| **Loop** | **Forwards** goes back to the start of the loop at once. **Back and forth** turns round at each end. **Once, to the end** passes the point where it would wait, and stays at the last. |
+| **Loop** | **Forward** goes back to the start of the loop at once. **Back and forth** turns round at each end. **Once, to the end** passes the point where it would wait, and stays at the last. |
 | **In beats** | The points keep the time of the song, and follow its tempo. |
 | **Snap to** | The points move by steps: parts of a bar in beats, or milliseconds. Hold Alt to move one freely. |
 | **Upside down** | The line falls where it rose. |

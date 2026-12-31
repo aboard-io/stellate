@@ -4,8 +4,6 @@
 
 A pattern is a list of notes that a track plays. The tab **Clip**, in the editor under the song, is the note editor. There you draw a pattern, move its notes and set how each one is played.
 
-With **Follow** on, each row shows the key you hear. When the chords change between repeats, the bar numbers and opening chord appear beside the clip name. The arrows skip repeats with the same chords and wrap around at either end. Playback keeps your view in place. Drag sideways to keep the pitch, or copy and paste on the same track to let the phrase follow the new chords. Drawing and moving use the nearest playable key. Scripts use written keys unless given `heardAt`, the start of the repeat in sixteenths from the start of the song.
-
 ## Purpose
 
 Use the note editor to write a part by hand, or to correct a part that you recorded or that a script made. It shows the pattern of one track in one part of the song. A change is heard the next time the pattern comes round.
@@ -42,12 +40,12 @@ Table: On a note, with Select, Pencil or Brush
 | Choose it | Click it. | Tap it. |
 | Move it | Drag it. | Tap it, then drag it. Or hold it, then drag. |
 | Make it longer or shorter | Drag its right end. | Tap it, then drag its right end. |
-| Delete it | Double-click it, or choose it and press Delete. | Double-tap it, or tap it and press the bin beside it. |
-| Open its menu | Right-click it. | Hold it and let go, or press the dots beside the bin. |
+| Delete it | Double-click it, or choose it and press Delete. | Double-tap it, or tap it and press the trash button beside it. |
+| Open its menu | Right-click it. | Hold it and let go, or press the three dots beside the trash button. |
 | Choose more than one | Click the others with Shift. | Drag a box with **Select**. |
 | Copy it | Drag it with Alt. | Choose **Copy** or **Duplicate** in its menu. |
 | Change only its time, or only its pitch | With **Select**, drag it with Shift. | |
-| Move it off the grid | Drag it with Command, or with Control on a PC. | Set **Snap** to **Off**. |
+| Move it off the grid | Hold Command (or Control) while dragging. | Set **Snap** to **Off**. |
 
 When several notes are chosen, all of them move or change length together.
 
@@ -63,7 +61,7 @@ Table: On the empty grid
 
 With the **Line**, a drag that begins over notes gives them a new tune. They keep their rhythm and their lengths, and take their pitches from the line you draw. If several notes are chosen, only those change. The **Pencil** does the same while you hold Shift.
 
-A press with the **Eraser** on a note removes it. The **Eraser** never moves a note. A drag on the empty grid with Command, or with Control on a PC, draws a box whichever tool you hold.
+A press with the **Eraser** on a note removes it. The **Eraser** never moves a note. Hold Command (or Control) while dragging on the empty grid to draw a selection box with any tool.
 
 Table: The other tools
 
@@ -168,6 +166,10 @@ While the letters are on, they only play notes and do not work as shortcuts. **K
 Notes that are there already stay where they are. To see only the rows you can use, choose **On the lines** under **View**.
 It is the same lock that the [Handwriting](studios.md#handwriting) sheet draws on.
 
+## Following chords
+
+With **Follow** on, each row shows the key you hear. When the chords change between repeats, the bar numbers and opening chord appear beside the clip name. The arrows skip repeats with the same chords and wrap around at either end. Playback keeps your view in place. Drag sideways to keep the pitch, or copy and paste on the same track to let the phrase follow the new chords. Drawing and moving use the nearest playable key. Scripts use written keys unless given `heardAt`, the start of the repeat in sixteenths from the start of the song.
+
 ## Changing several notes at once
 
 To move part of a pattern up by an octave:
@@ -189,7 +191,7 @@ Table: The menus and panels above the grid
 | **Time** | Quantizes or humanizes notes, joins them up, reverses them, or doubles or halves their speed. |
 | **Pitch** | Moves notes by a semitone or an octave, and turns them upside down. It also sets whether the **Pencil** writes one note or a chord. |
 | **Velocity** | Makes notes louder or softer, or shapes a swell or a fade. |
-| **Transforms** | Changes what plays, bar by bar. **Take off** brings back the notes that you wrote. See [Mangles](mangles.md#the-transform-lanes). |
+| **Transforms** | Shapes the notes through a grid of tiles. See [Transformation toolkit](transforms.md). |
 | **Rules** | Adds [rules](mangles.md) that change the notes as they play, and [lanes](automation.md#pattern-lanes) that move a setting. |
 | **SUB** | Makes a part of the pattern different each time round. |
 | **View** | Chooses which rows show. It also opens the pattern as sheet music, in [Notation](#room:score/in). |
@@ -303,7 +305,7 @@ Table: The fields of a note
 | Field | Range | Default | Meaning |
 | --- | --- | --- | --- |
 | `s` | 0 to 255 | 0 | The step it starts on, counted from 0. |
-| `n` | 0 to 127 | 60 | The key. 60 is middle C. On a drum track, the pad, 0 to 7. |
+| `n` | 0 to 127 | 60 | The key. 60 is middle C. On a drum track, the pad, 0 to 15. |
 | `l` | 0.01 to 256 steps | 1 | The length. |
 | `v` | 1 to 127 | 100 | The velocity. |
 | `a` | 0 or 1 | 0 | 1 is an accent. |

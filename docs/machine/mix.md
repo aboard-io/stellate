@@ -1,6 +1,6 @@
 # Effects and the mix
 
-Follow a note through the MXA-88 mixing desk. After the voices play, each track passes through inserts and a channel strip. Buses combine signals before the master section. The DSP-88 effects processor runs the effects. [Engine::mix](../../src/stellate88/Process.cpp) handles the mix.
+Follow a note through the mixer. After the voices play, each track passes through inserts and a channel strip. Buses combine signals before the master section. The DSP-88 effects processor runs the effects. [Engine::mix](../../src/stellate88/Process.cpp) handles the mix.
 
 - **Share an effect.** Put it on a [bus](#buses), then adjust each track’s send.
 - **Trace a level change.** Follow the [signal path](#the-signal-path) in processing order.
@@ -103,7 +103,7 @@ With fewer than six parts, KEYS, PAD and OTHER come up 0.5 dB for each part miss
 
 By the notes, a part within 1.5 dB of its place is left alone; past 2 dB it is brought to 1 dB from it, and between the two the move grows from nothing. By ear it goes to its place. The highest fader is set to 90, and the others under it. In a song with a console only what is over 2 dB off moves; where a part has no room to come up, all the others go down by as much, and the master's trim makes it up. LEVEL lanes move with their fader. Last, it sets the master's GAIN trim to aim for -14 LUFS.
 
-**Running it.** The command `mix.smart` sets levels, EQ and dynamics, and gives a reason for each change. `mix.smartUndo` takes it all back. In Studio, the FINAL MIX row has two actions: A-EQ sets the EQ alone, and **Balance the mix** sets levels and EQ. Neither touches the inserts.
+**Running it.** The command `mix.smart` sets levels, EQ and dynamics, and gives a reason for each change. `mix.smartUndo` takes it all back. In **Mix**, open the three dots and choose **Balance levels**. The inserts stay as they were.
 
 **What is lost.** Between the two listens, a part that little is heard of is let through: a bell in what covers it, or in itself, 4 dB at most, then up to 3 dB over its place. The report gives each part `clearBefore`, `clear` and `raise`.
 
@@ -192,7 +192,7 @@ A track's sound goes through its strip in this order:
 | 1 | the voices and the converter ([section 20](#20-the-converter)); the KEY is taken here | |
 | 2 | on a DRUMS track, the pad strips, summed back into the track | `kit[k].strip` |
 | 3 | polarity | `phase` |
-| 4 | the inserts, in series, as many as there are | `inserts` |
+| 4 | the effects grid, in the order set by its joins | `inserts` |
 | 5 | the strip EQ ([14.1](#141-the-strip-eq)) | `eq` |
 | 6 | delay compensation ([section 69](#69-delay-compensation)) | |
 | 7 | trim: the patch's own gain, -40 to +40 dB, and loudness compensation | `patch.gain`, `mix.comp` |
@@ -218,7 +218,6 @@ A track, a bus, a pad strip and the master each hold as many inserts as the engi
 | `on` | 0 or 1 | 0 bypasses it |
 | `gain` | -40 to +40 dB | a library preset's trim |
 | `key`, `keyPad`, `keyHp` | below | the KEY |
-| `steps` | 16 bits | TRANCE GATE's steps |
 | `prog` | a design in the song | USER's program |
 | `ir` | a sample's name | Verblab's impulse response |
 
@@ -226,7 +225,7 @@ Settings glide across a block, and a change of type fades in from dry. An insert
 
 The inserts of the buses and of the tracks share the effects processor's budget, described in [section 22.8](song.md#228-the-effects-budget). An insert that does not fit is bypassed.
 
-The commands are `insert.add`, `insert.remove`, `insert.copy`, `insert.move`, `insert.bypass`, `insert.type`, `insert.param` and `insert.mix`. They take `t` for a track, `g` for a bus (-1 the master), `t` and `pad` for a pad, or `loss` for a loop. Copying and moving work on tracks alone. Slots count from 0.
+The commands are `insert.add`, `insert.remove`, `insert.copy`, `insert.move`, `insert.bypass`, `insert.type`, `insert.param` and `insert.mix`. Use `track` for a track, `bus` for a bus (−1 for Main), `track` and `pad` for a pad or `loss` for a loop. Slots start at 0.
 
 ```spl
 use "songs"
@@ -240,9 +239,9 @@ insert.add track=2 type="DELAYLAB"
 
 ### The KEY
 
-LIMITLAB or NOISE GATE listens to itself, to another track, or to one pad of a kit. The key is the other track's voices before its inserts, EQ and fader, so a muted track still keys. `keyHp` cuts the lows from the key alone: 0 is off, 1 to 127 run from 20 to 500 Hz.
+Limitlab listens to itself, to another track, or to one pad of a kit. The key is the other track's voices before its inserts, EQ and fader, so a muted track still keys. `keyHp` cuts the lows from the key alone: 0 is off, 1 to 127 run from 20 to 500 Hz.
 
-A VOCODER and a USER insert use the same field for their second input. They take a whole track, never a pad, and have no `keyHp`. The commands are `insert.key`, whose value is a place in the list of choices, and `insert.keyHp`. A key follows its track when tracks move.
+A USER effect can read a second track. See [the insert commands](../../ui/docs/ref/cmd-insert.md) for key inputs.
 
 ### Buses
 
@@ -285,7 +284,7 @@ A rack on a track has up to four more outputs, AUX OUT, and `auxOut` on the trac
 
 ### Pad strips
 
-Each pad of a kit can have a strip: `level` 0 to 127 with 100 as unity, `pan`, `sends`, `sendPre`, one `insert` and an `eq`. A pad whose strip is untouched plays straight into the kit. The strip is saved with the kit. A pad cannot hold a CHOPPER, and the other inserts that need the long memory pass dry there. The commands start with `pad.`; `pad.reset` clears a strip.
+Each pad of a kit can have a strip: `level` 0 to 127 with 100 as unity, `pan`, `sends`, `sendPre`, an effects grid and an `eq`. A pad whose strip is untouched plays straight into the kit. The strip is saved with the kit. Use `pad.reset` to clear a strip.
 
 ### The master
 
@@ -329,23 +328,11 @@ Code: `src/stellate88/Process.cpp`, `Mix.cpp`, `Master.cpp`, `ConsoleColor.h`; `
 | DELAYLAB | Place taps and choose which one feeds back. |
 | VERBLAB | Choose the space and set how fast its tail fades. |
 | MODLAB | Spread the sound or move it in time with the beat. |
+| PITCHLAB | Correct a note or add a harmony. |
+| BEATLAB | Repeat a slice in a new rhythm. |
+| LOOPLAB | Record and layer phrases on a track. |
 
-See [Effect labs](../EFFECT-LABS.md) for the parts in each lab.
-The [insert reference](../../ui/docs/ref/ref-inserts.md) also covers
-Sawmill, Camshaft, Granular, Weather, Advance Notice and USER designs.
-
-| Insert | Settings | What it does |
-| --- | --- | --- |
-| TRANCE GATE | RATE 1/16, DEPTH 100, SMOOTH 20, SWING 0 | rate 1/16, 1/8, 1/32; 16 steps on or off |
-| CHOPPER | SLICE 1/16, CHANCE 40, REVERSE 25, PITCH DOWN 15 | slice 1/32, 1/16, 1/8, 1/4 |
-| NOISE GATE | THRESHOLD 50, RANGE 100, ATTACK 30, RELEASE 45 | threshold -80 to 0 dB, range 0 to 80 dB, attack 0.05 to 50 ms, release 5 to 2000 ms; keyable |
-| HARMONIZER | INTERVAL +7 5TH, MODE SHIFT, DETUNE 0, SPREAD 30 | -12 to +12 semitones; SHIFT, HARMONY, DETUNE; detune to 30 cents |
-| VOCODER | RELEASE 30, SIBILANCE 40, UNVOICED 40, FORMANT 50 | 16 bands, 120 Hz to 7.2 kHz; release 8 to 250 ms; formant an octave either way; needs a KEY |
-| RESONATOR, mix 40 | MODE KEY, NOTE C, FEEDBACK 70, DAMPING 40 | KEY, NOTE, CHORD; feedback 50 to 99% |
-| SPONSOR DUCK | EVERY 4 BARS, DEPTH 60, LENGTH 1/2, FADE 30 | dips the track up to 30 dB every 1, 2, 4 or 8 bars, while the song plays |
-| LAUGH TRACK | ON 4 BARS, CROWD 50, CHANCE 60, LEVEL 50 | a crowd of 1 to 16 laughs on every bar, every 4 bars or at drops |
-| AUTO-TALENT | KEY C, SCALE MAJOR, RETUNE 5, AMOUNT 100 | follows the track's newest played note and pulls it to its own scale |
-| PITCH FIX | KEY SONG, SCALE SONG, FOLLOW OFF, SPEED 20, AMOUNT 85, EASE 30, FORMANT 50, SINGING NOW OFF | listens to one voice and tunes it to the song or another track's notes, 55 ms late. SINGING NOW is for singing through it, 6, 10 or 14 ms late for a high, middle or low voice |
+See [Effect labs](../EFFECT-LABS.md) for each Lab’s controls. The [insert reference](../../ui/docs/ref/ref-inserts.md) also covers Weather, Advance Notice, Laugh Track, external hardware and USER designs.
 
 ### 37.1 LAUGH TRACK
 
@@ -405,13 +392,12 @@ The engine enables PDC by default. Use `mix.pdc` to switch it off when you want 
 
 | insert | its latency |
 |---|---|
-| PITCH FIX | the delay for its voice range and live setting |
 | ADVANCE NOTICE | the lead time of its shadows |
 | labs | the delay reported by the selected processing path |
 | USER | the length of its spectral frame, if it has one, and any delay the program declares |
 | every other insert | 0 |
 
-The delay in an echo, a Modlab doubler or a HARMONIZER is part of the sound, so it is not compensated.
+The deliberate delay in an echo or a Modlab doubler remains audible.
 
 For a USER insert, set `late` to a delay in milliseconds or `{k, lo, hi}` for a knob-controlled range. Turning the knob updates the compensation. When automation moves it, the engine plans from the knob’s set position.
 

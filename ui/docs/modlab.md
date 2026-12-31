@@ -62,13 +62,13 @@ Try **Tremolo** before **Rotor**, then after it.
 Each letter marks a part. Its modulation routes stay with it when you reorder the parts. Drag a wave to a slider or picture handle.
 The point and its curve follow the wave. The ring marks your setting.
 The lab has four waves of its own. Open the matrix for track sources.
-Choose **Save as** to keep the sound in **Mine**.
+Choose **Save as** to keep the sound in **Saved**.
 
 Choose **Parts** to build a chain of up to eight letters.
 
 ## Preset folders
 
-Open the preset name to browse 37 presets. Use the arrows to step through sounds while the same phrase plays.
+Press the preset name to browse. Use the arrows to compare sounds on the same phrase.
 
 Table: A starting point in each Modlab folder
 

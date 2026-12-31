@@ -14,7 +14,7 @@ To run a cell:
    The result appears under the text. Music plays, and the button becomes **Stop**.
 2. Click **Stop** to end the music.
 
-Command-Return (Control-Return on Windows and Linux) runs the cell that you type in. Music also stops when you leave the page.
+Command-Return (Control-Return) runs the cell that you type in. Music also stops when you leave the page.
 
 Table: The buttons of a cell
 

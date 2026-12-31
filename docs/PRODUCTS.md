@@ -1,6 +1,6 @@
 # The products
 
-STELLATE is seven products that work together, on six shared parts. Each can be opened, tested and improved without the others. SPL is what passes between them: whatever one product makes, it can write as SPL, and any other can run it.
+The app has seven products. They share a song and can exchange scripts in SPL. The website and apps have a separate entry. The repository lists seven shared parts.
 
 The list of who owns what is [products/products.json](../products/products.json). Every tracked file has one home there.
 
@@ -8,7 +8,7 @@ The list of who owns what is [products/products.json](../products/products.json)
 | --- | --- |
 | Composer | Pick a genre, turn the dials, get a song |
 | Studio | Arrange, edit notes, record, mix, export. Video belongs here |
-| Modeler | Build an instrument and play it: NEURON, cubes, the physical models, joints |
+| Modeler | Build and play instruments with Model Lab, wave cubes and physical models |
 | Rack | Patch cables: the Matrix Cabinet, the three-oscillator modular, the West Cabinet, a Eurorack of your own |
 | Voice | Type words, get a singer or a speaker |
 | SPL | Music as code: the language, the command line, notebooks, the manual, courses |
@@ -16,12 +16,13 @@ The list of who owns what is [products/products.json](../products/products.json)
 
 | Shared part | What it is |
 | --- | --- |
-| Design system | Controls, colours, type, icons, windows |
+| Design system | Controls, colors, type, icons, windows |
 | Song | The song file: its schema, its edits, its SPL form, notes and scores |
 | Presets and sounds | One library, by name |
 | Engine | The sound, native and in the browser |
+| Kits | APIs and examples for each kit |
 | The repository | Building, checking, publishing |
-| The song's commands | Every edit and action by name, with no screen: `ui/os`. Listed as `machine` in `products.json`. [The graph](GRAPH.md) says how to build on them |
+| The song's commands | Every edit and action by name, with no screen: `ui/os`. Listed as `commands` in `products.json`. [The graph](GRAPH.md) says how to build on them |
 
 A product can also be built to run elsewhere: as an app, a plug-in or a command. [TARGETS.md](TARGETS.md) has the plan.
 
@@ -47,7 +48,7 @@ A product can also be built to run elsewhere: as an app, a plug-in or a command.
 1. **Homes and tests.** Done with this page.
 2. **The design system stands alone.** Most of `ui/kit` was parts of other products, and now has its home with them. What is left still reaches out: the knobs and sliders into the song.
 3. **The one large file.** Done: the old page's script, 21,000 lines, is gone. Each room is a file of its own.
-4. **A page each.** Every product opens at its own address and loads only its own files and the shared parts.
+4. **A page each.** Products share one window. A link can open a specific room.
 5. **Folders.** `products/NAME/` holds a product's page code, SPL, docs and tests. The files move once their reaches are gone, so that a move changes no code.
 6. **Hardening.** For each product: its own fuzzer or random walk, its failures shown in words, a phone width check, and a time and memory budget.
 

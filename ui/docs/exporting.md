@@ -19,14 +19,15 @@ Table: What leaves, where and as what
 | The notes for a music program | The same, **The notes** as MIDI | A `.mid` file |
 | The notes for a notation program | The same, **The notes** as MusicXML | A `.musicxml` file |
 | The pictures with the song | The same, **Video** | A video file |
-| Notation as a picture | [The Score room](score.md), **Save** | An `.svg` file |
-| The song, to open again | **Save as disk** in the menu of the song | A `.png` picture |
+| A project for another studio | The same | `.dawproject`, `.als`, or `.abl` |
+| Notation as a picture | [Notation](score.md), **File > Score as SVG** | An `.svg` file |
+| The song, to open again | **Export > Save as disk** in the song menu | A `.png` picture |
 
 ## Exporting the song as sound
 
 To make a sound file of the song:
 
-1. Open the song menu at the left of the bar and choose **Export…**.
+1. Open the song menu at the left of the bar and choose **Export > Export…**.
    The Export room opens.
 2. Leave **The song** on, and the other three tiles off.
 3. Drag over the parts that you want, or click **The whole song**.

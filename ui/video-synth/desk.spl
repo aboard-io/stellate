@@ -11,7 +11,7 @@ let modules = [
   ["FREQ","Cycles B",30], ["OFFSET","Phase B",0], ["SLIP","Drift B",52],
   ["BEND","Phase from in",18], ["GATE","Comparator",0], ["WIDTH","Threshold",53]]],
  ["Mix", [
-  ["MODE","Combine",33,["Add","Multiply","Difference","XOR","Wipe","Light key","Colour key"]],
+  ["MODE","Combine",33,["Add","Multiply","Difference","XOR","Wipe","Light key","Color key"]],
   ["MIX","Amount",86], ["CUT","Cut",50], ["SOFT","Soft edge",12], ["KEY","Key hue",40]]],
  ["Colour", [
   ["SLICES","Slices",50,["Pass","Carrier","Four","Eight","Sixteen"]],

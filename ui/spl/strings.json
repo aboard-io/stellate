@@ -10451,6 +10451,14 @@
    ]
   },
   {
+   "id": "2169e5b5e6",
+   "text": "Off center",
+   "at": [
+    "loss/disc:26 map:label"
+   ],
+   "max": 12
+  },
+  {
    "id": "217f19c363",
    "text": "Distortion guitar",
    "at": [
@@ -16467,14 +16475,6 @@
    "at": [
     "studios/colour-klang:14 giving_sound(ask)"
    ]
-  },
-  {
-   "id": "3333a2fab5",
-   "text": "Bend the pitch once per turn with an off-centre spindle",
-   "at": [
-    "loss/disc:28 map:tip"
-   ],
-   "max": 80
   },
   {
    "id": "33358e6136",
@@ -36852,14 +36852,6 @@
    "at": [
     "presets/drones:69 map:about"
    ]
-  },
-  {
-   "id": "72118293bc",
-   "text": "Off centre",
-   "at": [
-    "loss/disc:26 map:label"
-   ],
-   "max": 12
   },
   {
    "id": "721232049f",
@@ -62556,6 +62548,14 @@
     "instruments/marimba:12 map:about",
     "instruments/steel-disc:12 map:about"
    ]
+  },
+  {
+   "id": "c3c269f941",
+   "text": "Bend the pitch once per turn with an off-center spindle",
+   "at": [
+    "loss/disc:28 map:tip"
+   ],
+   "max": 80
   },
   {
    "id": "c3c2854b46",

@@ -262,5 +262,5 @@ See also: [`mangle_new`](lib-mangles.md#mangle-new), [`mangle_node`](lib-mangles
 
 ## Related topics
 
-- [Mangles and transform lanes](../mangles.md)
+- [Mangles](../mangles.md)
 - [SPL, a tour](../spl.md)

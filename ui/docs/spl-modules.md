@@ -51,7 +51,7 @@ end
 Line 2: use goes at the top
 ```
 
-There is no form that loads one function, and no form that gives a library another name. The functions are called by their names alone, without the name of the library.
+There is no form that loads a single function. To keep a library's functions under a short prefix, write `use "name" as N`. Without `as`, functions are called by their names alone.
 
 A library is loaded once, however many times it is named.
 
@@ -132,7 +132,7 @@ Table: Places of libraries
 
 | Library | Place |
 | --- | --- |
-| Those that come with the program | `ui/spl/libraries/NAME.spl` in the source, and under **Source** in the Library |
+| Those that come with the program | `ui/spl/libraries/NAME.spl` in the source, and under **Scripts** in the Library |
 | Lab layouts | `ui/spl/libraries/labs/`, by the library name |
 
 A script cannot load a library from another file, from an address on the web or from another script. To share functions between your own scripts, copy them, or add a file to the source of the program. [Writing a library](libraries.md) gives the steps.

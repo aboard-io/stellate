@@ -176,11 +176,11 @@ sing(sung, "turn the ma- chine a- round let the wheels come up from the ground")
 
 ## A picture of the notes
 
-The picture uses the same list as the singer. Two wheels turn slowly for four bars, and a light moves to the height of each note as it is sung. Watch it while the piece plays.
+Three outlines turn for four bars. The dots follow the singer’s notes.
 
 ```spl
 use "neon"
-motion.new bars=4 palette=[
+motion.new slot=0 bars=4 palette=[
   [1, 1, 1, 3],
   [2, 3, 3, 8],
   [3, 7, 3, 10],
@@ -204,7 +204,8 @@ for size in [44, 26, 12] as ring
   end
 end
 motion.at value=0
-motion.air layer=0
+video.track action="add" name="Drawing"
+video.clip action="add" track=1 source="drawing:0" length=16
 ```
 
 [Pictures](pictures.md) explains frames, colors and motion.
@@ -259,7 +260,7 @@ To work on the piece yourself:
 1. Click **Use as the song** under the last cell.
    The piece is now the open song, with its seven parts. The cube, the instrument, the effect and the picture are in it.
 2. Press Space to play it.
-3. If you want your own song back, press Command-Z (Control-Z on Windows and Linux).
+3. If you want your own song back, press Command-Z (Control-Z).
 
 ## Related topics
 

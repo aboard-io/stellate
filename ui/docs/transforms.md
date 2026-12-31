@@ -22,7 +22,7 @@ Notes enter at row 1, column 1 and flow left to right through neighboring cells.
 - **Join up**: an upward arrow merges a lower row back into the row above.
 - Leave rows unjoined to give each voice or track its own delay and range.
 
-Every tile shows a clean drawn icon in its family's color and a short readable name. Click or press Enter on any tile to hear the music from that point, toggle **Bypass** (`B`) or **Mute** (`M`), and adjust its settings right below with sliders.
+Every tile shows an icon in its family's color and its name. Click or press Enter on any tile to hear the music from that point, toggle **Bypass** (`B`) or **Mute** (`M`), and adjust its settings right below with sliders.
 
 ## Tile families
 

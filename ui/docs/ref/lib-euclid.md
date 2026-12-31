@@ -122,5 +122,5 @@ See also: [`euclid`](lib-euclid.md#euclid), [`grid_hits`](lib-rhythm.md#grid-hit
 ## Related topics
 
 - [Rhythm from numbers](../rhythm.md)
-- [Mangles and transform lanes](../mangles.md)
+- [Mangles](../mangles.md)
 - [Generative music](../generative.md)

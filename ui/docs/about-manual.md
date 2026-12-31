@@ -35,7 +35,7 @@ Table: How the text is set
 | --- | --- |
 | **Play** | A word that you find on the screen: a button, a menu, a tab or a field. |
 | `bpm 118` | Text that you type, or a word of SPL. |
-| Command-Z | Keys that you hold together. On Windows and Linux, Control takes the place of Command. |
+| Command-Z | Keys that you hold together. Use Control if your keyboard lacks Command. |
 | 1, 2, 3 | Steps to do in order. An indented line under a step says what you then see. |
 | **Range**, **Default** | The lowest and highest value of a control, and the value of a new one. |
 

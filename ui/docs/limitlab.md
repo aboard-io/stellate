@@ -28,7 +28,7 @@ voice as its key. The track still plays its own notes.
 
 ## Preset folders
 
-Open the preset name to browse 19 presets. Use the arrows to step through sounds while the same phrase plays.
+Press the preset name to browse. Use the arrows to compare sounds on the same phrase.
 
 Table: A starting point in each Limitlab folder
 

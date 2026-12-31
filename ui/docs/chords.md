@@ -23,7 +23,7 @@ Table: What you can do with a chord in the row
 | Change a chord’s length and move everything after it | Hold Alt while you drag the line. | Shift, Alt and the left or right arrow |
 | Split it in two | Double-click where the second chord should begin. | Right-click menu |
 | Move it | Drag it sideways. | Alt and the left or right arrow |
-| Copy it | Hold Alt while you drag it sideways. | Ctrl and D, or Command and D on a Mac |
+| Copy it | Hold Alt while you drag it sideways. | Ctrl and D, or Command and D |
 | Change the [inversion](#inversions) | Drag it up or down. | The up and down arrows |
 | Add a chord after it | Right-click and choose **Add chord after…**. | + |
 | Remove it | Point at it and press the ✕ on it. On a phone, tap the chord first. | Delete |
@@ -40,7 +40,7 @@ Right-click a chord to see all these actions. On a phone, press and hold. Tap a 
 
 ![The chord editor: 1 part, 2 key, 3 scale, 4 loop chords, 5 typed chords, 6 smooth bass, 7 progressions, 8 chord row, 9 add a chord, 10 selected chord, 11 kinds of chord, 12 what pressing a card does, 13 suggested next chord, 14 circle, 15 chords in the key](img/chords-window.png)
 
-The editor opens below the song, beside the instrument tab and **Mix**. Choose **Fill the window** from the three-dot menu for more space. The [Chords room](#room:harmony/in) opens the same editor.
+The editor opens in the dock below the song. Choose **Fill the window** from the three-dot menu for more space. The [Chords room](#room:harmony/in) opens the same editor.
 
 Edit the row of chords as you would in the song. Below it, panels stand side by side. Press the name of a folded panel to open it. The selected chord stays where it is. In a taller window more panels are open at once.
 
@@ -298,7 +298,7 @@ say names
 
 - Short progressions repeat to fill the part.
 - Try a chord from outside the scale. Tracks set to **In the scale** still move by steps of the selected scale.
-- You can use up to 64 chords in a progression.
+- You can use up to 512 chords in a progression, and up to 64 progressions in a song.
 - Use the chord commands to reverse a progression, halve the length of each chord or move the progression by a fifth.
 
 ## Related topics

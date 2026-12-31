@@ -2,14 +2,15 @@
 
 <!-- guide -->
 
+Draw in [VideoLab](video.md#videolab) or animate shapes in SPL.
+
 ## Purpose
 
-Draw on a full-size sheet in [VideoLab](video.md#videolab), or animate shapes
-from a script. Each clip sets the time when its picture appears.
+Set each clip’s start and length to time it to the music.
 
 ## The pictures in the Library
 
-The Library has pictures that are ready to use: patterns, loops, titles, wipes and optical toys. Each one is made by a script. They are on the shelf **Pictures** of the Library, and in the area **Pictures** of the [map](studio-window.md).
+Find loops, titles, wipes and moving patterns under **Pictures** in the Library or on the [map](studio-window.md).
 
 To put a picture of the Library in the video:
 

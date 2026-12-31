@@ -2,7 +2,7 @@
 
 <!-- language -->
 
-A command is an instruction that changes the song or the program, such as `song.bpm`. The console is a line in which one command or one line of SPL is typed and run at once. This chapter shows how to find the command for a task, how to run it, and what to do when it is refused.
+A command such as `song.bpm` changes the song or the app. Type a command in the console to run it right away.
 
 ## Two kinds of command
 
@@ -11,7 +11,7 @@ Table: Kinds of command
 | Kind | Example | Used in |
 | --- | --- | --- |
 | Short words | `bpm 96`, `= c4 e4 g4` | The console |
-| Commands of SPL | `song.bpm value=96` | Scripts, and in part the console |
+| Commands of SPL | `song.bpm value=96` | Scripts and the console |
 
 The short words are made for typing: they take values without names, and work on the place chosen with `in`. [The command line](repl.md) teaches them, and [REPL commands](ref/ref-repl.md) lists every one.
 
@@ -27,26 +27,12 @@ Table: The consoles
 | --- | --- | --- |
 | Where | The foot of the [Script room](spl-tools.md#the-script-room) | `node tools/spl.js --repl` |
 | Short words | Those in [REPL commands](ref/ref-repl.md) | A few: `help`, `where`, `alias`, `history`, `undo`, `redo` |
-| Commands of SPL | Those listed below | All |
+| Commands of SPL | Use `help menu` to browse | All |
 | Libraries | Those that the Studio has loaded, such as `pitch` and `theory` | All |
 | A block, such as `repeat` | On one line | On one line or several |
 | Information on a command | `help WORD` | `? COMMAND` |
 
-Table: Commands of SPL in the Studio console
-
-| Command | Arguments |
-| --- | --- |
-| `song.bpm`, `song.key`, `song.scale` | `value` |
-| `transport.play`, `transport.stop` | None |
-| `track.select`, `track.mute`, `track.solo` | `t` |
-| `track.vol` | `t`, `value` |
-| `note.add` | `step`, `pitch`, `len`, `vel` |
-| `phrase.put` | `text`, `step` |
-| `track.clip` | `what`, `t` |
-| `song.export` | `what` |
-| `view.set` | `name` |
-
-A script on the SOURCE page or in this manual can use every command.
+Type `help Track > Sound` to browse a menu or `help track.level` to see the arguments. Try `track.level track=2 value=60`. The third track changes level.
 
 ## Running lines in the console
 
@@ -95,7 +81,7 @@ vol 55
 
 To find a short word in the Studio:
 
-1. Click the line in the REPL row.
+1. Click the command line below the script.
 2. Type the first letters of the word, such as `pre`.
    A list opens with the words that match and what each one does.
 3. Press Tab to take the word that is lit.
@@ -176,7 +162,7 @@ The entry of a command shows its form, what it does, its arguments, the part of 
 
 - The form shows every argument. One in square brackets can be left out.
 - `INT` is a whole number, `NUM` a number, `STR` a text, `BOOL` `true` or `false`, and `OBJ` a map.
-- An argument `t` is a track. When a command has no `t`, it works on the selected track.
+- Use `track` to choose a track. Many commands use the selected track if you omit it.
 - Numbers of tracks, patterns, slots and sections start at 0.
 
 ## Making a word of your own
@@ -200,14 +186,12 @@ say third(60)
 
 Table: Answers and remedies
 
-| Answer | Cause | Remedy |
-| --- | --- | --- |
-| `NO COMMAND X` | The name is not known. | Use the near name that follows, or look in the [index](ref/index-spl.md). |
-| `X: TAKES NO T` | The command works on the selected track. | Write `track.select track=2` on the line before it. |
-| `X: NEEDS Y` | A value is missing. | Add `Y=` and the value. |
-| `A COMMAND'S ARGUMENTS ARE NAME=VALUE` | A value has no name before it. | Write the name and `=`. |
-| `X REFUSED` | The command cannot be done now, or the thing named does not exist. | Check the names of presets and inserts, letter by letter. |
-| `Unknown command "x"` | The console does not know the word. | Type `help`. |
+| Message | What to do |
+| --- | --- |
+| `There is no command ...` | Check the spelling or type `help` to list valid names. |
+| `... takes no ...` | Use one of the argument names listed in the message. |
+| `... needs ...` | Supply the missing required argument or value. |
+| `... cannot run here` | Select the right track, pattern, or room before running the command. |
 
 [Commands in a script](spl-commands.md) has the full rules, and [Error messages](spl-errors.md) has each message with an example.
 

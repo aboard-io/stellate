@@ -1,8 +1,6 @@
 # The manual standard
 
-This document sets the form of the STELLATE manual: its parts, its pages, its words, its figures and its examples.
-Every page a user reads follows it. The model is the printed manual that came with a professional music program in the
-early 1990s: complete, plain and in order. Each feature is explained in full, and each task is a numbered list.
+Explain each feature in plain language. Give each task numbered steps and show what happens.
 
 The standard is about clear writing. The manual describes STELLATE as it is now, and it does not pretend to come from
 another time.
@@ -12,6 +10,7 @@ A program checks what a program can check. Each rule it enforces has a code in b
     node tools/manual/check.mjs            every page
     node tools/manual/check.mjs notes      one page
     node tools/manual/coverage.mjs         what the manual does not cover yet
+    node tools/manual/claims.mjs --list    claims that need a reader, with file and line
 
 ## 1. Where things are
 
@@ -171,12 +170,12 @@ Name every control in a window. Use a table with a caption.
 - Address the reader as "you". Call the program STELLATE. Do not write "we" or "I". [person]
 - Keep a sentence under 30 words. [long]
 - Use one name for one thing, and use the name on the screen. The glossary holds the names.
-- Write the name of a control in bold, spelled as it is on the screen: **PLAY**. The checker looks for each one in the
+- Write the name of a control in bold, spelled as it is on the screen: **Play**. The checker looks for each one in the
   program. [bold]
-- Write a menu command as a path: **FILE > SAVE**.
+- Write a menu command as a path: **Song > Tempo**.
 - Write code, values that are typed and file names as code: `note.add`.
 - Write a key as it is named on the key: Space, Return, Shift. Write a key combination with both names the first time:
-  "Command-Z (Control-Z on Windows and Linux)".
+  "Command-Z (or Control-Z)".
 - Do not use contractions. [contraction]
 - Do not use an em dash or an en dash. Use a comma, a colon, a full stop, or "to" for a range. [dash]
 - Do not praise the program. Leave out "powerful", "simply", "easy", "just", "magic" and words like them. Say what a thing

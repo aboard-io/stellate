@@ -16,7 +16,7 @@ You make a song with six tracks and a picture of eight clocks whose pendulums sw
 
 ## Describe the clocks
 
-Each clock is a map: its name, how many steps pass between two ticks, the pitch of its tick, and its size in the picture. This cell makes the list and five controls.
+Each clock is a map: its name, how many steps pass between two ticks, the pitch of its tick, and its size in the picture. This cell makes the list and three controls.
 
 ```spl
 use "songs"
@@ -217,7 +217,7 @@ def picture_(clocks, many, hour, errors)
   end
   motion.at value=0
   video.track action="add" name="Drawing 1"
-  let layer = song.videoLab.next - 1
+  layer = song.videoLab.next - 1
   video.clip action="add" track=layer source="drawing:1" length=64
   video.set address=f"vid.lab.{layer}.blend" value="screen"
 end

@@ -112,7 +112,7 @@
     "typecheck": "node tools/instructions.mjs && tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/typecheck.mjs && npm run kits:check && node tools/names.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check",
     "kits:check": "tsc -p tsconfig.kits.json && tsc -p tsconfig.kits.bundler.json && tsc -p tsconfig.kits.js.json && node tools/kits.mjs --check && node tools/kits-parity.mjs && node tests/kits-consumer-js.mjs",
     "docs:generate": "node tools/handbook/generate.mjs",
-    "docs:check": "node tools/handbook/generate.mjs --check",
+    "docs:check": "node tools/manual/claims.mjs && node tools/handbook/generate.mjs --check",
     "docs:build": "node tools/handbook/build.mjs",
     "docs:serve": "python3 -m http.server 4173 --directory build/handbook --bind 127.0.0.1",
     "docs:search": "node tools/handbook/query.mjs",

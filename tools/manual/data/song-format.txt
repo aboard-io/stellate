@@ -59,7 +59,7 @@ The arrangement does not hold notes. It joins these objects by their places and 
 
 Two sections can name one scene, and two scenes can name one pattern. A change to the pattern is then heard in all of them.
 
-A sound is a patch. A patch holds up to four operators, one filter, the envelopes, and the routes that move them. A drum track has a kit, which is a list of patches with one for each pad.
+A sound is a patch. A patch holds a declared `instrument`, a `sampler` map, or up to four operators, along with filters, envelopes, and routes. A drum track has a kit, which is a list of patches with one for each pad.
 
 ## Song
 
@@ -360,7 +360,7 @@ name = The name of the track
 color{RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK} = The color of the track
 mode = How the track plays: 0 POLY, 1 MONO, 3 DRUMS, 4 AUDIO
 patch = The sound of the track: see [Patch](#patch)
-kit = The pads of a drum track, one patch for each. Pads 0 to 7 play
+kit = The pads of a drum track, one patch for each (8 to 16 pads)
 lyric = The words that the track sings
 word = The word in hand
 level = The level of the fader
@@ -400,7 +400,7 @@ paraTrig = The notes that start the shared envelopes: any note or the first
 place = The place of the track around the listener: see [Place](#place)
 role = What the automatic mixer takes the track for
 sounds = More sounds that a section can choose: see [Track sound](#track-sound)
-lang = The language of the words: English, Latin or Japanese
+lang = The language of the words (or IPA for direct phonetic input)
 vowel = Sing on a vowel instead of the written words (`WORDS` sings the words, or `AH`, `EH`, `EE`, `OH`, `OO`). Written words are kept
 wordsFrom = The track whose words this track sings. -1 is its own
 manyVoices = What the track makes of more than one note at a time, when it sings: see [More than one voice](#more-than-one-voice)
@@ -622,7 +622,7 @@ hz = The pitch of that key, in hertz
 
 ## Patch
 
-A patch is a sound: up to four operators, an algorithm that joins them, a filter, envelopes, low-frequency oscillators and routes. The chapter [Sound](sound.md) describes them.
+A patch is a sound: a declared `instrument`, a `sampler` map, or up to four operators with an algorithm, filters, envelopes, low-frequency oscillators, and routes. The chapter [Sound](sound.md) describes them.
 
 @@ tracks.[].patch
 sampler = This map chooses recordings for the notes on the track in place of the operators.

@@ -130,7 +130,7 @@ root.S88VideoScore = {
       "XOR",
       "Wipe",
       "Light key",
-      "Colour key"
+      "Color key"
      ]
     ],
     [

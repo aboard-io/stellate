@@ -1,6 +1,6 @@
 {
-  "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wave cube along a path.",
-  "intro": "The commands act on the selected sound. That is the sound of the selected track, or the selected pad when the track is in DRUMS. Use `track.select` first.\n\nThe commands that start with `morph` set the AUTOMORPH of the selected operator: a path of legs through its wave cube, which starts again on each note. Legs are counted from 0.\n\nThe commands that start with `presets` change what the list of presets shows. They do not change the song.",
+  "about": "Name, copy and save sounds. Load presets or move through a wave cube.",
+  "intro": "Use `track.select` first. On a drum track, select a pad.\n\nFor `morph`, choose a TABLE operator with a wave cube. The path starts again with each note. Count legs from 0.\n\nThe `presets` commands change the list, leaving the song intact.",
   "guide": [
     "sound",
     "tunings",
@@ -28,7 +28,7 @@
       "example": "use \"classics\"\ntrack.select track=1\nsilverfish(rack(\"SILVERFISH\"), {})\nrack.instrument name=\"Silver bass\" family=\"Bass\""
     },
     "sound.name": {
-      "about": "Names the selected sound. A pad of a drum track takes the name when the track is in DRUMS.",
+      "about": "Names the selected sound or drum pad.",
       "args": {
         "value": "The new name, up to 24 characters."
       },
@@ -40,7 +40,7 @@
       ]
     },
     "sound.init": {
-      "about": "Resets the selected sound to a plain saw wave: operator A plays the saw, and operators B, C and D are off. On a drum track it resets the selected pad, which keeps its MIDI note.",
+      "about": "Leaves only a saw wave on operator A. A drum pad keeps its MIDI note.",
       "changes": "every value of the sound, its name and its modulation routes",
       "example": "track.select track=1\npreset.load for=\"patch\" name=\"Squelch acid bass\"\nsound.init",
       "see": [
@@ -61,7 +61,7 @@
       ]
     },
     "sound.edit": {
-      "about": "Brings another sound of the track to the front, so that the sound commands and pages change it. The song plays the same as before, because the sections keep the sounds they had.",
+      "about": "Selects another sound for editing. Sections keep their sounds.",
       "args": {
         "p": "The sound, counted from 1 among the added ones. The sound that is at the front now takes its place in the list."
       },
@@ -113,7 +113,7 @@
     "morph.on": {
       "about": "Turns the AUTOMORPH of the operator on or off. On, each note moves through the wave cube along the path.",
       "notes": "When the operator does not play the set that `cube.set` chose, it becomes a TABLE operator on that set.",
-      "example": "track.select track=2\ncube.set value=6\nmorph.on",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nmorph.on",
       "see": [
         "morph.aimPoint",
         "morph.loop"
@@ -128,7 +128,7 @@
         "value": "0 to 2"
       },
       "needs": "an operator with an AUTOMORPH",
-      "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.loop value=2",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nmorph.aimPoint x=127 y=64 z=0\nmorph.loop value=2",
       "see": [
         "morph.on",
         "morph.time"
@@ -148,7 +148,7 @@
         "time": "ms"
       },
       "needs": "a leg, which `morph.aimPoint` adds",
-      "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.time leg=0 sync=5",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nmorph.aimPoint x=127 y=64 z=0\nmorph.time leg=0 sync=5",
       "see": [
         "morph.sync",
         "morph.leg",
@@ -161,7 +161,7 @@
         "steps": "The number of steps. In milliseconds each step is 6 percent of the time, and in note lengths each step is one place in the list. More than 0 makes it longer."
       },
       "needs": "a leg, which `morph.aimPoint` adds",
-      "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.leg leg=0 steps=6",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nmorph.aimPoint x=127 y=64 z=0\nmorph.leg leg=0 steps=6",
       "see": [
         "morph.time",
         "morph.sync"
@@ -170,7 +170,7 @@
     "morph.sync": {
       "about": "Switches a leg between milliseconds and a note length. A leg that becomes a note length starts at 1/4.",
       "needs": "a leg, which `morph.aimPoint` adds",
-      "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.sync leg=0",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nmorph.aimPoint x=127 y=64 z=0\nmorph.sync leg=0",
       "see": [
         "morph.time",
         "morph.leg"
@@ -179,7 +179,7 @@
     "morph.removeLeg": {
       "about": "Removes one leg of the path. The legs after it move up one place.",
       "needs": "a leg, which `morph.aimPoint` adds",
-      "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.aimPoint x=0 y=127 z=64\nmorph.removeLeg leg=0",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nmorph.aimPoint x=127 y=64 z=0\nmorph.aimPoint x=0 y=127 z=64\nmorph.removeLeg leg=0",
       "see": [
         "morph.clear",
         "morph.aimPoint"
@@ -188,8 +188,8 @@
     "morph.aimPoint": {
       "about": "Adds a leg to the path that ends at a point in the cube, and turns the AUTOMORPH on.",
       "notes": "When the set that `cube.set` chose is not a cube, the command makes a cube of 2 by 2 by 2 from its first eight frames.",
-      "needs": "a cube chosen with `cube.set`, or room for one: a song holds 64 sets",
-      "example": "track.select track=2\ncube.set value=36\nmorph.aimPoint x=127 y=64 z=0",
+      "needs": "a TABLE operator with a cube",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nmorph.aimPoint x=127 y=64 z=0",
       "see": [
         "morph.move",
         "morph.from",
@@ -211,8 +211,8 @@
     },
     "morph.move": {
       "about": "Moves the end of a leg to another point in the cube. A leg that ended on a frame ends at the point instead.",
-      "needs": "a cube chosen with `cube.set`, and a leg",
-      "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.move leg=0 x=64 y=127 z=64",
+      "needs": "a wave cube, and a leg",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nmorph.aimPoint x=127 y=64 z=0\nmorph.move leg=0 x=64 y=127 z=64",
       "see": [
         "morph.point",
         "morph.aimPoint"
@@ -223,7 +223,7 @@
       "args": {
         "value": "The place along the axis, 0 to 127."
       },
-      "needs": "a cube chosen with `cube.set`",
+      "needs": "a wave cube",
       "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nmorph.aimPoint x=127 y=64 z=0\nmorph.from axis=0 value=30",
       "see": [
         "morph.aimPoint",
@@ -233,7 +233,7 @@
     "morph.clear": {
       "about": "Removes every leg of the path and turns the AUTOMORPH off.",
       "needs": "at least one leg",
-      "example": "track.select track=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.clear",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nmorph.aimPoint x=127 y=64 z=0\nmorph.clear",
       "see": [
         "morph.removeLeg",
         "morph.on"
@@ -314,9 +314,9 @@
       ]
     },
     "sound.builtHybrid": {
-      "about": "Loads one of seven instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. It turns operators B, C and D off. Neural Glass Choir Pluck and Neural Reed Synth use Neural 9 tones.",
+      "about": "Loads a hybrid instrument on operator A and turns off the others.",
       "args": {
-        "name": "`\"supersaw-board\"`, `\"talking-acid\"`, `\"bowed-fm-bell\"`, `\"sub-organ-brass\"`, `\"glass-choir-pluck\"`, `\"magnetic-rain-plate\"` or `\"neural-reed-synth\"`."
+        "name": "`\"supersaw-board\"`, `\"talking-acid\"`, `\"bowed-fm-bell\"`, `\"sub-organ-brass\"` or `\"magnetic-rain-plate\"`."
       },
       "needs": "a track that is not in DRUMS or AUDIO",
       "example": "track.select track=3\nsound.builtHybrid name=\"magnetic-rain-plate\"",
@@ -365,7 +365,7 @@
       ]
     },
     "sound.round": {
-      "about": "Makes two waves carry the blend of the four voices round and round, or lets the blend stand still again.",
+      "about": "Starts or stops two waves that move the blend point.",
       "needs": "a melodic track",
       "example": "track.select track=2\nsound.blended\nsound.round",
       "see": [

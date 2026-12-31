@@ -552,7 +552,7 @@ Table: Arguments of course.read
 | --- | --- | --- | --- | --- | --- |
 | `step` | whole number | Yes |  |  | The step in the pattern, counted from 0 to 63. |
 
-Needs: a course that shows a score. `course.show` opens it. Changes: the screen, not the song.
+Needs: a course with a score, opened with `course.open`. Changes: the screen, not the song.
 
 ```spl alone
 course.open name="counterpoint"

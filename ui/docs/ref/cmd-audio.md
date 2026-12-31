@@ -1673,7 +1673,7 @@ say song.tracks[7].clips[1].from
 ```
 
 ```result
-12000
+24000
 ```
 
 See also: [`comp.choose`](cmd-audio.md#comp-choose).

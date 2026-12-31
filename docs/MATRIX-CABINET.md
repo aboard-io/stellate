@@ -2,20 +2,20 @@
 
 [Stellate](README.md) · [the cabinets](RACKS.md) · [studios as instruments](STUDIO-INSTRUMENTS.md)
 
-Route signals with sliding switches across a main cabinet and two wings. This design draws on published accounts of the 1970 ARP 2500. It includes 20 modules, 12 patches and two songs.
+Route signals with sliding switches across a main cabinet and two wings. It includes 20 modules, 12 patches and two songs.
 
 The cabinet behaves like other racks. It plays a track, opens in that track's window and saves its settings with the song.
 
-Its panels are light brushed metal: **Colour** has aluminium, champagne, ice, mint and rose, each a look in `matrix.spl`
+Its panels are light brushed metal: **Colour** has aluminum, champagne, ice, mint and rose, each a look in `matrix.spl`
 (`metal: "brushed"`). A module's stripe says what it does: blue oscillators, red filters, green
-envelopes, orange sequencers, violet noise and holds. A cap's colour says what the control does: blue pitch and speed, violet
-modulation, orange resonance and drive, white and grey levels. The choice is saved in the song, one undo step. The colours are ours.
+envelopes, orange sequencers, violet noise and holds. A cap's color says what the control does: blue pitch and speed, violet
+modulation, orange resonance and drive, white and gray levels. The choice is saved in the song, one undo step.
 
 The original patch tests checked silence, clipping, pitch and note release. No listening evaluation was recorded.
 
 | What | Where |
 | --- | --- |
-| Its page | `#/open/room/matrix-cabinet`, or SYS > RACK > **Matrix Cabinet** |
+| Its page | `#/open/room/matrix-cabinet`, or choose **Matrix Cabinet** under **Racks** |
 | A patch | `#/open/room/matrix-cabinet-brass` (bass, bell, brass, duet, ping, random, sequence, siren, stepper, strings, wind) |
 | As track 3's instrument | `#/…?over=instrument/2` |
 | Songs | MATRIX ROOM, MATRIX MOTOR (`ui/spl/songs/`) |

@@ -24,7 +24,7 @@ Table: The ways to keep a song
 | --- | --- | --- |
 | **Save** | The song in this browser, under Songs, Yours in the Library. | As you work. |
 | **Save as…** | Another one there, under another name. | For versions of a song. |
-| **Save as disk** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
+| **Export > Save as disk** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
 | Copy a link | An address that holds the song. | To send a small song in a message. |
 
 > **Warning:** A link does not have the recordings of the song. A disk has them.
@@ -48,23 +48,26 @@ Table: The menu of the song
 | Item | Function |
 | --- | --- |
 | **New song** | Opens an empty song with four tracks. |
-| **New piano piece…** | Opens an empty piece for two hands. |
-| **Compose…** | Opens the Compose room: see [Genres](genres.md). |
+| **New > New piano piece…** | Opens an empty piece for two hands. |
+| **New > Compose…** | Opens the Compose room: see [Genres](genres.md). |
 | **Open…** | Opens the Library at the songs, with yours first. |
 | **Open file…** | Opens a file from your computer. |
 | **Save** | Saves the song in this browser, in place of what you saved before. |
 | **Save as…** | Saves the song under another name, and leaves what you saved before as it was. |
-| **Save as disk** | Saves the picture that holds the song. |
 | **Rename…** | Changes the name of the song. |
 | **Previous versions…** | Opens the song as it was before. |
-| **Export…** | Opens [the Export room](exporting.md). |
-| **Copy link** | Copies the address that holds the song. |
-| **Chords**, **Video** | Open the chord or video editor. |
+| **Export > Bounce song** | Renders the song to an audio take. |
+| **Export > Bounce options…** | Sets range, format, and destination before bouncing. |
+| **Export > Export…** | Opens [the Export room](exporting.md). |
+| **Export > Save as disk** | Saves the picture that holds the song. |
+| **Export > Copy link** | Copies the address that holds the song. |
 | **Start page** | Shows the choices that the page began with. |
-| **Language…** | Chooses the language of the page. |
-| **Note names…** | Chooses how notes are called. |
-| **Shortcuts…** | Chooses the keys for the most used commands. |
 | **MIDI setup…** | Choose inputs, outputs, controllers and a clock. |
+| **Settings > Language…** | Chooses the language of the page. |
+| **Settings > Note names…** | Chooses how notes are called. |
+| **Settings > Shortcuts…** | Chooses the keys for the most used commands. |
+| **Settings > Chords**, **Settings > Video** | Open the chord or video editor. |
+| **Settings > Open source** | Opens [the credits and licenses](credits.md). |
 
 ![The menu of the song: 1 the name that opens it, 2 opens a file, 3 saves the song, 4 opens the Export room, 5 saves a disk, 6 copies a link](img/files-picture.png)
 
@@ -73,7 +76,7 @@ Table: The menu of the song
 To save the open song:
 
 1. Open the song menu at the left of the bar.
-2. Choose **Save**, or press Command-S. On Windows and Linux the key is Control.
+2. Choose **Save**, or press Command-S. Ctrl-S also works.
    A message says that the song is saved, under Songs, Yours.
 
 The next **Save** replaces what you saved before. If you rename the song, its saved song has the new name after the next **Save**.
@@ -96,7 +99,7 @@ To open a saved song:
 
 ## Saving a disk and opening it
 
-To save a song as a disk, choose **Save as disk** in the menu of the song. The browser saves a picture with the name of the song. The dots on its label are the song.
+To save a song as a disk, choose **Export > Save as disk** in the song menu. The browser saves a picture with the name of the song. The dots on its label are the song.
 
 To open a disk:
 
@@ -162,7 +165,7 @@ Undo brings back the song that was open. A song has 32 tracks at most, so a song
 
 To send a song as a link:
 
-1. Choose **Copy link** in the menu of the song.
+1. Choose **Export > Copy link** in the song menu.
    A message says that the link is copied.
 2. Paste the link in a message.
 
@@ -170,7 +173,7 @@ A person who opens the link sees the song in STELLATE. The song is in the addres
 
 ## Going back
 
-**Undo** and **Redo** are the two arrows in the bar. The keys are Command-Z and Command-Shift-Z, or Control in place of Command on Windows and Linux. Undo also takes back the opening of a song. The list of steps is empty when the page is loaded again.
+**Undo** and **Redo** are the two arrows in the bar. The keys are Command-Z and Command-Shift-Z, or Control in place of Command. Undo also takes back the opening of a song. The list of steps is empty when the page is loaded again.
 
 ## In SPL
 

@@ -125,7 +125,7 @@
    ]
   },
   "INSERTS": {
-   "about": "Moves the controls of the three inserts by number. What P1 does depends on the insert, and the pages of the inserts list them in this order.",
+   "about": "Controls the first three insert slots. What P1 does depends on the insert, and the pages of the inserts list them in this order.",
    "see": [
     "mod.wire",
     "ref-inserts",

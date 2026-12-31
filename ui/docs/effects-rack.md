@@ -63,7 +63,7 @@ Table: Choose a Lab by ear
 
 ## Preset folders
 
-Open the preset name and choose **Repair** to control a problem, **Warm** to round off the sound, **Move** for a changing rhythm or tone, **Break** to cut or distort the signal, or **Space** for width and distance. On the Room console, turn to the Presets page. The arrows step through the bank. Press the name to browse the same folders.
+Press the preset name. Choose **Repair** for corrections, **Warm** for softer edges or **Move** for rhythm. Try **Break** for distortion or **Space** for width. On the Room console, browse from the Presets page.
 
 Looplab has its own folders for working with recordings, including **Overdubs** for building a new layer.
 
