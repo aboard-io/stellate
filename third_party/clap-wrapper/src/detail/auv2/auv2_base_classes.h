@@ -1003,6 +1003,11 @@ class WrapAsAUV2 : public ausdk::AUBase,
   // nothing is pending.
   std::atomic<uint32_t> _requestedUISize = 0;
 
+  // set by param_rescan(), serviced in onIdle() by announceRescan()
+  void announceRescan();
+  std::atomic<clap_param_rescan_flags> _pendingRescan = 0;
+  std::recursive_mutex _announceMutex;
+
   // set by mark_dirty(), serviced in onIdle()
   std::atomic_bool _requestMarkDirty = false;
   // Parameter gestures the plugin has begun and not ended yet: counted in
