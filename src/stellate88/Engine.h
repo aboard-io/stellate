@@ -255,6 +255,7 @@ struct Status {
     float inPeak = 0;
     // ---- THE LOOPER (section 60): each loop; the one the footswitch works, its MIDI CC (-1 none), LEARN waiting
     unsigned loopSong = 0;
+    unsigned waitingSong = 0; // performance actually waiting for the next bar in this block
     LoopStatus loops[numLoops];
     TapeStatus table;
     int loopSel = 0, loopCc = 80;

@@ -3,7 +3,7 @@
 [All instrument sources](index.md) · Instrument ID: `bandoneon`
 
 - **Verdict:** `clean`
-- **What was learned:** Estimate from two accordion banks an octave apart. Both PHYS 13 operators select FREE row 0 and its radiation. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).
+- **What was learned:** Estimate from two accordion banks an octave apart. Both PHYS 13 operators draw their radiation from row 0 of FREE. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).
 - **Tool / pipeline:** `Accordion fit and two-operator preset`
 - **Inherited from:** `bandoneon` → `accordion`
 - **Definition:** `ui/spl/instruments/bandoneon.spl`

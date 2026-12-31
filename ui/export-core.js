@@ -537,7 +537,7 @@ async function render(eng, job, io = {}) {
       const soloSong = JSON.parse(JSON.stringify(prepared));
       soloSong.tracks.forEach((q, k) => { q.solo = k === t ? 1 : 0; });
       eng.call('stop');
-      eng.call('setSong', JSON.stringify(soloSong), 1);
+      if (eng.call('setSong', JSON.stringify(soloSong), 1) !== true) throw new Error('the engine would not take the song');
       for (let i = 0; i < Math.round(rate * 0.15); i += BLOCK) eng.process(BLOCK);
       eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16, job.from > 0); // (this much and no more: the next pass's first note may be early)
       let sd = 0, sStop = false, sSkip = late, sQuiet = 0, sai = 0;

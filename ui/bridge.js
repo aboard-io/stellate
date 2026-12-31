@@ -14,6 +14,7 @@
 //   setModelFit(physId, values) -> {ok, id}  override up to eight physical model values, or pass "reset" alone to restore defaults
 //   setSong(json, fresh?) -> bool     1 opens a song, 0 keeps the performance. Omission means edit.
 //   replaceSong(json, fresh?) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
+//   Only true accepts either command. The Wasm memory check can return {error} before Studio sees it.
 //   editSong([[path, value] or [path], ...]) -> bool  any change to the song, put in or taken out where it is
 //   knobSteps(type) -> [knob, ...]           which knobs of an effect, by its number, go to a new place at once; the others glide (Turning.h)
 //   setValues([[path, value], ...]) -> bool  values already in the song changed (patches alone: read again cheaply)
@@ -448,8 +449,8 @@ let sent = null;
 let sentOf = null;
 /** which document the engine has (M.standing) @type {number | undefined} */
 let sentDoc;
-/** A fresh send can have edits behind it before the reply arrives.
- * @type {object | null} */
+/** Keep subsequent edits off the old song until the open succeeds.
+ * @type {{edited?: boolean} | null} */
 let opening = null;
 // a mix move (a fader, a send, an insert's knob) goes as a value too
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
@@ -685,12 +686,22 @@ async function pagesOwn(got) {
 }
 /** was the open song what was sent last? (Not a preview of it, nor the one it is compared with) */ let songItself = true;
 let restoring = false, openPending = false;
-// The document revision also changes on undo and mix-in. Only a successful
-// open asks for a new performance. Coalesced edits travel with that open.
-M.openPerformance = () => { if (!restoring) openPending = true; };
+// A document revision alone (for example undo) is not an open.
+M.openPerformance = () => {
+  if (restoring) return;
+  openPending = true;
+  M.replaceAtBar = false;
+};
 /** @param {boolean} [heard] the notes that the engine recorded are fetched already */
 const sendSong = heard => {
   if (restoring || M.refusedSong !== undefined) { commitTimer = null; return; }
+  // An explicit resend, bar replacement or preview needs the whole score
+  // now. It supersedes the outstanding request and carries its open flag.
+  if (opening && !openPending && sent && !M.replaceAtBar && !privatePlayback()) {
+    opening.edited = true;
+    commitTimer = null;
+    return;
+  }
   if (!heard && overNotes()) { void notesFirst(); return; }
   sendPlayed();
   ownAgain();
@@ -714,16 +725,9 @@ const sendPlayed = () => {
   }
   // (another document goes whole, and never as a difference: what was recorded into the last one is not to stay in it)
   const of = M.standing?.().song;
-  const fresh = openPending;
+  const fresh = openPending || !!opening;
   openPending = false;
   if (fresh || of !== sentDoc) sent = null;
-  if (fresh) {
-    heldModels.clear();
-    // Clearing the display is not the engine's confirmation that a loop ended.
-    if (micOpen && capturingLoop()) awaitingLoop = true;
-    Object.assign(M.looper, { inputMissing: false, monitor: false, learn: false, sel: 0,
-      loops: Array.from({ length: 4 }, emptyLoop) });
-  }
   /** @type {[(string | number)[], any][]} */ const curs = [];
   const song = playedSong(source, true), edits = atBar ? null : patchEdits(sent, song, curs);
   sentOf = source === M.song ? { song: /** @type {Song} */ (M.song), whos: M.whos?.() } : null;
@@ -750,9 +754,9 @@ const sendPlayed = () => {
   const failed = () => {
     if (request && opening === request) {
       opening = null;
+      if (!openPending && atBar && of === M.standing?.().song) M.replaceAtBar = true;
       openPending = true;
       sentDoc = undefined;
-      if (atBar && of === M.standing?.().song) M.replaceAtBar = true;
     } else if (revision !== wholeRevision) return;
     sent = null;
   };
@@ -760,8 +764,19 @@ const sendPlayed = () => {
     if (/** @type {any} */ (ok)?.error) {
       failed();
       M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true);
-    } else if (ok === false || ok === 'false') failed();
-    else if (request && opening === request) opening = null;
+    } else if (ok !== true && ok !== 'true') failed();
+    else if (request && opening === request) {
+      if (opening.edited) M.commit();
+      opening = null;
+      heldModels.clear();
+      M.looper.inputMissing = false;
+      // The sounding deck stays on screen until the engine takes the bar.
+      if (!atBar) {
+        if (micOpen && capturingLoop()) awaitingLoop = true;
+        Object.assign(M.looper, { monitor: false, learn: false, sel: 0,
+          loops: Array.from({ length: 4 }, emptyLoop) });
+      }
+    }
     if (wasPreview && !sentPreview) cleanSince = tapeClock();
   }, failed);
   sent = song && song.v === M.SONG_VERSION ? song : null;
@@ -1116,7 +1131,7 @@ function onStatus(raw, again = false) {
     const lp = st.looper; M.looper.sel = lp.sel; M.looper.cc = lp.cc; M.looper.learn = !!lp.learn; if (Array.isArray(lp.loops)) M.looper.loops = lp.loops;
     M.looper.monitor = !!lp.monitor; M.looper.io = lp.io | 0; M.looper.trim = lp.trim | 0; M.looper.late = lp.late | 0;
     // A queued status from the previous song must never erase incoming takes.
-    if (settled && owed.delete('looper') && M.onLoops) M.onLoops();
+    if (settled && !openPending && !lp.outgoing && owed.delete('looper') && M.onLoops) M.onLoops();
   }
   if (st.tapeTable) {
     M.tapeTable = st.tapeTable;

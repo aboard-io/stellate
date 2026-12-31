@@ -3905,7 +3905,7 @@
    "id": "clarinet",
    "group": "Winds and bows",
    "name": "clarinet",
-   "learned": "Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
+   "learned": "Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -3934,7 +3934,7 @@
    "id": "bass-clarinet",
    "group": "Winds and bows",
    "name": "bass-clarinet",
-   "learned": "Response and radiation. Christine Bellomy, LeBlanc, 1998, https://theremin.music.uiowa.edu/MISbassclarinet.html. BassClarinet dynamics. WIND 9 uses 900/1500 Hz lattice and bell cutoffs and a 1900 Hz reed. The old kit had a 580 Hz bell and 1850 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
+   "learned": "Response and radiation. Christine Bellomy, LeBlanc, 1998, https://theremin.music.uiowa.edu/MISbassclarinet.html. BassClarinet dynamics. WIND 9 uses 900/1500 Hz lattice and bell cutoffs and a 1900 Hz reed. The old kit had a 580 Hz bell and 1850 Hz reed. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -3963,7 +3963,7 @@
    "id": "flute",
    "group": "Winds and bows",
    "name": "flute",
-   "learned": "Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
+   "learned": "Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -5632,7 +5632,7 @@
    "id": "bandoneon",
    "group": "Model",
    "name": "bandoneon",
-   "learned": "Estimate from two accordion banks an octave apart. Both PHYS 13 operators select FREE row 0 and its radiation. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).",
+   "learned": "Estimate from two accordion banks an octave apart. Both PHYS 13 operators draw their radiation from row 0 of FREE. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).",
    "tool": "Accordion fit and two-operator preset",
    "output": [
     "tools/fit/fitted/FREE.json",
@@ -5928,7 +5928,7 @@
    "id": "spl-bandoneon",
    "group": "SPL",
    "name": "bandoneon",
-   "learned": "Estimate from two accordion banks an octave apart. Both PHYS 13 operators select FREE row 0 and its radiation. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).",
+   "learned": "Estimate from two accordion banks an octave apart. Both PHYS 13 operators draw their radiation from row 0 of FREE. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).",
    "tool": "Accordion fit and two-operator preset",
    "output": [
     "tools/fit/fitted/FREE.json",
@@ -6215,7 +6215,7 @@
    "id": "spl-clarinet",
    "group": "SPL",
    "name": "clarinet",
-   "learned": "Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
+   "learned": "Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -6575,7 +6575,7 @@
    "id": "spl-flute",
    "group": "SPL",
    "name": "flute",
-   "learned": "Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
+   "learned": "Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -10511,7 +10511,7 @@
    "id": "gm-23",
    "group": "General MIDI",
    "name": "23 Tango Accordion",
-   "learned": "Estimate from two accordion banks an octave apart. Both PHYS 13 operators select FREE row 0 and its radiation. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).",
+   "learned": "Estimate from two accordion banks an octave apart. Both PHYS 13 operators draw their radiation from row 0 of FREE. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).",
    "tool": "Accordion fit and two-operator preset",
    "output": [
     "tools/fit/fitted/FREE.json",
@@ -11932,7 +11932,7 @@
    "id": "gm-71",
    "group": "General MIDI",
    "name": "71 Clarinet",
-   "learned": "Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
+   "learned": "Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -11995,7 +11995,7 @@
    "id": "gm-73",
    "group": "General MIDI",
    "name": "73 Flute",
-   "learned": "Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
+   "learned": "Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -13362,7 +13362,7 @@
    "id": "spl-bass-clarinet",
    "group": "SPL",
    "name": "bass-clarinet",
-   "learned": "Response and radiation. Christine Bellomy, LeBlanc, 1998, https://theremin.music.uiowa.edu/MISbassclarinet.html. BassClarinet dynamics. WIND 9 uses 900/1500 Hz lattice and bell cutoffs and a 1900 Hz reed. The old kit had a 580 Hz bell and 1850 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
+   "learned": "Response and radiation. Christine Bellomy, LeBlanc, 1998, https://theremin.music.uiowa.edu/MISbassclarinet.html. BassClarinet dynamics. WIND 9 uses 900/1500 Hz lattice and bell cutoffs and a 1900 Hz reed. The old kit had a 580 Hz bell and 1850 Hz reed. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "SPL instrument definition",
    "output": [
     "ui/spl/instruments/bass-clarinet.spl"

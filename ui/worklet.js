@@ -481,7 +481,10 @@ class S88Processor extends AudioWorkletProcessor {
     const list = this.pieces && !this.rehearsal ? this.pieces.need(refresh) : [];
     // Another track can retain this request after the instrument changes.
     // Parameter edits such as a level slider keep the performance.
-    let abandoned = opening || change === 'restoreSong' || change === 'gmProgram';
+    // A start waiting for assets and its attacks were requested together
+    // for the previous score. A lone live key can follow a same-card edit.
+    const queuedStart = SONG.test(change) && this.held.some(d => d.cmd === 'play' || d.cmd === 'launchScene');
+    let abandoned = queuedStart || opening || change === 'restoreSong' || change === 'gmProgram';
     if (!abandoned && EDIT.test(change)) abandoned = edits.some(([path]) => {
       if (path[0] !== 'tracks') return false;
       if (path.length <= 2) return true;

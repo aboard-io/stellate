@@ -44,27 +44,52 @@ void Studio::prepare(double sampleRate, int maxBlock) {
     tableFromSong(Json());
 }
 
-bool Studio::publish(bool atBar, bool fresh) {
-    if (!doc.isObject() || !editFits()) return false;
+bool Studio::publish(bool atBar, bool fresh, Json* incoming) {
+    if (!incoming && (!doc.isObject() || !editFits())) return false;
     auto s = std::make_unique<Snapshot>();
     s->atBar = atBar;
     nextKept();
-    last.reset();
+    if (!incoming) last.reset();
     const size_t before = heap::used();
-    s->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(doc)))); // (a big thing for a small stack)
-    last = std::make_unique<Song>(s->song);
-    songBytes = heap::used() - before;
+    s->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(incoming ? *incoming : doc))));
+    auto raw = std::make_unique<Song>(s->song);
+    const size_t bytes = heap::used() - before;
+
+    // A fixed take can still exceed its budget. Finish it before changing
+    // the document, host controls, card requests or the queued performance.
+    if (incoming) {
+        auto takes = sung;
+        auto pools = warpPools;
+        resolveAudio(s->song, med, &pools, &takes, takeRoom());
+        if (takes.failed) return false;
+        sung = std::move(takes);
+        warpPools = std::move(pools);
+        *incoming = change(std::move(*incoming));
+        lacks.clear();
+        pieces.refused.clear();
+        tries = 4;
+    } else {
+        resolveAudio(s->song, med, &warpPools, &sung, takeRoom());
+        if (sung.failed) return false;
+    }
+    last = std::move(raw);
+    songBytes = bytes;
     heap::keep(songBytes);
     s->bank = bnk;
     const std::set<int> out = unloaded();
-    addCubes(s->song, out); // (14.9: the song's cubes, before the operators look their tables up)
+    addCubes(s->song, out);
     lookUp(*s);
-    resolveAudio(s->song, med, &warpPools, &sung, takeRoom()); // (section 44)
     streamsOf(s->song);
     noteCardsUsed(s->song);
 
-    if (sung.failed) return false;
-    if (fresh) ++loopSong;
+    if (fresh) {
+        if (eng->status().loopSong == loopSong)
+            for (int k = 0; k < numLoops; ++k) {
+                playingMedia[k] = loopMedia[k];
+                playingPasses[k] = passes[k];
+            }
+        ++loopSong;
+    }
     handOver(std::move(s));
     return true;
 }
@@ -773,6 +798,9 @@ bool Studio::setValues(const Json& edits) {
         if (!inPatch) patchOnly = false;
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
     }
+    // A mix command would turn the sounding deck immediately. Fold the
+    // edit into its snapshot until the new performance has taken over.
+    if (mixOnly && last && eng->status().loopSong != loopSong) return editAdmitted(edits);
     // Replan latency and storage before the new choice or Return is audible.
     bool replan = false, labOnly = true;
     if(mixOnly && last) for(const Command& m:mixCmds) {
@@ -1014,16 +1042,6 @@ Json Studio::change(Json j) {
     return old;
 }
 
-// Another song, or this one whole again: is there room for it? Then what the last one lacked is forgotten
-bool Studio::opened(const Json& j) {
-    const SongNeed n = songNeed(j);
-    if (!songFits({ 0, 0, n.song })) return false;
-    lacks.clear(); pieces.refused.clear();
-    songBytes = 0;
-    tries = 4;
-    return true;
-}
-
 bool Studio::setSong(Json j, bool fresh) { return openSong(std::move(j), fresh, false); }
 
 bool Studio::replaceSong(Json j, bool fresh) { return openSong(std::move(j), fresh, true); }
@@ -1031,9 +1049,9 @@ bool Studio::replaceSong(Json j, bool fresh) { return openSong(std::move(j), fre
 bool Studio::openSong(Json j, bool fresh, bool atBar) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
     if (refusedHost.isObject() && !fresh) return false;
-    if (!admittedDocument(bnk, j) || !opened(j)) return false;
-    const Json old = change(std::move(j));
-    if (!publish(atBar, fresh)) return false;
+    if (!admittedDocument(bnk, j) || !songFits({ 0, 0, songNeed(j).song })) return false;
+    if (!publish(atBar, fresh, &j)) return false;
+    const Json& old = j; // change kept the outgoing loops and tape here
     if (refusedHost.isObject()) {
         refusedHost = Json();
         ownPage.clear();
@@ -1072,8 +1090,9 @@ Json Studio::savedSong() const { return refusedHost.isObject() ? refusedHost : p
 bool Studio::backToOwn() {
     if (!ownDoc.isObject()) return false;
     Json song = savedSong();
+    if (!setSong(std::move(song), false)) return false;
     ownDoc = Json();
-    return setSong(std::move(song), false);
+    return true;
 }
 
 bool Studio::restoreSong(const std::string& json) {

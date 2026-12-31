@@ -513,7 +513,7 @@ interface S88AppApi {
   vidSel(): number;
   ramp(param: number | string, value: number, smooth?: string | null, local?: RampLocal | null): void;
   removeTrack(i: number): boolean;
-  replaceSong(json: string | RawSong, label?: string): boolean;
+  replaceSong(json: string | RawSong, label?: string, opening?: boolean): boolean;
   resetHistory(): void;
   sectionAtBar(bar: number): number;
   sectionOfScene(i: number): number;

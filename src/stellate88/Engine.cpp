@@ -509,6 +509,12 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         s->serial = newest.load(std::memory_order_relaxed) + 1;
         newest.store(s->serial, std::memory_order_release); // (first: the audio thread takes up no part until this song is the one it plays)
         if (seatedPerformance != s->performance) remixAsked = 0;
+        // A follow-up edit must not dismantle the sounding parts before the bar.
+        if (ONE_THREAD && playing) {
+            const auto* prior = pending.load();
+            if (!prior) prior = waiting;
+            if (prior && prior->atBar && prior->performance == s->performance) s->atBar = true;
+        }
         const bool atOnce = ONE_THREAD && !s->atBar && (!cur || cur->performance != s->performance || !playing);
         seat(s->song, atOnce, seatedPerformance != s->performance);
         seatedPerformance = s->performance;
@@ -783,7 +789,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     bool keysNow[numTracks] = {};
     if (held) for (int t = 0; t < numTracks; ++t) { const int m = cur->song.tracks[size_t(t)].mode; keysNow[t] = m != MODE_DRUMS && m != MODE_AUDIO; }
     // (an edit is the same song still, and a note played while it is made goes on. Another song is another take)
-    const bool another = held && cur->performance != p->performance;
+    const bool another = st.loopSong != p->performance;
     // A new seed at rest changes the next strike, never a running
     // stream that a sounding voice is still using.
     bool reseed = held && !playing && cur->song.seed != p->song.seed;
@@ -803,8 +809,8 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     // Stop and open can precede even the first snapshot. An initial
     // edit (performance zero) still allows a free-running insert.
     if (!held && p->performance != 0 && !playing) hushInserts();
-    if (another) openPerformance();
-    if (st.loopSong != p->performance) {
+    if (another) {
+        if (held) openPerformance();
         resetLoops();
         st.loopSong = p->performance;
         bpm = bpmGoal = p->song.bpm;

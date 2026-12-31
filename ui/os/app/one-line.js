@@ -189,7 +189,7 @@ const made = r => ({ hint: r.hint || '', bars: r.bars, bar: r.cx.bar, sections: 
 /** a line put in the song, one Undo; playing, it takes over at the next bar. It throws what is wrong, or gives what it made @param {string} text @param {string} [name] */
 const put = async (text, name) => {
   await ready(); const r = read(text); if (!r.ok) throw fail(r.error, r.word);
-  if (!r.tracks.length) { const h = r.head, s = O.clone(M.song); if (h.scale) Object.assign(s, { key: h.key, scale: h.scale }); if (h.bpm) s.bpm = h.bpm; if (h.swing) s.swing = h.swing; if (h.num) s.meter = { num: h.num, den: h.den }; if (!A.replaceSong(s, 'ONE LINE')) throw fail(A.songNo, ''); return null; }
+  if (!r.tracks.length) { const h = r.head, s = O.clone(M.song); if (h.scale) Object.assign(s, { key: h.key, scale: h.scale }); if (h.bpm) s.bpm = h.bpm; if (h.swing) s.swing = h.swing; if (h.num) s.meter = { num: h.num, den: h.den }; if (!A.replaceSong(s, 'ONE LINE', false)) throw fail(A.songNo, ''); return null; }
   const s = build(r, name || [...new Set(r.tracks.map((/** @type {any} */ t) => title(t.name.replace(/ \d+$/, ''))))].slice(0, 3).join(', ')); if (!A.replaceSong(s, 'ONE LINE')) throw fail(A.songNo, '');
   return made(r);
 };

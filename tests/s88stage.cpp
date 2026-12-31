@@ -138,6 +138,15 @@ void songChanges() {
         ConsoleRig r(keys,run);
         r.hold();
         auto old = r.st.song();
+        for (const auto cmd : {"setSong", "replaceSong"}) {
+            auto invalid = old;
+            invalid.set("tracks", Json::array());
+            Json refused = Json::array();
+            refused.push(invalid);
+            refused.push(1);
+            check(!r.call(cmd, refused) && r.st.song().dump() == old.dump() && r.kept(),
+                  std::string(cmd) + " refusal preserves song, keys and controllers" + when);
+        }
         auto mix = old;
         mix.set("seed", 12);
         r.st.ownSong(old);
@@ -171,8 +180,9 @@ void songChanges() {
     const bool queued = next.st.replaceSong(next.st.song(),true) &&
         next.st.editSong(Json::parse(R"([[["swing"],55]])"));
     next.block();
-    const bool playingOld = next.kept();
-    for (int i = 0; i < 780; ++i) next.block();
+    for (int i = 0; i < 746; ++i) next.block();
+    const bool playingOld = next.kept(); // 749 blocks of 128 frames at 120 BPM
+    for (int i = 0; i < 34; ++i) next.block();
     check(queued && playingOld && !SpaceTest::held(next.e) && !SpaceTest::track(next.e).sustain,
           "a coalesced edit keeps the pending open at the bar");
 }

@@ -110,7 +110,7 @@ function practice(g, id) {
     const e = await root.S88Web.engine();
     if (closed) { e.dispose(); return; }
     engine = e;
-    if (!await e.call('setSong', M.songForEngine(s), 1)) throw Error(msg('learn-instrument-unavailable'));
+    if ((await e.call('setSong', M.songForEngine(s), 1)) !== true) throw Error(msg('learn-instrument-unavailable'));
     e.node.connect(e.context.destination);
     return e;
   }

@@ -697,7 +697,7 @@ async function capture(tr,keys,velocities,engine) {
     }
     for (const [i,key] of keys.entries()) for (const [j,vel] of velocities.entries()) {
       eng.call('allOff');
-      if (!eng.call('setSong', song, 1)) throw Error('Cannot prepare the instrument');
+      if (eng.call('setSong', song, 1) !== true) throw Error('Cannot prepare the instrument');
       for (let k=0;k<80;++k) eng.process(128);
       eng.call('noteOn',0,drums?i:key,vel);
       const l=new Float32Array(rate*3),right=new Float32Array(l.length);

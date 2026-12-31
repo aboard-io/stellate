@@ -3,7 +3,7 @@
 [All instrument sources](index.md) · Instrument ID: `flute`
 
 - **Verdict:** `clean`
-- **What was learned:** Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).
+- **What was learned:** Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).
 - **Tool / pipeline:** `tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration`
 - **Inherited from:** `flute`
 - **Definition:** `ui/spl/instruments/flute.spl`

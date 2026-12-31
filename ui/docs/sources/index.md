@@ -17,9 +17,9 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | --- | --- | --- |
 | [Accordion](accordion.md) | tiny | Ordinario single reed bank, level and spectral fit. |
 | [Agogo](agogo.md) | vcsl | Stroke modes, damping and noise.  |
-| [Bandoneon](bandoneon.md) | tiny | Estimate from two accordion banks an octave apart. Both PHYS 13 operators select FREE row 0 and its radiation. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo). |
+| [Bandoneon](bandoneon.md) | tiny | Estimate from two accordion banks an octave apart. Both PHYS 13 operators draw their radiation from row 0 of FREE. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo). |
 | [Banjo](banjo.md) | ganjo | String loss, stiffness, body, contact and noise. Sets banjo. |
-| [Bass Clarinet](bass-clarinet.md) | iowa | Response and radiation. Christine Bellomy, LeBlanc, 1998, https://theremin.music.uiowa.edu/MISbassclarinet.html. BassClarinet dynamics. WIND 9 uses 900/1500 Hz lattice and bell cutoffs and a 1900 Hz reed. The old kit had a 580 Hz bell and 1850 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6). |
+| [Bass Clarinet](bass-clarinet.md) | iowa | Response and radiation. Christine Bellomy, LeBlanc, 1998, https://theremin.music.uiowa.edu/MISbassclarinet.html. BassClarinet dynamics. WIND 9 uses 900/1500 Hz lattice and bell cutoffs and a 1900 Hz reed. The old kit had a 580 Hz bell and 1850 Hz reed. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6). |
 | [Bass Section](bass-section.md) | iowa, tiny | Uses the fitted body and bow response of the double bass model. |
 | [Bass Viol](bass-viol.md) | iowa, tiny | Bowed string and finger model with a separately calculated body. The string and playing gesture come from the cello model. |
 | [Bell Plate](bell-plate.md) | none | Physical plate model. |
@@ -35,7 +35,7 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Charango](charango.md) | uke | Calculated string stiffness, response and losses transferred from ukulele. |
 | [Choir Aahs](choir-aahs.md) | vocal | Five resonance positions, widths and levels from 20 held-tone singers, adjusted for choir. |
 | [Choir Oohs](choir-oohs.md) | vocal | Five resonance positions, widths and levels from 20 held-tone singers, adjusted for choir. |
-| [Clarinet](clarinet.md) | iowa | Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6). |
+| [Clarinet](clarinet.md) | iowa | Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6). |
 | [Clav Keys](clav-keys.md) | fluid | Mode ratios, losses and excitation. CLAV zones. |
 | [Concert Grand](concert-grand.md) | bach, fluid, goldberg, iowa, salamander, vcsl | Iowa Steinway B hammer, losses, coupling and scale. Earlier ROM attacks, second grand Salamander, third Kawai. Six Grand 3 treble corrections from Bach and Yamaha, Goldberg as a check. Bach BWV 846, 848, 850 and 860 for attack, 866 held back. |
 | [Cornett](cornett.md) | none | Thin wooden cone using flugelhorn constants (BRASS row 1), design estimates for the cup, bell EQ and lip ratio, fixed second resonance, dry output. Pitch corrected from a model sweep. |
@@ -49,7 +49,7 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Finger Bass](finger-bass.md) | dark | String loss, stiffness, body, contact and noise. Sets bass. |
 | [Finger Snaps](finger-snaps.md) | vcsl | HAND 1 estimates finger impact and palm resonances without a snap recording. Multiple players share the clap timing rule, scaled by posZ (26 here). VCSL Claps (Versilian Studios, retrieved 2026-12-15, session dates unrecorded). The timing reference is the six Clap_rr WAVs, CC0 1.0. |
 | [Flugelhorn](flugelhorn.md) | none | No direct recording found. |
-| [Flute](flute.md) | iowa | Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6). |
+| [Flute](flute.md) | iowa | Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6). |
 | [Fret Noise](fret-noise.md) | none | Fret noise, model. Procedural effect, no individual training identified. |
 | [Glockenspiel](glockenspiel.md) | iowa | Mode ratios, losses and excitation. Plastic mallet. |
 | [GM Kit](gm-kit.md) | none | Controls for the GM drum panel. The 47 BUILT zones are listed by key. |

@@ -21,7 +21,10 @@ const char* const READ_KINDS[] = { "TABLE", "SAMPLE" };
 // goes seldom (an effect that has much to say) is written or left out, and moves the rest.
 template <class Out> void Studio::tell(Out& o) const {
     const auto& s = eng->status();
-    const bool currentDeck = s.loopSong == loopSong;
+    // Before the first block, preview the submitted document. Once the
+    // audio thread is waiting for a bar, report what is still sounding.
+    const bool outgoing = s.waitingSong == loopSong && s.loopSong != loopSong;
+    const bool currentDeck = outgoing || s.loopSong == loopSong;
     const auto num = [&](double v) { o.num(v); };
     const auto yes = [&](bool v) { o.yes(v); };
     const auto field = [&](const char* k, double v) { o += k; o.num(v); };
@@ -111,6 +114,7 @@ template <class Out> void Studio::tell(Out& o) const {
         o.maybe(tp.isObject(), [&] { o.json(tp.isObject() ? tp.dump() : std::string()); });
     }
     field("},\"looper\":{\"sel\":", currentDeck ? s.loopSel : 0); // ---- THE LOOPER (section 60)
+    o.option(outgoing, "outgoing", [&] { yes(true); });
     field(",\"cc\":", s.loopCc);
     truth(",\"learn\":", currentDeck && s.loopLearn);
     truth(",\"monitor\":", currentDeck && s.loopMonitor); // (61.5: MONITOR, the round trip and its trim)
@@ -141,8 +145,8 @@ template <class Out> void Studio::tell(Out& o) const {
         truth(",\"ready\":", l.ready);
         field(",\"layers\":", l.layers);
         field(",\"at\":", l.at);
-        field(",\"media\":", loopMedia[k]);
-        const auto& p = passes[k];
+        field(",\"media\":", outgoing ? playingMedia[k] : loopMedia[k]);
+        const auto& p = outgoing ? playingPasses[k] : passes[k];
         o.option(p.count != 0, "firstMedia", [&] { num(p.first); });
         o.option(p.count != 0, "latestMedia", [&] { num(p.latest); });
         o.option(p.count != 0, "passCount", [&] { num(p.count); });

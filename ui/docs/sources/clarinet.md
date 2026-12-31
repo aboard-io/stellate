@@ -3,7 +3,7 @@
 [All instrument sources](index.md) · Instrument ID: `clarinet`
 
 - **Verdict:** `clean`
-- **What was learned:** Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).
+- **What was learned:** Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. The Iowa licence (MIS.html) permits reuse “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).
 - **Tool / pipeline:** `tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration`
 - **Inherited from:** `clarinet`
 - **Definition:** `ui/spl/instruments/clarinet.spl`

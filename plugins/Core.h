@@ -551,15 +551,14 @@ class Core {
             if (int32_t(when - loadedAt) <= 0)
                 return false;
             const Json j = Json::parse(std::string(is.bank[size_t(i)].first, is.bank[size_t(i)].second));
-            if (!resourcesFor(j["song"])) {
+            const bool palette = lab && !lab->song.isNull();
+            if (!resourcesFor(j["song"]) || !take(j["song"], j["map"], when)) {
                 int expected=i;
                 if (asked.compare_exchange_strong(expected,program.load()))
                     for(size_t k=0;k<params.size();++k) if(!since(k,when)) set(k,done[k]);
                 return false;
             }
-            loadedAt = when;
-            bool palette = lab && !lab->song.isNull();
-            take(j["song"], j["doc"], j["map"]);
+            doc = j["doc"].isNull() ? std::string() : j["doc"].dump();
             for (size_t k = 0; k < params.size(); ++k) {
                 if (palette && lab->keep(k,i)) continue;
                 const float v = is.stands[size_t(i)][k];
@@ -616,8 +615,7 @@ class Core {
         if (!song.empty()) {
             auto replacement=filled(Json::parse(song));
             if (!resourcesFor(replacement)) return false;
-            if (map.isObject()) learn(map);
-            studio->setSong(replacement, false);
+            if (!submit(replacement, map, false, loadedAt.load())) return false;
             Reader read{studio->song(), {}};
             for (size_t k = 0; k < params.size(); ++k)
                 check(read, k);
@@ -726,18 +724,16 @@ class Core {
         {
             const std::lock_guard<std::recursive_mutex> lock(mu);
             if (!resourcesFor(parsed)) return false;
-            bypass = s["bypass"].integer() != 0;
-            loadedAt = ++clock; // (a preset asked for before this is not to come after it)
-            const std::string song = s["song"].str();
+            const uint32_t when = ++clock;
             const bool replay=studio && s["edits"].isArray();
             const Json now = west ? Json() : replay ? parsed : filled(parsed);
-            learn(map);
             if (west) {
+                loadedAt = when;
+                learn(map);
                 west->loadStateJson(s88::WestDistributor().stateJson(), false);
-                west->loadStateJson(song);
-            } else if (lab) lab->song = now;
-            else
-                openTrack(now); // (what it does not say is as in a new one)
+                west->loadStateJson(s["song"].str());
+            } else if (!take(now, map, when)) return false;
+            bypass = s["bypass"].integer() != 0;
             doc = s["doc"].str();
             // Index once. A Grid state has 1065 distinct addresses.
             std::unordered_map<std::string_view,double> values;
@@ -957,7 +953,28 @@ class Core {
         }
         return true;
     }
-    void openTrack(const Json &song) {
+    // Binding runs on this thread after admission but before publication.
+    // A refused song must never install a new control map or preset clock.
+    bool submit(const Json &song, const Json &map, bool fresh, uint32_t when) {
+        auto bindCurrent = std::move(studio->bindControls);
+        studio->bindControls = [&](s88::Snapshot &snap, const Json &accepted) {
+            if (fresh) loadedAt = when;
+            if (fresh || map.isObject()) learn(map);
+            bindCurrent(snap, accepted);
+        };
+        const bool ok = studio->setSong(song, fresh);
+        studio->bindControls = std::move(bindCurrent);
+        return ok;
+    }
+    bool take(const Json &song, const Json &map, uint32_t when) {
+        if (lab || west) {
+            loadedAt = when;
+            learn(map);
+            if (lab) lab->song = song;
+            else west->loadStateJson(song.dump(), false);
+            return true;
+        }
+        if (!submit(song, map, true, when)) return false;
         if (distributor) {
             const auto &state=song["distributor"];
             if (state.isObject()) {
@@ -979,16 +996,7 @@ class Core {
             }
             onPaper.store(state.isObject());
         }
-        studio->setSong(song, true);
-    }
-    void take(const Json &song, const Json &d, const Json &map) {
-        learn(map);
-        if (lab) lab->song = song;
-        else if (west)
-            west->loadStateJson(song.dump(), false);
-        else
-            openTrack(song);
-        doc = d.isNull() ? std::string() : d.dump();
+        return true;
     }
     /** what the host was told last, or a page's hand: a knob moved by us alone is not in it */
     struct Moved {

@@ -523,6 +523,18 @@ for (const [failure, track] of /** @type {const} */ ([
 }
 console.log('Missing, offline, slow and unanswered cards leave only their voice silent');
 
+for (const cmd of ['setSong','replaceSong']) {
+  const {w,send} = await coldWorklet();
+  assert.equal(await send('setSong',songOf(neural),1),true);
+  const down = send('noteOn',0,60,100), start = send('play');
+  assert.equal(await send(cmd,'{"v":5,"tracks":[]}',1),false);
+  assert.equal(w.p.held.length,2);
+  assert.equal(w.p.cards.size,1);
+  assert.equal(await send(cmd,plainSong,1),true);
+  assert.deepEqual(await Promise.all([down,start]),[false,false]);
+  w.tell({type:'dispose'});
+}
+
 const opPath = ['tracks',0,'patch','ops',0];
 /** @type {ReadonlyArray<[string, SynthTrack[], unknown[], number]>} */
 const patchCases = [

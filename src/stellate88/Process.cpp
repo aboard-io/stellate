@@ -3216,6 +3216,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         st.cur[t] = trk[size_t(t)].cur;
         st.queued[t] = trk[size_t(t)].queued;
     }
+    st.waitingSong = waiting ? waiting->performance : st.loopSong;
     st.playing = playing;
     st.rec = rec;
     st.fill = fill;

@@ -86,7 +86,7 @@ for (const opening of [true, false]) {
   Doc.load({...M.song, seed: 42}, {undoable: true, opening});
   if (!opening) M.replaceSoon();
   await now();
-  check(wholeFlag === +opening, opening ? 'open the same title' : 'mix in is an edit');
+  check(wholeFlag === +opening, opening ? 'open the same title' : 'an explicit whole-song edit keeps the performance at the bar');
   wholeFlag = -1;
   M.replaceSoon(); Doc.undo(); await now();
   check(wholeFlag === 0, 'undoing a whole song keeps the performance');

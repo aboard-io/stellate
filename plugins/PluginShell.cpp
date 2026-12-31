@@ -339,9 +339,18 @@ public:
         {
             const std::lock_guard<std::recursive_mutex> lock(mu);
             if (int32_t(when - loadedAt) <= 0) return;
-            loadedAt = when;
             const Json j = Json::parse(std::string(is.bank[size_t(i)].first, is.bank[size_t(i)].second));
-            take(j["song"], j["doc"], j["map"]);
+            if (!take(j["song"], j["doc"], j["map"])) {
+                int expected = i;
+                if (asked.compare_exchange_strong(expected, program.load())) {
+                    const bool was = ours();
+                    ours() = true;
+                    for (size_t k = 0; k < params.size(); ++k) if (!since(k, when)) set(k, done[k]);
+                    ours() = was;
+                }
+                return;
+            }
+            loadedAt = when;
             for (size_t k = 0; k < params.size(); ++k) {
                 const float v = is.stands[size_t(i)][k];
                 if (since(k, when)) done[k] = v; else stand(k, v);
@@ -361,7 +370,12 @@ public:
     bool change(int of, const Json& edits, const std::string& song, const std::string& copy, const Json& turned = Json::array(), const Json& map = {}) {
         const std::lock_guard<std::recursive_mutex> lock(mu);
         if (!studio || of != changes.load()) return false;
-        if (!song.empty()) { studio->setSong(filled(Json::parse(song)), false); if (map.isObject()) learn(map); Reader read { studio->song(), {} }; for (size_t k = 0; k < params.size(); ++k) check(read, k); }
+        if (!song.empty()) {
+            if (!studio->setSong(filled(Json::parse(song)), false)) return false;
+            if (map.isObject()) learn(map);
+            Reader read { studio->song(), {} };
+            for (size_t k = 0; k < params.size(); ++k) check(read, k);
+        }
         else if (edits.size() > 0 && studio->setValues(edits))
         {
             if (map.isObject()) learn(map);
@@ -419,10 +433,14 @@ public:
         if (!s.hasType("stellate") || s["id"].toString() != is.id) return;
         {
             const std::lock_guard<std::recursive_mutex> lock(mu);
-            loadedAt = ++clock; // (a preset asked for before this is not to come after it)
+            const uint32_t when = ++clock;
             const std::string song = s["song"].toString().toStdString();
             const Json now = west ? Json() : filled(Json::parse(song));
-            if (west) { west->loadStateJson(s88::WestDistributor().stateJson(), false); west->loadStateJson(song); } else studio->setSong(now, true); // (what it does not say is as in a new one)
+            if (west) {
+                west->loadStateJson(s88::WestDistributor().stateJson(), false);
+                west->loadStateJson(song);
+            } else if (!studio->setSong(now, true)) return;
+            loadedAt = when;
             doc = s["doc"].toString().toStdString();
             learn(Json::parse(s["map"].toString().toStdString()));
             Reader read { now, {} };
@@ -489,10 +507,12 @@ public:
     std::atomic<uint32_t> heardAt { 0 };
 
 private:
-    void take(const Json& song, const Json& d, const Json& map) {
+    bool take(const Json& song, const Json& d, const Json& map) {
+        if (west) west->loadStateJson(song.dump(), false);
+        else if (!studio->setSong(song, true)) return false;
         learn(map);
-        if (west) west->loadStateJson(song.dump(), false); else studio->setSong(song, true);
         doc = d.isNull() ? std::string() : d.dump();
+        return true;
     }
     /** what the host was told last, or a page's hand: a knob moved by us alone is not in it */
     struct Moved { std::atomic<uint32_t> at { 0 }; std::atomic<float> to { 0 }; Moved() = default; Moved(const Moved&) {} };
