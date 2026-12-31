@@ -6,6 +6,7 @@
 
 #include <atomic>
 #include <functional>
+#include <memory>
 #include <string>
 
 #include "log.h"
@@ -86,6 +87,7 @@ std::string getParentFolderName();
 std::string getBinaryName();
 
 #if MAC
+void attach(IPlugObject *plugobject, std::weak_ptr<void> lifetime);
 // empty when loaded into an xpc service or appex, where the real host is unknowable
 std::string getHostAppName();
 #endif
