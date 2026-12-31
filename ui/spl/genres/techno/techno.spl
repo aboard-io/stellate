@@ -41,6 +41,7 @@ let genre = {
   lead: {
     sound: {"Sync lead": 2, "Bowed metal, sampled": 2, "FM bell": 1}, player: "LEAD",
     sings: "DEADPAN", level: 0, pan: 10, echo: 40, reverb: 50,
+    space_lfo: {shape: "helix", rate: 18, size: 28, sync: true, tilt: 15},
     effect: {type: "flanger", amount: 40, mix: 90}, moves: {shape: "vibrato", depth: 1},
     grows: {type: "FUZZLAB", part: "diode-clip", low: 6, high: 20},
   },
@@ -49,6 +50,16 @@ let genre = {
   melody: {style: "machine pattern"},
   style: {sound: "techno", mix: "TECHNO"},
   console: "Small desk",
+  room: "techno",
+  era: "Streaming",
+  space: {
+    ir: "parking-garage", stage: "around", size: 58, walls: 68, ear: 28, aspect: 82,
+  },
+  performer: {timing: "strict", articulation: "staccato"},
+  qualities: {energy: [55, 78, 95, 70], tension: 72, groove: 86, space: 64},
+  notation: {font: "leland", accidentals: "standard", repeats: "expand"},
+  canvas: {paper: "slate", density: "dense"},
+  performance: {mode: "close", fours: false},
 }
 
 let reading = {

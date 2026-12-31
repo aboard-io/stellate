@@ -23,9 +23,11 @@ let genre = {
   chords: {
     sound: {"Soft saw pad": 3, "Warm pad, sampled": 2, "FM pad": 2}, player: "PAD",
     plays: "chords", level: -6, pan: -12, reverb: 80,
+    space_lfo: {shape: "fig8", rate: 8, size: 30, sync: false},
   },
   lead: {
     sound: "Grand piano, model", player: "PIANO", sings: none, level: 3, loop: 37, pan: 8,
+    space_lfo: {shape: "drift", rate: 6, size: 42, sync: false, tilt: 20},
     echo: 45, reverb: 80,
   },
   comping: {style: "slow pads"},
@@ -37,6 +39,16 @@ let genre = {
   voice: {
     sound: "Alto trio, sung", plays: "counter", player: "VOICES", level: -6, loop: 23,
   },
+  room: "drone-cathedral",
+  era: "Streaming",
+  space: {
+    ir: "glass-atrium", stage: "church", size: 92, walls: 72, ear: 50, aspect: 90,
+  },
+  performer: {timing: "free", articulation: "legato"},
+  qualities: {energy: 15, complexity: 35, space: 98, warmth: 70},
+  notation: {font: "leland", accidentals: "standard", repeats: "barline"},
+  canvas: {paper: "slate", density: "sparse"},
+  performance: {mode: "wide", fours: false},
 }
 
 let reading = {

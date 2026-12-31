@@ -217,7 +217,7 @@ test('PDMX store deduplicates via work_best=1 and filters by composer, instrumen
 test('built-in scores index has normalized instruments/tags/level and room-scores works offline with deduplication & tag exploration', async t => {
   /** @type {{ id: string, instruments?: string, level: string, tags?: string }[]} */
   const index = JSON.parse(fs.readFileSync(new URL('../ui/spl/scores/index.json', import.meta.url), 'utf8'));
-  assert.equal(index.length, 478);
+  assert.equal(index.length, 268);
   for (const e of index) {
     assert.ok(typeof e.instruments === 'string' && e.instruments.length > 0, e.id + ' missing instruments');
     assert.ok(['Beginner', 'Easy', 'Standard'].includes(e.level), e.id + ' invalid level ' + e.level);
@@ -231,11 +231,17 @@ test('built-in scores index has normalized instruments/tags/level and room-score
   const made = {};
   /** @type {string[]} */
   const opened = [];
-  const sampleBuiltIn = index.filter(e => [
-    'stille-nacht', 'stille-nacht-first',
-    'joplin-entertainer', 'easy-entertainer',
-    'bach-prelude-c', 'greensleeves', 'arbeau-belle-qui',
-  ].includes(e.id));
+  const joplinEntry = index.find(e => e.id === 'joplin-entertainer');
+  assert.ok(joplinEntry);
+  const sampleBuiltIn = [
+    ...index.filter(e => [
+      'stille-nacht', 'stille-nacht-first',
+      'joplin-entertainer',
+      'bach-prelude-c', 'greensleeves', 'arbeau-belle-qui',
+    ].includes(e.id)),
+    // Synthetic second arrangement to verify work deduplication after CC BY-SA easy-entertainer removal.
+    { ...joplinEntry, id: 'easy-entertainer', level: 'Beginner' },
+  ];
 
   const window = {
     S88L10n: { t: (/** @type {string} */ s) => s },

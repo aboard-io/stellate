@@ -44,6 +44,15 @@ let genre = {
   counter: {sound: "Alto trio, sung", plays: "refrain", player: "WOMEN", level: 0},
   voice: {sound: "Wide choir, sung", plays: "refrain", player: "ALL", level: 4},
   style: {sound: "world", mix: "AFRO", glue: 2},
+  era: "LP, 1975",
+  space: {
+    ir: "forest-clearing", stage: "around", size: 48, walls: 30, ear: 20, aspect: 72,
+  },
+  performer: {timing: "pocket", articulation: "accented"},
+  qualities: {energy: [60, 75, 88, 72], complexity: 86, groove: 96, warmth: 70},
+  notation: {font: "leland", accidentals: "standard", repeats: "expand"},
+  canvas: {paper: "graph", density: "dense"},
+  performance: {mode: "normal", fours: true, tap_bars: 2},
 }
 
 let reading = {

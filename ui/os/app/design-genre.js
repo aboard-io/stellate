@@ -419,12 +419,20 @@ const playsLine = (g, q) => { if (q.prog == null && q.tunes == null && q.beat ==
 /** @param {BandGenre} g @param {{ drums?: string, themes?: string, cycles?: boolean, run?: string }} [o] drums, themes: a grooves function that says them; cycles: named changes are the grooves library's; run: how to run it */
 // what a genre keeps of the one it came from that GENRE DESIGN has no control for
 const IDIOM = ['theory', 'plan', 'mode', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'air', 'chant', 'voice', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'dials', 'melody', 'bassline', 'comping', 'beat', 'flow', 'then', 'timeline', 'turns', 'octaves', 'free', 'written', 'mutes', 'loops', 'opens', 'chop',
-  'played', 'returns', 'words', 'into', 'wait'];
+  'played', 'returns', 'words', 'into', 'wait', 'console', 'room', 'era', 'space', 'stage3d', 'performer', 'transform', 'qualities', 'notation', 'canvas', 'performance', 'vocal', 'tuning', 'score'];
 // the fields only `field` can write, for a genre changed from the one it came from
-const FIELD_KEYS = ['free', 'written', 'mutes', 'loops', 'opens', 'chop'];
-const FIELD_ONLY = ['drums.loop', 'lead.phrases', 'lead.line', 'lead.chop', ...['bass', 'chords', 'lead'].flatMap(m => [m + '.mute', m + '.loop', m + '.opens']),
+const FIELD_KEYS = ['free', 'written', 'mutes', 'loops', 'opens', 'chop', 'room', 'era', 'space', 'stage3d', 'performer', 'transform', 'qualities', 'notation', 'canvas', 'performance', 'vocal'];
+const FIELD_ONLY = ['drums.loop', 'lead.phrases', 'lead.line', 'lead.chop', 'lead.vocal', 'console', 'room', 'era', 'score', 'tuning',
+  ...['bass', 'chords', 'lead'].flatMap(m => [m + '.mute', m + '.loop', m + '.opens', m + '.depth', m + '.height', m + '.mic', m + '.mic_near', m + '.space_lfo']),
   ...['repeats', 'dynamics', 'accents', 'strums', 'room'].map(k => 'played.' + k),
-  ...['lead', 'bass', 'chords', 'drums', 'last', 'harmony', 'turn'].map(k => 'returns.' + k)];
+  ...['lead', 'bass', 'chords', 'drums', 'last', 'harmony', 'turn'].map(k => 'returns.' + k),
+  ...['ir', 'stage', 'size', 'walls', 'ear', 'aspect'].map(k => 'space.' + k),
+  ...['profile', 'amount', 'ornament', 'timing', 'articulation'].map(k => 'performer.' + k),
+  ...['preset', 'steps'].map(k => 'transform.' + k),
+  ...['energy', 'complexity', 'tension', 'groove', 'space', 'warmth'].map(k => 'qualities.' + k),
+  ...['font', 'accidentals', 'repeats'].map(k => 'notation.' + k),
+  ...['paper', 'density'].map(k => 'canvas.' + k),
+  ...['mode', 'fours', 'tap_bars'].map(k => 'performance.' + k)];
 /** a genre as the fields of its script, whatever a sketch of one leaves out @param {BandGenre} g */
 const fieldsOf = g => { const S = window.S88GenreSpl, plain = S.make(Object.assign(clone(S.PLAIN), { name: 'PLAIN' }), {}).genre; return S.read(Object.assign({}, plain, g, { colour: (g.colour || []).length ? g.colour : plain.colour })); };
 /** @param {BandGenre} g @returns {string[]} */

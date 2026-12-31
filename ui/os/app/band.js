@@ -107,6 +107,9 @@ async function smartMixBuilt(song, genre, wants = () => true) {
     if (room.length) song = window.S88Ops.applyAll(song, room);
     // the genre's console: the song through it, still one step (docs/CONSOLES.md)
     if (A.consoleFor) { await L.presetsReady('consoles'); const desk = A.consoleFor(genre); if (desk) song = await A.throughConsole(song, desk.name); }
+    // apply the genre's full kit intelligence (3D stage, VERBLAB IR, mics, era, PerformerKit, transforms, notation, canvas)
+    const gi = /** @type {any} */ (window).S88GenreIntel, gr = band.genre ? band.genre(genre) : null;
+    if (gi && gr) gi.apply(song, gr, { transforms: /** @type {any} */ (window).S88Transforms });
     const aim = ears() && await A.consoleAim?.(song);
     if (ears() && (aim || newSinger(song) >= 0)) {
       // (its loudness and its balance are its console's: the ears only see that it gets them)

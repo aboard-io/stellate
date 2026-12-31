@@ -25,12 +25,26 @@ let genre = {
   chords: {player: "OUD 2", sound: "Oud, model", plays: "chords", level: 0, pan: 0, reverb: 0},
   lead: {
     sound: "Oud, model", player: "OUD", phrases: "vary", level: 32, pan: 0, reverb: 34,
+    mic: "Ribbon",
+    mic_near: 0.35,
   },
   bassline: {style: "drone", notes: [1, 1]},
   melody: {
     style: "maqam", by: {unfold: 5, song: 1}, notes: [4, 10], triplets: 10, rests: 42,
   },
   drone: {sound: "Cello, model", plays: "drone", player: "CELLO", level: -4},
+  era: "LP, 1975",
+  space: {
+    ir: "wood-studio", stage: "duo", size: 28, walls: 45, ear: 18, aspect: 50,
+  },
+  performer: {
+    profile: "levant-folk", amount: 85, ornament: "turn", timing: "free",
+    articulation: "plucked",
+  },
+  qualities: {energy: 30, space: 65, complexity: 80, warmth: 80},
+  notation: {font: "sebastian", accidentals: "quarter", repeats: "expand"},
+  canvas: {paper: "parchment", density: "sparse"},
+  performance: {mode: "wide", fours: false},
 }
 
 let reading = {

@@ -31,6 +31,7 @@ let genre = {
   chords: {
     sound: {"Tonewheel organ, model": 3, "Electric guitar, model": 3}, player: "ORGAN",
     amp: none, level: 0, pan: -14, echo: 75, reverb: 45,
+    space_lfo: {shape: "pendulum", rate: 22, size: 48, sync: true},
     effect: {type: "phaser", amount: 50, mix: 90},
     moves: {shape: "tremolo", depth: 40, every: "1/8"},
     grows: {type: "DELAYLAB", part: "fir-echo", low: 8, high: 26},
@@ -46,6 +47,16 @@ let genre = {
     sound: "Hand drum kit, model", plays: "hand drums", player: "BINGHI DRUMS", level: -7,
   },
   style: {sound: "dub", mix: "DUB"},
+  era: "LP, 1975",
+  space: {
+    ir: "spring-tank", stage: "around", size: 52, walls: 64, ear: 24, aspect: 80,
+  },
+  performer: {timing: "pocket", articulation: "staccato"},
+  transform: {steps: [{tile: "humanize", params: {timing: 8, vel: 10}}]},
+  qualities: {energy: 45, groove: 86, space: 92, warmth: 80},
+  notation: {font: "petaluma", accidentals: "standard", repeats: "expand"},
+  canvas: {paper: "slate", density: "sparse"},
+  performance: {mode: "wide", fours: false},
 }
 
 let reading = {
